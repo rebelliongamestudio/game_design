@@ -466,7 +466,7 @@ func test_a_link_is_underlined_in_both_inks() -> void:
 func test_a_foreign_house_is_no_link() -> void:
 	var p := await _panel()
 	var raiders := session.kernel.data.resolve_realm("raider_realm")
-	p.show_province(String(MapOwnership.provinces_of(session.kernel.data, _state(), raiders)[0]))
+	p.show_province(String(_state().land.provinces_of(raiders)[0]))
 	await wait_process_frames(1)
 	assert_true(p.has_content())
 	assert_eq(p.fields().find_children("HouseLink_*", "Button", true, false), [], "a foreign house has no page")
@@ -494,7 +494,7 @@ func test_the_crowns_house_is_no_link_and_has_no_page() -> void:
 func test_any_other_card_forgets_the_house() -> void:
 	var p := await _panel()
 	var data := session.kernel.data
-	var spy := MapObjects.spy_send_action(data, _state(), MapTerrain.cell_center(data, data.cells[_harrow_manor()]))
+	var spy := MapObjects.spy_send_action(data, _state(), MapCoords.cell_center(data, data.cells[_harrow_manor()]))
 	var sent: OrderOutcome = session.run(&"try_execute", [spy.request])
 	assert_true(sent.ok, "a courier rides")
 	var regiment := String(Units.regiments_of(data, _realm(), _state())[0]["regiment_code"])

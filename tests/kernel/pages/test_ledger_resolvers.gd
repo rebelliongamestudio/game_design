@@ -17,7 +17,7 @@ func _row(link_id: String) -> LedgerLinkType:
 
 func _home_manor() -> int:
 	var home := MapManors.home_province(data, s)
-	return int(MapManors.manors_of_province(data, home, s)[0])
+	return int(s.land.manors_of(home)[0])
 
 func test_every_live_link_has_a_reader() -> void:
 	for r in data.ledger_links:
@@ -62,7 +62,7 @@ func test_a_manor_yields_its_own_line() -> void:
 func test_a_province_lists_its_manors() -> void:
 	var home := MapManors.home_province(data, s)
 	var got := LedgerResolvers.run(_row("part_of"), data, s, "province:" + home)
-	assert_eq(got.size(), MapManors.manors_of_province(data, home, s).size())
+	assert_eq(got.size(), s.land.manors_of(home).size())
 	assert_eq(got[0].to, "province:" + home)
 
 func test_a_characters_ties_touch_him() -> void:

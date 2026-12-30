@@ -16,7 +16,7 @@ static func value_of(data: DataRepository, state: GameState, path: String) -> Va
 	if population_parts.size() == 4 and population_parts[0] == "economy" \
 			and population_parts[1] == "kingdoms" and population_parts[3] in ["rural_population", "urban_population"]:
 		var total := 0
-		for province: String in MapOwnership.provinces_of(data, state, population_parts[2]):
+		for province: String in LandMap.land(data, state).provinces_of(population_parts[2]):
 			total += int(value_of(data, state, "economy.provinces.%s.%s" % [province, population_parts[3]]))
 		return total
 	var alias := row.alias_to
@@ -31,7 +31,7 @@ static func value_of(data: DataRepository, state: GameState, path: String) -> Va
 		if not data.kingdoms.has(population[2]):
 			return null
 		var total := 0
-		var provinces := MapOwnership.provinces_of(data, state, population[2])
+		var provinces := LandMap.land(data, state).provinces_of(population[2])
 		provinces.sort()
 		for province: String in provinces:
 			total += int(value_of(data, state, WorldField.people_path(province, population[3])))

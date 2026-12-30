@@ -65,7 +65,7 @@ func test_route_bound_ends_the_task_and_halts_the_march() -> void:
 	e = f.state.regiments[f.a]
 	assert_eq(e.order, ArmySystem.ORDER_GARRISON)
 	assert_eq(int(e.dest_x_m), 5800)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var back := SuiteData.reloaded(f.state)
 	assert_eq(BattleTaskSystem.current(back, f.a).status, "bounded")
 	assert_eq(BattleTaskSystem.current(back, f.a).pursuit.route_m, 1100)
 
@@ -155,7 +155,7 @@ func test_an_old_saved_request_without_bounds_still_retries_by_id() -> void:
 		var request: Dictionary = tasks["orders"]["old"]["request"]
 		request.erase("max_route_m")
 		request.erase("region")
-	f.state = GameState.from_dict(saved)
+	f.state = SuiteData.load_save(f.repo, saved)
 	var again := BattleTaskSystem.issue_task(f.repo, f.state, _order(f, "old", {}, "defend"))
 	assert_eq(again.task.status, UnitTask.PENDING, "the exact retry returns the saved record")
 
@@ -187,7 +187,7 @@ func _region_fixture(inside_m: int) -> Dictionary:
 	repo.province_borders = {f.inside: [MapEconomy.cell_polygon(repo, repo.cells[1])],
 		f.outside: [MapEconomy.cell_polygon(repo, repo.cells[2])]}
 	repo.derived_cache.drop(&"map_economy")
-	f.state.manor_province.clear()
+	SuiteData.lay_anew(repo, f.state)
 	assert_eq(_receive(f, "in-region", {"region": f.inside}).status, "received")
 	assert_eq(ArmyTerrain.province_of(repo, f.state, Units.row(repo, f.a, f.state)), f.inside if inside_m > 0 else f.outside)
 	return f
@@ -204,7 +204,7 @@ func test_a_unit_outside_its_region_pursues_nobody() -> void:
 
 func test_the_live_province_of_the_ground_decides_the_region() -> void:
 	var f := _region_fixture(10)
-	f.state.manor_province["1"] = f.outside
+	f.state.land.join([1], f.outside)
 	assert_eq(ArmyTerrain.province_of(f.repo, f.state, Units.row(f.repo, f.a, f.state)), f.outside)
 	assert_null(Drawn.pair_of(f, f.enemy))
 
@@ -239,7 +239,7 @@ func test_region_does_not_block_self_defence_or_change_the_receipt() -> void:
 func test_region_contact_json_replay_preserves_positions_and_receipts() -> void:
 	var f := _region_fixture(10)
 	var before: String = JSON.stringify(f.state.to_dict())
-	var back := GameState.from_dict(JSON.parse_string(before))
+	var back := SuiteData.load_save(f.repo, JSON.parse_string(before))
 	var pairs := Drawn.pairs(f)
 	assert_eq(pairs.size(), 1)
 	assert_eq(StateRecord.save_list(BattleEngagement.pairs(f.repo, back, back.battles[0])), StateRecord.save_list(pairs))
@@ -259,7 +259,7 @@ func test_pending_action_keeps_its_received_region_through_replacement_and_json(
 	var f := _region_fixture(10)
 	f.battle.pending_round = PendingRound.from_dict({"unit_actions": {f.a: BattleRounds.unit_action(f.repo, f.state, f.battle, f.a).to_dict()}})
 	assert_eq(_receive(f, "other-region", {"region": f.outside}).status, "received")
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var back := SuiteData.reloaded(f.state)
 	var battle: Battle = back.battles[0]
 	assert_eq(BattleRounds.unit_action(f.repo, back, battle, f.a).pursuit.pursuit_region, f.inside)
 	assert_eq(BattleEngagement.pair_of(BattleEngagement.pairs(f.repo, back, battle), f.a).def, f.enemy)

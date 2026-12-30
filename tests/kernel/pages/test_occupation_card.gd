@@ -30,7 +30,7 @@ func test_a_town_the_crown_has_taken_reads_as_its_own() -> void:
 	__take()
 	var repo := siege.repo
 	var state := siege.state
-	assert_ne(MapOwnership.owner_of(repo, state, repo.province_of_burg(siege.town)), repo.resolve_realm("player_realm"), "the land is theirs yet")
+	assert_ne(state.land.realm_of(repo.province_of_burg(siege.town)), repo.resolve_realm("player_realm"), "the land is theirs yet")
 	var card := MapCards.burg_card(repo, state, siege.town)
 	assert_eq(__said(repo, state, card), OURS)
 	assert_eq(Msg.key_of(card.subtitle), "map.within_ours")

@@ -79,7 +79,7 @@ func test_thirty_six_months_of_a_king_who_does_nothing() -> void:
 	assert_eq([s.tick, s.day], [MONTHS, 1])
 	_check_standing(s)
 
-	var again := _kernel(GameState.from_dict(JSON.parse_string(saved)))
+	var again := _kernel(SuiteData.load_save(repo, JSON.parse_string(saved)))
 	for i in (MONTHS - SAVED_AT) * Calendar.DAYS_PER_TICK:
 		_day(again)
 		if again.state.day == 1:

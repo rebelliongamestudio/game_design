@@ -12,8 +12,8 @@ static func painting(card: FactCard) -> String:
 	if card is FactCard.Army:
 		var piece := (card as FactCard.Army).piece
 		return GameArt.path(GameArt.ARMY_PAINTINGS, piece) if piece != "" else ""
-	if card is FactCard.Manor:
-		var estate := (card as FactCard.Manor).estate
+	if card is FactCard.OfManor:
+		var estate := (card as FactCard.OfManor).estate
 		return GameArt.path(GameArt.ESTATE_PAINTINGS, estate) if estate != "" else ""
 	if card is FactCard.Rider:
 		var rider: FactCard.Rider = card

@@ -20,7 +20,7 @@ class Act:
 
 
 ## Where he is at a moment.
-class Place:
+class Stand:
 	var xz := Vector2.ZERO
 	var velocity := Vector2.ZERO  ## world metres a second
 
@@ -137,16 +137,16 @@ func act_at(t: float) -> Act:
 
 
 ## Where he is at `t`: along his stops, halted before the first and after the last.
-func place(t: float) -> Place:
+func place(t: float) -> Stand:
 	for i in range(1, stops.size()):
 		var to := stops[i]
 		if t < to.at:
 			var from := stops[i - 1]
 			var dt := to.at - from.at
 			if dt <= 0.0:
-				return Place.new(to.xz)
-			return Place.new(from.xz.lerp(to.xz, clampf((t - from.at) / dt, 0.0, 1.0)), (to.xz - from.xz) / dt)
-	return Place.new(last_xz())
+				return Stand.new(to.xz)
+			return Stand.new(from.xz.lerp(to.xz, clampf((t - from.at) / dt, 0.0, 1.0)), (to.xz - from.xz) / dt)
+	return Stand.new(last_xz())
 
 
 ## The yaw he stands at at `t`: riding, his way; halted (or wheeling about), the way he last rode,

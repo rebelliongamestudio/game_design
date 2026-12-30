@@ -32,8 +32,7 @@ func _capital() -> String:
 
 
 func _province_of(realm_slot: String) -> String:
-	return String(MapOwnership.provinces_of(session.kernel.data, session.kernel.state,
-		session.kernel.data.resolve_realm(realm_slot))[0])
+	return String(session.kernel.state.land.provinces_of(session.kernel.data.resolve_realm(realm_slot))[0])
 
 
 # --- the kingdom a pick names --------------------------------------------------

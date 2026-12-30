@@ -26,7 +26,7 @@ func before_each() -> void:
 		row.set_men(arm, 0)
 	row.infantry = 600
 	repo.arms["infantry"].crew = 1
-	province = MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm"))[0]
+	province = state.land.provinces_of(repo.resolve_realm("player_realm"))[0]
 	state.world["economy.provinces.%s.rural_population" % province] = 10000
 	repo.balance["recruitment_eligible_permille"] = 1000
 	repo.balance["army_supply_per_head_permille"] = 30000

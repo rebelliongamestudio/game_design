@@ -37,7 +37,7 @@ func _people(code: String) -> int:
 ## The realm's provinces, sorted.
 func _codes() -> Array:
 	var out: Array = []
-	for code: String in MapOwnership.provinces_of(repo, s, realm):
+	for code: String in s.land.provinces_of(realm):
 		out.append(code)
 	out.sort()
 	return out
@@ -335,7 +335,7 @@ func test_a_month_of_law_effects_survives_a_save() -> void:
 	assert_eq(s.recent_outcomes[0].action_code, LawEffects.OUTCOME)
 	var path := RunDir.dir("law_once_effects").path_join("save.json")
 	assert_true(SaveLoad.save_game(s, path))
-	var loaded := SaveLoad.load_game(path)
+	var loaded := SuiteData.load_file(repo, path)
 	assert_not_null(loaded)
 	assert_eq(StateRecord.save_list(loaded.recent_outcomes), StateRecord.save_list(s.recent_outcomes), "the outcome and its lines come back as they were")
 	assert_eq(loaded.metrics["treasury"], s.metrics["treasury"])

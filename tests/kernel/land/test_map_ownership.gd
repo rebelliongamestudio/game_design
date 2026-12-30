@@ -17,10 +17,10 @@ func _raider() -> String:
 	return data.resolve_realm("raider_realm")
 
 func test_untouched_campaign_reports_the_packs_own_owners() -> void:
-	assert_true(state.province_owner.is_empty(),
+	assert_true(state.land.provinces_moved().is_empty(),
 		"nothing has moved, so nothing is stored")
 	for code: String in data.provinces:
-		assert_eq(MapOwnership.owner_of(data, state, code),
+		assert_eq(state.land.realm_of(code),
 			data.provinces[code].kingdom_code,
 			"%s still belongs to the pack's kingdom" % code)
 
@@ -40,12 +40,12 @@ func test_merged_outline_reproduces_the_packs_border() -> void:
 		assert_eq(merged_pts, packed_pts, "%s point count" % code)
 
 func test_transfer_moves_the_province_and_says_why() -> void:
-	var mine := MapOwnership.provinces_of(data, state, _player())
+	var mine := state.land.provinces_of(_player())
 	assert_gt(mine.size(), 1, "the player starts with provinces")
 	var victim: String = mine[0]
 	assert_true(MapOwnership.set_owner(data, state, victim, _raider(), "raid"))
-	assert_eq(MapOwnership.owner_of(data, state, victim), _raider())
-	assert_eq(MapOwnership.provinces_of(data, state, _player()).size(),
+	assert_eq(state.land.realm_of(victim), _raider())
+	assert_eq(state.land.provinces_of(_player()).size(),
 		mine.size() - 1, "the loser is one province lighter")
 	assert_eq(state.territory_log.size(), 1, "the transfer is on the record")
 	var entry := state.territory_log[0]
@@ -54,7 +54,7 @@ func test_transfer_moves_the_province_and_says_why() -> void:
 	assert_eq(entry.to, _raider())
 
 func test_transfer_redraws_both_borders() -> void:
-	var mine := MapOwnership.provinces_of(data, state, _player())
+	var mine := state.land.provinces_of(_player())
 	var before := RealmBorders.of(data, state).outline_of(_player()).duplicate(true)
 	MapOwnership.set_owner(data, state, mine[0], _raider(), "raid")
 	var after := RealmBorders.of(data, state).outline_of(_player())
@@ -63,7 +63,7 @@ func test_transfer_redraws_both_borders() -> void:
 	assert_false(taker.is_empty(), "and the taker still has one")
 
 func test_borders_of_ones_own_stay_as_they_were_made() -> void:
-	var mine := MapOwnership.provinces_of(data, state, _player())
+	var mine := state.land.provinces_of(_player())
 	MapOwnership.set_owner(data, state, mine[0], _raider(), "raid")
 	var then := RealmBorders.of(data, state).outline_of(_player())
 	var own := RealmBorders.now(data, state)
@@ -72,7 +72,7 @@ func test_borders_of_ones_own_stay_as_they_were_made() -> void:
 	assert_ne(RealmBorders.of(data, state).outline_of(_player()), then, "the state's own follows")
 
 func test_a_no_op_transfer_changes_nothing() -> void:
-	var mine := MapOwnership.provinces_of(data, state, _player())
+	var mine := state.land.provinces_of(_player())
 	assert_false(MapOwnership.set_owner(data, state, mine[0], _player(), "nothing"),
 		"handing a province to the kingdom that already holds it is a no-op")
 	assert_true(state.territory_log.is_empty(), "and is not logged")
@@ -82,10 +82,10 @@ func test_a_no_op_transfer_changes_nothing() -> void:
 		"typo"), "an unknown kingdom is refused")
 
 func test_ownership_survives_the_save() -> void:
-	var mine := MapOwnership.provinces_of(data, state, _player())
+	var mine := state.land.provinces_of(_player())
 	MapOwnership.set_owner(data, state, mine[0], _raider(), "raid")
-	var restored := GameState.from_dict(state.to_dict())
-	assert_eq(MapOwnership.owner_of(data, restored, mine[0]), _raider())
+	var restored := SuiteData.reloaded(state)
+	assert_eq(restored.land.realm_of(mine[0]), _raider())
 	assert_eq(restored.territory_log.size(), 1, "and so does the reason")
 
 ## Saves written before territory could move carry neither key.
@@ -93,18 +93,18 @@ func test_a_pre_territory_save_loads_as_the_packs_map() -> void:
 	var d := state.to_dict()
 	d.erase("province_owner")
 	d.erase("territory_log")
-	var restored := GameState.from_dict(d)
+	var restored := SuiteData.load_save(data, d)
 	assert_not_null(restored, "the old save still loads")
-	assert_true(restored.province_owner.is_empty())
+	assert_true(restored.land.provinces_moved().is_empty())
 	for code: String in data.provinces:
-		assert_eq(MapOwnership.owner_of(data, restored, code),
+		assert_eq(restored.land.realm_of(code),
 			data.provinces[code].kingdom_code)
 
 ## The label follows the territory, so a kingdom that loses its edge provinces
 ## has its name drawn over what it still holds.
 func test_the_label_anchor_moves_with_the_territory() -> void:
 	var before := MapOwnership.label_anchor(data, state, _player())
-	var mine := MapOwnership.provinces_of(data, state, _player())
+	var mine := state.land.provinces_of(_player())
 	for i in 5:
 		MapOwnership.set_owner(data, state, mine[i], _raider(), "raid")
 	var after := MapOwnership.label_anchor(data, state, _player())
@@ -112,7 +112,7 @@ func test_the_label_anchor_moves_with_the_territory() -> void:
 
 func test_describe_counts_follow_ownership() -> void:
 	var before := MapObjects.kingdom_card(data, _player(), state)
-	var mine := MapOwnership.provinces_of(data, state, _player())
+	var mine := state.land.provinces_of(_player())
 	MapOwnership.set_owner(data, state, mine[0], _raider(), "raid")
 	var after := MapObjects.kingdom_card(data, _player(), state)
 	assert_ne(after.lines, before.lines,
@@ -133,7 +133,7 @@ func test_seams_are_shared_edges_inside_the_kingdom() -> void:
 
 func test_a_transfer_removes_the_moved_provinces_seams_from_the_old_owner() -> void:
 	var before := RealmBorders.of(data, state).seams_of(_player()).size()
-	var mine := MapOwnership.provinces_of(data, state, _player())
+	var mine := state.land.provinces_of(_player())
 	MapOwnership.set_owner(data, state, mine[0], _raider(), "raid")
 	assert_lt(RealmBorders.of(data, state).seams_of(_player()).size(), before)
 

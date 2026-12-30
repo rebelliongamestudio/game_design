@@ -39,7 +39,7 @@ static func light_dir() -> Vector2:
 ## divided by their count. Water neighbours are left out so a coast is not a
 ## cliff on every shore. ZERO for a cell with no land neighbours.
 static func gradient_of(repo: DataRepository, cell: Dictionary) -> Vector2:
-	var here := MapTerrain.cell_center(repo, cell)
+	var here := MapCoords.cell_center(repo, cell)
 	var h := float(cell["height"])
 	var g := Vector2.ZERO
 	var n := 0
@@ -47,7 +47,7 @@ static func gradient_of(repo: DataRepository, cell: Dictionary) -> Vector2:
 		var other: Dictionary = repo.cells.get(id, {})
 		if other.is_empty() or MapTerrain.is_water(other):
 			continue
-		var dir := MapTerrain.cell_center(repo, other) - here
+		var dir := MapCoords.cell_center(repo, other) - here
 		if dir.length_squared() == 0.0:
 			continue
 		g += (float(other["height"]) - h) * dir.normalized()
@@ -146,7 +146,7 @@ static func build(repo: DataRepository, tint: Callable = Callable()) -> Dictiona
 		var water := MapTerrain.is_water(cell)
 		var own: Color = colors[id]
 		var base := verts.size()
-		verts.append(MapTerrain.cell_center(repo, cell))
+		verts.append(MapCoords.cell_center(repo, cell))
 		cols.append(own)
 		for v in ring:
 			verts.append(repo.vertices[v] as Vector2)

@@ -1424,7 +1424,7 @@ func _process(_delta: float) -> void:
 					session.run(&"try_execute", [ActionRequest.make("MANOR_BUILD", {"manor": cell, "building": _build})])
 					session.fixture(func(s: GameState) -> void: s.day = mini(session.kernel.state.day + 5, Calendar.DAYS_PER_TICK))
 				_root.current_screen.map3d_view().look_at_pack(
-					MapTerrain.cell_center(session.kernel.data, session.kernel.data.cells[cell]))
+					MapCoords.cell_center(session.kernel.data, session.kernel.data.cells[cell]))
 				_root.current_screen.map3d_view().select_object(MapTarget.manor(cell))
 				_root.current_screen.detail_panel().show_manor(cell)
 		if _realm_page != "" and _root.current_screen is CourtScreen:

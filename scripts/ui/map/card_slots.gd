@@ -26,7 +26,7 @@ func _init(panel: MapDetailPanel, row: HBoxContainer, give_order: Callable) -> v
 
 
 ## One box per slot of a manor card.
-func fill(card: FactCard.Manor) -> void:
+func fill(card: FactCard.OfManor) -> void:
 	for i in card.slot_count:
 		var column := VBoxContainer.new()
 		column.add_theme_constant_override("separation", 2)

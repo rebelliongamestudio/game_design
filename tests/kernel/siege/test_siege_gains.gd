@@ -76,8 +76,8 @@ func test_control_stops_at_the_realm() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var raider := repo.resolve_realm("raider_realm")
 	var crown := MapManors.crown(s)
-	var theirs: String = MapOwnership.provinces_of(repo, s, raider)[0]
-	for cell: int in MapManors.manors_of_province(repo, theirs, s):
+	var theirs: String = s.land.provinces_of(raider)[0]
+	for cell: int in s.land.manors_of(theirs):
 		MapManors.set_owner(repo, s, cell, crown, "test: the crown's house holds it")
 	assert_eq(MapManors.controller_of(repo, s, theirs), crown, "the crown's house holds most of it")
 	assert_false(MapManors.crown_controls(repo, s, theirs), "but it is not the realm's")
@@ -163,7 +163,7 @@ func test_town_takes_once_per_occupation() -> void:
 	assert_eq(SiegeSystem.occupation_gains(repo, s, town, repo.resolve_realm("raider_realm"), [String(f.unit)], 100),
 		{"opinion": [], "sack": 0}, "the same occupation pays once")
 	assert_eq(marshal.opinion, mo)
-	var back := GameState.from_dict(s.to_dict())
+	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_list(back.town_takes), StateRecord.save_list(s.town_takes), "saved")
 	# freed, then taken again on a later day: a new occupation, paid again
 	Play.place(repo, s, String(f.unit), f.away, ArmySystem.ORDER_STANDBY)

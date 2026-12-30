@@ -36,7 +36,7 @@ func test_a_realm_with_no_painted_flag_flies_plain_cloth_in_its_colour() -> void
 
 func test_a_town_the_rebels_take_changes_its_flag_for_theirs() -> void:
 	var repo := SuiteData.repo()
-	var state := GameState.new()
+	var state := SuiteData.blank(repo)
 	var context := Map3DContext.new(repo, {})
 	context.game.state_fn = func() -> GameState: return state
 	var houses := Map3DLayerHouses.new()
@@ -60,7 +60,7 @@ func test_a_town_the_rebels_take_changes_its_flag_for_theirs() -> void:
 	var flown := func() -> Texture2D:
 		return ((flags._flags[town] as Map3DNationalFlag).cloth.material_override as ShaderMaterial).get_shader_parameter("flag_texture")
 	assert_same(flown.call(), Map3DNationalFlag.texture_for(repo, flags.realm_flags, crown))
-	state.province_owner[repo.province_of_burg(town)] = rebels
+	state.land.move_province(repo.province_of_burg(town), rebels)
 	flags._process(0.0)
 	assert_true((flags._flags[town] as Node3D).visible, "it still flies a flag")
 	assert_same(flown.call(), Map3DNationalFlag.texture_for(repo, flags.realm_flags, rebels))
@@ -109,9 +109,9 @@ func test_a_fallen_town_flies_its_occupiers_flag_until_it_is_won_back() -> void:
 		var taker := repo.resolve_realm(pair[1])
 		state.occupations[town] = Occupation.make(town, taker, owner, "", "", "a test", state.absolute_day(), {})
 		assert_same(flown.call(), _cloth_of(flags, pair[1]), "%s took it from %s" % [pair[1], pair[0]])
-		assert_eq(TownLand.realm_of(repo, state, town), owner, "the land has not changed hands")
+		assert_eq(state.land.realm_of_town(town), owner, "the land has not changed hands")
 
-		var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+		var loaded := SuiteData.reloaded(state)
 		var again := _flags_over(repo, town, func() -> GameState: return loaded)
 		assert_same((again[1] as Callable).call(), _cloth_of(flags, pair[1]), "a loaded save flies it too")
 
@@ -120,13 +120,13 @@ func test_a_fallen_town_flies_its_occupiers_flag_until_it_is_won_back() -> void:
 
 func test_city_flag_follows_current_province_owner() -> void:
 	var repo := SuiteData.repo()
-	var state := GameState.new()
+	var state := SuiteData.blank(repo)
 	var burg: String = repo.burgs.keys()[0]
 	var province := repo.province_of_burg(burg)
 	var owner := LandAnswers.new(repo, func() -> GameState: return state).realm_of_town(burg)
 	var next := repo.resolve_realm("player_realm")
 	if next == owner: next = repo.resolve_realm("raider_realm")
-	state.province_owner[province] = next
+	state.land.move_province(province, next)
 	assert_eq(LandAnswers.new(repo, func() -> GameState: return state).realm_of_town(burg), next)
 	assert_eq(LandAnswers.new(repo, func() -> GameState: return null).realm_of_town(burg), owner)
 

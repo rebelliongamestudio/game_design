@@ -279,7 +279,7 @@ func test_invasion_runs_headless_for_thirty_five_days() -> void:
 	var s := run.state
 	var seen := run.seen
 	var start := {}
-	var opened := GameState.from_dict(run.opened)
+	var opened := SuiteData.load_save(repo, run.opened)
 	for c: Variant in opened.foes:
 		start[c] = Vector2i(int(opened.foes[c].x_m), int(opened.foes[c].y_m))
 	for row: RaidHost in repo.raid_hosts:
@@ -308,11 +308,11 @@ func test_invasion_runs_headless_for_thirty_five_days() -> void:
 
 func test_save_and_load_mid_invasion_changes_nothing() -> void:
 	var a := _straight()
-	var b := GameState.from_dict(a.opened)
+	var b := SuiteData.load_save(repo, a.opened)
 	_invade(TickEngine.new(repo), b, 20)
 	var path := RunDir.dir("invasion").path_join("mid_invasion.json")
 	SaveLoad.save_game(b, path)
-	var c := SaveLoad.load_game(path)
+	var c := SuiteData.load_file(repo, path)
 	_invade(TickEngine.new(repo), c, Straight.DAYS - 20)
 	assert_eq(SaveLoad.state_hash(c), SaveLoad.state_hash(a.state), "a save mid-invasion plays on the same")
 
@@ -441,6 +441,6 @@ func test_a_host_that_goes_home_leaves_the_crowns_land() -> void:
 	assert_false(WarBeats.gone(repo, s, main), "it stands on the crown's land")
 	_play_through(engine, s, s.absolute_day() + 25)
 	for c: String in ArmySystem.live_regiments(repo, s, main):
-		assert_ne(MapOwnership.owner_of(repo, s, ArmyTerrain.province_of(repo, s, Units.row(repo, c, s))),
+		assert_ne(s.land.realm_of(ArmyTerrain.province_of(repo, s, Units.row(repo, c, s))),
 			repo.resolve_realm("player_realm"), c + " is off the crown's land")
 	assert_true(WarBeats.gone(repo, s, main))

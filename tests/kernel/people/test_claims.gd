@@ -64,7 +64,7 @@ func test_fact_codes_are_unique_across_claims() -> void:
 func test_claims_survive_save_round_trip() -> void:
 	var c := _claim("grain", "eastmarch", "The granaries are full", 400.0, false)
 	ClaimLedger.record(data, state, "you", "char_lord_malvern", c, 90.0, 4)
-	var restored := GameState.from_dict(state.to_dict())
+	var restored := SuiteData.reloaded(state)
 	assert_eq(restored.claims.size(), 1)
 	assert_eq(restored.claims[0].listener, "char_lord_malvern")
 	assert_false(restored.claims[0].said.truth)
@@ -72,7 +72,7 @@ func test_claims_survive_save_round_trip() -> void:
 func test_pre_feature_save_loads_with_no_claims() -> void:
 	var d := state.to_dict()
 	d.erase("claims")
-	var restored := GameState.from_dict(d)
+	var restored := SuiteData.load_save(data, d)
 	assert_not_null(restored)
 	assert_eq(restored.claims.size(), 0)
 
@@ -190,7 +190,7 @@ func test_reckoning_is_deterministic_across_identical_states() -> void:
 	_tell_lie_to_malvern()
 	KnowledgeBase.add_fact(state, "fact_eastmarch_empty", _empty_granaries())
 	KnowledgeBase.learn(state, "char_lord_malvern", "fact_eastmarch_empty", 90.0)
-	var twin := GameState.from_dict(state.to_dict())
+	var twin := SuiteData.reloaded(state)
 	# the month's reckoning, as TickEngine.advance runs it on the new tick
 	var a := ClaimLedger.resolve_due(data, state, state.tick + 1)
 	var b := ClaimLedger.resolve_due(data, twin, twin.tick + 1)

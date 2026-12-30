@@ -190,7 +190,7 @@ func test_a_save_keeps_the_ladders() -> void:
 	var id := _besiege(WALLS)
 	Siege.edit_of(s, id).set_ladders(321)
 	Siege.edit_of(s, id).count_day()
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq([back.sieges[id].ladders, back.sieges[id].quiet_days], [321, 1])
 	assert_eq(back.to_dict(), s.to_dict())
 	var old: Dictionary = s.sieges[id].to_dict()

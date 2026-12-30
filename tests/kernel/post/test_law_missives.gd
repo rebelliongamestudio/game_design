@@ -190,7 +190,7 @@ func test_a_stale_courier_of_an_older_decree_closes_nothing() -> void:
 		assert_eq(e.what, "stale", "set aside: a newer decree stands there")
 		assert_null((e as CourierRide.Decree).reach, "a courier of an older decree closes nothing")
 	assert_true(_reach_letters().is_empty(), "and files no reach letter")
-	for code: String in MapOwnership.provinces_of(repo, s, realm):
+	for code: String in s.land.provinces_of(realm):
 		assert_eq(LawSystem.value(repo, s, "tax_rate", code), "4", code + " keeps the newer decree")
 	var lines := Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, events)))
 	assert_eq(lines, ["%d couriers of the decree on Tax rate were set aside." % old.size()],

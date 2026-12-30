@@ -18,10 +18,10 @@ func _good_of(s: GameState, cell: int) -> String:
 
 ## A crown-realm manor whose chief good is `good`, or -1.
 func _manor_of(s: GameState, good: String) -> int:
-	var provinces: Array = Array(MapOwnership.provinces_of(repo, s, repo.resolve_realm("player_realm")))
+	var provinces: Array = Array(s.land.provinces_of(repo.resolve_realm("player_realm")))
 	provinces.sort()
 	for p: String in provinces:
-		for cell: int in MapManors.manors_of_province(repo, p, s):
+		for cell: int in s.land.manors_of(p):
 			if _good_of(s, cell) == good and int(ManorEconomy.focus_units(repo, s, cell,
 					MapManors.people_of(repo, s, cell), s.tick)["units"]) > 0:
 				return cell
@@ -46,11 +46,11 @@ func test_the_op_lays_the_lean_year_over_the_realms_food_land_for_its_months() -
 	assert_eq(h.start, 1)
 	assert_eq(h.end, 1 + k.months, "it ends with the harvest")
 	assert_eq(h.label, Msg.make("hazard.label.dearth"))
-	var realm: Array = Array(MapOwnership.provinces_of(repo, s, repo.resolve_realm("player_realm")))
+	var realm: Array = Array(s.land.provinces_of(repo.resolve_realm("player_realm")))
 	assert_gt(h.cells.size(), 0)
 	for cell in h.cells:
 		assert_has(k.goods, _good_of(s, cell), "only food land")
-		assert_has(realm, MapManors.province_of(repo, cell, s), "only the realm's")
+		assert_has(realm, s.land.province_of(cell), "only the realm's")
 	assert_eq(EventEffects.apply("hazard:Dearth", s, repo), [], "laid once")
 
 

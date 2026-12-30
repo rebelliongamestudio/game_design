@@ -281,7 +281,7 @@ static func migrate(repo: DataRepository, state: GameState) -> Answer:
 				weighted_total += int(residents) * roundi(arm.rate_of(field) * RATE_SCALE)
 			if weighted_total != 0:
 				continue
-			var opening: Province = repo.provinces.get(province)
+			var opening: MapProvince = repo.provinces.get(province)
 			for field: String in WorldField.PEOPLE:
 				var people: Variant = opening.figure(field) if opening != null else null
 				if people == null:

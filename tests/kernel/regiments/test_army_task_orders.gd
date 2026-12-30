@@ -142,7 +142,7 @@ func test_exact_retry_returns_the_saved_result_without_paying_twice() -> void:
 	var req := _req("r1")
 	var out := actions.execute(req, s)
 	var paid := int(s.metrics["treasury"])
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var saved := SuiteData.reloaded(s)
 	saved.metrics["treasury"] = 0
 	assert_eq(actions.execute(_req("r1"), saved).to_dict(), out.to_dict())
 	assert_eq(int(saved.metrics["treasury"]), 0)
@@ -155,7 +155,7 @@ func test_exact_retry_returns_the_saved_result_without_paying_twice() -> void:
 func test_json_roundtrip_mid_ride_keeps_the_task_and_the_courier() -> void:
 	actions.execute(_req("r1"), s)
 	var id := s.army.army_tasks[0].id
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var saved := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_list(saved.army.army_tasks), StateRecord.save_list(s.army.army_tasks))
 	assert_eq(saved.army.army_task_next_id, s.army.army_task_next_id)
 	assert_eq(saved.couriers.size(), 1)
@@ -165,7 +165,7 @@ func test_json_roundtrip_mid_ride_keeps_the_task_and_the_courier() -> void:
 	var raw := s.to_dict()
 	raw.erase("army_tasks")
 	raw.erase("army_task_next_id")
-	var old := GameState.from_dict(JSON.parse_string(JSON.stringify(raw)))
+	var old := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(raw)))
 	assert_true(old.army.army_tasks.is_empty(), "older saves carry none")
 	assert_eq(old.army.army_task_next_id, 0)
 
@@ -239,7 +239,7 @@ func test_an_older_saves_task_acts_as_before() -> void:
 		line.erase("about")
 	for request: Dictionary in row["requests"].values():
 		request["task_id"] = id
-	var old := GameState.from_dict(JSON.parse_string(JSON.stringify(raw)))
+	var old := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(raw)))
 	assert_eq(ArmyTask.find(old, id).to_dict(), now)
 	assert_true(ArmyTask.find(old, id).extra.is_empty())
 	assert_eq(ArmyTasks.acting(old, id, a).radius_m, 4000)

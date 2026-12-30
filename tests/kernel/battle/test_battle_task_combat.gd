@@ -85,7 +85,7 @@ func test_mixed_round_uses_unit_power_morale_and_extra_supplies_once_after_json(
 	var extra := (bite * int(f.repo.battle_orders.attack.extra_supply_permille) + 999) / 1000
 	var expected: int = BattleRounds.unit_strength(f.repo, f.state, f.a, Callable(), true, [f.enemy]).power \
 		+ BattleRounds.unit_strength(f.repo, f.state, f.b, Callable(), false, [f.enemy]).power
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var restored := SuiteData.reloaded(f.state)
 	var events: Array[BattleNews] = []
 	var replay_events: Array[BattleNews] = []
 	BattleSystem.fight(f.repo, f.state, f.battle, events)
@@ -153,7 +153,7 @@ func test_failed_personnel_commit_keeps_task_actions_draw_and_costs_through_json
 	assert_true(BattleSystem.fight(f.repo, f.state, f.battle, events).has("error"))
 	assert_eq(f.state.rng.to_dict(), draw)
 	assert_eq(f.battle.pending_round.to_dict(), pending)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var restored := SuiteData.reloaded(f.state)
 	Drawn.mend(f.state, spoilt)
 	Drawn.mend(restored, spoilt)
 	var replay: Array[BattleNews] = []
@@ -335,7 +335,7 @@ func test_pursuit_round_uses_existing_attack_cost_and_json_replay() -> void:
 	var reg := Units.row(f.repo, f.a, f.state)
 	var bite := ArmyStores.day_bite(ArmyStores.supply_use(f.repo, reg, f.state), f.state.day)
 	var food := int(f.state.regiments[f.a].supplies)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var restored := SuiteData.reloaded(f.state)
 	var events: Array[BattleNews] = []
 	var replay: Array[BattleNews] = []
 	BattleSystem.fight(f.repo, f.state, f.battle, events)
@@ -374,7 +374,7 @@ func test_targeted_pursuit_freezes_its_loss_rate_and_costs_after_failed_commit()
 	assert_true(BattleSystem.fight(f.repo, f.state, f.battle, events).has("error"))
 	assert_eq(f.battle.pending_round.to_dict(), pending)
 	assert_eq(int(f.state.regiments[f.a].supplies), food)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var restored := SuiteData.reloaded(f.state)
 	Drawn.mend(f.state, spoilt)
 	Drawn.mend(restored, spoilt)
 	var replay: Array[BattleNews] = []

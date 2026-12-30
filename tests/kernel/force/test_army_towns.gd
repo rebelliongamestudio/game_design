@@ -205,11 +205,11 @@ func _field_of(s: GameState, realm: String) -> Vector2:
 		var cell: Dictionary = repo.cells[id]
 		if MapTerrain.is_water(cell) or (cell["vertex_ids"] as PackedInt32Array).size() < 3:
 			continue
-		var at := MapTerrain.cell_center(repo, cell)
+		var at := MapCoords.cell_center(repo, cell)
 		if MapEconomy.cell_at(repo, at) != id or ArmyTerrain.town_at(repo, at) != "":
 			continue
-		var prov := MapManors.province_of(repo, id, s)
-		if prov != "" and MapOwnership.owner_of(repo, s, prov) == realm \
+		var prov := s.land.province_of(id)
+		if prov != "" and s.land.realm_of(prov) == realm \
 				and MapManors.crown_controls(repo, s, prov):
 			return at
 	return Vector2(-1, -1)
@@ -305,7 +305,7 @@ func test_the_ground_sets_the_pace() -> void:
 		var cell: Dictionary = repo.cells[cid]
 		if MapTerrain.is_water(cell) or (cell["vertex_ids"] as PackedInt32Array).size() < 3:
 			continue
-		var at := MapTerrain.cell_center(repo, cell)
+		var at := MapCoords.cell_center(repo, cell)
 		if MapEconomy.cell_at(repo, at) != cid or ArmyTerrain.road_at(repo, at) != "":
 			continue
 		var t := ArmyTerrain.terrain_at(repo, at)

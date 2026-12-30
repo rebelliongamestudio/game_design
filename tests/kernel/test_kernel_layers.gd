@@ -21,7 +21,7 @@ const TABLES_TOO: Array[String] = [
 	"WordedRow",
 ]
 const STATE_TOO: Array[String] = [
-	"ChangeLog", "Character", "Faction", "GameState", "MilitaryIndex", "Rng", "SaveLoad", "StateCache", "StateRecord",
+	"ChangeLog", "Character", "Faction", "GameState", "LandMap", "MilitaryIndex", "Rng", "SaveLoad", "StateCache", "StateRecord",
 	"StateTx",
 ]
 

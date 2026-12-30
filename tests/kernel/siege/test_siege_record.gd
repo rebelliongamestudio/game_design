@@ -19,7 +19,7 @@ func _crown_town(walled: bool) -> String:
 	codes.sort()
 	for t: String in codes:
 		var prov := repo.burgs[t].province_code
-		if MapOwnership.owner_of(repo, null, prov) == mine and TownWalls.is_fortified(repo, null, t) == walled:
+		if LandMap.of(repo).begins.realm_of(prov) == mine and TownWalls.is_fortified(repo, null, t) == walled:
 			return t
 	return ""
 
@@ -123,7 +123,7 @@ func test_round_trip() -> void:
 	rec.set_ladders(412)
 	rec.touch()
 	rec.days = 9
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(back.to_dict()["sieges"], s.to_dict()["sieges"])
 	assert_eq(back.siege_next_id, s.siege_next_id)
 	assert_eq(typeof(GameState.decode_values(back.to_dict()["sieges"])["s1"]["days"]), TYPE_INT)
@@ -135,7 +135,7 @@ func test_absent_keys_load_empty() -> void:
 	var d := s.to_dict()
 	d.erase("sieges")
 	d.erase("siege_next_id")
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(d)))
+	var back := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(d)))
 	assert_true(back.sieges.is_empty())
 	assert_eq(back.siege_next_id, 0)
 

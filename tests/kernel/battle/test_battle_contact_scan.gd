@@ -89,7 +89,7 @@ func test_a_refused_contact_is_not_drawn_up_again_until_something_changes() -> v
 	assert_eq(first.filter(func(e: BattleNews) -> bool: return e.kind == "declined").size(), state.foes.size(),
 		"every foe's contact is declined, and told once")
 	# the same scans with the memory wiped before each: every refusal retried
-	var plain := GameState.from_dict(state.to_dict())
+	var plain := SuiteData.reloaded(state)
 	for i: int in 5:
 		plain.contact_refused.clear()
 		BattleContacts.detect_contacts(repo, plain)
@@ -180,8 +180,8 @@ func test_what_a_scan_reads_of_all_makes_it_look_again() -> void:
 	var state: GameState = f.state
 	var changes: Dictionary[String, Callable] = {
 		"a seat": func() -> void: state.town_seat["nowhere"] = f.own,
-		"a province": func() -> void: state.province_owner["nowhere"] = "nobody",
-		"a manor": func() -> void: state.manor_province["-1"] = "nowhere",
+		"a province": func() -> void: state.land.move_province(f.repo.provinces.keys()[0], ""),
+		"a manor": func() -> void: state.land.join([f.repo.manors.keys()[0]], f.repo.provinces.keys()[-1]),
 		"a host's aim": func() -> void:
 			state.ai_hosts["host"] = HostMind.new()
 			state.ai_hosts["host"].target_id = "nowhere",

@@ -21,7 +21,7 @@ func test_new_maps_round_trip() -> void:
 	Regiment.edit_of(s, code).provisions.forage_days = 4
 	assert_true(Personnel.move(repo, s, code, "fit", "released", 12).is_ok())
 	Regiment.edit_of(s, code).desertion.desert_rem = 3
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(back.forage_stripped, {prov: 250})
 	assert_eq(back.army.grievance, {realm: 7})
 	assert_eq(back.army.conduct_marks, {"mark_a": 11})
@@ -36,7 +36,7 @@ func test_old_save_loads_empty() -> void:
 	d.erase("forage_stripped")
 	d.erase("grievance")
 	d.erase("conduct_marks")
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(d)))
+	var back := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(d)))
 	assert_true(back.forage_stripped.is_empty())
 	assert_true(back.army.grievance.is_empty())
 	assert_true(back.army.conduct_marks.is_empty())

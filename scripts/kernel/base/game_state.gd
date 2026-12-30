@@ -236,11 +236,6 @@ static func __decoded(value, known: Dictionary):
 ## world definition, so it is saved: reloading must restore the same world,
 ## not whichever map happens to be default.
 var map_id: String = ""
-## province_code -> kingdom_code, holding ONLY the provinces that have changed
-## hands. An absent province still belongs to whoever the pack says, so an
-## untouched campaign carries nothing here and a pack swap re-reads starting
-## ownership. Read it through MapOwnership, never directly.
-var province_owner: Dictionary = {}
 ## One line per transfer, about the province: whose it was and whose it became. Same rule as
 ## opinion deltas — a border that moved must be able to say why.
 var territory_log: Array[Change.Entry] = []
@@ -296,10 +291,6 @@ var skims: Dictionary[String, Dictionary] = {}
 var caught: Array[CaughtSkim] = []
 ## character id -> [record lines], permanent, each a reason (the debrief's data).
 var records: Dictionary = {}
-## cell id (String) -> province_code, ONLY for manors moved out of their pack
-## province: a manor bought across the border joins the realm's province it
-## borders. Read through MapManors.province_of, never directly.
-var manor_province: Dictionary = {}
 ## One line per transfer, building, work or focus, about the cell; its `kind` is one of MapManors'
 ## (OWNER, BUILT, …): a manor that changed must say why.
 var manor_log: Array[Change.Entry] = []
@@ -378,6 +369,8 @@ var battle_events: Array[BattleEvent] = []
 var town_losses: Array[TownTake.Loss] = []
 ## The towns the crown took (SiegeSystem.occupation_gains), one TownTake per occupation.
 var town_takes: Array[TownTake] = []
+## The realms, provinces, towns and manors, a tree (Land).
+var land := Land.new()
 ## The supply lines and the camps left standing.
 var march := MarchData.new()
 ## What the regiments' days leave behind. (`regiments` is the table of the regiments themselves.)
@@ -525,12 +518,10 @@ func to_dict() -> Dictionary:
 		"month_report": encode_values(month_report.to_dict()) if month_report != null else {},
 		"heard_ids": heard_ids.duplicate(),
 		"heard_all": heard_all,
-		"province_owner": province_owner.duplicate(),
 		"territory_log": encode_values(StateRecord.save_list(territory_log)),
 		"world": encode_values(world.duplicate()),
 		"world_log": encode_values(StateRecord.save_list(world_log)),
 		"manor_owner": manor_owner.duplicate(),
-		"manor_province": manor_province.duplicate(),
 		"manor_buildings": manor_buildings.duplicate(true),
 		"province_road": province_road.duplicate(),
 		"manor_focus": manor_focus.duplicate(true),
@@ -648,7 +639,7 @@ const OBJECTS: Array[String] = ["rng", "characters", "factions"]
 
 ## What each subject keeps, the lowest first. A copy, a commit, the save and the fingerprints go through this list.
 func subjects() -> Array[SubjectData]:
-	return [march, sight, army]
+	return [land, march, sight, army]
 
 
 ## Every record this state holds.
@@ -862,7 +853,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.heard_all = bool(d.get("heard_all", false))
 	# Saves written before territory could move carry neither key; an empty
 	# override dict is exactly "everything still belongs to the pack".
-	s.province_owner = d.get("province_owner", {}).duplicate()
 	ChangeLog.read(decode_values(d.get("territory_log", [])), s.territory_log)
 	if s.loaded_save_version < 10:
 		ChangeLog.keep_sentences(s.territory_log)
@@ -873,7 +863,6 @@ static func from_dict(d: Dictionary) -> GameState:
 		ChangeLog.keep_sentences(s.world_log)
 	# Saves from before the manor system carry none of these: nothing moved.
 	s.manor_owner = d.get("manor_owner", {}).duplicate()
-	s.manor_province = d.get("manor_province", {}).duplicate()
 	s.manor_buildings = d.get("manor_buildings", {}).duplicate(true)
 	for province: String in d.get("province_road", {}):
 		s.province_road[province] = int(d["province_road"][province])

@@ -26,7 +26,7 @@ func _crown_cell() -> int:
 	ids.sort()
 	for id: int in ids:
 		if not MapTerrain.is_water(session.kernel.data.cells[id]) \
-				and MapOwnership.owner_of(session.kernel.data, session.kernel.state, MapManors.province_of(session.kernel.data, id, session.kernel.state)) == mine:
+				and session.kernel.state.land.realm_of(session.kernel.state.land.province_of(id)) == mine:
 			return id
 	return -1
 
@@ -63,7 +63,7 @@ func test_a_conquest_recolours_the_lut() -> void:
 	v.set_manor_theme("manors")
 	var id := _crown_cell()
 	var before := _texel(v, id)
-	session.fixture(func(st: GameState) -> void: MapOwnership.set_owner(session.kernel.data, st, MapManors.province_of(session.kernel.data, id, st),
+	session.fixture(func(st: GameState) -> void: MapOwnership.set_owner(session.kernel.data, st, st.land.province_of(id),
 		session.kernel.data.resolve_realm("raider_realm"), "test: a raid"))
 	v.refresh_borders()
 	assert_false(_close(_texel(v, id), before), "the raiders' colour now")
@@ -108,7 +108,7 @@ func _open_land() -> Dictionary:
 	for y in range(40, img.get_height() - 40, 25):
 		for x in range(40, img.get_width() - 40, 25):
 			var id := MapIndex.id_at(img, Vector2i(x, y))
-			if not session.kernel.data.manors.has(id) or MapManors.province_of(session.kernel.data, id) == "":
+			if not session.kernel.data.manors.has(id) or session.kernel.data.manor(id).province_code == "":
 				continue
 			var clear := true
 			for b: Burg in session.kernel.data.burgs.values():
@@ -138,7 +138,7 @@ func test_without_a_theme_the_same_click_names_the_province() -> void:
 	v.look_at_pack(spot["px"], LookTables.number("map3d_zoom_min_m"))
 	watch_signals(v)
 	_click(v, v.size * 0.5)
-	assert_eq(str(get_signal_parameters(v, "object_selected")[0]), str(MapTarget.province(MapManors.province_of(session.kernel.data, int(spot["cell"]), session.kernel.state))))
+	assert_eq(str(get_signal_parameters(v, "object_selected")[0]), str(MapTarget.province(session.kernel.state.land.province_of(int(spot["cell"])))))
 
 
 func test_hovering_a_manor_names_it_and_its_holder() -> void:
@@ -180,7 +180,7 @@ func _find_busiest_manor() -> int:
 
 
 func _look_at_manor(v: Map3DView, cell: int, at_m: float) -> void:
-	v.look_at_pack(MapTerrain.cell_center(session.kernel.data, session.kernel.data.cells[cell]), at_m)
+	v.look_at_pack(MapCoords.cell_center(session.kernel.data, session.kernel.data.cells[cell]), at_m)
 
 
 func test_output_badges_stand_over_the_working_manors() -> void:
@@ -288,7 +288,7 @@ func test_badges_come_and_go_with_the_land() -> void:
 	v.set_manor_theme("manors")
 	var data := session.kernel.data
 	var cell := _busiest_manor()
-	var province := MapManors.province_of(data, cell, session.kernel.state)
+	var province := session.kernel.state.land.province_of(cell)
 	var worn := func(at_m: float) -> bool:
 		_look_at_manor(v, cell, at_m)
 		return v._hud.badges().badges().any(func(b: ManorBadge) -> bool: return b.cell == cell)

@@ -123,7 +123,7 @@ static func landmarks(repo: DataRepository) -> Array:
 				continue
 			out.append({"cell": id, "kind": kind, "metres": metres_of_cell(repo, id),
 				"prominence": prom, "lod": _lod(repo, prom), "name": "",
-				"pos": MapTerrain.cell_center(repo, repo.cells[id])})
+				"pos": MapCoords.cell_center(repo, repo.cells[id])})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if a["prominence"] == b["prominence"]:
 			return int(a["cell"]) < int(b["cell"])

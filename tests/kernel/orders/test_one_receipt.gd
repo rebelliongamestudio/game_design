@@ -142,7 +142,7 @@ func test_a_receipt_grows_after_a_save() -> void:
 	__order(army[0])
 	__order(army[1])
 	__arrives(army[0])
-	s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	s = SuiteData.reloaded(s)
 	__arrives(army[1])
 	assert_eq(__receipts().size(), 1)
 

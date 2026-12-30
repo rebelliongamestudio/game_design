@@ -117,7 +117,7 @@ func test_only_the_crowns_own_land_belongs_to_them() -> void:
 	assert_eq(mine.size(), 1, "the capital's province alone at the start")
 	assert_true(WorldLedger.belongs_to_player(data, state,
 		"economy.provinces.%s.rural_population" % mine[0]))
-	for code: String in MapOwnership.provinces_of(data, state, _player()):
+	for code: String in state.land.provinces_of(_player()):
 		if code != mine[0]:
 			assert_false(WorldLedger.belongs_to_player(data, state,
 				"economy.provinces.%s.rural_population" % code), "another house's province")
@@ -135,7 +135,7 @@ func test_only_the_crowns_own_land_belongs_to_them() -> void:
 func test_overrides_survive_a_save_round_trip() -> void:
 	WorldLedger.apply(data, state, "military.kingdoms.player_realm.cavalry", -50.0, "lost horses",
 		"test")
-	var back := GameState.from_dict(state.to_dict())
+	var back := SuiteData.reloaded(state)
 	assert_eq(int(WorldFigures.value_of(data, back, "military.kingdoms.player_realm.cavalry")),
 		int(WorldFigures.value_of(data, state, "military.kingdoms.player_realm.cavalry")))
 	assert_eq(back.world_log.size(), 1)

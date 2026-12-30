@@ -100,7 +100,7 @@ class Owning:
 		return "owning"
 
 	func wake(_repo: DataRepository, state: GameState, news: News) -> void:
-		state.province_owner["somewhere"] = (news as TownLost).to
+		state.world["somewhere"] = (news as TownLost).to
 
 
 var repo: DataRepository
@@ -183,7 +183,7 @@ func test_a_circle_ends_in_an_error_that_says_how_it_came_about() -> void:
 func test_the_inboxes_are_saved_with_the_reign() -> void:
 	assert_does_not_have(state.to_dict(), "news_box")
 	_post(TownLost.of("ashford", "corwyn"))
-	var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict(), "", true, true)))
+	var loaded := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(state.to_dict(), "", true, true)))
 	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(state))
 	var came := NewsBus.collect(loaded, "letters")
 	assert_true(came[0] is TownLost)
@@ -231,7 +231,7 @@ func test_the_table_says_what_is_wrong_with_it() -> void:
 func test_a_commit_brings_what_the_woken_wrote() -> void:
 	NewsBus.use(NewsTable.new([Owning, Letters], {TownLost: {Owning: NewsTable.WAKE, Letters: NewsTable.ON_TURN}}))
 	for posted: bool in [false, true]:
-		state.province_owner.erase("somewhere")
+		state.world.erase("somewhere")
 		var tx := StateTx.begin(state)
 		assert_eq(tx.changed_fields(), [] as Array[String])
 		tx.work.metrics["treasury"] = 1.0
@@ -239,12 +239,12 @@ func test_a_commit_brings_what_the_woken_wrote() -> void:
 		if posted:
 			NewsBus.post(repo, inner.work, TownLost.of("ashford", "corwyn"))
 		else:
-			inner.work.province_owner["somewhere"] = "corwyn"
-		assert_true("province_owner" in inner.changed_fields())
-		inner.commit([], [] if posted else ["province_owner"])
+			inner.work.world["somewhere"] = "corwyn"
+		assert_true("world" in inner.changed_fields())
+		inner.commit([], [] if posted else ["world"])
 		tx.commit(["metrics"])
 		assert_eq(state.metrics["treasury"], 1.0)
-		assert_eq(state.province_owner.has("somewhere"), posted)
+		assert_eq(state.world.has("somewhere"), posted)
 		assert_eq(NewsBus.collect(state, "letters").size(), int(posted))
 	var heard: Array[String] = []
 	var suite := StateRecord.on_shared_write

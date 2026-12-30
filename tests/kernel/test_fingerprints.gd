@@ -169,6 +169,18 @@ func test_whether_a_change_is_counted_in_whole_ones_shows() -> void:
 	_assert_shows("recent_outcomes", {"a note": func() -> void: note.whole = true})
 
 
+## The land's hashes are of what its save says, the names of what moved: a place that lies elsewhere shows as that.
+func test_a_move_in_the_land_shows() -> void:
+	var land := state.land
+	var codes := land.map.province_ids.keys()
+	var from := codes.filter(func(code: String) -> bool: return not land.manors_of(code).is_empty())
+	_assert_shows("manor_province", {
+		"a manor": func() -> void: land.join([land.manors_of(from[0])[0]], from[1]),
+		"another back": func() -> void: land.join([land.joined().keys()[0]], land.map.begins.province_of(land.joined().keys()[0]))})
+	var other := land.realms_with_land().filter(func(realm: String) -> bool: return realm != land.realm_of(from[0]))
+	_assert_shows("province_owner", {"a province": func() -> void: land.move_province(from[0], other[0])})
+
+
 ## A new field kept by hand needs a test above: nothing else sees that its insides are hashed.
 func test_the_fields_kept_by_hand_are_known_ones() -> void:
 	var known: Array[String] = ["whole", "subject", "orders", "suggestions", "claim_resolutions",
@@ -180,7 +192,10 @@ func test_the_fields_kept_by_hand_are_known_ones() -> void:
 			for held: Variant in [script] + script.get_script_constant_map().values():
 				if held is GDScript and not (held as Script).is_abstract() and (held as Script).get_instance_base_type() == &"RefCounted" \
 						and (held as Script).get_script_method_list().any(func(m: Dictionary) -> bool: return m["name"] == "_by_hand"):
-					for field: String in (held as GDScript).new()._by_hand():
+					var one: Object = (held as GDScript).new()
+					if one is Place or one is Land:   # test_a_move_in_the_land_shows
+						continue
+					for field: String in one._by_hand():
 						assert_has(known, field, "%s %s" % [c["class"], field])
 
 

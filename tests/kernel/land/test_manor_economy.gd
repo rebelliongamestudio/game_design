@@ -28,7 +28,7 @@ func _repo() -> DataRepository:
 	for id: int in r.manors:
 		r.manor_by_code[r.manors[id].manor_code] = id
 		r.manor_by_label[r.manors[id].label.to_lower()] = id
-	r.provinces = {"p": SuiteData.filled(Province.new(), {"code": "p", "label": "Prov", "kingdom_code": "k",
+	r.provinces = {"p": SuiteData.filled(MapProvince.new(), {"code": "p", "label": "Prov", "kingdom_code": "k",
 		"capital_burg": "shole", "rural_population": 3000, "urban_population": 1000})}
 	r.burgs = {"shole": SuiteData.filled(Burg.new(), {"code": "shole", "label": "Shole", "province_code": "p",
 		"population": 1000, "at": Vector2(20, 5)})}
@@ -62,8 +62,8 @@ func _repo() -> DataRepository:
 		"shole:iron": SuiteData.filled(TownOutput.new(), {"burg_code": "shole", "good_code": "iron", "units": 2.0})}
 	return r
 
-func _state() -> GameState:
-	var s := GameState.new()
+func _state(r: DataRepository) -> GameState:
+	var s := SuiteData.blank(r)
 	s.rng = Rng.new(1)
 	s.tick = 0
 	s.metrics = {"tax_rate": 5.0, "tariff_rate": 3.0}
@@ -86,7 +86,7 @@ func test_growth_is_an_integer_table() -> void:
 ## of civil goods, no town, no tariff, no strategic.
 func test_a_country_manor_pays_tax_and_grows_its_chief_good() -> void:
 	var r := _repo()
-	var s := _state()
+	var s := _state(r)
 	var line := ManorEconomy.line_of(r, s, 1, 0)
 	assert_eq(line["people"], 1500)
 	assert_eq(line["tax"], 30)
@@ -100,7 +100,7 @@ func test_a_country_manor_pays_tax_and_grows_its_chief_good() -> void:
 ## tax 51; wood is civil (7), iron strategic (8). Its land allows no focus.
 func test_a_town_manor_earns_its_towns_lines_and_a_tariff() -> void:
 	var r := _repo()
-	var s := _state()
+	var s := _state(r)
 	var line := ManorEconomy.line_of(r, s, 2, 0)
 	assert_eq(line["people"], 2500)
 	assert_eq(line["tariff"], 1)
@@ -114,7 +114,7 @@ func test_a_town_manor_earns_its_towns_lines_and_a_tariff() -> void:
 ## round(14.4 x 1.15) = round(16.56) = 17; its tax_bonus 0.05: round(31.5) = 32.
 func test_growth_and_buildings_raise_the_line() -> void:
 	var r := _repo()
-	var s := _state()
+	var s := _state(r)
 	assert_eq(ManorEconomy.line_of(r, s, 1, 12)["units"], {"grain": 15})
 	s.manor_buildings["1"] = ["mill"]
 	var line := ManorEconomy.line_of(r, s, 1, 0)
@@ -132,7 +132,7 @@ func test_growth_and_buildings_raise_the_line() -> void:
 ## 15 -> units {"grain": 15, "iron": 31}, strategic 31 x 4 = 124.
 func test_a_buildings_produce_grows_but_takes_no_output_bonus() -> void:
 	var r := _repo()
-	var s := _state()
+	var s := _state(r)
 	s.manor_buildings["1"] = ["mill", "market"]
 	var line := ManorEconomy.line_of(r, s, 1, 0)
 	assert_eq(line["units"], {"grain": 17, "iron": 30})
@@ -148,7 +148,7 @@ func test_a_buildings_produce_grows_but_takes_no_output_bonus() -> void:
 ## sales tax scales the tariff: level 0 is none.
 func test_the_tax_levels_scale_the_lines() -> void:
 	var r := _repo()
-	var s := _state()
+	var s := _state(r)
 	s.metrics["tax_rate"] = 10.0
 	assert_eq(ManorEconomy.line_of(r, s, 1, 0)["tax"], 60)
 	s.metrics["tax_rate"] = 1.0

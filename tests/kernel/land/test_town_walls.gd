@@ -173,7 +173,7 @@ func test_a_save_keeps_it_and_an_older_one_has_none() -> void:
 	__order()
 	__work(3)
 	var saved := s.to_dict()
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	var back := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 	assert_eq(JSON.stringify(back.to_dict()), JSON.stringify(saved))
 	assert_eq([TownWall.find(back, town).days, TownWall.find(back, town).done, TownWall.find(back, town).stands()], [days, 3, false])
 	saved.erase("town_walls")

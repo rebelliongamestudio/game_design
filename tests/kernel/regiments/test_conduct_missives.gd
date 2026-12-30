@@ -28,8 +28,8 @@ func _reports() -> Array:
 
 
 func _place(c: String, province: String) -> void:
-	var cells: Array = MapManors.manors_of_province(repo, province, state)
-	var m := MapCoords.pack_to_metres(repo, MapTerrain.cell_center(repo, repo.cells[int(cells[0])]))
+	var cells: Array = state.land.manors_of(province)
+	var m := MapCoords.pack_to_metres(repo, MapCoords.cell_center(repo, repo.cells[int(cells[0])]))
 	Regiment.edit_of(state, c).x_m = m.x
 	Regiment.edit_of(state, c).y_m = m.y
 
@@ -51,7 +51,7 @@ func _fed(c: String) -> void:
 func test_letter_for_each_event_type() -> void:
 	var c := H.land_unit(repo, state)
 	var prov := H.foreign_province(repo, state)
-	var kingdom := MapOwnership.owner_of(repo, state, prov)
+	var kingdom := state.land.realm_of(prov)
 	var events: Array = [
 		{"type": "forage_unlawful", "regiment": c, "province": prov, "kingdom": kingdom},
 		{"type": "forage_incident", "regiment": c, "province": prov, "kingdom": kingdom},
@@ -116,7 +116,7 @@ func test_engine_files_the_days_plunder() -> void:
 	var units := H.land_units(repo, state)
 	var a := String(units[0])
 	var prov := H.foreign_province(repo, state)
-	H.set_stance(repo, state, MapOwnership.owner_of(repo, state, prov), "Enemy")
+	H.set_stance(repo, state, state.land.realm_of(prov), "Enemy")
 	state.day = 1
 	for c: String in units:
 		_fed(c)
@@ -148,7 +148,7 @@ func test_old_save_plays_a_month() -> void:
 	for c: String in (d["regiments"] as Dictionary):
 		for k: String in ["forage", "forage_days", "deserted", "desert_rem"]:
 			(d["regiments"][c] as Dictionary).erase(k)
-	var old := GameState.from_dict(d)
+	var old := SuiteData.load_save(repo, d)
 	var engine := TickEngine.new(repo)
 	for i in range(Calendar.DAYS_PER_TICK - 1):
 		engine.advance_day(old)

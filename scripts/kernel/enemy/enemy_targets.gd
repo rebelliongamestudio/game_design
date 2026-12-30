@@ -156,9 +156,9 @@ static func gather(repo: DataRepository, state: GameState, host_code: String) ->
 	var kinds := doctrine.target_kinds
 	var seen := Sight.seen_by_host(repo, state, host_code)
 	var player := repo.resolve_realm("player_realm")
-	for prov: String in MapOwnership.provinces_of(repo, state, player):
+	for prov: String in state.land.provinces_of(player):
 		var lines: Dictionary = {}   # the province's months, read when a manor of it is a candidate
-		for cell: int in MapManors.manors_of_province(repo, prov, state):
+		for cell: int in state.land.manors_of(prov):
 			var town := MapManors.burg_of(repo, cell)
 			var kind := HostMind.KIND_TOWN if town != "" else HostMind.KIND_MANOR
 			if not kind in kinds:

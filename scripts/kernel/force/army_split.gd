@@ -285,7 +285,7 @@ static func pooled_arm(repo: DataRepository) -> String:
 static func _held(repo: DataRepository, town: String, k: String) -> String:
 	if town == "":
 		return ""
-	return town if MapOwnership.owner_of(repo, null, repo.burgs[town].province_code) == k else ""
+	return town if LandMap.of(repo).begins.realm_of(repo.burgs[town].province_code) == k else ""
 
 
 ## Put `unit` on the first free slot round `centre` — round `town` ("" in the

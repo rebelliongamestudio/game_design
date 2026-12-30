@@ -47,7 +47,7 @@ func _initialize() -> void:
 		var path := "%s/%s_%s.json" % [__option("--saves", "."), wave, seed_text]
 		var state: GameState
 		if "--saves" in __args and not "--prepare" in __args:
-			state = SaveLoad.load_game(path)
+			state = SuiteData.load_file(__repo, path)
 		else:
 			state = __before_the_wave(int(seed_text))
 		if __stopped:

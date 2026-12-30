@@ -25,7 +25,7 @@ static func rows(repo: DataRepository, state: GameState) -> Array[ManorBar]:
 	if everything:
 		provinces = repo.provinces.keys()
 	for prov in provinces:
-		for cell: int in MapManors.manors_of_province(repo, String(prov), state):
+		for cell: int in LandMap.land(repo, state).manors_of(String(prov)):
 			if seen.has(cell):
 				continue
 			seen[cell] = true
@@ -64,10 +64,10 @@ static func most_worth(bars: Array[ManorBar]) -> int:
 static func row_of(repo: DataRepository, state: GameState, cell: int) -> ManorBar:
 	if state == null:
 		return null
-	var province := MapManors.province_of(repo, cell, state)
+	var province := LandMap.land(repo, state).province_of(cell)
 	var known := repo.provinces.has(province) if DevMode.on \
 		else province in MapManors.controlled_provinces(repo, state)
-	if known and cell in MapManors.manors_of_province(repo, province, state):
+	if known and cell in LandMap.land(repo, state).manors_of(province):
 		return __known(repo, state, cell)
 	var report: Missive = __reports(state).get(cell)
 	return __estimated(cell, report) if report != null else null

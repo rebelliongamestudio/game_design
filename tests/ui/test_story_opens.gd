@@ -252,7 +252,7 @@ func test_the_land_he_is_sent_to_is_looked_at_before_the_next_matter() -> void:
 	assert_gte(card.shown_manor(), 0)
 	assert_true(card.visible)
 	assert_true(session.clock.is_holding(ShellDay.STORY), "the clock stands meanwhile")
-	card.show_province(MapManors.province_of(session.kernel.data, card.shown_manor(), session.kernel.state))
+	card.show_province(session.kernel.state.land.province_of(card.shown_manor()))
 	assert_true(card.visible)
 	await wait_process_frames(10)
 	assert_eq(root.current_screen, court, "nor over a page he turns to from it")

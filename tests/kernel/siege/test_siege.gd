@@ -139,8 +139,8 @@ func _taken_cells(s: GameState, town: String) -> Array:
 		if other != town:
 			protected.append(MapManors.target_cell(repo, "town", other))
 	var out: Array = []
-	for c: int in MapManors.manors_of_province(repo, prov, s):
-		var m := MapCoords.pack_to_metres(repo, MapTerrain.cell_center(repo, repo.cells[c]))
+	for c: int in s.land.manors_of(prov):
+		var m := MapCoords.pack_to_metres(repo, MapCoords.cell_center(repo, repo.cells[c]))
 		var dx := m.x - at.x
 		var dy := m.y - at.y
 		if c == own or (c not in protected and dx * dx + dy * dy <= r * r):
@@ -199,12 +199,12 @@ func test_a_town_starves_when_its_stores_and_its_garrisons_are_spent() -> void:
 	var g := String(_town_and_garrison(s)[1])
 	var town := _besiege(s, main, [g])
 	s.town_stock.erase(town)
-	var carried := GameState.from_dict(s.to_dict())
+	var carried := SuiteData.reloaded(s)
 	assert_gt(int(carried.regiments[g].supplies), 0, "the garrison carries its own")
 	assert_false(SiegeSystem.starving(repo, carried, town),
 		"empty stores, but the garrison still eats what it carries: no hunger yet")
 	Regiment.edit_of(s, g).supplies = 0
-	var fed := GameState.from_dict(s.to_dict())
+	var fed := SuiteData.reloaded(s)
 	_stocked(fed, town)
 	assert_true(SiegeSystem.starving(repo, s, town), "stores spent AND the garrison's own: the town starves")
 	assert_false(SiegeSystem.starving(repo, fed, town), "a stocked town does not")
@@ -221,7 +221,7 @@ func test_a_besieged_garrison_is_fed_only_by_its_town() -> void:
 	var town := _besiege(s, main, [g])
 	s.town_stock.erase(town)
 	Regiment.edit_of(s, g).supplies = 0
-	var free := GameState.from_dict(s.to_dict())
+	var free := SuiteData.reloaded(s)
 	free.ai_hosts[main].mode = "ADVANCE"
 	assert_true(SiegeGround.besieged(repo, s, town))
 	assert_false(SiegeGround.besieged(repo, free, town))
@@ -400,7 +400,7 @@ func test_a_capture_takes_the_towns_manors_with_a_reason() -> void:
 	for c: int in cells:
 		before[c] = MapManors.owner_of(repo, s, c)
 	var ev := HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
-	assert_eq(MapOwnership.owner_of(repo, s, prov), player, "no province moves")
+	assert_eq(s.land.realm_of(prov), player, "no province moves")
 	assert_eq(s.territory_log.size(), 0, "no border moves")
 	var town_label := repo.burgs[town].label
 	var house := MapManors.owner_of(repo, s, MapManors.target_cell(repo, "town", town))
@@ -466,9 +466,9 @@ func test_liberation_restores_a_non_default_prior_holder() -> void:
 	var default := MapManors.default_owner(repo, s, cell)
 	var buyer := MapManors.crown(s)
 	if buyer == default:
-		for p: String in MapOwnership.provinces_of(repo, s, repo.resolve_realm("player_realm")):
-			if Province.house_name_of(repo, p) != default:
-				buyer = Province.house_name_of(repo, p)
+		for p: String in s.land.provinces_of(repo.resolve_realm("player_realm")):
+			if MapProvince.house_name_of(repo, p) != default:
+				buyer = MapProvince.house_name_of(repo, p)
 				break
 	assert_ne(buyer, default, "a holder other than the province's own")
 	assert_true(MapManors.set_owner(repo, s, cell, buyer, "bought before the war"), "the manor changed hands")
@@ -508,7 +508,7 @@ func test_save_and_load_mid_occupation_continues_identically() -> void:
 	assert_eq(String(s.ai_hosts[main].mode), "HOLD", "occupied")
 	var path := RunDir.dir("siege").path_join("mid_occupation.json")
 	assert_true(SaveLoad.save_game(s, path), "saved")
-	var c := SaveLoad.load_game(path)
+	var c := SuiteData.load_file(repo, path)
 	assert_eq(SaveLoad.state_hash(c), SaveLoad.state_hash(s), "the same state loaded")
 	assert_eq(c.occupations[town].cells, s.occupations[town].cells, "the holders before, kept")
 	for st: GameState in [s, c]:
@@ -665,7 +665,7 @@ func test_a_host_whose_town_goes_over_to_the_rebels_looks_for_another() -> void:
 	assert_true(s.sieges.is_empty())
 	for host: String in [main, reserve]:
 		assert_eq([s.ai_hosts[host].mode, s.ai_hosts[host].target_id], ["ADVANCE", ""], host)
-	var alone := GameState.from_dict(s.to_dict())
+	var alone := SuiteData.reloaded(s)
 	EnemyAi.think_day(repo, s)
 	var next := s.ai_hosts[main].target_id
 	assert_ne(next, "")
@@ -673,7 +673,7 @@ func test_a_host_whose_town_goes_over_to_the_rebels_looks_for_another() -> void:
 	assert_true(SiegeSystem.target_held(repo, s, s.ai_hosts[main].target_kind, next), "the king's")
 	assert_eq([s.ai_hosts[main].mode, s.ai_hosts[reserve].mode], ["ADVANCE", "ADVANCE"])
 	assert_eq(s.ai_hosts[reserve].target_id, next, "the reserve goes with it")
-	for province: String in MapOwnership.provinces_of(repo, alone, repo.resolve_realm("player_realm")):
+	for province: String in alone.land.provinces_of(repo.resolve_realm("player_realm")):
 		MapOwnership.set_owner(repo, alone, province, repo.resolve_realm("rebel_realm"), "test: all rose")
 	EnemyAi.think_day(repo, alone)
 	assert_eq([alone.ai_hosts[main].mode, alone.ai_hosts[reserve].mode], ["WITHDRAW", "WITHDRAW"])
@@ -800,7 +800,7 @@ func test_starving_besieger_retreats() -> void:
 	var ev := HostSieges.settle_day(repo, s, [])
 	assert_eq(_of(ev, "siege_lifted").size(), 1, "the siege lifted is news")
 	assert_eq(_of(HostSieges.settle_day(repo, s, []), "siege_lifted").size(), 0, "once")
-	assert_eq(MapOwnership.owner_of(repo, s, repo.burgs[town].province_code),
+	assert_eq(s.land.realm_of(repo.burgs[town].province_code),
 		repo.resolve_realm("player_realm"))
 
 
@@ -1434,7 +1434,7 @@ func test_siege_is_deterministic() -> void:
 	var a_engine := TickEngine.new(repo)
 	var r := _invaded(a_engine, 1, true)
 	var a: GameState = r[0]
-	var b := GameState.from_dict(a.to_dict())
+	var b := SuiteData.reloaded(a)
 	var b_engine := TickEngine.new(repo)
 	for n in 14:
 		_day(a_engine, a)
@@ -1451,11 +1451,11 @@ func test_siege_is_deterministic() -> void:
 	var mid := b.to_dict()
 	var path := RunDir.dir("siege").path_join("mid_siege.json")
 	SaveLoad.save_game(b, path)
-	var c := SaveLoad.load_game(path)
+	var c := SuiteData.load_file(repo, path)
 	var c_engine := TickEngine.new(repo)
 	for n in 14 - played:
 		_day(c_engine, c)
-	var d := GameState.from_dict(mid)
+	var d := SuiteData.load_save(repo, mid)
 	var d_engine := TickEngine.new(repo)
 	for n in 14 - played:
 		_day(d_engine, d)

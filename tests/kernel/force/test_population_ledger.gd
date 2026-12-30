@@ -14,10 +14,10 @@ func before_each() -> void:
 	state.military_events.clear()
 	state.military_migration = null
 	repo.balance["recruitment_eligible_permille"] = 1000
-	province = MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm"))[0]
+	province = state.land.provinces_of(repo.resolve_realm("player_realm"))[0]
 
 func test_kingdom_people_are_live_province_sums_not_a_second_pool() -> void:
-	var provinces := MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm"))
+	var provinces := state.land.provinces_of(repo.resolve_realm("player_realm"))
 	for code: String in provinces:
 		state.world["economy.provinces.%s.rural_population" % code] = 1000
 	var path := "economy.kingdoms.%s.rural_population" % repo.resolve_realm("player_realm")

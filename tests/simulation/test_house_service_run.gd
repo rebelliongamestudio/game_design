@@ -53,7 +53,7 @@ func test_summoned_and_kept_the_houses_go_home_unpaid() -> void:
 	assert_between(behind, SUMMONED_IN, SUMMONED_IN + BEHIND_WITHIN, "the crown falls behind within nine months")
 	assert_between(left, behind, behind + LEAVE_WITHIN, "the houses take their men home soon after")
 
-	var again := _kernel(GameState.from_dict(JSON.parse_string(saved)))
+	var again := _kernel(SuiteData.load_save(repo, JSON.parse_string(saved)))
 	for i in (LAST - SAVED_AT):
 		_month(again)
 	assert_eq(again.state.tick, k.state.tick)

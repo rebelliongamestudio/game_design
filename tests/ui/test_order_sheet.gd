@@ -151,7 +151,7 @@ func test_it_goes_with_the_card_and_does_not_come_back_by_itself() -> void:
 
 func test_the_land_is_laid_waste_from_its_own_sheet() -> void:
 	var data := session.kernel.data
-	var mine: String = MapOwnership.provinces_of(data, session.kernel.state, data.resolve_realm("player_realm"))[0]
+	var mine: String = session.kernel.state.land.provinces_of(data.resolve_realm("player_realm"))[0]
 	__panel.show_target(MapTarget.province(mine))
 	await wait_process_frames(2)
 	var button: Button = __panel.actions_box().get_children().filter(func(b: Control) -> bool: return b.name.begins_with(ScorchedLand.ORDER))[0]

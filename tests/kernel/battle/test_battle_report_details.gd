@@ -9,7 +9,7 @@ var enemy: String
 
 func before_each() -> void:
 	repo = SuiteData.repo()
-	state = GameState.new()
+	state = SuiteData.blank(repo)
 	state.rng = Rng.new(53)
 	player = repo.resolve_realm("player_realm")
 	enemy = repo.resolve_realm("raider_realm")
@@ -73,7 +73,7 @@ func test_result_is_visible_on_delivery() -> void:
 	assert_false(detail.personnel.enemy.to_dict().has("fit"), "No enemy exact survivors")
 	assert_eq(detail.personnel.enemy.dead.to_dict().keys(), ["lo", "hi"])
 	assert_eq(after.prisoners.current_count, 60)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var restored := SuiteData.reloaded(state)
 	assert_eq(_results(BattlePresentation.snapshot(repo, restored, player).detailed_reports), _results(after.detailed_reports))
 	PrisonerBatch.edit_of(state, state.prisoner_batches[0].id).holder_code = "away"
 	var stale := BattlePresentation.snapshot(repo, state, player)

@@ -259,7 +259,7 @@ func test_crown_occupation_and_liberation_reasons() -> void:
 	assert_eq(MapOwnership.town_holder(repo, s, town), player, "the crown occupies it")
 	assert_eq(s.occupations[town].from, raider)
 	assert_eq(s.occupations[town].host, "")
-	assert_eq(MapOwnership.owner_of(repo, s, repo.burgs[town].province_code), raider, "no province moves")
+	assert_eq(s.land.realm_of(repo.burgs[town].province_code), raider, "no province moves")
 	assert_eq(_of(HostSieges.settle_day(repo, s, []), "siege_ours_liberated").size(), 0, "a quiet day held")
 	Play.place(repo, s, unit, away, ArmySystem.ORDER_STANDBY)
 	ev = HostSieges.settle_day(repo, s, [])

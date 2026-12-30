@@ -42,13 +42,13 @@ func __hold(town: String, by: String) -> void:
 
 func __towns(realm: String) -> Array:
 	var out := repo.burgs.keys().filter(func(town: String) -> bool:
-		return repo.province_of_burg(town) != "" and MapOwnership.owner_of(repo, s, repo.province_of_burg(town)) == realm)
+		return repo.province_of_burg(town) != "" and s.land.realm_of(repo.province_of_burg(town)) == realm)
 	out.sort()
 	return out
 
 
 func __chief_towns() -> Array:
-	return repo.provinces.keys().filter(func(p: String) -> bool: return MapOwnership.owner_of(repo, s, p) == theirs) \
+	return repo.provinces.keys().filter(func(p: String) -> bool: return s.land.realm_of(p) == theirs) \
 		.map(func(p: String) -> String: return repo.provinces[p].capital_burg)
 
 

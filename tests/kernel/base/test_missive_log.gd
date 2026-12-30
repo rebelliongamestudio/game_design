@@ -104,7 +104,7 @@ func test_other_letters_are_capped_without_counting_supply() -> void:
 func test_the_log_survives_a_save() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	MissiveLog.add(repo, s, _m("rumour", 5))
-	var copy := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var copy := SuiteData.reloaded(s)
 	assert_eq(copy.next_missive_id, 1)
 	assert_eq(StateRecord.save_list(copy.missives), StateRecord.save_list(s.missives))
 
@@ -114,7 +114,7 @@ func test_an_old_save_has_an_empty_board() -> void:
 	var d: Dictionary = s.to_dict()
 	d.erase("missives")
 	d.erase("next_missive_id")
-	var old := GameState.from_dict(JSON.parse_string(JSON.stringify(d)))
+	var old := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(d)))
 	assert_eq(old.missives, [])
 	assert_eq(MissiveLog.unread(old), 0)
 	assert_eq(MissiveLog.unseen(old), 0)
@@ -139,7 +139,7 @@ func test_unseen_counts_letters_above_the_seen_mark() -> void:
 	assert_false(MissiveLog.mark_seen(s), "nothing new to see")
 	MissiveLog.add(repo, s, _m("truth", 5))
 	assert_eq(MissiveLog.unseen(s), 1)
-	var copy := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var copy := SuiteData.reloaded(s)
 	assert_eq(copy.missives_seen_id, b, "the mark is saved")
 	assert_eq(MissiveLog.unseen(copy), 1)
 
@@ -150,7 +150,7 @@ func test_an_old_save_counts_every_letter_seen() -> void:
 	MissiveLog.add(repo, s, _m("rumour", 4))
 	var d: Dictionary = s.to_dict()
 	d.erase("missives_seen_id")
-	var old := GameState.from_dict(JSON.parse_string(JSON.stringify(d)))
+	var old := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(d)))
 	assert_eq(old.missives_seen_id, old.next_missive_id)
 	assert_eq(MissiveLog.unseen(old), 0)
 	assert_eq(MissiveLog.unread(old), MissiveLog.unread(s), "read flags untouched")

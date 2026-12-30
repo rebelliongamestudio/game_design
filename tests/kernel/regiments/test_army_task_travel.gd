@@ -83,7 +83,7 @@ func test_a_retry_after_a_save_does_not_begin_the_packing_anew() -> void:
 	CampSystem.work_substep(repo, s, 10)
 	var stands: int = s.regiments[code].camp_state.build_progress
 	assert_lt(stands, CampSystem.WHOLE)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var restored := SuiteData.reloaded(s)
 	var before := SaveLoad.state_hash(restored)
 	ArmyTasks.step_day(repo, restored)
 	assert_eq(SaveLoad.state_hash(restored), before)
@@ -185,7 +185,7 @@ func test_newest_received_task_owns_unit_even_after_its_recall() -> void:
 
 func test_hidden_positions_do_not_change_travel_choice() -> void:
 	_receive()
-	var hidden := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var hidden := SuiteData.reloaded(s)
 	hidden.sight.sightings.clear()
 	hidden.foes["unseen"] = Regiment.from_dict({"x_m": center.x, "y_m": center.y})
 	ArmyTasks.step_day(repo, s)
@@ -247,7 +247,7 @@ func test_battle_pause_discards_packed_search_departure_after_json() -> void:
 	s.day += 1
 	ArmyTasks.step_day(repo, s)
 	assert_eq(_unit().phase, "paused_battle")
-	s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	s = SuiteData.reloaded(s)
 	s.battles.clear()
 	var engine := TickEngine.new(repo)
 	assert_eq(engine.resolve_day(s).status, "complete")

@@ -32,7 +32,7 @@ static func static_node(repo: DataRepository, id: String) -> LedgerStaticNode:
 
 ## A manor's Intel subject, from ONE build per cell per memo — a galaxy asks
 ## for the same manor's subject from several readers (works, yields, holds,
-## stands_on, part_of), each rebuilding MapTerrain.cell_center's vertex
+## stands_on, part_of), each rebuilding MapCoords.cell_center's vertex
 ## average afresh; a pure function of repo + cell, safe to cache for the
 ## length of one memo. Every caller within that memo shares the cached target.
 static func manor_subj(repo: DataRepository, cell: int) -> MapTarget:
@@ -57,21 +57,21 @@ static func intake(repo: DataRepository, state: GameState) -> MonthYield:
 static func controlled_manors(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = []
 	for code: String in MapManors.controlled_provinces(repo, state):
-		out.append_array(MapManors.manors_of_province(repo, code, state))
+		out.append_array(state.land.manors_of(code))
 	return out
 
 
 static func works(repo: DataRepository, state: GameState, id: String) -> Array[LedgerLink.Reading]:
 	if id.begins_with("peasants:"):
 		var out: Array[LedgerLink.Reading] = []
-		for cell: int in MapManors.manors_of_province(repo, rest(id), state):
+		for cell: int in state.land.manors_of(rest(id)):
 			var line := RealmEconomy.line_of(repo, state, cell)
 			out.append(LedgerLink.Reading.between(id, "manor:%d" % cell, int(line["people"]), "people", manor_subj(repo, cell)))
 		return out
 	if id.begins_with("manor:"):
 		var cell := int(rest(id))
 		var line := RealmEconomy.line_of(repo, state, cell)
-		return [LedgerLink.Reading.between("peasants:" + MapManors.province_of(repo, cell, state), id,
+		return [LedgerLink.Reading.between("peasants:" + state.land.province_of(cell), id,
 			int(line["people"]), "people", manor_subj(repo, cell))]
 	return []
 
@@ -79,11 +79,11 @@ static func works(repo: DataRepository, state: GameState, id: String) -> Array[L
 static func part_of(repo: DataRepository, state: GameState, id: String) -> Array[LedgerLink.Reading]:
 	if id.begins_with("manor:"):
 		var cell := int(rest(id))
-		return [LedgerLink.Reading.tie(id, "province:" + MapManors.province_of(repo, cell, state),
+		return [LedgerLink.Reading.tie(id, "province:" + state.land.province_of(cell),
 			manor_subj(repo, cell))]
 	if id.begins_with("province:"):
 		var out: Array[LedgerLink.Reading] = []
-		for cell: int in MapManors.manors_of_province(repo, rest(id), state):
+		for cell: int in state.land.manors_of(rest(id)):
 			out.append(LedgerLink.Reading.tie("manor:%d" % cell, id, manor_subj(repo, cell)))
 		return out
 	return []

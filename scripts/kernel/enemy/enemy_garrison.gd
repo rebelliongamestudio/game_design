@@ -100,7 +100,7 @@ static func rejoin(state: GameState, host: String) -> void:
 static func __town_of_ours(repo: DataRepository, state: GameState, host: String) -> String:
 	var mind := HostMind.of(state, host)
 	return mind.target_id if mind.target_kind == HostMind.KIND_TOWN \
-		and TownLand.realm_of(repo, state, mind.target_id) == SiegeSystem.kingdom_of(repo, state, host) else ""
+		and state.land.realm_of_town(mind.target_id) == SiegeSystem.kingdom_of(repo, state, host) else ""
 
 
 static func __set_out(state: GameState, host: String, town: String, events: Array) -> void:

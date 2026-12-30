@@ -55,7 +55,7 @@ func test_an_older_saves_receipts_still_stand_for_their_events() -> void:
 	saved["military_events"]["test:wound"] = {
 		"request": {"kind": "transition", "reason": "a test wound", "changes": StateRecord.save_list(moves)},
 		"result": {"status": "applied", "population": [], "changes": StateRecord.save_list(moves)}}
-	var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	var loaded := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 	assert_eq(loaded.military_events["test:wound"].reason, "a test wound")
 	assert_eq(loaded.military_events["test:wound"].moves[0].cohort_id, cohort.id)
 	var before := SaveLoad.state_hash(loaded)
@@ -94,7 +94,7 @@ func test_a_message_reason_replays_after_a_save() -> void:
 	var orders: Array[MenMove.OfUnit] = [MenMove.OfUnit.new(code, "fit", "wounded", 1)]
 	var moved := MilitaryRoster.transfer_units(repo, state, "test:wound", orders, why)
 	assert_true(moved.is_ok(), str(moved.error))
-	var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var loaded := SuiteData.reloaded(state)
 	var before := SaveLoad.state_hash(loaded)
 	assert_true(MilitaryRoster.mobilize(repo, loaded, "test:mobilize", _recruits("test:one"), why).is_ok())
 	assert_true(MilitaryRoster.transfer_units(repo, loaded, "test:wound", orders, why).is_ok())

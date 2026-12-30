@@ -47,8 +47,7 @@ func _crowns_manor() -> int:
 
 
 func _own_province() -> String:
-	return String(MapOwnership.provinces_of(session.kernel.data, session.kernel.state,
-		session.kernel.data.resolve_realm("player_realm"))[0])
+	return String(session.kernel.state.land.provinces_of(session.kernel.data.resolve_realm("player_realm"))[0])
 
 
 func _show(r: GameRoot, id: int) -> void:

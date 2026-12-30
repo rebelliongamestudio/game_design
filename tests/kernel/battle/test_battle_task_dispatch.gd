@@ -30,7 +30,7 @@ func test_a_task_arrives_at_once_and_a_retry_is_inert() -> void:
 	assert_eq(f.state.couriers.size(), 0)
 	assert_eq(BattleTaskSystem.current(f.state, f.a).request.task, "flank")
 	assert_null(BattleTaskSystem.current(f.state, f.b))
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var saved := SuiteData.reloaded(f.state)
 	saved.metrics.treasury = 0
 	var before: Dictionary = saved.to_dict()
 	assert_eq(actions.execute(req, saved).to_dict(), out.to_dict())
@@ -72,7 +72,7 @@ func test_shared_courier_replaces_on_receipt_only_and_keeps_unit_b_untouched() -
 	WarrantRider.send(f.repo, f.state, _request(f, "first"))
 	WarrantRider.send(f.repo, f.state, _request(f, "second", "defend"))
 	assert_eq(f.state.couriers.size(), 1)
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var saved := SuiteData.reloaded(f.state)
 	assert_eq(CourierArrivals.deliver(f.repo, saved, saved.couriers[0]).what, "delivered")
 	assert_eq(BattleTaskSystem.current(saved, f.a).request.id, "second")
 	assert_null(BattleTaskSystem.current(saved, f.b))
@@ -142,7 +142,7 @@ func test_a_cancellation_on_the_road_blocks_the_older_warrant_after_json() -> vo
 	WarrantRider.send(f.repo, f.state, _request(f, "late", "defend"))
 	WarrantRider.send(f.repo, f.state, _cancel(f, "cancel"))
 	assert_eq(BattleTaskSystem.current(f.state, f.a).request.id, "active", "not before it is received")
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var saved := SuiteData.reloaded(f.state)
 	var courier: Courier = saved.couriers[0].clone()
 	courier.orders = [CourierOrder.UnitWarrant.new("cancel")]
 	assert_eq(CourierArrivals.deliver(f.repo, saved, courier).what, "delivered")
@@ -235,7 +235,7 @@ func test_cancellation_is_received_when_the_actual_courier_finishes_riding() -> 
 	WarrantRider.send(f.repo, f.state, _request(f, "old"))
 	BattleTaskSystem.deliver_task(f.repo, f.state, "old")
 	WarrantRider.send(f.repo, f.state, _cancel(f, "riding"))
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var saved := SuiteData.reloaded(f.state)
 	var courier: Courier = saved.couriers[0]
 	# Resume the saved rider at the recipient after his final road segment.
 	courier.x_m = courier.aim_x_m

@@ -397,7 +397,7 @@ func test_a_record_round_trips_its_blockade() -> void:
 	var s: GameState = f["s"]
 	repo.balance["siege_blockade_men_per_entry"] = ArmySystem.fit_count(repo, s, f["unit"])
 	SiegeBlockade.day(repo, s, f["id"])
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	var rec: Siege = back.sieges[f["id"]]
 	assert_eq(rec.open_share(), 667)
 	assert_eq(rec.stores, s.sieges[f["id"]].stores)
