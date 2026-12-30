@@ -70,8 +70,9 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   them. No key stands in two of these files (`tests/kernel/test_data_layout.gd`). A test may change a
   screens' number in `LookTables.numbers`; the next test begins with the old one (`tests/pre_run.gd`).
   A table no rule reads is not here: what the screens draw by is `LookTables`
-  (`scripts/common/look/`), what the 3D map alone draws by `Map3DTables`. Only a table with words
-  in it stays, since `key_words` gives every row its message key.
+  (`scripts/common/look/`), what the 3D map alone draws by `Map3DTables`. So the kernel
+  names no table under `data/screens/` (`tests/kernel/test_data_layout.gd`). Something both sides know has a table on each:
+  which places the WAR ROOM knows is `data/army/war_marks.csv`, how they are drawn `war_mark_looks.csv`.
   Every other row is an object of a class of its own, in the folder of its subject (§1):
   `repo.laws[code]` is a `LawRule`. Which class reads a table: look for the table's name in
   `DataLoad` or `MapPackLoader`.
@@ -89,7 +90,7 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
 
 `DataRepository` holds the tables and the lookups; `DataCsv` reads the files and the
 index, and `DataLoad`'s five steps fill the repository in `_load`'s order (court and
-story; cards and ground; laws and the LEDGER; intelligence and battle; army and world).
+story; goods and ground; laws and the LEDGER; intelligence and battle; army and world).
 `MapPackLoader.load_map(repo, id)` loads a map pack into it, after the definition tables
 and again whenever the pack changes (a save of another pack).
 
@@ -112,7 +113,7 @@ each column is in, and answers what its readers would work out from it (`Burg.wo
   `get`, and the code itself from `repo.burg_label`, `province_label` and `realm_label`.
 - A column no code asks for is a note to whoever writes the table; it is not kept.
 - A row whose text the translation table mirrors extends `WordedRow`. It gets its line's key
-  from `DataRepository.key_words`, by properties named as the key columns of the table's
+  as its table is read (`MirroredTable.key_rows`), by properties named as the key columns of the table's
   `MirroredTable` (a row of the manifest), and hands a cell on as a message (`ActionRule.named`).
 
 A test that changes a row changes its own: `SuiteData.repo()` copies the objects too.

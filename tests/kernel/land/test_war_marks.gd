@@ -9,42 +9,44 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 
 
-func test_every_inked_type_is_an_admitted_marker_type_with_a_known_glyph() -> void:
+func test_every_kind_is_an_admitted_marker_type_and_has_a_look() -> void:
 	var admitted := FileAccess.get_file_as_string("res://data/world/marker_types.csv")
+	var looks := LookTables.all().war_mark_looks
 	assert_gt(repo.war_marks.size(), 0)
+	assert_eq(looks.keys(), repo.war_marks.keys(), "each kind is drawn, and nothing else")
 	for type: String in repo.war_marks:
 		assert_true(admitted.contains("\n%s," % type), "%s is not in marker_types.csv" % type)
-		var row := repo.war_marks[type]
-		assert_true(WarMarks.GLYPHS.has(row.glyph), "%s's glyph %s is not drawn" % [type, row.glyph])
-		assert_true(["sheet", "fine"].has(row.layer), type)
+		assert_true(WarMarkGlyph.GLYPHS.has(looks[type].glyph), "%s's glyph %s is not drawn" % [type, looks[type].glyph])
+		assert_true(["sheet", "fine"].has(looks[type].layer), type)
 	for type: String in repo.war_mark_hazards:
-		assert_true(repo.war_marks.has(type), "a hazard %s that is not inked" % type)
+		assert_true(repo.war_marks.has(type), "a hazard %s that is no mark" % type)
 
 
 func test_inked_marks_by_layer_in_code_order() -> void:
-	var sheet := WarMarks.inked(repo, "sheet")
-	var fine := WarMarks.inked(repo, "fine")
+	var looks := LookTables.all().war_mark_looks
+	var sheet := MarkLook.inked(repo, "sheet")
+	var fine := MarkLook.inked(repo, "fine")
 	assert_gt(sheet.size(), 0)
 	for m: Dictionary in sheet:
-		assert_eq(repo.war_marks[m["type"]].layer, "sheet")
+		assert_eq(looks[m["type"]].layer, "sheet")
 	for m: Dictionary in fine:
-		assert_eq(repo.war_marks[m["type"]].layer, "fine")
+		assert_eq(looks[m["type"]].layer, "fine")
 	var codes: Array = sheet.map(func(m: Dictionary) -> String: return String(m["code"]))
 	var sorted := codes.duplicate()
 	sorted.sort()
 	assert_eq(codes, sorted)
-	assert_eq(WarMarks.inked(repo, "").size(), sheet.size() + fine.size())
+	assert_eq(MarkLook.inked(repo, "").size(), sheet.size() + fine.size())
 
 
 func test_a_type_not_in_the_table_is_never_inked() -> void:
 	var code: String = repo.markers.keys()[0]
 	repo.markers[code].type = "not_a_type"
-	for m: Dictionary in WarMarks.inked(repo, ""):
+	for m: Dictionary in MarkLook.inked(repo, ""):
 		assert_ne(String(m["code"]), code)
 
 
 func test_near_is_nearest_first_and_capped() -> void:
-	var all := WarMarks.inked(repo, "")
+	var all := MarkLook.inked(repo, "")
 	var m: Dictionary = all[0]
 	var at: Vector2 = m["at"]
 	var near := WarMarks.near(repo, at + Vector2(0.5, 0.0), 5000.0, 3)

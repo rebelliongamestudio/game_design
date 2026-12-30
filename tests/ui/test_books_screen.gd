@@ -115,15 +115,15 @@ func test_the_list_goes_to_the_open_entry() -> void:
 	assert_true((books.get_node("ListFade") as Control).visible, "more of the list lies below")
 	var list: ScrollContainer = books.get_node("%ListScroll")
 	assert_eq(list.scroll_vertical, 0, "opened at its head")
-	var last: String = session.kernel.data.book_entries[-1].code
+	var last: String = LookTables.all().book_entries[-1].code
 	assert_false(list.get_global_rect().encloses(books.row(last).get_global_rect()))
 	books.show_entry(last)
 	await wait_process_frames(3)
 	assert_true(list.get_global_rect().encloses(books.row(last).get_global_rect()), "the open entry stands in the list")
 	assert_false((books.get_node("ListFade") as Control).visible, "nothing lies below the last")
-	books.show_entry(session.kernel.data.book_entries[0].code)
+	books.show_entry(LookTables.all().book_entries[0].code)
 	await wait_process_frames(3)
-	assert_true(list.get_global_rect().encloses(books.row(session.kernel.data.book_entries[0].code).get_global_rect()))
+	assert_true(list.get_global_rect().encloses(books.row(LookTables.all().book_entries[0].code).get_global_rect()))
 
 
 func test_a_laws_name_opens_its_entry_over_the_laws() -> void:

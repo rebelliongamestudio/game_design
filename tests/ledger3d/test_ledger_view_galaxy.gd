@@ -133,7 +133,7 @@ func test_every_node_is_one_star_and_every_link_is_drawn() -> void:
 func test_a_star_wears_its_clusters_colour() -> void:
 	_show()
 	var c := view.star_colour("character:you")
-	var want: Color = repo.ledger_palette["cluster_court"]
+	var want: Color = LookTables.all().ledger_palette["cluster_court"]
 	assert_eq(Color(c, 1.0), Color(want, 1.0))
 
 

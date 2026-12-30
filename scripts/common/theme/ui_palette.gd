@@ -38,18 +38,6 @@ const SKILL_COLORS := {
 }
 const SKILL_MAX := 20.0  # CharacterFactory clamps skills to 0..20
 
-## The look's own values (DataRepository.load_look: the ui_* balance values and
-## the resource icons), loaded once; its colours and letters are LookTables'. The look is the same for every session,
-## so it is read here and not from a session: static helpers have no node to
-## find one from, and the @tool look classes draw the same scenes in the
-## editor. A test that changes a look value changes it here.
-static func data() -> DataRepository:
-	if __look == null:
-		__look = DataRepository.load_look("res://data")
-	return __look
-
-static var __look: DataRepository = null
-
 ## A gain, a rising opinion (chart_palette.csv positive; POSITIVE the fallback).
 static func good_color() -> Color:
 	return _chart_or("positive", POSITIVE)
@@ -174,7 +162,7 @@ static func flat_tab(button: Button, size: int, pad := 10.0) -> void:
 ## whatever case it was written in. `size` 0 keeps the button's size.
 ## ui_command_style 0 leaves every button as it was written.
 static func command_button(button: Button, size: int = 0) -> void:
-	if data() != null and LookTables.number("ui_command_style") <= 0.0:
+	if LookTables.number("ui_command_style") <= 0.0:
 		return
 	if size > 0:
 		button.add_theme_font_size_override("font_size", size)
@@ -186,7 +174,7 @@ static func command_button(button: Button, size: int = 0) -> void:
 ## A command's words as the command style writes them (a scene's button
 ## already wears its face; this is only the text).
 static func command_label(text: String) -> String:
-	if data() != null and LookTables.number("ui_command_style") <= 0.0:
+	if LookTables.number("ui_command_style") <= 0.0:
 		return text
 	return command_text(text)
 

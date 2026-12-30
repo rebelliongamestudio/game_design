@@ -93,7 +93,6 @@ class Good extends RefCounted:
 	var good := ""
 	var label: Variant = ""
 	var units := 0.0
-	var tag := ""                 ## the row of resource_icons.csv it is drawn by, "" for none
 
 
 ## A good a manor makes in a month (ManorEconomy): whole units, and what they are worth.

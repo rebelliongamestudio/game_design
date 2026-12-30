@@ -45,4 +45,4 @@ func test_balance_and_icons_are_present() -> void:
 			"army_weak_ratio_permille"]:
 		assert_true(repo.balance.has(key), key)
 	for key in ["army_terrain", "army_morale", "army_wounded", "army_supply", "army_training", "army_strength"]:
-		assert_true(repo.resource_icons.has(key), key)
+		assert_true(LookTables.all().resource_icons.has(key), key)

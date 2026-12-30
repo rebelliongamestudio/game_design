@@ -24,7 +24,7 @@ static var _pristine: DataRepository
 ## its own first (`own`); `shared_rows_written` finds one that did not.
 const SHARED_ROWS: Array[StringName] = [&"deals", &"manors", &"production", &"roles", &"burgs", &"market_goods",
 	&"templates", &"commissions", &"chapter_event_choices", &"chapter_events", &"events", &"events_by_id",
-	&"event_choices", &"book_entries"]
+	&"event_choices"]
 static var _shared_hash := {}   # table -> the hash of its pristine rows' values, as read
 ## Each entry is one campaign state (~12 MB): 12 hold ~150 MB.
 const CAMPAIGN_CACHE_SIZE := 12

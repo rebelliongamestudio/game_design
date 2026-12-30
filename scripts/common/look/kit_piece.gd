@@ -27,5 +27,5 @@ func noted() -> Variant:
 
 
 ## The pieces of an arm's kit, in the table's order.
-static func kit_of(repo: DataRepository, arm: String) -> Array[KitPiece]:
-	return repo.war_equipment.filter(func(piece: KitPiece) -> bool: return piece.arm == arm)
+static func kit_of(arm: String) -> Array[KitPiece]:
+	return LookTables.all().war_equipment.filter(func(piece: KitPiece) -> bool: return piece.arm == arm)

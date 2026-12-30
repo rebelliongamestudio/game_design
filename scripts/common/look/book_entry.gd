@@ -41,15 +41,15 @@ static func of(line: CsvLine) -> BookEntry:
 	return out
 
 
-## The entry `code` of the realm's books, or null.
-static func by_code(repo: DataRepository, code: String) -> BookEntry:
-	for entry in repo.book_entries:
+## The entry `code`, or null.
+static func by_code(code: String) -> BookEntry:
+	for entry in LookTables.all().book_entries:
 		if entry.code == code:
 			return entry
 	return null
 
 
-## The text of `column` as a message, with the figures as the tables hold them now.
+## The text of `column` as a message, with the figures as the rules' tables hold them now.
 func told(repo: DataRepository, column: String) -> Variant:
 	var params := {}
 	for figure in figures:

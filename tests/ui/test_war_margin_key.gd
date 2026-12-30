@@ -93,8 +93,8 @@ func test_a_click_on_the_rose_asks_for_north_and_nowhere_else_is_taken() -> void
 
 func test_the_key_lists_every_sheet_mark() -> void:
 	var keys := WarMarginKey.legend_keys()
-	for type: String in repo.war_marks:
-		if repo.war_marks[type].layer == "sheet":
+	for type: String in LookTables.all().war_mark_looks:
+		if LookTables.all().war_mark_looks[type].layer == "sheet":
 			assert_true(keys.has("mark_" + type), type)
 
 

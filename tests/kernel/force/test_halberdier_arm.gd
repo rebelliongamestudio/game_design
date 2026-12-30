@@ -75,7 +75,7 @@ func test_halberdier_has_every_land_arm_row() -> void:
 	assert_true(Map3DTables.all().arm_gaits.has("halberdier"), "unit_locomotion")
 	assert_not_null(repo.arm_rules["halberdier"].split, "army_split")
 	assert_eq(String(TranslationServer.translate("army.arm.halberdier")), "halberds")
-	assert_eq(KitPiece.kit_of(repo, "halberdier").map(func(p: KitPiece) -> String: return p.part),
+	assert_eq(KitPiece.kit_of("halberdier").map(func(p: KitPiece) -> String: return p.part),
 		["helmet", "cuirass", "mail", "halberd", "shield"])
 
 

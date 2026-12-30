@@ -331,7 +331,7 @@ func test_sheet_marks_are_inked_with_their_reach() -> void:
 		var tex := int(LookTables.number("war_sheet_texture_px"))
 		var k := float(tex) / r.size.x
 		var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, tex)
-		for m: Dictionary in WarMarks.inked(repo, "sheet"):
+		for m: Dictionary in MarkLook.inked(repo, "sheet"):
 			if not r.has_point(m["at"]):
 				continue
 			var hit := (ink["places"] as Array).filter(func(p: Dictionary) -> bool:
@@ -362,7 +362,7 @@ func test_a_reach_ring_is_drawn_from_a_mark_just_outside_the_window() -> void:
 	var s: Dictionary = WarSheets.series(repo)[0]
 	var r: Rect2 = s["rect"]
 	var code: String = ""
-	for m: Dictionary in WarMarks.inked(repo, "sheet"):
+	for m: Dictionary in MarkLook.inked(repo, "sheet"):
 		if String(m["type"]) == "pirates":
 			code = String(m["code"])
 	var reach_px := repo.war_mark_hazards["pirates"].reach_km / WarMarks.km_per_px(repo)
