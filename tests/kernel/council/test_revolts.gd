@@ -38,7 +38,7 @@ func before_each() -> void:
 ## The party with `members` at 70 and the Duke, who has no land of his own.
 func __party(members: Array = [CORINA, EDGAR]) -> Faction:
 	FactionSystem.found(data, s, PARTY, "conspiracy", 70, members)
-	return s.factions[PARTY]
+	return Faction.edit_of(s, PARTY)
 
 
 func __rise(members: Array = [CORINA, EDGAR]) -> void:
@@ -261,7 +261,7 @@ func test_a_nora_without_the_west_brings_the_regiment_she_led() -> void:
 func test_the_party_stands_while_the_war_lasts() -> void:
 	__rise()
 	var who := s.factions[PARTY].member_ids()
-	s.factions[PARTY].heard["petition"] = 1
+	Faction.edit_of(s, PARTY).heard["petition"] = 1
 	for i in 3:
 		s.tick += 1
 		FactionCourse.settle_month(data, s)
@@ -277,7 +277,7 @@ func test_no_offer_when_the_war_is_over() -> void:
 	for verdict: String in [Revolt.WON, Revolt.LOST, Revolt.TERMS]:
 		s = SuiteData.campaign(data, 7)
 		__party()
-		s.factions[PARTY].heard["petition"] = 1
+		Faction.edit_of(s, PARTY).heard["petition"] = 1
 		assert_ne(FactionOrders.offers(data, s, PARTY), [], "before they rise there is something to offer")
 		assert_true(Revolts.open(data, s, PARTY))
 		Revolts.end(data, s, verdict, "a test")

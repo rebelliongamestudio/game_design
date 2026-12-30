@@ -89,7 +89,7 @@ func test_a_minister_of_a_faction_the_king_knows_can_be_taken() -> void:
 	const MINISTERS: Array[String] = [BRANDT, "char_steward", "char_spymaster"]
 	s.tick = 24
 	FactionSystem.found(data, s, PARTY, "petition", 45, MINISTERS + ["char_chaplain"])
-	s.factions[PARTY].told = "petition"
+	Faction.edit_of(s, PARTY).told = "petition"
 	for who in MINISTERS:
 		assert_eq(__why(who), "order.refused.punish_unsettled", "%s before the second wave is over" % who)
 	EventState.edit_of(s).flags.append("spears_turned")
@@ -97,7 +97,7 @@ func test_a_minister_of_a_faction_the_king_knows_can_be_taken() -> void:
 	for who in MINISTERS:
 		assert_eq(__why(who), "", who)
 		var one := s.copy()
-		one.factions[PARTY].members[who].hidden = true
+		Faction.edit_of(one, PARTY).members[who].hidden = true
 		assert_eq(Msg.key_of(sys.validate(__exile(who), __settled(one))), "order.refused.punish_no_faction", "one who hides is not given away")
 		FactionSystem.end(data, one, PARTY, "it broke up")
 		assert_eq(Msg.key_of(sys.validate(__exile(who), __settled(one))), "order.refused.punish_no_faction")
@@ -112,10 +112,10 @@ func test_a_minister_of_a_faction_the_king_knows_can_be_taken() -> void:
 ## The refusal is the same for one who hides in a faction as for one who stands in none.
 func test_a_refusal_does_not_give_a_hidden_member_away() -> void:
 	FactionSystem.found(data, s, PARTY, "conspiracy", 45, ["?" + ANSEL])
-	s.factions[PARTY].told = "conspiracy"
+	Faction.edit_of(s, PARTY).told = "conspiracy"
 	assert_eq(__why(ANSEL), "")
 	assert_false(Punishments.is_proven(data, s, ANSEL))
-	s.factions[PARTY].members[ANSEL].hidden = false
+	Faction.edit_of(s, PARTY).members[ANSEL].hidden = false
 	assert_true(Punishments.is_proven(data, s, ANSEL))
 
 

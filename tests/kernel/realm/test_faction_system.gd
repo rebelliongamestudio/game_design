@@ -26,7 +26,7 @@ func before_each() -> void:
 
 
 func __party() -> Faction:
-	return s.factions[PARTY]
+	return Faction.edit_of(s, PARTY)
 
 
 ## The next month, its settlement alone.
@@ -77,10 +77,10 @@ func test_an_answer_moves_commitment_within_its_bounds() -> void:
 	FactionSystem.found(data, s, PARTY, "petition", 95, [CORINA])
 	assert_eq(FactionSystem.commit(s, PARTY, CORINA, 20, "refused"), {CORINA: 5} as Dictionary[String, int])
 	assert_eq(__party().members[CORINA].commitment, 100)
-	assert_eq(__party().history.back().delta, 5)
-	var lines := __party().history.size()
+	assert_eq(__party().log.back().delta, 5)
+	var lines := __party().log.size()
 	assert_eq(FactionSystem.commit(s, PARTY, CORINA, 20, "refused again"), {} as Dictionary[String, int])
-	assert_eq(__party().history.size(), lines)
+	assert_eq(__party().log.size(), lines)
 
 
 ## A copy of the state is its own, and the write seal sees a faction written past it.
@@ -250,7 +250,7 @@ func test_a_faction_is_saved_as_it_stands() -> void:
 	var kept := back.factions[PARTY]
 	assert_eq(kept.to_dict(), __party().to_dict())
 	assert_eq(kept.members[QUEEN].hidden, true)
-	assert_eq(StateRecord.save_list(kept.history), StateRecord.save_list(__party().history))
+	assert_eq(StateRecord.save_list(kept.log), StateRecord.save_list(__party().log))
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
 	var old := s.to_dict()
 	old.erase("factions")
@@ -395,7 +395,7 @@ func test_the_queens_scene_knows_what_the_king_knows() -> void:
 	FactionSystem.found(data, s, PARTY, "petition", 75, [CORINA, EDGAR, "?" + QUEEN])
 	assert_eq(opens.call(s.copy()), "c0_27w")
 	var unseen := s.copy()
-	unseen.factions[PARTY].members[QUEEN].commitment = 0
+	Faction.edit_of(unseen, PARTY).members[QUEEN].commitment = 0
 	unseen.characters[QUEEN].opinion = 100
 	FactionCourse.settle_month(data, unseen)
 	assert_false(unseen.factions[PARTY].members.has(QUEEN))
@@ -403,7 +403,7 @@ func test_the_queens_scene_knows_what_the_king_knows() -> void:
 	FactionCourse.find_out(data, s, PARTY, QUEEN, "x")
 	assert_eq(opens.call(s.copy()), "c0_27k")
 	var cooled := s.copy()
-	cooled.factions[PARTY].members[QUEEN].commitment = 0
+	Faction.edit_of(cooled, PARTY).members[QUEEN].commitment = 0
 	cooled.characters[QUEEN].opinion = 100
 	FactionCourse.settle_month(data, cooled)
 	assert_eq(opens.call(cooled), "c0_27k")
@@ -780,8 +780,8 @@ func test_a_brother_sent_away_does_not_come_again() -> void:
 func test_a_line_of_the_log_saves_what_it_has() -> void:
 	FactionSystem.found(data, s, PARTY, "petition", 75, [CORINA])
 	FactionSystem.log_line(s, __party(), Faction.Line.STAGE, "", 1, Msg.make("faction.reason.stronger", {"n": 2}))
-	var line := __party().history.back() as Faction.Line
+	var line := __party().log.back() as Faction.Line
 	assert_eq(line.to_dict().keys(), ["tick", "kind", "reason", "delta"])
-	var back := SuiteData.reloaded(s).factions[PARTY].history.back() as Faction.Line
+	var back := SuiteData.reloaded(s).factions[PARTY].log.back() as Faction.Line
 	assert_eq(back.to_dict(), line.to_dict())
 	assert_eq(typeof((back.reason as Dictionary)["params"]["n"]), TYPE_INT)

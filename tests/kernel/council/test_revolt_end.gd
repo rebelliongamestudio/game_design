@@ -170,7 +170,7 @@ func test_a_house_that_comes_home_buys_time() -> void:
 	var family: String = s.revolt.houses[-1]
 	for who in s.factions[PARTY].member_ids():
 		if (s.characters[who] as Character).family_name == family:
-			s.factions[PARTY].members.erase(who)
+			Faction.edit_of(s, PARTY).members.erase(who)
 	assert_eq(__judged()[0], "")
 	assert_false(family in s.revolt.houses)
 	assert_eq(RevoltClock.days_left(repo, s), 180)
@@ -237,7 +237,7 @@ func test_the_hosts_of_a_revolt_that_is_over_go_home_without_another_letter() ->
 func test_the_letter_of_the_end_offers_no_bargain() -> void:
 	Revolts.end(repo, s, Revolt.WON, Msg.make("revolt.reason.no_army"))
 	var letter: Missive = s.missives[-1]
-	s.factions[PARTY].stage = "conspiracy"
+	Faction.edit_of(s, PARTY).stage = "conspiracy"
 	s.factions[PARTY].heard[repo.factions[PARTY].bargain_after] = 1
 	assert_gt(FactionOrders.offers(repo, s, PARTY).size(), 0, "the faction's own page does")
 	assert_eq(MissiveBoard.orders_of(repo, s, letter).size(), 0)
@@ -295,7 +295,7 @@ func test_what_the_story_can_ask() -> void:
 		"at_court=" + CORINA: false, "at_court=char_princess": true}
 	for clause: String in asked:
 		assert_eq(TriggerDsl.evaluate(clause, s, repo), asked[clause], clause)
-	s.factions[PARTY].members[CORINA].hidden = true
+	Faction.edit_of(s, PARTY).members[CORINA].hidden = true
 	assert_false(TriggerDsl.evaluate("faction_in=half_brother:" + CORINA, s, repo), "nobody has seen her in it")
 	__pass(30)
 	assert_true(TriggerDsl.evaluate("revolt=half_brother:open:1", s, repo))

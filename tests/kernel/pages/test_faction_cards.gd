@@ -31,7 +31,7 @@ func before_each() -> void:
 
 
 func __party() -> Faction:
-	return s.factions[PARTY]
+	return Faction.edit_of(s, PARTY)
 
 
 ## The page's rows of one code, in words.

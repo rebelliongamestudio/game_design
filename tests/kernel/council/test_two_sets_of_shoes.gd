@@ -23,7 +23,7 @@ func before_each() -> void:
 	EventState.edit_of(s).scheduled.clear()
 	FactionSystem.found(data, s, PARTY, "obstruction", 60, MEMBERS)
 	s.factions[PARTY].heard.merge({"petition": 16, "obstruction": 25})
-	s.factions[PARTY].stage_tick = 25
+	Faction.edit_of(s, PARTY).stage_tick = 25
 	s.characters[DUKE].opinion = -40
 	EventState.edit_of(s).once.append("c0_24")
 
@@ -42,7 +42,7 @@ func test_it_comes_in_the_months_before_a_forced_rising() -> void:
 
 
 func test_it_comes_once() -> void:
-	s.factions[PARTY].heard["c0_br_horses"] = 28
+	Faction.edit_of(s, PARTY).heard["c0_br_horses"] = 28
 	assert_eq(__brought(29), [])
 
 
@@ -51,8 +51,8 @@ func test_it_waits_for_the_obstruction_and_its_answer() -> void:
 	assert_eq(__brought(28), [], "the king has not answered C0-24")
 	EventState.edit_of(s).once.append("c0_24w")
 	assert_eq(__brought(28), [SCENE], "its text of the war will do")
-	s.factions[PARTY].stage = "petition"
-	s.factions[PARTY].stage_tick = 28
+	Faction.edit_of(s, PARTY).stage = "petition"
+	Faction.edit_of(s, PARTY).stage_tick = 28
 	assert_eq(__brought(28), [], "a party that only petitions")
 
 

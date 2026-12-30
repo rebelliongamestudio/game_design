@@ -55,7 +55,7 @@ static func join(state: GameState, faction: String, who: String,
 		commitment: int, reason: Variant) -> bool:
 	if not stands(state, faction) or who == "" or not may_stand(state, who):
 		return false
-	var f := state.factions[faction]
+	var f := Faction.edit_of(state, faction)
 	if f.members.has(who):
 		f.members[who].hidden = false
 		__push(state, f, who, maxi(0, commitment - f.members[who].commitment), reason)
@@ -72,7 +72,7 @@ static func commit(state: GameState, faction: String, who: String, delta: int, r
 	var moved: Dictionary[String, int] = {}
 	if not stands(state, faction):
 		return moved
-	var f := state.factions[faction]
+	var f := Faction.edit_of(state, faction)
 	for id: String in f.member_ids():
 		if who == ALL or who == id:
 			var by := __push(state, f, id, delta, reason)
@@ -87,7 +87,7 @@ static func leave(repo: DataRepository, state: GameState, faction: String, who: 
 	if not stands(state, faction) or who == leader_of(repo, state, faction) \
 			or not state.factions[faction].members.has(who):
 		return false
-	var f := state.factions[faction]
+	var f := Faction.edit_of(state, faction)
 	let_go(state, f, who, reason)
 	f.left.append(who)
 	return true
@@ -98,8 +98,9 @@ static func leave(repo: DataRepository, state: GameState, faction: String, who: 
 static func end(repo: DataRepository, state: GameState, faction: String, reason: Variant) -> bool:
 	if not stands(state, faction):
 		return false
-	state.factions[faction].over_tick = state.tick
-	log_line(state, state.factions[faction], Faction.Line.OVER, leader_of(repo, state, faction), 0, reason)
+	var f := Faction.edit_of(state, faction)
+	f.over_tick = state.tick
+	log_line(state, f, Faction.Line.OVER, leader_of(repo, state, faction), 0, reason)
 	return true
 
 
@@ -217,9 +218,9 @@ static func may_stand(state: GameState, who: String) -> bool:
 ## and where he led that one, it is over.
 static func __leave_others(state: GameState, f: Faction, who: String) -> void:
 	for faction in all_of(state, who):
-		var other := state.factions[faction]
-		if other == f:
+		if state.factions[faction] == f:
 			continue
+		var other := Faction.edit_of(state, faction)
 		var why := Msg.make("faction.reason.went_over")
 		if other.leader == who:
 			other.over_tick = state.tick
@@ -253,7 +254,7 @@ static func log_line(state: GameState, f: Faction, kind: String, who: String, de
 	line.who = who
 	line.delta = delta
 	line.hidden = f.members.has(who) and f.members[who].hidden
-	f.history.append(line)
+	f.log.append(line)
 
 
 ## The stage after `stage` that the faction may come to; null past its cap.
@@ -300,4 +301,4 @@ static func was_seen(state: GameState, faction: String, who: String) -> bool:
 		return false
 	var f := state.factions[faction]
 	return (f.members.has(who) and not f.members[who].hidden) \
-		or f.history.any(func(line: Faction.Line) -> bool: return line.who == who and not line.hidden)
+		or f.log.any(func(line: Faction.Line) -> bool: return line.who == who and not line.hidden)

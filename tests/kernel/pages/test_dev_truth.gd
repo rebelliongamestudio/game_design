@@ -22,7 +22,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 7)
 	s.tick = 20
 	FactionSystem.found(data, s, BROTHER, "petition", 75, [CORINA, "?" + QUEEN])
-	var f := s.factions[BROTHER]
+	var f := Faction.edit_of(s, BROTHER)
 	f.told = "petition"
 	FactionSystem.log_line(s, f, "stage", "", 1, Msg.make("faction.reason.stronger"))
 	FactionSystem.log_line(s, f, "stage", "", 1, Msg.make("faction.reason.stronger"))
@@ -72,7 +72,7 @@ func __on_the_twentieth_day() -> void:
 func test_with_dev_mode_off_nothing_is_written() -> void:
 	__on_the_twentieth_day()
 	FactionSystem.found(data, s, BROTHER, "petition", 75, [CORINA, "?" + QUEEN])
-	s.factions[BROTHER].told = "petition"
+	Faction.edit_of(s, BROTHER).told = "petition"
 	s.skims["char_steward"] = {"workshop": 40}
 	assert_eq(DevTruth.of_faction(data, s, BROTHER), [] as Array[Dictionary])
 	assert_eq(DevTruth.of_members(data, s, BROTHER), [] as Array[Dictionary])
@@ -103,7 +103,7 @@ func test_a_faction_shows_the_stage_told_and_the_true_one() -> void:
 
 
 func test_a_faction_nobody_told_the_king_of_has_a_page() -> void:
-	s.factions[BROTHER].told = ""
+	Faction.edit_of(s, BROTHER).told = ""
 	assert_null(FactionCards.card(data, s, BROTHER))
 	assert_eq(FactionCards.shown_of(data, s, QUEEN), [])
 	DevMode.on = true

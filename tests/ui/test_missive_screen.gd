@@ -617,7 +617,7 @@ func test_a_factions_letter_offers_the_orders_against_it() -> void:
 	ms.select(id)
 	await wait_process_frames(1)
 	assert_null(ms.find_child("LetterOrder_0", true, false), "the petition is not heard")
-	session.fixture(func(st: GameState) -> void: st.factions["half_brother"].heard["petition"] = st.tick)
+	session.fixture(func(st: GameState) -> void: Faction.edit_of(st, "half_brother").heard["petition"] = st.tick)
 	ms.refresh()
 	await wait_process_frames(1)
 	var gives := ms.find_child("LetterOrder_0", true, false) as Button

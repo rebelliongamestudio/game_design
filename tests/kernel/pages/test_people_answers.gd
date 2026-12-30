@@ -90,7 +90,7 @@ func test_what_it_costs_to_take_one_off_the_court() -> void:
 	state = SuiteData.campaign(data, 42)
 	FactionSystem.found(data, state, PARTY, "conspiracy", 45, [ANSEL])
 	for told: String in ["", "conspiracy"]:
-		state.factions[PARTY].told = told
+		Faction.edit_of(state, PARTY).told = told
 		var price := people.removal_of(ANSEL)
 		assert_eq(price.proven, told != "", "proven once the king is told of the faction")
 		assert_eq(price.proven, Punishments.is_proven(data, state, ANSEL))

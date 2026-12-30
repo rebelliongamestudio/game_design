@@ -59,7 +59,7 @@ func __weary() -> Faction:
 
 
 func __reason_over(faction: String) -> String:
-	return Msg.key_of(s.factions[faction].history.back().reason)
+	return Msg.key_of(s.factions[faction].log.back().reason)
 
 
 func test_a_grievance_is_what_a_year_of_decisions_took_on_one_axis() -> void:
@@ -179,7 +179,7 @@ func test_none_obstructs_without_the_letter_that_warned_of_it() -> void:
 	for i in 20:
 		__month()
 		for who: String in [STEWARD, CHAPLAIN, QUEEN]:
-			s.factions[WEARY].members[who].commitment = 100
+			Faction.edit_of(s, WEARY).members[who].commitment = 100
 		if s.factions[WEARY].told != "" and (told.is_empty() or told.back() != s.factions[WEARY].told):
 			told.append(s.factions[WEARY].told)
 		if season == 0 and s.factions[WEARY].heard.has("petition"):
@@ -238,8 +238,8 @@ func test_every_faction_that_forms_by_itself_is_whole() -> void:
 ## Its page wears the arms of its leader's house, or for one without a house the first letter of his name.
 func test_its_page_is_its_leaders() -> void:
 	FactionSystem.found(data, s, "crown_rights", "petition", 60, [CHAPLAIN], SPYMASTER)
-	s.factions["crown_rights"].told = "petition"
-	s.factions["crown_rights"].heard["petition"] = s.tick
+	Faction.edit_of(s, "crown_rights").told = "petition"
+	Faction.edit_of(s, "crown_rights").heard["petition"] = s.tick
 	var page := FactionCards.card(data, s, "crown_rights")
 	assert_eq([page.house, page.initial], ["", (s.characters[SPYMASTER] as Character).display_name.left(1)])
 	assert_eq(page.actions.size(), 2, "its demand granted, or the Chaplain bought: a step of the severity has no half")
@@ -316,8 +316,8 @@ func test_a_petition_without_a_cause_is_not_heard() -> void:
 ## The same through the king's order, as he gives it with the petition before him.
 func test_an_order_that_meets_the_demand_takes_the_petition_back() -> void:
 	FactionSystem.found(data, s, WEARY, "petition", 60, [CHAPLAIN], STEWARD)
-	s.factions[WEARY].heard["petition"] = s.tick
-	s.factions[WEARY].told = "petition"
+	Faction.edit_of(s, WEARY).heard["petition"] = s.tick
+	Faction.edit_of(s, WEARY).told = "petition"
 	EventState.edit_of(s).scheduled = [EventState.Beat.new("ev_37", s.tick)]
 	EventSystem.new(data).roll(s)
 	s.metrics["treasury"] = 50000.0

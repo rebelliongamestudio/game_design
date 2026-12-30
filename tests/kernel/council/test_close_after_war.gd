@@ -16,9 +16,9 @@ func before_each() -> void:
 	s.pending_event = null
 	EventState.edit_of(s).scheduled = [] as Array[EventState.Beat]
 	FactionSystem.found(data, s, PARTY, "petition", 70, ["char_lady_corina", "char_lord_edgar"])
-	s.factions[PARTY].stage = "obstruction"
+	Faction.edit_of(s, PARTY).stage = "obstruction"
 	for heard in ["petition", "obstruction"]:
-		s.factions[PARTY].heard[heard] = 20
+		Faction.edit_of(s, PARTY).heard[heard] = 20
 	EventState.edit_of(s).flags.append_array(["c0_end_just", "north_acknowledged", "spears_turned"])
 	s.metrics.merge({"grain": 0.0, "unrest": 80.0, "peasant_contentment": 20.0}, true)
 	ChapterArc.edit_of(s, "spears").end("spears_turned", 23, Msg.make("ui.close"))
@@ -79,7 +79,7 @@ func test_nothing_of_the_chapter_follows_a_deposition() -> void:
 
 ## The king who wakes at Ashvale and signs has lost the crown in the council of the rising.
 func test_nor_does_anything_follow_the_king_who_signs() -> void:
-	s.factions[PARTY].heard["open_revolt"] = 33
+	Faction.edit_of(s, PARTY).heard["open_revolt"] = 33
 	EventState.edit_of(s).schedule("c0_34", 33)
 	__ends_with(__play(33, 42, {}, {"c0_34": "pen"}), 33, "c0_35s")
 

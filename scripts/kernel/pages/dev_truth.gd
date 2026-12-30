@@ -43,7 +43,7 @@ static func say_on(card: FactCard, lines: Array[Dictionary]) -> void:
 static func log_of(repo: DataRepository, state: GameState, faction: String) -> Array[LogLine]:
 	var out: Array[LogLine] = []
 	var known := FactionCourse.known_log(repo, state, faction)
-	for row: Faction.Line in state.factions[faction].history if DevMode.on else known:
+	for row: Faction.Line in state.factions[faction].log if DevMode.on else known:
 		out.append(LogLine.new(row, row in known))
 	return out
 
