@@ -53,7 +53,7 @@ func test_the_marshal_tells_once_of_a_wave_seen_on_our_land() -> void:
 
 
 func test_no_word_of_men_nobody_sees_or_beyond_the_border() -> void:
-	var home := HostMind.home_m(repo, state, Play.host(repo, RaidHost.ROLE_RAIDER))
+	var home := EnemyHost.home_m(repo, state, Play.host(repo, RaidHost.ROLE_RAIDER))
 	var code := _foe(RaidHost.ROLE_RAIDER, home)
 	Regiment.edit_of(state, state.regiments.keys()[0]).x_m = home.x
 	Regiment.edit_of(state, state.regiments.keys()[0]).y_m = home.y

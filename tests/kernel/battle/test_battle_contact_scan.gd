@@ -117,7 +117,7 @@ func _standing() -> Dictionary:
 	var state := SuiteData.campaign(repo, 42)
 	var own := String(Play.land_regiments(repo, 400)[0])
 	Play.park_army(repo, state, FIELD)
-	state.ai_hosts.clear()
+	SuiteData.clear_hosts(state)
 	var foe := String(state.foes.keys()[0])
 	var kept := state.foes[foe].clone() as Regiment
 	state.foes.clear()
@@ -183,8 +183,8 @@ func test_what_a_scan_reads_of_all_makes_it_look_again() -> void:
 		"a province": func() -> void: state.land.move_province(f.repo.provinces.keys()[0], ""),
 		"a manor": func() -> void: state.land.join([f.repo.manors.keys()[0]], f.repo.provinces.keys()[-1]),
 		"a host's aim": func() -> void:
-			state.ai_hosts["host"] = HostMind.new()
-			state.ai_hosts["host"].target_id = "nowhere",
+			EnemyAi.raise(state, "host", EnemyHost.new())
+			state.force.hosts["host"].target_id = "nowhere",
 		"the reach of a contact": func() -> void: f.repo.balance["battle_contact_km"] += 1.0,
 	}
 	for what: String in changes:

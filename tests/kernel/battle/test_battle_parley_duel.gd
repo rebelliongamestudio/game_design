@@ -15,7 +15,7 @@ func _battle(second := false) -> Dictionary:
 	var s: GameState = f.state
 	for code: String in f.battle.att.units:
 		Regiment.edit_of(s, code).host = HOST
-	s.ai_hosts[HOST] = HostMind.from_dict({})
+	EnemyAi.raise(s, HOST, EnemyHost.from_dict({}))
 	f["crown"] = BattleParley.champions(f.repo, s, f.battle, "def")
 	f["foe"] = BattleParley.champions(f.repo, s, f.battle, "att")[0]
 	# plain men: no traits, even skills, a cautious foe who never calls
@@ -108,7 +108,7 @@ func test_a_fight_takes_exactly_two_draws_and_replays() -> void:
 	assert_eq(f.battle.talk.rites.pending.step, "rite", "the rite comes next")
 	assert_eq(Rows.of(f.battle.talk.rites.duel), Rows.of(duel))
 	assert_eq(f.battle.talk.rites.day, f.state.absolute_day())
-	assert_eq(int(f.state.ai_hosts[HOST].parley_after_day), f.state.absolute_day() + 10)
+	assert_eq(int(f.state.force.hosts[HOST].parley_after_day), f.state.absolute_day() + 10)
 	var noted: Array = f.battle.book.report_events.filter(func(e: BattleNews) -> bool: return e.kind == "duel")
 	assert_eq(noted.size(), 1)
 	var saved: Dictionary = f.state.to_dict()
@@ -223,7 +223,7 @@ func test_a_call_with_no_one_to_answer_lapses() -> void:
 	assert_eq(duel.refused_by, "")
 	assert_eq(duel.effects.size(), 0)
 	assert_eq(f.battle.book.report_events.filter(func(e: BattleNews) -> bool: return e.kind == "duel"), [])
-	assert_eq(int(f.state.ai_hosts[HOST].parley_after_day), f.state.absolute_day() + 10, "the host was challenged")
+	assert_eq(int(f.state.force.hosts[HOST].parley_after_day), f.state.absolute_day() + 10, "the host was challenged")
 	assert_eq(f.state.rng.to_dict(), rng)
 
 
@@ -311,7 +311,7 @@ func test_enemy_declines_free_in_cooldown() -> void:
 	var foe_code := String(f.battle.att.units[0])
 	var morale: int = f.state.foes[foe_code].morale
 	var token := String(BattleParley.offer(f.repo, f.state, int(f.battle["id"])).decision.token)
-	f.state.ai_hosts[HOST].parley_after_day = f.state.absolute_day() + 5
+	f.state.force.hosts[HOST].parley_after_day = f.state.absolute_day() + 5
 	var duel := BattleParley.choose(f.repo, f.state, token, "champion:" + String(f.crown[0])).duel
 	assert_eq(duel.refused_by, "att")
 	assert_eq(f.state.foes[foe_code].morale, morale, "no price in the cooldown")

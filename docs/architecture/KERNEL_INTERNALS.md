@@ -162,7 +162,7 @@ a clone (`StateRecord`, section 4). Unsaved caches start empty, the `StateCache`
 A subject keeps its data in one object on the state, of a class that extends `SubjectData`
 (`state.sight` is a `SightData`); its class stands in the subject's folder, and `GameState.subjects()` lists them. The field
 has the folder's name, but for `regiments`, which is the table of the regiments: what their days leave is `state.army`; and for `council`,
-which is the table of who holds which seat: what the council keeps is `state.court`. The fields that are not yet with a subject stand in `GameState`
+which is the table of who holds which seat: what the council keeps is `state.court`. What the kernel keeps of a host at war with the crown is in two: `state.force.hosts` (`EnemyHost`) is what battles, sieges and the king's scouts may find of it, `state.enemy.minds` (`HostMind`) what it thinks and remembers. `EnemyAi.raise` and `EnemyAi.dismiss` make and drop both. The fields that are not yet with a subject stand in `GameState`
 itself, and what follows is not for them.
 
 - **The class declares its fields and no more**, as a record does (section 4). The save, the copy, the
@@ -481,6 +481,16 @@ stands where it does: income, dues and loans; what buildings and workshops use a
 the towns' wealth and stores; the army's pay and recovery; the houses and the realms abroad;
 laws and development; supply; then people, factions and the chapter's stories, and last what
 worries the council. Each change of a figure carries its reason in the `TickReport`.
+
+**When a thing may happen at court is a cell of a table.** `data/realm/happenings.csv` has a row for each: a tie at court, a
+faction that forms, moves or ends, a step of a story, a quarrel left alone, an event of the random pool. Its `when` says on
+which days of a month it is asked about (`HappeningRule.EVERY`): at the turn alone, twice a month or on any day.
+- The turn of the month asks about all of them, whatever the table says, for what is counted by months is counted there.
+  On the other days `CourtHappenings.of_the_day` asks, in one fixed order, as the day ends.
+- A chance is given for a month and shared out over the days on which it is drawn. What comes once a month at the most finds in the state
+  whether it has: nothing is kept of having asked, and a save inside a month goes on the same.
+- What needs the turn, such as the accounts that have just closed, is named with its reason in `HappeningRule.BOUND`, and its row can say nothing else.
+- A new happening is a row, a branch in `CourtHappenings` and its place in the month's turn.
 
 **What the story decides for the war stands in the state.** Whom the story still needs, whom of them the king may
 take all the same, and which factions are put down are written in `GameState.story_hold`. The battles, the prisoners,

@@ -36,17 +36,17 @@ static func settle_day(repo: DataRepository, state: GameState, battle_events: Ar
 	var besieged := TownMilitia.listed(state)
 	EnemyHostMarch.ensure_deployments(repo, state)
 	follow_main(repo, state)
-	for h: String in HostMind.host_codes(state):
-		var mind := HostMind.of(state, h)
-		var mode := mind.mode
-		if mode == HostMind.MODE_SIEGE:
-			var town := mind.target_id
-			if SiegeGround.lead_of(repo, state, town) == h or mind.target_kind != HostMind.KIND_TOWN:
+	for h: String in EnemyHost.host_codes(state):
+		var record := EnemyHost.of(state, h)
+		var mode := record.mode
+		if mode == EnemyHost.MODE_SIEGE:
+			var town := record.target_id
+			if SiegeGround.lead_of(repo, state, town) == h or record.target_kind != EnemyHost.KIND_TOWN:
 				for x: String in SiegeSystem.siege_day(repo, state, h, "", battle_events, events):
 					EnemyAi.march_host(repo, state, x)
-		elif mode == HostMind.MODE_DEPLOYING:
+		elif mode == EnemyHost.MODE_DEPLOYING:
 			continue
-		elif mode == HostMind.MODE_HOLD:
+		elif mode == EnemyHost.MODE_HOLD:
 			__hold_day(repo, state, h, events)
 		else:
 			if SiegeSystem.occupation_of_host(state, h) != null:
@@ -67,18 +67,18 @@ static func settle_day(repo: DataRepository, state: GameState, battle_events: Ar
 ## EnemyAi.step_day, so a reserve follows its main host home the SAME day,
 ## before the day's battles (a host going home strikes no more blows).
 static func follow_main(repo: DataRepository, state: GameState) -> void:
-	var lead := HostMind.main_host(repo, state)
+	var lead := EnemyHost.main_host(repo, state)
 	if lead == "":
 		return
-	var main_mode: String = state.ai_hosts[lead].mode
-	for h: String in HostMind.host_codes(state):
-		if HostMind.role_of(repo, state, h) != RaidHost.ROLE_RESERVE:
+	var main_mode: String = state.force.hosts[lead].mode
+	for h: String in EnemyHost.host_codes(state):
+		if EnemyHost.role_of(repo, state, h) != RaidHost.ROLE_RESERVE:
 			continue
-		var mode: String = state.ai_hosts[h].mode
-		if mode == HostMind.MODE_SIEGE and main_mode == HostMind.MODE_HOLD:
-			HostIntent.turn(repo, state, h, HostMind.MODE_HOLD, "holds the town with the main host")
+		var mode: String = state.force.hosts[h].mode
+		if mode == EnemyHost.MODE_SIEGE and main_mode == EnemyHost.MODE_HOLD:
+			HostIntent.turn(repo, state, h, EnemyHost.MODE_HOLD, "holds the town with the main host")
 			Siege.drop(state, h)
-		elif mode in [HostMind.MODE_DEPLOYING, HostMind.MODE_SIEGE, HostMind.MODE_HOLD] and main_mode in [HostMind.MODE_WITHDRAW, HostMind.MODE_RETREAT]:
+		elif mode in [EnemyHost.MODE_DEPLOYING, EnemyHost.MODE_SIEGE, EnemyHost.MODE_HOLD] and main_mode in [EnemyHost.MODE_WITHDRAW, EnemyHost.MODE_RETREAT]:
 			BattleRetreat.send_host_home(repo, state, h, main_mode, "the main host is going home")
 
 
@@ -86,16 +86,16 @@ static func follow_main(repo: DataRepository, state: GameState) -> void:
 ## or it has no live column left to hold it, it RETREATs and gives back what
 ## it took.
 static func __hold_day(repo: DataRepository, state: GameState, h: String, events: Array[WarNews]) -> void:
-	var town: String = state.ai_hosts[h].target_id
+	var town: String = state.force.hosts[h].target_id
 	var why := ""
 	var occ := SiegeSystem.occupation_of_host(state, h)
 	var house := occ.house if occ != null else ""
-	var cell := MapManors.target_cell(repo, HostMind.KIND_TOWN, town)
+	var cell := MapManors.target_cell(repo, EnemyHost.KIND_TOWN, town)
 	if house != "" and cell >= 0 and occ.took_cell(cell) and MapManors.owner_of(repo, state, cell) != house:
 		why = "the town was taken back"
 	elif ArmySystem.live_regiments(repo, state, h).is_empty():
 		why = "no column left to hold the town"
 	if why == "":
 		return
-	BattleRetreat.send_host_home(repo, state, h, HostMind.MODE_RETREAT, why)
+	BattleRetreat.send_host_home(repo, state, h, EnemyHost.MODE_RETREAT, why)
 	SiegeSystem.liberate(repo, state, h, "retreat", events)

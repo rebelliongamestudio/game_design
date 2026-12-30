@@ -26,16 +26,16 @@ func before_each() -> void:
 	for row in repo.raid_hosts:
 		if row.host_code == main:
 			EnemyAi.spawn(repo, s, row)
-	var camp := HostMind.home_m(repo, s, main)
+	var camp := EnemyHost.home_m(repo, s, main)
 	var towns := TownStores.realm_towns(repo, s)
 	towns.sort_custom(func(a: String, b: String) -> bool:
 		return MapCoords.dist2(Play.town_m(repo, a), camp) < MapCoords.dist2(Play.town_m(repo, b), camp))
 	town = towns[1]
 	__date(20)
 	EnemyMuster.ensure_depots(repo, s)
-	HostIntent.turn(repo, s, main, HostMind.MODE_ADVANCE, "test")
-	HostMind.edit_of(s, main).aim(HostMind.KIND_TOWN, town)
-	for code: String in HostMind.regiments_of(s, main):
+	HostIntent.turn(repo, s, main, EnemyHost.MODE_ADVANCE, "test")
+	s.force.host_to_write(main).aim(EnemyHost.KIND_TOWN, town)
+	for code: String in EnemyHost.regiments_of(s, main):
 		Play.place(repo, s, code, Play.town_m(repo, town), ArmySystem.ORDER_STANDBY)
 
 
@@ -52,12 +52,12 @@ func __cut_with(codes: Array) -> Vector2i:
 	for code: String in codes:
 		Play.place(repo, s, code, at, ArmySystem.ORDER_STANDBY)
 	EnemyHostMarch.bring_food(repo, s, main, HostRoad.blockers(repo, s))
-	assert_not_null(s.ai_hosts[main].cut, "the road is cut")
+	assert_not_null(s.enemy.minds[main].cut, "the road is cut")
 	return at
 
 
 func __hungry(rung: String) -> void:
-	HostMind.edit_of(s, main).end_hungry(rung)
+	s.force.host_to_write(main).go_hungry(rung)
 
 
 func test_with_an_open_road_and_food_nobody_goes() -> void:
@@ -81,7 +81,7 @@ func test_it_sends_nobody_against_an_army_it_would_not_fight() -> void:
 	for code: String in army:
 		Regiment.edit_of(s, code).morale = 100
 		Regiment.edit_of(s, code).training = 100
-	for code: String in HostMind.regiments_of(s, main):
+	for code: String in EnemyHost.regiments_of(s, main):
 		Regiment.edit_of(s, code).morale = 25
 	__cut_with(army)
 	assert_eq(HostErrands.road_party(repo, s, main), [] as Array[String])
@@ -148,8 +148,8 @@ func test_half_of_what_it_can_spare_forages_in_the_next_province_and_stays_at_it
 
 
 func test_the_besiegers_who_keep_the_town_do_not_forage() -> void:
-	HostIntent.turn(repo, s, main, HostMind.MODE_SIEGE, "test")
-	HostMind.edit_of(s, main).aim(HostMind.KIND_TOWN, town)
+	HostIntent.turn(repo, s, main, EnemyHost.MODE_SIEGE, "test")
+	s.force.host_to_write(main).aim(EnemyHost.KIND_TOWN, town)
 	__hungry("forage")
 	var keepers := EnemyAnswer.keepers(repo, s, main, town, ArmySystem.live_regiments(repo, s, main))
 	for code in HostErrands.foragers(repo, s, main):
@@ -168,11 +168,11 @@ func __share_of_a_month(month: int) -> int:
 	var got := 0
 	for day in range(1, 31):
 		s.day = day
-		for code: String in HostMind.regiments_of(s, main):
+		for code: String in EnemyHost.regiments_of(s, main):
 			Regiment.edit_of(s, code).supplies = 0
-		HostMind.edit_of(s, main).owe_meal(s.absolute_day())
+		s.enemy.mind_to_write(main).owe_meal(s.absolute_day())
 		HostHunger.forage_day(repo, s)
-		for code: String in HostMind.regiments_of(s, main):
+		for code: String in EnemyHost.regiments_of(s, main):
 			got += s.foes[code].supplies
 	@warning_ignore("integer_division")
 	return got * 1000 / HostDepots.need_of(repo, s, main, 30)
@@ -196,7 +196,7 @@ func test_what_they_take_leaves_the_land_the_poorer_and_its_manors_raided() -> v
 	s.forage_stripped[province] = int(repo.bal("forage_hazard_strip_permille")) - 1
 	for day in 10:
 		s.day += 1
-		HostMind.edit_of(s, main).owe_meal(s.absolute_day())
+		s.enemy.mind_to_write(main).owe_meal(s.absolute_day())
 		HostHunger.forage_day(repo, s)
 	assert_gt(s.foes[lead].supplies, 0)
 	assert_gt(int(s.forage_stripped[province]), int(repo.bal("forage_hazard_strip_permille")) - 1)
@@ -208,6 +208,6 @@ func test_wasted_land_feeds_nobody() -> void:
 	for province: String in repo.provinces:
 		s.forage_stripped[province] = 1000
 	var before := s.foes.values().map(func(column: Regiment) -> int: return column.supplies)
-	HostMind.edit_of(s, main).owe_meal(s.absolute_day())
+	s.enemy.mind_to_write(main).owe_meal(s.absolute_day())
 	HostHunger.forage_day(repo, s)
 	assert_eq(s.foes.values().map(func(column: Regiment) -> int: return column.supplies), before)

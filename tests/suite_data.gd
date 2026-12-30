@@ -610,3 +610,9 @@ static func _copy(src: DataRepository, out := DataRepository.new()) -> DataRepos
 static func let_go_of(repo: DataRepository, state: GameState, who: String) -> void:
 	repo.story_needs.erase(who)
 	StoryWatch.settle(repo, state)
+
+
+## No host is at war with the crown in `state`.
+static func clear_hosts(state: GameState) -> void:
+	for code: String in state.force.hosts.keys():
+		EnemyAi.dismiss(state, code)

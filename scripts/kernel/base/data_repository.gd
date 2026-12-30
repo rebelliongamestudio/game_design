@@ -88,7 +88,7 @@ var battle_behaviors: Dictionary[String, BattleTaskKind] = {}
 var battle_tactics: Dictionary[String, TacticRule] = {}
 var battle_events: Dictionary[String, BattleEventRule] = {}
 var battle_event_choices: Array[BattleChoice] = []
-## By a host's role (HostMind.doctrine_of).
+## By a host's role (EnemyHost.doctrine_of).
 var ai_doctrines: Dictionary[String, AiDoctrine] = {}
 ## The companies for hire (Companies), by code, in the file's order.
 var companies: Dictionary[String, CompanyRule] = {}
@@ -207,6 +207,8 @@ var candidates: Array[SeatCandidate] = []
 ## The rows of data/council/council_phases.csv in file order: how much the council helps, by month
 ## (CouncilPhase).
 var council_phases: Array[PhaseRule] = []
+## When a thing may happen at court, by its name (data/realm/happenings.csv).
+var happenings: Dictionary[String, HappeningRule] = {}
 ## The rows of data/council/order_lessons.csv in file order: which orders a minister explains, and
 ## who (OrderLessons).
 var order_lessons: Array[OrderLesson] = []

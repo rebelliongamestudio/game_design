@@ -179,7 +179,7 @@ static func __of_faction(repo: DataRepository, state: GameState, faction: String
 ## The towns the invasion took while the story was open.
 static func __of_towns(repo: DataRepository, state: GameState) -> Array[Move]:
 	var out: Array[Move] = []
-	var invaders := HostMind.hosts_in(repo, state, "%s|%s" % [RaidHost.ROLE_RAIDER, RaidHost.INVASION])
+	var invaders := EnemyHost.hosts_in(repo, state, "%s|%s" % [RaidHost.ROLE_RAIDER, RaidHost.INVASION])
 	var record := state.court.arcs[__WAR]
 	for lost in state.town_losses:
 		var month := Calendar.tick_of_day(lost.day)

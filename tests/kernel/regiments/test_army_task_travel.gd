@@ -18,7 +18,7 @@ func before_each() -> void:
 	s.day = 10
 	s.battles.clear()
 	s.foes.clear()
-	s.ai_hosts.clear()
+	SuiteData.clear_hosts(s)
 	code = String(Play.land_regiments(repo)[0])
 	var e := Regiment.edit_of(s, code)
 	e.x_m = home.x

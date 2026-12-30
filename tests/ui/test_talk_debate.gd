@@ -172,6 +172,23 @@ func test_the_kings_own_words_rule_and_wait_their_turn_with_the_model() -> void:
 	assert_true(_finished, "the other's page is not opened on a settled matter")
 
 
+## The ruling is told as his before the sheet looks whether its quarrel still stands, a frame's pump apart as in the game.
+func test_his_own_words_rule_with_the_games_timing() -> void:
+	var model := _model()
+	var stage := _debate()
+	model.answer({"favours": "Spears, Majesty.", "opposes": "And who feeds them?"})
+	session.pump_on_send = false
+	stage.text_box().text_submitted.emit("The Steward has the right of it.")
+	await wait_until(func() -> bool: return model.asked.size() == 2, 2.0)
+	model.answer({"narrative": "Then I am overruled.",
+		"impacts": {"actions": [{"action_code": CouncilDebates.RULE, "params": {"side": STEWARD}}]}})
+	await wait_until(func() -> bool: return stage.speech_text().contains("Then I am overruled."), 2.0)
+	assert_null(session.kernel.state.court.debate)
+	assert_string_contains(stage.speech_text(), "Then I am overruled.")
+	assert_false(stage.said_text().contains("over without your word"), "the king has ruled")
+	session.pump_on_send = true
+
+
 func test_a_quarrel_waits_by_the_seal_until_he_rules() -> void:
 	session.run(&"try_execute", [ActionRequest.make("LEVY_RAISE")])
 	var root: GameRoot = load("res://scenes/game_root.tscn").instantiate()

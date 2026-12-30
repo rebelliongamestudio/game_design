@@ -247,7 +247,7 @@ order the kernel produced them, then the `revision` handlers once if the state c
 worked out of the state drops it on `state_changed`, one that shows it draws again on `revision`.
 
 Two places step the kernel: `Session.pump` and `Session.run`. In `scripts/`, only
-`play_clock.gd` calls `run`; every other write is `send` or `ask`.
+`play_clock.gd` calls `run`; every other write is `send` or `ask`, the session's own too.
 
 ### 3.2 The clock
 
@@ -350,7 +350,8 @@ are kept: `KERNEL_INTERNALS.md` §5.
 `Session.submit_free_text` → `CourtVoice` → `Voicer` makes **one** model call that returns a
 narrative and its impacts.
 
-1. The words the player typed reach the kernel first, as the `hear` command.
+1. The words the player typed reach the kernel first, as the `hear` command. The model is asked once they are heard: its
+   prompt tells what the listeners remember. Who listens, who answers and which event waits are those of the moment he spoke.
 2. `ResponseValidator` makes a `CourtAnswer` of the model's text. It keeps only legal action codes,
    clamped deltas and schema-listed world paths on the player's realm.
 3. The answer reaches the kernel as `apply_order`. It carries the event that waited as the king

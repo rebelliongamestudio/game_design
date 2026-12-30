@@ -121,8 +121,8 @@ func __war(state: GameState, days: int) -> String:
 		__day(engine, state)
 		for told in engine.host_news:
 			var event := told.to_dict()
-			if event.get("type", "") == "host_mode" and event["mode"] in HostMind.HOMEWARD \
-					and HostMind.role_of(__repo, state, event["host"]) in __roles.split("|"):
+			if event.get("type", "") == "host_mode" and event["mode"] in EnemyHost.HOMEWARD \
+					and EnemyHost.role_of(__repo, state, event["host"]) in __roles.split("|"):
 				turned[event["host"]] = event["day"]
 				print("TURNED day %d %s %s: %s" % [int(event["day"]) - __crossing(), event["host"], event["mode"], event["why"]])
 				tally["beaten"] += 1 if String(event["why"]).begins_with("beaten") else 0
@@ -175,16 +175,16 @@ func __result(state: GameState, end: BattleNews.Over) -> String:
 
 
 func __over(state: GameState) -> bool:
-	return HostMind.hosts_in(__repo, state, __roles).all(func(host: String) -> bool:
-		return WarBeats.gone(__repo, state, host) or state.ai_hosts[host].kept_home != "")
+	return EnemyHost.hosts_in(__repo, state, __roles).all(func(host: String) -> bool:
+		return WarBeats.gone(__repo, state, host) or state.force.hosts[host].kept_home != "")
 
 
 ## The living men of the crown's land units, or of the wave's hosts.
 func __men(state: GameState, foes: bool) -> int:
 	var codes: Array = []
 	if foes:
-		for host: String in HostMind.hosts_in(__repo, state, __roles):
-			codes.append_array(HostMind.regiments_of(state, host))
+		for host: String in EnemyHost.hosts_in(__repo, state, __roles):
+			codes.append_array(EnemyHost.regiments_of(state, host))
 	else:
 		codes = state.regiments.keys().filter(func(c: String) -> bool: return Regiment.militia_town_of(state, c) == "")
 	return codes.reduce(func(sum: int, c: String) -> int: return sum + MilitaryRoster.living(state, c), 0)
@@ -193,7 +193,7 @@ func __men(state: GameState, foes: bool) -> int:
 ## Every house serves; the strongest units stand at the crown's town nearest to where the wave crosses.
 func __raise(state: GameState) -> Array:
 	SuiteData.summoned(__repo, state)
-	var home := HostMind.home_m(__repo, state, HostMind.hosts_in(__repo, state, __roles)[0])
+	var home := EnemyHost.home_m(__repo, state, EnemyHost.hosts_in(__repo, state, __roles)[0])
 	var towns: Array = TownStores.realm_towns(__repo, state).map(func(town: String) -> Array:
 		return [MapCoords.dist2(Play.town_m(__repo, town), home), town])
 	towns.sort()
@@ -244,7 +244,7 @@ func __send(state: GameState, free: Array, least: int) -> void:
 		if near.size() > body.size():
 			body = near
 	var foes: Array = Sight.seen_foes(__repo, state).filter(func(f: String) -> bool:
-		return Units.can_fight(__repo, state, f) and not HostMind.homeward(state, f)).map(func(f: String) -> Array:
+		return Units.can_fight(__repo, state, f) and not EnemyHost.homeward(state, f)).map(func(f: String) -> Array:
 			return [MapCoords.dist2(Units.at_m(__repo, state, f), Units.at_m(__repo, state, body[0])), f])
 	foes.sort()
 	if body.size() >= least and not foes.is_empty() and foes[0][0] <= REACH_M * REACH_M:

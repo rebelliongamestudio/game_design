@@ -457,8 +457,8 @@ func test_a_foe_standoff_survives_the_hosts_daily_reaim() -> void:
 	var held := _at(s, f)
 	assert_eq(s.foes[f].order, ArmySystem.ORDER_GARRISON)
 	Regiment.edit_of(s, f).host = "h_test"
-	s.ai_hosts["h_test"] = HostMind.from_dict({"mode": "ADVANCE", "target_kind": "town", "target_id": "", "think_day": 0,
-		"plunder": 0})
+	EnemyAi.raise(s, "h_test", EnemyHost.from_dict({"mode": "ADVANCE", "target_kind": "town", "target_id": "", "think_day": 0,
+		"plunder": 0}))
 	assert_true(ArmyRoute.stands_halted(repo, s, f, s.foes[f], aim), "same aim, the blocker in front: it holds")
 	assert_false(ArmyRoute.stands_halted(repo, s, f, s.foes[f], aim + Vector2i(500, 0)), "a new target releases it")
 	_stand(s, r, held + Vector2i(0, 10000))
@@ -700,8 +700,8 @@ func test_each_seed_establishes_a_siege_with_only_physically_deployed_columns() 
 		while s.absolute_day() <= Play.first_appear(repo2):
 			Play.day(engine, s, true)
 		var main := Play.host(repo2, "main")
-		var town := String(s.ai_hosts[main].target_id)
-		assert_eq(String(s.ai_hosts[main].target_kind), "town")
+		var town := String(s.force.hosts[main].target_id)
+		assert_eq(String(s.force.hosts[main].target_kind), "town")
 		# Defend the actual selected target: an unguarded town is raided,
 		# so natural seed variation cannot substitute a raid for this test.
 		for c: String in Play.regiment_units(repo2, false, 3):
@@ -779,8 +779,9 @@ func test_a_besieging_host_stands_at_the_town_within_days_of_sitting_down() -> v
 		_stand(state, garrison, centre)
 		Regiment.edit_of(state, garrison).order = ArmySystem.ORDER_GARRISON
 		state.land.seat_unit(town, garrison)
-		state.ai_hosts = {host: HostMind.from_dict({"mode": HostMind.MODE_SIEGE,
-			"target_kind": HostMind.KIND_TOWN, "target_id": town})}
+		SuiteData.clear_hosts(state)
+		EnemyAi.raise(state, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_SIEGE,
+			"target_kind": EnemyHost.KIND_TOWN, "target_id": town}))
 		for i in cavalry.size():
 			var code := String(cavalry[i])
 			_foe(state, code, centre + Vector2i(pitch * (i + 1), 0))
@@ -823,7 +824,8 @@ func test_a_column_halted_by_its_own_side_camps_round_the_town_it_was_bound_for(
 	var town := String(TownStores.realm_towns(repo, state)[0])
 	var centre := Play.town_m(repo, town)
 	SuiteData.no_seats(state)
-	state.ai_hosts = {host: HostMind.make(HostMind.MODE_ADVANCE, HostMind.KIND_TOWN, town, state.absolute_day())}
+	SuiteData.clear_hosts(state)
+	EnemyAi.raise(state, host, EnemyHost.make(EnemyHost.MODE_ADVANCE, EnemyHost.KIND_TOWN, town, state.absolute_day()))
 	_foe(state, codes[0], centre)
 	_foe(state, codes[1], centre + Vector2i(30000, 0))
 	Regiment.edit_of(state, codes[1]).host = host

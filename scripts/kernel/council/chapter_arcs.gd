@@ -52,6 +52,24 @@ static func settle_month(repo: DataRepository, state: GameState) -> void:
 	__tell(repo, state)
 
 
+## A day inside the month: an open story comes to the stage it stands at, and ends by a rule that asks for no run of
+## months. The runs are counted as the month turns.
+static func look_in(repo: DataRepository, state: GameState) -> void:
+	for arc: String in ids(repo):
+		if outcome_of(state, arc) == "":
+			__come_on(repo, state, arc)
+			__end_at_once(repo, state, arc)
+	__tell(repo, state)
+
+
+## Ends `arc` by the first of its rules that holds, may come and needs no run of months.
+static func __end_at_once(repo: DataRepository, state: GameState, arc: String) -> void:
+	for rule in rules_of(repo, arc):
+		if rule.run_months <= 1 and state.tick >= rule.from_tick and TriggerDsl.evaluate(rule.requires, state, repo):
+			state.court.story(arc).end(rule.outcome, state.tick, rule.explained())
+			return
+
+
 ## The king is about to answer a scene: what changed since the month began is not his answer's doing.
 static func before_answer(repo: DataRepository, state: GameState) -> void:
 	for arc: String in ids(repo):
@@ -69,10 +87,7 @@ static func answered(repo: DataRepository, state: GameState, event_id: String, c
 			state.court.story(arc).move(ArcMove.by_answer(state.tick, event_id, choice_id, to.stage if to != null else ""))
 		else:
 			__come_on(repo, state, arc)
-		for rule in rules_of(repo, arc):
-			if rule.run_months <= 1 and state.tick >= rule.from_tick and TriggerDsl.evaluate(rule.requires, state, repo):
-				state.court.story(arc).end(rule.outcome, state.tick, rule.explained())
-				break
+		__end_at_once(repo, state, arc)
 
 
 ## The king has given `order`, told as `said`: a line in each open story it moves (arc_moves.csv, `orders`).

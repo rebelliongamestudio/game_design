@@ -8,7 +8,7 @@ extends RefCounted
 ## On the day they rise: the host waits, if the king holds one of theirs.
 static func hold_back(repo: DataRepository, state: GameState) -> void:
 	if __holds_one(repo, state):
-		HostMind.gather_until(repo, state, state.revolt.host, __last_day(repo, state))
+		EnemyHost.gather_until(repo, state, state.revolt.host, __last_day(repo, state))
 
 
 ## The day of an open revolt: a host that waits for somebody the king no longer holds waits no longer.
@@ -22,7 +22,7 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 static func let_loose(repo: DataRepository, state: GameState) -> bool:
 	if not __waits(repo, state):
 		return false
-	HostMind.gather_until(repo, state, state.revolt.host, state.absolute_day())
+	EnemyHost.gather_until(repo, state, state.revolt.host, state.absolute_day())
 	return true
 
 
@@ -37,10 +37,10 @@ static func release(repo: DataRepository, state: GameState, faction: String) -> 
 
 
 static func __waits(repo: DataRepository, state: GameState) -> bool:
-	if state.revolt == null or not state.revolt.is_open() or not state.ai_hosts.has(state.revolt.host):
+	if state.revolt == null or not state.revolt.is_open() or not state.force.hosts.has(state.revolt.host):
 		return false
-	return state.ai_hosts[state.revolt.host].mode == HostMind.MODE_ASSEMBLE \
-		and HostMind.gathers_until(repo, state, state.revolt.host) == __last_day(repo, state) \
+	return state.force.hosts[state.revolt.host].mode == EnemyHost.MODE_ASSEMBLE \
+		and EnemyHost.gathers_until(repo, state, state.revolt.host) == __last_day(repo, state) \
 		and state.absolute_day() < __last_day(repo, state)
 
 

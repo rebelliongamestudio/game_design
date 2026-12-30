@@ -256,7 +256,7 @@ func __field(mix: String, crown: String, seed_value: int) -> GameState:
 		var column := Regiment.edit_of(state, code)
 		column.extra["battle_plan"] = "attack" if crown == "def" else "hold"
 		column.host = ""   # of no host: nobody weighs the fight each morning and draws off (EnemyAnswer)
-	state.ai_hosts.clear()
+	SuiteData.clear_hosts(state)
 	SuiteData.no_seats(state)   # a unit that keeps its town's seat would fight in the field as if behind its walls (ArmySeats.seated_in)
 	return state
 

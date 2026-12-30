@@ -431,7 +431,7 @@ func test_the_english_table_holds_exactly_the_keys_the_code_names() -> void:
 		words["law." + m.get_string(1)] = true
 	for m: RegExMatch in RegEx.create_from_string("Words\\.word\\(\"([a-z_.]+)\", \"([a-z0-9_]+)\"\\)").search_all(src):
 		words[m.get_string(1) + "." + m.get_string(2)] = true
-	# a line told of a host has a second wording for the rebels' (MissiveLog.told_of)
+	# a line told of a host has a second wording for the rebels' (EnemyHost.told_of)
 	for m: RegExMatch in RegEx.create_from_string("told_of\\([^\"\n]*\"([a-z0-9_.]+)\"\\)").search_all(src):
 		words[m.get_string(1) + "_rebels"] = true
 	var missing: Array = literal.keys().filter(func(k: String) -> bool:
@@ -492,7 +492,7 @@ func test_every_code_word_is_in_the_table() -> void:
 		want.append("ui.battle.tactics.hint_%d" % sure)
 	for tactic: String in AiDoctrine.SIEGE_TACTICS:
 		want.append("siege.tactic." + tactic)
-	for mode: String in HostMind.TARGETING + HostMind.HOMEWARD + [HostMind.MODE_ASSEMBLE, HostMind.MODE_TRUCE]:
+	for mode: String in EnemyHost.TARGETING + EnemyHost.HOMEWARD + [EnemyHost.MODE_ASSEMBLE, EnemyHost.MODE_TRUCE]:
 		want.append("dev.mode." + mode.to_lower())
 	for seat: String in repo.seats:
 		if repo.seats[seat].founding:

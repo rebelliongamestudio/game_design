@@ -24,7 +24,7 @@ func before_each() -> void:
 	s.tick = 1
 	s.day = 10
 	s.battles.clear()
-	s.ai_hosts.clear()
+	SuiteData.clear_hosts(s)
 	var land := Play.by_size(repo, Play.land_regiments(repo), false)
 	comrade = String(land[0])
 	marcher = String(land[1])

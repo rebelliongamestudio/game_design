@@ -142,7 +142,7 @@ static func words(repo: DataRepository, state: GameState) -> Dictionary:
 
 
 static func __point(repo: DataRepository, cell: int) -> Vector2i:
-	return MapManors.target_point_m(repo, HostMind.KIND_MANOR, str(cell))
+	return MapManors.target_point_m(repo, EnemyHost.KIND_MANOR, str(cell))
 
 
 static func __men(repo: DataRepository, state: GameState, arm: String) -> Array[String]:

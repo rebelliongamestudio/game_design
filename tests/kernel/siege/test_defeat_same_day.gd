@@ -90,9 +90,9 @@ func test_only_a_lost_war_opens_a_scene_within_the_month() -> void:
 ## The night before the first of month 40, the last of the days the realm waits for the king, with every story of the
 ## chapter over but the war's and no raider about.
 func __last_night() -> void:
-	for host: String in s.ai_hosts.keys():
+	for host: String in s.force.hosts.keys():
 		if host != s.revolt.host:
-			s.ai_hosts.erase(host)
+			EnemyAi.dismiss(s, host)
 	s.tick = 39
 	s.day = Calendar.DAYS_PER_TICK
 	Revolt.edit_of(s).day = Calendar.absolute_day(40, 1) - int(data.bal("revolt_patience_days"))

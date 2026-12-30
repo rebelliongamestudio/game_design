@@ -12,12 +12,12 @@ extends RefCounted
 ## Where each column of `host` that is on an errand marches today, in metres.
 static func of_day(repo: DataRepository, state: GameState, host: String) -> Dictionary[String, Vector2i]:
 	var out: Dictionary[String, Vector2i] = {}
-	var mind := HostMind.of(state, host)
-	if mind == null or not mind.mode in HostMind.TARGETING or not HostRoad.has_one(repo, state, host):
+	var record := EnemyHost.of(state, host)
+	if record == null or not record.mode in EnemyHost.TARGETING or not HostRoad.has_one(repo, state, host):
 		return out
 	for code in road_party(repo, state, host):
-		out[code] = state.regiments[mind.cut.by].at()
-	if mind.hunger != "":
+		out[code] = state.regiments[state.enemy.mind_of(host).cut.by].at()
+	if record.hunger != "":
 		var ground := foraging_ground(repo, state, host)
 		for code in foragers(repo, state, host):
 			if ground != CampSlots.NONE and not out.has(code):
@@ -33,7 +33,7 @@ static func is_there(repo: DataRepository, state: GameState, code: String, to: V
 		return false
 	if MapCoords.within_m(column.at(), to, int(repo.bal("battle_contact_km") * 1000.0)):
 		return true
-	var cut := HostMind.of(state, column.host).cut
+	var cut := state.enemy.mind_of(column.host).cut
 	return (cut == null or not state.regiments.has(cut.by) or state.regiments[cut.by].at() != to) \
 		and ArmyTerrain.province_of(repo, state, Units.row(repo, code, state)) == __province_at(repo, state, to)
 
@@ -44,13 +44,13 @@ static func is_there(repo: DataRepository, state: GameState, code: String, to: V
 ## whom they still need the fight calls (EnemyAnswer.called). Its carters have told him who stands there.
 static func road_party(repo: DataRepository, state: GameState, host: String) -> Array[String]:
 	var out: Array[String] = []
-	var mind := HostMind.of(state, host)
-	if mind.cut == null or mind.is_weak() or not state.regiments.has(mind.cut.by):
+	var cut := state.enemy.mind_of(host).cut
+	if cut == null or EnemyHost.of(state, host).is_weak() or not state.regiments.has(cut.by):
 		return out
-	var foes := __on_the_road(repo, state, mind.cut.by)
+	var foes := __on_the_road(repo, state, cut.by)
 	if foes.is_empty() or __at_blows(state, host, foes):
 		return out
-	var at := state.regiments[mind.cut.by].at()
+	var at := state.regiments[cut.by].at()
 	var free := __free(repo, state, host)
 	var far := {}
 	for code: String in free:
@@ -130,7 +130,7 @@ static func __on_the_road(repo: DataRepository, state: GameState, by: String) ->
 
 ## Whether a column of `host` is in a battle with any of `foes`.
 static func __at_blows(state: GameState, host: String, foes: Array[String]) -> bool:
-	return HostMind.regiments_of(state, host).any(func(code: String) -> bool:
+	return EnemyHost.regiments_of(state, host).any(func(code: String) -> bool:
 		var battle := Battle.of(state, code)
 		return battle != null and foes.any(func(foe: String) -> bool: return foe in battle.att.units or foe in battle.def.units))
 
@@ -148,7 +148,7 @@ static func __free(repo: DataRepository, state: GameState, host: String) -> Arra
 static func __nearest_manor(repo: DataRepository, state: GameState, province: String, here: Vector2i) -> Vector2i:
 	var best := CampSlots.NONE
 	for cell: int in state.land.manors_of(province):
-		var at := MapManors.target_point_m(repo, HostMind.KIND_MANOR, str(cell))
+		var at := MapManors.target_point_m(repo, EnemyHost.KIND_MANOR, str(cell))
 		if (best == CampSlots.NONE or MapCoords.dist2(at, here) < MapCoords.dist2(best, here)) \
 				and ArmyTerrain.town_at(repo, MapCoords.metres_to_pack(repo, at)) == "":
 			best = at

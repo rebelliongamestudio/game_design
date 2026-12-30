@@ -235,7 +235,7 @@ static func __terms_view(repo: DataRepository, state: GameState, rec: Siege) -> 
 		out.scene = Msg.make("siege.terms.off.scene", {"town": rec.town, "reason": SiegeTerms.undone(repo, state, rec)})
 		out.options.append(on)
 		return out
-	out.scene = Msg.make(MissiveLog.told_of(state, lead, "siege.terms.ask.scene"), about)
+	out.scene = Msg.make(EnemyHost.told_of(state, lead, "siege.terms.ask.scene"), about)
 	for choice: Array in [[SiegeTerms.ACCEPT, "siege.terms.ask.accept", "siege.terms.ask.accept_brings"],
 			[SiegeTerms.REFUSE, "siege.terms.ask.refuse", "siege.terms.ask.refuse_brings"]]:
 		var option := DecisionView.Option.new()

@@ -59,7 +59,7 @@ static func raise(session: Session, arm: String, suffix: String) -> String:
 static func all_hosts(session: Session) -> void:
 	session.fixture(func(st: GameState) -> void:
 		for host in session.kernel.data.raid_hosts:
-			if not st.ai_hosts.has(host.host_code):
+			if not st.force.hosts.has(host.host_code):
 				EnemyAi.spawn(session.kernel.data, st, host))
 
 
@@ -221,20 +221,19 @@ static func stage_militia(session: Session, fight := false) -> String:
 	for town: String in towns:
 		if MapOwnership.town_holder(repo, s, town) != repo.resolve_realm("player_realm") \
 				or ArmySeats.seat_of(repo, s, town) != "" or repo.burgs[town].is_capital \
-				or not ArmyGround.defenders_of(repo, s, town).is_empty() or not s.ai_hosts.has(main):
+				or not ArmyGround.defenders_of(repo, s, town).is_empty() or not s.force.hosts.has(main):
 			continue
-		var at := MapManors.target_point_m(repo, HostMind.KIND_TOWN, town)
+		var at := MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, town)
 		var militia: Array = session.fixture(func(st: GameState) -> Variant:
-			for c: String in HostMind.regiments_of(st, main):
+			for c: String in EnemyHost.regiments_of(st, main):
 				var e := Regiment.edit_of(st, c)
 				e.x_m = at.x
 				e.dest_x_m = at.x
 				e.y_m = at.y
 				e.dest_y_m = at.y
 				e.order = ArmySystem.ORDER_GARRISON
-			var mind := HostMind.edit_of(st, main)
-			mind.enter(HostMind.MODE_SIEGE, true)
-			mind.aim(HostMind.KIND_TOWN, town)
+			HostIntent.turn(repo, st, main, EnemyHost.MODE_SIEGE, "staged")
+			st.force.host_to_write(main).aim(EnemyHost.KIND_TOWN, town)
 			var siege := SiegeOpening.ensure_for(repo, st, main)
 			return siege.militia if siege != null else [])
 		print("militia staged at %s: %s" % [town, militia])

@@ -62,18 +62,18 @@ func _occupied() -> Dictionary:
 		if c != g:
 			Play.place(repo, s, c, away, ArmySystem.ORDER_STANDBY)
 	Play.place(repo, s, g, at, ArmySystem.ORDER_GARRISON)
-	for c: String in HostMind.regiments_of(s, main):
+	for c: String in EnemyHost.regiments_of(s, main):
 		Play.place(repo, s, c, at, ArmySystem.ORDER_GARRISON)
-	var mind: HostMind = s.ai_hosts[main]
+	var record: EnemyHost = s.force.hosts[main]
 	HostIntent.turn(repo, s, main, "SIEGE", "test")
-	mind.target_kind = "town"
-	mind.target_id = town
+	record.target_kind = "town"
+	record.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, s)
 	var before := {}
 	for cell: int in SiegeSystem.taken_cells(repo, s, town):
 		before[cell] = MapManors.owner_of(repo, s, cell)
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
-	assert_eq(String(mind.mode), "HOLD", "the host holds the town")
+	assert_eq(String(record.mode), "HOLD", "the host holds the town")
 	Play.place(repo, s, g, away, ArmySystem.ORDER_STANDBY)   # the garrison that marched out, gone
 	return {"s": s, "town": town, "main": main, "g": g, "before": before, "crown": _other_unit(s, [g])}
 
@@ -107,17 +107,17 @@ func test_capture_writes_one_occupation() -> void:
 	assert_eq(MapOwnership.town_holder(repo, s, town), raider, "held by its occupier")
 	assert_true(ArmySeats.holds(repo, s, raider, town), "the occupier holds it")
 	assert_false(ArmySeats.holds(repo, s, player, town), "the crown does not")
-	assert_false(s.ai_hosts[f.main].extra.has("occupied"), "nothing on the mind")
+	assert_false(s.force.hosts[f.main].extra.has("occupied"), "nothing on the mind")
 
 
 func test_reserve_leaving_does_not_free_the_town() -> void:
 	var f := _occupied()
 	var s: GameState = f.s
 	var reserve := Play.host(repo, "reserve")
-	var mind: HostMind = s.ai_hosts[reserve]
+	var record: EnemyHost = s.force.hosts[reserve]
 	HostIntent.turn(repo, s, reserve, "HOLD", "test")
-	mind.target_kind = "town"
-	mind.target_id = f.town
+	record.target_kind = "town"
+	record.target_id = f.town
 	HostIntent.turn(repo, s, reserve, "WITHDRAW", "test: the reserve goes home")
 	var ev := HostSieges.settle_day(repo, s, [])
 	assert_true(s.land.occupation_of(f.town) != null, "the main host still occupies it")
@@ -190,7 +190,7 @@ func test_foe_held_town_is_retaken_through_the_shared_path() -> void:
 	assert_false(s.land.occupation_of(town) != null, "no longer occupied")
 	assert_eq(Siege.of_town(s, town), "", "the siege is over")
 	assert_true(SiegeSystem.target_held(repo, s, "town", town), "the crown's again")
-	assert_eq(String(s.ai_hosts[f.main].mode), "RETREAT", "the occupier goes home")
+	assert_eq(String(s.force.hosts[f.main].mode), "RETREAT", "the occupier goes home")
 	assert_eq(Play.hosts_told(s).filter(func(e: HostNews) -> bool:
 		return e.host == f.main and e is HostNews.Turn and (e as HostNews.Turn).mode == "RETREAT" and (e as HostNews.Turn).why == "the town was taken back").size(), 1)
 	var taken := _of(ev, "siege_ours_taken")

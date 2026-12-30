@@ -34,7 +34,7 @@ func _hosts(standoff: bool) -> Dictionary:
 		SuiteData.with_standoff(repo)
 	var state := SuiteData.campaign(repo, 9446)
 	SuiteData.no_seats(state)
-	state.ai_hosts.clear()
+	SuiteData.clear_hosts(state)
 	state.tick = 1
 	state.day = 5
 	var out := {"repo": repo, "state": state, "ours": [], "theirs": []}

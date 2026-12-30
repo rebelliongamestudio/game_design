@@ -130,3 +130,42 @@ func test_nobody_objects_to_what_moved_nobody() -> void:
 	assert_null(LawJudgement.objection(s, __decree("no_feuds", "on")))
 	var refused := OrderOutcome.refused("LAW_SET", Msg.make("order.refused.law_no_gold"))
 	assert_null(LawJudgement.objection(s, refused))
+
+
+## The month as it is stays kept while the king looks at one value after another, and what a land yields is read anew as soon
+## as anything it depends on moves.
+func test_the_month_as_it_is_is_worked_out_once_and_follows_the_land() -> void:
+	LawAhead.of(repo, s, "tax_rate", "7")
+	var worked_out := RealmEconomy.compute_count
+	var said := LawAhead.of(repo, s, "tax_rate", "8")
+	assert_lte(RealmEconomy.compute_count - worked_out, s.land.provinces_of(repo.resolve_realm("player_realm")).size(), "each province for the value looked at, and no more")
+	worked_out = RealmEconomy.compute_count
+	RealmEconomy.realm(repo, s)
+	assert_eq(RealmEconomy.compute_count, worked_out, "the looks left the month as it is in its place")
+	var province := s.land.provinces_of(repo.resolve_realm("player_realm"))[0]
+	var cell: int = Array(s.land.manors_of(province)).filter(func(c: int) -> bool:
+		return MapManors.is_manor(repo, c) and MapManors.is_crowns(repo, s, c) and MapManors.burg_of(repo, c) == "")[0]
+	var people := WorldField.people_path(province, "rural_population")
+	var moves: Dictionary[String, Callable] = {
+		"more people": func() -> void: s.world[people] = 2 * WorldFigures.whole(repo, s, people),
+		"a building": func() -> void: s.land.raise_building(cell, "market"),
+		"it stands idle": func() -> void: s.land.set_idle({cell: ["market"]}),
+		"another crop": func() -> void: s.land.set_focus(cell, "iron", s.tick - 40),
+		"another lord": func() -> void: s.land.give(cell, HouseContract.houses(repo, s)[0]),
+		"another month": func() -> void: s.tick += 3,
+		"the tariff there": func() -> void: LawsHeld.follow(s, LawsHeld.PROVINCE_PREFIX + province, "tariff_rate", LawVersion.new("9", 5)),
+		"the tax there": func() -> void: LawsHeld.follow(s, LawsHeld.PROVINCE_PREFIX + province, "tax_rate", LawVersion.new("1", 5)),
+	}
+	for what: String in moves:
+		var was := __figures(said)
+		var before := RealmEconomy.province_key(repo, s, province)
+		moves[what].call()
+		assert_ne(RealmEconomy.province_key(repo, s, province), before, what)
+		said = LawAhead.of(repo, s, "tax_rate", "8")
+		assert_eq(__figures(said), __figures(LawAhead.of(repo, s.copy(), "tax_rate", "8")), what + ": as one works it out who has kept nothing")
+		if what in ["more people", "another lord", "the tax there"]:
+			assert_ne(__figures(said), was, what)
+
+
+func __figures(ahead: LawAhead) -> Array:
+	return (ahead.monthly + ahead.once).map(func(f: LawAhead.Figure) -> Array: return [f.what, f.now, f.then])

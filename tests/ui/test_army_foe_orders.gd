@@ -135,7 +135,7 @@ func test_the_news_and_a_letter_say_why_an_attack_ended() -> void:
 	var code := String(_mine[0])
 	session.fixture(func(s: GameState) -> void:
 		for unit: String in s.foes: Regiment.edit_of(s, unit).x_m = 1
-		s.ai_hosts.clear()
+		SuiteData.clear_hosts(s)
 		Regiment.edit_of(s, code).order = ArmySystem.ORDER_GARRISON
 		Regiment.edit_of(s, code).follow_foe = _foe)
 	var brought: Array[KernelEvent] = []

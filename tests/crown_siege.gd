@@ -19,7 +19,7 @@ var rides := false   ## whether a courier takes his days on the road
 func _init(works := "town", data: DataRepository = null) -> void:
 	repo = SuiteData.open_country(data if data != null else SuiteData.repo())
 	state = SuiteData.campaign(repo, 7)
-	state.ai_hosts.clear()
+	SuiteData.clear_hosts(state)
 	state.foes.clear()
 	state.battles.clear()
 	engine = TickEngine.new(repo)

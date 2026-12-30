@@ -41,7 +41,7 @@ static func bound_hosts(repo: DataRepository, state: GameState, battle: Battle) 
 	for code: String in battle.side(foe).units:
 		var row: Regiment = state.foes.get(code)
 		var host := row.host if row != null else ""
-		if not HostMind.role_of(repo, state, host) in __STRICTEST or not state.ai_hosts.has(host) or HostMind.homeward(state, code):
+		if not EnemyHost.role_of(repo, state, host) in __STRICTEST or not state.force.hosts.has(host) or EnemyHost.homeward(state, code):
 			return []
 		if not host in out:
 			out.append(host)
@@ -53,14 +53,14 @@ static func bound_hosts(repo: DataRepository, state: GameState, battle: Battle) 
 static func leading_host(repo: DataRepository, state: GameState, hosts: Array[String]) -> String:
 	for role: String in __STRICTEST:
 		for host: String in hosts:
-			if HostMind.role_of(repo, state, host) == role:
+			if EnemyHost.role_of(repo, state, host) == role:
 				return host
 	return ""
 
 
 ## Whether the enemy may go home on terms: a foray, with no host of the invasion beside it.
 static func may_go_home(repo: DataRepository, state: GameState, hosts: Array[String]) -> bool:
-	return HostMind.role_of(repo, state, leading_host(repo, state, hosts)) == RaidHost.ROLE_RAIDER
+	return EnemyHost.role_of(repo, state, leading_host(repo, state, hosts)) == RaidHost.ROLE_RAIDER
 
 
 ## The one who speaks for `side`: its commander while he still leads a unit of it (a duel may have cost
@@ -83,10 +83,10 @@ static func due(repo: DataRepository, state: GameState, battle: Battle) -> bool:
 static func price(repo: DataRepository, state: GameState, hosts: Array[String]) -> int:
 	var month := 0
 	for host: String in hosts:
-		var mind := HostMind.of(state, host)
-		var target := mind.target_id
+		var record := EnemyHost.of(state, host)
+		var target := record.target_id
 		if target != "":
-			var cell := MapManors.target_cell(repo, mind.target_kind, target)
+			var cell := MapManors.target_cell(repo, record.target_kind, target)
 			if cell >= 0:
 				month = maxi(month, ManorBars.month_of(repo, state, cell))
 	return maxi(month * int(repo.bal("envoys_price_permille")) / 10000 * 10, int(repo.bal("envoys_price_min")))
@@ -123,7 +123,7 @@ static func reluctance(repo: DataRepository, state: GameState, battle: Battle, h
 
 ## How far gold moves the enemy, per mille: his doctrine's greed, and his commander's own.
 static func greed(repo: DataRepository, state: GameState, battle: Battle, hosts: Array[String]) -> int:
-	var out := HostMind.doctrine_of(repo, state, leading_host(repo, state, hosts)).greed_permille
+	var out := EnemyHost.doctrine_of(repo, state, leading_host(repo, state, hosts)).greed_permille
 	var foe := BattleParley.other_side(BattleParley.crown_side(state, battle))
 	var chief: Character = state.characters.get(speaker(repo, state, battle, foe)) as Character
 	if chief != null:
@@ -311,11 +311,11 @@ static func __carry_out(repo: DataRepository, state: GameState, battle: Battle, 
 			BattleRetreat.fall_back(repo, state, code, battle)
 			BattleBreak.let_go(repo, state, code, theirs)
 	for host: String in hosts:
-		HostMind.talked(repo, state, host)
+		EnemyHost.talked(repo, state, host)
 	BattleSystem.close(repo, state, battle, String(ENDS[outcome]), events)
 	Battle.take_off(state, [battle.id])
 	if line.gold > 0:
-		HostMind.edit_of(state, leading_host(repo, state, hosts)).add_plunder(line.gold)
+		state.force.host_to_write(leading_host(repo, state, hosts)).add_plunder(line.gold)
 	for host: String in hosts:
 		if outcome != CROWN_LEAVES:
 			__keep_terms(repo, state, host, ours, outcome in [PAID_HOME, FOE_LEAVES])
@@ -324,12 +324,12 @@ static func __carry_out(repo: DataRepository, state: GameState, battle: Battle, 
 
 ## The host keeps the terms its commander gave, all its columns `parley_truce_days` out of reach of
 ## any battle with `foes` or another: it goes `home`, or it halts and camps under the truce. A
-## column in another battle fights that one out. The guard at a camp (HostMind.guards_camp) is at home and stays there.
+## column in another battle fights that one out. The guard at a camp (EnemyHost.guards_camp) is at home and stays there.
 static func __keep_terms(repo: DataRepository, state: GameState, host_code: String, foes: Array, home: bool) -> void:
-	if not HostMind.guards_camp(state, host_code):
-		HostIntent.turn(repo, state, host_code, HostMind.MODE_WITHDRAW if home else HostMind.MODE_TRUCE, "the terms its commander gave", "",
+	if not EnemyHost.guards_camp(state, host_code):
+		HostIntent.turn(repo, state, host_code, EnemyHost.MODE_WITHDRAW if home else EnemyHost.MODE_TRUCE, "the terms its commander gave", "",
 			HostNews.Turn.TERMS)
-	for c: String in HostMind.regiments_of(state, host_code):
+	for c: String in EnemyHost.regiments_of(state, host_code):
 		if Battle.of(state, c) != null:
 			continue
 		BattleBreak.let_go(repo, state, c, foes, int(repo.bal("parley_truce_days")))

@@ -18,25 +18,25 @@ func before_each() -> void:
 		if row.host_code == host:
 			EnemyAi.spawn(siege.repo, siege.state, row)
 	var i := 0
-	for code: String in HostMind.regiments_of(siege.state, host):
+	for code: String in EnemyHost.regiments_of(siege.state, host):
 		Play.place(siege.repo, siege.state, code, _town_m() + Vector2i(-30000, 1500 * i), ArmySystem.ORDER_GARRISON)
 		i += 1
-	var mind := HostMind.edit_of(siege.state, host)
-	HostIntent.turn(siege.repo, siege.state, host, HostMind.MODE_RAID, "test")
-	mind.aim(HostMind.KIND_MANOR, "-1")
+	var record := siege.state.force.host_to_write(host)
+	HostIntent.turn(siege.repo, siege.state, host, EnemyHost.MODE_RAID, "test")
+	record.aim(EnemyHost.KIND_MANOR, "-1")
 
 
 func _town_m() -> Vector2i:
 	return Play.town_m(siege.repo, siege.town)
 
 
-func _mind() -> HostMind:
-	return HostMind.of(siege.state, host)
+func _mind() -> EnemyHost:
+	return EnemyHost.of(siege.state, host)
 
 
 func test_a_besieged_town_of_its_realm_is_a_target() -> void:
 	var reliefs := EnemyTargets.candidates(siege.repo, siege.state, host).filter(func(c: Dictionary) -> bool:
-		return c["kind"] == HostMind.KIND_RELIEF)
+		return c["kind"] == EnemyHost.KIND_RELIEF)
 	assert_eq(reliefs.map(func(c: Dictionary) -> String: return c["id"]), [siege.town])
 	assert_gt(int(reliefs[0]["value"]), siege.repo.ai_doctrines[RaidHost.ROLE_MAIN].relief_bonus)
 	siege.repo.balance["ai_sight_km"] = 200.0
@@ -47,9 +47,9 @@ func test_a_besieged_town_of_its_realm_is_a_target() -> void:
 func test_a_raiding_host_leaves_its_raid_and_falls_on_the_besiegers() -> void:
 	siege.repo.ai_doctrines[RaidHost.ROLE_MAIN].relief_bonus = 100000
 	var events := Play.hosts_tell(siege.state, EnemyAi.think.bind(siege.repo, siege.state, host))
-	assert_eq(events.map(func(e: HostNews.Turn) -> String: return e.mode), [HostMind.MODE_ADVANCE])
-	assert_eq([_mind().target_kind, _mind().target_id], [HostMind.KIND_RELIEF, siege.town])
-	var first: String = HostMind.regiments_of(siege.state, host)[0]
+	assert_eq(events.map(func(e: HostNews.Turn) -> String: return e.mode), [EnemyHost.MODE_ADVANCE])
+	assert_eq([_mind().target_kind, _mind().target_id], [EnemyHost.KIND_RELIEF, siege.town])
+	var first: String = EnemyHost.regiments_of(siege.state, host)[0]
 	assert_eq(siege.state.foes[first].order, ArmySystem.ORDER_MARCH)
 	for _i: int in 6:
 		if not siege.state.battles.is_empty():
@@ -67,12 +67,12 @@ func test_a_town_of_another_realm_is_none_of_its_business() -> void:
 func test_it_stays_where_the_town_is_not_worth_it() -> void:
 	siege.repo.ai_doctrines[RaidHost.ROLE_MAIN].relief_bonus = -100000
 	assert_eq(Play.hosts_tell(siege.state, EnemyAi.think.bind(siege.repo, siege.state, host)), [])
-	assert_eq(_mind().mode, HostMind.MODE_RAID)
+	assert_eq(_mind().mode, EnemyHost.MODE_RAID)
 
 
 func test_a_host_in_a_siege_of_its_own_stays() -> void:
 	siege.repo.ai_doctrines[RaidHost.ROLE_MAIN].relief_bonus = 100000
-	HostIntent.turn(siege.repo, siege.state, host, HostMind.MODE_SIEGE, "test")
+	HostIntent.turn(siege.repo, siege.state, host, EnemyHost.MODE_SIEGE, "test")
 	assert_eq(Play.hosts_tell(siege.state, EnemyAi.think.bind(siege.repo, siege.state, host)), [])
 
 

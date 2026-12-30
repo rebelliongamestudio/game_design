@@ -12,22 +12,36 @@ func _init(d: DataRepository) -> void:
 ## due never waits behind an ambient event nobody has heard: it takes that one's place, and the
 ## ambient one opens again in the first month that no beat is due.
 func roll(state: GameState) -> PendingEvent:
+	# chains first: due scheduled events fire regardless of the random roll.
+	if open_due(state) or state.court.pending_event != null:
+		return state.court.pending_event
+	state.court.event_state_to_write().pity += 1
+	return draw(state)
+
+
+## Opens the scheduled event that is due this month, in the place of an ambient one that waits. False where none is due
+## and no scene of the main story lies before the king.
+func open_due(state: GameState) -> bool:
 	withdraw_settled(state)
 	var unheard := state.court.pending_event
 	if unheard != null and StoryEvent.is_beat(data, unheard.event_id):
-		return unheard
-	# chains first: due scheduled events fire regardless of the random roll.
+		return true
 	var due := __take_due(state, unheard != null)
-	if due != null:
-		if __fire_due(due, state) != null:
-			__put_off(unheard, state)
-		return state.court.pending_event
-	if unheard != null:
-		return unheard
-	var story := state.court.event_state_to_write()
-	story.pity += 1
-	var forced: bool = story.pity > int(data.bal("event_pity_ticks"))
-	if not forced and not state.rng.chance(data.bal("event_base_chance")):
+	if due == null:
+		return false
+	if __fire_due(due, state) != null:
+		__put_off(unheard, state)
+	return true
+
+
+## An event of the random pool, opened with its share of the month's chance (`event_base_chance`: it is drawn for as many
+## times a month as happenings.csv says), or for certain once `event_pity_ticks` months have gone without one; null for
+## none, and while another waits.
+func draw(state: GameState) -> PendingEvent:
+	if state.court.pending_event != null:
+		return null
+	var forced: bool = state.court.event_state.pity > int(data.bal("event_pity_ticks"))
+	if not forced and not state.rng.chance(data.bal("event_base_chance") / data.happenings["chance_event"].askings()):
 		return null
 	var pool := eligible(state)
 	if pool.is_empty():

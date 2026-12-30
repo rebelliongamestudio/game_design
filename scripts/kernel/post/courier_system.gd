@@ -36,16 +36,29 @@ static func stretch_factor(repo: DataRepository, kind: String, at_m: Vector2i, w
 
 
 ## Clear-road metres from a point along a path, each stretch at its start's
-## weather on `abs_day`.
+## weather on `abs_day`. The sum of what each stretch asks at its stretch_factor. A decree asks this of a road to every place
+## in the realm, some hundred stretches, so a province's weather is asked for once, and where a point of the road
+## network lies is kept.
 static func need_along(repo: DataRepository, state: GameState, from_m: Vector2i, path: Array,
 		abs_day: int) -> int:
 	var need := 0
 	var here := from_m
-	for p: Array in path:
-		var to := Vector2i(int(p[0]), int(p[1]))
-		var wx := Weather.at(repo, state, MapCoords.metres_to_pack(repo, here), abs_day)
+	var paces: Dictionary[int, int] = {}      # cell -> per mille of its weather
+	var weathers: Dictionary[String, int] = {}   # province -> the same
+	for i in path.size():
+		var to := Vector2i(int(path[i][0]), int(path[i][1]))
+		var kind := String(path[i][2])
+		# a stretch of the network begins at one of its points, but for the first, which begins where he rides
+		var cell := RoadGraph.cell_of_point(repo, here) if i > 0 and not kind in RoadGraph.ACROSS \
+			else MapEconomy.cell_at(repo, MapCoords.metres_to_pack(repo, here))
+		if not paces.has(cell):
+			var province := state.land.province_of(cell) if cell >= 0 else ""
+			if not weathers.has(province):
+				weathers[province] = Weather.speed_permille(repo, Weather.of(repo, state, province, abs_day))
+			paces[cell] = weathers[province]
+		var tier := 1000 if kind == "sea" else RoadGraph.tier_of_cell(repo, cell)
 		need += RoadGraph.stretch_need(int(round(Vector2(here).distance_to(Vector2(to)))),
-			stretch_factor(repo, String(p[2]), here, wx))
+			RoadGraph.factor_permille(repo, kind) * tier * paces[cell])
 		here = to
 	return need
 

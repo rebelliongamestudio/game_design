@@ -4,7 +4,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 ## The raid hosts take the field: every row of the pack's raid_hosts.csv
 ## raises the UNITS split from its pack regiments (ArmySystem.host_units, the
 ## army split) as foes in GameState.foes (never in regiments) and a mind in
-## GameState.ai_hosts, stands at its assembly point until its appear_day, and
+## GameState.force.hosts, stands at its assembly point until its appear_day, and
 ## marches EVENLY as the player's columns do. A raised unit leaves its camp
 ## and seat.
 
@@ -75,12 +75,12 @@ func test_a_pack_regiment_raises_its_land_units() -> void:
 func test_new_campaign_spawns_every_host() -> void:
 	var s := SuiteData.campaign(repo, 11)
 	assert_gt(repo.raid_hosts.size(), 0, "the pack ships hosts")
-	assert_eq(HostMind.host_codes(s).size(), repo.raid_hosts.size())
+	assert_eq(EnemyHost.host_codes(s).size(), repo.raid_hosts.size())
 	var seen := 0
 	for h: RaidHost in repo.raid_hosts:
 		var code := h.host_code
-		assert_true(s.ai_hosts.has(code), code)
-		assert_eq(s.ai_hosts[code].to_dict(), {"mode": "ASSEMBLE", "target_kind": "", "target_id": "",
+		assert_true(s.force.hosts.has(code), code)
+		assert_eq(s.force.hosts[code].to_dict(), {"mode": "ASSEMBLE", "target_kind": "", "target_id": "",
 			"think_day": 0, "plunder": 0}, "the mind of " + code)
 		var start := MapCoords.pack_to_metres(repo, h.start_px)
 		var first := true
@@ -124,14 +124,14 @@ func test_new_campaign_spawns_every_host() -> void:
 
 func test_host_codes_and_regiments_of() -> void:
 	var s := SuiteData.campaign(repo, 11)
-	var codes := HostMind.host_codes(s)
+	var codes := EnemyHost.host_codes(s)
 	var sorted_codes := codes.duplicate()
 	sorted_codes.sort()
 	assert_eq(codes, sorted_codes, "dictionary order")
 	for h: RaidHost in repo.raid_hosts:
-		var mine := HostMind.regiments_of(s, h.host_code)
+		var mine := EnemyHost.regiments_of(s, h.host_code)
 		assert_eq(mine, ArmySystem.host_units(repo, s, h), "the units of " + h.host_code)
-	assert_eq(HostMind.regiments_of(s, "no_such_host"), [])
+	assert_eq(EnemyHost.regiments_of(s, "no_such_host"), [])
 
 
 func test_spawn_is_deterministic_and_leaves_the_rng_alone() -> void:
@@ -151,7 +151,7 @@ func test_foes_survive_the_save() -> void:
 	var s := SuiteData.campaign(repo, 11)
 	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_table(back.foes), StateRecord.save_table(s.foes))
-	assert_eq(StateRecord.save_table(back.ai_hosts), StateRecord.save_table(s.ai_hosts))
+	assert_eq(StateRecord.save_table(back.force.hosts), StateRecord.save_table(s.force.hosts))
 
 
 ## --- foes are not the player's -------------------------------------------
@@ -256,10 +256,10 @@ func test_assemble_waits_until_appear_day() -> void:
 		_at_day(s, appear - 1)
 		for e in Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s)):
 			assert_ne(e.host, code, "%s is not up the day before" % code)
-		assert_eq(String(s.ai_hosts[code].mode), "ASSEMBLE", "%s waits" % code)
+		assert_eq(String(s.force.hosts[code].mode), "ASSEMBLE", "%s waits" % code)
 		_at_day(s, appear)
 		var events := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
-		assert_eq(String(s.ai_hosts[code].mode), "ADVANCE", "%s sets out on its day" % code)
+		assert_eq(String(s.force.hosts[code].mode), "ADVANCE", "%s sets out on its day" % code)
 		assert_true(events.any(func(e: HostNews) -> bool:
 			return e.kind == HostNews.ADVANCE and e.host == code and e.day == appear))
 		assert_eq(Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s)), [], "an advancing host is not reported again")
@@ -279,13 +279,13 @@ func test_only_the_hosts_whose_day_it_is_set_out() -> void:
 	for h: RaidHost in repo.raid_hosts:
 		var due := h.appear_day <= earliest
 		up += 1 if due else 0
-		assert_eq(String(s.ai_hosts[h.host_code].mode), "ADVANCE" if due else "ASSEMBLE",
+		assert_eq(String(s.force.hosts[h.host_code].mode), "ADVANCE" if due else "ASSEMBLE",
 			h.host_code)
 	assert_eq(events.size(), up, "one event for each host that sets out")
 	_at_day(s, latest)
 	EnemyAi.step_day(repo, s)
 	for h: RaidHost in repo.raid_hosts:
-		assert_eq(String(s.ai_hosts[h.host_code].mode), "ADVANCE")
+		assert_eq(String(s.force.hosts[h.host_code].mode), "ADVANCE")
 
 
 func test_step_day_never_moves_or_orders_a_foe_by_itself_before_its_day() -> void:
@@ -299,17 +299,17 @@ func test_step_day_never_moves_or_orders_a_foe_by_itself_before_its_day() -> voi
 func test_the_invasion_comes_to_its_camp_on_its_camp_day() -> void:
 	var pack := SuiteData.loaded()
 	var opening := SuiteData.campaign(pack, 11)
-	assert_eq(HostMind.host_codes(opening), ["raid_raiders"], "the foray alone gathers at first")
+	assert_eq(EnemyHost.host_codes(opening), ["raid_raiders"], "the foray alone gathers at first")
 	for host: String in ["raid_main", "raid_reserve"]:
 		var s := opening.copy()
-		var row := HostMind.row_of(pack, s, host)
+		var row := EnemyHost.row_of(pack, s, host)
 		var units := ArmySystem.host_units(pack, s, row)
 		var day := row.camp_day
 		assert_lt(day, row.appear_day, "it camps before it crosses")
 		for back: int in [1, 0]:
 			_at_day(s, day - back)
 			EnemyAi.step_day(pack, s)
-			assert_eq(s.ai_hosts.has(host), back == 0, "%s on day %d" % [host, day - back])
+			assert_eq(s.force.hosts.has(host), back == 0, "%s on day %d" % [host, day - back])
 			assert_eq(units.all(func(c: String) -> bool: return s.foes.has(c)), back == 0)
 		s.foes.erase(units[0])
 		EnemyAi.step_day(pack, s)

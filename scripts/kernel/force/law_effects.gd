@@ -60,14 +60,15 @@ static func apportion_by(metric: String, total: float, weights: Dictionary) -> D
 ## `old_value` to `new_value`: each once-row's realm-wide total (a range
 ## law's per point times the points of change) apportioned over the realm's
 ## provinces by people (`apportion`), this province's part. [] when nothing
-## changed, no row applies, or the province is not the realm's.
+## changed, no row applies, or the province is not the realm's. `people`: people_weights, from a caller that asks for many.
 static func once_lines(repo: DataRepository, state: GameState, law: String, old_value: String,
-		new_value: String, province: String) -> Array[Change.OfMetric]:
+		new_value: String, province: String, people := {}) -> Array[Change.OfMetric]:
 	var out: Array[Change.OfMetric] = []
 	var d := LawRule.def(repo, law)
 	if d == null or old_value == new_value:
 		return out
 	var is_range := d.is_range()
+	var weights := people
 	var place := ""
 	for row in repo.law_effects:
 		if row.law_code != law or not row.once or row.share != LawEffect.PEOPLE:
@@ -83,7 +84,9 @@ static func once_lines(repo: DataRepository, state: GameState, law: String, old_
 		else:
 			continue
 		var metric := row.channel
-		var delta := float(apportion(repo, state, metric, total).get(province, 0.0))
+		if weights.is_empty():
+			weights = people_weights(repo, state)
+		var delta := float(apportion_by(metric, total, weights).get(province, 0.0))
 		if is_zero_approx(delta):
 			continue
 		if place == "":

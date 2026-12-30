@@ -126,14 +126,14 @@ func test_a_rout_told_by_a_withdrawal_event_pays_spoils_once() -> void:
 	repo.balance["battle_spoils_permille"] = 500.0
 	var state := SuiteData.campaign(repo, 7)
 	var host := Play.host(repo, "main")
-	var columns := HostMind.regiments_of(state, host)
-	state.ai_hosts[host].plunder = 600
+	var columns := EnemyHost.regiments_of(state, host)
+	state.force.hosts[host].plunder = 600
 	var strategic := float(state.metrics["strategic"])
 	var event := BattleNews.of_row({"kind": "withdrawal", "battle_id": 1, "town": "", "place_x_m": 0, "place_y_m": 0, "left": columns.map(func(c: String) -> Dictionary:
 		return {"code": c, "side": "att", "why": "withdrawn"})})
 	Play.tell(repo, state, [event])
 	assert_eq(Play.spoils_paid(repo, state).size(), 0, "homeward is not beaten")
-	assert_eq(int(state.ai_hosts[host].plunder), 600)
+	assert_eq(int(state.force.hosts[host].plunder), 600)
 	for gone in event.leavers():
 		gone.why = "rout"
 	Play.tell(repo, state, [event])
@@ -149,7 +149,7 @@ func test_a_rout_told_by_a_withdrawal_event_pays_spoils_once() -> void:
 func test_a_retreating_column_gives_up_its_deployed_clearance() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var column := String(HostMind.regiments_of(state, Play.host(repo, "main"))[0])
+	var column := String(EnemyHost.regiments_of(state, Play.host(repo, "main"))[0])
 	Drawn.set_arm(repo, state, column, "infantry", 50)
 	var undeployed := MarchGround.of(repo, state).unit(column).radius
 	assert_lt(undeployed, 1500, "a small column")
@@ -167,7 +167,7 @@ func test_only_a_withdrawing_column_goes_round_an_enemy_on_its_road() -> void:
 	var repo := SuiteData.flat_ground(SuiteData.repo())
 	var state := SuiteData.campaign(repo, 7)
 	var host := Play.host(repo, "main")
-	var column := String(HostMind.regiments_of(state, host)[0])
+	var column := String(EnemyHost.regiments_of(state, host)[0])
 	var enemy := String(Play.land_regiments(repo, 400)[0])
 	for code: String in state.army_roster.keys():
 		if code != column and code != enemy:
@@ -185,7 +185,7 @@ func test_only_a_withdrawing_column_goes_round_an_enemy_on_its_road() -> void:
 	var verdict := func() -> MarchClearance.Verdict.Kind:
 		return MarchClearance.clearance(repo, state, column, entry, here, [aim], 40000.0, MarchGround.of(repo, state),
 			[], [], BattleWayRound.foes_about.bind(repo, state, column)).kind
-	assert_eq(state.ai_hosts[host].mode, "ASSEMBLE", "a host not going home")
+	assert_eq(state.force.hosts[host].mode, "ASSEMBLE", "a host not going home")
 	assert_eq(verdict.call(), MarchClearance.Verdict.Kind.HALT, "an ordinary march stands before the enemy")
 	entry = Regiment.edit_of(state, column)
 	entry.tie.battle_retreat = true

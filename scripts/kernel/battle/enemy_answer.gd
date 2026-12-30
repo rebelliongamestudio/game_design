@@ -10,8 +10,8 @@ extends RefCounted
 ## A storm of a town, a truce and the way home are not asked about.
 
 ## The modes in which a host answers.
-const ANSWERING := HostMind.TARGETING + [HostMind.MODE_ASSEMBLE]
-const TOWN_MODES := [HostMind.MODE_DEPLOYING, HostMind.MODE_SIEGE, HostMind.MODE_HOLD]
+const ANSWERING := EnemyHost.TARGETING + [EnemyHost.MODE_ASSEMBLE]
+const TOWN_MODES := [EnemyHost.MODE_DEPLOYING, EnemyHost.MODE_SIEGE, EnemyHost.MODE_HOLD]
 
 
 ## The day's look at every field battle a host has a column in, before the hosts march: a side that
@@ -58,7 +58,7 @@ static func engages(repo: DataRepository, state: GameState, host_code: String, c
 	var stance := func(c: String) -> String: return BattleSystem.stance_of(state, c)
 	var att := BattleRounds.side_power(repo, state, columns, stance, true, seen_player_codes)
 	var def := BattleRounds.side_power(repo, state, seen_player_codes, stance, false, columns)
-	return BattleRounds.odds_permille(att, def) >= HostMind.doctrine_of(repo, state, host_code).engage_odds_permille - price
+	return BattleRounds.odds_permille(att, def) >= EnemyHost.doctrine_of(repo, state, host_code).engage_odds_permille - price
 
 
 ## The columns of `host` called to a fight today, each with the place it marches for.
@@ -87,7 +87,7 @@ static func on_its_way(state: GameState, code: String) -> bool:
 ## Those of `columns` that keep `town` while the others are away: the nearest to it (ties in code
 ## order), at least one and until they are `garrison_permille` of all the host's fit men.
 static func keepers(repo: DataRepository, state: GameState, host: String, town: String, columns: Array) -> Array:
-	var at := MapManors.target_point_m(repo, HostMind.KIND_TOWN, town)
+	var at := MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, town)
 	var far := {}
 	for c: String in columns:
 		far[c] = Units.at_m(repo, state, c).distance_squared_to(at)
@@ -96,7 +96,7 @@ static func keepers(repo: DataRepository, state: GameState, host: String, town: 
 	var men := 0
 	for c: String in ArmySystem.live_regiments(repo, state, host):
 		men += MilitaryRoster.fit(state, c)
-	var share := HostMind.doctrine_of(repo, state, host).garrison_permille
+	var share := EnemyHost.doctrine_of(repo, state, host).garrison_permille
 	var out: Array = []
 	var staying := 0
 	for c: String in nearest:
@@ -153,7 +153,7 @@ static func __side_asking(repo: DataRepository, state: GameState, battle: Battle
 	for side: String in Battle.SIDES:
 		var hosts := __hosts(state, battle, side)
 		if not hosts.is_empty():
-			var at_work := hosts.all(func(host: String) -> bool: return state.ai_hosts.has(host) and HostMind.of(state, host).mode in ANSWERING)
+			var at_work := hosts.all(func(host: String) -> bool: return state.force.hosts.has(host) and EnemyHost.of(state, host).mode in ANSWERING)
 			return side if at_work and not __seen_foes(repo, state, battle, side, hosts[0]).is_empty() else ""
 	return ""
 
@@ -192,7 +192,7 @@ static func __seen_foes(repo: DataRepository, state: GameState, battle: Battle, 
 
 ## The columns the side's hosts can bring up, the nearest first (ties in code order), as many as
 ## there is room for: free, fit to stand, within `host_call_days` of march by road, spared at the
-## town, and not `taken` by another fight. A host on half rations calls nobody up (HostMind.is_weak).
+## town, and not `taken` by another fight. A host on half rations calls nobody up (EnemyHost.is_weak).
 static func __callable(repo: DataRepository, state: GameState, battle: Battle, side: String,
 		taken: Dictionary[String, Vector2i]) -> Array:
 	var room := int(repo.bal("battle_max_units")) - (battle.side(side).units as Array).filter(
@@ -201,8 +201,8 @@ static func __callable(repo: DataRepository, state: GameState, battle: Battle, s
 		return []
 	var ranked: Array = []
 	for host: String in __hosts(state, battle, side):
-		var mind := HostMind.of(state, host)
-		if mind != null and mind.is_weak():
+		var record := EnemyHost.of(state, host)
+		if record != null and record.is_weak():
 			continue
 		for code: String in spared(repo, state, host):
 			var away := MapCoords.dist2(Units.at_m(repo, state, code), battle.at())
@@ -218,10 +218,10 @@ static func spared(repo: DataRepository, state: GameState, host: String) -> Arra
 		var tie := (state.foes[code] as Regiment).tie
 		return Battle.of(state, code) == null and tie.disengaging == 0 and tie.let_go.is_empty() \
 			and tie.let_go_until < 0 and Units.can_fight(repo, state, code) and not MilitaryQuality.worn(repo, state, code))
-	var mind := HostMind.of(state, host)
-	if mind == null or not mind.mode in TOWN_MODES or mind.target_id == "":
+	var record := EnemyHost.of(state, host)
+	if record == null or not record.mode in TOWN_MODES or record.target_id == "":
 		return free
-	var stay := keepers(repo, state, host, mind.target_id, free)
+	var stay := keepers(repo, state, host, record.target_id, free)
 	return free.filter(func(code: String) -> bool: return not code in stay)
 
 

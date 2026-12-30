@@ -38,7 +38,7 @@ func _day(seen: Dictionary) -> void:
 		session.run(&"resolve_battle_decision", [token, choice])
 		out = session.run(&"advance_day")
 	assert_eq(String(out.status), "complete", "day %d" % _state().absolute_day())
-	for c: String in HostMind.regiments_of(_state(), _foray()):
+	for c: String in EnemyHost.regiments_of(_state(), _foray()):
 		var b := Battle.of(_state(), c)
 		if b == null:
 			continue
@@ -47,7 +47,7 @@ func _day(seen: Dictionary) -> void:
 			entry["codes"][code] = HouseMen.house_of(data, _state(), code)
 		entry["last_day"] = _state().absolute_day()
 		seen["battles"][b.id] = entry
-	var lost: int = _state().ai_hosts[_foray()].field_lost_day
+	var lost: int = _state().enemy.minds[_foray()].field_lost_day
 	if lost >= 0 and not lost in (seen["lost_days"] as Array):
 		(seen["lost_days"] as Array).append(lost)
 	while _state().court.pending_event != null:
@@ -101,7 +101,7 @@ func test_left_alone_the_houses_turn_the_foray_back() -> void:
 func _riders_seen() -> Array:
 	return Sight.seen_foes(session.kernel.data, _state()).filter(func(c: String) -> bool:
 		return _state().foes[c].host == _foray() \
-			and not HostMind.homeward(_state(), c))
+			and not EnemyHost.homeward(_state(), c))
 
 
 ## Whether `code` waits for the king's next word: it fights nobody, follows
@@ -149,7 +149,7 @@ func test_the_rumours_summons_beats_the_foray_with_the_houses_men() -> void:
 			elif not (run["gathering"] as Dictionary).has(code):
 				run["gathering"][code] = true
 				to = Play.town_m(data, TownStores.nearest(data, MapCoords.metres_to_pack(data,
-					HostMind.home_m(data, _state(), _foray())), TownStores.realm_towns(data, _state())))
+					EnemyHost.home_m(data, _state(), _foray())), TownStores.realm_towns(data, _state())))
 			else:
 				continue
 			var at := MapCoords.metres_to_pack(data, to)

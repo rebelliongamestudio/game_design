@@ -90,14 +90,31 @@ func _no_direct_write(dirs: Array, reach: String) -> void:
 	assert_eq(_offences(dirs, mutate), [], "a mutating call on kernel state outside scripts/kernel/")
 
 ## Two places step the kernel: Session.pump and Session.run; in scripts/, only the
-## play clock calls session.run. The fixture command is for tests and tools.
+## play clock calls session.run, and the session itself for nothing but the fixture command, which is for tests and
+## tools.
 func test_only_game_and_the_clock_step_the_kernel() -> void:
 	assert_eq(_offences(OUTSIDE, "\\.(post|step|drain_outbox)\\(", ["session.gd"]).filter(
 		func(o: String) -> bool: return o.contains("kernel.")), [], "the kernel's queues used past the session")
-	assert_eq(_offences(OUTSIDE, "\\bsession\\.run\\(", ["play_clock.gd"]), [],
+	assert_eq(_offences(OUTSIDE, "session\\.run\\(", ["play_clock.gd"]), [],
 		"run in scripts/: use session.send or session.ask")
+	assert_eq(__runs_in(SourceCode.of("res://scripts/ui/session.gd")), ["return run(&\"fixture\", [edit])"],
+		"run in the session's own functions: use send or ask")
 	assert_eq(_offences(OUTSIDE, "\\bsession\\.fixture\\(|&\"fixture\"", ["session.gd"]), [],
 		"the fixture command in scripts/")
+
+## The lines of the session's `code` that call its `run`.
+static func __runs_in(code: String) -> Array:
+	var call_of := RegEx.create_from_string("(?<!func )(?<!\\w)run(\\(|\\.call|\\.bind)|&?\"run\"")
+	return Array(code.split("\n")).map(func(line: String) -> String: return line.strip_edges()).filter(
+		func(line: String) -> bool: return call_of.search(line) != null)
+
+
+func test_the_scan_sees_run_within_the_session() -> void:
+	for line: String in ["run(&\"hear\", [])", "result.done = run(&\"apply_order\", [answer])", "self.run(&\"hear\")", "later(run.bind(&\"hear\"))"]:
+		assert_eq(__runs_in(line).size(), 1, line)
+	for line: String in ["func run(kind: StringName) -> Variant:", "send(&\"hear\", [])", "__run(x)", "overrun(x)"]:
+		assert_eq(__runs_in(line).size(), 0, line)
+
 
 ## What has happened, and that something changed, comes as an event (KERNEL_INTERFACE.md §2.4): nobody outside the
 ## kernel compares its counts to find out.

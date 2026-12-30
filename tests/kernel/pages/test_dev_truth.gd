@@ -130,12 +130,12 @@ func test_a_hosts_card_tells_its_mind() -> void:
 	DevMode.on = true
 	var aims := 0
 	for code: String in s.foes:
-		var mind := HostMind.of(s, s.foes[code].host)
-		if mind == null:
+		var record := EnemyHost.of(s, s.foes[code].host)
+		if record == null:
 			continue
 		var truth := __truths(MapRegiments.army_card(data, code, s))
-		assert_string_contains(truth, Words.text(NameAnswers.of(data, s), DevTruth.mode_word(mind.mode)))
-		if mind.target_id != "" and mind.mode in HostMind.TARGETING:
+		assert_string_contains(truth, Words.text(NameAnswers.of(data, s), DevTruth.mode_word(record.mode)))
+		if record.target_id != "" and record.mode in EnemyHost.TARGETING:
 			aims += 1
 			assert_string_contains(truth, "Its target: ")
 			assert_string_contains(truth, "Goes home if")
@@ -146,14 +146,14 @@ func test_a_hosts_card_tells_its_mind() -> void:
 func test_a_target_is_weighed_as_the_host_weighs_it() -> void:
 	__on_the_twentieth_day()
 	var weighed := 0
-	for host: String in HostMind.host_codes(s):
+	for host: String in EnemyHost.host_codes(s):
 		var pick := EnemyTargets.choose_target(data, s, host)
 		if pick.is_empty():
 			continue
-		HostMind.edit_of(s, host).aim(String(pick["kind"]), String(pick["id"]))
+		s.force.host_to_write(host).aim(String(pick["kind"]), String(pick["id"]))
 		var worth := EnemyTargets.weigh_target(data, s, host)
 		assert_eq(worth["distance_days"], pick["distance_days"], host)
-		assert_eq(worth["score"], EnemyTargets.rank([pick], HostMind.doctrine_of(data, s, host),
+		assert_eq(worth["score"], EnemyTargets.rank([pick], EnemyHost.doctrine_of(data, s, host),
 			EnemyTargets.taken_by_others(data, s, host), int(data.bal("ai_target_overlap_permille"))).get("score", 0), host)
 		weighed += 1
 	assert_gt(weighed, 0)
@@ -185,7 +185,7 @@ func test_the_war_room_is_told_where_the_armies_of_others_stand() -> void:
 		if unit.kingdom_code != data.resolve_realm("player_realm") or Units.is_foe(s, unit.regiment_code):
 			there += ArmySystem.living_count(data, s, unit.regiment_code)
 	assert_eq(men, there, "every man that is not the crown's")
-	assert_true(armies.any(func(army: DevTruth.Army) -> bool: return s.ai_hosts.has(army.whose)))
+	assert_true(armies.any(func(army: DevTruth.Army) -> bool: return s.force.hosts.has(army.whose)))
 
 
 ## What a rule asks does not hear of DEV MODE: no town becomes known by it, and no hazard named.

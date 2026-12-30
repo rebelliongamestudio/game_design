@@ -198,3 +198,28 @@ func test_only_a_unit_in_a_battle_needs_no_courier() -> void:
 	assert_false(KnownStrength.awaits_report(repo, s, land[0]))
 	assert_false(CourierSystem.needs_none(s, land[1]), "another unit is not in it")
 	assert_false(KnownStrength.local_unit(s, foe), "a foe is seen no better for it")
+
+
+## The land as it is, with its hills and its weather: the need of a road is what its stretches ask one by one, on the first
+## asking and when the points of the network are known, from the capital and from a place on the way.
+func test_the_need_of_a_road_is_the_sum_of_its_stretches() -> void:
+	var land := SuiteData.repo()
+	var s := SuiteData.campaign(land, 7)
+	var weathers := {}
+	for province: String in s.land.provinces_of(land.resolve_realm("player_realm")).slice(0, 8):
+		var from := MapCoords.pack_to_metres(land, RealmRear.of(land, s))
+		var way := RoadGraph.ride_between(land, RealmRear.of(land, s), MapManors.province_px(land, s, province))
+		for day: int in [1, 40, 200]:
+			for skipped: int in [0, 0, floori(way.size() * 0.5)]:
+				var here := from if skipped == 0 else Vector2i(way[skipped - 1][0], way[skipped - 1][1]) + Vector2i(700, -400)
+				var start := here
+				var by_hand := 0
+				for leg: Array in way.slice(skipped):
+					var to := Vector2i(leg[0], leg[1])
+					var weather := Weather.at(land, s, MapCoords.metres_to_pack(land, here), day)
+					weathers[weather] = true
+					by_hand += RoadGraph.stretch_need(int(round(Vector2(here).distance_to(Vector2(to)))),
+						CourierSystem.stretch_factor(land, String(leg[2]), here, weather))
+					here = to
+				assert_eq(CourierSystem.need_along(land, s, start, way.slice(skipped), day), by_hand, "%s, day %d" % [province, day])
+	assert_gt(weathers.size(), 1, "it was not all under one sky")

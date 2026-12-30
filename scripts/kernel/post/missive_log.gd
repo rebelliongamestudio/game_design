@@ -176,12 +176,6 @@ static func mark_read(state: GameState, id: int) -> void:
 		state.post.letter_to_write(id).opened = true
 
 
-## The line `key` as it is told of `host`: one that names the raider realm has a second wording for the
-## rebels' host, `<key>_rebels`.
-static func told_of(state: GameState, host: String, key: String) -> String:
-	return key + "_rebels" if HostMind.is_rebels(state, host) else key
-
-
 ## The key of a line of siege news (MissiveWriter): its kind, the town and the day.
 const SIEGE_LINE := "%s@%s.%d"
 
