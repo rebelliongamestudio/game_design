@@ -117,10 +117,10 @@ func test_a_province_gone_over_is_a_deed_until_it_comes_home() -> void:
 
 
 func test_one_put_in_a_cell_until_he_is_let_go() -> void:
-	Punishments.carry_out(data, s, ANSEL, {"mode": Punishments.IMPRISON})
+	CrownOrders.of(data, s, ActionRequest.make(Punishments.ORDER, {"mode": Punishments.IMPRISON}, ANSEL)).carry_out()
 	assert_eq(__kinds(), [Deeds.IMPRISONED])
 	assert_eq(Deeds.standing(data, s)[0].params, {"character": ANSEL})
-	Punishments.set_free(data, s, ANSEL)
+	CrownOrders.of(data, s, ActionRequest.make(Punishments.FREE, {}, ANSEL)).carry_out()
 	assert_eq(__kinds(), [])
 
 
@@ -137,7 +137,7 @@ func test_a_hostage_at_court_is_no_deed() -> void:
 
 func test_an_exile_leaves_an_empty_seat() -> void:
 	(s.characters[ANSEL] as Character).seat = "chaplain"
-	Punishments.carry_out(data, s, ANSEL, {"mode": Punishments.EXILE})
+	CrownOrders.of(data, s, ActionRequest.make(Punishments.ORDER, {"mode": Punishments.EXILE}, ANSEL)).carry_out()
 	assert_eq(__kinds(), [Deeds.EXILED])
 	assert_eq(Deeds.standing(data, s)[0].seat, "chaplain")
 	var dead := s.copy()

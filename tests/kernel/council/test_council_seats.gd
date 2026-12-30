@@ -26,6 +26,10 @@ func __ask(who: String, seat := SEAT) -> ActionRequest:
 	return ActionRequest.make(CouncilSeats.RECRUIT, {"seat": seat, "candidate": who})
 
 
+func __price(request: ActionRequest) -> int:
+	return (CrownOrders.of(data, state, request) as SeatFillOrder).price()
+
+
 func __why(who: String, seat := SEAT) -> String:
 	return Msg.key_of(ActionSystem.new(data).validate(__ask(who, seat), state))
 
@@ -63,7 +67,7 @@ func test_the_chair_is_filled_and_paid_for() -> void:
 	assert_eq(String(state.council[SEAT]), QUEEN)
 	assert_eq((state.characters[QUEEN] as Character).seat, SEAT)
 	assert_eq(purse - float(state.metrics["treasury"]),
-		OrderCost.gold_of(data, CouncilSeats.RECRUIT) + CouncilSeats.price_of(data, __ask(QUEEN).params))
+		OrderCost.gold_of(data, CouncilSeats.RECRUIT) + __price(__ask(QUEEN)))
 	assert_eq(__opinion(QUEEN) - int(before[QUEEN]), int(data.bal("recruit_opinion")))
 	for who: String in [CORINA, TESSA]:
 		assert_eq(__opinion(who) - int(before[who]), int(data.bal("recruit_passed_over_opinion")), who + " was passed over")
@@ -119,7 +123,7 @@ func test_the_council_raises_the_empty_chair() -> void:
 	assert_ne(advice[0]["seat"], advice[1]["seat"])
 	for sug: Dictionary in advice:
 		var cost := Words.text(NameAnswers.of(data, state), sug["tradeoff"])
-		var paid := roundi(OrderCost.gold_of(data, CouncilSeats.RECRUIT)) + CouncilSeats.price_of(data, sug["request"].params)
+		var paid := roundi(OrderCost.gold_of(data, CouncilSeats.RECRUIT)) + __price(sug["request"])
 		assert_string_contains(cost, str(paid), "the whole price, the order's own gold in it")
 		assert_string_contains(cost, (state.characters[sug["request"].params["candidate"]] as Character).display_name)
 	__fill(QUEEN)

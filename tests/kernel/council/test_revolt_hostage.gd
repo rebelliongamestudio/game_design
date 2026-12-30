@@ -69,7 +69,7 @@ func test_let_go_he_goes_to_his_father_and_the_host_sets_out() -> void:
 func test_the_king_can_let_him_go() -> void:
 	__rise(true)
 	assert_true(StoryPeople.needed(s, AYMER))
-	assert_true(Msg.is_ok(Punishments.free_refusal(repo, s, AYMER)))
+	assert_true(Msg.is_ok(CrownOrders.of(repo, s, ActionRequest.make(Punishments.FREE, {}, AYMER)).refusal(0.0)))
 
 
 func test_the_host_is_let_loose_once() -> void:

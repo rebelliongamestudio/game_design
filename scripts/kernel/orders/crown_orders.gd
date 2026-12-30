@@ -14,4 +14,13 @@ static func __new_one(code: String) -> CrownOrder:
 		"MANOR_BUILD": return ManorBuildOrder.new()
 		"MANOR_BUY": return ManorBuyOrder.new()
 		"ARMY_MARCH": return ArmyMarchOrder.new()
+		"COUNCIL_CONSULT": return ConsultOrder.new()
+		CouncilDebates.RULE: return DebateRuleOrder.new()
+		CouncilSeats.RECRUIT: return SeatFillOrder.new()
+		"CHARACTER_REWARD": return RewardOrder.new()
+		"CHARACTER_CONFIDE": return ConfideOrder.new()
+		Punishments.ORDER: return PunishOrder.new()
+		Punishments.FREE: return FreeOrder.new()
+		"GOVERNOR_SET": return GovernorOrder.new()
+		"LEDGER_AUDIT": return AuditOrder.new()
 	return null

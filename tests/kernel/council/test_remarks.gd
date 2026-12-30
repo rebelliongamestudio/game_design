@@ -188,8 +188,8 @@ func test_a_remark_nobody_heard_is_not_used_up() -> void:
 
 ## The month began with a word about a prisoner, and the king opens the cell before he hears it.
 func test_a_remark_that_is_true_no_longer_is_not_made() -> void:
-	Punishments.carry_out(data, s, TestDeeds.ANSEL, {"mode": Punishments.IMPRISON})
+	CrownOrders.of(data, s, ActionRequest.make(Punishments.ORDER, {"mode": Punishments.IMPRISON}, TestDeeds.ANSEL)).carry_out()
 	var said := __month(10, ["spymaster"])
 	assert_eq(Remarks.of(data, s, 10, said.source), said.reason)
-	Punishments.set_free(data, s, TestDeeds.ANSEL)
+	CrownOrders.of(data, s, ActionRequest.make(Punishments.FREE, {}, TestDeeds.ANSEL)).carry_out()
 	assert_eq(Remarks.of(data, s, 10, said.source), "")
