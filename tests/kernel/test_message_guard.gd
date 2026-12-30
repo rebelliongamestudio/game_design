@@ -50,15 +50,21 @@ const ANSWERED := "\\.error\\s*=\\s*\"[^\"]* [^\"]*\"|\\.(refused|refused_for|no
 
 
 ## The validators are validate, validate_place, every validate_* (ActionValidators'), the refusals of an
-## order's own class (CrownOrder), the place refusal, the request replays and the prisoner commands' checks.
+## order's own class (CrownOrder), the place refusal and the request replays.
 static func _is_validator(name: String) -> bool:
-	return name.begins_with("validate") or name.begins_with("_validate") or name in ["_place_refusal", "place_refusal", "refusal", "__refusal"] \
-		or name.ends_with("_replay") or name == "_prisoner_action"
+	return name.begins_with("validate") or name.begins_with("_validate") or name in ["_place_refusal", "place_refusal", "refusal", "__refusal", "whole", "not_his"] \
+		or name.ends_with("_replay") or name.ends_with("_refusal")
 
 
-## The scripts that hold one order each (CrownOrder).
+## The scripts that hold one order each (CrownOrder), and what some of them share.
 func _order_classes() -> Array:
-	return _engine().values().filter(func(path: String) -> bool: return "\nextends CrownOrder\n" in SourceCode.of(path))
+	return _engine().values().filter(func(path: String) -> bool:
+		if not path.contains("/kernel/orders/"):
+			return false
+		var base := (load(path) as Script).get_base_script()
+		while base != null and base != CrownOrder:
+			base = base.get_base_script()
+		return base != null)
 
 
 func test_the_validators_return_no_sentence() -> void:

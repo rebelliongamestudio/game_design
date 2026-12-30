@@ -32,9 +32,10 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 		return Msg.make("order.refused.not_built", {"action": data.action_named(req.action_code)})
 	if FactionCourse.crown_is_lost(state):
 		return Msg.make("order.refused.crown_lost")
-	if req.action_code in ["PRISONER_PROPOSE", "PRISONER_RESPOND", "PRISONER_SETTLE"]:
-		return _prisoner_action(req, state, false).error
 	var given := CrownOrders.of(data, state, req)
+	var tried := given.whole(false) if given != null else null
+	if tried != null:
+		return tried.error
 	var answered := given.answered_before() if given != null else __answered_before(req, state)
 	if answered != null:
 		return answered.error
@@ -209,65 +210,6 @@ func validate_place(req: ActionRequest, state: GameState) -> Dictionary:
 const ARMY_TASK_CODES := ["ARMY_TASK", "ARMY_TASK_CANCEL"]
 
 
-## Fee and negotiated transfers commit together; paid retries return before all action side effects.
-func _prisoner_action(req: ActionRequest, state: GameState, commit: bool) -> OrderOutcome:
-	var command := req.action_code.trim_prefix("PRISONER_").to_lower()
-	var id: Variant = req.params.get("id" if command == "propose" else "proposal_id")
-	if not data.actions.has(req.action_code) or req.target != "" or not id is String or String(id).is_empty():
-		return OrderOutcome.refused(req.action_code, Msg.make("order.refused.prisoner_needs_id"))
-	var player := data.resolve_realm("player_realm")
-	if command == "propose":
-		if not req.params.get("parties") is Dictionary or req.params.parties.get("proposer") != player:
-			return OrderOutcome.refused(req.action_code, Msg.make("order.refused.prisoner_not_proposer"))
-	else:
-		var asked := PrisonerProposal.find(state, id)
-		if asked == null or not player in asked.frozen.required_parties:
-			return OrderOutcome.refused(req.action_code, Msg.make("order.refused.prisoner_not_party"))
-		if command == "respond" and not req.params.get("accepted") is bool:
-			return OrderOutcome.refused(req.action_code, Msg.make("order.refused.prisoner_needs_acceptance"))
-	var known := PrisonerProposal.find(state, id)
-	if known != null and known.answered.has(command):
-		var paid_before := known.answered[command]
-		if not paid_before.is_for(req):
-			return OrderOutcome.refused(req.action_code, Msg.make("order.refused.prisoner_request_reused"))
-		return paid_before.outcome.clone()
-	var fee := int(OrderCost.gold_of(data, req.action_code))
-	if Purses.available_gold(state) < fee:
-		return OrderOutcome.refused(req.action_code, Purses.too_dear(state, fee, Msg.make("order.refused.prisoner_no_fee")))
-	var tx := StateTx.begin(state)
-	var candidate := tx.work
-	var reason := data.order_costs[req.action_code].gold_reason()
-	var paid := WorldLedger.apply(data, candidate, "metrics.treasury", -fee, reason, req.action_code, true)
-	if not paid.moved() or paid.delta != -fee:
-		return OrderOutcome.refused(req.action_code, Msg.make("order.refused.prisoner_fee_failed"))
-	var done := PrisonerDisposition.Done.new()
-	match command:
-		"propose":
-			done = PrisonerCommunications.propose(data, candidate, req.params)
-		"respond":
-			done.error = PrisonerCommunications.respond(candidate, id, player, req.params.accepted).error
-		"settle":
-			done = PrisonerCommunications.fulfill(data, candidate, id)
-	if not done.is_ok():
-		return OrderOutcome.refused(req.action_code, done.error if Msg.is_message(done.error) else Msg.legacy(String(done.error)))
-	var rule := data.actions[req.action_code]
-	var outcome := OrderOutcome.new(req.action_code, rule.named(), req.target, req.params.duplicate(true))
-	outcome.effects.append(paid.in_order())
-	outcome.effects.append_array(done.effects)
-	outcome = outcome.in_whole_numbers()
-	PrisonerProposal.edit_of(candidate, id).answered[command] = PrisonerProposal.Paid.of(req, outcome)
-	if not commit:
-		return outcome
-	tx.commit(["prisoner_batches", "prisoner_events", "prisoner_proposals", "unit_prize_gold",
-		"military_cohorts", "military_rosters", "military_events", "metrics", "purse_month", "world", "world_log", "relationships",
-		"couriers", "next_courier_id"])
-	for person: String in state.characters:
-		(state.characters[person] as Character).opinion = (candidate.characters[person] as Character).opinion
-		(state.characters[person] as Character).opinion_log = (candidate.characters[person] as Character).opinion_log
-	EventState.edit_of(state).note_action(req.action_code, state.tick)
-	state.recent_outcomes.append(outcome)
-	return outcome
-
 ## What an order would take now, run on a copy of the state, so what is told is what
 ## execute takes; null when it would be refused. The live state is untouched.
 func cost_of(req: ActionRequest, state: GameState) -> EventSystem.Cost:
@@ -290,10 +232,11 @@ func __answered_before(req: ActionRequest, state: GameState) -> OrderOutcome:
 
 
 func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
-	if req.action_code in ["PRISONER_PROPOSE", "PRISONER_RESPOND", "PRISONER_SETTLE"]:
-		return _prisoner_action(req, state, true)
-	# A repeated order moves no opinion and keeps no promise a second time, and is paid for once.
 	var given := CrownOrders.of(data, state, req)
+	var whole := given.whole(true) if given != null else null
+	if whole != null:
+		return whole
+	# A repeated order moves no opinion and keeps no promise a second time, and is paid for once.
 	var answered := given.answered_before() if given != null else __answered_before(req, state)
 	if answered != null:
 		return answered

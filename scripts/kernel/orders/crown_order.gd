@@ -25,6 +25,14 @@ func setup(repo: DataRepository, live: GameState, req: ActionRequest) -> CrownOr
 	return self
 
 
+## The order carried out from first to last by itself, or, without `commit`, tried and dropped; null for one that goes the
+## common way, as every order does unless its fee, its letters and its deed must stand or fall in one transaction. Those are
+## the orders about captives (PrisonerOrder) and no others: nothing below is asked of them, nor does the council judge them
+## or a promise count them kept. tests/kernel/orders/test_crown_order.gd names them, and another is named there with its reason.
+func whole(_commit: bool) -> OrderOutcome:
+	return null
+
+
 ## What it did when it was given before under the same request id, or a refusal when it cannot be read or the id stands
 ## for another order; null for a new one, and for every order that has no such id. A repeated order changes nothing.
 func answered_before() -> OrderOutcome:

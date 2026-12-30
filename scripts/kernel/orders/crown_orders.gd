@@ -44,4 +44,7 @@ static func __new_one(code: String) -> CrownOrder:
 		"SPY_SEND": return SpySendOrder.new()
 		RealmOrders.WHISPERS: return WhispersOrder.new()
 		Inquiries.ORDER: return InquiryOrder.new()
+		"PRISONER_PROPOSE": return PrisonerProposeOrder.new()
+		"PRISONER_RESPOND": return PrisonerRespondOrder.new()
+		"PRISONER_SETTLE": return PrisonerSettleOrder.new()
 	return null

@@ -3,6 +3,7 @@ extends GutTest
 ## ActionSystem takes before the order runs belongs to none that may fail.
 
 const SuiteData := preload("res://tests/suite_data.gd")
+const SourceCode := preload("res://tests/source_code.gd")
 
 var data: DataRepository
 var s: GameState
@@ -23,6 +24,20 @@ func test_an_order_that_may_fail_has_no_price_taken_before_it() -> void:
 			assert_eq(order.price(), 0.0, code)
 	assert_has(may_fail, "ARMY_RECRUIT")
 	assert_has(may_fail, Companies.DISMISS)
+
+
+## An order that answers whole goes past every check the others share, so each is named here with its reason: the fee, the
+## letters and the exchange of captives stand or fall in one transaction (PrisonerOrder).
+func test_only_the_orders_about_captives_answer_whole() -> void:
+	var whole: Array = data.actions.keys().filter(func(code: String) -> bool:
+		var order := CrownOrders.of(data, s, ActionRequest.make(code))
+		return order != null and order.whole(false) != null)
+	whole.sort()
+	assert_eq(whole, ["PRISONER_PROPOSE", "PRISONER_RESPOND", "PRISONER_SETTLE"])
+	var written: Array = SourceCode.scripts().filter(func(path: String) -> bool:
+		return path.begins_with("res://scripts/kernel/orders/") and "\nfunc whole(" in SourceCode.of(path)).map(SourceCode.shown)
+	written.sort()
+	assert_eq(written, ["CrownOrder", "PrisonerOrder"], "nor does one answer whole for some of its params alone")
 
 
 ## The levy's price is gone between the question and the deed.
