@@ -1,7 +1,7 @@
 class_name ActionValidators
 extends RefCounted
 ## The per-kind checks behind ActionSystem.validate and the order classes (CrownOrder): a
-## regiment's orders and place, formations, manors, and a courier's fee. Static and pure; each takes the repository first.
+## regiment's orders and place, formations, and a courier's fee. Static and pure; each takes the repository first.
 
 ## What refuses any order to a regiment, whatever it asks of it: no such regiment, not the crown's, a militia
 ## that stays, and with `check_purse` a courier the chest cannot pay.
@@ -55,99 +55,6 @@ static func validate_formation(data: DataRepository, req: ActionRequest, state: 
 	var id := int(req.params.get("battle_id", -1))
 	var battle := Battle.by_id(state, id)
 	return BattleFormation.refusal(data, state, id, Battle.side_of(battle, code), String(req.params.get("formation", "")))
-
-
-## The manor an order names: params.manor (a code, a label in any case, or
-## a cell id) or params.cell. -1 for none.
-static func manor_of(data: DataRepository, req: ActionRequest) -> int:
-	var named := str(req.params.get("manor", req.params.get("cell", "")))
-	return MapManors.find(data, named)
-
-
-static func no_manor(req: ActionRequest) -> Dictionary:
-	return Msg.make("order.refused.no_manor", {"name": str(req.params.get("manor", req.params.get("cell", "")))})
-
-
-## MANOR_SYSTEM.md §5: a manor must exist and lie in the crown's realm; the
-## crown seizes what it does not hold and sells or works what it does; seizing is gated by manor_seize_enabled until the military
-## system can resolve it.
-static func validate_manor(data: DataRepository, req: ActionRequest, state: GameState) -> Dictionary:
-	var cell := manor_of(data, req)
-	if cell < 0:
-		return no_manor(req)
-	var crowns := MapManors.is_crowns(data, state, cell)
-	if not MapManors.in_players_realm(data, state, cell):
-		return Msg.make("order.refused.manor_outside_realm", {"manor": cell})
-	match req.action_code:
-		"MANOR_SEIZE":
-			if data.bal("manor_seize_enabled") <= 0.0:
-				return Msg.make("order.refused.seize_disabled")
-			if crowns:
-				return Msg.make("order.refused.manor_already_crowns", {"manor": cell})
-		"MANOR_SELL":
-			if not crowns:
-				return Msg.make("order.refused.manor_not_crowns", {"manor": cell})
-			if CrownLoans.pledged(state, CrownLoan.Security.of_manor(cell)):
-				return Msg.make("order.refused.security_pledged")
-			var buyer := MapManors.default_owner(data, state, cell)
-			if buyer == "" or buyer == MapManors.crown(state):
-				return Msg.make("order.refused.manor_no_buyer", {"manor": cell})
-			var asked := int(ManorPrice.sell_price_of(data, state, cell))
-			if HouseContract.has_purse(data, state, buyer) and HouseContract.purse_of(state, buyer) < asked:
-				return Msg.make("order.refused.house_cannot_pay", {"house": buyer, "price": asked})
-		"MANOR_RUSH":
-			if not crowns:
-				return Msg.make("order.refused.manor_not_the_crowns", {"manor": cell})
-			var building_r := String(req.params.get("building", ""))
-			if building_r == "":
-				return Msg.make("order.refused.rush_no_building", {"manor": cell})
-			# 0 is a work whose days are up but which the day step has not
-			# turned into a building yet: there is nothing left to hurry.
-			if ManorBuildings.work_days_left(data, state, cell, building_r) <= 0:
-				return Msg.make("order.refused.rush_no_work", {"manor": cell, "building": building_r})
-			var days := int(req.params.get("days", 0))
-			if days <= 0:
-				return Msg.make("order.refused.bad_rush_days")
-			var price := days * int(data.bal("build_rush_gold_per_day"))
-			if float(state.metrics.get("lord_gold", 0.0)) < price:
-				return Msg.make("order.refused.rush_purse_short", {"manor": cell, "days": days, "price": price})
-		"MANOR_DEMOLISH":
-			if not crowns:
-				return Msg.make("order.refused.manor_not_crowns", {"manor": cell})
-			var building := String(req.params.get("building", ""))
-			if not data.manor_buildings.has(building):
-				return Msg.make("order.refused.no_building", {"building_id": building})
-			if not ManorBuildings.has_building(state, cell, building) and not ManorBuildings.is_building(state, cell, building):
-				return Msg.make("order.refused.no_building_there", {"manor": cell, "building": building})
-		"MANOR_FOCUS":
-			if not crowns:
-				return Msg.make("order.refused.manor_not_crowns", {"manor": cell})
-			if not MapManors.crown_controls(data, state, state.land.province_of(cell)):
-				return Msg.make("order.refused.manor_province_uncontrolled", {"manor": cell})
-			var focus := String(req.params.get("focus", ""))
-			if not data.manor_focus.has(focus):
-				return Msg.make("order.refused.no_focus", {"focus_id": focus})
-			if not ManorFocus.focus_allowed(data, cell, focus):
-				return Msg.make("order.refused.focus_not_allowed", {"manor": cell, "focus": focus})
-			if ManorFocus.focus_of(data, state, cell) == focus:
-				return Msg.make("order.refused.focus_already", {"manor": cell, "focus": focus})
-			var fee := float(data.manor_focus[focus].switch_cost_gold)
-			if float(state.metrics.get("lord_gold", 0.0)) < fee:
-				return Msg.make("order.refused.focus_purse_short", {"manor": cell, "focus": focus, "gold": int(fee)})
-		"WORKSHOP_RATE":
-			if not crowns:
-				return Msg.make("order.refused.manor_not_crowns", {"manor": cell})
-			if not ManorBuildings.WORKSHOP in ManorBuildings.buildings_of(state, cell):
-				return Msg.make("order.refused.no_workshop", {"manor": cell})
-			var rate := int(req.params.get("rate", -1))
-			if not rate in WorkshopSystem.rates(data):
-				var rates: Array = []
-				for r: int in WorkshopSystem.rates(data):
-					rates.append(str(r))
-				return Msg.make("order.refused.bad_workshop_rate", {"rates": ",".join(rates)})
-			if rate == WorkshopSystem.rate_of(state, cell):
-				return Msg.make("order.refused.workshop_rate_already", {"manor": cell, "rate": rate})
-	return Msg.ok()
 
 
 ## The fee an order for `code` would pay its courier now: none when it would

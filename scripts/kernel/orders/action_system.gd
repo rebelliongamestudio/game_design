@@ -77,12 +77,6 @@ func validate(req: ActionRequest, state: GameState, made: CrownOrder = null) -> 
 	if given != null:
 		return given.refusal(needs)
 	match req.action_code:
-		"BUILD_ECONOMIC":
-			if req.params.get("project", "") != ProvinceRoads.PROJECT:
-				return Msg.make("order.refused.bad_project")
-			return ProvinceRoads.refusal(data, state, str(req.params.get("province", "")))
-		"MANOR_SELL", "MANOR_SEIZE", "MANOR_FOCUS", "MANOR_DEMOLISH", "MANOR_RUSH", "WORKSHOP_RATE":
-			return ActionValidators.validate_manor(data, req, state)
 		"BATTLE_FORMATION":
 			return ActionValidators.validate_formation(data, req, state)
 		"TOWN_WALL":
@@ -92,13 +86,6 @@ func validate(req: ActionRequest, state: GameState, made: CrownOrder = null) -> 
 			var price := TownWalls.price(data, state)
 			if Purses.available_gold(state) < price + needs:
 				return Purses.too_dear(state, price + needs, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": price}))
-		ScorchedLand.ORDER:
-			var kept := ScorchedLand.refusal(data, state, String(req.params.get("province", "")))
-			if not Msg.is_ok(kept):
-				return kept
-			var fee := CourierKind.fee_of(data, CourierKind.ORDINARY)
-			if Purses.available_gold(state) < fee + needs:
-				return Purses.too_dear(state, fee + needs, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": fee}))
 	return Msg.ok()
 
 ## What is said of an order with a param of the wrong kind (ActionRule.understands), before anything of it is read.
@@ -174,80 +161,11 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			return OrderOutcome.refused(req.action_code, given.failed)
 		sig_params = given.judged
 	match req.action_code:
-		"BUILD_ECONOMIC":
-			var province := ProvinceRoads.find(data, str(req.params["province"]))
-			var gain := ProvinceRoads.gain_of(data, state, province)
-			_apply(state, effects, "lord_gold", -float(ProvinceRoads.price_of(data, state, province)),
-				Msg.make("outcome.build.road", {"province": province, "gold": Msg.grouped(gain)}))
-			ProvinceRoads.build(state, province)
-		"MANOR_SELL":
-			var cell := ActionValidators.manor_of(data, req)
-			var buyer := MapManors.default_owner(data, state, cell)
-			var price := ManorPrice.sell_price_of(data, state, cell)
-			_apply(state, effects, "lord_gold", price, Msg.make("outcome.manor.sold", {"manor": cell, "family": buyer}))
-			HouseContract.pay_out(data, state, buyer, int(price))
-			MapManors.set_owner(data, state, cell, buyer, Msg.make("manor.reason.sold", {"family": buyer, "gold": int(price)}))
-			effects.append(Change.OfMetric.new("manor", -1.0, Msg.make("outcome.manor.passed", {"manor": cell, "family": buyer})))
-		"MANOR_RUSH":
-			var cell := ActionValidators.manor_of(data, req)
-			var building := String(req.params["building"])
-			var days := int(req.params["days"])
-			var cut := ManorBuildings.rush_work(data, state, cell, building, days, Msg.make("manor.reason.hurried"))
-			_apply(state, effects, "lord_gold", -float(cut * int(data.bal("build_rush_gold_per_day"))),
-				Msg.make("outcome.manor.rush_paid", {"building": building, "manor": cell, "days": cut}))
-			effects.append(Effect.Note.new("manor", Msg.make("outcome.manor.rushed", {"building": building, "manor": cell, "days": cut})))
-		"MANOR_DEMOLISH":
-			var cell := ActionValidators.manor_of(data, req)
-			var building := String(req.params["building"])
-			var stood := ManorBuildings.has_building(state, cell, building)
-			var refund := ManorBuildings.demolish(data, state, cell, building,
-				Msg.make("manor.reason.pulled_down") if stood else Msg.make("manor.reason.work_stopped"))
-			# A build is bought with civil goods: what comes back is goods.
-			_apply(state, effects, "lord_civil", maxf(refund, 0.0),
-				Msg.make("outcome.manor.refund", {"building": building, "manor": cell}))
-			effects.append(Effect.Note.new("manor", Msg.make("outcome.manor.pulled_down", {"building": building, "manor": cell}) if stood
-					else Msg.make("outcome.manor.left_unbuilt", {"building": building, "manor": cell})))
-		"MANOR_FOCUS":
-			var cell := ActionValidators.manor_of(data, req)
-			var focus := String(req.params["focus"])
-			var works := data.manor_focus[focus]
-			_apply(state, effects, "lord_gold", -float(works.switch_cost_gold),
-				Msg.make("outcome.manor.focus_paid", {"manor": cell, "focus": focus}))
-			ManorFocus.set_focus(data, state, cell, focus, Msg.make("manor.reason.focus_turned", {"focus_from": ManorFocus.focus_of(data, state, cell), "focus": focus}))
-			effects.append(Effect.Note.new("manor", Msg.make("outcome.manor.focus_turns", {"manor": cell, "focus": focus, "ticks": works.transition_ticks})))
-		"WORKSHOP_RATE":
-			var cell := ActionValidators.manor_of(data, req)
-			var rate := int(req.params["rate"])
-			WorkshopSystem.set_rate(state, cell, rate)
-			effects.append(Effect.Note.new("manor", Msg.make("outcome.workshop.rate", {"manor": cell,
-				"rate_word": WorkshopRate.word_of(data, rate)})))
-		"MANOR_SEIZE":
-			# The skeleton (MANOR_SYSTEM.md §5): the outcome is automatic success
-			# until the military system can roll defence against the host.
-			var cell := ActionValidators.manor_of(data, req)
-			var victim := MapManors.owner_of(data, state, cell)
-			MapManors.set_owner(data, state, cell, MapManors.crown(state),
-				Msg.make("manor.reason.seized", {"family": victim}))
-			_apply(state, effects, "legitimacy", -data.bal("manor_seize_legitimacy"),
-				Msg.make("outcome.manor.seized_paid", {"manor": cell}))
-			_apply(state, effects, "unrest", data.bal("manor_seize_unrest"),
-				Msg.make("outcome.manor.seizure", {"manor": cell}))
-			for c: Character in CrownOrder.family_members(state, victim):
-				c.change_opinion(-int(data.bal("manor_seize_outrage")),
-					Msg.make("opinion.reason.manor_seized", {"manor": cell}), state.tick)
-			effects.append(Change.OfMetric.new("manor", 1.0, Msg.make("outcome.manor.seized", {"manor": cell, "family": victim})))
 		"TOWN_WALL":
 			var town := String(req.params["town"])
 			_apply(state, effects, "treasury", -float(TownWalls.price(data, state)), Msg.make("outcome.wall.paid", {"town": town}))
 			TownWalls.begin(data, state, town)
 			effects.append(Effect.Note.new("town", Msg.make("outcome.wall.begun", {"town": town, "days": TownWall.find(state, town).days})))
-		ScorchedLand.ORDER:
-			var province := String(req.params["province"])
-			var c := ScorchedLand.send(data, state, province)
-			_apply(state, effects, "treasury", -float(CourierKind.fee_of(data, CourierKind.ORDINARY)),
-				Msg.make("outcome.waste.fee", {"province": province}))
-			effects.append(Effect.Note.new("army", Msg.make("outcome.waste.rides",
-				{"province": province, "n": CourierSystem.days_left(data, state, c)})))
 	var cd := rule.cooldown_ticks
 	if cd > 0:
 		state.orders.rest(given.rest_key() if given != null else req.action_code, state.tick + cd)
