@@ -71,7 +71,7 @@ func _one_tier(att_loss: int, def_loss: int, att_morale := 0, def_morale := 0) -
 
 
 func _day(f: Dictionary) -> Array:
-	var events := BattleDay.settle_day(repo, f["state"])
+	var events := BattleDay._settle_day(repo, f["state"])
 	f["state"].day += 1
 	return events
 
@@ -237,7 +237,7 @@ func test_the_last_fit_man_frees_the_cell() -> void:
 func test_the_same_save_gives_the_same_round() -> void:
 	var f := _field(3, 3)
 	var twin := SuiteData.reloaded(f["state"])
-	assert_eq(StateRecord.save_list(BattleDay.settle_day(repo, twin)), StateRecord.save_list(BattleDay.settle_day(repo, f["state"])))
+	assert_eq(StateRecord.save_list(BattleDay._settle_day(repo, twin)), StateRecord.save_list(BattleDay._settle_day(repo, f["state"])))
 	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f["state"]))
 
 

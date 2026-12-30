@@ -720,7 +720,7 @@ func test_siege_begins_with_the_first_deployed_column_and_no_lone_battle() -> vo
 	var siege_day := 0
 	for n in range(1, 10):      # nine days: the 70 km column is up, the stores still hold
 		_at_day(s, s.absolute_day() + 1)
-		ArmyMarch.march_day(repo, s)
+		ArmyMarch._march_day(repo, s)
 		EnemyAi.step_day(repo, s)
 		if siege_day == 0 and String(s.force.hosts[host].mode) == "SIEGE":
 			siege_day = n
@@ -734,7 +734,7 @@ func test_siege_begins_with_the_first_deployed_column_and_no_lone_battle() -> vo
 			assert_false(SiegeGround.besieged(repo, s, town))
 			var rec := SiegeSystem._record_of(s, host)
 			assert_eq(rec.days if rec != null else 0, 0)
-		var fought := BattleDay.settle_day(repo, s)
+		var fought := BattleDay._settle_day(repo, s)
 		assert_false(fought.any(func(e: BattleNews) -> bool: return e.kind == BattleNews.START),
 			"day %d: no lone column fights the town" % n)
 		assert_eq(s.battles, [], "day %d: no battle stands" % n)
@@ -805,7 +805,7 @@ func test_a_rethinking_host_halts_but_remains_contactable_until_separated() -> v
 	for c: String in EnemyHost.regiments_of(s, host):
 		positions[c] = Vector2i(int(s.foes[c].x_m), int(s.foes[c].y_m))
 		assert_true(Units.can_fight(repo, s, c), "dropping a target grants no contact immunity")
-	var fought := BattleDay.settle_day(repo, s)
+	var fought := BattleDay._settle_day(repo, s)
 	assert_true(fought.any(func(e: BattleNews) -> bool: return e.kind == BattleNews.START),
 		"the halted columns remain exposed within physical contact range")
 	for c: String in positions:
@@ -832,7 +832,7 @@ func test_reserve_joins_its_main_hosts_siege() -> void:
 	EnemyAi.step_day(repo, s)
 	assert_eq(String(s.force.hosts[reserve].mode), "SIEGE", "the reserve joins the siege")
 	assert_eq(String(s.force.hosts[reserve].target_id), town)
-	var fought := BattleDay.settle_day(repo, s)
+	var fought := BattleDay._settle_day(repo, s)
 	assert_false(fought.any(func(e: BattleNews) -> bool: return e.kind == BattleNews.START),
 		"no assault day: nobody fights")
 	assert_eq(s.battles, [])
@@ -964,7 +964,7 @@ func _run(s: GameState, days: int) -> void:
 	for n in days:
 		EnemyAi.step_day(repo, s)
 		EnemyAi._think_day(repo, s)
-		ArmyMarch.march_day(repo, s)
+		ArmyMarch._march_day(repo, s)
 		_at_day(s, s.absolute_day() + 1)
 
 

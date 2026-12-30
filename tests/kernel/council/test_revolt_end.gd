@@ -286,7 +286,7 @@ func __take(code: String, holder: String) -> void:
 
 func test_the_king_knows_the_towns_that_were_his() -> void:
 	for town: String in __towns(theirs):
-		assert_true(ArmyTasks.known_town(repo, s, town), town)
+		assert_true(ArmyTasks._known_town(repo, s, town), town)
 
 
 func test_what_the_story_can_ask() -> void:

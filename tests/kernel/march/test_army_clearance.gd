@@ -109,7 +109,7 @@ func _march(s: GameState, code: String, to: Vector2i) -> void:
 
 
 func _day(s: GameState) -> Array:
-	var arrived := ArmyMarch.march_day(repo, s)
+	var arrived := ArmyMarch._march_day(repo, s)
 	s.day = mini(s.day + 1, Calendar.DAYS_PER_TICK)
 	return arrived
 
@@ -277,7 +277,7 @@ func test_a_ring_of_its_own_sides_camps_does_not_send_a_column_back_and_forth() 
 	var remembered := false
 	for day in 12:
 		for tenth in 10:
-			ArmyMarch.march_day(repo, s, 10, tenth)
+			ArmyMarch._march_day(repo, s, 10, tenth)
 		s.day += 1
 		remembered = remembered or not _entry(s, code).march.gone_round.is_empty()
 		s = SuiteData.reloaded(s)   # a save and a load every night
@@ -477,9 +477,9 @@ func test_a_crown_column_halting_at_a_standing_foe_attacks() -> void:
 	_foe(s, f, o + Vector2i(10000, 0))
 	_stand(s, r, o)
 	_march(s, r, o + Vector2i(10000, 0))
-	ArmyMarch.march_day(repo, s)
+	ArmyMarch._march_day(repo, s)
 	assert_eq(_entry(s, r).order, ArmySystem.ORDER_GARRISON, "it no longer marches...")
-	var events := BattleDay.settle_day(repo, s)
+	var events := BattleDay._settle_day(repo, s)
 	var starts := events.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.START)
 	assert_eq(starts.size(), 1, "the halted column and the foe at D + 1 are in contact")
 	assert_eq(starts[0].units_of("att"), [r] as Array[String], "...yet it is the attacker: it marched into a standing enemy today")
@@ -513,7 +513,7 @@ func test_march_ahead_shows_the_halt_without_writing() -> void:
 	_stand(s, ids[1], o)
 	_march(s, ids[1], o + Vector2i(10000, 0))
 	var copy: Regiment = s.regiments[ids[1]].clone()
-	assert_eq(ArmyMarch.march_ahead(repo, s, ids[1], copy, MarchGround.of(repo, s)).at, o + Vector2i(10000 - _d(ids[0], ids[1]) - 1, 0))
+	assert_eq(ArmyMarch._march_ahead(repo, s, ids[1], copy, MarchGround.of(repo, s)).at, o + Vector2i(10000 - _d(ids[0], ids[1]) - 1, 0))
 	assert_eq(_at(s, ids[1]), o, "the state itself stands")
 
 
@@ -526,9 +526,9 @@ func test_the_days_path_carries_the_corners_a_detour_splices_in() -> void:
 	_stand(s, ids[0], o + Vector2i(10000, 0))
 	_stand(s, ids[1], o)
 	_march(s, ids[1], o + Vector2i(20000, 0))
-	var path := ArmyMarch.day_path_of(repo, s, ids[1], MarchGround.of(repo, s))
+	var path := ArmyMarch._day_path_of(repo, s, ids[1], MarchGround.of(repo, s))
 	assert_true(path.has(o + Vector2i(10000, MarchClearance.r8(d))), "the piece walks the unit's far corner, not through it")
-	assert_eq(path[path.size() - 1], ArmyMarch.march_ahead(repo, s, ids[1],
+	assert_eq(path[path.size() - 1], ArmyMarch._march_ahead(repo, s, ids[1],
 		s.regiments[ids[1]].clone(), MarchGround.of(repo, s)).at)
 
 
@@ -850,11 +850,11 @@ func test_a_detour_then_an_enemy_halt_keeps_the_drawn_corners() -> void:
 	_stand(s, ids[1], o)
 	_foe(s, f, o + Vector2i(24000, 0))
 	_march(s, ids[1], o + Vector2i(35000, 0))
-	var path := ArmyMarch.day_path_of(repo, s, ids[1], MarchGround.of(repo, s))
+	var path := ArmyMarch._day_path_of(repo, s, ids[1], MarchGround.of(repo, s))
 	assert_true(path.has(o + Vector2i(10000, MarchClearance.r8(_d(ids[0], ids[1])))),
 		"halting after a detour preserves the corner around the standing friendly unit")
 	var copy: Regiment = s.regiments[ids[1]].clone()
-	assert_eq(path.back(), ArmyMarch.march_ahead(repo, s, ids[1], copy, MarchGround.of(repo, s)).at)
+	assert_eq(path.back(), ArmyMarch._march_ahead(repo, s, ids[1], copy, MarchGround.of(repo, s)).at)
 	assert_eq(copy.march.halted_by, f)
 
 ## A real friendly contact just outside the spread circle can enter an empty
@@ -873,7 +873,7 @@ func test_spreading_accepts_actual_boundary_contact_but_not_a_remote_old_halt() 
 	var e := Regiment.edit_of(s, codes[2])
 	e.march.halted_by = codes[1]
 	e.march.halt_aim_m = [o.x, o.y]
-	ArmyMarch.spread_foe(repo, s, codes[2], e, o, MarchGround.of(repo, s))
+	ArmyMarch._spread_foe(repo, s, codes[2], e, o, MarchGround.of(repo, s))
 	assert_ne(_at(s, codes[2]), touching)
 	assert_lte(_dist(_at(s, codes[2]), o), float(reach))
 	for other: String in codes.slice(0, 2):
@@ -882,5 +882,5 @@ func test_spreading_accepts_actual_boundary_contact_but_not_a_remote_old_halt() 
 	_stand(s, codes[2], far)
 	e.march.halted_by = codes[1]
 	e.march.halt_aim_m = [o.x, o.y]
-	ArmyMarch.spread_foe(repo, s, codes[2], e, o, MarchGround.of(repo, s))
+	ArmyMarch._spread_foe(repo, s, codes[2], e, o, MarchGround.of(repo, s))
 	assert_eq(_at(s, codes[2]), far, "a remote stale halt cannot teleport into camp")

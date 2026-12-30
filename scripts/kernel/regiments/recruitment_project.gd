@@ -77,7 +77,7 @@ class Request:
 	func is_new() -> bool:
 		return mode == NEW
 
-	func says_the_same_as(other: Request) -> bool:
+	func _says_the_same_as(other: Request) -> bool:
 		return to_dict() == other.to_dict()
 
 	func __fill(params: Dictionary) -> Dictionary:
@@ -192,7 +192,7 @@ func units() -> Array[String]:
 
 
 ## The equipment regiment `code` gets.
-func equipment_of(code: String) -> int:
+func _equipment_of(code: String) -> int:
 	if equipment_by_unit.is_empty():
 		return quote.equipment if code == quote.unit_code else 0
 	return equipment_by_unit.get(code, 0)
@@ -245,14 +245,14 @@ static func find(state: GameState, id: String) -> RecruitmentProject:
 
 
 ## Day `day` is over for it: it goes on, or waits for `why` to pass.
-func close_day(day: int, why: Variant) -> void:
+func _close_day(day: int, why: Variant) -> void:
 	touch()
 	last_processed_day = day
 	status = ASSEMBLING if Msg.is_ok(why) else PAUSED
 	pause_reason = "" if Msg.is_ok(why) else why
 
 
-func work_a_day() -> void:
+func _work_a_day() -> void:
 	touch()
 	worked_days += 1
 

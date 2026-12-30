@@ -171,12 +171,12 @@ func test_a_storm_breaks_an_outer_camp_before_the_town_behind_it() -> void:
 	assert_eq(s.force.hosts[host].mode, "SIEGE")
 	assert_eq(BattleContacts.town_contact(repo, s, town, first), "", "the attacker has not reached the town's actual defences")
 	_only_tier("defender_routed")
-	assert_eq(BattleDay.settle_day(repo, s), [] as Array[BattleNews], "camp and column stay apart until a storm is owed")
+	assert_eq(BattleDay._settle_day(repo, s), [] as Array[BattleNews], "camp and column stay apart until a storm is owed")
 	HostSieges.settle_day(repo, s, [])
 	SiegeOpening.ensure_for(repo, s, host)._arm_assault(true)
 	SiegeOpening.ensure_for(repo, s, host)._owe_assault(true)
 	s.day += 1
-	var events := BattleDay.settle_day(repo, s)
+	var events := BattleDay._settle_day(repo, s)
 	var rounds: Array = events.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.ROUND)
 	assert_eq(rounds.size(), 1)
 	if rounds.is_empty(): return
@@ -209,7 +209,7 @@ func test_the_columns_of_a_host_storm_together_and_take_the_town() -> void:
 		assert_true(BattleEngagement.reaches(repo, s, code, guard), code + " has reached the defenders")
 	assert_false(MapCoords.within_m(Units.at_m(repo, s, first), Units.at_m(repo, s, late), BattleCells.cell_m(repo) - 1),
 		"neither stands on the other's ground")
-	var fought := BattleDay.settle_day(repo, s)
+	var fought := BattleDay._settle_day(repo, s)
 	var fallen := HostSieges.settle_day(repo, s, fought).filter(
 		func(e: WarNews) -> bool: return e.get("kind") == "siege_fallen")
 	assert_eq(fallen.size(), 1, "the rout of its last defender takes the town")
@@ -222,7 +222,7 @@ func test_a_storm_forms_on_the_town_without_a_standoff() -> void:
 	EnemyAi.step_day(repo, s)
 	Play.place(repo, s, first, Play.town_m(repo, town) + Vector2i(15000, 0), ArmySystem.ORDER_GARRISON)
 	SiegeOpening.ensure_for(repo, s, host)._arm_assault(true)
-	var events := BattleDay.settle_day(repo, s)
+	var events := BattleDay._settle_day(repo, s)
 	var rounds: Array = events.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.ROUND)
 	assert_eq(rounds.size(), 1, "a round on the day of contact")
 	if rounds.is_empty():
@@ -258,7 +258,7 @@ func test_a_column_held_in_a_field_battle_cannot_remotely_occupy_the_empty_town(
 	var before := Units.position_of(repo, s, Units.row(repo, first, s))
 	SiegeOpening.ensure_for(repo, s, host)._set_ladders(300)
 	for day in 3:
-		ArmyMarch.march_day(repo, s)
+		ArmyMarch._march_day(repo, s)
 		EnemyAi.step_day(repo, s)
 		HostSieges.settle_day(repo, s)
 		s.day += 1
@@ -331,7 +331,7 @@ func test_substep_arrivals_and_retired_walk_survive_json_before_reinforcement() 
 	EnemyAi.step_day(repo, s)
 	var deployment: Dictionary = {}
 	for index in 10:
-		ArmyMarch.march_day_saved(repo, s, tx.substep_count, index, tx.march_entries)
+		ArmyMarch._march_day_saved(repo, s, tx.substep_count, index, tx.march_entries)
 		EnemyAi.arrival_substep(repo, s, tx.march_entries)
 		if index < 4:
 			assert_eq(s.force.hosts[host].mode, "ADVANCE")

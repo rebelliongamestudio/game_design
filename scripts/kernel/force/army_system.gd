@@ -193,7 +193,7 @@ static func recover_month(repo: DataRepository, state: GameState) -> void:
 		state.men_marks[marker] = state.tick
 
 
-## Drops the marks of the months before this one, on its last day (ArmyConduct.settle_provinces).
+## Drops the marks of the months before this one, on its last day (ArmyConduct._settle_provinces).
 static func forget_marks(state: GameState) -> void:
 	for key: String in state.men_marks.keys():
 		if state.men_marks[key] != state.tick:

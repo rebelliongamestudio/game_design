@@ -358,12 +358,12 @@ func _rout_the_raiders(s: GameState, h: String) -> Array:
 	repo.ai_doctrines["raider"].engage_odds_permille = 1
 	for c: String in EnemyHost.regiments_of(s, h):
 		Regiment.edit_of(s, c).extra["battle_plan"] = "attack"
-	var events := BattleDay.settle_day(repo, s)
+	var events := BattleDay._settle_day(repo, s)
 	# Spoils pass only after this routed host physically yields the field.
 	for c: String in EnemyHost.regiments_of(s, h):
 		_place(s, c, at + Vector2i(100000, 0), ArmySystem.ORDER_STANDBY)
 	s.day += 1
-	events.append_array(BattleDay.settle_day(repo, s))
+	events.append_array(BattleDay._settle_day(repo, s))
 	return events
 
 

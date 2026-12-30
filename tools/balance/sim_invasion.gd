@@ -107,7 +107,7 @@ func _init() -> void:
 		# (march, couriers, step_day), then think_day under the clock
 		var probe := GameState.from_dict(s.to_dict())
 		probe.land.lay(LandMap.of(repo))
-		ArmyMarch.march_day(repo, probe)
+		ArmyMarch._march_day(repo, probe)
 		CourierArrivals.ride_day(repo, probe)
 		EnemyAi.step_day(repo, probe)
 		var t0 := Time.get_ticks_usec()

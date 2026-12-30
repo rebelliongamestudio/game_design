@@ -139,7 +139,7 @@ func test_march_day_saved_stops_the_walk_at_the_bound() -> void:
 	tx.march_entries[code] = DayColumn.of_unit(state.regiments[code], ArmyMarch.day_walk_budget(repo, state, code))
 	state.day_resolution = tx
 	for i in range(10):
-		ArmyMarch.march_day_saved(repo, state, 10, i, tx.march_entries)
+		ArmyMarch._march_day_saved(repo, state, 10, i, tx.march_entries)
 	assert_eq(int(state.regiments[code].x_m) - start.x, 300)
 	assert_eq(BattleTaskSystem.current(state, code).status, "bounded")
 	assert_eq(state.regiments[code].order, ArmySystem.ORDER_GARRISON)

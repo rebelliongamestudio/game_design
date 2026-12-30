@@ -173,7 +173,7 @@ func test_the_works_follow_the_regiment() -> void:
 		var m := MapCoords.pack_to_metres(repo, at)
 		Regiment.edit_of(s, code).x_m = m.x
 		Regiment.edit_of(s, code).y_m = m.y
-		ArmyMarch.march_day(repo, s)
+		ArmyMarch._march_day(repo, s)
 	var walled := ""
 	var open := ""
 	for b: String in repo.burgs:
@@ -229,7 +229,7 @@ func test_a_garrison_is_the_held_town_it_stands_in() -> void:
 	var m := MapCoords.pack_to_metres(repo, _xy(town))
 	Regiment.edit_of(s, code).x_m = m.x
 	Regiment.edit_of(s, code).y_m = m.y
-	assert_eq(ArmyMarch.march_day(repo, s), [code], "it arrives")
+	assert_eq(ArmyMarch._march_day(repo, s), [code], "it arrives")
 	assert_eq(ArmySeats.seated_in(repo, s, code), town, "it garrisons THAT town")
 
 func test_a_halt_in_the_open_is_a_field_camp() -> void:

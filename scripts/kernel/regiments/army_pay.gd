@@ -70,8 +70,8 @@ static func settle_month(repo: DataRepository, state: GameState) -> Paid:
 		var service := (state.regiments[code] as Regiment).house_service
 		var days: Dictionary = service.pay_days.to_dict() if service.pay_days != null else {}
 		var wage_milli := __wage_milli(repo, state, code)
-		var crown_exact := exact(repo, wage_milli, int(days.get("crown_home", 0)), int(days.get("crown_field", 0)))
-		var house_part := exact(repo, wage_milli, int(days.get("house_home", 0)), int(days.get("house_field", 0)))
+		var crown_exact := _exact(repo, wage_milli, int(days.get("crown_home", 0)), int(days.get("crown_field", 0)))
+		var house_part := _exact(repo, wage_milli, int(days.get("house_home", 0)), int(days.get("house_field", 0)))
 		var share := (run + crown_exact) / DIVISOR - run / DIVISOR
 		run += crown_exact
 		var due := share + service.owed
@@ -108,7 +108,7 @@ static func settle_month(repo: DataRepository, state: GameState) -> Paid:
 
 ## The month's arrears (ECONOMY_SYSTEM.md §8 steps 2 and 4), after
 ## settle_month, once a month: while the crown owes any regiment, the marshal's
-## letter (RegimentLetters.pay_missed) gives what is owed, how many regiments,
+## letter (RegimentLetters._pay_missed) gives what is owed, how many regiments,
 ## and, when a serving house regiment is owed and has not yet gone, the day the
 ## houses go home: the end of the month in which the longest owed of them
 ## reaches army_unpaid_leave_months. Then the houses take theirs home
@@ -133,7 +133,7 @@ static func settle_arrears(repo: DataRepository, state: GameState) -> void:
 		if months < leave and ServiceTerms.of(repo, state, code).is_called_home_unpaid():
 			behind = maxi(behind, months)
 	if regiments > 0:
-		MissiveLog.add(repo, state, RegimentLetters.pay_missed(repo, state, owed, regiments,
+		MissiveLog.add(repo, state, RegimentLetters._pay_missed(repo, state, owed, regiments,
 			Calendar.date(state.tick + leave - behind) if behind > 0 else {}))
 	unpaid_leave(repo, state)
 
@@ -142,7 +142,7 @@ static func settle_arrears(repo: DataRepository, state: GameState) -> void:
 ## king's own HouseLevies.send_home with no thanks for an early return. One in
 ## a battle or a besieged town stays until that is over: this runs at the
 ## month's end and every day, so it goes the first day it is free. Each house
-## that sends any files its letter (RegimentLetters.left_unpaid); a regiment
+## that sends any files its letter (RegimentLetters._left_unpaid); a regiment
 ## going home is not sent again.
 static func unpaid_leave(repo: DataRepository, state: GameState) -> void:
 	var leave := int(repo.bal("army_unpaid_leave_months"))
@@ -156,7 +156,7 @@ static func unpaid_leave(repo: DataRepository, state: GameState) -> void:
 	for family: String in families:
 		var sent := HouseLevies.send_home(repo, state, family, ArmySystem.ordered(repo, state, by_house[family]), false)
 		if not sent.is_empty():
-			MissiveLog.add(repo, state, RegimentLetters.left_unpaid(repo, state, family, sent))
+			MissiveLog.add(repo, state, RegimentLetters._left_unpaid(repo, state, family, sent))
 
 ## What a month costs the crown at today's state: each regiment the crown pays
 ## today, for thirty days where it stands now, floored once. Arrears are not in it.
@@ -168,9 +168,9 @@ static func month_bill(repo: DataRepository, state: GameState) -> int:
 		var key := __payer(repo, state, code, at[code])
 		var wage_milli := __wage_milli(repo, state, code)
 		if key == "crown_home":
-			total += exact(repo, wage_milli, Calendar.DAYS_PER_TICK, 0)
+			total += _exact(repo, wage_milli, Calendar.DAYS_PER_TICK, 0)
 		elif key == "crown_field":
-			total += exact(repo, wage_milli, 0, Calendar.DAYS_PER_TICK)
+			total += _exact(repo, wage_milli, 0, Calendar.DAYS_PER_TICK)
 	return total / DIVISOR
 
 ## What a month of one regiment costs the crown, in whole gold.
@@ -191,10 +191,10 @@ static func month_of_each(repo: DataRepository, state: GameState) -> Dictionary[
 		if not key in ["crown_home", "crown_field"]:
 			continue
 		var wage_milli := __wage_milli(repo, state, code)
-		var home := exact(repo, wage_milli, Calendar.DAYS_PER_TICK, 0) / DIVISOR
+		var home := _exact(repo, wage_milli, Calendar.DAYS_PER_TICK, 0) / DIVISOR
 		var one := Upkeep.new()
 		one.code = code
-		one.here = home if key == "crown_home" else exact(repo, wage_milli, 0, Calendar.DAYS_PER_TICK) / DIVISOR
+		one.here = home if key == "crown_home" else _exact(repo, wage_milli, 0, Calendar.DAYS_PER_TICK) / DIVISOR
 		var terms := ServiceTerms.of(repo, state, code)
 		one.at_home = one.here if not terms.has_home() else home if terms.is_paid_at_home() else 0
 		out[code] = one
@@ -204,16 +204,16 @@ static func month_of_each(repo: DataRepository, state: GameState) -> Dictionary[
 ## from a month's field wage in milli-gold (MilitaryQuality.profile's
 ## wage_milli): home days at army_pay_home_permille of the field rate, thirty
 ## days a month. A payer's sum of these, divided by DIVISOR, is its whole gold.
-static func exact(repo: DataRepository, wage_milli: int, home_days: int, field_days: int) -> int:
+static func _exact(repo: DataRepository, wage_milli: int, home_days: int, field_days: int) -> int:
 	return wage_milli * (home_days * int(repo.bal("army_pay_home_permille")) + field_days * 1000)
 
 ## What the crown owes regiment `code` now, in whole gold: its arrears, and its pay for the days of this
 ## month so far.
 @warning_ignore("integer_division")  # whole gold, floored once
-static func due_now(repo: DataRepository, state: GameState, code: String) -> int:
+static func _due_now(repo: DataRepository, state: GameState, code: String) -> int:
 	var service := (state.regiments[code] as Regiment).house_service
 	var days := service.pay_days if service.pay_days != null else Regiment.PayDays.new()
-	return service.owed + exact(repo, __wage_milli(repo, state, code), days.crown_home, days.crown_field) / DIVISOR
+	return service.owed + _exact(repo, __wage_milli(repo, state, code), days.crown_home, days.crown_field) / DIVISOR
 
 
 ## A month's field pay of the regiment's living men at the rate it serves for, in milli-gold.

@@ -98,7 +98,7 @@ func _walk_to_bound(f: Dictionary) -> void:
 	tx.march_entries[f.p2] = DayColumn.of_unit(state.regiments[f.p2], ArmyMarch.day_walk_budget(repo, state, f.p2))
 	state.day_resolution = tx
 	for i: int in range(10):
-		ArmyMarch.march_day_saved(repo, state, 10, i, tx.march_entries)
+		ArmyMarch._march_day_saved(repo, state, 10, i, tx.march_entries)
 	entry = state.regiments[f.p2]
 	assert_eq(int(entry.x_m) - 1000000, 200, "the third substep clips to the remaining 46 m of the original budget")
 	assert_eq(entry.order, ArmySystem.ORDER_GARRISON)
