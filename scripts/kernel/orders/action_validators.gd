@@ -13,7 +13,7 @@ static func regiment_refusal(data: DataRepository, state: GameState, req: Action
 	if Units.is_foe(state, code) or reg.kingdom_code != data.resolve_realm("player_realm"):
 		return Msg.make("order.refused.not_yours", {"regiment": code})
 	# a town's militia never marches; a halt is no march
-	if req.action_code != "ARMY_GARRISON" and Regiment.militia_town_of(state, code) != "":
+	if req.action_code != "ARMY_GARRISON" and ServiceTerms.of(data, state, code).stays_in_its_town():
 		return Msg.make("order.refused.militia_stays")
 	# The order rides by courier: his fee is paid from the
 	# crown's chest ON TOP of the order's own always-charged cost (checked

@@ -33,4 +33,5 @@ func person(id: String) -> String:
 
 ## A unit's name: its company's, a message, or its label; the code itself for one with no row.
 func unit(code: String) -> Variant:
-	return ServiceTerms.of(_repo, _state(), code).named() if Units.row(_repo, code, _state()) != null else code
+	var row := Units.row(_repo, code, _state())
+	return ServiceTerms.of_unit(_repo, row).named() if row != null else code
