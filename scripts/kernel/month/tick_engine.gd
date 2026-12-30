@@ -379,7 +379,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			], in_parts)
 		"REPORTS":
 			day_ai.append_array(EnemyFood.from_spies(day_couriers) + EnemyFood.note_day(data, state))
-			LettersOfTheDay.write(data, state, day_ai, day_battles, day_siege, day_raid, day_supply + day_conduct)
+			LettersOfTheDay.write(data, state, day_ai, day_battles, day_siege, day_raid)
 			Inquiries.step_day(data, state)
 		"MONTH_END_IF_NEEDED":
 			if state.day_resolution.closes_month():

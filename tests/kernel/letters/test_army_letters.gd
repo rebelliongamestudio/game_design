@@ -334,6 +334,30 @@ func test_plunder_and_havoc_of_one_day_are_one_letter() -> void:
 	assert_eq(s.missives[0].facts.size(), 2)
 
 
+## The bus brings the news as it happened: what a regiment has left is looked at after its conduct. Each has titles
+## of its own, so the letters do not depend on it.
+func test_food_and_conduct_may_come_in_either_order() -> void:
+	var both := func(types: Array) -> Array[RegimentNews]:
+		var out: Array[RegimentNews] = []
+		for i in 2:
+			for type: String in types:
+				out.append(_event(type, i, i))
+		return out
+	var roads: Array[RegimentNews] = both.call(["set_out", "order_void", "town_dry", "order_lost", "cancelled", "opened", "cut",
+		"front", "front_cleared", "restored"])
+	var left: Array[RegimentNews] = both.call(["low", "empty", "town_low"])
+	var conduct: Array[RegimentNews] = both.call(["forage_incident", "forage_havoc", "forage_unlawful", "stripped_bare",
+		"deserting", "deserting_big"])
+	var written: Array = []
+	for news: Array[RegimentNews] in [roads + left + conduct, roads + conduct + left]:
+		before_each()
+		for day in 2:
+			ArmyLetters.file(repo, s, news)
+			_wait(1)
+		written.append(StateRecord.save_list(s.missives))
+	assert_gt(written[0].size(), 5)
+	assert_eq(written[1], written[0])
+
 func test_the_order_for_the_unfed_refuses_one_that_is_fed() -> void:
 	_in_field(0)
 	s.march.set_line(codes[0], SupplyLines.new_record(towns[0], 1000, 0))

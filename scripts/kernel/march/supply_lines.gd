@@ -938,6 +938,7 @@ static func day_step(repo: DataRepository, state: GameState, today := SupplyToda
 		if _deliver_line(repo, state, code, reg, ln, km, loss, today):
 			today.fed[code] = true
 	TownStores.sync_metrics(repo, state, Msg.make("world.month.army_supply"))
+	MarshalNews.tell(repo, state, events)
 	return events
 
 
@@ -997,6 +998,7 @@ static func warn_day(repo: DataRepository, state: GameState, today := SupplyToda
 			var now := "town_low" if short else ("" if holds >= warn_days + margin else ln.warned)
 			if now != ln.warned:
 				state.march.line_to_write(code).warned = now
+	MarshalNews.tell(repo, state, out)
 	return out
 
 

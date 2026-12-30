@@ -9,20 +9,20 @@ enum Teller { NOBODY, BATTLE, CAPITAL, SIEGE, TOWN }
 
 
 ## Writes the letters of the day. `hosts` is what the enemy's hosts did and what was learnt of their food, `battles`,
-## `sieges` and `raids` the day's lists in the order things came, `army` its supply and its conduct. The rest is in
-## the letters' inbox, which is read here and nowhere else.
+## `sieges` and `raids` the day's lists in the order things came. The rest is in the letters' inbox, which is read here
+## and nowhere else.
 static func write(repo: DataRepository, state: GameState, hosts: Array[HostNews], battles: Array[BattleNews],
-		sieges: Array[WarNews], raids: Array[WarNews], army: Array[RegimentNews]) -> void:
-	var heard := NewsBus.collect(state, LettersNews.NAME)
+		sieges: Array[WarNews], raids: Array[WarNews]) -> void:
+	var heard := LettersNews.of_the_day(state)
 	var word := MissiveWriter.host_news(repo, state, hosts)
 	if word != null:
 		MissiveLog.add(repo, state, word)
 	CapitalLetters.route(repo, state, told_in(repo, sieges, Teller.CAPITAL))
-	BattleLetters.route(repo, state, battles + LettersNews.battles_called_off(heard), told_in(repo, sieges, Teller.BATTLE),
+	BattleLetters.route(repo, state, battles + heard.called_off, told_in(repo, sieges, Teller.BATTLE),
 		RaidSystem.news(raids))
 	SiegeLetters.route(repo, state, told_in(repo, sieges, Teller.SIEGE))
 	TownLetters.route(repo, state, told_in(repo, sieges, Teller.TOWN))
-	ArmyLetters.file(repo, state, army)
+	ArmyLetters.file(repo, state, heard.of_regiments)
 
 
 ## Those of the sieges' `news` that `teller` tells, in their order.

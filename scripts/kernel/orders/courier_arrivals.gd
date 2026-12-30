@@ -126,6 +126,7 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Dicti
 		said.append(done.said)
 		if done.supply != null:
 			supplies.append(done.supply.to_dict())   # his event is a row still
+			MarshalNews.tell(repo, state, [done.supply])
 	var ev := CourierSystem.event_of(Delivery.DELIVERED if delivered else type, c)
 	if ev["type"] == Delivery.LAPSED:
 		ev["why"] = said.back()

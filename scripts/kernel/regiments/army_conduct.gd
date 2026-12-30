@@ -288,4 +288,5 @@ static func day_step(repo: DataRepository, state: GameState, today := SupplyToda
 		out.append_array(take_day(repo, state, p, foragers[p]))
 	settle_provinces(repo, state)
 	today.men_moved()   # those who deserted
+	MarshalNews.tell(repo, state, out)
 	return out
