@@ -14,14 +14,16 @@ class Heard:
 	extends RefCounted
 	var called_off: Array[BattleNews] = []     ## the battles called off as the town they were fought for fell
 	var of_regiments: Array[RegimentNews] = []   ## what the Marshal hears of his regiments
+	var of_hosts: Array[HostNews] = []   ## what the enemy's hosts did, in the order it is told in (__of_hosts)
 
 
 ## Reads the letters' inbox, which is empty then (LettersOfTheDay).
 static func of_the_day(state: GameState) -> Heard:
 	var out := Heard.new()
+	var hosts: Array[HostTold] = []
 	for news in NewsBus.collect(state, NAME):
 		if news is HostTold:
-			pass   # of_hosts
+			hosts.append(news)
 		elif news is RegimentTold:
 			out.of_regiments.append((news as RegimentTold).what)
 		elif not news is BattleOver:
@@ -29,20 +31,20 @@ static func of_the_day(state: GameState) -> Heard:
 		# one that ended in the fighting comes with the rest of its day's news (DayJournal.battles)
 		elif not (news as BattleOver).in_the_fighting():
 			out.called_off.append((news as BattleOver).end)
+	out.of_hosts = __of_hosts(hosts)
 	return out
 
 
-## What the enemy's hosts did, of the `news` the letters have, in the order it is told in: what the spies brought came
-## in the morning and is told in the evening, before what was seen that day of a host's food. What the king knows for
-## himself (HostNews.Turn.cause) is not told.
-static func of_hosts(news: Array[News]) -> Array[HostNews]:
+## What the spies brought came in the morning and is told in the evening, before what was seen that day of a host's
+## food. What the king knows for himself (HostNews.Turn.cause) is not told.
+static func __of_hosts(told: Array[HostTold]) -> Array[HostNews]:
 	var out: Array[HostNews] = []
 	var from_spies: Array[HostNews] = []
 	var seen: Array[HostNews] = []
-	for one in news:
-		var told := one as HostTold
-		if told == null or (told.what is HostNews.Turn and (told.what as HostNews.Turn).cause != ""):
+	for news in told:
+		var turn := news.what as HostNews.Turn
+		if turn != null and turn.cause != "":
 			continue
-		var phase := DayResolution.PHASES[told.step] if told.step >= 0 else ""
-		(from_spies if phase == "COURIERS" else seen if phase == "REPORTS" else out).append(told.what)
+		var phase := DayResolution.PHASES[news.step] if news.step >= 0 else ""
+		(from_spies if phase == "COURIERS" else seen if phase == "REPORTS" else out).append(news.what)
 	return out + from_spies + seen

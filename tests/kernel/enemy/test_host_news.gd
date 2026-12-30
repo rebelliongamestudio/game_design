@@ -43,13 +43,12 @@ func test_it_is_told_and_saved_as_its_own_class() -> void:
 ## What the king knows for himself is told to nobody (HostNews.Turn.cause), and what the spies brought in the morning
 ## stands before what was seen in the evening.
 func test_the_letters_order_and_what_they_leave_out() -> void:
+	var state := GameState.new()
+	state.day_resolution = DayResolution.begin(1, false, 1, 10)
 	var news := HostNews.of_rows(ROWS)
 	(news[1] as HostNews.Turn).cause = HostNews.Turn.TERMS
-	var told: Array[News] = []
-	for i: int in [4, 3, 0, 1, 2]:
-		told.append(HostTold.of(news[i]))
-	told[0].step = DayResolution.PHASES.find("COURIERS")
-	told[1].step = DayResolution.PHASES.find("REPORTS")
-	told[2].step = DayResolution.PHASES.find("AI_AND_SCOUT")
-	told[4].step = DayResolution.PHASES.find("SIEGES")
-	assert_eq(LettersNews.of_hosts(told).map(func(one: HostNews) -> Dictionary: return one.to_dict()), [ROWS[0], ROWS[2], ROWS[4], ROWS[3]])
+	for came: Array in [["COURIERS", 4], ["AI_AND_SCOUT", 0], ["AI_AND_SCOUT", 1], ["SIEGES", 2], ["REPORTS", 3]]:
+		DayResolution.edit_of(state).phase_cursor = DayResolution.PHASES.find(came[0])
+		NewsBus.post(null, state, HostTold.of(news[came[1]]))
+	assert_eq(LettersNews.of_the_day(state).of_hosts.map(func(one: HostNews) -> Dictionary: return one.to_dict()),
+		[ROWS[0], ROWS[2], ROWS[4], ROWS[3]])

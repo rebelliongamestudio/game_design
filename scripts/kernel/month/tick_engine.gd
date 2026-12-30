@@ -368,8 +368,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			], in_parts)
 		"REPORTS":
 			EnemyFood.note_day(data, state)
-			host_news = LettersNews.of_hosts(NewsBus.waiting(state, LettersNews.NAME))
-			LettersOfTheDay.write(data, state, host_news, day_battles, day_siege, day_raid)
+			host_news = LettersOfTheDay.write(data, state, day_battles, day_siege, day_raid).of_hosts
 			Inquiries.step_day(data, state)
 		"MONTH_END_IF_NEEDED":
 			if state.day_resolution.closes_month():
