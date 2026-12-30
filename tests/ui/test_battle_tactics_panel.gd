@@ -87,7 +87,7 @@ func test_a_refused_tactic_cannot_be_clicked_and_says_why() -> void:
 	var panel: BattleTacticsPanel = await _to_tactics()
 	var view := _asked()
 	var refused := view.units[0].options[0]
-	refused.reason = Msg.make("battle.tactic.refused.no_open_side")
+	refused.reason = Msg.make("battle.tactic.refused.not_learnt")
 	view.units[0].pick = refused.tactic
 	view.token = "tactics:another"
 	panel.show_choice(view)
