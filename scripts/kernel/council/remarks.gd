@@ -75,7 +75,7 @@ static func __with_a_matter(repo: DataRepository, state: GameState, report: Tick
 			speak[sug["seat"]] = true
 	var out: Array[String] = []
 	for seat: String in repo.seats:
-		if speak.has(seat) and state.characters.has(String(state.people.council.get(seat, ""))):
+		if speak.has(seat) and state.people.characters.has(String(state.people.council.get(seat, ""))):
 			out.append(seat)
 	return out
 

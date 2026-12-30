@@ -315,7 +315,7 @@ func test_showing_the_same_parley_again_leaves_the_camera_where_the_player_put_i
 func test_a_refusal_and_a_passed_parley_each_have_their_line() -> void:
 	var panel: BattleParleyPanel = load("res://scenes/panels/battle_parley_panel.tscn").instantiate()
 	add_child_autofree(panel)
-	var ids: Array = session.kernel.state.characters.keys()
+	var ids: Array = session.kernel.state.people.characters.keys()
 	ids.sort()
 	var crown := BattlePresentation.man_view(session.kernel.data, session.kernel.state, String(ids[0]))
 	var enemy := BattlePresentation.man_view(session.kernel.data, session.kernel.state, String(ids[1]))
@@ -626,7 +626,7 @@ func test_an_agreed_truce_is_told_though_the_battle_is_gone() -> void:
 func test_every_answer_and_every_end_has_its_words() -> void:
 	var repo := session.kernel.data
 	var s := session.kernel.state
-	var enemy := String(s.characters.keys()[0])
+	var enemy := String(s.people.characters.keys()[0])
 	var said: Array = []
 	for opened: String in ["pay:100", "truce", "leave", "defiance"]:
 		said.append(BattleEnvoysView.opening_words("battle.envoys.opening.", opened, enemy))
@@ -712,7 +712,7 @@ func test_a_banneret_is_chosen_among_the_men_and_the_last_result_ends_in_battle(
 
 func test_a_few_people_are_named_and_many_are_counted() -> void:
 	var root: GameRoot = await _to_rite(1)
-	var ids: Array = session.kernel.state.characters.keys().filter(func(id: String) -> bool: return id != "you")
+	var ids: Array = session.kernel.state.people.characters.keys().filter(func(id: String) -> bool: return id != "you")
 	for locale: String in ["en", "zh"]:
 		TranslationServer.set_locale(locale)
 		for many: int in [2, 5]:

@@ -151,19 +151,19 @@ func test_decline_event_fires_on_fall() -> void:
 
 
 func test_monthly_foreign_step_raises_the_flag_and_the_event() -> void:
-	var ruler := DevelopmentSystem.ruler_of(repo, s, neighbor)
+	var ruler := ForeignRulers.ruler_of(repo, s, neighbor)
 	assert_not_null(ruler)
 	ruler = Character.edit_of(s, ruler.id)
 	repo.traits["t_lean"] = SuiteData.filled(CharacterTrait.new(), {"trait_code": "t_lean", "leanings": {"renaissance": 80, "chivalry": 80} as Dictionary[String, int]})
 	ruler.traits = ["crowned_head", "t_lean"]
 	var raider := repo.resolve_realm("raider_realm")
-	var warchief := DevelopmentSystem.ruler_of(repo, s, raider)
+	var warchief := ForeignRulers.ruler_of(repo, s, raider)
 	assert_not_null(warchief)
 	warchief = Character.edit_of(s, warchief.id)
 	warchief.traits = ["crowned_head", "t_lean"]
 	s.country.development_to_write(neighbor).renaissance = 198
 	s.country.development_to_write(raider).chivalry = 198
-	DevelopmentSystem.settle_month(repo, s)
+	DevelopmentSystem.settle_month(repo, s, ForeignRulers.lines(repo, s))
 	assert_eq(DevelopmentSystem.score(s, neighbor, "renaissance"), 213, "one step of dev_ai_step (15)")
 	assert_eq(DevelopmentSystem.tier(s, neighbor, "renaissance"), 1)
 	assert_true(_flags().has("dev_foreign_neighbor_realm_renaissance_up_1"))
@@ -229,8 +229,8 @@ func test_shipped_roster_reaches_tier_one_in_a_year() -> void:
 	var eng := TickEngine.new(repo)
 	for i in 12:
 		eng.advance(s)
-	var n_pref := DevelopmentSystem.preference(repo, DevelopmentSystem.ruler_of(repo, s, neighbor), "renaissance")
-	var r_pref := DevelopmentSystem.preference(repo, DevelopmentSystem.ruler_of(repo, s, raider), "chivalry")
+	var n_pref := DevelopmentSystem.preference(repo, ForeignRulers.ruler_of(repo, s, neighbor), "renaissance")
+	var r_pref := DevelopmentSystem.preference(repo, ForeignRulers.ruler_of(repo, s, raider), "chivalry")
 	assert_eq(DevelopmentSystem.score(s, neighbor, "renaissance"), mini(100 + 12 * step, 100 + n_pref * per))
 	assert_eq(DevelopmentSystem.score(s, raider, "chivalry"), mini(100 + 12 * step, 100 + r_pref * per))
 	assert_gte(DevelopmentSystem.score(s, neighbor, "renaissance"), 200)

@@ -81,7 +81,7 @@ static func __judged(state: GameState, outcome: OrderOutcome, speaker: String) -
 	var most := ""
 	var least := ""
 	for id in sums:
-		if id == speaker or not state.characters.has(id):
+		if id == speaker or not state.people.characters.has(id):
 			continue
 		if sums[id] > (sums[most] if most != "" else 0.0):
 			most = id

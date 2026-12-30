@@ -76,7 +76,7 @@ static func mobilize(repo: DataRepository, state: GameState, event_id: String, r
 		if not cohort.stage in ["assembling", "active"] or not cohort.identity in ["commoner", "noble"]:
 			return Answer.refused(Msg.diag("military_roster.enlistment_invalid_stage_identity"))
 		if person != "":
-			var character: Character = state.characters.get(person) as Character
+			var character: Character = state.people.characters.get(person) as Character
 			if count != 1 or cohort.identity != "noble" or character == null or people.has(person):
 				return Answer.refused(Msg.diag("military_roster.named_officer_needs_one_unique"))
 			var refusal := Commanders.candidate_error(repo, state, person)

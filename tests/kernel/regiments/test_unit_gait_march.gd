@@ -377,7 +377,7 @@ func test_key_point_requires_known_evidence_and_live_willing_commander() -> void
 			"rumour": f.state.sight.sightings.known.source = "rumour"
 			"expired": f.state.sight.sightings.known.day -= int(f.repo.bal("ghost_keep_days")) + 1
 			"empty": f.state.sight.sightings.known.men = 0
-			"unwilling": f.state.characters[f.person].attributes.boldness = 49
+			"unwilling": f.state.people.characters[f.person].attributes.boldness = 49
 			"missing": UnitRoster.edit_of(f.state, f.code).commander_id = ""
 			"base_only": Regiment.edit_of(f.state, f.code).supplies = 100
 			"elsewhere": f.state.sight.sightings.known.x_m += 1000000
@@ -432,7 +432,7 @@ func test_key_point_stops_on_new_destination_or_lost_commander() -> void:
 		assert_true(entry.holds("gait"))
 		match changed:
 			"destination": entry.dest_x_m += 1000000
-			"commander": f.state.characters[f.person].attributes.health = 0
+			"commander": f.state.people.characters[f.person].attributes.health = 0
 			"arrival": entry.order = ArmySystem.ORDER_GARRISON
 		UnitGait._refresh(f.repo, f.state, f.code, entry)
 		assert_false(entry.holds("gait"), changed)

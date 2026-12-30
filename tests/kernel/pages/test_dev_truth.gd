@@ -160,7 +160,7 @@ func test_a_target_is_weighed_as_the_host_weighs_it() -> void:
 
 
 func test_a_house_and_a_person_keep_nothing_back() -> void:
-	var house := (s.characters[CORINA] as Character).family_name
+	var house := (s.people.characters[CORINA] as Character).family_name
 	HouseContract.log_line(data, s, house, HouseBook.PLOT, 300, Msg.make("faction.reason.stronger"))
 	assert_string_contains(__log(MapCards.house_card(data, s, house)), Words.say(NameAnswers.of(data, s), "house.reason.unknown"))
 	DevMode.on = true
@@ -169,7 +169,7 @@ func test_a_house_and_a_person_keep_nothing_back() -> void:
 	assert_string_contains(__log(card), "[unknown to you]")
 	s.realm.skims_of(CORINA).by_flow.assign({"workshop": 40})
 	var said := str(DevTruth.of_person(s, CORINA).map(func(m: Dictionary) -> String: return Words.text(NameAnswers.of(data, s), m)))
-	assert_string_contains(said, "loyalty %d" % int((s.characters[CORINA] as Character).attributes["loyalty"]))
+	assert_string_contains(said, "loyalty %d" % int((s.people.characters[CORINA] as Character).attributes["loyalty"]))
 	assert_string_contains(said, "40 gold")
 
 

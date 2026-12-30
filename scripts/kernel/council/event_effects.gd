@@ -257,7 +257,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				# a commander. They stay a character.
 				# A person already gone stays gone: no second result.
 				var gone := __resolve(p[1], state)
-				if gone != "" and not Character.LEFT_COURT in state.characters[gone].flags:
+				if gone != "" and not Character.LEFT_COURT in state.people.characters[gone].flags:
 					MilitaryCommanders.relieve(state, gone, why)
 					results.append(Effect.Deed.new("leave_court", CouncilSeats.vacate(state, gone), gone, why))
 			"seat":
@@ -273,7 +273,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				# cell where they have left the court (`leave_court`), else at court
 				# under the king's eye. One who is held already gives no result.
 				var taken := __resolve(p[1], state)
-				if taken != "" and not state.characters[taken].is_held() and not MilitaryIndex.is_dead(state, taken):
+				if taken != "" and not state.people.characters[taken].is_held() and not MilitaryIndex.is_dead(state, taken):
 					Character.edit_of(state, taken).hold(true)
 					Deeds.note(state, Deeds.IMPRISONED, taken)
 					results.append(Effect.Deed.new("hold", "", taken, why))
@@ -281,7 +281,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				# free:<who>:<reason> — the way back from `hold`. Whether the court
 				# finds them again is `return_court`'s to say.
 				var freed := __resolve(p[1], state)
-				if freed != "" and state.characters[freed].is_held():
+				if freed != "" and state.people.characters[freed].is_held():
 					Character.edit_of(state, freed).hold(false)
 					results.append(Effect.Deed.new("free", "", freed, why))
 			"go_over":
@@ -289,7 +289,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				# court (as `leave_court`) to stand with a faction openly, which one
 				# who is merely gone cannot. Nothing where the faction does not stand.
 				var over := __resolve(p[1], state)
-				if over != "" and not Character.LEFT_COURT in state.characters[over].flags \
+				if over != "" and not Character.LEFT_COURT in state.people.characters[over].flags \
 						and FactionSystem.join(state, p[2], over, int(p[3]), why):
 					MilitaryCommanders.relieve(state, over, why)
 					CouncilSeats._go_over(state, over)
@@ -299,7 +299,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				# court finds the person again. The seat they held stays as it is.
 				# One who never left, or is dead, gives no result.
 				var back := __resolve(p[1], state)
-				if back != "" and Character.LEFT_COURT in state.characters[back].flags and not MilitaryIndex.is_dead(state, back):
+				if back != "" and Character.LEFT_COURT in state.people.characters[back].flags and not MilitaryIndex.is_dead(state, back):
 					CouncilSeats.come_back(state, back)
 					results.append(Effect.Deed.new("return_court", "", back, why))
 			"die":
@@ -428,7 +428,7 @@ static func __reason(p: PackedStringArray, line: String, n: int) -> Variant:
 
 
 static func __resolve(key: String, state: GameState) -> String:
-	if state.characters.has(key):
+	if state.people.characters.has(key):
 		return key
 	if state.people.council.has(key):
 		return String(state.people.council[key])

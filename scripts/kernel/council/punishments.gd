@@ -32,13 +32,13 @@ static func is_proven(repo: DataRepository, state: GameState, who: String) -> bo
 ## or of their house with a seat at the council or a part in the story (StoryPeople); not one who
 ## has no love for them. The rest of a house answers through its regard for the crown.
 static func kin_of(repo: DataRepository, state: GameState, who: String) -> Array[String]:
-	var family := (state.characters[who] as Character).family_name
+	var family := (state.people.characters[who] as Character).family_name
 	var out: Array[String] = []
-	for id: String in state.characters:
+	for id: String in state.people.characters:
 		if id == who or not FactionSystem.at_kings_court(repo, state, id) or Tie.feeling(state, id, who) < 0.0:
 			continue
 		var tie := Tie.edge(state, id, who)
-		var one := state.characters[id] as Character
+		var one := state.people.characters[id] as Character
 		if (tie != null and tie.type in __BY_BLOOD) \
 				or (family != "" and one.family_name == family and (one.seat != "" or repo.story_needs.has(id))):
 			out.append(id)
@@ -57,7 +57,7 @@ static func offers(who: String, held: bool) -> Array[OrderOffer]:
 ## Everybody in the crown's cells, by id.
 static func in_cells(state: GameState) -> Array[String]:
 	var held: Array[String] = []
-	for who: String in state.characters:
+	for who: String in state.people.characters:
 		if FactionSystem.in_a_cell(state, who):
 			held.append(who)
 	held.sort()

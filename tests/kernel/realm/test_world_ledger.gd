@@ -80,12 +80,12 @@ func test_unlisted_path_and_empty_reason_are_refused() -> void:
 	assert_true(state.realm.world_log.is_empty(), "nothing refused is logged")
 
 func test_opinion_and_attribute_paths_go_through_the_character_logs() -> void:
-	var before: int = state.characters["char_marshal"].opinion
+	var before: int = state.people.characters["char_marshal"].opinion
 	WorldLedger.apply(data, state, "opinion.char_marshal", 2.0, "a kind word", "test")
-	var c: Character = state.characters["char_marshal"]
+	var c: Character = state.people.characters["char_marshal"]
 	assert_eq(c.opinion, before + 2)
 	assert_eq(String(c.opinion_log[-1].reason), "a kind word")
-	var you: Character = state.characters["you"]
+	var you: Character = state.people.characters["you"]
 	var p: int = you.attributes["prestige"]
 	WorldLedger.apply(data, state, "attribute.you.prestige", -1.0, "a slight", "test")
 	assert_eq(int(you.attributes["prestige"]), p - 1)

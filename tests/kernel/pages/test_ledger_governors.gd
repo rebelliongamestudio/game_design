@@ -150,7 +150,7 @@ func test_a_given_flow_draws_its_new_governor() -> void:
 ## A governed flow's thread names the man who governs it now,
 ## not the seat holder; his word is under HIS OWN seat, "(given …)".
 func test_a_given_flows_thread_names_its_new_governor() -> void:
-	var odo: Character = s.characters[String(s.people.council["chaplain"])]
+	var odo: Character = s.people.characters[String(s.people.council["chaplain"])]
 	sys.execute(ActionRequest.make("GOVERNOR_SET", {"flow": "supply_line", "character": odo.id}), s)
 	var code := SupplyRoad.months(data, s)[0].code
 	var out := _link(Ledger.galaxy(data, s, {}), "supplies_out", "regiment:" + code)
@@ -205,7 +205,7 @@ func test_a_give_row_reads_and_runs() -> void:
 	var give: LedgerOrder = Ledger.actions_for(data, id, s).filter(
 		func(a: LedgerOrder) -> bool: return a.action_code == "GOVERNOR_SET")[0]
 	var params := give.params_on(id)
-	var who: Character = s.characters[String(params["character"])]
+	var who: Character = s.people.characters[String(params["character"])]
 	assert_eq(Words.text(NameAnswers.of(data, s), give.line_on(data, id)), "Give it to %s  (2 gold)" % who.display_name)
 	assert_eq(String(params["flow"]), "workshop")
 	assert_true(bool(sys.execute(ActionRequest.make("GOVERNOR_SET", params), s).ok))
@@ -217,7 +217,7 @@ func test_without_a_state_no_give_row_is_offered() -> void:
 		assert_ne(a.action_code, "GOVERNOR_SET")
 
 func test_a_characters_card_carries_his_record() -> void:
-	var st: Character = s.characters[String(s.people.council["steward"])]
+	var st: Character = s.people.characters[String(s.people.council["steward"])]
 	s.people.add_to_record(st.id, Msg.make("record.caught_skimming", {"flow": "workshop", "season": "spring", "year": 1, "gold": 5}))
 	var e := LedgerCards.entry(data, s, "character:" + st.id, Ledger.galaxy(data, s, {}))
 	assert_has(Array(Words.each(NameAnswers.of(data, s), e.lines)), "Caught skimming the war workshops, spring of year 1 (5 gold)")

@@ -538,7 +538,7 @@ static func _per_councillor(repo: DataRepository, state: GameState, order: Ledge
 	var out: Array[LedgerOrder] = []
 	for seat: String in seats:
 		var cid := String(state.people.council[seat])
-		if cid == "" or cid == skip or seen.has(cid) or not state.characters.has(cid):
+		if cid == "" or cid == skip or seen.has(cid) or not state.people.characters.has(cid):
 			continue
 		seen[cid] = true
 		out.append(order.to_councillor(cid))

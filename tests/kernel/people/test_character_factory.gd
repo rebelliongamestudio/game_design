@@ -9,14 +9,14 @@ func before_each() -> void:
 func test_builds_full_roster_with_five_seated() -> void:
 	var s := SuiteData.campaign(data, 42)
 	# the founding council + the extended roles (data/council/roles.csv), each once
-	assert_eq(s.characters.size(), data.founding.size() + data.roles.size())
+	assert_eq(s.people.characters.size(), data.founding.size() + data.roles.size())
 	assert_eq(s.people.council.size(), 5, "only seated ministers occupy council")
 	for seat in ["chancellor", "marshal", "steward", "spymaster", "chaplain"]:
 		assert_true(s.people.council.has(seat), seat + " seated")
 
 func test_roster_roles_carry_taxonomy_and_role_metrics() -> void:
 	var s := SuiteData.campaign(data, 42)
-	var king: Character = s.characters["you"]
+	var king: Character = s.people.characters["you"]
 	assert_eq(king.category, "player")
 	assert_eq(king.family_name, data.authored_person("you").family_name)
 	# Not a literal: the king lives in whatever kingdom the loaded map binds
@@ -27,18 +27,18 @@ func test_roster_roles_carry_taxonomy_and_role_metrics() -> void:
 	# come from the authored row.
 	for key in ["prestige", "influence", "age"]:
 		assert_eq(int(king.attributes[key]), data.authored_person("you").attributes[key], key)
-	assert_eq(int(s.characters["char_princess"].attributes["age"]), data.authored_person("char_princess").attributes["age"])
-	var osric: Character = s.characters["char_king_osric"]
+	assert_eq(int(s.people.characters["char_princess"].attributes["age"]), data.authored_person("char_princess").attributes["age"])
+	var osric: Character = s.people.characters["char_king_osric"]
 	assert_eq(osric.category, "foreign")
 	assert_eq(osric.kingdom, data.resolve_realm("raider_realm"))
 	# Founding rows have the same columns.
-	var aldwin: Character = s.characters["char_chancellor"]
+	var aldwin: Character = s.people.characters["char_chancellor"]
 	assert_eq(aldwin.category, "council")
 	assert_eq(int(aldwin.attributes["influence"]), data.authored_person("char_chancellor").attributes["influence"])
 
 func test_trait_modifiers_applied() -> void:
 	var s := SuiteData.campaign(data, 42)
-	var brandt: Character = s.characters[s.people.council["marshal"]]
+	var brandt: Character = s.people.characters[s.people.council["marshal"]]
 	# base temper 65 + wrathful +35 + bold +10 + noble_born +5 + born_soldier +5 = 120 -> clamp 100
 	assert_eq(brandt.attributes["temper"], 100)
 	# base sk_martial 13 + born_soldier +5 + bold +2 + noble_born +2 + wrathful +1 = 23 -> clamp 20

@@ -198,7 +198,7 @@ static func __unpaid(repo: DataRepository, state: GameState, rec: Siege, row: Ba
 ## What the besiegers' commander would do about the mine of record `id`.
 static func commander_choice(repo: DataRepository, state: GameState, id: String) -> String:
 	var lead := SiegeOrders.commander(repo, state, Siege.by_id(state, id).town)
-	var character: Character = state.characters.get(UnitRoster.commander_of(state, lead)) as Character
+	var character: Character = state.people.characters.get(UnitRoster.commander_of(state, lead)) as Character
 	var morale := Units.record(state, lead).morale
 	var best: BattleChoice = null
 	for option in options(repo, state, id):

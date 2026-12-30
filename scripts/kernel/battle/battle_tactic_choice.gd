@@ -194,9 +194,9 @@ static func __draw_hint(repo: DataRepository, state: GameState, battle: Battle) 
 	for foe: String in __front(battle, "def" if crown == "att" else "att"):
 		if battle.conduct.tactics.has(foe) and (unit == "" or ArmySystem.fit_count(repo, state, foe) > ArmySystem.fit_count(repo, state, unit)):
 			unit = foe
-	if unit == "" or not state.characters.get(by) is Character:
+	if unit == "" or not state.people.characters.get(by) is Character:
 		return
-	var martial := int((state.characters[by] as Character).skills.get("sk_martial", 50))
+	var martial := int((state.people.characters[by] as Character).skills.get("sk_martial", 50))
 	var spied := SpySystem.reported_near(repo, state, battle.at())
 	var right := state.rng.randi_range(0, 999) < BattleTactics._hint_permille(repo, martial, spied)
 	battle.conduct.hint = Battle.Hint.from_dict({"by": by, "unit": unit, "sure": BattleTactics._hint_sureness(repo, martial),
@@ -204,5 +204,5 @@ static func __draw_hint(repo: DataRepository, state: GameState, battle: Battle) 
 
 
 static func __stat(state: GameState, person: String, key: String) -> int:
-	var character: Character = state.characters.get(person) as Character
+	var character: Character = state.people.characters.get(person) as Character
 	return int(character.attributes.get(key, 50)) if character != null else 50

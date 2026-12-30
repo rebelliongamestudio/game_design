@@ -302,7 +302,7 @@ func test_opinion_and_relationship_targets_resolve() -> void:
 			elif parts[0] == "rel":
 				targets = [String(parts[1]), String(parts[2])]
 			for t: String in targets:
-				var ok: bool = s.characters.has(t) or s.people.council.has(t)
+				var ok: bool = s.people.characters.has(t) or s.people.council.has(t)
 				assert_true(ok, "unresolved target '%s' in %s/%s" % [
 					t, c.event_id, c.choice_id])
 
@@ -683,12 +683,12 @@ func test_the_betrothal_costs_more_once_she_was_asked() -> void:
 		var offered := sys.roll(s)
 		assert_eq(offered.offers("accept_told"), told)
 		assert_eq(offered.offers("accept"), not told)
-		var before := float(s.characters["char_lady_ysolde"].opinion)
+		var before := float(s.people.characters["char_lady_ysolde"].opinion)
 		sys.apply_choice("accept_told" if told else "accept", s)
-		lost[told] = before - float(s.characters["char_lady_ysolde"].opinion)
+		lost[told] = before - float(s.people.characters["char_lady_ysolde"].opinion)
 		assert_has(s.court.event_state.flags, "c0_betrothal")
 		assert_eq("c0_ysolde_betrayed" in s.court.event_state.flags, told)
-		assert_has((s.characters["char_lady_ysolde"] as Character).flags, Character.LEFT_COURT, "she goes north with the envoy")
+		assert_has((s.people.characters["char_lady_ysolde"] as Character).flags, Character.LEFT_COURT, "she goes north with the envoy")
 		assert_does_not_have(LocationSystem.occupants(data, s, "royal_apartments"), "char_lady_ysolde")
 	assert_eq(lost, {false: 25.0, true: 45.0})
 
@@ -799,12 +799,12 @@ func test_the_empty_winter_leaves_tomas_no_fonder_of_the_king() -> void:
 		var s := SuiteData.campaign(data, 9)
 		s.tick = 12
 		s.court.event_state_to_write().scheduled = [EventState.Beat.new(id, 12)]
-		var before := int(s.characters["char_duke_tomas"].opinion)
+		var before := int(s.people.characters["char_duke_tomas"].opinion)
 		var sys := EventSystem.new(data)
 		assert_eq(sys.roll(s).event_id, id)
 		sys.apply_choice("on", s)
 		assert_has(s.court.event_state.flags, "coup_pending", id)
-		assert_eq(int(s.characters["char_duke_tomas"].opinion), before, id)
+		assert_eq(int(s.people.characters["char_duke_tomas"].opinion), before, id)
 
 # --- Act II opens (docs/design/PROLOGUE_ACTS.md §4) ----------------------------
 
@@ -865,7 +865,7 @@ func test_the_king_with_the_proof_may_take_the_chancellor_or_keep_him() -> void:
 		EventSystem.new(data).apply_choice(answer, s)
 		assert_has(s.court.event_state.flags, "knife_traced", answer)
 		assert_eq(s.people.council.has("chancellor"), answer == "keep_him", answer)
-		assert_eq((s.characters["char_chancellor"] as Character).is_held(), answer == "take_him", answer)
+		assert_eq((s.people.characters["char_chancellor"] as Character).is_held(), answer == "take_him", answer)
 
 ## The report teaches the king what his Spymaster knows, whatever he answers;
 ## scouts of his own make him surer of it than Quill is.
@@ -960,7 +960,7 @@ func test_the_sermons_come_to_a_realm_past_its_line() -> void:
 				if not s.court.pending_event.offers(answer):
 					continue
 				EventSystem.new(data).apply_choice(answer, s)
-				var held: bool = (s.characters["char_prophet_cassian"] as Character).is_held()
+				var held: bool = (s.people.characters["char_prophet_cassian"] as Character).is_held()
 				var want: Array = [{"event_id": "c0_26h" if held else "c0_26", "due_tick": 19}] if realm[2] else []
 				want.append({"event_id": DEATH, "due_tick": 24})
 				assert_eq(StateRecord.save_list(s.court.event_state.scheduled), want, "%s/%s at unrest %s, contentment %s" % [beat, answer, realm[0], realm[1]])
@@ -1006,7 +1006,7 @@ func test_the_cells_hold_whom_the_sermons_answer_left_there() -> void:
 			["c0_26h", "answer_him", true, false], ["c0_26h", "take_readers", true, true]]:
 		var s := __council_of(case[0], 18, [IN_THE_CELLS] if case[2] else [])
 		EventSystem.new(data).apply_choice(case[1], s)
-		assert_eq((s.characters["char_prophet_cassian"] as Character).is_held(), case[3], "%s/%s" % [case[0], case[1]])
+		assert_eq((s.people.characters["char_prophet_cassian"] as Character).is_held(), case[3], "%s/%s" % [case[0], case[1]])
 
 ## The Church's bread is the church policy, decreed like any law.
 func test_the_churchs_bread_is_an_endowment() -> void:
@@ -1033,7 +1033,7 @@ func test_malvern_dies_whatever_the_king_answers() -> void:
 			assert_false(KnowledgeBase.knows(s, "you", SECRET), "the king never knew")
 			assert_true(KnowledgeBase.knows(s, "char_duke_tomas", SECRET), "Tomas always did")
 			EventSystem.new(data).apply_choice(answer, s)
-			assert_true((s.characters[OLD_MAN] as Character).is_dead(), said)
+			assert_true((s.people.characters[OLD_MAN] as Character).is_dead(), said)
 			assert_does_not_have(LocationSystem.occupants(data, s, "malvern_study"), OLD_MAN, said)
 			assert_true(KnowledgeBase.knows(s, "you", SECRET), said)
 			assert_eq(KnowledgeBase.knows(s, "char_princess", SECRET), answer != "bury_it", said)
@@ -1103,12 +1103,12 @@ func test_each_answer_to_the_confession_has_its_price() -> void:
 	for answer: String in ["tell_nora", "bury_it", "read_it_out"]:
 		var s := __council_of(DEATH, 24)
 		var legitimacy: float = s.metrics["legitimacy"]
-		var nora: int = s.characters["char_princess"].opinion
-		var health := int(s.characters["you"].attributes["health"])
+		var nora: int = s.people.characters["char_princess"].opinion
+		var health := int(s.people.characters["you"].attributes["health"])
 		EventSystem.new(data).apply_choice(answer, s)
 		assert_eq(float(s.metrics["legitimacy"]) < legitimacy, answer == "read_it_out", answer)
-		assert_eq(s.characters["char_princess"].opinion > nora, answer != "bury_it", answer)
-		assert_eq(int(s.characters["you"].attributes["health"]) < health, answer == "bury_it", answer)
+		assert_eq(s.people.characters["char_princess"].opinion > nora, answer != "bury_it", answer)
+		assert_eq(int(s.people.characters["you"].attributes["health"]) < health, answer == "bury_it", answer)
 
 ## The funeral brings Ysolde home wherever the match had sent her north, and
 ## after it nothing of the court is missing but what the king took from it.
@@ -1169,13 +1169,13 @@ func test_the_letter_from_the_north() -> void:
 			var s := __council_of(letter, 31)
 			var before := {}
 			for who: String in ["char_queen_isabeau", "char_emperor"]:
-				before[who] = int(s.characters[who].opinion)
+				before[who] = int(s.people.characters[who].opinion)
 			EventSystem.new(data).apply_choice(choice, s)
 			assert_has(s.court.event_state.flags, answers[choice], letter)
-			assert_true(s.characters["char_envoy_petra"].flags.has(Character.LEFT_COURT), "Petra has gone home")
-			assert_eq(signi(int(s.characters["char_queen_isabeau"].opinion) - int(before["char_queen_isabeau"])),
+			assert_true(s.people.characters["char_envoy_petra"].flags.has(Character.LEFT_COURT), "Petra has gone home")
+			assert_eq(signi(int(s.people.characters["char_queen_isabeau"].opinion) - int(before["char_queen_isabeau"])),
 				1 if choice == "protector" else -1, choice)
-			assert_eq(int(s.characters["char_emperor"].opinion) > int(before["char_emperor"]), choice == "emperor", choice)
+			assert_eq(int(s.people.characters["char_emperor"].opinion) > int(before["char_emperor"]), choice == "emperor", choice)
 
 ## The confession names what the plants of §6b named, and gives the Queen her due.
 func test_the_confession_answers_its_plants() -> void:
@@ -1887,7 +1887,7 @@ func test_a_released_preacher_is_no_longer_held() -> void:
 		var sys := EventSystem.new(data)
 		assert_eq(sys.roll(s).event_id, "c0_08s")
 		sys.apply_choice(answer, s)
-		assert_eq((s.characters["char_prophet_cassian"] as Character).is_held(), answer != "release", answer)
+		assert_eq((s.people.characters["char_prophet_cassian"] as Character).is_held(), answer != "release", answer)
 
 ## Both summons beats leave the knife on the record, and only the paid hunt
 ## leaves the hunt (§3.7), as the kernel applies them.

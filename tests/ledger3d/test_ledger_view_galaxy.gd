@@ -870,7 +870,7 @@ func test_ordinary_names_avoid_stars_and_the_selected_name_stays_nearby() -> voi
 				assert_false((discs[id] as Rect2).intersects(box), "%s lies on %s" % [e["text"], id])
 	var names: Array = view._hud._entries.map(func(e: Dictionary) -> String: return String(e.get("id", "")))
 	assert_true(names.has("character:you"), "the selected star is named")
-	var house := "house:" + (s.characters["you"] as Character).family_name
+	var house := "house:" + (s.people.characters["you"] as Character).family_name
 	assert_true(names.has(house), "and the house he is of, beside him")
 	for id: String in view.st.near:
 		if int(view.st.near[id]) == LedgerLineage.FULL and discs.has(id):

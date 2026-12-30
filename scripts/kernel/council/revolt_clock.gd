@@ -38,6 +38,6 @@ static func _lose_heart(repo: DataRepository, state: GameState, host: String) ->
 		return
 	var f := state.realm.factions[state.realm.revolt.faction]
 	for who in f.member_ids():
-		if not f.members[who].hidden and (state.characters[who] as Character).family_name in state.realm.revolt.houses:
+		if not f.members[who].hidden and (state.people.characters[who] as Character).family_name in state.realm.revolt.houses:
 			FactionSystem.commit(state, state.realm.revolt.faction, who, int(repo.bal("revolt_defeat_commitment")),
 				Msg.make("faction.reason.field_lost"))

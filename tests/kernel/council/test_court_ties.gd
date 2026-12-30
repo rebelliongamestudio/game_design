@@ -58,7 +58,7 @@ func test_a_decision_that_hardly_touches_one_of_them_sets_nobody_apart() -> void
 	state.tick = 3
 	for i in 9:
 		_decide(MARSHAL, CHANCELLOR, false)
-		state.characters[CHANCELLOR].opinion_log[-1].delta = -1
+		state.people.characters[CHANCELLOR].opinion_log[-1].delta = -1
 	assert_eq(CourtTies.settle_month(data, state).size(), 0)
 
 
@@ -96,7 +96,7 @@ func test_tempers_that_do_not_go_together_make_no_friends() -> void:
 
 
 func test_a_courtier_with_the_skill_for_a_seat_is_a_rival_of_the_one_who_sits() -> void:
-	var skill: int = state.characters[QUILL].skills["sk_intrigue"]
+	var skill: int = state.people.characters[QUILL].skills["sk_intrigue"]
 	state.tick = 5
 	Character.edit_of(state, CORINA).skills["sk_intrigue"] = skill - 4
 	assert_eq(CourtTies.settle_month(data, state).size(), 0, "too far below him")

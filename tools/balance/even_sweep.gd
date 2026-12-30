@@ -303,7 +303,7 @@ func __stand(state: GameState, codes: Array, arms: Array, way: int, marches: boo
 
 
 func __row(state: GameState, battle: Battle, side: String, code: String) -> Dictionary:
-	var person: Character = state.characters.get(UnitRoster.commander_of(state, code)) as Character
+	var person: Character = state.people.characters.get(UnitRoster.commander_of(state, code)) as Character
 	var row := {"code": code, "side": side, "crown": not Units.is_foe(state, code), "arm": BattleTacticUse.arm_of(__repo, state, code),
 		"tactic": BattleTacticUse.of(battle, code), "boldness": person.attributes.get("boldness", 50) if person != null else -1,
 		"training": Units.record(state, code).training}

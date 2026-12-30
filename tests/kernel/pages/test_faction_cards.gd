@@ -89,7 +89,7 @@ func test_each_member_the_king_sees_with_what_moves_him() -> void:
 	assert_string_contains(rows[2], "Lord Edgar")
 	assert_string_contains(rows[1], "determined")
 	assert_string_contains(rows[2], "could be won back")
-	assert_string_contains(rows[2], Words.say(NameAnswers.of(data, s), "card.signed", {"figure_signed": int(s.characters[EDGAR].opinion)}))
+	assert_string_contains(rows[2], Words.say(NameAnswers.of(data, s), "card.signed", {"figure_signed": int(s.people.characters[EDGAR].opinion)}))
 	Character.edit_of(s, EDGAR).opinion = -60
 	assert_string_contains(__rows("faction_member")[2], "going further each month")
 	Character.edit_of(s, EDGAR).opinion = 60

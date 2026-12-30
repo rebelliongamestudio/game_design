@@ -18,7 +18,7 @@ func test_data_loads_and_every_occupant_exists_in_roster() -> void:
 		assert_true(data.regions.has(row.region_code),
 			String(code) + " belongs to a real region")
 		for id: String in row.occupants:
-			assert_true(state.characters.has(id),
+			assert_true(state.people.characters.has(id),
 				"%s occupant %s exists in the roster" % [code, id])
 
 func test_campaign_starts_at_council_chamber() -> void:

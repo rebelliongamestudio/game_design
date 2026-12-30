@@ -131,7 +131,7 @@ func test_the_page_says_how_the_house_stands() -> void:
 	assert_eq(rows, ["voice", "regard", "opinion", "memory", "purse", "dues_month", "owes_you", "you_owe", "men", "serving", "free_days"])
 	assert_not_null(p.fields().get_node_or_null("Section_contract"))
 	assert_null(p.rows().get_node_or_null("Section_of_late"), "nothing of late, so no heading")
-	assert_eq(_value(p, "voice"), _state().characters[HouseVoices.house_voice(data, _state(), HOUSE)].display_name)
+	assert_eq(_value(p, "voice"), _state().people.characters[HouseVoices.house_voice(data, _state(), HOUSE)].display_name)
 	assert_eq(_value(p, "memory"), "−15")
 	assert_eq(_value(p, "opinion"), Words.say(NameAnswers.of_the_tables(data), "card.signed", {"figure_signed": HouseVoices.house_opinion(data, _state(), HOUSE)}))
 	assert_eq(_value(p, "regard"), Words.say(NameAnswers.of_the_tables(data), "card.signed", {"figure_signed": HouseContract.regard(data, _state(), HOUSE)}))
@@ -610,8 +610,8 @@ func test_its_people_at_court_lead_to_their_own_pages() -> void:
 	await wait_process_frames(1)
 	assert_null(_order(p, "CHARACTER_INVESTIGATE"))
 	var links := p.rows().find_children("PersonLink_*", "Button", true, false)
-	var kin := _state().characters.keys().filter(func(who: String) -> bool:
-		return _state().characters[who].family_name == HOUSE)
+	var kin := _state().people.characters.keys().filter(func(who: String) -> bool:
+		return _state().people.characters[who].family_name == HOUSE)
 	kin.sort()
 	assert_eq(links.map(func(b: Node) -> String: return String(b.name).trim_prefix("PersonLink_")), kin,
 		"all of them are at court, below the orders")

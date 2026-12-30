@@ -37,7 +37,7 @@ func carry_out() -> void:
 	var closed := Msg.make("realm.reason.route_closed", {"kingdom": kingdom})
 	effects.append(Change.OfMetric.new("standing",
 		float(ForeignCourts.move(data, state, kingdom, int(data.bal("standing_trade_closed")), closed)), closed))
-	if state.characters.has(CrownLoans.GUILDMASTER):
+	if state.people.characters.has(CrownLoans.GUILDMASTER):
 		Character.edit_of(state, CrownLoans.GUILDMASTER).change_opinion(
 			int(data.bal("trade_close_opinion")), Msg.make("opinion.reason.trade_closed", {"kingdom": kingdom}), state.tick)
 

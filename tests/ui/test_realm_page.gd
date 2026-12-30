@@ -174,7 +174,7 @@ func test_the_kings_page_names_whom_he_holds() -> void:
 	watch_signals(p)
 	await _open(p, _own())
 	assert_null(p.find_child("Section_all_in_cells", true, false), "his cells are empty")
-	assert_eq(_state().characters[CORVIN].family_name, "")
+	assert_eq(_state().people.characters[CORVIN].family_name, "")
 	session.fixture(func(s: GameState) -> void:
 		for who: String in [CORVIN, EDGAR]:
 			EventEffects.apply("hold:%s:taken; leave_court:%s:taken" % [who, who], s, session.kernel.data)

@@ -193,7 +193,7 @@ func test_the_lean_year_goes_before_the_season() -> void:
 ## The council's lies under what its people say, and carries from one audience to the next.
 func test_the_council_is_heard_under_the_talk() -> void:
 	var root := await __on_court()
-	var id: String = session.kernel.state.characters.keys()[0]
+	var id: String = session.kernel.state.people.characters.keys()[0]
 	root._switch_to(GameShell.State.CONVERSATION)
 	(root.current_screen as ConversationScene).start([ConversationBeats.OfMinister.of(id, Msg.ok())] as Array[ConversationBeats.Beat], TickReport.new())
 	assert_eq(__step(root), "council")
@@ -231,7 +231,7 @@ func test_the_battle_is_heard_from_the_first_blows() -> void:
 	root.score().player().finished.emit()
 	__step(root, pieces[0].gap_s + 0.1)
 	assert_eq(root.score().player().stream.resource_path, pieces[1].file, "then the other")
-	var id: String = session.kernel.state.characters.keys()[0]
+	var id: String = session.kernel.state.people.characters.keys()[0]
 	root._switch_to(GameShell.State.CONVERSATION)
 	(root.current_screen as ConversationScene).start([ConversationBeats.OfMinister.of(id, Msg.ok())] as Array[ConversationBeats.Beat], TickReport.new())
 	assert_eq(__step(root), "council", "words are heard over it")

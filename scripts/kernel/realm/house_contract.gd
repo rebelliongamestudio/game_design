@@ -61,7 +61,7 @@ static func regards(repo: DataRepository, state: GameState, families: Array, mem
 	var with_all := standing_with_all(repo, state)
 	var out := {}
 	for family: String in families:
-		var opinion: int = state.characters[voices[family]].opinion if voices.has(family) else 0
+		var opinion: int = state.people.characters[voices[family]].opinion if voices.has(family) else 0
 		var memory := clampi(HouseBook.of(state, family).memory + memory_delta, -100, 100)
 		out[family] = clampi(opinion + memory + with_all, -100, 100)
 	return out

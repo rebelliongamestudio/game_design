@@ -12,7 +12,7 @@ const __HEARSAY := {"well": "letter.inquiry.said_well", "ill": "letter.inquiry.s
 static func _report(repo: DataRepository, state: GameState, findings: Inquiries.Findings) -> Missive:
 	var who := findings.who
 	var person := {"character": who}
-	var c: Character = state.characters[who]
+	var c: Character = state.people.characters[who]
 	var words := __KNOWN if findings.sure else __HEARSAY
 	var facts: Array[Missive.Fact] = [
 		__sentence("sureness", "letter.inquiry.sure" if findings.sure else "letter.inquiry.hearsay", person),

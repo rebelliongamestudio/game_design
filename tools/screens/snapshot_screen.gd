@@ -1301,8 +1301,8 @@ func _minister_beat(id: String) -> ConversationBeats.OfMinister:
 	var st := session.kernel.state
 	var texts: Array = []
 	var sugs: Array = []
-	if st != null and st.characters.has(id):
-		var pc: Character = st.characters[id]
+	if st != null and st.people.characters.has(id):
+		var pc: Character = st.people.characters[id]
 		# the stand-in raises the courtier's standing options, so the sheet
 		# shows its options and their costs even in a quiet month
 		var report: TickReport = session.kernel.current_report

@@ -33,11 +33,11 @@ func _why_not(side: Variant) -> String:
 
 
 func _opinion(who: String) -> int:
-	return state.characters[who].opinion
+	return state.people.characters[who].opinion
 
 
 func _said(who: String) -> String:
-	return Msg.key_of(state.characters[who].opinion_log[-1].reason)
+	return Msg.key_of(state.people.characters[who].opinion_log[-1].reason)
 
 
 ## A month's turn, as the debate sees it (TickEngine).

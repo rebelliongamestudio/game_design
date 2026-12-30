@@ -273,7 +273,7 @@ func __tour() -> void:
 	__root.battles.prisoner_panel.hide()
 	await __open("REPORTS", __root.battles.open_reports)
 	__root.battles.report_panel.hide()
-	await __open("RECORD", __root.battles.open_character_record.bind(String(state.characters.keys()[0])))
+	await __open("RECORD", __root.battles.open_character_record.bind(String(state.people.characters.keys()[0])))
 	__root.battles.dossier.hide()
 	await __open("RECRUIT", __root.open_recruitment)
 	__root.recruitment_panel().hide()

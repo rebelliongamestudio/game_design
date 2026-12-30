@@ -58,8 +58,8 @@ class Sides:
 	func _init(data: DataRepository, state: GameState, one: String, other: String) -> void:
 		var from := state.tick - int(data.bal("tie_sides_months"))
 		var least := int(data.bal("tie_sides_least"))
-		var others := __stances(state.characters[other])
-		var ones := __stances(state.characters[one])
+		var others := __stances(state.people.characters[other])
+		var ones := __stances(state.people.characters[one])
 		for decision: String in ones:
 			var facing: Array = others.get(decision, [])
 			for i in mini(facing.size(), (ones[decision] as Array).size()):
@@ -141,8 +141,8 @@ static func __may_form(data: DataRepository, state: GameState) -> Array[Pair]:
 static func __ministers(data: DataRepository, state: GameState, one: String, other: String) -> Pair:
 	if not __free(state, one, other):
 		return null
-	var a: Character = state.characters[one]
-	var b: Character = state.characters[other]
+	var a: Character = state.people.characters[one]
+	var b: Character = state.people.characters[other]
 	var apart := __apart(state, one, other)
 	var sides := Sides.new(data, state, one, other)
 	if __far(data, apart) and __ambitious(data, a) and __ambitious(data, b) \
@@ -163,8 +163,8 @@ static func __ministers(data: DataRepository, state: GameState, one: String, oth
 ## Whether `who`, without a seat, is a rival for the one `sits` has held for a while: both
 ## ambitious, far apart in their views, and `who` not much below them in the seat's own skill.
 static func __after_the_seat(data: DataRepository, state: GameState, who: String, sits: String, seat: String) -> bool:
-	var claimant: Character = state.characters[who]
-	var minister: Character = state.characters[sits]
+	var claimant: Character = state.people.characters[who]
+	var minister: Character = state.people.characters[sits]
 	var skill := data.seats[seat].primary_skill
 	return __ambitious(data, claimant) and __ambitious(data, minister) \
 		and int(claimant.skills[skill]) >= int(minister.skills[skill]) - int(data.bal("tie_rival_skill_below")) \
@@ -183,7 +183,7 @@ static func __without_a_seat(data: DataRepository, state: GameState) -> Array[St
 	var out: Array[String] = []
 	for who: String in known:
 		if FactionSystem.at_court(state, who):
-			var c: Character = state.characters[who]
+			var c: Character = state.people.characters[who]
 			if c.seat == "" and c.kingdom == realm and c.category != "player":
 				out.append(who)
 	out.sort()
@@ -216,4 +216,4 @@ static func __far(data: DataRepository, apart: float) -> bool:
 
 
 static func __apart(state: GameState, one: String, other: String) -> float:
-	return OpinionDrift.distance((state.characters[one] as Character).ideology, (state.characters[other] as Character).ideology)
+	return OpinionDrift.distance((state.people.characters[one] as Character).ideology, (state.people.characters[other] as Character).ideology)

@@ -89,14 +89,14 @@ static func __answer(repo: DataRepository, state: GameState, who: String, spymas
 
 ## How much he found out, 0..999: the roll, moved by his skill and by his own loyalty.
 static func __quality(repo: DataRepository, state: GameState, spymaster: String, roll: int) -> int:
-	var c: Character = state.characters[spymaster]
+	var c: Character = state.people.characters[spymaster]
 	return clampi(roll + __skill_worth(repo, c)
 		+ (int(c.attributes.get("loyalty", 0)) - int(repo.bal("inquiry_middling_loyalty"))) * int(repo.bal("inquiry_loyalty_step")), 0, 999)
 
 
 ## How likely the person is to hear of it, per mille: less for a Spymaster of skill.
 static func __chance_heard(repo: DataRepository, state: GameState, spymaster: String) -> int:
-	return int(repo.bal("inquiry_heard_chance")) - __skill_worth(repo, state.characters[spymaster])
+	return int(repo.bal("inquiry_heard_chance")) - __skill_worth(repo, state.people.characters[spymaster])
 
 
 static func __skill_worth(repo: DataRepository, c: Character) -> int:

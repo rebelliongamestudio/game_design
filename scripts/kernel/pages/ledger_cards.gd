@@ -166,7 +166,7 @@ static func thread_entry(repo: DataRepository, state: GameState, link: LedgerLin
 		if tie != null:
 			lines.append(Msg.make("ledger.card.tie_why", {"reason": tie.why()}))
 	if link.governor != "":
-		var c: Character = state.characters.get(link.governor)
+		var c: Character = state.people.characters.get(link.governor)
 		if c != null:
 			lines.append(Msg.make("ledger.card.governed_by", {"character": link.governor}))
 	var flow := _governed_flow(repo, link)

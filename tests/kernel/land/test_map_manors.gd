@@ -89,13 +89,13 @@ func _state(r: DataRepository) -> GameState:
 	steward.id = "steward"
 	steward.family_name = "Valorin"
 	steward.opinion = 40
-	s.characters["steward"] = steward
+	s.people.add_person("steward", steward)
 	s.people.council = {"steward": "steward"}
 	var cousin := Character.new()
 	cousin.id = "cousin"
 	cousin.family_name = "Valorin"
 	cousin.opinion = -80
-	s.characters["cousin"] = cousin
+	s.people.add_person("cousin", cousin)
 	return s
 
 func test_a_manor_is_named_and_placed_by_the_pack() -> void:
@@ -136,11 +136,11 @@ func test_a_houses_voice_is_its_councillor_then_any_member_then_nobody() -> void
 	s.people.council.clear()
 	assert_eq(HouseVoices.house_voice(r, s, "Valorin"), "steward", "then the first member of the roles table")
 	assert_eq(HouseVoices.house_opinion(r, s, "Valorin"), 40)
-	s.characters.erase("steward")
+	s.people.characters.erase("steward")
 	assert_eq(HouseVoices.house_opinion(r, s, "Valorin"), -80, "then the next member of the table")
 	r.roles = []
 	assert_eq(HouseVoices.house_voice(r, s, "Valorin"), "cousin", "then the first by id")
-	s.characters.erase("cousin")
+	s.people.characters.erase("cousin")
 	assert_eq(HouseVoices.house_voice(r, s, "Valorin"), "")
 	assert_eq(HouseVoices.house_opinion(r, s, "Valorin"), 0, "no voice: neutral")
 
@@ -208,10 +208,7 @@ func test_a_houses_manors_follow_every_change_they_depend_on() -> void:
 	assert_eq(MapManors.manors_of_house(r, s, "Valorin", "k"), [])
 	s.house_was = "Valorin"  # the crown was Valorin
 	assert_eq(MapManors.manors_of_house(r, s, "Rex"), [1, 2, 4])
-	var you := Character.new()
-	you.id = "you"
-	you.family_name = "Regis"
-	s.characters["you"] = you  # the player character's live name
+	s.family_name = "Regis"
 	assert_eq(MapManors.manors_of_house(r, s, "Regis"), [1, 4])
 	var got := MapManors.manors_of_house(r, s, "Regis")
 	got.append(99)
@@ -224,11 +221,8 @@ func test_a_renamed_royal_house_keeps_its_manors() -> void:
 	assert_eq(MapManors.owner_of(r, s, 1), "Rex", "bound to Valorin, which the crown was")
 	assert_true(MapManors.is_crowns(r, s, 1))
 	assert_eq(MapManors.owner_of(r, s, 4), "Wick", "another house is untouched")
-	var you := Character.new()
-	you.id = "you"
-	you.family_name = "Regis"
-	s.characters["you"] = you
-	assert_eq(MapManors.crown(s), "Regis", "the player character's live name wins")
+	s.family_name = "Regis"
+	assert_eq(MapManors.crown(s), "Regis")
 
 ## Province p: 3 000 country folk split by weight (both 80 -> 1 500 each),
 ## 1 000 townsfolk to the one burg cell. The manors sum EXACTLY to the

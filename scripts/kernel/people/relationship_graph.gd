@@ -69,6 +69,6 @@ static func strongest(state: GameState, id: String, cap: int) -> Array[Tie]:
 	for tie in ties:
 		if out.size() >= cap:
 			break
-		if state.characters.has(tie.to if tie.from == id else tie.from):
+		if state.people.characters.has(tie.to if tie.from == id else tie.from):
 			out.append(tie)
 	return out

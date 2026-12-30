@@ -90,8 +90,7 @@ func test_a_renamed_crown_is_known_to_the_pack_by_its_old_name() -> void:
 	assert_eq(k.land.pack_name_of(old), old)
 	__edit(func(s: GameState) -> void:
 		s.house_was = old
-		s.family_name = "Aurel"
-		Character.edit_of(s, "you").family_name = "Aurel")
+		s.family_name = "Aurel")
 	assert_eq(k.land.crown(), "Aurel")
 	assert_eq(k.land.pack_name_of("Aurel"), old)
 	assert_eq(k.land.pack_name_of("Nobody"), "Nobody")

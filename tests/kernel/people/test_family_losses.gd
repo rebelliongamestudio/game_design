@@ -24,7 +24,7 @@ func _member(id: String, family: String, kingdom: String) -> void:
 	c.family_name = family
 	c.kingdom = kingdom
 	c.opinion = 10
-	state.characters[id] = c
+	state.people.add_person(id, c)
 
 func _cohort(id: String, identity: String, family: String, person: String) -> void:
 	var c := {"id": id, "unit_code": "u", "identity": identity, "family_name": family, "fit": 5, "wounded": 0,
@@ -38,13 +38,13 @@ func _loss(cohort: String, from := "fit", to := "dead", n := 1) -> Array[MenMove
 
 func test_cadre_death_moves_opinion_with_reason() -> void:
 	var rows := FamilyLosses.consume(repo, state, "L1", _loss("noble_h"), CTX).rows
-	assert_eq((state.characters["h1"] as Character).opinion, 8)
+	assert_eq((state.people.characters["h1"] as Character).opinion, 8)
 	assert_eq(rows.size(), 1)
 	assert_eq(rows[0].delta, -2)
 	var said := Words.text(NameAnswers.of(repo, state), rows[0].reason)
 	assert_true(said.contains("Harrow Ford") and said.contains("hold the bridge"), said)
 	assert_true(said.contains("lost 1 noble of its following, killed"), said)
-	assert_eq((state.characters["h1"] as Character).opinion_log[-1].reason, rows[0].reason)
+	assert_eq((state.people.characters["h1"] as Character).opinion_log[-1].reason, rows[0].reason)
 
 func test_replay_and_roundtrip_apply_once() -> void:
 	var first := FamilyLosses.consume(repo, state, "L1", _loss("noble_h"), CTX)
@@ -52,17 +52,17 @@ func test_replay_and_roundtrip_apply_once() -> void:
 	assert_eq(first.rows.size(), 1)
 	assert_true(again.is_ok())
 	assert_eq(again.rows.size(), 0, "charged before")
-	assert_eq((state.characters["h1"] as Character).opinion, 8)
+	assert_eq((state.people.characters["h1"] as Character).opinion, 8)
 	var saved := SuiteData.reloaded(state)
 	var third := FamilyLosses.consume(repo, saved, "L1", _loss("noble_h"), CTX)
 	assert_true(third.is_ok())
 	assert_eq(third.rows.size(), 0)
-	assert_eq((saved.characters["h1"] as Character).opinion, 8)
+	assert_eq((saved.people.characters["h1"] as Character).opinion, 8)
 
 func test_commoner_and_wounded_do_nothing() -> void:
 	assert_eq(FamilyLosses.consume(repo, state, "L2", _loss("commoner_h"), CTX).rows.size(), 0)
 	assert_eq(FamilyLosses.consume(repo, state, "L3", _loss("noble_h", "fit", "wounded"), CTX).rows.size(), 0)
-	assert_eq((state.characters["h1"] as Character).opinion, 10)
+	assert_eq((state.people.characters["h1"] as Character).opinion, 10)
 
 func test_every_family_member_in_id_order_scaled_by_count() -> void:
 	_member("h0", "Harrow", realm)
@@ -70,14 +70,14 @@ func test_every_family_member_in_id_order_scaled_by_count() -> void:
 	var rows := FamilyLosses.consume(repo, state, "L4", _loss("noble_h", "fit", "dead", 2), CTX).rows
 	assert_eq(rows.size(), 2)
 	assert_eq(rows[0].person, "h0")
-	assert_eq((state.characters["h0"] as Character).opinion, 6)
-	assert_eq((state.characters["h1"] as Character).opinion, 6)
-	assert_eq((state.characters["foe"] as Character).opinion, 10)
+	assert_eq((state.people.characters["h0"] as Character).opinion, 6)
+	assert_eq((state.people.characters["h1"] as Character).opinion, 6)
+	assert_eq((state.people.characters["foe"] as Character).opinion, 10)
 
 func test_named_captured_uses_its_own_key() -> void:
 	_cohort("lord", "noble", "Harrow", "h1")
 	FamilyLosses.consume(repo, state, "L5", _loss("lord", "fit", "captured_current"), CTX)
-	assert_eq((state.characters["h1"] as Character).opinion, 8)
+	assert_eq((state.people.characters["h1"] as Character).opinion, 8)
 
 func test_same_id_different_request_errors_and_changes_nothing() -> void:
 	FamilyLosses.consume(repo, state, "L1", _loss("noble_h"), CTX)

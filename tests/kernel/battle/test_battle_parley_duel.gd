@@ -53,7 +53,7 @@ func _cohort(f: Dictionary, code: String) -> MilitaryCohort:
 
 
 func _opinion(f: Dictionary, id: String) -> int:
-	return (f.state.characters[id] as Character).opinion
+	return (f.state.people.characters[id] as Character).opinion
 
 
 func test_offer_blocks_once_and_survives_a_save() -> void:
@@ -91,7 +91,7 @@ func test_a_fight_takes_exactly_two_draws_and_replays() -> void:
 	var w := expect.randi_range(0, 999)
 	var roll := expect.randi_range(0, 999)
 	var fate := "unhorsed" if roll < 400 else "wounded" if roll < 750 else "captured" if roll < 900 else "killed"
-	var odds := BattleParley.odds_permille(f.repo, f.state.characters[f.crown[0]], f.state.characters[f.foe])
+	var odds := BattleParley.odds_permille(f.repo, f.state.people.characters[f.crown[0]], f.state.people.characters[f.foe])
 	var result := BattleParley.choose(f.repo, f.state, token, "champion:" + String(f.crown[0]))
 	assert_eq(result.status, "accepted")
 	var duel := result.duel
@@ -129,14 +129,14 @@ func test_the_winner_gains_morale_and_prestige() -> void:
 	var crown_code := String(f.battle.def.units[0])
 	var foe_code := String(f.battle.att.units[0])
 	Regiment.edit_of(f.state, crown_code).morale = 95
-	var prestige := int((f.state.characters[f.crown[0]] as Character).attributes.get("prestige", 50))
+	var prestige := int((f.state.people.characters[f.crown[0]] as Character).attributes.get("prestige", 50))
 	var token := String(BattleParley.offer(f.repo, f.state, int(f.battle["id"])).decision.token)
 	var duel := BattleParley.choose(f.repo, f.state, token, "champion:" + String(f.crown[0])).duel
 	assert_eq(duel.winner, "def")
 	assert_eq(duel.fate, "unhorsed")
 	assert_eq(f.state.regiments[crown_code].morale, 100, "held at 100")
 	assert_eq(f.state.foes[foe_code].morale, 60)
-	assert_eq(int((f.state.characters[f.crown[0]] as Character).attributes["prestige"]), prestige + 8)
+	assert_eq(int((f.state.people.characters[f.crown[0]] as Character).attributes["prestige"]), prestige + 8)
 	var kinds: Array = duel.effects.map(func(e: BattleRite.Moved) -> String: return "%s %s %d" % [e.kind, e.who, int(e.delta)])
 	assert_has(kinds, "morale %s 5" % crown_code)
 	assert_has(kinds, "morale %s -10" % foe_code)
@@ -172,7 +172,7 @@ func test_killed_noble_costs_his_house() -> void:
 	var code := String(f.battle.def.units[0])
 	var cohort_id := (f.state.military_rosters[code] as UnitRoster).commander_cohort_id
 	var before := {}
-	for id: String in f.state.characters:
+	for id: String in f.state.people.characters:
 		before[id] = _opinion(f, id)
 	var token := String(BattleParley.offer(f.repo, f.state, int(f.battle["id"])).decision.token)
 	var shown := BattleParley._fall_price(f.repo, f.state, f.battle, String(f.crown[0]))
@@ -185,7 +185,7 @@ func test_killed_noble_costs_his_house() -> void:
 	assert_has(f.battle.book.family_loss_ids, token + ":family")
 	var kin := {}
 	for row in rows:
-		assert_eq(row.family, (f.state.characters[f.crown[0]] as Character).family_name)
+		assert_eq(row.family, (f.state.people.characters[f.crown[0]] as Character).family_name)
 		assert_eq(row.reason.params.order, Msg.make("battle.duel.order"))
 		kin[row.person] = int(kin.get(row.person, 0)) + row.delta
 	# the king chose him: each of his kin takes it a little worse
@@ -301,7 +301,7 @@ func test_refusal_costs_legitimacy_and_bold_councillors() -> void:
 		assert_eq(float(f.state.metrics.legitimacy), before - 1 - tier, "tier %d" % tier)
 		assert_eq(f.state.regiments[code].morale, morale - 5)
 		for id: String in opinions:
-			var bold := int((f.state.characters[id] as Character).attributes.get("boldness", 50)) >= 60
+			var bold := int((f.state.people.characters[id] as Character).attributes.get("boldness", 50)) >= 60
 			assert_eq(_opinion(f, id), int(opinions[id]) - (3 if bold else 0), id)
 		assert_eq(f.state.rng.to_dict(), rng, "a refusal draws nothing")
 
@@ -333,8 +333,8 @@ func test_sent_to_lose_is_remembered() -> void:
 	var strong := String(f.crown[1])
 	_arm(f.state, weak, 0, 50)
 	_arm(f.state, strong, 10, 50)
-	assert_eq(BattleParley.odds_permille(f.repo, f.state.characters[weak], f.state.characters[f.foe]), 250)
-	assert_eq(BattleParley.odds_permille(f.repo, f.state.characters[strong], f.state.characters[f.foe]), 500)
+	assert_eq(BattleParley.odds_permille(f.repo, f.state.people.characters[weak], f.state.people.characters[f.foe]), 250)
+	assert_eq(BattleParley.odds_permille(f.repo, f.state.people.characters[strong], f.state.people.characters[f.foe]), 500)
 	var before := _opinion(f, weak)
 	var token := String(BattleParley.offer(f.repo, f.state, int(f.battle["id"])).decision.token)
 	var duel := BattleParley.choose(f.repo, f.state, token, "champion:" + weak).duel

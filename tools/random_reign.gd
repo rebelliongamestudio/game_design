@@ -402,7 +402,7 @@ func __capture(state: GameState, random: RandomOrders, day: int) -> void:
 static func __can_be_taken(state: GameState, c: MilitaryCohort, identity: String) -> bool:
 	if identity != "commander":
 		return c.fit >= 40 and c.identity == identity
-	return c.has_person() and c.fit == 1 and state.characters[c.person_id].category != "player"
+	return c.has_person() and c.fit == 1 and state.people.characters[c.person_id].category != "player"
 
 
 ## Prints what the state breaks now and did not at the last look.

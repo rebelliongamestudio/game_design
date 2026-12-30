@@ -46,9 +46,9 @@ static func _corroboration(state: GameState, listener: String, speaker: String, 
 	return net
 
 static func _trait_modifier(data: DataRepository, state: GameState, listener: String) -> float:
-	if not state.characters.has(listener):
+	if not state.people.characters.has(listener):
 		return 0.0
-	var c: Character = state.characters[listener]
+	var c: Character = state.people.characters[listener]
 	var mod := 0.0
 	if "paranoid" in c.traits:
 		mod += data.bal("belief_trait_paranoid")

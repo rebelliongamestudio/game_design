@@ -73,7 +73,7 @@ func test_a_part_takes_its_officer_from_its_own_nobles() -> void:
 		SECOND: {"nobles:living:v2:1": 3, "commoners:living:v2:1": 496, his: 1}})
 	assert_eq(host.officers, {CODE: officer, SECOND: spare})
 	assert_eq([host.people[his].person_id, host.people[his].identity, host.people[his].family_name],
-		[spare, "noble", (state.characters[spare] as Character).family_name])
+		[spare, "noble", (state.people.characters[spare] as Character).family_name])
 
 
 func test_a_part_without_nobles_makes_a_commoners_place_his() -> void:

@@ -20,8 +20,8 @@ func before_each() -> void:
 
 
 func test_a_person_is_called_as_the_reign_has_them() -> void:
-	for id: String in state.characters:
-		assert_eq(names.person(id), (state.characters[id] as Character).display_name, id)
+	for id: String in state.people.characters:
+		assert_eq(names.person(id), (state.people.characters[id] as Character).display_name, id)
 	assert_eq(names.person("nobody"), "")
 	assert_eq(Words.person_name(names, "nobody"), "nobody", "the id for one neither holds")
 	Character.edit_of(state, "char_steward").display_name = "Somebody Else"

@@ -25,7 +25,7 @@ func before_each() -> void:
 	c.family_name = "Harrow"
 	c.kingdom = realm
 	c.opinion = 10
-	state.characters["h1"] = c
+	state.people.add_person("h1", c)
 
 func _add_unit(code: String, kingdom: String, count: int, identity: String) -> void:
 	state.army_roster[code] = Unit.from_row({"regiment_code": code, "kingdom_code": kingdom, "is_naval": "0"})
@@ -42,7 +42,7 @@ func _capture(id: String, cohort: String = "source") -> PrisonerSystem.Captured:
 
 func test_noble_cadre_capture_moves_opinion_once() -> void:
 	assert_true(_capture("c1").is_ok())
-	assert_eq((state.characters["h1"] as Character).opinion, 7)
+	assert_eq((state.people.characters["h1"] as Character).opinion, 7)
 	var rows: Array[BattleRecord.Grief] = state.battle.battles[0].book.family_changes
 	assert_eq(rows.size(), 1)
 	var reason := Words.text(NameAnswers.of(repo, state), rows[0].reason)
@@ -53,12 +53,12 @@ func test_replay_changes_nothing() -> void:
 	_capture("c1")
 	var rows := StateRecord.save_list(state.battle.battles[0].book.family_changes)
 	assert_true(_capture("c1").is_ok())
-	assert_eq((state.characters["h1"] as Character).opinion, 7)
+	assert_eq((state.people.characters["h1"] as Character).opinion, 7)
 	assert_eq(StateRecord.save_list(state.battle.battles[0].book.family_changes), rows)
 
 func test_commoner_capture_records_no_row() -> void:
 	_add_unit("plain", realm, 3, "commoner")
 	state.battle.battles[0].def.units.assign(["plain"])
 	assert_true(_capture("c2", "plain").is_ok())
-	assert_eq((state.characters["h1"] as Character).opinion, 10)
+	assert_eq((state.people.characters["h1"] as Character).opinion, 10)
 	assert_eq(state.battle.battles[0].book.family_changes.size(), 0)

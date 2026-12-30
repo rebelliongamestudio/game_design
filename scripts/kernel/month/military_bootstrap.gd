@@ -134,7 +134,7 @@ static func _plan(repo: DataRepository, state: GameState) -> Plan:
 			return Plan.none(Msg.diag("military_bootstrap.no_eligible_unassigned_commander", {"detail": code}))
 		assigned[person] = true
 		plan.appointments[code] = person
-		var family := (state.characters[person] as Character).family_name
+		var family := (state.people.characters[person] as Character).family_name
 		var nobles := MilitaryRoster.apportion(weights, composition.nobles())
 		var officer_placed := false
 		for i: int in origins.places.size():
@@ -224,7 +224,7 @@ static func __ledger_error(repo: DataRepository, state: GameState) -> Variant:
 			return Msg.diag("military_bootstrap.personnel_conservation_failed", {"detail": id})
 		var person := cohort.person_id
 		if person != "":
-			if total != 1 or not state.characters.has(person) or cohort.identity != "noble":
+			if total != 1 or not state.people.characters.has(person) or cohort.identity != "noble":
 				return Msg.diag("military_bootstrap.invalid_named_personnel_record", {"detail": id})
 			if cohort.released != 1:
 				if named.has(person):

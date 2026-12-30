@@ -50,7 +50,7 @@ func test_a_save_keeps_the_houses() -> void:
 func test_a_renamed_royal_house_owes_nothing() -> void:
 	var was := MapManors.crown(s)
 	s.house_was = was
-	Character.edit_of(s, "you").family_name = "Newname"
+	s.family_name = "Newname"
 	var all := HouseContract.houses(data, s)
 	assert_false(was in all)
 	assert_false("Newname" in all)
@@ -403,8 +403,8 @@ func test_a_family_with_two_councillors_has_the_first_seat_speak_both_ways() -> 
 	var b := Character.new()
 	b.id = "aa_b"
 	b.family_name = "Harrow"
-	s.characters["zz_a"] = a
-	s.characters["aa_b"] = b
+	s.people.add_person("zz_a", a)
+	s.people.add_person("aa_b", b)
 	s.people.fill_seat(seats[1], "aa_b")
 	s.people.fill_seat(seats[0], "zz_a")
 	assert_eq(HouseVoices.house_voice(data, s, "Harrow"), "zz_a", "the first seat of the table")
@@ -423,7 +423,7 @@ func test_a_councillor_appointed_later_speaks_for_his_house_at_once() -> void:
 	c.id = "zz_new"
 	c.family_name = silent
 	c.opinion = -100
-	s.characters["zz_new"] = c
+	s.people.add_person("zz_new", c)
 	s.people.fill_seat(data.seats.keys()[0], "zz_new")
 	assert_eq(HouseContract.regard(data, s, silent), -100)
 	var m := RealmEconomy.purses(data, s).houses[silent]

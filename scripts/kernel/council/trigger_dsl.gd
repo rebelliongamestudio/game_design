@@ -83,7 +83,7 @@ static func __clause(c: String, state: GameState, data: DataRepository, figures:
 		var ids: Array = present.keys()
 		ids.sort()
 		for id: String in ids:
-			var person: Character = state.characters.get(id) as Character
+			var person: Character = state.people.characters.get(id) as Character
 			if person != null and t in person.traits:
 				return true
 		return false
@@ -99,7 +99,7 @@ static func __clause(c: String, state: GameState, data: DataRepository, figures:
 		var who := __resolve(String(parts[0]), state)
 		if who == "":
 			return false
-		return String(parts[1]) in state.characters[who].traits
+		return String(parts[1]) in state.people.characters[who].traits
 	if c.begins_with("seat_filled="):
 		return state.people.council.has(c.substr(12))
 	if c.begins_with("holds="):
@@ -108,14 +108,14 @@ static func __clause(c: String, state: GameState, data: DataRepository, figures:
 		return state.people.council.get(c.substr(6).get_slice(":", 0), "") == c.get_slice(":", 1)
 	if c.begins_with("held="):
 		# held=<character id>: the crown holds that person, in a cell or at court
-		var prisoner: Character = state.characters.get(c.substr(5))
+		var prisoner: Character = state.people.characters.get(c.substr(5))
 		return prisoner != null and prisoner.is_held()
 	if c.begins_with("opinion>="):
 		# opinion>=<seat or character id>:<n> — what that person thinks of the
 		# king; false for an empty seat
 		var asks := c.substr(9).split(":")
 		var whose := __resolve(asks[0], state)
-		return asks.size() == 2 and whose != "" and state.characters[whose].opinion >= int(asks[1])
+		return asks.size() == 2 and whose != "" and state.people.characters[whose].opinion >= int(asks[1])
 	if c.begins_with("promises_kept="):
 		# promises_kept=<seat or character id> — the king has broken no promise to
 		# that person; one that is not due yet breaks nothing
@@ -288,7 +288,7 @@ static func __clause(c: String, state: GameState, data: DataRepository, figures:
 ## A seat code or a character id, resolved the same way EventEffects resolves
 ## an opinion op's target — one rule for who a row means.
 static func __resolve(key: String, state: GameState) -> String:
-	if state.characters.has(key):
+	if state.people.characters.has(key):
 		return key
 	if state.people.council.has(key):
 		return String(state.people.council[key])

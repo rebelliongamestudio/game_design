@@ -31,7 +31,7 @@ static func _release(repo: DataRepository, state: GameState, faction: String) ->
 	if state.realm.revolt != null and state.realm.revolt.faction == faction:
 		return
 	for kin in repo.revolt_kin:
-		if kin.faction_id == faction and state.characters.has(kin.person) and (state.characters[kin.person] as Character).is_held():
+		if kin.faction_id == faction and state.people.characters.has(kin.person) and (state.people.characters[kin.person] as Character).is_held():
 			Character.edit_of(state, kin.person).hold(false)
 			MissiveLog.add(repo, state, RealmLetters.kin_let_go(repo, state, faction, kin.person))
 
@@ -46,8 +46,8 @@ static func __waits(repo: DataRepository, state: GameState) -> bool:
 
 static func __holds_one(repo: DataRepository, state: GameState) -> bool:
 	return repo.revolt_kin.any(func(kin: RevoltKin) -> bool:
-		return kin.faction_id == state.realm.revolt.faction and state.characters.has(kin.person) \
-			and (state.characters[kin.person] as Character).is_held())
+		return kin.faction_id == state.realm.revolt.faction and state.people.characters.has(kin.person) \
+			and (state.people.characters[kin.person] as Character).is_held())
 
 
 ## The day until which the host waits for somebody the king holds.

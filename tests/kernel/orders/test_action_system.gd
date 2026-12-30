@@ -44,7 +44,7 @@ func test_reward_changes_opinion_with_reason() -> void:
 	var target: String = s.people.council["marshal"]
 	var gold_before: float = s.metrics["treasury"]
 	sys.execute(ActionRequest.make("CHARACTER_REWARD", {"mode": "gold"}, target), s)
-	var c: Character = s.characters[target]
+	var c: Character = s.people.characters[target]
 	assert_gt(c.opinion, 10)
 	assert_eq(c.opinion_log[-1].reason, Msg.make("opinion.reason.rewarded"))
 	assert_lt(s.metrics["treasury"], gold_before)
@@ -60,9 +60,9 @@ func test_bad_params_rejected() -> void:
 ## The tithe is a value of the church law: its drift is -6 for Odo, and the law's own cost op (laws.csv cost_ops, charged on
 ## every decree) costs him one more.
 func test_execute_applies_ideology_drift() -> void:
-	var odo_before: int = s.characters["char_chaplain"].opinion
+	var odo_before: int = s.people.characters["char_chaplain"].opinion
 	var out := sys.execute(ActionRequest.make("LAW_SET", {"law": "church_policy", "value": "tithe"}), s)
-	assert_eq(s.characters["char_chaplain"].opinion, odo_before - 6 - 1)
+	assert_eq(s.people.characters["char_chaplain"].opinion, odo_before - 6 - 1)
 	assert_gt(out.drift.size(), 0)
 	var odo_drift := 0
 	for d in out.drift:
@@ -70,7 +70,7 @@ func test_execute_applies_ideology_drift() -> void:
 			odo_drift = int(d.delta)
 	assert_eq(odo_drift, -6)
 	assert_string_contains(
-		Words.text(NameAnswers.of(data, s), s.characters["char_chaplain"].opinion_log[-1].reason), "opposes, orthodoxy")
+		Words.text(NameAnswers.of(data, s), s.people.characters["char_chaplain"].opinion_log[-1].reason), "opposes, orthodoxy")
 
 ## --- Manors (MANOR_SYSTEM.md §5) ------------------------------------------
 
@@ -135,9 +135,9 @@ func test_buying_moves_the_manor_pays_the_house_and_warms_it() -> void:
 	var before: float = s.metrics["lord_gold"]
 	var treasury_before: float = s.metrics["treasury"]
 	var opinions: Dictionary = {}
-	for id in s.characters:
-		if (s.characters[id] as Character).family_name == seller:
-			opinions[id] = (s.characters[id] as Character).opinion
+	for id in s.people.characters:
+		if (s.people.characters[id] as Character).family_name == seller:
+			opinions[id] = (s.people.characters[id] as Character).opinion
 	# By label, in any case: the way a typed order names it.
 	var req := ActionRequest.make("MANOR_BUY", {"manor": ManorPlace.label_of(data, cell).to_upper()})
 	assert_eq(sys.validate(req, s), Msg.ok())
@@ -149,7 +149,7 @@ func test_buying_moves_the_manor_pays_the_house_and_warms_it() -> void:
 	assert_eq(s.country.manor_log.size(), 1)
 	assert_string_contains(Words.text(NameAnswers.of(data, s), s.country.manor_log[0].reason), "bought from House " + seller)
 	for id in opinions:
-		assert_eq((s.characters[id] as Character).opinion,
+		assert_eq((s.people.characters[id] as Character).opinion,
 			clampi(int(opinions[id]) + int(data.bal("manor_trade_goodwill")), -100, 100),
 			"%s of House %s warms to the crown" % [id, seller])
 	assert_eq(out.under("manor").size(), 1, "the ledger line names the manor")
@@ -212,16 +212,16 @@ func test_seizing_is_gated_and_costs_legitimacy_unrest_and_the_houses_regard() -
 	var unrest: float = s.metrics["unrest"]
 	var treasury: float = s.metrics["treasury"]
 	var opinions: Dictionary = {}
-	for id in s.characters:
-		if (s.characters[id] as Character).family_name == victim:
-			opinions[id] = (s.characters[id] as Character).opinion
+	for id in s.people.characters:
+		if (s.people.characters[id] as Character).family_name == victim:
+			opinions[id] = (s.people.characters[id] as Character).opinion
 	sys.execute(req, s)
 	assert_true(MapManors.is_crowns(data, s, cell))
 	assert_almost_eq(s.metrics["legitimacy"], legitimacy - data.bal("manor_seize_legitimacy"), 0.001)
 	assert_almost_eq(s.metrics["unrest"], unrest + data.bal("manor_seize_unrest"), 0.001)
 	assert_almost_eq(s.metrics["treasury"], treasury - 10.0, 0.001, "the men-at-arms are paid (always)")
 	for id in opinions:
-		assert_eq((s.characters[id] as Character).opinion,
+		assert_eq((s.people.characters[id] as Character).opinion,
 			clampi(int(opinions[id]) - int(data.bal("manor_seize_outrage")), -100, 100))
 	assert_string_contains(Words.text(NameAnswers.of(data, s), s.country.manor_log[0].reason), "seized by force")
 	assert_eq(Msg.key_of(sys.validate(req, s)), "order.refused.cooldown")

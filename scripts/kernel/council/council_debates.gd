@@ -48,13 +48,13 @@ static func _clash(data: DataRepository, state: GameState, sig: Dictionary, drif
 	var found: CouncilDebate = null
 	var widest := data.bal("debate_distance")
 	var hot := drift.filter(func(moved: Change.OfOpinion) -> bool:
-		return int((state.characters[moved.character_id] as Character).attributes["temper"]) >= int(data.bal("debate_temper")))
+		return int((state.people.characters[moved.character_id] as Character).attributes["temper"]) >= int(data.bal("debate_temper")))
 	for one: Change.OfOpinion in hot:
 		for two: Change.OfOpinion in hot:
 			if one.delta <= 0.0 or two.delta >= 0.0:
 				continue
-			var ones: Dictionary = (state.characters[one.character_id] as Character).ideology
-			var twos: Dictionary = (state.characters[two.character_id] as Character).ideology
+			var ones: Dictionary = (state.people.characters[one.character_id] as Character).ideology
+			var twos: Dictionary = (state.people.characters[two.character_id] as Character).ideology
 			var axis := OpinionDrift.dominant_axis(sig, ones)
 			if axis != OpinionDrift.dominant_axis(sig, twos) or absf(float(sig[axis])) < data.bal("debate_weight"):
 				continue

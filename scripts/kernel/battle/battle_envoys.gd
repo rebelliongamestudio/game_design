@@ -67,7 +67,7 @@ static func __may_go_home(repo: DataRepository, state: GameState, hosts: Array[S
 ## it him today), else its ablest officer; "" for none.
 static func speaker(repo: DataRepository, state: GameState, battle: Battle, side: String) -> String:
 	var person := battle.side(side).commander
-	return person if state.characters.has(person) and BattleParley.unit_of(state, battle, side, person) != "" \
+	return person if state.people.characters.has(person) and BattleParley.unit_of(state, battle, side, person) != "" \
 		else BattleCommand._select(state, BattleParley.champions(repo, state, battle, side), "")
 
 
@@ -113,7 +113,7 @@ static func __reluctance(repo: DataRepository, state: GameState, battle: Battle,
 	for host: String in hosts:
 		var least := ArmyStores.least_days(repo, state, host)
 		days = least if days < 0 else mini(days, least)
-	var chief: Character = state.characters.get(speaker(repo, state, battle, foe)) as Character
+	var chief: Character = state.people.characters.get(speaker(repo, state, battle, foe)) as Character
 	var boldness := 50 if chief == null else int(chief.attributes.get("boldness", 50))
 	var temper := 50 if chief == null else int(chief.attributes.get("temper", 50))
 	return 500 - odds + int(repo.bal("envoys_per_morale")) * (int(repo.bal("envoys_morale_even")) - morale) \
@@ -125,7 +125,7 @@ static func __reluctance(repo: DataRepository, state: GameState, battle: Battle,
 static func __greed(repo: DataRepository, state: GameState, battle: Battle, hosts: Array[String]) -> int:
 	var out := EnemyHost.doctrine_of(repo, state, __leading_host(repo, state, hosts)).greed_permille
 	var foe := BattleParley.other_side(BattleParley.crown_side(state, battle))
-	var chief: Character = state.characters.get(speaker(repo, state, battle, foe)) as Character
+	var chief: Character = state.people.characters.get(speaker(repo, state, battle, foe)) as Character
 	if chief != null:
 		for code: String in __GRASPING:
 			if code in chief.traits:

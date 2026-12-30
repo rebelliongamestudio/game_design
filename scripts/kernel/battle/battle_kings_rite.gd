@@ -43,7 +43,7 @@ static func _may_be_raised(repo: DataRepository, state: GameState, battle: Battl
 	var crown := BattleParley.crown_side(state, battle)
 	var performer := BattleEnvoys.speaker(repo, state, battle, crown)
 	return BattleParley.champions(repo, state, battle, crown).filter(
-		func(id: String) -> bool: return id != performer and not (state.characters[id] as Character).is_banneret())
+		func(id: String) -> bool: return id != performer and not (state.people.characters[id] as Character).is_banneret())
 
 
 ## Msg.ok() when `man` may be raised to banneret, else why not.
@@ -66,9 +66,9 @@ static func strike_refusal(repo: DataRepository, state: GameState, battle: Battl
 ## The other noble commanders on the field who mind that `man` is raised: those of as much
 ## prestige as he has, or more, and not of his house.
 static func slighted(repo: DataRepository, state: GameState, battle: Battle, man: String) -> Array[String]:
-	var raised: Character = state.characters[man]
+	var raised: Character = state.people.characters[man]
 	return BattleParley.champions(repo, state, battle, BattleParley.crown_side(state, battle)).filter(func(id: String) -> bool:
-		var other: Character = state.characters[id]
+		var other: Character = state.people.characters[id]
 		return id != man and other.family_name != raised.family_name \
 			and int(other.attributes.get("prestige", 50)) >= int(raised.attributes.get("prestige", 50)))
 

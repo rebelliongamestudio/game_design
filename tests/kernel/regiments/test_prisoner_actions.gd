@@ -132,12 +132,12 @@ func test_a_house_thinks_of_the_terms() -> void:
 	kin.id = "kin"
 	kin.family_name = "Ardmoor"
 	kin.kingdom = buyer
-	state.characters["kin"] = kin
+	state.people.add_person("kin", kin)
 	var proposal := _release()
 	assert_true(_act("PRISONER_PROPOSE", proposal).ok)
 	var before := kin.opinion
 	assert_true(_act("PRISONER_SETTLE", {"proposal_id": proposal.id}).ok)
 	assert_eq(PrisonerProposal.find(state, proposal.id).status, "fulfilled")
-	var after := state.characters["kin"].opinion   # read again: the settlement writes a record of its own
+	var after := state.people.characters["kin"].opinion   # read again: the settlement writes a record of its own
 	assert_eq(after - before, repo.prisoner_terms["release"].family_opinion)
 	assert_ne(after, before)

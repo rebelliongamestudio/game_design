@@ -105,7 +105,7 @@ func test_a_loan_repaid_on_time_and_a_loan_defaulted() -> void:
 
 	while k.state.tick < REPAY_IN:
 		_day(k)
-	var guildmaster: Character = k.state.characters[CrownLoans.GUILDMASTER]
+	var guildmaster: Character = k.state.people.characters[CrownLoans.GUILDMASTER]
 	var opinion := guildmaster.opinion
 	var out: OrderOutcome = _run(k, &"try_execute", [ActionRequest.make("LOAN_REPAY", {"loan": guild_loan})])
 	assert_eq(out.error, Msg.ok())

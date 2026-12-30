@@ -86,7 +86,7 @@ static func champions(repo: DataRepository, state: GameState, battle: Battle, si
 	var out: Array[String] = []
 	for code: String in battle.side(side).units:
 		var person := UnitRoster.commander_of(state, code)
-		if person == "" or person == "you" or out.has(person) or not state.characters.get(person) is Character:
+		if person == "" or person == "you" or out.has(person) or not state.people.characters.get(person) is Character:
 			continue
 		if ServiceTerms.of(repo, state, code).may_send_a_champion() and MilitaryCommanders.eligible_for_unit(repo, state, code, person):
 			out.append(person)
@@ -109,11 +109,11 @@ static func __stat(d: Dictionary, key: String) -> int:
 
 ## The champion of `side` with the best odds against `foe`, ties by id; "" for none.
 static func __best_against(repo: DataRepository, state: GameState, battle: Battle, side: String, foe: String) -> String:
-	var against: Character = state.characters.get(foe) as Character
+	var against: Character = state.people.characters.get(foe) as Character
 	var best := ""
 	var best_odds := -1
 	for id: String in champions(repo, state, battle, side):
-		var odds := odds_permille(repo, state.characters[id], against)
+		var odds := odds_permille(repo, state.people.characters[id], against)
 		if odds > best_odds:
 			best = id
 			best_odds = odds
@@ -135,11 +135,11 @@ static func _calls(repo: DataRepository, state: GameState, battle: Battle, side:
 	if foe == "":
 		return ""
 	var mine := __best_against(repo, state, battle, side, foe)
-	if mine == "" or odds_permille(repo, state.characters[mine], state.characters[foe]) < int(repo.bal("duel_call_odds_permille")):
+	if mine == "" or odds_permille(repo, state.people.characters[mine], state.people.characters[foe]) < int(repo.bal("duel_call_odds_permille")):
 		return ""
-	var chief: Character = state.characters.get((battle.side(side).commander if battle.side(side).commander != "" else mine)) as Character
+	var chief: Character = state.people.characters.get((battle.side(side).commander if battle.side(side).commander != "" else mine)) as Character
 	if chief == null:
-		chief = state.characters[mine]
+		chief = state.people.characters[mine]
 	return mine if __stat(chief.attributes, "boldness") + __stat(chief.attributes, "temper") >= int(repo.bal("duel_call_spirit")) else ""
 
 
@@ -147,7 +147,7 @@ static func _calls(repo: DataRepository, state: GameState, battle: Battle, side:
 static func best_fighter(state: GameState, ids: Array[String]) -> String:
 	var best := ""
 	for id: String in ids:
-		if best == "" or __stat((state.characters[id] as Character).skills, "sk_martial") > __stat((state.characters[best] as Character).skills, "sk_martial"):
+		if best == "" or __stat((state.people.characters[id] as Character).skills, "sk_martial") > __stat((state.people.characters[best] as Character).skills, "sk_martial"):
 			best = id
 	return best
 
@@ -165,7 +165,7 @@ static func _in_cooldown(state: GameState, battle: Battle, side: String) -> bool
 
 ## Whether `person` takes up a challenge at `odds`.
 static func __accepts(repo: DataRepository, state: GameState, person: String, odds: int) -> bool:
-	var c: Character = state.characters.get(person) as Character
+	var c: Character = state.people.characters.get(person) as Character
 	return odds >= int(repo.bal("duel_accept_odds_permille")) \
 		or (c != null and __stat(c.attributes, "boldness") >= int(repo.bal("council_bold_min")))
 
@@ -261,7 +261,7 @@ static func commander_choice(repo: DataRepository, state: GameState, battle: Bat
 	var called := String(decision.get("called", ""))
 	if called != "":
 		var mine := __best_against(repo, state, battle, crown, called)
-		if mine != "" and __accepts(repo, state, mine, odds_permille(repo, state.characters[mine], state.characters[called])):
+		if mine != "" and __accepts(repo, state, mine, odds_permille(repo, state.people.characters[mine], state.people.characters[called])):
 			return "champion:" + mine
 		return "refuse"
 	var caller := _calls(repo, state, battle, crown)
@@ -404,7 +404,7 @@ static func _charge_court(repo: DataRepository, state: GameState, token: String,
 	seats.sort()
 	for seat: String in seats:
 		var id := String(state.people.council[seat])
-		var c: Character = state.characters.get(id) as Character
+		var c: Character = state.people.characters.get(id) as Character
 		if c == null:
 			continue
 		var boldness := __stat(c.attributes, "boldness")
@@ -462,7 +462,7 @@ static func __opponent(repo: DataRepository, state: GameState, battle: Battle, c
 	var declined := ""
 	if theirs != "" and _in_cooldown(state, battle, foe):
 		declined = "cooldown"
-	elif theirs != "" and not __accepts(repo, state, theirs, odds_permille(repo, state.characters[theirs], state.characters[mine])):
+	elif theirs != "" and not __accepts(repo, state, theirs, odds_permille(repo, state.people.characters[theirs], state.people.characters[mine])):
 		declined = "odds"
 	return Opponent.new(theirs, declined)
 
@@ -476,7 +476,7 @@ static func _passed_over(repo: DataRepository, state: GameState, battle: Battle,
 		return out
 	var amount := int(repo.bal("duel_passed_over_opinion"))
 	for id: String in champions(repo, state, battle, crown):
-		if id != mine and "wrathful" in (state.characters[id] as Character).traits:
+		if id != mine and "wrathful" in (state.people.characters[id] as Character).traits:
 			out.append(Charge.of(id, -amount, Msg.make("battle.reason.duel_passed_over", {"character": id}),
 				Msg.make("battle.duel.price.passed_over", {"character": id, "amount": amount})))
 	return out
@@ -487,12 +487,12 @@ static func _passed_over(repo: DataRepository, state: GameState, battle: Battle,
 ## had them, he holds it against the king; vain or bold and chosen over another, he is proud of it.
 static func _chosen_regard(repo: DataRepository, state: GameState, battle: Battle, mine: String, enemy: String) -> Array[Charge]:
 	var out: Array[Charge] = []
-	var man: Character = state.characters[mine]
+	var man: Character = state.people.characters[mine]
 	var floor_odds := int(repo.bal("duel_sent_to_lose_permille"))
 	var others := champions(repo, state, battle, crown_side(state, battle)).filter(func(id: String) -> bool: return id != mine)
-	if odds_permille(repo, man, state.characters[enemy]) < floor_odds:
+	if odds_permille(repo, man, state.people.characters[enemy]) < floor_odds:
 		for id: String in others:
-			if odds_permille(repo, state.characters[id], state.characters[enemy]) >= floor_odds:
+			if odds_permille(repo, state.people.characters[id], state.people.characters[enemy]) >= floor_odds:
 				var lost := int(repo.bal("duel_sent_to_lose_opinion"))
 				out.append(Charge.of(mine, -lost, Msg.make("battle.reason.duel_sent_to_lose", {"character": mine}),
 					Msg.make("battle.duel.price.sent_to_lose", {"character": mine, "amount": lost})))
@@ -533,8 +533,8 @@ static func __charge(state: GameState, charges: Array[Charge], effects: Array[Ba
 static func __fight(repo: DataRepository, state: GameState, battle: Battle, token: String, duel: BattleRite.Duel) -> void:
 	var crown := crown_side(state, battle)
 	var foe := other_side(crown)
-	var mine: Character = state.characters[duel.crown]
-	var theirs: Character = state.characters[duel.enemy]
+	var mine: Character = state.people.characters[duel.crown]
+	var theirs: Character = state.people.characters[duel.enemy]
 	var odds := odds_permille(repo, mine, theirs)
 	var w := state.rng.randi_range(0, 999)
 	duel.passes = 1 + w % 3

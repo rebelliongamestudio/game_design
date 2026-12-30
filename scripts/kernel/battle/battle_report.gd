@@ -171,7 +171,7 @@ static func _close_book(repo: DataRepository, state: GameState, battle_id: int) 
 		participant.label = who.label
 		participant.realm = who.realm
 		participant.fled = __fled(state, battle, unit.code)
-		participant.commander = Msg.person(unit.commander_id) if state.characters.has(unit.commander_id) else Msg.make("battle.report.field_officers")
+		participant.commander = Msg.person(unit.commander_id) if state.people.characters.has(unit.commander_id) else Msg.make("battle.report.field_officers")
 		if BattleTacticUse.of(battle, unit.code) != "":
 			participant.tactic = BattleTacticUse.of(battle, unit.code)
 		record.participants.append(participant)

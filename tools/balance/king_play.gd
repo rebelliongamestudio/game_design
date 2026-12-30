@@ -1081,7 +1081,7 @@ func __moved(before: Dictionary, why: String) -> void:
 func __minds() -> Dictionary:
 	var out := {}
 	for seat: String in __state().people.council:
-		var who: Character = __state().characters.get(__state().people.council[seat])
+		var who: Character = __state().people.characters.get(__state().people.council[seat])
 		if who == null:
 			continue
 		var sums := {}
@@ -1114,7 +1114,7 @@ func __full_row() -> Dictionary:
 		owed += unit.house_service.owed
 	var court := {}
 	for seat: String in s.people.council:
-		court[seat] = s.characters[s.people.council[seat]].opinion if s.characters.has(s.people.council[seat]) else null
+		court[seat] = s.people.characters[s.people.council[seat]].opinion if s.people.characters.has(s.people.council[seat]) else null
 	var houses := {}
 	for family: String in HouseContract.houses(repo, s):
 		houses[family] = HouseContract.regard(repo, s, family)

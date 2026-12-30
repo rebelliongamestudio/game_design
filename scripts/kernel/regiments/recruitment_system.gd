@@ -189,7 +189,7 @@ static func __quote_anew(repo: DataRepository, state: GameState, request: Reques
 	var refusal := MilitaryCommanders.candidate_error(repo, state, officer)
 	if not Msg.is_ok(refusal) or not repo.commissions.has(officer):
 		return Quote.refused(refusal if not Msg.is_ok(refusal) else Msg.make("order.refused.recruit_choose_commander"))
-	if (state.characters[officer] as Character).kingdom != realm or not arm in repo.commissions[officer].arms:
+	if (state.people.characters[officer] as Character).kingdom != realm or not arm in repo.commissions[officer].arms:
 		return Quote.refused(Msg.make("order.refused.recruit_commander_unqualified"))
 	for cohort: MilitaryCohort in state.military_cohorts.values():
 		if cohort.person_id == officer and cohort.released != 1:
@@ -241,7 +241,7 @@ static func available_commanders(repo: DataRepository, state: GameState, arm: St
 	ids.sort()
 	var out: Array[String] = []
 	for id: String in ids:
-		if not Msg.is_ok(MilitaryCommanders.candidate_error(repo, state, id)) or (state.characters[id] as Character).kingdom != repo.resolve_realm("player_realm") \
+		if not Msg.is_ok(MilitaryCommanders.candidate_error(repo, state, id)) or (state.people.characters[id] as Character).kingdom != repo.resolve_realm("player_realm") \
 				or not arm in repo.commissions[id].arms:
 			continue
 		var available := true
@@ -266,7 +266,7 @@ static func recruit(repo: DataRepository, state: GameState, request: Request) ->
 	var tx := StateTx.begin(state)
 	var candidate := tx.work
 	var id := request.request_id
-	var family := (state.characters[request.commander_id] as Character).family_name
+	var family := (state.people.characters[request.commander_id] as Character).family_name
 	var recruits: Array[MilitaryCohort] = []
 	for kind: String in ["commoners", "noble_troops", "commander"]:
 		var count: int = offer.composition.get(kind)

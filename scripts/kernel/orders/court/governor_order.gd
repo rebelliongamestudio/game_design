@@ -10,7 +10,7 @@ func refusal(_fee: float) -> Dictionary:
 	if not data.ledger_governance.has(flow):
 		return Msg.make("order.refused.no_flow", {"flow": flow})
 	var who := String(params.get("character", ""))
-	if not who in state.people.council.values() or not state.characters.has(who):
+	if not who in state.people.council.values() or not state.people.characters.has(who):
 		return Msg.make("order.refused.governor_not_councillor", {"flow": flow})
 	if who == Governance.governor_of(data, state, flow):
 		return Msg.make("order.refused.already_governs", {"flow": flow})
@@ -22,7 +22,7 @@ func carry_out() -> void:
 	var was := Governance.governor_of(data, state, flow)
 	var who := String(params["character"])
 	Governance.appoint(data, state, flow, who)
-	if was != "" and state.characters.has(was):
+	if was != "" and state.people.characters.has(was):
 		Character.edit_of(state, was).change_opinion(int(data.bal("gov_passed_over_opinion")),
 			Msg.make("opinion.reason.passed_over", {"flow_lower": flow}), state.tick)
 	Character.edit_of(state, who).change_opinion(int(data.bal("gov_new_governor_opinion")),

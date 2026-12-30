@@ -55,7 +55,7 @@ static func objection(state: GameState, outcome: OrderOutcome) -> Objection:
 		var out := Objection.new()
 		out.speaker = id
 		out.points = roundi(-sums[id])
-		out.why = __why(state.characters[id], outcome.opinions().filter(func(line: Change.OfOpinion) -> bool: return line.character_id == id))
+		out.why = __why(state.people.characters[id], outcome.opinions().filter(func(line: Change.OfOpinion) -> bool: return line.character_id == id))
 		return out
 	return null
 

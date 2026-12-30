@@ -59,7 +59,7 @@ func test_named_captives_reserve_places_and_king_is_rejected() -> void:
 	var person := Person.new()
 	person.id = "officer"
 	person.category = "noble"
-	s.characters.officer = person
+	s.people.characters.officer = person
 	var record := s.military_cohorts.source_cohort.to_dict()
 	record.merge({"id": "officer_cohort", "initial": 1, "fit": 1, "wounded": 0,
 		"person_id": "officer", "identity": "noble"}, true)
@@ -235,7 +235,7 @@ func test_unpinned_named_people_use_stable_ids_and_remaining_slots() -> void:
 		var person := Person.new()
 		person.id = name
 		person.category = "noble"
-		s.characters[name] = person
+		s.people.add_person(name, person)
 		var id := name + "_cohort"
 		var record := s.military_cohorts.source_cohort.to_dict()
 		record.merge({"id": id, "initial": 1, "fit": 1, "wounded": 0,

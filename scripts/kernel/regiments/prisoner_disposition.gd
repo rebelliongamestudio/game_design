@@ -208,17 +208,17 @@ static func __tell_houses(repo: DataRepository, work: GameState, proposal: Priso
 	var points := term.family_opinion
 	var said := Msg.make("opinion.reason.prisoner_terms",
 		{"label": term.explained(), "said": proposal.request.reason})
-	var people := work.characters.keys()
+	var people := work.people.characters.keys()
 	people.sort()
 	for id: String in people:
-		var person: Character = work.characters[id]
+		var person: Character = work.people.characters[id]
 		var realms: Array = held_by.get([person.family_name, person.kingdom], {}).keys()
 		realms.sort()
 		for realm: String in realms:
 			if realm == repo.resolve_realm("player_realm"):
 				Character.edit_of(work, id).change_opinion(points, said, work.tick)
 				continue
-			var ruler := DevelopmentSystem.ruler_of(repo, work, realm)
+			var ruler := ForeignRulers.ruler_of(repo, work, realm)
 			if ruler != null and ruler.id != id:
 				RelationshipGraph.adjust(work, id, ruler.id, points, said, work.tick)
 
@@ -233,7 +233,7 @@ static func __valuation_of(repo: DataRepository, state: GameState, terms: Prison
 		var named := custody.batches[some.batch_id].named_ids
 		var wealth := ransom.unnamed_wealth
 		if not named.is_empty():
-			var person := state.characters.get(named[0]) as Character
+			var person := state.people.characters.get(named[0]) as Character
 			if person == null:
 				valued.error = Msg.make("order.refused.prisoner_captive_unknown")
 				return valued

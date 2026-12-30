@@ -45,7 +45,7 @@ func __catch(who: String, flow: String) -> void:
 	state.people.add_to_record(who, Msg.make("record.caught_skimming",
 		{"flow": flow, "season": state.season(), "year": state.year(), "gold": amount}))
 	Governance.start_again(state, who, flow)
-	if state.characters.has(who):
+	if state.people.characters.has(who):
 		Character.edit_of(state, who).change_opinion(int(data.bal("gov_caught_opinion")),
 			Msg.make("opinion.reason.caught_skimming", {"flow_lower": flow}), state.tick)
 	note("council", Msg.make("outcome.council.caught_skimming", {"character": who, "flow_lower": flow, "gold": amount}))

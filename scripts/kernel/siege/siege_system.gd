@@ -326,7 +326,7 @@ static func _council_gain(repo: DataRepository, state: GameState, town: String, 
 	seats.sort()
 	for seat: String in seats:
 		var id := String(state.people.council[seat])
-		var c: Character = state.characters.get(id)
+		var c: Character = state.people.characters.get(id)
 		if c == null:
 			continue
 		var delta := _opinion_gain(base, OpinionDrift.weight(sig, c) if not sig.is_empty() else 0.0)

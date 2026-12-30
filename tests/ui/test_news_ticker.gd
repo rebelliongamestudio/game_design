@@ -318,12 +318,12 @@ func test_our_own_regiments_making_way_are_no_news() -> void:
 func test_a_headline_keeps_the_name_of_a_person_since_gone() -> void:
 	var ticker: NewsTicker = await _strip()
 	session.fixture(func(s: GameState) -> void:
-		var who := (s.characters.values()[0] as Character).clone()
+		var who := (s.people.characters.values()[0] as Character).clone()
 		who.id = "char_stranger"
 		who.display_name = "Wat the Stranger"
-		s.characters["char_stranger"] = who)
+		s.people.add_person("char_stranger", who))
 	session.publish_news(Msg.make("ui.shell.waits", {"character": "char_stranger"}))
-	session.fixture(func(s: GameState) -> void: s.characters.erase("char_stranger"))
+	session.fixture(func(s: GameState) -> void: s.people.characters.erase("char_stranger"))
 	TranslationServer.set_locale("zh")
 	await wait_process_frames(2)
 	var crawl := ticker.crawl_label().text

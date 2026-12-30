@@ -25,7 +25,7 @@ func test_the_index_answers_what_a_scan_answers_on_the_corpus() -> void:
 	for name: String in Corpus.NAMES:
 		var s := Corpus.build(name)
 		var people := 0
-		for person: String in s.characters:
+		for person: String in s.people.characters:
 			var scan := _scan(s, person)
 			if not scan.is_empty():
 				people += 1
@@ -35,7 +35,7 @@ func test_the_index_answers_what_a_scan_answers_on_the_corpus() -> void:
 
 func test_writes_reported_to_the_index_keep_it_current() -> void:
 	var s := Corpus.build("opening")
-	var person := String(s.characters.keys()[0])
+	var person := String(s.people.characters.keys()[0])
 	MilitaryIndex.cohorts_of(s, person)   # built
 	var some_id := String(s.military_cohorts.keys()[0])
 	var fresh := s.military_cohorts[some_id].clone()
@@ -45,7 +45,7 @@ func test_writes_reported_to_the_index_keep_it_current() -> void:
 	MilitaryIndex.added(s, "test:new")
 	assert_true("test:new" in MilitaryIndex.cohorts_of(s, person), "an added cohort is found")
 	var moved := s.military_cohorts["test:new"].clone()
-	var other := String(s.characters.keys()[1])
+	var other := String(s.people.characters.keys()[1])
 	moved.person_id = other
 	s.military_cohorts["test:new"] = moved
 	MilitaryIndex.added(s, "test:new")
@@ -59,7 +59,7 @@ func test_writes_reported_to_the_index_keep_it_current() -> void:
 func test_a_replaced_or_resized_table_is_read_afresh() -> void:
 	var s := Corpus.build("opening")
 	var person := ""
-	for p: String in s.characters:
+	for p: String in s.people.characters:
 		if not _scan(s, p).is_empty():
 			person = p
 			break
@@ -75,7 +75,7 @@ func test_a_replaced_or_resized_table_is_read_afresh() -> void:
 
 func test_a_copy_starts_without_the_index() -> void:
 	var s := Corpus.build("opening")
-	MilitaryIndex.cohorts_of(s, String(s.characters.keys()[0]))
+	MilitaryIndex.cohorts_of(s, String(s.people.characters.keys()[0]))
 	assert_false(s.military_index.is_empty())
 	assert_true(s.copy().military_index.is_empty())
 

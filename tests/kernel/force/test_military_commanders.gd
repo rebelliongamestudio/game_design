@@ -57,7 +57,7 @@ func test_ineligible_named_people_never_enter_capturable_cohorts() -> void:
 	var before := SaveLoad.state_hash(state)
 	for person: String in ["you", "char_queen", "char_king_osric"]:
 		var row := _recruit("forbidden", person)
-		row["family_name"] = state.characters[person].family_name
+		row["family_name"] = state.people.characters[person].family_name
 		assert_false(Roster.mobilize(repo, state, "invalid", [row], "attempted enlistment").is_ok(), person)
 		assert_eq(SaveLoad.state_hash(state), before)
 

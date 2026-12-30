@@ -139,7 +139,7 @@ static func holds(repo: DataRepository, state: GameState, id: String) -> Array[L
 ## House membership is indexed once per read, retaining sorted character ids.
 static func member(state: GameState, id: String) -> Array[LedgerLink.Reading]:
 	if id.begins_with("character:"):
-		var c: Character = state.characters.get(rest(id))
+		var c: Character = state.people.characters.get(rest(id))
 		if c == null or c.family_name == "":
 			return []
 		return [LedgerLink.Reading.tie(id, "house:" + c.family_name)]
@@ -147,10 +147,10 @@ static func member(state: GameState, id: String) -> Array[LedgerLink.Reading]:
 		var out: Array[LedgerLink.Reading] = []
 		var families := LedgerResolvers.memo_bucket("family_members") if LedgerResolvers.memo_active() else {}
 		if families.is_empty():
-			var ids: Array = state.characters.keys()
+			var ids: Array = state.people.characters.keys()
 			ids.sort()
 			for cid: String in ids:
-				var family := (state.characters[cid] as Character).family_name
+				var family := (state.people.characters[cid] as Character).family_name
 				(families.get_or_add(family, []) as Array).append(cid)
 		for cid: String in families.get(rest(id), []):
 			out.append(LedgerLink.Reading.tie("character:" + cid, id))

@@ -419,7 +419,7 @@ func test_the_windows_write_no_english_of_their_own() -> void:
 	r.current_screen.enter_court(null)
 	await wait_process_frames(2)
 	_offences(r)
-	r.battles.open_character_record(String(session.kernel.state.characters.keys()[0]))
+	r.battles.open_character_record(String(session.kernel.state.people.characters.keys()[0]))
 	await wait_process_frames(3)
 	found.append_array(_offences(r).map(func(o: String) -> String: return "RECORD / " + o))
 	r.battles.dossier.hide()

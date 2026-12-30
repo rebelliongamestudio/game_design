@@ -121,7 +121,7 @@ func test_the_seal_shows_who_waits_until_the_council_is_entered() -> void:
 	seal.refresh()
 	assert_eq(seal.waiting_ids(), waiting, "the seal's miniatures are this month's speakers")
 	for id in waiting:
-		assert_true(session.kernel.state.characters.has(id), "each a living minister")
+		assert_true(session.kernel.state.people.characters.has(id), "each a living minister")
 	seal.pressed.emit()
 	seal.refresh()
 	assert_eq(seal.waiting_ids().size(), 0, "entering the council hears them")
@@ -150,7 +150,7 @@ func test_the_council_stands_in_a_row_by_the_seal() -> void:
 		assert_lt(cs[i].x, cs[i - 1].x, "running leftward from the seal")
 	assert_eq(seal.councillor_at(cs[0]), seated[0])
 	var tip := seal._get_tooltip(cs[0])
-	assert_string_contains(tip, session.kernel.state.characters[seated[0]].display_name)
+	assert_string_contains(tip, session.kernel.state.people.characters[seated[0]].display_name)
 	assert_eq(seal.councillor_at(Vector2(seal.size.x - seal.seal_px * 0.5, seal.seal_px * 0.5)), "",
 		"the seal itself is no councillor")
 

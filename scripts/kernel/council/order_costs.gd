@@ -9,8 +9,8 @@ extends RefCounted
 ## What everybody thinks of the king now, by person: `has_cost` holds the order's end against it.
 static func snapshot_opinions(state: GameState) -> Dictionary:
 	var out: Dictionary = {}
-	for id: String in state.characters:
-		out[id] = (state.characters[id] as Character).opinion
+	for id: String in state.people.characters:
+		out[id] = (state.people.characters[id] as Character).opinion
 	return out
 
 ## True when anything in the order was a loss for the crown.
@@ -23,8 +23,8 @@ static func has_cost(data: DataRepository, state: GameState, effects: Array[Effe
 		if opinion.is_loss(data):
 			return true
 	for id in opinions_before:
-		if state.characters.has(id) \
-				and (state.characters[id] as Character).opinion < int(opinions_before[id]):
+		if state.people.characters.has(id) \
+				and (state.people.characters[id] as Character).opinion < int(opinions_before[id]):
 			return true
 	return false
 

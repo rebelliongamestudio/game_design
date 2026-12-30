@@ -26,8 +26,8 @@ static func stand(repo: DataRepository, state: GameState, id: String) -> void:
 		var faction := beat.faction_id
 		if not repo.branch_opens(beat.branch, id) or FactionSystem.stands(state, faction):
 			continue
-		var nobles := state.characters.keys().filter(func(who: String) -> bool:
-			return state.characters[who].category == "noble" and not Character.LEFT_COURT in state.characters[who].flags)
+		var nobles := state.people.characters.keys().filter(func(who: String) -> bool:
+			return state.people.characters[who].category == "noble" and not Character.LEFT_COURT in state.people.characters[who].flags)
 		state.realm.factions.erase(faction)
 		var ministers: Array = state.people.council.values()
 		ministers.sort()
@@ -112,7 +112,7 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 		"opinion>":
 			var thinks := value.get_slice(":", 0)
 			thinks = String(state.people.council.get(thinks, thinks))
-			if state.characters.has(thinks): Character.edit_of(state, thinks).opinion = int(value.get_slice(":", 1)) - (0 if wanted else 1)
+			if state.people.characters.has(thinks): Character.edit_of(state, thinks).opinion = int(value.get_slice(":", 1)) - (0 if wanted else 1)
 		"arc":
 			state.court.story(value.get_slice(":", 0))._end(value.get_slice(":", 1) if wanted else "", state.tick, {})
 		"works_begun", "works_going_up":
@@ -142,7 +142,7 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 
 
 static func __seat(state: GameState, seat: String) -> void:
-	for id: String in state.characters:
+	for id: String in state.people.characters:
 		var c := Character.edit_of(state, id)
 		if c.seat == "" and c.category in ["minister", "noble"] and not Character.LEFT_COURT in c.flags:
 			c.seat = seat

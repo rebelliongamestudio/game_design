@@ -155,7 +155,7 @@ static func __officers(repo: DataRepository, state: GameState, host: Host, parts
 		var from := host.people[place]
 		var id := "living:v2:commander:" + part
 		host.people[id] = MilitaryCohort.of(id, part, from.source_province, from.source_population_field, "noble", 1,
-			from.stage, (state.characters[person] as Character).family_name, person)
+			from.stage, (state.people.characters[person] as Character).family_name, person)
 		host.put(place, part, from, from.initial - 1)
 		host.officers[part] = person
 		spoken_for[person] = true

@@ -25,7 +25,7 @@ func before_each() -> void:
 	var ids := repo.commissions.keys()
 	ids.sort()
 	for person: String in ids:
-		if (state.characters[person] as Character).kingdom == realm and Msg.is_ok(MilitaryCommanders.candidate_error(repo, state, person)):
+		if (state.people.characters[person] as Character).kingdom == realm and Msg.is_ok(MilitaryCommanders.candidate_error(repo, state, person)):
 			officer = person
 			break
 	assert_ne(officer, "")
@@ -34,7 +34,7 @@ func before_each() -> void:
 
 func _recruit(id: String, count: int, person := "") -> Answer:
 	return MilitaryRoster.mobilize(repo, state, "raise:" + id, [MilitaryCohort.of(id, code, province, "rural_population",
-			"commoner" if person == "" else "noble", count, "active", "" if person == "" else (state.characters[person] as Character).family_name, person)], "Test enlistment")
+			"commoner" if person == "" else "noble", count, "active", "" if person == "" else (state.people.characters[person] as Character).family_name, person)], "Test enlistment")
 
 func _release(id: String, count: int) -> void:
 	for move: Array in [["fit", "captured_current"], ["captured_current", "released"]]:

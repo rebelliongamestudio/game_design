@@ -99,7 +99,7 @@ static func pick(repo: DataRepository, state: GameState, battle: Battle) -> Stri
 ## The chance per mille that `choice` succeeds for the crown's side in `battle`; -1 for one with no draw.
 static func chance_permille(repo: DataRepository, state: GameState, battle: Battle, choice: String) -> int:
 	var crown := BattleParley.crown_side(state, battle)
-	var leader: Character = state.characters.get(battle.side(crown).commander) as Character
+	var leader: Character = state.people.characters.get(battle.side(crown).commander) as Character
 	var martial := int(leader.skills.get("sk_martial", 50)) if leader != null else 50
 	match choice:
 		NIGHT_RAID:

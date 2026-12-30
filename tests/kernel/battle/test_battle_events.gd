@@ -143,9 +143,9 @@ func test_a_battle_has_two_events_at_most_three_rounds_apart() -> void:
 
 func test_bold_commander_obeys_law_and_hidden_enemy_changes_are_inert() -> void:
 	var f := _nobles_in_line()
-	var commander := String(f.state.characters.keys()[0])
+	var commander := String(f.state.people.characters.keys()[0])
 	UnitRoster.edit_of(f.state, f.code).commander_id = commander
-	var person: Character = f.state.characters[commander]
+	var person: Character = f.state.people.characters[commander]
 	person.attributes.boldness = 100
 	var battle: Battle = f.battle
 	battle.talk.parley = ParleyTerms.from_dict({"agreed": {"tactics": {"policy": "restrained"}}, "parties": Battle._members_of(battle).to_dict()})
@@ -431,7 +431,7 @@ func test_newly_affordable_choice_revalidates_without_partial_consumption() -> v
 func test_commander_score_hand_values_and_stable_choice_tie() -> void:
 	var f := _fixture()
 	var commander := String(f.state.military_rosters[f.code].commander_id)
-	var person: Character = f.state.characters[commander]
+	var person: Character = f.state.people.characters[commander]
 	person.attributes.boldness = 10
 	person.attributes.compassion = 0
 	person.skills.sk_martial = 5

@@ -75,7 +75,7 @@ func test_pinned_at_bounds_logs_no_zero_line() -> void:
 	_decree("patronage", "none")
 	_decree("guild_charter", "none")
 	s.country.development_to_write(player).renaissance = 0
-	DevelopmentSystem.settle_month(repo, s)
+	DevelopmentSystem.settle_month(repo, s, ForeignRulers.lines(repo, s))
 	assert_eq(_score("renaissance"), 2)
 
 
@@ -98,7 +98,7 @@ func test_the_months_to_a_score_are_the_months_it_takes() -> void:
 
 ## The month's lines of the player's realm (the foreign realms' follow theirs).
 func _settle() -> Array:
-	return DevelopmentSystem.settle_month(repo, s).filter(
+	return DevelopmentSystem.settle_month(repo, s, ForeignRulers.lines(repo, s)).filter(
 		func(l: DevelopmentSystem.Step) -> bool: return l.realm == player)
 
 

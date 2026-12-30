@@ -109,6 +109,6 @@ static func come_back(state: GameState, who: String) -> void:
 ## At court, free, without a seat, and the row's month and condition have come.
 static func __is_open(repo: DataRepository, state: GameState, row: SeatCandidate) -> bool:
 	var who := row.candidate
-	return FactionSystem.at_court(state, who) and (state.characters[who] as Character).seat == "" \
+	return FactionSystem.at_court(state, who) and (state.people.characters[who] as Character).seat == "" \
 		and not MilitaryIndex.is_captive(state, who) \
 		and state.tick >= row.from_tick and TriggerDsl.evaluate(row.requires, state, repo)
