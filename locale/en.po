@@ -20565,6 +20565,24 @@ msgstr "Stays at home: its road is closed."
 msgid "dev.kept_home.tribute"
 msgstr "Stays at home: your tribute keeps it there."
 
+msgid "dev.kind.house"
+msgstr "House"
+
+msgid "dev.kind.law"
+msgstr "Law"
+
+msgid "dev.kind.person"
+msgstr "Person"
+
+msgid "dev.kind.province"
+msgstr "Province"
+
+msgid "dev.kind.realm"
+msgstr "Realm"
+
+msgid "dev.kind.regiment"
+msgstr "Regiment"
+
 msgid "dev.lines"
 msgstr "{lines}"
 
@@ -20595,6 +20613,33 @@ msgstr "under a truce"
 msgid "dev.mode.withdraw"
 msgstr "on its way home"
 
+msgid "dev.number.axis"
+msgstr "{dev_axis}"
+
+msgid "dev.number.law"
+msgstr "In force everywhere"
+
+msgid "dev.number.memory"
+msgstr "What it holds for or against the crown"
+
+msgid "dev.number.men"
+msgstr "Fit men"
+
+msgid "dev.number.morale"
+msgstr "Morale"
+
+msgid "dev.number.purse"
+msgstr "Gold in its purse"
+
+msgid "dev.number.supplies"
+msgstr "Food carried"
+
+msgid "dev.number.training"
+msgstr "Drill"
+
+msgid "dev.panel.set"
+msgstr "Set"
+
 msgid "dev.panel.treasury"
 msgstr "The treasury now holds {gold} gold"
 
@@ -20613,6 +20658,9 @@ msgstr "{town}"
 msgid "dev.reason.gold"
 msgstr "dev mode"
 
+msgid "dev.refused.fighting"
+msgstr "Not while it is in a battle or a siege"
+
 msgid "dev.refused.month_past"
 msgstr "That month has come already"
 
@@ -20622,11 +20670,17 @@ msgstr "{code}: no answer can be given to it now"
 msgid "dev.refused.no_event"
 msgstr "There is no event {code}"
 
+msgid "dev.refused.no_number"
+msgstr "{code} cannot be set"
+
 msgid "dev.refused.no_reign"
 msgstr "No reign is running yet"
 
 msgid "dev.refused.off"
 msgstr "Only while dev mode is on"
+
+msgid "dev.refused.out_of_range"
+msgstr "Between {least} and {most}"
 
 msgid "dev.regiment.no_word"
 msgstr "You have had no word yet of its last battle."
@@ -20639,6 +20693,12 @@ msgstr "Heading for “{end_name}”: {held} of the {of} months it takes."
 
 msgid "dev.story.unopened"
 msgstr "Not opened yet"
+
+msgid "dev.subject.province"
+msgstr "{province}"
+
+msgid "dev.subject.regiment"
+msgstr "{regiment}, {kingdom}"
 
 msgid "dev.town.food"
 msgstr "Food left in the town: {units}. It eats {need} a day."
@@ -25763,11 +25823,11 @@ msgstr "Unknown unit task warrant."
 msgid "order.refused.unknown_action"
 msgstr "Unknown action: {action}"
 
-msgid "order.refused.unreadable"
-msgstr "Nobody understands this order as it is written: {action}."
-
 msgid "order.refused.unknown_kingdom"
 msgstr "No such kingdom: {kingdom}"
+
+msgid "order.refused.unreadable"
+msgstr "Nobody understands this order as it is written: {action}."
 
 msgid "order.refused.wall_besieged"
 msgstr "{town} is besieged: no mason can work on a wall there"
@@ -28742,6 +28802,15 @@ msgstr "What moved it"
 
 msgid "ui.scene.panels.country_panel.head.title.text"
 msgstr "The realm"
+
+msgid "ui.scene.panels.dev_number_row.set.text"
+msgstr "Set"
+
+msgid "ui.scene.panels.dev_numbers.col.find.placeholder_text"
+msgstr "Part of a name"
+
+msgid "ui.scene.panels.dev_numbers.col.title.text"
+msgstr "Numbers"
 
 msgid "ui.scene.panels.dev_tools.col.eventlabel.text"
 msgstr "Story event"
