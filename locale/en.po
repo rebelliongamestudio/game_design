@@ -21610,9 +21610,6 @@ msgstr "the regiment's own count"
 msgid "ledger.source.treasury_count"
 msgstr "the treasury's own count"
 
-msgid "legacy.text"
-msgstr "{text}"
-
 #. a battle, siege, raid, defeat, scouting or host-news letter's words (I18N step 20c; were data/council/templates.csv rows); a {*_realm} slot is the map pack's name
 msgid "letter.battle.battle_declined"
 msgstr "{att} and {def} met at {place} but could not draw up their lines there, so no battle was joined."
@@ -22104,14 +22101,8 @@ msgstr "Help is near or on its way."
 msgid "letter.capital.help_none"
 msgstr "No regiment is on its way there."
 
-msgid "letter.capital.help_none_no_terms"
-msgstr "No regiment is on its way there."
-
 msgid "letter.capital.may_fall"
 msgstr "The town may fall within days: by storm, or if you accept the enemy's terms."
-
-msgid "letter.capital.may_fall_no_terms"
-msgstr "The town may fall within days. Your laws forbid the garrison to give it up."
 
 msgid "letter.capital.still_to_win"
 msgstr "Saving {town} does not win the war."
@@ -22442,12 +22433,6 @@ msgstr "{town}, taken"
 msgid "letter.label.house_purse"
 msgstr "House {house} — purse (gold)"
 
-msgid "letter.label.house_regard"
-msgstr "House {house} — regard of the crown"
-
-msgid "letter.label.house_withheld"
-msgstr "House {house} — dues withheld"
-
 msgid "letter.label.inquiry_why"
 msgstr "What counts most with {character}"
 
@@ -22570,18 +22555,6 @@ msgstr "Paid"
 
 msgid "letter.label.province"
 msgstr "{province}"
-
-msgid "letter.label.province_civil"
-msgstr "{province} — civil goods"
-
-msgid "letter.label.province_people"
-msgstr "{province} — people"
-
-msgid "letter.label.province_strategic"
-msgstr "{province} — strategic goods"
-
-msgid "letter.label.province_tax"
-msgstr "{province} — tax"
 
 msgid "letter.label.pursuit"
 msgstr "Pursuit"
@@ -22907,14 +22880,8 @@ msgstr "Take the side of {character}"
 msgid "letter.order.debate_withdraw"
 msgstr "Take the side of {character} and withdraw the decree"
 
-msgid "letter.order.dues_forgive"
-msgstr "FORGIVE HOUSE {house}"
-
 msgid "letter.order.dues_forgive_for"
 msgstr "FORGIVE HOUSE {house} — {gold} GOLD FOR THE LETTER"
-
-msgid "letter.order.dues_press"
-msgstr "PRESS HOUSE {house}"
 
 msgid "letter.order.dues_press_for"
 msgstr "PRESS HOUSE {house} — {gold} GOLD FOR THE LETTER"
@@ -23408,9 +23375,6 @@ msgstr "{company}: gone, for want of pay"
 
 msgid "letter.title.company_unpaid"
 msgstr "{company}: pay is owing"
-
-msgid "letter.title.conduct"
-msgstr "Marshal's report"
 
 msgid "letter.title.cut_off"
 msgstr "House {house}'s men are stopped on their way home"
@@ -26233,9 +26197,6 @@ msgstr "{figure} stood at {now} and had to stay under {line}, {by} too high"
 
 msgid "outcome.bond.written"
 msgstr "The council's four figures are written down. The page lies on the MISSIVE board and shows, day by day, how you stand against them."
-
-msgid "outcome.build.granary"
-msgstr "a royal granary stocked"
 
 msgid "outcome.build.road"
 msgstr "the road in {province}: the crown's manors there bring {gold} gold more a month"

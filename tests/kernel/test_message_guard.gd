@@ -1,8 +1,7 @@
 extends GutTest
 ## The kernel hands over messages, never words (docs/design/I18N.md):
 ## nothing under scripts/kernel/ looks a translation up, and ActionSystem's
-## validators return a Msg — never a sentence of their own. A sentence an
-## older save stored goes through Msg.legacy, where it can be found.
+## validators return a Msg — never a sentence of their own.
 
 const SourceCode := preload("res://tests/source_code.gd")
 const Layers := preload("res://tests/kernel/test_kernel_layers.gd")
@@ -88,7 +87,7 @@ func test_the_validators_return_no_sentence() -> void:
 	assert_has(seen, "validate")
 	assert_has(seen, "refusal", "and those of the orders in a class of their own")
 	assert_gt(seen.size(), 10, "the scan finds the validators")
-	assert_eq(offences, [], "a validator returns Msg.make(key, params) or Msg.legacy(text)")
+	assert_eq(offences, [], "a validator returns Msg.make(key, params)")
 
 
 ## The refusals outside ActionSystem (and an assembly's pause), by file and
@@ -132,22 +131,6 @@ func test_the_moved_refusals_return_no_sentence() -> void:
 				offences.append("%s:%d  %s" % [file, n, line.strip_edges()])
 		assert_eq(seen, MOVED[file], "%s declares the moved functions" % file)
 	assert_eq(offences, [], "a moved refusal returns Msg.make(key, params)")
-
-
-## No kernel source hands over a sentence as legacy.text of its
-## own: Msg.legacy wraps only a value that may be a String (one an older
-## save stored, or a reason passed on as given), so every call stands on a line that tests for it.
-func test_legacy_wraps_only_a_string_it_tested_for() -> void:
-	var offences: Array = []
-	for f: String in _engine():
-		if f == "msg.gd":
-			continue
-		var n := 0
-		for code: String in SourceCode.of(_engine()[f]).split("\n"):
-			n += 1
-			if code.contains("Msg.legacy(") and not (code.contains(" is String") or code.contains("Msg.is_message(")):
-				offences.append("%s:%d  %s" % [f, n, code.strip_edges()])
-	assert_eq(offences, [], "Msg.legacy wraps only a value tested to be a String (I18N.md §9, step 15)")
 
 
 ## An opinion or attribute change's reason is a message,
@@ -397,8 +380,8 @@ func test_the_worded_screens_write_no_words() -> void:
 ## a reason, a why, a said, an error or a headline fails at run time when the
 ## value is a message, and nothing earlier catches it. A read is allowed where
 ## the value is plain text by construction: a data table's row (`row`, `r`), a
-## line that tests `is String` first, the model's words (`Msg.model`), an older
-## save's text (`Msg.legacy`), or one of READ_AS_TEXT, each with its reason.
+## line that tests `is String` first, the model's words (`Msg.model`), or one of
+## READ_AS_TEXT, each with its reason.
 const READ_AS_TEXT := {
 	"kernel/battle/battle_events.gd|String(modifier.reason)": "an event modifier's reason is its data row's",
 	"kernel/people/belief.gd|String(veto[\"reason\"])": "a belief's veto is the model's own words",
@@ -429,7 +412,7 @@ func test_a_message_field_is_never_read_as_text() -> void:
 			var n := 0
 			for code: String in SourceCode.of(dir + "/" + f).split("\n"):
 				n += 1
-				if code.contains(" is String") or code.contains("Msg.model(") or code.contains("Msg.legacy("):
+				if code.contains(" is String") or code.contains("Msg.model("):
 					continue
 				for m: RegExMatch in read.search_all(code):
 					var base := m.get_string(1).get_slice(".", m.get_string(1).get_slice_count(".") - 1)

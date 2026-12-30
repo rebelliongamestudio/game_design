@@ -35,9 +35,7 @@ static func service_refusal(state: GameState, person: String) -> Dictionary:
 			if not promise_active(state, promise):
 				continue
 			var until_day := int(promise["until_day"])
-			# the promise's reason is saved history (a sentence in an older save)
-			var why: Variant = promise["reason"]
-			var said: Dictionary = why if Msg.is_message(why) else Msg.legacy(String(why))
+			var said: Dictionary = promise["reason"]
 			first = id
 			refusal = Msg.make("order.refused.commander_promised", {"reason": said}) if until_day == 0 \
 				else Msg.make("order.refused.commander_promised_until", {"reason": said, "day": Calendar.date_of_day(until_day)})

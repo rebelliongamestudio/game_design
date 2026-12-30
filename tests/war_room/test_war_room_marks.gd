@@ -84,11 +84,11 @@ func test_a_refused_draft_says_why_on_its_slip() -> void:
 	await wait_process_frames(2)
 	var rect: Rect2 = WarSheets.series(repo)[int(p["sheet"])]["rect"]
 	WarDrafts.plant(state, code, WarDraft.march(repo, (p["at"] as Vector2).move_toward(rect.get_center(), 10.0)))
-	WarDraft.edit_of(state, code).refuse(Msg.legacy("The chancery cannot pay"))
+	WarDraft.edit_of(state, code).refuse(Msg.make("order.refused.not_yours", {"regiment": code}))
 	view.refresh()
 	await wait_process_frames(1)
 	var slip := (view.get_node("%Pennants") as WarPennants).pennant(code + "_draft").get_node("Slip") as Label3D
-	assert_string_contains(slip.text, "The chancery cannot pay")
+	assert_string_contains(slip.text, "is not yours to command")
 
 
 func test_leaning_in_writes_the_near_look_into_the_table() -> void:

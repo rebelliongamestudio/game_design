@@ -33,8 +33,7 @@ static func done(kernel: Kernel, code: String) -> Dictionary:
 	var key := "outcome_" + code
 	if not kernel.data.templates.any(func(line: TemplateLine) -> bool: return line.key == key):
 		return Msg.ok()
-	var said: Variant = TemplateVoicer.line(kernel.data, key, [], kernel.time.tick())
-	return said if Msg.is_message(said) else Msg.legacy(String(said))
+	return TemplateVoicer.line(kernel.data, key, [], kernel.time.tick())
 
 
 ## What each purse pays, a message a purse; none for what costs nothing or is refused (a null cost).

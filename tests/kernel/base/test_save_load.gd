@@ -28,7 +28,7 @@ func test_save_load_round_trip_hash_equal() -> void:
 func __turn_a_manor(s: GameState) -> bool:
 	for cell: int in data.cells:
 		for focus: String in data.manor_focus:
-			if ManorFocus.set_focus(data, s, cell, focus, Msg.legacy("turned")):
+			if ManorFocus.set_focus(data, s, cell, focus, Msg.make("manor.reason.town_passed")):
 				return true
 	return false
 

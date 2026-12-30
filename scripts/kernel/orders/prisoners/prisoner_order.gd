@@ -42,7 +42,7 @@ func whole(commit: bool) -> OrderOutcome:
 		return OrderOutcome.refused(code, Msg.make("order.refused.prisoner_fee_failed"))
 	var done := act(tx.work)
 	if not done.is_ok():
-		return OrderOutcome.refused(code, done.error if Msg.is_message(done.error) else Msg.legacy(String(done.error)))
+		return OrderOutcome.refused(code, done.error)
 	var outcome := OrderOutcome.new(code, data.actions[code].named(), request.target, params.duplicate(true))
 	outcome.effects.append(paid.in_order())
 	outcome.effects.append_array(done.effects)
