@@ -238,8 +238,7 @@ func __read_again() -> void:
 ## A figure that changes with anything the card says: every field of it, where the people it names
 ## are (a page says that beside their names), and DEV MODE.
 func __said(card: Variant) -> int:
-	return [__values(card), DevMode.on,
-		session.kernel.state.characters.values().map(func(who: Character) -> Array: return who.flags)].hash()
+	return [__values(card), DevMode.on, session.kernel.people.fates_key()].hash()
 
 
 ## `value` with every object in it as the list of its fields, so that two cards that say the same are equal.

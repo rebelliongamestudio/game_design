@@ -101,4 +101,4 @@
 ## Other keys
 
 - **Esc** opens the menu (or first steps back on the map, or closes LAWS, LEARNING, THE BOOKS or the recruitment window): Resume, Save Game, Load Game, Restart, the settings and Quit to Desktop. There is one save. A loaded game opens at court.
-- A reign that is not saved is not dropped by one press: Restart, Quit to Desktop and closing the window say so, and end it on a second press.
+- A reign that is not saved is not dropped by one press: Load Game, Restart, Quit to Desktop and closing the window say so, and go on a second press.

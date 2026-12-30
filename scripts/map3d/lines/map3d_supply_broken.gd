@@ -71,7 +71,7 @@ func redraw() -> void:
 	var st := game.state()
 	if st != null:
 		_refresh(st)
-		_cut_sig = _cut_sig_of(st)
+		_cut_sig = _cut_sig_of()
 		_search_cut()
 	_lay()
 	_lay_cut()
@@ -91,7 +91,7 @@ func step(delta: float) -> void:
 	if cut_on != _cut_shown_on:
 		_cut_shown_on = cut_on
 		_lay_cut()
-	var cut_sig := _cut_sig_of(st)
+	var cut_sig := _cut_sig_of()
 	if cut_sig != _cut_sig:
 		_cut_sig = cut_sig
 		FrameShare.soon(ctx.share, __cut_search)
@@ -126,9 +126,9 @@ func _refresh(st: GameState) -> bool:
 
 
 ## What the CUT lines' roads are searched for: the day and each line's record; 0 with none cut.
-func _cut_sig_of(st: GameState) -> int:
+func _cut_sig_of() -> int:
 	var cut := game.supply.lines_in(SupplyLines.CUT)
-	return hash([st.absolute_day(), cut]) if not cut.is_empty() else 0
+	return hash([game.time.reign(), game.time.today(), cut]) if not cut.is_empty() else 0
 
 
 func _search_cut() -> void:

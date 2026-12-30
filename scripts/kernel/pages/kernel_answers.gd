@@ -52,6 +52,12 @@ func __keeps() -> bool:
 	return true
 
 
+## A number that another record in `table` moves, and an edit of one that stands: a record that takes another's
+## place may have been edited as often (StateRecord.revision_of sees the edits alone). For a change key.
+static func _table_key(table: Dictionary) -> int:
+	return hash([table.hash(), StateRecord.revision_of(table)])
+
+
 static func __sealed(answer: Variant) -> Variant:
 	if answer is Array:
 		(answer as Array).make_read_only()

@@ -75,6 +75,17 @@ func knowledge_of(id: String) -> String:
 	return KnowledgeBase.describe_for(_repo, _state(), id)
 
 
+## Moves when what is told beside a person's name does: whether they are held, gone from the court or dead. A change
+## key (KERNEL_INTERFACE.md §6.3).
+func fates_key() -> int:
+	var state := _state()
+	if state == null:
+		return 0
+	# of hundreds, so in one pass; a health of 0 is Character.is_dead
+	return [state.get_instance_id(), MilitaryIndex.fallen(state), state.characters.values().map(func(who: Character) -> Array:
+		return [who.flags, who.attributes.get("health", 1) <= 0])].hash()
+
+
 ## Whether `id` is dead, of age, of illness or on the field.
 func is_dead(id: String) -> bool:
 	return MilitaryIndex.is_dead(_state(), id)

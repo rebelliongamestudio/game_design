@@ -148,6 +148,7 @@ func bind(repo: DataRepository, state_fn: Callable, paused_fn: Callable, drawn_f
 	st.couriers = CourierAnswers.new(repo, state_fn)
 	st.land = LandAnswers.new(repo, state_fn)
 	st.letters = LetterAnswers.new(repo, state_fn)
+	st.supply = SupplyAnswers.new(repo, state_fn)
 	_paused_fn = paused_fn
 	_drawn_fn = drawn_fn
 	_pieces.setup(repo, self)

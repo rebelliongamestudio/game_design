@@ -130,7 +130,7 @@ func _init(repo: DataRepository) -> void:
 	learning = LearningAnswers.new(data, __state_now)
 	sieges = SiegeAnswers.new(data, __state_now)
 	people = PeopleAnswers.new(data, __state_now)
-	couriers = CourierAnswers.new(data, __state_now)
+	couriers = CourierAnswers.new(data, __state_now, __revision_now)
 	supply = SupplyAnswers.new(data, __state_now, __revision_now)
 	battles = BattleAnswers.new(data, __state_now, __revision_now)
 	letters = LetterAnswers.new(data, __state_now)

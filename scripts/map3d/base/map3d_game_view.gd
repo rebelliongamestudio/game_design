@@ -52,7 +52,7 @@ func _init(p_repo: DataRepository) -> void:
 	sight = SightAnswers.new(repo, state, revision)
 	units = UnitAnswers.new(repo, state, revision, sight)
 	land = LandAnswers.new(repo, state)
-	rides = CourierAnswers.new(repo, state)
+	rides = CourierAnswers.new(repo, state, revision)
 	supply = SupplyAnswers.new(repo, state, revision)
 	battles = BattleAnswers.new(repo, state, revision)
 	time = TimeAnswers.new(repo, state)
@@ -99,7 +99,4 @@ func marching() -> Dictionary[String, bool]:
 	return per_revision(&"marching_dev" if dev else &"marching", func() -> Dictionary[String, bool]: return units.marching(dev))
 func ghosts() -> Array[Sight.Ghost]: return [] as Array[Sight.Ghost] if dev else sight.ghosts()
 ## The couriers on the road, as they stood at the kernel's last revision.
-func couriers() -> Array[Courier]:
-	if state() == null:
-		return []
-	return per_revision(&"couriers", func() -> Array[Courier]: return state().couriers.duplicate())
+func couriers() -> Array[Courier]: return rides.riding()

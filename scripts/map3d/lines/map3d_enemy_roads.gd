@@ -42,14 +42,10 @@ func step(_delta: float) -> void:
 	if on != __shown:
 		__shown = on
 		__lay()
-	var sig := __sig_of(st)
+	var sig := game.sight.enemy_roads_key()
 	if sig != __sig:
 		__sig = sig
 		FrameShare.soon(ctx.share, __search)
-
-
-static func __sig_of(st: GameState) -> int:
-	return hash([st.absolute_day(), StateRecord.revision_of(st.ai_hosts), st.enemy_food_news.size(), st.sightings.size()])
 
 
 ## While the kernel is part-way through a day nothing is read: the frame after it asks again.

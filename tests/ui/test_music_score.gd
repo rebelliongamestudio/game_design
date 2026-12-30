@@ -3,6 +3,7 @@ extends "res://tests/ui/battle_window_test.gd"
 ## driver of a headless run plays the pieces; a test ends one by its own signal.
 
 const LAMENT := "c0_31f"
+const SILENCE := "confession"  ## the one cue without a piece
 const Rows := preload("res://tests/view_rows.gd")
 
 
@@ -76,7 +77,7 @@ func test_the_tables_name_what_is_there() -> void:
 	for year: int in [1, 2, 3]:
 		seasons.append_array(GameState.SEASONS.map(func(season: String) -> String: return "%s_%d" % [season, year]))
 	for cue in cues:
-		assert_gt(cue.pieces.size(), 0, cue.code + " has a piece")
+		assert_eq(cue.pieces.is_empty(), cue.code == SILENCE, cue.code + " has a piece")
 		for piece in cue.pieces:
 			assert_true(FileAccess.file_exists(piece.file), piece.file)
 			assert_true(not piece.loops or cue.pieces.size() == 1, "%s never makes room for a next" % piece.file)
@@ -84,7 +85,8 @@ func test_the_tables_name_what_is_there() -> void:
 		var known: Array = {MusicCue.ON_RESULT: ["won", "dearly", "lost", "drawn"], MusicCue.ON_DECISION: kinds, MusicCue.ON_HAZARD: hazards,
 			MusicCue.ON_SEASON: seasons, MusicCue.ON_YEAR: ["1", "2", "3"],
 			MusicCue.ON_HEARD: events.filter(func(id: String) -> bool: return session.kernel.data.events_by_id[id].once),
-			MusicCue.ON_EVENT: events}.get(cue.when, [])
+			MusicCue.ON_CARD: session.kernel.data.chapter_cards.map(func(card: TitleCard) -> String: return card.card_id),
+			MusicCue.ON_ANSWERED: events, MusicCue.ON_EVENT: events}.get(cue.when, [])
 		for one in cue.of_which:
 			assert_has(known, one, cue.code)
 
@@ -270,6 +272,44 @@ func test_the_lament_is_heard_out_once() -> void:
 	root.score().player().finished.emit()
 	__step(root, 60.0)
 	assert_eq([root.score().cue(), root.score().player()], ["lament", null], "it is not begun again while the scene stands")
+
+
+## The old teacher confesses in silence; the viol begins with the king's answer and is heard to its end.
+func test_the_last_night_is_silent_until_the_answer() -> void:
+	var root := await __on_court()
+	__open("c0_30")
+	__tell(root, "c0_30")
+	assert_eq([__step(root), root.score().player()], [SILENCE, null])
+	assert_eq([__step(root, 100.0), root.score().player()], [SILENCE, null], "however long he reads")
+	session.run(&"apply_event_choice", ["bury_it"])
+	assert_eq(__step(root), "last_night")
+	var viol := root.score().player()
+	assert_eq(viol.stream.resource_path.get_file(), "last_night.mp3")
+	root._switch_to(GameShell.State.COURT)
+	assert_eq(__step(root, 5.0), "last_night", "it is heard out though the scene closes")
+	viol.finished.emit()
+	__step(root, __cue_named("last_night").pieces[0].gap_s + 0.1)
+	assert_eq(__step(root), "map")
+
+
+## The cards that end the first act and the chapter bring the title's close; the opening's and the lost
+## crown's have nothing.
+func test_the_end_of_an_act_has_the_titles_close() -> void:
+	var root := await __on_court()
+	root.cards.show_due()
+	var screen := root.cards.card()
+	assert_not_null(screen, "the prologue's title card is due")
+	var heard: Dictionary[String, String] = {}
+	for card: TitleCard in session.kernel.data.chapter_cards:
+		screen.open(session.kernel.data, card)
+		heard[card.card_id] = __step(root)
+		screen.close()
+		if heard[card.card_id] == "act_end":
+			assert_eq(__step(root, 5.0), "act_end", "it is heard out though the card is gone")
+			root.score().player().finished.emit()
+			__step(root, 60.0)
+		assert_eq(__step(root), "map")
+	assert_eq(heard, {"title": "map", "act1": "act_end", "close": "act_end", "lost": "map"} as Dictionary[String, String])
 
 
 func test_the_switch_stops_it_where_it_is() -> void:

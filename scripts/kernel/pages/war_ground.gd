@@ -18,7 +18,7 @@ static func reading(repo: DataRepository, state: GameState, at: Vector2, code: S
 	var garrison: Array[String] = []
 	var camped := 0
 	if town != "":
-		town_holder = TownLand.realm_of(repo, state, town)
+		town_holder = MapOwnership.town_holder(repo, state, town)
 		works = TownWalls.works_of(repo, state, town)
 		if town_holder == repo.resolve_realm("player_realm"):
 			var seat := ArmySeats.seat_of(repo, state, town)
@@ -59,7 +59,7 @@ static func reading(repo: DataRepository, state: GameState, at: Vector2, code: S
 	out["trade"] = 0 if sea or String(out["road"]) == "" else WarEconomy.trade_at(repo, at)
 	out["making"] = TownOutput.works(repo).get(town, {}) if town != "" else {}
 	out["making_live"] = -1
-	if not (out["making"] as Dictionary).is_empty() and state != null and town_holder == repo.resolve_realm("player_realm"):
+	if not (out["making"] as Dictionary).is_empty() and state != null and TownStores.is_realm_town(repo, state, town):
 		var town_cell := int(MapEconomy.burg_cells(repo).get(town, -1))
 		if town_cell >= 0:
 			out["making_live"] = int(ManorEconomy.line_of(repo, state, town_cell, state.tick)["strategic"])
