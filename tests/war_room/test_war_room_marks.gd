@@ -230,8 +230,8 @@ func test_resting_on_a_piece_reads_the_piece_not_the_ground() -> void:
 func test_a_flowing_supply_line_is_laid_and_follows_its_piece() -> void:
 	var p := _first_land_piece_anywhere()
 	var code := String(p["code"])
-	state.supply_lines[code] = SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1)
-	SupplyLine.edit_of(state, code).state = SupplyLines.FLOWING
+	state.march.set_line(code, SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
+	state.march.line_to_write(code).state = SupplyLines.FLOWING
 	view.lay_sheet(int(p["sheet"]))
 	await wait_process_frames(2)
 	if WarSupplyFlow.routes(view.st.supply, view.sheet_rect()).is_empty():
@@ -252,8 +252,8 @@ func test_a_flowing_supply_line_is_laid_and_follows_its_piece() -> void:
 func test_a_broken_supply_line_is_laid_dark_dashed() -> void:
 	var p := _first_land_piece_anywhere()
 	var code := String(p["code"])
-	state.supply_lines[code] = SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1)
-	SupplyLine.edit_of(state, code).state = SupplyLines.FRONT
+	state.march.set_line(code, SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
+	state.march.line_to_write(code).state = SupplyLines.FRONT
 	view.lay_sheet(int(p["sheet"]))
 	await wait_process_frames(2)
 	if WarSupplyFlow.routes(view.st.supply, view.sheet_rect(), SupplyLines.FRONT).is_empty():
@@ -262,7 +262,7 @@ func test_a_broken_supply_line_is_laid_dark_dashed() -> void:
 	assert_null(view.supply_marks.flow_mesh(), "no gold ribbon for a broken line")
 	assert_not_null(view.supply_marks.broken_mesh(), "its dark dashes")
 	assert_not_null(view.supply_marks.broken_look(), "worn from war_supply_broken.tres")
-	SupplyLine.edit_of(state, code).state = SupplyLines.FLOWING
+	state.march.line_to_write(code).state = SupplyLines.FLOWING
 	view.lay_sheet(int(p["sheet"]))
 	await wait_process_frames(2)
 	assert_null(view.supply_marks.broken_mesh(), "flowing again: no dashes")

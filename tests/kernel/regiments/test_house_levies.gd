@@ -427,7 +427,7 @@ func test_a_regiment_sent_home_carries_no_task_supply_or_carry_order() -> void:
 	var code := String(two[0])
 	var other := String(two[1])
 	var town := HouseLevies.home_town(data, s, code)
-	s.supply_lines[code] = SupplyLines.new_record(town, 1000, 1)
+	s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
 	Regiment.edit_of(s, code).carry_days = 5
 	_task_of_two(code, other, "patrol")
 	var tasks := UnitTasks.new()
@@ -437,7 +437,7 @@ func test_a_regiment_sent_home_carries_no_task_supply_or_carry_order() -> void:
 	tasks.orders["bt1"].status = UnitTask.RECEIVED
 	s.unit_tasks[code] = tasks
 	HouseLevies.send_home(data, s, "Harrow", [code], false)
-	assert_false(s.supply_lines.has(code), "supply point")
+	assert_false(s.march.supply_lines.has(code), "supply point")
 	assert_eq(int(s.regiments[code].carry_days), int(data.bal("army_carry_default_days")), "carry order")
 	assert_eq(Array(ArmyTask.find(s, "AT90").live_units()), [other], "area task, the other still on it")
 	assert_null(ArmyTasks.acting(s, "AT90", code))

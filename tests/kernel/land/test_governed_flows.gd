@@ -21,8 +21,8 @@ func before_each() -> void:
 	assert_ne(code, "", "a field unit has a reachable, unblocked rear supply town")
 	var town := _supply_town(code)
 	assert_ne(town, "")
-	s.supply_lines[code] = SupplyLines.new_record(town, 1000, 1)
-	SupplyLine.edit_of(s, code).state = SupplyLines.FLOWING
+	s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
+	s.march.line_to_write(code).state = SupplyLines.FLOWING
 
 func _govern(seat: String, skill: String, value: int, traits: Array) -> Character:
 	var c: Character = s.characters[String(s.council[seat])]
@@ -38,8 +38,8 @@ func _govern(seat: String, skill: String, value: int, traits: Array) -> Characte
 ## that eats a unit a day or more (a small unit's day may draw none) is
 ## marched out.
 func _first_land() -> String:
-	if not s.supply_lines.is_empty():
-		return String(s.supply_lines.keys()[0])
+	if not s.march.supply_lines.is_empty():
+		return String(s.march.supply_lines.keys()[0])
 	var codes: Array = s.regiments.keys()
 	codes.sort()
 	for c in codes:
@@ -72,12 +72,12 @@ func _in_field(code: String) -> bool:
 
 ## A day of `code`'s line with its town well stocked: the line's month counters.
 func _a_day_of_the_line(code: String) -> SupplyLine:
-	var ln: SupplyLine = s.supply_lines[code]
+	var ln: SupplyLine = s.march.supply_lines[code]
 	s.town_stock[String(ln.town)] = TownStock.new(100000, 0, 0)
 	TownStores.sync_metrics(data, s)
 	Regiment.edit_of(s, code).supplies = 0
 	SupplyLines.day_step(data, s)
-	return s.supply_lines[code]
+	return s.march.supply_lines[code]
 
 func _sum(rows: Array, key: String) -> int:
 	var total := 0

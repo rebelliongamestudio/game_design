@@ -161,7 +161,7 @@ func test_the_town_taken_the_besiegers_camp_is_gone_and_leaves_nothing() -> void
 	siege.day()
 	assert_eq(_told("taken").size(), 1, "premise")
 	assert_eq(CampSystem.standing(state.regiments[siege.near]), 0)
-	assert_eq(state.abandoned_camps.size(), 0)
+	assert_eq(state.march.abandoned_camps.size(), 0)
 
 
 func test_captives_are_the_besiegers() -> void:

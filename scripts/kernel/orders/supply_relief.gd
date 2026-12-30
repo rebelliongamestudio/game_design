@@ -275,8 +275,8 @@ class Search:
 ## Whether `town` can feed the lines that draw on it for fewer than supply_warn_town_days.
 static func runs_low(repo: DataRepository, state: GameState, town: String) -> bool:
 	var draw := 0
-	for code: String in state.supply_lines:
-		var line: SupplyLine = state.supply_lines[code]
+	for code: String in state.march.supply_lines:
+		var line: SupplyLine = state.march.supply_lines[code]
 		if line.town == town and line.state == SupplyLines.FLOWING:
 			draw += SupplyLines.month_sent(repo, state, code, line.rate, SupplyRoad.of(repo, state, code).loss_permille)
 	return draw > 0 and TownStores.days_of_stock(state, town, draw) < int(repo.bal("supply_warn_town_days"))
@@ -285,8 +285,8 @@ static func runs_low(repo: DataRepository, state: GameState, town: String) -> bo
 ## The king's regiments whose open line draws on `town`, with no other town on its way to them.
 static func fed_by(repo: DataRepository, state: GameState, town: String) -> Array[String]:
 	var out: Array[String] = []
-	for code: String in state.supply_lines:
-		var line: SupplyLine = state.supply_lines[code]
+	for code: String in state.march.supply_lines:
+		var line: SupplyLine = state.march.supply_lines[code]
 		if line.town == town and line.state == SupplyLines.FLOWING and line.pending == null \
 				and state.regiments.has(code) and HouseMen.is_kings(repo, state, code):
 			out.append(code)
@@ -368,10 +368,10 @@ static func refusal(repo: DataRepository, state: GameState, req: ActionRequest) 
 ## What the lines take from each town but `from` in a month, one that is to change counted at its new town.
 static func pledged(repo: DataRepository, state: GameState, from: String) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
-	for code: String in state.supply_lines:
+	for code: String in state.march.supply_lines:
 		if Units.row(repo, code, state) == null:
 			continue
-		var line: SupplyLine = state.supply_lines[code]
+		var line: SupplyLine = state.march.supply_lines[code]
 		var town := line.pending.town if line.pending != null else line.town
 		if town == from:
 			continue

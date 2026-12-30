@@ -1662,7 +1662,7 @@ func _lay_supply_flow() -> void:
 		_supply_flow_code = code
 		var rec := SupplyLines.new_record(cap, 1000, 1)
 		rec.state = SupplyLines.FLOWING
-		session.fixture(func(s: GameState) -> void: s.supply_lines[code] = rec)
+		session.fixture(func(s: GameState) -> void: s.march.set_line(code, rec))
 		print("supply-flow: %s at %s marching to %s, fed from %s" % [code, at, at + _supply_flow, cap])
 		return
 
@@ -1711,7 +1711,7 @@ func _lay_supply_front() -> void:
 			if SupplyLines.is_ahead(repo, rear, at, b.at):
 				var rec := SupplyLines.new_record(t, 1000, 1)
 				rec.state = SupplyLines.FLOWING
-				session.fixture(func(s: GameState) -> void: s.supply_lines[code] = rec)
+				session.fixture(func(s: GameState) -> void: s.march.set_line(code, rec))
 				var ev: Array = [] if _supply_front_before else SupplyLines.day_step(repo, session.kernel.state)
 				print("supply-front: %s at %s fed from %s at %s -> %s; news %s" % [code, at, t, b.at,
 					SupplyLines.state_of(session.kernel.state, code), ev])
@@ -1726,7 +1726,7 @@ func _lay_supply_cut() -> void:
 	var repo := session.kernel.data
 	if _supply_cut.ends_with(".json"):
 		print("supply-cut: %s %d" % [_supply_cut, session.run(&"load_campaign", [_supply_cut])])
-		for unit: String in session.kernel.state.supply_lines:
+		for unit: String in session.kernel.state.march.supply_lines:
 			__tell_supply_cut(unit)
 		return
 	if _supply_cut.begins_with("none"):
@@ -1775,7 +1775,7 @@ func __leave_hungry(st: GameState) -> void:
 		var entry := Regiment.edit_of(st, code)
 		entry.camp_town = ""
 		entry.supplies = 0
-		st.supply_lines.erase(code)
+		st.march.drop_line(code)
 
 
 ## The first regiment 14 km beyond the town of `foe`'s garrison, fed by a realm town past it.
@@ -1800,8 +1800,8 @@ func _cut_behind(repo: DataRepository, st: GameState, foe: String, beyond: Vecto
 
 ## Feeds `unit` from `town` and runs the day's supply; whether the road is cut. The Marshal writes of it.
 func _cut_line(repo: DataRepository, st: GameState, unit: String, town: String) -> bool:
-	st.supply_lines[unit] = SupplyLines.new_record(town, 1000, 1)
-	SupplyLine.edit_of(st, unit).state = SupplyLines.FLOWING
+	st.march.set_line(unit, SupplyLines.new_record(town, 1000, 1))
+	st.march.line_to_write(unit).state = SupplyLines.FLOWING
 	var news := SupplyLines.day_step(repo, st).filter(func(e: RegimentNews) -> bool: return e.kind == "cut")
 	if news.is_empty():
 		return false

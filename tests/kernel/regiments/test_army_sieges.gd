@@ -140,7 +140,7 @@ func test_the_camps_of_a_siege_are_gone_with_it() -> void:
 	siege.day()
 	assert_null(siege.record())
 	assert_eq(CampSystem.standing(siege.state.regiments[near]), 0)
-	assert_eq(siege.state.abandoned_camps.size(), 0, "nothing stays behind")
+	assert_eq(siege.state.march.abandoned_camps.size(), 0, "nothing stays behind")
 
 
 func test_who_marches_off_leaves_no_camp_and_the_others_keep_theirs() -> void:
@@ -151,7 +151,7 @@ func test_who_marches_off_leaves_no_camp_and_the_others_keep_theirs() -> void:
 	var away := MapCoords.metres_to_pack(repo, Play.town_m(repo, town) + Vector2i(90000, 0))
 	siege.give(ActionRequest.make("ARMY_MARCH", {"regiment": near, "x": away.x, "y": away.y}))
 	siege.day()
-	assert_eq(siege.state.abandoned_camps.size(), 0)
+	assert_eq(siege.state.march.abandoned_camps.size(), 0)
 	assert_eq(CampSystem.standing(siege.state.regiments[near]), 0)
 	assert_true(CampSystem.lives_in(siege.state.regiments[far]))
 
@@ -164,7 +164,7 @@ func test_a_camp_far_from_the_town_stays_when_its_regiment_goes_to_the_siege() -
 	var home: Vector2i = siege.state.regiments[far].at()
 	siege.besiege([far])
 	siege.day()
-	assert_eq(siege.state.abandoned_camps.map(func(camp: AbandonedCamp) -> Vector2i: return camp.at()), [home])
+	assert_eq(siege.state.march.abandoned_camps.map(func(camp: AbandonedCamp) -> Vector2i: return camp.at()), [home])
 
 
 func test_a_newer_order_takes_a_regiment_out_of_the_siege() -> void:

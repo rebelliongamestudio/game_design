@@ -80,7 +80,7 @@ func test_a_hostile_regiment_on_the_road_cuts_it() -> void:
 func test_the_lines_survive_the_save() -> void:
 	var line := SupplyLines.new_record("t", 1000, 0)
 	line.state = SupplyLines.FLOWING
-	s.supply_lines["x"] = line
+	s.march.set_line("x", line)
 	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	assert_eq(String(SupplyLines.line(back, "x").state), SupplyLines.FLOWING)
 

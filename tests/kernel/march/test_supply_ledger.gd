@@ -19,8 +19,8 @@ func before_each() -> void:
 	town = TownStores.realm_towns(repo, s)[0]
 
 func _flow() -> void:
-	s.supply_lines[code] = SupplyLines.new_record(town, 1200, 1)
-	SupplyLine.edit_of(s, code).state = SupplyLines.FLOWING
+	s.march.set_line(code, SupplyLines.new_record(town, 1200, 1))
+	s.march.line_to_write(code).state = SupplyLines.FLOWING
 
 func _run(link_id: String, id: String) -> Array[LedgerLink.Reading]:
 	for row in repo.ledger_links:
@@ -51,8 +51,8 @@ func test_the_link_types_are_the_new_chain() -> void:
 	assert_false(live.has("supplies_in"))
 
 func test_the_regiment_card_names_the_supply_point() -> void:
-	s.supply_lines[code] = SupplyLines.new_record(town, 800, 1)
-	SupplyLine.edit_of(s, code).state = SupplyLines.FLOWING
+	s.march.set_line(code, SupplyLines.new_record(town, 800, 1))
+	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	var stat := MapRegiments.army_card(repo, code, s).stat("army_supply_line")
 	assert_true(Words.text(NameAnswers.of(repo, s), stat.tooltip).contains(repo.burgs[town].label))
 
@@ -105,7 +105,7 @@ func test_sells_to_reads_the_month_counters() -> void:
 		if c.family_name != "":
 			fam = c.family_name
 			break
-	SupplyLine.edit_of(s, code).m_bought = {fam: 400}
+	s.march.line_to_write(code).m_bought = {fam: 400}
 	var links := _run("sells_to", "house:" + fam)
 	assert_eq(links.size(), 1)
 	assert_eq(links[0].to, "town:" + town)
@@ -141,7 +141,7 @@ func test_sells_to_counts_a_retired_lines_and_a_towns_topups() -> void:
 			held = ArmySeats.camped_by(repo, s, String(c))
 			break
 	assert_ne(held, "", "a land regiment stands in a town the realm holds")
-	s.supply_lines.erase(code)
+	s.march.drop_line(code)
 	Regiment.edit_of(s, code).provisions.month.m_bought = {fam: 300}
 	var links := _run("sells_to", "house:" + fam)
 	assert_eq(links.size(), 1)
@@ -149,7 +149,7 @@ func test_sells_to_counts_a_retired_lines_and_a_towns_topups() -> void:
 	assert_eq(links[0].flow, TownStores.gold_of_units(repo, 300))
 	# with a line, the entry's purchases go to the line's town, added to the line's own
 	_flow()
-	SupplyLine.edit_of(s, code).m_bought = {fam: 100}
+	s.march.line_to_write(code).m_bought = {fam: 100}
 	links = _run("sells_to", "house:" + fam)
 	assert_eq(links.size(), 1)
 	assert_eq(links[0].to, "town:" + town)
@@ -182,5 +182,5 @@ func test_the_town_card_says_how_long_its_stores_last() -> void:
 	assert_gt(draw, 0)
 	@warning_ignore("integer_division")
 	assert_eq(Words.text(NameAnswers.of(repo, s), MapCards.burg_card(repo, s, town).fact("stores_last").text), "%d days at today's draw" % (1000 * Calendar.DAYS_PER_TICK / draw))
-	s.supply_lines.clear()
+	s.march.supply_lines.clear()
 	assert_null(MapCards.burg_card(repo, s, town).fact("stores_last"), "no draw, no line to read")
