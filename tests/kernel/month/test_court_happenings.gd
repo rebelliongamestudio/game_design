@@ -3,6 +3,7 @@ extends GutTest
 ## changed, brings it on a day inside the month (CourtHappenings).
 
 const SuiteData := preload("res://tests/suite_data.gd")
+const PoolMonths := preload("res://tests/kernel/pool_months.gd")
 
 const STEWARD := "char_steward"
 const CHAPLAIN := "char_chaplain"
@@ -83,50 +84,40 @@ func test_a_changed_cell_brings_it_on_a_day_of_the_engine() -> void:
 		assert_eq(one.court.pending_event != null, when != HappeningRule.MONTH_END, when)
 
 
-## The month's events over whole reigns of the story, each answered as it comes: whatever its cell says, the pool brings as
-## many, one a month at the most, and none in a month whose turn opens a scene.
-func test_a_month_brings_as_many_events_with_any_cell() -> void:
-	var came: Dictionary[String, int] = {}
+## All its draws together bring a month an event with `event_base_chance`: a draw brings one just when the dice lie below
+## the share that adds up to it. How many come over whole reigns: tests/simulation/test_pool_months.gd.
+func test_the_draws_of_a_month_add_up_to_its_chance() -> void:
+	data.balance["event_base_chance"] = 0.2
 	for when: String in HappeningRule.EVERY:
 		__may_come("chance_event", when)
-		came[when] = 0
-		for reign in 20:
-			came[when] += __events_of_a_reign(reign + 1)
-	for when: String in came:
-		gut.p("%s: %.3f a month" % [when, came[when] / 600.0])
-		assert_almost_eq(float(came[when]), float(came[HappeningRule.MONTH_END]), 0.3 * came[HappeningRule.MONTH_END], when)
+		var draws := range(1, Calendar.DAYS_PER_TICK + 1).filter(data.happenings["chance_event"].comes_on).size()
+		var one := s.copy()
+		var came := 0
+		for i in 25 * draws:
+			one.rng = Rng.new(i)
+			var dice := Rng.new(i).randf()
+			events.draw_in(one)
+			var drawn := one.court.pending_event != null
+			if drawn != (1.0 - pow(1.0 - dice, draws) < 0.2):
+				fail_test("%s: dice %f, an event %s" % [when, dice, drawn])
+			if drawn:
+				came += 1
+				one = s.copy()
+		assert_gt(came, 0, when)
 
 
-## How many of the pool come in thirty months.
-func __events_of_a_reign(reign: int) -> int:
-	var one := SuiteData.campaign(data, reign)
-	var count := 0
-	for month in 30:
-		one.tick += 1
-		one.day = 1
-		one.month_report = TickReport.new()
-		one.month_report.event = events.roll(one)
-		var in_the_month := __answered(one)
-		assert_true(in_the_month == 0 or one.month_report.event != null)
-		for day in range(1, Calendar.DAYS_PER_TICK):
-			one.day = day
-			if data.happenings["chance_event"].comes_on(day):
-				events.draw_in(one)
-				var drawn := __answered(one)
-				assert_true(drawn == 0 or one.month_report.event == null, "none after a scene of the turn")
-				in_the_month += drawn
-		assert_lte(in_the_month, 1)
-		count += in_the_month
-	return count
-
-
-## Every event that waits is answered; how many of them were the pool's.
-func __answered(one: GameState) -> int:
-	var count := 0
-	while one.court.pending_event != null:
-		count += int(not StoryEvent.is_beat(data, one.court.pending_event.event_id))
-		events.apply_choice(one.court.pending_event.choices[0].choice_id, one)
-	return count
+## Whole reigns of the story: one a month at the most, and none on the days of a month whose turn opened an event.
+func test_a_month_has_one_event_and_none_beside_a_scene() -> void:
+	var plain := SuiteData.repo()   # as before_each has it: its campaign is built already
+	var came := 0
+	for when: String in [HappeningRule.TWICE, HappeningRule.ANY_DAY]:
+		var reign := SuiteData.campaign(plain, 42)
+		__may_come("chance_event", when)
+		for month in PoolMonths.of_a_reign(data, reign):
+			assert_lte(month.at_the_turn + month.on_the_days, 1, when)
+			assert_true(month.on_the_days == 0 or not month.opened_by_the_turn, when)
+			came += month.on_the_days
+	assert_gt(came, 0, "the days brought some")
 
 
 func test_no_event_is_drawn_while_one_waits() -> void:
