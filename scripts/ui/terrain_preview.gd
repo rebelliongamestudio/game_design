@@ -11,9 +11,15 @@ var session: Session
 var mesh: ArrayMesh
 var span: Vector2 = MapDetailPanel.PREVIEW_SPAN
 var _center := Vector2.ZERO
+## The ground on its way, begun with the screen, so that the first card opened need not wait for it; null for none.
+var __ahead: FrameJob
 
 func _enter_tree() -> void:
 	session = Session.of(self)
+	if __ahead == null and session != null and FrameShare.shares(session.frame_share):
+		__ahead = TerrainPaint.made_ahead(session.kernel.data)
+		if __ahead != null:
+			FrameShare.soon(session.frame_share, __ahead)
 
 
 func _init() -> void:
@@ -24,6 +30,9 @@ func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func show_place(center: Vector2) -> void:
+	if __ahead != null:
+		__ahead.finish()   # nothing to do once it stands
+		__ahead = null
 	mesh = TerrainPaint.shared_mesh(session.kernel.data)
 	_center = center
 	visible = mesh != null

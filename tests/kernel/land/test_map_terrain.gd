@@ -221,3 +221,21 @@ func test_blend_off_keeps_each_cell_flat() -> void:
 	var cols: PackedColorArray = TerrainPaint.build(r)["colors"]
 	assert_eq(cols[1], Color(1, 1, 1, 1), "A's ring vertex is A's own white")
 	assert_eq(cols[5], Color(0, 0, 0, 1), "B's ring vertex is B's own black")
+
+
+func test_the_ground_made_ahead_is_the_one_made_when_asked() -> void:
+	var r := _shore()
+	var job := TerrainPaint.made_ahead(r)
+	job.begin()
+	job.finish()
+	assert_null(TerrainPaint.made_ahead(r), "it stands now")
+	assert_eq(TerrainPaint.shared_mesh(r).surface_get_arrays(0), TerrainPaint.to_mesh(TerrainPaint.build(r)).surface_get_arrays(0))
+
+
+func test_ground_made_ahead_of_a_pack_that_has_changed_is_dropped() -> void:
+	var r := _shore()
+	var job := TerrainPaint.made_ahead(r)
+	job.begin()
+	r.forget_derived()
+	job.finish()
+	assert_not_null(TerrainPaint.made_ahead(r), "it has to be made anew")

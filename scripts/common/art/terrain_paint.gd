@@ -168,6 +168,31 @@ static func to_mesh(built: Dictionary) -> ArrayMesh:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
+## What `build` works out, on a thread.
+class Labour extends FrameLabour:
+	var __repo: DataRepository
+
+	func _init(repo: DataRepository) -> void: __repo = repo
+
+	func work() -> Dictionary: return TerrainPaint.build(__repo)
+
+
+## The work of having the mesh for `repo` before anybody asks (FrameShare.soon); null when it stands, or never will.
+## Whoever cannot wait for it finishes it (FrameWork.finish).
+static func made_ahead(repo: DataRepository) -> FrameJob:
+	__sync()
+	if repo.cells.is_empty() or _mesh_cache.has(repo.get_instance_id()):
+		return null
+	LookTables.all()   # the thread asks it for the colours: read here, where nobody else reads it
+	return FrameJob.new(FrameWork.For.AHEAD, Labour.new(repo), __take.bind(repo.get_instance_id(), __generation), "terrain_paint", true)
+
+
+## A mesh asked for before the pack changed is nobody's any more.
+static func __take(built: Dictionary, repo_id: int, generation: int) -> void:
+	if generation == DataRepository.derived_generation and not _mesh_cache.has(repo_id):
+		_mesh_cache[repo_id] = to_mesh(built)
+
+
 ## The mesh for this repository, built on first use. null when the pack
 ## carries no cells: the map window then stays hidden.
 static func shared_mesh(repo: DataRepository) -> ArrayMesh:
