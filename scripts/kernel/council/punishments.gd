@@ -22,7 +22,7 @@ static func legitimacy_of(repo: DataRepository, state: GameState, who: String, m
 ## stand in a faction whose conspiracy has been told him, or the story gave him the proof
 ## (data/council/crown_proofs.csv).
 static func is_proven(repo: DataRepository, state: GameState, who: String) -> bool:
-	return state.caught.any(func(once: CaughtSkim) -> bool: return once.who == who) \
+	return state.court.caught.any(func(once: CaughtSkim) -> bool: return once.who == who) \
 		or state.realm.factions.keys().any(func(faction: String) -> bool: return __known_plotter(repo, state, faction, who)) \
 		or repo.crown_proofs.any(func(proof: CrownProof) -> bool:
 			return proof.person == who and TriggerDsl.evaluate(proof.requires, state, repo))

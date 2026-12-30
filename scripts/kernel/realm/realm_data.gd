@@ -1,8 +1,8 @@
 class_name RealmData
 extends SubjectData
 ## What the realm keeps of its own affairs: how its purses moved this month, what gold is kept for something, why its
-## figures changed, the aids the crown has asked for, and the factions. The figures themselves are GameState.metrics and
-## `world`, the houses' books GameState.houses.
+## figures changed, the aids the crown has asked for, the factions, and the one that rose in arms. The figures
+## themselves are GameState.metrics and `world`, the houses' books GameState.houses.
 
 ## What moved each purse since the month began, by the purse (Purses).
 var purse_month: Dictionary[String, PurseMonth] = {}
@@ -16,6 +16,13 @@ var aids_asked: Array[String] = []
 var aids_outside: Array[int] = []
 ## The factions founded in this reign, by their id (FactionSystem). One that is over stays.
 var factions: Dictionary[String, Faction] = {}
+@export_group(UNLESS_AT_REST)
+## The faction in arms against the crown, or how its war ended (Revolts); null while there has been none.
+var revolt: Revolt = null
+
+
+func _new_part(_field: String) -> StateRecord:
+	return Revolt.new()
 
 
 # --- The purses --------------------------------------------------------------------
@@ -70,3 +77,14 @@ func found(id: String, faction: Faction) -> void:
 
 func faction_to_write(id: String) -> Faction:
 	return _edit(factions, id) as Faction
+
+
+## A faction rises in arms.
+func rise(begun: Revolt) -> void:
+	revolt = _noted(begun) as Revolt
+
+
+## The revolt, to be written; there is one.
+func revolt_to_write() -> Revolt:
+	revolt = _to_edit(revolt) as Revolt
+	return revolt

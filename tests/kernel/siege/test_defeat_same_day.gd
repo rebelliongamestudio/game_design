@@ -25,7 +25,7 @@ func before_each() -> void:
 
 ## The realm waits no longer for the king.
 func __out_of_patience() -> void:
-	Revolt.edit_of(s).day -= int(data.bal("revolt_patience_days")) + 1
+	s.realm.revolt_to_write().day -= int(data.bal("revolt_patience_days")) + 1
 
 
 func __day() -> void:
@@ -42,10 +42,10 @@ func __waits() -> String:
 
 func test_the_scene_comes_the_day_the_war_is_lost() -> void:
 	__day()
-	assert_eq([s.revolt.is_open(), __waits()], [true, ""], "an ordinary day of the war brings nothing")
+	assert_eq([s.realm.revolt.is_open(), __waits()], [true, ""], "an ordinary day of the war brings nothing")
 	__out_of_patience()
 	__day()
-	assert_eq([s.revolt.verdict, s.tick, __waits()], [Revolt.LOST, 34, "c0_35"])
+	assert_eq([s.realm.revolt.verdict, s.tick, __waits()], [Revolt.LOST, 34, "c0_35"])
 	__day()
 	assert_eq(__waits(), "c0_35", "it waits for its answer")
 	assert_false(s.court.event_state.scheduled.any(func(beat: EventState.Beat) -> bool: return beat.event_id.begins_with("c0_35")), "once")
@@ -91,11 +91,11 @@ func test_only_a_lost_war_opens_a_scene_within_the_month() -> void:
 ## chapter over but the war's and no raider about.
 func __last_night() -> void:
 	for host: String in s.force.hosts.keys():
-		if host != s.revolt.host:
+		if host != s.realm.revolt.host:
 			EnemyAi.dismiss(s, host)
 	s.tick = 39
 	s.day = Calendar.DAYS_PER_TICK
-	Revolt.edit_of(s).day = Calendar.absolute_day(40, 1) - int(data.bal("revolt_patience_days"))
+	s.realm.revolt_to_write().day = Calendar.absolute_day(40, 1) - int(data.bal("revolt_patience_days"))
 	for arc in ChapterArcs.ids(data):
 		if arc != PARTY:
 			s.court.story(arc).end("unsettled", 38, Msg.make("ui.close"))
@@ -105,19 +105,19 @@ func __last_night() -> void:
 func test_no_close_on_the_morning_of_the_day_the_war_is_lost() -> void:
 	__last_night()
 	__day()
-	assert_eq([s.tick, s.day, s.revolt.is_open(), __waits()], [40, 1, true, ""], "the king has the day itself")
+	assert_eq([s.tick, s.day, s.realm.revolt.is_open(), __waits()], [40, 1, true, ""], "the king has the day itself")
 	__day()
-	assert_eq([s.revolt.verdict, __waits()], [Revolt.LOST, "c0_35"])
+	assert_eq([s.realm.revolt.verdict, __waits()], [Revolt.LOST, "c0_35"])
 
 
 ## He may still turn it on that day: the chapter closes a month later then, over the war as it stands.
 func test_the_close_comes_a_month_later_to_a_king_who_turns_the_war() -> void:
 	__last_night()
 	__day()
-	Revolt.edit_of(s).day += 90
+	s.realm.revolt_to_write().day += 90
 	s.day = Calendar.DAYS_PER_TICK
 	__day()
-	assert_eq([s.tick, s.revolt.is_open()], [41, true])
+	assert_eq([s.tick, s.realm.revolt.is_open()], [41, true])
 	assert_true(__waits().begins_with("c0_40"), __waits())
 
 

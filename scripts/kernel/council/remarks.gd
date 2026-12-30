@@ -60,7 +60,7 @@ static func __forget_unheard(state: GameState) -> void:
 	if state.court.remarks.is_empty():
 		return
 	var last: Change.Entry = state.court.remarks.back()
-	if last.tick == state.tick - 1 and not state.court.heard_all and not last.source in state.court.heard_ids:
+	if last.tick == state.tick - 1 and not MattersHeard.was_heard(state, last.source):
 		state.court.take_back_remark()
 
 

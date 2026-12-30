@@ -225,7 +225,7 @@ static func crown_is_lost(state: GameState) -> bool:
 ## The scene that the faction brings of a war the king has lost today, by its event; "" on any other day. It
 ## waits neither for the month's council nor for a beat brought before it.
 static func bring_defeat(repo: DataRepository, state: GameState) -> String:
-	var revolt := state.revolt
+	var revolt := state.realm.revolt
 	if revolt == null or revolt.verdict != Revolt.LOST or revolt.ended_day != state.absolute_day() \
 			or not FactionSystem.stands(state, revolt.faction):
 		return ""
@@ -305,7 +305,7 @@ static func __months_past(repo: DataRepository, f: Faction, stage: String, tick:
 
 ## Whether `faction` has taken up arms before, however that war ended.
 static func __has_risen(state: GameState, faction: String) -> bool:
-	return state.revolt != null and state.revolt.faction == faction
+	return state.realm.revolt != null and state.realm.revolt.faction == faction
 
 
 ## The stage `faction` stood at before the one it stands at now, "" where it has moved nowhere.

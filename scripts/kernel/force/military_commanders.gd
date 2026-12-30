@@ -133,7 +133,7 @@ static func candidate_error(repo: DataRepository, state: GameState, person: Stri
 ## their regiment (Revolts).
 static func command_error(repo: DataRepository, state: GameState, person: String, realm: String) -> Dictionary:
 	var character: Character = state.characters.get(person) as Character
-	var rebel := state.revolt != null and state.revolt.realm == realm
+	var rebel := state.realm.revolt != null and state.realm.revolt.realm == realm
 	if character != null and character.kingdom != (repo.resolve_realm("player_realm") if rebel else realm):
 		return Msg.diag("military_commanders.other_realm")
 	if character != null and rebel and Character.WENT_OVER in character.flags:

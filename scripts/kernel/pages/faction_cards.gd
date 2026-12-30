@@ -48,9 +48,9 @@ static func __say_standing(page: FactCard, repo: DataRepository, state: GameStat
 
 ## The war with it: who rose and with what, how it is won and lost, and until when; once it is over, how it ended.
 static func __say_war(page: FactCard, repo: DataRepository, state: GameState) -> void:
-	if not state.revolt.is_open():
-		page.say("revolt_over", Msg.make("letter.text.revolt_" + state.revolt.verdict))
-		page.say("revolt_why", state.revolt.reason)
+	if not state.realm.revolt.is_open():
+		page.say("revolt_over", Msg.make("letter.text.revolt_" + state.realm.revolt.verdict))
+		page.say("revolt_why", state.realm.revolt.reason)
 		return
 	page.say("revolt_houses", RevoltReport.houses(state))
 	page.say("revolt_land", RevoltReport.land(repo, state))

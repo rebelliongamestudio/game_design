@@ -1,5 +1,5 @@
 extends GutTest
-## The rebels' host (GameState.revolt, EnemyMuster; COUNCIL_SYSTEM.md, "Open revolt"): it gathers at its
+## The rebels' host (RealmData.revolt, EnemyMuster; COUNCIL_SYSTEM.md, "Open revolt"): it gathers at its
 ## seat, makes war with the raiders' own rules, comes home, takes heart and comes again; and what it is
 ## spared of a raider's.
 
@@ -77,7 +77,7 @@ func test_it_gathers_at_its_seat_and_sets_out() -> void:
 	__clear_the_field()
 	var row := EnemyHost.row_of(repo, s, host)
 	assert_eq([row.role, row.appear_day], [RaidHost.ROLE_REBEL, s.absolute_day()])
-	assert_eq(EnemyHost.home_m(repo, s, host), Play.town_m(repo, s.revolt.seat))
+	assert_eq(EnemyHost.home_m(repo, s, host), Play.town_m(repo, s.realm.revolt.seat))
 	__pass(doctrine.muster_days - 1)
 	EnemyAi.step_day(repo, s)
 	assert_eq(__mode(), EnemyHost.MODE_ASSEMBLE)
@@ -138,7 +138,7 @@ func test_its_own_land_feeds_it_and_no_other() -> void:
 ## A town it takes is its first house's; the garrison it leaves is its own, and is part of it again at home.
 func test_a_town_and_its_garrison() -> void:
 	var town := __take_a_town()
-	assert_eq([s.land.occupation_of(town).occupier, s.land.occupation_of(town).house], [host, s.revolt.houses[0]])
+	assert_eq([s.land.occupation_of(town).occupier, s.land.occupation_of(town).house], [host, s.realm.revolt.houses[0]])
 	assert_eq(s.town_losses.size(), 1)
 	assert_false(s.court.event_state.scheduled.any(func(b: Variant) -> bool: return b.event_id == WarBeats.LOST_TOWN),
 		"no scene about the raider realm")
@@ -192,7 +192,7 @@ func test_the_loyal_part_from_them_in_peace() -> void:
 func test_what_is_only_for_raiders() -> void:
 	var foray := EnemyHost.row_of(repo, s, Play.host(repo, RaidHost.ROLE_RAIDER))
 	__pass(foray.appear_day - int(repo.bal("raid_rumour_lead_days")) - s.absolute_day())
-	Revolt.edit_of(s).day = s.absolute_day()
+	s.realm.revolt_to_write().day = s.absolute_day()
 	assert_eq(Sight.rumoured_host(repo, s), foray.host_code)
 	for role: String in repo.ai_doctrines:
 		assert_eq(repo.ai_doctrines[role].comes_again < 0, role == RaidHost.ROLE_REBEL, role)

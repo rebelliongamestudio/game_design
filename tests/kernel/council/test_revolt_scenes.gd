@@ -107,11 +107,11 @@ func test_the_party_rises_by_month_33_from_obstruction_on() -> void:
 		s.tick = FORCED - 2
 		__party(stage).stage_tick = s.tick
 		__month()
-		assert_null(s.revolt, stage + ", a month too early")
+		assert_null(s.realm.revolt, stage + ", a month too early")
 		__clear()
 		Faction.edit_of(s, PARTY).stage = stage
 		__month()
-		assert_eq(s.revolt != null, stage != "petition", stage)
+		assert_eq(s.realm.revolt != null, stage != "petition", stage)
 
 
 ## The story forces a party that the king has been warned of for three months, and none after month 35.
@@ -129,7 +129,7 @@ func test_a_conspiracy_given_up_does_not_begin_the_warning_again() -> void:
 	f.stage = "obstruction"
 	f.stage_tick = s.tick
 	__month()
-	assert_not_null(s.revolt)
+	assert_not_null(s.realm.revolt)
 
 
 ## The month in which a party of too little power, at `stage` since it came to obstruction in month `since`,
@@ -145,7 +145,7 @@ func __rises_in(stage: String, since: int) -> int:
 		one.tick = month
 		Faction.edit_of(one, PARTY).stage_tick = month - 1 if stage == "conspiracy" else since
 		FactionCourse.settle_month(data, one)
-		if one.revolt != null:
+		if one.realm.revolt != null:
 			return month
 	return 0
 
@@ -169,7 +169,7 @@ func test_a_party_without_land_never_rises() -> void:
 		if who != DUKE:
 			Character.edit_of(s, who).opinion = 100
 	__month()
-	assert_null(s.revolt)
+	assert_null(s.realm.revolt)
 	assert_ne(s.realm.factions[PARTY].stage, "open_revolt")
 
 
@@ -178,9 +178,9 @@ func test_a_party_rises_once() -> void:
 	__over(Revolt.WON)
 	s.court.close_event()
 	Faction.edit_of(s, PARTY).stage = "conspiracy"
-	var day := s.revolt.day
+	var day := s.realm.revolt.day
 	__month()
-	assert_eq([s.revolt.day, s.revolt.is_open()], [day, false])
+	assert_eq([s.realm.revolt.day, s.realm.revolt.is_open()], [day, false])
 
 
 func test_each_king_wakes_to_his_own_opening() -> void:
@@ -212,9 +212,9 @@ func test_the_king_who_signs_loses_the_crown() -> void:
 
 func test_the_king_who_walks_out_gives_them_three_days() -> void:
 	__rise()
-	var day := s.revolt.day
+	var day := s.realm.revolt.day
 	assert_eq(__answer("door"), "c0_34m")
-	assert_eq(s.revolt.day, day - 3)
+	assert_eq(s.realm.revolt.day, day - 3)
 
 
 func test_the_duke_lets_go_only_a_brother_he_thinks_well_of() -> void:
@@ -289,12 +289,12 @@ func __a_month_in(members: Array, held: bool) -> String:
 func test_the_son_is_sent_for_by_the_house_that_can_be_spared() -> void:
 	assert_eq(__a_month_in([CORINA, EDGAR], true), "c0_34s")
 	__answer("horse")
-	assert_eq(s.revolt.houses, ["Ashvale"] as Array[String])
+	assert_eq(s.realm.revolt.houses, ["Ashvale"] as Array[String])
 	assert_false((s.characters[AYMER] as Character).is_held())
 	before_each()
 	assert_eq(__a_month_in([CORINA, QUEEN], true), "c0_34sh")
 	__answer("horse")
-	assert_eq(s.revolt.houses.size(), 1)
+	assert_eq(s.realm.revolt.houses.size(), 1)
 	before_each()
 	assert_eq(__a_month_in([CORINA], true), "c0_34sg")
 	__answer("cloak")
@@ -314,7 +314,7 @@ func test_he_comes_under_a_white_cloth_where_the_law_protects_him() -> void:
 	__answer("cloak")
 	assert_eq(__month(), "c0_34ta")
 	__answer("home")
-	assert_eq([s.revolt.verdict, FactionSystem.stands(s, PARTY), (s.characters[AYMER] as Character).is_held()],
+	assert_eq([s.realm.revolt.verdict, FactionSystem.stands(s, PARTY), (s.characters[AYMER] as Character).is_held()],
 		[Revolt.TERMS, false, false])
 	ChapterArcs.settle_month(data, s)
 	assert_eq(ChapterArcs.outcome_of(s, PARTY), "marginalized")
@@ -431,7 +431,7 @@ func test_a_party_in_arms_comes_with_no_candle() -> void:
 	Character.edit_of(s, DUKE).opinion = 60
 	__raise(["nora_told"])
 	assert_eq(__a_month_in([CORINA, EDGAR], false), "")
-	assert_true(s.revolt.is_open())
+	assert_true(s.realm.revolt.is_open())
 
 
 ## The crown may have no Marshal once the revolt has begun: no later scene needs one.

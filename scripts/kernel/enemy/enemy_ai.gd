@@ -1,6 +1,6 @@
 class_name EnemyAi
 extends RefCounted
-## The hosts at war with the crown: the raider realm's, and the rebels' (GameState.revolt).
+## The hosts at war with the crown: the raider realm's, and the rebels' (RealmData.revolt).
 ## A raider's is a row of the pack's raid_hosts.csv: its regiments stand in
 ## GameState.foes (never in `regiments`) at the assembly point, and it is
 ## an EnemyHost with a HostMind (`raise`). Pure and deterministic: no random number, no

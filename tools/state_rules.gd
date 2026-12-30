@@ -243,7 +243,7 @@ static func __factions(repo: DataRepository, state: GameState, out: Array[String
 		var stage: FactionStage = repo.faction_stages.get(f.stage)
 		__want(out, repo.factions.has(id) and stage != null, "faction %s stands at %s" % [id, f.stage])
 		if stage != null and repo.factions.has(id):
-			__want(out, stage.rank <= repo.factions[id].stage_cap or (state.revolt != null and state.revolt.faction == id), "faction %s stands at %s, past its cap" % [id, f.stage])
+			__want(out, stage.rank <= repo.factions[id].stage_cap or (state.realm.revolt != null and state.realm.revolt.faction == id), "faction %s stands at %s, past its cap" % [id, f.stage])
 		for who: String in f.members:
 			var goes := f.members[who].commitment
 			__want(out, state.characters.has(who) and goes >= 0 and goes <= 100, "%s stands in faction %s with commitment %d" % [who, id, goes])
@@ -255,7 +255,7 @@ static func __revolt(repo: DataRepository, state: GameState, out: Array[String])
 	var realm := repo.resolve_realm("rebel_realm")
 	var land := repo.provinces.keys().filter(func(p: String) -> bool: return state.land.realm_of(p) == realm)
 	var units := state.army_roster.keys().filter(func(c: String) -> bool: return (state.army_roster[c] as Unit).kingdom_code == realm)
-	var revolt := state.revolt
+	var revolt := state.realm.revolt
 	if revolt == null:
 		__want(out, land.is_empty() and units.is_empty(), "there is no revolt, and the rebels hold %s and %s" % [land, units])
 		return

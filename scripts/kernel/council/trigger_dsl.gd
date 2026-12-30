@@ -256,7 +256,7 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 	if c.begins_with("rebel_houses>="):
 		return Revolts.houses_in_arms(state) >= int(c.substr(14))
 	if c == "realm_waits_no_longer":
-		return state.revolt != null and RevoltClock.days_left(data, state) <= 0
+		return state.realm.revolt != null and RevoltClock.days_left(data, state) <= 0
 	if c == "rebels_hold=capital":
 		var capital := data.capital_of(data.resolve_realm("player_realm"))
 		return capital != null and capital.code in Revolts.towns_taken(data, state, 0)

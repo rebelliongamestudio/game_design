@@ -58,5 +58,5 @@ func test_the_rebels_are_called_so() -> void:
 	assert_true(Revolts.open(repo, s, "half_brother"))
 	var raider := String(repo.realm_vars()["raider_realm"])
 	for at: String in [town, capital]:
-		for line: String in __words(EVENTS.map(func(kind: String) -> Dictionary: return __event(kind, at, s.revolt.host))):
+		for line: String in __words(EVENTS.map(func(kind: String) -> Dictionary: return __event(kind, at, s.realm.revolt.host))):
 			assert_false(raider in line or "news." in line, line)

@@ -1,6 +1,6 @@
 class_name Revolt
 extends StateRecord
-## The faction that took up arms against the crown, and how its war ended (GameState.revolt, null
+## The faction that took up arms against the crown, and how its war ended (RealmData.revolt, null
 ## while there has been none, and then not in the save). Revolts opens it, takes a house that goes
 ## home out of it and closes it; between those it is not written. Which land and which columns are
 ## the rebels' is not in it: that is the state's own.
@@ -35,13 +35,6 @@ static func of(p_faction: String, p_realm: String, p_day: int, p_houses: Array[S
 	return revolt
 
 
-## The revolt of `state`, to be written (StateRecord.to_write).
-static func edit_of(state: GameState) -> Revolt:
-	state.revolt = state.revolt.to_write() as Revolt
-	state.revolt.touch()
-	return state.revolt
-
-
 func is_open() -> bool:
 	return verdict == ""
 
@@ -49,4 +42,4 @@ func is_open() -> bool:
 ## Whether no month moves the stage of `p_faction`: it is in arms, or its war is over and the scene of the end,
 ## which ends the faction or deposes the king, is still to be answered. After terms the faction is over already.
 static func keeps_stage(state: GameState, p_faction: String) -> bool:
-	return state.revolt != null and state.revolt.faction == p_faction and state.revolt.verdict != TERMS
+	return state.realm.revolt != null and state.realm.revolt.faction == p_faction and state.realm.revolt.verdict != TERMS

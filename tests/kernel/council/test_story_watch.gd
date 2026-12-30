@@ -86,9 +86,9 @@ func test_whatever_of_it_moves_the_table_is_written_again() -> void:
 	s.tick = 42
 	s.court.event_state_to_write().raise_flag("chapter_closed")
 	assert_false(needed.call("char_duke_tomas"), "the month")
-	s.revolt = Revolt.of(PARTY, "rebels", 1, [], "")
+	s.realm.rise(Revolt.of(PARTY, "rebels", 1, [], ""))
 	assert_true(needed.call("char_duke_tomas"), "a revolt")
-	Revolt.edit_of(s).verdict = Revolt.WON
+	s.realm.revolt_to_write().verdict = Revolt.WON
 	assert_false(needed.call("char_duke_tomas"), "its end")
 
 

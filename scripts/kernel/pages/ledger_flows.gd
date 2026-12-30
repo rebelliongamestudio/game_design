@@ -196,14 +196,14 @@ static func governs(repo: DataRepository, state: GameState, id: String, to_t: St
 
 ## What an audit caught: ONE link per caught
 ## man and flow, character -> the flow's TYPE, carrying his caught total on
-## it. Keyed on GameState.caught — whoever was caught, governor now or not —
+## it. Keyed on who was caught (CaughtSkim) — whoever was caught, governor now or not —
 ## so it survives a handover; drawn on his own ego, never on a workshop's or
 ## a supply line's.
 static func skims(repo: DataRepository, state: GameState, id: String, to_t: String) -> Array[LedgerLink.Reading]:
 	var flow := Governance.flow_of_type(repo, to_t)
 	var out: Array[LedgerLink.Reading] = []
 	var total := 0
-	for once in state.caught:
+	for once in CaughtSkim.all(state):
 		if once.flow == flow and id == "character:" + once.who:
 			total += once.amount
 	if total > 0:

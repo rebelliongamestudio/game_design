@@ -25,6 +25,11 @@ static func offer(who: String) -> OrderOffer:
 	return OrderOffer.new(ActionRequest.make(ORDER, {}, who), Msg.make("card.order.inquiry", {"character_upper": who}))
 
 
+## The Spymaster looks into `who` from today.
+static func begin(repo: DataRepository, state: GameState, who: String) -> void:
+	state.court.begin_inquiry(Inquiry.of(who, state.absolute_day() + int(repo.bal("inquiry_days"))))
+
+
 ## Whom the Spymaster looks into, and the day his letter comes: the inquiry that stands.
 static func begun(state: GameState) -> Dictionary:
 	return Msg.make("outcome.inquiry.begun",
