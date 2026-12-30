@@ -47,6 +47,13 @@ func price() -> float:
 	return data.actions[request.action_code].gold_cost(data)
 
 
+## Whether nothing at all is taken for it this time: neither price() nor the fee of its row of costs, always charged or
+## not. ActionSystem asks it for the check and for the charge, and a page that names the price asks it too. Only a side
+## that gives itself up is free (BattleWarrantOrder).
+func is_free() -> bool:
+	return false
+
+
 ## What its rest is kept under in `state.orders.cooldowns`.
 func rest_key() -> String:
 	return request.action_code
@@ -85,9 +92,10 @@ func conclude() -> void:
 	pass
 
 
-## Keeps the receipt of an order that `answered_before` finds again by its request id.
-func file(_outcome: OrderOutcome) -> void:
-	pass
+## Keeps the receipt of an order that `answered_before` finds again by its request id, and returns the outcome as it was
+## kept: that one the caller is told and the month remembers.
+func file(outcome: OrderOutcome) -> OrderOutcome:
+	return outcome
 
 
 ## Msg.ok(), or that the treasury has no `gold`, which is all that the order takes.

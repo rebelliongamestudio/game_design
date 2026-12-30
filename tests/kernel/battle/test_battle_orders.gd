@@ -336,3 +336,33 @@ func test_free_local_surrender_survives_underfunded_reward_reservation() -> void
 		assert_true(BattleOrder.find(f.state, "free-underfunded") != null)
 		if BattleOrder.find(f.state, "free-underfunded") != null:
 			assert_eq(BattleOrder.find(f.state, "free-underfunded").status, "delivered" if accepts else "refused")
+
+
+## Neither the order's price nor its clerks' fee is taken of a king who gives his men up, and the receipt is what he was told.
+func test_a_king_with_an_empty_treasury_may_surrender_for_nothing() -> void:
+	var f := _fixture()
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}})
+	f.state.metrics["treasury"] = 0.0
+	f.state.metrics["lord_gold"] = 0.0
+	var system := ActionSystem.new(f.repo)
+	var order := ActionRequest.make("BATTLE_ORDER", {"regiment": f.code, "battle_id": 993, "kind": "surrender", "request_id": "yield"})
+	assert_true(CrownOrders.of(f.repo, f.state, order).is_free())
+	assert_eq(system.validate(order, f.state), Msg.ok())
+	var told := system.execute(order, f.state)
+	assert_true(told.ok, str(told.error))
+	assert_eq(float(f.state.metrics["treasury"]), 0.0)
+	assert_eq(told.effects.filter(func(e: Effect) -> bool: return e is Change.OfMetric and (e as Change.OfMetric).metric == "treasury"), [])
+	var before := SaveLoad.state_hash(f.state)
+	assert_eq(system.execute(order, f.state).to_dict(), told.to_dict(), "the same order again")
+	assert_eq(SaveLoad.state_hash(f.state), before)
+	assert_eq(f.state.orders.recent_outcomes[-1].to_dict(), told.to_dict(), "what the month remembers")
+	order.params["kind"] = "inspire"
+	order.params["request_id"] = "cheer"
+	assert_false(CrownOrders.of(f.repo, f.state, order).is_free())
+
+
+## A model may name a task by a number: the order is refused in words, before anything is asked of the battle.
+func test_a_task_named_by_a_number_is_refused() -> void:
+	var f := _fixture()
+	var order := ActionRequest.make("BATTLE_TASK", {"regiment": f.code, "battle_id": 993, "request_id": "odd", "task": 3})
+	assert_eq(ActionSystem.new(f.repo).validate(order, f.state), Msg.make("order.refused.unit_task_field_not_text", {"field": "task"}))

@@ -396,8 +396,8 @@ static func order_options(repo: DataRepository, state: GameState, battle: Battle
 		option.id = kind
 		option.label = rule.named()
 		option.regiment = code
-		option.reserved_gold = BattleOrders.preview(repo, state, ActionValidators.battle_warrant(req, state)).reserved_gold
-		if option.reserved_gold == 0 and kind != "surrender":
+		option.reserved_gold = BattleOrders.preview(repo, state, BattleWarrantOrder.warrant_of(state, params)).reserved_gold
+		if option.reserved_gold == 0 and not CrownOrders.of(repo, state, req).is_free():
 			option.filing_gold = int(OrderCost.gold_of(repo, "BATTLE_ORDER"))
 		if kind == "inspire":
 			option.cooldown_days = maxi(0, battle.side(side).inspire_cooldown - state.absolute_day())
@@ -473,7 +473,9 @@ static func task_quote(repo: DataRepository, state: GameState, code: String, tas
 	if action == "BATTLE_TASK":
 		params.merge({"task": task, "target_unit": target, "formation": formation})
 	quote.request = ActionRequest.make(action, params)
-	quote.reason = ActionSystem.new(repo).validate(ActionRequest.make(action, params), state, false)
+	var order := CrownOrders.of(repo, state, quote.request) as UnitTaskOrder
+	order.is_target_seen = false
+	quote.reason = ActionSystem.new(repo).validate(quote.request, state, order)
 	quote.filing_gold = int(OrderCost.gold_of(repo, action))
 	quote.local = true
 	return quote

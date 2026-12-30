@@ -320,7 +320,7 @@ static func clear(state: GameState, unit: String, reason: Variant) -> void:
 	tasks.current_id = ""
 
 
-## `raw`: a UnitTask.Request's fields, as an order's params name them (ActionValidators.task_warrant).
+## `raw`: a UnitTask.Request's fields, as an order's params name them (UnitTaskOrder.warrant).
 static func issue_task(repo: DataRepository, state: GameState, raw: Dictionary) -> Issued:
 	var why := _format_error(raw)
 	if not Msg.is_ok(why):

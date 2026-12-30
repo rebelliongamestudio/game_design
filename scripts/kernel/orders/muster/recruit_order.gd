@@ -39,5 +39,6 @@ func carry_out() -> void:
 	effects.append(RecruitmentSystem.paid_for(state, form).payment.clone())
 
 
-func file(outcome: OrderOutcome) -> void:
+func file(outcome: OrderOutcome) -> OrderOutcome:
 	state.army.project_to_write(String(params["request_id"])).file_receipt(outcome)
+	return outcome
