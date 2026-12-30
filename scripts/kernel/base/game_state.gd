@@ -230,8 +230,6 @@ var realms: Dictionary[String, ForeignRealm] = {}
 ## The crown's open loans (CrownLoans), by id order; loan_next_id is the id the next one takes.
 var loans: Array[CrownLoan] = []
 var loan_next_id: int = 0
-## The faction in arms against the crown, or how its war ended (Revolts); null while there has been none.
-var revolt: Revolt = null
 ## Whom the story protects now and which factions are put down, written by StoryWatch alone.
 var story_hold := StoryHold.new()
 ## The player's regiments (ArmySystem): code ->
@@ -430,8 +428,8 @@ func to_dict() -> Dictionary:
 		"grievance": null,
 		"conduct_marks": null, "men_marks": encode_values(men_marks.duplicate()),
 	}
-	if revolt != null:   # a reign without one saves no key for it
-		saved["revolt"] = encode_values(revolt.to_dict())
+	if realm.holds("revolt"):   # a reign without one saves no key for it
+		saved["revolt"] = null
 	if court.holds("deeds"):   # nor for these while there is nothing in them
 		saved["deeds"] = null
 	for subject in subjects():
@@ -448,7 +446,7 @@ const UNSAVED: Array[String] = ["hazards_rev", "military_index",
 ## holds the same records, never written again (StateRecord, "SHARING").
 const RECORDS: Array[String] = ["characters", "military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
 	"learning",
-	"town_losses", "town_takes", "month_report", "revolt", "story_hold",
+	"town_losses", "town_takes", "month_report", "story_hold",
 	"regiments", "foes",
 	"houses", "realms", "loans", "caught", "hazards",
 	"news_box", "law_decree", "law_in_force", "day_resolution",
@@ -584,9 +582,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_table(decode_values(d.get("realms", {})), s.realms)
 	StateRecord.load_list(decode_values(d.get("loans", [])), s.loans)
 	s.loan_next_id = int(d.get("loan_next_id", 0))
-	if d.has("revolt"):
-		s.revolt = Revolt.new()
-		s.revolt.read(decode_values(d["revolt"]))
 	StateRecord.load_table(decode_values(d.get("regiments", {})), s.regiments)
 	StateRecord.load_table(decode_values(d.get("foes", {})), s.foes)
 	StateRecord.load_list(decode_values(d.get("learning", [])), s.learning)

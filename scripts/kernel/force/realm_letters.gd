@@ -56,8 +56,8 @@ static func faction_stage(repo: DataRepository, state: GameState, faction: Strin
 		Missive.Said.new("members", Msg.make("letter.label.faction_members"), Msg.make("words.items",
 			{"items": seen.map(func(who: String) -> Dictionary: return Msg.make("letter.text.faction_member", {"character": who}))}))]
 	var in_arms: Array[String] = []
-	if state.revolt != null and state.revolt.is_open() and state.revolt.faction == faction:
-		in_arms = state.revolt.houses
+	if state.realm.revolt != null and state.realm.revolt.is_open() and state.realm.revolt.faction == faction:
+		in_arms = state.realm.revolt.houses
 	var obstructing := FactionSystem.obstructing(repo, state)
 	for family: String in obstructing:
 		if family in in_arms:
@@ -77,10 +77,10 @@ static func faction_stage(repo: DataRepository, state: GameState, faction: Strin
 ## How the revolt ended and why (Revolts.end). About the faction.
 static func revolt_over(repo: DataRepository, state: GameState) -> Missive:
 	var facts: Array[Missive.Fact] = [
-		Missive.Said.new("verdict", Msg.make("letter.label.revolt_over"), Msg.make("letter.text.revolt_" + state.revolt.verdict)),
-		Missive.Said.new("reason", Msg.make("letter.label.revolt_why"), state.revolt.reason)]
-	return Missive.new("faction", "truth", state.absolute_day(), MapTarget.faction(state.revolt.faction),
-		Msg.make("letter.title.revolt_over", {"faction": repo.factions[state.revolt.faction].named()}), facts)
+		Missive.Said.new("verdict", Msg.make("letter.label.revolt_over"), Msg.make("letter.text.revolt_" + state.realm.revolt.verdict)),
+		Missive.Said.new("reason", Msg.make("letter.label.revolt_why"), state.realm.revolt.reason)]
+	return Missive.new("faction", "truth", state.absolute_day(), MapTarget.faction(state.realm.revolt.faction),
+		Msg.make("letter.title.revolt_over", {"faction": repo.factions[state.realm.revolt.faction].named()}), facts)
 
 
 ## Whether `letter` tells that a revolt is over.
@@ -94,8 +94,8 @@ static func revolt_drags_on(repo: DataRepository, state: GameState, days: int) -
 	var facts: Array[Missive.Fact] = [
 		Missive.Said.new("until", Msg.make("letter.label.revolt_until"), Calendar.date_of_day(state.absolute_day() + days)),
 		Missive.Said.new("needs", Msg.make("letter.label.revolt_needs"), Msg.make("letter.text.revolt_needs"))]
-	return Missive.new("faction", "truth", state.absolute_day(), MapTarget.faction(state.revolt.faction),
-		Msg.make("letter.title.revolt_drags_on", {"faction": repo.factions[state.revolt.faction].named()}), facts)
+	return Missive.new("faction", "truth", state.absolute_day(), MapTarget.faction(state.realm.revolt.faction),
+		Msg.make("letter.title.revolt_drags_on", {"faction": repo.factions[state.realm.revolt.faction].named()}), facts)
 
 
 ## The king lets `who` go, whom he held against a `faction` that is no more (RevoltHostage). About the faction.

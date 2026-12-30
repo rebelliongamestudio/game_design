@@ -255,7 +255,7 @@ func __reign(king: String, months: int, out: Dictionary) -> String:
 	while __state().tick <= months:
 		var month := __state().tick
 		var rules := __rules_as(king, month)
-		if month == rising and __state().revolt == null:
+		if month == rising and __state().realm.revolt == null:
 			player.run(&"fixture", [func(live: GameState) -> void: __rose = KingRevolt.rise(repo, live, nudge)])
 		__answer(rules)
 		if __state().day == 2:   # he hears his whole council every month
@@ -284,7 +284,7 @@ func __reign(king: String, months: int, out: Dictionary) -> String:
 				out["year"][str(month)] = __full_row()
 				out["gold"][str(month)] = __gold
 				__gold = {}
-		if rising > 0 and __state().revolt != null and not __state().revolt.is_open():
+		if rising > 0 and __state().realm.revolt != null and not __state().realm.revolt.is_open():
 			out["year"][str(month)] = __full_row()
 			return ""
 	return ""
@@ -664,9 +664,9 @@ func __defend() -> void:
 ## Whether he lies before the town the rebels muster at, or sends his men there today.
 func __besiege_the_seat() -> bool:
 	var s := __state()
-	if s.revolt == null or not s.revolt.is_open():
+	if s.realm.revolt == null or not s.realm.revolt.is_open():
 		return false
-	return __besiege(s.revolt.seat)
+	return __besiege(s.realm.revolt.seat)
 
 
 ## The nearest to his capital of his towns that a foe holds, besieged; false when there is none he can take on.
@@ -1135,7 +1135,7 @@ func __full_row() -> Dictionary:
 
 ## The revolt so far: "none", "open", or how it ended (Revolt.verdict).
 func __revolt() -> String:
-	var revolt := __state().revolt
+	var revolt := __state().realm.revolt
 	if revolt == null:
 		return "none"
 	return "open" if revolt.is_open() else revolt.verdict

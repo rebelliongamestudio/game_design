@@ -30,7 +30,7 @@ func before_each() -> void:
 func __rebels_rise() -> void:
 	FactionSystem.found(repo, s, PARTY, "conspiracy", 70, ["char_lady_corina", "char_lord_edgar"])
 	assert_true(Revolts.open(repo, s, PARTY))
-	host = s.revolt.host
+	host = s.realm.revolt.host
 
 
 ## `of` sits down before the capital; the events of the day.
@@ -56,7 +56,7 @@ func __letters() -> Array:
 
 func __rebels_besiege() -> Missive:
 	__rebels_rise()
-	__write(__besiege(s.revolt.host))
+	__write(__besiege(s.realm.revolt.host))
 	assert_eq(__letters().size(), 1)
 	return __letters()[0] if not __letters().is_empty() else null
 
@@ -92,7 +92,7 @@ func test_another_town_and_the_days_after_make_none() -> void:
 
 func test_it_knows_of_a_regiment_on_its_way() -> void:
 	__rebels_rise()
-	var events := __besiege(s.revolt.host)
+	var events := __besiege(s.realm.revolt.host)
 	var code: String = Play.land_regiments(repo).filter(func(c: String) -> bool: return c != guard)[0]
 	Play.place(repo, s, code, Play.town_m(repo, away), ArmySystem.ORDER_MARCH)
 	var unit := Regiment.edit_of(s, code)
@@ -105,7 +105,7 @@ func test_it_knows_of_a_regiment_on_its_way() -> void:
 
 func test_a_regiment_that_only_stands_near_is_help_and_can_still_be_called_in() -> void:
 	__rebels_rise()
-	var events := __besiege(s.revolt.host)
+	var events := __besiege(s.realm.revolt.host)
 	var code: String = Play.land_regiments(repo).filter(func(c: String) -> bool: return c != guard and HouseMen.is_kings(repo, s, c))[0]
 	Play.place(repo, s, code, Play.town_m(repo, capital) + Vector2i(8000, 0), ArmySystem.ORDER_STANDBY)
 	Regiment.edit_of(s, code).tie.disengaging = 0
@@ -116,7 +116,7 @@ func test_a_regiment_that_only_stands_near_is_help_and_can_still_be_called_in() 
 
 func test_a_law_on_yielding_changes_nothing_where_the_player_answers() -> void:
 	__rebels_rise()
-	var events := __besiege(s.revolt.host)
+	var events := __besiege(s.realm.revolt.host)
 	for code: String in ArmyGround.defenders_of(repo, s, capital):
 		s.law_in_force["unit:" + code] = LawsHeld.new({"own_surrender": LawVersion.new("forbid", 1)})
 	__write(events)

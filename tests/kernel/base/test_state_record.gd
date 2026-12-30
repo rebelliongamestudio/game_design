@@ -470,7 +470,7 @@ func test_the_state_names_the_fields_that_hold_records() -> void:
 	s.court.open_event(PendingEvent.of("c0_01"))   # null while nothing waits
 	s.day_resolution = DayResolution.begin(1, false)   # null between days
 	s.month_report = TickReport.new()   # null before a month closes
-	s.revolt = Revolt.new()   # null before the first
+	s.realm.rise(Revolt.new())   # null before the first
 	for p: Dictionary in s.get_property_list():
 		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
 			var value: Variant = s.get(p["name"])

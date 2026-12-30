@@ -138,9 +138,9 @@ static func parent_of(state: GameState, host: String) -> String:
 	return record.parent if record != null and record.parent != "" else host
 
 
-## Whether `host` is the rebels' (GameState.revolt), or a garrison it left.
+## Whether `host` is the rebels' (RealmData.revolt), or a garrison it left.
 static func is_rebels(state: GameState, host: String) -> bool:
-	return state.revolt != null and parent_of(state, host) == state.revolt.host
+	return state.realm.revolt != null and parent_of(state, host) == state.realm.revolt.host
 
 
 ## The line `key` as it is told of `host`: one that names the raider realm has a second wording for the
@@ -149,14 +149,14 @@ static func told_of(state: GameState, host: String, key: String) -> String:
 	return key + "_rebels" if is_rebels(state, host) else key
 
 
-## The host's row of repo.raid_hosts, the rebels' by GameState.revolt, a garrison's its parent's
+## The host's row of repo.raid_hosts, the rebels' by RealmData.revolt, a garrison's its parent's
 ## (EnemyGarrison); null for none.
 static func row_of(repo: DataRepository, state: GameState, host_code: String) -> RaidHost:
 	var parent := parent_of(state, host_code)
 	for row in repo.raid_hosts:
 		if row.host_code == parent:
 			return row
-	return __rebel_row(repo, state.revolt) if state.revolt != null and state.revolt.host == parent else null
+	return __rebel_row(repo, state.realm.revolt) if state.realm.revolt != null and state.realm.revolt.host == parent else null
 
 
 ## The rebels' host: its camp is the town they muster at, where it gathers from the day they rose, as

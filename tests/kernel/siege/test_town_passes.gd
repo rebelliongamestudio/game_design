@@ -134,7 +134,7 @@ func test_a_province_goes_whole_with_its_last_town() -> void:
 func test_the_rebels_towns_have_their_own_rules() -> void:
 	var town := __town(ours, raider)
 	__take(town, raider, term)
-	s.revolt = Revolt.of("", raider, 1, [] as Array[String], town)
+	s.realm.rise(Revolt.of("", raider, 1, [] as Array[String], town))
 	assert_eq(__day(), [])
 
 

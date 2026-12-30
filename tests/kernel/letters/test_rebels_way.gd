@@ -16,7 +16,7 @@ func before_each() -> void:
 	s.day = 1
 	FactionSystem.found(repo, s, "half_brother", "conspiracy", 70, ["char_lady_corina", "char_lord_edgar"])
 	assert_true(Revolts.open(repo, s, "half_brother"))
-	host = s.revolt.host
+	host = s.realm.revolt.host
 	for code: String in s.regiments.keys():
 		Play.place(repo, s, code, Play.town_m(repo, TownStores.depot(repo, s)), ArmySystem.ORDER_STANDBY)
 
