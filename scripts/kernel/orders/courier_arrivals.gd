@@ -47,17 +47,17 @@ static func ride_one(repo: DataRepository, state: GameState, c: Courier, today: 
 	if c.is_letter():
 		return PrisonerCommunications.ride(repo, state, c, today, events)
 	if not state.regiments.has(c.target) and c.orders.any(func(o: CourierOrder) -> bool: return o is CourierOrder.Warrant):
-		__lapse_warrants(repo, state, c, Msg.make("army.warrant.target_not_ours"))
+		__lapse_tasks(state, c, Msg.make("army.warrant.target_not_ours"))
 		events.append(CourierSystem.event_of(CourierRide.LOST, c))
 		return false
 	if CourierSystem.lost_his_unit(repo, state, c):
-		__lapse_warrants(repo, state, c, Msg.make("army.warrant.target_lost"))
+		__lapse_tasks(state, c, Msg.make("army.warrant.target_lost"))
 		OrderLetters.undelivered(state, c.target, c.issued, OrderLetters.asked_of(repo, state, c), Msg.make("letter.receipt.gone"))
 		events.append(CourierSystem.event_of(CourierRide.LOST, c))
 		return false
 	c.days += 1
 	if c.days > int(repo.bal("courier_max_days")):
-		__lapse_warrants(repo, state, c, Msg.make("army.warrant.deadline_passed"))
+		__lapse_tasks(state, c, Msg.make("army.warrant.deadline_passed"))
 		OrderLetters.undelivered(state, c.target, c.issued, OrderLetters.asked_of(repo, state, c), Msg.make("letter.receipt.never_found"))
 		events.append(CourierSystem.spy_placed(repo, state, c, CourierSystem.event_of(CourierRide.FUSE, c)))
 		return false
@@ -304,15 +304,12 @@ static func __deliver_stance(repo: DataRepository, state: GameState, c: Courier,
 	return done
 
 
-## Lapses the warrants a courier carries, for `reason`.
-static func __lapse_warrants(repo: DataRepository, state: GameState, c: Courier, reason: Variant) -> void:
+## Lapses the area tasks a courier carries, for `reason`. No other warrant rides: an order to a unit in a battle is there
+## at once (CourierSystem.needs_none).
+static func __lapse_tasks(state: GameState, c: Courier, reason: Variant) -> void:
 	for order in c.orders:
-		if order is CourierOrder.UnitWarrant:
-			BattleTaskSystem.invalidate_task(state, order.unit_task_id, reason)
-		elif order is CourierOrder.AreaWarrant:
+		if order is CourierOrder.AreaWarrant:
 			ArmyTasks.lapse(state, order.army_task_id, order.task_revision, c.target, reason)
-		elif order is CourierOrder.BattleWarrant:
-			BattleOrders.invalidate(repo, state, order.battle_order_id, reason)
 
 
 ## What a courier whose orders newer ones overtook says (a receipt's line), a message.
