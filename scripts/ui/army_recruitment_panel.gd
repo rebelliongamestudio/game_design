@@ -55,7 +55,6 @@ func open() -> void:
 	%Nobles.value = 0
 	_filling = false
 	visible = true
-	session.clock.hold("recruitment")
 	_selection_changed(0)
 
 ## A language change words this again: Godot tells every node in the tree
@@ -87,11 +86,7 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
-	session.clock.release("recruitment")
 	closed.emit()
-
-func _exit_tree() -> void:
-	session.clock.release("recruitment")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel"):

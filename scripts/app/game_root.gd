@@ -41,6 +41,9 @@ func _exit_tree() -> void:
 	if reign_screen() != null and reign_screen().map3d_view() != null:
 		reign_screen().map3d_view().release_world()
 	Map3DWorldCache.clear()
+	if session != null:   # one handed in is not left held by a page that goes with this root
+		session.clock.set_speed(0)
+		session.clock.release(PAGE)
 	# a session handed in outlives this root, its share does not
 	if session != null and session.frame_share != null and session.frame_share.get_parent() == self:
 		session.frame_share = null

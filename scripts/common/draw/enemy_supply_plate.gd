@@ -46,18 +46,28 @@ func boxes(camps: Dictionary[String, Vector2], frame: Rect2) -> Dictionary[Strin
 	return out
 
 
+## The slip of `road`'s label beside the plates of `shown`, no area where they leave it no room.
+func slip_of(road: RoadLabel, shown: Dictionary[String, Rect2]) -> Rect2:
+	var slip := __slip(Rect2(road.at, Vector2.ZERO), words_of(road.age))
+	slip.position.y += slip.size.y   # beside the line, which it would hide
+	if __free(slip, shown):
+		return slip
+	slip.position.y -= slip.size.y * 2.0
+	# from far out the camp's name says it all, but not how old the news is
+	return slip if road.age > 0 and __free(slip, shown) else Rect2()
+
+
+## Whether `pos` is on the label of one of `roads`.
+func is_on_label(pos: Vector2, shown: Dictionary[String, Rect2], roads: Array[RoadLabel]) -> bool:
+	return roads.any(func(road: RoadLabel) -> bool: return slip_of(road, shown).has_point(pos))
+
+
 ## The plates of `shown` (boxes) and the labels of `roads`, drawn on `ci`.
 func draw(ci: CanvasItem, shown: Dictionary[String, Rect2], roads: Array[RoadLabel]) -> void:
 	for road in roads:
-		var words := words_of(road.age)
-		var slip := __slip(Rect2(road.at, Vector2.ZERO), words)
-		slip.position.y += slip.size.y   # beside the line, which it would hide
-		if __free(slip, shown):
-			__write(ci, slip, words)
-		elif road.age > 0:   # from far out the camp's name says it all, but not how old the news is
-			slip.position.y -= slip.size.y * 2.0
-			if __free(slip, shown):
-				__write(ci, slip, words)
+		var slip := slip_of(road, shown)
+		if slip.has_area():
+			__write(ci, slip, words_of(road.age))
 	for host in shown:
 		var box := Rect2(shown[host].position + Vector2(0.0, (shown[host].size.y - plate_px.y) / 2.0), plate_px)
 		ci.draw_rect(box, paper)
