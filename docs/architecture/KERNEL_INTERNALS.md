@@ -41,7 +41,7 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   |---|---|---|
   | The top: the day, the orders, the pages | orders: orders and their checks; pages: what a page shows; month: the day, the month, the campaign; and `kernel.gd` | calls the public functions of all below |
   | The peers | march: the ground, the way, the camps, supply; post: the couriers' ride, and the letters the king has; sight: what the crown sees and knows; battle; siege; regiments: what a regiment does in its day; enemy: what the enemy wants; council: the story and the council's affairs; letters: what gathers the letters for the king | call one another's public functions, for an answer needed on the spot; what needs none is news on the bus (§5.1) |
-  | The ground | base: the state and what holds and saves it, the tables' reader, dates, messages; land: the map and its manors; people: who there is; realm: money, laws, houses, factions, the realms abroad; force: units, their men, stores and pay | everybody reads its data; its owner alone writes it. It calls no peer: what it must know of one its caller hands in, or it is news |
+  | The ground | base: the state and what holds and saves it, the tables' reader, dates, messages; land: the map and its manors; people: who there is; realm: money, laws, houses, factions, the realms abroad; market: what each province has for sale, and at what price; force: units, their men, stores and pay | everybody reads its data; its owner alone writes it. It calls no peer: what it must know of one its caller hands in, or it is news |
 
   The ground's subjects and the top's stand in an order, as listed: a rule there names its own and those before it. The
   peers have none. `tests/kernel/` has the same folders; a guard over the

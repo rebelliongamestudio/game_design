@@ -48,3 +48,10 @@ trade_close_opinion,-6,LEDGER M6: the guildmaster's opinion when the crown close
 town_house_stock_months,3,army supply: a house keeps at most this many months of its own strategic goods in a town (it sells the rest elsewhere)
 news_build_milestone_1,0.3,news bar: a work in progress is announced when it passes this share done
 news_build_milestone_2,0.7,news bar: and again when it passes this one; completion has its own line
+market_need_civil_per_million,20000,ECONOMY: units of civil goods a province needs in a month for a million people (MarketPrice)
+market_need_strategic_per_million,455,"ECONOMY (tune): the same of strategic goods, set so that what a province needs is what comes on its market"
+market_cover_normal,3000,"ECONOMY (tune): per mille of a month; the cover (a stock against a month's need) at which a market asks the base price"
+market_price_ceiling,2000,"ECONOMY (tune): per mille of the base price; what an empty market asks"
+market_price_floor,600,"ECONOMY (tune): per mille of the base price; what a market asks with twice the normal cover or more"
+market_price_step,100,"ECONOMY (tune): per mille of the base price; the most a market's price moves in a month"
+market_demand_answer,300,"ECONOMY (tune): per mille of the need that is not eaten at twice the base price; below the base price more is eaten, by the same line"

@@ -1,0 +1,44 @@
+extends GutTest
+## What a province needs, what price its stock asks for, what is eaten at a price and how fast a price moves
+## (MarketPrice, data/economy/balance.csv). Prices are per mille of the base price.
+
+const SuiteData := preload("res://tests/suite_data.gd")
+
+var repo: DataRepository
+
+
+func before_each() -> void:
+	repo = SuiteData.repo()
+
+
+func test_what_a_province_needs() -> void:
+	assert_eq(MarketPrice.need(repo, 42000, "civil"), 840)      # 42 carts
+	assert_eq(MarketPrice.need(repo, 651218, "strategic"), 296)
+
+
+func test_how_long_a_stock_lasts() -> void:
+	assert_eq(MarketPrice.cover(repo, 2520, 840), 3000)   # three months
+	assert_eq(MarketPrice.cover(repo, 100, 840), 119)
+	assert_eq(MarketPrice.cover(repo, 0, 840), 0)
+
+
+func test_the_price_a_cover_asks() -> void:
+	for at: Array in [[0, 2000], [1500, 1500], [3000, 1000], [4500, 800], [6000, 600], [20000, 600]]:
+		assert_eq(MarketPrice.asked(repo, at[0]), at[1], "cover %d" % at[0])
+
+
+func test_dear_bread_is_eaten_less_and_cheap_bread_more() -> void:
+	assert_eq(MarketPrice.eaten(repo, 1000, 1000), 1000)
+	assert_eq(MarketPrice.eaten(repo, 1000, 2000), 700)
+	assert_eq(MarketPrice.eaten(repo, 1000, 600), 1120)
+
+
+func test_a_price_goes_one_step_a_month() -> void:
+	assert_eq(MarketPrice.next(repo, 1000, 2000), 1100)
+	assert_eq(MarketPrice.next(repo, 1000, 600), 900)
+	assert_eq(MarketPrice.next(repo, 1000, 970), 970)
+
+
+func test_a_province_without_people_keeps_its_price() -> void:
+	assert_eq(MarketPrice.cover(repo, 500, 0), 3000)
+	assert_eq(MarketPrice.asked(repo, MarketPrice.cover(repo, 500, 0)), 1000)

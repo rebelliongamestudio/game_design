@@ -1,0 +1,41 @@
+class_name MarketPrice
+extends RefCounted
+## The arithmetic of a province's market, by data/economy/balance.csv: what its people need of a pool in a month, how
+## long a stock lasts, what price that asks, how much of the need is eaten at a price, and how fast a price moves.
+## Whole numbers, the remainder of a division dropped. A price is per mille of the base price (ProvinceMarket),
+## a cover per mille of a month.
+
+
+## The units of `pool` that `people` need in a month.
+static func need(repo: DataRepository, people: int, pool: String) -> int:
+	return people * int(repo.bal("market_need_%s_per_million" % pool)) / 1_000_000
+
+
+## How long `stock` lasts against a month's need of `needed`; with no need, the normal cover.
+static func cover(repo: DataRepository, stock: int, needed: int) -> int:
+	if needed == 0:
+		return int(repo.bal("market_cover_normal"))
+	return stock * 1000 / needed
+
+
+## The price that a cover of `lasts` asks: two straight lines through the base price at the normal cover, up to the
+## ceiling with nothing in store and down to the floor at twice the normal, where it stays.
+static func asked(repo: DataRepository, lasts: int) -> int:
+	var normal := int(repo.bal("market_cover_normal"))
+	var base := ProvinceMarket.BASE_PRICE
+	if lasts <= normal:
+		return base + (int(repo.bal("market_price_ceiling")) - base) * (normal - lasts) / normal
+	return base - (base - int(repo.bal("market_price_floor"))) * (mini(lasts, 2 * normal) - normal) / normal
+
+
+## The units eaten of a month's need of `needed` at `price`: at twice the base price market_demand_answer per mille
+## less, and by the same straight line more below the base price.
+static func eaten(repo: DataRepository, needed: int, price: int) -> int:
+	var lost := int(repo.bal("market_demand_answer")) * (price - ProvinceMarket.BASE_PRICE)   # millionths of the need
+	return needed * (1_000_000 - lost) / 1_000_000
+
+
+## A month after standing at `now`, the price that is asked to be `wanted`: one step nearer, or there.
+static func next(repo: DataRepository, now: int, wanted: int) -> int:
+	var step := int(repo.bal("market_price_step"))
+	return now + clampi(wanted - now, -step, step)
