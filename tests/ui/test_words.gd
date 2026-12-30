@@ -135,7 +135,7 @@ func test_the_same_message_reads_in_another_language() -> void:
 ## checks, not by a literal.
 const COMPUTED := ["card.foe_food.", "card.foe_food.told_", "chronicle.story.", "chronicle.stage.", "chronicle.end.", "ui.book.section.", "ui.book.from.",
 	"army.order.", "army.arm.", "army.morale.", "goods.pool.", "order.limit.", "opinion.stance.", "ideology.axis.", "ideology.quarrel.", "calendar.season.", "letter.label.supply_", "letter.label.conduct_", "letter.supply.", "letter.now.leaving_", "letter.battle.", "letter.battle.envoys_opening_", "letter.battle.envoys_agreed_", "letter.battle.envoys_parted_",
-	"battle.envoys.opening.", "battle.envoys.agreed.", "battle.envoys.parted.", "battle.envoys.answer.", "battle.envoys.follows.", "battle.envoys.price.", "battle.rite.answer.", "battle.moved.", "ui.report.stake.",
+	"battle.envoys.opening.", "battle.envoys.agreed.", "battle.envoys.parted.", "battle.envoys.answer.", "battle.envoys.follows.", "battle.envoys.price.", "battle.rite.answer.", "battle.moved.", "battle.report.end.", "ui.report.stake.",
 	"ui.recruit.status.", "card.store.", "card.field.", "order.tradeoff.", "order.route.", "order.supply.", "ui.war.legend.", "ui.war.pennant.", "ui.war.plan.colour.", "ui.missive.column.", "ui.menu.number.", "ui.speaker.", "ui.scene.", "opinion.tie.type.",
 	"army.terrain.", "battle.outcome.", "battle.phase.", "supply.line.", "development.axis.", "dev.kind.", "battle.policy.", "battle.warrant_status.", "prisoner.status.", "card.king.travel.", "ui.settings.quality.", "ui.settings.daylight.",
 	"army.strength.", "army.compass.", "map.town_group.", "map.town_type.", "map.town_works.", "map.province_form.", "map.realm_form.", "ui.skill.", "ui.skill_short.",
@@ -637,6 +637,9 @@ func test_every_code_word_is_in_the_table() -> void:
 		want.append("battle.moved." + moved)
 	for phase: String in BattleOrderRule._PHASES:
 		want.append("battle.phase." + phase)
+	for gone: String in ["foe_", "own_"]:
+		for how: String in ["unfought", "withdrawn", "emptied"]:   # BattleReport.__end_words
+			want.append("battle.report.end." + gone + how)
 	for line_state: String in [SupplyLines.ORDERED, SupplyLines.RIDING, SupplyLines.FLOWING, SupplyLines.CUT, SupplyLines.FRONT]:
 		want.append("supply.line." + line_state)
 	for axis: String in DevelopmentTier.AXES:

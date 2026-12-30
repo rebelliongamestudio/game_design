@@ -36,7 +36,7 @@ class Quote:
 	var fee := 0
 	## `order_gold`.
 	var gold := 0
-	## The longest ride.
+	## The longest ride in today's weather, which turns every few days: the ride may take more or less.
 	var max_days := 0
 
 

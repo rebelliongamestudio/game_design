@@ -235,7 +235,9 @@ static func summary_lines(report: TickReport, kernel: Kernel) -> Array:
 		lines.append(TemplateVoicer.line(data, "council_summary_reminds", [], report.tick))
 	return lines
 
-## What a minister says of an order he explains (OrderLessons): messages, said together.
+## What a minister says of an order he explains (OrderLessons): messages, said together. Of one given on
+## an earlier day he says which and when.
 static func lesson_lines(said: OrderLessons.Said, kernel: Kernel) -> Array:
-	return said.changes + [TemplateVoicer.line(kernel.data, "lesson_" + said.lesson, kernel.people.person(said.speaker).traits,
+	var when: Array = [] if said.day == kernel.time.today() else [Msg.make("court.lesson.given_on", {"date": Calendar.date_of_day(said.day), "label": said.order})]
+	return when + said.changes + [TemplateVoicer.line(kernel.data, "lesson_" + said.lesson, kernel.people.person(said.speaker).traits,
 		kernel.time.tick(), {"months": said.months})]

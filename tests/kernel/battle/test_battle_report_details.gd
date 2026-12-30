@@ -120,7 +120,8 @@ func test_a_field_the_foe_marched_off_is_told_as_ours() -> void:
 	BattleSystem.close(repo, state, battle, "withdrawn", [], [BattleNews.Leaver.new("away", "def", "withdrawn")])
 	var record := BattleRecord.find(state, 53)
 	assert_eq(record.outcome.winner, "", "its end names no winner")
-	assert_eq(BattleReport.for_realm(repo, record, player).outcome.winner, "att")
+	var told := BattleReport.for_realm(repo, record, player).outcome
+	assert_eq([told.winner, told.reason["key"]], ["att", "battle.report.end.foe_withdrawn"])
 	record.outcome.town = String(repo.burgs.keys()[0])
 	assert_eq(BattleReport.for_realm(repo, record, player).outcome.winner, "", "a town that did not fall is not won")
 

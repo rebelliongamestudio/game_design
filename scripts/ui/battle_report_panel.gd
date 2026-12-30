@@ -174,6 +174,8 @@ func __fill_result() -> void:
 	BookTerm.mark(%Fled, session, "window:fled")
 	%When.text = __line("ui.report.when", {"days": _report.duration_days, "from": Calendar.date_of_day(_report.start_day),
 		"to": Calendar.date_of_day(_report.end_day)})
+	if _report.outcome.holds("reason"):
+		%When.text = __line("ui.report.how_it_ended", {"how": _report.outcome.reason}) + "\n" + %When.text
 	%When.visible = true
 	var own := _report.personnel.own
 	var foe := _report.personnel.enemy

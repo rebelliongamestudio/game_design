@@ -51,7 +51,7 @@ static func untouched(ahead: LawAhead) -> String:
 	return Words.say(null, "law.untouched." + ("both" if not people and not crown else "legitimacy" if people else "contentment"))
 
 
-## The price of a decree and how long its couriers ride: "20 couriers · 41 gold · 9 days at most".
+## The price of a decree and how long its couriers ride: "20 couriers · 41 gold · about 9 days in this weather".
 static func price(quote: LawDecrees.Quote) -> String:
 	return Words.text(null, price_message(quote))
 

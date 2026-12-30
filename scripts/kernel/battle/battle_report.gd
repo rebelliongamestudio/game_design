@@ -314,7 +314,7 @@ static func __tell_outcome(repo: DataRepository, record: BattleRecord, side: Str
 		out.read(record.outcome.to_dict())
 		if out.winner == "" and (out.town == "" or record.kept_by() == "def"):
 			out.winner = record.kept_by()
-		var words: Variant = __end_words(out.why)
+		var words: Variant = __end_words(record, side)
 		if words != null:
 			out.reason = words
 	out.winner_label = Msg.make("battle.report.our_side") if out.winner == side else Msg.make("battle.report.their_side") \
@@ -363,6 +363,14 @@ static func __tactics_seen(record: BattleRecord, side: String, other: String, ou
 		out.hint.did = String(used[hint.unit])
 
 
-## How a battle ended, in words (BattleSystem._ENDS); null for a code with none.
-static func __end_words(why: String) -> Variant:
+## How a battle ended, in words for the realm on `side`: which side left the field, where one did, else
+## BattleSystem._ENDS; null for a code with none.
+static func __end_words(record: BattleRecord, side: String) -> Variant:
+	var why := record.outcome.why
+	if why in ["emptied", "withdrawn"]:
+		var stood: Array = [record.outcome.winner] if record.outcome.winner != "" else Battle.SIDES.filter(func(one: String) -> bool:
+			return record.participants.any(func(unit: BattleRecord.Participant) -> bool: return unit.side == one and unit.stayed()))
+		if stood.size() == 1:
+			return Msg.make("battle.report.end." + ("foe_" if stood[0] == side else "own_")
+				+ ("unfought" if record.rounds == 0 else why))
 	return Msg.make(String(BattleSystem._ENDS[why])) if BattleSystem._ENDS.has(why) else null
