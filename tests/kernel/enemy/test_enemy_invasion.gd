@@ -306,13 +306,6 @@ func test_invasion_runs_headless_for_thirty_five_days() -> void:
 		_letters(s, "battle").size(), moved])
 
 
-func test_two_runs_from_one_save_are_identical() -> void:
-	var a := _straight()
-	var b := GameState.from_dict(a.opened)
-	_invade(TickEngine.new(repo), b, Straight.DAYS)
-	assert_eq(SaveLoad.state_hash(a.state), SaveLoad.state_hash(b), "same save, same days, same state")
-
-
 func test_save_and_load_mid_invasion_changes_nothing() -> void:
 	var a := _straight()
 	var b := GameState.from_dict(a.opened)

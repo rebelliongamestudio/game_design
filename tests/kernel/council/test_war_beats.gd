@@ -62,7 +62,7 @@ func test_the_foray_never_has_a_town_among_its_targets() -> void:
 		town = t
 		for c: String in HostMind.regiments_of(s, foray):
 			Play.place(repo, s, c, Play.town_m(repo, t), ArmySystem.ORDER_STANDBY)
-		for cand: Dictionary in EnemyTargets.candidates(repo, s, foray):
+		for cand: Dictionary in EnemyTargets.gather(repo, s, foray):   # its candidates and those too far for its food
 			assert_eq(String(cand["kind"]), HostMind.KIND_MANOR, "beside " + t)
 	assert_ne(town, "", "the crown has towns to leave alone")
 	repo.ai_doctrines[RaidHost.ROLE_RAIDER].target_kinds = [HostMind.KIND_TOWN]
