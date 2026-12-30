@@ -125,7 +125,7 @@ static func __field(repo: DataRepository, state: GameState) -> Array:
 ## Whether the rebels besiege `town`.
 static func __besieged(state: GameState, town: String) -> bool:
 	return state.sieges.values().any(func(siege: Siege) -> bool:
-		return siege.town == town and siege.hosts.any(func(host: String) -> bool: return HostMind.is_rebels(state, host)))
+		return siege.town == town and siege.hosts.any(func(host: String) -> bool: return EnemyHost.is_rebels(state, host)))
 
 
 ## What was last seen of the rebels' regiments, in code order.
@@ -136,6 +136,6 @@ static func __ghosts(state: GameState) -> Array[Sighting]:
 	for key: String in keys:
 		var ghost: Sighting = state.sight.sightings[key]
 		if ghost.kind == Sighting.KIND_UNIT and ghost.men > 0 and state.foes.has(ghost.code) \
-				and HostMind.is_rebels(state, state.foes[ghost.code].host):
+				and EnemyHost.is_rebels(state, state.foes[ghost.code].host):
 			out.append(ghost)
 	return out

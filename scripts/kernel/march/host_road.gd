@@ -33,14 +33,14 @@ var cut_leg := ""
 
 ## Whether `host`'s doctrine lets it live off a road at all: the invasion's hosts and the rebels, not a foray.
 static func has_one(repo: DataRepository, state: GameState, host: String) -> bool:
-	return HostDepots.has_one(repo, state, HostMind.parent_of(state, host)) or HostMind.is_rebels(state, host)
+	return HostDepots.has_one(repo, state, EnemyHost.parent_of(state, host)) or EnemyHost.is_rebels(state, host)
 
 
 ## The road of `host` today; null at its camp, for one that has none, and with nothing at the other end of it.
 ## `foes`: what can cut it (`blockers`), for a caller that asks for more than one.
 static func of(repo: DataRepository, state: GameState, host: String, foes: SupplyLines.Foes = null) -> HostRoad:
-	var mind := HostMind.of(state, host)
-	if mind == null or mind.mode == HostMind.MODE_ASSEMBLE or not has_one(repo, state, host):
+	var record := EnemyHost.of(state, host)
+	if record == null or record.mode == EnemyHost.MODE_ASSEMBLE or not has_one(repo, state, host):
 		return null
 	var leads_to := lead_of(repo, state, host)
 	if leads_to == "":
@@ -58,17 +58,17 @@ static func along(repo: DataRepository, state: GameState, host: String, taken: S
 		foes: SupplyLines.Foes = null) -> HostRoad:
 	var out := HostRoad.new()
 	out.town = taken
-	var from_camp := HostDepots.has_one(repo, state, HostMind.parent_of(state, host))
+	var from_camp := HostDepots.has_one(repo, state, EnemyHost.parent_of(state, host))
 	if out.town == "" and not from_camp:
 		return null
 	var through := Burg.px_of(repo, out.town) if out.town != "" else to
 	if from_camp:
-		out.camp_leg = __leg(repo, state, HostMind.row_of(repo, state, host).start_px, through)
+		out.camp_leg = __leg(repo, state, EnemyHost.row_of(repo, state, host).start_px, through)
 	if out.town != "":
 		out.town_leg = __leg(repo, state, through, to)
 	var held: Occupation = state.land.occupation_of(taken)
 	var in_its_town := held != null and held.host == host and MapCoords.within_m(MapCoords.pack_to_metres(repo, to),
-		MapManors.target_point_m(repo, HostMind.KIND_TOWN, taken), SiegeGround.reach_m(repo, taken))
+		MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, taken), SiegeGround.reach_m(repo, taken))
 	out.__find_cut(repo, foes if foes != null else blockers(repo, state), in_its_town)
 	return out
 
@@ -129,7 +129,7 @@ static func deliver_day(repo: DataRepository, state: GameState, host: String, ro
 			came = mini(need, __through(sent, loss))
 	if came < need and not road.camp_leg.is_empty() and road.cut == null:
 		var loss := __loss(repo, state, road.lead, road.route())
-		var sent := HostMind.edit_of(state, HostMind.parent_of(state, host)).take_from_depot(__to_send(need - came, loss))
+		var sent := state.force.host_to_write(EnemyHost.parent_of(state, host)).take_from_depot(__to_send(need - came, loss))
 		came += mini(need - came, __through(sent, loss))
 	var shares := MilitaryRoster.apportion(wants, came)
 	for i in columns.size():
@@ -170,10 +170,10 @@ func __find_cut(repo: DataRepository, foes: SupplyLines.Foes, in_its_town: bool)
 ## day the siege is laid, or every host would cut its own road as it arrives.
 static func __shut_in(repo: DataRepository, state: GameState) -> Dictionary[String, bool]:
 	var out: Dictionary[String, bool] = {}
-	for host: String in state.ai_hosts:
-		var mind: HostMind = state.ai_hosts[host]
-		if mind.mode in [HostMind.MODE_DEPLOYING, HostMind.MODE_SIEGE] and mind.target_kind == HostMind.KIND_TOWN:
-			for code: String in ArmyGround.defenders_of(repo, state, mind.target_id):
+	for host: String in state.force.hosts:
+		var record: EnemyHost = state.force.hosts[host]
+		if record.mode in [EnemyHost.MODE_DEPLOYING, EnemyHost.MODE_SIEGE] and record.target_kind == EnemyHost.KIND_TOWN:
+			for code: String in ArmyGround.defenders_of(repo, state, record.target_id):
 				out[code] = true
 	return out
 

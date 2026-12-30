@@ -293,7 +293,7 @@ static func shut_in(repo: DataRepository, state: GameState) -> Dictionary[String
 			continue
 		for code: String in defenders_of(repo, state, rec.town):
 			var foe := state.foes[code] if state.foes.has(code) else null
-			var mind := HostMind.of(state, foe.host) if foe != null and foe.host != "" else null
-			if mind == null or mind.target_kind != HostMind.KIND_RELIEF:
+			var record := EnemyHost.of(state, foe.host) if foe != null and foe.host != "" else null
+			if record == null or record.target_kind != EnemyHost.KIND_RELIEF:
 				out[code] = rec.town
 	return out

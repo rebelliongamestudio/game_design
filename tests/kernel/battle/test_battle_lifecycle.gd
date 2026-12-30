@@ -234,7 +234,7 @@ func test_a_sieging_host_fights_only_on_its_assault_day() -> void:
 	var f: String = _theirs()[0]
 	var town := Units.row(repo, p).camp_town
 	assert_ne(town, "", "the split camps the unit by a town of its own")
-	var town_m := MapManors.target_point_m(repo, HostMind.KIND_TOWN, town)
+	var town_m := MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, town)
 	_place(s, p, town_m)
 	Regiment.edit_of(s, p).order = ArmySystem.ORDER_GARRISON
 	assert_eq(ArmyGround.garrison_town(repo, s, p), town, "the town's garrison")
@@ -243,7 +243,7 @@ func test_a_sieging_host_fights_only_on_its_assault_day() -> void:
 	var besieger := _foe(s, f, town_m + Vector2i(gate_distance, 0), "raid_main")
 	besieger.order = ArmySystem.ORDER_GARRISON
 	assert_eq(BattleContacts.town_contact(repo, s, town, f), town, "the deployed column stands at the physical gate")
-	s.ai_hosts["raid_main"] = HostMind.from_dict({"mode": "SIEGE", "assault": 0, "target_kind": "town", "target_id": town})
+	EnemyAi.raise(s, "raid_main", EnemyHost.from_dict({"mode": "SIEGE", "assault": 0, "target_kind": "town", "target_id": town}))
 	BattleDay.settle_day(repo, s)
 	assert_eq(s.battles.size(), 0, "a host sitting down to a siege does not fight its garrison every day")
 	EnemyHostMarch.ensure_deployments(repo, s)
@@ -256,14 +256,14 @@ func test_a_sieging_host_fights_only_on_its_assault_day() -> void:
 	var s3 := _campaign(7)
 	_place(s3, p, town_m)
 	_foe(s3, f, town_m + Vector2i(500, 0), "raid_main")
-	s3.ai_hosts["raid_main"] = HostMind.from_dict({"mode": "SIEGE", "assault": 0, "target_kind": "town", "target_id": town})
+	EnemyAi.raise(s3, "raid_main", EnemyHost.from_dict({"mode": "SIEGE", "assault": 0, "target_kind": "town", "target_id": town}))
 	assert_eq(ArmyGround.garrison_town(repo, s3, p), "", "standing by off seat and camp: no garrison")
 	BattleDay.settle_day(repo, s3)
 	assert_eq(s3.battles.size(), 1, "a relief is fought in the field")
 	var s2 := _campaign(7)
 	_place(s2, p, town_m)
 	_foe(s2, f, town_m + Vector2i(500, 0), "raid_main")
-	s2.ai_hosts["raid_main"] = HostMind.from_dict({"mode": "ADVANCE"})
+	EnemyAi.raise(s2, "raid_main", EnemyHost.from_dict({"mode": "ADVANCE"}))
 	BattleDay.settle_day(repo, s2)
 	assert_eq(s2.battles.size(), 1, "any other mode meets the enemy as it comes")
 

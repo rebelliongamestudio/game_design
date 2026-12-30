@@ -35,7 +35,7 @@ func __one_foe_near(off_m: int) -> Array[String]:
 	foes.sort()
 	var foe: String = foes[0]
 	var own := String(Play.land_regiments(k.data)[0])
-	var at := HostMind.home_m(k.data, k.state, k.state.foes[foe].host)
+	var at := EnemyHost.home_m(k.data, k.state, k.state.foes[foe].host)
 	__edit(func(s: GameState) -> void:
 		Play.park_army(k.data, s, at)
 		Play.place(k.data, s, own, at, ArmySystem.ORDER_STANDBY)
@@ -176,7 +176,7 @@ func test_a_town_that_joins_the_realm_is_looked_out_from_at_once() -> void:
 	assert_ne(town, "", "a town abroad, far from all of ours")
 	__edit(func(s: GameState) -> void: Play.place(repo, s, pair[1], MapManors.town_point_m(repo, town), ArmySystem.ORDER_STANDBY))
 	assert_false(k.sight.sees(pair[1]))
-	var cell := MapManors.target_cell(repo, HostMind.KIND_TOWN, town)
+	var cell := MapManors.target_cell(repo, EnemyHost.KIND_TOWN, town)
 	__edit(func(s: GameState) -> void: Annexation.join(repo, s, [cell], s.land.provinces_of(crown)[0], "a test"))
 	assert_eq(k.state.land.realm_of_town(town), crown)
 	__agrees("the town is ours")

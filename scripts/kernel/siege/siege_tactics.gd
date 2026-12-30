@@ -117,7 +117,7 @@ static func day(repo: DataRepository, state: GameState, id: String) -> void:
 	var men := pool(repo, state, id)
 	if rec.attacker != repo.resolve_realm("player_realm"):
 		var lead := SiegeGround.lead_of(repo, state, rec.town)
-		Siege.edit_of(state, id).set_plan(SiegeMine.spare(repo, state, rec, plan(HostMind.doctrine_of(repo, state, lead), men)))
+		Siege.edit_of(state, id).set_plan(SiegeMine.spare(repo, state, rec, plan(EnemyHost.doctrine_of(repo, state, lead), men)))
 		return
 	if rec.alloc.is_empty():
 		return
@@ -409,4 +409,4 @@ static func _pay_engine(repo: DataRepository, state: GameState, rec: Siege) -> b
 			return false
 		return WorldLedger.apply(repo, state, "metrics.treasury", -float(gold),
 			Msg.make("world.reason.siege_engine", {"town": rec.town}), "siege_engine").moved()
-	return HostMind.pay(state, SiegeGround.lead_of(repo, state, rec.town), gold)
+	return EnemyHost.pay(state, SiegeGround.lead_of(repo, state, rec.town), gold)

@@ -39,7 +39,7 @@ func _two_foes() -> Array:
 	var codes: Array = s.foes.keys()
 	codes.sort()
 	var host := s.foes[codes[0]].host
-	var at := HostMind.home_m(repo, s, host)
+	var at := EnemyHost.home_m(repo, s, host)
 	Play.park_army(repo, s, at)
 	var unit := String(Play.land_regiments(repo)[0])
 	Play.place(repo, s, unit, at, ArmySystem.ORDER_STANDBY)

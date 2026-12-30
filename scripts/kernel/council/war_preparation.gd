@@ -45,12 +45,12 @@ class __Fight:
 
 ## The preparation to name, null when nothing the king prepared told.
 static func of(repo: DataRepository, state: GameState) -> Named:
-	var hosts := HostMind.hosts_in(repo, state, RaidHost.INVASION).filter(func(host: String) -> bool:
-		return state.ai_hosts[host].mode != HostMind.MODE_ASSEMBLE or state.ai_hosts[host].returns > 0)
+	var hosts := EnemyHost.hosts_in(repo, state, RaidHost.INVASION).filter(func(host: String) -> bool:
+		return state.force.hosts[host].mode != EnemyHost.MODE_ASSEMBLE or state.enemy.minds[host].returns > 0)
 	if hosts.is_empty():
 		return null
 	var came := hosts.reduce(func(day: int, host: String) -> int:
-		return mini(day, HostMind.row_of(repo, state, host).appear_day), state.absolute_day()) as int
+		return mini(day, EnemyHost.row_of(repo, state, host).appear_day), state.absolute_day()) as int
 	var fights := __fights(repo, state, hosts, came)
 	for found: Named in [__wall(state, hosts, came, fights), __raised(repo, state, fights),
 			__house(repo, state, came, fights), __articles(repo, state, fights)]:
@@ -100,7 +100,7 @@ static func __came_to(state: GameState, hosts: Array, town: String, since: int, 
 
 
 ## Whether a letter that is still kept tells of a siege of `town` by a host of the raider realm on the day `since` or
-## later: not of the crown's own siege of it, nor of one by the rebels (MissiveLog.told_of).
+## later: not of the crown's own siege of it, nor of one by the rebels (EnemyHost.told_of).
 static func __is_told_of(state: GameState, town: String, since: int) -> bool:
 	for letter in state.post.missives:
 		if letter.day < since:

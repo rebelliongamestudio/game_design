@@ -1,7 +1,7 @@
 class_name HostHunger
 extends RefCounted
 ## What becomes of a host whose road is cut (HostRoad), or whose depot is empty: by the days of food all its columns hold
-## together it goes from rung to rung of HostMind.HUNGER, each of which the crown can see and answer.
+## together it goes from rung to rung of EnemyHost.HUNGER, each of which the crown can see and answer.
 ##
 ##   ""       it makes war as it pleases
 ##   forage   under host_forage_days: it lives off the land besides (forage_day), and sends for more (HostErrands)
@@ -25,9 +25,9 @@ static func days_of(repo: DataRepository, state: GameState, host: String) -> int
 ## The rung a host stands on with `days` of food, that stood on `now`.
 static func rung_of(repo: DataRepository, days: int, now: String) -> String:
 	var rung := __by_days(repo, days)
-	if rung >= HostMind.HUNGER.find(now):
-		return HostMind.HUNGER[rung]
-	return HostMind.HUNGER[mini(HostMind.HUNGER.find(now), __by_days(repo, days - int(repo.bal("supply_recovered_days"))))]
+	if rung >= EnemyHost.HUNGER.find(now):
+		return EnemyHost.HUNGER[rung]
+	return EnemyHost.HUNGER[mini(EnemyHost.HUNGER.find(now), __by_days(repo, days - int(repo.bal("supply_recovered_days"))))]
 
 
 ## The end of a day of `host`, once it has eaten. `fed`: the columns its wagons brought their whole ration.
@@ -45,12 +45,13 @@ static func settle_day(repo: DataRepository, state: GameState, host: String, fed
 			Regiment.edit_of(state, code).morale = maxi(0, column.morale - loss)
 		if column.supplies <= 0:
 			Desertion.daily_loss(repo, state, code)
-	var mind := HostMind.of(state, host)
+	var was := EnemyHost.of(state, host).hunger
 	var days := days_of(repo, state, host)
-	var rung := "" if at_home else rung_of(repo, days, mind.hunger)
+	var rung := "" if at_home else rung_of(repo, days, was)
 	var empty := days < 1 and not at_home
-	if rung != mind.hunger or empty or mind.empty_days > 0:
-		HostMind.edit_of(state, host).end_hungry(rung, empty)
+	if rung != was or empty or state.enemy.mind_of(host).empty_days > 0:
+		state.force.host_to_write(host).go_hungry(rung)
+		state.enemy.mind_to_write(host).count_empty(empty)
 
 
 ## What the hungry hosts that eat today take off the land first, each column in the crown's province where it stands, by the
@@ -59,9 +60,8 @@ static func settle_day(repo: DataRepository, state: GameState, host: String, fed
 ## takes nothing.
 static func forage_day(repo: DataRepository, state: GameState) -> void:
 	var there: Dictionary[String, Array] = {}
-	for host: String in HostMind.host_codes(state):
-		var mind := HostMind.of(state, host)
-		if mind.hunger == "" or not mind.eats_today(state.absolute_day()):
+	for host: String in EnemyHost.host_codes(state):
+		if EnemyHost.of(state, host).hunger == "" or not state.enemy.mind_of(host).eats_today(state.absolute_day()):
 			continue
 		for code: String in ArmySystem.live_regiments(repo, state, host):
 			var province := ArmyTerrain.province_of(repo, state, Units.row(repo, code, state))

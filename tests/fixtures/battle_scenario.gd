@@ -20,7 +20,7 @@ static func contact(repo: DataRepository, day: int) -> GameState:
 	var reg := Units.row(repo, String(mine[0]), s)
 	var at := MapCoords.pack_to_metres(repo, Vector2(float(reg.x), float(reg.y)))
 	Play.park_army(repo, s, at)
-	s.ai_hosts.clear()
+	SuiteData.clear_hosts(s)
 	s.foes.clear()
 	Play.place(repo, s, String(mine[0]), at, ArmySystem.ORDER_STANDBY)
 	var foes: Array = []
@@ -89,7 +89,7 @@ static func moving_contact(repo: DataRepository, day: int) -> GameState:
 	repo.balance["army_clearance_on"] = 0.0
 	repo.balance["battle_contact_km"] = 0.0
 	state.foes.clear()
-	state.ai_hosts.clear()
+	SuiteData.clear_hosts(state)
 	var host := repo.raid_hosts[0]
 	var enemies: Array = ArmySystem.host_units(repo, state, host)
 	var player_code := String(mine[0])

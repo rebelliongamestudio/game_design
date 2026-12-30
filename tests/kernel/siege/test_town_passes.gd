@@ -14,7 +14,7 @@ var term: int
 func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 7)
-	s.ai_hosts.clear()
+	SuiteData.clear_hosts(s)
 	s.foes.clear()
 	ours = repo.resolve_realm("player_realm")
 	raider = repo.resolve_realm("raider_realm")

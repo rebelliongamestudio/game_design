@@ -53,7 +53,7 @@ static func __sighting_letter(repo: DataRepository, state: GameState, rows: Arra
 ## them in sight marches, or that none is in sight. Msg.ok() while those in sight stand still.
 static func way_of(repo: DataRepository, state: GameState, host: String) -> Dictionary:
 	var in_sight := Sight.seen_foes(repo, state)
-	var seen := HostMind.regiments_of(state, host).filter(func(code: String) -> bool: return code in in_sight)
+	var seen := EnemyHost.regiments_of(state, host).filter(func(code: String) -> bool: return code in in_sight)
 	for code: String in seen:
 		var heading := ArmyRoute.heading_of(repo, state, code)
 		if heading != Vector2.ZERO:

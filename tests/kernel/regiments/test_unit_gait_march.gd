@@ -15,7 +15,7 @@ func _fixture(supplies: int) -> Dictionary:
 	state.tick = 1
 	state.day = 10
 	state.foes.clear()
-	state.ai_hosts.clear()
+	SuiteData.clear_hosts(state)
 	state.battles.clear()
 	for arm in repo.arm_rules:
 		repo.arm_rules[arm].km_per_day = 1

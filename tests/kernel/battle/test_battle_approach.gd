@@ -18,7 +18,7 @@ func before_each() -> void:
 	state = SuiteData.campaign(repo, 42)
 	var mine := Play.land_regiments(repo, 400)
 	Play.park_army(repo, state, AT)
-	state.ai_hosts.clear()
+	SuiteData.clear_hosts(state)
 	own = mine[0]
 	friends = mine.slice(1)
 	foe = state.foes.keys()[0]

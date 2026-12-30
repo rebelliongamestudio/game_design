@@ -73,7 +73,7 @@ static func rows(repo: DataRepository, state: GameState) -> Array[Dictionary]:
 		var horizon := EnemyTargets.supply_reach_days(repo, camp, host.host_code)
 		var found: Array[Dictionary] = []
 		for target: Dictionary in EnemyTargets.gather(repo, camp, host.host_code):
-			if String(target["kind"]) != HostMind.KIND_TOWN:
+			if String(target["kind"]) != EnemyHost.KIND_TOWN:
 				continue
 			var town := String(target["id"])
 			var route := SupplyLines.road_between_px(repo, town, host.start_px)
@@ -105,18 +105,18 @@ static func __at_camp(repo: DataRepository, state: GameState, host: RaidHost) ->
 	for code: String in ArmySystem.host_units(repo, state, host):
 		camp.foes.erase(code)
 	EnemyAi.spawn(repo, camp, host)
-	for other: String in HostMind.host_codes(camp):
-		if other != host.host_code and HostMind.of(camp, other).target_id != "":
-			HostMind.edit_of(camp, other).target_id = ""
+	for other: String in EnemyHost.host_codes(camp):
+		if other != host.host_code and EnemyHost.of(camp, other).target_id != "":
+			camp.force.host_to_write(other).target_id = ""
 	return camp
 
 
 ## The enemy's candidate for `town`, with its distance_days and its score, for a host standing in
 ## `camp` (EnemyTargets.weigh_target, which weighs the target of the host's mind).
 static func __weigh(repo: DataRepository, camp: GameState, host: String, town: String) -> Dictionary:
-	var mind := HostMind.edit_of(camp, host)
-	mind.target_kind = HostMind.KIND_TOWN
-	mind.target_id = town
+	var record := camp.force.host_to_write(host)
+	record.target_kind = EnemyHost.KIND_TOWN
+	record.target_id = town
 	return EnemyTargets.weigh_target(repo, camp, host)
 
 

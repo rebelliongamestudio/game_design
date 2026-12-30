@@ -39,7 +39,7 @@ func test_each_thing_has_one_teller() -> void:
 
 ## The board, the windows and "the newest" go by the letters' numbers.
 func test_a_days_letters_are_written_in_their_order() -> void:
-	var host := String(s.ai_hosts.keys()[0])
+	var host := String(s.force.hosts.keys()[0])
 	var code := String(s.regiments.keys()[0])
 	var before := s.post.next_missive_id
 	var day := s.absolute_day()

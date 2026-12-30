@@ -47,17 +47,17 @@ static func off_for_food(repo: DataRepository, state: GameState, id: String) -> 
 
 
 ## Whether the leading host of record `id` storms its town tomorrow. The town can be stormed, those who
-## would go in have the food for it, the host is not on half rations (HostMind.is_weak), and either the town starves, or the host has waited its doctrine's
+## would go in have the food for it, the host is not on half rations (EnemyHost.is_weak), and either the town starves, or the host has waited its doctrine's
 ## storm_rest_days since it sat down or last stormed and its odds are at least the doctrine's
 ## storm_odds_permille.
 static func wanted(repo: DataRepository, state: GameState, id: String) -> bool:
 	var rec: Siege = state.sieges[id]
-	var lead := HostMind.of(state, SiegeGround.lead_of(repo, state, rec.town))
+	var lead := EnemyHost.of(state, SiegeGround.lead_of(repo, state, rec.town))
 	if not possible(repo, state, rec) or not has_food(repo, state, id) or (lead != null and lead.is_weak()):
 		return false
 	if SiegeSystem.starving(repo, state, rec.town):
 		return true
-	var doctrine := HostMind.doctrine_of(repo, state, SiegeGround.lead_of(repo, state, rec.town))
+	var doctrine := EnemyHost.doctrine_of(repo, state, SiegeGround.lead_of(repo, state, rec.town))
 	return rec.quiet_days >= doctrine.storm_rest_days and odds(repo, state, id) >= doctrine.storm_odds_permille
 
 

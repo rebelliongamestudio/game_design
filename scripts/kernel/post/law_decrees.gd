@@ -254,6 +254,13 @@ static func judged_by(repo: DataRepository, law: String, was: String, value: Str
 ## sent — a place gained since). Returns the couriers sent, in scope-key
 ## order. Charges nothing: the fees are ActionSystem's ledger lines.
 static func decree(repo: DataRepository, state: GameState, law: String, val: String) -> Array[Courier]:
+	var sent := send(repo, state, law, val)
+	tell_sent(repo, state, law, sent)
+	return sent
+
+
+## `decree` but for the letter (tell_sent).
+static func send(repo: DataRepository, state: GameState, law: String, val: String) -> Array[Courier]:
 	val = LawRule.canonical(repo, law, val)
 	var resend := __resend(repo, state, law, val)
 	var to := recipients(repo, state, law, resend)
@@ -277,13 +284,19 @@ static func decree(repo: DataRepository, state: GameState, law: String, val: Str
 		else:
 			sent.append(CourierSystem.dispatch_to(repo, state, CourierKind.ORDINARY, String(r["target"]),
 				order, r["to_px"]))
-	# the chancery's letter, at once: how many ride and the longest ride
-	if not sent.is_empty():
-		var last := 0
-		for c in sent:
-			last = maxi(last, CourierSystem.days_left(repo, state, c))
-		MissiveLog.add(repo, state, RealmLetters.law_decree(repo, state, law, sent.size(), last))
 	return sent
+
+
+## Files the chancery's letter for a decree just sent: how many ride, and the longest ride. Returns that, whole days; 0 where
+## nobody rides.
+static func tell_sent(repo: DataRepository, state: GameState, law: String, sent: Array[Courier]) -> int:
+	if sent.is_empty():
+		return 0
+	var last := 0
+	for c in sent:
+		last = maxi(last, CourierSystem.days_left(repo, state, c))
+	MissiveLog.add(repo, state, RealmLetters.law_decree(repo, state, law, sent.size(), last))
+	return last
 
 
 ## After a day's ride (CourierArrivals.ride_day): a standing decree whose last
@@ -380,14 +393,15 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier, paid: Ar
 
 ## The place `key` follows `version` from now on. Its one-shots, once, only on a real change of value; the
 ## caller applies them.
-static func __take_up(repo: DataRepository, state: GameState, key: String, law: String, version: LawVersion) -> Array[Change.OfMetric]:
+static func __take_up(repo: DataRepository, state: GameState, key: String, law: String, version: LawVersion,
+		people := {}) -> Array[Change.OfMetric]:
 	var province := key.trim_prefix(LawsHeld.PROVINCE_PREFIX) if key.begins_with(LawsHeld.PROVINCE_PREFIX) else ""
 	# what the province followed until now (its entry, else the default)
 	var before := LawSystem.value(repo, state, law, province) if province != "" else ""
 	LawsHeld.follow(state, key, law, version)
 	if province == "":
 		return []
-	return LawEffects.once_lines(repo, state, law, before, version.value, province)
+	return LawEffects.once_lines(repo, state, law, before, version.value, province, people)
 
 
 ## As if every courier of a decree of `law` to `value` had arrived already: each place it is sent to follows
@@ -399,10 +413,11 @@ static func arrive_everywhere(repo: DataRepository, state: GameState, law: Strin
 	var id := LawDecree.id_of(state, law) + 1
 	state.law_decree[law] = LawDecree.new(value, id, state.absolute_day())
 	LawSystem.mirror(state, law, value)
+	var people := LawEffects.people_weights(repo, state)   # a law taken up moves nobody
 	for r: Dictionary in to:
 		var key := String(r["scope_key"])
 		if not __lays_aside(repo, state, key):
-			lines.append_array(__take_up(repo, state, key, law, LawVersion.new(value, id)))
+			lines.append_array(__take_up(repo, state, key, law, LawVersion.new(value, id), people))
 	return lines
 
 

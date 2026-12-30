@@ -185,7 +185,7 @@ func test_days_step_works_and_the_thirtieth_is_a_tick() -> void:
 	var s := SuiteData.campaign(data, 42)
 	# The invasion is not this test's: an empty town's militia fights the hosts in
 	# the first months, and its battle waits for the player's acknowledgement.
-	s.ai_hosts.clear()
+	SuiteData.clear_hosts(s)
 	s.foes.clear()
 	engine.advance(s)
 	assert_eq(s.tick, 1)
@@ -226,7 +226,7 @@ func test_days_step_works_and_the_thirtieth_is_a_tick() -> void:
 func test_a_work_longer_than_a_month_survives_the_tick() -> void:
 	var s := SuiteData.campaign(data, 42)
 	# Keep construction pace independent of invasion casualties in its source province.
-	s.ai_hosts.clear()
+	SuiteData.clear_hosts(s)
 	s.foes.clear()
 	engine.advance(s)
 	assert_eq(s.tick, 1)

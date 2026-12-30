@@ -23,11 +23,20 @@ static func step(piece: Map3DPiece, down: bool, speed: int) -> void:
 	piece.battle.braced = down or busy
 
 
+## `child` is knocked down by other horse: he braces no more until he is back in his place.
+static func break_off(child: Map3DPiece) -> void:
+	if child.figure.brace != "":
+		child.figure.brace = ""
+		(child.build.anims[0] as AnimationPlayer).remove_meta("duel")
+
+
 static func __man(piece: Map3DPiece, group: Map3DPiece.Group, down: bool, speed: int) -> void:
 	var child := group.figure
 	var fig := child.figure
 	if child.build.anims.is_empty():
 		return
+	if fig.thrown != null:
+		return  # other horse have knocked him down
 	var anim: AnimationPlayer = child.build.anims[0]
 	if fig.brace == "":
 		if not down or fig.walking or anim.has_meta("duel"):
