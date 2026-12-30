@@ -156,6 +156,7 @@ class Ride:
 	var aside := 0  ## the hand the commander of those they strike goes to
 	var riders: Array[Rider] = []
 	var throws: Dictionary[int, Throw] = {}  ## slot of the block ridden through -> how its man is thrown clear. Owner: Map3DBattleThrow
+	var struck_first := false  ## the first of them has been told: the blow of the charge
 	var met: Array[int] = []  ## the slots of those a horse has just run into, until the duels have told it
 	var charge: Charge = null  ## the clips they charge with (Map3DBattleCharge); null when they do not lower their lances
 

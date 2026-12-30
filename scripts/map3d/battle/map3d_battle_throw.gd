@@ -22,7 +22,7 @@ static func lay_out(ride: Map3DPiece.Ride, struck: Map3DPiece, places: Dictionar
 		throw.from = Map3DBattleGroups.spot_xz(struck.battle, struck.battle.shape, group.place)
 		throw.to = throw.from + across * off.x + ahead * off.y
 		throw.yaw = Map3DUnits.facing_yaw(throw.from - throw.to)
-		throw.lasts_s = LookTables.number("map3d_throw_s")
+		throw.lasts_s = LookTables.number("map3d_throw_s") / (maxf(ride.charge.rate, 1.0) if ride.charge != null else 1.0)  # faster horse, a faster fall
 		throw.at_s = INF
 		for rider in ride.riders:
 			throw.at_s = minf(throw.at_s, Map3DBattleRide.meets(rider, throw.from, field.length * 0.75, Map3DBattleRide.lane_of(field) * 0.55))

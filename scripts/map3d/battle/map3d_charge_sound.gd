@@ -1,13 +1,15 @@
 class_name Map3DChargeSound
 extends RefCounted
-## What horse sound like on their battle's ride (Map3DBattleRides): a herd's hoofs that swell as they come at the
+## What horse sound like on their battle's ride (Map3DBattleRides): a horn before the first of them moves, a herd's hoofs that swell as they come at the
 ## foe and sink as they go home, heard from where the riders are, and the riders' roar as they close. The blow of a
 ## horse on a man is a duel contact's (Map3DDuelDriver, TRAMPLE). View-only.
 
+const HORN := "HORN"
 const GALLOP := "GALLOP"
 const ROAR := "ROAR"
 
 var __hoofs: Dictionary[String, AudioStreamPlayer3D] = {}  ## code -> its loop, a child of its piece's node
+var __quiet_s := 0.0  ## real seconds until a horn may sound again: one call for all who ride out together
 var __before: Dictionary[String, float] = {}  ## code -> the second of its ride a frame ago
 
 
@@ -18,15 +20,15 @@ func silence() -> void:
 	for code: String in __hoofs.keys():
 		__stop(code)
 	__before.clear()
+	__quiet_s = 0.0
 
 
 ## The loudness of `ride`'s hoofs at its second, dB on a gallop's own: 0 as they strike, `far_db` as they set off and
 ## when they are home; SILENT_DB when nobody rides.
 static func swell_db(ride: Map3DPiece.Ride, far_db: float) -> float:
-	var off := INF
+	var off := sets_off(ride)
 	var home := 0.0
 	for rider in ride.riders:
-		off = minf(off, rider.sets_off)
 		home = maxf(home, rider.home)
 	if ride.t < off or ride.t >= home:
 		return Map3DUnitSound.SILENT_DB
@@ -35,10 +37,19 @@ static func swell_db(ride: Map3DPiece.Ride, far_db: float) -> float:
 	return lerpf(0.0, far_db, clampf(inverse_lerp(ride.inside.y, home, ride.t), 0.0, 1.0))
 
 
+## The second at which the first of `ride`'s riders leaves his place.
+static func sets_off(ride: Map3DPiece.Ride) -> float:
+	var off := INF
+	for rider in ride.riders:
+		off = minf(off, rider.sets_off)
+	return off
+
+
 ## One frame: each riding piece's hoofs at their loudness, silent while the clock stands (`speed` 0), and its roar once.
 func step(repo: DataRepository, camera: Camera3D, pieces: Dictionary, speed: int, delta: float) -> void:
 	var table := GameArt.table(GameArt.CHARGE_SOUNDS)
 	var fade := LookTables.number("map3d_unit_sound_fade_db_s") * delta
+	__quiet_s = maxf(__quiet_s - delta, 0.0)
 	for code: String in pieces:
 		var piece: Map3DPiece = pieces[code]
 		var ride := piece.battle.ride if piece.in_battle() else null
@@ -48,6 +59,9 @@ func step(repo: DataRepository, camera: Camera3D, pieces: Dictionary, speed: int
 		var at := __middle(ride)
 		var near := Map3DUnitSound.gain_db(repo, camera.global_position.distance_to(at))
 		var swell := swell_db(ride, LookTables.number("map3d_charge_far_db"))
+		if not __before.has(code) and __quiet_s <= 0.0 and speed > 0 and ride.t < sets_off(ride):
+			__quiet_s = LookTables.number("map3d_charge_horn_gap_s")
+			Map3DUnitSound.play_once(repo, camera, piece.build.node, table.of(HORN) as AudioStream, LookTables.number("map3d_charge_horn_db"), "HornSound", at)
 		var roars := ride.first_blow - LookTables.number("map3d_charge_roar_lead_s") * maxi(speed, 1)
 		if __before.get(code, INF) < roars and ride.t >= roars:
 			Map3DUnitSound.play_once(repo, camera, piece.build.node, table.of(ROAR) as AudioStream, LookTables.number("map3d_charge_roar_db"), "RoarSound", at)

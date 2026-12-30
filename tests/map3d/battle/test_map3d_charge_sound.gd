@@ -1,4 +1,5 @@
 extends GutTest
+const SuiteData := preload("res://tests/suite_data.gd")
 ## What horse on their battle's ride sound like (Map3DChargeSound).
 
 
@@ -26,5 +27,37 @@ func test_the_hoofs_swell_to_the_blow_and_sink_on_the_way_home() -> void:
 func test_the_herd_loops_and_the_others_sound_once() -> void:
 	var table := GameArt.table(GameArt.CHARGE_SOUNDS)
 	assert_eq((table.of(Map3DChargeSound.GALLOP) as AudioStreamWAV).loop_mode, AudioStreamWAV.LOOP_FORWARD)
+	assert_not_null(table.of(Map3DChargeSound.HORN) as AudioStreamWAV)
+	assert_not_null(Map3DUnitSound.impact_sound_of("SHOCK"))
 	assert_not_null(table.of(Map3DChargeSound.ROAR) as AudioStreamRandomizer)
 	assert_eq((Map3DUnitSound.impact_sound_of("TRAMPLE") as AudioStreamRandomizer).streams_count, 4)
+
+
+## One call for all who ride out together, before the first of them moves, and none for a ride joined part-way.
+func test_a_horn_sounds_once_before_they_set_off() -> void:
+	var root: Node3D = autofree(Node3D.new())
+	add_child(root)
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	camera.global_position = Vector3(0, 100, 100)
+	var pieces: Dictionary = {}
+	for code: String in ["a", "b", "late"]:
+		var node := Node3D.new()
+		root.add_child(node)
+		var piece := Map3DPiece.new(Map3DPieceBuild.new())
+		piece.build.node = node
+		piece.battle = Map3DPiece.InBattle.new()
+		piece.battle.ride = _ride()
+		for rider in piece.battle.ride.riders:
+			rider.man = piece
+		piece.battle.ride.t = 0.2
+		pieces[code] = piece
+	var sound := Map3DChargeSound.new()
+	var late: Map3DPiece = pieces["late"]
+	late.battle.ride.t = 5.0
+	sound.step(SuiteData.repo(), camera, {"late": late}, 1, 0.03)
+	assert_eq(root.find_children("HornSound*", "AudioStreamPlayer3D", true, false).size(), 0, "they are on their way already")
+	for i in 3:
+		sound.step(SuiteData.repo(), camera, pieces, 1, 0.03)
+	assert_eq(root.find_children("HornSound*", "AudioStreamPlayer3D", true, false).size(), 1)
+	sound.silence()

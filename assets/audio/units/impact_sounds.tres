@@ -12,6 +12,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/units/charge_trample_2.wav" id="t2"]
 [ext_resource type="AudioStream" path="res://assets/audio/units/charge_trample_3.wav" id="t3"]
 [ext_resource type="AudioStream" path="res://assets/audio/units/charge_trample_4.wav" id="t4"]
+[ext_resource type="AudioStream" path="res://assets/audio/units/charge_shock.wav" id="s1"]
 [ext_resource type="Script" uid="uid://rxtlmpvmfekl" path="res://scripts/common/art/art_table.gd" id="8_7djpy"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_mdtb4"]
@@ -51,6 +52,7 @@ script = ExtResource("8_7djpy")
 art = Dictionary[String, Resource]({
 "BLOCK": SubResource("AudioStreamRandomizer_ub3x3"),
 "HIT": SubResource("AudioStreamRandomizer_mdtb4"),
+"SHOCK": ExtResource("s1"),
 "SWING": SubResource("AudioStreamRandomizer_swing"),
 "TRAMPLE": SubResource("AudioStreamRandomizer_trample")
 })

@@ -27,7 +27,7 @@ The pack itself stays git-ignored in `assets/audio/Sound FX Starter Pack Vol. 1/
 | swing_whoosh.wav | `Medieval/Weapon Whoosh.wav` (2026-11-29: 攻击的声音应用到游戏中), its first 0.24 s with every tone taken out: the pack's clip is a blade's ring (narrow resonances at 1320 / 1795 / 2070 / 2855 / 3855 / 4140 / 4610 Hz, 14x over their neighbours, from its first sample), which several pitched voices at once turned into an electronic tone (2026-11-30: 近战挥击的时候总有奇怪的电子音; notching three of them was not enough: 还有电子音). `tools/audio/detone.py` keeps each short-time spectrum's broad shape (its median over 900 Hz) with a fixed pseudo-random phase, so only the air's swish is left | mono 44.1 kHz, 0.24 s, leading silence trimmed, faded out over the last 0.10 s, peak -3 dBFS |
 | volley_shot.wav | `Medieval/Bow Shoot.wav` (2026-11-29: 射箭和箭命中的声音也接进去), faded out 0.4–0.5 s | mono 44.1 kHz, 0.5 s, leading silence trimmed, peak -3 dBFS |
 | volley_arrow.wav | `Medieval/Arrow Hit.wav`, faded out 0.3–0.4 s | mono 44.1 kHz, 0.4 s, leading silence trimmed, peak -3 dBFS |
-| charge_gallop.wav | `march_gallop.wav` (above) laid over itself seven times round its own circle: a herd | `python3 tools/audio/charge_mix.py assets/audio/units/march_gallop.wav SOUNDZA_DIR assets/audio/battle/duel_cheer.wav assets/audio/units`; mono 44.1 kHz, 12.1 s, peak -1.5 dBFS |
+| charge_gallop.wav | `march_gallop.wav` (above) laid over itself seven times round its own circle: a herd | `python3 tools/audio/charge_mix.py assets/audio/units/march_gallop.wav SOUNDZA_DIR assets/audio/battle/duel_cheer.wav assets/audio/battle/parley_horn.wav assets/audio/units/impact_clash_2.wav assets/audio/units`; mono 44.1 kHz, 12.1 s, peak -1.5 dBFS |
 | garrison_equip.wav | `Medieval/Equip.wav` (2026-10-14: 转驻防的时候加入Equip.wav的音效), whole — two light clinks at 0.10 / 0.14 s, the clank at 0.25 s (balance `map3d_unit_settle_hit_s`), a rattle to 0.6 s | mono 44.1 kHz, 0.76 s, -20 LUFS |
 
 ## Soundza, *Game SFX Starter* (free for commercial use, no attribution; the files may not be redistributed on their own, https://soundza.com/license)
@@ -45,7 +45,7 @@ The pack stays git-ignored in `addons/soundza_game_sfx_starter/`; only mixes are
 
 The loops play through their `.import` (`edit/loop_mode=2`, QOA); the settle sound does not loop. `unit_sounds.tres` maps each arm to its march loop: every arm on foot and the gun crews to `foot_sounds.tres`, a table of loops by the ground trodden (`Map3DDustGround.tread_at`), cavalry and the royal piece to the gallop. `settle_sounds.tres` maps an arm to the sound it settles into GARRISON with: the infantry's Equip. The chainmail single step (384890) is kept in `source/` unused. `impact_sounds.tres` maps a duel blow's kind to an `AudioStreamRandomizer` over its cuts (pitch ×1.08, ±1.5 dB): `BLOCK` the two clashes, `HIT` the five hits (Map3DUnitSound.play_impacts). `SWING` is the one whoosh (same spread), sounded on the striker before the blow (Map3DUnitSound.play_swings). `volley_sounds.tres` maps the arrow rain's `SHOT` (a release) and `ARROW` (a landing) to a randomizer over its cut (Map3DUnitSound.play_points).
 
-A man ridden down by horse and the riders' roar are made by the same `tools/audio/charge_mix.py`; `impact_sounds.tres` (`TRAMPLE`) and `charge_sounds.tres` hold them.
+The horn, the first blow, a man ridden down and the riders' roar are made by the same `tools/audio/charge_mix.py`; `impact_sounds.tres` (`SHOCK`, `TRAMPLE`) and `charge_sounds.tres` hold them.
 
 | File | Cut from |
 |---|---|
@@ -53,4 +53,6 @@ A man ridden down by horse and the riders' roar are made by the same `tools/audi
 | charge_trample_2.wav | slam_1, thud_fall, short_metallic_impact_hit |
 | charge_trample_3.wav | deep_punch_thud, body_fall_impact, break_crack_door |
 | charge_trample_4.wav | dull_thud_impact, thud_fall, metal_armor_clank |
+| charge_horn.wav | short, short, long: one blast of `assets/audio/battle/parley_horn.wav` (Artiom_Constantinov, `assets/audio/battle/SOURCES.md`) played faster, driven, with the field's echo |
+| charge_shock.wav | slam_1, deep_punch_impact, break_crack_door, body_fall_impact, and `impact_clash_2.wav` (above) |
 | charge_roar.wav | the first 2.6 s of `assets/audio/battle/duel_cheer.wav` (WelvynZPorterSamples, `assets/audio/battle/SOURCES.md`), faded out |
