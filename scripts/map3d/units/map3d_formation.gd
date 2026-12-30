@@ -42,8 +42,8 @@ static func crowd(code: String, count: int, pitch: Vector2) -> PackedVector2Arra
 
 
 ## The same `count` figures drawn up: in ranks, wider than deep, the last one short and in the middle, but loosely, each
-## up to ASTRAY of his room off his place.
-static func ranks(code: String, count: int, pitch: Vector2) -> PackedVector2Array:
+## up to `astray` of his room off his place.
+static func ranks(code: String, count: int, pitch: Vector2, astray := ASTRAY) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	var chance := RandomNumberGenerator.new()
 	chance.seed = code.hash()
@@ -53,7 +53,7 @@ static func ranks(code: String, count: int, pitch: Vector2) -> PackedVector2Arra
 		@warning_ignore("integer_division")
 		var rank := i / files
 		var abreast := mini(files, count - rank * files)
-		var off := Vector2(chance.randf_range(-ASTRAY, ASTRAY), chance.randf_range(-ASTRAY, ASTRAY))
+		var off := Vector2(chance.randf_range(-astray, astray), chance.randf_range(-astray, astray))
 		out.append((Vector2(i % files - (abreast - 1) * 0.5, rank - (deep - 1) * 0.5) + off) * pitch)
 	return out
 
@@ -64,9 +64,12 @@ static func deep_of(count: int) -> int: return ceili(count / float(files_of(coun
 
 
 ## Gives the places of `b`'s figures to its ranks, or back to its crowd: `code`'s, as `piece` made it. `guard`: the men
-## in the ranks stand on guard, each as guard_ranks.csv has his place. Its men are not moved.
+## in the ranks stand on guard, closer together, each as guard_ranks.csv has his place. Its men are not moved.
 static func draw_up(b: Map3DPieceBuild, code: String, on: bool, guard := false) -> void:
-	var offs := ranks(code, b.figures, b.crowd_pitch * RANKS_GAP) if on else crowd(code, b.figures, b.crowd_pitch)
+	var offs := crowd(code, b.figures, b.crowd_pitch) if not on \
+		else ranks(code, b.figures, b.crowd_pitch * Vector2(LookTables.number("map3d_guard_file_share"), LookTables.number("map3d_guard_rank_share")),
+			LookTables.number("map3d_guard_astray")) if guard \
+		else ranks(code, b.figures, b.crowd_pitch * RANKS_GAP)
 	b.drawn_up = on
 	b.on_guard = on and guard
 	b.turns.clear()

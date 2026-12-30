@@ -89,7 +89,10 @@ func test_the_front_rank_kneels_and_the_outer_men_behind_it_face_their_flank() -
 	b.figures = 9
 	Map3DFormation.draw_up(b, "a", true, true)
 	assert_eq(b.turn_of(8), 0.0, "one alone in the last rank looks ahead")
+	var close := b.extent
 	Map3DFormation.draw_up(b, "a", true)
+	assert_lt(close.x, b.extent.x * 0.8, "on guard they stand closer abreast")
+	assert_lt(close.y, b.extent.y * 0.8, "and rank to rank")
 	assert_true(b.kneels.is_empty() and b.turn_of(4) == 0.0, "a besieger under no garrison order stands as ever")
 	Map3DFormation.draw_up(b, "a", false, true)
 	assert_false(b.on_guard, "and a crowd has no guard")
