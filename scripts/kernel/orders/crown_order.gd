@@ -33,9 +33,27 @@ func place_refusal() -> Dictionary:
 	return refusal(0.0)
 
 
+## Whether it answers for its own rest and its own gold: `refusal` is asked before those that every order shares.
+func rests_itself() -> bool:
+	return false
+
+
 ## Does it; `refusal` was Msg.ok() just before.
 func carry_out() -> void:
 	pass
+
+
+## What is left to do once the council has judged the order and its costs are paid.
+func conclude() -> void:
+	pass
+
+
+## Msg.ok(), or that the treasury has no `gold`, which is all that the order takes.
+func short_of(gold: float) -> Dictionary:
+	if Purses.available_gold(state) >= gold:
+		return Msg.ok()
+	return Purses.too_dear(state, gold, Msg.make("order.refused.no_gold",
+		{"action": data.actions[request.action_code].named(), "gold": int(gold)}))
 
 
 func pay(metric: String, delta: float, reason: Variant) -> void:

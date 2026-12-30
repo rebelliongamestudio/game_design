@@ -161,7 +161,7 @@ A minister who leaves the court or dies leaves an empty seat. What that costs th
 
 The empty chair by the seal says it, and so does a minister's own page beside what their arrest costs.
 
-**Who can be asked.** `RECRUIT_COURTIER` (`CouncilSeats`) fills a seat with somebody the court already has. The rows of `data/council/candidates.csv` say who can be asked to which seat, from which month, on what condition, for how much gold, and which minister puts them forward. The order's own price comes on top.
+**Who can be asked.** `RECRUIT_COURTIER` (`SeatFillOrder`) fills a seat with somebody the court already has. The rows of `data/council/candidates.csv` say who can be asked to which seat, from which month, on what condition, for how much gold, and which minister puts them forward. The order's own price comes on top.
 
 - **Nobody who thinks ill of the king serves him**: below `recruit_min_opinion` the candidate refuses, and the refusal says what may change it. One who has a seat, has left the court, is dead or is a prisoner of the enemy cannot be asked.
 - **It is remembered**: the one seated thinks the better of the king (`recruit_opinion`), each other candidate who could have had the seat the worse (`recruit_passed_over_opinion`). A commander gives up the regiment.
@@ -273,7 +273,7 @@ What people feel for each other is a directed graph (`RelationshipGraph`, `Tie`)
 
 A minister takes a side on a decision when it moves their opinion of the king by `tie_sides_least` or more. A minister who has a rival finds no second one this way, and the same for a friend. Of several pairs, rivals come before friends, then the widest gap between rivals or the narrowest between friends. A letter tells of it and says why. Two members of one faction who dislike each other loosen it.
 
-**The blood feud** (`Punishments.leave_feud`) is what the kin of somebody the king locks up or sends away feel for him ("Arrest and exile", below). No month heals it.
+**The blood feud** (`PunishOrder`) is what the kin of somebody the king locks up or sends away feel for him ("Arrest and exile", below). No month heals it.
 
 ## Factions
 
@@ -414,7 +414,7 @@ A town the invader holds counts for neither side. A war may also end by an answe
 
 ## Arrest and exile
 
-`CHARACTER_PUNISH` names a person and a mode (`Punishments`). Without a mode it is a reprimand, which costs the person's goodwill (`punish_opinion`). `imprison` puts them in the crown's cells, and `exile` sends them out of the realm for good. No trial is needed.
+`CHARACTER_PUNISH` names a person and a mode (`PunishOrder`). Without a mode it is a reprimand, which costs the person's goodwill (`punish_opinion`). `imprison` puts them in the crown's cells, and `exile` sends them out of the realm for good. No trial is needed.
 
 Either way they leave the court and their seat, their command and their regiment, and every faction they stood in; a faction whose leader goes is over. The figures are the `imprison_*`, `exile_*`, `free_*` and `feud_*` rows.
 

@@ -186,7 +186,7 @@ func test_the_kings_page_names_whom_he_holds() -> void:
 		"a hostage at court is in no cell")
 	(links[0] as Button).pressed.emit()
 	assert_signal_emitted_with_parameters(p, "person_requested", [CORVIN])
-	session.fixture(func(s: GameState) -> void: Punishments.set_free(session.kernel.data, s, CORVIN))
+	session.fixture(func(s: GameState) -> void: CrownOrders.of(session.kernel.data, s, ActionRequest.make(Punishments.FREE, {}, CORVIN)).carry_out())
 	await wait_process_frames(1)
 	assert_eq(p.fields().find_children("PersonLink_*", "Button", true, false).map(func(b: Node) -> String: return String(b.name)),
 		["PersonLink_" + EDGAR], "let go from their own page, the name is gone from the open page")

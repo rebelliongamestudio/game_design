@@ -375,8 +375,9 @@ king, `*_card` and `*_cards` what a page shows of it.
 ### 7.1 An order is a class
 
 An order the king gives is one class that extends `CrownOrder` (`scripts/kernel/orders/`). It holds
-why the order is refused now (`refusal`), what it takes and does (`carry_out`), and what the council
-judges it by (`judged`), and `CrownOrders` names it in one line. What every order shares is
+why the order is refused now (`refusal`), what it takes and does (`carry_out`), what the council judges
+it by (`judged`), and what is left once it has been judged and paid for (`conclude`), and `CrownOrders`
+names it in one line. What every order shares is
 `ActionSystem`'s, before and after it: the fee and the rest of its rows in the tables, the council's
 opinion, the promises it keeps, the receipt.
 
