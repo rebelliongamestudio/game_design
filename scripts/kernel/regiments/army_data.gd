@@ -43,22 +43,16 @@ func add_task(task: ArmyTask) -> void:
 	_add(army_tasks, task)
 
 
-## The task `id` to write (there is one), its own change key moved.
 func task_to_write(id: String) -> ArmyTask:
-	var task := _edit_where(army_tasks, func(given: ArmyTask) -> bool: return given.id == id) as ArmyTask
-	task.touch()
-	return task
+	return _edit_where(army_tasks, func(given: ArmyTask) -> bool: return given.id == id) as ArmyTask
 
 
 func add_proposal(proposal: PrisonerProposal) -> void:
 	_add(prisoner_proposals, proposal)
 
 
-## The proposal `id` to write (there is one), its own change key moved.
 func proposal_to_write(id: String) -> PrisonerProposal:
-	var proposal := _edit_where(prisoner_proposals, func(made: PrisonerProposal) -> bool: return made.request.id == id) as PrisonerProposal
-	proposal.touch()
-	return proposal
+	return _edit_where(prisoner_proposals, func(made: PrisonerProposal) -> bool: return made.request.id == id) as PrisonerProposal
 
 
 func set_prize(unit: String, gold: int) -> void:
@@ -70,7 +64,7 @@ func add_project(project: RecruitmentProject) -> void:
 	_add(recruitment_projects, project)
 
 
-## The levy that the order `id` paid for, to write; null for none.
+## The levy that the order `id` paid for.
 func project_to_write(id: String) -> RecruitmentProject:
 	return _edit_where(recruitment_projects, func(levy: RecruitmentProject) -> bool: return levy.request.request_id == id) as RecruitmentProject
 

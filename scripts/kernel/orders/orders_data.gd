@@ -62,17 +62,13 @@ func pencil(code: String, draft: WarDraft) -> void:
 	_put(war_drafts, code, draft)
 
 
-## The draft of `code`, to be written.
 func draft_to_write(code: String) -> WarDraft:
 	return _edit(war_drafts, code) as WarDraft
 
 
 ## Whether there was a draft for `code` to strike.
 func strike_draft(code: String) -> bool:
-	if not war_drafts.has(code):
-		return false
-	touch()
-	return war_drafts.erase(code)
+	return _drop(war_drafts, code)
 
 
 func strike_every_draft() -> void:
@@ -80,7 +76,6 @@ func strike_every_draft() -> void:
 	war_drafts.clear()
 
 
-## The plans, to be written.
 func plans_to_write() -> WarPlans:
 	war_plans = _to_edit(war_plans) as WarPlans
 	return war_plans

@@ -351,6 +351,52 @@ func test_what_was_written_is_kept_in_mind_only_from_the_first_copy_on() -> void
 	assert_eq(live.written.size(), 4)
 
 
+## Whoever takes a record to write may assign its fields as they are: a cache that goes by the record's own key sees it.
+func test_a_record_taken_to_be_written_has_moved_its_own_key() -> void:
+	var live := Field.new()
+	live.write(1)
+	for shared: bool in [false, true]:
+		if shared:
+			live.copy()
+		var takes: Array[Callable] = [func() -> StateRecord: return live._edit(live.by_town, "a"),
+			func() -> StateRecord: return live._edit_at(live.row, 0),
+			func() -> StateRecord: return live._edit_where(live.row, func(_t: Tent) -> bool: return true),
+			func() -> StateRecord:
+				live.first = live._to_edit(live.first) as Tent
+				return live.first]
+		var was: Array[int] = [live.by_town["a"].revision, live.row[0].revision, live.row[0].revision, live.first.revision]
+		for i in takes.size():
+			assert_gt((takes[i].call() as StateRecord).revision, was[i], "%d, shared: %s" % [i, shared])
+
+
+func test_what_is_not_there_is_null_and_no_write() -> void:
+	var live := Field.new()
+	live.write(1)
+	var was := live.revision
+	assert_null(live._edit(live.by_town, "nobody"))
+	assert_null(live._edit_where(live.row, func(_t: Tent) -> bool: return false))
+	assert_false(live._drop(live.by_town, "nobody"))
+	assert_eq([live.revision, live.by_town.keys()], [was, ["a"]])
+	assert_true(live._drop(live.by_town, "a"))
+	assert_ne(live.revision, was)
+	assert_true(live.by_town.is_empty())
+
+
+## The same of what the game's subjects hand out.
+func test_every_subject_hands_out_null_for_a_record_it_does_not_have() -> void:
+	var asked := 0
+	var there := __subjects()
+	for name in there:
+		for method: Dictionary in (there[name].get_script() as Script).get_script_method_list():
+			if not (method["name"] as String).ends_with("_to_write") or method["args"].size() != 1 or method["args"][0]["type"] != TYPE_STRING:
+				continue
+			asked += 1
+			var was := there[name].revision
+			assert_null(there[name].call(method["name"], "nobody"), "%s.%s" % [name, method["name"]])
+			assert_eq(there[name].revision, was, "%s.%s writes nothing" % [name, method["name"]])
+	assert_gt(asked, 3)
+
+
 class Nested:
 	extends SubjectData
 	var tents: Dictionary[String, Array] = {}

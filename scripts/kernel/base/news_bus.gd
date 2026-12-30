@@ -1,7 +1,13 @@
 class_name NewsBus
 extends RefCounted
-## How the subjects of the kernel tell each other what has happened. Who posts has finished his own change and
-## knows nobody who listens (NewsTable). Before `post` returns
+## How the subjects of the kernel tell each other what has happened. Who posts knows nobody who listens (NewsTable).
+## When he posts goes by what he tells:
+##
+##     something has happened     when his own change is done: who hears it finds the state as it is now (UnitEmptied)
+##     what was no longer holds   before he sets down what takes its place, for who hears it clears away the old, and
+##                                would clear the new with it (OrdersLapsed). Its class says so
+##
+## Before `post` returns
 ##
 ## 1. the news lies in the inbox (NewsBox) of each subject that hears it when its turn comes (`collect`);
 ## 2. each that must know at once has been woken, in the day's order;
