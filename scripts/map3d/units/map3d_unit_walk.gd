@@ -6,6 +6,8 @@ extends RefCounted
 ## the ground. It owns those; the units layer asks it each frame and on every
 ## placing. View-only: nothing reaches the kernel.
 
+const LATEST := 0.8  ## the latest share of a day a besieger sets off for his post at
+
 ## code -> where its piece is DRAWN, world XZ.
 var _shown_xz: Dictionary[String, Vector2] = {}
 ## code -> the way it last ADVANCED.
@@ -14,6 +16,7 @@ var _want_yaw: Dictionary = {}  ## code -> the yaw it turns toward
 var _yaw: Dictionary = {}  ## code -> the yaw it is at
 var _days: Dictionary[String, Map3DDayMarch] = {}  ## code -> its day's march
 var _stands := Map3DUnitStands.new()
+var posts := Map3DSiegePosts.new()  ## where the besiegers of a town stand instead of on their stands
 var _unsettled: Array[String] = []  ## the pieces placed before the open ground was known
 var _owed: Array[String] = []  ## the pieces whose new day is still to be reckoned, the nearest first
 
@@ -76,6 +79,7 @@ func forget(code: String) -> void:
 		kept.erase(code)
 	_owed.erase(code)
 	_stands.forget(code)
+	posts.leave(code)
 
 
 ## Where the KERNEL has a regiment today, world XZ.
@@ -105,6 +109,8 @@ func knows_ground() -> bool: return _stands.known()
 func camp_stand(ctx: Map3DContext, key: String, place: Vector2, room: float) -> Vector2: return _stands.of(ctx, key, place, room)
 ## Takes the open ground `room` metres round `place` (world XZ) for `key`; false where it is not open.
 func claim_stand(ctx: Map3DContext, key: String, place: Vector2, room: float) -> bool: return _stands.claim(ctx, key, place, room)
+## Whether no house, road or river lies between `a` and `b` (world XZ).
+func open_way(a: Vector2, b: Vector2) -> bool: return _stands.open_way(a, b)
 ## The ground `key`, a unit, a camp or an engine, stood on is free again.
 func leave_stand(key: String) -> void: _stands.forget(key)
 
@@ -119,6 +125,16 @@ func rehome(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: 
 		_days.erase(code)
 		settle(ctx, cam, game, code, piece)
 	return true
+
+
+## The sieges the crown knows of. The regiments that came to one, or left it, walk from where they are drawn to their
+## post, or to their stand; returns them.
+func apply_rings(ctx: Map3DContext, rings: Array[BattleMapView.Ring]) -> Array[String]:
+	var changed := posts.apply_rings(ctx, rings)
+	for code in changed:
+		if _days.has(code):
+			_days[code].key = []
+	return changed
 
 
 ## Draw `code`'s new piece where it stands: its place, or, marching nowhere, its stand by it.
@@ -152,10 +168,16 @@ func day_of(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: 
 		day.day = game.time.today()
 		day.stands = day.to.distance_to(here) < 0.5
 		_days[code] = day
+		if piece.build.drawn_up != (day.stands and posts.besieges(code)) and not piece.in_battle():
+			Map3DMarchMen.fall_in(ctx.repo, piece, code, not piece.build.drawn_up)
 		if day.stands:
 			day.stand_on(_stand(ctx, cam, game, code, piece, here))
+			if piece.build.drawn_up:  # it walks there from where it is drawn, in what is left of the day
+				day.from = _shown_xz.get(code, here)
+				day.starts = clampf(game.march_share(), 0.0, LATEST)
 		else:
 			_stands.forget(code)
+			posts.leave(code)
 	return _days[code]
 
 
@@ -197,7 +219,7 @@ func turn_piece(ctx: Map3DContext, game: Map3DGameView, code: String, piece: Map
 	var repo := ctx.repo
 	var node := piece.build.node
 	var walks := walking(ctx, game, code)
-	var facing := game.units.facing_of(code)
+	var facing := __front(game, code)
 	if facing != Vector2.ZERO:
 		_want_yaw[code] = Map3DUnits.facing_yaw(facing, piece.build.stand_deg)
 	if node.visible and (float(_yaw.get(code, 0.0)) != float(_want_yaw.get(code, 0.0)) or Map3DUnitTurn.turning(piece)):
@@ -242,9 +264,21 @@ func _stand(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: 
 			heading = at - here if at != here else Map3DUnitRig.heading_for(game.units, code, __advanced(code))
 		var yaw := Map3DUnits.facing_yaw(heading, piece.build.stand_deg)
 		return Vector2(-sin(yaw), -cos(yaw))
-	return _stands.of(ctx, code, here, piece.build.half_w_m * k,
-		piece.build.extent.y * k + rider.lead_ahead_m() if rider != null else 0.0,
-		rider.reach_m() if rider != null else 0.0, ahead)
+	var lead := piece.build.extent.y * k + rider.lead_ahead_m() if rider != null else 0.0
+	var lead_room := rider.reach_m() if rider != null else 0.0
+	if posts.besieges(code) and _stands.known():
+		var post := posts.stand(ctx, _stands, code, here, _shown_xz.get(code, here), piece.build.half_w_m * k, lead, lead_room)
+		if post != Vector2.INF:
+			return post
+	return _stands.of(ctx, code, here, piece.build.half_w_m * k, lead, lead_room, ahead)
+
+
+## The front `code` holds: at its post before a besieged town the town, else what the kernel says; ZERO for none.
+func __front(game: Map3DGameView, code: String) -> Vector2:
+	var post := posts.post_of(code)
+	if post == null:
+		return game.units.facing_of(code)
+	return post.facing if position_of(code).distance_to(post.at) < 0.5 else Vector2.ZERO
 
 
 ## Stand a marching piece where it is SHOWN, at the camera's scale, facing its
@@ -255,7 +289,9 @@ func seat(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: St
 	var xz := _shown_xz[code]
 	var k := scale_of(ctx, cam, piece)
 	size_seat(piece, k)
-	var heading := Map3DUnitRig.heading_for(game.units, code, __advanced(code))
+	var heading := __front(game, code)
+	if heading == Vector2.ZERO:
+		heading = Map3DUnitRig.heading_for(game.units, code, __advanced(code))
 	_want_yaw[code] = Map3DUnits.facing_yaw(heading, piece.build.stand_deg)
 	_yaw[code] = _yaw.get(code, _want_yaw[code])
 	var yaw := float(_yaw[code])

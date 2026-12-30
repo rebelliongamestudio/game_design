@@ -32,6 +32,22 @@ static func set_off(repo: DataRepository, piece: Map3DPiece, code: String) -> vo
 			Map3DMarchLag.tau(code, i, repo.bal("map3d_march_lag_min_s"), repo.bal("map3d_march_lag_max_s"))))
 
 
+## `code`'s men fall in, in the ranks of a regiment before a besieged town, or (not `on`) out into their crowd again: each
+## walks to the place nearest to him. Off the screen, or not yet stood anywhere, they are there at once.
+static func fall_in(repo: DataRepository, piece: Map3DPiece, code: String, on: bool) -> void:
+	set_off(repo, piece, code)
+	Map3DFormation.draw_up(piece.build, code, on)
+	if not piece.seat.key.is_empty():
+		piece.seat.key[2] = 0.0  # its ground has another size: it is seated anew
+	if not piece.lag.men.is_empty():
+		piece.lag.retaken = true
+		return
+	piece.lag.slot_of = PackedInt32Array()
+	for i in piece.build.figs.size():
+		var fig: Node3D = piece.build.figs[i]
+		fig.position = Vector3(piece.build.slots[i].x, fig.position.y, piece.build.slots[i].z)
+
+
 ## The yaw of `piece`'s places after this frame (`delta` seconds at `clock` times the pace), from `yaw`
 ## toward `want`; `speed` is what it marches at, world metres a second, 0 when it has halted.
 static func turn_places(repo: DataRepository, piece: Map3DPiece, yaw: float, want: float, speed: float, delta: float, clock: int) -> float:

@@ -121,7 +121,7 @@ An attack is a march after a foe the crown sees, carried and paid for like any m
 
 `CampSystem`; the values are the `army_camp_*` rows. The enemy's regiments keep the same rules, but for the orders.
 
-- **By itself** a regiment goes into camp when it has rested `army_camp_idle_days` in the field. A march, a battle, any order brought to it that it carries out, or an enemy fit to fight within `battle_sight_km` begins the count anew. An enemy who comes in sight afterwards does not undo a camp. One of the crown's that besieges a town goes into camp after `army_camp_siege_idle_days`, and no enemy in sight and none of the siege's own orders count for it.
+- **By itself** a regiment goes into camp when it has rested `army_camp_idle_days` in the field. A march, a battle, any order brought to it that it carries out, or an enemy fit to fight within `battle_sight_km` begins the count anew. An enemy who comes in sight afterwards does not undo a camp. One of the crown's that besieges a town goes into camp after `army_camp_siege_idle_days`, and no enemy in sight and none of the siege's own orders count for it. A besieger's camp gives all a camp gives, and on the map it is the tents behind his ranks, with no palisade.
 - **By order** (`ARMY_CAMP`, in the regiment's menu) it halts where it is when the order reaches it, and works on the camp from the next day, unless an abandoned one is near enough to move into.
 - **A camp goes up or comes down in part of a day** (`army_camp_work_days`), step by step, and what stands of it at that hour protects. One attacked while its camp goes up stops the work and goes on with it after the battle; taking down goes on in the battle too.
 - **What a whole camp gives**: defence (`army_camp_defence_permille`), less lost on the supply road (`army_camp_supply_loss_reduction_permille`), and a point of training for every `army_camp_training_days` full days its men live in it, up to `drill_training_most`. The regiment can drill there alone ("Drill").
@@ -504,6 +504,7 @@ A check at the border costs it time, not the war.
 - **The town's card** says all this, whichever side has it (`OccupationCard`): since when, whose it was or who took it, and, in a rebel town, what holding it is worth in the war.
 - **A besieged town's card** says who besieges it, for how long, how many of the ways in are closed, how the walls look and how far the ladders are, for a town of the king's and for one he besieges. A siege between other realms is not told.
 - **The map shows the engines** of such a siege: while the besiegers have any standing, one or two trebuchets are drawn before the walls, on the side where the king sees besiegers.
+- **The map shows the besiegers** drawn up round the town, facing it, with their tents behind them (`ART_DIRECTION.md`, "The pieces"). Where they are drawn is a look: the blockade, sight and every distance go by where the kernel has them.
 - **Far out the map marks the town** while a siege of the king's, or of a town of his, stands: a tower in a ring of as many pieces as it has ways in, those that are shut in ink.
 
 ### The king besieges a town

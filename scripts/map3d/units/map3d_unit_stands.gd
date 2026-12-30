@@ -54,14 +54,25 @@ func of(ctx: Map3DContext, code: String, place: Vector2, room: float, lead := 0.
 
 ## Takes `place` itself for `key`, with `room` metres round it, where the ground is open; false where it is not.
 func claim(ctx: Map3DContext, key: String, place: Vector2, room: float) -> bool:
+	return claim_all(ctx, key, PackedVector2Array([place]), PackedFloat64Array([room]))
+
+
+## The same for several `spots`, the first of them the middle, with as many `rooms`.
+func claim_all(ctx: Map3DContext, key: String, spots: PackedVector2Array, rooms: PackedFloat64Array) -> bool:
 	var stand := Stand.new()
-	stand.place = place
-	stand.spots = PackedVector2Array([place])
-	stand.rooms = PackedFloat64Array([room])
+	stand.place = spots[0]
+	stand.spots = spots
+	stand.rooms = rooms
 	if __ground == null or not __open(ctx, stand.spots, stand.rooms):
 		return false
 	__stands[key] = stand
 	return true
+
+
+## Whether no house, road or river lies between `a` and `b` (world XZ).
+func open_way(a: Vector2, b: Vector2) -> bool:
+	var side := (b - a).orthogonal().normalized()
+	return __ground != null and __ground.clear(PackedVector2Array([a - side, b - side, b + side, a + side]))
 
 
 func __nearest(ctx: Map3DContext, place: Vector2, rooms: PackedFloat64Array, lead: float, ahead: Callable) -> PackedVector2Array:

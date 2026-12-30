@@ -7,6 +7,9 @@ extends RefCounted
 
 const TRIES := 32  ## ways out of the middle a figure of a crowd tries
 const LOOSE := 0.05  ## the most a figure stands off past its own room, a share of it
+const WIDE := 1.6  ## ranks: how many times as many stand abreast as behind one another
+const ASTRAY := 0.2  ## ranks: the most a figure stands off his place, a share of his room
+const RANKS_GAP := 1.15  ## ranks: their room over a crowd's
 const LEVEL := 0.2  ## nearer than this share of its room to abreast of another, or behind him, is level
 
 
@@ -36,6 +39,36 @@ static func crowd(code: String, count: int, pitch: Vector2) -> PackedVector2Arra
 				spot = way * far
 		out.append(spot)
 	return out
+
+
+## The same `count` figures drawn up: in ranks, wider than deep, the last one short and in the middle, but loosely, each
+## up to ASTRAY of his room off his place.
+static func ranks(code: String, count: int, pitch: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var chance := RandomNumberGenerator.new()
+	chance.seed = code.hash()
+	var files := ceili(sqrt(count * WIDE))
+	var deep := ceili(count / float(files))
+	for i in count:
+		@warning_ignore("integer_division")
+		var rank := i / files
+		var abreast := mini(files, count - rank * files)
+		var off := Vector2(chance.randf_range(-ASTRAY, ASTRAY), chance.randf_range(-ASTRAY, ASTRAY))
+		out.append((Vector2(i % files - (abreast - 1) * 0.5, rank - (deep - 1) * 0.5) + off) * pitch)
+	return out
+
+
+## Gives the places of `b`'s figures to its ranks, or back to its crowd: `code`'s, as `piece` made it. Its men are not moved.
+static func draw_up(b: Map3DPieceBuild, code: String, on: bool) -> void:
+	var offs := ranks(code, b.figures, b.crowd_pitch * RANKS_GAP) if on else crowd(code, b.figures, b.crowd_pitch)
+	b.drawn_up = on
+	__place(b, offs, b.figure_extent)
+
+
+static func __place(b: Map3DPieceBuild, offs: PackedVector2Array, one: Vector2) -> void:
+	b.slots = Array(offs).map(func(o: Vector2) -> Vector3: return Vector3(o.x, 0.0, o.y))
+	b.extent = half_extent(offs, one)
+	b.half_w_m = maxf(b.extent.x, b.extent.y)
 
 
 ## How much farther than it is (metres) `spot` counts for being level with figures of `taken`
@@ -126,21 +159,20 @@ static func piece(repo: DataRepository, scene: PackedScene, art: FigureArt, code
 	var span := Map3DUnits.model_size(one)
 	var ext := Map3DUnits.stand_extent(one)
 	var pitch := Vector2(ext.x, ext.y * art.rank_depth) * 2.0 * gap * art.spacing
-	var offs := crowd(code, figures, pitch * art.crowd_spacing / art.spacing)
+	var crowd_pitch := pitch * art.crowd_spacing / art.spacing
+	var offs := crowd(code, figures, crowd_pitch)
 	var node := build(scene, offs, one)
 	var anims := anims_of(node)
-	var half := half_extent(offs, ext)
 	var clip := Map3DAnimator.clip_named(anims[0], "MARCH") if not anims.is_empty() else ""
 	var b := Map3DPieceBuild.new()
 	b.node = node
 	b.anims = anims
 	b.figs = node.get_children()
-	b.slots = Array(offs).map(func(o: Vector2) -> Vector3: return Vector3(o.x, 0.0, o.y))
+	__place(b, offs, ext)
 	b.figures = offs.size()
+	b.crowd_pitch = crowd_pitch
 	b.height_m = span.y
 	b.head_m = Map3DUnitRig.head_m(repo, one, span.y)
-	b.half_w_m = maxf(half.x, half.y)
-	b.extent = half
 	b.figure_extent = ext
 	b.pitch = pitch
 	b.stand_deg = art.stand_deg

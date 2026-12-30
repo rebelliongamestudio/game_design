@@ -3,7 +3,7 @@ extends RefCounted
 ## The camps on the map, those a regiment lives in and those left standing, from the camps' snapshot. Where a
 ## camp may stand is the kernel's rule (CampSystem), so every one it tells of is shown. A regiment in its camp IS
 ## the camp: its men are not drawn, a few small ones live there instead (Map3DCamp), and a click on the camp is a
-## click on them. In a battle they are its block again, and the empty camp stands behind their line.
+## click on them. One that besieges a town has tents behind its ranks instead (Map3DSiegeTents). In a battle they are its block again, and the empty camp stands behind their line.
 ##
 ## A camp is known by its site, the kernel's place of it in whole metres: it goes on standing on its spot when its
 ## regiment marches out. The kernel gives it the place of a regiment that comes to live in it, but the camp stays
@@ -20,6 +20,7 @@ var __wanted: Dictionary[Vector2i, Want] = {}  ## the camps that ought to stand,
 var __spots: Dictionary[Vector2i, Vector2i] = {}  ## the site a camp was pitched for, by the one it has now
 var __homes: Dictionary[String, Vector2i] = {}  ## regiment -> the site it is drawn at
 var __behind: Dictionary[Vector2i, bool] = {}  ## the camps that stand behind their regiment's line in a battle
+var __besiege: Array[String] = []  ## the regiments before a besieged town: their tents are not a camp (Map3DSiegeTents)
 var __sorted := false  ## `__wanted` is the snapshot's
 var __drawn := 0  ## how many of the snapshot's regiments had a piece when it was
 var __moved := false  ## a camp stands or is gone since `take_moved` was asked
@@ -36,6 +37,15 @@ class Want:
 func apply_snapshot(snapshot: Map3DSnapshot) -> void:
 	__snapshot = snapshot
 	__sorted = false
+
+
+func apply_rings(rings: Array[BattleMapView.Ring]) -> void:
+	var now: Array[String] = []
+	for ring in rings:
+		now.append_array(ring.besiegers)
+	if now != __besiege:
+		__besiege = now
+		__sorted = false
 
 
 func snapshot() -> Map3DSnapshot: return __snapshot
@@ -123,7 +133,7 @@ func __sort(ctx: Map3DContext, game: Map3DGameView, pieces: Dictionary) -> void:
 		__wanted[site] = want
 	for code: String in __snapshot.camps:
 		var held := __snapshot.camps[code].stands
-		if not pieces.has(code) or held.site == null or held.phase == CampSystem.NONE:
+		if not pieces.has(code) or __besiege.has(code) or held.site == null or held.phase == CampSystem.NONE:
 			continue
 		var seen := game.units.sign_of(code)
 		if seen == null or __wanted.has(held.site.at()) and __wanted[held.site.at()].code != "":

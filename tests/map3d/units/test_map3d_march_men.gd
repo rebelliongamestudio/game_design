@@ -37,12 +37,18 @@ func _regiments(arms: Array) -> Dictionary:
 ## `code` sent `way` metres off at clock `speed`, with the camera over it.
 func _send(code: String, way: Vector2i, speed: int) -> void:
 	var repo := session.kernel.data
-	var row := Units.row(repo, code, session.kernel.state)
-	_view.look_at_pack(Vector2(float(row.x), float(row.y)), Map3DGeometry.distance_for_bar(repo, _view._ctx.meta,
-		repo.bal("map3d_unit_symbol_leave_scale") * 0.5, _view._ctx.cam.view_size.y))
+	_look_at(code)
 	var to := Units.at_m(repo, session.kernel.state, code) + way
 	session.fixture(func(st: GameState) -> void: ArmyRoute.set_march_m(repo, st, code, to))
 	session.clock.set_speed(speed)
+
+
+## The camera over `code`, near enough to draw its men.
+func _look_at(code: String) -> void:
+	var repo := session.kernel.data
+	var row := Units.row(repo, code, session.kernel.state)
+	_view.look_at_pack(Vector2(float(row.x), float(row.y)), Map3DGeometry.distance_for_bar(repo, _view._ctx.meta,
+		repo.bal("map3d_unit_symbol_leave_scale") * 0.5, _view._ctx.cam.view_size.y))
 
 
 ## `seconds` of play. Each frame what each man of `code` covered is held against what his legs walked:
@@ -117,6 +123,40 @@ func test_halted_they_stand_in_their_places_and_face_as_one() -> void:
 	for fig: Node3D in piece.build.figs:
 		assert_almost_eq(fig.rotation.y, 0.0, 0.001)
 	assert_eq(piece.clip.action, Map3DLayerUnits.GARRISON, "and takes its guard")
+
+
+func test_a_besieger_walks_to_his_post_falls_in_and_faces_the_town() -> void:
+	var code: String = _regiments(["infantry"]).values()[0]
+	_look_at(code)
+	var units := _view._units as Map3DLayerUnits
+	units.step(DT)
+	units._walk._stands.__ground = Map3DCampGround.new()
+	_view._ctx.height_fn = func(_xz: Vector2) -> float: return 40.0  # the fixture's land lies level with its sea
+	var piece := units.built_piece(code)
+	var stood := units._walk.position_of(code)
+	var town := stood + Vector2(400, 0)
+	var ring := BattleMapView.Ring.new()
+	ring.town = "none"
+	ring.at_pack = _view._ctx.to_pack(town)
+	ring.besiegers = [code]
+	var told := BattleMapView.new()
+	told.sieges = [ring]
+	units.apply_battle_snapshot(told)
+	units.step(DT)
+	assert_lt(units._walk.position_of(code).distance_to(stood), 1.0, "he is not there at once")
+	session.clock.set_speed(1)
+	var walked := _watch(code, session.kernel.data.bal("time_day_seconds") * 2.0)
+	assert_lt(walked.slid, 0.05, "no foot slides on the way")
+	var post := units._walk.posts.post_of(code)
+	assert_not_null(post)
+	assert_true(piece.build.drawn_up)
+	assert_lt(units._walk.position_of(code).distance_to(post.at), 1.0, "he is at his post")
+	assert_true(piece.lag.men.is_empty(), "everybody is in his place")
+	var ahead := -piece.build.node.global_transform.basis.z.normalized()
+	assert_gt(Vector2(ahead.x, ahead.z).dot((town - post.at).normalized()), 0.95, "and they face the town")
+	units.apply_battle_snapshot(BattleMapView.new())
+	_watch(code, session.kernel.data.bal("time_day_seconds") * 2.0)
+	assert_false(piece.build.drawn_up, "the siege over, they fall out")
 
 
 func test_a_man_goes_only_the_way_he_faces_and_keeps_his_place() -> void:
