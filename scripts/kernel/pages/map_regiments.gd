@@ -15,8 +15,7 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 	var r: Unit = Units.row(repo, code, state)
 	if r == null:
 		return null
-	var company := Companies.of_unit(repo, state, code)
-	var label: Variant = company.named() if company != null else r.label
+	var label: Variant = ServiceTerms.of_unit(repo, r).named()
 	var kingdom := r.kingdom_code
 	var naval := r.is_naval
 	var province := ArmyTerrain.province_of(repo, state, r)
@@ -196,9 +195,8 @@ static func __say_house(card: FactCard.Army, repo: DataRepository, state: GameSt
 			or Units.is_naval(repo, code, state) \
 			or ArmySystem.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
 		return
-	var company := Companies.of_unit(repo, state, code)
-	if company != null:
-		__say_company(card, repo, company, state)
+	if ServiceTerms.of(repo, state, code).is_for_hire():
+		__say_for_hire(card, repo, state)
 		return
 	var family := HouseMen.house_of(repo, state, code)
 	if family == MapManors.crown(state):
@@ -214,7 +212,7 @@ static func __say_house(card: FactCard.Army, repo: DataRepository, state: GameSt
 
 
 ## A hired company: its name for whose it is, what it costs a month, and the order that sends it away.
-static func __say_company(card: FactCard.Army, repo: DataRepository, company: CompanyRule, state: GameState) -> void:
+static func __say_for_hire(card: FactCard.Army, repo: DataRepository, state: GameState) -> void:
 	var month: ArmyPay.Upkeep = ArmyPay.month_of_each(repo, state).get(card.code)
 	card.stats.push_front(FactCard.Stat.new("army_house",
 		Msg.make("card.army.for_hire", {"gold": Msg.grouped(month.here if month != null else 0)}), Msg.make("card.tip.army_company"), "army_house"))

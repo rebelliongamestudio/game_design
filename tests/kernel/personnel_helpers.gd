@@ -25,6 +25,6 @@ static func replace(repo: DataRepository, state: GameState, code: String, n: int
 	var path := WorldField.people_path(province, field)
 	var eligible := int(repo.bal("recruitment_eligible_permille"))
 	var required := ceili(float(MilitaryCohort.held_from(state, province, field) + n) * 1000 / eligible)
-	state.world[path] = maxi(int(WorldFigures.value_of(repo, state, path)), required)
+	state.land.set_people(province, field, maxi(int(WorldFigures.value_of(repo, state, path)), required))
 	var id := "fixture:raise:%d" % state.military_events.size()
 	return MilitaryRoster.mobilize(repo, state, id, [MilitaryCohort.of(id, code, province, field, "commoner", n)], "Test replacement recruits")

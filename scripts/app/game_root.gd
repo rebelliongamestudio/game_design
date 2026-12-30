@@ -22,6 +22,7 @@ extends GameShell
 
 var _pause_status: Label
 var __dev_tools: DevTools
+var __dev_numbers: DevNumbersPanel
 var _pause_said := Msg.ok()
 ## The pause menu's row for the council's help. No setting of the player's file: it belongs to the
 ## reign and is saved with it (CourtData.council_phase_kept).
@@ -334,6 +335,8 @@ func _build_pause_menu() -> void:
 	__dev_tools.event_opened.connect(__hear_opened_event)
 	__dev_tools.ran_on.connect(__catch_up)
 	_pause_menu.add_child(__dev_tools)
+	__dev_numbers = load("res://scenes/panels/dev_numbers.tscn").instantiate()
+	_pause_menu.add_child(__dev_numbers)
 	place_overlay(_pause_menu, func(new_state: State) -> void: if new_state == State.MENU: _pause_menu.hide())
 
 ## The event DEV MODE opened, heard at once.
@@ -346,6 +349,7 @@ func __hear_opened_event() -> void:
 func __catch_up() -> void:
 	battles.catch_up()
 	__leave_the_talk()
+	__dev_numbers.refresh()
 
 ## Back to the court from a talk that DEV MODE's orders have overtaken.
 func __leave_the_talk() -> void:
@@ -356,6 +360,10 @@ func __leave_the_talk() -> void:
 ## Test seam.
 func dev_tools() -> DevTools:
 	return __dev_tools
+
+## Test seam.
+func dev_numbers() -> DevNumbersPanel:
+	return __dev_numbers
 
 ## The Graphics page over the title or the pause menu, whose window waits hidden meanwhile
 ## (the menu itself stays open, and the clock with it). Made at its first opening.
@@ -373,9 +381,15 @@ func __show_pause_window(shown: bool) -> void:
 		for part: CanvasItem in [_pause_menu.get_node("Dim"), _pause_menu.get_node("Panel")]:
 			part.visible = shown
 		if shown:
-			__dev_tools.refresh()
+			__refresh_dev_panels()
 		else:
 			__dev_tools.hide()
+			__dev_numbers.hide()
+
+## DEV MODE's two panels, one on each side of the pause menu.
+func __refresh_dev_panels() -> void:
+	__dev_tools.refresh()
+	__dev_numbers.refresh()
 
 ## The music starts once the overlays stand. It draws nothing and lies below everything, so the
 ## pause menu stays topmost.
@@ -404,7 +418,7 @@ func __on_setting_changed(kind: String) -> void:
 			if session.kernel.state != null:
 				session.redraw()
 			if _pause_menu != null and _pause_menu.visible:
-				__dev_tools.refresh()
+				__refresh_dev_panels()
 		"quality":
 			# worn at once by the showing 3D map and the war room
 			if reign_screen() != null:
@@ -532,7 +546,7 @@ func toggle_pause_menu() -> void:
 	__offer_save()
 	(_pause_menu.get_node("Panel/Col/KeyNote") as Label).visible = not session.has_model()
 	_pause_menu.visible = not _pause_menu.visible
-	__dev_tools.refresh()
+	__refresh_dev_panels()
 
 
 ## The council proposes orders for ever, or only in its first year.

@@ -14,7 +14,7 @@ const FIGURE := "army_quality"
 static func under_orders(repo: DataRepository, state: GameState) -> Array[String]:
 	var out: Array[String] = []
 	for code: String in state.regiments:
-		if not Units.is_naval(repo, code, state) and Regiment.militia_town_of(state, code) == "" \
+		if not Units.is_naval(repo, code, state) and not ServiceTerms.of(repo, state, code).stays_in_its_town() \
 				and not (state.regiments[code] as Regiment).tie.captured and HouseMen.is_kings(repo, state, code) \
 				and ArmySystem.living_count(repo, state, code) > 0:
 			out.append(code)
@@ -115,10 +115,9 @@ static func untended_month(repo: DataRepository, state: GameState, share: float,
 	return __change(before, __mean(repo, state, led), why)
 
 
-## The training a regiment joins with: army_start_training, a hired company its own.
+## The training a regiment joins with.
 static func __began(repo: DataRepository, state: GameState, code: String) -> int:
-	var company := Companies.of_unit(repo, state, code)
-	return company.training if company != null else int(repo.bal("army_start_training"))
+	return ServiceTerms.of(repo, state, code).first_training(repo)
 
 
 static func __move(repo: DataRepository, state: GameState, codes: Array[String], points: int, most: int, why: Variant) -> Change.OfMetric:

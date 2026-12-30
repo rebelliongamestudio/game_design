@@ -38,7 +38,7 @@ func before_each() -> void:
 			break
 	state.metrics["treasury"] = 2000
 	repo.balance["recruitment_eligible_permille"] = 1000
-	state.world[WorldField.people_path(province, "rural_population")] = 1000
+	state.land.set_people(province, "rural_population", 1000)
 	repo.arm_rules["infantry"].hire = SuiteData.filled(ArmRule.Hire.new(), {"commoner_gold": 2, "noble_gold": 10, "build_days": 2})
 	request = RecruitmentProject.Request.of({"request_id": "test-paid-600", "mode": "new", "arm": "infantry", "total": 600,
 		"source_province": province, "source_population_field": "rural_population", "assembly_town": town,
@@ -74,7 +74,7 @@ func test_insufficient_gold_or_population_changes_nothing() -> void:
 	assert_false(RecruitmentSystem.recruit(repo, state, request).is_ok())
 	assert_eq(SaveLoad.state_hash(state), before)
 	state.metrics["treasury"] = 2000
-	state.world[WorldField.people_path(province, "rural_population")] = 599
+	state.land.set_people(province, "rural_population", 599)
 	before = SaveLoad.state_hash(state)
 	assert_false(RecruitmentSystem.recruit(repo, state, request).is_ok())
 	assert_eq(SaveLoad.state_hash(state), before)
@@ -245,7 +245,7 @@ func test_fleet_crews_assemble_at_real_water_and_can_receive_port_reinforcements
 			town = burg
 			break
 	province = repo.burgs[town].province_code
-	state.world[WorldField.people_path(province, "urban_population")] = 1000
+	state.land.set_people(province, "urban_population", 1000)
 	repo.arm_rules["fleet"].hire = SuiteData.filled(ArmRule.Hire.new(), {"commoner_gold": 1, "noble_gold": 2, "equipment_gold": 3, "build_days": 2, "requires_port": true})
 	var officers: Array = RecruitmentSystem.available_commanders(repo, state, "fleet")
 	assert_false(officers.is_empty(), "authored reserves include naval commanders")
@@ -383,7 +383,7 @@ func test_all_arms_reserve_living_headroom_before_payment() -> void:
 	for arm: String in ["infantry", "artillery", "fleet"]:
 		before_each()
 		state.metrics["treasury"] = 100000
-		state.world[WorldField.people_path(province, "rural_population")] = 10000
+		state.land.set_people(province, "rural_population", 10000)
 		repo.arms[arm].crew = 1
 		repo.arm_rules[arm].hire = repo.arm_rules["infantry"].hire
 		var choices := RecruitmentSystem.available_commanders(repo, state, arm)
@@ -395,7 +395,7 @@ func test_all_arms_reserve_living_headroom_before_payment() -> void:
 					town = burg
 					break
 			province = repo.burgs[town].province_code
-			state.world[WorldField.people_path(province, "rural_population")] = 10000
+			state.land.set_people(province, "rural_population", 10000)
 		request.arm = arm
 		request.commander_id = choices[0]
 		request.source_province = province
@@ -436,7 +436,7 @@ func test_new_overcap_request_refuses_with_limit_before_debit() -> void:
 func test_pending_new_unit_survives_real_save_load_and_migration() -> void:
 	state = SuiteData.campaign(repo, 42)
 	state.metrics.treasury = 1000000
-	state.world[WorldField.people_path(province, "rural_population")] = 100000
+	state.land.set_people(province, "rural_population", 100000)
 	request.commander_id = RecruitmentSystem.available_commanders(repo, state, "infantry")[0]
 	var code := _recruit(request)
 	var path := "user://pending_new_living_cap.json"
@@ -457,7 +457,7 @@ func test_pending_new_unit_survives_real_save_load_and_migration() -> void:
 func test_pending_new_save_requires_the_original_paid_contract_and_unique_cohorts() -> void:
 	state = SuiteData.campaign(repo, 42)
 	state.metrics.treasury = 1000000
-	state.world[WorldField.people_path(province, "rural_population")] = 100000
+	state.land.set_people(province, "rural_population", 100000)
 	request.commander_id = RecruitmentSystem.available_commanders(repo, state, "infantry")[0]
 	assert_eq(RecruitmentSystem.recruit(repo, state, request).error, Msg.ok())
 	var original := state.to_dict()
@@ -494,7 +494,7 @@ func test_a_regiment_the_crown_recruits_in_a_houses_province_is_the_kings() -> v
 	assert_ne(town, "")
 	province = repo.burgs[town].province_code
 	assert_eq(MapManors.controller_of(repo, state, province), "Harrow")
-	state.world[WorldField.people_path(province, "rural_population")] = 1000
+	state.land.set_people(province, "rural_population", 1000)
 	request.source_province = province
 	request.assembly_town = town
 	var code := _ready_unit()
@@ -518,7 +518,7 @@ func _house_province() -> String:
 			town = code
 			request.source_province = province
 			request.assembly_town = town
-			state.world[WorldField.people_path(province, "rural_population")] = 1000
+			state.land.set_people(province, "rural_population", 1000)
 			return holder
 	return ""
 

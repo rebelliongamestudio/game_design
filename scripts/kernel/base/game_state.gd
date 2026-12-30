@@ -264,8 +264,6 @@ var enemy := EnemyData.new()
 ## One record per besieged town: id "s<n>" -> its Siege.
 var sieges: Dictionary[String, Siege] = {}
 var siege_next_id := 0
-## What sieges left of the towns' walls, until they are mended (WallMending).
-var wall_damage: Array[WallDamage] = []
 ## What the king has chosen for his realm to learn, one a tier, under way or mastered (Learnings). The other realms choose nothing.
 var learning: Array[Learning] = []
 ## The choices of what to learn that he has been told stand open, "<axis>_<tier>" each (Learnings.newly_open).
@@ -367,7 +365,7 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 43
+const SAVE_VERSION := 44
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 
@@ -420,7 +418,6 @@ func to_dict() -> Dictionary:
 		"siege_next_id": siege_next_id,
 		"abandoned_camps": null,
 		"companies": null,
-		"wall_damage": encode_values(StateRecord.save_list(wall_damage)),
 		"learning": encode_values(StateRecord.save_list(learning)), "learning_told": learning_told.duplicate(),
 		"battles": encode_values(StateRecord.save_list(battles)),
 		"battle_aliases": battle_aliases.duplicate(true),
@@ -484,7 +481,7 @@ const UNSAVED: Array[String] = ["hazards_rev", "military_index",
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
 const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
-	"sieges", "wall_damage", "learning",
+	"sieges", "learning",
 	"town_losses", "town_takes", "month_report", "revolt", "story_hold",
 	"regiments", "foes", "battles",
 	"battle_orders", "battle_records", "battle_reports", "battle_untold",
@@ -643,7 +640,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_table(decode_values(d.get("foes", {})), s.foes)
 	StateRecord.load_table(decode_values(d.get("sieges", {})), s.sieges)
 	s.siege_next_id = int(d.get("siege_next_id", 0))
-	StateRecord.load_list(decode_values(d.get("wall_damage", [])), s.wall_damage)
 	StateRecord.load_list(decode_values(d.get("learning", [])), s.learning)
 	s.learning_told.assign(d["learning_told"])
 	StateRecord.load_list(decode_values(d.get("battles", [])), s.battles)

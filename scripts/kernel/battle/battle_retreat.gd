@@ -52,7 +52,7 @@ static func separated(repo: DataRepository, state: GameState, code: String, enem
 
 static func start_retreat(repo: DataRepository, state: GameState, code: String, battle: Battle) -> bool:
 	var entry := Units.record(state, code)
-	if Regiment.militia_town_of(state, code) != "":
+	if ServiceTerms.of(repo, state, code).breaks_up_when_beaten():
 		# a militia never marches: beaten, it breaks up into its town
 		TownMilitia.disperse(repo, state, code)
 		var broken_up := Regiment.edit_of(state, code)
@@ -140,7 +140,7 @@ static func exits(repo: DataRepository, state: GameState, b: Battle, odds := {})
 				continue
 			var why := exit_why(repo, state, code, int(odds.get(code, 1000)))
 			var ordered_off: bool = broken or BattleRounds.unit_action(repo, state, b, code).kind == "retreat"
-			if Regiment.militia_town_of(state, code) != "" and (why != "" or ordered_off):
+			if ServiceTerms.of(repo, state, code).breaks_up_when_beaten() and (why != "" or ordered_off):
 				# a militia leaves no other way: it breaks up where it stands
 				TownMilitia.disperse(repo, state, code)
 				why = "broken"
@@ -212,7 +212,7 @@ static func fall_back(repo: DataRepository, state: GameState, code: String, b: B
 		if grid != null and not grid.clear(here, m, [grid.cell_of(here), grid.cell_of(m)]):
 			var start := grid.nearest_open(grid.cell_of(here))
 			var goal := grid.nearest_open(grid.cell_of(m))
-			if start.x < 0 or goal.x < 0 or grid._cells(start, goal).is_empty():
+			if start.x < 0 or goal.x < 0 or grid.cells_between(start, goal).is_empty():
 				continue
 		best = String(option[1])
 		best_m = m
@@ -232,7 +232,7 @@ static func fall_back(repo: DataRepository, state: GameState, code: String, b: B
 
 
 ## A regiment leaves a place it can no longer hold (a town that fell,
-## SiegeSystem.capture): it marches for the nearest town of its own kingdom
+## SiegeSystem._capture): it marches for the nearest town of its own kingdom
 ## beyond battle_contact_km of `place_m`, as a column falling back from a
 ## battle does (`disengaging` until its march ends; it halts and pauses with
 ## nowhere to go).
@@ -245,7 +245,7 @@ static func march_out(repo: DataRepository, state: GameState, code: String, plac
 	Regiment.edit_of(state, code).tie.disengaging = 1
 
 
-## Takes battle `id` off the field with a terminal report (SiegeSystem.capture:
+## Takes battle `id` off the field with a terminal report (SiegeSystem._capture:
 ## the town it was fought for fell under it); its regiments stay where they
 ## stand, halted.
 static func call_off(state: GameState, id: int, repo: DataRepository = null, victorious_side := "") -> void:

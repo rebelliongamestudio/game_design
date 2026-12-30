@@ -36,6 +36,9 @@ static func value_of(data: DataRepository, state: GameState, path: String) -> Va
 		for province: String in provinces:
 			total += int(value_of(data, state, WorldField.people_path(province, population[3])))
 		return total
+	if population.size() == 4 and population[0] == "economy" and population[1] == "provinces" and population[3] in WorldField.PEOPLE:
+		var people := LandMap.land(data, state).people_of(population[2], population[3])
+		return people if people >= 0 else null
 	if state != null and state.world.has(resolved):
 		return state.world[resolved]
 	return __base_value(data, state, resolved, row)

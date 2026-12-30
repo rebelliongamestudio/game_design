@@ -68,7 +68,7 @@ func test_battle_round_failure_leaves_both_sides_and_morale_unchanged() -> void:
 	# A damaged old source cannot pay a defender death; attacker must not be charged first.
 	for id: String in state.military_rosters[f].cohort_ids:
 		var cohort: MilitaryCohort = state.military_cohorts[id]
-		state.world["economy.provinces.%s.%s" % [cohort.source_province, cohort.source_population_field]] = 0
+		state.land.set_people(cohort.source_province, cohort.source_population_field, 0)
 	var before := state.to_dict()
 	var tier := {"attacker_loss_permille": 100, "defender_loss_permille": 100,
 		"wounded_share_permille": 0, "attacker_morale": -10, "defender_morale": -10}

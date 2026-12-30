@@ -55,7 +55,7 @@ func _men(code: String, n: int, nobles := 0, arm := "infantry") -> void:
 		row.set_men(a, 0)
 	data.arms[arm].crew = 1
 	row.set_men(arm, n + nobles)
-	s.world["economy.provinces.%s.rural_population" % crown_home] = 100000
+	s.land.set_people(crown_home, "rural_population", 100000)
 	var recruits: Array[MilitaryCohort] = [MilitaryCohort.of("c_" + code, code, crown_home, "rural_population", "commoner", n)]
 	if nobles > 0:
 		recruits.append(MilitaryCohort.of("n_" + code, code, crown_home, "rural_population", "noble", nobles))

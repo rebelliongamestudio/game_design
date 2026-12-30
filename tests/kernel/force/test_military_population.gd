@@ -15,8 +15,8 @@ func before_each() -> void:
 	state.military_events.clear()
 	repo.balance["recruitment_eligible_permille"] = 1000
 	province = state.land.provinces_of(repo.resolve_realm("player_realm"))[0]
-	state.world[_path("rural_population")] = 1000
-	state.world[_path("urban_population")] = 500
+	state.land.set_people(province, "rural_population", 1000)
+	state.land.set_people(province, "urban_population", 500)
 
 func _path(field: String) -> String:
 	return "economy.provinces.%s.%s" % [province, field]
@@ -108,7 +108,7 @@ func test_invalid_origins_and_reason_cannot_change_state() -> void:
 
 func test_inconsistent_origin_cannot_partially_apply_a_death() -> void:
 	Roster.mobilize(repo, state, "raise", [_recruit("c", 600)], "levy raised")
-	state.world[_path("rural_population")] = 500  # legacy conflict to be reported, not hidden
+	state.land.set_people(province, "rural_population", 500)  # legacy conflict to be reported, not hidden
 	var before := SaveLoad.state_hash(state)
 	assert_false(Roster.transition(repo, state, "loss", [_change("c", "fit", "dead", 10)], "battle loss").is_ok())
 	assert_eq(SaveLoad.state_hash(state), before, "failed population write must not leave casualty changes")

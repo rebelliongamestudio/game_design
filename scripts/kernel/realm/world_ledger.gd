@@ -97,6 +97,8 @@ static func _write(state: GameState, resolved: String, target: float, applied: f
 		"attribute":
 			(state.characters[p[1]] as Character).change_attribute(p[2], roundi(applied), reason,
 				state.tick)
+		"economy" when p[1] == "provinces" and p[3] in WorldField.PEOPLE:
+			state.land.set_people(p[2], p[3], int(target))
 		_:
 			state.world[resolved] = target
 

@@ -56,6 +56,8 @@ func __build(repo: DataRepository) -> void:
 	for code: String in repo.provinces:
 		var province := __named(Province.new(), Place.PROVINCE + land.provinces.size(), code) as Province
 		province_ids[code] = province.id
+		province.rural = repo.provinces[code].rural_population
+		province.urban = repo.provinces[code].urban_population
 		province.parent = __realm(land, repo.provinces[code].kingdom_code)
 		if province.parent != Place.NONE:
 			land.realms[province.parent - Place.REALM].children.append(province.id)

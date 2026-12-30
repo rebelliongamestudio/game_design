@@ -392,7 +392,7 @@ static func __beside_rebels(repo: DataRepository, state: GameState) -> Dictionar
 	var out: Dictionary[String, Array] = {}
 	for code: String in codes:
 		if state.regiments[code].tie.captured or not Units.can_fight(repo, state, code) or Units.is_naval(repo, code, state) \
-				or Regiment.militia_town_of(state, code) != "":
+				or ServiceTerms.of(repo, state, code).stays_in_its_town():
 			continue
 		var here := state.regiments[code].at()
 		var near := rebels.filter(func(r: String) -> bool: return MapCoords.within_m(here, state.foes[r].at(), reach))
