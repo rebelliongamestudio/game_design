@@ -65,7 +65,7 @@ func test_leave_court_vacates_the_seat_and_the_chamber() -> void:
 	var res := EventEffects.apply("leave_court:chancellor:the book was his", s, data)
 	assert_eq(StateRecord.save_list(res), [{"kind": "leave_court", "character_id": "char_chancellor", "about": "chancellor", "reason": "the book was his"}])
 	assert_false(s.people.council.has("chancellor"))
-	assert_eq((s.people.characters["char_chancellor"] as Character).seat, "")
+	assert_eq(s.people.seat_of("char_chancellor"), "")
 	assert_does_not_have(LocationSystem.occupants(data, s, "council_chamber"), "char_chancellor")
 	assert_has(LocationSystem.occupants(data, s, "council_chamber"), "char_steward")
 	assert_eq(StateRecord.save_list(EventEffects.apply("leave_court:char_chancellor:again", s, data)), [], "he goes once")

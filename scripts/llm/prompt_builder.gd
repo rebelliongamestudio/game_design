@@ -25,7 +25,8 @@ static func persona_context(id: String, kernel: Kernel) -> String:
 	var skills: Array = []
 	for sk in c.skills:
 		skills.append("%s %d/20" % [String(sk).trim_prefix("sk_"), int(c.skills[sk])])
-	var station := c.seat if c.seat != "" else c.category
+	var seat := kernel.people.seat_of(id)
+	var station := seat if seat != "" else c.category
 	var lines := "%s — %s%s%s%s." % [c.display_name, station,
 		(", House " + c.family_name) if c.family_name != "" else "",
 		(", of " + c.kingdom) if c.kingdom != "" else "",

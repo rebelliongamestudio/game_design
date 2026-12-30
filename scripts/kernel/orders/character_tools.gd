@@ -12,11 +12,11 @@ extends RefCounted
 ## Labels are the CSVs' human-readable `label` column, as its mirrored cell (a
 ## message), never raw codes.
 
-static func kingdom_tools(data: DataRepository, c: Character) -> Array:
+static func kingdom_tools(data: DataRepository, seat: String) -> Array:
 	var out: Array = []
-	if c == null or not data.seats.has(c.seat):
+	if not data.seats.has(seat):
 		return out
-	for code in data.seats[c.seat].advises_on:
+	for code in data.seats[seat].advises_on:
 		if ActionRule.executes(data, code):
 			var rule := data.actions[code]
 			out.append({"code": String(code), "label": rule.named()})
@@ -24,12 +24,10 @@ static func kingdom_tools(data: DataRepository, c: Character) -> Array:
 
 ## Same for every courtier; a code already listed among the character's
 ## kingdom tools is not repeated here.
-static func personal_tools(data: DataRepository, c: Character) -> Array:
+static func personal_tools(data: DataRepository, seat: String) -> Array:
 	var out: Array = []
-	if c == null:
-		return out
 	var taken := {}
-	for t in kingdom_tools(data, c):
+	for t in kingdom_tools(data, seat):
 		taken[t["code"]] = true
 	for code in data.actions:
 		var rule := data.actions[code]

@@ -66,7 +66,7 @@ func test_the_chair_is_filled_and_paid_for() -> void:
 	var before := {QUEEN: __opinion(QUEEN), CORINA: __opinion(CORINA), TESSA: __opinion(TESSA)}
 	var out := __fill(QUEEN)
 	assert_eq(String(state.people.council[SEAT]), QUEEN)
-	assert_eq((state.people.characters[QUEEN] as Character).seat, SEAT)
+	assert_eq(state.people.seat_of(QUEEN), SEAT)
 	assert_eq(purse - float(state.metrics["treasury"]),
 		OrderCost.gold_of(data, CouncilSeats.RECRUIT) + __price(__ask(QUEEN)))
 	assert_eq(__opinion(QUEEN) - int(before[QUEEN]), int(data.bal("recruit_opinion")))

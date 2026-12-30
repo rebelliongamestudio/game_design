@@ -47,7 +47,6 @@ func test_every_realm_has_unique_eligible_active_and_reserve_commanders() -> voi
 			var person: Character = people[id]
 			assert_eq(person.kingdom, realm)
 			assert_ne(person.family_name, "")
-			assert_eq(person.seat, "")
 			assert_ne(person.category, "player")
 			assert_false(person.traits.has("crowned_head"))
 			assert_false(names.has(person.display_name), "unique readable name")

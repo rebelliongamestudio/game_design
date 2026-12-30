@@ -46,6 +46,12 @@ func begin(ties: Array[Tie], facts: Dictionary[String, KnownFact]) -> void:
 		_put(knowledge, code, facts[code])
 
 
+## The seat `who` holds, "" for none.
+func seat_of(who: String) -> String:
+	var seat: Variant = council.find_key(who)
+	return seat if seat != null else ""
+
+
 ## `who` holds `seat` from now on.
 func fill_seat(seat: String, who: String) -> void:
 	touch()

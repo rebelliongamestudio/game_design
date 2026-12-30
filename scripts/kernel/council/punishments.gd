@@ -40,7 +40,7 @@ static func kin_of(repo: DataRepository, state: GameState, who: String) -> Array
 		var tie := Tie.edge(state, id, who)
 		var one := state.people.characters[id] as Character
 		if (tie != null and tie.type in __BY_BLOOD) \
-				or (family != "" and one.family_name == family and (one.seat != "" or repo.story_needs.has(id))):
+				or (family != "" and one.family_name == family and (state.people.seat_of(id) != "" or repo.story_needs.has(id))):
 			out.append(id)
 	out.sort()
 	return out

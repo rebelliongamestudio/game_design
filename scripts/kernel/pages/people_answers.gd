@@ -18,6 +18,11 @@ func person(id: String) -> Character:
 	return who.clone() if who != null else null
 
 
+## The seat `id` holds at the council, "" for none.
+func seat_of(id: String) -> String:
+	return _state().people.seat_of(id) if _state() != null else ""
+
+
 func has(id: String) -> bool:
 	return _state() != null and _state().people.characters.has(id)
 

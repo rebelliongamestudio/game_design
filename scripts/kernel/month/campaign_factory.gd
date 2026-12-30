@@ -22,6 +22,8 @@ static func new_campaign(data: DataRepository, seed_value: int) -> GameState:
 	s.rng = Rng.new(seed_value)
 	s.metrics = GameState.default_metrics(data)
 	s.people.bring(CharacterFactory.build_roster(data))
+	for person in data.founding:
+		s.people.fill_seat(person.seat, person.id)
 	s.family_name = s.people.characters["you"].family_name.strip_edges()
 	# One truth: the pack's economy row seeds the
 	# player's treasury and rates over the balance defaults above — after the
@@ -51,9 +53,6 @@ static func new_campaign(data: DataRepository, seed_value: int) -> GameState:
 	# The laws start as the metrics and the pack's economy row left them.
 	LawSystem.seed(data, s)
 	DevelopmentSystem.seed(data, s)
-	for id in s.people.characters:
-		if s.people.characters[id].seat != "":
-			s.people.fill_seat(s.people.characters[id].seat, id)
 	# The prologue is a chain, not a pool (data/story/chapter_events.csv, game_story/chapter_0/chapter_0_events.md).
 	EventSystem.lay_prologue(data, s)
 	s.people.begin(RelationshipGraph.init_from_data(data), KnowledgeBase.init_from_data(data, s))

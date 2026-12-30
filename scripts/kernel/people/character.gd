@@ -13,7 +13,6 @@ const BANNERET := "banneret"
 
 var id: String = ""
 var display_name: String = ""
-var seat: String = ""
 ## Role taxonomy (data/council/roles.csv): player|family|relative|council|officer|
 ## noble|enemy|foreign|celebrity. Empty for pre-roster saves.
 var category: String = ""

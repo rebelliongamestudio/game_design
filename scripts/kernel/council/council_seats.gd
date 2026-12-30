@@ -67,25 +67,21 @@ static func offers(repo: DataRepository, state: GameState, seat: String) -> Arra
 ## court without one.
 static func put(state: GameState, seat: String, who: String) -> void:
 	MilitaryCommanders.relieve(state, who, Msg.make("army.personnel.called_to_council"))
-	var c := Character.edit_of(state, who)
-	if String(state.people.council.get(c.seat, "")) == who:
-		state.people.empty_seat(c.seat)
-	if state.people.council.has(seat):
-		Character.edit_of(state, state.people.council[seat]).seat = ""
+	var had := state.people.seat_of(who)
+	if had != "":
+		state.people.empty_seat(had)
 	state.people.fill_seat(seat, who)
-	c.seat = seat
 
 
 ## Takes `who` off the court (Character.LEFT_COURT) and out of the council; the
 ## seat that falls vacant, "" for none.
 static func vacate(state: GameState, who: String) -> String:
 	var c := Character.edit_of(state, who)
-	var left := c.seat
+	var left := state.people.seat_of(who)
 	if not Character.LEFT_COURT in c.flags:
 		c.flags.append(Character.LEFT_COURT)
-	if String(state.people.council.get(left, "")) == who:
+	if left != "":
 		state.people.empty_seat(left)
-	c.seat = ""
 	return left
 
 
@@ -109,6 +105,6 @@ static func come_back(state: GameState, who: String) -> void:
 ## At court, free, without a seat, and the row's month and condition have come.
 static func __is_open(repo: DataRepository, state: GameState, row: SeatCandidate) -> bool:
 	var who := row.candidate
-	return FactionSystem.at_court(state, who) and (state.people.characters[who] as Character).seat == "" \
+	return FactionSystem.at_court(state, who) and state.people.seat_of(who) == "" \
 		and not MilitaryIndex.is_captive(state, who) \
 		and state.tick >= row.from_tick and TriggerDsl.evaluate(row.requires, state, repo)

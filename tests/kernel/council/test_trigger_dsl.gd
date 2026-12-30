@@ -90,12 +90,11 @@ func test_trait_at_court_excludes_unappointed_people_even_of_the_royal_family() 
 		assert_false(TriggerDsl.evaluate("trait_at_court=maimed", s, data), person_id + " is not at court merely by existing")
 		assert_true(TriggerDsl.evaluate("trait_of=" + person_id + ":maimed", s, data), "explicit person queries retain their meaning")
 
-func test_trait_at_court_tracks_current_appointment_not_stale_character_seat() -> void:
+func test_trait_at_court_tracks_the_appointment() -> void:
 	var minister := String(s.people.council["marshal"])
 	_give_unique_trait(minister, "maimed")
 	assert_true(TriggerDsl.evaluate("trait_at_court=maimed", s, data))
 	s.people.empty_seat("marshal")
-	assert_eq(s.people.characters[minister].seat, "marshal", "old character seat deliberately remains")
 	assert_false(TriggerDsl.evaluate("trait_at_court=maimed", s, data), "dismissal removes presence immediately")
 	_give_unique_trait("char_envoy_petra", "maimed")
 	s.people.fill_seat("marshal", "char_envoy_petra")
