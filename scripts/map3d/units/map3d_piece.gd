@@ -180,7 +180,25 @@ class Throw:
 	var to := Vector2.ZERO
 	var from_yaw := 0.0
 	var yaw := 0.0  ## the way he faces when he is down
+	var by := Vector2.ZERO  ## the way the horse that strikes him rides
 	var down := false
+	var over := false  ## he is back in his place, or was down already when this horse came
+	var fall: Fall = null  ## how he falls and gets up; null for an arm without the clips, whose men land on their feet
+
+
+## A man knocked off his feet (Map3DBattleFall): what he does, in the ride's seconds.
+class Fall:
+	var falls := ""  ## the situations whose clips he plays (map3d_animation.csv): down
+	var rises := ""  ## up again, into the guard he was struck in
+	var stands := ""  ## and off his knee, when he knelt; "" else
+	var carries := Vector2.ZERO  ## how far from the place he stands the fall lays his body, world XZ
+	var pace := 1.0  ## how many times their own pace they play, his own
+	var hurry := 1.0  ## and once more from when he gets up, so that he is home in time
+	var down_s := 0.0  ## when he lies still
+	var up_s := 0.0  ## when he begins to get up
+	var risen_s := 0.0  ## when he is up
+	var afoot_s := 0.0  ## when he sets off for his place
+	var home_s := 0.0  ## when he is in it
 
 
 ## One of them: his way out and back.
