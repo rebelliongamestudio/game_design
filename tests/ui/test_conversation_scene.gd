@@ -462,7 +462,7 @@ func test_summary_shows_this_session_resolution_after_quick_reply() -> void:
 ## ...") must reach the spoken dialogue.
 func test_quick_reply_narrates_kept_promise_effect() -> void:
 	session.run(&"start_campaign", [42])
-	session.fixture(func(st: GameState) -> void: st.promises.append(RoyalPromise.new("char_marshal", "LEVY_RAISE", 0, 999)))
+	session.fixture(func(st: GameState) -> void: st.court.promise(RoyalPromise.new("char_marshal", "LEVY_RAISE", 0, 999)))
 	var sug := {"seat": "marshal", "request": ActionRequest.make("LEVY_RAISE"),
 		"pitch_key": "raise_levies", "tradeoff": "Gold and grumbling."}
 	var beats: Array[ConversationBeats.Beat] = [ConversationBeats.OfMinister.of("char_marshal", "Fresh levies, my lord?", [sug])]
@@ -767,7 +767,7 @@ func test_the_speaker_opens_speaking_and_the_face_answers_the_cost() -> void:
 	assert_ne(change, 0, "the road moved her")
 	assert_eq(c.figure_pose(), TalkPose.banded(session.kernel.state.characters["char_steward"], change))
 	assert_not_null(c.get_node("%FigureArt").get_node_or_null("FullArt"))
-	session.fixture(func(s: GameState) -> void: s.debate = null)   # the Marshal's quarrel with her over it would come next
+	session.fixture(func(s: GameState) -> void: s.court.close_debate())   # the Marshal's quarrel with her over it would come next
 	c.continue_button().pressed.emit()
 	await wait_process_frames(2)
 	assert_eq(c.figure_pose(), "scheming", "the chancellor is a schemer")

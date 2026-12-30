@@ -72,7 +72,7 @@ func ghost_of(code: String, pos: Vector2) -> Map3DSymbolPoint:
 
 
 ## The ground one stack keeps to itself, design px: its cards and the gap round them.
-func cell(repo: DataRepository) -> Vector2:
+func cell() -> Vector2:
 	return marker_size + (card_step * (MAX_CARDS - 1)).abs() + Vector2.ONE * LookTables.number("map_army_stack_gap_px")
 
 
@@ -89,7 +89,7 @@ func layout(repo: DataRepository, stacks: Array[Map3DSymbolStack], on_land := Ca
 		var x := a.lead
 		var y := b.lead
 		return rank[x.frame] < rank[y.frame] if x.frame != y.frame else x.code < y.code)
-	var size := cell(repo)
+	var size := cell()
 	var boxes := order.map(func(s: Map3DSymbolStack) -> Rect2: return Rect2(s.lead.pos - size * 0.5, size))
 	var afloat := order.map(func(s: Map3DSymbolStack) -> bool: return s.lead.naval)
 	var never := order.map(func(_s: Map3DSymbolStack) -> bool: return false)

@@ -107,7 +107,7 @@ static func rear_of(points: PackedVector2Array, tails: PackedFloat32Array, face:
 
 ## The place of a mounted figure `half_len` model metres long to its middle, drawn at `k`, behind the rear
 ## rank of the battle block `piece` as its men are drawn, world XZ.
-static func behind(repo: DataRepository, piece: Map3DPiece, half_len: float, k: float) -> Vector2:
+static func behind(piece: Map3DPiece, half_len: float, k: float) -> Vector2:
 	var face := MapCoords.facing_vector(piece.battle.lay_deg)
 	var points := PackedVector2Array()
 	var tails := PackedFloat32Array()
@@ -127,7 +127,7 @@ func room_m() -> float:
 ## His model's scale as drawn, world metres: in a `battle` a man among men, outside one as large
 ## as his unit's piece.
 func _scale_m(battle: bool) -> float:
-	return Map3DUnits.scale_for(_repo, LookTables.number("map3d_fov_deg"), _cam.view_size.y,
+	return Map3DUnits.scale_for(LookTables.number("map3d_fov_deg"), _cam.view_size.y,
 		Map3DGeometry.distance_for_bar(_repo, _ctx.meta, LookTables.number("map3d_zoom_start_scale"), _cam.view_size.y),
 		_height, LookTables.number("map3d_commander_size") * (1.0 if battle else LookTables.number("map3d_piece_size")))
 

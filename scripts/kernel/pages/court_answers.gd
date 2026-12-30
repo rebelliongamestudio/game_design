@@ -61,7 +61,7 @@ func proposes_orders() -> bool:
 
 ## Whether the king has settled which phase the council keeps to; else its first year proposes, and no later one.
 func keeps_to_a_phase() -> bool:
-	return _state().council_phase_kept != ""
+	return _state().court.council_phase_kept != ""
 
 
 ## Whether it stopped proposing them with this month.
@@ -78,11 +78,11 @@ func matters(report: TickReport) -> Matters:
 
 ## Whether the king has heard what the month's report gave the council to say: all of it, or what `who` had.
 func is_heard_out() -> bool:
-	return _state().heard_all
+	return _state().court.heard_all
 
 
 func was_heard(who: String) -> bool:
-	return _state().heard_all or who in _state().heard_ids
+	return _state().court.heard_all or who in _state().court.heard_ids
 
 
 ## Whether a proposal that was made can still be given.

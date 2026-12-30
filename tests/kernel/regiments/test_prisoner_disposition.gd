@@ -193,11 +193,6 @@ func test_partial_wounds_and_multi_holder_rounding_preserve_captor_credit() -> v
 	assert_eq(result.payments[0].captor_gold, 30)
 	assert_eq(result.payments[0].crown_gold, 71)
 	assert_eq(state.military_cohorts.source.wounded, 0)
-	var older := PrisonerBatch.find(state, batch_id).to_dict()
-	older.erase("captor_code")   # An older save predates explicit captor credit.
-	var read_back := PrisonerBatch.new()
-	read_back.read(older)
-	state.prisoner_batches[state.prisoner_batches.find(PrisonerBatch.find(state, batch_id))] = read_back
 	_add_unit("next_holder", seller, 20, "commoner")
 	assert_true(PrisonerSystem.holder_defeated(repo, state, "holder", ["next_holder"], "transfer").is_ok())
 	proposal = _proposal("after_transfer", 1)
@@ -226,18 +221,12 @@ func test_multi_holder_gross_is_apportioned_once_and_receiver_overflow_is_atomic
 	assert_eq(state.army.unit_prize_gold, {"holder": 18, "second_holder": 12} as Dictionary[String, int])
 	assert_eq(int(state.metrics.treasury), 71)
 
-func test_save_fulfills_same_proposal_and_old_saves_default_new_accounts() -> void:
+func test_a_save_fulfills_the_same_proposal() -> void:
 	_accepted(_proposal())
 	var restored := SuiteData.reloaded(state)
 	_settled("ransom52")
 	assert_true(PrisonerDisposition.settle(repo, restored, "ransom52").is_ok())
 	assert_eq(restored.to_dict(), state.to_dict())
-	var save := state.to_dict()
-	save.erase("unit_prize_gold")
-	save.erase("prisoner_proposals")
-	restored = SuiteData.load_save(repo, save)
-	assert_eq(restored.army.unit_prize_gold, {} as Dictionary[String, int])
-	assert_true(restored.army.prisoner_proposals.is_empty())
 
 func test_ransom_reference_uses_identity_wealth_and_actual_payment_capacity() -> void:
 	repo.prisoner_terms["ransom"].base_gold = 2

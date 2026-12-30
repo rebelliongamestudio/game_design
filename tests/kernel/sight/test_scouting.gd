@@ -228,9 +228,6 @@ func test_scouting_draws_no_random_number_and_the_log_saves() -> void:
 	assert_true(s.sight.scout_log.has(foe))
 	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_table(back.sight.scout_log), StateRecord.save_table(s.sight.scout_log), "the log is saved")
-	var old := s.to_dict()
-	old.erase("scout_log")
-	assert_eq(GameState.from_dict(old).sight.scout_log, {}, "an old save has none")
 
 
 func test_the_contact_letter_comes_before_the_battle_it_leads_to() -> void:

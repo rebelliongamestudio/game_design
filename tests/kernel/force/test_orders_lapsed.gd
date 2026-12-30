@@ -29,7 +29,7 @@ func before_each() -> void:
 		state.march.set_line(unit, SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
 		var tasks := UnitTasks.new()
 		tasks.give(UnitTask.Request.of_row({"id": "bt:" + unit, "unit": unit}), Msg.make("army.task.awaits_delivery"), 1)
-		state.unit_tasks[unit] = tasks
+		state.battle.unit_tasks[unit] = tasks
 	state.army.add_task(task)
 
 
@@ -43,7 +43,7 @@ func test_all_three_are_ended_at_once_for_that_regiment_alone() -> void:
 	assert_null(ArmyTasks.current(state, code))
 	assert_not_null(ArmyTasks.current(state, other))
 	assert_eq(ArmyTask.find(state, "AT1").units[code].status, ArmyTask.Member.CANCELLED)
-	assert_eq(state.unit_tasks[code].orders["bt:" + code].status, UnitTask.INVALID)
-	assert_eq(state.unit_tasks[code].orders["bt:" + code].reason, why)
-	assert_eq(state.unit_tasks[other].orders["bt:" + other].status, UnitTask.PENDING)
+	assert_eq(state.battle.unit_tasks[code].orders["bt:" + code].status, UnitTask.INVALID)
+	assert_eq(state.battle.unit_tasks[code].orders["bt:" + code].reason, why)
+	assert_eq(state.battle.unit_tasks[other].orders["bt:" + other].status, UnitTask.PENDING)
 	assert_does_not_have(state.to_dict(), "news_box", "nobody waits with it")

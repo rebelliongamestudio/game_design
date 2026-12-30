@@ -1,6 +1,6 @@
 class_name BattleEvent
 extends StateRecord
-## A battle's check for an event on one day, in GameState.battle_events under its token
+## A battle's check for an event on one day, in BattleData.battle_events under its token
 ## (BattleEvents): a day that brought none has `event_id` "". One that came says what it is about,
 ## what was chosen and what that did. A StateRecord.
 
@@ -102,14 +102,7 @@ static func from_dict(d: Dictionary) -> BattleEvent:
 
 ## The event of `of_token`, null for none.
 static func find(state: GameState, of_token: String) -> BattleEvent:
-	for event in state.battle_events:
+	for event in state.battle.battle_events:
 		if event.token == of_token:
 			return event
 	return null
-
-
-## The same, to write.
-static func edit_of(state: GameState, of_token: String) -> BattleEvent:
-	var e := edit_in(state.battle_events, find(state, of_token)) as BattleEvent
-	e.touch()
-	return e

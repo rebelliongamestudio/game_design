@@ -2,7 +2,7 @@ class_name Remarks
 extends RefCounted
 ## What a councillor lets fall about a deed of the king's while he speaks of something else
 ## (COUNCIL_SYSTEM.md, "Deeds remembered"): one line at the month's close, or none. No random number.
-## What was said is GameState.remarks: about which deed (Deeds), by whom (`source`), and the line
+## What was said is CourtData.remarks: about which deed (Deeds), by whom (`source`), and the line
 ## itself, a message, as the reason. Figures: the `deed_*` rows of data/council/balance.csv.
 
 ## Whoever sits in the chair the exiled left has a line of their own.
@@ -13,7 +13,7 @@ const __SUCCESSOR := "own_seat"
 ## neither too fresh nor too old, one nobody has spoken of before any other, by somebody who has a matter to bring this month.
 static func settle_month(repo: DataRepository, state: GameState, report: TickReport) -> void:
 	__forget_unheard(state)
-	if not state.remarks.is_empty() and state.tick - state.remarks.back().tick < int(repo.bal("deed_rest_months")):
+	if not state.court.remarks.is_empty() and state.tick - state.court.remarks.back().tick < int(repo.bal("deed_rest_months")):
 		return
 	var seats := __with_a_matter(repo, state, report)
 	if seats.is_empty():
@@ -23,7 +23,7 @@ static func settle_month(repo: DataRepository, state: GameState, report: TickRep
 		return age >= int(repo.bal("deed_from_months")) and age <= int(repo.bal("deed_until_months")))
 	for often in int(repo.bal("deed_most_remarks")):   # those nobody has spoken of yet come first
 		for deed: Deeds.Deed in deeds:
-			var said := state.remarks.filter(func(e: Change.Entry) -> bool: return e.about == deed.id)
+			var said := state.court.remarks.filter(func(e: Change.Entry) -> bool: return e.about == deed.id)
 			if said.size() == often and __is_told(repo, state, deed, seats, said):
 				return
 
@@ -39,7 +39,7 @@ static func __is_told(repo: DataRepository, state: GameState, deed: Deeds.Deed, 
 			continue
 		var entry := Change.Entry.of(state.tick, deed.id, deed.kind, Msg.make(line, deed.params))
 		entry.source = who
-		ChangeLog.add(state.remarks, entry)
+		state.court.note_remark(entry)
 		return true
 	return false
 
@@ -47,7 +47,7 @@ static func __is_told(repo: DataRepository, state: GameState, deed: Deeds.Deed, 
 ## What `who` adds to their matter in the month `tick`, a message; "" for nothing, and once the deed
 ## holds no longer (Deeds.standing).
 static func of(repo: DataRepository, state: GameState, tick: int, who: String) -> Variant:
-	for entry in state.remarks:
+	for entry in state.court.remarks:
 		if entry.tick == tick and entry.source == who \
 				and Deeds.standing(repo, state).any(func(deed: Deeds.Deed) -> bool: return deed.id == entry.about):
 			return entry.reason
@@ -57,11 +57,11 @@ static func of(repo: DataRepository, state: GameState, tick: int, who: String) -
 ## The remark of the month that ends was never made when the king did not hear its speaker: the line,
 ## the deed and the court's rest are as they were. Asked before the new month forgets who was heard.
 static func __forget_unheard(state: GameState) -> void:
-	if state.remarks.is_empty():
+	if state.court.remarks.is_empty():
 		return
-	var last: Change.Entry = state.remarks.back()
-	if last.tick == state.tick - 1 and not state.heard_all and not last.source in state.heard_ids:
-		state.remarks.pop_back()
+	var last: Change.Entry = state.court.remarks.back()
+	if last.tick == state.tick - 1 and not state.court.heard_all and not last.source in state.court.heard_ids:
+		state.court.take_back_remark()
 
 
 ## The filled seats that speak this month, in the seats' order: with a concern, or an order to
@@ -89,6 +89,6 @@ static func __line(repo: DataRepository, state: GameState, deed: Deeds.Deed, sea
 		for row: TemplateLine in repo.templates:
 			if row.key == key:
 				var line := Msg.key_of(row.spoken())
-				if not state.remarks.any(func(e: Change.Entry) -> bool: return Msg.key_of(e.reason) == line):
+				if not state.court.remarks.any(func(e: Change.Entry) -> bool: return Msg.key_of(e.reason) == line):
 					return line
 	return ""

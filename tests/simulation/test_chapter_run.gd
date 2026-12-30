@@ -43,7 +43,7 @@ func __goes_on(player: Policies) -> bool:
 	var state := player.state()
 	if state.tick < LAST_MONTH:
 		return true
-	for arc: String in state.arcs:
+	for arc: String in state.court.arcs:
 		if ChapterArcs.outcome_of(state, arc) == "":
 			assert_true(arc == "half_brother" and TriggerDsl.evaluate("revolt=half_brother:open", state, player.repo),
 				"%s in month %d" % [arc, state.tick])
@@ -53,8 +53,8 @@ func __goes_on(player: Policies) -> bool:
 func __ended(player: Policies, reign: String) -> void:
 	var state := player.state()
 	assert_between(state.tick, LAST_MONTH, LAST_OF_THE_WAR, reign)
-	assert_true(ChapterArcs.over(player.repo, state), "%s: %s" % [reign, StateRecord.save_table(state.arcs)])
-	gut.p("%s: %s" % [reign, state.arcs.keys().map(func(arc: String) -> String: return arc + " " + ChapterArcs.outcome_of(state, arc))])
+	assert_true(ChapterArcs.over(player.repo, state), "%s: %s" % [reign, StateRecord.save_table(state.court.arcs)])
+	gut.p("%s: %s" % [reign, state.court.arcs.keys().map(func(arc: String) -> String: return arc + " " + ChapterArcs.outcome_of(state, arc))])
 
 
 ## Holds the CHRONICLE's page of this month to the state.
@@ -63,7 +63,7 @@ func __true(player: Policies, reign: String) -> void:
 	var at := "%s, month %d: " % [reign, state.tick]
 	for story in Chronicle.stories(player.repo, state):
 		var where := at + story.arc
-		var record := state.arcs[story.arc]
+		var record := state.court.arcs[story.arc]
 		for m: Variant in [story.title, story.stands_at, story.stands] + ([] if story.ended else [story.help]):
 			var said := Words.text(NameAnswers.of(player.repo, state), m)
 			assert_true(said != "" and not said.contains("{") and not said.contains("chronicle."), where + ": " + said)

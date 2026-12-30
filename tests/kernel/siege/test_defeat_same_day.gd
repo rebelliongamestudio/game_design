@@ -98,8 +98,8 @@ func __last_night() -> void:
 	Revolt.edit_of(s).day = Calendar.absolute_day(40, 1) - int(data.bal("revolt_patience_days"))
 	for arc in ChapterArcs.ids(data):
 		if arc != PARTY:
-			ChapterArc.edit_of(s, arc).end("unsettled", 38, Msg.make("ui.close"))
-			ChapterArc.edit_of(s, arc).tell(38)
+			s.court.story(arc).end("unsettled", 38, Msg.make("ui.close"))
+			s.court.story(arc).tell(38)
 
 
 func test_no_close_on_the_morning_of_the_day_the_war_is_lost() -> void:

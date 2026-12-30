@@ -46,9 +46,9 @@ func test_a_day_is_told_in_the_order_it_went() -> void:
 	journal.sieges = WarNews.of_saved([{"kind": "siege_day", "host": "H1", "town": "t", "day": 5},
 		{"kind": "siege_fallen", "host": "H1", "town": "t", "day": 5},
 		{"kind": "siege_ours_taken", "host": "", "town": "u", "day": 5}])
-	journal.raids = WarNews.of_saved([{"kind": "raid_day", "host": "H1"}, {"kind": "raid_begin", "host": "H1", "place": "P"}])
 	var outside := OutsideListener.Heard.new()
 	outside.battles_over = [over]
+	outside.raids = [RaidBegun.of("H1", 1, "P", Vector2i.ZERO)]
 	outside.of_supply = [FedOnTheWay.of("a", "t", 5), RegimentTold.of(RegimentNews.of_supply(RegimentNews.CUT, "a", "t")),
 		RegimentTold.of(RegimentNews.of_supply(RegimentNews.FRONT, "a", "t"))]
 	var told := DayEvents.of(journal, 5, [{"cell": 3, "building": "smithy", "missing": ["iron"]}], [Msg.make("hazard.news.over")],

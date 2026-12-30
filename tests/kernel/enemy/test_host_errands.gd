@@ -33,7 +33,7 @@ func before_each() -> void:
 	town = towns[1]
 	__date(20)
 	EnemyMuster.ensure_depots(repo, s)
-	HostMind.edit_of(s, main).enter(HostMind.MODE_ADVANCE, true)
+	HostIntent.turn(repo, s, main, HostMind.MODE_ADVANCE, "test")
 	HostMind.edit_of(s, main).aim(HostMind.KIND_TOWN, town)
 	for code: String in HostMind.regiments_of(s, main):
 		Play.place(repo, s, code, Play.town_m(repo, town), ArmySystem.ORDER_STANDBY)
@@ -148,7 +148,7 @@ func test_half_of_what_it_can_spare_forages_in_the_next_province_and_stays_at_it
 
 
 func test_the_besiegers_who_keep_the_town_do_not_forage() -> void:
-	HostMind.edit_of(s, main).enter(HostMind.MODE_SIEGE, true)
+	HostIntent.turn(repo, s, main, HostMind.MODE_SIEGE, "test")
 	HostMind.edit_of(s, main).aim(HostMind.KIND_TOWN, town)
 	__hungry("forage")
 	var keepers := EnemyAnswer.keepers(repo, s, main, town, ArmySystem.live_regiments(repo, s, main))

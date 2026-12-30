@@ -77,7 +77,7 @@ static func size_for(men: int) -> String:
 static func scale_of(ctx: Map3DContext, cam: Map3DCameraView) -> float:
 	var repo := ctx.repo
 	var ref_m := Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), cam.view_size.y)
-	return Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m, LookTables.number("map3d_camp_figure_m"),
+	return Map3DUnits.scale_for(LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m, LookTables.number("map3d_camp_figure_m"),
 		LookTables.number("map3d_piece_size"))
 
 

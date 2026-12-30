@@ -191,9 +191,6 @@ func test_the_plan_is_deterministic() -> void:
 func test_idle_state_survives_a_save() -> void:
 	SuiteData.stand_idle(s, cell, ["smithy"])
 	assert_eq(SuiteData.reloaded(s).land.manor(cell).idle, ["smithy"] as Array[String])
-	var old := s.to_dict()
-	old.erase("idle_buildings")
-	assert_eq(SuiteData.load_save(data, old).land.manor(cell).idle, [] as Array[String], "an old save: nothing idle")
 
 func test_a_demolished_building_leaves_no_idle_mark() -> void:
 	_smithy()

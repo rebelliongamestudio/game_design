@@ -39,7 +39,7 @@ static func take(repo: DataRepository, state: GameState, battle: Battle, choice:
 		__wipe_out(repo, state, battle, crown)
 	var there := battle.att.units + battle.def.units
 	BattleSystem.close(repo, state, battle, BROKE_OUT if won else WIPED_OUT, events, [], BattleParley.other_side(crown))
-	state.battles = state.battles.filter(func(b: Battle) -> bool: return b.id != battle.id)
+	Battle.take_off(state, [battle.id])
 	ArmyGround.open_out(repo, state, there)
 	return events
 

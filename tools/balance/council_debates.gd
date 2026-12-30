@@ -39,7 +39,7 @@ func __play(reign: int, months: int, orders: int) -> void:
 	random.look_round(kernel.state)
 	var seen: Array[CouncilDebate] = []
 	for month in months:
-		if kernel.state.debate != null and random.chance(0.5):
+		if kernel.state.court.debate != null and random.chance(0.5):
 			__ask(kernel, &"try_execute", [ActionRequest.make(CouncilDebates.RULE, random.params_of(CouncilDebates.RULE, kernel.state))])
 		while kernel.state.pending_event != null:
 			var choice: PendingEvent.Choice = random.of(kernel.state.pending_event.choices)
@@ -55,11 +55,11 @@ func __play(reign: int, months: int, orders: int) -> void:
 
 
 func __note(state: GameState, seen: Array[CouncilDebate]) -> void:
-	if state.debate == null or (not seen.is_empty() and seen[-1] == state.debate):
+	if state.court.debate == null or (not seen.is_empty() and seen[-1] == state.court.debate):
 		return
-	seen.append(state.debate)
-	print("  month %d: %s for, %s against, %s over %s" % [state.tick, state.debate.favours, state.debate.opposes, state.debate.axis,
-		Msg.key_of(state.debate.label) if Msg.key_of(state.debate.label) != "law.phrase" else state.debate.label["params"]["law_phrase"]])
+	seen.append(state.court.debate)
+	print("  month %d: %s for, %s against, %s over %s" % [state.tick, state.court.debate.favours, state.court.debate.opposes, state.court.debate.axis,
+		Msg.key_of(state.court.debate.label) if Msg.key_of(state.court.debate.label) != "law.phrase" else state.court.debate.label["params"]["law_phrase"]])
 
 
 ## The month to its end, at once, or day by day where a battle asks for a decision.

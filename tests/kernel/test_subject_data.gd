@@ -4,6 +4,7 @@ extends GutTest
 
 const SourceCode := preload("res://tests/source_code.gd")
 const Subjects := preload("res://tests/kernel/test_rule_subjects.gd")
+const Layers := preload("res://tests/kernel/test_kernel_layers.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 
 var state: GameState
@@ -113,14 +114,141 @@ static func __told_apart_by(subject: SubjectData) -> Array[String]:
 	return out
 
 
-## The order of the subjects holds for what they keep as for their rules (test_rule_subjects.gd): a rule reads its
-## own subject's data and that of those before it; what a later one knows its caller hands in.
-func test_no_rule_reads_what_a_later_subject_keeps() -> void:
+## The order of the subjects holds for what they keep as for their rules (test_rule_subjects.gd): a rule or a record reads
+## its own subject's data and that of those before it; what a later one knows its caller hands in. Asked for through a
+## function of a later record it is read all the same (`HostMind.of(state, host)`), however many calls lie between.
+## The state and what holds and saves it (Layers.STATE_TOO) are of no subject, and the bus wakes whoever listens.
+func test_nothing_reads_what_a_later_subject_keeps() -> void:
 	var there := __subjects()
-	for path: String in Subjects.rules():
-		for name in there:
-			if Subjects.place_of(path) < __place_of(there[name]):
-				assert_null(RegEx.create_from_string("[\\w)]\\.%s\\.(%s)\\b" % [name, "|".join(__told_apart_by(there[name]))]).search(SourceCode.of(path)), "%s reads the data of %s" % [path, name])
+	var code := {}
+	for path: String in Layers.kernel_scripts():
+		if not SourceCode.shown(path) in Layers.STATE_TOO + (["NewsBus"] as Array[String]):
+			code[path] = SourceCode.of(path)
+	assert_gt(code.size(), 300, "the scan reads the kernel")
+	var found: Array[String] = []
+	for name in there:
+		found.append_array(reads_of_a_later(code, name, __told_apart_by(there[name]), __place_of(there[name])))
+	assert_eq(found, [] as Array[String], "a later subject's data is read: let the caller hand the value in")
+
+
+## What the scripts of `code` (path -> source) that stand before `place` read of the `fields` of `state.<subject>`:
+## "<class>" by itself, "<class> -> <class>.<function>" through a function of one that may read it. Followed are a call of
+## the script's own, of a class (`new` is its `_init`), and of an object's method that is handed `state` itself, which
+## may be the method of that name of any class. A class inside another goes by the outer one's name, and what a class
+## inherits counts as its own. So functions of one name are one: it may tell too much.
+## Not followed is a function handed on as a value (`HostMind.of.bind(state)`), or a method that is handed the state by another name.
+static func reads_of_a_later(code: Dictionary, subject: String, fields: Array[String], place: int) -> Array[String]:
+	var direct := RegEx.create_from_string("[\\w)]\\.%s\\.(%s)\\b" % [subject, "|".join(fields)])
+	var place_of_class: Dictionary[String, int] = {}
+	var heirs: Dictionary[String, Array] = {}   # class -> the classes that extend it, each the outer one's name
+	for path: String in code:
+		var own := SourceCode.shown(path)
+		place_of_class[own] = Subjects.place_of(path)
+		for m in RegEx.create_from_string("\\bextends\\s+(\\w+)").search_all(code[path]):
+			heirs.get_or_add(m.get_string(1), []).append(own)
+	var out := {}
+	var callers := {}   # "<class>.<function>", or "*.<method>" -> {function that calls it: true}
+	var reached: Array[String] = []   # the functions still to go back from
+	var methods := {}   # the functions that are no static ones
+	for path: String in code:
+		var own := SourceCode.shown(path)
+		for part: Array in __functions_of(code[path]):
+			var me := "%s.%s" % [own, part[0]]
+			if part[2]:
+				methods[me] = true
+			if direct.search(part[1]) != null:
+				reached.append(me)
+				if place_of_class[own] < place:
+					out[own] = true
+			for called in __calls_in(part[1], own, place_of_class):
+				callers.get_or_add(called, {})[me] = true
+	var seen := {}
+	while not reached.is_empty():
+		var one: String = reached.pop_back()
+		if seen.has(one):
+			continue
+		seen[one] = true
+		var function := one.get_slice(".", one.get_slice_count(".") - 1)
+		var names := __with_heirs(one.trim_suffix("." + function), heirs)
+		var late := names.any(func(of: String) -> bool: return place_of_class[of] >= place)
+		var asked: Array[String] = []
+		asked.assign(names.map(func(of: String) -> String: return "%s.%s" % [of, function]))
+		if methods.has(one):
+			asked.append("*." + function)
+		for name in asked:
+			for caller: String in callers.get(name, {}):
+				reached.append(caller)
+				var own := caller.trim_suffix("." + caller.get_slice(".", caller.get_slice_count(".") - 1))
+				if late and place_of_class[own] < place:
+					out["%s -> %s" % [own, one if name.begins_with("*") else name]] = true
+	var found: Array[String] = []
+	found.assign(out.keys())
+	found.sort()
+	return found
+
+
+## [name, code, whether it is a method] of each function, those of the classes inside too; what stands before a function
+## of the code's first level or of a class inside goes with the one before it, and what stands before them all is one named "".
+static func __functions_of(code: String) -> Array[Array]:
+	var out: Array[Array] = []
+	var at := 0
+	var name := ""
+	var method := false
+	for m in RegEx.create_from_string("(?m)^\\t*(static )?func (\\w+)\\(").search_all(code):
+		out.append([name, code.substr(at, m.get_start() - at), method])
+		at = m.get_end()
+		name = m.get_string(2)
+		method = m.get_string(1) == ""
+	out.append([name, code.substr(at), method])
+	return out
+
+
+## What `body`, of class `own`, calls, as reads_of_a_later keeps it.
+static func __calls_in(body: String, own: String, classes: Dictionary[String, int]) -> Array[String]:
+	var out: Array[String] = []
+	for m in RegEx.create_from_string("(?:(?<![.\\w])([A-Z]\\w*)(?:\\.[A-Z]\\w*)*\\.|(?<![.\\w]))([a-z_]\\w*)\\(").search_all(body):
+		out.append("%s.%s" % [m.get_string(1) if classes.has(m.get_string(1)) else own,
+			"_init" if m.get_string(2) == "new" else m.get_string(2)])
+	for m in RegEx.create_from_string("(?:(?<!\\w)[a-z_]\\w*|[)\\]])\\.([a-z_]\\w*)\\((?=(?:[^()\\n]|(\\((?:[^()\\n]|(?2))*\\)))*?\\bstate[,)])").search_all(body):
+		out.append("*." + m.get_string(1))
+	return out
+
+
+## `name` and every class that extends it, or one that does.
+static func __with_heirs(name: String, heirs: Dictionary[String, Array]) -> Array[String]:
+	var out: Array[String] = [name]
+	for one in out:   # it grows as it is walked
+		for heir: String in heirs.get(one, []):
+			if not heir in out:
+				out.append(heir)
+	return out
+
+
+func test_the_scan_follows_a_function() -> void:
+	var early := "res://scripts/kernel/force/host_depots.gd"
+	var late := "res://scripts/kernel/enemy/host_mind.gd"
+	var base := "res://scripts/kernel/enemy/raid_host.gd"
+	var later := {base: "static func handed_down(state: GameState) -> int:\n\treturn state.mind.seen\n",
+		late: "extends RaidHost\n\nclass In:\n\tstatic func of_in(state: GameState) -> int:\n\t\treturn state.mind.seen\n\n"
+			+ "func _init(state: GameState) -> void:\n\tday = state.mind.seen\n\n"
+			+ "func day_of(state: GameState) -> int:\n\treturn state.mind.seen\n\n"
+			+ "func at() -> int:\n\treturn 1\n\n"
+			+ "static func of(state: GameState) -> int:\n\treturn state.mind.seen\n\n"
+			+ "static func twice(state: GameState) -> int:\n\treturn 2 * of(state)\n"}
+	for read: Array in [["state.mind.seen", ["HostDepots"]], ["HostMind.of(state)", ["HostDepots -> HostMind.of"]],
+			["HostMind.twice(state)", ["HostDepots -> HostMind.twice"]], ["HostMind.In.of_in(state)", ["HostDepots -> HostMind.of_in"]],
+			["HostMind.new(state)", ["HostDepots -> %s._init" % "HostMind"]],
+			["HostMind.handed_down(state)", ["HostDepots -> HostMind.handed_down"]],
+			["mind.day_of(state)", ["HostDepots -> HostMind.day_of"]],
+			["HostMind.at()", []], ["mind.at()", []], ["at(state)", []], ["mind.day_of(state.day)", []], ["mind.day_of(at(state))", []],
+			["mind.day_of(at(at(1)), state)", ["HostDepots -> HostMind.day_of"]]]:
+		var found := Array(read[1], TYPE_STRING, "", null)
+		for body: String in ["static func f(state: GameState) -> int:\n\treturn %s\n",
+				"class First:\n\tstatic func f(state: GameState) -> int:\n\t\treturn %s\n\nfunc g() -> void:\n\tpass\n",
+				"var held := %s\n\nfunc g() -> void:\n\tpass\n"]:
+			var code := later.merged({early: body % read[0]})
+			assert_eq(reads_of_a_later(code, "mind", ["seen"], Subjects.place_of(late)), found, body % read[0])
+			assert_eq(reads_of_a_later(code, "mind", ["seen"], Subjects.place_of(early)), [] as Array[String], "of its own or an earlier one")
 
 
 func test_a_copy_has_its_own_tables_of_the_same_records() -> void:

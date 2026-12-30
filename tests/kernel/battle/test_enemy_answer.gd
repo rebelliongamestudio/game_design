@@ -55,7 +55,7 @@ func _foes_side() -> String:
 func _besieging(mode: String) -> String:
 	var town := String(TownStores.realm_towns(repo, s)[0])
 	camp = Play.town_m(repo, town)
-	s.ai_hosts[main].mode = mode
+	HostIntent.turn(repo, s, main, mode, "test")
 	s.ai_hosts[main].aim(HostMind.KIND_TOWN, town)
 	return town
 
@@ -201,9 +201,9 @@ func test_he_attacks_once_the_odds_are_his() -> void:
 func test_a_storm_a_truce_and_the_way_home_are_not_asked_about() -> void:
 	_attacked()
 	for mode: String in [HostMind.MODE_TRUCE, HostMind.MODE_RETREAT, HostMind.MODE_WITHDRAW]:
-		s.ai_hosts[main].mode = mode
+		HostIntent.turn(repo, s, main, mode, "test")
 		assert_true(EnemyAnswer.called(repo, s, main).is_empty(), mode)
-	s.ai_hosts[main].mode = HostMind.MODE_SIEGE
+	HostIntent.turn(repo, s, main, HostMind.MODE_SIEGE, "test")
 	battle.town = String(TownStores.realm_towns(repo, s)[0])
 	assert_true(EnemyAnswer.called(repo, s, main).is_empty(), "a storm")
 

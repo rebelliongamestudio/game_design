@@ -70,7 +70,7 @@ func _drawn_up(repo: DataRepository, state: GameState, own: String, forget: bool
 	var drawn := 0
 	for i: int in 5:
 		if forget:
-			state.contact_refused.clear()
+			state.cache.bucket(&"contacts_refused").clear()
 		Regiment.edit_of(state, own).tie.unset("contact_declined")
 		BattleContacts.detect_contacts(repo, state)
 		drawn += (state.regiments[own].tie.contact_declined as Dictionary).size()
@@ -91,7 +91,7 @@ func test_a_refused_contact_is_not_drawn_up_again_until_something_changes() -> v
 	# the same scans with the memory wiped before each: every refusal retried
 	var plain := SuiteData.reloaded(state)
 	for i: int in 5:
-		plain.contact_refused.clear()
+		plain.cache.bucket(&"contacts_refused").clear()
 		BattleContacts.detect_contacts(repo, plain)
 	var again: Array[BattleNews] = []
 	for i: int in 5:

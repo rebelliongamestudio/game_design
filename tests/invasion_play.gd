@@ -84,6 +84,23 @@ static func hosts_told(s: GameState) -> Array[HostNews]:
 	return out
 
 
+## The spoils the raids' day pays.
+static func spoils_paid(repo: DataRepository, s: GameState) -> Array[SpoilsPaid]:
+	RaidSystem.settle_day(repo, s)
+	var out: Array[SpoilsPaid] = []
+	out.assign(raids_told(s).filter(func(told: RaidTold) -> bool: return told is SpoilsPaid))
+	return out
+
+
+## What the letters have heard of the raids and not told yet; their inbox is empty then.
+static func raids_told(s: GameState) -> Array[RaidTold]:
+	var out: Array[RaidTold] = []
+	for news in NewsBus.collect(s, LettersListener.NAME):
+		if news is RaidTold:
+			out.append(news)
+	return out
+
+
 ## The day's battle events of a storm that took `town`: its defenders have broken and leave, and
 ## its besiegers kept the field. The sieges' day run on them takes the town.
 static func storm_won(repo: DataRepository, s: GameState, town: String) -> Array[BattleNews]:

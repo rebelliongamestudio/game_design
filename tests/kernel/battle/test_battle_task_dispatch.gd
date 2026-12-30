@@ -76,7 +76,7 @@ func test_shared_courier_replaces_on_receipt_only_and_keeps_unit_b_untouched() -
 	assert_eq(CourierArrivals.deliver(f.repo, saved, saved.couriers[0]).what, "delivered")
 	assert_eq(BattleTaskSystem.current(saved, f.a).request.id, "second")
 	assert_null(BattleTaskSystem.current(saved, f.b))
-	assert_eq(saved.unit_tasks[f.a].orders.first.status, "replaced")
+	assert_eq(saved.battle.unit_tasks[f.a].orders.first.status, "replaced")
 	var before: Dictionary = saved.to_dict()
 	BattleTaskSystem.deliver_task(f.repo, saved, "first")
 	assert_eq(saved.to_dict(), before)
@@ -95,7 +95,7 @@ func test_receipt_rechecks_law_and_missing_unit_and_deadline_lapse_pending_task(
 				courier.days = int(f.repo.bal("courier_max_days"))
 			var events: Array[CourierRide] = []
 			CourierArrivals.ride_one(f.repo, f.state, courier, f.state.absolute_day(), events)
-		assert_eq(f.state.unit_tasks[f.a].orders[problem].status, "invalid")
+		assert_eq(f.state.battle.unit_tasks[f.a].orders[problem].status, "invalid")
 		assert_null(BattleTaskSystem.current(f.state, f.a))
 
 func test_reserved_gold_and_foreign_realm_cannot_fund_or_receive_task() -> void:
@@ -116,10 +116,10 @@ func test_delivery_rejects_changed_realm_or_wrong_courier_recipient() -> void:
 	var wrong := courier.clone()
 	wrong.target = f.b
 	assert_eq(CourierArrivals.deliver(f.repo, f.state, wrong).what, "lapsed")
-	assert_eq(f.state.unit_tasks[f.a].orders.sent.status, "pending")
+	assert_eq(f.state.battle.unit_tasks[f.a].orders.sent.status, "pending")
 	Unit.edit_of(f.state, f.a).kingdom_code = f.repo.resolve_realm("raider_realm")
 	assert_eq(CourierArrivals.deliver(f.repo, f.state, courier).what, "lapsed")
-	assert_eq(f.state.unit_tasks[f.a].orders.sent.status, "invalid")
+	assert_eq(f.state.battle.unit_tasks[f.a].orders.sent.status, "invalid")
 
 func test_non_text_request_ids_are_refused_without_mutation() -> void:
 	var f := _fixture()
@@ -147,8 +147,8 @@ func test_a_cancellation_on_the_road_blocks_the_older_warrant_after_json() -> vo
 	courier.orders = [CourierOrder.UnitWarrant.new("cancel")]
 	assert_eq(CourierArrivals.deliver(f.repo, saved, courier).what, "delivered")
 	assert_null(BattleTaskSystem.current(saved, f.a))
-	assert_eq(saved.unit_tasks[f.a].orders.active.status, "cancelled")
-	assert_false(Msg.is_blank(saved.unit_tasks[f.a].orders.active.reason))
+	assert_eq(saved.battle.unit_tasks[f.a].orders.active.status, "cancelled")
+	assert_false(Msg.is_blank(saved.battle.unit_tasks[f.a].orders.active.reason))
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, saved, "late").status, "superseded")
 	var before: Dictionary = saved.to_dict()
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, saved, "cancel").status, "received")
@@ -205,7 +205,7 @@ func test_cancellation_receipt_rechecks_control_and_lapses_with_courier() -> voi
 			CourierArrivals.ride_one(f.repo, f.state, courier, f.state.absolute_day(), events)
 		else:
 			assert_eq(CourierArrivals.deliver(f.repo, f.state, courier).what, "lapsed")
-		assert_eq(f.state.unit_tasks[f.a].orders[problem].status, "invalid")
+		assert_eq(f.state.battle.unit_tasks[f.a].orders[problem].status, "invalid")
 
 func test_cancel_can_arrive_under_ceasefire_without_executing_old_attack() -> void:
 	var f := _fixture()
@@ -216,7 +216,7 @@ func test_cancel_can_arrive_under_ceasefire_without_executing_old_attack() -> vo
 	if not Msg.is_ok(actions.validate(_cancel(f, "stop"), f.state)): return
 	assert_true(actions.execute(_cancel(f, "stop"), f.state).ok)
 	assert_null(BattleTaskSystem.current(f.state, f.a))
-	assert_eq(f.state.unit_tasks[f.a].orders.attack.status, "cancelled")
+	assert_eq(f.state.battle.unit_tasks[f.a].orders.attack.status, "cancelled")
 
 func test_cancel_respects_reserved_gold_and_rejects_assignment_alias() -> void:
 	var f := _fixture()
@@ -247,7 +247,7 @@ func test_cancellation_is_received_when_the_actual_courier_finishes_riding() -> 
 	assert_eq(events[0].what, "delivered")
 	assert_eq(saved.couriers.size(), 0)
 	assert_null(BattleTaskSystem.current(saved, f.a))
-	assert_eq(saved.unit_tasks[f.a].orders.old.status, "cancelled")
+	assert_eq(saved.battle.unit_tasks[f.a].orders.old.status, "cancelled")
 
 func _with_formation(f: Dictionary, id: String, formation: String) -> ActionRequest:
 	var req := _request(f, id)

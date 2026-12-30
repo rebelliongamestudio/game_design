@@ -214,12 +214,12 @@ func _place(c: Courier, xz: Vector2) -> void:
 	var node := piece.node
 	node.visible = true
 	var ref_m := Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), cam.view_size.y)
-	var k := Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m,
+	var k := Map3DUnits.scale_for(LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m,
 		piece.height_m, piece.size * LookTables.number("map3d_piece_size"))
 	var eye := Vector2(cam.camera.global_position.x, cam.camera.global_position.z)
 	var heading := _heading_from(id, xz, c)
 	var yaw := Map3DUnits.yaw_for(heading, eye, xz)
-	var sit := Map3DUnits.seat_at(repo, ctx.height_at, xz, piece.extent, yaw, k)
+	var sit := Map3DUnits.seat_at(ctx.height_at, xz, piece.extent, yaw, k)
 	var high := piece.height_m * k
 	var ground := Vector3(xz.x, sit.y + high * LookTables.number("map3d_unit_seat_clear")
 		- LookTables.number("map3d_unit_sink_m"), xz.y)

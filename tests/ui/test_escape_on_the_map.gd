@@ -76,7 +76,7 @@ func test_a_bookmarks_page_goes_before_the_menu() -> void:
 func test_a_letter_that_opened_by_itself_is_sealed_first() -> void:
 	var root := await __court()
 	root._on_bottom_tab("MISSIVE")
-	var letter := Missive.new("spy", "truth", session.kernel.state.absolute_day(), null, Msg.legacy("A report"), [] as Array[Missive.Fact])
+	var letter := Missive.new("spy", "truth", session.kernel.state.absolute_day(), null, Msg.make("letter.title.pay_missed"), [] as Array[Missive.Fact])
 	root.report_popup().open(letter)
 	root.raise_overlays()
 	await __escape()

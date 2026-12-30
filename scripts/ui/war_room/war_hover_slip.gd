@@ -20,7 +20,7 @@ func _enter_tree() -> void:
 	session = Session.of(self)
 
 
-func setup(repo: DataRepository) -> void:
+func setup() -> void:
 	_width = LookTables.number("war_hover_width_px")
 	_gap = LookTables.number("war_hover_gap_px")
 

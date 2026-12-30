@@ -18,13 +18,13 @@ func _repo() -> DataRepository:
 
 
 func test_loudness_falls_from_near_to_far_then_silence() -> void:
-	var repo := _repo()
-	assert_almost_eq(Map3DUnitSound.gain_db(repo, 400.0), -4.0, 0.001, "inside near: full")
-	assert_almost_eq(Map3DUnitSound.gain_db(repo, 1000.0), -4.0, 0.001)
+	_repo()
+	assert_almost_eq(Map3DUnitSound.gain_db(400.0), -4.0, 0.001, "inside near: full")
+	assert_almost_eq(Map3DUnitSound.gain_db(1000.0), -4.0, 0.001)
 	# (6000 - 1000) / 10000 = 0.5 of the way from -4 to -24
-	assert_almost_eq(Map3DUnitSound.gain_db(repo, 6000.0), -14.0, 0.001)
-	assert_almost_eq(Map3DUnitSound.gain_db(repo, 11000.0), -24.0, 0.001)
-	assert_eq(Map3DUnitSound.gain_db(repo, 11001.0), Map3DUnitSound.SILENT_DB, "past far: silent")
+	assert_almost_eq(Map3DUnitSound.gain_db(6000.0), -14.0, 0.001)
+	assert_almost_eq(Map3DUnitSound.gain_db(11000.0), -24.0, 0.001)
+	assert_eq(Map3DUnitSound.gain_db(11001.0), Map3DUnitSound.SILENT_DB, "past far: silent")
 
 
 func test_only_the_nearest_within_far_sound_ties_by_code() -> void:
@@ -62,7 +62,7 @@ class SaidGround extends Map3DDustGround:
 
 
 func test_a_column_sounds_the_ground_it_mostly_treads_and_crosses_over() -> void:
-	var repo := _repo()
+	_repo()
 	LookTables.numbers["map3d_unit_sound_fade_db_s"] = 40.0
 	var root := Node3D.new()
 	add_child_autofree(root)
@@ -76,18 +76,18 @@ func test_a_column_sounds_the_ground_it_mostly_treads_and_crosses_over() -> void
 	var sound := Map3DUnitSound.new()
 	sound.ground = said
 	for i in 30:
-		sound.sync(repo, cam, pieces, 0.1)
+		sound.sync(cam, pieces, 0.1)
 	var grass: AudioStreamPlayer3D = node.get_node("MarchSound")
 	assert_eq(grass.stream, Map3DUnitSound.sound_of(pieces["r"], "GRASS"))
 	assert_almost_eq(grass.volume_db, -4.0, 0.001)
 	for i in 20:  # a patch of rock every other step: no flicker
 		said.says = "ROCK" if i % 2 == 0 else "GRASS"
-		sound.sync(repo, cam, pieces, 0.1)
+		sound.sync(cam, pieces, 0.1)
 	assert_eq(node.get_node("MarchSound"), grass)
 	said.says = "ROAD"
 	var frames := 0
 	while node.get_node("MarchSound") == grass and frames < 30:
-		sound.sync(repo, cam, pieces, 0.1)
+		sound.sync(cam, pieces, 0.1)
 		frames += 1
 	assert_between(frames, 3, 12, "the road takes over within about a second")
 	var road: AudioStreamPlayer3D = node.get_node("MarchSound")
@@ -95,7 +95,7 @@ func test_a_column_sounds_the_ground_it_mostly_treads_and_crosses_over() -> void
 	assert_true(grass.playing, "the grass still rings under it")
 	assert_almost_eq(road.volume_db, -20.0, 0.001, "from 20 dB under the old, a tenth of a second up")
 	for i in 20:
-		sound.sync(repo, cam, pieces, 0.1)
+		sound.sync(cam, pieces, 0.1)
 	await wait_process_frames(1)
 	assert_false(is_instance_valid(grass), "faded out and freed")
 	assert_almost_eq(road.volume_db, -4.0, 0.001)
@@ -111,7 +111,7 @@ func _assert_effects_bus(root: Node, label: String) -> void:
 
 
 func test_marching_pieces_sound_and_fall_silent_when_they_halt() -> void:
-	var repo := _repo()
+	_repo()
 	var root := Node3D.new()
 	add_child_autofree(root)
 	var cam := Camera3D.new()
@@ -123,7 +123,7 @@ func test_marching_pieces_sound_and_fall_silent_when_they_halt() -> void:
 		node.position = Vector3(0, 0, -[500.0, 2000.0, 4000.0][i])
 		pieces["r%d" % i] = _marching(node)
 	var sound := Map3DUnitSound.new()
-	sound.sync(repo, cam, pieces, 1.0)
+	sound.sync(cam, pieces, 1.0)
 	assert_eq(sound.playing_count(), 2, "the two nearest")
 	_assert_effects_bus(root, "MarchSound")
 	var p0: AudioStreamPlayer3D = (pieces["r0"].build.node as Node3D).get_node("MarchSound")
@@ -133,7 +133,7 @@ func test_marching_pieces_sound_and_fall_silent_when_they_halt() -> void:
 	assert_almost_eq(p1.volume_db, -6.0, 0.001)
 	assert_false((pieces["r2"].build.node as Node3D).has_node("MarchSound"), "the third waits")
 	pieces["r0"].clip.action = Map3DLayerUnits.STANDBY  # it halts: the third takes its voice
-	sound.sync(repo, cam, pieces, 1.0)
+	sound.sync(cam, pieces, 1.0)
 	await wait_process_frames(1)
 	assert_false((pieces["r0"].build.node as Node3D).has_node("MarchSound"), "faded out and freed")
 	assert_true((pieces["r2"].build.node as Node3D).has_node("MarchSound"))
@@ -145,7 +145,7 @@ func test_marching_pieces_sound_and_fall_silent_when_they_halt() -> void:
 func test_a_piece_rebuilt_under_its_code_gets_a_fresh_loop() -> void:
 	# The piece's node is freed (its model swapped, the layer rebuilt) while the
 	# march goes on: the old player went with it, the next sync must not trip on it.
-	var repo := _repo()
+	_repo()
 	var root := Node3D.new()
 	add_child_autofree(root)
 	var cam := Camera3D.new()
@@ -158,7 +158,7 @@ func test_a_piece_rebuilt_under_its_code_gets_a_fresh_loop() -> void:
 	var pieces := {"r0": _marching(old),
 		"r1": _marching(gone)}
 	var sound := Map3DUnitSound.new()
-	sound.sync(repo, cam, pieces, 1.0)
+	sound.sync(cam, pieces, 1.0)
 	assert_eq(sound.playing_count(), 2)
 	old.free()
 	gone.free()
@@ -166,7 +166,7 @@ func test_a_piece_rebuilt_under_its_code_gets_a_fresh_loop() -> void:
 	root.add_child(fresh)
 	fresh.position = Vector3(0, 0, -500.0)
 	pieces = {"r0": _marching(fresh)}
-	sound.sync(repo, cam, pieces, 1.0)
+	sound.sync(cam, pieces, 1.0)
 	assert_true(fresh.has_node("MarchSound"), "a new loop on the new node")
 	assert_eq(sound.playing_count(), 1)
 	sound.silence()
@@ -222,8 +222,8 @@ func test_impacts_are_capped() -> void:
 	var stream := AudioStreamWAV.new()
 	var node := Node3D.new()
 	root.add_child(node)
-	assert_not_null(Map3DUnitSound.impact(repo, cam, node, stream, 5), "the 6th voice plays")
-	assert_null(Map3DUnitSound.impact(repo, cam, node, stream, 6), "the 7th live is refused")
+	assert_not_null(Map3DUnitSound.impact(cam, node, stream, 5), "the 6th voice plays")
+	assert_null(Map3DUnitSound.impact(cam, node, stream, 6), "the 7th live is refused")
 	var sound := Map3DUnitSound.new()
 	sound.play_impacts(repo, cam, _blows(root, "HIT", 4, 500.0))
 	sound.play_impacts(repo, cam, _blows(root, "BLOCK", 4, 500.0))  # the first four still sound
@@ -258,7 +258,7 @@ func test_a_swing_whooshes_on_its_striker_under_its_own_cap() -> void:
 ## The arrow rain: a bow shot and an arrow's landing, each
 ## at its own world point under the arrows' node, capped together.
 func test_volley_sounds_play_at_their_points() -> void:
-	var repo := _repo()
+	_repo()
 	LookTables.numbers["map3d_volley_shot_db"] = -2.0
 	LookTables.numbers["map3d_volley_arrow_db"] = 1.0
 	LookTables.numbers["map3d_volley_sound_voices"] = 3.0
@@ -271,7 +271,7 @@ func test_volley_sounds_play_at_their_points() -> void:
 	for one: Array in [["SHOT", Vector3(0, 0, -500)], ["ARROW", Vector3(0, 0, -2000)], ["ARROW", Vector3(0, 0, -11001)],
 			["SHOT", Vector3(1, 0, 0)], ["SHOT", Vector3(2, 0, 0)]]:
 		told.append(Map3DUnitSound.PointSound.new(one[0], one[1]))
-	sound.play_points(repo, cam, root, told)
+	sound.play_points(cam, root, told)
 	# siblings under one parent: the kernel renames all but the first, so take them by class
 	var got := root.get_children().filter(func(n: Node) -> bool: return n is AudioStreamPlayer3D)
 	assert_eq(got.size(), 3, "the far one is silent, the 4th voice refused")
@@ -301,13 +301,13 @@ func test_far_impacts_are_silent() -> void:
 
 func test_a_detached_figure_is_silent() -> void:
 	# a node out of the tree reports is_visible_in_tree() true: it must still be refused
-	var repo := _impact_repo()
+	_impact_repo()
 	var root := Node3D.new()
 	add_child_autofree(root)
 	var cam := Camera3D.new()
 	root.add_child(cam)
 	var loose: Node3D = autofree(Node3D.new())
-	assert_null(Map3DUnitSound.impact(repo, cam, loose, AudioStreamWAV.new(), 0))
+	assert_null(Map3DUnitSound.impact(cam, loose, AudioStreamWAV.new(), 0))
 	assert_eq(loose.get_child_count(), 0)
 
 

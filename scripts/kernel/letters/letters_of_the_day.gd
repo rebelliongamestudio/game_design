@@ -8,17 +8,15 @@ extends RefCounted
 enum Teller { NOBODY, BATTLE, CAPITAL, SIEGE, TOWN }
 
 
-## Writes the letters of the day. `battles`, `sieges` and `raids` are the day's lists in the order things came. The rest
-## is in the letters' inbox, which is read here and nowhere else. Returns what was in it.
-static func write(repo: DataRepository, state: GameState, battles: Array[BattleNews], sieges: Array[WarNews],
-		raids: Array[WarNews]) -> LettersListener.Heard:
+## Writes the letters of the day. `battles` and `sieges` are the day's lists in the order things came. The rest is
+## in the letters' inbox, which is read here and nowhere else. Returns what was in it.
+static func write(repo: DataRepository, state: GameState, battles: Array[BattleNews], sieges: Array[WarNews]) -> LettersListener.Heard:
 	var heard := LettersListener.of_the_day(state)
 	var word := MissiveWriter.host_news(repo, state, heard.of_hosts)
 	if word != null:
 		MissiveLog.add(repo, state, word)
 	CapitalLetters.route(repo, state, told_in(repo, sieges, Teller.CAPITAL))
-	BattleLetters.route(repo, state, battles + heard.called_off, told_in(repo, sieges, Teller.BATTLE),
-		RaidSystem.news(raids))
+	BattleLetters.route(repo, state, battles + heard.called_off, told_in(repo, sieges, Teller.BATTLE), heard.raids)
 	SiegeLetters.route(repo, state, told_in(repo, sieges, Teller.SIEGE))
 	TownLetters.route(repo, state, told_in(repo, sieges, Teller.TOWN))
 	ArmyLetters.file(repo, state, heard.of_regiments)

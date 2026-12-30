@@ -151,8 +151,8 @@ func capital_entry() -> Map3DName:
 	var font := UiPalette.map_label_font()
 	if font != null:
 		for kingdom in entries():
-			taken.append(kingdom.box(repo, font))
-	out.pos += clear_of(taken, out.box(repo, UiPalette.header_font()),
+			taken.append(kingdom.box(font))
+	out.pos += clear_of(taken, out.box(UiPalette.header_font()),
 		px * LookTables.number("map_capital_label_drop"), px * LookTables.number("map_capital_label_drop_clear"))
 	return out
 
@@ -218,7 +218,7 @@ func rects() -> Array[Rect2]:
 	if font == null:
 		return []
 	for named in list:
-		_rects.append(named.box(ctx.repo, font))
+		_rects.append(named.box(font))
 	var capital := capital_rect()
 	if capital.has_area():
 		_rects.append(capital)
@@ -229,7 +229,7 @@ func rects() -> Array[Rect2]:
 ## (a fleet's counter in its harbour keeps off it — Map3DHudArmies).
 func capital_rect() -> Rect2:
 	var cap := capital_entry()
-	return cap.box(ctx.repo, UiPalette.header_font()) if cap != null else Rect2()
+	return cap.box(UiPalette.header_font()) if cap != null else Rect2()
 
 
 func drawn() -> PackedStringArray:

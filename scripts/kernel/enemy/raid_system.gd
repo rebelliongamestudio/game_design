@@ -121,28 +121,30 @@ static func spoils(repo: DataRepository, state: GameState, host_code: String, wi
 	return got
 
 
-## The events that make a letter's line: raid_begin and raid_spoils (the quiet
-## raid_day is not).
-static func news(events: Array[WarNews]) -> Array[RaidNews]:
-	var out: Array[RaidNews] = []
-	for one in events:
-		if one is RaidNews.Begun or one is RaidNews.Spoils:
-			out.append(one)
-	return out
+## What a host took of a manor in a day.
+class Taking:
+	extends RefCounted
+	var host := ""
+	var cell := -1
+	var worth := 0     ## in gold, of all it took
+	var food := 0      ## units its columns loaded
+	var plunder := 0   ## what it carries by now
+	var debit := 0     ## gold that `purse` lost
+	var purse := ""
 
 
 ## The raids' day, run once a day right after HostSieges.settle_day. Host code order:
-##  1. a host beaten by the crown today pays its spoils (RaidNews.Spoils);
-##  2. a host in RAID takes its day (RaidNews.Begun on its first day at a manor,
-##     Taken every day it took);
+##  1. a host beaten by the crown today pays its spoils, which is told (SpoilsPaid);
+##  2. a host in RAID takes its day; its first at a manor is told (RaidBegun);
 ##  3. a host in RAID whose manor is stripped bare or no longer the crown's
 ##     sets out again: ADVANCE, target dropped, think_day 0 (HostIntent,
 ##     which tells it).
-static func settle_day(repo: DataRepository, state: GameState) -> Array[WarNews]:
-	var events: Array[WarNews] = []
+## Returns what each took.
+static func settle_day(repo: DataRepository, state: GameState) -> Array[Taking]:
+	var takings: Array[Taking] = []
 	var left := EnemyListener.units_left(state)   # taken even when there is no host: the inbox is a day's
 	if state.ai_hosts.is_empty():
-		return events
+		return takings
 	var beaten := _beaten(repo, state, left)
 	var today := state.absolute_day()
 	for h: String in HostMind.host_codes(state):
@@ -155,39 +157,28 @@ static func settle_day(repo: DataRepository, state: GameState) -> Array[WarNews]
 			var got := 0 if SmallForce.harried(repo, state, b.battle_id) \
 				else spoils(repo, state, h, repo.resolve_realm("player_realm"), place)
 			if got > 0:
-				var paid: RaidNews.Spoils = RaidNews.of(RaidNews.SPOILS, h, today)
-				paid.battle_id = b.battle_id
-				paid.spoils = got
-				paid.plunder = plunder
-				paid.place = place
-				paid.place_x_m = b.place_x_m
-				paid.place_y_m = b.place_y_m
-				events.append(paid)
+				NewsBus.post(repo, state, SpoilsPaid.of(h, b.battle_id, got, plunder, place, Vector2i(b.place_x_m, b.place_y_m)))
 		if mind.mode != RAID:
 			continue
 		var r := _take(repo, state, h)
 		if not r.is_empty():
 			var at := MapManors.target_point_m(repo, mind.target_kind, mind.target_id)
 			if bool(r["begun"]):
-				var begun: RaidNews.Begun = RaidNews.of(RaidNews.BEGIN, h, today)
-				begun.cell = int(r["cell"])
-				begun.place = MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, at))
-				begun.place_x_m = at.x
-				begun.place_y_m = at.y
-				events.append(begun)
-			var taken: RaidNews.Taken = RaidNews.of(RaidNews.DAY, h, today)
+				NewsBus.post(repo, state, RaidBegun.of(h, int(r["cell"]), MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, at)), at))
+			var taken := Taking.new()
+			taken.host = h
 			taken.cell = int(r["cell"])
 			taken.worth = int(r["take"])
 			taken.food = int(r["food"])
 			taken.plunder = mind.plunder
 			taken.debit = int(r["debit"])
 			taken.purse = String(r["purse"])
-			events.append(taken)
+			takings.append(taken)
 		var why := _done_why(repo, state, h)
 		if why != "":
 			mind.choose_again()
 			HostIntent.turn(repo, state, h, ADVANCE, why)
-	return events
+	return takings
 
 
 ## --- inside ------------------------------------------------------------------

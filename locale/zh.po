@@ -6043,9 +6043,6 @@ msgstr "派部队执行区域任务"
 msgid "data.action.army_task_cancel.label"
 msgstr "召回区域任务"
 
-msgid "data.action.battle_formation.label"
-msgstr "变换战场阵形"
-
 msgid "data.action.battle_order.label"
 msgstr "下达战场军令"
 
@@ -17631,9 +17628,6 @@ msgstr "元帅的书记官拟写区域任务军令"
 msgid "data.order_cost.army_task_cancel.cost.0"
 msgstr "元帅的书记官拟写区域任务召回令"
 
-msgid "data.order_cost.battle_formation.cost.0"
-msgstr "元帅的书记官拟写阵形军令"
-
 msgid "data.order_cost.battle_order.cost.0"
 msgstr "元帅的书记官拟写战场军令"
 
@@ -21203,9 +21197,6 @@ msgstr "军团自己的清点"
 msgid "ledger.source.treasury_count"
 msgstr "国库自己的清点"
 
-msgid "legacy.text"
-msgstr "{text}"
-
 msgid "letter.battle.battle_declined"
 msgstr "{att}与{def}在{place}相遇，却无法在那里列阵，因此没有交战。"
 
@@ -21696,14 +21687,8 @@ msgstr "援军就在附近，或者已在路上。"
 msgid "letter.capital.help_none"
 msgstr "现在没有军团赶去。"
 
-msgid "letter.capital.help_none_no_terms"
-msgstr "现在没有军团赶去。"
-
 msgid "letter.capital.may_fall"
 msgstr "城几天之内就可能丢：被强攻打下，或者你答应敌人的条件。"
-
-msgid "letter.capital.may_fall_no_terms"
-msgstr "城几天之内就可能丢。你的军法不许守军交出城镇。"
 
 msgid "letter.capital.still_to_win"
 msgstr "保住{town}不等于打赢这场仗。"
@@ -22123,18 +22108,6 @@ msgstr "命令"
 msgid "letter.label.province"
 msgstr "{province}"
 
-msgid "letter.label.province_civil"
-msgstr "{province} — 民用物资"
-
-msgid "letter.label.province_people"
-msgstr "{province} — 人口"
-
-msgid "letter.label.province_strategic"
-msgstr "{province} — 战略物资"
-
-msgid "letter.label.province_tax"
-msgstr "{province} — 税收"
-
 msgid "letter.label.pursuit"
 msgstr "追击"
 
@@ -22426,14 +22399,8 @@ msgstr "支持{character}"
 msgid "letter.order.debate_withdraw"
 msgstr "支持{character}，并撤回法令"
 
-msgid "letter.order.dues_forgive"
-msgstr "免除{house}家族的欠税"
-
 msgid "letter.order.dues_forgive_for"
 msgstr "免除{house}家族的欠税 — 发信 {gold} 金"
-
-msgid "letter.order.dues_press"
-msgstr "向{house}家族催缴欠税"
 
 msgid "letter.order.dues_press_for"
 msgstr "向{house}家族催缴欠税 — 发信 {gold} 金"
@@ -22861,9 +22828,6 @@ msgstr "{company}因欠饷离开了"
 
 msgid "letter.title.company_unpaid"
 msgstr "还欠着{company}的军饷"
-
-msgid "letter.title.conduct"
-msgstr "元帅的报告"
 
 msgid "letter.title.debate"
 msgstr "{character}与{character_to}在议会上争执起来"
@@ -25535,9 +25499,6 @@ msgstr "{figure}为 {now}，须低于 {line}，高出 {by}"
 
 msgid "outcome.bond.written"
 msgstr "议会的四个数字已经写下。那一页放在“信件”板上，每天都看得到你离它们还有多远。"
-
-msgid "outcome.build.granary"
-msgstr "王家粮仓储备完毕"
 
 msgid "outcome.build.road"
 msgstr "{province}的道路：王室在当地的庄园每月多收 {gold} 金"
@@ -30090,12 +30051,6 @@ msgstr "扣留了 {gold} 金的税（对王室态度 {regard_signed}）"
 
 msgid "letter.label.house_purse"
 msgstr "{house}家族 — 家财（金）"
-
-msgid "letter.label.house_regard"
-msgstr "{house}家族 — 对王室态度"
-
-msgid "letter.label.house_withheld"
-msgstr "{house}家族 — 扣留的税"
 
 msgid "letter.title.dues"
 msgstr "总管的书记官来信 — 税被扣留"

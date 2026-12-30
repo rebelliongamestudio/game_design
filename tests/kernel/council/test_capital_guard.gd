@@ -38,8 +38,8 @@ func __man_the_capital() -> void:
 
 ## A month closes: what the council says in the new one of the capital, a concern each.
 func __month(heard := true) -> Array:
-	s.heard_all = heard
-	s.heard_ids.clear()
+	s.court.hear_anew()
+	s.court.hear([], heard)
 	s.tick += 1
 	CapitalGuard.settle_month(data, s)
 	return __said()
@@ -73,8 +73,8 @@ func test_unheard_it_is_said_again() -> void:
 
 func test_he_who_was_heard_alone_does_not_repeat_it() -> void:
 	assert_eq(__month().size(), 1)
-	s.heard_all = false
-	s.heard_ids.assign([s.council["marshal"]])
+	s.court.hear_anew()
+	s.court.hear([s.council["marshal"]])
 	s.tick += 1
 	CapitalGuard.settle_month(data, s)
 	assert_eq(__said(), [])

@@ -68,19 +68,6 @@ func letters() -> Letters:
 	return communications
 
 
-## An older save kept the first answer whole beside the proposal, and the paid orders under another key.
-func read(row: Dictionary) -> void:
-	var now := row.duplicate()
-	var first: Dictionary = row.get("proposal_result", {})
-	now.erase("proposal_result")
-	if not (first.get("valuation", {}) as Dictionary).is_empty():
-		now["valuation"] = first["valuation"]
-	if row.has("action_outcomes"):
-		now["answered"] = row["action_outcomes"]
-		now.erase("action_outcomes")
-	super(now)
-
-
 ## What is asked for: who goes home, and on what terms.
 class Terms:
 	extends StateRecord
@@ -105,15 +92,6 @@ class Terms:
 	## Whether those who go home promise not to fight.
 	func binds_them() -> bool:
 		return no_fighting_until_day != NO_PROMISE
-
-
-	## An older save keeps the realms and the promise in groups of their own.
-	func read(row: Dictionary) -> void:
-		var flat := row.duplicate()
-		for group: String in ["parties", "terms"]:
-			flat.merge(row.get(group, {}))
-			flat.erase(group)
-		super(flat)
 
 
 ## The batches the terms are about, as they stood, and who has them.
@@ -161,7 +139,6 @@ class Valuation:
 class Settlement:
 	extends StateRecord
 
-	const NOT_KEPT: Array[String] = ["status", "effects", "family_changes", "forgone_ransom"]
 
 	var id := ""
 	var day := 0
@@ -170,14 +147,6 @@ class Settlement:
 	var payments: Array[Payment] = []
 	var civilians: Array[Freed] = []
 	var reason := ""
-
-
-	## An older save says here again what the proposal, the ledger and the opinions' logs have.
-	func read(row: Dictionary) -> void:
-		var kept := row.duplicate()
-		for key in NOT_KEPT:
-			kept.erase(key)
-		super(kept)
 
 
 ## One holder's part of a ransom.
@@ -205,15 +174,6 @@ class Freed:
 	var remaining_wounded := 0
 
 
-	## An older save says here again what the frozen batch has.
-	func read(row: Dictionary) -> void:
-		var kept := {}
-		for key in _always():
-			if row.has(key):
-				kept[key] = row[key]
-		super(kept)
-
-
 ## The letters about a proposal, and what they have told the king.
 class Letters:
 	extends StateRecord
@@ -238,15 +198,6 @@ class Letters:
 		received_reason = reason
 
 
-	## An older save has {} where nothing rode, and the result a second time.
-	func read(row: Dictionary) -> void:
-		var now := row.duplicate()
-		now.erase("received_result")
-		if (row.get("fulfillment", {}) as Dictionary).is_empty():
-			now.erase("fulfillment")
-		super(now)
-
-
 ## A letter to a realm's court, and its answer on the way back.
 class Offer:
 	extends StateRecord
@@ -258,14 +209,6 @@ class Offer:
 	## The court's answer, "accepted" or "rejected", from the day it is on its way back; "" before.
 	var answer := ""
 	var reason: Variant = ""
-
-	func read(row: Dictionary) -> void:
-		var now := row.duplicate()
-		if row.get("decision") is bool:   # an older save's name for it, null before the answer
-			now["answer"] = "accepted" if row["decision"] else "rejected"
-		for key: String in ["decision", "courier_id", "received_day"]:
-			now.erase(key)
-		super(now)
 
 
 ## The word to the holders to let them go: all of them have it before anybody goes.
@@ -284,12 +227,6 @@ class Fulfillment:
 			touch()
 			delivered.append(holder)
 			delivered.sort()
-
-	func read(row: Dictionary) -> void:
-		var now := row.duplicate()
-		for key: String in ["holders", "courier_ids", "received_day"]:
-			now.erase(key)
-		super(now)
 
 
 ## An order the crown paid for, and what it did.
@@ -314,12 +251,3 @@ class Paid:
 	## Over whole numbers: 100 before a save and 100.0 after it are the same order.
 	static func __digest(order: Dictionary) -> String:
 		return PersonnelReceipt.digest_of(GameState.whole(order))
-
-
-	## An older save holds the order whole.
-	func read(row: Dictionary) -> void:
-		var now := row.duplicate()
-		if row.has("request"):
-			now["request_digest"] = __digest(row["request"])
-			now.erase("request")
-		super(now)

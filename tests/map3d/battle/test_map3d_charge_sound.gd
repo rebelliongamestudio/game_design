@@ -55,9 +55,9 @@ func test_a_horn_sounds_once_before_they_set_off() -> void:
 	var sound := Map3DChargeSound.new()
 	var late: Map3DPiece = pieces["late"]
 	late.battle.ride.t = 5.0
-	sound.step(SuiteData.repo(), camera, {"late": late}, 1, 0.03)
+	sound.step(camera, {"late": late}, 1, 0.03)
 	assert_eq(root.find_children("HornSound*", "AudioStreamPlayer3D", true, false).size(), 0, "they are on their way already")
 	for i in 3:
-		sound.step(SuiteData.repo(), camera, pieces, 1, 0.03)
+		sound.step(camera, pieces, 1, 0.03)
 	assert_eq(root.find_children("HornSound*", "AudioStreamPlayer3D", true, false).size(), 1)
 	sound.silence()

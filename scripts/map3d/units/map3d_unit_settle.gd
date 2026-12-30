@@ -32,7 +32,7 @@ static func wait_s(pos: float, clip_s: float, speed: float, steps: Array, lead_s
 ## Whether `piece`'s switch to `action` is HELD for its last step: true while one
 ## is pending for that action, or when a MARCH into GARRISON on an arm with steps
 ## starts one now (its figures keep their pace meanwhile, `settling`).
-func holds(repo: DataRepository, code: String, piece: Map3DPiece, action: String) -> bool:
+func holds(code: String, piece: Map3DPiece, action: String) -> bool:
 	if _pending.has(code):
 		if String(_pending[code]["action"]) == action:
 			return true
@@ -77,7 +77,7 @@ func step(layer: Map3DLayerUnits, delta: float) -> void:
 			p["sound_in"] = float(p["sound_in"]) - delta
 			if float(p["sound_in"]) < 0.0:
 				p["sound_in"] = -1.0
-				Map3DUnitSound.one_shot(layer.ctx.repo, layer.cam.camera, piece,
+				Map3DUnitSound.one_shot(layer.cam.camera, piece,
 					Map3DUnitSound.settle_sound_of(piece))
 		if float(p["left"]) <= 0.0:
 			cancel(code, piece)

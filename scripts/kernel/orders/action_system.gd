@@ -77,8 +77,6 @@ func validate(req: ActionRequest, state: GameState, made: CrownOrder = null) -> 
 	if given != null:
 		return given.refusal(needs)
 	match req.action_code:
-		"BATTLE_FORMATION":
-			return ActionValidators.validate_formation(data, req, state)
 		"TOWN_WALL":
 			var why := TownWalls.refusal(data, state, String(req.params.get("town", "")))
 			if not Msg.is_ok(why):
@@ -177,14 +175,14 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	if not decreed.is_empty() and not decreed.has("resend"):
 		drift.append_array(DevelopmentSystem.decree_opinions(data, state,
 			String(decreed["law"]), String(decreed["value"]), adviser))
-	for at in state.promises.size():
-		var promise := state.promises[at]
+	for at in state.court.promises.size():
+		var promise := state.court.promises[at]
 		if not promise.is_open() or promise.order != req.action_code:
 			continue
 		var who := promise.to
 		if req.target != "" and req.target != who:
 			continue
-		RoyalPromise.settle(state, at, RoyalPromise.KEPT)
+		state.court.settle_promise(at, RoyalPromise.KEPT)
 		if state.characters.has(who):
 			state.characters[who].change_opinion(int(data.bal("promise_kept_opinion")),
 				Msg.make("opinion.reason.promise_kept", {"label": named}), state.tick)
@@ -246,4 +244,4 @@ func apply_court_reaction(answer: CourtAnswer, state: GameState) -> void:
 		var due := promise.tick_due
 		if due <= 0:
 			due = state.tick + int(data.bal("promise_default_ticks"))
-		state.promises.append(RoyalPromise.new(promise.character_id, promise.code, state.tick, due))
+		state.court.promise(RoyalPromise.new(promise.character_id, promise.code, state.tick, due))

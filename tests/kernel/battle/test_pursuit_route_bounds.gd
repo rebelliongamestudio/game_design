@@ -75,7 +75,7 @@ func _assert_stop(f: Dictionary, at: Vector2i, metres: int) -> void:
 	var task := BattleTaskSystem.current(f.state, f.code)
 	assert_eq(task.status, "bounded")
 	assert_eq(task.pursuit.route_m, metres)
-	assert_eq(f.state.unit_tasks[f.code].current_id, "route")
+	assert_eq(f.state.battle.unit_tasks[f.code].current_id, "route")
 
 func test_distance_clips_before_substep_overshoot() -> void:
 	var f := _fixture([Vector2i(900,100)], {"max_route_m": 250})

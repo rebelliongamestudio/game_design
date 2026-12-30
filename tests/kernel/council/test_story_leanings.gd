@@ -118,4 +118,4 @@ func test_the_chaplain_speaks_for_feeding_the_hungry() -> void:
 	state.pending_event = PendingEvent.of("c0_07")
 	state.pending_event.offer("lend")
 	EventSystem.new(data).apply_choice("lend", state)
-	assert_eq([state.debate.favours, state.debate.opposes, state.debate.axis], [CHAPLAIN, MARSHAL, "tax_incidence"])
+	assert_eq([state.court.debate.favours, state.court.debate.opposes, state.court.debate.axis], [CHAPLAIN, MARSHAL, "tax_incidence"])

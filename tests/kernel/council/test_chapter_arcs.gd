@@ -98,7 +98,7 @@ func test_an_ending_stays_with_its_month_and_its_reason() -> void:
 	s.tick = 24
 	EventState.edit_of(s).flags.append("border_lost")
 	ChapterArcs.settle_month(data, s)
-	var arc := s.arcs[SPEARS]
+	var arc := s.court.arcs[SPEARS]
 	assert_eq(arc.outcome, "spears_turned")
 	assert_eq(arc.tick, 23)
 	assert_eq(arc.reason, Msg.make("data.chapter_arc.spears.3.reason"))
@@ -118,16 +118,10 @@ func test_the_stories_are_saved_as_they_stand() -> void:
 	s.metrics.merge({"grain": 90000.0, "peasant_contentment": 70.0}, true)
 	EventState.edit_of(s).flags.append("border_burned")
 	ChapterArcs.settle_month(data, s)
-	assert_eq(s.arcs[CROWD].months_held, {"fed": 1} as Dictionary[String, int])
+	assert_eq(s.court.arcs[CROWD].months_held, {"fed": 1} as Dictionary[String, int])
 	var back := SuiteData.reloaded(s)
-	assert_eq(StateRecord.save_table(back.arcs), StateRecord.save_table(s.arcs))
+	assert_eq(StateRecord.save_table(back.court.arcs), StateRecord.save_table(s.court.arcs))
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
-	var old := s.to_dict()
-	old.erase("arcs")
-	var loaded := SuiteData.load_save(data, old)
-	assert_eq(loaded.arcs.size(), 0, "a save from before the stories were kept has them open")
-	ChapterArcs.settle_month(data, loaded)
-	assert_eq(ChapterArcs.outcome_of(loaded, SPEARS), "border_burned", "and the flags settle them")
 
 
 func test_a_copy_of_the_state_has_stories_of_its_own() -> void:
@@ -137,8 +131,8 @@ func test_a_copy_of_the_state_has_stories_of_its_own() -> void:
 	var one := s.copy()
 	one.tick = 26
 	ChapterArcs.settle_month(data, one)
-	assert_eq(one.arcs[CROWD].months_held["fed"], 2)
-	assert_eq(s.arcs[CROWD].months_held["fed"], 1)
+	assert_eq(one.court.arcs[CROWD].months_held["fed"], 2)
+	assert_eq(s.court.arcs[CROWD].months_held["fed"], 1)
 
 
 ## Every story's last rule holds always from the last month, so none can stay open. The brother's comes
@@ -217,7 +211,7 @@ func test_the_valleys_answer_is_the_one_the_reign_earned() -> void:
 		EventState.edit_of(one).scheduled.clear()
 		EventState.edit_of(one).flags.append_array(case[1].filter(func(fact: String) -> bool: return fact != CASSIAN))
 		(one.characters[CASSIAN] as Character).hold(CASSIAN in case[1])
-		ChapterArc.edit_of(one, CROWD).end(case[0], 29, Msg.make("ui.close"))
+		one.court.story(CROWD).end(case[0], 29, Msg.make("ui.close"))
 		ChapterArcs.settle_month(data, one)
 		assert_eq(__due(one), [case[2]], str(case))
 

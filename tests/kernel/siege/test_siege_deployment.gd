@@ -37,7 +37,7 @@ func before_each() -> void:
 	for c: String in [first, late]:
 		Regiment.edit_of(s, c).supplies = 100000
 		Regiment.edit_of(s, c).morale = 100
-	s.ai_hosts[host].mode = "ADVANCE"
+	HostIntent.turn(repo, s, host, "ADVANCE", "test")
 	s.ai_hosts[host].target_kind = "town"
 	s.ai_hosts[host].target_id = town
 
@@ -77,7 +77,7 @@ func test_destroyed_only_deployed_column_cannot_maintain_a_blockade() -> void:
 
 func test_a_siege_none_of_whose_columns_stands_there_pauses() -> void:
 	Play.place(repo, s, first, Play.town_m(repo, town) + Vector2i(46000, 0), ArmySystem.ORDER_STANDBY)
-	s.ai_hosts[host].mode = "SIEGE"
+	HostIntent.turn(repo, s, host, "SIEGE", "test")
 	EnemyAi.step_day(repo, s)
 	assert_eq(s.ai_hosts[host].mode, "DEPLOYING")
 	assert_eq(SiegeSystem.record_of(s, host).militia, [], "no militia for a siege already running")

@@ -176,7 +176,7 @@ static func __battles(repo: DataRepository, state: GameState, out: Array[String]
 	var ids := {}
 	for battle: Battle in state.battles:
 		var id := battle.id
-		__want(out, not ids.has(id) and id <= state.foe_next_id, "battle %d is there twice or was never numbered" % id)
+		__want(out, not ids.has(id) and id <= state.battle.foe_next_id, "battle %d is there twice or was never numbered" % id)
 		ids[id] = true
 		__want(out, battle.town == "" or repo.burgs.has(battle.town), "battle %d is at %s" % [id, battle.town])
 		for side: String in Battle.SIDES:
@@ -198,8 +198,8 @@ static func __orders(_repo: DataRepository, state: GameState, out: Array[String]
 			"warrant %s is %s and keeps %d gold" % [id, order.status, order.reserved_gold])
 		if order.status == BattleOrder.PENDING:
 			__want(out, Battle.by_id(state, order.request.battle_id) != null, "warrant %s waits for a battle that is over" % id)
-	for unit: String in state.unit_tasks:
-		var tasks: UnitTasks = state.unit_tasks[unit]
+	for unit: String in state.battle.unit_tasks:
+		var tasks: UnitTasks = state.battle.unit_tasks[unit]
 		__want(out, tasks.current_id == "" or tasks.current() != null, "%s has the unknown task %s" % [unit, tasks.current_id])
 		__want(out, state.army_roster.has(unit) or __is_militia(unit), "a task of %s, which is no unit" % unit)   # the receipts outlive a militia
 	for task in state.army.army_tasks:
@@ -378,14 +378,14 @@ static func __court(repo: DataRepository, state: GameState, out: Array[String]) 
 		__want(out, not tied.has(two), "two ties from one to the other: %s" % two)
 		__want(out, not Msg.is_blank(tie.why()), "a tie without a reason: %s" % two)
 		tied[two] = true
-	if state.debate != null:
-		var debate := state.debate
+	if state.court.debate != null:
+		var debate := state.court.debate
 		__want(out, state.characters.has(debate.favours) and state.characters.has(debate.opposes) and debate.favours != debate.opposes,
 			"a debate between %s and %s" % [debate.favours, debate.opposes])
 		__want(out, debate.axis in AuthoredPerson.AXES and debate.since_day <= state.absolute_day(), "a debate over %s since day %d" % [debate.axis, debate.since_day])
-	if state.inquiry != null:
-		__want(out, state.characters.has(state.inquiry.who), "an inquiry into %s, nobody known" % state.inquiry.who)
-		__want(out, state.inquiry.due_day >= state.absolute_day(), "a letter on %s that was due on day %d" % [state.inquiry.who, state.inquiry.due_day])
+	if state.court.inquiry != null:
+		__want(out, state.characters.has(state.court.inquiry.who), "an inquiry into %s, nobody known" % state.court.inquiry.who)
+		__want(out, state.court.inquiry.due_day >= state.absolute_day(), "a letter on %s that was due on day %d" % [state.court.inquiry.who, state.court.inquiry.due_day])
 
 
 ## Every figure is a number, and a pool is not below nothing.

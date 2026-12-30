@@ -182,13 +182,13 @@ func test_missing_or_captured_target_suspends_attack_without_mutating_task() -> 
 		"battle_id": Drawn.ID, "task": "flank", "target_unit": f.enemy})
 	assert_true(sent.is_ok(), str(sent.error))
 	_receive(f, "target")
-	var before: Dictionary = StateRecord.save_table(f.state.unit_tasks)
+	var before: Dictionary = StateRecord.save_table(f.state.battle.unit_tasks)
 	Regiment.edit_of(f.state, f.enemy).tie.captured = true
 	assert_eq(_action_factor(f, f.a).source, "order:hold")
 	Regiment.edit_of(f.state, f.enemy).tie.captured = false
 	f.battle.def.units.clear()
 	assert_eq(_action_factor(f, f.a).source, "order:hold")
-	assert_eq(StateRecord.save_table(f.state.unit_tasks), before)
+	assert_eq(StateRecord.save_table(f.state.battle.unit_tasks), before)
 
 func test_actual_retreat_cannot_resume_attack_from_a_task() -> void:
 	var f := _fixture()

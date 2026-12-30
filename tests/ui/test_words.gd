@@ -105,11 +105,12 @@ func test_a_pool_code_is_worded_through_the_table() -> void:
 		"The crown's civil stock holds only 5 gold of goods")
 
 
-## A source that has no key hands over English: shown as it is, whether
-## it comes wrapped (Msg.legacy) or bare (a String in an old save).
-func test_legacy_english_is_shown_as_it_is() -> void:
-	assert_eq(Words.text(NameAnswers.of(repo, state), Msg.legacy("No place to send it to")), "No place to send it to")
-	assert_eq(Words.text(NameAnswers.of(repo, state), "The chancery cannot pay"), "The chancery cannot pay")
+## A name, or words that somebody wrote, are shown as they are, and nothing as nothing.
+func test_words_somebody_wrote_are_shown_as_they_are() -> void:
+	assert_eq(Words.text(NameAnswers.of(repo, state), Msg.model("Let them go home")), "Let them go home")
+	assert_eq(Words.text(NameAnswers.of(repo, state), "10th Archers"), "10th Archers")
+	assert_eq(Words.text(NameAnswers.of(repo, state), ""), "")
+	assert_eq([Msg.key_of(""), Msg.key_of("10th Archers")], ["", ""], "neither has a key")
 	assert_true(Words.refuses("The chancery cannot pay"))
 	assert_false(Words.refuses(""))
 
@@ -143,24 +144,8 @@ const COMPUTED := ["card.foe_food.", "card.foe_food.told_", "chronicle.story.", 
 	"news.siege.", "revolt.reason.", "revolt.way.", "letter.text.revolt_", "letter.first_account.", "battle.tactic.name.", "battle.tactic.about.", "battle.tactic.foe.", "ui.battle.tactics.",
 	"siege.tactic.", "siege.role.", "dev.mode.", "dev.kept_home.", "council.vacancy.", "story.seat.",
 	"ui.learning.says.", "ui.learning.lawless."]
-## The keys that only a save's history still holds, and what holds each (docs/design/I18N.md §3):
-## they stay in every table, and the code names them no more.
-const RETIRED: Dictionary[String, String] = {
-	"letter.capital.help_none_no_terms": "a line of the besieged capital's letter under a law on yielding, held by old saves",
-	"letter.capital.may_fall_no_terms": "a line of the besieged capital's letter under a law on yielding, held by old saves",
-	"letter.label.house_regard": "a line of the withheld dues' letter, now said in its first sentence",
-	"letter.label.house_withheld": "a line of the withheld dues' letter, now said in its first sentence",
-	"letter.label.province_civil": "a line of the Steward's report, now one line a province",
-	"letter.label.province_people": "a line of the Steward's report, now one line a province",
-	"letter.label.province_strategic": "a line of the Steward's report, now one line a province",
-	"letter.label.province_tax": "a line of the Steward's report, now one line a province",
-	"letter.order.dues_forgive": "the withheld dues' order without its price, held by old saves",
-	"letter.order.dues_press": "the withheld dues' order without its price, held by old saves",
-	"letter.title.conduct": "the title of the Marshal's letters on deserters and plunder that names nobody",
-	"outcome.build.granary": "what that granary gave, as an older save's month report holds it",
-}
 ## The domains a key literal starts with.
-const DOMAINS := "(?:dev|chronicle|revolt|territory|ui|order|outcome|prisoner|siege|army|battle|news|sighting|supply|intel|diplomacy|hazard|campaign|conduct|law|courier|court|words|war|goods|legacy|manor|opinion|attribute|ideology|card|world|model|development|record|calendar|ledger|letter|story|map|house|realm|loan|faction)"
+const DOMAINS := "(?:dev|chronicle|revolt|territory|ui|order|outcome|prisoner|siege|army|battle|news|sighting|supply|intel|diplomacy|hazard|campaign|conduct|law|courier|court|words|war|goods|manor|opinion|attribute|ideology|card|world|model|development|record|calendar|ledger|letter|story|map|house|realm|loan|faction)"
 
 
 func _table() -> Dictionary:
@@ -433,7 +418,7 @@ func test_the_reserved_names_are_the_formatters() -> void:
 
 ## Every key the code names is in the English table; every line of the table
 ## is named by the code — by a literal, by a computed prefix, or (the laws
-## screen's words) by `_word("<w>")` for law.<w>, or by `told_of(…, "<key>")` for <key>_rebels — or is a retired key (RETIRED).
+## screen's words) by `_word("<w>")` for law.<w>, or by `told_of(…, "<key>")` for <key>_rebels.
 func test_the_english_table_holds_exactly_the_keys_the_code_names() -> void:
 	var in_table := _table()
 	assert_false(in_table.is_empty(), EN + " loads")
@@ -455,9 +440,8 @@ func test_the_english_table_holds_exactly_the_keys_the_code_names() -> void:
 	var unused: Array = in_table.keys().filter(func(k: String) -> bool:
 		return not literal.has(k) and not words.has(k) and not COMPUTED.any(func(p: String) -> bool: return k.begins_with(p)) \
 			and not mirrored.any(func(p: String) -> bool: return k.begins_with(p)))
-	var retired: Array = RETIRED.keys()
 	assert_eq(missing, [], "keys the code names that %s lacks" % EN)
-	assert_eq(unused, retired, "lines of %s no code names: %s" % [EN, str(unused)])
+	assert_eq(unused, [], "lines of %s no code names: %s" % [EN, str(unused)])
 	assert_true(ProjectSettings.get_setting("internationalization/locale/translations", PackedStringArray()).has(EN),
 		"the project loads the English table")
 

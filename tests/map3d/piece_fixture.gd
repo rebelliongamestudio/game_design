@@ -63,7 +63,7 @@ static func sample(figures: Array[Array], facing_deg := 0, at_m := Vector2i.ZERO
 	out.lay_deg = facing_deg
 	for row in figures:
 		var g := group(null, row[0])
-		g.place = Map3DBlock.place_of(preload("res://tests/suite_data.gd").repo(), "", g.slot)
+		g.place = Map3DBlock.place_of("", g.slot)
 		g.count = row[1]
 		g.role = row[2]
 		g.x_m = at_m.x

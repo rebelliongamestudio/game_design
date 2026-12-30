@@ -60,9 +60,11 @@ func test_the_check_sees_a_place_on_the_map() -> void:
 func __every_news() -> Array[News]:
 	var out: Array[News] = []
 	for c: Dictionary in ProjectSettings.get_global_class_list():
-		if c["base"] != &"News" or not String(c["path"]).begins_with(KERNEL):
+		if not String(c["path"]).begins_with(KERNEL):
 			continue
 		var script: Script = load(c["path"])
+		if script.is_abstract() or script == News or not __is_news(script):
+			continue
 		if script == RegimentTold:
 			for kind: String in __texts_of(RegimentNews):
 				out.append(RegimentTold.of(__filled(RegimentNews.of_kind(kind), ["kind"]) as RegimentNews))
@@ -76,6 +78,12 @@ func __every_news() -> Array[News]:
 		assert_true(NewsRegister.table().knows(out[-1].kind()))
 	assert_gt(out.size(), 20)
 	return out
+
+
+static func __is_news(script: Script) -> bool:
+	while script != null and script != News:
+		script = script.get_base_script()
+	return script == News
 
 
 ## The texts that a class names as constants: its kinds.

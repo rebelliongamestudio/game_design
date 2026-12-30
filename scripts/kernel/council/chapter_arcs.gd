@@ -34,8 +34,8 @@ static func settle_month(repo: DataRepository, state: GameState) -> void:
 			continue
 		__come_on(repo, state, arc)
 		var before: Dictionary[String, int] = {}
-		if state.arcs.has(arc):
-			before = state.arcs[arc].months_held
+		if state.court.arcs.has(arc):
+			before = state.court.arcs[arc].months_held
 		var now: Dictionary[String, int] = {}
 		var ending: ArcEnding = null
 		for rule in rules_of(repo, arc):
@@ -46,9 +46,9 @@ static func settle_month(repo: DataRepository, state: GameState) -> void:
 			if ending == null and state.tick >= rule.from_tick and now.get(rule.outcome, 1) >= rule.run_months:
 				ending = rule
 		if ending != null:
-			ChapterArc.edit_of(state, arc).end(ending.outcome, state.tick, ending.explained())
+			state.court.story(arc).end(ending.outcome, state.tick, ending.explained())
 		elif now != before:
-			ChapterArc.edit_of(state, arc).count(now)
+			state.court.story(arc).count(now)
 	__tell(repo, state)
 
 
@@ -66,12 +66,12 @@ static func answered(repo: DataRepository, state: GameState, event_id: String, c
 			continue
 		var to := __new_stage(repo, state, arc)
 		if repo.arc_moves.any(func(row: ArcAnswers) -> bool: return row.arc_id == arc and row.has(event_id, choice_id)):
-			ChapterArc.edit_of(state, arc).move(ArcMove.by_answer(state.tick, event_id, choice_id, to.stage if to != null else ""))
+			state.court.story(arc).move(ArcMove.by_answer(state.tick, event_id, choice_id, to.stage if to != null else ""))
 		else:
 			__come_on(repo, state, arc)
 		for rule in rules_of(repo, arc):
 			if rule.run_months <= 1 and state.tick >= rule.from_tick and TriggerDsl.evaluate(rule.requires, state, repo):
-				ChapterArc.edit_of(state, arc).end(rule.outcome, state.tick, rule.explained())
+				state.court.story(arc).end(rule.outcome, state.tick, rule.explained())
 				break
 
 
@@ -81,14 +81,14 @@ static func ordered(repo: DataRepository, state: GameState, order: String, said:
 	for arc: String in ids(repo):
 		if outcome_of(state, arc) == "" \
 				and repo.arc_moves.any(func(row: ArcAnswers) -> bool: return row.arc_id == arc and order in row.orders):
-			ChapterArc.edit_of(state, arc).move(ArcMove.by_order(state.tick, said))
+			state.court.story(arc).move(ArcMove.by_order(state.tick, said))
 
 
 ## The story comes to the stage it stands at now, where that is a new one.
 static func __come_on(repo: DataRepository, state: GameState, arc: String) -> void:
 	var to := __new_stage(repo, state, arc)
 	if to != null:
-		ChapterArc.edit_of(state, arc).move(ArcMove.to_stage(state.tick, to.stage, __why(repo, state, to)))
+		state.court.story(arc).move(ArcMove.to_stage(state.tick, to.stage, __why(repo, state, to)))
 
 
 ## The row that brings `arc` to another stage than the record's; null where it stays.
@@ -121,10 +121,10 @@ static func __tell(repo: DataRepository, state: GameState) -> void:
 			if over(repo, state) and not __chain_goes_on(repo, state) and not __opened(repo, state, beat.branch):
 				EventEffects.apply("branch:" + beat.branch, state, repo)
 			continue
-		if outcome_of(state, arc) == "" or state.arcs[arc].told > 0:
+		if outcome_of(state, arc) == "" or state.court.arcs[arc].told > 0:
 			continue
 		EventEffects.apply("branch:" + beat.branch, state, repo)
-		ChapterArc.edit_of(state, arc).tell(state.tick)
+		state.court.story(arc).tell(state.tick)
 
 
 ## Whether a beat of the chain is to come in a later month. The war's beats are not the chain's.
@@ -149,12 +149,12 @@ static func is_beat(repo: DataRepository, event_id: String) -> bool:
 
 ## How the story `arc` ended, "" while it is open.
 static func outcome_of(state: GameState, arc: String) -> String:
-	return state.arcs[arc].outcome if state.arcs.has(arc) else ""
+	return state.court.arcs[arc].outcome if state.court.arcs.has(arc) else ""
 
 
 ## The stage the story `arc` has come to as far as the king knows, "" before it opens.
 static func stage_of(state: GameState, arc: String) -> String:
-	return state.arcs[arc].stage if state.arcs.has(arc) else ""
+	return state.court.arcs[arc].stage if state.court.arcs.has(arc) else ""
 
 
 ## Whether every story of the chapter has ended.

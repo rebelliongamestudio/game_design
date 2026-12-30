@@ -72,8 +72,7 @@ extends RefCounted
 ## have one (msgid_plural in the table), or English shows the key.
 
 ## The words for `m` in the current language; "" for a message that says
-## nothing. A String is a sentence an older save holds, or a data text no table
-## mirrors (I18N.md §9): it is shown as it is.
+## nothing. A String is a name, a figure or words that somebody wrote (I18N.md §9): it is shown as it is.
 ##
 ## `names` says what a person, a unit or a place is called: `kernel.names`, before a reign as well, or
 ## NameAnswers.of_the_tables where there are only the tables. null for a line that names nothing; one that does

@@ -44,7 +44,7 @@ func _before_the_fall() -> GameState:
 	for c: String in HostMind.regiments_of(s, main):
 		Play.place(repo, s, c, at, ArmySystem.ORDER_GARRISON)
 	var mind: HostMind = s.ai_hosts[main]
-	mind.mode = HostMind.MODE_SIEGE
+	HostIntent.turn(repo, s, main, HostMind.MODE_SIEGE, "test")
 	mind.aim(HostMind.KIND_TOWN, town)
 	EnemyHostMarch.ensure_deployments(repo, s)
 	before = {}

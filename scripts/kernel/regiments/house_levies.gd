@@ -213,8 +213,7 @@ static func serving(repo: DataRepository, state: GameState, family: String) -> A
 
 
 ## Gives every regiment without a house its house and its free days. A house's
-## regiment in the field (__serve_if_in_field) starts serving today: an old save's
-## regiments already in the field count as summoned that day.
+## regiment in the field (__serve_if_in_field) starts serving today.
 static func ensure(repo: DataRepository, state: GameState) -> void:
 	var codes: Array = state.regiments.keys()
 	codes.sort()

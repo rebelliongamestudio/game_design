@@ -1,14 +1,12 @@
 class_name WarNews
 extends StateRecord
-## Something the war brought on a day. Its classes are BattleNews, SiegeNews and RaidNews. A saved row says by its
+## Something the war brought on a day. Its classes are BattleNews and SiegeNews. A saved row says by its
 ## kind whose it is.
 
 
 func _as_saved(row: Dictionary) -> StateRecord:
 	if String(row.get("kind", "")) == BattleNews.END:
 		return BattleNews.of_kind(BattleNews.END)
-	if String(row.get("kind", "")).begins_with("raid_"):
-		return RaidNews.of_kind(String(row["kind"]))
 	return SiegeNews.of_kind(String(row.get("kind", "")))
 
 

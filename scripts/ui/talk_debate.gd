@@ -104,9 +104,8 @@ func __add_answers(beat: ConversationBeats.OfDebate) -> void:
 			var cost := [__cost(debate, String(offer.request.params["side"]))]
 			if CouncilDebates.withdraws(offer.request.params):
 				cost.append(__taken_back(debate))
-			# the ruling is on the quarrel: the king is told what becomes of the decree. A save from
-			# before quarrels held their law says it of any decree.
-			elif debate.order == "LAW_SET" and (debate.law == "" or CouncilDebates.can_withdraw(answers)):
+			# the ruling is on the quarrel: the king is told what becomes of the decree.
+			elif debate.order == "LAW_SET" and CouncilDebates.can_withdraw(answers):
 				cost.append(Msg.make("ui.talk.debate_decree_stands", {"label": debate.label}))
 			__stage._add_reply(offer.label, __rule.bind(offer.request), cost)
 

@@ -126,6 +126,11 @@ static func __edit_at(state: GameState, i: int) -> Battle:
 	return battle
 
 
+## Takes the battles `ids` off the field: they are over, called off, or merged into another.
+static func take_off(state: GameState, ids: Array[int]) -> void:
+	state.battles = state.battles.filter(func(battle: Battle) -> bool: return not battle.id in ids)
+
+
 static func side_of(battle: Battle, code: String) -> String:
 	if battle == null:
 		return ""

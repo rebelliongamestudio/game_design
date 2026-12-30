@@ -5,8 +5,7 @@ extends StateRecord
 ## `edit_of` after every call into another part of the kernel, for a copy of the state shares it. A
 ## StateRecord (docs/architecture/KERNEL_INTERNALS.md §4).
 ##
-## A day this build cannot read (`refusal`) keeps its saved row as it is, in `extra`, and no phase. One of the
-## first two protocols (`is_outdated`) is refused as the save is loaded (SaveLoad): it is too old.
+## A day this build cannot read (`refusal`) keeps its saved row as it is, in `extra`, and no phase.
 
 ## Stable phase names are part of the saved day-transaction protocol.
 const PHASES: Array[String] = [
@@ -17,20 +16,12 @@ const PHASES: Array[String] = [
 ]
 const DEFAULT_SUBSTEP_COUNT := 10
 const SUBSTEP_ORDER: Array[String] = ["MARCH", "RECONCILE", "HOST_ARRIVAL", "CONTACT", "ENCOUNTER_DECISION", "BATTLE_STEP"]
-## The protocols this build goes on with a saved day of -> the substep's order each saved. In 4 the king
-## travelled in a step of his own, which nothing does any more.
-const SUBSTEP_ORDERS: Dictionary[int, Array] = {
-	4: ["MARCH", "RECONCILE", "KING", "HOST_ARRIVAL", "CONTACT", "ENCOUNTER_DECISION", "BATTLE_STEP"],
-	PROTOCOL: SUBSTEP_ORDER}
 const DAY_BATTLE_ORDER: Array[String] = ["CONTACT", "ENCOUNTER_DECISION", "BATTLE_STEP"]
 const PROTOCOL := 5
 ## The kind of a question a day waits on outside its battles: a town of the king's, he in it, is offered terms (SiegeTerms).
 const SIEGE_QUESTION := "siege_terms"
 ## The kind of another: his own mine before a town he besieges begins to give way (SiegeMine).
 const SIEGE_EVENT := "siege_event"
-
-## Keys of older saves that nothing reads, beside those of_saved turns into something else.
-const __RETIRED: Array[String] = ["king_budget", "king_substep_index"]
 
 var day := 1  ## of its month
 var absolute_day := 0
@@ -56,10 +47,8 @@ var day_battle_order: Array[String] = []
 var substep_protocol_version := 0
 var protocol_version := 0
 @export_group(UNLESS_AT_REST)
-var over_battle_ids: Array[int] = []  ## in an older save: battles that ended today
 var acknowledged_encounters: Array[int] = []  ## the battles whose beginning the king has seen
 var march_entries: Dictionary[String, DayColumn] = {}  ## the regiments on the march, by code
-var settle_month_compat := false  ## in an older save: it closes its month although `month_end` is not set
 
 
 func to_dict() -> Dictionary:
@@ -89,17 +78,7 @@ static func of_saved(d: Dictionary) -> DayResolution:
 	if not __error_of(d).is_empty():
 		saved.extra = d.duplicate(true)
 		return saved
-	var row := d.duplicate()
-	if not row.has("absolute_day"):
-		row["absolute_day"] = row.get("day", 1)
-	row.erase("marching_codes")   # the keys of march_entries
-	row.erase("march_budgets")
-	for key: String in __RETIRED:
-		row.erase(key)
-	saved.read(row)
-	for code: String in d.get("march_budgets", {}):
-		if saved.march_entries.has(code):
-			saved.march_entries[code].day_budget_m = int(d["march_budgets"][code])
+	saved.read(d)
 	return saved
 
 
@@ -108,12 +87,6 @@ static func edit_of(state: GameState) -> DayResolution:
 	state.day_resolution = state.day_resolution.to_write() as DayResolution
 	state.day_resolution.touch()
 	return state.day_resolution
-
-
-## Whether an old save left it under way by an order of the day that is no longer kept: none was
-## written down with it, or it was the third.
-func is_outdated() -> bool:
-	return phase == "" and int(extra.get("protocol_version", 0)) in [0, 3]
 
 
 ## Every battle of the substep has fought.
@@ -132,10 +105,6 @@ func has_marched() -> bool:
 	return phase_cursor > march or (phase_cursor == march and (substep_index > 0 or battle_step != ""))
 
 
-func closes_month() -> bool:
-	return month_end or settle_month_compat
-
-
 ## Why this build cannot go on with a day a save left under way: "" when it can. Never silently run
 ## it with today's phase ordering.
 func refusal() -> Variant:
@@ -148,10 +117,9 @@ static func __error_of(tx: Dictionary) -> Variant:
 	for field: String in ["protocol_version", "substep_protocol_version", "substep_count", "phase_cursor", "substep_index", "battle_index"]:
 		if not __whole_cursor(tx.get(field, -1)):
 			return Msg.diag("day_resolution.saved_day_cursor_not_whole", {"detail": field})
-	var version := int(tx.get("protocol_version", -1))
-	if not SUBSTEP_ORDERS.has(version) or int(tx.get("substep_protocol_version", -1)) != version:
+	if int(tx.get("protocol_version", -1)) != PROTOCOL or int(tx.get("substep_protocol_version", -1)) != PROTOCOL:
 		return Msg.diag("day_resolution.unsupported_day_transaction_protocol_version")
-	if tx.get("substep_order", []) != SUBSTEP_ORDERS[version]:
+	if tx.get("substep_order", []) != SUBSTEP_ORDER:
 		return Msg.diag("day_resolution.saved_tactical_substep_order_mismatch")
 	if tx.get("day_battle_order", []) != DAY_BATTLE_ORDER:
 		return Msg.diag("day_resolution.saved_daily_battle_order_mismatch")
@@ -168,7 +136,7 @@ static func __whole_cursor(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and float(value) >= 0 and float(value) == floor(float(value))
 
 static func __battle_cursor_error(tx: Dictionary) -> Variant:
-	for field: String in ["battle_ids", "substep_battle_ids", "processed_battle_ids", "over_battle_ids", "acknowledged_encounters"]:
+	for field: String in ["battle_ids", "substep_battle_ids", "processed_battle_ids", "acknowledged_encounters"]:
 		var listed: Variant = tx.get(field) if field in ["battle_ids", "substep_battle_ids", "processed_battle_ids"] else tx.get(field, [])
 		if not listed is Array:
 			return Msg.diag("day_resolution.saved_battle_ids_not_array", {"detail": field})

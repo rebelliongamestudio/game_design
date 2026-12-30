@@ -25,7 +25,7 @@ func refusal(_fee: float) -> Dictionary:
 func carry_out() -> void:
 	var debate := CouncilDebates.standing(state)
 	var side := str(params["side"])
-	state.debate = null
+	state.court.close_debate()
 	if side == CouncilDebates.NEITHER:
 		effects.append_array(CouncilDebates.undecided(data, state, debate, "opinion.reason.debate_neither"))
 		return

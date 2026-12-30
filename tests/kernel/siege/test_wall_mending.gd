@@ -115,7 +115,7 @@ func test_a_wall_battered_again_is_mended_anew() -> void:
 func test_a_host_that_leaves_and_the_day_that_mends() -> void:
 	var host := Play.host(repo, "main")
 	var mind := HostMind.edit_of(s, host)
-	mind.mode = HostMind.MODE_SIEGE
+	HostIntent.turn(repo, s, host, HostMind.MODE_SIEGE, "test")
 	mind.target_kind = HostMind.KIND_TOWN
 	mind.target_id = town
 	SiegeOpening.ensure_for(repo, s, host).bombarded(0, 0, 0, 100, true)

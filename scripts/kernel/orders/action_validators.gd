@@ -1,7 +1,7 @@
 class_name ActionValidators
 extends RefCounted
 ## The per-kind checks behind ActionSystem.validate and the order classes (CrownOrder): a
-## regiment's orders and place, formations, and a courier's fee. Static and pure; each takes the repository first.
+## regiment's orders and place, and a courier's fee. Static and pure; each takes the repository first.
 
 ## What refuses any order to a regiment, whatever it asks of it: no such regiment, not the crown's, a militia
 ## that stays, and with `check_purse` a courier the chest cannot pay.
@@ -44,17 +44,6 @@ static func place_refusal(data: DataRepository, reg: Unit, at: Vector2, off_map:
 	if not naval and not on_land:
 		return Msg.make(into_sea, {"regiment": reg.regiment_code})
 	return Msg.ok()
-
-
-static func validate_formation(data: DataRepository, req: ActionRequest, state: GameState) -> Dictionary:
-	var code := String(req.params.get("regiment", ""))
-	var reg := Units.row(data, code, state)
-	if reg == null or not state.regiments.has(code) or Units.is_foe(state, code) \
-			or reg.kingdom_code != data.resolve_realm("player_realm"):
-		return Msg.make("order.refused.army_not_yours")
-	var id := int(req.params.get("battle_id", -1))
-	var battle := Battle.by_id(state, id)
-	return BattleFormation.refusal(data, state, id, Battle.side_of(battle, code), String(req.params.get("formation", "")))
 
 
 ## The fee an order for `code` would pay its courier now: none when it would

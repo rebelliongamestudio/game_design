@@ -66,7 +66,7 @@ func test_alias_reissue_keeps_pending_metres_and_stops_the_real_walk_after_json(
 		assert_eq(current.pursuit.start_x_m, 5000)
 		assert_eq(current.pursuit.start_y_m, 20000)
 		assert_eq(current.request.max_route_m, 1000)
-		assert_eq(f.state.unit_tasks[f.p2].orders.original.status, "replaced")
+		assert_eq(f.state.battle.unit_tasks[f.p2].orders.original.status, "replaced")
 		var before: Dictionary = f.state.to_dict()
 		BattleTaskSystem.deliver_task(f.repo, f.state, "original")
 		assert_eq(f.state.to_dict(), before, "late delivery cannot replace the newer task")

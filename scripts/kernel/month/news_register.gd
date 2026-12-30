@@ -32,5 +32,7 @@ static func table() -> NewsTable:
 		RegimentTold: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
 		FedOnTheWay: {OutsideListener: ON_TURN},
 		HostTold: {LettersListener: ON_TURN},
+		RaidBegun: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
+		SpoilsPaid: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
 		BattleOver: {CouncilListener: ON_TURN, LettersListener: ON_TURN, OutsideListener: ON_TURN},
 	})

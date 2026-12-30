@@ -4,23 +4,23 @@ extends WordedRow
 ## data/realm/policy_actions_domain.csv. What it always costs is its OrderCost, what the council
 ## thinks of it its ActionSignature: both tables also hold codes that are no order.
 
-## Rows of the action tables that no system carries out: not built yet, or retired (ActionSystem's
-## `validate_formation` says why). `executes` is what everything asks before it offers, promises or charges
-## an order; a code leaves its list with the change that builds it.
+## Rows of the action tables that no system carries out yet. `executes` is what everything asks before it offers,
+## promises or charges an order; a code leaves the list with the change that builds it.
 const UNBUILT := ["COURT_MARRIAGE", "GUARD_ADJUST", "SEAT_UNLOCK"]
-const RETIRED := ["BATTLE_FORMATION"]
 
 ## The kinds a param may be of. NAME is a code, a label or a number that stands for a thing; WHOLE a whole number, in
-## digits too; OWN is read by the order itself, which says in its own words what is wrong with it.
+## digits too; POINTS a list of places, each a Vector2 or [x, y]; OWN is read by the order itself, which says in its own
+## words what is wrong with it.
 const TEXT := "text"
 const NAME := "name"
 const WHOLE := "whole"
 const NUMBER := "number"
 const FLAG := "flag"
 const LIST := "list"
+const POINTS := "points"
 const RECORD := "record"
 const OWN := "own"
-const KINDS: Array[String] = [TEXT, NAME, WHOLE, NUMBER, FLAG, LIST, RECORD, OWN]
+const KINDS: Array[String] = [TEXT, NAME, WHOLE, NUMBER, FLAG, LIST, POINTS, RECORD, OWN]
 
 ## gold cost formula name -> balance key
 const PRICES: Dictionary[String, String] = {
@@ -75,9 +75,15 @@ static func __is_of(kind: String, value: Variant) -> bool:
 			return value is bool or value is int or value is float
 		LIST:
 			return value is Array
+		POINTS:
+			return value is Array and (value as Array).all(func(at: Variant) -> bool: return at is Vector2 or __is_pair(at))
 		RECORD:
 			return value is Dictionary
 	return true
+
+
+static func __is_pair(value: Variant) -> bool:
+	return value is Array and (value as Array).size() == 2 and (value as Array).all(func(n: Variant) -> bool: return __is_of(NUMBER, n))
 
 
 static func __is_whole(value: Variant) -> bool:
@@ -94,4 +100,4 @@ func gold_cost(data: DataRepository) -> float:
 
 ## Whether an order of `code` is carried out.
 static func executes(repo: DataRepository, code: String) -> bool:
-	return repo.actions.has(code) and not code in UNBUILT and not code in RETIRED
+	return repo.actions.has(code) and not code in UNBUILT

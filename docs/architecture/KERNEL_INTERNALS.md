@@ -162,7 +162,8 @@ a clone (`StateRecord`, section 4). Unsaved caches start empty, the `StateCache`
 
 A subject keeps its data in one object on the state, of a class that extends `SubjectData`
 (`state.sight` is a `SightData`); its class stands in the subject's folder, and `GameState.subjects()` lists them. The field
-has the folder's name, but for `regiments`, which is the table of the regiments: what their days leave is `state.army`. The fields that are not yet with a subject stand in `GameState`
+has the folder's name, but for `regiments`, which is the table of the regiments: what their days leave is `state.army`; and for `council`,
+which is the table of who holds which seat: what the council keeps is `state.court`. The fields that are not yet with a subject stand in `GameState`
 itself, and what follows is not for them.
 
 - **The class declares its fields and no more**, as a record does (section 4). The save, the copy, the
@@ -182,8 +183,9 @@ itself, and what follows is not for them.
   kernel's write seal, which reports a subject whose data a step changed while its `revision` stood still. The scan
   does not follow a table that is handed on; the seal does not see such a write in a step that also wrote properly.
 - **It is data, so it names no rule** (§1). The rules stay static functions of `(repo, state)` in their
-  files: they look things up, decide, and call the methods. A rule reads the data of its own subject and of
-  those before it; what a later one keeps, the caller hands in.
+  files: they look things up, decide, and call the methods. A rule or a record reads the data of its own subject and of
+  those before it; what a later one keeps, the caller hands in. A function of a later record that reads it
+  counts as reading it.
 - **Each state has its own**, and the records in its tables are shared as ever (§3.3). A transaction
   that wrote a subject commits it whole, without its being named.
 - **`revision` is a change key** for everything the subject keeps: no two writes ever have the same, not in
@@ -379,8 +381,7 @@ fifth.
    (`phase_cursor`, `substep_index`, `battle_ids`, `battle_index`, `battle_step`,
    `pending_decision`, `consumed_tokens`) and its `journal`. A day that blocks
    on a decision is saved half-done and resumes exactly there, across a save. Phase
-   names and order are part of the save protocol (`protocol_version` 5; 4 is still
-   read, and a save in the middle of a day of an older kind is too old to load); `DayResolution.refusal`
+   names and order are part of the save protocol (`protocol_version` 5); `DayResolution.refusal`
    says why this build cannot go on with a saved day.
 3. **Receipts** (replay logs): an operation that spends or reserves saves its request
    (or the request's digest) and result under an id. A repeat returns the result; a
@@ -519,8 +520,7 @@ What an order may be given stands in its row of the action tables, in the column
 refused in words. So a class reads its params as what they are. One that says in its own words what is wrong with a param has
 it down as `own`. `test_order_params.gd` gives every param of every order a value of every kind.
 
-A new order is written so. The orders that have no class yet are branches of `ActionSystem` and
-`ActionValidators`, and move out of them group by group (#2160).
+A new order is written so. `TOWN_WALL` alone has no class yet and is a branch of `ActionSystem` (#2160).
 
 ## 8. Determinism
 

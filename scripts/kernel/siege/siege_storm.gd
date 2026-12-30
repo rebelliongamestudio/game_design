@@ -148,7 +148,7 @@ static func __break_off(repo: DataRepository, state: GameState, id: String, even
 		return
 	battle = Battle.edit_of(state, battle.id)
 	BattleSystem.close(repo, state, battle, BattleSystem.NO_FOOD, events)
-	state.battles = state.battles.filter(func(b: Battle) -> bool: return b.id != battle.id)
+	Battle.take_off(state, [battle.id])
 	ArmyGround.open_out(repo, state, battle.att.units + battle.def.units)
 
 
