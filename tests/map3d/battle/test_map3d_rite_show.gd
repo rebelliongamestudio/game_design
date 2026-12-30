@@ -111,10 +111,7 @@ func test_the_commander_rides_round_his_line_does_his_part_and_rides_back() -> v
 func test_the_banneret_rides_to_the_commander_and_salutes() -> void:
 	_begin("raise", f["own"])
 	assert_eq(show.riders().size(), 1)
-	var posed := lead.transform
-	lead.transform = Transform3D.IDENTITY  # the extent is measured on a figure not yet stood anywhere
-	var half := Map3DUnits.stand_extent(lead) * posed.basis.get_scale().y
-	lead.transform = posed
+	var half := Map3DUnits.stand_extent(lead) * lead.basis.get_scale().y
 	var seen := {"near": INF, "saluted": -1, "answered": -1, "frame": 0, "apart": 0.0}
 	_play_out(func() -> void:
 		seen["frame"] += 1
