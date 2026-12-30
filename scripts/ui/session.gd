@@ -22,7 +22,7 @@ extends Node
 ## tests; a scan keeps every other scripts/ file on `send`
 ## (tests/kernel/test_kernel_access.gd).
 ##
-## The five UI-to-UI notifications below are not the kernel's.
+## The six UI-to-UI notifications below are not the kernel's.
 
 const PROVIDES := &"session"
 

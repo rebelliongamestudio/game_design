@@ -410,8 +410,9 @@ take all the same, and which factions are put down are written in `GameState.sto
 the rosters and the money read it there (`StoryPeople`, `FactionSystem.obstructing`), and none of them asks the
 story's conditions (`TriggerDsl`). `StoryWatch.settle` alone writes it, wherever a condition may have moved: as a reign
 begins, after every command that changed the state, as a day begins and after each of its phases, as the month turns
-and once that night's factions and stories are settled, and inside a command once an event is answered or an order carried out. A new condition in `story_people.csv` or
-`enforced_by` that moves at another moment needs a call there.
+and once that night's factions and stories are settled, and inside a command between two effects of one line, once an
+event is answered and once an order is carried out. A new condition in `story_people.csv` or `enforced_by` that moves
+at another moment needs a call there.
 
 ## 7. Subsystems
 

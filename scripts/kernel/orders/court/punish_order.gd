@@ -31,7 +31,7 @@ func __mode() -> String:
 func __removal_refusal(who: String) -> Dictionary:
 	if who == __KING:
 		return Msg.make("order.refused.punish_king")
-	if Punishments.in_a_cell(state, who):
+	if FactionSystem.in_a_cell(state, who):
 		return Msg.make("order.refused.punish_in_a_cell", {"character": who})
 	if not FactionSystem.at_kings_court(data, state, who):
 		return Msg.make("order.refused.punish_out_of_reach", {"character": who})

@@ -17,6 +17,8 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 		if op == "":
 			continue
 		n += 1
+		if n > 0:   # what the effect before this one did may have changed whom the story protects
+			StoryWatch.settle(data, state)
 		var p := op.split(":")
 		var why: Variant = __reason(p, line, n)
 		match p[0]:

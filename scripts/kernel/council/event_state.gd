@@ -75,6 +75,12 @@ func _new_part(_field: String) -> StateRecord:
 	return Reckoning.new()
 
 
+## Whether the king has answered the scene of the `once` event `event_id`; one that waits before him, or with
+## the councillor who brings it, he has not.
+static func has_heard(state: GameState, event_id: String) -> bool:
+	return event_id in state.event_state.once and event_id != PendingEvent.id_of(state.pending_event)
+
+
 func last_action(code: String) -> int:
 	return last_action_tick.get(code, NEVER)
 

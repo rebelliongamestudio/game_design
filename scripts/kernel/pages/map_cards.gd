@@ -768,7 +768,7 @@ static func house_card(repo: DataRepository, state: GameState, family: String) -
 				"faction": repo.factions[faction].named()}), MapTarget.faction(faction))
 		if FactionSystem.at_kings_court(repo, state, who):
 			card.say("at_court", Msg.person(who), MapTarget.person(who))
-		elif Punishments.in_a_cell(state, who):
+		elif FactionSystem.in_a_cell(state, who):
 			card.say("in_cells", Msg.person(who), MapTarget.person(who))
 	__say_men(card, repo, state, family)
 	DevTruth.say_on(card, DevTruth.of_house(state, family))

@@ -161,7 +161,7 @@ static func __noted(repo: DataRepository, state: GameState) -> Array[Deed]:
 static func __holds(state: GameState, entry: Change.Entry) -> bool:
 	match entry.kind:
 		IMPRISONED:
-			return Punishments.in_a_cell(state, entry.about)
+			return FactionSystem.in_a_cell(state, entry.about)
 		EXILED:
 			return not FactionSystem.at_court(state, entry.about) and not MilitaryIndex.is_dead(state, entry.about)
 	return entry.kind in state.event_state.flags

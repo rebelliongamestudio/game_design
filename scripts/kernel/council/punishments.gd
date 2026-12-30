@@ -54,16 +54,11 @@ static func offers(who: String, held: bool) -> Array[OrderOffer]:
 		OrderOffer.new(ActionRequest.make(ORDER, {"mode": EXILE}, who), Msg.make("card.order.exile"))]
 
 
-## Whether `who` sits in the crown's cells: held, and gone from the court.
-static func in_a_cell(state: GameState, who: String) -> bool:
-	return (state.characters[who] as Character).is_held() and not FactionSystem.at_court(state, who)
-
-
 ## Everybody in the crown's cells, by id.
 static func in_cells(state: GameState) -> Array[String]:
 	var held: Array[String] = []
 	for who: String in state.characters:
-		if in_a_cell(state, who):
+		if FactionSystem.in_a_cell(state, who):
 			held.append(who)
 	held.sort()
 	return held
