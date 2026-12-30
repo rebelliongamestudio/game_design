@@ -59,10 +59,15 @@ func test_an_order_left_out_is_never_given() -> void:
 	assert_false((player.play("gentle", SEED, MONTHS)["orders"] as Dictionary).has("LAW_SET"))
 
 
+## The captain's two months with a rising in the first, as the test of the revolt played them; {} before.
+var __rising := {}
+
+
 func test_a_revolt_begins_in_the_month_asked_for_and_the_captain_goes_for_its_seat() -> void:
 	var player := KingPlay.new(SuiteData.loaded())
 	player.rising = 1
 	var reign := player.play("captain", SEED, 2)
+	__rising = reign
 	assert_eq(reign["error"], "")
 	assert_eq(int(reign["revolt"]["day"]), 1, "they rise on the month's first day")
 	assert_gt(int(reign["rose"]["rebels"]), 0, "with men")
@@ -94,7 +99,7 @@ func test_a_king_whose_treasury_is_empty_pays_his_orders_from_his_own_purse() ->
 func test_a_king_who_heeds_the_warnings_sends_a_regiment_to_the_capital_he_has_left_empty() -> void:
 	var player := KingPlay.new(SuiteData.loaded())
 	player.rising = 1
-	var deaf := player.play("captain", SEED, 2)
+	var deaf := __rising if not __rising.is_empty() else player.play("captain", SEED, 2)
 	player.heeds = true
 	var reign := player.play("captain", SEED, 2)
 	assert_eq(reign["error"], "")
