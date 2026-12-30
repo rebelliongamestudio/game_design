@@ -195,12 +195,6 @@ func shown_supply() -> Array:
 	return out
 
 
-## The supply town selected ("" none / no new point).
-func chosen_supply() -> String:
-	var i := _supply_town.selected
-	return String(_towns[i]) if i >= 0 and i < _towns.size() else ""
-
-
 ## Select a supply town as the list does (a click on a lit town on the map).
 func select_supply(town: String) -> void:
 	var i := _towns.find(town)

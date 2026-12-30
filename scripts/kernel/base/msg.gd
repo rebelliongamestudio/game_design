@@ -116,14 +116,6 @@ static func key_of(m: Variant) -> String:
 	return "" if String(m) == "" else LEGACY
 
 
-## The English sentence a LEGACY message carries ("" for any other).
-static func legacy_text(m: Variant) -> String:
-	if m is Dictionary:
-		return String(((m as Dictionary).get("params", {}) as Dictionary).get("text", "")) \
-			if String((m as Dictionary).get("key", "")) == LEGACY else ""
-	return String(m)
-
-
 ## A whole number as every text writes it: 12,500.
 static func num(n: int) -> String:
 	var s := str(absi(n))

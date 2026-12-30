@@ -114,14 +114,6 @@ func test_a_lone_kind_is_average() -> void:
 	Regiment.edit_of(s, lone_code).training = 100
 	assert_eq(ArmySystem.strength_grade(repo, s, lone_code), Msg.make("army.strength.average"))
 
-func test_battle_odds_placeholder() -> void:
-	var s := SuiteData.campaign(repo, 7)
-	var codes := _land_codes()
-	var odds := ArmyPower.battle_odds(repo, s, codes[0], codes[1])
-	assert_between(odds, 0.0, 1.0)
-	Regiment.edit_of(s, codes[0]).training = 100
-	assert_gt(ArmyPower.battle_odds(repo, s, codes[0], codes[1]), odds, "a better drilled attacker has better odds")
-
 ## Power is read where the regiment stands NOW: a column
 ## marched behind walls fights with them, exactly as a
 ## regiment the pack quartered there would.

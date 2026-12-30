@@ -141,16 +141,5 @@ static func set_focus(repo: DataRepository, state: GameState, cell_id: int, focu
 	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.FOCUS, reason).between("", focus_code))
 	return true
 
-## The manor's month of tax, for the card: whole
-## gold, the tariff of its town included, as ManorEconomy figures it. ONE
-## manor — a table of them goes through RealmEconomy.tax_table, which reads
-## a whole province's cached lines at a time.
-static func rent_of(repo: DataRepository, state: GameState, cell_id: int) -> float:
-	return float(ManorEconomy.line_of(repo, state, cell_id, state.tick)["tax"])
-
 static func defence_of(repo: DataRepository, state: GameState, cell_id: int) -> float:
 	return repo.bal("manor_defence_base") + ManorBuildings.yields_of(repo, state, cell_id).defence
-
-## Units of goods a working manor makes (MapEconomy.manors), 0 otherwise.
-static func output_of(repo: DataRepository, cell_id: int) -> float:
-	return float((MapEconomy.manors(repo).get(cell_id, {}) as Dictionary).get("total", 0.0))

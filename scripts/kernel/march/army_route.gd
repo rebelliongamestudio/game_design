@@ -85,12 +85,6 @@ static func facing_of(state: GameState, code: String) -> Vector2:
 	return MapCoords.facing_vector(entry.facing_deg)
 
 
-## The way its piece is turned: its road while marching, else its facing.
-static func piece_heading(repo: DataRepository, state: GameState, code: String) -> Vector2:
-	var h := heading_of(repo, state, code)
-	return h if h != Vector2.ZERO else facing_of(state, code)
-
-
 ## The order a regiment is under: "march", "garrison" or "standby" (no order).
 static func order_of(repo: DataRepository, state: GameState, code: String) -> String:
 	var entry := Units.record_or_start(repo, state, code)

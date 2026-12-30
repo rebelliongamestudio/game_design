@@ -5,16 +5,6 @@ extends RefCounted
 ## (WarRoomPointer) a pennant, a piece. Static answers; the pointer acts on them.
 
 
-## The sheet a click at `screen_px` asks for: an edge arrow, then the wall
-## chart; -1 when it is neither.
-static func sheet_target(arrows: Node3D, chart: MeshInstance3D, camera: Camera3D, repo: DataRepository,
-		screen_px: Vector2, window_scale: float) -> int:
-	var i := WarRoomWall.pick_arrow(arrows, camera, screen_px, window_scale, repo.bal("war_pick_px"))
-	if i < 0:
-		i = WarRoomWall.pick_chart(chart, camera, repo, screen_px * window_scale)
-	return i
-
-
 ## The code of the hit (`{code, rect, depth}`, WarPieces / WarPennants
 ## screen_hits) whose rect, grown by `radius`, holds `at` — the nearest the
 ## camera when several do; "" when none.

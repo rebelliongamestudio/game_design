@@ -30022,12 +30022,6 @@ msgstr "变动需要理由：{path}"
 msgid "world.refused.no_value"
 msgstr "{path} 没有对应的值"
 
-msgid "world.refused.not_enum"
-msgstr "{path} 不是枚举"
-
-msgid "world.refused.not_legal"
-msgstr "{value} 不是 {path} 的合法值"
-
 msgid "world.refused.not_numeric"
 msgstr "{path} 不是数值"
 

@@ -129,21 +129,3 @@ static func along(pts: PackedVector2Array, f: float) -> Vector2:
 			return pts[i - 1].lerp(pts[i], left / seg)
 		left -= seg
 	return pts[pts.size() - 1] if not pts.is_empty() else Vector2.ZERO
-
-
-## The index of the leg whose samples pass nearest `at` (metres): where a
-## waypoint grabbed off the line is inserted among the waypoints.
-static func nearest_leg(points: Array, step_m: int, at: Vector2) -> int:
-	var best := 0
-	var best_d := INF
-	var pts := distinct(points)
-	var all := legs(pts, step_m)
-	for i in all.size():
-		var prev := Vector2(pts[i])
-		for q: Vector2i in all[i]:
-			var d := Geometry2D.get_closest_point_to_segment(at, prev, Vector2(q)).distance_to(at)
-			if d < best_d:
-				best_d = d
-				best = i
-			prev = Vector2(q)
-	return best

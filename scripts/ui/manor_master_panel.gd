@@ -90,16 +90,10 @@ func set_scope(all_realms: bool) -> void:
 	_scope_text()
 	refresh()
 
-func scope_all() -> bool:
-	return _all
-
 ## Only one house's manors ("" for every house).
 func set_house(family: String) -> void:
 	_house_filter = family
 	refresh()
-
-func house_filter() -> String:
-	return _house_filter
 
 ## Sort by a column; the same column again flips the order.
 func sort_by(column: int) -> void:
@@ -290,6 +284,8 @@ func house_button() -> OptionButton:
 
 func scope_button() -> Button:
 	return _scope
+
+## Select a row by cell, as a click would.
 
 ## Select a row by cell, as a click would.
 func choose(cell: int) -> bool:

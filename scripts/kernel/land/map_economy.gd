@@ -159,7 +159,7 @@ static func cell_polygon(repo: DataRepository, cell: Dictionary) -> PackedVector
 
 ## Every working manor: {cell_id: {cell, burgs, goods, good, units, total}} —
 ## `goods` everything its settlements make, `good` / `units` the one it makes
-## most of (ties break on the good code, as in dominant), `total` the lot.
+## most of (ties break on the good code), `total` the lot.
 static func manors(repo: DataRepository) -> Dictionary:
 	var kept := repo.derived_cache.bucket(&"map_economy")
 	if kept.has("manors"):
@@ -219,23 +219,3 @@ static func province_output(repo: DataRepository) -> Dictionary:
 		by[good] = float(by.get(good, 0.0)) + row.units
 	kept["province_output"] = out
 	return out
-
-## The one good a province makes most of: {good, units, share} — share being
-## its part of everything that province makes, so a one-crop province reads
-## differently from a mixed one. {} when the province makes nothing.
-static func dominant(repo: DataRepository, province_code: String) -> Dictionary:
-	var by: Dictionary = province_output(repo).get(province_code, {})
-	if by.is_empty():
-		return {}
-	var best := ""
-	var best_units := -1.0
-	var total := 0.0
-	for good: String in by:
-		var units := float(by[good])
-		total += units
-		# Ties break on the good code so the map never flickers between two.
-		if units > best_units or (units == best_units and good < best):
-			best_units = units
-			best = good
-	return {"good": best, "units": best_units,
-		"share": 0.0 if total <= 0.0 else best_units / total}

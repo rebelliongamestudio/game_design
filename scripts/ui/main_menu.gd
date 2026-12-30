@@ -313,10 +313,6 @@ func show_load_failed(why := Msg.ok()) -> void:
 	_status_said = Msg.make("ui.menu.no_save") if Msg.is_ok(why) else why
 	reword()
 
-## Test seam: the settings rows and Quit.
-func menu_column() -> BoxContainer:
-	return _menu_col
-
 ## Test seam: any row of the title by name (StartGame, LoadGame, the settings
 ## rows, Quit).
 func row(row_name: String) -> Button:

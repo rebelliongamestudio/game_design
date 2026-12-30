@@ -99,11 +99,3 @@ func test_the_saved_form_is_pairs_of_whole_metres() -> void:
 	assert_eq(saved, [[1, 2], [3, 4]])
 	assert_true(saved[0][0] is int)
 	assert_eq(StateRecord.from_pairs([[1.0, 2.0], [3, 4]]), pts, "a JSON float reads back whole")
-
-
-## The leg a point lies nearest, for a waypoint inserted where the line was
-## grabbed: (1600, 500) is nearest the second leg's samples.
-func test_the_nearest_leg_names_where_a_grabbed_waypoint_goes() -> void:
-	var pts := _v([[0, 0], [1000, 1000], [2000, 0]])
-	assert_eq(MarchRoute.nearest_leg(pts, 1000, Vector2(1600, 500)), 1)
-	assert_eq(MarchRoute.nearest_leg(pts, 1000, Vector2(300, 400)), 0)

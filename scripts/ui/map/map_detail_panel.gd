@@ -25,8 +25,6 @@ signal host_requested
 signal siege_requested(town: String)
 ## The name of a person on a card was pressed: the shell opens their page.
 signal person_requested(id: String)
-## A row of a LEDGER instance list was chosen (show_list).
-signal list_row_chosen(id: String)
 ## An army's SELECT ARMY: the map selects these units.
 signal armies_requested(codes: Array)
 
@@ -79,7 +77,7 @@ var _close: Button
 var _ask_text := ""
 ## What the card is of, which it is read from again as the state moves; a regiment as the map
 ## selected it, with the units selected with it (the army block's FORM ARMY reads them). Null
-## while the card is closed, and for one handed in ready made (show_card, show_lines, show_list).
+## while the card is closed, and for one handed in ready made (show_card, show_lines).
 var __shown: MapTarget
 ## All the card said as it was drawn (__said): a day that leaves it so draws nothing.
 var __stood := 0
@@ -335,32 +333,6 @@ func __draw_lines(card: LineCard) -> void:
 		_lines.add_child(card_line(Words.text(session.kernel.names, line), &"CardText"))
 	_set_ask("")
 	_open_panel()
-
-
-## A clickable list in the left column (the LEDGER's instances of a type):
-## each row a flat button that ellipsises rather than widening the fixed
-## column.
-func show_list(title: String, entries: Array) -> void:
-	__shown = null
-	_clear()
-	_shield.visible = false
-	_title.text = title
-	_subtitle.visible = false
-	for row: Dictionary in entries:
-		var b := Button.new()
-		b.text = String(row["text"])
-		b.flat = true
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.clip_text = true
-		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		b.set_meta("ledger_id", String(row["id"]))
-		b.theme_type_variation = &"CardRow"
-		var id := String(row["id"])
-		b.pressed.connect(func() -> void: list_row_chosen.emit(id))
-		_lines.add_child(b)
-	_set_ask("")
-	_open_panel()
-	_scroll.scroll_vertical = 0
 
 
 ## The province card: full for the player's own land, basic abroad; "" hides.

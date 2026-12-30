@@ -94,7 +94,6 @@ var _plan_input := WarPlanInput.new()
 var _pointer := WarRoomPointer.new()
 var _ants_t := 0.0
 var _gestures := WarRoomGestures.new()
-var _hold_size := false
 var _tray: WarTray   # the markers' cells, made at the first lay
 var _tray_nodes := WarTrayNodes.new()
 var _union: Dictionary = {}   # the laid sheet: WarSheets.union of the held cells
@@ -301,16 +300,8 @@ func window_scale() -> float:
 	return maxf(get_viewport().get_final_transform().get_scale().x, 1.0) * _render_scale
 
 
-## While the room's rect animates, keep the SubViewport's size (the Display
-## stretches); on release it is fitted once (no reallocation a frame).
-func hold_size(on: bool) -> void:
-	_hold_size = on
-	if not on:
-		_fit_viewport()
-
-
 func _fit_viewport() -> void:
-	if _hold_size or not visible:  # shut, it holds no render targets (set_active)
+	if not visible:  # shut, it holds no render targets (set_active)
 		return
 	var s := window_scale()
 	_viewport.size = Vector2i(maxi(1, int(size.x * s)), maxi(1, int(size.y * s)))
@@ -859,11 +850,6 @@ func select(code: String, additive := false, quiet := false) -> void:
 	_selected = code
 	piece_selected.emit(code)
 	_pointer.redraw()
-
-
-## ArmyOrderMenu's map contract: a unit chosen.
-func select_army(code: String) -> void:
-	select(code)
 
 
 ## The press was the plans' (a stroke chosen by a click): the pointer must not

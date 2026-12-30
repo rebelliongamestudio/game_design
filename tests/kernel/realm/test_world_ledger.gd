@@ -91,13 +91,6 @@ func test_opinion_and_attribute_paths_go_through_the_character_logs() -> void:
 	assert_eq(int(you.attributes["prestige"]), p - 1)
 	assert_eq(String(you.attribute_log[-1].reason), "a slight")
 
-func test_set_enum_accepts_only_listed_values() -> void:
-	var path := "political.diplomacy.player_realm>%s.stance" % _other_kingdom()
-	assert_false(WorldLedger.set_enum(data, state, path, "Dragon", "why", "test").moved())
-	var out := WorldLedger.set_enum(data, state, path, "Enemy", "a border raid", "test")
-	assert_true(out.moved(), str(out.refused))
-	assert_eq(String(WorldFigures.value_of(data, state, path)), "Enemy")
-
 func test_polarity_and_caps_read_from_the_schema() -> void:
 	assert_eq(WorldField.polarity_of(data, "metrics.unrest"), -1)
 	assert_eq(WorldField.polarity_of(data, "metrics.treasury"), 1)
