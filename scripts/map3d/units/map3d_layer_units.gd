@@ -388,7 +388,7 @@ func step(delta: float) -> bool:
 	var found := _walk.find_ground(ctx, cam, game, _build.pieces, qual.road_step())
 	if found != "" and _placeable(): _place(found, _build.pieces[found])
 	if not shown:
-		if soon and not game.settling():
+		if soon and not game.settling() and FrameShare.shares(ctx.share):  # else all at once, for nobody yet
 			__follow_state()
 		return false
 	if not game.settling():
