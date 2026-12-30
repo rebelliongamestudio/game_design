@@ -23,6 +23,16 @@ func test_event_choices_keep_costs_and_refusal_visible() -> void:
 	assert_string_contains(panel.get_node("%ChoiceDetails1").text, "Insufficient")
 	assert_false(panel.get_node("%Choice2").disabled)
 
+func test_a_question_says_which_battle_it_is_about() -> void:
+	var panel: BattlePanel = load("res://scenes/panels/battle_panel.tscn").instantiate()
+	add_child_autofree(panel)
+	panel.show_view(_view([], {"title": "The wavering flank", "place": "Milgate", "sides": "Ours against theirs."}))
+	assert_eq((panel.get_node("%Title") as Label).text, "Milgate: The wavering flank")
+	assert_true((panel.get_node("%Sides") as Label).visible)
+	panel.show_view(_view([], {"title": "Milgate is offered terms"}))
+	assert_eq((panel.get_node("%Title") as Label).text, "Milgate is offered terms")
+	assert_false((panel.get_node("%Sides") as Label).visible)
+
 func test_fourth_authored_choice_is_reachable() -> void:
 	var panel: BattlePanel = load("res://scenes/panels/battle_panel.tscn").instantiate()
 	add_child_autofree(panel)

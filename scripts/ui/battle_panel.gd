@@ -36,7 +36,9 @@ func reword() -> void:
 func show_view(view: BattleView) -> void:
 	_handed = view
 	_decision = view.decision as DecisionView.Event
-	%Title.text = Words.say(session.kernel.names, "ui.battle.decision") if _decision == null else __words(_decision.title)
+	%Title.text = Words.say(session.kernel.names, "ui.battle.decision") if _decision == null else __title()
+	%Sides.text = "" if _decision == null else __words(_decision.sides)
+	%Sides.visible = %Sides.text != ""
 	%Summary.text = "" if _decision == null else __words(_decision.scene)
 	var path := GameArt.path(GameArt.BATTLE_EVENTS, "" if _decision == null else _decision.art_key)
 	%Illustration.texture = load(path) if path != "" else null
@@ -63,6 +65,11 @@ func __fit(pictured: bool) -> void:
 	var room: float = 0.0 if pictured else %Illustration.custom_minimum_size.y + $Panel/Body/Scroll/Content.get_theme_constant("separation")
 	$Panel.offset_top = (room - __height) / 2.0
 	$Panel.offset_bottom = -$Panel.offset_top
+
+## The question's title with the place it is asked from, so that two battles are told apart.
+func __title() -> String:
+	return __words(_decision.title) if Msg.is_blank(_decision.place) \
+		else Words.say(session.kernel.names, "ui.battle.question_at", {"place": _decision.place, "title": _decision.title})
 
 func __options() -> Array[DecisionView.Option]:
 	var none: Array[DecisionView.Option] = []

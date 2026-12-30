@@ -378,7 +378,8 @@ func _fill(rows: Array[MarchLoad]) -> void:
 				_carry = days
 				__say_way_towns(rows)
 				carry_changed.emit(days))
-		(row.get_node("Arrive") as Label).text = Words.say(session.kernel.names, "ui.map.days", {"n": carried.arrive})
+		(row.get_node("Arrive") as Label).text = Words.say(session.kernel.names, "ui.map.days", {"n": carried.arrive}) \
+			if carried.arrive != MarchForecast.NEVER else Words.text(session.kernel.names, carried.never)
 		# the load's days are its button; its supplies last them (MarchLoad.lasts)
 		(row.get_node("Stores") as Label).text = Words.say(session.kernel.names, "ui.map.supplies", {"units": UiPalette.format_int(carried.units)})
 		(row.get_node("Short") as Label).text = Words.say(session.kernel.names, "ui.map.runs_short", {"n": carried.short}) \

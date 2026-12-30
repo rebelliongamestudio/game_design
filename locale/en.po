@@ -156,6 +156,19 @@ msgstr "no longer under arms"
 msgid "army.group.reason.too_few"
 msgstr "too few regiments left"
 
+#. in place of a march's days (MarchForecast.NEVER), after " · " or alone in a row
+msgid "army.march.held"
+msgstr "held by its battle"
+
+msgid "army.march.held_why"
+msgstr "Held in battle: {regiments}. The march waits until the battle is over; to leave sooner, order a retreat."
+
+msgid "army.march.never"
+msgstr "does not get there"
+
+msgid "army.march.never_why"
+msgstr "This march does not get there: choose another end or another way."
+
 msgid "army.morale.short_rations"
 msgstr "on short rations"
 
@@ -1177,6 +1190,12 @@ msgstr "Your knights are bound by their honour: they will not strike an enemy wh
 
 msgid "battle.rite.refused.raise_self"
 msgstr "A commander raises others, never himself."
+
+msgid "battle.sides"
+msgstr "{items} against about {men} men of {kingdom}. {odds}"
+
+msgid "battle.sides.odds"
+msgstr "The odds are about {ours} for us to {theirs} for them."
 
 msgid "battle.small_force.chance.even"
 msgstr "An even chance"
@@ -3915,7 +3934,7 @@ msgid "council.template.event_c0_25u_open_cellars.any.0.text"
 msgstr "It takes one night. There are sacks in all eleven, and nobody in any of them. The sacks go up to the crown's stores, and a rider goes to every province to put its tables on the ration. Under the chapel trapdoor the sheaf had been planed off already, neatly, by somebody who knew that you were coming."
 
 msgid "council.template.event_c0_25u_open_stores.any.0.text"
-msgstr "Six hundred carts go down the river road, and the law rides ahead of them. It is taken in at every door, with thanks and some surprise. Nobody mentions the cellars. The sacks in them have stopped going down, Quill reports, and they have not started going up."
+msgstr "Six hundred carts go down the river road, and the law rides ahead of them. The grain is taken in at every door, with thanks and some surprise. Nobody mentions the cellars. The sacks in them have stopped going down, Quill reports, and they have not started going up."
 
 msgid "council.template.event_c0_26_answer_him.any.0.text"
 msgstr "You stand two steps below him, because he was there first. He asks his question and you answer it, and it takes the better part of an hour, and somebody lends you a cup of water. Nobody could say afterwards who had won. They could say that the king came."
@@ -13393,7 +13412,7 @@ msgid "data.chapter_choice.c0_38f.holiday.effects.2"
 msgstr "a holiday for the whole valley"
 
 msgid "data.chapter_choice.c0_38f.holiday.effects.3"
-msgstr "two thousand for a holiday"
+msgstr "a hundred carts for a holiday"
 
 msgid "data.chapter_choice.c0_38f.holiday.label"
 msgstr "Give the valley a day's holiday"
@@ -27308,6 +27327,9 @@ msgstr "The lines stand formed and no one has ridden out. You may send a champio
 msgid "ui.battle.parley.watching"
 msgstr "Click the map to go straight to the outcome."
 
+msgid "ui.battle.question_at"
+msgstr "{place}: {title}"
+
 msgid "ui.battle.riding"
 msgstr "A courier rides with: {order}."
 
@@ -29716,6 +29738,9 @@ msgstr "Ultra"
 
 msgid "ui.settings.unlimited"
 msgstr "Unlimited"
+
+msgid "ui.shell.battle_waits_behind"
+msgstr "The battle at {place} is waiting for your word. Close this page to give it."
 
 msgid "ui.shell.drafts_kept"
 msgstr "The war room's drafts are kept on the table."

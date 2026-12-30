@@ -205,6 +205,8 @@ func _ready() -> void:
 ## "council". The fact card lives in the left column, so it never competes
 ## for this slot (left = facts, right = people).
 var _right := ""
+## Whether the audience window waits behind the council's handle (put_talk_away).
+var __talk_away := false
 var _handle: Button
 ## The table between the map and the council column while it is open, design
 ## px — the scene's (the layout is edited in the editor).
@@ -217,6 +219,9 @@ var __column_open := false
 
 func _set_right(mode: String) -> void:
 	_right = mode
+	if __talk_away and mode == "council":
+		__talk_away = false
+		%AudienceLayer.visible = true
 	%DialoguePanel.visible = mode == "council"
 	_handle.visible = mode == ""
 	_layout()
@@ -343,6 +348,11 @@ func _lay_sheet() -> void:
 
 func enter_council() -> void:
 	_set_right("council")
+
+## The audience window away from the map, for a look at the field; the council's handle brings it back.
+func put_talk_away() -> void:
+	__talk_away = __talk_away or %AudienceLayer.visible
+	%AudienceLayer.visible = false
 
 func leave_council() -> void:
 	if _right == "council":
@@ -1209,6 +1219,7 @@ func _advance() -> void:
 	__clear_answers()
 	%EventPopup.visible = false
 	_fit_sheet()
+	__talk_away = false
 	if not %AudienceLayer.visible:
 		%AudienceLayer.visible = true
 		_lay_sheet()

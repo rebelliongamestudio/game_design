@@ -136,6 +136,18 @@ msgstr "已不在役"
 msgid "army.group.reason.too_few"
 msgstr "剩余军团过少"
 
+msgid "army.march.held"
+msgstr "战斗中，走不开"
+
+msgid "army.march.held_why"
+msgstr "战斗中，走不开：{regiments}。行军要等战斗结束；想早些脱身，就下令撤退。"
+
+msgid "army.march.never"
+msgstr "到不了"
+
+msgid "army.march.never_why"
+msgstr "这次行军到不了：换个终点，或换条路。"
+
 msgid "army.morale.short_rations"
 msgstr "口粮短缺"
 
@@ -1135,6 +1147,12 @@ msgstr "你的骑士恪守荣誉，不肯袭击尚未备战的敌人。"
 
 msgid "battle.rite.refused.raise_self"
 msgstr "统领只能册封别人，不能册封自己。"
+
+msgid "battle.sides"
+msgstr "{items}，对阵{kingdom}约 {men} 人。{odds}"
+
+msgid "battle.sides.odds"
+msgstr "我军与敌军的胜算约为 {ours} 比 {theirs}。"
 
 msgid "battle.small_force.chance.even"
 msgstr "成败各半"
@@ -13100,7 +13118,7 @@ msgid "data.chapter_choice.c0_38f.holiday.effects.2"
 msgstr "给整个河谷放的一天假"
 
 msgid "data.chapter_choice.c0_38f.holiday.effects.3"
-msgstr "一天假花掉两千"
+msgstr "一天假花掉一百车"
 
 msgid "data.chapter_choice.c0_38f.holiday.label"
 msgstr "给河谷放一天假"
@@ -26536,6 +26554,9 @@ msgstr "两军已列阵，尚无人出阵。你可派一名勇士出阵，向对
 msgid "ui.battle.parley.watching"
 msgstr "点击地图，直接看结果。"
 
+msgid "ui.battle.question_at"
+msgstr "{place}：{title}"
+
 msgid "ui.battle.riding"
 msgstr "信使正送去：{order}。"
 
@@ -28854,6 +28875,9 @@ msgstr "极高"
 
 msgid "ui.settings.unlimited"
 msgstr "不限"
+
+msgid "ui.shell.battle_waits_behind"
+msgstr "{place}的战斗正等着您决断。关掉这个页面就能看到。"
 
 msgid "ui.shell.drafts_kept"
 msgstr "军议厅的草案留在桌上。"

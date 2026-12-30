@@ -137,7 +137,7 @@ static func weigh_target(repo: DataRepository, state: GameState, host: String) -
 	var record := EnemyHost.of(state, host)
 	for c in _gather(repo, state, host):
 		if String(c["kind"]) == record.target_kind and String(c["id"]) == record.target_id:
-			c["distance_days"] = __days(repo, state, _anchor_of(repo, state, host), c)
+			c["distance_days"] = __days(repo, state, _anchor_of(repo, state, host), c, int(repo.bal("army_march_days_cap")))
 			c["score"] = __final(c, int(c["distance_days"]), EnemyHost.doctrine_of(repo, state, host),
 				_taken_by_others(repo, state, host), int(repo.bal("ai_target_overlap_permille")))
 			return c
@@ -187,7 +187,7 @@ static func _gather(repo: DataRepository, state: GameState, host_code: String) -
 
 ## Whole days for the anchor to march to a candidate's point, walked at most
 ## `max_days` (the supply reach + 1: further is no candidate, however far).
-static func __days(repo: DataRepository, state: GameState, anchor: String, c: Dictionary, max_days: int = -1) -> int:
+static func __days(repo: DataRepository, state: GameState, anchor: String, c: Dictionary, max_days: int) -> int:
 	if anchor == "":
 		return 0
 	var to := MapManors.target_point_m(repo, String(c["kind"]), String(c["id"]))

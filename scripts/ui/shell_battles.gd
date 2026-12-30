@@ -158,6 +158,9 @@ func __on_deployment() -> void:
 func __show_the_field(token: String, battle_id: int) -> void:
 	__looked_at = token
 	host.reign_screen().leave_council()
+	var stage := host.current_screen as ConversationScene
+	if stage != null:
+		stage.put_talk_away()
 	__look_at(battle_id)
 
 
@@ -228,6 +231,16 @@ func asked_kind() -> String:
 	if __put_off:
 		return ""
 	return String(host.session.kernel.query(&"pending_decision").get("kind", ""))
+
+
+## What an open page says of the battle's question behind it; Msg.ok() while none waits there.
+func waits_behind() -> Dictionary:
+	var pending: Dictionary = host.session.kernel.query(&"pending_decision")
+	if pending.is_empty() or __put_off or String(pending["token"]) == __reviewed:
+		return Msg.ok()
+	var place: Variant = host.session.kernel.battles.name_of(int(pending.get("battle_id", -1)))
+	return Msg.make("ui.shell.waits_behind_unnamed") if Msg.is_blank(place) \
+		else Msg.make("ui.shell.battle_waits_behind", {"place": place})
 
 
 func __battle_view() -> BattleView:

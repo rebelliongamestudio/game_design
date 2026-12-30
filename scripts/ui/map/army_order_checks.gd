@@ -91,6 +91,14 @@ static func danger_words(session: Session, codes: Array, curve: PackedVector2Arr
 	return "" if Msg.is_ok(said) else Words.text(session.kernel.names, said)
 
 
+## The confirm's sentence on a march that has no day of arrival (MarchForecast.NEVER), and what helps; "" for one that has.
+static func never_words(session: Session, codes: Array, loads: Array[MarchLoad]) -> String:
+	var units := session.kernel.units
+	if units.held_in_battle(codes).is_empty() and not loads.any(func(one: MarchLoad) -> bool: return one.arrive == MarchForecast.NEVER):
+		return ""
+	return Words.text(session.kernel.names, units.never_why(codes))
+
+
 ## The confirm's lines on the units of the selection that stay (who_goes): the houses' own together,
 ## named while they are few, then each other one with its reason.
 static func staying_words(session: Session, staying: Dictionary[String, Dictionary]) -> String:
@@ -121,8 +129,11 @@ static func __names(said: Dictionary, code: String) -> bool:
 
 
 ## The unit of `codes` that makes the least way in a day, "" for none: the days shown while a march of
-## several is aimed are its.
+## several is aimed are its. One its battle holds makes none.
 static func slowest(session: Session, codes: Array) -> String:
+	var held := session.kernel.units.held_in_battle(codes)
+	if not held.is_empty():
+		return held[0]
 	var out := ""
 	for code: String in codes:
 		if out == "" or session.kernel.units.day_march_m(code) \
