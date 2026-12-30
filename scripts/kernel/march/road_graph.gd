@@ -311,7 +311,7 @@ func route(tree: Dictionary, goal: int) -> Array:
 	return out
 
 
-func _kind_between(u: int, v: int) -> String:
+func kind_between(u: int, v: int) -> String:
 	var e := _edge_between(u, v)
 	return String(e[2]) if not e.is_empty() else "offroad"
 
