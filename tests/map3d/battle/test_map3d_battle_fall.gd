@@ -30,7 +30,7 @@ func _fallen(f: Dictionary) -> Dictionary:
 
 
 func test_each_falls_out_of_the_guard_he_was_struck_in_and_gets_up_into_it() -> void:
-	for against: String in ["charge infantry STANDBY", "raid_rear spearman STANDBY", "strike_flank archers STANDBY"]:
+	for against: String in ["charge infantry STANDBY", "raid_rear spearman STANDBY", "strike_flank archers DEFEND"]:
 		var words := against.split(" ")
 		var f := _field(words[0], ["cavalry"], [words[1]])
 		var foe: Map3DPiece = f.layer._build.pieces[f.def[0]]
@@ -70,10 +70,11 @@ func test_nobody_slides_or_jumps_and_nobody_gets_up_under_a_horse() -> void:
 					var throw: Map3DPiece.Throw = now.thrown
 					var moved := (now.at as Vector2).distance_to(was.at)
 					var told := "%s, slot %d at %.2f" % [tactic, slot, now.t]
-					if was.t > throw.at_s + throw.lasts_s and now.t < throw.fall.afoot_s:
+					if was.t > throw.at_s + throw.fall.air_s / throw.fall.pace and now.t < throw.fall.afoot_s:
 						assert_almost_eq(moved, 0.0, 0.001, told + ": on the ground he stays where he is")
 					elif was.t > throw.fall.afoot_s:
 						assert_lt(moved / man, 4.0 * (now.t - was.t), told + ": he walks")
+						assert_lt(absf(angle_difference(was.yaw, now.yaw)), 9.0 * (now.t - was.t), told + ": and turns no faster than a man")
 					if was.t > throw.fall.up_s:
 						assert_gt(now.near, 12.0, told + ": no horse where he gets up")
 				if not was.is_empty() and was.thrown != null and now.thrown == null:
@@ -175,6 +176,15 @@ func test_he_falls_from_the_knee_and_gets_off_it_to_walk_home() -> void:
 	assert_eq(group.figure.figure.brace, "", "he braces no more")
 	Map3DBattleBrace.step(foe, true, 1)
 	assert_true(String(group.figure.build.anims[0].assigned_animation).begins_with("BRACE_FALL_"), "and is left lying")
+
+
+## A block stirs as horse come at it: its men are struck in the guard they stand in all the same.
+func test_a_block_that_stirs_keeps_its_guard() -> void:
+	var foe: Map3DPiece = _field("charge", ["cavalry"], ["archers"]).layer._build.pieces.values().filter(
+		func(piece: Map3DPiece) -> bool: return piece.build.model == "archers")[0]
+	for action: String in ["GARRISON", "MARCH"]:
+		foe.clip.action = action
+		assert_eq(Map3DBattleFall.guard_of(foe, foe.battle.groups[0].figure), "defend", action + ": an archer holds his aim")
 
 
 func test_gunners_land_on_their_feet_as_before() -> void:

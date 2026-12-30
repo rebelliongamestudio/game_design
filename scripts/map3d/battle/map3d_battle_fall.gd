@@ -16,11 +16,16 @@ static func can(piece: Map3DPiece, child: Map3DPiece) -> bool:
 	return __clip(piece, child, Map3DSituations.fall(guard_of(piece, child), BACK)) != ""
 
 
-## The guard the man is in, one of Map3DSituations.GUARDS: down behind his spear, in the shield wall, or open.
+## The guard the man is in, one of Map3DSituations.GUARDS: on his knee, in the clip his arm defends in (the shield wall; an
+## archer's aim), or open.
 static func guard_of(piece: Map3DPiece, child: Map3DPiece) -> String:
 	if child.figure.brace in [Map3DSituations.BRACE_DOWN, Map3DSituations.BRACE_HELD]:
 		return "brace"
-	return "defend" if piece.clip.action == "DEFEND" else "standby"
+	var anim: AnimationPlayer = child.build.anims[0]
+	var action := piece.clip.action
+	if action == "MARCH":  # his block stirs as the horse come: he is struck in the guard it stands in
+		action = __row(piece, Map3DSituations.BATTLE_PREFIX + "garrison").action
+	return "defend" if Map3DAnimator.clip_named(anim, action) == Map3DAnimator.clip_named(anim, "DEFEND") else "standby"
 
 
 ## Which way a man who faces `facing` falls when a horse that rides along `by` strikes him: the way he has to be turned
@@ -69,13 +74,13 @@ static func begin(ctx: Map3DContext, cam: Map3DCameraView, struck: Map3DPiece, g
 		var size := horse.bounds_model.size * Map3DBattleGroups.scale_of(ctx, cam, horse.reference_height_m, horse.size)
 		for rider in each.riders:
 			clear = maxf(clear, Map3DBattleRide.past(rider, lies, home, size.x * 0.5 + LookTables.number("map3d_down_clear_m") * k, size.z * 0.5))
-	var up := Map3DPiece.Stand.new(throw.to, throw.yaw)
-	var walk_s := Map3DBattleWalk.paced_s(throw.to.distance_to(home), k, child.build.loop_s(), child.build.loop_m(),
-		LookTables.number("map3d_ride_gives_way_s"), LookTables.number("map3d_battle_pace_least_mps")) \
-		/ Map3DBattleWalk.walk_share(up, home, Map3DBattleGroups.home_yaw(struck, group), child.build.stand_deg)
+	var turns := __turns(throw, home, Map3DBattleGroups.home_yaw(struck, group), child.build.stand_deg, k)
+	fall.air_s = __length(struck, child, fall.falls) * LookTables.number("map3d_down_air_share")
+	fall.goes_s = throw.to.distance_to(home) / maxf(Map3DBattleWalk.pace(k, child.build.loop_s(), child.build.loop_m(),
+		LookTables.number("map3d_battle_pace_least_mps")), 0.001)
 	fall.pace = lerpf(1.0 - uneven, 1.0 + uneven, Map3DMarchLag.unit(key + "|pace"))
 	plan(fall, throw.at_s, clear, ride.ends, __length(struck, child, fall.falls), __length(struck, child, fall.rises),
-		__length(struck, child, fall.stands), walk_s, 0.6 * float(odd) + 0.4 * Map3DMarchLag.unit(key + "|late"))
+		__length(struck, child, fall.stands), turns.x + fall.goes_s + turns.y, 0.6 * float(odd) + 0.4 * Map3DMarchLag.unit(key + "|late"))
 	throw.fall = fall
 
 
@@ -111,22 +116,52 @@ static func step(ctx: Map3DContext, cam: Map3DCameraView, struck: Map3DPiece, gr
 		__play(struck, child, fall.stands, t - fall.risen_s, fall.pace * fall.hurry, speed)
 	if t < fall.afoot_s:
 		if not throw.down:
-			var share := minf((t - throw.at_s) / throw.lasts_s, 1.0)
+			var share := minf((t - throw.at_s) * fall.pace / fall.air_s, 1.0)
 			throw.down = share >= 1.0
+			var flown := Map3DBattleThrow.flown(minf((t - throw.at_s) / throw.lasts_s, 1.0))
 			# his body flies as any man's who is thrown; what his clip does of it by itself is taken off as the clip does it
-			fig.at = Map3DPiece.Stand.new(throw.from.lerp(throw.to + fall.carries, Map3DBattleThrow.flown(share)) - fall.carries * smoothstep(0.0, 1.0, share),
+			fig.at = Map3DPiece.Stand.new(throw.from.lerp(throw.to + fall.carries, flown) - fall.carries * smoothstep(0.0, 1.0, share),
 				lerp_angle(throw.from_yaw, throw.yaw, smoothstep(0.0, 1.0, share)))
-			Map3DBattleGroups.seat_thrown(ctx, cam, child, throw.to - throw.from, sin(PI * share) * LookTables.number("map3d_throw_hop_h"), 0.0)
+			Map3DBattleGroups.seat_thrown(ctx, cam, child, throw.to - throw.from, 4.0 * share * (1.0 - share) * LookTables.number("map3d_down_hop_h"), 0.0)
 		return
-	var home := Map3DBattleGroups.stand_xz(ctx, struck, group)
-	fig.at = Map3DBattleWalk.eased(throw.to, throw.yaw, home, Map3DBattleGroups.home_yaw(struck, group),
-		(t - fall.afoot_s) / (fall.home_s - fall.afoot_s), child.build.stand_deg)
-	var up := Map3DPiece.Stand.new(throw.to, throw.yaw)
-	var walks_s := (fall.home_s - fall.afoot_s) * Map3DBattleWalk.walk_share(up, home, Map3DBattleGroups.home_yaw(struck, group), child.build.stand_deg)
 	var k := Map3DBattleGroups.scale_of(ctx, cam, child.build.reference_height_m, child.build.size)
-	__play(struck, child, Map3DSituations.FIGURE_STEPPING, 0.0,
-		throw.to.distance_to(home) / maxf(walks_s, 0.001) / k * child.build.loop_s() / maxf(child.build.loop_m(), 0.001), speed)
+	fig.at = walk(throw, (t - fall.afoot_s) / (fall.home_s - fall.afoot_s), Map3DBattleGroups.stand_xz(ctx, struck, group),
+		Map3DBattleGroups.home_yaw(struck, group), child.build.stand_deg, k)
+	var least := LookTables.number("map3d_battle_pace_least_mps")
+	var own := Map3DBattleWalk.pace(k, child.build.loop_s(), child.build.loop_m())
+	__play(struck, child, Map3DSituations.FIGURE_STEPPING, 0.0, fall.hurry * maxf(1.0, least / maxf(own, 0.001)), speed)
 	Map3DBattleGroups.seat_thrown(ctx, cam, child, Vector2.ZERO, 0.0, 0.0)
+
+
+## Where he is at `share` 0..1 of his way from where he got up to `home`, where he faces `yaw`: he turns into the way,
+## walks it and turns to his front; one who has only a step to go takes it as he turns.
+static func walk(throw: Map3DPiece.Throw, share: float, home: Vector2, yaw: float, stand_deg: float, k: float) -> Map3DPiece.Stand:
+	var turns := __turns(throw, home, yaw, stand_deg, k)
+	var goes_s := throw.fall.goes_s
+	var at_s := clampf(share, 0.0, 1.0) * (turns.x + goes_s + turns.y)
+	if share >= 1.0:
+		return Map3DPiece.Stand.new(home, yaw)
+	if __steps(throw, home, k):
+		return Map3DPiece.Stand.new(throw.to.lerp(home, share), lerp_angle(throw.yaw, yaw, share))
+	var way := Map3DUnits.facing_yaw(home - throw.to, stand_deg)
+	if at_s < turns.x:
+		return Map3DPiece.Stand.new(throw.to, lerp_angle(throw.yaw, way, at_s / turns.x))
+	if at_s < turns.x + goes_s:
+		return Map3DPiece.Stand.new(throw.to.lerp(home, (at_s - turns.x) / goes_s), way)
+	return Map3DPiece.Stand.new(home, lerp_angle(way, yaw, (at_s - turns.x - goes_s) / maxf(turns.y, 0.001)))
+
+
+## The seconds he turns before he walks home, and there.
+static func __turns(throw: Map3DPiece.Throw, home: Vector2, yaw: float, stand_deg: float, k: float) -> Vector2:
+	var half_s := LookTables.number("map3d_down_turn_s")
+	if __steps(throw, home, k):
+		return Vector2(absf(angle_difference(throw.yaw, yaw)) / PI * half_s, 0.0)
+	var way := Map3DUnits.facing_yaw(home - throw.to, stand_deg)
+	return Vector2(absf(angle_difference(throw.yaw, way)), absf(angle_difference(way, yaw))) / PI * half_s
+
+
+static func __steps(throw: Map3DPiece.Throw, home: Vector2, k: float) -> bool:
+	return throw.to.distance_to(home) < LookTables.number("map3d_down_step_m") * k
 
 
 ## The man is his block's again: he takes up what it does.

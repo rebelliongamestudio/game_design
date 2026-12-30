@@ -73,3 +73,7 @@ rise_defend_back,all,DEFEND_RISE_BACK,100,0.0,"and gets up from there into the s
 rise_defend_side,all,DEFEND_RISE_SIDE,100,0.0,"and gets up from there into the shield wall: it begins on the pose the fall ends in"
 rise_brace_back,all,BRACE_RISE_BACK,100,0.0,"and gets up from there into the knee: it begins on the pose the fall ends in"
 rise_brace_side,all,BRACE_RISE_SIDE,100,0.0,"and gets up from there into the knee: it begins on the pose the fall ends in"
+brace_up,infantry,CROUCH_OUT,100,0.15,"he has gone down on his knee on guard: he gets up from it"
+brace_up,heavy_infantry,CROUCH_OUT,100,0.15,"as the infantry's"
+brace_up,militia,CROUCH_OUT,100,0.15,"as the infantry's"
+brace_up,axemen,CROUCH_OUT,100,0.15,"as the infantry's"
