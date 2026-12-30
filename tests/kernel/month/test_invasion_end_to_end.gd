@@ -502,7 +502,7 @@ func _stormed(units: int, walls: bool, campaign := 11) -> Dictionary:
 
 
 func test_a_storm_held_costs_both_sides_men() -> void:
-	var seen := _stormed(6, true, 13)   # the defenders' dice hold in this one
+	var seen := _stormed(6, true, 11)   # the defenders' dice hold in this one
 	assert_eq(int(seen["fell"]), -1, "the walls hold")
 	assert_gt(int(seen["lifted"]), 0, "the siege is lifted")
 

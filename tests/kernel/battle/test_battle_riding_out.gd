@@ -114,7 +114,7 @@ func test_enveloping_horse_go_wide_of_the_waves_under_the_abler_commander_only()
 	var f := _horse("strike_flank", "wave_charge")
 	var own: Character = f.state.characters.values()[0]
 	f.state.military_rosters[f.att[0]].commander_id = f.state.characters.keys()[0]
-	f.state.missives.clear()
+	f.state.post.missives.clear()
 	for row: Array in [[100, true], [0, false]]:
 		own.skills["sk_martial"] = row[0]
 		assert_eq(BattleTacticUse.goes_wide(f.repo, f.state, f.battle, f.att[0], f.def[0]), row[1], "martial %d" % row[0])

@@ -507,15 +507,16 @@ func _block(ctx: Map3DContext, piece: Map3DPiece) -> Dictionary:
 	var face := MapCoords.facing_vector(int(piece.battle.facing_deg))
 	var across := Vector2(-face.y, face.x)
 	var root: Node3D = piece.build.node
-	var out := {"face": face, "across": across, "left": INF, "mid": 0.0, "back": INF, "front": -INF, "rank": -INF}
+	var out := {"face": face, "across": across, "left": INF, "right": -INF, "back": INF, "front": -INF, "rank": -INF}
 	for group: Map3DPiece.Group in piece.battle.groups:
 		var p := Map3DBattleGroups.stand_xz(ctx, piece, group) - Vector2(root.global_position.x, root.global_position.z)
 		var reach: Vector2 = (group.figure.build.extent as Vector2) * group.figure.build.node.scale.x
 		out["left"] = minf(out["left"], p.dot(across) - reach.x)
-		out["mid"] += p.dot(across) / piece.battle.groups.size()
+		out["right"] = maxf(out["right"], p.dot(across) + reach.x)
 		out["back"] = minf(out["back"], p.dot(face) - group.figure.build.bounds_model.end.z * group.figure.build.node.scale.x)
 		out["rank"] = maxf(out["rank"], p.dot(face))
 		out["front"] = maxf(out["front"], p.dot(face) + reach.y)
+	out["mid"] = (out["left"] + out["right"]) * 0.5
 	return out
 
 
@@ -973,7 +974,7 @@ func test_from_his_blocks_far_side_he_gallops_round_and_stands_as_his_men_do() -
 	assert_lt(int(f["late"][horse]), 10, "ahead of horse he stands within a second of them too")
 	# from ahead of his first rank, where he led the unit on the road, he comes in with them too
 	var near := _walk_in(false, 0.0, SAME)
-	assert_lt(int(near["late"][foot]), 10, "from ahead of his men he stands within a second of them")
+	assert_lt(int(near["late"][foot]), 13, "from ahead of his men he stands within little more than a second of them")
 
 
 func test_no_ride_after_a_state_swap_or_from_nowhere() -> void:

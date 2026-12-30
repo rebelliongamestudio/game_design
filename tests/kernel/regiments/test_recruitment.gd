@@ -401,14 +401,14 @@ func test_all_arms_reserve_living_headroom_before_payment() -> void:
 		request.source_province = province
 		request.assembly_town = town
 		# A stationary fixture permits the same contract test for naval crews.
-		var code := _ready_unit(900)
+		var code := _ready_unit(1100)
 		assert_false(code.is_empty())
 		if code.is_empty(): continue
 		var req := _reinforcement(code, 101)
 		var before := SaveLoad.state_hash(state)
 		var refused: Dictionary = RecruitmentSystem.recruit(repo, state, req).error
 		assert_eq(Msg.key_of(refused), "order.refused.army_capacity_full", arm)
-		assert_eq(int(refused["params"]["cap"]), 1000, arm)
+		assert_eq(int(refused["params"]["cap"]), 1200, arm)
 		assert_eq(SaveLoad.state_hash(state), before)
 		req.total = 100
 		var gold := int(state.metrics.treasury)
@@ -425,12 +425,12 @@ func test_all_arms_reserve_living_headroom_before_payment() -> void:
 		assert_eq(SaveLoad.state_hash(state), before)
 
 func test_new_overcap_request_refuses_with_limit_before_debit() -> void:
-	for total: int in [1001, 2500]:
+	for total: int in [1201, 2500]:
 		request.total = total
 		var before := SaveLoad.state_hash(state)
 		var refused: Dictionary = RecruitmentSystem.recruit(repo, state, request).error
 		assert_eq(Msg.key_of(refused), "order.refused.army_capacity_full")
-		assert_eq(int(refused["params"]["cap"]), 1000)
+		assert_eq(int(refused["params"]["cap"]), 1200)
 		assert_eq(SaveLoad.state_hash(state), before)
 
 func test_pending_new_unit_survives_real_save_load_and_migration() -> void:

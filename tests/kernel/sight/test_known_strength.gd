@@ -31,24 +31,24 @@ func _battle(men: int) -> Battle:
 
 
 func test_a_foes_strength_is_the_estimate_in_quarters() -> void:
-	var battle := _battle(1000)
+	var battle := _battle(1200)
 	var by_estimate := {}
 	var seen := {}
-	var before := 1000
-	for men: int in [1000, 990, 940, 880, 860, 700, 640, 610, 500, 380, 360, 300, 130, 40, 1]:
+	var before := 1200
+	for men: int in [1200, 1190, 1130, 1050, 1030, 840, 770, 730, 600, 460, 430, 360, 160, 50, 1]:
 		Personnel.move(repo, state, foe, "fit", "dead", before - men)
 		before = men
 		var known := KnownStrength.of(repo, state, battle, foe)
 		var about := Sight.about(repo, men, int(repo.bal("player_sight_estimate_quality")), 0)
 		assert_true(known.estimate)
-		assert_eq(known.men % 250, 0, "%d men: whole quarters of a full unit" % men)
+		assert_eq(known.men % 300, 0, "%d men: whole quarters of a full unit" % men)
 		assert_gt(known.men, 0, "a foe that stands is never shown as gone")
-		assert_almost_eq(known.men, maxi(about, 250), 125, "%d men, reckoned %d" % [men, about])
+		assert_almost_eq(known.men, maxi(about, 300), 150, "%d men, reckoned %d" % [men, about])
 		assert_eq(by_estimate.get_or_add(about, known.men), known.men, "two strengths the seers cannot tell apart look the same")
-		assert_eq(known.brought, 1000)
+		assert_eq(known.brought, 1200)
 		assert_false(known.shaken, "the crown does not know a foe's heart")
 		seen[known.men] = Map3DBlock.figures(known.men)
-	assert_eq(seen, {1000: 10, 750: 8, 500: 5, 250: 3}, "his block falls by the quarter, as his bar does")
+	assert_eq(seen, {1200: 12, 900: 9, 600: 6, 300: 3}, "his block falls by the quarter, as his bar does")
 
 
 ## The crown's own unit in a battle is known to the man, the king however far.

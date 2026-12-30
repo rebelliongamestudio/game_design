@@ -141,18 +141,6 @@ static func __pass(rider: Map3DPiece.Rider, to: Map3DPiece.Ride, until: float, r
 	return best
 
 
-## Riders whose men are no longer in the block, lost as a day ended, are out of the ride.
-static func drop_lost(piece: Map3DPiece) -> void:
-	var men := piece.battle.groups.map(func(group: Map3DPiece.Group) -> Map3DPiece: return group.figure)
-	var ride := piece.battle.ride
-	if ride.riders.size() == men.size() and ride.riders.all(func(rider: Map3DPiece.Rider) -> bool: return rider.man in men):
-		return
-	for rider in ride.riders:
-		if not rider.man in men:
-			rider.man.figure.rider = null
-	ride.riders.assign(ride.riders.filter(func(rider: Map3DPiece.Rider) -> bool: return rider.man in men))
-
-
 ## Tells the blows of `ride` that have landed by its second, each once, by the slot the man has now in `foe`'s block.
 static func strike(ride: Map3DPiece.Ride, foe: Map3DPiece) -> void:
 	while not ride.touches.is_empty() and ride.t >= ride.touches[0].at_s:

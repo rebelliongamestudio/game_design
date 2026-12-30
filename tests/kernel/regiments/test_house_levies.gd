@@ -4,6 +4,7 @@ extends GutTest
 
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
+const Personnel := preload("res://tests/kernel/personnel_helpers.gd")
 
 var data: DataRepository
 var s: GameState
@@ -615,6 +616,7 @@ func _foes_at(at: Vector2i, weakest: bool) -> Array:
 			if c != least:
 				s.foes.erase(c)
 		codes = [least]
+		Personnel.replace(data, s, least, 200)   # a few of its riders: any two of the house's regiments are a match
 	for c: String in codes:
 		Regiment.edit_of(s, c).x_m = at.x
 		Regiment.edit_of(s, c).y_m = at.y

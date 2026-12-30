@@ -34,7 +34,7 @@ static func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, p
 		var t := (share + today - ride.day) * day_s
 		ride.t = t - day_s if game.settling() and t > ride.t + day_s / 2.0 else t
 		if ride.clash:
-			Map3DBattleClash.drop_lost(piece)
+			__drop_lost(piece)
 			var foe: Map3DPiece = pieces.get(ride.foe)
 			if ride.riders.is_empty() or not __stands(foe):
 				__end(piece, pieces)
@@ -93,6 +93,18 @@ static func drawn_out(battle: Battle, riding: Dictionary[String, BattleTacticUse
 ## Whether `code` and the foe it rides at ride at each other.
 static func meet(riding: Dictionary[String, BattleTacticUse.RideOut], code: String) -> bool:
 	return riding[code].clash and riding.has(riding[code].foe) and riding[riding[code].foe].foe == code
+
+
+## Riders whose men are no longer in the block, lost as a day ended, are out of the ride.
+static func __drop_lost(piece: Map3DPiece) -> void:
+	var men := piece.battle.groups.map(func(group: Map3DPiece.Group) -> Map3DPiece: return group.figure)
+	var ride := piece.battle.ride
+	if ride.riders.size() == men.size() and ride.riders.all(func(rider: Map3DPiece.Rider) -> bool: return rider.man in men):
+		return
+	for rider in ride.riders:
+		if not rider.man in men:
+			rider.man.figure.rider = null
+	ride.riders.assign(ride.riders.filter(func(rider: Map3DPiece.Rider) -> bool: return rider.man in men))
 
 
 static func __end(piece: Map3DPiece, pieces: Dictionary) -> void:
