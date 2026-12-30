@@ -237,7 +237,7 @@ func test_a_strand_opens_its_links_card() -> void:
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(session.kernel.data, String(c)):
-			session.fixture(func(st: GameState) -> void: st.march.set_line(c, SupplyLines.new_record(
+			session.fixture(func(st: GameState) -> void: st.march.set_line(c, SupplyLines._new_record(
 				TownStores.realm_towns(session.kernel.data, session.kernel.state)[0], 1000, 1)))
 			session.fixture(func(s: GameState) -> void: s.march.line_to_write(c).state = SupplyLines.FLOWING)
 			break

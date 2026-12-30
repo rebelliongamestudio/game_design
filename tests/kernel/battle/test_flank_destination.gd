@@ -155,8 +155,8 @@ func test_hand_derived_route_chooses_reachable_side_and_rejects_severed_ground()
 	slopes.fill(0)
 	# Target (1000,1000), facing west: first side is north (1000,900).
 	# Block that endpoint. South is reachable by two 100+500 metre legs.
-	slopes[9 * 20 + 10] = MarchPath.WATER
-	MarchPath.use(repo, MarchPath.build(repo, 20, 20, 100, slopes))
+	slopes[9 * 20 + 10] = MarchPath._WATER
+	MarchPath._use(repo, MarchPath._build(repo, 20, 20, 100, slopes))
 	var known := UnitTask.Foe.new(Vector2i(1000, 1000), 180)
 	var path := BattleTaskSystem.flank_route(repo, Vector2i(500, 1000), known)
 	assert_false(path.is_empty())
@@ -165,8 +165,8 @@ func test_hand_derived_route_chooses_reachable_side_and_rejects_severed_ground()
 		assert_eq(int(MarchRoute.length_from(Vector2i(500, 1000), path)), 600)
 	# Neither side is on the recipient's connected land component.
 	for y: int in 20:
-		slopes[y * 20 + 7] = MarchPath.WATER
-	MarchPath.use(repo, MarchPath.build(repo, 20, 20, 100, slopes))
+		slopes[y * 20 + 7] = MarchPath._WATER
+	MarchPath._use(repo, MarchPath._build(repo, 20, 20, 100, slopes))
 	assert_eq(BattleTaskSystem.flank_route(repo, Vector2i(500, 1000), known), [])
 
 

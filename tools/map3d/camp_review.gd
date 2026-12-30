@@ -213,7 +213,7 @@ func _stage(shot: Dictionary) -> void:
 		e.camp_state = Regiment.Camp.new()
 		st.march.abandoned_camps = [] as Array[AbandonedCamp]
 		if shot.doing == "empty":
-			AbandonedCamps.leave(st, site)
+			AbandonedCamps._leave(st, site)
 			return
 		var works: bool = shot.doing in ["building", "packing"]
 		e.camp_state.phase = shot.doing if works else CampSystem.CAMPED
@@ -256,7 +256,7 @@ func _spot(ctx: Map3DContext, kind: String) -> Vector2:
 			spots.append(origin + Vector2(x, y) * 1.5)
 	spots.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_squared_to(origin) < b.distance_squared_to(origin))
 	for at in spots:
-		if not MapEconomy.contains_land(repo, at) or CampSystem.too_steep(repo, MapCoords.pack_to_metres(repo, at)) \
+		if not MapEconomy.contains_land(repo, at) or CampSystem._too_steep(repo, MapCoords.pack_to_metres(repo, at)) \
 				or repo.burgs.values().any(func(burg: Burg) -> bool: return at.distance_to(burg.at) < 7.0) \
 				or others.any(func(other: Vector2) -> bool: return at.distance_to(other) < 8.0):
 			continue

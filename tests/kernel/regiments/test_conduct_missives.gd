@@ -14,7 +14,7 @@ func before_each() -> void:
 	state = SuiteData.campaign(repo, 11)
 	for t in range(0, 12):
 		state.tick = t
-		if Forage.season_permille(repo, state) == 1000:
+		if Forage._season_permille(repo, state) == 1000:
 			break
 	state.day = 1
 	state.forage_stripped.clear()

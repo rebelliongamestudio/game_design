@@ -198,7 +198,7 @@ func test_a_passer_by_goes_round_a_standing_unit() -> void:
 		arrived = _day(s).has(r)
 		assert_gte(_dist(_at(s, r), _at(s, q)), float(d), "clear of the standing unit at every day's end")
 		var e := _entry(s, r)
-		if e.march.holds("route_m") and (StateRecord.from_pairs(e.march.route_m) as Array).has(o + Vector2i(10000, MarchClearance.r8(d))):
+		if e.march.holds("route_m") and (StateRecord.from_pairs(e.march.route_m) as Array).has(o + Vector2i(10000, MarchClearance._r8(d))):
 			seen_corner = true
 		if arrived:
 			break
@@ -241,7 +241,7 @@ func _shut_grid() -> void:
 	bytes.resize(200 * 200)
 	bytes.fill(150)
 	repo.balance["army_march_grid_px"] = 4
-	MarchPath.use(repo, MarchPath.build(repo, 200, 200, 250, bytes))
+	MarchPath._use(repo, MarchPath._build(repo, 200, 200, 250, bytes))
 
 
 func test_a_column_goes_through_a_friend_in_camp_where_there_is_no_way_round() -> void:
@@ -527,7 +527,7 @@ func test_the_days_path_carries_the_corners_a_detour_splices_in() -> void:
 	_stand(s, ids[1], o)
 	_march(s, ids[1], o + Vector2i(20000, 0))
 	var path := ArmyMarch._day_path_of(repo, s, ids[1], MarchGround.of(repo, s))
-	assert_true(path.has(o + Vector2i(10000, MarchClearance.r8(d))), "the piece walks the unit's far corner, not through it")
+	assert_true(path.has(o + Vector2i(10000, MarchClearance._r8(d))), "the piece walks the unit's far corner, not through it")
 	assert_eq(path[path.size() - 1], ArmyMarch._march_ahead(repo, s, ids[1],
 		s.regiments[ids[1]].clone(), MarchGround.of(repo, s)).at)
 
@@ -851,7 +851,7 @@ func test_a_detour_then_an_enemy_halt_keeps_the_drawn_corners() -> void:
 	_foe(s, f, o + Vector2i(24000, 0))
 	_march(s, ids[1], o + Vector2i(35000, 0))
 	var path := ArmyMarch._day_path_of(repo, s, ids[1], MarchGround.of(repo, s))
-	assert_true(path.has(o + Vector2i(10000, MarchClearance.r8(_d(ids[0], ids[1])))),
+	assert_true(path.has(o + Vector2i(10000, MarchClearance._r8(_d(ids[0], ids[1])))),
 		"halting after a detour preserves the corner around the standing friendly unit")
 	var copy: Regiment = s.regiments[ids[1]].clone()
 	assert_eq(path.back(), ArmyMarch._march_ahead(repo, s, ids[1], copy, MarchGround.of(repo, s)).at)

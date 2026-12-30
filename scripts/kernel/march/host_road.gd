@@ -85,7 +85,7 @@ static func lead_of(repo: DataRepository, state: GameState, host: String) -> Str
 	return best
 
 
-## The crown's regiments that can cut a host's road, the mirror of SupplyLines.hostiles: every land unit with men fit
+## The crown's regiments that can cut a host's road, the mirror of SupplyLines._hostiles: every land unit with men fit
 ## to fight, but no town's militia, no captive, and none of those a host shuts up in a town.
 static func blockers(repo: DataRepository, state: GameState) -> SupplyLines.Foes:
 	var out := SupplyLines.Foes.new()
@@ -152,7 +152,7 @@ static func __leg(repo: DataRepository, state: GameState, from: Vector2, to: Vec
 	if not kept.has(key):
 		if kept.size() > 32:
 			kept.clear()
-		kept[key] = SupplyLines.road_from_px(repo, from, to)
+		kept[key] = SupplyLines._road_from_px(repo, from, to)
 	return kept[key]
 
 

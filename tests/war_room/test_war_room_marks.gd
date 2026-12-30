@@ -230,7 +230,7 @@ func test_resting_on_a_piece_reads_the_piece_not_the_ground() -> void:
 func test_a_flowing_supply_line_is_laid_and_follows_its_piece() -> void:
 	var p := _first_land_piece_anywhere()
 	var code := String(p["code"])
-	state.march.set_line(code, SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
+	state.march.set_line(code, SupplyLines._new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
 	state.march.line_to_write(code).state = SupplyLines.FLOWING
 	view.lay_sheet(int(p["sheet"]))
 	await wait_process_frames(2)
@@ -252,7 +252,7 @@ func test_a_flowing_supply_line_is_laid_and_follows_its_piece() -> void:
 func test_a_broken_supply_line_is_laid_dark_dashed() -> void:
 	var p := _first_land_piece_anywhere()
 	var code := String(p["code"])
-	state.march.set_line(code, SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
+	state.march.set_line(code, SupplyLines._new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
 	state.march.line_to_write(code).state = SupplyLines.FRONT
 	view.lay_sheet(int(p["sheet"]))
 	await wait_process_frames(2)

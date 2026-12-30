@@ -15,7 +15,7 @@ extends RefCounted
 ## Weather is not in the cost: the route is chosen once, on the static
 ## network; the weather changes the pace along it day by day.
 
-const RIVER := "river"
+const __RIVER := "river"
 ## The kinds of a stretch off the network: across country, or over open water.
 const ACROSS := ["offroad", "sea"]
 
@@ -23,10 +23,11 @@ var nodes: Array[Vector2i] = []
 var edges: Array = []
 
 
+## The roads and trails as drawn: for trade and the war economy.
 static func of_pack(repo: DataRepository) -> RoadGraph:
 	var kept := repo.derived_cache.bucket(&"road_graph")
 	if not kept.has("roads"):
-		kept["roads"] = build(repo, repo.routes)
+		kept["roads"] = _build(repo, repo.routes)
 	return kept["roads"]
 
 
@@ -36,11 +37,11 @@ static func courier_of_pack(repo: DataRepository) -> RoadGraph:
 	var kept := repo.derived_cache.bucket(&"road_graph")
 	var key := "courier:%d:%d" % [int(repo.bal("army_max_slope")), int(repo.bal("army_march_grid_px"))]
 	if not kept.has(key):
-		kept[key] = build(repo, repo.routes, repo.rivers, MarchPath.of_pack(repo, true))
+		kept[key] = _build(repo, repo.routes, repo.rivers, MarchPath.of_pack(repo, true))
 	return kept[key]
 
 
-static func build(repo: DataRepository, routes: Dictionary, rivers: Dictionary = {},
+static func _build(repo: DataRepository, routes: Dictionary, rivers: Dictionary = {},
 		grid: MarchPath = null) -> RoadGraph:
 	var g := new()
 	var snap := maxf(repo.bal("courier_graph_snap_px"), 0.001)
@@ -56,7 +57,7 @@ static func build(repo: DataRepository, routes: Dictionary, rivers: Dictionary =
 	var river_codes := rivers.keys()
 	river_codes.sort()
 	for code in river_codes:
-		g._add_line(repo, index, snap, (rivers[code] as Dictionary)["polyline"], RIVER, grid)
+		g._add_line(repo, index, snap, (rivers[code] as Dictionary)["polyline"], __RIVER, grid)
 	return g
 
 
@@ -76,6 +77,7 @@ func _add_line(repo: DataRepository, index: Dictionary, snap: float, polyline: P
 		prev = id
 
 
+## The pace on a stretch of `kind`, per mille of the road's.
 static func factor_permille(repo: DataRepository, kind: String) -> int:
 	return maxi(1, int(repo.road_speed.get(kind, 1000)))
 
@@ -85,6 +87,7 @@ static func tier_permille(repo: DataRepository, at_m: Vector2) -> int:
 	return tier_of_cell(repo, MapEconomy.cell_at(repo, MapCoords.metres_to_pack(repo, Vector2i(at_m))))
 
 
+## The pace at a cell's height, per mille of the plains'; 1000 off the land.
 static func tier_of_cell(repo: DataRepository, cell: int) -> int:
 	if not repo.cells.has(cell):
 		return 1000
@@ -121,7 +124,7 @@ func _link(repo: DataRepository, a: int, b: int, kind: String, grid: MarchPath =
 		if not grid.clear(nodes[a], nodes[b], [ca, cb]):
 			var corners := grid.road(nodes[a], nodes[b])
 			if corners.size() > 1:   # one corner back: no way round, the drawn edge stays
-				via = _pieces(repo, grid, nodes[a], corners)
+				via = __pieces(repo, grid, nodes[a], corners)
 				length = 0
 				cost = 0
 				var at := nodes[a]
@@ -129,30 +132,30 @@ func _link(repo: DataRepository, a: int, b: int, kind: String, grid: MarchPath =
 					var to := Vector2i(int(q[0]), int(q[1]))
 					var len_i := int(round(Vector2(at).distance_to(Vector2(to))))
 					length += len_i
-					cost += _stretch_cost(repo, String(q[2]), at, to, len_i)
+					cost += __stretch_cost(repo, String(q[2]), at, to, len_i)
 					at = to
 	for e: Array in edges[a]:
 		if int(e[0]) == b:
 			if cost < int(e[3]):
-				_set_edge(e, length, kind, cost, via)
+				__set_edge(e, length, kind, cost, via)
 				for f: Array in edges[b]:
 					if int(f[0]) == a:
-						_set_edge(f, length, kind, cost, _reversed(nodes[a], via))
+						__set_edge(f, length, kind, cost, __reversed(nodes[a], via))
 			return
 	edges[a].append([b, length, kind, cost, via])
-	edges[b].append([a, length, kind, cost, _reversed(nodes[a], via)])
+	edges[b].append([a, length, kind, cost, __reversed(nodes[a], via)])
 
 
 ## A stretch's cost units: its need (kind pace x the tier where it starts, none
 ## on water) in clear-road metres x 1000.
-static func _stretch_cost(repo: DataRepository, kind: String, from: Vector2i, to: Vector2i, length: int) -> int:
+static func __stretch_cost(repo: DataRepository, kind: String, from: Vector2i, to: Vector2i, length: int) -> int:
 	var tier := 1000 if kind == "sea" else tier_permille(repo, (Vector2(from) + Vector2(to)) * 0.5)
 	return stretch_need(length, factor_permille(repo, kind) * tier * 1000) * 1000
 
 
 ## The same way walked from its far end: the points before each end, each
 ## carrying the kind of the stretch it now closes.
-static func _reversed(start: Vector2i, via: Array) -> Array:
+static func __reversed(start: Vector2i, via: Array) -> Array:
 	var out: Array = []
 	for i in range(via.size() - 1, -1, -1):
 		var p: Vector2i = start if i == 0 else Vector2i(int(via[i - 1][0]), int(via[i - 1][1]))
@@ -160,14 +163,14 @@ static func _reversed(start: Vector2i, via: Array) -> Array:
 	return out
 
 
-static func _set_edge(e: Array, length: int, kind: String, cost: int, via: Array) -> void:
+static func __set_edge(e: Array, length: int, kind: String, cost: int, via: Array) -> void:
 	e[1] = length
 	e[2] = kind
 	e[3] = cost
 	e[4] = via
 
 
-static func leg_kind(repo: DataRepository, a: Vector2i, b: Vector2i) -> String:
+static func _leg_kind(repo: DataRepository, a: Vector2i, b: Vector2i) -> String:
 	var step := maxf(repo.bal("courier_sea_sample_km") * 1000.0, 1.0)
 	var length := Vector2(a).distance_to(Vector2(b))
 	for i in range(1, int(length / step) + 1):
@@ -182,17 +185,17 @@ static func leg_kind(repo: DataRepository, a: Vector2i, b: Vector2i) -> String:
 ## land "offroad". No grid: one straight leg, "sea" when sampled off the land.
 static func across(repo: DataRepository, grid: MarchPath, a: Vector2i, b: Vector2i) -> Array:
 	if grid == null:
-		return [[b.x, b.y, leg_kind(repo, a, b)]]
-	return _pieces(repo, grid, a, grid.road(a, b))
+		return [[b.x, b.y, _leg_kind(repo, a, b)]]
+	return __pieces(repo, grid, a, grid.road(a, b))
 
 
 ## `corners` (the road after `from`) as stretches, each straight piece cut
 ## where it enters or leaves water.
-static func _pieces(_repo: DataRepository, grid: MarchPath, from: Vector2i, corners: Array) -> Array:
+static func __pieces(_repo: DataRepository, grid: MarchPath, from: Vector2i, corners: Array) -> Array:
 	var out: Array = []
 	var at := from
 	for c: Vector2i in corners:
-		for run: Array in grid.water_runs(at, c):
+		for run: Array in grid._water_runs(at, c):
 			var p: Vector2i = run[0]
 			out.append([p.x, p.y, "sea" if bool(run[1]) else "offroad"])
 		at = c
@@ -206,16 +209,16 @@ static func _pieces(_repo: DataRepository, grid: MarchPath, from: Vector2i, corn
 func nearest(at_m: Vector2i, reached: Array = []) -> int:
 	if _squares.is_empty():
 		for id in nodes.size():
-			var square := _square_of(nodes[id])
+			var square := __square_of(nodes[id])
 			_squares.get_or_add(square, []).append(id)
 			_extent = Rect2i(square, Vector2i.ONE) if id == 0 else _extent.merge(Rect2i(square, Vector2i.ONE))
 	var best := -1
 	var best_d := INF
-	var here := _square_of(at_m)
+	var here := __square_of(at_m)
 	var last := maxi(maxi(here.x - _extent.position.x, _extent.end.x - 1 - here.x),
 		maxi(here.y - _extent.position.y, _extent.end.y - 1 - here.y))
 	for ring in range(0, last + 1):
-		var clear_m := float(ring - 1) * SQUARE_M   # no node of this ring stands nearer than this
+		var clear_m := float(ring - 1) * __SQUARE_M   # no node of this ring stands nearer than this
 		if best >= 0 and clear_m > 0.0 and clear_m * clear_m > best_d * 1.001:   # the margin: Vector2 rounds
 			break
 		for y in range(maxi(here.y - ring, _extent.position.y), mini(here.y + ring, _extent.end.y - 1) + 1):
@@ -231,13 +234,13 @@ func nearest(at_m: Vector2i, reached: Array = []) -> int:
 	return best
 
 
-const SQUARE_M := 25000
+const __SQUARE_M := 25000
 var _squares: Dictionary = {}   # Vector2i square -> the ids of its nodes, made at the first nearest()
 var _extent := Rect2i()         # the squares that hold any
 
 
-static func _square_of(at_m: Vector2i) -> Vector2i:
-	return Vector2i(floori(float(at_m.x) / SQUARE_M), floori(float(at_m.y) / SQUARE_M))
+static func __square_of(at_m: Vector2i) -> Vector2i:
+	return Vector2i(floori(float(at_m.x) / __SQUARE_M), floori(float(at_m.y) / __SQUARE_M))
 
 
 ## Dijkstra from one node (ties by id). A graph never changes once built, so
@@ -311,6 +314,7 @@ func route(tree: Dictionary, goal: int) -> Array:
 	return out
 
 
+## The kind of the stretch between two nodes; "offroad" where no road joins them.
 func kind_between(u: int, v: int) -> String:
 	var e := _edge_between(u, v)
 	return String(e[2]) if not e.is_empty() else "offroad"

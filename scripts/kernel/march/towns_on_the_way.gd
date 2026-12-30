@@ -2,14 +2,14 @@ class_name TownsOnTheWay
 extends RefCounted
 ## A column of the crown on the march through its own realm tops up its load from the realm's towns it
 ## passes, with no order given (docs/design/GAME_RULES.md, "Supply, hunger and conduct"). Every number is a
-## balance key (`way_feed_*`). `day_step` runs the day; `Ahead` reckons a march that is only planned.
+## balance key (`way_feed_*`). `_day_step` runs the day; `Ahead` reckons a march that is only planned.
 
 
 ## The day's draws (SupplyLines.day_step, after the towns have fed their own garrisons), told on the bus (FedOnTheWay) in
 ## the order of the towns: each column that has room for `way_feed_room_days` and more asks the nearest town within
 ## reach of it, then the next. Where several ask one town for more than it can spare, each gets its share of
 ## what it asked for.
-static func day_step(repo: DataRepository, state: GameState, today: SupplyToday) -> void:
+static func _day_step(repo: DataRepository, state: GameState, today: SupplyToday) -> void:
 	var wants: Dictionary[String, int] = {}
 	for code: String in state.regiments:
 		var need := __need(repo, state, code)
@@ -23,9 +23,9 @@ static func day_step(repo: DataRepository, state: GameState, today: SupplyToday)
 	var most := 0
 	for code in wants:
 		var at := Units.position_of(repo, state, Units.row(repo, code, state))
-		near[code] = in_reach(repo, towns, at).filter(func(town: String) -> bool: return gives(repo, state, foes, town, at))
+		near[code] = _in_reach(repo, towns, at).filter(func(town: String) -> bool: return _gives(repo, state, foes, town, at))
 		most = maxi(most, near[code].size())
-	var kept := kept_of(repo, state)
+	var kept := _kept_of(repo, state)
 	for nth in most:
 		var asked: Dictionary[String, Dictionary] = {}
 		for code in wants:
@@ -36,7 +36,7 @@ static func day_step(repo: DataRepository, state: GameState, today: SupplyToday)
 		for town: String in asked_towns:
 			var of: Dictionary = asked[town]
 			var all: int = of.values().reduce(func(sum: int, units: int) -> int: return sum + units, 0)
-			var shares := TownStores.apportion(mini(all, spare(state, town, kept)), of)
+			var shares := TownStores.apportion(mini(all, __spare(state, town, kept)), of)
 			for code: String in shares:
 				var got := __draw(repo, state, town, code, shares[code], today)
 				if got > 0:
@@ -54,24 +54,24 @@ static func __need(repo: DataRepository, state: GameState, code: String) -> int:
 	if reg == null or reg.is_naval:
 		return 0
 	var need := Forage.need_of(repo, state, code)
-	if not is_room(repo, need, ArmyStores.supply_use(repo, reg, state)) \
-			or not on_home_land(repo, state, Units.position_of(repo, state, reg)):
+	if not __is_room(repo, need, ArmyStores.supply_use(repo, reg, state)) \
+			or not _on_home_land(repo, state, Units.position_of(repo, state, reg)):
 		return 0
 	return need
 
 
 ## Whether a load that lacks `need` units is worth a town's carts, for a unit that uses `use` a month.
-static func is_room(repo: DataRepository, need: int, use: int) -> bool:
+static func __is_room(repo: DataRepository, need: int, use: int) -> bool:
 	return need > 0 and need * Calendar.DAYS_PER_TICK >= use * int(repo.bal("way_feed_room_days"))
 
 
-static func on_home_land(repo: DataRepository, state: GameState, at: Vector2) -> bool:
+static func _on_home_land(repo: DataRepository, state: GameState, at: Vector2) -> bool:
 	var cell := MapEconomy.cell_at(repo, at)
 	return cell >= 0 and Forage.land_kind(repo, state, state.land.province_of(cell)) == Forage.HOME
 
 
 ## Those of `towns` within `way_feed_reach_km` of `at` (pack px, straight line), the nearest first, a tie by code.
-static func in_reach(repo: DataRepository, towns: Array, at: Vector2) -> Array[String]:
+static func _in_reach(repo: DataRepository, towns: Array, at: Vector2) -> Array[String]:
 	var reach := repo.bal("way_feed_reach_km") * 1000.0 / float(MapCoords.metres_per_pack_px(repo))
 	var far: Dictionary[String, float] = {}
 	for town: String in towns:
@@ -84,14 +84,14 @@ static func in_reach(repo: DataRepository, towns: Array, at: Vector2) -> Array[S
 
 
 ## Whether the realm's town `town` can send its carts to `at`: nobody besieges it, and no enemy stands by the way.
-static func gives(repo: DataRepository, state: GameState, foes: SupplyLines.Foes, town: String, at: Vector2) -> bool:
+static func _gives(repo: DataRepository, state: GameState, foes: SupplyLines.Foes, town: String, at: Vector2) -> bool:
 	return not SiegeGround.besieged(repo, state, town) \
 		and SupplyLines.cut_point(repo, state, PackedVector2Array([repo.burgs[town].at, at]), foes).is_empty()
 
 
 ## town -> the units it keeps back: `way_feed_kept_days` of what the regiments that camp by it and the supply
 ## lines that draw on it use.
-static func kept_of(repo: DataRepository, state: GameState) -> Dictionary[String, int]:
+static func _kept_of(repo: DataRepository, state: GameState) -> Dictionary[String, int]:
 	var month: Dictionary[String, int] = {}
 	for code: String in state.regiments:
 		var home := SupplyLines.home_town(repo, state, code)
@@ -110,8 +110,8 @@ static func kept_of(repo: DataRepository, state: GameState) -> Dictionary[String
 	return month
 
 
-## The units `town` can spare for those who pass, `kept` as kept_of has it.
-static func spare(state: GameState, town: String, kept: Dictionary[String, int]) -> int:
+## The units `town` can spare for those who pass, `kept` as _kept_of has it.
+static func __spare(state: GameState, town: String, kept: Dictionary[String, int]) -> int:
 	return maxi(0, TownStores.stock_of(state, town).total() - kept.get(town, 0))
 
 
@@ -120,10 +120,10 @@ static func __draw(repo: DataRepository, state: GameState, town: String, code: S
 	if units <= 0:
 		return 0
 	var entry := Regiment.edit_of(state, code)
-	var d := SupplyLines.draw_from_town(repo, state, town, units, entry.provisions)
+	var d := SupplyLines._draw_from_town(repo, state, town, units, entry.provisions)
 	var got := int(d["got"])
 	entry.supplies += got
-	SupplyLines.count_buy(repo, state, entry.provisions.month, town, d)
+	SupplyLines._count_buy(repo, state, entry.provisions.month, town, d)
 	if got > 0 and got >= ArmyStores.day_bite(ArmyStores.use_today(repo, state, Units.row(repo, code, state), today), state.day):
 		today.fed[code] = true
 	return got
@@ -142,19 +142,19 @@ class Ahead:
 		var out := Ahead.new()
 		var realm := TownStores.realm_towns(repo, state)
 		var foes := SupplyLines.Foes.of(repo, state)
-		var kept := TownsOnTheWay.kept_of(repo, state)
+		var kept := TownsOnTheWay._kept_of(repo, state)
 		var left: Dictionary[String, int] = {}  # what each town asked so far still has for it
 		var parts := units * Calendar.DAYS_PER_TICK  # thirtieths of a unit: a day's food is `use` of them
 		for stop in way:
 			var at := MapCoords.metres_to_pack(repo, stop)
 			@warning_ignore("integer_division")  # whole units
 			var need := load - parts / Calendar.DAYS_PER_TICK
-			if TownsOnTheWay.is_room(repo, need, use) and TownsOnTheWay.on_home_land(repo, state, at):
-				for town in TownsOnTheWay.in_reach(repo, realm, at):
+			if TownsOnTheWay.__is_room(repo, need, use) and TownsOnTheWay._on_home_land(repo, state, at):
+				for town in TownsOnTheWay._in_reach(repo, realm, at):
 					if not left.has(town):
 						@warning_ignore("integer_division")  # whole units
-						left[town] = TownsOnTheWay.spare(state, town, kept) * use / maxi(together, use) \
-							if TownsOnTheWay.gives(repo, state, foes, town, at) else 0
+						left[town] = TownsOnTheWay.__spare(state, town, kept) * use / maxi(together, use) \
+							if TownsOnTheWay._gives(repo, state, foes, town, at) else 0
 					var got := mini(need, left[town])
 					if got <= 0:
 						continue

@@ -41,7 +41,7 @@ var camp_town := ""
 var organization_arm := ""
 var organization_parent := ""
 var organization_reason: Variant = null
-## The figure it is drawn with when not its arm's (TownMilitia.FIGURE); "" for its arm's.
+## The figure it is drawn with when not its arm's (TownMilitia._FIGURE); "" for its arm's.
 var figure := ""
 var source_parts: Array[Part] = []
 ## Its company's code (data/army/companies.csv), "" for every other unit.

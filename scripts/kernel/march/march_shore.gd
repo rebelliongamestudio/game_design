@@ -15,7 +15,7 @@ var _dry_steps: Dictionary = {}       # Vector2i(cell id, cell id) -> bool
 
 ## The shore of `repo`'s pack over a grid of `cols` x `rows` cells of `cell_m` metres; null for a
 ## pack with no coast loops.
-static func of(repo: DataRepository, cols: int, rows: int, cell_m: int) -> MarchShore:
+static func _of(repo: DataRepository, cols: int, rows: int, cell_m: int) -> MarchShore:
 	if repo.coasts.is_empty():
 		return null
 	var out := MarchShore.new()
@@ -47,7 +47,7 @@ func dry(a: Vector2i, b: Vector2i) -> bool:
 
 
 ## dry() from the centre of cell `a` to that of its neighbour `b`, kept.
-func dry_step(a: Vector2i, b: Vector2i) -> bool:
+func _dry_step(a: Vector2i, b: Vector2i) -> bool:
 	var ia := a.y * _cols + a.x
 	var ib := b.y * _cols + b.x
 	if _coastal[ia] == 0 and _coastal[ib] == 0:

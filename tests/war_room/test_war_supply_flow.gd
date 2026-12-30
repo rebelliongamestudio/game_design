@@ -23,7 +23,7 @@ func _land_codes() -> Array:
 
 func _supply_all(st: String) -> void:
 	for c: String in _land_codes():
-		state.march.set_line(c, SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
+		state.march.set_line(c, SupplyLines._new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
 		state.march.line_to_write(c).state = st
 
 

@@ -425,7 +425,7 @@ func test_a_garrison_shut_in_reaches_a_road_only_by_a_way_out() -> void:
 			s.foes.erase(code)
 	var guards := ArmyGround.defenders_of(repo, s, town)
 	assert_gt(guards.size(), 0, "the town has raised its men")
-	assert_eq(ArmyGround.shut_in(repo, s).keys(), guards)
+	assert_eq(ArmyGround._shut_in(repo, s).keys(), guards)
 	assert_eq(SupplyLines.cut_point(repo, s, _road_in(town)).get("by"), raider, "the way beside the road is open")
 	s.siege.siege_to_write(f["id"])._close_entries({"zz_road": f["unit"]})
 	assert_eq(SupplyLines.cut_point(repo, s, _road_in(town)), {}, "the way is shut: they reach no road")
@@ -460,7 +460,7 @@ func test_a_siege_with_a_supply_line_keeps_its_food() -> void:
 	var from := String(SupplyLines.rear_order(repo, s, unit, towns)[0])
 	assert_eq(towns[from], Msg.ok())
 	TownStores.add(s, from, "crown", 100000)
-	s.march.set_line(unit, SupplyLines.new_record(from, 1000, 1))
+	s.march.set_line(unit, SupplyLines._new_record(from, 1000, 1))
 	s.march.line_to_write(unit).state = SupplyLines.FLOWING
 	var reg := Units.row(repo, unit, s)
 	@warning_ignore("integer_division")

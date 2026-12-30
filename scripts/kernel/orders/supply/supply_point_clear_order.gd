@@ -16,4 +16,4 @@ func carry_out() -> void:
 	var town := SupplyLines.town_of(state, code)
 	var sent := ride(data, state, effects, code, CourierOrder.Supply.new("SUPPLY_POINT_CLEAR", town), town, false,
 		Msg.make("outcome.carry.stop_wagons", {"town": town}), Msg.make("outcome.carry.to_town_stop", {"town": town}))
-	state.march.line_to_write(code).order_id = sent.order_id
+	SupplyLines.rides_with(state, code, sent.order_id)
