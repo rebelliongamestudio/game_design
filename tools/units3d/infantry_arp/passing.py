@@ -239,7 +239,7 @@ RUNS = {
                   (13, (14.0, 30.0, -3.0, -16.0, 0.04, 4.0), "ease"), (LAST, NONE, "ease"))},
     # A foe's blow caught on the shield, put up to it on his left: it is driven back on him, his left shoulder gives and he
     # ducks behind the rim.
-    "CHARGE_BLOCK": {
+    "CHARGE_PARRY": {
         "sword": ((1, HIGH, ""), (9, HIGH, "ease"), (11, ((-0.84, -0.48, -0.26), (-0.12, -0.06, 0.99), -52, (-4, 12)), "go"), (LAST, HIGH, "ease")),
         "shield": ((1, COVER, ""), (9, ((0.55, -0.83, 0.09), (-0.39, -0.30, 0.87), -45, (8, 4)), "ease"),
                    (11, ((0.56, -0.78, -0.28), (-0.80, -0.40, 0.45), -40, (6, 1)), "go"),
@@ -247,7 +247,7 @@ RUNS = {
         "trunk": ((1, NONE, ""), (9, (9.0, -8.0, 0.0, 4.0, 0.01, 4.0), "ease"), (11, (-22.0, 34.0, -10.0, -14.0, 0.07, 16.0), "go"),
                   (15, (-6.0, 20.0, -6.0, -14.0, 0.06, 8.0), "ease"), (LAST, NONE, "ease"))},
     # A foe's blow that gets past the shield, on the left shoulder: he is turned by it, the shield flung wide, and stumbles on.
-    "CHARGE_HIT": {
+    "CHARGE_STRUCK": {
         "sword": ((1, HIGH, ""), (8, HIGH, "ease"), (10, ((-0.86, -0.42, -0.28), (-0.30, -0.42, 0.86), -46, (-3, 10)), "go"),
                   (13, ((-0.72, -0.20, -0.66), (-0.45, -0.84, 0.30), -32, (0, 6)), "ease"), (LAST, HIGH, "ease")),
         "shield": ((1, COVER, ""), (8, COVER, "ease"), (10, ((0.86, -0.25, -0.44), (0.05, -0.92, 0.38), 0, (0, 0)), "go"),
@@ -350,8 +350,8 @@ CLIPS = {
     **RUNS,
     # At the guarded walk (the game's MARCH).
     "ADVANCE_STRIKE": {"gait": "WALK", **_cut(OWN, OWN, 1.0)},
-    "ADVANCE_BLOCK": {"gait": "WALK", **_struck(OWN, OWN, 0.8)},
-    "ADVANCE_HIT": {
+    "ADVANCE_PARRY": {"gait": "WALK", **_struck(OWN, OWN, 0.8)},
+    "ADVANCE_STRUCK": {
         "gait": "WALK", "jolt": SOFT,
         "sword": ((1, OWN, ""), (14, OWN, "ease"), (17, ((-0.86, -0.42, -0.28), (-0.30, -0.42, 0.86), -46, (-3, 10)), "go"),
                   (22, ((-0.72, -0.20, -0.66), (-0.45, -0.84, 0.30), -32, (0, 6)), "ease"), (32, OWN, "ease"), (34, OWN, "ease")),
@@ -366,7 +366,7 @@ CLIPS = {
     **{"LOW_WALK" + g[3:]: {"gait": g, "sword": LOW_SWORD, "shield": LOW_SHIELD, "jolt": SOFT}
        for g in ("LOW", "LOW_L", "LOW_R", "LOW_BACK", "LOW_BACK_L", "LOW_BACK_R")},
     "LOW_STRIKE": {"gait": "LOW", **_cut(LOW_SWORD, LOW_SHIELD, 0.85)},
-    "LOW_BLOCK": {"gait": "LOW", **_struck(LOW_SWORD, LOW_SHIELD, 0.6)},
+    "LOW_PARRY": {"gait": "LOW", **_struck(LOW_SWORD, LOW_SHIELD, 0.6)},
     # Its second rank holds the shields over the first.
     "ROOF_WALK": {"gait": "ROOF", "sword": ROOF_SWORD, "shield": ROOF_SHIELD, "jolt": SOFT, "eyes": 10.0},
     "ROOF_RIGHT": {"gait": "ROOF_RIGHT", "sword": SIDE_ROOF_SWORD, "shield": SIDE_ROOF_SHIELD, "jolt": SOFT, "eyes": 10.0},

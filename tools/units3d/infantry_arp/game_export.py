@@ -55,7 +55,13 @@ GAME = {"WALK": "MARCH", "IDLE": "GARRISON", "STANDBY": "STANDBY", "DEFEND": "DE
 # shipped by a source that holds them all, after its other clips.
 FALLS = ("CROUCH_IN", "BRACE", "CROUCH_OUT",
          *(g + "_" + c for g in ("STANDBY", "DEFEND", "BRACE") for c in ("FALL_BACK", "FALL_SIDE", "RISE_BACK", "RISE_SIDE")))
-LOOPS = {"WALK", "IDLE", "STANDBY", "DEFEND", "BRACE"}
+# Foot against foot (passing.py beside this script), shipped the same way. No name ends in BLOCK or HIT: an action's lookup
+# (Map3DAnimator.clip_named) takes the first clip whose name ends in it.
+PASSING_LOOPS = ("CHARGE", "SIDE_LEFT", "SIDE_RIGHT", "LOW_WALK", "LOW_WALK_L", "LOW_WALK_R", "LOW_WALK_BACK", "LOW_WALK_BACK_L",
+                 "LOW_WALK_BACK_R", "ROOF_WALK", "ROOF_LEFT", "ROOF_RIGHT")
+PASSING = (*PASSING_LOOPS, *(g + "_" + c for g in ("CHARGE", "ADVANCE", "LOW") for c in ("STRIKE", "PARRY", "STRUCK")
+                             if (g, c) != ("LOW", "STRUCK")), "ROOF_STRIKE")
+LOOPS = {"WALK", "IDLE", "STANDBY", "DEFEND", "BRACE", *PASSING_LOOPS}
 # Mixamo lunges: 1.82 m forward / 2.17 m forward-left. The blocks are not here: taking their travel out of the whole
 # body slides their feet, so the source stands them on the guard's footprints (soldier_arp/hit_clips.py, plant).
 # DEATH / DEATH_2 keep their fall (1.13 / 0.92 m back): the body lies where it fell, then fades.
@@ -813,11 +819,14 @@ def _march_measure(src, poses, keep):
 
 
 def _shipped():
-    """Source clip -> game clip: GAME, and FALLS where the source holds them."""
-    held = [c for c in FALLS if c in bpy.data.actions and c not in GAME]
-    whole = [c for c in FALLS if c not in GAME]
-    assert not held or held == whole, "the source holds only some of the falls: %s" % held
-    return {**GAME, **{c: c for c in held}}
+    """Source clip -> game clip: GAME, then FALLS and PASSING where the source holds them."""
+    out = dict(GAME)
+    for group in (FALLS, PASSING):
+        whole = [c for c in group if c not in GAME]
+        held = [c for c in whole if c in bpy.data.actions]
+        assert not held or held == whole, "the source holds only some of %s: %s" % (group[0], held)
+        out.update({c: c for c in held})
+    return out
 
 
 def install(root, pivot_samples=None, pivot_seconds=None, arm=None):

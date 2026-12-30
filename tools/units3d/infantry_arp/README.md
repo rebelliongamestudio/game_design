@@ -212,7 +212,26 @@ The names, the lengths and the lying places are the infantry's for all of them, 
 
 How they are made is at the head of `falls.py`. The blow of a fall on the face, and where it ends, are from the captured death `DEATH_2`; the rest of both falls is posed by hand, on the heights a body falls through in that time. The rises and the kneel are posed by hand, since no capture gets up: a foot, a knee or the sword's fist that bears him stays where it is until the next one is down. A pass over the frames keeps the body, the sword and the shield out of the ground. `report()` measures each clip: ground, wrists, forearms, elbows, the largest turn in a frame, gear standing in the body. In the clips' own poses a wrist bends at most 20 degrees and a forearm is turned at most 65 from the thumb up; the first and last frames of the `DEFEND` clips are the installed shield wall, whose sword wrist is bent 50.
 
-The work file is `assets/3D/model_wip/blender_output/infantry/infantry_shortsword_shield_falls_02.blend`, a copy of the source with these clips; the export runs on it. `game_export.py` ships the clips for any source that holds them all, loops `BRACE` and sets the kneel on the ground as the game skins it (`SETTLE`). With them the export's other clips, mesh and atlases come out as they were. `BRACE`'s loop is set in `infantry.glb.import`. `falls_review.gd` draws the installed man in them as the map dresses him; `tests/map3d/units/test_infantry_falls.gd` holds that each clip meets the next.
+The work file is `assets/3D/model_wip/blender_output/infantry/infantry_shortsword_shield_falls_02.blend`, a copy of the source with these clips. `game_export.py` ships the clips for any source that holds them all, loops `BRACE` and sets the kneel on the ground as the game skins it (`SETTLE`). With them the export's other clips, mesh and atlases come out as they were. `BRACE`'s loop is set in `infantry.glb.import`. `falls_review.gd` draws the installed man in them as the map dresses him; `tests/map3d/units/test_foot_falls.gd` holds that each clip meets the next.
+
+## Foot against foot
+
+`passing.py` makes twenty-one clips on the infantry's source for two lines of foot that go through each other without stopping (issue #2259). They are in `assets/3D/units/infantry/infantry.glb`; nothing on the map plays them yet, and the other arms of the foot do not have them.
+
+| Clips | Frames | What they are |
+| --- | --- | --- |
+| `CHARGE` (a loop), `CHARGE_STRIKE`, `_PARRY`, `_STRUCK` | 22 | the run with the sword up; a cut, a blow taken on the shield, a blow taken on the body |
+| `ADVANCE_STRIKE`, `_PARRY`, `_STRUCK` | 34 | the same three at the guarded walk, which is `MARCH` |
+| `SIDE_RIGHT`, `SIDE_LEFT` (loops) | 35, 40 | the outer files: he faces out and goes to his own right or left |
+| `LOW_WALK`, `LOW_WALK_BACK` (loops), each also `_L` and `_R` | 34 | the crouched walk behind the shield, forwards and backwards; `_L` and `_R` look out to his own left and right |
+| `LOW_STRIKE`, `LOW_PARRY` | 34 | a cut and a blow taken, crouched |
+| `ROOF_WALK`, `ROOF_RIGHT`, `ROOF_LEFT` (loops), `ROOF_STRIKE` | 34, 35, 40, 34 | the shield held over the men in front, at the walk and sideways; a thrust under it |
+
+- **One stride a clip.** Every clip begins and ends on its gait's own pose, so any clip of a gait follows any other of it on the same footfall. A blow lands on frame 10 at the run and on frame 16 at the walk, on the foe who goes by on his left, some 1.2 m ahead and 0.8 m to the side.
+- **The ground goes by** at 0.118 m a frame under the run, 0.0458 under the walks, 0.0366 under `SIDE_RIGHT` and `ROOF_RIGHT`, 0.0329 under `SIDE_LEFT` and `ROOF_LEFT` (model metres, 30 frames a second).
+- **The names** do not end in `BLOCK` or `HIT`: `Map3DAnimator.clip_named` takes the first clip whose name ends in the action asked for.
+
+The work file is `assets/3D/model_wip/blender_output/infantry/infantry_shortsword_shield_passing_01.blend`, a copy of the falls' work file with these clips; the export runs on it, and the clips it had, the mesh and the atlases come out as they were. The loops are set in `infantry.glb.import`. `tools/map3d/foot_review.gd` shows two units in them on the real map.
 
 ## Another body on the same contract: the heavy infantry (installed 2026-11-20)
 
