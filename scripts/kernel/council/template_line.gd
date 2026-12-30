@@ -18,6 +18,7 @@ static func of(line: CsvLine) -> TemplateLine:
 	return out
 
 
+## The line as it is said.
 func spoken() -> Variant:
 	return said("text", text)
 

@@ -132,7 +132,7 @@ class Said:
 		return text
 
 
-## What the page of the king's bond binds (Bond.write): the branches that read it, and the month they do.
+## What the page of the king's bond binds (Bond._write): the branches that read it, and the month they do.
 class Terms:
 	extends StateRecord
 

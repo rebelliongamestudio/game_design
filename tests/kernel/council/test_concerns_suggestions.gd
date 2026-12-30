@@ -41,7 +41,7 @@ func test_no_purchase_is_proposed_while_the_stores_fill_by_themselves() -> void:
 	assert_eq(Calendar.months_to_winter(s.tick), 8, "the second month of spring")
 	for want: Array in [[1000, "court.stores.reached", 6, false], [750, "court.stores.reached", 8, false],
 			[700, "court.stores.reached", 9, true], [0, "court.stores.never", 0, true], [null, "court.stores.line", 0, true]]:
-		var concerns := ConcernScanner.scan(s, data, null, want[0]).filter(func(c: Dictionary) -> bool: return c["metric"] == "grain")
+		var concerns := ConcernScanner._scan(s, data, null, want[0]).filter(func(c: Dictionary) -> bool: return c["metric"] == "grain")
 		var pace: Dictionary = concerns[0]["said"]["pace"]
 		assert_eq(pace["key"], want[1])
 		assert_eq(int(pace["params"].get("n", 0)), want[2])
@@ -53,7 +53,7 @@ func test_no_purchase_is_proposed_while_the_stores_fill_by_themselves() -> void:
 func test_the_offer_of_rationing_says_what_it_saves_as_laws_does() -> void:
 	var s := __healthy()
 	s.metrics["grain"] = 10.0
-	var concern: Dictionary = ConcernScanner.scan(s, data).filter(func(c: Dictionary) -> bool: return c["metric"] == "grain")[0]
+	var concern: Dictionary = ConcernScanner._scan(s, data).filter(func(c: Dictionary) -> bool: return c["metric"] == "grain")[0]
 	var offer: Dictionary = gen._candidates_for(concern, s).filter(func(sug: Dictionary) -> bool: return sug["pitch_key"] == "grain_ration")[0]
 	var eaten := LawAhead.of(data, s, "grain_ration", "ration").monthly.filter(func(f: LawAhead.Figure) -> bool: return f.what == LawAhead.RATION)[0] as LawAhead.Figure
 	assert_eq(offer["tradeoff"]["params"], {"now_as_civil_cost": int(eaten.now), "then_as_civil_cost": int(eaten.then),
@@ -88,13 +88,13 @@ func test_who_proposed_an_order_thinks_no_less_of_the_king_for_it() -> void:
 
 func test_no_concerns_when_healthy() -> void:
 	var s := __healthy()
-	assert_eq(ConcernScanner.scan(s, data).size(), 0)
+	assert_eq(ConcernScanner._scan(s, data).size(), 0)
 
 func test_low_grain_flags_steward_sorted_by_severity() -> void:
 	var s := __healthy()
 	s.metrics["grain"] = 10.0
 	s.metrics["church_opinion"] = 34.0
-	var concerns := ConcernScanner.scan(s, data)
+	var concerns := ConcernScanner._scan(s, data)
 	assert_eq(concerns.size(), 2)
 	assert_eq(__metrics(concerns), ["grain", "church_opinion"])
 	assert_eq(concerns[0]["seat"], "steward")
@@ -104,7 +104,7 @@ func test_suggestions_valid_and_bounded() -> void:
 	var s := SuiteData.campaign(data, 42)
 	s.metrics["grain"] = 10.0
 	s.metrics["unrest"] = 55.0
-	var concerns := ConcernScanner.scan(s, data)
+	var concerns := ConcernScanner._scan(s, data)
 	var sugs := gen.generate(s, concerns)
 	assert_between(sugs.size(), 2, 3)
 	for sug in sugs:
@@ -125,7 +125,7 @@ func test_suggestions_carry_their_source() -> void:
 		assert_eq(String(sug["source"]), "standing",
 			"a quiet tick offers only standing-menu fillers")
 	s.metrics["grain"] = 10.0
-	var concern_sugs := gen.generate(s, ConcernScanner.scan(s, data))
+	var concern_sugs := gen.generate(s, ConcernScanner._scan(s, data))
 	var found_concern := false
 	for sug in concern_sugs:
 		if String(sug["source"]) == "concern":
@@ -139,16 +139,16 @@ func test_a_treasury_the_pay_empties_within_three_months_raises_the_steward() ->
 	var s := SuiteData.campaign(data, 42)
 	s.metrics["treasury"] = 1000.0
 	var bill := ArmyPay.month_bill(data, s)
-	var found: Array = ConcernScanner.scan(s, data, bill - 400).filter(func(c: Dictionary) -> bool:
+	var found: Array = ConcernScanner._scan(s, data, bill - 400).filter(func(c: Dictionary) -> bool:
 		return String(c["metric"]) == "treasury_months")
 	assert_eq(found.size(), 1)
 	assert_eq(String(found[0]["seat"]), "steward")
 	assert_eq(int(found[0]["value"]), 3)
 	assert_eq(found[0]["day"], Calendar.date(s.tick + 2))
 	for income: int in [bill - 300, bill]:
-		assert_true(ConcernScanner.scan(s, data, income).filter(func(c: Dictionary) -> bool:
+		assert_true(ConcernScanner._scan(s, data, income).filter(func(c: Dictionary) -> bool:
 			return String(c["metric"]) == "treasury_months").is_empty(), "%d months or more" % income)
-	assert_true(ConcernScanner.scan(s, data).filter(func(c: Dictionary) -> bool:
+	assert_true(ConcernScanner._scan(s, data).filter(func(c: Dictionary) -> bool:
 		return String(c["metric"]) == "treasury_months").is_empty(), "no income known, no warning")
 
 
@@ -157,7 +157,7 @@ func test_a_treasury_the_pay_empties_within_three_months_raises_the_steward() ->
 func test_unhappy_people_are_heard_and_answered() -> void:
 	var s := __healthy()
 	s.metrics["peasant_contentment"] = 19.0
-	var concerns := ConcernScanner.scan(s, data)
+	var concerns := ConcernScanner._scan(s, data)
 	assert_eq(__metrics(concerns), ["peasant_contentment"])
 	assert_eq(String(concerns[0]["seat"]), "chaplain")
 	var sugs := gen.generate(s, concerns)
@@ -170,7 +170,7 @@ func test_an_empty_seats_concern_is_spoken_by_another() -> void:
 	var s := __healthy()
 	s.council.erase("chancellor")
 	s.metrics["unrest"] = 37.0
-	var concerns := ConcernScanner.scan(s, data)
+	var concerns := ConcernScanner._scan(s, data)
 	assert_eq(__metrics(concerns), ["unrest", "empty_seats"])
 	for concern: Dictionary in concerns:
 		assert_eq(String(concern["seat"]), "marshal")
@@ -185,12 +185,12 @@ func test_the_bond_is_measured_by_where_the_month_leads() -> void:
 	s.tick = 8
 	s.metrics["grain"] = 30000.0
 	s.metrics["unrest"] = 21.0
-	assert_eq(__metrics(ConcernScanner.scan(s, data, null, 4000)), ["unrest"], "30,000 and three months of 4,000 is enough")
-	var short := ConcernScanner.scan(s, data, null, 1000).filter(func(c: Dictionary) -> bool: return c["metric"] == "grain")
+	assert_eq(__metrics(ConcernScanner._scan(s, data, null, 4000)), ["unrest"], "30,000 and three months of 4,000 is enough")
+	var short := ConcernScanner._scan(s, data, null, 1000).filter(func(c: Dictionary) -> bool: return c["metric"] == "grain")
 	assert_eq(int(short[0]["value"]), 33000)
 	assert_eq(int(short[0]["line"]), 39600)
 	s.court.event_state_to_write().flags.append("c0_path_suppress")
-	assert_eq(__metrics(ConcernScanner.scan(s, data, null, 4000)), [], "the iron bond asks for less peace")
+	assert_eq(__metrics(ConcernScanner._scan(s, data, null, 4000)), [], "the iron bond asks for less peace")
 
 
 ## The bond's lines are those its reckoning reads (chapter_branches.csv, c0_br_ending).
@@ -214,7 +214,7 @@ func test_no_advice_stands_two_months_running() -> void:
 	s.metrics["peasant_contentment"] = 19.0
 	var before: Array = []
 	for month in 8:
-		var sugs := gen.generate(s, ConcernScanner.scan(s, data))
+		var sugs := gen.generate(s, ConcernScanner._scan(s, data))
 		assert_between(sugs.size(), 2, 3)
 		for key: String in __keys(sugs):
 			assert_false(key in before, "month %d proposes %s again" % [month, key])

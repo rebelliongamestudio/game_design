@@ -211,7 +211,7 @@ func test_the_valleys_answer_is_the_one_the_reign_earned() -> void:
 		one.court.event_state_to_write().scheduled.clear()
 		one.court.event_state_to_write().flags.append_array(case[1].filter(func(fact: String) -> bool: return fact != CASSIAN))
 		Character.edit_of(one, CASSIAN).hold(CASSIAN in case[1])
-		one.court.story(CROWD).end(case[0], 29, Msg.make("ui.close"))
+		one.court.story(CROWD)._end(case[0], 29, Msg.make("ui.close"))
 		ChapterArcs.settle_month(data, one)
 		assert_eq(__due(one), [case[2]], str(case))
 

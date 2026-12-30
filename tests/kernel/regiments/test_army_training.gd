@@ -165,7 +165,7 @@ func test_a_trigger_and_the_marshal_read_the_regiments() -> void:
 	assert_true(TriggerDsl.evaluate("army_quality>29", s, data))
 	assert_false(TriggerDsl.evaluate("army_quality>30", s, data))
 	s.tick = 14
-	var worries := func() -> bool: return ConcernScanner.scan(s, data).any(func(c: Dictionary) -> bool: return c["metric"] == ArmyTraining.FIGURE)
+	var worries := func() -> bool: return ConcernScanner._scan(s, data).any(func(c: Dictionary) -> bool: return c["metric"] == ArmyTraining.FIGURE)
 	assert_false(worries.call())
 	for code in ArmyTraining.under_orders(data, s):
 		Regiment.edit_of(s, code).training = int(data.bal("army_start_training"))

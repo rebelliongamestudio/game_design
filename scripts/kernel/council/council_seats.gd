@@ -90,7 +90,7 @@ static func vacate(state: GameState, who: String) -> String:
 
 
 ## `who` leaves the court to stand with a faction (Character.WENT_OVER).
-static func go_over(state: GameState, who: String) -> void:
+static func _go_over(state: GameState, who: String) -> void:
 	@warning_ignore("return_value_discarded")  # the seat is a matter of its own
 	vacate(state, who)
 	var flags: Array = Character.edit_of(state, who).flags
@@ -98,7 +98,7 @@ static func go_over(state: GameState, who: String) -> void:
 		flags.append(Character.WENT_OVER)
 
 
-## The way back from `vacate` and `go_over`: the court finds the person again. The seat they held
+## The way back from `vacate` and `_go_over`: the court finds the person again. The seat they held
 ## stays as it is.
 static func come_back(state: GameState, who: String) -> void:
 	var flags: Array = Character.edit_of(state, who).flags

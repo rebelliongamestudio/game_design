@@ -176,7 +176,7 @@ func __result(state: GameState, end: BattleNews.Over) -> String:
 
 func __over(state: GameState) -> bool:
 	return EnemyHost.hosts_in(__repo, state, __roles).all(func(host: String) -> bool:
-		return WarBeats.gone(__repo, state, host) or state.force.hosts[host].kept_home != "")
+		return WarBeats._gone(__repo, state, host) or state.force.hosts[host].kept_home != "")
 
 
 ## The living men of the crown's land units, or of the wave's hosts.

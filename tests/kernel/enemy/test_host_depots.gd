@@ -146,7 +146,7 @@ func test_the_guard_is_no_part_of_the_war_the_story_counts() -> void:
 	assert_eq(EnemyHost.hosts_in(repo, s, RaidHost.ROLE_MAIN), [main] as Array[String])
 	for code: String in EnemyHost.regiments_of(s, main):
 		s.foes.erase(code)
-	assert_true(WarBeats.gone(repo, s, main), "the war is over though the guard still stands")
+	assert_true(WarBeats._gone(repo, s, main), "the war is over though the guard still stands")
 	s.enemy.mind_to_write(__guard())._lost_field(s.absolute_day())
 	assert_false(EnemyAi.beaten(repo, s, RaidHost.ROLE_MAIN), "a beaten guard is no beaten host")
 

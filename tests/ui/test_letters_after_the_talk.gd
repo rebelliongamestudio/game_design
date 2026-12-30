@@ -20,7 +20,7 @@ func __in_arms(event_id: String) -> void:
 	session.run(&"next_tick")
 	session.fixture(func(s: GameState) -> void:
 		FactionSystem.found(session.kernel.data, s, PARTY, "conspiracy", 70, ["char_lady_corina"])
-		Revolts.open(session.kernel.data, s, PARTY)
+		Revolts._open(session.kernel.data, s, PARTY)
 		s.court.event_state_to_write().scheduled.assign([])
 		session.kernel.engine.events._fire(event_id, s))
 	await _open_game()

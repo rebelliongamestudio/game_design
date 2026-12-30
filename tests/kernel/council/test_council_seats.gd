@@ -49,7 +49,7 @@ func __asked() -> Array:
 
 
 func __advice() -> Array:
-	return SuggestionGenerator.new(data, ActionSystem.new(data)).generate(state, ConcernScanner.scan(state, data)).filter(
+	return SuggestionGenerator.new(data, ActionSystem.new(data)).generate(state, ConcernScanner._scan(state, data)).filter(
 		func(sug: Dictionary) -> bool: return (sug["request"] as ActionRequest).action_code == CouncilSeats.RECRUIT)
 
 
@@ -117,7 +117,7 @@ func test_the_price_must_be_in_the_purse() -> void:
 func test_the_council_raises_the_empty_chair() -> void:
 	TownWalls.begin(data, state, TownWalls.most_exposed(data, state, Siege.towns(state)))   # or the Marshal speaks of the open towns too
 	__train(state, 30)   # men who are drilled: the Marshal has no worry of his own
-	var concerns := ConcernScanner.scan(state, data)
+	var concerns := ConcernScanner._scan(state, data)
 	assert_eq(concerns.map(func(c: Dictionary) -> String: return c["metric"]), [ConcernScanner.EMPTY_SEATS])
 	var advice := __advice()
 	assert_eq(advice.map(func(s: Dictionary) -> String: return s["request"].params["candidate"]), [QUEEN, CORINA])
@@ -128,7 +128,7 @@ func test_the_council_raises_the_empty_chair() -> void:
 		assert_string_contains(cost, str(paid), "the whole price, the order's own gold in it")
 		assert_string_contains(cost, (state.characters[sug["request"].params["candidate"]] as Character).display_name)
 	__fill(QUEEN)
-	assert_eq(ConcernScanner.scan(state, data), [])
+	assert_eq(ConcernScanner._scan(state, data), [])
 
 
 ## The council speaks of the chair at each month's end until it is taken, and what its emptiness
@@ -150,7 +150,7 @@ func test_the_new_one_speaks_from_the_chair() -> void:
 	assert_ne(EmptySeats.speaker(data, state, SEAT), SEAT)
 	__fill(TESSA)
 	state.metrics["unrest"] = 90.0
-	var concerns := ConcernScanner.scan(state, data)
+	var concerns := ConcernScanner._scan(state, data)
 	assert_eq(String(concerns[0]["seat"]), SEAT)
 	assert_true(SuggestionGenerator.new(data, ActionSystem.new(data)).generate(state, concerns).any(
 		func(sug: Dictionary) -> bool: return sug["seat"] == SEAT), "and suggests")

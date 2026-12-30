@@ -9,7 +9,7 @@ const __KNOWN := {"well": "letter.inquiry.thinks_well", "ill": "letter.inquiry.t
 const __HEARSAY := {"well": "letter.inquiry.said_well", "ill": "letter.inquiry.said_ill", "cool": "letter.inquiry.said_little"}
 
 
-static func report(repo: DataRepository, state: GameState, findings: Inquiries.Findings) -> Missive:
+static func _report(repo: DataRepository, state: GameState, findings: Inquiries.Findings) -> Missive:
 	var who := findings.who
 	var person := {"character": who}
 	var c: Character = state.characters[who]
@@ -37,7 +37,7 @@ static func report(repo: DataRepository, state: GameState, findings: Inquiries.F
 
 
 ## He learned nothing he can use.
-static func unclear(repo: DataRepository, state: GameState, findings: Inquiries.Findings) -> Missive:
+static func _unclear(repo: DataRepository, state: GameState, findings: Inquiries.Findings) -> Missive:
 	var facts: Array[Missive.Fact] = [__sentence("unclear", "letter.inquiry.unclear",
 		{"character": findings.who, "days": int(repo.bal("inquiry_days"))})]
 	__own_up(facts, findings)
@@ -45,7 +45,7 @@ static func unclear(repo: DataRepository, state: GameState, findings: Inquiries.
 
 
 ## An inquiry that came to nothing, and why (`key`, a letter.inquiry.* sentence).
-static func ended(state: GameState, who: String, key: String) -> Missive:
+static func _ended(state: GameState, who: String, key: String) -> Missive:
 	return __letter(state, who, "truth", [__sentence("ended", key, {"character": who})], [])
 
 

@@ -47,11 +47,11 @@ func __ready_men() -> int:
 
 
 func __raised() -> Array:
-	return ConcernScanner.scan(s, data).filter(func(c: Dictionary) -> bool: return String(c["metric"]).begins_with("taken_town"))
+	return ConcernScanner._scan(s, data).filter(func(c: Dictionary) -> bool: return String(c["metric"]).begins_with("taken_town"))
 
 
 func __proposed() -> Array:
-	return SuggestionGenerator.new(data, sys).generate(s, ConcernScanner.scan(s, data)).filter(func(sug: Dictionary) -> bool:
+	return SuggestionGenerator.new(data, sys).generate(s, ConcernScanner._scan(s, data)).filter(func(sug: Dictionary) -> bool:
 		return String(sug["pitch_key"]).begins_with("win_back"))
 
 
@@ -59,9 +59,9 @@ func test_he_proposes_the_siege_when_the_men_are_enough() -> void:
 	var men := __ready_men()
 	var enough := floori(men * 1000.0 / data.bal("win_back_men_permille"))
 	__see(enough, town)
-	assert_eq(WinBack.of(data, s).step, WinBack.BESIEGE)
+	assert_eq(WinBack.of(data, s).step, WinBack._BESIEGE)
 	assert_eq(__raised().map(func(c: Dictionary) -> String: return c["told"]), ["taken_town"])
-	assert_eq(ConcernScanner.scan(s, data)[0]["metric"], "taken_town", "nothing is graver")
+	assert_eq(ConcernScanner._scan(s, data)[0]["metric"], "taken_town", "nothing is graver")
 	var sug: Dictionary = __proposed()[0]
 	var order: ActionRequest = sug["request"]
 	assert_eq([sug["seat"], sug["source"]], ["marshal", "concern"])
@@ -86,7 +86,7 @@ func test_who_holds_a_seat_or_has_lost_heart_stays() -> void:
 func test_he_asks_for_a_house_when_its_men_are_wanted() -> void:
 	__see(__ready_men(), town)
 	var plan := WinBack.of(data, s)
-	assert_eq(plan.step, WinBack.CALL)
+	assert_eq(plan.step, WinBack._CALL)
 	assert_eq(__raised().map(func(c: Dictionary) -> String: return c["told"]), ["taken_town_call"])
 	var order: ActionRequest = __proposed()[0]["request"]
 	assert_eq([order.action_code, order.params], ["HOUSE_SUMMON", {"house": plan.house}])
@@ -120,7 +120,7 @@ func test_a_council_that_only_reminds_names_the_town() -> void:
 	s.court.keep_phase("")
 	__see(1, town)
 	assert_eq(__raised().size(), 1)
-	assert_eq(SuggestionGenerator.new(data, sys).generate(s, ConcernScanner.scan(s, data)), [])
+	assert_eq(SuggestionGenerator.new(data, sys).generate(s, ConcernScanner._scan(s, data)), [])
 
 
 func test_every_line_has_its_words() -> void:
@@ -128,5 +128,5 @@ func test_every_line_has_its_words() -> void:
 	for key: String in ["concern_taken_town", "concern_taken_town_call", "pitch_win_back_besiege", "pitch_win_back_call",
 			"reply_win_back_besiege", "reply_win_back_call", "outcome_ARMY_TASK", "outcome_HOUSE_SUMMON"]:
 		assert_has(keys, key)
-	for step: String in [WinBack.BESIEGE, WinBack.CALL]:
+	for step: String in [WinBack._BESIEGE, WinBack._CALL]:
 		assert_ne(tr("order.tradeoff.win_back_" + step), "order.tradeoff.win_back_" + step)

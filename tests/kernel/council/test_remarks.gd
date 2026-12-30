@@ -146,8 +146,8 @@ func test_the_same_save_says_the_same() -> void:
 
 ## Every line is about a deed there is, said by a seat there is, and leaves no placeholder open.
 func test_every_line_fills_in_both_languages() -> void:
-	var params := {Deeds.BATTLE_LOST: {"place": "Ford", "dead": "410"}, Deeds.BATTLE_WON: {"place": "Ford", "dead": "30"},
-		Deeds.LAND_LOST: {"place": "Ford"}, Deeds.LAND_GAINED: {"place": "Ford"},
+	var params := {Deeds._BATTLE_LOST: {"place": "Ford", "dead": "410"}, Deeds._BATTLE_WON: {"place": "Ford", "dead": "30"},
+		Deeds._LAND_LOST: {"place": "Ford"}, Deeds._LAND_GAINED: {"place": "Ford"},
 		Deeds.IMPRISONED: {"character": "char_aymer"}, Deeds.EXILED: {"character": "char_aymer"}, "wax_stopped": {}}
 	var spoken := {}
 	for row: TemplateLine in data.templates:
@@ -155,10 +155,10 @@ func test_every_line_fills_in_both_languages() -> void:
 			continue
 		var kind := ""
 		for one: String in params:
-			if row.key.begins_with(Deeds.LINE % one):
+			if row.key.begins_with(Deeds._LINE % one):
 				kind = one
 		assert_ne(kind, "", row.key)
-		var by := row.key.trim_prefix(Deeds.LINE % kind)
+		var by := row.key.trim_prefix(Deeds._LINE % kind)
 		assert_true(data.seats.has(by) or by == "own_seat", row.key)
 		spoken[kind] = true
 		var key := Msg.key_of(row.spoken())

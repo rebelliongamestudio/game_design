@@ -6,14 +6,14 @@ extends RefCounted
 ## arrest, an exile and a fact of the story have no date of their own and are noted as they happen
 ## (CourtData.deeds).
 
-const BATTLE_LOST := "battle_lost"
-const BATTLE_WON := "battle_won"
-const LAND_LOST := "land_lost"
-const LAND_GAINED := "land_gained"
+const _BATTLE_LOST := "battle_lost"
+const _BATTLE_WON := "battle_won"
+const _LAND_LOST := "land_lost"
+const _LAND_GAINED := "land_gained"
 const IMPRISONED := "imprisoned"
 const EXILED := "exiled"
 ## A row of templates.csv about a deed: `deed_<kind>_<who says it>`.
-const LINE := "deed_%s_"
+const _LINE := "deed_%s_"
 
 
 ## One thing done, and what its line may name.
@@ -39,15 +39,15 @@ static func note(state: GameState, kind: String, about: String, seat := "") -> v
 
 
 ## A fact the story sets down is a deed when somebody has a line about it.
-static func note_flag(repo: DataRepository, state: GameState, flag: String) -> void:
+static func _note_flag(repo: DataRepository, state: GameState, flag: String) -> void:
 	if not flag in state.court.event_state.flags \
-			and repo.templates.any(func(row: TemplateLine) -> bool: return row.key.begins_with(LINE % flag)):
+			and repo.templates.any(func(row: TemplateLine) -> bool: return row.key.begins_with(_LINE % flag)):
 		note(state, flag, flag)
 
 
 ## Every deed that still holds, the largest first, of two as large the newest: a town won back is
 ## lost no longer, and one let go sits in no cell.
-static func standing(repo: DataRepository, state: GameState) -> Array[Deed]:
+static func _standing(repo: DataRepository, state: GameState) -> Array[Deed]:
 	var out := __battles(repo, state)
 	out.append_array(__towns(repo, state))
 	out.append_array(__provinces(repo, state))
@@ -73,13 +73,13 @@ static func __battles(repo: DataRepository, state: GameState) -> Array[Deed]:
 		var own := told.personnel.own.dead
 		var dead := own + told.personnel.enemy.dead.lo if won else own
 		if dead >= int(repo.bal("deed_least_dead")):
-			out.append(Deed.new("battle:%d" % told.battle_id, BATTLE_WON if won else BATTLE_LOST,
+			out.append(Deed.new("battle:%d" % told.battle_id, _BATTLE_WON if won else _BATTLE_LOST,
 				Calendar.tick_of_day(told.end_day), dead, {"place": __field(repo, state, told), "dead": Msg.grouped(own)}))
 	return out
 
 
 ## Where a battle was as people say it: the town, else the manor whose land it was.
-static func field_of(repo: DataRepository, record: BattleRecord) -> Variant:
+static func _field_of(repo: DataRepository, record: BattleRecord) -> Variant:
 	if record.town != "":
 		return repo.burg_label(record.town)
 	if record.place_x_m != null:
@@ -89,12 +89,12 @@ static func field_of(repo: DataRepository, record: BattleRecord) -> Variant:
 	return record.place
 
 
-## The field of a battle the king has a report of (field_of).
+## The field of a battle the king has a report of (_field_of).
 static func __field(repo: DataRepository, state: GameState, told: KingReport.Told) -> Variant:
 	if told.outcome.town != "":
 		return repo.burg_label(told.outcome.town)
 	var record := BattleRecord.find(state, told.battle_id)
-	return field_of(repo, record) if record != null else told.place
+	return _field_of(repo, record) if record != null else told.place
 
 
 static func __towns(repo: DataRepository, state: GameState) -> Array[Deed]:
@@ -108,7 +108,7 @@ static func __towns(repo: DataRepository, state: GameState) -> Array[Deed]:
 			if once.town == town:
 				day = maxi(day, once.day)
 		if day >= 0:
-			out.append(__land(repo, LAND_GAINED if taken else LAND_LOST, town, day, repo.burg_label(town)))
+			out.append(__land(repo, _LAND_GAINED if taken else _LAND_LOST, town, day, repo.burg_label(town)))
 	return out
 
 
@@ -135,7 +135,7 @@ static func __provinces(repo: DataRepository, state: GameState) -> Array[Deed]:
 	for province in state.land.provinces_moved():
 		var moved := ChangeLog.last(state.territory_log, province)
 		if moved != null and moved.from == ours and moved.to != ours:
-			out.append(__land(repo, LAND_LOST, province, Calendar.absolute_day(moved.tick),
+			out.append(__land(repo, _LAND_LOST, province, Calendar.absolute_day(moved.tick),
 				Msg.make("words.province", {"province": province})))
 	return out
 

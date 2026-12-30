@@ -24,7 +24,7 @@ func before_each() -> void:
 	s.court.event_state_to_write().scheduled.clear()
 	main = Play.host(repo, RaidHost.ROLE_MAIN)
 	reserve = Play.host(repo, RaidHost.ROLE_RESERVE)
-	s.court.event_state_to_write().tell_of(Play.host(repo, RaidHost.ROLE_RAIDER), 1)  # the foray is over and told
+	s.court.event_state_to_write()._tell_of(Play.host(repo, RaidHost.ROLE_RAIDER), 1)  # the foray is over and told
 
 
 ## --- helpers ----------------------------------------------------------------

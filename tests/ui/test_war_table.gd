@@ -182,7 +182,7 @@ func test_the_steward_brings_matters_when_the_chancellor_is_gone() -> void:
 	var s := CampaignFactory.new_campaign(repo, 5)
 	EventEffects.apply("leave_court:chancellor:gone", s, repo)
 	for id: String in ["c0_12p", "c0_13", "c0_13k", "c0_14p", "c0_14l", "c0_15", "c0_15p", "c0_16", "c0_16p", "ev_01"]:
-		s.court.open_event(PendingEvent.of(id))
+		s.court.open_event(PendingEvent._of(id))
 		assert_eq(ConversationBeats.event_presenter(SuiteData.kernel(repo, s)), "char_steward", id)
 
 ## The man the ledger convicts does not bring the ledger, nor the private talk
@@ -192,7 +192,7 @@ func test_the_chancellor_does_not_bring_the_book_that_convicts_him() -> void:
 	var s := CampaignFactory.new_campaign(repo, 5)
 	for want: Array in [["c0_01", "char_lord_malvern"], ["c0_03l", "char_spymaster"], ["c0_05", "char_steward"],
 			["c0_06p", "char_steward"], ["c0_06m", "char_steward"], ["c0_12", "char_steward"], ["c0_12p", "char_steward"]]:
-		s.court.open_event(PendingEvent.of(want[0]))
+		s.court.open_event(PendingEvent._of(want[0]))
 		assert_eq(ConversationBeats.event_presenter(SuiteData.kernel(repo, s)), want[1], want[0])
 
 ## "Show me the land": the talk closes on the MANORS layer with the card of one
@@ -256,14 +256,14 @@ func test_somebody_there_tells_his_own_scene() -> void:
 	await wait_process_frames(2)
 	session.fixture(func(st: GameState) -> void:
 		st.court.hear([], true)
-		st.court.open_event(PendingEvent.of("c0_34t")))
+		st.court.open_event(PendingEvent._of("c0_34t")))
 	assert_eq(ConversationBeats.event_presenter(session.kernel), "char_duke_tomas")
 	var seal := court.council_handle() as WaxSeal
 	seal.refresh()
 	assert_eq(seal.bubble_for(), "")
-	session.fixture(func(st: GameState) -> void: st.court.open_event(PendingEvent.of("c0_34vn")))
+	session.fixture(func(st: GameState) -> void: st.court.open_event(PendingEvent._of("c0_34vn")))
 	assert_eq(ConversationBeats.event_presenter(session.kernel), "char_princess")
-	session.fixture(func(st: GameState) -> void: st.court.open_event(PendingEvent.of("c0_34d")))
+	session.fixture(func(st: GameState) -> void: st.court.open_event(PendingEvent._of("c0_34d")))
 	assert_eq(ConversationBeats.event_presenter(session.kernel),
 		String(session.kernel.state.council["steward"]), "the Steward keeps the rest")
 

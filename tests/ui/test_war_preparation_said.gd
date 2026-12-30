@@ -38,7 +38,7 @@ func __open(event_id: String) -> ConversationScene:
 
 
 func __prepared(event_id: String) -> ConversationBeats.OfMinister:
-	return ConversationBeats.prepared(PendingEvent.of(event_id), session.kernel)
+	return ConversationBeats.prepared(PendingEvent._of(event_id), session.kernel)
 
 
 func test_the_marshal_says_it_behind_the_scene_and_it_is_read_from_the_top() -> void:

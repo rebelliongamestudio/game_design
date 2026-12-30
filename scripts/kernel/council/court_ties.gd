@@ -9,7 +9,7 @@ extends RefCounted
 
 
 ## Why such a tie formed, as its log says it.
-const REASONS: Array[String] = ["opinion.reason.fell_out", "opinion.reason.of_one_mind", "opinion.reason.wants_seat",
+const _REASONS: Array[String] = ["opinion.reason.fell_out", "opinion.reason.of_one_mind", "opinion.reason.wants_seat",
 	"opinion.reason.seat_wanted"]
 
 
@@ -35,7 +35,7 @@ class Pair:
 
 	## A rivalry before a friendship; the widest gap first, or the narrowest between friends;
 	## at last by name.
-	func is_before(than: Pair) -> bool:
+	func __is_before(than: Pair) -> bool:
 		if kind != than.kind:
 			return kind == Tie.RIVAL
 		if apart != than.apart:
@@ -91,7 +91,7 @@ class Sides:
 ## The month's new tie, if one forms: what moved, for the month's report.
 static func settle_month(data: DataRepository, state: GameState) -> Array[Change.OfRelationship]:
 	var out: Array[Change.OfRelationship] = []
-	var pairs := may_form(data, state)
+	var pairs := __may_form(data, state)
 	if pairs.is_empty():
 		return out
 	var pair := pairs[0]
@@ -101,21 +101,21 @@ static func settle_month(data: DataRepository, state: GameState) -> Array[Change
 		tie.become(pair.kind, felt)
 		tie.move(felt, way[2], state.tick)
 		out.append(Change.OfRelationship.new(way[0], way[1], felt, way[2]))
-	MissiveLog.add(data, state, CouncilLetters.court_tie(state, pair))
+	MissiveLog.add(data, state, CouncilLetters._court_tie(state, pair))
 	return out
 
 
 ## The same on a day inside the month, unless this month has brought one already.
 static func look_in(data: DataRepository, state: GameState) -> void:
 	var has_come := state.people.relationships.any(func(tie: Tie) -> bool:
-		return tie.log.any(func(line: Change.Entry) -> bool: return line.tick == state.tick and Msg.key_of(line.reason) in REASONS))
+		return tie.log.any(func(line: Change.Entry) -> bool: return line.tick == state.tick and Msg.key_of(line.reason) in _REASONS))
 	if not has_come:
 		@warning_ignore("return_value_discarded")  # what moved is for the month's report; the king has the letter
 		settle_month(data, state)
 
 
 ## The pairs a tie may form between now, the first to form first.
-static func may_form(data: DataRepository, state: GameState) -> Array[Pair]:
+static func __may_form(data: DataRepository, state: GameState) -> Array[Pair]:
 	var out: Array[Pair] = []
 	var seats: Array = state.council.keys()
 	seats.sort()
@@ -131,7 +131,7 @@ static func may_form(data: DataRepository, state: GameState) -> Array[Pair]:
 				out.append(Pair.new(Tie.RIVAL, who, sits, __apart(state, who, sits),
 					Msg.make("opinion.reason.wants_seat", {"seat": seats[i]}),
 					Msg.make("opinion.reason.seat_wanted", {"seat": seats[i]})))
-	out.sort_custom(func(a: Pair, b: Pair) -> bool: return a.is_before(b))
+	out.sort_custom(func(a: Pair, b: Pair) -> bool: return a.__is_before(b))
 	return out
 
 

@@ -180,7 +180,7 @@ func test_the_event_before_the_crown() -> void:
 	assert_eq(k.court.event_waiting(), "")
 	assert_null(k.court.event())
 	__run(&"fixture", [func(s: GameState) -> void:
-		s.court.open_event(PendingEvent.of("ev_test", "a title"))
+		s.court.open_event(PendingEvent._of("ev_test", "a title"))
 		s.court.pending_event.offer("yes", "Yes")])
 	assert_eq(k.court.event_waiting(), "ev_test")
 	var event := k.court.event()

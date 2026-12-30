@@ -26,9 +26,10 @@ static func of(line: CsvLine) -> EventChoice:
 
 
 ## Whether it takes a stand on any axis.
-func leans() -> bool:
+func _leans() -> bool:
 	return leaning.values().any(func(stand: float) -> bool: return stand != 0.0)
 
 
+## The answer, in the table's words.
 func named() -> Variant:
 	return said("label", label)

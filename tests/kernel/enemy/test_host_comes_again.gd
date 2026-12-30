@@ -157,11 +157,11 @@ func test_the_aftermath_does_not_wait_for_a_host_that_gathers() -> void:
 	_put_home()
 	_step(_appear(main) + 2)
 	assert_eq(_mode(), EnemyHost.MODE_ASSEMBLE)
-	assert_true(WarBeats.gone(repo, s, main))
+	assert_true(WarBeats._gone(repo, s, main))
 	assert_true(EnemyAi.beaten(repo, s, RaidHost.ROLE_MAIN), "and it is known to have been beaten")
 	_at_day(_appear(main) + Calendar.DAYS_PER_TICK)
 	WarBeats.settle_day(repo, s)
-	assert_eq(s.court.event_state.told_the_end_of(main), s.absolute_day())
+	assert_eq(s.court.event_state._told_the_end_of(main), s.absolute_day())
 
 
 func test_a_garrison_that_comes_home_joins_the_host_only_at_the_camp() -> void:

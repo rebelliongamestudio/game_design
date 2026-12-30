@@ -9,7 +9,7 @@ extends RefCounted
 
 ## How far the decisions of the last `grievance_months` have moved `who`'s opinion of the king down on
 ## `axis`, what pleased him there counted against it; 0 where they pleased him as much.
-static func weight(repo: DataRepository, state: GameState, who: String, axis: String) -> int:
+static func _weight(repo: DataRepository, state: GameState, who: String, axis: String) -> int:
 	var after := state.tick - int(repo.bal("grievance_months"))
 	var moved := 0
 	var log := (state.characters[who] as Character).opinion_log
@@ -23,17 +23,17 @@ static func weight(repo: DataRepository, state: GameState, who: String, axis: St
 
 
 ## How far the views of `who` lie on `side` of `axis` (1 or -1), below 0 on the other side.
-static func leaning(state: GameState, who: String, axis: String, side: int) -> int:
+static func __leaning(state: GameState, who: String, axis: String, side: int) -> int:
 	return int((state.characters[who] as Character).ideology.get(axis, 0)) * side
 
 
 ## Whether `who` thinks little enough of the king to stand up for the grievance of the faction `rule`, and
 ## has it: a minister by what the decisions did to him, `rule.least` or more; anybody else, whom they do
 ## not move, by leaning that way by `grievance_lean` or more.
-static func has(repo: DataRepository, state: GameState, who: String, rule: FactionRule) -> bool:
+static func _has(repo: DataRepository, state: GameState, who: String, rule: FactionRule) -> bool:
 	var c: Character = state.characters[who]
 	if c.opinion > int(repo.bal("grievance_max_opinion")):
 		return false
 	if c.seat == "":
-		return leaning(state, who, rule.axis, rule.side) >= int(repo.bal("grievance_lean"))
-	return leaning(state, who, rule.axis, rule.side) > 0 and weight(repo, state, who, rule.axis) >= rule.least
+		return __leaning(state, who, rule.axis, rule.side) >= int(repo.bal("grievance_lean"))
+	return __leaning(state, who, rule.axis, rule.side) > 0 and _weight(repo, state, who, rule.axis) >= rule.least

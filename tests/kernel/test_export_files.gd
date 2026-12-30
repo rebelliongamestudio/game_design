@@ -16,10 +16,10 @@ func test_the_tables_are_carried() -> void:
 
 func test_the_story_is_carried_in_every_language() -> void:
 	var carried := ExportFiles.all()
-	for doc: Dictionary in StorySource.DOCUMENTS:
+	for doc: Dictionary in StorySource._DOCUMENTS:
 		assert_has(carried, String(doc["path"]))
 		for lang in DirAccess.get_directories_at("res://game_story"):
-			var told := StorySource.in_root(String(doc["path"]), "res://game_story/%s/" % lang)
+			var told := StorySource._in_root(String(doc["path"]), "res://game_story/%s/" % lang)
 			if FileAccess.file_exists(told):
 				assert_has(carried, told)
 

@@ -27,7 +27,7 @@ static func offer(who: String) -> OrderOffer:
 
 ## The Spymaster looks into `who` from today.
 static func begin(repo: DataRepository, state: GameState, who: String) -> void:
-	state.court.begin_inquiry(Inquiry.of(who, state.absolute_day() + int(repo.bal("inquiry_days"))))
+	state.court.begin_inquiry(Inquiry._of(who, state.absolute_day() + int(repo.bal("inquiry_days"))))
 
 
 ## Whom the Spymaster looks into, and the day his letter comes: the inquiry that stands.
@@ -44,11 +44,11 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 	state.court.end_inquiry()
 	var spymaster := spymaster_of(state)
 	if spymaster == "":
-		__file(repo, state, InquiryLetter.ended(state, who, "letter.inquiry.no_spymaster"))
+		__file(repo, state, InquiryLetter._ended(state, who, "letter.inquiry.no_spymaster"))
 	elif spymaster == who:
-		__file(repo, state, InquiryLetter.ended(state, who, "letter.inquiry.himself"))
+		__file(repo, state, InquiryLetter._ended(state, who, "letter.inquiry.himself"))
 	elif not FactionSystem.at_kings_court(repo, state, who):
-		__file(repo, state, InquiryLetter.ended(state, who, "letter.inquiry.gone"))
+		__file(repo, state, InquiryLetter._ended(state, who, "letter.inquiry.gone"))
 	else:
 		__answer(repo, state, who, spymaster)
 
@@ -74,7 +74,7 @@ static func __answer(repo: DataRepository, state: GameState, who: String, spymas
 		findings.heard = int(repo.bal("inquiry_heard_opinion"))
 		Character.edit_of(state, who).change_opinion(findings.heard, Msg.make("opinion.reason.inquired"), state.tick)
 	if quality < int(repo.bal("spy_text_threshold")):
-		__file(repo, state, InquiryLetter.unclear(repo, state, findings))
+		__file(repo, state, InquiryLetter._unclear(repo, state, findings))
 		return
 	findings.sure = quality >= int(repo.bal("spy_credible_threshold"))
 	var seen := FactionSystem.known_of(repo, state, who)
@@ -83,8 +83,8 @@ static func __answer(repo: DataRepository, state: GameState, who: String, spymas
 			findings.known.append(faction)
 		elif not state.realm.factions[faction].members.has(spymaster):   # one of them himself says that he found nothing
 			findings.found.append(faction)
-			FactionCourse.find_out(repo, state, faction, who, Msg.make("faction.reason.found_out", {"character": spymaster}))
-	__file(repo, state, InquiryLetter.report(repo, state, findings))
+			FactionCourse._find_out(repo, state, faction, who, Msg.make("faction.reason.found_out", {"character": spymaster}))
+	__file(repo, state, InquiryLetter._report(repo, state, findings))
 
 
 ## How much he found out, 0..999: the roll, moved by his skill and by his own loyalty.

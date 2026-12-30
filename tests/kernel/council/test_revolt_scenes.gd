@@ -88,7 +88,7 @@ func __rise(members: Array = [CORINA, EDGAR], stage := "conspiracy") -> String:
 ## The war is over so, and the month after it brings its council.
 func __over(verdict: String) -> String:
 	__clear()
-	Revolts.end(data, s, verdict, Msg.make("faction.reason.stronger"))
+	Revolts._end(data, s, verdict, Msg.make("faction.reason.stronger"))
 	return __month()
 
 
@@ -98,7 +98,7 @@ func __has(flag: String) -> bool:
 
 func __raise(flags: Array) -> void:
 	for flag: String in flags:
-		s.court.event_state_to_write().raise_flag(flag)
+		s.court.event_state_to_write()._raise_flag(flag)
 
 
 func test_the_party_rises_by_month_33_from_obstruction_on() -> void:
@@ -157,7 +157,7 @@ func test_a_beaten_party_moves_no_stage_before_its_scene() -> void:
 	__clear()
 	for who: String in s.realm.factions[PARTY].members:
 		Faction.edit_of(s, PARTY).members[who].commitment = 30
-	Revolts.end(data, s, Revolt.WON, Msg.make("faction.reason.stronger"))
+	Revolts._end(data, s, Revolt.WON, Msg.make("faction.reason.stronger"))
 	var letters := s.post.missives.size()
 	assert_eq(__month(), "c0_34v")
 	assert_eq([s.realm.factions[PARTY].stage, s.post.missives.size()], ["open_revolt", letters])
@@ -266,7 +266,7 @@ func test_a_lost_town_without_a_marshal() -> void:
 
 func test_everybody_who_went_has_a_scene_behind_the_opening() -> void:
 	__party("obstruction", [CORINA, EDGAR, BRANDT, QUEEN])
-	CouncilSeats.go_over(s, NORA)
+	CouncilSeats._go_over(s, NORA)
 	FactionSystem.join(s, PARTY, NORA, 70, Msg.make("faction.reason.stronger"))
 	__raise(["nora_defected"])
 	assert_eq(__month(), "c0_34o")
@@ -363,7 +363,7 @@ func test_those_who_had_gone_over_come_back() -> void:
 			["c0_34qh", ["queen_sealed"], "c0_34bx", ["brandt_over", "brandt_struck"], HALE]]:
 		before_each()
 		__party("obstruction", [CORINA, EDGAR, BRANDT, QUEEN])
-		CouncilSeats.go_over(s, NORA)
+		CouncilSeats._go_over(s, NORA)
 		__month()
 		__raise(road[1] + road[3] + ["nora_defected"])
 		if road[4] != "":
@@ -382,7 +382,7 @@ func test_those_who_had_gone_over_come_back() -> void:
 func test_after_terms_nobody_answers_for_it() -> void:
 	__decree_the_rites()
 	__raise(["queen_signed", "brandt_over", "nora_defected"])
-	CouncilSeats.go_over(s, NORA)
+	CouncilSeats._go_over(s, NORA)
 	assert_eq(__a_month_in([CORINA, EDGAR, BRANDT, QUEEN], false), "c0_34t")
 	assert_eq(__answer("home"), "c0_34qs")
 	assert_false(s.court.pending_event.offers("cost"))
@@ -395,7 +395,7 @@ func test_after_terms_nobody_answers_for_it() -> void:
 func test_the_dead_do_not_come_back() -> void:
 	__rise()
 	__raise(["brandt_over", "nora_defected"])
-	CouncilSeats.go_over(s, NORA)
+	CouncilSeats._go_over(s, NORA)
 	for who: String in [BRANDT, NORA]:
 		EventEffects.apply("die:%s:a test" % who, s, data)
 	assert_eq(__over(Revolt.WON), "c0_34v")
@@ -409,7 +409,7 @@ func test_a_war_lost_costs_the_crown() -> void:
 	assert_eq(s.realm.factions[PARTY].stage, "deposition")
 	before_each()
 	__party("obstruction")
-	CouncilSeats.go_over(s, NORA)
+	CouncilSeats._go_over(s, NORA)
 	FactionSystem.join(s, PARTY, NORA, 70, Msg.make("faction.reason.stronger"))
 	__month()
 	assert_eq(__over(Revolt.LOST), "c0_35n")
@@ -419,7 +419,7 @@ func test_a_war_lost_costs_the_crown() -> void:
 func test_the_deadline_never_calls_a_war_that_is_won_unsettled() -> void:
 	s.tick = 34
 	__rise()
-	Revolts.end(data, s, Revolt.WON, Msg.make("faction.reason.stronger"))
+	Revolts._end(data, s, Revolt.WON, Msg.make("faction.reason.stronger"))
 	for month: int in [36, 40, 41]:
 		s.tick = month
 		ChapterArcs.settle_month(data, s)

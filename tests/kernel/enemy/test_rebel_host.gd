@@ -24,7 +24,7 @@ func before_each() -> void:
 	s.day = 1
 	s.metrics["peasant_contentment"] = 30.0
 	FactionSystem.found(repo, s, PARTY, "conspiracy", 70, ["char_lady_corina", "char_lord_edgar"])
-	assert_true(Revolts.open(repo, s, PARTY))
+	assert_true(Revolts._open(repo, s, PARTY))
 
 
 func __pass(days: int) -> void:
@@ -140,7 +140,7 @@ func test_a_town_and_its_garrison() -> void:
 	var town := __take_a_town()
 	assert_eq([s.land.occupation_of(town).occupier, s.land.occupation_of(town).house], [host, s.realm.revolt.houses[0]])
 	assert_eq(s.town_losses.size(), 1)
-	assert_false(s.court.event_state.scheduled.any(func(b: Variant) -> bool: return b.event_id == WarBeats.LOST_TOWN),
+	assert_false(s.court.event_state.scheduled.any(func(b: Variant) -> bool: return b.event_id == WarBeats._LOST_TOWN),
 		"no scene about the raider realm")
 	var all := EnemyHost.columns_of(s, host)
 	repo.balance["ai_target_reach_km"] = 1000.0
@@ -161,7 +161,7 @@ func test_a_town_and_its_garrison() -> void:
 ## Won: the town is the crown's again, the men are its own, and no host is left.
 func test_the_end_takes_the_host_off_the_map() -> void:
 	var town := __take_a_town()
-	Revolts.end(repo, s, Revolt.WON, "a test")
+	Revolts._end(repo, s, Revolt.WON, "a test")
 	HostSieges.settle_day(repo, s, [])
 	assert_false(s.land.occupation_of(town) != null)
 	Revolts.step_day(repo, s)

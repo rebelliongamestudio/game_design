@@ -38,8 +38,8 @@ func test_a_promise_settled_in_a_copy_stays_open_here() -> void:
 
 
 func test_a_story_has_one_record_from_the_first_write() -> void:
-	court.story("crowd").tell(3)
-	court.story("crowd").end("fed", 4, {})
+	court.story("crowd")._tell(3)
+	court.story("crowd")._end("fed", 4, {})
 	assert_eq([court.arcs.size(), court.arcs["crowd"].told, court.arcs["crowd"].outcome], [1, 3, "fed"])
 
 
@@ -49,9 +49,9 @@ func test_the_save_at_rest_and_filled() -> void:
 	assert_eq([rest["debate"], rest["inquiry"], rest["arcs"]], [{}, {}, {}])
 	assert_false(rest.has("deeds") or rest.has("remarks"))
 	court.open_debate(CouncilDebate.new())
-	court.begin_inquiry(Inquiry.of("a", 12))
+	court.begin_inquiry(Inquiry._of("a", 12))
 	court.promise(RoyalPromise.new("a", "LEVY_RAISE", 1, 5))
-	court.story("crowd").tell(3)
+	court.story("crowd")._tell(3)
 	court.keep_phase("guided")
 	court.hear(["a"], true)
 	court.note_deed(Change.Entry.of(1, "a", "exiled", ""))

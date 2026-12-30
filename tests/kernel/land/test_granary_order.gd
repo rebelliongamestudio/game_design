@@ -3,7 +3,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 ## The council's and the province's granary (RealmOrders.granary) is the manor building of that name, begun on the
 ## crown's best manor for it at the building's own price and days.
 
-const GRANARY := RealmOrders.GRANARY
+const GRANARY := RealmOrders._GRANARY
 
 var data: DataRepository
 var state: GameState
@@ -74,7 +74,7 @@ func test_the_harvest_brings_what_the_steward_said() -> void:
 	var before := float(state.metrics["grain"])
 	EventEffects.apply("harvest_works:the works", state, data)
 	assert_eq(float(state.metrics["grain"]) - before, float(share))
-	state.court.event_state_to_write().raise_flag("c0_harvest_counted")
+	state.court.event_state_to_write()._raise_flag("c0_harvest_counted")
 	assert_eq(Msg.key_of(__advice()[0]["tradeoff"]), "order.tradeoff.granary_works", "once it is counted nothing is said of it")
 
 

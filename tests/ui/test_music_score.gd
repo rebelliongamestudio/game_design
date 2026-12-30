@@ -57,7 +57,7 @@ func __open(event_id: String) -> void:
 ## The scene of `event_id` on the stage, as the shell lays it.
 func __tell(root: GameRoot, event_id: String) -> void:
 	root._switch_to(GameShell.State.CONVERSATION)
-	var event := PendingEvent.of(event_id)
+	var event := PendingEvent._of(event_id)
 	(root.current_screen as ConversationScene).start([ConversationBeats.OfEvent.of(event)] as Array[ConversationBeats.Beat], TickReport.new())
 
 

@@ -189,7 +189,7 @@ func test_the_main_story_passes_an_unheard_ambient_event() -> void:
 	es._fire("ev_once", s)
 	s.tick += 1
 	assert_eq(es.roll(s).event_id, "ev_once", "it waits on while no beat is due")
-	s.court.event_state_to_write().schedule("c_beat", s.tick + 1)
+	s.court.event_state_to_write()._schedule("c_beat", s.tick + 1)
 	s.tick += 1
 	assert_eq(es.roll(s).event_id, "c_beat")
 	s.tick += 1
@@ -203,8 +203,8 @@ func test_the_main_story_passes_an_unheard_ambient_event() -> void:
 
 func test_an_ambient_event_put_off_yields_to_every_beat_that_is_due() -> void:
 	_with_a_story()
-	s.court.event_state_to_write().schedule("ev_a", s.tick)
-	s.court.event_state_to_write().schedule("c_beat", s.tick)
+	s.court.event_state_to_write()._schedule("ev_a", s.tick)
+	s.court.event_state_to_write()._schedule("c_beat", s.tick)
 	assert_eq(es.roll(s).event_id, "c_beat", "though it stood first in the queue")
 	es.apply_choice("on", s)
 	s.tick += 1
@@ -256,7 +256,7 @@ func test_a_beat_that_waits_opens_as_soon_as_it_holds_or_on_its_last_day() -> vo
 	s.day = 1
 	EventEffects.apply("schedule_day:soon:20; schedule_day:late:9", s, data)
 	assert_eq(__on_day(4), "")
-	s.court.event_state_to_write().raise_flag("come")
+	s.court.event_state_to_write()._raise_flag("come")
 	assert_eq([__on_day(5), __on_day(9), __on_day(10)], ["soon", "", "late"])
 
 
@@ -265,7 +265,7 @@ func test_a_beat_without_a_last_day_waits_across_months() -> void:
 	EventEffects.apply("await:key", s, data)
 	s.tick += 3
 	assert_eq(__on_day(12), "")
-	s.court.event_state_to_write().raise_flag("come")
+	s.court.event_state_to_write()._raise_flag("come")
 	assert_eq(__on_day(13), "key")
 
 

@@ -504,12 +504,12 @@ func test_an_audit_letter_opens_the_ledger() -> void:
 ## drawn again.
 func test_the_bonds_page_on_the_desk_follows_the_realm() -> void:
 	session.run(&"start_campaign", [42])
-	session.fixture(func(st: GameState) -> void: Bond.write(session.kernel.data, st, ["c0_br_ending"]))
+	session.fixture(func(st: GameState) -> void: Bond._write(session.kernel.data, st, ["c0_br_ending"]))
 	var r := _root()
 	await _enter(r)
 	r.tools.toggle_missives()
 	var ms := r.missive_screen()
-	ms.select(Bond.standing(session.kernel.state).id)
+	ms.select(Bond._standing(session.kernel.state).id)
 	session.fixture(func(st: GameState) -> void: st.metrics["treasury"] = 9200.0)
 	await wait_process_frames(1)
 	assert_string_contains(ms.desk_text(), "4,300 short")
@@ -522,8 +522,8 @@ func test_the_bonds_page_on_the_desk_follows_the_realm() -> void:
 
 func test_the_page_of_a_standing_bond_hangs_first_under_newer_letters() -> void:
 	session.run(&"start_campaign", [42])
-	session.fixture(func(st: GameState) -> void: Bond.write(session.kernel.data, st, ["c0_br_ending"]))
-	var page := Bond.standing(session.kernel.state).id
+	session.fixture(func(st: GameState) -> void: Bond._write(session.kernel.data, st, ["c0_br_ending"]))
+	var page := Bond._standing(session.kernel.state).id
 	var older := _letter("truth")
 	var newer := _letter("truth")
 	var r := _root()
