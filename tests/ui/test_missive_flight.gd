@@ -186,6 +186,7 @@ func test_a_load_mid_report_discards_a_stale_id_without_crashing() -> void:
 	assert_true(r.report_popup().visible)
 	assert_eq(r.reports.pending, [b])
 	session.menu_requested.emit()
+	_menu_btn(r, "LoadGame").pressed.emit()   # the letters are unsaved: this asks
 	_menu_btn(r, "LoadGame").pressed.emit()
 	await wait_process_frames(2)
 	assert_null(MissiveLog.find(session.kernel.state, b), "the loaded realm never had this letter")

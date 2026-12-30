@@ -67,7 +67,7 @@ with `Kernel.new(repo)`. What it answers is asked of one object for each subject
 | `drain_outbox() -> Array[Dictionary]` | hands over the outbound queue and empties it |
 | `query(kind, args := []) -> Variant` | a computed read, synchronous; returns values or copies, never a reference into the state |
 | `revision: int` | counts the commands that changed the state the views mirror (not the war room's plans) |
-| `unsaved: bool` | whether the reign holds anything its last `save_campaign` or `load_campaign` does not, the war room's plans among it. The `mark_…` commands of what the player has seen leave it as it was. What quitting asks about (`GameRoot`) |
+| `unsaved: bool` | whether the reign holds anything its last `save_campaign` or `load_campaign` does not, the war room's plans among it. The `mark_…` commands of what the player has seen leave it as it was. What loading and leaving ask about (`GameRoot`) |
 | `has_pending() -> bool` | whether commands wait |
 
 An id is the kernel's own sequence number, 1, 2, 3 …: unique within one kernel and
