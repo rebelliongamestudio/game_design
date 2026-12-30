@@ -471,6 +471,7 @@ func __march_on(state: GameState, in_parts: bool) -> bool:
 func __open_substep(state: GameState) -> void:
 	var today := DayResolution.edit_of(state)
 	var index := today.substep_index
+	WarDrafts.strike_idle_halts(state, __march.came_to_stand)
 	var arrivals := ArmyMarch.untold_arrivals(data, state, __march.arrived)
 	__march = null
 	DayResolution.edit_of(state).journal.arrivals.append_array(arrivals)

@@ -15,6 +15,9 @@ var ground: MarchGround
 var codes: Array[String] = []
 var next := 0
 var arrived: Array = []
+## Those of them that came where the order they stand under sent them: they hold their ground now. The others got a
+## newer order on the way.
+var came_to_stand: Array[String] = []
 ## The regiments that got another order while they walked today's: their road for tomorrow is still to
 ## be laid from where today leaves them (ArmyMarch.lay_roads). One dictionary for the whole day.
 var roads_due: Dictionary[String, bool] = {}

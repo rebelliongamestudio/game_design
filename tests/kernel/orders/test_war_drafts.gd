@@ -88,23 +88,21 @@ func test_an_order_with_no_draft_says_nothing_of_drafts() -> void:
 	assert_eq(out.reasons_under("war_draft"), [])
 
 
-func test_a_pencilled_halt_is_struck_when_its_column_arrives() -> void:
-	ArmyRoute.set_march(repo, state, code, _somewhere())
-	WarDrafts.plant(state, code, WarDraft.halt())
-	for i: int in 400:
-		if not ArmyMarch.march_day(repo, state).is_empty():
-			break
-	assert_eq(ArmyRoute.order_of(repo, state, code), ArmySystem.ORDER_GARRISON, "it arrived")
-	assert_false(WarDrafts.any(state), "a halt with nothing left to halt is gone")
-
-
-func test_a_march_draft_survives_its_column_arriving() -> void:
-	ArmyRoute.set_march(repo, state, code, _somewhere())
-	WarDrafts.plant(state, code, WarDraft.march(repo, _somewhere() + Vector2(10, 0)))
-	for i: int in 400:
-		if not ArmyMarch.march_day(repo, state).is_empty():
-			break
-	assert_true(WarDrafts.any(state), "a new route still stands")
+## A regiment comes where it was sent: the halt pencilled for it has nothing left to stop. Another march, or a halt with a
+## post to take, waits on; so does the halt of one still on the road.
+func test_a_halt_is_struck_as_its_regiment_arrives() -> void:
+	repo = SuiteData.open_country(repo)
+	var post := WarDraft.halt()
+	post.take_post(90, "")
+	for case: Array in [[2.0, WarDraft.halt(), false], [2.0, WarDraft.march(repo, _somewhere()), true], [2.0, post, true],
+			[200.0, WarDraft.halt(), true]]:
+		var s := state.copy()
+		var to := Units.position_of(repo, s, Units.row(repo, code, s)) + Vector2(case[0] * 1000.0 / MapCoords.metres_per_pack_px(repo), 0)
+		ArmyRoute.set_march(repo, s, code, to)
+		WarDrafts.plant(s, code, case[1])
+		TickEngine.new(repo).resolve_day(s)
+		assert_eq(s.regiments[code].order == ArmySystem.ORDER_MARCH, case[0] > 2.0, str(case))
+		assert_eq(WarDraft.of(s, code) != null, case[2], str(case))
 
 
 func test_the_place_check_ignores_the_purse() -> void:
