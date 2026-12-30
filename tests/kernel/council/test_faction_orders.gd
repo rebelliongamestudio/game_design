@@ -106,7 +106,7 @@ func test_giving_all_cools_everybody() -> void:
 	var stood := float(s.metrics["legitimacy"])
 	var out := sys.execute(__negotiate("all"), s)
 	assert_eq(LawSystem.decreed(data, s, "tax_rate"), "3")
-	assert_gt(s.couriers.size(), 0, "it rides out like any decree")
+	assert_gt(s.post.couriers.size(), 0, "it rides out like any decree")
 	assert_eq([__goes(DUKE), __goes(CORINA), __goes(EDGAR)], [45, 45, 15])
 	assert_gt(int(s.characters[CORINA].opinion), before)
 	assert_eq(int(s.characters[DUKE].opinion), duke, "he did not want the tax, he wants the crown")

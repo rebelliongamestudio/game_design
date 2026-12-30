@@ -206,7 +206,7 @@ func test_two_battles_far_from_the_king_write_each_its_own_letter_at_once() -> v
 	assert_eq(String(_day(engine, s).status), "complete")
 	assert_eq(s.battles.size(), 2, "two battles")
 	assert_eq(_round_events(engine.day_battles).size(), 2)
-	assert_false(s.couriers.any(func(c: Courier) -> bool: return c.kind == CourierKind.KING_REPORT), "nobody rides with a report")
+	assert_false(s.post.couriers.any(func(c: Courier) -> bool: return c.kind == CourierKind.KING_REPORT), "nobody rides with a report")
 	var fought: Array = s.battles.map(func(b: Battle) -> int: return b.id)
 	var letters: Array = _battle_letters(s).map(func(m: Missive) -> int: return m.battle.battle_id)
 	var reports: Array = s.battle_reports.map(func(report: KingReport) -> int: return report.battle_id)
@@ -246,13 +246,13 @@ func test_a_delivered_stance_takes_hold_the_day_the_courier_lands() -> void:
 	var code: String = _mine()[0]
 	var actions := ActionSystem.new(repo)
 	actions.execute(ActionRequest.make("ARMY_STANCE", {"regiment": code, "stance": "hold"}), s)
-	assert_eq(s.couriers.size(), 1)
+	assert_eq(s.post.couriers.size(), 1)
 	var engine := TickEngine.new(repo)
 	for day in int(repo.bal("courier_max_days")):
 		_day(engine, s)
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			break
-	assert_true(s.couriers.is_empty(), "delivered")
+	assert_true(s.post.couriers.is_empty(), "delivered")
 	assert_eq(s.regiments[code].stance, "hold", "settled in the day's own end")
 	assert_false(s.regiments[code].holds("stance_next"))
 

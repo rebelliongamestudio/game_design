@@ -49,11 +49,11 @@ func test_no_courier_is_dispatched_to_a_foe() -> void:
 	var pair := _foe_state()
 	var s: GameState = pair[0]
 	var code: String = pair[1]
-	var id_before := s.next_courier_id
+	var id_before := s.post.next_courier_id
 	var c := CourierSystem.dispatch(repo, s, CourierKind.ORDINARY, code, CourierOrder.new("ARMY_GARRISON"))
 	assert_null(c, "no courier for a foe")
-	assert_true(s.couriers.is_empty())
-	assert_eq(s.next_courier_id, id_before, "no id spent")
+	assert_true(s.post.couriers.is_empty())
+	assert_eq(s.post.next_courier_id, id_before, "no id spent")
 
 
 func test_a_courier_whose_target_became_a_foe_is_lost() -> void:
@@ -63,5 +63,5 @@ func test_a_courier_whose_target_became_a_foe_is_lost() -> void:
 	assert_not_null(c, "the player's own regiment gets its courier")
 	s.foes[mine] = Regiment.from_dict({"morale": 80, "wounded": 0, "supplies": 40, "x_m": 1, "y_m": 1})
 	var events := CourierArrivals.ride_day(repo, s)
-	assert_true(s.couriers.is_empty(), "he does not ride on to an enemy column")
+	assert_true(s.post.couriers.is_empty(), "he does not ride on to an enemy column")
 	assert_eq(events[0].what, "lost")

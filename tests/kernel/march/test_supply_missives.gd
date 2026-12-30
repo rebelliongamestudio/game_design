@@ -239,7 +239,7 @@ func test_a_line_cancelled_mid_month_still_reports_its_fee_and_banks_its_skim() 
 	s.march.line_to_write(code).m_fee = 7
 	s.march.line_to_write(code).m_skim = 100000
 	s.march.line_to_write(code).m_bought = {"House A": 3}
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_false(s.march.supply_lines.has(code), "the line is cancelled")
 	var rows := SupplyLines.settle_month(repo, s)
 	var row := _row(rows, code)

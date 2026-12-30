@@ -143,7 +143,7 @@ func test_houses_asked_together_answer_as_each_would_alone() -> void:
 
 func _ride() -> void:
 	for i in 200:
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			return
 		CourierArrivals.ride_day(data, s)
 
@@ -155,11 +155,11 @@ func test_the_summons_rides_and_is_answered_on_arrival() -> void:
 	var gold: float = s.metrics["treasury"]
 	sys.execute(req, s)
 	assert_eq(s.metrics["treasury"], gold - float(CourierKind.fee_of(data, CourierKind.ORDINARY)))
-	assert_eq(s.couriers.size(), 1)
-	assert_eq(s.couriers[0].target, "")
+	assert_eq(s.post.couriers.size(), 1)
+	assert_eq(s.post.couriers[0].target, "")
 	assert_eq(s.houses["Harrow"].summons.answer, "")
 	_ride()
-	assert_true(s.couriers.is_empty(), "delivered")
+	assert_true(s.post.couriers.is_empty(), "delivered")
 	var summons := s.houses["Harrow"].summons
 	assert_eq(summons.answer, "all")
 	assert_eq(summons.answered_day, s.absolute_day())
@@ -245,7 +245,7 @@ func _answered(r: int) -> Array:
 	_regard(r)
 	var four := _four()
 	HouseSummons.send(data, s, "Harrow", four)
-	s.couriers.clear()
+	s.post.couriers.clear()
 	HouseSummons.arrive(data, s, "Harrow")
 	return four
 
@@ -410,7 +410,7 @@ func test_every_answer_reads_as_a_sentence() -> void:
 func test_a_counter_with_no_one_left_to_send_says_so() -> void:
 	_regard(-10)
 	HouseSummons.send(data, s, "Harrow", _four().slice(0, 1))
-	s.couriers.clear()
+	s.post.couriers.clear()
 	HouseSummons.arrive(data, s, "Harrow")
 	var offers: Array = _summons_letters().back().orders
 	assert_eq(Msg.key_of(offers[0].label["params"]["answer"]), "letter.summons.none_left")

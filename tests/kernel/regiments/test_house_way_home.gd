@@ -161,7 +161,7 @@ func test_summoned_again_it_goes_on_home_until_an_order_of_the_kings_reaches_it(
 		Regiment.edit_of(s, code).unset(mark)
 	_days(1)
 	assert_true(s.regiments[code].house_service.holds("cut_off"), "no order yet: it goes round the enemy still")
-	Regiment.edit_of(s, code).order_id = s.next_courier_id
+	Regiment.edit_of(s, code).order_id = s.post.next_courier_id
 	_days(1)
 	assert_false(s.regiments[code].house_service.holds("cut_off"), "the king leads it: it halts before an enemy again")
 

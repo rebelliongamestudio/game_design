@@ -51,8 +51,8 @@ func test_a_courier_rides_from_the_capital_to_the_regiment() -> void:
 	var last: Array = c.path.back()
 	assert_eq(Vector2i(int(last[0]), int(last[1])), at, "his road ends at the column")
 	assert_eq(c.id, 1)
-	assert_eq(s.next_courier_id, 1)
-	assert_eq(s.couriers.size(), 1)
+	assert_eq(s.post.next_courier_id, 1)
+	assert_eq(s.post.couriers.size(), 1)
 	assert_eq(c.days, 0)
 	assert_eq(c.target, code)
 

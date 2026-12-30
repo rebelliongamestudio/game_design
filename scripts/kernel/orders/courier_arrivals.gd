@@ -28,13 +28,12 @@ class Ahead:
 static func ride_day(repo: DataRepository, state: GameState) -> Array[CourierRide]:
 	var events: Array[CourierRide] = []
 	var today := state.absolute_day()
-	for i in state.couriers.size():
-		StateRecord.edit_at(state.couriers, i).touch()
+	state.post.take_couriers_to_write()
 	var keep: Array[Courier] = []
 	for c in CourierSystem.in_order(state):
 		if ride_one(repo, state, c, today, events):
 			keep.append(c)
-	state.couriers = keep
+	state.post.keep_couriers(keep)
 	# a decree whose last courier is home files its reach letter
 	LawDecrees.close_rides(repo, state, events)
 	for ride in events:
@@ -148,11 +147,10 @@ static func __hand_over_report(repo: DataRepository, state: GameState, brought: 
 ## An order the king gives himself, obeyed at once.
 static func deliver_local(repo: DataRepository, state: GameState, code: String, order: CourierOrder) -> Sent:
 	var entry: Regiment = state.regiments.get(code)
-	state.next_courier_id += 1
 	var stance := order as CourierOrder.Stance
 	if stance != null and stance.on_arrival:
 		stance.march_order_id = entry.order_given() if entry != null else 0
-	var by_hand := Courier.new(state.next_courier_id, "", code)
+	var by_hand := Courier.new(state.post.number_an_order(), "", code)
 	var supply := order as CourierOrder.Supply
 	if supply != null and supply.action_code == "SUPPLY_POINT_SET":
 		SupplyLines.order_set(state, code, supply.town, supply.rate, by_hand.id)

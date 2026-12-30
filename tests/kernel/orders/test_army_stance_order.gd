@@ -76,8 +76,8 @@ func test_the_stance_rides_by_courier_and_waits_for_the_day_to_end() -> void:
 	assert_eq(s.regiments[code].stance, "steady", "a regiment starts steady")
 	var before: float = s.metrics["treasury"]
 	var out := actions.execute(_stance(code, "hold"), s)
-	assert_eq(s.couriers.size(), 1, "one courier rides")
-	var c: Courier = s.couriers[0]
+	assert_eq(s.post.couriers.size(), 1, "one courier rides")
+	var c: Courier = s.post.couriers[0]
 	assert_eq(c.first().action_code, "ARMY_STANCE")
 	assert_eq(c.first().stance, "hold")
 	assert_lt(float(s.metrics["treasury"]), before)
@@ -94,9 +94,9 @@ func test_the_stance_rides_by_courier_and_waits_for_the_day_to_end() -> void:
 	assert_null(CourierSystem.pending_for(s, code), "not a march or halt courier")
 	for day in int(repo.bal("courier_max_days")):
 		CourierArrivals.ride_day(repo, s)
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			break
-	assert_true(s.couriers.is_empty(), "delivered")
+	assert_true(s.post.couriers.is_empty(), "delivered")
 	assert_eq(s.regiments[code].stance, "steady", "the day he lands still runs on the old stance")
 	assert_eq(s.regiments[code].stance_next, "hold")
 	var receipt: Missive = s.post.missives.back()
@@ -157,7 +157,7 @@ func test_stance_order_lands_after_day_end_and_applies_next_day() -> void:
 		var d_steady := BattleRounds.side_power(repo, s, [p], steady, false, [f])
 		var d_hold := BattleRounds.side_power(repo, s, [p], hold, false, [f])
 		assert_ne(d_steady, d_hold, "the stance changes the defence")
-		landed = s.couriers.is_empty()
+		landed = s.post.couriers.is_empty()
 		var rounds: Array = BattleDay.settle_day(repo, s).filter(func(x: BattleNews) -> bool: return x is BattleNews.Round)
 		assert_eq((s.battles[0].def.units as Array), [p], "the column defends")
 		assert_eq(rounds[0].drawn.def_power, d_steady,

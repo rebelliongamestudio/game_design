@@ -347,7 +347,7 @@ func test_each_battle_is_reported_at_once_in_its_own_letter() -> void:
 	var f := _fixture()
 	var state: GameState = f.state
 	state.day = 10
-	state.couriers.clear()
+	state.post.couriers.clear()
 	state.post.missives.clear()
 	var fights: Array = []
 	for id: int in [430, 431]:
@@ -359,7 +359,7 @@ func test_each_battle_is_reported_at_once_in_its_own_letter() -> void:
 		fights.append({"kind": "break", "battle_id": id, "codes": [f.code], "att": [f.code], "def": [f.battle.def.units[0]],
 			"town": "", "place_x_m": 120000, "place_y_m": id - 430})
 	BattleLetters.route(f.repo, state, BattleNews.of_rows(fights), [], [])
-	assert_eq(state.couriers.size(), 0, "nobody rides with them")
+	assert_eq(state.post.couriers.size(), 0, "nobody rides with them")
 	assert_eq(state.post.missives.map(func(m: Missive) -> int: return m.battle.battle_id), [430, 431])
 	assert_eq(state.battle_reports.map(func(r: KingReport) -> int: return r.battle_id), [430, 431])
 	for id: int in [430, 431]:
@@ -374,7 +374,7 @@ func test_a_day_whose_events_carry_no_place_is_reported_from_the_battle() -> voi
 	for over: bool in [false, true]:
 		var f := _fixture()
 		var state: GameState = f.state
-		state.couriers.clear()
+		state.post.couriers.clear()
 		state.post.missives.clear()
 		f.battle.town = ""
 		f.battle.spot = Battle.Spot.new(Vector2i(480000, 310000))

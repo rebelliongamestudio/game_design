@@ -211,13 +211,13 @@ func test_send_ride_arrive_file() -> void:
 	assert_eq(actions.validate(req, s), Msg.ok())
 	var before: float = s.metrics["treasury"]
 	actions.execute(req, s)
-	assert_eq(s.couriers.size(), 1)
-	assert_eq(s.couriers[0].kind, "spy")
+	assert_eq(s.post.couriers.size(), 1)
+	assert_eq(s.post.couriers[0].kind, "spy")
 	assert_lt(float(s.metrics["treasury"]), before)
 	var got: Array = []
 	for day in int(repo.bal("courier_max_days")):
 		got.append_array(CourierArrivals.ride_day(repo, s))
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			break
 	var reports := got.filter(func(e: CourierRide) -> bool: return e.what == "spy_report")
 	assert_eq(reports.size(), 1)
@@ -237,10 +237,10 @@ func test_a_second_spy_waits_till_the_first_has_come() -> void:
 	var paid := float(s.metrics["treasury"])
 	var why := actions.validate(req, s)
 	assert_eq(Msg.key_of(why), "order.refused.spy_rides")
-	assert_eq(why["params"]["days"], CourierSystem.days_left(repo, s, s.couriers[0]))
+	assert_eq(why["params"]["days"], CourierSystem.days_left(repo, s, s.post.couriers[0]))
 	assert_eq(MapCards.manor_card(repo, s, _foreign_manor(s)).fact("spy_rides").text, Msg.make("card.spy.days", {"days": why["params"]["days"]}))
 	assert_eq(float(s.metrics["treasury"]), paid, "no gold for a second")
-	s.couriers.clear()
+	s.post.couriers.clear()
 	assert_eq(actions.validate(req, s), Msg.ok(), "another may follow him")
 
 
@@ -356,7 +356,7 @@ func test_a_spys_next_day_is_previewed_and_the_preview_files_nothing() -> void:
 	assert_eq(c.to_dict(), before, "the spy is untouched")
 	assert_eq(s.rng.to_dict(), rng_before, "the preview draws nothing from the engine's stream")
 	assert_eq(s.post.missives.size(), letters, "the preview files no letter")
-	assert_eq(s.couriers.size(), 1)
+	assert_eq(s.post.couriers.size(), 1)
 	var reports: Array = CourierArrivals.ride_day(repo, s).filter(
 		func(e: CourierRide) -> bool: return e.what == "spy_report")
 	assert_eq(reports.size(), 1, "the real day files the report")

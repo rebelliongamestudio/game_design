@@ -77,7 +77,7 @@ func test_the_months_tax_opens_about_the_twentieth_day() -> void:
 	var told := EventSystem.new(data).apply_choice("show_me", s)
 	assert_true(told.effects.any(func(e: Effect) -> bool: return e is Effect.Deed and (e as Effect.Deed).kind == "show_law"))
 	engine.actions.execute(ActionRequest.make("LAW_SET", {"law": "tax_rate", "value": 6}), s)
-	for rider in s.couriers:
+	for rider in s.post.couriers:
 		assert_lte(s.absolute_day() + 1 + CourierSystem.days_left(data, s, rider), Calendar.DAYS_PER_TICK, "a day later it still counts this month")
 
 

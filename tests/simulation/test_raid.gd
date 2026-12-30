@@ -110,7 +110,7 @@ func _idle(code: String) -> bool:
 	var entry: Regiment = _state().regiments[code]
 	return not HouseLevies.engaged(session.kernel.data, _state(), code) and ArmyAttack.foe_of(_state(), code) == "" \
 		and not entry.tie.battle_retreat \
-		and not _state().couriers.any(func(r: Courier) -> bool: return r.target == code)
+		and not _state().post.couriers.any(func(r: Courier) -> bool: return r.target == code)
 
 
 ## The border rumour's SUMMON pressed the day after it is filed (the first the

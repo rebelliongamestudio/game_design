@@ -33,7 +33,7 @@ static func refusal(repo: DataRepository, state: GameState, province: String) ->
 		return Msg.make("order.refused.waste_no_enemy")
 	if int(state.forage_stripped.get(province, 0)) >= int(repo.bal("waste_bare_permille")):
 		return Msg.make("order.refused.waste_bare", {"province": province})
-	if state.couriers.any(func(c: Courier) -> bool: return c.wastes() == province):
+	if state.post.couriers.any(func(c: Courier) -> bool: return c.wastes() == province):
 		return Msg.make("order.refused.waste_rides", {"province": province})
 	return Msg.ok()
 

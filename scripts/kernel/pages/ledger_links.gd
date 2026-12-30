@@ -211,7 +211,7 @@ static func _aim_province(repo: DataRepository, state: GameState, c: Courier) ->
 
 static func couriers(repo: DataRepository, state: GameState, id: String, spy: bool) -> Array[LedgerLink.Reading]:
 	var out: Array[LedgerLink.Reading] = []
-	for c in state.couriers:
+	for c in state.post.couriers:
 		# a decree riding to a province or a camp carries no orders to a regiment
 		if c.is_spy() != spy or c.place_bound():
 			continue

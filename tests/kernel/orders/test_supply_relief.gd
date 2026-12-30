@@ -251,7 +251,7 @@ func test_one_letter_and_one_order_for_all_of_them() -> void:
 		actions.execute(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": near[1], "rate": 1200}), single)
 	assert_lt(float(s.metrics["treasury"]), before)
 	assert_eq(s.metrics["treasury"], single.metrics["treasury"], "it costs what the four orders cost")
-	assert_eq(s.couriers.size(), single.couriers.size(), "a courier each")
+	assert_eq(s.post.couriers.size(), single.post.couriers.size(), "a courier each")
 	for code in codes:
 		var line := SupplyLines.line(s, code)
 		assert_eq([line.town, line.state], [low, SupplyLines.FLOWING], "the old wagons roll on")

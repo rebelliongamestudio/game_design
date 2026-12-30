@@ -51,8 +51,8 @@ func test_the_days_walk() -> void:
 		"the day": __next_day,
 		"its own row": func() -> void: Regiment.edit_of(state, code).x_m += 30,
 		"another in its place": func() -> void: state.regiments[code] = state.regiments[code].clone(),
-		"a courier who set out": func() -> void: state.next_courier_id += 1,
-		"one who came in": func() -> void: state.couriers.append(Courier.new()),
+		"a courier who set out": func() -> void: state.post.next_courier_id += 1,
+		"one who came in": func() -> void: state.post.couriers.append(Courier.new()),
 	})
 
 
@@ -71,7 +71,7 @@ func test_a_decrees_ride_and_price() -> void:
 		"a decree": func() -> void: state.law_decree["tax_rate"] = LawDecree.new(),
 		"who holds it": func() -> void: state.law_in_force["province:x"] = LawsHeld.new(),
 		"a law's rest": func() -> void: state.law_cooldown["tax_rate"] = 99,
-		"a rider": func() -> void: state.couriers.append(Courier.new()),
+		"a rider": func() -> void: state.post.couriers.append(Courier.new()),
 		"a province": __give_a_province,
 		"a manor": __move_a_manor,
 		"a manor sold": func() -> void: state.land.give(repo.manors.keys()[0], "Another House"),

@@ -72,7 +72,7 @@ func __why(action: String, unit: String) -> String:
 
 func __ride() -> void:
 	for i in 60:
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			return
 		CourierArrivals.ride_day(data, s)
 
@@ -82,7 +82,7 @@ func __ride() -> void:
 func test_the_order_rides_and_the_work_begins_when_it_arrives() -> void:
 	var out := orders.execute(__order(CampOrders.PITCH, code), s)
 	assert_true(out.ok)
-	assert_eq(s.couriers.size(), 1)
+	assert_eq(s.post.couriers.size(), 1)
 	assert_true(s.regiments[code].camp_state == null, "nothing moves until he arrives")
 	__ride()
 	assert_true(CampSystem.is_building(s.regiments[code]))
@@ -166,7 +166,7 @@ func test_one_regiment_drills_at_its_own_price_and_no_unrest_comes_of_it() -> vo
 	assert_eq(s.regiments[other].training, others)
 	assert_eq(roundi(gold - float(s.metrics["treasury"])), price)
 	assert_eq(float(s.metrics["unrest"]), unrest)
-	assert_eq(s.couriers.size(), 0, "no courier carries it")
+	assert_eq(s.post.couriers.size(), 0, "no courier carries it")
 
 
 func test_each_regiment_waits_for_itself_and_the_army_apart() -> void:

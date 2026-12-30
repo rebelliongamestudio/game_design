@@ -277,14 +277,14 @@ func test_settlement_rects_sizes_on_the_drawn_dot_not_the_footprint() -> void:
 func test_the_context_hands_out_the_live_couriers() -> void:
 	var repo := SuiteData.repo()
 	var s := SuiteData.campaign(repo, 7)
-	s.couriers = [Courier.new(1)]
+	s.post.couriers = [Courier.new(1)]
 	var ctx := Map3DContext.new(repo, {}, null)
 	ctx.game.state_fn = func() -> GameState: return s
 	var ids := func() -> Array: return ctx.game.couriers().map(func(c: Courier) -> int: return c.id)
 	assert_eq(ids.call(), [1])
 	ctx.game.revision_fn = func() -> int: return 3
 	assert_eq(ids.call(), [1])
-	s.couriers = [Courier.new(2)]
+	s.post.couriers = [Courier.new(2)]
 	assert_eq(ids.call(), [1], "as they stood at the last revision: half a day's ride is not drawn")
 	ctx.game.state_fn = Callable()
 	assert_eq(ids.call(), [])

@@ -95,13 +95,13 @@ func _help(cut: RoadCut) -> String:
 
 
 func _cut_day() -> Array:
-	var news := SupplyLines.day_step(repo, s).filter(func(e: RegimentNews) -> bool: return e.kind == "cut")
+	var news := SupplyLines.day_step(repo, s, s.post.couriers).filter(func(e: RegimentNews) -> bool: return e.kind == "cut")
 	assert_eq(SupplyLines.state_of(s, code), SupplyLines.CUT)
 	return news
 
 
 func test_an_open_road_is_cut_by_nobody() -> void:
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_null(RoadCut.of(repo, s, code))
 	assert_eq(RoadCut.broken_words(repo, s, code), "")
 	assert_true(RoadCut.roads(repo, s).is_empty())

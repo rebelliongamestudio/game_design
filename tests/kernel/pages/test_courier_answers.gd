@@ -57,7 +57,7 @@ func test_the_march_that_rides_and_the_fee_of_the_next_order() -> void:
 
 func test_where_the_day_takes_him() -> void:
 	__order(__marching())
-	var rider := k.state.couriers[0]
+	var rider := k.state.post.couriers[0]
 	var ahead := k.couriers.ride_ahead(rider)
 	var by_rule := CourierArrivals.ride_ahead(k.data, k.state, rider)
 	assert_eq([ahead.points, ahead.share, ahead.ends], [by_rule.points, by_rule.share, by_rule.ends])
@@ -96,4 +96,4 @@ func test_how_many_have_set_out() -> void:
 	k.post(&"try_execute", [__marching()])
 	k.step()
 	assert_gt(k.couriers.sent(), before)
-	assert_eq(k.couriers.sent(), k.state.next_courier_id)
+	assert_eq(k.couriers.sent(), k.state.post.next_courier_id)

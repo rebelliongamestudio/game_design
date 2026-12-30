@@ -46,7 +46,7 @@ func test_a_courier_to_no_regiment_is_named_on_his_card() -> void:
 	var of := func(kind: String, target: String, order: CourierOrder) -> Array:
 		var c := Courier.new(1, kind, target)
 		c.orders = [order]
-		s.couriers = [c]
+		s.post.couriers = [c]
 		return [Words.text(NameAnswers.of(repo, s), CourierCard.title(repo, s, c.id)), Words.text(NameAnswers.of(repo, s), CourierCard.carrying_words(repo, s, c))]
 	var foe := String(repo.kingdoms.keys().filter(func(k: String) -> bool: return k != repo.resolve_realm("player_realm"))[0])
 	var town := String(repo.burgs.keys()[0])

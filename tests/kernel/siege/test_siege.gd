@@ -223,8 +223,8 @@ func test_a_besieged_garrison_is_fed_only_by_its_town() -> void:
 	HostIntent.turn(repo, free, main, "ADVANCE", "test")
 	assert_true(SiegeGround.besieged(repo, s, town))
 	assert_false(SiegeGround.besieged(repo, free, town))
-	SupplyLines.day_step(repo, free)
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, free, free.post.couriers)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_gt(int(free.regiments[g].supplies), 0, "unbesieged, the depot feeds a dry town's garrison")
 	assert_eq(int(s.regiments[g].supplies), 0, "besieged, nothing comes in from outside")
 
@@ -892,7 +892,7 @@ func test_a_supply_line_into_a_besieged_town_is_cut() -> void:
 	rec.set_blockade(ways, rec.stores)
 	assert_true(SupplyLines.siege_cut(repo, s, g).is_empty(), "an open entry lets the line through")
 	Siege.edit_of(s, Siege.of_town(s, town)).close_entries({"zz_road": String(HostMind.regiments_of(s, main)[0])})
-	var ev := SupplyLines.day_step(repo, s)
+	var ev := SupplyLines.day_step(repo, s, s.post.couriers)
 	var cut: Array = ev.filter(func(e: RegimentNews) -> bool:
 		return e.kind == "cut" and e.regiment == g)
 	assert_eq(cut.size(), 1, "the line is cut")
@@ -902,11 +902,11 @@ func test_a_supply_line_into_a_besieged_town_is_cut() -> void:
 		assert_eq(cut[0].host, main, "the host that holds the road")
 	assert_eq(String(s.march.supply_lines[g].state), SupplyLines.CUT)
 	assert_eq(int(s.regiments[g].supplies), 0, "nothing came through")
-	assert_eq(SupplyLines.day_step(repo, s).filter(func(e: RegimentNews) -> bool:
+	assert_eq(SupplyLines.day_step(repo, s, s.post.couriers).filter(func(e: RegimentNews) -> bool:
 		return e.kind == "cut").size(), 0, "said once")
 	# the host goes home: the road is open again
 	HostIntent.turn(repo, s, main, "RETREAT", "test")
-	var after := SupplyLines.day_step(repo, s)
+	var after := SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(after.filter(func(e: RegimentNews) -> bool:
 		return e.kind == "restored" and e.regiment == g).size(), 1, "restored")
 	assert_gt(int(s.regiments[g].supplies), 0, "and it delivers")

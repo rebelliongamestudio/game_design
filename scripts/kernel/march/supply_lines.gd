@@ -763,19 +763,11 @@ static func _deliver_line(repo: DataRepository, state: GameState, code: String, 
 	return whole and got >= quota
 
 
-## The order ids the couriers on the road carry now.
-static func _riding_orders(state: GameState) -> Dictionary:
-	var out: Dictionary = {}
-	for c in state.couriers:
-		out[c.id] = true
-	return out
-
-
 ## An ORDERED line whose own courier no longer rides (lost on the road): a
 ## `pending` point whose courier still rides becomes the order waited on; a
 ## SET courier still riding for this line's town (a CLEAR that overwrote its
 ## id was lost) is waited on again; else null — nothing is coming.
-static func _still_ordered(state: GameState, code: String, ln: SupplyLine, riding: Dictionary) -> SupplyLine:
+static func _still_ordered(state: GameState, code: String, ln: SupplyLine, riding: Dictionary[int, Courier]) -> SupplyLine:
 	if riding.has(ln.order_id):
 		return ln
 	var p := ln.pending
@@ -784,9 +776,9 @@ static func _still_ordered(state: GameState, code: String, ln: SupplyLine, ridin
 		state.march.set_line(code, rec)
 		return rec
 	var newest := 0
-	for c in state.couriers:
-		if c.target == code and c.id > newest and __points_to(c) == ln.town:
-			newest = c.id
+	for id in riding:
+		if riding[id].target == code and id > newest and __points_to(riding[id]) == ln.town:
+			newest = id
 	if newest > 0:
 		ln = state.march.line_to_write(code)
 		ln.order_id = newest
@@ -797,7 +789,7 @@ static func _still_ordered(state: GameState, code: String, ln: SupplyLine, ridin
 ## The town of the line `ln` is no longer the realm's: the line ends. A point ordered for another town, whose
 ## courier still rides, does not end with it: it becomes the order waited on, unless that town is gone as well.
 ## Returns the day's events, a `cancelled` for each town that can no longer feed the regiment.
-static func __town_gone(repo: DataRepository, state: GameState, code: String, ln: SupplyLine, riding: Dictionary) -> Array[RegimentNews]:
+static func __town_gone(repo: DataRepository, state: GameState, code: String, ln: SupplyLine, riding: Dictionary[int, Courier]) -> Array[RegimentNews]:
 	var events: Array[RegimentNews] = [RegimentNews.of_supply(RegimentNews.CANCELLED, code, ln.town)]
 	var p := ln.pending
 	if p != null and p.town != ln.town and riding.has(p.order_id):
@@ -828,10 +820,11 @@ static func __points_to(c: Courier) -> String:
 ## is FRONT: it draws and pays nothing that day, said once as `front`, and
 ## once as `front_cleared` when it flows again; a CUT road wins over it (its
 ## foe and place are the news), and a cut that clears on a line still ahead
-## turns FRONT, never `restored`. `today` takes what the rest of the day reads of it. Returns the day's news
+## turns FRONT, never `restored`. `couriers` are those on
+## the road; `today` takes what the rest of the day reads of it. Returns the day's news
 ## for the dispatches; the low / empty /
 ## town_low warnings are warn_day's, once the host has eaten.
-static func day_step(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> Array[RegimentNews]:
+static func day_step(repo: DataRepository, state: GameState, couriers: Array[Courier], today := SupplyToday.new()) -> Array[RegimentNews]:
 	today.day = state.absolute_day()
 	today.men_moved()   # a day of its own begins
 	TownStores.reconcile(repo, state)
@@ -851,7 +844,9 @@ static func day_step(repo: DataRepository, state: GameState, today := SupplyToda
 		if dry != null:
 			events.append(dry)
 	TownsOnTheWay.day_step(repo, state, today)
-	var riding := _riding_orders(state)
+	var riding: Dictionary[int, Courier] = {}   # by the number of the orders he carries
+	for c in couriers:
+		riding[c.id] = c
 	var lines: Array = state.march.supply_lines.keys()
 	lines.sort()
 	var foes: Foes = null

@@ -83,9 +83,9 @@ func test_the_cards_and_the_letter_lead_to_the_siege() -> void:
 func _comes() -> void:
 	await wait_process_frames(3)
 	session.fixture(func(s: GameState) -> void:
-		assert_false(s.couriers.is_empty(), "a courier has it")
-		while not s.couriers.is_empty():
-			CourierArrivals.deliver(session.kernel.data, s, s.couriers.pop_front()))
+		assert_false(s.post.couriers.is_empty(), "a courier has it")
+		while not s.post.couriers.is_empty():
+			CourierArrivals.deliver(session.kernel.data, s, s.post.couriers.pop_front()))
 	await wait_process_frames(3)
 
 

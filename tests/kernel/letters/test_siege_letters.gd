@@ -148,13 +148,13 @@ func test_it_rides_to_the_capital() -> void:
 	var before := _letters().size()
 	SiegeLetters.route(siege.repo, siege.state, SiegeNews.of_rows([_event("repulsed", {"ladders": true})]))
 	assert_eq(_letters().size(), before, "not yet with him")
-	var rider: Courier = siege.state.couriers.back()
+	var rider: Courier = siege.state.post.couriers.back()
 	assert_eq(CourierCard.carrying_words(siege.repo, siege.state, rider),
 		Msg.make("courier.carrying", {"orders": [Msg.make("courier.order.siege_letter", {"town": siege.town})]}))
 	var saved := SuiteData.reloaded(siege.state)
 	assert_eq(saved.to_dict(), siege.state.to_dict(), "a save keeps the letter on the road")
 	for _i: int in 20:
-		if not siege.state.couriers.any(func(c: Courier) -> bool: return c.id == rider.id):
+		if not siege.state.post.couriers.any(func(c: Courier) -> bool: return c.id == rider.id):
 			break
 		siege.day()
 	var told := _letters().filter(func(m: Missive) -> bool: return "letter.siege.repulsed_ladders" in _lines(m))

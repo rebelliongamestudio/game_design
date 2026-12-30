@@ -159,7 +159,7 @@ func test_a_courier_behind_the_camera_asks_for_no_redraw() -> void:
 	layer.refresh()
 	assert_eq(layer.screen_rects().size(), 0, "behind the camera")
 	assert_false(layer.step(0.0))
-	session.fixture(func(st: GameState) -> void: st.couriers.clear())
+	session.fixture(func(st: GameState) -> void: st.post.couriers.clear())
 	assert_true(layer.step(0.0), "he is gone")
 	assert_false(layer.step(0.0))
 
@@ -183,7 +183,7 @@ func test_couriers_are_not_placed_while_the_map_is_out_of_the_tree() -> void:
 	parent.add_child(v)
 	layer.refresh()
 	assert_eq(layer.shown_positions().size(), 1, "and he is on the road again with the map")
-	session.fixture(func(st: GameState) -> void: st.couriers.clear())
+	session.fixture(func(st: GameState) -> void: st.post.couriers.clear())
 
 
 ## A courier not yet ridden waits in the capital, and a click
@@ -205,14 +205,14 @@ func test_a_waiting_courier_yields_the_click_to_the_town_under_him() -> void:
 		if mark.code == _capital():
 			at = mark.screen
 	for days in [0, 1]:
-		session.fixture(func(st: GameState) -> void: Courier.edit_of(st, c.id).days = days)
+		session.fixture(func(st: GameState) -> void: st.post.courier_to_write(c.id).days = days)
 		layer.refresh()
 		var entry: Map3DCourierBox = v._couriers.screen_rects()[c.id]
 		assert_eq(entry.waiting, days == 0)
 		entry.rect = Rect2(at - entry.rect.size * 0.5, entry.rect.size)
 		assert_eq(str(v.pick_at(at)), str(MapTarget.burg(_capital()) if days == 0 \
 			else MapTarget.courier(c.id)))
-	session.fixture(func(s: GameState) -> void: s.couriers.clear())
+	session.fixture(func(s: GameState) -> void: s.post.couriers.clear())
 
 
 ## The kept world (Map3DWorldCache) must not leak into the next file.

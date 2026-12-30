@@ -307,7 +307,7 @@ func test_a_resend_pays_nothing_for_a_province_that_already_has_the_value() -> v
 	for c: Courier in sent:
 		if c != mine:
 			CourierArrivals.deliver(repo, s, c)
-	s.couriers = s.couriers.filter(func(c: Courier) -> bool:
+	s.post.couriers = s.post.couriers.filter(func(c: Courier) -> bool:
 		return c.first().action_code != CourierOrder.Decree.ACTION)
 	assert_true(LawDecrees.is_resend(repo, s, "church_policy", "endow"))
 	var gold := _m("treasury")

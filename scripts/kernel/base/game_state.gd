@@ -337,15 +337,11 @@ var battle_reports: Array[KingReport] = []
 var battle_untold: Dictionary[String, BattleNews.Untold] = {}
 ## town code -> the one unit holding its seat (ArmyGround).
 var town_seat: Dictionary = {}
-## The couriers on the road (CourierSystem), walked in ascending id order.
-var couriers: Array[Courier] = []
-## The last courier id handed out; a higher id is a NEWER order.
-var next_courier_id := 0
 ## What the council keeps.
 var court := CourtData.new()
 ## What the orders leave behind them.
 var orders := OrdersData.new()
-## The king's letters.
+## The couriers on the road and the king's letters.
 var post := PostData.new()
 ## Whether the reeve has written of the first works (FirstMonthLetters).
 var works_told := false
@@ -478,11 +474,11 @@ func to_dict() -> Dictionary:
 		"sightings": null, "scout_log": null,
 		"foe_next_id": null,
 		"army_roster": encode_values(StateRecord.save_table(army_roster)), "town_seat": town_seat.duplicate(true),
-		"couriers": encode_values(StateRecord.save_list(couriers)),
+		"couriers": null,
 		"war_drafts": null, "war_plans": null,
 		"army_groups": null, "army_group_next_id": null,
 		"army_group_log": null,
-		"next_courier_id": encode_values(next_courier_id),
+		"next_courier_id": null,
 		"missives": null, "next_missive_id": null, "missives_seen_id": null, "works_told": works_told,
 		"wealth_tiers": encode_values(wealth_tiers.duplicate()),
 		"town_stock": encode_values(StateRecord.save_table(town_stock)),
@@ -520,7 +516,7 @@ const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "militar
 	"town_losses", "town_takes", "ai_hosts", "month_report", "revolt", "story_hold",
 	"purse_month", "regiments", "foes", "battles",
 	"battle_orders", "battle_records", "battle_reports", "battle_untold",
-	"houses", "factions", "realms", "loans", "caught", "hazards", "town_stock", "couriers",
+	"houses", "factions", "realms", "loans", "caught", "hazards", "town_stock",
 	"news_box", "law_decree", "law_in_force", "day_resolution",
 	"territory_log", "world_log", "manor_log", "development_log", "army_roster"]
 
@@ -693,8 +689,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_list(decode_values(d.get("town_takes", [])), s.town_takes)
 	StateRecord.load_table(decode_values(d.get("army_roster", {})), s.army_roster)
 	s.town_seat = (d.get("town_seat", {}) as Dictionary).duplicate(true)
-	Courier.load_all(decode_values(d.get("couriers", [])), s.couriers)
-	s.next_courier_id = int(decode_values(d.get("next_courier_id", 0)))
 	s.works_told = d["works_told"]
 	s.wealth_tiers = decode_values(d.get("wealth_tiers", {}))
 	StateRecord.load_table(decode_values(d.get("town_stock", {})), s.town_stock)

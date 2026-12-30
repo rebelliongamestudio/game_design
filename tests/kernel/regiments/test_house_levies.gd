@@ -451,11 +451,11 @@ func test_an_order_riding_to_a_regiment_gone_home_is_set_aside() -> void:
 	var req := ActionRequest.make("ARMY_MARCH", {"regiment": code, "x": to.x, "y": to.y})
 	assert_eq(sys.validate(req, s), Msg.ok())
 	sys.execute(req, s)
-	assert_false(s.couriers.is_empty(), "a courier rides with the march")
+	assert_false(s.post.couriers.is_empty(), "a courier rides with the march")
 	HouseLevies.send_home(data, s, "Harrow", [code], false)
 	var dest := Vector2i(int(s.regiments[code].dest_x_m), int(s.regiments[code].dest_y_m))
 	for i in 60:
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			break
 		CourierArrivals.ride_day(data, s)
 	assert_eq(Vector2i(int(s.regiments[code].dest_x_m), int(s.regiments[code].dest_y_m)), dest, "still marching home")
@@ -911,7 +911,7 @@ func _summoned_and_raided() -> Array:
 	HouseBook.edit_of(s, "Harrow").memory = 100
 	var foes := _foes_at(_near_penkley(), true)
 	HouseSummons.send(data, s, "Harrow", free)
-	s.couriers.clear()
+	s.post.couriers.clear()
 	HouseSummons.arrive(data, s, "Harrow")
 	for c: String in free:
 		assert_true(HouseMen.is_kings(data, s, c), c + " has come")

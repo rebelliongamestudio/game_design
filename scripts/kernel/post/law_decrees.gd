@@ -417,7 +417,7 @@ static func delivery(repo: DataRepository, state: GameState, law: String) -> Rea
 ## The couriers of the standing decree of `law` still on the road.
 static func __riders(state: GameState, law: String) -> Array[Courier]:
 	var id := LawDecree.id_of(state, law)
-	return state.couriers.filter(func(c: Courier) -> bool:
+	return state.post.couriers.filter(func(c: Courier) -> bool:
 		var order := c.first() as CourierOrder.Decree
 		return order != null and order.law == law and order.decree_id == id)
 

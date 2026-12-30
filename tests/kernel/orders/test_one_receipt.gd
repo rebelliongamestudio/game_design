@@ -14,7 +14,7 @@ var army: Array[String] = []
 func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.summoned(repo, SuiteData.campaign(repo, 42))
-	s.couriers.clear()
+	s.post.couriers.clear()
 	s.post.missives.clear()
 	s.metrics["treasury"] = 1000.0
 	s.day = 5
@@ -31,9 +31,9 @@ func __order(code: String, action := "ARMY_GARRISON", extra := {}) -> void:
 
 ## The courier of regiment `code` arrives today, whatever his road.
 func __arrives(code: String) -> CourierRide:
-	var i := s.couriers.find_custom(func(c: Courier) -> bool: return c.target == code)
-	var rider := s.couriers[i]
-	s.couriers.remove_at(i)
+	var i := s.post.couriers.find_custom(func(c: Courier) -> bool: return c.target == code)
+	var rider := s.post.couriers[i]
+	s.post.couriers.remove_at(i)
 	return CourierArrivals.deliver(repo, s, rider)
 
 
@@ -82,7 +82,7 @@ func test_another_order_and_another_day_have_receipts_of_their_own() -> void:
 	__order(army[0])
 	__order(army[1], "ARMY_STANCE", {"stance": "hold"})
 	__order(army[2])
-	Courier.edit_of(s, s.couriers[2].id).issued -= 1
+	s.post.courier_to_write(s.post.couriers[2].id).issued -= 1
 	for code in army.slice(0, 3):
 		__arrives(code)
 	assert_eq(__receipts().size(), 3)
@@ -132,7 +132,7 @@ func test_a_courier_lost_is_told_in_the_receipt() -> void:
 	__order(army[0])
 	__order(army[1])
 	__arrives(army[0])
-	Courier.edit_of(s, s.couriers[0].id).days = int(repo.bal("courier_max_days"))
+	s.post.courier_to_write(s.post.couriers[0].id).days = int(repo.bal("courier_max_days"))
 	CourierArrivals.ride_day(repo, s)
 	assert_eq(__told(__receipts()[0]).back(), "%s: not delivered: the courier never found it" % __name(army[1]))
 
@@ -166,4 +166,4 @@ func test_an_order_taken_in_a_battle_is_one_too() -> void:
 	for code in army:
 		__order(code)
 	assert_eq(__receipts().size(), 1)
-	assert_true(s.couriers.is_empty())
+	assert_true(s.post.couriers.is_empty())

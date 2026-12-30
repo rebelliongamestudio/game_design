@@ -82,5 +82,5 @@ func __battle(att: Array, def: Array, id := 1) -> Battle:
 
 
 func __rider(target: String) -> void:
-	s.next_courier_id += 1
-	s.couriers.append(Courier.new(s.next_courier_id, "ordinary", target))
+	s.post.next_courier_id += 1
+	s.post.couriers.append(Courier.new(s.post.next_courier_id, "ordinary", target))

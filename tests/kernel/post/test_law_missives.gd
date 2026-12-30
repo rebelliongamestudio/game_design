@@ -36,7 +36,7 @@ func _reach_letters() -> Array:
 func _ride_all() -> Array[CourierRide]:
 	var events: Array[CourierRide] = []
 	for i in int(repo.bal("courier_max_days")) + 2:
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			break
 		events.append_array(CourierArrivals.ride_day(repo, s))
 	return events
@@ -71,12 +71,12 @@ func test_the_last_delivery_files_the_reach_letter_once() -> void:
 	# TickEngine.advance_day turns it
 	var events: Array = []
 	var rides := 0
-	while not s.couriers.is_empty() and rides <= int(repo.bal("courier_max_days")):
+	while not s.post.couriers.is_empty() and rides <= int(repo.bal("courier_max_days")):
 		assert_lt(s.day, Calendar.DAYS_PER_TICK, "the ride ends inside the month")
 		events.append_array(CourierArrivals.ride_day(repo, s))
 		rides += 1
 		s.day += 1
-	assert_true(s.couriers.is_empty(), "all home")
+	assert_true(s.post.couriers.is_empty(), "all home")
 	var closing := events.filter(func(e: CourierRide.Decree) -> bool: return e.reach != null)
 	assert_eq(closing.size(), 1, "one event closes the decree")
 	assert_eq(closing[0], events[events.size() - 1], "the last courier's")
@@ -102,7 +102,7 @@ func test_a_lost_last_courier_files_the_reach_letter_with_the_short_count() -> v
 	var last: Courier = sent[0]
 	for c: Courier in sent.slice(1):
 		assert_eq(CourierArrivals.deliver(repo, s, c).what, "delivered")
-	s.couriers = [last]
+	s.post.couriers = [last]
 	last.days = int(repo.bal("courier_max_days"))
 	var events := CourierArrivals.ride_day(repo, s)
 	assert_eq(events.size(), 1)
@@ -181,8 +181,8 @@ func test_a_stale_courier_of_an_older_decree_closes_nothing() -> void:
 	var newer_id: int = newer[0].first().decree_id
 	for c: Courier in newer:
 		assert_eq(CourierArrivals.deliver(repo, s, c).what, "delivered")
-	s.couriers = s.couriers.filter(func(c: Courier) -> bool: return c.first().decree_id != newer_id)
-	assert_eq(s.couriers.size(), old.size(), "the older decree's couriers still ride")
+	s.post.couriers = s.post.couriers.filter(func(c: Courier) -> bool: return c.first().decree_id != newer_id)
+	assert_eq(s.post.couriers.size(), old.size(), "the older decree's couriers still ride")
 	# the ride's own events (a weather delay, "slow", is said by no one here)
 	var events := _ride_all().filter(func(e: CourierRide) -> bool: return e.what != "slow")
 	assert_eq(events.size(), old.size(), "every older courier arrives")
@@ -209,7 +209,7 @@ func test_an_event_over_a_riding_decree_is_said_once_a_day() -> void:
 	var stale := 0
 	var crowded := false
 	for i in int(repo.bal("courier_max_days")) + 2:
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			break
 		var day := CourierArrivals.ride_day(repo, s)
 		var set_aside := day.filter(func(e: CourierRide) -> bool: return e.what == "stale")

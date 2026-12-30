@@ -65,7 +65,7 @@ func test_the_pennant_of_a_march() -> void:
 	__run(&"try_execute", [ActionRequest.make("ARMY_GARRISON", {"regiment": code})])
 	__same_pennant(code, "countermanded")
 	__run(&"fixture", [func(s: GameState) -> void:
-		s.couriers.clear()
+		s.post.couriers.clear()
 		ArmyRoute.set_march(k.data, s, code, Units.place_of(k.data, s, code) + Vector2(20.0, 0.0))])
 	__same_pennant(code, "received")
 
@@ -116,10 +116,10 @@ func test_what_the_king_was_told_is_inked() -> void:
 		__report(s, Vector2(400, 300))])
 	assert_ne(k.war_room.told_key(), before)
 	var rides := k.war_room.rides()
-	assert_eq(rides.size(), k.state.couriers.size())
+	assert_eq(rides.size(), k.state.post.couriers.size())
 	assert_true(rides[0].is_spy)
-	assert_eq(rides[0].road.size(), k.state.couriers[0].path.size() + 1)
-	assert_eq(rides[0].road[0], MapCoords.metres_to_pack(k.data, k.state.couriers[0].at()))
+	assert_eq(rides[0].road.size(), k.state.post.couriers[0].path.size() + 1)
+	assert_eq(rides[0].road[0], MapCoords.metres_to_pack(k.data, k.state.post.couriers[0].at()))
 	assert_eq(k.war_room.armies_of_others().size(), 0, "not outside DEV MODE")
 
 

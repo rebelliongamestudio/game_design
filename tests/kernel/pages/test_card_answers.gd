@@ -96,7 +96,7 @@ func test_what_the_king_does_not_know_has_no_card() -> void:
 func test_a_rider_and_a_landmark() -> void:
 	var town: Burg = k.data.burgs.values()[0]
 	__run(&"fixture", [func(s: GameState) -> void: CourierSystem.dispatch_spy(k.data, s, town.at)])
-	var id: int = k.state.couriers[0].id
+	var id: int = k.state.post.couriers[0].id
 	__same(MapTarget.courier(id), CourierCard.card(k.data, k.state, id), "the spy")
 	assert_null(k.cards.card_of(MapTarget.courier(9999)))
 	var cell: int = k.data.manors.keys()[0]

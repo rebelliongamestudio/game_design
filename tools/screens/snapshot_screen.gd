@@ -1088,7 +1088,7 @@ func _march3d_step(o: int) -> void:
 		print("march3d: order=%s days=%d clock=%d aiming_after=%s couriers=%s" % [
 			ArmyRoute.order_of(session.kernel.data, session.kernel.state, code),
 			MarchForecast.days_out(session.kernel.data, session.kernel.state, code), session.clock.speed, menu.aiming(),
-			session.kernel.state.couriers])
+			session.kernel.state.post.couriers])
 
 
 ## A click at `local` (design px of `c`), pushed into c's viewport as
@@ -1486,7 +1486,7 @@ func _process(delta: float) -> void:
 				hit = cc
 				break
 		if hit.x < 0.0:
-			push_error("click-courier: no courier on screen (%d couriers)" % session.kernel.state.couriers.size())
+			push_error("click-courier: no courier on screen (%d couriers)" % session.kernel.state.post.couriers.size())
 		else:
 			_real_click(cv, hit)
 			var title := _root.current_screen.detail_panel().find_child("Title", true, false) as Label
@@ -1626,7 +1626,7 @@ func _process(delta: float) -> void:
 	if (_shot_on == "" and _frames == _shot_frame) or (_shot_at >= 0 and _frames == _shot_at):
 		if session.kernel.state != null:
 			print("state at shot: day=%d clock=%d pending_event=%s couriers=%d" % [session.kernel.state.absolute_day(),
-				session.clock.speed, session.kernel.state.court.pending_event != null, session.kernel.state.couriers.size()])
+				session.clock.speed, session.kernel.state.court.pending_event != null, session.kernel.state.post.couriers.size()])
 			_print_phases()
 			if _supply_front and _root != null and _root.current_screen != null and _root.current_screen.has_method("map3d_view"):
 				var mv: Map3DView = _root.current_screen.map3d_view()
@@ -1713,7 +1713,7 @@ func _lay_supply_front() -> void:
 				var rec := SupplyLines.new_record(t, 1000, 1)
 				rec.state = SupplyLines.FLOWING
 				session.fixture(func(s: GameState) -> void: s.march.set_line(code, rec))
-				var ev: Array = [] if _supply_front_before else SupplyLines.day_step(repo, session.kernel.state)
+				var ev: Array = [] if _supply_front_before else SupplyLines.day_step(repo, session.kernel.state, session.kernel.state.post.couriers)
 				print("supply-front: %s at %s fed from %s at %s -> %s; news %s" % [code, at, t, b.at,
 					SupplyLines.state_of(session.kernel.state, code), ev])
 				return
@@ -1803,7 +1803,7 @@ func _cut_behind(repo: DataRepository, st: GameState, foe: String, beyond: Vecto
 func _cut_line(repo: DataRepository, st: GameState, unit: String, town: String) -> bool:
 	st.march.set_line(unit, SupplyLines.new_record(town, 1000, 1))
 	st.march.line_to_write(unit).state = SupplyLines.FLOWING
-	SupplyLines.day_step(repo, st)
+	SupplyLines.day_step(repo, st, st.post.couriers)
 	var news := LettersListener.of_the_day(st).of_regiments.filter(func(e: RegimentNews) -> bool: return e.kind == "cut")
 	if news.is_empty():
 		return false
@@ -1829,11 +1829,11 @@ func _trace_courier_frame() -> void:
 	var v: Map3DView = _root.current_screen.map3d_view()
 	var units := v._units.drawn_positions()
 	var drawn := v._couriers.shown_positions()
-	if session.kernel.state.couriers.is_empty() and session.clock.speed == 0:
+	if session.kernel.state.post.couriers.is_empty() and session.clock.speed == 0:
 		return
 	var line := "trace f=%d day=%d bar=\"%s\" share=%.3f clock=%d" % [_frames, session.kernel.state.absolute_day(),
 		_bar_date(), session.clock.day_progress, session.clock.speed]
-	for c in session.kernel.state.couriers:
+	for c in session.kernel.state.post.couriers:
 		var id := c.id
 		var at: Vector2 = drawn.get(id, Vector2(-1, -1))
 		var has_reg := units.has(c.target)
@@ -1843,7 +1843,7 @@ func _trace_courier_frame() -> void:
 			at.x, at.y, at.distance_to(reg) if has_reg and drawn.has(id) else -1.0]
 	for code: String in units:
 		var e: Regiment = session.kernel.state.regiments.get(code)
-		var targeted := session.kernel.state.couriers.any(func(c: Courier) -> bool: return c.target == code)
+		var targeted := session.kernel.state.post.couriers.any(func(c: Courier) -> bool: return c.target == code)
 		var order := e.order if e != null else ""
 		if order == ArmySystem.ORDER_MARCH or targeted:
 			var p: Vector2 = units[code]
@@ -1979,9 +1979,9 @@ func _spy_step() -> void:
 				return
 			menu.hide()
 			menu.id_pressed.emit(SpyOrderMenu.SEND)
-			var riding := session.kernel.state.couriers
+			var riding := session.kernel.state.post.couriers
 			print("spy3d: sent kind=%s couriers=%d treasury=%d" % ["-" if riding.is_empty() else riding[-1].kind,
-				session.kernel.state.couriers.size(), int(session.kernel.state.metrics.get("treasury", 0))])
+				session.kernel.state.post.couriers.size(), int(session.kernel.state.metrics.get("treasury", 0))])
 
 
 ## --ledger LENS [--ledger-open CODE] [--ledger-select ID] [--ledger-search TEXT
@@ -2271,7 +2271,7 @@ func _war_room_step() -> void:
 		_war_task = false
 		var send := screen.get_node("%Folio").get_node("%SendTask") as Button
 		_real_click(send, send.size * 0.5)
-		print("war: task sent, couriers=%d" % session.kernel.state.couriers.size())
+		print("war: task sent, couriers=%d" % session.kernel.state.post.couriers.size())
 		_war_to(5)
 	elif _war_phase == 5 and _war_folio_inner and _frames - _war_at >= 6:
 		_war_folio_inner = false
@@ -2306,7 +2306,7 @@ func _war_room_step() -> void:
 			_moment("war")
 			_war_to(6)
 		elif _war_deploy == "sent" and not scroll.sealing() and _frames - _war_at >= 30:
-			print("war: sent — drafts=%s couriers=%d" % [WarDrafts.codes(session.kernel.state), session.kernel.state.couriers.size()])
+			print("war: sent — drafts=%s couriers=%d" % [WarDrafts.codes(session.kernel.state), session.kernel.state.post.couriers.size()])
 			_war_to(5)
 
 

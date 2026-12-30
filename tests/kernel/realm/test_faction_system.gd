@@ -320,7 +320,7 @@ func test_a_house_that_obstructs_lays_a_decree_aside() -> void:
 func __ride_all() -> Array[CourierRide]:
 	var events: Array[CourierRide] = []
 	for i in int(data.bal("courier_max_days")) + 2:
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			break
 		events.append_array(CourierArrivals.ride_day(data, s))
 	return events

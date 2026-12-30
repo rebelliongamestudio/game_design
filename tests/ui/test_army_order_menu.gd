@@ -83,7 +83,7 @@ func test_a_regiment_on_the_shore_may_be_given_a_march() -> void:
 func _deliver_all() -> void:
 	session.clock.set_speed(0)
 	for i in int(session.kernel.data.bal("courier_max_days")) + 1:
-		if session.kernel.state.couriers.is_empty():
+		if session.kernel.state.post.couriers.is_empty():
 			return
 		session.run(&"advance_day")
 
@@ -205,7 +205,7 @@ func test_a_row_chosen_the_way_PopupMenu_chooses_it_still_takes() -> void:
 	_map.route_clicked.emit(code, Vector2(10.0, 10.0))
 	_menu.hide()
 	_menu.id_pressed.emit(ArmyOrderMenu.HALT)
-	assert_eq(session.kernel.state.couriers.size(), 1, "a courier rides with the halt")
+	assert_eq(session.kernel.state.post.couriers.size(), 1, "a courier rides with the halt")
 	_deliver_all()
 	assert_eq(ArmyRoute.order_of(session.kernel.data, session.kernel.state, code), ArmySystem.ORDER_GARRISON,
 		"Cancel march chosen from a closing menu still halts it, once the courier delivers")
@@ -225,7 +225,7 @@ func test_an_order_on_a_stopped_clock_does_not_start_it() -> void:
 	watch_signals(session)
 	_menu.shown_confirm().select_supply("")   # no supply point: the march's courier alone
 	_commit()
-	assert_eq(session.kernel.state.couriers.size(), 1, "the order is given: a courier waits to ride")
+	assert_eq(session.kernel.state.post.couriers.size(), 1, "the order is given: a courier waits to ride")
 	assert_eq(ArmyRoute.order_of(session.kernel.data, session.kernel.state, code), ArmySystem.ORDER_STANDBY, "the column waits for him")
 	assert_eq(session.clock.speed, 0, "but time stays stopped")
 	assert_signal_emitted_with_parameters(session, "news_published",
@@ -253,9 +253,9 @@ func test_the_next_click_on_the_ground_sends_it_on_commit() -> void:
 	_commit()
 	assert_eq(_menu.aiming(), "", "the aim is spent")
 	assert_false(_map.aim.aiming)
-	assert_eq(session.kernel.state.couriers.size(), 1)
+	assert_eq(session.kernel.state.post.couriers.size(), 1)
 	_deliver_all()
-	assert_true(session.kernel.state.couriers.is_empty(), "delivered")
+	assert_true(session.kernel.state.post.couriers.is_empty(), "delivered")
 	var dest := ArmyRoute.destination_of(session.kernel.data, session.kernel.state, code)
 	assert_almost_eq(dest.x, there.x, 0.002)
 	assert_almost_eq(dest.y, there.y, 0.002)
@@ -653,8 +653,8 @@ func test_a_load_chosen_on_the_confirm_rides_before_the_march() -> void:
 	assert_eq(panel.chosen_carry(), other)
 	panel.select_supply("")   # no supply point: the load and the march alone
 	_commit()
-	assert_eq(session.kernel.state.couriers.size(), 1, "one courier carries both")
-	var kinds: Array = session.kernel.state.couriers[0].orders.map(
+	assert_eq(session.kernel.state.post.couriers.size(), 1, "one courier carries both")
+	var kinds: Array = session.kernel.state.post.couriers[0].orders.map(
 		func(o: CourierOrder) -> String: return o.action_code)
 	assert_eq(kinds, ["SUPPLY_CARRY_SET", "ARMY_MARCH"])
 
@@ -710,8 +710,8 @@ func test_a_supply_town_chosen_on_the_confirm_rides_before_the_march() -> void:
 	assert_eq(_menu.supply_choice(), town, "the click chose it")
 	assert_eq(_menu.pending(), to, "and the march's end stayed")
 	_commit()
-	assert_eq(session.kernel.state.couriers.size(), 1, "one courier for the target")
-	var c: Courier = session.kernel.state.couriers[0]
+	assert_eq(session.kernel.state.post.couriers.size(), 1, "one courier for the target")
+	var c: Courier = session.kernel.state.post.couriers[0]
 	var kinds: Array = c.orders.map(func(o: CourierOrder) -> String: return o.action_code)
 	assert_eq(kinds, ["SUPPLY_POINT_SET", "ARMY_MARCH"], "the supply point runs first")
 	assert_eq(c.target, code, "he rides for the regiment, not the town")
@@ -911,7 +911,7 @@ func test_the_confirm_says_who_stays_and_what_a_siege_wants_first() -> void:
 	var shown: Dictionary = panel.shown_rows().filter(func(row: Dictionary) -> bool: return row["pressed"])[0]
 	assert_eq(shown["arrive"], Words.say(session.kernel.names, "words.days", {"n": _map.aim.days}), "the ruler reads the confirm's days")
 	panel.spy_button().pressed.emit()
-	assert_eq(state.couriers.size(), 1)
+	assert_eq(state.post.couriers.size(), 1)
 	assert_false(panel.spy_button().visible, "one is on his road")
 	assert_string_contains(panel.get_node("%SiegeWhy").text, "on the road")
 

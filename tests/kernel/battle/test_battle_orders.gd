@@ -148,7 +148,7 @@ func test_an_order_to_a_unit_in_a_battle_arrives_at_once() -> void:
 		actions.execute(ActionRequest.make("BATTLE_ORDER", {"regiment": f.code, "battle_id": 993,
 			"kind": action, "request_id": action}), f.state)
 		assert_eq(BattleOrders.kind(f.battle, "att"), action)
-	assert_eq(f.state.couriers.size(), 0)
+	assert_eq(f.state.post.couriers.size(), 0)
 
 func test_other_spenders_cannot_use_reserved_gold() -> void:
 	var f := _fixture()
@@ -329,7 +329,7 @@ func test_free_local_surrender_survives_underfunded_reward_reservation() -> void
 		assert_eq(actions.validate(request, f.state), Msg.ok())
 		assert_true(actions.execute(request, f.state).ok)
 		assert_eq(int(f.state.metrics.treasury), 3)
-		assert_eq(f.state.couriers.size(), 0)
+		assert_eq(f.state.post.couriers.size(), 0)
 		assert_eq(BattleOrder.find(f.state, "pending-reward").status, "pending")
 		assert_eq(int(BattleOrder.find(f.state, "pending-reward").reserved_gold), 7)
 		assert_eq(Purses.available_gold(f.state), -4)

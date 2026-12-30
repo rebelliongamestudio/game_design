@@ -216,7 +216,7 @@ func __learn_of_a_town(nth: int) -> bool:
 		if ArmyTasks.known_town(__repo, __state(), __town):
 			__out["learnt"] = waited
 			return true
-		if not __state().couriers.any(func(rider: Courier) -> bool: return rider.kind == CourierKind.SPY):
+		if not __state().post.couriers.any(func(rider: Courier) -> bool: return rider.kind == CourierKind.SPY):
 			__order(ActionRequest.make("SPY_SEND", {"x": at.x, "y": at.y}))
 		__out["error"] = __day()
 		if __out["error"] != "":
@@ -343,7 +343,7 @@ func __divide(plan: String) -> void:
 func __offer_terms() -> void:
 	var words := __arg("--terms", "").split(":")
 	var state := __state()
-	if words[0] == "" or state.couriers.any(func(rider: Courier) -> bool:
+	if words[0] == "" or state.post.couriers.any(func(rider: Courier) -> bool:
 			return rider.orders.any(func(order: CourierOrder) -> bool: return order is CourierOrder.Terms)):
 		return
 	var offer := {"town": __town, "garrison": words[0], "spared": true, "gold": 0,
@@ -362,7 +362,7 @@ func __storm() -> void:
 	__out["odds"] = maxi(int(__out["odds"]), odds)
 	if odds < int(__arg("--odds", "50")) * 10:
 		return
-	for rider in state.couriers:
+	for rider in state.post.couriers:
 		if rider.orders.any(func(order: CourierOrder) -> bool: return order is CourierOrder.Assault):
 			return
 	if __order(ActionRequest.make("SIEGE_ASSAULT", {"town": __town})):

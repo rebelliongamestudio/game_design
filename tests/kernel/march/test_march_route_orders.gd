@@ -71,8 +71,8 @@ func test_the_courier_carries_the_waypoints_and_delivers_the_route() -> void:
 	var code := r.regiment_code
 	var rt := _route(s, r)
 	actions.execute(_march(code, rt["to"], [rt["wp"]]), s)
-	assert_eq(s.couriers.size(), 1)
-	var order: CourierOrder.March = s.couriers[0].first()
+	assert_eq(s.post.couriers.size(), 1)
+	var order: CourierOrder.March = s.post.couriers[0].first()
 	var wm := MapCoords.pack_to_metres(repo, rt["wp"])
 	assert_eq(order.waypoints_m, [[wm.x, wm.y]], "whole metres on the courier")
 	var promised := MarchForecast.days_to_arrival(repo, s, code)
@@ -81,7 +81,7 @@ func test_the_courier_carries_the_waypoints_and_delivers_the_route() -> void:
 	assert_gte(promised, MarchForecast.arrival_days(repo, s, code, rt["to"]), "never shorter than the straight line")
 	var engine := TickEngine.new(repo)
 	for i in int(repo.bal("courier_max_days")) + 1:
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			break
 		engine.advance_day(s)
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH)
@@ -95,7 +95,7 @@ func test_a_march_without_waypoints_carries_none() -> void:
 	var code := r.regiment_code
 	var rt := _route(s, r)
 	actions.execute(ActionRequest.make("ARMY_MARCH", {"regiment": code, "x": rt["to"].x, "y": rt["to"].y}), s)
-	assert_eq(s.couriers[0].first().waypoints_m, [])
+	assert_eq(s.post.couriers[0].first().waypoints_m, [])
 
 
 func test_a_draft_keeps_its_waypoints_and_its_load() -> void:

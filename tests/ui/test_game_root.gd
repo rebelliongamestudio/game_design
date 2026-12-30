@@ -243,7 +243,7 @@ func test_blocked_day_keeps_notifications_across_json_load() -> void:
 		work.done = 2900)
 	var spy: Courier = session.fixture(func(st: GameState) -> Variant: return CourierSystem.dispatch_spy(session.kernel.data, st, Vector2(500, 300)))
 	session.fixture(func(st: GameState) -> void:
-		var arrived := Courier.edit_of(st, spy.id)
+		var arrived := st.post.courier_to_write(spy.id)
 		arrived.stand(arrived.aim())
 		arrived.path = [])
 	session.clock.set_speed(1)

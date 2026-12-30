@@ -216,7 +216,7 @@ func test_a_foe_is_seated_once_at_its_foe_position() -> void:
 func test_supply_lines_and_ledger_do_not_see_foes() -> void:
 	var s := SuiteData.campaign(repo, 11)
 	var foes := _all_foe_codes()
-	var events := SupplyLines.day_step(repo, s)
+	var events := SupplyLines.day_step(repo, s, s.post.couriers)
 	var text := str(events) + str(SupplyLines.warn_day(repo, s))
 	for rc: String in foes:
 		assert_false(text.contains(rc), "supply news names no foe")
