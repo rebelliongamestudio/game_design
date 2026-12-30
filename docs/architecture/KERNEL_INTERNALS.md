@@ -33,7 +33,8 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   record's. A record that needs one number of a rule is handed it by its caller. A function
   that only passes a call on, a getter, an interface with one implementation or a signal does
   not take a reference away, it hides it. There is no exception (issue #1536).
-- **The rules stand in subjects, and the subjects in an order**: a subject is a folder, and a rule
+- **The rules stand in subjects, and the subjects in an order**: a subject is a folder of
+  `scripts/kernel/` with whatever folders are inside it, and a rule
   names its own subject and those before it (`tests/kernel/test_rule_subjects.gd`). The rows and
   records a subject is about stand in its folder with its rules. Lowest first:
 
@@ -374,7 +375,8 @@ king, `*_card` and `*_cards` what a page shows of it.
 
 ### 7.1 An order is a class
 
-An order the king gives is one class that extends `CrownOrder` (`scripts/kernel/orders/`). It holds
+An order the king gives is one class that extends `CrownOrder`, in the folder of its group (`scripts/kernel/orders/court/`,
+`land/`, `army/`); what all orders share stands in `orders/` itself. It holds
 why the order is refused now (`refusal`), what it takes and does (`carry_out`), what the council judges
 it by (`judged`), and what is left once it has been judged and paid for (`conclude`), and `CrownOrders`
 names it in one line. What every order shares is
