@@ -45,6 +45,20 @@ class Cache extends RefCounted:
 	var realm_sig := ""
 	var realm: RealmMonth = null
 
+	## One that knows the same and forgets by itself.
+	func twin() -> Cache:
+		var out := Cache.new()
+		for shared: String in ["repo_id", "annex_sig", "cells", "index", "province_codes", "province_range", "bucket_of", "realm_sig", "realm"]:
+			out.set(shared, get(shared))
+		out.people = people.duplicate()
+		out.tax = tax.duplicate()
+		out.strategic = strategic.duplicate()
+		out.civil = civil.duplicate()
+		out.units = units.duplicate()
+		out.keys = keys.duplicate()
+		out.sums = sums.duplicate()
+		return out
+
 ## The month of the player's realm: every province it holds, those the crown controls
 ## apart, and the tax of every manor there by the house that holds it now
 ## (MapManors.owner_of). A manor a foe holds by arms (MapManors.foe_town_of) is in none of them. What the
@@ -100,6 +114,21 @@ static func layout(repo: DataRepository, state: GameState) -> Cache:
 	c.units.resize(c.cells.size())
 	_assign_buckets(c)
 	return c
+
+## For a look at how the month would be (LawAhead): until `put_back`, what is worked out for `state` or for a transaction's
+## work on it is kept beside the month as it is, which would else have to be worked out anew. Returns that month.
+static func set_aside(state: GameState) -> Cache:
+	var bucket := StateCache.of(state, &"realm_economy")
+	var kept: Cache = bucket.get("cache", null)
+	if kept != null:
+		bucket["cache"] = kept.twin()
+	return kept
+
+
+static func put_back(state: GameState, kept: Cache) -> void:
+	if kept != null:
+		StateCache.of(state, &"realm_economy")["cache"] = kept
+
 
 ## The day bucket of every province: the heaviest province goes into the
 ## lightest bucket, so no day of the month carries much more than the mean
