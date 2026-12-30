@@ -150,6 +150,20 @@ func test_a_dropped_work_and_one_whose_owner_is_gone_are_not_done() -> void:
 	assert_false(orphan.pending)
 
 
+class Taker extends RefCounted:
+	func take(_made: Variant) -> void: pass
+
+
+## A thread that ends after FrameShare has looked whether anybody still waits for it: its step hands to nobody.
+func test_a_job_whose_owner_is_gone_as_its_step_comes_hands_to_nobody() -> void:
+	var taker := Taker.new()
+	var job := FrameJob.new(FrameWork.For.NOW, __Seven.new(), taker.take)
+	job.begin()
+	taker = null
+	assert_true(job.step())
+	assert_false(job.pending)
+
+
 func test_what_a_thread_made_is_taken_in_a_frame_after_it_is_done() -> void:
 	var gate := Semaphore.new()
 	var taken := []
