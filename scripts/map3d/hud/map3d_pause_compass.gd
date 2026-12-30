@@ -7,20 +7,10 @@ extends Control
 ## map's. Under a page or a scene that holds the clock it is away; when that closes on a clock
 ## that still stands, it comes back at rest. It stands under the HUD's own marks and takes no click.
 
-enum Look { ROSE, WHEEL, RING }
-
-const ART: Dictionary[Look, String] = {
-	Look.ROSE: "res://assets/2D/ui/compass/pause_rose.png",
-	Look.WHEEL: "res://assets/2D/ui/compass/pause_wheel.png",
-	Look.RING: "res://assets/2D/ui/compass/pause_ring.png",
-}
+const ART := "res://assets/2D/ui/compass/pause_rose.png"
 ## The art's middle left open for the sign, a share of its half width.
 const OPEN := 0.19
 
-@export var look := Look.ROSE:
-	set(value):
-		look = value
-		queue_redraw()
 ## Its width, a share of the map's height.
 @export var size_share := 0.62
 ## How strongly it shows as it comes up, and at rest.
@@ -102,7 +92,7 @@ func _draw() -> void:
 	if __shown <= 0.0:
 		return
 	var half := size.y * size_share * 0.5
-	var art := UiPalette.load_art(ART[look])
+	var art := UiPalette.load_art(ART)
 	if art != null:
 		draw_set_transform(size * 0.5, Map3DHud.needle_angle(__cam.yaw) - deg_to_rad(to_turn_deg()), Vector2.ONE)
 		draw_texture_rect(art, Rect2(Vector2.ONE * -half, Vector2.ONE * half * 2.0), false, Color(1.0, 1.0, 1.0, strength()))

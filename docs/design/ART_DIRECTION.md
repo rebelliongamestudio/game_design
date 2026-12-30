@@ -135,7 +135,7 @@ How a picture is made is in `assets/imagegen/README.md`. How a model is made and
 - **Pieces behave like objects in the world, not billboards.** They keep the heading they last moved on; the camera never turns them.
 - **A selection strengthens what is already there** instead of laying a new colour over it.
 - **Washes are tinctures, not highlighters**: the ground must read through.
-- **A pause is seen as a compass that comes to rest.** It rises faint over the middle of the map, turns ever slower and pales as it stops, and stays as a very faint engraving, its north the map's, with an upright pause sign in its open middle. The map reads through it, and the map's own marks stand over it. It is for the player's own pause: a stop too short to see shows none, stops close together bring it back at rest without its turn, and under a page, a menu or a scene that holds the clock it is away.
+- **A pause is seen as a compass that comes to rest.** It is a star of long, fine points in a thin ring of degrees, never a ship's wheel. It rises faint over the middle of the map, turns ever slower and pales as it stops, and stays as a very faint engraving, its north the map's, with an upright pause sign in its open middle. The map reads through it, and the map's own marks stand over it. It is for the player's own pause: a stop too short to see shows none, stops close together bring it back at rest without its turn, and under a page, a menu or a scene that holds the clock it is away.
 - **A failure is drawn where it fails, not hidden.** A line that no longer works stays on the map in a still, dark, broken form that stops where it breaks: never the working line's colour, never simply gone.
 
 ## The table and its objects
