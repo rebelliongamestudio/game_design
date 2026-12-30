@@ -42,7 +42,7 @@ func __lines() -> Dictionary:
 
 ## The first regiment of the rebels, seen today with `men`.
 func __see(men: int) -> void:
-	var code: String = HostMind.columns_of(s, s.revolt.host)[0]
+	var code: String = EnemyHost.columns_of(s, s.revolt.host)[0]
 	Sighting.record(s, code, Sighting.unit_entry(s, code, Sighting.SEEN, men))
 
 
@@ -99,7 +99,7 @@ func test_the_marshal_speaks_of_what_presses_most() -> void:
 	__see(1200)
 	assert_eq(__lines()["revolt_field"][1], "revolt_seen")
 	assert_string_contains(__lines()["revolt_field"][2], "1,200")
-	HostMind.edit_of(s, s.revolt.host).field_lost_day = s.absolute_day()
+	s.enemy.mind_to_write(s.revolt.host).field_lost_day = s.absolute_day()
 	assert_eq(__lines()["revolt_field"][1], "revolt_beaten")
 	assert_string_contains(__lines()["revolt_field"][2], __town(s.revolt.seat))
 	var siege := Siege.new()

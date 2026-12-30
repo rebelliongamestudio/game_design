@@ -20223,6 +20223,24 @@ msgstr "留在本国：道路已断。"
 msgid "dev.kept_home.tribute"
 msgstr "留在本国：你的贡金让它按兵不动。"
 
+msgid "dev.kind.house"
+msgstr "家族"
+
+msgid "dev.kind.law"
+msgstr "法律"
+
+msgid "dev.kind.person"
+msgstr "人物"
+
+msgid "dev.kind.province"
+msgstr "省"
+
+msgid "dev.kind.realm"
+msgstr "王国"
+
+msgid "dev.kind.regiment"
+msgstr "团"
+
 msgid "dev.lines"
 msgstr "{lines}"
 
@@ -20253,6 +20271,33 @@ msgstr "休战中"
 msgid "dev.mode.withdraw"
 msgstr "正在回师"
 
+msgid "dev.number.axis"
+msgstr "{dev_axis}"
+
+msgid "dev.number.law"
+msgstr "全国通行"
+
+msgid "dev.number.memory"
+msgstr "对王室记着的恩怨"
+
+msgid "dev.number.men"
+msgstr "能战的人数"
+
+msgid "dev.number.morale"
+msgstr "士气"
+
+msgid "dev.number.purse"
+msgstr "钱袋里的金"
+
+msgid "dev.number.supplies"
+msgstr "随身的粮"
+
+msgid "dev.number.training"
+msgstr "训练度"
+
+msgid "dev.panel.set"
+msgstr "已设定"
+
 msgid "dev.panel.treasury"
 msgstr "国库现有 {gold} 金"
 
@@ -20271,6 +20316,9 @@ msgstr "{town}"
 msgid "dev.reason.gold"
 msgstr "开发模式"
 
+msgid "dev.refused.fighting"
+msgstr "它在打仗或守城，不能改人数"
+
 msgid "dev.refused.month_past"
 msgstr "那个月份已经到了"
 
@@ -20280,11 +20328,17 @@ msgstr "{code}：现在没有可选的答复"
 msgid "dev.refused.no_event"
 msgstr "没有事件 {code}"
 
+msgid "dev.refused.no_number"
+msgstr "{code} 不能设定"
+
 msgid "dev.refused.no_reign"
 msgstr "统治尚未开始"
 
 msgid "dev.refused.off"
 msgstr "只在开发模式打开时可用"
+
+msgid "dev.refused.out_of_range"
+msgstr "须在 {least} 到 {most} 之间"
 
 msgid "dev.regiment.no_word"
 msgstr "它上一场战斗的消息还没有送到你这里。"
@@ -20297,6 +20351,12 @@ msgstr "正走向“{end_name}”：已满 {held} 个月，需 {of} 个月。"
 
 msgid "dev.story.unopened"
 msgstr "尚未展开"
+
+msgid "dev.subject.province"
+msgstr "{province}"
+
+msgid "dev.subject.regiment"
+msgstr "{regiment}，{kingdom}"
 
 msgid "dev.town.food"
 msgstr "城中余粮 {units}，每天消耗 {need}。"
@@ -25076,6 +25136,9 @@ msgstr "未知的部队任务军令。"
 msgid "order.refused.unknown_action"
 msgstr "未知的行动：{action}"
 
+msgid "order.refused.unreadable"
+msgstr "这道命令写得让人看不懂：{action}。"
+
 msgid "order.refused.unknown_kingdom"
 msgstr "没有这个王国：{kingdom}"
 
@@ -27917,6 +27980,15 @@ msgstr "因何而动"
 
 msgid "ui.scene.panels.country_panel.head.title.text"
 msgstr "王国"
+
+msgid "ui.scene.panels.dev_number_row.set.text"
+msgstr "设定"
+
+msgid "ui.scene.panels.dev_numbers.col.find.placeholder_text"
+msgstr "名字的一部分"
+
+msgid "ui.scene.panels.dev_numbers.col.title.text"
+msgstr "数值"
 
 msgid "ui.scene.panels.dev_tools.col.eventlabel.text"
 msgstr "剧情事件"

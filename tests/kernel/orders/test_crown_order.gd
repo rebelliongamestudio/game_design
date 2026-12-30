@@ -26,6 +26,12 @@ func test_an_order_that_may_fail_has_no_price_taken_before_it() -> void:
 	assert_has(may_fail, Companies.DISMISS)
 
 
+func test_every_order_that_is_carried_out_has_its_class() -> void:
+	for code: String in data.actions:
+		if ActionRule.executes(data, code):
+			assert_not_null(CrownOrders.of(data, s, ActionRequest.make(code)), code)
+
+
 ## An order that answers whole goes past every check the others share, so each is named here with its reason: the fee, the
 ## letters and the exchange of captives stand or fall in one transaction (PrisonerOrder).
 func test_only_the_orders_about_captives_answer_whole() -> void:

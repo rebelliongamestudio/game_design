@@ -39,7 +39,7 @@ static func open(repo: DataRepository, state: GameState, faction: String) -> boo
 		if f.members[who].hidden and f.members[who].commitment >= far:
 			FactionCourse.find_out(repo, state, faction, who, Msg.make("faction.reason.rose_with_them"))
 	state.revolt = Revolt.of(faction, repo.resolve_realm(__REALM), state.absolute_day(), rising, __chief_town(repo, state, lands[rising[0]]))
-	HostMind.raise(state, state.revolt.host)
+	EnemyAi.raise(state, state.revolt.host, EnemyHost.make(EnemyHost.MODE_ASSEMBLE, "", "", state.absolute_day()))
 	RevoltHostage.hold_back(repo, state)
 	for code in __going(repo, state, __claims(repo, state)):
 		__go_over(repo, state, code)
@@ -102,7 +102,7 @@ static func end(repo: DataRepository, state: GameState, verdict: String, reason:
 	for province in rebel_lands(repo, state):
 		__land_home(repo, state, province, Msg.make("territory.reason.revolt_over"))
 	for host in __hosts(state):
-		HostIntent.turn(repo, state, host, HostMind.MODE_WITHDRAW, "the revolt is over", "", HostNews.Turn.WAR_OVER)
+		HostIntent.turn(repo, state, host, EnemyHost.MODE_WITHDRAW, "the revolt is over", "", HostNews.Turn.WAR_OVER)
 
 
 ## The king lost `days` before he could answer them: they rose so much earlier, and their host has
@@ -111,7 +111,7 @@ static func give_start(state: GameState, days: int) -> void:
 	if state.revolt == null or not state.revolt.is_open():
 		return
 	Revolt.edit_of(state).day -= days
-	HostMind.edit_of(state, state.revolt.host).gathered_sooner(days)
+	state.force.host_to_write(state.revolt.host).gathered_sooner(days)
 
 
 ## The house of `who` leaves the revolt today with its land and its men, everyone of it who stands with the
@@ -182,13 +182,13 @@ static func __crown_has(repo: DataRepository, state: GameState, town: String, da
 
 ## Whether the rebels have a column left that can fight.
 static func is_in_arms(repo: DataRepository, state: GameState) -> bool:
-	return state.revolt != null and HostMind.columns_of(state, state.revolt.host).any(func(code: String) -> bool:
+	return state.revolt != null and EnemyHost.columns_of(state, state.revolt.host).any(func(code: String) -> bool:
 		return ArmySystem.fit_count(repo, state, code) > 0 and Units.can_fight(repo, state, code))
 
 
 ## Whether the rebels' host lost a field to the crown since it last set out.
 static func is_beaten(state: GameState) -> bool:
-	return state.revolt != null and state.ai_hosts.has(state.revolt.host) and state.ai_hosts[state.revolt.host].field_lost_day >= 0
+	return state.revolt != null and state.force.hosts.has(state.revolt.host) and state.enemy.minds[state.revolt.host].field_lost_day >= 0
 
 
 static func __judge(repo: DataRepository, state: GameState) -> void:
@@ -275,7 +275,7 @@ static func __claims(repo: DataRepository, state: GameState) -> Dictionary[Strin
 	var goes := __families(state, state.revolt.faction, 101)   # nobody hidden goes that far
 	var commands := __commands(repo, state)
 	var out: Dictionary[String, int] = {}
-	var codes: Array = state.regiments.keys() + HostMind.columns_of(state, state.revolt.host)
+	var codes: Array = state.regiments.keys() + EnemyHost.columns_of(state, state.revolt.host)
 	codes.sort()
 	for code: String in codes:
 		var family := Regiment.of(state, code).house_service.house
@@ -386,7 +386,7 @@ static func __keep_the_loyal(repo: DataRepository, state: GameState) -> void:
 ## code order.
 static func __beside_rebels(repo: DataRepository, state: GameState) -> Dictionary[String, Array]:
 	var reach := roundi(repo.bal("battle_contact_km") * 1000.0)
-	var rebels := HostMind.columns_of(state, state.revolt.host)
+	var rebels := EnemyHost.columns_of(state, state.revolt.host)
 	var codes := state.regiments.keys()
 	codes.sort()
 	var out: Dictionary[String, Array] = {}
@@ -472,8 +472,8 @@ static func __land_home(repo: DataRepository, state: GameState, province: String
 ## The rebels' host and the garrisons it left, in code order.
 static func __hosts(state: GameState) -> Array[String]:
 	var out: Array[String] = []
-	out.assign(HostMind.host_codes(state).filter(func(host: String) -> bool:
-		return HostMind.is_rebels(state, host)))
+	out.assign(EnemyHost.host_codes(state).filter(func(host: String) -> bool:
+		return EnemyHost.is_rebels(state, host)))
 	return out
 
 
@@ -492,7 +492,7 @@ static func __bring_home(repo: DataRepository, state: GameState) -> void:
 	var called: Dictionary[String, int] = {}
 	if state.revolt.is_open():
 		called = __claims(repo, state)
-	for code in HostMind.columns_of(state, state.revolt.host):
+	for code in EnemyHost.columns_of(state, state.revolt.host):
 		if called.has(code) or Battle.of(state, code) != null:
 			continue
 		var freed := PrisonerSystem.make_peace(repo, state, code, repo.resolve_realm(__OUR_REALM), Msg.make("army.personnel.war_over"))
@@ -503,8 +503,8 @@ static func __bring_home(repo: DataRepository, state: GameState) -> void:
 		if leader != "" and Character.LEFT_COURT in (state.characters[leader] as Character).flags:
 			MilitaryCommanders.relieve(state, leader, Msg.make("army.personnel.rebelled"))
 		ArmyGround.settle(repo, state, code)
-	if state.revolt.is_open() or not HostMind.columns_of(state, state.revolt.host).is_empty():
+	if state.revolt.is_open() or not EnemyHost.columns_of(state, state.revolt.host).is_empty():
 		return
 	for host in __hosts(state):   # it goes once it holds and besieges nothing (HostSieges)
 		if Siege.of_host(state, host) == null and SiegeSystem.occupation_of_host(state, host) == null:
-			HostMind.dismiss(state, host)
+			EnemyAi.dismiss(state, host)

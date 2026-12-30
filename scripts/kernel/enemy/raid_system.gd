@@ -30,7 +30,7 @@ extends RefCounted
 ## the crown's strategic stores, with its reason; its plunder is gone, so it
 ## pays once. Whole numbers, host code order, no random number.
 ##
-## Mind fields (HostMind, saved): `plunder` (gold), `raided`
+## Saved: EnemyHost.plunder (gold), HostMind.raided
 ## (manor cell as a string -> HostMind.Raid: days, taken).
 
 const RAID := "RAID"
@@ -72,8 +72,8 @@ static func food_gold(units: int, gold_permille: int) -> int:
 static func taken_of(state: GameState, cell: int) -> int:
 	var key := str(cell)
 	var total := 0
-	for h: Variant in state.ai_hosts:
-		var rec: HostMind.Raid = state.ai_hosts[h].raided.get(key)
+	for h: Variant in state.force.hosts:
+		var rec: HostMind.Raid = state.enemy.minds[h].raided.get(key)
 		total += rec.taken if rec != null else 0
 	return total
 
@@ -82,8 +82,8 @@ static func taken_of(state: GameState, cell: int) -> int:
 static func stripped(repo: DataRepository, state: GameState, cell: int) -> bool:
 	var key := str(cell)
 	var raided := false
-	for h: Variant in state.ai_hosts:
-		raided = raided or state.ai_hosts[h].raided.has(key)
+	for h: Variant in state.force.hosts:
+		raided = raided or state.enemy.minds[h].raided.has(key)
 	if not raided:
 		return false
 	return taken_of(state, cell) >= cap_of(ManorBars.month_of(repo, state, cell), int(repo.bal("raid_plunder_permille")))
@@ -107,14 +107,14 @@ static func day_take(repo: DataRepository, state: GameState, host_code: String) 
 ## player's realm, or a host with no plunder; once (nothing is left after).
 static func spoils(repo: DataRepository, state: GameState, host_code: String, winner: String,
 		place: Variant = "") -> int:
-	if not state.ai_hosts.has(host_code) or winner != repo.resolve_realm("player_realm"):
+	if not state.force.hosts.has(host_code) or winner != repo.resolve_realm("player_realm"):
 		return 0
-	var plunder: int = state.ai_hosts[host_code].plunder
+	var plunder: int = state.force.hosts[host_code].plunder
 	if plunder <= 0:
 		return 0
 	@warning_ignore("integer_division")  # whole gold
 	var got := plunder * int(repo.bal("battle_spoils_permille")) / 1000
-	HostMind.edit_of(state, host_code).add_plunder(-plunder)
+	state.force.host_to_write(host_code).add_plunder(-plunder)
 	if got > 0:
 		WorldLedger.apply(repo, state, "metrics.strategic", float(got),
 			Msg.make("world.reason.spoils", {"host": SiegeSystem.host_label(repo, state, host_code), "place": place}), "spoils")
@@ -143,26 +143,26 @@ class Taking:
 static func settle_day(repo: DataRepository, state: GameState) -> Array[Taking]:
 	var takings: Array[Taking] = []
 	var left := EnemyListener.units_left(state)   # taken even when there is no host: the inbox is a day's
-	if state.ai_hosts.is_empty():
+	if state.force.hosts.is_empty():
 		return takings
 	var beaten := _beaten(repo, state, left)
 	var today := state.absolute_day()
-	for h: String in HostMind.host_codes(state):
-		var mind := HostMind.edit_of(state, h)
+	for h: String in EnemyHost.host_codes(state):
+		var record := state.force.host_to_write(h)
 		if beaten.has(h):
 			var b := beaten[h]
-			var plunder := mind.plunder
+			var plunder := record.plunder
 			var place: Variant = MapManors.field_label(repo, state, b.town, Vector2i(b.place_x_m, b.place_y_m))
 			# men who only harried him never came to his baggage
 			var got := 0 if SmallForce.harried(repo, state, b.battle_id) \
 				else spoils(repo, state, h, repo.resolve_realm("player_realm"), place)
 			if got > 0:
 				NewsBus.post(repo, state, SpoilsPaid.of(h, b.battle_id, got, plunder, place, Vector2i(b.place_x_m, b.place_y_m)))
-		if mind.mode != RAID:
+		if record.mode != RAID:
 			continue
 		var r := _take(repo, state, h)
 		if not r.is_empty():
-			var at := MapManors.target_point_m(repo, mind.target_kind, mind.target_id)
+			var at := MapManors.target_point_m(repo, record.target_kind, record.target_id)
 			if bool(r["begun"]):
 				NewsBus.post(repo, state, RaidBegun.of(h, int(r["cell"]), MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, at)), at))
 			var taken := Taking.new()
@@ -170,13 +170,13 @@ static func settle_day(repo: DataRepository, state: GameState) -> Array[Taking]:
 			taken.cell = int(r["cell"])
 			taken.worth = int(r["take"])
 			taken.food = int(r["food"])
-			taken.plunder = mind.plunder
+			taken.plunder = record.plunder
 			taken.debit = int(r["debit"])
 			taken.purse = String(r["purse"])
 			takings.append(taken)
 		var why := _done_why(repo, state, h)
 		if why != "":
-			mind.choose_again()
+			record.choose_again()
 			HostIntent.turn(repo, state, h, ADVANCE, why)
 	return takings
 
@@ -184,18 +184,18 @@ static func settle_day(repo: DataRepository, state: GameState) -> Array[Taking]:
 ## --- inside ------------------------------------------------------------------
 
 ## The host's target manor cell (a town's own manor), -1 for none.
-static func _cell_of(repo: DataRepository, state: GameState, mind: HostMind) -> int:
-	if mind.target_id == "":
+static func _cell_of(repo: DataRepository, state: GameState, record: EnemyHost) -> int:
+	if record.target_id == "":
 		return -1
-	return MapManors.target_cell(repo, mind.target_kind, mind.target_id)
+	return MapManors.target_cell(repo, record.target_kind, record.target_id)
 
 
 ## Why a RAIDing host leaves its target, "" while it stays: the target no
 ## longer the crown's, or its manor stripped bare.
 static func _done_why(repo: DataRepository, state: GameState, h: String) -> String:
-	var mind := HostMind.of(state, h)
-	var cell := _cell_of(repo, state, mind)
-	if cell < 0 or not SiegeSystem.target_held(repo, state, mind.target_kind, mind.target_id):
+	var record := EnemyHost.of(state, h)
+	var cell := _cell_of(repo, state, record)
+	if cell < 0 or not SiegeSystem.target_held(repo, state, record.target_kind, record.target_id):
 		return "the target is no longer the enemy's"
 	if stripped(repo, state, cell):
 		return "the manor is stripped bare"
@@ -205,20 +205,20 @@ static func _done_why(repo: DataRepository, state: GameState, h: String) -> Stri
 ## True while a host can raid its target today: a live column stands at it
 ## (within battle_contact_km of its point, or a town's reach), none of its
 ## columns is in a battle or falling back beaten.
-static func _at_target(repo: DataRepository, state: GameState, h: String, mind: HostMind) -> bool:
+static func _at_target(repo: DataRepository, state: GameState, h: String, record: EnemyHost) -> bool:
 	var live := ArmySystem.live_regiments(repo, state, h)
 	if live.is_empty():
 		return false
-	for c: String in HostMind.regiments_of(state, h):
+	for c: String in EnemyHost.regiments_of(state, h):
 		if state.foes[c].tie.disengaging == 1 \
 				or Battle.of(state, c) != null:
 			return false
-	var kind := mind.target_kind
-	var id := mind.target_id
+	var kind := record.target_kind
+	var id := record.target_id
 	var at := MapManors.target_point_m(repo, kind, id)
 	var reach := int(round(repo.bal("battle_contact_km") * 1000.0))
 	for c: String in live:
-		if kind == HostMind.KIND_TOWN and SiegeGround.at_town(repo, state, c, id):
+		if kind == EnemyHost.KIND_TOWN and SiegeGround.at_town(repo, state, c, id):
 			return true
 		var e: Regiment = state.foes[c]
 		var dx := e.x_m - at.x
@@ -231,29 +231,28 @@ static func _at_target(repo: DataRepository, state: GameState, h: String, mind: 
 ## A host's day at its target: {} when it takes nothing today (not raiding,
 ## not there, the target lost); else {cell, take, food, debit, purse, begun}.
 static func _take(repo: DataRepository, state: GameState, h: String) -> Dictionary:
-	if not state.ai_hosts.has(h):
+	if not state.force.hosts.has(h):
 		return {}
-	var mind := HostMind.of(state, h)
-	if mind.mode != RAID:
+	var record := EnemyHost.of(state, h)
+	if record.mode != RAID:
 		return {}
-	var cell := _cell_of(repo, state, mind)
-	if cell < 0 or not SiegeSystem.target_held(repo, state, mind.target_kind, mind.target_id) \
-			or not _at_target(repo, state, h, mind):
+	var cell := _cell_of(repo, state, record)
+	if cell < 0 or not SiegeSystem.target_held(repo, state, record.target_kind, record.target_id) \
+			or not _at_target(repo, state, h, record):
 		return {}
 	var permille := int(repo.bal("raid_plunder_permille"))
 	var month := ManorBars.month_of(repo, state, cell)
 	var key := str(cell)
-	var rec: HostMind.Raid = mind.raided.get(key)
+	var rec: HostMind.Raid = state.enemy.mind_of(h).raided.get(key)
 	var days := rec.days if rec != null else 0
 	var before := rec.taken if rec != null else 0
 	var take := take_on(month, permille, days, before)
 	take = mini(take, maxi(0, cap_of(month, permille) - taken_of(state, cell)))
 	var begun := days == 0
-	var written := HostMind.edit_of(state, h)
-	written.note_raid(key, take)
+	state.enemy.mind_to_write(h).note_raid(key, take)
 	_mark(repo, state, cell, h)
 	var food := _feed(repo, state, h, cell, take)
-	written.add_plunder(take - int(food["gold"]))
+	state.force.host_to_write(h).add_plunder(take - int(food["gold"]))
 	var debit := _debit(repo, state, h, cell, before, take)
 	return {"cell": cell, "take": take, "food": int(food["units"]), "debit": int(debit["gold"]),
 		"purse": String(debit["purse"]), "begun": begun}

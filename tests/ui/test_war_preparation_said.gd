@@ -15,8 +15,8 @@ func before_each() -> void:
 	session.run(&"adopt_state", [SuiteData.campaign(data, 42)])
 	session.fixture(func(s: GameState) -> void:
 		var main := Play.host(data, RaidHost.ROLE_MAIN)
-		s.tick = Calendar.tick_of_day(HostMind.row_of(data, s, main).appear_day) + 1
-		HostMind.edit_of(s, main).mode = HostMind.MODE_WITHDRAW
+		s.tick = Calendar.tick_of_day(EnemyHost.row_of(data, s, main).appear_day) + 1
+		s.force.host_to_write(main).mode = EnemyHost.MODE_WITHDRAW
 		town = TownStores.realm_towns(data, s)[0]
 		s.land.begin_wall(TownWall.new(town, 1, 100))
 		s.land.wall_to_write(town).built = 200

@@ -363,6 +363,9 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				state.day = mini(state.day_resolution.day + 1, Calendar.DAYS_PER_TICK)
 		"COMPLETE":
 			return __run_pieces([
+				func() -> void:
+					if not state.day_resolution.month_end:
+						CourtHappenings.of_the_day(data, state, events, state.day_resolution.day),
 				func() -> void: events.open_day(state),
 				func() -> void: FirstMonthLetters.settle_works(data, state),
 				func() -> void: __fair_horse = FirstMonthLetters.horse_fair_days(data, state, "cavalry"),
@@ -782,9 +785,7 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 				if not "grudge" in c.flags:
 					c.flags.append("grudge")
 			r.promise_events.append(promise)
-	if CouncilDebates.is_unheard(state):
-		state.orders.rest(CouncilDebates.RULE, state.tick + data.actions[CouncilDebates.RULE].cooldown_ticks)
-	r.relationship_deltas.append_array(CouncilDebates.settle_month(data, state))
+	r.relationship_deltas.append_array(CourtHappenings.settle_debate(data, state))
 	# After the month's opinions have moved, before the council's matter is chosen; the new
 	# tie first, since a faction holds together by its members' ties.
 	r.relationship_deltas.append_array(CourtTies.settle_month(data, state))

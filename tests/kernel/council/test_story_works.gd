@@ -32,7 +32,7 @@ func __seen() -> Array:
 func __stand(arm: String, off_m := 0) -> String:
 	var code := StoryWorks.nearest(data, s, arm)
 	var unit := Regiment.edit_of(s, code)
-	var at := MapManors.target_point_m(data, HostMind.KIND_MANOR, str(StoryWorks.site(data, s).cell))
+	var at := MapManors.target_point_m(data, EnemyHost.KIND_MANOR, str(StoryWorks.site(data, s).cell))
 	unit.x_m = at.x + off_m
 	unit.y_m = at.y
 	return code

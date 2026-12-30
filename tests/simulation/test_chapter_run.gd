@@ -98,7 +98,7 @@ func __true_of(repo: DataRepository, state: GameState, stage: String, story: Chr
 				assert_true(__can_end(repo, state, story), where + ": no ending asks for these figures")
 		"spears":
 			if stage == "spears_come":
-				assert_false(HostMind.hosts_in(repo, state, RaidHost.INVASION).is_empty(), where + ": an army")
+				assert_false(EnemyHost.hosts_in(repo, state, RaidHost.INVASION).is_empty(), where + ": an army")
 
 
 ## Whether an ending still open to the story asks for the figures its help names: every clause of

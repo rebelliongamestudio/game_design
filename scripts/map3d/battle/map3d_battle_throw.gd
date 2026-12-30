@@ -3,8 +3,8 @@ extends RefCounted
 ## The men of a block whom horse run into. Where horse charge through it, each man keeps his place with his guard up
 ## until a horse is on him, and is then thrown clear of its way, rank by rank as they come through. Where they ride down its flank
 ## or its rear, the men there are knocked in on the block and those beside them over. A man thrown is
-## hurled off his feet, plays his arm's own HIT, comes down with his face to the horse, and walks back when they are
-## by. When and where is a function of the ride's second, so it stops with the clock and a day joined part-way finds
+## hurled off his feet and falls, lies until they are by, gets up and walks back (Map3DBattleFall); one of an arm without
+## those clips plays its own HIT, comes down on his feet with his face to the horse, and walks back when they are all by. When and where is a function of the ride's second, so it stops with the clock and a day joined part-way finds
 ## him right. Map3DBattleRides lays it out with the ride and says when. View-only: nobody is hurt by it, for the
 ## round's losses fall as the day ends.
 
@@ -25,7 +25,10 @@ static func lay_out(ride: Map3DPiece.Ride, struck: Map3DPiece, places: Dictionar
 		throw.lasts_s = LookTables.number("map3d_throw_s") / (maxf(ride.charge.rate, 1.0) if ride.charge != null else 1.0)  # faster horse, a faster fall
 		throw.at_s = INF
 		for rider in ride.riders:
-			throw.at_s = minf(throw.at_s, Map3DBattleRide.meets(rider, throw.from, field.length * 0.75, Map3DBattleRide.lane_of(field) * 0.55))
+			var meets := Map3DBattleRide.meets(rider, throw.from, field.length * 0.75, Map3DBattleRide.lane_of(field) * 0.55)
+			if meets < throw.at_s:
+				throw.at_s = meets
+				throw.by = Map3DBattleRide.heading(rider, meets)
 		ride.throws[group.slot] = throw
 	var met: Array[Map3DPiece.Throw] = []
 	met.assign(ride.throws.values().filter(func(throw: Map3DPiece.Throw) -> bool: return throw.at_s < INF))
@@ -34,8 +37,10 @@ static func lay_out(ride: Map3DPiece.Ride, struck: Map3DPiece, places: Dictionar
 		if throw.at_s < INF:
 			continue
 		for beside in met:  # no horse comes at him: the man beside him knocks him over
-			if beside.from.distance_to(throw.from) < field.room.length():
-				throw.at_s = minf(throw.at_s, beside.at_s + LookTables.number("map3d_throw_next_file_s"))
+			var then := beside.at_s + LookTables.number("map3d_throw_next_file_s")
+			if beside.from.distance_to(throw.from) < field.room.length() and then < throw.at_s:
+				throw.at_s = then
+				throw.by = beside.by
 		if throw.at_s == INF:
 			ride.throws.erase(slot)
 
@@ -48,15 +53,27 @@ static func begins(ride: Map3DPiece.Ride) -> float:
 	return first - LookTables.number("map3d_throw_guard_s")
 
 
-## One frame of the men of `struck` before `ride`, on a clock at `speed`.
-static func step(ctx: Map3DContext, cam: Map3DCameraView, struck: Map3DPiece, ride: Map3DPiece.Ride, speed: int) -> void:
+## The second of `ride` at which the last of its men is back in his place, as far as it is known yet: who is not struck yet has none.
+static func ends(ride: Map3DPiece.Ride) -> float:
+	var last := ride.inside.y
+	for throw: Map3DPiece.Throw in ride.throws.values():
+		if throw.fall != null and not throw.over:
+			last = ride.ends
+	return last
+
+
+## One frame of the men of `struck` before `ride`, one of the `rides` at them today, on a clock at `speed`.
+static func step(ctx: Map3DContext, cam: Map3DCameraView, struck: Map3DPiece, ride: Map3DPiece.Ride, rides: Array[Map3DPiece.Ride],
+		speed: int) -> void:
 	for group in struck.battle.groups:
 		var throw: Map3DPiece.Throw = ride.throws.get(group.slot)
 		var child := group.figure
 		var fig := child.figure
-		if throw == null or fig.at == null or child.build.anims.is_empty():
+		if throw == null or throw.over or fig.at == null or child.build.anims.is_empty() or (fig.thrown != null and fig.thrown != throw):
 			continue
 		if ride.t < throw.at_s:
+			if Map3DBattleFall.can(struck, child) and Map3DBattleFall.guard_of(struck, child) != "standby":
+				continue  # his guard is up: he is struck in it
 			__clip(struck, child, "BLOCK", group.slot, ride.t - throw.at_s + LookTables.number("map3d_throw_guard_s"), speed)
 			continue
 		var into := ride.t - throw.at_s
@@ -67,6 +84,18 @@ static func step(ctx: Map3DContext, cam: Map3DCameraView, struck: Map3DPiece, ri
 			throw.down = false
 			throw.from = fig.at.xz
 			throw.from_yaw = fig.at.yaw
+			if Map3DBattleFall.can(struck, child):
+				Map3DBattleFall.begin(ctx, cam, struck, group, throw, ride, rides)
+				Map3DBattleBrace.break_off(child)
+				for other in rides:  # while he is down no other horse strikes him
+					var again: Map3DPiece.Throw = other.throws.get(group.slot)
+					if again != null and again != throw and again.at_s < throw.fall.home_s:
+						again.over = true
+		if throw.fall != null:
+			Map3DBattleFall.step(ctx, cam, struck, group, throw, ride.t, speed)
+			if ride.t >= throw.fall.home_s:
+				__let_go(struck, group)
+			continue
 		if throw.down:
 			continue
 		var share := minf(into / throw.lasts_s, 1.0)
@@ -76,19 +105,34 @@ static func step(ctx: Map3DContext, cam: Map3DCameraView, struck: Map3DPiece, ri
 		__stand(ctx, cam, child, throw, share)
 
 
-## `struck`'s men are up and free to walk back to their places.
-static func release(struck: Map3DPiece) -> void:
+## `struck`'s men who landed on their feet are free to walk back to their places; with `all` those who fell too, wherever they are.
+static func release(struck: Map3DPiece, all := false) -> void:
 	for group in struck.battle.groups:
-		var fig := group.figure.figure
-		if fig.thrown != null:
-			fig.thrown = null
-			Map3DBattleGroups.take_out(fig)
+		var thrown := group.figure.figure.thrown
+		if thrown != null and (all or thrown.fall == null):
+			__let_go(struck, group)
+
+
+static func __let_go(struck: Map3DPiece, group: Map3DPiece.Group) -> void:
+	var fig := group.figure.figure
+	var throw := fig.thrown
+	throw.over = throw.fall != null
+	fig.thrown = null
+	Map3DBattleGroups.take_out(fig)
+	if throw.fall != null:
+		Map3DBattleFall.end(struck, group)
+	Map3DBattleGroups.rouse(struck)
+
+
+## How much of his way a man thrown has behind him, at `share` of his time in the air: out fast, and slow at the end.
+static func flown(share: float) -> float:
+	return 1.0 - pow(1.0 - share, 4.0)
 
 
 ## He flies out fast and lands slow, off the ground between, leaning the way he is thrown.
 static func __stand(ctx: Map3DContext, cam: Map3DCameraView, child: Map3DPiece, throw: Map3DPiece.Throw, share: float) -> void:
 	var fig := child.figure
-	var out := 1.0 - pow(1.0 - share, 4.0)
+	var out := flown(share)
 	fig.at = Map3DPiece.Stand.new(throw.from.lerp(throw.to, out), lerp_angle(throw.from_yaw, throw.yaw, out))
 	Map3DBattleGroups.seat_thrown(ctx, cam, child, throw.to - throw.from,
 		sin(PI * share) * LookTables.number("map3d_throw_hop_h"), sin(PI * sqrt(share)) * deg_to_rad(LookTables.number("map3d_throw_lean_deg")))

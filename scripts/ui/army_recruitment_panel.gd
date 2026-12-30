@@ -41,13 +41,11 @@ func open() -> void:
 	%Origin.clear()
 	_add(%Origin, "", "rural_population")
 	_add(%Origin, "", "urban_population")
-	var realm := session.kernel.data.resolve_realm("player_realm")
 	for town in session.kernel.muster.towns():
 		_add(%Town, session.kernel.data.burgs[town].label, town)
 	_add(%Target, "", "")
-	for row: Unit in session.kernel.units.of_realm(realm):
-		if row.company == "":
-			_add(%Target, "", row.regiment_code)
+	for row in session.kernel.muster.units_to_fill():
+		_add(%Target, "", row.regiment_code)
 	for arm in session.kernel.data.arm_rules:
 		if session.kernel.data.arm_rules[arm].hire != null:
 			_add(%Arm, "", arm)

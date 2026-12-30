@@ -85,7 +85,7 @@ func test_the_host_is_let_loose_once() -> void:
 func test_only_the_first_muster_waits() -> void:
 	__rise(true)
 	__pass(60)
-	HostMind.edit_of(s, s.revolt.host).think_on(s.absolute_day())
+	s.force.host_to_write(s.revolt.host).think_on(s.absolute_day())
 	assert_eq(EventEffects.apply("revolt_march:nobody waits", s, repo), [] as Array[Effect])
 	__pass(9)
 	assert_true(__gathers())

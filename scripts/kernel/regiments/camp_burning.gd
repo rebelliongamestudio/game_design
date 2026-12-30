@@ -84,10 +84,10 @@ static func terms(repo: DataRepository, state: GameState, code: String, host: St
 ## The news that ends the errand of `code` today, {} while it goes on.
 static func __end_of(repo: DataRepository, state: GameState, code: String, host: String) -> Dictionary:
 	var entry := state.regiments[code]
-	if not state.ai_hosts.has(host) or entry.tie.battle_retreat or entry.tie.captured or not Units.can_fight(repo, state, code):
+	if not state.force.hosts.has(host) or entry.tie.battle_retreat or entry.tie.captured or not Units.can_fight(repo, state, code):
 		return Msg.make(BROKEN_OFF, {"regiment": code,
 			"place": MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, entry.at()))})
-	var camp := HostMind.home_m(repo, state, host)
+	var camp := EnemyHost.home_m(repo, state, host)
 	var reach := int(repo.bal("camp_burn_reach_m"))
 	if not MapCoords.within_m(entry.at(), camp, reach):
 		if entry.order != ArmySystem.ORDER_MARCH and entry.march.departure == null:   # something stopped it short
@@ -131,7 +131,7 @@ static func __say_the_way(card: FactCard, repo: DataRepository, state: GameState
 
 ## The men the crown knows to be about the camp: seen or reported there, as long as such news lasts.
 static func __guard(repo: DataRepository, state: GameState, host: String) -> Dictionary:
-	var camp := HostMind.home_m(repo, state, host)
+	var camp := EnemyHost.home_m(repo, state, host)
 	var reach := int(repo.bal("army_spread_reach_m"))
 	var men := 0
 	var last := -1
@@ -148,7 +148,7 @@ static func __guard(repo: DataRepository, state: GameState, host: String) -> Dic
 
 ## The nearest town that his realm holds, and how far from the camp it lies.
 static func __say_the_town(card: FactCard, repo: DataRepository, state: GameState, host: String) -> void:
-	var camp := HostMind.home_m(repo, state, host)
+	var camp := EnemyHost.home_m(repo, state, host)
 	var realm := repo.resolve_realm("raider_realm")
 	var best := ""
 	for town: String in repo.burgs:

@@ -57,7 +57,7 @@ func test_a_unit_that_left_the_roster_part_way_through_a_day_is_no_unit() -> voi
 	var land := Play.land_regiments(repo)
 	var own := String(land[0])
 	var foe: String = state.foes.keys()[0]
-	var at := HostMind.home_m(repo, state, state.foes[foe].host)
+	var at := EnemyHost.home_m(repo, state, state.foes[foe].host)
 	Play.place(repo, state, own, at, ArmySystem.ORDER_STANDBY)
 	Play.place(repo, state, String(land[1]), at, ArmySystem.ORDER_STANDBY)
 	Play.place(repo, state, foe, at, ArmySystem.ORDER_STANDBY)

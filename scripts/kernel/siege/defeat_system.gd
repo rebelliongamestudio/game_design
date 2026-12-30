@@ -80,7 +80,7 @@ static func _morale(repo: DataRepository, state: GameState, town: String, host_c
 	if lose <= 0.0:
 		return 0
 	var out := WorldLedger.apply(repo, state, path, -lose,
-		Msg.make(MissiveLog.told_of(state, host_code, "world.reason.town_lost_morale"), {"points": _points(lose), "town": town}), SOURCE)
+		Msg.make(EnemyHost.told_of(state, host_code, "world.reason.town_lost_morale"), {"points": _points(lose), "town": town}), SOURCE)
 	return roundi(-out.delta)
 
 
@@ -104,7 +104,7 @@ static func _council(repo: DataRepository, state: GameState, town: String, host_
 		if delta == 0:
 			continue
 		var axis := OpinionDrift.dominant_axis(sig, c.ideology) if not sig.is_empty() else "realm"
-		var reason := Msg.make(MissiveLog.told_of(state, host_code, "opinion.reason.town_lost"), {"town": town, "stance": "opposes", "axis": axis})
+		var reason := Msg.make(EnemyHost.told_of(state, host_code, "opinion.reason.town_lost"), {"town": town, "stance": "opposes", "axis": axis})
 		Character.edit_of(state, id).change_opinion(delta, reason, state.tick)
 		out.append(Change.OfOpinion.new(id, delta, reason))
 	return out

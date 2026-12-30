@@ -49,7 +49,7 @@ func __reign(act_one: String, brother: String, valley: String, west: String, nor
 	for ending: Array in [["half_brother", brother.get_slice("|", 0)], ["hungry_crowd", valley], ["spears", west.get_slice("|", 0)]]:
 		one.court.story(ending[0]).end(ending[1], 30, Msg.make("ui.close"))
 		one.court.story(ending[0]).tell(31)
-	var host: String = HostMind.hosts_in(data, one, "main|reserve")[0]
+	var host: String = EnemyHost.hosts_in(data, one, "main|reserve")[0]
 	match west.get_slice("|", 1):
 		"held":
 			var town: String = data.burgs.keys()[0]
@@ -57,7 +57,7 @@ func __reign(act_one: String, brother: String, valley: String, west: String, nor
 		"fell":
 			one.town_losses.append(TownTake.Loss.lost("a_town", host, one.absolute_day()))
 		"fought":
-			HostMind.edit_of(one, host).came(one.absolute_day())
+			one.enemy.mind_to_write(host).came(one.absolute_day())
 	return one
 
 

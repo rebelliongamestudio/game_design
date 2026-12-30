@@ -406,9 +406,11 @@ func has_model() -> bool:
 
 
 ## A typed order: ONE model call (invariant 8). The words heard and the
-## model's answer go to the kernel as commands (`hear`, `apply_order`).
+## model's answer go to the kernel as commands (`hear`, `apply_order`), sent like any other write: the model is
+## asked once the words have been heard, for the prompt tells it what those who listen remember.
 ## `speaker_hint`: the character the player faces; `audience`: everyone the
-## words reach (empty: whoever is at the player's location). `cb` gets an OrderReply.
+## words reach (empty: whoever is at the player's location). `cb` gets an OrderReply, from the pump that brings the
+## kernel's answer and before the `revision` handlers hear of it.
 func submit_free_text(text: String, cb: Callable, speaker_hint: String = "",
 		audience: Array = []) -> void:
 	if __prompts_tick != kernel.time.tick():
@@ -418,25 +420,31 @@ func submit_free_text(text: String, cb: Callable, speaker_hint: String = "",
 		cb.call(OrderReply.none(Msg.make("ui.court.prompt_cap")))
 		return
 	__prompts_this_tick += 1
+	# who hears it, who answers and which event waits are those of the moment he spoke
 	var heard_by := kernel.people.listeners(audience)
-	run(&"hear", ["you", text, heard_by])
 	# One call, two parts: the kernel picks who answers
 	# BEFORE the call so the model speaks in one persona.
 	var speaker := kernel.people.speaker_for(text, speaker_hint, heard_by)
 	var event_id := kernel.court.event_waiting()
-	__voice.voicer().order(text, speaker, kernel,
-		func(answer: CourtAnswer) -> void:
-			if not Msg.is_ok(answer.error):
-				cb.call(OrderReply.none(answer.error))
-				return
-			var result := OrderReply.new()
+	send(&"hear", ["you", text, heard_by], func(_written: bool) -> void:
+		__voice.voicer().order(text, speaker, kernel, func(answer: CourtAnswer) -> void:
 			answer.event_id = event_id
-			result.done = run(&"apply_order", [answer])
-			if kernel.people.addressed_absent(answer.addressed, heard_by):
-				# The player named someone who is NOT here:
-				# the herald's note replaces the model's voice.
-				result.said = CourtWords.nobody_here(kernel)
-			elif answer.narrative != "":
-				run(&"hear", [speaker, answer.narrative, heard_by])
-				result.said = CourtWords.said_by(kernel, speaker, answer.narrative)
-			cb.call(result))
+			__apply(answer, speaker, heard_by, cb)))
+
+
+## The model's `answer` to a typed order goes to the kernel; `cb` gets what came of it, and who said what.
+func __apply(answer: CourtAnswer, speaker: String, heard_by: Array[String], cb: Callable) -> void:
+	if not Msg.is_ok(answer.error):
+		cb.call(OrderReply.none(answer.error))
+		return
+	send(&"apply_order", [answer], func(done: OrderPipeline.Done) -> void:
+		var result := OrderReply.new()
+		result.done = done
+		if kernel.people.addressed_absent(answer.addressed, heard_by):
+			# The player named someone who is NOT here:
+			# the herald's note replaces the model's voice.
+			result.said = CourtWords.nobody_here(kernel)
+		elif answer.narrative != "":
+			send(&"hear", [speaker, answer.narrative, heard_by])
+			result.said = CourtWords.said_by(kernel, speaker, answer.narrative)
+		cb.call(result))

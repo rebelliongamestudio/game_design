@@ -84,6 +84,8 @@ static func __read_actions(answer: CourtAnswer, raw: Variant, data: DataReposito
 		var params: Variant = entry.get("params", {})
 		if not params is Dictionary:
 			return "params must be an object"
+		if not entry.get("target", "") is String:
+			return "target must be a string"
 		if code != "EVENT_CHOICE" and not data.actions.has(code):
 			return "unknown action: " + code
 		answer.actions.append(ActionRequest.make(code, params, String(entry.get("target", ""))))

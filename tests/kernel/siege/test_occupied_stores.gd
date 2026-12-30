@@ -41,11 +41,11 @@ func _before_the_fall() -> GameState:
 		if c != garrison and crown_unit == "" and ArmySystem.fit_count(repo, s, c) > 0:
 			crown_unit = c
 	Play.place(repo, s, garrison, at, ArmySystem.ORDER_GARRISON)
-	for c: String in HostMind.regiments_of(s, main):
+	for c: String in EnemyHost.regiments_of(s, main):
 		Play.place(repo, s, c, at, ArmySystem.ORDER_GARRISON)
-	var mind: HostMind = s.ai_hosts[main]
-	HostIntent.turn(repo, s, main, HostMind.MODE_SIEGE, "test")
-	mind.aim(HostMind.KIND_TOWN, town)
+	var record: EnemyHost = s.force.hosts[main]
+	HostIntent.turn(repo, s, main, EnemyHost.MODE_SIEGE, "test")
+	record.aim(EnemyHost.KIND_TOWN, town)
 	EnemyHostMarch.ensure_deployments(repo, s)
 	before = {}
 	for cell: int in SiegeSystem.taken_cells(repo, s, town):

@@ -15,7 +15,7 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 3)
 	s.foes.clear()
-	s.ai_hosts.clear()
+	SuiteData.clear_hosts(s)
 	s.day = 1
 	var land: Array[String] = []
 	for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), s):

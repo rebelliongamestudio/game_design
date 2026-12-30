@@ -33,7 +33,7 @@ func _march_fixture(repo: DataRepository) -> Dictionary:
 	state.tick = 1
 	state.day = 10
 	state.foes.clear()
-	state.ai_hosts.clear()
+	SuiteData.clear_hosts(state)
 	for arm in repo.arm_rules:
 		repo.arm_rules[arm].km_per_day = 1
 	for ground: String in repo.army_ground_speed:

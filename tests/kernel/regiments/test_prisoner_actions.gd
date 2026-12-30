@@ -1,5 +1,18 @@
 extends "res://tests/kernel/prisoner_actions_fixture.gd"
 
+const OddParams := preload("res://tests/odd_params.gd")
+
+
+## Whatever stands where a sound proposal has something else, it is answered in words.
+func test_a_proposal_with_one_odd_thing_in_it_answers_in_words() -> void:
+	state.metrics.treasury = 10
+	var system := ActionSystem.new(repo)
+	for proposal: Dictionary in [_proposal(), _release()]:
+		assert_eq(system.validate(ActionRequest.make("PRISONER_PROPOSE", proposal), state), Msg.ok())
+		for params in OddParams.each_odd(proposal):
+			if not Msg.is_message(system.validate(ActionRequest.make("PRISONER_PROPOSE", params), state)):
+				fail_test(str(params))
+
 func test_action_release_charges_once_and_replays_after_json() -> void:
 	state.metrics.treasury = 10
 	var proposal := _release()

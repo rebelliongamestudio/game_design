@@ -14,7 +14,7 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 3)
 	s.foes.clear()
-	s.ai_hosts.clear()
+	SuiteData.clear_hosts(s)
 	s.day = 1
 	for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), s):
 		if not r.is_naval and Regiment.militia_town_of(s, r.regiment_code) == "":

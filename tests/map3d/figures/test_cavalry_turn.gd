@@ -131,7 +131,7 @@ func test_a_prepared_turn_refuses_another_turn_and_a_bad_request() -> void:
 	var turn: Horse.Turn = Horse.prepared(_player, _sk, bound, 90000000)
 	var op := turn.op.at(0.0)
 	op.turn_degrees = 45.0
-	assert_false(Horse._Pivot.sample_prepared(turn.kernel, _march, op).ok, "another turn's operation")
+	assert_false(Horse.Pivot.sample_prepared(turn.kernel, _march, op).ok, "another turn's operation")
 	assert_false(Horse.solve(_player, _sk, "PIVOT_RIGHT", 90000000, 1.5, PLAN).ok, "phase out of range")
 
 

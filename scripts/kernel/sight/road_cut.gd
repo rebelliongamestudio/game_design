@@ -103,7 +103,7 @@ func who(state: GameState) -> Dictionary:
 		if one.town != "":
 			return Msg.make("card.supply.cutter.garrison", {"town": one.town})
 		if one.host != "":
-			return Msg.make(MissiveLog.told_of(state, one.host, "sighting.host"))
+			return Msg.make(EnemyHost.told_of(state, one.host, "sighting.host"))
 		return Msg.make("words.regiment", {"regiment": one.regiment})))
 
 

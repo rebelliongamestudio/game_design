@@ -10,9 +10,11 @@ class Model:
 
 	var answers := true
 	var raw := ""
+	var asked: Array[String] = []
 
 
-	func request_completion(_system: String, _user: String, _model: String, _json: bool) -> void:
+	func request_completion(system: String, _user: String, _model: String, _json: bool) -> void:
+		asked.append(system)
 		completed.emit(answers, raw)
 
 
@@ -90,3 +92,31 @@ func test_without_a_model_there_is_no_line_to_write_on() -> void:
 		screen.detail_panel().show_target(MapTarget.burg(session.kernel.data.capital_of(session.kernel.data.resolve_realm("player_realm")).code))
 		assert_false(screen.detail_panel().ask_button().visible, scene)
 		screen.queue_free()
+
+
+# --- With the game's own timing ----------------------------------------------------
+
+## Every write waits for the frame's pump, and a day of the clock may run between them.
+func test_his_words_and_the_answer_reach_the_kernel_on_the_frames_that_follow() -> void:
+	model.raw = JSON.stringify({"narrative": "It shall be so.", "impacts": {}})
+	session.pump_on_send = false
+	var order: Array[String] = []
+	var heard := EventTally.new(session).watch(&"revision", false)
+	var got: Array[Session.OrderReply] = []
+	session.submit_free_text("Hold the bridge.", func(reply: Session.OrderReply) -> void:
+		got.append(reply)
+		order.append("told %d" % heard.count(&"revision")))
+	assert_eq(model.asked.size(), 0, "the kernel has not heard him yet")
+	session.pump()
+	assert_eq(model.asked.size(), 1)
+	var last := session.kernel.state.people.agent_memory
+	assert_true(last.keys().any(func(id: String) -> bool: return session.kernel.people.memory_of(id).contains("Hold the bridge.")), "who listens remembers")
+	assert_eq(got.size(), 0, "nor the answer")
+	session.run(&"advance_day", [1])
+	assert_eq(got.size(), 1, "the clock's own pump brings it")
+	assert_eq(got[0].said.text, "It shall be so.")
+	assert_not_null(got[0].done)
+	assert_eq(order, ["told 1"], "told before the screens draw again")
+	session.pump()
+	assert_true(last.keys().any(func(id: String) -> bool: return session.kernel.people.memory_of(id).contains("It shall be so.")), "and what was answered is remembered")
+	session.pump_on_send = true

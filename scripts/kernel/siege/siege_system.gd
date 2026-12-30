@@ -45,9 +45,9 @@ static func assault_armed(state: GameState, host: String) -> bool:
 ## and its manors around it are no target while the occupier holds them).
 static func target_held(repo: DataRepository, state: GameState, kind: String, id: String) -> bool:
 	var player := repo.resolve_realm("player_realm")
-	if kind == HostMind.KIND_TOWN:
+	if kind == EnemyHost.KIND_TOWN:
 		return repo.burgs.has(id) and MapOwnership.town_holder(repo, state, id) == player
-	if kind == HostMind.KIND_RELIEF:
+	if kind == EnemyHost.KIND_RELIEF:
 		var rec := Siege.at_town(state, id)
 		return rec != null and rec.attacker == player and record_active(repo, state, Siege.of_town(state, id))
 	var cell := int(id)
@@ -202,12 +202,12 @@ static func crown_sieges(repo: DataRepository, state: GameState, battle_events: 
 ## beat; once per loss). Returns the siege_fallen event; `events` gets the
 ## defeat's (defeat_town_lost). Every host's change of mode is told by itself (HostIntent).
 static func capture(repo: DataRepository, state: GameState, host_code: String, events: Array[WarNews] = [], stormed := false) -> SiegeNews.Fall:
-	if not state.ai_hosts.has(host_code):
+	if not state.force.hosts.has(host_code):
 		return null
-	var mind := HostMind.of(state, host_code)
-	var town := mind.target_id
-	if not SiegeGround.active(repo, state, host_code) or mind.target_kind != HostMind.KIND_TOWN \
-			or not target_held(repo, state, HostMind.KIND_TOWN, town):
+	var record := EnemyHost.of(state, host_code)
+	var town := record.target_id
+	if not SiegeGround.active(repo, state, host_code) or record.target_kind != EnemyHost.KIND_TOWN \
+			or not target_held(repo, state, EnemyHost.KIND_TOWN, town):
 		return null
 	if garrison_fit(repo, state, town) == 0 and not stormed and not _at_gate(repo, state, town, SiegeGround.besiegers(repo, state, town)):
 		return null
@@ -243,7 +243,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 			BattleRetreat.call_off(state, bt.id, repo, winner)
 	var garrison := ArmyGround.defenders_of(repo, state, town)
 	# the town's month, read before its manors move (the sack's measure)
-	var month := ManorBars.month_of(repo, state, MapManors.target_cell(repo, HostMind.KIND_TOWN, town)) \
+	var month := ManorBars.month_of(repo, state, MapManors.target_cell(repo, EnemyHost.KIND_TOWN, town)) \
 		if attacker == player and (terms == null or not terms.spared) else 0
 	var held: Occupation = state.land.occupation_of(town)
 	var won_back := held != null and held.occupier == defender and held.from == attacker
@@ -252,7 +252,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 	if attacker == player and state.land.occupation_of(town) != null and state.land.occupation_of(town).occupier == player:
 		# a fresh occupation of a foreign town (a retake ends the occupation instead)
 		gains = occupation_gains(repo, state, town, defender, units, month)
-	var at := MapManors.target_point_m(repo, HostMind.KIND_TOWN, town)
+	var at := MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, town)
 	var out := 0
 	for p: String in garrison:
 		# a militia marches nowhere: it stands down once the record is gone
@@ -263,12 +263,12 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 				BattleRetreat.march_out(repo, state, p, at)
 			out += 1
 	if defender != player:
-		for x: String in HostMind.host_codes(state):
-			var mind := HostMind.of(state, x)
-			if mind.mode == HostMind.MODE_HOLD and mind.target_id == town:
-				BattleRetreat.send_host_home(repo, state, x, HostMind.MODE_RETREAT, "the town was taken back")
+		for x: String in EnemyHost.host_codes(state):
+			var record := EnemyHost.of(state, x)
+			if record.mode == EnemyHost.MODE_HOLD and record.target_id == town:
+				BattleRetreat.send_host_home(repo, state, x, EnemyHost.MODE_RETREAT, "the town was taken back")
 	for h: String in hosts:
-		HostIntent.turn(repo, state, h, HostMind.MODE_HOLD, "took " + label)
+		HostIntent.turn(repo, state, h, EnemyHost.MODE_HOLD, "took " + label)
 		Siege.drop(state, h)
 	if attacker == player and state.sieges.has(id):
 		CampSystem.siege_over(repo, state, state.sieges[id].units)
@@ -409,13 +409,13 @@ static func _give_back(repo: DataRepository, state: GameState, town: String, rea
 ## and its province's manors whose centre lies within siege_capture_radius_km
 ## of the town's point, excluding other towns' own manors, in cell order.
 static func taken_cells(repo: DataRepository, state: GameState, town: String) -> Array:
-	var at := MapManors.target_point_m(repo, HostMind.KIND_TOWN, town)
+	var at := MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, town)
 	var r := int(round(repo.bal("siege_capture_radius_km") * 1000.0))
-	var own := MapManors.target_cell(repo, HostMind.KIND_TOWN, town)
+	var own := MapManors.target_cell(repo, EnemyHost.KIND_TOWN, town)
 	var other_towns := {}
 	for other: String in repo.burgs:
 		if other != town:
-			other_towns[MapManors.target_cell(repo, HostMind.KIND_TOWN, other)] = true
+			other_towns[MapManors.target_cell(repo, EnemyHost.KIND_TOWN, other)] = true
 	var out: Array = []
 	for cell: int in state.land.manors_of(state.land.province_of_town(town)):
 		var m := MapCoords.pack_to_metres(repo, MapCoords.cell_center(repo, repo.cells[cell]))
@@ -431,8 +431,8 @@ static func taken_cells(repo: DataRepository, state: GameState, town: String) ->
 
 ## A host in words for a reason, a message: "<raider realm>'s <role> host", or the rebels' host.
 static func host_label(repo: DataRepository, state: GameState, host_code: String) -> Dictionary:
-	var role := HostMind.role_of(repo, state, host_code)
-	return Msg.make(MissiveLog.told_of(state, host_code, "siege.host"), {"role": role if role != "" else host_code})
+	var role := EnemyHost.role_of(repo, state, host_code)
+	return Msg.make(EnemyHost.told_of(state, host_code, "siege.host"), {"role": role if role != "" else host_code})
 
 
 ## --- inside ------------------------------------------------------------------
@@ -448,8 +448,8 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 	var crown := lead == ""
 	var k := OURS if crown else "siege_"
 	var rec: Siege = state.sieges.get(id)
-	var mind: HostMind = null if crown else state.ai_hosts[lead]
-	var town: String = rec.town if crown else mind.target_id
+	var record: EnemyHost = null if crown else state.force.hosts[lead]
+	var town: String = rec.town if crown else record.target_id
 	var hosts: Array = [] if crown else SiegeGround.besiegers(repo, state, town)
 	if not crown and hosts.is_empty():
 		hosts = [lead]
@@ -459,13 +459,13 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 		if MapOwnership.town_holder(repo, state, town) != rec.defender:
 			_crown_lifted(repo, state, id, "lost", events)
 			return []
-	elif mind.target_kind != HostMind.KIND_TOWN \
-			or not target_held(repo, state, HostMind.KIND_TOWN, town):
+	elif record.target_kind != EnemyHost.KIND_TOWN \
+			or not target_held(repo, state, EnemyHost.KIND_TOWN, town):
 		# the town is no longer the crown's (it rose with the rebels, say): nothing to besiege, nothing to
 		# take; each host looks for another tomorrow (EnemyAi.think)
 		for x: String in hosts:
-			HostIntent.turn(repo, state, x, HostMind.MODE_ADVANCE, "the town is no longer the enemy's to take")
-			HostMind.edit_of(state, x).choose_again()
+			HostIntent.turn(repo, state, x, EnemyHost.MODE_ADVANCE, "the town is no longer the enemy's to take")
+			state.force.host_to_write(x).choose_again()
 		lifted(repo, state, lead, "lost", events)
 		for x: String in hosts:
 			Siege.drop(state, x)
@@ -622,7 +622,7 @@ static func _fall(repo: DataRepository, state: GameState, lead: String, id: Stri
 		ev = _take(repo, state, rec.town, rec.attacker, rec.defender, side_label(repo, state, id), "", [],
 			rec.units.duplicate(), events)
 	elif yielded:
-		var town: String = state.ai_hosts[lead].target_id
+		var town: String = state.force.hosts[lead].target_id
 		ev = _take(repo, state, town, kingdom_of(repo, state, lead), repo.resolve_realm("player_realm"),
 			host_label(repo, state, lead), lead, SiegeGround.besiegers(repo, state, town), [], events)
 	else:
@@ -656,7 +656,7 @@ static func holders_of(repo: DataRepository, state: GameState, town: String) -> 
 ## <the crown's army> left <town>"), told once as siege_ours_liberated.
 static func _crown_hold_day(repo: DataRepository, state: GameState, town: String, events: Array[WarNews]) -> void:
 	var occ: Occupation = state.land.occupation_of(town)
-	var cell := MapManors.target_cell(repo, HostMind.KIND_TOWN, town)
+	var cell := MapManors.target_cell(repo, EnemyHost.KIND_TOWN, town)
 	var why := ""
 	if cell >= 0 and occ.took_cell(cell) and MapManors.owner_of(repo, state, cell) != occ.house:
 		why = "the town was taken back"
@@ -695,7 +695,7 @@ static func lifted(repo: DataRepository, state: GameState, h: String, why: Strin
 	var rec := Siege.of_host(state, h)
 	var town := rec.town if rec != null else ""
 	if town == "":
-		town = state.ai_hosts[h].target_id
+		town = state.force.hosts[h].target_id
 	Siege.drop(state, h)
 	if town == "" or SiegeGround.besieged(repo, state, town):
 		return
@@ -787,7 +787,7 @@ static func _of_side(state: GameState, code: String, hosts: Array, units: Array)
 ## The kingdom a host fights for: its first foe's pack kingdom_code, else the
 ## raider realm's.
 static func kingdom_of(repo: DataRepository, state: GameState, host_code: String) -> String:
-	for c: String in HostMind.regiments_of(state, host_code):
+	for c: String in EnemyHost.regiments_of(state, host_code):
 		var k := Units.realm_of(repo, c, state)
 		if k != "" and repo.kingdoms.has(k):
 			return k

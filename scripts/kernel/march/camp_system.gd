@@ -151,7 +151,7 @@ static func siege_over(repo: DataRepository, state: GameState, codes: Array[Stri
 static func __is_of_siege(repo: DataRepository, state: GameState, code: String, camp: Regiment.Camp) -> bool:
 	var town := SiegeGround.investing(state, code)
 	return town != "" and camp.site != null and MapCoords.within_m(camp.site.at(),
-		MapManors.target_point_m(repo, HostMind.KIND_TOWN, town), SiegeGround.reach_m(repo, town))
+		MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, town), SiegeGround.reach_m(repo, town))
 
 
 static func __strike(camp: Regiment.Camp, day: int, today_is_over: bool) -> void:

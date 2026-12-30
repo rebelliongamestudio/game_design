@@ -5,11 +5,11 @@ extends RefCounted
 
 
 static func active(repo: DataRepository, state: GameState, host: String) -> bool:
-	var mind := HostMind.of(state, host)
-	if mind == null or mind.mode != HostMind.MODE_SIEGE or mind.deployment == null or not mind.deployment.complete:
+	var record := EnemyHost.of(state, host)
+	if record == null or record.mode != EnemyHost.MODE_SIEGE or record.deployment == null or not record.deployment.complete:
 		return false
-	var town := mind.target_id
-	if mind.target_kind != HostMind.KIND_TOWN or town.is_empty():
+	var town := record.target_id
+	if record.target_kind != EnemyHost.KIND_TOWN or town.is_empty():
 		return false
 	for c: String in ArmySystem.live_regiments(repo, state, host):
 		if deployed_at(repo, state, c, town):
@@ -19,7 +19,7 @@ static func active(repo: DataRepository, state: GameState, host: String) -> bool
 
 ## True while any host sits in SIEGE before `town`.
 static func besieged(repo: DataRepository, state: GameState, town: String) -> bool:
-	for h: Variant in state.ai_hosts:
+	for h: Variant in state.force.hosts:
 		if __sits_before(repo, state, String(h), town):
 			return true
 	return false
@@ -28,7 +28,7 @@ static func besieged(repo: DataRepository, state: GameState, town: String) -> bo
 ## The hosts in SIEGE before `town`, in code order.
 static func besiegers(repo: DataRepository, state: GameState, town: String) -> Array:
 	var out: Array = []
-	for h: String in HostMind.host_codes(state):
+	for h: String in EnemyHost.host_codes(state):
 		if __sits_before(repo, state, String(h), town):
 			out.append(h)
 	return out
@@ -39,13 +39,13 @@ static func besiegers(repo: DataRepository, state: GameState, town: String) -> A
 static func lead_of(repo: DataRepository, state: GameState, town: String) -> String:
 	var hosts := besiegers(repo, state, town)
 	for h: String in hosts:
-		if HostMind.role_of(repo, state, h) != RaidHost.ROLE_RESERVE:
+		if EnemyHost.role_of(repo, state, h) != RaidHost.ROLE_RESERVE:
 			return h
 	return "" if hosts.is_empty() else String(hosts[0])
 
 
 static func __sits_before(repo: DataRepository, state: GameState, host: String, town: String) -> bool:
-	return state.ai_hosts[host].target_id == town and active(repo, state, host)
+	return state.force.hosts[host].target_id == town and active(repo, state, host)
 
 
 ## The crown's record a unit of the crown's besieges in, null for none. Read only.
@@ -78,7 +78,7 @@ static func reach_m(repo: DataRepository, town: String) -> int:
 static func at_town(repo: DataRepository, state: GameState, code: String, town: String) -> bool:
 	if Units.record(state, code) == null:
 		return false
-	return MapCoords.within_m(Units.at_m(repo, state, code), MapManors.target_point_m(repo, HostMind.KIND_TOWN, town), reach_m(repo, town))
+	return MapCoords.within_m(Units.at_m(repo, state, code), MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, town), reach_m(repo, town))
 
 
 ## Whether the column stands at any town of the map (at_town). A town farther off

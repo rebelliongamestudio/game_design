@@ -1,8 +1,8 @@
 class_name DevOrders
 extends RefCounted
 ## What DEV MODE may do to a reign beside showing it, and all of it: run on to a month, give the
-## treasury gold, open a story event. Each is a command of the kernel (`dev_run_on`, `dev_gold`,
-## `dev_event`), refused while DEV MODE is off, so the save made afterwards is of a reign that was
+## treasury gold, open a story event, set a number (DevNumbers). Each is a command of the kernel (`dev_run_on`,
+## `dev_gold`, `dev_event`, `dev_set`), refused while DEV MODE is off, so the save made afterwards is of a reign that was
 ## played. They are no action codes: no minister proposes one and the model never sees them.
 
 ## The months ahead that may be run on to: past the last of the prologue's.
@@ -34,6 +34,12 @@ static func give_gold(state: GameState, gold: int) -> Dictionary:
 		return Msg.make("order.refused.bad_gold_amount")
 	Purses.move(state, "treasury", float(gold), Msg.make("dev.reason.gold"))
 	return Msg.ok()
+
+
+## Sets the number at `path` (DevNumbers) to `value`.
+static func set_number(repo: DataRepository, state: GameState, path: String, value: Variant) -> Dictionary:
+	var refused := refusal(state)
+	return DevNumbers.set_to(repo, state, path, value) if Msg.is_ok(refused) else refused
 
 
 ## Opens the event `id` whatever its month and its trigger.

@@ -12,8 +12,8 @@ var arm := ""
 ## The painted piece it is drawn with (Units.piece_of), and the figure when not its piece's; "" for none.
 var piece := ""
 var figure := ""
-## The company for hire it is; "" for every other unit.
-var company := ""
+## The name of the colours it wears, "" for its realm's (ServiceTerms.colours).
+var colours := ""
 var is_naval := false
 var is_royal := false
 
@@ -26,7 +26,7 @@ static func of(repo: DataRepository, unit: Unit) -> UnitSign:
 	out.piece = Units.piece_of(repo, unit)
 	out.arm = "fleet" if unit.is_naval else unit.organization_arm if unit.organization_arm != "" else Units.arm_of(repo, unit)
 	out.figure = unit.figure
-	out.company = unit.company
+	out.colours = ServiceTerms.of_unit(repo, unit).colours()
 	out.is_naval = unit.is_naval
 	out.is_royal = unit.is_royal
 	return out

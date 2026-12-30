@@ -10,7 +10,7 @@ func proposal_id() -> Variant:
 
 
 func not_his() -> Dictionary:
-	if params.get("parties") is Dictionary and params.parties.get("proposer") == data.resolve_realm("player_realm"):
+	if params.get("parties") is Dictionary and str(params.parties.get("proposer", "")) == data.resolve_realm("player_realm"):
 		return Msg.ok()
 	return Msg.make("order.refused.prisoner_not_proposer")
 

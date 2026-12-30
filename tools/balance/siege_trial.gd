@@ -430,9 +430,9 @@ func __count_fights(fights: Array) -> void:
 		var winner := record.outcome.winner if record.outcome != null else ""
 		var end := "drawn" if winner == "" else "won" if winner == side else "lost"
 		var hosts := {}
-		for host: String in __state().ai_hosts:
-			if HostMind.regiments_of(__state(), host).any(func(code: String) -> bool: return code in foes):
-				hosts[HostMind.role_of(__repo, __state(), host)] = true
+		for host: String in __state().force.hosts:
+			if EnemyHost.regiments_of(__state(), host).any(func(code: String) -> bool: return code in foes):
+				hosts[EnemyHost.role_of(__repo, __state(), host)] = true
 		(__out["fights"] as Array).append("%s %s day %d, %d rounds, dead %d to %d, against %s" % [where, end, int(__out["days"]), record.rounds,
 			record.personnel.side(side).dead, record.personnel.side(other).dead, "a host: " + ",".join(hosts.keys()) if not hosts.is_empty() else "a garrison"])
 		if where == "field" and not hosts.is_empty() and int(__out["relief"]) != NEVER and int(__out["relief_met"]) == NEVER:
@@ -444,11 +444,11 @@ func __count_fights(fights: Array) -> void:
 func __look_for_relief() -> void:
 	if int(__out["relief"]) != NEVER:
 		return
-	for host: String in __state().ai_hosts:
-		var mind := __state().ai_hosts[host]
-		if mind.target_kind == HostMind.KIND_RELIEF and mind.target_id == __town and mind.mode in HostMind.TARGETING:
+	for host: String in __state().force.hosts:
+		var record := __state().force.hosts[host]
+		if record.target_kind == EnemyHost.KIND_RELIEF and record.target_id == __town and record.mode in EnemyHost.TARGETING:
 			__out["relief"] = int(__out["days"])
-			__out["relief_by"] = HostMind.role_of(__repo, __state(), host)
+			__out["relief_by"] = EnemyHost.role_of(__repo, __state(), host)
 
 
 ## The besieging regiments that have nothing to eat today, and who cuts the lines of the army.
@@ -525,7 +525,7 @@ func __who_cuts(cut: Dictionary) -> String:
 	__cutter = best
 	var foe := Units.record(state, best)
 	if foe != null and foe.host != "":
-		return "a host: %s" % HostMind.role_of(__repo, state, foe.host)
+		return "a host: %s" % EnemyHost.role_of(__repo, state, foe.host)
 	return "the town besieged" if best in ArmyGround.defenders_of(__repo, state, __town) else "a garrison elsewhere"
 
 

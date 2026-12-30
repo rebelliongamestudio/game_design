@@ -28,7 +28,7 @@ static func __told(state: GameState, wave: String) -> bool:
 
 static func __wave_of(repo: DataRepository, state: GameState, foe: String) -> String:
 	for wave: String in WAVES:
-		if state.foes[foe].host in HostMind.hosts_in(repo, state, WAVES[wave]):
+		if state.foes[foe].host in EnemyHost.hosts_in(repo, state, WAVES[wave]):
 			return wave
 	return ""
 

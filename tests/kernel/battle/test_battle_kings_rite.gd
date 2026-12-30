@@ -15,7 +15,7 @@ func _field() -> Dictionary:
 	var s: GameState = f.state
 	for code: String in f.battle.att.units:
 		Regiment.edit_of(s, code).host = HOST
-	s.ai_hosts[HOST] = HostMind.from_dict({})
+	EnemyAi.raise(s, HOST, EnemyHost.from_dict({}))
 	f["men"] = BattleParley.champions(f.repo, s, f.battle, "def")
 	f["commander"] = BattleEnvoys.speaker(f.repo, s, f.battle, "def")
 	f["other"] = f.men[1] if f.men[0] == f.commander else f.men[0]
@@ -78,7 +78,7 @@ func test_it_stands_alone_where_neither_side_has_a_man_to_send() -> void:
 	assert_eq([asked.status, asked.decision.get("step"), asked.decision.get("choices")], ["blocked", "rite", ["pray", "banner", "strike", "pass"]])
 	assert_eq(BattleParley.choose(f.repo, f.state, String(asked.decision["token"]), "pass").status, "accepted")
 	assert_eq(BattleParley.offer(f.repo, f.state, f.battle.id).status, "none")
-	assert_eq(int(f.state.ai_hosts[HOST].parley_after_day), -1, "nobody talked with the host")
+	assert_eq(int(f.state.force.hosts[HOST].parley_after_day), -1, "nobody talked with the host")
 
 
 func test_passing_it_over_changes_nothing() -> void:
@@ -244,7 +244,7 @@ func test_a_strike_finds_the_enemy_unready_and_costs_the_kings_honour() -> void:
 	assert_eq(_permille(f, String(f.battle.att.units[0])), [800])
 	assert_eq(BattleOrders.kind(f.battle, "def"), "attack")
 	assert_true(BattleKingsRite.struck(f.state, f.battle))
-	f.state.ai_hosts[HOST].hold_talks_until(f.state.absolute_day() + 10)
+	f.state.force.hosts[HOST].hold_talks_until(f.state.absolute_day() + 10)
 	f.state.day += 20
 	assert_true(BattleParley.in_cooldown(f.state, f.battle, "att"), "that host never talks again")
 	assert_false(BattleKingsRite.struck(f.state, f.battle))
@@ -270,7 +270,7 @@ func test_a_struck_host_fights_the_first_round() -> void:
 		var foe := String(s.foes.keys()[0])
 		var host := Play.host(repo, RaidHost.ROLE_RAIDER)
 		Regiment.edit_of(s, foe).host = host
-		s.ai_hosts[host] = HostMind.from_dict({"mode": HostMind.MODE_ADVANCE, "target_kind": "", "target_id": "", "think_day": 0, "plunder": 0})
+		EnemyAi.raise(s, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_ADVANCE, "target_kind": "", "target_id": "", "think_day": 0, "plunder": 0}))
 		var engine := TickEngine.new(repo)
 		var told: Array = []
 		var asked := false

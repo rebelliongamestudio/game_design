@@ -2,20 +2,20 @@ class_name WallMending
 extends RefCounted
 ## How a town's battered works are mended once the siege is over (GAME_RULES.md, "Mending the walls").
 ##
-## The end of a siege leaves its walls' state with the town (GameState.wall_damage, WallDamage.leave), and the townsmen mend it at
+## The end of a siege leaves its walls' state with the town (Town.damage, WallDamage.leave), and the townsmen mend it at
 ## no cost, whoever holds the town. A breached wall is mended from the ground up. No work is done under
 ## siege: a new siege begins with the works as they stand (SiegeOpening), and its defenders mend them (SiegeTactics).
 
 
 ## One day's work on every damaged wall that nobody besieges.
 static func work_day(repo: DataRepository, state: GameState) -> void:
-	for town: String in state.wall_damage.map(func(damage: WallDamage) -> String: return damage.town):
+	for town in state.land.battered_towns():
 		if Siege.at_town(state, town) != null:
 			continue
-		var damage := WallDamage.edit_of(state, town)
+		var damage := state.land.damage_to_write(town)
 		damage.work(__days(repo), __closes(repo))
 		if damage.integrity >= 1000:
-			WallDamage.forget(state, town)
+			state.land.mend(town)
 
 
 ## The days until the walls of `damage` are whole.
@@ -31,9 +31,9 @@ static func days_open(repo: DataRepository, damage: WallDamage) -> int:
 ## The towns whose walls stand breached with nobody before them, in code order.
 static func breached(state: GameState) -> Array[String]:
 	var out: Array[String] = []
-	for damage in state.wall_damage:
-		if damage.breach and Siege.at_town(state, damage.town) == null:
-			out.append(damage.town)
+	for town in state.land.battered_towns():
+		if state.land.town(town).damage.breach and Siege.at_town(state, town) == null:
+			out.append(town)
 	out.sort()
 	return out
 

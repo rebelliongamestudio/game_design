@@ -1,14 +1,14 @@
 class_name RaidHost
 extends RefCounted
 ## A host that makes war on the crown: a row of the pack's military/raid_hosts.csv, which the raider
-## realm raises, or the rebels', made from GameState.revolt (HostMind.row_of).
+## realm raises, or the rebels', made from GameState.revolt (EnemyHost.row_of).
 
 ## The roles (role).
 const ROLE_MAIN := "main"
 const ROLE_RAIDER := "raider"
 const ROLE_RESERVE := "reserve"
 const ROLE_REBEL := "rebel"
-## The roles of the second wave, the invasion itself (HostMind.hosts_in).
+## The roles of the second wave, the invasion itself (EnemyHost.hosts_in).
 const INVASION := ROLE_MAIN + "|" + ROLE_RESERVE
 
 var host_code := ""

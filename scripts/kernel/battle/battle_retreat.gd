@@ -13,7 +13,7 @@ const FLED: Array[String] = ["rout", "retreat", "evade"]
 static func withdraw_homeward(_repo: DataRepository, state: GameState, _events: Array[BattleNews]) -> void:
 	for battle: Battle in Battle.edit_all(state):
 		for side: String in Battle.SIDES:
-			if (battle.side(side).units as Array).any(func(code: String) -> bool: return HostMind.homeward(state, code)):
+			if (battle.side(side).units as Array).any(func(code: String) -> bool: return EnemyHost.homeward(state, code)):
 				battle.side(side).order = Battle.Order.new("retreat", Msg.make("battle.reason.host_withdraws"))
 
 
@@ -146,7 +146,7 @@ static func exits(repo: DataRepository, state: GameState, b: Battle, odds := {})
 				why = "broken"
 			elif why in ["ordered", "evade", "retreat"] or (why == "" and ordered_off):
 				if not Units.record(state, code).tie.withdrawal_cause != "":
-					Regiment.edit_of(state, code).tie.withdrawal_cause = "rout" if broken else ("withdrawn" if HostMind.homeward(state, code) else (why if why != "" else "retreat"))
+					Regiment.edit_of(state, code).tie.withdrawal_cause = "rout" if broken else ("withdrawn" if EnemyHost.homeward(state, code) else (why if why != "" else "retreat"))
 				var on_its_way := Units.record(state, code).tie.battle_retreat
 				if at_refuge(repo, state, code):
 					ArmyGround.settle(repo, state, code, Units.at_m(repo, state, code))
@@ -212,7 +212,7 @@ static func fall_back(repo: DataRepository, state: GameState, code: String, b: B
 		if grid != null and not grid.clear(here, m, [grid.cell_of(here), grid.cell_of(m)]):
 			var start := grid.nearest_open(grid.cell_of(here))
 			var goal := grid.nearest_open(grid.cell_of(m))
-			if start.x < 0 or goal.x < 0 or grid._cells(start, goal).is_empty():
+			if start.x < 0 or goal.x < 0 or grid.cells_between(start, goal).is_empty():
 				continue
 		best = String(option[1])
 		best_m = m
@@ -232,7 +232,7 @@ static func fall_back(repo: DataRepository, state: GameState, code: String, b: B
 
 
 ## A regiment leaves a place it can no longer hold (a town that fell,
-## SiegeSystem.capture): it marches for the nearest town of its own kingdom
+## SiegeSystem._capture): it marches for the nearest town of its own kingdom
 ## beyond battle_contact_km of `place_m`, as a column falling back from a
 ## battle does (`disengaging` until its march ends; it halts and pauses with
 ## nowhere to go).
@@ -245,7 +245,7 @@ static func march_out(repo: DataRepository, state: GameState, code: String, plac
 	Regiment.edit_of(state, code).tie.disengaging = 1
 
 
-## Takes battle `id` off the field with a terminal report (SiegeSystem.capture:
+## Takes battle `id` off the field with a terminal report (SiegeSystem._capture:
 ## the town it was fought for fell under it); its regiments stay where they
 ## stand, halted.
 static func call_off(state: GameState, id: int, repo: DataRepository = null, victorious_side := "") -> void:
@@ -267,7 +267,7 @@ static func send_host_home(repo: DataRepository, state: GameState, host: String,
 ## host owns its retreat. A column in a battle is never ordered; one with no fit man cannot move;
 ## one already there stays, and so does one halted before a unit that is still in its way.
 static func march_host_home(repo: DataRepository, state: GameState, host: String) -> void:
-	var to := HostMind.home_m(repo, state, host)
+	var to := EnemyHost.home_m(repo, state, host)
 	for c: String in ArmySystem.live_regiments(repo, state, host):
 		var e: Regiment = state.foes[c]
 		if Battle.of(state, c) == null and e.at() != to and not ArmyRoute.stands_halted(repo, state, c, e, to):

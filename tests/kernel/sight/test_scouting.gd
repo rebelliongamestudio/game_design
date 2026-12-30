@@ -36,8 +36,8 @@ func before_each() -> void:
 	repo.balance["spy_width_worst"] = 450.0
 	repo.intel_facts["foe_troops"].round_to = 100
 	var best := -1
-	for h: String in HostMind.host_codes(s):
-		var at := HostMind.home_m(repo, s, h)
+	for h: String in EnemyHost.host_codes(s):
+		var at := EnemyHost.home_m(repo, s, h)
 		var d := _nearest_town_m(at)
 		if d > best:
 			best = d
