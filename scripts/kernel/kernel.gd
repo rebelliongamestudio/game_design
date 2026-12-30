@@ -209,6 +209,8 @@ func step() -> void:
 			__day_ended = __advance_day()
 			__unsaved = true
 		var reply: Variant = (__commands[cmd["kind"]] as Callable).callv(cmd["args"])
+		if __changed and state != null:
+			StoryWatch.settle(data, state)
 		# A command's events go out before its reply, so whoever handles the
 		# reply already sees what the events changed (the clock's holds).
 		__announce_decision()

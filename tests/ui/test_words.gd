@@ -377,6 +377,7 @@ const CODE_PARAMS := {
 	"ui.map.army.waypoints_left_out|regiment": "the regiment's code: the news bar words the line again",
 	"ui.map.army.will_set_out|regiment": "the regiment's code: the news bar words the line again",
 	"ui.shell.waits|character": "the presenter's id",
+	"ui.shell.waits_behind|character": "the presenter's id",
 	"ui.report.stake.duel_won|character": "the champion's id",
 	"ui.report.stake.duel_won|fate": "the duel's fate code",
 	"ui.report.stake.duel_lost|character": "the champion's id",

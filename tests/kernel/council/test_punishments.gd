@@ -30,6 +30,12 @@ func before_each() -> void:
 	s.tick = 17
 
 
+## `state`, with whom the story needs written down as its conditions are now (StoryWatch).
+func __settled(state: GameState) -> GameState:
+	StoryWatch.settle(data, state)
+	return state
+
+
 func after_each() -> void:
 	TranslationServer.set_locale("en")
 
@@ -39,7 +45,7 @@ func __exile(who: String) -> ActionRequest:
 
 
 func __why(who: String) -> String:
-	return Msg.key_of(sys.validate(__exile(who), s))
+	return Msg.key_of(sys.validate(__exile(who), __settled(s)))
 
 
 func __jail(who: String) -> ActionRequest:
@@ -52,12 +58,12 @@ func __free(who: String) -> ActionRequest:
 
 func test_an_order_without_a_mode_is_a_reprimand() -> void:
 	var before := (s.characters[ANSEL] as Character).opinion
-	assert_true(sys.execute(ActionRequest.make(Punishments.ORDER, {}, ANSEL), s).ok)
+	assert_true(sys.execute(ActionRequest.make(Punishments.ORDER, {}, ANSEL), __settled(s)).ok)
 	assert_eq((s.characters[ANSEL] as Character).opinion - before, int(data.bal("punish_opinion")))
 	assert_true(FactionSystem.at_court(s, ANSEL))
-	assert_eq(Msg.key_of(sys.validate(ActionRequest.make(Punishments.ORDER, {"mode": "behead"}, EDGAR), s)), "order.refused.cooldown")
+	assert_eq(Msg.key_of(sys.validate(ActionRequest.make(Punishments.ORDER, {"mode": "behead"}, EDGAR), __settled(s))), "order.refused.cooldown")
 	s.cooldowns.clear()
-	assert_eq(Msg.key_of(sys.validate(ActionRequest.make(Punishments.ORDER, {"mode": "behead"}, EDGAR), s)), "order.refused.punish_bad_mode")
+	assert_eq(Msg.key_of(sys.validate(ActionRequest.make(Punishments.ORDER, {"mode": "behead"}, EDGAR), __settled(s))), "order.refused.punish_bad_mode")
 
 
 func test_whom_the_king_may_not_send_away() -> void:
@@ -91,13 +97,13 @@ func test_a_minister_of_a_faction_the_king_knows_can_be_taken() -> void:
 		assert_eq(__why(who), "", who)
 		var one := s.copy()
 		one.factions[PARTY].members[who].hidden = true
-		assert_eq(Msg.key_of(sys.validate(__exile(who), one)), "order.refused.punish_no_faction", "one who hides is not given away")
+		assert_eq(Msg.key_of(sys.validate(__exile(who), __settled(one))), "order.refused.punish_no_faction", "one who hides is not given away")
 		FactionSystem.end(data, one, PARTY, "it broke up")
-		assert_eq(Msg.key_of(sys.validate(__exile(who), one)), "order.refused.punish_no_faction")
+		assert_eq(Msg.key_of(sys.validate(__exile(who), __settled(one))), "order.refused.punish_no_faction")
 		var seat := (s.characters[who] as Character).seat
-		assert_true(sys.execute(__jail(who), s).ok, who)
+		assert_true(sys.execute(__jail(who), __settled(s)).ok, who)
 		assert_has(CouncilSeats.to_fill(data, s), seat)
-		assert_eq(Msg.key_of(sys.validate(__free(who), s)), "", "the way out is open again")
+		assert_eq(Msg.key_of(sys.validate(__free(who), __settled(s))), "", "the way out is open again")
 		s.cooldowns.clear()
 	assert_eq(StateRules.broken(data, s), [] as Array[String])
 
@@ -114,7 +120,7 @@ func test_a_refusal_does_not_give_a_hidden_member_away() -> void:
 
 func test_he_is_gone_from_the_court_the_council_and_his_faction() -> void:
 	FactionSystem.found(data, s, PARTY, "petition", 45, [CHANCELLOR])
-	assert_true(sys.execute(__exile(CHANCELLOR), s).ok)
+	assert_true(sys.execute(__exile(CHANCELLOR), __settled(s)).ok)
 	assert_false(FactionSystem.at_court(s, CHANCELLOR))
 	assert_false(s.council.has("chancellor"))
 	assert_false(s.factions[PARTY].members.has(CHANCELLOR))
@@ -127,7 +133,7 @@ func test_an_officer_leaves_his_regiment() -> void:
 	var place := String(MilitaryIndex.cohorts_of(s, ANSEL)[0])
 	var code := s.military_cohorts[place].unit_code
 	var men := MilitaryRoster.living(s, code)
-	assert_true(sys.execute(__exile(ANSEL), s).ok)
+	assert_true(sys.execute(__exile(ANSEL), __settled(s)).ok)
 	assert_eq(MilitaryRoster.living(s, code), men - 1)
 	assert_ne(UnitRoster.commander_of(s, code), ANSEL)
 	assert_eq(s.military_cohorts[place].released, 1)
@@ -142,7 +148,7 @@ func test_legitimacy_pays_less_where_the_king_has_proof() -> void:
 		var one := s.copy()
 		(case[0] as Callable).call(one)
 		var before := float(one.metrics["legitimacy"])
-		assert_true(sys.execute(__exile(CHANCELLOR), one).ok)
+		assert_true(sys.execute(__exile(CHANCELLOR), __settled(one)).ok)
 		assert_eq(float(one.metrics["legitimacy"]) - before, data.bal(case[1]), case[1])
 
 
@@ -156,7 +162,7 @@ func test_the_kins_feud_does_not_heal() -> void:
 	assert_does_not_have(kin, CORINA, "another house")
 	assert_eq(kin, [EDGAR, BRANDT] as Array[String], "an officer of the house who is not close to him has no feud")
 	var before := (s.characters[EDGAR] as Character).opinion
-	sys.execute(__exile(ANSEL), s)
+	sys.execute(__exile(ANSEL), __settled(s))
 	assert_eq((s.characters[EDGAR] as Character).opinion - before, int(data.bal("feud_opinion")))
 	var fell := Tie.feeling(s, EDGAR, KING)
 	assert_lte(fell, data.bal("feud_tie"))
@@ -179,7 +185,7 @@ func test_who_does_not_take_it_up() -> void:
 
 
 func test_the_ledger_says_it_in_both_languages() -> void:
-	var said := sys.execute(__exile(ANSEL), s).effects.map(func(e: Effect) -> String: return Words.text(NameAnswers.of(data, s), e.line(data)))
+	var said := sys.execute(__exile(ANSEL), __settled(s)).effects.map(func(e: Effect) -> String: return Words.text(NameAnswers.of(data, s), e.line(data)))
 	assert_has(said, "Ser Ansel Harrow is taken to the border, and may not come back")
 	TranslationServer.set_locale("zh")
 	for key: String in ["punish_king", "punish_bad_mode"]:
@@ -189,9 +195,9 @@ func test_the_ledger_says_it_in_both_languages() -> void:
 ## A cell takes the same things from him as exile, and his kin the same; but the king holds him, and
 ## can let him go. Then he is at court with nothing, and the feud stands.
 func test_a_cell_and_the_way_out_of_it() -> void:
-	assert_eq(Msg.key_of(sys.validate(__free(ANSEL), s)), "order.refused.free_not_held")
+	assert_eq(Msg.key_of(sys.validate(__free(ANSEL), __settled(s))), "order.refused.free_not_held")
 	var before := float(s.metrics["legitimacy"])
-	assert_true(sys.execute(__jail(ANSEL), s).ok)
+	assert_true(sys.execute(__jail(ANSEL), __settled(s)).ok)
 	assert_eq(float(s.metrics["legitimacy"]) - before, data.bal("imprison_legitimacy"))
 	assert_true((s.characters[ANSEL] as Character).is_held())
 	assert_true(Punishments.in_a_cell(s, ANSEL))
@@ -203,7 +209,7 @@ func test_a_cell_and_the_way_out_of_it() -> void:
 	before = float(s.metrics["legitimacy"])
 	var opinion := (s.characters[ANSEL] as Character).opinion
 	var fell := Tie.feeling(s, EDGAR, KING)
-	assert_true(sys.execute(__free(ANSEL), s).ok)
+	assert_true(sys.execute(__free(ANSEL), __settled(s)).ok)
 	assert_eq(float(s.metrics["legitimacy"]) - before, data.bal("free_legitimacy"))
 	assert_eq((s.characters[ANSEL] as Character).opinion - opinion, int(data.bal("free_opinion")))
 	assert_false((s.characters[ANSEL] as Character).is_held())
@@ -219,9 +225,9 @@ func test_the_storys_prisoners_are_the_kings_too() -> void:
 	EventEffects.apply("hold:%s:taken; leave_court:%s:taken" % [CHANCELLOR, CHANCELLOR], s, data)
 	assert_true(Punishments.in_a_cell(s, CHANCELLOR))
 	s.tick = 13
-	assert_eq(Msg.key_of(sys.validate(__free(CHANCELLOR), s)), "order.refused.punish_unsettled")
+	assert_eq(Msg.key_of(sys.validate(__free(CHANCELLOR), __settled(s))), "order.refused.punish_unsettled")
 	s.tick = 17
-	assert_true(sys.execute(__free(CHANCELLOR), s).ok)
+	assert_true(sys.execute(__free(CHANCELLOR), __settled(s)).ok)
 	assert_true(FactionSystem.at_court(s, CHANCELLOR))
 	assert_false(s.council.has("chancellor"), "his seat does not come back with him")
 
@@ -231,7 +237,7 @@ func test_a_hostage_at_court_can_go_to_a_cell() -> void:
 	FactionSystem.end(data, s, PARTY, "it broke up")
 	EventEffects.apply("hold:char_aymer:his father's sake", s, data)
 	assert_false(Punishments.in_a_cell(s, "char_aymer"))
-	assert_true(sys.execute(__jail("char_aymer"), s).ok)
+	assert_true(sys.execute(__jail("char_aymer"), __settled(s)).ok)
 	assert_true(Punishments.in_a_cell(s, "char_aymer"))
 
 

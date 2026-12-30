@@ -291,19 +291,31 @@ static func think(repo: DataRepository, state: GameState, host_code: String) -> 
 ## code order, one that holds a town deciding whether to go on from it
 ## (EnemyGarrison.move_on), then the reserves, so a reserve follows today's main target.
 ## Returns the decisions' events.
+## The day itself takes the hosts one a part, by the same two (TickEngine.__think_next).
 static func think_day(repo: DataRepository, state: GameState) -> Array[HostNews]:
 	var events: Array[HostNews] = []
-	var reserves: Array = []
-	for h: String in HostMind.host_codes(state):
-		if HostMind.role_of(repo, state, h) == RaidHost.ROLE_RESERVE:
-			reserves.append(h)
-		elif state.ai_hosts[h].mode == HostMind.MODE_HOLD:
-			EnemyGarrison.move_on(repo, state, h, events)
-		else:
-			events.append_array(think(repo, state, h))
-	for h: String in reserves:
-		events.append_array(think(repo, state, h))
+	for h in thinkers(repo, state):
+		events.append_array(decide(repo, state, h))
 	return events
+
+
+## The hosts that decide today, in the order in which they do (think_day).
+static func thinkers(repo: DataRepository, state: GameState) -> Array[String]:
+	var out: Array[String] = []
+	var reserves: Array[String] = []
+	for h: String in HostMind.host_codes(state):
+		(reserves if HostMind.role_of(repo, state, h) == RaidHost.ROLE_RESERVE else out).append(h)
+	return out + reserves
+
+
+## One host's decision of the day; its events.
+static func decide(repo: DataRepository, state: GameState, host_code: String) -> Array[HostNews]:
+	if state.ai_hosts.has(host_code) and state.ai_hosts[host_code].mode == HostMind.MODE_HOLD \
+			and HostMind.role_of(repo, state, host_code) != RaidHost.ROLE_RESERVE:
+		var events: Array[HostNews] = []
+		EnemyGarrison.move_on(repo, state, host_code, events)
+		return events
+	return think(repo, state, host_code)
 
 
 ## --- the warnings -----------------------------------------------

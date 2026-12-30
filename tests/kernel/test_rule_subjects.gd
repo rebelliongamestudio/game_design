@@ -22,10 +22,7 @@ const SUBJECTS: Array[String] = [
 ## The way in: it stands in no folder, and above them all.
 const KERNEL := "res://scripts/kernel/kernel.gd"
 
-const LEFT: Array[String] = [
-	"FactionSystem -> TriggerDsl",
-	"StoryPeople -> TriggerDsl",
-]
+const LEFT: Array[String] = []
 
 
 func test_no_rule_names_a_later_subject() -> void:

@@ -142,7 +142,7 @@ static func capture(repo: DataRepository, state: GameState, taking: Capture) -> 
 	var escaped: Array[MenMove.OfCohort] = []
 	var taken: Array[MenMove.OfCohort] = []
 	for move in taking.gathered():
-		if StoryPeople.moves_needed(repo, state, move):
+		if StoryPeople.moves_needed(state, move):
 			escaped.append(move)
 		else:
 			taken.append(move)

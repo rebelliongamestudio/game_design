@@ -171,7 +171,7 @@ static func transfer_units(repo: DataRepository, state: GameState, event_id: Str
 					if count > 0:
 						moves.append(MenMove.OfCohort.new(ids[i], from, to, count))
 						remaining[i] = int(remaining[i]) - count
-	StoryPeople.spare_the_dead(repo, state, moves)
+	StoryPeople.spare_the_dead(state, moves)
 	return _apply_transition(repo, state, event_id, moves, reason, request)
 
 static func _apply_transition(repo: DataRepository, state: GameState, event_id: String, moves: Array[MenMove.OfCohort], reason: Variant, request: Dictionary) -> Answer:

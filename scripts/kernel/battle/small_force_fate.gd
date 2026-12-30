@@ -200,7 +200,7 @@ static func __take_prisoners(repo: DataRepository, state: GameState, battle: Bat
 static func __send_story_people_away(repo: DataRepository, state: GameState, id: String, code: String) -> void:
 	for cohort_id: String in UnitRoster.cohort_ids_of(state, code):
 		var cohort: MilitaryCohort = state.military_cohorts[cohort_id]
-		if cohort.person_id == "" or not StoryPeople.needed(repo, state, cohort.person_id):
+		if cohort.person_id == "" or not StoryPeople.needed(state, cohort.person_id):
 			continue
 		for from: String in ["fit", "wounded"]:
 			if state.military_cohorts[cohort_id].count_of(from) > 0:

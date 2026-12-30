@@ -46,9 +46,8 @@ func test_loading_legacy_siege_checks_actual_deployment_without_replaying_day() 
 	mind.extra["assault"] = 1
 	mind.deployment = null
 	state.day_resolution = DayResolution.begin(state.day, false)
-	state.day_resolution.protocol_version = 0
-	state.day_resolution.substep_protocol_version = 0
-	state.day_resolution.phase = "battles"
+	state.day_resolution.phase = "SIEGES"
+	state.day_resolution.phase_cursor = DayResolution.PHASES.find("SIEGES")
 	state.day_resolution.journal.battles = BattleNews.of_rows([{"kind": "round", "battle_id": 99}])
 	var journal := state.day_resolution.to_dict()
 	var before_foes := StateRecord.save_table(state.foes)

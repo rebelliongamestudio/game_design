@@ -298,8 +298,9 @@ fifth.
    (`phase_cursor`, `substep_index`, `battle_ids`, `battle_index`, `battle_step`,
    `pending_decision`, `consumed_tokens`) and its `journal`. A day that blocks
    on a decision is saved half-done and resumes exactly there, across a save. Phase
-   names and order are part of the save protocol (`protocol_version` 5; 3 and 4 are still
-   read); `DayResolution.refusal` says why this build cannot go on with a saved day.
+   names and order are part of the save protocol (`protocol_version` 5; 4 is still
+   read, and a save in the middle of a day of an older kind is too old to load); `DayResolution.refusal`
+   says why this build cannot go on with a saved day.
 3. **Receipts** (replay logs): an operation that spends or reserves saves its request
    (or the request's digest) and result under an id. A repeat returns the result; a
    different request under the same id is refused. `military_events`
@@ -356,6 +357,14 @@ stands where it does: income, dues and loans; what buildings and workshops use a
 the towns' wealth and stores; the army's pay and recovery; the houses and the realms abroad;
 laws and development; supply; then people, factions and the chapter's stories, and last what
 worries the council. Each change of a figure carries its reason in the `TickReport`.
+
+**What the story decides for the war stands in the state.** Whom the story still needs, whom of them the king may
+take all the same, and which factions are put down are written in `GameState.story_hold`. The battles, the prisoners,
+the rosters and the money read it there (`StoryPeople`, `FactionSystem.obstructing`), and none of them asks the
+story's conditions (`TriggerDsl`). `StoryWatch.settle` alone writes it, wherever a condition may have moved: as a reign
+begins, after every command that changed the state, as a day begins and after each of its phases, as the month turns
+and once that night's factions and stories are settled, and inside a command once an event is answered or an order carried out. A new condition in `story_people.csv` or
+`enforced_by` that moves at another moment needs a call there.
 
 ## 7. Subsystems
 

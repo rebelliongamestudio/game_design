@@ -24,6 +24,7 @@ const OVERLAY_SCENES := ["res://scenes/screens/ledger_screen.tscn", "res://scene
 	"res://scenes/screens/learning_screen.tscn", "res://scenes/screens/books_screen.tscn",
 	"res://scenes/panels/missive_report_popup.tscn", "res://scenes/screens/info_screen.tscn",
 	"res://scenes/hud/bottom_bar.tscn", "res://scenes/hud/news_ticker.tscn", "res://scenes/screens/pause_menu.tscn",
+	"res://scenes/hud/waiting_line.tscn",
 	# and the first screen's panels, made as the reign begins
 	"res://scenes/panels/country_panel.tscn", "res://scenes/panels/realm_dashboard.tscn",
 	"res://scenes/panels/military_panel.tscn", "res://scenes/panels/map_detail_panel.tscn"]
@@ -56,6 +57,7 @@ var cards := ShellCards.new(self)
 var tools := ShellTools.new(self)
 var _bottom_bar: BottomBar
 var _news_ticker: NewsTicker
+var _waiting_line: WaitingLine
 ## The frame counter, top-right over every screen, shown
 ## by the menus' FPS row whatever DEV MODE says.
 var _fps_counter: FpsCounter
@@ -88,7 +90,7 @@ var _overlays_made := false
 ## when stepwise. Heavy ones stand alone (measured).
 func overlay_steps() -> Array[Callable]:
 	return [_make_ledger, _make_war_room, _make_missive, _make_laws, _make_learning, _make_books, _make_report_popup, _make_info,
-		_make_bottom_bar, _make_news_ticker, _make_fps_counter, _build_pause_menu, _finish_overlays]
+		_make_bottom_bar, _make_news_ticker, _make_waiting_line, _make_fps_counter, _build_pause_menu, _finish_overlays]
 
 # --- Boot -------------------------------------------------------------------
 # The launch, in order: the window, theme, session wiring and saved settings are
@@ -149,7 +151,7 @@ func set_switch_rule(o: Node, rule: Callable) -> void:
 ## How an overlay sounds as it opens, "" for one that lies on a screen or comes by itself
 ## too often to be heard: the bars, the ticker, the battle strip.
 func __sheet_sound(o: Node) -> String:
-	if o == _bottom_bar or o == _news_ticker or o == battles.strip:
+	if o == _bottom_bar or o == _news_ticker or o == battles.strip or o == _waiting_line:
 		return ""
 	if o is MissiveReportPopup or o is ChapterCard:
 		return "letter"
@@ -169,7 +171,7 @@ func __shown_off_title(o: CanvasItem) -> Callable:
 ## The overlays bottom to top: the stacking order every raise restores.
 func _overlays_in_order() -> Array[Node]:
 	return [_bottom_bar, _news_ticker, battles.strip, battles.orders, _info_screen, _ledger_screen, _war_room_screen,
-		_missive_screen, _laws_screen, _learning_screen, _books_screen, _recruitment_panel, battles.encounter, battles.parley, battles.tactics, battles.panel, battles.report_panel, battles.prisoner_panel, battles.dossier, cards.card(), _report_popup, _pause_menu, _graphics_page]
+		_missive_screen, _laws_screen, _learning_screen, _books_screen, _recruitment_panel, _waiting_line, battles.encounter, battles.parley, battles.tactics, battles.panel, battles.report_panel, battles.prisoner_panel, battles.dossier, cards.card(), _report_popup, _pause_menu, _graphics_page]
 
 ## Puts the overlays back in their stacking order, topmost last.
 func raise_overlays() -> void:
@@ -198,8 +200,18 @@ func raise_books_over_windows() -> void:
 
 ## Whether an overlay stands over the reign's screen, any but those that always lie beside the map.
 func is_under_window() -> bool:
-	var beside: Array[Node] = [_bottom_bar, _news_ticker, battles.strip, battles.orders]
+	var beside: Array[Node] = [_bottom_bar, _news_ticker, battles.strip, battles.orders, _waiting_line]
 	return _overlays_in_order().any(func(o: Node) -> bool: return o != null and not o in beside and (o as CanvasItem).visible)
+
+## Whether a page the player opened and shuts himself stands over the reign's screen.
+func is_page_open() -> bool:
+	return [_info_screen, _ledger_screen, _war_room_screen, _missive_screen, _laws_screen, _learning_screen,
+		_books_screen, _recruitment_panel].any(func(o: CanvasItem) -> bool: return o != null and o.visible)
+
+## The line over an open page (WaitingLine); Msg.ok() takes it away.
+func say_waiting(said: Dictionary) -> void:
+	if _waiting_line != null:
+		_waiting_line.say(said)
 
 ## Whether something stands over the reign's screen that the player reads, answers or works in: any
 ## overlay but those that always lie beside the map, a report still to open, a battle's question
@@ -310,6 +322,10 @@ func _make_news_ticker() -> void:
 	place_overlay(_news_ticker, __shown_off_title(_news_ticker))
 	_bottom_bar.slip_moved.connect(_news_ticker.place_on_table)
 	session.own_page_requested.connect(tools.show_own_page)
+
+func _make_waiting_line() -> void:
+	_waiting_line = new_overlay("res://scenes/hud/waiting_line.tscn", "WaitingLine", true)
+	place_overlay(_waiting_line, func(_state: State) -> void: _waiting_line.visible = false)
 
 func _make_fps_counter() -> void:
 	_fps_counter = load("res://scenes/hud/fps_counter.tscn").instantiate()
