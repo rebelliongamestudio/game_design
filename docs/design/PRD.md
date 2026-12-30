@@ -87,7 +87,7 @@ The prologue can be played from the coronation to its close, or to the loss of t
 
 | Missing | Requirement | Issue |
 |---|---|---|
-| How often a king wins the revolt's war | FS-3 | #1232 |
+| Whether a host looks for another town when its own goes over to the rebels | FS-3 | #1232 |
 | Ladders, the mine and the breach of a besieged town on the map | Step 8 | #1336 |
 | The pictures of Acts II and III, the revolt's among them | AR-2 | #1639 |
 | The pictures of the random events | AR-2 | #1768 |
@@ -199,7 +199,7 @@ Full design in `game_story/RANDOM_EVENTS.md`.
 - **FS-3** Revolt (stage 5) is fought on the map, as the invasion is (RD-1), not settled by a formula: the rebels' provinces defect, their units take the field against the crown, and the simulation decides it. A lost revolt leads to deposition (stage 6). What this needs is in `docs/design/PROLOGUE_ACTS.md` §7.3. Every threshold telegraphed at stage 4+ through the Chronicle and minister warnings.
 - **FS-4** Deposition = game over with an authored scene (C0-35). All existing counters (CS-5.3) plus `CHARACTER_PUNISH` (arrest/exile) remain the player's tools; crushing, marginalizing, or genuinely reconciling Tomas are all valid arc resolutions (`docs/design/PROLOGUE_ACTS.md` §1a).
 
-*Built: `stage_cap` in `data/council/factions.csv` (Tomas's faction goes to open revolt by its power, and to deposition by a war it wins or a crown signed away), `FactionSystem`, `Revolts`, `Punishments`. How hard the revolt's war is, is being measured (#1232).*
+*Built: `stage_cap` in `data/council/factions.csv` (Tomas's faction goes to open revolt by its power, and to deposition by a war it wins or a crown signed away), `FactionSystem`, `Revolts`, `Punishments`. How hard the revolt's war is, is measured in #1232.*
 
 ### Step 8 — Raid defense
 
