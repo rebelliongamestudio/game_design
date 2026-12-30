@@ -716,10 +716,10 @@ func test_an_events_choice_tells_its_cost() -> void:
 	revoke.visible = true
 	var line: Label = revoke.get_parent().get_node("Cost")
 	assert_true(line.visible)
-	assert_eq(line.text, "Costs 4500 gold · Duke Tomas Valorin, Aldwin Reeve will mind")
+	assert_eq(line.text, "Costs 4500 gold from the treasury · Duke Tomas Valorin, Aldwin Reeve will mind")
 	assert_eq(line.theme_type_variation, &"TalkCost")
 	session.fixture(func(st: GameState) -> void: st.realm.treasury = 100.0)
-	assert_eq(line.text, "Costs 4500 gold · Leaves the treasury 4400 short · Duke Tomas Valorin, Aldwin Reeve will mind")
+	assert_eq(line.text, "Costs 4500 gold from the treasury · Leaves the treasury 4400 short · Duke Tomas Valorin, Aldwin Reeve will mind")
 	assert_eq(line.theme_type_variation, &"TalkCostRubric")
 	revoke.pressed.emit()
 	await wait_process_frames(3)

@@ -146,7 +146,8 @@ var _debate := 0
 ## opening narration, its two busts over the sheet.
 var _narration := 0
 ## --council also opens the council column beside the talk (the map, and the
-## sheet over it, narrower).
+## sheet over it, narrower); without a talk it opens the court's own column, with what
+## the council advises in the opening month.
 var _council := false
 ## --pose <code> (with --speaker or --event) stands the person at the sheet in
 ## that pose (a talk_poses.csv code) instead of the one their beat opens with,
@@ -981,7 +982,7 @@ func _ready() -> void:
 		DevMode.on = _dev
 		_root.fps_counter().visible = false
 	elif screen.has_method("enter_court"):
-		screen.call("enter_court", null)
+		_enter_court(screen as CourtScreen)
 	if screen.has_method("start"):
 		_stage_talk(screen)
 
@@ -1235,6 +1236,17 @@ var _talk: ConversationScene = null
 func _wants_talk() -> bool:
 	return _event != "" or _speaker != "" or _narration > 0 or _debate > 0
 
+## The court as it is entered; its column stands open for --council alone.
+func _enter_court(court: CourtScreen) -> void:
+	if not _council or _wants_talk():
+		court.enter_court(null)
+		return
+	if session.kernel.current_report == null:
+		session.run(&"next_tick")
+	session.fixture(func(s: GameState) -> void: s.court.close_event())
+	court.enter_court(session.kernel.current_report)
+	court.enter_council()
+
 func _stage_talk(screen: Node) -> void:
 	if not _wants_talk():
 		return
@@ -1388,7 +1400,7 @@ func _process(delta: float) -> void:
 		_root.laws_screen().row(_laws_choose.get_slice("=", 0)).choice().show_popup()
 	if _root != null and _frames == 4 and not _title:
 		_root._switch_to(GameShell.State.COURT)
-		_root.current_screen.enter_court(null)
+		_enter_court(_root.current_screen as CourtScreen)
 		if _layer != "":
 			if _layer.to_upper() == "LAWS" and _laws_decree != "":
 				var at := _laws_decree.split("@")

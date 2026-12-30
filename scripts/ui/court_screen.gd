@@ -267,8 +267,8 @@ func suggestion_buttons() -> Array:
 ## label - traits are passed as [] so labels stay generic (court has no
 ## on-screen speaker left to tint them for; that nuance lives on the
 ## conversation stage's pitch beats instead). {tradeoff} is stripped from
-## the label itself (passed empty + strip_edges) since the tooltip already
-## carries the tradeoff text in full, with the whole price under it (OfferButton).
+## the label itself (passed empty + strip_edges) since the small line under
+## it tells it, with who advises it and the whole price (OfferButton).
 func _render_suggestions(report: TickReport) -> void:
 	for child in suggestions_box.get_children():
 		child.queue_free()
@@ -289,18 +289,22 @@ func _render_suggestions(report: TickReport) -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.disabled = taken
-		__word_suggestion(b, i)
+		var row := VBoxContainer.new()
+		row.add_theme_constant_override("separation", 1)
+		row.add_child(b)
+		row.add_child(b.under)
 		b.pressed.connect(_on_suggestion.bind(sug, b))
 		# Suggestions surface in sequence, not all at once;
 		# hidden buttons still answer pressed() in tests.
-		# weakref: freed buttons must not leave dangling lambda captures.
-		b.visible = false
-		var ref: WeakRef = weakref(b)
+		# weakref: freed rows must not leave dangling lambda captures.
+		row.visible = false
+		var ref: WeakRef = weakref(row)
 		get_tree().create_timer(0.3 * i).timeout.connect(func() -> void:
-			var btn: Button = ref.get_ref()
-			if btn != null:
-				btn.visible = true)
-		suggestions_box.add_child(b)
+			var due: Control = ref.get_ref()
+			if due != null:
+				due.visible = true)
+		suggestions_box.add_child(row)
+		__word_suggestion(b, i)
 		_suggestion_buttons.append(b)
 
 ## A language change words this again: Godot tells every node in the tree
@@ -322,6 +326,7 @@ func __word_suggestion(b: OfferButton, i: int) -> void:
 	b.text = "%s.  %s" % [char(65 + i), TemplateVoicer.line_for(session.kernel.data,
 		"pitch_" + String(b.offer["pitch_key"]), [],
 		session.kernel.time.tick(), {"tradeoff": ""}).strip_edges()]
+	b.tell()
 
 
 ## Whether this order was already given this month, here or in a talk: its
@@ -339,8 +344,11 @@ func __taken(request: ActionRequest) -> bool:
 
 
 func _on_suggestion(sug: Dictionary, btn: Button) -> void:
+	btn.disabled = true  # only this button - the rest are still valid orders
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [sug["request"]])
 	if not outcome.ok:
+		if is_instance_valid(btn):
+			btn.disabled = false
 		_log("herald", Words.text(session.kernel.names, outcome.error))
 		if session.kernel.current_report != null:   # one that no longer holds leaves the column
 			_render_suggestions(session.kernel.current_report)
@@ -350,8 +358,6 @@ func _on_suggestion(sug: Dictionary, btn: Button) -> void:
 		"outcome_" + String(sug["request"].action_code), [], session.kernel.time.tick())
 	_log("herald", line + _promise_kept_suffix(outcome))
 	__explain()
-	if is_instance_valid(btn):  # a month closed meanwhile brought new ones
-		btn.disabled = true  # only this button - the rest are still valid orders
 
 func _on_free_text_submitted(text: String) -> void:
 	if text.strip_edges() == "":

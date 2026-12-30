@@ -39,6 +39,10 @@ gradient = SubResource("Gradient_nostud")
 width = 12
 height = 12
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_talkcost"]
+content_margin_left = 8.0
+content_margin_bottom = 4.0
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8x4xl"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oj8e7"]
@@ -1010,6 +1014,11 @@ SectionLabel/base_type = &"Label"
 SectionLabel/colors/font_color = Color(0.7490196, 0.68235296, 0.56078434, 1)
 SectionLabel/fonts/font = ExtResource("1_on7wr")
 SectionLabel/styles/normal = SubResource("StyleBoxFlat_37awe")
+TalkCost/base_type = &"Label"
+TalkCost/colors/font_color = Color(0.7490196, 0.68235296, 0.56078434, 1)
+TalkCost/font_sizes/font_size = 13
+TalkCost/fonts/font = ExtResource("3_8x4xl")
+TalkCost/styles/normal = SubResource("StyleBoxEmpty_talkcost")
 TitleBrand/base_type = &"Label"
 TitleBrand/colors/font_color = Color(0.8784314, 0.73333335, 0.41568628, 1)
 TitleBrand/colors/font_shadow_color = Color(0, 0, 0, 0.45)
