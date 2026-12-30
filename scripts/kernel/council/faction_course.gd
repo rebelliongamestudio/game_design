@@ -30,6 +30,24 @@ static func settle_month(repo: DataRepository, state: GameState) -> void:
 		__bring(repo, state, faction)
 
 
+## A day inside the month: what has come about since the month turned. Nobody's commitment moves and nobody is drawn in,
+## for they go by the month; a faction goes one stage and brings one scene a month at the most.
+static func look_in(repo: DataRepository, state: GameState) -> void:
+	for faction: String in __in_order(repo, state):
+		if not FactionSystem.stands(state, faction):
+			continue
+		if not FactionSystem.may_stand(state, FactionSystem.leader_of(repo, state, faction)):
+			FactionSystem.end(repo, state, faction, Msg.make("faction.reason.leaderless"))
+			continue
+		var f := state.realm.factions[faction]
+		if f.stage_tick < state.tick and not Revolt.keeps_stage(state, faction):
+			__settle_stage(repo, state, faction)
+		__tell(repo, state, faction)
+		if not repo.faction_beats.any(func(beat: FactionBeat) -> bool: return beat.faction_id == faction \
+				and state.realm.factions[faction].heard.get(beat.key(), -1) == state.tick):
+			__bring(repo, state, faction)
+
+
 ## The factions of the state in the order they settle the month: those of the story first, so that one that
 ## formed by itself neither keeps anybody from them nor speaks before them.
 static func __in_order(repo: DataRepository, state: GameState) -> Array[String]:
