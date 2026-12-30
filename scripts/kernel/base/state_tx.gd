@@ -6,7 +6,7 @@ extends RefCounted
 ##     var tx := StateTx.begin(state)
 ##     var work := tx.work            # change this, never `state`
 ##     if refused: return refusal     # not committed: `state` is as it was
-##     tx.commit(["regiments", "metrics"])
+##     tx.commit(["regiments", "world"])
 ##
 ## `work` is GameState.copy: its own dictionaries, and its own tables of the records it shares
 ## with the live state. A shared record is never written: a writer takes its own through
