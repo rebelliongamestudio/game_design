@@ -5,6 +5,8 @@ won_dearly,battle_won_dearly.mp3,-5.5,8,,
 lost,battle_lost.mp3,-5.5,8,,
 drawn,battle_drawn.mp3,-5.5,8,,"drums alone, with rests between them: it measures -25 LUFS, and its strokes are as loud as the other results'"
 standoff,standoff.mp3,-6.5,2,,
+act_end,act_end.mp3,-6,8,,"the close of title.mp3"
+last_night,last_night.mp3,-6,12,,"a little lower than the rest: one instrument in a quiet room"
 lament,lament.mp3,-6,0,,
 council,council.ogg,-6.5,0,38.5,
 battle,battle_push.mp3,-6.5,1,,"drums and war horns; the two by turns, with a breath between"
