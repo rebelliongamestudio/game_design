@@ -20,7 +20,7 @@ static func of(repo: DataRepository, state: GameState) -> Array:
 		out[culture.label.to_lower()] = true
 	for religion: Religion in repo.religions.values():
 		out[religion.label.to_lower()] = true
-	for unit: Unit in state.army_roster.values():
+	for unit: Unit in state.force.army_roster.values():
 		out[unit.label.to_lower()] = true
 	for family: String in repo.house_bindings.values():
 		out[family.to_lower()] = true

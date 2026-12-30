@@ -26,14 +26,14 @@ func before_each() -> void:
 			break
 	home = HouseWayHome._home_m(data, s, code)
 	var two: Array = []
-	for c: String in s.army_roster.keys():
-		var row: Unit = s.army_roster[c]
+	for c: String in s.force.army_roster.keys():
+		var row: Unit = s.force.army_roster[c]
 		if row.kingdom_code != data.resolve_realm("raider_realm") or s.foes.has(c):
 			continue
 		if two.size() < 2 and not row.is_naval and ArmySystem.living_count(data, s, c) > 0:
 			two.append(c)
 		else:
-			s.army_roster.erase(c)
+			s.force.drop_unit(c)
 	barrier = two[0]
 	keeper = two[1]
 	__put(keeper, home + Vector2i(1000, 0))
@@ -49,19 +49,19 @@ func before_each() -> void:
 ## (`let_go_until`), who bars a road and fights nobody.
 func __put(c: String, at: Vector2i) -> void:
 	var px := MapCoords.metres_to_pack(data, at)
-	var row := s.army_roster[c].clone() as Unit
+	var row := s.force.army_roster[c].clone() as Unit
 	row.x = px.x
 	row.y = px.y
-	s.army_roster = s.army_roster.duplicate()   # what is worked out from the roster is kept by the roster
-	s.army_roster[c] = row
+	s.force.army_roster = s.force.army_roster.duplicate()   # what is worked out from the roster is kept by the roster
+	s.force.put_unit(c, row)
 	s.foes[c] = ArmySystem.starting_state(data, row, s)
 	s.foes[c].tie.let_go_until = s.absolute_day() + 1000
 
 
 func __gone(c: String) -> void:
 	s.foes.erase(c)
-	s.army_roster = s.army_roster.duplicate()
-	s.army_roster.erase(c)
+	s.force.army_roster = s.force.army_roster.duplicate()
+	s.force.drop_unit(c)
 
 
 func _letters() -> Array:

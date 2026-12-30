@@ -90,7 +90,7 @@ func _half(n: int) -> int:
 func test_the_lender_writes_two_months_and_one_month_before() -> void:
 	var loan := _harrow_loan_due()
 	loan.due_tick = s.tick + 2
-	s.metrics["treasury"] = 10000.0
+	s.realm.treasury = 10000.0
 	CrownLoans.settle_month(data, s, 1000)
 	var due := _letters("letter.title.loan_due")
 	assert_eq(due.size(), 1)
@@ -108,11 +108,11 @@ func test_the_lender_writes_two_months_and_one_month_before() -> void:
 
 func test_a_loan_due_and_paid_is_closed_and_remembered() -> void:
 	_harrow_loan_due()
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	var purse := _purse()
 	var memory := s.realm.houses["Harrow"].memory
 	CrownLoans.settle_month(data, s, 1000)
-	assert_eq(int(s.metrics["treasury"]), 560)
+	assert_eq(int(s.realm.treasury), 560)
 	assert_eq(_purse(), purse + 440)
 	assert_eq(s.realm.houses["Harrow"].memory, mini(memory + 10, 100))
 	assert_eq(_last_log("Harrow", HouseBook.LOAN).delta, 440.0, "the purse's line")
@@ -125,11 +125,11 @@ func __borrow_refused(lender: String, gold: int, security: Dictionary) -> Dictio
 
 func test_a_house_that_lost_its_land_is_still_repaid() -> void:
 	_harrow_loan_due_and_landless()
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	var purse := _purse()
 	var memory := s.realm.houses["Harrow"].memory
 	CrownLoans.settle_month(data, s, 1000)
-	assert_eq(int(s.metrics["treasury"]), 560)
+	assert_eq(int(s.realm.treasury), 560)
 	assert_eq(_purse(), purse + 440, "the gold reaches the house")
 	assert_eq(_last_log("Harrow", HouseBook.LOAN).delta, 440.0)
 	assert_eq(s.realm.houses["Harrow"].memory, mini(memory + 10, 100), "it remembers")
@@ -142,11 +142,11 @@ func test_a_house_that_lost_its_land_is_still_repaid() -> void:
 func test_a_house_that_lost_its_land_takes_the_manor_on_default() -> void:
 	var loan := _harrow_loan_due_and_landless()
 	var cell := loan.security.cell
-	s.metrics["treasury"] = 100.0
+	s.realm.treasury = 100.0
 	var purse := _purse()
 	var memory := s.realm.houses["Harrow"].memory
 	CrownLoans.settle_month(data, s, 1000)
-	assert_eq(int(s.metrics["treasury"]), 0, "the treasury's gold goes to the house")
+	assert_eq(int(s.realm.treasury), 0, "the treasury's gold goes to the house")
 	assert_eq(_purse(), purse + 100)
 	assert_eq(MapManors.owner_of(data, s, cell), "Harrow", "the manor passes")
 	assert_eq(s.realm.houses["Harrow"].memory, memory - 25)
@@ -154,18 +154,18 @@ func test_a_house_that_lost_its_land_takes_the_manor_on_default() -> void:
 func test_a_loan_due_unpaid_takes_the_manor() -> void:
 	var loan := _harrow_loan_due()
 	var cell := loan.security.cell
-	s.metrics["treasury"] = 100.0
+	s.realm.treasury = 100.0
 	var purse := _purse()
 	var memory := s.realm.houses["Harrow"].memory
-	var legit := float(s.metrics["legitimacy"])
+	var legit := s.realm.legitimacy
 	CrownLoans.settle_month(data, s, 1000)
-	assert_eq(int(s.metrics["treasury"]), 0)
+	assert_eq(int(s.realm.treasury), 0)
 	assert_eq(_purse(), purse + 100)
 	assert_eq(_last_log("Harrow", HouseBook.LOAN).delta, 100.0)
 	assert_eq(MapManors.owner_of(data, s, cell), "Harrow")
 	assert_eq(Msg.key_of(s.country.manor_log[-1].reason), "manor.reason.loan_default")
 	assert_eq(s.realm.houses["Harrow"].memory, memory - 25)
-	assert_almost_eq(float(s.metrics["legitimacy"]), legit + data.bal("loan_default_legitimacy"), 0.001)
+	assert_almost_eq(s.realm.legitimacy, legit + data.bal("loan_default_legitimacy"), 0.001)
 	assert_eq(s.realm.loans, [])
 	var letters := _letters("letter.title.loan_defaulted")
 	assert_eq(letters.size(), 1)
@@ -191,9 +191,9 @@ func _tariff_default() -> CrownLoan:
 	var short := _half(loan.repay)
 	assert_gt(short, 0)
 	loan.due_tick = s.tick
-	s.metrics["treasury"] = float(loan.repay - short)
+	s.realm.treasury = float(loan.repay - short)
 	CrownLoans.settle_month(data, s, 1000)
-	assert_eq(int(s.metrics["treasury"]), 0)
+	assert_eq(int(s.realm.treasury), 0)
 	assert_true(loan.is_broken())
 	assert_eq(loan.left, short)
 	return loan
@@ -211,12 +211,12 @@ func test_a_tariff_in_default_is_paid_until_cleared() -> void:
 		months += 1
 		assert_lt(months, 400, "the tariff clears the debt")
 		s.tick += 1
-		s.metrics["treasury"] = 100000.0
+		s.realm.treasury = 100000.0
 		var left := loan.left
 		var revenue := CrownLoans.revenue_of(data, s, town)
 		assert_gt(revenue, 0)
 		CrownLoans.settle_month(data, s, 100000)
-		assert_eq(int(s.metrics["treasury"]), 100000 - mini(left, revenue))
+		assert_eq(int(s.realm.treasury), 100000 - mini(left, revenue))
 		if not s.realm.loans.is_empty():
 			assert_eq(loan.left, left - revenue)
 	assert_eq(CrownLoans.can_lend(data, s, "guilds"), stock)
@@ -225,13 +225,13 @@ func test_a_defaulted_tariff_loan_may_be_cleared_early() -> void:
 	var loan := _tariff_default()
 	var left := loan.left
 	var req := ActionRequest.make("LOAN_REPAY", {"loan": loan.id})
-	s.metrics["treasury"] = float(left - 1)
-	s.metrics["lord_gold"] = 0.0
+	s.realm.treasury = float(left - 1)
+	s.realm.lord_gold = 0.0
 	assert_eq(String(sys.validate(req, s)["key"]), "order.refused.loan_short")
-	s.metrics["treasury"] = float(left + 1000)
+	s.realm.treasury = float(left + 1000)
 	assert_true(Msg.is_ok(sys.validate(req, s)))
 	sys.execute(req, s)
-	assert_eq(int(s.metrics["treasury"]), 1000)
+	assert_eq(int(s.realm.treasury), 1000)
 	assert_eq(s.realm.loans, [])
 
 ## A month on the kernel's engine: the loan's line comes before the salaries.
@@ -240,7 +240,7 @@ func test_loans_are_paid_before_the_ministers() -> void:
 	s.tick = 0
 	var loan := _harrow_loan_due()
 	var crown_tax := RealmEconomy.purses(data, s).crown.tax
-	s.metrics["treasury"] = float(440 - crown_tax)
+	s.realm.treasury = float(440 - crown_tax)
 	var r := engine.advance(s)
 	assert_eq(s.realm.loans, [], "repaid whole")
 	assert_eq(_last_log("Harrow", HouseBook.LOAN).delta, 440.0, "the lender has the whole sum")
@@ -261,7 +261,7 @@ func test_a_security_lost_before_the_term_defaults_to_nothing() -> void:
 			other = family
 			break
 	assert_true(MapManors.set_owner(data, s, cell, other, Msg.make("manor.reason.sold", {"family": other, "gold": 1})))
-	s.metrics["treasury"] = 0.0
+	s.realm.treasury = 0.0
 	var memory := s.realm.houses["Harrow"].memory
 	CrownLoans.settle_month(data, s, 1000)
 	assert_eq(MapManors.owner_of(data, s, cell), other, "no manor passes")
@@ -279,11 +279,11 @@ func test_a_loan_from_a_realm_at_war_is_still_repaid() -> void:
 	ForeignRealm.edit_of(s, "corwyn").standing = -100
 	ForeignRealm.edit_of(s, "corwyn").host_day = s.absolute_day()
 	assert_true(ForeignCourts.locked(data, s, "corwyn"))
-	s.metrics["treasury"] = float(loan.repay + 10)
+	s.realm.treasury = float(loan.repay + 10)
 	var theirs := float(WorldFigures.value_of(data, s, path))
 	CrownLoans.settle_month(data, s, 1000)
 	assert_eq(s.realm.loans, [])
-	assert_eq(int(s.metrics["treasury"]), 10)
+	assert_eq(int(s.realm.treasury), 10)
 	assert_almost_eq(float(WorldFigures.value_of(data, s, path)), theirs + loan.repay, 0.001)
 	assert_eq(ForeignCourts.standing(s, "corwyn"), -100, "locked: the +10 does not apply")
 

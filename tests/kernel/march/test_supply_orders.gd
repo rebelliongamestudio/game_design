@@ -13,7 +13,7 @@ func before_each() -> void:
 	s = SuiteData.summoned(repo, SuiteData.campaign(repo, 42))
 	actions = ActionSystem.new(repo)
 	engine = TickEngine.new(repo)
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 
 func _land() -> String:
 	var codes: Array = s.regiments.keys()
@@ -86,11 +86,11 @@ func test_a_unit_in_a_battle_takes_its_supply_load_without_a_courier() -> void:
 	Play.in_battle(s, [code])
 	var req := ActionRequest.make("SUPPLY_CARRY_SET", {"regiment": code, "days": 30})
 	assert_eq(actions.validate(req, s), Msg.ok())
-	var before := float(s.metrics["treasury"])
+	var before := s.realm.treasury
 	actions.execute(req, s)
 	assert_eq(ArmyStores.carry_of(repo, s.regiments[code]), 30)
 	assert_true(s.post.couriers.is_empty())
-	assert_eq(before - float(s.metrics["treasury"]), OrderCost.gold_of(repo, "SUPPLY_CARRY_SET"))
+	assert_eq(before - s.realm.treasury, OrderCost.gold_of(repo, "SUPPLY_CARRY_SET"))
 
 func test_the_supply_order_of_a_unit_in_a_battle_starts_its_line_at_once() -> void:
 	var code := ""
@@ -116,12 +116,12 @@ func test_the_supply_order_of_a_unit_in_a_battle_starts_its_line_at_once() -> vo
 	var req := ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": town,
 		"rate": 1000, "with_column": true})
 	assert_eq(actions.validate(req, s), Msg.ok())
-	var before := float(s.metrics["treasury"])
+	var before := s.realm.treasury
 	actions.execute(req, s)
 	assert_true(s.post.couriers.is_empty())
 	assert_eq(String(SupplyLines.line(s, code).state), SupplyLines.RIDING)
 	assert_eq(String(SupplyLines.line(s, code).town), town)
-	assert_eq(before - float(s.metrics["treasury"]), OrderCost.gold_of(repo, "SUPPLY_POINT_SET"))
+	assert_eq(before - s.realm.treasury, OrderCost.gold_of(repo, "SUPPLY_POINT_SET"))
 
 func test_clear_ends_the_line_when_its_courier_reaches_the_town() -> void:
 	var code := _land()

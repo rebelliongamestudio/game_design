@@ -277,7 +277,7 @@ func test_a_drag_chooses_the_badges_from_one_list() -> void:
 		v._rig.pan_by(Vector2(40, 16))
 		assert_false(is_same(badges.badges(), before), "the drag cut the badges anew")
 		assert_true(is_same(badges._open_manors(), open), "from the list it had")
-	session.fixture(func(st: GameState) -> void: st.metrics = st.metrics.duplicate())
+	session.fixture(func(st: GameState) -> void: st.realm.set_figure("unrest", st.realm.unrest))
 	assert_false(is_same(badges._open_manors(), open), "a change of the realm makes another")
 
 

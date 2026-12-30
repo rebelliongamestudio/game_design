@@ -168,7 +168,7 @@ static func gold_of(term: String) -> int:
 
 ## Whether the treasury covers `term`.
 static func affordable(state: GameState, term: String) -> bool:
-	return float(state.metrics.get("treasury", 0.0)) >= float(gold_of(term))
+	return state.realm.treasury >= float(gold_of(term))
 
 
 ## The king's answers to `opened`: to accept it, one term of his own (half the gold asked, or the

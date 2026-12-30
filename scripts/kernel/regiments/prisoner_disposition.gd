@@ -135,7 +135,7 @@ static func _settle(repo: DataRepository, state: GameState, id: String) -> Done:
 	var written := tx.work.army.proposal_to_write(id)
 	written.status = "fulfilled"
 	written.result = result
-	tx.commit(["prisoner_batches", "prisoner_events", "military_cohorts", "military_rosters", "military_events", "metrics", "world"])
+	tx.commit(["world"])
 	return done
 
 
@@ -190,8 +190,8 @@ static func __take_promise(work: GameState, proposal: PrisonerProposal) -> void:
 	var terms := proposal.request
 	for some in terms.batches:
 		var source := proposal.frozen.batches[some.batch_id].source_cohort
-		var cohort: MilitaryCohort = work.military_cohorts[source].clone()   # replaced, never edited in place
-		work.military_cohorts[source] = cohort
+		var cohort: MilitaryCohort = work.force.military_cohorts[source].clone()   # replaced, never edited in place
+		work.force.put_cohort(source, cohort)
 		cohort.add_promise({"count": some.count, "until_day": terms.no_fighting_until_day,
 			"reason": Msg.make("prisoner.agreed_not_to_fight", {"reason": terms.reason}), "proposal_id": terms.id})
 
@@ -201,7 +201,7 @@ static func __tell_houses(repo: DataRepository, work: GameState, proposal: Priso
 	var held_by := {}   # [house, its realm] -> {the realms that held its people}
 	for some in proposal.request.batches:
 		var batch := proposal.frozen.batches[some.batch_id]
-		var house := work.military_cohorts[batch.source_cohort].family_name
+		var house := work.force.military_cohorts[batch.source_cohort].family_name
 		if house != "":
 			held_by.get_or_add([house, batch.origin_realm], {})[proposal.frozen.holders[batch.holder_code].realm] = true
 	var term := repo.prisoner_terms[proposal.request.kind]
@@ -353,7 +353,7 @@ static func __look(repo: DataRepository, state: GameState, terms: PrisonerPropos
 		names.sort()
 		if names != some.named_ids or (not names.is_empty() and (some.count != batch.held() or some.count != names.size())):
 			return Msg.make("order.refused.prisoner_named_once")
-		var source: MilitaryCohort = state.military_cohorts.get(batch.source_cohort)
+		var source: MilitaryCohort = state.force.military_cohorts.get(batch.source_cohort)
 		if source == null or source.captured_current < some.count:
 			return Msg.make("order.refused.prisoner_source_gone")
 		var code := batch.holder_code
@@ -422,7 +422,7 @@ static func _prisoner_refusal(repo: DataRepository, state: GameState, batch: Pri
 	var over := BattleRecord.find(state, battle_id)
 	if battle == null and over != null:
 		agreed = over.agreements
-	var cohort: MilitaryCohort = state.military_cohorts.get(batch.source_cohort)
+	var cohort: MilitaryCohort = state.force.military_cohorts.get(batch.source_cohort)
 	var source := cohort.unit_code if cohort != null else ""
 	if source != "" and Battle.binds_in(agreed, "noble_ransom", "allow", state.absolute_day(),
 			[batch.holder_code], source):

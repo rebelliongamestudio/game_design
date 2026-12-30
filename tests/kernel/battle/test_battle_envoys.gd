@@ -20,7 +20,7 @@ func _field(role: String) -> Dictionary:
 	EnemyAi.raise(s, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_ADVANCE, "target_kind": "", "target_id": "", "think_day": 0, "plunder": 0}))
 	repo.balance["envoys_price_permille"] = 0   # whatever its target yields, it asks the least
 	repo.balance["envoys_price_min"] = PRICE
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	return {"repo": repo, "state": s, "engine": TickEngine.new(repo), "own": own, "foe": foe, "host": host}
 
 
@@ -77,7 +77,7 @@ func test_no_terms_bring_the_champions_the_same_day_across_a_save() -> void:
 	var reply := (f.engine as TickEngine).resolve_decision(f.state, String(out.decision["token"]), "offer:truce")
 	assert_eq(reply.status, "accepted")
 	assert_eq(reply.talk.agreed, "", "he will not have it")
-	assert_eq(float(f.state.metrics["treasury"]), 1000.0, "an offer refused costs nothing")
+	assert_eq(f.state.realm.treasury, 1000.0, "an offer refused costs nothing")
 	f.state = Scenario.roundtrip(f.state)
 	var next := (f.engine as TickEngine).resolve_day(f.state)
 	assert_eq(next.status, "blocked", "the day stops again")
@@ -101,16 +101,16 @@ func test_a_foray_paid_goes_home_loaded_and_the_court_remembers() -> void:
 	_mind(f, "pay", false)
 	var bold := _seat(f, "marshal", 90)
 	var mild := _seat(f, "chancellor", 50)
-	var before := [bold.opinion, mild.opinion, float(f.state.metrics["legitimacy"])]
+	var before := [bold.opinion, mild.opinion, f.state.realm.legitimacy]
 	var done := _answer(f, "accept")
 	assert_eq(done["reply"]["talk"]["agreed"], "paid_home")
-	assert_eq(float(f.state.metrics["treasury"]), 1000.0 - PRICE)
+	assert_eq(f.state.realm.treasury, 1000.0 - PRICE)
 	assert_eq(int(f.state.force.hosts[f.host].plunder), PRICE, "the gold goes home with him")
 	assert_eq(String(f.state.force.hosts[f.host].mode), EnemyHost.MODE_WITHDRAW)
 	assert_eq(f.state.battle.battles, [], "there is no battle")
 	assert_eq(bold.opinion, int(before[0]) - 2)
 	assert_eq(mild.opinion, int(before[1]))
-	assert_almost_eq(float(f.state.metrics["legitimacy"]), float(before[2]) - 2.0, 0.001)
+	assert_almost_eq(f.state.realm.legitimacy, float(before[2]) - 2.0, 0.001)
 	var end := (f.engine as TickEngine).resolve_day(f.state)
 	assert_eq(end.status, "complete", "the day goes on")
 	var kinds: Array = end.journal.battles.map(func(e: BattleNews) -> String: return e.kind)
@@ -200,7 +200,7 @@ func test_a_foray_bidden_goes_home_with_nothing() -> void:
 	assert_eq(done["reply"]["talk"]["agreed"], "foe_leaves")
 	assert_eq(String(f.state.force.hosts[f.host].mode), EnemyHost.MODE_WITHDRAW)
 	assert_eq(int(f.state.force.hosts[f.host].plunder), 0)
-	assert_eq(float(f.state.metrics["treasury"]), 1000.0)
+	assert_eq(f.state.realm.treasury, 1000.0)
 
 
 func test_the_crown_leaves_with_honour_whole_and_unpursued() -> void:
@@ -226,7 +226,7 @@ func test_the_crown_leaves_with_honour_whole_and_unpursued() -> void:
 func test_a_poor_king_is_not_offered_what_he_cannot_pay() -> void:
 	var f := _field(RaidHost.ROLE_RAIDER)
 	_mind(f, "pay", true)
-	f.state.metrics["treasury"] = PRICE / 2.0
+	f.state.realm.treasury = PRICE / 2.0
 	var out := _to_parley(f)
 	assert_does_not_have(out.decision["choices"], "accept")
 	assert_has(out.decision["choices"], "offer:pay:%d" % int(PRICE / 2.0), "the half he has, he may offer")
@@ -237,7 +237,7 @@ func test_the_terms_are_the_players_wherever_the_king_is() -> void:
 	var f := _field(RaidHost.ROLE_RAIDER)
 	_mind(f, "pay", true)
 	assert_eq(_answer(f, "accept")["reply"]["talk"]["agreed"], "paid_home")
-	assert_eq(float(f.state.metrics["treasury"]), 1000.0 - PRICE)
+	assert_eq(f.state.realm.treasury, 1000.0 - PRICE)
 
 
 ## The enemy's mind, on the shipped numbers: hunger and weakness make him ask, strength and

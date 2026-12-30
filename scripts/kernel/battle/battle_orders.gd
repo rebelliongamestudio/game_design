@@ -191,7 +191,7 @@ static func deliver(repo: DataRepository, state: GameState, id: String) -> Battl
 		for code: String in order.targets:
 			heads += mini(MilitaryRoster.living(state, code), int(order.target_counts[code]))
 		var price := mini(_reward_gold(repo, heads), Purses.kept_for(state, BattleOrder._purse_of(id)))
-		if int(state.metrics["treasury"]) < price:
+		if int(state.realm.treasury) < price:
 			return _invalidate(repo, state, id, Msg.make("army.warrant.reward_gone"))
 		Purses.move(state, "treasury", -price, Msg.make("army.warrant.reward_paid"), true)
 		result.effects.append(Change.OfMetric.new("treasury", -price, Msg.make("army.warrant.reward_paid"), true))
@@ -249,9 +249,9 @@ static func _surrender(repo: DataRepository, state: GameState, battle: Battle, s
 	var codes: Array = battle.side(side).codes()
 	for code: String in codes:
 		var fielded: Array = UnitRoster.cohort_ids_of(state, code).filter(func(id: String) -> bool:
-			return (state.military_cohorts[id] as MilitaryCohort).stage == "active")   # recruits still muster in their town
+			return (state.force.military_cohorts[id] as MilitaryCohort).stage == "active")   # recruits still muster in their town
 		for cohort_id: String in fielded:
-			var cohort: MilitaryCohort = state.military_cohorts[cohort_id]
+			var cohort: MilitaryCohort = state.force.military_cohorts[cohort_id]
 			var person := cohort.person_id
 			var character: Character = state.people.characters.get(person) as Character
 			if person == "you" or (character != null and character.category == "player"):
@@ -287,8 +287,7 @@ static func _surrender(repo: DataRepository, state: GameState, battle: Battle, s
 		var custody := PrisonerSystem.holder_defeated(repo, candidate, code, controllers, "surrender_custody:" + id + ":" + code)
 		if not custody.is_ok():
 			return Surrendered.refused(custody.error)
-	tx.commit(["military_cohorts", "military_rosters", "military_events", "prisoner_batches",
-		"prisoner_events"])
+	tx.commit([])
 	battle = Battle.edit_of(state, battle.id)   # the commit may have moved the record
 	var taken: Array[MenMove.OfCohort] = moves.filter(func(move: MenMove.OfCohort) -> bool: return not StoryPeople.moves_needed(state, move))
 	for code: String in codes:

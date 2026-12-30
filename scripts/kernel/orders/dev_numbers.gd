@@ -57,7 +57,7 @@ static func subjects(repo: DataRepository, state: GameState, kind: String) -> Ar
 	var out: Array[String] = []
 	match kind:
 		REALM:
-			out.assign(MapOwnership.realms_in_play(repo, state))
+			out.assign(ArmySystem.realms_in_play(repo, state))
 		PROVINCE:
 			out.assign(repo.provinces.keys())
 		HOUSE:
@@ -144,7 +144,7 @@ static func set_to(repo: DataRepository, state: GameState, path: String, value: 
 		REGIMENT:
 			return __set_regiment(repo, state, parts[1], parts[2], int(to), why)
 		_:
-			return WorldLedger.apply(repo, state, path, to - figure.now, why, "dev").refused
+			return WorldLedger.apply(repo, state, path, to - figure.now, why, "dev", false, MilitaryCohort.held_at(repo, state, path)).refused
 	return Msg.ok()
 
 
@@ -269,7 +269,7 @@ static func __event_id(state: GameState, code: String) -> String:
 	var nth := 1
 	while true:
 		var id := "dev:%s:%d:%d" % [code, state.absolute_day(), nth]
-		if not state.military_events.has(id) and not state.military_cohorts.has(id):
+		if not state.force.military_events.has(id) and not state.force.military_cohorts.has(id):
 			return id
 		nth += 1
 	return ""
@@ -291,7 +291,7 @@ static func __leaving(state: GameState, code: String, count: int) -> Array[MenMo
 static func __ranks(state: GameState, code: String) -> Array[MilitaryCohort]:
 	var out: Array[MilitaryCohort] = []
 	for id: String in UnitRoster.cohort_ids_of(state, code):
-		var cohort: MilitaryCohort = state.military_cohorts[id]
+		var cohort: MilitaryCohort = state.force.military_cohorts[id]
 		if cohort.stage == "active" and not cohort.has_person():
 			out.append(cohort)
 	out.sort_custom(func(a: MilitaryCohort, b: MilitaryCohort) -> bool:

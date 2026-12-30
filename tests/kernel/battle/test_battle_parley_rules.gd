@@ -55,7 +55,7 @@ func test_champions_are_the_side_commanders_never_the_king() -> void:
 	var royal: String = f.battle.side(foe).units[0]
 	var man := UnitRoster.commander_of(f.state, royal)
 	assert_true(BattleParley.champions(f.repo, f.state, f.battle, foe).has(man))
-	Unit.edit_of(f.state, royal).is_royal = true
+	f.state.force.unit_to_write(royal).is_royal = true
 	assert_true(Units.row(f.repo, royal, f.state).is_royal)
 	assert_false(BattleParley.champions(f.repo, f.state, f.battle, foe).has(man))
 
@@ -65,7 +65,7 @@ func test_no_champion_no_call() -> void:
 	var crown := BattleParley.crown_side(f.state, f.battle)
 	var foe := "def" if crown == "att" else "att"
 	for code: String in f.battle.side(foe).units:
-		UnitRoster.edit_of(f.state, code).appoint(1, "", "", Msg.make("test"))
+		f.state.force.roster_to_write(code).appoint(1, "", "", Msg.make("test"))
 	f.repo.balance["parley_min_fit_men"] = 0
 	assert_eq(BattleParley.champions(f.repo, f.state, f.battle, foe), [])
 	assert_eq(BattleParley._calls(f.repo, f.state, f.battle, crown), "")

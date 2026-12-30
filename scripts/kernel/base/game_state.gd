@@ -7,8 +7,6 @@ var tick: int = 0
 ## thirtieth day's end is the tick). Saved.
 var day: int = 1
 var rng: Rng
-## The realm's figures by name; `default_metrics` has every one. The purses move through Purses alone.
-var metrics: Dictionary = {}
 ## The family name of the royal house, set as the reign is founded (CampaignFactory), and what the house was called
 ## before, "" for no other name (MapManors, HouseArms).
 var family_name := ""
@@ -233,7 +231,7 @@ var land := Land.new()
 var country := CountryData.new()
 ## The people of the reign, and what they feel, know and remember.
 var people := PeopleData.new()
-## What the realm keeps of its own affairs. (`metrics` and `world` are its figures, `houses` the houses' books.)
+## What the realm keeps of its own affairs, its figures with them; `world` has those that were moved from the pack's.
 var realm := RealmData.new()
 ## The supply lines and the camps left standing.
 var march := MarchData.new()
@@ -243,23 +241,8 @@ var siege := SiegeData.new()
 var battle := BattleData.new()
 ## What the regiments' days leave behind. (`regiments` is the table of the regiments themselves.)
 var army := ArmyData.new()
-## What the month has done to a regiment's men already, by its key -> the month (ArmySystem): the drift of their morale,
-## the wounds that heal, the hazard they stood in.
-var men_marks: Dictionary[String, int] = {}
 ## What the crown knows of the enemy.
 var sight := SightData.new()
-## Every kingdom's army as UNITS: unit code -> its Unit. Split from the pack once, as the
-## campaign starts (ArmySplit); read through Units.row / ArmySystem.roster, never directly.
-var army_roster: Dictionary[String, Unit] = {}
-## One personnel ledger: projects and prisoner batches reference these cohorts.
-## unit code -> UnitRoster; saved as each roster's to_dict().
-var military_rosters: Dictionary[String, UnitRoster] = {}
-## id -> MilitaryCohort; saved as each cohort's to_dict().
-var military_cohorts: Dictionary[String, MilitaryCohort] = {}
-## Event id -> its receipt, so that no change of the men is made twice.
-var military_events: Dictionary[String, PersonnelReceipt] = {}
-var prisoner_batches: Array[PrisonerBatch] = []
-var prisoner_events: Dictionary[String, CustodyEvent] = {}
 ## What the council keeps.
 var court := CourtData.new()
 ## What the orders leave behind them.
@@ -268,8 +251,6 @@ var orders := OrdersData.new()
 var post := PostData.new()
 ## What those who write to the king keep.
 var letters := LettersData.new()
-## MilitaryIndex's person -> cohort ids, derived from military_cohorts. A cache; not saved.
-var military_index: Dictionary = {}
 ## What the kernel derives from this state and keeps (StateCache): not saved,
 ## empty in a copy, shared with a transaction's `work` (StateTx.begin).
 var cache := StateCache.new()
@@ -285,7 +266,7 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 49
+const SAVE_VERSION := 51
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 
@@ -293,7 +274,7 @@ func to_dict() -> Dictionary:
 	var saved := {
 		"version": SAVE_VERSION, "map_id": map_id,
 		"tick": encode_values(tick), "day": encode_values(day), "rng": rng.to_dict(),
-		"metrics": encode_values(metrics.duplicate()),
+		"metrics": null,
 		"purse_month": null, "gold_set_aside": null,
 		"characters": null, "council": null,
 		"relationships": null,
@@ -341,11 +322,11 @@ func to_dict() -> Dictionary:
 		"battle_events": null,
 		"day_resolution": encode_values(day_resolution.to_dict() if day_resolution != null else {}),
 		"resume_speed": resume_speed,
-		"military_rosters": StateRecord.save_table(military_rosters),
-		"military_cohorts": StateRecord.save_table(military_cohorts),
-		"military_events": StateRecord.save_table(military_events),
-		"prisoner_batches": StateRecord.save_list(prisoner_batches),
-		"prisoner_events": StateRecord.save_table(prisoner_events),
+		"military_rosters": null,
+		"military_cohorts": null,
+		"military_events": null,
+		"prisoner_batches": null,
+		"prisoner_events": null,
 		"prisoner_proposals": null,
 		"unit_prize_gold": null,
 		"battle_records": null,
@@ -355,7 +336,7 @@ func to_dict() -> Dictionary:
 		"town_takes": null,
 		"sightings": null, "scout_log": null,
 		"foe_next_id": null,
-		"army_roster": encode_values(StateRecord.save_table(army_roster)),
+		"army_roster": null,
 		"couriers": null,
 		"war_drafts": null, "war_plans": null,
 		"army_groups": null, "army_group_next_id": null,
@@ -372,7 +353,7 @@ func to_dict() -> Dictionary:
 		"advice": null,
 		"council_phase_kept": null,
 		"grievance": null,
-		"conduct_marks": null, "men_marks": encode_values(men_marks.duplicate()),
+		"conduct_marks": null, "men_marks": null,
 	}
 	if realm.holds("revolt"):   # a reign without one saves no key for it
 		saved["revolt"] = null
@@ -385,15 +366,12 @@ func to_dict() -> Dictionary:
 	return saved
 
 ## The fields the save leaves out: caches and change keys.
-const UNSAVED: Array[String] = ["military_index",
-	"cache", "commits", "news_posts"]
+const UNSAVED: Array[String] = ["cache", "commits", "news_posts"]
 
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
-const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
-	"month_report", "story_hold",
-	"regiments", "foes",
-	"news_box", "day_resolution", "army_roster"]
+const RECORDS: Array[String] = ["month_report", "story_hold", "regiments", "foes",
+	"news_box", "day_resolution"]
 
 ## The fields that hold objects of other classes; `fingerprints` and `copy` take each by its name.
 const OBJECTS: Array[String] = ["rng"]
@@ -455,8 +433,6 @@ func copy() -> GameState:
 		if not (p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE):
 			continue
 		var name: String = p["name"]
-		if name == "military_index":   # a cache
-			continue
 		if name in RECORDS:
 			s.set(name, StateRecord.hand_out(get(name)))
 			continue
@@ -469,10 +445,6 @@ func copy() -> GameState:
 			s.set(name, v)
 	s.rng = rng.clone() if rng != null else null
 	s.news_posts = 0
-	# every metric the template names is present, as from_dict guarantees
-	for key: String in default_metrics().keys():
-		if not s.metrics.has(key):
-			s.metrics[key] = 0.0
 	return s
 
 static func from_dict(d: Dictionary) -> GameState:
@@ -486,21 +458,12 @@ static func from_dict(d: Dictionary) -> GameState:
 		return null
 	var s := GameState.new()
 	var under_way: Dictionary = decode_values(d.get("day_resolution", {}))
-	StateRecord.load_list(whole(d.get("prisoner_batches", [])), s.prisoner_batches)
-	StateRecord.load_table(whole(d.get("prisoner_events", {})), s.prisoner_events)
-	StateRecord.load_table(whole(d.get("military_cohorts", {})), s.military_cohorts)
-	StateRecord.load_table(whole(d.get("military_rosters", {})), s.military_rosters)
-	StateRecord.load_table(whole(d.get("military_events", {})), s.military_events)
 	s.resume_speed = int(decode_values(d.get("resume_speed", 0)))
 	s.day_resolution = DayResolution.of_saved(under_way)
 	s.map_id = String(d.get("map_id", ""))
 	s.tick = int(decode_values(d["tick"]))
 	s.day = clampi(int(decode_values(d.get("day", 1))), 1, Calendar.DAYS_PER_TICK)
 	s.rng = Rng.from_dict(d["rng"])
-	s.metrics = decode_values(d["metrics"])
-	for key: String in default_metrics().keys():
-		if not s.metrics.has(key):
-			s.metrics[key] = 0.0
 	s.family_name = String(d.get("family_name", ""))
 	s.house_was = String(d.get("house_was", ""))
 	s.story_hold.read(decode_values(d.get("story_hold", {})))
@@ -513,40 +476,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.factor_stock.assign(decode_values(d.get("factor_stock", {})))
 	StateRecord.load_table(decode_values(d.get("regiments", {})), s.regiments)
 	StateRecord.load_table(decode_values(d.get("foes", {})), s.foes)
-	StateRecord.load_table(decode_values(d.get("army_roster", {})), s.army_roster)
-	s.men_marks.assign(decode_values(d.get("men_marks", {})))
 	for subject in s.subjects():
 		subject.load_from(d)
 	return s
 
-
-## Every metric a campaign starts with, in one place: new_campaign seeds a
-## fresh state from it and GameState.from_dict fills whatever a save is
-## missing, so nothing that reads `state.metrics` can meet an absent key.
-## Called without a repository (from_dict has none at hand) every figure is
-## 0 — the honest default for the pools, and the save carries the rest.
-static func default_metrics(data: DataRepository = null) -> Dictionary:
-	var b := func(key: String) -> float: return 0.0 if data == null else data.bal(key)
-	return {
-		# The CROWN's pools — the realm's treasury and stores 
-		# (marked with the crown).
-		"treasury": b.call("start_treasury"),
-		"strategic": 0.0,
-		"grain": 0.0,  # the CIVIL pool; the key stays for its readers
-		# The LORD's own purse — what the player's house holds as lord of its
-		# own provinces and may spend freely (marked with
-		# the family's arms). Its own manors pay into it; manors inside the
-		# realm are bought from it.
-		"lord_gold": 0.0,
-		"lord_strategic": 0.0,
-		"lord_civil": 0.0,
-		"tax_rate": b.call("start_tax_rate"),
-		"tariff_rate": b.call("start_tariff_rate"),
-		"tax_income": 0.0,
-		"admin_capacity": b.call("admin_base"),
-		"legitimacy": b.call("start_metric_default"),
-		"unrest": 0.0,
-		"church_opinion": b.call("start_metric_default"),
-		"peasant_contentment": b.call("start_metric_default"),
-		"grain_ration": 0.0,
-	}

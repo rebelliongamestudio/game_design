@@ -492,7 +492,7 @@ func __may(request: ActionRequest) -> bool:
 ## two gifts that the realm's page offers, or all he has where that is less.
 func __gives_his_own(refusal: Dictionary) -> bool:
 	return Purses.own_would_do(refusal) and __order(ActionRequest.make("TREASURY_GIFT",
-		{"gold": mini(int(repo.bal("own_gold_gift_step")), int(__state().metrics["lord_gold"]))}))
+		{"gold": mini(int(repo.bal("own_gold_gift_step")), int(__state().realm.lord_gold))}))
 
 
 ## Gives the orders the marshal's letter on missed pay offers: the men who stand in the field for nothing go home.
@@ -531,7 +531,7 @@ func __build(most: int) -> void:
 			if site == null or not __order(site):
 				break
 	var left := mini(most, GoodsFactor.room(repo, __state(), "civil"))
-	var own := mini(int(__state().metrics["lord_civil"]), left)
+	var own := mini(int(__state().realm.lord_civil), left)
 	if own > 0:
 		var gift := ActionRequest.make("GOODS_GIVE", {"gold": own, "to": LordGoods.PEOPLE})
 		var sale := ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": own, "from": GoodsSellOrder.LORD})
@@ -539,14 +539,14 @@ func __build(most: int) -> void:
 			left -= own
 	if __are_hungry():
 		__order(ActionRequest.make("ROYAL_RELIEF"))
-	var spare := int(__state().metrics["grain"] - ConcernScanner.line_of(__state(), repo, "grain"))
+	var spare := int(__state().realm.grain - ConcernScanner.line_of(__state(), repo, "grain"))
 	if mini(spare, left) > 0:
 		__order(ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": mini(spare, left)}))
 
 
 ## Whether the people are under the line the chaplain worries at.
 func __are_hungry() -> bool:
-	return float(__state().metrics["peasant_contentment"]) < ConcernScanner.line_of(__state(), repo, "peasant_contentment")
+	return __state().realm.peasant_contentment < ConcernScanner.line_of(__state(), repo, "peasant_contentment")
 
 
 ## The first of the crown's manors where `work` can be begun today, or one it needs first; null for none.
@@ -638,7 +638,7 @@ func __raise(arm := "infantry", men := RECRUITS) -> bool:
 			"source_province": repo.burgs[town].province_code, "assembly_town": town}
 		var offer := RecruitmentSystem.quote(repo, s, RecruitmentProject.Request.of(form))
 		if Msg.is_ok(offer.error):
-			if s.metrics["treasury"] - offer.gold >= WAGES_KEPT * ArmyPay.month_bill(repo, s):
+			if s.realm.treasury - offer.gold >= WAGES_KEPT * ArmyPay.month_bill(repo, s):
 				return __order(ActionRequest.make("ARMY_RECRUIT", form))
 			return false
 	return false
@@ -771,7 +771,7 @@ func __wall() -> void:
 	towns.sort_custom(func(a: String, b: String) -> bool:
 		return __far(a, camp) < __far(b, camp) if __far(a, camp) != __far(b, camp) else a < b)
 	for town: String in towns:
-		if float(__state().metrics["treasury"]) - TownWalls.price(repo, __state()) < ArmyPay.month_bill(repo, __state()) * WAGES_KEPT:
+		if __state().realm.treasury - TownWalls.price(repo, __state()) < ArmyPay.month_bill(repo, __state()) * WAGES_KEPT:
 			return
 		var wall := ActionRequest.make("TOWN_WALL", {"town": town})
 		if __may(wall):
@@ -1073,7 +1073,7 @@ func __because(figure: String, why: String, by: float) -> void:
 ## What moved since `before`, all of it for one reason.
 func __moved(before: Dictionary, why: String) -> void:
 	for figure: String in FIGURES:
-		__because(figure, why, float(__state().metrics.get(figure, 0.0)) - float(before[figure]))
+		__because(figure, why, float(__state().realm.figure(figure)) - float(before[figure]))
 
 
 ## What moved the opinion of each who sits in the council at the end: {character: {seat, why: {reason: sum}}}.
@@ -1097,7 +1097,7 @@ func __minds() -> Dictionary:
 func __figures() -> Dictionary:
 	var out := {}
 	for figure: String in FIGURES + PURSES + ["tax_rate"]:
-		out[figure] = snappedf(float(__state().metrics.get(figure, 0.0)), 0.01)
+		out[figure] = snappedf(RealmFigures.now(repo, __state(), figure), 0.01)
 	return out
 
 

@@ -45,7 +45,7 @@ static func __sight_key(state: GameState) -> Array:
 	var rows := 0
 	for table: Dictionary in [state.regiments, state.foes]:
 		for code: String in table:
-			var row: Unit = state.army_roster.get(code)
+			var row: Unit = state.force.army_roster.get(code)
 			rows = hash([rows, row.revision if row != null else -1])
 			if not MilitaryRoster.has_living(state, code):
 				empty.append(code)

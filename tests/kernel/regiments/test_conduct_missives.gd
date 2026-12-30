@@ -19,7 +19,7 @@ func before_each() -> void:
 	state.day = 1
 	SuiteData.grow_again(state)
 	state.army.conduct_marks.clear()
-	state.men_marks.clear()
+	state.force.men_marks.clear()
 	SuiteData.no_hazards(state)
 
 
@@ -76,7 +76,7 @@ func test_letter_for_each_event_type() -> void:
 func test_the_letter_says_why_the_crowns_name_fell() -> void:
 	var units := H.land_units(repo, state).filter(func(c: String) -> bool: return HouseMen.is_kings(repo, state, c)).slice(0, 2)
 	var prov := H.foreign_province(repo, state)
-	var was := float(state.metrics["legitimacy"])
+	var was := state.realm.legitimacy
 	var events: Array[RegimentNews] = []
 	for c: String in units:
 		Regiment.edit_of(state, c).supplies = 0
@@ -86,7 +86,7 @@ func test_the_letter_says_why_the_crowns_name_fell() -> void:
 	var said: Array = MissiveWriter.conduct_dispatch(repo, state, events).facts.filter(
 		func(f: Missive.Fact) -> bool: return f.told()["key"] == "conduct.crown_answers")
 	assert_eq(said.map(func(f: Missive.Fact) -> Dictionary: return f.told()["params"]),
-		[{"regiment": units[0], "legitimacy": int(was - float(state.metrics["legitimacy"]))}])
+		[{"regiment": units[0], "legitimacy": int(was - state.realm.legitimacy)}])
 
 
 func test_stripped_bare_event_names_the_last_taker() -> void:
@@ -94,7 +94,7 @@ func test_stripped_bare_event_names_the_last_taker() -> void:
 	var first := String(units[0])
 	var last := String(units[1])
 	var prov := H.home_province(repo, state)
-	var row := Unit.edit_of(state, first)
+	var row := state.force.unit_to_write(first)
 	for arm: String in repo.arms:
 		row.set_men(arm, 0)
 	row.infantry = 1000

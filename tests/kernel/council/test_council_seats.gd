@@ -17,8 +17,8 @@ func before_each() -> void:
 	state = SuiteData.campaign(data, 42)
 	state.tick = 14
 	state.court.keep_phase(CouncilPhase.GUIDED)   # the council proposes orders for ever
-	state.metrics["treasury"] = 60000.0
-	state.metrics["grain"] = 60000.0
+	state.realm.treasury = 60000.0
+	state.realm.grain = 60000.0
 	EventEffects.apply("leave_court:%s:gone" % state.people.council[SEAT], state, data)
 
 
@@ -62,12 +62,12 @@ func test_every_row_names_a_person_a_seat_and_who_speaks_for_them() -> void:
 
 
 func test_the_chair_is_filled_and_paid_for() -> void:
-	var purse: float = state.metrics["treasury"]
+	var purse: float = state.realm.treasury
 	var before := {QUEEN: __opinion(QUEEN), CORINA: __opinion(CORINA), TESSA: __opinion(TESSA)}
 	var out := __fill(QUEEN)
 	assert_eq(String(state.people.council[SEAT]), QUEEN)
 	assert_eq(state.people.seat_of(QUEEN), SEAT)
-	assert_eq(purse - float(state.metrics["treasury"]),
+	assert_eq(purse - state.realm.treasury,
 		OrderCost.gold_of(data, CouncilSeats.RECRUIT) + __price(__ask(QUEEN)))
 	assert_eq(__opinion(QUEEN) - int(before[QUEEN]), int(data.bal("recruit_opinion")))
 	for who: String in [CORINA, TESSA]:
@@ -107,8 +107,8 @@ func test_one_who_thinks_ill_of_the_king_will_not_serve() -> void:
 
 
 func test_the_price_must_be_in_the_purse() -> void:
-	state.metrics["treasury"] = OrderCost.gold_of(data, CouncilSeats.RECRUIT) + 1.0
-	state.metrics["lord_gold"] = 0.0
+	state.realm.treasury = OrderCost.gold_of(data, CouncilSeats.RECRUIT) + 1.0
+	state.realm.lord_gold = 0.0
 	assert_eq(__why(QUEEN), "order.refused.no_gold")
 
 
@@ -141,7 +141,7 @@ func test_a_month_with_the_chair_empty_and_one_with_it_taken() -> void:
 	assert_eq(ActionSystem.new(data).execute(__ask(QUEEN), kept).ok, true)
 	assert_false(spoken.call(TickEngine.new(data).advance(kept)), "taken")
 	var skill := float((kept.people.characters[QUEEN] as Character).skills["sk_admin"]) * data.seats[SEAT].capacity_per_skill
-	assert_almost_eq(float(kept.metrics["admin_capacity"]) - float(state.metrics["admin_capacity"]),
+	assert_almost_eq(kept.realm.admin_capacity - state.realm.admin_capacity,
 		-data.seats[SEAT].vacancy_amount + skill, 0.001)
 
 
@@ -149,7 +149,7 @@ func test_a_month_with_the_chair_empty_and_one_with_it_taken() -> void:
 func test_the_new_one_speaks_from_the_chair() -> void:
 	assert_ne(EmptySeats.speaker(data, state, SEAT), SEAT)
 	__fill(TESSA)
-	state.metrics["unrest"] = 90.0
+	state.realm.unrest = 90.0
 	var concerns := ConcernScanner._scan(state, data)
 	assert_eq(String(concerns[0]["seat"]), SEAT)
 	assert_true(SuggestionGenerator.new(data, ActionSystem.new(data)).generate(state, concerns).any(
@@ -184,14 +184,14 @@ func test_the_first_chancellors_scene_is_not_the_next_ones() -> void:
 func __month_without(seat: String) -> Array[Dictionary]:
 	var full := SuiteData.campaign(data, 42)
 	__train(full, 40)
-	full.metrics["legitimacy"] = data.bal("drift_baseline")
+	full.realm.legitimacy = data.bal("drift_baseline")
 	var lacks := full.copy()
 	EventEffects.apply("leave_court:%s:gone" % lacks.people.council[seat], lacks, data)
 	TickEngine.new(data).advance(full)
 	TickEngine.new(data).advance(lacks)
 	var out: Array[Dictionary] = []
 	for s: GameState in [lacks, full]:
-		out.append({"legitimacy": s.metrics["legitimacy"], ArmyTraining.FIGURE: ArmyTraining.quality(data, s)})
+		out.append({"legitimacy": s.realm.legitimacy, ArmyTraining.FIGURE: ArmyTraining.quality(data, s)})
 	return out
 
 

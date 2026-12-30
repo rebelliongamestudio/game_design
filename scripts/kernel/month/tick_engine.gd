@@ -666,7 +666,7 @@ func __month_goods(state: GameState, r: TickReport) -> void:
 	# all anyway, to be recomputed by the day buckets, not in one lump at the
 	# month's turn.
 	var was_idle := __idle(state)
-	for line in IndustrySystem.settle_month(data, state):
+	for line in IndustrySystem.settle_month(data, state, int(state.realm.lord_strategic), int(state.realm.lord_civil)):
 		_apply(r, state, line.metric, line.delta, line.reason)
 	newly_idle = _newly_idle(state, was_idle)
 	# The war workshops: this
@@ -827,8 +827,6 @@ func _settle_economy(state: GameState, r: TickReport) -> void:
 ## the other goods. Whole gold, from RealmEconomy's sums. Fills
 ## `began_withholding` with the families that began to withhold this month.
 func __month_income(state: GameState, r: TickReport) -> void:
-	# Every key is there: GameState.default_metrics is the one place a
-	# metric's presence is settled, for every campaign.
 	HouseContract.ensure(data, state)
 	var p := RealmEconomy.purses(data, state)
 	__month_split = p
@@ -851,10 +849,9 @@ func __month_income(state: GameState, r: TickReport) -> void:
 ## What the month costs: the loans due (CrownLoans.settle_month), the ministers' salaries and the
 ## court's ration; and what the lord's own fields and walls bring, the harvest in autumn.
 func __month_costs(state: GameState, r: TickReport) -> void:
-	var m := state.metrics
 	var p := __month_split
 	__month_split = null
-	_set_metric(r, m, "tax_income", float(p.lord.tax + p.crown.tax), Msg.make("world.month.tax_income"))
+	_set_metric(r, state, "tax_income", float(p.lord.tax + p.crown.tax), Msg.make("world.month.tax_income"))
 	# The court is the crown's: its ministers and its table.
 	var paid := RealmEconomy.salaries(data, state)
 	# Loans due are paid before the ministers (ECONOMY_SYSTEM.md §8), weighed
@@ -874,8 +871,9 @@ func __month_costs(state: GameState, r: TickReport) -> void:
 	# The floor is a line like any other (invariant 4): what could not be
 	# eaten is written off with its reason, never cut silently.
 	for pool: String in ["grain", "lord_civil"]:
-		if m[pool] < 0.0:
-			_apply(r, state, pool, -m[pool], Msg.make("world.month.floor"))
+		var stands := state.realm.figure(pool)
+		if stands < 0.0:
+			_apply(r, state, pool, -stands, Msg.make("world.month.floor"))
 	if data.bal("economy_check_full") > 0.0:
 		var bad := RealmEconomy.check_full(data, state)
 		if not bad.is_empty():
@@ -883,7 +881,6 @@ func __month_costs(state: GameState, r: TickReport) -> void:
 
 
 func _drift(state: GameState, r: TickReport) -> void:
-	var m := state.metrics
 	var cap := data.bal("admin_base")
 	if state.people.council.has("chancellor"):
 		var ch: Character = state.people.characters[state.people.council["chancellor"]]
@@ -892,7 +889,7 @@ func _drift(state: GameState, r: TickReport) -> void:
 	cap += EmptySeats.vacancy_cost(data, state, "admin_capacity")
 	# an empty seat and a strong faction together may take more than there is
 	cap = maxf(0.0, cap + FactionSystem.admin_capacity(data, state))
-	_set_metric(r, m, "admin_capacity", cap, Msg.make("world.month.admin"))
+	_set_metric(r, state, "admin_capacity", cap, Msg.make("world.month.admin"))
 	# What the crown's finished buildings do each tick: a
 	# chapel's sermons, a hall's order, its walls (the gold and the goods
 	# are settled with the month, in _settle_economy).
@@ -904,11 +901,11 @@ func _drift(state: GameState, r: TickReport) -> void:
 	for toll in Hazards.realm_toll(data, state):
 		_apply(r, state, toll.metric, toll.delta, toll.reason)
 	var unrest_delta := RealmEconomy.tax_unrest(data, state)
-	if m["grain"] <= 0.0:
+	if state.realm.grain <= 0.0:
 		unrest_delta += data.bal("unrest_famine")
 	_apply(r, state, "unrest", unrest_delta, Msg.make("world.month.tax_pressure"))
 	_drift_toward(r, state, "peasant_contentment", data.bal("drift_baseline"), data.bal("contentment_drift"), Msg.make("world.month.life_goes_on"))
-	var name_rate := "legitimacy_mend" if m["legitimacy"] < data.bal("drift_baseline") else "legitimacy_drift"
+	var name_rate := "legitimacy_mend" if state.realm.legitimacy < data.bal("drift_baseline") else "legitimacy_drift"
 	_drift_toward(r, state, "legitimacy", data.bal("drift_baseline"), data.bal(name_rate), Msg.make("world.month.memory_settles"))
 	_apply(r, state, "legitimacy", EmptySeats.vacancy_cost(data, state, "legitimacy"), Msg.make("world.month.empty_seat"))
 	_drift_toward(r, state, "church_opinion", data.bal("drift_baseline"), data.bal("church_drift"), Msg.make("world.month.sermons_soften"))
@@ -918,9 +915,9 @@ func _drift(state: GameState, r: TickReport) -> void:
 		if moved.delta != 0.0:
 			r.metric_deltas.append(moved)
 	# what the month's orders, laws and events summed to is cut only here, so that they weigh against one another
-	for metric: String in m:
-		if WorldLedger.in_points(data, metric):
-			m[metric] = clampf(m[metric], 0.0, 100.0)
+	for name in RealmData.FIGURES:
+		if WorldLedger.in_points(data, name):
+			state.realm.set_figure(name, clampf(state.realm.figure(name), 0.0, 100.0))
 
 ## `reason` is a sentence, or a message (Msg) — a law's month line is one.
 func _apply(r: TickReport, state: GameState, metric: String, delta: float, reason: Variant) -> void:
@@ -929,12 +926,12 @@ func _apply(r: TickReport, state: GameState, metric: String, delta: float, reaso
 	Purses.move(state, metric, delta, reason)
 	r.metric_deltas.append(Change.OfMetric.new(metric, delta, reason))
 
-func _set_metric(r: TickReport, m: Dictionary, metric: String, value: float, reason: Variant) -> void:
-	var delta: float = value - m[metric]
-	m[metric] = value
+func _set_metric(r: TickReport, state: GameState, metric: String, value: float, reason: Variant) -> void:
+	var delta := value - state.realm.figure(metric)
+	state.realm.set_figure(metric, value)
 	if not is_zero_approx(delta):
 		r.metric_deltas.append(Change.OfMetric.new(metric, delta, reason))
 
 func _drift_toward(r: TickReport, state: GameState, metric: String, baseline: float, rate: float, reason: Variant) -> void:
-	var delta := clampf(baseline - float(state.metrics[metric]), -rate, rate)
+	var delta := clampf(baseline - state.realm.figure(metric), -rate, rate)
 	_apply(r, state, metric, delta, reason)

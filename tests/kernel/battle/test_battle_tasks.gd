@@ -55,7 +55,7 @@ func test_json_retry_preserves_original_request_receipt_and_sequence() -> void:
 
 func test_general_can_assign_b_but_cannot_replace_player_task_a() -> void:
 	var f := _fixture()
-	var person := String(f.state.military_rosters[f.a].commander_id)
+	var person := String(f.state.force.military_rosters[f.a].commander_id)
 	f.battle.att.commander = person
 	Regiment.edit_of(f.state, f.a).morale = 1
 	BattleTaskSystem.issue_task(f.repo, f.state, _order(f, "royal"))
@@ -85,7 +85,7 @@ func test_law_membership_and_authority_are_rechecked_at_delivery() -> void:
 	f.battle.att.units.erase(f.a)
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "left").status, "invalid")
 	f.battle.att.units.append(f.a)
-	var person := String(f.state.military_rosters[f.a].commander_id)
+	var person := String(f.state.force.military_rosters[f.a].commander_id)
 	f.battle.att.commander = person
 	var order := _order(f, "general", "defend", f.b)
 	order.source = "general"
@@ -96,7 +96,7 @@ func test_law_membership_and_authority_are_rechecked_at_delivery() -> void:
 
 func test_new_royal_delivery_invalidates_pending_general_without_affecting_current() -> void:
 	var f := _fixture()
-	var person := String(f.state.military_rosters[f.a].commander_id)
+	var person := String(f.state.force.military_rosters[f.a].commander_id)
 	f.battle.att.commander = person
 	var general := _order(f, "general", "defend")
 	general.source = "general"
@@ -111,8 +111,8 @@ func _ready_for_wedge(f: Dictionary) -> void:
 	Regiment.edit_of(f.state, f.a).morale = 100
 	Regiment.edit_of(f.state, f.a).training = 100
 	for arm: String in f.repo.arms:
-		Unit.edit_of(f.state, f.a).set_men(arm, 0)
-	Unit.edit_of(f.state, f.a).infantry = 600
+		f.state.force.unit_to_write(f.a).set_men(arm, 0)
+	f.state.force.unit_to_write(f.a).infantry = 600
 
 func test_seven_tasks_are_received_and_any_formation_is_refused() -> void:
 	var f := _fixture()
@@ -183,7 +183,7 @@ func test_invalid_input_and_removed_targets_do_not_mutate_current_task() -> void
 
 func test_general_dispatched_after_royal_order_cannot_replace_it_on_arrival() -> void:
 	var f := _fixture()
-	var person := String(f.state.military_rosters[f.a].commander_id)
+	var person := String(f.state.force.military_rosters[f.a].commander_id)
 	f.battle.att.commander = person
 	BattleTaskSystem.issue_task(f.repo, f.state, _order(f, "royal"))
 	var general := _order(f, "general", "defend")
@@ -203,7 +203,7 @@ func test_stale_battle_membership_does_not_keep_missing_target_or_general_alive(
 	f = _fixture()
 	var general := _order(f, "missing-general", "defend", f.b)
 	general.source = "general"
-	general.issuer = String(f.state.military_rosters[f.a].commander_id)
+	general.issuer = String(f.state.force.military_rosters[f.a].commander_id)
 	f.battle.att.commander = general.issuer
 	BattleTaskSystem.issue_task(f.repo, f.state, general)
 	f.state.regiments.erase(f.a)
@@ -215,7 +215,7 @@ func test_generals_later_deployment_cannot_supersede_the_only_royal_warrant() ->
 	BattleTaskSystem.issue_task(f.repo, f.state, _order(f, "royal-first"))
 	var general := _order(f, "general-second", "defend")
 	general.source = "general"
-	general.issuer = String(f.state.military_rosters[f.a].commander_id)
+	general.issuer = String(f.state.force.military_rosters[f.a].commander_id)
 	f.battle.att.commander = general.issuer
 	BattleTaskSystem.issue_task(f.repo, f.state, general)
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "general-second").status, "received")
@@ -228,7 +228,7 @@ func test_general_cannot_authorize_pursuit_without_a_players_contact_plan() -> v
 	var f := _fixture()
 	var order := _order(f, "general-pursuit", "pursue")
 	order.source = "general"
-	order.issuer = String(f.state.military_rosters[f.a].commander_id)
+	order.issuer = String(f.state.force.military_rosters[f.a].commander_id)
 	f.battle.att.commander = order.issuer
 	assert_false(BattleTaskSystem.issue_task(f.repo, f.state, order).is_ok())
 	order.source = "player"

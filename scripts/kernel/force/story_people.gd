@@ -19,7 +19,7 @@ static func may_be_taken(state: GameState, person: String) -> bool:
 
 ## Whether `move` moves somebody needed.
 static func moves_needed(state: GameState, move: MenMove.OfCohort) -> bool:
-	var cohort: MilitaryCohort = state.military_cohorts.get(move.cohort_id)
+	var cohort: MilitaryCohort = state.force.military_cohorts.get(move.cohort_id)
 	return cohort != null and cohort.person_id != "" and needed(state, cohort.person_id)
 
 
@@ -30,7 +30,7 @@ static func spare_the_dead(state: GameState, moves: Array[MenMove.OfCohort]) -> 
 	for move: MenMove.OfCohort in moves.duplicate():
 		if move.to != "dead" or not moves_needed(state, move):
 			continue
-		var other := __stand_in(state, moves, state.military_cohorts[move.cohort_id].unit_code, move.from)
+		var other := __stand_in(state, moves, state.force.military_cohorts[move.cohort_id].unit_code, move.from)
 		if other != "":
 			move.take_from(other)
 		elif move.from == "fit":
@@ -43,7 +43,7 @@ static func spare_the_dead(state: GameState, moves: Array[MenMove.OfCohort]) -> 
 static func __stand_in(state: GameState, moves: Array[MenMove.OfCohort], code: String, from: String) -> String:
 	var left := {}
 	for id: String in UnitRoster.cohort_ids_of(state, code):
-		var cohort: MilitaryCohort = state.military_cohorts[id]
+		var cohort: MilitaryCohort = state.force.military_cohorts[id]
 		if cohort.stage == "active" and cohort.person_id == "":
 			left[id] = cohort.count_of(from)
 	for move in moves:

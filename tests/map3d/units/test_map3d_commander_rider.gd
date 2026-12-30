@@ -217,7 +217,7 @@ func test_a_unit_whose_commander_fell_is_seen_leaderless() -> void:
 			code = reg.regiment_code
 			break
 	assert_ne(code, "")
-	UnitRoster.edit_of(state, code).appoint(state.absolute_day(), "", "", "test: the commander fell")
+	state.force.roster_to_write(code).appoint(state.absolute_day(), "", "", "test: the commander fell")
 	layer.refresh()
 	assert_null(Map3DCommanderRider.of_piece(layer.built_piece(code)), "no commander, no figure")
 	assert_eq((layer.built_piece(code).build.node as Node3D).get_children().filter(
@@ -232,7 +232,7 @@ func test_a_seen_foe_shows_its_commander_and_a_ghost_never_does() -> void:
 	Regiment.edit_of(state, foe).y_m = -1000000
 	Sighting._record(state, foe, Sighting.from_dict({"kind": Sighting.KIND_UNIT, "code": foe, "x_m": 200, "y_m": 300,
 		"day": state.absolute_day(), "source": Sighting.SEEN, "men": 1000}))
-	assert_ne(String(state.military_rosters[foe]["commander_id"]), "", "the ghost's live unit has a commander")
+	assert_ne(String(state.force.military_rosters[foe]["commander_id"]), "", "the ghost's live unit has a commander")
 	var ctx := _ctx(repo, state)
 	var layer := _layer(ctx)
 	var ghost := Sighting.GHOST_CODE + foe
@@ -758,7 +758,7 @@ func _walk_in(drawn_up: bool, right_m := 0.0, bal := {}) -> Dictionary:
 				Vector2(state.foes[foe].x_m, state.foes[foe].y_m)) < 2000:
 			own = code
 	for code: String in [own, foe]:  # full units: a small block is in its place before a rider is round it
-		var cohort := StateRecord.edit(state.military_cohorts, UnitRoster.cohort_ids_of(state, code)[0]) as MilitaryCohort
+		var cohort := state.force.cohort_to_write(UnitRoster.cohort_ids_of(state, code)[0])
 		cohort.fit += 1000 - ArmySystem.fit_count(repo, state, code)
 	var ctx := _ctx(repo, state)
 	var at := ctx.to_world(Units.position_of(repo, state, Units.row(repo, own, state)))

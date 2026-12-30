@@ -9,9 +9,9 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	state = SuiteData.campaign(repo, 42)
 	# This fixture exercises a fresh explicit enlistment, not the opening host.
-	state.military_rosters.clear()
-	state.military_cohorts.clear()
-	state.military_events.clear()
+	state.force.military_rosters.clear()
+	state.force.military_cohorts.clear()
+	state.force.military_events.clear()
 	repo.balance["recruitment_eligible_permille"] = 1000
 	province = state.land.provinces_of(repo.resolve_realm("player_realm"))[0]
 	state.land.set_people(province, "rural_population", 1000)
@@ -38,10 +38,10 @@ func test_unit_casualties_reach_both_origins_and_leave_other_unit_unchanged() ->
 	assert_true(result.is_ok())
 	assert_eq(Roster.fit(state, "u"), 90)
 	assert_eq(Roster.living(state, "u"), 95)
-	assert_eq(int(state.military_cohorts["r"]["dead"]), 4)
-	assert_eq(int(state.military_cohorts["c"]["dead"]), 1)
-	assert_eq(int(state.military_cohorts["r"]["wounded"]), 4)
-	assert_eq(int(state.military_cohorts["c"]["wounded"]), 1)
+	assert_eq(int(state.force.military_cohorts["r"]["dead"]), 4)
+	assert_eq(int(state.force.military_cohorts["c"]["dead"]), 1)
+	assert_eq(int(state.force.military_cohorts["r"]["wounded"]), 4)
+	assert_eq(int(state.force.military_cohorts["c"]["wounded"]), 1)
 	assert_eq(int(WorldFigures.value_of(repo, state, _path("rural_population"))), 996)
 	assert_eq(int(WorldFigures.value_of(repo, state, _path("urban_population"))), 499)
 	assert_eq(Roster.fit(state, "v"), 50)
@@ -50,7 +50,7 @@ func test_invalid_second_unit_cannot_partially_kill_first_side() -> void:
 	var before := SaveLoad.state_hash(state)
 	assert_false(_apply("round", [_move("u", "fit", "dead", 10), _move("v", "fit", "wounded", 51)]).is_ok())
 	assert_eq(SaveLoad.state_hash(state), before)
-	assert_false(state.military_events.has("round"))
+	assert_false(state.force.military_events.has("round"))
 
 func test_replay_after_json_does_not_reapportion_survivors() -> void:
 	var orders: Array[MenMove.OfUnit] = [_move("u", "fit", "dead", 5), _move("u", "fit", "wounded", 5)]
@@ -117,8 +117,8 @@ func test_activation_refuses_overcap_reservations_atomically() -> void:
 	var row := _cohort("pending", "u", 900, "rural_population")
 	row.stage = "assembling"
 	assert_true(Roster.mobilize(repo, state, "pending", [row], "paid assembly").is_ok())
-	state.military_cohorts.pending.fit += 1
-	state.military_cohorts.pending.initial += 1
+	state.force.military_cohorts.pending.fit += 1
+	state.force.military_cohorts.pending.initial += 1
 	var before := SaveLoad.state_hash(state)
 	assert_false(Roster.activate(state, "activate", ["pending"], "finish assembly", repo).is_ok())
 	assert_eq(SaveLoad.state_hash(state), before)

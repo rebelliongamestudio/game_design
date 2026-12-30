@@ -23,7 +23,7 @@ func refusal(fee: float) -> Dictionary:
 	if how.kind == "foreign":
 		if Purses.available_gold(state) < price + fee:
 			return Purses.too_dear(state, price + fee, Msg.make("order.refused.manor_treasury_short", asks))
-	elif float(state.metrics.get("lord_gold", 0.0)) < price:
+	elif state.realm.lord_gold < price:
 		return Msg.make("order.refused.manor_purse_short", asks)
 	return Msg.ok()
 
@@ -53,7 +53,8 @@ func carry_out() -> void:
 
 func __buy_abroad(at: int, seller: String, price: float, into: String) -> void:
 	pay("treasury", -price, Msg.make("outcome.manor.bought_abroad", {"manor": at, "family": seller}))
-	Annexation.join(data, state, [at], into, Msg.make("manor.reason.bought_abroad", {"gold": int(price)}))
+	Annexation.join(data, state, [at], into, Msg.make("manor.reason.bought_abroad", {"gold": int(price)}),
+		MilitaryCohort.held_by_field(state, state.land.province_of(at)))
 	var holder := MapManors.default_owner(data, state, at)
 	MapManors.set_owner(data, state, at, holder,
 		Msg.make("manor.reason.bought_joined", {"family": seller, "gold": int(price), "province": into}))

@@ -22,7 +22,7 @@ func before_each() -> void:
 	sys = ActionSystem.new(repo)
 	gold = int(repo.bal("town_wall_gold"))
 	days = int(repo.bal("town_wall_days"))
-	s.metrics["treasury"] = gold * 10.0
+	s.realm.treasury = gold * 10.0
 	town = __town("town")
 
 
@@ -55,7 +55,7 @@ func __besiege() -> void:
 func test_a_wall_costs_its_gold_and_counts_once_it_stands() -> void:
 	var before := TownMilitia.defend_power(repo, s, town)
 	__order()
-	assert_eq(int(s.metrics["treasury"]), gold * 9, "its price and no fee")
+	assert_eq(int(s.realm.treasury), gold * 9, "its price and no fee")
 	assert_eq(s.land.walls().map(func(wall: TownWall) -> String: return wall.town), [town])
 	assert_eq(__work(days - 1), [] as Array[String])
 	assert_eq(TownWalls.works_of(repo, s, town), "town", "a wall in building is none")
@@ -101,10 +101,10 @@ func test_what_is_refused() -> void:
 	__besiege()
 	assert_eq(__refusal(town), "order.refused.wall_besieged")
 	s.siege.sieges.clear()
-	s.metrics["treasury"] = gold - 1.0
-	s.metrics["lord_gold"] = 0.0
+	s.realm.treasury = gold - 1.0
+	s.realm.lord_gold = 0.0
 	assert_eq(__refusal(town), "order.refused.no_gold")
-	s.metrics["treasury"] = gold * 2.0
+	s.realm.treasury = gold * 2.0
 	__order()
 	assert_eq(__refusal(town), "order.refused.wall_in_building")
 	__work(days)
@@ -122,10 +122,10 @@ func test_the_card_says_its_terms_and_how_far_it_is() -> void:
 	assert_true((offers.call()[0] as OrderOffer).allowed())
 	assert_eq(String(MapCards.burg_card(repo, s, town).fact("wall").text["key"]), "card.wall.none", "and that a wall wants men")
 	assert_eq(MapCards.burg_card(repo, s, town).actions[0].request.action_code, "TOWN_WALL", "in sight, before the spy")
-	s.metrics["treasury"] = gold - 1.0
-	s.metrics["lord_gold"] = 0.0
+	s.realm.treasury = gold - 1.0
+	s.realm.lord_gold = 0.0
 	assert_eq(String((offers.call()[0] as OrderOffer).error["key"]), "order.refused.no_gold", "before the click")
-	s.metrics["treasury"] = gold
+	s.realm.treasury = gold
 	__order()
 	assert_eq(offers.call(), [])
 	assert_string_contains(said.call(), str(days))
@@ -152,10 +152,10 @@ func test_the_marshal_reminds_the_king_in_time() -> void:
 func test_the_marshal_proposes_the_most_exposed_town() -> void:
 	var proposed := func() -> Array:
 		return SuggestionGenerator.new(repo, sys)._candidates_for({"metric": ConcernScanner.OPEN_TOWNS}, s)
-	s.metrics["treasury"] = ConcernScanner.line_of(s, repo, "treasury") + gold
+	s.realm.treasury = ConcernScanner.line_of(s, repo, "treasury") + gold
 	assert_eq((proposed.call()[0]["request"] as ActionRequest).params["town"], TownWalls.most_exposed(repo, s, Siege.towns(s)))
 	assert_eq(TownWalls.works_of(repo, s, TownWalls.most_exposed(repo, s, Siege.towns(s))), "town")
-	s.metrics["treasury"] -= 1.0
+	s.realm.treasury -= 1.0
 	assert_eq(proposed.call(), [])
 
 

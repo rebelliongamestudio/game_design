@@ -24,7 +24,7 @@ func _field(tactic: String, att := ["cavalry"], def := ["infantry"], foes := 100
 	f.horse = f.att[-1]
 	for i in def.size():
 		if def[i] != "cavalry":  # drawn as what they are, for their own clips
-			Unit.edit_of(f.state, f.def[i]).organization_arm = def[i]
+			f.state.force.unit_to_write(f.def[i]).organization_arm = def[i]
 	f.battle.conduct.tactics = {f.horse: tactic}
 	while not BattleDeployment._closes_today(f.repo, f.state, f.battle):
 		_settle(f)

@@ -248,12 +248,12 @@ func test_the_take_is_a_ledger_line_off_the_controlling_purse() -> void:
 	var own := _manor(s, true, 100)
 	assert_gt(own, 0, "the crown controls a province with a manor worth raiding")
 	_raid(s, h, own)
-	var lord := float(s.metrics["lord_gold"])
-	var treasury := float(s.metrics["treasury"])
+	var lord := s.realm.lord_gold
+	var treasury := s.realm.treasury
 	var t := RaidSystem._day_take(repo, s, h)
 	assert_gt(t, 0)
-	assert_eq(float(s.metrics["lord_gold"]), lord - float(t), "the lord's purse loses the take")
-	assert_eq(float(s.metrics["treasury"]), treasury, "the treasury is untouched")
+	assert_eq(s.realm.lord_gold, lord - float(t), "the lord's purse loses the take")
+	assert_eq(s.realm.treasury, treasury, "the treasury is untouched")
 	var line := _last_log(s)
 	assert_eq(line.about, "metrics.lord_gold")
 	assert_eq(line.delta, -float(t))
@@ -265,15 +265,15 @@ func test_the_take_is_a_ledger_line_off_the_controlling_purse() -> void:
 	var s2 := SuiteData.campaign(repo, 11)
 	var other := _manor(s2, false, 100)
 	_raid(s2, h, other)
-	var t0 := float(s2.metrics["treasury"])
-	var l0 := float(s2.metrics["lord_gold"])
+	var t0 := s2.realm.treasury
+	var l0 := s2.realm.lord_gold
 	var total := 0
 	for d in 5:
 		total += RaidSystem._day_take(repo, s2, h)
 	@warning_ignore("integer_division")
-	assert_eq(float(s2.metrics["treasury"]), t0 - float(total * 200 / 1000),
+	assert_eq(s2.realm.treasury, t0 - float(total * 200 / 1000),
 		"the treasury loses the crown's share of %d" % total)
-	assert_eq(float(s2.metrics["lord_gold"]), l0, "the lord's purse is untouched")
+	assert_eq(s2.realm.lord_gold, l0, "the lord's purse is untouched")
 
 
 ## --- the hazard ---------------------------------------------------------------------
@@ -324,16 +324,16 @@ func test_spoils_into_strategic_with_reason() -> void:
 	var s := SuiteData.campaign(repo, 11)
 	var h := _host("raider")
 	s.force.hosts[h].plunder = 1800
-	var strategic := float(s.metrics["strategic"])
+	var strategic := s.realm.strategic
 	var got := RaidSystem._spoils(repo, s, h, repo.resolve_realm("player_realm"), "Foxbridge")
 	assert_eq(got, 900)
-	assert_eq(float(s.metrics["strategic"]), strategic + 900.0, "into the crown's strategic stores")
+	assert_eq(s.realm.strategic, strategic + 900.0, "into the crown's strategic stores")
 	var line := _last_log(s)
 	assert_eq(line.about, "metrics.strategic")
 	assert_eq(Words.text(NameAnswers.of(repo, s), line.reason), "spoils: %s routed at Foxbridge" % Words.text(NameAnswers.of(repo, s), SiegeSystem.host_label(repo, s, h)))
 	assert_eq(int(s.force.hosts[h].plunder), 0, "the plunder is gone once paid out")
 	assert_eq(RaidSystem._spoils(repo, s, h, repo.resolve_realm("player_realm"), "Foxbridge"), 0, "never twice")
-	assert_eq(float(s.metrics["strategic"]), strategic + 900.0)
+	assert_eq(s.realm.strategic, strategic + 900.0)
 	s.force.hosts[h].plunder = 1800
 	assert_eq(RaidSystem._spoils(repo, s, h, repo.resolve_realm("raider_realm"), "Foxbridge"), 0,
 		"no spoils to a winner that is not the crown")
@@ -376,19 +376,19 @@ func test_routed_raider_pays_spoils_once_on_the_day() -> void:
 	var ends := events.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.END)
 	assert_eq(ends.size(), 1, "the battle is fought out")
 	s.force.hosts[h].plunder = 1800
-	var strategic := float(s.metrics["strategic"])
+	var strategic := s.realm.strategic
 	var paid := Play.spoils_paid(repo, s)
 	assert_eq(paid.size(), 1, "the beaten host's spoils, told")
 	if paid.is_empty():
 		return
 	assert_eq(paid[0].spoils, 900, "1800 x 500 / 1000")
-	assert_eq(float(s.metrics["strategic"]), strategic + 900.0)
+	assert_eq(s.realm.strategic, strategic + 900.0)
 	var place := Words.text(NameAnswers.of(repo, s), BattleSystem.place_label(repo, s, ends[0].field))
 	assert_eq(Words.text(NameAnswers.of(repo, s), _last_log(s).reason), "spoils: %s routed at %s" % [Words.text(NameAnswers.of(repo, s), SiegeSystem.host_label(repo, s, h)), place])
 	assert_eq(int(s.force.hosts[h].plunder), 0)
 	Play.tell(repo, s, events)
 	assert_eq(Play.spoils_paid(repo, s).size(), 0, "the same defeat pays once")
-	assert_eq(float(s.metrics["strategic"]), strategic + 900.0)
+	assert_eq(s.realm.strategic, strategic + 900.0)
 
 
 func test_a_small_loss_costs_the_host_no_plunder() -> void:
@@ -407,10 +407,10 @@ func test_routed_raider_with_no_plunder_yields_nothing() -> void:
 	var h := _host("raider")
 	var events := _rout_the_raiders(s, h)
 	s.force.hosts[h].plunder = 0
-	var strategic := float(s.metrics["strategic"])
+	var strategic := s.realm.strategic
 	var logged := s.realm.world_log.size()
 	assert_eq(Play.spoils_paid(repo, s).size(), 0, "nothing taken, nothing to give back")
-	assert_eq(float(s.metrics["strategic"]), strategic)
+	assert_eq(s.realm.strategic, strategic)
 	assert_eq(s.realm.world_log.size(), logged, "no empty ledger line")
 
 
@@ -620,7 +620,7 @@ func test_a_town_is_raided_through_its_own_manor_from_inside_its_reach() -> void
 	record.target_kind = "town"
 	record.target_id = town
 	var month := _month(s, cell)
-	var treasury := float(s.metrics["treasury"])
+	var treasury := s.realm.treasury
 	RaidSystem.settle_day(repo, s)
 	# by hand: day 1 = month x 600 / 30000, rounded down; no food, so all plunder
 	@warning_ignore("integer_division")
@@ -631,7 +631,7 @@ func test_a_town_is_raided_through_its_own_manor_from_inside_its_reach() -> void
 	assert_eq(Play.raids_told(s).map(func(told: RaidTold) -> int: return (told as RaidBegun).cell), [cell])
 	if not MapManors.crown_controls(repo, s, s.land.province_of(cell)):
 		@warning_ignore("integer_division")
-		assert_eq(float(s.metrics["treasury"]), treasury - float(t1 * 200 / 1000), "the crown's share of it")
+		assert_eq(s.realm.treasury, treasury - float(t1 * 200 / 1000), "the crown's share of it")
 	# a column further out than the reach takes nothing
 	var s2 := SuiteData.campaign(repo, 11)
 	for c: String in EnemyHost.regiments_of(s2, h):
@@ -686,13 +686,13 @@ func test_a_raid_takes_the_rest_from_the_house() -> void:
 	assert_true(s.realm.houses.has(holder))
 	HouseBook.edit_of(s, holder).purse = 1000000
 	_raid(s, h, cell)
-	var t0 := float(s.metrics["treasury"])
+	var t0 := s.realm.treasury
 	var p0 := s.realm.houses[holder].purse
 	var total := 0
 	for d in 5:
 		total += RaidSystem._day_take(repo, s, h)
 	assert_gt(total, 0)
-	var crown := int(t0 - float(s.metrics["treasury"]))
+	var crown := int(t0 - s.realm.treasury)
 	assert_eq(crown + (p0 - s.realm.houses[holder].purse), total, "the crown and the house together bear the take")
 	assert_gt(p0 - s.realm.houses[holder].purse, 0)
 	# a poor house never goes below nothing

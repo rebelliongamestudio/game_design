@@ -278,7 +278,7 @@ func test_a_starving_town_yields_under_quarter() -> void:
 	assert_eq(taken[0].yielded, 1, "by hunger")
 	assert_eq(s.land.occupation_of(town).occupier, repo.resolve_realm("player_realm"))
 	var held := 0
-	for batch: PrisonerBatch in s.prisoner_batches:
+	for batch: PrisonerBatch in s.force.prisoner_batches:
 		if batch.holder_code == f["unit"]:
 			held += batch.commoners + batch.nobles
 	assert_gt(held, 0)

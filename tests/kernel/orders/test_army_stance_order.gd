@@ -62,10 +62,10 @@ func test_the_chest_must_pay_the_courier() -> void:
 	var actions := ActionSystem.new(repo)
 	var req := _stance(_mine(), "hold")
 	var needs := OrderCost.gold_of(repo, "ARMY_STANCE") + float(CourierKind.fee_of(repo, CourierKind.ORDINARY))
-	s.metrics["treasury"] = needs - 0.5
-	s.metrics["lord_gold"] = 0.0
+	s.realm.treasury = needs - 0.5
+	s.realm.lord_gold = 0.0
 	assert_eq(Msg.key_of(actions.validate(req, s)), "order.refused.courier_fee")
-	s.metrics["treasury"] = needs
+	s.realm.treasury = needs
 	assert_eq(actions.validate(req, s), Msg.ok())
 
 
@@ -74,13 +74,13 @@ func test_the_stance_rides_by_courier_and_waits_for_the_day_to_end() -> void:
 	var actions := ActionSystem.new(repo)
 	var code := _mine()
 	assert_eq(s.regiments[code].stance, "steady", "a regiment starts steady")
-	var before: float = s.metrics["treasury"]
+	var before: float = s.realm.treasury
 	var out := actions.execute(_stance(code, "hold"), s)
 	assert_eq(s.post.couriers.size(), 1, "one courier rides")
 	var c: Courier = s.post.couriers[0]
 	assert_eq(c.first().action_code, "ARMY_STANCE")
 	assert_eq(c.first().stance, "hold")
-	assert_lt(float(s.metrics["treasury"]), before)
+	assert_lt(s.realm.treasury, before)
 	var fee := false
 	for reason: Variant in out.reasons_under("treasury"):
 		if Words.text(NameAnswers.of(repo, s), reason).begins_with("a courier rides for"):
@@ -132,8 +132,8 @@ func test_stance_order_lands_after_day_end_and_applies_next_day() -> void:
 	# Isolate stance timing from whether ranged personnel have a legal shot.
 	var fit := ArmySystem.fit_count(repo, s, p)
 	for arm: String in repo.arms:
-		Unit.edit_of(s, p).set_men(arm, 0)
-	Unit.edit_of(s, p).infantry = fit
+		s.force.unit_to_write(p).set_men(arm, 0)
+	s.force.unit_to_write(p).infantry = fit
 	var e: Regiment = s.regiments[p]
 	var at := Vector2i(e.x_m, e.y_m)
 	# the rest of the army out of the way (its camp would join), the column back

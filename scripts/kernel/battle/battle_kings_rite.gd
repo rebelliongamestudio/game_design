@@ -80,7 +80,7 @@ static func prayer_morale(repo: DataRepository, state: GameState) -> int:
 
 ## What a prayer's morale gains where the church thinks well of the crown, 0 elsewhere.
 static func pious_morale(repo: DataRepository, state: GameState) -> int:
-	var pious := float(state.metrics.get("church_opinion", 0.0)) >= repo.bal("rite_pray_pious_min")
+	var pious := state.realm.church_opinion >= repo.bal("rite_pray_pious_min")
 	return int(repo.bal("rite_pray_pious_morale")) if pious else 0
 
 

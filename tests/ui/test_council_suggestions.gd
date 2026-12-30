@@ -22,7 +22,8 @@ func __orders(suggestions: Array) -> Array:
 ## The suggestions standing in the court's column.
 func __shown(root: GameRoot) -> Array:
 	var court := root.current_screen as CourtScreen
-	var standing := court.suggestions_box.get_children().filter(func(b: Node) -> bool: return not b.is_queued_for_deletion())
+	var standing := court.suggestions_box.get_children().filter(func(row: Node) -> bool:
+		return not row.is_queued_for_deletion()).map(func(row: Node) -> Node: return row.get_child(0))
 	assert_eq(standing, court.suggestion_buttons(), "only this month's stand in the column")
 	return __orders(standing.map(func(b: Node) -> Dictionary: return (b as OfferButton).offer))
 

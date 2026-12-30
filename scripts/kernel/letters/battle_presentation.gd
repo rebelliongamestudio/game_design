@@ -649,7 +649,7 @@ static func custody_observations(repo: DataRepository, state: GameState, realm: 
 	var batches: Array[PrisonerBatch] = []
 	var observed_day := state.absolute_day()
 	if battle_id < 0:
-		batches.assign(state.prisoner_batches)
+		batches.assign(state.force.prisoner_batches)
 	else:
 		var told: Array[BattleRecord.Custody] = []
 		var record := BattleRecord.find(state, battle_id)

@@ -28,7 +28,7 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 42)
 	realm = repo.resolve_realm("player_realm")
-	s.metrics["treasury"] = 5000.0
+	s.realm.treasury = 5000.0
 
 
 func _land_units(state: GameState = s) -> Array:
@@ -51,7 +51,7 @@ func _entry(state: GameState, key: String, law: String) -> LawVersion:
 ## infantry), every other land unit none.
 func _set_men(sizes: Dictionary) -> void:
 	for code: String in _land_units():
-		var row := Unit.edit_of(s, code)
+		var row := s.force.unit_to_write(code)
 		for arm: String in repo.arms:
 			row.set_men(arm, 0)
 		row.infantry = int(sizes.get(code, 0))
@@ -299,8 +299,8 @@ func test_a_year_of_a_law_is_visible_against_the_drift() -> void:
 	assert_almost_eq(protect, 0.3, EPS)
 	assert_almost_eq(quarter, 0.1, EPS)
 	assert_almost_eq(pull, 0.2, EPS)
-	assert_almost_eq(float(s.metrics["church_opinion"]), 50.0, EPS)
-	assert_almost_eq(float(off.metrics["church_opinion"]), 50.0, EPS)
+	assert_almost_eq(s.realm.church_opinion, 50.0, EPS)
+	assert_almost_eq(off.realm.church_opinion, 50.0, EPS)
 	var engine := TickEngine.new(repo)
 	for i in 12:
 		engine.advance(s)
@@ -309,8 +309,8 @@ func test_a_year_of_a_law_is_visible_against_the_drift() -> void:
 	#   on:  +0.3 (protect the church) +0.1 (give quarter) = +0.4, pulled -0.2:
 	#        +0.2 a month, 12 months: 50 + 2.4 = 52.4
 	#   off: +0.1 (give quarter), pulled -0.1 back to 50: 50.0
-	assert_almost_eq(float(s.metrics["church_opinion"]), 52.4, EPS)
-	assert_almost_eq(float(off.metrics["church_opinion"]), 50.0, EPS)
+	assert_almost_eq(s.realm.church_opinion, 52.4, EPS)
+	assert_almost_eq(off.realm.church_opinion, 50.0, EPS)
 
 
 # --- flags --------------------------------------------------------------------

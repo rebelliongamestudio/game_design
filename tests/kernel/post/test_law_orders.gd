@@ -15,7 +15,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(repo, 42)
 	actions = ActionSystem.new(repo)
 	realm = repo.resolve_realm("player_realm")
-	s.metrics["treasury"] = 5000.0
+	s.realm.treasury = 5000.0
 
 
 func _law(law: String, value: Variant) -> ActionRequest:
@@ -85,9 +85,9 @@ func test_the_cost_is_the_order_the_law_and_the_couriers() -> void:
 	assert_eq(preview.gold, int(OrderCost.gold_of(repo, "LAW_SET"))
 		+ repo.laws["tax_rate"].gold_cost)
 	assert_gt(preview.max_days, 0)
-	var before := float(s.metrics["treasury"])
+	var before := s.realm.treasury
 	actions.execute(_law("tax_rate", value), s)
-	var spent := before - float(s.metrics["treasury"])
+	var spent := before - s.realm.treasury
 	assert_eq(int(round(spent)), int(OrderCost.gold_of(repo, "LAW_SET"))
 		+ repo.laws["tax_rate"].gold_cost + n * 2, "the order, the law and n fees")
 	assert_eq(int(round(spent)), preview.gold + preview.fee, "the preview quoted it exactly")
@@ -96,9 +96,9 @@ func test_the_cost_is_the_order_the_law_and_the_couriers() -> void:
 func test_the_preview_counts_a_military_laws_couriers() -> void:
 	var preview := LawDecrees.preview(repo, s, "plunder", "allow")
 	assert_eq(preview.couriers, LawDecrees._recipients(repo, s, "plunder").size())
-	var before := float(s.metrics["treasury"])
+	var before := s.realm.treasury
 	actions.execute(_law("plunder", "allow"), s)
-	assert_eq(int(round(before - float(s.metrics["treasury"]))), preview.gold + preview.fee)
+	assert_eq(int(round(before - s.realm.treasury)), preview.gold + preview.fee)
 
 
 ## The laws screen previews every row on each refresh; a row whose chosen
@@ -117,24 +117,24 @@ func test_an_unchanged_laws_preview_rides_nothing() -> void:
 
 func test_the_chest_must_pay_every_courier() -> void:
 	var preview := LawDecrees.preview(repo, s, "tax_rate", _other_tax())
-	s.metrics["treasury"] = float(preview.gold + preview.fee - 1)
-	s.metrics["lord_gold"] = 0.0
+	s.realm.treasury = float(preview.gold + preview.fee - 1)
+	s.realm.lord_gold = 0.0
 	assert_eq(actions.validate(_law("tax_rate", _other_tax()), s), Msg.make("order.refused.law_no_gold"))
-	s.metrics["treasury"] = float(preview.gold + preview.fee)
+	s.realm.treasury = float(preview.gold + preview.fee)
 	assert_eq(actions.validate(_law("tax_rate", _other_tax()), s), Msg.ok())
 
 
-func test_a_decree_mirrors_its_metric_at_once() -> void:
+func test_a_decree_is_the_realms_figure_at_once() -> void:
 	var value := _other_tax()
 	actions.execute(_law("tax_rate", value), s)
-	assert_eq(float(s.metrics["tax_rate"]), float(int(value)), "the display mirror (ruling P1)")
+	assert_eq(RealmFigures.now(repo, s, "tax_rate"), float(int(value)))
 	assert_eq(LawSystem.decreed(repo, s, "tax_rate"), value)
 	s.tick += 5
 	actions.execute(_law("grain_ration", "ration"), s)
-	assert_eq(float(s.metrics["grain_ration"]), 1.0)
+	assert_eq(RealmFigures.now(repo, s, "grain_ration"), 1.0)
 	s.tick += 5
 	actions.execute(_law("grain_ration", "release"), s)
-	assert_eq(float(s.metrics["grain_ration"]), 0.0)
+	assert_eq(RealmFigures.now(repo, s, "grain_ration"), 0.0)
 
 
 func test_the_outcome_says_what_was_decreed() -> void:
@@ -149,7 +149,7 @@ func test_the_outcome_says_what_was_decreed() -> void:
 func test_every_executed_law_set_leaves_a_cost() -> void:
 	for law in repo.laws:
 		var c := SuiteData.campaign(repo, 42)
-		c.metrics["treasury"] = 5000.0
+		c.realm.treasury = 5000.0
 		var d := LawRule.def(repo, law)
 		var now := LawSystem.decreed(repo, c, law)
 		var value := ""
@@ -206,11 +206,11 @@ func _resend_moves_no_opinion(law: String, value: String) -> void:
 	assert_eq(actions.validate(_law(law, value), s), Msg.ok(), law + " may ride again")
 	var before := OrderCosts.snapshot_opinions(s)
 	var preview := LawDecrees.preview(repo, s, law, value)
-	var gold := float(s.metrics["treasury"])
+	var gold := s.realm.treasury
 	var out := actions.execute(_law(law, value), s)
 	assert_eq(out.drift.size(), 0, law + ": a re-send drifts no one")
 	assert_eq(OrderCosts.snapshot_opinions(s), before, law + ": every councillor's opinion unchanged")
-	assert_eq(int(round(gold - float(s.metrics["treasury"]))), preview.gold + preview.fee,
+	assert_eq(int(round(gold - s.realm.treasury)), preview.gold + preview.fee,
 		law + ": the preview quotes the re-send")
 	assert_eq(preview.gold, int(OrderCost.gold_of(repo, "LAW_SET")), "the order's row alone")
 
@@ -262,9 +262,9 @@ func test_each_refusal_has_its_key_and_a_cooldown_its_days() -> void:
 	assert_eq(LawDecrees.refusal_of(repo, s, "tax_rate", _other_tax()).key, "")
 	var p := LawDecrees.preview(repo, s, "tax_rate", _other_tax())
 	assert_eq(p.key, "")
-	s.metrics["treasury"] = 0.0
+	s.realm.treasury = 0.0
 	assert_eq(LawDecrees.preview(repo, s, "tax_rate", _other_tax()).key, "gold")
-	s.metrics["treasury"] = 5000.0
+	s.realm.treasury = 5000.0
 	var v := _other_tax()
 	actions.execute(_law("tax_rate", v), s)
 	var until := int(s.country.law_cooldown["tax_rate"])

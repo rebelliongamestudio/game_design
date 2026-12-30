@@ -17,7 +17,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 44)
 	s.foes.clear()
 	SuiteData.clear_hosts(s)
-	s.metrics["treasury"] = 100000.0
+	s.realm.treasury = 100000.0
 	orders = ActionSystem.new(data)
 	var serving := ArmyTraining.under_orders(data, s)
 	code = serving[0]
@@ -125,9 +125,9 @@ func test_who_is_refused_a_camp() -> void:
 	Regiment.edit_of(s, other).militia_town = String(data.burgs.keys()[0])
 	assert_eq(__why(CampOrders.PITCH, other), "order.refused.militia_stays")
 	Regiment.edit_of(s, other).militia_town = ""
-	s.metrics["treasury"] = 0.0
+	s.realm.treasury = 0.0
 	assert_ne(__why(CampOrders.PITCH, other), "", "the courier and the stakes cost gold")
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	var fleet := ""
 	for r: Unit in Units.regiments_of(data, data.resolve_realm("player_realm"), s):
 		if r.is_naval:
@@ -156,16 +156,16 @@ func test_one_regiment_drills_at_its_own_price_and_no_unrest_comes_of_it() -> vo
 	__encamp(code)
 	var before: int = s.regiments[code].training
 	var others: int = s.regiments[other].training
-	var unrest := float(s.metrics["unrest"])
+	var unrest := s.realm.unrest
 	var price := CampDrillOrder.price_of(data, s, code)
 	var men := ArmySystem.fit_count(data, s, code)
 	assert_almost_eq(float(price), men * data.bal("drill_gold_per_1000") / 1000.0, 10.0)
-	var gold := float(s.metrics["treasury"])
+	var gold := s.realm.treasury
 	assert_true(orders.execute(__order(CampOrders.DRILL, code), s).ok)
 	assert_eq(s.regiments[code].training, before + int(data.bal("drill_training")))
 	assert_eq(s.regiments[other].training, others)
-	assert_eq(roundi(gold - float(s.metrics["treasury"])), price)
-	assert_eq(float(s.metrics["unrest"]), unrest)
+	assert_eq(roundi(gold - s.realm.treasury), price)
+	assert_eq(s.realm.unrest, unrest)
 	assert_eq(s.post.couriers.size(), 0, "no courier carries it")
 
 

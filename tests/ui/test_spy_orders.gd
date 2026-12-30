@@ -124,9 +124,9 @@ func test_a_right_click_sends_the_chosen_units_there() -> void:
 
 
 func test_the_row_names_all_the_gold_the_spy_takes() -> void:
-	var before := int(session.kernel.state.metrics["treasury"])
+	var before := int(session.kernel.state.realm.treasury)
 	_map.ground_menu_requested.emit(_land(), Vector2(20, 20))
 	var said := _menu.get_item_text(0)
 	_menu.hide()
 	_menu.id_pressed.emit(SpyOrderMenu.SEND)
-	assert_string_contains(said, "%d gold" % (before - int(session.kernel.state.metrics["treasury"])))
+	assert_string_contains(said, "%d gold" % (before - int(session.kernel.state.realm.treasury)))

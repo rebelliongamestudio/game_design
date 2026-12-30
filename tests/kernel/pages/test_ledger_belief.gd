@@ -98,11 +98,11 @@ func _told(value: Variant) -> Variant:
 	return value
 
 func test_a_loop_runs_by_its_condition() -> void:
-	s.metrics["grain"] = 0.0
+	s.realm.grain = 0.0
 	var famine := Ledger.galaxy(data, s, {}).loops[0]
 	assert_eq(famine.id, "famine")
 	assert_true(famine.running)
-	s.metrics["grain"] = 500.0
+	s.realm.grain = 500.0
 	assert_false(Ledger.galaxy(data, s, {}).loops[0].running)
 
 func test_a_loop_with_a_planned_link_never_runs() -> void:

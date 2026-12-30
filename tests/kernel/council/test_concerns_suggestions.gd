@@ -16,8 +16,8 @@ func __healthy() -> GameState:
 	var s := SuiteData.campaign(data, 42)
 	s.tick = 14
 	s.court.keep_phase(CouncilPhase.GUIDED)
-	s.metrics["treasury"] = 60000.0
-	s.metrics["grain"] = 60000.0
+	s.realm.treasury = 60000.0
+	s.realm.grain = 60000.0
 	TownWalls.begin(data, s, TownWalls.most_exposed(data, s, Siege.towns(s)))   # a wall is ordered and the men are drilled: the Marshal is quiet
 	for code in ArmyTraining.under_orders(data, s):
 		Regiment.edit_of(s, code).training = 30
@@ -37,7 +37,7 @@ func __keys(sugs: Array) -> Array:
 func test_no_purchase_is_proposed_while_the_stores_fill_by_themselves() -> void:
 	var s := __healthy()
 	var line := int(ConcernScanner.line_of(s, data, "grain"))
-	s.metrics["grain"] = float(line - 6000)
+	s.realm.grain = float(line - 6000)
 	assert_eq(Calendar.months_to_winter(s.tick), 8, "the second month of spring")
 	for want: Array in [[1000, "court.stores.reached", 6, false], [750, "court.stores.reached", 8, false],
 			[700, "court.stores.reached", 9, true], [0, "court.stores.never", 0, true], [null, "court.stores.line", 0, true]]:
@@ -52,7 +52,7 @@ func test_no_purchase_is_proposed_while_the_stores_fill_by_themselves() -> void:
 
 func test_the_offer_of_rationing_says_what_it_saves_as_laws_does() -> void:
 	var s := __healthy()
-	s.metrics["grain"] = 10.0
+	s.realm.grain = 10.0
 	var concern: Dictionary = ConcernScanner._scan(s, data).filter(func(c: Dictionary) -> bool: return c["metric"] == "grain")[0]
 	var offer: Dictionary = gen._candidates_for(concern, s).filter(func(sug: Dictionary) -> bool: return sug["pitch_key"] == "grain_ration")[0]
 	var eaten := LawAhead.of(data, s, "grain_ration", "ration").monthly.filter(func(f: LawAhead.Figure) -> bool: return f.what == LawAhead.RATION)[0] as LawAhead.Figure
@@ -92,8 +92,8 @@ func test_no_concerns_when_healthy() -> void:
 
 func test_low_grain_flags_steward_sorted_by_severity() -> void:
 	var s := __healthy()
-	s.metrics["grain"] = 10.0
-	s.metrics["church_opinion"] = 34.0
+	s.realm.grain = 10.0
+	s.realm.church_opinion = 34.0
 	var concerns := ConcernScanner._scan(s, data)
 	assert_eq(concerns.size(), 2)
 	assert_eq(__metrics(concerns), ["grain", "church_opinion"])
@@ -102,8 +102,8 @@ func test_low_grain_flags_steward_sorted_by_severity() -> void:
 
 func test_suggestions_valid_and_bounded() -> void:
 	var s := SuiteData.campaign(data, 42)
-	s.metrics["grain"] = 10.0
-	s.metrics["unrest"] = 55.0
+	s.realm.grain = 10.0
+	s.realm.unrest = 55.0
 	var concerns := ConcernScanner._scan(s, data)
 	var sugs := gen.generate(s, concerns)
 	assert_between(sugs.size(), 2, 3)
@@ -124,7 +124,7 @@ func test_suggestions_carry_their_source() -> void:
 	for sug in gen.generate(s, []):
 		assert_eq(String(sug["source"]), "standing",
 			"a quiet tick offers only standing-menu fillers")
-	s.metrics["grain"] = 10.0
+	s.realm.grain = 10.0
 	var concern_sugs := gen.generate(s, ConcernScanner._scan(s, data))
 	var found_concern := false
 	for sug in concern_sugs:
@@ -137,7 +137,7 @@ func test_suggestions_carry_their_source() -> void:
 ## month's end it runs dry (ECONOMY_SYSTEM.md §8 step 1).
 func test_a_treasury_the_pay_empties_within_three_months_raises_the_steward() -> void:
 	var s := SuiteData.campaign(data, 42)
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	var bill := ArmyPay.month_bill(data, s)
 	var found: Array = ConcernScanner._scan(s, data, bill - 400).filter(func(c: Dictionary) -> bool:
 		return String(c["metric"]) == "treasury_months")
@@ -156,7 +156,7 @@ func test_a_treasury_the_pay_empties_within_three_months_raises_the_steward() ->
 ## two ministers bring two ways to mend it.
 func test_unhappy_people_are_heard_and_answered() -> void:
 	var s := __healthy()
-	s.metrics["peasant_contentment"] = 19.0
+	s.realm.peasant_contentment = 19.0
 	var concerns := ConcernScanner._scan(s, data)
 	assert_eq(__metrics(concerns), ["peasant_contentment"])
 	assert_eq(String(concerns[0]["seat"]), "chaplain")
@@ -169,7 +169,7 @@ func test_unhappy_people_are_heard_and_answered() -> void:
 func test_an_empty_seats_concern_is_spoken_by_another() -> void:
 	var s := __healthy()
 	s.people.empty_seat("chancellor")
-	s.metrics["unrest"] = 37.0
+	s.realm.unrest = 37.0
 	var concerns := ConcernScanner._scan(s, data)
 	assert_eq(__metrics(concerns), ["unrest", "empty_seats"])
 	for concern: Dictionary in concerns:
@@ -183,8 +183,8 @@ func test_an_empty_seats_concern_is_spoken_by_another() -> void:
 func test_the_bond_is_measured_by_where_the_month_leads() -> void:
 	var s := __healthy()
 	s.tick = 8
-	s.metrics["grain"] = 30000.0
-	s.metrics["unrest"] = 21.0
+	s.realm.grain = 30000.0
+	s.realm.unrest = 21.0
 	assert_eq(__metrics(ConcernScanner._scan(s, data, null, 4000)), ["unrest"], "30,000 and three months of 4,000 is enough")
 	var short := ConcernScanner._scan(s, data, null, 1000).filter(func(c: Dictionary) -> bool: return c["metric"] == "grain")
 	assert_eq(int(short[0]["value"]), 33000)
@@ -211,7 +211,7 @@ func test_the_bonds_lines_are_the_reckonings() -> void:
 ## An order proposed last month rests, whether or not the king took it; the menu turns over.
 func test_no_advice_stands_two_months_running() -> void:
 	var s := __healthy()
-	s.metrics["peasant_contentment"] = 19.0
+	s.realm.peasant_contentment = 19.0
 	var before: Array = []
 	for month in 8:
 		var sugs := gen.generate(s, ConcernScanner._scan(s, data))
@@ -269,14 +269,14 @@ func test_every_proposal_costs_what_it_says() -> void:
 			continue
 		var after := s.copy()
 		sys.execute(request, after)
-		var moved := roundi(after.metrics["treasury"] - s.metrics["treasury"])
+		var moved := roundi(after.realm.treasury - s.realm.treasury)
 		assert_eq(int(cost.paid.get("treasury", 0)), maxi(-moved, 0), what)
 		var said: Dictionary = sug["tradeoff"]["params"]
 		if said.has("gold"):
 			assert_eq(String(said["gold"]), Msg.grouped(absi(moved)), what)
 		if request.action_code == "GOODS_BUY":
 			bought = true
-			assert_eq(int(said["goods_as_civil_carts"]), roundi(after.metrics["grain"] - s.metrics["grain"]), what)
+			assert_eq(int(said["goods_as_civil_carts"]), roundi(after.realm.grain - s.realm.grain), what)
 	assert_true(bought, "grain was among them")
 
 

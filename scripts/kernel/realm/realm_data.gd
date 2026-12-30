@@ -2,8 +2,27 @@ class_name RealmData
 extends SubjectData
 ## What the realm keeps of its own affairs: how its purses moved this month, what gold is kept for something, why its
 ## figures changed, what stands between the crown and each house, foreign realm and lender, who governs which flow and
-## what he skims, the aids the crown has asked for, the factions, and the one that rose in arms. The figures themselves
-## are GameState.metrics and `world`.
+## what he skims, the aids the crown has asked for, the factions, and the one that rose in arms; and its figures.
+
+## The names of the realm's figures: each is a field here, and what paths, triggers and tables call it (`figure`).
+const FIGURES: Array[String] = ["treasury", "strategic", "grain", "lord_gold", "lord_strategic", "lord_civil", "tax_income",
+	"admin_capacity", "legitimacy", "unrest", "church_opinion", "peasant_contentment"]
+
+## The crown's pools. The six pools move through Purses alone.
+var treasury := 0.0
+var strategic := 0.0
+var grain := 0.0                 ## the civil goods; the name stays for the tables
+## The king's own, as lord of his house's provinces: its manors pay into it, and he buys manors with it.
+var lord_gold := 0.0
+var lord_strategic := 0.0
+var lord_civil := 0.0
+var tax_income := 0.0            ## of the month that ended, both chests'
+var admin_capacity := 0.0
+## In points, 0 to 100.
+var legitimacy := 0.0
+var unrest := 0.0
+var church_opinion := 0.0
+var peasant_contentment := 0.0
 
 ## What moved each purse since the month began, by the purse (Purses).
 var purse_month: Dictionary[String, PurseMonth] = {}
@@ -40,6 +59,29 @@ var revolt: Revolt = null
 
 func _new_part(_field: String) -> StateRecord:
 	return Revolt.new()
+
+
+# --- The figures -------------------------------------------------------------------
+
+## The figure of that name, one of FIGURES.
+func figure(name: String) -> float:
+	return get(name)
+
+
+func set_figure(name: String, value: float) -> void:
+	if not name in FIGURES:
+		push_error("the realm has no figure called %s" % name)
+		return
+	touch()
+	set(name, value)
+
+
+## All of them, by name.
+func figures() -> Dictionary[String, float]:
+	var out: Dictionary[String, float] = {}
+	for name in FIGURES:
+		out[name] = get(name)
+	return out
 
 
 # --- The purses --------------------------------------------------------------------
@@ -177,3 +219,19 @@ func rise(begun: Revolt) -> void:
 func revolt_to_write() -> Revolt:
 	revolt = _to_edit(revolt) as Revolt
 	return revolt
+
+
+# --- Saving ------------------------------------------------------------------------
+
+## The save has the figures under `metrics`, by their names.
+func save_into(saved: Dictionary) -> void:
+	super(saved)
+	var by_name := {}
+	for name in FIGURES:
+		by_name[name] = saved[name]
+		saved.erase(name)
+	saved["metrics"] = by_name
+
+
+func load_from(saved: Dictionary) -> void:
+	super(saved.merged(saved["metrics"]))

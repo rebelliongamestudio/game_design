@@ -5,7 +5,7 @@ func before_each() -> void:
 	repo = SuiteData.flat_ground(repo)
 	repo.routes = {}
 	repo.rivers = {}
-	state.metrics.treasury = 100
+	state.realm.treasury = 100
 	Battle.take_off(state, Battle.ids(state))  # the battle they were taken in is over
 	var cap := String(repo.kingdoms[buyer].capital_burg)
 	var at := MapCoords.metres_to_pack(repo, Vector2i(1000, 0))
@@ -47,7 +47,7 @@ func test_production_offer_needs_return_delivery_before_consent() -> void:
 	assert_eq(state.post.couriers.size(), 1)
 	assert_eq(PrisonerProposal.find(state, "ransom52").valuation.asking_gold, 600)
 	var fee := 1 + CourierKind.fee_of(repo, CourierKind.ORDINARY)
-	assert_eq(int(state.metrics.treasury), 100 - fee)
+	assert_eq(int(state.realm.treasury), 100 - fee)
 	_day()
 	assert_eq(state.post.couriers.size(), 1, "The same physical rider carries the response")
 	assert_false(PrisonerProposal.find(state, "ransom52").consents.has(buyer))
@@ -59,7 +59,7 @@ func test_production_offer_needs_return_delivery_before_consent() -> void:
 	assert_eq(state.post.couriers.size(), 0)
 	assert_true(PrisonerProposal.find(state, "ransom52").consents[buyer])
 	assert_eq(_view().status, "accepted")
-	assert_eq(int(state.metrics.treasury), 100 - fee)
+	assert_eq(int(state.realm.treasury), 100 - fee)
 	assert_false(state.regiments.holder.holds("order_id"))
 
 func test_foreign_policy_rejects_above_reference_and_current_funds() -> void:
@@ -106,13 +106,13 @@ func test_reciprocal_exchange_accepts_ten_for_ten_but_not_ten_for_nine() -> void
 func test_remote_fulfillment_moves_money_once_and_its_receipt_rides_home() -> void:
 	_accepted(_proposal())
 	_move("holder", 1000)
-	var funds := int(state.metrics.treasury)
+	var funds := int(state.realm.treasury)
 	var sent := _act("PRISONER_SETTLE", {"proposal_id": "ransom52"})
 	assert_true(sent.ok, str(sent.to_dict()))
 	assert_eq(PrisonerProposal.find(state, "ransom52").communications.fulfillment.phase, "riding")
 	assert_eq(int(PrisonerBatch.find(state, batch_id).nobles), 60)
 	assert_null(_view().result)
-	assert_eq(int(state.metrics.treasury), funds - 1 - CourierKind.fee_of(repo, CourierKind.ORDINARY))
+	assert_eq(int(state.realm.treasury), funds - 1 - CourierKind.fee_of(repo, CourierKind.ORDINARY))
 	_day()
 	assert_eq(int(PrisonerBatch.find(state, batch_id).nobles), 50)
 	assert_eq(int(state.army.unit_prize_gold.holder), 30)
@@ -122,7 +122,7 @@ func test_remote_fulfillment_moves_money_once_and_its_receipt_rides_home() -> vo
 	_day()
 	assert_eq(_view().status, "fulfilled")
 	assert_eq(int(_view().result.released), 10)
-	assert_eq(int(state.metrics.treasury), funds - 1 - CourierKind.fee_of(repo, CourierKind.ORDINARY) + 70)
+	assert_eq(int(state.realm.treasury), funds - 1 - CourierKind.fee_of(repo, CourierKind.ORDINARY) + 70)
 	assert_false(state.regiments.holder.holds("order_id"))
 	var before := state.to_dict()
 	assert_eq(_act("PRISONER_SETTLE", {"proposal_id": "ransom52"}).to_dict(), sent.to_dict())
@@ -144,8 +144,8 @@ func test_last_holder_gate_is_atomic_and_failed_custody_keeps_fees() -> void:
 	assert_eq(int(PrisonerBatch.find(state, batch_id).nobles), 60, "First command releases nobody")
 	assert_eq(int(PrisonerBatch.find(state, second).nobles), 10)
 	assert_eq(PrisonerProposal.find(state, "release").communications.fulfillment.delivered, ["holder"] as Array[String])
-	PrisonerBatch.edit_of(state, second).holder_code = "holder"
-	var paid := int(state.metrics.treasury)
+	state.force.batch_to_write(second).holder_code = "holder"
+	var paid := int(state.realm.treasury)
 	for i: int in 20:
 		if state.post.couriers.is_empty():
 			break
@@ -153,7 +153,7 @@ func test_last_holder_gate_is_atomic_and_failed_custody_keeps_fees() -> void:
 	assert_eq(_view("release").status, "failed")
 	assert_eq(int(PrisonerBatch.find(state, batch_id).nobles), 60)
 	assert_eq(int(PrisonerBatch.find(state, second).nobles), 10)
-	assert_eq(int(state.metrics.treasury), paid, "Issued clerk and postage fees remain paid")
+	assert_eq(int(state.realm.treasury), paid, "Issued clerk and postage fees remain paid")
 
 func test_save_retry_replays_riding_response_and_receipt_identically() -> void:
 	var offered := _act("PRISONER_PROPOSE", _proposal())
@@ -175,9 +175,9 @@ func test_save_retry_replays_riding_response_and_receipt_identically() -> void:
 
 func test_batching_pays_one_rider_and_ordinary_foe_orders_stay_forbidden() -> void:
 	assert_true(_act("PRISONER_PROPOSE", _proposal("one")).ok)
-	var funds := int(state.metrics.treasury)
+	var funds := int(state.realm.treasury)
 	assert_true(_act("PRISONER_PROPOSE", _proposal("two")).ok)
-	assert_eq(int(state.metrics.treasury), funds - 1)
+	assert_eq(int(state.realm.treasury), funds - 1)
 	assert_eq(state.post.couriers.size(), 1)
 	assert_eq(state.post.couriers[0].orders.size(), 2)
 	_day()
@@ -185,7 +185,7 @@ func test_batching_pays_one_rider_and_ordinary_foe_orders_stay_forbidden() -> vo
 	assert_eq(_view("one").status, "accepted")
 	assert_eq(_view("two").status, "accepted")
 	state.foes["holder2"] = Regiment.from_dict({"x_m": 1000, "y_m": 0})
-	state.army_roster.holder2 = Unit.from_row({"regiment_code": "holder2", "kingdom_code": buyer})
+	state.force.army_roster.holder2 = Unit.from_row({"regiment_code": "holder2", "kingdom_code": buyer})
 	assert_null(CourierSystem.dispatch(repo, state, "ordinary", "holder2", CourierOrder.new("ARMY_GARRISON")))
 
 func test_invalid_capital_or_unaffordable_postage_publishes_nothing() -> void:
@@ -196,7 +196,7 @@ func test_invalid_capital_or_unaffordable_postage_publishes_nothing() -> void:
 	assert_false(_act("PRISONER_PROPOSE", _proposal()).ok)
 	assert_eq(state.to_dict(), before)
 	state.land.move_province(home, buyer)
-	state.metrics.treasury = 1
+	state.realm.treasury = 1
 	before = state.to_dict()
 	assert_false(_act("PRISONER_PROPOSE", _proposal()).ok)
 	assert_eq(state.to_dict(), before)
@@ -212,8 +212,8 @@ func test_last_holder_success_releases_both_sides_once_after_moving_target() -> 
 	state.post.couriers[1].path = [[500000, 0, "road"], [2000, 0, "road"]]
 	_day()
 	assert_eq(PrisonerProposal.find(state, "release").communications.fulfillment.delivered, ["holder"] as Array[String])
-	assert_eq(int(state.military_cohorts.source.released), 0)
-	assert_eq(int(state.military_cohorts.source2.released), 0)
+	assert_eq(int(state.force.military_cohorts.source.released), 0)
+	assert_eq(int(state.force.military_cohorts.source2.released), 0)
 	_move("holder2", 3000)
 	var rider: Courier = state.post.couriers[0]
 	var before := rider.to_dict()
@@ -225,15 +225,15 @@ func test_last_holder_success_releases_both_sides_once_after_moving_target() -> 
 		if PrisonerProposal.find(state, "release").communications.fulfillment.phase != "riding":
 			break
 		_day()
-	assert_eq(int(state.military_cohorts.source.released), 10)
-	assert_eq(int(state.military_cohorts.source2.released), 10)
+	assert_eq(int(state.force.military_cohorts.source.released), 10)
+	assert_eq(int(state.force.military_cohorts.source2.released), 10)
 	assert_null(_view("release").result)
 	for i: int in 20:
 		if state.post.couriers.is_empty():
 			break
 		_day()
 	assert_eq(_view("release").result.released, 20)
-	assert_eq(int(state.military_cohorts.source.captured_current), 50)
+	assert_eq(int(state.force.military_cohorts.source.captured_current), 50)
 
 func test_treaty_commands_reach_foreign_holder_without_military_authority() -> void:
 	var second := _second_capture(buyer, seller, 10)
@@ -246,10 +246,10 @@ func test_treaty_commands_reach_foreign_holder_without_military_authority() -> v
 	proposal.batches.append({"batch_id": second, "count": 10, "wounded_count": 0})
 	_accepted(proposal)
 	assert_true(_act("PRISONER_SETTLE", {"proposal_id": proposal.id}).ok)
-	assert_eq(int(state.military_cohorts.source.released), 0)
+	assert_eq(int(state.force.military_cohorts.source.released), 0)
 	_day()
-	assert_eq(int(state.military_cohorts.source.released), 10)
-	assert_eq(int(state.military_cohorts.source2.released), 10)
+	assert_eq(int(state.force.military_cohorts.source.released), 10)
+	assert_eq(int(state.force.military_cohorts.source2.released), 10)
 	assert_false(state.foes.holder2.holds("order_id"))
 	_day()
 	assert_eq(_view("treaty").status, "fulfilled")
@@ -260,7 +260,7 @@ func test_lawful_release_promise_accepts_and_is_enforced_at_fulfillment() -> voi
 	_accepted(proposal)
 	assert_true(_act("PRISONER_SETTLE", {"proposal_id": proposal.id}).ok)
 	_day()
-	assert_eq(int(state.military_cohorts.source.civilian_promises[0].count), 10)
+	assert_eq(int(state.force.military_cohorts.source.civilian_promises[0].count), 10)
 
 func test_return_leg_expiry_cannot_publish_response_or_receipt() -> void:
 	assert_true(_act("PRISONER_PROPOSE", _proposal()).ok)
@@ -277,7 +277,7 @@ func test_return_leg_expiry_cannot_publish_response_or_receipt() -> void:
 	_move("holder", 1000)
 	assert_true(_act("PRISONER_SETTLE", {"proposal_id": "receipt"}).ok)
 	_day()
-	assert_eq(int(state.military_cohorts.source.released), 10)
+	assert_eq(int(state.force.military_cohorts.source.released), 10)
 	repo.balance.courier_max_days = 0
 	_day()
 	assert_eq(state.post.couriers.size(), 0)
@@ -289,15 +289,15 @@ func test_removed_holder_fails_without_releasing_and_waits_for_failure_receipt()
 	assert_true(_act("PRISONER_PROPOSE", _release()).ok)
 	_move("holder", 1000)
 	assert_true(_act("PRISONER_SETTLE", {"proposal_id": "release"}).ok)
-	var funds := int(state.metrics.treasury)
+	var funds := int(state.realm.treasury)
 	state.regiments.erase("holder")
 	_day()
 	assert_eq(_view("release").status, "fulfilling")
 	assert_null(_view("release").result)
-	assert_eq(int(state.military_cohorts.source.released), 0)
+	assert_eq(int(state.force.military_cohorts.source.released), 0)
 	_day()
 	assert_eq(_view("release").status, "failed")
-	assert_eq(int(state.metrics.treasury), funds)
+	assert_eq(int(state.realm.treasury), funds)
 
 func test_ransom_checks_actual_payer_funds_for_every_responding_holder() -> void:
 	var other := repo.resolve_realm("neighbor_realm")
@@ -328,7 +328,7 @@ func test_undelivered_offer_returns_failure_without_fabricating_rejection() -> v
 	assert_false(PrisonerProposal.find(state, "ransom52").consents.has(buyer))
 	assert_eq(_view().status, "unconfirmed")
 	assert_eq(Msg.key_of(_view().reason), "order.refused.prisoner_offer_undelivered")
-	assert_eq(int(state.military_cohorts.source.released), 0)
+	assert_eq(int(state.force.military_cohorts.source.released), 0)
 	assert_eq(int(state.world[_treasury(buyer)]), 500)
 
 func test_redundant_player_response_cannot_disclose_remote_execution() -> void:

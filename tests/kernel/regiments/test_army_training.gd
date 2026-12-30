@@ -16,8 +16,8 @@ func before_each() -> void:
 	data = SuiteData.repo()
 	s = SuiteData.campaign(data, 44)
 	orders = ActionSystem.new(data)
-	s.metrics["treasury"] = 100000.0
-	s.metrics["strategic"] = 1000.0
+	s.realm.treasury = 100000.0
+	s.realm.strategic = 1000.0
 
 
 func __drill() -> OrderOutcome:
@@ -98,9 +98,9 @@ func test_it_costs_by_the_men_who_drill() -> void:
 	var price := ArmyTraining.price(data, s)
 	assert_eq(price % 10, 0)
 	assert_between(float(price) - float(men) * data.bal("drill_gold_per_1000") / 1000.0, 0.0, 9.999)
-	var gold := float(s.metrics["treasury"])
+	var gold := s.realm.treasury
 	__drill()
-	assert_eq(float(s.metrics["treasury"]), gold - float(price))
+	assert_eq(s.realm.treasury, gold - float(price))
 
 
 func test_a_drill_ends_at_its_most_and_a_better_company_keeps_what_it_has() -> void:
@@ -151,7 +151,7 @@ func test_an_answer_trains_the_kings_men_or_lets_them_go_slack() -> void:
 
 
 func test_nobody_writes_the_figure() -> void:
-	assert_false(s.metrics.has(ArmyTraining.FIGURE))
+	assert_false(ArmyTraining.FIGURE in RealmData.FIGURES)
 	var before := ArmyTraining.quality(data, s)
 	assert_eq(Msg.key_of(WorldLedger.apply(data, s, FIELD, 5.0, "a wish", "test").refused), "world.refused.no_value")
 	assert_eq(ArmyTraining.quality(data, s), before)
@@ -191,8 +191,8 @@ func __battle(drilled: bool) -> String:
 	for code: String in scene["theirs"]:
 		Drawn.set_arm(data, s, code, "infantry", 750)
 		Regiment.edit_of(s, code).supplies = 400000
-	s.metrics["treasury"] = 100000.0
-	s.metrics["strategic"] = 1000.0
+	s.realm.treasury = 100000.0
+	s.realm.strategic = 1000.0
 	if drilled:
 		assert_true(ActionSystem.new(data).execute(ActionRequest.make(RealmOrders.DRILL), s).ok)
 	return String(Field.play(data, scene)["winner"])

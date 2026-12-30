@@ -12,7 +12,7 @@ func before_each() -> void:
 	super()
 	session.run(&"start_campaign", [44])
 	session.fixture(func(s: GameState) -> void:
-		s.metrics["treasury"] = 20000.0
+		s.realm.treasury = 20000.0
 		FactionSystem.found(session.kernel.data, s, PARTY, "petition", 75, [EDGAR, "?" + QUEEN])
 		Faction.edit_of(s, PARTY).told = "petition"
 		Faction.edit_of(s, PARTY).heard["petition"] = s.tick

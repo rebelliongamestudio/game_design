@@ -46,7 +46,7 @@ static func rates(repo: DataRepository) -> Array:
 ## make, claimed, efficiency, skim, governor}.
 static func plan(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = []
-	var left := maxi(int(state.metrics.get("lord_civil", 0.0)), 0)
+	var left := maxi(int(state.realm.lord_civil), 0)
 	var cap := int(repo.bal("workshop_capacity_gold"))
 	var ratio := int(repo.bal("workshop_ratio_permille"))
 	var g := Governance.factors(repo, state, "workshop")

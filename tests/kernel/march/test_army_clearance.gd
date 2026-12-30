@@ -61,9 +61,9 @@ func _d(a: String, b: String) -> int:
 ## (the crown's state and the foes with it), so a test's geometry meets no one.
 func _alone(keep: Array) -> GameState:
 	var s := SuiteData.campaign(repo, 7)
-	for c: String in s.army_roster.keys():
+	for c: String in s.force.army_roster.keys():
 		if not c in keep:
-			s.army_roster.erase(c)
+			s.force.drop_unit(c)
 			s.regiments.erase(c)
 			s.foes.erase(c)
 	for t: String in s.land.seated.keys():
@@ -394,8 +394,8 @@ func test_the_raiders_standing_units_are_enemies_too() -> void:
 	var raider := repo.resolve_realm("raider_realm")
 	var q := ""
 	var all := SuiteData.campaign(repo, 7)
-	for c: String in all.army_roster.keys():
-		var reg: Unit = all.army_roster[c]
+	for c: String in all.force.army_roster.keys():
+		var reg: Unit = all.force.army_roster[c]
 		if reg.kingdom_code == raider and not all.foes.has(c) and not reg.is_naval \
 				and ArmySystem.headcount(repo, reg) > 0:
 			q = c

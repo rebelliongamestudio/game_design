@@ -11,7 +11,7 @@ var home := ""
 func before_each() -> void:
 	data = SuiteData.repo()
 	state = SuiteData.campaign(data, 42)
-	state.metrics["lord_gold"] = 60000.0
+	state.realm.lord_gold = 60000.0
 	home = ProvinceRoads.sites(data, state)[0]
 
 
@@ -59,13 +59,13 @@ func test_only_that_province_is_worked_out_again() -> void:
 
 func test_the_king_pays_from_his_own_purse() -> void:
 	var price := ProvinceRoads.price_of(data, state, home)
-	var before := state.metrics.duplicate()
+	var before := state.realm.figures()
 	assert_eq(price, ProvinceRoads.gain_of(data, state, home) * int(data.bal("road_payback_months")))
 	assert_eq(__why(home), "")
 	var out := ActionSystem.new(data).execute(__order(home), state)
 	assert_true(out.ok)
-	assert_eq(state.metrics["lord_gold"], before["lord_gold"] - price)
-	assert_eq(state.metrics["treasury"], before["treasury"], "nothing from the treasury")
+	assert_eq(state.realm.lord_gold, before["lord_gold"] - price)
+	assert_eq(state.realm.treasury, before["treasury"], "nothing from the treasury")
 	assert_eq(state.land.tables()["province_road"], {home: state.tick})
 
 
@@ -82,9 +82,9 @@ func test_what_refuses_a_road() -> void:
 	assert_eq(__why(foreign), "order.refused.road_where")
 	assert_eq(__why(bare), "order.refused.road_no_manors")
 	assert_eq(__why(data.provinces[home].label.to_upper()), "", "a typed order may name it")
-	state.metrics["treasury"] = 0.0
+	state.realm.treasury = 0.0
 	assert_eq(__why(home), "", "the treasury has no part in it")
-	state.metrics["lord_gold"] = ProvinceRoads.price_of(data, state, home) - 1.0
+	state.realm.lord_gold = ProvinceRoads.price_of(data, state, home) - 1.0
 	assert_eq(__why(home), "order.refused.road_purse_short")
 	ProvinceRoads.build(state, home)
 	assert_eq(__why(home), "order.refused.road_stands")
@@ -95,9 +95,9 @@ func test_what_refuses_a_road() -> void:
 func test_a_road_is_paid_back_in_about_a_year() -> void:
 	var with_road := state.copy()
 	assert_true(ActionSystem.new(data).execute(__order(home), with_road).ok)
-	assert_lt(with_road.metrics["lord_gold"], state.metrics["lord_gold"])
+	assert_lt(with_road.realm.lord_gold, state.realm.lord_gold)
 	var months := 0
-	while with_road.metrics["lord_gold"] < state.metrics["lord_gold"] and months < 24:
+	while with_road.realm.lord_gold < state.realm.lord_gold and months < 24:
 		months += 1
 		TickEngine.new(data).advance(state)
 		TickEngine.new(data).advance(with_road)
@@ -125,7 +125,7 @@ func test_the_steward_proposes_the_best_road_the_king_can_pay() -> void:
 	var said := Words.text(NameAnswers.of(data, state), roads.call()[0]["tradeoff"])
 	assert_string_contains(said, data.provinces[home].label)
 	assert_string_contains(said, Msg.grouped(ProvinceRoads.price_of(data, state, home)))
-	state.metrics["lord_gold"] = 0.0
+	state.realm.lord_gold = 0.0
 	assert_eq(roads.call(), [], "none that he cannot pay")
 
 

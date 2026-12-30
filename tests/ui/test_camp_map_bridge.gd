@@ -126,7 +126,7 @@ func test_land_that_joins_the_realm_makes_the_snapshot_anew() -> void:
 	var made := bridge.revision
 	var abroad: Array = state.land.manors_of(state.land.provinces_of(repo.resolve_realm("raider_realm"))[0])
 	_edit(kernel, func(s: GameState) -> void:
-		Annexation.join(repo, s, [abroad[0]], s.land.provinces_of(repo.resolve_realm("player_realm"))[0], "a test"), bridge)
+		Annexation.join(repo, s, [abroad[0]], s.land.provinces_of(repo.resolve_realm("player_realm"))[0], "a test", MilitaryCohort.held_by_field(s, s.land.province_of(abroad[0]))), bridge)
 	bridge.make(kernel)
 	assert_gt(bridge.revision, made)
 

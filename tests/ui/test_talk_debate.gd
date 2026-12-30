@@ -33,8 +33,8 @@ func before_each() -> void:
 		s.court.close_event()
 		s.court.close_debate()
 		s.orders.cooldowns.clear()
-		s.metrics["treasury"] = 10000.0
-		s.metrics["strategic"] = 10000.0)
+		s.realm.treasury = 10000.0
+		s.realm.strategic = 10000.0)
 	_finished = false
 
 

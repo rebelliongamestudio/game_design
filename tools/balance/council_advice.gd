@@ -57,7 +57,7 @@ func __reign(player: Policies, policy: String, months: int, seed_value: int) -> 
 				return "%s:%s" % [c["seat"], c["metric"]])
 			var orders: Array = report.suggestions.map(func(s: Dictionary) -> String:
 				return "%s:%s" % [s["seat"], s["pitch_key"]])
-			var m := player.state().metrics
+			var m := player.state().realm.figures()
 			print("%s,%d,%d,%d,%.1f,%.1f,%.1f,%.1f,%.1f,%s,%s" % [policy, player.state().tick, int(m["treasury"]),
 				int(m["grain"]), m["unrest"], m["peasant_contentment"], m["church_opinion"], ArmyTraining.quality(player.kernel.data, player.state()),
 				m["legitimacy"], " ".join(concerns), " ".join(orders)])

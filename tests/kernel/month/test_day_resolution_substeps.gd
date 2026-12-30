@@ -301,11 +301,11 @@ func test_encounter_blocks_before_losses_and_resumes_after_roundtrip() -> void:
 func _paid_fixture_continue(state: GameState, token: String) -> DecisionReply:
 	var tx := DayResolution.edit_of(state)
 	if token == String(tx.pending_decision.get("token", "")) \
-			and int(state.metrics["treasury"]) < 7:
+			and int(state.realm.treasury) < 7:
 		return DecisionReply.new("unaffordable")
 	var result := tx.acknowledge(token, "continue")
 	if String(result.status) == "accepted":
-		state.metrics["treasury"] -= 7
+		state.realm.treasury -= 7
 		tx.journal.works.append({"kind": "fixture_fee", "token": token, "gold": -7})
 	return result
 
@@ -324,7 +324,7 @@ func test_second_battle_does_not_replay_first() -> void:
 			if String(table[code].order) != ArmySystem.ORDER_MARCH:
 				continue
 			_infantry_equipment(repo, state, code, 100)
-			assert_true(Personnel.replace(repo, state, code, ArmySystem.personnel_capacity(repo, state.army_roster[code])).is_ok())
+			assert_true(Personnel.replace(repo, state, code, ArmySystem.personnel_capacity(repo, state.force.army_roster[code])).is_ok())
 	# One pair fights in substep zero; the other still marches to later contact.
 	var player := String(Play.land_regiments(repo, 1)[0])
 	var foe := String(state.foes.keys()[0])
@@ -340,7 +340,7 @@ func test_second_battle_does_not_replay_first() -> void:
 		if code != foe:
 			Regiment.edit_of(state, code).y_m = int(state.foes[code].y_m) + 40
 			Regiment.edit_of(state, code).dest_y_m = int(state.foes[code].dest_y_m) + 40
-	state.metrics["treasury"] = 100.0
+	state.realm.treasury = 100.0
 	var engine := TickEngine.new(repo)
 	var first := engine.resolve_day(state)
 	assert_eq(first.status, "blocked")
@@ -365,7 +365,7 @@ func test_second_battle_does_not_replay_first() -> void:
 	for code: String in second_battle.att.units + second_battle.def.units:
 		var entry := Units.record_or_start(repo, state, code)
 		assert_eq(ArmySystem.fit_count(repo, state, code), 100)
-	assert_eq(state.metrics["treasury"], 100.0)
+	assert_eq(state.realm.treasury, 100.0)
 	var loaded := BattleScenario.roundtrip(state)
 	var results: Array = []
 	for branch: GameState in [state, loaded]:
@@ -373,20 +373,20 @@ func test_second_battle_does_not_replay_first() -> void:
 		assert_eq(Play.ask_again(TickEngine.new(repo).resolve_day.bind(branch)).status, "blocked")
 		assert_eq(SaveLoad.state_hash(branch), pending_hash, "polling the second pause changes nothing")
 		assert_eq(_paid_fixture_continue(branch, "stale-token").status, "stale")
-		assert_eq(branch.metrics["treasury"], 100.0)
-		branch.metrics["treasury"] = 6.0
+		assert_eq(branch.realm.treasury, 100.0)
+		branch.realm.treasury = 6.0
 		var poor_hash := SaveLoad.state_hash(branch)
 		assert_eq(_paid_fixture_continue(branch, second_token).status, "unaffordable")
 		assert_eq(SaveLoad.state_hash(branch), poor_hash, "failed payment does not consume the decision")
-		branch.metrics["treasury"] = 100.0
+		branch.realm.treasury = 100.0
 		assert_eq(_paid_fixture_continue(branch, second_token).status, "accepted")
-		assert_eq(branch.metrics["treasury"], 93.0)
+		assert_eq(branch.realm.treasury, 93.0)
 		var paid_hash := SaveLoad.state_hash(branch)
 		assert_eq(_paid_fixture_continue(branch, second_token).status, "duplicate")
 		assert_eq(SaveLoad.state_hash(branch), paid_hash, "retrying a paid choice charges nothing")
 		var complete := TickEngine.new(repo).resolve_day(branch)
 		assert_eq(complete.status, "complete")
-		assert_eq(branch.metrics["treasury"], 93.0)
+		assert_eq(branch.realm.treasury, 93.0)
 		var rounds: Array = complete.journal.battles.filter(
 			func(event: BattleNews) -> bool: return event.kind == BattleNews.ROUND)
 		for id: int in [first_id, second_id]:
@@ -465,13 +465,13 @@ func test_month_end_blocks_before_settlement() -> void:
 	var seat_codes: Array = state.people.council.keys()
 	seat_codes.sort()
 	repo.seats[String(seat_codes[0])].salary_gold = 7
-	state.metrics["treasury"] = 100.0
+	state.realm.treasury = 100.0
 	var engine := TickEngine.new(repo)
 	var blocked := engine.resolve_day(state, true)
 	assert_eq(blocked.status, "blocked")
 	assert_eq(state.tick, 1)
 	assert_eq(state.day, Calendar.DAYS_PER_TICK)
-	assert_eq(state.metrics["treasury"], 100.0, "no monthly settlement while the encounter is pending")
+	assert_eq(state.realm.treasury, 100.0, "no monthly settlement while the encounter is pending")
 	state.day_resolution.acknowledge(blocked.decision["token"], "continue")
 	var settled := engine.resolve_day(state, true)
 	assert_eq(settled.status, "complete")
@@ -516,7 +516,7 @@ func test_ordinary_day_transaction_keeps_its_boundary_when_advance_resumes_it() 
 	var repo := SuiteData.flat_ground(SuiteData.repo())
 	repo.battle_events.clear() # Isolate month settlement from commander-paid battlefield choices.
 	var state := BattleScenario.moving_contact(repo, 10)
-	state.metrics["treasury"] = 100.0
+	state.realm.treasury = 100.0
 	var engine := TickEngine.new(repo)
 	var blocked := engine.resolve_day(state)
 	assert_eq(blocked.status, "blocked")
@@ -526,7 +526,7 @@ func test_ordinary_day_transaction_keeps_its_boundary_when_advance_resumes_it() 
 	assert_eq(resumed.status, "complete")
 	assert_eq(state.tick, 1, "resuming a saved ordinary day does not settle the month")
 	assert_eq(state.day, 11)
-	assert_eq(state.metrics["treasury"], 100.0)
+	assert_eq(state.realm.treasury, 100.0)
 	assert_true((resumed.report == null or resumed.report.metric_deltas.is_empty()), "no monthly ledger lines run for this saved day")
 
 func test_unknown_protocol_cannot_mutate_any_saved_state() -> void:
@@ -582,7 +582,7 @@ func test_saved_battle_cursor_past_end_is_refused_atomically() -> void:
 
 
 func _infantry_equipment(repo: DataRepository, state: GameState, code: String, men: int) -> void:
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	for arm: String in repo.arms:
 		row.set_men(arm, 0)
 	row.infantry = men

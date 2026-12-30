@@ -82,13 +82,13 @@ static func pending_new_units(repo: DataRepository, state: GameState) -> Pending
 		var total := 0
 		var officers := 0
 		for code in codes:
-			if code == "" or pending.units.has(code) or not state.military_rosters.has(code):
+			if code == "" or pending.units.has(code) or not state.force.military_rosters.has(code):
 				return Pending.broken(Msg.diag("recruitment_system.saved_new_assembly_invalid_multiply"))
-			var roster: UnitRoster = state.military_rosters[code]
+			var roster: UnitRoster = state.force.military_rosters[code]
 			if roster.cohort_ids.is_empty():
 				return Pending.broken(Msg.diag("recruitment_system.saved_new_assembly_no_reserved"))
 			for cohort_id: String in roster.cohort_ids:
-				var cohort: MilitaryCohort = state.military_cohorts.get(cohort_id)
+				var cohort: MilitaryCohort = state.force.military_cohorts.get(cohort_id)
 				if referenced.has(cohort_id) or not cohort_id in project.cohort_ids or cohort == null or cohort.id != cohort_id \
 						or cohort.unit_code != code or cohort.stage != "assembling" or cohort.initial < 0:
 					return Pending.broken(Msg.diag("recruitment_system.saved_new_assembly_inconsistent_reserved"))
@@ -129,13 +129,13 @@ static func __quote_anew(repo: DataRepository, state: GameState, request: Reques
 	if holder in HouseContract.houses(repo, state) and HouseContract.regard(repo, state, holder) < int(repo.bal("recruit_house_min_regard")):
 		return Quote.refused(Msg.make("order.refused.recruit_house_regard", {"house": holder, "province": province}))
 	var code := "recruited:" + request.request_id if request.is_new() else request.unit_code
-	var unit: Unit = state.army_roster.get(code)
+	var unit: Unit = state.force.army_roster.get(code)
 	var arm := request.arm
 	var living := 0
 	var existing_nobles := 0
 	var needs_officer := true
 	if request.is_new():
-		if state.army_roster.has(code) or state.military_rosters.has(code):
+		if state.force.army_roster.has(code) or state.force.military_rosters.has(code):
 			return Quote.refused(Msg.make("order.refused.recruit_identity_in_use"))
 	else:
 		if unit == null or unit.kingdom_code != realm or not state.regiments.has(code) or state.regiments[code].tie.captured:
@@ -173,7 +173,7 @@ static func __quote_anew(repo: DataRepository, state: GameState, request: Reques
 	if arm == "fleet" and _port_berth(repo, town) == CampSlots.NONE:
 		return Quote.refused(Msg.make("order.refused.recruit_port_no_water"))
 	if request.is_new() and rule.split != null and rule.split.pooled:
-		for other: Unit in state.army_roster.values():
+		for other: Unit in state.force.army_roster.values():
 			if other.kingdom_code == realm and Units.arm_of(repo, other) == arm:
 				return Quote.refused(Msg.make("order.refused.recruit_reinforce_train"))
 	var capacity := MilitaryRoster.unit_capacity(repo, unit) if unit != null else 0
@@ -191,7 +191,7 @@ static func __quote_anew(repo: DataRepository, state: GameState, request: Reques
 		return Quote.refused(refusal if not Msg.is_ok(refusal) else Msg.make("order.refused.recruit_choose_commander"))
 	if (state.people.characters[officer] as Character).kingdom != realm or not arm in repo.commissions[officer].arms:
 		return Quote.refused(Msg.make("order.refused.recruit_commander_unqualified"))
-	for cohort: MilitaryCohort in state.military_cohorts.values():
+	for cohort: MilitaryCohort in state.force.military_cohorts.values():
 		if cohort.person_id == officer and cohort.released != 1:
 			if needs_officer or cohort.unit_code != code or cohort.fit != 1 or cohort.stage != "active":
 				return Quote.refused(Msg.make("order.refused.recruit_commander_busy"))
@@ -245,7 +245,7 @@ static func available_commanders(repo: DataRepository, state: GameState, arm: St
 				or not arm in repo.commissions[id].arms:
 			continue
 		var available := true
-		for cohort: MilitaryCohort in state.military_cohorts.values():
+		for cohort: MilitaryCohort in state.force.military_cohorts.values():
 			if cohort.person_id != id or cohort.released == 1:
 				continue
 			if code == "" or cohort.unit_code != code or cohort.stage != "active" \
@@ -329,12 +329,12 @@ static func __progress_refusal(repo: DataRepository, state: GameState, project: 
 		if not Msg.is_ok(refusal):
 			return refusal
 	for id in project.cohort_ids:
-		var cohort: MilitaryCohort = state.military_cohorts.get(id)
+		var cohort: MilitaryCohort = state.force.military_cohorts.get(id)
 		if cohort == null or cohort.stage != "assembling" or cohort.fit != cohort.initial:
 			return Msg.make("order.refused.recruit_personnel_gone")
 	if not request.is_new():
 		for code in project.units():
-			if not state.army_roster.has(code) or not state.regiments.has(code) \
+			if not state.force.army_roster.has(code) or not state.regiments.has(code) \
 					or ArmySystem.realm_of(repo, code, state) != realm:
 				return Msg.make("order.refused.recruit_unit_gone")
 			var elsewhere := __place_refusal(repo, state, code, town)
@@ -370,7 +370,7 @@ static func __lost(repo: DataRepository, state: GameState, project: RecruitmentP
 	if request.is_new():
 		return Msg.ok()
 	for code in project.units():
-		if not state.army_roster.has(code) or not state.regiments.has(code) \
+		if not state.force.army_roster.has(code) or not state.regiments.has(code) \
 				or ArmySystem.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
 			return Msg.make("order.refused.recruit_unit_gone")
 		if (state.regiments[code] as Regiment).tie.captured:
@@ -380,7 +380,7 @@ static func __lost(repo: DataRepository, state: GameState, project: RecruitmentP
 				or not Msg.is_ok(__place_refusal(repo, state, code, request.assembly_town))):
 			return Msg.make("army.assembly.regiment_destroyed")
 	for id in project.cohort_ids:
-		var cohort: MilitaryCohort = state.military_cohorts.get(id)
+		var cohort: MilitaryCohort = state.force.military_cohorts.get(id)
 		if cohort == null or cohort.captured_current + cohort.dead + cohort.released > 0:
 			return Msg.make("order.refused.recruit_personnel_gone")
 	return Msg.ok()
@@ -396,7 +396,7 @@ static func __end(repo: DataRepository, state: GameState, id: String, why: Dicti
 	var town := request.assembly_town
 	var home := request.total
 	for cohort_id in project.cohort_ids:
-		var cohort: MilitaryCohort = state.military_cohorts.get(cohort_id)
+		var cohort: MilitaryCohort = state.force.military_cohorts.get(cohort_id)
 		if cohort != null:   # a unit that stood down sent its people home with it (TownMilitia)
 			home -= cohort.captured_current + cohort.dead
 	if not MilitaryRoster.send_home(repo, state, "recruit:ended:" + id, project.cohort_ids,
@@ -426,7 +426,7 @@ static func __complete(repo: DataRepository, state: GameState, id: String) -> An
 		var label := ArmySplit.free_label(ArmySystem.roster(repo, state), repo.burgs[town].label + " " + repo.arms[arm].label)
 		for i: int in codes.size():
 			var target := codes[i]
-			if state.army_roster.has(target):
+			if state.force.army_roster.has(target):
 				return Answer.refused(Msg.make("army.assembly.identity_in_use"))
 			var row := Unit.from_row({"regiment_code": target, "label": label if codes.size() == 1 else ArmySplit.part_label(label, i),
 				"kingdom_code": realm, "province_code": request.source_province, "parent_code": code,
@@ -437,7 +437,7 @@ static func __complete(repo: DataRepository, state: GameState, id: String) -> An
 				if berth == CampSlots.NONE:
 					return Answer.refused(Msg.make("army.assembly.no_berth"))
 				row.put_px(MapCoords.metres_to_pack(repo, berth))
-			state.army_roster[target] = row
+			state.force.put_unit(target, row)
 			var entry := ArmySystem.starting_state(repo, row)
 			entry.supplies = 0
 			# a regiment the crown recruited is the king's for good (ECONOMY_SYSTEM.md §5.1)
@@ -450,7 +450,7 @@ static func __complete(repo: DataRepository, state: GameState, id: String) -> An
 		var refusal := MilitaryRoster.capacity_error(repo, state, target)
 		if not Msg.is_ok(refusal):
 			return Answer.refused(refusal)
-		var row := Unit.edit_of(state, target)
+		var row := state.force.unit_to_write(target)
 		var pieces := project._equipment_of(target)
 		row.set(arm, row.men(arm) + pieces)
 		if pieces > 0:
@@ -478,7 +478,7 @@ static func __complete(repo: DataRepository, state: GameState, id: String) -> An
 	var there: Dictionary[String, People] = {}
 	for target in codes:
 		var nobles := _nobles(state, target)
-		var commander := 1 if state.military_rosters[target].commander_id != "" else 0
+		var commander := 1 if state.force.military_rosters[target].commander_id != "" else 0
 		there[target] = People.of(MilitaryRoster.living(state, target) - nobles, nobles - commander, commander)
 	var levy := state.army.project_to_write(id)
 	levy._work_a_day()
@@ -510,10 +510,10 @@ static func _port_berth(repo: DataRepository, town: String) -> Vector2i:
 static func _nobles(state: GameState, code: String) -> int:
 	var total := 0
 	for id: String in UnitRoster.cohort_ids_of(state, code):
-		var cohort: MilitaryCohort = state.military_cohorts[id]
+		var cohort: MilitaryCohort = state.force.military_cohorts[id]
 		if cohort.identity == "noble" and cohort.stage == "active":
 			total += cohort.fit + cohort.wounded
 	return total
 
 static func _commit(tx: StateTx) -> void:
-	tx.commit(["military_rosters", "military_cohorts", "military_events", "metrics", "world", "army_roster", "regiments"])
+	tx.commit(["world", "regiments"])

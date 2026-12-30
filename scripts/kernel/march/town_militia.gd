@@ -38,8 +38,8 @@ static func works_rule(repo: DataRepository, state: GameState, town: String) -> 
 static func _standing_at(repo: DataRepository, state: GameState, town: String, k: String) -> Array:
 	var seat := ArmySeats.seat_of(repo, state, town)
 	var out: Array = []
-	for c: String in state.army_roster:
-		var r: Unit = state.army_roster[c]
+	for c: String in state.force.army_roster:
+		var r: Unit = state.force.army_roster[c]
 		if r.kingdom_code == k and not r.is_naval \
 				and not state.foes.has(c) and not state.regiments.has(c) \
 				and (c == seat or r.camp_town == town):
@@ -53,7 +53,7 @@ static func _standing_at(repo: DataRepository, state: GameState, town: String, k
 ## then on (a seat holder keeps its seat, so it fights from the works). It has no host, so nothing
 ## orders it to march: whoever fights it has come to it.
 static func rouse(repo: DataRepository, state: GameState, code: String, town: String) -> void:
-	var entry := ArmySystem.starting_state(repo, state.army_roster[code], state)
+	var entry := ArmySystem.starting_state(repo, state.force.army_roster[code], state)
 	entry.host = ""
 	entry.garrison_of = town
 	state.foes[code] = entry
@@ -115,7 +115,7 @@ static func at_post(repo: DataRepository, state: GameState, code: String, town: 
 	var reach := int(round(repo.bal("battle_contact_km") * 1000.0))
 	if CampSlots.in_reach(repo, town, e.at()) or MapCoords.within_m(e.at(), MapManors.town_point_m(repo, town), reach):
 		return true
-	var r: Unit = state.army_roster.get(code)
+	var r: Unit = state.force.army_roster.get(code)
 	return MapCoords.within_m(e.at(), MapCoords.pack_to_metres(repo, r.at_px() if r != null else Vector2.ZERO), reach)
 
 
@@ -196,7 +196,7 @@ static func raise(repo: DataRepository, state: GameState, id: String, town: Stri
 		row.set(arm, elements)
 		row.source_parts.append(Unit.Part.of({"regiment_code": code, "province_code": prov, "arm": arm,
 			"equipment_count": elements, "crew_per_element": crew}))
-	state.army_roster[code] = row
+	state.force.put_unit(code, row)
 	var entry := ArmySystem.starting_state(repo, row, state)
 	ArmyGround.put(entry, _camp_point(repo, state, code, town, row.organization_arm))
 	entry.camp_town = town
@@ -254,7 +254,7 @@ static func _camp_point(repo: DataRepository, state: GameState, code: String, to
 ## stands down with its siege (stand_down). Returns the men released.
 static func disperse(repo: DataRepository, state: GameState, code: String) -> int:
 	var town := Regiment.militia_town_of(state, code)
-	if town == "" or state.military_events.has(code + ":broke"):
+	if town == "" or state.force.military_events.has(code + ":broke"):
 		return 0
 	return __release(repo, state, code, code + ":broke", Msg.make("army.personnel.militia_broke", {"town": town})).men
 
@@ -274,7 +274,7 @@ static func __release(repo: DataRepository, state: GameState, code: String, even
 	var changes: Array[MenMove.OfCohort] = []
 	var release := Release.new()
 	for cid: String in UnitRoster.cohort_ids_of(state, code):
-		var co: MilitaryCohort = state.military_cohorts[cid]
+		var co: MilitaryCohort = state.force.military_cohorts[cid]
 		release.captives += co.captured_current
 		for st: String in ["fit", "wounded"]:
 			if co.count_of(st) > 0:
@@ -337,10 +337,9 @@ static func stand_down(repo: DataRepository, state: GameState, besieged := {}) -
 			continue
 		if gone.captives == 0:
 			for cid: String in ids:
-				state.military_cohorts.erase(cid)
-				MilitaryIndex.removed(state)
-			state.military_rosters.erase(code)
-			state.army_roster.erase(code)
+				state.force.drop_cohort(cid)
+			state.force.drop_roster(code)
+			state.force.drop_unit(code)
 			state.regiments.erase(code)
 			state.foes.erase(code)
 			if state.land.town(town).seat == code:

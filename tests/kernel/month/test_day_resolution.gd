@@ -96,12 +96,12 @@ func test_month_end_blocks_before_settlement() -> void:
 	var engine := TickEngine.new(repo)
 	if not _ready_engine(engine):
 		return
-	var treasury: float = s.metrics["treasury"]
+	var treasury: float = s.realm.treasury
 	var blocked := _resolve(engine, s)
 	assert_eq(blocked.status, "blocked")
 	assert_eq(s.tick, 1)
 	assert_eq(s.day, 30)
-	assert_eq(s.metrics["treasury"], treasury)
+	assert_eq(s.realm.treasury, treasury)
 	engine.call("resolve_decision", s, String(blocked.decision["token"]), "continue")
 	var out := _resolve(engine, s)
 	assert_eq(out.status, "complete")
@@ -146,8 +146,8 @@ func test_each_first_contact_is_acknowledged_before_its_losses() -> void:
 	for code: String in s.foes:
 		var fit := ArmySystem.fit_count(repo, s, code)
 		for arm: String in repo.arms:
-			Unit.edit_of(s, code).set_men(arm, 0)
-		Unit.edit_of(s, code).infantry = fit
+			s.force.unit_to_write(code).set_men(arm, 0)
+		s.force.unit_to_write(code).infantry = fit
 	var engine := TickEngine.new(repo)
 	var first := engine.resolve_day(s)
 	assert_eq(first.status, "blocked")

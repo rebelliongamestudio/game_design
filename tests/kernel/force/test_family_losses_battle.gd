@@ -18,8 +18,8 @@ func before_each() -> void:
 	for code: String in state.foes:
 		var fit := ArmySystem.fit_count(repo, state, code)
 		for arm: String in repo.arms:
-			Unit.edit_of(state, code).set_men(arm, 0)
-		Unit.edit_of(state, code).infantry = fit
+			state.force.unit_to_write(code).set_men(arm, 0)
+		state.force.unit_to_write(code).infantry = fit
 	realm = repo.resolve_realm("player_realm")
 	BattleContacts._detect_contacts(repo, state)
 	state.battle.battles[0].att.order = Battle.Order.new("attack")
@@ -36,17 +36,17 @@ func before_each() -> void:
 
 ## Make every cohort of the player's unit a Harrow noble cadre (or commoners).
 func _make_nobles(noble: bool) -> void:
-	for id: String in state.military_cohorts:
-		if state.regiments.has(state.military_cohorts[id].unit_code):
-			var cohort := StateRecord.edit(state.military_cohorts, id) as MilitaryCohort
+	for id: String in state.force.military_cohorts:
+		if state.regiments.has(state.force.military_cohorts[id].unit_code):
+			var cohort := state.force.cohort_to_write(id)
 			cohort.identity = "noble" if noble else "commoner"
 			cohort.family_name = "Harrow" if noble else ""
 
 func _dead_heads() -> int:
-	var receipt: PersonnelReceipt = state.military_events["battle:%d:round:1:personnel" % state.battle.battles[0].id]
+	var receipt: PersonnelReceipt = state.force.military_events["battle:%d:round:1:personnel" % state.battle.battles[0].id]
 	var total := 0
 	for move in receipt.moves:
-		if move.to == "dead" and state.regiments.has(state.military_cohorts[move.cohort_id].unit_code):
+		if move.to == "dead" and state.regiments.has(state.force.military_cohorts[move.cohort_id].unit_code):
 			total += move.count
 	return total
 

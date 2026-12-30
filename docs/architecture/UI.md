@@ -82,7 +82,7 @@ Work that need not be done in the frame that finds it goes through one class, `F
 
 The frame a day ends in also delivers `month_closed` and `revision` to every screen, so what their handlers do adds up in it:
 
-- **What only a hint tells is worked out when the hint is shown**, in `_get_tooltip`, and again only once `state_changed` has come (`OfferButton`: the price of an offer runs the order on a copy of the state).
+- **What nobody sees is not worked out.** The price of a council's offer runs the order on a copy of the state, so `OfferButton` asks for it only while the council's column is open, one offer a step of the frame's share, or when its hint is shown, and again only once `state_changed` has come.
 - **What a view reads from the whole state on `revision` waits for a share of a frame**, however little of it moved: the realm's card, the open card of a place, a page or a person on the map (`MapDetailPanel`), who waits in the council (`WaxSeal`), the month's figures (`TopBar`).
 - **An open card is read again, never patched.** The card keeps what it is of (`MapDetailPanel.shown`), not the figures it was drawn with. Each revision it reads them again and draws itself only if it says anything new; while the player holds a button down or has its list open it waits. So an order given from it needs no line of its own to show.
 - **What opens, opens in its place.** Another card opens at its head, and the one that stands keeps where the player had scrolled to (`MapDetailPanel.__open`). A panel that opens over the map lies inside the map's frame and beside the open column, not over it (`MarchConfirmPanel.room_of`). An order that a letter or a window asks for stands outside what scrolls, or whole within it.

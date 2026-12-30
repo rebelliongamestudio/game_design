@@ -16,7 +16,7 @@ func __reign(treasury: float, owed: int) -> GameState:
 	SuiteData.summoned(repo, s)
 	for code: String in s.regiments:
 		Regiment.edit_of(s, code).house_service.owed = owed
-	s.metrics["treasury"] = treasury
+	s.realm.treasury = treasury
 	return s
 
 
@@ -47,14 +47,14 @@ func test_a_treasury_under_nothing_with_its_men_unpaid() -> void:
 	var s := __reign(-51.0, 200)
 	assert_true(MonthAhead.is_short(s))
 	__assert_foretold(s, [1, 2, 15, 30])
-	assert_eq(int(s.metrics["treasury"]), 0, "all that came in went to the men")
+	assert_eq(int(s.realm.treasury), 0, "all that came in went to the men")
 	assert_true(MonthAhead.is_short(s), "and they are still owed")
 
 
 func test_a_treasury_under_nothing_that_the_month_fills() -> void:
 	var s := __reign(-51.0, 0)
 	__assert_foretold(s, [1, 30])
-	assert_gt(s.metrics["treasury"], 0.0)
+	assert_gt(s.realm.treasury, 0.0)
 	assert_false(MonthAhead.is_short(s))
 
 
@@ -63,7 +63,7 @@ func test_with_a_tribute_to_pay() -> void:
 	var s := __reign(-51.0, 0)
 	ForeignCourts.set_tribute(repo, s, repo.resolve_realm("neighbor_realm"), 90000, 3)
 	__assert_foretold(s, [1])
-	assert_eq(int(s.metrics["treasury"]), 0)
+	assert_eq(int(s.realm.treasury), 0)
 
 
 func test_asking_changes_nothing() -> void:
@@ -134,7 +134,7 @@ func test_the_kernel_answers_for_its_month() -> void:
 	assert_false(k.month.is_short())
 	k.post(&"fixture", [func(s: GameState) -> void:
 		s.tick = 3
-		s.metrics["treasury"] = 0.0])
+		s.realm.treasury = 0.0])
 	k.step()
 	assert_true(k.month.has_lived_one())
 	assert_true(k.month.is_short())

@@ -86,7 +86,7 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 	if company == "":
 		return
 	var code := unit_of(state, company)
-	if not state.army_roster.has(code):
+	if not state.force.army_roster.has(code):
 		if state.absolute_day() >= state.army.companies[company].comes_day and is_open(repo, state):
 			__arrive(repo, state, company)
 		return
@@ -158,7 +158,7 @@ static func __arrive(repo: DataRepository, state: GameState, company: String) ->
 	row.set_men(rule.arm, rule.men / crew)
 	row.source_parts.append(Unit.Part.of({"regiment_code": code, "province_code": home, "arm": rule.arm,
 		"equipment_count": rule.men / crew, "crew_per_element": crew}))
-	state.army_roster[code] = row
+	state.force.put_unit(code, row)
 	var entry := ArmySystem.starting_state(repo, row, state)
 	entry.training = rule.training
 	entry.morale = rule.morale

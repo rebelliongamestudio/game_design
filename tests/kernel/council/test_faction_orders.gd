@@ -25,7 +25,7 @@ func before_all() -> void:
 func before_each() -> void:
 	s = SuiteData.campaign(data, 7)
 	s.tick = 17
-	s.metrics["treasury"] = 20000.0
+	s.realm.treasury = 20000.0
 	LawDecrees.impose(data, s, "tax_rate", "5")
 	LawDecrees.impose(data, s, "church_policy", "none")
 	FactionSystem.found(data, s, PARTY, "petition", 75, [CORINA, EDGAR])
@@ -103,14 +103,14 @@ func test_half_of_a_demand_is_half_of_the_way() -> void:
 func test_giving_all_cools_everybody() -> void:
 	var before := int(s.people.characters[CORINA].opinion)
 	var duke := int(s.people.characters[DUKE].opinion)
-	var stood := float(s.metrics["legitimacy"])
+	var stood := s.realm.legitimacy
 	var out := sys.execute(__negotiate("all"), s)
 	assert_eq(LawSystem.decreed(data, s, "tax_rate"), "3")
 	assert_gt(s.post.couriers.size(), 0, "it rides out like any decree")
 	assert_eq([__goes(DUKE), __goes(CORINA), __goes(EDGAR)], [45, 45, 15])
 	assert_gt(int(s.people.characters[CORINA].opinion), before)
 	assert_eq(int(s.people.characters[DUKE].opinion), duke, "he did not want the tax, he wants the crown")
-	assert_lt(float(s.metrics["legitimacy"]), stood)
+	assert_lt(s.realm.legitimacy, stood)
 	assert_string_contains(__ledger(out), "Lady Corina")
 
 
@@ -129,10 +129,10 @@ func test_the_council_judges_the_law_and_the_bargain() -> void:
 
 
 func test_a_concession_the_chancery_cannot_send_is_refused() -> void:
-	s.metrics["treasury"] = 3.0
-	s.metrics["lord_gold"] = 0.0
+	s.realm.treasury = 3.0
+	s.realm.lord_gold = 0.0
 	assert_eq(__why(__negotiate("all")), "order.refused.law_no_gold")
-	s.metrics["treasury"] = 20000.0
+	s.realm.treasury = 20000.0
 	s.country.law_cooldown["tax_rate"] = 19
 	assert_eq(__why(__negotiate("all")), "order.refused.law_cooldown")
 
@@ -141,7 +141,7 @@ func test_a_member_who_is_bought_leaves_and_his_house_has_the_gold() -> void:
 	HouseContract.ensure(data, s)
 	var price := FactionOrders.price_of(data, s, PARTY, EDGAR)
 	var purse := s.realm.houses["Harrow"].purse
-	var chest := float(s.metrics["treasury"])
+	var chest := s.realm.treasury
 	var tie := Tie.feeling(s, DUKE, EDGAR)
 	var his := int(s.people.characters[EDGAR].opinion)
 	var duke := int(s.people.characters[DUKE].opinion)
@@ -149,7 +149,7 @@ func test_a_member_who_is_bought_leaves_and_his_house_has_the_gold() -> void:
 	assert_false(__party().members.has(EDGAR))
 	assert_has(__party().left, EDGAR, "they will not have him back")
 	assert_eq(s.realm.houses["Harrow"].purse, purse + price)
-	assert_eq(float(s.metrics["treasury"]), chest - price - 30, "the price and the go-between")
+	assert_eq(s.realm.treasury, chest - price - 30, "the price and the go-between")
 	assert_gt(int(s.people.characters[EDGAR].opinion), his)
 	assert_lt(int(s.people.characters[DUKE].opinion), duke)
 	assert_lt(Tie.feeling(s, DUKE, EDGAR), tie)
@@ -194,10 +194,10 @@ func test_a_hidden_member_is_refused_like_a_stranger() -> void:
 
 
 func test_a_price_the_treasury_cannot_pay_is_refused() -> void:
-	s.metrics["treasury"] = float(FactionOrders.price_of(data, s, PARTY, EDGAR) + 29)
-	s.metrics["lord_gold"] = 0.0
+	s.realm.treasury = float(FactionOrders.price_of(data, s, PARTY, EDGAR) + 29)
+	s.realm.lord_gold = 0.0
 	assert_eq(__why(__split(EDGAR)), "order.refused.no_gold")
-	s.metrics["treasury"] += 1.0
+	s.realm.treasury += 1.0
 	assert_eq(__why(__split(EDGAR)), "")
 
 

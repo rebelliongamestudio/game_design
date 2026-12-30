@@ -232,9 +232,12 @@ func held_records() -> Array:
 	return out
 
 
-## Takes every record in its tables for its own, for a test that writes one where the kernel would take a clone.
-func own_records() -> void:
+## Takes every record in its tables for its own, for a test that writes one where the kernel would take a clone; those of
+## the fields `but` stay shared.
+func own_records(but: Array[String] = []) -> void:
 	for field in _plan().nested:
+		if field in but:
+			continue
 		var held: Variant = get(field)
 		if held is Dictionary:
 			for id: Variant in held:

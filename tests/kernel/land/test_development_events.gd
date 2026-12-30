@@ -248,7 +248,7 @@ func test_a_trial_raises_no_flag_in_the_reign() -> void:
 	stands.chivalry = first.min_score - first.hysteresis   # as low as the tier still holds
 	stands.tier_chivalry = 1
 	var ask := ActionRequest.make(Learnings.ORDER, {"learning": "bombard"})
-	s.metrics["treasury"] = 100000.0
+	s.realm.treasury = 100000.0
 	var orders := ActionSystem.new(repo)
 	assert_eq(orders.validate(ask, s), Msg.ok())
 	assert_not_null(orders.cost_of(ask, s))

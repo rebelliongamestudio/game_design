@@ -24,6 +24,16 @@ static func received(repo: DataRepository, state: GameState, law: String, code: 
 	return LawVersion.new(d.default_value if d != null else "")
 
 
+## The foes of a new reign's first day follow the default of each law of the camps: crown decrees do not bind them.
+static func begin_for_foes(repo: DataRepository, state: GameState) -> void:
+	for code: String in state.foes:
+		var received_laws: Dictionary[String, LawVersion] = {}
+		for law in repo.laws:
+			if repo.laws[law].for_camps:
+				received_laws[law] = LawVersion.new(repo.laws[law].default_value)
+		Regiment.edit_of(state, code).received_laws = received_laws
+
+
 ## A unit has settled into a camp (ArmyGround.settle, take_seat): it takes,
 ## law by law, the newer of its own decree and the camp's. The town's entry
 ## is a courier's alone to write.

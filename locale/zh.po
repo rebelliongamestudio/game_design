@@ -26632,6 +26632,10 @@ msgstr "技艺"
 msgid "ui.book.section.manor"
 msgstr "庄园"
 
+#. who advises it, first in the small line under a line of THE COUNCIL ADVISES; the price and the effect follow
+msgid "ui.court.adviser"
+msgstr "{character}，{seat}"
+
 msgid "ui.court.busy"
 msgstr "议会还在办你上一道命令，等它回话。"
 
@@ -28927,7 +28931,7 @@ msgid "ui.talk.continue"
 msgstr "继续"
 
 msgid "ui.talk.costs"
-msgstr "花费 {gold} 金"
+msgstr "花费国库的 {gold} 金"
 
 #. what an event's choice takes from a purse other than the treasury, by the purse's metric (EventSystem.POOLS)
 msgid "ui.talk.costs_from.grain"

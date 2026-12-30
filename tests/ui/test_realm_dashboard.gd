@@ -13,8 +13,8 @@ func test_shows_the_realm_and_its_resources() -> void:
 	await wait_process_frames(1)
 	var mine := session.kernel.data.resolve_realm("player_realm")
 	assert_eq(d.title_label().text, session.kernel.data.kingdoms[mine].label)
-	assert_eq(d.resource_text("treasury"), UiPalette.format_int(int(session.kernel.state.metrics["treasury"])))
-	assert_eq(d.resource_text("grain"), Carts.stored(int(session.kernel.state.metrics["grain"]), "civil", session.kernel.data))
+	assert_eq(d.resource_text("treasury"), UiPalette.format_int(int(session.kernel.state.realm.treasury)))
+	assert_eq(d.resource_text("grain"), Carts.stored(int(session.kernel.state.realm.grain), "civil", session.kernel.data))
 	assert_ne(d.resource_text("population"), "", "the people are counted")
 	assert_ne(d.resource_text("army"), "", "so is the host")
 
@@ -47,7 +47,7 @@ func test_refreshes_on_state_change() -> void:
 	session.run(&"start_campaign", [42])
 	var d := _dashboard()
 	await wait_process_frames(1)
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 999.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 999.0)
 	session.fixture()
 	assert_eq(d.resource_text("treasury"), "999")
 

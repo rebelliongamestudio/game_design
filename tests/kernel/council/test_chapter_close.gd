@@ -142,7 +142,7 @@ func test_the_last_month_still_closes_the_chapter() -> void:
 	var one := __reign("c0_end_winter", "unsettled|", "suppressed", "border_lost|", "letter_unanswered")
 	one.court.forget_story("hungry_crowd")
 	one.tick = LAST_MONTH
-	one.metrics.merge({"grain": 0.0, "unrest": 80.0}, true)
+	SuiteData.figures(one, {"grain": 0.0, "unrest": 80.0})
 	assert_eq(__read(one), ["c0_38w", "c0_40w", "c0_40tu", "c0_40vs", "c0_40wr", "c0_40ns"] as Array[String])
 
 

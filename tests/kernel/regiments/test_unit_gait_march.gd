@@ -56,10 +56,10 @@ func _walked(f: Dictionary, state: GameState = null) -> int:
 
 func _join_fixture(martial: int, boldness: int) -> Dictionary:
 	var f := _fixture(1000)
-	var roster: UnitRoster = f.state.military_rosters[f.code]
+	var roster: UnitRoster = f.state.force.military_rosters[f.code]
 	var officer: MilitaryCohort = null
 	for id: String in roster["cohort_ids"]:
-		var cohort: MilitaryCohort = f.state.military_cohorts[id]
+		var cohort: MilitaryCohort = f.state.force.military_cohorts[id]
 		if not cohort.person_id.is_empty():
 			officer = cohort
 			break
@@ -204,7 +204,7 @@ func test_unavailable_commander_cannot_choose_a_voluntary_run() -> void:
 
 func test_missing_commander_walks_to_the_known_battle() -> void:
 	var f := _join_fixture(20, 100)
-	f.state.military_rosters[f.code]["commander_id"] = ""
+	f.state.force.military_rosters[f.code]["commander_id"] = ""
 	_begin(f)
 	_substeps(f.repo, f.state, 0, 10)
 	assert_eq(_walked(f), 767)
@@ -301,7 +301,7 @@ func test_context_without_commander_or_incremental_supply_still_walks() -> void:
 		for missing: bool in [true, false]:
 			var f := _context_fixture(reason, 10, 50, 100 if not missing else 1000)
 			if missing:
-				f.state.military_rosters[f.code]["commander_id"] = ""
+				f.state.force.military_rosters[f.code]["commander_id"] = ""
 			_begin(f)
 			_substeps(f.repo, f.state, 0, 10)
 			assert_eq(_walked(f), 767)
@@ -378,7 +378,7 @@ func test_key_point_requires_known_evidence_and_live_willing_commander() -> void
 			"expired": f.state.sight.sightings.known.day -= int(f.repo.bal("ghost_keep_days")) + 1
 			"empty": f.state.sight.sightings.known.men = 0
 			"unwilling": f.state.people.characters[f.person].attributes.boldness = 49
-			"missing": UnitRoster.edit_of(f.state, f.code).commander_id = ""
+			"missing": f.state.force.roster_to_write(f.code).commander_id = ""
 			"base_only": Regiment.edit_of(f.state, f.code).supplies = 100
 			"elsewhere": f.state.sight.sightings.known.x_m += 1000000
 		_begin(f)

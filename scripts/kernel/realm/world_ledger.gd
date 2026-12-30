@@ -11,11 +11,15 @@ extends RefCounted
 ## and an aliased row (the player's treasury)
 ## has no copy at all — it reads and writes the metric. Kernel-pure.
 
+const UNSAID := -1
+
 ## Move a numeric field by delta, clamped to the schema range. Refuses an
 ## unlisted path, an enum, or an empty reason: the change it returns then says
 ## why (Change.OfWorld.refused) and moved nothing. `by_king`: his own order or answer (Purses).
+## `serving`: how many of the people at `path` are in the ranks or a captor's hands (MilitaryCohort.held_at). None of them
+## is there to be lost, so whoever takes people away must say it.
 static func apply(data: DataRepository, state: GameState, path: String, delta: float,
-		reason: Variant, source: String, by_king := false) -> Change.OfWorld:
+		reason: Variant, source: String, by_king := false, serving := UNSAID) -> Change.OfWorld:
 	var resolved := WorldField.resolve(data, path)
 	var row := WorldField.schema_for(data, resolved)
 	if row == null:
@@ -31,18 +35,22 @@ static func apply(data: DataRepository, state: GameState, path: String, delta: f
 	if alias != "":
 		var key := row.alias_scale_key
 		var scale := data.bal(key) if key != "" else 1.0
-		var out := apply(data, state, alias, delta * scale, reason, source, by_king)
+		var out := apply(data, state, alias, delta * scale, reason, source, by_king, serving)
 		if not out.moved():
 			return out
 		return __told(resolved, out.delta / scale, float(out.value) / scale, reason, source)
+	if population[0] == "metrics" and not population[1] in RealmData.FIGURES:   # what a law stands for moves with the law
+		return Change.OfWorld.refusal(Msg.make("world.refused.no_value", {"path": path}))
 	var current: Variant = figure_of(data, state, resolved)
 	if current == null:
 		return Change.OfWorld.refusal(Msg.make("world.refused.no_value", {"path": path}))
 	var target := clampf(float(current) + delta, row.lowest, row.highest)
 	if row.type == "int":
 		target = roundf(target)
-	if population.size() == 4 and population[0] == "economy" and population[1] == "provinces" and population[3] in WorldField.PEOPLE:
-		if int(target) < MilitaryCohort.held_from(state, population[2], population[3]):
+	if population.size() == 4 and population[0] == "economy" and population[1] == "provinces" and population[3] in WorldField.PEOPLE and delta < 0.0:
+		if serving == UNSAID:
+			push_error("WorldLedger: people are taken from %s, and nobody said how many of them serve" % resolved)
+		if serving == UNSAID or int(target) < serving:
 			return Change.OfWorld.refusal(Msg.make("world.refused.reserved_personnel"))
 	var applied := target - float(current)
 	_write(state, resolved, target, applied, reason, by_king)
@@ -173,6 +181,16 @@ static func offered_fields(data: DataRepository, state: GameState) -> WorldOffer
 		out.towns.append(towns[i].code)
 	return out
 
+## What a reign opens with before the pack's own (seed_metrics): balance.csv's start values, and 0 for the rest.
+static func open_figures(data: DataRepository, state: GameState) -> void:
+	for name in RealmData.FIGURES:
+		state.realm.set_figure(name, 0.0)
+	state.realm.set_figure("treasury", data.bal("start_treasury"))
+	state.realm.set_figure("admin_capacity", data.bal("admin_base"))
+	for name: String in ["legitimacy", "church_opinion", "peasant_contentment"]:
+		state.realm.set_figure(name, data.bal("start_metric_default"))
+
+
 ## One truth: the player's realm starts with the
 ## pack's own town treasuries and tax rates, converted by balance factors. A pack
 ## without an economy row leaves balance.csv's start values in place.
@@ -183,24 +201,29 @@ static func seed_metrics(data: DataRepository, state: GameState) -> void:
 	# Two purses, scaled by pack_treasury_scale: the LORD's holds what the towns of the
 	# player's own provinces hold; the CROWN's treasury its share of the rest
 	# of the realm's towns (crown_share_permille, the rate of the houses' dues).
-	# The tax and tariff rates are the realm's.
 	var scale := data.bal("pack_treasury_scale")
-	state.metrics["lord_gold"] = roundf(crown_town_treasury(data, state) * scale * data.bal("start_lord_gold_scale"))
-	state.metrics["treasury"] = roundf(realm_share_town_treasury(data, state) * scale)
-	state.metrics["tax_rate"] = clampf(
-		roundf(kingdom.purse.poll_tax * data.bal("tax_rate_per_poll_tax")), 1.0, 10.0)
-	state.metrics["tariff_rate"] = clampf(
-		roundf(kingdom.purse.sales_tax * data.bal("tariff_rate_per_sales_tax")), 0.0, 10.0)
+	state.realm.set_figure("lord_gold", roundf(crown_town_treasury(data, state) * scale * data.bal("start_lord_gold_scale")))
+	state.realm.set_figure("treasury", roundf(realm_share_town_treasury(data, state) * scale))
 	# The pools start with months of their own month: the lord's of his
 	# provinces' goods, the crown's of its share of the realm's.
 	var p := RealmEconomy.purses(data, state)
 	var st_months := int(data.bal("start_strategic_months"))
 	var cv_months := int(data.bal("start_civil_months"))
-	state.metrics["lord_strategic"] = float(p.lord.strategic * st_months)
-	state.metrics["lord_civil"] = float(p.lord.civil * cv_months)
-	state.metrics["strategic"] = float(p.crown.strategic * st_months)
+	state.realm.set_figure("lord_strategic", float(p.lord.strategic * st_months))
+	state.realm.set_figure("lord_civil", float(p.lord.civil * cv_months))
+	state.realm.set_figure("strategic", float(p.crown.strategic * st_months))
 	# The crown's granary opens short (PROLOGUE_ACTS.md §3.4): its own months, a fraction allowed.
-	state.metrics["grain"] = roundf(float(p.crown.civil) * data.bal("start_crown_civil_months"))
+	state.realm.set_figure("grain", roundf(float(p.crown.civil) * data.bal("start_crown_civil_months")))
+
+## The tax and the tariff a reign opens with, as laws (LawSystem.begin): the pack's own, else balance.csv's.
+static func opening_rates(data: DataRepository) -> Dictionary[String, String]:
+	var kingdom: Kingdom = data.kingdoms.get(data.resolve_realm("player_realm"))
+	if kingdom == null or kingdom.purse == null:
+		return {"tax_rate": str(int(data.bal("start_tax_rate"))), "tariff_rate": str(int(data.bal("start_tariff_rate")))}
+	return {
+		"tax_rate": str(int(clampf(roundf(kingdom.purse.poll_tax * data.bal("tax_rate_per_poll_tax")), 1.0, 10.0))),
+		"tariff_rate": str(int(clampf(roundf(kingdom.purse.sales_tax * data.bal("tariff_rate_per_sales_tax")), 0.0, 10.0))),
+	}
 
 ## The pack's treasuries of every town in a province the crown controls.
 static func crown_town_treasury(data: DataRepository, state: GameState) -> float:

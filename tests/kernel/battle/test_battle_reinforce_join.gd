@@ -56,9 +56,9 @@ func _fixture() -> Dictionary:
 
 func _foot(f: Dictionary, code: String) -> void:
 	for arm: String in f.repo.arms:
-		Unit.edit_of(f.state, code).set_men(arm, 0)
-	Unit.edit_of(f.state, code).is_royal = false
-	Unit.edit_of(f.state, code).infantry = 500
+		f.state.force.unit_to_write(code).set_men(arm, 0)
+	f.state.force.unit_to_write(code).is_royal = false
+	f.state.force.unit_to_write(code).infantry = 500
 	assert_true(Personnel.replace(f.repo, f.state, code, 500).is_ok())
 
 

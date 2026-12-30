@@ -46,7 +46,7 @@ func test_eviction_preserves_live_state_and_deterministic_rebuild() -> void:
 	assert_eq(SaveLoad.state_hash(state), before, "Eviction leaves an already returned state intact")
 	var rebuilt := SuiteData.campaign(repo, 917)
 	assert_eq(SaveLoad.state_hash(rebuilt), before, "A cold rebuild of the same input stays identical")
-	rebuilt.metrics["treasury"] += 1
+	rebuilt.realm.treasury += 1
 	assert_eq(SaveLoad.state_hash(state), before, "Returned campaigns remain independent")
 	assert_eq(SaveLoad.state_hash(SuiteData.campaign(repo, 917)), before, "The cached snapshot remains pristine")
 
@@ -59,11 +59,11 @@ func test_two_copies_of_the_same_data_share_a_campaign() -> void:
 func test_a_shared_record_written_in_place_is_found() -> void:
 	SuiteData.shared_records_written()
 	var repo := SuiteData.repo()
-	var first := func(state: GameState, field: String) -> StateRecord: return (state.get(field) as Dictionary).values()[0]
+	var first := func(state: GameState, field: String) -> StateRecord: return (state.force.get(field) as Dictionary).values()[0]
 	var state := SuiteData.campaign(repo, 42)
 	for field in SuiteData.SHARED_RECORDS:
 		assert_true(first.call(state, field).is_shared(), field)
-		var table: Dictionary = state.get(field)
+		var table: Dictionary = state.force.get(field)
 		StateRecord.edit(table, table.keys()[0]).extra["x"] = 1
 	assert_eq(SuiteData.shared_records_written(), [] as Array[String], "taken first: his own")
 	state = SuiteData.campaign(repo, 42)
