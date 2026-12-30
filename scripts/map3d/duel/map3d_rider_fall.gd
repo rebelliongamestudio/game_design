@@ -45,14 +45,12 @@ static func pose(player: AnimationPlayer, skeleton: Skeleton3D, bones: Bones, ho
 	var horse := Map3DAnimator.clip_named(player, horse_clip)
 	if fall == "" or horse == "":
 		return
-	skeleton.reset_bone_poses()  # a clip keys only some channels: each pose from the rest
 	Provider.seek(player, skeleton, fall, clampf(fall_s, 0.0, player.get_animation(fall).length))
 	var lies := {}  # bone -> its fall pose: a root's in the figure's space, the rest their own
 	for bone: int in bones.roots:
 		lies[bone] = skeleton.get_bone_global_pose(bone)
 	for bone: int in bones.below:
 		lies[bone] = skeleton.get_bone_pose(bone)
-	skeleton.reset_bone_poses()
 	Provider.seek(player, skeleton, horse, fposmod(horse_s, maxf(player.get_animation(horse).length, 0.0001)))
 	var saddle := skeleton.get_bone_global_pose(bones.saddle)
 	for bone: int in bones.roots:
