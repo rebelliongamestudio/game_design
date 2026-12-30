@@ -39,7 +39,7 @@ func _new_view() -> LedgerView3D:
 
 func _show(opened: Dictionary = {}) -> LedgerPicture:
 	var g := _galaxy(opened)
-	view.show_picture(LedgerScreen.worded(repo, s, g), false)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), g), false)
 	_settle()
 	return g
 
@@ -238,7 +238,7 @@ func test_the_lineage_reads_whole_in_any_tab() -> void:
 func test_a_vanished_selection_clears() -> void:
 	var g := _show()
 	view.select("character:you")
-	view.show_picture(LedgerScreen.worded(repo, s, _without(g, "character:you")), true)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), _without(g, "character:you")), true)
 	assert_eq(view.selected(), "")
 
 
@@ -378,7 +378,7 @@ func test_a_pin_survives_a_redraw() -> void:
 	var id := "character:you"
 	_drag(id, Vector2(60, 0))
 	var held := view.drawn(id)
-	view.show_picture(LedgerScreen.worded(repo, s, g), true)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), g), true)
 	view.settle_now()
 	assert_true(view._lay.pinned.has(id), "a redraw keeps the pin")
 	assert_eq(view.drawn(id), held, "and the star where the pointer left it")
@@ -398,7 +398,7 @@ func test_a_drag_survives_its_star_vanishing() -> void:
 	press.position = at
 	view._gui_input(press)
 	assert_eq(view._drag_id, id)
-	view.show_picture(LedgerScreen.worded(repo, s, _without(g, id)), true)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), _without(g, id)), true)
 	var pose := view.orbit().pose()
 	var mm := InputEventMouseMotion.new()
 	mm.position = at + Vector2(60, 25)
@@ -427,7 +427,7 @@ func _settle_by_frames() -> void:
 ## settle_now puts it: every star, the camera, every name and what the renderer
 ## was given. So the tests that only read the settled chart may settle it at once.
 func test_settling_by_frames_ends_where_settling_at_once_does() -> void:
-	var g := LedgerScreen.worded(repo, s, _galaxy({}))
+	var g := LedgerScreen.worded(NameAnswers.of(repo, s), _galaxy({}))
 	view.show_picture(g, false)
 	_settle_by_frames()
 	assert_true(view._lay.settled())
@@ -460,7 +460,7 @@ func test_the_opening_view_holds_every_star_once_settled() -> void:
 ## A camera gesture takes the framing away; the settling chart then leaves the
 ## camera alone.
 func test_a_camera_gesture_ends_the_framing() -> void:
-	view.show_picture(LedgerScreen.worded(repo, s, _galaxy({})), false)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), _galaxy({})), false)
 	var wheel := InputEventMouseButton.new()
 	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
 	wheel.pressed = true
@@ -774,13 +774,13 @@ func test_a_chosen_clusters_hubs_are_its_own_and_dim_names_dim() -> void:
 ## in the same restyle — as select() after it would.
 func test_a_snapshot_can_be_drawn_with_its_selection() -> void:
 	var g := _galaxy({})
-	view.show_picture(LedgerScreen.worded(repo, s, g), false, "character:you")
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), g), false, "character:you")
 	assert_eq(view.selected(), "character:you")
 	var with_arg := view.segments().map(func(seg: Dictionary) -> Color: return seg["ca"])
-	view.show_picture(LedgerScreen.worded(repo, s, g), false)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), g), false)
 	view.select("character:you")
 	assert_eq(view.segments().map(func(seg: Dictionary) -> Color: return seg["ca"]), with_arg)
-	view.show_picture(LedgerScreen.worded(repo, s, g), false, "no:such")
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), g), false, "no:such")
 	assert_eq(view.selected(), "", "a star not drawn is not selected")
 
 
@@ -1026,7 +1026,7 @@ func test_an_unchanged_redraw_keeps_every_place_and_the_camera() -> void:
 	for id: String in view.stars():
 		places[id] = view.drawn(id)
 	var pose := view.camera().transform
-	view.show_picture(LedgerScreen.worded(repo, s, _galaxy({})), true)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), _galaxy({})), true)
 	assert_eq(view.layout().passes_left, 0, "nothing to settle")
 	for id: String in places:
 		assert_eq(view.drawn(id), places[id], id)
@@ -1040,7 +1040,7 @@ func test_a_changed_redraw_keeps_the_survivors_and_the_camera() -> void:
 		places[id] = view.drawn(id)
 	var pose := view.camera().transform
 	var home := MapManors.home_province(repo, s)
-	view.show_picture(LedgerScreen.worded(repo, s, _galaxy({home: true})), true)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), _galaxy({home: true})), true)
 	assert_gt(view.stars().size(), places.size(), "the province's manors stand")
 	assert_eq(view.layout().passes_left, int(repo.bal("ledger_galaxy_resettle_passes")), "a short settle")
 	for id: String in places:

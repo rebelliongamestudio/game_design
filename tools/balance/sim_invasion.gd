@@ -333,7 +333,7 @@ func _left(e: BattleNews) -> String:
 ## The date of the absolute day `d` (tick 1 day 1 is day 1).
 func _date_of(d: int) -> String:
 	@warning_ignore("integer_division")
-	return Words.text(null, null, Calendar.date_of_day(d))
+	return Words.text(null, Calendar.date_of_day(d))
 
 
 func _metric(s: GameState, key: String) -> float:
@@ -342,7 +342,7 @@ func _metric(s: GameState, key: String) -> float:
 
 func _summary(repo: DataRepository, s: GameState, start: Dictionary, sums: Dictionary) -> void:
 	print("")
-	print("SUMMARY %s" % Words.text(null, null, Calendar.date(s.tick, s.day)))
+	print("SUMMARY %s" % Words.text(null, Calendar.date(s.tick, s.day)))
 	for h: String in HostMind.host_codes(s):
 		var m := HostMind.of(s, h)
 		print("  host %-13s %-8s target %-12s plunder %5d  live columns %d" % [h, m.mode,

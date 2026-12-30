@@ -111,7 +111,7 @@ func test_a_purchase_is_called_dear_and_says_what_the_stores_still_want() -> voi
 	_tenth_month(GOLD, GRAIN)
 	var steward := _said("steward", "concern_grain_bond") as Dictionary
 	var pitch := _said("chancellor", "pitch_buy_grain_bond") as Dictionary
-	assert_string_contains(Words.text(session.kernel.data, session.kernel.state, pitch), "the dear way")
+	assert_string_contains(Words.text(session.kernel.names, pitch), "the dear way")
 	var tradeoff: Dictionary = pitch["params"]["tradeoff"]
 	var stores: Dictionary = tradeoff["params"]["what"]
 	assert_eq(stores["key"], "order.tradeoff.stores_short_bond")
@@ -127,7 +127,7 @@ func test_the_first_advice_says_what_it_brings() -> void:
 	var concern := {"metric": "grain", "seat": "steward", "told": "grain", "value": 3497.0, "line": 12000.0}
 	var said := {}
 	for sug: Dictionary in generator._candidates_for(concern, session.kernel.state):
-		said[sug["pitch_key"]] = Words.text(session.kernel.data, session.kernel.state, sug["tradeoff"])
+		said[sug["pitch_key"]] = Words.text(session.kernel.names, sug["tradeoff"])
 	assert_string_contains(said["build_granary"], "it would take 25 days")
 	assert_string_contains(said["build_granary"], "the land there yields 5% more, and at least 50% of a common harvest in a lean year")
 	assert_string_contains(said["build_granary"], "the crown's stores gain 500 more")

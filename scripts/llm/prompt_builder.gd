@@ -35,7 +35,7 @@ static func persona_context(id: String, kernel: Kernel) -> String:
 	lines += "\nTraits: " + ", ".join(trait_labels) + "."
 	lines += "\nOpinion of the ruler: %d." % c.opinion
 	# The dossier's own lines, in the player's language as what was said is.
-	var rels := Words.each(data, kernel.state, kernel.people.ties_of(id))
+	var rels := Words.each(kernel.names, kernel.people.ties_of(id))
 	if not rels.is_empty():
 		lines += "\nRelationships:\n" + "\n".join(rels)
 	# What the ruler has actually said to them, so they can refer back to it
@@ -69,7 +69,7 @@ static func action_catalog(kernel: Kernel) -> String:
 				kernel.laws.decreed(law)]
 	for company in data.companies:
 		if Msg.is_ok(kernel.muster.hire_refusal(company)):
-			catalog += "Company for %s: %s, %s\n" % [Companies.HIRE, company, Words.text(data, kernel.state, Companies.offers(data)[data.companies.keys().find(company)].label)]
+			catalog += "Company for %s: %s, %s\n" % [Companies.HIRE, company, Words.text(kernel.names, Companies.offers(data)[data.companies.keys().find(company)].label)]
 	var roads := kernel.land.road_offers()
 	if not roads.is_empty():
 		catalog += "Provinces for BUILD_ECONOMIC, project road (code: name, price from the ruler's own purse, gold a month it brings):\n"
@@ -126,7 +126,7 @@ static func order_prompts(player_text: String, speaker_id: String, kernel: Kerne
 	if debate != null:
 		event_ctx += ("\nTwo ministers have fallen out before the ruler over the decision \"%s\" and wait for a ruling: %s"
 			+ " approves of it, %s does not. If the ruler's words settle it, use action_code %s with params {\"side\": one of: %s, %s"
-			+ " (the one the ruler agrees with), %s (the ruler takes no side)}.") % [Words.text(kernel.data, kernel.state, debate.label),
+			+ " (the one the ruler agrees with), %s (the ruler takes no side)}.") % [Words.text(kernel.names, debate.label),
 			__named(kernel, debate.favours), __named(kernel, debate.opposes), CouncilDebates.RULE, debate.favours, debate.opposes,
 			CouncilDebates.NEITHER]
 		if CouncilDebates.can_withdraw(kernel.court.debate_answers(debate.since_day)):
@@ -171,7 +171,7 @@ Output ONLY a JSON object, no prose outside it, shaped exactly:
 - Two to four spoken sentences each, to the ruler, in that person's own voice and temper. No names before the words, no stage directions.
 - The second answers what the first has just said.
 - They argue. Nobody decides anything, promises anything, or tells of anything that has happened beyond the decision and the facts above.
-Write both in %s. %s""" % [Words.text(kernel.data, kernel.state, debate.label), Words.word("ideology.quarrel", debate.axis),
+Write both in %s. %s""" % [Words.text(kernel.names, debate.label), Words.word("ideology.quarrel", debate.axis),
 		persona_context(debate.favours, kernel), persona_context(debate.opposes, kernel),
 		realm_facts(kernel), language(), PLAIN_WORDS]
 	return {"system": system, "user": "Let them speak."}

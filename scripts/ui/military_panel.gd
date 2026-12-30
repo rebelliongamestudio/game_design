@@ -66,7 +66,6 @@ func refresh() -> void:
 	if session.kernel.state == null:
 		return
 	var data := session.kernel.data
-	var state := session.kernel.state
 	var mine := data.resolve_realm("player_realm")
 	# By arm: one bar per unit type, its glyph in front, categorical colours in
 	# the pack's order of arms.
@@ -97,18 +96,18 @@ func refresh() -> void:
 	var arm_rows: Array[BarChart.Row] = []
 	for i in units.size():
 		var u: String = units[i]
-		var said := Words.say(data, state, "ui.military.unknown") if unknown_arms.has(u) else RealmDashboard.compact(counts[u])
+		var said := Words.say(session.kernel.names, "ui.military.unknown") if unknown_arms.has(u) else RealmDashboard.compact(counts[u])
 		var arm_row := BarChart.Row.new(_label(u), counts[u], said, UiPalette.chart_color("cat_%d" % (i + 1)))
 		arm_row.dimension = u
 		arm_rows.append(arm_row)
 	_arms.set_rows(arm_rows, top)
-	var total_text := Words.say(data, state, "ui.military.unknown") if unknown > 0 else RealmDashboard.compact(total)
-	_summary.text = Words.say(data, state, "ui.military.summary", {"total": total_text, "n": _regiments_of(mine).size()}) + (Words.say(data, state, "ui.military.latest_readings") if dated or unknown > 0 else "")
+	var total_text := Words.say(session.kernel.names, "ui.military.unknown") if unknown > 0 else RealmDashboard.compact(total)
+	_summary.text = Words.say(session.kernel.names, "ui.military.summary", {"total": total_text, "n": _regiments_of(mine).size()}) + (Words.say(session.kernel.names, "ui.military.latest_readings") if dated or unknown > 0 else "")
 	var strength := session.kernel.realm.strength()
 	if dated or unknown > 0:
-		_summary.text += Words.say(data, state, "ui.military.strength_awaiting")
+		_summary.text += Words.say(session.kernel.names, "ui.military.strength_awaiting")
 	elif strength >= 0.0:
-		_summary.text += Words.say(data, state, "ui.military.strength", {"value": RealmDashboard.compact(strength)})
+		_summary.text += Words.say(session.kernel.names, "ui.military.strength", {"value": RealmDashboard.compact(strength)})
 	# Regiments: a bar for each, its size, and the arm it is mostly made of.
 	var reg_rows: Array[BarChart.Row] = []
 	var reg_top := 1.0
@@ -120,11 +119,11 @@ func refresh() -> void:
 		var reg_size := 0 if reading == null else reading.fit + reading.wounded
 		var main_arm := Units.arm_of(data, r)
 		reg_top = maxf(reg_top, reg_size)
-		var said := Words.say(data, state, "ui.military.awaiting")
+		var said := Words.say(session.kernel.names, "ui.military.awaiting")
 		if reading != null:
-			said = Words.say(data, state, "ui.military.people", {"count": RealmDashboard.compact(reg_size)})
+			said = Words.say(session.kernel.names, "ui.military.people", {"count": RealmDashboard.compact(reg_size)})
 			if session.kernel.sight.awaits_report(code):
-				said += Words.say(data, state, "ui.military.observed", {"date": Calendar.date_of_day(reading.day)})
+				said += Words.say(session.kernel.names, "ui.military.observed", {"date": Calendar.date_of_day(reading.day)})
 			else:
 				said += _equipment_note(data, r, main_arm)
 		var reg_row := BarChart.Row.new(short(r.label), reg_size, said,
@@ -140,26 +139,26 @@ func refresh() -> void:
 	for c in _neighbours.get_children():
 		c.free()
 	for code: String in data.kingdoms[mine].neighbor_codes:
-		_neighbours.add_child(_row(Words.say(data, state, "ui.military.neighbour", {"realm": data.kingdoms[code].label,
+		_neighbours.add_child(_row(Words.say(session.kernel.names, "ui.military.neighbour", {"realm": data.kingdoms[code].label,
 			"strength": session.kernel.realm.told_strength_of(code)})))
-		var seen := sighting(data, state, session.kernel.letters, session.kernel.land, code)
+		var seen := sighting(session.kernel.names, session.kernel.letters, session.kernel.land, code)
 		if seen != "":
 			_neighbours.add_child(_row(seen))
-	_neighbours.add_child(_row(Words.say(data, state, "ui.military.yours", {"realm": data.kingdoms[mine].label,
+	_neighbours.add_child(_row(Words.say(session.kernel.names, "ui.military.yours", {"realm": data.kingdoms[mine].label,
 		"strength": total_text})))
 	# Officers: the marshal and the captain of the guard.
 	var lines: Array[String] = []
 	var m := session.kernel.people.person(session.kernel.court.holder_of("marshal"))
 	if m != null:
-		lines.append(Words.say(data, state, "ui.military.marshal", {"name": Msg.person(m.id),
+		lines.append(Words.say(session.kernel.names, "ui.military.marshal", {"name": Msg.person(m.id),
 			"martial": int(m.skills["sk_martial"]), "quality": int(session.kernel.units.training())}))
 	var hale := session.kernel.people.person("char_captain_hale")
 	if hale != null:
-		lines.append(Words.say(data, state, "ui.military.guard_captain", {"name": Msg.person(hale.id)}))
+		lines.append(Words.say(session.kernel.names, "ui.military.guard_captain", {"name": Msg.person(hale.id)}))
 	# The threat: the raider king's opinion of us.
 	var osric := session.kernel.people.person("char_king_osric")
 	if osric != null:
-		lines.append(Words.say(data, state, "ui.military.hostile", {"realm": data.realm_label("raider_realm"), "opinion": osric.opinion}))
+		lines.append(Words.say(session.kernel.names, "ui.military.hostile", {"realm": data.realm_label("raider_realm"), "opinion": osric.opinion}))
 	_officers.text = "\n".join(lines)
 
 func _regiments_of(kingdom_code: String) -> Array[Unit]:
@@ -177,17 +176,17 @@ func _row(text: String) -> Label:
 ## foreign regiment near it, whoever's — so it is never the kingdom's
 ## strength: the kingdom's row keeps its common-talk magnitude, and this
 ## line beneath says what was seen, where and when.
-static func sighting(repo: DataRepository, state: GameState, letters: LetterAnswers, land: LandAnswers, code: String) -> String:
+static func sighting(names: NameAnswers, letters: LetterAnswers, land: LandAnswers, code: String) -> String:
 	var found := letters.sighting_in(code)
 	if found == null:
 		return ""
-	var place := Words.text(repo, state, land.place_label(Vector2(found.letter.subject.at)))
+	var place := Words.text(names, land.place_label(Vector2(found.letter.subject.at)))
 	var men := found.fact as Missive.Span
-	var count := Words.say(repo, state, "ui.military.no_count") if men.hi == 0 else Words.text(repo, state, men.told())
-	return Words.say(repo, state, "ui.military.spy_seen", {"count": count, "place": place, "date": Calendar.date_of_day(found.letter.day)})
+	var count := Words.say(names, "ui.military.no_count") if men.hi == 0 else Words.text(names, men.told())
+	return Words.say(names, "ui.military.spy_seen", {"count": count, "place": place, "date": Calendar.date_of_day(found.letter.day)})
 
 func _label(unit: String) -> String:
-	return Words.icon_label(session.kernel.data, unit, unit.capitalize())
+	return Words.icon_label(session.kernel.names, unit, unit.capitalize())
 
 func _glyph(unit: String) -> String:
 	var named: ResourceName = session.kernel.data.resource_icons.get(unit)
@@ -211,7 +210,7 @@ func neighbours_chart() -> VBoxContainer:
 ## Ships and guns remain equipment, separately named from their crews.
 func _equipment_note(repo: DataRepository, row: Unit, arm: String) -> String:
 	if arm == "fleet":
-		return Words.say(repo, null, "ui.military.ships", {"count": UiPalette.format_int(row.men(arm))})
+		return Words.say(session.kernel.names, "ui.military.ships", {"count": UiPalette.format_int(row.men(arm))})
 	if repo.arms.has(arm) and repo.arms[arm].crew > 1:
-		return Words.say(repo, null, "ui.military.equipment", {"count": UiPalette.format_int(row.men(arm))})
+		return Words.say(session.kernel.names, "ui.military.equipment", {"count": UiPalette.format_int(row.men(arm))})
 	return ""

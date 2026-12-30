@@ -44,7 +44,7 @@ func __letters(kind: String) -> Array[Missive]:
 
 ## What a letter says, in the current language.
 func __told(m: Missive) -> String:
-	return "\n".join(m.facts.map(func(f: Missive.Fact) -> String: return Words.fact_line(data, s, f)))
+	return "\n".join(m.facts.map(func(f: Missive.Fact) -> String: return Words.fact_line(NameAnswers.of(data, s), f)))
 
 
 func test_the_thin_ledger_opens_on_the_second_day_after_every_answer() -> void:
@@ -147,7 +147,7 @@ func test_the_steward_accounts_for_the_month() -> void:
 	assert_eq(letters[0].facts.map(func(f: Missive.Fact) -> String: return f.key), ["own", "crown", "orders", "works", "next"])
 	var works: Dictionary = ((letters[0].facts[3] as Missive.Said).told() as Dictionary)["params"]
 	gut.p(__told(letters[0]))
-	assert_gt(int(String(Words.text(data, s, works["goods"])).replace(",", "")), int(String(Words.text(data, s, works["without"])).replace(",", "")))
+	assert_gt(int(String(Words.text(NameAnswers.of(data, s), works["goods"])).replace(",", "")), int(String(Words.text(NameAnswers.of(data, s), works["without"])).replace(",", "")))
 	assert_true(StoryWorks.site(data, s).stands, "the what-if left the realm as it was")
 	TranslationServer.set_locale("zh")
 	gut.p(__told(letters[0]))

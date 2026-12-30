@@ -33,7 +33,7 @@ func apply_mode(on: bool, military: bool) -> void:
 
 ## A row's words in the current language.
 static func label_of(key: String) -> String:
-	return Words.say(null, null, String(OWN_LINES.get(key, "map.unit_type.%s.label" % key)))
+	return Words.say(null, String(OWN_LINES.get(key, "map.unit_type.%s.label" % key)))
 
 
 func _fold() -> void:

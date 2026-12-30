@@ -94,6 +94,33 @@ func test_what_is_told_beside_a_name() -> void:
 	})
 
 
+func test_what_is_known_of_the_enemys_roads() -> void:
+	__turns(func() -> Variant: return SightAnswers.new(repo, __now).enemy_roads_key(), {
+		"the day": __next_day,
+		"news of a host's food": func() -> void: state.enemy_food_news.append(EnemyFoodNews.new()),
+		"newer news in its place": func() -> void: state.enemy_food_news[0] = EnemyFoodNews.new(),
+		"a host": func() -> void: state.ai_hosts["a_host"] = HostMind.new(),
+		"what was seen": func() -> void: state.sightings["unit:x"] = Sighting.new(),
+		"a letter": func() -> void: state.next_missive_id += 1,
+		"who stands in the way": func() -> void: Regiment.edit_of(state, code).x_m += 30,
+		"a town taken": __take_a_town,
+	})
+
+
+## Two reigns begun alike have the same weather: the reign itself is not in the key.
+func test_the_weather_of_the_land() -> void:
+	var key := func() -> int: return LandAnswers.new(repo, __now).weather_key()
+	var was: int = key.call()
+	__next_day()
+	assert_eq(key.call(), was, "the day is asked for apart")
+	__move_a_manor()
+	assert_ne(key.call(), was, "a manor in another province")
+	__begin()
+	assert_eq(key.call(), was)
+	state.rng = Rng.new(7)
+	assert_ne(key.call(), was, "the reign's dice")
+
+
 func test_a_reign_has_its_own_number() -> void:
 	var time := TimeAnswers.new(repo, __now)
 	var first := time.reign()
@@ -114,6 +141,8 @@ func test_with_no_reign_they_stand() -> void:
 	assert_eq(LandAnswers.new(repo, __now).holdings_key(), 0)
 	assert_eq(CourierAnswers.new(repo, __now).decree_key(), 0)
 	assert_eq(PeopleAnswers.new(repo, __now).fates_key(), 0)
+	assert_eq(SightAnswers.new(repo, __now).enemy_roads_key(), 0)
+	assert_eq(LandAnswers.new(repo, __now).weather_key(), 0)
 
 
 ## `key` stands until one of `moves` is made and turns with each; another reign, begun alike, has another.

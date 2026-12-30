@@ -78,7 +78,7 @@ func _assert_heard(r: GameRoot, id: String) -> void:
 	if beat == null:
 		return
 	assert_eq(beat.portrait_id, id)
-	assert_eq(stage.sheet_name(), Words.person_name(session.kernel.data, session.kernel.state, id))
+	assert_eq(stage.sheet_name(), Words.person_name(session.kernel.names, id))
 	assert_ne(stage.speech_text().strip_edges(), "", "their words are on the sheet")
 	var offers := 0
 	for button: Button in stage.reply_buttons():

@@ -142,7 +142,7 @@ func test_the_forecast_names_what_the_blow_then_takes() -> void:
 	assert_eq(BattlePursuit.forecast(f.repo, f.state, f.battle, f.att), {"lo": 120, "hi": 120}, "one tier for every draw")
 	assert_eq(BattlePursuit.price_permille(f.repo, f.state, f.battle, "att"), 100)
 	var told := BattlePresentation.retreat_text(f.repo, f.state, f.battle, f.att, "battle.effect.retreat", "battle.effect.retreat_struck")
-	assert_string_contains(Words.text(f.repo, f.state, told), "120")
+	assert_string_contains(Words.text(NameAnswers.of(f.repo, f.state), told), "120")
 	_leave(f)
 	_day(f)
 	assert_eq(_lost(f, f.att[0]) + _lost(f, f.att[1]), 120)

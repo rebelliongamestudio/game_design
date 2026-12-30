@@ -54,7 +54,6 @@ func refresh() -> void:
 
 func __fill_inquiry() -> void:
 	var data := __host.session.kernel.data
-	var state := __host.session.kernel.state
 	var order := Inquiries.offer(__who)
 	__host.session.kernel.orders.fill_refusals([order])
 	var under := order.error
@@ -64,28 +63,25 @@ func __fill_inquiry() -> void:
 	elif __host.session.kernel.people.is_inquired_into(__who):
 		under = __host.session.kernel.people.inquiry_told()
 	var button := __host.get_node("%InquiryButton") as Button
-	button.text = UiPalette.command_label(Words.text(data, state, order.label))
+	button.text = UiPalette.command_label(Words.text(__host.session.kernel.names, order.label))
 	button.disabled = not order.allowed()
-	(__host.get_node("%InquiryNote") as Label).text = Words.text(data, state, under)
+	(__host.get_node("%InquiryNote") as Label).text = Words.text(__host.session.kernel.names, under)
 
 
 func __fill_whispers() -> void:
 	var data := __host.session.kernel.data
-	var state := __host.session.kernel.state
 	var order := RealmOrders.whispers()
 	__host.session.kernel.orders.fill_refusals([order])
 	var button := __host.get_node("%WhispersButton") as Button
-	button.text = UiPalette.command_label(Words.text(data, state, order.label))
+	button.text = UiPalette.command_label(Words.text(__host.session.kernel.names, order.label))
 	button.disabled = not order.allowed()
-	(__host.get_node("%WhispersNote") as Label).text = Words.text(data, state,
+	(__host.get_node("%WhispersNote") as Label).text = Words.text(__host.session.kernel.names,
 		RealmOrders.whispers_hint(data) if order.allowed() else order.error)
 
 
 ## One held has the way out, anybody else the cell and exile. What refuses one of the two refuses
 ## the other, so one note stands under both.
 func __fill_removals(held: bool) -> void:
-	var data := __host.session.kernel.data
-	var state := __host.session.kernel.state
 	var offers := Punishments.offers(__who, held)
 	__host.session.kernel.orders.fill_refusals(offers)
 	for what: String in BUTTONS:
@@ -94,13 +90,13 @@ func __fill_removals(held: bool) -> void:
 		var button := __host.get_node(BUTTONS[__asked_by(offer)]) as Button
 		button.visible = true
 		button.disabled = not offer.allowed()
-		var words := UiPalette.command_label(Words.text(data, state, offer.label))
-		button.text = Words.say(data, state, "ui.dossier.press_again", {"order": words}) if __asked == __asked_by(offer) else words
+		var words := UiPalette.command_label(Words.text(__host.session.kernel.names, offer.label))
+		button.text = Words.say(__host.session.kernel.names, "ui.dossier.press_again", {"order": words}) if __asked == __asked_by(offer) else words
 	var lines: Array[Dictionary] = [offers[0].error]
 	if offers[0].allowed():
 		lines = __price_of_freeing() if held else __price_of_removal()
 	(__host.get_node("%RemovalNote") as Label).text = "\n".join(lines.map(func(line: Dictionary) -> String:
-		return Words.text(data, state, line)))
+		return Words.text(__host.session.kernel.names, line)))
 
 
 func __price_of_freeing() -> Array[Dictionary]:

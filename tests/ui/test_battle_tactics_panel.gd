@@ -93,7 +93,7 @@ func test_a_refused_tactic_cannot_be_clicked_and_says_why() -> void:
 	panel.show_choice(view)
 	var said: Label = panel.find_child("Refused", true, false)
 	assert_true(said.visible)
-	assert_eq(said.text, Words.text(session.kernel.data, session.kernel.state, refused.reason))
+	assert_eq(said.text, Words.text(session.kernel.names, refused.reason))
 	assert_true(_button(panel, view.units[0], refused.tactic).disabled)
 
 

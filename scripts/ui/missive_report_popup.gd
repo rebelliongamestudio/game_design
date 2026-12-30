@@ -72,14 +72,14 @@ func center_on(map_rect: Rect2) -> void:
 
 func open(m: Missive) -> void:
 	_letter = m
-	%ReportTitle.text = Words.text(session.kernel.data, session.kernel.state, m.title)
-	%ReportMeta.text = "%s · %s" % [Words.text(session.kernel.data, session.kernel.state, Calendar.date_of_day(m.day)), Words.say(session.kernel.data, session.kernel.state, "ui.missive.column." + m.column)]
+	%ReportTitle.text = Words.text(session.kernel.names, m.title)
+	%ReportMeta.text = "%s · %s" % [Words.text(session.kernel.names, Calendar.date_of_day(m.day)), Words.say(session.kernel.names, "ui.missive.column." + m.column)]
 	for c in %ReportFacts.get_children():
 		c.queue_free()
 	for f in m.facts:
 		var l := Label.new()
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.text = Words.fact_line(session.kernel.data, session.kernel.state, f)
+		l.text = Words.fact_line(session.kernel.names, f)
 		l.theme_type_variation = &"MissiveFact"
 		%ReportFacts.add_child(l)
 	%OpenSiege.visible = m.kind == SiegeLetters.KIND and session.kernel.sieges.is_ours(m.subject.code)

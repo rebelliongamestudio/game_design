@@ -270,3 +270,19 @@ func test_the_names_flank_the_kit_and_never_overlap() -> void:
 				"%s keeps clear of its neighbour" % l.text)
 		ys[side] = (ys.get(side, []) as Array) + [l.global_position.y]
 
+
+## A name's room in its column is the name and two lines of its note (war_explode_label_rows): none of the
+## horseman's notes wraps to a third, in either language.
+func test_the_horsemans_notes_keep_to_two_lines() -> void:
+	var was := TranslationServer.get_locale()
+	var width := session.kernel.data.bal("war_explode_note_w_px")
+	var px := int(session.kernel.data.bal("war_explode_note_px"))
+	for locale: String in ["en", "zh"]:
+		TranslationServer.set_locale(locale)
+		assert_true(fig.show_parts(session.kernel.data, "cavalry"))
+		for note: Label3D in fig.note_labels():
+			var para := TextParagraph.new()
+			para.add_string(note.text, note.font, px)
+			para.width = width
+			assert_lte(para.get_line_count(), 2, "%s %s: %s" % [locale, note.name, note.text])
+	TranslationServer.set_locale(was)

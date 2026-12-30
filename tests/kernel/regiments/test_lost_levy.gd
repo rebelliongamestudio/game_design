@@ -330,9 +330,9 @@ func test_the_marshals_letter_says_all_of_it_in_both_languages() -> void:
 	var seen: Array[String] = []
 	for language: String in ["en", "zh"]:
 		TranslationServer.set_locale(language)
-		var lines: Array[String] = [Words.text(repo, state, letter.title)]
+		var lines: Array[String] = [Words.text(NameAnswers.of(repo, state), letter.title)]
 		for f: Missive.Fact in letter.facts:
-			lines.append(Words.text(repo, state, f.label) + Words.text(repo, state, f.told()))
+			lines.append(Words.text(NameAnswers.of(repo, state), f.label) + Words.text(NameAnswers.of(repo, state), f.told()))
 		var said := "\n".join(lines)
 		assert_false("letter." in said or "{" in said or "army.assembly" in said, said)
 		assert_string_contains(said, repo.burgs[town].label)

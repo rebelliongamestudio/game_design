@@ -57,7 +57,7 @@ func __check() -> void:
 	for lang: String in ["en", "zh"]:
 		game.game_settings.set_language(lang)
 		await process_frame
-		said.append(TranslationServer.translate("intel.wealth.rich") + "|" + Words.story_scene(session.kernel.data, event))
+		said.append(TranslationServer.translate("intel.wealth.rich") + "|" + Words.story_scene(session.kernel.names, event))
 	__say(said[0] != said[1] and not "intel.wealth" in said[0] + said[1], "words in English and Chinese")
 	game.game_settings.set_language("en")
 	__say(not OpeningNarration.beats(session.kernel.data).is_empty(), "the opening's story")

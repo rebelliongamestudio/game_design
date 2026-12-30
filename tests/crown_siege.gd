@@ -110,7 +110,55 @@ func record() -> Siege:
 
 ## Days until the siege has opened, ten at most.
 func until_open() -> void:
-	for _i: int in 10:
-		if record() != null:
-			return
+	__until("open", func() -> bool: return record() != null, 10)
+
+
+## Days until `men` of the task's regiments stand before the town, six at most.
+func until_stationed(men: int) -> void:
+	__until("stationed %d" % men, func() -> bool:
+		return SiegeGround.stationed(repo, state, Siege.of_town(state, town)).size() == men, 6)
+
+
+## So many marches to a siege are kept, the least recently used going first.
+const KEPT := 12
+static var __kept := {}   # what was waited for, the tables and the state it began on -> the state before the last day of it
+
+## Days until `done`, `most` at most. The same tables and the same state play the same days (KERNEL_INTERNALS.md
+## §8), and the march is most of what these tests take, so the state before its last day is kept for the next that
+## begins alike. The last day is always played: the engine then holds what it tells of the day.
+func __until(what: String, done: Callable, most: int) -> void:
+	if done.call():
+		return
+	var key := [what, most, town, SuiteData.content_hash(repo), state.fingerprints().values()]
+	var before: GameState = __kept.get(key)
+	if before != null:
+		__kept.erase(key)   # re-inserted below: most recently used last
+		__become(before.copy())
 		day()
+	else:
+		for _i: int in most:
+			before = state.copy()
+			day()
+			if done.call():
+				break
+		SuiteData.own_records(state)   # its records are shared with what is kept, and a test writes them in place
+		while __kept.size() >= KEPT:
+			__kept.erase(__kept.keys()[0])
+	__kept[key] = before
+
+
+## For this fixture's own test.
+static func forget() -> void:
+	__kept.clear()
+
+
+static func marches_kept() -> int:
+	return __kept.size()
+
+
+## Makes `state` what `other` is; whoever holds it holds the same state still.
+func __become(other: GameState) -> void:
+	SuiteData.own_records(other)
+	for p: Dictionary in other.get_property_list():
+		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			state.set(p["name"], other.get(p["name"]))

@@ -71,7 +71,7 @@ func test_a_tie_is_never_a_belief_word() -> void:
 	var cell := int(MapManors.manors_of_province(data, other, s)[0])
 	var id := "manor:%d" % cell
 	var acc: LedgerLink.Account = _link(Ledger.galaxy(data, s, {other: true}), "part_of", id).accounts[0]
-	assert_eq(Words.text(data, s, acc.text), "")
+	assert_eq(Words.text(NameAnswers.of(data, s), acc.text), "")
 	assert_eq(acc.value, LedgerLink.Account.TIE)
 	assert_eq(acc.level, "general")
 
@@ -79,7 +79,7 @@ func test_the_home_provinces_tax_is_the_crowns_own_record() -> void:
 	var home := "province:" + MapManors.home_province(data, s)
 	var acc: LedgerLink.Account = _link(Ledger.galaxy(data, s, {}), "taxed", home).accounts[0]
 	assert_eq(acc.level, "full")
-	assert_eq(Words.text(data, s, acc.source), "own records")
+	assert_eq(Words.text(NameAnswers.of(data, s), acc.source), "own records")
 
 func test_the_same_state_gives_the_same_picture() -> void:
 	assert_eq_deep(_told(Ledger.galaxy(data, s, {})), _told(Ledger.galaxy(data, s, {})))
@@ -130,11 +130,11 @@ func test_an_order_names_what_it_spends_and_its_fee() -> void:
 	var buy := Ledger.actions_for(data, "type:civil_goods")[0]
 	var gold := int(buy.params_on("type:civil_goods")["gold"])
 	var fee := int(OrderCost.gold_of(data, buy.action_code))
-	var text := Words.text(data, s, buy.line_on(data, "type:civil_goods"))
+	var text := Words.text(NameAnswers.of(data, s), buy.line_on(data, "type:civil_goods"))
 	assert_string_contains(text, "%d gold of civil goods" % gold)
 	assert_string_contains(text, "+%d fee" % fee)
 	for a in Ledger.actions_for(data, "regiment:r7"):
-		assert_false(Words.text(data, s, a.line_on(data, "regiment:r7")).contains("{"), "no placeholder left")
+		assert_false(Words.text(NameAnswers.of(data, s), a.line_on(data, "regiment:r7")).contains("{"), "no placeholder left")
 
 ## A spy's `tax` estimate reaches the LEDGER's `taxed` thread.
 ## Shaped as SpySystem.report files one: a "spy" letter in the credible column about a manor subject of
@@ -155,8 +155,8 @@ func test_a_spy_report_on_a_manors_tax_reaches_its_taxed_thread() -> void:
 		[Missive.Span.new("tax", "Tax", 40, 60)]))
 	var acc: LedgerLink.Account = _link(Ledger.galaxy(data, s, {other: true}), "taxed",
 		"manor:%d" % cell).accounts[0]
-	assert_eq(Words.text(data, s, acc.source), "spy", "the report's own kind")
-	assert_string_contains(Words.text(data, s, acc.text), "40")
+	assert_eq(Words.text(NameAnswers.of(data, s), acc.source), "spy", "the report's own kind")
+	assert_string_contains(Words.text(NameAnswers.of(data, s), acc.text), "40")
 
 
 func test_no_spy_row_for_a_controlled_node() -> void:

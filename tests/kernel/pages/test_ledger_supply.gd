@@ -96,7 +96,7 @@ func test_a_garrison_stands_in_its_town() -> void:
 	assert_eq(g.to, "town:" + p.capital_burg)
 
 func test_a_workshop_takes_its_rate_orders() -> void:
-	var codes := Ledger.actions_for(data, "workshop:%d" % cell).map(func(a: LedgerOrder) -> String: return Words.text(data, s, a.named()))
+	var codes := Ledger.actions_for(data, "workshop:%d" % cell).map(func(a: LedgerOrder) -> String: return Words.text(NameAnswers.of(data, s), a.named()))
 	assert_eq(codes, ["Let it go cold", "Run it at half", "Run it in full"])
 	var cold := Ledger.actions_for(data, "workshop:%d" % cell)[0]
 	assert_eq(cold.params_on("workshop:%d" % cell), {"cell": cell, "rate": 0})
@@ -111,10 +111,10 @@ func test_the_hungry_host_loop_runs_when_the_ranks_go_hungry() -> void:
 	assert_true(running)
 
 func test_labels() -> void:
-	assert_string_contains(Words.text(data, s, LedgerResolvers.label_of(data, s, "workshop:%d" % cell)), "War workshop at")
-	assert_eq(Words.text(data, s, LedgerResolvers.label_of(data, s, "workshop:999999999")), "")
+	assert_string_contains(Words.text(NameAnswers.of(data, s), LedgerResolvers.label_of(data, s, "workshop:%d" % cell)), "War workshop at")
+	assert_eq(Words.text(NameAnswers.of(data, s), LedgerResolvers.label_of(data, s, "workshop:999999999")), "")
 	var code := SupplyRoad.months(data, s)[0].code
-	assert_string_contains(Words.text(data, s, LedgerResolvers.label_of(data, s, "supply_line:" + code)), "Supply line from")
+	assert_string_contains(Words.text(NameAnswers.of(data, s), LedgerResolvers.label_of(data, s, "supply_line:" + code)), "Supply line from")
 
 func test_the_instances_are_the_plans_rows() -> void:
 	var ws := LedgerResolvers.instances("workshops", data, s)
@@ -131,7 +131,7 @@ func test_a_regiment_carries_its_supplies_and_morale() -> void:
 	var sup := _gauge(star, "supplies")
 	assert_eq(sup.value, ArmySystem.bars_of(data, s, code).y)
 	assert_eq(sup.most, 1000)
-	assert_eq(Words.text(data, s, sup.label), "Supplies")
+	assert_eq(Words.text(NameAnswers.of(data, s), sup.label), "Supplies")
 	var mor := _gauge(star, "morale")
 	assert_eq(mor.value, 42)
 	assert_eq(mor.most, 100)
@@ -182,16 +182,16 @@ func test_a_supply_lines_card_states_its_road() -> void:
 	var card := LedgerCards.entry(data, s, id, Ledger.galaxy(data, s, {}))
 	var from := data.burgs[road.town].label
 	@warning_ignore("integer_division")
-	assert_eq(Words.text(data, s, card.lines[0]), "from %s, %d km, %d%% lost on the way — %s" % [from,
+	assert_eq(Words.text(NameAnswers.of(data, s), card.lines[0]), "from %s, %d km, %d%% lost on the way — %s" % [from,
 		road.length_km, road.loss_permille / 10, road.state])
 
 func test_a_workshops_card_names_its_rate() -> void:
 	var id := "workshop:%d" % cell
 	var card := LedgerCards.entry(data, s, id, Ledger.galaxy(data, s, {}))
-	assert_eq(Words.text(data, s, card.lines[0]), "Runs in full")
+	assert_eq(Words.text(NameAnswers.of(data, s), card.lines[0]), "Runs in full")
 	WorkshopSystem.set_rate(s, cell, 500)
 	card = LedgerCards.entry(data, s, id, Ledger.galaxy(data, s, {}))
-	assert_eq(Words.text(data, s, card.lines[0]), "Runs at half")
+	assert_eq(Words.text(NameAnswers.of(data, s), card.lines[0]), "Runs at half")
 	WorkshopSystem.set_rate(s, cell, 0)
 	card = LedgerCards.entry(data, s, id, Ledger.galaxy(data, s, {}))
-	assert_eq(Words.text(data, s, card.lines[0]), "Runs cold")
+	assert_eq(Words.text(NameAnswers.of(data, s), card.lines[0]), "Runs cold")

@@ -487,7 +487,7 @@ func test_a_refused_write_leaves_no_undo_step() -> void:
 
 func _news_since(f: Callable) -> Array:
 	var said: Array = []
-	var listen := func(m: Dictionary) -> void: said.append(Words.text(session.kernel.data, session.kernel.state, m))
+	var listen := func(m: Dictionary) -> void: said.append(Words.text(session.kernel.names, m))
 	session.news_published.connect(listen)
 	f.call()
 	session.news_published.disconnect(listen)
@@ -820,4 +820,4 @@ func test_a_blue_front_with_our_piece_chosen_pencils_a_hold_draft() -> void:
 	var lines: Array[WarDrafts.Line] = session.kernel.query(&"review_drafts").lines
 	assert_eq(lines.size(), 1)
 	assert_eq(lines[0].draft.hold.facing, d.hold.facing, "the resolutions carry the hold")
-	assert_string_contains(WarDeployScroll.line_words(session.kernel.data, session.kernel.state, session.kernel.units, session.kernel.land, lines[0]), "then hold, facing", "and the scroll says it")
+	assert_string_contains(WarDeployScroll.line_words(session.kernel.data, session.kernel.names, session.kernel.units, session.kernel.land, lines[0]), "then hold, facing", "and the scroll says it")

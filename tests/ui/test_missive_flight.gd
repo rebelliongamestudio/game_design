@@ -186,6 +186,7 @@ func test_a_load_mid_report_discards_a_stale_id_without_crashing() -> void:
 	assert_true(r.report_popup().visible)
 	assert_eq(r.reports.pending, [b])
 	session.menu_requested.emit()
+	_menu_btn(r, "LoadGame").pressed.emit()   # the letters are unsaved: this asks
 	_menu_btn(r, "LoadGame").pressed.emit()
 	await wait_process_frames(2)
 	assert_null(MissiveLog.find(session.kernel.state, b), "the loaded realm never had this letter")
@@ -255,8 +256,8 @@ func test_the_news_bar_says_the_stewards_report_is_in() -> void:
 	r.reports.on_new_missives([id])
 	var title: Dictionary = MissiveLog.find(session.kernel.state, id).title
 	var said: Dictionary = get_signal_parameters(session, "news_published")[0]
-	assert_eq(Words.text(session.kernel.data, session.kernel.state, said),
-		"The steward's report for %s is in." % Words.text(session.kernel.data, session.kernel.state, title).get_slice(" — ", 1))
+	assert_eq(Words.text(session.kernel.names, said),
+		"The steward's report for %s is in." % Words.text(session.kernel.names, title).get_slice(" — ", 1))
 
 
 func test_the_news_bar_says_that_the_enemy_is_in_the_realm() -> void:

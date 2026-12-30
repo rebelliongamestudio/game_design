@@ -78,7 +78,7 @@ func __say_cost() -> void:
 	if __frames == 0:
 		return
 	var now := Time.get_ticks_usec()
-	__cost.text = Words.say(null, null, "ui.fps.cost", {
+	__cost.text = Words.say(null, "ui.fps.cost", {
 		"frame": "%.1f" % (float(now - __from) / 1000.0 / __frames), "scripts": "%.1f" % (__scripts_ms / __frames),
 		"calls": Msg.grouped(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)),
 		"thousands": Msg.grouped(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000)})

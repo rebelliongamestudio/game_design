@@ -355,7 +355,7 @@ func test_of_two_columns_waiting_on_each_other_the_later_code_gives_way() -> voi
 			break
 	assert_eq(_entry(s, b).order, ArmySystem.ORDER_GARRISON, "the later code stops")
 	assert_eq(_entry(s, b).march.road_blocked_by, a)
-	var line := Words.text(repo, s, ArmyMarch.arrival_headline(repo, s, b))
+	var line := Words.text(NameAnswers.of(repo, s), ArmyMarch.arrival_headline(repo, s, b))
 	assert_true(line.contains("blocked"), line)
 	assert_false(line.contains("{"), line)
 	assert_eq(_entry(s, a).order, ArmySystem.ORDER_MARCH, "the earlier keeps its order")
@@ -422,7 +422,7 @@ func test_the_raiders_standing_units_are_enemies_too() -> void:
 	Sight.scout_day(repo, s)
 	var letters := Play.letters(s, "contact")
 	assert_eq(letters.size(), 1)
-	var text := Words.text(repo, null, letters[0].facts[0].told())
+	var text := Words.text(NameAnswers.of_the_tables(repo), letters[0].facts[0].told())
 	assert_false(text.contains("{"), text)
 	assert_true(text.contains(repo.kingdoms[raider].label), text)
 

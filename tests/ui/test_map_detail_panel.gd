@@ -179,7 +179,7 @@ func test_a_courier_flies_his_kingdoms_arms() -> void:
 	p.show_target(MapTarget.courier(c.id))
 	await wait_process_frames(1)
 	assert_true(p.visible)
-	assert_eq(p.title_label().text, Words.text(session.kernel.data, session.kernel.state, CourierCard.title(session.kernel.data, session.kernel.state, c.id)))
+	assert_eq(p.title_label().text, Words.text(session.kernel.names, CourierCard.title(session.kernel.data, session.kernel.state, c.id)))
 	assert_not_null(HouseArms.texture_of_kingdom(session.kernel.data, mine), "the realm has arms to fly")
 	assert_same(p.shield().texture, HouseArms.texture_of_kingdom(session.kernel.data, mine))
 
@@ -311,7 +311,7 @@ func test_a_manor_card_shows_its_slots_and_a_build_fills_one() -> void:
 	assert_true(p.card_slots.select(code))
 	assert_string_contains(p.card_slots.menu.get_item_text(p.card_slots.menu.selected), " %dd: " % ManorBuildings.days_to_build(session.kernel.data, session.kernel.state, cell, code),
 		"the days are on the entry, and what it brings after them")
-	assert_eq((p.card_slots.menu.get_parent().get_node("Brings") as Label).text, CardSlots.building_tooltip(session.kernel.data, code),
+	assert_eq((p.card_slots.menu.get_parent().get_node("Brings") as Label).text, CardSlots.building_tooltip(session.kernel.names, code),
 		"what the chosen one brings is said whole under the menu")
 	assert_string_contains(p.card_slots.menu.get_item_tooltip(p.card_slots.menu.selected), rule.label,
 		"the entry says what the building yields")
@@ -785,7 +785,7 @@ func test_a_build_entry_does_not_say_the_verb() -> void:
 		TranslationServer.set_locale(lang)
 		p.show_target(MapTarget.manor(cell))
 		await wait_process_frames(1)
-		var verb := Words.say(session.kernel.data, session.kernel.state, "ui.map.build")
+		var verb := Words.say(session.kernel.names, "ui.map.build")
 		assert_gt(p.card_slots.menu.item_count, 0)
 		for i in p.card_slots.menu.item_count:
 			assert_false(p.card_slots.menu.get_item_text(i).begins_with(verb), "%s: %s" % [lang, p.card_slots.menu.get_item_text(i)])

@@ -378,7 +378,7 @@ func test_the_worded_screens_write_no_words() -> void:
 				var s := m.get_string(1)
 				if two_words.search(s) != null and lower.search(s) != null:
 					offences.append("%s:%d  %s" % [path, n, s])
-	assert_eq(offences, [], "a screen's line is Words.say(data, state, \"ui.<screen>.<what>\", params)")
+	assert_eq(offences, [], "a screen's line is Words.say(NameAnswers.of(data, state), \"ui.<screen>.<what>\", params)")
 
 
 ## A field that carries a message is never read as text: `String()` on

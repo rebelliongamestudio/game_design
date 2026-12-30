@@ -14,7 +14,7 @@ func before_each() -> void:
 
 func test_a_raid_begun_and_spoils_make_one_line_each() -> void:
 	var raider := String(repo.realm_vars()["raider_realm"])
-	var lines := Words.each(repo, null, RaidSystem.headlines([
+	var lines := Words.each(NameAnswers.of_the_tables(repo), RaidSystem.headlines([
 		{"kind": "raid_begin", "host": "H1", "day": 40, "cell": 7, "place": "Walborough"},
 		{"kind": "raid_day", "host": "H1", "day": 40, "cell": 7, "take": 12},
 		{"kind": "host_mode", "type": "host_mode", "host": "H1", "mode": "ADVANCE"},

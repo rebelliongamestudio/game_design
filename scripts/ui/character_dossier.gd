@@ -33,4 +33,4 @@ func reword() -> void:
 		__word_title()
 
 func __word_title() -> void:
-	%AudienceTitle.text = Words.say(session.kernel.data, session.kernel.state, "ui.dossier.title", {"name": Msg.person(inspected_id)})
+	%AudienceTitle.text = Words.say(session.kernel.names, "ui.dossier.title", {"name": Msg.person(inspected_id)})

@@ -59,7 +59,7 @@ func _pays_what_it_names(id: int, label: Dictionary) -> void:
 	await wait_process_frames(2)
 	var paid := roundi(before - float(session.kernel.state.metrics["treasury"]))
 	assert_gt(paid, 0)
-	assert_eq(said, Words.text(session.kernel.data, session.kernel.state,
+	assert_eq(said, Words.text(session.kernel.names,
 		Msg.make("order.foe.with_cost", {"order": label, "gold": paid})))
 
 
@@ -96,7 +96,7 @@ func test_while_time_runs_the_attack_says_why_it_waits() -> void:
 	session.clock.set_speed(1)
 	_map.army_menu_requested.emit(_foe, Vector2(10, 10))
 	assert_true(_menu.is_item_disabled(0))
-	assert_eq(_menu.get_item_tooltip(0), Words.text(session.kernel.data, session.kernel.state, ArmyOrderChecks.paused_reason(session)))
+	assert_eq(_menu.get_item_tooltip(0), Words.text(session.kernel.names, ArmyOrderChecks.paused_reason(session)))
 	session.clock.set_speed(0)
 
 
@@ -142,15 +142,15 @@ func test_the_news_and_a_letter_say_why_an_attack_ended() -> void:
 	assert_eq(String(out.status), "complete")
 	var why := "%s has lost sight of %s and stops near" % [Units.label_of(data, code, session.kernel.state),
 		Units.label_of(data, _foe, session.kernel.state)]
-	var news := session.kernel.letters.headlines_of(out).map(func(m: Dictionary) -> String: return Words.text(data, session.kernel.state, m))
+	var news := session.kernel.letters.headlines_of(out).map(func(m: Dictionary) -> String: return Words.text(session.kernel.names, m))
 	assert_true(news.any(func(line: String) -> bool: return line.contains(why)), str(news))
 	var letters := session.kernel.state.missives.filter(func(m: Missive) -> bool: return Msg.key_of(m.title) == "letter.title.attack_ended")
 	assert_eq(letters.size(), 1)
-	assert_string_contains(Words.text(data, session.kernel.state, letters[0].facts[0].told()), why)
+	assert_string_contains(Words.text(session.kernel.names, letters[0].facts[0].told()), why)
 
 
 ## A town's militia leaves the roster when it is gone: what is written of it never shows its code.
 func test_a_foe_off_the_roster_is_never_named_by_its_code() -> void:
 	var name: Variant = ArmyAttack.name_of(session.kernel.data, session.kernel.state, "gone_militia")
-	var said := Words.text(session.kernel.data, session.kernel.state, Msg.make("news.army.attack_destroyed", {"regiment": _mine[0], "foe": name, "place": "X"}))
+	var said := Words.text(session.kernel.names, Msg.make("news.army.attack_destroyed", {"regiment": _mine[0], "foe": name, "place": "X"}))
 	assert_string_starts_with(said, "The enemy is no longer in the field.")

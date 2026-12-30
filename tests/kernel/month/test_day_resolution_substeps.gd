@@ -478,7 +478,7 @@ func test_month_end_blocks_before_settlement() -> void:
 	assert_eq(state.tick, 2)
 	assert_eq(state.day, 1)
 	var salary_lines: Array = settled.report.metric_deltas.filter(func(line: Change.OfMetric) -> bool:
-		return Words.text(repo, null, line.reason) == "ministers' salaries")
+		return Words.text(NameAnswers.of_the_tables(repo), line.reason) == "ministers' salaries")
 	assert_eq(salary_lines.size(), 1, "monthly salary settles once after the day resumes")
 	assert_eq(int(salary_lines[0].delta), -7, "the salary ledger applies the hand-computed seven-gold cost")
 

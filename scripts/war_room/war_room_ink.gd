@@ -174,14 +174,14 @@ func __blank_layer() -> ImageTexture:
 ## The laid sheet's intelligence layer (WarIntelInk), redrawn when its key
 ## turns (a new day, a courier moved, a report came in); null when none is to
 ## be had (headless) or a later draw took the viewport over.
-func intel_for(repo: DataRepository, state: GameState, room: WarRoomAnswers, land: LandAnswers, letters: LetterAnswers, row: Dictionary, viewport: SubViewport,
+func intel_for(repo: DataRepository, names: NameAnswers, room: WarRoomAnswers, land: LandAnswers, letters: LetterAnswers, row: Dictionary, viewport: SubViewport,
 		painter: WarInkPainter, font: Font, still_wanted: Callable) -> Texture2D:
 	var sheet := String(row["key"])
 	var key := WarIntelInk.cache_key(room, sheet)
 	if int(intel.get("key", -1)) == key and String(intel.get("sheet", "")) == sheet:
 		return intel.get("tex") as Texture2D
 	var size := fit_size(int(repo.bal("war_intel_texture_px")), row["rect"])
-	var strokes := WarIntelInk.strokes(repo, state, room, land, letters, row, size.x)
+	var strokes := WarIntelInk.strokes(repo, names, room, land, letters, row, size.x)
 	if __nothing(strokes):
 		intel = {"sheet": sheet, "key": key, "tex": __blank_layer()}
 		return intel["tex"]

@@ -136,7 +136,7 @@ func __realms_page() -> Array:
 	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 20000.0)
 	panel.show_realm(session.kernel.data.resolve_realm("player_realm"))
 	var news: Array = []
-	session.news_published.connect(func(said: Dictionary) -> void: news.append(Words.text(session.kernel.data, __state(), said)))
+	session.news_published.connect(func(said: Dictionary) -> void: news.append(Words.text(NameAnswers.of(session.kernel.data, __state()), said)))
 	return news
 
 

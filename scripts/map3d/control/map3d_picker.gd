@@ -358,17 +358,17 @@ func hover_pick(picked: MapTarget, pos: Vector2) -> void:
 	if ctx == null and picked != null:
 		return
 	var repo: DataRepository = ctx.repo if ctx != null else null
-	var state: GameState = game.state() if ctx != null else null
+	var names: NameAnswers = game.names if ctx != null else null
 	var named: MapTarget = picked if picked != null and picked.kind in NAMED_KINDS else null
 	if not (named == _hovered or (named != null and named.same_as(_hovered))):
 		_hovered = named
-		var label := __label_of(named, repo, state) if named != null else ""
+		var label := __label_of(named, names) if named != null else ""
 		# a landmark's hover reads its lines, worded here (LandAnswers.landmark_lines)
 		if label != "" and named.kind == MapTarget.Kind.LANDMARK:
-			label += "\n" + "\n".join(Words.each(repo, state, game.land.landmark_lines(named.cell)))
+			label += "\n" + "\n".join(Words.each(names, game.land.landmark_lines(named.cell)))
 		# under MANORS a manor's hover reads its bars too
 		if label != "" and named.kind == MapTarget.Kind.MANOR:
-			var bars := Words.text(repo, state, ManorBars.words_of(game.sight.manor_bar(named.cell)))
+			var bars := Words.text(names, ManorBars.words_of(game.sight.manor_bar(named.cell)))
 			if bars != "":
 				label += "\n" + bars
 		tooltip.text = label
@@ -387,12 +387,12 @@ func hover_pick(picked: MapTarget, pos: Vector2) -> void:
 	kingdom_changed.emit(kingdom)
 
 
-func __label_of(named: MapTarget, repo: DataRepository, state: GameState) -> String:
+func __label_of(named: MapTarget, names: NameAnswers) -> String:
 	match named.kind:
 		MapTarget.Kind.BATTLE:
 			var site := hud.battles().field(named.id)
-			return Words.say(repo, state, "ui.battle.field_at", {"place": site.place if site != null else ""})
-	return Words.text(repo, state, game.sight.name_of(named))
+			return Words.say(names, "ui.battle.field_at", {"place": site.place if site != null else ""})
+	return Words.text(names, game.sight.name_of(named))
 
 
 ## No hover: the pointer left, a drag began, or the view was hidden.

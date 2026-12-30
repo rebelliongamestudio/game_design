@@ -109,7 +109,7 @@ func __write() -> void:
 		return
 	__written = from
 	var card := session.kernel.cards.country(_shown_code)
-	_title.text = Words.text(data, state, card.title)
+	_title.text = Words.text(session.kernel.names, card.title)
 	_swatch.color = MapPalette.color_of(data, _shown_code)
 	_refresh_realm()
 	for i: int in card.lines.size():
@@ -118,7 +118,7 @@ func __write() -> void:
 			made.theme_type_variation = &"CardText"
 			made.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			_rows.add_child(made)
-		(_rows.get_child(i) as Label).text = Words.text(data, state, __shortened(card.lines[i]))
+		(_rows.get_child(i) as Label).text = Words.text(session.kernel.names, __shortened(card.lines[i]))
 	for i: int in range(_rows.get_child_count() - 1, card.lines.size() - 1, -1):
 		var spare := _rows.get_child(i)
 		_rows.remove_child(spare)

@@ -65,7 +65,7 @@ func test_an_older_save_s_step_19a_sentences_load_as_legacy() -> void:
 	assert_eq(s.development_log[0].reason, Msg.legacy("a school"))
 	assert_eq(s.development_log[1].reason, kept)
 	assert_eq(s.records["char_x"][0], Msg.legacy("Caught skimming the war workshops, spring of year 1 (5 gold)"))
-	assert_eq(Words.text(data, s, s.records["char_x"][0]), "Caught skimming the war workshops, spring of year 1 (5 gold)")
+	assert_eq(Words.text(NameAnswers.of(data, s), s.records["char_x"][0]), "Caught skimming the war workshops, spring of year 1 (5 gold)")
 
 
 ## A save before version 13 said by a flag of the story who was held: each becomes the mark on the

@@ -22,7 +22,7 @@ func __take() -> void:
 func __said(repo: DataRepository, state: GameState, card: FactCard) -> Array:
 	return card.facts.filter(func(f: FactCard.Fact) -> bool: return f.code.begins_with("taken_")).map(
 		func(f: FactCard.Fact) -> String:
-			assert_ne(Words.text(repo, state, f.text), "")
+			assert_ne(Words.text(NameAnswers.of(repo, state), f.text), "")
 			return f.code)
 
 

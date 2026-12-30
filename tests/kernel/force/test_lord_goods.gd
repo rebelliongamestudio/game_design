@@ -89,7 +89,7 @@ func test_the_ledger_offers_all_three() -> void:
 		assert_gt(rows.size(), 0, node)
 		for row: LedgerOrder in rows:
 			assert_eq(sys.validate(ActionRequest.make(row.action_code, row.params_on(node)), s), Msg.ok())
-			assert_string_contains(Words.text(data, s, Ledger.hint_of(data, s, row, node)), "75 gold for 100")
+			assert_string_contains(Words.text(NameAnswers.of(data, s), Ledger.hint_of(data, s, row, node)), "75 gold for 100")
 			assert_true(sys.execute(ActionRequest.make(row.action_code, row.params_on(node)), s.copy()).ok)
 
 
@@ -101,7 +101,7 @@ func test_a_line_names_whose_goods_they_are() -> void:
 		for row: LedgerOrder in Ledger.actions_for(data, node, s):
 			if not row.action_code.begins_with("GOODS_"):
 				continue
-			var text := Words.text(data, s, Ledger.line_of(data, s, row, node))
+			var text := Words.text(NameAnswers.of(data, s), Ledger.line_of(data, s, row, node))
 			var his := row.action_code == "GOODS_GIVE" or row.params.contains("from=lord")
 			assert_string_contains(text, house if his else "the crown")
 			assert_false(text.contains("{"), text)

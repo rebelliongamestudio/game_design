@@ -16726,31 +16726,31 @@ msgid "data.kit.cavalry.cuirass.label"
 msgstr "Plate harness"
 
 msgid "data.kit.cavalry.cuirass.note"
-msgstr "full plate over mail"
+msgstr "a breastplate over plates and mail"
 
 msgid "data.kit.cavalry.helmet.label"
-msgstr "Great helm"
+msgstr "Bascinet"
 
 msgid "data.kit.cavalry.helmet.note"
-msgstr "a knight's helm, the visor down"
+msgstr "a pointed helm with a hinged visor"
 
 msgid "data.kit.cavalry.horse.label"
 msgstr "Destrier"
 
 msgid "data.kit.cavalry.horse.note"
-msgstr "the horse under him"
+msgstr "barded in the same steel"
 
 msgid "data.kit.cavalry.lance.label"
 msgstr "Lance"
 
 msgid "data.kit.cavalry.lance.note"
-msgstr "ash with a vamplate; 3.3 m"
+msgstr "ash with a steel head; 2.7 m"
 
 msgid "data.kit.cavalry.shield.label"
 msgstr "Heater shield"
 
 msgid "data.kit.cavalry.shield.note"
-msgstr "green with a white pale; carried on his back, taken to the arm on guard"
+msgstr "in the realm's colour"
 
 msgid "data.kit.halberdier.cuirass.label"
 msgstr "Breastplate"
@@ -28056,6 +28056,9 @@ msgstr "Sixty years · one crown · {count} seats at the table"
 
 msgid "ui.menu.unsaved"
 msgstr "This reign is not saved. Save Game keeps it."
+
+msgid "ui.menu.unsaved_load"
+msgstr "Loading drops what is not saved."
 
 msgid "ui.military.awaiting"
 msgstr "Unknown; awaiting a report"

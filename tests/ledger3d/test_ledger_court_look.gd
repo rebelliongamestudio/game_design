@@ -19,7 +19,7 @@ func before_each() -> void:
 	add_child_autofree(view)
 	view.bind(repo)
 	picture = Ledger.galaxy(repo, state, {})
-	view.show_picture(LedgerScreen.worded(repo, state, picture), true)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, state), picture), true)
 	view.settle_now()
 
 
