@@ -9,6 +9,7 @@ extends RefCounted
 
 
 ## Something happened after which what the subject keeps would be wrong. It changes its own data alone, at once;
-## to have another's changed it posts in its turn. It never stops to ask the player: it notes that down, and asks
+## to have another's changed it posts in its turn. A subject that is never woken leaves this out. It never stops to ask the player: it notes that down, and asks
 ## when its turn in the day comes. `state` may be a copy an order is tried on; it need not know.
-@abstract func wake(repo: DataRepository, state: GameState, news: News) -> void
+func wake(_repo: DataRepository, _state: GameState, news: News) -> void:
+	push_error("%s is woken by %s and does not say what it does then" % [subject(), news.kind()])

@@ -186,6 +186,7 @@ func __run_phases(state: GameState, parts: int) -> Day:
 
 ## The day is over: what it leaves to tell, and the regiments that must be divided.
 func __end_day(state: GameState, ended: int, report: TickReport) -> Day:
+	battles_over = OutsideNews.battles_over(state)
 	var over := state.day_resolution
 	state.day_resolution = null
 	var organization := MilitaryReorganization.reconcile(data, state)
@@ -381,7 +382,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				MissiveLog.add(data, state, host_news)
 			CapitalLetters.route(data, state, day_siege)
 			var sieges := SiegeSystem.news(day_siege).filter(func(e: SiegeNews) -> bool: return not CapitalLetters.tells(data, e))
-			BattleLetters.route(data, state, day_battles + SiegeSystem.battles_called_off(day_siege), sieges, RaidSystem.news(day_raid))
+			BattleLetters.route(data, state, day_battles + LettersNews.battles_called_off(state), sieges, RaidSystem.news(day_raid))
 			SiegeLetters.route(data, state, day_siege)
 			TownLetters.route(data, state, day_siege)
 			ArmyLetters.file(data, state, day_supply + day_conduct)
@@ -581,6 +582,9 @@ var day_conduct: Array = []
 ## The battles' events of the last day (BattleDay.settle_day), for the
 ## battle report.
 var day_battles: Array[BattleNews] = []
+
+## The battles that ended in the last day, for whoever is told outside the kernel (OutsideNews). Never saved.
+var battles_over: Array[BattleNews] = []
 
 ## The sieges' events of the last day (HostSieges.settle_day), the quiet
 ## siege_day included; the battle letter carries SiegeSystem.news of them.

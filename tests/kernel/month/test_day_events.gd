@@ -43,14 +43,14 @@ func test_a_day_is_told_in_the_order_it_went() -> void:
 	var over := BattleNews.of_kind(BattleNews.END) as BattleNews.Over
 	over.battle_id = 7
 	over.winner = "att"
-	journal.battles = [over]
 	journal.sieges = WarNews.of_saved([{"kind": "siege_day", "host": "H1", "town": "t", "day": 5},
 		{"kind": "siege_fallen", "host": "H1", "town": "t", "day": 5},
 		{"kind": "siege_ours_taken", "host": "", "town": "u", "day": 5}])
 	journal.raids = [{"kind": "raid_day", "host": "H1"}, {"kind": "raid_begin", "host": "H1", "place": "P"}]
 	journal.supply = [{"type": "cut", "regiment": "a", "town": "t"}, {"type": "front", "regiment": "a", "town": "t"},
 		{"type": TownsOnTheWay.FED, "regiment": "a", "town": "t", "units": 5}]
-	var told := DayEvents.of(journal, 5, [{"cell": 3, "building": "smithy", "missing": ["iron"]}], [Msg.make("hazard.news.over")])
+	var told := DayEvents.of(journal, 5, [{"cell": 3, "building": "smithy", "missing": ["iron"]}], [Msg.make("hazard.news.over")],
+		[], [over])
 	assert_eq(told.map(func(event: KernelEvent) -> StringName: return event.kind), [&"work_finished", &"attack_ended",
 		&"courier_news", &"column_arrived", &"battle_ended", &"town_lost", &"town_taken", &"raid_began", &"attack_ended",
 		&"supply_barred", &"column_fed", &"building_idle", &"hazard_news"])
