@@ -248,7 +248,7 @@ func __restore_day(journal: DayJournal) -> void:
 	day_raid = journal.raids.duplicate(true)
 	day_supply = journal.supply.duplicate(true)
 	day_conduct = journal.conduct.duplicate(true)
-	day_ai = journal.host_events.duplicate(true)
+	day_ai = HostNews.copy_of(journal.host_events)
 
 
 ## One phase; with `in_parts` the pieces of a long phase and of a tactical substep run one a call (RUNNING while more are left).
@@ -315,8 +315,8 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			var raids := RaidSystem.settle_day(data, state, day_battles)
 			DayResolution.edit_of(state).journal.raids = raids
 			day_raid = raids.duplicate(true)
-			day_ai.append_array(WarNews.HostTold.rows_in(day_siege))
-			day_ai.append_array(day_raid.filter(func(e: Dictionary) -> bool: return e.has("type")))
+			day_ai.append_array(HostNews.among(day_siege))
+			day_ai.append_array(HostNews.of_rows(day_raid.filter(func(e: Dictionary) -> bool: return e.has("type"))))
 			__keep_host_events(state)
 			# a raiding host that has left the crown's land leaves its beat
 			WarBeats.settle_day(data, state, day_battles)
@@ -525,7 +525,7 @@ func __fight_next(state: GameState) -> Progress:
 
 
 func __keep_host_events(state: GameState) -> void:
-	DayResolution.edit_of(state).journal.host_events = day_ai.duplicate(true)
+	DayResolution.edit_of(state).journal.host_events = HostNews.copy_of(day_ai)
 
 
 func __keep_battle_events(today: DayResolution, battle_events: Array[BattleNews]) -> void:
@@ -591,7 +591,7 @@ func __capture_day(state: GameState) -> void:
 	journal.couriers = day_couriers.duplicate(true)
 	journal.supply = day_supply.duplicate(true)
 	journal.conduct = day_conduct.duplicate(true)
-	journal.host_events = day_ai.duplicate(true)
+	journal.host_events = HostNews.copy_of(day_ai)
 	journal.sieges = WarNews.copies_of(day_siege)
 	journal.raids = day_raid.duplicate(true)
 
@@ -658,8 +658,8 @@ func _after_battles(state: GameState) -> void:
 	ArmyTraining.camp_day(data, state)
 	# the sieges' and the raids' mode changes (HostMind.set_mode's host_mode
 	# events) join the day's record of the hosts; their news is the battle letter's
-	day_ai.append_array(WarNews.HostTold.rows_in(day_siege))
-	day_ai.append_array(day_raid.filter(func(e: Dictionary) -> bool: return e.has("type")))
+	day_ai.append_array(HostNews.among(day_siege))
+	day_ai.append_array(HostNews.of_rows(day_raid.filter(func(e: Dictionary) -> bool: return e.has("type"))))
 	BattleLetters.route(data, state, day_battles + SiegeSystem.battles_called_off(day_siege),
 		SiegeSystem.news(day_siege), RaidSystem.news(day_raid))
 	SiegeLetters.route(data, state, day_siege)
@@ -744,7 +744,7 @@ var day_raid: Array = []
 
 ## The hosts' events of the last day (EnemyAi.step_day then think_day:
 ## host_advance, host_mode), for the host-news letter.
-var day_ai: Array = []
+var day_ai: Array[HostNews] = []
 
 ## The buildings the last advance() left idle that were working the month before,
 ## [{cell, building, missing}] in cell then code order, for

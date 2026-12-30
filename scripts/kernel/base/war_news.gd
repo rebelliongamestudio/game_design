@@ -1,7 +1,7 @@
 class_name WarNews
 extends StateRecord
-## Something the war brought on a day. Its classes are BattleNews and SiegeNews; the sieges' day
-## (DayJournal.sieges) holds both and what its hosts did, in the order it came. A saved row says by its keys
+## Something the war brought on a day. Its classes are BattleNews, SiegeNews and HostNews; the sieges' day
+## (DayJournal.sieges) holds all three, in the order it came. A saved row says by its keys
 ## whose it is.
 
 
@@ -11,7 +11,7 @@ func _always() -> Array[String]:
 
 func _as_saved(row: Dictionary) -> StateRecord:
 	if row.has("type"):
-		return HostTold.new()
+		return HostNews.of_kind(String(row["type"]))
 	if String(row.get("kind", "")) == BattleNews.END:
 		return BattleNews.of_kind(BattleNews.END)
 	return SiegeNews.of_kind(String(row.get("kind", "")))
@@ -33,38 +33,3 @@ static func copies_of(news: Array[WarNews]) -> Array[WarNews]:
 	for one in news:
 		out.append(one.clone() as WarNews)
 	return out
-
-
-## What a host did in the sieges' day, as the row the hosts' own list has of it (HostMind.set_mode).
-class HostTold:
-	extends WarNews
-	const ALWAYS: Array[String] = ["row"]
-	var row: Dictionary = {}
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-	func _as_saved(_row: Dictionary) -> StateRecord:
-		return self
-
-	func to_dict() -> Dictionary:
-		return row.duplicate(true)
-
-	func read(d: Dictionary) -> void:
-		row = d.duplicate(true)
-
-	static func of_rows(rows: Array) -> Array[HostTold]:
-		var out: Array[HostTold] = []
-		for one: Dictionary in rows:
-			var told := HostTold.new()
-			told.read(one)
-			out.append(told)
-		return out
-
-	## The rows of what the hosts did among `news`.
-	static func rows_in(news: Array[WarNews]) -> Array:
-		var out: Array = []
-		for one in news:
-			if one is HostTold:
-				out.append(one.to_dict())
-		return out

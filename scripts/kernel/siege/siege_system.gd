@@ -308,16 +308,14 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 			elif state.regiments.has(p):
 				BattleRetreat.march_out(repo, state, p, at)
 			out += 1
-	var hosts_told: Array = []
 	if defender != player:
 		for x: String in HostMind.host_codes(state):
 			var mind := HostMind.of(state, x)
 			if mind.mode == HostMind.MODE_HOLD and mind.target_id == town:
-				BattleRetreat.send_host_home(repo, state, x, HostMind.MODE_RETREAT, "the town was taken back", hosts_told)
+				BattleRetreat.send_host_home(repo, state, x, HostMind.MODE_RETREAT, "the town was taken back", events)
 	for h: String in hosts:
-		HostMind.set_mode(state, h, HostMind.MODE_HOLD, "took " + label, hosts_told)
+		HostMind.set_mode(state, h, HostMind.MODE_HOLD, "took " + label, events)
 		Siege.drop(state, h)
-	events.append_array(WarNews.HostTold.of_rows(hosts_told))
 	if attacker == player and state.sieges.has(id):
 		state.sieges.erase(id)
 	if defender == player:
@@ -507,10 +505,8 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 	elif mind.target_kind != HostMind.KIND_TOWN \
 			or not target_held(repo, state, HostMind.KIND_TOWN, town):
 		# the town is no longer the crown's: nothing to besiege, nothing to take
-		var hosts_told: Array = []
 		for x: String in hosts:
-			BattleRetreat.send_host_home(repo, state, x, HostMind.MODE_WITHDRAW, "the town is no longer the enemy's to take", hosts_told)
-		events.append_array(WarNews.HostTold.of_rows(hosts_told))
+			BattleRetreat.send_host_home(repo, state, x, HostMind.MODE_WITHDRAW, "the town is no longer the enemy's to take", events)
 		lifted(repo, state, lead, "lost", events)
 		for x: String in hosts:
 			Siege.drop(state, x)

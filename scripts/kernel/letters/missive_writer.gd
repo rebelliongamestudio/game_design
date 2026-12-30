@@ -512,19 +512,19 @@ static func siege_fact(repo: DataRepository, state: GameState, e: SiegeNews.Befo
 ## per host that crossed the border (`host_advance`) or changed its mode
 ## (`host_mode`: SIEGE, RAID, WITHDRAW, RETREAT — `letter.battle.host_news_*`),
 ## one for a host that goes on from the town it holds (`left`, moves_on), and one for each thing new of a host's food
-## (EnemyFood.EVENT) or a host the crown knew to starve that goes home (`starved`); behind the rebels' setting out,
+## (HostNews.Food) or a host the crown knew to starve that goes home (`starved`); behind the rebels' setting out,
 ## the way they march (SightLetters.way_of);
 ## null when none of them is news. Where: a siege's or a raid's target, else the
 ## host's first column. No figure and no kernel reason (the enemy's morale and
 ## stores are not the crown's to read). Column `credible` when a siege or a raid
 ## is in it (the crown's own people see it), else `rumour`.
-static func host_news(repo: DataRepository, state: GameState, events: Array) -> Missive:
+static func host_news(repo: DataRepository, state: GameState, events: Array[HostNews]) -> Missive:
 	var facts: Array[Missive.Fact] = []
 	var seen_close := false
 	var first_at := Vector2.ZERO
-	for e: Dictionary in events:
-		var host := String(e.get("host", ""))
-		if String(e["type"]) == EnemyFood.EVENT:
+	for e in events:
+		var host := e.host
+		if e is HostNews.Food:
 			var food := __food_fact(repo, state, e)
 			if food != null:
 				if facts.is_empty():
@@ -532,9 +532,10 @@ static func host_news(repo: DataRepository, state: GameState, events: Array) -> 
 				facts.append(food)
 				seen_close = true
 			continue
-		var mode := "ADVANCE" if String(e["type"]) == "host_advance" else String(e.get("mode", ""))
-		if String(e["type"]) == "host_mode" and mode == "ADVANCE":
-			if not e.has("left"):
+		var turn := e as HostNews.Turn
+		var mode := turn.mode if turn != null else "ADVANCE"
+		if turn != null and mode == "ADVANCE":
+			if turn.left == "":
 				continue                # setting out again from a stripped manor is no crossing
 			mode = "MOVES_ON"
 		if not mode in ["ADVANCE", "DEPLOYING", "SIEGE", "RAID", "WITHDRAW", "RETREAT", "MOVES_ON"]:
@@ -545,9 +546,9 @@ static func host_news(repo: DataRepository, state: GameState, events: Array) -> 
 			at_m = MapManors.target_point_m(repo, mind.target_kind, mind.target_id)
 			seen_close = true
 		elif mode == "MOVES_ON":
-			at_m = MapManors.target_point_m(repo, HostMind.KIND_TOWN, String(e["left"]))
+			at_m = MapManors.target_point_m(repo, HostMind.KIND_TOWN, turn.left)
 			seen_close = true
-		elif mode == "RETREAT" and e.get("why") == EnemyAi.STARVED and __is_known_to_starve(state, host):
+		elif mode == "RETREAT" and turn.why == EnemyAi.STARVED and __is_known_to_starve(state, host):
 			mode = "STARVED"
 			seen_close = true
 		var at := MapCoords.metres_to_pack(repo, at_m)
@@ -565,14 +566,14 @@ static func host_news(repo: DataRepository, state: GameState, events: Array) -> 
 		MapTarget.point(first_at), MissiveLog.letter_words("host_news_title", {}), facts)
 
 
-## What the day brought of a host's food (EnemyFood.EVENT); null for what the crown cannot know (EnemyFood.is_known).
-static func __food_fact(repo: DataRepository, state: GameState, e: Dictionary) -> Missive.Fact:
-	var host := String(e["host"])
+## What the day brought of a host's food (HostNews.Food); null for what the crown cannot know (EnemyFood.is_known).
+static func __food_fact(repo: DataRepository, state: GameState, e: HostNews.Food) -> Missive.Fact:
+	var host := e.host
 	if not EnemyFood.is_known(repo, state, e):
 		return null
 	var place: Variant = MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, __known_at_m(state, host)))
-	return Missive.Said.new("food@%s.%s" % [host, e["news"]], Msg.make("letter.label.enemy_food"),
-		MissiveLog.letter_words(MissiveLog.told_of(state, host, "host_food_" + String(e["news"])), {"place": place, "regiment": String(e.get("by", ""))}))
+	return Missive.Said.new("food@%s.%s" % [host, e.news], Msg.make("letter.label.enemy_food"),
+		MissiveLog.letter_words(MissiveLog.told_of(state, host, "host_food_" + e.news), {"place": place, "regiment": e.by}))
 
 
 static func __known_at_m(state: GameState, host: String) -> Vector2i:
