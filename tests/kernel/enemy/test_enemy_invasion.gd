@@ -328,7 +328,7 @@ func test_the_minds_and_their_letters_draw_no_random_number() -> void:
 		s.day = d
 		var before: Dictionary = s.rng.to_dict()
 		var ev := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
-		ev.append_array(Play.hosts_tell(s, EnemyAi.think_day.bind(repo, s)))
+		ev.append_array(Play.hosts_tell(s, EnemyAi._think_day.bind(repo, s)))
 		var letters: Array = EnemyAi.warnings(repo, s)
 		letters.append(MissiveWriter.host_news(repo, s, ev))
 		events += ev.size()

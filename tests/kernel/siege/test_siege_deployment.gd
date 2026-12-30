@@ -58,7 +58,7 @@ func test_established_deployment_survives_json_and_later_arrivals() -> void:
 	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_table(back.force.hosts), StateRecord.save_table(s.force.hosts))
 	var before := StateRecord.save_table(back.force.hosts)
-	EnemyHostMarch.ensure_deployments(repo, back)
+	EnemyHostMarch._ensure_deployments(repo, back)
 	assert_eq(StateRecord.save_table(back.force.hosts), before, "an existing deployment is not refrozen on restore")
 	s = back
 	Play.place(repo, s, late, Play.town_m(repo, town) + Vector2i(-3000, 0), ArmySystem.ORDER_STANDBY)

@@ -48,7 +48,7 @@ func test_a_days_letters_are_written_in_their_order() -> void:
 	Siege.edit_of(s, "s1").defender = repo.resolve_realm("player_realm")
 	s.land.occupy(Occupation.make(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"), "", "", "a test", day, {}))
 	MarshalNews.tell(repo, s, [RegimentNews.of_supply(RegimentNews.LOW, code, town)])
-	NewsBus.post(repo, s, HostTold.of(HostNews.of(HostNews.ADVANCE, host, day)))
+	NewsBus.post(repo, s, HostTold.of(HostNews.of(HostNews._ADVANCE, host, day)))
 	LettersOfTheDay.write(repo, s, [],
 		WarNews.of_saved([{"kind": "siege_begin", "host": host, "town": capital, "day": day},
 			{"kind": "siege_repulsed", "host": host, "town": town, "day": day},

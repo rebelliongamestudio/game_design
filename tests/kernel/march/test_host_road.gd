@@ -31,7 +31,7 @@ func before_each() -> void:
 	beyond = towns[1]
 	s.tick = 20
 	s.day = 5
-	EnemyMuster.ensure_depots(repo, s)
+	EnemyMuster._ensure_depots(repo, s)
 	HostIntent.turn(repo, s, main, EnemyHost.MODE_ADVANCE, "test")
 	__stand_at(Play.town_m(repo, town))
 
@@ -55,7 +55,7 @@ func __road() -> HostRoad:
 
 ## A day's bread and its eating.
 func __day() -> void:
-	s.enemy.mind_to_write(main).owe_meal(s.absolute_day())
+	s.enemy.mind_to_write(main)._owe_meal(s.absolute_day())
 	EnemyHostMarch.eat_day(repo, s)
 	if s.day < Calendar.DAYS_PER_TICK:
 		s.day += 1
@@ -163,7 +163,7 @@ func test_a_town_it_took_feeds_it_behind_a_cut_road_until_it_is_empty() -> void:
 
 
 func test_a_cut_behind_the_town_it_left_stops_the_towns_wagons_too() -> void:
-	var garrison := EnemyGarrison.key_of(main, town)
+	var garrison := EnemyGarrison._key_of(main, town)
 	EnemyAi.raise(s, garrison, EnemyHost.make(EnemyHost.MODE_HOLD, EnemyHost.KIND_TOWN, town, s.absolute_day(), main))
 	__take(town, 5000, garrison)
 	__stand_at(Play.town_m(repo, beyond))
@@ -195,12 +195,12 @@ func test_the_town_pays_first_and_the_depot_the_rest() -> void:
 
 
 func test_a_garrison_it_left_eats_by_the_road_to_its_town() -> void:
-	var garrison := EnemyGarrison.key_of(main, town)
+	var garrison := EnemyGarrison._key_of(main, town)
 	var stays: String = EnemyHost.regiments_of(s, main)[0]
 	EnemyAi.raise(s, garrison, EnemyHost.make(EnemyHost.MODE_HOLD, EnemyHost.KIND_TOWN, town, s.absolute_day(), main))
 	Regiment.edit_of(s, stays).host = garrison
 	__take(town, 300, garrison)
-	s.enemy.mind_to_write(garrison).owe_meal(s.absolute_day())
+	s.enemy.mind_to_write(garrison)._owe_meal(s.absolute_day())
 	var held := s.force.hosts[main].units
 	EnemyHostMarch.eat_day(repo, s)
 	assert_lt(s.land.occupation_of(town).stores, 300)

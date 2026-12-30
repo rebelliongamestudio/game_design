@@ -73,7 +73,7 @@ func _besiege(s: GameState, host: String, garrison: Array) -> String:
 	HostIntent.turn(repo, s, host, "SIEGE", "test")
 	record.target_kind = "town"
 	record.target_id = town
-	EnemyHostMarch.ensure_deployments(repo, s)
+	EnemyHostMarch._ensure_deployments(repo, s)
 	assert_eq(ArmyGround.garrison_of(repo, s, town), garrison, "the garrison is the test's")
 	return town
 
@@ -591,7 +591,7 @@ func test_hold_host_stays_and_is_not_rethought() -> void:
 		before[c] = [int(s.foes[c].x_m), int(s.foes[c].y_m), String(s.foes[c].order)]
 	s.force.hosts[main].think_day = -999
 	EnemyAi.step_day(repo, s)
-	EnemyAi.think_day(repo, s)
+	EnemyAi._think_day(repo, s)
 	HostSieges.settle_day(repo, s, [])
 	assert_eq(String(s.force.hosts[main].mode), "HOLD", "a host holding a town neither thinks nor starves home")
 	assert_eq(String(s.force.hosts[main].target_id), town, "and keeps its town")
@@ -610,7 +610,7 @@ func test_other_hosts_skip_an_occupied_town() -> void:
 		_place(s, c, _town_m(town) + Vector2i(1000, 0), ArmySystem.ORDER_GARRISON)
 	HostIntent.turn(repo, s, raiders, "ADVANCE", "test")
 	var ids := func() -> Array:
-		return EnemyTargets.candidates(repo, s, raiders).map(func(c: Dictionary) -> String: return String(c["id"]))
+		return EnemyTargets._candidates(repo, s, raiders).map(func(c: Dictionary) -> String: return String(c["id"]))
 	assert_true(town in ids.call(), "the town is a candidate before it falls")
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
 	assert_false(town in ids.call(), "an occupied town is no other host's target")
@@ -664,7 +664,7 @@ func test_a_host_whose_town_goes_over_to_the_rebels_looks_for_another() -> void:
 	for host: String in [main, reserve]:
 		assert_eq([s.force.hosts[host].mode, s.force.hosts[host].target_id], ["ADVANCE", ""], host)
 	var alone := SuiteData.reloaded(s)
-	EnemyAi.think_day(repo, s)
+	EnemyAi._think_day(repo, s)
 	var next := s.force.hosts[main].target_id
 	assert_ne(next, "")
 	assert_ne(next, town)
@@ -673,7 +673,7 @@ func test_a_host_whose_town_goes_over_to_the_rebels_looks_for_another() -> void:
 	assert_eq(s.force.hosts[reserve].target_id, next, "the reserve goes with it")
 	for province: String in alone.land.provinces_of(repo.resolve_realm("player_realm")):
 		MapOwnership.set_owner(repo, alone, province, repo.resolve_realm("rebel_realm"), "test: all rose")
-	EnemyAi.think_day(repo, alone)
+	EnemyAi._think_day(repo, alone)
 	assert_eq([alone.force.hosts[main].mode, alone.force.hosts[reserve].mode], ["WITHDRAW", "WITHDRAW"])
 
 
@@ -776,7 +776,7 @@ func test_lifted_siege_leaves_no_record() -> void:
 func __has_starved(s: GameState, host: String) -> void:
 	for day in int(repo.bal("host_empty_days")):
 		s.force.host_to_write(host).go_hungry("none")
-		s.enemy.mind_to_write(host).count_empty(true)
+		s.enemy.mind_to_write(host)._count_empty(true)
 
 
 func test_starving_besieger_retreats() -> void:
@@ -829,7 +829,7 @@ func test_relief_force_joins_battle_and_can_lift_siege() -> void:
 	assert_eq(starts[0].field.town, "", "a field battle, not the assault")
 	# Contact need not rout a side on its first roll; observe the actual battle.
 	for _day: int in range(Calendar.DAYS_PER_TICK):
-		if EnemyAi.should_retreat(repo, s, main) != "":
+		if EnemyAi._should_retreat(repo, s, main) != "":
 			break
 		var absolute := s.absolute_day() + 1
 		@warning_ignore("integer_division")
@@ -1070,7 +1070,7 @@ func _with_reserve(s: GameState) -> Array:
 	HostIntent.turn(repo, s, reserve, "SIEGE", "test")
 	m.target_kind = "town"
 	m.target_id = town
-	EnemyHostMarch.ensure_deployments(repo, s)
+	EnemyHostMarch._ensure_deployments(repo, s)
 	return [main, reserve, town, g]
 
 
@@ -1260,7 +1260,7 @@ func _host_census(state: GameState, garrison: Array) -> Dictionary:
 	var fit := 0
 	var supplies := 0
 	var codes := EnemyHost.regiments_of(state, _host("main")) \
-		+ EnemyHost.regiments_of(state, EnemyGarrison.key_of(_host("main"), EnemyGarrison.CAMP))
+		+ EnemyHost.regiments_of(state, EnemyGarrison._key_of(_host("main"), EnemyGarrison._CAMP))
 	for code: String in codes:
 		fit += MilitaryRoster.fit(state, code)
 		supplies += int(state.foes[code].supplies)
@@ -1513,7 +1513,7 @@ func test_capturing_one_town_does_not_take_a_nearby_towns_manor() -> void:
 	SiegeOpening.ensure_for(repo, s, main)
 	for code: String in ArmySystem.live_regiments(repo, s, main):
 		Play.place(repo, s, code, _town_m(town), ArmySystem.ORDER_GARRISON)
-	EnemyHostMarch.ensure_deployments(repo, s)
+	EnemyHostMarch._ensure_deployments(repo, s)
 	var guards := _mine()
 	Play.arrive(repo, s, guards[0], _town_m(town))
 	Play.arrive(repo, s, guards[1], _town_m(protected_town))

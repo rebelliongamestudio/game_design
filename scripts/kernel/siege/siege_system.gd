@@ -493,7 +493,7 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 	elif record.target_kind != EnemyHost.KIND_TOWN \
 			or not target_held(repo, state, EnemyHost.KIND_TOWN, town):
 		# the town is no longer the crown's (it rose with the rebels, say): nothing to besiege, nothing to
-		# take; each host looks for another tomorrow (EnemyAi.think)
+		# take; each host looks for another tomorrow (EnemyAi._think)
 		for x: String in hosts:
 			HostIntent.turn(repo, state, x, EnemyHost.MODE_ADVANCE, "the town is no longer the enemy's to take")
 			state.force.host_to_write(x).choose_again()

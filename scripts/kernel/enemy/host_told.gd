@@ -6,6 +6,7 @@ extends News
 var what: HostNews = null
 
 
+## What the bus is told: the news `p_what` of a host.
 static func of(p_what: HostNews) -> HostTold:
 	var out := HostTold.new()
 	out.what = p_what.clone() as HostNews

@@ -45,7 +45,7 @@ func _besiege(features: Array[String]) -> String:
 	HostIntent.turn(repo, s, host, EnemyHost.MODE_SIEGE, "test")
 	record.target_kind = EnemyHost.KIND_TOWN
 	record.target_id = town
-	EnemyHostMarch.ensure_deployments(repo, s)
+	EnemyHostMarch._ensure_deployments(repo, s)
 	TownStores.add(s, town, "crown", 100000)
 	TownStores.sync_metrics(repo, s)
 	SiegeOpening.ensure_for(repo, s, host)
