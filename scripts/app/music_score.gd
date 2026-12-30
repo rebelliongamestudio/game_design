@@ -77,8 +77,12 @@ func __holds(one: MusicCue) -> bool:
 		MusicCue.ON_DECISION:
 			return __host.battles.asked_kind() in one.of_which
 		MusicCue.ON_EVENT:
-			var told := __beat() as ConversationBeats.OfEvent
-			return told != null and told.event.event_id in one.of_which
+			return __event_told() in one.of_which
+		MusicCue.ON_ANSWERED:
+			var told := __event_told()
+			return told in one.of_which and __host.session.kernel.court.has_heard(told)
+		MusicCue.ON_CARD:
+			return __host.cards.stands() and __host.cards.card().code() in one.of_which
 		MusicCue.ON_TALK:
 			return __beat() != null and not __beat() is OpeningNarration.Page
 		MusicCue.ON_BATTLE:
@@ -100,6 +104,12 @@ func __holds(one: MusicCue) -> bool:
 func __beat() -> ConversationBeats.Beat:
 	var stage := __host.current_screen as ConversationScene
 	return stage.current_beat() if stage != null else null
+
+
+## The event whose scene is on the stage, answered or not, "" for none.
+func __event_told() -> String:
+	var told := __beat() as ConversationBeats.OfEvent
+	return told.event.event_id if told != null else ""
 
 
 ## Whether the cue that is heard makes way for `due`: at once for one before it in the table, else
@@ -124,8 +134,8 @@ func __turn_to(due: MusicCue) -> void:
 	__silence = 0.0
 	if __player == null:
 		return
-	var next := due.pieces[__turn_of(due)]
-	if next.file == __piece.file:   # both play it: it goes on
+	var next := due.pieces[__turn_of(due)] if not due.pieces.is_empty() else null
+	if next != null and next.file == __piece.file:   # both play it: it goes on
 		__piece = next
 		return
 	if not gone.plays_out and due.when != MusicCue.ON_TITLE:
@@ -139,6 +149,8 @@ func __turn_of(one: MusicCue) -> int:
 
 
 func __play_next() -> void:
+	if __cue.pieces.is_empty():
+		return
 	__piece = __cue.pieces[__turn_of(__cue)]
 	var from: float = __left_at.get(__cue.code, 0.0)
 	__left_at.erase(__cue.code)

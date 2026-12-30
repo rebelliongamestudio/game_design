@@ -44,6 +44,11 @@ func close() -> void:
 	visible = false
 
 
+## The card that stands, or stood last, by its row of chapter_cards.csv; "" before the first.
+func code() -> String:
+	return __shown.card_id if __shown != null else ""
+
+
 ## A line under the ways on: why the saved reign would not open.
 func say(said: Dictionary) -> void:
 	__said = said
