@@ -19,7 +19,7 @@ func after_each() -> void:
 
 ## A battle on the morning its lines close, the crown's last unit horse with `tactic`, and the layer that
 ## draws it; each unit came a thousand strong, and the foe's first has `foes` men left.
-func _field(tactic: String, att := ["cavalry"], def := ["infantry"], foes := 1000) -> Dictionary:
+func _field(tactic: String, att := ["cavalry"], def := ["infantry"], foes := 1000, horse := 1000) -> Dictionary:
 	var f := Drawn.field(SuiteData.with_standoff(SuiteData.repo()), SEED, att, def, 1000)
 	f.horse = f.att[-1]
 	for i in def.size():
@@ -28,6 +28,8 @@ func _field(tactic: String, att := ["cavalry"], def := ["infantry"], foes := 100
 	f.battle.conduct.tactics = {f.horse: tactic}
 	while not BattleDeployment.closes_today(f.repo, f.state, f.battle):
 		_settle(f)
+	if horse < 1000:
+		assert_true(Personnel.move(f.repo, f.state, f.horse, "fit", "dead", ArmySystem.fit_count(f.repo, f.state, f.horse) - horse).is_ok())
 	if foes < 1000:
 		assert_true(Personnel.move(f.repo, f.state, f.def[0], "fit", "dead", ArmySystem.fit_count(f.repo, f.state, f.def[0]) - foes).is_ok())
 	var ctx := Map3DContext.new(f.repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
@@ -375,3 +377,15 @@ func test_both_wings_of_a_flank_strike_are_there_at_one_time() -> void:
 		last[way] = maxf(last.get(way, 0.0), rider.arrives)
 	assert_eq(last.size(), 2, "two wings")
 	assert_almost_eq(float(last.values()[0]), float(last.values()[1]), 0.05)
+
+
+## One rider left of a regiment throws those he meets and the men beside them, not the whole block.
+func test_a_lone_rider_throws_only_the_men_about_his_own_road() -> void:
+	var f := _field("charge", ["cavalry"], ["infantry"], 1000, 100)
+	var horse: Map3DPiece = f.layer._build.pieces[f.horse]
+	var thrown: Array[int] = []
+	_day(f, func() -> void:
+		if horse.battle.ride != null:
+			thrown.assign(horse.battle.ride.throws.keys()))
+	var foes: int = (f.layer._build.pieces[f.def[0]] as Map3DPiece).battle.groups.size()
+	assert_between(thrown.size(), 1, foes - 2)

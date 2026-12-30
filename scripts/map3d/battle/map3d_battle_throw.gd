@@ -13,7 +13,6 @@ extends RefCounted
 ## frame's own right, world XZ, and `ahead` the way it faces.
 static func lay_out(repo: DataRepository, ride: Map3DPiece.Ride, struck: Map3DPiece, places: Dictionary[int, Vector2],
 		field: Map3DBattleRide.Field, across: Vector2, ahead: Vector2) -> void:
-	var first := INF
 	for group in struck.battle.groups:
 		var here := places[group.slot]
 		var off := Map3DBattleRide.thrown(ride.tactic, field, here) - here
@@ -27,11 +26,18 @@ static func lay_out(repo: DataRepository, ride: Map3DPiece.Ride, struck: Map3DPi
 		throw.at_s = INF
 		for rider in ride.riders:
 			throw.at_s = minf(throw.at_s, Map3DBattleRide.meets(rider, throw.from, field.length * 0.75, Map3DBattleRide.lane_of(field) * 0.55))
-		first = minf(first, throw.at_s)
 		ride.throws[group.slot] = throw
-	for throw: Map3DPiece.Throw in ride.throws.values():
-		if throw.at_s == INF:  # no horse comes at him: the man beside him knocks him over
-			throw.at_s = (first if first < INF else ride.inside.x) + repo.bal("map3d_throw_next_file_s")
+	var met: Array[Map3DPiece.Throw] = []
+	met.assign(ride.throws.values().filter(func(throw: Map3DPiece.Throw) -> bool: return throw.at_s < INF))
+	for slot: int in ride.throws.keys():
+		var throw := ride.throws[slot]
+		if throw.at_s < INF:
+			continue
+		for beside in met:  # no horse comes at him: the man beside him knocks him over
+			if beside.from.distance_to(throw.from) < field.room.length():
+				throw.at_s = minf(throw.at_s, beside.at_s + repo.bal("map3d_throw_next_file_s"))
+		if throw.at_s == INF:
+			ride.throws.erase(slot)
 
 
 ## The second of `ride` at which the first of its men has his guard up.
