@@ -413,7 +413,8 @@ static func _reinforce(repo: DataRepository, state: GameState, codes: Array, rea
 
 
 ## The contacts the last scan refused, "crown unit|foe" or "unit>battle" -> what the refusal read, so that one is not drawn up
-## again until that changes (StateCache).
+## again until that changes (StateCache). A refusal also writes `contact_declined` and tells of it, which its key leaves out:
+## `detect` is not run in a transaction that may be dropped, or the state would hold the refusal without its news.
 static func __refused(state: GameState) -> Dictionary:
 	return StateCache.of(state, &"contacts_refused")
 

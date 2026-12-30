@@ -183,7 +183,7 @@ func test_a_body_lies_still_until_its_battle_is_over() -> void:
 func test_a_battle_that_joins_another_keeps_its_dead() -> void:
 	var driver := Map3DDuelDriver.new()
 	var state := _fighting(3)
-	state.battle.battle_aliases = {"7": 3}
+	state.battle_aliases = {"7": 3}
 	var body := _child(["DEATH"])
 	driver.falls.watch(_game(state))
 	driver.fall(body, ART, tune, 7)

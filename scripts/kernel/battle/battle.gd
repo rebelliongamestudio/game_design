@@ -196,8 +196,8 @@ static func members_of(battle: Battle) -> ParleyTerms.Parties:
 ## The id a (possibly merged-away) battle id stands for (BattleMerge aliases, chains too).
 static func canonical(state: GameState, id: int) -> int:
 	var hops := 0
-	while state.battle.battle_aliases.has(str(id)) and hops < 64:
-		id = state.battle.battle_aliases[str(id)]
+	while state.battle_aliases.has(str(id)) and hops < 64:
+		id = int(state.battle_aliases[str(id)])
 		hops += 1
 	return id
 

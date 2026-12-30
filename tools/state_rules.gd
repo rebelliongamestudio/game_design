@@ -187,7 +187,7 @@ static func __battles(repo: DataRepository, state: GameState, out: Array[String]
 				__want(out, Units.is_foe(state, code) == Units.is_foe(state, battle.side(side).units[0]), "battle %d has friend and foe on the side %s" % [id, side])
 		if not (battle.att.units as Array).is_empty() and not (battle.def.units as Array).is_empty():
 			__want(out, Units.is_foe(state, battle.att.units[0]) != Units.is_foe(state, battle.def.units[0]), "battle %d is between friends" % id)
-	for old: String in state.battle.battle_aliases:
+	for old: String in state.battle_aliases:
 		__want(out, not ids.has(int(old)), "battle %s was merged away and is there" % old)
 
 

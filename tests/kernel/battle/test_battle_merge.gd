@@ -66,7 +66,7 @@ func test_contact_inside_reach_merges_by_allegiance() -> void:
 	assert_eq(s.id, 1)
 	assert_eq(s.def.units, [f.p1, f.p2])
 	assert_eq(s.att.units, [f.f1, f.f2])
-	assert_eq(f.state.battle.battle_aliases, {"2": 1})
+	assert_eq(f.state.battle_aliases, {"2": 1})
 	assert_eq(s.start_day, 3)
 	assert_eq(s.sources["2"].talk.parley.agreed.keys(), ["marker"])
 	assert_eq(s.sources["2"].talk.parley.agreed["marker"].policy, "kept")
@@ -101,7 +101,7 @@ func test_alias_resolves_and_chains() -> void:
 	assert_eq(Battle.by_id(f.state, 2), f.state.battles[0])
 	assert_eq(Battle.canonical(f.state, 2), 1)
 	assert_eq(Battle.canonical(f.state, 1), 1)
-	f.state.battle.battle_aliases["7"] = 2
+	f.state.battle_aliases["7"] = 2
 	assert_eq(Battle.canonical(f.state, 7), 1)
 	assert_null(Battle.by_id(f.state, 99))
 
@@ -238,13 +238,13 @@ func test_json_roundtrip_keeps_aliases_and_sources() -> void:
 	var f := _fixture()
 	BattleMerge.day(f.repo, f.state)
 	var loaded := BattleScenario.roundtrip(f.state)
-	assert_eq(loaded.battle.battle_aliases, {"2": 1})
+	assert_eq(loaded.battle_aliases, {"2": 1})
 	assert_eq(loaded.battles[0].sources["2"].talk.parley.agreed.keys(), ["marker"])
 	assert_eq(loaded.battles[0].sources["2"].talk.parley.agreed["marker"].policy, "kept")
 	assert_eq(Battle.by_id(loaded, 2).id, 1)
 	var d: Dictionary = f.state.to_dict()
 	d.erase("battle_aliases")
-	assert_eq(GameState.from_dict(JSON.parse_string(JSON.stringify(d))).battle.battle_aliases, {})
+	assert_eq(GameState.from_dict(JSON.parse_string(JSON.stringify(d))).battle_aliases, {})
 
 
 func test_town_battle_survives_a_field_battle() -> void:
@@ -254,7 +254,7 @@ func test_town_battle_survives_a_field_battle() -> void:
 	assert_eq(f.state.battles.size(), 1)
 	assert_eq(f.state.battles[0].id, 2)
 	assert_eq(f.state.battles[0].town, f.b2.town)
-	assert_eq(f.state.battle.battle_aliases, {"1": 2})
+	assert_eq(f.state.battle_aliases, {"1": 2})
 	assert_eq(f.state.battles[0].start_day, 3)
 
 

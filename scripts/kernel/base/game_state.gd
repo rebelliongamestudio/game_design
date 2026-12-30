@@ -292,6 +292,9 @@ var wall_damage: Array[WallDamage] = []
 var learning: Array[Learning] = []
 ## The battles being fought (BattleSystem).
 var battles: Array[Battle] = []
+## A merged-away battle's id (as a string) -> the id it merged into (BattleMerge);
+## Battle.by_id and canonical follow it, chains included.
+var battle_aliases: Dictionary = {}
 ## The warrants of battle in the order they were given, kept with what came of them after their battle is over (BattleOrders).
 var battle_orders: Array[BattleOrder] = []
 ## The towns lost to a siege (DefeatSystem), one TownTake.Loss per loss.
@@ -459,7 +462,7 @@ func to_dict() -> Dictionary:
 		"wall_damage": encode_values(StateRecord.save_list(wall_damage)),
 		"learning": encode_values(StateRecord.save_list(learning)),
 		"battles": encode_values(StateRecord.save_list(battles)),
-		"battle_aliases": null,
+		"battle_aliases": battle_aliases.duplicate(true),
 		"battle_orders": StateRecord.save_list(battle_orders),
 		"unit_tasks": null,
 		"army_tasks": null,
@@ -717,6 +720,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	# Nor a choice of what to learn: the king has chosen nothing yet.
 	StateRecord.load_list(decode_values(d.get("learning", [])), s.learning)
 	StateRecord.load_list(decode_values(d.get("battles", [])), s.battles)
+	s.battle_aliases = whole(d.get("battle_aliases", {}))   # older saves: none merged
 	StateRecord.load_list(whole(d.get("battle_orders", [])), s.battle_orders)
 	# Saves from before defeat carry no losses.
 	StateRecord.load_list(decode_values(d.get("town_losses", [])), s.town_losses)
