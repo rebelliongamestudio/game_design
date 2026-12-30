@@ -9,13 +9,11 @@ extends RefCounted
 const KIND := "capital_siege"
 
 
-## Files the letter when the siege of the capital begins among the day's siege `events`.
-static func route(repo: DataRepository, state: GameState, events: Array[WarNews]) -> void:
+## Files the letter for the beginning of a siege of the capital among `events`, which are its own (LettersOfTheDay).
+static func route(repo: DataRepository, state: GameState, events: Array[SiegeNews]) -> void:
 	for e in events:
-		if e is SiegeNews and tells(repo, e):
-			var town := (e as SiegeNews).town
-			MissiveLog.add(repo, state, Missive.new(KIND, "credible", state.absolute_day(), MapTargets.on_map(repo, MapTarget.burg(town)),
-				Msg.make("letter.title.capital_besieged", {"town": town}), __facts(repo, state, e)))
+		MissiveLog.add(repo, state, Missive.new(KIND, "credible", state.absolute_day(), MapTargets.on_map(repo, MapTarget.burg(e.town)),
+			Msg.make("letter.title.capital_besieged", {"town": e.town}), __facts(repo, state, e)))
 
 
 ## Whether `news` of a siege is told in this letter.

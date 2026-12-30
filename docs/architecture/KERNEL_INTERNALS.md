@@ -422,7 +422,7 @@ fails for a class that stands in no row, and for a row nobody hears.
 | `CAMPS_AND_SIGHTING` | a regiment at an enemy's camp burns his depot (`CampBurning`), the days of rest and of life in camp, and what the crown sees at the day's end |
 | `SUPPLY_AND_CONDUCT` | wagons, meals, hunger, conduct in camp, levies in training |
 | `DAILY_ECONOMY` | the realm's goods, foreign hosts in the land, the day's pay, the houses' men |
-| `REPORTS` | the day's letters |
+| `REPORTS` | the day's letters, all through `LettersOfTheDay.write`: who writes in what order, and which letter tells of a thing |
 | `MONTH_END_IF_NEEDED` | on the 30th the month is settled (below) |
 | `CALENDAR` | the next day; the month's close has already set the next month |
 

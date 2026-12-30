@@ -307,7 +307,7 @@ func test_a_hosts_terms_are_put_to_the_player_before_its_storm() -> void:
 		if choice == SiegeTerms.ACCEPT:
 			assert_eq(_of(events, "siege_fallen").size(), 1)
 			assert_eq(_of(events, "siege_fallen")[0]["terms"], "armed")
-			assert_true(_of(SiegeSystem.news(events), "siege_terms_agreed").is_empty(), "the fall tells it")
+			assert_true(_of(LettersOfTheDay.told_in(repo, events, LettersOfTheDay.Teller.BATTLE), "siege_terms_agreed").is_empty(), "the fall tells it")
 		else:
 			assert_true(_of(events, "siege_fallen").is_empty())
 			assert_true(state.sieges[_id()].assault_due, "it storms")

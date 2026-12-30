@@ -200,7 +200,7 @@ static func _fed_from(town: String) -> Dictionary:
 ## BattleLetters'. Numbers are the events' own; nothing is
 ## recomputed here. About the first of the player's regiments in the fights.
 ##
-## The day's siege news (SiegeSystem.news: begin, starving, repulsed, fallen,
+## The day's siege news (LettersOfTheDay: begin, starving, repulsed, fallen,
 ## lifted, liberated) rides in the same letter, a line each after the
 ## fighting, the town by name and the figures the events carry
 ## (`letter.battle.siege_*`); a letter of siege news alone is about the town.

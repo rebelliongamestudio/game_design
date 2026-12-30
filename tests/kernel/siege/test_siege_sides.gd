@@ -173,7 +173,7 @@ func test_a_crown_record_has_the_shared_day() -> void:
 		assert_eq(int(days[0]["attack"]), a)
 		assert_eq(int(days[0]["defend"]), d)
 	assert_eq(rec.days, 1)
-	assert_eq(SiegeSystem.news(ev).filter(func(e: SiegeNews) -> bool:
+	assert_eq(LettersOfTheDay.told_in(repo, ev, LettersOfTheDay.Teller.BATTLE).filter(func(e: SiegeNews) -> bool:
 		return e.kind.begins_with("siege_ours_")), [] as Array[SiegeNews], "no letter of the crown's own yet")
 
 

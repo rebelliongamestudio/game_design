@@ -379,15 +379,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			], in_parts)
 		"REPORTS":
 			day_ai.append_array(EnemyFood.from_spies(day_couriers) + EnemyFood.note_day(data, state))
-			var host_news := MissiveWriter.host_news(data, state, day_ai)
-			if host_news != null:
-				MissiveLog.add(data, state, host_news)
-			CapitalLetters.route(data, state, day_siege)
-			var sieges := SiegeSystem.news(day_siege).filter(func(e: SiegeNews) -> bool: return not CapitalLetters.tells(data, e))
-			BattleLetters.route(data, state, day_battles + LettersNews.battles_called_off(state), sieges, RaidSystem.news(day_raid))
-			SiegeLetters.route(data, state, day_siege)
-			TownLetters.route(data, state, day_siege)
-			ArmyLetters.file(data, state, day_supply + day_conduct)
+			LettersOfTheDay.write(data, state, day_ai, day_battles, day_siege, day_raid, day_supply + day_conduct)
 			Inquiries.step_day(data, state)
 		"MONTH_END_IF_NEEDED":
 			if state.day_resolution.closes_month():
@@ -589,7 +581,7 @@ var day_battles: Array[BattleNews] = []
 var battles_over: Array[BattleNews] = []
 
 ## The sieges' events of the last day (HostSieges.settle_day), the quiet
-## siege_day included; the battle letter carries SiegeSystem.news of them.
+## siege_day included; LettersOfTheDay says which letter tells of them.
 var day_siege: Array[WarNews] = []
 
 ## The raids' events of the last day (RaidSystem.settle_day: raid_spoils,

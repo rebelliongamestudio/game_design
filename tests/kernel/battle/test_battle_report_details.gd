@@ -155,10 +155,11 @@ func test_a_unit_in_a_battle_is_seen_as_it_stands_and_prisoners_have_no_map_mode
 	assert_eq(BattlePresentation.prisoner_view(repo, state, player).current_count, 60)
 
 func test_called_off_battle_freezes_and_can_be_delivered() -> void:
+	NewsRegister.open()
 	BattleRetreat.call_off(state, 53, repo)
 	assert_eq(state.battles.size(), 0)
 	assert_eq(BattleRecord.find(state, 53).outcome.why, "called_off")
-	var told := LettersNews.battles_called_off(state)
+	var told := LettersNews.battles_called_off(NewsBus.collect(state, LettersNews.NAME))
 	assert_eq(told.size(), 1, "the letters hear of it")
 	var payload := MissiveWriter.king_report_payload(repo, state, told)
 	assert_eq(payload.details.battle_id, 53)

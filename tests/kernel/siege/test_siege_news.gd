@@ -1,4 +1,5 @@
 extends GutTest
+const SuiteData := preload("res://tests/suite_data.gd")
 ## SiegeNews and WarNews: every kind is saved with the keys it has always had, reads back as its class and is
 ## copied whole, and the sieges' day keeps what stands in it in its order, whoever's news it is.
 
@@ -73,7 +74,7 @@ func test_the_sieges_day_keeps_its_news_in_order() -> void:
 	assert_true(journal.sieges[1] is BattleNews.Over)
 	assert_true(journal.sieges[2] is SiegeNews.Fall)
 	assert_true(journal.sieges[3] is SiegeNews.Cost)
-	assert_eq(SiegeSystem.news(journal.sieges).size(), 2, "the fall and its cost make the letter")
+	assert_eq(LettersOfTheDay.told_in(SuiteData.repo(), journal.sieges, LettersOfTheDay.Teller.BATTLE).size(), 2, "the fall and its cost make the letter")
 	assert_eq(StateRecord.save_list(HostNews.among(journal.sieges)), [saved[0]])
 	var before := journal.fingerprint()
 	var copy := journal.clone() as DayJournal

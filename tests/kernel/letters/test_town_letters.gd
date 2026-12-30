@@ -18,7 +18,7 @@ func before_each() -> void:
 
 
 func __told(event: Dictionary) -> Missive:
-	TownLetters.route(repo, s, WarNews.of_saved([event]))
+	TownLetters.route(repo, s, SiegeNews.of_rows([event]))
 	return s.missives[-1] if not s.missives.is_empty() else null
 
 
