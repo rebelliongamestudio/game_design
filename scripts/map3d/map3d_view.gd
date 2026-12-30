@@ -102,6 +102,19 @@ static func create(repo: DataRepository, scene_path: String = "") -> Map3DView:
 var __feed := Map3DFeed.new()
 
 
+## How often the state has changed since the view was made, as it was told (state_moved).
+var __moves := 0
+
+
+## The state has changed: whatever the map works out of it is worked out anew (Map3DGameView.per_revision).
+func state_moved() -> void:
+	__moves += 1
+
+
+func moves() -> int:
+	return __moves
+
+
 ## Feed the view (MapScreen.feed_from, the title) before its world loads; after,
 ## this sets the context's fields too.
 func feed(state_fn: Callable, clock_fn := Callable(), day_fn := Callable(), revision_fn := Callable(),

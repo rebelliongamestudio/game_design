@@ -46,6 +46,7 @@ func _ready() -> void:
 	for key: String in REALM_METRICS:
 		_realm_values[key] = _realm_grid.get_node("Value_" + key)
 	_rows = $Rows
+	session.on(&"state_changed", func() -> void: __written = [])
 	session.on(&"revision", func() -> void:
 		if is_inside_tree() and visible:
 			_refresh_realm())
@@ -104,7 +105,7 @@ func __write() -> void:
 		return
 	var data := session.kernel.data
 	var state := session.kernel.state
-	var from := [_shown_code, session.kernel.revision, state, DevMode.on]
+	var from := [_shown_code, state, DevMode.on]
 	if from == __written:
 		return
 	__written = from

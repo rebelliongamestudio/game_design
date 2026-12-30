@@ -66,7 +66,7 @@ with `Kernel.new(repo)`. What it answers is asked of one object for each subject
 | `step()` | takes the **whole** inbound queue and runs it in the order posted; a command posted during the step waits for the next one |
 | `drain_outbox() -> Array[Dictionary]` | hands over the outbound queue and empties it |
 | `query(kind, args := []) -> Variant` | a computed read, synchronous; returns values or copies, never a reference into the state |
-| `revision: int` | counts the commands that changed the state the views mirror (not the war room's plans) |
+| `revision: int` | counts those commands (`state_changed`), for the kernel's own answers and for tests. No view reads it: it hears the event |
 | `unsaved: bool` | whether the reign holds anything its last `save_campaign` or `load_campaign` does not, the war room's plans among it. The `mark_…` commands of what the player has seen leave it as it was. What loading and leaving ask about (`GameRoot`) |
 | `has_pending() -> bool` | whether commands wait |
 
@@ -168,6 +168,7 @@ not. One that brings something back is a small class that extends it, in its giv
 | `day_stopped` | the kernel's error, a message or a String | a kernel error stopped the day; `CampaignMessages.day_stopped` words it |
 | `plans_changed` | — | a war-room plans write landed |
 | `missives_seen` | — | letters went from unseen to seen |
+| `state_changed` | — | a command changed the state the views mirror (not the war room's plans): what was worked out of it no longer holds. A day under way changes nothing until it is over |
 | `letter_came` | `KernelEvent.LetterCame`: the letter's `id` | a letter was written, one event each, in order: at once for one an order brought, once the day is over for one the day brought. Not for the letters of a reign as it begins (`next_tick`, a load), nor of days played at once (`dev_run_on`) |
 | `work_finished`, `work_advanced`, `column_arrived` | `KernelEvent.WorkFinished`, `WorkAdvanced`, `ColumnArrived` | a building is finished, or has passed a share that is news; a regiment has come to rest |
 | `attack_ended`, `courier_news` | `AttackEnded`, `OfCourier` | an attack on a foe or his camp is over; a courier delivered, was held up or lost |
@@ -186,8 +187,8 @@ What has happened in the reign is a value of a class of its own (`KernelEvent`),
 comparing numbers. A command's events come before its reply. As a reign begins, whatever the one before
 still had to tell is dropped.
 
-A view that mirrors the state redraws on a new `revision`, not on an event, and decides
-what changed itself with a cheap change key (section 6.3).
+A view that mirrors the state redraws once a pump in which `state_changed` came (`&"revision"`, section 3.1), and
+decides what changed itself with a cheap change key (section 6.3).
 
 ### 2.5 The write seal
 
@@ -242,7 +243,8 @@ can run side by side, each on its own kernel (`tests/ui/test_session_lookup.gd`)
 
 Delivery happens only in `pump`, after a step has finished: no handler runs while the
 kernel is half-way through a change. In a pump, the replies and events go out in the
-order the kernel produced them, then `revision` handlers once if it moved.
+order the kernel produced them, then the `revision` handlers once if the state changed: a view that keeps something
+worked out of the state drops it on `state_changed`, one that shows it draws again on `revision`.
 
 Two places step the kernel: `Session.pump` and `Session.run`. In `scripts/`, only
 `play_clock.gd` calls `run`; every other write is `send` or `ask`.
@@ -256,7 +258,7 @@ clock is the player's pacing and lives outside it, in `PlayClock` (`session.cloc
 A day's end is spread over frames: it is a work of `FrameShare` (`UI.md`, "What can wait"), one
 part of the day a step; without a share it runs whole, as in the test suite. It begins before the day is out,
 by a little more than the last one took, so the day is settled about as it ends. Until it
-completes `settling` is true and `revision` does not move. The day goes on on the map
+completes `settling` is true and no `state_changed` comes. The day goes on on the map
 meanwhile: a part walks what it already knows of the day (its march, its ride) and takes nothing new from the state (`Map3DGameView.settling`). A day caught
 part-way by a pause or a menu still runs to its end.
 
@@ -451,12 +453,11 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 
 ### 6.3 Change keys
 
-A new `revision` says only that something changed. A view rebuilds when its key changes:
+`state_changed` says only that something changed. A view rebuilds when its key changes:
 `[state, state.absolute_day(), StateRecord.revision_of(state.regiments), ...]`, and works the key out only
-when the revision moved: hashing the tables is the dearer part. The 3D map is fed the
-revision with the state (`MapScreen.feed_from`) and keeps its keys through
-`Map3DGameView.per_revision`; a state with no kernel behind it (a test's, the title's
-preview) is fed none, and its keys are worked out on every read.
+then: hashing the tables is the dearer part. The 3D map hears it from its screen (`MapScreen.feed_from`,
+`Map3DView.state_moved`) and keeps its keys through `Map3DGameView.per_revision`; nobody tells of a state with
+no kernel behind it (a test's, the title's preview), and its keys are worked out on every read.
 
 A table of records needs `StateRecord.revision_of(table)` in the key (`revision_of_list` for
 a list): its own `hash()` sees only which records are in it, not that one was written. Only

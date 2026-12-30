@@ -37,6 +37,7 @@ func _init(shell: GameShell) -> void:
 func listen() -> void:
 	for kind in KernelEvent.OF_A_DAY:
 		host.session.on(kind, __on_brought)
+	host.session.on(&"state_changed", __camp_bridge.state_moved)
 	host.session.on(&"reign_began", func(_how: String) -> void: __brought = [])
 
 

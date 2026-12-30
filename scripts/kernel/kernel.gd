@@ -86,7 +86,8 @@ var last_error_detail: Variant:
 	get: return __last_error_detail
 var __last_error_detail: Variant = ""
 
-## Counts the steps that changed the state the views mirror. The war room's
+## Counts the commands that changed the state the views mirror, for the kernel's own answers (KernelAnswers): who is
+## outside hears `state_changed`. The war room's
 ## plans are kept apart: a plans write raises the `plans_changed` event and
 ## does not move `revision`, so a crayon stroke redraws nothing else.
 var revision: int:
@@ -116,7 +117,7 @@ var __announced_decision: Dictionary = {}
 var __day_events: Array[KernelEvent] = []
 ## The last letter told by a `letter_came` event, or older than all that are to be told.
 var __letters_told := 0
-## The last courier told to have set out.
+## The last courier's number when it was last told who sets out.
 var __couriers_told := 0
 ## Whether a day is part-way through (advance_day with `parts`).
 var __day_running := false
@@ -224,6 +225,8 @@ func step() -> void:
 		__announce_day(cmd["kind"])
 		__announce_letters(cmd["kind"])
 		__announce_couriers()
+		if __changed:
+			__event(&"state_changed")
 		__outbound.append({"id": cmd["id"], "kind": cmd["kind"], "reply": reply})
 		if __changed:
 			__revision += 1
@@ -318,11 +321,11 @@ func __announce_letters(kind: StringName) -> void:
 ## The `courier_set_out` events of those whose first day on the road is still to come, each once: with the command
 ## that sent them, or with the day that did; as a reign begins, of all who wait.
 func __announce_couriers() -> void:
-	if state == null or __day_running or __day_ended != null:
+	if state == null or __day_running or __day_ended != null or __couriers_told == state.next_courier_id:
 		return
 	for row: Dictionary in CourierSystem.setting_out(data, state, __couriers_told):
-		__couriers_told = maxi(__couriers_told, int(row["courier"]))
 		__tell(KernelEvent.OfCourier.of(row))
+	__couriers_told = state.next_courier_id
 
 ## The last letter there was as the day under way began, or now when none is.
 func __letters_before_the_day() -> int:

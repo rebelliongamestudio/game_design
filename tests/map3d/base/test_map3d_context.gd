@@ -69,13 +69,14 @@ func test_the_view_hands_out_its_context() -> void:
 	assert_eq(c.cam.ground_at(v.size * 0.5), v.context().cam.ground_at(v.size * 0.5))
 
 
-func test_the_view_is_fed_the_kernel_revision() -> void:
+func test_the_view_is_told_that_the_state_has_changed() -> void:
 	var c := _view().context()
-	var was := session.kernel.revision
-	assert_eq(int(c.game.revision_fn.call()), was)
+	var was := c.game.revision()
+	assert_gte(was, 0, "it is told, so it may keep what it works out")
+	session.run(&"mark_missives_seen")
+	assert_eq(c.game.revision(), was, "nothing has changed")
 	session.run(&"fixture", [func(st: GameState) -> void: st.metrics = st.metrics.duplicate()])
-	assert_eq(int(c.game.revision_fn.call()), session.kernel.revision)
-	assert_gt(session.kernel.revision, was, "a write moves the revision the map is fed")
+	assert_eq(c.game.revision(), was + 1)
 
 
 func test_an_answer_is_worked_out_once_a_kernel_revision() -> void:

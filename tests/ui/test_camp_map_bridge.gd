@@ -13,9 +13,13 @@ func after_each() -> void:
 	session.use_data(_previous_data)
 
 ## Changes the reign of `kernel` as a command would: its revision moves.
-func _edit(kernel: Kernel, edit: Callable) -> void:
+## `edit` in a step of the kernel's; `bridge` hears what the kernel tells of it, as the shell has it do.
+func _edit(kernel: Kernel, edit: Callable, bridge: Bridge) -> void:
 	kernel.post(&"fixture", [edit])
 	kernel.step()
+	for told: Dictionary in kernel.drain_outbox():
+		if told["kind"] == &"state_changed":
+			bridge.state_moved()
 
 ## Regiment `code` of `state` packs its camp, in place of whatever it did.
 func _packs(state: GameState, code: String) -> void:
@@ -50,11 +54,11 @@ func test_the_snapshot_names_the_abandoned_camps_the_crown_knows_of() -> void:
 	var bridge := Bridge.new()
 	assert_eq(bridge.make(kernel).abandoned_camps, [] as Array[Vector2i])
 	var at: Vector2i = state.regiments[state.regiments.keys()[0]].at()
-	_edit(kernel, func(s: GameState) -> void: AbandonedCamps.leave(s, at))
+	_edit(kernel, func(s: GameState) -> void: AbandonedCamps.leave(s, at), bridge)
 	assert_eq(bridge.make(kernel).abandoned_camps, [at] as Array[Vector2i])
 	_edit(kernel, func(s: GameState) -> void:
 		s.tick = maxi(s.tick, 1) + ceili(repo.bal("army_camp_abandoned_days") / Calendar.DAYS_PER_TICK)
-		AbandonedCamps.fall(repo, s))
+		AbandonedCamps.fall(repo, s), bridge)
 	assert_eq(bridge.make(kernel).abandoned_camps, [] as Array[Vector2i])
 
 
@@ -65,7 +69,7 @@ func test_the_snapshot_is_made_again_when_a_paused_camp_changes() -> void:
 	var code := String(state.regiments.keys()[0])
 	var bridge := Bridge.new()
 	bridge.make(kernel)
-	_edit(kernel, func(s: GameState) -> void: _packs(s, code))
+	_edit(kernel, func(s: GameState) -> void: _packs(s, code), bridge)
 	var snapshot := bridge.make(kernel)
 	assert_eq(snapshot.camps[code].stands.phase, "packing")
 	snapshot.camps[code].stands.phase = "camped"
@@ -80,11 +84,11 @@ func test_the_snapshot_is_checked_only_when_the_kernel_steps() -> void:
 	bridge.make(kernel)
 	var built := bridge.revision
 	assert_false(bridge.is_stale(kernel))
-	_edit(kernel, func(_s: GameState) -> void: pass)
+	_edit(kernel, func(_s: GameState) -> void: pass, bridge)
 	assert_true(bridge.is_stale(kernel), "a step may have moved something")
 	bridge.make(kernel)
 	assert_eq(bridge.revision, built, "it did not: the snapshot stands")
-	_edit(kernel, func(s: GameState) -> void: _packs(s, code))
+	_edit(kernel, func(s: GameState) -> void: _packs(s, code), bridge)
 	assert_eq(bridge.make(kernel).camps[code].stands.phase, "packing", "a new one is made")
 
 
@@ -121,7 +125,7 @@ func test_land_that_joins_the_realm_makes_the_snapshot_anew() -> void:
 	var made := bridge.revision
 	var abroad: Array = MapManors.manors_of_province(repo, MapOwnership.provinces_of(repo, state, repo.resolve_realm("raider_realm"))[0], state)
 	_edit(kernel, func(s: GameState) -> void:
-		Annexation.join(repo, s, [abroad[0]], MapOwnership.provinces_of(repo, s, repo.resolve_realm("player_realm"))[0], "a test"))
+		Annexation.join(repo, s, [abroad[0]], MapOwnership.provinces_of(repo, s, repo.resolve_realm("player_realm"))[0], "a test"), bridge)
 	bridge.make(kernel)
 	assert_gt(bridge.revision, made)
 
@@ -136,7 +140,7 @@ func test_a_town_that_falls_makes_the_snapshot_anew() -> void:
 	var town: String = TownStores.realm_towns(repo, state)[0]
 	_edit(kernel, func(s: GameState) -> void:
 		s.occupations[town] = Occupation.make(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"), "", "", "a test",
-			s.absolute_day(), {}))
+			s.absolute_day(), {}), bridge)
 	bridge.make(kernel)
 	assert_gt(bridge.revision, made)
 
@@ -146,9 +150,10 @@ func test_a_paused_root_forwards_only_a_changed_snapshot() -> void:
 	session.clock.set_speed(0)
 	var root := GameRoot.new()
 	autofree(root)
-	# the root never enters the tree: it is handed the session it would provide
+	# the root never enters the tree: it is handed the session it would provide, and its day hears the kernel
 	root.session = session
 	Session.provide(root, session)
+	root.day.listen()
 	var screen := SnapshotScreen.new()
 	root.add_child(screen)
 	var view := SnapshotView.new()
