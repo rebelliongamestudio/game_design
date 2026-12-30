@@ -67,7 +67,7 @@ func test_reading_twice_gives_the_same_hashes() -> void:
 func test_a_field_that_holds_objects_is_a_known_one() -> void:
 	for field: String in _fields(state):
 		if not field in GameState.UNSAVED and _holds_object(state.get(field)):
-			assert_true(field in GameState.RECORDS or field in GameState.OBJECTS, field)
+			assert_true(field in GameState.RECORDS or field in GameState.OBJECTS or state.get(field) in state.subjects(), field)
 
 
 func test_a_write_to_any_field_of_a_held_object_shows() -> void:
@@ -172,7 +172,8 @@ func test_whether_a_change_is_counted_in_whole_ones_shows() -> void:
 ## A new field kept by hand needs a test above: nothing else sees that its insides are hashed.
 func test_the_fields_kept_by_hand_are_known_ones() -> void:
 	var known: Array[String] = ["whole", "subject", "orders", "suggestions", "claim_resolutions",
-		"request"]   # Effect.Ordered's: no save holds it
+		"request",   # Effect.Ordered's: no save holds it
+		"written", "rest_is_shared"]   # SubjectData's: what a copy goes by, no save holds it (test_subject_data.gd)
 	for c: Dictionary in ProjectSettings.get_global_class_list():
 		if String(c["path"]).begins_with("res://scripts/kernel/"):
 			var script: Script = load(c["path"])

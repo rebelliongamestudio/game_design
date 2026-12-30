@@ -529,8 +529,9 @@ func _fill_boxes(card: FactCard.Land) -> void:
 			var p := card.production[i]
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 8)
-			if p.tag != "":
-				row.add_child(ResourceIcon.create(p.tag))
+			var icon := ResourceIcon.of_good(session.kernel.data, p.good)
+			if icon != "":
+				row.add_child(ResourceIcon.create(icon))
 			row.add_child(__good_line(p))
 			_production.add_child(row)
 	# One row per sum, never two labels squeezed into one line (they wrap
@@ -581,8 +582,9 @@ func __goods_box(card: FactCard.Land) -> VBoxContainer:
 		var row := HBoxContainer.new()
 		row.name = "Good_" + p.good
 		row.add_theme_constant_override("separation", 6)
-		if p.tag != "":
-			var icon := ResourceIcon.create(p.tag)
+		var icon_key := ResourceIcon.of_good(session.kernel.data, p.good)
+		if icon_key != "":
+			var icon := ResourceIcon.create(icon_key)
 			icon.custom_minimum_size = Vector2(CardStats.ICON_PX - 2.0, CardStats.ICON_PX - 2.0)
 			row.add_child(icon)
 		row.add_child(__good_line(p))
@@ -682,7 +684,7 @@ func _fill_fields(card: FactCard, facts: Array) -> void:
 	var placed := {}
 	var intel_done := false
 	var foot := {}
-	for sec in data.fact_card_sections:
+	for sec in LookTables.all().fact_card_sections:
 		if not sec.cards.has(card.kind):
 			continue
 		var mine: Array[FactCard.Fact] = []

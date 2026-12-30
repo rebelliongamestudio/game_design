@@ -236,9 +236,8 @@ func test_the_cards_the_slip_and_the_news_say_it_plainly() -> void:
 	var brief: Array = ((Words.worded(NameAnswers.of(repo, s), WarFolio.brief(repo, s, code)) as Dictionary)["rows"] as Array).filter(
 		func(r: Dictionary) -> bool: return String(r["label"]) == "Line")
 	assert_eq(String(brief[0]["text"]), broken)
-	var supply: Dictionary = (Words.worded(NameAnswers.of(repo, s), WarFolio.sections(repo, s, code)) as Array).filter(
-		func(x: Dictionary) -> bool: return String(x["key"]) == "supply")[0]
-	var row: Array = (supply["rows"] as Array).filter(func(r: Dictionary) -> bool: return String(r["label"]) == "Line")
+	var supply: WarFolio.Section = WarFolio.sections(repo, s, code).filter(func(x: WarFolio.Section) -> bool: return x.key == "supply")[0]
+	var row: Array = (Words.worded(NameAnswers.of(repo, s), supply.rows) as Array).filter(func(r: Dictionary) -> bool: return String(r["label"]) == "Line")
 	assert_true(String(row[0]["text"]).begins_with(broken), String(row[0]["text"]))
 	var slip: Array = Words.worded(NameAnswers.of(repo, s), WarPieceSlip.lines(repo, WarPieceSlip.reading(repo, s, [code])))
 	assert_eq(String(slip[slip.size() - 2]["text"]), "Line broken")

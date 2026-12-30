@@ -99,6 +99,12 @@ func test_only_game_and_the_clock_step_the_kernel() -> void:
 	assert_eq(_offences(OUTSIDE, "\\bsession\\.fixture\\(|&\"fixture\"", ["session.gd"]), [],
 		"the fixture command in scripts/")
 
+## What has happened, and that something changed, comes as an event (KERNEL_INTERFACE.md §2.4): nobody outside the
+## kernel compares its counts to find out.
+func test_nobody_outside_compares_the_kernels_counts() -> void:
+	assert_eq(_offences(OUTSIDE, "\\bkernel\\.revision\\b"), [], "register for state_changed or revision")
+	assert_eq(_offences(OUTSIDE, "\\b(next_missive_id|next_courier_id)\\b"), [], "register for letter_came or courier_set_out")
+
 ## Only the test suite pumps on every send (Session.pump_on_send).
 func test_scripts_never_pump_on_send() -> void:
 	assert_eq(_offences(OUTSIDE, "\\bpump_on_send\\s*=", ["session.gd"]), [], "pump_on_send set in scripts/")

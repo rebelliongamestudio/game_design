@@ -6,20 +6,11 @@ extends StateRecord
 const MARCH := "march"
 const GARRISON := "garrison"
 
-const ALWAYS: Array[String] = ["order", "dest_x_m", "dest_y_m", "tick", "day", "refused"]
-const SOMETIMES: Array[String] = ["hold", "front", "waypoints_m", "carry_days", "supply_town", "supply_rate",
-	"besieged"]
-
 
 ## The stance taken where the march arrives, or at once for a halt.
 class Hold extends StateRecord:
-	const ALWAYS: Array[String] = ["stance", "facing"]
 	var stance := StanceRule.HOLD
 	var facing := 0          # a whole degree, 0 east, 90 south
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 var order := GARRISON                    ## MARCH or GARRISON
 var dest_x_m := 0                        ## where a march goes; 0, 0 for a halt
@@ -27,13 +18,14 @@ var dest_y_m := 0
 var tick := 0                            ## when it was pencilled
 var day := 0
 var refused: Variant = Msg.ok()          ## why the last seal left it here, a message; Msg.ok() while it may run
+@export_group(UNLESS_AT_REST)
 var hold: Hold = null                    ## null: it takes no stance
 var front := ""                          ## the front's stroke it was pencilled for, "" none
 var waypoints_m: Array[Vector2i] = []    ## in order; saved as pairs
 var carry_days := -1                     ## the load it should carry, -1 leaves it alone
 var supply_town := ""                    ## the town to supply it from, "" leaves its line alone
-var besieged := ""                       ## the town a march is to besiege, "" for any other march
 var supply_rate := 1000                  ## the per-mille asked of that town; saved with it
+var besieged := ""                       ## the town a march is to besiege, "" for any other march
 
 
 ## A march to besiege `town`. The regiment finds its own way: the order names the town alone.
@@ -57,14 +49,6 @@ static func march(repo: DataRepository, to_px: Vector2, way_px: Array = []) -> W
 
 static func halt() -> WarDraft:
 	return WarDraft.new()
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 func _new_part(_field: String) -> StateRecord:
@@ -92,6 +76,7 @@ func read(d: Dictionary) -> void:
 
 
 # --- Writing ---------------------------------------------------------------------
+
 
 ## The draft of `code` in `state`, to be written (StateRecord.edit).
 static func edit_of(state: GameState, code: String) -> WarDraft:
@@ -140,6 +125,7 @@ func refuse(why: Dictionary) -> void:
 
 
 # --- Reading ---------------------------------------------------------------------
+
 
 func is_march() -> bool:
 	return order == MARCH

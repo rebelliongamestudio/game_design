@@ -125,7 +125,7 @@ static func at_refuge(repo: DataRepository, state: GameState, code: String) -> b
 ## round at; one that fought none has no odds to run from. `broke` marks one that broke here: the
 ## day it broke has told so (BattleSystem's `break` event). One to whom an ordinary retreat is closed
 ## stays (SmallForce.retreat_refusal). One whom a foe strikes as it sets out (BattlePursuit) is here for the
-## day, however far apart they stand.
+## day, however far apart they stand. Each is told of on the bus (UnitLeft).
 static func exits(repo: DataRepository, state: GameState, b: Battle, odds := {}) -> Array[BattleNews.Leaver]:
 	var left: Array[BattleNews.Leaver] = []
 	for side: String in Battle.SIDES:
@@ -170,6 +170,8 @@ static func exits(repo: DataRepository, state: GameState, b: Battle, odds := {})
 				BattleReport.leave(state, b, code)
 				left.append(BattleNews.Leaver.new(code, side, why, broken))
 		b.side(side).units.assign(keep)
+	for gone in left:
+		NewsBus.post(repo, state, UnitLeft.of(b, gone))
 	return left
 
 
@@ -220,7 +222,7 @@ static func fall_back(repo: DataRepository, state: GameState, code: String, b: B
 		if stuck != null:
 			stuck.tie.withdrawal_reason = Msg.make("battle.reason.no_safe_destination")
 		return false
-	CampSystem.request_departure(state, code)
+	CampSystem.request_departure(repo, state, code)
 	ArmyRoute.aim_entry(repo, Regiment.edit_of(state, code), best_m, ArmyRoute.is_naval(repo, state, code), BattleWayRound.waypoints(repo, state, b, code, best_m))
 	BattleMarch.gave_up(state, code, bound)
 	if not Units.is_foe(state, code) and CampSystem.can_march(state, code, state.absolute_day()):
@@ -246,13 +248,13 @@ static func march_out(repo: DataRepository, state: GameState, code: String, plac
 ## Takes battle `id` off the field with a terminal report (SiegeSystem.capture:
 ## the town it was fought for fell under it); its regiments stay where they
 ## stand, halted.
-static func call_off(state: GameState, id: int, repo: DataRepository = null, victorious_side := "") -> BattleNews.Over:
+static func call_off(state: GameState, id: int, repo: DataRepository = null, victorious_side := "") -> void:
 	var battle := Battle.edit_of(state, id)
-	if battle == null: return null
+	if battle == null:
+		return
 	var events: Array[BattleNews] = []
 	BattleSystem.close(repo, state, battle, "town_fallen" if victorious_side != "" else "called_off", events, [], victorious_side)
 	state.battles = state.battles.filter(func(b: Battle) -> bool: return b.id != id)
-	return events[0] as BattleNews.Over
 
 
 ## A host turns for home (`mode`, RETREAT or WITHDRAW) and its columns set out there at once.

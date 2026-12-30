@@ -89,9 +89,9 @@ func _ready() -> void:
 func bind(repo: DataRepository) -> void:
 	st.repo = repo
 	st.names = NameAnswers.of_the_tables(repo)
-	st.pal = repo.ledger_palette
+	st.pal = LookTables.all().ledger_palette
 	for c in repo.ledger_clusters:
-		# a colour not in the palette (validate names it) draws in the grey for an unknown one
+		# a colour not in the palette (LedgerLens.misnamed names it) draws in the grey for an unknown one
 		st.cluster_col[c.cluster] = st.pal.get(c.colour, st.pal["cluster_unknown"])
 	_orbit.distance = LookTables.number("ledger_camera_distance")
 	_orbit.pitch = LookTables.number("ledger_camera_pitch_deg")

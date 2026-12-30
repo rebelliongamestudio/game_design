@@ -9,17 +9,12 @@ const KEPT := "kept"
 ## Its month passed and it was not kept.
 const BROKEN := "broken"
 
-const TERMS: Array[String] = ["to", "from_tick", "due_tick", "status"]
 
 ## Whom it is owed to: a character's id, or a lender as CrownLoans names one.
 var to := ""
 var from_tick := 0
 var due_tick := 0
 var status := OPEN
-
-
-func _always() -> Array[String]:
-	return TERMS
 
 
 func is_open() -> bool:

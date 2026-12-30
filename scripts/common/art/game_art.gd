@@ -14,7 +14,7 @@ const WAR_PIECES := "res://assets/3D/war_room/war_pieces.tres"
 const WAR_PLAN_ART := "res://assets/2D/war_room/plan/war_plan_art.tres"
 ## The soldiers' camps on the 3D map by their size: small/medium/large (Map3DCamp).
 const CAMP_MODELS := "res://assets/3D/buildings/camp_models.tres"
-## The siege engines before a besieged town, by their kind (Map3DSiegeEngine).
+## What stands before a besieged town, the engines and the tents, by their kind (Map3DSiegeSign).
 const SIEGE_MODELS := "res://assets/3D/buildings/siege_models.tres"
 ## The WAR ROOM's tool roll: each slot's painted ink glyph by WarToolSlot.art_key
 ## (library W-61..W-68), and the resolutions' rolled scroll (U-61).

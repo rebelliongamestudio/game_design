@@ -51,7 +51,7 @@ func test_a_units_army_its_drill_and_the_camp_it_could_burn() -> void:
 	assert_eq(k.units.members_of("nobody's"), [] as Array[String])
 	for group in k.state.army_groups:
 		assert_eq(Array(k.units.members_of(group.id)), Array(group.members), group.id)
-	assert_eq(k.units.drill_price(land[0]), CampOrders.drill_price(k.data, k.state, land[0]))
+	assert_eq(k.units.drill_price(land[0]), CampDrillOrder.price_of(k.data, k.state, land[0]))
 	var host: String = k.state.foes[k.state.foes.keys()[0]].host
 	var off := k.state.regiments[land[0]].at() - HostMind.home_m(k.data, k.state, host)
 	assert_eq(k.units.km_to_camp(land[0], host), roundi(Vector2(off).length() / 1000.0))

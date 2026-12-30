@@ -177,7 +177,13 @@ func _on_crossing_day(code: String) -> void:
 func _paid_in_row(n: int) -> void:
 	ForeignCourts.set_tribute(data, s, "corwyn", 100, 6)
 	var day := _host_row("raid_reserve").appear_day
-	ForeignRealm.edit_of(s, "corwyn").tribute_row = ForeignRealm.PaidRow.new(n, (day - 1) / Calendar.DAYS_PER_TICK)
+	_row_paid(n, (day - 1) / Calendar.DAYS_PER_TICK)
+
+func _row_paid(paid: int, last_tick: int) -> void:
+	var row := ForeignRealm.PaidRow.new()
+	row.paid = paid
+	row.last_tick = last_tick
+	ForeignRealm.edit_of(s, "corwyn").tribute_row = row
 
 func _flags() -> Array:
 	return s.event_state.flags
@@ -270,7 +276,7 @@ func test_a_month_without_tribute_breaks_the_row() -> void:
 	assert_eq(ForeignCourts.keeps_home(data, s, "raid_reserve"), "")
 
 func test_a_row_that_ended_months_before_the_crossing_does_not_count() -> void:
-	ForeignRealm.edit_of(s, "corwyn").tribute_row = ForeignRealm.PaidRow.new(5, 2)
+	_row_paid(5, 2)
 	assert_eq(ForeignCourts.keeps_home(data, s, "raid_reserve"), "", "a streak from long ago")
 
 func test_changing_the_amount_keeps_the_row() -> void:
@@ -291,7 +297,7 @@ func test_too_few_months_left_before_the_crossing_buys_nothing() -> void:
 
 func test_a_row_already_running_counts_toward_the_months_left() -> void:
 	_month_before_crossing("raid_reserve", 2)
-	ForeignRealm.edit_of(s, "corwyn").tribute_row = ForeignRealm.PaidRow.new(1, s.tick - 1)
+	_row_paid(1, s.tick - 1)
 	assert_eq(Msg.key_of(ForeignCourts.tribute_buys(data, s, "corwyn")), "realm.tribute.keeps_reserve")
 
 func test_a_reserve_kept_home_or_past_its_day_is_promised_nothing() -> void:

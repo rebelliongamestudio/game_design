@@ -1,0 +1,18 @@
+type,glyph,layer,notes
+brigands,crossed_swords,sheet,"how a mark of data/army/war_marks.csv is drawn; `layer` sheet = inked with the ink, fine = fine print"
+pirates,galley,sheet,
+mines,pick,sheet,
+battlefields,pennon,sheet,
+lighthouses,tower_light,sheet,
+inns,tankard,fine,
+ruins,broken_column,fine,
+encounters,dot,fine,
+hot-springs,dot,fine,
+water-sources,dot,fine,
+sacred-forests,dot,fine,
+sacred-pineries,dot,fine,
+statues,dot,fine,
+necropolises,dot,fine,
+caves,dot,fine,
+waterfalls,dot,fine,
+fairs,dot,fine,

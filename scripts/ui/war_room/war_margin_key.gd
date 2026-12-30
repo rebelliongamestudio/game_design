@@ -188,7 +188,8 @@ func _draw_mark(key: String, r: Rect2, ink: Color) -> void:
 	var dash := LookTables.number("war_key_dash_px")
 	if key.begins_with("mark_"):   # the map's marks, a hazard in rubric
 		var type := key.trim_prefix("mark_")
-		WarMarkGlyph.draw(self, _repo.war_marks[type].glyph if _repo.war_marks.has(type) else "dot", r.get_center(), r.size.y * 0.9,
+		var look: MarkLook = LookTables.all().war_mark_looks.get(type)
+		WarMarkGlyph.draw(self, look.glyph if look != null else "dot", r.get_center(), r.size.y * 0.9,
 			pal.get("hazard_ink", pal["rubric"]) if _repo.war_mark_hazards.has(type) else ink)
 		return
 	if key.begins_with("works_"):   # a works' glyph by family

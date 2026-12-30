@@ -78,7 +78,9 @@ func test_a_hostile_regiment_on_the_road_cuts_it() -> void:
 	assert_eq(String(cut["by"]), foe_reg.kingdom_code)
 
 func test_the_lines_survive_the_save() -> void:
-	s.supply_lines["x"] = SupplyLine.new("t", 1000, SupplyLines.FLOWING)
+	var line := SupplyLines.new_record("t", 1000, 0)
+	line.state = SupplyLines.FLOWING
+	s.supply_lines["x"] = line
 	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	assert_eq(String(SupplyLines.line(back, "x").state), SupplyLines.FLOWING)
 

@@ -9,7 +9,7 @@ const KingPlay := preload("res://tools/balance/king_play.gd")
 
 ## The Duke's party takes up arms today with the lords of REBELS in it, whatever the story has made of it.
 ## `nudge` moves its host as it moves the invader's (KingPlay.nudge). Who stands on which side that day:
-## {rebels, crown: men fit to fight, invaders: host -> its men}; {} where nobody rose.
+## {rebels, crown: men fit to fight, invaders: host -> its men, lost: see `lost`}; {} where nobody rose.
 static func rise(repo: DataRepository, state: GameState, nudge: int) -> Dictionary:
 	if state.revolt != null:
 		return {}
@@ -29,7 +29,17 @@ static func rise(repo: DataRepository, state: GameState, nudge: int) -> Dictiona
 		if host != state.revolt.host:
 			invaders[host] = __fit(repo, state, ArmySystem.live_regiments(repo, state, host))
 	return {"rebels": __fit(repo, state, ArmySystem.live_regiments(repo, state, state.revolt.host)),
-		"crown": __fit(repo, state, state.regiments.keys()), "invaders": invaders}
+		"crown": __fit(repo, state, state.regiments.keys()), "invaders": invaders, "lost": lost(repo, state)}
+
+
+## The crown's towns a foe holds today and the crown's gold: {day, gold, towns: town -> its garrison's fit men}.
+static func lost(repo: DataRepository, state: GameState) -> Dictionary:
+	var player := repo.resolve_realm("player_realm")
+	var towns := {}
+	for town: String in state.occupations:
+		if state.occupations[town].from == player:
+			towns[town] = SiegeSystem.garrison_fit(repo, state, town)
+	return {"day": state.absolute_day(), "gold": int(state.metrics["treasury"]), "towns": towns}
 
 
 ## The reign's revolt, whoever began it: {day, seat, houses: in arms still, verdict ("" while it is fought), why: the code of

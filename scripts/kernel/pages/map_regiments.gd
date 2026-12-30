@@ -44,9 +44,7 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 			var n := r.men(unit)
 			if n <= 0 or arms < 2:
 				continue
-			var icon_row: ResourceName = repo.resource_icons.get(unit)
-			var unit_label: Variant = icon_row.named() if icon_row != null else unit.capitalize()
-			card.stats.append(FactCard.Stat.new(unit, Msg.grouped(n), Msg.make("card.tip.named", {"name": unit_label, "value": Msg.grouped(n)})))
+			card.stats.append(FactCard.Stat.new(unit, Msg.grouped(n), Msg.make("card.tip.named", {"name": Arm.name_of(repo, unit), "value": Msg.grouped(n)})))
 	else:
 		card.stats.append(FactCard.Stat.new("army_total", total_text, Msg.make("card.tip.headcount", {"value": total_text}), "headcount"))
 	# Only a viewer who knows the regiment "full" reads its state (a foe's

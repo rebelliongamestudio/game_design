@@ -22856,9 +22856,6 @@ msgstr "国王胜了。起兵的土地重归王室，叛军余部各自归营。
 msgid "letter.text.wall_stands"
 msgstr "最后一块石头砌上了，城门也装好了。从今往后，谁想拿下{town}，就得带上云梯或火炮。"
 
-msgid "letter.the_field"
-msgstr "战场"
-
 msgid "letter.title.attack_ended"
 msgstr "追击结束 — {regiment}"
 

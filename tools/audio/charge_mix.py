@@ -3,8 +3,7 @@
     python3 tools/audio/charge_mix.py GALLOP_WAV SOUNDZA_DIR ROAR_WAV OUT_DIR
 
 The gallop is one horse's seamless loop laid over itself at `HORSES` turns of its own circle, so it still loops. A
-rumble below `RUMBLE_HZ`, which no small speaker gives back, is taken out of everything, and the hoofs' strike above
-`STRIKE_HZ` is lifted. A man ridden down (`TRAMPLES`) is a deep blow with a body's fall and armour
+rumble below `RUMBLE_HZ`, which no small speaker gives back, is taken out of everything. A man ridden down (`TRAMPLES`) is a deep blow with a body's fall and armour
 after it; every layer's own attack stands `at` seconds in. Mono 44.1 kHz 16-bit. Deterministic.
 """
 import argparse
@@ -16,10 +15,12 @@ from scipy.signal import butter, sosfilt
 
 from hit_mix import fitted, from_attack
 from march_loop import SR, read
+from unit_cuts import loudness
 
 HORSES = [(0.0, 0.0), (0.137, -2.0), (0.291, -3.0), (0.434, -2.5), (0.618, -4.0), (0.773, -3.0), (0.905, -4.5)]  # turn, dB
-RUMBLE_HZ, STRIKE_HZ, STRIKE_DB = 60, 350, 14.0
-LOOP_PEAK_DB, DRIVE = -1.5, 1.8  # a soft knee: the crashes are dense, never clipped
+RUMBLE_HZ = 60
+LOOP_LUFS = -18.3  # by loudness, not by peak, so another recording of the gallop sounds as strong
+DRIVE = 1.8  # a soft knee: the crashes are dense, never clipped
 SECONDS, FADE, PEAK_DB = 0.9, 0.35, -4.0
 H, M = "hits_impacts/", "swords_melee/"
 # cut -> [(layer, at s, speed, dB)]
@@ -42,9 +43,9 @@ def main() -> None:
     one = read(a.gallop)
     herd = sum(np.roll(one, int(turn * len(one))) * 10 ** (db / 20) for turn, db in HORSES)
     twice = np.tile(herd, 2)  # filtered over two rounds, the second kept: no onset at the seam
-    strike = sosfilt(butter(1, STRIKE_HZ, "highpass", fs=SR, output="sos"), twice)
-    loop = __clear(twice + strike * 10 ** (STRIKE_DB / 20))[len(herd) :]
-    __save(a.out, "charge_gallop", np.tanh(loop / np.abs(loop).max() * DRIVE), LOOP_PEAK_DB)
+    loop = __clear(twice)[len(herd) :]
+    loop = np.array(loudness(np.tanh(loop / np.abs(loop).max() * DRIVE), LOOP_LUFS))
+    __save(a.out, "charge_gallop", loop, 20 * np.log10(np.abs(loop).max()))
     n, fade = int(SECONDS * SR), int(FADE * SR)
     for number, layers in TRAMPLES.items():
         mix = np.zeros(n)

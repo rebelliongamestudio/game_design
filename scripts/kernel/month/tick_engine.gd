@@ -186,6 +186,7 @@ func __run_phases(state: GameState, parts: int) -> Day:
 
 ## The day is over: what it leaves to tell, and the regiments that must be divided.
 func __end_day(state: GameState, ended: int, report: TickReport) -> Day:
+	battles_over = OutsideNews.battles_over(state)
 	var over := state.day_resolution
 	state.day_resolution = null
 	var organization := MilitaryReorganization.reconcile(data, state)
@@ -258,7 +259,7 @@ func __restore_day(journal: DayJournal) -> void:
 	day_couriers = journal.couriers.duplicate(true)
 	day_battles = BattleNews.copy_of(journal.battles)
 	day_siege = WarNews.copies_of(journal.sieges)
-	day_raid = journal.raids.duplicate(true)
+	day_raid = WarNews.copies_of(journal.raids)
 	day_supply = journal.supply.duplicate(true)
 	day_conduct = journal.conduct.duplicate(true)
 	day_ai = HostNews.copy_of(journal.host_events)
@@ -326,19 +327,19 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			day_siege = HostSieges.settle_day(data, state, day_battles)
 			DayResolution.edit_of(state).journal.sieges = WarNews.copies_of(day_siege)
 		"RAIDS":
-			var raids := RaidSystem.settle_day(data, state, day_battles)
+			var raids := RaidSystem.settle_day(data, state)
 			DayResolution.edit_of(state).journal.raids = raids
-			day_raid = raids.duplicate(true)
+			day_raid = WarNews.copies_of(raids)
 			day_ai.append_array(HostNews.among(day_siege))
-			day_ai.append_array(HostNews.of_rows(day_raid.filter(func(e: Dictionary) -> bool: return e.has("type"))))
+			day_ai.append_array(HostNews.among(day_raid))
 			__keep_host_events(state)
 			# a raiding host that has left the crown's land leaves its beat
-			WarBeats.settle_day(data, state, day_battles)
+			WarBeats.settle_day(data, state)
 		"CAMPS_AND_SIGHTING":
 			CampSystem.finish_day(data, state, state.absolute_day())
 			ArmyTraining.camp_day(data, state)
 			Sight.update(data, state)
-			TownMilitia.send_back(data, state)
+			TownMilitia.send_back(data, state, state.sight.sightings)
 			for said in CampBurning.day_step(data, state):
 				DayResolution.edit_of(state).journal.attacks_ended.append(said)
 				MissiveLog.add(data, state, OrderLetters.camp_burning(data, state, said))
@@ -381,7 +382,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				MissiveLog.add(data, state, host_news)
 			CapitalLetters.route(data, state, day_siege)
 			var sieges := SiegeSystem.news(day_siege).filter(func(e: SiegeNews) -> bool: return not CapitalLetters.tells(data, e))
-			BattleLetters.route(data, state, day_battles + SiegeSystem.battles_called_off(day_siege), sieges, RaidSystem.news(day_raid))
+			BattleLetters.route(data, state, day_battles + LettersNews.battles_called_off(state), sieges, RaidSystem.news(day_raid))
 			SiegeLetters.route(data, state, day_siege)
 			TownLetters.route(data, state, day_siege)
 			ArmyLetters.file(data, state, day_supply + day_conduct)
@@ -582,6 +583,9 @@ var day_conduct: Array = []
 ## battle report.
 var day_battles: Array[BattleNews] = []
 
+## The battles that ended in the last day, for whoever is told outside the kernel (OutsideNews). Never saved.
+var battles_over: Array[BattleNews] = []
+
 ## The sieges' events of the last day (HostSieges.settle_day), the quiet
 ## siege_day included; the battle letter carries SiegeSystem.news of them.
 var day_siege: Array[WarNews] = []
@@ -589,7 +593,7 @@ var day_siege: Array[WarNews] = []
 ## The raids' events of the last day (RaidSystem.settle_day: raid_spoils,
 ## raid_begin, the quiet raid_day, host_mode); the battle letter carries
 ## RaidSystem.news of them.
-var day_raid: Array = []
+var day_raid: Array[WarNews] = []
 
 ## The hosts' events of the last day (EnemyAi.step_day then think_day:
 ## host_advance, host_mode), for the host-news letter.

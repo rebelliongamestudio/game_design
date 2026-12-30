@@ -14,4 +14,8 @@ static func open() -> void:
 
 
 static func table() -> NewsTable:
-	return NewsTable.new([], {})
+	const ON_TURN := NewsTable.ON_TURN
+	return NewsTable.new([RaidListener, StoryNews, LettersNews, OutsideNews], {
+		UnitLeft: {RaidListener: ON_TURN, StoryNews: ON_TURN},
+		BattleOver: {StoryNews: ON_TURN, LettersNews: ON_TURN, OutsideNews: ON_TURN},
+	})

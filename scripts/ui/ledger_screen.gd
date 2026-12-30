@@ -111,7 +111,7 @@ func open() -> void:
 		_bound = true
 		# The shipped ontology validates (tests/kernel/pages/test_ledger_schema.gd);
 		# a hand edit that breaks it says so once, here, not as a silent gap.
-		for err: String in Ledger.validate(session.kernel.data):
+		for err: String in Ledger.validate(session.kernel.data) + LedgerLens.misnamed(session.kernel.data):
 			push_error("LEDGER data: " + err)
 		_view.bind(session.kernel.data)
 		_build_lenses()
@@ -400,7 +400,7 @@ func _place_search_list() -> void:
 
 ## One flat tab per data/screens/ledger/ledger_lenses.csv row, so a new lens needs no scene edit.
 func _build_lenses() -> void:
-	for row in session.kernel.data.ledger_lenses:
+	for row in LookTables.all().ledger_lenses:
 		var b := Button.new()
 		var lens_id := row.lens
 		b.name = "Lens_" + lens_id
@@ -430,7 +430,7 @@ func reword() -> void:
 
 
 func __word_lenses() -> void:
-	for row in session.kernel.data.ledger_lenses:
+	for row in LookTables.all().ledger_lenses:
 		(%Lenses.get_node("Lens_" + row.lens) as Button).text = Words.text(session.kernel.names, row.named())
 
 

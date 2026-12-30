@@ -6,7 +6,7 @@ extends SceneTree
 ##
 ##   Godot --headless --path . -s tools/balance/kings.gd -- [--kings quiet,steward] [--seeds 1,2,3,4,5]
 ##         [--months 36] [--out FILE] [--without ACTION,ACTION] [--only ACTION] [--bal key=value,key=value] [--answers MONTHS [--from 1]]
-##         [--nudges 0,1,2,3] [--rising MONTH] [--learn bombard,knights_oath] [--policy cheapest] [--drill MONTHS] [--heeds] [--tax N]
+##         [--nudges 0,1,2,3] [--rising MONTH] [--learn bombard,knights_oath] [--policy cheapest] [--drill MONTHS] [--heeds] [--tax N] [--idle MONTH]
 ##
 ## `--nudges` plays each reign once for each number: 0 as it is, any other with the enemy's main host moved by a few
 ## hundred metres as it gathers in its camp (KingPlay.nudge). One reign a seed cannot tell a rule from luck.
@@ -17,6 +17,7 @@ extends SceneTree
 ## `--policy` has the kings answer the events by that policy of chapter0_policies.gd in place of their own: a king who
 ## fights, but whose answers let the story's own revolt come, is `--kings captain --policy cheapest`.
 ## `--drill 4` has each king drill the army on top of his other habits, every so many months.
+## `--idle 28` has each king give no order before that month.
 ## `--tax 7` has each king decree that rate on his first day.
 ## `--heeds` has each king heed what he is told of his capital (king_capital.gd): the line's `capital` says whom he sent.
 ## `--answers 3` plays every event's answers too, each from the same save and three months on, and writes a line an
@@ -67,6 +68,7 @@ func _initialize() -> void:
 	reign.drill_every = int(__arg("--drill", "0"))
 	reign.tax = int(__arg("--tax", "0"))
 	reign.heeds = "--heeds" in OS.get_cmdline_user_args()
+	reign.idle = int(__arg("--idle", "0"))
 	var failed := false
 	for seed_value in __arg("--seeds", "1,2,3,4,5").split(",", false):
 		for king in kings:

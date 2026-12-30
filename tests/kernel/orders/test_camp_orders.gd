@@ -157,7 +157,7 @@ func test_one_regiment_drills_at_its_own_price_and_no_unrest_comes_of_it() -> vo
 	var before: int = s.regiments[code].training
 	var others: int = s.regiments[other].training
 	var unrest := float(s.metrics["unrest"])
-	var price := CampOrders.drill_price(data, s, code)
+	var price := CampDrillOrder.price_of(data, s, code)
 	var men := ArmySystem.fit_count(data, s, code)
 	assert_almost_eq(float(price), men * data.bal("drill_gold_per_1000") / 1000.0, 10.0)
 	var gold := float(s.metrics["treasury"])

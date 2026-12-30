@@ -16,13 +16,13 @@ func refusal(fee: float) -> Dictionary:
 		return Msg.make("order.refused.no_candidate", {"seat": seat})
 	if (state.characters[who] as Character).opinion < int(data.bal("recruit_min_opinion")):
 		return Msg.make("order.refused.will_not_serve", {"character": who})
-	return short_of(fee + price())
+	return short_of(fee + __asked())
 
 
 func carry_out() -> void:
 	var seat := String(params["seat"])
 	var who := String(params["candidate"])
-	pay("treasury", -price(), Msg.make("outcome.council.price", {"character": who}))
+	pay("treasury", -__asked(), Msg.make("outcome.council.price", {"character": who}))
 	var passed_over := CouncilSeats.open_rows(data, state, seat).filter(func(row: SeatCandidate) -> bool: return row.candidate != who)
 	CouncilSeats.put(state, seat, who)
 	effects.append(Effect.Deed.new("seated", seat, who, Msg.make("outcome.council.seated", {"character": who, "seat": seat})))
@@ -32,8 +32,8 @@ func carry_out() -> void:
 			Msg.make("opinion.reason.seat_went_to", {"seat": seat, "character": who})))
 
 
-## What the candidate asks for their service, beside the order's own cost.
-func price() -> int:
+## The gold the candidate asks for their service, beside the order's fee.
+func __asked() -> int:
 	for row in data.candidates:
 		if row.candidate == params["candidate"] and row.seat == params["seat"]:
 			return row.gold

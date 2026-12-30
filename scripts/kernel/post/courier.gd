@@ -10,8 +10,6 @@ extends StateRecord
 const TO_KING := "king"
 const TO_REALM := "realm:"
 
-const ALWAYS: Array[String] = ["id", "kind", "x_m", "y_m", "path", "target", "orders", "issued",
-	"aim_x_m", "aim_y_m", "days", "day_m", "slow_spell"]
 ## Keys of older saves that nothing reads.
 const __RETIRED: Array[String] = ["order", "tracking_king", "delivery_targets", "recipient_queue"]
 
@@ -40,10 +38,6 @@ func _init(p_id := 0, p_kind := "", p_target := "", from := Vector2i.ZERO, to :=
 	stand(from)
 	aim_at(to)
 	issued = day
-
-
-func _always() -> Array[String]:
-	return ALWAYS
 
 
 static func from_dict(row: Dictionary) -> Courier:

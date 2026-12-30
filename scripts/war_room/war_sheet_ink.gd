@@ -164,7 +164,7 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 	for t: String in repo.war_mark_hazards:
 		reach_px = maxf(reach_px, repo.war_mark_hazards[t].reach_km / per_px)
 	var reach_keep := keep.grow(reach_px)
-	for m: Dictionary in WarMarks.inked(repo, "sheet"):
+	for m: Dictionary in MarkLook.inked(repo, "sheet"):
 		var at: Vector2 = m["at"]
 		if not reach_keep.has_point(at):
 			continue

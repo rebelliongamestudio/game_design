@@ -7,15 +7,9 @@ extends StateRecord
 ## holds one per loss, and its `host` too, so a loss costs the crown once. StateRecords
 ## (docs/architecture/KERNEL_INTERNALS.md §4), made once and never written.
 
-const ALWAYS: Array[String] = ["town", "day"]
-
 var town := ""
 ## Absolute day.
 var day := 0
-
-
-func _always() -> Array[String]:
-	return ALWAYS
 
 
 static func make(town_code: String, on_day: int) -> TownTake:
@@ -40,6 +34,7 @@ func clone() -> TownTake:
 
 
 ## A town of the crown's lost: the take's town and day, and the host that took it.
+## A list names its saved fields (`_always`): the host stands between the two it has from TownTake.
 class Loss:
 	extends TownTake
 	const SAVED: Array[String] = ["town", "host", "day"]

@@ -251,7 +251,7 @@ static func recruit(repo: DataRepository, state: GameState, request: Request) ->
 	var id := request.request_id
 	var family := (state.characters[request.commander_id] as Character).family_name
 	var recruits: Array[MilitaryCohort] = []
-	for kind: String in People.ALWAYS:
+	for kind: String in ["commoners", "noble_troops", "commander"]:
 		var count: int = offer.composition.get(kind)
 		if count == 0:
 			continue

@@ -201,7 +201,7 @@ func test_a_foe_at_hand_is_a_contact_letter_in_the_truth_column() -> void:
 	assert_eq(ls.size(), 1)
 	assert_eq(ls[0].column, "truth")
 	assert_eq(_letters("scout").size(), 0, "not also a scout letter")
-	var entry := s.scout_log[foe]
+	var entry := s.sight.scout_log[foe]
 	assert_eq(entry.contact, s.absolute_day())
 	assert_eq(entry.scout, s.absolute_day())
 	_next_day()
@@ -213,10 +213,10 @@ func test_a_foe_without_men_is_dropped_from_the_log() -> void:
 	Play.place(repo, s, horse, far, ArmySystem.ORDER_GARRISON)
 	_put_foe(far + Vector2i(3000, 0))
 	Sight.scout_day(repo, s)
-	assert_true(s.scout_log.has(foe))
+	assert_true(s.sight.scout_log.has(foe))
 	assert_true(People.move(repo, s, foe, "fit", "dead", ArmySystem.fit_count(repo, s, foe), "scouted_unit_destroyed").is_ok())
 	Sight.scout_day(repo, s)
-	assert_false(s.scout_log.has(foe))
+	assert_false(s.sight.scout_log.has(foe))
 
 
 func test_scouting_draws_no_random_number_and_the_log_saves() -> void:
@@ -225,12 +225,12 @@ func test_scouting_draws_no_random_number_and_the_log_saves() -> void:
 	var before := JSON.stringify(s.rng.to_dict())
 	Sight.scout_day(repo, s)
 	assert_eq(JSON.stringify(s.rng.to_dict()), before, "no draw")
-	assert_true(s.scout_log.has(foe))
+	assert_true(s.sight.scout_log.has(foe))
 	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
-	assert_eq(StateRecord.save_table(back.scout_log), StateRecord.save_table(s.scout_log), "the log is saved")
+	assert_eq(StateRecord.save_table(back.sight.scout_log), StateRecord.save_table(s.sight.scout_log), "the log is saved")
 	var old := s.to_dict()
 	old.erase("scout_log")
-	assert_eq(GameState.from_dict(old).scout_log, {}, "an old save has none")
+	assert_eq(GameState.from_dict(old).sight.scout_log, {}, "an old save has none")
 
 
 func test_the_contact_letter_comes_before_the_battle_it_leads_to() -> void:

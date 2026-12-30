@@ -5,6 +5,7 @@
 [resource]
 shader = ExtResource("1_sward")
 shader_parameter/tall = 4.5
+shader_parameter/grass_tall = 3.2
 shader_parameter/row_m = 2.6
 shader_parameter/root_dark = 0.6
 shader_parameter/tip_light = 1.0

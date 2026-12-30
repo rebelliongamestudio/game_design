@@ -4,16 +4,6 @@ extends RefCounted
 ## rates and the orders they offer, each a code or a message the panel words.
 ## Read only.
 
-## The tag a good is shown under: the first of its tags that has a glyph row
-## (tag_<name> in resource_icons.csv), else "".
-static func good_tag(repo: DataRepository, good_code: String) -> String:
-	if not repo.goods.has(good_code):
-		return ""
-	for t in repo.goods[good_code].tags:
-		if repo.resource_icons.has("tag_" + t):
-			return "tag_" + t
-	return ""
-
 ## Goods produced by these burgs, summed by good, largest first.
 static func production_of(repo: DataRepository, burg_codes: Array) -> Array[FactCard.Good]:
 	var units: Dictionary = {}
@@ -31,7 +21,6 @@ static func production_of(repo: DataRepository, burg_codes: Array) -> Array[Fact
 		made.good = g
 		made.label = GoodKind.label_of(repo, g)
 		made.units = float(units[g])
-		made.tag = good_tag(repo, g)
 		out.append(made)
 	out.sort_custom(__most_first)
 	return out
@@ -608,7 +597,6 @@ static func production_rates(repo: DataRepository, line: Dictionary) -> Array[Fa
 		made.good = good
 		made.label = GoodKind.label_of(repo, good)
 		made.units = float(n)
-		made.tag = good_tag(repo, good)
 		made.gold = n * ge.price_gold
 		made.pool = ge.pool
 		out.append(made)

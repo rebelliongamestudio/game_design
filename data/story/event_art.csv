@@ -102,16 +102,16 @@ c0_39s,V-72,painted_final,0.26,A Letter from the North
 c0_23,V-73,painted_final,0.07,The Formal Petition
 c0_23c,V-73,painted_final,0.07,The Formal Petition
 c0_23p,V-73,painted_final,0.07,The Formal Petition
-c0_24,V-74,,,Open Obstruction (not rendered yet)
-c0_24w,V-74,,,Open Obstruction (not rendered yet)
-c0_27,V-75,,,The Queen's Counting-House (not rendered yet)
-c0_27w,V-75,,,The Queen's Counting-House (not rendered yet)
-c0_27k,V-75,,,The Queen's Counting-House (the variants share one picture; not rendered yet)
-c0_32,V-76,,,The Conspiracy (not rendered yet)
-c0_32g,V-76,,,The Conspiracy (not rendered yet)
-c0_32c,V-76,,,The Conspiracy (not rendered yet)
-c0_32cg,V-76,,,The Conspiracy (not rendered yet)
-c0_32q,V-76,,,The Conspiracy (not rendered yet)
+c0_24,V-74,painted_final,0.1,Open Obstruction
+c0_24w,V-74,painted_final,0.1,Open Obstruction
+c0_27,V-75,painted_final,0.23,The Queen's Counting-House
+c0_27w,V-75,painted_final,0.23,The Queen's Counting-House
+c0_27k,V-75,painted_final,0.23,The Queen's Counting-House (the variants share one picture)
+c0_32,V-76,painted_final,0.31,The Conspiracy
+c0_32g,V-76,painted_final,0.31,The Conspiracy
+c0_32c,V-76,painted_final,0.31,The Conspiracy
+c0_32cg,V-76,painted_final,0.31,The Conspiracy
+c0_32q,V-76,painted_final,0.31,The Conspiracy
 c0_32s,V-90,,,Two Sets of Shoes (not rendered yet)
 c0_33,V-81,,,Cousins (not rendered yet)
 c0_33s,V-81,,,Cousins (not rendered yet)

@@ -8,24 +8,15 @@ const DISBELIEVED := "disbelieved"
 const KEPT := "kept"  ## it was true
 const CAUGHT := "caught"
 
-const ALWAYS: Array[String] = ["claimant", "listener", "belief", "tick", "status", "fact_code"]
-const FLAT: Array[String] = ["said"]
 
 var claimant := ""
 var listener := ""
-var said := Statement.new()
 var belief := 0.0  ## 0..100
 var tick := 0
 var status := OPEN
 var fact_code := ""  ## the fact it became for the listener; "" for one not believed
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _flat() -> Array[String]:
-	return FLAT
+@export_group(FLAT_PARTS)
+var said := Statement.new()
 
 
 func _new_part(_field: String) -> StateRecord:
@@ -59,7 +50,6 @@ class Reckoning:
 	var claim: Claim
 	var trust_delta := 0.0  ## what the listener's trust in the claimant moved by
 	var betrayal := ""  ## the fact a caught lie became, by its code; "" for a claim kept
-
 
 	func to_dict() -> Dictionary:
 		return {"claim": claim.to_dict(), "status": claim.status, "trust_delta": trust_delta, "betrayal_fact": betrayal}

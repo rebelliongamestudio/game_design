@@ -4,7 +4,6 @@ extends StateRecord
 ## GameState.hazards by its id, kept after it has ended (Hazards seeds, lays and settles them). A
 ## StateRecord (docs/architecture/KERNEL_INTERNALS.md §4).
 
-const ALWAYS: Array[String] = ["kind", "label", "cells", "start", "end", "source"]
 
 var kind := ""  ## a row of data/army/hazard_kinds.csv
 ## The message of the name: the map pack's mirrored cell (map.hazard.*) or, of one the kernel
@@ -15,10 +14,6 @@ var cells: Array[int] = []
 var start := 0  ## the first month it holds
 var end := -1  ## the month it is over by; -1 for one with no end of itself
 var source := ""  ## "pack", "event", or what laid it
-
-
-func _always() -> Array[String]:
-	return ALWAYS
 
 
 ## Whether it holds this month.

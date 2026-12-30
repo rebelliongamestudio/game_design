@@ -67,7 +67,7 @@ func fill_grid(stats: Array[FactCard.Stat]) -> void:
 ## for it (ui_manor_card_rows).
 func as_rows() -> bool:
 	return LookTables.number("ui_manor_card_rows") > 0.0 \
-		and not host.session.kernel.data.manor_card_sections.is_empty()
+		and not LookTables.all().manor_card_sections.is_empty()
 
 
 ## The manor's facts as NAMED rows in the sections of
@@ -79,7 +79,7 @@ func fill_rows(stats: Array[FactCard.Stat], rates: Array[FactCard.Output]) -> vo
 	grid_node.columns = 1
 	# Rows sit tighter than the icon grid: more of the card above the fold.
 	grid_node.add_theme_constant_override("v_separation", 1)
-	var sections := host.session.kernel.data.manor_card_sections
+	var sections := LookTables.all().manor_card_sections
 	var placed := {}
 	var by_section: Array = []
 	for sec in sections:
@@ -210,12 +210,12 @@ func fill_rates(rates: Array[FactCard.Output], into: VBoxContainer = null, heade
 			pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			pic.custom_minimum_size = Vector2(ICON_PX, ICON_PX) - (Vector2(2, 2) if per_month else Vector2.ZERO)
 			if coloured == null:
-				pic.modulate = ManorBadges.tag_color(r.tag)
+				pic.modulate = ManorBadges.tag_color(GoodKind.tag_of(host.session.kernel.data, good))
 			pic.mouse_filter = Control.MOUSE_FILTER_PASS
 			pic.tooltip_text = tip
 			row.add_child(pic)
 		else:
-			var glyph := ResourceIcon.create("tag_" + r.tag)
+			var glyph := ResourceIcon.create(ResourceIcon.of_good(host.session.kernel.data, good))
 			glyph.custom_minimum_size = Vector2(ICON_PX, ICON_PX)
 			row.add_child(glyph)
 		var name_l := Label.new()

@@ -46,15 +46,14 @@ static func place(repo: DataRepository, manors: Array, with_label: bool) -> Arra
 				_textures[path] = UiPalette.load_art(path)
 			tex = _textures[path]
 		var tag := GoodKind.tag_of(repo, m.good)
-		# Not every good has a drawing yet (goods_marks.tres); those wear
-		# their category's glyph from data/screens/ui/resource_icons.csv instead.
-		var glyph := "tag_" + tag if repo.resource_icons.has("tag_" + tag) else ""
 		m.text = text
 		m.badge = badge
 		m.has_label = with_label
 		m.label = label
 		m.texture = tex
-		m.glyph = glyph
+		# Not every good has a drawing yet (goods_marks.tres); those wear
+		# their category's glyph from data/screens/ui/resource_icons.csv instead.
+		m.glyph = ResourceIcon.of_good(repo, m.good)
 		m.rect = whole
 		m.ring = tag_color(tag)
 		out.append(m)

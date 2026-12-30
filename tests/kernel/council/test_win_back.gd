@@ -19,7 +19,7 @@ func before_each() -> void:
 	s.council_phase_kept = CouncilPhase.GUIDED
 	s.metrics["treasury"] = 60000.0
 	sys = ActionSystem.new(data)
-	s.sightings.clear()
+	s.sight.sightings.clear()
 	town = __town(0)
 	__lose(town)
 

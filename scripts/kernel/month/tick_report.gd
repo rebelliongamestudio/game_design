@@ -4,9 +4,6 @@ extends StateRecord
 ## council's matters until the next one closes (GameState.month_report, null before a
 ## month closes). The month turn fills it; once closed it is not written.
 
-const ALWAYS: Array[String] = ["tick", "season", "year", "metric_deltas", "purses", "relationship_deltas",
-	"concerns", "outcomes", "promise_events", "status"]
-const SOMETIMES: Array[String] = ["event", "finished_works", "pending_decision"]
 ## The month's lines that are the crown's income, by metric: for the treasury the dues less
 ## what an empty seat loses of them and the ministers' salaries, and the tolls; for the stores its
 ## share less the court's ration.
@@ -23,16 +20,18 @@ var metric_deltas: Array[Change.OfMetric] = []
 ## What each purse gained and paid in the month that closed, day by day: purse -> its lines (Purses).
 var purses: Dictionary[String, PurseMonth] = {}
 var relationship_deltas: Array[Change.OfRelationship] = []
-var claim_resolutions: Array[Claim.Reckoning] = []
 var concerns: Array = []
-var suggestions: Array = []
 var outcomes: Array[OrderOutcome] = []
 var promise_events: Array[RoyalPromise] = []
+var status: String = "complete"
+@export_group(UNLESS_AT_REST)
 var event: PendingEvent = null   ## the event the month opened, null for none
 ## Works finished on the day that closed the month: [{cell, building}].
 var finished_works: Array = []
-var status: String = "complete"
 var pending_decision: Dictionary = {}
+@export_group(SAVED_BY_HAND)
+var suggestions: Array = []
+var claim_resolutions: Array[Claim.Reckoning] = []
 
 
 ## What the month that closed brought the crown, from its own lines (INCOME): the treasury's
@@ -44,18 +43,6 @@ func income(metric: String) -> int:
 		if line.metric == metric and Msg.key_of(line.reason) in INCOME[metric]:
 			sum += int(line.delta)
 	return sum
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
-
-
-func _by_hand() -> Array[String]:
-	return BY_HAND
 
 
 func _new_part(_field: String) -> StateRecord:

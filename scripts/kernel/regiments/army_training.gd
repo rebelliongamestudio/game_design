@@ -53,11 +53,6 @@ static func __price(repo: DataRepository, state: GameState, codes: Array[String]
 	return (milli + 9999) / 10000 * 10
 
 
-## Why there can be no drill today, or Msg.ok(): nobody would learn by it.
-static func refusal(repo: DataRepository, state: GameState) -> Dictionary:
-	return Msg.make("order.refused.nobody_to_drill") if pupils(repo, state).is_empty() else Msg.ok()
-
-
 ## One drill: each pupil gains drill_training, up to drill_training_most.
 static func drill(repo: DataRepository, state: GameState, why: Variant) -> Change.OfMetric:
 	return __drill(repo, state, pupils(repo, state), why)

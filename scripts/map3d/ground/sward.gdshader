@@ -23,7 +23,8 @@ uniform float to_m = 300.0;
 uniform float to_band = 0.2;  // the share of to_m it shrinks over
 
 group_uniforms look;
-uniform float tall = 4.5;          // a blade of height 1 (metres)
+uniform float tall = 4.5;          // a stalk of corn of height 1 (metres)
+uniform float grass_tall = 3.2;    // and a blade of grass
 uniform float row_m = 2.6;         // between two rows of corn
 uniform float root_dark = 0.6;
 uniform float tip_light = 1.0;
@@ -75,7 +76,9 @@ void vertex() {
 	vec2 p = corner + stand.xy;
 	float y = MODEL_MATRIX[3].y + stand.z;
 	float far = distance(vec3(p.x, y, p.y), CAMERA_POSITION_WORLD);
-	float blade = stand.w * tall * (1.0 - smoothstep(to_m * (1.0 - to_band), to_m, far))
+	vec4 tone = texelFetch(d1, at, 0);
+	float corn = tone.a;
+	float blade = stand.w * mix(grass_tall, tall, corn) * (1.0 - smoothstep(to_m * (1.0 - to_band), to_m, far))
 		* (from_m > 0.0 ? smoothstep(from_m * 0.8, from_m, far) : 1.0);
 	vec4 wx = vec4(0.0);  // wet, mud, snow, overcast
 	float scorch = 0.0;  // what is left of the fire on land laid waste
@@ -90,13 +93,11 @@ void vertex() {
 		}
 	}
 	if (blade > 0.05) {
-		vec4 tone = texelFetch(d1, at, 0);
 		vec4 ground = texelFetch(d2, at, 0);
 		vec2 along_row = texelFetch(d3, at, 0).xy;
 		vec2 across_row = vec2(-along_row.y, along_row.x);
 		vec3 n = vec3(ground.x, sqrt(max(1.0 - dot(ground.xy, ground.xy), 0.0)), ground.y);
 		vec3 col = tone.rgb;
-		float corn = tone.a;
 		if (scorch > 0.0) {
 			// burned where the ground under it is (Map3DGroundTint): corn to stubble, grass to its roots
 			// (the ground's picture, a fifth of the edge there, stands here at its middle)

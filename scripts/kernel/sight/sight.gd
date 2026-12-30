@@ -259,7 +259,7 @@ static func scouted(repo: DataRepository, state: GameState, in_contact: Dictiona
 ## sight is kept fresh while it lasts, so a foe in view all along is written of
 ## once, an episode. A foe in contact counts as scouted too (a scout letter is not
 ## owed after a contact one); a foe gone or with no man under arms is dropped
-## from `GameState.scout_log`. At most one
+## from `SightData.scout_log`. At most one
 ## letter of each kind a day, a fact per newly reported foe, in foe code order.
 ## No random number.
 static func scout_day(repo: DataRepository, state: GameState) -> void:
@@ -268,23 +268,23 @@ static func scout_day(repo: DataRepository, state: GameState) -> void:
 	var today := state.absolute_day()
 	var gap := int(repo.bal("scout_report_gap_days"))
 	var foes := living_foes(repo, state)
-	for unit: String in state.scout_log.keys():
+	for unit: String in state.sight.scout_log.keys():
 		if not unit in foes:
-			state.scout_log.erase(unit)
+			state.sight.forget_scouted(unit)
 	var touching := contacts(repo, state)
 	var sighted := scouted(repo, state, touching)
 	var contact_rows: Array = []
 	var scout_rows: Array = []
 	for unit: String in foes:
 		if touching.has(unit):
-			var seen_on := ScoutedOn.edit_of(state, unit)
+			var seen_on := state.sight.scouted(unit)
 			if Battle.of(state, unit) != null:
 				pass   # the battle's own letters tell of it
 			elif ScoutedOn.is_long_ago(seen_on.contact, today, gap):
 				contact_rows.append({"foe": unit, "unit": String(touching[unit])})
 			seen_on.touched(today)      # kept fresh while it lasts: one letter an episode
 		elif sighted.has(unit):
-			var seen_on := ScoutedOn.edit_of(state, unit)
+			var seen_on := state.sight.scouted(unit)
 			if ScoutedOn.is_long_ago(seen_on.scout, today, gap):
 				scout_rows.append({"foe": unit, "unit": String(sighted[unit])})
 			seen_on.sighted(today)
@@ -328,7 +328,7 @@ static func update(repo: DataRepository, state: GameState) -> void:
 
 
 static func _host_has_unit_ghost(state: GameState, host: String) -> bool:
-	for g: Sighting in state.sightings.values():
+	for g: Sighting in state.sight.sightings.values():
 		if g.kind == Sighting.KIND_UNIT and state.foes.has(g.code) and state.foes[g.code].host == host:
 			return true
 	return false
@@ -355,17 +355,17 @@ static func _gone(repo: DataRepository, state: GameState, g: Sighting) -> bool:
 
 ## Drops every ghost `_gone` says is gone.
 static func forget(repo: DataRepository, state: GameState) -> void:
-	var keys: Array = state.sightings.keys()
+	var keys: Array = state.sight.sightings.keys()
 	keys.sort()
 	for k: Variant in keys:
-		if _gone(repo, state, state.sightings[k]):
-			state.sightings.erase(k)
+		if _gone(repo, state, state.sight.sightings[k]):
+			state.sight.forget_sighting(k)
 
 
 ## A ghost as the map draws it.
 class Ghost:
 	extends RefCounted
-	var key := ""  ## its key in GameState.sightings
+	var key := ""  ## its key in SightData.sightings
 	var sign: UnitSign = null  ## of the unit it is pictured by (model_unit); null for none
 	var at := Vector2i.ZERO  ## where it was last known, whole metres
 	var age := 0  ## days
@@ -384,7 +384,7 @@ static func ghosts(repo: DataRepository, state: GameState) -> Array[Ghost]:
 ## The same for who has the `seen_foes` at hand.
 static func ghosts_beside(repo: DataRepository, state: GameState, seen_now: Array) -> Array[Ghost]:
 	var out: Array[Ghost] = []
-	if state == null or state.sightings.is_empty():
+	if state == null or state.sight.sightings.is_empty():
 		return out
 	var seen: Dictionary = {}
 	var seen_hosts: Dictionary = {}
@@ -392,10 +392,10 @@ static func ghosts_beside(repo: DataRepository, state: GameState, seen_now: Arra
 		seen[c] = true
 		if state.foes.has(c):   # what was seen is kept while a day is worked out: he may be gone since
 			seen_hosts[state.foes[c].host] = true
-	var keys: Array = state.sightings.keys()
+	var keys: Array = state.sight.sightings.keys()
 	keys.sort()
 	for k: Variant in keys:
-		var g: Sighting = state.sightings[k]
+		var g: Sighting = state.sight.sightings[k]
 		if _gone(repo, state, g) or (g.kind == Sighting.KIND_UNIT and seen.has(g.code)) \
 				or (g.kind == Sighting.KIND_HOST and seen_hosts.has(g.code)):
 			continue
@@ -455,7 +455,7 @@ static func card_line(repo: DataRepository, state: GameState, unit: String) -> V
 	if unit in seen_foes(repo, state):
 		var q := int(repo.bal("player_sight_estimate_quality"))
 		return line_of(repo, state, Sighting.unit_entry(state, unit, Sighting.SEEN, about(repo, men_of(repo, state, unit), q, 0)))
-	var g: Sighting = state.sightings.get(unit)
+	var g: Sighting = state.sight.sightings.get(unit)
 	return "" if g == null or _gone(repo, state, g) else line_of(repo, state, g)
 
 
@@ -464,7 +464,7 @@ static func card_line(repo: DataRepository, state: GameState, unit: String) -> V
 ## and the men as an estimate (or the word for none) — at the GHOST's place,
 ## never the unit's true one. null for no such ghost.
 static func ghost_card(repo: DataRepository, state: GameState, key: String) -> FactCard.Army:
-	var g: Sighting = state.sightings.get(key) if state != null else null
+	var g: Sighting = state.sight.sightings.get(key) if state != null else null
 	if g == null:
 		return null
 	var at := MapCoords.metres_to_pack(repo, Vector2i(g.x_m, g.y_m))

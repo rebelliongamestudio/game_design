@@ -1,47 +1,40 @@
 # scripts/kernel/pages/war_folio.gd
 class_name WarFolio
 extends RefCounted
-## The WAR ROOM folio's right page and drill tabs. Sections are
-## data/screens/war_room/war_folio_sections.csv rows, each with a builder here; every figure
+## What the WAR ROOM folio's right page says of a regiment, section by section; the page itself (their
+## order, headings and the arms' kit) is WarFolioPage's. Every figure
 ## is gated by Intel (exact for the crown's own, so intel's blur reaches the folio
 ## unchanged). Training shows only as its grade word. No history: nothing stores it.
 
-const BUILDERS := ["composition", "arms", "morale", "supply", "ground", "march"]
+## The keys of the sections; war_folio_sections.csv gives each its heading.
+const SECTIONS := ["composition", "arms", "morale", "supply", "ground", "march"]
 
 
-static func has_builder(key: String) -> bool:
-	return key in BUILDERS
+## A section of the page: its rows, and in that of the arms the regiment's `arms` in order; each of its rows has the
+## `arm` it is of.
+class Section:
+	extends RefCounted
+	var key := ""
+	var rows: Array = []
+	var arms: Array[String] = []
+
+	func _init(p_key: String, p_rows: Array) -> void:
+		key = p_key
+		rows = p_rows
 
 
-static func sections(repo: DataRepository, state: GameState, code: String) -> Array:
+## The sections of regiment `code`: all of SECTIONS for one the crown knows in full, its headcount alone for any other.
+static func sections(repo: DataRepository, state: GameState, code: String) -> Array[Section]:
 	var reg := Units.row(repo, code, state)
 	if reg == null:
 		return []
 	if Intel.level(repo, state, MapTarget.regiment(code)) != "full":
-		return [{"key": "composition", "label": _label_of(repo, "composition"),
-			"rows": [_row(Msg.make("war.folio.label.under_arms"), Intel.magnitude(repo, ArmySystem.headcount(repo, reg)))]}]
-	var out: Array = []
-	for section in repo.war_folio_sections:
-		var key := section.key
-		var rows: Array = []
-		match key:
-			"composition":
-				rows = _composition(repo, state, code, reg)
-			"arms":
-				rows = _arms(repo, state, code, reg)
-			"morale":
-				rows = _morale(repo, state, code, reg)
-			"supply":
-				rows = _supply(repo, state, code, reg)
-			"ground":
-				rows = _ground(repo, state, code, reg)
-			"march":
-				rows = _march(repo, state, code, reg)
-			_:
-				push_error("war_folio_sections.csv: no builder for " + key)
-				continue
-		out.append({"key": key, "label": section.named(), "rows": rows})
-	return out
+		return [Section.new("composition", [_row(Msg.make("war.folio.label.under_arms"), Intel.magnitude(repo, ArmySystem.headcount(repo, reg)))])]
+	var arms := Section.new("arms", _arms(repo, state, code))
+	arms.arms.assign(arms_of(repo, state, code).map(func(a: Dictionary) -> String: return a["arm"]))
+	return [Section.new("composition", _composition(repo, state, code, reg)), arms, Section.new("morale", _morale(repo, state, code, reg)),
+		Section.new("supply", _supply(repo, state, code, reg)), Section.new("ground", _ground(repo, state, code, reg)),
+		Section.new("march", _march(repo, state, code, reg))]
 
 
 ## The DOCKED folio's single page (the book shrinks to the
@@ -64,7 +57,7 @@ static func brief(repo: DataRepository, state: GameState, code: String) -> Dicti
 		under = Msg.make("war.folio.under_fit", {"under": under, "fit": WarRoom.group(ArmySystem.fit_count(repo, state, code))})
 	var arms: Array = []
 	for a: Dictionary in arms_of(repo, state, code):
-		arms.append(Msg.make("war.folio.arm_heads", {"arm_label": arm_label(repo, String(a["arm"])), "heads": WarRoom.group(int(a["heads"]))}))
+		arms.append(Msg.make("war.folio.arm_heads", {"arm_label": Arm.name_of(repo, String(a["arm"])), "heads": WarRoom.group(int(a["heads"]))}))
 	var use := ArmyStores.supply_use(repo, reg, state)
 	var supplies := st.supplies
 	var score := SupplyLines.heart_score(repo, state, code, supplies, use)
@@ -100,13 +93,6 @@ static func brief(repo: DataRepository, state: GameState, code: String) -> Dicti
 	rows.append(_row(Msg.make("war.folio.label.pace"), Msg.make("war.folio.pace_ready", {
 		"km": "%.1f" % ArmyRoute.speed_km_per_day(repo, state, code), "pct": readiness})))
 	return {"title": title, "rows": rows}
-
-
-static func _label_of(repo: DataRepository, key: String) -> Variant:
-	for section in repo.war_folio_sections:
-		if section.key == key:
-			return section.named()
-	return key.capitalize()
 
 
 ## A regiment's state for the page: the stored one, else what it would start
@@ -149,13 +135,6 @@ static func arms_of(repo: DataRepository, state: GameState, code: String) -> Arr
 	return out
 
 
-## An arm's name: its resource_icons.csv label as the mirrored cell (a message),
-## the code capitalised for an arm the table lacks.
-static func arm_label(repo: DataRepository, arm: String) -> Variant:
-	var row: ResourceName = repo.resource_icons.get(arm)
-	return row.named() if row != null else arm.capitalize()
-
-
 static func figures(repo: DataRepository, state: GameState, code: String) -> int:
 	var fit := ArmySystem.fit_permille(repo, state, code)
 	var best := 1
@@ -178,7 +157,7 @@ static func _composition(repo: DataRepository, state: GameState, code: String, _
 	# the dead and the deserted are no longer under arms
 	var rows: Array = [_row(Msg.make("war.folio.label.under_arms"), WarRoom.group(ArmySystem.living_count(repo, state, code)))]
 	for a: Dictionary in arms_of(repo, state, code):
-		rows.append(_row(arm_label(repo, String(a["arm"])), WarRoom.group(int(a["heads"])), String(a["arm"])))
+		rows.append(_row(Arm.name_of(repo, String(a["arm"])), WarRoom.group(int(a["heads"])), String(a["arm"])))
 	var wounded := ArmySystem.wounded_count(repo, state, code)
 	rows.append(_row(Msg.make("war.folio.label.fit"), WarRoom.group(ArmySystem.fit_count(repo, state, code))))
 	rows.append(_row(Msg.make("war.folio.label.wounded"), WarRoom.group(wounded)))
@@ -187,22 +166,16 @@ static func _composition(repo: DataRepository, state: GameState, code: String, _
 	return rows
 
 
-static func _arms(repo: DataRepository, state: GameState, code: String, _reg: Unit) -> Array:
+static func _arms(repo: DataRepository, state: GameState, code: String) -> Array:
 	var rows: Array = []
-	var seen: Dictionary = {}   # two arms that share a piece of kit show it once, the first arm's
 	for a: Dictionary in arms_of(repo, state, code):
 		var arm := String(a["arm"])
-		for piece in KitPiece.kit_of(repo, arm):
-			if seen.has(piece.label):
-				continue
-			seen[piece.label] = true
-			rows.append(_row(piece.named(), piece.noted()))
 		var good: Array = []
 		var holds: Array = []
 		var wary: Array = []
 		var met := FightFactor.of_arm(repo, arm)
 		for foe: String in met:
-			var vs := Msg.make("war.folio.arm_lower", {"arm_label_lower": arm_label(repo, foe)})
+			var vs := Msg.make("war.folio.arm_lower", {"arm_label_lower": Arm.name_of(repo, foe)})
 			if met[foe].attack > 1000:
 				good.append(vs)
 			if met[foe].defend > 1000:
@@ -217,7 +190,9 @@ static func _arms(repo: DataRepository, state: GameState, code: String, _reg: Un
 		if not wary.is_empty():
 			parts.append(Msg.make("war.folio.wary_of", {"items": wary}))
 		if not parts.is_empty():
-			rows.append(_row(Msg.make("war.folio.label.matchups", {"arm_label": arm_label(repo, arm)}), Msg.make("words.clauses", {"clauses": parts})))
+			var row := _row(Msg.make("war.folio.label.matchups", {"arm_label": Arm.name_of(repo, arm)}), Msg.make("words.clauses", {"clauses": parts}))
+			row["arm"] = arm
+			rows.append(row)
 	return rows
 
 
@@ -299,7 +274,7 @@ static func _ground(repo: DataRepository, state: GameState, code: String, reg: U
 			var defends := t.defend / 10
 			@warning_ignore("integer_division")
 			var attacks := t.attack / 10
-			rows.append(_row(arm_label(repo, String(a["arm"])), Msg.make("war.folio.terrain_fight", {
+			rows.append(_row(Arm.name_of(repo, String(a["arm"])), Msg.make("war.folio.terrain_fight", {
 				"defend": defends, "attack": attacks}), String(a["arm"])))
 	rows.append(_row(Msg.make("war.folio.label.weather"), Weather.describe_kind(repo, Weather.at(repo, state, at, state.absolute_day()))))
 	return rows
@@ -366,11 +341,3 @@ static func __standing_word(repo: DataRepository, state: GameState, code: String
 ## garrison's "afield", "camped" and CAMP_WORDS): a message, worded army.order.<order>.
 static func order_word(order: String) -> Dictionary:
 	return Msg.make("army.order." + order)
-
-
-static func current_drill(drills: Array, order: String) -> int:
-	var want := WarRoom.pose_action(order)
-	for i in drills.size():
-		if String(drills[i]["clip_name"]).to_upper().ends_with(want):
-			return i
-	return 0

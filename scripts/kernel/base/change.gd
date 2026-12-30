@@ -1,9 +1,10 @@
 @abstract
 class_name Change
 extends Effect
-## Something moved by so much, and why. Its kinds say what moved.
+## Something moved by so much, and why. Its kinds say what moved. They keep lists of their fields, as Effect's do.
 
 var delta := 0.0
+@export_group(SAVED_BY_HAND)
 ## The number is counted in whole ones and saved so: gold paid, men lost, an opinion.
 var whole := false
 
@@ -19,10 +20,6 @@ func what(_data: DataRepository) -> Variant:
 
 func line(data: DataRepository) -> Variant:
 	return numbered(what(data), delta, reason)
-
-
-func _by_hand() -> Array[String]:
-	return ["whole"]
 
 
 func to_dict() -> Dictionary:

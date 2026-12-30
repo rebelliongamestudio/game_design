@@ -4,14 +4,9 @@ extends StateRecord
 ## null when he looks into nobody). Inquiries opens it and takes it off; between the two it is not
 ## written. Nothing of the answer is in it: the dice are thrown when the letter is written.
 
-const ALWAYS: Array[String] = ["who", "due_day"]
 
 var who := ""      ## a character id
 var due_day := 0   ## counted from the reign's first
-
-
-func _always() -> Array[String]:
-	return ALWAYS
 
 
 static func of(p_who: String, p_due_day: int) -> Inquiry:

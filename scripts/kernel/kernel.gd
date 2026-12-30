@@ -86,7 +86,8 @@ var last_error_detail: Variant:
 	get: return __last_error_detail
 var __last_error_detail: Variant = ""
 
-## Counts the steps that changed the state the views mirror. The war room's
+## Counts the commands that changed the state the views mirror, for the kernel's own answers (KernelAnswers): who is
+## outside hears `state_changed`. The war room's
 ## plans are kept apart: a plans write raises the `plans_changed` event and
 ## does not move `revision`, so a crayon stroke redraws nothing else.
 var revision: int:
@@ -116,7 +117,7 @@ var __announced_decision: Dictionary = {}
 var __day_events: Array[KernelEvent] = []
 ## The last letter told by a `letter_came` event, or older than all that are to be told.
 var __letters_told := 0
-## The last courier told to have set out.
+## The last courier's number when it was last told who sets out.
 var __couriers_told := 0
 ## Whether a day is part-way through (advance_day with `parts`).
 var __day_running := false
@@ -126,6 +127,8 @@ var __day_ended: DayReply = null
 var __seal: Dictionary[String, int] = {}
 var __sealed := false
 var __sealed_at := 0
+## Each subject's `revision` then (SubjectData).
+var __sealed_revisions: Array[int] = []
 ## Whether the next seal reads every record: a reign began, or a fixture ran.
 var __seal_in_full := false
 
@@ -220,6 +223,9 @@ func step() -> void:
 			StoryWatch.settle(data, state)
 		# A command's events go out before its reply, so whoever handles the
 		# reply already sees what the events changed (the clock's holds).
+		# That the state has changed goes first: whoever hears the others reads it as it is now.
+		if __changed:
+			__event(&"state_changed")
 		__announce_decision()
 		__announce_day(cmd["kind"])
 		__announce_letters(cmd["kind"])
@@ -318,11 +324,11 @@ func __announce_letters(kind: StringName) -> void:
 ## The `courier_set_out` events of those whose first day on the road is still to come, each once: with the command
 ## that sent them, or with the day that did; as a reign begins, of all who wait.
 func __announce_couriers() -> void:
-	if state == null or __day_running or __day_ended != null:
+	if state == null or __day_running or __day_ended != null or __couriers_told == state.next_courier_id:
 		return
 	for row: Dictionary in CourierSystem.setting_out(data, state, __couriers_told):
-		__couriers_told = maxi(__couriers_told, int(row["courier"]))
 		__tell(KernelEvent.OfCourier.of(row))
+	__couriers_told = state.next_courier_id
 
 ## The last letter there was as the day under way began, or now when none is.
 func __letters_before_the_day() -> int:
@@ -340,20 +346,32 @@ func __letters_before_the_day() -> int:
 func __seal_state() -> void:
 	__sealed = check_writes and state != null
 	if __sealed:
+		var was := __seal
 		__seal = state.fingerprints(not __seal_in_full)
+		if not __seal_in_full:
+			__check_subjects(was)
+		__sealed_revisions.assign(state.subjects().map(func(subject: SubjectData) -> int: return subject.revision))
 		__seal_in_full = false
 		__sealed_at = __steps
 
+## A subject whose data the step changed while its `revision` stood still was written past its own methods (SubjectData):
+## its table through a variable, or a record of it by the record's own method. A fixture may do that.
+func __check_subjects(was: Dictionary[String, int]) -> void:
+	var subjects := state.subjects()
+	for i in mini(subjects.size(), __sealed_revisions.size()):
+		if subjects[i].revision != __sealed_revisions[i]:
+			continue
+		for field in subjects[i].row_keys():
+			if was.has(field) and was[field] != __seal[field]:
+				StateRecord.report_shared_write("%s.%s was written in step %d by none of the subject's own methods" \
+					% [(subjects[i].get_script() as Script).get_global_name(), field, __steps])
+
+
 ## The fields written since the seal; empty when it holds or none was set.
 func __changed_fields() -> Array[String]:
-	var out: Array[String] = []
 	if not __sealed or state == null:
-		return out
-	var now := state.fingerprints()
-	for field: String in now:
-		if now[field] != __seal.get(field):
-			out.append(field)
-	return out
+		return []
+	return state.changed_since(__seal)
 
 ## For tests: the check without the assertion.
 func seal_broken() -> bool:
@@ -516,7 +534,7 @@ func __advance_day(parts := 0) -> DayReply:
 	reply.ticked = result.ticked
 	reply.ended = result.ended
 	__day_events = DayEvents.of(journal, result.ended, engine.newly_idle if result.ticked else [],
-		engine.month_hazard_news if result.ticked else [], DayEvents.advanced(data, state, start))
+		engine.month_hazard_news if result.ticked else [], DayEvents.advanced(data, state, start), engine.battles_over)
 	return reply
 
 ## A whole month at once (tests, tools, the opening month): its report, or
