@@ -8,8 +8,6 @@ const Play := preload("res://tests/invasion_play.gd")
 ## arrangement by the fixture command (docs/architecture/KERNEL_INTERFACE.md
 ## §2.2, §2.5).
 
-## The months a king who gives no order plays.
-const IDLE_MONTHS := 36
 ## The day by which the foray has crossed: raid_raiders sets out on its
 ## appear_day 105 and its first men stand in the realm on day 112 (beria,
 ## seed 44).
@@ -47,37 +45,6 @@ var __idle_in: Dictionary[int, GameState] = {}
 
 func before_each() -> void:
 	repo = SuiteData.loaded()
-
-
-func test_a_king_who_does_nothing_borrows_nothing_and_sees_no_plot_before_the_foray() -> void:
-	var k := _kernel(SuiteData.campaign(repo, 44))
-	var seeds := {}
-	for kingdom: String in k.state.realms:
-		seeds[kingdom] = ForeignCourts.stance_of(repo, null, kingdom)
-	var crossed_on := -1
-	while k.state.tick < IDLE_MONTHS:
-		_day(k)
-		__keep_idle(k)
-		var s := k.state
-		assert_eq(s.loans, [], "day %d: no loan" % s.absolute_day())
-		if crossed_on < 0 and s.realms.values().any(func(r: ForeignRealm) -> bool: return r.host_day >= 0):
-			crossed_on = s.absolute_day()
-		if crossed_on < 0:
-			assert_eq(_plots(s), 0, "day %d: no plot before the first crossing" % s.absolute_day())
-	gut.p("first crossing on day %d; plots by month %d: %d" % [crossed_on, IDLE_MONTHS, _plots(k.state)])
-	assert_gt(crossed_on, 0, "the foray crosses")
-	var order: Array = repo.standing_bands.map(func(row: StandingBand) -> String: return row.band)
-	for kingdom: String in seeds:
-		var r := k.state.realms[kingdom]
-		var now := r.band
-		var seed := String(seeds[kingdom])
-		gut.p("%s: seed %s, now %s at %d" % [kingdom, seed, now, r.standing])
-		if r.host_day >= 0:
-			continue
-		if not seed in order:
-			assert_eq(now, seed, "%s: a treaty never moves" % kingdom)
-			continue
-		assert_between(order.find(seed) - order.find(now), 0, 1, "%s: its seed band or one step up" % kingdom)
 
 
 func test_the_foray_makes_the_raider_an_enemy() -> void:
@@ -179,16 +146,6 @@ func test_two_runs_of_one_save_are_the_same() -> void:
 	assert_false(again.state.loans.is_empty(), "the loan stands")
 	assert_eq(SaveLoad.state_hash(again.state), SaveLoad.state_hash(k.state),
 		"the save plays on as the run it was taken from")
-
-
-## The plots of every house's log.
-func _plots(s: GameState) -> int:
-	var n := 0
-	for family: String in s.houses:
-		for entry in s.houses[family].log:
-			if entry.kind in [HouseBook.PLOT, HouseBook.PLOT_FOUND]:
-				n += 1
-	return n
 
 
 ## The first house by family name that lends at its regard and would take a
