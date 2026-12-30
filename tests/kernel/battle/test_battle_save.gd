@@ -160,16 +160,3 @@ func test_a_saved_battle_round_trips_bit_exact() -> void:
 		Play.day(engine, state, true)
 		Play.day(TickEngine.new(repo), back, true)
 		assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(state), "day %d" % day)
-
-
-func test_old_save_without_keys_loads() -> void:
-	var d := _filled().to_dict()
-	for k: String in ["foes", "ai_hosts", "battles", "foe_next_id"]:
-		assert_true(d.has(k), "the new save writes " + k)
-		d.erase(k)
-	var old := SuiteData.load_save(repo, d)
-	assert_true(old.foes.is_empty())
-	assert_eq(old.ai_hosts, {})
-	assert_eq(old.battles, [])
-	assert_eq(old.foe_next_id, 0)
-	assert_eq(old.tick, _filled().tick, "the rest of the save is untouched")

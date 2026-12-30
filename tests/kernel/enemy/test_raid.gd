@@ -164,7 +164,7 @@ func test_no_take_off_the_target_or_in_a_battle_or_out_of_raid() -> void:
 	assert_eq(RaidSystem.day_take(repo, s, h), 0, "only a raiding host takes")
 	_raid(s, h, cell)
 	var c0: String = HostMind.regiments_of(s, h)[0]
-	s.battles.append(Battle.from_dict({"id": 99, "att": [c0], "def": [], "start_day": 1, "rounds": 1,
+	s.battles.append(Battle.from_dict({"id": 99, "att": {"units": [c0]}, "def": {"units": []}, "start_day": 1, "rounds": 1,
 		"place_x_m": 0, "place_y_m": 0, "town": ""}))
 	assert_eq(RaidSystem.day_take(repo, s, h), 0, "a host fighting takes nothing")
 	s.battles.clear()

@@ -176,13 +176,13 @@ func test_a_withdrawing_shooter_never_fires() -> void:
 
 func test_terms_forbid_fire() -> void:
 	var f := _field(["infantry", "archers"], ["infantry"])
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	assert_eq(Drawn.pairs(f), [] as Array[LinePair])
 	assert_false(_fires(f, f.att[1]))
 	f = _field(["archers"], ["infantry"])
 	f.battle.def.order.kind = "retreat"
 	assert_eq(Drawn.pair_of(f, f.att[0]).kind, "pursuit", "archers shoot at the foe who leaves")
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	assert_eq(Drawn.pairs(f), [] as Array[LinePair])
 
 

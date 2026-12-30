@@ -30,8 +30,8 @@ func _fixture(protected_source: int, reverse := false) -> Dictionary:
 		if i == 0:
 			agreed["herald_safety"] = {"policy": "protect", "until_day": state.absolute_day()}
 		var battle := Battle.from_dict({"id": protected_source if i == 0 else 3 - protected_source,
-			"att": att, "def": def, "rounds": 0, "start_day": 5, "town": "",
-			"place_x_m": 0, "place_y_m": 0, "actions": {},
+			"att": {"units": att}, "def": {"units": def}, "rounds": 0, "start_day": 5, "town": "",
+			"place_x_m": 0, "place_y_m": 0,
 			"parley": {"agreed": agreed, "parties": {"att": att.duplicate(), "def": def.duplicate()}}})
 		BattleFormation.ensure(battle)
 		BattleDeployment.lay_out(repo, state, battle)

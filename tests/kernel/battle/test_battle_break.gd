@@ -38,8 +38,8 @@ func _field(ours: int, theirs: int, town := "") -> Dictionary:
 	for i: int in theirs:
 		s.foes[foes[i]] = ArmySystem.starting_state(repo, Units.row(repo, foes[i], s))
 		_foot(s, foes[i], AT + Vector2i(1500, i * 100))
-	var battle := Battle.from_dict({"id": 1, "att": foes, "def": mine, "rounds": 0, "start_day": s.absolute_day(), "town": town,
-		"place_x_m": AT.x, "place_y_m": AT.y, "actions": {"att": {"kind": "attack"}, "def": {"kind": "hold"}}})
+	var battle := Battle.from_dict({"id": 1, "att": {"units": foes, "order": {"kind": "attack"}}, "def": {"units": mine, "order": {"kind": "hold"}}, "rounds": 0, "start_day": s.absolute_day(), "town": town,
+		"place_x_m": AT.x, "place_y_m": AT.y})
 	for side: String in Battle.SIDES:
 		for code: String in battle.side(side).units:
 			BattleBreak.bring(battle, side, code)

@@ -85,7 +85,7 @@ func __day() -> void:
 
 
 func __fight() -> void:
-	s.battles.append(Battle.from_dict({"id": 1, "att": ["foe"], "def": [code]}))
+	s.battles.append(Battle.from_dict({"id": 1, "att": {"units": ["foe"]}, "def": {"units": [code]}}))
 
 
 func __foe_at(at: Vector2i) -> String:

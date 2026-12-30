@@ -61,12 +61,12 @@ func test_live_terms_and_charge_law_block_only_actual_actions() -> void:
 	_issue(f, "charge", "charge")
 	_receive(f, "charge")
 	assert_eq(_action_factor(f, f.a).source, "order:attack")
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"tactics": {"policy": "restrained"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"tactics": {"policy": "restrained"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	assert_eq(_action_factor(f, f.a).source, "order:hold")
 	f.battle.talk.parley = null
 	_issue(f, "advance", "advance")
 	_receive(f, "advance")
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	var events: Array[BattleNews] = []
 	BattleSystem.fight(f.repo, f.state, f.battle, events)
 	assert_eq(f.battle.rounds, 0)
@@ -228,12 +228,10 @@ func test_an_advance_follows_a_side_that_leaves_but_not_one_unit_that_does() -> 
 	assert_eq(Drawn.context(f, f.enemy).kind, "pursuit")
 	assert_null(BattleRounds.unit_action(f.repo, f.state, f.battle, f.a).pursuit)
 
-func test_legacy_pending_round_keeps_side_effects_and_new_plan_freezes_received_action() -> void:
+func test_a_planned_round_freezes_the_received_action() -> void:
 	var f := _fixture()
 	_issue(f, "advance", "advance")
 	_receive(f, "advance")
-	f.battle.pending_round = PendingRound.from_dict({"roll": 53})
-	assert_eq(_action_factor(f, f.a).source, "order:hold", "old plans did not execute unit tasks")
 	f.battle.pending_round = PendingRound.from_dict({"roll": 53,
 		"unit_actions": {f.a: {"kind": "attack", "task_id": "advance", "reason": "Frozen received advance"}}})
 	_issue(f, "defend", "defend")
@@ -298,7 +296,7 @@ func test_pursuit_live_terms_control_and_cancellation_stop_authorization() -> vo
 	f.state.law_in_force["unit:" + f.a] = LawsHeld.new({"battle_tactics": LawVersion.new("restrained", 100)})
 	assert_null(Drawn.pair_of(f, f.enemy))
 	f.state.law_in_force.erase("unit:" + f.a)
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	assert_null(Drawn.pair_of(f, f.enemy), "nobody strikes a protected withdrawal")
 	assert_eq(BattleRounds.unit_action(f.repo, f.state, f.battle, f.a).kind, "hold")
 	f.battle.talk.parley = null

@@ -468,8 +468,17 @@ func _draw_up(repo: DataRepository, state: GameState) -> void:
 
 ## The lines have closed and `rounds` rounds are fought, the units still where they stood off.
 func _fought(state: GameState, rounds := 1) -> void:
-	state.battles[0].ground.joined_day = state.absolute_day()
-	state.battles[0].rounds = rounds
+	var battle: Battle = state.battles[0]
+	battle.ground.joined_day = state.absolute_day()
+	__count_rounds(battle, rounds)
+
+
+## `rounds` rounds of `battle` with every unit in them, counted and in its journal as the kernel leaves them.
+func __count_rounds(battle: Battle, rounds: int) -> void:
+	battle.rounds = rounds
+	for i in rounds:
+		battle.book.report_events.append(BattleNews.of_row({"kind": "round", "battle_id": battle.id,
+			"att": battle.att.units.duplicate(), "def": battle.def.units.duplicate()}))
 
 
 ## The fixture's field battle in its stand-off, the camera on it: {repo, state, ctx, layer, own, foe}.
@@ -626,7 +635,7 @@ func test_in_the_fight_he_stands_behind_his_men_where_they_have_stepped_up() -> 
 	state.day += 1
 	BattleDeployment.deploy_day(repo, state, battle)
 	assert_true(battle.ground.joined_day >= 0, "the lines closed")
-	battle.rounds = 1
+	__count_rounds(battle, 1)
 	var layer := _layer(f["ctx"])
 	var piece := layer.built_piece(own)
 	var rider := Map3DCommanderRider.of_piece(piece)

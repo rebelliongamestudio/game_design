@@ -13,7 +13,7 @@ func _codes(raw: Array) -> Array[String]:
 
 
 func _battle(att: Array, def: Array = []) -> Battle:
-	return Battle.from_dict({"att": att, "def": def})
+	return Battle.from_dict({"att": {"units": att}, "def": {"units": def}})
 
 
 func _fill(battle: Battle, side: String, able: Array, shooters: Array = [], files := ALL) -> void:

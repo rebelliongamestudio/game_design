@@ -105,8 +105,6 @@ static func _units(battle: Battle) -> Array:
 static func fold_battles(repo: DataRepository, state: GameState, a: Battle, b: Battle) -> BattleNews.Merged:
 	var survivor := survivor_of(a, b)
 	var gone: Battle = a if survivor == b else b
-	BattleRules.ensure_parties(survivor)   # Each agreement keeps its own parties
-	BattleRules.ensure_parties(gone)
 	var side_map := side_map_of(state, survivor, gone)
 	# union by allegiance: survivor members first, then the absorbed in their old order
 	var moved := {}   # absorbed unit -> the side it stood on there

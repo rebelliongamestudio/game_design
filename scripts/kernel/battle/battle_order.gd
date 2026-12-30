@@ -73,11 +73,6 @@ class Handoff:
 	var batch_ids: Array = []
 	var reason: Variant = ""
 
-	func read(row: Dictionary) -> void:
-		var known := row.duplicate()
-		known.erase("king_departure")   # an older save's: the king had a place on the map and left the field
-		super(known)
-
 
 ## A unit that laid down its arms.
 class Yielded:
@@ -104,7 +99,7 @@ class Remap:
 var request := Request.new()
 var status := PENDING
 var reserved_gold := 0
-var reason: Variant = ""   ## how it stands, a message; an older save's may be a sentence
+var reason: Variant = ""   ## how it stands, a message
 var result := Result.new()
 var targets: Array = []    ## the units of its side when it was given
 var target_counts := {}    ## unit -> its living men then

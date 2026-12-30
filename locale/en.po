@@ -983,9 +983,6 @@ msgid "battle.reason.last_stand_held"
 msgstr "They had sworn to die where they stood, and they held the field."
 
 #. a battle's own reason, saved with the battle (BattleSystem, BattleTaskSystem, BattleEvents; I18N step 21c)
-msgid "battle.reason.legacy_round"
-msgstr "The day's fighting goes on under the order already given"
-
 msgid "battle.reason.matchup"
 msgstr "Its arms against those opposite"
 

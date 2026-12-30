@@ -154,7 +154,7 @@ func test_a_retreating_column_gives_up_its_deployed_clearance() -> void:
 	var undeployed := MarchGround.of(repo, state).unit(column).radius
 	assert_lt(undeployed, 1500, "a small column")
 	var entry: Regiment = state.foes[column]
-	state.battles.assign([Battle.from_dict({"id": 1, "att": [column], "def": []})])
+	state.battles.assign([Battle.from_dict({"id": 1, "att": {"units": [column]}, "def": {"units": []}})])
 	assert_eq(MarchGround.of(repo, state).unit(column).radius, 1500, "the ground it holds")
 	entry = Regiment.edit_of(state, column)
 	entry.tie.battle_retreat = true

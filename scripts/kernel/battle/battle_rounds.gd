@@ -36,9 +36,6 @@ static func unit_action(repo: DataRepository, state: GameState, battle: Battle, 
 	var pending := battle.pending_round
 	if pending != null and pending.unit_actions.has(code):
 		return pending.unit_actions[code].clone() as UnitAction
-	if pending != null and pending.unit_actions.is_empty():
-		return UnitAction.make(BattleOrders.kind(battle, Battle.side_of(battle, code)),
-			Msg.make("battle.reason.legacy_round"))
 	var action := BattleTaskSystem.combat_action(repo, state, battle, code)
 	if action.kind == "attack" and (ArmySystem.fit_count(repo, state, code) <= 0 or not can_attack(repo, state, code)):
 		action.stand(Msg.make("battle.reason.task_holds"))

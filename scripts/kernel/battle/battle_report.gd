@@ -99,17 +99,6 @@ static func identity(state: GameState, code: String) -> Dictionary:
 		return {"label": code, "realm": ""}
 	return {"label": row.label, "realm": row.kingdom_code}
 
-## A save from before a battle's entries said who its units are: told from the roster.
-static func ensure(state: GameState) -> void:
-	for battle: Battle in Battle.edit_all(state):
-		for code: String in battle.book.unit_entries:
-			var entry := battle.book.unit_entries[code]
-			var who := identity(state, code)
-			if not entry.holds("label"):
-				entry.label = who.label
-			if not entry.holds("realm"):
-				entry.realm = who.realm
-
 ## Who a unit of a battle is, {label, realm}: its roster row, else as it stood when
 ## it entered the battle. A militia is off the roster the day its siege ends, before
 ## that day's letters are written.

@@ -21,7 +21,7 @@ var reason: Variant = ""                            ## what the personnel ledger
 @export_group(UNLESS_AT_REST)
 var pairs: Array[LinePair] = []
 var charged: Array[String] = []
-var unit_actions: Dictionary[String, UnitAction] = {}   ## by unit; empty only in an older save's round
+var unit_actions: Dictionary[String, UnitAction] = {}   ## by unit
 
 
 ## What a round takes from the units (BattleRounds.apply_round), and the tier its verdict falls

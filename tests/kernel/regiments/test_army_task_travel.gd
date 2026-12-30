@@ -151,7 +151,7 @@ func test_a_day_that_says_nothing_new_adds_no_history() -> void:
 
 func test_battle_gates_travel_and_recall_stops_its_departure() -> void:
 	_receive()
-	s.battles.append(Battle.from_dict({"id": 1, "att": [code], "def": ["foe"]}))
+	s.battles.append(Battle.from_dict({"id": 1, "att": {"units": [code]}, "def": {"units": ["foe"]}}))
 	ArmyTasks.step_day(repo, s)
 	assert_eq(_dest(), home)
 	assert_eq(_unit().phase, "paused_battle")
@@ -242,7 +242,7 @@ func test_battle_pause_discards_packed_search_departure_after_json() -> void:
 	_receive()
 	ArmyTasks.step_day(repo, s)
 	assert_true(s.regiments[code].march.departure != null)
-	s.battles.append(Battle.from_dict({"id": 1, "att": [code], "def": ["foe"]}))
+	s.battles.append(Battle.from_dict({"id": 1, "att": {"units": [code]}, "def": {"units": ["foe"]}}))
 	ArmyRoute.halt(s, code)
 	s.day += 1
 	ArmyTasks.step_day(repo, s)

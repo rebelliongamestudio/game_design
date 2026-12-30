@@ -12,9 +12,8 @@ func _fixture() -> Dictionary:
 	var codes := state.regiments.keys()
 	codes.sort()
 	var enemy := String(state.foes.keys()[0])
-	var battle := Battle.from_dict({"id": 9444, "att": [codes[0], codes[1]], "def": [enemy], "rounds": 0,
-		"town": "", "place_x_m": 0, "place_y_m": 0,
-		"actions": {"att": {"kind": "hold"}, "def": {"kind": "retreat"}}})
+	var battle := Battle.from_dict({"id": 9444, "att": {"units": [codes[0], codes[1]], "order": {"kind": "hold"}}, "def": {"units": [enemy], "order": {"kind": "retreat"}}, "rounds": 0,
+		"town": "", "place_x_m": 0, "place_y_m": 0})
 	state.battles.assign([battle])
 	var a := String(codes[0])
 	Regiment.edit_of(state, a).x_m = 5000
@@ -144,20 +143,6 @@ func test_march_day_saved_stops_the_walk_at_the_bound() -> void:
 	assert_eq(int(state.regiments[code].x_m) - start.x, 300)
 	assert_eq(BattleTaskSystem.current(state, code).status, "bounded")
 	assert_eq(state.regiments[code].order, ArmySystem.ORDER_GARRISON)
-
-func test_an_old_saved_request_without_bounds_still_retries_by_id() -> void:
-	var f := _fixture()
-	var rec := BattleTaskSystem.issue_task(f.repo, f.state, _order(f, "old", {}, "defend"))
-	assert_true(rec.is_ok())
-	# an older save's request has no bound fields
-	var saved := f.state.to_dict() as Dictionary
-	for tasks: Dictionary in saved["unit_tasks"].values():
-		var request: Dictionary = tasks["orders"]["old"]["request"]
-		request.erase("max_route_m")
-		request.erase("region")
-	f.state = SuiteData.load_save(f.repo, saved)
-	var again := BattleTaskSystem.issue_task(f.repo, f.state, _order(f, "old", {}, "defend"))
-	assert_eq(again.task.status, UnitTask.PENDING, "the exact retry returns the saved record")
 
 ## The crown's unit `a` face to face with `enemy`, whose side leaves, under an order to pursue inside
 ## one province. The province's edge runs across the field `inside_m` before the unit, toward the foe;

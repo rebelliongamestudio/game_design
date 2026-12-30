@@ -943,9 +943,6 @@ msgstr "他们战到了最后一人。"
 msgid "battle.reason.last_stand_held"
 msgstr "他们立誓死守，最后守住了战场。"
 
-msgid "battle.reason.legacy_round"
-msgstr "当日战斗仍按已下的命令进行"
-
 msgid "battle.reason.matchup"
 msgstr "兵种相克"
 

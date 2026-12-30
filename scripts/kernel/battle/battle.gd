@@ -9,11 +9,6 @@ extends StateRecord
 
 const SIDES := ["att", "def"]   # who came, and who stood
 
-## The keys under which an older save keeps what each side has, by side, and the field of `Side`.
-const OLD_SIDE_KEYS: Dictionary[String, String] = {"actions": "order", "commanders": "commander",
-	"commander_nominees": "nominee", "commander_nominee_seq": "nominee_seq", "formations": "formation",
-	"inspire_cooldown": "inspire_cooldown", "inspire_until": "inspire_until", "brought": "brought"}
-
 var id := 0
 var att := Battle.Side.new()
 var def := Battle.Side.new()
@@ -35,7 +30,7 @@ var sources: Dictionary[String, Absorbed] = {}
 var pending_round: PendingRound = null
 
 @export_group(FLAT_PARTS)
-## Where it is fought, or null in a save from before battles had a place.
+## Where it is fought, null for a battle with no place.
 var spot: Spot = null
 var ground := Ground.new()
 var conduct := Conduct.new()
@@ -87,10 +82,6 @@ static func from_dict(d: Dictionary) -> Battle:
 	var b := Battle.new()
 	b.read(d)
 	return b
-
-
-func read(d: Dictionary) -> void:
-	super(by_side(d))
 
 
 ## The battle `code` fights in, null when none.
@@ -150,7 +141,7 @@ static func agreements(battle: Battle) -> Array[ParleyTerms]:
 	if battle == null:
 		return out
 	if battle.talk.parley != null:
-		out.append(__with_parties(battle))
+		out.append(battle.talk.parley)
 	var ids: Array = (battle.sources as Dictionary).keys()
 	ids.sort()
 	for id: Variant in ids:
@@ -188,17 +179,6 @@ static func __policy(parley: ParleyTerms, clause: String, today: int) -> String:
 	return term.policy
 
 
-## The battle's own agreement with its parties named. It is read, never written: a parley saved
-## without them is filled by the next writer of the battle (ensure_parties).
-static func __with_parties(battle: Battle) -> ParleyTerms:
-	var parley := battle.talk.parley
-	if parley.parties != null:
-		return parley
-	var named := parley.clone() as ParleyTerms
-	named.parties = members_of(battle)
-	return named
-
-
 static func members_of(battle: Battle) -> ParleyTerms.Parties:
 	var parties := ParleyTerms.Parties.new()
 	for side: String in SIDES:
@@ -217,36 +197,11 @@ static func canonical(state: GameState, id: int) -> int:
 	return id
 
 
-## `row` with what each side has under its side. An older save keeps the units as two lists and
-## the rest under keys of their own, by side (OLD_SIDE_KEYS): they are turned round here, and
-## nowhere else.
-static func by_side(row: Dictionary) -> Dictionary:
-	if not (row.get("att") is Array or row.get("def") is Array or OLD_SIDE_KEYS.keys().any(
-			func(key: String) -> bool: return row.has(key))):
-		return row
-	var out := row.duplicate()
-	for which: String in ["att", "def"]:
-		var had: Variant = row.get(which)
-		var turned: Dictionary = {}
-		if had is Dictionary:
-			turned = (had as Dictionary).duplicate()
-		elif had is Array:
-			turned["units"] = had
-		for key: String in OLD_SIDE_KEYS:
-			var both: Variant = row.get(key)
-			if both is Dictionary and (both as Dictionary).has(which):
-				turned[OLD_SIDE_KEYS[key]] = both[which]
-		out[which] = turned
-	for key: String in OLD_SIDE_KEYS:
-		out.erase(key)
-	return out
-
-
-## Whether a saved row has a list of units for each side, in either form.
+## Whether a saved row has a list of units for each side.
 static func lists_sides(row: Dictionary) -> bool:
 	return ["att", "def"].all(func(which: String) -> bool:
 		var had: Variant = row.get(which)
-		return had is Array or (had is Dictionary and (had as Dictionary).get("units") is Array))
+		return had is Dictionary and (had as Dictionary).get("units") is Array)
 
 
 ## One side of a battle: its units, what it was told and who leads it.
@@ -289,7 +244,7 @@ class Side:
 class Order:
 	extends StateRecord
 	var kind := ""
-	## A message (Msg); an older save may hold a sentence.
+	## A message (Msg).
 	var reason: Variant = ""
 	@export_group(UNLESS_AT_REST)
 	var order_id := ""
@@ -491,9 +446,6 @@ class Absorbed:
 		var a := Absorbed.new()
 		a.read(d)
 		return a
-
-	func read(d: Dictionary) -> void:
-		super(Battle.by_side(d))
 
 	func _new_part(field: String) -> StateRecord:
 		match field:

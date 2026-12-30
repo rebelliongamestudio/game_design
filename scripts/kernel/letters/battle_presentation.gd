@@ -71,8 +71,7 @@ static func __field(repo: DataRepository, state: GameState, battle: Battle, real
 
 ## A unit's place in its battle's sequence, for the view and any text: "forming" (walking to its
 ## line), "standoff" (formed, out of the rounds: its stand-off days, or clear but no round has
-## taken it yet) or "fight" (a round fought with it in). A fought battle whose journal holds no
-## round (an older save) counts every clear unit as fighting.
+## taken it yet) or "fight" (a round fought with it in).
 static func unit_phase(repo: DataRepository, state: GameState, battle: Battle, code: String) -> String:
 	if battle == null:
 		return "forming"
@@ -80,15 +79,12 @@ static func unit_phase(repo: DataRepository, state: GameState, battle: Battle, c
 		return "standoff" if battle.ground.formed_day.has(code) else "forming"
 	if battle.rounds <= 0:
 		return "standoff"
-	var journaled := false
 	for news in battle.book.report_events:
 		if not news is BattleNews.Round: continue
-		journaled = true
 		if code in news.units_of("att") or code in news.units_of("def"): return "fight"
-	return "standoff" if journaled else "fight"
+	return "standoff"
 
-## Frozen battle totals and subsequent received transactions have separate histories. A report an
-## older save filed without the ending's words is given them here.
+## Frozen battle totals and subsequent received transactions have separate histories.
 static func detailed_reports(state: GameState, realm: String) -> Array[BattleView.Result]:
 	var reports: Dictionary[int, BattleView.Result] = {}
 	var batch_battles := {}
@@ -101,9 +97,6 @@ static func detailed_reports(state: GameState, realm: String) -> Array[BattleVie
 				result.told = detail.clone() as KingReport.Told
 				result.received_day = report.received_day
 				result.stakes = BattleStakes.of_record(BattleRecord.find(state, detail.battle_id))
-				var words: Variant = BattleReport.end_words(result.told.outcome.why)
-				if words != null:
-					result.told.outcome.reason = words
 				reports[detail.battle_id] = result
 			for captive in detail.prisoners:
 				batch_battles[captive.id] = detail.battle_id

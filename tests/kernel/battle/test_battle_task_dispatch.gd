@@ -8,7 +8,7 @@ func _fixture() -> Dictionary:
 	var codes := state.regiments.keys()
 	codes.sort()
 	var enemy := String(state.foes.keys()[0])
-	state.battles.assign([Battle.from_dict({"id": 944, "att": [codes[0], codes[1]], "def": [enemy], "rounds": 0})])
+	state.battles.assign([Battle.from_dict({"id": 944, "att": {"units": [codes[0], codes[1]]}, "def": {"units": [enemy]}, "rounds": 0})])
 	state.metrics.treasury = 100
 	return {"repo": repo, "state": state, "a": String(codes[0]), "b": String(codes[1]), "enemy": enemy}
 
@@ -86,7 +86,7 @@ func test_receipt_rechecks_law_and_missing_unit_and_deadline_lapse_pending_task(
 		var f := _fixture()
 		var courier := WarrantRider.send(f.repo, f.state, _request(f, problem))
 		if problem == "law":
-			f.state.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}})
+			f.state.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.state.battles[0]).to_dict()})
 			assert_eq(CourierArrivals.deliver(f.repo, f.state, courier).what, "lapsed")
 		else:
 			if problem == "missing":
@@ -211,7 +211,7 @@ func test_cancel_can_arrive_under_ceasefire_without_executing_old_attack() -> vo
 	var f := _fixture()
 	var actions := ActionSystem.new(f.repo)
 	assert_true(actions.execute(_request(f, "attack"), f.state).ok)
-	f.state.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}})
+	f.state.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.state.battles[0]).to_dict()})
 	assert_eq(actions.validate(_cancel(f, "stop"), f.state), Msg.ok())
 	if not Msg.is_ok(actions.validate(_cancel(f, "stop"), f.state)): return
 	assert_true(actions.execute(_cancel(f, "stop"), f.state).ok)

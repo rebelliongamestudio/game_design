@@ -22,7 +22,7 @@ func _fixture() -> Dictionary:
 				"identity": "commoner" if identity == "common" else "noble", "initial": count,
 				"fit": count, "wounded": 0, "dead": 0, "captured_current": 0, "released": 0})
 	var enemy := String(state.foes.keys()[0])
-	var battle := Battle.from_dict({"id": 5551, "att": [code], "def": [enemy], "rounds": 0,
+	var battle := Battle.from_dict({"id": 5551, "att": {"units": [code]}, "def": {"units": [enemy]}, "rounds": 0,
 		"start_day": state.absolute_day(), "place_x_m": 0, "place_y_m": 0, "town": ""})
 	state.battles.append(battle)
 	return {"repo": repo, "state": state, "code": code, "extra": extra, "enemy": enemy, "battle": battle}
@@ -68,7 +68,7 @@ func test_surrender_captures_all_100_with_their_camp() -> void:
 	common.wounded = 20
 	(StateRecord.edit(f.state.military_cohorts, String(f.code) + ":noble") as MilitaryCohort).initial = 10
 	(StateRecord.edit(f.state.military_cohorts, String(f.code) + ":noble") as MilitaryCohort).fit = 10
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	Regiment.edit_of(f.state, f.code).camp_state = Regiment.from_dict({"camp_state": {"phase": "camped", "site_x_m": 0, "site_y_m": 0}}).camp_state
 	var outcome := BattleOrders.surrender(f.repo, f.state, f.battle, "att", "100-survivors")
 	assert_true(outcome.is_ok() and outcome.handoff.accepted)
@@ -201,7 +201,7 @@ func test_production_day_phases_feed_surrendered_people_only_at_the_new_holder()
 	f.state.day_resolution = DayResolution.begin(12, false, f.state.absolute_day())
 	_run_phases(engine, f.state, "WORKS", "FIXED_TACTICAL_SUBSTEPS")
 	assert_eq(f.state.foes[f.enemy].supplies, prior_enemy)
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	assert_true(BattleOrders.surrender(f.repo, f.state, f.battle, "def", "foe-day-surrender").handoff.accepted)
 	var expected := ArmyStores.day_bite(ArmyStores.supply_use(f.repo, Units.row(f.repo, f.code, f.state), f.state), 12)
 	var restored := SuiteData.reloaded(f.state)
@@ -237,7 +237,7 @@ func test_day_entry_releases_prisoners_after_the_last_guard_is_lost_outside_batt
 ## nobody keeps.
 func test_a_surrendered_unit_with_no_row_is_kept_captured() -> void:
 	var f := _fixture()
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	f.state.regiments.erase(f.code)
 	assert_true(BattleOrders.surrender(f.repo, f.state, f.battle, "att", "no-row").handoff.accepted)
 	assert_true(Units.record(f.state, f.code).tie.captured, "the capture is kept")

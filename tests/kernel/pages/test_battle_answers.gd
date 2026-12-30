@@ -189,7 +189,7 @@ func test_the_kernel_answers_for_its_reign() -> void:
 	var code: String = k.state.regiments.keys()[0]
 	assert_eq(k.battles.battle_of(code), -1)
 	k.post(&"fixture", [func(s: GameState) -> void:
-		s.battles.assign([Battle.from_dict({"id": 5, "att": [code], "def": []})])])
+		s.battles.assign([Battle.from_dict({"id": 5, "att": {"units": [code]}, "def": {"units": []}})])])
 	k.step()
 	assert_eq(k.battles.battle_of(code), 5)
 	assert_true(k.battles.is_on(5))

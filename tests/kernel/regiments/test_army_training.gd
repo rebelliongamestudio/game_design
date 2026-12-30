@@ -61,7 +61,7 @@ func test_a_summoned_house_drills_once_its_men_have_come() -> void:
 
 func test_men_in_a_battle_do_not_drill_and_still_count_in_the_figure() -> void:
 	var code := ArmyTraining.under_orders(data, s)[0]
-	s.battles.append(Battle.from_dict({"id": 7, "att": [code], "def": [], "rounds": 0, "start_day": s.absolute_day(), "town": ""}))
+	s.battles.append(Battle.from_dict({"id": 7, "att": {"units": [code]}, "def": {"units": []}, "rounds": 0, "start_day": s.absolute_day(), "town": ""}))
 	assert_false(code in ArmyTraining.pupils(data, s))
 	assert_true(code in ArmyTraining.under_orders(data, s))
 	var before := __training(code)

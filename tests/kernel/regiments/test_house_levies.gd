@@ -463,7 +463,7 @@ func test_an_order_riding_to_a_regiment_gone_home_is_set_aside() -> void:
 
 func test_a_regiment_in_a_battle_is_refused_and_not_sent() -> void:
 	var code := String(_serving(s.absolute_day(), 40)[0])
-	s.battles.append(Battle.from_dict({"id": 900, "att": [code], "def": []}))
+	s.battles.append(Battle.from_dict({"id": 900, "att": {"units": [code]}, "def": {"units": []}}))
 	var req := ActionRequest.make("HOUSE_SEND_HOME", {"house": "Harrow", "regiments": [code]})
 	assert_eq(ActionSystem.new(data).validate(req, s),
 		Msg.make("order.refused.regiment_engaged", {"regiment": code}))
@@ -519,7 +519,7 @@ func test_a_regiment_halted_in_a_battle_on_its_way_home_waits_for_it() -> void:
 	_away(code)
 	HouseLevies.send_home(data, s, "Harrow", [code], false)
 	ArmyRoute.halt(s, code)
-	s.battles.append(Battle.from_dict({"id": 901, "att": [code], "def": []}))
+	s.battles.append(Battle.from_dict({"id": 901, "att": {"units": [code]}, "def": {"units": []}}))
 	HouseLevies.step_day(data, s)
 	assert_true(bool(s.regiments[code].house_service.going_home), "still fighting")
 

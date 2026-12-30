@@ -237,7 +237,7 @@ func test_the_ring_keeps_the_blocks_place_while_they_ride() -> void:
 
 
 func test_a_raid_strikes_the_unit_behind_and_one_that_is_struck_stays() -> void:
-	var battle := Battle.from_dict({"att": ["a", "b"], "def": ["x", "y"], "tactics": {"a": "raid_rear", "x": "strike_flank"},
+	var battle := Battle.from_dict({"att": {"units": ["a", "b"]}, "def": {"units": ["x", "y"]}, "tactics": {"a": "raid_rear", "x": "strike_flank"},
 		"cells": {"a": {"line": 0, "file": 0}, "x": {"line": 0, "file": 0}, "y": {"line": 1, "file": 0}}})
 	assert_eq(_shown(battle, {"a": "x"}), {"a": ["x", "y"]})
 	battle.ground.cells.erase("y")

@@ -37,7 +37,7 @@ func _battle(repo: DataRepository, state: GameState) -> Battle:
 	mine.sort()
 	var enemies := state.foes.keys()
 	enemies.sort()
-	var battle := Battle.from_dict({"id": 999, "att": [mine[0]], "def": [enemies[0]], "rounds": 0,
+	var battle := Battle.from_dict({"id": 999, "att": {"units": [mine[0]]}, "def": {"units": [enemies[0]]}, "rounds": 0,
 		"place_x_m": 0, "place_y_m": 0, "town": ""})
 	state.battles.append(battle)
 	return battle
