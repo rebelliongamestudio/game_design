@@ -100,7 +100,7 @@ func test_a_quarrel_over_a_decree_says_that_it_stands() -> void:
 	var stage := _talk(ConversationBeats.of_debate(session.kernel.state.debate))
 	_options(stage)[0].pressed.emit()
 	await wait_until(func() -> bool: return _options(stage).size() == 3, 2.0)
-	var stands := Words.text(session.kernel.data, session.kernel.state,
+	var stands := Words.text(session.kernel.names,
 		Msg.make("ui.talk.debate_decree_stands", {"label": session.kernel.state.debate.label}))
 	for option: Button in _options(stage):
 		assert_string_contains(stage.option_cost(option), stands)
@@ -112,7 +112,7 @@ func test_the_decree_quarrelled_over_can_be_taken_back_on_the_sheet() -> void:
 	var stage := _talk(ConversationBeats.of_debate(session.kernel.state.debate))
 	_options(stage)[0].pressed.emit()
 	await wait_until(func() -> bool: return _options(stage).size() == 4, 2.0)
-	var stands := Words.text(session.kernel.data, session.kernel.state,
+	var stands := Words.text(session.kernel.names,
 		Msg.make("ui.talk.debate_decree_stands", {"label": session.kernel.state.debate.label}))
 	var withdraw: String = stage.option_cost(_options(stage)[2])
 	assert_false(withdraw.contains(stands), withdraw)
@@ -136,7 +136,7 @@ func test_a_law_decreed_anew_is_neither_offered_back_nor_said_to_stand() -> void
 	var stage := _talk(ConversationBeats.of_debate(session.kernel.state.debate))
 	_options(stage)[0].pressed.emit()
 	await wait_until(func() -> bool: return _options(stage).size() == 3, 2.0)
-	var stands := Words.text(session.kernel.data, session.kernel.state,
+	var stands := Words.text(session.kernel.names,
 		Msg.make("ui.talk.debate_decree_stands", {"label": label}))
 	for option: Button in _options(stage):
 		assert_false(stage.option_cost(option).contains(stands), stage.option_cost(option))
@@ -250,6 +250,6 @@ func test_the_letter_says_in_words_what_divides_them() -> void:
 		var debate := CouncilDebate.new()
 		debate.axis = axis
 		var letter := CouncilLetters.council_debate(debate)
-		var told: Array = letter.facts.map(func(fact: Missive.Fact) -> String: return Words.fact_line(session.kernel.data, session.kernel.state, fact))
+		var told: Array = letter.facts.map(func(fact: Missive.Fact) -> String: return Words.fact_line(session.kernel.names, fact))
 		assert_true(told.has("What divides them: %s" % Words.word("ideology.quarrel", axis)), str(told))
 		assert_ne(Words.word("ideology.quarrel", axis), "ideology.quarrel." + axis)

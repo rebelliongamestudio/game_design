@@ -188,7 +188,7 @@ func test_entering_a_battle_walks_the_figures_in() -> void:
 	var there := -1.0  # seconds until the men are on their places, before each turns to the front
 	for group: Map3DPiece.Group in piece.battle.groups:
 		var walk := group.figure.figure.walk
-		assert_gte(walk.s, repo.bal("map3d_battle_walk_s"), "a walk-in lasts its paced length, never under the gentle floor")
+		assert_gte(walk.s, LookTables.number("map3d_battle_walk_s"), "a walk-in lasts its paced length, never under the gentle floor")
 		walk_s = maxf(walk_s, walk.s)
 		var wait := walk.from.delay * walk.s
 		var way := Map3DUnits.facing_yaw(walk.to.xz - walk.from.xz, group.figure.build.stand_deg)
@@ -369,7 +369,7 @@ func test_battle_figures_stand_on_a_hillside() -> void:
 		var child: Map3DPiece = group.figure
 		var node: Node3D = child.build.node
 		var k := node.global_transform.basis.get_scale().x
-		var clear := float(child.build.height_m) * k * repo.bal("map3d_unit_seat_clear") - repo.bal("map3d_unit_sink_m")
+		var clear := float(child.build.height_m) * k * LookTables.number("map3d_unit_seat_clear") - LookTables.number("map3d_unit_sink_m")
 		var p := node.global_position
 		assert_almost_eq(p.y - ctx.height_at(Vector2(p.x, p.z)), clear, 0.01, "its feet on its own ground")
-		assert_gt(node.global_transform.basis.y.normalized().dot(Vector3.UP), cos(deg_to_rad(repo.bal("map3d_unit_tilt_max_deg") + 0.1)))
+		assert_gt(node.global_transform.basis.y.normalized().dot(Vector3.UP), cos(deg_to_rad(LookTables.number("map3d_unit_tilt_max_deg") + 0.1)))

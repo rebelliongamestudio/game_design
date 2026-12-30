@@ -7,7 +7,7 @@ var _day_s := 0.0
 
 func before_each() -> void:
 	session.run(&"start_campaign", [7])
-	_day_s = session.kernel.data.bal("time_day_seconds")
+	_day_s = LookTables.number("time_day_seconds")
 
 
 func after_each() -> void:

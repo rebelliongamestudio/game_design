@@ -29,7 +29,7 @@ static func production_of(repo: DataRepository, burg_codes: Array) -> Array[Fact
 	for g: String in units:
 		var made := FactCard.Good.new()
 		made.good = g
-		made.label = MapEconomy.good_label(repo, g)
+		made.label = GoodKind.label_of(repo, g)
 		made.units = float(units[g])
 		made.tag = good_tag(repo, g)
 		out.append(made)
@@ -56,7 +56,7 @@ static func burg_card(repo: DataRepository, state: GameState, code: String) -> F
 	var card := FactCard.Land.new("burg", code, label, owner, label)
 	card.subtitle = OccupationCard.under_the_name(repo, state, code, MapObjects.province_title(repo, province),
 		MapObjects.realm_title(repo, owner))
-	card.house = MapManors.house_name_of(repo, province)
+	card.house = Province.house_name_of(repo, province)
 	card.center = b.at
 	card.ask = Msg.make("card.ask.what_known", {"name": label})
 	card.known = Intel.level(repo, state, about)
@@ -197,7 +197,7 @@ static func province_card(repo: DataRepository, state: GameState, code: String) 
 	var about := MapTargets.on_map(repo, MapTarget.province(code))
 	var card := FactCard.Land.new("province", code, MapObjects.province_title(repo, code), owner, label)
 	card.subtitle = MapObjects.realm_title(repo, owner)
-	card.house = MapManors.house_name_of(repo, code)
+	card.house = Province.house_name_of(repo, code)
 	card.center = prov.at
 	card.ask = Msg.make("card.ask.what_known", {"name": label})
 	card.known = Intel.level(repo, state, about)
@@ -229,14 +229,12 @@ static func province_card(repo: DataRepository, state: GameState, code: String) 
 	var towns: Array[Burg] = []
 	for town in TownLand.towns_in(repo, state, code):
 		towns.append(repo.burgs[town])
-	var names: Array[String] = []
 	var codes: Array = []
 	for t in towns:
+		card.towns.append(t.label)
 		codes.append(t.code)
 		card.wealth += t.product
 		card.treasury += t.treasury
-	for i in mini(towns.size(), int(repo.bal("province_card_max_towns"))):
-		names.append(towns[i].label)
 	# Who holds the province's manors (MANOR_SYSTEM.md §4) — the crown's
 	# own land is known in this detail; abroad it is not.
 	card.say("manors", holdings_text(repo, state, code))
@@ -253,7 +251,6 @@ static func province_card(repo: DataRepository, state: GameState, code: String) 
 	var biome: Biome = repo.biomes.get(prov.biome_id)
 	if biome != null:
 		card.say("terrain", biome.named())
-	card.say("towns", "%d%s" % [towns.size(), (": " + ", ".join(names)) if not names.is_empty() else ""])
 	var regs: Array[String] = []
 	var army := ArmySystem.roster(repo, state)
 	var army_codes := army.keys()
@@ -320,7 +317,7 @@ static func manor_card(repo: DataRepository, state: GameState, cell: int) -> Fac
 		return null
 	var province := MapManors.province_of(repo, cell, state)
 	var owner := MapOwnership.owner_of(repo, state, province)
-	var label := MapManors.label_of(repo, cell)
+	var label := ManorPlace.label_of(repo, cell)
 	var house := MapManors.owner_of(repo, state, cell)
 	var crowns := MapManors.is_crowns(repo, state, cell)
 	var burg := MapManors.burg_of(repo, cell)
@@ -340,7 +337,7 @@ static func manor_card(repo: DataRepository, state: GameState, cell: int) -> Fac
 	if burg != "":
 		card.say("seat", repo.burg_label(burg))
 	var wx := Weather.of(repo, state, province, state.absolute_day()) if state != null else Weather.CLEAR
-	card.stats.append(FactCard.Stat.new("weather_" + wx, Weather.label_of(repo, wx), Msg.make("card.tip.weather", {"what": Weather.describe_kind(repo, wx)})))
+	card.stats.append(FactCard.Stat.new("weather_" + wx, WeatherKind.label_of(repo, wx), Msg.make("card.tip.weather", {"what": Weather.describe_kind(repo, wx)})))
 	var held := FactCard.Stat.new("manor_owner", Msg.make("card.the_crown_cap") if crowns else (house if house != "" else Msg.make("card.no_one")),
 		Msg.make("card.tip.held_by", {"who": _holder(state, house)}))
 	held.leads_to = house_page(repo, state, house)
@@ -609,7 +606,7 @@ static func production_rates(repo: DataRepository, line: Dictionary) -> Array[Fa
 		var ge := repo.goods_economy_of(good)
 		var made := FactCard.Output.new()
 		made.good = good
-		made.label = MapEconomy.good_label(repo, good)
+		made.label = GoodKind.label_of(repo, good)
 		made.units = float(n)
 		made.tag = good_tag(repo, good)
 		made.gold = n * ge.price_gold
@@ -768,7 +765,7 @@ static func house_card(repo: DataRepository, state: GameState, family: String) -
 				"faction": repo.factions[faction].named()}), MapTarget.faction(faction))
 		if FactionSystem.at_kings_court(repo, state, who):
 			card.say("at_court", Msg.person(who), MapTarget.person(who))
-		elif Punishments.in_a_cell(state, who):
+		elif FactionSystem.in_a_cell(state, who):
 			card.say("in_cells", Msg.person(who), MapTarget.person(who))
 	__say_men(card, repo, state, family)
 	DevTruth.say_on(card, DevTruth.of_house(state, family))

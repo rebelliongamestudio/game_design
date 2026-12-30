@@ -12,7 +12,7 @@
 | [5. 地形平铺贴图](#5-地形平铺贴图-t) | `T-` 彩铅地表贴图 |
 | [6. 地图元素与图标](#6-地图元素与图标-i) | `I-` 图标，`D-` 庄园图例（§6.9），`G-` 货物（§6.10），`B-` 庄园、军队、信使彩绘（§6.11），`H-` 庄园建筑（§6.12） |
 | [7. 战术地图元素](#7-战术地图元素-w) | `W-` 箭头、战线、棋子、标记，WAR ROOM 工具（§7.5） |
-| [8. 事件插图](#8-事件插图-v) | `V-` 事件插图，序章的在 §8.6 |
+| [8. 事件插图](#8-事件插图-v) | `V-` 事件插图，序章的在 §8.6，随机事件的在 §8.7 |
 | [9. UI 框架件](#9-ui-框架件-u) | `U-` 界面件，密函板在 §9.1 |
 | [10. 质检](#10-质检) | 每批图过一遍的清单，尺寸，三条禁忌 |
 
@@ -4392,7 +4392,7 @@ background, no numerals, no text [C-ICON]
 
 > 事件插图是手绘风格的画，画法以出图流程的 "Painted event art" 为准：条目动手画时在 `assets/imagegen/event_painted_prompts.csv` 有自己的一行，在那之前以本章的文字起稿。`data/story/event_art.csv` 把编号对应到 `event_id`。
 >
-> `V-01`~`V-34`（§8.1~§8.4）是泛型场景，写给 3:2 的 `[C-SCENE]`；游戏里用的是 §8.6 的，写给宽带 `[C-EVENT]`。
+> `V-01`~`V-34`（§8.1~§8.4）是泛型场景，写给 3:2 的 `[C-SCENE]`；游戏里用的是 §8.6 和 §8.7 的，写给宽带 `[C-EVENT]`。
 >
 > **画面中绝对不能出现文字**：旗帜、书页、账簿、请愿书、招牌最容易诱发，出图后专门检查。
 
@@ -4722,7 +4722,9 @@ above, cold slate blue with the comet in pale ochre [C-SCENE]
 > - `V-65` 高街上的挽歌：人群只站着听，唱与不唱各变体不同。
 > - `V-66` 长矛来了：画边境上的来军，不画议会里的 Nora 和缎带。
 > - `V-67` 边境失陷：只画边境上的敌军哨兵和回不去的人，不画失守的城（有一个变体里一座城也没丢），旗上不画纹章。`V-68` 边境焚毁：只画空谷仓。
-> - `V-69` 长矛折返：不画任何一位指挥者。
+> - `V-69` 长矛折返：不画任何一位指挥者，也不画打赢的战场（有一个变体里谁也没有打赢一场仗），只画守着的人和远去的敌军。
+> - `V-70` 他们没有动手：对岸空无一人；面包是闲着的士兵吃掉的，不是没人吃。
+> - `V-71` 战争的钱箱：不画认得出的元帅和总管（两个职位都可能已经换了人），只画关门的背影和围着钱箱的人。
 > - `V-72` 北方来信：封蜡朝下，不画钱箱。
 > - `V-73` 正式请愿：纸上的字看不清。`V-74` 公开阻挠：不画敌军。
 > - `V-75` 王后的账房：账本上的字看不清，炉火不入画。
@@ -5122,74 +5124,81 @@ finished
 
 #### `V-68` 边境焚毁 · The Border Burned
 ```
-[S] the inside of a great timber tithe barn after a raid, the threshing floor swept bare but
-for a little spilled grain, half of the thatch gone so that pale winter daylight falls
-through the blackened rafters, an old farmer in a patched brown wool tunic and a linen
-coif sitting on an upturned bushel measure with his hands between his knees, a woman in a
-grey wool gown and a white kerchief sweeping the last grain into a heap, through the open
-doors a rutted yard and empty cart tracks leading away, no bodies, no fire, quiet loss
+[S] the inside of a great old timber barn after a raid, seen across the whole width of the
+threshing floor, quite empty, bare trodden earth and bare plank walls, at the left the
+thatch gone so that pale winter daylight falls through blackened rafters, a woman in a
+long grey wool gown and a white kerchief sweeping the last small handful of grain together
+with a birch broom, an old farmer in a brown wool tunic and hood and close-fitting hose
+sitting on a barrel with his empty hands on his knees, between them the tall open doors
+and a frozen road with the ruts of carts leading away to low hills, no bodies, no fire,
+quiet loss
 [C-EVENT]
 ```
 
 #### `V-69` 长矛折返 · The Spears Turned
 ```
-[S] a trampled field in the first cold light after a battle, abandoned ash spears lying and
-leaning all across it, in the middle distance a loose line of fifteenth century soldiers
-in padded jacks and steel sallets seen from behind, resting on their bills and looking
-away towards a far low ridge, beyond the ridge the small dark shapes of an army going home
-under a clearing sky, one tall banner of a red field with a gold armillary sphere standing
-upright among the resting men, a boy going from man to man with a leather water bottle, no
-bodies, no blood, no commander, tired relief
+[S] five foot soldiers of very different age and build seen close from the waist up at a
+fence of sharpened stakes in early winter, an old grey-bearded man with his forehead laid
+against the shaft of his spear and his eyes shut, a red-bearded man in a brown hood
+laughing, a boy in an iron kettle hat looking round and not yet believing it, a man with a
+bandaged head drinking from a round leather bottle, one in a kettle hat with his back to
+the viewer looking out over a half-frozen river, where far off a long dark column of men
+and covered carts goes away over the low hills, quilted linen jacks and wool hoods, no
+battlefield, no banner, no commander, no blood, tired relief
 [C-EVENT]
 ```
 
 #### `V-70` 他们没有动手 · They Never Came On
 ```
-[S] an empty army camp in a river meadow in early winter, neat rows of pale squares of dead
-grass where tents have stood, cold ash circles, a few soldiers in padded jacks and wool
-hoods loading folded canvas on a cart, long tables with nobody at them and a great stack
-of round loaves nobody has eaten, an elderly clerk in a long dark wool gown walking down
-the rows counting on his fingers, far off across the river an empty hillside under a flat
-white sky, no weapons raised, anticlimax and stillness
+[S] three bored foot soldiers sitting on the ground against an unused fence of sharpened
+stakes in early winter, a bearded man in an iron kettle hat, a thin lad in a brown wool
+hood eating, a man in a hood half asleep on his hand, dark rye bread in their hands, clean
+spears leaning beside them, a grey goose walking past, at the right one last soldier seen
+from behind leaning on the stakes and looking across a half-frozen river at a wide bare
+hill where there is nobody at all, quilted linen jacks, close-fitting wool hose, no enemy
+in sight, no weapons raised, anticlimax and stillness
 [C-EVENT]
 ```
 
 #### `V-71` 战争的钱箱 · The War Chest
 ```
-[S] a heavy iron-bound oak chest tipped on its side on a long oak council table in a dim
-stone hall, the lock covered by a large round red wax seal pressed with a plain sickle
-shape, a burnt brand of two wavy lines on the end of the wood lit by one candle held low,
-the hand of a scarred old marshal in a mail sleeve and plain linen surcoat resting on the
-lid, a plump ruddy steward of fifty with a close-trimmed grey beard in a dark green wool
-tunic with a ring of keys at the belt bending to look, the other councillors only dark
-shapes behind, horse blankets dropped on the flagstones, nothing written anywhere, a
+[S] a dim stone council hall at night, at the left and seen from behind a broad man in a
+long dark wool cloak pushing a heavy iron-studded oak door shut, farther in by the light of
+one candle a small iron-bound oak chest lying on its side on a bare oak table, two plain
+wavy lines burned black into its plank bottom, one round red wax seal over its lock, four
+people of a royal council standing round it and looking down, a woman in a white linen
+veil, a bareheaded grey-haired man, a man in a dark red wool cap with a chain of office, a
+man in a plain brown gown, a horse blanket on the flagstones, nothing written anywhere, a
 secret in a shut room
 [C-EVENT]
 ```
 
 #### `V-72` 北方来信 · A Letter from the North
 ```
-[S] a small panelled room in a stone castle on a grey late autumn afternoon, one letter lying
-open on a dark oak table with its broken red wax seal turned face down, a European
-woman envoy of thirty-eight, olive-skinned and neat-featured, black hair coiled and pinned
-under a small embroidered cap, in a high-collared dark teal wool travelling gown and a
-short fur-lined mantle, standing beside the table and looking away into a low fire, her face lit from one side, through the tall mullioned
-window behind her a courtyard where two servants rope wooden trunks on to a cart under
-bare trees, an empty chair, a candle burnt down to its last stub, nothing legible on the
-page, no banners, a polite and final goodbye
+[S] a small room panelled in dark oak in a stone castle on a grey late autumn afternoon,
+its ends lost in shadow, a European woman envoy of thirty-eight, olive-skinned, with smooth
+black hair pinned in a low knot under a small round embroidered grey-green cap, in a dark
+teal wool gown and a short grey mantle edged with brown fur, standing with folded hands and
+looking down into a low fire at the right, on the table behind her one open letter with a
+broken red wax seal turned face down beside it and a candle burned down to a stub, an empty
+chair, through a wide window at the left a courtyard where two servants in wool hoods rope a
+wooden trunk on a cart under bare trees, nothing legible on the page, no banners, a polite
+and final goodbye
 [C-EVENT]
 ```
 
 #### `V-73` 正式请愿 · The Formal Petition
 ```
-[S] a long oak council table in a stone hall in cool spring daylight, a single sheet of
-parchment lying on a small velvet cushion at the middle of it with two wax seals set far
-apart at its foot, a European nobleman of forty-four with collar-length dark hair and a
-thin moustache in a black and gold parti-coloured cotehardie leaning back at his ease,
-a noblewoman of forty-three in a deep violet gown and a gold net crespine with her hands
-folded, and at the far edge, turned a little away from her, a square ruddy lord of
-forty-nine in a heavy russet houppelande, a young clerk stepping back from the cushion,
-nothing legible on the sheet, everybody perfectly polite
+[S] a stone council hall in cool spring daylight from a high window at the left, its ends in
+shadow, a long bare oak table and in the middle of it on a dark red cushion one sheet of
+parchment with two red wax seals set far apart at its foot, a thin nervous clerk in a plain
+black gown and a white linen cap drawing back his hands, at the left a European nobleman of
+forty-four with collar-length dark hair, moustache and short chin beard in a black and gold
+gown leaning back with a pleasant smile, right of the clerk a noblewoman of forty-three in a
+deep violet gown and brown fur with a gold net over her dark hair, her hands folded and her
+eyes lowered, and at the far right a square ruddy lord of forty-nine with a sandy beard in
+heavy russet wool, his arms crossed, looking away from her, nothing legible on the sheet,
+everybody perfectly polite
 [C-EVENT]
 ```
 
@@ -5367,6 +5376,339 @@ front, a smith in a leather apron bent over the raised hoof of a fine saddle hor
 long line of good riding horses tied to a rail one after another as far as a small stone bridge,
 no riders with them, two or three grooms in plain wool tunics and hoods sitting on the grass, a
 heap of new horseshoes on the bench beside an open saddlebag, no arms and no badges, quiet
+[C-EVENT]
+```
+
+### 8.7 随机事件（`V-91` 起）
+
+> 每月随机事件和派系请愿的图。场景原文在 `game_story/RANDOM_EVENTS.md`，触发和选项在 `data/story/events.csv`、`event_choices.csv`。一件事件一幅，四份请愿（EV-37 到 EV-40）合用 `V-109`。画法、宽带构图、不出现文字和纹章，都照 §8.6 的头注。
+>
+> **只画国王回答之前的那一刻，而且要对每个选项都成立**。这些事件一朝里会反复出现，所以取安静的一刻，不取最热闹的一刻：
+>
+> - **坐在某个职位上的人可以换，所以认不出是谁**：`V-92` 的总管、`V-94` 的元帅、`V-95` 的大法官、`V-109` 的请愿人，只给背影、一只手臂或阴影里的脸，不照抄 §2.6 任何人的外貌。
+> - **国王不入画**：他就是看画的人。`V-105` 里有一个选项是他根本没去打猎，所以也不画他的随从和坐骑。
+> - `V-91` 送来的鹅：两只都活着，还没有人接。
+> - `V-93` 黎明的决斗：决斗还没有打，也可能不会打，只画前一天傍晚量场地和下注的人，不画决斗的两个人。
+> - `V-96` 盐路上的强盗：强盗不露面，只有横在路上的树。
+> - `V-97` 双头小牛：活着，是一头温顺的小牛，不是怪物。
+> - `V-98` 塌了的桥：没有淹死的人；淹死的牛不入画，只见轭的一边空着。
+> - `V-99` 无主的货：东西都还在滩上，既没有归国王，也没有还给失主。
+> - `V-101` 神父的手稿：不画神父，也看不出写的是虔诚还是异见。
+> - `V-102` 提亲：不画要结婚的人，信里没说是谁。
+> - `V-103` 国王的替身：他学的是国王，所以一身都是假的：草编的冠，马毯做的披风。
+> - `V-106` 愚人节：节还没有办，也可能取消，所以宝座空着，小丑坐在台阶上。
+> - `V-107` 学者使团：印刷机裹在油布里，没有拆开。使者只见背影。
+> - `V-108` 战酋的传令官：罩袍是借来的，不合身，上面没有任何图案。
+> - `V-109` 四份请愿：有的带来一张纸，有的是一只篮子，有的是一本旧书，所以什么都不画出来，只画议事厅门外等着的人。
+>
+> **十九幅的对照**。画法一栏："历史"是 `STYLE_CORE_event_history.txt`，"粗"是给破旧衣着的 `STYLE_CORE_event_rough.txt`（出图流程，"Acts II and III"）。
+
+| 编号 | 事件 | 地点 | 时辰与光 | 人数 | 画法 |
+|---|---|---|---|---|---|
+| `V-91` | EV-01 | 大厅，从侧面的低廊看 | 正午，一道日光横在地上 | 1 人和远处约 30 人 | 历史 |
+| `V-92` | EV-02 | 议事厅，从门口看 | 下雨的灰色上午，窗光 | 6 | 历史 |
+| `V-93` | EV-03 | 城堡墙下的草地 | 日落以后的天光 | 5 | 历史 |
+| `V-94` | EV-04 | 议事桌的一头，近景 | 晴天，一小块阳光 | 4 和一只手臂 | 历史 |
+| `V-95` | EV-05 | 宝座脚下，低视角 | 午后的侧窗光 | 3 | 历史 |
+| `V-96` | EV-07 | 海崖上的路 | 夕阳贴着海面 | 3 | 历史 |
+| `V-97` | EV-08 | 农家牛棚 | 夜里，一盏角灯 | 4 | 粗 |
+| `V-98` | EV-09 | 河上的新木桥 | 雨后的清晨 | 2 人和远处几人 | 粗 |
+| `V-99` | EV-11 | 冬天的海滩 | 乌云下的一线低日 | 3 | 历史 |
+| `V-100` | EV-12 | 矿井深处 | 一盏油脂灯 | 3 | 粗 |
+| `V-101` | EV-13 | 修院回廊 | 清早的冷光 | 3 | 历史 |
+| `V-102` | EV-14 | 木板墙的小厅 | 傍晚前的斜光 | 2 | 历史 |
+| `V-103` | EV-15 | 酒馆 | 夜里，台边一排脂烛 | 1 人和约 15 人 | 粗 |
+| `V-104` | EV-16 | 都城的城墙上 | 深夜，彗星 | 7 | 历史 |
+| `V-105` | EV-17 | 秋天的树林 | 晨雾里的一束光 | 5 | 历史 |
+| `V-106` | EV-20 | 宝座的台阶 | 冬夜，炉火 | 1 | 历史 |
+| `V-107` | EV-29 | 城堡院子 | 雨天，平光 | 5 | 历史 |
+| `V-108` | EV-30 | 荒原上的边境哨所 | 大风的白天，云影 | 3 | 历史 |
+| `V-109` | EV-37 到 EV-40 | 议事厅门外的过道 | 门缝里漏出的一道光 | 6 | 历史 |
+
+> `V-58`~`V-70` 用过的：议事厅的白天和烛光、地图室、磨坊院子、集市、病房、墓地、雾里的高街、山谷里的行军、结冰的河、谷仓、战后的田、空营地。这里只有 `V-92` 和 `V-94` 又进了议事厅，一幅只看斗篷，一幅只看鸟。
+
+#### `V-91` 送来的鹅 · A Gift of Geese
+```
+[S] the great hall of a castle at noon, seen from the side from a low gallery, very long and
+almost bare, one farmer alone in the middle of the stone floor walking up the length of it from
+left to right, half the height of the picture, with empty floor all round him, a stocky man of
+fifty in a mended undyed wool tunic pulled on over the head and belted with rope, no buttons,
+no collar, wool hose and muddy ankle shoes, his wool hood pushed back, one large white living
+goose held firmly under each arm, a single broad bar of sunlight from a high window at the left
+lying across the floor just where he walks and catching the two white birds, along the far wall
+some thirty court people in long dark gowns, small and only loose shapes in the brown
+half-dark, standing still with their heads turned to him, a few pale straws and wet footprints
+behind him on the flags, both ends of the hall lost in shadow, no banners, nothing written
+anywhere, a held breath, comic and touching
+[C-EVENT]
+```
+
+#### `V-92` 总管的新斗篷 · The Steward's New Cloak
+```
+[S] a council room on a grey rainy morning, seen from just inside the door, in the middle of
+the picture a person standing with their back to us and the hood up so that neither face nor
+hair is seen, in a new floor-length cloak of heavy dark green wool, one side of it thrown back
+over the shoulder to show a whole lining of pale grey and white squirrel fur, the one light
+from a window at the left falling on that fur and on little else, beyond at a plain oak table
+five councillors in worn dark wool gowns, a lean old man holding the hem of the cloak between
+two fingers and bending to look at it, a stout man studying the frayed edge of his own sleeve,
+a tall man looking down at the table with his lips pressed together, two others in the shadow
+leaning towards each other, a squat pewter inkwell and closed account books on the table,
+nobody looking at the viewer, no jewels, no badges, nothing written anywhere, polite silence
+[C-EVENT]
+```
+
+#### `V-93` 黎明的决斗 · Duel at Dawn
+```
+[S] a close-mown green under a high castle wall just after sunset, four short wooden stakes
+marking out a square in the grass with a cord run between three of them, a groom in a plain
+brown wool tunic and hood kneeling to knock in the last stake with a mallet, a single long
+leather glove lying in the grass in the middle of the empty square, at the left by a low stone
+wall four courtiers of different ages in long wool gowns and soft hats standing close together,
+one counting small silver coins into the upturned hat another holds out, the third looking over
+his shoulder towards the castle, the fourth, elderly, with his arms folded, watching the groom,
+the last light of the sky pale and cold on the glove and on the coins, the wall and one dark
+yew behind them almost black, no swords, nobody fighting, no banners, nothing written anywhere,
+idle and a little ashamed
+[C-EVENT]
+```
+
+#### `V-94` 元帅的鹦鹉 · The Marshal's Parrot
+```
+[S] a close view across the end of an oak council table on a clear day, one small patch of sun
+from a window at the left, and in it a bright green ring-necked parakeet with a red bill
+perched on a thick leather hawking glove, the arm in a plain padded brown wool sleeve coming in
+from the right edge of the picture and the person it belongs to out of the frame, the bird with
+its head on one side and its bill a little open, beyond the table in the half-dark three
+councillors, a heavy bald man leaning forward with his chin on his fist and delighted, a
+long-faced grey man sitting quite still as if he had just heard his own words, a young clerk
+biting back a smile, and apart from them against the wall somebody in a plain dark hooded cloak
+with the face in shadow, a few nutshells on the bare wood, no cage, nothing written anywhere,
+funny and slightly dangerous
+[C-EVENT]
+```
+
+#### `V-95` 只有一个人的请愿 · A Petition of One
+```
+[S] the foot of a throne seen from low down beside it, only the end of its dark carved oak arm
+showing at the right border of the picture, on the lowest stone step in the middle a very small
+old widow of seventy on her knees, in a patched black wool gown gone brown with age and a clean
+white linen kerchief pinned under the chin, bare chapped hands, holding up two short notched
+hazel tally sticks side by side, her face lifted and stubborn, the afternoon light of one side
+window falling on the kerchief and the sticks, two paces behind her a young herald in a plain
+dark tunic stopped in mid-step with one hand half out, come too late, at the left edge the back
+and shoulder of an official in a long black gown and a flat cap, standing very stiff, face not
+seen, the hall behind them brown shadow with no one clear in it, no guards, no arms, nothing
+written anywhere, quiet and stubborn
+[C-EVENT]
+```
+
+#### `V-96` 盐路上的强盗 · The Salt Road Bandits
+```
+[S] a narrow cart road along the top of a sea cliff at sundown, a freshly cut pine trunk lying
+right across it with its boughs still on, in front of the tree three merchants come to a halt
+with a string of five laden packhorses, tied head to tail and carrying canvas panniers crusted
+white at the seams, the foremost merchant, a broad man of fifty in a long rust-coloured wool
+gown tucked up into his belt and a travelling hat, on foot with one hand raised to stop the
+others, the second holding the lead horse by its halter and looking up at the empty bracken
+slope above the road, the third, the youngest, already looking back the way they came, a low
+red-gold sun over the sea at the left lighting the white canvas and the pale cut end of the
+trunk, the slope above in deep shadow and nobody to be seen on it, no weapons, no ship, nothing
+written anywhere, wind, a silence that is too long
+[C-EVENT]
+```
+
+#### `V-97` 双头小牛 · The Two-Headed Calf
+```
+[S] the inside of a low timber byre at night, lit by one small horn lantern, a newborn brown
+and white calf lying folded in the straw with two heads side by side on one broad neck, both
+small and perfectly gentle, one asleep and one with its dark eyes open, wet curled hair, an
+ordinary living animal and no monster, a farm wife of forty kneeling beside it with her arm
+along its back, in a coarse grey wool gown with the sleeves pushed up, a sacking apron and a
+stained linen kerchief, no buttons, no collar, a barefoot boy of eight in an undyed wool tunic
+holding the lantern close in both hands and staring, the mother cow a big warm shape behind
+them turning her head, over the half-door in the dark two old neighbours in patched wool hoods,
+one crossing himself and one only curious, everything beyond the lantern black, no blood,
+nothing written anywhere, tender and uneasy
+[C-EVENT]
+```
+
+#### `V-98` 塌了的桥 · The Bridge That Fell
+```
+[S] a brown river running high on a clear morning after rain, a new bridge of pale raw timber
+across it with its middle gone, both broken ends hanging over the water, a two-wheeled cart
+lying nose down in the shallows below the gap with fat sacks of raw wool still roped to it and
+one sack drifting away, on the near bank a carter soaked to the chest, a gaunt man of sixty in
+a torn undyed wool tunic pulled on over the head, barefoot, no buttons, no collar, standing
+with his arm over the neck of one wet red ox that still wears a double yoke, the other half of
+the yoke empty, above him on the broken end of the bridge the builder alone, a square man of
+forty in a leather apron over a grey wool tunic and a linen coif, a roll of parchment hanging
+in his hand, looking at the split end of a beam that is much too thin, the early sun from the
+left on the pale new wood, a few country people small and dim on the far bank, no bodies,
+nothing written anywhere, an awkward question
+[C-EVENT]
+```
+
+#### `V-99` 无主的货 · The Unclaimed Cargo
+```
+[S] a wide grey winter beach at low tide after a storm, a round-bellied two-masted merchant
+ship of the fifteenth century lying over on her side far down the sand with her rigging
+hanging, nearer to us above the line of weed a row of salvaged goods, bales sewn in waxed
+canvas and two small iron-bound chests with their lids shut, one bale burst open and a long
+fold of crimson silk spilled from it on to the wet sand, in front of it a merchant of
+fifty-five on his knees, in a long blue wool gown that was once a good one, torn and stiff with
+salt, bareheaded, his open hands lying on his thighs, not touching the silk, two coast watchmen
+in plain quilted linen jacks and wool hoods standing a little way off, one leaning on a staff
+and looking at him with pity, one looking out to sea, one low streak of sun under heavy cloud
+from the left touching the silk and the kneeling man, no bodies, no flags, nothing written
+anywhere, cold and very still
+[C-EVENT]
+```
+
+#### `V-100` 一脉白银 · A Vein of Silver
+```
+[S] deep in a narrow mine working hacked by hand, three miners crowded at the end of it round a
+hole just broken in the rock, one small open tallow lamp held up by the oldest, a wiry man of
+sixty with a grey stubbled face, and in its light a crooked vein of raw silver as wide as a
+hand running up the broken wall, dull white and grey threads in dark stone that catch the
+flame, not glowing, no crystals, a thick-set man of thirty with an iron hammer hanging
+forgotten in his fist, a thin lad of sixteen touching the vein with two fingertips, all three
+in short filthy undyed wool tunics with tight pointed wool hoods and a leather apron tied on
+behind over the seat, no buttons, no collar, no helmets, rock dust on their faces, a short iron
+pick and a wicker basket of rubble at their feet, rough pit props going back into complete
+blackness, nobody speaking, nobody smiling yet, nothing written anywhere
+[C-EVENT]
+```
+
+#### `V-101` 神父的手稿 · The Chaplain's Manuscript
+```
+[S] the corner of a plain stone cloister in the first cold light of a morning, three young
+students for the priesthood in long black wool gowns and close black caps, two sitting pressed
+together on the stone bench under the arcade over a thin unbound booklet of sewn sheets, one of
+them a big fair fellow following the lines with a finger and his lips moving, the other small
+and dark with a hand over his mouth, shocked or laughing, the third, tall and freckled,
+standing at the pillar with his back half to them and keeping watch down the long empty walk, a
+breviary shut under his arm, pale light from the open garth at the left on the pages and on two
+of the faces, the vaulted walk behind them going away into shadow, the pages only grey strokes
+that cannot be read, no older priest, nothing written that can be read, whispering
+[C-EVENT]
+```
+
+#### `V-102` 提亲 · An Offer of Marriage
+```
+[S] a small panelled chamber late in the afternoon, exactly two people in it, at a table in the
+middle a merchant's man of sixty, stout and patient, in a good plain mulberry wool gown edged
+with brown fur and a black draped hood, lifting a linen cloth away from a table ship of wrought
+silver, a hand's length high with a silver mast and sail, beside it four fat leather money bags
+with their necks tied, at the far right a noble in a long black gown standing at the window
+with his back to the table and to us, one hand closed hard round a pair of gloves behind him,
+his face not seen, long low sun from the left on the silver ship and on the merchant's careful
+hands, the panelling behind gone brown and dark, an empty chair pushed between the two of them,
+no women, no papers, nothing written anywhere, very civil and quite hopeless
+[C-EVENT]
+```
+
+#### `V-103` 国王的替身 · The King's Double
+```
+[S] a crowded low-beamed tavern at night, a row of tallow candles along the edge of three
+planks laid on barrels, on the planks one actor sitting on an upturned tub as if it were a
+throne, a lean man of forty with a false black beard of horsehair tied on with string, a crown
+plaited out of straw and an old blue horse blanket for a mantle, his back very straight and his
+face grave, slowly rubbing a brass curtain ring on his finger, below him some fifteen people
+from behind and from the side, a fat alewife with a jug on her hip, a toothless old porter
+wheezing with laughter, a weaver standing on a bench to see, a carter wiping his eyes, in
+patched wool tunics, hoods and linen kerchiefs, no buttons, no collars, and at the very back by
+the door two men in much too good dark cloaks with the hoods pulled forward, one of them
+shaking with laughter, the candles lighting the actor from below and the nearest faces, the
+rest smoky black, no real crown, nothing written anywhere, fond mockery
+[C-EVENT]
+```
+
+#### `V-104` 彗星之夜 · Night of the Comet
+```
+[S] the walk on top of a town wall in the middle of a clear night, below it the crowded slate
+roofs and one square church tower of a sleeping town, low in the sky a single comet, a small
+white head with a long faint curved tail, still and not falling, along the parapet seven people
+come up in cloaks thrown over their linen shifts, seen from behind and from the side, an old
+man in a linen coif counting on his fingers, a mother with a baby wrapped in her shawl, a
+watchman in a kettle hat who has put his lantern down on the stones, a priest with his hood up,
+two boys leaning far out over the wall, and one woman who has turned from the sky to look at
+the others, the comet's thin cold light on the tops of the heads and on the wall, the one warm
+spot the lantern on the ground, everything else deep blue-black, no lightning, no fire, nothing
+written anywhere, small and quiet under it
+[C-EVENT]
+```
+
+#### `V-105` 出了事的围猎 · The Hunt Gone Wrong
+```
+[S] an old oak wood in autumn mist early in the morning, a ragged line of five huntsmen across
+a clearing deep in brown bracken, in short dark green and brown wool tunics, hoods and long
+plain leather boots, each with a stout boar spear with a crossbar, and in the middle of the
+line a gap where one man has been knocked sitting into the bracken with his spear lying beside
+him, in that gap a great black wild boar standing alone with its head low and steam rising from
+its back, for this one moment not moving, a single shaft of pale sun from the left falling on
+the wet bristles and the breath, the nearest huntsman turning with his mouth open, another
+holding two straining hounds by the collar, the farthest only a shape in the mist, no horses,
+no nobles, no crown, no blood, nothing written anywhere, one long second
+[C-EVENT]
+```
+
+#### `V-106` 愚人节 · The Feast of Fools
+```
+[S] the end of a great hall late on a winter night, exactly one person in it, a jester of about
+forty-five sitting on the lowest step below an empty throne, thin and tired-eyed, in a worn
+parti-coloured tunic of faded red and yellow wool, one leg of his hose of each colour, his hood
+with its two ass's ears and little bells pushed back off cropped grey hair, his elbow on his
+knee and his chin on his fist, looking up sideways at the tall plain oak chair as a man looks
+at a horse he may be asked to ride, a big pewter wine jug standing on the step by his foot, an
+old grey hound asleep against him, the light of a low fire from the left on his face, the bells
+and the jug, the throne above him half in the dark, a little snow lying on the sill of a high
+black window, no crown, no guests, nothing written anywhere, wry and warm
+[C-EVENT]
+```
+
+#### `V-107` 学者使团 · An Embassy of Learned Men
+```
+[S] a cobbled castle yard in steady rain, a train of three covered carts drawn up in it, at the
+tail of the first cart three carters in soaked wool hoods and tunics easing a tall heavy thing
+down two planks, taller than a man and wrapped all round in dark dripping oilcloth and cord,
+one corner of the cloth blown back from the foot of a massive oak post and the end of a great
+wooden screw, a bearded scholar in a long black gown and flat cap hurrying beside it with both
+hands held out for fear they should drop it, to the right a second learned envoy in a long grey
+travelling gown seen from behind, bowing very correctly towards a dark doorway in which nobody
+can be made out, the even light of the wet sky shining on the oilcloth and the puddles, castle
+walls going up into the rain, no soldiers, no banners, nothing written anywhere, courteous and
+curious
+[C-EVENT]
+```
+
+#### `V-108` 战酋的传令官 · A Herald from the Warchief
+```
+[S] a small timber gatehouse with a palisade on a bare brown moor, a windy day with cloud
+shadows running over wide empty hills, a single rider stopped before the closed bar of the
+gate, a big raw-boned young man with long red-brown plaits, sitting very upright on a shaggy
+hill pony, over his rough wool tunic a herald's tabard made for somebody much smaller, faded
+blue and buff cloth in plain halves with nothing painted on it, pulled tight across the
+shoulders and flapping, holding out in front of him in both hands a rolled letter with a plain
+wax seal, two border guards in dented kettle hats and patched quilted linen jacks behind the
+bar, the elder scratching his neck and looking at the tabard, the younger looking past the
+rider at the empty road, one patch of sun from the left on the rider and the letter, the hills
+behind dark, no army, no flag, nothing written anywhere, solemn and slightly absurd
+[C-EVENT]
+```
+
+#### `V-109` 请愿 · A Petition
+```
+[S] a vaulted stone passage outside a council chamber, almost dark, one heavy oak door in the
+middle standing a hand's breadth open and a single blade of cold daylight falling through the
+gap across the flagstones, six people of the court waiting before it, seen from behind and from
+the side and none of their faces clear, a broad old lord in a long furred gown, a slight man in
+a merchant's plain dark gown with a purse at the girdle, a tall woman in a white linen veil, a
+young knight in a short dark wool tunic without sword or armour, a clerk in black, and in front
+of them all somebody in a dark mantle with one hand lifted to the door and not yet knocking,
+two of them sharing a glance, one looking at the floor, the light touching only the raised
+hand, the veil and the edge of a sleeve, nobody carrying anything that can be seen, no guards,
+no badges, nothing written anywhere, resolved and uneasy
 [C-EVENT]
 ```
 

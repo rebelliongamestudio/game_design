@@ -92,7 +92,7 @@ func test_frozen_day_or_round_is_byte_unchanged_then_completes() -> void:
 	for day: bool in [true, false]:
 		before_each()
 		MilitaryMigration.edit_of(state).organization_pending = true
-		if day: state.day_resolution = DayResolution.of_saved({"phase": "battles", "battle_index": 1})
+		if day: state.day_resolution = DayResolution.begin(9, false)
 		else: state.battles = [Battle.from_dict({"id": 1, "att": [original], "def": [], "pending_round": {"att": [original], "roll": 99}})]
 		var before := SaveLoad.state_hash(state)
 		assert_eq(_reconcile().status, Progress.RUNNING)

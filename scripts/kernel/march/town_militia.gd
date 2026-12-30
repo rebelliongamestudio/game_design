@@ -317,18 +317,17 @@ static func listed(state: GameState) -> Dictionary:
 ## entry, roster row, personnel roster, cohorts and seat go. Run at the end of
 ## HostSieges.settle_day; `besieged`: the militia listed as that day began, so that one kept for
 ## its captives with no man left to release is told of on the day its siege ends, once.
-## Events {kind "militia_stood_down", unit, town,
-## released, ours, prisoners, to, day}: `ours`, a militia of the crown with news for the king, in a
+## Each is a SiegeNews.MilitiaHome: `ours`, a militia of the crown with news for the king, in a
 ## town the crown still holds or with prisoners it had; `prisoners` and `to`, how many it held and
 ## who took them from it, in its last fight or now (PrisonerSystem.given_up).
-static func stand_down(repo: DataRepository, state: GameState, besieged := {}) -> Array:
+static func stand_down(repo: DataRepository, state: GameState, besieged := {}) -> Array[SiegeNews]:
 	var still := listed(state)
 	var codes: Array = []
 	for c: String in state.regiments.keys() + state.foes.keys():
 		if Regiment.militia_town_of(state, c) != "" and not still.has(c) and Battle.of(state, c) == null:
 			codes.append(c)
 	codes.sort()
-	var events: Array = []
+	var events: Array[SiegeNews] = []
 	for code: String in codes:
 		var town := Regiment.militia_town_of(state, code)
 		var ids: Array = UnitRoster.cohort_ids_of(state, code)
@@ -354,6 +353,14 @@ static func stand_down(repo: DataRepository, state: GameState, besieged := {}) -
 				state.town_seat.erase(town)
 		elif gone.men == 0 and not besieged.has(code):
 			continue   # ponytail: a husk kept for its captives is swept daily; cheap while militia are few
-		events.append({"kind": "militia_stood_down", "unit": code, "town": town, "released": gone.men,
-			"ours": ours, "prisoners": prisoners.count, "to": prisoners.to, "day": state.absolute_day()})
+		var news := SiegeNews.MilitiaHome.new()
+		news.kind = SiegeNews.MILITIA_HOME
+		news.unit = code
+		news.town = town
+		news.day = state.absolute_day()
+		news.released = gone.men
+		news.ours = ours
+		news.prisoners = prisoners.count
+		news.to = prisoners.to
+		events.append(news)
 	return events

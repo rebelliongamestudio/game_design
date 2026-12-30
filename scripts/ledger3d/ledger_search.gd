@@ -9,18 +9,18 @@ extends RefCounted
 ## One entry per findable node, in the picture's own order: {id, label,
 ## low (the label lower-cased), kind (what it is, in words), fold (the
 ## province star a folded instance must be opened from, else "")}.
-static func index(repo: DataRepository, state: GameState, ledger: LedgerAnswers, picture: LedgerPicture) -> Array:
+static func index(repo: DataRepository, names: NameAnswers, ledger: LedgerAnswers, picture: LedgerPicture) -> Array:
 	var out: Array = []
 	for star in picture.stars:
 		var id := star.id
-		var label := Words.text(repo, state, star.label)
+		var label := Words.text(names, star.label)
 		if label == "":
 			continue
 		out.append({"id": id, "label": label, "low": label.to_lower(), "kind": kind_of(repo, id), "fold": ""})
 	var ids: Array = picture.folded.keys()
 	ids.sort()
 	for id: String in ids:
-		var label := Words.text(repo, state, ledger.label_of(id))
+		var label := Words.text(names, ledger.label_of(id))
 		if label == "":
 			continue
 		out.append({"id": id, "label": label, "low": label.to_lower(), "kind": kind_of(repo, id),
@@ -31,12 +31,12 @@ static func index(repo: DataRepository, state: GameState, ledger: LedgerAnswers,
 ## What a node is, in the player's words: its type's one-of-it name (`label_one`, else
 ## its label) in lower case; a type's own star is a "pool".
 static func kind_of(repo: DataRepository, id: String) -> String:
-	var row := Ledger.type_row(repo, Ledger.type_of(id))
+	var row := LedgerType.find(repo, LedgerType.id_of(id))
 	if id.begins_with("type:"):
-		return Words.say(repo, null, "ui.ledger.search.pool" if row != null and row.star == "pool" else "ui.ledger.search.type")
+		return Words.say(NameAnswers.of_the_tables(repo), "ui.ledger.search.pool" if row != null and row.star == "pool" else "ui.ledger.search.type")
 	if row == null:
-		return Ledger.type_of(id)
-	return Words.text(repo, null, row.one()).to_lower()
+		return LedgerType.id_of(id)
+	return Words.text(NameAnswers.of_the_tables(repo), row.one()).to_lower()
 
 
 ## The entries of `idx` whose label holds `text` (case-insensitive), at most

@@ -105,8 +105,8 @@ func test_the_seal_and_the_months_figures_wait_for_a_share_of_a_frame() -> void:
 	add_child(seal)
 	var bar: TopBar = load("res://scenes/hud/top_bar.tscn").instantiate()
 	add_child_autofree(bar)
-	session.kernel.data.balance["frame_share_ms"] = 6.0
-	session.frame_share = autofree(FrameShare.new(session.kernel.data))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	session.frame_share = autofree(FrameShare.new())
 	session.frame_share.steps_a_frame = 1
 	seal.filled = 0
 	assert_true(RealmEconomy.is_warm(session.kernel.data, session.kernel.state), "what costs is not the realm alone")
@@ -119,5 +119,5 @@ func test_the_seal_and_the_months_figures_wait_for_a_share_of_a_frame() -> void:
 		session.frame_share.share_out()
 	assert_eq(seal.filled, 1)
 	assert_eq(bar.monthly_text("treasury"), "%+d" % (before.to_int() + 100))
-	session.kernel.data.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 	session.frame_share = null

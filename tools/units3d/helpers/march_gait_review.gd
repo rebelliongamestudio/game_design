@@ -64,7 +64,7 @@ func _run() -> void:
 	var loop := Map3DMarchPhase.loop_m(knots) if not knots.is_empty() else stride
 	var speed := Map3DMarchPhase.loop_m(art.phase_map) / clip_s if \
 		not art.phase_map.is_empty() else stride / clip_s  # model m/s, one map loop per clip
-	var day_s := repo.bal("time_day_seconds")
+	var day_s := LookTables.number("time_day_seconds")
 	var day := Map3DDayMarch.new(Vector2.ZERO, Vector2(speed * day_s, 0.0))
 	var b := Map3DPieceBuild.new()
 	b.node = fig

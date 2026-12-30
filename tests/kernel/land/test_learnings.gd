@@ -109,7 +109,7 @@ func test_the_outcome_says_what_was_paid_begun_and_lost() -> void:
 	__reach("renaissance")
 	sys.execute(__ask("masons_school"), s)
 	var effects: Array[Effect] = s.recent_outcomes[-1].effects
-	var said := effects.map(func(e: Effect) -> String: return Words.text(repo, s, e.reason))
+	var said := effects.map(func(e: Effect) -> String: return Words.text(NameAnswers.of(repo, s), e.reason))
 	assert_eq(said, ["The Masons' School: its price", "The Masons' School: mastered in 120 days", "the realm chose to learn: The Masons' School"])
 
 
@@ -141,7 +141,7 @@ func test_the_day_brings_the_letter() -> void:
 		assert_true(engine.advance_day(s) != null)
 	var letters := s.missives.filter(func(m: Missive) -> bool: return m.kind == "learned")
 	assert_eq(letters.size(), 1)
-	assert_eq(Words.text(repo, s, letters[0].title), "Mastered: The Knights' Oath")
+	assert_eq(Words.text(NameAnswers.of(repo, s), letters[0].title), "Mastered: The Knights' Oath")
 
 
 ## The day a choice opens has its letter, once, even if the score falls and comes back.
@@ -155,8 +155,8 @@ func test_the_day_a_choice_opens_brings_the_letter() -> void:
 	assert_eq(told.call().size(), 1)
 	var letter: Missive = told.call()[0]
 	assert_eq(letter.day, s.absolute_day(), "on the day the king has before him")
-	assert_eq(Words.text(repo, s, letter.title), "A choice for the realm to learn: the Renaissance")
-	assert_string_contains(Words.fact_line(repo, s, letter.facts[0]), "The Bombard, The Masons' School and The Printing House")
+	assert_eq(Words.text(NameAnswers.of(repo, s), letter.title), "A choice for the realm to learn: the Renaissance")
+	assert_string_contains(Words.fact_line(NameAnswers.of(repo, s), letter.facts[0]), "The Bombard, The Masons' School and The Printing House")
 	DevelopmentSystem.move(repo, s, player, "renaissance", -100, Msg.make("test"))
 	assert_true(engine.advance_day(s) != null)
 	__reach("renaissance")
@@ -237,11 +237,11 @@ func test_the_knights_oath_lets_the_crowns_men_stand_longer() -> void:
 	var at := int(f.repo.bal("battle_break_morale"))
 	Regiment.edit_of(f.state, ours).morale = at
 	Regiment.edit_of(f.state, theirs).morale = at
-	assert_true(BattleBreak.worn(f.repo, f.state, ours))
+	assert_true(MilitaryQuality.worn(f.repo, f.state, ours))
 	SuiteData.master(repo, f.state, "knights_oath")
 	assert_eq([MilitaryQuality.break_morale(f.repo, f.state, ours), MilitaryQuality.break_morale(f.repo, f.state, theirs)], [14, 20])
-	assert_false(BattleBreak.worn(f.repo, f.state, ours))
-	assert_true(BattleBreak.worn(f.repo, f.state, theirs))
+	assert_false(MilitaryQuality.worn(f.repo, f.state, ours))
+	assert_true(MilitaryQuality.worn(f.repo, f.state, theirs))
 
 
 ## A charge of the crown's horse costs the block it meets 15% more; a foe's costs what it did.

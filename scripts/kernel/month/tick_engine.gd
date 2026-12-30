@@ -26,6 +26,10 @@ class Day:
 		return day
 
 
+## Set in the test suite, which fails the test that is running: told of every day asked for while
+## the day before it still waits for an answer. No time passes then, however often it is asked.
+static var on_waiting_day: Callable
+
 var data: DataRepository
 var actions: ActionSystem
 var suggestions: SuggestionGenerator
@@ -51,8 +55,14 @@ var __supply := SupplyToday.new()
 ## day's last substep has still to lay (ArmyMarch.lay_roads).
 var __march: MarchStep = null
 var __roads_due: Dictionary[String, bool] = {}
+## The hosts that have still to decide today (__think_next).
+var __thinkers: Array[String] = []
+## The days to the horse fair, by horse and on foot, as the pieces before its letter found them.
+var __fair_horse := 0
+var __fair_foot := 0
 
 func _init(d: DataRepository) -> void:
+	NewsRegister.open()
 	data = d
 	actions = ActionSystem.new(d)
 	suggestions = SuggestionGenerator.new(d, actions)
@@ -110,12 +120,15 @@ func resolve_decision(state: GameState, token: String, choice: String) -> Decisi
 ## replies RUNNING while the day has more; 0 runs it to its end.
 ## A day run in parts ends as the same day run whole.
 func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
+	if on_waiting_day.is_valid() and state.day_resolution != null and not state.day_resolution.pending_decision.is_empty():
+		on_waiting_day.call("day %d waits for an answer: %s" % [state.absolute_day(), state.day_resolution.pending_decision.get("kind", "")])
 	if __in_parts != null and is_same(__in_parts, state.day_resolution):
 		return __run_phases(state, parts)   # what opens a day is not run again between its parts
 	__in_parts = null
 	__piece = 0
 	__march = null
 	__roads_due.clear()
+	__thinkers.clear()
 	# Where a fresh day starts, before anything moves: kept in the day's own
 	# journal, so the day's news (works crossing a milestone, the
 	# letters that came) is measured from it even across a pause and a save.
@@ -131,8 +144,6 @@ func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
 	if not custody.is_ok():
 		return Day.stopped(custody.error)
 	last_month_report = null
-	if state.day_resolution != null and state.day_resolution.is_legacy():
-		return _resolve_legacy_day(state)
 	if state.day_resolution == null:
 		var reorg := MilitaryReorganization.reconcile(data, state)
 		if not reorg.is_ok():
@@ -141,6 +152,7 @@ func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
 			close_month or state.day >= Calendar.DAYS_PER_TICK, state.absolute_day(), int(data.bal("battle_substeps")))
 		state.day_resolution.journal.start = start
 	__restore_day(state.day_resolution.journal)
+	StoryWatch.settle(data, state)
 	return __run_phases(state, parts)
 
 
@@ -154,6 +166,7 @@ func __run_phases(state: GameState, parts: int) -> Day:
 		var cursor := state.day_resolution.phase_cursor
 		var outcome := _resolve_phase(state, DayResolution.PHASES[cursor], parts > 0)
 		if outcome.status != Progress.RUNNING:   # a phase under way keeps what it gathered
+			StoryWatch.settle(data, state)
 			__restore_day(state.day_resolution.journal)
 		if not outcome.is_ok():
 			return Day.stopped(outcome.error)
@@ -244,11 +257,11 @@ func __restore_day(journal: DayJournal) -> void:
 	day_arrivals = journal.arrivals.duplicate(true)
 	day_couriers = journal.couriers.duplicate(true)
 	day_battles = BattleNews.copy_of(journal.battles)
-	day_siege = journal.sieges.duplicate(true)
+	day_siege = WarNews.copies_of(journal.sieges)
 	day_raid = journal.raids.duplicate(true)
 	day_supply = journal.supply.duplicate(true)
 	day_conduct = journal.conduct.duplicate(true)
-	day_ai = journal.host_events.duplicate(true)
+	day_ai = HostNews.copy_of(journal.host_events)
 
 
 ## One phase; with `in_parts` the pieces of a long phase and of a tactical substep run one a call (RUNNING while more are left).
@@ -288,7 +301,8 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			return __run_pieces([
 				func() -> void:
 					day_ai = EnemyAi.step_day(data, state)
-					day_ai.append_array(EnemyAi.think_day(data, state)),
+					__thinkers = EnemyAi.thinkers(data, state),
+				func() -> bool: return __think_next(state),
 				func() -> void: HouseLevies.defend_day(data, state),
 				func() -> void:
 					for m in EnemyAi.warnings(data, state):
@@ -310,13 +324,13 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				DayResolution.edit_of(state).pending_decision = asked
 				return Progress.new(Progress.BLOCKED, asked)
 			day_siege = HostSieges.settle_day(data, state, day_battles)
-			DayResolution.edit_of(state).journal.sieges = day_siege.duplicate(true)
+			DayResolution.edit_of(state).journal.sieges = WarNews.copies_of(day_siege)
 		"RAIDS":
 			var raids := RaidSystem.settle_day(data, state, day_battles)
 			DayResolution.edit_of(state).journal.raids = raids
 			day_raid = raids.duplicate(true)
-			day_ai.append_array(day_siege.filter(func(e: Dictionary) -> bool: return e.has("type")))
-			day_ai.append_array(day_raid.filter(func(e: Dictionary) -> bool: return e.has("type")))
+			day_ai.append_array(HostNews.among(day_siege))
+			day_ai.append_array(HostNews.of_rows(day_raid.filter(func(e: Dictionary) -> bool: return e.has("type"))))
 			__keep_host_events(state)
 			# a raiding host that has left the crown's land leaves its beat
 			WarBeats.settle_day(data, state, day_battles)
@@ -366,8 +380,8 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			if host_news != null:
 				MissiveLog.add(data, state, host_news)
 			CapitalLetters.route(data, state, day_siege)
-			var sieges := SiegeSystem.news(day_siege).filter(func(e: Dictionary) -> bool: return not CapitalLetters.tells(data, e))
-			BattleLetters.route(data, state, day_battles + SiegeSystem.battles_called_off(day_siege), sieges + RaidSystem.news(day_raid))
+			var sieges := SiegeSystem.news(day_siege).filter(func(e: SiegeNews) -> bool: return not CapitalLetters.tells(data, e))
+			BattleLetters.route(data, state, day_battles + SiegeSystem.battles_called_off(day_siege), sieges, RaidSystem.news(day_raid))
 			SiegeLetters.route(data, state, day_siege)
 			TownLetters.route(data, state, day_siege)
 			ArmyLetters.file(data, state, day_supply + day_conduct)
@@ -381,18 +395,33 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			if not state.day_resolution.closes_month():
 				state.day = mini(state.day_resolution.day + 1, Calendar.DAYS_PER_TICK)
 		"COMPLETE":
-			events.open_day(state)
-			FirstMonthLetters.settle_day(data, state)
-			for rule in Learnings.newly_open(data, state):   # whatever moved the score today
-				MissiveLog.add(data, state, RealmLetters.learning_open(data, state, rule))
+			return __run_pieces([
+				func() -> void: events.open_day(state),
+				func() -> void: FirstMonthLetters.settle_works(data, state),
+				func() -> void: __fair_horse = FirstMonthLetters.horse_fair_days(data, state, "cavalry"),
+				func() -> void: __fair_foot = FirstMonthLetters.horse_fair_days(data, state, "infantry"),
+				func() -> void:
+					FirstMonthLetters.settle_horse_fair(data, state, __fair_horse, __fair_foot)
+					for rule in Learnings.newly_open(data, state):   # whatever moved the score today
+						MissiveLog.add(data, state, RealmLetters.learning_open(data, state, rule)),
+			], in_parts)
 	return Progress.new()
 
 
-## Runs a phase's pieces in order from the one it is at; with `in_parts` one a call.
+## The next host's decision of the day; whether another has still to decide. Each may search long roads.
+func __think_next(state: GameState) -> bool:
+	if not __thinkers.is_empty():
+		day_ai.append_array(EnemyAi.decide(data, state, __thinkers.pop_front()))
+	return not __thinkers.is_empty()
+
+
+## Runs a phase's pieces in order from the one it is at; with `in_parts` one a call. A piece that answers true
+## has more of the same to do and is called again before the next.
 func __run_pieces(pieces: Array[Callable], in_parts: bool) -> Progress:
 	while __piece < pieces.size():
-		pieces[__piece].call()
-		__piece += 1
+		var more: Variant = pieces[__piece].call()
+		if not (more is bool and more):
+			__piece += 1
 		if in_parts and __piece < pieces.size():
 			return Progress.new(Progress.RUNNING)
 	__piece = 0
@@ -405,13 +434,6 @@ func _resolve_battles(state: GameState, in_parts := false) -> Progress:
 			if not __march_on(state, in_parts):
 				return Progress.new(Progress.RUNNING)
 			__open_substep(state)
-		if state.day_resolution.protocol_version == 3:
-			for battle_id in state.day_resolution.substep_battle_ids:
-				if battle_id in state.day_resolution.acknowledged_encounters:
-					continue
-				if state.day_resolution.pending_decision.is_empty():
-					DayResolution.edit_of(state).block_on_encounter(battle_id)
-				return Progress.new(Progress.BLOCKED, state.day_resolution.pending_decision)
 		if state.day_resolution.battle_step != "fighting":
 			var ids: Array[int] = []
 			for battle: Battle in state.battles:
@@ -525,7 +547,7 @@ func __fight_next(state: GameState) -> Progress:
 
 
 func __keep_host_events(state: GameState) -> void:
-	DayResolution.edit_of(state).journal.host_events = day_ai.duplicate(true)
+	DayResolution.edit_of(state).journal.host_events = HostNews.copy_of(day_ai)
 
 
 func __keep_battle_events(today: DayResolution, battle_events: Array[BattleNews]) -> void:
@@ -534,179 +556,6 @@ func __keep_battle_events(today: DayResolution, battle_events: Array[BattleNews]
 		recorded.substep_index = today.substep_index
 		today.journal.battles.append(recorded)
 
-
-## A day an older save began without a protocol, by its own phases (DayResolution.LEGACY_PHASES).
-func _resolve_legacy_day(state: GameState) -> Day:
-	if state.day_resolution.phase == "prepare":
-		var done := _before_battles(state)
-		__capture_day(state)
-		var contacts := BattleDay.prepare_day(data, state)
-		var today := DayResolution.edit_of(state)
-		today.journal.works = done
-		today.journal.battles = contacts
-		today.battle_ids.assign(state.battles.map(func(b: Battle) -> int: return b.id))
-		today.battle_ids.sort()
-		today.phase = "encounters"
-	if state.day_resolution.phase == "encounters":
-		var today := DayResolution.edit_of(state)
-		for event in today.journal.battles:
-			if event.kind != BattleNews.START:
-				continue
-			var token := "%d:encounter:%d" % [today.day, event.battle_id]
-			if token in today.consumed_tokens:
-				continue
-			today.pending_decision = {"token": token, "kind": "encounter",
-				"battle_id": event.battle_id, "choices": ["continue"], "selected": ""}
-			return Day.blocked(today)
-		today.pending_decision = {}
-		today.phase = "battles"
-	if state.day_resolution.phase == "battles":
-		while state.day_resolution.battle_index < state.day_resolution.battle_ids.size():
-			var id := state.day_resolution.battle_ids[state.day_resolution.battle_index]
-			if _offer_battle_event(state, id).status == Progress.BLOCKED:
-				return Day.blocked(state.day_resolution)
-			var step := BattleDay.step(data, state, id)
-			if not step.is_ok():
-				return Day.stopped(step.error)
-			var today := DayResolution.edit_of(state)
-			today.journal.battles.append_array(step.events)
-			today.battle_index += 1
-		BattleSystem.finish_day(data, state)
-		DayResolution.edit_of(state).phase = "finish"
-	__restore_day(state.day_resolution.journal)
-	_after_battles(state)
-	__capture_day(state)
-	var report: TickReport = null
-	if state.day_resolution.month_end:
-		report = _settle_month(state)
-		report.finished_works = state.day_resolution.journal.works.duplicate(true)
-	else:
-		state.day += 1
-	return __end_day(state, state.day_resolution.day, report)
-
-
-func __capture_day(state: GameState) -> void:
-	var journal := DayResolution.edit_of(state).journal
-	journal.arrivals = day_arrivals.duplicate(true)
-	journal.couriers = day_couriers.duplicate(true)
-	journal.supply = day_supply.duplicate(true)
-	journal.conduct = day_conduct.duplicate(true)
-	journal.host_events = day_ai.duplicate(true)
-	journal.sieges = day_siege.duplicate(true)
-	journal.raids = day_raid.duplicate(true)
-
-
-## The day `state.day` ends (the date shown
-## is the day being played, and all of it happens as that day ends): works
-## step, the columns march, the couriers ride, the host eats. Returns the
-## works finished.
-func _before_battles(state: GameState) -> Array:
-	day_supply = []
-	day_conduct = []
-	day_siege = []
-	day_raid = []
-	var done := __work_day(state)
-	# A day on the road for every regiment under a march order.
-	# The arrivals go on day_arrivals rather than into the
-	# return value, which is the finished WORKS and is asserted as such by
-	# tests/kernel/month/test_tick_engine.gd.
-	day_arrivals = ArmyMarch.untold_arrivals(data, state, ArmyMarch.march_day(data, state))
-	# A seat whose town has fallen is cleared.
-	ArmyGround.reconcile(data, state)
-	# A province or a camp the realm lost, or a camp left empty, forgets its
-	# laws.
-	CampLaws.reconcile(data, state)
-	# The couriers ride AFTER the columns march (a one-day
-	# courier arrives as the day ENDS): he reaches the column where its day
-	# left it, and the order he delivers is marched on from tomorrow.
-	day_couriers = CourierArrivals.ride_day(data, state)
-	# The raider realm's hosts, ONCE
-	# a day: after the march and the couriers, so a host reads the places and
-	# the garrisons the day's battles will read; BEFORE the battles, so a column
-	# that marched into a garrisoned town's reach today has put its host in
-	# SIEGE before the contacts are taken. step_day (the meal, retreat, arrival,
-	# the columns sent on) then think_day the same day, so a host that set out
-	# or stood aside today chooses before its columns march tomorrow.
-	day_ai = EnemyAi.step_day(data, state)
-	day_ai.append_array(EnemyAi.think_day(data, state))
-	for m in EnemyAi.warnings(data, state):
-		MissiveLog.add(data, state, m)
-	var news := MissiveWriter.host_news(data, state, day_ai)
-	if news != null:
-		MissiveLog.add(data, state, news)
-	# The scouts' and contact letters, once a day after the hosts have moved and before the battles: a
-	# foe at hand of a column of ours is told BEFORE the battle letter that its
-	# contact may start.
-	BorderWatch.day(data, state)
-	Sight.scout_day(data, state)
-	return done
-
-
-func _after_battles(state: GameState) -> void:
-	# The sieges' day right AFTER the battles, once: an assault is that day's
-	# town battle, and its outcome moves the siege. The siege's news rides in
-	# the same battle letter, after the fighting.
-	day_siege = HostSieges.settle_day(data, state, day_battles)
-	# The raids' day right after the sieges, once: a host the day's battles
-	# beat pays its spoils, a raiding host takes its day (a siege whose
-	# garrison left has just turned its host RAID), one that stripped its manor
-	# sets out again. Its own events (TickEngine.day_raid); its news rides in
-	# the same battle letter, after the siege's.
-	day_raid = RaidSystem.settle_day(data, state, day_battles)
-	# A line held another day, read after the stances have settled.
-	CampSystem.finish_day(data, state, state.absolute_day())
-	ArmyTraining.camp_day(data, state)
-	# the sieges' and the raids' mode changes (HostMind.set_mode's host_mode
-	# events) join the day's record of the hosts; their news is the battle letter's
-	day_ai.append_array(day_siege.filter(func(e: Dictionary) -> bool: return e.has("type")))
-	day_ai.append_array(day_raid.filter(func(e: Dictionary) -> bool: return e.has("type")))
-	BattleLetters.route(data, state, day_battles + SiegeSystem.battles_called_off(day_siege),
-		SiegeSystem.news(day_siege) + RaidSystem.news(day_raid))
-	SiegeLetters.route(data, state, day_siege)
-	TownLetters.route(data, state, day_siege)
-	# The crown's sight, once a day
-	# when every column has marched and fought: the rumour's host ghost on its
-	# day, each foe the crown sees refreshed where it stands, the stale and
-	# the destroyed forgotten.
-	Sight.update(data, state)
-	# The supply lines' day: the towns
-	# refill their garrisons, the wagons roll, before the host eats.
-	# a supply warrant a courier delivered today sets its wagons out: said first
-	day_supply = SupplyLines.delivered_events(day_couriers)
-	__supply = SupplyToday.new()
-	day_supply.append_array(SupplyLines.day_step(data, state, __supply))
-	# The host eats a day of its month.
-	ArmyStores.eat_day(data, state, __supply)
-	var foes_food := EnemyHostMarch.eat_day(data, state) + EnemyFood.from_spies(day_couriers) + EnemyFood.note_day(data, state)
-	var food_news := MissiveWriter.host_news(data, state, foes_food)
-	if food_news != null:
-		MissiveLog.add(data, state, food_news)
-	day_ai.append_array(foes_food)
-	# A hungry host loses heart every day.
-	ArmyStores.hunger_day(data, state, __supply)
-	# Living off the land and desertion: after the meal, so the warnings below
-	# read what foraging left.
-	day_conduct = ArmyConduct.day_step(data, state, __supply)
-	# Assembly completes at the day-end; the new unit first acts tomorrow.
-	RecruitmentSystem.step_day(data, state)
-	# The day's supply warnings, read off what the host has left after eating.
-	day_supply.append_array(SupplyLines.warn_day(data, state, __supply))
-	# The month's economy is computed a bucket a day.
-	RealmEconomy.step_day(data, state)
-	HouseMen.step_day(data, state)
-	# a foreign host across the border drops its realm's standing
-	ForeignCourts.step_day(data, state)
-	ArmyPay.step_day(data, state)
-	# after the day's pay, so the last free day is still the house's
-	HouseLevies.step_day(data, state)
-	# a house's unpaid regiment held by a battle goes home the day it is free
-	ArmyPay.unpaid_leave(data, state)
-	Companies.step_day(data, state)
-	Revolts.step_day(data, state)
-	__bring_defeat(state)
-	# day_supply holds all of the day's supply news now
-	ArmyLetters.file(data, state, day_supply + day_conduct)
-	Inquiries.step_day(data, state)
 
 ## A war lost today has its scene today.
 func __bring_defeat(state: GameState) -> void:
@@ -735,7 +584,7 @@ var day_battles: Array[BattleNews] = []
 
 ## The sieges' events of the last day (HostSieges.settle_day), the quiet
 ## siege_day included; the battle letter carries SiegeSystem.news of them.
-var day_siege: Array = []
+var day_siege: Array[WarNews] = []
 
 ## The raids' events of the last day (RaidSystem.settle_day: raid_spoils,
 ## raid_begin, the quiet raid_day, host_mode); the battle letter carries
@@ -744,7 +593,7 @@ var day_raid: Array = []
 
 ## The hosts' events of the last day (EnemyAi.step_day then think_day:
 ## host_advance, host_mode), for the host-news letter.
-var day_ai: Array = []
+var day_ai: Array[HostNews] = []
 
 ## The buildings the last advance() left idle that were working the month before,
 ## [{cell, building, missing}] in cell then code order, for
@@ -757,7 +606,7 @@ var newly_idle: Array = []
 var began_withholding: Array[String] = []
 
 ## The steward's report on the month being settled, from its figures (__month_towns) to its
-## filing (__month_turn); null in the opening tick. Never saved.
+## filing (__month_concerns); null in the opening tick. Never saved.
 var steward_letter: Missive = null
 
 ## The month's hazard news (Hazards: the toll, then the endings), for the news bar.
@@ -840,6 +689,8 @@ func __month_pieces(state: GameState) -> Array[Callable]:
 		func() -> void: __month_laws(state, last_month_report),
 		func() -> void: __month_supply(state),
 		func() -> void: __month_turn(state, last_month_report),
+		func() -> void: __month_concerns(state, last_month_report),
+		func() -> void: __month_offers(state, last_month_report),
 	])
 	return pieces
 
@@ -891,7 +742,7 @@ func __month_towns(state: GameState) -> void:
 	TownStores.reconcile(data, state)
 	# The steward's report on the month just settled: ground
 	# truth. Its figures are taken here, and it is filed once the council's
-	# concerns are known (__month_turn), which say whether anything is wrong. The reign's OPENING tick (tick 0, run once at the
+	# concerns are known (__month_concerns), which say whether anything is wrong. The reign's OPENING tick (tick 0, run once at the
 	# start before any day is played) settles no real month, so it files no
 	# report — tick is 0 here only on that one call;
 	# every later settled month has already been incremented past it.
@@ -961,6 +812,7 @@ func __month_supply(state: GameState) -> void:
 func __month_turn(state: GameState, r: TickReport) -> void:
 	state.tick += 1
 	state.day = 1
+	StoryWatch.settle(data, state)   # what follows tonight already asks for the new month
 	month_hazard_news.append_array(Hazards.settle_month(data, state))
 	r.tick = state.tick
 	r.season = state.season()
@@ -989,12 +841,21 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 	FactionCourse.settle_month(data, state)
 	FactionFounding.settle_month(data, state)
 	ChapterArcs.settle_month(data, state)
+	StoryWatch.settle(data, state)   # the factions and the stories have moved, and the council's worries ask
 	Bond.open_month(data, state)
 	CapitalGuard.settle_month(data, state)
+
+
+## What the council finds grave as the new month begins, and the Steward's report, which says whether anything is.
+func __month_concerns(state: GameState, r: TickReport) -> void:
 	r.concerns = ConcernScanner.today(state, data, r)
 	if steward_letter != null:
 		MonthLetters.steward_judges(state, steward_letter, r.concerns)
 		MissiveLog.add(data, state, steward_letter)
+
+
+## What the council proposes about it, and the month's books closed.
+func __month_offers(state: GameState, r: TickReport) -> void:
 	r.suggestions = suggestions.generate(state, r.concerns, r.income("treasury"))
 	SuggestionGenerator.remember(state, r.suggestions)
 	Remarks.settle_month(data, state, r)

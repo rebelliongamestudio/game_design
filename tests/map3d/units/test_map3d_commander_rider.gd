@@ -115,7 +115,7 @@ func test_his_size_draws_his_horse_at_the_cavalrys_scale() -> void:
 	autofree(he)
 	autofree(knight)
 	# a size draws the model box at size x the piece height: metres of world per model metre
-	var his := repo.bal("map3d_commander_size") / Map3DUnits.model_size(he).y
+	var his := LookTables.number("map3d_commander_size") / Map3DUnits.model_size(he).y
 	var theirs := LookTables.all().army_art["cavalry"].size / Map3DUnits.model_size(knight).y
 	assert_almost_eq(his / theirs, 1.0, 0.001, "re-measure map3d_commander_size after a re-export of either model")
 
@@ -126,7 +126,7 @@ func test_he_stands_alone_ahead_of_the_first_rank_and_takes_no_place() -> void:
 	var frozen := SaveLoad.state_hash(state)
 	var ctx := _ctx(repo, state)
 	var layer := _layer(ctx)
-	var reference := Map3DGeometry.distance_for_bar(repo, ctx.meta, repo.bal("map3d_zoom_start_scale"), ctx.cam.view_size.y)
+	var reference := Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), ctx.cam.view_size.y)
 	var seen := {}
 	for reg: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), state):
 		var code := reg.regiment_code
@@ -158,8 +158,8 @@ func test_he_stands_alone_ahead_of_the_first_rank_and_takes_no_place() -> void:
 		assert_false((piece.build.anims as Array).has(rider._anim))
 		# his horse at the cavalry's world scale, whatever arm he leads
 		var k := root.scale.x * rider.scale.x
-		var cavalry_k := Map3DUnits.scale_for(repo, repo.bal("map3d_fov_deg"), ctx.cam.view_size.y, reference,
-			rider._height, repo.bal("map3d_commander_size") * repo.bal("map3d_piece_size"))
+		var cavalry_k := Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), ctx.cam.view_size.y, reference,
+			rider._height, LookTables.number("map3d_commander_size") * LookTables.number("map3d_piece_size"))
 		assert_almost_eq(k, cavalry_k, cavalry_k * 0.0001, code)
 		# centred on the files, ahead of the first rank (the piece's front is -z): the foremost slot,
 		# a figure's half depth, then one of his lengths clear and half his length, in the piece's metres
@@ -170,7 +170,7 @@ func test_he_stands_alone_ahead_of_the_first_rank_and_takes_no_place() -> void:
 			front_z = minf(front_z, slot.z)
 			left = minf(left, slot.x)
 			right = maxf(right, slot.x)
-		var lengths := 1.0 + 2.0 * repo.bal("map3d_commander_gap")  # his gap in lengths clear, then half his length
+		var lengths := 1.0 + 2.0 * LookTables.number("map3d_commander_gap")  # his gap in lengths clear, then half his length
 		var want_z := front_z - float((piece.build.figure_extent as Vector2).y) - rider._half.y * lengths * k / root.scale.x
 		assert_almost_eq(rider.position.x, (left + right) * 0.5, 1e-4, code + " is centred")
 		assert_almost_eq(rider.position.z, want_z, 1e-3, code + " is ahead of the first rank")
@@ -513,7 +513,7 @@ func _block(ctx: Map3DContext, piece: Map3DPiece) -> Dictionary:
 ## Where his centre stands along his block's facing: behind the backs of its rear rank by
 ## `map3d_commander_rear_gap` of his own lengths, and half his length.
 func _behind(block: Dictionary, rider: Map3DCommanderRider) -> float:
-	return float(block["back"]) - Map3DCommanderRider.lead_m(rider._half.y, rider._repo.bal("map3d_commander_rear_gap"), rider.global_basis.get_scale().x)
+	return float(block["back"]) - Map3DCommanderRider.lead_m(rider._half.y, LookTables.number("map3d_commander_rear_gap"), rider.global_basis.get_scale().x)
 
 
 ## Where a rider is drawn from his piece's root, flat world metres.
@@ -528,7 +528,7 @@ func _from_root(rider: Node3D) -> Vector2:
 ## (held at the slowest rate while he turns on the spot).
 func _ride_out(rider: Map3DCommanderRider) -> PackedVector2Array:
 	var trail := PackedVector2Array([_from_root(rider)])
-	var pace := rider._repo.bal("map3d_commander_walk_stride_m") * rider.global_basis.get_scale().x / rider._clip_s(Map3DSituations.COMMANDER_WALK)
+	var pace := LookTables.number("map3d_commander_walk_stride_m") * rider.global_basis.get_scale().x / rider._clip_s(Map3DSituations.COMMANDER_WALK)
 	var fastest := 0.0
 	for i in 3000:
 		if not rider.riding():
@@ -538,12 +538,12 @@ func _ride_out(rider: Map3DCommanderRider) -> PackedVector2Array:
 		if rider.riding():
 			var ground := trail[-1].distance_to(trail[-2])
 			assert_eq(_clip(rider), "MARCH_WALK")
-			assert_almost_eq(rider._anim.speed_scale, clampf(ground / 0.1 / pace, rider._repo.bal("map3d_unit_anim_min"),
-				rider._repo.bal("map3d_unit_anim_max")), 1e-3, "his hooves keep the ground he covers")
+			assert_almost_eq(rider._anim.speed_scale, clampf(ground / 0.1 / pace, LookTables.number("map3d_unit_anim_min"),
+				LookTables.number("map3d_unit_anim_max")), 1e-3, "his hooves keep the ground he covers")
 			fastest = maxf(fastest, rider._anim.speed_scale)
 	assert_false(rider.riding(), "he arrives")
 	# (his place is drawn in single-precision world metres, thousands from the origin: a part in a thousand)
-	assert_almost_eq(fastest, rider._repo.bal("map3d_commander_ride_pace"), 0.01, "on the straight he rides at his ride's pace")
+	assert_almost_eq(fastest, LookTables.number("map3d_commander_ride_pace"), 0.01, "on the straight he rides at his ride's pace")
 	return trail
 
 
@@ -654,7 +654,7 @@ func test_in_the_fight_he_keeps_with_a_block_walking_to_new_points() -> void:
 	# the block walks to new points, 2 m a frame ahead for 40 frames: he walks with it, never jumps.
 	# 0.1 s of his ride at his scale is the most ground a frame may cover.
 	var k := rider.global_basis.get_scale().x
-	var top := repo.bal("map3d_commander_ride_pace") * repo.bal("map3d_commander_walk_stride_m") * k / rider._clip_s(Map3DSituations.COMMANDER_WALK) * 0.1
+	var top := LookTables.number("map3d_commander_ride_pace") * LookTables.number("map3d_commander_walk_stride_m") * k / rider._clip_s(Map3DSituations.COMMANDER_WALK) * 0.1
 	assert_gt(top, 2.0, "he can keep up with a 2 m frame")
 	var last := rider.global_position
 	for i in 40:
@@ -666,7 +666,7 @@ func test_in_the_fight_he_keeps_with_a_block_walking_to_new_points() -> void:
 	assert_true(rider.riding(), "he is walking with his block")
 	assert_eq(_clip(rider), "MARCH_WALK")
 	# caught up, he covers the block's 2 m a frame: his hooves at 20 m/s over his walk's own pace
-	assert_almost_eq(rider._anim.speed_scale, 20.0 / (repo.bal("map3d_commander_walk_stride_m") * k / rider._clip_s(Map3DSituations.COMMANDER_WALK)), 1e-3)
+	assert_almost_eq(rider._anim.speed_scale, 20.0 / (LookTables.number("map3d_commander_walk_stride_m") * k / rider._clip_s(Map3DSituations.COMMANDER_WALK)), 1e-3)
 	# the block stands: he is behind it again, 80 m on, and commands
 	for i in 20:
 		rider.stand(0.1)
@@ -677,7 +677,7 @@ func test_in_the_fight_he_keeps_with_a_block_walking_to_new_points() -> void:
 	assert_almost_eq(Vector2(moved.x, moved.z).dot(Vector2(-face.y, face.x)), 0.0, 0.01)
 	# a block creeping on, slower than his walk can play (0.5 m a frame: 5 m/s under 0.3 of his pace):
 	# he lets it go and commands, and rides after it once it is a quarter of his length off
-	assert_lt(5.0, repo.bal("map3d_unit_anim_min") * repo.bal("map3d_commander_walk_stride_m") * k / rider._clip_s(Map3DSituations.COMMANDER_WALK))
+	assert_lt(5.0, LookTables.number("map3d_unit_anim_min") * LookTables.number("map3d_commander_walk_stride_m") * k / rider._clip_s(Map3DSituations.COMMANDER_WALK))
 	var rides := 0
 	var stands := 0
 	for i in 60:
@@ -734,13 +734,13 @@ func _live(piece: Map3DPiece) -> Dictionary:
 ## their battle points. Walked through, a tenth of a second a frame, with every check of the walk
 ## made each frame for both sides. With `right_m` each commander starts that far outside his new
 ## block's RIGHT file (a unit that stood facing another way): a long way round;
-## `bal` overrides balance keys. -> {repo, state, ctx, layer, own, foe, and per code: ran (frames
+## `bal` overrides the screens' numbers. -> {repo, state, ctx, layer, own, foe, and per code: ran (frames
 ## he galloped a long way), late (frames he was still riding after his men stood), took (frames
 ## his men walked), rode (the metres he covered)}.
 func _walk_in(drawn_up: bool, right_m := 0.0, bal := {}) -> Dictionary:
 	var repo := SuiteData.with_standoff(SuiteData.open_country(Play.open_on_invasion(SuiteData.repo())))
 	for key: String in bal:
-		repo.balance[key] = bal[key]
+		LookTables.numbers[key] = bal[key]
 	var state := Scenario.contact(repo, 10)
 	var foe := String(state.foes.keys()[0])
 	var own := ""
@@ -812,7 +812,7 @@ func _walk_in(drawn_up: bool, right_m := 0.0, bal := {}) -> Dictionary:
 			ran[code] = int(ran[code]) + int(rider._hurry and rider._gait == Map3DSituations.COMMANDER_GALLOP)
 			late[code] = int(late[code]) + int(rider.riding() and not bool(piece.battle.easing))
 			took[code] = int(took[code]) + int(was_easing)
-			var top := repo.bal("map3d_commander_ride_pace") * repo.bal("map3d_commander_gallop_stride_m" if gallop
+			var top := LookTables.number("map3d_commander_ride_pace") * LookTables.number("map3d_commander_gallop_stride_m" if gallop
 				else "map3d_commander_walk_stride_m") / rider._clip_s(Map3DSituations.COMMANDER_GALLOP if gallop else Map3DSituations.COMMANDER_WALK) * k * 0.1
 			var step := Vector2(rider.global_position.x - (last[code] as Vector3).x, rider.global_position.z - (last[code] as Vector3).z).length()
 			assert_lt(step, top + 0.05, "%s frame %d: no jump, no frame outruns his gait" % [code, i])
@@ -851,7 +851,7 @@ func test_he_comes_in_with_his_block_to_its_stand_off_line() -> void:
 		var k := rider.global_basis.get_scale().x
 		var at := _from_root(rider)
 		# within the quarter length a place may drift before he follows
-		var slack := repo.bal("map3d_commander_ride_min") * 2.0 * rider._half.y * k + 0.01
+		var slack := LookTables.number("map3d_commander_ride_min") * 2.0 * rider._half.y * k + 0.01
 		assert_almost_eq(at.dot(block["across"]), float(block["mid"]), slack, code + " is behind the middle of his block")
 		assert_almost_eq(at.dot(block["face"]), _behind(block, rider), slack, code + " ended close behind his rear rank")
 		var ahead := -rider.global_basis.z
@@ -875,7 +875,7 @@ func test_he_comes_in_with_his_block_on_the_day_of_contact() -> void:
 		var block := _block(f["ctx"], piece)
 		var k := rider.global_basis.get_scale().x
 		var at := _from_root(rider)
-		var slack := repo.bal("map3d_commander_ride_min") * 2.0 * rider._half.y * k + 0.01
+		var slack := LookTables.number("map3d_commander_ride_min") * 2.0 * rider._half.y * k + 0.01
 		assert_almost_eq(at.dot(block["across"]), float(block["mid"]), slack, code + " is behind the middle of his block")
 		assert_almost_eq(at.dot(block["face"]), _behind(block, rider), slack, code + " ended close behind his rear rank")
 		assert_eq(_clip(rider), "STANDBY")
@@ -942,7 +942,7 @@ func test_from_his_blocks_far_side_he_gallops_round_and_stands_as_his_men_do() -
 		var rider := Map3DCommanderRider.of_piece(piece)
 		var block := _block(f["ctx"], piece)
 		var k := rider.global_basis.get_scale().x
-		var slack := repo.bal("map3d_commander_ride_min") * 2.0 * rider._half.y * k + 0.01
+		var slack := LookTables.number("map3d_commander_ride_min") * 2.0 * rider._half.y * k + 0.01
 		var at := _from_root(rider)
 		assert_almost_eq(at.dot(block["across"]), float(block["mid"]), slack, code + " is behind the middle of his block")
 		assert_almost_eq(at.dot(block["face"]), _behind(block, rider), slack, code + " ended close behind his rear rank")
@@ -951,7 +951,7 @@ func test_from_his_blocks_far_side_he_gallops_round_and_stands_as_his_men_do() -
 	# ahead of foot: at his walk's ride (map3d_commander_ride_pace x his stride a loop, at his scale)
 	# the way takes over a second longer than his men's walk; galloping, he stands within a second of them
 	var rider := Map3DCommanderRider.of_piece(layer.built_piece(foot))
-	var walk := repo.bal("map3d_commander_ride_pace") * repo.bal("map3d_commander_walk_stride_m") / rider._clip_s(Map3DSituations.COMMANDER_WALK) \
+	var walk := LookTables.number("map3d_commander_ride_pace") * LookTables.number("map3d_commander_walk_stride_m") / rider._clip_s(Map3DSituations.COMMANDER_WALK) \
 		* rider.global_basis.get_scale().x
 	assert_gt(float(f["rode"][foot]) / walk, 0.1 * int(f["took"][foot]) + 1.0, "the fixture's way is too long for his walk")
 	assert_lt(int(f["late"][foot]), 10, "he stands within a second of his men")
@@ -1075,7 +1075,7 @@ func test_out_of_the_battle_he_rides_back_to_the_front_of_the_new_block() -> voi
 		assert_true(rider.position.z >= rear_z + extent.y - 1e-3 or absf(rider.position.x - (left + right) * 0.5) >= (right - left) * 0.5 + extent.x - 1e-3
 			or rider.position.z <= front_z - extent.y + 1e-3, str(rider.position))
 	assert_false(rider.riding(), "he arrives")
-	var lengths := 1.0 + 2.0 * repo.bal("map3d_commander_gap")
+	var lengths := 1.0 + 2.0 * LookTables.number("map3d_commander_gap")
 	assert_almost_eq(rider.position.x, (left + right) * 0.5, 1e-3, "centred on the files")
 	assert_almost_eq(rider.position.z, front_z - extent.y - rider._half.y * lengths * k / root.scale.x, 1e-3, "ahead of the first rank")
 	assert_almost_eq(rider.rotation.y, 0.0, 1e-4, "facing his unit's way")

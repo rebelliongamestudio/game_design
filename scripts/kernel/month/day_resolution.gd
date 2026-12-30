@@ -5,8 +5,8 @@ extends StateRecord
 ## `edit_of` after every call into another part of the kernel, for a copy of the state shares it. A
 ## StateRecord (docs/architecture/KERNEL_INTERNALS.md §4).
 ##
-## A day an older save began without a protocol (`is_legacy`) runs by its own four phases. A day
-## this build cannot read (`refusal`) keeps its saved row as it is, in `extra`, and no phase.
+## A day this build cannot read (`refusal`) keeps its saved row as it is, in `extra`, and no phase. One of the
+## first two protocols (`is_outdated`) is refused as the save is loaded (SaveLoad): it is too old.
 
 ## Stable phase names are part of the saved day-transaction protocol.
 const PHASES: Array[String] = [
@@ -19,11 +19,10 @@ const DEFAULT_SUBSTEP_COUNT := 10
 const SUBSTEP_ORDER: Array[String] = ["MARCH", "RECONCILE", "HOST_ARRIVAL", "CONTACT", "ENCOUNTER_DECISION", "BATTLE_STEP"]
 ## The protocols this build goes on with a saved day of -> the substep's order each saved. In 4 the king
 ## travelled in a step of his own, which nothing does any more.
-const SUBSTEP_ORDERS: Dictionary[int, Array] = {3: SUBSTEP_ORDER,
+const SUBSTEP_ORDERS: Dictionary[int, Array] = {
 	4: ["MARCH", "RECONCILE", "KING", "HOST_ARRIVAL", "CONTACT", "ENCOUNTER_DECISION", "BATTLE_STEP"],
 	PROTOCOL: SUBSTEP_ORDER}
 const DAY_BATTLE_ORDER: Array[String] = ["CONTACT", "ENCOUNTER_DECISION", "BATTLE_STEP"]
-const LEGACY_PHASES: Array[String] = ["prepare", "encounters", "battles", "finish"]
 const PROTOCOL := 5
 ## The kind of a question a day waits on outside its battles: a town of the king's, he in it, is offered terms (SiegeTerms).
 const SIEGE_QUESTION := "siege_terms"
@@ -43,7 +42,7 @@ const __RETIRED: Array[String] = ["king_budget", "king_substep_index"]
 var day := 1  ## of its month
 var absolute_day := 0
 var month_end := false  ## it closes its month
-## One of PHASES, `phase_cursor` its place there; in a legacy day one of LEGACY_PHASES.
+## One of PHASES, `phase_cursor` its place there.
 var phase := ""
 var phase_cursor := 0
 var substep_index := 0
@@ -65,7 +64,7 @@ var settle_month_compat := false  ## in an older save: it closes its month altho
 ## The order things are done in, saved so that a build with another order does not go on with the day.
 var substep_order: Array[String] = []
 var day_battle_order: Array[String] = []
-var protocol_version := 0  ## 0 in a legacy day
+var protocol_version := 0
 var substep_protocol_version := 0
 
 
@@ -125,8 +124,10 @@ static func edit_of(state: GameState) -> DayResolution:
 	return state.day_resolution
 
 
-func is_legacy() -> bool:
-	return protocol_version == 0
+## Whether an old save left it under way by an order of the day that is no longer kept: none was
+## written down with it, or it was the third.
+func is_outdated() -> bool:
+	return phase == "" and int(extra.get("protocol_version", 0)) in [0, 3]
 
 
 ## Every battle of the substep has fought.
@@ -139,10 +140,8 @@ func end_substep() -> void:
 	substep_index += 1
 
 
-## The columns have walked the first substep of the day, or all of a legacy day.
+## The columns have walked the first substep of the day.
 func has_marched() -> bool:
-	if is_legacy():
-		return phase in ["encounters", "battles", "finish"]
 	var march := PHASES.find("FIXED_TACTICAL_SUBSTEPS")
 	return phase_cursor > march or (phase_cursor == march and (substep_index > 0 or battle_step != ""))
 
@@ -160,8 +159,6 @@ func refusal() -> Variant:
 # --- Reading a saved row -----------------------------------------------------------
 
 static func __error_of(tx: Dictionary) -> Variant:
-	if not tx.get("protocol_version", 0):
-		return "" if String(tx.get("phase", "")) in LEGACY_PHASES else Msg.diag("day_resolution.unsupported_legacy_day_phase")
 	for field: String in ["protocol_version", "substep_protocol_version", "substep_count", "phase_cursor", "substep_index", "battle_index"]:
 		if not __whole_cursor(tx.get(field, -1)):
 			return Msg.diag("day_resolution.saved_day_cursor_not_whole", {"detail": field})

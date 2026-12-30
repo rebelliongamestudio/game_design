@@ -57,6 +57,10 @@ static func effects_of(rows: Array) -> Array[Effect]:
 		var effect: Effect
 		if row.has("personnel"):
 			effect = Effect.OfMen.new()
+		elif row.has("law"):
+			effect = Effect.LawSet.new()
+		elif row.has("action_code"):
+			effect = Effect.Ordered.new()
 		elif row.has("metric"):
 			var said: bool = row["delta"] == 0 and row.has("reason") and not row.has("kind") and not row.has("regiment")
 			effect = Effect.Note.new() if said else Change.OfMetric.new()

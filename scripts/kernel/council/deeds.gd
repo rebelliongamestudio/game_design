@@ -85,7 +85,7 @@ static func field_of(repo: DataRepository, record: BattleRecord) -> Variant:
 	if record.place_x_m != null:
 		var cell := MapEconomy.cell_at(repo, MapCoords.metres_to_pack(repo, Vector2i(record.place_x_m, record.place_y_m)))
 		if MapManors.is_manor(repo, cell):
-			return MapManors.label_of(repo, cell)
+			return ManorPlace.label_of(repo, cell)
 	return record.place
 
 
@@ -161,7 +161,7 @@ static func __noted(repo: DataRepository, state: GameState) -> Array[Deed]:
 static func __holds(state: GameState, entry: Change.Entry) -> bool:
 	match entry.kind:
 		IMPRISONED:
-			return Punishments.in_a_cell(state, entry.about)
+			return FactionSystem.in_a_cell(state, entry.about)
 		EXILED:
 			return not FactionSystem.at_court(state, entry.about) and not MilitaryIndex.is_dead(state, entry.about)
 	return entry.kind in state.event_state.flags

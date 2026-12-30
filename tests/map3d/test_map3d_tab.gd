@@ -12,15 +12,15 @@ const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
 
 
 func before_all() -> void:
-	FixtureWorld.open_in_views("map3d_tab")
+	FixtureWorld.open_in_views()
 
 
 func before_each() -> void:
-	session.kernel.data.balance["map3d_default"] = 1.0
+	LookTables.numbers["map3d_default"] = 1.0
 
 
 func after_each() -> void:
-	session.kernel.data.balance["map3d_default"] = 0.0
+	LookTables.numbers["map3d_default"] = 0.0
 
 
 func _court(has_scene: bool = true) -> GameRoot:
@@ -98,7 +98,7 @@ func test_no_built_scene_still_shows_the_view() -> void:
 
 
 func test_map3d_default_zero_holds_the_view_unloaded() -> void:
-	session.kernel.data.balance["map3d_default"] = 0.0
+	LookTables.numbers["map3d_default"] = 0.0
 	var r: GameRoot = await _court()
 	assert_false(r.map3d_view())
 	assert_false(r.current_screen.map3d_view().visible, "the suite's hold: nothing loads")

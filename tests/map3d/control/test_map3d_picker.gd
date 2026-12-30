@@ -3,10 +3,8 @@ extends SessionTest
 ## are one script, the selection another; the view re-emits their signals
 ## under its own names, so the screens change nothing.
 
-const RunDir := preload("res://tests/run_dir.gd")
-var _fixture := RunDir.dir("map3d_picker").path_join("test_map3d_picker_world.tscn")
-const WORLD := {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0],
-	"pack_px": [2560, 929], "sea_y": 5.0}
+const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
+var _fixture := FixtureWorld.empty()
 
 
 ## The HUD's counters, counting how often the picker reads their geometry.
@@ -67,13 +65,6 @@ class NoGroundCamera extends Map3DCameraView:
 
 func before_all() -> void:
 	session.run(&"start_campaign", [42])
-	var root := Node3D.new()
-	root.name = "Fixture"
-	root.set_meta("map3d_world", WORLD)
-	var packed := PackedScene.new()
-	packed.pack(root)
-	ResourceSaver.save(packed, _fixture)
-	root.free()
 
 
 func _view() -> Map3DView:
@@ -140,7 +131,7 @@ func test_a_town_is_still_clickable_with_no_dot_shown_in_the_no_dot_gap() -> voi
 			break
 	assert_ne(code, "", "the pack has a town")
 	var burg := session.kernel.data.burgs[code]
-	var house_m: float = session.kernel.data.bal("map3d_house_view_m")
+	var house_m: float = LookTables.number("map3d_house_view_m")
 	var ctx := v.context()
 	var min_m := Map3DGeometry.settlement_dot_min_view_m(session.kernel.data, ctx.meta, ctx.cam.view_size.y)
 	assert_gt(min_m, house_m, "the fixture's no-dot gap must be non-empty")

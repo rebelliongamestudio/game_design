@@ -118,6 +118,13 @@ func test_an_orders_answer_is_heard() -> void:
 	assert_eq(Session.heard_as(OrderOutcome.new("ARMY_DRILL")), "order")
 	assert_eq(Session.heard_as(OrderOutcome.refused("ARMY_DRILL", Msg.make("x"))), "refused")
 	assert_eq(Session.heard_as(OrderOutcome.new("DECREE_LAW")), "")
+	for code: String in ["ARMY_MARCH", "SUPPLY_POINT_SET", "SUPPLY_CARRY_SET", "ARMY_GARRISON"]:
+		var sent := OrderOutcome.new(code)
+		sent.effects.append(Change.OfMetric.new("treasury", -3.0))
+		assert_eq(Session.heard_as(sent), "order", "%s goes to the men: its courier's gold is not heard" % code)
+	var drilled := OrderOutcome.new("ARMY_DRILL")
+	drilled.effects.append(Change.OfMetric.new("treasury", -40.0))
+	assert_eq(Session.heard_as(drilled), "coin", "a drill is bought")
 
 
 ## GameRoot makes the player, and its title's buttons are heard.

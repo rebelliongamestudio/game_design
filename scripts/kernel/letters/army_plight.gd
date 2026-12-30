@@ -67,7 +67,7 @@ func step() -> bool:
 	var town := __refuge(__repo, __state, code) if __plans.any(func(plan: SupplyRelief.Plan) -> bool:
 		return plan.from == SupplyRelief.UNFED and code in plan.left) else ""
 	if town != "":
-		var at := MapManors.burg_px(__repo, town)
+		var at := Burg.px_of(__repo, town)
 		orders.append(OrderOffer.make("ARMY_MARCH", {"regiment": code, "x": at.x, "y": at.y},
 			Msg.make("letter.order.call_back", {"regiment": code, "town": town})))
 	__leave = __leave or (deserts and not __leaving(__repo, __state, code).is_empty())

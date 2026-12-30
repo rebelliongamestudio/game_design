@@ -62,13 +62,13 @@ func bind(p_ctx: Map3DContext, p_game: Map3DGameView, p_lines: Map3DLayerLines, 
 ## turns from one road onto another rounded (map3d_supply_corner_steps).
 static func world(p_ctx: Map3DContext, route: PackedVector2Array, step: float) -> PackedVector2Array:
 	var step_px := step / maxf(float(p_ctx.meta.get("m_per_px", 1.0)), 0.001)
-	var round := MapGeometry.smooth_open(route, int(p_ctx.repo.bal("map_route_smoothing_steps")))
+	var round := MapGeometry.smooth_open(route, int(LookTables.number("map_route_smoothing_steps")))
 	var laid := Map3DSupplyRoad.on_roads(p_ctx.repo,
 		Map3DSupplyRoad.unspur(Map3DGeometry.resample(round, step_px), step_px))
 	laid = Map3DSupplyRoad.soften(Map3DSupplyRoad.unspur(laid, step_px),
-		int(p_ctx.repo.bal("map3d_supply_ease_passes")))
-	laid = Map3DSupplyRoad.round_corners(laid, int(p_ctx.repo.bal("map3d_supply_corner_steps")),
-		p_ctx.repo.bal("map3d_supply_corner_turn_deg"))
+		int(LookTables.number("map3d_supply_ease_passes")))
+	laid = Map3DSupplyRoad.round_corners(laid, int(LookTables.number("map3d_supply_corner_steps")),
+		LookTables.number("map3d_supply_corner_turn_deg"))
 	var pts := PackedVector2Array()
 	for p in laid:
 		pts.append(p_ctx.to_world(p))
@@ -193,7 +193,7 @@ func _draw_tails() -> bool:
 ## Search again each FLOWING line whose day or record moved since its road
 ## was searched; forget the lines no longer flowing. True when any changed.
 func _refresh_roads(st: GameState) -> bool:
-	var day := st.absolute_day()
+	var day := game.time.today()
 	var live := {}
 	var changed := false
 	var flowing := game.supply.lines_in(SupplyLines.FLOWING)
@@ -265,7 +265,7 @@ func step(delta: float) -> void:
 	var fresh := _refresh_roads(st)
 	var on := units == null or units.shown
 	var moved := _pieces_sig()
-	if fresh or on != _shown_on or (moved != _body_sig and _since >= ctx.repo.bal("map3d_supply_follow_s")):
+	if fresh or on != _shown_on or (moved != _body_sig and _since >= LookTables.number("map3d_supply_follow_s")):
 		_shown_on = on
 		_since = 0.0
 		_draw_lines()

@@ -7,16 +7,6 @@ extends GutTest
 const SourceCode := preload("res://tests/source_code.gd")
 
 const DATA := "res://data"
-## Keys under screens/ that the kernel's own look helpers (map and manor
-## palettes, the economy view's relief and light, the province card) read.
-const ENGINE_LOOK_KEYS := [
-	"map_altitude_gain", "map_light_x", "map_light_y", "map_lod_town_pop",
-	"map_lod_town_scale", "map_lod_village_scale", "map_manor_alpha",
-	"map_manor_crown_deep", "map_manor_foreign_pale", "map_manor_house_sat",
-	"map_manor_house_val", "map_manor_saturation", "map_manor_shade_levels",
-	"map_manor_shade_step", "map_manor_value", "map_relief_max", "map_relief_min",
-	"map_relief_strength", "map_terrain_blend", "province_card_max_towns",
-]
 
 func _index() -> Dictionary:
 	var out := {}
@@ -67,6 +57,7 @@ func test_balance_files_sit_in_indexed_folders() -> void:
 			stray.append(p)
 	assert_true(stray.is_empty(), "balance.csv outside an indexed folder: %s" % [stray])
 
+## Of the rules' folders and the screens' together: a key says by itself who reads it.
 func test_no_balance_key_repeats() -> void:
 	var merged := DataCsv.load_balance(DATA)
 	assert_eq(DataRepository.last_error, "")
@@ -89,9 +80,7 @@ func test_engine_reads_no_screen_key() -> void:
 			continue
 		for r in DataCsv.parse_csv(path, ["key", "value"]):
 			var key := String(r["key"])
-			if ENGINE_LOOK_KEYS.has(key):
-				continue
 			if src.contains("\"%s\"" % key):
 				leaks.append("%s (%s/balance.csv)" % [key, folder])
 	assert_true(leaks.is_empty(),
-		"the engine reads screen keys; move each to its gameplay folder or list it in ENGINE_LOOK_KEYS:\n" + "\n".join(leaks))
+		"the kernel reads numbers of the screens; a rule's stands in its scene's folder:\n" + "\n".join(leaks))

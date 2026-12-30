@@ -5,24 +5,24 @@ extends RefCounted
 
 
 static func named(repo: DataRepository, rule: LearningRule) -> String:
-	return Words.text(repo, null, rule.named())
+	return Words.text(NameAnswers.of_the_tables(repo), rule.named())
 
 
 ## What it does once it is mastered.
 static func says(repo: DataRepository, rule: LearningRule) -> String:
-	return Words.say(repo, null, "ui.learning.says." + rule.code, __figures(repo, rule.code))
+	return Words.say(NameAnswers.of_the_tables(repo), "ui.learning.says." + rule.code, __figures(repo, rule.code))
 
 
 ## What it does the king harm by, "" for most.
 static func harms(repo: DataRepository, rule: LearningRule) -> String:
 	if rule.code != "printing_house":
 		return ""
-	return Words.say(repo, null, "ui.learning.harms.printing_house",
+	return Words.say(NameAnswers.of_the_tables(repo), "ui.learning.harms.printing_house",
 		{"church_tenths": roundi(LearningRule.worth(repo, rule.code, "church_opinion") * 10.0)})
 
 
 static func price(repo: DataRepository, rule: LearningRule) -> String:
-	return Words.say(repo, null, "ui.learning.price", cost(rule))
+	return Words.say(NameAnswers.of_the_tables(repo), "ui.learning.price", cost(rule))
 
 
 ## The figures of its price: its gold, and the months until it is done.

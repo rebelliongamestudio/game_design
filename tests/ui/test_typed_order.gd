@@ -55,7 +55,7 @@ func test_no_answer_from_the_model_is_a_refusal() -> void:
 
 func test_the_council_hears_so_many_orders_a_month() -> void:
 	model.raw = JSON.stringify({"narrative": "Aye.", "impacts": {}})
-	for i in int(session.kernel.data.bal("prompt_calls_per_tick")):
+	for i in int(LookTables.number("prompt_calls_per_tick")):
 		assert_true(_say("Hold the bridge.").is_ok())
 	assert_eq(_say("Hold the bridge.").error, Msg.make("ui.court.prompt_cap"))
 

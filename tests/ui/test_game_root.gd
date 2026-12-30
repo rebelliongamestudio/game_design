@@ -1,6 +1,7 @@
 extends SessionTest
 
 const BattleScenario := preload("res://tests/fixtures/battle_scenario.gd")
+const Play := preload("res://tests/invasion_play.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const Rows := preload("res://tests/view_rows.gd")
 var _battle_original_data: DataRepository
@@ -27,7 +28,7 @@ func _battle_root(two := false, day := 10, real_panel := false) -> GameRoot:
 	_battle_original_data = session.kernel.data
 	session.run(&"restart")
 	session.use_data(SuiteData.open_country(SuiteData.repo())) # Encounter controls use legal open formation ground.
-	session.kernel.data.balance["map3d_default"] = 0.0
+	LookTables.numbers["map3d_default"] = 0.0
 	session.run(&"adopt_state", [BattleScenario.two_battles(session.kernel.data, day) if two else BattleScenario.contact(session.kernel.data, day)])
 	session.run(&"adopt_state", [session.kernel.state])
 	session.fixture(func(s: GameState) -> void: SuiteData.summoned(session.kernel.data, s))
@@ -160,7 +161,7 @@ func test_encounter_month_end_only_publishes_after_completion() -> void:
 	assert_eq(session.kernel.state.tick, 1)
 	assert_eq(session.kernel.state.day, 30)
 	assert_eq(tally.count(&"month_closed"), 0)
-	var blocked: DayReply = session.run(&"advance_day")
+	var blocked: DayReply = Play.ask_again(session.run.bind(&"advance_day"))
 	assert_eq(blocked.status, "blocked")
 	assert_false(bool(blocked.ticked), "no completed-day output while blocked")
 	_confirm_encounter()
@@ -253,7 +254,7 @@ func test_blocked_day_keeps_notifications_across_json_load() -> void:
 	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
 	root.load_saved_reign()
 	var got: Array[String] = []
-	var handler := func(m: Dictionary) -> void: got.append(Words.text(session.kernel.data, session.kernel.state, m))
+	var handler := func(m: Dictionary) -> void: got.append(Words.text(session.kernel.names, m))
 	session.news_published.connect(handler)
 	_confirm_encounter()
 	root._process(0.0)
@@ -384,16 +385,18 @@ func test_no_screen_is_made_beside_the_threaded_loads() -> void:
 	assert_true(r.overlays_are_ready())
 	assert_false(BootLoads.loading(), "every load came in")
 	assert_eq(beside, [], "nothing was made meanwhile")
+	for page: Control in [r._war_room_screen, r._laws_screen, r._books_screen]:
+		assert_not_null(page, "in play the loading wheel covers what it takes")
 	assert_not_null(r.current_screen)
 
 ## Two lanes that read a file in common could wait for each other (BootLoads). A
 ## script is in both only when the game has it loaded already.
 func test_the_boots_lanes_read_no_file_in_common() -> void:
 	var repo: DataRepository = session.kernel.data
-	var before: float = repo.balance["map3d_default"]
-	repo.balance["map3d_default"] = 1.0
+	var before: float = LookTables.numbers["map3d_default"]
+	LookTables.numbers["map3d_default"] = 1.0
 	var lanes := BootLoads.lanes_of(repo, GameShell.OVERLAY_SCENES)
-	repo.balance["map3d_default"] = before
+	LookTables.numbers["map3d_default"] = before
 	assert_eq(lanes.size(), 2)
 	var seen := {}
 	for i in lanes.size():
@@ -549,6 +552,7 @@ func test_pause_menu_save_then_load_resumes_at_court() -> void:
 	r.current_screen.start_requested.emit()
 	await wait_process_frames(2)
 	session.menu_requested.emit()
+	_menu_btn(r, "LoadGame").pressed.emit()   # the new reign is unsaved: this asks
 	_menu_btn(r, "LoadGame").pressed.emit()
 	await wait_process_frames(2)
 	assert_eq(r.state, GameShell.State.COURT, "a clean save resumes at court")
@@ -572,7 +576,7 @@ func test_load_with_pending_event_waits_with_its_presenter() -> void:
 	await wait_process_frames(2)
 	assert_eq(r.state, GameShell.State.COURT, "the loaded reign waits on the table")
 	assert_not_null(session.kernel.state.pending_event, "the event still waits")
-	r.audience_with(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm))
+	r.audience_with(ConversationBeats.event_presenter(session.kernel))
 	await wait_process_frames(2)
 	assert_eq(r.state, GameShell.State.CONVERSATION)
 	assert_gt(r.current_screen.reply_buttons().size(), 0,
@@ -624,8 +628,8 @@ func test_the_clock_runs_on_the_council_and_the_court_and_stops_paused() -> void
 	r.current_screen.start_requested.emit()
 	await wait_process_frames(2)
 	assert_eq(r.state, GameShell.State.CONVERSATION, "the reign opens on the council")
-	var day_s: float = session.kernel.data.balance["time_day_seconds"]
-	session.kernel.data.balance["time_day_seconds"] = 0.001
+	var day_s: float = LookTables.numbers["time_day_seconds"]
+	LookTables.numbers["time_day_seconds"] = 0.001
 	# the main story's first event holds the clock
 	clear_event()
 	await wait_process_frames(1)
@@ -650,7 +654,7 @@ func test_the_clock_runs_on_the_council_and_the_court_and_stops_paused() -> void
 	await wait_process_frames(5)
 	assert_eq(session.kernel.state.absolute_day(), frozen, "paused again")
 	assert_eq(r.state, GameShell.State.COURT)
-	session.kernel.data.balance["time_day_seconds"] = day_s
+	LookTables.numbers["time_day_seconds"] = day_s
 
 
 ## The bench's clock hold writes the state
@@ -690,7 +694,7 @@ func test_the_menu_switches_the_music_off_and_remembers() -> void:
 ## bus stays as it is.
 func test_the_effects_row_steps_the_loudness_and_remembers() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameSettings.path))
-	var bal: Dictionary = session.kernel.data.balance
+	var bal: Dictionary = LookTables.numbers
 	var levels := EffectsLoudness.choices(bal)
 	assert_has(levels, 0, "silence is among the levels")
 	var r := _root()
@@ -772,7 +776,7 @@ func test_the_language_row_speaks_the_choice_and_remembers() -> void:
 ## (tests/pre_run.gd) and a cap forced over the setting is the one that runs.
 func test_the_frame_rate_row_caps_the_engine_and_remembers() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameSettings.path))
-	var bal: Dictionary = session.kernel.data.balance
+	var bal: Dictionary = LookTables.numbers
 	var was_forced := FrameCap.forced
 	FrameCap.forced = -1
 	var r := _root()
@@ -821,11 +825,11 @@ func test_space_pauses_and_resumes_the_game() -> void:
 	await wait_process_frames(2)
 	clear_event()   # the main story's first, which holds the clock
 	await wait_process_frames(1)
-	session.clock.set_speed(int(session.kernel.data.bal("time_speed_fast")))
+	session.clock.set_speed(int(LookTables.number("time_speed_fast")))
 	r._input(_space())
 	assert_eq(session.clock.speed, 0, "Space pauses")
 	r._input(_space())
-	assert_eq(session.clock.speed, int(session.kernel.data.bal("time_speed_fast")), "and resumes at the speed it ran")
+	assert_eq(session.clock.speed, int(LookTables.number("time_speed_fast")), "and resumes at the speed it ran")
 	session.clock.set_speed(0)
 	r.toggle_pause_menu()
 	r._input(_space())
@@ -923,13 +927,13 @@ func test_the_status_lines_follow_a_change_of_language() -> void:
 	var english := title.text
 	TranslationServer.set_locale("zh")
 	var title_said := title.text
-	var no_save := Words.say(null, null, "ui.menu.no_save")
+	var no_save := Words.say(null, "ui.menu.no_save")
 	TranslationServer.set_locale("en")
 	r._on_menu_save()   # no reign to save
 	var pause := r.pause_menu().find_child("Status", true, false) as Label
 	TranslationServer.set_locale("zh")
 	var pause_said := pause.text
-	var nothing := Words.say(null, null, "ui.menu.nothing_to_save")
+	var nothing := Words.say(null, "ui.menu.nothing_to_save")
 	TranslationServer.set_locale("en")
 	assert_eq(english, "No saved realm found.")
 	assert_eq(title_said, no_save)

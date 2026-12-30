@@ -120,6 +120,15 @@ func orders() -> ArmyOrderMenu:
 	return _orders
 
 
+## Begins what the first opening would wait for, on threads and while the room is shut (WarRoomView.make_ready).
+## The shell asks as it makes the room and again as a reign's screen is laid, for only a reign has a home.
+func make_ready() -> void:
+	if _bound:
+		return
+	_view.set_font(UiPalette.role_font("body_italic"))
+	_view.make_ready(session.kernel.data, session.frame_share, _home_sheet() if session.kernel.state != null else -1)
+
+
 ## Opens the room. `places`, in pack px, are what the player was busy with (his chosen army and where it is
 ## bound for): the table is laid with the sheets that hold them, as many as it takes.
 func open(places: Array[Vector2] = []) -> void:
@@ -212,10 +221,10 @@ func board_screen() -> MissiveScreen:
 func _build_board() -> void:
 	_board_vp = SubViewport.new()
 	_board_vp.name = "BoardViewport"
-	var w := int(session.kernel.data.bal("war_board_px"))
+	var w := int(LookTables.number("war_board_px"))
 	_board_vp.size = Vector2i(w, int(round(float(w) * 0.8 / 1.2)))
 	# laid out at war_board_layout_px, drawn at war_board_px: larger type, still sharp
-	var lw := int(session.kernel.data.bal("war_board_layout_px"))
+	var lw := int(LookTables.number("war_board_layout_px"))
 	_board_vp.size_2d_override = Vector2i(lw, int(round(float(lw) * 0.8 / 1.2)))
 	_board_vp.size_2d_override_stretch = true
 	_board_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -330,8 +339,8 @@ func _on_laid(index: int) -> void:
 ## The laid sheet's title; `index` names it while the view has no sheet of its own yet.
 func __word_title(index: int) -> void:
 	var s: Dictionary = _view.laid_sheet() if not _view.laid_sheet().is_empty() else WarSheets.series(session.kernel.data)[index]
-	%Title.text = Words.say(session.kernel.data, session.kernel.state, "ui.war.sheet", {"id": s["id"], "name": s["name"]}) if String(s["name"]) != "" \
-		else Words.say(session.kernel.data, session.kernel.state, "ui.war.sheet_plain", {"id": s["id"]})
+	%Title.text = Words.say(session.kernel.names, "ui.war.sheet", {"id": s["id"], "name": s["name"]}) if String(s["name"]) != "" \
+		else Words.say(session.kernel.names, "ui.war.sheet_plain", {"id": s["id"]})
 
 
 ## One flat button per regiment off this sheet ("label → numeral") that lays
@@ -366,12 +375,12 @@ func _fill_margin() -> void:
 	# grows down over the sheet's corner and its pieces
 	var rows := box.get_child_count()
 	var scroll: ScrollContainer = %MarginScroll
-	var cap := int(session.kernel.data.bal("war_margin_rows"))
+	var cap := int(LookTables.number("war_margin_rows"))
 	var row_h := (box.get_child(0) as Control).get_combined_minimum_size().y if rows > 0 else 0.0
 	var height := row_h * float(mini(rows, cap))
 	if bool(sig[2]):
 		var none := Label.new()
-		none.text = Words.say(session.kernel.data, session.kernel.state, "ui.war.screen.none_on_sheet")
+		none.text = Words.say(session.kernel.names, "ui.war.screen.none_on_sheet")
 		none.theme_type_variation = &"WarMarginNone"
 		box.add_child(none)
 		box.move_child(none, 0)
@@ -469,7 +478,7 @@ func close(animate := true) -> void:
 	closed.emit()
 	if animate and get_parent() != null:
 		WarScrollReveal.play(get_parent(), rect, picture, false,
-			session.kernel.data.bal("war_unroll_s"), session.kernel.data.bal("war_unroll_roller_px"))
+			LookTables.number("war_unroll_s"), LookTables.number("war_unroll_roller_px"))
 
 
 func refresh() -> void:

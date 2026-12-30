@@ -164,10 +164,16 @@ func lacks_woods() -> bool:
 
 
 ## The woods' bitmap from its file (~20 ms), null without one. It keeps nothing, so a thread may ask: WarRelief's
-## reads it for the first sheet's ink, ahead of the main thread asking.
+## reads it for the first sheet's ink, ahead of the main thread asking. Of its channels only the two that say
+## something are kept: it stays in memory for good.
 func load_woods() -> Image:
 	var path := _dir + "/woods.png"
-	return Image.load_from_file(path) if FileAccess.file_exists(path) else null   # res://: exported, the res:// tree is the pack
+	if not FileAccess.file_exists(path):   # res://: exported, the res:// tree is the pack
+		return null
+	var out := Image.load_from_file(path)
+	if out != null:
+		out.convert(Image.FORMAT_RG8)
+	return out
 
 
 ## Keeps the bitmap a thread has loaded, unless it was read meanwhile. Main thread only, as `woods` is: every

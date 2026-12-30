@@ -181,7 +181,7 @@ func test_a_burst_grows_with_the_distance_past_its_full_size() -> void:
 func test_a_battle_is_watched_from_where_its_blows_show() -> void:
 	var repo := SuiteData.repo()
 	for camera: String in ["map3d_tactics_camera_m", "map3d_parley_camera_m"]:
-		assert_lt(repo.bal(camera), repo.bal("map3d_impact_near_m"), camera)
+		assert_lt(LookTables.number(camera), LookTables.number("map3d_impact_near_m"), camera)
 
 
 ## The burst stands at the weapon, not midway between the two; never deeper than `impact_off_m` before a man

@@ -80,7 +80,7 @@ func play(beat: ConversationBeats.OfDebate) -> void:
 	if not settled[0]:
 		__waited = beat
 		__stage._fit_sheet()
-		__stage.get_tree().create_timer(__stage.session.kernel.data.bal("ui_debate_wait_s")).timeout.connect(settle.bind(null))
+		__stage.get_tree().create_timer(LookTables.number("ui_debate_wait_s")).timeout.connect(settle.bind(null))
 
 
 func __speak(beat: ConversationBeats.OfDebate) -> void:
@@ -116,14 +116,14 @@ func __add_answers(beat: ConversationBeats.OfDebate) -> void:
 func __words(beat: ConversationBeats.OfDebate) -> Variant:
 	if __lines != null:
 		return __lines.of(beat.debate, beat.speaker)
-	var c := __stage.session.kernel.state.characters[beat.speaker] as Character
+	var c := __stage.session.kernel.people.person(beat.speaker)
 	var leans := "more" if float(c.ideology[beat.debate.axis]) > 0.0 else "less"
 	return __line("debate_%s_%s_%s" % [beat.debate.axis, leans, "against" if beat.is_answer else "for"], beat.speaker)
 
 
 func __line(key: String, who: String) -> Variant:
-	var state := __stage.session.kernel.state
-	return TemplateVoicer.line(__stage.session.kernel.data, key, (state.characters[who] as Character).traits, state.tick)
+	var kernel := __stage.session.kernel
+	return TemplateVoicer.line(kernel.data, key, kernel.people.person(who).traits, kernel.time.tick())
 
 
 ## What a ruling for `side` does to the two, without its figures.
@@ -165,7 +165,7 @@ func ruled(outcome: OrderOutcome, since: int, said: CourtWords.Line = null) -> v
 		var fate := "unsettled" if side == CouncilDebates.NEITHER else ("upheld" if side == beat.speaker else "overruled")
 		__stage._say(beat.speaker, __line("debate_" + fate, beat.speaker))
 	__stage._say("herald", [TemplateVoicer.line(__stage.session.kernel.data, "outcome_" + CouncilDebates.RULE, [],
-		__stage.session.kernel.state.tick)] + outcome.reasons_under("law") + outcome.reasons_under("promise"))
+		__stage.session.kernel.time.tick())] + outcome.reasons_under("law") + outcome.reasons_under("promise"))
 
 
 ## The debate on the sheet ended without the king: the month turned under the open sheet, or

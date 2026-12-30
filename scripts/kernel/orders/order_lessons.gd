@@ -28,7 +28,7 @@ static func of(data: DataRepository, state: GameState, report: TickReport, known
 	if row == null or known.has(row.kind()):
 		return null
 	var proposed := SuggestionGenerator.adviser_seat(report, ActionRequest.make(outcome.action_code, outcome.params))
-	var seat := ConcernScanner.speaker(state, data, proposed if proposed != "" else row.seat)
+	var seat := EmptySeats.speaker(data, state, proposed if proposed != "" else row.seat)
 	if not state.council.has(seat):
 		return null
 	var said := Said.new()

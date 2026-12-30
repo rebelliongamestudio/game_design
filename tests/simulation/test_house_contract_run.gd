@@ -1,9 +1,9 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
-## Explicit opt-in: the houses of the realm over 36 months with no order given
-## (docs/design/ECONOMY_SYSTEM.md §12), the days played as
-## tools/balance/chapter0_numbers.gd plays them.
+## Explicit opt-in: 36 months of a king who gives no order (beria, seed 44; docs/design/ECONOMY_SYSTEM.md
+## §12), each day played on a Kernel by its advance_day command. The reign is played once and looked at from
+## three sides: the houses' purses, the pay of their men, the crown's credit and its standing abroad.
 
 const MONTHS := 36
 const FIRST_YEAR := 12
@@ -11,31 +11,43 @@ const FIRST_YEAR := 12
 const SAVED_AT := 20
 
 var repo: DataRepository
+## How each foreign realm stood as the reign began, and the day the first host crossed (-1 before).
+var __seeds: Dictionary[String, String] = {}
+var __crossed_on := -1
 
 
 func before_each() -> void:
 	repo = SuiteData.loaded()
 
 
-func test_the_purses_over_thirty_six_months() -> void:
-	var engine := TickEngine.new(repo)
-	var s := SuiteData.campaign(repo, 44)
+func test_thirty_six_months_of_a_king_who_does_nothing() -> void:
+	var k := _kernel(SuiteData.campaign(repo, 44))
+	var s := k.state
 	var crown := MapManors.crown(s)
+	for kingdom: String in s.realms:
+		__seeds[kingdom] = ForeignCourts.stance_of(repo, null, kingdom)
 	var disturbed := {}
 	var saved := ""
 	for month in range(1, MONTHS + 1):
 		for d in Calendar.DAYS_PER_TICK - 1:
-			_day(engine, s)
+			_day(k)
+			s = k.state
 			_note_foes(s, disturbed)
+			_check_credit(s)
 		_check_settlement(s, month, crown)
 		var months := RealmEconomy.purses(repo, s).houses
-		_day(engine, s)
+		_day(k)
+		s = k.state
 		_note_foes(s, disturbed)
+		_check_credit(s)
 		for e in s.manor_log:
 			if e.kind == ChangeLog.OWNER:
 				disturbed[e.from] = true
 				disturbed[e.to] = true
-		s.pending_event = null   # nobody is at the table to answer it
+		_leave_unheard(k)
+		s = k.state
+		if month <= FIRST_YEAR:
+			_check_pay(s, month)
 		for family: String in s.houses:   # a plot's gold from abroad is no month's tax
 			if s.houses[family].log.any(func(e: Change.Entry) -> bool: return e.kind in [HouseBook.PLOT, HouseBook.PLOT_FOUND]):
 				if not disturbed.has(family):
@@ -64,15 +76,62 @@ func test_the_purses_over_thirty_six_months() -> void:
 	var left_alone := s.houses.keys().filter(func(family: String) -> bool: return not disturbed.has(family))
 	gut.p("left in peace: %s" % [left_alone])
 	assert_gte(left_alone.size(), 10, "the bound of twelve months was asked of most houses to the end")
+	assert_eq([s.tick, s.day], [MONTHS, 1])
+	_check_standing(s)
 
-	var again := GameState.from_dict(JSON.parse_string(saved))
-	engine = TickEngine.new(repo)
+	var again := _kernel(GameState.from_dict(JSON.parse_string(saved)))
 	for i in (MONTHS - SAVED_AT) * Calendar.DAYS_PER_TICK:
-		_day(engine, again)
-		if again.day == 1:
-			again.pending_event = null
-	assert_eq(again.tick, s.tick)
-	assert_eq(SaveLoad.state_hash(again), SaveLoad.state_hash(s), "the save plays on as the run it was taken from")
+		_day(again)
+		if again.state.day == 1:
+			_leave_unheard(again)
+	assert_eq(again.state.tick, s.tick)
+	assert_eq(SaveLoad.state_hash(again.state), SaveLoad.state_hash(s), "the save plays on as the run it was taken from")
+
+
+## After every day: no loan, and no plot before the first host has crossed.
+func _check_credit(s: GameState) -> void:
+	assert_eq(s.loans, [], "day %d: no loan" % s.absolute_day())
+	if __crossed_on < 0 and s.realms.values().any(func(r: ForeignRealm) -> bool: return r.host_day >= 0):
+		__crossed_on = s.absolute_day()
+	if __crossed_on < 0:
+		assert_eq(_plots(s), 0, "day %d: no plot before the first crossing" % s.absolute_day())
+
+
+## At the end: the foray has crossed, and every realm that sent no host stands where it did or one step up.
+func _check_standing(s: GameState) -> void:
+	gut.p("first crossing on day %d; plots by month %d: %d" % [__crossed_on, MONTHS, _plots(s)])
+	assert_gt(__crossed_on, 0, "the foray crosses")
+	var order: Array = repo.standing_bands.map(func(row: StandingBand) -> String: return row.band)
+	for kingdom: String in __seeds:
+		var r := s.realms[kingdom]
+		var seed := __seeds[kingdom]
+		gut.p("%s: seed %s, now %s at %d" % [kingdom, seed, r.band, r.standing])
+		if r.host_day >= 0:
+			continue
+		if not seed in order:
+			assert_eq(r.band, seed, "%s: a treaty never moves" % kingdom)
+			continue
+		assert_between(order.find(seed) - order.find(r.band), 0, 1, "%s: its seed band or one step up" % kingdom)
+
+
+## The plots of every house's log.
+func _plots(s: GameState) -> int:
+	var n := 0
+	for family: String in s.houses:
+		for entry in s.houses[family].log:
+			if entry.kind in [HouseBook.PLOT, HouseBook.PLOT_FOUND]:
+				n += 1
+	return n
+
+
+## After each month of the first year: the crown owes no regiment its pay, and no house is out of gold.
+func _check_pay(s: GameState, month: int) -> void:
+	for code: String in s.regiments:
+		var entry: Regiment = s.regiments[code]
+		assert_eq([entry.house_service.owed, entry.house_service.owed_months], [0, 0],
+			"month %d: the crown owes %s" % [month, code])
+	for family: String in HouseContract.houses(repo, s):
+		assert_gt(s.houses[family].purse, 0, "month %d: %s's purse" % [month, family])
 
 
 ## The month settled on a copy: every manor's tax goes to the crown's house, a
@@ -124,8 +183,33 @@ func _save_of(s: GameState) -> String:
 	return JSON.stringify(s.to_dict(), "\t", true, true)
 
 
+## A kernel running `s`, adopted as a load would.
+func _kernel(s: GameState) -> Kernel:
+	var k := Kernel.new(repo)
+	_run(k, &"adopt_state", [s])
+	return k
+
+
+## Posts one command, steps the kernel and returns the command's reply.
+func _run(k: Kernel, kind: StringName, args: Array = []) -> Variant:
+	var id := k.post(kind, args)
+	k.step()
+	for out: Dictionary in k.drain_outbox():
+		if int(out["id"]) == id:
+			return out["reply"]
+	return null
+
+
+## The month's beat goes unanswered: nobody is at the table.
+func _leave_unheard(k: Kernel) -> void:
+	_run(k, &"fixture", [func(s: GameState) -> void: s.pending_event = null])
+
+
 ## One whole day: every encounter goes on, a battle's decision is the commander's own.
-func _day(engine: TickEngine, s: GameState) -> void:
-	var out := Play.day(engine, s, true)
-	if out.status != "complete":
-		fail_test("day %d stopped: %s" % [s.absolute_day(), out])
+func _day(k: Kernel) -> void:
+	var out: DayReply = _run(k, &"advance_day")
+	while out.status == Progress.BLOCKED:
+		_run(k, &"resolve_battle_decision", [String(out.decision["token"]), Play.unattended_choice(repo, k.state, out.decision)])
+		out = _run(k, &"advance_day")
+	if out.status != Progress.COMPLETE:
+		fail_test("day %d stopped: %s" % [k.state.absolute_day(), out])

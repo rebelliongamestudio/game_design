@@ -11,6 +11,8 @@ extends Map3DOrderView
 signal object_selected(target: MapTarget)
 ## The kingdom under the pointer, "" off the land: the screens put that
 ## country's card in the left column.
+## A click opened a stack of far symbols: it chooses nothing, so object_selected says nothing of it.
+signal stack_opened
 signal country_hovered(kingdom_code: String)
 
 ## The view's own authored scene (the tree, flags and anchors live there).
@@ -126,6 +128,7 @@ func _ready() -> void:
 	_selection.battle_clicked.connect(look_at_battle)
 	_selection.lit_changed.connect(_relight)
 	_hud.armies().stack_toggled.connect(_relight)
+	_hud.armies().stack_opened.connect(func() -> void: stack_opened.emit())
 	for part: Object in [_units, _themes, $Viewport/World/Sward]:
 		part.set("mode", _mode)
 	_input.route.bent.connect(func(wps: PackedVector2Array) -> void: route_bent.emit(wps))
@@ -222,7 +225,7 @@ func _load_world() -> bool:
 	_built = got
 	_meta = _built.get_meta("map3d_world")
 	_ctx = Map3DContext.new(_repo, _meta, _built)
-	daylight = Map3DDaylight.new(_repo)
+	daylight = Map3DDaylight.new()
 	_ctx.cam.viewport = _viewport
 	_ctx.cam.view_size = size
 	__feed.apply(_ctx)  # fed by the screen (feed)
@@ -372,7 +375,7 @@ func _process(delta: float) -> void:
 	# each part already knows of it (Map3DGameView.settling), and the parts below `live` wait
 	var live := _loaded and not _ctx.game.settling()
 	_border_clock += delta
-	if live and (_border_clock >= _repo.bal("map3d_border_refresh_s") or _borders.drawn_anew()):
+	if live and (_border_clock >= LookTables.number("map3d_border_refresh_s") or _borders.drawn_anew()):
 		_border_clock = 0.0
 		refresh_borders()
 	if _loaded:
@@ -381,7 +384,7 @@ func _process(delta: float) -> void:
 		if _couriers.step(delta): _hud.refresh()  # the couriers' roads and counters follow them
 		_town_carts.step()  # to the columns as they are drawn
 		var st: GameState = _ctx.game.state() if live else null
-		daylight.step(delta, _ctx.game.clock_speed(), st.absolute_day() - 1.0 + _ctx.game.day_share() if st != null else -1.0, _sun)
+		daylight.step(delta, _ctx.game.clock_speed(), _ctx.game.time.today() - 1.0 + _ctx.game.day_share() if st != null else -1.0, _sun)
 		daylight.show(_sun, _sky)
 	if live:
 		_weather.step()
@@ -406,12 +409,12 @@ func _relight() -> void:
 ## Near the ground the regiments are figures, far out symbols (Map3DUnits.symbol_mode).
 func _sync_unit_mode(force: bool = false) -> void:
 	if _ctx == null: return
-	var enter := Map3DGeometry.distance_for_bar(_repo, _meta, _repo.bal("map3d_unit_symbol_enter_scale"), _ctx.cam.view_size.y)
-	var leave := Map3DGeometry.distance_for_bar(_repo, _meta, _repo.bal("map3d_unit_symbol_leave_scale"), _ctx.cam.view_size.y)
+	var enter := Map3DGeometry.distance_for_bar(_repo, _meta, LookTables.number("map3d_unit_symbol_enter_scale"), _ctx.cam.view_size.y)
+	var leave := Map3DGeometry.distance_for_bar(_repo, _meta, LookTables.number("map3d_unit_symbol_leave_scale"), _ctx.cam.view_size.y)
 	var next := Map3DUnits.symbol_mode(_mode.symbols, _ctx.cam.distance, enter, leave)
 	var changed := next != _mode.symbols
 	_mode.symbols = next
-	_units.soon = _mode.military and next and _ctx.cam.distance <= leave * _repo.bal("map3d_unit_ready_ahead")
+	_units.soon = _mode.military and next and _ctx.cam.distance <= leave * LookTables.number("map3d_unit_ready_ahead")
 	if _units.shown != (_mode.military and not next): _units.set_shown(_mode.military and not next)
 	_hud.apply_military_mode(next, _mode.military and _loaded, changed or force)
 
@@ -444,11 +447,23 @@ func pick_at(pos: Vector2) -> MapTarget: return _picker.pick_at(pos) if _loaded 
 func opens_stack(picked: MapTarget) -> bool: return _loaded and _hud.armies().opens_stack(picked)
 func close_stack() -> bool: return _loaded and _hud.armies().close_stack()
 ## A day has ended: what of its supply the map shows (Map3DLayerTownCarts).
-func show_supply(events: Array) -> void: _town_carts.show_day(events)
+func show_supply(events: Array[KernelEvent]) -> void: _town_carts.show_day(events)
 
 func screen_pos_of_px(pack_px: Vector2) -> Variant: return _input.route.screen_of(pack_px) if _loaded else null  # the march confirm keeps off the route
 func selected_army() -> String: return "" if _selection.armies().is_empty() else _selection.armies()[0]
 func selected_armies() -> Array: return _selection.armies() if _loaded else []
+func other_mark_rects(code: String) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if not _loaded:
+		return out
+	var rects: Dictionary = _hud.armies().unit_rects().duplicate()
+	for mark: ArmyMark in _hud.armies().markers():  # a fleet's counter is no piece's box
+		rects[mark.code] = mark.rect
+	var own: Rect2 = rects.get(code, Rect2())
+	for other: String in rects:
+		if rects[other] != own:
+			out.append(rects[other])
+	return out
 func clear_selection() -> void: _selection.clear()
 
 func look_at_pack(pack_px: Vector2, at_distance: float = -1.0, aside_px := Vector2.ZERO) -> void:
@@ -470,7 +485,7 @@ func look_at_battle(id: int) -> void:
 			at.append(drawn[code])
 	var round_them := Map3DGeometry.circle_round(at)
 	_rig.place(Vector2(round_them.x, round_them.y), Map3DGeometry.distance_to_frame(round_them.z + Map3DBattleGroups.lane_m(_ctx),
-		_repo.bal("map3d_fov_deg"), _ctx.cam.view_size, _repo.bal("map3d_battle_frame_share")), _ctx.cam.yaw)
+		LookTables.number("map3d_fov_deg"), _ctx.cam.view_size, LookTables.number("map3d_battle_frame_share")), _ctx.cam.yaw)
 
 ## Whether the map acts out a duel or a rite whose outcome has not been seen yet (Map3DDuelShow, Map3DRiteShow).
 func is_showing_untold() -> bool:

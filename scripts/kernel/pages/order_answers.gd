@@ -20,6 +20,15 @@ func place_refusal_of(request: ActionRequest) -> Dictionary:
 	return ActionSystem.new(_repo).validate_place(request, _state())
 
 
+## What came of the orders given since the month began, copies, the oldest first; the month's effects of the laws
+## stand among them.
+func outcomes_this_month() -> Array[OrderOutcome]:
+	var out: Array[OrderOutcome] = []
+	for outcome in _state().recent_outcomes:
+		out.append(outcome.clone() as OrderOutcome)
+	return out
+
+
 ## The drill of the whole army, with what refuses it now.
 func drill() -> OrderOffer:
 	var offer := RealmOrders.drill(_repo, _state())

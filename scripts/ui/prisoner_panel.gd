@@ -49,21 +49,21 @@ func show_view(view: PrisonerView) -> void:
 	if view == null:
 		view = PrisonerView.new()
 	_view = view
-	%Summary.text = Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.summary", {"held": UiPalette.format_int(view.current_count), "captured": UiPalette.format_int(view.historical_captured)})
+	%Summary.text = Words.say(session.kernel.names, "ui.prisoner.summary", {"held": UiPalette.format_int(view.current_count), "captured": UiPalette.format_int(view.historical_captured)})
 	var old_id := _id_of(_batch(%Batch))
 	var remembered := _remember(%Batch, %Count, %Wounded, %Names)
 	var reciprocal := _remember(%Reciprocal, %OtherCount, %OtherWounded, %OtherNames)
 	%Batch.clear()
 	%Reciprocal.clear()
 	for batch in view.batches:
-		%Batch.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.batch", {"holder": _words(batch.holder_label), "people": _people(batch.count), "origin": _words(batch.origin_label)}))
+		%Batch.add_item(Words.say(session.kernel.names, "ui.prisoner.batch", {"holder": _words(batch.holder_label), "people": _people(batch.count), "origin": _words(batch.origin_label)}))
 		%Batch.set_item_metadata(%Batch.item_count - 1, batch)
 		if batch.id == old_id: %Batch.select(%Batch.item_count - 1)
 	if %Batch.item_count > 0:
 		_batch_selected(%Batch.selected)
 		_restore(remembered, %Batch, %Count, %Wounded, %Names)
 	else:
-		%BatchDetails.text = Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.none")
+		%BatchDetails.text = Words.say(session.kernel.names, "ui.prisoner.none")
 		%People.clear()
 	if %Reciprocal.item_count > 0:
 		for i: int in %Reciprocal.item_count:
@@ -73,7 +73,7 @@ func show_view(view: PrisonerView) -> void:
 	var previous := _proposal_id()
 	%Proposal.clear()
 	for proposal in view.proposals:
-		%Proposal.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.proposal_item", {
+		%Proposal.add_item(Words.say(session.kernel.names, "ui.prisoner.proposal_item", {
 			"kind": _kind_label(proposal.request.kind), "gold": UiPalette.format_int(proposal.request.money),
 			"status": Words.word("prisoner.status", proposal.status)}))
 		%Proposal.set_item_metadata(%Proposal.item_count - 1, proposal)
@@ -96,16 +96,16 @@ static func _id_of(batch: KingReport.CustodyReading) -> String:
 
 ## A message of the view, in words.
 func _words(message: Variant) -> String:
-	return Words.text(session.kernel.data, session.kernel.state, message)
+	return Words.text(session.kernel.names, message)
 
 func _batch_selected(_index: int) -> void:
 	var batch := _batch(%Batch)
 	_fill_selection(batch, %Count, %Wounded, %Names)
-	var seen := Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.seen_here") if batch.current_verified \
-		else Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.last_reported", {"date": Calendar.date_of_day(batch.observed_day)})
-	%BatchDetails.text = Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.details", {"holder": _words(batch.holder_label), "realm": _words(batch.holder_realm_label), "wounded": UiPalette.format_int(batch.wounded_count), "seen": seen})
+	var seen := Words.say(session.kernel.names, "ui.prisoner.seen_here") if batch.current_verified \
+		else Words.say(session.kernel.names, "ui.prisoner.last_reported", {"date": Calendar.date_of_day(batch.observed_day)})
+	%BatchDetails.text = Words.say(session.kernel.names, "ui.prisoner.details", {"holder": _words(batch.holder_label), "realm": _words(batch.holder_realm_label), "wounded": UiPalette.format_int(batch.wounded_count), "seen": seen})
 	if batch.holder_realm != _view.player_realm:
-		%BatchDetails.text += "\n" + Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.only_holder")
+		%BatchDetails.text += "\n" + Words.say(session.kernel.names, "ui.prisoner.only_holder")
 	%Reciprocal.clear()
 	for other in _view.batches:
 		if other.holder_realm != batch.origin_realm or other.origin_realm != _view.player_realm: continue
@@ -164,7 +164,7 @@ func _propose() -> void:
 	var kind := KINDS[%Kind.selected] as String
 	var reason := String(%Reason.text).strip_edges()
 	if reason.is_empty():
-		%Status.text = Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.give_reason")
+		%Status.text = Words.say(session.kernel.names, "ui.prisoner.give_reason")
 		return
 	var batches: Array = [_selection(batch, %Count, %Wounded, %Names)]
 	if kind == "exchange": batches.append(_selection(_batch(%Reciprocal), %OtherCount, %OtherWounded, %OtherNames))
@@ -185,26 +185,26 @@ func _proposal_selected(_index: int) -> void:
 	%Reject.disabled = not pending
 	%Settle.disabled = status != "accepted"
 	if proposal == null:
-		%ProposalDetails.text = Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.no_proposals")
+		%ProposalDetails.text = Words.say(session.kernel.names, "ui.prisoner.no_proposals")
 		return
 	var request := proposal.request
-	var lines: PackedStringArray = [Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.agreed_price", {"status": Words.word("prisoner.status", status), "gold": UiPalette.format_int(request.money)}), _words(request.reason)]
-	if status == "fulfilling": lines.append(Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.riding"))
+	var lines: PackedStringArray = [Words.say(session.kernel.names, "ui.prisoner.agreed_price", {"status": Words.word("prisoner.status", status), "gold": UiPalette.format_int(request.money)}), _words(request.reason)]
+	if status == "fulfilling": lines.append(Words.say(session.kernel.names, "ui.prisoner.riding"))
 	if status in ["rejected", "failed", "unconfirmed"]: lines.append(_words(proposal.reason))
 	for party in proposal.required_parties:
 		var label := _words(_view.realm_labels.get(party, party))
-		lines.append(Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.consent", {"realm": label, "answer": Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.accepted") if proposal.consents[party] else Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.rejected")}) if proposal.consents.has(party) else Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.awaiting", {"realm": label}))
+		lines.append(Words.say(session.kernel.names, "ui.prisoner.consent", {"realm": label, "answer": Words.say(session.kernel.names, "ui.prisoner.accepted") if proposal.consents[party] else Words.say(session.kernel.names, "ui.prisoner.rejected")}) if proposal.consents.has(party) else Words.say(session.kernel.names, "ui.prisoner.awaiting", {"realm": label}))
 	for selection in request.batches:
-		lines.append(Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.selected", {"people": _people(selection.count), "wounded": UiPalette.format_int(selection.wounded_count), "named": UiPalette.format_int(selection.named_ids.size())}))
+		lines.append(Words.say(session.kernel.names, "ui.prisoner.selected", {"people": _people(selection.count), "wounded": UiPalette.format_int(selection.wounded_count), "named": UiPalette.format_int(selection.named_ids.size())}))
 	if request.binds_them():
-		lines.append(Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.promise_forever") if request.no_fighting_until_day == 0 else Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.promise_until", {"date": Calendar.date_of_day(request.no_fighting_until_day)}))
+		lines.append(Words.say(session.kernel.names, "ui.prisoner.promise_forever") if request.no_fighting_until_day == 0 else Words.say(session.kernel.names, "ui.prisoner.promise_until", {"date": Calendar.date_of_day(request.no_fighting_until_day)}))
 	var valuation := proposal.valuation
-	if valuation != null: lines.append(Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.valuation", {"asking": UiPalette.format_int(valuation.asking_gold), "affordable": UiPalette.format_int(valuation.affordable_gold)}))
+	if valuation != null: lines.append(Words.say(session.kernel.names, "ui.prisoner.valuation", {"asking": UiPalette.format_int(valuation.asking_gold), "affordable": UiPalette.format_int(valuation.affordable_gold)}))
 	if status == "fulfilled" and proposal.result != null:
 		var receipt := proposal.result
-		lines.append(Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.fulfilled", {"people": _people(receipt.released), "why": receipt.reason}))
+		lines.append(Words.say(session.kernel.names, "ui.prisoner.fulfilled", {"people": _people(receipt.released), "why": receipt.reason}))
 		for payment in receipt.payments:
-			lines.append(Words.say(session.kernel.data, session.kernel.state, "ui.prisoner.payment", {"holder": proposal.holder_labels[payment.holder_code], "captor": UiPalette.format_int(payment.captor_gold), "crown": UiPalette.format_int(payment.crown_gold), "why": payment.reason}))
+			lines.append(Words.say(session.kernel.names, "ui.prisoner.payment", {"holder": proposal.holder_labels[payment.holder_code], "captor": UiPalette.format_int(payment.captor_gold), "crown": UiPalette.format_int(payment.crown_gold), "why": payment.reason}))
 	%ProposalDetails.text = "\n".join(lines)
 
 func _respond(accepted: bool) -> void:
@@ -212,11 +212,11 @@ func _respond(accepted: bool) -> void:
 	action_requested.emit("PRISONER_RESPOND", {"proposal_id":_proposal_id(), "accepted":accepted})
 
 func show_result(outcome: OrderOutcome) -> void:
-	%Status.text = Words.text(session.kernel.data, session.kernel.state,
+	%Status.text = Words.text(session.kernel.names,
 		Msg.make("ui.prisoner.recorded") if outcome.ok else outcome.error)
 
 static func _people(count: int) -> String:
-	return Words.say(null, null, "ui.prisoner.people", {"n": count, "count": UiPalette.format_int(count)})
+	return Words.say(null, "ui.prisoner.people", {"n": count, "count": UiPalette.format_int(count)})
 
 ## A language change words this again: Godot tells every node in the tree
 ## (a node not ready yet words itself as it is built).
@@ -238,4 +238,4 @@ func reword() -> void:
 ## A proposal's kind by its authored label (prisoner_terms.csv).
 func _kind_label(kind: String) -> String:
 	var term: PrisonerTerm = session.kernel.data.prisoner_terms.get(kind)
-	return Words.text(session.kernel.data, session.kernel.state, term.named()) if term != null else kind
+	return Words.text(session.kernel.names, term.named()) if term != null else kind

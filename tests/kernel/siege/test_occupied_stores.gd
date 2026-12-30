@@ -82,7 +82,7 @@ func _share_of(s: GameState, cells: Array, permille: int) -> int:
 
 ## The raider realm's ruling house, which holds what its hosts take.
 func _their_house() -> String:
-	return MapManors.house_name_of(repo, repo.capital_of(repo.resolve_realm("raider_realm")).province_code)
+	return Province.house_name_of(repo, repo.capital_of(repo.resolve_realm("raider_realm")).province_code)
 
 
 ## The first of the taken manors that makes strategic goods.

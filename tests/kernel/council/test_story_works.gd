@@ -92,6 +92,6 @@ func test_a_scene_calls_the_works_by_name_in_either_language() -> void:
 	var words := StoryWorks.words(data, s)
 	for locale: String in ["en", "zh"]:
 		TranslationServer.set_locale(locale)
-		var told := "{Works_manor}, {works_manor}: {works_building}".format(Words.args(data, s, words))
-		assert_eq(told, "%s, %s: %s" % [MapManors.label_of(data, fields[0]), MapManors.label_of(data, fields[0]),
-			Words.building_name(data, "granary").to_lower()])
+		var told := "{Works_manor}, {works_manor}: {works_building}".format(Words.args(NameAnswers.of(data, s), words))
+		assert_eq(told, "%s, %s: %s" % [ManorPlace.label_of(data, fields[0]), ManorPlace.label_of(data, fields[0]),
+			Words.building_name(NameAnswers.of_the_tables(data), "granary").to_lower()])

@@ -229,7 +229,7 @@ func test_people_conserved_raise_dead_stand_down() -> void:
 	assert_eq(MilitaryCohort.held_from(s, f.prov, TownMilitia.FIELD), int(f.held), "nobody still reserved")
 	assert_eq(s.military_events[code + ":stood_down"].reason,
 		Msg.make("army.personnel.militia_stood_down", {"town": f.town}))
-	assert_eq(Words.text(repo, s, s.military_events[code + ":stood_down"].reason),
+	assert_eq(Words.text(NameAnswers.of(repo, s), s.military_events[code + ":stood_down"].reason),
 		"militia of %s stood down" % repo.burgs[f.town].label)
 	assert_eq(MilitaryBootstrap.integrity_error(repo, s), "", "the personnel model holds")
 	assert_eq(TownMilitia.stand_down(repo, s), [], "once")
@@ -266,11 +266,11 @@ func test_fall_stands_the_militia_down() -> void:
 	var s: GameState = f.s
 	var code := (f.rec as Siege).militia[0]
 	var events := HostSieges.settle_day(repo, s, Play.storm_won(repo, s, f.town))
-	var fallen := events.filter(func(e: Dictionary) -> bool: return String(e.get("kind", "")) == "siege_fallen")
+	var fallen := events.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_fallen")
 	assert_eq(fallen.size(), 1, "the town falls")
 	assert_eq(int(fallen[0]["garrison_out"]), 0, "the militia marches nowhere")
 	assert_false(s.regiments.has(code) or s.army_roster.has(code), "it stood down")
-	assert_eq(events.filter(func(e: Dictionary) -> bool: return String(e.get("kind", "")) == "militia_stood_down").size(), 1)
+	assert_eq(events.filter(func(e: WarNews) -> bool: return e.get("kind") == "militia_stood_down").size(), 1)
 
 
 func test_militia_round_trips_the_save() -> void:
@@ -315,7 +315,7 @@ func test_a_beaten_militia_breaks_up_instead_of_marching() -> void:
 	assert_ne(String(s.regiments[code].order), ArmySystem.ORDER_MARCH, "and never marches")
 	assert_eq(ArmySystem.fit_count(repo, s, code), 0, "its men go home")
 	assert_gt(fit, 0)
-	assert_eq(Words.text(repo, s, s.military_events[code + ":broke"].reason),
+	assert_eq(Words.text(NameAnswers.of(repo, s), s.military_events[code + ":broke"].reason),
 		"militia of %s broke" % repo.burgs[f.town].label)
 	assert_eq(BattleRetreat.exit_why(repo, s, code, 0), "broken", "the battle reads it broken")
 	assert_eq(TownMilitia.disperse(repo, s, code), 0, "once")
@@ -430,7 +430,7 @@ func _crown_town_with_prisoners() -> Dictionary:
 func _told(s: GameState, events: Array) -> Dictionary:
 	var facts: Array = MissiveWriter.battle_report(repo, s, [], SiegeSystem.news(events)).facts
 	return {"keys": facts.map(func(fact: Missive.Fact) -> String: return Msg.key_of(fact.told()).trim_prefix("letter.battle.")),
-		"text": "\n".join(facts.map(func(fact: Missive.Fact) -> String: return Words.text(repo, s, fact.told())))}
+		"text": "\n".join(facts.map(func(fact: Missive.Fact) -> String: return Words.text(NameAnswers.of(repo, s), fact.told())))}
 
 
 ## A town falls, and the king reads what became of the prisoners its militia held: kept by a regiment
@@ -479,7 +479,7 @@ func test_a_fallen_town_with_no_prisoners_says_nothing_of_them() -> void:
 
 
 func _kinds(events: Array) -> Array:
-	return events.map(func(e: Dictionary) -> String: return String(e["kind"]))
+	return events.map(func(e: WarNews) -> String: return str(e.get("kind")))
 
 
 ## A militia goes home, its prisoners do not: the regiment at the town keeps them, and with none
@@ -499,9 +499,9 @@ func test_prisoners_of_a_militia_pass_to_the_regiment_at_the_town() -> void:
 		s.battle_reports = [sent]
 		assert_eq(BattlePresentation.prisoner_view(repo, s, crown).current_count, 40)
 		s.sieges.clear()
-		var letter := MissiveWriter.battle_report(repo, s, [], SiegeSystem.news(TownMilitia.stand_down(repo, s)))
+		var letter := MissiveWriter.battle_report(repo, s, [], TownMilitia.stand_down(repo, s))
 		assert_false(s.regiments.has(code), "the militia is gone")
-		var told := Words.text(repo, s, letter.facts[0].told())
+		var told := Words.text(NameAnswers.of(repo, s), letter.facts[0].told())
 		assert_string_contains(told, "40", "the crown is told of its prisoners")
 		assert_string_contains(told, Units.label_of(repo, keeper, s) if beside else "let go")
 		PrisonerSystem.settle_unguarded(repo, s)

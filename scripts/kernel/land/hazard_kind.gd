@@ -47,3 +47,9 @@ func named() -> Variant:
 ## The month one that begins in month `tick` ends, -1 when it does not end of itself.
 func end_from(tick: int) -> int:
 	return tick + months if months > 0 else -1
+
+
+## A kind's row; one the table lacks is a blank one, which does nothing.
+static func find(repo: DataRepository, kind: String) -> HazardKind:
+	var known: HazardKind = repo.hazard_kinds.get(kind)
+	return known if known != null else HazardKind.new()

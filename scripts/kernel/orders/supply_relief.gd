@@ -101,7 +101,7 @@ class Search:
 			__least[code] = SupplyLines.month_sent(repo, state, code, __rate[code], 0)
 			var at := Units.position_of(repo, state, Units.row(repo, code, state))
 			for town in __towns:
-				var px := MapManors.burg_px(repo, town)
+				var px := Burg.px_of(repo, town)
 				var km := int(px.distance_to(at) * km_px)
 				if km <= most and not SupplyLines.is_ahead(repo, rear, at, px):
 					__away[town][code] = km

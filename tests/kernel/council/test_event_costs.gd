@@ -13,11 +13,12 @@ func before_each() -> void:
 	events = EventSystem.new(data)
 
 
-## A campaign with `row`'s choice as the only one waiting.
-func __waiting(base: GameState, row: EventChoice) -> GameState:
+## A campaign with the choices `rows` of one event waiting.
+func __waiting(base: GameState, rows: Array[EventChoice]) -> GameState:
 	var s := base.copy()
-	s.pending_event = PendingEvent.of(row.event_id)
-	s.pending_event.offer(row.choice_id)
+	s.pending_event = PendingEvent.of(rows[0].event_id)
+	for row in rows:
+		s.pending_event.offer(row.choice_id)
 	return s
 
 
@@ -34,13 +35,20 @@ func test_every_choice_costs_what_it_says() -> void:
 		base.metrics[pool] = 50000.0
 	var rows := data.event_choices_all()
 	var priced := 0
+	var of_event: Dictionary[String, Array] = {}
+	for row: EventChoice in rows:
+		(of_event.get_or_add(row.event_id, [] as Array[EventChoice]) as Array[EventChoice]).append(row)
+	var told: Dictionary[String, Dictionary] = {}   # event -> what each of its choices is said to cost, asked as the sheet asks
+	for event_id in of_event:
+		var asked := __waiting(base, of_event[event_id])
+		var before := asked.fingerprints()
+		told[event_id] = events.costs(asked)
+		if asked.fingerprints() != before:
+			fail_test(event_id + ": asking the cost changed the state")
 	for row: EventChoice in rows:
 		var at := "%s/%s" % [row.event_id, row.choice_id]
-		var s := __waiting(base, row)
-		var before := s.fingerprints()
-		var cost: EventSystem.Cost = events.costs(s).get(row.choice_id)
-		if s.fingerprints() != before:
-			fail_test(at + ": asking the cost changed the state")
+		var s := __waiting(base, of_event[row.event_id])
+		var cost: EventSystem.Cost = told[row.event_id].get(row.choice_id)
 		var had := __purses(s)
 		events.apply_choice(row.choice_id, s)
 		var has := __purses(s)

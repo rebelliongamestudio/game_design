@@ -136,8 +136,8 @@ static func settle(repo: DataRepository, state: GameState, id: String) -> Done:
 	written.status = "fulfilled"
 	written.result = result
 	tx.commit(["prisoner_batches", "prisoner_events", "prisoner_proposals", "unit_prize_gold",
-		"military_cohorts", "military_rosters", "military_events", "metrics", "purse_month", "world", "world_log", "relationships"])
-	# Retain character object identity for callers holding references.
+		"military_cohorts", "military_rosters", "military_events", "metrics", "purse_month", "world", "world_log", "relationships"],
+		["characters"])   # below: whoever holds one of them goes on holding the same
 	for person: String in tx.work.characters:
 		(state.characters[person] as Character).opinion = (tx.work.characters[person] as Character).opinion
 		(state.characters[person] as Character).opinion_log = (tx.work.characters[person] as Character).opinion_log

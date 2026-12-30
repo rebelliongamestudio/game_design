@@ -26,4 +26,4 @@ func _get_tooltip(_at_position: Vector2) -> String:
 	if __priced_at != kernel.revision:
 		__priced_at = kernel.revision
 		__price = CourtWords.paid(kernel.query(&"order_cost", [offer["request"]]))
-	return "\n".join(Words.each(kernel.data, kernel.state, [offer["tradeoff"]] + __price))
+	return "\n".join(Words.each(kernel.names, [offer["tradeoff"]] + __price))

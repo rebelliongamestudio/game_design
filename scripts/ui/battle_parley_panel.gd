@@ -116,7 +116,6 @@ func __fold(on: bool) -> void:
 ## The waiting choice (BattleAnswers.decision for kind "parley").
 func show_parley(view: DecisionView.Called) -> void:
 	__fold(false)
-	var d := session.kernel.data
 	var s := session.kernel.state
 	_asked = view
 	_result = null
@@ -131,11 +130,11 @@ func show_parley(view: DecisionView.Called) -> void:
 	if view is DecisionView.Rite:
 		__show_rites(view)
 		return
-	%Title.text = Words.say(d, s, "ui.battle.parley.title", {"place": _place()})
+	%Title.text = Words.say(session.kernel.names, "ui.battle.parley.title", {"place": _place()})
 	BookTerm.mark(%Title, session, "window:champions")
 	var enemy := view.enemy
-	%Call.text = Words.say(d, s, "ui.battle.parley.called", {"name": enemy.name, "house": enemy.house}) \
-		if enemy != null else Words.say(d, s, "ui.battle.parley.uncalled")
+	%Call.text = Words.say(session.kernel.names, "ui.battle.parley.called", {"name": enemy.name, "house": enemy.house}) \
+		if enemy != null else Words.say(session.kernel.names, "ui.battle.parley.uncalled")
 	_clear_options()
 	show_status("")
 	%Call.show()
@@ -146,14 +145,14 @@ func show_parley(view: DecisionView.Called) -> void:
 		var man := option.man
 		var button := __answer_button(option.choice)
 		if man == null:
-			button.text = Words.say(d, s, "ui.battle.parley.refuse" if option.choice == "refuse" else "ui.battle.parley.pass")
+			button.text = Words.say(session.kernel.names, "ui.battle.parley.refuse" if option.choice == "refuse" else "ui.battle.parley.pass")
 			%Price.text = __joined(option.price)
 			%Decline.add_child(button)
 			%Decline.show()
 			continue
 		button.theme_type_variation = &"CardCommandSmall"
-		button.text = Words.say(d, s, "ui.battle.parley.champion", {"name": man.name, "odds": option.odds_word})
-		var told := Words.say(d, s, "ui.battle.parley.man", {"name": man.name, "house": man.house, "martial": man.martial,
+		button.text = Words.say(session.kernel.names, "ui.battle.parley.champion", {"name": man.name, "odds": option.odds_word})
+		var told := Words.say(session.kernel.names, "ui.battle.parley.man", {"name": man.name, "house": man.house, "martial": man.martial,
 			"boldness": man.boldness, "worst_lower": option.worst})
 		if not option.price.is_empty():
 			told += " " + __joined(option.price)
@@ -185,7 +184,7 @@ func __open_choice(enemy: BattleView.Man) -> void:
 ## The envoys' step (BattleEnvoysView.asked): what the enemy opened with, the two sides'
 ## strength as the king knows it, and the answers side by side, so that all of them are in sight.
 func __show_envoys(view: DecisionView.Envoys) -> void:
-	%Title.text = Words.say(session.kernel.data, session.kernel.state, "ui.battle.parley.title_envoys", {"place": _place()})
+	%Title.text = Words.say(session.kernel.names, "ui.battle.parley.title_envoys", {"place": _place()})
 	BookTerm.mark(%Title, session, "window:envoys")
 	%Call.text = " ".join(__each(view.said))
 	_clear_options()
@@ -193,7 +192,7 @@ func __show_envoys(view: DecisionView.Envoys) -> void:
 	%Answers.show()
 	for option in view.options:
 		__add_answer(option)
-	%Customs.text = Words.say(session.kernel.data, session.kernel.state, "ui.battle.agreements", {"agreements": view.customs})
+	%Customs.text = Words.say(session.kernel.names, "ui.battle.agreements", {"agreements": view.customs})
 	%Customs.visible = __words(view.customs) != ""
 	_first_man = view.crown
 	__open_choice(view.enemy)
@@ -272,10 +271,10 @@ func show_rite(rite: BattleNews.Rite) -> void:
 	show()
 
 func __say(key: String, params := {}) -> String:
-	return Words.say(session.kernel.data, session.kernel.state, key, params)
+	return Words.say(session.kernel.names, key, params)
 
 func __words(message: Variant) -> String:
-	return Words.text(session.kernel.data, session.kernel.state, message)
+	return Words.text(session.kernel.names, message)
 
 func __each(messages: Array) -> PackedStringArray:
 	return PackedStringArray(messages.map(__words))
@@ -327,7 +326,6 @@ func __answer_button(choice: String) -> Button:
 ## The answer's result: the battle view's duel (BattlePresentation.duel_view), null when none stood.
 func show_result(duel: BattleView.Duel) -> void:
 	__fold(false)
-	var d := session.kernel.data
 	var s := session.kernel.state
 	_result = duel
 	if duel == null:
@@ -340,19 +338,19 @@ func show_result(duel: BattleView.Duel) -> void:
 	var crown_side := duel.crown_side
 	if duel.winner != "":
 		var crown_won := duel.winner == crown_side
-		lines.append(Words.say(d, s, "ui.battle.parley.duel_won", {"character": crown_id if crown_won else enemy_id,
+		lines.append(Words.say(session.kernel.names, "ui.battle.parley.duel_won", {"character": crown_id if crown_won else enemy_id,
 			"character_to": enemy_id if crown_won else crown_id}))
 		lines.append_array(__effect_lines(duel.effects.filter(__is_of_winning), false))   # that line is their reason
 		if duel.fate == "unhorsed":   # it costs him nothing, so no effect below tells it
-			lines.append(Words.say(d, s, "battle.reason.duel_fate", {"character": enemy_id if crown_won else crown_id,
+			lines.append(Words.say(session.kernel.names, "battle.reason.duel_fate", {"character": enemy_id if crown_won else crown_id,
 				"fate": duel.fate}))
 	elif duel.refused_by == crown_side and crown_side != "":
-		lines.append(Words.say(d, s, "letter.battle.duel_refused_crown", {"character": enemy_id, "place": _place()}))
+		lines.append(Words.say(session.kernel.names, "letter.battle.duel_refused_crown", {"character": enemy_id, "place": _place()}))
 	elif duel.refused_by != "":
-		lines.append(Words.say(d, s, "letter.battle.duel_refused_foe", {"character": enemy_id,
+		lines.append(Words.say(session.kernel.names, "letter.battle.duel_refused_foe", {"character": enemy_id,
 			"character_to": crown_id, "place": _place()}))
 	else:
-		lines.append(Words.say(d, s, "ui.battle.parley.no_duel"))
+		lines.append(Words.say(session.kernel.names, "ui.battle.parley.no_duel"))
 	lines.append_array(__effect_lines(duel.effects.filter(func(e: BattleView.Moved) -> bool:
 		return duel.winner == "" or not __is_of_winning(e))))
 	%Call.text = "\n".join(lines)
@@ -416,27 +414,25 @@ static func __alike(effects: Array) -> Array:
 
 ## One effect: whose, what moved and by how much; "" for a fate, which its reason tells whole.
 func _effect_line(e: BattleView.Moved) -> String:
-	var d := session.kernel.data
-	var s := session.kernel.state
 	var p := {"delta_signed": roundi(e.delta)}
 	match e.kind:
 		"morale":
 			p["regiment"] = e.who
-			return Words.say(d, s, "ui.battle.parley.effect_morale", p)
+			return Words.say(session.kernel.names, "ui.battle.parley.effect_morale", p)
 		"opinion":
 			p["character"] = e.who
-			return Words.say(d, s, "ui.battle.parley.effect_opinion", p)
+			return Words.say(session.kernel.names, "ui.battle.parley.effect_opinion", p)
 		"prestige":
 			p["character"] = e.who
-			return Words.say(d, s, "ui.battle.parley.effect_prestige", p)
+			return Words.say(session.kernel.names, "ui.battle.parley.effect_prestige", p)
 		"gold":
-			return Words.say(d, s, "ui.battle.parley.effect_gold", p)
+			return Words.say(session.kernel.names, "ui.battle.parley.effect_gold", p)
 		"legitimacy":
-			return Words.say(d, s, "ui.battle.parley.effect_legitimacy", p)
+			return Words.say(session.kernel.names, "ui.battle.parley.effect_legitimacy", p)
 		"church":
-			return Words.say(d, s, "ui.battle.parley.effect_church", p)
+			return Words.say(session.kernel.names, "ui.battle.parley.effect_church", p)
 		"chivalry":
-			return Words.say(d, s, "ui.battle.parley.effect_chivalry", p)
+			return Words.say(session.kernel.names, "ui.battle.parley.effect_chivalry", p)
 	return ""
 
 func _show_first() -> void:
@@ -463,4 +459,4 @@ func _clear_options() -> void:
 		row.queue_free()
 
 func _place() -> String:
-	return Words.text(session.kernel.data, session.kernel.state, _where)
+	return Words.text(session.kernel.names, _where)

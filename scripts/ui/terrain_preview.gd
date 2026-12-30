@@ -38,7 +38,7 @@ func _draw() -> void:
 		TerrainPaint.palette_color("sea_deep", TerrainPaint.FALLBACK))
 	draw_mesh(mesh, null, Transform2D(0.0, Vector2(k, k), 0.0, origin))
 	var coast := TerrainPaint.palette_color("coast_line", TerrainPaint.FALLBACK)
-	var coast_width: float = session.kernel.data.bal("map_coast_width")
+	var coast_width: float = LookTables.number("map_coast_width")
 	var frame := Rect2(Vector2.ZERO, size).grow(4.0)
 	for row: Dictionary in session.kernel.data.coasts:
 		var b: Rect2 = row["bbox"]

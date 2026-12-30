@@ -103,7 +103,9 @@ func find_ground(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, p
 func knows_ground() -> bool: return _stands.known()
 ## Where a camp known as `key`, whose site is `place` (world XZ), stands with `room` metres round it.
 func camp_stand(ctx: Map3DContext, key: String, place: Vector2, room: float) -> Vector2: return _stands.of(ctx, key, place, room)
-## The ground `key`, a unit or a camp, stood on is free again.
+## Takes the open ground `room` metres round `place` (world XZ) for `key`; false where it is not open.
+func claim_stand(ctx: Map3DContext, key: String, place: Vector2, room: float) -> bool: return _stands.claim(ctx, key, place, room)
+## The ground `key`, a unit, a camp or an engine, stood on is free again.
 func leave_stand(key: String) -> void: _stands.forget(key)
 
 
@@ -138,19 +140,16 @@ func settle(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: 
 ## but not while a day settles, nor before its turn (`owe`) unless the day it has is older than
 ## yesterday. One that marches nowhere goes to its stand (`stands`).
 func day_of(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: String, piece: Map3DPiece) -> Map3DDayMarch:
-	if _days.has(code) and (game.settling() or (owes(code) and game.state().absolute_day() - _days[code].day <= 1)):
+	if _days.has(code) and (game.settling() or (owes(code) and game.time.today() - _days[code].day <= 1)):
 		return _days[code]
-	var st := game.state()
-	var held: Regiment = st.regiments.get(code) if st != null else null
-	# the record and its change key: an edit in place moves one, a clone replaces the other
-	var key := [held, held.revision if held != null else 0, st.absolute_day(), st.next_courier_id, st.couriers.size()] if st != null else []
+	var key := game.units.march_key(code)
 	# a foe gone out of sight while his piece still stands walks the day he had: where he is now nobody saw
 	if not _days.has(code) or (_days[code].key != key and game.units.has(code)):
 		var here := target_xz(ctx, game, code)
 		var day := Map3DDayMarch.of(ctx.repo, game.units, code, ctx.meta, here, _shown_xz.get(code, here),
 			game.march_share())
 		day.key = key
-		day.day = st.absolute_day() if st != null else 0
+		day.day = game.time.today()
 		day.stands = day.to.distance_to(here) < 0.5
 		_days[code] = day
 		if day.stands:
@@ -209,7 +208,7 @@ func turn_piece(ctx: Map3DContext, game: Map3DGameView, code: String, piece: Map
 		else:  # its men are on their feet: they turn themselves
 			Map3DUnitTurn.stop(piece)
 			_yaw[code] = Map3DMarchMen.turn_places(repo, piece, from, to,
-				_days[code].speed(repo.bal("time_day_seconds"), game.clock_speed()) if walks else 0.0, delta, game.clock_speed())
+				_days[code].speed(LookTables.number("time_day_seconds"), game.clock_speed()) if walks else 0.0, delta, game.clock_speed())
 		place.call(code, piece)  # re-seated: a long piece turned across a slope meets other ground
 	Map3DRally.step(repo, piece, code, delta, ctx.height_at)  # its men walking out of a battle
 	Map3DMarchMen.step(repo, piece, code, delta, game.clock_speed(), walks, ctx.height_at)
@@ -224,9 +223,9 @@ static func size_seat(piece: Map3DPiece, k: float) -> void:
 ## The scale a piece outside a battle is drawn at.
 static func scale_of(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece) -> float:
 	var repo := ctx.repo
-	var ref_m := Map3DGeometry.distance_for_bar(repo, ctx.meta, repo.bal("map3d_zoom_start_scale"), cam.view_size.y)
-	return Map3DUnits.scale_for(repo, repo.bal("map3d_fov_deg"), cam.view_size.y, ref_m,
-		piece.build.height_m, piece.build.size * repo.bal("map3d_piece_size"))
+	var ref_m := Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), cam.view_size.y)
+	return Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m,
+		piece.build.height_m, piece.build.size * LookTables.number("map3d_piece_size"))
 
 
 ## Where `code`, marching nowhere from its place `here`, is drawn (Map3DUnitStands). Off its place it

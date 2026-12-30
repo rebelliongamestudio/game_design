@@ -11,7 +11,6 @@ What each file is for is `data/screens/ui/interface_sounds.csv`. All are cut and
 | Opening and closing a map sounds | Spring Spring | CC0 1.0 | https://opengameart.org/content/opening-and-closing-a-map-sounds |
 | 10 book page flips | StarNinjas | CC0 1.0 | https://opengameart.org/content/10-book-page-flips |
 | 100 CC0 metal and wood SFX | rubberduck | CC0 1.0 | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
-| Sound FX Starter Pack Vol. 1 (bought; `Equip.wav`, `Loot Gold.wav`) | Ovani Sound | royalty-free, https://ovanisound.com/policies/terms-of-service | the pack stays git-ignored in `assets/audio/Sound FX Starter Pack Vol. 1/`; only the cuts are committed |
 
 ## Files
 
@@ -30,7 +29,6 @@ What each file is for is `data/screens/ui/interface_sounds.csv`. All are cut and
 | unit_2.wav | `handleSmallLeather2.ogg` (50 RPG sound effects (Kenney)) |
 | unit_3.wav | `clothBelt2.ogg` (50 RPG sound effects (Kenney)) |
 | unit_4.wav | `clothBelt.ogg` (50 RPG sound effects (Kenney)) |
-| order_1.wav | `Equip.wav` (Sound FX Starter Pack Vol. 1) |
 | order_2.wav | `clothBelt.ogg` (50 RPG sound effects (Kenney)); `metalLatch.ogg` (50 RPG sound effects (Kenney)) |
 | order_3.wav | `drawKnife3.ogg` (50 RPG sound effects (Kenney)); `beltHandle1.ogg` (50 RPG sound effects (Kenney)) |
 | person_1.wav | `cloth1.ogg` (50 RPG sound effects (Kenney)) |
@@ -55,4 +53,3 @@ What each file is for is `data/screens/ui/interface_sounds.csv`. All are cut and
 | seal_3.wav | `bookPlace1.ogg` (50 RPG sound effects (Kenney)); `wood_close_01.ogg` (100 CC0 metal and wood SFX) |
 | coin_1.wav | `handleCoins.ogg` (50 RPG sound effects (Kenney)) |
 | coin_2.wav | `handleCoins2.ogg` (50 RPG sound effects (Kenney)) |
-| coin_3.wav | `Loot Gold.wav` (Sound FX Starter Pack Vol. 1) |

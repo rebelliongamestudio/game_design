@@ -171,9 +171,9 @@ static func unsaid(effects: String, done: Array[Effect]) -> Array[String]:
 
 ## The op an effect came of, as `unsaid` names them.
 static func __op_of(effect: Effect) -> String:
-	if effect is EventEffects.LawSet:
-		return "decree" if (effect as EventEffects.LawSet).decreed else "law"
-	if effect is EventEffects.Ordered:
+	if effect is Effect.LawSet:
+		return "decree" if (effect as Effect.LawSet).decreed else "law"
+	if effect is Effect.Ordered:
 		return "order"
 	return "metric" if effect is Change.OfMetric else "" if effect is Effect.Note else effect.get("kind")
 

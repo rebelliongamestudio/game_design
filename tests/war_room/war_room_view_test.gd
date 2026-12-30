@@ -115,7 +115,7 @@ func _open_spot(away: Array) -> Vector2:
 			var q := Vector2(x, y)
 			if view.pack_at(q).x < 0.0 or view.piece_under(q) != "" or away.any(func(w: Vector2) -> bool: return w.distance_to(q) < 70.0):
 				continue
-			if WarRoomWall.pick_arrow(view.get_node("%EdgeArrows"), cam, q, view.window_scale(), repo.bal("war_pick_px")) >= 0:
+			if WarRoomWall.pick_arrow(view.get_node("%EdgeArrows"), cam, q, view.window_scale(), LookTables.number("war_pick_px")) >= 0:
 				continue
 			if WarRoomWall.pick_chart(view.get_node("%IndexChart"), cam, repo, q * view.window_scale()) >= 0:
 				continue

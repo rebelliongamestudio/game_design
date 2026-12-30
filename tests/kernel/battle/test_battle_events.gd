@@ -359,7 +359,7 @@ func test_each_battle_is_reported_at_once_in_its_own_letter() -> void:
 			"att": [f.code], "def": [f.battle.def.units[0]], "unit": f.code, "town": "", "place_x_m": 120000, "place_y_m": id - 430})
 		fights.append({"kind": "break", "battle_id": id, "codes": [f.code], "att": [f.code], "def": [f.battle.def.units[0]],
 			"town": "", "place_x_m": 120000, "place_y_m": id - 430})
-	BattleLetters.route(f.repo, state, BattleNews.of_rows(fights), [])
+	BattleLetters.route(f.repo, state, BattleNews.of_rows(fights), [], [])
 	assert_eq(state.couriers.size(), 0, "nobody rides with them")
 	assert_eq(state.missives.map(func(m: Missive) -> int: return m.battle.battle_id), [430, 431])
 	assert_eq(state.battle_reports.map(func(r: KingReport) -> int: return r.battle_id), [430, 431])
@@ -384,15 +384,15 @@ func test_a_day_whose_events_carry_no_place_is_reported_from_the_battle() -> voi
 			state.battle_records[0].battle_id = 430
 			state.battles.clear()
 		BattleLetters.route(f.repo, state, BattleNews.of_rows([{"kind": "join", "battle_id": 430, "side": "att", "code": f.code},
-			{"kind": "break", "battle_id": 430, "codes": [f.code]}]), [])
+			{"kind": "break", "battle_id": 430, "codes": [f.code]}]), [], [])
 		assert_eq(state.missives.size(), 1)
 		if state.missives.is_empty():
 			continue
-		var place := Words.text(f.repo, state, MapManors.field_label(f.repo, state, f.battle.town, f.battle.at()))
+		var place := Words.text(NameAnswers.of(f.repo, state), MapManors.field_label(f.repo, state, f.battle.town, f.battle.at()))
 		assert_ne(place, "")
 		var letter: Missive = state.missives[0]
-		assert_eq(Words.text(f.repo, state, letter.title), "Field report: " + place)
-		assert_string_ends_with(Words.text(f.repo, state, letter.facts[0].told()), " joined the attackers at %s." % place)
+		assert_eq(Words.text(NameAnswers.of(f.repo, state), letter.title), "Field report: " + place)
+		assert_string_ends_with(Words.text(NameAnswers.of(f.repo, state), letter.facts[0].told()), " joined the attackers at %s." % place)
 
 ## A battle's report that is on the road in an older save goes on riding, and publishes nothing early.
 func test_report_rides_two_real_days_and_json_resume_does_not_publish_early() -> void:

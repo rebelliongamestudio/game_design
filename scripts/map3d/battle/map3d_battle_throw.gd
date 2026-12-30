@@ -11,7 +11,7 @@ extends RefCounted
 
 ## Lays out `ride`'s throws of the men of `struck`: `places` where each stands in the riders' `field`, `across` that
 ## frame's own right, world XZ, and `ahead` the way it faces.
-static func lay_out(repo: DataRepository, ride: Map3DPiece.Ride, struck: Map3DPiece, places: Dictionary[int, Vector2],
+static func lay_out(ride: Map3DPiece.Ride, struck: Map3DPiece, places: Dictionary[int, Vector2],
 		field: Map3DBattleRide.Field, across: Vector2, ahead: Vector2) -> void:
 	for group in struck.battle.groups:
 		var here := places[group.slot]
@@ -22,7 +22,7 @@ static func lay_out(repo: DataRepository, ride: Map3DPiece.Ride, struck: Map3DPi
 		throw.from = Map3DBattleGroups.spot_xz(struck.battle, struck.battle.shape, group.place)
 		throw.to = throw.from + across * off.x + ahead * off.y
 		throw.yaw = Map3DUnits.facing_yaw(throw.from - throw.to)
-		throw.lasts_s = repo.bal("map3d_throw_s")
+		throw.lasts_s = LookTables.number("map3d_throw_s")
 		throw.at_s = INF
 		for rider in ride.riders:
 			throw.at_s = minf(throw.at_s, Map3DBattleRide.meets(rider, throw.from, field.length * 0.75, Map3DBattleRide.lane_of(field) * 0.55))
@@ -35,17 +35,17 @@ static func lay_out(repo: DataRepository, ride: Map3DPiece.Ride, struck: Map3DPi
 			continue
 		for beside in met:  # no horse comes at him: the man beside him knocks him over
 			if beside.from.distance_to(throw.from) < field.room.length():
-				throw.at_s = minf(throw.at_s, beside.at_s + repo.bal("map3d_throw_next_file_s"))
+				throw.at_s = minf(throw.at_s, beside.at_s + LookTables.number("map3d_throw_next_file_s"))
 		if throw.at_s == INF:
 			ride.throws.erase(slot)
 
 
 ## The second of `ride` at which the first of its men has his guard up.
-static func begins(repo: DataRepository, ride: Map3DPiece.Ride) -> float:
+static func begins(ride: Map3DPiece.Ride) -> float:
 	var first := INF
 	for throw: Map3DPiece.Throw in ride.throws.values():
 		first = minf(first, throw.at_s)
-	return first - repo.bal("map3d_throw_guard_s")
+	return first - LookTables.number("map3d_throw_guard_s")
 
 
 ## One frame of the men of `struck` before `ride`, on a clock at `speed`.
@@ -57,7 +57,7 @@ static func step(ctx: Map3DContext, cam: Map3DCameraView, struck: Map3DPiece, ri
 		if throw == null or fig.at == null or child.build.anims.is_empty():
 			continue
 		if ride.t < throw.at_s:
-			__clip(struck, child, "BLOCK", group.slot, ride.t - throw.at_s + ctx.repo.bal("map3d_throw_guard_s"), speed)
+			__clip(struck, child, "BLOCK", group.slot, ride.t - throw.at_s + LookTables.number("map3d_throw_guard_s"), speed)
 			continue
 		var into := ride.t - throw.at_s
 		if fig.thrown == null:
@@ -91,7 +91,7 @@ static func __stand(ctx: Map3DContext, cam: Map3DCameraView, child: Map3DPiece, 
 	var out := 1.0 - pow(1.0 - share, 4.0)
 	fig.at = Map3DPiece.Stand.new(throw.from.lerp(throw.to, out), lerp_angle(throw.from_yaw, throw.yaw, out))
 	Map3DBattleGroups.seat_thrown(ctx, cam, child, throw.to - throw.from,
-		sin(PI * share) * ctx.repo.bal("map3d_throw_hop_h"), sin(PI * sqrt(share)) * deg_to_rad(ctx.repo.bal("map3d_throw_lean_deg")))
+		sin(PI * share) * LookTables.number("map3d_throw_hop_h"), sin(PI * sqrt(share)) * deg_to_rad(LookTables.number("map3d_throw_lean_deg")))
 
 
 ## Has the man play one of his arm's clips of `kind`, `into_s` seconds into it; past its end he stands ready.

@@ -13,7 +13,7 @@ const RING_POINTS := 32
 @export_range(0.0, 1.0) var way_opacity := 0.55
 @export_range(0.0, 1.0) var place_opacity := 0.22
 
-var _eta_key := ""
+var _eta_key: Array = []
 var _eta := 0
 
 
@@ -31,7 +31,7 @@ func _courier_eta(code: String) -> int:
 	var reg := src.game.units.row(code)
 	if st == null or reg == null or not CourierSystem.carries_orders(reg):
 		return 0
-	var key := "%s|%s|%d" % [code, src.game.units.position_of(reg.regiment_code), st.absolute_day()]
+	var key := [src.game.time.reign(), src.game.time.today(), code, src.game.units.position_of(reg.regiment_code), src.game.land.border_key()]
 	if key != _eta_key:
 		_eta_key = key
 		_eta = src.game.rides.days_to_unit(code)
@@ -85,7 +85,7 @@ func _draw_aim() -> void:
 	for i in range(1, world.size()):
 		total += (world[i - 1] as Vector2).distance_to(world[i])
 	total *= k
-	var step := MapRuler.tick_step(cam.metres_per_pixel() * k, repo.bal("map_ruler_tick_min_px"))
+	var step := MapRuler.tick_step(cam.metres_per_pixel() * k, LookTables.number("map_ruler_tick_min_px"))
 	var ticks := PackedVector2Array()
 	if total > 0.0:
 		for d in MapRuler.ticks(total, step):
@@ -100,13 +100,13 @@ func _draw_aim() -> void:
 	if days <= 0 and st != null and src.game.units.day_march_m(pacer) > 0:
 		var ride := _courier_eta(pacer)
 		days = ride + src.game.units.march_days(pacer,
-			src.game.units.position_of(pacer), to_px, st.absolute_day() + ride, Array(wps))
+			src.game.units.position_of(pacer), to_px, src.game.time.today() + ride, Array(wps))
 	var text := MapRuler.reading(total, Map3DGeometry.map_unit(ctx.repo.map_info, ctx.meta))
 	if days > 0:
-		text += " · " + Words.say(repo, null, "words.days", {"n": days})
+		text += " · " + Words.say(src.game.names, "words.days", {"n": days})
 	var ink := MapPalette.color_of(repo, reg.kingdom_code)
 	MapRuler.draw(self, repo, path[0], path[path.size() - 1], ticks, text, 1.0, ink, true, path)
-	var r := repo.bal("map3d_route_handle_px")
+	var r := LookTables.number("map3d_route_handle_px")
 	for w: Vector2 in wps:
 		var at: Variant = on_ground(ctx.to_world(w))
 		if at != null:

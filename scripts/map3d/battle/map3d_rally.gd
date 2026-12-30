@@ -66,7 +66,7 @@ static func lay(repo: DataRepository, piece: Map3DPiece, height_at: Callable) ->
 			continue
 		fig.position = node.transform.affine_inverse() * Vector3(man.xz.x, node.position.y, man.xz.y)
 		fig.rotation.y = man.yaw - seat_yaw
-		fig.scale = rally.sizes[i] * lerpf(1.0 / repo.bal("map3d_piece_size"), 1.0, rally.grown)
+		fig.scale = rally.sizes[i] * lerpf(1.0 / LookTables.number("map3d_piece_size"), 1.0, rally.grown)
 	Map3DUnitRig.plant(repo, height_at, piece)
 
 
@@ -82,9 +82,9 @@ static func step(repo: DataRepository, piece: Map3DPiece, code: String, delta: f
 	var marched := centre.distance_to(rally.centre if rally.has_centre else centre) / delta
 	rally.centre = centre
 	rally.has_centre = true
-	rally.grown = minf(1.0, rally.grown + delta / repo.bal("map3d_rally_grow_s"))
-	var pace := maxf(own * repo.bal("map3d_rally_pace"), marched * repo.bal("map3d_rally_catch"))
-	var turn := deg_to_rad(repo.bal("map3d_rally_turn_deg_per_s")) * delta
+	rally.grown = minf(1.0, rally.grown + delta / LookTables.number("map3d_rally_grow_s"))
+	var pace := maxf(own * LookTables.number("map3d_rally_pace"), marched * LookTables.number("map3d_rally_catch"))
+	var turn := deg_to_rad(LookTables.number("map3d_rally_turn_deg_per_s")) * delta
 	for i in rally.men.size():
 		var man := rally.men[i]
 		if man == null:
@@ -119,7 +119,7 @@ static func leave(layer: Node3D, leaving: Array[Leaver], piece: Map3DPiece, code
 		duels: Map3DDuelDriver) -> void:
 	var art := LookTables.all().figure_art(piece.build.model)
 	var away := Map3DUnits.facing_yaw(-MapCoords.facing_vector(piece.battle.facing_deg))
-	var hurry := repo.bal("map3d_leave_pace")
+	var hurry := LookTables.number("map3d_leave_pace")
 	var action := Map3DAnimator.row_of(Map3DTables.all().animation, Map3DSituations.LEAVING_FIELD).action
 	var fallen: Array[Map3DPiece] = []
 	for group: Map3DPiece.Group in piece.battle.groups:
@@ -157,7 +157,7 @@ static func step_leaving(repo: DataRepository, leaving: Array[Leaver], pieces: D
 	for man: Leaver in leaving.duplicate():
 		var node := man.node
 		man.t += delta
-		var a := Map3DFall.alpha(man.t, repo.bal("map3d_leave_s"), repo.bal("map3d_fall_fade_s"))
+		var a := Map3DFall.alpha(man.t, LookTables.number("map3d_leave_s"), LookTables.number("map3d_fall_fade_s"))
 		if a <= 0.0 or pieces.has(man.code):
 			node.queue_free()
 			leaving.erase(man)
@@ -166,7 +166,7 @@ static func step_leaving(repo: DataRepository, leaving: Array[Leaver], pieces: D
 		if man.clip != "" and anim.current_animation != man.clip:
 			Map3DAnimator.play(anim, man.clip, Map3DAnimator.row_of(Map3DTables.all().animation, Map3DSituations.LEAVING_FIELD).blend_s)
 		var yaw := node.global_rotation.y
-		var now := rotate_toward(yaw, man.yaw, deg_to_rad(repo.bal("map3d_rally_turn_deg_per_s")) * delta)
+		var now := rotate_toward(yaw, man.yaw, deg_to_rad(LookTables.number("map3d_rally_turn_deg_per_s")) * delta)
 		node.global_rotate(Vector3.UP, now - yaw)
 		var share := maxf(0.0, cos(angle_difference(now, man.yaw)))  # he sets off as he comes round
 		anim.speed_scale = maxf(TREAD, man.rate * share)

@@ -24,17 +24,17 @@ static func can(piece: Map3DPiece) -> bool:
 
 
 ## Fits the lengths of `piece`'s clips to `ride`, and gives its gallop's own pace, world metres a second at scale `k`.
-static func fit(repo: DataRepository, piece: Map3DPiece, ride: Map3DPiece.Ride, k: float) -> float:
+static func fit(piece: Map3DPiece, ride: Map3DPiece.Ride, k: float) -> float:
 	var child := piece.battle.groups[0].figure
 	var charge := Map3DPiece.Charge.new()
 	charge.lower_s = __length(piece, child, Map3DSituations.CHARGE_LOWER)
 	charge.stride_s = __length(piece, child, Map3DSituations.CHARGE_RUN)
 	charge.strike_s = __length(piece, child, Map3DSituations.CHARGE_STRIKE)
-	charge.stands_s = repo.bal("map3d_charge_stands_s")
-	charge.slows_s = repo.bal("map3d_charge_slows_s")
-	charge.couched = repo.bal("map3d_charge_couched_strides")
+	charge.stands_s = LookTables.number("map3d_charge_stands_s")
+	charge.slows_s = LookTables.number("map3d_charge_slows_s")
+	charge.couched = LookTables.number("map3d_charge_couched_strides")
 	ride.charge = charge
-	return repo.bal("map3d_charge_stride_m") * k / maxf(charge.stride_s, 0.001)
+	return LookTables.number("map3d_charge_stride_m") * k / maxf(charge.stride_s, 0.001)
 
 
 ## Where `rider` is in his charge at the second `t` of `ride`; null before he sets off and after his blow.

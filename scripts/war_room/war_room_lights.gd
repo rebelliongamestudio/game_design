@@ -24,7 +24,7 @@ static func candles(room: Node3D) -> Array[OmniLight3D]:
 
 ## The key candle's index into `candles` (war_candle_key counts from 1).
 static func key_index(repo: DataRepository, count: int) -> int:
-	return clampi(int(repo.bal("war_candle_key")) - 1, 0, maxi(0, count - 1))
+	return clampi(int(LookTables.number("war_candle_key")) - 1, 0, maxi(0, count - 1))
 
 
 ## The candles in shadow order: the key first, then the rest as the scene has them.
@@ -51,13 +51,13 @@ static func bind(repo: DataRepository, lights: Array[OmniLight3D]) -> void:
 		var stick := l.get_parent() as Node3D
 		var key := i == k
 		var out := Vector3(stick.position.x, 0.0, stick.position.z)
-		out = out.normalized() * repo.bal("war_candle_key_out_m") if key and out.length() > 0.0001 else Vector3.ZERO
-		var at := stick.position + out + Vector3(0.0, repo.bal("war_candle_key_y_m" if key else "war_candle_accent_y_m"), 0.0)
+		out = out.normalized() * LookTables.number("war_candle_key_out_m") if key and out.length() > 0.0001 else Vector3.ZERO
+		var at := stick.position + out + Vector3(0.0, LookTables.number("war_candle_key_y_m" if key else "war_candle_accent_y_m"), 0.0)
 		l.position = stick.transform.affine_inverse() * at
 		l.light_color = LookTables.all().war_palette["candle"]
-		l.light_energy = repo.bal("war_candle_key_energy" if key else "war_candle_accent_energy")
-		l.omni_range = repo.bal("war_candle_key_range_m" if key else "war_candle_accent_range_m")
-		l.omni_attenuation = repo.bal("war_candle_key_attenuation" if key else "war_candle_accent_attenuation")
+		l.light_energy = LookTables.number("war_candle_key_energy" if key else "war_candle_accent_energy")
+		l.omni_range = LookTables.number("war_candle_key_range_m" if key else "war_candle_accent_range_m")
+		l.omni_attenuation = LookTables.number("war_candle_key_attenuation" if key else "war_candle_accent_attenuation")
 
 
 ## The tier's shadows: the first `war_candle_shadows` candles in shadow order

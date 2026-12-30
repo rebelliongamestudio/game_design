@@ -63,6 +63,6 @@ func test_the_words_stand_in_both_languages() -> void:
 		TranslationServer.set_locale(lang)
 		for offer in ManorWorkOffers.of(repo, state, field):
 			for said: Dictionary in [offer.changes, offer.hint, offer.loses]:
-				var text := Words.text(repo, state, said)
+				var text := Words.text(NameAnswers.of(repo, state), said)
 				assert_false(text.contains("{") or text == Msg.key_of(said), "%s: %s" % [lang, text])
 	TranslationServer.set_locale(was)

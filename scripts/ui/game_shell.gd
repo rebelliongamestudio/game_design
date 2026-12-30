@@ -24,6 +24,7 @@ const OVERLAY_SCENES := ["res://scenes/screens/ledger_screen.tscn", "res://scene
 	"res://scenes/screens/learning_screen.tscn", "res://scenes/screens/books_screen.tscn",
 	"res://scenes/panels/missive_report_popup.tscn", "res://scenes/screens/info_screen.tscn",
 	"res://scenes/hud/bottom_bar.tscn", "res://scenes/hud/news_ticker.tscn", "res://scenes/screens/pause_menu.tscn",
+	"res://scenes/hud/waiting_line.tscn",
 	# and the first screen's panels, made as the reign begins
 	"res://scenes/panels/country_panel.tscn", "res://scenes/panels/realm_dashboard.tscn",
 	"res://scenes/panels/military_panel.tscn", "res://scenes/panels/map_detail_panel.tscn"]
@@ -33,16 +34,16 @@ var current_screen: Control
 var _pause_menu: Control
 var _graphics_page: GraphicsPage  ## null until it is first opened
 var _ledger_screen: LedgerScreen
-var _war_room_screen: WarRoomScreen
+var _war_room_screen: WarRoomScreen  ## null until it is made: overlay_steps, or its first opening
 var _missive_screen: MissiveScreen
 var _recruitment_panel: Control
 ## The laws: toggled by its tab; it never
 ## holds the clock.
-var _laws_screen: LawsScreen
+var _laws_screen: LawsScreen  ## null until it is made: overlay_steps, or its first opening
 ## What the realm learns: toggled by its tab, as the laws are.
 var _learning_screen: LearningScreen
 ## THE BOOKS, the game's reference: toggled by its tab; it never holds the clock.
-var _books_screen: BooksScreen
+var _books_screen: BooksScreen  ## null until it is made: overlay_steps, or its first opening
 var _report_popup: MissiveReportPopup
 ## The spy reports waiting to open (ShellReports).
 var reports := ShellReports.new(self)
@@ -56,6 +57,7 @@ var cards := ShellCards.new(self)
 var tools := ShellTools.new(self)
 var _bottom_bar: BottomBar
 var _news_ticker: NewsTicker
+var _waiting_line: WaitingLine
 ## The frame counter, top-right over every screen, shown
 ## by the menus' FPS row whatever DEV MODE says.
 var _fps_counter: FpsCounter
@@ -84,11 +86,18 @@ signal overlays_ready
 
 var _overlays_made := false
 
-## The overlay steps in the order they were always made; each is one frame
-## when stepwise. Heavy ones stand alone (measured).
+## The overlay steps in the order they are made; each is one frame when stepwise. Heavy ones stand alone
+## (measured). The WAR ROOM, LAWS and THE BOOKS are made here only when stepwise, as in play: the loading wheel
+## covers what they take, which a player would feel at the first press. Made all at once (a test, a tool), they
+## wait until somebody opens them.
 func overlay_steps() -> Array[Callable]:
-	return [_make_ledger, _make_war_room, _make_missive, _make_laws, _make_learning, _make_books, _make_report_popup, _make_info,
-		_make_bottom_bar, _make_news_ticker, _make_fps_counter, _build_pause_menu, _finish_overlays]
+	var out: Array[Callable] = [_make_ledger, _make_missive, _make_learning, _make_report_popup, _make_info,
+		_make_bottom_bar, _make_news_ticker, _make_waiting_line, _make_fps_counter, _build_pause_menu]
+	if stepwise_overlays:
+		out.append_array([war_room_screen, laws_screen, books_screen])
+		out.append_array(WarSheetInk.pack_works(session.kernel.data))   # which the WAR ROOM would wait for
+	out.append(_finish_overlays)
+	return out
 
 # --- Boot -------------------------------------------------------------------
 # The launch, in order: the window, theme, session wiring and saved settings are
@@ -121,7 +130,8 @@ func overlays_are_ready() -> bool:
 
 # --- Overlays ---------------------------------------------------------------
 # The panels that live above whichever screen shows, made once (most at
-# launch, overlay_steps(); a few on first use) and kept across screen swaps.
+# launch, overlay_steps(); others on first use: the WAR ROOM, LAWS, THE BOOKS,
+# the recruitment window, the Graphics page) and kept across screen swaps.
 # Each is made by new_overlay and placed by place_overlay, which records
 # what it does when the screen beneath it changes (its switch rule, used by
 # _settle_overlay); the stacking order is _overlays_in_order.
@@ -149,7 +159,7 @@ func set_switch_rule(o: Node, rule: Callable) -> void:
 ## How an overlay sounds as it opens, "" for one that lies on a screen or comes by itself
 ## too often to be heard: the bars, the ticker, the battle strip.
 func __sheet_sound(o: Node) -> String:
-	if o == _bottom_bar or o == _news_ticker or o == battles.strip:
+	if o == _bottom_bar or o == _news_ticker or o == battles.strip or o == _waiting_line:
 		return ""
 	if o is MissiveReportPopup or o is ChapterCard:
 		return "letter"
@@ -169,7 +179,7 @@ func __shown_off_title(o: CanvasItem) -> Callable:
 ## The overlays bottom to top: the stacking order every raise restores.
 func _overlays_in_order() -> Array[Node]:
 	return [_bottom_bar, _news_ticker, battles.strip, battles.orders, _info_screen, _ledger_screen, _war_room_screen,
-		_missive_screen, _laws_screen, _learning_screen, _books_screen, _recruitment_panel, battles.encounter, battles.parley, battles.tactics, battles.panel, battles.report_panel, battles.prisoner_panel, battles.dossier, cards.card(), _report_popup, _pause_menu, _graphics_page]
+		_missive_screen, _laws_screen, _learning_screen, _books_screen, _recruitment_panel, _waiting_line, battles.encounter, battles.parley, battles.tactics, battles.panel, battles.report_panel, battles.prisoner_panel, battles.dossier, cards.card(), _report_popup, _pause_menu, _graphics_page]
 
 ## Puts the overlays back in their stacking order, topmost last.
 func raise_overlays() -> void:
@@ -198,15 +208,25 @@ func raise_books_over_windows() -> void:
 
 ## Whether an overlay stands over the reign's screen, any but those that always lie beside the map.
 func is_under_window() -> bool:
-	var beside: Array[Node] = [_bottom_bar, _news_ticker, battles.strip, battles.orders]
+	var beside: Array[Node] = [_bottom_bar, _news_ticker, battles.strip, battles.orders, _waiting_line]
 	return _overlays_in_order().any(func(o: Node) -> bool: return o != null and not o in beside and (o as CanvasItem).visible)
+
+## Whether a page the player opened and shuts himself stands over the reign's screen.
+func is_page_open() -> bool:
+	return [_info_screen, _ledger_screen, _war_room_screen, _missive_screen, _laws_screen, _learning_screen,
+		_books_screen, _recruitment_panel].any(func(o: CanvasItem) -> bool: return o != null and o.visible)
+
+## The line over an open page (WaitingLine); Msg.ok() takes it away.
+func say_waiting(said: Dictionary) -> void:
+	if _waiting_line != null:
+		_waiting_line.say(said)
 
 ## Whether something stands over the reign's screen that the player reads, answers or works in: any
 ## overlay but those that always lie beside the map, a report still to open, a battle's question
 ## (its window may be put away for a look at the field), or the map on its way to the table.
 func is_covered() -> bool:
 	return is_under_window() \
-		or not reports.none_waiting() or not session.kernel.query(&"pending_decision").is_empty() \
+		or not reports.none_opens() or not session.kernel.query(&"pending_decision").is_empty() \
 		or get_children().any(func(o: Node) -> bool: return o is TableLanding)
 
 ## One overlay as a screen switch leaves it: its switch rule (shut, hidden,
@@ -249,6 +269,14 @@ func _make_war_room() -> void:
 	_war_room_screen.closed.connect(battles.refresh_encounter)
 	place_overlay(_war_room_screen, tools.war_room_on_switch)
 	get_viewport().size_changed.connect(tools.fit_war_room)
+	raise_from(_war_room_screen)
+	__ready_war_room()
+
+## In play the room's first opening finds what it needs made; where frames share nothing out (the tests) it waits
+## until somebody opens the room.
+func __ready_war_room() -> void:
+	if _war_room_screen != null and FrameShare.shares(session.frame_share):
+		_war_room_screen.make_ready()
 
 
 func _make_missive() -> void:
@@ -265,6 +293,8 @@ func _make_missive() -> void:
 func _make_laws() -> void:
 	_laws_screen = new_overlay("res://scenes/screens/laws_screen.tscn", "LawsScreen", true)
 	place_overlay(_laws_screen, func(_s: State) -> void: _laws_screen.close())
+	__lies_under_windows(_laws_screen)
+	raise_from(_laws_screen)
 
 func _make_learning() -> void:
 	_learning_screen = new_overlay("res://scenes/screens/learning_screen.tscn", "LearningScreen", true)
@@ -274,10 +304,23 @@ func _make_learning() -> void:
 func _make_books() -> void:
 	_books_screen = new_overlay("res://scenes/screens/books_screen.tscn", "BooksScreen", true)
 	place_overlay(_books_screen, func(_s: State) -> void: _books_screen.close())
+	__lies_under_windows(_books_screen)
+	_books_screen.visibility_changed.connect(func() -> void:
+		if not _books_screen.visible:
+			raise_overlays())
+	raise_from(_books_screen)
+
+## What takes Esc before `page` does, while it is open.
+func __lies_under_windows(page: MapPage) -> void:
+	page.above.assign([_report_popup, _pause_menu])
+	if _recruitment_panel != null:
+		page.above.append(_recruitment_panel)
 
 func _make_report_popup() -> void:
 	_report_popup = new_overlay("res://scenes/panels/missive_report_popup.tscn", "MissiveReportPopup", true)
 	_report_popup.sealed.connect(reports.on_sealed)
+	session.on(&"letter_came", reports.on_letter_came)
+	session.on(&"reign_began", reports.forget_new)
 	_report_popup.siege_requested.connect(tools.open_siege)
 	place_overlay(_report_popup, __report_popup_on_switch)
 
@@ -309,6 +352,10 @@ func _make_news_ticker() -> void:
 	_bottom_bar.slip_moved.connect(_news_ticker.place_on_table)
 	session.own_page_requested.connect(tools.show_own_page)
 
+func _make_waiting_line() -> void:
+	_waiting_line = new_overlay("res://scenes/hud/waiting_line.tscn", "WaitingLine", true)
+	place_overlay(_waiting_line, func(_state: State) -> void: _waiting_line.visible = false)
+
 func _make_fps_counter() -> void:
 	_fps_counter = load("res://scenes/hud/fps_counter.tscn").instantiate()
 	add_child(_fps_counter)
@@ -321,12 +368,8 @@ func _finish_overlays() -> void:
 	battles.make_tactics()
 	battles.make_panel()
 	battles.make_strip()
-	for page: MapPage in tools.pages():
-		page.above.assign([_report_popup, _pause_menu])
+	__lies_under_windows(_learning_screen)
 	session.book_requested.connect(tools.open_book)
-	_books_screen.visibility_changed.connect(func() -> void:
-		if not _books_screen.visible:
-			raise_overlays())
 	raise_overlays()
 
 
@@ -353,8 +396,21 @@ func ledger_screen() -> LedgerScreen:
 	return _ledger_screen
 
 
+## The WAR ROOM, made when it is first asked for: to ask whether it is open, war_room_is_open.
 func war_room_screen() -> WarRoomScreen:
+	if _war_room_screen == null:
+		_make_war_room()
 	return _war_room_screen
+
+
+func war_room_is_open() -> bool:
+	return _war_room_screen != null and _war_room_screen.visible
+
+
+## Shuts the WAR ROOM if it is open.
+func shut_war_room() -> void:
+	if _war_room_screen != null:
+		_war_room_screen.close()
 
 
 ## The Missive board overlay: a screen of its own, like
@@ -363,7 +419,10 @@ func missive_screen() -> MissiveScreen:
 	return _missive_screen
 
 
+## LAWS, made when it is first asked for.
 func laws_screen() -> LawsScreen:
+	if _laws_screen == null:
+		_make_laws()
 	return _laws_screen
 
 
@@ -371,8 +430,24 @@ func learning_screen() -> LearningScreen:
 	return _learning_screen
 
 
+## THE BOOKS, made when they are first asked for: to ask whether they are open, books_are_open.
 func books_screen() -> BooksScreen:
+	if _books_screen == null:
+		_make_books()
 	return _books_screen
+
+
+func books_are_open() -> bool:
+	return _books_screen != null and _books_screen.visible
+
+
+## The pages that a bookmark opens over the map, those made so far: LAWS, LEARNING and THE BOOKS.
+func pages_made() -> Array[MapPage]:
+	var out: Array[MapPage] = []
+	for page: MapPage in [_laws_screen, _learning_screen, _books_screen]:
+		if page != null:
+			out.append(page)
+	return out
 
 ## Test/tool seam.
 func report_popup() -> MissiveReportPopup:
@@ -391,14 +466,14 @@ func _on_bottom_tab(tab: String) -> void:
 			_info_screen.hide()
 			tools.shut_pages()
 			_ledger_screen.close()
-			_war_room_screen.close()
+			shut_war_room()
 			_missive_screen.visible = false
 			set_height_view(not _height_view)
 		"MANORS":
 			_info_screen.hide()
 			tools.shut_pages()
 			_ledger_screen.close()
-			_war_room_screen.close()
+			shut_war_room()
 			_missive_screen.visible = false
 			set_manor_view(not _manor_view)
 		"LEDGER":
@@ -420,7 +495,7 @@ func _on_bottom_tab(tab: String) -> void:
 			tools.toggle_books()
 		_:
 			_ledger_screen.close()
-			_war_room_screen.close()
+			shut_war_room()
 			_missive_screen.visible = false
 			tools.shut_pages()
 			_info_screen.show_tab(tab)
@@ -502,7 +577,7 @@ func army_view() -> bool:
 ## headless run cannot render Terrain3D (tests/session_test.gd). Runs on every
 ## layer change and every screen swap.
 func sync_map_view() -> void:
-	var on := session.kernel.data.bal("map3d_default") > 0.0
+	var on := LookTables.number("map3d_default") > 0.0
 	_map3d_view = on and map3d_available()
 	var screen := reign_screen()
 	if screen != null:
@@ -512,7 +587,7 @@ func sync_map_view() -> void:
 		# The map stays put away under an open LEDGER (a theme, DEV MODE or a
 		# screen swap must not wake it); the LEDGER's `closed` syncs it back.
 		var covered := (_ledger_screen != null and _ledger_screen.visible) \
-			or (_war_room_screen != null and _war_room_screen.visible)
+			or war_room_is_open()
 		screen.set_map3d_view(on and not covered)
 	_apply_dev_mode()
 
@@ -604,6 +679,8 @@ func _switch_to(new_state: State) -> void:
 	for o: Node in _overlays_in_order():
 		_settle_overlay(o, new_state)
 	battles.refresh_encounter()
+	if screen != null:
+		__ready_war_room()   # its table is the home the reign has
 
 ## An audience with councillor `id` (a click on their miniature by the seal):
 ## they are heard — their own matter from this month's report if they have one,
@@ -613,35 +690,35 @@ func _switch_to(new_state: State) -> void:
 ## event, a debate or the narration holds the stage only the event's presenter is heard,
 ## on a stage of their own.
 func audience_with(id: String) -> void:
-	if session.kernel.state == null or not session.kernel.state.characters.has(id):
+	if not session.kernel.people.has(id):
 		return
 	var stage := current_screen as ConversationScene
 	if stage != null and stage.authored_scene_on() \
-			and id != ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm):
+			and id != ConversationBeats.event_presenter(session.kernel):
 		return
 	if tools.room_must_ask():
 		tools.leave_war_room(audience_with.bind(id))
 		return
 	InterfaceSounds.play(self, "person")
-	var c: Character = session.kernel.state.characters[id]
+	var c := session.kernel.people.person(id)
 	var beats: Array[ConversationBeats.Beat] = []
 	# The event waiting on the table is the presenter's matter:
 	# it stands in the window first, their own matter after.
-	if session.kernel.state.pending_event != null and id == ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm):
-		beats.append(ConversationBeats.OfEvent.of(session.kernel.state.pending_event))
+	if id == ConversationBeats.event_presenter(session.kernel):
+		beats.append(ConversationBeats.OfEvent.of(session.kernel.court.event()))
 	# Then the quarrel they have a part in: both come to the sheet for it.
 	var debate := session.kernel.court.debate()
 	if debate != null and debate.has(id):
 		beats.append_array(ConversationBeats.of_debate(debate))
 	if session.kernel.current_report != null:
-		for b in ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data, session.kernel.court, session.advice_taken_today()):
+		for b in ConversationBeats.build(session.kernel.current_report, session.kernel, session.advice_taken_today()):
 			if b is ConversationBeats.OfMinister and b.portrait_id == id:
 				beats.append(b)
 	if beats.is_empty():
 		beats.append(ConversationBeats.OfMinister.of(id,
 			# without a model nothing can be answered, so he ends on a statement
 			TemplateVoicer.line(session.kernel.data, "audience_open" if session.has_model() else "audience_attend",
-				c.traits, session.kernel.state.tick)))
+				c.traits, session.kernel.time.tick())))
 	if stage != null and not stage.authored_scene_on():
 		stage.take_up(id, beats)
 		return
@@ -650,11 +727,11 @@ func audience_with(id: String) -> void:
 ## The event that waits before the crown, opened as a click on its presenter would; nobody's to
 ## bring (its seat and the seats that present events are empty), it opens before the round table.
 func bring_event() -> void:
-	var id := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm)
+	var id := ConversationBeats.event_presenter(session.kernel)
 	if id != "":
 		await audience_with(id)
 	else:
-		await __open_stage("", [ConversationBeats.OfEvent.of(session.kernel.state.pending_event)])
+		await __open_stage("", [ConversationBeats.OfEvent.of(session.kernel.court.event())])
 
 ## The conversation stage opened on `beats`, where `id` stands.
 func __open_stage(id: String, beats: Array[ConversationBeats.Beat]) -> void:
@@ -672,8 +749,7 @@ func __open_stage(id: String, beats: Array[ConversationBeats.Beat]) -> void:
 func _on_conversation_finished() -> void:
 	tools.refresh_missive_badge()   # an answer may have left a letter (the bond's page)
 	var stage := current_screen as ConversationScene
-	var state := session.kernel.state
-	if stage != null and state.tick == 1 and state.day == 1 and stage.held_the_story():
+	if stage != null and session.kernel.time.is_first_day() and stage.held_the_story():
 		session.keep_first_council(stage.record())   # for the court's column
 	_switch_to(State.COURT)
 	(current_screen as CourtScreen).enter_court(session.kernel.current_report)
@@ -688,7 +764,7 @@ func open_recruitment() -> void:
 		set_switch_rule(_recruitment_panel, func(_s: State) -> void: _recruitment_panel.close())
 		_recruitment_panel.above.append(_report_popup)
 		_recruitment_panel.above.append(_pause_menu)
-		for page: MapPage in tools.pages():
+		for page in pages_made():
 			page.above.append(_recruitment_panel)
 	_recruitment_panel.open()
 	raise_overlays()

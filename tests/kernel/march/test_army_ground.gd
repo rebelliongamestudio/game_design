@@ -638,3 +638,30 @@ func __garrisons_agree(s: GameState, when: String) -> int:
 			wrong.append(town)
 	assert_eq(wrong, [] as Array[String], when)
 	return held
+
+
+## Those a battle left on top of one another open out one after the other, and each finds the ground as those before
+## him left it: nobody stands in another's clearance, and nobody else has moved.
+func test_those_in_a_heap_open_out_until_all_stand_clear() -> void:
+	var own := SuiteData.repo()   # the clearance on, whatever the tests before set
+	assert_true(CampSlots.clearance_on(own))
+	var s := SuiteData.campaign(own, 42)
+	s.town_seat.clear()
+	var codes: Array = s.regiments.keys().filter(func(c: String) -> bool:
+		return not Units.is_naval(own, c, s) and ArmySystem.living_count(own, s, c) > 0)
+	codes.sort()
+	var heap := codes.slice(0, 5)
+	var at := _land_m() + Vector2i(9000, 0)
+	for code: String in heap:
+		var entry := Regiment.edit_of(s, code)
+		ArmyGround.put(entry, at)
+		entry.order = ArmySystem.ORDER_STANDBY
+	var others := {}
+	for code: String in codes.slice(5):
+		others[code] = Units.at_m(own, s, code)
+	ArmyGround.open_out(own, s, heap)
+	for code: String in heap:
+		assert_true(CampSlots.is_clear(own, ArmyGround.held_taken(own, s, code), Units.at_m(own, s, code),
+			CampSlots.unit_radius(own, Units.row(own, code, s))), code)
+	for code: String in others:
+		assert_eq(Units.at_m(own, s, code), others[code], code)

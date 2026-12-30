@@ -56,8 +56,9 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 	var not_his := HouseLevies.order_refusal(data, state, req)
 	if not Msg.is_ok(not_his):
 		return not_his
-	if req.action_code == CouncilDebates.RULE:   # its cooldown is the council's rest: no debate stands in it
-		return CouncilDebates.refusal(state, req.params)
+	var given := CrownOrders.of(data, state, req)
+	if given != null and given.rests_itself():
+		return given.refusal(0.0)
 	var rest := __cooldown_key(req)
 	if state.cooldowns.get(rest, 0) > state.tick:
 		return Msg.make("order.refused.cooldown", {"action": rule.named(), "date": Calendar.date(int(state.cooldowns[rest]), 1)})
@@ -72,7 +73,7 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 	# baggage train): EventEffects adds the row straight into metrics, so
 	# the refusal has to happen here.
 	for pool: String in ["strategic", "civil"]:
-		var metric := pool_metric(pool)
+		var metric := GoodsTrade.crowns_metric(pool)
 		var pool_needs := OrderCost.metric_cost_of(data, req.action_code, metric)
 		var stock := float(state.metrics.get(metric, 0.0))
 		if pool_needs > stock:
@@ -80,6 +81,8 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 				"pool": pool, "have": int(stock)})
 	if rule.on_character and not state.characters.has(req.target):
 		return Msg.make("order.refused.no_target_character", {"action": rule.named()})
+	if given != null:
+		return given.refusal(needs)
 	match req.action_code:
 		"ARMY_RECRUIT":
 			if req.target != "":
@@ -100,16 +103,9 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			if req.params.get("project", "") != ProvinceRoads.PROJECT:
 				return Msg.make("order.refused.bad_project")
 			return ProvinceRoads.refusal(data, state, str(req.params.get("province", "")))
-		"CHARACTER_REWARD":
-			if not req.params.get("mode", "gold") in ["gold"]:
-				return Msg.make("order.refused.bad_reward_mode")
-		Punishments.ORDER:
-			return Punishments.refusal(data, state, req.target, req.params)
-		Punishments.FREE:
-			return Punishments.free_refusal(data, state, req.target)
-		"MANOR_BUY", "MANOR_SELL", "MANOR_BUILD", "MANOR_SEIZE", "MANOR_FOCUS", "MANOR_DEMOLISH", "MANOR_RUSH", "WORKSHOP_RATE":
-			return ActionValidators.validate_manor(data, req, state, needs)
-		"ARMY_MARCH", "ARMY_GARRISON", "ARMY_SEAT", CampOrders.PITCH, CampOrders.STRIKE:
+		"MANOR_SELL", "MANOR_SEIZE", "MANOR_FOCUS", "MANOR_DEMOLISH", "MANOR_RUSH", "WORKSHOP_RATE":
+			return ActionValidators.validate_manor(data, req, state)
+		"ARMY_GARRISON", "ARMY_SEAT", CampOrders.PITCH, CampOrders.STRIKE:
 			return ActionValidators.validate_army(data, req, state)
 		"BATTLE_ORDER":
 			return ActionValidators.validate_battle_order(data, req, state)
@@ -129,62 +125,6 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			return SupplyRelief.refusal(data, state, req)
 		"LAW_SET":
 			return ActionValidators.validate_law(data, req, state)
-		"GOVERNOR_SET":
-			var flow := String(req.params.get("flow", ""))
-			if not data.ledger_governance.has(flow):
-				return Msg.make("order.refused.no_flow", {"flow": flow})
-			var who := String(req.params.get("character", ""))
-			if not who in state.council.values() or not state.characters.has(who):
-				return Msg.make("order.refused.governor_not_councillor", {"flow": flow})
-			if who == Governance.governor_of(data, state, flow):
-				return Msg.make("order.refused.already_governs", {"flow": flow})
-		"LEDGER_AUDIT":
-			var flow := String(req.params.get("flow", ""))
-			if not data.ledger_governance.has(flow):
-				return Msg.make("order.refused.no_flow", {"flow": flow})
-			# The building works keep no books: nothing to audit until their
-			# master has a skim to hide.
-			if not Governance.keeps_books(data, flow):
-				return Msg.make("order.refused.audit_no_books", {"flow": flow})
-			if Governance.governor_of(data, state, flow) == "":
-				return Msg.make("order.refused.audit_no_governor", {"flow": flow})
-		"TRADE_ROUTE_SET":
-			var k := str(req.params.get("kingdom", ""))
-			# A missing or unknown kingdom is refused on its own: the "no
-			# trade route to %s" wording below is for a REAL kingdom the
-			# realm merely has no route to, and reads oddly ("to " with
-			# nothing after it) for an empty or made-up code.
-			if k == "" or not data.kingdoms.has(k):
-				return Msg.make("order.refused.no_kingdom") if k == "" else Msg.make("order.refused.unknown_kingdom", {"kingdom": k})
-			var route := {}
-			for r: Dictionary in MarketSystem.routes(data, state):
-				if String(r["kingdom"]) == k:
-					route = r
-			if route.is_empty():
-				return Msg.make("order.refused.no_trade_route", {"kingdom": k})
-			# open must be exactly 0/1 or "0"/"1": a stray value must
-			# never fall through int()'s own leniency (int("abc") is 0,
-			# which would silently CLOSE the route).
-			var open_raw: Variant = req.params.get("open")
-			var open := -1
-			if (open_raw is int or open_raw is float) and int(open_raw) in [0, 1]:
-				open = int(open_raw)
-			elif open_raw is String and String(open_raw) in ["0", "1"]:
-				open = int(String(open_raw))
-			if open == -1:
-				return Msg.make("order.refused.bad_open")
-			if bool(route["open"]) == (open == 1):
-				return Msg.make("order.refused.trade_already_open", {"kingdom": k}) if open == 1 \
-					else Msg.make("order.refused.trade_already_closed", {"kingdom": k})
-		"DUES_PRESS", "DUES_FORGIVE":
-			var family := HouseContract.find(data, state, str(req.params.get("house", "")))
-			if family == "":
-				return Msg.make("order.refused.no_such_house", {"house": str(req.params.get("house", ""))})
-			var book := HouseBook.of(state, family)
-			if book.unpaid <= 0:
-				return Msg.make("order.refused.nothing_owed", {"house": family})
-			if req.action_code == "DUES_PRESS" and book.purse <= 0:
-				return Msg.make("order.refused.house_purse_empty", {"house": family})
 		"HOUSE_SUMMON":
 			var family := HouseContract.find(data, state, str(req.params.get("house", "")))
 			if family == "":
@@ -239,27 +179,6 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 				FactionOrders.find(data, state, str(req.params["faction"])), str(req.params["character"]))
 			if Purses.available_gold(state) < price:
 				return Purses.too_dear(state, price, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": int(price)}))
-		CouncilSeats.RECRUIT:
-			var not_to_be_had := CouncilSeats.refusal(data, state, req.params)
-			if not Msg.is_ok(not_to_be_had):
-				return not_to_be_had
-			var asked := needs + CouncilSeats.price_of(data, req.params)
-			if Purses.available_gold(state) < asked:
-				return Purses.too_dear(state, asked, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": int(asked)}))
-		"REALM_GIFT":
-			return ForeignCourts.gift_refusal(data, state, str(req.params.get("kingdom", "")), req.params.get("gold"))
-		"TRIBUTE_SET":
-			return ForeignCourts.tribute_refusal(data, state, str(req.params.get("kingdom", "")),
-				req.params.get("gold"), req.params.get("months"))
-		"LOAN_BORROW":
-			var named := str(req.params.get("lender", ""))
-			var lender := CrownLoans.find_lender(data, state, named)
-			return CrownLoans.refusal(data, state, lender if lender != "" else named,
-				req.params.get("gold"), req.params.get("security"))
-		"LOAN_REPAY":
-			return CrownLoans.repay_refusal(data, state, req.params.get("loan"))
-		"AID_ASK":
-			return HouseContract.aid_refusal(data, state, str(req.params.get("occasion", "")))
 		"HOUSE_SEND_HOME":
 			var family := HouseContract.find(data, state, str(req.params.get("house", "")))
 			if family == "":
@@ -277,32 +196,6 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 					return Msg.make("order.refused.regiment_engaged", {"regiment": str(code)})
 		IdleRegiments.CROWN_HOME:
 			return IdleRegiments.crown_refusal(data, state)
-		"GOODS_BUY", "GOODS_SELL":
-			var pool := String(req.params.get("pool", ""))
-			if not pool in ["strategic", "civil"]:
-				return Msg.make("order.refused.bad_pool")
-			var gold := int(req.params.get("gold", 0))
-			if gold <= 0:
-				return Msg.make("order.refused.bad_gold_amount")
-			# At a market: only one the realm holds now.
-			if req.params.has("market") and not MarketSystem.is_realm_market(data, state, req.params["market"]):
-				return Msg.make("order.refused.no_realm_market", {"market_id": MarketSystem.market_key(req.params["market"])})
-			if req.action_code == "GOODS_BUY":
-				var price := ActionValidators.goods_trade_gold(data, req, state)
-				if Purses.available_gold(state) < price + needs:
-					# A market's price is its own basket, not the factor's flat
-					# rate: the refusal must not name a cut the market never
-					# takes.
-					if req.params.has("market"):
-						return Purses.too_dear(state, price + needs, Msg.make("order.refused.goods_no_gold_market", {"gold": gold, "pool": pool,
-							"market": MarketSystem.market_key(req.params["market"]), "price": price}))
-					return Purses.too_dear(state, price + needs, Msg.make("order.refused.goods_no_gold", {"gold": gold, "pool": pool, "price": price}))
-			else:
-				if not String(req.params.get("from", CROWN)) in [CROWN, LORD]:
-					return Msg.make("order.refused.bad_pool")
-				return LordGoods.refused_amount(data, state, sold_metric(req), pool, gold)
-		"GOODS_GIVE":
-			return LordGoods.refusal(data, state, req)
 		"TOWN_WALL":
 			var why := TownWalls.refusal(data, state, String(req.params.get("town", "")))
 			if not Msg.is_ok(why):
@@ -324,12 +217,6 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			var asked := data.learnings[str(req.params["learning"])].gold
 			if Purses.available_gold(state) < asked + needs:
 				return Purses.too_dear(state, asked + needs, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": asked}))
-		"ROYAL_RELIEF":
-			var relief := int(data.bal("relief_gold"))
-			if Purses.available_gold(state) < relief + needs:
-				return Purses.too_dear(state, relief + needs, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": relief}))
-		"TREASURY_GIFT":
-			return LordGoods.gold_refusal(state, int(req.params.get("gold", 0)))
 		"SPY_SEND":
 			var to := Vector2(float(req.params.get("x", -1.0)), float(req.params.get("y", -1.0)))
 			var w := float(data.map_info.get("width", "0"))
@@ -351,12 +238,6 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 				return Msg.make("order.refused.spy_too_far", {"max_days": int(data.bal("courier_max_days")), "days": days})
 	return Msg.ok()
 
-## ARMY_MARCH / ARMY_GARRISON. Both name a regiment of
-## the player's own realm; a march also names where, and that place has to be
-## ground the regiment can stand on — land for a column, the sea for a fleet.
-## A banner with nobody under arms is refused outright rather than left
-## crawling toward a place it can never reach, because day_step_m is 0 for it
-## and march_day would carry the order forever.
 ## An army order's PLACE alone — whose regiment, whether it can march, where
 ## to — never the purse: a war-room draft costs nothing until it is sealed,
 ## so a pencil is refused only for a
@@ -365,36 +246,11 @@ func validate_place(req: ActionRequest, state: GameState) -> Dictionary:
 	var not_his := HouseLevies.order_refusal(data, state, req)
 	if not Msg.is_ok(not_his):
 		return not_his
-	return ActionValidators.validate_army(data, req, state, false)
+	var given := CrownOrders.of(data, state, req)
+	return given.place_refusal() if given != null else ActionValidators.validate_army(data, req, state, false)
 
 const ARMY_TASK_CODES := ["ARMY_TASK", "ARMY_TASK_CANCEL"]
 
-
-## An ARMY_MARCH's waypoints in pack px, in order: params.waypoints as
-## [[x, y], …] (or Vector2s); [] for none.
-static func waypoints_of(req: ActionRequest) -> Array:
-	var out: Array = []
-	for w: Variant in req.params.get("waypoints", []):
-		if w is Vector2:
-			out.append(w)
-		elif w is Array and (w as Array).size() >= 2:
-			out.append(Vector2(float(w[0]), float(w[1])))
-	return out
-
-## The metric that holds a pool: strategic -> strategic, civil -> grain
-## (the civil pool's key).
-static func pool_metric(pool: String) -> String:
-	return "strategic" if pool == "strategic" else "grain"
-
-
-## Whose goods a GOODS_SELL sells (its `from`): the crown's, where it does not say, or the king's own as
-## lord of his land. The treasury is paid for both.
-const CROWN := "crown"
-const LORD := "lord"
-
-static func sold_metric(req: ActionRequest) -> String:
-	var pool := String(req.params["pool"])
-	return "lord_" + pool if String(req.params.get("from", CROWN)) == LORD else pool_metric(pool)
 
 ## Fee and negotiated transfers commit together; paid retries return before all action side effects.
 func _prisoner_action(req: ActionRequest, state: GameState, commit: bool) -> OrderOutcome:
@@ -526,6 +382,11 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	var sig_params := req.params
 	var decreed := {}   # LAW_SET's own such params, where the order sends a decree
 	var law_before := ""   # and the law's value before that decree
+	var given := CrownOrders.of(data, state, req)
+	if given != null:
+		given.effects = effects
+		given.carry_out()
+		sig_params = given.judged
 	match req.action_code:
 		"ARMY_RECRUIT":
 			var form := RecruitmentProject.Request.of(req.params)
@@ -562,83 +423,20 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			ProvinceRoads.build(state, province)
 		"SPY_MISSION":
 			_apply(state, effects, "legitimacy", data.bal("spy_legitimacy_gain"), Msg.make("outcome.spy.rumours_answered"))
-		"COUNCIL_CONSULT":
-			pass  # outcome record only; the Voicer renders the consult
-		CouncilDebates.RULE:
-			effects.append_array(CouncilDebates.rule(data, state, str(req.params["side"]),
-				CouncilDebates.withdraws(req.params)))
-		"CHARACTER_REWARD":
-			var c: Character = state.characters[req.target]
-			var gain := int(data.bal("reward_opinion"))
-			if "vain" in c.traits:
-				gain += int(data.bal("reward_opinion_vain_bonus"))
-			c.change_opinion(gain, Msg.make("opinion.reason.rewarded"), state.tick)
-		Punishments.ORDER:
-			effects.append_array(Punishments.carry_out(data, state, req.target, req.params))
-		Punishments.FREE:
-			effects.append_array(Punishments.set_free(data, state, req.target))
-		"CHARACTER_CONFIDE":
-			state.characters[req.target].change_opinion(
-				int(data.bal("confide_opinion")), Msg.make("opinion.reason.confided"), state.tick)
 		Inquiries.ORDER:
 			effects.append(Inquiries.begin(data, state, req.target))
-		"MANOR_BUY":
-			var cell := ActionValidators.manor_of(data, req)
-			var label := MapManors.label_of(data, cell)
-			var seller := MapManors.owner_of(data, state, cell)
-			var price := ManorPrice.price_of(data, state, cell)
-			var how := ManorPrice.purchase_of(data, state, cell)
-			if how.kind == "foreign":
-				# Across the border: the crown's treasury pays,
-				# the manor joins the richest province of the realm it touches, and
-				# that province's house holds it.
-				var into := how.province
-				var into_label := data.province_label(into)
-				_apply(state, effects, "treasury", -price, Msg.make("outcome.manor.bought_abroad", {"manor": cell, "family": seller}))
-				Annexation.join(data, state, [cell], into, Msg.make("manor.reason.bought_abroad", {"gold": int(price)}))
-				var holder := MapManors.default_owner(data, state, cell)
-				MapManors.set_owner(data, state, cell, holder,
-					Msg.make("manor.reason.bought_joined", {"family": seller, "gold": int(price), "province": into}))
-				effects.append(Change.OfMetric.new("manor", 1.0, Msg.make("outcome.manor.joins_crown", {"manor": cell, "province": into, "family": seller}) if holder == MapManors.crown(state)
-						else Msg.make("outcome.manor.joins_house", {"manor": cell, "province": into, "house": holder, "family": seller})))
-			else:
-				_apply(state, effects, "lord_gold", -price, Msg.make("outcome.manor.bought", {"manor": cell, "family": seller}))
-				HouseContract.pay_in(data, state, seller, int(price))
-				MapManors.set_owner(data, state, cell, MapManors.crown(state),
-					Msg.make("manor.reason.bought", {"family": seller, "gold": int(price)}))
-				effects.append(Change.OfMetric.new("manor", 1.0, Msg.make("outcome.manor.crowns", {"manor": cell, "family": seller})))
-			# A house paid well thinks better of the crown, and its councillor
-			# is the richer for it.
-			for c: Character in _house_members(state, seller):
-				c.change_opinion(int(data.bal("manor_trade_goodwill")),
-					Msg.make("opinion.reason.manor_bought", {"manor": cell}), state.tick)
-				if state.council.values().has(c.id):
-					c.change_attribute("wealth", int(data.bal("manor_trade_wealth")),
-						Msg.make("attribute.reason.manor_sold", {"manor": cell}), state.tick)
 		"MANOR_SELL":
 			var cell := ActionValidators.manor_of(data, req)
-			var label := MapManors.label_of(data, cell)
 			var buyer := MapManors.default_owner(data, state, cell)
 			var price := ManorPrice.sell_price_of(data, state, cell)
 			_apply(state, effects, "lord_gold", price, Msg.make("outcome.manor.sold", {"manor": cell, "family": buyer}))
 			HouseContract.pay_out(data, state, buyer, int(price))
 			MapManors.set_owner(data, state, cell, buyer, Msg.make("manor.reason.sold", {"family": buyer, "gold": int(price)}))
 			effects.append(Change.OfMetric.new("manor", -1.0, Msg.make("outcome.manor.passed", {"manor": cell, "family": buyer})))
-		"MANOR_BUILD":
-			var cell := ActionValidators.build_site(data, req, state)
-			var building := String(req.params["building"])
-			var rises := data.manor_buildings[building]
-			var label := MapManors.label_of(data, cell)
-			_apply(state, effects, "lord_civil", -float(rises.civil_cost),
-				Msg.make("outcome.manor.build_paid", {"building": building, "manor": cell}))
-			ManorBuildings.start_work(data, state, cell, building, Msg.make("manor.reason.begun"))
-			effects.append(Effect.Note.new("manor", Msg.make("outcome.manor.build_begun", {"building": building, "manor": cell,
-					"days": rises.build_days})))
 		"MANOR_RUSH":
 			var cell := ActionValidators.manor_of(data, req)
 			var building := String(req.params["building"])
 			var days := int(req.params["days"])
-			var label := MapManors.label_of(data, cell)
 			var cut := ManorBuildings.rush_work(data, state, cell, building, days, Msg.make("manor.reason.hurried"))
 			_apply(state, effects, "lord_gold", -float(cut * int(data.bal("build_rush_gold_per_day"))),
 				Msg.make("outcome.manor.rush_paid", {"building": building, "manor": cell, "days": cut}))
@@ -646,7 +444,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 		"MANOR_DEMOLISH":
 			var cell := ActionValidators.manor_of(data, req)
 			var building := String(req.params["building"])
-			var label := MapManors.label_of(data, cell)
 			var stood := ManorBuildings.has_building(state, cell, building)
 			var refund := ManorBuildings.demolish(data, state, cell, building,
 				Msg.make("manor.reason.pulled_down") if stood else Msg.make("manor.reason.work_stopped"))
@@ -673,7 +470,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			# The skeleton (MANOR_SYSTEM.md §5): the outcome is automatic success
 			# until the military system can roll defence against the host.
 			var cell := ActionValidators.manor_of(data, req)
-			var label := MapManors.label_of(data, cell)
 			var victim := MapManors.owner_of(data, state, cell)
 			MapManors.set_owner(data, state, cell, MapManors.crown(state),
 				Msg.make("manor.reason.seized", {"family": victim}))
@@ -681,31 +477,10 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 				Msg.make("outcome.manor.seized_paid", {"manor": cell}))
 			_apply(state, effects, "unrest", data.bal("manor_seize_unrest"),
 				Msg.make("outcome.manor.seizure", {"manor": cell}))
-			for c: Character in _house_members(state, victim):
+			for c: Character in CrownOrder.family_members(state, victim):
 				c.change_opinion(-int(data.bal("manor_seize_outrage")),
 					Msg.make("opinion.reason.manor_seized", {"manor": cell}), state.tick)
 			effects.append(Change.OfMetric.new("manor", 1.0, Msg.make("outcome.manor.seized", {"manor": cell, "family": victim})))
-		"ARMY_MARCH":
-			var code := String(req.params["regiment"])
-			var reg := Units.row(data, code, state)
-			if state.war_drafts.erase(code):
-				effects.append(Effect.Note.new("war_draft", Msg.make("outcome.army.draft_set_aside", {"regiment": code})))
-			var foe := String(req.params.get("foe", ""))
-			var burn := String(req.params.get("burn", ""))
-			var dest := EnemyFood.camp_px(data, state, burn) if burn != "" \
-				else ArmyRoute.march_end(data, reg, Vector2(float(req.params["x"]), float(req.params["y"]))) if foe == "" \
-				else MapCoords.metres_to_pack(data, Units.at_m(data, state, foe))
-			var wps := waypoints_of(req).map(func(w: Vector2) -> Vector2: return ArmyRoute.march_end(data, reg, w))
-			sig_params = {"abroad": int(MarchAbroad.leads(data, state, [dest] + wps))}
-			if CourierSystem.carries_orders(reg):
-				var m := MapCoords.pack_to_metres(data, dest)
-				var through := wps.map(func(w: Vector2) -> Vector2i: return MapCoords.pack_to_metres(data, w))
-				_send_courier(state, effects, code, CourierOrder.March.new(m, foe, through, burn),
-					Msg.make("outcome.carry.march" if burn == "" else "outcome.carry.burn"))
-			else:
-				ArmyRoute.set_march(data, state, code, dest, wps)
-				var days := MarchForecast.days_out(data, state, code)
-				effects.append(Effect.Note.new("army", Msg.make("outcome.army.takes_the_road", {"regiment": code, "n": days})))
 		"ARMY_GARRISON":
 			var code := String(req.params["regiment"])
 			var reg := Units.row(data, code, state)
@@ -817,10 +592,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			var price := FactionOrders.price_of(data, state, FactionOrders.find(data, state, String(req.params["faction"])), who)
 			_apply(state, effects, "treasury", -price, Msg.make("outcome.faction.price", {"character": who}))
 			effects.append_array(FactionOrders.buy(data, state, req.params, price))
-		CouncilSeats.RECRUIT:
-			_apply(state, effects, "treasury", -CouncilSeats.price_of(data, req.params),
-				Msg.make("outcome.council.price", {"character": String(req.params["candidate"])}))
-			effects.append_array(CouncilSeats.fill(data, state, req.params))
 		"SPY_SEND":
 			var to := Vector2(float(req.params["x"]), float(req.params["y"]))
 			var place: Variant = MapManors.place_label(data, state, to)
@@ -829,65 +600,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 				Msg.make("outcome.spy.fee", {"place": place}))
 			var days := CourierSystem.days_left(data, state, c)
 			effects.append(Effect.Note.new("intel", Msg.make("outcome.spy.rides", {"place": place, "n": days})))
-		"GOVERNOR_SET":
-			var flow := String(req.params["flow"])
-			var was := Governance.governor_of(data, state, flow)
-			var who := String(req.params["character"])
-			var seat_holder := String(state.council.get(data.ledger_governance[flow].seat, ""))
-			if who == seat_holder:
-				state.governors.erase(flow)
-			else:
-				state.governors[flow] = who
-			if was != "" and state.characters.has(was):
-				(state.characters[was] as Character).change_opinion(int(data.bal("gov_passed_over_opinion")),
-					Msg.make("opinion.reason.passed_over", {"flow_lower": flow}), state.tick)
-			(state.characters[who] as Character).change_opinion(int(data.bal("gov_new_governor_opinion")),
-				Msg.make("opinion.reason.given_to_govern", {"flow_lower": flow}), state.tick)
-			effects.append(Effect.Note.new("council", Msg.make("outcome.council.now_governs", {"character": who, "flow_lower": flow})))
-		"LEDGER_AUDIT":
-			var flow := String(req.params["flow"])
-			var gid := Governance.governor_of(data, state, flow)
-			var c: Character = state.characters[gid]
-			# The opinions move FIRST and the letter is written LAST — after the
-			# order's own drift and costs too, at the end of execute: his opinion sets how well he runs the flow, so on
-			# the audit day the letter's figures are the live projection.
-			c.change_opinion(int(data.bal("gov_audited_opinion")),
-				Msg.make("opinion.reason.audited", {"flow_lower": flow}), state.tick)
-			# The books are the FLOW's: the audit finds every man's uncaught
-			# skim on this flow, the governor now or one the flow was taken
-			# from.
-			var found := Governance.skimmers_of(state, flow)
-			for who: String in found:
-				_catch(state, effects, who, flow)
-			if found.is_empty():
-				effects.append(Effect.Note.new("council", Msg.make("outcome.council.books_in_order", {"flow_lower": flow})))
-		"TRADE_ROUTE_SET":
-			var k := str(req.params["kingdom"])
-			var label := MarketSystem.label_of(data, k)
-			if int(req.params["open"]) == 1:
-				state.closed_routes.erase(k)
-				effects.append(Effect.Note.new("trade", Msg.make("outcome.trade.opened", {"kingdom": k})))
-			else:
-				state.closed_routes.append(k)
-				state.closed_routes.sort()
-				effects.append(Effect.Note.new("trade", Msg.make("outcome.trade.closed", {"kingdom": k})))
-				# The merchants' goodwill and the kingdom's standing
-				# (ECONOMY_SYSTEM.md §7).
-				var closed := Msg.make("realm.reason.route_closed", {"kingdom": k})
-				effects.append(Change.OfMetric.new("standing", float(ForeignCourts.move(data, state, k, int(data.bal("standing_trade_closed")), closed)), closed))
-				if state.characters.has(CrownLoans.GUILDMASTER):
-					(state.characters[CrownLoans.GUILDMASTER] as Character).change_opinion(
-						int(data.bal("trade_close_opinion")), Msg.make("opinion.reason.trade_closed", {"kingdom": k}), state.tick)
-		"DUES_PRESS":
-			var family := HouseContract.find(data, state, str(req.params["house"]))
-			var taken := HouseContract.press(data, state, family)
-			_apply(state, effects, "treasury", float(taken), Msg.make("outcome.dues.pressed", {"house": family, "gold": taken}))
-			effects.append(Change.OfMetric.new("regard", data.bal("house_memory_press"), Msg.make("house.reason.pressed", {"gold": taken})))
-		"DUES_FORGIVE":
-			var family := HouseContract.find(data, state, str(req.params["house"]))
-			var worth := HouseContract.forgive_worth(data, state, family)
-			var forgiven := Msg.make("outcome.dues.forgiven", {"house": family, "gold": HouseContract.forgive(data, state, family)})
-			effects.append(Change.OfMetric.new("regard", float(worth), forgiven) if worth > 0 else Effect.Note.new("regard", forgiven))
 		"HOUSE_SUMMON":
 			var family := HouseContract.find(data, state, str(req.params["house"]))
 			var c := HouseSummons.send(data, state, family, req.params.get("regiments", []))
@@ -905,38 +617,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			var more := again.sent.size()
 			effects.append(Change.OfMetric.new("regard", float(again.worth), Msg.make("outcome.counter.answered", {"house": family, "n": more}) if more > 0 \
 					else Msg.make("outcome.counter.answered_none", {"house": family})))
-		"REALM_GIFT":
-			var k := str(req.params["kingdom"])
-			var gold := int(req.params["gold"])
-			_apply(state, effects, "treasury", -float(gold), Msg.make("outcome.realm.gift", {"kingdom": k, "gold": gold}))
-			effects.append(Change.OfMetric.new("standing", float(ForeignCourts.gift(data, state, k, gold)), Msg.make("realm.reason.gift", {"kingdom": k, "gold": gold})))
-		"TRIBUTE_SET":
-			var k := str(req.params["kingdom"])
-			var gold := int(req.params["gold"])
-			var months := int(req.params.get("months", 0)) if gold > 0 else 0
-			ForeignCourts.set_tribute(data, state, k, gold, months)
-			effects.append(Effect.Note.new("standing", Msg.make("outcome.realm.tribute",
-				{"kingdom": k, "gold": gold, "n": months}) if gold > 0
-				else Msg.make("outcome.realm.tribute_ended", {"kingdom": k})))
-			var buys := ForeignCourts.tribute_buys(data, state, k)
-			if gold > 0 and not Msg.is_ok(buys):
-				effects.append(Effect.Note.new("standing", buys))
-		"LOAN_BORROW":
-			var lender := CrownLoans.find_lender(data, state, str(req.params["lender"]))
-			var gold := int(req.params["gold"])
-			var loan := CrownLoans.borrow(data, state, lender, gold, req.params["security"])
-			_apply(state, effects, "treasury", float(gold), Msg.make("outcome.loan.borrowed",
-				{"lender": CrownLoans.lender_word(data, state, lender), "gold": gold, "repay": loan.repay,
-				"date": Calendar.date(loan.due_tick)}))
-		"LOAN_REPAY":
-			var loan := CrownLoans.repay(data, state, int(req.params["loan"]))
-			var gold := loan.owed()
-			_apply(state, effects, "treasury", -float(gold), Msg.make("outcome.loan.repaid",
-				{"lender": CrownLoans.lender_word(data, state, loan.to), "gold": gold}))
-		"AID_ASK":
-			var occasion := str(req.params["occasion"])
-			var gold := HouseContract.ask_aid(data, state, occasion)
-			effects.append(Change.OfMetric.new("treasury", float(gold), Msg.make("outcome.aid.asked", {"occasion": HouseContract.aid_occasion_word(occasion), "gold": gold})))
 		"HOUSE_SEND_HOME":
 			var family := HouseContract.find(data, state, str(req.params["house"]))
 			var asked: Array = req.params.get("regiments", [])
@@ -946,21 +626,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 		IdleRegiments.CROWN_HOME:
 			effects.append(Effect.Note.new("army", Msg.make("outcome.crown.sent_home",
 				{"n": IdleRegiments.send_crown_home(data, state).size()})))
-		"GOODS_BUY":
-			var pool := String(req.params["pool"])
-			var gold := int(req.params["gold"])
-			var price := ActionValidators.goods_trade_gold(data, req, state)
-			_apply(state, effects, "treasury", float(-price), Msg.make("outcome.goods.bought", {"gold": gold, "pool": pool, "market": ActionValidators.at_market(data, req)}))
-			_apply(state, effects, pool_metric(pool), float(gold), Msg.make("outcome.goods.in", {"pool": pool}))
-		"GOODS_SELL":
-			var pool := String(req.params["pool"])
-			var gold := int(req.params["gold"])
-			var paid := ActionValidators.goods_trade_gold(data, req, state)
-			_apply(state, effects, sold_metric(req), float(-gold), Msg.make("outcome.goods.out", {"pool": pool}))
-			_apply(state, effects, "treasury", float(paid), Msg.make("outcome.goods.sold", {"gold": gold, "pool": pool, "market": ActionValidators.at_market(data, req)}))
-			GoodsFactor.take_in(state, pool, gold)
-		"GOODS_GIVE":
-			effects.append_array(LordGoods.give(data, state, req))
 		"TOWN_WALL":
 			var town := String(req.params["town"])
 			_apply(state, effects, "treasury", -float(TownWalls.price(data, state)), Msg.make("outcome.wall.paid", {"town": town}))
@@ -975,12 +640,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 				{"province": province, "n": CourierSystem.days_left(data, state, c)})))
 		Learnings.ORDER:
 			effects.append_array(__learn(state, data.learnings[str(req.params["learning"])]))
-		"ROYAL_RELIEF":
-			_apply(state, effects, "treasury", -data.bal("relief_gold"), Msg.make("outcome.relief.paid"))
-			_apply(state, effects, "peasant_contentment", data.bal("relief_contentment"), Msg.make("outcome.relief.thanked"))
-			ChapterArcs.ordered(data, state, req.action_code, Msg.make("outcome.relief.thanked"))
-		"TREASURY_GIFT":
-			effects.append_array(LordGoods.give_gold(state, int(req.params["gold"])))
 	var cd := rule.cooldown_ticks
 	if cd > 0:
 		state.cooldowns[__cooldown_key(req)] = state.tick + cd
@@ -1013,8 +672,8 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 		effects.append_array(OrderCosts.charge(data, state, req.action_code, req.target, adviser))
 	elif not (req.action_code == "BATTLE_ORDER" and req.params.get("kind", "") == "surrender"):
 		OrderCosts.ensure(data, state, effects, drift, before, req.action_code, req.target, adviser)
-	if req.action_code == "LEDGER_AUDIT":
-		_file_audit(state, String(req.params["flow"]))
+	if given != null:
+		given.conclude()
 	EventState.edit_of(state).note_action(req.action_code, state.tick)
 	var outcome := OrderOutcome.new(req.action_code, named, req.target, req.params.duplicate())
 	outcome.effects = effects
@@ -1033,52 +692,11 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 		ArmyTask.edit_of(state, ArmyTasks.task_by_request(state, rid).id).requests[rid].outcome = outcome.to_dict()
 	if req.action_code == "ARMY_RECRUIT":
 		RecruitmentProject.edit_of(state, String(req.params["request_id"])).file_receipt(outcome)
+	StoryWatch.settle(data, state)
 	return outcome
 
-## An audit's letter, filed LAST, once every opinion the order moves has
-## moved: its figures are then the flow as it now runs. An audit is a
-## snapshot of ITS month — the LEDGER counts it only in the month it was
-## filed (Ledger._audit_figure).
-func _file_audit(state: GameState, flow: String) -> void:
-	# the crown's own audit of its own flow: ground truth
-	var letter := Missive.new("audit", "truth", state.absolute_day(),
-		MapTarget.ledger(flow), Msg.make("letter.title.audit", {"flow": flow}),
-		AuditWriter.facts(data, state, flow))
-	MissiveLog.add(data, state, letter)
-
-## One man caught skimming `flow` by its audit: his `caught` entry, his
-## record line and the opinion it costs him (with its reason); his count
-## on that flow starts again.
-func _catch(state: GameState, effects: Array[Effect], who: String, flow: String) -> void:
-	var amount := Governance.skimmed_on(state, who, flow)
-	state.caught.append(CaughtSkim.new(who, flow, state.absolute_day(), amount))
-	if not state.records.has(who):
-		state.records[who] = []
-	state.records[who].append(Msg.make("record.caught_skimming",
-		{"flow": flow, "season": state.season(), "year": state.year(), "gold": amount}))
-	var his: Dictionary = state.skims[who]
-	his.erase(flow)
-	if his.is_empty():
-		state.skims.erase(who)
-	if state.characters.has(who):
-		var c: Character = state.characters[who]
-		c.change_opinion(int(data.bal("gov_caught_opinion")), Msg.make("opinion.reason.caught_skimming", {"flow_lower": flow}), state.tick)
-	effects.append(Effect.Note.new("council", Msg.make("outcome.council.caught_skimming", {"character": who, "flow_lower": flow, "gold": amount})))
-
-## Every character of a house, for a trade's goodwill or a seizure's outrage.
-func _house_members(state: GameState, family: String) -> Array:
-	var out: Array = []
-	if family == "":
-		return out
-	for id in state.characters:
-		var c: Character = state.characters[id]
-		if c.family_name == family:
-			out.append(c)
-	return out
-
 static func _apply(state: GameState, effects: Array[Effect], metric: String, delta: float, reason: Variant) -> void:
-	Purses.move(state, metric, delta, reason, true)
-	effects.append(Change.OfMetric.new(metric, delta, reason))
+	CrownOrder.move(state, effects, metric, delta, reason)
 
 ## The realm begins to learn `thing`: its gold, the work, and what the realm's other score loses.
 func __learn(state: GameState, thing: LearningRule) -> Array[Effect]:
@@ -1091,29 +709,9 @@ func __learn(state: GameState, thing: LearningRule) -> Array[Effect]:
 	return effects
 
 
-## An order that rides: one
-## courier from the capital, his fee a ledger line, and the army line saying
-## when he should get there. The regiment is untouched until he does.
-## An order for a regiment whose courier has not yet set out rides WITH him
-## (CourierSystem.joinable): no second fee, and the army
-## line says he carries it too.
 func _send_courier(state: GameState, effects: Array[Effect], code: String, order: CourierOrder, what: Variant) -> CourierArrivals.Sent:
-	if CourierSystem.needs_none(state, code):
-		var delivered := CourierArrivals.deliver_local(data, state, code, order)
-		effects.append(Effect.Note.new("army", Msg.make("outcome.courier.king_direct", {"regiment": code, "what": what})))
-		return delivered
-	var before := state.next_courier_id
-	var sent := CourierArrivals.Sent.new()
-	sent.rider = CourierSystem.dispatch(data, state, CourierKind.ORDINARY, code, order)
-	sent.order_id = sent.rider.id
-	var days := CourierSystem.days_left(data, state, sent.rider)
-	if state.next_courier_id == before:
-		effects.append(Effect.Note.new("army", Msg.make("outcome.courier.carries_too", {"regiment": code, "what": what, "n": days})))
-		return sent
-	_apply(state, effects, "treasury", -float(CourierKind.fee_of(data, CourierKind.ORDINARY)),
-		Msg.make("outcome.courier.fee", {"regiment": code}))
-	effects.append(Effect.Note.new("army", Msg.make("outcome.courier.rides", {"regiment": code, "what": what, "n": days})))
-	return sent
+	return CrownOrder.send(data, state, effects, code, order, what)
+
 
 ## One regiment's supply point: the town that is to feed it, at a load of `rate`.
 func __send_supply_point(state: GameState, effects: Array[Effect], code: String, town: String, rate: int, with_column: bool) -> void:

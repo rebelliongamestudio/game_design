@@ -2,6 +2,7 @@ class_name Burg
 extends PackPlace
 ## A town of the map pack: political/burgs.csv and economy/burgs.csv.
 
+
 var province_code := ""
 var kingdom_code := ""       ## as the pack begins; who holds it now is MapOwnership's and SiegeSystem's
 var is_capital := false
@@ -54,3 +55,8 @@ func figure(field: String) -> Variant:
 		"product":
 			return product
 	return null
+
+
+## A town's own point in pack pixels; the origin for no such town.
+static func px_of(repo: DataRepository, town: String) -> Vector2:
+	return repo.burgs[town].at if repo.burgs.has(town) else Vector2.ZERO

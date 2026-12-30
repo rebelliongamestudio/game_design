@@ -209,7 +209,7 @@ func test_a_decree_is_one_news_line_at_send() -> void:
 	var r: GameRoot = await _court()
 	var screen := await _open(r)
 	var said: Array = []
-	var hear := func(m: Dictionary) -> void: said.append(Words.text(session.kernel.data, session.kernel.state, m))
+	var hear := func(m: Dictionary) -> void: said.append(Words.text(session.kernel.names, m))
 	session.news_published.connect(hear)
 	var row := screen.row("tax_rate")
 	var v := _other_tax()
@@ -329,7 +329,7 @@ func test_a_cooldown_refusal_names_days_not_ticks() -> void:
 	assert_eq(p.key, "cooldown")
 	var n := p.days
 	assert_gt(n, 0)
-	assert_eq(screen.price_text(), Words.text(session.kernel.data, session.kernel.state, Msg.make("law.refusal_cooldown", {"n": n})))
+	assert_eq(screen.price_text(), Words.text(session.kernel.names, Msg.make("law.refusal_cooldown", {"n": n})))
 	assert_string_contains(screen.price_text(), "%d %s" % [n, _word("days")])
 	assert_false(screen.price_text().contains("tick"), "no engine unit in the player's words")
 	assert_true(screen.decree_button().disabled)

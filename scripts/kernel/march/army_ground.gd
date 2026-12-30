@@ -54,25 +54,31 @@ static func take_unit(repo: DataRepository, state: GameState, taken: Dictionary,
 static func open_out(repo: DataRepository, state: GameState, codes: Array) -> void:
 	if not CampSlots.clearance_on(repo):
 		return
+	var taken := held_taken(repo, state, "")   # laid once: whoever's turn it is gives his ground back meanwhile
 	for code: String in codes:
 		var entry := Units.record(state, code)
 		if entry == null or ArmySystem.living_count(repo, state, code) <= 0 or ArmySeats.seated_in(repo, state, code) != "":
 			continue
 		var at := Units.at_m(repo, state, code)
 		var reg := Units.row(repo, code, state)
-		var taken := held_taken(repo, state, code)
-		if CampSlots.is_clear(repo, taken, at, CampSlots.unit_radius(repo, reg)):
-			continue
-		var slot := CampSlots.free_slot(repo, at, Units.arm_of(repo, reg), taken, "", true, at, 1)
-		if slot == CampSlots.NONE:
-			continue
-		entry = Regiment.edit_of(state, code)
-		if entry.order != ArmySystem.ORDER_MARCH:
-			put(entry, slot)
-			continue
-		entry.x_m = slot.x
-		entry.y_m = slot.y
-		ArmyRoute.resume_road(repo, state, code)
+		var radius := CampSlots.unit_radius(repo, reg)
+		if not reg.is_naval:
+			CampSlots.give_back(taken, MapCoords.pack_to_metres(repo, Units.position_of(repo, state, reg)), radius)
+		if not CampSlots.is_clear(repo, taken, at, radius):
+			__step_aside(repo, state, code, CampSlots.free_slot(repo, at, Units.arm_of(repo, reg), taken, "", true, at, 1))
+		take_unit(repo, state, taken, reg)
+
+
+static func __step_aside(repo: DataRepository, state: GameState, code: String, slot: Vector2i) -> void:
+	if slot == CampSlots.NONE:
+		return
+	var entry := Regiment.edit_of(state, code)
+	if entry.order != ArmySystem.ORDER_MARCH:
+		put(entry, slot)
+		return
+	entry.x_m = slot.x
+	entry.y_m = slot.y
+	ArmyRoute.resume_road(repo, state, code)
 
 
 static func put(entry: Regiment, p_m: Vector2i) -> void:

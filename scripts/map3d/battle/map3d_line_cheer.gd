@@ -27,7 +27,7 @@ func add(repo: DataRepository, piece: Map3DPiece, code: String, t: float) -> voi
 	var anims := piece.build.anims
 	for i in anims.size():
 		var man := Man.new()
-		man.at = t + Map3DMarchLag.unit("%s|CHEER|%d" % [code, i]) * repo.bal("map3d_duel_cheer_spread_s")
+		man.at = t + Map3DMarchLag.unit("%s|CHEER|%d" % [code, i]) * LookTables.number("map3d_duel_cheer_spread_s")
 		man.anim = anims[i]
 		man.clip = clips[Map3DClipChain.pick(code + "|CHEER", i, 0, clips.size())]
 		man.blend_s = piece.clip.blend_s

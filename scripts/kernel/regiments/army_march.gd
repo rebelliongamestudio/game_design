@@ -41,7 +41,7 @@ static func march_day(repo: DataRepository, state: GameState, pace_divisor := 1,
 			pursuit_stopped = BattleTaskSystem.credit_pursuit(repo, state, code, 0) \
 				or BattleTaskSystem.is_bounded(state, code)
 		if pursuit_stopped and entry.order == ArmySystem.ORDER_MARCH:
-			BattleContacts.halt(state, code)
+			ArmyRoute.halt(state, code)
 			ArmyRoute.clear_route(entry)
 			__drop_departure(entry)
 		var arrived_today := false
@@ -360,7 +360,7 @@ static func __march_column(repo: DataRepository, state: GameState, step: MarchSt
 		var bounded_now := BattleTaskSystem.credit_pursuit(repo, state, code, 0)
 		if bounded_now or BattleTaskSystem.is_bounded(state, code):
 			if current.order == ArmySystem.ORDER_MARCH:
-				BattleContacts.halt(state, code)
+				ArmyRoute.halt(state, code)
 			ArmyRoute.clear_route(current)
 			__drop_departure(current)
 			UnitGait.refresh(repo, state, code, current)
@@ -572,7 +572,8 @@ static func __walk_one(repo: DataRepository, state: GameState, code: String, ent
 			var days_p := int(ceil(left_p / float(full)))
 			var walk_p: int = mini(full, int(ceil(left_p / float(maxi(days_p, 1))))) \
 				if daily_budget < 0 else mini(int(left_p), full)
-			var verdict := MarchClearance.clearance(repo, state, code, entry, here, path, walk_p, ground, seed_names, through)
+			var verdict := MarchClearance.clearance(repo, state, code, entry, here, path, walk_p, ground, seed_names, through,
+				BattleWayRound.foes_about.bind(repo, state, code))
 			if verdict.kind == MarchClearance.Verdict.Kind.FREE:
 				break
 			if verdict.kind == MarchClearance.Verdict.Kind.HALT:

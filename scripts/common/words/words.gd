@@ -74,7 +74,11 @@ extends RefCounted
 ## The words for `m` in the current language; "" for a message that says
 ## nothing. A String is a sentence an older save holds, or a data text no table
 ## mirrors (I18N.md §9): it is shown as it is.
-static func text(data: DataRepository, state: GameState, m: Variant) -> String:
+##
+## `names` says what a person, a unit or a place is called: `kernel.names`, before a reign as well, or
+## NameAnswers.of_the_tables where there are only the tables. null for a line that names nothing; one that does
+## then shows the bare id, and reports an error.
+static func text(names: NameAnswers, m: Variant) -> String:
 	if not m is Dictionary:
 		return m if m is String else str(m)
 	var key := String((m as Dictionary).get("key", ""))
@@ -82,18 +86,18 @@ static func text(data: DataRepository, state: GameState, m: Variant) -> String:
 		return ""
 	var params: Dictionary = (m as Dictionary).get("params", {})
 	if key.begins_with(Msg.DIAG):
-		return diagnostic(data, state, key.trim_prefix(Msg.DIAG), params)
+		return diagnostic(names, key.trim_prefix(Msg.DIAG), params)
 	var template := String(TranslationServer.translate_plural(key, key, int(params["n"]))) \
 		if params.has("n") else String(TranslationServer.translate(key))
-	var filled := args(data, state, params)
+	var filled := args(names, params)
 	if template.contains("_as_days}") or template.contains("_as_months}"):
 		__add_spans(params, filled)
 	if template.contains("_within}"):
 		__add_within(filled)
 	if template.contains("{axis_as_quarrel}"):
 		filled["axis_as_quarrel"] = word("ideology.quarrel", str(params.get("axis", "")))
-	if template.contains("_realm}"):   # a realm slot (invariant 5): the map pack's name
-		var slots := data.realm_vars()
+	if template.contains("_realm}") and __can_name(names, "kingdom", key):   # a realm slot (invariant 5): the map pack's name
+		var slots := names.tables().realm_vars()
 		for slot: String in slots:
 			if not filled.has(slot):
 				filled[slot] = slots[slot]
@@ -115,32 +119,32 @@ static func __possessives(template: String, filled: Dictionary) -> String:
 ## A screen's own line: the table's `key` with `params`, worded as Words.text
 ## words a message. The kernel hands messages; a screen names its own lines
 ## (ui.<screen>.<what>) here.
-static func say(data: DataRepository, state: GameState, key: String, params: Dictionary = {}) -> String:
-	return text(data, state, Msg.make(key, params))
+static func say(names: NameAnswers, key: String, params: Dictionary = {}) -> String:
+	return text(names, Msg.make(key, params))
 
 
 ## A line of a letter: "label: what it says", or the sentence alone for a fact with no label.
-static func fact_line(data: DataRepository, state: GameState, fact: Missive.Fact) -> String:
-	var label := text(data, state, fact.label)
-	var told := text(data, state, fact.told())
+static func fact_line(names: NameAnswers, fact: Missive.Fact) -> String:
+	var label := text(names, fact.label)
+	var told := text(names, fact.told())
 	return told if label == "" else "%s: %s" % [label, told]
 
 
 ## A developer diagnostic as the player reads it (Msg.diag): its code, then
 ## its params' values in their names' order, each as it is (a message nested
 ## worded) — "day_resolution.cursor_not_whole: substep_count". Never translated.
-static func diagnostic(data: DataRepository, state: GameState, code: String, params: Dictionary) -> String:
-	var names: Array = params.keys()
-	names.sort()
-	var values: Array = names.map(func(n: Variant) -> String: return text(data, state, params[n]))
+static func diagnostic(names: NameAnswers, code: String, params: Dictionary) -> String:
+	var slots: Array = params.keys()
+	slots.sort()
+	var values: Array = slots.map(func(slot: Variant) -> String: return text(names, params[slot]))
 	return code if values.is_empty() else "%s: %s" % [code, ", ".join(values)]
 
 
 ## A realm's name in the current language: a kingdom's is one in every language, that of a realm without a
 ## state behind it (Kingdom.named) is worded.
-static func realm_name(data: DataRepository, code: String) -> String:
-	var named: Variant = data.realm_named(code)
-	return text(data, null, named) if Msg.is_message(named) else str(named)
+static func realm_name(names: NameAnswers, code: String) -> String:
+	var named: Variant = names.tables().realm_named(code)
+	return text(names, named) if Msg.is_message(named) else str(named)
 
 
 ## The word for a code from a table of code words: `prefix`.`code`
@@ -153,12 +157,12 @@ static func word(prefix: String, code: String) -> String:
 ## hazard.label.*) worded; a map pack's label (Hazard.label holds it as a plain
 ## string) from the mirrored line of its zone (HazardZone); a label no zone
 ## holds as it stands.
-static func hazard_name(data: DataRepository, state: GameState, label: Variant) -> String:
+static func hazard_name(names: NameAnswers, label: Variant) -> String:
 	if Msg.is_message(label):
-		return text(data, state, label)
-	for zone: HazardZone in data.zones.values():
+		return text(names, label)
+	for zone: HazardZone in names.tables().zones.values():
 		if zone.label == str(label):
-			return text(data, state, zone.named())
+			return text(names, zone.named())
 	return str(label)
 
 
@@ -166,27 +170,36 @@ static func hazard_name(data: DataRepository, state: GameState, label: Variant) 
 ## (data/words/words.csv), so a title or an epithet in it reads in the player's
 ## language; a name the state holds that the data did not author (an older
 ## save's, a fixture's) is shown as it stands; the id for someone neither holds.
-static func person_name(data: DataRepository, state: GameState, id: String) -> String:
-	var held: Character = state.characters.get(id) as Character if state != null else null
-	var person := data.authored_person(id)
-	if person != null and (held == null or held.display_name == person.display_name):
-		return text(data, state, person.named())
-	return held.display_name if held != null else id
+static func person_name(names: NameAnswers, id: String) -> String:
+	if not __can_name(names, "character", id):
+		return id
+	var held := names.person(id)
+	var person := names.tables().authored_person(id)
+	if person != null and (held == "" or held == person.display_name):
+		return text(names, person.named())
+	return held if held != "" else id
+
+
+## Whether anybody is there to say what the `id` of a `kind` is called. Nobody is an error: the bare id is shown.
+static func __can_name(names: NameAnswers, kind: String, id: String) -> bool:
+	if names == null:
+		push_error("Words was handed no names, and has to name a %s: %s" % [kind, id])
+	return names != null
 
 
 ## An event's title from the story documents in the current language: the
 ## language's document (game_story/<lang>/…, StorySource) when it holds the entry,
 ## else the English; "" for an event with no title.
-static func story_title(data: DataRepository, event_id: String) -> String:
+static func story_title(names: NameAnswers, event_id: String) -> String:
 	var own := String(__story(TranslationServer.get_locale())["titles"].get(event_id, ""))
-	return data.fill_realms(own) if own != "" else String(data.event_titles.get(event_id, ""))
+	return names.tables().fill_realms(own) if own != "" else String(names.tables().event_titles.get(event_id, ""))
 
 
 ## An event's scene from the story documents in the current language, as
 ## story_title.
-static func story_scene(data: DataRepository, event_id: String) -> String:
+static func story_scene(names: NameAnswers, event_id: String) -> String:
 	var own := String(__story(TranslationServer.get_locale())["scenes"].get(event_id, ""))
-	return data.fill_realms(own) if own != "" else String(data.event_scenes.get(event_id, ""))
+	return names.tables().fill_realms(own) if own != "" else String(names.tables().event_scenes.get(event_id, ""))
 
 
 ## A language's story documents read once ("zh_CN" reads "zh_CN", else "zh"):
@@ -206,16 +219,16 @@ static func __story(locale: String) -> Dictionary:
 
 ## A resource's, a stat's or an arm's name from data/screens/ui/resource_icons.csv in
 ## the current language (mirrored); `fallback` (else the key) for a key the table lacks.
-static func icon_label(data: DataRepository, key: String, fallback: String = "") -> String:
-	var row: ResourceName = data.resource_icons.get(key)
-	return text(data, null, row.named()) if row != null else (fallback if fallback != "" else key)
+static func icon_label(names: NameAnswers, key: String, fallback: String = "") -> String:
+	var row: ResourceName = names.tables().resource_icons.get(key)
+	return text(names, row.named()) if row != null else (fallback if fallback != "" else key)
 
 
 ## A law's name in the current language (laws.csv's label, mirrored), the
 ## code for a law the data does not hold.
-static func law_label(data: DataRepository, law: String) -> String:
-	var d := LawRule.def(data, law)
-	return text(data, null, d.named()) if d != null else law
+static func law_label(names: NameAnswers, law: String) -> String:
+	var d := LawRule.def(names.tables(), law)
+	return text(names, d.named()) if d != null else law
 
 
 ## A law value's word (law.value_<v>: "On", "Protect"), else the value
@@ -227,29 +240,29 @@ static func value_word(value: String) -> String:
 ## A law at a value in words, for a reason line: law.phrase_<law>_<value>
 ## when the table has one; else a toggle's label ("register prisoners",
 ## "… off"), a choice's value and label ("allow plunder").
-static func law_phrase(data: DataRepository, law: String, value: String) -> String:
+static func law_phrase(names: NameAnswers, law: String, value: String) -> String:
 	var own := "law.phrase_%s_%s" % [law, value]
 	if __has(own):
 		return String(TranslationServer.translate(own))
-	var d := LawRule.def(data, law)
-	var p := {"law": law_label(data, law).to_lower(), "value": value_word(value).to_lower()}
+	var d := LawRule.def(names.tables(), law)
+	var p := {"law": law_label(names, law).to_lower(), "value": value_word(value).to_lower()}
 	if d != null and d.kind == LawRule.TOGGLE:
 		return String(TranslationServer.translate("law.phrase_toggle_on" if value == "on" else "law.phrase_toggle")).format(p)
 	return String(TranslationServer.translate("law.phrase_choice")).format(p)
 
 
 ## A building's name in the current language, the code for one the data does not hold.
-static func building_name(data: DataRepository, code: String) -> String:
-	return text(data, null, data.manor_buildings[code].named()) if data.manor_buildings.has(code) else code
+static func building_name(names: NameAnswers, code: String) -> String:
+	return text(names, names.tables().manor_buildings[code].named()) if names.tables().manor_buildings.has(code) else code
 
 
 ## The name of a manor's chief good's work, likewise.
-static func focus_name(data: DataRepository, code: String) -> String:
-	return text(data, null, data.manor_focus[code].named()) if data.manor_focus.has(code) else code
+static func focus_name(names: NameAnswers, code: String) -> String:
+	return text(names, names.tables().manor_focus[code].named()) if names.tables().manor_focus.has(code) else code
 
 
 ## A building's land tokens in words: "the coast or a town".
-static func land(data: DataRepository, tokens: String) -> String:
+static func land(names: NameAnswers, tokens: String) -> String:
 	var parts: Array = []
 	for raw: String in tokens.split("|"):
 		var tok := raw.strip_edges()
@@ -266,9 +279,9 @@ static func land(data: DataRepository, tokens: String) -> String:
 				parts.append(String(TranslationServer.translate("manor.land.town")))
 			_:
 				if tok.begins_with("focus:"):
-					parts.append(focus_name(data, tok.substr(6)).to_lower())
+					parts.append(focus_name(names, tok.substr(6)).to_lower())
 				else:
-					parts.append(text(data, null, data.biomes[int(tok)].named()).to_lower() if data.biomes.has(int(tok)) else tok.to_lower())
+					parts.append(text(names, names.tables().biomes[int(tok)].named()).to_lower() if names.tables().biomes.has(int(tok)) else tok.to_lower())
 	if parts.is_empty():
 		return String(TranslationServer.translate("manor.land.nothing"))
 	return String(TranslationServer.translate("words.or")).join(parts)
@@ -277,24 +290,24 @@ static func land(data: DataRepository, tokens: String) -> String:
 ## A copy of `value` with every message inside it in words: a presentation
 ## builder's card or snapshot, worded once by the screen that shows it. Arrays
 ## and Dictionaries are walked; anything else is kept as it is.
-static func worded(data: DataRepository, state: GameState, value: Variant) -> Variant:
+static func worded(names: NameAnswers, value: Variant) -> Variant:
 	if Msg.is_message(value):
-		return text(data, state, value)
+		return text(names, value)
 	if value is Array:
-		return (value as Array).map(func(v: Variant) -> Variant: return worded(data, state, v))
+		return (value as Array).map(func(v: Variant) -> Variant: return worded(names, v))
 	if value is Dictionary:
 		var out := {}
 		for k: Variant in value:
-			out[k] = worded(data, state, value[k])
+			out[k] = worded(names, value[k])
 		return out
 	return value
 
 
 ## The words for each of `ms`, in order.
-static func each(data: DataRepository, state: GameState, ms: Array) -> PackedStringArray:
+static func each(names: NameAnswers, ms: Array) -> PackedStringArray:
 	var out := PackedStringArray()
 	for m: Variant in ms:
-		out.append(text(data, state, m))
+		out.append(text(names, m))
 	return out
 
 
@@ -325,11 +338,11 @@ static func __add_within(filled: Dictionary) -> void:
 
 ## The placeholder values for `params`: every param by its own name, by its
 ## name with a capital first letter, and by its name with _lower.
-static func args(data: DataRepository, state: GameState, params: Dictionary) -> Dictionary:
+static func args(names: NameAnswers, params: Dictionary) -> Dictionary:
 	var out := {}
 	for k: Variant in params:
 		var name := String(k)
-		var shown := __shown(data, state, name, params[k])
+		var shown := __shown(names, name, params[k])
 		out[name] = shown
 		out[name.left(1).to_upper() + name.substr(1)] = shown.left(1).to_upper() + shown.substr(1)
 		out[name + "_lower"] = shown.to_lower()
@@ -345,20 +358,26 @@ const RESERVED: Array[String] = ["regiment", "character", "manor", "building", "
 	"line_state", "dev_axis", "tick", "month", "hazard", "role", "works_manor", "works_building"]
 
 
-static func __shown(data: DataRepository, state: GameState, name: String, value: Variant) -> String:
+## Those of them that only the tables or the reign can put a name to.
+const NAMED: Array[String] = ["regiment", "character", "manor", "works_manor", "building", "prereq", "works_building",
+	"land", "focus", "flow", "kingdom", "market", "town", "province", "law", "law_label", "law_phrase", "rate", "rates",
+	"seat", "trait", "story_title", "story_scene", "good", "hazard"]
+
+
+static func __shown(names: NameAnswers, name: String, value: Variant) -> String:
 	# the case suffixes first, so a message under one is cased too
 	if name.ends_with("_lower"):
-		return __shown(data, state, name.trim_suffix("_lower"), value).to_lower()
+		return __shown(names, name.trim_suffix("_lower"), value).to_lower()
 	if name.ends_with("_upper"):
-		return __shown(data, state, name.trim_suffix("_upper"), value).to_upper()
+		return __shown(names, name.trim_suffix("_upper"), value).to_upper()
 	if Msg.is_message(value):
-		return text(data, state, value)
+		return text(names, value)
 	if value is Array:
 		var sep := "words.comma" if name == "items" else ("words.semi" if name == "clauses" else "words.sep")
 		return ("\n" if name == "lines" else String(TranslationServer.translate(sep))).join(
-			(value as Array).map(func(v: Variant) -> String: return __shown(data, state, "", v)))
+			(value as Array).map(func(v: Variant) -> String: return __shown(names, "", v)))
 	if name.ends_with("_from") or name.ends_with("_to"):
-		return __shown(data, state, name.trim_suffix("_from").trim_suffix("_to"), value)
+		return __shown(names, name.trim_suffix("_from").trim_suffix("_to"), value)
 	var id := str(value)
 	if name.ends_with("_signed"):
 		return ("+%d" % int(value)) if int(value) >= 0 else "−%d" % absi(int(value))
@@ -366,45 +385,46 @@ static func __shown(data: DataRepository, state: GameState, name: String, value:
 		return __signed_tenths(int(value), true)
 	if name.ends_with("_tenths"):
 		return __signed_tenths(int(value), false)
+	if names == null and name in NAMED and not __can_name(names, name, id):
+		return id
 	match name:
 		"regiment":
-			var company := Companies.of_unit(data, state, id)
-			return text(data, state, company.named()) if company != null else Units.label_of(data, id, state, id)
+			return text(names, names.unit(id))
 		"character":
-			return person_name(data, state, id)
+			return person_name(names, id)
 		"hazard":
-			return hazard_name(data, state, id)
+			return hazard_name(names, id)
 		"manor", "works_manor":
-			return MapManors.label_of(data, int(value))
+			return ManorPlace.label_of(names.tables(), int(value))
 		"building", "prereq", "works_building":
-			return building_name(data, id).to_lower()
+			return building_name(names, id).to_lower()
 		"land":
-			return land(data, id)
+			return land(names, id)
 		"focus":
-			return focus_name(data, id).to_lower()
+			return focus_name(names, id).to_lower()
 		"flow":
-			return text(data, null, data.ledger_governance[id].named()) if data.ledger_governance.has(id) else id
+			return text(names, names.tables().ledger_governance[id].named()) if names.tables().ledger_governance.has(id) else id
 		"kingdom":
-			return realm_name(data, id)
+			return realm_name(names, id)
 		"market":
-			return data.burg_label(data.market_towns.get(id, ""))
+			return names.tables().burg_label(names.tables().market_towns.get(id, ""))
 		"town":
-			return data.burg_label(id)
+			return names.tables().burg_label(id)
 		"province":
-			return data.province_label(id)
+			return names.tables().province_label(id)
 		"law":
-			return law_label(data, id).to_lower()
+			return law_label(names, id).to_lower()
 		"arm":
 			return String(TranslationServer.translate("army.arm." + id))
 		"law_label":
-			return law_label(data, id)
+			return law_label(names, id)
 		"value_word":
 			return value_word(id)
 		"channel":
 			return __or("law.channel_" + id, id.replace("_", " "))
 		"law_phrase":
 			var at := id.find(":")
-			return law_phrase(data, id.left(at), id.substr(at + 1))
+			return law_phrase(names, id.left(at), id.substr(at + 1))
 		"band":
 			return String(TranslationServer.translate("army.morale." + id))
 		"stance":
@@ -418,9 +438,9 @@ static func __shown(data: DataRepository, state: GameState, name: String, value:
 		"column":
 			return word("ui.missive.column", id)
 		"rate":
-			return text(data, state, WorkshopRate.word_of(data, int(value)))
+			return text(names, WorkshopRate.word_of(names.tables(), int(value)))
 		"good":
-			return text(data, null, data.goods[id].named()).to_lower() if data.goods.has(id) else id
+			return text(names, names.tables().goods[id].named()).to_lower() if names.tables().goods.has(id) else id
 		"fate":
 			return String(TranslationServer.translate("battle.duel.fate." + id))
 		"tactic":
@@ -434,22 +454,22 @@ static func __shown(data: DataRepository, state: GameState, name: String, value:
 		"dev_axis":
 			return String(TranslationServer.translate("development.axis." + id))
 		"tick":
-			return text(data, state, Calendar.month(int(value)))
+			return text(names, Calendar.month(int(value)))
 		"month":
 			# joined, so that no line breaks inside the span
 			return Calendar.month_days(id).replace("–", "\u2060–\u2060") if id in Calendar.MONTH_ORDINALS else id
 		"story_title":
-			return story_title(data, id)
+			return story_title(names, id)
 		"story_scene":
-			return story_scene(data, id)
+			return story_scene(names, id)
 		"seat":
-			return text(data, state, data.seats[id].named()) if data.seats.has(id) else id
+			return text(names, names.tables().seats[id].named()) if names.tables().seats.has(id) else id
 		"trait":
-			return text(data, state, data.traits[id].named()) if data.traits.has(id) else id
+			return text(names, names.tables().traits[id].named()) if names.tables().traits.has(id) else id
 		"rates":
 			var words: Array = []
 			for r: String in id.split(",", false):
-				words.append(text(data, state, WorkshopRate.word_of(data, int(r))))
+				words.append(text(names, WorkshopRate.word_of(names.tables(), int(r))))
 			return String(TranslationServer.translate("words.comma")).join(words)
 	return id
 

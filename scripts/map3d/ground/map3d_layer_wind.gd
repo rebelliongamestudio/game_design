@@ -169,8 +169,8 @@ func _process(delta: float) -> void:
 		# Terrain3D drops unknown uniforms after a load: put them back when
 		# wind_on reads unset, as the weather does...
 		# and off past map3d_lod_wind_m (LOD)
-		_shown = Map3DGeometry.lod_shown(_shown, cam.distance, ctx.repo.bal("map3d_lod_wind_m"),
-			ctx.repo.bal("map3d_lod_margin_m"))
+		_shown = Map3DGeometry.lod_shown(_shown, cam.distance, LookTables.number("map3d_lod_wind_m"),
+			LookTables.number("map3d_lod_margin_m"))
 		var want := 1.0 if _shown else 0.0
 		# Terrain3D's saved uniforms avoid a render-server readback each frame.
 		var on: Variant = (mat.get("_shader_parameters") as Dictionary).get("wind_on")

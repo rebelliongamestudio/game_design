@@ -128,18 +128,6 @@ static func news(events: Array) -> Array:
 		return String(e.get("kind", "")) in ["raid_begin", "raid_spoils"])
 
 
-## The day's raid headlines for the news bar, one a message each — a raid
-## begun (the place) and a beaten raider's spoils (the place and the spoils) — in
-## the events' order; the quiet raid_day and the host_mode events make none.
-static func headlines(events: Array) -> Array:
-	var out: Array = []
-	for e: Dictionary in news(events):
-		var p := {"place": e.get("place", ""), "spoils": int(e.get("spoils", 0))}
-		out.append(Msg.make("news.raid.begin", p) if String(e["kind"]) == "raid_begin" \
-			else Msg.make("news.raid.spoils", p))
-	return out
-
-
 ## The raids' day, run once a day right after HostSieges.settle_day (given the
 ## day's battle events). Host code order:
 ##  1. a host beaten by the crown today pays its spoils (raid_spoils {host,
@@ -183,7 +171,9 @@ static func settle_day(repo: DataRepository, state: GameState, battle_events: Ar
 		var why := _done_why(repo, state, h)
 		if why != "":
 			mind.choose_again()
-			HostMind.set_mode(state, h, ADVANCE, why, events)
+			var turned: Array[HostNews] = []
+			HostMind.set_mode(state, h, ADVANCE, why, turned)
+			events.append_array(StateRecord.save_list(turned))   # this list is of rows still
 	return events
 
 
@@ -317,7 +307,7 @@ static func _mark(repo: DataRepository, state: GameState, cell: int, h: String) 
 	if state.hazards.has(id):
 		return
 	Hazards.add(state, id, KIND, Msg.make("hazard.label.raid", {"manor": cell}), [cell], state.tick,
-		Hazards.kind_of(repo, KIND).end_from(state.tick), "raid:" + h)
+		HazardKind.find(repo, KIND).end_from(state.tick), "raid:" + h)
 
 
 ## The hosts the crown beat in today's battles: a column of theirs left a

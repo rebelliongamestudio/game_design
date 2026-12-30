@@ -164,15 +164,15 @@ static func walk_figure(repo: DataRepository, piece: Map3DPiece, child: Map3DPie
 	if walk == null or walk.to.xz != xz or walk.to.yaw != yaw:
 		var to := Map3DPiece.Stand.new(xz, yaw)
 		var at := fig.at if fig.at != null else to
-		walk = Map3DPiece.Walk.new(at, to, clock, repo.bal("map3d_battle_walk_s"))
+		walk = Map3DPiece.Walk.new(at, to, clock, LookTables.number("map3d_battle_walk_s"))
 		if piece.battle.hurried:  # out of the way of horse, or back when they are by
-			walk.s = repo.bal("map3d_ride_gives_way_s")
+			walk.s = LookTables.number("map3d_ride_gives_way_s")
 		elif fig.step_up:  # it turns in place at both ends: a short way still gives those turns their time
-			walk.s = maxf(repo.bal("map3d_battle_walk_s"),
+			walk.s = maxf(LookTables.number("map3d_battle_walk_s"),
 				Map3DBattleWalk.paced_s(at.xz.distance_to(xz), k, child.build.loop_s(), child.build.loop_m(), walk.s))
 		else:  # its block's walk: `place` gives every walk begun with it the longest one's length
 			walk.need = Map3DBattleWalk.walk_in_s([at.xz.distance_to(xz)], [at.delay], k,
-				child.build.loop_s(), child.build.loop_m(), 0.0, repo.bal("map3d_battle_pace_least_mps")) \
+				child.build.loop_s(), child.build.loop_m(), 0.0, LookTables.number("map3d_battle_pace_least_mps")) \
 				/ Map3DBattleWalk.walk_share(at, xz, yaw, child.build.stand_deg)  # its turns in place take their share
 		fig.walk = walk
 	var from := walk.from  # a lane sets off its `delay`, a share of the walk, late
@@ -187,10 +187,8 @@ static func walk_figure(repo: DataRepository, piece: Map3DPiece, child: Map3DPie
 ## the last of them has turned into his way, and keep the pace of their slowest arm; those of one block
 ## are as long on their way as its farthest man. So a crowd closes into its block evenly, and two lines
 ## that will stand apart never pass through each other, though one of them walks back from the foe.
-static func set_off_together(repo: DataRepository, state: GameState, pieces: Dictionary) -> void:
-	if state == null:
-		return
-	for battle: Battle in state.battles:
+static func set_off_together(repo: DataRepository, battles: Array[Battle], pieces: Dictionary) -> void:
+	for battle in battles:
 		var blocks: Array[Map3DPiece] = []
 		for code: String in battle.att.units + battle.def.units:
 			var piece: Map3DPiece = pieces.get(code)
@@ -222,7 +220,7 @@ static func set_off_together(repo: DataRepository, state: GameState, pieces: Dic
 ## or `map3d_battle_pace_least_mps` when that is slower.
 static func _pace(repo: DataRepository, piece: Map3DPiece) -> float:
 	var figure := piece.battle.groups[0].figure.build if not piece.battle.groups.is_empty() else null
-	return Map3DBattleWalk.pace(figure.node.scale.x, figure.loop_s(), figure.loop_m(), repo.bal("map3d_battle_pace_least_mps")) \
+	return Map3DBattleWalk.pace(figure.node.scale.x, figure.loop_s(), figure.loop_m(), LookTables.number("map3d_battle_pace_least_mps")) \
 		if figure != null else 0.0
 
 
@@ -340,8 +338,8 @@ static func shape_of(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece,
 ## The scale a battle figure of `height_m` and `size` is drawn at.
 static func scale_of(ctx: Map3DContext, cam: Map3DCameraView, height_m: float, size: float) -> float:
 	var repo := ctx.repo
-	return Map3DUnits.scale_for(repo, repo.bal("map3d_fov_deg"), cam.view_size.y,
-		Map3DGeometry.distance_for_bar(repo, ctx.meta, repo.bal("map3d_zoom_start_scale"), cam.view_size.y), height_m, size)
+	return Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), cam.view_size.y,
+		Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), cam.view_size.y), height_m, size)
 
 
 ## Ends `child`'s walk where it is (a rallied man leaving his piece).
@@ -418,7 +416,7 @@ static func place(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, an
 			# seated as a marching piece is (Map3DUnitRig.seat): tilted with its own ground, never
 			# raised to the highest point under its footprint
 			var sit := Map3DUnits.seat_at(repo, ctx.height_at, xz, child.build.extent, yaw, k)
-			var y := sit.y + child.build.height_m * k * repo.bal("map3d_unit_seat_clear") - repo.bal("map3d_unit_sink_m")
+			var y := sit.y + child.build.height_m * k * LookTables.number("map3d_unit_seat_clear") - LookTables.number("map3d_unit_sink_m")
 			node.global_transform = Transform3D(seat_basis(sit.up, yaw).scaled(Vector3.ONE * k), Vector3(xz.x, y, xz.y))
 			Map3DUnitRig.planted(child, node.position, y - ctx.height_at(xz))
 			var round_it := Rect2(xz, Vector2.ZERO)
@@ -433,7 +431,7 @@ static func place(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, an
 		height = maxf(height, child.build.height_m * k)
 	var begun: Array = battle.groups.map(func(group: Map3DPiece.Group) -> Map3DPiece.Walk: return group.figure.figure.walk) \
 		.filter(func(walk: Map3DPiece.Walk) -> bool: return walk != null and not is_nan(walk.need))
-	var walk_s: float = begun.reduce(func(s: float, walk: Map3DPiece.Walk) -> float: return maxf(s, walk.need), repo.bal("map3d_battle_walk_s"))
+	var walk_s: float = begun.reduce(func(s: float, walk: Map3DPiece.Walk) -> float: return maxf(s, walk.need), LookTables.number("map3d_battle_walk_s"))
 	for walk: Map3DPiece.Walk in begun:
 		walk.s = walk_s  # begun this frame, still on its first step: every walk of the block ends together
 		walk.need = NAN
@@ -485,7 +483,7 @@ static func ride_off(rider: Map3DPiece.Rider) -> void:
 static func ride_on(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, speed: int) -> void:
 	var repo := ctx.repo
 	var ride := piece.battle.ride
-	var turn_s := repo.bal("map3d_ride_turn_s")
+	var turn_s := LookTables.number("map3d_ride_turn_s")
 	var build := ride.riders[0].man.build
 	var k := scale_of(ctx, cam, build.reference_height_m, build.size)
 	var march := Map3DAnimator.clip_named(build.anims[0], "MARCH")
@@ -512,11 +510,11 @@ static func __seat_moving(ctx: Map3DContext, child: Map3DPiece, k: float, slot: 
 	var node := child.build.node
 	var xz := fig.at.xz
 	var ground := ctx.height_at(xz)
-	if stops or (Engine.get_process_frames() + slot) % maxi(int(repo.bal("map3d_seat_moving_frames")), 1) == 0:
+	if stops or (Engine.get_process_frames() + slot) % maxi(int(LookTables.number("map3d_seat_moving_frames")), 1) == 0:
 		var sit := Map3DUnits.seat_at(repo, ctx.height_at, xz, child.build.extent, fig.at.yaw, k)
 		fig.up = sit.up
 		fig.rise = sit.y - ground
-	var lift := fig.rise + child.build.height_m * k * repo.bal("map3d_unit_seat_clear") - repo.bal("map3d_unit_sink_m")
+	var lift := fig.rise + child.build.height_m * k * LookTables.number("map3d_unit_seat_clear") - LookTables.number("map3d_unit_sink_m")
 	node.global_transform = Transform3D(seat_basis(fig.up, fig.at.yaw).scaled(Vector3.ONE * k), Vector3(xz.x, ground + lift, xz.y))
 	Map3DUnitRig.planted(child, node.position, lift)
 

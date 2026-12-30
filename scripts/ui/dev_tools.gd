@@ -38,14 +38,14 @@ func refresh() -> void:
 		return
 	var chosen := __month.get_selected_id()
 	__month.clear()
-	for tick in range(session.kernel.state.tick + 1, session.kernel.state.tick + DevOrders.MONTHS_AHEAD + 1):
+	for tick in range(session.kernel.time.tick() + 1, session.kernel.time.tick() + DevOrders.MONTHS_AHEAD + 1):
 		__month.add_item(__words(Calendar.month(tick)), tick)
 	__month.select(maxi(__month.get_item_index(chosen), 0))
 	if __event.item_count == 0:
 		var codes := session.kernel.data.events_by_id.keys()
 		codes.sort_custom(func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0)
 		for code: String in codes:
-			__event.add_item("%s  %s" % [code, Words.story_title(session.kernel.data, code)])
+			__event.add_item("%s  %s" % [code, Words.story_title(session.kernel.names, code)])
 			__event.set_item_metadata(-1, code)
 
 
@@ -62,9 +62,9 @@ func __run_on() -> void:
 	__running = true
 	__turn(false)
 	var answer := Answer.new()
-	while __running and is_visible_in_tree() and answer.is_ok() and session.kernel.state.tick < to:
+	while __running and is_visible_in_tree() and answer.is_ok() and session.kernel.time.tick() < to:
 		answer = await session.ask(&"dev_run_on", [to])
-		__said.text = __words(Calendar.month(session.kernel.state.tick))
+		__said.text = __words(session.kernel.time.month())
 	__running = false
 	__turn(true)
 	refresh()
@@ -81,7 +81,7 @@ func __turn(free: bool) -> void:
 
 func __give_gold() -> void:
 	var answer: Answer = await session.ask(&"dev_gold", [int(__gold.value)])
-	__said.text = Words.say(null, null, "dev.panel.treasury", {"gold": Msg.grouped(int(session.kernel.state.metrics["treasury"]))}) \
+	__said.text = Words.say(null, "dev.panel.treasury", {"gold": Msg.grouped(int(session.kernel.realm.figure("treasury")))}) \
 		if answer.is_ok() else __words(answer.error)
 
 
@@ -93,4 +93,4 @@ func __open_event() -> void:
 
 
 func __words(said: Dictionary) -> String:
-	return Words.text(session.kernel.data, session.kernel.state, said)
+	return Words.text(session.kernel.names, said)

@@ -261,7 +261,7 @@ func __open_tactics(decision: DecisionView.Tactics) -> void:
 func __look_at_field(place_pack: Vector2, distance_key: String, aside := Vector2.ZERO) -> void:
 	var view := __map3d()
 	if view != null:
-		view.look_at_pack(place_pack, host.session.kernel.data.bal(distance_key), aside)
+		view.look_at_pack(place_pack, LookTables.number(distance_key), aside)
 
 
 func __map3d() -> Map3DView:
@@ -280,7 +280,7 @@ func __on_tactics_weighed(weighed: Dictionary, pointed: Dictionary) -> void:
 func __on_tactics_selected(token: String, choice: String) -> void:
 	var result := await __on_decision_selected(token, choice)
 	if result.status == DecisionReply.INVALID:
-		tactics.show_status(Words.text(host.session.kernel.data, host.session.kernel.state, result.error))
+		tactics.show_status(Words.text(host.session.kernel.names, result.error))
 	elif result.is_ok():
 		tactics.hide()
 		host.session.clock.set_speed(host.session.clock.resume_speed)
@@ -293,7 +293,7 @@ func __on_parley_selected(token: String, choice: String) -> void:
 	var battle_id := parley.battle_id()
 	var result := await __on_decision_selected(token, choice)
 	if result.status == DecisionReply.INVALID:
-		parley.show_status(Words.text(host.session.kernel.data, host.session.kernel.state, result.error))
+		parley.show_status(Words.text(host.session.kernel.names, result.error))
 		return
 	if not result.is_ok():
 		return
@@ -348,10 +348,18 @@ func forget_parley() -> void:
 	host.session.clock.release("parley_result")   # it may have been closed already, over an outcome not told
 
 
+## DEV MODE has run the reign on and answered what was asked: those questions and outcomes go, for nobody can answer
+## them any more, and what waits now opens its own window.
+func catch_up() -> void:
+	forget_parley()
+	panel.hide()
+	refresh_encounter()
+
+
 ## Each frame while an outcome waits to be told. The WAR ROOM closes the window over the show: the clock stays
 ## held, and the show goes on as the room is left. On a screen without a map the outcome opens at once.
 func __watch_on() -> void:
-	if not __tell.is_valid() or (host.war_room_screen() != null and host.war_room_screen().visible):
+	if not __tell.is_valid() or host.war_room_is_open():
 		return
 	var view := __map3d()
 	if view == null:
@@ -363,11 +371,11 @@ func __watch_on() -> void:
 	var data := host.session.kernel.data
 	if view.is_showing_untold():
 		if not __rides:
-			view.look_at_show(data.bal("map3d_show_camera_m"))
+			view.look_at_show(LookTables.number("map3d_show_camera_m"))
 		__rides = true
 		return
 	__watched_s += minf(host.get_process_delta_time(), 0.1)   # a slow frame is no reason to give up on the show
-	if __rides or __watched_s >= data.bal("map3d_show_wait_s"):
+	if __rides or __watched_s >= LookTables.number("map3d_show_wait_s"):
 		__tell_outcome()
 
 
@@ -529,7 +537,7 @@ func __on_prisoner_action(code: String, params: Dictionary) -> void:
 
 
 func on_order(code: String, id: int, kind: String) -> void:
-	var request_id := "battle-ui:%d:%d:%s" % [id, host.session.kernel.state.next_courier_id + 1, kind]
+	var request_id := "battle-ui:%d:%d:%s" % [id, host.session.kernel.couriers.sent() + 1, kind]
 	var outcome: OrderOutcome = await host.session.ask(&"try_execute", [ActionRequest.make("BATTLE_ORDER", {"regiment": code, "battle_id": id, "kind": kind, "request_id": request_id})])
 	refresh_panel()
 	orders.show_result(outcome)
@@ -550,7 +558,7 @@ func refresh_encounter() -> void:
 		__reviewed = ""
 		strip.review(false)
 	if host.state == GameShell.State.MENU or decision.is_empty() \
-			or (host.war_room_screen() != null and host.war_room_screen().visible) \
+			or host.war_room_is_open() \
 			or String(decision["token"]) == __reviewed:
 		encounter.hide()
 		if not decision.is_empty() and parley != null:

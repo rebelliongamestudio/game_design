@@ -91,20 +91,20 @@ func ground_at(pos: Vector2) -> Variant:
 
 ## Ground metres under one design px at the target (the scale bar's measure).
 func metres_per_pixel() -> float:
-	return Map3DGeometry.metres_per_pixel(distance, repo.bal("map3d_fov_deg"),
+	return Map3DGeometry.metres_per_pixel(distance, LookTables.number("map3d_fov_deg"),
 		maxf(view_size.y, 1.0))
 
 
 ## Metres per SubViewport px per metre of camera distance (every screen-constant shader).
 func px_per_dist() -> float:
 	var h := float(maxi(viewport.size.y, 1)) if viewport != null else 1.0
-	return 2.0 * tan(deg_to_rad(repo.bal("map3d_fov_deg")) * 0.5) / h
+	return 2.0 * tan(deg_to_rad(LookTables.number("map3d_fov_deg")) * 0.5) / h
 
 
 ## How far from the eye a thing `tall_m` high still throws a shadow: as far as it is
 ## map3d_shadow_min_px SubViewport px high.
 func shadow_reach_m(tall_m: float) -> float:
-	return tall_m / (repo.bal("map3d_shadow_min_px") * px_per_dist())
+	return tall_m / (LookTables.number("map3d_shadow_min_px") * px_per_dist())
 
 
 ## Every settlement the camera still shows, by code, cut once per pose: what
@@ -129,7 +129,7 @@ func shown_settlements() -> Array:
 	var out: Array = []
 	var s := viewport_px_scale()
 	var eye := camera.global_position
-	var pick_px := repo.bal("map3d_pick_px")
+	var pick_px := LookTables.number("map3d_pick_px")
 	for mark: SettlementMark in __marks:
 		var dist_m := eye.distance_to(mark.world)
 		if dist_m >= mark.kind.shown_m or camera.is_position_behind(mark.world):
@@ -183,6 +183,6 @@ func settlement_rects() -> Array:
 ## (`dot`), never below map3d_pick_px, whether or not its dot is drawn. NOT
 ## settlement_rects()' measure (the dot's on-screen size).
 func pick_reach_px(dot: SettlementDot, dist_m: float) -> float:
-	var m_per_px := Map3DGeometry.metres_per_pixel(dist_m, repo.bal("map3d_fov_deg"),
+	var m_per_px := Map3DGeometry.metres_per_pixel(dist_m, LookTables.number("map3d_fov_deg"),
 		maxf(view_size.y, 1.0))
-	return maxf(dot.ground_m / maxf(m_per_px, 0.0001), repo.bal("map3d_pick_px"))
+	return maxf(dot.ground_m / maxf(m_per_px, 0.0001), LookTables.number("map3d_pick_px"))

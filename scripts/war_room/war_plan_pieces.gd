@@ -20,9 +20,9 @@ func rebuild(state: GameState) -> void:
 
 ## The plans changed: a new piece built, a gone one freed, a changed arm or
 ## side rebuilt, every one stood at its place, faced and tagged.
-func update(state: GameState) -> void:
+func update(_state: GameState) -> void:
 	var keep: Dictionary = {}
-	var here := state.war_plans.pieces_in(_repo, _view.sheet_rect())
+	var here := _view.st.plans.paper().pieces_in(_repo, _view.sheet_rect())
 	for id: String in here:
 		var p := here[id]
 		keep[id] = true
@@ -54,7 +54,7 @@ func follow(id: String, pack_px: Vector2, facing_deg: int) -> void:
 
 ## "supposed · 2,000 foot".
 static func tag_text(repo: DataRepository, p: WarPlans.Piece) -> String:
-	return Words.say(repo, null, "ui.war.supposed", {"men": Msg.num(p.heads), "arm_word": Msg.make("army.arm." + p.arm)})
+	return Words.say(NameAnswers.of_the_tables(repo), "ui.war.supposed", {"men": Msg.num(p.heads), "arm_word": Msg.make("army.arm." + p.arm)})
 
 
 ## The facing in whole degrees of a heading in pack px (y down): 0 east, 90 south.
@@ -78,7 +78,7 @@ func _build_plan(id: String, p: WarPlans.Piece) -> Node3D:
 	root.set_meta("code", id)
 	root.set_meta("plan", true)
 	root.set_meta("arm", p.arm)
-	var across := _repo.bal("war_piece_plinth_mm") / 1000.0
+	var across := LookTables.number("war_piece_plinth_mm") / 1000.0
 	root.set_meta("half", Vector2.ONE * across * 0.5)
 	var top := 0.0
 	var path := GameArt.path(GameArt.WAR_PIECES, p.arm)
@@ -89,10 +89,10 @@ func _build_plan(id: String, p: WarPlans.Piece) -> Node3D:
 		figure.name = "Piece"
 		figure.scale = Vector3.ONE * across
 		var lacquer: Color = LookTables.all().war_palette["plan_unknown"] if p.side == WarPlans.UNKNOWN \
-			else MapPalette.color_of(_repo, p.side).darkened(_repo.bal("war_base_darken"))
+			else MapPalette.color_of(_repo, p.side).darkened(LookTables.number("war_base_darken"))
 		for m: MeshInstance3D in Map3DUnits.meshes(figure):
 			m.set_instance_shader_parameter("lacquer", lacquer)
-			m.set_instance_shader_parameter("blank", _repo.bal("war_plan_blank"))
+			m.set_instance_shader_parameter("blank", LookTables.number("war_plan_blank"))
 			m.set_instance_shader_parameter("boxwood", LookTables.all().war_palette["plan_boxwood"])
 			if m.mesh != null:
 				top = maxf(top, (m.transform * m.mesh.get_aabb()).end.y * across)
@@ -101,13 +101,13 @@ func _build_plan(id: String, p: WarPlans.Piece) -> Node3D:
 	var tag := Label3D.new()
 	tag.name = "Tag"
 	tag.text = tag_text(_repo, p)
-	tag.font_size = int(_repo.bal("war_tag_font_px"))
-	tag.pixel_size = (_repo.bal("war_piece_base_mm") / 1000.0) / _repo.bal("war_tag_width_px")
+	tag.font_size = int(LookTables.number("war_tag_font_px"))
+	tag.pixel_size = (LookTables.number("war_piece_base_mm") / 1000.0) / LookTables.number("war_tag_width_px")
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.modulate = LookTables.all().war_palette["pencil"]
 	tag.outline_modulate = LookTables.all().war_palette["paper"]
-	tag.outline_size = int(_repo.bal("war_tag_outline_px"))
+	tag.outline_size = int(LookTables.number("war_tag_outline_px"))
 	tag.visible = tags_shown()
-	tag.position = Vector3(across * _repo.bal("war_tag_offset"), top, 0.0)
+	tag.position = Vector3(across * LookTables.number("war_tag_offset"), top, 0.0)
 	root.add_child(tag)
 	return root

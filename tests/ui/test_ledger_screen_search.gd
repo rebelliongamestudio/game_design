@@ -45,20 +45,20 @@ func test_typing_lists_matches_by_label_in_any_case() -> void:
 	var r: GameRoot = await _court()
 	var screen := await _open(r)
 	var home := "province:" + MapManors.home_province(session.kernel.data, session.kernel.state)
-	var label := Words.text(session.kernel.data, session.kernel.state, LedgerResolvers.label_of(session.kernel.data, session.kernel.state, home))
+	var label := Words.text(session.kernel.names, LedgerResolvers.label_of(session.kernel.data, session.kernel.state, home))
 	await _type(screen, label.to_upper())
 	assert_eq(screen.search_box().text, label.to_upper(), "the keys reached the box")
 	var found := screen.search_matches()
 	assert_false(found.is_empty())
 	assert_eq(String(found[0]["id"]), home, "the province's own star first")
 	assert_true(screen.find_child("SearchList", true, false).visible, "the list shows")
-	assert_lte(found.size(), int(session.kernel.data.bal("ledger_search_max_matches")))
+	assert_lte(found.size(), int(LookTables.number("ledger_search_max_matches")))
 
 
 func test_enter_picks_the_first_match() -> void:
 	var r: GameRoot = await _court()
 	var screen := await _open(r)
-	var king := Words.text(session.kernel.data, session.kernel.state, LedgerResolvers.label_of(session.kernel.data, session.kernel.state, "character:you"))
+	var king := Words.text(session.kernel.names, LedgerResolvers.label_of(session.kernel.data, session.kernel.state, "character:you"))
 	await _type(screen, king.to_lower().substr(0, 4))
 	var found := screen.search_matches()
 	assert_false(found.is_empty())
@@ -67,7 +67,7 @@ func test_enter_picks_the_first_match() -> void:
 	await wait_process_frames(1)
 	assert_eq(screen.view().selected(), first, "selected")
 	var detail := screen.card()
-	assert_eq(detail.title_label().text, Words.text(session.kernel.data, session.kernel.state, LedgerResolvers.label_of(session.kernel.data, session.kernel.state, first)), "its card")
+	assert_eq(detail.title_label().text, Words.text(session.kernel.names, LedgerResolvers.label_of(session.kernel.data, session.kernel.state, first)), "its card")
 	assert_eq(screen.search_box().text, "", "the box empties")
 	assert_false(screen.find_child("SearchList", true, false).visible)
 

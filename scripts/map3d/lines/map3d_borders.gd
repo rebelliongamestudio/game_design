@@ -179,7 +179,7 @@ static func chain_segments(segments: Array) -> Array:
 ## closed, and resampled to `step_m` so they drape over the relief.
 static func kingdom_lines(repo: DataRepository, borders: RealmBorders, world: Dictionary,
 		kingdom_code: String, step_m: float) -> Array:
-	var steps := int(repo.bal("map_border_smoothing_steps"))
+	var steps := int(LookTables.number("map_border_smoothing_steps"))
 	var out: Array = []
 	var loops := borders.outline_of(kingdom_code)
 	var pins := borders.outline_pins(kingdom_code)
@@ -267,7 +267,7 @@ static func seam_lines(borders: RealmBorders, world: Dictionary, step_m: float) 
 ## and resampled to `step_m` so they drape over the relief.
 static func route_lines(repo: DataRepository, world: Dictionary, group: String,
 		step_m: float) -> Array:
-	var steps := int(repo.bal("map_route_smoothing_steps"))
+	var steps := int(LookTables.number("map_route_smoothing_steps"))
 	var out: Array = []
 	for code: String in repo.routes:
 		var r: Dictionary = repo.routes[code]

@@ -67,7 +67,7 @@ func test_the_stance_of_a_foreign_province_opens_its_realm_page() -> void:
 	await wait_process_frames(1)
 	var link := p.find_child("RealmLink_stance", true, false) as Button
 	assert_not_null(link, "the stance is a button")
-	assert_eq(link.text, Words.text(_data(), _state(), Intel.stance_word(ForeignCourts.stance_of(_data(), _state(), _foreign()))))
+	assert_eq(link.text, Words.text(NameAnswers.of(_data(), _state()), Intel.stance_word(ForeignCourts.stance_of(_data(), _state(), _foreign()))))
 	assert_eq(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)), strays, "and no label is left behind for it")
 	assert_eq(link.mouse_default_cursor_shape, Control.CURSOR_POINTING_HAND)
 	assert_eq(link.focus_mode, Control.FOCUS_NONE, "the cards' convention")
@@ -85,10 +85,10 @@ func test_the_realm_page_offers_gift_tribute_and_borrow() -> void:
 	await _open(p, _foreign())
 	var k := _foreign()
 	assert_eq(_rows(p), ["standing", "band", "toll", "treasury", "you_owe", "tribute"])
-	assert_eq(_value(p, "standing"), Words.say(_data(), null, "card.signed",
+	assert_eq(_value(p, "standing"), Words.say(NameAnswers.of_the_tables(_data()), "card.signed",
 		{"figure_signed": ForeignCourts.standing(_state(), k)}) if ForeignCourts.standing(_state(), k) != 0 else "0")
-	assert_eq(_value(p, "band"), Words.text(_data(), _state(), Intel.stance_word(ForeignCourts.stance_of(_data(), _state(), k))))
-	assert_eq(_value(p, "treasury"), Words.text(_data(), _state(),
+	assert_eq(_value(p, "band"), Words.text(NameAnswers.of(_data(), _state()), Intel.stance_word(ForeignCourts.stance_of(_data(), _state(), k))))
+	assert_eq(_value(p, "treasury"), Words.text(NameAnswers.of(_data(), _state()),
 		Intel.wealth_word(_data(), Intel.kingdom_wealth_tier(_data(), _state(), k))), "a word: the treasury is the engine's")
 	assert_eq(_value(p, "you_owe"), "0 gold")
 	var income := ForeignCourts.month_income(_data(), _state(), k)
@@ -132,7 +132,7 @@ func test_a_gift_from_the_page_moves_standing() -> void:
 	assert_false(gift.disabled, gift.tooltip_text)
 	await _give(p, "REALM_GIFT")
 	assert_eq(ForeignCourts.standing(_state(), k), was + int(_data().bal("gift_points_per_month")))
-	assert_eq(_value(p, "standing"), Words.say(_data(), null, "card.signed",
+	assert_eq(_value(p, "standing"), Words.say(NameAnswers.of_the_tables(_data()), "card.signed",
 		{"figure_signed": ForeignCourts.standing(_state(), k)}))
 
 
@@ -186,7 +186,7 @@ func test_the_kings_page_names_whom_he_holds() -> void:
 		"a hostage at court is in no cell")
 	(links[0] as Button).pressed.emit()
 	assert_signal_emitted_with_parameters(p, "person_requested", [CORVIN])
-	session.fixture(func(s: GameState) -> void: Punishments.set_free(session.kernel.data, s, CORVIN))
+	session.fixture(func(s: GameState) -> void: CrownOrders.of(session.kernel.data, s, ActionRequest.make(Punishments.FREE, {}, CORVIN)).carry_out())
 	await wait_process_frames(1)
 	assert_eq(p.fields().find_children("PersonLink_*", "Button", true, false).map(func(b: Node) -> String: return String(b.name)),
 		["PersonLink_" + EDGAR], "let go from their own page, the name is gone from the open page")

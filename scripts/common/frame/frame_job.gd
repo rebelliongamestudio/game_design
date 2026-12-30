@@ -44,7 +44,8 @@ func orphaned() -> bool:
 func step() -> bool:
 	var box := __box
 	drop()
-	__take.call(box.made)
+	if __take.is_valid():   # the thread may end, and its owner be gone, between FrameShare's look at both and this
+		__take.call(box.made)
 	return not pending
 
 

@@ -45,9 +45,9 @@ func test_the_tiers_match_the_biome_bands() -> void:
 	var by_tier := {}
 	for r: HeightTier in repo.army_height_supply:
 		by_tier[r.tier] = r.min_height
-	assert_eq(by_tier["hills"], int(repo.bal("map_biome_hill_height")))
-	assert_eq(by_tier["mountains"], int(repo.bal("map_biome_mountain_height")))
-	assert_eq(by_tier["peak"], int(repo.bal("map_biome_peak_height")))
+	assert_eq(by_tier["hills"], int(LookTables.number("map_biome_hill_height")))
+	assert_eq(by_tier["mountains"], int(LookTables.number("map_biome_mountain_height")))
+	assert_eq(by_tier["peak"], int(LookTables.number("map_biome_peak_height")))
 
 ## A hand-built strip of land cells 0..4 (heights 30, 50, 40, 25, 35) and
 ## one sea cell 5 next to cell 4. High: 1, and 4 (above its one land

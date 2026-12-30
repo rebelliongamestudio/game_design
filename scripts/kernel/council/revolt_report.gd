@@ -96,9 +96,9 @@ static func concerns(repo: DataRepository, state: GameState) -> Array:
 	var days := RevoltClock.days_left(repo, state)
 	var clock := "revolt_time" if days > int(repo.bal("revolt_first_warning_days")) else "revolt_time_short"
 	var field := __field(repo, state)
-	return [{"seat": ConcernScanner.speaker(state, repo, MARSHAL), "metric": "revolt_field", "told": field[0], "said": field[1],
+	return [{"seat": EmptySeats.speaker(repo, state, MARSHAL), "metric": "revolt_field", "told": field[0], "said": field[1],
 			"value": days, "severity": 1.0},
-		{"seat": ConcernScanner.speaker(state, repo, SPYMASTER), "metric": "revolt_time", "told": clock,
+		{"seat": EmptySeats.speaker(repo, state, SPYMASTER), "metric": "revolt_time", "told": clock,
 			"said": {"day": last_day(repo, state)}, "value": days, "severity": 1.0}]
 
 

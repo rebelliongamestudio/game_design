@@ -13,7 +13,7 @@ func test_the_story_is_cut_into_pages() -> void:
 
 func test_no_page_is_empty_or_too_long_and_every_page_has_a_side() -> void:
 	var repo := SuiteData.repo()
-	var cap := int(repo.bal("opening_segment_max_chars"))
+	var cap := int(LookTables.number("opening_segment_max_chars"))
 	for page in _pages():
 		var text := page.text
 		assert_ne(text.strip_edges(), "", "no empty page")

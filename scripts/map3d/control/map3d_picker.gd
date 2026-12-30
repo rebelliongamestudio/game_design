@@ -104,7 +104,7 @@ func pick_at(pos: Vector2) -> MapTarget:
 		return army
 	# A committed march's end ring opens its route.
 	for e: ArmyMark in hud.armies().route_ends():
-		if e.pos.distance_to(pos) <= ctx.repo.bal("map_army_pick_px"):
+		if e.pos.distance_to(pos) <= LookTables.number("map_army_pick_px"):
 			return MapTarget.route(e.code)
 	# A courier on the road ranks before the settlements; one not yet ridden
 	# stands in the capital, and the town under him wins.
@@ -152,7 +152,7 @@ func _army_at(pos: Vector2, armies: Array, on_badge: bool, town_d: float) -> Map
 		var box := (armies[i] as ArmyMark).rect
 		if box.has_point(pos) and box.get_center().distance_to(pos) < town_d:
 			return army_pick(armies[i])
-	var reach := ctx.repo.bal("map_army_pick_px")
+	var reach := LookTables.number("map_army_pick_px")
 	piece = nearest_piece(rects, pos, reach)
 	if piece != "" and (rects[piece] as Rect2).get_center().distance_to(pos) < town_d:
 		return army_pick(symbols[piece]) if symbols.has(piece) else MapTarget.regiment(piece)
@@ -179,7 +179,7 @@ func _courier_at(pos: Vector2, waiting: bool) -> int:
 ## before its grown one; -1 for none.
 func _landmark_at(pos: Vector2) -> int:
 	var marks := hud.landmarks().marks() if mode.heat_on() else []
-	for grow: float in [0.0, ctx.repo.bal("map3d_pick_px") * 0.5]:
+	for grow: float in [0.0, LookTables.number("map3d_pick_px") * 0.5]:
 		for mk: Map3DLandmarkMark in marks:
 			if mk.rect.grow(grow).has_point(pos):
 				return mk.cell
@@ -358,17 +358,17 @@ func hover_pick(picked: MapTarget, pos: Vector2) -> void:
 	if ctx == null and picked != null:
 		return
 	var repo: DataRepository = ctx.repo if ctx != null else null
-	var state: GameState = game.state() if ctx != null else null
+	var names: NameAnswers = game.names if ctx != null else null
 	var named: MapTarget = picked if picked != null and picked.kind in NAMED_KINDS else null
 	if not (named == _hovered or (named != null and named.same_as(_hovered))):
 		_hovered = named
-		var label := __label_of(named, repo, state) if named != null else ""
+		var label := __label_of(named, names) if named != null else ""
 		# a landmark's hover reads its lines, worded here (LandAnswers.landmark_lines)
 		if label != "" and named.kind == MapTarget.Kind.LANDMARK:
-			label += "\n" + "\n".join(Words.each(repo, state, game.land.landmark_lines(named.cell)))
+			label += "\n" + "\n".join(Words.each(names, game.land.landmark_lines(named.cell)))
 		# under MANORS a manor's hover reads its bars too
 		if label != "" and named.kind == MapTarget.Kind.MANOR:
-			var bars := Words.text(repo, state, ManorBars.words_of(game.sight.manor_bar(named.cell)))
+			var bars := Words.text(names, ManorBars.words_of(game.sight.manor_bar(named.cell)))
 			if bars != "":
 				label += "\n" + bars
 		tooltip.text = label
@@ -387,12 +387,12 @@ func hover_pick(picked: MapTarget, pos: Vector2) -> void:
 	kingdom_changed.emit(kingdom)
 
 
-func __label_of(named: MapTarget, repo: DataRepository, state: GameState) -> String:
+func __label_of(named: MapTarget, names: NameAnswers) -> String:
 	match named.kind:
 		MapTarget.Kind.BATTLE:
 			var site := hud.battles().field(named.id)
-			return Words.say(repo, state, "ui.battle.field_at", {"place": site.place if site != null else ""})
-	return Words.text(repo, state, game.sight.name_of(named))
+			return Words.say(names, "ui.battle.field_at", {"place": site.place if site != null else ""})
+	return Words.text(names, game.sight.name_of(named))
 
 
 ## No hover: the pointer left, a drag began, or the view was hidden.

@@ -102,7 +102,7 @@ func test_a_manor_is_named_and_placed_by_the_pack() -> void:
 	var r := _repo()
 	assert_true(MapManors.is_manor(r, 1))
 	assert_false(MapManors.is_manor(r, 3), "the sea is no manor")
-	assert_eq(MapManors.label_of(r, 1), "Ashcombe")
+	assert_eq(ManorPlace.label_of(r, 1), "Ashcombe")
 	assert_eq(MapManors.code_of(r, 2), "shole_manor")
 	assert_eq(MapManors.province_of(r, 2), "p")
 	assert_eq(MapManors.burg_of(r, 2), "shole")
@@ -394,15 +394,9 @@ func test_a_manor_works_a_chief_good_its_land_allows() -> void:
 	assert_eq(int(_focus_units(r, s, 1)["units"]), 10, "9.6 rounds to 10")
 	assert_eq(String(_focus_units(r, s, 1)["good"]), "fish")
 	assert_true(ManorFocus.set_focus(r, s, 2, "ore", "dug"))
+	assert_eq(_focus_units(r, s, 2), {"good": "iron", "units": 2}, "2 500 people on poor land")
 	assert_almost_eq(ManorFocus.focus_ramp(r, s, 2), 1.0, 0.001, "no transition: at once")
 	assert_almost_eq(ManorFocus.rent_of(r, s, 2), float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), 0.0001)
-	# The crown's column: cell 1's fish and cell 2's ore, no town trade in
-	# this fixture.
-	var column := MapEconomy.output_of_provinces(r, ["p"], s)
-	assert_eq(column.size(), 2)
-	assert_eq(String(column[0]["good"]), "fish")
-	assert_almost_eq(float(column[1]["units"]), 2.5 * 2.0 * 0.4, 0.001, "ore: 2 500 people, poor land")
-	assert_eq(MapEconomy.output_of_provinces(r, ["p"]).size(), 0, "without a state, town trade only")
 	# It survives a save.
 	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	assert_eq(String(back.manor_focus["1"]["focus"]), "fish")

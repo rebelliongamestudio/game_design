@@ -33,6 +33,7 @@ Without `--map` it is the pack whose `is_default` is 1 in `data/world/maps.csv`;
 | `bake_layers.gd` | the meshes of rivers, roads, trails and bridges |
 | `tools/map_import/routes_ashore.gd --settled` | no road or trail lies over the sea or along in a river as this bake draws it. A course it had to move changes `routes.csv`, an input of the bake, so the command fails and is run again; one that cannot be led round fails it too, and is named |
 
+- **Only one machine bakes the world**, the one that made the committed bake (an Apple processor). Another processor ends some of the sums in other last digits, and that lays about one settlement in five anew (measured in #1220).
 - **When.** Each stage records what it was made from in `bake/inputs.json`. `python3 tools/map3d/bake_inputs.py`, which CI runs, names every stage whose inputs have changed since; comments, docstrings and `notes` do not count.
 - **The numbers** are `data/screens/map3d/map3d_bake.csv` (each row says what it does) and the other `map3d_*.csv` there. The ridges, the mix of biomes and the far colours are still constants in `bake_world.py`; the ground's material and its tiles are `SHADER_PARAMS` and `TEXTURES` in `build_terrain.gd`.
 - **Only the ground's material changed?** `build_world.gd -- --material-only` lays it and the tiles on the committed scene again, without the raw inputs. A save from script mode drops the `uid=` lines of `terrain_assets.tres`: restore them from git.

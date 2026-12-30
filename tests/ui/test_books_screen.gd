@@ -225,7 +225,7 @@ func test_the_folios_names_open_their_entries_over_the_war_room() -> void:
 	await __key(r, KEY_ESCAPE)
 	assert_true(folio.is_full())
 	var arm: Dictionary = WarFolio.arms_of(session.kernel.data, session.kernel.state, folio.code())[0]
-	var named := __folio_label(folio, "%Right", Words.icon_label(session.kernel.data, String(arm["arm"])))
+	var named := __folio_label(folio, "%Right", Words.icon_label(session.kernel.names, String(arm["arm"])))
 	assert_eq(BookTerm.entry_of(named), String(arm["arm"]))
 
 

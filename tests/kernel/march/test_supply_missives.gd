@@ -37,11 +37,11 @@ func test_regiments_that_run_out_together_share_a_line() -> void:
 	var labels: Array = codes.map(func(c: String) -> String: return Units.label_of(repo, c, s))
 	var facts: Array = MissiveWriter.supply_dispatch(repo, s, codes.map(func(c: String) -> Dictionary: return {"type": "empty", "regiment": c, "town": ""})).facts
 	assert_eq(facts.size(), 1)
-	assert_string_starts_with(Words.text(repo, s, facts[0].told()), "%s, %s and %s have eaten" % labels)
+	assert_string_starts_with(Words.text(NameAnswers.of(repo, s), facts[0].told()), "%s, %s and %s have eaten" % labels)
 	facts = MissiveWriter.conduct_dispatch(repo, s, codes.map(func(c: String) -> Dictionary: return {"type": "deserting", "regiment": c, "lost": 2})).facts
 	assert_eq(facts.size(), 1)
 	for label: String in labels:
-		assert_string_contains(Words.text(repo, s, facts[0].told()), label)
+		assert_string_contains(Words.text(NameAnswers.of(repo, s), facts[0].told()), label)
 
 func test_every_event_kind_reads_as_a_sentence() -> void:
 	var code := _land()
@@ -53,8 +53,8 @@ func test_every_event_kind_reads_as_a_sentence() -> void:
 			"at": repo.burgs[town].at})
 	var m := MissiveWriter.supply_dispatch(repo, s, events)
 	for f: Missive.Fact in m.facts:
-		assert_ne(Words.text(repo, s, f.told()), "")
-		assert_false(Words.text(repo, s, f.told()).contains("%"), "no unfilled placeholder")
+		assert_ne(Words.text(NameAnswers.of(repo, s), f.told()), "")
+		assert_false(Words.text(NameAnswers.of(repo, s), f.told()).contains("%"), "no unfilled placeholder")
 
 ## A dry town fed from the depot says both towns, in one line for all its regiments.
 func test_a_dry_town_names_the_depot_that_feeds_its_regiments() -> void:
@@ -65,7 +65,7 @@ func test_a_dry_town_names_the_depot_that_feeds_its_regiments() -> void:
 	var m := MissiveWriter.supply_dispatch(repo, s, [{"type": "town_dry", "regiment": code, "town": dry, "depot": dep},
 		{"type": "town_dry", "regiment": "another", "town": dry, "depot": dep}])
 	assert_eq(m.facts.size(), 1)
-	assert_eq(Words.text(repo, s, m.facts[0].told()), "%s's stores are empty: its regiments are fed from %s." % [
+	assert_eq(Words.text(NameAnswers.of(repo, s), m.facts[0].told()), "%s's stores are empty: its regiments are fed from %s." % [
 		repo.burgs[dry].label, repo.burgs[dep].label])
 
 ## Fed past the depot, it says the realm's stores.
@@ -74,14 +74,14 @@ func test_a_dry_town_fed_by_the_realm_says_so() -> void:
 	var dry := String(TownStores.realm_towns(repo, s)[0])
 	var m := MissiveWriter.supply_dispatch(repo, s, [{"type": "town_dry", "regiment": code, "town": dry,
 		"depot": TownStores.depot(repo, s), "realm": true}])
-	assert_eq(Words.text(repo, s, m.facts[0].told()), "%s's stores are empty: its regiments are fed from the realm's stores."
+	assert_eq(Words.text(NameAnswers.of(repo, s), m.facts[0].told()), "%s's stores are empty: its regiments are fed from the realm's stores."
 		% repo.burgs[dry].label)
 
 func test_a_low_event_with_no_town_reads_whole() -> void:
 	var m := MissiveWriter.supply_dispatch(repo, s, [
 		{"type": "low", "regiment": _land(), "town": ""}, {"type": "empty", "regiment": _land(), "town": ""}])
 	for f: Missive.Fact in m.facts:
-		var t := Words.text(repo, s, f.told())
+		var t := Words.text(NameAnswers.of(repo, s), f.told())
 		assert_false(t.contains("%") or t.contains("{}"), t)
 		assert_true(t.ends_with("(no supply point)."), t)
 
@@ -121,7 +121,7 @@ func test_a_day_with_events_files_one_letter_and_a_quiet_day_none() -> void:
 	assert_eq(supply.size(), 1)
 	assert_true(s.missives.size() >= before + 1)
 	var facts: Array = supply[0].facts
-	assert_eq(facts.filter(func(f: Missive.Fact) -> bool: return Words.text(repo, s, f.label) == "Supplies gone").size(), 1,
+	assert_eq(facts.filter(func(f: Missive.Fact) -> bool: return Words.text(NameAnswers.of(repo, s), f.label) == "Supplies gone").size(), 1,
 		"the hungry regiment's 'empty' event is in the letter")
 
 func test_the_marshals_report_has_every_regiment_on_a_line_and_resets_the_month() -> void:
@@ -138,7 +138,7 @@ func test_the_marshals_report_has_every_regiment_on_a_line_and_resets_the_month(
 	assert_not_null(m.fact("days@" + code))
 	row["days"] = ArmyStores.days_in_hand(50, 0)
 	m = MonthLetters.marshal(repo, s, 1, [row])
-	assert_string_starts_with(Words.text(repo, s, m.fact("days@" + code).told()), "no one left to feed", "never 999 days")
+	assert_string_starts_with(Words.text(NameAnswers.of(repo, s), m.fact("days@" + code).told()), "no one left to feed", "never 999 days")
 
 func test_the_row_adds_the_regiments_own_refill_purchases_and_keeps_the_remainders() -> void:
 	var code := _land()
@@ -207,7 +207,7 @@ func test_the_report_tells_the_road_loss_and_who_was_bought_from() -> void:
 		by_key[f.key] = f
 	assert_eq((by_key["bought@House A"] as Missive.Exact).exact, 2)
 	assert_eq((by_key["bought@House B"] as Missive.Exact).exact, 5, "summed over the rows")
-	assert_eq(Words.text(repo, s, by_key["bought@House A"].label), "Bought from House House A (units)")
+	assert_eq(Words.text(NameAnswers.of(repo, s), by_key["bought@House A"].label), "Bought from House House A (units)")
 	var keys: Array = facts.map(func(f: Missive.Fact) -> String: return f.key)
 	assert_lt(keys.find("bought@House A"), keys.find("bought@House B"), "houses in order")
 	@warning_ignore("integer_division")
@@ -218,9 +218,9 @@ func test_the_report_tells_the_road_loss_and_who_was_bought_from() -> void:
 	for f: Missive.Fact in facts:
 		if f.key == "days@" + code:
 			if first == "":
-				first = Words.text(repo, s, f.told())
+				first = Words.text(NameAnswers.of(repo, s), f.told())
 			else:
-				second = Words.text(repo, s, f.told())
+				second = Words.text(NameAnswers.of(repo, s), f.told())
 	assert_string_contains(first, "%d%% lost on the road" % pct)
 	assert_false(second.contains("lost on the road"), "no road, no loss")
 
@@ -269,7 +269,7 @@ func test_the_report_names_the_robbers_of_a_line() -> void:
 	var text := ""
 	for f: Missive.Fact in m.facts:
 		if f.key == "days@" + code:
-			text = Words.text(repo, s, f.told())
+			text = Words.text(NameAnswers.of(repo, s), f.told())
 	assert_string_contains(text, "17% lost on the road (Test Brigands)")
 
 
@@ -285,13 +285,13 @@ func test_the_marshals_purchases_say_units_and_gold() -> void:
 	var by_key := {}
 	for f: Missive.Fact in m.facts:
 		by_key[f.key] = f
-	assert_eq(Words.text(repo, s, by_key["supply_buy"].label), "Bought from the houses (gold)")
+	assert_eq(Words.text(NameAnswers.of(repo, s), by_key["supply_buy"].label), "Bought from the houses (gold)")
 	assert_eq((by_key["supply_buy"] as Missive.Exact).exact, 9)
-	assert_eq(Words.text(repo, s, by_key["bought@Ashvale"].label), "Bought from House Ashvale (units)")
+	assert_eq(Words.text(NameAnswers.of(repo, s), by_key["bought@Ashvale"].label), "Bought from House Ashvale (units)")
 	assert_eq((by_key["bought@Ashvale"] as Missive.Exact).exact, 30)
-	assert_eq(Words.text(repo, s, by_key["bought@"].label), "Bought from an unheld town (units)")
+	assert_eq(Words.text(NameAnswers.of(repo, s), by_key["bought@"].label), "Bought from an unheld town (units)")
 	for f: Missive.Fact in m.facts:
-		var said := Words.text(repo, s, f.label)
+		var said := Words.text(NameAnswers.of(repo, s), f.label)
 		assert_false(said.contains("House  ") or said.ends_with("House "))
 
 
@@ -303,6 +303,6 @@ func test_the_cut_letter_says_where() -> void:
 	var at := repo.burgs[town].at
 	var m := MissiveWriter.supply_dispatch(repo, s, [{"type": "cut", "regiment": code, "town": town,
 		"by": kingdom, "at": at}])
-	assert_eq(Words.text(repo, s, m.facts[0].told()), "The road from %s to %s is cut near %s by %s." % [
+	assert_eq(Words.text(NameAnswers.of(repo, s), m.facts[0].told()), "The road from %s to %s is cut near %s by %s." % [
 		repo.burgs[town].label, Units.label_of(repo, code),
 		MapManors.place_label(repo, s, at), repo.kingdoms[kingdom].label])

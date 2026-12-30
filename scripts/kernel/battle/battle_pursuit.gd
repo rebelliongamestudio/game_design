@@ -45,7 +45,9 @@ static func strike(repo: DataRepository, state: GameState, battle: Battle, leave
 			for fate: String in ["wounded", "dead"]:
 				if int(lost[fate]) > 0:
 					orders.append(MenMove.OfUnit.new(struck, "fit", fate, int(lost[fate])))
-			results[struck] = BattleNews.Toll.new(int(lost["dead"]), int(lost["wounded"]))
+			results[struck] = BattleNews.Toll.new()
+			results[struck].dead = int(lost["dead"])
+			results[struck].wounded = int(lost["wounded"])
 	if results.is_empty() or not BattleRounds.take_men(repo, state, battle, "battle:%d:pursuit:%d" % [battle.id, state.absolute_day()],
 			orders, Msg.make("battle.reason.struck_leaving"), BattleOrderRule.word(repo, "retreat")):
 		return null

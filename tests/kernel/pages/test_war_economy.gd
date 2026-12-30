@@ -22,7 +22,7 @@ func test_every_works_row_is_a_strategic_good_and_a_family_has_one_glyph() -> vo
 
 
 func test_a_work_reaches_the_floor_and_takes_its_largest_listed_goods_family() -> void:
-	var works := WarEconomy.works(repo)
+	var works := TownOutput.works(repo)
 	assert_gt(works.size(), 0)
 	var floor_gold := int(repo.bal("war_works_min_gold"))
 	for burg: String in works:
@@ -39,16 +39,16 @@ func test_a_work_reaches_the_floor_and_takes_its_largest_listed_goods_family() -
 
 func test_no_floor_marks_every_town_with_a_listed_good_and_a_high_one_none() -> void:
 	repo.balance["war_works_min_gold"] = 1000000.0
-	assert_eq(WarEconomy.works(repo).size(), 0)
+	assert_eq(TownOutput.works(repo).size(), 0)
 	var other := SuiteData.repo()
 	other.balance["war_works_min_gold"] = 0.0
-	var all := WarEconomy.works(other)
-	assert_gt(all.size(), WarEconomy.works(SuiteData.repo()).size())
+	var all := TownOutput.works(other)
+	assert_gt(all.size(), TownOutput.works(SuiteData.repo()).size())
 
 
 func test_a_town_with_no_listed_good_is_not_a_work() -> void:
 	repo.war_works.clear()
-	assert_eq(WarEconomy.works(repo).size(), 0)
+	assert_eq(TownOutput.works(repo).size(), 0)
 
 
 func test_the_markets_in_numeric_order_at_their_centre_towns() -> void:

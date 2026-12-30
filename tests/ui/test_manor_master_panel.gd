@@ -30,7 +30,7 @@ func test_the_manors_tab_lists_the_realms_manors_biggest_first() -> void:
 	var expected := 0
 	for province: String in MapOwnership.provinces_of(session.kernel.data, session.kernel.state, realm):
 		expected += MapManors.manors_of_province(session.kernel.data, province).size()
-	var cap := int(session.kernel.data.bal("manor_master_max_rows"))
+	var cap := int(LookTables.number("manor_master_max_rows"))
 	assert_eq(panel.rows().size(), mini(expected, cap), "the realm's manors, capped")
 	assert_eq(panel.left_out(), maxi(expected - cap, 0))
 	assert_string_contains(panel.summary_text(), "%d manors in the realm" % expected)
@@ -77,6 +77,34 @@ func test_a_quiet_day_leaves_the_table_alone() -> void:
 	assert_eq(panel.rebuilds, built + 1, "a manor's work changed: rebuilt")
 
 
+## Most letters are about something else. One that tells a listed manor's tax shows at once, and is gone
+## from the table when the letter is.
+func test_only_a_letter_about_a_manors_people_or_tax_rebuilds_the_table() -> void:
+	var repo := session.kernel.data
+	session.run(&"start_campaign", [42])
+	var panel := ManorMasterPanel.create()
+	add_child_autofree(panel)
+	panel.visible = true   # as with MANORS lit: hidden, no letter rebuilds it
+	panel.set_scope(true)
+	var fogged := panel.rows().filter(func(r: Dictionary) -> bool: return not r["full"])
+	assert_gt(fogged.size(), 0)
+	var cell := int(fogged[0]["cell"])
+	var place := MapTarget.manor(cell, MapManors.code_of(repo, cell)).placed(MapTerrain.cell_center(repo, repo.cells[cell]))
+	var rent := func() -> String:
+		return str(panel.rows().filter(func(r: Dictionary) -> bool: return int(r["cell"]) == cell)[0]["rent"])
+	var before: String = rent.call()
+	var built := panel.rebuilds
+	session.fixture(func(s: GameState) -> void: MissiveLog.add(repo, s, Missive.new("supply", "truth", 1, place, "Stores", [])))
+	assert_eq(panel.rebuilds, built, "a letter that tells no manor's figures")
+	session.fixture(func(s: GameState) -> void: MissiveLog.add(repo, s, Missive.new("spy", "credible", 1, place, "Spy report",
+		[Missive.Span.new("tax", "Tax", 2100, 5900)])))
+	assert_eq(panel.rebuilds, built + 1)
+	assert_eq(rent.call(), "≈ 2,100–5,900")
+	session.fixture(func(s: GameState) -> void: s.missives.pop_back())
+	assert_eq(panel.rebuilds, built + 2, "the letter is gone")
+	assert_eq(rent.call(), before)
+
+
 ## Each row's house carries its arms before its name.
 func test_each_row_wears_its_houses_arms() -> void:
 	var r: GameRoot = await _court()
@@ -100,7 +128,7 @@ func test_scope_and_house_narrow_or_widen_the_table() -> void:
 	await wait_process_frames(1)
 	var realm_rows := panel.rows().size()
 	panel.set_scope(true)
-	var cap := int(session.kernel.data.bal("manor_master_max_rows"))
+	var cap := int(LookTables.number("manor_master_max_rows"))
 	assert_eq(panel.rows().size(), mini(session.kernel.data.manors.size(), cap), "every manor on the map, capped")
 	assert_eq(panel.left_out(), session.kernel.data.manors.size() - cap)
 	assert_string_contains(panel.summary_text(), "in the map")
@@ -122,6 +150,27 @@ func test_scope_and_house_narrow_or_widen_the_table() -> void:
 		assert_eq(String(row["family"]), family)
 	panel.set_house("")
 	assert_eq(panel.rows().size(), realm_rows)
+
+func test_a_manor_he_has_no_books_of_tells_no_buildings_or_work() -> void:
+	var r: GameRoot = await _court()
+	var screen: CourtScreen = r.current_screen
+	var panel: ManorMasterPanel = screen.manor_master()
+	r.bottom_bar().button("MANORS").pressed.emit()
+	await wait_process_frames(1)
+	panel.scope_button().pressed.emit()
+	await wait_process_frames(1)
+	var rows := panel.rows()
+	var item := panel.table().get_root().get_first_child()
+	var seen := {true: 0, false: 0}
+	for row: Dictionary in rows:
+		var full := bool(row["full"])
+		seen[full] += 1
+		var tip := item.get_tooltip_text(0)
+		assert_eq(tip.split("\n").size(), 3 if full else 2, tip)
+		item = item.get_next()
+	assert_gt(seen[true], 0)
+	assert_gt(seen[false], 0)
+
 
 func test_activating_a_row_opens_its_card() -> void:
 	var r: GameRoot = await _court()

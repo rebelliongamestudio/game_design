@@ -5,12 +5,6 @@ extends RefCounted
 ## abroad; their endings as news. Pure; ids and cells in sorted order.
 
 
-## A kind's row; one the table lacks is a blank one, which does nothing.
-static func kind_of(repo: DataRepository, kind: String) -> HazardKind:
-	var known: HazardKind = repo.hazard_kinds.get(kind)
-	return known if known != null else HazardKind.new()
-
-
 ## One hazard per pack zone whose kind data/army/hazard_kinds.csv lists, from
 ## `start_tick` for its kind's months (0: no end of itself).
 static func seed_pack(repo: DataRepository, state: GameState, start_tick: int) -> void:
@@ -88,7 +82,8 @@ static func at_cell(state: GameState, cell: int) -> Array:
 				(index.get_or_add(c, []) as Array).append(id)
 		cache["index"] = index
 		cache["key"] = key
-	return ((cache["index"] as Dictionary).get(cell, []) as Array).filter(func(id: String) -> bool: return is_active(state, id))
+	var here: Array = (cache["index"] as Dictionary).get(cell, [])
+	return here if here.is_empty() else here.filter(func(id: String) -> bool: return is_active(state, id))
 
 
 static func at_point(repo: DataRepository, state: GameState, at: Vector2) -> Array:
@@ -121,7 +116,7 @@ static func shown(repo: DataRepository, state: GameState, id: String) -> bool:
 ## In the crown's realm every hazard is known; abroad only a public kind. The letters and the news go by it.
 static func known(repo: DataRepository, state: GameState, id: String) -> bool:
 	var h := state.hazards[id]
-	if kind_of(repo, h.kind).public:
+	if HazardKind.find(repo, h.kind).public:
 		return true
 	for c in h.cells:
 		if __on_crown_land(repo, state, c):
@@ -144,7 +139,7 @@ static func opening_news(repo: DataRepository, state: GameState) -> Array[Dictio
 	var found: Array = []   # [rank, -cells of the crown's, id]
 	for id: String in active_ids(state):
 		var h := state.hazards[id]
-		var rank := kind_of(repo, h.kind).opening_rank
+		var rank := HazardKind.find(repo, h.kind).opening_rank
 		if rank == 0:
 			continue
 		var own := h.cells.filter(func(c: int) -> bool: return __on_crown_land(repo, state, c)).size()
@@ -182,7 +177,7 @@ static func settle_month(repo: DataRepository, state: GameState) -> Array:
 static func pace_permille(repo: DataRepository, state: GameState, at: Vector2) -> int:
 	var p := 1000
 	for id: String in at_point(repo, state, at):
-		var f := kind_of(repo, state.hazards[id].kind).pace_permille
+		var f := HazardKind.find(repo, state.hazards[id].kind).pace_permille
 		@warning_ignore("integer_division")  # whole per mille
 		p = p * f / 1000
 	return p
@@ -194,7 +189,7 @@ static func pace_permille(repo: DataRepository, state: GameState, at: Vector2) -
 static func yield_permille(repo: DataRepository, state: GameState, cell: int, good: String) -> int:
 	var p := 1000
 	for id: String in at_cell(state, cell):
-		var k := kind_of(repo, state.hazards[id].kind)
+		var k := HazardKind.find(repo, state.hazards[id].kind)
 		if good in k.goods:
 			@warning_ignore("integer_division")  # whole per mille
 			p = p * k.yield_permille / 1000
@@ -206,7 +201,7 @@ static func yield_permille(repo: DataRepository, state: GameState, cell: int, go
 static func realm_toll(repo: DataRepository, state: GameState) -> Array[Change.OfMetric]:
 	var out: Array[Change.OfMetric] = []
 	for id: String in active_ids(state):
-		var k := kind_of(repo, state.hazards[id].kind)
+		var k := HazardKind.find(repo, state.hazards[id].kind)
 		var toll: Dictionary[String, float] = {"unrest": k.unrest, "peasant_contentment": k.contentment}
 		for metric in toll:
 			if not is_zero_approx(toll[metric]):

@@ -74,7 +74,7 @@ func _men(f: Dictionary, code: String) -> Array[Vector2]:
 
 ## Runs the day from its morning and calls `each` after every frame.
 func _day(f: Dictionary, each: Callable) -> void:
-	var day_s: float = f.repo.bal("time_day_seconds")
+	var day_s: float = LookTables.number("time_day_seconds")
 	for i in FRAMES:
 		__share = float(i + 1) / FRAMES * 0.999
 		f.layer.step(day_s / FRAMES)
@@ -269,7 +269,7 @@ func test_a_charge_is_ridden_with_the_lance_lowered() -> void:
 		var ride: Map3DPiece.Ride = null
 		for i in FRAMES:
 			__share = float(i + 1) / FRAMES * 0.999
-			f.layer.step(f.repo.bal("time_day_seconds") / FRAMES)
+			f.layer.step(LookTables.number("time_day_seconds") / FRAMES)
 			if horse.battle.ride == null:
 				continue
 			ride = horse.battle.ride

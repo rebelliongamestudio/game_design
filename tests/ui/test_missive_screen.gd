@@ -308,7 +308,7 @@ func test_the_selected_note_stands_out_and_its_date_never_breaks() -> void:
 	assert_true(ps is ScaledNineSlice and os is ScaledNineSlice, "both are slips")
 	assert_ne((ps as ScaledNineSlice).texture, (os as ScaledNineSlice).texture,
 		"the note on the desk is ruled in gold")
-	var date := Words.text(null, null, Calendar.date_of_day(3))
+	var date := Words.text(null, Calendar.date_of_day(3))
 	assert_string_contains(picked.text, date.replace(" ", "\u00a0"), "the date is one unbreakable unit")
 	# ...and a long one still fits a column's note (at the body's 18 px the
 	# date would overflow and be clipped)
@@ -324,8 +324,8 @@ func test_the_selected_note_stands_out_and_its_date_never_breaks() -> void:
 ## clock can run with the board up.
 func test_an_open_board_takes_in_a_letter_as_it_lands() -> void:
 	session.run(&"start_campaign", [42])
-	var keep_fly: Variant = session.kernel.data.balance.get("missive_fly_s")
-	session.kernel.data.balance["missive_fly_s"] = 0.05
+	var keep_fly: Variant = LookTables.numbers.get("missive_fly_s")
+	LookTables.numbers["missive_fly_s"] = 0.05
 	var r := _root()
 	await _enter(r)
 	r.tools.toggle_missives()
@@ -336,7 +336,7 @@ func test_an_open_board_takes_in_a_letter_as_it_lands() -> void:
 		MapTarget.regiment("x").placed(Vector2(500, 300)), "Receipt — X", [])))
 	r.reports.on_new_missives([id])
 	await wait_until(func() -> bool: return ms.find_child("Note%d" % id, true, false) != null, 2.0)
-	session.kernel.data.balance["missive_fly_s"] = keep_fly
+	LookTables.numbers["missive_fly_s"] = keep_fly
 	assert_not_null(ms.find_child("Note%d" % id, true, false), "the landed letter is on the open board")
 
 
@@ -446,7 +446,7 @@ func test_the_desk_paintings_height_follows_its_width_at_the_aspect_key() -> voi
 	await wait_process_frames(3)
 	var painting := ms.desk_painting()
 	assert_true(painting.visible, "the receipt shows its painting")
-	var aspect := session.kernel.data.bal("ui_missive_desk_painting_aspect")
+	var aspect := LookTables.number("ui_missive_desk_painting_aspect")
 	assert_almost_eq(painting.size.y, painting.size.x / aspect, 1.0,
 		"the box's height (%.1f) follows its own width (%.1f) at the aspect key (%.2f)" %
 			[painting.size.y, painting.size.x, aspect])
@@ -468,7 +468,7 @@ func test_the_desk_painting_leaves_the_letter_its_room_on_an_ultrawide_screen() 
 	await wait_process_frames(4)
 	var painting := ms.desk_painting()
 	var desk := (painting.get_parent() as Control).size.y
-	assert_lte(painting.size.y, desk * session.kernel.data.bal("ui_missive_desk_painting_share") + 1.0)
+	assert_lte(painting.size.y, desk * LookTables.number("ui_missive_desk_painting_share") + 1.0)
 	assert_eq(painting.stretch_mode, TextureRect.STRETCH_KEEP_ASPECT_CENTERED, "no rider loses his head to the crop")
 	assert_gt((ms.find_child("FactsScroll", true, false) as Control).size.y, 60.0, "the letter can be read")
 
@@ -551,10 +551,10 @@ func test_a_letters_orders_go_through_the_session() -> void:
 	var press := ms.find_child("LetterOrder_1", true, false) as Button
 	assert_not_null(summon)
 	assert_not_null(press)
-	assert_eq(summon.text, UiPalette.command_label(Words.say(data, null, "letter.order.summon", {"house": "Harrow"})))
+	assert_eq(summon.text, UiPalette.command_label(Words.say(NameAnswers.of_the_tables(data), "letter.order.summon", {"house": "Harrow"})))
 	assert_false(summon.disabled)
 	assert_true(press.disabled, "Harrow owes nothing")
-	assert_eq(press.tooltip_text, Words.say(data, null, "order.refused.nothing_owed", {"house": "Harrow"}))
+	assert_eq(press.tooltip_text, Words.say(NameAnswers.of_the_tables(data), "order.refused.nothing_owed", {"house": "Harrow"}))
 	summon.pressed.emit()
 	await wait_process_frames(3)
 	assert_not_null(session.kernel.state.houses["Harrow"].summons, "the kernel sent the summons")
@@ -595,7 +595,7 @@ func test_a_letters_refused_order_says_why() -> void:
 	press.pressed.emit()
 	await wait_process_frames(3)
 	assert_true(hint.visible)
-	assert_eq(hint.text, Words.say(data, null, "order.refused.nothing_owed", {"house": "Harrow"}))
+	assert_eq(hint.text, Words.say(NameAnswers.of_the_tables(data), "order.refused.nothing_owed", {"house": "Harrow"}))
 	assert_true((ms.find_child("LetterOrder_0", true, false) as Button).disabled, "and the desk is drawn again")
 	ms.select(int(ids[1]))
 	await wait_process_frames(1)
@@ -694,8 +694,8 @@ func test_a_letter_on_supplies_opens_before_the_next_town_is_found() -> void:
 	await _enter(r)
 	var ms := r.missive_screen()
 	ms.visible = true
-	data.balance["frame_share_ms"] = 6.0
-	session.frame_share = autofree(FrameShare.new(data))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	session.frame_share = autofree(FrameShare.new())
 	session.frame_share.steps_a_frame = 1
 	ms.select(id)
 	var written := ms.desk_text()
@@ -709,5 +709,5 @@ func test_a_letter_on_supplies_opens_before_the_next_town_is_found() -> void:
 	assert_true(whole.begins_with(written), "what was written stands where it stood")
 	ms.refresh()
 	assert_eq(ms.desk_text(), whole, "read again, it says so at once")
-	data.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 	session.frame_share = null

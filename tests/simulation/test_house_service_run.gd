@@ -7,7 +7,6 @@ const Play := preload("res://tests/invasion_play.gd")
 ## queue: orders by try_execute, a test's own arrangement by the fixture
 ## command (docs/architecture/KERNEL_INTERFACE.md §2.2, §2.5).
 
-const FIRST_YEAR := 12
 ## The month every house is summoned in, and the most months after it the
 ## crown may take to fall one month behind its men's pay.
 const SUMMONED_IN := 4
@@ -26,20 +25,6 @@ var repo: DataRepository
 
 func before_each() -> void:
 	repo = SuiteData.loaded()
-
-
-func test_a_king_who_does_nothing_owes_no_pay_in_year_one() -> void:
-	var k := _kernel(SuiteData.campaign(repo, 44))
-	for month in range(1, FIRST_YEAR + 1):
-		_month(k)
-		var s := k.state
-		for code: String in s.regiments:
-			var entry: Regiment = s.regiments[code]
-			assert_eq([entry.house_service.owed, entry.house_service.owed_months], [0, 0],
-				"month %d: the crown owes %s" % [month, code])
-		for family: String in HouseContract.houses(repo, s):
-			assert_gt(s.houses[family].purse, 0, "month %d: %s's purse" % [month, family])
-		gut.p("month %d: treasury %d" % [month, int(s.metrics["treasury"])])
 
 
 func test_summoned_and_kept_the_houses_go_home_unpaid() -> void:

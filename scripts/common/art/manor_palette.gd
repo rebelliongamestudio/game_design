@@ -46,21 +46,19 @@ static func house_color(repo: DataRepository, land: LandAnswers, family: String,
 	var c: Color
 	if family == land.crown():
 		c = MapPalette.color_of(repo, mine).lerp(MapPalette.named("manor_rich"),
-			repo.bal("map_manor_crown_deep"))
+			LookTables.number("map_manor_crown_deep"))
 	else:
 		c = MapPalette.house_color(repo, family)
 	if province == "" or land.realm_of(province) != mine:
-		c = c.lerp(MapPalette.named("manor_pale"), repo.bal("map_manor_foreign_pale"))
+		c = c.lerp(MapPalette.named("manor_pale"), LookTables.number("map_manor_foreign_pale"))
 	c = _shaded(repo, province, c)
 	# Heraldic, not pastel (pink, lemon and cyan clash with the
 	# photographic ground): every house's hue kept, its
 	# saturation scaled by map_manor_saturation and its value by
 	# map_manor_value (a tincture is deeper than a pastel).
-	if repo.balance.has("map_manor_saturation"):
-		c.s = clampf(c.s * repo.bal("map_manor_saturation"), 0.0, 1.0)
-	if repo.balance.has("map_manor_value"):
-		c.v = clampf(c.v * repo.bal("map_manor_value"), 0.0, 1.0)
-	c.a = repo.bal("map_manor_alpha")
+	c.s = clampf(c.s * LookTables.number("map_manor_saturation"), 0.0, 1.0)
+	c.v = clampf(c.v * LookTables.number("map_manor_value"), 0.0, 1.0)
+	c.a = LookTables.number("map_manor_alpha")
 	return c
 
 
@@ -68,11 +66,11 @@ static func house_color(repo: DataRepository, land: LandAnswers, family: String,
 ## shifted by its province's shade level (MapManors.province_shades), so
 ## two provinces of one house or one realm that touch never look alike.
 static func _shaded(repo: DataRepository, province: String, color: Color) -> Color:
-	var levels := int(repo.bal("map_manor_shade_levels"))
+	var levels := int(LookTables.number("map_manor_shade_levels"))
 	if levels <= 1:
 		return color
 	var level := int(MapManors.province_shades(repo, levels).get(province, 0))
-	return shade(color, level, repo.bal("map_manor_shade_step"))
+	return shade(color, level, LookTables.number("map_manor_shade_step"))
 
 
 ## Every edge of every land cell, once, as segment pairs in native

@@ -71,8 +71,8 @@ func build_baked(baked: Map3DLayerBake.Meshes) -> void:
 static func plan_for(p_ctx: Map3DContext, courses: Array[Map3DRivers.Course], step: float) -> Plan:
 	var out := Plan.new()
 	var sea := sea_of(p_ctx)
-	out.roads = __laid(out, p_ctx, courses, step, "roads", p_ctx.repo.bal("map3d_road_width_m"), sea)
-	out.trails = __laid(out, p_ctx, courses, step, "trails", p_ctx.repo.bal("map3d_trail_width_m"), sea)
+	out.roads = __laid(out, p_ctx, courses, step, "roads", LookTables.number("map3d_road_width_m"), sea)
+	out.trails = __laid(out, p_ctx, courses, step, "trails", LookTables.number("map3d_trail_width_m"), sea)
 	return out
 
 
@@ -82,7 +82,7 @@ static func __laid(out: Plan, p_ctx: Map3DContext, courses: Array[Map3DRivers.Co
 	var laid := Map3DBridges.plan(Map3DBorders.route_lines(p_ctx.repo, p_ctx.meta, group, step),
 		courses, p_ctx.height_at, Map3DBridges.Rules.of(p_ctx.repo), sea.has)
 	for bridge in laid.bridges:
-		bridge.deck_w = width_m + p_ctx.repo.bal("map3d_bridge_extra_w_m")
+		bridge.deck_w = width_m + LookTables.number("map3d_bridge_extra_w_m")
 	out.bridges.append_array(laid.bridges)
 	__keep_dry(laid, sea)
 	return Map3DBorders.ribbon_arrays(laid.lines, p_ctx.height_at, laid.heights)
@@ -166,7 +166,7 @@ static func road_material(p_ctx: Map3DContext, line_name: String) -> ShaderMater
 	var look := (ROAD_MAT if line_name == "Roads" else TRAIL_MAT) as ShaderMaterial
 	var mat := look.duplicate() as ShaderMaterial
 	mat.render_priority = Map3DPriority.ROADS
-	mat.set_shader_parameter("width_m", p_ctx.repo.bal("map3d_%s_width_m" % key))
+	mat.set_shader_parameter("width_m", LookTables.number("map3d_%s_width_m" % key))
 	Map3DShaderGround.give(mat, p_ctx.terrain, float(p_ctx.meta.get("sea_y", 0.0)))
 	var pair := texture_pair(ROAD_TEXTURE)
 	if not pair.is_empty():
@@ -182,8 +182,8 @@ static func road_material(p_ctx: Map3DContext, line_name: String) -> ShaderMater
 static func bridge_meshes(p_ctx: Map3DContext, bridges: Array[Map3DBridges.Bridge]) -> MeshLibrary:
 	var out := MeshLibrary.new()
 	var rules := Map3DBridges.Rules.of(p_ctx.repo)
-	var tile := p_ctx.repo.bal("map3d_bridge_tile_m")
-	var cell := p_ctx.repo.bal("map3d_bridge_cell_m")
+	var tile := LookTables.number("map3d_bridge_tile_m")
+	var cell := LookTables.number("map3d_bridge_cell_m")
 	var squares: Dictionary[Vector2i, Dictionary] = {}  # square -> {deck width: its bridges}
 	for b in bridges:
 		var by_width: Dictionary[float, Array] = {}

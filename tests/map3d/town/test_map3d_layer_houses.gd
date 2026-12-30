@@ -42,13 +42,13 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	session.kernel.data.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 
 
 ## The layer's work shared out over frames, `steps` of it in each (FrameShare).
 func _shared(steps: int) -> FrameShare:
-	session.kernel.data.balance["frame_share_ms"] = 6.0
-	_ctx.share = add_child_autofree(FrameShare.new(session.kernel.data))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	_ctx.share = add_child_autofree(FrameShare.new())
 	_ctx.share.set_process(false)
 	_ctx.share.steps_a_frame = steps
 	return _ctx.share
@@ -69,7 +69,7 @@ func test_each_type_keeps_its_total_count() -> void:
 
 func test_every_instance_sits_on_the_ground() -> void:
 	_layer.refresh(_home())
-	var clear: float = session.kernel.data.bal("map3d_house_seat_clear_m")
+	var clear: float = LookTables.number("map3d_house_seat_clear_m")
 	# Under the headless dummy renderer GUT runs
 	# under, MultiMeshInstance3D.get_instance_transform() never reflects what
 	# set_instance_transform() wrote — not even for a
@@ -89,7 +89,7 @@ func test_every_instance_sits_on_the_ground() -> void:
 
 func test_a_small_camera_move_does_not_rebuild() -> void:
 	assert_true(_layer.refresh(_home()), "the first call builds")
-	var step: float = session.kernel.data.bal("map3d_house_rebuild_move_m")
+	var step: float = LookTables.number("map3d_house_rebuild_move_m")
 	assert_false(_layer.refresh(_home() + Vector2(step * 0.4, 0.0)),
 		"cut once per camera pose, never per frame")
 	assert_true(_layer.refresh(_home() + Vector2(step * 1.5, 0.0)),
@@ -151,7 +151,7 @@ func test_a_house_on_a_slope_has_its_door_at_the_street() -> void:
 	var xforms := _layer.transforms_of("chapel")
 	assert_eq(xforms.size(), 1)
 	for t: Transform3D in xforms:
-		assert_almost_eq(t.origin.y, HEIGHT - 0.04 * (door.y - at.y) + session.kernel.data.bal("map3d_house_door_step_m"), 0.001)
+		assert_almost_eq(t.origin.y, HEIGHT - 0.04 * (door.y - at.y) + LookTables.number("map3d_house_door_step_m"), 0.001)
 		assert_lt(t.origin.y + t.basis.get_scale().y * box.position.y, HEIGHT - 0.04 * box.end.z, "its footing reaches below its lowest ground")
 
 
@@ -164,7 +164,7 @@ func test_a_crest_between_the_corners_lifts_the_house() -> void:
 	var xforms := _layer.transforms_of("chapel")
 	assert_eq(xforms.size(), 1)
 	for t: Transform3D in xforms:
-		assert_gte(t.origin.y, HEIGHT + 4.0 - session.kernel.data.bal("map3d_house_bury_m"))
+		assert_gte(t.origin.y, HEIGHT + 4.0 - LookTables.number("map3d_house_bury_m"))
 
 
 ## Upright, never tilted with the slope: a building is plumb.
@@ -185,9 +185,9 @@ func test_a_steep_site_buries_no_more_than_the_foot_of_the_wall() -> void:
 	_layer.refresh(at)
 	var data := session.kernel.data
 	var ground := Map3DHouses.ground_under(Map3DHouse.new("chapel", at), _layer._aabbs["chapel"],
-		data.bal("map3d_house_ground_inset"), int(data.bal("map3d_house_ground_samples")), _ctx.height_at)
+		LookTables.number("map3d_house_ground_inset"), int(LookTables.number("map3d_house_ground_samples")), _ctx.height_at)
 	for t: Transform3D in _layer.transforms_of("chapel"):
-		assert_almost_eq(t.origin.y, ground.y + data.bal("map3d_house_seat_clear_m") - data.bal("map3d_house_bury_m"), 0.01)
+		assert_almost_eq(t.origin.y, ground.y + LookTables.number("map3d_house_seat_clear_m") - LookTables.number("map3d_house_bury_m"), 0.01)
 
 
 ## No box is laid under a house:
@@ -210,7 +210,7 @@ func test_only_a_near_settlement_casts_shadows() -> void:
 	assert_true(_drawn_batches("chapel", false).is_empty())
 	assert_eq(near.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 	assert_eq(near.multimesh.instance_count, 1, "at the camera: it casts")
-	var off := session.kernel.data.bal("map3d_house_shadow_m") + 500.0
+	var off := LookTables.number("map3d_house_shadow_m") + 500.0
 	_layer.refresh(at + Vector2(off, 0.0))
 	assert_true(_drawn_batches("chapel", true).is_empty())
 	assert_eq(_drawn_batches("chapel", false), [near], "beyond the shadow reach: drawn, no shadow")
@@ -220,7 +220,7 @@ func test_only_a_near_settlement_casts_shadows() -> void:
 
 ## ... and with the camera far out (a house a few px, its shadow one) none does.
 func test_far_out_no_house_casts() -> void:
-	_ctx.cam.distance = session.kernel.data.bal("map3d_house_shadow_view_m") + 1000.0
+	_ctx.cam.distance = LookTables.number("map3d_house_shadow_view_m") + 1000.0
 	_layer.refresh(_home())
 	assert_true(_drawn_batches("chapel", true).is_empty())
 	assert_eq((_drawn_batches("chapel", false)[0] as MultiMeshInstance3D).multimesh.instance_count, 1, "drawn, unshadowed")
@@ -295,7 +295,7 @@ func test_a_pier_and_a_ship_are_seated_on_the_sea_not_the_ground() -> void:
 	_layer.refresh(_home())
 	var sea := float(WORLD["sea_y"])
 	assert_almost_eq((_layer.transforms_of("pier")[0] as Transform3D).origin.y,
-		sea + session.kernel.data.bal("map3d_pier_deck_m"), 0.001, "the pier's deck stands over the sea")
+		sea + LookTables.number("map3d_pier_deck_m"), 0.001, "the pier's deck stands over the sea")
 	assert_almost_eq((_layer.transforms_of("cog")[0] as Transform3D).origin.y, sea, 0.001,
 		"the ship's waterline is the sea's level")
 
@@ -305,7 +305,7 @@ func test_separate_settlements_keep_independent_native_culling_bounds() -> void:
 	var at := _home()
 	var second := ""
 	var farthest := 0.0
-	var limit := session.kernel.data.bal("map3d_house_view_m") - session.kernel.data.bal("map3d_house_rebuild_move_m") * 2.0
+	var limit := LookTables.number("map3d_house_view_m") - LookTables.number("map3d_house_rebuild_move_m") * 2.0
 	for code: String in session.kernel.data.burgs:
 		var b := session.kernel.data.burgs[code]
 		var point := _ctx.to_world(b.at)
@@ -330,12 +330,12 @@ func test_separate_settlements_keep_independent_native_culling_bounds() -> void:
 		assert_eq(enclosed, 1, "each native bound contains its own house, without spanning the other settlement")
 		assert_lt(node.custom_aabb.size.x, farthest)
 	var identities := batches.duplicate()
-	_layer.refresh(at + Vector2(session.kernel.data.bal("map3d_house_rebuild_move_m") * 1.5, 0))
+	_layer.refresh(at + Vector2(LookTables.number("map3d_house_rebuild_move_m") * 1.5, 0))
 	for node: MultiMeshInstance3D in identities: assert_true(_layer.batches().has(node), "a camera rebuild reuses immutable chunks")
 	var transforms := _layer.transforms_of("chapel").duplicate()
 	var variants := _layer.variants_of("chapel").duplicate()
 	_ctx.cam.target = at
-	_ctx.cam.distance = session.kernel.data.bal("map3d_house_shadow_view_m") + 1.0
+	_ctx.cam.distance = LookTables.number("map3d_house_shadow_view_m") + 1.0
 	_layer._on_camera_moved()
 	assert_eq(_drawn_batches("chapel", false).size(), 1, "far zoom retains batching when the clusters share the screen")
 	assert_eq((_drawn_batches("chapel", false)[0] as MultiMeshInstance3D).custom_aabb, AABB(), "ordinary far batches retain native buffer bounds")
@@ -351,7 +351,7 @@ func test_separate_settlements_keep_independent_native_culling_bounds() -> void:
 ## those in sight and no other, also when the camera comes back.
 func test_the_far_batch_follows_the_settlements_in_sight() -> void:
 	var at := _home()
-	var view_m := session.kernel.data.bal("map3d_house_view_m")
+	var view_m := LookTables.number("map3d_house_view_m")
 	var places: Dictionary = {}
 	for code: String in session.kernel.data.burgs:
 		var burg := session.kernel.data.burgs[code]
@@ -360,7 +360,7 @@ func test_the_far_batch_follows_the_settlements_in_sight() -> void:
 			places[code] = stands
 			_layer.houses_override[code] = [Map3DHouse.new("chapel", stands)]
 	assert_gt(places.size(), 3, "a country with several settlements")
-	_ctx.cam.distance = session.kernel.data.bal("map3d_house_shadow_view_m") + 1.0
+	_ctx.cam.distance = LookTables.number("map3d_house_shadow_view_m") + 1.0
 	var seen: Dictionary = {}
 	for step: float in [0.0, 0.05, 0.6, 1.2, 0.6, 0.0]:
 		_ctx.cam.target = at + Vector2(view_m * step, 0.0)
@@ -381,7 +381,7 @@ func test_the_near_batches_are_made_before_the_camera_is_near() -> void:
 	_layer.set_process(false)
 	_shared(1000)
 	var stands := __villages_in_sight(1)
-	var line := session.kernel.data.bal("map3d_house_shadow_view_m")
+	var line := LookTables.number("map3d_house_shadow_view_m")
 	_ctx.cam.target = _home()
 	_ctx.cam.distance = line * Map3DLayerHouses.BATCH_AHEAD * 1.1
 	_layer._on_camera_moved()
@@ -442,7 +442,7 @@ func test_no_house_goes_missing_while_the_near_batches_are_made() -> void:
 	_shared(1)
 	var stands := __villages_in_sight(HOUSES)
 	_ctx.cam.target = _home()
-	_ctx.cam.distance = session.kernel.data.bal("map3d_house_shadow_view_m") + 1.0
+	_ctx.cam.distance = LookTables.number("map3d_house_shadow_view_m") + 1.0
 	_layer._on_camera_moved()
 	_layer.finish()
 	assert_eq(_drawn_batches("chapel", false).size(), 1)
@@ -462,7 +462,7 @@ func __villages_in_sight(houses: int) -> Array[Vector2]:
 	for code: String in session.kernel.data.burgs:
 		var burg := session.kernel.data.burgs[code]
 		var at := _ctx.to_world(burg.at)
-		if at.distance_to(_home()) < session.kernel.data.bal("map3d_house_view_m"):
+		if at.distance_to(_home()) < LookTables.number("map3d_house_view_m"):
 			out.append(at)
 			var rows: Array = []
 			for i in houses:
@@ -543,10 +543,10 @@ func test_hidden_chunks_do_not_reappear_on_a_camera_signal_and_source_change_rel
 func test_lod_transitions_restore_only_the_selected_cached_batches() -> void:
 	_ctx.cam.target = _home()
 	_layer.refresh(_ctx.cam.target)
-	_ctx.cam.distance = session.kernel.data.bal("map3d_lod_houses_m") + 1.0
+	_ctx.cam.distance = LookTables.number("map3d_lod_houses_m") + 1.0
 	_layer._on_camera_moved()
 	for node: MultiMeshInstance3D in _layer.batches(): assert_false(node.is_visible_in_tree())
-	_ctx.cam.distance = session.kernel.data.bal("map3d_lod_houses_m") - session.kernel.data.bal("map3d_lod_margin_m") - 1.0
+	_ctx.cam.distance = LookTables.number("map3d_lod_houses_m") - LookTables.number("map3d_lod_margin_m") - 1.0
 	_layer._on_camera_moved()
 	assert_eq(_layer.counts()["chapel"], 1)
 	for i: int in 3:
@@ -596,7 +596,7 @@ func test_houses_out_of_sight_are_seated_ahead_the_nearest_first() -> void:
 			break
 	assert_eq(seated, order)
 	assert_almost_eq(houses[order[0]][0].seat.y,
-		HEIGHT + session.kernel.data.bal("map3d_house_seat_clear_m"), 0.001)
+		HEIGHT + LookTables.number("map3d_house_seat_clear_m"), 0.001)
 
 
 ## A frame in which the camera moves seats no house nobody has asked for.
@@ -625,7 +625,7 @@ func test_a_small_thing_stands_at_the_ground_at_its_middle() -> void:
 	var box := AABB(Vector3(-3.0, -0.3, -2.0), Vector3(6.0, 5.0, 4.0))
 	for role: String in ["house", "barn"]:
 		var seat := Map3DHouses.seat_of(Map3DHouse.new("", at, 1.0, 30.0), SuiteData.filled(HouseKind.new(), {"seat": "ground", "role": role}), box,
-			0.0, data.bal("map3d_pier_deck_m"), data.bal("map3d_house_ground_inset"), int(data.bal("map3d_house_ground_samples")),
-			data.bal("map3d_house_seat_clear_m"), height, data.bal("map3d_house_door_step_m"), data.bal("map3d_house_bury_m"))
+			0.0, LookTables.number("map3d_pier_deck_m"), LookTables.number("map3d_house_ground_inset"), int(LookTables.number("map3d_house_ground_samples")),
+			LookTables.number("map3d_house_seat_clear_m"), height, LookTables.number("map3d_house_door_step_m"), LookTables.number("map3d_house_bury_m"))
 		assert_almost_eq(seat.y, HEIGHT, 0.0001, "a " + role + " row that follows the ground stands at its middle's height")
 		assert_almost_eq(seat.x, HEIGHT, 0.0001, "and has no lower ground to reach: it has no footing")

@@ -44,7 +44,7 @@ func test_day_one_keeps_the_first_council_and_a_call_without_a_matter_states() -
 	await wait_process_frames(2)
 	var stage := root.current_screen as ConversationScene
 	var c: Character = session.kernel.state.characters[who]
-	var line := Words.text(session.kernel.data, session.kernel.state,
+	var line := Words.text(session.kernel.names,
 		TemplateVoicer.line(session.kernel.data, "audience_attend", c.traits, session.kernel.state.tick))
 	assert_string_contains(stage.speech_text(), line)
 	assert_false(line.ends_with("?"), "a statement: " + line)

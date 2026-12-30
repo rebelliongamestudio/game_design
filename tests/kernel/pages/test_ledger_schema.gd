@@ -52,10 +52,10 @@ func test_unknown_lenses_layers_and_seats_are_caught() -> void:
 	assert_true(_has(errors, "w: unknown seat jester"))
 
 func test_type_of_reads_every_id_shape() -> void:
-	assert_eq(Ledger.type_of("type:regiment"), "regiment")
-	assert_eq(Ledger.type_of("regiment:abc"), "regiment")
-	assert_eq(Ledger.type_of("building:12:chapel"), "building")
-	assert_eq(Ledger.type_of("works|peasants:a|manor:3"), "")
+	assert_eq(LedgerType.id_of("type:regiment"), "regiment")
+	assert_eq(LedgerType.id_of("regiment:abc"), "regiment")
+	assert_eq(LedgerType.id_of("building:12:chapel"), "building")
+	assert_eq(LedgerType.id_of("works|peasants:a|manor:3"), "")
 
 
 func test_every_type_has_a_known_cluster() -> void:
@@ -73,7 +73,7 @@ func test_the_economy_folds_manors_buildings_and_towns_into_provinces() -> void:
 		var id := r.type_id
 		var want := "province" if id in ["manor", "building", "town"] else ""
 		assert_eq(r.fold_to, want, id)
-	assert_eq(Ledger.type_row(data, "province").cluster, "economy", "the economy stands by province")
+	assert_eq(LedgerType.find(data, "province").cluster, "economy", "the economy stands by province")
 
 
 func test_every_type_says_how_its_star_is_sized_and_every_link_how_it_is_drawn() -> void:

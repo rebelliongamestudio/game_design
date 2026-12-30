@@ -8,7 +8,7 @@ var _code := ""
 
 
 func before_all() -> void:
-	FixtureWorld.open_in_views("map3d_march_pause")
+	FixtureWorld.open_in_views()
 
 
 func after_all() -> void:
@@ -16,7 +16,7 @@ func after_all() -> void:
 
 
 func _run(days: float) -> void:
-	session.clock.step(session.kernel.data.bal("time_day_seconds") * days / float(session.clock.speed),
+	session.clock.step(LookTables.number("time_day_seconds") * days / float(session.clock.speed),
 		func() -> bool: return true, func(_out: Dictionary) -> void: pass)
 
 
@@ -34,7 +34,7 @@ func _near_a_regiment() -> Map3DView:
 		if not r.is_naval and ArmySystem.headcount(repo, r) > 0:
 			_code = r.regiment_code
 			break
-	v.look_at_pack(_stands_at(), Map3DGeometry.distance_for_bar(repo, v._ctx.meta, repo.bal("map3d_unit_symbol_leave_scale") * 0.5, v._ctx.cam.view_size.y))
+	v.look_at_pack(_stands_at(), Map3DGeometry.distance_for_bar(repo, v._ctx.meta, LookTables.number("map3d_unit_symbol_leave_scale") * 0.5, v._ctx.cam.view_size.y))
 	return v
 
 
@@ -79,8 +79,14 @@ func test_a_piece_has_its_day_before_the_camera_is_near_enough() -> void:
 	var leave := view._ctx.cam.distance * 2.0
 	view.look_at_pack(_stands_at(), leave * 1.4)
 	assert_false(units.shown, "counters")
+	var share: FrameShare = autofree(FrameShare.new())
+	share.steps_a_frame = 1000
+	LookTables.numbers["frame_share_ms"] = 6.0   # only frames with time to spare make it ready
+	units.ctx.share = share
 	_order_march()
 	units.step(0.0)
+	share.share_out()
+	LookTables.numbers["frame_share_ms"] = 0.0
 	var day: Map3DDayMarch = units._walk._days[_code]
 	assert_true(day.goes(), "the order's march")
 	view.look_at_pack(_stands_at(), leave * 0.9)
@@ -98,9 +104,9 @@ func test_a_marching_piece_walks_on_while_the_others_get_their_day() -> void:
 	session.clock.set_speed(1)
 	_run(0.97)
 	units.step(0.1)
-	var share: FrameShare = autofree(FrameShare.new(session.kernel.data))
+	var share: FrameShare = autofree(FrameShare.new())
 	share.steps_a_frame = 1
-	session.kernel.data.balance["frame_share_ms"] = 6.0
+	LookTables.numbers["frame_share_ms"] = 6.0
 	units.ctx.share = share
 	session.run(&"advance_day")
 	session.clock.set_banked(-0.03)  # the state's day is done a little before the map's
@@ -118,7 +124,7 @@ func test_a_marching_piece_walks_on_while_the_others_get_their_day() -> void:
 		turned = turned or day != was
 		held += int(not turned)
 		share.share_out()
-	session.kernel.data.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 	assert_gt(held, 1, "it waited for its turn")
 	assert_true(turned, "and got its new day")
 	assert_eq(units._walk.next_owed(), "", "as did every other")
@@ -173,9 +179,9 @@ func test_a_battle_snapshot_stirs_only_the_pieces_it_is_about() -> void:
 func test_the_cut_is_not_kept_waiting_by_the_days_in_hand() -> void:
 	var units := _near_a_regiment()._units as Map3DLayerUnits
 	units.step(0.1)
-	var share: FrameShare = autofree(FrameShare.new(session.kernel.data))
+	var share: FrameShare = autofree(FrameShare.new())
 	share.steps_a_frame = 1
-	session.kernel.data.balance["frame_share_ms"] = 6.0
+	LookTables.numbers["frame_share_ms"] = 6.0
 	units.ctx.share = share
 	session.run(&"advance_day")
 	session.clock.set_banked(0.0)
@@ -187,7 +193,7 @@ func test_the_cut_is_not_kept_waiting_by_the_days_in_hand() -> void:
 	for i in units._build.pieces.size() + 4:
 		units.step(0.1)
 		share.share_out()
-	session.kernel.data.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 	assert_eq(units._build.roster_was, Map3DUnitBuild.roster_key(units.game))
 	assert_eq(units._walk.next_owed(), "")
 
@@ -197,9 +203,9 @@ func test_a_piece_at_rest_rests_until_its_day_comes() -> void:
 	var units := _near_a_regiment()._units as Map3DLayerUnits
 	for i in 3:
 		units.step(0.1)
-	var share: FrameShare = autofree(FrameShare.new(session.kernel.data))
+	var share: FrameShare = autofree(FrameShare.new())
 	share.steps_a_frame = 1
-	session.kernel.data.balance["frame_share_ms"] = 6.0
+	LookTables.numbers["frame_share_ms"] = 6.0
 	units.ctx.share = share
 	session.run(&"advance_day")
 	session.clock.set_banked(0.0)
@@ -210,7 +216,7 @@ func test_a_piece_at_rest_rests_until_its_day_comes() -> void:
 	for i in units._build.pieces.size() + 3:
 		share.share_out()
 		units.step(0.1)
-	session.kernel.data.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 	assert_false(units._resting.has(_code), "with its day it is asked again, and marches")
 	assert_true(units._walk._days[_code].goes())
 
@@ -241,14 +247,14 @@ func _assert_standing(units: Map3DLayerUnits, action: String) -> void:
 func test_a_turn_that_ends_before_the_new_day_comes_leaves_nobody_frozen() -> void:
 	var units := _turning_about()
 	var stood := units.built_piece(_code).clip.action
-	var share: FrameShare = autofree(FrameShare.new(session.kernel.data))
+	var share: FrameShare = autofree(FrameShare.new())
 	share.steps_a_frame = 1
-	session.kernel.data.balance["frame_share_ms"] = 6.0
+	LookTables.numbers["frame_share_ms"] = 6.0
 	units.ctx.share = share
 	session.run(&"advance_day")
 	session.clock.set_banked(0.0)
-	units.step(session.kernel.data.bal("map3d_unit_pivot_max_s") + 0.1)
-	session.kernel.data.balance["frame_share_ms"] = 0.0
+	units.step(LookTables.number("map3d_unit_pivot_max_s") + 0.1)
+	LookTables.numbers["frame_share_ms"] = 0.0
 	assert_true(units._walk.owes(_code), "the new day is not here yet")
 	_assert_standing(units, stood)
 
@@ -258,5 +264,5 @@ func test_a_turn_that_ends_while_a_day_settles_leaves_nobody_frozen() -> void:
 	var units := _turning_about()
 	var stood := units.built_piece(_code).clip.action
 	units.game.settling_fn = func() -> bool: return true
-	units.step(session.kernel.data.bal("map3d_unit_pivot_max_s") + 0.1)
+	units.step(LookTables.number("map3d_unit_pivot_max_s") + 0.1)
 	_assert_standing(units, stood)

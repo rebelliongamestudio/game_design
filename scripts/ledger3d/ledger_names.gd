@@ -21,11 +21,11 @@ func update_hud() -> void:
 	var entries: Array = []
 	var obstacles: Array = []
 	var dimmed: Array = []   # the discs outside the selected star's lineage: its own ties' names may cross them
-	var label_px := host.st.repo.bal("ledger_label_px")
-	var strong_px := host.st.repo.bal("ledger_label_strong_px")
-	var title_px := host.st.repo.bal("ledger_title_px")
-	var lift := host.st.repo.bal("ledger_label_lift_px")
-	var chrome := host.st.repo.bal("ledger_frame_top_px")
+	var label_px := LookTables.number("ledger_label_px")
+	var strong_px := LookTables.number("ledger_label_strong_px")
+	var title_px := LookTables.number("ledger_title_px")
+	var lift := LookTables.number("ledger_label_lift_px")
+	var chrome := LookTables.number("ledger_frame_top_px")
 	var seen := seen()   # id -> [its screen place, its screen radius], for the stars in view
 	var middle := Vector2.ZERO
 	for id: String in seen:
@@ -92,7 +92,7 @@ func update_hud() -> void:
 		if n == 0:
 			continue
 		var out := (sum / float(n) - middle).normalized()
-		var title := "%s  ·  %d" % [Words.text(host.st.repo, null, row.named()), n]
+		var title := "%s  ·  %d" % [Words.text(host.st.names, row.named()), n]
 		var place := Vector2((left + right) * 0.5, top - lift - label_px - title_px * 0.5)
 		place += Vector2(out.x, minf(out.y, 0.0)) * title_px
 		var half := title_width(title, title_px) * 0.5
@@ -100,7 +100,7 @@ func update_hud() -> void:
 		place.y = maxf(place.y, chrome + title_px * 0.45)
 		var ink: Color = (host.st.cluster_col[c] as Color).lerp(host.st.pal["label_ink"], LedgerView3D.TITLE_INK_BLEND)
 		if host.st.cluster != "all" and c != host.st.cluster:
-			ink.a = host.st.repo.bal("ledger_galaxy_other_fade")
+			ink.a = LookTables.number("ledger_galaxy_other_fade")
 		# the chosen cluster's title (every title in All) is `keep`: it may
 		# cross a dimmed star of another cluster rather than go unnamed
 		titles.append({"text": title, "strong": true, "title": true, "px": title_px, "ink": ink, "at": place,
@@ -125,9 +125,9 @@ func update_hud() -> void:
 		if fade < 1.0 and id != host.st.selected:
 			e["ink"] = Color(host.st.pal["label_ink"] as Color, 0.8 * fade)
 		if id == host.st.selected:
-			e["ring"] = r + host.st.repo.bal("ledger_ring_px") * LedgerView3D.RING_GAP_RINGS
+			e["ring"] = r + LookTables.number("ledger_ring_px") * LedgerView3D.RING_GAP_RINGS
 			e["ring_at"] = at
-			e["beside"] = [at, float(e["ring"]) + host.st.repo.bal("ledger_ring_px")]  # clear of its ring
+			e["beside"] = [at, float(e["ring"]) + LookTables.number("ledger_ring_px")]  # clear of its ring
 			e["first"] = true  # placed first; no other name touches its label
 		if id == host.st.selected or int(host.st.near.get(id, 0)) == LedgerLineage.FULL:
 			e["lit"] = true    # may cross a star the selection leaves dark
@@ -159,8 +159,8 @@ func may_be_hub(id: String) -> bool:
 ## card and the tooltip keep the full label.
 func drawn_name(id: String) -> String:
 	var label := String(host.st.stars[id].label)
-	var type := Ledger.type_row(host.st.repo, host.st.stars[id].type)
-	var rule := Words.text(host.st.repo, null, type.shortened()) if type != null else ""
+	var type := LedgerType.find(host.st.repo, host.st.stars[id].type)
+	var rule := Words.text(host.st.names, type.shortened()) if type != null else ""
 	var pattern := rule.get_slice(" -> ", 0)
 	var template := rule.get_slice(" -> ", 1) if rule.contains(" -> ") else "*"
 	var star := pattern.find("*")
@@ -182,7 +182,7 @@ func seen() -> Dictionary:
 	var seen := {}
 	var ws := host.window_scale()
 	var view := Rect2(Vector2.ZERO, host.size)
-	var cap_px := host.st.repo.bal("ledger_star_max_px") * ws
+	var cap_px := LookTables.number("ledger_star_max_px") * ws
 	for id: String in host.st.order:
 		var p: Vector3 = host.st.drawn[id]
 		if host.camera().is_position_behind(p):
@@ -207,7 +207,7 @@ func hubs(seen: Dictionary = {}) -> Array[String]:
 	# an always-named hub; it is named on hover and selection
 	# the largest few kept in order as the stars go by (no sort of every
 	# star) — largest first, ties by id
-	var want := int(host.st.repo.bal("ledger_label_hubs"))
+	var want := int(LookTables.number("ledger_label_hubs"))
 	var out: Array[String] = []
 	var sizes: Array[float] = []
 	for id: String in host.st.order:

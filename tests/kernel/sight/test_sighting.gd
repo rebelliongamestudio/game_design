@@ -185,7 +185,7 @@ func test_a_seen_unit_is_refreshed_and_left_behind_as_a_ghost() -> void:
 	assert_eq(gs[0].key, foe)
 	assert_eq([gs[0].at.x, gs[0].at.y, s.absolute_day() - gs[0].age, gs[0].age],
 		[far.x + r, far.y, day, 2], "where it was last seen, two days ago")
-	assert_eq(Words.text(repo, s, gs[0].source), "seen")
+	assert_eq(Words.text(NameAnswers.of(repo, s), gs[0].source), "seen")
 
 
 func test_a_spy_leaves_a_ghost_with_his_estimate_and_day() -> void:
@@ -238,7 +238,7 @@ func test_the_rumour_leaves_a_host_ghost_at_its_assembly_point() -> void:
 	var gs := Sight.ghosts(repo, s)
 	assert_eq(gs.size(), 1)
 	assert_eq(gs[0].key, "host:" + host)
-	assert_eq(Words.text(repo, s, gs[0].line), "Rumoured at the border, today")
+	assert_eq(Words.text(NameAnswers.of(repo, s), gs[0].line), "Rumoured at the border, today")
 
 
 func test_a_units_ghost_takes_its_hosts_rumour_away() -> void:
@@ -302,12 +302,12 @@ func _g(source: String, age: int, men: int) -> Sighting:
 func test_each_sources_line() -> void:
 	s.tick = 2
 	s.day = 10
-	assert_eq(Words.text(repo, s, Sight.line_of(repo, s, _g("seen", 0, 1300))), "Seen today — about 1,300 men")
-	assert_eq(Words.text(repo, s, Sight.line_of(repo, s, _g("seen", 1, 1300))), "Last seen a day ago — about 1,300 men")
-	assert_eq(Words.text(repo, s, Sight.line_of(repo, s, _g("seen", 3, 0))), "Last seen 3 days ago")
-	assert_eq(Words.text(repo, s, Sight.line_of(repo, s, _g("spy", 2, 1500))), "Spy report, 2 days ago — about 1,500 men")
-	assert_eq(Words.text(repo, s, Sight.line_of(repo, s, _g("spy", 0, 200))), "Spy report, today — about 200 men")
-	assert_eq(Words.text(repo, s, Sight.line_of(repo, s, _g("rumour", 5, 0))), "Rumoured at the border, 5 days ago")
+	assert_eq(Words.text(NameAnswers.of(repo, s), Sight.line_of(repo, s, _g("seen", 0, 1300))), "Seen today — about 1,300 men")
+	assert_eq(Words.text(NameAnswers.of(repo, s), Sight.line_of(repo, s, _g("seen", 1, 1300))), "Last seen a day ago — about 1,300 men")
+	assert_eq(Words.text(NameAnswers.of(repo, s), Sight.line_of(repo, s, _g("seen", 3, 0))), "Last seen 3 days ago")
+	assert_eq(Words.text(NameAnswers.of(repo, s), Sight.line_of(repo, s, _g("spy", 2, 1500))), "Spy report, 2 days ago — about 1,500 men")
+	assert_eq(Words.text(NameAnswers.of(repo, s), Sight.line_of(repo, s, _g("spy", 0, 200))), "Spy report, today — about 200 men")
+	assert_eq(Words.text(NameAnswers.of(repo, s), Sight.line_of(repo, s, _g("rumour", 5, 0))), "Rumoured at the border, 5 days ago")
 
 
 func test_a_seen_foes_card_has_the_line_and_never_its_exact_men() -> void:
@@ -316,11 +316,11 @@ func test_a_seen_foes_card_has_the_line_and_never_its_exact_men() -> void:
 	var men := Sight.men_of(repo, s, foe)
 	var words: Array = []
 	for f in card.facts:
-		words.append(Words.text(repo, s, f.text))
+		words.append(Words.text(NameAnswers.of(repo, s), f.text))
 	for st in card.stats:
-		words.append(Words.text(repo, s, st.text))
-		words.append(Words.text(repo, s, st.tooltip))
-	assert_eq(Words.text(repo, s, card.fact("sighted").text), "Seen today — about %s men" % Msg.num(Sight.about(repo, men, 1000, 0)))
+		words.append(Words.text(NameAnswers.of(repo, s), st.text))
+		words.append(Words.text(NameAnswers.of(repo, s), st.tooltip))
+	assert_eq(Words.text(NameAnswers.of(repo, s), card.fact("sighted").text), "Seen today — about %s men" % Msg.num(Sight.about(repo, men, 1000, 0)))
 	assert_ne(men % 100, 0, "a figure the estimate cannot hit by chance")
 	for w: String in words:
 		assert_false(w.contains(str(men)) or w.contains(Msg.num(men)), "the exact men are not on the card: " + w)
@@ -335,8 +335,8 @@ func test_a_ghosts_card_stands_at_the_ghost() -> void:
 	assert_eq(card.code, Sighting.GHOST_CODE + foe)
 	assert_eq(card.fact("last_known_near").text, MapManors.place_label(repo, s, MapCoords.metres_to_pack(repo, far + Vector2i(r, 0))),
 		"where it was seen, not where it is")
-	assert_eq(Words.text(repo, s, card.fact("sighted").text), "Last seen 4 days ago — about %s men" % Msg.num(s.sightings[foe].men))
-	assert_eq(Words.text(repo, s, card.fact("under_arms").text), "about " + Msg.num(s.sightings[foe].men))
+	assert_eq(Words.text(NameAnswers.of(repo, s), card.fact("sighted").text), "Last seen 4 days ago — about %s men" % Msg.num(s.sightings[foe].men))
+	assert_eq(Words.text(NameAnswers.of(repo, s), card.fact("under_arms").text), "about " + Msg.num(s.sightings[foe].men))
 	assert_eq(MapTargets.label(repo, MapTarget.regiment(Sighting.GHOST_CODE + foe), s),
 		Units.label_of(repo, foe, s))
 	assert_null(MapRegiments.army_card(repo, Sighting.GHOST_CODE + "nobody", s), "no such ghost: no card")

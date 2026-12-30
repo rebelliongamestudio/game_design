@@ -53,7 +53,7 @@ func on_left(mb: InputEventMouseButton) -> void:
 	if not _pressed:
 		return
 	_pressed = false
-	if mb.position.distance_to(_press_at) >= _repo.bal("war_rake_min_px"):
+	if mb.position.distance_to(_press_at) >= LookTables.number("war_rake_min_px"):
 		return   # a pan, not a click
 	if click(mb.position, mb.shift_pressed):
 		_view.accept_event()
@@ -63,9 +63,9 @@ func on_left(mb: InputEventMouseButton) -> void:
 ## the ground of a march aiming, else the selection goes; true when it took the click.
 func click(at: Vector2, shift: bool) -> bool:
 	var scale := _view.window_scale()
-	var arrow := WarRoomWall.pick_arrow(_arrows, _camera, at, scale, _repo.bal("war_pick_px"))
+	var arrow := WarRoomWall.pick_arrow(_arrows, _camera, at, scale, LookTables.number("war_pick_px"))
 	var chart := -1 if arrow >= 0 else WarRoomWall.pick_chart(_chart, _camera, _repo, at * scale)
-	var radius := _repo.bal("war_pick_px")
+	var radius := LookTables.number("war_pick_px")
 	var pennant := "" if _view.rolling() else WarRoomPicks.nearest(_pennants.screen_hits(_camera, scale), at, radius)
 	var piece := _view.piece_under(at)
 	# what stands ON the sheet (a pennant, a piece) is picked before the flat
@@ -108,7 +108,7 @@ func redraw() -> void:
 	var theirs: Array = []
 	if not _view.rolling() and input.sel_side != "":
 		var colour: Color = pal["plan_blue"] if input.sel_side == "blue" else pal["plan_red"]
-		var r := _repo.bal("war_pick_px") * _repo.bal("war_select_ring_ratio")
+		var r := LookTables.number("war_pick_px") * LookTables.number("war_select_ring_ratio")
 		for at: Vector2 in _selected_spots(input):
 			rings.append({"at": at, "r": r, "colour": colour})
 		for id: Variant in input.sel:
@@ -135,9 +135,9 @@ func redraw() -> void:
 		_plan_hud.show_orders(_order_ink(groups, mm),
 			WarPlanDraw.at_scale(_repo, mm, _view.lettering(), _view.caps_font()))
 	var steep: Color = pal["slope_bar"]
-	steep.a = _repo.bal("war_slope_bar_alpha")
-	_plan_hud.show_slope(_slope_bars(groups), steep, _repo.bal("war_slope_bar_px"),
-			_repo.bal("war_slope_hatch_gap_px"), _repo.bal("war_slope_hatch_px"))
+	steep.a = LookTables.number("war_slope_bar_alpha")
+	_plan_hud.show_slope(_slope_bars(groups), steep, LookTables.number("war_slope_bar_px"),
+			LookTables.number("war_slope_hatch_gap_px"), LookTables.number("war_slope_hatch_px"))
 	_hud.set_route(_handles(_view.aim.code if _view.aim.aiming else ""), pal["plan_blue"])
 	_hud.set_supply(_supply_rings(), pal["supply_route"])
 	__show_enemy()
@@ -200,14 +200,14 @@ func __bars_across(chain: Array[Vector2], shown: Vector2, pieces: Array[Rect2]) 
 		var on := _screen_box(box)
 		if on.size.x > 0.0:
 			keep_off.append(on)
-	var min_px := _repo.bal("war_slope_bar_min_px")
+	var min_px := LookTables.number("war_slope_bar_min_px")
 	for bar in bars:
 		if not _view.sheet_rect().has_point(bar.middle()):
 			continue
 		var seen := __bar_on_screen(bar)
 		if seen == null:
 			continue
-		seen = seen.at_least(min_px).clear_of(keep_off, _repo.bal("war_slope_bar_clear_step_px"), min_px)
+		seen = seen.at_least(min_px).clear_of(keep_off, LookTables.number("war_slope_bar_clear_step_px"), min_px)
 		if seen != null:
 			out.append(seen)
 	return out
@@ -317,7 +317,7 @@ func _order_ink(groups: Array[WarOrderArrows.Arrow], mm: float) -> WarPlanInk:
 		for arrow in groups:
 			if arrow.kind() == kind:
 				ink.add_march(arrow.lines, "blue_draft" if kind == WarOrderArrows.DRAFT else "blue",
-					_repo.bal("war_pick_px") * 0.85)
+					LookTables.number("war_pick_px") * 0.85)
 	return ink
 
 
@@ -348,9 +348,9 @@ func _press_bend(at: Vector2) -> bool:
 	if not _view.aim.aiming or _view.aim.dest.x < 0.0 or _view.aim.code == "" or _view.rolling():
 		return false
 	for t: Dictionary in _supply_rings():
-		if bool(t["lit"]) and (t["at"] as Vector2).distance_to(at) <= _repo.bal("war_supply_lit_px"):
+		if bool(t["lit"]) and (t["at"] as Vector2).distance_to(at) <= LookTables.number("war_supply_lit_px"):
 			return false   # a lit town is chosen to supply the march, never a bend
-	var grab := _repo.bal("war_route_grab_px")
+	var grab := LookTables.number("war_route_grab_px")
 	var wps := _view.aim.waypoints
 	for i in wps.size():
 		var s: Variant = _view.screen_pos_of_px(wps[i])
@@ -390,7 +390,7 @@ func empty_press() -> bool:
 
 ## A left release that ends a press which moved (a pan), so it is no click.
 func empty_press_moved(at: Vector2) -> bool:
-	return _pressed and at.distance_to(_press_at) >= _repo.bal("war_rake_min_px")
+	return _pressed and at.distance_to(_press_at) >= LookTables.number("war_rake_min_px")
 
 
 ## The press was taken by something else (the easel): it is forgotten.

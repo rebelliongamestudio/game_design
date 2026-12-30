@@ -31,6 +31,11 @@ func read(d: Dictionary) -> void:
 	StateRecord.load_table(d, laws)
 
 
+## Moves when any holder has another law, or one takes another's place: a change key of the laws in force.
+static func key_of(state: GameState) -> int:
+	return hash([state.law_in_force.hash(), StateRecord.revision_of(state.law_in_force)])
+
+
 ## The version of `law` followed at `key`; null for none.
 static func at(state: GameState, key: String, law: String) -> LawVersion:
 	return state.law_in_force[key].laws.get(law) if state.law_in_force.has(key) else null

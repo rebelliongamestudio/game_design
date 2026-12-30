@@ -38,9 +38,9 @@ func test_the_monthly_figure_is_what_the_month_did_to_the_purse() -> void:
 	var month := float(session.kernel.state.metrics["treasury"]) - before + 80.0
 	assert_string_contains(t.delta_text("treasury"), UiPalette.format_delta(roundi(month)))
 	var tip := t.value_label("treasury").tooltip_text
-	assert_string_contains(tip, Words.say(session.kernel.data, null, "world.month.salaries"))
+	assert_string_contains(tip, Words.say(NameAnswers.of_the_tables(session.kernel.data), "world.month.salaries"))
 	assert_string_contains(tip, "a gift")
-	assert_gt(tip.find("a gift"), tip.find(Words.say(session.kernel.data, null, "ui.top.purse_ordered")))
+	assert_gt(tip.find("a gift"), tip.find(Words.say(NameAnswers.of_the_tables(session.kernel.data), "ui.top.purse_ordered")))
 
 ## A treasury under nothing has no gold to spend as last month's had: the figure is what this month will bring it,
 ## and the tooltip says how much pay it will still owe.
@@ -88,8 +88,8 @@ func test_a_reading_under_way_is_told_though_days_go_on() -> void:
 	clear_event()
 	var t := _bar()
 	await wait_process_frames(2)
-	session.kernel.data.balance["frame_share_ms"] = 6.0
-	session.frame_share = autofree(FrameShare.new(session.kernel.data))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	session.frame_share = autofree(FrameShare.new())
 	session.frame_share.steps_a_frame = 1
 	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = -51.0)
 	var before := t.value_label("treasury").tooltip_text
@@ -99,7 +99,7 @@ func test_a_reading_under_way_is_told_though_days_go_on() -> void:
 			session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] += 1.0)   # the state moves
 		session.frame_share.share_out()
 		told = told or t.value_label("treasury").tooltip_text != before
-	session.kernel.data.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 	session.frame_share = null
 	assert_true(told, "it is told while the state goes on moving")
 
@@ -133,7 +133,7 @@ func test_the_clock_buttons_set_the_speed_and_the_date_reads_the_day() -> void:
 	var dial: BrassDial = t.find_child("DateDial", true, false)
 	assert_not_null(dial, "the date is a brass dial")
 	assert_eq(dial.day, 32)
-	assert_string_starts_with(dial.tooltip_text, Words.text(null, null, Calendar.date_of_day(session.kernel.state.absolute_day())))
+	assert_string_starts_with(dial.tooltip_text, Words.text(null, Calendar.date_of_day(session.kernel.state.absolute_day())))
 	assert_string_contains(dial.tooltip_text, "Spring 60, Year 1", "and the day the month closes")
 	assert_string_contains(t.find_child("DateLabel", true, false).text,
 		Calendar.season_name(session.kernel.state.tick))
@@ -160,8 +160,8 @@ func test_the_clock_buttons_set_the_speed_and_the_date_reads_the_day() -> void:
 ## realm read recomputes them all; the bar shows the settled month's report
 ## at once and leaves that read to what is left of a frame (FrameShare), off the tick's own.
 func test_the_months_figures_wait_for_a_share_of_a_frame_after_the_settlement() -> void:
-	session.kernel.data.balance["frame_share_ms"] = 6.0
-	session.frame_share = autofree(FrameShare.new(session.kernel.data))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	session.frame_share = autofree(FrameShare.new())
 	session.run(&"start_campaign", [42])
 	var bar := _bar()
 	await wait_process_frames(2)
@@ -184,7 +184,7 @@ func test_the_months_figures_wait_for_a_share_of_a_frame_after_the_settlement() 
 		assert_eq(RealmEconomy.compute_count, before + 1, "one province a step")
 	session.frame_share.steps_a_frame = 1000
 	session.frame_share.share_out()
-	session.kernel.data.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 	session.frame_share = null
 	var ahead := MonthAhead.of(session.kernel.data, session.kernel.state)
 	assert_eq(bar.monthly_text("treasury"), "%+d" % ahead.brings["treasury"], "and the month's figures follow")
@@ -200,7 +200,7 @@ func test_before_a_month_has_been_lived_the_bar_speaks_of_this_one_alone() -> vo
 	await wait_process_frames(2)
 	var ahead := MonthAhead.of(session.kernel.data, session.kernel.state)
 	for m in Purses.ALL:
-		assert_eq(bar.delta_text(m), Words.say(session.kernel.data, null, "card.per_month",
+		assert_eq(bar.delta_text(m), Words.say(NameAnswers.of_the_tables(session.kernel.data), "card.per_month",
 			{"count": UiPalette.format_delta(ahead.brings[m])}), m)
 		assert_does_not_have(bar.value_label(m).tooltip_text.split(" "), "last", m)
 	assert_lt(ahead.brings["grain"], int(RealmEconomy.purses(session.kernel.data, session.kernel.state).crown.civil),

@@ -22,7 +22,7 @@ extends Node
 ## tests; a scan keeps every other scripts/ file on `send`
 ## (tests/kernel/test_kernel_access.gd).
 ##
-## The five UI-to-UI notifications below are not the kernel's.
+## The six UI-to-UI notifications below are not the kernel's.
 
 const PROVIDES := &"session"
 
@@ -228,16 +228,22 @@ func pump() -> Dictionary:
 		__deliver(&"revision", [])
 	return replies
 
+## The orders to the army that buy something: paid, they are heard as gold.
+const BOUGHT: Array[String] = ["ARMY_RECRUIT", "ARMY_DRILL"]
+
 ## What an order's answer is heard as, "" for nothing: turned down, gold paid, an order to the army.
+## An order to the men (ARMY_, SUPPLY_) is heard as one though it takes gold, its courier's and its
+## clerks'; one march sends several, and none of them may be the coins that would outrank it.
 static func heard_as(outcome: OrderOutcome) -> String:
 	var paid := outcome.effects.any(func(effect: Effect) -> bool:
 		var moved := effect as Change.OfMetric
 		return moved != null and moved.metric in ["treasury", "lord_gold"] and moved.delta < 0.0)
 	if not outcome.ok:
 		return "refused"
-	if paid:
+	var to_men := outcome.action_code.begins_with("ARMY_") or outcome.action_code.begins_with("SUPPLY_")
+	if paid and (not to_men or outcome.action_code in BOUGHT):
 		return "coin"
-	return "order" if outcome.action_code.begins_with("ARMY_") else ""
+	return "order" if to_men else ""
 
 ## The views read again what no command has changed: what they are to show of it has (DEV MODE).
 func redraw() -> void:
@@ -285,6 +291,8 @@ func __event(kind: StringName, payload: Variant) -> void:
 			clock.set_deciding(not (payload as Dictionary).is_empty())
 		&"day_stopped":
 			clock.hold("simulation_error")
+		&"courier_set_out":
+			clock.courier_set_out(payload)
 		&"order_explained":
 			__untold.append(payload)
 		&"reign_began":
@@ -295,9 +303,9 @@ func __event(kind: StringName, payload: Variant) -> void:
 			__advice_taken.clear()
 			__first_council.clear()
 			__forget_debate(-1)
-			if kernel.state != null and String(payload) == "loaded" and kernel.state.resume_speed > 0:
+			if String(payload) == "loaded" and kernel.time.saved_speed() > 0:
 				# A loaded reign opens stopped; Space resumes at its saved speed.
-				clock.set_resume_speed(kernel.state.resume_speed)
+				clock.set_resume_speed(kernel.time.saved_speed())
 	__deliver(kind, [] if payload == null else [payload])
 
 
@@ -314,12 +322,12 @@ func take_lessons(speaks: Callable) -> Array[OrderLessons.Said]:
 
 ## The king has given the order that `request` advised.
 func note_advice_taken(request: ActionRequest) -> void:
-	__advice_taken[SuggestionGenerator.order_key(request)] = kernel.state.absolute_day()
+	__advice_taken[SuggestionGenerator.order_key(request)] = kernel.time.today()
 
 
 ## The advice taken today (SuggestionGenerator.order_key): no minister offers it again before the day is out.
 func advice_taken_today() -> Array[String]:
-	return __advice_taken.keys().filter(func(key: String) -> bool: return __advice_taken[key] == kernel.state.absolute_day())
+	return __advice_taken.keys().filter(func(key: String) -> bool: return __advice_taken[key] == kernel.time.today())
 
 
 ## Takes into the first council's record what a talk said (GameShell: the story's talks of the
@@ -350,7 +358,7 @@ func publish_news(said: Dictionary) -> void:
 
 ## Voices a pending event's scene through the Voicer (Voicer.voice_event).
 func voice_event_scene(event: PendingEvent, cb: Callable) -> void:
-	__voice.voicer().voice_event(event, kernel.state, kernel.data, kernel.court, cb)
+	__voice.voicer().voice_event(event, kernel, cb)
 
 ## The words of a council debate, from one model call for both voices, which every opening of
 ## its scene shares while the game runs. `cb` gets a DebateLines, or null when none came
@@ -367,7 +375,7 @@ func voice_debate(debate: CouncilDebate, cb: Callable) -> void:
 		return
 	__debate_asked = true
 	var day := debate.since_day
-	__voice.voicer().debate(debate, kernel.state, kernel.data, kernel.realm, kernel.people, func(lines: DebateLines) -> void:
+	__voice.voicer().debate(debate, kernel, func(lines: DebateLines) -> void:
 		if day != __debate_day:
 			return
 		__debate_asked = false
@@ -401,10 +409,10 @@ func has_model() -> bool:
 ## words reach (empty: whoever is at the player's location). `cb` gets an OrderReply.
 func submit_free_text(text: String, cb: Callable, speaker_hint: String = "",
 		audience: Array = []) -> void:
-	if __prompts_tick != kernel.state.tick:
-		__prompts_tick = kernel.state.tick
+	if __prompts_tick != kernel.time.tick():
+		__prompts_tick = kernel.time.tick()
 		__prompts_this_tick = 0
-	if __prompts_this_tick >= int(kernel.data.bal("prompt_calls_per_tick")):
+	if __prompts_this_tick >= int(LookTables.number("prompt_calls_per_tick")):
 		cb.call(OrderReply.none(Msg.make("ui.court.prompt_cap")))
 		return
 	__prompts_this_tick += 1
@@ -413,8 +421,8 @@ func submit_free_text(text: String, cb: Callable, speaker_hint: String = "",
 	# One call, two parts: the kernel picks who answers
 	# BEFORE the call so the model speaks in one persona.
 	var speaker := kernel.people.speaker_for(text, speaker_hint, heard_by)
-	var event_id := PendingEvent.id_of(kernel.state.pending_event)
-	__voice.voicer().order(text, speaker, kernel.state, kernel.data, kernel.laws, kernel.land, kernel.realm, kernel.court, kernel.muster, kernel.people,
+	var event_id := kernel.court.event_waiting()
+	__voice.voicer().order(text, speaker, kernel,
 		func(answer: CourtAnswer) -> void:
 			if not Msg.is_ok(answer.error):
 				cb.call(OrderReply.none(answer.error))
@@ -425,8 +433,8 @@ func submit_free_text(text: String, cb: Callable, speaker_hint: String = "",
 			if kernel.people.addressed_absent(answer.addressed, heard_by):
 				# The player named someone who is NOT here:
 				# the herald's note replaces the model's voice.
-				result.said = CourtWords.nobody_here(kernel.data, kernel.state)
+				result.said = CourtWords.nobody_here(kernel)
 			elif answer.narrative != "":
 				run(&"hear", [speaker, answer.narrative, heard_by])
-				result.said = CourtWords.said_by(kernel.state, speaker, answer.narrative)
+				result.said = CourtWords.said_by(kernel, speaker, answer.narrative)
 			cb.call(result))

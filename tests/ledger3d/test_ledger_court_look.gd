@@ -19,7 +19,7 @@ func before_each() -> void:
 	add_child_autofree(view)
 	view.bind(repo)
 	picture = Ledger.galaxy(repo, state, {})
-	view.show_picture(LedgerScreen.worded(repo, state, picture), true)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, state), picture), true)
 	view.settle_now()
 
 
@@ -33,8 +33,8 @@ func test_a_court_tie_is_a_thin_cord_by_its_feeling() -> void:
 		var w := float(seg["width_px"]) / view.window_scale()
 		# at rest the player's own ties are drawn ledger_focus_width wider
 		var mine := String(seg["a_id"]) == LedgerView3D.EGO_AT_REST or String(seg["b_id"]) == LedgerView3D.EGO_AT_REST
-		var k := repo.bal("ledger_focus_width") if mine else 1.0
-		assert_true(w >= repo.bal("ledger_tie_min_px") * k - 0.001 and w <= repo.bal("ledger_tie_max_px") * k + 0.001,
+		var k := LookTables.number("ledger_focus_width") if mine else 1.0
+		assert_true(w >= LookTables.number("ledger_tie_min_px") * k - 0.001 and w <= LookTables.number("ledger_tie_max_px") * k + 0.001,
 			String(seg["id"]))
 
 
@@ -47,7 +47,7 @@ func test_selecting_someone_makes_them_the_lit_one() -> void:
 	view.select(other)
 	for seg: Dictionary in _ties():
 		if String(seg["a_id"]) == other or String(seg["b_id"]) == other:
-			assert_gt((seg["ca"] as Color).a, pow(repo.bal("ledger_focus_fade"), 2.2) + 0.01, String(seg["id"]))
+			assert_gt((seg["ca"] as Color).a, pow(LookTables.number("ledger_focus_fade"), 2.2) + 0.01, String(seg["id"]))
 
 
 func test_a_court_tie_wears_its_clusters_colours_not_a_feeling() -> void:

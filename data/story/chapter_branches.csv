@@ -243,6 +243,9 @@ c0_01a,3,always,c0_01ae,0
 c0_01n,1,men_at_works=cavalry,c0_01nh,0
 c0_01n,2,men_at_works,c0_01n,0
 c0_01n,3,always,,0
+c0_01h,1,!men_at_works,,0
+c0_01h,2,grain_works>=1,c0_01h,0
+c0_01h,3,always,c0_01hs,0
 c0_01k,1,!flag=c0_warden_tomas|c0_warden_crown|c0_warden_split&at_court=char_duke_tomas,c0_01k,0
 c0_01k,2,always,,0
 c0_01t,1,law=tax_rate:5,c0_01t,0

@@ -48,8 +48,8 @@ func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_houses: Map3DLayerHouse
 func _on_camera_moved() -> void:
 	for kind: String in _mats:
 		_scale(kind)
-	var shown := Map3DGeometry.lod_shown(_lod_shown, cam.distance, ctx.repo.bal("map3d_lod_houses_m"),
-		ctx.repo.bal("map3d_lod_margin_m"))
+	var shown := Map3DGeometry.lod_shown(_lod_shown, cam.distance, LookTables.number("map3d_lod_houses_m"),
+		LookTables.number("map3d_lod_margin_m"))
 	if shown == _lod_shown:
 		return
 	_lod_shown = shown

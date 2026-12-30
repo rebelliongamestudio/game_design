@@ -98,7 +98,7 @@ func test_the_commander_rides_round_his_line_does_his_part_and_rides_back() -> v
 		assert_true(seen["ahead"], kind + ": he halts before his men")
 		assert_almost_eq(float(seen["looks"]), 1.0 if kind == "strike" else -1.0, 0.05, kind + ": facing whom he speaks to")
 		assert_true(seen["clips"].has({"pray": "STANDBY", "strike": "COMMAND", "banner": "COMMAND"}[kind]), kind + ": his part")
-		assert_lt(took, (f["repo"] as DataRepository).bal("map3d_rite_show_s"), kind + ": it ends by itself")
+		assert_lt(took, LookTables.number("map3d_rite_show_s"), kind + ": it ends by itself")
 		assert_lt(float(seen["step"]), home.distance_to(Map3DDuelShow.front(f["ctx"], block)), kind + ": he never jumps")
 		if kind != "banner":
 			assert_eq(seen["cheered"], 0, kind + ": nobody cheers")
@@ -159,4 +159,4 @@ func test_the_lines_closing_sends_him_back() -> void:
 	layer.apply_battle_snapshot(BattleMapView.new())
 	var took := _play_out(func() -> void: pass)
 	assert_gt(took, 0.0, "he rides back, he does not vanish")
-	assert_lt(took, (f["repo"] as DataRepository).bal("map3d_rite_pray_s"), "and says no prayer first")
+	assert_lt(took, LookTables.number("map3d_rite_pray_s"), "and says no prayer first")

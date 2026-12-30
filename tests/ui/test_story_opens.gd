@@ -22,7 +22,7 @@ func __month_end(due := STORY) -> void:
 	root._switch_to(GameShell.State.COURT)
 	(root.current_screen as CourtScreen).enter_court(null)
 	await wait_process_frames(2)
-	session.kernel.data.balance["time_day_seconds"] = 0.2
+	LookTables.numbers["time_day_seconds"] = 0.2
 	session.kernel.data.balance["event_base_chance"] = 0.0
 	session.kernel.data.balance["event_pity_ticks"] = 1000.0
 
@@ -30,7 +30,7 @@ func __month_end(due := STORY) -> void:
 func after_each() -> void:
 	super()
 	session.use_data(SuiteData.loaded())
-	session.kernel.data.balance["map3d_default"] = 0.0
+	LookTables.numbers["map3d_default"] = 0.0
 
 
 func __run() -> void:
@@ -67,7 +67,7 @@ func test_it_opens_by_itself_and_the_clock_stands_until_the_answer() -> void:
 ## the day's letters.
 func test_it_opens_only_once_the_day_has_ended() -> void:
 	await __month_end()
-	session.kernel.data.balance["frame_share_ms"] = 6.0
+	LookTables.numbers["frame_share_ms"] = 6.0
 	session.frame_share.steps_a_frame = 1
 	await __run()
 	var settled := 0
@@ -122,6 +122,8 @@ func test_it_waits_for_what_covers_the_screen() -> void:
 	await wait_process_frames(10)
 	assert_eq(root.state, GameShell.State.COURT, "not over the letters")
 	assert_true(session.clock.is_holding(ShellDay.STORY), "and the clock stands")
+	var line := root.find_child("WaitingLine", false, false) as WaitingLine
+	assert_true(line.visible, "the page says that somebody waits")
 	root._on_bottom_tab("LEDGER")
 	await wait_process_frames(10)
 	assert_eq(root.state, GameShell.State.COURT, "nor over the LEDGER")
@@ -131,6 +133,7 @@ func test_it_waits_for_what_covers_the_screen() -> void:
 	assert_eq(root.state, GameShell.State.COURT, "nor under the menu")
 	root.toggle_pause_menu()
 	assert_true(await __wait_for(STORY), "as soon as they are shut")
+	assert_false(line.visible, "and the line goes with the pages")
 
 
 func test_it_waits_for_a_report_and_leaves_the_clock_as_the_report_did() -> void:
@@ -162,7 +165,7 @@ func test_it_waits_for_an_order_being_written() -> void:
 	await wait_process_frames(10)
 	assert_eq(root.current_screen, court, "the reply stands to be read")
 	assert_true(session.clock.held)
-	session.kernel.data.balance["ui_answer_read_s"] = 0.0
+	LookTables.numbers["ui_answer_read_s"] = 0.0
 	assert_true(await __wait_for(STORY))
 
 
@@ -184,7 +187,7 @@ func test_it_waits_for_words_being_written_on_the_talk_sheet() -> void:
 func test_an_outcome_just_told_is_read_first() -> void:
 	await __month_end()
 	session.fixture(func(s: GameState) -> void: session.kernel.engine.events._fire(AMBIENT, s))
-	root.audience_with(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm))
+	root.audience_with(ConversationBeats.event_presenter(session.kernel))
 	assert_true(await __wait_for(AMBIENT))
 	session.clock.set_speed(0)
 	await _answer()
@@ -192,7 +195,7 @@ func test_an_outcome_just_told_is_read_first() -> void:
 	assert_true(await __month_closed())
 	await wait_process_frames(10)
 	assert_eq(_on_sheet(), AMBIENT)
-	session.kernel.data.balance["ui_answer_read_s"] = 0.0
+	LookTables.numbers["ui_answer_read_s"] = 0.0
 	assert_true(await __wait_for(STORY), "and then it opens, though nobody waved on")
 
 
@@ -204,7 +207,7 @@ func test_an_ambient_one_waits_for_its_click_and_the_clock_runs_on() -> void:
 	assert_true(await wait_until(func() -> bool: return session.kernel.state.absolute_day() > day + 2, 10.0))
 	assert_eq(root.state, GameShell.State.COURT)
 	assert_eq(session.clock.speed, 4)
-	var who := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm)
+	var who := ConversationBeats.event_presenter(session.kernel)
 	assert_true(who in (root.reign_screen().council_handle() as WaxSeal).waiting_ids())
 
 
@@ -273,7 +276,7 @@ func test_the_portrait_of_who_waits_opens_the_matter_from_the_land() -> void:
 	await _answer()
 	await _click(_stage().continue_button())
 	await wait_process_frames(30)
-	var who := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm)
+	var who := ConversationBeats.event_presenter(session.kernel)
 	var seal := root.reign_screen().council_handle() as WaxSeal
 	assert_true(who in seal.waiting_ids())
 	seal.councillor_chosen.emit(who)
@@ -343,12 +346,12 @@ func test_an_answer_leads_to_a_law() -> void:
 
 func test_it_is_taken_up_in_an_open_talk() -> void:
 	await __month_end()
-	session.kernel.data.balance["time_day_seconds"] = 1000.0
+	LookTables.numbers["time_day_seconds"] = 1000.0
 	var who := String(session.kernel.state.council["marshal"])
 	root.audience_with(who)
 	assert_true(await wait_until(func() -> bool: return _stage() != null and _stage().current_beat() is ConversationBeats.OfMinister, 5.0))
 	var stage := _stage()
-	session.kernel.data.balance["time_day_seconds"] = 0.2
+	LookTables.numbers["time_day_seconds"] = 0.2
 	await __run()
 	assert_true(await __wait_for(STORY))
 	assert_eq(_stage(), stage)
@@ -376,7 +379,7 @@ func test_a_debate_on_the_sheet_is_heard_out_first() -> void:
 func test_it_takes_the_place_of_an_ambient_one_left_open_on_the_sheet() -> void:
 	await __month_end(STORY)
 	session.fixture(func(s: GameState) -> void: session.kernel.engine.events._fire(AMBIENT, s))
-	root.audience_with(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm))
+	root.audience_with(ConversationBeats.event_presenter(session.kernel))
 	assert_true(await __wait_for(AMBIENT))
 	session.clock.set_speed(4)
 	assert_true(await __wait_for(STORY))
@@ -388,7 +391,7 @@ func test_one_that_nobody_can_bring_still_opens() -> void:
 	await __month_end()
 	session.fixture(func(s: GameState) -> void: s.council.clear())
 	session.fixture(func(s: GameState) -> void: s.pending_event = session.kernel.engine.events._fire(STORY, s))
-	assert_eq(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm), "")
+	assert_eq(ConversationBeats.event_presenter(session.kernel), "")
 	assert_true(await __wait_for(STORY))
 	await _answer()
 	assert_null(session.kernel.state.pending_event)

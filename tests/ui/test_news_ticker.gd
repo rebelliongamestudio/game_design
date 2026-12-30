@@ -38,7 +38,7 @@ func test_ticker_hidden_on_menu_and_a_paper_slip_between_the_bookmarks_in_game()
 		if b != null and b.visible:
 			assert_false(rect.intersects(b.get_global_rect()), "clear of the " + tab + " bookmark")
 	assert_true(bg.get_theme_stylebox("panel") is PaperStyle, "the slip is paper")
-	assert_almost_eq(ticker.speed(), session.kernel.data.bal("news_ticker_speed"), 0.001,
+	assert_almost_eq(ticker.speed(), LookTables.number("news_ticker_speed"), 0.001,
 		"crawl speed is balance data, not a hardcoded constant")
 
 func test_published_news_joins_the_crawl_and_moves_leftward() -> void:
@@ -68,15 +68,15 @@ func test_published_news_joins_the_crawl_and_moves_leftward() -> void:
 	assert_lt(ticker.crawl_label().position.x, x0, "time runs: the line crawls leftward")
 	# Every headline is kept, dated, and the LOG opens the history.
 	assert_eq(String(ticker.history()[0]["text"]), "Wolves were heard close to the north villages.")
-	assert_eq(String(ticker.history()[0]["date"]), Words.text(null, null, Calendar.date(session.kernel.state.tick, session.kernel.state.day)))
+	assert_eq(String(ticker.history()[0]["date"]), Words.text(null, Calendar.date(session.kernel.state.tick, session.kernel.state.day)))
 	# What a day's END brings is dated the day that ended, not the day begun;
 	# GameRoot dates it so as it tells it.
 	session.news_day = session.kernel.state.absolute_day() + 2   # any day other than today's
 	session.publish_news(Msg.model("The column reached the ford."))
 	session.news_day = -1
-	assert_eq(String(ticker.history()[0]["date"]), Words.text(null, null, Calendar.date_of_day(session.kernel.state.absolute_day() + 2)))
+	assert_eq(String(ticker.history()[0]["date"]), Words.text(null, Calendar.date_of_day(session.kernel.state.absolute_day() + 2)))
 	session.publish_news(Msg.model("A rider was seen on the road."))
-	assert_eq(String(ticker.history()[0]["date"]), Words.text(null, null, Calendar.date(session.kernel.state.tick, session.kernel.state.day)),
+	assert_eq(String(ticker.history()[0]["date"]), Words.text(null, Calendar.date(session.kernel.state.tick, session.kernel.state.day)),
 		"anything else is dated the day now running")
 	ticker.show_history(true)
 	await wait_process_frames(2)
@@ -104,9 +104,9 @@ func test_works_are_announced_at_their_milestones() -> void:
 	assert_true(session.fixture(func(st: GameState) -> Variant: return ManorBuildings.start_work(session.kernel.data, st, cell, "chapel", "test")))
 	session.fixture(func(st: GameState) -> void: ManorWork.edit_of(st, 0).days = 10)
 	var got: Array = []
-	var handler := func(m: Dictionary) -> void: got.append(Words.text(session.kernel.data, session.kernel.state, m))
+	var handler := func(m: Dictionary) -> void: got.append(Words.text(session.kernel.names, m))
 	session.news_published.connect(handler)
-	session.kernel.data.balance["time_day_seconds"] = 0.001
+	LookTables.numbers["time_day_seconds"] = 0.001
 	session.clock.set_speed(1)
 	for i in 30:
 		await wait_process_frames(1)
@@ -114,7 +114,7 @@ func test_works_are_announced_at_their_milestones() -> void:
 		if not ManorBuildings.is_building(session.kernel.state, cell, "chapel"):
 			break
 	session.clock.set_speed(0)
-	session.kernel.data.balance["time_day_seconds"] = 1.0
+	LookTables.numbers["time_day_seconds"] = 1.0
 	session.news_published.disconnect(handler)
 	var joined := "\n".join(got)
 	assert_string_contains(joined, "is 30% done")
@@ -150,9 +150,9 @@ func test_a_newly_idle_building_is_announced() -> void:
 	session.fixture(func(s: GameState) -> void: s.day = Calendar.DAYS_PER_TICK)
 	var tick := session.kernel.state.tick
 	var got: Array = []
-	var handler := func(m: Dictionary) -> void: got.append(Words.text(session.kernel.data, session.kernel.state, m))
+	var handler := func(m: Dictionary) -> void: got.append(Words.text(session.kernel.names, m))
 	session.news_published.connect(handler)
-	session.kernel.data.balance["time_day_seconds"] = 0.001
+	LookTables.numbers["time_day_seconds"] = 0.001
 	session.clock.set_speed(1)
 	for i in 30:
 		await wait_process_frames(1)
@@ -160,13 +160,13 @@ func test_a_newly_idle_building_is_announced() -> void:
 		if session.kernel.state.tick > tick:
 			break
 	session.clock.set_speed(0)
-	session.kernel.data.balance["time_day_seconds"] = 1.0
+	LookTables.numbers["time_day_seconds"] = 1.0
 	session.news_published.disconnect(handler)
 	for i in need.size():
 		session.kernel.data.manor_buildings["smithy"].inputs[i].units = int(need[i])
 	session.kernel.state.cache.drop(&"realm_economy")
 	var joined := "\n".join(got)
-	assert_string_contains(joined, "The smithy at %s stands idle: no iron." % MapManors.label_of(session.kernel.data, cell))
+	assert_string_contains(joined, "The smithy at %s stands idle: no iron." % ManorPlace.label_of(session.kernel.data, cell))
 
 
 ## The bar keeps a headline's message: the crawl, where it is, and the open log follow a
@@ -186,13 +186,13 @@ func test_headlines_follow_a_change_of_language() -> void:
 	ticker.crawl_label().position.x = 40.0
 	TranslationServer.set_locale("zh")
 	await wait_process_frames(2)
-	var chinese := Words.say(session.kernel.data, session.kernel.state, "ui.shell.drafts_kept")
-	var today := Words.text(session.kernel.data, session.kernel.state, Calendar.date(session.kernel.state.tick, session.kernel.state.day))
+	var chinese := Words.say(session.kernel.names, "ui.shell.drafts_kept")
+	var today := Words.text(session.kernel.names, Calendar.date(session.kernel.state.tick, session.kernel.state.day))
 	var log_lines: Array = ticker.history_panel().find_child("Entries", true, false).get_children().map(func(l: Label) -> String: return l.text)
 	var crawl := ticker.crawl_label().text
 	var at := ticker.crawl_label().position.x
 	TranslationServer.set_locale("en")
-	assert_ne(chinese, Words.say(session.kernel.data, session.kernel.state, "ui.shell.drafts_kept"))
+	assert_ne(chinese, Words.say(session.kernel.names, "ui.shell.drafts_kept"))
 	assert_string_contains(crawl, chinese)
 	assert_string_contains(crawl, "As the model wrote it.")
 	assert_eq(at, 40.0, "the line does not jump")
@@ -300,8 +300,7 @@ func test_our_own_regiments_making_way_are_no_news() -> void:
 			theirs = code
 	assert_gte(ours.size(), 2, "two regiments of the crown")
 	assert_ne(theirs, "", "and a foreign one")
-	var out := DayReply.new()
-	out.arrived = [ours[0]]
+	var out: Array[KernelEvent] = [KernelEvent.ColumnArrived.new(ours[0])]
 	for field: String in ["halted_by", "road_blocked_by"]:
 		session.fixture(func(st: GameState) -> void:
 			var march := Regiment.edit_of(st, ours[0]).march
@@ -350,7 +349,7 @@ func test_another_reign_begins_with_an_empty_strip() -> void:
 		assert_true((ticker.get_node("Row/Crawl/Quiet") as Control).visible)
 		assert_eq(ticker.history(), [])
 		var log_lines := ticker.get_node("History/Scroll/Entries").get_children().map(func(l: Label) -> String: return l.text)
-		assert_eq(log_lines, [Words.say(session.kernel.data, session.kernel.state, "ui.ticker.none")], "the open log too")
+		assert_eq(log_lines, [Words.say(session.kernel.names, "ui.ticker.none")], "the open log too")
 	session.publish_news(Msg.model("The first line of the new reign."))
 	assert_eq(ticker.items(), ["The first line of the new reign."])
 

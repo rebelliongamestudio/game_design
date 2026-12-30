@@ -43,12 +43,12 @@ func test_every_language_mirrors_the_english_documents() -> void:
 
 func test_an_event_reads_in_the_chosen_language_and_falls_back() -> void:
 	TranslationServer.set_locale("zh")
-	assert_string_contains(Words.story_scene(repo, "ev_01"), "农夫")
-	assert_string_contains(Words.story_title(repo, "ev_01"), "鹅")
-	assert_eq(Words.text(repo, null, StorySource.title_of(repo, "ev_01", "")), Words.story_title(repo, "ev_01"))
+	assert_string_contains(Words.story_scene(NameAnswers.of_the_tables(repo), "ev_01"), "农夫")
+	assert_string_contains(Words.story_title(NameAnswers.of_the_tables(repo), "ev_01"), "鹅")
+	assert_eq(Words.text(NameAnswers.of_the_tables(repo), StorySource.title_of(repo, "ev_01", "")), Words.story_title(NameAnswers.of_the_tables(repo), "ev_01"))
 	TranslationServer.set_locale("xx")
-	assert_eq(Words.story_scene(repo, "ev_02"), String(repo.event_scenes["ev_02"]), "a language with no prose reads in English")
+	assert_eq(Words.story_scene(NameAnswers.of_the_tables(repo), "ev_02"), String(repo.event_scenes["ev_02"]), "a language with no prose reads in English")
 	TranslationServer.set_locale("en")
-	assert_eq(Words.story_scene(repo, "ev_01"), String(repo.event_scenes["ev_01"]))
+	assert_eq(Words.story_scene(NameAnswers.of_the_tables(repo), "ev_01"), String(repo.event_scenes["ev_01"]))
 	assert_eq(StorySource.title_of(repo, "no_such_event", "fallback"), "fallback")
 	assert_eq(StorySource.scene_of(repo, "no_such_event"), "")

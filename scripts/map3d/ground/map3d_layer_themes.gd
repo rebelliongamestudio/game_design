@@ -105,7 +105,7 @@ func prepare(scene_path: String) -> void:
 ## the manors' edges and their provinces' shades, and the high and low points of HEIGHTS.
 func lay_ahead() -> void:
 	_lay_manor_edges()
-	MapManors.province_shades(ctx.repo, int(ctx.repo.bal("map_manor_shade_levels")))
+	MapManors.province_shades(ctx.repo, int(LookTables.number("map_manor_shade_levels")))
 	Elevation.landmarks(ctx.repo)
 
 
@@ -131,7 +131,7 @@ static func load_field_map(scene_path: String) -> Texture2D:
 func _apply_woods(scene_path: String) -> void:
 	var repo := ctx.repo
 	var path := Map3DWorldLoader.data_dir(scene_path).path_join("bake/woods.png")  # res://, as load_field_map
-	if repo.bal("map3d_tree_on") <= 0.0 or not FileAccess.file_exists(path):
+	if LookTables.number("map3d_tree_on") <= 0.0 or not FileAccess.file_exists(path):
 		_tint_mat.call("set_shader_param", "wood_on", 0.0)
 		return
 	var img := Image.load_from_file(path)
@@ -151,10 +151,7 @@ func refresh() -> void:
 		return
 	var manors := mode.theme == "manors"
 	if manors:
-		var st := game.state()
-		var sig := hash([mode.theme, 0 if st == null else st.province_owner.hash(),
-			0 if st == null else st.manor_owner.hash(),
-			0 if st == null else st.manor_province.hash()])
+		var sig := game.land.holdings_key()
 		if sig != _theme_sig or _cell_lut == null:
 			_theme_sig = sig
 			_build_lut()

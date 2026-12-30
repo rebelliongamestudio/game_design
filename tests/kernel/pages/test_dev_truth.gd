@@ -13,6 +13,7 @@ const QUEEN := "char_queen"
 
 var data: DataRepository
 var s: GameState
+var __twentieth: GameState = null
 
 
 func before_each() -> void:
@@ -35,12 +36,12 @@ func after_each() -> void:
 
 func __truths(card: FactCard) -> String:
 	return "\n".join(card.facts.filter(func(f: FactCard.Fact) -> bool: return f.code == DevTruth.FACT).map(
-		func(f: FactCard.Fact) -> String: return Words.text(data, s, f.text)))
+		func(f: FactCard.Fact) -> String: return Words.text(NameAnswers.of(data, s), f.text)))
 
 
 func __log(card: FactCard) -> String:
 	return "\n".join(card.facts.filter(func(f: FactCard.Fact) -> bool: return f.code == "").map(
-		func(f: FactCard.Fact) -> String: return Words.text(data, s, f.label)))
+		func(f: FactCard.Fact) -> String: return Words.text(NameAnswers.of(data, s), f.label)))
 
 
 func __story(arc: String) -> Chronicle.Story:
@@ -59,8 +60,17 @@ func __invaded(days: int) -> void:
 		Play.day(engine, s, true)
 
 
+## The same twenty days in, played once with DEV MODE off: each test has a copy.
+func __on_the_twentieth_day() -> void:
+	if __twentieth == null:
+		__invaded(20)
+		__twentieth = s
+	data = Play.open_on_invasion(SuiteData.repo())
+	s = SuiteData.own_records(__twentieth.copy())
+
+
 func test_with_dev_mode_off_nothing_is_written() -> void:
-	__invaded(20)
+	__on_the_twentieth_day()
 	FactionSystem.found(data, s, BROTHER, "petition", 75, [CORINA, "?" + QUEEN])
 	s.factions[BROTHER].told = "petition"
 	s.skims["char_steward"] = {"workshop": 40}
@@ -83,11 +93,11 @@ func test_with_dev_mode_off_nothing_is_written() -> void:
 func test_a_faction_shows_the_stage_told_and_the_true_one() -> void:
 	DevMode.on = true
 	var card := FactionCards.card(data, s, BROTHER)
-	assert_eq(Words.text(data, s, card.fact("faction_stage").text), "Formal Petition", "what he was told stays")
+	assert_eq(Words.text(NameAnswers.of(data, s), card.fact("faction_stage").text), "Formal Petition", "what he was told stays")
 	var truth := __truths(card)
 	assert_string_contains(truth, "Conspiracy")
 	assert_string_contains(truth, "Formal Petition")
-	assert_string_contains(truth, "[unknown to you] " + Words.person_name(data, s, QUEEN))
+	assert_string_contains(truth, "[unknown to you] " + Words.person_name(NameAnswers.of(data, s), QUEEN))
 	assert_string_contains(truth, "commitment 75")
 	assert_string_contains(__log(card), "[unknown to you]")
 
@@ -106,8 +116,8 @@ func test_the_chronicle_tells_the_stories_whole() -> void:
 	DevMode.on = true
 	var story := __story(BROTHER)
 	assert_false(story.opened)
-	assert_string_contains(str(story.truth.map(func(m: Dictionary) -> String: return Words.text(data, s, m))), "Conspiracy")
-	assert_string_contains(str(story.moves.map(func(m: Chronicle.Move) -> String: return Words.text(data, s, m.said))),
+	assert_string_contains(str(story.truth.map(func(m: Dictionary) -> String: return Words.text(NameAnswers.of(data, s), m))), "Conspiracy")
+	assert_string_contains(str(story.moves.map(func(m: Chronicle.Move) -> String: return Words.text(NameAnswers.of(data, s), m.said))),
 		"[unknown to you]")
 	ChapterArcs.settle_month(data, s)
 	assert_true(__story(BROTHER).opened)
@@ -116,7 +126,7 @@ func test_the_chronicle_tells_the_stories_whole() -> void:
 
 ## The mode, the target and why of every host in the field.
 func test_a_hosts_card_tells_its_mind() -> void:
-	__invaded(20)
+	__on_the_twentieth_day()
 	DevMode.on = true
 	var aims := 0
 	for code: String in s.foes:
@@ -124,7 +134,7 @@ func test_a_hosts_card_tells_its_mind() -> void:
 		if mind == null:
 			continue
 		var truth := __truths(MapRegiments.army_card(data, code, s))
-		assert_string_contains(truth, Words.text(data, s, DevTruth.mode_word(mind.mode)))
+		assert_string_contains(truth, Words.text(NameAnswers.of(data, s), DevTruth.mode_word(mind.mode)))
 		if mind.target_id != "" and mind.mode in HostMind.TARGETING:
 			aims += 1
 			assert_string_contains(truth, "Its target: ")
@@ -134,7 +144,7 @@ func test_a_hosts_card_tells_its_mind() -> void:
 
 ## The score on the card is the one the host chose by.
 func test_a_target_is_weighed_as_the_host_weighs_it() -> void:
-	__invaded(20)
+	__on_the_twentieth_day()
 	var weighed := 0
 	for host: String in HostMind.host_codes(s):
 		var pick := EnemyTargets.choose_target(data, s, host)
@@ -152,19 +162,19 @@ func test_a_target_is_weighed_as_the_host_weighs_it() -> void:
 func test_a_house_and_a_person_keep_nothing_back() -> void:
 	var house := (s.characters[CORINA] as Character).family_name
 	HouseContract.log_line(data, s, house, HouseBook.PLOT, 300, Msg.make("faction.reason.stronger"))
-	assert_string_contains(__log(MapCards.house_card(data, s, house)), Words.say(data, s, "house.reason.unknown"))
+	assert_string_contains(__log(MapCards.house_card(data, s, house)), Words.say(NameAnswers.of(data, s), "house.reason.unknown"))
 	DevMode.on = true
 	var card := MapCards.house_card(data, s, house)
 	assert_string_contains(__truths(card), Msg.grouped(HouseContract.purse_of(s, house)))
 	assert_string_contains(__log(card), "[unknown to you]")
 	s.skims[CORINA] = {"workshop": 40}
-	var said := str(DevTruth.of_person(s, CORINA).map(func(m: Dictionary) -> String: return Words.text(data, s, m)))
+	var said := str(DevTruth.of_person(s, CORINA).map(func(m: Dictionary) -> String: return Words.text(NameAnswers.of(data, s), m)))
 	assert_string_contains(said, "loyalty %d" % int((s.characters[CORINA] as Character).attributes["loyalty"]))
 	assert_string_contains(said, "40 gold")
 
 
 func test_the_war_room_is_told_where_the_armies_of_others_stand() -> void:
-	__invaded(20)
+	__on_the_twentieth_day()
 	DevMode.on = true
 	var armies := DevTruth.armies_of_others(data, s)
 	var men := 0
@@ -213,5 +223,5 @@ func __after(name: String, on: bool) -> String:
 	var state := Corpus.build(name)
 	var engine := TickEngine.new(repo)
 	for i in 32:   # over a month's close
-		engine.resolve_day(state)
+		assert_eq(Play.day(engine, state, true).status, Progress.COMPLETE, "%s: day %d was played" % [name, i])
 	return SaveLoad.state_hash(state)

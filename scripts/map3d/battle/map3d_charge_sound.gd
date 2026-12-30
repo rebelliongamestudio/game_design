@@ -38,7 +38,7 @@ static func swell_db(ride: Map3DPiece.Ride, far_db: float) -> float:
 ## One frame: each riding piece's hoofs at their loudness, silent while the clock stands (`speed` 0), and its roar once.
 func step(repo: DataRepository, camera: Camera3D, pieces: Dictionary, speed: int, delta: float) -> void:
 	var table := GameArt.table(GameArt.CHARGE_SOUNDS)
-	var fade := repo.bal("map3d_unit_sound_fade_db_s") * delta
+	var fade := LookTables.number("map3d_unit_sound_fade_db_s") * delta
 	for code: String in pieces:
 		var piece: Map3DPiece = pieces[code]
 		var ride := piece.battle.ride if piece.in_battle() else null
@@ -47,10 +47,10 @@ func step(repo: DataRepository, camera: Camera3D, pieces: Dictionary, speed: int
 			continue
 		var at := __middle(ride)
 		var near := Map3DUnitSound.gain_db(repo, camera.global_position.distance_to(at))
-		var swell := swell_db(ride, repo.bal("map3d_charge_far_db"))
-		var roars := ride.first_blow - repo.bal("map3d_charge_roar_lead_s") * maxi(speed, 1)
+		var swell := swell_db(ride, LookTables.number("map3d_charge_far_db"))
+		var roars := ride.first_blow - LookTables.number("map3d_charge_roar_lead_s") * maxi(speed, 1)
 		if __before.get(code, INF) < roars and ride.t >= roars:
-			Map3DUnitSound.play_once(repo, camera, piece.build.node, table.of(ROAR) as AudioStream, repo.bal("map3d_charge_roar_db"), "RoarSound", at)
+			Map3DUnitSound.play_once(repo, camera, piece.build.node, table.of(ROAR) as AudioStream, LookTables.number("map3d_charge_roar_db"), "RoarSound", at)
 		__before[code] = ride.t
 		if speed == 0 or near <= Map3DUnitSound.SILENT_DB or swell <= Map3DUnitSound.SILENT_DB:
 			continue
@@ -58,7 +58,7 @@ func step(repo: DataRepository, camera: Camera3D, pieces: Dictionary, speed: int
 		if player == null:
 			continue
 		player.global_position = at
-		player.volume_db = move_toward(player.volume_db, near + swell + repo.bal("map3d_charge_gallop_db"), fade)
+		player.volume_db = move_toward(player.volume_db, near + swell + LookTables.number("map3d_charge_gallop_db"), fade)
 		player.set_meta("rides", true)
 	for code: String in __hoofs.keys():
 		if not is_instance_valid(__hoofs[code]):  # freed with its piece's node
@@ -69,7 +69,7 @@ func step(repo: DataRepository, camera: Camera3D, pieces: Dictionary, speed: int
 			player.set_meta("rides", false)
 			continue
 		player.volume_db -= fade
-		if player.volume_db < repo.bal("map3d_unit_sound_floor_db") - 20.0:
+		if player.volume_db < LookTables.number("map3d_unit_sound_floor_db") - 20.0:
 			__stop(code)
 
 

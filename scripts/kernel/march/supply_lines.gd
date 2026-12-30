@@ -61,7 +61,7 @@ static func road_px(repo: DataRepository, state: GameState, code: String, town: 
 ## confirm. The courier's road already goes round ground a horse cannot climb
 ## and crosses water.
 static func road_between_px(repo: DataRepository, town: String, to: Vector2) -> PackedVector2Array:
-	return road_from_px(repo, MapManors.burg_px(repo, town), to) if repo.burgs.has(town) else PackedVector2Array()
+	return road_from_px(repo, Burg.px_of(repo, town), to) if repo.burgs.has(town) else PackedVector2Array()
 
 
 ## The same road from any pack point, a camp's depot (HostRoad).
@@ -107,11 +107,6 @@ static func day_fee_milli(repo: DataRepository, state: GameState, code: String, 
 	@warning_ignore("integer_division")
 	return month_sent(repo, state, code, rate, loss) * km * int(repo.bal("supply_cart_milligold_per_unit_km")) \
 		/ Calendar.DAYS_PER_TICK
-
-
-## Milligold read in tenths of a gold ("0.4") — for display only.
-static func gold_words(milli: int) -> String:
-	return "%.1f" % (float(milli) / 1000.0)
 
 
 static func wagon_days(repo: DataRepository, km: int) -> int:
@@ -171,7 +166,7 @@ static func mark_ahead(repo: DataRepository, state: GameState, code: String, why
 	var at := Units.position_of(repo, state, reg)
 	var rear := RealmRear.of(repo, state)
 	for town: String in why:
-		if Msg.is_ok(why[town]) and is_ahead(repo, rear, at, MapManors.burg_px(repo, town)):
+		if Msg.is_ok(why[town]) and is_ahead(repo, rear, at, Burg.px_of(repo, town)):
 			why[town] = Msg.make("order.refused.supply_ahead", {"town": town})
 	return why
 
@@ -196,7 +191,7 @@ static func front_of(repo: DataRepository, state: GameState, code: String, town:
 	if reg == null or not repo.burgs.has(town):
 		return false
 	return is_ahead(repo, RealmRear.of(repo, state), Units.position_of(repo, state, reg),
-		MapManors.burg_px(repo, town), repo.bal("supply_front_resume_km") if broken else 0.0)
+		Burg.px_of(repo, town), repo.bal("supply_front_resume_km") if broken else 0.0)
 
 
 ## A supply row's words, a message: order.supply.<key>.<col> ("label" or
@@ -220,24 +215,6 @@ static func slip_words(repo: DataRepository, state: GameState, code: String) -> 
 		return {}
 	return {"title": words("front_slip", {}, "label"),
 		"text": words("front_slip", {"town": town_of(state, code)})}
-
-
-## The news bar's lines for a day's supply events (DayNews, after the day):
-## a line turning FRONT and one flowing again, each said once (`front_news`,
-## `front_cleared_news`); the other events go only into the dispatch letter.
-static func news(repo: DataRepository, state: GameState, events: Array) -> Array:
-	var out: Array = []
-	for e: Dictionary in events:
-		var key := ""
-		match String(e.get("type", "")):
-			"front":
-				key = "front_news"
-			"front_cleared":
-				key = "front_cleared_news"
-			_:
-				continue
-		out.append(event_words(repo, state, e, key))
-	return out
 
 
 ## What a day's courier events made of the supply points they brought
@@ -283,7 +260,7 @@ static func rear_order(repo: DataRepository, state: GameState, code: String, why
 	var cap_px := RealmRear.of(repo, state)
 	for town: String in why:
 		km[town] = road_km(repo, road_px(repo, state, code, town))
-		to_capital[town] = MapManors.burg_px(repo, town).distance_to(cap_px)
+		to_capital[town] = Burg.px_of(repo, town).distance_to(cap_px)
 	return rear_sorted(why, km, to_capital)
 
 

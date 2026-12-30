@@ -48,7 +48,7 @@ func test_every_line_is_whole_in_both_languages() -> void:
 		for entry in data.book_entries:
 			for column: String in ["title", "rule", "lines", "quote", "history"]:
 				var told: Variant = entry.told(data, column)
-				var text := Words.text(data, null, told)
+				var text := Words.text(NameAnswers.of_the_tables(data), told)
 				assert_false(text.contains("{") or text.contains("data.book."), "%s %s %s: %s" % [lang, entry.code, column, text])
 				if lang == "zh" and text != "":
 					assert_ne(text, String(entry.get(column)), "%s %s is in Chinese" % [entry.code, column])

@@ -173,7 +173,7 @@ func test_a_small_turn_and_an_arm_with_no_provider_turn_plainly() -> void:
 	var still := Fixture.figure(null, [anim])
 	still.figure.at = Map3DPiece.Stand.new(Vector2.ZERO, 0.0)
 	Map3DUnitTurn.step_figure(_repo, null, still)  # no turn: its piece is never read
-	f[1].figure.at = Map3DBattleWalk.eased(Vector2.ZERO, 0.0, Vector2.ZERO, deg_to_rad(_repo.bal("map3d_unit_pivot_min_deg") - 5.0), 0.5)
+	f[1].figure.at = Map3DBattleWalk.eased(Vector2.ZERO, 0.0, Vector2.ZERO, deg_to_rad(LookTables.number("map3d_unit_pivot_min_deg") - 5.0), 0.5)
 	Map3DUnitTurn.step_figure(_repo, f[0], f[1])
 	assert_true(Map3DUnitTurn.solved.is_empty(), "a small turn solves nothing")
 	assert_eq(anim.current_animation, Map3DAnimator.clip_named(anim, "GARRISON"), "and keeps its clip")
@@ -211,7 +211,7 @@ func test_a_figure_off_screen_or_in_a_duel_is_left_alone() -> void:
 ## Six figures on six different turns in ONE frame: at most `map3d_battle_pivot_solves` are
 ## solved; one whose solve is owed keeps its clip (and the plain yaw) and is posed a frame later.
 func test_the_solves_a_frame_are_bounded() -> void:
-	var budget := int(_repo.bal("map3d_battle_pivot_solves"))
+	var budget := int(LookTables.number("map3d_battle_pivot_solves"))
 	var figures: Array = []
 	for i in 6:
 		var f := _figure("infantry")

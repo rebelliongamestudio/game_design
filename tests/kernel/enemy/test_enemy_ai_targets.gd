@@ -540,9 +540,9 @@ func test_retreat_on_low_morale_and_on_hunger() -> void:
 	Regiment.edit_of(s, c0).supplies = (3 * use2 + 29) / 30 - 1 + bite
 	var events := EnemyAi.step_day(repo, s)
 	assert_eq(String(s.ai_hosts[host].mode), "RETREAT")
-	assert_true(events.any(func(e: Dictionary) -> bool:
-		return String(e["type"]) == "host_mode" and String(e["host"]) == host \
-			and String(e["mode"]) == "RETREAT" and String(e["why"]) != ""))
+	assert_true(events.any(func(e: HostNews) -> bool:
+		return e is HostNews.Turn and e.host == host \
+			and (e as HostNews.Turn).mode == "RETREAT" and (e as HostNews.Turn).why != ""))
 	for c: String in HostMind.regiments_of(s, host):
 		assert_eq(String(s.foes[c].order), ArmySystem.ORDER_MARCH)
 		assert_eq(Vector2i(int(s.foes[c].dest_x_m), int(s.foes[c].dest_y_m)), _home(host))
@@ -605,8 +605,8 @@ func test_arrival_at_a_garrisoned_town_sits_down_to_a_siege() -> void:
 	assert_eq(ArmyGround.garrison_town(repo, s, mine), town)
 	var events := EnemyAi.step_day(repo, s)
 	assert_eq(String(s.ai_hosts[host].mode), "SIEGE")
-	assert_true(events.any(func(e: Dictionary) -> bool:
-		return String(e["type"]) == "host_mode" and String(e["mode"]) == "SIEGE"))
+	assert_true(events.any(func(e: HostNews) -> bool:
+		return e is HostNews.Turn and (e as HostNews.Turn).mode == "SIEGE"))
 
 
 func test_arrival_at_an_undefended_manor_raids_it() -> void:
@@ -648,7 +648,7 @@ func test_arrival_at_a_lost_target_chooses_again() -> void:
 	assert_eq(String(mind.mode), "ADVANCE", "not home for good")
 	assert_eq(String(mind.target_id), "", "the lost target dropped")
 	assert_eq(int(mind.think_day), 0, "to choose again")
-	assert_eq(ev.filter(func(e: Dictionary) -> bool: return String(e.get("mode", "")) == "WITHDRAW"), [])
+	assert_false(ev.any(func(e: HostNews) -> bool: return e is HostNews.Turn and (e as HostNews.Turn).mode == "WITHDRAW"))
 	EnemyAi.think_day(repo, s)
 	assert_ne(String(mind.target_id), town, "never the lost town again")
 	assert_true(String(mind.mode) == "WITHDRAW" or String(mind.target_id) != "",
@@ -898,7 +898,7 @@ func test_reserve_follows_main_every_day() -> void:
 
 
 func test_a_halted_column_of_an_advancing_host_marches_on() -> void:
-	# a battle halts a column where it stands (BattleContacts.halt); once free,
+	# a battle halts a column where it stands (ArmyRoute.halt); once free,
 	# its host sends it on for the target the next day
 	var host := _host("main")
 	var s := _field(_appear(host))
@@ -999,14 +999,12 @@ func test_think_withdraw_is_an_event() -> void:
 	var s := _field(_appear(_host("main")))
 	var host := _host("main")
 	repo.balance["ai_target_reach_km"] = 0.0
-	var events: Array = EnemyAi.think(repo, s, host)
+	var events := EnemyAi.think(repo, s, host)
 	assert_eq(String(s.ai_hosts[host].mode), "WITHDRAW")
 	assert_eq(events.size(), 1)
-	assert_eq(String(events[0]["type"]), "host_mode")
-	assert_eq(String(events[0]["host"]), host)
-	assert_eq(String(events[0]["mode"]), "WITHDRAW")
-	assert_false(Msg.is_blank(events[0]["why"]), "with its reason")
-	assert_eq(int(events[0]["day"]), s.absolute_day())
+	var turn: HostNews.Turn = events[0]
+	assert_eq([turn.kind, turn.host, turn.mode, turn.day], [HostNews.TURN, host, "WITHDRAW", s.absolute_day()])
+	assert_ne(turn.why, "", "with its reason")
 	assert_eq(EnemyAi.think(repo, s, host), [], "a host already going home thinks no more")
 
 

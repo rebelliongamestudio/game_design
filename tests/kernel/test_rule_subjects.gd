@@ -3,7 +3,8 @@ extends GutTest
 ## a rule names its own subject and those before it, never a later one, so whoever changes a subject
 ## needs to know only what stands before it. Which file is a rule: test_kernel_layers.gd.
 ##
-## - A file's folder under scripts/kernel/ is its subject. A new rule goes into the folder whose rules it
+## - The first folder under scripts/kernel/ a file stands in is its subject; one inside it only sorts
+##   the subject's files (orders/court). A new rule goes into the folder whose rules it
 ##   changes; the first in which it names nothing later is the lowest it can stand in.
 ## - LEFT: the pairs that still name a later subject, sorted. It only shrinks: nothing joins it, and a
 ##   pair that no longer occurs is taken out. A pair goes when what only looks into the state moves to
@@ -22,11 +23,7 @@ const SUBJECTS: Array[String] = [
 ## The way in: it stands in no folder, and above them all.
 const KERNEL := "res://scripts/kernel/kernel.gd"
 
-const LEFT: Array[String] = [
-	"FactionSystem -> TriggerDsl",
-	"MarchClearance -> BattleWayRound",
-	"StoryPeople -> TriggerDsl",
-]
+const LEFT: Array[String] = []
 
 
 func test_no_rule_names_a_later_subject() -> void:
@@ -43,7 +40,7 @@ func test_no_rule_names_a_later_subject() -> void:
 static func place_of(path: String) -> int:
 	if path == KERNEL:
 		return SUBJECTS.size()
-	return SUBJECTS.find(path.get_base_dir().trim_prefix("res://scripts/kernel/"))
+	return SUBJECTS.find(path.get_base_dir().trim_prefix("res://scripts/kernel/").get_slice("/", 0))
 
 
 ## Every reference of a rule to a rule of a later subject, "<class> -> <class>", sorted.

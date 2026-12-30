@@ -55,10 +55,10 @@ func test_men_on_this_ground_by_hand() -> void:
 func test_the_slip_writes_men_and_factors() -> void:
 	var at := _open("hills")
 	var r := WarGround.plan_reading(repo, state, "archers", 2000, WarPlans.UNKNOWN, at, "")
-	var texts: Array = WarGround.plan_lines(repo, r).map(func(l: Dictionary) -> String: return Words.text(repo, state, l["text"]))
-	assert_eq(texts[0], Words.text(repo, state, Msg.make("war.plan.supposed", {"arm": "archers"})))
+	var texts: Array = WarGround.plan_lines(repo, r).map(func(l: Dictionary) -> String: return Words.text(NameAnswers.of(repo, state), l["text"]))
+	assert_eq(texts[0], Words.text(NameAnswers.of(repo, state), Msg.make("war.plan.supposed", {"arm": "archers"})))
 	assert_eq(texts[1], "Unknown")
-	assert_true(texts.has("2,000 archers · assumed %s" % Words.text(repo, null, ArmySystem.training_grade(repo, int(repo.bal("war_plan_training")))).to_lower()))
+	assert_true(texts.has("2,000 archers · assumed %s" % Words.text(NameAnswers.of_the_tables(repo), ArmySystem.training_grade(repo, int(repo.bal("war_plan_training")))).to_lower()))
 	assert_true(texts.has("Defends as 2,298 (×1.15 hills)"), str(texts))
 	assert_true(texts.has("Attacks as 2,100 (×1.05)"), str(texts))
 
@@ -102,7 +102,7 @@ func test_with_a_regiment_both_sides_side_by_side_and_no_odds() -> void:
 	assert_eq(int(g["ours"]), fit * ours_f / 1000 * ArmyTerrain.height_factor(repo, delta) / 1000)
 	@warning_ignore("integer_division")
 	assert_eq(int(g["theirs"]), 2298 * ArmyTerrain.height_factor(repo, -delta) / 1000)
-	var texts: Array = WarGround.plan_lines(repo, r).map(func(l: Dictionary) -> String: return Words.text(repo, state, l["text"]))
+	var texts: Array = WarGround.plan_lines(repo, r).map(func(l: Dictionary) -> String: return Words.text(NameAnswers.of(repo, state), l["text"]))
 	assert_true(texts.has("Theirs %s · ours %s on this ground" % [Msg.num(int(g["theirs"])), Msg.num(int(g["ours"]))]), str(texts))
 	for t: Variant in texts:
 		assert_false(t is String and ("%" in t or "odds" in t.to_lower() or "win" in t.to_lower()), "no odds or verdict: " + str(t))

@@ -70,13 +70,13 @@ func show_view(view: BattleView, only := -1) -> void:
 	var previous: int = -1 if opened else %Report.selected
 	%Report.clear()
 	for result in _reports:
-		%Report.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.report.item", {"place": result.told.place, "date": __date(result.told.end_day)}))
+		%Report.add_item(Words.say(session.kernel.names, "ui.report.item", {"place": result.told.place, "date": __date(result.told.end_day)}))
 	%Report.visible = _reports.size() > 1
 	for part: Control in [%Verdict, %When, %Losses, %Account]:
 		part.visible = not _reports.is_empty()
 	if _reports.is_empty():
-		%Title.text = Words.say(session.kernel.data, session.kernel.state, "ui.report.title")
-		%Summary.text = Words.say(session.kernel.data, session.kernel.state, "ui.report.none")
+		%Title.text = Words.say(session.kernel.names, "ui.report.title")
+		%Summary.text = Words.say(session.kernel.names, "ui.report.none")
 		__fold_account()
 	else:
 		%Report.select(_reports.size() - 1 if previous < 0 else mini(previous, _reports.size() - 1))
@@ -124,7 +124,7 @@ func _selected(index: int) -> void:
 		for person in batch.named: lines.append(__line("ui.report.named_captive", {"name": person.name}))
 	for gear in _report.equipment:
 		for kind: String in gear.equipment:
-			lines.append(__line("ui.report.equipment", {"count": _number(gear.equipment[kind]), "kind": Words.icon_label(session.kernel.data, kind, _words(kind)), "why": gear.reason}))
+			lines.append(__line("ui.report.equipment", {"count": _number(gear.equipment[kind]), "kind": Words.icon_label(session.kernel.names, kind, _words(kind)), "why": gear.reason}))
 	for stores in _report.supplies:
 		lines.append(__line("ui.report.supplies", {"who": _unit(stores.unit_code), "before": _number(stores.before), "after": _number(stores.after)}))
 	lines.append(__line("ui.report.section.outcome"))
@@ -145,7 +145,7 @@ func _selected(index: int) -> void:
 
 ## A line of the report: the screen's `key` with `params`, their messages worded.
 func __line(key: String, params := {}) -> String:
-	return Words.say(session.kernel.data, session.kernel.state, key, params)
+	return Words.say(session.kernel.names, key, params)
 
 ## What the king staked before the lines met, each with what it brought or cost.
 func __stakes() -> PackedStringArray:
@@ -205,7 +205,7 @@ func told_end() -> String:
 			return "lost"
 	var own := _report.personnel.own
 	var lost := own.dead + own.wounded + own.captured
-	return "dearly" if lost * 1000 >= own.participants * int(session.kernel.data.bal("battle_dear_permille")) else "won"
+	return "dearly" if lost * 1000 >= own.participants * int(LookTables.number("battle_dear_permille")) else "won"
 
 
 ## The line that says whose the field is. A storm of ours has two ends: the town won, or the storm
@@ -228,7 +228,7 @@ func __stormed() -> bool:
 func _unit(code: String) -> String:
 	for unit in _report.participants:
 		if unit.code == code:
-			return Words.text(session.kernel.data, session.kernel.state, unit.label) if unit.holds("label") \
+			return Words.text(session.kernel.names, unit.label) if unit.holds("label") \
 				else __line("ui.report.the_regiment")
 	return __line("ui.report.reported_regiment")
 
@@ -245,12 +245,12 @@ func _number(value: Variant) -> String:
 ## A reason as words: a message (a refused warrant) or a sentence an older
 ## report holds.
 func _said(reason: Variant) -> String:
-	return Words.text(session.kernel.data, session.kernel.state, reason) if session != null else str(reason)
+	return Words.text(session.kernel.names, reason) if session != null else str(reason)
 
 ## An order's name, its kind as words for one the table does not hold.
 func _order_name(kind: String) -> String:
 	var orders := session.kernel.data.battle_orders
-	return Words.text(session.kernel.data, session.kernel.state, orders[kind].named()) if orders.has(kind) \
+	return Words.text(session.kernel.names, orders[kind].named()) if orders.has(kind) \
 		else _words(kind if kind != "" else "Order")
 
 ## A settlement's kind: its term's label, "Settlement" for one that names none.

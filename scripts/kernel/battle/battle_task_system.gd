@@ -444,7 +444,7 @@ static func pursuit_walk(repo: DataRepository, state: GameState, unit: String,
 
 ## Credit metres a unit really walked to its received pursuit and check the
 ## bounds (route metres, region). True when the task became `bounded` now: a
-## marching unit then halts where it stands (BattleContacts.halt).
+## marching unit then halts where it stands (ArmyRoute.halt).
 static func credit_pursuit(repo: DataRepository, state: GameState, unit: String, metres: int, boundary_reason: Variant = "") -> bool:
 	var task := current(state, unit)
 	if task == null or task.status != UnitTask.RECEIVED or task.pursuit == null:
@@ -463,7 +463,7 @@ static func credit_pursuit(repo: DataRepository, state: GameState, unit: String,
 	UnitTasks.edit_of(state, unit).current().turn(UnitTask.BOUNDED, why, state.absolute_day())
 	var marching := Units.record(state, unit)
 	if marching != null and marching.order == ArmySystem.ORDER_MARCH:
-		BattleContacts.halt(state, unit)
+		ArmyRoute.halt(state, unit)
 	var entry := Regiment.edit_of(state, unit)
 	if entry != null:
 		ArmyRoute.clear_route(entry)
@@ -530,7 +530,7 @@ static func track_day(repo: DataRepository, state: GameState) -> void:
 		if seen:
 			if task.is_flank() and (not Units.can_fight(repo, state, target_code) or target.tie.captured):
 				task.turn(UnitTask.COMPLETED, Msg.make("army.task.enemy_cannot_fight"), today)
-				BattleContacts.halt(state, unit)
+				ArmyRoute.halt(state, unit)
 				continue
 			task.track = UnitTask.Track.new(there, today)
 			if task.is_flank():
@@ -548,7 +548,7 @@ static func track_day(repo: DataRepository, state: GameState) -> void:
 				aim(repo, state, unit, entry, track.at())
 		elif track != null and today > track.search_until_day:
 			task.turn(UnitTask.SEARCH_FAILED, Msg.make("army.task.search_found_nothing"), today)
-			BattleContacts.halt(state, unit)
+			ArmyRoute.halt(state, unit)
 
 
 ## March the unit at `to`. A unit already marching is re-aimed in place (its
@@ -664,11 +664,11 @@ static func _flank_path(repo: DataRepository, state: GameState, unit: String, ta
 ## Return true on the last reachable side point for the existing finite search.
 static func _aim_flank(repo: DataRepository, state: GameState, unit: String, task: UnitTask) -> bool:
 	if task.has_struck():
-		BattleContacts.halt(state, unit)
+		ArmyRoute.halt(state, unit)
 		return true
 	var path := _flank_path(repo, state, unit, task)
 	if path.is_empty():
-		BattleContacts.halt(state, unit)
+		ArmyRoute.halt(state, unit)
 		return true
 	aim(repo, state, unit, Units.record(state, unit), path[0])
 	return false

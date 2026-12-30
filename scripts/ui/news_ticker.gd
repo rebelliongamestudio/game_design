@@ -53,7 +53,7 @@ func _ready() -> void:
 	_history_panel = $History
 	_history_list = $History/Scroll/Entries
 	if session.kernel.data != null:
-		_speed = session.kernel.data.bal("news_ticker_speed")
+		_speed = LookTables.number("news_ticker_speed")
 	_log_button.toggled.connect(func(on: bool) -> void: show_history(on))
 	_clip.resized.connect(_centre_label)
 	session.news_published.connect(add_item)
@@ -101,7 +101,7 @@ func __named(said: Dictionary) -> Dictionary:
 		elif name == "regiment":
 			params[name] = session.kernel.units.label_of(String(params[name]), String(params[name]))
 		elif name == "character" and session.kernel.data.authored_person(String(params[name])) == null:
-			params[name] = Words.person_name(session.kernel.data, session.kernel.state, String(params[name]))
+			params[name] = Words.person_name(session.kernel.names, String(params[name]))
 		elif params[name] is Array:
 			params[name] = (params[name] as Array).map(func(v: Variant) -> Variant: return __named(v) if Msg.is_message(v) else v)
 	return out
@@ -109,14 +109,14 @@ func __named(said: Dictionary) -> Dictionary:
 
 ## A headline's text and date in the current language, from their messages.
 func __word_entry(entry: Dictionary) -> void:
-	entry["text"] = Words.text(session.kernel.data, session.kernel.state, entry["said"])
-	entry["date"] = Words.text(session.kernel.data, session.kernel.state, entry["on"])
+	entry["text"] = Words.text(session.kernel.names, entry["said"])
+	entry["date"] = Words.text(session.kernel.names, entry["on"])
 
 
 ## The way's words; its hint begins with the whole refusal, of which a paused strip shows only the head.
 func __word_way() -> void:
-	_give.text = Words.say(session.kernel.data, session.kernel.state, "ui.own_gold.go")
-	_give.tooltip_text = Words.say(session.kernel.data, session.kernel.state, "ui.own_gold.go_hint")
+	_give.text = Words.say(session.kernel.names, "ui.own_gold.go")
+	_give.tooltip_text = Words.say(session.kernel.names, "ui.own_gold.go_hint")
 	if _give.visible:
 		_give.tooltip_text = "%s\n%s" % [_history[0]["text"], _give.tooltip_text]
 
@@ -133,10 +133,10 @@ func _show_crawl() -> void:
 func place_on_table(on_screen: Rect2) -> void:
 	var parent := get_parent() as Control   # it may be drawn larger than it is laid out (a picture tool's)
 	var band := parent.get_global_transform().affine_inverse() * on_screen if parent != null else on_screen
-	var w := minf(WarTable.num("ui_slip_width_px", 380.0), band.size.x)
-	var h := WarTable.num("ui_slip_height_px", 32.0)
+	var w := minf(LookTables.number("ui_slip_width_px"), band.size.x)
+	var h := LookTables.number("ui_slip_height_px")
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
-	position = Vector2(band.get_center().x - w * 0.5, band.position.y + WarTable.num("ui_slip_drop_px", 6.0))
+	position = Vector2(band.get_center().x - w * 0.5, band.position.y + LookTables.number("ui_slip_drop_px"))
 	size = Vector2(maxf(w, 0.0), h)
 
 ## One headline: dated, put at the head of the crawl (the oldest falls off past
@@ -147,7 +147,7 @@ func add_item(said: Dictionary) -> void:
 		return
 	var entry := {"said": __named(said), "on": Msg.ok()}
 	if session.kernel.state != null:
-		entry["on"] = Calendar.date_of_day(NewsDate.day(session.kernel.state, session.news_day))
+		entry["on"] = Calendar.date_of_day(NewsDate.day(session.kernel.time.today(), session.news_day))
 	__word_entry(entry)
 	_items.push_front(entry)
 	while _items.size() > MAX_ITEMS:
@@ -190,7 +190,7 @@ func _fill_history() -> void:
 		child.queue_free()
 	if _history.is_empty():
 		var none := Label.new()
-		none.text = Words.say(session.kernel.data, session.kernel.state, "ui.ticker.none")
+		none.text = Words.say(session.kernel.names, "ui.ticker.none")
 		none.theme_type_variation = &"LogEmpty"
 		_history_list.add_child(none)
 		return

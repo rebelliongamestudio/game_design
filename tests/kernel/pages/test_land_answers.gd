@@ -129,6 +129,9 @@ func test_the_list_of_manors_tells_only_what_the_king_knows() -> void:
 	assert_false(row.people is int, "in words")
 	assert_eq(row.tax, "")
 	assert_eq(row.value, 0.0)
+	assert_eq([row.buildings, row.focus], [0, ""], "nor its buildings and work")
+	assert_true(all.rows.filter(func(r: LandAnswers.ManorRow) -> bool: return not r.full).all(
+		func(r: LandAnswers.ManorRow) -> bool: return r.buildings == 0 and r.focus == ""))
 
 
 func test_a_road_offer_has_its_price_and_its_gain() -> void:
@@ -172,3 +175,18 @@ func test_what_a_map_of_the_land_shows() -> void:
 	assert_eq(k.land.weather_now(province), Weather.of(k.data, k.state, province, k.state.absolute_day()))
 	assert_same(k.land.borders_drawn(), k.land.borders_drawn(), "kept until one moves")
 	assert_eq(k.land.borders_drawn().realms(), k.land.borders().realms())
+
+
+func test_what_is_being_built() -> void:
+	assert_eq(k.land.paid_walls(), [] as Array[TownWall])
+	__edit(func(s: GameState) -> void:
+		s.town_walls.append(TownWall.new("a_town", 3, 90))
+		s.manor_works.append(ManorWork.new()))
+	var walls := k.land.paid_walls()
+	assert_eq([walls.size(), walls[0].town, walls[0].days], [1, "a_town", 90])
+	walls[0].done = 50
+	assert_eq(k.state.town_walls[0].done, 0, "a copy")
+	var works := k.land.works_under_way()
+	assert_eq(works.size(), k.state.manor_works.size())
+	assert_eq(works[-1].to_dict(), k.state.manor_works[-1].to_dict())
+	assert_not_same(works[-1], k.state.manor_works[-1])

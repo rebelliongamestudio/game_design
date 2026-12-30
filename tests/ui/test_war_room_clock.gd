@@ -4,7 +4,7 @@ extends "res://tests/ui/war_room_court.gd"
 ## The clock is stopped while the WAR ROOM is open, until the orders are given and the room is left.
 func test_entering_the_room_stops_the_clock_and_nothing_starts_it_until_it_is_left() -> void:
 	var r: GameRoot = await _court()
-	var fast := int(session.kernel.data.bal("time_speed_fast"))
+	var fast := int(LookTables.number("time_speed_fast"))
 	session.clock.set_speed(fast)
 	r.bottom_bar().button("WAR ROOM").pressed.emit()
 	await wait_process_frames(2)
@@ -15,7 +15,7 @@ func test_entering_the_room_stops_the_clock_and_nothing_starts_it_until_it_is_le
 	await wait_process_frames(2)
 	assert_eq(session.clock.speed, 0, "Space does not start it in the room")
 	var bar: TopBar = r.current_screen.top_bar()
-	for speed: int in [1, fast, int(session.kernel.data.bal("time_speed_faster"))]:
+	for speed: int in [1, fast, int(LookTables.number("time_speed_faster"))]:
 		var b := bar.clock_button(speed)
 		assert_true(b.disabled, "the %d button is greyed" % speed)
 		b.pressed.emit()

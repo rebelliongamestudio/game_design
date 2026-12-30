@@ -1,14 +1,11 @@
 class_name MapEconomy
 extends RefCounted
-## What each province makes, and what a realm makes in total.
+## What each province makes.
 ##
 ## The pack records production per BURG (economy/production.csv, keyed
-## burg:good); a province's output is the sum over the burgs inside it, and a
-## realm's is the sum over the provinces it holds NOW — so a conquest moves
-## the output with the land, the same way the map's colours move. Pure
-## functions over the repository and the live state; cached where the answer
-## cannot change (the pack's burgs never move between provinces) and computed
-## fresh where it can (who holds what).
+## burg:good); a province's output is the sum over the burgs inside it. Pure
+## functions over the repository, kept on it: the pack's burgs never move
+## between provinces. What a manor makes in a month of the reign is ManorEconomy's.
 
 ## --- Manors ----------------------------------
 ## The ECONOMY view draws the land as its MANORS: the pack's Voronoi cells,
@@ -242,47 +239,3 @@ static func dominant(repo: DataRepository, province_code: String) -> Dictionary:
 			best = good
 	return {"good": best, "units": best_units,
 		"share": 0.0 if total <= 0.0 else best_units / total}
-
-## Everything a realm makes, biggest first: [{good, label, units}]. Reads
-## ownership live, so a province changing hands moves its output with it.
-static func realm_output(repo: DataRepository, state: GameState, kingdom_code: String) -> Array:
-	return output_of_provinces(repo, MapOwnership.provinces_of(repo, state, kingdom_code))
-
-## The same over any provinces — the crown's controlled ones for its own
-## column (MapManors.controlled_provinces). WITHOUT a state it is the pack's
-## town production alone; WITH one, every manor's month as ManorEconomy
-## figures it — the chief good, the buildings' produce and the
-## town's, in whole units, so the column and the manor card say one thing.
-static func output_of_provinces(repo: DataRepository, provinces: Array, state: GameState = null) -> Array:
-	var totals: Dictionary = {}
-	var per_province := province_output(repo)
-	for province: String in provinces:
-		if state == null:
-			for good: String in per_province.get(province, {}):
-				totals[good] = float(totals.get(good, 0.0)) + float(per_province[province][good])
-			continue
-		var rates := ManorEconomy.rates_of(repo, state, province)
-		var people := MapManors.people_table(repo, state, province)
-		for cell: int in MapManors.manors_of_province(repo, province, state):
-			var units: Dictionary = ManorEconomy.line_of(repo, state, cell, state.tick, rates, int(people.get(cell, 0)))["units"]
-			for good: String in units:
-				totals[good] = float(totals.get(good, 0.0)) + float(units[good])
-	var out: Array = []
-	for good: String in totals:
-		out.append({"good": good, "units": float(totals[good]),
-			"label": good_label(repo, good)})
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		if a["units"] == b["units"]:
-			return String(a["good"]) < String(b["good"])
-		return a["units"] > b["units"])
-	return out
-
-## A good's name: its mirrored label (a message), its code for one the pack's
-## goods.csv lacks.
-static func good_label(repo: DataRepository, good_code: String) -> Variant:
-	return repo.goods[good_code].named() if repo.goods.has(good_code) else good_code
-
-## The tag a good is filed under — its first, which is the one the palette
-## and the economy map colour by. "" when the good is unknown.
-static func good_tag(repo: DataRepository, good_code: String) -> String:
-	return repo.goods[good_code].first_tag() if repo.goods.has(good_code) else ""

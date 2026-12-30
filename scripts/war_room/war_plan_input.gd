@@ -135,7 +135,7 @@ func keep_on_sheet() -> void:
 		for q in _view.st.room.pieces_on(_view.laid_sheet(), _view.drawn()):
 			here.append(q.code)
 	else:
-		here.append_array(_view.state().war_plans.pieces_in(_repo, _view.sheet_rect()).keys())
+		here.append_array(_view.st.plans.paper().pieces_in(_repo, _view.sheet_rect()).keys())
 		for h in hints_on_sheet():
 			here.append(h.id)
 	var kept := sel.filter(func(i: Variant) -> bool: return i in here)
@@ -145,7 +145,7 @@ func keep_on_sheet() -> void:
 
 ## Every slot that cannot be used now, in words: {side: {key: why}} (the roll greys them).
 func whys() -> Dictionary:
-	return Words.worded(_repo, _view.state(), {"red": {"arrow": why_of("red", "arrow")}, "blue": {"arrow": why_of("blue", "arrow")}})
+	return Words.worded(_view.st.names, {"red": {"arrow": why_of("red", "arrow")}, "blue": {"arrow": why_of("blue", "arrow")}})
 
 
 ## Kind `k` on `side` (the side chosen when ""): refused (and said) when it
@@ -295,7 +295,7 @@ func _press(mb: InputEventMouseButton) -> bool:
 		return true
 	if _view.piece_under(pos) != "":
 		return false   # a crown piece: the view's click (it selects it)
-	var radius := _repo.bal("war_pick_px")
+	var radius := LookTables.number("war_pick_px")
 	var pid := _view.plan_pieces().pick(_view.camera(), _view.window_scale(), pos, radius)
 	var hint := "" if pid != "" else hint_at(pos)
 	var hit: WarPlanTool.Hit = null if pid != "" or hint != "" else WarPlanTool.hit(_repo, strokes_on_screen(), pos, chosen_id, radius)
@@ -313,7 +313,7 @@ func _press(mb: InputEventMouseButton) -> bool:
 		select("red", [hint], mb.shift_pressed)
 		return true
 	var facing := _facing_handle()
-	if facing != null and facing.at.distance_to(pos) <= _repo.bal("war_plan_facing_px"):
+	if facing != null and facing.at.distance_to(pos) <= LookTables.number("war_plan_facing_px"):
 		_drag = Carry.new(Carry.What.FACING, chosen_id, pos, pack)
 		return true
 	var unchosen := hit != null and hit.handle == WarPlanTool.Hit.LINE and hit.id != chosen_id
@@ -345,7 +345,7 @@ func _press(mb: InputEventMouseButton) -> bool:
 
 ## The scraper in hand takes its own side's marks and the pen's.
 func _scrapes(id: String) -> bool:
-	var s: WarPlans.Stroke = _view.state().war_plans.strokes.get(id)
+	var s: WarPlans.Stroke = _view.st.plans.paper().strokes.get(id)
 	return tool.side == "" or (s != null and s.colour in [tool.side, "ink"])
 
 
@@ -360,7 +360,7 @@ func _motion(mm: InputEventMouseMotion) -> bool:
 		return true
 	if _drag == null:
 		return false
-	if not _drag.moved and mm.position.distance_to(_drag.from) < _repo.bal("war_rake_min_px"):
+	if not _drag.moved and mm.position.distance_to(_drag.from) < LookTables.number("war_rake_min_px"):
 		return true
 	var starts := not _drag.moved
 	_drag.moved = true
@@ -383,7 +383,7 @@ func _motion(mm: InputEventMouseMotion) -> bool:
 
 func _release(mb: InputEventMouseButton) -> bool:
 	if tool.drawing:
-		if maxf(_click_far, mb.position.distance_to(_click_from)) < _repo.bal("war_rake_min_px"):
+		if maxf(_click_far, mb.position.distance_to(_click_from)) < LookTables.number("war_rake_min_px"):
 			tool.cancel()
 			_order = false
 			redraw_live()
@@ -403,12 +403,12 @@ func _release(mb: InputEventMouseButton) -> bool:
 			if marching.is_empty():
 				return true
 			order_drawn.emit(marching, dr.samples if not mb.shift_pressed \
-				else PackedVector2Array([dr.samples[0], dr.samples[dr.samples.size() - 1]]), _repo.bal("war_order_fit_px") / maxf(per, 0.0001))
+				else PackedVector2Array([dr.samples[0], dr.samples[dr.samples.size() - 1]]), LookTables.number("war_order_fit_px") / maxf(per, 0.0001))
 			if _view.aim.aiming:
 				tool.put_down()   # the blue arrow is laid down once its march is drawn
 				tool_changed.emit()
 		else:
-			var before: Array = _view.state().war_plans.strokes.keys()
+			var before: Array = _view.st.plans.paper().strokes.keys()
 			if dr.kind == "front" and dr.colour == "blue" and not sel.is_empty():
 				# a blue front with our regiments chosen posts them along it;
 				# fleets alone: the mark only
@@ -422,14 +422,14 @@ func _release(mb: InputEventMouseButton) -> bool:
 					drawn.emit(dr.for_host(String(id), _spot_of(String(id))))
 			else:
 				drawn.emit(dr)
-			_keep_ghost_of(_view.state().war_plans.strokes.keys().filter(
+			_keep_ghost_of(_view.st.plans.paper().strokes.keys().filter(
 				func(i: Variant) -> bool: return not i in before))
 		redraw_live()
 		return true
 	if _pending_choose != "":
 		var pend := _pending_choose
 		_pending_choose = ""
-		if mb.position.distance_to(_pending_from) < _repo.bal("war_rake_min_px"):
+		if mb.position.distance_to(_pending_from) < LookTables.number("war_rake_min_px"):
 			choose(pend)
 			_view.forget_press()
 		return false
@@ -468,7 +468,7 @@ func _click_carried(c: Carry) -> void:
 
 
 func _end_carry(c: Carry) -> void:
-	var s: WarPlans.Stroke = _view.state().war_plans.strokes.get(c.id)   # null for a piece
+	var s: WarPlans.Stroke = _view.st.plans.paper().strokes.get(c.id)   # null for a piece
 	match c.what:
 		Carry.What.PIECE:
 			piece_moved.emit(c.id, c.to_pack, c.facing)
@@ -493,7 +493,7 @@ func _end_carry(c: Carry) -> void:
 func _keep_ghost_of(ids: Array) -> void:
 	var strokes: Array[WarPlans.Stroke] = []
 	for id: Variant in ids:
-		var s: WarPlans.Stroke = _view.state().war_plans.strokes.get(String(id))
+		var s: WarPlans.Stroke = _view.st.plans.paper().strokes.get(String(id))
 		if s != null:
 			strokes.append(s.clone())
 	if strokes.is_empty():
@@ -501,13 +501,13 @@ func _keep_ghost_of(ids: Array) -> void:
 	_ghost = Ghost.new()
 	_ghost.strokes = strokes
 	_ghost.sheet = _view.sheet_key()
-	_ghost.key = WarPlanInk.cache_key(_view.state(), _ghost.sheet)
+	_ghost.key = WarPlanInk.cache_key(_view.st.plans.key(), _ghost.sheet)
 
 
 ## A click with a stick in hand: a supposed piece or an intel hint under it is
 ## chosen and selected, else the view's own pick (our piece, the selection let go).
 func _click_through(pos: Vector2, shift: bool) -> void:
-	var radius := _repo.bal("war_pick_px")
+	var radius := LookTables.number("war_pick_px")
 	var pid := "" if _view.piece_under(pos) != "" else _view.plan_pieces().pick(_view.camera(), _view.window_scale(), pos, radius)
 	var hint := "" if pid != "" or _view.piece_under(pos) != "" else hint_at(pos)
 	if pid != "":
@@ -522,16 +522,15 @@ func _click_through(pos: Vector2, shift: bool) -> void:
 ## Where a red selection's member stands (pack px), null when it is gone: a
 ## supposed piece, or an intel hint.
 func _spot_of(id: String) -> Variant:
-	var st := _view.state()
 	if id.begins_with("h") or id.begins_with("b"):
 		var h := _view.st.room.hint_of(id)
 		return h.at if h != null else null
-	var p: WarPlans.Piece = st.war_plans.pieces.get(id)
+	var p: WarPlans.Piece = _view.st.plans.paper().pieces.get(id)
 	return p.at_px(_repo) if p != null else null
 
 
 func _flip_of(id: String) -> int:
-	var s: WarPlans.Stroke = _view.state().war_plans.strokes.get(id)
+	var s: WarPlans.Stroke = _view.st.plans.paper().strokes.get(id)
 	return s.flip if s != null else 0
 
 
@@ -556,7 +555,7 @@ func _box(box: Rect2, side := "", add := false) -> void:
 	if side == "blue":
 		return
 	var theirs: Array = []
-	var supposed := _view.state().war_plans.pieces_in(_repo, _view.sheet_rect())
+	var supposed := _view.st.plans.paper().pieces_in(_repo, _view.sheet_rect())
 	for id: String in supposed:
 		var at: Variant = _view.screen_pos_of_px(supposed[id].at_px(_repo))
 		if at != null and box.has_point(at):
@@ -596,7 +595,7 @@ func hints_on_sheet() -> Array[WarRoomAnswers.Hint]:
 ## The intel hint under a screen point, "" none.
 func hint_at(at: Vector2) -> String:
 	var best := ""
-	var best_d := _repo.bal("war_intel_hint_px")
+	var best_d := LookTables.number("war_intel_hint_px")
 	for h in hints_on_sheet():
 		var p: Variant = _view.screen_pos_of_px(h.at)
 		if p != null and (p as Vector2).distance_to(at) <= best_d:
@@ -610,7 +609,7 @@ func hint_at(at: Vector2) -> String:
 func _facing_handle() -> WarPlanHud.Arrow:
 	if not chosen_id.begins_with("s"):
 		return null
-	var s: WarPlans.Stroke = _view.state().war_plans.strokes.get(chosen_id)
+	var s: WarPlans.Stroke = _view.st.plans.paper().strokes.get(chosen_id)
 	if s == null or not _repo.war_plan_kinds.has(s.kind) or not _repo.war_plan_kinds[s.kind].teeth:
 		return null
 	var laid := _on_screen(chosen_id, s, WarPlanTool.Shape.new(s.points_px(_repo)))
@@ -622,7 +621,7 @@ func _facing_handle() -> WarPlanHud.Arrow:
 		return null
 	var at := half[half.size() - 1]
 	var dir := WarPlanGeometry.right_of((at - half[half.size() - 2]).normalized()) * (-1.0 if s.flip != 0 else 1.0)
-	return WarPlanHud.Arrow.new(at + dir * _repo.bal("war_plan_facing_px") * 0.9, dir)
+	return WarPlanHud.Arrow.new(at + dir * LookTables.number("war_plan_facing_px") * 0.9, dir)
 
 
 ## A stroke's shape with handle `i` dragged to `to` (pack px): a
@@ -658,10 +657,9 @@ func px_per_mm(at: Vector2) -> float:
 ## camera left out).
 func strokes_on_screen() -> Array[WarPlanTool.Laid]:
 	var out: Array[WarPlanTool.Laid] = []
-	var st := _view.state()
-	if st == null or _view.sheet_index() < 0:
+	if _view.sheet_index() < 0:
 		return out
-	var here := st.war_plans.strokes_in(_repo, _view.sheet_rect())
+	var here := _view.st.plans.paper().strokes_in(_repo, _view.sheet_rect())
 	for id: String in here:
 		var laid := _on_screen(id, here[id], WarPlanTool.Shape.of(_repo, here[id]))
 		if laid != null:
@@ -695,7 +693,6 @@ func _add_live(ink: WarPlanInk, s: WarPlans.Stroke, shape: WarPlanTool.Shape) ->
 func redraw_live() -> void:
 	if _hud == null:
 		return
-	var st := _view.state()
 	var mm := px_per_mm(_view.sheet_rect().get_center())
 	var ink := WarPlanInk.new(_repo, mm)
 	var handles := PackedVector2Array()
@@ -712,14 +709,14 @@ func redraw_live() -> void:
 	if _ghost != null:
 		var shown := _view.plan_key_shown()
 		if shown == _ghost.key or _view.sheet_key() != _ghost.sheet \
-				or (st != null and shown == WarPlanInk.cache_key(st, _view.sheet_key())):   # the plans moved on: the layer is current
+				or shown == WarPlanInk.cache_key(_view.st.plans.key(), _view.sheet_key()):   # the plans moved on: the layer is current
 			_ghost = null
 		else:
 			for s in _ghost.strokes:
 				_add_live(ink, s, WarPlanTool.Shape.of(_repo, s))
 	var carry := _drag as Carry
-	if carry != null and carry.moved and carry.has_ink() and st != null:
-		var s: WarPlans.Stroke = st.war_plans.strokes.get(carry.id)
+	if carry != null and carry.moved and carry.has_ink():
+		var s: WarPlans.Stroke = _view.st.plans.paper().strokes.get(carry.id)
 		if s != null:
 			var shape: WarPlanTool.Shape
 			if carry.what == Carry.What.HANDLE:
@@ -729,8 +726,8 @@ func redraw_live() -> void:
 				for i in shape.pts.size():
 					shape.pts[i] += carry.offset()
 			_add_live(ink, s, shape)
-	if chosen_id.begins_with("s") and st != null:
-		var s: WarPlans.Stroke = st.war_plans.strokes.get(chosen_id)
+	if chosen_id.begins_with("s"):
+		var s: WarPlans.Stroke = _view.st.plans.paper().strokes.get(chosen_id)
 		var laid := _on_screen(chosen_id, s, WarPlanTool.Shape.of(_repo, s)) if s != null else null
 		if laid != null:
 			handles = laid.handles(_repo)
@@ -756,7 +753,7 @@ func redraw_live() -> void:
 		if starts_at_town and not runs.is_empty():
 			# it leaves the town's ring — or the plinth of a piece standing there: never drawn over a piece
 			var road: PackedVector2Array = runs[0]
-			var off := _repo.bal("war_pick_px") * 0.85 if _view.piece_under(road[0]) != "" else _repo.bal("war_supply_lit_px")
+			var off := LookTables.number("war_pick_px") * 0.85 if _view.piece_under(road[0]) != "" else LookTables.number("war_supply_lit_px")
 			road = WarPlanGeometry.cut(road, off, WarPlanGeometry.length(road))
 			if road.size() >= 2:
 				runs[0] = road
@@ -767,11 +764,11 @@ func redraw_live() -> void:
 	if ink.is_empty() and handles.is_empty() and facing == null and runs.is_empty():
 		_hud.clear_live()
 		return
-	var hr := _repo.bal("war_plan_handle_px")
-	_hud.show_live(ink, look, handles, LookTables.all().war_palette["chalk"], hr, facing, _repo.bal("war_plan_facing_px"))
-	_hud.show_road(runs, LookTables.all().war_palette["supply_route"], _repo.bal("war_supply_route_px"), _repo.bal("war_supply_route_dash_px"),
-			exit_mark, int(_repo.bal("war_supply_exit_font_px")), int(_repo.bal("war_supply_exit_halo_px")),
-			_repo.bal("war_supply_exit_halo_alpha"))
+	var hr := LookTables.number("war_plan_handle_px")
+	_hud.show_live(ink, look, handles, LookTables.all().war_palette["chalk"], hr, facing, LookTables.number("war_plan_facing_px"))
+	_hud.show_road(runs, LookTables.all().war_palette["supply_route"], LookTables.number("war_supply_route_px"), LookTables.number("war_supply_route_dash_px"),
+			exit_mark, int(LookTables.number("war_supply_exit_font_px")), int(LookTables.number("war_supply_exit_halo_px")),
+			LookTables.number("war_supply_exit_halo_alpha"))
 
 
 ## Where the supply road leaves the sheet toward its town: the first run's
@@ -785,7 +782,7 @@ func _exit_mark(town: String, town_px: Vector2, first: PackedVector2Array) -> Wa
 	var d := first[0] - first[1]
 	if d.length() < 0.001:
 		return null   # a zero-length first segment has no direction
-	return WarPlanHud.Arrow.new(first[0], d.normalized(), Words.say(_repo, null, "ui.war.supply_from", {"name": name, "sheet": sheet_id}))
+	return WarPlanHud.Arrow.new(first[0], d.normalized(), Words.say(_view.st.names, "ui.war.supply_from", {"name": name, "sheet": sheet_id}))
 
 
 ## The march pending on the confirm (the view's `aim.group`, set by the order
@@ -804,4 +801,4 @@ func _pending_order(ink: WarPlanInk) -> void:
 		var wps: Array = Array(_view.aim.waypoints) if code == _view.aim.code else Array(group[code])
 		lines.append(WarOrderArrows.screen_line(_repo, _view, code, _view.position_of(code), wps, _view.aim.dest))
 	# the crayon starts at the plinth's edge: a mark on the sheet never lies on a standing piece
-	ink.add_march(lines, "blue", _repo.bal("war_pick_px") * 0.85)
+	ink.add_march(lines, "blue", LookTables.number("war_pick_px") * 0.85)

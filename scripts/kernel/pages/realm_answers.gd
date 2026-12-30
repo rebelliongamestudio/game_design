@@ -73,6 +73,11 @@ func is_at_court(who: String) -> bool:
 	return FactionSystem.at_kings_court(_repo, _state(), who)
 
 
+## Whether `faction` has ever been founded, over or not.
+func has_faction(faction: String) -> bool:
+	return _state().factions.has(faction)
+
+
 ## Who leads `faction`, a character's id.
 func faction_leader(faction: String) -> String:
 	return FactionSystem.leader_of(_repo, _state(), faction)

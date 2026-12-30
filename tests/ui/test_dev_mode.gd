@@ -71,12 +71,12 @@ func test_a_storys_column_has_the_truth_in_it_only_then() -> void:
 	assert_eq(Chronicle.stories(data, s).filter(func(one: Chronicle.Story) -> bool: return one.arc == PARTY).size(), 0)
 	DevMode.on = true
 	var story: Chronicle.Story = Chronicle.stories(data, s).filter(func(one: Chronicle.Story) -> bool: return one.arc == PARTY)[0]
-	column.fill(data, s, story)
+	column.fill(session.kernel.names, story)
 	assert_string_contains(__words_in(column), "Not opened yet")
 	assert_string_contains(__words_in(column), "Open Obstruction")
 	assert_false((column.get_node("%Since") as Label).visible)
 	story.truth.clear()
-	column.fill(data, s, story)
+	column.fill(session.kernel.names, story)
 	assert_false((column.get_node("%Truth") as Label).visible)
 
 

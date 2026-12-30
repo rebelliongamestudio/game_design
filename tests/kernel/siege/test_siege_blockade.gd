@@ -273,9 +273,9 @@ func test_a_starving_town_yields_under_quarter() -> void:
 		Regiment.edit_of(s, c).morale = 10
 	Siege.edit_of(s, f["id"]).set_stores(0)
 	var events := HostSieges.settle_day(repo, s)
-	var taken := events.filter(func(e: Dictionary) -> bool: return String(e.get("kind", "")) == "siege_ours_taken")
+	var taken := events.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_taken")
 	assert_eq(taken.size(), 1, "the town is handed over")
-	assert_eq(int(taken[0].get("yielded", 0)), 1, "by hunger")
+	assert_eq(taken[0].yielded, 1, "by hunger")
 	assert_eq(s.occupations[town].occupier, repo.resolve_realm("player_realm"))
 	var held := 0
 	for batch: PrisonerBatch in s.prisoner_batches:

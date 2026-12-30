@@ -428,3 +428,19 @@ static func stands_halted(repo: DataRepository, state: GameState, code: String, 
 		return MarchClearance.first_entry(here, [to],
 			[be.at()], [radius]) != null
 	return MapCoords.within_m(here, Vector2i(aim[0], aim[1]), reach)
+
+
+## Halt a regiment where it stands: a column in a battle does not march. With
+## `toward` (whole metres) a unit that faces nowhere yet turns to it (a halt
+## in front of the enemy already faces it, and a held front keeps its own).
+static func halt(state: GameState, code: String, toward := Vector2i(-1, -1)) -> void:
+	var e := Units.record(state, code)
+	if e == null:
+		return
+	e = Regiment.edit_of(state, code)
+	e.order = ArmySystem.ORDER_GARRISON
+	e.dest_x_m = e.x_m
+	e.dest_y_m = e.y_m
+	drop_hold(e)   # caught on the road: no front
+	if toward != Vector2i(-1, -1) and e.facing_deg < 0:
+		e.facing_deg = MapCoords.facing_deg(Vector2(toward - e.at()))

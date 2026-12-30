@@ -17,10 +17,11 @@ static func build_wall_map(node: MeshInstance3D, repo: DataRepository, relief: I
 	if quad == null:
 		return
 	var mat := node.material_override.duplicate() as StandardMaterial3D
-	var px := int(repo.bal("war_wall_map_px"))
+	var px := int(LookTables.number("war_wall_map_px"))
 	var aspect := quad.size.x / maxf(quad.size.y, 0.001)
+	var world := WarIndexChart.world_of(repo)
 	pictures.paint(mat, repo, [&"wall", px, aspect],
-		func() -> Image: return WarIndexChart.wall_image(repo, relief, px, aspect))
+		func() -> Image: return WarIndexChart.wall_image(repo, relief, world, px, aspect))
 	node.material_override = mat
 
 
@@ -30,21 +31,21 @@ static func build_wall_map(node: MeshInstance3D, repo: DataRepository, relief: I
 static func build_chart(chart: MeshInstance3D, repo: DataRepository, font: Font, relief: Image, pictures: WarPictures) -> void:
 	var w := float(repo.map_info.get("width", "1"))
 	var h := float(repo.map_info.get("height", "1"))
-	var size := Vector2(repo.bal("war_chart_w_m"), repo.bal("war_chart_w_m") * h / w)   # the MAP's size on the chart
-	var pad := repo.bal("war_chart_margin_m")   # the parchment margin the letters are printed on
+	var size := Vector2(LookTables.number("war_chart_w_m"), LookTables.number("war_chart_w_m") * h / w)   # the MAP's size on the chart
+	var pad := LookTables.number("war_chart_margin_m")   # the parchment margin the letters are printed on
 	var quad := chart.mesh.duplicate() as QuadMesh
 	quad.size = size + Vector2(pad, pad) * 2.0
 	chart.set_meta("margin_m", pad)
 	chart.mesh = quad
-	var tilt := deg_to_rad(repo.bal("war_chart_tilt_deg"))
+	var tilt := deg_to_rad(LookTables.number("war_chart_tilt_deg"))
 	var half := quad.size.y * 0.5
 	# the chart leans on a reading stand, pivoting about its NEAR
 	# (camera-side) edge, which stays on the oak at war_chart_z_m; the far edge rises up the lean
-	chart.position = Vector3(0.0, repo.bal("war_chart_y_m") + sin(tilt) * half, repo.bal("war_chart_z_m") - cos(tilt) * half)
-	chart.rotation_degrees = Vector3(-(90.0 - repo.bal("war_chart_tilt_deg")), 0.0, 0.0)
-	chart.set_meta("foot_y_m", repo.bal("war_chart_y_m"))   # the oak the tray's markers stand on
+	chart.position = Vector3(0.0, LookTables.number("war_chart_y_m") + sin(tilt) * half, LookTables.number("war_chart_z_m") - cos(tilt) * half)
+	chart.rotation_degrees = Vector3(-(90.0 - LookTables.number("war_chart_tilt_deg")), 0.0, 0.0)
+	chart.set_meta("foot_y_m", LookTables.number("war_chart_y_m"))   # the oak the tray's markers stand on
 	var mat := chart.material_override.duplicate() as StandardMaterial3D
-	var px := int(repo.bal("war_chart_px"))
+	var px := int(LookTables.number("war_chart_px"))
 	var margin_px := int(round(pad / size.x * px))
 	var ruling := WarIndexChart.ruling_of(repo)
 	pictures.paint(mat, repo, [&"chart", px, margin_px],
@@ -55,13 +56,13 @@ static func build_chart(chart: MeshInstance3D, repo: DataRepository, font: Font,
 		n.queue_free()
 	var deg := repo.bal("war_sheet_deg")
 	var g := MapCoords.grid_size(repo, deg)
-	var lift := repo.bal("war_chart_numeral_lift_m")
-	var margin := repo.bal("war_chart_axis_margin_m")
-	var font_px := int(repo.bal("war_chart_numeral_font_px"))
-	var pixel_m := repo.bal("war_chart_numeral_pixel_m")
+	var lift := LookTables.number("war_chart_numeral_lift_m")
+	var margin := LookTables.number("war_chart_axis_margin_m")
+	var font_px := int(LookTables.number("war_chart_numeral_font_px"))
+	var pixel_m := LookTables.number("war_chart_numeral_pixel_m")
 	# a letter every war_chart_label_every columns and rows (the 10° series is
 	# 36 x 18: every cell lettered crowds the chart's edges)
-	var every := maxi(1, int(repo.bal("war_chart_label_every")))
+	var every := maxi(1, int(LookTables.number("war_chart_label_every")))
 	for col in range(0, g.x, every):
 		var cx := (minf(MapCoords.cell_rect(repo, Vector2i(col, 0), deg).get_center().x, w) / w - 0.5) * size.x
 		var letters := MapCoords.column_letters(col)
@@ -149,10 +150,10 @@ static func lay_arrows(parent: Node3D, repo: DataRepository, tray: WarTray, lead
 	for n in parent.get_children():
 		parent.remove_child(n)
 		n.queue_free()
-	var gap := repo.bal("war_arrow_gap_m")
-	var y := repo.bal("war_arrow_y_m")
+	var gap := LookTables.number("war_arrow_gap_m")
+	var y := LookTables.number("war_arrow_y_m")
 	# the north arrow keeps its own gap: beyond the north edge stands the leaning index chart and its column letters
-	var places := {"n": Vector3(0.0, y, -depth * 0.5 - repo.bal("war_arrow_gap_n_m")), "s": Vector3(0.0, y, depth * 0.5 + gap),
+	var places := {"n": Vector3(0.0, y, -depth * 0.5 - LookTables.number("war_arrow_gap_n_m")), "s": Vector3(0.0, y, depth * 0.5 + gap),
 		"e": Vector3(table_w * 0.5 + gap, y, 0.0), "w": Vector3(-table_w * 0.5 - gap, y, 0.0)}
 	var near := WarSheets.neighbours(repo, lead)
 	for side: String in near:
@@ -161,7 +162,7 @@ static func lay_arrows(parent: Node3D, repo: DataRepository, tray: WarTray, lead
 		if moved.is_empty():
 			continue
 		var a := _label("%s %s" % [SIDES[side], WarSheets.union(repo, moved)["id"]], font, LookTables.all().war_palette["ink"],
-			places[side], int(repo.bal("war_arrow_font_px")), repo.bal("war_arrow_pixel_m"), true)
+			places[side], int(LookTables.number("war_arrow_font_px")), LookTables.number("war_arrow_pixel_m"), true)
 		a.set_meta("sheet", to)
 		parent.add_child(a)
 

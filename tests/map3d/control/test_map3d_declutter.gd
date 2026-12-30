@@ -244,7 +244,7 @@ func test_with_nowhere_allowed_no_box_is_lost() -> void:
 func test_counters_keep_the_gap_between_them() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 42)
-	var gap := repo.bal("map_army_stack_gap_px")
+	var gap := LookTables.number("map_army_stack_gap_px")
 	var rim := ArmyCounters.outline_px(repo)
 	assert_gte(gap, 8.0, "the gap reads as a gap")
 	var points: Array[ArmyCounters.Point] = []

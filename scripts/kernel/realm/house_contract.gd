@@ -188,24 +188,6 @@ const AID_OCCASIONS := ["knight", "ransom", "marriage", "other"]
 static func aid_occasion_word(occasion: String) -> Dictionary:
 	return Msg.make("aid.occasion." + occasion)
 
-## Why the crown may not ask an aid for `occasion` now, or Msg.ok(): not an
-## occasion; a custom one asked already this reign; the knighting before
-## aid_knight_from_tick; ransom and marriage, which the game has no event for yet;
-## one outside custom within aid_rest_months of the last.
-static func aid_refusal(repo: DataRepository, state: GameState, occasion: String) -> Dictionary:
-	if not occasion in AID_OCCASIONS:
-		return Msg.make("order.refused.bad_occasion", {"occasion": occasion})
-	if occasion in state.aids_asked:
-		return Msg.make("order.refused.aid_asked", {"occasion": aid_occasion_word(occasion)})
-	if occasion == "ransom" or occasion == "marriage" \
-			or (occasion == "knight" and state.tick < int(repo.bal("aid_knight_from_tick"))):
-		return Msg.make("order.refused.aid_not_yet", {"occasion": aid_occasion_word(occasion)})
-	if occasion == "other" and not state.aids_outside.is_empty():
-		var free := state.aids_outside[-1] + int(repo.bal("aid_rest_months"))
-		if state.tick < free:
-			return Msg.make("order.refused.aid_too_soon", {"date": Calendar.date(free, 1)})
-	return Msg.ok()
-
 ## What an aid outside custom costs every house's memory if it is asked now: aid_memory_outside,
 ## doubled for each aid before it in an unbroken row, each within aid_repeat_months of the next; never
 ## past -100.
@@ -219,36 +201,6 @@ static func aid_price(repo: DataRepository, state: GameState) -> int:
 		next = state.aids_outside[i]
 	return points
 
-## Each house pays aid_permille of its year's tax (Calendar.TICKS_PER_YEAR
-## months of the tax CrownLoans reads), floored, as far as its purse goes, into
-## the treasury: one ledger line and one "aid" log line per house. A house gives
-## what the ledger's line put into the treasury, so what the chest cannot take
-## stays in its purse. A custom occasion is recorded in aids_asked; "other"
-## costs every house aid_price and is recorded in aids_outside. Returns the gold.
-@warning_ignore("integer_division")  # whole gold, floored once
-static func ask_aid(repo: DataRepository, state: GameState, occasion: String) -> int:
-	ensure(repo, state)
-	var total := 0
-	var price := aid_price(repo, state)
-	for family: String in houses(repo, state):
-		var why := Msg.make("world.reason.aid", {"house": family, "occasion": aid_occasion_word(occasion)})
-		var year := RealmEconomy.tax_of_house(repo, state, family) * Calendar.TICKS_PER_YEAR
-		var due := mini(year * int(repo.bal("aid_permille")) / 1000, purse_of(state, family))
-		if due > 0:
-			var line := WorldLedger.apply(repo, state, "metrics.treasury", float(due), why, "aid:" + family, true)
-			var gold := pay_out(repo, state, family, int(line.delta))
-			if gold > 0:
-				log_line(repo, state, family, HouseBook.AID, -gold, why)
-			total += gold
-		if occasion == "other":
-			remember(repo, state, family, price,
-				Msg.make("house.reason.aid_outside", {"occasion": aid_occasion_word(occasion)}))
-	if occasion == "other":
-		state.aids_outside.append(state.tick)
-	else:
-		state.aids_asked.append(occasion)
-	return total
-
 ## The house of the realm that `text` names, ignoring case, spaces and a
 ## leading "House "; "" when none (the crown's own house is none).
 static func find(repo: DataRepository, state: GameState, text: String) -> String:
@@ -257,19 +209,6 @@ static func find(repo: DataRepository, state: GameState, text: String) -> String
 		if family.to_lower() == want:
 			return family
 	return ""
-
-## The king presses a house: it hands over what its purse holds of its unpaid
-## dues; the rest stays owed. Its memory falls by house_memory_press. Returns
-## the gold taken.
-static func press(repo: DataRepository, state: GameState, family: String) -> int:
-	ensure(repo, state)
-	var book := HouseBook.edit_of(state, family)
-	var gold := mini(book.unpaid, book.purse)
-	book.purse -= gold
-	book.unpaid -= gold
-	remember(repo, state, family, int(repo.bal("house_memory_press")),
-		Msg.make("house.reason.pressed", {"gold": gold}))
-	return gold
 
 ## The king forgives a house its unpaid dues: they are struck out and its
 ## memory rises by forgive_worth. Returns the gold struck out.

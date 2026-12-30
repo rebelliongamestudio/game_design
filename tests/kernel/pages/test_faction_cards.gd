@@ -39,23 +39,23 @@ func __rows(code: String) -> Array:
 	var out: Array = []
 	for f in FactionCards.card(data, s, PARTY).facts:
 		if f.code == code:
-			out.append(Words.text(data, s, f.text))
+			out.append(Words.text(NameAnswers.of(data, s), f.text))
 	return out
 
 
 ## Its log, newest first, in words.
 func __log() -> Array:
 	return FactionCards.card(data, s, PARTY).facts.filter(func(f: FactCard.Fact) -> bool: return f.code == "").map(
-		func(f: FactCard.Fact) -> String: return Words.text(data, s, f.label))
+		func(f: FactCard.Fact) -> String: return Words.text(NameAnswers.of(data, s), f.label))
 
 
 func __all_words() -> String:
 	var card := FactionCards.card(data, s, PARTY)
 	var said: Array = __log()
 	for f in card.facts:
-		said.append(Words.text(data, s, f.text))
+		said.append(Words.text(NameAnswers.of(data, s), f.text))
 	for offer in card.actions:
-		said.append(Words.text(data, s, offer.label))
+		said.append(Words.text(NameAnswers.of(data, s), offer.label))
 	return "\n".join(said)
 
 
@@ -89,7 +89,7 @@ func test_each_member_the_king_sees_with_what_moves_him() -> void:
 	assert_string_contains(rows[2], "Lord Edgar")
 	assert_string_contains(rows[1], "determined")
 	assert_string_contains(rows[2], "could be won back")
-	assert_string_contains(rows[2], Words.say(data, s, "card.signed", {"figure_signed": int(s.characters[EDGAR].opinion)}))
+	assert_string_contains(rows[2], Words.say(NameAnswers.of(data, s), "card.signed", {"figure_signed": int(s.characters[EDGAR].opinion)}))
 	s.characters[EDGAR].opinion = -60
 	assert_string_contains(__rows("faction_member")[2], "going further each month")
 	s.characters[EDGAR].opinion = 60
@@ -223,9 +223,9 @@ func test_what_the_minister_says_names_the_faction_and_the_price() -> void:
 	report.concerns = ConcernScanner.scan(s, data)
 	report.suggestions = SuggestionGenerator.new(data, ActionSystem.new(data)).generate(s, report.concerns)
 	var said := ""
-	for beat in ConversationBeats.build(report, s, data, SuiteData.court(data, s)):
+	for beat in ConversationBeats.build(report, SuiteData.kernel(data, s)):
 		if beat.portrait_id == s.council["chancellor"]:
-			said = " ".join(Words.each(data, s, (beat as ConversationBeats.OfMinister).text))
+			said = " ".join(Words.each(NameAnswers.of(data, s), (beat as ConversationBeats.OfMinister).text))
 	assert_string_contains(said, "the Duke's party")
 	assert_string_contains(said, "Lord Edgar")
 	var whole := FactionOrders.price_of(data, s, PARTY, EDGAR) + int(OrderCost.gold_of(data, FactionOrders.SPLIT))

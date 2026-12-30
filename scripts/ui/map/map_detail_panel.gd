@@ -238,8 +238,7 @@ func __read_again() -> void:
 ## A figure that changes with anything the card says: every field of it, where the people it names
 ## are (a page says that beside their names), and DEV MODE.
 func __said(card: Variant) -> int:
-	return [__values(card), DevMode.on,
-		session.kernel.state.characters.values().map(func(who: Character) -> Array: return who.flags)].hash()
+	return [__values(card), DevMode.on, session.kernel.people.fates_key()].hash()
 
 
 ## `value` with every object in it as the list of its fields, so that two cards that say the same are equal.
@@ -255,6 +254,12 @@ static func __values(value: Variant) -> Variant:
 func follow(map: Map3DView) -> void:
 	map.object_selected.connect(show_target)
 	map.object_selected.connect(__sound_of)
+	map.stack_opened.connect(__sound_of_stack)
+
+
+## A stack that opens is heard as its men are: the click chose none of them.
+func __sound_of_stack() -> void:
+	InterfaceSounds.play(self, "unit")
 
 
 ## What a click on the map is heard as: men, a person, or the card of a place.
@@ -324,10 +329,10 @@ func __draw_lines(card: LineCard) -> void:
 	_line_card = card
 	_clear()
 	_shield.visible = false
-	_title.text = Words.text(session.kernel.data, session.kernel.state, card.title)
+	_title.text = Words.text(session.kernel.names, card.title)
 	_subtitle.visible = false
 	for line in card.lines:
-		_lines.add_child(card_line(Words.text(session.kernel.data, session.kernel.state, line), &"CardText"))
+		_lines.add_child(card_line(Words.text(session.kernel.names, line), &"CardText"))
 	_set_ask("")
 	_open_panel()
 
@@ -401,7 +406,7 @@ func page_link(code: String, text: String, page: MapTarget, tip := "") -> Button
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.clip_text = true
 	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	b.tooltip_text = Words.say(session.kernel.data, session.kernel.state, PAGE_LINKS[page.kind][1],
+	b.tooltip_text = Words.say(session.kernel.names, PAGE_LINKS[page.kind][1],
 		{"what": tip if tip != "" else text})
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -460,7 +465,7 @@ func __draw_facts(card: FactCard) -> void:
 	elif land != null:
 		# The estimates above stand in for the hint once there is something
 		# to report; only a card with nothing at all still says so.
-		_hint.text = Words.say(session.kernel.data, session.kernel.state, "ui.map.card.little_known")
+		_hint.text = Words.say(session.kernel.names, "ui.map.card.little_known")
 		_hint.visible = land.estimates.is_empty()
 	_fill_orders(card)
 	__show_siege_way(card)
@@ -470,21 +475,20 @@ func __draw_facts(card: FactCard) -> void:
 ## under the card's facts, not among its orders, so that nobody has to scroll to find it.
 func __show_siege_way(card: FactCard) -> void:
 	__siege_town = session.kernel.sieges.town_on_card(card.kind, card.code)
-	__siege.text = Words.say(session.kernel.data, session.kernel.state, "ui.siege.open")
+	__siege.text = Words.say(session.kernel.names, "ui.siege.open")
 	__siege.visible = __siege_town != ""
 
 
 ## The card's shield, name and place.
 func __show_head(card: FactCard) -> void:
 	var data := session.kernel.data
-	var state := session.kernel.state
 	_shield.visible = true
 	_shield.set_arms(MapPalette.color_of(data, card.kingdom_code), card.initial)
 	# a regiment, and the courier riding with its orders, fly the kingdom's arms
 	_shield.set_texture(HouseArms.texture_of_kingdom(data, card.kingdom_code) if card.kind in ["army", "courier", "realm"]
 		else HouseArms.texture_of_house(data, session.kernel.land, card.house))
-	_title.text = Words.text(data, state, card.title)
-	_subtitle.text = Words.text(data, state, card.subtitle)
+	_title.text = Words.text(session.kernel.names, card.title)
+	_subtitle.text = Words.text(session.kernel.names, card.subtitle)
 	_subtitle.visible = _subtitle.text != ""
 
 
@@ -504,7 +508,7 @@ func __show_stats(card: FactCard.Manor) -> void:
 func __add_host_button() -> void:
 	var host := Button.new()
 	host.name = "TheHost"
-	host.text = Words.say(session.kernel.data, session.kernel.state, "ui.map.card.the_host")
+	host.text = Words.say(session.kernel.names, "ui.map.card.the_host")
 	host.focus_mode = Control.FOCUS_NONE
 	host.theme_type_variation = &"CardCommandSmall"
 	host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -516,12 +520,12 @@ func __add_host_button() -> void:
 ## The manor card's features, goods and purses in their own boxes below its rows.
 func _fill_boxes(card: FactCard.Land) -> void:
 	if not card.features.is_empty():
-		_features.add_child(card_line(Words.say(session.kernel.data, session.kernel.state, "card.field.features"), &"CardLabel"))
+		_features.add_child(card_line(Words.say(session.kernel.names, "card.field.features"), &"CardLabel"))
 		for key in card.features:
 			_features.add_child(ResourceIcon.create(key))
 	if not card.production.is_empty():
-		_production.add_child(card_line(Words.say(session.kernel.data, session.kernel.state, "card.field.production"), &"CardLabel"))
-		for i in mini(card.production.size(), int(session.kernel.data.bal("province_card_max_goods"))):
+		_production.add_child(card_line(Words.say(session.kernel.names, "card.field.production"), &"CardLabel"))
+		for i in mini(card.production.size(), int(LookTables.number("province_card_max_goods"))):
 			var p := card.production[i]
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 8)
@@ -536,7 +540,7 @@ func _fill_boxes(card: FactCard.Land) -> void:
 		cell.add_theme_constant_override("separation", 6)
 		cell.add_child(ResourceIcon.create(String(sum[0])))
 		var text := card_line("%s %s" % [
-			Words.icon_label(session.kernel.data, String(sum[0]), sum[1]),
+			Words.icon_label(session.kernel.names, String(sum[0]), sum[1]),
 			UiPalette.format_int(roundi(float(sum[2])))])
 		text.autowrap_mode = TextServer.AUTOWRAP_OFF
 		cell.add_child(text)
@@ -545,18 +549,21 @@ func _fill_boxes(card: FactCard.Land) -> void:
 
 ## A good a place makes and how much of it.
 func __good_line(good: FactCard.Good) -> Label:
-	return card_line("%s %s" % [Words.text(session.kernel.data, session.kernel.state, good.label), _num(good.units)])
+	return card_line("%s %s" % [Words.text(session.kernel.names, good.label), _num(good.units)])
 
 
-## A town's or province's features (named), goods (drawn by __goods_box) and purses as
+## A province's towns, a town's or province's features (named), goods (drawn by __goods_box) and purses as
 ## facts, for the rows of fact_card_sections.csv that name them.
 func __trade_facts(card: FactCard.Land) -> Array[FactCard.Fact]:
 	var out: Array[FactCard.Fact] = []
+	if card.kind == "province":
+		var named := card.towns.slice(0, int(LookTables.number("province_card_max_towns")))
+		out.append(FactCard.Fact.new("towns", "%d%s" % [card.towns.size(), (": " + ", ".join(named)) if not named.is_empty() else ""]))
 	if not card.features.is_empty():
 		# named, not bare glyphs (never make the player hover)
 		var names: Array[String] = []
 		for key in card.features:
-			names.append(Words.icon_label(session.kernel.data, key, key))
+			names.append(Words.icon_label(session.kernel.names, key, key))
 		out.append(FactCard.Fact.new("features", Msg.make("words.items", {"items": names})))
 	if not card.production.is_empty():
 		out.append(FactCard.Fact.new("production", ""))
@@ -569,7 +576,7 @@ func __trade_facts(card: FactCard.Land) -> Array[FactCard.Fact]:
 func __goods_box(card: FactCard.Land) -> VBoxContainer:
 	var goods := VBoxContainer.new()
 	goods.add_theme_constant_override("separation", 2)
-	for i in mini(card.production.size(), int(session.kernel.data.bal("province_card_max_goods"))):
+	for i in mini(card.production.size(), int(LookTables.number("province_card_max_goods"))):
 		var p := card.production[i]
 		var row := HBoxContainer.new()
 		row.name = "Good_" + p.good
@@ -590,7 +597,6 @@ func _fill_orders(card: FactCard) -> void:
 	# are one dropdown, not a button apiece.
 	var builds: Array[OrderOffer] = []
 	var data := session.kernel.data
-	var state := session.kernel.state
 	for offer in card.actions:
 		var code := offer.request.action_code
 		if code == "MANOR_BUILD" and card is FactCard.Manor:
@@ -601,18 +607,18 @@ func _fill_orders(card: FactCard) -> void:
 		var p := offer.request.params
 		button.name = code + "_" + str(p.get("building", p.get("focus",
 			p.get("occasion", p.get("loan", p.get("character", p.get("terms", p.get("project", ""))))))))
-		button.text = Words.text(data, state, offer.short)
+		button.text = Words.text(session.kernel.names, offer.short)
 		button.focus_mode = Control.FOCUS_NONE
 		button.theme_type_variation = &"CardCommandSmall"
 		button.disabled = not offer.allowed()
-		button.tooltip_text = Words.text(data, state, offer.error)
+		button.tooltip_text = Words.text(session.kernel.names, offer.error)
 		if offer.short != offer.label and offer.allowed():
 			# The full label ("BUY — 1,234 gold from the crown's
 			# treasury") runs past two lines of the fixed 240 px column:
 			# a short button, the whole line as
 			# its tooltip when it is not disabled — the BUILD button's
 			# own pattern (CardSlots.add_menu).
-			button.tooltip_text = Words.text(data, state, offer.label)
+			button.tooltip_text = Words.text(session.kernel.names, offer.label)
 		button.text = UiPalette.command_label(button.text)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		# The column's width is fixed (CLAUDE.md invariant 10): a long
@@ -621,12 +627,12 @@ func _fill_orders(card: FactCard) -> void:
 		button.pressed.connect(func() -> void: __press(offer))
 		_actions.add_child(button)
 		if offer.allowed() and not offer.hint.is_empty():
-			button.tooltip_text = Words.text(data, state, offer.hint)
+			button.tooltip_text = Words.text(session.kernel.names, offer.hint)
 		if __is_asked(offer.request) and offer.allowed():
-			button.text = Words.say(data, state, "ui.dossier.press_again", {"order": button.text})
+			button.text = Words.say(session.kernel.names, "ui.dossier.press_again", {"order": button.text})
 			_actions.add_child(__price_note(offer))
 		if not offer.changes.is_empty():
-			button.text += "\n" + Words.text(data, state, offer.changes)
+			button.text += "\n" + Words.text(session.kernel.names, offer.changes)
 		# Foreign land's facts read "—", and the way to learn them stands
 		# close by: the spy is its first order.
 		if card is FactCard.Land and (card as FactCard.Land).known == "basic" and code == "SPY_SEND" \
@@ -635,7 +641,7 @@ func _fill_orders(card: FactCard) -> void:
 	if not builds.is_empty():
 		card_slots.add_menu(builds, _build)
 	__offer_own_gold(card)
-	_set_ask(Words.text(data, state, card.ask))
+	_set_ask(Words.text(session.kernel.names, card.ask))
 	_open_panel()
 
 
@@ -647,8 +653,8 @@ func __offer_own_gold(card: FactCard) -> void:
 		return
 	var way := Button.new()
 	way.name = "GiveOwnGold"
-	way.text = UiPalette.command_label(Words.say(session.kernel.data, session.kernel.state, "ui.own_gold.go"))
-	way.tooltip_text = Words.say(session.kernel.data, session.kernel.state, "ui.own_gold.go_hint")
+	way.text = UiPalette.command_label(Words.say(session.kernel.names, "ui.own_gold.go"))
+	way.tooltip_text = Words.say(session.kernel.names, "ui.own_gold.go_hint")
 	way.focus_mode = Control.FOCUS_NONE
 	way.theme_type_variation = &"CardCommandSmall"
 	way.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -670,7 +676,6 @@ func __offer_own_gold(card: FactCard) -> void:
 ## which takes the rest of the fixed column and wraps.
 func _fill_fields(card: FactCard, facts: Array) -> void:
 	var data := session.kernel.data
-	var state := session.kernel.state
 	var estimates: Array[FactCard.Estimate] = []
 	if card is FactCard.Land:
 		estimates = (card as FactCard.Land).estimates
@@ -689,7 +694,7 @@ func _fill_fields(card: FactCard, facts: Array) -> void:
 					placed[f] = true
 		if sec.section == "intel":
 			if not estimates.is_empty() or not mine.is_empty():
-				_section_head(sec.section, Words.text(data, state, sec.named()))
+				_section_head(sec.section, Words.text(session.kernel.names, sec.named()))
 				for f in mine:
 					_fields.add_child(_fact_row(f, card))
 				__fill_estimates(estimates)
@@ -700,24 +705,24 @@ func _fill_fields(card: FactCard, facts: Array) -> void:
 		if sec.list == FactCardSection.AT_THE_FOOT:
 			foot[sec] = mine
 			continue
-		var head := _section_head(sec.section, Words.text(data, state, sec.named()))
+		var head := _section_head(sec.section, Words.text(session.kernel.names, sec.named()))
 		if sec.list == FactCardSection.SENTENCES:   # one a row, the whole of it across the column
 			for f in mine:
 				if f.leads_to != null:
-					_fields.add_child(page_link(f.leads_to.code, Words.text(data, state, f.text), f.leads_to))
+					_fields.add_child(page_link(f.leads_to.code, Words.text(session.kernel.names, f.text), f.leads_to))
 					continue
-				var told := card_line(Words.text(data, state, f.text))
+				var told := card_line(Words.text(session.kernel.names, f.text))
 				told.name = "Item_%d" % _fields.get_child_count()
 				_fields.add_child(told)
 			continue
 		if sec.list == FactCardSection.EACH_ON_A_LINE and mine.size() == 1:
 			# how many, so a list longer than the card's fold says so
-			head.text += " (%d)" % Words.text(data, state, mine[0].text).split(MapCards.LIST_SEP, false).size()
+			head.text += " (%d)" % Words.text(session.kernel.names, mine[0].text).split(MapCards.LIST_SEP, false).size()
 		for f in mine:
 			if sec.list != FactCardSection.EACH_ON_A_LINE:
 				_fields.add_child(_fact_row(f, card))
 				continue
-			var items := Words.text(data, state, f.text).split(MapCards.LIST_SEP, false)
+			var items := Words.text(session.kernel.names, f.text).split(MapCards.LIST_SEP, false)
 			for n in items.size():
 				var item := items[n]
 				var l := card_line(item)
@@ -752,12 +757,11 @@ func _fill_fields(card: FactCard, facts: Array) -> void:
 ## A fact's name in words: its own label, else its icon's (resource_icons.csv) for a
 ## stat, else its code's (`card.field.<code>`).
 func __name_of(f: FactCard.Fact) -> String:
-	var data := session.kernel.data
 	if not Msg.is_blank(f.label):
-		return Words.text(data, session.kernel.state, f.label)
+		return Words.text(session.kernel.names, f.label)
 	if f is FactCard.Stat:
-		return Words.icon_label(data, f.code, f.code)
-	return Words.say(data, session.kernel.state, "card.field." + f.code)
+		return Words.icon_label(session.kernel.names, f.code, f.code)
+	return Words.say(session.kernel.names, "card.field." + f.code)
 
 
 ## The fact as THE BOOKS know it (BookTerm): by its code, else its label's message key.
@@ -768,8 +772,7 @@ static func __term_of(f: FactCard.Fact) -> String:
 ## One fact's row: a value that names a page leads to it; the goods are a box of their
 ## own; a stat keeps its tooltip on label and value and writes a warning in CardWarn.
 func _fact_row(f: FactCard.Fact, card: FactCard) -> HBoxContainer:
-	var data := session.kernel.data
-	var text := Words.text(data, session.kernel.state, f.text)
+	var text := Words.text(session.kernel.names, f.text)
 	if f.leads_to != null:
 		return _field_row(__name_of(f), page_link(f.code, text, f.leads_to), f.code, __term_of(f))
 	if f.code == "production":
@@ -777,7 +780,7 @@ func _fact_row(f: FactCard.Fact, card: FactCard) -> HBoxContainer:
 	if not f is FactCard.Stat:
 		return _field_row(__name_of(f), card_line(text), f.code, __term_of(f))
 	var st: FactCard.Stat = f
-	var tip := Words.text(data, session.kernel.state, st.tooltip)
+	var tip := Words.text(session.kernel.names, st.tooltip)
 	# figures right-aligned in the manor card's face (the sibling cards are one set)
 	var value := card_line(text, &"CardWarn" if st.warns else &"CardFigure")
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -806,25 +809,25 @@ func _fill_army_group(card: FactCard.Army) -> void:
 	var same := group != null and mine.size() == group.codes.size() \
 		and mine.all(func(c: String) -> bool: return c in group.codes)
 	if mine.size() >= int(session.kernel.data.bal("army_group_min_members")) and not same:
-		_army_button("FormArmy", Words.say(session.kernel.data, session.kernel.state, "ui.map.army_group.form", {"n": mine.size()}), func() -> void:
+		_army_button("FormArmy", Words.say(session.kernel.names, "ui.map.army_group.form", {"n": mine.size()}), func() -> void:
 			var out: ArmyGroups.Formed = await session.ask(&"form_army_group", [mine])
 			if not out.is_ok():
-				_hint.text = Words.text(session.kernel.data, session.kernel.state, out.error)
+				_hint.text = Words.text(session.kernel.names, out.error)
 				_hint.visible = true
 				return
 			__redraw_army(card.code), _fields)   # at the top, by the selection it acts on
 		if mine.size() < picked.size():
-			(_fields.get_node("FormArmy") as Button).tooltip_text = Words.say(session.kernel.data, session.kernel.state, "ui.map.army_group.form_hint")
+			(_fields.get_node("FormArmy") as Button).tooltip_text = Words.say(session.kernel.names, "ui.map.army_group.form_hint")
 	if group == null:
 		return
 	if same:
 		_title.text = group.name
-		_subtitle.text = Words.say(session.kernel.data, session.kernel.state, "ui.map.army_group.army_of", {"name": Words.realm_name(session.kernel.data, card.kingdom_code)})
+		_subtitle.text = Words.say(session.kernel.names, "ui.map.army_group.army_of", {"name": Words.realm_name(session.kernel.names, card.kingdom_code)})
 		_subtitle.visible = true
-	var head := _section_head("army_group", Words.say(session.kernel.data, session.kernel.state, "ui.map.army_group.regiments") if same else group.name)
+	var head := _section_head("army_group", Words.say(session.kernel.names, "ui.map.army_group.regiments") if same else group.name)
 	head.text += " (%d)" % group.codes.size()
-	_fields.add_child(_field_row(Words.say(session.kernel.data, session.kernel.state, "ui.map.army_group.men"), card_line(UiPalette.format_int(group.men)), "men"))
-	_fields.add_child(_field_row(Words.say(session.kernel.data, session.kernel.state, "ui.map.army_group.slowest"), card_line(Words.say(session.kernel.data, session.kernel.state, "ui.map.army_group.km_day", {"km": roundi(group.slowest_km)})), "slowest"))
+	_fields.add_child(_field_row(Words.say(session.kernel.names, "ui.map.army_group.men"), card_line(UiPalette.format_int(group.men)), "men"))
+	_fields.add_child(_field_row(Words.say(session.kernel.names, "ui.map.army_group.slowest"), card_line(Words.say(session.kernel.names, "ui.map.army_group.km_day", {"km": roundi(group.slowest_km)})), "slowest"))
 	for n in group.labels.size():
 		var l := card_line(group.labels[n])
 		l.name = "Member_%d" % n
@@ -839,20 +842,20 @@ func _fill_army_group(card: FactCard.Army) -> void:
 	row.name = "ArmyCommands"
 	_fields.add_child(row)
 	var codes := group.codes
-	_army_button("SelectArmy", Words.say(session.kernel.data, session.kernel.state, "ui.map.army_group.select"), func() -> void: armies_requested.emit(codes), row)
+	_army_button("SelectArmy", Words.say(session.kernel.names, "ui.map.army_group.select"), func() -> void: armies_requested.emit(codes), row)
 	var id := group.id
-	_army_button("DisbandArmy", Words.say(session.kernel.data, session.kernel.state, "ui.map.army_group.disband"), func() -> void:
+	_army_button("DisbandArmy", Words.say(session.kernel.names, "ui.map.army_group.disband"), func() -> void:
 		session.send(&"disband_army_group", [id])
 		__redraw_army(card.code), row)
 	if same:
 		# the stats below are the clicked regiment's: named, now the title is the army's
 		_army_gap()
-		_section_head("army_regiment", Words.text(session.kernel.data, session.kernel.state, card.title))
+		_section_head("army_regiment", Words.text(session.kernel.names, card.title))
 
 
 func _army_gap() -> void:
 	var gap := Control.new()
-	gap.custom_minimum_size.y = float(session.kernel.data.bal("ui_card_army_gap_px"))
+	gap.custom_minimum_size.y = float(LookTables.number("ui_card_army_gap_px"))
 	_fields.add_child(gap)
 
 
@@ -882,27 +885,25 @@ func _army_button(node_name: String, text: String, on_press: Callable, into: Con
 ## column and its value under it.
 func _tell(f: FactCard.Fact) -> void:
 	if _lines.get_child_count() == 0:
-		var head := card_line(Words.say(session.kernel.data, session.kernel.state, "ui.map.card.of_late"), &"CardSection")
+		var head := card_line(Words.say(session.kernel.names, "ui.map.card.of_late"), &"CardSection")
 		head.name = "Section_of_late"
 		_lines.add_child(head)
 	var told := VBoxContainer.new()
 	told.name = "Told_%d" % _lines.get_child_count()
 	told.add_theme_constant_override("separation", 0)
 	told.add_child(card_line(__name_of(f), &"CardValue"))
-	told.add_child(card_line(Words.text(session.kernel.data, session.kernel.state, f.text), &"CardTag"))
+	told.add_child(card_line(Words.text(session.kernel.names, f.text), &"CardTag"))
 	_lines.add_child(told)
 
 
 ## A section below the orders and the log, its facts a line each across the column, linked
 ## where one leads to a page.
 func __add_foot(sec: FactCardSection, facts: Array) -> void:
-	var data := session.kernel.data
-	var state := session.kernel.state
-	var head := card_line(Words.text(data, state, sec.named()), &"CardSection")
+	var head := card_line(Words.text(session.kernel.names, sec.named()), &"CardSection")
 	head.name = "Section_" + sec.section
 	_lines.add_child(head)
 	for f: FactCard.Fact in facts:
-		var words := Words.text(data, state, f.text)
+		var words := Words.text(session.kernel.names, f.text)
 		_lines.add_child(page_link(f.leads_to.code, words, f.leads_to) if f.leads_to != null else card_line(words))
 
 
@@ -927,7 +928,7 @@ func _field_row(label: String, value: Control, code := "", term := "") -> HBoxCo
 	if _fields.has_node(NodePath(row.name)):
 		row.name = "%s_%d" % [row.name, _fields.get_child_count()]
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL   # a card of fields alone has no heading to hold the column open
-	row.add_theme_constant_override("separation", int(session.kernel.data.bal("ui_card_field_gap_px")))
+	row.add_theme_constant_override("separation", int(LookTables.number("ui_card_field_gap_px")))
 	var l := card_line(label, &"CardStatName")
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	l.size_flags_horizontal = Control.SIZE_FILL
@@ -948,11 +949,10 @@ func _field_row(label: String, value: Control, code := "", term := "") -> HBoxCo
 ## letter names it once, under the first (the colour still marks each).
 func __fill_estimates(estimates: Array[FactCard.Estimate]) -> void:
 	var data := session.kernel.data
-	var state := session.kernel.state
 	var last_tag := ""
 	for known in estimates:
 		var label := __name_of(known)
-		var text := Words.text(data, state, known.text)
+		var text := Words.text(session.kernel.names, known.text)
 		# a stance leads to its realm's page
 		var value: Control = page_link(known.code, text, known.leads_to) if known.leads_to != null \
 			else card_line(text, &"CardText")
@@ -962,7 +962,7 @@ func __fill_estimates(estimates: Array[FactCard.Estimate]) -> void:
 			continue
 		var colour := MapPalette.named("intel_" + known.column)
 		value.add_theme_color_override("font_color", colour)  # the report's column, data
-		var source := Words.text(data, state, known.tag)
+		var source := Words.text(session.kernel.names, known.tag)
 		if source == last_tag:
 			_fields.add_child(_field_row(label, value))
 			continue
@@ -1022,13 +1022,13 @@ func __close_sheet() -> void:
 ## `what` brought into the scroll, clear of the fade at its foot.
 func __scroll_to(what: Control) -> void:
 	_scroll.ensure_control_visible(what)
-	var under := what.get_global_rect().end.y - (_scroll.get_global_rect().end.y - session.kernel.data.bal("ui_card_scroll_fade_px"))
+	var under := what.get_global_rect().end.y - (_scroll.get_global_rect().end.y - LookTables.number("ui_card_scroll_fade_px"))
 	if under > 0.0:
 		_scroll.scroll_vertical += ceili(under)
 
 
 func __is_much(taken: Dictionary[String, int]) -> bool:
-	return taken.values().any(func(gold: int) -> bool: return gold >= int(session.kernel.data.bal("ui_order_ask_gold")))
+	return taken.values().any(func(gold: int) -> bool: return gold >= int(LookTables.number("ui_order_ask_gold")))
 
 
 func __is_asked(request: ActionRequest) -> bool:
@@ -1051,10 +1051,10 @@ func __price_note(offer: OrderOffer) -> Label:
 	var taken := __gold_taken(offer.request)
 	var state := session.kernel.state
 	var said: Array = [] if not __is_much(taken) else taken.keys().map(func(purse: String) -> String:
-		return Words.say(session.kernel.data, state, TAKEN_FROM[purse], {"gold": Msg.grouped(taken[purse]),
-			"left": Msg.grouped(int(state.metrics[purse]) - taken[purse])}))
+		return Words.say(session.kernel.names, TAKEN_FROM[purse], {"gold": Msg.grouped(taken[purse]),
+			"left": Msg.grouped(int(session.kernel.realm.figure(purse)) - taken[purse])}))
 	if not offer.loses.is_empty():
-		said.push_front(Words.text(session.kernel.data, state, offer.loses))
+		said.push_front(Words.text(session.kernel.names, offer.loses))
 	var note := card_line("\n".join(said), &"CardTag")
 	note.name = "PriceNote"
 	return note
@@ -1078,14 +1078,14 @@ func _give_order(request: ActionRequest) -> void:
 		for reason: Variant in outcome.reasons_under("intel"):
 			session.publish_news(reason)
 	else:
-		session.publish_news(CourtWords.done(session.kernel.data, session.kernel.state, request.action_code))
+		session.publish_news(CourtWords.done(session.kernel, request.action_code))
 
 
 func __say_refusal(refusal: Variant) -> void:
 	__refusal = refusal
 	if Msg.is_blank(refusal):
 		return
-	_hint.text = Words.text(session.kernel.data, session.kernel.state, refusal)
+	_hint.text = Words.text(session.kernel.names, refusal)
 	_hint.visible = _hint.text != ""
 
 

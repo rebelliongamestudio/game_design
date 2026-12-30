@@ -53,13 +53,13 @@ func _start(from: Rect2, to: Rect2, big: bool, repo: DataRepository) -> void:
 	# mid-flight — the host dying under it can never leak a running tween.
 	var t := create_tween()
 	if big:
-		t.tween_property(self, "size", env, repo.bal("missive_seal_s"))
-		t.parallel().tween_property(self, "position", from.get_center() - env * 0.5, repo.bal("missive_seal_s"))
+		t.tween_property(self, "size", env, LookTables.number("missive_seal_s"))
+		t.parallel().tween_property(self, "position", from.get_center() - env * 0.5, LookTables.number("missive_seal_s"))
 		t.tween_callback(func() -> void:
 			_from = position
 			pivot_offset = env * 0.5)
-	t.tween_method(_arc, 0.0, 1.0, repo.bal("missive_fly_s"))
-	t.parallel().tween_property(self, "rotation", TAU * repo.bal("missive_fly_turns"), repo.bal("missive_fly_s"))
+	t.tween_method(_arc, 0.0, 1.0, LookTables.number("missive_fly_s"))
+	t.parallel().tween_property(self, "rotation", TAU * LookTables.number("missive_fly_turns"), LookTables.number("missive_fly_s"))
 	t.tween_callback(func() -> void: landed.emit())
 	# The free waits one more Tween step (FREE_DELAY_S) rather than happening
 	# in the same callback as the emit: the Tween is bound to

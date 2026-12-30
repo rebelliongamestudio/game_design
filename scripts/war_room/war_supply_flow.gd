@@ -9,31 +9,27 @@ extends RefCounted
 ## Reads no session.
 
 
-## Each FLOWING line of the player's realm whose road touches `rect` (pack
+## Each FLOWING line of the crown's whose road touches `rect` (pack
 ## px): [{code, route}], the route from its town to the column (the courier's
-## road, SupplyRoad.route_px), in code order. `want` FRONT: the broken
+## road, SupplyAnswers.route_of), in code order. `want` FRONT: the broken
 ## lines instead, whose town lies ahead of the column. The cut ones: `cut_routes`.
-static func routes(repo: DataRepository, state: GameState, rect: Rect2, want := SupplyLines.FLOWING) -> Array:
-	var out: Array = []
-	var ours: Array = Units.regiments_of(repo, repo.resolve_realm("player_realm"), state).map(
-		func(x: Unit) -> String: return x.regiment_code)
-	ours.sort()
-	for code: String in ours:
-		# only the wagons rolling are a road (as the 3D map): no ordered or riding line; a FRONT and
-		# a cut one are asked for apart (drawn broken)
-		if SupplyLines.state_of(state, code) != want:
-			continue
-		var route := SupplyRoad.route_px(repo, state, code)
-		if __touches(route, rect):
-			out.append({"code": code, "route": route})
-	return out
+static func routes(supply: SupplyAnswers, rect: Rect2, want := SupplyLines.FLOWING) -> Array:
+	# only the wagons rolling are a road (as the 3D map): no ordered or riding line; a FRONT and
+	# a cut one are asked for apart (drawn broken)
+	var roads: Dictionary[String, PackedVector2Array] = {}
+	for code in supply.lines_in(want):
+		roads[code] = supply.route_of(code)
+	return __on_sheet(roads, rect)
 
 
-## Each CUT line from its town to where its wagons stop (RoadCut.roads), as `routes`.
-static func cut_routes(repo: DataRepository, state: GameState, rect: Rect2) -> Array:
+## Each CUT line from its town to where its wagons stop (SupplyAnswers.cut_roads), as `routes`.
+static func cut_routes(supply: SupplyAnswers, rect: Rect2) -> Array:
+	return __on_sheet(supply.cut_roads(), rect)
+
+
+static func __on_sheet(roads: Dictionary[String, PackedVector2Array], rect: Rect2) -> Array:
 	var out: Array = []
-	var roads := RoadCut.roads(repo, state)
-	for code: String in roads:
+	for code in roads:
 		if __touches(roads[code], rect):
 			out.append({"code": code, "route": roads[code]})
 	return out

@@ -1,0 +1,86 @@
+extends "res://tools/screens/snapshot_screen.gd"
+## The army before a besieged town in a real window on the real map, on snapshot_screen's flags (--screen root
+## --resolution WxH --zoom3d 260 are needed): the king besieges the walled enemy town of the tests' siege
+## (tests/crown_siege.gd) with two regiments, --siege-engines of them built (3 when it is not given). It shoots the town
+## from three distances and then each engine that stands, near and from behind, into the folder --siege-out names.
+
+const CrownSiege := preload("res://tests/crown_siege.gd")
+const FIRST := 60
+const WAIT := 150      ## frames a view stands before it is shot: the grass, the woods and the houses come
+const PATIENCE := 900  ## frames the engines may take to stand
+const FAR: Dictionary[String, float] = {"town_far": 2600.0, "town_play": 1500.0, "town_near": 900.0}
+
+var __siege: CrownSiege
+var __built := 3
+var __into := "user://siege_review"
+var __shots: Array[Array] = []  ## [name, world XZ, distance, yaw] each
+var __at := -1
+var __next := 0
+
+
+func _ready() -> void:
+	super()
+	var args := OS.get_cmdline_user_args()
+	for i: int in range(args.size() - 1):
+		match args[i]:
+			"--siege-engines": __built = int(args[i + 1])
+			"--siege-out": __into = args[i + 1]
+	_shot_frame = 1 << 30  # the last shot ends the run
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if _root == null or _frames < FIRST or not _root.current_screen.has_method("map3d_view"):
+		return
+	var view: Map3DView = _root.current_screen.map3d_view()
+	if __siege == null:
+		__lay_siege(view)
+		return
+	var engines := view._units._engines.engines
+	if __shots.is_empty():
+		if engines.size() < mini(__built, int(LookTables.number("map3d_siege_engines_most"))) and _frames < FIRST + PATIENCE:
+			return
+		__plan(view, engines.values())
+		__turn_to(view)
+		return
+	if __next - _frames < 12:
+		RenderingServer.force_draw(false)  # a covered window is not drawn by macOS
+	if _frames < __next:
+		return
+	_save_shot(__into.path_join(String(__shots[__at][0]) + ".png"))
+	if __at + 1 >= __shots.size():
+		Map3DWorldCache.clear()
+		get_tree().quit()
+		return
+	__turn_to(view)
+
+
+func __lay_siege(view: Map3DView) -> void:
+	__siege = CrownSiege.new("walls", session.kernel.data)
+	__siege.besiege([__siege.near, __siege.far])
+	__siege.until_open()
+	for i in 8:  # the farther one comes
+		__siege.day()
+	Siege.edit_of(__siege.state, Siege.of_town(__siege.state, __siege.town)).engines_built = __built
+	session.run(&"adopt_state", [__siege.state])
+	_root.day.refresh_map()
+	view.look_at_pack(session.kernel.data.burgs[__siege.town].at, FAR["town_play"])
+
+
+func __plan(view: Map3DView, engines: Array) -> void:
+	var town := view._ctx.burg_xz(__siege.town)
+	for shot: String in FAR:
+		__shots.append([shot, town, FAR[shot], 0.0])
+	for i in engines.size():
+		var engine: Map3DSiegeEngine = engines[i]
+		print("engine %d: %.0f m from %s, %.0f m long, %.0f m high" % [i, engine.at().distance_to(town), __siege.town, engine.reach() * 2.0, engine.high()])
+		__shots.append(["engine_%d_near" % i, engine.at(), 320.0, 0.0])
+		__shots.append(["engine_%d_behind" % i, engine.at().lerp(town, 0.25), 620.0, rad_to_deg(atan2(engine.at().x - town.x, engine.at().y - town.y))])
+
+
+func __turn_to(view: Map3DView) -> void:
+	__at += 1
+	var shot := __shots[__at]
+	view.look_at_pack(view._ctx.to_pack(shot[1]), shot[2])
+	view._rig.place(view._ctx.cam.target, view._ctx.cam.distance, shot[3])
+	__next = _frames + WAIT

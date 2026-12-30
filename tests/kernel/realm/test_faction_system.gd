@@ -183,7 +183,7 @@ func test_the_king_is_told_of_what_can_be_seen() -> void:
 	assert_eq(__letters().size(), 0, "nobody hears grumbling without a Spymaster")
 	__month()
 	assert_eq(__letters().size(), 1, "a petition is seen by everybody")
-	var letter := Words.text(data, s, __letters()[0].facts[1].told())
+	var letter := Words.text(NameAnswers.of(data, s), __letters()[0].facts[1].told())
 	assert_string_contains(letter, "Tomas")
 	assert_false(letter.contains("Victoria"), "the hidden member is not named")
 	__month()
@@ -291,6 +291,7 @@ func test_a_house_that_obstructs_answers_a_summons_worse() -> void:
 	__obstruct()
 	assert_eq(HouseSummons.total_of(HouseSummons.score(data, s, "Ashvale")), before - 40)
 	EventState.edit_of(s).flags.append("crown_officers")
+	StoryWatch.settle(data, s)
 	assert_eq(HouseSummons.total_of(HouseSummons.score(data, s, "Ashvale")), before - 40, "an officer raises no levy")
 
 
@@ -306,12 +307,13 @@ func test_a_house_that_obstructs_lays_a_decree_aside() -> void:
 	assert_eq(LawSystem.value(data, s, "tax_rate", MapManors.home_province(data, s)), "3")
 	var aside := events.filter(func(e: Dictionary) -> bool: return e["type"] == "laid_aside")
 	assert_eq(aside.size(), hers.size())
-	assert_string_contains(Words.text(data, s, CourierNews.news(data, [aside[0]])[0]), "laid it aside")
+	assert_string_contains(Words.text(NameAnswers.of(data, s), CourierNews.news(data, KernelEvent.OfCourier.of_rows([aside[0]]))[0]), "laid it aside")
 	var untold := LawDecrees.untold(data, s, "tax_rate").filter(func(place: LawDecrees.Untold) -> bool: return place.laid_aside)
 	assert_eq(untold.size(), hers.size())
 	var told := LawDecrees.delivery(data, s, "tax_rate")
 	assert_eq([told.laid_aside, told.lost], [hers.size(), 0], "counted as laid aside, not as lost")
 	EventState.edit_of(s).flags.append("crown_officers")
+	StoryWatch.settle(data, s)
 	LawDecrees.decree(data, s, "tax_rate", "3")
 	__ride_all()
 	for province: String in hers:
@@ -694,7 +696,8 @@ func test_an_ending_comes_before_the_chapter_is_over() -> void:
 		assert_eq(__due(one), ["c0_37"] if month == 35 else [], "month %d" % month)
 		EventState.edit_of(one).flags.append("spears_turned")
 		for lord: String in [CORINA, EDGAR]:
-			assert_eq(StoryPeople.needed(data, one, lord), month == 35, "%s in month %d" % [lord, month])
+			StoryWatch.settle(data, one)
+			assert_eq(StoryPeople.needed(one, lord), month == 35, "%s in month %d" % [lord, month])
 
 
 ## A faction that keeps a secret has no ending before it is found out, and brings nothing

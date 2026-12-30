@@ -30,7 +30,7 @@ func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_houses: Map3DLayerHouse
 ## Show the streets of those of `codes` that are near what the camera looks at.
 func show_burgs(codes: Array) -> void:
 	var streets := ctx.streets()
-	var reach := ctx.repo.bal("map3d_street_view_m")
+	var reach := LookTables.number("map3d_street_view_m")
 	__shown.clear()
 	__to_make.clear()
 	for code: String in codes:
@@ -65,7 +65,7 @@ func _process(_delta: float) -> void:
 
 
 func __near() -> bool:
-	return cam.distance < ctx.repo.bal("map3d_street_view_m")
+	return cam.distance < LookTables.number("map3d_street_view_m")
 
 
 func __on_camera_moved() -> void:
@@ -102,7 +102,7 @@ func __material() -> ShaderMaterial:
 		return __mat
 	__mat = earth.duplicate()
 	__mat.render_priority = Map3DPriority.STREETS
-	__mat.set_shader_parameter("view_m", ctx.repo.bal("map3d_street_view_m"))
+	__mat.set_shader_parameter("view_m", LookTables.number("map3d_street_view_m"))
 	__mat.set_shader_parameter("px_per_dist", cam.px_per_dist())
 	Map3DShaderGround.give(__mat, ctx.terrain, float(ctx.meta.get("sea_y", 0.0)))
 	var pair := Map3DLayerRoads.texture_pair(Map3DLayerRoads.ROAD_TEXTURE)

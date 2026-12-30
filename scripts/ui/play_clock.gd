@@ -70,9 +70,8 @@ var __stopped_short := false
 ## next begins that much before its end, so it is done as the day is.
 var __settled_s := 0.0
 var __settle_takes_s := 0.0
-## The couriers already said to set out (by id), in the reign `__said_state`.
-var __said_set_out := 0
-var __said_state: GameState
+## The couriers who set out on the day now beginning, until the news has said so.
+var __leaving: Array[KernelEvent.OfCourier] = []
 
 ## Days run in one frame at most: a long frame catches up this far and no further.
 const MAX_DAYS_PER_FRAME := 8
@@ -103,23 +102,23 @@ func forget_banked() -> void:
 ## share it is run whole at once. A day that stops short (a decision, an error) forgets the bank
 ## and ends the frame.
 func step(delta: float, may_run: Callable, on_day: Callable) -> void:
-	var days_per_s := float(__speed) / maxf(__session.kernel.data.bal("time_day_seconds"), 0.001)
+	var days_per_s := float(__speed) / maxf(LookTables.number("time_day_seconds"), 0.001)
 	if settling:
 		__settled_s += delta
 	else:
 		__say_couriers_setting_out()
-	if __spends if settling else __session.kernel.state.day_resolution == null:
+	if __spends if settling else not __session.kernel.time.is_day_under_way():
 		__banked += delta * days_per_s
 		if settling:
 			__banked = minf(__banked, 2.0)   # a day slower to settle than to pass leaves one behind it, no more
 	__on_day = on_day
 	var steps := 0
 	var due := 1.0 - minf(__settle_takes_s * LEAD * days_per_s, MAX_LEAD)
-	while not settling and (__banked >= due or __session.kernel.state.day_resolution != null) \
+	while not settling and (__banked >= due or __session.kernel.time.is_day_under_way()) \
 			and steps < MAX_DAYS_PER_FRAME and __speed > 0 and may_run.call():
 		__settling = true
 		__settled_s = 0.0
-		__spends = __session.kernel.state.day_resolution == null
+		__spends = not __session.kernel.time.is_day_under_way()
 		__stopped_short = false
 		steps += 1
 		FrameShare.soon(__session.frame_share, __day)
@@ -142,7 +141,7 @@ func __run_part() -> bool:
 		__settle_takes_s = __settled_s
 	if __spends:
 		__banked -= 1.0
-	if __after_watch > 0 and __session.kernel.state.absolute_day() >= __watch_until:
+	if __after_watch > 0 and __session.kernel.time.today() >= __watch_until:
 		var back := __after_watch
 		__after_watch = 0
 		if __speed == 1:
@@ -150,25 +149,26 @@ func __run_part() -> bool:
 	__on_day.call(out)
 	return true
 
+## The kernel's `courier_set_out` event (through the session): said as the clock starts his day.
+func courier_set_out(news: KernelEvent.OfCourier) -> void:
+	__leaving.append(news)
+
 ## A courier sets out as the clock starts the day he rides,
 ## so the news says so now — not at the day's
 ## end, when a one-day courier is already delivering. A decree's couriers are
-## said as one line (CourierNews.news); a new reign counts afresh.
+## said as one line (CourierNews.news).
 func __say_couriers_setting_out() -> void:
-	if __said_state != __session.kernel.state:
-		__said_state = __session.kernel.state
-		__said_set_out = 0
-	var leaving := __session.kernel.couriers.setting_out(__said_set_out)
-	for said: Dictionary in CourierNews.news(__session.kernel.data, leaving):
+	if __leaving.is_empty():
+		return
+	for said: Dictionary in CourierNews.news(__session.kernel.data, __leaving):
 		__session.publish_news(said)
-	for e: Dictionary in leaving:
-		__said_set_out = maxi(__said_set_out, int(e["courier"]))
+	__leaving = []
 
 
 # --- Speed and holds -----------------------------------------------------------
 
 func __allowed() -> Array:
-	return [1, int(__session.kernel.data.bal("time_speed_fast")), int(__session.kernel.data.bal("time_speed_faster"))]
+	return [1, int(LookTables.number("time_speed_fast")), int(LookTables.number("time_speed_faster"))]
 
 ## Sets the speed. False when refused: a speed not in the table, or a start
 ## while the clock is held (nothing starts a held clock).
@@ -252,13 +252,14 @@ func decision_answered(reply: DecisionReply) -> void:
 ## back to the speed the clock had. A clock that is held does so once it is let go.
 func watch_a_day() -> void:
 	__after_watch = maxi(__resume_speed, __after_watch)
-	__watch_until = __session.kernel.state.absolute_day() + 2
+	__watch_until = __session.kernel.time.today() + 2
 	__resume_speed = 1
 	if __speed > 0:
 		set_speed(1)
 
 ## A new reign, a load or a restart: stopped, unheld, nothing banked.
 func reset() -> void:
+	__leaving = []
 	__settling = false
 	__after_watch = 0
 	__day.drop()

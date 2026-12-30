@@ -5,38 +5,26 @@ extends SessionTest
 ## (MapScreen.attach): form, a plain click selects the whole army, SELECT ARMY,
 ## DISBAND.
 
-const RunDir := preload("res://tests/run_dir.gd")
-var _fixture := RunDir.dir("army_group_card").path_join("test_army_group_card_world.tscn")
-const WORLD := {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0],
-	"pack_px": [2560, 929], "sea_y": 5.0}
+const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
+var _fixture := FixtureWorld.empty()
 const AT_M := 20000.0
 ## Figures at AT_M: what is picked, boxed and lit here are the pieces; the far
 ## symbols have their own suite (test_map3d_unit_symbols.gd).
 const FIGURES := {"map3d_unit_symbol_enter_scale": 200.0, "map3d_unit_symbol_leave_scale": 160.0}
-var _shipped: Dictionary = {}
 
 
 func before_all() -> void:
-	for key: String in FIGURES: _shipped[key] = session.kernel.data.bal(key)
-	var root := Node3D.new()
-	root.name = "Fixture"
-	root.set_meta("map3d_world", WORLD)
-	var packed := PackedScene.new()
-	packed.pack(root)
-	ResourceSaver.save(packed, _fixture)
-	root.free()
 	Map3DView.world_override = _fixture
 
 
 func after_all() -> void:
-	session.kernel.data.balance.merge(_shipped, true)
 	Map3DView.world_override = ""
 	Map3DWorldCache.clear()
 
 
 func before_each() -> void:
 	session.run(&"start_campaign", [42])
-	session.kernel.data.balance.merge(FIGURES, true)
+	LookTables.numbers.merge(FIGURES, true)
 	session.clock.set_speed(0)
 
 

@@ -6,16 +6,10 @@ extends SessionTest
 const KEYS := ["ui_landing_lift_s", "ui_landing_carry_s", "ui_landing_settle_s",
 	"ui_landing_cross_s", "ui_landing_ui_start_s", "ui_landing_ui_stagger_s", "ui_landing_ui_s",
 	"ui_landing_voice_after_s"]
-var _saved := {}
 
 func before_each() -> void:
 	for k: String in KEYS:
-		_saved[k] = session.kernel.data.balance.get(k)
-		session.kernel.data.balance[k] = 0.02  # the whole landing in a few frames
-
-func after_each() -> void:
-	for k: String in KEYS:
-		session.kernel.data.balance[k] = _saved[k]
+		LookTables.numbers[k] = 0.02  # the whole landing in a few frames
 
 func _frame() -> Texture2D:
 	var img := Image.create(32, 18, false, Image.FORMAT_RGBA8)

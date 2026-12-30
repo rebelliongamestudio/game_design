@@ -17,10 +17,11 @@ func _init(repo: DataRepository, share: FrameShare) -> void:
 	__repo = repo
 	__share = share
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for cut in MapLettering.cuts(repo.bal("map_label_min_px"), repo.bal("map_label_hide_px")):
+	var names := NameAnswers.of_the_tables(repo)
+	for cut in MapLettering.cuts(LookTables.number("map_label_min_px"), LookTables.number("map_label_hide_px")):
 		for code: String in repo.kingdoms:
 			var named := Map3DName.new()
-			named.text = Words.realm_name(repo, code)
+			named.text = Words.realm_name(names, code)
 			named.cut = cut
 			__uncut.append(named)
 

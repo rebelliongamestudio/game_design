@@ -5,23 +5,15 @@ extends SessionTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Scenario := preload("res://tests/fixtures/battle_scenario.gd")
 const Play := preload("res://tests/invasion_play.gd")
-const RunDir := preload("res://tests/run_dir.gd")
+const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
 
 ## A world the size of the pack, empty: the map view loads it headless.
-const WORLD := {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0], "pack_px": [2560, 929], "sea_y": 5.0}
-var _fixture := RunDir.dir("battle_parley_panel").path_join("world.tscn")
+var _fixture := FixtureWorld.empty()
 var old_data: DataRepository
 var _locale := ""
 
 
 func before_all() -> void:
-	var root := Node3D.new()
-	root.name = "Fixture"
-	root.set_meta("map3d_world", WORLD)
-	var packed := PackedScene.new()
-	packed.pack(root)
-	ResourceSaver.save(packed, _fixture)
-	root.free()
 	Map3DView.world_override = _fixture
 
 
@@ -35,8 +27,8 @@ func before_each() -> void:
 	_locale = TranslationServer.get_locale()
 	old_data = session.kernel.data
 	var repo := SuiteData.with_standoff(SuiteData.open_country(SuiteData.repo()))
-	repo.balance["map3d_default"] = 1.0
-	repo.balance["time_day_seconds"] = 8.0
+	LookTables.numbers["map3d_default"] = 1.0
+	LookTables.numbers["time_day_seconds"] = 8.0
 	session.use_data(repo)
 	session.run(&"restart")
 	session.run(&"adopt_state", [Scenario.contact(repo, 10)])

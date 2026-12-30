@@ -122,7 +122,7 @@ func test_the_steward_proposes_the_best_road_the_king_can_pay() -> void:
 	var roads := func() -> Array:
 		return generator._standing_menu(state).filter(func(sug: Dictionary) -> bool: return sug["pitch_key"] == "build_road")
 	assert_eq(roads.call()[0]["request"].params["province"], home)
-	var said := Words.text(data, state, roads.call()[0]["tradeoff"])
+	var said := Words.text(NameAnswers.of(data, state), roads.call()[0]["tradeoff"])
 	assert_string_contains(said, data.provinces[home].label)
 	assert_string_contains(said, Msg.grouped(ProvinceRoads.price_of(data, state, home)))
 	state.metrics["lord_gold"] = 0.0
@@ -130,7 +130,7 @@ func test_the_steward_proposes_the_best_road_the_king_can_pay() -> void:
 
 
 func test_the_typed_order_is_told_where_a_road_can_be_built() -> void:
-	assert_string_contains(PromptBuilder.action_catalog(state, data, LawAnswers.new(data, func() -> GameState: return state), LandAnswers.new(data, func() -> GameState: return state), SuiteData.court(data, state), MusterAnswers.new(data, func() -> GameState: return state)), "  %s: %s" % [home, data.provinces[home].label])
+	assert_string_contains(PromptBuilder.action_catalog(SuiteData.kernel(data, state)), "  %s: %s" % [home, data.provinces[home].label])
 
 
 func test_a_save_keeps_the_roads() -> void:

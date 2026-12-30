@@ -90,9 +90,9 @@ func _ready() -> void:
 		RenderingServer.get_current_rendering_driver_name(), get_window().size, _tier, view.sheet_index()])
 	var worst := 0.0
 	for stop: Array in STOPS:
-		await _lean_to(view, session.kernel.data.bal(String(stop[1])))
+		await _lean_to(view, LookTables.number(String(stop[1])))
 		worst = maxf(worst, await _measure(view, "%s  (%.2f m)" % [stop[0], view.camera_rig().distance]))
-	await _lean_to(view, session.kernel.data.bal("war_cam_distance_m"))
+	await _lean_to(view, LookTables.number("war_cam_distance_m"))
 	var moved := _a_land_piece(view)
 	worst = maxf(worst, await _measure(view, "pushed  (%.2f m)" % view.camera_rig().distance, moved))
 	print("WORST %.2f ms (%.0f fps), budget %.2f ms (%s, still)" % [worst, 1000.0 / worst, budget, _tier])
@@ -105,7 +105,7 @@ func _ready() -> void:
 func _lean_to(view: WarRoomView, want: float) -> void:
 	var rig := view.camera_rig()
 	for i in 80:
-		if absf(log(rig.distance / want)) < log(session.kernel.data.bal("war_cam_zoom_step")) * 0.55 or (want <= rig.min_distance + 0.0001 and rig.distance <= rig.min_distance + 0.0001) \
+		if absf(log(rig.distance / want)) < log(LookTables.number("war_cam_zoom_step")) * 0.55 or (want <= rig.min_distance + 0.0001 and rig.distance <= rig.min_distance + 0.0001) \
 				or (want >= rig.max_distance - 0.0001 and rig.distance >= rig.max_distance - 0.0001):
 			break
 		var e := InputEventMouseButton.new()

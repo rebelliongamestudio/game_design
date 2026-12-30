@@ -1358,11 +1358,20 @@ msgstr "冬季"
 msgid "calendar.season_year"
 msgstr "第 {year} 年 · {Season}"
 
+msgid "campaign.damaged_save"
+msgstr "存档已损坏，无法读取。文件没有被改动。"
+
 msgid "campaign.day_stopped"
 msgstr "当日结算中止：{why}"
 
 msgid "campaign.invalid"
 msgstr "无法开始这一朝：{why}"
+
+msgid "campaign.map_missing"
+msgstr "这个王国所在的地图（{map}），当前这份游戏里没有。存档文件没有被改动。"
+
+msgid "campaign.newer_save"
+msgstr "这个王国是用更新版本的游戏保存的，请更新游戏后继续。存档文件没有被改动。"
 
 msgid "campaign.no_save"
 msgstr "没有找到存档。"
@@ -2376,7 +2385,7 @@ msgid "card.tip.civil"
 msgstr "民用物资 — 每月价值 {gold} 金"
 
 msgid "card.tip.defence"
-msgstr "防御 — 攻取这座庄园的难度"
+msgstr "防御 — 庄园的基础值加上各建筑的加成"
 
 msgid "card.tip.estate"
 msgstr "产业 — {what}"
@@ -3159,6 +3168,24 @@ msgstr "他戴上帽子。你还没走到桌边，地图已经摊开了。"
 
 msgid "council.template.event_c0_01ae_send_foot.any.0.text"
 msgstr "靴子本来就穿着，他说。不到一个时辰他们就出了城门，运粮的车跟在后面。"
+
+msgid "council.template.event_c0_01h_home.any.0.text"
+msgstr "你话还没说完，元帅已经在折信了。命令今天就走，他说，有屋顶睡，他们会高兴的。"
+
+msgid "council.template.event_c0_01h_show_me.any.0.text"
+msgstr "元帅把信挪开，手指按在地图上他们扎营的地方。再往后去哪儿，他说，由您定。"
+
+msgid "council.template.event_c0_01h_stay.any.0.text"
+msgstr "元帅点点头。那他就盯着供他们吃的那座库房，他说，快见底的时候会写信来。他请您信到的当天就看。"
+
+msgid "council.template.event_c0_01hs_home.any.0.text"
+msgstr "你话还没说完，元帅已经在折信了。命令今天就走，他说，有屋顶睡，他们会高兴的。"
+
+msgid "council.template.event_c0_01hs_show_me.any.0.text"
+msgstr "元帅把信挪开，手指按在地图上他们扎营的地方。再往后去哪儿，他说，由您定。"
+
+msgid "council.template.event_c0_01hs_stay.any.0.text"
+msgstr "元帅点点头。那他就盯着供他们吃的那座库房，他说，快见底的时候会写信来。他请您信到的当天就看。"
 
 msgid "council.template.event_c0_01k_brother.any.0.text"
 msgstr "他当着众人的面把新钥匙穿进圈里，摇了摇，听它和别的碰出声响。总管把这一条写进账本，写得比平常用力。"
@@ -7590,6 +7617,24 @@ msgstr "现在就去下令。"
 
 msgid "data.chapter_choice.c0_01ae.send_foot.label"
 msgstr "你挑一支步兵，今天就走。"
+
+msgid "data.chapter_choice.c0_01h.home.label"
+msgstr "叫他们回来。"
+
+msgid "data.chapter_choice.c0_01h.show_me.label"
+msgstr "带我去看看他们。"
+
+msgid "data.chapter_choice.c0_01h.stay.label"
+msgstr "让他们留在那里。"
+
+msgid "data.chapter_choice.c0_01hs.home.label"
+msgstr "叫他们回来。"
+
+msgid "data.chapter_choice.c0_01hs.show_me.label"
+msgstr "带我去看看他们。"
+
+msgid "data.chapter_choice.c0_01hs.stay.label"
+msgstr "让他们留在那里。"
 
 msgid "data.chapter_choice.c0_01k.brother.effects.1"
 msgstr "他那一圈上又多了一把钥匙"
@@ -15758,7 +15803,7 @@ msgid "data.icon.bld_armoury.label"
 msgstr "军械库"
 
 msgid "data.icon.bld_armoury.tooltip"
-msgstr "铁匠铺旁的武器库：为征召兵备下武器，院落也更难攻破"
+msgstr "铁匠铺旁的武器库：为征召兵备下武器"
 
 msgid "data.icon.bld_brewery.label"
 msgstr "酿酒坊"
@@ -15770,7 +15815,7 @@ msgid "data.icon.bld_castle.label"
 msgstr "城堡"
 
 msgid "data.icon.bld_castle.tooltip"
-msgstr "木栅墙后的石砌主堡，领主大厅就在其中：极难攻取，领地安宁"
+msgstr "木栅墙后的石砌主堡，领主大厅就在其中，领地安宁"
 
 msgid "data.icon.bld_chapel.label"
 msgstr "礼拜堂"
@@ -15806,7 +15851,7 @@ msgid "data.icon.bld_manor_house.label"
 msgstr "庄园宅邸"
 
 msgid "data.icon.bld_manor_house.tooltip"
-msgstr "供管家使用的石砌大厅：地租足额，院落可守，领主常驻。"
+msgstr "供管家使用的石砌大厅：地租足额，领主常驻。"
 
 msgid "data.icon.bld_market.label"
 msgstr "市场"
@@ -15830,7 +15875,7 @@ msgid "data.icon.bld_palisade.label"
 msgstr "木栅墙"
 
 msgid "data.icon.bld_palisade.tooltip"
-msgstr "壕沟与木墙：劫掠者得费一番力气，村庄睡得更安稳。"
+msgstr "壕沟与木墙：村庄睡得更安稳。"
 
 msgid "data.icon.bld_saltworks.label"
 msgstr "制盐场"
@@ -15980,7 +16025,7 @@ msgid "data.icon.manor_defence.label"
 msgstr "防御"
 
 msgid "data.icon.manor_defence.tooltip"
-msgstr "攻取这座庄园的难度。"
+msgstr "庄园的基础值加上各建筑的加成。"
 
 msgid "data.icon.manor_estate.label"
 msgstr "产业"
@@ -16373,31 +16418,31 @@ msgid "data.kit.cavalry.cuirass.label"
 msgstr "板甲"
 
 msgid "data.kit.cavalry.cuirass.note"
-msgstr "锁子甲外的全身板甲"
+msgstr "布面甲外系胸甲，内穿锁子甲"
 
 msgid "data.kit.cavalry.helmet.label"
-msgstr "巨盔"
+msgstr "尖顶盔"
 
 msgid "data.kit.cavalry.helmet.note"
-msgstr "骑士盔，面甲放下"
+msgstr "尖顶头盔，面甲可掀起"
 
 msgid "data.kit.cavalry.horse.label"
 msgstr "战马"
 
 msgid "data.kit.cavalry.horse.note"
-msgstr "胯下坐骑"
+msgstr "披同样的钢马甲"
 
 msgid "data.kit.cavalry.lance.label"
 msgstr "骑枪"
 
 msgid "data.kit.cavalry.lance.note"
-msgstr "白蜡木制，带护手盘；3.3 米"
+msgstr "白蜡木杆，钢枪头，长 2.7 米"
 
 msgid "data.kit.cavalry.shield.label"
 msgstr "熨斗形盾"
 
 msgid "data.kit.cavalry.shield.note"
-msgstr "绿底白竖条；平时背在身后，警戒时挂于臂上"
+msgstr "王国的颜色，佩在左臂"
 
 msgid "data.kit.halberdier.cuirass.label"
 msgstr "胸甲"
@@ -22294,6 +22339,9 @@ msgstr "已无人需要供养"
 msgid "letter.marshal.town_feeds"
 msgstr "供养 {count}，手头最少的也有 {days_as_days}"
 
+msgid "letter.marshal.town_low"
+msgstr "{town}的存粮快见底了，{regiments}全靠它供给。请另指定一座城镇，或把他们叫回来。"
+
 msgid "letter.marshal.unfed"
 msgstr "没有城镇供给{regiments}，随身的补给 {days_as_days}后就会吃完。请指定一座城镇供给，或让他们进驻我们的城镇。"
 
@@ -22338,9 +22386,6 @@ msgstr "他们没有东西吃"
 
 msgid "letter.now.leaving_morale"
 msgstr "士气只剩 {morale}"
-
-msgid "letter.now.leaving_training"
-msgstr "几乎没有受过训练"
 
 msgid "letter.now.leaving_unpaid"
 msgstr "已有 {months_as_months}没有领足军饷"
@@ -26817,6 +26862,9 @@ msgid "ui.manors.tip"
 msgid_plural "ui.manors.tip"
 msgstr[0] "{name} — {province_name}\n人口 {people} · 每月税收 {tax} 金 · 价值 {value} 金\n{n} 座建筑 · {works}"
 
+msgid "ui.manors.tip_unseen"
+msgstr "{name} — {province_name}\n人口 {people} · 每月税收 {tax} 金 · 价值 {value} 金"
+
 msgid "ui.manors.works"
 msgstr "经营{work}"
 
@@ -27189,6 +27237,9 @@ msgstr "六十年 · 一顶王冠 · 议事桌旁{count}个席位"
 
 msgid "ui.menu.unsaved"
 msgstr "这一朝还没有存档。点“保存游戏”可以留住它。"
+
+msgid "ui.menu.unsaved_load"
+msgstr "读取存档会丢掉还没有保存的进度。"
 
 msgid "ui.military.awaiting"
 msgstr "不明；等待报告"
@@ -28797,6 +28848,12 @@ msgstr "第 {year} 年{Season}第 {month} 日的总管报告已送达。"
 msgid "ui.shell.waits"
 msgstr "{character}等着向您禀报一件事。"
 
+msgid "ui.shell.waits_behind"
+msgstr "{character}正等着向您禀报。关掉这个页面就能听到。"
+
+msgid "ui.shell.waits_behind_unnamed"
+msgstr "有一件事正等着您。关掉这个页面就能看到。"
+
 msgid "ui.siege.open"
 msgstr "围城"
 
@@ -28829,9 +28886,6 @@ msgstr "军事"
 
 msgid "ui.skill_short.sk_steward"
 msgstr "管理"
-
-msgid "ui.speaker.clerk"
-msgstr "宫廷书记"
 
 msgid "ui.speaker.council"
 msgstr "议会"

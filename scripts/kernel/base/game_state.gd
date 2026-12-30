@@ -37,6 +37,11 @@ var cooldowns: Dictionary = {}
 var recent_outcomes: Array[OrderOutcome] = []
 var promises: Array[RoyalPromise] = []
 var event_state := EventState.new()
+## What has happened and each subject has still to read (NewsBus).
+var news_box := NewsBox.new()
+## How many news were posted into this state since it was made, loaded or copied (NewsBus); not saved. A transaction
+## in which any was brings back every field it wrote (StateTx.commit).
+var news_posts := 0
 var pending_event: PendingEvent = null
 ## Two ministers fallen out over what the king did, until he rules (CouncilDebates); null for none.
 var debate: CouncilDebate = null
@@ -198,20 +203,33 @@ static func is_whole_count(value: Variant) -> bool:
 ## float and encoded ints back to int, leaving everything else (plain
 ## strings, bools, already-nested structures) untouched.
 static func decode_values(value):
-	if value is Dictionary:
-		var out := {}
-		for k in value:
-			out[k] = decode_values(value[k])
-		return out
-	elif value is Array:
-		var out := []
-		for v in value:
-			out.append(decode_values(v))
-		return out
-	elif value is String and is_encoded_float(value):
-		return hex_to_float(value.substr(1))
-	elif value is String and _is_encoded_int(value):
-		return value.substr(1).to_int()
+	return __decoded(value, {})
+
+## `known`: what the texts met so far stand for. A save has fifty thousand texts and a tenth of them differ,
+## and to look one up takes less than to read it anew.
+static func __decoded(value, known: Dictionary):
+	match typeof(value):
+		TYPE_DICTIONARY:
+			var out := {}
+			for k in value:
+				var v = value[k]
+				if typeof(v) == TYPE_STRING:
+					if not known.has(v):
+						known[v] = __decoded(v, known)
+					out[k] = known[v]
+				else:
+					out[k] = __decoded(v, known)
+			return out
+		TYPE_ARRAY:
+			var out := []
+			for v in value:
+				out.append(__decoded(v, known))
+			return out
+		TYPE_STRING:
+			if is_encoded_float(value):
+				return hex_to_float(value.substr(1))
+			if _is_encoded_int(value):
+				return value.substr(1).to_int()
 	return value
 
 ## The map pack this campaign is played on (data/world/maps.csv). Part of the
@@ -296,7 +314,7 @@ var loans: Array[CrownLoan] = []
 var enemy_food_news: Array[EnemyFoodNews] = []
 var loan_next_id: int = 0
 ## The custom occasions the crown has asked the houses for an aid on this
-## reign (HouseContract.ask_aid), once each.
+## reign (AidAskOrder), once each.
 var aids_asked: Array[String] = []
 
 ## The months (ticks) in which the crown has asked for an aid outside custom, oldest first
@@ -307,6 +325,8 @@ var aids_outside: Array[int] = []
 var factions: Dictionary[String, Faction] = {}
 ## The faction in arms against the crown, or how its war ended (Revolts); null while there has been none.
 var revolt: Revolt = null
+## Whom the story protects now and which factions are put down, written by StoryWatch alone.
+var story_hold := StoryHold.new()
 ## The chapter's stories (ChapterArcs): arc_id -> ChapterArc. A story none of whose
 ## endings has begun to hold has no record.
 var arcs: Dictionary[String, ChapterArc] = {}
@@ -538,6 +558,7 @@ func to_dict() -> Dictionary:
 		"recent_outcomes": encode_values(StateRecord.save_list(recent_outcomes)),
 		"promises": encode_values(StateRecord.save_list(promises)),
 		"event_state": encode_values(event_state.to_dict()),
+		"story_hold": encode_values(story_hold.to_dict()),
 		"pending_event": encode_values(pending_event.to_dict()) if pending_event != null else {},
 		"debate": encode_values(debate.to_dict()) if debate != null else {},
 		"inquiry": encode_values(inquiry.to_dict()) if inquiry != null else {},
@@ -643,22 +664,24 @@ func to_dict() -> Dictionary:
 		saved["enemy_food_news"] = encode_values(StateRecord.save_list(enemy_food_news))
 	if not remarks.is_empty():
 		saved["remarks"] = encode_values(StateRecord.save_list(remarks))
+	if not news_box.rows.is_empty():
+		saved["news_box"] = encode_values(news_box.to_dict())
 	return saved
 
 ## The fields the save leaves out: caches, change keys and where a load came from.
 const UNSAVED: Array[String] = ["hazards_rev", "contact_refused", "military_index",
-	"cache", "commits", "loaded_save_version"]
+	"cache", "commits", "loaded_save_version", "news_posts"]
 
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
 const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
 	"prisoner_proposals", "relationships", "sieges", "occupations", "abandoned_camps", "town_walls", "companies", "learning", "arcs",
-	"war_drafts", "war_plans", "recent_outcomes", "town_losses", "town_takes", "ai_hosts", "sightings", "pending_event", "debate", "inquiry", "month_report", "revolt",
+	"war_drafts", "war_plans", "recent_outcomes", "town_losses", "town_takes", "ai_hosts", "sightings", "pending_event", "debate", "inquiry", "month_report", "revolt", "story_hold",
 	"recruitment_projects", "purse_month", "regiments", "foes", "battles", "supply_lines", "army_groups",
 	"battle_orders", "unit_tasks", "army_tasks", "battle_events", "battle_records", "battle_reports", "battle_untold",
 	"houses", "realms", "loans", "enemy_food_news", "promises", "caught", "hazards", "town_stock", "manor_works", "couriers", "missives",
 	"knowledge", "source_trust", "claims", "agent_memory", "scout_log",
-	"event_state", "law_decree", "law_in_force", "day_resolution", "military_migration",
+	"event_state", "news_box", "law_decree", "law_in_force", "day_resolution", "military_migration",
 	"territory_log", "deeds", "remarks", "world_log", "manor_log", "development_log", "army_group_log", "army_roster"]
 
 ## The fields that hold objects of other classes; `fingerprints` and `copy` take each by its name.
@@ -667,13 +690,15 @@ const OBJECTS: Array[String] = ["rng", "characters", "factions"]
 ## Field name -> a hash of its value, for every saved field (the kernel's write
 ## seal). Read from the live values, with nothing copied. An object hashes by
 ## identity, so the fields that hold objects hash each one's own fingerprint().
-func fingerprints() -> Dictionary[String, int]:
+## With `known`, a record nobody has taken to write since it was last read keeps the hash it had
+## then (StateRecord.fingerprint_table).
+func fingerprints(known := false) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
 	for p: Dictionary in get_property_list():
 		var name: String = p["name"]
 		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not name in UNSAVED:
 			out[name] = 0 if name in OBJECTS \
-				else StateRecord.fingerprint_of(get(name)) if name in RECORDS else hash(get(name))
+				else StateRecord.fingerprint_table(get(name), known) if name in RECORDS else hash(get(name))
 	out["rng"] = rng.fingerprint() if rng != null else 0
 	var parts: Array = []
 	for id: Variant in characters:
@@ -718,6 +743,7 @@ func copy() -> GameState:
 		s.factions[faction] = factions[faction].clone()
 	s.rng = rng.clone() if rng != null else null
 	s.hazards_rev = 0
+	s.news_posts = 0
 	# every metric the template names is present, as from_dict guarantees
 	for key: String in default_metrics().keys():
 		if not s.metrics.has(key):
@@ -826,6 +852,8 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.recent_outcomes = s.recent_outcomes.filter(__is_told)
 	StateRecord.load_list(decode_values(d["promises"]), s.promises)
 	s.event_state.read(decode_values(d.get("event_state", {})))
+	s.story_hold.read(decode_values(d.get("story_hold", {})))   # an older save has none: StoryWatch writes it as it loads
+	s.news_box.read(decode_values(d.get("news_box", {})))   # absent where nothing waits, and from an earlier save
 	var waiting: Dictionary = decode_values(d.get("pending_event", {}))
 	if not waiting.is_empty():
 		s.pending_event = PendingEvent.new()

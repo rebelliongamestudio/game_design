@@ -161,7 +161,7 @@ func test_a_person_goes_to_a_cell_and_out_of_it_from_their_page() -> void:
 	__order_button(page, Punishments.IMPRISON).pressed.emit()
 	__order_button(page, Punishments.IMPRISON).pressed.emit()
 	await wait_process_frames(2)
-	assert_true(Punishments.in_a_cell(session.kernel.state, ANSEL))
+	assert_true(FactionSystem.in_a_cell(session.kernel.state, ANSEL))
 	assert_false(__order_button(page, Punishments.IMPRISON).is_visible_in_tree())
 	assert_false(__order_button(page, Punishments.EXILE).is_visible_in_tree())
 	assert_false(__button(page).is_visible_in_tree(), "the Spymaster need not look for him")

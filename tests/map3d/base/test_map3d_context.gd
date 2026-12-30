@@ -4,21 +4,14 @@ const SuiteData := preload("res://tests/suite_data.gd")
 ## the pack <-> world round trip, the ground under a point, the scales and the
 ## camera pose, with no session and no view.
 
-const RunDir := preload("res://tests/run_dir.gd")
-var _fixture := RunDir.dir("map3d_context").path_join("test_map3d_ctx_world.tscn")
+const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
+var _fixture := FixtureWorld.empty()
 const WORLD := {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0],
 	"pack_px": [2560, 929], "sea_y": 5.0}
 
 
 func before_all() -> void:
 	session.run(&"start_campaign", [42])
-	var root := Node3D.new()
-	root.name = "Fixture"
-	root.set_meta("map3d_world", WORLD)
-	var packed := PackedScene.new()
-	packed.pack(root)
-	ResourceSaver.save(packed, _fixture)
-	root.free()
 
 
 func _view() -> Map3DView:
@@ -58,9 +51,9 @@ func test_the_scales_default_to_one() -> void:
 
 func test_the_steps_are_the_balance_values() -> void:
 	var q := Map3DQualityView.new(session.kernel.data)
-	assert_eq(q.line_step(), session.kernel.data.bal("map3d_line_step_m"))
-	assert_eq(q.road_step(), session.kernel.data.bal("map3d_road_step_m"))
-	assert_eq(q.river_step(), session.kernel.data.bal("map3d_river_mesh_step_m"))
+	assert_eq(q.line_step(), LookTables.number("map3d_line_step_m"))
+	assert_eq(q.road_step(), LookTables.number("map3d_road_step_m"))
+	assert_eq(q.river_step(), LookTables.number("map3d_river_mesh_step_m"))
 
 
 func test_the_view_hands_out_its_context() -> void:
@@ -216,7 +209,7 @@ func test_pick_reach_never_falls_below_the_pick_floor() -> void:
 	var village := _some_burg("village")
 	assert_ne(village, "", "the pack has a village")
 	var r := c.cam.pick_reach_px(Map3DTables.all().settlements["village"], 5000000.0)
-	assert_almost_eq(r, session.kernel.data.bal("map3d_pick_px"), 0.01,
+	assert_almost_eq(r, LookTables.number("map3d_pick_px"), 0.01,
 		"far enough that the footprint's screen size shrinks under the floor")
 
 
@@ -266,7 +259,7 @@ func test_settlement_rects_sizes_on_the_drawn_dot_not_the_footprint() -> void:
 	# map3d_pick_px floor the far view falls back to. 1.4x the floor leaves
 	# room: a capital's built ground is derived from its house COUNT
 	# (house_radius_m), and this is not pinned to one count.
-	assert_gt(reach, session.kernel.data.bal("map3d_pick_px") * 1.4,
+	assert_gt(reach, LookTables.number("map3d_pick_px") * 1.4,
 		"the ground footprint reach is real and large this close, well past the floor")
 	var p := v.size * 0.5  # look_at_pack centres the target on screen
 	for r: Rect2 in c.cam.settlement_rects():

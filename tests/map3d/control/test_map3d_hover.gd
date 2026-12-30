@@ -5,20 +5,13 @@ extends SessionTest
 ## The built scene is git-ignored, so the view loads
 ## a flat fixture world carrying the same `map3d_world` metadata.
 
-const RunDir := preload("res://tests/run_dir.gd")
-var _fixture := RunDir.dir("map3d_hover").path_join("test_map3d_hover_world.tscn")
+const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
+var _fixture := FixtureWorld.empty()
 const WORLD := {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0],
 	"pack_px": [2560, 929], "sea_y": 5.0}
 
 
 func before_all() -> void:
-	var root := Node3D.new()
-	root.name = "Fixture"
-	root.set_meta("map3d_world", WORLD)
-	var packed := PackedScene.new()
-	packed.pack(root)
-	ResourceSaver.save(packed, _fixture)
-	root.free()
 	Map3DView.world_override = _fixture  # GameRoot's own views open it too
 
 
@@ -100,7 +93,7 @@ func test_a_landmark_shows_its_name_and_its_lines_in_words() -> void:
 	var m: Dictionary = Elevation.landmarks(data)[0]
 	v._picker.hover_pick(MapTarget.landmark(int(m["cell"])), Vector2(200, 150))
 	var want := PackedStringArray([String(m["name"])])
-	want.append_array(Words.each(data, session.kernel.state, MapObjects.landmark_lines(data, session.kernel.state, int(m["cell"]))))
+	want.append_array(Words.each(session.kernel.names, MapObjects.landmark_lines(data, session.kernel.state, int(m["cell"]))))
 	assert_eq(v._picker.hover_tooltip(), "\n".join(want))
 	assert_false(v._picker.hover_tooltip().contains("\"key\""), "no raw message")
 
@@ -118,7 +111,7 @@ func test_the_hovered_kingdom_is_outlined_from_its_live_outline() -> void:
 	v._picker.hover_pick(MapTarget.province(_province_of("player_realm")), Vector2.ZERO)
 	var expected: PackedVector3Array = Map3DBorders.ribbon_arrays(
 		Map3DBorders.kingdom_lines(session.kernel.data, RealmBorders.of(session.kernel.data, session.kernel.state), WORLD, mine,
-			session.kernel.data.bal("map3d_line_step_m")),
+			LookTables.number("map3d_line_step_m")),
 		func(_xz: Vector2) -> float: return 5.0)[Mesh.ARRAY_VERTEX]
 	var hover := v._lines.line_mesh("Hover")
 	assert_not_null(hover)
@@ -175,7 +168,7 @@ func test_a_drag_clears_the_hover() -> void:
 # --- the screen's left column --------------------------------------------------
 
 func _court() -> GameRoot:
-	session.kernel.data.balance["map3d_default"] = 1.0
+	LookTables.numbers["map3d_default"] = 1.0
 	var r: GameRoot = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(r)
 	r.force_map3d_scene(true)
@@ -183,7 +176,7 @@ func _court() -> GameRoot:
 	r._switch_to(GameShell.State.COURT)
 	r.current_screen.enter_court(null)
 	await wait_process_frames(2)
-	session.kernel.data.balance["map3d_default"] = 0.0
+	LookTables.numbers["map3d_default"] = 0.0
 	return r
 
 

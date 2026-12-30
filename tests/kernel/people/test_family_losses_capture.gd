@@ -44,9 +44,9 @@ func test_noble_cadre_capture_moves_opinion_once() -> void:
 	assert_eq((state.characters["h1"] as Character).opinion, 7)
 	var rows: Array[BattleRecord.Grief] = state.battles[0].book.family_changes
 	assert_eq(rows.size(), 1)
-	var reason := Words.text(repo, state, rows[0].reason)
+	var reason := Words.text(NameAnswers.of(repo, state), rows[0].reason)
 	assert_eq(reason, "Harrow had 3 nobles of its following taken prisoner at %s"
-		% Words.text(repo, state, MapManors.field_label(repo, state, state.battles[0].town, state.battles[0].at())))
+		% Words.text(NameAnswers.of(repo, state), MapManors.field_label(repo, state, state.battles[0].town, state.battles[0].at())))
 
 func test_replay_changes_nothing() -> void:
 	_capture("c1")

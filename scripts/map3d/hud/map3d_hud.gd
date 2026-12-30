@@ -142,7 +142,7 @@ func _notification(what: int) -> void:
 ## The legend and its tab in the current language; the pieces word themselves as they draw.
 func reword() -> void:
 	var tab := get_node_or_null("LegendTab") as Button
-	if tab != null: tab.text = Words.say(ctx.repo, src.game.state(), "ui.map.legend")
+	if tab != null: tab.text = Words.say(src.game.names, "ui.map.legend")
 	if __legend() != null: __legend().queue_redraw()
 
 
@@ -246,8 +246,8 @@ static func needle_angle(yaw_deg: float) -> float:
 func compass_rect() -> Rect2:
 	if ctx == null:
 		return Rect2()
-	var d := ctx.repo.bal("map_compass_size_px")
-	var m := ctx.repo.bal("map_compass_margin_px")
+	var d := LookTables.number("map_compass_size_px")
+	var m := LookTables.number("map_compass_margin_px")
 	return Rect2(Vector2(m, m), Vector2(d, d)) if d > 0.0 else Rect2()
 
 

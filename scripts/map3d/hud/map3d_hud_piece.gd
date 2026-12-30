@@ -55,7 +55,7 @@ const MAX_DRAPE_POINTS := 400
 
 func draped(a: Vector2, b: Vector2) -> PackedVector2Array:
 	var out := PackedVector2Array()
-	var n := clampi(int(ceil(a.distance_to(b) / maxf(ctx.repo.bal("map3d_line_step_m"), 1.0))), 1, MAX_DRAPE_POINTS)
+	var n := clampi(int(ceil(a.distance_to(b) / maxf(LookTables.number("map3d_line_step_m"), 1.0))), 1, MAX_DRAPE_POINTS)
 	for i in n + 1:
 		var p: Variant = on_ground(a.lerp(b, float(i) / float(n)))
 		if p == null:

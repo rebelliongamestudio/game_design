@@ -48,7 +48,7 @@ func _court() -> GameRoot:
 
 
 func _waiting() -> Array[String]:
-	return ConversationBeats.waiting(session.kernel.current_report, session.kernel.state, session.kernel.data, session.kernel.court)
+	return ConversationBeats.waiting(session.kernel.current_report, session.kernel)
 
 
 ## A real left click on `id`'s miniature by the seal of the screen that shows.
@@ -78,7 +78,7 @@ func _assert_heard(r: GameRoot, id: String) -> void:
 	if beat == null:
 		return
 	assert_eq(beat.portrait_id, id)
-	assert_eq(stage.sheet_name(), Words.person_name(session.kernel.data, session.kernel.state, id))
+	assert_eq(stage.sheet_name(), Words.person_name(session.kernel.names, id))
 	assert_ne(stage.speech_text().strip_edges(), "", "their words are on the sheet")
 	var offers := 0
 	for button: Button in stage.reply_buttons():
@@ -137,7 +137,7 @@ func test_an_event_that_falls_during_a_talk_is_heard_from_its_presenter() -> voi
 	session.fixture(func(st: GameState) -> Variant: return session.kernel.engine.events._fire("ev_01", st))
 	session.pump_on_send = false
 	await wait_process_frames(2)
-	var presenter := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm)
+	var presenter := ConversationBeats.event_presenter(session.kernel)
 	await _click_councillor(r, presenter)
 	var stage := r.current_screen as ConversationScene
 	assert_true(stage.current_beat() is ConversationBeats.OfEvent, "the event is on the sheet")

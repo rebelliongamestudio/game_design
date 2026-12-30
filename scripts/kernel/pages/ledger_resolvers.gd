@@ -295,7 +295,7 @@ static func instances(name: String, repo: DataRepository, state: GameState, type
 		"houses":
 			var seen := {}
 			for code: String in MapOwnership.provinces_of(repo, state, realm):
-				var fam := MapManors.house_name_of(repo, code)
+				var fam := Province.house_name_of(repo, code)
 				if fam != "" and not seen.has(fam):
 					seen[fam] = true
 					out.append({"id": "house:" + fam, "strain": 0})
@@ -350,7 +350,7 @@ static func _sort_name(state: GameState, row: Dictionary) -> String:
 ## within one memo (the galaxy's worklist checks a new end's label once to
 ## tell whether it still exists, then `_node` asks for the
 ## same label again to build it — a manor's or a building's label rebuilds
-## MapManors.label_of's lookups each time, doubling the cost of every newly
+## ManorPlace.label_of's lookups each time, doubling the cost of every newly
 ## discovered node and pushing the galaxy over its ms budget).
 static func label_of(repo: DataRepository, state: GameState, id: String) -> Variant:
 	if not memo_active():
@@ -370,10 +370,10 @@ static func _label_of_raw(repo: DataRepository, state: GameState, id: String) ->
 	var rest := LedgerLinks.rest(id)
 	match kind:
 		"type":
-			var type := Ledger.type_row(repo, rest)
+			var type := LedgerType.find(repo, rest)
 			return type.named() if type != null else ""
 		"manor":
-			return MapManors.label_of(repo, int(rest)) if repo.manors.has(int(rest)) else ""
+			return ManorPlace.label_of(repo, int(rest)) if repo.manors.has(int(rest)) else ""
 		"province":
 			return repo.province_label(rest) if repo.provinces.has(rest) else ""
 		"peasants":

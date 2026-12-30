@@ -62,7 +62,7 @@ func test_the_real_parts_files_carry_every_kit_row() -> void:
 		var names: Array[String] = []
 		for m: MeshInstance3D in Map3DUnits.meshes(root):
 			names.append(String(m.name))
-		var rows := WarFolio.kit_of(session.kernel.data, arm)
+		var rows := KitPiece.kit_of(session.kernel.data, arm)
 		assert_gt(rows.size(), 0)
 		for row in rows:
 			assert_true(names.has(row.part), "%s has its %s" % [arm, row.part])
@@ -73,11 +73,11 @@ func test_the_real_parts_files_carry_every_kit_row() -> void:
 func test_the_real_parts_fly_apart_in_the_figure() -> void:
 	for arm: String in ["infantry", "cavalry"]:
 		assert_true(fig.show_parts(session.kernel.data, arm), arm)
-		assert_eq(fig.part_labels().size(), WarFolio.kit_of(session.kernel.data, arm).size(), "%s: a label per part" % arm)
+		assert_eq(fig.part_labels().size(), KitPiece.kit_of(session.kernel.data, arm).size(), "%s: a label per part" % arm)
 		var helm := _part("helmet")
 		var home := helm.position
 		fig.explode(1.0)
-		assert_almost_eq((helm.position - home).length(), session.kernel.data.bal("war_explode_m"), 0.0001)
+		assert_almost_eq((helm.position - home).length(), LookTables.number("war_explode_m"), 0.0001)
 		assert_gt(helm.position.y, home.y, "%s: the helmet flies up" % arm)
 		fig.show_drill()
 
@@ -93,11 +93,11 @@ func test_the_parts_sit_assembled_then_fly_apart_and_come_back() -> void:
 	assert_eq(home, Vector3(-0.5, 1.1, 0), "assembled: every part where the kit stands")
 	fig.explode(1.0)
 	var moved := _part("shield").position - home
-	assert_almost_eq(moved.length(), session.kernel.data.bal("war_explode_m"), 0.0001, "a full explosion is war_explode_m")
+	assert_almost_eq(moved.length(), LookTables.number("war_explode_m"), 0.0001, "a full explosion is war_explode_m")
 	assert_lt(moved.x, 0.0, "the shield flies out to the side it stood on")
 	assert_gt((_part("helmet").position - Vector3(0, 1.7, 0)).y, 0.0, "the helmet flies up")
 	fig.explode(0.5)
-	assert_almost_eq((_part("shield").position - home).length(), session.kernel.data.bal("war_explode_m") * 0.5, 0.0001)
+	assert_almost_eq((_part("shield").position - home).length(), LookTables.number("war_explode_m") * 0.5, 0.0001)
 	fig.explode(0.0)
 	assert_eq(_part("shield").position, home)
 
@@ -107,7 +107,7 @@ func test_each_kit_row_that_names_a_part_gets_its_label() -> void:
 	var texts: Array[String] = []
 	for l: Label3D in fig.part_labels():
 		texts.append(l.text)
-	for row: KitPiece in WarFolio.kit_of(session.kernel.data, "infantry"):
+	for row: KitPiece in KitPiece.kit_of(session.kernel.data, "infantry"):
 		var present := _part(row.part) != null
 		assert_eq(texts.has(row.label), present, "%s labelled iff its part exists" % row.part)
 	assert_eq(texts.size(), 4, "helmet, cuirass, shield and sword of the stand-in")
@@ -162,7 +162,7 @@ func _to_root(m: Node3D) -> Vector3:
 func test_each_labelled_part_has_a_leader_line_from_its_centre_to_its_label() -> void:
 	fig.show_parts_from(session.kernel.data, "infantry", _parts_scene())
 	fig.explode(1.0)
-	for row: KitPiece in WarFolio.kit_of(session.kernel.data, "infantry"):
+	for row: KitPiece in KitPiece.kit_of(session.kernel.data, "infantry"):
 		var part := row.part
 		if _part(part) == null:
 			continue
@@ -198,7 +198,7 @@ func test_a_label_carries_its_note_in_a_smaller_line_under_the_name() -> void:
 	var shield_note := fig.parts_root().find_child("Note_shield", true, false) as Label3D
 	var name_label := fig.parts_root().find_child("Label_shield", true, false) as Label3D
 	var want := ""
-	for row: KitPiece in WarFolio.kit_of(session.kernel.data, "infantry"):
+	for row: KitPiece in KitPiece.kit_of(session.kernel.data, "infantry"):
 		if row.part == "shield":
 			want = row.note
 	assert_ne(want, "")
@@ -229,7 +229,7 @@ func test_nested_parts_are_measured_and_flown_in_the_roots_space() -> void:
 	var home := _to_root(_part("shield"))
 	fig.explode(1.0)
 	var moved := _to_root(_part("shield")) - home
-	assert_almost_eq(moved.length(), session.kernel.data.bal("war_explode_m"), 0.0001, "the flight is war_explode_m in the root's space, not the group's doubled one")
+	assert_almost_eq(moved.length(), LookTables.number("war_explode_m"), 0.0001, "the flight is war_explode_m in the root's space, not the group's doubled one")
 	assert_lt(moved.x, 0.0)
 
 
@@ -237,11 +237,11 @@ func test_a_resize_re_pitches_the_kits_hatching_and_the_frame_matches_the_drill(
 	fig.show_parts_from(session.kernel.data, "infantry", _parts_scene())
 	var mat: ShaderMaterial = fig._parts_mat
 	var before := float(mat.get_shader_parameter("stroke_px"))
-	assert_almost_eq(before, session.kernel.data.bal("war_figure_stroke_px") * fig.window_scale(), 0.0001)
+	assert_almost_eq(before, LookTables.number("war_figure_stroke_px") * fig.window_scale(), 0.0001)
 	fig._stroke_px = 11.0
 	fig._fit_viewport()
 	assert_almost_eq(float(mat.get_shader_parameter("stroke_px")), 11.0 * fig.window_scale(), 0.0001)
-	assert_almost_eq((fig.get_node("%FigCamera") as Camera3D).fov, session.kernel.data.bal("war_figure_fov"), 0.0001)
+	assert_almost_eq((fig.get_node("%FigCamera") as Camera3D).fov, LookTables.number("war_figure_fov"), 0.0001)
 
 
 ## The names stand in two columns beside the flown-apart kit as the camera
@@ -266,7 +266,23 @@ func test_the_names_flank_the_kit_and_never_overlap() -> void:
 		assert_true(x >= hi or x <= lo, "%s stands beside the kit (%.3f, kit %.3f..%.3f)" % [l.text, x, lo, hi])
 		var side := 1 if x >= hi else -1
 		for y: float in ys.get(side, []):
-			assert_gt(absf(y - l.global_position.y), session.kernel.data.bal("war_explode_label_px") * session.kernel.data.bal("war_explode_label_pixel_m"),
+			assert_gt(absf(y - l.global_position.y), LookTables.number("war_explode_label_px") * LookTables.number("war_explode_label_pixel_m"),
 				"%s keeps clear of its neighbour" % l.text)
 		ys[side] = (ys.get(side, []) as Array) + [l.global_position.y]
 
+
+## A name's room in its column is the name and two lines of its note (war_explode_label_rows): none of the
+## horseman's notes wraps to a third, in either language.
+func test_the_horsemans_notes_keep_to_two_lines() -> void:
+	var was := TranslationServer.get_locale()
+	var width := LookTables.number("war_explode_note_w_px")
+	var px := int(LookTables.number("war_explode_note_px"))
+	for locale: String in ["en", "zh"]:
+		TranslationServer.set_locale(locale)
+		assert_true(fig.show_parts(session.kernel.data, "cavalry"))
+		for note: Label3D in fig.note_labels():
+			var para := TextParagraph.new()
+			para.add_string(note.text, note.font, px)
+			para.width = width
+			assert_lte(para.get_line_count(), 2, "%s %s: %s" % [locale, note.name, note.text])
+	TranslationServer.set_locale(was)

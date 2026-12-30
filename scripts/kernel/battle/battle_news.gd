@@ -1,5 +1,5 @@
 class_name BattleNews
-extends StateRecord
+extends WarNews
 ## Something that happened in a battle: an event of the day (DayJournal.battles), of the battle's own book
 ## while it is fought (Battle.Book) and after (BattleRecord), and of what no letter has told yet
 ## (GameState.battle_untold). What a kind has beside its battle stands in a class of its own below; `of_row`
@@ -21,15 +21,15 @@ const RITE := "rite"
 const SMALL_FORCE := "small_force"
 const DECISION := "battle_event"
 
-const ALWAYS: Array[String] = ["kind", "battle_id"]
-const SOMETIMES: Array[String] = ["substep_index", "reason"]
 
 var kind := ""
 var battle_id := -1
+@export_group(UNLESS_AT_REST)
 ## The tactical substep of the day it came in; -1 until the day has filed it.
 var substep_index := -1
 ## Why, a message, where the kind has one.
 var reason: Variant = null
+@export_group(FLAT_PARTS)
 ## Who faced whom and where; null for a kind that does not say (a join, a merge).
 var field: Field = null
 
@@ -38,18 +38,6 @@ func _init(p_kind := "", p_battle_id := -1, p_field: Field = null) -> void:
 	kind = p_kind
 	battle_id = p_battle_id
 	field = p_field
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
-
-
-func _flat() -> Array[String]:
-	return ["field"]
 
 
 func _new_part(_field: String) -> StateRecord:
@@ -146,7 +134,6 @@ func named() -> Array[String]:
 ## Who faced whom, and where.
 class Field:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["att", "def", "town", "place_x_m", "place_y_m"]
 	var att: Array[String] = []
 	var def: Array[String] = []
 	## The town it is fought at; "" in the open.
@@ -154,9 +141,6 @@ class Field:
 	## Whole metres.
 	var place_x_m := 0
 	var place_y_m := 0
-
-	func _always() -> Array[String]:
-		return ALWAYS
 
 	## The units of `which`, "att" or "def".
 	func units_of(which: String) -> Array[String]:
@@ -190,11 +174,10 @@ class Field:
 ## A unit that left the field: from which side, why, and whether it had broken.
 class Leaver:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["code", "side", "why"]
-	const SOMETIMES: Array[String] = ["broke"]
 	var code := ""
 	var side := ""
 	var why := ""
+	@export_group(UNLESS_AT_REST)
 	var broke := false
 
 	func _init(p_code := "", p_side := "", p_why := "", p_broke := false) -> void:
@@ -202,12 +185,6 @@ class Leaver:
 		side = p_side
 		why = p_why
 		broke = p_broke
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 
 ## Copies of `gone`: news keeps its own.
@@ -221,39 +198,22 @@ static func copies(gone: Array[Leaver]) -> Array[Leaver]:
 ## What a day's fighting did to a unit: men, and points of morale.
 class Toll:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["dead", "wounded", "morale"]
-	const SOMETIMES: Array[String] = ["reason"]
 	var dead := 0
 	var wounded := 0
 	var morale := 0
+	@export_group(UNLESS_AT_REST)
 	var reason: Variant = null
-
-	func _init(p_dead := 0, p_wounded := 0, p_morale := 0) -> void:
-		dead = p_dead
-		wounded = p_wounded
-		morale = p_morale
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 
 ## Two met and no battle came of it. It has no battle, so it says itself who they were.
 class Declined:
 	extends BattleNews
-	const __ALWAYS: Array[String] = ["kind", "battle_id", "fighters"]
 	var fighters: Dictionary = {}   ## unit -> BattleReport.identity
-
-	func _always() -> Array[String]:
-		return __ALWAYS
 
 
 ## A unit came into the battle.
 class Joined:
 	extends BattleNews
-	const __ALWAYS: Array[String] = ["kind", "battle_id", "code", "side"]
 	var code := ""
 	var side := ""
 
@@ -266,28 +226,17 @@ class Joined:
 		news.side = p_side
 		return news
 
-	func _always() -> Array[String]:
-		return __ALWAYS
-
 
 ## Two battles became one: `battle_id` goes on, `absorbed` is gone.
 class Merged:
 	extends BattleNews
-	const __ALWAYS: Array[String] = ["kind", "battle_id", "absorbed"]
 	var absorbed := -1
-
-	func _always() -> Array[String]:
-		return __ALWAYS
 
 
 ## Units broke, and take to the road.
 class Broke:
 	extends BattleNews
-	const __ALWAYS: Array[String] = ["kind", "battle_id", "codes"]
 	var codes: Array[String] = []
-
-	func _always() -> Array[String]:
-		return __ALWAYS
 
 	func named() -> Array[String]:
 		return super() + codes
@@ -296,12 +245,8 @@ class Broke:
 ## Units left a battle in which nobody fought that day.
 class Withdrawal:
 	extends BattleNews
-	const __ALWAYS: Array[String] = ["kind", "battle_id", "day", "left"]
 	var day := 0
 	var left: Array[Leaver] = []
-
-	func _always() -> Array[String]:
-		return __ALWAYS
 
 	func leavers() -> Array[Leaver]:
 		return left
@@ -310,25 +255,16 @@ class Withdrawal:
 ## A day's fighting, or several days' made one for a letter (BattleLetters.fold).
 class Round:
 	extends BattleNews
-	const __ALWAYS: Array[String] = ["kind", "battle_id", "round", "tier", "results", "left"]
-	const __SOMETIMES: Array[String] = ["substep_index", "reason", "from_round"]
 	var round := 0
-	## The first of the days made one; 0 for a day by itself.
-	var from_round := 0
 	var tier := ""   ## a tier of battle_outcomes.csv
 	var results: Dictionary[String, Toll] = {}   ## by unit
 	var left: Array[Leaver] = []
+	@export_group(UNLESS_AT_REST)
+	## The first of the days made one; 0 for a day by itself.
+	var from_round := 0
+	@export_group(FLAT_PARTS)
 	## How it was drawn; null for days made one.
 	var drawn: Drawn = null
-
-	func _always() -> Array[String]:
-		return __ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return __SOMETIMES
-
-	func _flat() -> Array[String]:
-		return ["field", "drawn"]
 
 	func _new_part(part: String) -> StateRecord:
 		return Drawn.new() if part == "drawn" else super(part)
@@ -358,8 +294,6 @@ class Round:
 ## The draw behind a round, as PendingRound had it. Each side's power, the odds and the roll are per mille.
 class Drawn:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["att_power", "def_power", "odds", "roll", "eff", "contexts", "costs",
-		"unit_actions", "pairs"]
 	var att_power := 0
 	var def_power := 0
 	var odds := 0
@@ -372,36 +306,17 @@ class Drawn:
 
 	static func of(pending: PendingRound) -> Drawn:
 		var out := Drawn.new()
-		out.att_power = pending.att_power
-		out.def_power = pending.def_power
-		out.odds = pending.odds
-		out.roll = pending.roll
-		out.eff = pending.eff
-		for side in pending.contexts:
-			out.contexts[side] = pending.contexts[side].clone() as PendingRound.Context
-		for cost in pending.costs:
-			out.costs.append(cost.clone() as PendingRound.Cost)
-		for code in pending.unit_actions:
-			out.unit_actions[code] = pending.unit_actions[code].clone() as UnitAction
-		for pair in pending.pairs:
-			out.pairs.append(pair.clone() as LinePair)
+		out.take(pending, out._always())
 		return out
-
-	func _always() -> Array[String]:
-		return ALWAYS
 
 
 ## The battle is over: why, and who won ("att", "def", "" for neither).
 class Over:
 	extends BattleNews
-	const __ALWAYS: Array[String] = ["kind", "battle_id", "why", "winner", "rounds", "left"]
 	var why := ""
 	var winner := ""
 	var rounds := 0
 	var left: Array[Leaver] = []
-
-	func _always() -> Array[String]:
-		return __ALWAYS
 
 	func leavers() -> Array[Leaver]:
 		return left
@@ -410,30 +325,19 @@ class Over:
 ## What the foe took of those who left (BattlePursuit).
 class Pursuit:
 	extends BattleNews
-	const __ALWAYS: Array[String] = ["kind", "battle_id", "day", "results", "strikes"]
 	var day := 0
 	var results: Dictionary[String, Toll] = {}   ## by unit
 	var strikes: Array = []   ## {by, on}: who struck whom
-
-	func _always() -> Array[String]:
-		return __ALWAYS
 
 
 ## What a talk before the lines, a rite or a small force moved: the base of those three. `effects` are
 ## {kind, who, delta, reason}.
 class Staked:
 	extends BattleNews
-	const __ALWAYS: Array[String] = ["kind", "battle_id", "crown_side", "effects"]
-	const __SOMETIMES: Array[String] = ["substep_index", "reason", "token"]
-	var token := ""        ## of the choice it answers
 	var crown_side := ""   ## "att" or "def"
 	var effects: Array = []
-
-	func _always() -> Array[String]:
-		return __ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return __SOMETIMES
+	@export_group(UNLESS_AT_REST)
+	var token := ""   ## of the choice it answers
 
 	func moved() -> Array:
 		return effects
@@ -445,8 +349,6 @@ class Staked:
 ## The talk with the envoys (BattleEnvoys).
 class Talk:
 	extends Staked
-	const __TALK: Array[String] = ["kind", "battle_id", "crown_side", "effects", "crown", "enemy", "opening", "choice",
-		"agreed", "gold"]
 	var crown := ""     ## who spoke for the crown, and for the enemy
 	var enemy := ""
 	var opening := ""   ## what the enemy opened with
@@ -454,50 +356,30 @@ class Talk:
 	var agreed := ""    ## the terms; "" for none
 	var gold := 0
 
-	func _always() -> Array[String]:
-		return __TALK
-
 
 ## The king's rite before the lines (BattleKingsRite).
 class Rite:
 	extends Staked
-	const __RITE: Array[String] = ["kind", "battle_id", "crown_side", "effects", "rite", "man"]
 	var rite := ""
 	var man := ""   ## the banneret; "" for another rite
-
-	func _always() -> Array[String]:
-		return __RITE
 
 
 ## What became of a small force's venture (SmallForceFate).
 class SmallForceNews:
 	extends Staked
-	const __FORCE: Array[String] = ["kind", "battle_id", "crown_side", "effects", "choice", "won", "held"]
 	var choice := ""
 	var won := false
 	var held := false
-
-	func _always() -> Array[String]:
-		return __FORCE
 
 
 ## The champions' ride or its refusal, as BattleRite.Duel has it.
 class Duel:
 	extends BattleNews
-	const __ALWAYS: Array[String] = ["kind", "battle_id", "crown_side"]
-	const __SOMETIMES: Array[String] = ["substep_index", "reason", "token"]
-	var token := ""
 	var crown_side := ""
+	@export_group(UNLESS_AT_REST)
+	var token := ""
+	@export_group(FLAT_PARTS)
 	var ride := BattleRite.Duel.new()
-
-	func _always() -> Array[String]:
-		return __ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return __SOMETIMES
-
-	func _flat() -> Array[String]:
-		return ["field", "ride"]
 
 	func _new_part(part: String) -> StateRecord:
 		return BattleRite.Duel.new() if part == "ride" else super(part)
@@ -522,14 +404,10 @@ class Duel:
 ## A choice the king made in the battle (BattleEvents).
 class Decision:
 	extends BattleNews
-	const __ALWAYS: Array[String] = ["kind", "battle_id", "token", "event_id", "receipt", "unit"]
 	var token := ""
 	var event_id := ""
 	var receipt: BattleEvent.Receipt = null   ## saved as {} while there is none
 	var unit := ""
-
-	func _always() -> Array[String]:
-		return __ALWAYS
 
 	func _new_part(part: String) -> StateRecord:
 		return BattleEvent.Receipt.new() if part == "receipt" else super(part)
@@ -547,14 +425,10 @@ class Decision:
 ## What no letter has told yet of one battle: a row of GameState.battle_untold, saved as the bare list.
 class Untold:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["news"]
 	var news: Array[BattleNews] = []
 
 	func _init(p_news: Array[BattleNews] = []) -> void:
 		news = p_news
-
-	func _always() -> Array[String]:
-		return ALWAYS
 
 	static func save_all(table: Dictionary[String, Untold]) -> Dictionary:
 		var out := {}

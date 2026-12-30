@@ -43,7 +43,7 @@ func test_parley_opens_in_the_lower_third_without_dimming() -> void:
 		for option in (_pending() as DecisionView.Parley).options:
 			if "champion_" + option.choice.trim_prefix("champion:") == String(champion.name):
 				for price: Variant in option.price:
-					assert_string_contains(detail, Words.text(session.kernel.data, session.kernel.state, price), "his price is shown")
+					assert_string_contains(detail, Words.text(session.kernel.names, price), "his price is shown")
 
 
 func test_choosing_a_champion_shows_the_result_and_holds_the_clock() -> void:
@@ -65,7 +65,7 @@ func test_choosing_a_champion_shows_the_result_and_holds_the_clock() -> void:
 		return
 	var winner := duel.crown if duel.winner == duel.crown_side else duel.enemy
 	var text := String((parley.find_child("Call", true, false) as Label).text)
-	assert_string_contains(text, Words.text(session.kernel.data, session.kernel.state, winner.name), "the result names the winner")
+	assert_string_contains(text, Words.text(session.kernel.names, winner.name), "the result names the winner")
 	assert_string_contains(text, tr("battle.duel.fate." + duel.fate), "and the loser's fate")
 	assert_eq(session.clock.speed, 0, "the clock waits on the result")
 	# whatever befalls the loser is told: a harm by its effect, a fall that harms nobody all the same
@@ -100,7 +100,7 @@ func test_the_duel_is_watched_before_it_is_told() -> void:
 	assert_false(window.visible, "nothing is told while they do")
 	assert_true(watching.visible, "but how to go straight to the outcome")
 	assert_true(session.clock.is_holding("parley_result"))
-	assert_almost_eq(view._ctx.cam.distance, session.kernel.data.bal("map3d_show_camera_m"), 1.0, "the camera is with the riders")
+	assert_almost_eq(view._ctx.cam.distance, LookTables.number("map3d_show_camera_m"), 1.0, "the camera is with the riders")
 	TranslationServer.set_locale("zh")
 	await wait_process_frames(2)
 	assert_false(window.visible, "a change of language tells nothing either")
@@ -204,9 +204,9 @@ func test_opening_frames_the_field() -> void:
 		return
 	var view: Map3DView = root.current_screen.map3d_view()
 	assert_true(view.is_loaded(), "the fixture world loads")
-	var want := Map3DGeometry.pack_to_world(WORLD, (_pending() as DecisionView.Called).place_pack)
+	var want := Map3DGeometry.pack_to_world(FixtureWorld.WORLD, (_pending() as DecisionView.Called).place_pack)
 	assert_almost_eq(view.context().cam.target, want, Vector2(1.0, 1.0), "the camera looks at the field between the lines")
-	assert_almost_eq(view.context().cam.distance, session.kernel.data.bal("map3d_parley_camera_m"), 1.0, "from the parley's distance")
+	assert_almost_eq(view.context().cam.distance, LookTables.number("map3d_parley_camera_m"), 1.0, "from the parley's distance")
 
 
 ## The window after its first champion's button was pressed and the result came back.
@@ -300,7 +300,7 @@ func test_showing_the_same_parley_again_leaves_the_camera_where_the_player_put_i
 	wheel.pressed = true
 	view._gui_input(wheel)
 	var moved := view.context().cam.distance
-	assert_ne(moved, session.kernel.data.bal("map3d_parley_camera_m"), "the player zoomed")
+	assert_ne(moved, LookTables.number("map3d_parley_camera_m"), "the player zoomed")
 	root.bottom_bar().button("WAR ROOM").pressed.emit()
 	await wait_process_frames(3)
 	assert_false(parley.visible, "the waiting choice steps aside for the room")
@@ -320,11 +320,11 @@ func test_a_refusal_and_a_passed_parley_each_have_their_line() -> void:
 	var crown := BattlePresentation.man_view(session.kernel.data, session.kernel.state, String(ids[0]))
 	var enemy := BattlePresentation.man_view(session.kernel.data, session.kernel.state, String(ids[1]))
 	var code := String(Play.land_regiments(session.kernel.data, 400)[0])
-	var reason := Words.text(session.kernel.data, session.kernel.state, Msg.make("battle.reason.duel_refused", {"character": enemy.id}))
+	var reason := Words.text(session.kernel.names, Msg.make("battle.reason.duel_refused", {"character": enemy.id}))
 	panel.show_result(_duel({"crown_side": "def", "called_by": "att", "refused_by": "def",
 		"enemy": enemy}, [{"kind": "morale", "who": code, "delta": -5, "reason": reason}]))
 	var call: Label = panel.find_child("Call", true, false)
-	assert_string_contains(call.text, Words.text(session.kernel.data, session.kernel.state, enemy.name), "the refusal names the caller")
+	assert_string_contains(call.text, Words.text(session.kernel.names, enemy.name), "the refusal names the caller")
 	assert_string_contains(call.text, reason, "and its price, with its reason")
 	assert_string_contains(call.text, "−5")
 	panel.show_result(_duel({"crown_side": "def", "crown": crown}))
@@ -372,7 +372,7 @@ func test_every_answer_to_a_challenge_is_in_sight() -> void:
 		var called := detail.text
 		assert_false(men[0].stake.is_empty())
 		for stake: Variant in men[0].stake:
-			assert_string_contains(called, Words.text(session.kernel.data, session.kernel.state, stake), "what is staked stands there unasked")
+			assert_string_contains(called, Words.text(session.kernel.names, stake), "what is staked stands there unasked")
 		last.mouse_entered.emit()
 		await wait_process_frames(2)
 		assert_ne(detail.text, called, "he is told of")
@@ -393,9 +393,9 @@ func test_a_duels_morale_is_told_once_a_side() -> void:
 	parley.show_result(_duel({"crown_side": "att", "winner": ""}, effects))
 	var said := (parley.find_child("Call", true, false) as Label).text
 	assert_eq(said.count("\n"), 2, said)
-	assert_string_contains(said, Words.say(session.kernel.data, session.kernel.state, "ui.battle.parley.effect_morale_many",
+	assert_string_contains(said, Words.say(session.kernel.names, "ui.battle.parley.effect_morale_many",
 		{"n": 3, "delta_signed": 10}))
-	assert_eq(said.count(Words.text(session.kernel.data, session.kernel.state, won)), 1, "the reason stands once, over what it moved")
+	assert_eq(said.count(Words.text(session.kernel.names, won)), 1, "the reason stands once, over what it moved")
 
 
 ## The notice of the contact says whose the troops on each side are, and who attacks.
@@ -416,7 +416,7 @@ func test_the_contact_names_the_realms_and_who_attacks() -> void:
 		notice.open(contact)
 		assert_string_contains((notice.find_child("OwnHeading", true, false) as Label).text, MarketSystem.label_of(d, d.resolve_realm("player_realm")))
 		assert_string_contains((notice.find_child("EnemyHeading", true, false) as Label).text, foe)
-		assert_eq((notice.find_child("Notice", true, false) as Label).text, Words.say(d, session.kernel.state,
+		assert_eq((notice.find_child("Notice", true, false) as Label).text, Words.say(session.kernel.names,
 			"ui.battle.contact_we_attack" if ours_attack else "ui.battle.contact_they_attack", {"items": [foe]}))
 
 
@@ -452,7 +452,7 @@ func _usual_result_fits(locale: String) -> void:
 	var scroll := parley.find_child("Scroll", true, false) as ScrollContainer
 	var call := parley.find_child("Call", true, false) as Label
 	assert_gte(call.get_line_count(), 4, "the fight's line, what it moved for each side, and the fate")
-	assert_false(call.text.contains(Words.text(d, s, won)) or call.text.contains(Words.text(d, s, lost)), "who won is said once")
+	assert_false(call.text.contains(Words.text(session.kernel.names, won)) or call.text.contains(Words.text(session.kernel.names, lost)), "who won is said once")
 	assert_eq(call.text.count(tr("battle.duel.fate.wounded")), 1, "the fate is told once")
 	assert_lte(scroll.get_v_scroll_bar().max_value, scroll.get_v_scroll_bar().page + 0.5, "nothing is left to scroll to")
 	assert_lte(call.get_global_rect().end.y, scroll.get_global_rect().end.y + 0.5, "the last line is inside the visible rect")
@@ -642,7 +642,7 @@ func test_every_answer_and_every_end_has_its_words() -> void:
 	for locale: String in ["en", "zh"]:
 		TranslationServer.set_locale(locale)
 		for message: Dictionary in said:
-			var text := Words.text(repo, s, message)
+			var text := Words.text(session.kernel.names, message)
 			assert_false(text.contains("{") or text.contains(String(message["key"])), "%s: %s: %s" % [locale, message["key"], text])
 
 
@@ -682,7 +682,7 @@ func test_every_rite_is_in_sight_with_its_price() -> void:
 		for option in (_pending() as DecisionView.Rite).options:
 			if option.man == null:
 				for line: Variant in option.gains + option.price:
-					assert_true(_texts(parley).any(func(t: String) -> bool: return t.contains(Words.text(session.kernel.data, session.kernel.state, line))),
+					assert_true(_texts(parley).any(func(t: String) -> bool: return t.contains(Words.text(session.kernel.names, line))),
 						"%s: %s says what it gives and costs" % [locale, option.choice])
 
 
@@ -721,7 +721,7 @@ func test_a_few_people_are_named_and_many_are_counted() -> void:
 			_parley(root).show_rite(BattleNews.of_row({"kind": BattleNews.RITE, "battle_id": session.kernel.state.battles[0].id, "crown_side": "def", "rite": "pray", "man": "", "effects": effects, "town": "", "place_x_m": 0, "place_y_m": 0}))
 			var told := (_parley(root).find_child("Call", true, false) as Label).text
 			assert_false(told.contains("effect_opinion") or told.contains("{"), "%s: %s" % [locale, told])
-			var name := Words.text(session.kernel.data, session.kernel.state, Msg.person(ids[0]))
+			var name := Words.text(session.kernel.names, Msg.person(ids[0]))
 			assert_eq(told.contains(name), many == 2, "%s: %d" % [locale, many])
 
 
