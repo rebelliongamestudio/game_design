@@ -28,7 +28,7 @@ var __runs: Dictionary[String, bool] = {}  ## town -> whether it runs low, of th
 var __plight: ArmyPlight
 
 
-## The letter's towns are those it names, and those its hungry regiments draw on.
+## The letter's towns are those it names, and those its regiments draw on, hungry or losing men.
 func _init(repo: DataRepository, state: GameState, news: Missive.SupplyNews) -> void:
 	__repo = repo
 	__state = state
@@ -38,9 +38,9 @@ func _init(repo: DataRepository, state: GameState, news: Missive.SupplyNews) -> 
 		var kind := one.get_slice("@", 0)
 		var code := one.get_slice("@", 1)
 		var town := code if kind == "town_low" else ""
-		if kind in ArmyPlight.HUNGER:
-			if state.regiments.has(code) and not code in __hungry:
-				__hungry.append(code)
+		if kind in ArmyPlight.HUNGER and state.regiments.has(code) and not code in __hungry:
+			__hungry.append(code)
+		if kind in ArmyPlight.HUNGER or kind in ArmyPlight.DESERTERS:
 			if SupplyLines.state_of(state, code) == SupplyLines.FLOWING:
 				town = SupplyLines.town_of(state, code)
 		if town != "" and not town in __named:
