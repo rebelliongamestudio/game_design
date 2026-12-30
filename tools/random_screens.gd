@@ -221,7 +221,7 @@ func __reach(b: BaseButton) -> bool:
 		if up is CanvasItem and not (up as CanvasItem).visible:
 			return false
 		if up is SubViewport:
-			return __root.war_room_screen().facing_board()
+			return __root.war_room_is_open() and __root.war_room_screen().facing_board()
 		if up is ScrollContainer:
 			(up as ScrollContainer).ensure_control_visible(b)
 		up = up.get_parent()
@@ -327,7 +327,7 @@ func __read_english() -> void:
 	var word := RegEx.create_from_string("[A-Za-z]{3,}")
 	for n: Node in __root.find_children("*", "Control", true, false):
 		var c := n as Control
-		if not c.is_visible_in_tree() or (c.get_viewport() is SubViewport and not __root.war_room_screen().visible):
+		if not c.is_visible_in_tree() or (c.get_viewport() is SubViewport and not __root.war_room_is_open()):
 			continue
 		var text := ""
 		if c is Label:

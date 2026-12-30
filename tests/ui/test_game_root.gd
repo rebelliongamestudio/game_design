@@ -385,6 +385,8 @@ func test_no_screen_is_made_beside_the_threaded_loads() -> void:
 	assert_true(r.overlays_are_ready())
 	assert_false(BootLoads.loading(), "every load came in")
 	assert_eq(beside, [], "nothing was made meanwhile")
+	for page: Control in [r._war_room_screen, r._laws_screen, r._books_screen]:
+		assert_not_null(page, "in play the loading wheel covers what it takes")
 	assert_not_null(r.current_screen)
 
 ## Two lanes that read a file in common could wait for each other (BootLoads). A
