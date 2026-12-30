@@ -130,8 +130,8 @@ func test_a_hidden_member_is_found_and_seen_from_then_on() -> void:
 	assert_has(__says(letter), "letter.inquiry.for_sale")
 	assert_false(s.factions[PARTY].members[QUEEN].hidden)
 	assert_eq(__split_why(QUEEN), "")
-	var line: Dictionary = FactionCourse.known_log(data, s, PARTY).back()
-	assert_eq([line["kind"], line["who"], line["reason"]["params"]["character"]], ["found", QUEEN, QUILL], "the log says who found her")
+	var line: Faction.Line = FactionCourse.known_log(data, s, PARTY).back()
+	assert_eq([line.kind, line.who, line.reason["params"]["character"]], ["found", QUEEN, QUILL], "the log says who found her")
 	var offers := MissiveBoard.orders_of(data, s, letter)
 	assert_eq(offers.map(func(o: OrderOffer) -> String: return o.request.action_code), ["FACTION_SPLIT"])
 	assert_true(offers[0].allowed())
@@ -146,7 +146,7 @@ func __split_why(who: String) -> String:
 func test_one_the_king_knew_of_is_told_as_known() -> void:
 	__quill(60)
 	assert_has(__says(__letter_on(EDGAR)), "letter.inquiry.stands_known")
-	assert_eq(s.factions[PARTY].history.filter(func(line: Dictionary) -> bool: return line["kind"] == "found"), [])
+	assert_eq(s.factions[PARTY].history.filter(func(line: Faction.Line) -> bool: return line.kind == Faction.Line.FOUND).size(), 0)
 
 
 ## A loyal member is no contradiction: the letter tells the faction first, then says "even so".

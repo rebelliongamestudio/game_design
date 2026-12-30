@@ -50,7 +50,7 @@ func __party(stage: String, members: Array = [CORINA, EDGAR]) -> Faction:
 		if f.stage == stage:
 			break
 		FactionSystem.log_line(s, f, "stage", "", 1, Msg.make("faction.reason.stronger"))
-		f.history[-1]["tick"] = s.tick - 5
+		f.history[-1].tick = s.tick - 5
 		f.stage = next
 	f.stage_tick = s.tick
 	for heard in EARLIER:
@@ -138,8 +138,8 @@ func __rises_in(stage: String, since: int) -> int:
 	before_each()
 	s.tick = since
 	var f := __party(stage)
-	for line: Dictionary in f.history:
-		line["tick"] = since
+	for line in f.history:
+		line.tick = since
 	for month in range(FORCED, 39):
 		var one := s.copy()
 		one.tick = month

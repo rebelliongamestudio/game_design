@@ -12,10 +12,10 @@ const FACT := "dev_truth"
 
 ## One line of a faction's log, and whether the king knows of it.
 class LogLine extends RefCounted:
-	var row: Dictionary
+	var row: Faction.Line
 	var known := true
 
-	func _init(p_row: Dictionary, p_known: bool) -> void:
+	func _init(p_row: Faction.Line, p_known: bool) -> void:
 		row = p_row
 		known = p_known
 
@@ -43,7 +43,7 @@ static func say_on(card: FactCard, lines: Array[Dictionary]) -> void:
 static func log_of(repo: DataRepository, state: GameState, faction: String) -> Array[LogLine]:
 	var out: Array[LogLine] = []
 	var known := FactionCourse.known_log(repo, state, faction)
-	for row: Dictionary in state.factions[faction].history if DevMode.on else known:
+	for row: Faction.Line in state.factions[faction].history if DevMode.on else known:
 		out.append(LogLine.new(row, row in known))
 	return out
 

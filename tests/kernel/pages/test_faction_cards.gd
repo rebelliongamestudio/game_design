@@ -125,7 +125,7 @@ func test_a_secret_stage_leaves_no_trace_on_the_page() -> void:
 	var before := __all_words()
 	__party().stage = "conspiracy"
 	__party().stage_tick = s.tick
-	__party().history.append({"tick": s.tick, "kind": "stage", "who": "", "delta": 1, "reason": Msg.make("faction.reason.stronger")})
+	FactionSystem.log_line(s, __party(), Faction.Line.STAGE, "", 1, Msg.make("faction.reason.stronger"))
 	assert_eq(__all_words(), before)
 	__party().heard["conspiracy"] = 17
 	__party().told = "conspiracy"

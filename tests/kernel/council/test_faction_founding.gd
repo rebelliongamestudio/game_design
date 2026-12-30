@@ -59,7 +59,7 @@ func __weary() -> Faction:
 
 
 func __reason_over(faction: String) -> String:
-	return Msg.key_of(s.factions[faction].history.back()["reason"])
+	return Msg.key_of(s.factions[faction].history.back().reason)
 
 
 func test_a_grievance_is_what_a_year_of_decisions_took_on_one_axis() -> void:

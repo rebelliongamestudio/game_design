@@ -223,7 +223,7 @@ static func bring_defeat(repo: DataRepository, state: GameState) -> String:
 
 static func __set_stage(repo: DataRepository, state: GameState, faction: String, stage: String, reason: Variant) -> void:
 	var f := state.factions[faction]
-	FactionSystem.log_line(state, f, "stage", "", repo.faction_stages[stage].rank - repo.faction_stages[f.stage].rank, reason)
+	FactionSystem.log_line(state, f, Faction.Line.STAGE, "", repo.faction_stages[stage].rank - repo.faction_stages[f.stage].rank, reason)
 	f.stage = stage
 	f.stage_tick = state.tick
 
@@ -252,7 +252,7 @@ static func __settle_stage(repo: DataRepository, state: GameState, faction: Stri
 		if not __has_risen(state, faction):
 			Revolts.open(repo, state, faction)
 		return
-	FactionSystem.log_line(state, f, "stage", "", to.rank - at.rank,
+	FactionSystem.log_line(state, f, Faction.Line.STAGE, "", to.rank - at.rank,
 		Msg.make("faction.reason.stronger" if to == next else "faction.reason.weaker"))
 	f.stage = to.stage_code
 	f.stage_tick = state.tick
@@ -275,10 +275,10 @@ static func __months_past(repo: DataRepository, f: Faction, stage: String, tick:
 		return -1
 	var since := f.stage_tick
 	for i in range(f.history.size() - 1, -1, -1):
-		since = mini(since, int(f.history[i]["tick"]))
-		if String(f.history[i]["kind"]) != "stage":
+		since = mini(since, f.history[i].tick)
+		if f.history[i].kind != Faction.Line.STAGE:
 			continue
-		rank -= int(f.history[i]["delta"])
+		rank -= f.history[i].delta
 		if rank < least:
 			break
 	return tick - since
@@ -295,8 +295,8 @@ static func stage_before(repo: DataRepository, state: GameState, faction: String
 	if f == null:
 		return ""
 	for i in range(f.history.size() - 1, -1, -1):
-		if String(f.history[i]["kind"]) == "stage":
-			var rank := repo.faction_stages[f.stage].rank - int(f.history[i]["delta"])
+		if f.history[i].kind == Faction.Line.STAGE:
+			var rank := repo.faction_stages[f.stage].rank - f.history[i].delta
 			for stage: String in repo.faction_stages:
 				if repo.faction_stages[stage].rank == rank:
 					return stage
@@ -368,7 +368,7 @@ static func find_out(repo: DataRepository, state: GameState, faction: String, wh
 		return
 	var f := state.factions[faction]
 	f.members[who].hidden = false
-	FactionSystem.log_line(state, f, "found", who, 0, reason)
+	FactionSystem.log_line(state, f, Faction.Line.FOUND, who, 0, reason)
 	if f.told == "":
 		__tell(repo, state, faction)
 
@@ -376,23 +376,22 @@ static func find_out(repo: DataRepository, state: GameState, faction: String, wh
 ## The lines of the faction's log that the king knows of, oldest first: not one about a
 ## member he did not see, unless he sees him now, nor one to or from a stage whose secret
 ## nobody has found out.
-static func known_log(repo: DataRepository, state: GameState, faction: String) -> Array:
+static func known_log(repo: DataRepository, state: GameState, faction: String) -> Array[Faction.Line]:
 	var f := state.factions[faction]
-	var out: Array = []
+	var out: Array[Faction.Line] = []
 	var at := repo.faction_stages[f.stage].rank   # the stage after the line read, from the last one back
 	var secret: Array = repo.faction_stages.keys().filter(func(stage: String) -> bool:
 		return __hidden(repo, state, faction, stage)).map(func(stage: String) -> int:
 			return repo.faction_stages[stage].rank)
 	for i in range(f.history.size() - 1, -1, -1):
-		var line: Dictionary = f.history[i]
-		var who := String(line["who"])
-		if String(line["kind"]) == "stage":
-			var before := at - int(line["delta"])
+		var line := f.history[i]
+		if line.kind == Faction.Line.STAGE:
+			var before := at - line.delta
 			var kept := at in secret or before in secret
 			at = before
 			if kept:
 				continue
-		elif line.get("hidden", false) and not (f.members.has(who) and not f.members[who].hidden):
+		elif line.hidden and not (f.members.has(line.who) and not f.members[line.who].hidden):
 			continue
 		out.push_front(line)
 	return out

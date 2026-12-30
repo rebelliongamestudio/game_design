@@ -24,6 +24,25 @@ class Member extends RefCounted:
 		return m
 
 
+## A line of a faction's log: who joined, left and was found out, the king's answers that moved a member's
+## commitment, the stages, the end. The monthly drift of commitment is not in it. Never written again once it
+## stands in the log.
+class Line extends StateRecord:
+	const JOIN := "join"      ## `delta`: how far he will go for it
+	const COMMIT := "commit"
+	const LEAVE := "leave"
+	const FOUND := "found"
+	const STAGE := "stage"    ## `delta`: so many ranks up or down
+	const OVER := "over"      ## `who` led it
+	var tick := 0
+	var kind := ""            ## one of these
+	var reason: Variant = ""  ## a message
+	@export_group(UNLESS_AT_REST)
+	var who := ""
+	var delta := 0
+	var hidden := false       ## the king did not see him in it then
+
+
 var leader := ""               # who leads it: whom its row names, else who founded it
 var stage := ""                # a stage_code of faction_escalation.csv
 var stage_tick := 0            # the month it came to it
@@ -34,10 +53,8 @@ var heard: Dictionary[String, int] = {}
 var over_tick := -1            # the month it ended, -1 while it stands
 var members: Dictionary[String, Member] = {}   # character id -> Member; the leader is one
 var left: Array[String] = []   # who left by the story's word, and is not drawn in again
-## [{tick, kind, who, delta, reason}]: who joined, left and was found out, the king's answers that
-## moved a member's commitment, the stages, the end. The monthly drift of commitment
-## is not in it. Saved as "log".
-var history: Array = []
+## The oldest first. Saved as "log".
+var history: Array[Line] = []
 
 
 func stands() -> bool:
@@ -66,13 +83,13 @@ func clone() -> Faction:
 		m.joined_tick = members[who].joined_tick
 		f.members[who] = m
 	f.left = left.duplicate()
-	f.history = history.duplicate(true)
+	f.history = history.duplicate()   # a line once written is never changed
 	return f
 
 
 ## A hash of every field, for the kernel's write seal (GameState.fingerprints).
 func fingerprint() -> int:
-	var parts: Array = [leader, stage, stage_tick, told, heard, over_tick, left, history]
+	var parts: Array = [leader, stage, stage_tick, told, heard, over_tick, left, StateRecord.fingerprint_of(history)]
 	for who: String in members:
 		parts.append_array([who, members[who].commitment, members[who].hidden, members[who].joined_tick])
 	return hash(parts)
@@ -87,7 +104,7 @@ func to_dict() -> Dictionary:
 		brought[at] = heard[at]
 	return {"leader": leader, "stage": stage, "stage_tick": GameState.encode_values(stage_tick), "told": told,
 		"heard": GameState.encode_values(brought), "over_tick": GameState.encode_values(over_tick),
-		"members": people, "left": left.duplicate(), "log": GameState.encode_values(history.duplicate(true))}
+		"members": people, "left": left.duplicate(), "log": GameState.encode_values(StateRecord.save_list(history))}
 
 
 static func from_dict(d: Dictionary) -> Faction:
@@ -103,5 +120,5 @@ static func from_dict(d: Dictionary) -> Faction:
 	for who: String in d["members"]:
 		f.members[who] = Member.from_dict(d["members"][who])
 	f.left.assign(d["left"])
-	f.history = GameState.decode_values(d["log"])
+	StateRecord.load_list(GameState.decode_values(d["log"]), f.history)
 	return f
