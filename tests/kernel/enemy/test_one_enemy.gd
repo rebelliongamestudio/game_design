@@ -148,7 +148,7 @@ func test_a_garrison_met_never_marches_on_the_crown() -> void:
 		assert_true(s.foes.has(them))
 		assert_eq(s.foes[them].order == ArmySystem.ORDER_MARCH, false, "day %d" % i)
 	assert_eq(Units.at_m(repo, s, them), at)
-	assert_eq(s.battles.size(), 0)
+	assert_eq(s.battle.battles.size(), 0)
 
 
 func test_the_crowns_side_is_always_the_one_that_came() -> void:
@@ -217,10 +217,10 @@ func test_a_siege_has_the_same_defenders_whether_he_was_met_or_not() -> void:
 	assert_ne(town, "", "he is somebody's garrison")
 	var defenders: Array = []
 	for state: GameState in [asleep, s]:
-		var id := SiegeOpening.open(repo, state, town, repo.resolve_realm("player_realm"))
-		defenders.append(state.sieges[id].woken)
-		assert_eq(state.sieges[id].militia, [], "a garrison raises no militia")
-		assert_eq(ArmyGround.defenders_of(repo, state, town), state.sieges[id].woken)
+		var id := SiegeOpening._open(repo, state, town, repo.resolve_realm("player_realm"))
+		defenders.append(state.siege.sieges[id].woken)
+		assert_eq(state.siege.sieges[id].militia, [], "a garrison raises no militia")
+		assert_eq(ArmyGround.defenders_of(repo, state, town), state.siege.sieges[id].woken)
 	assert_true(them in defenders[0])
 	assert_eq(defenders[0], defenders[1])
 

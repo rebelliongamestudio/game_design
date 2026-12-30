@@ -148,7 +148,7 @@ class Warrant:
 	extends CourierOrder
 
 
-## BATTLE_ORDER: one of GameState.battle_orders.
+## BATTLE_ORDER: one of BattleData.battle_orders.
 class BattleWarrant:
 	extends Warrant
 	var battle_order_id := ""

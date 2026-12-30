@@ -44,12 +44,12 @@ func __work(count: int) -> Array[String]:
 	var done: Array[String] = []
 	for i in count:
 		s.day += 1
-		done = TownWalls.work_day(repo, s)
+		done = TownWalls.work_day(repo, s, Siege.towns(s))
 	return done
 
 
 func __besiege() -> void:
-	s.sieges["s1"] = Siege.opened(town, "raiders", repo.resolve_realm("player_realm"), s.absolute_day(), false)
+	s.siege.put("s1", Siege._opened(town, "raiders", repo.resolve_realm("player_realm"), s.absolute_day(), false))
 
 
 func test_a_wall_costs_its_gold_and_counts_once_it_stands() -> void:
@@ -70,14 +70,14 @@ func test_a_wall_costs_its_gold_and_counts_once_it_stands() -> void:
 
 ## The besieger of a town walled so needs ladders, as at any walled town.
 func test_a_siege_meets_the_new_wall() -> void:
-	var open_id := SiegeOpening.open(repo, s, town, "raiders", false)
-	assert_true(SiegeStorm.possible(repo, s, s.sieges[open_id]))
-	s.sieges.clear()
+	var open_id := SiegeOpening._open(repo, s, town, "raiders", false)
+	assert_true(SiegeStorm.possible(repo, s, s.siege.sieges[open_id]))
+	s.siege.sieges.clear()
 	__order()
 	__work(days)
-	var id := SiegeOpening.open(repo, s, town, "raiders", false)
-	assert_eq(s.sieges[id].integrity, 1000)
-	assert_false(SiegeStorm.possible(repo, s, s.sieges[id]))
+	var id := SiegeOpening._open(repo, s, town, "raiders", false)
+	assert_eq(s.siege.sieges[id].integrity, 1000)
+	assert_false(SiegeStorm.possible(repo, s, s.siege.sieges[id]))
 
 
 func test_the_work_rests_under_siege_and_in_other_hands() -> void:
@@ -86,7 +86,7 @@ func test_the_work_rests_under_siege_and_in_other_hands() -> void:
 	__besiege()
 	__work(5)
 	assert_eq(s.land.town(town).wall.done, 10, "under siege")
-	s.sieges.clear()
+	s.siege.sieges.clear()
 	MapOwnership.set_owner(repo, s, repo.burgs[town].province_code, repo.resolve_realm("raider_realm"), Msg.make("manor.reason.begun"))
 	__work(5)
 	assert_eq(s.land.town(town).wall.done, 10, "in other hands")
@@ -100,7 +100,7 @@ func test_what_is_refused() -> void:
 	assert_eq(__refusal(__town("citadel")), "order.refused.town_walled")
 	__besiege()
 	assert_eq(__refusal(town), "order.refused.wall_besieged")
-	s.sieges.clear()
+	s.siege.sieges.clear()
 	s.metrics["treasury"] = gold - 1.0
 	s.metrics["lord_gold"] = 0.0
 	assert_eq(__refusal(town), "order.refused.no_gold")
@@ -153,8 +153,8 @@ func test_the_marshal_proposes_the_most_exposed_town() -> void:
 	var proposed := func() -> Array:
 		return SuggestionGenerator.new(repo, sys)._candidates_for({"metric": ConcernScanner.OPEN_TOWNS}, s)
 	s.metrics["treasury"] = ConcernScanner.line_of(s, repo, "treasury") + gold
-	assert_eq((proposed.call()[0]["request"] as ActionRequest).params["town"], TownWalls.most_exposed(repo, s))
-	assert_eq(TownWalls.works_of(repo, s, TownWalls.most_exposed(repo, s)), "town")
+	assert_eq((proposed.call()[0]["request"] as ActionRequest).params["town"], TownWalls.most_exposed(repo, s, Siege.towns(s)))
+	assert_eq(TownWalls.works_of(repo, s, TownWalls.most_exposed(repo, s, Siege.towns(s))), "town")
 	s.metrics["treasury"] -= 1.0
 	assert_eq(proposed.call(), [])
 

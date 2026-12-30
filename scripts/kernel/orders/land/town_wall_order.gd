@@ -5,7 +5,7 @@ extends CrownOrder
 
 
 func refusal(fee: float) -> Dictionary:
-	var why := TownWalls.refusal(data, state, String(params.get("town", "")))
+	var why := TownWalls.refusal(data, state, String(params.get("town", "")), Siege.towns(state))
 	if not Msg.is_ok(why):
 		return why
 	# The refusal names the wall's own price, not what the order takes with it.

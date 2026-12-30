@@ -23,7 +23,7 @@ func before_each() -> void:
 	s = SuiteData.summoned(repo, SuiteData.campaign(repo, 61042))
 	s.tick = 1
 	s.day = 10
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	SuiteData.clear_hosts(s)
 	var land := Play.land_regiments(repo)
 	code = String(land[0])

@@ -277,7 +277,7 @@ static func _think(repo: DataRepository, state: GameState, host_code: String) ->
 	else:
 		if record.is_weak() or record.target_id != "" and today - record.think_day < int(repo.bal("ai_think_days")):
 			return
-		if not Units.may_withdraw(state, EnemyTargets._anchor_of(repo, state, host_code)):
+		if not Battle.may_withdraw(state, EnemyTargets._anchor_of(repo, state, host_code)):
 			return
 		record.think_on(today)
 		pick = EnemyTargets._choose_target(repo, state, host_code)
@@ -369,7 +369,7 @@ static func __lost_battle(repo: DataRepository, state: GameState, host_code: Str
 	if record != null and state.enemy.mind_of(host_code).field_lost_day >= 0:
 		return true
 	var own := func(c: String) -> bool: return state.foes.has(c) and state.foes[c].host == host_code
-	for battle: Battle in state.battles:
+	for battle: Battle in Battle.all(state):
 		if battle.flight.routed_side != "" and battle.side(battle.flight.routed_side).units.any(own) \
 				and EnemyAnswer.beaten_by(repo, state, host_code, battle.id, battle.side(battle.flight.routed_side).units.filter(own)):
 			return true

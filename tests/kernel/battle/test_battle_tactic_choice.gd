@@ -126,7 +126,7 @@ func test_the_choice_survives_a_save() -> void:
 	assert_eq(back.to_dict(), f.state.to_dict())
 	var asked := BattleTacticChoice.offer(f.repo, back, Drawn.ID)
 	assert_eq(asked.decision, _offer(f).decision, "the same question, with no new draw for the hint")
-	assert_eq(Rows.of(back.battles[0].conduct.hint), Rows.of(f.battle.conduct.hint))
+	assert_eq(Rows.of(back.battle.battles[0].conduct.hint), Rows.of(f.battle.conduct.hint))
 
 
 func test_a_battle_begun_before_tactics_is_fought_without_them() -> void:

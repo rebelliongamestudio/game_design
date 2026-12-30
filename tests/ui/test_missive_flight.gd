@@ -1,5 +1,6 @@
 extends SessionTest
 
+const SavesList := preload("res://tests/ui/saves_list.gd")
 const BattleStage := preload("res://tools/screens/battle_stage.gd")
 
 
@@ -188,15 +189,14 @@ func test_a_restart_mid_report_clears_the_queue_without_crashing() -> void:
 ## genuinely stale, not just discarded.
 func test_a_load_mid_report_discards_a_stale_id_without_crashing() -> void:
 	var r: GameRoot = await _root()
-	session.run(&"save_campaign", [session.save_path, session.clock.resume_speed])
+	session.run(&"save_campaign", [save_path(), session.clock.resume_speed])
 	var a := _spy_letter()
 	var b := _spy_letter()
 	r.reports.on_new_missives([a, b])
 	assert_true(r.report_popup().visible)
 	assert_eq(r.reports.pending, [b])
 	session.menu_requested.emit()
-	_menu_btn(r, "LoadGame").pressed.emit()   # the letters are unsaved: this asks
-	_menu_btn(r, "LoadGame").pressed.emit()
+	await SavesList.go_on_with(r)
 	await wait_process_frames(2)
 	assert_null(MissiveLog.find(session.kernel.state, b), "the loaded realm never had this letter")
 	assert_false(r.report_popup().visible)

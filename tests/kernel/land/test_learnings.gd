@@ -207,7 +207,7 @@ func test_the_masons_school_walls_a_town_cheaper_and_sooner() -> void:
 	assert_eq([gold, days], [int(repo.bal("town_wall_gold")), int(repo.bal("town_wall_days"))])
 	SuiteData.master(repo, s, "masons_school")
 	assert_eq([TownWalls.price(repo, s), TownWalls.days_of_work(repo, s)], [2800, 60])
-	var town := TownWalls.most_exposed(repo, s)
+	var town := TownWalls.most_exposed(repo, s, Siege.towns(s))
 	assert_true(sys.execute(ActionRequest.make("TOWN_WALL", {"town": town}), s).ok)
 	assert_eq([int(s.metrics["treasury"]), s.land.town(town).wall.days], [20000 - 2800, 60])
 

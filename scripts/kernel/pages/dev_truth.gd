@@ -166,12 +166,12 @@ static func __waits_for(repo: DataRepository, state: GameState, host: String, re
 	return out
 
 
-## When it storms (SiegeStorm.wanted).
+## When it storms (SiegeStorm._wanted).
 static func __storm(repo: DataRepository, state: GameState, host: String, record: EnemyHost) -> Array[Dictionary]:
 	var id := Siege.of_town(state, record.target_id)
-	if id == "" or not state.sieges.has(id):
+	var rec := Siege.by_id(state, id)
+	if rec == null:
 		return []
-	var rec: Siege = state.sieges[id]
 	if not SiegeStorm.possible(repo, state, rec):
 		return [Msg.make("dev.host.no_way_in")]
 	if not SiegeStorm.has_food(repo, state, id):

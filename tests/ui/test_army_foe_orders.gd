@@ -125,8 +125,9 @@ func test_an_empty_chest_greys_them_with_the_reason() -> void:
 func _battle() -> void:
 	_foe_beside(3000)
 	session.fixture(func(s: GameState) -> void:
-		s.battles = [Battle.from_dict({"id": 944, "att": {"units": [_mine[0]]}, "def": {"units": [_foe]}, "rounds": 0, "town": "",
-			"place_x_m": s.foes[_foe].x_m, "place_y_m": s.foes[_foe].y_m})])
+		Battle.take_off(s, Battle.ids(s))
+		s.battle.add_battle(Battle.from_dict({"id": 944, "att": {"units": [_mine[0]]}, "def": {"units": [_foe]}, "rounds": 0, "town": "",
+			"place_x_m": s.foes[_foe].x_m, "place_y_m": s.foes[_foe].y_m})))
 
 
 ## The player learns why an attack ended, in the news and in the regiment's letter, by the units' names.

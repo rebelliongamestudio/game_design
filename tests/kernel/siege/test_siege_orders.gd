@@ -72,7 +72,7 @@ func test_the_kings_storm_is_fought_and_takes_the_town() -> void:
 	SuiteData.only_tier(repo, "defender_routed")
 	assert_eq(siege.give(_storm()), Msg.ok(), "an open town at any time")
 	siege.day()
-	assert_true(siege.state.battles.is_empty(), "it goes in on the morrow")
+	assert_true(siege.state.battle.battles.is_empty(), "it goes in on the morrow")
 	siege.day()
 	var fought := siege.engine.day_battles.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.START and e.field.town == town)
 	assert_eq(fought.size(), 1, "one battle at the town")
@@ -254,7 +254,7 @@ func test_a_storm_that_is_ordered_is_off_when_the_food_runs_out() -> void:
 	assert_true(siege.record().assault, "it goes in on the morrow")
 	_feed(0)
 	siege.day()
-	assert_true(siege.state.battles.is_empty(), "nobody goes to the wall")
+	assert_true(siege.state.battle.battles.is_empty(), "nobody goes to the wall")
 	assert_eq([siege.record().assault_due, siege.record().assault], [false, false], "it is off, and wants a new order")
 	assert_eq(_told_off().map(func(e: SiegeNews.StormOff) -> bool: return e.fought), [false])
 	siege.day()
@@ -265,17 +265,17 @@ func test_a_storm_under_way_is_broken_off_when_nobody_in_it_has_food() -> void:
 	siege = CrownSiege.new()
 	siege.at_a_garrisoned_town()
 	__lie_before_it()
-	Siege.edit_of(siege.state, Siege.of_town(siege.state, town)).breach = true
+	siege.state.siege.siege_to_write(Siege.of_town(siege.state, town)).breach = true
 	for guard: String in ArmyGround.defenders_of(repo, siege.state, town):
 		Regiment.edit_of(siege.state, guard).stance = "hold"
 	SuiteData.only_tier(repo, "attacker_checked")
 	assert_eq(siege.give(_storm()), Msg.ok())
 	siege.day()
 	siege.day()
-	assert_eq(siege.state.battles.size(), 1, "they fight")
+	assert_eq(siege.state.battle.battles.size(), 1, "they fight")
 	_feed(0)
 	siege.day()
-	assert_true(siege.state.battles.is_empty(), "nobody stands at the wall for days")
+	assert_true(siege.state.battle.battles.is_empty(), "nobody stands at the wall for days")
 	var ends := siege.engine.day_battles.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.END)
 	assert_eq(ends.map(func(e: BattleNews.Over) -> Array: return [e.why, e.winner]), [[BattleSystem.NO_FOOD, ""]])
 	assert_eq(_told_off().map(func(e: SiegeNews.StormOff) -> bool: return e.fought), [true])

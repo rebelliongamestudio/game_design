@@ -37,7 +37,7 @@ func test_the_house_stock_is_capped_at_its_months() -> void:
 	var inflow := TownStores.month_inflow(repo, s)
 	var months := int(repo.bal("town_house_stock_months"))
 	for i in months + 3:
-		TownStores.deposit_month(repo, s)
+		TownStores.deposit_month(repo, s, SiegeBlockade.open_shares(repo, s))
 	for b: String in inflow:
 		var cap := inflow[b].house * months * TownStores.units_per_gold(repo)
 		assert_true(TownStores.stock_of(s, b).house <= cap, b)
@@ -56,7 +56,7 @@ func test_a_months_deposit_lands_in_the_towns_that_earned_it() -> void:
 	var before: Dictionary[String, TownStock] = {}
 	for t: String in towns:
 		before[t] = TownStores.stock_of(s, t).clone()
-	TownStores.deposit_month(repo, s)
+	TownStores.deposit_month(repo, s, SiegeBlockade.open_shares(repo, s))
 	for t: String in towns:
 		var now := TownStores.stock_of(s, t)
 		assert_eq(now.lord - before[t].lord, inflow[t].lord * upg, "lord " + t)

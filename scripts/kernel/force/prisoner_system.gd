@@ -70,6 +70,9 @@ class Captured:
 
 	var batch_ids: Array[String] = []
 	var men := 0
+	## The loss the houses were charged with for it (FamilyLosses.consume), "" for none, and what each took ill.
+	var mourned := ""
+	var grief: Array[BattleRecord.Grief] = []
 
 
 	static func not_done(why: Variant) -> Captured:
@@ -124,7 +127,8 @@ static func allocate(receivers: Dictionary[String, int], count: int) -> Dictiona
 	return out
 
 
-static func capture(repo: DataRepository, state: GameState, taking: Capture) -> Captured:
+## Those of `taking` become prisoners. `battle`: the one they are taken in (BattleCaptives.take), null off any field.
+static func capture(repo: DataRepository, state: GameState, taking: Capture, battle: Battle = null) -> Captured:
 	var wrong := taking.refusal()
 	if not Msg.is_ok(wrong):
 		return Captured.not_done(wrong)
@@ -137,7 +141,6 @@ static func capture(repo: DataRepository, state: GameState, taking: Capture) -> 
 	for code: String in codes:
 		if not live_holder(repo, state, code):
 			return Captured.not_done(Msg.diag("prisoner_system.receiver_live_land_unit_fit", {"detail": code}))
-	var battle := Battle.by_id(state, taking.battle_id)
 	# Somebody the story still needs is not taken: they get away, out of the war (StoryPeople).
 	var escaped: Array[MenMove.OfCohort] = []
 	var taken: Array[MenMove.OfCohort] = []
@@ -233,16 +236,16 @@ static func capture(repo: DataRepository, state: GameState, taking: Capture) -> 
 	var place: Variant = MapManors.field_label(repo, state, battle.town, battle.at()) if battle != null else Msg.make("prisoner.the_field")
 	var loss_id := "capture:" + taking.id
 	var charged := FamilyLosses.consume(repo, state, loss_id, taken, {"place": place, "order": Msg.make("battle.reason.capture")})
-	if charged.is_ok() and battle != null and not battle.book.family_loss_ids.has(loss_id):
-		battle = Battle.edit_of(state, taking.battle_id)
-		battle.book.family_loss_ids.append(loss_id)
-		battle.book.family_changes.append_array(charged.rows)
 	state.prisoner_batches.append_array(batches)
 	var ids: Array[String] = []
 	for batch in batches:
 		ids.append(batch.id)
 	CustodyEvent.file(state, taking.id, request, ids)
-	return __captured(state, taking.id)
+	var captured := __captured(state, taking.id)
+	if charged.is_ok():
+		captured.mourned = loss_id
+		captured.grief = charged.rows
+	return captured
 
 
 ## Why the men of `move` cannot be taken by `taking`; Msg.ok() when they can.
@@ -426,8 +429,8 @@ static func given_up(state: GameState, holder: String) -> GivenUp:
 	return out
 
 
-## Noncombat losses have no battlefield controller to inherit custody.
-static func settle_unguarded(repo: DataRepository, state: GameState) -> Answer:
+## Noncombat losses have no battlefield controller to inherit custody. `fighters`: the units in a battle, as keys.
+static func settle_unguarded(repo: DataRepository, state: GameState, fighters: Dictionary[String, int]) -> Answer:
 	var holders := {}
 	for batch in state.prisoner_batches:
 		if batch.is_held():
@@ -435,7 +438,7 @@ static func settle_unguarded(repo: DataRepository, state: GameState) -> Answer:
 	var codes := holders.keys()
 	codes.sort()
 	for code: String in codes:
-		if MilitaryRoster.fit(state, code) > 0 or Battle.of(state, code) != null:
+		if MilitaryRoster.fit(state, code) > 0 or fighters.has(code):
 			continue
 		var result := holder_defeated(repo, state, code, [], "unguarded:%d:%s" % [state.absolute_day(), code])
 		if not result.is_ok():

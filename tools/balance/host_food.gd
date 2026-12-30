@@ -4,7 +4,7 @@ extends SceneTree
 ## A row for each camp of a main or reserve host and each of the crown's towns the enemy could take
 ## from there (EnemyTargets._gather: within ai_target_reach_km, held by the crown, not stripped bare):
 ##   need       supply units the host's whole army eats in a month where it stands now
-##   inflow     units the manors a capture takes (SiegeSystem.taken_cells) make in a month
+##   inflow     units the manors a capture takes (SiegeSystem._taken_cells) make in a month
 ##   km, loss   the road from the camp to the town, and what is lost on it, per mille
 ##   garrisons  the crown's regiments beside that road, the town's own left out: a besieger shuts them in
 ##   days       the march from the camp to the town, as the enemy counts it
@@ -101,7 +101,7 @@ static func rows(repo: DataRepository, state: GameState) -> Array[Dictionary]:
 ## there yet or has long marched, and no other host claims a target: the enemy weighs a town from there.
 static func __at_camp(repo: DataRepository, state: GameState, host: RaidHost) -> GameState:
 	var camp := state.copy()
-	camp.battles.clear()
+	Battle.take_off(camp, Battle.ids(camp))
 	for code: String in ArmySystem.host_units(repo, state, host):
 		camp.foes.erase(code)
 	EnemyAi.spawn(repo, camp, host)
@@ -128,7 +128,7 @@ static func __need(repo: DataRepository, state: GameState, units: Array) -> int:
 
 
 static func __inflow(repo: DataRepository, state: GameState, town: String) -> int:
-	var lines := RealmEconomy.lines_table(repo, state, SiegeSystem.taken_cells(repo, state, town))
+	var lines := RealmEconomy.lines_table(repo, state, SiegeSystem._taken_cells(repo, state, town))
 	var gold := 0
 	for cell: int in lines:
 		gold += int(lines[cell]["strategic"])

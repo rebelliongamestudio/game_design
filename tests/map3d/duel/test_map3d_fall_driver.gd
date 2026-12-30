@@ -148,7 +148,8 @@ func test_a_fallen_duellist_stays_down() -> void:
 ## A game with one battle of this id.
 static func _fighting(id: int) -> GameState:
 	var state := GameState.new()
-	state.battles.assign([Battle.from_dict({"id": id, "att": {"units": []}, "def": {"units": []}})])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(Battle.from_dict({"id": id, "att": {"units": []}, "def": {"units": []}}))
 	return state
 
 
@@ -169,7 +170,7 @@ func test_a_body_lies_still_until_its_battle_is_over() -> void:
 		driver.falls.watch(_game(state))
 	assert_eq(_alpha(body), 1.0, "a hundred seconds on, he lies there whole")
 	assert_false((body.build.anims[0] as AnimationPlayer).is_playing(), "and nothing animates him")
-	state.battles.assign([])
+	Battle.take_off(state, Battle.ids(state))
 	driver.falls.watch(_game(state))
 	driver.run([], 1.9, true, tune)
 	assert_eq(_alpha(body), 1.0, "the battle over, he holds")
@@ -183,7 +184,7 @@ func test_a_body_lies_still_until_its_battle_is_over() -> void:
 func test_a_battle_that_joins_another_keeps_its_dead() -> void:
 	var driver := Map3DDuelDriver.new()
 	var state := _fighting(3)
-	state.battle_aliases = {"7": 3}
+	state.battle.merge_into(7, 3)
 	var body := _child(["DEATH"])
 	driver.falls.watch(_game(state))
 	driver.fall(body, ART, tune, 7)

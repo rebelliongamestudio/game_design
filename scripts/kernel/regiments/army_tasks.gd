@@ -414,7 +414,7 @@ static func stop_travel(state: GameState, code: String) -> bool:
 ## Freeze at contact, before a same-day battle can end or replace its route.
 static func pause_battles(state: GameState) -> Array:
 	var stopped: Array = []
-	if state.army.army_tasks.is_empty() or state.battles.is_empty():
+	if state.army.army_tasks.is_empty() or Battle.all(state).is_empty():
 		return stopped
 	var codes: Array = state.regiments.keys()
 	codes.sort()

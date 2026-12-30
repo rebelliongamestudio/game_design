@@ -117,7 +117,7 @@ static func storm_rest(repo: DataRepository, days: int) -> void:
 		repo.ai_doctrines[role].storm_rest_days = days
 
 
-## No host offers a town terms before its storm (SiegeTerms.host_offers), for a test of the storm.
+## No host offers a town terms before its storm (SiegeTerms._host_offers), for a test of the storm.
 static func no_terms(repo: DataRepository) -> void:
 	for role: String in repo.ai_doctrines:
 		repo.ai_doctrines[role].terms_garrison = ""
@@ -348,5 +348,5 @@ static func floats_in(v: Variant, path: String, out: Array) -> void:
 ## `codes` of the crown's stand in one battle with a foe, so that they take their orders at once.
 static func in_battle(s: GameState, codes: Array) -> void:
 	var foe: String = s.foes.keys()[0]
-	s.battles.append(Battle.from_dict({"id": 990, "att": {"units": [foe]}, "def": {"units": codes}, "place_x_m": s.regiments[codes[0]].x_m,
+	s.battle.add_battle(Battle.from_dict({"id": 990, "att": {"units": [foe]}, "def": {"units": codes}, "place_x_m": s.regiments[codes[0]].x_m,
 		"place_y_m": s.regiments[codes[0]].y_m}))

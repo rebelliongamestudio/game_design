@@ -28,9 +28,9 @@ static func settle_day(repo: DataRepository, state: GameState) -> Array[BattleNe
 	if state.day_resolution != null:
 		return []  # an active daily transaction exclusively owns battle stepping
 	var events := prepare_day(repo, state)
-	var order: Array = state.battles.map(func(b: Battle) -> int: return b.id)
+	var order := Battle.ids(state)
 	order.sort()
-	for id: int in order:
+	for id in order:
 		var result := BattleSystem.step_battle(repo, state, id)
 		if not result.is_ok():
 			var failed := BattleNews.new(BattleNews.ERROR, id)

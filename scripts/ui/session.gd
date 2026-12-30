@@ -57,9 +57,8 @@ var landing_frame: Texture2D
 ## The title's live map, handed to the reign's first screen
 ## (TitleRealm.hand_over / take_handed); null once taken.
 var handed_map: Map3DView
-## Where the pause menu's Save / Load Game keep the campaign. A test's
-## session points it into the run's own directory (tests/session_test.gd).
-var save_path := "user://save.json"
+## The player's saves. A test's session keeps its own in the run's directory (tests/session_test.gd).
+var saves := SavedReigns.new("user://saves", "user://save.json")
 ## What the ministers have to explain of the king's orders (OrderLessons), oldest first, until a talk
 ## has said it (take_lessons). Not saved.
 var __untold: Array[OrderLessons.Said] = []
@@ -343,11 +342,6 @@ func first_council() -> Array[Dictionary]:
 
 
 # --- Campaign helpers -----------------------------------------------------------
-
-## Writes the campaign to `path` with the clock's resume speed; `on_reply`
-## gets whether it was written.
-func save_campaign(path: String, on_reply := Callable()) -> int:
-	return send(&"save_campaign", [path, clock.resume_speed], on_reply)
 
 ## Headlines are UI to UI: empty ones are dropped.
 func publish_news(said: Dictionary) -> void:

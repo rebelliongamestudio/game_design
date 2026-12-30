@@ -96,7 +96,7 @@ static func __say_siege(card: FactCard.OfLand, repo: DataRepository, state: Game
 	var id := Siege.of_town(state, card.code) if state != null else ""
 	if id == "" or not SiegeSystem.record_active(repo, state, id):
 		return
-	var rec: Siege = state.sieges[id]
+	var rec := Siege.by_id(state, id)
 	if not repo.resolve_realm("player_realm") in [rec.attacker, rec.defender]:
 		return
 	card.say("besieged_by", SiegeSystem.side_label(repo, state, id))

@@ -19,10 +19,10 @@ extends RefCounted
 ##     the storm is owed again tomorrow; over and not won, it is thrown back and the
 ##     ladders are lost; with no fit defenders left a real column must reach its
 ##     gate to occupy it; else the men's work, the blockade and hunger,
-##     and when the leading host wants to storm (SiegeStorm.wanted) an assault is
+##     and when the leading host wants to storm (SiegeStorm._wanted) an assault is
 ##     owed, armed for tomorrow's battles (the flag stands while the assault's battle lasts,
 ##     and an owed assault that found no battle is tried again the next day; one
-##     whose stormers have all run out of food is off, SiegeStorm.off_for_food);
+##     whose stormers have all run out of food is off, SiegeStorm._off_for_food);
 ##  3. a HOLD host whose town's manor another house holds again (taken back),
 ##     or with no live column left, RETREATs; a host that took a town and
 ##     holds it no more gives the manors back (liberated), and burns what it cannot carry of the
@@ -30,10 +30,10 @@ extends RefCounted
 ##  4. a host that left its siege any other way (beaten, hungry: EnemyAi) has
 ##     it told once as lifted.
 ## Every change of mode is HostIntent's, which tells it itself. Returned is the sieges' own news; after a siege_fallen comes its
-## cost (DefeatSystem.on_town_lost).
+## cost (DefeatSystem._on_town_lost).
 static func settle_day(repo: DataRepository, state: GameState, battle_events: Array[BattleNews] = []) -> Array[WarNews]:
 	var events: Array[WarNews] = []
-	var besieged := TownMilitia.listed(state)
+	var besieged := Siege.militia_units(state)
 	EnemyHostMarch._ensure_deployments(repo, state)
 	_follow_main(repo, state)
 	for h: String in EnemyHost.host_codes(state):

@@ -44,8 +44,8 @@ static func stand(test: GutTest, gap_m := 3000) -> Dictionary:
 			own = code
 	test.assert_false(BattleContacts.discover_contacts(repo, state).is_empty())
 	state.day += 1
-	BattleDeployment.deploy_day(repo, state, state.battles[0])
-	test.assert_eq((state.battles[0].ground.formed_day as Dictionary).size(), 2, "both are drawn up")
+	BattleDeployment.deploy_day(repo, state, state.battle.battles[0])
+	test.assert_eq((state.battle.battles[0].ground.formed_day as Dictionary).size(), 2, "both are drawn up")
 	var ctx := __ctx(test, repo, state)
 	var at := ctx.to_world(Units.position_of(repo, state, Units.row(repo, own, state)))
 	ctx.cam.camera.position = Vector3(at.x, 500.0, at.y + 500.0)

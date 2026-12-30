@@ -33,10 +33,12 @@ func _fixture(merge := true) -> Dictionary:
 		"parley": {"battle_id": 1, "agreed": {"ceasefire": term}, "parties": {"att": [f1], "def": [p1]}}})
 	var b2 := Battle.from_dict({"id": 2, "att": {"units": [p2]}, "def": {"units": [f2]}, "rounds": 3, "start_day": 3, "town": "",
 		"place_x_m": 80, "place_y_m": 0, "parley": {"battle_id": 2, "agreed": {}, "parties": {"att": [p2], "def": [f2]}}})
-	state.battles.assign([b1, b2])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(b1)
+	state.battle.add_battle(b2)
 	state.tick = 1
 	state.day = 7
-	for b: Battle in state.battles:
+	for b: Battle in state.battle.battles:
 		BattleFormation.ensure(b)
 		BattleReport.enroll(state, b, String(b.att.units[0]), "att")
 		BattleReport.enroll(state, b, String(b.def.units[0]), "def")
@@ -51,7 +53,7 @@ func _legal(f: Dictionary, unit: String, target := "") -> Array[String]:
 
 func test_ceasefire_binds_only_its_parties_after_the_merge() -> void:
 	var f := _fixture()
-	assert_eq(f.state.battles.size(), 1)
+	assert_eq(f.state.battle.battles.size(), 1)
 	assert_false("attack" in _legal(f, f.p1, f.f1), "p1 toward f1 is protected")
 	assert_true("attack" in _legal(f, f.p1, f.f2), "f2 never agreed with p1")
 	assert_true("attack" in _legal(f, f.p2, f.f2), "battle 2 agreed nothing")
@@ -65,17 +67,18 @@ func test_no_target_cannot_confirm_the_object_so_the_agreement_applies() -> void
 
 func test_protection_survives_the_other_battle_being_the_survivor() -> void:
 	var f := _fixture(false)
-	f.state.battles[1].town = "T"   # survivor = 2, battle 1 is absorbed
+	f.state.battle.battles[1].town = "T"   # survivor = 2, battle 1 is absorbed
 	BattleMerge.day(f.repo, f.state)
-	assert_eq(f.state.battles.size(), 1)
-	assert_eq(f.state.battles[0].id, 2)
+	assert_eq(f.state.battle.battles.size(), 1)
+	assert_eq(f.state.battle.battles[0].id, 2)
 	assert_false("attack" in _legal(f, f.p1, f.f1), "still binds p1 toward f1 under the new record")
 	assert_true("attack" in _legal(f, f.p2, f.f1))
 
 func test_freeze_records_parties_and_join_appends() -> void:
 	var f := _fixture(false)
 	var b := Battle.from_dict({"id": 3, "att": {"units": [f.f1]}, "def": {"units": [f.p1]}, "place_x_m": 0, "place_y_m": 0, "town": ""})
-	f.state.battles.assign([b])
+	Battle.take_off(f.state, Battle.ids(f.state))
+	f.state.battle.add_battle(b)
 	BattleRules.freeze(f.repo, f.state, b)
 	assert_eq(b.talk.parley.parties.to_dict(), {"att": [f.f1], "def": [f.p1]})
 	var e := Regiment.edit_of(f.state, f.p3)
@@ -87,13 +90,13 @@ func test_freeze_records_parties_and_join_appends() -> void:
 
 func _withdrawal_fixture(survivor: int) -> Dictionary:
 	var f := _fixture(false)
-	var b: Battle = f.state.battles[0]
+	var b: Battle = f.state.battle.battles[0]
 	b.talk.parley.agreed.clear()
 	b.talk.parley.agreed["safe_withdrawal"] = ParleyTerms.Term.from_dict({"policy": "protect", "until_day": f.state.absolute_day()})
 	if survivor == 2:
-		f.state.battles[1].town = "T"
+		f.state.battle.battles[1].town = "T"
 	BattleMerge.day(f.repo, f.state)
-	b = f.state.battles[0]
+	b = f.state.battle.battles[0]
 	b.town = ""
 	b.att.order = Battle.Order.new("hold")
 	b.def.order = Battle.Order.new("hold")
@@ -106,7 +109,7 @@ func _withdrawal_fixture(survivor: int) -> Dictionary:
 
 ## `side_unit`'s side is about to run and the other gives chase, free to by law.
 func _chased(f: Dictionary, side_unit: String) -> void:
-	var b: Battle = f.state.battles[0]
+	var b: Battle = f.state.battle.battles[0]
 	var runs := Battle.side_of(b, side_unit)
 	var chases := "def" if runs == "att" else "att"
 	b.side(chases).order = Battle.Order.new("attack")
@@ -121,7 +124,7 @@ func _chased(f: Dictionary, side_unit: String) -> void:
 ## Those who strike `unit` as it leaves, sorted.
 func _strikers(f: Dictionary, unit: String) -> Array:
 	var out: Array = []
-	for pair: LinePair in BattleEngagement.pairs(f.repo, f.state, f.state.battles[0]):
+	for pair: LinePair in BattleEngagement.pairs(f.repo, f.state, f.state.battle.battles[0]):
 		assert_eq(pair.kind, "pursuit")
 		for side: String in Battle.SIDES:
 			if pair.main(side) == unit:
@@ -147,7 +150,7 @@ func test_merged_withdrawal_bars_only_the_bound_pursuer() -> void:
 func test_absorbed_withdrawal_protects_both_original_parties_without_spreading() -> void:
 	for survivor: int in [1, 2]:
 		var f := _withdrawal_fixture(survivor)
-		var b: Battle = f.state.battles[0]
+		var b: Battle = f.state.battle.battles[0]
 		# Without the unrelated opponent, the unrelated ally still withdraws beside p1.
 		b.side(Battle.side_of(b, f.f2)).units.erase(f.f2)
 		_chased(f, f.p1)
@@ -159,7 +162,7 @@ func test_absorbed_withdrawal_protects_both_original_parties_without_spreading()
 
 func test_whom_an_agreement_binds_does_not_strike_the_other_and_the_blow_replays() -> void:
 	var f := _withdrawal_fixture(2)
-	var b: Battle = f.state.battles[0]
+	var b: Battle = f.state.battle.battles[0]
 	for code: String in b.att.units + b.def.units:
 		var e := Regiment.edit_of(f.state, code)
 		e.morale = 100
@@ -172,7 +175,7 @@ func test_whom_an_agreement_binds_does_not_strike_the_other_and_the_blow_replays
 	var twin := preload("res://tests/fixtures/battle_scenario.gd").roundtrip(f.state)
 	var events: Array[BattleNews] = []
 	BattleSystem.fight(f.repo, f.state, b, events)
-	BattleSystem.fight(f.repo, twin, twin.battles[0], [])
+	BattleSystem.fight(f.repo, twin, twin.battle.battles[0], [])
 	var blows := events.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.PURSUIT)
 	assert_eq(blows.size(), 1)
 	assert_has(blows[0].strikes, {"by": f.f2, "on": f.p1}, "f2 is no party of the agreement")
@@ -185,12 +188,12 @@ func test_whom_an_agreement_binds_does_not_strike_the_other_and_the_blow_replays
 
 func _surrender_fixture(survivor: int) -> Dictionary:
 	var f := _fixture(false)
-	f.state.battles[0].talk.parley.agreed.clear()
-	f.state.battles[0].talk.parley.agreed["surrender"] = ParleyTerms.Term.from_dict({"policy": "accept", "until_day": f.state.absolute_day()})
+	f.state.battle.battles[0].talk.parley.agreed.clear()
+	f.state.battle.battles[0].talk.parley.agreed["surrender"] = ParleyTerms.Term.from_dict({"policy": "accept", "until_day": f.state.absolute_day()})
 	if survivor == 2:
-		f.state.battles[1].town = "T"
+		f.state.battle.battles[1].town = "T"
 	BattleMerge.day(f.repo, f.state)
-	var b: Battle = f.state.battles[0]
+	var b: Battle = f.state.battle.battles[0]
 	b.town = ""
 	for code: String in b.att.units + b.def.units:
 		_quarter(f, code, "give")
@@ -212,7 +215,7 @@ func test_surrender_obligation_survives_either_survivor_and_both_directions() ->
 	for survivor: int in [1, 2]:
 		for reverse: bool in [false, true]:
 			var f := _surrender_fixture(survivor)
-			var b: Battle = f.state.battles[0]
+			var b: Battle = f.state.battle.battles[0]
 			var unit := String(f.f1 if reverse else f.p1)
 			var receiver := String(f.p1 if reverse else f.f1)
 			b.side(Battle.side_of(b, f.p2)).units.erase(f.p2)
@@ -227,7 +230,7 @@ func test_surrender_obligation_does_not_spread_to_allies_or_new_opponents() -> v
 	for survivor: int in [1, 2]:
 		for unrelated_receiver: bool in [false, true]:
 			var f := _surrender_fixture(survivor)
-			var b: Battle = f.state.battles[0]
+			var b: Battle = f.state.battle.battles[0]
 			if unrelated_receiver:
 				b.side(Battle.side_of(b, f.p2)).units.erase(f.p2)
 				_quarter(f, f.f2, "refuse")
@@ -244,7 +247,7 @@ func test_surrender_obligation_does_not_spread_to_allies_or_new_opponents() -> v
 func test_surrender_expiry_and_live_quarter_are_checked_on_delivery() -> void:
 	for survivor: int in [1, 2]:
 		var f := _surrender_fixture(survivor)
-		var b: Battle = f.state.battles[0]
+		var b: Battle = f.state.battle.battles[0]
 		b.side(Battle.side_of(b, f.p2)).units.erase(f.p2)
 		b.side(Battle.side_of(b, f.f2)).units.erase(f.f2)
 		assert_true(_offer(f, f.p1, "expires").is_ok())
@@ -257,7 +260,7 @@ func test_surrender_expiry_and_live_quarter_are_checked_on_delivery() -> void:
 
 func test_absorbed_surrender_saves_atomic_failure_and_replays_once() -> void:
 	var f := _surrender_fixture(2)
-	var b: Battle = f.state.battles[0]
+	var b: Battle = f.state.battle.battles[0]
 	b.side(Battle.side_of(b, f.p2)).units.erase(f.p2)
 	_quarter(f, f.f1, "refuse")
 	var cohort := String(f.state.military_rosters[f.p1].cohort_ids.back())

@@ -29,7 +29,7 @@ func _before_the_fall() -> GameState:
 	town = ""
 	for c: String in Play.land_regiments(repo):
 		var seat := ArmySeats.seated_in(repo, s, c)
-		if seat != "" and seat != depot and _strategic_of(s, SiegeSystem.taken_cells(repo, s, seat)) > 0:
+		if seat != "" and seat != depot and _strategic_of(s, SiegeSystem._taken_cells(repo, s, seat)) > 0:
 			town = seat
 			garrison = c
 			break
@@ -48,7 +48,7 @@ func _before_the_fall() -> GameState:
 	record.aim(EnemyHost.KIND_TOWN, town)
 	EnemyHostMarch._ensure_deployments(repo, s)
 	before = {}
-	for cell: int in SiegeSystem.taken_cells(repo, s, town):
+	for cell: int in SiegeSystem._taken_cells(repo, s, town):
 		before[cell] = MapManors.owner_of(repo, s, cell)
 	return s
 
@@ -183,7 +183,7 @@ func test_the_months_goods_of_its_manors_go_to_the_holder() -> void:
 	assert_eq(month, _share_of(s, before.keys(), 300) * TownStores.units_per_gold(repo))
 	assert_gt(month, 0)
 	var had := s.land.occupation_of(town).stores
-	TownStores.deposit_month(repo, s)
+	TownStores.deposit_month(repo, s, SiegeBlockade.open_shares(repo, s))
 	assert_eq(s.land.occupation_of(town).stores, had + month)
 	assert_false(s.land.town(town).stock != null)
 	for cell: int in before:
@@ -225,7 +225,7 @@ func test_a_town_the_crown_occupies_in_the_realm_loses_nothing() -> void:
 	for cell: int in before:
 		assert_true(TownStores.catchment(repo, s).has(cell), "manor %d sends to a town" % cell)
 	_assert_every_manor_reaches_one_side(s)
-	TownStores.deposit_month(repo, s)
+	TownStores.deposit_month(repo, s, SiegeBlockade.open_shares(repo, s))
 	assert_eq(s.land.occupation_of(town).stores, 0)
 
 
@@ -332,7 +332,7 @@ func test_with_every_town_taken_goods_are_dropped() -> void:
 	assert_eq(TownStores.realm_towns(repo, s), [])
 	assert_eq(TownStores.depot(repo, s), "")
 	assert_eq(TownStores.catchment(repo, s), {})
-	TownStores.deposit_month(repo, s)
+	TownStores.deposit_month(repo, s, SiegeBlockade.open_shares(repo, s))
 	TownStores.reconcile(repo, s)
 	Purses.move(s, "strategic", 50.0, "a test")
 	TownStores.reconcile(repo, s)
@@ -354,12 +354,12 @@ func test_a_foreign_town_the_crown_occupies_stays_as_it_was() -> void:
 			theirs = t
 			break
 	var cells := {}
-	for cell: int in SiegeSystem.taken_cells(repo, s, theirs):
+	for cell: int in SiegeSystem._taken_cells(repo, s, theirs):
 		cells[str(cell)] = MapManors.owner_of(repo, s, cell)
 		MapManors.set_owner(repo, s, cell, MapManors.crown(s), "test")
 	s.land.occupy(Occupation.make(theirs, player, raider, MapManors.crown(s), "", "a test", s.absolute_day(), cells))
 	assert_false(TownStores.is_realm_town(repo, s, theirs))
-	TownStores.deposit_month(repo, s)
+	TownStores.deposit_month(repo, s, SiegeBlockade.open_shares(repo, s))
 	assert_eq(s.land.occupation_of(theirs).stores, 0)
 	assert_false(s.land.town(theirs).stock != null)
 

@@ -80,7 +80,7 @@ func test_a_battle_without_a_report_is_not_known() -> void:
 	unit.side = "def"
 	unit.realm = data.resolve_realm("player_realm")
 	record.participants.append(unit)
-	s.battle_records.append(record)
+	s.battle.add_record(record)
 	assert_eq(__kinds(), [])
 
 
@@ -104,7 +104,7 @@ func test_a_town_lost_is_a_deed_until_it_is_won_back() -> void:
 func test_a_town_taken() -> void:
 	var town := __town("raider_realm")
 	__occupy(town, "player_realm", "raider_realm")
-	s.town_takes.append(TownTake.make(town, s.absolute_day()))
+	s.town_takes.append(TownTake._make(town, s.absolute_day()))
 	assert_eq(__kinds(), [Deeds.LAND_GAINED])
 
 

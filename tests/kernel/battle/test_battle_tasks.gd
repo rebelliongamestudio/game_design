@@ -10,7 +10,8 @@ func _fixture() -> Dictionary:
 	var enemy := String(state.foes.keys()[0])
 	var battle := Battle.from_dict({"id": 944, "att": {"units": [codes[0], codes[1]]}, "def": {"units": [enemy]}, "rounds": 0,
 		"place_x_m": 0, "place_y_m": 0})
-	state.battles.assign([battle])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(battle)
 	return {"repo": repo, "state": state, "a": String(codes[0]), "b": String(codes[1]),
 		"enemy": enemy, "battle": battle}
 

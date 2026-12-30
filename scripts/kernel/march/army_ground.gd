@@ -287,8 +287,8 @@ static func defenders_of(repo: DataRepository, state: GameState, town: String) -
 ## (defenders_of) once besiegers are stationed there, without a host that came to its relief.
 static func shut_in(repo: DataRepository, state: GameState) -> Dictionary[String, String]:
 	var out: Dictionary[String, String] = {}
-	for id: String in state.sieges:
-		var rec := state.sieges[id]
+	for id in Siege.ids(state):
+		var rec := Siege.by_id(state, id)
 		if rec.units.is_empty() or SiegeGround.stationed(repo, state, id).is_empty():
 			continue
 		for code: String in defenders_of(repo, state, rec.town):

@@ -259,7 +259,7 @@ func _run(engine: TickEngine, s: GameState, last: int, garrison: Array, seen: Di
 
 
 func _main_in_contact(s: GameState, main: String) -> bool:
-	for battle: Battle in s.battles:
+	for battle: Battle in s.battle.battles:
 		for side: String in Battle.SIDES:
 			var opposition: Array = battle.side("def" if side == "att" else "att").units.filter(
 				func(c: String) -> bool: return Units.can_fight(repo, s, c))
@@ -277,7 +277,7 @@ func _war_floats(s: GameState) -> Array:
 	Play.floats_in(StateRecord.save_table(s.foes), "foes", out)
 	Play.floats_in(StateRecord.save_table(s.force.hosts), "hosts", out)
 	Play.floats_in(StateRecord.save_table(s.enemy.minds), "minds", out)
-	Play.floats_in(s.battles, "battles", out)
+	Play.floats_in(s.battle.battles, "battles", out)
 	Play.floats_in(GameState.decode_values(s.to_dict()["town_losses"]), "town_losses", out)
 	return out
 

@@ -1095,7 +1095,7 @@ func __take(s: GameState, lost: Array[MenMove.OfCohort]) -> PrisonerSystem.Captu
 	var foe: String = s.army_roster.keys().filter(func(c: String) -> bool:
 		return ArmySystem.realm_of(data, c, s) == raiders and MilitaryRoster.fit(s, c) > 100)[0]
 	s.foes[foe] = ArmySystem.starting_state(data, s.army_roster[foe], s)
-	return PrisonerSystem.capture(data, s, PrisonerSystem.Capture.new("taken", 900001, {foe: 1}, lost, "taken"))
+	return BattleCaptives.take(data, s, PrisonerSystem.Capture.new("taken", 900001, {foe: 1}, lost, "taken"))
 
 ## The three answers cost what §6b says: the one read out in the hall is paid
 ## for in legitimacy, and the buried one by the king alone.

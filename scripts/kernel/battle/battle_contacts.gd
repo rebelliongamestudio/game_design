@@ -71,7 +71,7 @@ static func contact_scan(repo: DataRepository) -> Dictionary:
 ## The battle fought at `town` (the earliest id), null when none.
 static func battle_at(state: GameState, town: String) -> Battle:
 	var out: Battle = null
-	for b: Battle in state.battles:
+	for b: Battle in state.battle.battles:
 		if b.town == town and (out == null or b.id < out.id):
 			out = b
 	return out
@@ -171,7 +171,7 @@ static func detect(repo: DataRepository, state: GameState, events: Array[BattleN
 	var sight := BattleApproach.sight_m(repo)
 	# the mirror: a crown besieger meets the town's defenders only in the storm
 	# (SiegeStorm); read only while the crown besieges somewhere, or has units on the way to
-	var crown_sieges := not bound.is_empty() or state.sieges.values().any(func(r: Siege) -> bool: return not r.units.is_empty())
+	var crown_sieges := not bound.is_empty() or SiegeGround.crown_besieges(state)
 	# The pairs the last scan passed over are passed over again unless one of the two has stirred, until
 	# a contact is acted on: the scan runs every tactical substep, and most units stand all day.
 	var last_refused := __refused(state)
@@ -372,8 +372,8 @@ static func _reinforce(repo: DataRepository, state: GameState, codes: Array, rea
 		refused: Dictionary = {}) -> void:
 	var last_refused := __refused(state)
 	var lines := {}   # battle index -> where its units stand
-	for i: int in state.battles.size():
-		var b: Battle = state.battles[i]
+	for i: int in state.battle.battles.size():
+		var b: Battle = state.battle.battles[i]
 		if b.town == "" and not (b.att.units as Array).is_empty() and not (b.def.units as Array).is_empty():
 			lines[i] = (b.att.units + b.def.units).filter(func(unit: String) -> bool: return _holds_the_line(state, unit)).map(
 				func(unit: String) -> Vector2i: return Units.at_m(repo, state, unit))
@@ -396,7 +396,7 @@ static func _reinforce(repo: DataRepository, state: GameState, codes: Array, rea
 		if (posts as Dictionary).has(code):
 			continue
 		for i: int in near_ids:
-			var b: Battle = state.battles[i]
+			var b: Battle = state.battle.battles[i]
 			var side := side_for(state, b, code)
 			if side == "" or (b.side(side).units as Array).is_empty(): continue
 			if fields == null:
@@ -424,11 +424,11 @@ static func __refused(state: GameState) -> Dictionary:
 ## draws none of them off; a defender leaves by an order to march, and then is no defender.
 static func _siege_posts(repo: DataRepository, state: GameState) -> Dictionary:
 	var out := {}
-	for id: String in state.sieges:
+	for id in Siege.ids(state):
 		var besiegers := SiegeGround.stationed(repo, state, id)
 		if besiegers.is_empty():
 			continue
-		for code: String in besiegers + ArmyGround.defenders_of(repo, state, state.sieges[id].town):
+		for code: String in besiegers + ArmyGround.defenders_of(repo, state, Siege.by_id(state, id).town):
 			out[code] = true
 	return out
 
@@ -447,11 +447,11 @@ static func _holds_the_line(state: GameState, unit: String) -> bool:
 ## ponytail: a 32-bit hash; a collision would hold one refused contact back until its next change.
 static func _fields_sig(repo: DataRepository, state: GameState) -> int:
 	var units: Array = []
-	for b: Battle in state.battles:
+	for b: Battle in state.battle.battles:
 		for side: String in Battle.SIDES:
 			for code: Variant in b.side(side).units:
 				units.append(_unit_sig(repo, state, String(code)))
-	var fields := state.battles.map(func(b: Battle) -> int: return b.fingerprint())
+	var fields := state.battle.battles.map(func(b: Battle) -> int: return b.fingerprint())
 	return hash([fields, units, state.absolute_day(), state.day_resolution == null, repo.balance,
 		MarchPath.of_pack(repo)])
 
@@ -539,7 +539,7 @@ static func start_battle(repo: DataRepository, state: GameState, p: String, f: S
 		_decline(state, p, f, b, Msg.diag("battle_contacts.no_way_between"), events)
 		return false
 	state.battle.next_id()   # the one its candidate has
-	state.battles.append(b)
+	state.battle.add_battle(b)
 	for side: String in Battle.SIDES:
 		for member: String in b.side(side).units:
 			if not MilitaryQuality.worn(repo, state, member):   # his flight is no loss to the friends beside him

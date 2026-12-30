@@ -261,23 +261,13 @@ var foes: Dictionary[String, Regiment] = {}
 var force := ForceData.new()
 ## What those hosts think and remember.
 var enemy := EnemyData.new()
-## One record per besieged town: id "s<n>" -> its Siege.
-var sieges: Dictionary[String, Siege] = {}
-var siege_next_id := 0
 ## What the king has chosen for his realm to learn, one a tier, under way or mastered (Learnings). The other realms choose nothing.
 var learning: Array[Learning] = []
 ## The choices of what to learn that he has been told stand open, "<axis>_<tier>" each (Learnings.newly_open).
 var learning_told: Array[String] = []
-## The battles being fought (BattleSystem).
-var battles: Array[Battle] = []
-## A merged-away battle's id (as a string) -> the id it merged into (BattleMerge);
-## Battle.by_id and canonical follow it, chains included.
-var battle_aliases: Dictionary = {}
-## The warrants of battle in the order they were given, kept with what came of them after their battle is over (BattleOrders).
-var battle_orders: Array[BattleOrder] = []
 ## The towns lost to a siege (DefeatSystem), one TownTake.Loss per loss.
 var town_losses: Array[TownTake.Loss] = []
-## The towns the crown took (SiegeSystem.occupation_gains), one TownTake per occupation.
+## The towns the crown took (SiegeSystem._occupation_gains), one TownTake per occupation.
 var town_takes: Array[TownTake] = []
 ## The realms, provinces, towns and manors, a tree (Land).
 var land := Land.new()
@@ -287,7 +277,9 @@ var people := PeopleData.new()
 var realm := RealmData.new()
 ## The supply lines and the camps left standing.
 var march := MarchData.new()
-## What the battles keep beside themselves.
+## What the sieges keep.
+var siege := SiegeData.new()
+## The battles, and what they keep beside themselves.
 var battle := BattleData.new()
 ## What the regiments' days leave behind. (`regiments` is the table of the regiments themselves.)
 var army := ArmyData.new()
@@ -308,8 +300,6 @@ var military_cohorts: Dictionary[String, MilitaryCohort] = {}
 var military_events: Dictionary[String, PersonnelReceipt] = {}
 var prisoner_batches: Array[PrisonerBatch] = []
 var prisoner_events: Dictionary[String, CustodyEvent] = {}
-## What each battle that is over came to, in the order they ended (BattleReport).
-var battle_records: Array[BattleRecord] = []
 ## What the council keeps.
 var court := CourtData.new()
 ## What the orders leave behind them.
@@ -360,7 +350,7 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 44
+const SAVE_VERSION := 46
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 
@@ -372,7 +362,7 @@ func to_dict() -> Dictionary:
 		"version": SAVE_VERSION, "map_id": map_id,
 		"tick": encode_values(tick), "day": encode_values(day), "rng": rng.to_dict(),
 		"metrics": encode_values(metrics.duplicate()),
-		"purse_month": null,
+		"purse_month": null, "gold_set_aside": null,
 		"characters": chars, "council": council.duplicate(),
 		"relationships": null,
 		"knowledge": null,
@@ -409,14 +399,11 @@ func to_dict() -> Dictionary:
 		"foes": encode_values(StateRecord.save_table(foes)),
 		"hosts": null,
 		"minds": null,
-		"sieges": encode_values(StateRecord.save_table(sieges)),
-		"siege_next_id": siege_next_id,
+		"sieges": null, "siege_next_id": null,
 		"abandoned_camps": null,
 		"companies": null,
 		"learning": encode_values(StateRecord.save_list(learning)), "learning_told": learning_told.duplicate(),
-		"battles": encode_values(StateRecord.save_list(battles)),
-		"battle_aliases": battle_aliases.duplicate(true),
-		"battle_orders": StateRecord.save_list(battle_orders),
+		"battles": null, "battle_aliases": null, "battle_orders": null,
 		"unit_tasks": null,
 		"army_tasks": null,
 		"army_task_next_id": null,
@@ -430,7 +417,7 @@ func to_dict() -> Dictionary:
 		"prisoner_events": StateRecord.save_table(prisoner_events),
 		"prisoner_proposals": null,
 		"unit_prize_gold": null,
-		"battle_records": StateRecord.save_list(battle_records),
+		"battle_records": null,
 		"battle_reports": null, "battle_untold": null,
 		"recruitment_projects": null,
 		"town_losses": encode_values(StateRecord.save_list(town_losses)),
@@ -475,10 +462,9 @@ const UNSAVED: Array[String] = ["hazards_rev", "military_index",
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
 const RECORDS: Array[String] = ["characters", "military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
-	"sieges", "learning",
+	"learning",
 	"town_losses", "town_takes", "month_report", "revolt", "story_hold",
-	"regiments", "foes", "battles",
-	"battle_orders", "battle_records",
+	"regiments", "foes",
 	"houses", "realms", "loans", "caught", "hazards",
 	"news_box", "law_decree", "law_in_force", "day_resolution",
 	"territory_log", "manor_log", "development_log", "army_roster"]
@@ -488,7 +474,7 @@ const OBJECTS: Array[String] = ["rng"]
 
 ## What each subject keeps, the lowest first. A copy, a commit, the save and the fingerprints go through this list.
 func subjects() -> Array[SubjectData]:
-	return [land, people, realm, force, march, post, sight, battle, army, enemy, court, letters, orders]
+	return [land, people, realm, force, march, post, sight, siege, battle, army, enemy, court, letters, orders]
 
 
 ## Every record this state holds.
@@ -577,7 +563,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	var under_way: Dictionary = decode_values(d.get("day_resolution", {}))
 	StateRecord.load_list(whole(d.get("prisoner_batches", [])), s.prisoner_batches)
 	StateRecord.load_table(whole(d.get("prisoner_events", {})), s.prisoner_events)
-	StateRecord.load_list(whole(d.get("battle_records", [])), s.battle_records)
 	StateRecord.load_table(whole(d.get("military_cohorts", {})), s.military_cohorts)
 	StateRecord.load_table(whole(d.get("military_rosters", {})), s.military_rosters)
 	StateRecord.load_table(whole(d.get("military_events", {})), s.military_events)
@@ -621,13 +606,8 @@ static func from_dict(d: Dictionary) -> GameState:
 		s.revolt.read(decode_values(d["revolt"]))
 	StateRecord.load_table(decode_values(d.get("regiments", {})), s.regiments)
 	StateRecord.load_table(decode_values(d.get("foes", {})), s.foes)
-	StateRecord.load_table(decode_values(d.get("sieges", {})), s.sieges)
-	s.siege_next_id = int(d.get("siege_next_id", 0))
 	StateRecord.load_list(decode_values(d.get("learning", [])), s.learning)
 	s.learning_told.assign(d["learning_told"])
-	StateRecord.load_list(decode_values(d.get("battles", [])), s.battles)
-	s.battle_aliases = whole(d.get("battle_aliases", {}))
-	StateRecord.load_list(whole(d.get("battle_orders", [])), s.battle_orders)
 	StateRecord.load_list(decode_values(d.get("town_losses", [])), s.town_losses)
 	StateRecord.load_list(decode_values(d.get("town_takes", [])), s.town_takes)
 	StateRecord.load_table(decode_values(d.get("army_roster", {})), s.army_roster)

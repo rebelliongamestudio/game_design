@@ -42,7 +42,7 @@ static func of(repo: DataRepository, state: GameState) -> MarchGround:
 		if not all.has(foe):
 			codes = codes + [foe]
 	codes.sort()
-	var fighting := __battle_ids(state)
+	var fighting := Battle.fighters(state)
 	for code: String in codes:
 		if by_code.has(code):
 			out.__add(__today(repo, state, by_code[code], fighting))
@@ -58,7 +58,7 @@ static func camps_beside(repo: DataRepository, state: GameState, code: String) -
 		return out
 	var kept := __kept(repo, state, ArmySystem.roster(repo, state))
 	var plain: Holder = (kept["units"] as Dictionary).get(code)
-	var fighting := __battle_ids(state)
+	var fighting := Battle.fighters(state)
 	var own := __today(repo, state, plain, fighting) if plain != null else null
 	if own == null:
 		return out
@@ -144,15 +144,6 @@ func near(code: String, lo: Vector2i, hi: Vector2i, margin: int, free_of := -1, 
 
 static func __marches(entry: Regiment) -> bool:
 	return entry != null and entry.order == ArmySystem.ORDER_MARCH
-
-
-## The units in a live battle, code -> its id.
-static func __battle_ids(state: GameState) -> Dictionary:
-	var out: Dictionary = {}
-	for b: Battle in state.battles:
-		for code: String in b.att.units + b.def.units:
-			out[code] = b.id
-	return out
 
 
 ## What a roster unit is, wherever it stands today, {units: code -> Holder at its pack place (a fleet has

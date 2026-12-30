@@ -44,7 +44,7 @@ func _meeting(apart_m := 4000) -> Dictionary:
 func _fixture() -> Dictionary:
 	var f := _meeting(12000)
 	assert_true(BattleContacts.start_battle(f.repo, f.state, f.a, f.enemy, "", []))
-	f["battle"] = f.state.battles[0]
+	f["battle"] = f.state.battle.battles[0]
 	f.battle.att.order = Battle.Order.new("hold")
 	f.battle.def.order = Battle.Order.new("hold")
 	for i: int in 3:
@@ -111,7 +111,7 @@ func test_a_crowded_or_narrow_place_still_starts_a_battle() -> void:
 	for code: String in crowded.mine.slice(1, 8):
 		_stand(crowded, code, Vector2i(2000, 0))
 	assert_eq(_of_kind(BattleDay.prepare_day(crowded.repo, crowded.state), "start").size(), 1)
-	assert_eq(crowded.state.battles.size(), 1)
+	assert_eq(crowded.state.battle.battles.size(), 1)
 	assert_false(Battle.of(crowded.state, crowded.enemy) == null)
 	# A dyke one cell wide through water: only the middle file is open.
 	var narrow := _meeting()
@@ -137,14 +137,14 @@ func test_no_way_between_them_starts_none() -> void:
 	assert_eq(told.size(), 1)
 	assert_eq(told[0].reason, Msg.diag("battle_contacts.no_way_between"))
 	assert_eq(told[0].named(), [f.a, f.enemy] as Array[String])
-	assert_eq(f.state.battles, [])
+	assert_eq(f.state.battle.battles, [])
 	assert_eq(Units.record(f.state, f.a).order, ArmySystem.ORDER_MARCH, "nobody is halted")
 	assert_eq(BattleDay.prepare_day(f.repo, f.state), [], "told once a day")
 	f.state.day += 1
 	assert_eq(BattleDay.prepare_day(f.repo, f.state), [], "and once for as long as they stand there")
 	f.state.day += 2
 	assert_eq(_of_kind(BattleDay.prepare_day(f.repo, f.state), "declined").size(), 1, "a day's gap makes it another meeting")
-	assert_eq(f.state.battles, [])
+	assert_eq(f.state.battle.battles, [])
 
 
 # --- a reinforcement ---
@@ -154,7 +154,7 @@ func test_a_joiner_takes_an_empty_cell() -> void:
 	_past_line(f, _reach(f) - 200)
 	var cells: Dictionary = f.battle.ground.cells.duplicate(true)
 	BattleContacts.detect_contacts(f.repo, f.state)
-	assert_eq(f.state.battles.size(), 1, "no second battle")
+	assert_eq(f.state.battle.battles.size(), 1, "no second battle")
 	assert_true(f.b in f.battle.att.units, "the same-side unit joined the running battle")
 	assert_eq(BattleLines.cell_of(f.battle, f.b), {"line": BattleCells.FRONT, "file": -1}, "the next file of the front")
 	f.battle.ground.cells.erase(f.b)
@@ -191,7 +191,7 @@ func test_reinforcement_beyond_contact_reach_does_not_join() -> void:
 	_past_line(f, _reach(f) + 1)
 	BattleContacts.detect_contacts(f.repo, f.state)
 	assert_false(f.b in f.battle.att.units, "a metre too far: it does not join")
-	assert_eq(f.state.battles.size(), 1)
+	assert_eq(f.state.battle.battles.size(), 1)
 
 
 func test_joined_state_survives_json() -> void:
@@ -202,9 +202,9 @@ func test_joined_state_survives_json() -> void:
 		_day(f)
 	assert_gt(_formed(f, f.b), 0)
 	var back := BattleScenario.roundtrip(f.state)
-	assert_eq(back.battles[0].to_dict(), f.battle.to_dict())
+	assert_eq(back.battle.battles[0].to_dict(), f.battle.to_dict())
 	assert_eq(Units.at_m(f.repo, back, f.b), _at(f, f.b))
-	assert_eq(BattleDeployment.standing_off(f.repo, back, back.battles[0], f.b),
+	assert_eq(BattleDeployment.standing_off(f.repo, back, back.battle.battles[0], f.b),
 		BattleDeployment.standing_off(f.repo, f.state, f.battle, f.b))
 
 
@@ -219,7 +219,7 @@ func test_marching_reinforcement_reaches_and_joins() -> void:
 			break
 		ArmyMarch.march_day(f.repo, f.state)
 		BattleContacts.detect_contacts(f.repo, f.state)
-	assert_eq(f.state.battles.size(), 1, "no second battle")
+	assert_eq(f.state.battle.battles.size(), 1, "no second battle")
 	assert_true(f.b in f.battle.att.units, "the column that marched in joined")
 
 
@@ -268,21 +268,21 @@ func test_a_draw_makes_no_contact_for_its_days() -> void:
 	_last_round(f)
 	var ends := _of_kind(BattleSystem.step_battle(f.repo, f.state, f.battle.id).events, "end")
 	assert_eq(ends.map(func(e: BattleNews.Over) -> Array: return [e.why, e.winner]), [["rounds", ""]])
-	assert_eq(f.state.battles, [])
+	assert_eq(f.state.battle.battles, [])
 	# The attacker halts within contact of the defender instead of marching home.
 	_stand(f, f.a, _at(f, f.enemy) + Vector2i(4000, 0))
 	Regiment.edit_of(f.state, f.a).order = ArmySystem.ORDER_STANDBY
 	var days := int(f.repo.bal("battle_disengage_days"))
 	assert_eq(days, 2)
 	BattleContacts.detect_contacts(f.repo, f.state)
-	assert_eq(f.state.battles, [], "none on the day itself")
+	assert_eq(f.state.battle.battles, [], "none on the day itself")
 	for i: int in days:
 		f.state.day += 1
 		BattleContacts.detect_contacts(f.repo, f.state)
-		assert_eq(f.state.battles, [], "none on day %d after it" % (i + 1))
+		assert_eq(f.state.battle.battles, [], "none on day %d after it" % (i + 1))
 	f.state.day += 1
 	BattleContacts.detect_contacts(f.repo, f.state)
-	assert_eq(f.state.battles.size(), 1, "still near on the third day: they fight again")
+	assert_eq(f.state.battle.battles.size(), 1, "still near on the third day: they fight again")
 
 
 ## A place of the pack with dry land for 15 km round it.
@@ -310,7 +310,7 @@ func test_units_a_battle_left_on_one_another_open_out() -> void:
 	for code: String in [f.enemy, friend]:
 		_stand(f, code, place - Vector2i(1550, 0))
 	BattleSystem.step_battle(f.repo, f.state, f.battle.id)
-	assert_eq(f.state.battles, [], "a draw")
+	assert_eq(f.state.battle.battles, [], "a draw")
 	var apart := 2 * CampSlots.arm_radius(f.repo, "infantry")
 	for pair: Array in [[f.a, f.b], [f.enemy, friend]]:
 		assert_false(MapCoords.within_m(_at(f, pair[0]), _at(f, pair[1]), apart - 1), "each stands clear of the other")
@@ -376,12 +376,12 @@ func test_a_crown_besieger_is_not_drawn_off_its_siege() -> void:
 	var f := _fixture()
 	_past_line(f, _reach(f))
 	Regiment.edit_of(f.state, f.b).order = ArmySystem.ORDER_GARRISON
-	var id := SiegeOpening.open(f.repo, f.state, _town_at(f, false, _at(f, f.b)),
+	var id := SiegeOpening._open(f.repo, f.state, _town_at(f, false, _at(f, f.b)),
 		f.repo.resolve_realm("player_realm"), false)
-	Siege.edit_of(f.state, id).add_units([f.b])
+	f.state.siege.siege_to_write(id)._add_units([f.b])
 	BattleContacts.detect_contacts(f.repo, f.state)
 	assert_false(f.b in f.battle.att.units, "it keeps the siege")
-	f.state.sieges.clear()
+	f.state.siege.sieges.clear()
 	BattleContacts.detect_contacts(f.repo, f.state)
 	assert_true(f.b in f.battle.att.units, "with no siege to keep, the same unit joins")
 
@@ -410,8 +410,8 @@ func test_two_pairs_that_meet_at_once_fight_one_battle() -> void:
 	_stand(f, f.b, Vector2i(4000, 3000))
 	_stand(f, f.foes[1], Vector2i(0, 3000))
 	BattleContacts.detect(f.repo, f.state, [])
-	assert_eq(f.state.battles.size(), 1)
-	var sides: Array = [f.state.battles[0].att.units.duplicate(), f.state.battles[0].def.units.duplicate()]
+	assert_eq(f.state.battle.battles.size(), 1)
+	var sides: Array = [f.state.battle.battles[0].att.units.duplicate(), f.state.battle.battles[0].def.units.duplicate()]
 	for side: Array in sides:
 		side.sort()
 	assert_true([f.a, f.b] in sides and [f.enemy, f.foes[1]] in sides, str(sides))
@@ -479,7 +479,7 @@ func test_a_worn_unit_that_meets_the_foe_does_not_lose_it_for_the_friend_beside_
 		if friend:
 			_stand(f, f.b, Vector2i(4000, 3000))
 		BattleContacts.detect(f.repo, f.state, [])
-		var battle: Battle = f.state.battles[0]
+		var battle: Battle = f.state.battle.battles[0]
 		var side := Battle.side_of(battle, f.a)
 		assert_eq(f.b in battle.side(side).units, friend)
 		assert_eq(BattleBreak.settle(f.repo, f.state, battle), [f.a] as Array[String])

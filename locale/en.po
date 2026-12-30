@@ -30927,3 +30927,60 @@ msgstr "{path} is not numeric"
 
 msgid "world.refused.reserved_personnel"
 msgstr "Population change would remove reserved military personnel."
+
+msgid "ui.saves.ask_delete"
+msgstr "Delete this save? It cannot be had back."
+
+msgid "ui.saves.ask_over"
+msgstr "Write over this save? What is in it is lost."
+
+msgid "ui.saves.back"
+msgstr "Back"
+
+msgid "ui.saves.cancel"
+msgstr "Cancel"
+
+msgid "ui.saves.delete"
+msgstr "Delete"
+
+msgid "ui.saves.name"
+msgstr "Name (optional)"
+
+msgid "ui.saves.load"
+msgstr "Load"
+
+msgid "ui.saves.new"
+msgstr "Save as a new one"
+
+msgid "ui.saves.none"
+msgstr "No reign has been saved yet."
+
+msgid "ui.saves.over"
+msgstr "Save over it"
+
+msgid "ui.saves.rename"
+msgstr "Rename"
+
+msgid "ui.saves.title_load"
+msgstr "Saved Reigns"
+
+msgid "ui.saves.title_save"
+msgstr "Save the Reign"
+
+msgid "ui.saves.unknown"
+msgstr "A saved reign"
+
+msgid "ui.saves.written"
+msgstr "Saved {when}"
+
+msgid "ui.saves.damaged"
+msgstr "The file is damaged and cannot be read."
+
+msgid "ui.saves.newer"
+msgstr "From a newer version: update the game to read it."
+
+msgid "ui.saves.older"
+msgstr "From an earlier version: this one cannot read it."
+
+msgid "ui.saves.went_on_with_earlier"
+msgstr "The latest save cannot be read. The reign goes on from the one saved {when}."

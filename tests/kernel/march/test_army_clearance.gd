@@ -321,7 +321,7 @@ func test_a_forecast_goes_round_its_own_sides_camps_alone() -> void:
 	var fights: String = own[2].code
 	var fallen: String = own[3].code
 	Regiment.edit_of(s, marches).order = ArmySystem.ORDER_MARCH
-	s.battles.append(Battle.from_dict({"id": 77, "att": {"units": [fights]}, "def": {"units": []}}))
+	s.battle.add_battle(Battle.from_dict({"id": 77, "att": {"units": [fights]}, "def": {"units": []}}))
 	Personnel.move(repo2, s, fallen, "fit", "dead", ArmySystem.living_count(repo2, s, fallen))
 	var all := MarchGround.of(repo2, s)
 	assert_null(all.unit(fallen))
@@ -710,10 +710,10 @@ func test_each_seed_establishes_a_siege_with_only_physically_deployed_columns() 
 		var saw_remote_column := false
 		for d in 60:
 			Play.day(engine, s, true)
-			if not SiegeGround.active(repo2, s, main):
+			if not SiegeGround._active(repo2, s, main):
 				continue
 			var expected_attack := 0
-			for h: String in SiegeGround.besiegers(repo2, s, town):
+			for h: String in SiegeGround._besiegers(repo2, s, town):
 				for c: String in ArmySystem.live_regiments(repo2, s, h):
 					var e: Regiment = s.foes[c]
 					if SiegeGround.deployed_at(repo2, s, c, town):

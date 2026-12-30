@@ -148,7 +148,7 @@ func test_a_regiment_on_its_way_is_offered_no_more_and_a_lifted_siege_offers_not
 	Regiment.edit_of(s, code).dest_x_m = Play.town_m(repo, capital).x
 	Regiment.edit_of(s, code).dest_y_m = Play.town_m(repo, capital).y
 	assert_false(MissiveBoard.orders_of(repo, s, m).any(func(o: OrderOffer) -> bool: return o.request.params["regiment"] == code))
-	s.sieges.clear()
+	s.siege.sieges.clear()
 	assert_eq(MissiveBoard.orders_of(repo, s, m), [])
 
 

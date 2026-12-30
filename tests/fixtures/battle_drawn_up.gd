@@ -26,7 +26,8 @@ static func field(repo: DataRepository, seed_value: int, att: Array, def: Array,
 		arm.crew = 1
 	var battle := Battle.from_dict({"id": ID, "att": {"units": __units(repo, state, state.regiments, att, 1, people), "order": {"kind": "attack"}},
 		"def": {"units": __units(repo, state, state.foes, def, -1, people), "order": {"kind": "hold"}}, "rounds": 0, "start_day": state.absolute_day(), "town": ""})
-	state.battles.assign([battle])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(battle)
 	for side: String in Battle.SIDES:
 		for code: String in battle.side(side).units:
 			BattleBreak.bring(battle, side, code)

@@ -89,11 +89,11 @@ func params_of(code: String, state: GameState) -> Dictionary:
 			return task
 		"ARMY_TASK_CANCEL": return {"request_id": id, "task_id": of(state.army.army_tasks.map(func(task: ArmyTask) -> String: return task.id))}
 		"SIEGE_PLAN", "SIEGE_ASSAULT":
-			var sieges := state.sieges.values().map(func(rec: Siege) -> String: return rec.town)
+			var sieges := state.siege.sieges.values().map(func(rec: Siege) -> String: return rec.town)
 			return {"town": of(sieges + repo.burgs.keys() if sieges.is_empty() else sieges),
 				"alloc": {of(AiDoctrine.SIEGE_TACTICS): rng.randi_range(0, 2000), "blockade": rng.randi_range(0, 2000)}}
 		"SIEGE_TERMS":
-			var besieged := state.sieges.values().map(func(rec: Siege) -> String: return rec.town)
+			var besieged := state.siege.sieges.values().map(func(rec: Siege) -> String: return rec.town)
 			return {"town": of(besieged + repo.burgs.keys() if besieged.is_empty() else besieged), "garrison": of(SiegeOffer.GARRISON),
 				"spared": chance(0.5), "respite": of([0, int(repo.bal("siege_terms_respite_days"))]), "gold": rng.randi_range(0, 60)}
 		"ARMY_RECRUIT": return __recruits(state, id, unit)
@@ -185,8 +185,8 @@ func params_of(code: String, state: GameState) -> Dictionary:
 
 ## A crown unit, half the time one in a battle.
 func __unit(state: GameState) -> String:
-	if chance(0.5) and not state.battles.is_empty():
-		var battle: Battle = of(state.battles)
+	if chance(0.5) and not state.battle.battles.is_empty():
+		var battle: Battle = of(state.battle.battles)
 		var fighting: Array = (battle.att.units + battle.def.units).filter(func(c: String) -> bool: return ArmySystem.realm_of(repo, c, state) == realm)
 		if not fighting.is_empty():
 			return of(fighting)
@@ -194,7 +194,7 @@ func __unit(state: GameState) -> String:
 
 
 func __battle_of(state: GameState, unit: String) -> int:
-	for battle: Battle in state.battles:
+	for battle: Battle in state.battle.battles:
 		if unit in battle.att.units or unit in battle.def.units:
 			return battle.id
 	return -1

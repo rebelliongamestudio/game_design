@@ -85,7 +85,7 @@ func __day() -> void:
 
 
 func __fight() -> void:
-	s.battles.append(Battle.from_dict({"id": 1, "att": {"units": ["foe"]}, "def": {"units": [code]}}))
+	s.battle.add_battle(Battle.from_dict({"id": 1, "att": {"units": ["foe"]}, "def": {"units": [code]}}))
 
 
 func __foe_at(at: Vector2i) -> String:
@@ -143,7 +143,7 @@ func test_a_battle_begins_the_count_anew_though_it_is_over_by_evening() -> void:
 		__day()
 	__fight()
 	__steps(1)
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	__steps(STEPS - 1)
 	CampSystem.finish_day(repo, s, s.absolute_day())
 	assert_eq(__camp().idle_days, 0)
@@ -193,7 +193,7 @@ func test_a_besieger_goes_into_camp_after_two_days_with_the_garrison_in_sight() 
 	var siege := Siege.new()
 	siege.units = [code]
 	siege.town = String(repo.burgs.keys()[0])
-	s.sieges["s1"] = siege
+	s.siege.put("s1", siege)
 	__foe_at(s.regiments[code].at() + Vector2i(500, 0))
 	__day()
 	CampSystem.stir(s, code, true)
@@ -279,7 +279,7 @@ func test_an_attack_stops_the_building_and_not_the_taking_down() -> void:
 	__fight()
 	__steps(3)
 	assert_eq(__camp().build_progress, 400, "nobody builds while he fights, and what stands stays")
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	__steps(3)
 	assert_true(CampSystem.lives_in(s.regiments[code]))
 	CampSystem.strike(s, code, false)

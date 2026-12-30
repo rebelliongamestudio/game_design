@@ -18,14 +18,14 @@ func _view() -> BattleView:
 	return BattleView.new() if presentation == null else presentation.snapshot(repo, state, repo.resolve_realm("player_realm"))
 
 func test_hidden_enemy_changes_leave_projection_identical() -> void:
-	var code := String(state.battles[0].att.units[0])
+	var code := String(state.battle.battles[0].att.units[0])
 	state.sight.sightings[code] = Sighting.from_dict({"kind": "unit", "code": code, "x_m": 100, "y_m": 200, "day": 8, "source": "spy", "men": 500})
 	var before: Variant = Rows.of(_view())
 	Regiment.edit_of(state, code).x_m = 900000
 	Regiment.edit_of(state, code).morale = 1
 	Regiment.edit_of(state, code).dead = 999999
 	Regiment.edit_of(state, code).order = "secret"
-	state.battles[0].pending_round = PendingRound.from_dict({"roll": 53, "secret": "hidden"})
+	state.battle.battles[0].pending_round = PendingRound.from_dict({"roll": 53, "secret": "hidden"})
 	assert_eq(Rows.of(_view()), before)
 	state.foes.erase(code)
 	assert_eq(Rows.of(_view()), before, "A hidden disappearance must not erase received knowledge")
@@ -48,7 +48,7 @@ func test_other_realm_receives_no_crown_commands() -> void:
 	assert_eq(Rows.of(presentation.snapshot(repo, state, repo.resolve_realm("raider_realm"))), Rows.of(BattleView.new()))
 
 func test_orders_explain_reservation_cooldown_and_law() -> void:
-	var battle: Battle = state.battles[0]
+	var battle: Battle = state.battle.battles[0]
 	battle.def.inspire_cooldown = state.absolute_day() + 3
 	var orders := _view().battles[0].orders
 	assert_eq(orders.size(), 5)
@@ -67,7 +67,7 @@ func test_reports_only_become_visible_on_receipt_and_never_expose_payload_state(
 	assert_string_contains("\n".join(Words.each(NameAnswers.of(repo, state), view.reports[0].lines)), "Our line held")
 
 func test_map_projection_obeys_our_delivered_law_and_omits_hidden_armies() -> void:
-	var battle: Battle = state.battles[0]
+	var battle: Battle = state.battle.battles[0]
 	var code := String(battle.def.units[0])
 	var enemy := String(battle.att.units[0])
 	var map_view: BattleMapView = presentation.map_snapshot(repo, state, repo.resolve_realm("player_realm"))
@@ -86,7 +86,7 @@ func test_map_projection_obeys_our_delivered_law_and_omits_hidden_armies() -> vo
 
 ## One row a battle of the crown's: where it is, and the units in it the crown sees.
 func test_the_map_is_told_each_battle_of_the_crowns_once() -> void:
-	var battle: Battle = state.battles[0]
+	var battle: Battle = state.battle.battles[0]
 	var realm := repo.resolve_realm("player_realm")
 	var fields: Array = presentation.map_snapshot(repo, state, realm).fields
 	assert_eq(fields.size(), 1)
@@ -100,7 +100,7 @@ func test_the_map_is_told_each_battle_of_the_crowns_once() -> void:
 
 ## The crown fights from the first round on, and only where men of its own stand.
 func test_the_crown_fights_once_a_round_is_fought() -> void:
-	var battle: Battle = state.battles[0]
+	var battle: Battle = state.battle.battles[0]
 	var realm := repo.resolve_realm("player_realm")
 	battle.rounds = 0
 	assert_false(BattlePresentation.is_fighting(repo, state, realm), "lines that only face each other")
@@ -110,7 +110,7 @@ func test_the_crown_fights_once_a_round_is_fought() -> void:
 	assert_false(BattlePresentation.is_fighting(repo, state, realm), "a fight between others")
 
 func test_a_seen_foe_in_a_fought_battle_fights_without_telling_its_order() -> void:
-	var battle: Battle = state.battles[0]
+	var battle: Battle = state.battle.battles[0]
 	var enemy := String(battle.att.units[0])
 	battle.rounds = 1
 	var realm := repo.resolve_realm("player_realm")
@@ -126,7 +126,7 @@ func test_a_seen_foe_in_a_fought_battle_fights_without_telling_its_order() -> vo
 
 ## The king far away: each unit of the crown's in the battle is told as it stands today.
 func test_a_unit_in_a_battle_is_told_as_it_stands() -> void:
-	var code := String(state.battles[0].def.units[0])
+	var code := String(state.battle.battles[0].def.units[0])
 	state.letters.battle_reports = [KingReport.from_dict({"unit_readings": {code: {"fit": 321, "wounded": 12, "morale": 70, "supplies": 89, "day": 8}}})]
 	var reading := _view().battles[0].units[0].reading
 	assert_eq([reading.fit, reading.day], [ArmySystem.fit_count(repo, state, code), state.absolute_day()])
@@ -160,7 +160,7 @@ func _parley_battle() -> Battle:
 	repo = SuiteData.with_standoff(SuiteData.loaded())
 	state = Scenario.contact(repo, 10)
 	BattleContacts.detect_contacts(repo, state)
-	var b: Battle = state.battles[0]
+	var b: Battle = state.battle.battles[0]
 	var formed := {}
 	for side: String in ["att", "def"]:
 		for code: String in b.side(side).units:

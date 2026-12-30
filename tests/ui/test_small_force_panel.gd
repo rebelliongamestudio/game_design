@@ -67,7 +67,7 @@ func test_the_four_stand_by_name_and_one_click_chooses_for_all() -> void:
 	_click(panel.find_child("ToBattle", true, false))
 	await wait_until(func() -> bool: return not panel.visible, 3.0)
 	assert_false(panel.visible)
-	assert_true(session.kernel.state.battles[0].conduct.tactics.values().has(SmallForce.HARRY))
+	assert_true(session.kernel.state.battle.battles[0].conduct.tactics.values().has(SmallForce.HARRY))
 
 
 func test_a_choice_tells_its_chance_and_a_closed_one_its_reason() -> void:
@@ -109,6 +109,6 @@ func test_a_small_forces_choice_goes_with_leaving_the_rest_to_the_commander() ->
 	_click(panel.find_child("Leave", true, false))
 	await wait_until(func() -> bool: return not panel.visible, 3.0)
 	assert_false(panel.visible)
-	var conduct := session.kernel.state.battles[0].conduct
+	var conduct := session.kernel.state.battle.battles[0].conduct
 	assert_true(conduct.tactics.values().has(SmallForce.HARRY))
 	assert_true(conduct.left_to_commander)
