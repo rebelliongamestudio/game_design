@@ -259,10 +259,10 @@ func test_a_save_from_before_opens_and_meets_him_on_its_first_day() -> void:
 	var them := _a_regiment(raider, 500)
 	_stand_in_sight(them)
 	assert_false(s.foes.has(them), "as a save from before has it: beside him, and he is nobody")
-	s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	s = SuiteData.reloaded(s)
 	_day()
 	assert_true(them in Sight.seen_foes(repo, s))
-	var again := GameState.from_dict(s.to_dict())
+	var again := SuiteData.reloaded(s)
 	assert_eq(again.foes[them].to_dict(), s.foes[them].to_dict())
 	assert_eq(again.foes[them].garrison_of, s.foes[them].garrison_of)
 

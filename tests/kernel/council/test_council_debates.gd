@@ -168,11 +168,11 @@ func test_a_minister_who_leaves_takes_the_debate_with_him() -> void:
 
 
 func test_the_same_save_with_the_same_orders_has_the_same_debate() -> void:
-	var twin := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var twin := SuiteData.reloaded(state)
 	_order("LEVY_RAISE")
 	actions.execute(ActionRequest.make("LEVY_RAISE", {}), twin)
 	assert_eq(twin.debate.to_dict(), state.debate.to_dict())
-	var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var loaded := SuiteData.reloaded(state)
 	assert_eq(loaded.debate.to_dict(), state.debate.to_dict(), "it is in the save")
 	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(state))
 
@@ -198,7 +198,7 @@ func test_what_stood_before_a_range_law_is_held_as_a_number_through_a_save() -> 
 	assert_not_null(state.debate, "a doubled tax sets two of the council against each other")
 	assert_eq(typeof(state.debate.was), TYPE_INT)
 	assert_eq(state.debate.was, 5)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var back := SuiteData.reloaded(state)
 	assert_eq(back.debate.law, "tax_rate")
 	assert_eq(typeof(back.debate.was), TYPE_INT)
 	assert_eq(back.debate.was, 5)

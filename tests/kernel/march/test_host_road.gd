@@ -31,7 +31,7 @@ func before_each() -> void:
 	beyond = towns[1]
 	s.tick = 20
 	s.day = 5
-	HostDepots.ensure(repo, s)
+	EnemyMuster.ensure_depots(repo, s)
 	HostMind.edit_of(s, main).enter(HostMind.MODE_ADVANCE, true)
 	__stand_at(Play.town_m(repo, town))
 
@@ -121,7 +121,7 @@ func test_a_regiment_within_five_km_of_the_road_cuts_it() -> void:
 	__day()
 	assert_eq(s.ai_hosts[main].cut.by, ours)
 	assert_eq(s.ai_hosts[main].units, held, "the depot sends nothing")
-	assert_eq(GameState.from_dict(s.to_dict()).ai_hosts[main].cut.at(), s.ai_hosts[main].cut.at(), "the save keeps it")
+	assert_eq(SuiteData.reloaded(s).ai_hosts[main].cut.at(), s.ai_hosts[main].cut.at(), "the save keeps it")
 	Play.place(repo, s, ours, __beside(leg, reach + 300), ArmySystem.ORDER_STANDBY)
 	__day()
 	assert_null(s.ai_hosts[main].cut)

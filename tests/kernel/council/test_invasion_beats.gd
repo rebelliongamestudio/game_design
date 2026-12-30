@@ -24,7 +24,7 @@ func before_each() -> void:
 	EventState.edit_of(s).scheduled.clear()
 	main = Play.host(repo, RaidHost.ROLE_MAIN)
 	reserve = Play.host(repo, RaidHost.ROLE_RESERVE)
-	s.ai_hosts[Play.host(repo, RaidHost.ROLE_RAIDER)].beat_day = 1  # the foray is over and told
+	EventState.edit_of(s).tell_of(Play.host(repo, RaidHost.ROLE_RAIDER), 1)  # the foray is over and told
 
 
 ## --- helpers ----------------------------------------------------------------

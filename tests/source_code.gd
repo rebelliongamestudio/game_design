@@ -70,10 +70,11 @@ static func __read_names() -> void:
 	names.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
 	var name_re := RegEx.create_from_string("\\b(%s)\\b" % "|".join(names))
 	var load_re := RegEx.create_from_string("\\b(?:pre)?load\\(\\s*\"(res://[^\"]+)\"")
+	var words_re := RegEx.create_from_string("\"[^\"\\n]*\"")
 	for path: String in _classes:
 		var code := of(path)
 		var targets := {}
-		for m in name_re.search_all(code):
+		for m in name_re.search_all(words_re.sub(code, "", true)):   # a name inside a string is a word on the screen
 			targets[path_of[m.get_string(1)]] = true
 		for m in load_re.search_all(code):
 			var target := m.get_string(1)

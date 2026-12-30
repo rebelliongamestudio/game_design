@@ -3,6 +3,8 @@ extends SessionTest
 ## as it moves after the month's close. The tenth month of the bond, with the purse and the
 ## stores both short of it and Harvest Day before the crown.
 
+const SuiteData := preload("res://tests/suite_data.gd")
+
 const GOLD := 9500.0
 const GRAIN := 24000.0
 
@@ -168,7 +170,7 @@ func test_a_loaded_reign_is_told_the_same() -> void:
 	_tenth_month(GOLD, GRAIN)
 	_harvest("c0_11t")
 	var said: Variant = _beat_of("steward").text
-	var state := GameState.from_dict(JSON.parse_string(JSON.stringify(session.kernel.state.to_dict())))
+	var state := SuiteData.reloaded(session.kernel.state)
 	for beat in ConversationBeats.build(state.month_report, session.kernel):
 		if beat is ConversationBeats.OfMinister and beat.portrait_id == String(state.council["steward"]):
 			assert_eq(beat.text, said)

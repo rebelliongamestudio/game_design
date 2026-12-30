@@ -5,7 +5,7 @@ extends RefCounted
 ## Pure; the view owns the viewport.
 
 
-static func level(repo: DataRepository, distance_m: float) -> int:
+static func level(distance_m: float) -> int:
 	var t := LookTables.number("war_detail_level_m")
 	if distance_m >= t:
 		return 0
@@ -19,7 +19,7 @@ static func level(repo: DataRepository, distance_m: float) -> int:
 ## The patch round `centre_px` over a view `view_px` wide (pack px), the view
 ## times war_detail_cover, its corner snapped to a grid of view x
 ## war_detail_inner so a small pan keeps it; held inside the sheet's rect.
-static func patch_rect(repo: DataRepository, sheet_rect: Rect2, centre_px: Vector2, view_px: Vector2) -> Rect2:
+static func patch_rect(sheet_rect: Rect2, centre_px: Vector2, view_px: Vector2) -> Rect2:
 	var size := view_px * LookTables.number("war_detail_cover")
 	var grid := view_px * LookTables.number("war_detail_inner")
 	var corner := centre_px - size * 0.5

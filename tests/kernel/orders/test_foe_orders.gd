@@ -64,4 +64,4 @@ func test_a_courier_whose_target_became_a_foe_is_lost() -> void:
 	s.foes[mine] = Regiment.from_dict({"morale": 80, "wounded": 0, "supplies": 40, "x_m": 1, "y_m": 1})
 	var events := CourierArrivals.ride_day(repo, s)
 	assert_true(s.couriers.is_empty(), "he does not ride on to an enemy column")
-	assert_eq(String((events[0] as Dictionary).get("type", "")), "lost")
+	assert_eq(events[0].what, "lost")

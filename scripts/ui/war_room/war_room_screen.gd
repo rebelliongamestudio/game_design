@@ -294,7 +294,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _home_sheet() -> int:
 	var home := session.kernel.land.home_province()
-	var province: Province = session.kernel.data.provinces.get(home)
+	var province: MapProvince = session.kernel.data.provinces.get(home)
 	return maxi(0, WarSheets.sheet_of(session.kernel.data, province.at if province != null else Vector2.ZERO))
 
 

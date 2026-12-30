@@ -275,8 +275,8 @@ class Search:
 ## Whether `town` can feed the lines that draw on it for fewer than supply_warn_town_days.
 static func runs_low(repo: DataRepository, state: GameState, town: String) -> bool:
 	var draw := 0
-	for code: String in state.supply_lines:
-		var line: SupplyLine = state.supply_lines[code]
+	for code: String in state.march.supply_lines:
+		var line: SupplyLine = state.march.supply_lines[code]
 		if line.town == town and line.state == SupplyLines.FLOWING:
 			draw += SupplyLines.month_sent(repo, state, code, line.rate, SupplyRoad.of(repo, state, code).loss_permille)
 	return draw > 0 and TownStores.days_of_stock(state, town, draw) < int(repo.bal("supply_warn_town_days"))
@@ -285,8 +285,8 @@ static func runs_low(repo: DataRepository, state: GameState, town: String) -> bo
 ## The king's regiments whose open line draws on `town`, with no other town on its way to them.
 static func fed_by(repo: DataRepository, state: GameState, town: String) -> Array[String]:
 	var out: Array[String] = []
-	for code: String in state.supply_lines:
-		var line: SupplyLine = state.supply_lines[code]
+	for code: String in state.march.supply_lines:
+		var line: SupplyLine = state.march.supply_lines[code]
 		if line.town == town and line.state == SupplyLines.FLOWING and line.pending == null \
 				and state.regiments.has(code) and HouseMen.is_kings(repo, state, code):
 			out.append(code)
@@ -340,38 +340,13 @@ static func gold_of(repo: DataRepository, state: GameState, regiments: Array) ->
 	return gold
 
 
-## Why the order `req` cannot be given now, or Msg.ok().
-static func refusal(repo: DataRepository, state: GameState, req: ActionRequest) -> Dictionary:
-	var from := str(req.params.get("from", ""))
-	var town := str(req.params.get("town", ""))
-	var regiments: Variant = req.params.get("regiments", [])
-	if not regiments is Array or (regiments as Array).is_empty():
-		return Msg.make("order.refused.none_draw_on", {"town": from if from != UNFED else town})
-	if not TownStores.is_realm_town(repo, state, town):
-		return Msg.make("order.refused.not_realm_town", {"town": town})
-	var drawing := fed_by(repo, state, from)
-	for code: Variant in regiments:
-		if from == UNFED:
-			if not is_unfed(repo, state, str(code)):
-				return Msg.make("order.refused.is_fed", {"regiment": str(code)})
-		elif not str(code) in drawing:
-			return Msg.make("order.refused.not_drawing", {"regiment": str(code), "town": from})
-		var why := SupplyLines.may_supply(repo, state, str(code), town)
-		if not Msg.is_ok(why):
-			return why
-	var gold := gold_of(repo, state, regiments)
-	if Purses.available_gold(state) < gold:
-		return Purses.too_dear(state, gold, Msg.make("order.refused.no_gold", {"action": repo.action_named(ORDER), "gold": gold}))
-	return Msg.ok()
-
-
 ## What the lines take from each town but `from` in a month, one that is to change counted at its new town.
 static func pledged(repo: DataRepository, state: GameState, from: String) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
-	for code: String in state.supply_lines:
+	for code: String in state.march.supply_lines:
 		if Units.row(repo, code, state) == null:
 			continue
-		var line: SupplyLine = state.supply_lines[code]
+		var line: SupplyLine = state.march.supply_lines[code]
 		var town := line.pending.town if line.pending != null else line.town
 		if town == from:
 			continue

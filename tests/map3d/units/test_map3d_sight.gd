@@ -104,14 +104,14 @@ func test_same_day_loss_of_last_viewer_hides_the_enemy() -> void:
 ## A manor bought across the border may bring a town to look out from: what is drawn is cut again.
 func test_land_that_joins_the_realm_cuts_the_drawn_units_again() -> void:
 	var realm := repo.resolve_realm("player_realm")
-	var abroad: Array = MapManors.manors_of_province(repo, MapOwnership.provinces_of(repo, s, repo.resolve_realm("raider_realm"))[0], s)
+	var abroad: Array = s.land.manors_of(s.land.provinces_of(repo.resolve_realm("raider_realm"))[0])
 	var hud := autofree(Map3DHudArmies.new()) as Map3DHudArmies
 	hud.ctx = ctx
 	hud.src = Map3DHudSources.new(Map3DDisplayMode.new(), null, null, null, null, ctx.game, ctx.cam)
 	var key := Map3DUnitBuild.roster_key(ctx.game)
 	hud._symbol_observations()
 	var symbols := hud._observations_key
-	Annexation.join(repo, s, [abroad[0]], MapOwnership.provinces_of(repo, s, realm)[0], "a test")
+	Annexation.join(repo, s, [abroad[0]], s.land.provinces_of(realm)[0], "a test")
 	assert_ne(Map3DUnitBuild.roster_key(ctx.game), key, "the pieces")
 	hud._symbol_observations()
 	assert_ne(hud._observations_key, symbols, "the symbols")

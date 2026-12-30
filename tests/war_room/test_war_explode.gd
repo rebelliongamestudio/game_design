@@ -144,7 +144,7 @@ func test_the_parts_are_drawn_in_ink() -> void:
 
 
 func test_the_drill_comes_back_and_the_parts_go() -> void:
-	fig.show_arm(session.kernel.data, "infantry")
+	fig.show_arm("infantry")
 	var cam := fig.get_node("%FigCamera") as Camera3D
 	var before := cam.transform
 	fig.show_parts_from(session.kernel.data, "infantry", _parts_scene())

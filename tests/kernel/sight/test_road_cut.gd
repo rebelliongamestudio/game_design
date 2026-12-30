@@ -32,8 +32,8 @@ func before_each() -> void:
 			if SupplyLines.road_km(repo, road) > 60 and SupplyLines.cut_point(repo, s, road).is_empty():
 				code = unit
 				town = from
-				s.supply_lines[code] = SupplyLines.new_record(town, 1000, 1)
-				SupplyLine.edit_of(s, code).state = SupplyLines.FLOWING
+				s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
+				s.march.line_to_write(code).state = SupplyLines.FLOWING
 				return
 	fail_test("no quiet road in the pack")
 
@@ -95,7 +95,7 @@ func _help(cut: RoadCut) -> String:
 
 
 func _cut_day() -> Array:
-	var news := SupplyLines.day_step(repo, s).filter(func(e: Dictionary) -> bool: return e["type"] == "cut")
+	var news := SupplyLines.day_step(repo, s).filter(func(e: RegimentNews) -> bool: return e.kind == "cut")
 	assert_eq(SupplyLines.state_of(s, code), SupplyLines.CUT)
 	return news
 
@@ -201,15 +201,15 @@ func test_roads_cut_alike_share_a_line() -> void:
 	var there := Regiment.edit_of(s, beside)
 	there.x_m = Units.at_m(repo, s, code).x
 	there.y_m = Units.at_m(repo, s, code).y
-	s.supply_lines[beside] = SupplyLines.new_record(town, 1000, 1)
-	SupplyLine.edit_of(s, beside).state = SupplyLines.FLOWING
+	s.march.set_line(beside, SupplyLines.new_record(town, 1000, 1))
+	s.march.line_to_write(beside).state = SupplyLines.FLOWING
 	var letter := MissiveWriter.supply_dispatch(repo, s, _cut_day())
 	assert_eq(letter.facts.size(), 1)
 	for unit: String in [code, beside]:
 		assert_string_contains(Words.text(NameAnswers.of(repo, s), letter.facts[0].told()), Units.label_of(repo, unit, s))
 	Regiment.edit_of(s, beside).x_m += 60000
-	assert_eq(MissiveWriter.supply_dispatch(repo, s, [{"type": "cut", "regiment": code, "town": town, "by": _raider()},
-		{"type": "low", "regiment": beside, "town": town, "days": 3}]).facts.size(), 2)
+	assert_eq(MissiveWriter.supply_dispatch(repo, s, RegimentNews.of_rows([{"type": "cut", "regiment": code, "town": town, "by": _raider()},
+		{"type": "low", "regiment": beside, "town": town, "days": 3}])).facts.size(), 2)
 
 
 func test_the_road_is_drawn_from_the_town_to_the_cut() -> void:

@@ -123,8 +123,7 @@ func test_the_court_keeps_its_scenes_look() -> void:
 	_assert_scene_holds(r.current_screen.find_child("ManorMasterPanel", true, false),
 		"res://scenes/panels/manor_master_panel.tscn", "Manors/", 5)
 	var detail: MapDetailPanel = r.current_screen.detail_panel()
-	detail.show_manor(int(MapManors.manors_of_province(session.kernel.data,
-		MapManors.home_province(session.kernel.data, session.kernel.state), session.kernel.state)[0]))
+	detail.show_manor(int(session.kernel.state.land.manors_of(MapManors.home_province(session.kernel.data, session.kernel.state))[0]))
 	await wait_process_frames(2)
 	_assert_scene_holds(detail, "res://scenes/panels/map_detail_panel.tscn", "Detail/")
 	# the scene's layout, moved in the editor, still starts the columns under the bar

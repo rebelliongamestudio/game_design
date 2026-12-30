@@ -30,13 +30,13 @@ func test_v1_complete_splits_living_not_equipment_and_anchors_history() -> void:
 	assert_eq(initial, 1121)
 	for i: int in children.size():
 		assert_eq(state.regiments[children[i]].supplies, 51 if i == 0 else 50)
-		assert_eq(state.unit_prize_gold[children[i]], 51 if i == 0 else 50)
+		assert_eq(state.army.unit_prize_gold[children[i]], 51 if i == 0 else 50)
 	assert_eq(StateRecord.save_table(state.military_events), history)
 	assert_eq(state.world, world)
 	assert_eq(state.metrics, metrics)
 	assert_eq(state.rng.to_dict(), rng_state)
 	var hash_before := SaveLoad.state_hash(state)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	assert_eq(_reconcile().status, Progress.COMPLETE)
 	assert_eq(SaveLoad.state_hash(state), hash_before)
 	assert_true(MilitaryBootstrap.migrate(repo, state).is_ok())
@@ -114,7 +114,7 @@ func test_id_and_cohort_collision_and_bad_origin_are_atomic() -> void:
 		assert_eq(_reconcile().status, Progress.FAILED, kind)
 		assert_eq(SaveLoad.state_hash(state), before, kind)
 
-func test_live_intent_and_sighting_stay_on_original_laws_and_host_expand() -> void:
+func test_live_intent_and_sighting_stay_on_original_and_laws_expand() -> void:
 	state.sight.scouted(original).touched(7)
 	state.sight.sightings = {"old": Sighting.from_dict({"unit": original, "x_m": 99})}
 	state.war_drafts = {original: WarDraft.march(repo, Vector2.ZERO)}
@@ -122,7 +122,6 @@ func test_live_intent_and_sighting_stay_on_original_laws_and_host_expand() -> vo
 	Regiment.edit_of(state, original).carry_order_id = 88
 	Regiment.edit_of(state, original).dest_x_m = 123
 	Regiment.edit_of(state, original).dest_y_m = 456
-	state.ai_hosts = {"host": HostMind.from_dict({"unit_codes": [original]})}
 	state.law_in_force = {"unit:" + original: LawsHeld.new({"test": LawVersion.new("on", 4)})}
 	var courier := Courier.new(99, "ordinary", original)
 	courier.orders = [CourierOrder.March.new()]
@@ -132,7 +131,6 @@ func test_live_intent_and_sighting_stay_on_original_laws_and_host_expand() -> vo
 	var children := _children()
 	if children.size() != 2: return
 	var child: String = children[1]
-	assert_eq(state.ai_hosts.host.extra.unit_codes, children)
 	assert_true(LawsHeld.at(state, "unit:" + child, "test").same_as(LawsHeld.at(state, "unit:" + original, "test")))
 	assert_false(state.sight.scout_log.has(child))
 	assert_false(state.war_drafts.has(child))
@@ -175,7 +173,7 @@ func test_one_ship_larger_than_cap_keeps_water_point_and_empty_fleet_child() -> 
 	var at := Vector2i.ZERO
 	for cell: Dictionary in repo.cells.values():
 		if MapTerrain.is_sea(cell):
-			at = MapCoords.pack_to_metres(repo, MapTerrain.cell_center(repo, cell))
+			at = MapCoords.pack_to_metres(repo, MapCoords.cell_center(repo, cell))
 			break
 	Regiment.edit_of(state, original).x_m = at.x
 	Regiment.edit_of(state, original).y_m = at.y
@@ -200,7 +198,7 @@ func test_completed_frozen_day_migrates_at_its_first_empty_boundary() -> void:
 	state.day_resolution = DayResolution.begin(state.day, false, state.absolute_day())
 	state.day_resolution.phase_cursor = DayResolution.PHASES.size() - 1
 	state.day_resolution.phase = "COMPLETE"
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var restored := SuiteData.reloaded(state)
 	var rng_before := state.rng.to_dict()
 	for candidate: GameState in [state, restored]:
 		assert_eq(MilitaryReorganization.reconcile(repo, candidate).status, Progress.RUNNING)
@@ -214,14 +212,14 @@ func test_custody_proposal_and_release_still_resolve_original_cohort() -> void:
 	var realm: String = state.army_roster[original].kingdom_code
 	var batch := PrisonerBatch.taken("before", state.military_cohorts["common"], realm, original, 77, 0, 0, "taken")
 	state.prisoner_batches = [batch] as Array[PrisonerBatch]
-	state.prisoner_proposals.append(PrisonerProposal.new())
-	state.prisoner_proposals[0].request.id = "old"
+	state.army.add_proposal(PrisonerProposal.new())
+	state.army.prisoner_proposals[0].request.id = "old"
 	PrisonerProposal.find(state, "old").frozen.batches[batch.id] = batch.clone()
 	var batches := StateRecord.save_list(state.prisoner_batches)
-	var proposals := StateRecord.save_list(state.prisoner_proposals)
+	var proposals := StateRecord.save_list(state.army.prisoner_proposals)
 	assert_eq(_reconcile().status, Progress.COMPLETE)
 	assert_eq(StateRecord.save_list(state.prisoner_batches), batches)
-	assert_eq(StateRecord.save_list(state.prisoner_proposals), proposals)
+	assert_eq(StateRecord.save_list(state.army.prisoner_proposals), proposals)
 	var all := PrisonerBatch.Selection.new()
 	all.batch_id = batch.id
 	all.count = 77
@@ -273,7 +271,7 @@ func test_paid_legacy_assembly_completes_once_after_json_and_split() -> void:
 	var children := _children()
 	assert_eq(children.size(), 2)
 	if children.size() != 2: return
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	RecruitmentSystem.step_day(repo, state)
 	state.day += 1
 	RecruitmentSystem.step_day(repo, state)

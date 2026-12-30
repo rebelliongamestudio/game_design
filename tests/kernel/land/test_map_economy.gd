@@ -12,8 +12,8 @@ func _repo() -> DataRepository:
 		"orphan": SuiteData.filled(Burg.new(), {"code": "orphan"}),
 	}
 	r.provinces = {
-		"p1": SuiteData.filled(Province.new(), {"code": "p1", "kingdom_code": "k"}),
-		"p2": SuiteData.filled(Province.new(), {"code": "p2", "kingdom_code": "k"}),
+		"p1": SuiteData.filled(MapProvince.new(), {"code": "p1", "kingdom_code": "k"}),
+		"p2": SuiteData.filled(MapProvince.new(), {"code": "p2", "kingdom_code": "k"}),
 	}
 	# set_owner refuses a kingdom the pack does not know, so the fixture has
 	# somewhere for the conquered province to go.

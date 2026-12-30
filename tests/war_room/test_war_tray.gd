@@ -161,26 +161,26 @@ func test_union_table_fits_the_oak() -> void:
 	var collar := repo.bal("war_sheet_collar_km") * MapCoords.px_per_unit(repo)
 	var one := MapCoords.cell_rect(repo, Vector2i(3, 2), deg).grow(collar)
 	var one_sheet := {"rect": one, "cols": 1, "rows": 1}
-	assert_almost_eq(WarRoomTable.width_for(repo, one_sheet), LookTables.number("war_table_w_m"), 0.0001, "one cell: as wide as ever")
+	assert_almost_eq(WarRoomTable.width_for(one_sheet), LookTables.number("war_table_w_m"), 0.0001, "one cell: as wide as ever")
 	# one cell is never narrowed, however deep its rect
-	assert_almost_eq(WarRoomTable.width_for(repo, {"rect": Rect2(0, 0, 100, 900), "cols": 1, "rows": 1}), LookTables.number("war_table_w_m"), 0.0001)
+	assert_almost_eq(WarRoomTable.width_for({"rect": Rect2(0, 0, 100, 900), "cols": 1, "rows": 1}), LookTables.number("war_table_w_m"), 0.0001)
 	assert_lte(WarRoomTable.depth_m(one, LookTables.number("war_table_w_m")), LookTables.number("war_table_max_depth_m"))
 	var column := MapCoords.cell_rect(repo, Vector2i(3, 2), deg).merge(MapCoords.cell_rect(repo, Vector2i(3, 5), deg)).grow(collar)
 	var column_sheet := {"rect": column, "cols": 1, "rows": 4}
-	var w := WarRoomTable.width_for(repo, column_sheet)
+	var w := WarRoomTable.width_for(column_sheet)
 	assert_lt(w, LookTables.number("war_table_w_m"))
 	assert_almost_eq(WarRoomTable.depth_m(column, w), LookTables.number("war_table_max_depth_m"), 0.0001)
 	# the deepest sheet still leaves the index chart its north band of the oak
 	var chart_south := LookTables.number("war_chart_z_m")   # the leaning chart's near edge
 	assert_lte(chart_south, -LookTables.number("war_table_max_depth_m") * 0.5, "the chart's south edge north of the sheet")
 	var row := MapCoords.cell_rect(repo, Vector2i(3, 2), deg).merge(MapCoords.cell_rect(repo, Vector2i(6, 2), deg)).grow(collar)
-	assert_almost_eq(WarRoomTable.width_for(repo, {"rect": row, "cols": 4, "rows": 1}), LookTables.number("war_table_w_m"), 0.0001, "a 4 x 1 row is shallow")
+	assert_almost_eq(WarRoomTable.width_for({"rect": row, "cols": 4, "rows": 1}), LookTables.number("war_table_w_m"), 0.0001, "a 4 x 1 row is shallow")
 	# the plinth keeps its true size on the oak: a 1 x 4 union's ink px per metre is its own
-	var per_m := float(WarRoomInk.tex_size(repo, column).x) / w
-	assert_almost_eq(WarSheetInk.plinth_radius_px(repo, 1.0, column_sheet), LookTables.number("war_piece_plinth_mm") / 1000.0 * 0.5 * per_m, 0.001)
-	assert_gt(WarSheetInk.plinth_radius_px(repo, 1.0, column_sheet), WarSheetInk.plinth_radius_px(repo), "a deep union's ink is denser per metre")
-	assert_almost_eq(WarSheetInk.plinth_radius_px(repo, 1.0, one_sheet), WarSheetInk.plinth_radius_px(repo), 0.0001, "one cell: today's value")
-	assert_almost_eq(WarSheetInk.name_dx(repo, 0, 1.0, one_sheet), WarSheetInk.name_dx(repo, 0), 0.0001)
+	var per_m := float(WarRoomInk.tex_size(column).x) / w
+	assert_almost_eq(WarSheetInk.plinth_radius_px(1.0, column_sheet), LookTables.number("war_piece_plinth_mm") / 1000.0 * 0.5 * per_m, 0.001)
+	assert_gt(WarSheetInk.plinth_radius_px(1.0, column_sheet), WarSheetInk.plinth_radius_px(), "a deep union's ink is denser per metre")
+	assert_almost_eq(WarSheetInk.plinth_radius_px(1.0, one_sheet), WarSheetInk.plinth_radius_px(), 0.0001, "one cell: today's value")
+	assert_almost_eq(WarSheetInk.name_dx(0, 1.0, one_sheet), WarSheetInk.name_dx(0), 0.0001)
 	# the relief grid's budget stands on the longer side
 	var nx_one := maxi(2, roundi(LookTables.number("war_relief_grid") * minf(1.0, one.size.x / one.size.y)))
 	assert_eq(nx_one, int(LookTables.number("war_relief_grid")), "one cell keeps today's grid")
@@ -194,10 +194,10 @@ func test_union_table_fits_the_oak() -> void:
 func test_a_deep_union_keeps_its_ink_texture_in_bounds() -> void:
 	var px := int(LookTables.number("war_sheet_texture_px"))
 	var deep := Rect2(0, 0, 100, 380)
-	var s := WarRoomInk.tex_size(repo, deep)
+	var s := WarRoomInk.tex_size(deep)
 	assert_eq(s.y, px)
-	assert_lte(WarRoomInk.used_share(repo, deep), 1.0001, "the sheet's rows fit the texture")
-	assert_eq(WarRoomInk.tex_size(repo, Rect2(0, 0, 140, 104)).x, px, "a wide sheet as before")
+	assert_lte(WarRoomInk.used_share(deep), 1.0001, "the sheet's rows fit the texture")
+	assert_eq(WarRoomInk.tex_size(Rect2(0, 0, 140, 104)).x, px, "a wide sheet as before")
 
 
 ## Above one cell the lower tiers' town names drop (war_union_label_min_tier).
@@ -213,7 +213,7 @@ func test_a_union_leaves_out_the_lower_towns_names() -> void:
 			continue
 		var u := WarSheets.union(repo, [int(s["index"]), e])
 		var min_tier := int(LookTables.number("war_union_label_min_tier"))
-		var towns: Array = WarSheetInk.strokes(repo, SuiteData.land(repo, state), u, WarRoomInk.tex_size(repo, u["rect"]).x)["towns"]
+		var towns: Array = WarSheetInk.strokes(repo, SuiteData.land(repo, state), u, WarRoomInk.tex_size(u["rect"]).x)["towns"]
 		if towns.is_empty():
 			continue
 		for t: Dictionary in towns:
@@ -256,7 +256,7 @@ func test_the_view_lays_the_held_cells_and_its_arrows_move_every_marker() -> voi
 	await wait_process_frames(2)
 	assert_eq(view.sheet_key(), str(a), "one marker, one sheet as before")
 	assert_almost_eq(view.table_width(), LookTables.number("war_table_w_m"), 0.0001)
-	var flight := float(WarToss.plan(Vector3.ZERO, Vector3.ONE, 1, WarToss.rules(repo))["duration"])
+	var flight := float(WarToss.plan(Vector3.ZERO, Vector3.ONE, 1, WarToss.rules())["duration"])
 	watch_signals(view)
 	var far := 0
 	for other: Dictionary in WarSheets.series(repo):

@@ -93,7 +93,7 @@ func _town_m(town: String) -> Vector2i:
 
 
 func _cell_m(cell: int) -> Vector2i:
-	return MapCoords.pack_to_metres(repo, MapTerrain.cell_center(repo, repo.cells[cell]))
+	return MapCoords.pack_to_metres(repo, MapCoords.cell_center(repo, repo.cells[cell]))
 
 
 func _far_from_mine(s: GameState, at: Vector2i, metres: int) -> bool:
@@ -113,7 +113,7 @@ func _empty_town(s: GameState) -> String:
 	var codes: Array = repo.burgs.keys()
 	codes.sort()
 	for t: String in codes:
-		if MapOwnership.owner_of(repo, s, repo.burgs[t].province_code) != player:
+		if s.land.realm_of(repo.burgs[t].province_code) != player:
 			continue
 		if _far_from_mine(s, _town_m(t), 20000):
 			return t
@@ -124,8 +124,8 @@ func _empty_town(s: GameState) -> String:
 ## regiment of the player's within 20 km.
 func _empty_manor(s: GameState) -> int:
 	var player := repo.resolve_realm("player_realm")
-	for prov: String in MapOwnership.provinces_of(repo, s, player):
-		for cell: int in MapManors.manors_of_province(repo, prov, s):
+	for prov: String in s.land.provinces_of(player):
+		for cell: int in s.land.manors_of(prov):
 			if MapManors.burg_of(repo, cell) == "" and _far_from_mine(s, _cell_m(cell), 20000):
 				return cell
 	return -1
@@ -240,7 +240,7 @@ func test_candidates_are_the_players_within_reach() -> void:
 		if String(c["kind"]) == "town":
 			towns += 1
 			assert_true(repo.burgs.has(String(c["id"])))
-			assert_eq(MapOwnership.owner_of(repo, s, repo.burgs[String(c["id"])].province_code), player)
+			assert_eq(s.land.realm_of(repo.burgs[String(c["id"])].province_code), player)
 		else:
 			assert_eq(MapManors.burg_of(repo, int(String(c["id"]))), "", "a town's cell is the town, not a manor")
 	assert_gt(towns, 0, "towns are candidates too")
@@ -404,8 +404,8 @@ func test_think_interval() -> void:
 	assert_ne(first, "")
 	# the target is lost to the raiders: no longer worth anything to them
 	var prov := repo.burgs[first].province_code if kind == "town" \
-		else MapManors.province_of(repo, int(first), s)
-	s.province_owner[prov] = repo.resolve_realm("raider_realm")
+		else s.land.province_of(int(first))
+	s.land.move_province(prov, repo.resolve_realm("raider_realm"))
 	var every := int(repo.bal("ai_think_days"))
 	assert_eq(every, 3, "the test walks a three-day cadence")
 	for n in range(1, every):
@@ -442,7 +442,7 @@ func test_a_host_held_in_a_battle_chooses_when_it_is_free() -> void:
 
 func test_same_save_same_target() -> void:
 	var a := _field(_appear(_host("main")))
-	var b := GameState.from_dict(JSON.parse_string(JSON.stringify(a.to_dict())))
+	var b := SuiteData.reloaded(a)
 	var rng_before: Dictionary = a.rng.to_dict()
 	EnemyAi.think_day(repo, a)
 	EnemyAi.think_day(repo, b)
@@ -642,7 +642,7 @@ func test_arrival_at_a_lost_target_chooses_again() -> void:
 	var town := _empty_town(s)
 	_aim(s, host, "town", town)
 	_place_host(s, host, _town_m(town))
-	s.province_owner[repo.burgs[town].province_code] = repo.resolve_realm("raider_realm")
+	s.land.move_province(repo.burgs[town].province_code, repo.resolve_realm("raider_realm"))
 	var ev := EnemyAi.step_day(repo, s)
 	var mind: HostMind = s.ai_hosts[host]
 	assert_eq(String(mind.mode), "ADVANCE", "not home for good")
@@ -658,7 +658,7 @@ func test_arrival_at_a_lost_target_chooses_again() -> void:
 	var s2 := _field(_appear(host))
 	_aim(s2, host, "town", town)
 	_place_host(s2, host, _town_m(town))
-	s2.province_owner[repo.burgs[town].province_code] = repo.resolve_realm("raider_realm")
+	s2.land.move_province(repo.burgs[town].province_code, repo.resolve_realm("raider_realm"))
 	EnemyAi.step_day(repo, s2)
 	EnemyAi.think_day(repo, s2)
 	assert_eq(String(s2.ai_hosts[host].mode), "WITHDRAW", "nothing else worth it: home")
@@ -970,7 +970,7 @@ func _run(s: GameState, days: int) -> void:
 
 func test_the_minds_are_deterministic() -> void:
 	var a := _field(_appear(_host("main")))
-	var b := GameState.from_dict(JSON.parse_string(JSON.stringify(a.to_dict())))
+	var b := SuiteData.reloaded(a)
 	var rng_before: Dictionary = a.rng.to_dict()
 	_run(a, 8)
 	_run(b, 8)

@@ -10,6 +10,7 @@ const SourceCode := preload("res://tests/source_code.gd")
 const OVER_ALL: Dictionary[String, String] = {
 	"res://scripts/kernel/land/map_pack_loader.gd": "adds the realms without land behind the others",
 	"res://scripts/kernel/land/map_ownership.gd": "says which are in play",
+	"res://scripts/kernel/land/land_map.gd": "numbers them all, with land or without",
 	"res://scripts/kernel/force/foreign_courts.gd": "leaves the rebels out by their slot: they are no court even with land",
 	"res://scripts/kernel/letters/battle_presentation.gd": "a name for any party of a prisoners' agreement, looked up by its code",
 	"res://scripts/common/art/house_arms.gd": "deals out the arms once, for whoever comes",
@@ -76,7 +77,7 @@ func test_nobody_meets_the_rebels_before_they_have_land_or_a_host() -> void:
 
 func test_with_a_province_they_are_on_every_map_and_at_no_court() -> void:
 	var repo := session.kernel.data
-	var province := MapOwnership.provinces_of(repo, session.kernel.state, repo.resolve_realm("player_realm"))[0]
+	var province := session.kernel.state.land.provinces_of(repo.resolve_realm("player_realm"))[0]
 	session.fixture(func(s: GameState) -> void:
 		MapOwnership.set_owner(repo, s, province, _rebels, "a test")
 		ForeignCourts.ensure(repo, s))

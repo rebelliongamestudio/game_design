@@ -49,7 +49,7 @@ func test_an_empty_set_makes_no_arrays() -> void:
 func test_kingdom_lines_follow_the_live_outline_in_world_metres() -> void:
 	session.run(&"start_campaign", [42])
 	var code := session.kernel.data.resolve_realm("player_realm")
-	var lines: Array = Map3DBorders.kingdom_lines(session.kernel.data, RealmBorders.of(session.kernel.data, session.kernel.state), WORLD, code, 100.0)
+	var lines: Array = Map3DBorders.kingdom_lines(RealmBorders.of(session.kernel.data, session.kernel.state), WORLD, code, 100.0)
 	var loops: Array = RealmBorders.of(session.kernel.data, session.kernel.state).outline_of(code)
 	assert_eq(lines.size(), loops.size(), "one line per ring")
 	var ring: PackedVector2Array = lines[0]
@@ -119,7 +119,7 @@ func test_kingdom_lines_do_not_curl() -> void:
 	var repo := SuiteData.repo()
 	var st := SuiteData.campaign(repo, 7)
 	for code: String in repo.kingdoms:
-		for line: PackedVector2Array in Map3DBorders.kingdom_lines(repo, RealmBorders.of(repo, st), WORLD, code, 150.0):
+		for line: PackedVector2Array in Map3DBorders.kingdom_lines(RealmBorders.of(repo, st), WORLD, code, 150.0):
 			var n := line.size()
 			for i in range(1, n - 1):
 				var a := line[i] - line[i - 1]
@@ -248,7 +248,7 @@ func test_no_kingdoms_band_falls_into_its_holes() -> void:
 	session.run(&"start_campaign", [42])
 	var holes := 0
 	for code: String in session.kernel.data.kingdoms:
-		var own := Map3DBorders.kingdom_lines(session.kernel.data, RealmBorders.of(session.kernel.data, session.kernel.state), WORLD, code, 500.0)
+		var own := Map3DBorders.kingdom_lines(RealmBorders.of(session.kernel.data, session.kernel.state), WORLD, code, 500.0)
 		var turned := Map3DBorders.inward_rings(own)
 		for i in own.size():
 			var probe := ((own[i] as PackedVector2Array)[0] + (own[i] as PackedVector2Array)[1]) * 0.5

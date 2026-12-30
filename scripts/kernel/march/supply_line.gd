@@ -1,8 +1,8 @@
 class_name SupplyLine
 extends StateRecord
-## One regiment's supply line: a row of GameState.supply_lines, keyed by the regiment's code
+## One regiment's supply line: a row of MarchData.supply_lines, keyed by the regiment's code
 ## (SupplyLines runs it). A StateRecord (docs/architecture/KERNEL_INTERNALS.md §4): read its
-## fields, write it on the record SupplyLine.edit_of hands out.
+## fields, write it on the record MarchData.line_to_write hands out.
 ##
 ## `town` and `rate` (per mille of the column's use) are what it draws; `state` is one of
 ## SupplyLines' ORDERED, RIDING, FLOWING, CUT and FRONT; `order_id` is the courier's id it was
@@ -42,16 +42,6 @@ var pending: Point = null
 
 func _new_part(_field: String) -> StateRecord:
 	return Point.new()
-
-
-## The line of regiment `code` to write, or null when it has none. Its change key has moved
-## already, so a plain assignment to a field after it is seen by every cache.
-static func edit_of(p_state: GameState, code: String) -> SupplyLine:
-	if not p_state.supply_lines.has(code):
-		return null
-	var ln := StateRecord.edit(p_state.supply_lines, code) as SupplyLine
-	ln.touch()
-	return ln
 
 
 ## Its road is no longer cut: no point, no foe.

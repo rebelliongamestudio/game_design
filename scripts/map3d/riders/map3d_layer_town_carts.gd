@@ -1,7 +1,7 @@
 class_name Map3DLayerTownCarts
 extends Node3D
 ## The carts a town sends to a column that marches past it, the day after the kernel has fed that column
-## (TownsOnTheWay.FED): loaded out of the town, beside the column as it goes by, home empty (Map3DTownTrip).
+## (RegimentNews.FED): loaded out of the town, beside the column as it goes by, home empty (Map3DTownTrip).
 ## The kernel only says who was fed, by which town and how much; this derives the rest and saves nothing.
 ## A town sends one party a day, to the column that got most, however many it fed. They are drawn while the
 ## regiments are figures. The model: GameArt.COURIER_MODELS and courier_art.csv, `cart`. Never the session.
@@ -217,5 +217,5 @@ func __move(cart: Cart, goes: bool, speed: float, k: float) -> void:
 		Map3DAnimator.play(cart.anim, clip, row.blend_s)
 		cart.action = row.action
 		cart.clip_s = cart.anim.get_animation(clip).length
-	cart.anim.speed_scale = Map3DUnitRig.march_rate(ctx.repo, speed, k, cart.clip_s,
+	cart.anim.speed_scale = Map3DUnitRig.march_rate(speed, k, cart.clip_s,
 		LookTables.all().courier_figure(KIND).stride_m) if goes else 1.0

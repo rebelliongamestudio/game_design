@@ -123,9 +123,9 @@ func test_land_that_joins_the_realm_makes_the_snapshot_anew() -> void:
 	var bridge := CampMapBridge.new()
 	bridge.make(kernel)
 	var made := bridge.revision
-	var abroad: Array = MapManors.manors_of_province(repo, MapOwnership.provinces_of(repo, state, repo.resolve_realm("raider_realm"))[0], state)
+	var abroad: Array = state.land.manors_of(state.land.provinces_of(repo.resolve_realm("raider_realm"))[0])
 	_edit(kernel, func(s: GameState) -> void:
-		Annexation.join(repo, s, [abroad[0]], MapOwnership.provinces_of(repo, s, repo.resolve_realm("player_realm"))[0], "a test"), bridge)
+		Annexation.join(repo, s, [abroad[0]], s.land.provinces_of(repo.resolve_realm("player_realm"))[0], "a test"), bridge)
 	bridge.make(kernel)
 	assert_gt(bridge.revision, made)
 

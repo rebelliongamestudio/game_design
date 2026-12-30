@@ -1,5 +1,6 @@
 extends GutTest
 ## A task quote can use current enemy condition only under royal observation.
+const SuiteData := preload("res://tests/suite_data.gd")
 const ViewTests := preload("res://tests/kernel/battle/test_task_view_intel.gd")
 const Rows := preload("res://tests/view_rows.gd")
 const WarrantRider := preload("res://tests/fixtures/warrant_rider.gd")
@@ -35,7 +36,7 @@ func test_hidden_personnel_capture_and_position_preserve_quote_and_json_replay()
 			"position": Regiment.edit_of(f.state, f.enemy).x_m -= 100000
 		assert_eq(Rows.of(_quote(f)), Rows.of(before), "Unobserved " + change + " cannot change a quote")
 		var hidden := JSON.stringify(f.state.to_dict())
-		f.state = GameState.from_dict(JSON.parse_string(hidden))
+		f.state = SuiteData.load_save(f.repo, JSON.parse_string(hidden))
 		assert_eq(Rows.of(_quote(f)), Rows.of(before), "Equal observer evidence survives JSON: " + change)
 		assert_eq(JSON.stringify(f.state.to_dict()), hidden, "Replay preview is read-only")
 		if change != "position":
@@ -74,6 +75,6 @@ func test_received_law_and_delivery_revalidate_actual_condition() -> void:
 	var courier := WarrantRider.send(f.repo, f.state, _request(quote))
 	var paid := int(f.state.metrics.treasury)
 	_remove_fit(f)
-	assert_eq(CourierArrivals.deliver(f.repo, f.state, courier).type, "lapsed")
+	assert_eq(CourierArrivals.deliver(f.repo, f.state, courier).what, "lapsed")
 	assert_eq(int(f.state.metrics.treasury), paid, "Delivery failure does not charge again")
 	assert_null(BattleTaskSystem.current(f.state, f.a))

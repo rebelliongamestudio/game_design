@@ -9,7 +9,7 @@ extends RefCounted
 static func reading(repo: DataRepository, state: GameState, at: Vector2, code: String) -> Dictionary:
 	var cell := MapEconomy.cell_at(repo, at)
 	var sea := cell < 0 or MapTerrain.is_water(repo.cells[cell])
-	var prov := MapManors.province_of(repo, cell, state) if cell >= 0 else ""
+	var prov := LandMap.land(repo, state).province_of(cell) if cell >= 0 else ""
 	var town := "" if sea else ArmyTerrain.town_at(repo, at)
 	var town_holder := ""
 	var works := ""
@@ -30,7 +30,7 @@ static func reading(repo: DataRepository, state: GameState, at: Vector2, code: S
 					camped += 1
 	var out := {
 		"place": MapManors.place_label(repo, state, at),
-		"holder": MapOwnership.owner_of(repo, state, prov) if prov != "" else "",
+		"holder": LandMap.land(repo, state).realm_of(prov) if prov != "" else "",
 		"sea": sea,
 		"terrain": "sea" if sea else ArmyTerrain.terrain_at(repo, at),
 		"metres": Elevation.metres_of_cell(repo, cell),
@@ -407,8 +407,8 @@ static func _add(out: Array, text: Variant) -> void:
 ## else the side chosen last, else Unknown.
 static func side_at(repo: DataRepository, state: GameState, pos: Vector2, last: String) -> String:
 	var cell := MapEconomy.cell_at(repo, pos)
-	var prov := MapManors.province_of(repo, cell, state) if cell >= 0 else ""
-	var holder := MapOwnership.owner_of(repo, state, prov) if prov != "" else ""
+	var prov := state.land.province_of(cell) if cell >= 0 else ""
+	var holder := state.land.realm_of(prov) if prov != "" else ""
 	if holder != "" and holder != repo.resolve_realm("player_realm") and repo.kingdoms.has(holder):
 		return holder
 	return last if last in sides(repo, state) else WarPlans.UNKNOWN

@@ -194,7 +194,7 @@ func test_the_cards_write_no_english_of_their_own() -> void:
 		p.show_province(code)
 		await wait_process_frames(1)
 		found.append_array(_offences(p))
-		var cells := MapManors.manors_of_province(repo, code, state)
+		var cells := state.land.manors_of(code)
 		for cell: int in [cells[0], cells[cells.size() - 1]]:
 			p.show_manor(cell)
 			await wait_process_frames(1)
@@ -284,7 +284,7 @@ func test_an_open_screen_follows_a_change_of_language() -> void:
 	var tab := func(name: String) -> void: r.bottom_bar().button(name).pressed.emit()
 	var letter := _dues_letter()
 	var card := r.reign_screen().detail_panel()
-	var cell := int(MapManors.manors_of_province(session.kernel.data, MapManors.home_province(session.kernel.data, session.kernel.state), session.kernel.state)[0])
+	var cell := int(session.kernel.state.land.manors_of(MapManors.home_province(session.kernel.data, session.kernel.state))[0])
 	var opens := {"COURT": func() -> void: pass,
 		"PROVINCE": func() -> void: card.show_province(MapManors.home_province(session.kernel.data, session.kernel.state)),
 		"MANOR": func() -> void: card.show_manor(cell),

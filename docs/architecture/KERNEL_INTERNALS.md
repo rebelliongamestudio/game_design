@@ -103,7 +103,7 @@ each column is in, and answers what its readers would work out from it (`Burg.wo
   `DataCsv.read_lines` hands it on to `DataRepository.last_error`.
 - The object is made once and never written again. It is not a `StateRecord`: it has no
   `edit_of` and no saved form, and a thread may read it. What changes in play is the state's
-  (`MapOwnership`, `WorldLedger`).
+  (`Land`, `WorldLedger`).
 - Fields only some of the things have are a member class, null for the rest
   (`ArmRule.hire`: an arm nobody can recruit has none).
 - What the pack says and what the game says of the same thing are two classes, because a
@@ -134,9 +134,15 @@ The state holds only what differs from the map pack, plus a log for each kind of
 ### 3.2 Save format
 
 `to_dict()` is the save (invariant 7): one JSON file, every table in the order its
-keys were added, floats as `"f"` + 16 hex digits. `SAVE_VERSION` stands in `game_state.gd` with what each version changed. `from_dict` migrates older saves: missing fields get
-defaults, a main-v7 military ledger waits, marked `import_main_v7` in `military_migration`,
-until `MilitaryBootstrap` has checked its counts, and removed body-layer keys are dropped. What only the data tables can fill, `load_campaign` adds
+keys were added, floats as `"f"` + 16 hex digits.
+
+**A save is read only by the version that wrote it.** `SaveLoad.load_game` refuses one of any other `SAVE_VERSION`
+(`game_state.gd`); of an older one the title says that it is too old. Whoever changes what a save holds (a field more, fewer,
+renamed, or meaning something else) raises `SAVE_VERSION` in the same pull request and writes no conversion. A field
+that this version itself leaves out while it is empty keeps its default in `from_dict`. The conversions that stand
+there from before this rule are for no save that loads, and go (#2289).
+
+What only the data tables can fill, `load_campaign` adds
 once the state has loaded: each system's `ensure(data, state)` seeds what the save lacks
 (a new row of `data/intel/facts.csv`: `KnowledgeBase.ensure`) and leaves what it holds.
 `PrisonerSystem.close_dead` closes the batch of a captive who died and is still held.
@@ -154,8 +160,8 @@ a clone (`StateRecord`, section 4). Unsaved caches start empty, the `StateCache`
 ### 3.4 What a subject keeps
 
 A subject keeps its data in one object on the state, of a class that extends `SubjectData`
-(`state.sight` is a `SightData`); the field has the name of the subject's folder, and
-`GameState.subjects()` lists them. The fields that are not yet with a subject stand in `GameState`
+(`state.sight` is a `SightData`); its class stands in the subject's folder, and `GameState.subjects()` lists them. The field
+has the folder's name, but for `regiments`, which is the table of the regiments: what their days leave is `state.army`. The fields that are not yet with a subject stand in `GameState`
 itself, and what follows is not for them.
 
 - **The class declares its fields and no more**, as a record does (section 4). The save, the copy, the
@@ -183,6 +189,24 @@ itself, and what follows is not for them.
   is handed the repository (`ensure`, §3.2). Until then and after, the subject saves the same and has the same
   fingerprints, and making it is no write: no `touch()`. A subject whose saved keys are not its fields overrides `save_into`
   and `load_from`.
+
+**The land is a tree.** `state.land` (`Land`) holds the realms, provinces, towns and manors of the reign; each is a
+`Place` with the ids of what it lies in (`parent`) and of what lies in it (`children`).
+
+- **What follows from the tree alone, the land answers**, by codes and cells: `realm_of`, `provinces_of`, `province_of`,
+  `manors_of`, `province_of_town`, `realm_of_town`, `towns_of`, `seat_of`. What needs the map's tables too (an area, a
+  price, who holds a town by arms) is a rule's, in `scripts/kernel/land/`.
+- **`move_province` and `join` alone change it**, both ways at once. The rules call them where they write the reason:
+  `MapOwnership.set_owner`, `Annexation.join`.
+- **A manor hangs under the town whose country it is** while both lie in one province, else under its province; a town
+  goes with the manor it stands in. What lies *near* a town (`Town.near`) is another thing: what falls with it on the
+  day it is taken. It is of the map, never moves, and may reach into another town's country.
+- **`LandMap` is what the map says**, made once for a repository and shared by all its reigns: a reign that has written nothing
+  holds the map's own places, and a write takes a clone. The map's lists are read-only.
+- **It answers once the map is laid under it** (`Land.lay`), as a campaign begins, is loaded or is adopted; asked before,
+  it is an error, never "nobody's". A test takes its state from `SuiteData` (`campaign`, `blank`, `reloaded`,
+  `load_save`). Where there may be no reign yet, `LandMap.land(repo, state)` gives the map's.
+- The save has the names of what moved, `province_owner` and `manor_province`, as it always had.
 
 ## 4. Typed records and indexes
 
@@ -250,9 +274,9 @@ into the state:
    parts, is an error when the class's plan is made (`clashes()`; `test_state_record.gd`
    checks every kernel record). How the save lies decides only `to_dict` and `read`, never
    which class a field belongs to.
-   A list may hold *several classes* that extend the one it names (`BattleNews`, one class for
-   each kind of news of a battle; `WarNews`, whose lists hold battles' and sieges' news in the
-   order it came). The named class overrides `_as_saved(row)`, which gives the record a saved row
+   A list may hold *several classes* that extend the one it names (`BattleNews` and `RegimentNews`,
+   one class for the kinds of news that have the same fields; `WarNews`, whose lists hold the news
+   of battles, sieges, raids and hosts in the order it came). The named class overrides `_as_saved(row)`, which gives the record a saved row
    is read into; everything else, the copies too, goes by the record's own class.
 5. Look for what read the table as plain data: `table.hash()` now sees only which records are
    in it, so a cache key adds `StateRecord.revision_of(table)` (`revision_of_list` for a
@@ -420,9 +444,9 @@ fails for a class that stands in no row, and for a row nobody hears.
 | `SIEGES` | the king's questions about terms and mines (each may block), then every siege's day |
 | `RAIDS` | plunder, and the beat a foray leaves |
 | `CAMPS_AND_SIGHTING` | a regiment at an enemy's camp burns his depot (`CampBurning`), the days of rest and of life in camp, and what the crown sees at the day's end |
-| `SUPPLY_AND_CONDUCT` | wagons, meals, hunger, conduct in camp, levies in training |
+| `SUPPLY_AND_CONDUCT` | wagons, meals, hunger, conduct in camp, levies in training; what the Marshal hears of a regiment goes to the letters by the bus (`RegimentTold`) |
 | `DAILY_ECONOMY` | the realm's goods, foreign hosts in the land, the day's pay, the houses' men |
-| `REPORTS` | the day's letters |
+| `REPORTS` | the day's letters, all through `LettersOfTheDay.write`: who writes in what order, and which letter tells of a thing |
 | `MONTH_END_IF_NEEDED` | on the 30th the month is settled (below) |
 | `CALENDAR` | the next day; the month's close has already set the next month |
 
@@ -465,7 +489,7 @@ king, `*_card` and `*_cards` what a page shows of it.
 
 An order the king gives is one class that extends `CrownOrder`, in the folder of its group
 (`scripts/kernel/orders/court/`, `land/`, `army/`, `treasury/`, `muster/`, `spies/`,
-`prisoners/`); what all orders share stands in
+`prisoners/`, `realm/`, `houses/`, `supply/`); what all orders share stands in
 `orders/` itself. It holds why the order is refused now (`refusal`), what it takes and does
 (`carry_out`), what the council judges it by (`judged`), and what is left once it has been judged and paid
 for (`conclude`), and `CrownOrders` names it in one line. What every order shares is `ActionSystem`'s,
@@ -478,7 +502,8 @@ came before (`answered_before`, `file`). An order that may find out as it is car
 done says so (`may_fail`). It fails before it has changed anything, or with all it did in a `StateTx` that it does not
 commit (§5); a debug build stops at one that has changed the state. The orders about captives alone answer from first
 to last by themselves (`whole`), for their fee, their letters and their deed are one transaction; the common way is the
-rule, and `test_crown_order.gd` names those that leave it.
+rule, and `test_crown_order.gd` names those that leave it. The two that send a decree
+share a class of their own, `DecreeingOrder`, for the council judges the decree beside the order.
 
 A new order is written so. The orders that have no class yet are branches of `ActionSystem` and
 `ActionValidators`, and move out of them group by group (#2160).

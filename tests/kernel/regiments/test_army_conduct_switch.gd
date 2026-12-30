@@ -21,8 +21,9 @@ func before_each() -> void:
 	state.tick = 5
 	state.day = 1
 	state.metrics["legitimacy"] = 50.0
-	state.conduct_marks.clear()
-	state.grievance.clear()
+	state.army.conduct_marks.clear()
+	state.men_marks.clear()
+	state.army.grievance.clear()
 	Regiment.edit_of(state, code).house_service.house = MapManors.crown(state)   # the king's own: his name pays
 	_put(code, 20, 50, 50)
 	_law(code, "plunder", "forbid")
@@ -54,8 +55,8 @@ func _forage(c: String) -> String:
 
 func _types(events: Array) -> Array:
 	var out: Array = []
-	for e: Dictionary in events:
-		out.append(String(e["type"]))
+	for e: RegimentNews in events:
+		out.append(e.kind)
 	return out
 
 
@@ -117,7 +118,7 @@ func test_obey_command_lowers_the_lines() -> void:
 
 
 func test_grey_land_only_at_zero_supply() -> void:
-	var kingdom := MapOwnership.owner_of(repo, state, foreign)
+	var kingdom := state.land.realm_of(foreign)
 	_put(code, 1, 50, 50)
 	assert_eq(ArmyConduct.wants(repo, state, code, Forage.GREY), "")
 	var ev := ArmyConduct.switch(repo, state, code, foreign, Forage.GREY)
@@ -127,20 +128,20 @@ func test_grey_land_only_at_zero_supply() -> void:
 	ev = ArmyConduct.switch(repo, state, code, foreign, Forage.GREY)
 	assert_eq(_forage(code), "desperate")
 	assert_eq(_types(ev), ["forage_incident"])
-	assert_eq(ev[0]["regiment"], code)
-	assert_eq(ev[0]["province"], foreign)
-	assert_eq(ev[0]["kingdom"], kingdom)
+	assert_eq(ev[0].regiment, code)
+	assert_eq(ev[0].province, foreign)
+	assert_eq(ev[0].kingdom, kingdom)
 	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001)
-	assert_eq(int(state.grievance[kingdom]), 10)
+	assert_eq(int(state.army.grievance[kingdom]), 10)
 	assert_true(state.hazards.has("forage_" + foreign))
 
 
 func test_grey_grievance_halves_with_protect_women() -> void:
-	var kingdom := MapOwnership.owner_of(repo, state, foreign)
+	var kingdom := state.land.realm_of(foreign)
 	_law(code, "protect_women", "on")
 	_put(code, 0, 50, 50)
 	ArmyConduct.switch(repo, state, code, foreign, Forage.GREY)
-	assert_eq(int(state.grievance[kingdom]), 5)
+	assert_eq(int(state.army.grievance[kingdom]), 5)
 
 
 func test_enemy_start_files_unlawful_no_grievance_no_hazard() -> void:
@@ -148,7 +149,7 @@ func test_enemy_start_files_unlawful_no_grievance_no_hazard() -> void:
 	var ev := ArmyConduct.switch(repo, state, code, foreign, Forage.ENEMY)
 	assert_eq(_types(ev), ["forage_unlawful"])
 	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001)
-	assert_true(state.grievance.is_empty())
+	assert_true(state.army.grievance.is_empty())
 	assert_false(state.hazards.has("forage_" + foreign))
 
 
@@ -195,7 +196,7 @@ func test_incident_once_per_unit_per_month() -> void:
 func test_mark_once() -> void:
 	assert_true(ArmyConduct.mark_once(repo, state, "k"))
 	assert_false(ArmyConduct.mark_once(repo, state, "k"))
-	assert_eq(int(state.conduct_marks["k"]), state.tick)
+	assert_eq(int(state.army.conduct_marks["k"]), state.tick)
 	state.tick += 1
 	assert_true(ArmyConduct.mark_once(repo, state, "k"))
 
@@ -207,7 +208,7 @@ func test_lay_hazard_is_idempotent() -> void:
 	assert_eq(h.source, "forage")
 	assert_eq(h.start, state.tick)
 	assert_eq(h.end, state.tick + HazardKind.find(repo, "Raided").months)
-	assert_eq(h.cells, MapManors.manors_of_province(repo, foreign, state))
+	assert_eq(h.cells, state.land.manors_of(foreign))
 	var plain := repo.provinces[foreign].label
 	assert_eq(Words.text(NameAnswers.of(repo, state), h.label), "foraging in " + plain)
 	var rev := state.hazards_rev
@@ -252,12 +253,13 @@ func test_havoc_spreads_unless_forbidden() -> void:
 	assert_eq(_forage(code), "desperate")
 	assert_eq(_forage(other), "desperate")
 	assert_eq(_types(ev), ["forage_unlawful", "forage_havoc"])
-	assert_eq(ev[1]["province"], here)
-	assert_eq(ev[1]["regiment"], code)
+	assert_eq(ev[1].province, here)
+	assert_eq(ev[1].regiment, code)
 	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001)
 	# no_havoc on: only the first
 	state.metrics["legitimacy"] = 50.0
-	state.conduct_marks.clear()
+	state.army.conduct_marks.clear()
+	state.men_marks.clear()
 	Regiment.edit_of(state, code).provisions.forage = ""
 	Regiment.edit_of(state, other).provisions.forage = ""
 	_law(code, "no_havoc", "on")
@@ -279,6 +281,6 @@ func test_follower_not_restarted() -> void:
 	# still spread Havoc, which is the starter's one havoc event)
 	assert_eq(_types(ev).count("forage_unlawful"), 1)
 	assert_eq(_types(ev).count("forage_incident"), 0)
-	for e: Dictionary in ev:
-		assert_eq(e["regiment"], code)
+	for e: RegimentNews in ev:
+		assert_eq(e.regiment, code)
 	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001)

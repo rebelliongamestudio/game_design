@@ -43,7 +43,7 @@ func _place(code: String, px: Vector2) -> void:
 ## arrive: SEATED — the seat
 ## emptied first, so the arrival takes it — or CAMPED round the town, its
 ## seat held by another.
-func _arrive_at_home(code: String, seated: bool) -> Province:
+func _arrive_at_home(code: String, seated: bool) -> MapProvince:
 	var home := MapManors.home_province(data, s)
 	var p := data.provinces[home]
 	var town := p.capital_burg
@@ -84,7 +84,7 @@ func test_a_supply_road_reads_the_line() -> void:
 	assert_null(SupplyRoad.of(data, s, code), "no line yet")
 	assert_eq(SupplyRoad.route_px(data, s, code).size(), 0, "no line, no road")
 	var town: String = TownStores.realm_towns(data, s)[0]
-	s.supply_lines[code] = SupplyLines.new_record(town, 800, 1)
+	s.march.set_line(code, SupplyLines.new_record(town, 800, 1))
 	var road := SupplyRoad.of(data, s, code)
 	assert_eq(road.town, town)
 	assert_eq(road.rate, 800)
@@ -161,7 +161,7 @@ func _mountain_cell() -> int:
 			continue
 		if not Elevation.tier_of(data, float(cell["height"])).tier in ["mountains", "peak"]:
 			continue
-		if MapEconomy.cell_at(data, MapTerrain.cell_center(data, cell)) == id:
+		if MapEconomy.cell_at(data, MapCoords.cell_center(data, cell)) == id:
 			return id
 	return -1
 
@@ -177,7 +177,7 @@ func test_a_regiment_on_the_mountains_uses_more_than_at_home() -> void:
 	var home_tier := ArmyTerrain.height_tier(data, reg, s)
 	var id := _mountain_cell()
 	assert_gte(id, 0, "the pack has mountains")
-	_place(code, MapTerrain.cell_center(data, data.cells[id]))
+	_place(code, MapCoords.cell_center(data, data.cells[id]))
 	var there := ArmyTerrain.height_tier(data, reg, s)
 	assert_gt(there.supply_permille, home_tier.supply_permille, "the mountains cost more than home")
 	var up_there := ArmyStores.supply_use(data, reg, s)

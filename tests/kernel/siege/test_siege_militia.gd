@@ -119,7 +119,6 @@ func _crown_town() -> Dictionary:
 	# the hand-set mind reads as an old save's (its `assault` key): forget that
 	# conversion, so the siege opens as a fresh one does
 	s.sieges.clear()
-	mind.siege_id = ""
 	return {"s": s, "town": town, "main": main, "rec": SiegeOpening.ensure_for(repo, s, main)}
 
 
@@ -275,7 +274,7 @@ func test_fall_stands_the_militia_down() -> void:
 
 func test_militia_round_trips_the_save() -> void:
 	var f := _foreign()
-	var s2 := GameState.from_dict((f.s as GameState).to_dict())
+	var s2 := SuiteData.reloaded(f.s)
 	assert_eq(Regiment.militia_town_of(s2, f.code), f.town)
 	assert_eq(s2.sieges[f.id].militia, [f.code])
 	assert_true(s2.army_roster.has(f.code) and s2.military_rosters.has(f.code))
@@ -428,7 +427,7 @@ func _crown_town_with_prisoners() -> Dictionary:
 
 ## The lines a day of the sieges tells the king, as their message keys, and the words of them all.
 func _told(s: GameState, events: Array) -> Dictionary:
-	var facts: Array = MissiveWriter.battle_report(repo, s, [], SiegeSystem.news(events)).facts
+	var facts: Array = MissiveWriter.battle_report(repo, s, [], LettersOfTheDay.told_in(repo, events, LettersOfTheDay.Teller.BATTLE)).facts
 	return {"keys": facts.map(func(fact: Missive.Fact) -> String: return Msg.key_of(fact.told()).trim_prefix("letter.battle.")),
 		"text": "\n".join(facts.map(func(fact: Missive.Fact) -> String: return Words.text(NameAnswers.of(repo, s), fact.told())))}
 

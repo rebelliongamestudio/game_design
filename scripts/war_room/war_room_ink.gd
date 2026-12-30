@@ -42,7 +42,7 @@ var _gen := 0                # the latest draw; an older one awaiting its frame 
 
 ## The ink texture's size for a sheet: war_sheet_texture_px across, its
 ## height at the same scale (not square: the sheet is wider than it is deep).
-static func tex_size(repo: DataRepository, rect: Rect2) -> Vector2i:
+static func tex_size(rect: Rect2) -> Vector2i:
 	return fit_size(int(LookTables.number("war_sheet_texture_px")), rect)
 
 
@@ -57,8 +57,8 @@ static func fit_size(px: int, rect: Rect2) -> Vector2i:
 
 ## The share of the texture's height the sheet's own height fills (the
 ## shader's tex_aspect): 1 but for the rounding up of the texture's rows.
-static func used_share(repo: DataRepository, rect: Rect2) -> float:
-	var s := tex_size(repo, rect)
+static func used_share(rect: Rect2) -> float:
+	var s := tex_size(rect)
 	return float(s.x) * rect.size.y / rect.size.x / float(s.y)
 
 
@@ -71,7 +71,7 @@ func texture_for(repo: DataRepository, land: LandAnswers, row: Dictionary, viewp
 	var key := WarSheetInk.cache_key(land, sheet)
 	var held: Dictionary = cache.get(sheet, {})
 	if held.get("key", -1) != key:
-		var size := tex_size(repo, row["rect"])
+		var size := tex_size(row["rect"])
 		_gen += 1
 		var gen := _gen
 		viewport.size = size
@@ -135,7 +135,7 @@ func fine_for(repo: DataRepository, land: LandAnswers, row: Dictionary, viewport
 	var held: Dictionary = fine.get(sheet, {})
 	if held.get("key", -1) == key:
 		return held.get("tex") as Texture2D
-	var size := tex_size(repo, row["rect"])
+	var size := tex_size(row["rect"])
 	_gen += 1
 	var gen := _gen
 	viewport.size = size
@@ -220,7 +220,7 @@ func plan_for(repo: DataRepository, plans: PlanAnswers, row: Dictionary, viewpor
 		return plan.get("tex") as Texture2D
 	var rect: Rect2 = row["rect"]
 	var size := fit_size(int(LookTables.number("war_plan_texture_px")), rect)
-	var table_w := WarRoomTable.width_for(repo, row)
+	var table_w := WarRoomTable.width_for(row)
 	var ink := WarPlanInk.strokes(repo, plans.paper(), row, size.x, table_w, hidden)
 	if ink.is_empty():
 		plan = {"sheet": sheet, "key": key, "hidden": hidden, "tex": __blank_layer()}
@@ -229,7 +229,7 @@ func plan_for(repo: DataRepository, plans: PlanAnswers, row: Dictionary, viewpor
 	var gen := _gen
 	viewport.size = size
 	var mm := float(size.x) / (table_w * 1000.0)
-	painter.paint_plan(ink, WarPlanDraw.at_scale(repo, mm, font, caps))
+	painter.paint_plan(ink, WarPlanDraw.at_scale(mm, font, caps))
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await frame_done
 	if gen != _gen:

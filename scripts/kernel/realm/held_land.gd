@@ -49,7 +49,7 @@ static func crown_town_of(repo: DataRepository, state: GameState, cell: int) -> 
 		var occ: Occupation = state.occupations[town]
 		if occ.occupier == realm and occ.cells.has(key) and (found == "" or town < found) \
 				and MapManors.owner_of(repo, state, cell) == occ.house \
-				and MapOwnership.owner_of(repo, state, MapManors.province_of(repo, cell, state)) != realm:
+				and state.land.realm_of(state.land.province_of(cell)) != realm:
 			found = town
 	return found
 

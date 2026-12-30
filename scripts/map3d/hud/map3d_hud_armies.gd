@@ -267,7 +267,7 @@ func _draw() -> void:
 			_box_ink.queue_redraw()
 	else:
 		clear_symbols()
-		ArmyCounters.draw(self, ctx.repo, list, src.selection.lit())
+		ArmyCounters.draw(self, list, src.selection.lit())
 		if src.selection.box_rect.has_area(): draw_rect(src.selection.box_rect, box_color, false, box_width_px)
 
 

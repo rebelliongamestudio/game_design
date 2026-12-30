@@ -177,7 +177,7 @@ func test_files_and_ranks_clear_the_piece_in_every_stance() -> void:
 	var layer := Map3DLayerUnits.new()
 	var gap := layer.formation_gap
 	layer.free()
-	var built := Map3DFormation.piece(repo, load(SCENE), art, "guns", 1, gap)
+	var built := Map3DFormation.piece(load(SCENE), art, "guns", 1, gap)
 	(built.build.node as Node).free()
 	var pitch: Vector2 = built.build.pitch
 	# rest half extents 1.35359 x 0.999536 m, gap 1.6, spacing 0.6, rank_depth 1.69

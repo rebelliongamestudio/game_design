@@ -38,7 +38,7 @@ func look_round(state: GameState) -> void:
 	crown_manors = repo.cells.keys().filter(func(c: int) -> bool:
 		return MapManors.is_manor(repo, c) and MapManors.is_crowns(repo, state, c))
 	towns = repo.burgs.keys().filter(func(t: String) -> bool:
-		return MapOwnership.owner_of(repo, state, repo.burgs[t].province_code) == realm \
+		return state.land.realm_of(repo.burgs[t].province_code) == realm \
 			and ArmySeats.holds(repo, state, realm, t))
 
 
@@ -87,7 +87,7 @@ func params_of(code: String, state: GameState) -> Dictionary:
 			if task["kind"] == "siege" and chance(0.8):   # few of all the towns can be besieged
 				task["known_target_id"] = of(repo.burgs.keys().filter(func(t: String) -> bool: return ArmySieges.can_besiege(repo, state, realm, t)))
 			return task
-		"ARMY_TASK_CANCEL": return {"request_id": id, "task_id": of(state.army_tasks.map(func(task: ArmyTask) -> String: return task.id))}
+		"ARMY_TASK_CANCEL": return {"request_id": id, "task_id": of(state.army.army_tasks.map(func(task: ArmyTask) -> String: return task.id))}
 		"SIEGE_PLAN", "SIEGE_ASSAULT":
 			var sieges := state.sieges.values().map(func(rec: Siege) -> String: return rec.town)
 			return {"town": of(sieges + repo.burgs.keys() if sieges.is_empty() else sieges),
@@ -111,7 +111,7 @@ func params_of(code: String, state: GameState) -> Dictionary:
 				"town": of(open.keys().filter(func(t: String) -> bool: return Msg.is_ok(open[t])))}
 		SupplyRelief.ORDER:
 			var from := SupplyLines.town_of(state, unit)
-			var feeding := state.supply_lines.keys().filter(func(c: String) -> bool: return SupplyLines.state_of(state, c) == SupplyLines.FLOWING)
+			var feeding := state.march.supply_lines.keys().filter(func(c: String) -> bool: return SupplyLines.state_of(state, c) == SupplyLines.FLOWING)
 			if not feeding.is_empty():
 				from = SupplyLines.town_of(state, of(feeding))
 			var plan := SupplyRelief.plan(repo, state, from)
@@ -122,8 +122,8 @@ func params_of(code: String, state: GameState) -> Dictionary:
 		"SUPPLY_CARRY_SET": return {"regiment": unit, "days": (of(repo.army_carry_loads) as CarryLoad).days}
 		"SPY_SEND": return {"x": pack.x, "y": pack.y}
 		"PRISONER_PROPOSE": return __proposal(state, id)
-		"PRISONER_RESPOND": return {"proposal_id": of(state.prisoner_proposals.map(func(one: PrisonerProposal) -> String: return one.request.id)), "accepted": chance(0.7)}
-		"PRISONER_SETTLE": return {"proposal_id": of(state.prisoner_proposals.map(func(one: PrisonerProposal) -> String: return one.request.id))}
+		"PRISONER_RESPOND": return {"proposal_id": of(state.army.prisoner_proposals.map(func(one: PrisonerProposal) -> String: return one.request.id)), "accepted": chance(0.7)}
+		"PRISONER_SETTLE": return {"proposal_id": of(state.army.prisoner_proposals.map(func(one: PrisonerProposal) -> String: return one.request.id))}
 		"LAW_SET":
 			var law: String = of(repo.laws.keys())
 			var rule := repo.laws[law]

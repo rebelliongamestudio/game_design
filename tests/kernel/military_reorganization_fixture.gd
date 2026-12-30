@@ -39,7 +39,7 @@ func before_each() -> void:
 	_add("officer", 1, 0, 0, 0, 0, officer, family)
 	_add("common", 0, 1000, 77, 31, 12)
 	Regiment.edit_of(state, original).supplies = 101
-	state.unit_prize_gold = {original: 101}
+	state.army.unit_prize_gold = {original: 101}
 
 func _add(id: String, fit: int, wounded: int, captured := 0, dead := 0, released := 0, person := "", family := "") -> void:
 	var cohort := {"id": id, "unit_code": original, "identity": "noble" if person != "" else "commoner", "family_name": family,

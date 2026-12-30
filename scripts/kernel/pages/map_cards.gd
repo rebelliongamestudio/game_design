@@ -33,19 +33,19 @@ static func __most_first(a: FactCard.Good, b: FactCard.Good) -> bool:
 const LIST_SEP := ", "
 
 ## A town's card; null for a town the pack does not know.
-static func burg_card(repo: DataRepository, state: GameState, code: String) -> FactCard.Land:
+static func burg_card(repo: DataRepository, state: GameState, code: String) -> FactCard.OfLand:
 	var b: Burg = repo.burgs.get(code)
 	if b == null:
 		return null
-	var province := TownLand.province_of(repo, state, code)
-	var owner := MapOwnership.owner_of(repo, state, province)
+	var province := LandMap.land(repo, state).province_of_town(code)
+	var owner := LandMap.land(repo, state).realm_of(province)
 	var culture: Culture = repo.cultures.get(b.culture_code)
 	var label := b.label
 	var about := MapTargets.on_map(repo, MapTarget.burg(code))
-	var card := FactCard.Land.new("burg", code, label, owner, label)
+	var card := FactCard.OfLand.new("burg", code, label, owner, label)
 	card.subtitle = OccupationCard.under_the_name(repo, state, code, MapObjects.province_title(repo, province),
 		MapObjects.realm_title(repo, owner))
-	card.house = Province.house_name_of(repo, province)
+	card.house = MapProvince.house_name_of(repo, province)
 	card.center = b.at
 	card.ask = Msg.make("card.ask.what_known", {"name": label})
 	card.known = Intel.level(repo, state, about)
@@ -92,7 +92,7 @@ static func burg_card(repo: DataRepository, state: GameState, code: String) -> F
 
 ## The siege of a town the crown sees: its own, or one it besieges. Who, how long, the ways closed, the
 ## walls and the ladders, as both sides see them; never the other side's stores or its mind.
-static func __say_siege(card: FactCard.Land, repo: DataRepository, state: GameState) -> void:
+static func __say_siege(card: FactCard.OfLand, repo: DataRepository, state: GameState) -> void:
 	var id := Siege.of_town(state, card.code) if state != null else ""
 	if id == "" or not SiegeSystem.record_active(repo, state, id):
 		return
@@ -110,7 +110,7 @@ static func __say_siege(card: FactCard.Land, repo: DataRepository, state: GameSt
 
 ## What it takes to besiege an enemy's town that nobody of ours lies before: a spy's report first, then an
 ## army whose march ends there.
-static func __say_way_to_siege(card: FactCard.Land, repo: DataRepository, state: GameState) -> void:
+static func __say_way_to_siege(card: FactCard.OfLand, repo: DataRepository, state: GameState) -> void:
 	var town := card.code
 	if state == null or Siege.of_town(state, town) != "" \
 			or not ArmySieges.can_besiege(repo, state, repo.resolve_realm("player_realm"), town):
@@ -129,7 +129,7 @@ static func __say_spy(card: FactCard, repo: DataRepository, state: GameState, at
 
 ## The wall the crown pays for: how far it is or since when it stands, and, in an open town of the
 ## realm's, what a wall needs to be held and the order for one with its price and its days.
-static func __say_wall(card: FactCard.Land, repo: DataRepository, state: GameState) -> void:
+static func __say_wall(card: FactCard.OfLand, repo: DataRepository, state: GameState) -> void:
 	var town := card.code
 	var wall := TownWall.find(state, town)
 	if wall != null and not wall.stands():
@@ -148,10 +148,10 @@ static func __say_wall(card: FactCard.Land, repo: DataRepository, state: GameSta
 
 ## What the realm's town holds in its stores, what it buys at, the lines it
 ## feeds and how long the stores last them.
-static func __say_stores(card: FactCard.Land, repo: DataRepository, state: GameState) -> void:
+static func __say_stores(card: FactCard.OfLand, repo: DataRepository, state: GameState) -> void:
 	var stock := TownStores.stock_of(state, card.code)
-	var lines := state.supply_lines.keys().filter(func(k: String) -> bool:
-		return state.supply_lines[k].town == card.code)
+	var lines := state.march.supply_lines.keys().filter(func(k: String) -> bool:
+		return state.march.supply_lines[k].town == card.code)
 	@warning_ignore("integer_division")
 	var markup := int(repo.bal("supply_buy_markup_permille")) / 10
 	# the whole, then only the purses that hold any (a "crown 0" says nothing)
@@ -177,16 +177,16 @@ static func __say_stores(card: FactCard.Land, repo: DataRepository, state: GameS
 
 ## The player's own province in full; foreign land only by what is commonly
 ## known (name, kingdom, house, seat). null for a province the pack does not know.
-static func province_card(repo: DataRepository, state: GameState, code: String) -> FactCard.Land:
-	var prov: Province = repo.provinces.get(code)
+static func province_card(repo: DataRepository, state: GameState, code: String) -> FactCard.OfLand:
+	var prov: MapProvince = repo.provinces.get(code)
 	if prov == null:
 		return null
-	var owner := MapOwnership.owner_of(repo, state, code)
+	var owner := LandMap.land(repo, state).realm_of(code)
 	var label := prov.label
 	var about := MapTargets.on_map(repo, MapTarget.province(code))
-	var card := FactCard.Land.new("province", code, MapObjects.province_title(repo, code), owner, label)
+	var card := FactCard.OfLand.new("province", code, MapObjects.province_title(repo, code), owner, label)
 	card.subtitle = MapObjects.realm_title(repo, owner)
-	card.house = Province.house_name_of(repo, code)
+	card.house = MapProvince.house_name_of(repo, code)
 	card.center = prov.at
 	card.ask = Msg.make("card.ask.what_known", {"name": label})
 	card.known = Intel.level(repo, state, about)
@@ -199,7 +199,7 @@ static func province_card(repo: DataRepository, state: GameState, code: String) 
 		if ScorchedLand.is_offered(repo, state):
 			card.actions.append(__waste(repo, state, code))
 	card.say("held_by", MapObjects.house_of(repo, code), house_page(repo, state, MapManors.province_house(repo, state, code)))
-	card.say("seat", repo.burg_label(TownLand.seat_of(repo, state, code)))
+	card.say("seat", repo.burg_label(LandMap.land(repo, state).seat_of(code)))
 	card.say("weather", Weather.describe(repo, state, code))
 	if state != null:
 		__say_wasted(card, state)
@@ -216,7 +216,7 @@ static func province_card(repo: DataRepository, state: GameState, code: String) 
 			["stance", Msg.make("card.field.stance"), ForeignCourts.stance_of(repo, state, owner)]], owner)
 		return card
 	var towns: Array[Burg] = []
-	for town in TownLand.towns_in(repo, state, code):
+	for town in LandMap.land(repo, state).towns_of(code):
 		towns.append(repo.burgs[town])
 	var codes: Array = []
 	for t in towns:
@@ -264,7 +264,7 @@ static func __waste(repo: DataRepository, state: GameState, code: String) -> Ord
 
 
 ## The province's road: what it brings the king a month and since when, or what one would bring.
-static func __say_road(card: FactCard.Land, repo: DataRepository, state: GameState) -> void:
+static func __say_road(card: FactCard.OfLand, repo: DataRepository, state: GameState) -> void:
 	var gain := Msg.grouped(ProvinceRoads.gain_of(repo, state, card.code))
 	if ProvinceRoads.stands(state, card.code):
 		card.say("road", Msg.make("card.road.stands", {"gold": gain, "tick": state.province_road[card.code]}))
@@ -274,7 +274,7 @@ static func __say_road(card: FactCard.Land, repo: DataRepository, state: GameSta
 
 ## That the province was laid waste, and when it is whole again. Whoever passes sees it, so the card says it of any
 ## province, however little the crown knows of the rest.
-static func __say_wasted(card: FactCard.Land, state: GameState) -> void:
+static func __say_wasted(card: FactCard.OfLand, state: GameState) -> void:
 	var left := ScorchedLand.months_left(state, card.code)
 	if left > 0:
 		card.say("wasted", Msg.make("card.wasted", {"n": left}))
@@ -282,7 +282,7 @@ static func __say_wasted(card: FactCard.Land, state: GameState) -> void:
 
 ## The hazards in play in the province that the crown knows, but for its laying waste (__say_wasted), and the last
 ## time the province changed hands.
-static func __say_troubles(card: FactCard.Land, repo: DataRepository, state: GameState) -> void:
+static func __say_troubles(card: FactCard.OfLand, repo: DataRepository, state: GameState) -> void:
 	for id: String in Hazards.active_ids(state):
 		if id != ScorchedLand.hazard_of(card.code) and Hazards.shown(repo, state, id) and Hazards.touches_province(repo, state, id, card.code):
 			var h := state.hazards[id]
@@ -301,23 +301,23 @@ static func __say_troubles(card: FactCard.Land, repo: DataRepository, state: Gam
 ## month, and the orders the crown could give for it, each with ActionSystem's
 ## own reason when it cannot, so the column's buttons say why they are dim.
 ## Full inside the crown's realm, basic abroad. null for a cell that is no manor.
-static func manor_card(repo: DataRepository, state: GameState, cell: int) -> FactCard.Manor:
+static func manor_card(repo: DataRepository, state: GameState, cell: int) -> FactCard.OfManor:
 	if not MapManors.is_manor(repo, cell):
 		return null
-	var province := MapManors.province_of(repo, cell, state)
-	var owner := MapOwnership.owner_of(repo, state, province)
+	var province := LandMap.land(repo, state).province_of(cell)
+	var owner := LandMap.land(repo, state).realm_of(province)
 	var label := ManorPlace.label_of(repo, cell)
 	var house := MapManors.owner_of(repo, state, cell)
 	var crowns := MapManors.is_crowns(repo, state, cell)
 	var burg := MapManors.burg_of(repo, cell)
 	var about := MapTargets.on_map(repo, MapTarget.manor(cell))
-	var card := FactCard.Manor.new("manor", MapManors.code_of(repo, cell), label, owner, label)
+	var card := FactCard.OfManor.new("manor", MapManors.code_of(repo, cell), label, owner, label)
 	card.subtitle = MapObjects.province_title(repo, province)
 	if repo.kingdoms.has(owner):
 		card.subtitle = Msg.make("map.within", {"inner": card.subtitle, "outer": repo.realm_named(owner)})
 	card.cell = cell
 	card.house = house
-	card.center = MapTerrain.cell_center(repo, repo.cells.get(cell, {"vertex_ids": PackedInt32Array()}))
+	card.center = MapCoords.cell_center(repo, repo.cells.get(cell, {"vertex_ids": PackedInt32Array()}))
 	card.ask = Msg.make("card.ask.what_known", {"name": label})
 	card.known = Intel.level(repo, state, about)
 	card.estate = estate_key(repo, state, cell)
@@ -377,7 +377,7 @@ static func manor_card(repo: DataRepository, state: GameState, cell: int) -> Fac
 ## foreign land (known "basic") only carries the one BUY order, and only when
 ## it touches the realm's border at all, so a distant foreign manor does not
 ## carry a button that can never fire.
-static func __fill_foreign_manor(card: FactCard.Manor, repo: DataRepository, state: GameState, line: Dictionary, about: MapTarget) -> void:
+static func __fill_foreign_manor(card: FactCard.OfManor, repo: DataRepository, state: GameState, line: Dictionary, about: MapTarget) -> void:
 	var crowns := MapManors.is_crowns(repo, state, card.cell)
 	if state != null and (card.known == "general" or (not crowns \
 			and ManorPrice.purchase_of(repo, state, card.cell).kind == "foreign")):
@@ -388,7 +388,7 @@ static func __fill_foreign_manor(card: FactCard.Manor, repo: DataRepository, sta
 		output_total += int((line["units"] as Dictionary)[g])
 	# the chief good's units, named, as a spy's report measures them
 	var made := SpySystem.chief_output(repo, state, card.cell, int(line["people"]), output_total)
-	var province := MapManors.province_of(repo, card.cell, state)
+	var province := LandMap.land(repo, state).province_of(card.cell)
 	card.estimates = __estimates(repo, state, about, [
 		["people", Msg.make("card.field.people"), int(line["people"])],
 		["tax", Msg.make("card.field.tax"), int(line["tax"])],
@@ -399,7 +399,7 @@ static func __fill_foreign_manor(card: FactCard.Manor, repo: DataRepository, sta
 	card.actions.append(MapObjects.spy_send_action(repo, state, card.center))
 
 ## The manor's ground, its people and its tax.
-static func __fill_ground(card: FactCard.Manor, repo: DataRepository, _state: GameState, line: Dictionary) -> void:
+static func __fill_ground(card: FactCard.OfManor, repo: DataRepository, _state: GameState, line: Dictionary) -> void:
 	var ground: Variant = __ground_of(repo, card.cell)
 	if not Msg.is_blank(ground):
 		card.say("terrain", __terrain_of(repo, card.cell, ground))
@@ -429,7 +429,7 @@ static func __area_of(repo: DataRepository, cell: int) -> int:
 
 ## The chief good (what the manor works at, what it ships of that good in a
 ## month, how far a switch has settled in), its estate and its defence.
-static func __fill_work(card: FactCard.Manor, repo: DataRepository, state: GameState, line: Dictionary) -> void:
+static func __fill_work(card: FactCard.OfManor, repo: DataRepository, state: GameState, line: Dictionary) -> void:
 	var focus_code := ManorFocus.focus_of(repo, state, card.cell)
 	var focus: FocusRule = repo.manor_focus.get(focus_code)
 	if focus != null:
@@ -464,7 +464,7 @@ static func __estate_size(repo: DataRepository, est: ManorEstate) -> Dictionary:
 ## The manor's slots, and the same as facts: a building that stands idle (its
 ## inputs went unpaid) says why; a work in progress says the days left and
 ## whether the province's artisans, under the master of works, hurry it along.
-static func __fill_slots(card: FactCard.Manor, repo: DataRepository, state: GameState, province: String) -> void:
+static func __fill_slots(card: FactCard.OfManor, repo: DataRepository, state: GameState, province: String) -> void:
 	var names: Array = []   # a message each
 	for b: String in ManorBuildings.buildings_of(state, card.cell):
 		var slot := FactCard.Slot.new()
@@ -491,7 +491,7 @@ static func __fill_slots(card: FactCard.Manor, repo: DataRepository, state: Game
 	card.say("slots", Msg.make("card.slots_taken", {"used": ManorBuildings.slots_used(state, card.cell), "of": card.slot_count}))
 
 ## The full manor's facts as icons, a short value beside each.
-static func __fill_stats(card: FactCard.Manor, repo: DataRepository, state: GameState, line: Dictionary) -> void:
+static func __fill_stats(card: FactCard.OfManor, repo: DataRepository, state: GameState, line: Dictionary) -> void:
 	var cell := card.cell
 	var ground: Variant = __ground_of(repo, cell)
 	if not Msg.is_blank(ground):

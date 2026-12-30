@@ -4729,9 +4729,9 @@ above, cold slate blue with the comet in pale ochre [C-SCENE]
 > - `V-73` 正式请愿：纸上的字看不清。`V-74` 公开阻挠：不画敌军。
 > - `V-75` 王后的账房：几个变体共用一幅，画王后开门的一刻，屋里的账本、炉火和管账的人都不入画。
 > - `V-76` 密谋：画阴谋本身，不画揭发的人；几个变体共用一幅，不画科琳娜夫人。
-> - `V-77` 兄弟之间：桌上只有一支蜡烛，不画刀。
+> - `V-77` 兄弟之间：桌上只有一支蜡烛，不画刀；国王拉起兜帽，看不到脸。
 > - `V-78` 孤身的公爵：画他自家的空席，不画两位领主。
-> - `V-79` 河谷的回答：台阶空着，长桌也空着，不画 Cassian，也看不出人们吃没吃饱。
+> - `V-79` 河谷的回答：从开着门的粮仓里往外看；台阶空着，长桌也空着，不画 Cassian，也看不出人们吃没吃饱。
 > - `V-80` 章终：纸页都扣着，椅子空着，看不出这一朝结局如何。
 > - `V-81` 堂姐弟：只画 Aymer 一个人，有一个变体里 Nora 已经走了。
 > - `V-82` 空着的位置：只画 Nora、契约和那处没有蜡印的空位。
@@ -5206,13 +5206,13 @@ everybody perfectly polite
 ```
 [S] five labourers of different ages and faces sitting in a row at the near end of a
 sound old stone bridge over a brook, spades between their knees, a grey-bearded man with
-a round loaf, a fair-haired boy with a piece of cheese, all bareheaded in plain wool
-tunics and long wool leggings, a young officer in a blue wool tunic standing on the
-bridge and scratching his head over an open letter, ten more bareheaded men leaning on
-the parapet with fishing lines, and at the right in the middle distance the bridge that
-is really broken, a gap in the middle, fallen blocks in the water and an empty white
-road leading up to it, green summer country with a willow, nothing legible on the
-letter, the fine weather of a wasted day
+a round loaf, a fair-haired boy with a piece of cheese, all bareheaded in plain worn
+wool tunics, a young officer in a blue wool tunic standing on the bridge and scratching
+his head over an open letter, ten more bareheaded men leaning on the parapet with
+fishing lines, and at the right in the middle distance the bridge that is really broken,
+a gap in the middle, fallen blocks in the water and an empty white road leading up to
+it, dark trees, a willow and brown-green country under a dull late summer sky, nothing
+legible on the letter, a wasted day
 [C-EVENT]
 ```
 
@@ -5242,34 +5242,38 @@ hurrying, nothing legible anywhere, very orderly and very cold
 
 #### `V-77` 兄弟之间 · Between Brothers
 ```
-[S] a small bare chamber at night with the hangings drawn, one plain table and one candle
-standing on it a little to one side, two men in middle life sitting across it from each
-other, one in a dark blue wool gown with a narrow gold circlet laid down on the table by his
-elbow, the other in a deep russet gown with a signet ring, both his hands open on the wood
-in the light, neither of them speaking, an empty third stool against the wall, the rest of
-the room gone into the dark, quiet and unhurried
+[S] a small bare stone chamber late at night, a heavy wooden door standing open on a
+black passage, two men sitting across a worn oak table from each other, one candle in a
+low iron holder between them and no other light, at the right a sharp-boned nobleman of
+forty-four with lank dark hair combed back to the collar and a short dark beard, in a
+tunic of black and dull gold, leaning forward with both his empty hands open on the
+wood, at the left his brother in a dark blue wool gown with the hood drawn up, his face
+quite hidden, a narrow gold circlet laid down on the table, quiet and unhurried
 [C-EVENT]
 ```
 
 #### `V-78` 孤身的公爵 · The Duke Alone
 ```
-[S] a long dining hall in the evening with a table laid for twenty, clean trenchers and
-pewter cups at every place and all the benches empty, one man in middle life in a deep
-russet gown with a signet ring sitting alone at the head of it with his supper in front of
-him, a boy with a wine jug standing by the wall with nobody to pour for, candles burning the
-whole length of the board, two chairs nearest him pushed neatly in, nothing broken and
-nobody angry, very tidy and very quiet
+[S] a long dark panelled dining hall in the evening, one very long table with a creased
+white linen cloth laid for twenty, wooden trenchers and pewter beakers at every place,
+candles burning along the whole length of it, a long row of high-backed oak chairs, all
+empty, and at the right end a sharp-boned nobleman of forty-four with lank dark hair and
+a short dark beard, in a tunic parted black and dull gold, sitting alone with one hand
+round a beaker and his eyes lowered, a boy in a brown wool tunic standing beside him
+with a big pewter wine jug and nobody to pour for, nothing broken and nobody angry, very
+quiet
 [C-EVENT]
 ```
 
 #### `V-79` 河谷的回答 · The Valley's Answer
 ```
-[S] a stone market cross on its four worn steps in the middle of a small valley market town
-in pale morning light, the steps empty, a long plain trestle table standing to one side of
-them with nothing on it yet, townspeople in undyed wool and patched hoods standing and
-passing at the edges of the square seen from behind, the heavy oak door of a grain store in
-the wall beyond standing a hand's breadth open, low timber houses and bare trees along the
-lane, nobody speaking, still and undecided
+[S] the square of a small valley market town in grey early spring light, seen from
+inside a dark stone grain store through its big heavy oak door that stands open, iron
+bands and an old key on the door's inner side, a rough stone wall going into the dark at
+the right, outside an old stone market cross on worn steps, quite empty, a bare trestle
+table beside it with nothing on it, a few poor townspeople in undyed wool gowns, hoods
+and linen kerchiefs standing by the cross and looking toward the door, low crooked
+timber houses and bare trees, nobody speaking, still and undecided
 [C-EVENT]
 ```
 

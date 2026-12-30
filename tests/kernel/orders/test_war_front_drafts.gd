@@ -191,7 +191,7 @@ func test_a_facing_must_be_a_whole_degree_and_it_all_saves() -> void:
 	Regiment.edit_of(s, code).facing_deg = 90
 	Regiment.edit_of(s, code).hold_after = Regiment.HoldAfter.new("hold", 90, 3)
 	_front_draft(s, code, 20.0)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(typeof(back.regiments[code].facing_deg), TYPE_INT)
 	assert_eq(back.regiments[code].hold_after.to_dict(), {"stance": "hold", "facing": 90, "id": 3})
 	assert_eq(typeof(back.regiments[code].hold_after.id), TYPE_INT)

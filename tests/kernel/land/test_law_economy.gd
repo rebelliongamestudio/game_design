@@ -20,8 +20,8 @@ func before_each() -> void:
 ## The realm's provinces that have manors, by code.
 func _held() -> Array:
 	var out: Array = []
-	for code: String in MapOwnership.provinces_of(data, s, realm):
-		if not MapManors.manors_of_province(data, code, s).is_empty():
+	for code: String in s.land.provinces_of(realm):
+		if not s.land.manors_of(code).is_empty():
 			out.append(code)
 	out.sort()
 	return out
@@ -40,13 +40,13 @@ func _hand_tax(cell: int, rate: int) -> int:
 ## A province's month of tax at `rate`: its manors' hand taxes and tariffs.
 func _province_tax(code: String, rate: int) -> int:
 	var sum := 0
-	for cell: int in MapManors.manors_of_province(data, code, s):
+	for cell: int in s.land.manors_of(code):
 		sum += _hand_tax(cell, rate) + int(ManorEconomy.line_of(data, s, cell, s.tick)["tariff"])
 	return sum
 
 ## The first manor of a province with people in it.
 func _peopled_manor(code: String) -> int:
-	for cell: int in MapManors.manors_of_province(data, code, s):
+	for cell: int in s.land.manors_of(code):
 		if MapManors.people_of(data, s, cell) > 0:
 			return cell
 	return -1
@@ -87,7 +87,7 @@ func test_the_first_month_after_a_change_mixes_rates() -> void:
 	var new_rate := 8 if old != 8 else 2
 	RealmEconomy.realm(data, s)
 	var sent := LawDecrees.decree(data, s, "tax_rate", str(new_rate))
-	assert_eq(sent.size(), MapOwnership.provinces_of(data, s, realm).size(), "a courier to each province")
+	assert_eq(sent.size(), s.land.provinces_of(realm).size(), "a courier to each province")
 	# Only two couriers ride home before the month closes: the crown's own
 	# province's and one other.
 	var home := MapManors.home_province(data, s)
@@ -109,7 +109,7 @@ func test_the_first_month_after_a_change_mixes_rates() -> void:
 	var all_old := 0
 	for code: String in held:
 		var rate := new_rate if code in reached else old
-		for cell: int in MapManors.manors_of_province(data, code, s):
+		for cell: int in s.land.manors_of(code):
 			var holder := MapManors.owner_of(data, s, cell)
 			by_holder[holder] = int(by_holder.get(holder, 0)) + _hand_tax(cell, rate) \
 				+ int(ManorEconomy.line_of(data, s, cell, s.tick)["tariff"])
@@ -152,7 +152,7 @@ func test_the_cache_key_follows_a_provinces_law() -> void:
 	assert_eq(RealmEconomy.check_full(data, s), [], "the cache agrees with a fresh count")
 
 func test_the_unrest_pressure_reads_the_weighted_rate() -> void:
-	var held := MapOwnership.provinces_of(data, s, realm)
+	var held := s.land.provinces_of(realm)
 	assert_gt(held.size(), 1)
 	var weighted := 0
 	var people := 0
@@ -182,7 +182,7 @@ func test_ration_halves_the_courts_bread_only_where_the_court_sits() -> void:
 	var cap := data.kingdoms[realm].capital_burg
 	var capital := data.burgs[cap].province_code
 	assert_ne(capital, "", "the realm has a capital province")
-	var held := MapOwnership.provinces_of(data, s, realm)
+	var held := s.land.provinces_of(realm)
 	assert_true(capital in held)
 	var other := ""
 	for code: String in held:
@@ -213,7 +213,7 @@ func test_ration_halves_the_courts_bread_only_where_the_court_sits() -> void:
 ## 100 + 1.
 func test_older_fixtures_still_work() -> void:
 	var r := _hand_repo()
-	var st := GameState.new()
+	var st := SuiteData.blank(r)
 	st.rng = Rng.new(1)
 	st.tick = 0
 	st.metrics = {"tax_rate": 5.0, "tariff_rate": 3.0}
@@ -251,7 +251,7 @@ func _hand_repo() -> DataRepository:
 	for id: int in r.manors:
 		r.manor_by_code[r.manors[id].manor_code] = id
 		r.manor_by_label[r.manors[id].label.to_lower()] = id
-	r.provinces = {"p": SuiteData.filled(Province.new(), {"code": "p", "label": "Prov", "kingdom_code": "k",
+	r.provinces = {"p": SuiteData.filled(MapProvince.new(), {"code": "p", "label": "Prov", "kingdom_code": "k",
 		"capital_burg": "shole", "rural_population": 3000, "urban_population": 1000})}
 	r.burgs = {"shole": SuiteData.filled(Burg.new(), {"code": "shole", "label": "Shole", "province_code": "p",
 		"population": 1000, "at": Vector2(20, 5)})}

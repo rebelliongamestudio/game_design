@@ -172,4 +172,4 @@ static func mend(state: GameState, spoilt: Dictionary) -> void:
 
 
 static func roundtrip(state: GameState) -> GameState:
-	return GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	return SuiteData.reloaded(state)

@@ -76,6 +76,7 @@ const TORCH_M := 0.9
 const BASKET_M := 1.9
 
 var __carved := true
+var __breach: Map3DWallBreach  ## null for a whole wall
 var __stone := Surface.new()
 var __slate := Surface.new()
 var __ashlar := Surface.new()
@@ -94,11 +95,14 @@ class Built:
 static func build(works: Map3DTownWall.Works, carved: bool) -> Built:
 	var m := Map3DWallMasonry.new()
 	m.__carved = carved
+	m.__breach = works.breach
 	m.__stone.origin = works.origin
 	m.__slate.origin = works.origin
 	m.__ashlar.origin = works.origin
 	for run: Map3DTownWall.Run in works.runs:
 		m.__curtain(run)
+	if works.breach != null:
+		works.breach.fall(m.__stone, m.__ashlar, carved)
 	for post: Map3DTownWall.Post in works.posts:
 		if post.gate:
 			m.__gatehouse(post)
@@ -137,14 +141,16 @@ func __curtain(run: Map3DTownWall.Run) -> void:
 		for b in count:
 			if b + 1 < count and is_equal_approx(levels[b + 1], levels[b0]):
 				continue
-			__stage(run, from + b0 * pitch, pitch, b + 1 - b0, levels[b0])
-			if b + 1 < count:
+			__standing(run, from + b0 * pitch, pitch, b + 1 - b0, levels[b0])
+			if b + 1 < count and not __is_down(run, from + b * pitch, pitch) and not __is_down(run, from + (b + 1) * pitch, pitch):
 				var u := from + (b + 1) * pitch
 				var way := (run.point(u)[0] as Vector3) - (run.point(u - 0.5)[0] as Vector3)
 				__stairs(run.point(u), Vector3(way.x, 0.0, way.z).normalized(), levels[b], levels[b + 1])
 			b0 = b + 1
 		for b in count:  # torches by turns on the walk and on the face to the field, under a merlon
 			var u := from + (b + 0.5) * pitch
+			if __is_down(run, u - pitch * 0.5, pitch):
+				continue
 			if __carved and u - climbed > STAIR_EVERY_M and b + STAIR_BAYS < count and is_equal_approx(levels[b], levels[b + STAIR_BAYS]):
 				climbed = u
 				var foot: Vector3 = run.point(u)[0]
@@ -160,6 +166,24 @@ func __curtain(run: Map3DTownWall.Run) -> void:
 			else:
 				__torch(__level(cut[0], levels[b] + FACE_TORCH_M) + o * (HALF_M + 0.75), o)
 			high = not high
+
+
+## Whether the bay of `pitch` from `u` on is down in the breach.
+func __is_down(run: Map3DTownWall.Run, u: float, pitch: float) -> bool:
+	return __breach != null and __breach.holds(run, u, u + pitch)
+
+
+## The bays of one level: those that stand, by whole lengths, and what the breach has left of the others.
+func __standing(run: Map3DTownWall.Run, u: float, pitch: float, bays: int, level: float) -> void:
+	var first := 0
+	for b in bays + 1:
+		if b < bays and not __is_down(run, u + b * pitch, pitch):
+			continue
+		if b > first:
+			__stage(run, u + first * pitch, pitch, b - first, level)
+		if b < bays:
+			__breach.ruin(__stone, u + b * pitch, u + (b + 1) * pitch, level + WALK_M)
+		first = b + 1
 
 
 ## A length of curtain whose walk is level: `bays` merlons of `pitch` from `u` on, over `level`.
@@ -230,9 +254,9 @@ func __dress(run: Map3DTownWall.Run, u: float, pitch: float, o: Vector3, level: 
 	if bay % BUTTRESS_BAYS == 1:
 		return
 	for k in 3:  # stones standing proud, where chance puts them
-		var x := (__luck(mid + Vector3.ONE * (k * 3.7)) - 0.5) * (pitch - 1.4)
-		var y := lerpf(BATTER_TOP_M + 0.8, WALK_M - 3.2, __luck(mid + Vector3.ONE * (k * 5.3 + 1.1)))
-		__ashlar.box(spot.call(x, level + y, HALF_M), side * (0.45 + 0.25 * __luck(mid + Vector3.ONE * k)), Vector3.UP * 0.3, o * 0.13, ground, walk)
+		var x := (luck(mid + Vector3.ONE * (k * 3.7)) - 0.5) * (pitch - 1.4)
+		var y := lerpf(BATTER_TOP_M + 0.8, WALK_M - 3.2, luck(mid + Vector3.ONE * (k * 5.3 + 1.1)))
+		__ashlar.box(spot.call(x, level + y, HALF_M), side * (0.45 + 0.25 * luck(mid + Vector3.ONE * k)), Vector3.UP * 0.3, o * 0.13, ground, walk)
 	for y: float in [5.4, 8.6]:
 		var hole: Vector3 = spot.call(pitch * 0.42, level + y, HALF_M + 0.02)
 		__stone.face([hole - side * 0.2 - Vector3.UP * 0.2, hole + side * 0.2 - Vector3.UP * 0.2, hole + side * 0.2 + Vector3.UP * 0.2,
@@ -367,12 +391,12 @@ func __tower(post: Map3DTownWall.Post) -> void:
 			var along := __flat(way)
 			var out := along.slerp(-o, 0.12).normalized()
 			__door(__level(middle, post.at.y + WALK_M + 0.3) + out * TOWER_R_M, out, post.at.y, walk)
-	var roofed := __luck(post.at) < 0.6
+	var roofed := luck(post.at) < 0.6
 	__drum(middle, o, TOWER_R_M, post.at.y, walk, roofed)
 	if not roofed:
 		__basket(__level(middle, walk + 1.6), 1.6)
 	for turn: float in [-0.9, 0.0, 0.9]:
-		__slit(middle, o.rotated(Vector3.UP, turn), TOWER_R_M, post.high + 8.5, __luck(post.at + Vector3.ONE * turn) < 0.35)
+		__slit(middle, o.rotated(Vector3.UP, turn), TOWER_R_M, post.high + 8.5, luck(post.at + Vector3.ONE * turn) < 0.35)
 	__slit(middle, o.rotated(Vector3.UP, 0.45), TOWER_R_M, walk - 4.6, true)
 	__slit(middle, o.rotated(Vector3.UP, -0.45), TOWER_R_M, walk - 4.6, false)
 	__slit(middle, -o, TOWER_R_M, walk - 4.6, true)
@@ -491,8 +515,8 @@ func __drum(middle: Vector3, o: Vector3, r: float, ground: float, walk: float, r
 			__little_arch(c + o.rotated(Vector3.UP, TAU * k / FACETS) * (over - 0.2) + Vector3.UP * (walk - 0.68),
 				o.rotated(Vector3.UP, TAU * k / FACETS).cross(Vector3.UP) * (r * PI / FACETS - 0.12), o.rotated(Vector3.UP, TAU * k / FACETS), ground, walk)
 			__corbel(c + out * r * 0.99 + Vector3.UP * (walk - 0.75), side * 0.34, out * (FLARE_M - 0.05), 1.6, ground, walk)
-		if __carved and __luck(middle + out * 9.0) < 0.7:
-			__ashlar.box(c + out * r * 0.985 + Vector3.UP * lerpf(ground + BATTER_TOP_M + 1.0, walk - 3.6, __luck(middle + out * 5.0)), side * 0.55, Vector3.UP * 0.32,
+		if __carved and luck(middle + out * 9.0) < 0.7:
+			__ashlar.box(c + out * r * 0.985 + Vector3.UP * lerpf(ground + BATTER_TOP_M + 1.0, walk - 3.6, luck(middle + out * 5.0)), side * 0.55, Vector3.UP * 0.32,
 				out * 0.22, ground, walk)
 		if k % 2 == 1:
 			continue
@@ -647,8 +671,8 @@ static func __flat(v: Vector2) -> Vector3: return Vector3(v.x, 0.0, v.y)
 static func __level(p: Vector3, y: float) -> Vector3: return Vector3(p.x, y, p.z)
 
 
-## A tower's own chance, 0..1, the same every time.
-static func __luck(p: Vector3) -> float: return fposmod(sin(p.x * 12.9898 + p.z * 78.233) * 43758.5453, 1.0)
+## A place's own chance, 0..1, the same every time.
+static func luck(p: Vector3) -> float: return fposmod(sin(p.x * 12.9898 + p.z * 78.233) * 43758.5453, 1.0)
 
 
 ## One surface as it is laid, face by face.

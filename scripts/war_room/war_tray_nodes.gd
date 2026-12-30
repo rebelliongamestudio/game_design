@@ -73,7 +73,7 @@ func toss(slot: int, index: int) -> void:
 	var uv := WarToss.landing(WarIndexChart.uv_of_cell(_repo, WarSheets.series(_repo)[index]),
 		hash([index, _toss_n]), LookTables.number("war_toss_margin"))
 	_toss = WarToss.plan(rest_point(slot), WarRoomWall.chart_point(_chart, uv), hash([index, _toss_n, "toss"]),
-		WarToss.rules(_repo), WarRoomWall.chart_normal(_chart))
+		WarToss.rules(), WarRoomWall.chart_normal(_chart))
 	_toss_t = 0.0
 	_toss_to = index
 	_toss_slot = slot

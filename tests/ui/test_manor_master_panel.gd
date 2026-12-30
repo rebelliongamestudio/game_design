@@ -28,8 +28,8 @@ func test_the_manors_tab_lists_the_realms_manors_biggest_first() -> void:
 	assert_false(screen.dashboard().visible, "in place of the dashboard")
 	var realm := session.kernel.data.resolve_realm("player_realm")
 	var expected := 0
-	for province: String in MapOwnership.provinces_of(session.kernel.data, session.kernel.state, realm):
-		expected += MapManors.manors_of_province(session.kernel.data, province).size()
+	for province: String in session.kernel.state.land.provinces_of(realm):
+		expected += LandMap.of(session.kernel.data).begins.manors_of(province).size()
 	var cap := int(LookTables.number("manor_master_max_rows"))
 	assert_eq(panel.rows().size(), mini(expected, cap), "the realm's manors, capped")
 	assert_eq(panel.left_out(), maxi(expected - cap, 0))
@@ -89,7 +89,7 @@ func test_only_a_letter_about_a_manors_people_or_tax_rebuilds_the_table() -> voi
 	var fogged := panel.rows().filter(func(r: Dictionary) -> bool: return not r["full"])
 	assert_gt(fogged.size(), 0)
 	var cell := int(fogged[0]["cell"])
-	var place := MapTarget.manor(cell, MapManors.code_of(repo, cell)).placed(MapTerrain.cell_center(repo, repo.cells[cell]))
+	var place := MapTarget.manor(cell, MapManors.code_of(repo, cell)).placed(MapCoords.cell_center(repo, repo.cells[cell]))
 	var rent := func() -> String:
 		return str(panel.rows().filter(func(r: Dictionary) -> bool: return int(r["cell"]) == cell)[0]["rent"])
 	var before: String = rent.call()

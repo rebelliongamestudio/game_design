@@ -319,7 +319,7 @@ static func finish_day(repo: DataRepository, state: GameState, day: int) -> void
 ## Those that ended the day halted, with no finished camp of their own, live in the abandoned one they
 ## halted by, where the ground they stand on takes a camp.
 static func __move_in(repo: DataRepository, state: GameState, day: int) -> void:
-	if state.abandoned_camps.is_empty():
+	if state.march.abandoned_camps.is_empty():
 		return
 	var halted: Array[String] = []
 	for table: Dictionary in [state.regiments, state.foes]:

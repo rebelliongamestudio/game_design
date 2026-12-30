@@ -230,7 +230,7 @@ func test_the_journal_keeps_where_the_day_began_across_a_pause() -> void:
 	assert_eq(start.day, 10)
 	assert_eq(start.tick, s.tick)
 	assert_eq(start.missive_id, missive)
-	var reloaded := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var reloaded := SuiteData.reloaded(s)
 	assert_eq(reloaded.day_resolution.journal.start.day, 10, "the start rides the save with the day")
 	var again: TickEngine.Day = Play.ask_again(engine.resolve_day.bind(s))
 	assert_eq(again.journal.start.to_dict(), start.to_dict(), "a resumed day keeps its first start")

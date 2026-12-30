@@ -57,8 +57,8 @@ func _march_batch(code: String, town: String, dest: Vector2) -> Array:
 	]
 
 
-func _ride_out() -> Array:
-	var events: Array = []
+func _ride_out() -> Array[CourierRide]:
+	var events: Array[CourierRide] = []
 	for i in int(repo.bal("courier_max_days")) + 1:
 		if s.couriers.is_empty():
 			break
@@ -94,13 +94,13 @@ func test_the_march_batch_is_one_courier_one_fee() -> void:
 	var events := _ride_out()
 	var day := s.absolute_day()
 	assert_true(s.couriers.is_empty())
-	var ev: Dictionary = events.back()
-	assert_eq(String(ev["type"]), "delivered")
+	var ev: CourierRide = events.back()
+	assert_eq(ev.what, "delivered")
 	var ln := SupplyLines.line(s, code)
 	assert_eq(String(ln.state), SupplyLines.RIDING, "the wagons leave the town on his delivery")
 	var days := SupplyLines.wagon_days(repo, SupplyLines.road_km(repo, SupplyLines.road_px(repo, s, code, town)))
 	assert_eq(int(ln.ready_day), day + days, "ready the wagon days after his delivery day")
-	assert_eq(SupplyLines.delivered_events(events), [{"type": "set_out", "regiment": code, "town": town, "days": days}])
+	assert_eq(StateRecord.save_list(SupplyLines.delivered_events(events)), [{"type": "set_out", "regiment": code, "town": town, "days": days}])
 	assert_eq(ArmyStores.carry_of(repo, s.regiments[code]), 10)
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH)
 	assert_eq(int(s.regiments[code].order_id), c.id)
@@ -137,7 +137,7 @@ func test_a_lone_supply_point_rides_to_the_town_unless_a_courier_waits() -> void
 	actions.execute(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": town, "rate": 1000}), s)
 	assert_eq(s.couriers[0].to_town(), town, "to the town")
 	s.couriers.clear()
-	s.supply_lines.clear()
+	s.march.supply_lines.clear()
 	actions.execute(ActionRequest.make("ARMY_STANCE", {"regiment": code, "stance": "hold"}), s)
 	var before := float(s.metrics["treasury"])
 	actions.execute(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": town, "rate": 1000}), s)
@@ -156,7 +156,7 @@ func test_a_multi_order_courier_survives_the_save() -> void:
 		return
 	for req: ActionRequest in _march_batch(code, town, dest):
 		actions.execute(req, s)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(back.couriers.size(), 1)
 	assert_eq(back.couriers[0].to_dict(), s.couriers[0].to_dict())
 
@@ -169,7 +169,7 @@ func test_an_old_save_courier_loads_with_orders_of_one() -> void:
 	for c: Dictionary in raw["couriers"]:
 		c["order"] = (c.orders as Array)[0]
 		c.erase("orders")
-	var old := GameState.from_dict(raw)
+	var old := SuiteData.load_save(repo, raw)
 	assert_eq(old.couriers.size(), 1)
 	assert_false(old.couriers[0].to_dict().has("order"))
 	assert_eq(old.couriers[0].first().action_code, "ARMY_GARRISON")

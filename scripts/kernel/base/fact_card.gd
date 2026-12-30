@@ -102,7 +102,7 @@ class Output extends Good:
 
 
 ## A town's, a province's or a manor's card.
-class Land extends FactCard:
+class OfLand extends FactCard:
 	var known := ""               ## Intel.level: "full" inside the crown's sight, else "general" or "basic"
 	var center := Vector2.ZERO    ## in pack px
 	var estimates: Array[Estimate] = []   ## what is known of land the crown does not see in full
@@ -117,7 +117,7 @@ class Land extends FactCard:
 
 
 ## A manor's card (MANOR_SYSTEM.md §3).
-class Manor extends Land:
+class OfManor extends OfLand:
 	var cell := -1
 	var estate := ""              ## "<focus>_<tier>", for its painting (CardArt); "" for none
 	var stats: Array[Stat] = []

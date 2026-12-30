@@ -497,7 +497,7 @@ func test_no_safe_town_leaves_withdrawing_army_exposed() -> void:
 	# the realm has lost every town: nowhere to fall back to
 	var raider := repo.resolve_realm("raider_realm")
 	for t: String in repo.burgs:
-		s.province_owner[repo.burgs[t].province_code] = raider
+		s.land.move_province(repo.burgs[t].province_code, raider)
 	BattleDay.settle_day(repo, s)
 	assert_true(_in_battle(s, p), "no destination: it stays in contact")
 	assert_ne(ArmyRoute.order_of(repo, s, p), ArmySystem.ORDER_MARCH, "no town to march for: it halts")
@@ -619,7 +619,7 @@ func _melee(s: GameState) -> void:
 func test_battle_state_is_deterministic() -> void:
 	var s := _campaign(7)
 	_melee(s)
-	var twin := GameState.from_dict(s.to_dict())
+	var twin := SuiteData.reloaded(s)
 	var a := _five_days(s)
 	var b := _five_days(twin)
 	assert_true((a[0] as Array).any(func(e: Dictionary) -> bool: return e["kind"] == "start"), "they fought")
@@ -638,7 +638,7 @@ func test_each_fight_draws_once_and_same_day_retry_is_inert() -> void:
 	var events := BattleDay.settle_day(repo, s)
 	_assert_drawn(events, expected)
 	assert_eq(s.rng.to_dict(), expected.to_dict())
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var saved := SuiteData.reloaded(s)
 	var before := SaveLoad.state_hash(s)
 	assert_eq(_kinds(BattleDay.settle_day(repo, s), "round").size(), 0)
 	assert_eq(SaveLoad.state_hash(s), before)
@@ -683,7 +683,7 @@ func test_a_battle_saves_whole_numbers_and_loads_back() -> void:
 	_no_floats(s.battles, "battles")
 	for code: String in s.foes:
 		_no_floats(s.foes[code].to_dict(), code)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_list(back.battles), StateRecord.save_list(s.battles), "the battle survives the save")
 	_next_day(s)
 	_next_day(back)

@@ -169,7 +169,7 @@ func test_a_town_that_joins_the_realm_is_looked_out_from_at_once() -> void:
 	var town := ""
 	for code: String in repo.burgs:
 		var at := MapManors.town_point_m(repo, code)
-		if TownLand.realm_of(repo, k.state, code) != crown and Sight.viewers_m(repo, k.state).all(func(from: Vector2i) -> bool:
+		if k.state.land.realm_of_town(code) != crown and Sight.viewers_m(repo, k.state).all(func(from: Vector2i) -> bool:
 				return not MapCoords.within_m(at, from, 2 * Sight.sight_m(repo))):
 			town = code
 			break
@@ -177,8 +177,8 @@ func test_a_town_that_joins_the_realm_is_looked_out_from_at_once() -> void:
 	__edit(func(s: GameState) -> void: Play.place(repo, s, pair[1], MapManors.town_point_m(repo, town), ArmySystem.ORDER_STANDBY))
 	assert_false(k.sight.sees(pair[1]))
 	var cell := MapManors.target_cell(repo, HostMind.KIND_TOWN, town)
-	__edit(func(s: GameState) -> void: Annexation.join(repo, s, [cell], MapOwnership.provinces_of(repo, s, crown)[0], "a test"))
-	assert_eq(TownLand.realm_of(repo, k.state, town), crown)
+	__edit(func(s: GameState) -> void: Annexation.join(repo, s, [cell], s.land.provinces_of(crown)[0], "a test"))
+	assert_eq(k.state.land.realm_of_town(town), crown)
 	__agrees("the town is ours")
 	assert_true(k.sight.sees(pair[1]))
 

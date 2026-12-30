@@ -40,7 +40,7 @@ static func form_refusal(state: GameState, request: Request) -> Dictionary:
 ## equipment, so what was paid for must account for every one of them.
 static func pending_new_units(repo: DataRepository, state: GameState) -> Pending:
 	var pending := Pending.new()
-	for project in state.recruitment_projects:
+	for project in state.army.recruitment_projects:
 		if not project.is_open(): continue
 		var request := project.request
 		if not request.is_new(): continue
@@ -104,8 +104,8 @@ static func __quote_anew(repo: DataRepository, state: GameState, request: Reques
 	var town := request.assembly_town
 	if not repo.provinces.has(province) or not request.source_population_field in WorldField.PEOPLE:
 		return Quote.refused(Msg.make("order.refused.recruit_bad_origin"))
-	if MapOwnership.owner_of(repo, state, province) != realm or not repo.burgs.has(town) \
-			or TownLand.province_of(repo, state, town) != province or not ArmySeats.holds(repo, state, realm, town):
+	if state.land.realm_of(province) != realm or not repo.burgs.has(town) \
+			or state.land.province_of_town(town) != province or not ArmySeats.holds(repo, state, realm, town):
 		return Quote.refused(Msg.make("order.refused.recruit_town_not_held"))
 	# ECONOMY_SYSTEM.md §5.1: in a house's province the crown recruits only at its regard
 	var holder := MapManors.controller_of(repo, state, province)
@@ -140,7 +140,7 @@ static func __quote_anew(repo: DataRepository, state: GameState, request: Reques
 			return Quote.refused(Msg.make("order.refused.recruit_replaces_commander"))
 	var cap_refusal := MilitaryRoster.capacity_error(repo, state, code, request.total)
 	if not Msg.is_ok(cap_refusal): return Quote.refused(cap_refusal)
-	for project in state.recruitment_projects:
+	for project in state.army.recruitment_projects:
 		if project.is_open() and code in project.units():
 			return Quote.refused(Msg.make("order.refused.recruit_already_assembling"))
 	var rule: ArmRule = repo.arm_rules.get(arm)
@@ -267,7 +267,7 @@ static func recruit(repo: DataRepository, state: GameState, request: Request) ->
 	var paid := WorldLedger.apply(repo, candidate, "metrics.treasury", -offer.gold, why, "recruit:" + id, true)
 	if not paid.moved() or int(paid.delta) != -offer.gold:
 		return Answer.refused(Msg.make("order.refused.recruit_treasury_failed"))
-	candidate.recruitment_projects.append(RecruitmentProject.of(request, offer,
+	candidate.army.add_project(RecruitmentProject.of(request, offer,
 		recruits.map(func(cohort: MilitaryCohort) -> String: return cohort.id), state.absolute_day(),
 		Change.OfMetric.new("treasury", -offer.gold, paid.reason, true)))
 	_commit(tx)
@@ -276,7 +276,7 @@ static func recruit(repo: DataRepository, state: GameState, request: Request) ->
 ## The day's end for every levy: one more day of mustering, or why it waits.
 static func step_day(repo: DataRepository, state: GameState) -> void:
 	var today := state.absolute_day()
-	for project in state.recruitment_projects:
+	for project in state.army.recruitment_projects:
 		var id := project.request.request_id
 		if not project.is_open() or project.last_processed_day >= today:
 			continue
@@ -293,7 +293,7 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 				_commit(tx)
 				continue
 			tx.rollback()
-		var levy := RecruitmentProject.edit_of(state, id)
+		var levy := state.army.project_to_write(id)
 		if Msg.is_ok(refusal):
 			levy.work_a_day()
 		levy.close_day(today, refusal)
@@ -303,7 +303,7 @@ static func __progress_refusal(repo: DataRepository, state: GameState, project: 
 	var request := project.request
 	var realm := repo.resolve_realm("player_realm")
 	var town := request.assembly_town
-	if not repo.burgs.has(town) or MapOwnership.owner_of(repo, state, request.source_province) != realm \
+	if not repo.burgs.has(town) or state.land.realm_of(request.source_province) != realm \
 			or not ArmySeats.holds(repo, state, realm, town):
 		return Msg.make("order.refused.recruit_town_lost")
 	# only a commander the levy brings is needed: recruits join a regiment whoever commands it, or nobody
@@ -391,7 +391,7 @@ static func __end(repo: DataRepository, state: GameState, id: String, why: Dicti
 	if kept and gear > 0:
 		TownStores.add(state, town, "crown", gear * TownStores.units_per_gold(repo))
 		WorldLedger.apply(repo, state, "metrics.strategic", gear, Msg.make("world.reason.levy_gear", {"town": town}), "recruit:ended:" + id)
-	var ended := RecruitmentProject.edit_of(state, id)
+	var ended := state.army.project_to_write(id)
 	ended.end(state.absolute_day(), why)
 	MissiveLog.add(repo, state, RegimentLetters.levy_ended(repo, state, ended, home, gear, kept))
 	return true
@@ -464,7 +464,7 @@ static func __complete(repo: DataRepository, state: GameState, id: String) -> An
 		var nobles := _nobles(state, target)
 		var commander := 1 if state.military_rosters[target].commander_id != "" else 0
 		there[target] = People.of(MilitaryRoster.living(state, target) - nobles, nobles - commander, commander)
-	var levy := RecruitmentProject.edit_of(state, id)
+	var levy := state.army.project_to_write(id)
 	levy.work_a_day()
 	levy.complete(state.absolute_day(), there)
 	return Answer.new()
@@ -484,7 +484,7 @@ static func _port_berth(repo: DataRepository, town: String) -> Vector2i:
 		var cell: Dictionary = repo.cells.get(id, {})
 		if not MapTerrain.is_sea(cell):
 			continue
-		var point := MapCoords.pack_to_metres(repo, MapTerrain.cell_center(repo, cell))
+		var point := MapCoords.pack_to_metres(repo, MapCoords.cell_center(repo, cell))
 		var distance := MapCoords.dist2(point, MapCoords.pack_to_metres(repo, at))
 		if best_distance < 0 or distance < best_distance:
 			best = point
@@ -500,5 +500,5 @@ static func _nobles(state: GameState, code: String) -> int:
 	return total
 
 static func _commit(tx: StateTx) -> void:
-	tx.commit(["military_rosters", "military_cohorts", "military_events", "recruitment_projects", "metrics", "purse_month", "world", "world_log", "army_roster", "regiments", "town_seat"])
+	tx.commit(["military_rosters", "military_cohorts", "military_events", "metrics", "purse_month", "world", "world_log", "army_roster", "regiments", "town_seat"])
 	LawSystem.commit_scopes(tx.live, tx.work)

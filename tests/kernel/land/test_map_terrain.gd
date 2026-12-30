@@ -30,8 +30,8 @@ func _two_cells(light: Vector2 = Vector2(-1, 0), strength := 0.02,
 
 func test_cell_center_is_the_mean_of_its_vertices() -> void:
 	var r := _two_cells()
-	assert_eq(MapTerrain.cell_center(r, r.cells[1]), Vector2(5, 5))
-	assert_eq(MapTerrain.cell_center(r, r.cells[2]), Vector2(15, 5))
+	assert_eq(MapCoords.cell_center(r, r.cells[1]), Vector2(5, 5))
+	assert_eq(MapCoords.cell_center(r, r.cells[2]), Vector2(15, 5))
 
 ## gradient = sum over land neighbours of (h_n - h_c) * unit(p_n - p_c) / N.
 ## Cell 1: (60 - 50) * (1, 0) / 1 = (10, 0). Cell 2: (50 - 60) * (-1, 0) = (10, 0).
@@ -51,7 +51,7 @@ func test_slopes_facing_the_light_brighten_and_those_facing_away_darken() -> voi
 
 func test_the_light_direction_is_normalised() -> void:
 	var r := _two_cells(Vector2(-3, 0))
-	assert_almost_eq(TerrainPaint.light_dir(r).x, -1.0, 0.0001)
+	assert_almost_eq(TerrainPaint.light_dir().x, -1.0, 0.0001)
 	assert_almost_eq(TerrainPaint.shade_of(r, r.cells[1]), 1.2, 0.0001,
 		"a longer light vector does not shade harder")
 
@@ -198,7 +198,7 @@ func test_the_pack_builds_a_mesh_inside_the_canvas_that_covers_the_land() -> voi
 	var canvas := Rect2(Vector2.ZERO,
 		Vector2(float(repo.map_info["width"]), float(repo.map_info["height"])))
 	assert_true(canvas.encloses(b), "the mesh lies inside the canvas, got %s" % b)
-	for code in MapOwnership.holders_in(repo, {}):
+	for code in LandMap.of(repo).begins.realms_with_land():
 		var row := repo.kingdoms[code]
 		var center := row.at
 		assert_true(b.has_point(center), "%s's centre is on the mesh" % code)

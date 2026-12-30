@@ -33,8 +33,8 @@ func _reach_letters() -> Array:
 
 
 ## Ride every courier home; the events of every day.
-func _ride_all() -> Array:
-	var events: Array = []
+func _ride_all() -> Array[CourierRide]:
+	var events: Array[CourierRide] = []
 	for i in int(repo.bal("courier_max_days")) + 2:
 		if s.couriers.is_empty():
 			break
@@ -77,7 +77,7 @@ func test_the_last_delivery_files_the_reach_letter_once() -> void:
 		rides += 1
 		s.day += 1
 	assert_true(s.couriers.is_empty(), "all home")
-	var closing := events.filter(func(e: Dictionary) -> bool: return e.has("reach"))
+	var closing := events.filter(func(e: CourierRide.Decree) -> bool: return e.reach != null)
 	assert_eq(closing.size(), 1, "one event closes the decree")
 	assert_eq(closing[0], events[events.size() - 1], "the last courier's")
 	var reach := _reach_letters()
@@ -101,14 +101,14 @@ func test_a_lost_last_courier_files_the_reach_letter_with_the_short_count() -> v
 	# every courier but the first has delivered; the first's fuse runs out
 	var last: Courier = sent[0]
 	for c: Courier in sent.slice(1):
-		assert_eq(String(LawDecrees.deliver(repo, s, c)["type"]), "delivered")
+		assert_eq(LawDecrees.deliver(repo, s, c).what, "delivered")
 	s.couriers = [last]
 	last.days = int(repo.bal("courier_max_days"))
 	var events := CourierArrivals.ride_day(repo, s)
 	assert_eq(events.size(), 1)
-	assert_eq(String(events[0]["type"]), "fuse")
-	assert_eq(events[0]["reach"]["reached"], sent.size() - 1)
-	assert_eq(events[0]["reach"]["total"], sent.size())
+	assert_eq(events[0].what, "fuse")
+	assert_eq((events[0] as CourierRide.Decree).reach.reached, sent.size() - 1)
+	assert_eq((events[0] as CourierRide.Decree).reach.total, sent.size())
 	var reach := _reach_letters()
 	assert_eq(reach.size(), 1)
 	var m: Missive = reach[0]
@@ -117,7 +117,7 @@ func test_a_lost_last_courier_files_the_reach_letter_with_the_short_count() -> v
 	assert_string_contains(Words.text(NameAnswers.of(repo, s), m.title), "%d of %d" % [sent.size() - 1, sent.size()])
 	assert_string_contains(Words.text(NameAnswers.of(repo, s), m.fact("not_reached").told()),
 		LawDecrees.place_label(repo, s, String(last["target"])), "names the place left out")
-	var lines := Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, KernelEvent.OfCourier.of_rows(events))))
+	var lines := Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, events)))
 	assert_eq(lines.size(), 2, "the lost courier once, the decree's reach once: %s" % [lines])
 	assert_string_contains(String(lines[1]), "reached %d of %d places" % [sent.size() - 1, sent.size()])
 
@@ -152,17 +152,19 @@ func test_the_news_bar_is_told_once_when_all_have_arrived() -> void:
 	assert_gt(sent.size(), 1)
 	var leaving := CourierSystem.setting_out(repo, s, 0)
 	assert_eq(leaving.size(), sent.size(), "every courier sets out")
-	var said := Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, KernelEvent.OfCourier.of_rows(leaving))))
+	var said := Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, leaving)))
 	assert_eq(said, ["The decree on Tax rate is sent: %d couriers." % sent.size()], "ONE line as it is sent")
 	var events := _ride_all()
-	var lines := Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, KernelEvent.OfCourier.of_rows(events))))
+	var lines := Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, events)))
 	assert_eq(lines.size(), 1, "ONE line when all have arrived: %s" % [lines])
-	var days := int(events.filter(func(e: Dictionary) -> bool: return e.has("reach"))[0]["reach"]["days"])
+	var days := int(events.filter(func(e: CourierRide.Decree) -> bool: return e.reach != null)[0].reach.days)
 	assert_eq(String(lines[0]), "The decree on Tax rate is in force everywhere: %d of %d places in %d day%s." % [
 		sent.size(), sent.size(), days, "" if days == 1 else "s"])
 	# an ordinary courier is still said one by one beside a decree's
-	var other := {"type": "delivered", "courier": 999, "regiment": "x", "weather": "", "town": ""}
-	assert_eq(Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, KernelEvent.OfCourier.of_rows([other])))), [Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(other)))])
+	var other := CourierRide.Orders.new()
+	other.what = CourierRide.DELIVERED
+	other.regiment = "x"
+	assert_eq(Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, [other]))), [Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, other))])
 
 
 ## A decree overtaken while its couriers ride (here the newer decree's
@@ -178,19 +180,19 @@ func test_a_stale_courier_of_an_older_decree_closes_nothing() -> void:
 	# the newer decree's couriers are delivered first, where they rode
 	var newer_id: int = newer[0].first().decree_id
 	for c: Courier in newer:
-		assert_eq(String(LawDecrees.deliver(repo, s, c)["type"]), "delivered")
+		assert_eq(LawDecrees.deliver(repo, s, c).what, "delivered")
 	s.couriers = s.couriers.filter(func(c: Courier) -> bool: return c.first().decree_id != newer_id)
 	assert_eq(s.couriers.size(), old.size(), "the older decree's couriers still ride")
 	# the ride's own events (a weather delay, "slow", is said by no one here)
-	var events := _ride_all().filter(func(e: Dictionary) -> bool: return String(e["type"]) != "slow")
+	var events := _ride_all().filter(func(e: CourierRide) -> bool: return e.what != "slow")
 	assert_eq(events.size(), old.size(), "every older courier arrives")
-	for e: Dictionary in events:
-		assert_eq(String(e["type"]), "stale", "set aside: a newer decree stands there")
-		assert_false(e.has("reach"), "a courier of an older decree closes nothing")
+	for e: CourierRide in events:
+		assert_eq(e.what, "stale", "set aside: a newer decree stands there")
+		assert_null((e as CourierRide.Decree).reach, "a courier of an older decree closes nothing")
 	assert_true(_reach_letters().is_empty(), "and files no reach letter")
-	for code: String in MapOwnership.provinces_of(repo, s, realm):
+	for code: String in s.land.provinces_of(realm):
 		assert_eq(LawSystem.value(repo, s, "tax_rate", code), "4", code + " keeps the newer decree")
-	var lines := Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, KernelEvent.OfCourier.of_rows(events))))
+	var lines := Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, events)))
 	assert_eq(lines, ["%d couriers of the decree on Tax rate were set aside." % old.size()],
 		"ONE counted line for the batch")
 
@@ -210,9 +212,9 @@ func test_an_event_over_a_riding_decree_is_said_once_a_day() -> void:
 		if s.couriers.is_empty():
 			break
 		var day := CourierArrivals.ride_day(repo, s)
-		var set_aside := day.filter(func(e: Dictionary) -> bool: return String(e["type"]) == "stale")
+		var set_aside := day.filter(func(e: CourierRide) -> bool: return e.what == "stale")
 		stale += set_aside.size()
-		var lines := Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, KernelEvent.OfCourier.of_rows(day))))
+		var lines := Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, day)))
 		assert_lte(lines.size(), 1, "one line a day at most: %s" % [lines])
 		if set_aside.size() > 1:
 			crowded = true
@@ -221,8 +223,8 @@ func test_an_event_over_a_riding_decree_is_said_once_a_day() -> void:
 	assert_true(crowded, "some day brought more than one home")
 	# one courier alone is still said by name (headline)
 	var one := CourierSystem.event_of("stale", sent[0])
-	assert_eq(Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, KernelEvent.OfCourier.of_rows([one])))), [Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(one)))])
+	assert_eq(Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, [one]))), [Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, one))])
 	# a batch of set-aside and lost couriers of one decree: one line
 	var lost := CourierSystem.event_of("fuse", sent[1])
-	assert_eq(Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, KernelEvent.OfCourier.of_rows([one, lost])))),
+	assert_eq(Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, [one, lost]))),
 		["2 couriers of the decree on %s were set aside or lost." % label])

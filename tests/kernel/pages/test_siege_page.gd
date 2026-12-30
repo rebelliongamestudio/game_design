@@ -200,7 +200,8 @@ func test_the_guns_that_march_off_are_told() -> void:
 	assert_eq(gone.map(func(e: SiegeNews.Reasoned) -> Dictionary: return e.reason),
 		[Msg.make("letter.siege.guns_hungry", {"regiment": siege.near, "town": siege.town})])
 	siege.state.couriers.clear()
-	SiegeLetters.route(siege.repo, siege.state, gone)
+	SiegeLetters.route(siege.repo, siege.state,
+		LettersOfTheDay.told_in(siege.repo, gone, LettersOfTheDay.Teller.SIEGE))
 	CourierArrivals.deliver(siege.repo, siege.state, siege.state.couriers.pop_back())
 	var told: Array = siege.state.missives[-1].facts.map(func(f: Missive.Fact) -> Variant: return f.told())
 	assert_eq(told[0], (gone[0] as SiegeNews.Reasoned).reason)
@@ -210,7 +211,7 @@ func test_the_guns_that_march_off_are_told() -> void:
 	siege.state.day += 1
 	SiegeSystem.siege_day(siege.repo, siege.state, "", id, [], again)
 	assert_eq(again.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_guns_left").size(), 0)
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(siege.state.to_dict())))
+	var saved := SuiteData.reloaded(siege.state)
 	assert_eq(saved.to_dict(), siege.state.to_dict())
 
 

@@ -95,12 +95,12 @@ func test_an_officer_of_another_arm_or_already_serving_is_not_taken() -> void:
 	assert_eq(state.military_rosters[original].commander_id, officer, "the serving officer stays where he is")
 
 func test_save_and_replay_leave_the_appointment_as_it_is() -> void:
-	var twin := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var twin := SuiteData.reloaded(state)
 	assert_eq(_reconcile().status, Progress.COMPLETE)
 	var hash_before := SaveLoad.state_hash(state)
 	assert_eq(MilitaryReorganization.reconcile(repo, twin).status, Progress.COMPLETE)
 	assert_eq(SaveLoad.state_hash(twin), hash_before, "identical inputs, identical state")
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	assert_eq(_reconcile().status, Progress.COMPLETE)
 	assert_eq(SaveLoad.state_hash(state), hash_before)
 	assert_eq(state.military_rosters[leaf].commander_id, spare)

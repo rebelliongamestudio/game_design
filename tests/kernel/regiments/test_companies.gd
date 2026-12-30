@@ -28,7 +28,7 @@ func __hire(company := FOOT) -> OrderOutcome:
 ## The hired company stands in the realm today, with no days passed: its regiment's code.
 func __come(company := FOOT) -> String:
 	__hire(company)
-	CompanyService.edit_of(s, company).comes_day = s.absolute_day()
+	s.army.service_to_write(company).comes_day = s.absolute_day()
 	Companies.step_day(data, s)
 	return Companies.unit_of(s, company)
 
@@ -79,9 +79,9 @@ func test_it_takes_nobody_from_the_realm() -> void:
 		before[province] = MilitaryPopulation.available(data, s, province)
 	var code := __come()
 	for id: String in UnitRoster.cohort_ids_of(s, code):
-		assert_ne(MapOwnership.owner_of(data, s, s.military_cohorts[id].source_province), realm)
+		assert_ne(s.land.realm_of(s.military_cohorts[id].source_province), realm)
 	for province: String in data.provinces:
-		if MapOwnership.owner_of(data, s, province) == realm:
+		if s.land.realm_of(province) == realm:
 			assert_eq(MilitaryPopulation.available(data, s, province), before[province], province)
 	assert_eq(MilitaryBootstrap.integrity_error(data, s), "", "a save with it is sound")
 
@@ -122,7 +122,7 @@ func test_what_refuses_a_hiring() -> void:
 func test_a_company_whose_home_has_too_few_men_is_not_hired() -> void:
 	assert_eq(__why(Companies.HIRE, {"company": FOOT}), "")
 	for province: String in data.provinces:
-		if MapOwnership.owner_of(data, s, province) == data.resolve_realm(data.companies[FOOT].home_realm):
+		if s.land.realm_of(province) == data.resolve_realm(data.companies[FOOT].home_realm):
 			s.world[WorldField.people_path(province, "rural_population")] = 1
 	assert_eq(__why(Companies.HIRE, {"company": FOOT}), "order.refused.company_no_men")
 
@@ -133,11 +133,11 @@ func test_a_month_short_of_pay_brings_the_captains_warning_and_the_next_one_the_
 	assert_eq(s.regiments[code].house_service.owed_months, 1)
 	assert_has(__letters(), "letter.title.company_unpaid")
 	Companies.step_day(data, s)
-	assert_true(s.companies[FOOT].lasts(), "it has the month to be paid in")
+	assert_true(s.army.companies[FOOT].lasts(), "it has the month to be paid in")
 	__month(0.0)
 	Companies.step_day(data, s)
-	assert_false(s.companies[FOOT].lasts())
-	assert_eq(s.companies[FOOT].left_why, CompanyService.UNPAID)
+	assert_false(s.army.companies[FOOT].lasts())
+	assert_eq(s.army.companies[FOOT].left_why, CompanyService.UNPAID)
 	assert_eq(ArmySystem.living_count(data, s, code), 0)
 	assert_eq(s.regiments[code].house_service.owed, 0, "nothing is owed to one that has gone")
 	assert_has(__letters(), "letter.title.company_left")
@@ -150,7 +150,7 @@ func test_a_month_short_of_pay_brings_the_captains_warning_and_the_next_one_the_
 func test_the_captain_names_the_day_it_goes() -> void:
 	var code := __come()
 	for month in 2:
-		assert_true(s.companies[FOOT].lasts())
+		assert_true(s.army.companies[FOOT].lasts())
 		for i in Calendar.DAYS_PER_TICK:
 			ArmyPay.step_day(data, s)
 		s.metrics["treasury"] = -1000000.0
@@ -160,7 +160,7 @@ func test_the_captain_names_the_day_it_goes() -> void:
 			assert_eq((warning.facts[0] as Missive.Said).text["params"]["date"], Calendar.date(s.tick), "the end of the month that has begun")
 	assert_eq(s.regiments[code].house_service.owed_months, 2)
 	Companies.step_day(data, s)
-	assert_eq(s.companies[FOOT].left_why, CompanyService.UNPAID, "gone the morning after it")
+	assert_eq(s.army.companies[FOOT].left_why, CompanyService.UNPAID, "gone the morning after it")
 
 
 func test_paid_in_time_it_stays() -> void:
@@ -168,7 +168,7 @@ func test_paid_in_time_it_stays() -> void:
 	__month(0.0)
 	__month(100000.0)
 	Companies.step_day(data, s)
-	assert_true(s.companies[FOOT].lasts())
+	assert_true(s.army.companies[FOOT].lasts())
 	assert_does_not_have(__letters(), "letter.title.company_left")
 
 
@@ -226,7 +226,7 @@ func test_a_company_wiped_out_frees_the_place() -> void:
 	var dead: Array[MenMove.OfUnit] = [MenMove.OfUnit.new(code, "fit", "dead", data.companies[FOOT].men)]
 	assert_true(MilitaryRoster.transfer_units(data, s, "test:dead", dead, "test").is_ok())
 	Companies.step_day(data, s)
-	assert_eq(s.companies[FOOT].left_why, CompanyService.LOST)
+	assert_eq(s.army.companies[FOOT].left_why, CompanyService.LOST)
 	assert_eq(Companies.serving(s), "")
 
 
@@ -247,10 +247,7 @@ func test_it_takes_no_recruits_and_is_nobodys_levy() -> void:
 
 func test_a_save_keeps_it() -> void:
 	var code := __come()
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
-	assert_eq(back.companies[FOOT].to_dict(), s.companies[FOOT].to_dict())
+	var back := SuiteData.reloaded(s)
+	assert_eq(back.army.companies[FOOT].to_dict(), s.army.companies[FOOT].to_dict())
 	assert_eq(back.army_roster[code].company, FOOT)
 	assert_eq(JSON.stringify(back.to_dict()), JSON.stringify(s.to_dict()))
-	var old := s.to_dict()
-	old.erase("companies")
-	assert_true(GameState.from_dict(old).companies.is_empty(), "a save from before there were any")

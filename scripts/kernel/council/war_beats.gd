@@ -20,9 +20,8 @@ extends RefCounted
 ## enough of its men in it, EnemyAnswer.beaten_by),
 ## `field_held_by` (who led the crown's units that kept such a field: the ids of
 ## their commanders),
-## `came_on_day` (the first day it fought, besieged or raided),
-## `beat_day` (the day its beat was scheduled; the invasion's first is on the
-## first host that crossed), `after_day` (there too, the day of AFTER_BRANCH).
+## `came_on_day` (the first day it fought, besieged or raided).
+## The days on which the beats themselves were laid are the story's own: EventState.war_told.
 
 const FORAY_BRANCH := "war_br_foray"
 const SPEARS_BRANCH := "war_br_spears"
@@ -41,9 +40,9 @@ static func settle_day(repo: DataRepository, state: GameState) -> void:
 	__note_what_they_did(state, heard.over)
 	__note_lost_fields(repo, state, heard)
 	for h: String in HostMind.hosts_in(repo, state, RaidHost.ROLE_RAIDER):
-		if state.ai_hosts[h].beat_day >= 0 or not gone(repo, state, h):
+		if state.event_state.told_of(h) >= 0 or not gone(repo, state, h):
 			continue
-		HostMind.edit_of(state, h).schedule_beat(state.absolute_day())
+		EventState.edit_of(state).tell_of(h, state.absolute_day())
 		EventEffects.apply("branch:" + FORAY_BRANCH, state, repo)
 	__settle_invasion(repo, state)
 
@@ -60,18 +59,18 @@ static func __settle_invasion(repo: DataRepository, state: GameState) -> void:
 	if crossed.is_empty():
 		return
 	var today := state.absolute_day()
-	var first := HostMind.edit_of(state, crossed[0])
-	if first.beat_day < 0:
-		first.schedule_beat(today)
+	var first := crossed[0]
+	var told := state.event_state.told_of(first)
+	if told < 0:
+		EventState.edit_of(state).tell_of(first, today)
 		EventEffects.apply("branch:" + SPEARS_BRANCH, state, repo)
 		return
 	# the council hears that they have come before it hears how it ended
-	var told := first.beat_day
-	if first.after_day >= 0 or Calendar.absolute_day(state.tick, 1) <= told:
+	if state.event_state.told_the_end_of(first) >= 0 or Calendar.absolute_day(state.tick, 1) <= told:
 		return
 	if today >= told + int(repo.bal("war_aftermath_days")) \
 			or crossed.all(func(h: String) -> bool: return gone(repo, state, h)):
-		first.schedule_aftermath(today)
+		EventState.edit_of(state).tell_the_end_of(first, today)
 		EventEffects.apply("branch:" + AFTER_BRANCH, state, repo)
 
 
@@ -158,7 +157,6 @@ static func gone(repo: DataRepository, state: GameState, host: String) -> bool:
 		return false
 	var player := repo.resolve_realm("player_realm")
 	for c: String in live:
-		if Battle.of(state, c) != null or MapOwnership.owner_of(repo, state,
-				ArmyTerrain.province_of(repo, state, Units.row(repo, c, state))) == player:
+		if Battle.of(state, c) != null or state.land.realm_of(ArmyTerrain.province_of(repo, state, Units.row(repo, c, state))) == player:
 			return false
 	return true

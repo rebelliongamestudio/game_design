@@ -55,7 +55,7 @@ func test_columns_still_on_the_road_do_not_create_a_siege_or_blockade() -> void:
 
 func test_established_deployment_survives_json_and_later_arrivals() -> void:
 	EnemyAi.step_day(repo, s)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_table(back.ai_hosts), StateRecord.save_table(s.ai_hosts))
 	var before := StateRecord.save_table(back.ai_hosts)
 	EnemyHostMarch.ensure_deployments(repo, back)
@@ -370,7 +370,7 @@ func test_substep_arrivals_and_retired_walk_survive_json_before_reinforcement() 
 			assert_eq(tx.march_entries[first].day_walked_m, 1000)
 		if index == 4:
 			deployment = s.ai_hosts[host].deployment.to_dict()
-			s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+			s = SuiteData.reloaded(s)
 			tx = s.day_resolution
 		if index >= 4:
 			assert_eq(s.ai_hosts[host].deployment.to_dict(), deployment, "reinforcement preserves original completion")

@@ -37,7 +37,7 @@ func _people(code: String) -> int:
 ## The realm's provinces, sorted.
 func _codes() -> Array:
 	var out: Array = []
-	for code: String in MapOwnership.provinces_of(repo, s, realm):
+	for code: String in s.land.provinces_of(realm):
 		out.append(code)
 	out.sort()
 	return out
@@ -278,7 +278,7 @@ func test_a_stale_courier_pays_nothing() -> void:
 		"3 → 5 here: two points")
 	unrest = _m("unrest")
 	var lines := _lines().size()
-	assert_eq(String(LawDecrees.deliver(repo, s, first)["type"]), "stale")
+	assert_eq(LawDecrees.deliver(repo, s, first).what, "stale")
 	assert_eq(_m("unrest"), unrest, "the older decree pays nothing")
 	assert_eq(_lines().size(), lines, "and writes no line")
 	# a lost province pays nothing
@@ -294,7 +294,7 @@ func test_a_stale_courier_pays_nothing() -> void:
 	assert_true(MapOwnership.set_owner(repo, s, lost, foe, "test: the province falls"))
 	unrest = _m("unrest")
 	var content := _m("peasant_contentment")
-	assert_eq(String(LawDecrees.deliver(repo, s, to_lost)["type"]), "lost")
+	assert_eq(LawDecrees.deliver(repo, s, to_lost).what, "lost")
 	assert_eq(_m("unrest"), unrest, "a lost province pays nothing")
 	assert_eq(_m("peasant_contentment"), content)
 
@@ -335,7 +335,7 @@ func test_a_month_of_law_effects_survives_a_save() -> void:
 	assert_eq(s.recent_outcomes[0].action_code, LawEffects.OUTCOME)
 	var path := RunDir.dir("law_once_effects").path_join("save.json")
 	assert_true(SaveLoad.save_game(s, path))
-	var loaded := SaveLoad.load_game(path)
+	var loaded := SuiteData.load_file(repo, path)
 	assert_not_null(loaded)
 	assert_eq(StateRecord.save_list(loaded.recent_outcomes), StateRecord.save_list(s.recent_outcomes), "the outcome and its lines come back as they were")
 	assert_eq(loaded.metrics["treasury"], s.metrics["treasury"])

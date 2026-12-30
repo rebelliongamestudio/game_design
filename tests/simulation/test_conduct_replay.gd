@@ -22,7 +22,7 @@ func before_each() -> void:
 	b = String(two[1])
 	home = H.home_province(repo, state)
 	foreign = H.foreign_province(repo, state)
-	H.set_stance(repo, state, MapOwnership.owner_of(repo, state, foreign), "Enemy")
+	H.set_stance(repo, state, state.land.realm_of(foreign), "Enemy")
 	state.tick = 5
 	for t in range(0, 12):
 		state.tick = t
@@ -30,9 +30,10 @@ func before_each() -> void:
 			break
 	state.day = 1
 	state.forage_stripped.clear()
-	state.conduct_marks.clear()
+	state.army.conduct_marks.clear()
+	state.men_marks.clear()
 	state.hazards.clear()
-	state.grievance.clear()
+	state.army.grievance.clear()
 	state.metrics["legitimacy"] = 50.0
 	for c: String in state.regiments:
 		var e := Regiment.edit_of(state, c)
@@ -43,9 +44,9 @@ func before_each() -> void:
 
 ## Stand `c` in the first manor cell of `province`.
 func _place(c: String, province: String) -> void:
-	var cells: Array = MapManors.manors_of_province(repo, province, state)
+	var cells: Array = state.land.manors_of(province)
 	assert_false(cells.is_empty())
-	var at := MapTerrain.cell_center(repo, repo.cells[int(cells[0])])
+	var at := MapCoords.cell_center(repo, repo.cells[int(cells[0])])
 	var m := MapCoords.pack_to_metres(repo, at)
 	Regiment.edit_of(state, c).x_m = m.x
 	Regiment.edit_of(state, c).y_m = m.y
@@ -86,8 +87,8 @@ func test_twenty_four_months_twice_identical() -> void:
 				Regiment.edit_of(state, a).supplies = 0
 			for d in Calendar.DAYS_PER_TICK:
 				Play.day(engine, state, true)
-			run_log.append(JSON.stringify([StateRecord.save_table(state.regiments), StateRecord.save_table(state.military_cohorts), state.forage_stripped, state.grievance, state.conduct_marks]))
-			busy = busy or not state.forage_stripped.is_empty() or not state.conduct_marks.is_empty() \
+			run_log.append(JSON.stringify([StateRecord.save_table(state.regiments), StateRecord.save_table(state.military_cohorts), state.forage_stripped, state.army.grievance, state.army.conduct_marks, state.men_marks]))
+			busy = busy or not state.forage_stripped.is_empty() or not state.army.conduct_marks.is_empty() \
 				or (state.regiments.has(a) and state.regiments[a].provisions.forage_days > 0)
 		assert_eq([state.tick, state.day], [from + MONTHS, 1], "a question nobody answers stops the reign, and then nothing is compared")
 		runs.append(run_log)

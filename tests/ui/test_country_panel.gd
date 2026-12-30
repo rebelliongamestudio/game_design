@@ -63,7 +63,7 @@ func test_a_country_returned_to_reads_as_a_new_card_would() -> void:
 		assert_eq(__words_of(panel), __words_of(fresh), code)
 	var before := __words_of(panel)
 	panel.show_country("")
-	session.fixture(func(st: GameState) -> void: st.grievance[codes[1]] = 7)
+	session.fixture(func(st: GameState) -> void: st.army.grievance[codes[1]] = 7)
 	panel.show_country(codes[1])
 	assert_ne(__words_of(panel), before, "the grievance stored meanwhile is on the card")
 

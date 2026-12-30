@@ -368,7 +368,7 @@ func test_capture_pays_the_cost_of_the_loss() -> void:
 	assert_eq(s.town_losses[0].town, town)
 	assert_eq(_scheduled(s, DefeatSystem.EVENT_ID).size(), 1, "the beat waits for the next roll")
 	# the battle letter gives the cost a line, with the event's own figure
-	var letter := MissiveWriter.battle_report(repo, s, [], SiegeSystem.news(ev))
+	var letter := MissiveWriter.battle_report(repo, s, [], LettersOfTheDay.told_in(repo, ev, LettersOfTheDay.Teller.BATTLE))
 	var text := "\n".join(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of_the_tables(repo), f.told())))
 	assert_false(text.contains("[missing template"), text)
 	assert_true(text.contains("1500"), "the gold lost is told: " + text)
@@ -443,7 +443,7 @@ func test_campaign_continues_after_losing_a_town() -> void:
 	assert_gt(s.tick, tick0, "the month turned")
 	assert_true(fired.has(DefeatSystem.EVENT_ID), "the beat was played at the month's roll: %s" % [fired])
 	# the save holds, the loss with it
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_list(back.town_losses), StateRecord.save_list(s.town_losses), "the loss survives the save")
 	assert_eq(back.absolute_day(), s.absolute_day())
 	_day(engine, back)

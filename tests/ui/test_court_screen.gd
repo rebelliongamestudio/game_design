@@ -118,7 +118,7 @@ func test_the_country_card_follows_conquest() -> void:
 	var before: Array[String] = []
 	for child in panel.rows().get_children():
 		before.append(child.text)
-	var held := MapOwnership.provinces_of(session.kernel.data, session.kernel.state, mine)
+	var held := session.kernel.state.land.provinces_of(mine)
 	session.fixture(func(st: GameState) -> void: MapOwnership.set_owner(session.kernel.data, st, held[0],
 		session.kernel.data.resolve_realm("raider_realm"), "test"))
 	# No leave/re-enter: the card must notice the conquest on its own.
@@ -155,7 +155,7 @@ func test_selecting_a_province_shows_its_card_in_the_detail_column() -> void:
 	await wait_process_frames(2)
 	# What the map sends for a click on a province (see above).
 	var map := screen.map3d_view()
-	var mine := MapOwnership.provinces_of(session.kernel.data, session.kernel.state, session.kernel.data.resolve_realm("player_realm"))[0]
+	var mine := session.kernel.state.land.provinces_of(session.kernel.data.resolve_realm("player_realm"))[0]
 	map.object_selected.emit(MapTarget.province(mine))
 	await wait_process_frames(1)
 	var panel := screen.detail_panel()

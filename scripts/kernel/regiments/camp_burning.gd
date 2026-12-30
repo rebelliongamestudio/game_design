@@ -151,7 +151,7 @@ static func __say_the_town(card: FactCard, repo: DataRepository, state: GameStat
 	var realm := repo.resolve_realm("raider_realm")
 	var best := ""
 	for town: String in repo.burgs:
-		if TownLand.realm_of(repo, state, town) == realm and (best == "" \
+		if state.land.realm_of_town(town) == realm and (best == "" \
 				or MapCoords.dist2(MapManors.town_point_m(repo, town), camp) < MapCoords.dist2(MapManors.town_point_m(repo, best), camp)):
 			best = town
 	if best != "":

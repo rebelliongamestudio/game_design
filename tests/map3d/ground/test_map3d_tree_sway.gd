@@ -62,14 +62,14 @@ func __repo_with_close(m: float) -> DataRepository:
 
 
 func test_the_tier_and_the_distance_decide_the_edge() -> void:
-	var repo := __repo_with_close(1000.0)
+	__repo_with_close(1000.0)
 	var close: float = LookTables.number("map3d_close_effects_m")
 	for tier: String in ["high", "ultra"]:
 		var row := Map3DQuality.row(tier)
-		assert_true(Map3DLayerTrees.smooth_edge(repo, row, 200.0), tier + " near: smoothed through MSAA")
-		assert_false(Map3DLayerTrees.smooth_edge(repo, row, close + 1.0), tier + " far: no MSAA, the hard cut")
+		assert_true(Map3DLayerTrees.smooth_edge(row, 200.0), tier + " near: smoothed through MSAA")
+		assert_false(Map3DLayerTrees.smooth_edge(row, close + 1.0), tier + " far: no MSAA, the hard cut")
 	for tier: String in ["low", "medium"]:
-		assert_false(Map3DLayerTrees.smooth_edge(repo, Map3DQuality.row(tier), 200.0), tier + ": the hard cut")
+		assert_false(Map3DLayerTrees.smooth_edge(Map3DQuality.row(tier), 200.0), tier + ": the hard cut")
 
 
 func test_the_cards_wear_the_shader_their_edge_wants() -> void:

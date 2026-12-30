@@ -29,7 +29,7 @@ const WHOLE_POOLS := ["treasury", "grain"]
 ## weights a one-shot is apportioned by. {} when the realm holds none.
 static func people_weights(repo: DataRepository, state: GameState) -> Dictionary:
 	var out := {}
-	for code: String in MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm")):
+	for code: String in state.land.provinces_of(repo.resolve_realm("player_realm")):
 		out[code] = RealmEconomy.people_of(repo, state, code)
 	return out
 

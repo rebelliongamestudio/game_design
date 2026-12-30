@@ -344,7 +344,7 @@ func test_the_save_keeps_who_leads() -> void:
 	__weary()
 	FactionSystem.found(data, s, DUKES, "grumbling", 60, [])
 	var save: Dictionary = JSON.parse_string(JSON.stringify(s.to_dict(), "", false))
-	var back := GameState.from_dict(save)
+	var back := SuiteData.load_save(data, save)
 	assert_eq(FactionSystem.leader_of(data, back, WEARY), STEWARD)
 	assert_eq(back.fingerprints()["factions"], s.fingerprints()["factions"])
 	save["factions"][DUKES].erase("leader")

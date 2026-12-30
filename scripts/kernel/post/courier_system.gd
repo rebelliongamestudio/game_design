@@ -225,14 +225,14 @@ static func aim_anew(repo: DataRepository, state: GameState, c: Courier) -> void
 ## one now running (days 0), in id order, past `after` (the last id already
 ## said) — said when the clock runs that day, so the leaving and a one-day
 ## delivery are never the same moment. Nothing is written.
-static func setting_out(repo: DataRepository, state: GameState, after: int) -> Array:
-	var out: Array = []
+static func setting_out(repo: DataRepository, state: GameState, after: int) -> Array[CourierRide]:
+	var out: Array[CourierRide] = []
 	for c in in_order(state):
 		if c.id <= after or c.days > 0:
 			continue
-		var e := spy_placed(repo, state, c, event_of("set_out", c))
-		e["capital"] = 1 if _at_capital(repo, c) else 0
-		out.append(e)
+		var ride := spy_placed(repo, state, c, event_of(CourierRide.SET_OUT, c))
+		ride.from_capital = _at_capital(repo, c)
+		out.append(ride)
 	return out
 
 
@@ -263,7 +263,7 @@ static func day_pace(repo: DataRepository, state: GameState, c: Courier, today: 
 ## One day's ride along `c`'s road, which it writes: his spot, his road, day_m.
 ## He rides day_pace, not his whole day_budget. Returns the pace left unridden
 ## (0 but for rounding: on his last day the pace is exactly what was left).
-static func advance(repo: DataRepository, state: GameState, c: Courier, today: int, events: Array) -> int:
+static func advance(repo: DataRepository, state: GameState, c: Courier, today: int, events: Array[CourierRide]) -> int:
 	var budget := day_pace(repo, state, c, today)
 	var here := c.at()
 	var start := here
@@ -316,22 +316,22 @@ static func reaim(repo: DataRepository, state: GameState, c: Courier) -> void:
 
 
 static func _note_slow(repo: DataRepository, state: GameState, c: Courier, weather: String,
-		today: int, events: Array) -> void:
+		today: int, events: Array[CourierRide]) -> void:
 	if Weather.speed_permille(repo, weather) >= int(repo.bal("courier_slow_news_permille")):
 		return
 	var spell := Weather.spell_of(repo, today)
 	if c.slow_spell == spell:
 		return
 	c.slow_spell = spell
-	events.append(spy_placed(repo, state, c, event_of("slow", c, weather)))
+	events.append(spy_placed(repo, state, c, event_of(CourierRide.SLOW, c, weather)))
 
 
 ## A spy rides for no regiment: his event names the place he was sent to,
 ## so the news bar can say where.
-static func spy_placed(repo: DataRepository, state: GameState, c: Courier, e: Dictionary) -> Dictionary:
-	if c.is_spy():
-		e["place"] = MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, c.aim()))
-	return e
+static func spy_placed(repo: DataRepository, state: GameState, c: Courier, ride: CourierRide) -> CourierRide:
+	if ride is CourierRide.Spy:
+		(ride as CourierRide.Spy).place = MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, c.aim()))
+	return ride
 
 
 ## Whether he stands on the capital's own spot — where dispatch puts him when
@@ -341,20 +341,43 @@ static func _at_capital(repo: DataRepository, c: Courier) -> bool:
 	return capital != null and MapCoords.pack_to_metres(repo, capital.at) == c.at()
 
 
-static func event_of(type: String, c: Courier, weather: String = "") -> Dictionary:
-	var e := {"type": type, "courier": c.id, "regiment": c.target, "weather": weather, "town": c.to_town()}
+## The turn `what` (CourierRide) of the errand of `c`.
+static func event_of(what: String, c: Courier, weather: String = "") -> CourierRide:
+	var ride := __ride_for(c)
+	ride.what = what
+	ride.courier = c.id
+	ride.regiment = c.target
+	ride.weather = weather
+	return ride
+
+
+## A new one of the class of what `c` rides for.
+static func __ride_for(c: Courier) -> CourierRide:
 	var decree := c.first() as CourierOrder.Decree
 	if decree != null:
-		e["law"] = decree.law
-		e["value"] = decree.value
-		e["decree_id"] = decree.decree_id
+		var law := CourierRide.Decree.new()
+		law.law = decree.law
+		law.decree_id = decree.decree_id
+		return law
 	if c.wastes() != "":
-		e["waste"] = c.wastes()
+		var waste := CourierRide.Waste.new()
+		waste.province = c.wastes()
+		return waste
 	if c.house_bound():
-		e["house"] = (c.first() as CourierOrder.Summons).house
+		var summons := CourierRide.Summons.new()
+		summons.house = (c.first() as CourierOrder.Summons).house
+		return summons
 	if not Msg.is_blank(c.report_place()):
-		e["battle_place"] = c.report_place()
-	return e
+		var report := CourierRide.Report.new()
+		report.battle_place = c.report_place()
+		return report
+	if c.is_spy():
+		return CourierRide.Spy.new()
+	if c.is_letter() or c.is_king_report():
+		return CourierRide.new()
+	var orders := CourierRide.Orders.new()
+	orders.town = c.to_town()
+	return orders
 
 
 ## The newest courier riding for a regiment with a MARCH or a HALT among his

@@ -75,7 +75,7 @@ func test_saved_deployments_add_no_combat_factor_and_round_trip() -> void:
 			return String(factor.source).begins_with("formation:")), "no formation factor")
 	assert_eq(BattleRounds.unit_strength(f.repo, f.state, f.a, Callable(), false), plain,
 		"an old saved line and its disorder change nothing")
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var restored := SuiteData.reloaded(f.state)
 	assert_eq(Rows.of(restored.battles[0].conduct.unit_formations), Rows.of(f.battle.conduct.unit_formations), "old records load unchanged")
 	BattleSystem.finish_day(f.repo, f.state)
 	assert_eq(f.battle.att.formation.current, "wedge", "nothing advances a retired deployment")

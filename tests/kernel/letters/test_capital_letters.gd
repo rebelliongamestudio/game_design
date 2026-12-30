@@ -45,13 +45,18 @@ func __besiege(of: String) -> Array:
 	return HostSieges.settle_day(repo, s, [])
 
 
+## The capital's letter of a day whose sieges brought `events`.
+func __write(events: Array[WarNews]) -> void:
+	CapitalLetters.route(repo, s, LettersOfTheDay.told_in(repo, events, LettersOfTheDay.Teller.CAPITAL))
+
+
 func __letters() -> Array:
 	return s.missives.filter(func(m: Missive) -> bool: return m.kind == CapitalLetters.KIND)
 
 
 func __rebels_besiege() -> Missive:
 	__rebels_rise()
-	CapitalLetters.route(repo, s, __besiege(s.revolt.host))
+	__write(__besiege(s.revolt.host))
 	assert_eq(__letters().size(), 1)
 	return __letters()[0] if not __letters().is_empty() else null
 
@@ -69,7 +74,7 @@ func test_the_rebels_siege_of_the_capital_opens_a_letter_of_its_own() -> void:
 
 
 func test_a_foreign_host_makes_the_same_letter_without_the_war_to_win() -> void:
-	CapitalLetters.route(repo, s, __besiege(Play.host(repo, RaidHost.ROLE_MAIN)))
+	__write(__besiege(Play.host(repo, RaidHost.ROLE_MAIN)))
 	assert_eq(__letters().size(), 1)
 	assert_eq(__lines(__letters()[0]), ["letter.battle.siege_sat_down", "letter.capital.may_fall", "letter.capital.help_none"])
 	assert_true(MissiveBoard.opens_itself(__letters()[0]))
@@ -80,8 +85,8 @@ func test_another_town_and_the_days_after_make_none() -> void:
 	for e: WarNews in events:
 		if e is SiegeNews:
 			(e as SiegeNews).town = away
-	CapitalLetters.route(repo, s, events)
-	CapitalLetters.route(repo, s, HostSieges.settle_day(repo, s, []))
+	__write(events)
+	__write(HostSieges.settle_day(repo, s, []))
 	assert_eq(__letters(), [])
 
 
@@ -94,7 +99,7 @@ func test_it_knows_of_a_regiment_on_its_way() -> void:
 	unit.dest_x_m = Play.town_m(repo, capital).x
 	unit.dest_y_m = Play.town_m(repo, capital).y
 	unit.tie.disengaging = 0   # it has come away from the rebels it stood among
-	CapitalLetters.route(repo, s, events)
+	__write(events)
 	assert_has(__lines(__letters()[0]), "letter.capital.help_coming")
 
 
@@ -104,7 +109,7 @@ func test_a_regiment_that_only_stands_near_is_help_and_can_still_be_called_in() 
 	var code: String = Play.land_regiments(repo).filter(func(c: String) -> bool: return c != guard and HouseMen.is_kings(repo, s, c))[0]
 	Play.place(repo, s, code, Play.town_m(repo, capital) + Vector2i(8000, 0), ArmySystem.ORDER_STANDBY)
 	Regiment.edit_of(s, code).tie.disengaging = 0
-	CapitalLetters.route(repo, s, events)
+	__write(events)
 	assert_has(__lines(__letters()[0]), "letter.capital.help_coming")
 	assert_eq(MissiveBoard.orders_of(repo, s, __letters()[0])[0].request.params["regiment"], code)
 
@@ -114,7 +119,7 @@ func test_a_law_on_yielding_changes_nothing_where_the_player_answers() -> void:
 	var events := __besiege(s.revolt.host)
 	for code: String in ArmyGround.defenders_of(repo, s, capital):
 		s.law_in_force["unit:" + code] = LawsHeld.new({"own_surrender": LawVersion.new("forbid", 1)})
-	CapitalLetters.route(repo, s, events)
+	__write(events)
 	assert_eq(__lines(__letters()[0]).slice(1, 3), ["letter.capital.may_fall", "letter.capital.help_none"])
 
 

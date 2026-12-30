@@ -141,7 +141,7 @@ func test_the_ending_says_which_line_decided_it() -> void:
 	__give()
 	__realm({"grain": 37200.0, "unrest": 31.0})
 	EventEffects.apply("branch:c0_br_ending", s, data)
-	s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	s = SuiteData.reloaded(s)
 	s.tick += 1
 	var ending := EventSystem.new(data).roll(s)
 	assert_eq(ending.event_id, "c0_16")
@@ -171,7 +171,7 @@ func test_a_king_who_waits_past_the_reckoning_is_held_to_its_month() -> void:
 	__realm({"grain": 90000.0, "unrest": 80.0})
 	s.tick += 3
 	Bond.open_month(data, s)
-	s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	s = SuiteData.reloaded(s)
 	assert_eq(s.event_state.reckoning.tick, int(data.bal("bond_month")))
 	assert_string_contains(__page()["grain"], "2,400 short")
 	EventEffects.apply("branch:c0_br_ending", s, data)

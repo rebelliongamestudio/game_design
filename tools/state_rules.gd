@@ -78,7 +78,7 @@ static func __cohorts(repo: DataRepository, state: GameState, out: Array[String]
 
 static func __rosters(repo: DataRepository, state: GameState, out: Array[String]) -> void:
 	var assembling := {}
-	for project in state.recruitment_projects:
+	for project in state.army.recruitment_projects:
 		if project.is_open():
 			for code in project.units():
 				assembling[code] = true
@@ -137,6 +137,7 @@ static func __population(repo: DataRepository, state: GameState, out: Array[Stri
 	for line in state.world_log:
 		told[line.about] = float(told.get(line.about, 0.0)) + line.delta
 	var none := GameState.new()
+	none.land.lay(LandMap.of(repo))
 	for path: String in state.world:
 		var row := WorldField.schema_for(repo, path)
 		if not state.world[path] is String:
@@ -201,7 +202,7 @@ static func __orders(_repo: DataRepository, state: GameState, out: Array[String]
 		var tasks: UnitTasks = state.unit_tasks[unit]
 		__want(out, tasks.current_id == "" or tasks.current() != null, "%s has the unknown task %s" % [unit, tasks.current_id])
 		__want(out, state.army_roster.has(unit) or __is_militia(unit), "a task of %s, which is no unit" % unit)   # the receipts outlive a militia
-	for task in state.army_tasks:
+	for task in state.army.army_tasks:
 		for unit in task.units:
 			__want(out, state.army_roster.has(unit), "task %s is of %s, which is no unit" % [task.id, unit])
 
@@ -237,7 +238,7 @@ static func __factions(repo: DataRepository, state: GameState, out: Array[String
 ## in arms, its regiments are foes of its host or a militia of its towns, and the rebels are not at court.
 static func __revolt(repo: DataRepository, state: GameState, out: Array[String]) -> void:
 	var realm := repo.resolve_realm("rebel_realm")
-	var land := repo.provinces.keys().filter(func(p: String) -> bool: return MapOwnership.owner_of(repo, state, p) == realm)
+	var land := repo.provinces.keys().filter(func(p: String) -> bool: return state.land.realm_of(p) == realm)
 	var units := state.army_roster.keys().filter(func(c: String) -> bool: return (state.army_roster[c] as Unit).kingdom_code == realm)
 	var revolt := state.revolt
 	if revolt == null:
@@ -258,7 +259,7 @@ static func __revolt(repo: DataRepository, state: GameState, out: Array[String])
 
 static func __groups(repo: DataRepository, state: GameState, out: Array[String]) -> void:
 	var member_of := {}
-	for group in state.army_groups:
+	for group in state.army.army_groups:
 		var id := group.id
 		var members := group.members
 		__want(out, members.size() >= int(repo.bal("army_group_min_members")), "army %s has %d members" % [id, members.size()])
@@ -272,8 +273,8 @@ static func __supplies(repo: DataRepository, state: GameState, out: Array[String
 		for pool: String in TownStock.POOLS:
 			var units := state.town_stock[town].held(pool)
 			__want(out, units >= 0, "%s has %d units of the %s's" % [town, units, pool])
-	for code: String in state.supply_lines:
-		var line: SupplyLine = state.supply_lines[code]
+	for code: String in state.march.supply_lines:
+		var line: SupplyLine = state.march.supply_lines[code]
 		__want(out, state.regiments.has(code), "a supply line to %s, no regiment of the crown's" % code)
 		__want(out, repo.burgs.has(line.town), "a supply line from %s" % line.town)
 
@@ -292,9 +293,8 @@ static func __sieges(repo: DataRepository, state: GameState, out: Array[String])
 		__want(out, repo.burgs.has(siege.town) and not besieged.has(siege.town), "sieges %s and %s are of %s" % [besieged.get(siege.town, "(none)"), id, siege.town])
 		besieged[siege.town] = id
 		for host: String in siege.hosts:
-			var mind := HostMind.of(state, host)
-			var in_siege := mind.siege_id if mind != null else ""
-			__want(out, in_siege == id, "siege %s has the host %s, which is in '%s'" % [id, host, in_siege])
+			__want(out, state.ai_hosts.has(host) and Siege.of_host(state, host) == siege,
+				"siege %s has the host %s, which is no more or in another" % [id, host])
 		for code: String in siege.units:
 			__want(out, state.regiments.has(code), "siege %s has %s, no regiment of the crown's" % [id, code])
 		__want(out, siege.integrity >= 0 and siege.integrity <= 1000, "siege %s has integrity %d" % [id, siege.integrity])
@@ -326,8 +326,8 @@ static func __houses(_repo: DataRepository, state: GameState, out: Array[String]
 	for family: String in state.houses:
 		var book := state.houses[family]
 		__want(out, book.purse >= 0 and book.unpaid >= 0, "house %s has %d gold and %d unpaid" % [family, book.purse, book.unpaid])
-	for code: String in state.unit_prize_gold:
-		__want(out, int(state.unit_prize_gold[code]) >= 0, "%s has %s prize gold" % [code, state.unit_prize_gold[code]])
+	for code: String in state.army.unit_prize_gold:
+		__want(out, int(state.army.unit_prize_gold[code]) >= 0, "%s has %s prize gold" % [code, state.army.unit_prize_gold[code]])
 
 
 static func __loans(repo: DataRepository, state: GameState, out: Array[String]) -> void:
@@ -344,7 +344,7 @@ static func __loans(repo: DataRepository, state: GameState, out: Array[String]) 
 
 
 static func __manors(repo: DataRepository, state: GameState, out: Array[String]) -> void:
-	for table: Dictionary in [state.manor_owner, state.manor_buildings, state.manor_focus, state.workshop_rate, state.idle_buildings, state.manor_province]:
+	for table: Dictionary in [state.manor_owner, state.manor_buildings, state.manor_focus, state.workshop_rate, state.idle_buildings]:
 		for cell: String in table:
 			__want(out, MapManors.is_manor(repo, int(cell)), "%s is no manor" % cell)
 	for work in state.manor_works:

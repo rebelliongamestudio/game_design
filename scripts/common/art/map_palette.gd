@@ -26,7 +26,7 @@ static var _color_cache: Dictionary = {}
 ## from the family name, so every house has a fixed colour with nothing
 ## authored, at the saturation and value balance.csv sets. The crown does
 ## not come through here — it wears its realm's colour.
-static func house_color(data: DataRepository, family: String) -> Color:
+static func house_color(family: String) -> Color:
 	var hue := float(absi(family.hash()) % 360) / 360.0
 	return Color.from_hsv(hue, LookTables.number("map_manor_house_sat"), LookTables.number("map_manor_house_val"))
 

@@ -23,12 +23,17 @@ static func __subjects() -> Dictionary[String, SubjectData]:
 	return out
 
 
+## Where it stands in the order of the subjects, by the folder of its class.
+static func __place_of(subject: SubjectData) -> int:
+	return Subjects.place_of((subject.get_script() as Script).resource_path)
+
+
 func test_the_state_lists_every_subject_it_holds() -> void:
 	var there := __subjects()
 	assert_gt(there.size(), 0)
 	assert_eq(GameState.new().subjects().size(), there.size(), "GameState.subjects() names each")
 	for name in there:
-		assert_true(name in Subjects.SUBJECTS, "the field %s has the name of its subject's folder" % name)
+		assert_gte(__place_of(there[name]), 0, "%s stands in its subject's folder" % name)
 
 
 ## Two subjects with a key of the same name, or one with a key of the state's own, would save over each other.
@@ -95,14 +100,24 @@ func test_the_scan_sees_each_way_to_write() -> void:
 		assert_eq(writes_in(line, "sight", fields).size(), 0, line)
 
 
+## What only this subject has, its fields and methods: `march` alone is a part of a regiment too.
+static func __told_apart_by(subject: SubjectData) -> Array[String]:
+	var out: Array[String] = subject.row_keys()
+	var of_all := (SubjectData as Script).get_script_method_list().map(func(m: Dictionary) -> String: return m["name"])
+	for m: Dictionary in (subject.get_script() as Script).get_script_method_list():
+		if not m["name"] in of_all:
+			out.append(m["name"])
+	return out
+
+
 ## The order of the subjects holds for what they keep as for their rules (test_rule_subjects.gd): a rule reads its
 ## own subject's data and that of those before it; what a later one knows its caller hands in.
 func test_no_rule_reads_what_a_later_subject_keeps() -> void:
 	var there := __subjects()
 	for path: String in Subjects.rules():
 		for name in there:
-			if Subjects.place_of(path) < Subjects.SUBJECTS.find(name):
-				assert_null(RegEx.create_from_string("[\\w)]\\.%s\\b" % name).search(SourceCode.of(path)), "%s reads the data of %s" % [path, name])
+			if Subjects.place_of(path) < __place_of(there[name]):
+				assert_null(RegEx.create_from_string("[\\w)]\\.%s\\.(%s)\\b" % [name, "|".join(__told_apart_by(there[name]))]).search(SourceCode.of(path)), "%s reads the data of %s" % [path, name])
 
 
 func test_a_copy_has_its_own_tables_of_the_same_records() -> void:
@@ -368,7 +383,9 @@ func test_a_field_of_no_known_shape_is_told_of() -> void:
 	assert_string_contains(Placed.new().misnamed()[0], "at is a Vector2i, which no save gives back")
 	assert_string_contains(Counted.new().misnamed()[0], "by_day is a table by another key")
 	assert_string_contains(Foreign.new().misnamed()[0], "things is a container of objects that are no records")
-	assert_eq(__subjects().values().map(func(s: SubjectData) -> Array: return s.misnamed()), [[] as Array[String]])
+	var there := __subjects()
+	for name in there:
+		assert_eq(there[name].misnamed(), [] as Array[String], name)
 
 
 ## A record put past the functions that note it.

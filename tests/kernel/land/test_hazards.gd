@@ -49,7 +49,7 @@ func test_a_new_reign_seeds_every_zone_with_its_end() -> void:
 
 func test_the_hazards_survive_the_save() -> void:
 	var state := SuiteData.campaign(repo, 42)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var back := SuiteData.reloaded(state)
 	assert_eq(StateRecord.save_table(back.hazards), StateRecord.save_table(state.hazards))
 	assert_true(back.hazards_seeded)
 
@@ -59,7 +59,7 @@ func test_an_old_save_is_seeded_once_at_its_own_tick() -> void:
 	var d := state.to_dict()
 	d.erase("hazards")
 	d.erase("hazards_seeded")
-	var old := GameState.from_dict(JSON.parse_string(JSON.stringify(d)))
+	var old := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(d)))
 	assert_false(old.hazards_seeded)
 	assert_true(old.hazards.is_empty())
 	old.tick = 7
@@ -106,10 +106,10 @@ func test_known_abroad_only_if_public() -> void:
 	var ids: Array = repo.cells.keys()
 	ids.sort()
 	for c: int in ids:
-		var prov := MapManors.province_of(repo, c, state)
+		var prov := state.land.province_of(c)
 		if prov == "":
 			continue
-		var holder := MapOwnership.owner_of(repo, state, prov)
+		var holder := state.land.realm_of(prov)
 		if holder == mine and home_cell < 0:
 			home_cell = c
 		elif holder != mine and holder != "" and foreign_cell < 0:
@@ -236,7 +236,7 @@ func test_a_toll_from_a_hazard_we_do_not_know_does_not_name_it() -> void:
 	var code := _crown_land_code(state)
 	var cell := _cell_of(state, code)
 	repo.hazard_kinds["Disease"].public = false
-	var prov := MapManors.province_of(repo, cell, state)
+	var prov := state.land.province_of(cell)
 	var other := ""
 	for k: String in repo.kingdoms:
 		if k != repo.resolve_realm("player_realm"):
@@ -262,7 +262,7 @@ func test_the_opening_news_of_many_hazards_ends_in_one_line_for_the_rest() -> vo
 	var there := Hazards.active_ids(state).filter(func(id: String) -> bool:
 		return HazardKind.find(repo, state.hazards[id].kind).opening_rank > 0 \
 			and state.hazards[id].cells.any(func(c: int) -> bool:
-				return MapOwnership.owner_of(repo, state, MapManors.province_of(repo, c, state)) == repo.resolve_realm("player_realm")))
+				return state.land.realm_of(state.land.province_of(c)) == repo.resolve_realm("player_realm")))
 	var news := Hazards.opening_news(repo, state)
 	assert_eq(news.size(), most)
 	assert_eq(String(news[0]["params"]["hazard"]), "Raiders", "the worst first")

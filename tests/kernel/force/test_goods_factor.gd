@@ -130,7 +130,7 @@ func test_the_card_names_the_buildings_that_widen_the_market() -> void:
 
 func test_the_price_as_it_stands_survives_a_save() -> void:
 	__sell(1234)
-	var read := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var read := SuiteData.reloaded(s)
 	assert_eq(read.factor_stock, s.factor_stock)
 	var old := s.to_dict()
 	old.erase("factor_stock")

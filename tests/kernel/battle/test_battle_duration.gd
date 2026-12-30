@@ -350,7 +350,7 @@ func test_withdrawal_has_no_straight_line_fallback_across_water() -> void:
 	Play.place(repo, state, enemy, Vector2i(2000, 1000), ArmySystem.ORDER_STANDBY)
 	var town := ""
 	for candidate: String in repo.burgs:
-		if MapOwnership.owner_of(repo, state, repo.burgs[candidate].province_code) == repo.resolve_realm("player_realm"):
+		if state.land.realm_of(repo.burgs[candidate].province_code) == repo.resolve_realm("player_realm"):
 			town = candidate
 			break
 	assert_ne(town, "")

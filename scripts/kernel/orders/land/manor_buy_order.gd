@@ -67,7 +67,7 @@ func __buy_abroad(cell: int, seller: String, price: float, into: String) -> void
 ## house_sell_keep_dues_months months of its dues.
 func __house_keeps_province(cell: int) -> String:
 	var house := MapManors.owner_of(data, state, cell)
-	var province := MapManors.province_of(data, cell, state)
+	var province := state.land.province_of(cell)
 	if not house in HouseContract.houses(data, state) or MapManors.controller_of(data, state, province) != house:
 		return ""
 	var counts := MapManors.holdings_of_province(data, state, province)

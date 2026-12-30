@@ -88,7 +88,7 @@ func test_describe_for_renders_replies_and_other_speakers() -> void:
 func test_memory_survives_save_round_trip() -> void:
 	AgentMemory.remember(data, state, "char_chancellor", "you",
 		"The granaries are full.", ["char_chancellor"], "council_chamber", 4)
-	var restored := GameState.from_dict(state.to_dict())
+	var restored := SuiteData.reloaded(state)
 	var entries := AgentMemory.exchanges_for(restored, "char_chancellor")
 	assert_eq(entries.size(), 1)
 	assert_eq(entries[0].text, "The granaries are full.")
@@ -97,6 +97,6 @@ func test_memory_survives_save_round_trip() -> void:
 func test_pre_feature_save_loads_with_no_memory() -> void:
 	var d := state.to_dict()
 	d.erase("agent_memory")
-	var restored := GameState.from_dict(d)
+	var restored := SuiteData.load_save(data, d)
 	assert_not_null(restored, "old saves are not refused")
 	assert_eq(restored.agent_memory.size(), 0)

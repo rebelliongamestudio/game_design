@@ -82,7 +82,7 @@ func _share_of(s: GameState, cells: Array, permille: int) -> int:
 
 ## The raider realm's ruling house, which holds what its hosts take.
 func _their_house() -> String:
-	return Province.house_name_of(repo, repo.capital_of(repo.resolve_realm("raider_realm")).province_code)
+	return MapProvince.house_name_of(repo, repo.capital_of(repo.resolve_realm("raider_realm")).province_code)
 
 
 ## The first of the taken manors that makes strategic goods.
@@ -98,8 +98,8 @@ func _a_making_manor(s: GameState) -> int:
 ## (crown, lord and the houses) and what the land foes hold makes is what the realm's manors make.
 func _assert_every_manor_reaches_one_side(s: GameState) -> void:
 	var cells: Array = []
-	for prov: String in MapOwnership.provinces_of(repo, s, repo.resolve_realm("player_realm")):
-		cells.append_array(MapManors.manors_of_province(repo, prov, s))
+	for prov: String in s.land.provinces_of(repo.resolve_realm("player_realm")):
+		cells.append_array(s.land.manors_of(prov))
 	var got := 0
 	var inflow := TownStores.month_inflow(repo, s)
 	for t: String in inflow:
@@ -168,12 +168,12 @@ func test_a_line_from_a_taken_town_is_cancelled_that_day() -> void:
 	var s := _before_the_fall()
 	var line := SupplyLines.new_record(town, 1000, 1)
 	line.state = SupplyLines.FLOWING
-	s.supply_lines[crown_unit] = line
+	s.march.set_line(crown_unit, line)
 	_fall(s)
 	var said := SupplyLines.day_step(repo, s).filter(
-		func(e: Dictionary) -> bool: return String(e["regiment"]) == crown_unit)
-	assert_eq(said.map(func(e: Dictionary) -> String: return String(e["type"])), ["cancelled"])
-	assert_false(s.supply_lines.has(crown_unit))
+		func(e: RegimentNews) -> bool: return e.regiment == crown_unit)
+	assert_eq(said.map(func(e: RegimentNews) -> String: return e.kind), ["cancelled"])
+	assert_false(s.march.supply_lines.has(crown_unit))
 
 
 func test_the_months_goods_of_its_manors_go_to_the_holder() -> void:
@@ -263,7 +263,7 @@ func test_the_crown_is_credited_what_its_towns_take_in() -> void:
 	var own: Array = []
 	var rest: Array = []
 	for cell: int in TownStores.catchment(repo, s):
-		(own if MapManors.crown_controls(repo, s, MapManors.province_of(repo, cell, s)) else rest).append(cell)
+		(own if MapManors.crown_controls(repo, s, s.land.province_of(cell)) else rest).append(cell)
 	assert_eq(p.lord.strategic, _strategic_of(s, own), "the lord's")
 	assert_eq(p.crown.strategic, roundi(repo.bal("crown_share_permille") / 1000.0 * _strategic_of(s, rest)), "the crown's")
 	TickEngine.new(repo)._settle_economy(s, TickReport.new())
@@ -274,7 +274,7 @@ func test_an_occupied_manor_of_the_crowns_own_province_gives_the_lord_nothing() 
 	var s := SuiteData.campaign(repo, 7)
 	var home := MapManors.home_province(repo, s)
 	var cell := -1
-	for one: int in MapManors.manors_of_province(repo, home, s):
+	for one: int in s.land.manors_of(home):
 		if _strategic_of(s, [one]) > 0:
 			cell = one
 			break
@@ -370,6 +370,6 @@ func test_the_save_keeps_the_stores() -> void:
 	_fall(s)
 	assert_false(s.occupations[town].to_dict().has("stores"), "written only when not 0")
 	Occupation.edit_of(s, town).put_stores(1234)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(back.occupations[town].stores, 1234)
 	assert_eq(back.to_dict(), s.to_dict())

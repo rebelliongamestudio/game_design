@@ -355,7 +355,7 @@ func _fall_back_reference(repo: DataRepository, state: GameState, code: String, 
 	var best_m: Variant = null
 	for town: String in repo.burgs:
 		var bu := repo.burgs[town]
-		if MapOwnership.owner_of(repo, state, bu.province_code) != kingdom:
+		if state.land.realm_of(bu.province_code) != kingdom:
 			continue
 		var m := MapCoords.pack_to_metres(repo, bu.at)
 		if MapCoords.within_m(place, m, reach):
@@ -390,7 +390,7 @@ func test_fall_back_takes_the_nearest_reachable_town_without_searching_them_all(
 	for code: String in units:
 		var here := Units.at_m(repo, state, code)
 		var place := here + Vector2i(500, 0)
-		var probe := GameState.from_dict(state.to_dict())
+		var probe := SuiteData.reloaded(state)
 		var before := grid._found.size()
 		var went := BattleRetreat.fall_back(repo, probe, code, Battle.from_dict({"place_x_m": place.x, "place_y_m": place.y}))
 		searched += grid._found.size() - before

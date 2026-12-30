@@ -72,7 +72,7 @@ func test_move_sets_crossing_flag_once_per_crossing() -> void:
 func test_save_round_trip_keeps_development() -> void:
 	DevelopmentSystem.move(repo, s, player, "renaissance", 200, "x")
 	DevelopmentSystem.move(repo, s, _foreign(), "chivalry", 300, "y")
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(back.development, s.development)
 	assert_eq(StateRecord.save_list(back.development_log), StateRecord.save_list(s.development_log))
 
@@ -80,7 +80,7 @@ func test_old_save_without_development_loads_seeded() -> void:
 	var d: Dictionary = JSON.parse_string(JSON.stringify(s.to_dict()))
 	d.erase("development")
 	d.erase("development_log")
-	var back := GameState.from_dict(d)
+	var back := SuiteData.load_save(repo, d)
 	assert_true(back.development.is_empty())
 	DevelopmentSystem.ensure(repo, back)
 	assert_eq(back.development, s.development)

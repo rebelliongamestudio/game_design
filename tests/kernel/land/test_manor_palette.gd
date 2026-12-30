@@ -25,8 +25,8 @@ func _water_cell() -> int:
 
 ## The kingdom holding a cell's province now.
 func _holder(id: int) -> String:
-	var province := MapManors.province_of(session.kernel.data, id, session.kernel.state)
-	return "" if province == "" else MapOwnership.owner_of(session.kernel.data, session.kernel.state, province)
+	var province := session.kernel.state.land.province_of(id)
+	return "" if province == "" else session.kernel.state.land.realm_of(province)
 
 
 func test_water_wears_nothing() -> void:
@@ -44,7 +44,7 @@ func test_a_conquest_recolours_the_manor() -> void:
 			break
 	var before: Color = ManorPalette.colors_of(session.kernel.data, session.kernel.land)[cell]
 	session.fixture(func(st: GameState) -> void: MapOwnership.set_owner(session.kernel.data, st,
-		MapManors.province_of(session.kernel.data, cell, st), raider, "test: a raid"))
+		st.land.province_of(cell), raider, "test: a raid"))
 	assert_eq(_holder(cell), raider)
 	assert_ne(ManorPalette.colors_of(session.kernel.data, session.kernel.land)[cell], before,
 		"the crown's manor under the raiders reads foreign")
@@ -56,5 +56,5 @@ func test_each_land_cell_wears_its_houses_colour_in_its_province() -> void:
 	var colors := ManorPalette.colors_of(repo, session.kernel.land)
 	assert_eq(colors.size(), _land_cells().size())
 	for id: int in _land_cells():
-		assert_eq(colors[id], ManorPalette.house_color(repo, session.kernel.land, MapManors.owner_of(repo, st, id), MapManors.province_of(repo, id, st)))
+		assert_eq(colors[id], ManorPalette.house_color(repo, session.kernel.land, MapManors.owner_of(repo, st, id), st.land.province_of(id)))
 

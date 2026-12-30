@@ -4,7 +4,7 @@ extends RefCounted
 ## with the militia and the garrison it wakes, or made of what an older save kept on the hosts' minds.
 
 ## The record of the town a host in DEPLOYING or SIEGE besieges, opened if the town has none,
-## to be written; the host joins its `hosts` and its mind names it. Null for any other host.
+## to be written; the host joins its `hosts`. Null for any other host.
 ## `levy` false opens it with no militia (an old save's siege, already running: migrate).
 static func ensure_for(repo: DataRepository, state: GameState, host: String, levy := true) -> Siege:
 	var mind := HostMind.of(state, host)
@@ -21,7 +21,6 @@ static func ensure_for(repo: DataRepository, state: GameState, host: String, lev
 		id = open(repo, state, target, SiegeSystem.kingdom_of(repo, state, host), levy)
 	var rec := Siege.edit_of(state, id)
 	rec.add_host(host)
-	HostMind.edit_of(state, host).join_siege(id)
 	return rec
 
 
@@ -78,7 +77,7 @@ static func migrate(repo: DataRepository, state: GameState) -> void:
 			var id := Siege.of_town(state, old_town)
 			if id == "":
 				id = open(repo, state, old_town, SiegeSystem.kingdom_of(repo, state, h), false)
-			HostMind.edit_of(state, h).join_siege(id)
+			Siege.edit_of(state, id).owe_the_end(h)
 			minds += 1
 	if occupied > 0:
 		var moved := MilitaryMigration.Moved.new(state.absolute_day(), Msg.diag("siege_record.occupations_moved"))

@@ -212,7 +212,7 @@ func test_a_house_that_lost_its_land_refuses_with_its_score() -> void:
 	_regard(25)
 	ActionSystem.new(data).execute(ActionRequest.make("HOUSE_SUMMON", {"house": "Harrow"}), s)
 	for province: String in HouseContract.provinces_of(data, s, "Harrow"):
-		for cell: int in MapManors.manors_of_province(data, province, s):
+		for cell: int in s.land.manors_of(province):
 			MapManors.set_owner(data, s, cell, MapManors.crown(s), "a test conquest")
 	_ride()
 	assert_eq(s.houses["Harrow"].summons.answer, "refuse")

@@ -182,6 +182,6 @@ func test_a_reaim_of_a_packing_march_keeps_its_packing() -> void:
 func test_the_snapshot_survives_the_save() -> void:
 	var f := _fixture()
 	BattleTaskSystem.track_day(f.repo, f.state)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var back := SuiteData.reloaded(f.state)
 	var t := BattleTaskSystem.current(back, f.a).track
 	assert_eq([int(t.x_m), int(t.y_m), t.phase], [BASE.x + 5000, BASE.y, "follow"])

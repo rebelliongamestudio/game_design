@@ -25,6 +25,11 @@ static func has_food(repo: DataRepository, state: GameState, id: String) -> bool
 	return stormers.is_empty() or stormers.any(func(code: String) -> bool: return BattleRounds.can_attack(repo, state, code))
 
 
+## Whether the besiegers of record `id` are storming its town now.
+static func is_under_way(repo: DataRepository, state: GameState, id: String) -> bool:
+	return __under_way(repo, state, id) != null
+
+
 ## The battle in which the besiegers of record `id` storm its town, null for none.
 static func __under_way(repo: DataRepository, state: GameState, id: String) -> Battle:
 	var rec: Siege = state.sieges[id]

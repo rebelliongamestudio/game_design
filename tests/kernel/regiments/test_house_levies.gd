@@ -40,7 +40,7 @@ func _harrow_regiment() -> String:
 	return ""
 
 func _give_province(province: String, family: String) -> void:
-	for cell: int in MapManors.manors_of_province(data, province, s):
+	for cell: int in s.land.manors_of(province):
 		MapManors.set_owner(data, s, cell, family, "a test conquest")
 
 func test_the_royal_household_the_train_and_a_fleet_are_the_crowns() -> void:
@@ -146,6 +146,7 @@ func test_a_regiment_the_crown_gives_back_at_home_is_at_home() -> void:
 	assert_eq(HouseMen.house_of(data, s, code), "Harrow")
 	assert_false(s.regiments[code].house_service.service != null)
 	assert_false(HouseMen.is_kings(data, s, code))
+	assert_eq(GroupsNews.gone(s).count(code), 1, "it left the king's service as it went back, and that is told once")
 
 func test_an_enemy_controlling_the_province_leaves_the_regiment_harrows() -> void:
 	var code := _harrow_regiment()
@@ -205,7 +206,7 @@ func test_a_save_keeps_house_service_and_free_days() -> void:
 	Regiment.edit_of(s, code).house_service.service = Regiment.Service.new(9)
 	Regiment.edit_of(s, code).house_service.free_days = 31
 	Regiment.edit_of(s, code).house_service.going_home = true
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_table(back.regiments), StateRecord.save_table(s.regiments))
 	assert_eq(typeof(back.regiments[code].house_service.free_days), TYPE_INT)
 	assert_eq(typeof(back.regiments[code].house_service.service.from_day), TYPE_INT)
@@ -426,7 +427,7 @@ func test_a_regiment_sent_home_carries_no_task_supply_or_carry_order() -> void:
 	var code := String(two[0])
 	var other := String(two[1])
 	var town := HouseLevies.home_town(data, s, code)
-	s.supply_lines[code] = SupplyLines.new_record(town, 1000, 1)
+	s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
 	Regiment.edit_of(s, code).carry_days = 5
 	_task_of_two(code, other, "patrol")
 	var tasks := UnitTasks.new()
@@ -436,7 +437,7 @@ func test_a_regiment_sent_home_carries_no_task_supply_or_carry_order() -> void:
 	tasks.orders["bt1"].status = UnitTask.RECEIVED
 	s.unit_tasks[code] = tasks
 	HouseLevies.send_home(data, s, "Harrow", [code], false)
-	assert_false(s.supply_lines.has(code), "supply point")
+	assert_false(s.march.supply_lines.has(code), "supply point")
 	assert_eq(int(s.regiments[code].carry_days), int(data.bal("army_carry_default_days")), "carry order")
 	assert_eq(Array(ArmyTask.find(s, "AT90").live_units()), [other], "area task, the other still on it")
 	assert_null(ArmyTasks.acting(s, "AT90", code))
@@ -558,7 +559,7 @@ func _task_of_two(code: String, other: String, kind := "search") -> void:
 		task.units[unit].status = ArmyTask.Member.RECEIVED
 		task.units[unit].received_revision = 1
 		task.units[unit].received_day = 1
-	s.army_tasks.append(task)
+	s.army.add_task(task)
 
 func test_a_task_revision_names_only_the_units_it_still_holds() -> void:
 	var two := _serving(s.absolute_day(), 40)
@@ -705,7 +706,7 @@ func test_an_unseen_foe_in_harrows_land_does_not_draw_them() -> void:
 	var far := Vector2i.ZERO
 	var far_d := -1
 	for province: String in HouseContract.provinces_of(data, s, "Harrow"):
-		for cell: int in MapManors.manors_of_province(data, province, s):
+		for cell: int in s.land.manors_of(province):
 			var m := MapManors.target_point_m(data, HostMind.KIND_MANOR, str(cell))
 			var d := 1 << 62
 			for v: Vector2i in viewers:

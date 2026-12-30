@@ -218,7 +218,7 @@ func test_the_kins_feud_does_not_heal() -> void:
 	(s.characters[EDGAR] as Character).opinion = 100
 	assert_eq(FactionSystem.resolve_of(s, EDGAR, DUKE),
 		clampi(50 + roundi((Tie.feeling(s, EDGAR, DUKE) - fell) / 2.0), 0, 100))
-	assert_eq(SaveLoad.state_hash(GameState.from_dict(s.to_dict())), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), SaveLoad.state_hash(s))
 
 
 ## Kin with no love for him have no feud over him, and one without kin leaves none.

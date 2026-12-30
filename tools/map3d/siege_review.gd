@@ -2,7 +2,8 @@ extends "res://tools/screens/snapshot_screen.gd"
 ## The army before a besieged town in a real window on the real map, on snapshot_screen's flags (--screen root
 ## --resolution WxH --zoom3d 260 are needed): the king besieges the walled enemy town of the tests' siege
 ## (tests/crown_siege.gd), or the enemy town --siege-town names ("port": a walled one on the sea), with two
-## regiments, --siege-engines built (3). With --siege-host N or --siege-town the siege is staged instead: N regiments, nobody
+## regiments, --siege-engines built (3) and --siege-ladders per cent of their ladders made (0); --siege-way "breach" has the
+## wall down and "ladders" the storm at it. With --siege-host N or --siege-town the siege is staged instead: N regiments, nobody
 ## to fight. It shoots the town from three distances and then each engine that stands, near and from behind, into the folder --siege-out names.
 
 const CrownSiege := preload("res://tests/crown_siege.gd")
@@ -15,6 +16,8 @@ var __siege: CrownSiege
 var __ring: BattleMapView.Ring  ## the staged siege's; null for one of the state's own
 var __built := 3
 var __host := 0
+var __ladders := 0
+var __way := ""
 var __town := ""
 var __settled := false
 var __into := "user://siege_review"
@@ -29,6 +32,8 @@ func _ready() -> void:
 	for i: int in range(args.size() - 1):
 		match args[i]:
 			"--siege-engines": __built = int(args[i + 1])
+			"--siege-ladders": __ladders = int(args[i + 1])
+			"--siege-way": __way = args[i + 1]
 			"--siege-host": __host = int(args[i + 1])
 			"--siege-town": __town = args[i + 1]
 			"--siege-out": __into = args[i + 1]
@@ -50,7 +55,8 @@ func _process(delta: float) -> void:
 		view._units.refresh()
 	var engines := view._units._engines.engines
 	if __shots.is_empty():
-		if engines.size() < mini(__built, int(LookTables.number("map3d_siege_engines_most"))) and _frames < FIRST + PATIENCE:
+		var due := mini(__built, int(LookTables.number("map3d_siege_engines_most"))) + int(__ladders > 0 and __way != "ladders")
+		if (engines.size() < due or __way != "" and view._units._ways.towns.is_empty()) and _frames < FIRST + PATIENCE:
 			return
 		__plan(view, engines.values())
 		__turn_to(view)
@@ -116,6 +122,9 @@ func __stage(view: Map3DView) -> void:
 	__ring.town = __siege.town
 	__ring.at_pack = session.kernel.data.burgs[__siege.town].at
 	__ring.engines = __built
+	__ring.ladders = __ladders
+	__ring.breached = __way == "breach"
+	__ring.scaled = __way == "ladders"
 	__ring.besiegers.assign(codes)
 
 
@@ -137,13 +146,22 @@ func __report(view: Map3DView) -> void:
 
 func __plan(view: Map3DView, engines: Array) -> void:
 	var town := view._ctx.burg_xz(__siege.town)
-	for shot: String in FAR:
+	for shot: String in FAR.keys().filter(func(k: String) -> bool: return __way == "" or k == "town_play"):
 		__shots.append([shot, town, FAR[shot], 0.0])
-	for i in engines.size():
+	for i in engines.size() if __way == "" else 0:
 		var engine: Map3DSiegeEngine = engines[i]
 		print("engine %d: %.0f m from %s, %.0f m long, %.0f m high" % [i, engine.at().distance_to(town), __siege.town, engine.reach() * 2.0, engine.high()])
 		__shots.append(["engine_%d_near" % i, engine.at(), 320.0, 0.0])
 		__shots.append(["engine_%d_behind" % i, engine.at().lerp(town, 0.25), 620.0, rad_to_deg(atan2(engine.at().x - town.x, engine.at().y - town.y))])
+
+
+	for code: String in view._units._ways.towns:
+		var way := view._units._ways.towns[code].way
+		var out := rad_to_deg(atan2(way.x, way.y))
+		var wall := town + way * view._units._walk.posts.radius_of(view._ctx, code, town)
+		__shots.append(["wall_play", wall, 700.0, 0.0])
+		__shots.append(["wall_front", wall, 260.0, out])
+		__shots.append(["wall_side", wall, 200.0, out + 55.0])
 
 
 func __turn_to(view: Map3DView) -> void:

@@ -17,37 +17,33 @@ const TITLES: Dictionary[String, String] = {
 	"stripped_bare": "letter.title.plunder"}
 ## The events that wait for no gathered letter.
 const AT_ONCE: Array[String] = ["empty", "cut", "deserting_big", "forage_havoc"]
-## The events about a place, whichever regiment met them, and the event's field that names it.
+## The events about a place, whichever regiment met them, and the field that names it.
 const OF_PLACES: Dictionary[String, String] = {"town_dry": "town", "town_low": "town",
 	"forage_havoc": "province", "stripped_bare": "province"}
 ## The message that names a town, a province or a regiment in a title.
 const NAMES: Dictionary[String, String] = {"town": "words.town", "province": "words.province",
 	"regiment": "words.regiment"}
-## The events no letter tells: the map shows them.
-const UNWRITTEN: Array[String] = [TownsOnTheWay.FED]
-const PLUNDER: Array[String] = ["forage_unlawful", "forage_incident"]
 
 
-## Writes a day's supply events (SupplyLines) and conduct events (ArmyConduct) to the king.
-static func file(repo: DataRepository, state: GameState, day_events: Array) -> void:
-	var events := day_events.filter(func(e: Dictionary) -> bool: return not e["type"] in UNWRITTEN)
+## Writes a day's `events` of supply (SupplyLines) and of conduct (ArmyConduct) to the king.
+static func file(repo: DataRepository, state: GameState, events: Array[RegimentNews]) -> void:
 	var by_title: Dictionary[String, Array] = {}
 	for title_key: String in TITLES.values() + [SUPPLIES]:
-		by_title[title_key] = []
-	var havoc: Array = events.filter(func(e: Dictionary) -> bool: return e["type"] == "forage_havoc")
-	by_title[TITLES["forage_havoc"]].append_array(havoc)
-	for e: Dictionary in events:
-		if e["type"] in PLUNDER and havoc.any(func(h: Dictionary) -> bool: return h["regiment"] == e["regiment"]):
-			by_title[TITLES["forage_havoc"]].append(e)   # one day's plunder is one letter
-		elif e["type"] != "forage_havoc" and not __told(repo, state, e):
-			by_title[__title_key(e["type"])].append(e)
+		by_title[title_key] = [] as Array[RegimentNews]
+	var havoc := events.filter(func(e: RegimentNews) -> bool: return e.kind == RegimentNews.HAVOC)
+	by_title[TITLES[RegimentNews.HAVOC]].append_array(havoc)
+	for e in events:
+		if e is RegimentNews.Plunder and havoc.any(func(h: RegimentNews) -> bool: return h.regiment == e.regiment):
+			by_title[TITLES[RegimentNews.HAVOC]].append(e)   # one day's plunder is one letter
+		elif e.kind != RegimentNews.HAVOC and not __told(repo, state, e):
+			by_title[__title_key(e.kind)].append(e)
 	for title_key: String in by_title:
-		var news: Array = by_title[title_key]
+		var news: Array[RegimentNews] = by_title[title_key]
 		if news.is_empty():
 			continue
-		var letter := MissiveWriter.conduct_dispatch(repo, state, news) if MissiveWriter.CONDUCT_KEYS.has(news[0]["type"]) \
+		var letter := MissiveWriter.conduct_dispatch(repo, state, news) if MissiveWriter.CONDUCT_KEYS.has(news[0].kind) \
 			else MissiveWriter.supply_dispatch(repo, state, news)
-		var open := __open_letter(repo, state, letter, news[0]["type"] in AT_ONCE)
+		var open := __open_letter(repo, state, letter, news[0].kind in AT_ONCE)
 		if open == null:
 			MissiveLog.add(repo, state, letter)
 		else:
@@ -55,10 +51,10 @@ static func file(repo: DataRepository, state: GameState, day_events: Array) -> v
 
 
 ## What the events are about, each once: "<type>@<town, province or regiment>". The letter keeps it as `about`.
-static func about(events: Array) -> Array[String]:
+static func about(events: Array[RegimentNews]) -> Array[String]:
 	var out: Array[String] = []
-	for e: Dictionary in events:
-		var of := "%s@%s" % [e["type"], e[OF_PLACES.get(e["type"], "regiment")]]
+	for e in events:
+		var of := "%s@%s" % [e.kind, e.get(OF_PLACES.get(e.kind, "regiment"))]
 		if not of in out:
 			out.append(of)
 	return out
@@ -92,10 +88,10 @@ static func subject(repo: DataRepository, state: GameState, of: Array) -> MapTar
 
 ## Whether the king was told lately that this town's stores are empty. They fill at the month's end and
 ## are empty again days later, while the realm feeds its regiments all the time.
-static func __told(repo: DataRepository, state: GameState, e: Dictionary) -> bool:
+static func __told(repo: DataRepository, state: GameState, e: RegimentNews) -> bool:
 	var since := state.absolute_day() - int(repo.bal("supply_told_days"))
-	return e["type"] == "town_dry" and state.missives.any(func(m: Missive) -> bool:
-		return m.supply != null and m.day > since and "town_dry@%s" % e["town"] in m.supply.about)
+	return e is RegimentNews.Dry and state.missives.any(func(m: Missive) -> bool:
+		return m.supply != null and m.day > since and "town_dry@%s" % (e as RegimentNews.Dry).town in m.supply.about)
 
 
 ## The letter that `news` goes into, null for none: one of the last days with the same title, whole for a

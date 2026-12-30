@@ -73,7 +73,7 @@ static func propose(repo: DataRepository, state: GameState, raw: Dictionary) -> 
 	proposal.request = terms
 	proposal.frozen = checked.custody
 	proposal.answer(terms.proposer, true)
-	state.prisoner_proposals.append(proposal)
+	state.army.add_proposal(proposal)
 	return Answer.new()
 
 
@@ -88,7 +88,7 @@ static func respond(state: GameState, id: String, party: String, accepted: bool)
 			else Answer.refused(Msg.make("order.refused.prisoner_response_recorded"))
 	if proposal.status in ["rejected", "fulfilled"]:
 		return Answer.refused(Msg.make("order.refused.prisoner_proposal_closed"))
-	PrisonerProposal.edit_of(state, id).answer(party, accepted)
+	state.army.proposal_to_write(id).answer(party, accepted)
 	return Answer.new()
 
 
@@ -132,11 +132,10 @@ static func settle(repo: DataRepository, state: GameState, id: String) -> Done:
 	if terms.binds_them():
 		__take_promise(tx.work, proposal)
 	__tell_houses(repo, tx.work, proposal)
-	var written := PrisonerProposal.edit_of(tx.work, id)
+	var written := tx.work.army.proposal_to_write(id)
 	written.status = "fulfilled"
 	written.result = result
-	tx.commit(["prisoner_batches", "prisoner_events", "prisoner_proposals", "unit_prize_gold",
-		"military_cohorts", "military_rosters", "military_events", "metrics", "purse_month", "world", "world_log", "relationships"],
+	tx.commit(["prisoner_batches", "prisoner_events", "military_cohorts", "military_rosters", "military_events", "metrics", "purse_month", "world", "world_log", "relationships"],
 		["characters"])   # below: whoever holds one of them goes on holding the same
 	for person: String in tx.work.characters:
 		(state.characters[person] as Character).opinion = (tx.work.characters[person] as Character).opinion
@@ -173,7 +172,7 @@ static func __pay_ransom(repo: DataRepository, work: GameState, proposal: Prison
 		if not credit.is_ok():
 			return credit.error
 		effects.append(credit.effect)
-		work.unit_prize_gold[codes[i]] = int(work.unit_prize_gold.get(codes[i], 0)) + payment.captor_gold
+		work.army.set_prize(codes[i], work.army.unit_prize_gold.get(codes[i], 0) + payment.captor_gold)
 		result.payments.append(payment)
 	return Msg.ok()
 

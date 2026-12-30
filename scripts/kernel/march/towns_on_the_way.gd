@@ -4,15 +4,13 @@ extends RefCounted
 ## passes, with no order given (docs/design/GAME_RULES.md, "Supply, hunger and conduct"). Every number is a
 ## balance key (`way_feed_*`). `day_step` runs the day; `Ahead` reckons a march that is only planned.
 
-const FED := "fed_on_way"  ## the day's event {type, regiment, town, units}: the map shows it, no letter tells it
 
-
-## The day's draws (SupplyLines.day_step, after the towns have fed their own garrisons), as FED events in the
+## The day's draws (SupplyLines.day_step, after the towns have fed their own garrisons), as RegimentNews.FED in the
 ## order of the towns: each column that has room for `way_feed_room_days` and more asks the nearest town within
 ## reach of it, then the next. Where several ask one town for more than it can spare, each gets its share of
 ## what it asked for.
-static func day_step(repo: DataRepository, state: GameState, today: SupplyToday) -> Array:
-	var events: Array = []
+static func day_step(repo: DataRepository, state: GameState, today: SupplyToday) -> Array[RegimentNews]:
+	var events: Array[RegimentNews] = []
 	var wants: Dictionary[String, int] = {}
 	for code: String in state.regiments:
 		var need := __need(repo, state, code)
@@ -44,7 +42,9 @@ static func day_step(repo: DataRepository, state: GameState, today: SupplyToday)
 				var got := __draw(repo, state, town, code, shares[code], today)
 				if got > 0:
 					wants[code] -= got
-					events.append({"type": FED, "regiment": code, "town": town, "units": got})
+					var news: RegimentNews.Fed = RegimentNews.of_supply(RegimentNews.FED, code, town)
+					news.units = got
+					events.append(news)
 	return events
 
 
@@ -71,7 +71,7 @@ static func is_room(repo: DataRepository, need: int, use: int) -> bool:
 
 static func on_home_land(repo: DataRepository, state: GameState, at: Vector2) -> bool:
 	var cell := MapEconomy.cell_at(repo, at)
-	return cell >= 0 and Forage.land_kind(repo, state, MapManors.province_of(repo, cell, state)) == Forage.HOME
+	return cell >= 0 and Forage.land_kind(repo, state, state.land.province_of(cell)) == Forage.HOME
 
 
 ## Those of `towns` within `way_feed_reach_km` of `at` (pack px, straight line), the nearest first, a tie by code.
@@ -101,7 +101,7 @@ static func kept_of(repo: DataRepository, state: GameState) -> Dictionary[String
 		var home := SupplyLines.home_town(repo, state, code)
 		if home != "":
 			month[home] = month.get(home, 0) + ArmyStores.supply_use(repo, Units.row(repo, code, state), state)
-	for code: String in state.supply_lines:
+	for code: String in state.march.supply_lines:
 		var ln := SupplyLines.line(state, code)
 		var reg := Units.row(repo, code, state)
 		if reg != null:

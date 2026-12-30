@@ -23,7 +23,7 @@ func before_each() -> void:
 	repo.balance["recruitment_eligible_permille"] = 1000
 	repo.balance["army_noble_start_permille"] = 50
 	repo.balance["army_noble_cap_permille"] = 100
-	var provinces := MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm"))
+	var provinces := state.land.provinces_of(repo.resolve_realm("player_realm"))
 	province = provinces[0]
 	second = provinces[1]
 	for p: String in [province, second]:
@@ -112,7 +112,7 @@ func test_json_repeat_validates_without_reimporting_or_reappointing() -> void:
 	_legacy()
 	assert_true(_migrate().is_ok())
 	var before := SaveLoad.state_hash(state)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	assert_true(_migrate().is_ok())
 	assert_eq(SaveLoad.state_hash(state), before)
 
@@ -229,7 +229,7 @@ func test_completed_marker_checks_origin_and_commander_integrity() -> void:
 	var before := SaveLoad.state_hash(state)
 	assert_false(_migrate().is_ok())
 	assert_eq(SaveLoad.state_hash(state), before)
-	state = GameState.from_dict(saved)
+	state = SuiteData.load_save(repo, saved)
 	state.military_rosters["old_unit"]["commander_id"] = "you"
 	before = SaveLoad.state_hash(state)
 	assert_false(_migrate().is_ok())
@@ -297,7 +297,7 @@ func _compat_fixture(elements: int = 200, crew: int = 2) -> Dictionary:
 	var repo := SuiteData.repo()
 	var state := GameState.new()
 	state.rng = Rng.new(7)
-	state.metrics = GameState.from_dict(state.to_dict()).metrics
+	state.metrics = SuiteData.reloaded(state).metrics
 	var provinces := repo.provinces.keys()
 	provinces.sort()
 	var province: String = provinces[0]
@@ -340,7 +340,7 @@ func test_main_crew_and_old_losses_are_personnel_once() -> void:
 	var snapshot := s.to_dict()
 	assert_true(_compat_ensure(f.repo, s).is_ok())
 	assert_eq(s.to_dict(), snapshot)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(snapshot)))
+	var restored := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(snapshot)))
 	assert_true(_compat_ensure(f.repo, restored).is_ok())
 	var after := restored.to_dict()
 	for key: String in snapshot:
@@ -363,15 +363,15 @@ func test_main_split_preserves_first_id_inventory_and_typed_references() -> void
 	var line := SupplyLine.new()
 	line.fee_milli = 13
 	line.m_bought = {"house": 7}
-	s.supply_lines.clear()
-	s.supply_lines["saved"] = line
+	s.march.supply_lines.clear()
+	s.march.set_line("saved", line)
 	s.couriers = [Courier.from_dict({"id": 2, "target": "saved", "orders": [{"action_code": "ARMY_HALT", "regiment": "saved"}], "kind": "ordinary"})]
 	Regiment.edit_of(s, "saved").order_id = 9
 	Regiment.edit_of(s, "saved").extra["inventory"] = {"swords": 11}
 	Regiment.edit_of(s, "saved").extra["inventories"] = {"grain": 13}
 	Regiment.edit_of(s, "saved").extra["reserve_milli"] = 17
 	s.metrics.treasury = 87
-	s.ai_hosts = {"host": HostMind.from_dict({"unit_codes": ["saved"], "target_id": "town"})}
+	s.ai_hosts = {"host": HostMind.from_dict({"target_id": "town"})}
 	assert_true(_compat_ensure(f.repo, s).is_ok())
 	var ids: Array = s.military_migration.living_unit_mapping.get("saved", ["saved"])
 	assert_eq(ids.size(), 2)
@@ -379,13 +379,12 @@ func test_main_split_preserves_first_id_inventory_and_typed_references() -> void
 	assert_eq(int(s.army_roster[ids[0]].cavalry), 301)
 	assert_eq(int(s.army_roster[ids[1]].cavalry), 300)
 	assert_eq(s.battles[0].att.units, ["saved"], "ended battle is immutable history")
-	assert_eq(s.ai_hosts.host.extra.unit_codes, ids)
 	assert_eq(s.ai_hosts.host.target_id, "town")
 	assert_eq(s.war_drafts.size(), 1)
 	assert_true(LawsHeld.at(s, "unit:" + ids[1], "camp").same_as(LawsHeld.at(s, "unit:" + ids[0], "camp")), "split inherits saved laws")
 	LawsHeld.follow(s, "unit:" + ids[1], "camp", LawVersion.new("off"))
 	assert_eq(LawsHeld.at(s, "unit:" + ids[0], "camp").value, "on", "each descendant keeps independent law history")
-	assert_eq(s.supply_lines[ids[0]].fee_milli + s.supply_lines[ids[1]].fee_milli, 13)
+	assert_eq(s.march.supply_lines[ids[0]].fee_milli + s.march.supply_lines[ids[1]].fee_milli, 13)
 	assert_eq(s.regiments[ids[0]].supplies + s.regiments[ids[1]].supplies, 101)
 	assert_eq(s.regiments[ids[0]].extra.inventory.swords, 6, "594:593 living people split eleven swords6:5")
 	assert_eq(s.regiments[ids[1]].extra.inventory.swords, 5)
@@ -406,7 +405,7 @@ func test_main_transaction_preserves_cursor_then_reorganizes_once() -> void:
 	assert_eq(s.army_roster.keys(), ["saved"])
 	assert_eq(s.day_resolution.to_dict(), transaction)
 	assert_true(s.military_migration.organization_pending)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var restored := SuiteData.reloaded(s)
 	assert_true(_compat_ensure(f.repo, restored).is_ok())
 	assert_eq(restored.day_resolution.to_dict(), transaction)
 	s.day_resolution = null
@@ -479,7 +478,7 @@ func test_main_legacy_train_estimates_saved_garrison_once_and_records_it() -> vo
 		var event: PersonnelReceipt = s.military_events[s.military_migration.event_id]
 		var estimates: Array = event.reason["params"]["estimates"]
 		assert_eq(estimates, [Msg.diag("army_split.origin_estimated_from_garrison", {"province": f.province})])
-		var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+		var restored := SuiteData.reloaded(s)
 		assert_true(_compat_ensure(f.repo, restored).is_ok())
 		if pending:
 			s.day_resolution = null
@@ -604,8 +603,8 @@ func test_main_pending_supply_metadata_and_desertion_remainder_are_conserved() -
 	point.rate = 750
 	point.order_id = 7
 	line.pending = point
-	state.supply_lines.clear()
-	state.supply_lines["saved"] = line
+	state.march.supply_lines.clear()
+	state.march.set_line("saved", line)
 	Regiment.edit_of(state, "saved").desertion.desert_rem = 13
 	state.couriers = [Courier.from_dict({"id": 7, "target": "saved", "orders": [{"action_code": "SUPPLY_POINT_SET"}]})]
 	assert_true(_compat_ensure(f.repo, state).is_ok())
@@ -614,9 +613,9 @@ func test_main_pending_supply_metadata_and_desertion_remainder_are_conserved() -
 		remainder += int(state.regiments[code].desertion.desert_rem)
 		assert_eq(state.couriers.size(), 1)
 		if code == "saved":
-			assert_eq(state.supply_lines[code].pending.to_dict(), {"town": "depot", "rate": 750, "order_id": 7})
+			assert_eq(state.march.supply_lines[code].pending.to_dict(), {"town": "depot", "rate": 750, "order_id": 7})
 		else:
-			assert_null(state.supply_lines[code].pending)
+			assert_null(state.march.supply_lines[code].pending)
 		assert_eq(state.couriers[0].target, "saved")
 	assert_eq(remainder, 13)
 
@@ -640,7 +639,7 @@ func test_main_v7_conflicts_block_recruitment_and_keep_whole_counts() -> void:
 	var saved := _main_v7_save()
 	var conflict := {"source": "old_province.rural_population", "occupied": 5, "eligible": 4}
 	saved.military_conflicts = [conflict]
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	state = SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 	assert_true(_migrate().is_ok())
 	assert_true(MilitaryMigration.blocks_recruitment(state))
 	var row: Dictionary = state.to_dict()["military_migration"]
@@ -659,7 +658,7 @@ func test_main_v7_import_preserves_identity_receipts_and_completed_organization(
 	var changes: Array[MenMove.OfCohort] = [MenMove.OfCohort.new(cohort_id, "fit", "dead", 10)]
 	var receipt := {"kind": "transition", "payload": StateRecord.save_list(changes), "reason": "recorded battle loss", "tick": 1}
 	saved.military_events["saved-loss"] = GameState.encode_values(receipt)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	state = SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 	var equipment := StateRecord.save_table(state.army_roster)
 	var cohorts := StateRecord.save_table(state.military_cohorts)
 	var treasury: float = state.metrics.treasury
@@ -677,7 +676,7 @@ func test_main_v7_import_preserves_identity_receipts_and_completed_organization(
 	changes[0].count = 11
 	assert_false(Roster.transition(repo, state, "saved-loss", changes, "recorded battle loss").is_ok())
 	assert_eq(state.to_dict(), before)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	assert_true(_migrate().is_ok())
 	var after := state.to_dict()
 	for key: String in before:
@@ -686,7 +685,7 @@ func test_main_v7_import_preserves_identity_receipts_and_completed_organization(
 func test_main_v7_malformed_import_does_not_publish_partial_conversion() -> void:
 	var saved := _main_v7_save()
 	saved.military_cohorts.values()[0].initial = "i999999"
-	state = GameState.from_dict(saved)
+	state = SuiteData.load_save(repo, saved)
 	var before := state.to_dict()
 	assert_false(_migrate().is_ok())
 	assert_eq(state.to_dict(), before)
@@ -730,7 +729,7 @@ func test_main_v7_active_battle_import_resumes_engagement_without_replaying_roun
 	tx.substep_index = 6
 	tx.processed_battle_ids = [battle_id]
 	saved.day_resolution = GameState.encode_values(tx.to_dict())
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	state = SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 	var live := StateRecord.save_table(state.regiments)
 	var foes := StateRecord.save_table(state.foes)
 	var cursor := state.day_resolution.to_dict()
@@ -759,7 +758,7 @@ func test_main_v7_active_battle_import_resumes_engagement_without_replaying_roun
 	assert_eq(state.day_resolution.to_dict(), cursor, "processed battle and substep cursors remain authoritative")
 	assert_eq(state.rng.to_dict(), rng)
 	var canonical := state.to_dict()
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(canonical)))
+	state = SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(canonical)))
 	assert_true(_migrate().is_ok())
 	assert_eq(state.to_dict(), canonical)
 	var engine := TickEngine.new(repo)
@@ -780,14 +779,14 @@ func test_main_v7_active_battle_import_resumes_engagement_without_replaying_roun
 func test_main_v7_battle_is_refused_only_without_a_side_list() -> void:
 	var saved := _main_v7_save()
 	saved.battles = [{"id": 1, "att": [], "def": [], "start_day": 1, "rounds": 0, "town": ""}]
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	state = SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 	var result := _migrate()
 	assert_true(result.is_ok(), str(result.error))
 	for damage: Variant in [null, "nobody"]:
 		saved.battles = [{"id": 1, "att": [], "def": damage, "start_day": 1, "rounds": 0, "town": ""}]
 		if damage == null:
 			saved.battles[0].erase("def")
-		state = GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+		state = SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 		var before := state.to_dict()
 		assert_false(_migrate().is_ok())
 		assert_eq(state.to_dict(), before)
@@ -806,7 +805,7 @@ func test_main_v7_receipt_with_a_damaged_result_still_stands_for_its_event() -> 
 	var request := {"kind": "transition", "changes": StateRecord.save_list(changes), "reason": "saved loss"}
 	saved.military_events.damaged = GameState.encode_values({"request": request, "result": 42})
 	saved.military_events.empty = GameState.encode_values({"request": [], "result": 42})
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	state = SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 	assert_true(_migrate().is_ok())
 	var before := state.to_dict()
 	assert_true(Roster.transition(repo, state, "damaged", changes, "saved loss").is_ok())

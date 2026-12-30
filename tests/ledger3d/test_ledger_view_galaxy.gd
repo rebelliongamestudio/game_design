@@ -23,8 +23,8 @@ func before_each() -> void:
 	var town: String = TownStores.realm_towns(repo, s)[0]
 	for c in s.regiments.keys():
 		if not Units.is_naval(repo, String(c), s):
-			s.supply_lines[c] = SupplyLines.new_record(town, 1000, 1)
-			SupplyLine.edit_of(s, c).state = SupplyLines.FLOWING
+			s.march.set_line(c, SupplyLines.new_record(town, 1000, 1))
+			s.march.line_to_write(c).state = SupplyLines.FLOWING
 	view = _new_view()
 
 
@@ -51,7 +51,7 @@ static var _galaxies := {}
 
 ## Ledger.galaxy of the test's campaign, read once for each start.
 func _galaxy(opened: Dictionary) -> LedgerPicture:
-	var start := hash([SuiteData.content_hash(repo), s.army_roster, StateRecord.save_table(s.regiments), s.supply_lines, opened])
+	var start := hash([SuiteData.content_hash(repo), s.army_roster, StateRecord.save_table(s.regiments), s.march.supply_lines, opened])
 	if not _galaxies.has(start):
 		_galaxies[start] = Ledger.galaxy(repo, s, opened)
 	return _galaxies[start]
@@ -110,7 +110,7 @@ func _one_unit_a_regiment() -> void:
 			continue
 		s.army_roster.erase(c)
 		s.regiments.erase(c)
-		s.supply_lines.erase(c)
+		s.march.drop_line(c)
 
 
 func _first(prefix: String) -> String:

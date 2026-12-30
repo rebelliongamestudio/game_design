@@ -107,7 +107,7 @@ func test_fall_back_lays_the_road_round_and_keeps_it_through_a_save() -> void:
 	entry = f.state.regiments[f.att[0]]
 	assert_eq(StateRecord.from_pairs(entry.march.waypoints_m), planned)
 	assert_eq(StateRecord.from_pairs(entry.march.route_m), ArmyRoute.route_m_of(f.repo, at, planned, to) if not planned.is_empty() else [])
-	var again := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var again := SuiteData.reloaded(f.state)
 	assert_eq(JSON.stringify(again.to_dict()), JSON.stringify(f.state.to_dict()))
 
 

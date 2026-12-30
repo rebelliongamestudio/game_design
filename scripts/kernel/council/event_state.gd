@@ -39,6 +39,14 @@ class Reckoning extends StateRecord:
 	## metric -> the realm's figure when that month opened.
 	var figures: Dictionary[String, float] = {}
 
+## What the council has been told of a host at war with the crown (WarBeats): the days on which its beats were laid, -1
+## until they are. The invasion's stand under the first host of it that crossed.
+class WarTold extends StateRecord:
+	@export_group(UNLESS_AT_REST)
+	var beat_day := -1   ## that it has come, or of a foray that it has gone
+	var after_day := -1  ## how it ended
+
+
 var cooldowns: Dictionary[String, int] = {}  ## event -> the month until which it stays away
 var once: Array[String] = []  ## the events that come once and have come
 var pity := 0  ## the months since the last event
@@ -48,6 +56,7 @@ var last_action_tick: Dictionary[String, int] = {}  ## order (or law) -> the mon
 @export_group(UNLESS_AT_REST)
 var reckoning: Reckoning = null  ## null until its month has opened
 var last_day_beat := 0  ## the absolute day on which a beat last opened by its day, 0 for none yet
+var war_told: Dictionary[String, WarTold] = {}  ## host -> what the council has been told of it
 
 
 func _new_part(_field: String) -> StateRecord:
@@ -58,6 +67,32 @@ func _new_part(_field: String) -> StateRecord:
 ## the councillor who brings it, he has not.
 static func has_heard(state: GameState, event_id: String) -> bool:
 	return event_id in state.event_state.once and event_id != PendingEvent.id_of(state.pending_event)
+
+
+## The day the beat of `host` was laid, -1 while there has been none.
+func told_of(host: String) -> int:
+	return war_told[host].beat_day if war_told.has(host) else -1
+
+
+## The day the beat of how it ended was laid, -1 while there has been none.
+func told_the_end_of(host: String) -> int:
+	return war_told[host].after_day if war_told.has(host) else -1
+
+
+func tell_of(host: String, day: int) -> void:
+	__war_told(host).beat_day = day
+
+
+func tell_the_end_of(host: String, day: int) -> void:
+	__war_told(host).after_day = day
+
+
+func __war_told(host: String) -> WarTold:
+	touch()
+	if not war_told.has(host):
+		war_told[host] = WarTold.new()
+	war_told[host].touch()
+	return war_told[host]
 
 
 func last_action(code: String) -> int:

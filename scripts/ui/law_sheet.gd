@@ -17,7 +17,7 @@ func _enter_tree() -> void:
 
 
 ## `against`: who spoke against the decree of this law just given, null for none; `said` what they said.
-func show_law(repo: DataRepository, names: NameAnswers, ahead: LawAhead, against: LawJudgement.Objection, said: String) -> void:
+func show_law(names: NameAnswers, ahead: LawAhead, against: LawJudgement.Objection, said: String) -> void:
 	var stands := session.kernel.laws.decreed(ahead.law)
 	var chosen := ahead.value != stands
 	%Name.text = Words.law_label(names, ahead.law)

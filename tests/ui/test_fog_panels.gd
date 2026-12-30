@@ -90,7 +90,7 @@ func test_the_manor_master_shows_no_foreign_figures() -> void:
 	ids.sort()
 	var checked := 0
 	for id: int in ids:
-		if MapOwnership.owner_of(session.kernel.data, session.kernel.state, MapManors.province_of(session.kernel.data, id, session.kernel.state)) == realm:
+		if session.kernel.state.land.realm_of(session.kernel.state.land.province_of(id)) == realm:
 			continue
 		var people := int(RealmEconomy.line_of(session.kernel.data, session.kernel.state, id)["people"])
 		if people >= 1000:
@@ -110,13 +110,13 @@ func test_the_manor_master_words_a_spys_estimate_of_the_rent() -> void:
 	p.set_scope(true)
 	var cell := -1
 	for row: Dictionary in p.rows():
-		if MapOwnership.owner_of(repo, session.kernel.state, MapManors.province_of(repo, int(row["cell"]), session.kernel.state)) != realm:
+		if session.kernel.state.land.realm_of(session.kernel.state.land.province_of(int(row["cell"]))) != realm:
 			cell = int(row["cell"])
 			break
 	assert_gt(cell, -1, "a foreign manor is listed")
 	var listed := p.rows().size()
 	session.fixture(func(s: GameState) -> void: MissiveLog.add(repo, s, Missive.new("spy", "credible", 1,
-		MapTarget.manor(cell, MapManors.code_of(repo, cell)).placed(MapTerrain.cell_center(repo, repo.cells[cell])),
+		MapTarget.manor(cell, MapManors.code_of(repo, cell)).placed(MapCoords.cell_center(repo, repo.cells[cell])),
 		"Spy report", [Missive.Span.new("tax", "Tax", 2100, 5900)])))
 	p.refresh()
 	assert_eq(p.rows().size(), listed, "every row is there")
@@ -133,15 +133,15 @@ func test_a_spy_sighting_is_listed_beneath_its_kingdom_not_as_its_strength() -> 
 	var state := session.kernel.state
 	var realm := repo.resolve_realm("player_realm")
 	var neighbour := repo.kingdoms[realm].neighbor_codes[0]
-	var provs := MapOwnership.provinces_of(repo, state, neighbour)
+	var provs := state.land.provinces_of(neighbour)
 	var cell := -1
 	for p: String in provs:
-		var cells := MapManors.manors_of_province(repo, p, state)
+		var cells := state.land.manors_of(p)
 		if not cells.is_empty():
 			cell = int(cells[0])
 			break
 	assert_gt(cell, -1, "the neighbour holds a manor")
-	var at := MapTerrain.cell_center(repo, repo.cells[cell])
+	var at := MapCoords.cell_center(repo, repo.cells[cell])
 	MissiveLog.add(repo, state, Missive.new("spy", "credible", 40,
 		MapTarget.manor(cell, MapManors.code_of(repo, cell)).placed(at), "Spy report",
 		[Missive.Span.new("troops_foreign", "Foreign troops nearby", 1200, 1600)]))

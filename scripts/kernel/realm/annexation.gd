@@ -1,6 +1,6 @@
 class_name Annexation
 extends RefCounted
-## Land that joins another province (GameState.manor_province): a manor bought across the border, or what goes with a
+## Land that joins another province (Land.join): a manor bought across the border, or what goes with a
 ## town a realm has won for good (TownPasses). The people go with their land. No RNG.
 
 
@@ -10,8 +10,8 @@ static func provinces_beside(repo: DataRepository, state: GameState, cells: Arra
 	var tax: Dictionary[String, int] = {}
 	for cell: int in cells:
 		for n: int in ((repo.cells.get(cell, {}) as Dictionary).get("neighbor_ids", PackedInt32Array()) as PackedInt32Array):
-			var province := MapManors.province_of(repo, n, state) if MapManors.is_manor(repo, n) else ""
-			if province != "" and not tax.has(province) and MapOwnership.owner_of(repo, state, province) == realm:
+			var province := state.land.province_of(n) if MapManors.is_manor(repo, n) else ""
+			if province != "" and not tax.has(province) and state.land.realm_of(province) == realm:
 				tax[province] = RealmEconomy.province(repo, state, province).tax
 	var out: Array[String] = tax.keys()
 	out.sort_custom(func(a: String, b: String) -> bool: return tax[a] > tax[b] or (tax[a] == tax[b] and a < b))
@@ -20,19 +20,16 @@ static func provinces_beside(repo: DataRepository, state: GameState, cells: Arra
 
 ## Moves the manors `cells`, all of one province, into `province`, with their people. Refuses an unknown manor or
 ## province, the province they are already in, and an empty reason; logs {tick, cell, annexed_from, annexed_to, reason}
-## a manor. Moving one back to its pack province drops its entry, so the state holds only what moved.
+## a manor.
 static func join(repo: DataRepository, state: GameState, cells: Array, province: String, reason: Variant) -> bool:
 	if cells.is_empty() or not repo.provinces.has(province) or MapManors.no_reason(reason):
 		return false
-	var from := MapManors.province_of(repo, cells[0], state)
-	if from == province or not cells.all(func(cell: int) -> bool: return MapManors.is_manor(repo, cell) and MapManors.province_of(repo, cell, state) == from):
+	var from := state.land.province_of(cells[0])
+	if from == province or not cells.all(func(cell: int) -> bool: return MapManors.is_manor(repo, cell) and state.land.province_of(cell) == from):
 		return false
 	var people := MapManors.people_by_field(repo, state, from)
+	state.land.join(cells, province)
 	for cell: int in cells:
-		if province == MapManors.province_of(repo, cell):
-			state.manor_province.erase(str(cell))
-		else:
-			state.manor_province[str(cell)] = province
 		ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell), ChangeLog.ANNEXED, reason).between(from, province))
 	for field: String in people:
 		var gone: int = cells.reduce(func(sum: int, cell: int) -> int: return sum + int(people[field].get(cell, 0)), 0)

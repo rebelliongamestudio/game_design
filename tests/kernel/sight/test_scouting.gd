@@ -226,7 +226,7 @@ func test_scouting_draws_no_random_number_and_the_log_saves() -> void:
 	Sight.scout_day(repo, s)
 	assert_eq(JSON.stringify(s.rng.to_dict()), before, "no draw")
 	assert_true(s.sight.scout_log.has(foe))
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_table(back.sight.scout_log), StateRecord.save_table(s.sight.scout_log), "the log is saved")
 	var old := s.to_dict()
 	old.erase("scout_log")

@@ -176,7 +176,7 @@ func test_a_route_survives_a_save_and_walks_on_the_same() -> void:
 	var h := _here_m(s, code)
 	ArmyRoute.set_march(repo, s, code, _px(h + Vector2i(70_000, 10_000)), [_px(h + Vector2i(20_000, 30_000))])
 	ArmyMarch.march_day(repo, s)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(back.regiments[code].march.route_m, s.regiments[code].march.route_m)
 	assert_true(back.regiments[code].march.route_m[0][0] is int, "whole metres, no floats")
 	assert_eq(back.regiments[code].march.waypoints_m, s.regiments[code].march.waypoints_m)

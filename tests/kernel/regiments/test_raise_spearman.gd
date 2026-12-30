@@ -21,7 +21,7 @@ func before_each() -> void:
 			town = code
 			break
 	var province := repo.burgs[town].province_code
-	state.recruitment_projects.clear()
+	state.army.recruitment_projects.clear()
 	state.ai_hosts.clear()
 	state.metrics["treasury"] = 5000
 	repo.balance["recruitment_eligible_permille"] = 1000
@@ -61,7 +61,7 @@ func test_raise_a_regiment() -> void:
 func test_old_save_without_the_arm_loads() -> void:
 	var data: Dictionary = JSON.parse_string(JSON.stringify(state.to_dict()))
 	_strip(data)
-	var loaded := GameState.from_dict(data)
+	var loaded := SuiteData.load_save(repo, data)
 	assert_gt(loaded.army_roster.size(), 0)
 	# The steps the kernel's load_campaign runs after parsing a save.
 	var personnel := MilitaryBootstrap.migrate(repo, loaded)

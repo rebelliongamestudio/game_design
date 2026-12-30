@@ -209,7 +209,7 @@ func test_they_get_away_when_their_unit_is_taken() -> void:
 		assert_eq(PrisonerSystem.capture(data, s, taking).batch_ids, out.batch_ids, who)
 		assert_eq(SaveLoad.state_hash(s), before, who + ": the same capture again changes nothing")
 		assert_eq(StateRules.broken(data, s, false), [] as Array[String], who)
-		assert_eq(SaveLoad.state_hash(GameState.from_dict(s.to_dict())), SaveLoad.state_hash(s), who)
+		assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), SaveLoad.state_hash(s), who)
 		assert_eq(TickEngine.new(data).resolve_day(s).status, "complete", who)
 
 
@@ -326,7 +326,7 @@ func test_the_chapter_plays_on_in_a_save_that_holds_them_captive() -> void:
 	assert_true(SaveLoad.save_game(s, path))
 	data = SuiteData.repo()
 	var events := EventSystem.new(data)
-	var saved := SaveLoad.load_game(path)
+	var saved := SuiteData.load_file(data, path)
 	var opened := 0
 	for beat: StoryEvent in data.events_by_id.values().filter(func(e: StoryEvent) -> bool: return e.event_id.begins_with("c0_")):
 		for c: EventChoice in data.event_choices_all().filter(func(row: EventChoice) -> bool: return row.event_id == beat.event_id):

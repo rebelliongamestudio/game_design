@@ -101,7 +101,7 @@ static func seed(repo: DataRepository, state: GameState) -> void:
 			if repo.laws[law].for_camps:
 				received_laws[law] = LawVersion.new(repo.laws[law].default_value)
 		Regiment.edit_of(state, code).received_laws = received_laws
-	for code: String in MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm")):
+	for code: String in state.land.provinces_of(repo.resolve_realm("player_realm")):
 		var entry: Dictionary[String, LawVersion] = {}
 		for law in repo.laws:
 			if not repo.laws[law].for_camps:

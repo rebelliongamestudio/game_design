@@ -63,7 +63,7 @@ func test_an_old_battle_is_laid_out_in_cells() -> void:
 	var after := state.to_dict()
 	for field: String in ["military_cohorts", "military_rosters", "army_roster", "metrics", "military_events", "rng"]:
 		assert_eq(after[field], before[field], field)
-	var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(after)))
+	var loaded := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(after)))
 	var frozen := SaveLoad.state_hash(loaded)
 	assert_eq(MilitaryReorganization.reconcile(repo, loaded).status, Progress.COMPLETE)
 	assert_eq(SaveLoad.state_hash(loaded), frozen, "laying out once is enough")
@@ -92,7 +92,7 @@ func test_an_old_pending_round_finishes_first() -> void:
 
 
 func test_an_old_battle_fights_on_the_same_from_either_copy() -> void:
-	var twin := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var twin := SuiteData.reloaded(state)
 	for copy: GameState in [state, twin]:
 		assert_eq(MilitaryReorganization.reconcile(repo, copy).status, Progress.COMPLETE)
 	var fought := 0

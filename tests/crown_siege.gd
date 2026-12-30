@@ -76,7 +76,7 @@ func report(code: String) -> void:
 ## The order that `codes` besiege `target`.
 func order(target: String, codes: Array) -> ActionRequest:
 	var at := Play.town_m(repo, target)
-	return ActionRequest.make("ARMY_TASK", {"request_id": "r%d" % state.army_tasks.size(), "kind": "siege",
+	return ActionRequest.make("ARMY_TASK", {"request_id": "r%d" % state.army.army_tasks.size(), "kind": "siege",
 		"unit_codes": codes, "center_x_m": at.x, "center_y_m": at.y, "radius_m": 1000, "known_target_id": target,
 		"encounter_policy": ""})
 
@@ -102,7 +102,7 @@ func brought() -> void:
 ## The task by which `codes` besiege the town.
 func besiege(codes: Array) -> ArmyTask:
 	give(order(town, codes))
-	return ArmyTask.find(state, state.army_tasks.back().id)
+	return ArmyTask.find(state, state.army.army_tasks.back().id)
 
 
 func day() -> void:

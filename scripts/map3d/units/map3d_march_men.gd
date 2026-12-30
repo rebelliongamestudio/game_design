@@ -19,7 +19,7 @@ const FAR_OFF := PI / 4.0  ## a new way this far off the old one is not wheeled 
 
 
 ## The men of `code`'s standing piece get on their feet where they stand: called before it moves.
-static func set_off(repo: DataRepository, piece: Map3DPiece, code: String) -> void:
+static func set_off(piece: Map3DPiece, code: String) -> void:
 	var trail := piece.lag
 	if not trail.men.is_empty() or piece.rally != null or not trail.running or piece.seat.key.is_empty() \
 			or piece.build.figs.is_empty() or piece.build.clip_s <= 0.0 or piece.build.stride_m <= 0.0:
@@ -34,8 +34,8 @@ static func set_off(repo: DataRepository, piece: Map3DPiece, code: String) -> vo
 
 ## `code`'s men fall in, in the ranks of a regiment before a besieged town, or (not `on`) out into their crowd again: each
 ## walks to the place nearest to him. Off the screen, or not yet stood anywhere, they are there at once.
-static func fall_in(repo: DataRepository, piece: Map3DPiece, code: String, on: bool) -> void:
-	set_off(repo, piece, code)
+static func fall_in(piece: Map3DPiece, code: String, on: bool) -> void:
+	set_off(piece, code)
 	Map3DFormation.draw_up(piece.build, code, on)
 	if not piece.seat.key.is_empty():
 		piece.seat.key[2] = 0.0  # its ground has another size: it is seated anew
@@ -50,17 +50,17 @@ static func fall_in(repo: DataRepository, piece: Map3DPiece, code: String, on: b
 
 ## The yaw of `piece`'s places after this frame (`delta` seconds at `clock` times the pace), from `yaw`
 ## toward `want`; `speed` is what it marches at, world metres a second, 0 when it has halted.
-static func turn_places(repo: DataRepository, piece: Map3DPiece, yaw: float, want: float, speed: float, delta: float, clock: int) -> float:
+static func turn_places(piece: Map3DPiece, yaw: float, want: float, speed: float, delta: float, clock: int) -> float:
 	if clock <= 0:
 		return yaw
 	if speed > 0.0 and absf(angle_difference(yaw, want)) <= FAR_OFF:
-		return rotate_toward(yaw, want, wheel(repo, piece, speed) * delta)
+		return rotate_toward(yaw, want, wheel(piece, speed) * delta)
 	piece.lag.retaken = true
 	return want
 
 
 ## One frame of `code`'s men: `walks` whether their piece is on its road now, at `clock` times the pace.
-static func step(repo: DataRepository, piece: Map3DPiece, code: String, delta: float, clock: int, walks: bool, height_at: Callable) -> void:
+static func step(piece: Map3DPiece, code: String, delta: float, clock: int, walks: bool, height_at: Callable) -> void:
 	var trail := piece.lag
 	if trail.men.is_empty():
 		return
@@ -83,7 +83,7 @@ static func step(repo: DataRepository, piece: Map3DPiece, code: String, delta: f
 	for i in trail.men.size():
 		var man := trail.men[i]
 		var slot := __slot(piece, i)
-		follow(repo, man, places[slot], went if trail.retaken else (places[slot] - trail.places[slot]) / game_s, yaw, own, walks, game_s)
+		follow(man, places[slot], went if trail.retaken else (places[slot] - trail.places[slot]) / game_s, yaw, own, walks, game_s)
 		home = home and man.there
 		var stature := float(piece.build.statures[i]) if i < piece.build.statures.size() else 1.0
 		__pace(piece, i, code, man, k * stature, clock, delta)
@@ -93,12 +93,12 @@ static func step(repo: DataRepository, piece: Map3DPiece, code: String, delta: f
 	if home:
 		__dismiss(piece)
 		return
-	lay(repo, piece, height_at)
+	lay(piece, height_at)
 
 
 ## The men's places in the world are kept when their piece is seated anew: each is put back where he
 ## stands, on the ground under him.
-static func lay(repo: DataRepository, piece: Map3DPiece, height_at: Callable) -> void:
+static func lay(piece: Map3DPiece, height_at: Callable) -> void:
 	if piece.lag.men.is_empty():
 		return
 	var node := piece.build.node
@@ -108,14 +108,14 @@ static func lay(repo: DataRepository, piece: Map3DPiece, height_at: Callable) ->
 		var fig: Node3D = piece.build.figs[i]
 		fig.position = back * Vector3(man.xz.x, node.position.y, man.xz.y)
 		fig.rotation.y = man.yaw - float(piece.seat.key[1])
-	Map3DUnitRig.plant(repo, height_at, piece)
+	Map3DUnitRig.plant(height_at, piece)
 
 
 ## `man` one frame nearer his place `to`, which moves at `v` (world metres a second) in a unit that is
 ## `marching` or has halted; `own` is his walk's own pace. He makes up what he is off his place in his
 ## own time (`tau`), turning into the way he has to go and covering ground only as far as he faces it.
 ## On a place that stands he turns to `yaw`; `there` once he faces so. `moved` is the ground covered.
-static func follow(repo: DataRepository, man: Map3DPiece.Walker, to: Vector2, v: Vector2, yaw: float, own: float,
+static func follow(man: Map3DPiece.Walker, to: Vector2, v: Vector2, yaw: float, own: float,
 		marching: bool, delta: float) -> void:
 	var steps := maxi(1, ceili(delta / LONGEST_S))
 	var dt := delta / steps
@@ -153,7 +153,7 @@ static func own_pace(piece: Map3DPiece, k: float) -> float:
 
 ## The radians a second `piece` may wheel as it goes `speed` world metres a second: the man farthest from
 ## its middle goes at most `map3d_march_wheel_share` of that on top.
-static func wheel(repo: DataRepository, piece: Map3DPiece, speed: float) -> float:
+static func wheel(piece: Map3DPiece, speed: float) -> float:
 	var reach := piece.build.extent.length() * piece.build.node.transform.basis.get_scale().x
 	return LookTables.number("map3d_march_wheel_share") * speed / maxf(reach, 0.001)
 
