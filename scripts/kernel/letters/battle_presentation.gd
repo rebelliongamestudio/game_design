@@ -131,7 +131,7 @@ static func detailed_reports(state: GameState, realm: String) -> Array[BattleVie
 ## The proposals of `realm` that were carried out, and it knows it.
 static func __known_settlements(state: GameState, realm: String) -> Array[PrisonerProposal]:
 	var out: Array[PrisonerProposal] = []
-	for proposal in state.army.prisoner_proposals:
+	for proposal in PrisonerProposal.all(state):
 		if realm in proposal.frozen.required_parties and PrisonerCommunications.projection(state, proposal.request.id).result != null:
 			out.append(proposal)
 	return out
@@ -714,10 +714,10 @@ static func prisoner_view(repo: DataRepository, state: GameState, realm: String)
 		out.current_count += row.count
 		out.historical_captured += row.historical_count
 		if row.count > 0: out.batches.append(row)
-	for proposal in state.army.prisoner_proposals:
+	for proposal in PrisonerProposal.all(state):
 		if realm in proposal.frozen.required_parties:
 			out.proposals.append(__proposal_view(repo, state, proposal, proposal.request.id))
-	var next := state.army.prisoner_proposals.size() + 1
+	var next := PrisonerProposal.all(state).size() + 1
 	while PrisonerProposal.find(state, "prisoner-ui:%d" % next) != null: next += 1
 	out.next_proposal_id = "prisoner-ui:%d" % next
 	for code: String in repo.kingdoms:

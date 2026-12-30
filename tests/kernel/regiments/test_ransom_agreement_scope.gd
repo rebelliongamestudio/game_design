@@ -63,7 +63,7 @@ func test_capture_protection_follows_each_original_pair_in_both_merge_orientatio
 			var f := _fixture(survivor)
 			var batch := _capture(f, f[pair[0]], f[pair[1]])
 			assert_eq(batch.ransom_protected, pair[2], str([survivor, pair]))
-			var refusal := PrisonerDisposition.prisoner_refusal(f.repo, f.state, batch, "ransom")
+			var refusal := PrisonerDisposition._prisoner_refusal(f.repo, f.state, batch, "ransom")
 			assert_eq(Msg.is_ok(refusal), pair[2], "received execution law yields only to that pair's agreement")
 
 func test_unfrozen_disposition_checks_actual_holder_and_source_in_live_and_archived_battles() -> void:
@@ -80,10 +80,10 @@ func test_unfrozen_disposition_checks_actual_holder_and_source_in_live_and_archi
 				batch.source_cohort = _cohort(f, f[pair[1]])
 				batch.battle_id = 1
 				batch.nobles = 1
-				assert_eq(Msg.is_ok(PrisonerDisposition.prisoner_refusal(f.repo, f.state, batch, "ransom")), pair[2], str([survivor, archived, pair]))
+				assert_eq(Msg.is_ok(PrisonerDisposition._prisoner_refusal(f.repo, f.state, batch, "ransom")), pair[2], str([survivor, archived, pair]))
 				batch.captor_code = f.p1
 				if pair[0] == "p2":
-					assert_false(Msg.is_ok(PrisonerDisposition.prisoner_refusal(f.repo, f.state, batch, "ransom")), "original captor cannot grant a new holder an unfrozen obligation")
+					assert_false(Msg.is_ok(PrisonerDisposition._prisoner_refusal(f.repo, f.state, batch, "ransom")), "original captor cannot grant a new holder an unfrozen obligation")
 
 func test_expiry_is_inclusive_and_capture_freezes_protection_through_json_and_retry() -> void:
 	for survivor: int in [1, 2]:
@@ -94,7 +94,7 @@ func test_expiry_is_inclusive_and_capture_freezes_protection_through_json_and_re
 		f.state.day += 1
 		var expired := _capture(f, f.p1, f.f1, "expired")
 		assert_false(expired.ransom_protected, "a later capture gains no expired protection")
-		assert_false(Msg.is_ok(PrisonerDisposition.prisoner_refusal(f.repo, f.state, expired, "ransom")))
+		assert_false(Msg.is_ok(PrisonerDisposition._prisoner_refusal(f.repo, f.state, expired, "ransom")))
 		assert_true(PrisonerSystem.holder_defeated(f.repo, f.state, f.p1, [f.p2], "scope_transfer").is_ok())
 		assert_eq(PrisonerBatch.find(f.state, batch.id).holder_code, f.p2)
 		assert_false(PrisonerBatch.find(f.state, expired.id).ransom_protected, "transferring custody cannot create protection")
@@ -103,7 +103,7 @@ func test_expiry_is_inclusive_and_capture_freezes_protection_through_json_and_re
 		var before: Dictionary = f.state.to_dict()
 		assert_eq(BattleCaptives.take(f.repo, f.state, request).batch_ids, [batch.id] as Array[String])
 		assert_eq(f.state.to_dict(), before, "saved receipt replays without another personnel move")
-		assert_eq(PrisonerDisposition.prisoner_refusal(f.repo, f.state, PrisonerBatch.find(f.state, batch.id), "ransom"), Msg.ok(), "frozen protection outlives expiry and battle removal")
+		assert_eq(PrisonerDisposition._prisoner_refusal(f.repo, f.state, PrisonerBatch.find(f.state, batch.id), "ransom"), Msg.ok(), "frozen protection outlives expiry and battle removal")
 
 func test_named_custody_uses_its_assigned_holder_instead_of_another_receiver() -> void:
 	for survivor: int in [1, 2]:
@@ -126,7 +126,7 @@ func test_named_custody_uses_its_assigned_holder_instead_of_another_receiver() -
 		assert_eq(batch.named_ids, [person.id] as Array[String])
 		assert_eq(batch.holder_code, f.p2)
 		assert_false(batch.ransom_protected, "a participating signatory cannot protect another holder's named captive")
-		assert_false(Msg.is_ok(PrisonerDisposition.prisoner_refusal(f.repo, f.state, batch, "ransom")))
+		assert_false(Msg.is_ok(PrisonerDisposition._prisoner_refusal(f.repo, f.state, batch, "ransom")))
 
 func test_frozen_original_pair_can_negotiate_and_settle_after_battle_removal() -> void:
 	var f := _fixture(2)
@@ -144,19 +144,19 @@ func test_frozen_original_pair_can_negotiate_and_settle_after_battle_removal() -
 	invalid.id = "unrelated_ransom"
 	invalid.batches = [{"batch_id": unrelated.id, "count": 1}]
 	var before: Dictionary = f.state.to_dict()
-	assert_false(PrisonerDisposition.propose(f.repo, f.state, invalid).is_ok())
+	assert_false(PrisonerDisposition._propose(f.repo, f.state, invalid).is_ok())
 	assert_eq(f.state.to_dict(), before)
-	var offered := PrisonerDisposition.propose(f.repo, f.state, proposal)
+	var offered := PrisonerDisposition._propose(f.repo, f.state, proposal)
 	assert_true(offered.is_ok(), str(offered.error))
-	assert_true(PrisonerDisposition.respond(f.state, proposal.id, payer, true).is_ok())
-	var result := PrisonerDisposition.settle(f.repo, f.state, proposal.id)
+	assert_true(PrisonerDisposition._respond(f.state, proposal.id, payer, true).is_ok())
+	var result := PrisonerDisposition._settle(f.repo, f.state, proposal.id)
 	assert_true(result.is_ok(), str(result.error))
 	assert_eq(PrisonerProposal.find(f.state, proposal.id).result.released, 1)
 	assert_eq(PrisonerBatch.find(f.state, batch.id).disposition, "released")
 	assert_eq(PrisonerBatch.find(f.state, unrelated.id).disposition, "held")
 	f.state = SuiteData.reloaded(f.state)
 	before = f.state.to_dict()
-	assert_true(PrisonerDisposition.settle(f.repo, f.state, proposal.id).is_ok())
+	assert_true(PrisonerDisposition._settle(f.repo, f.state, proposal.id).is_ok())
 	assert_eq(f.state.to_dict(), before)
 
 func test_missing_source_identity_does_not_grant_an_unfrozen_bilateral_right() -> void:
@@ -165,4 +165,4 @@ func test_missing_source_identity_does_not_grant_an_unfrozen_bilateral_right() -
 	batch.holder_code = f.p1
 	batch.battle_id = 1
 	batch.nobles = 1
-	assert_false(Msg.is_ok(PrisonerDisposition.prisoner_refusal(f.repo, f.state, batch, "ransom")))
+	assert_false(Msg.is_ok(PrisonerDisposition._prisoner_refusal(f.repo, f.state, batch, "ransom")))

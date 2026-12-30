@@ -286,7 +286,7 @@ static func __deliver_warrant(repo: DataRepository, state: GameState, c: Courier
 ## BattleSystem.settle_stances makes it the stance at the end of the day's
 ## battles, so it fights from the next day. A front's `on_arrival` stance is
 ## parked as `hold_after` {stance, facing, id} while its march (the same
-## courier's, delivered just before) runs, and ArmyMarch.march_day gives it
+## courier's, delivered just before) runs, and ArmyMarch._march_day gives it
 ## on the day the column arrives; a stale march (a newer order_id) makes it
 ## stale too, and a column not marching takes it at once.
 static func __deliver_stance(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder.Stance, entry: Regiment) -> Delivery:

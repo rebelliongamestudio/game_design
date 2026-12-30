@@ -251,14 +251,14 @@ func test_a_ransom_for_a_captive_who_died_is_refused() -> void:
 	var foe := __take_prisoner(who)
 	var realm := ArmySystem.realm_of(data, foe, s)
 	var ours := data.resolve_realm("player_realm")
-	var asked := PrisonerDisposition.propose(data, s, {"id": "ransom", "kind": "ransom", "reason": "agreed", "money": 1,
+	var asked := PrisonerDisposition._propose(data, s, {"id": "ransom", "kind": "ransom", "reason": "agreed", "money": 1,
 		"batches": [{"batch_id": s.prisoner_batches[0].id, "count": 1, "named_ids": [who]}],
 		"parties": {"proposer": realm, "payer": ours}})
 	assert_true(asked.is_ok(), str(asked.error))
-	PrisonerDisposition.respond(s, "ransom", ours, true)
+	PrisonerDisposition._respond(s, "ransom", ours, true)
 	EventEffects.apply("die:%s:he was old" % who, s, data)
 	var before := SaveLoad.state_hash(s)
-	assert_false(PrisonerDisposition.settle(data, s, "ransom").is_ok())
+	assert_false(PrisonerDisposition._settle(data, s, "ransom").is_ok())
 	assert_eq(SaveLoad.state_hash(s), before, "nothing was paid")
 	assert_eq(TickEngine.new(data).resolve_day(s).status, "complete")
 

@@ -5,7 +5,7 @@ extends RefCounted
 ## SiegeSystem's; here stands what a host does about it.
 
 
-## The sieges' day, run once a day right AFTER BattleDay.settle_day (an
+## The sieges' day, run once a day right AFTER BattleDay._settle_day (an
 ## assault is in that day's `battle_events`). In order:
 ##  1. a reserve follows its main host: out of a SIEGE when it goes home
 ##     (WITHDRAW, RETREAT) or takes the town (HOLD), out of a HOLD when it goes

@@ -52,7 +52,7 @@ func _dead_heads() -> int:
 
 func test_round_death_moves_opinion_and_reports_place_and_order() -> void:
 	_make_nobles(true)
-	BattleDay.settle_day(repo, state)
+	BattleDay._settle_day(repo, state)
 	var heads := _dead_heads()
 	assert_gt(heads, 0)
 	assert_eq((state.characters["h1"] as Character).opinion, 10 - 2 * heads)
@@ -64,7 +64,7 @@ func test_round_death_moves_opinion_and_reports_place_and_order() -> void:
 
 func test_same_round_replay_applies_and_appends_nothing_twice() -> void:
 	_make_nobles(true)
-	BattleDay.settle_day(repo, state)
+	BattleDay._settle_day(repo, state)
 	var b: Battle = state.battle.battles[0]
 	var opinion := (state.characters["h1"] as Character).opinion
 	var rows_before := StateRecord.save_list(b.book.family_changes)
@@ -82,7 +82,7 @@ func test_same_round_replay_applies_and_appends_nothing_twice() -> void:
 
 func test_commoner_only_round_records_no_row() -> void:
 	_make_nobles(false)
-	BattleDay.settle_day(repo, state)
+	BattleDay._settle_day(repo, state)
 	assert_eq((state.characters["h1"] as Character).opinion, 10)
 	assert_eq(state.battle.battles[0].book.family_changes.size(), 0)
 

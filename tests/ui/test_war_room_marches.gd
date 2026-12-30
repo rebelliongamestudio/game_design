@@ -330,7 +330,7 @@ func test_an_arrow_drawn_to_an_enemy_town_pencils_its_siege() -> void:
 	var from := Units.position_of(data, session.kernel.state, Units.row(data, code, session.kernel.state))
 	var raider := data.resolve_realm("raider_realm")
 	var towns := data.burgs.keys().filter(func(t: String) -> bool:
-		return MapOwnership.town_holder(data, session.kernel.state, t) == raider and not ArmyTasks.known_town(data, session.kernel.state, t))
+		return MapOwnership.town_holder(data, session.kernel.state, t) == raider and not ArmyTasks._known_town(data, session.kernel.state, t))
 	towns.sort()
 	var town: String = towns[0]
 	var draw := func(to: Vector2) -> Button:

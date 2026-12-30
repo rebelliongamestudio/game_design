@@ -522,7 +522,7 @@ func __bring_defeat(state: GameState) -> void:
 	if scene != "":
 		events.open_beat(state, scene)
 
-## The battles' events of the last day (BattleDay.settle_day), for the
+## The battles' events of the last day (BattleDay._settle_day), for the
 ## battle report.
 var day_battles: Array[BattleNews] = []
 

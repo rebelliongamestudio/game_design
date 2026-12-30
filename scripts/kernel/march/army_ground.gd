@@ -88,7 +88,7 @@ static func put(entry: Regiment, p_m: Vector2i) -> void:
 	entry.dest_y_m = p_m.y
 
 
-## A unit has ARRIVED (ArmyMarch.march_day) or halted on the road
+## A unit has ARRIVED (ArmyMarch._march_day) or halted on the road
 ## (ArmyRoute.set_garrison): it takes an empty seat of a held town it
 ## stands in the reach of, else the first free slot round the town, or round
 ## the point it reached in the field — outside the town's reach, on any

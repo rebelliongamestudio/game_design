@@ -221,7 +221,7 @@ func test_the_companies_for_hire_say_both_costs_and_one_is_hired() -> void:
 	var words: String = (offers[0].get_node("%Terms") as Label).text
 	assert_string_contains(words, "The Raven Company")
 	assert_string_contains(words, UiPalette.format_int(foot.gold))
-	assert_string_contains(words, "%d gold a month" % Companies.month_gold(session.kernel.data, foot))
+	assert_string_contains(words, "%d gold a month" % Companies._month_gold(session.kernel.data, foot))
 	var button := offers[0].get_node("%Hire") as Button
 	assert_false(button.disabled)
 	watch_signals(panel)

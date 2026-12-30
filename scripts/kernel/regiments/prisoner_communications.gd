@@ -23,7 +23,12 @@ class Court:
 	var at := Vector2i.ZERO
 
 
-## Null when there is no such proposal.
+## Keeps with the proposal `id` what the order under `receipt` paid and did.
+static func file_receipt(state: GameState, id: String, receipt: String, paid: PrisonerProposal.Paid) -> void:
+	state.army.proposal_to_write(id).answered[receipt] = paid
+
+
+## What the crown knows of the proposal `id`, null when there is no such proposal.
 static func projection(state: GameState, id: String) -> Known:
 	var proposal := PrisonerProposal.find(state, id)
 	if proposal == null:
@@ -41,9 +46,10 @@ static func projection(state: GameState, id: String) -> Known:
 	return known
 
 
+## Makes the proposal `raw`, and sends the offer by letter to each party that has not agreed to it.
 static func propose(repo: DataRepository, state: GameState, raw: Dictionary) -> PrisonerDisposition.Done:
 	var done := PrisonerDisposition.Done.new()
-	done.error = PrisonerDisposition.propose(repo, state, raw).error
+	done.error = PrisonerDisposition._propose(repo, state, raw).error
 	if not done.is_ok():
 		return done
 	var id := String(raw["id"])
@@ -66,7 +72,7 @@ static func propose(repo: DataRepository, state: GameState, raw: Dictionary) -> 
 
 ## The crown's own answer to a proposal, which it knows at once.
 static func respond(state: GameState, id: String, realm: String, accepted: bool) -> Answer:
-	var answer := PrisonerDisposition.respond(state, id, realm, accepted)
+	var answer := PrisonerDisposition._respond(state, id, realm, accepted)
 	var proposal := PrisonerProposal.find(state, id)
 	if answer.is_ok() and proposal.communications != null and proposal.status != "fulfilled" \
 			and proposal.communications.visible_status in ["proposed", "accepted"]:
@@ -86,13 +92,13 @@ static func fulfill(repo: DataRepository, state: GameState, id: String) -> Priso
 	var remote: Array[String] = []
 	var word := PrisonerProposal.Fulfillment.new()
 	word.reason = proposal.request.reason
-	for holder in proposal.frozen.holder_codes():
+	for holder in proposal.frozen._holder_codes():
 		if CourierSystem.needs_none(state, holder):
 			word.reach(holder)
 		else:
 			remote.append(holder)
 	if remote.is_empty():
-		done = PrisonerDisposition.settle(repo, state, id)
+		done = PrisonerDisposition._settle(repo, state, id)
 		if done.is_ok() and proposal.communications != null:
 			state.army.proposal_to_write(id).communications.visible_status = "fulfilled"
 		return done
@@ -111,7 +117,7 @@ static func fulfill(repo: DataRepository, state: GameState, id: String) -> Priso
 
 ## Whether the terms could be carried out now: tried on a copy, and nothing of it is kept.
 static func __would_settle(repo: DataRepository, state: GameState, id: String) -> Answer:
-	return PrisonerDisposition.settle(repo, StateTx.trial(state), id)
+	return PrisonerDisposition._settle(repo, StateTx.trial(state), id)
 
 
 static func __court(repo: DataRepository, state: GameState, realm: String) -> Court:
@@ -146,11 +152,11 @@ static func __send(repo: DataRepository, state: GameState, target: String, at: V
 	var from := RealmRear.at_m(repo, state)
 	var c := Courier.new(CourierSystem.number_an_order(state), CourierKind.ORDINARY, target, from, at, state.absolute_day())
 	c.orders = [letter]
-	route(repo, c, at)
+	_route(repo, c, at)
 	CourierSystem.send_out(state, c)
 
 
-static func route(repo: DataRepository, c: Courier, at: Vector2i) -> void:
+static func _route(repo: DataRepository, c: Courier, at: Vector2i) -> void:
 	c.aim_at(at)
 	c.path = RoadGraph.ride_between(repo, MapCoords.metres_to_pack(repo, c.at()),
 		MapCoords.metres_to_pack(repo, at))
@@ -162,7 +168,7 @@ static func prepare(repo: DataRepository, state: GameState, c: Courier) -> Varia
 	if letter.is_homeward():
 		var king := RealmRear.at_m(repo, state)
 		if king != c.aim():
-			route(repo, c, king)
+			_route(repo, c, king)
 	elif letter.phase == "fulfill":
 		if not PrisonerSystem.live_holder(repo, state, c.target):
 			return Msg.make("prisoner.holder_gone")
@@ -170,6 +176,7 @@ static func prepare(repo: DataRepository, state: GameState, c: Courier) -> Varia
 	return ""
 
 
+## A day of the courier `c` with a letter about prisoners; whether he rides on.
 static func ride(repo: DataRepository, state: GameState, c: Courier, today: int, events: Array[CourierRide]) -> bool:
 	var failure: Variant = prepare(repo, state, c)
 	c.days += 1
@@ -204,13 +211,13 @@ static func ride(repo: DataRepository, state: GameState, c: Courier, today: int,
 	c.target = Courier.TO_KING
 	c.days = 0
 	c.day_m = 0
-	route(repo, c, RealmRear.at_m(repo, state))
+	_route(repo, c, RealmRear.at_m(repo, state))
 	return true
 
 
 ## Whether the terms and the custody they were agreed on still stand, or why not.
 static func __stands(repo: DataRepository, state: GameState, proposal: PrisonerProposal) -> Answer:
-	var checked := PrisonerDisposition.inspect(repo, state, proposal.request)
+	var checked := PrisonerDisposition._inspect(repo, state, proposal.request)
 	if checked.is_ok() and not checked.custody.same_as(proposal.frozen):
 		return Answer.refused(Msg.make("order.refused.prisoner_frozen_changed"))
 	return checked
@@ -226,7 +233,7 @@ static func __decision(repo: DataRepository, state: GameState, proposal: Prisone
 		return court
 	var terms := proposal.request
 	if terms.kind == "ransom":
-		if terms.money > proposal.valuation.asking_gold or PrisonerDisposition.purse_of(repo, state, terms.payer) < terms.money:
+		if terms.money > proposal.valuation.asking_gold or PrisonerDisposition._purse_of(repo, state, terms.payer) < terms.money:
 			return Answer.refused(Msg.make("prisoner.ransom_too_high"))
 	elif terms.kind == "exchange":
 		var counts := {}
@@ -283,7 +290,7 @@ static func __reach_court(repo: DataRepository, state: GameState, id: String, re
 static func __hear_court(state: GameState, id: String, realm: String) -> void:
 	var offer := state.army.proposal_to_write(id).communications.offers[realm]
 	offer.phase = "received"
-	var heard := PrisonerDisposition.respond(state, id, realm, offer.answer == "accepted")
+	var heard := PrisonerDisposition._respond(state, id, realm, offer.answer == "accepted")
 	var proposal := state.army.proposal_to_write(id)
 	if proposal.communications.visible_status != "unconfirmed":
 		proposal.communications.tell(proposal.status, offer.reason if heard.is_ok() else heard.error)
@@ -301,7 +308,7 @@ static func __reach_holder(repo: DataRepository, state: GameState, id: String, h
 		word.reach(holder)
 		if word.delivered.size() != proposal.frozen.holders.size():
 			return null
-		failure = PrisonerDisposition.settle(repo, state, id).error
+		failure = PrisonerDisposition._settle(repo, state, id).error
 	word = state.army.proposal_to_write(id).communications.fulfillment
 	word.phase = "executed" if Msg.is_ok(failure) else "failed"
 	word.reason = proposal.request.reason if Msg.is_ok(failure) else failure

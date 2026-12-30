@@ -93,14 +93,14 @@ func test_the_column_walks_its_route_leg_by_leg() -> void:
 	entry.march.waypoints_m = [[corner.x, corner.y]]
 	assert_eq(MarchForecast.days_out(repo, s, code), 3, "2a = about 3 S: three days")
 	assert_eq(ArmyRoute.heading_of(repo, s, code), Vector2.RIGHT, "it faces its first leg")
-	assert_eq(ArmyMarch.march_day(repo, s), [])
+	assert_eq(ArmyMarch._march_day(repo, s), [])
 	assert_eq(_here_m(s, code), h + Vector2i(big, 0), "day 1: S along the first leg")
-	assert_eq(ArmyMarch.march_day(repo, s), [])
+	assert_eq(ArmyMarch._march_day(repo, s), [])
 	assert_eq(_here_m(s, code), corner + Vector2i(0, big - (a - big)), "day 2: round the corner")
 	assert_eq(StateRecord.from_pairs(entry.march.route_m), [dest], "the corner is behind it")
 	assert_eq(entry.march.waypoints_m, [], "and so is the waypoint")
 	assert_eq(ArmyRoute.heading_of(repo, s, code), Vector2.DOWN, "it faces the second leg")
-	assert_eq(ArmyMarch.march_day(repo, s), [code], "day 3: it arrives")
+	assert_eq(ArmyMarch._march_day(repo, s), [code], "day 3: it arrives")
 	assert_eq(_here_m(s, code), dest)
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_GARRISON)
 	assert_false(entry.march.holds("route_m"), "an arrival keeps no route")
@@ -122,7 +122,7 @@ func test_march_days_along_a_route_are_the_days_it_walks() -> void:
 	var walked := 0
 	while ArmyRoute.order_of(repo, s, code) == ArmySystem.ORDER_MARCH and walked < 400:
 		walked += 1
-		ArmyMarch.march_day(repo, s)
+		ArmyMarch._march_day(repo, s)
 	assert_eq(walked, promised, "it takes exactly the days it was promised")
 
 
@@ -134,7 +134,7 @@ func test_the_day_ahead_preview_never_touches_the_live_route() -> void:
 	var before: Array = (s.regiments[code].march.route_m as Array).duplicate(true)
 	var entry: Regiment = s.regiments[code].clone()
 	entry.march.route_m = s.regiments[code].march.route_m   # a SHALLOW copy of the route
-	ArmyMarch.march_ahead(repo, s, code, entry, MarchGround.of(repo, s))
+	ArmyMarch._march_ahead(repo, s, code, entry, MarchGround.of(repo, s))
 	assert_eq(s.regiments[code].march.route_m, before, "the live route is never walked by a preview")
 
 
@@ -175,11 +175,11 @@ func test_a_route_survives_a_save_and_walks_on_the_same() -> void:
 	var code := String(_marcher()["regiment_code"])
 	var h := _here_m(s, code)
 	ArmyRoute.set_march(repo, s, code, _px(h + Vector2i(70_000, 10_000)), [_px(h + Vector2i(20_000, 30_000))])
-	ArmyMarch.march_day(repo, s)
+	ArmyMarch._march_day(repo, s)
 	var back := SuiteData.reloaded(s)
 	assert_eq(back.regiments[code].march.route_m, s.regiments[code].march.route_m)
 	assert_true(back.regiments[code].march.route_m[0][0] is int, "whole metres, no floats")
 	assert_eq(back.regiments[code].march.waypoints_m, s.regiments[code].march.waypoints_m)
-	ArmyMarch.march_day(repo, s)
-	ArmyMarch.march_day(repo, back)
+	ArmyMarch._march_day(repo, s)
+	ArmyMarch._march_day(repo, back)
 	assert_eq(_here_m(back, code), _here_m(s, code), "the loaded march walks on exactly as the live one")

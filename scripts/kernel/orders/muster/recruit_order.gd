@@ -40,5 +40,5 @@ func carry_out() -> void:
 
 
 func file(outcome: OrderOutcome) -> OrderOutcome:
-	state.army.project_to_write(String(params["request_id"])).file_receipt(outcome)
+	RecruitmentSystem.file_receipt(state, String(params["request_id"]), outcome)
 	return outcome

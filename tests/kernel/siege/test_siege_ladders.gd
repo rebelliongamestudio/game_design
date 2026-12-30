@@ -151,7 +151,7 @@ func test_a_storm_thrown_back_loses_the_ladders() -> void:
 	for _day: int in 10:
 		if s.siege.sieges[id].ladders == 0:
 			break
-		HostSieges.settle_day(repo, s, BattleDay.settle_day(repo, s))
+		HostSieges.settle_day(repo, s, BattleDay._settle_day(repo, s))
 		s.day += 1
 	var rec: Siege = s.siege.sieges[id]
 	assert_eq(rec.ladders, 0, "thrown down")

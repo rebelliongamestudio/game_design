@@ -67,7 +67,7 @@ func _step(f: Dictionary, budget: int, index := 0, slices := 1) -> void:
 	if state.day_resolution == null:
 		state.day_resolution = DayResolution.begin(state.day, false, state.absolute_day(), slices)
 		state.day_resolution.march_entries[f.code] = DayColumn.of_unit(state.regiments[f.code], budget)
-	ArmyMarch.march_day_saved(f.repo, state, slices, index, state.day_resolution.march_entries)
+	ArmyMarch._march_day_saved(f.repo, state, slices, index, state.day_resolution.march_entries)
 
 func _assert_stop(f: Dictionary, at: Vector2i, metres: int) -> void:
 	var e: Regiment = f.state.regiments[f.code]
@@ -271,10 +271,10 @@ func test_legacy_march_and_preview_share_bounds_without_preview_mutation() -> vo
 	var f := _fixture([Vector2i(900,100)], {"max_route_m": 250})
 	var before := JSON.stringify(f.state.to_dict()).sha256_text()
 	var preview := f.state.regiments[f.code].clone() as Regiment
-	ArmyMarch.march_one(f.repo, f.state, f.code, preview, f.state.absolute_day(), null, 1, 0, 800, 800)
+	ArmyMarch._march_one(f.repo, f.state, f.code, preview, f.state.absolute_day(), null, 1, 0, 800, 800)
 	assert_eq(int(preview.x_m), 350)
 	assert_eq(JSON.stringify(f.state.to_dict()).sha256_text(), before)
-	ArmyMarch.march_day(f.repo, f.state, 1, 0, true, [f.code], {f.code: 800})
+	ArmyMarch._march_day(f.repo, f.state, 1, 0, true, [f.code], {f.code: 800})
 	_assert_stop(f, Vector2i(350,100), 250)
 
 func test_zero_walk_bound_cancels_saved_packing_departure() -> void:
@@ -287,7 +287,7 @@ func test_zero_walk_bound_cancels_saved_packing_departure() -> void:
 	assert_false(e.march.departure != null)
 	assert_false(e.march.holds("route_m"))
 	f.state.day += 3
-	ArmyMarch.march_day(f.repo, f.state, 1, 0, true, [f.code], {f.code: 800})
+	ArmyMarch._march_day(f.repo, f.state, 1, 0, true, [f.code], {f.code: 800})
 	e = f.state.regiments[f.code]
 	assert_eq(int(e.x_m), 100)
 	assert_eq(e.order, ArmySystem.ORDER_GARRISON)

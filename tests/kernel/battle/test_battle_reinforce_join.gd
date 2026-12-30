@@ -217,7 +217,7 @@ func test_marching_reinforcement_reaches_and_joins() -> void:
 	for i: int in 20:
 		if f.b in f.battle.att.units:
 			break
-		ArmyMarch.march_day(f.repo, f.state)
+		ArmyMarch._march_day(f.repo, f.state)
 		BattleContacts.detect_contacts(f.repo, f.state)
 	assert_eq(f.state.battle.battles.size(), 1, "no second battle")
 	assert_true(f.b in f.battle.att.units, "the column that marched in joined")

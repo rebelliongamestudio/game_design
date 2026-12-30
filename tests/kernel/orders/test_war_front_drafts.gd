@@ -44,7 +44,7 @@ func _arrive(s: GameState, code: String) -> void:
 	for day in 60:
 		if ArmyRoute.order_of(repo, s, code) != ArmySystem.ORDER_MARCH:
 			return
-		ArmyMarch.march_day(repo, s)
+		ArmyMarch._march_day(repo, s)
 		BattleSystem.settle_stances(s)
 
 

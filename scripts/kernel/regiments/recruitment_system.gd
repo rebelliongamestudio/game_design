@@ -23,6 +23,25 @@ class Pending:
 		return pending
 
 
+## The levies that were paid for, the oldest first. To be read.
+static func projects(state: GameState) -> Array[RecruitmentProject]:
+	return state.army.recruitment_projects
+
+
+## The new regiments that levies have raised.
+static func raised(state: GameState) -> Array[String]:
+	var out: Array[String] = []
+	for levy in state.army.recruitment_projects:
+		if levy.request.is_new() and levy.status == RecruitmentProject.COMPLETE:
+			out.append_array(levy.units())
+	return out
+
+
+## Keeps what came of the order `id` with the levy it paid for.
+static func file_receipt(state: GameState, id: String, outcome: OrderOutcome) -> void:
+	state.army.project_to_write(id).file_receipt(outcome)
+
+
 ## The levy `request` has already paid for, null when it is a new order.
 static func paid_for(state: GameState, request: Request) -> RecruitmentProject:
 	return RecruitmentProject.find(state, request.request_id)
@@ -33,7 +52,7 @@ static func form_refusal(state: GameState, request: Request) -> Dictionary:
 	if not Msg.is_ok(request.error):
 		return request.error
 	var paid := paid_for(state, request)
-	return Msg.ok() if paid == null or paid.request.says_the_same_as(request) \
+	return Msg.ok() if paid == null or paid.request._says_the_same_as(request) \
 		else Msg.make("order.refused.recruit_request_reused")
 
 ## The new units still assembling, or what is wrong with one a save holds: it has people before any
@@ -56,7 +75,7 @@ static func pending_new_units(repo: DataRepository, state: GameState) -> Pending
 			return Pending.broken(Msg.diag("recruitment_system.saved_split_assembly_needs_paid"))
 		var equipment := 0
 		for code in codes:
-			equipment += project.equipment_of(code)
+			equipment += project._equipment_of(code)
 		if equipment != quoted.equipment:
 			return Pending.broken(Msg.diag("recruitment_system.saved_new_assembly_conserve_paid"))
 		var referenced: Dictionary = {}
@@ -293,8 +312,8 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 			tx.rollback()
 		var levy := state.army.project_to_write(id)
 		if Msg.is_ok(refusal):
-			levy.work_a_day()
-		levy.close_day(today, refusal)
+			levy._work_a_day()
+		levy._close_day(today, refusal)
 
 ## Msg.ok(), or why the assembly pauses, a message.
 static func __progress_refusal(repo: DataRepository, state: GameState, project: RecruitmentProject) -> Dictionary:
@@ -390,7 +409,7 @@ static func __end(repo: DataRepository, state: GameState, id: String, why: Dicti
 		WorldLedger.apply(repo, state, "metrics.strategic", gear, Msg.make("world.reason.levy_gear", {"town": town}), "recruit:ended:" + id)
 	var ended := state.army.project_to_write(id)
 	ended.end(state.absolute_day(), why)
-	MissiveLog.add(repo, state, RegimentLetters.levy_ended(repo, state, ended, home, gear, kept))
+	MissiveLog.add(repo, state, RegimentLetters._levy_ended(repo, state, ended, home, gear, kept))
 	return true
 
 ## The levy's last day: its people take up their equipment and stand in their regiments. `state` is
@@ -432,7 +451,7 @@ static func __complete(repo: DataRepository, state: GameState, id: String) -> An
 		if not Msg.is_ok(refusal):
 			return Answer.refused(refusal)
 		var row := Unit.edit_of(state, target)
-		var pieces := project.equipment_of(target)
+		var pieces := project._equipment_of(target)
 		row.set(arm, row.men(arm) + pieces)
 		if pieces > 0:
 			row.source_parts.append(Unit.Part.of({"regiment_code": "recruit:" + id, "province_code": request.source_province,
@@ -462,7 +481,7 @@ static func __complete(repo: DataRepository, state: GameState, id: String) -> An
 		var commander := 1 if state.military_rosters[target].commander_id != "" else 0
 		there[target] = People.of(MilitaryRoster.living(state, target) - nobles, nobles - commander, commander)
 	var levy := state.army.project_to_write(id)
-	levy.work_a_day()
+	levy._work_a_day()
 	levy.complete(state.absolute_day(), there)
 	return Answer.new()
 
