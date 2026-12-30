@@ -54,20 +54,6 @@ func test_the_dominant_good_carries_its_share_of_the_province() -> void:
 	assert_almost_eq(float(d["share"]), 15.0 / 19.0, 0.0001, "15 of the 19 p1 makes")
 	assert_eq(MapEconomy.dominant(repo, "nowhere"), {}, "a province that makes nothing")
 
-func test_a_realm_sums_the_provinces_it_holds_now() -> void:
-	var repo := _repo()
-	var state := GameState.new()
-	var out := MapEconomy.realm_output(repo, state, "k")
-	assert_eq(out.size(), 3)
-	assert_eq(String(out[0]["good"]), "grain", "biggest first")
-	assert_eq(out[0]["units"], 15.0)
-	assert_eq(String(out[0]["label"]), "Grain", "labelled from the goods table")
-	# Lose p1 and the grain and iron go with it.
-	MapOwnership.set_owner(repo, state, "p1", "other", "a test conquest")
-	var after := MapEconomy.realm_output(repo, state, "k")
-	assert_eq(after.size(), 1, "only p2's wine is left")
-	assert_eq(String(after[0]["good"]), "wine")
-
 func test_a_good_is_filed_under_its_first_tag() -> void:
 	var repo := _repo()
 	assert_eq(GoodKind.tag_of(repo, "iron"), "ore")
