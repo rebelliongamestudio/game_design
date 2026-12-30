@@ -394,6 +394,7 @@ func test_a_manor_works_a_chief_good_its_land_allows() -> void:
 	assert_eq(int(_focus_units(r, s, 1)["units"]), 10, "9.6 rounds to 10")
 	assert_eq(String(_focus_units(r, s, 1)["good"]), "fish")
 	assert_true(ManorFocus.set_focus(r, s, 2, "ore", "dug"))
+	assert_eq(_focus_units(r, s, 2), {"good": "iron", "units": 2}, "2 500 people on poor land")
 	assert_almost_eq(ManorFocus.focus_ramp(r, s, 2), 1.0, 0.001, "no transition: at once")
 	assert_almost_eq(ManorFocus.rent_of(r, s, 2), float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), 0.0001)
 	# It survives a save.
