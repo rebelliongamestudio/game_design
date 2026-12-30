@@ -20,7 +20,7 @@ extends RefCounted
 
 ## What start_campaign / load_campaign reply. OK is 0: test a reply with
 ## `== Kernel.Result.OK`, never as a bool.
-enum Result { OK = 0, NO_SAVE = -1, MAP_MISSING = -2, PERSONNEL = -3, ORGANIZATION = -4,
+enum Result { OK = 0, NO_SAVE = -1, MAP_MISSING = -2, PERSONNEL = -3,
 	OUTDATED = -5, CAMPAIGN_INVALID = -6,
 	NEWER_SAVE = -7, DAMAGED_SAVE = -8 }
 
@@ -460,19 +460,12 @@ func __load_campaign(path: String) -> Result:
 			__last_error_detail = loaded.map_id
 			return Result.MAP_MISSING
 	loaded.land.lay(LandMap.of(data))
-	var personnel := MilitaryBootstrap.migrate(data, loaded)
+	var personnel := MilitaryBootstrap.check_loaded(data, loaded)
 	if not personnel.is_ok():
 		if data.map_id != previous_map:
 			MapPackLoader.load_map(data, previous_map)
 		__last_error_detail = personnel.error
 		return Result.PERSONNEL
-	ArmyGroups.reconcile(data, loaded)
-	var organization := MilitaryReorganization.reconcile(data, loaded)
-	if not organization.is_ok():
-		if data.map_id != previous_map:
-			MapPackLoader.load_map(data, previous_map)
-		__last_error_detail = organization.error
-		return Result.ORGANIZATION
 	__begin_reign(loaded, "loaded")
 	# Older saves: what each system added since is computed once from the
 	# state that loaded.
@@ -480,7 +473,6 @@ func __load_campaign(path: String) -> Result:
 	ArmySystem.ensure(data, state)  # a save from before the carried load: its load and cap now
 	EnemyHostMarch.ensure_deployments(data, state)  # restore actual siege deployment without replaying the day
 	TownStores.ensure(data, state)  # a save from before the town stores
-	MilitaryReorganization.ensure_part_labels(state)  # a save from before the parts of a regiment were numbered
 	BattleReport.ensure(state)  # a save from before a battle's entries named their units
 	HouseContract.ensure(data, state)  # a save from before the house purses
 	ForeignCourts.ensure(data, state)  # a save from before the foreign standing

@@ -91,7 +91,7 @@ The `kind` is the name; `args` the parameters in order. "—" is a command that 
 | Area | Command (args) | Reply |
 |---|---|---|
 | Campaign | `start_campaign(seed := 42)` | `Kernel.Result`: `OK`, or `CAMPAIGN_INVALID` with `last_error_detail` |
-| | `load_campaign(path)` | `Kernel.Result`: `OK`, `NO_SAVE` (no file), `DAMAGED_SAVE` (a file that cannot be read), `NEWER_SAVE`, `OUTDATED`, `MAP_MISSING`, `PERSONNEL`, `ORGANIZATION`; a refused load leaves the running campaign as it was |
+| | `load_campaign(path)` | `Kernel.Result`: `OK`, `NO_SAVE` (no file), `DAMAGED_SAVE` (a file that cannot be read), `NEWER_SAVE`, `OUTDATED`, `MAP_MISSING`, `PERSONNEL`; a refused load leaves the running campaign as it was |
 | | `save_campaign(path, resume_speed := 1)` | `bool`; writes `GameState.to_dict()` as one JSON file |
 | | `restart()` | — ; drops the reign |
 | Day | `advance_day(parts := 0)` | a `DayReply`: how the day went, `ticked` on a month's last, its `status` (`Progress`), and what happened in it as events (section 2.4); with `parts` > 0, `RUNNING` until the day's last part (section 5) |

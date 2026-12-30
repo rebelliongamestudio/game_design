@@ -122,20 +122,20 @@ func test_failed_round_reuses_saved_draw_without_charging_attack_twice() -> void
 	var origin := String(state.military_cohorts[cohort]["source_population_field"])
 	state.military_cohorts[cohort]["source_population_field"] = "invalid"
 	var food := Units.record(state, String(battle.att.units[0])).supplies
-	var failed := BattleDay.step(repo, state, battle.id)
+	var failed := BattleSystem.step_battle(repo, state, battle.id)
 	assert_eq(failed.status, "error")
 	assert_eq(battle.rounds, 0)
 	assert_eq(Units.record(state, String(battle.att.units[0])).supplies, food)
 	var held := state.rng.to_dict()
 	var pending: Dictionary = battle.pending_round.to_dict()
-	BattleDay.step(repo, state, battle.id)
+	BattleSystem.step_battle(repo, state, battle.id)
 	assert_eq(state.rng.to_dict(), held)
 	assert_eq(battle.pending_round.to_dict(), pending)
 	var twin := Scenario.roundtrip(state)
 	state.military_cohorts[cohort]["source_population_field"] = origin
 	twin.military_cohorts[cohort]["source_population_field"] = origin
-	var twins := BattleDay.step(repo, twin, battle.id)
-	var step := BattleDay.step(repo, state, battle.id)
+	var twins := BattleSystem.step_battle(repo, twin, battle.id)
+	var step := BattleSystem.step_battle(repo, state, battle.id)
 	assert_eq([twins.status, twins.error, StateRecord.save_list(twins.events)], [step.status, step.error, StateRecord.save_list(step.events)])
 	assert_eq(state.rng.to_dict(), held)
 	assert_eq(SaveLoad.state_hash(state), SaveLoad.state_hash(twin))

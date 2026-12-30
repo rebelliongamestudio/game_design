@@ -1,7 +1,7 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 ## Raising an axe regiment through the same order the recruitment panel sends (ARMY_RECRUIT), with
-## the shipped axemen recruitment row (build_days 3), and loading a save from before the arm.
+## the shipped axemen recruitment row (build_days 3).
 var repo: DataRepository
 var state: GameState
 var request: Dictionary
@@ -35,7 +35,6 @@ func test_raise_an_axe_regiment() -> void:
 	for table: Dictionary in [state.army_roster, state.regiments, state.foes, state.town_seat, state.military_rosters,
 			state.military_cohorts, state.military_events]:
 		table.clear()
-	state.military_migration = null
 	state.battles.clear()
 	var actions := ActionSystem.new(repo)
 	var req := ActionRequest.make("ARMY_RECRUIT", request)
@@ -55,27 +54,3 @@ func test_raise_an_axe_regiment() -> void:
 	var reg := Units.row(repo, code, state)
 	assert_eq(Units.arm_of(repo, reg), "axemen")
 	assert_gt(reg.axemen, 0)
-
-func test_old_save_without_axemen_loads() -> void:
-	var data: Dictionary = JSON.parse_string(JSON.stringify(state.to_dict()))
-	_strip(data)
-	var loaded := SuiteData.load_save(repo, data)
-	assert_gt(loaded.army_roster.size(), 0)
-	# The steps the kernel's load_campaign runs after parsing a save.
-	var personnel := MilitaryBootstrap.migrate(repo, loaded)
-	assert_true(personnel.is_ok(), str(personnel.error))
-	var organization := MilitaryReorganization.reconcile(repo, loaded)
-	assert_true(organization.is_ok(), str(organization.error))
-	for code: String in loaded.army_roster:
-		var reg := Units.row(repo, code, loaded)
-		assert_eq(reg.axemen, 0, code)
-		assert_ne(Units.arm_of(repo, reg), "axemen", code)
-
-func _strip(value: Variant) -> void:
-	if value is Dictionary:
-		(value as Dictionary).erase("axemen")
-		for key: Variant in value:
-			_strip(value[key])
-	elif value is Array:
-		for item: Variant in value:
-			_strip(item)

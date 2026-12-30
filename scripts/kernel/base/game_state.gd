@@ -401,7 +401,6 @@ var battle_reports: Array[KingReport] = []
 ## Battle id -> its news since its last letter (BattleLetters). It is the state's and not the battle's:
 ## that letter is written at the end of the day, when a battle that ended is already gone.
 var battle_untold: Dictionary[String, BattleNews.Untold] = {}
-var military_migration: MilitaryMigration = null  ## null while the army has no people yet
 ## town code -> the one unit holding its seat (ArmyGround).
 var town_seat: Dictionary = {}
 ## The couriers on the road (CourierSystem), walked in ascending id order.
@@ -481,7 +480,7 @@ var resume_speed := 0
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion. What
 ## `from_dict` still converts of versions before 16 is for no save that loads, and goes.
-const SAVE_VERSION := 20
+const SAVE_VERSION := 22
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 ## The flag by which the story said, before version 13, that somebody was held -> whom.
@@ -573,7 +572,6 @@ func to_dict() -> Dictionary:
 		"battle_reports": encode_values(StateRecord.save_list(battle_reports)),
 		"battle_untold": encode_values(BattleNews.Untold.save_all(battle_untold)),
 		"recruitment_projects": null,
-		"military_migration": military_migration.to_dict() if military_migration != null else {},
 		"town_losses": encode_values(StateRecord.save_list(town_losses)),
 		"town_takes": encode_values(StateRecord.save_list(town_takes)),
 		"sightings": null, "scout_log": null,
@@ -631,7 +629,7 @@ const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "militar
 	"battle_orders", "unit_tasks", "battle_events", "battle_records", "battle_reports", "battle_untold",
 	"houses", "realms", "loans", "promises", "caught", "hazards", "town_stock", "manor_works", "couriers", "missives",
 	"knowledge", "source_trust", "claims", "agent_memory",
-	"event_state", "news_box", "law_decree", "law_in_force", "day_resolution", "military_migration",
+	"event_state", "news_box", "law_decree", "law_in_force", "day_resolution",
 	"territory_log", "deeds", "remarks", "world_log", "manor_log", "development_log", "army_roster"]
 
 ## The fields that hold objects of other classes; `fingerprints` and `copy` take each by its name.
@@ -751,34 +749,9 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_list_or_table(whole(d.get("prisoner_batches", {})), s.prisoner_batches)
 	StateRecord.load_table(whole(d.get("prisoner_events", {})), s.prisoner_events)
 	StateRecord.load_list_or_table(whole(d.get("battle_records", {})), s.battle_records)
-	var migration: Dictionary = whole(d.get("military_migration", {}))
-	if migration.is_empty() and d.has("military_organization_version"):
-		migration = {"import_main_v7": {
-			"organization_version": decode_values(d.get("military_organization_version", 0)),
-			"organization_pending": bool(d.get("military_migration_pending", false)),
-			"unit_mapping": decode_values(d.get("military_unit_aliases", {})),
-			"conflicts": decode_values(d.get("military_conflicts", []))}}
-	var personnel := {"military_cohorts": d.get("military_cohorts", {}), "military_rosters": d.get("military_rosters", {}),
-		"military_events": d.get("military_events", {})}
-	var of_main_v7 := migration.has("import_main_v7")
-	if of_main_v7:
-		if d.has("military_migration"):
-			migration = decode_values(d["military_migration"])
-			of_main_v7 = migration.has("import_main_v7")
-		personnel = decode_values(personnel)
-	personnel = whole(personnel)
-	StateRecord.load_table(personnel["military_cohorts"], s.military_cohorts)
-	StateRecord.load_table(personnel["military_rosters"], s.military_rosters)
-	StateRecord.load_table(personnel["military_events"], s.military_events)
-	# The keys of the per-figure body layer the kernel no longer has (CLAUDE.md, "The
-	# kernel stops at the regiment") are dropped from a save that still carries them.
-	for key: String in ["body_version", "body_motion", "body_battle"]:
-		migration.erase(key)
-	if not migration.is_empty():
-		s.military_migration = MilitaryMigration.new()
-		s.military_migration.read(migration)
-	for key: String in ["body_battle", "body_march"]:
-		under_way.erase(key)
+	StateRecord.load_table(whole(d.get("military_cohorts", {})), s.military_cohorts)
+	StateRecord.load_table(whole(d.get("military_rosters", {})), s.military_rosters)
+	StateRecord.load_table(whole(d.get("military_events", {})), s.military_events)
 	# An older save kept two screen notes in the unfinished day:
 	# its start (now the journal's "start") and the chosen speed (now
 	# resume_speed).
@@ -907,10 +880,10 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_list(decode_values(d.get("deeds", [])), s.deeds)   # absent while empty, and from an earlier save
 	StateRecord.load_list(decode_values(d.get("remarks", [])), s.remarks)
 	StateRecord.load_table(whole(d.get("arcs", {})), s.arcs)   # absent from an earlier save
-	StateRecord.load_table(__without_bodies(decode_values(d.get("regiments", {}))), s.regiments)
-	Regiment.count_deserters(s, personnel["military_events"])
+	StateRecord.load_table(decode_values(d.get("regiments", {})), s.regiments)
+	Regiment.count_deserters(s, whole(d.get("military_events", {})))
 	# Saves from before the raiders carry none of these: no foe in the field.
-	StateRecord.load_table(__without_bodies(decode_values(d.get("foes", {}))), s.foes)
+	StateRecord.load_table(decode_values(d.get("foes", {})), s.foes)
 	StateRecord.load_table(decode_values(d.get("ai_hosts", {})), s.ai_hosts)
 	StateRecord.load_table(decode_values(d.get("sieges", {})), s.sieges)
 	s.siege_next_id = int(d.get("siege_next_id", 0))
@@ -919,18 +892,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_list_or_table(decode_values(d.get("town_walls", {})), s.town_walls, "town")
 	# Nor a choice of what to learn: the king has chosen nothing yet.
 	StateRecord.load_list_or_table(decode_values(d.get("learning", {})), s.learning, "chosen_at")
-	var fought: Array = decode_values(d.get("battles", []))
-	for battle: Variant in fought:
-		if battle is Dictionary:
-			for key: String in ["body_version", "body_round", "body_round_plan"]:
-				battle.erase(key)
-			# The version-7 import refuses a battle still being fought with no list for a side; only
-			# the saved row can say, and a record reads it as an empty side.
-			if of_main_v7 and not bool(battle.get("ended", false)) \
-					and not bool(battle.get("finished", false)) \
-					and not Battle.lists_sides(battle):
-				s.military_migration.import_main_v7.sideless_battle = true
-	StateRecord.load_list(fought, s.battles)
+	StateRecord.load_list(decode_values(d.get("battles", [])), s.battles)
 	s.battle_aliases = whole(d.get("battle_aliases", {}))   # older saves: none merged
 	StateRecord.load_list_or_table(whole(d.get("battle_orders", {})), s.battle_orders)
 	StateRecord.load_table(whole(d.get("unit_tasks", {})), s.unit_tasks)
@@ -996,17 +958,6 @@ func __mark_the_held() -> void:
 		who.hold(true)
 		if flag == "c0_cassian_held" and not Character.LEFT_COURT in who.flags:
 			who.flags.append(Character.LEFT_COURT)
-
-
-## The saved rows of a table of regiments without the retired keys: the figure model's, and the
-## count of days by which a regiment had a camp before it had one of its own (Regiment.Camp).
-static func __without_bodies(rows: Dictionary) -> Dictionary:
-	for entry: Variant in rows.values():
-		if entry is Dictionary:
-			entry.erase("body_groups")
-			entry.erase("body_reconciliation")
-			entry.erase("hold_days")
-	return rows
 
 
 ## Every metric a campaign starts with, in one place: new_campaign seeds a

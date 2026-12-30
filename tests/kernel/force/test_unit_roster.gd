@@ -9,11 +9,10 @@ const Corpus := preload("res://tests/state_corpus.gd")
 const TABLE_OWNERS: Array[String] = [
 	"res://scripts/kernel/base/game_state.gd",            # load, copy
 	"res://scripts/kernel/force/military_roster.gd",       # enlist
-	"res://scripts/kernel/regiments/military_reorganization.gd",
 	"res://scripts/kernel/month/military_bootstrap.gd",
 	"res://scripts/kernel/march/town_militia.gd",          # a stood-down militia's roster goes
 ]
-const FIELDS := "commander_id|cohort_ids|commander_cohort_id|living_cap_men|appointments|vacancy_reason|extra"
+const FIELDS := "commander_id|cohort_ids|commander_cohort_id|living_cap_men|appointments|extra"
 
 
 func _record() -> Dictionary:
@@ -27,7 +26,6 @@ func test_a_record_reads_back_as_saved() -> void:
 	var bare := {"commander_id": "", "cohort_ids": []}
 	assert_eq(UnitRoster.from_dict(bare).to_dict(), bare, "no optional key is added")
 	var other := _record()
-	other["vacancy_reason"] = "waiting"
 	other["legacy_note"] = {"kept": true}
 	assert_eq(UnitRoster.from_dict(other).to_dict(), other, "optional and other keys are kept")
 
@@ -40,18 +38,6 @@ func test_the_write_methods_save_what_they_did() -> void:
 	r.appoint(3, "ser", "a", "chosen")
 	assert_eq(r.to_dict()["appointments"], [{"day": 3, "from": "", "to": "ser", "reason": "chosen"}])
 	assert_eq(r.to_dict()["commander_cohort_id"], "a")
-	r.vacate("split")
-	assert_eq(r.to_dict(), {"commander_id": "", "cohort_ids": [], "commander_cohort_id": "",
-		"living_cap_men": 500, "appointments": [], "vacancy_reason": "split"})
-	r.clear_vacancy()
-	assert_false(r.to_dict().has("vacancy_reason"))
-	# a message is kept whole, and a copy does not share it
-	r.vacate(Msg.make("army.personnel.awaiting_noble"))
-	var copy := UnitRoster.from_dict(r.to_dict())
-	assert_eq(copy.vacancy_reason, Msg.make("army.personnel.awaiting_noble"))
-	r.vacancy_reason["params"]["x"] = 1
-	assert_eq(copy.vacancy_reason, Msg.make("army.personnel.awaiting_noble"), "the copy holds its own message")
-	r.clear_vacancy()
 	var before := r.revision
 	var table := {"u": r}
 	var key := StateRecord.revision_of(table)

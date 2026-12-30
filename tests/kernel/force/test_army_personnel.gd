@@ -12,7 +12,6 @@ func before_each() -> void:
 	state.military_rosters.clear()
 	state.military_cohorts.clear()
 	state.military_events.clear()
-	state.military_migration = null
 	state.army.conduct_marks.clear()
 	state.men_marks.clear()
 	state.tick = 2

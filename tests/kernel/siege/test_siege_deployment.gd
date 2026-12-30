@@ -75,17 +75,12 @@ func test_destroyed_only_deployed_column_cannot_maintain_a_blockade() -> void:
 	assert_false(SiegeGround.besieged(repo, s, town))
 	assert_eq(SiegeSystem.attack_power(repo, s, town), 0)
 
-func test_legacy_siege_without_deployed_columns_preserves_history_but_pauses() -> void:
+func test_a_siege_none_of_whose_columns_stands_there_pauses() -> void:
 	Play.place(repo, s, first, Play.town_m(repo, town) + Vector2i(46000, 0), ArmySystem.ORDER_STANDBY)
 	s.ai_hosts[host].mode = "SIEGE"
-	s.ai_hosts[host].extra["siege_progress"] = 250
-	s.ai_hosts[host].extra["siege_days"] = 4
-	s.ai_hosts[host].extra["assault"] = 1
 	EnemyAi.step_day(repo, s)
 	assert_eq(s.ai_hosts[host].mode, "DEPLOYING")
-	assert_eq(SiegeSystem.record_of(s, host).assault_due, true)
-	assert_eq(SiegeSystem.record_of(s, host).days, 4)
-	assert_false(SiegeSystem.record_of(s, host).assault)
+	assert_eq(SiegeSystem.record_of(s, host).militia, [], "no militia for a siege already running")
 	assert_false(SiegeGround.besieged(repo, s, town))
 
 func test_deployed_columns_can_be_attacked_in_the_field() -> void:
@@ -149,29 +144,6 @@ func test_only_arrived_personnel_contribute_and_late_reinforcements_do_not_reset
 	HostSieges.settle_day(repo, s)
 	assert_eq(SiegeSystem.record_of(s, host).days, 3)
 	assert_eq(s.ai_hosts[host].deployment.to_dict(), deployment)
-
-func test_legacy_restore_keeps_transaction_cursor_and_defers_assault() -> void:
-	Play.place(repo, s, first, Play.town_m(repo, town) + Vector2i(46000, 0), ArmySystem.ORDER_STANDBY)
-	s.ai_hosts[host].mode = "SIEGE"
-	s.ai_hosts[host].extra["siege_progress"] = 250
-	s.ai_hosts[host].extra["siege_days"] = 4
-	s.ai_hosts[host].extra["assault"] = 1
-	s.day_resolution = DayResolution.begin(s.day, false)
-	s.day_resolution.consumed_tokens = ["known"]
-	var cursor := s.day_resolution.to_dict()
-	EnemyHostMarch.ensure_deployments(repo, s)
-	assert_eq(s.day_resolution.to_dict(), cursor)
-	assert_true(SiegeSystem.record_of(s, host).assault_due)
-	Play.place(repo, s, late, Play.town_m(repo, town) + Vector2i(-3000, 0), ArmySystem.ORDER_STANDBY)
-	s.day += 1
-	EnemyAi.step_day(repo, s)
-	assert_false(SiegeSystem.record_of(s, host).assault, "deployment completed before battles; no immediate assault")
-	assert_true(BattleDay.prepare_day(repo, s).is_empty())
-	assert_eq(SiegeSystem.record_of(s, host).assault_due, true)
-	assert_eq(SiegeSystem.record_of(s, host).days, 4)
-	HostSieges.settle_day(repo, s)
-	assert_true(SiegeSystem.record_of(s, host).assault, "owed assault armed after today's battles")
-	assert_eq(s.day_resolution.to_dict(), cursor)
 
 func test_completed_deployment_with_no_column_present_cannot_blockade_or_capture() -> void:
 	Play.place(repo, s, late, Play.town_m(repo, town) + Vector2i(-3000, 0), ArmySystem.ORDER_STANDBY)

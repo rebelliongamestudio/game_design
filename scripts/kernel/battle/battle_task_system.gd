@@ -33,10 +33,6 @@ static func combat_action(repo: DataRepository, state: GameState, battle: Battle
 	var fallback := BattleOrders.kind(battle, side)
 	var result := UnitAction.make(fallback, Msg.make("battle.reason.side_action", {"action": BattleOrderRule.word(repo, fallback)}))
 	var held := Units.record(state, unit)
-	var hold_battle := held.tie.living_hold_battle if held != null else -1
-	if hold_battle >= 0 and Battle.canonical(state, hold_battle) == battle.id:
-		result = UnitAction.make("hold", Msg.make("battle.reason.detachment_holds"))
-		result.living_hold = true
 	if side == "":
 		return result
 	if fallback == "retreat" or battle.flight.routed_side == side \
@@ -50,7 +46,7 @@ static func combat_action(repo: DataRepository, state: GameState, battle: Battle
 		waiting.standoff = true
 		return waiting
 	var tactic := BattleTacticUse.of(battle, unit)
-	if tactic != "" and not result.living_hold:
+	if tactic != "":
 		result = BattleTacticUse.action(repo, state, battle, unit)
 	var given := current(state, unit)
 	if given == null or (tactic != "" and not given.request.task in BattleTacticUse.TASKS_LEFT):

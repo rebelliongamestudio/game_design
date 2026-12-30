@@ -146,9 +146,6 @@ func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
 	last_month_report = null
 	if state.day_resolution == null:
 		ArmyGroups.let_go(data, state)
-		var reorg := MilitaryReorganization.reconcile(data, state)
-		if not reorg.is_ok():
-			return Day.stopped(reorg.error)
 		state.day_resolution = DayResolution.begin(state.day,
 			close_month or state.day >= Calendar.DAYS_PER_TICK, state.absolute_day(), int(data.bal("battle_substeps")))
 		state.day_resolution.journal.start = start
@@ -185,15 +182,12 @@ func __run_phases(state: GameState, parts: int) -> Day:
 	return __end_day(state, state.day_resolution.absolute_day, last_month_report)
 
 
-## The day is over: what it leaves to tell, and the regiments that must be divided.
+## The day is over: what it leaves to tell.
 func __end_day(state: GameState, ended: int, report: TickReport) -> Day:
 	battles_over = OutsideNews.battles_over(state)
 	var over := state.day_resolution
 	state.day_resolution = null
 	ArmyGroups.let_go(data, state)
-	var organization := MilitaryReorganization.reconcile(data, state)
-	if not organization.is_ok():
-		return Day.stopped(organization.error)
 	var out := Day.new()
 	out.journal = over.journal
 	out.ended = ended
@@ -531,7 +525,7 @@ func __fight_next(state: GameState) -> Progress:
 	var offer := _offer_battle_event(state, battle_id)
 	if offer.status == Progress.BLOCKED:
 		return offer
-	var result := BattleDay.step(data, state, battle_id)
+	var result := BattleSystem.step_battle(data, state, battle_id)
 	if not result.is_ok():
 		return result
 	today = DayResolution.edit_of(state)
