@@ -1,6 +1,6 @@
 extends SessionTest
 ## What the screens do as a month closes falls into one frame, the one the day ends in. So the work is
-## counted: no offer is priced before its hint is shown, and each view fills itself once.
+## counted: no offer is priced before it can be seen or its hint is shown, and each view fills itself once.
 
 ## Counts the prices asked for.
 class CountingKernel extends Kernel:
@@ -66,6 +66,25 @@ func test_the_order_bar_asks_no_price_until_a_hint_is_shown() -> void:
 	assert_eq(_kernel.priced, 1, "a hint prices its own offer alone")
 	assert_eq((offers[0] as OfferButton).get_tooltip(Vector2(3, 3)), hint)
 	assert_eq(_kernel.priced, 1, "once, however the mouse moves over it")
+
+
+## Read without the pointer: who advises it, the whole price and the effect, the price asked for once.
+func test_an_open_council_tells_under_each_advice_who_gives_it_and_what_it_costs() -> void:
+	var court := _court()
+	_close_a_month()
+	_kernel.priced = 0
+	court.enter_council()
+	var offers := court.suggestion_buttons()
+	var last := offers[offers.size() - 1] as OfferButton
+	await wait_until(func() -> bool: return last.is_visible_in_tree(), 3.0)
+	assert_eq(_kernel.priced, offers.size(), "each once")
+	for offer: OfferButton in offers:
+		var who := session.kernel.court.spokesman_for(String(offer.offer["seat"]))
+		assert_true(offer.under.is_visible_in_tree())
+		assert_true(offer.under.text.begins_with(Words.text(session.kernel.names, Msg.person(who))), offer.under.text)
+		for told in offer.get_tooltip().split("\n"):
+			assert_string_contains(offer.under.text, told)
+	assert_eq(_kernel.priced, offers.size(), "and the hint asks for none again")
 
 
 ## The order runs on another day than the one its offer was made on: the hint tells that day's price.

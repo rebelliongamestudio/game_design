@@ -37,12 +37,12 @@ func _soldier(f: Dictionary) -> String:
 ## Somebody the story still needs, now one of the first unit's men; who it is.
 func _raise_one_the_story_needs(f: Dictionary) -> String:
 	var ids: Array = f.repo.story_needs.keys().filter(func(id: String) -> bool: return StoryPeople.needed(f.state, id))
-	var origin: MilitaryCohort = f.state.military_cohorts[f.state.military_rosters[f.att[0]].cohort_ids[-1]]
+	var origin: MilitaryCohort = f.state.force.military_cohorts[f.state.force.military_rosters[f.att[0]].cohort_ids[-1]]
 	var cohort := MilitaryCohort.of("fixture:needed", f.att[0], origin.source_province, origin.source_population_field, "noble", 1)
-	Unit.edit_of(f.state, f.att[0]).set_men("infantry", 151)
+	f.state.force.unit_to_write(f.att[0]).set_men("infantry", 151)
 	var raised := MilitaryRoster.mobilize(f.repo, f.state, "fixture:needed:raised", [cohort], "Test captain")
 	assert_true(raised.is_ok(), str(raised.error))
-	(StateRecord.edit(f.state.military_cohorts, "fixture:needed") as MilitaryCohort).person_id = ids[0]
+	f.state.force.cohort_to_write("fixture:needed").person_id = ids[0]
 	return ids[0]
 
 
@@ -370,7 +370,7 @@ func test_somebody_the_story_needs_gets_away() -> void:
 		var who := _raise_one_the_story_needs(f)
 		assert_true(StoryPeople.needed(f.state, who), who)
 		_take(f, SmallForce._BREAK_OUT)
-		var after: MilitaryCohort = f.state.military_cohorts["fixture:needed"]
+		var after: MilitaryCohort = f.state.force.military_cohorts["fixture:needed"]
 		assert_eq([after.dead, after.captured_current, after.released], [0, 0, 1], quarter)
 		assert_eq(_living(f), 0)
 

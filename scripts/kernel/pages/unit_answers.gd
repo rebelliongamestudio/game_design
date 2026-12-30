@@ -54,12 +54,12 @@ func drawn_key() -> int:
 		var rows := 0
 		for table: Dictionary in [state.regiments, state.foes]:
 			for code: String in table:
-				var row: Unit = state.army_roster.get(code)
-				var ranks: UnitRoster = state.military_rosters.get(code)
+				var row: Unit = state.force.army_roster.get(code)
+				var ranks: UnitRoster = state.force.military_rosters.get(code)
 				rows = hash([rows, row.revision if row != null else -1, ranks.revision if ranks != null else -1])
-		return hash([state.get_instance_id(), state.absolute_day(), DevMode.on, rows, state.army_roster.hash(),
+		return hash([state.get_instance_id(), state.absolute_day(), DevMode.on, rows, state.force.army_roster.hash(),
 			_table_key(state.regiments), _table_key(state.foes), state.force.revision,
-			state.military_rosters.hash(), state.military_cohorts.hash(),
+			state.force.military_rosters.hash(), state.force.military_cohorts.hash(),
 			Sight.sightings_key(state), StateRecord.revision_of_list(Battle.all(state)),
 			StateRecord.revision_of_list(BattleRecord.all(state)), StateRecord.revision_of_list(BattleReports.received(state)),
 			AbandonedCamps.key(state), state.land.tree_revision,

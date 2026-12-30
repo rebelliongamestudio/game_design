@@ -34,7 +34,8 @@ static func new_campaign(data: DataRepository, seed_value: int) -> GameState:
 	HouseContract.ensure(data, s)
 	ForeignCourts.ensure(data, s)
 	# The validated army as its units.
-	s.army_roster = split.roster
+	for code: String in split.roster:
+		s.force.put_unit(code, split.roster[code])
 	for town: String in split.seats:
 		s.land.seat_unit(town, split.seats[town])
 	var personnel := MilitaryBootstrap.initialize(data, s)

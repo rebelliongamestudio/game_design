@@ -28,7 +28,7 @@ func before_each() -> void:
 
 
 func __go() -> void:
-	assert_true(Annexation.join(repo, s, [MapManors.target_cell(repo, EnemyHost.KIND_TOWN, town)], abroad, "a test"))
+	assert_true(Annexation.join(repo, s, [MapManors.target_cell(repo, EnemyHost.KIND_TOWN, town)], abroad, "a test", MilitaryCohort.held_by_field(s, s.land.province_of(MapManors.target_cell(repo, EnemyHost.KIND_TOWN, town)))))
 
 
 func test_a_reign_starts_with_the_packs_towns() -> void:

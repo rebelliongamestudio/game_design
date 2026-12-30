@@ -346,7 +346,7 @@ static func _plan_factor(repo: DataRepository, arm: String, heads: int, stance: 
 ## The sides a supposed host may take: every realm in play but the crown's, by code, then Unknown.
 static func sides(repo: DataRepository, state: GameState) -> Array:
 	var mine := repo.resolve_realm("player_realm")
-	var out: Array = MapOwnership.realms_in_play(repo, state).filter(func(k: String) -> bool: return k != mine)
+	var out: Array = ArmySystem.realms_in_play(repo, state).filter(func(k: String) -> bool: return k != mine)
 	out.sort()
 	out.append(WarPlans.UNKNOWN)
 	return out

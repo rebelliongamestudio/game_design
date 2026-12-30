@@ -22,8 +22,8 @@ static func broken(repo: DataRepository, state: GameState, settled := true) -> A
 ## The people of each cohort, to compare a later state with (`moved`).
 static func people(state: GameState) -> Dictionary:
 	var out := {}
-	for id: String in state.military_cohorts:
-		var c := state.military_cohorts[id]
+	for id: String in state.force.military_cohorts:
+		var c := state.force.military_cohorts[id]
 		out[id] = [c.initial, c.dead, c.released, c.person_id, c.held(), c.unit_code]
 	return out
 
@@ -35,9 +35,9 @@ static func moved(before: Dictionary, state: GameState) -> Array[String]:
 	var out: Array[String] = []
 	for id: String in before:
 		var was: Array = before[id]
-		var c: MilitaryCohort = state.military_cohorts.get(id)
+		var c: MilitaryCohort = state.force.military_cohorts.get(id)
 		if c == null:
-			__want(out, int(was[4]) == 0 or (__is_militia(was[5]) and not state.army_roster.has(was[5])), "cohort %s of %s went with %d people in it" % [id, was[5], was[4]])
+			__want(out, int(was[4]) == 0 or (__is_militia(was[5]) and not state.force.army_roster.has(was[5])), "cohort %s of %s went with %d people in it" % [id, was[5], was[4]])
 			continue
 		__want(out, c.initial == int(was[0]) and c.person_id == String(was[3]), "cohort %s was %s, is now %d of %s" % [id, was, c.initial, c.person_id])
 		__want(out, c.dead >= int(was[1]) and c.released >= int(was[2]), "cohort %s has fewer dead or released than before" % id)
@@ -55,16 +55,16 @@ static func __want(out: Array[String], holds: bool, what: String) -> void:
 
 static func __cohorts(repo: DataRepository, state: GameState, out: Array[String]) -> void:
 	var rostered := {}
-	for code: String in state.military_rosters:
-		for id: String in state.military_rosters[code].cohort_ids:
+	for code: String in state.force.military_rosters:
+		for id: String in state.force.military_rosters[code].cohort_ids:
 			if rostered.has(id):   # thousands of them: what is wrong is worded where something is
 				out.append("cohort %s is in the rosters of %s and %s" % [id, rostered[id], code])
-			if not state.military_cohorts.has(id):
+			if not state.force.military_cohorts.has(id):
 				out.append("the roster of %s names no cohort %s" % [code, id])
 			rostered[id] = code
 	var serves := {}
-	for id: String in state.military_cohorts:
-		var c := state.military_cohorts[id]
+	for id: String in state.force.military_cohorts:
+		var c := state.force.military_cohorts[id]
 		var why: Variant = MilitaryRoster.cohort_error(repo, c)
 		if c.id != id or not Msg.is_blank(why):
 			out.append("cohort %s: %s %s" % [id, why, c.to_dict()])
@@ -83,21 +83,21 @@ static func __rosters(repo: DataRepository, state: GameState, out: Array[String]
 			for code in project.units():
 				assembling[code] = true
 	var commands := {}
-	for code: String in state.military_rosters:
-		var roster := state.military_rosters[code]
-		__want(out, state.army_roster.has(code) or assembling.has(code), "%s has people and is no unit" % code)
+	for code: String in state.force.military_rosters:
+		var roster := state.force.military_rosters[code]
+		__want(out, state.force.army_roster.has(code) or assembling.has(code), "%s has people and is no unit" % code)
 		var who := roster.commander_id
 		if who == "":
 			continue
 		__want(out, not commands.has(who), "%s commands %s and %s" % [who, commands.get(who), code])
 		commands[who] = code
-		var place: MilitaryCohort = state.military_cohorts.get(roster.commander_cohort_id)
+		var place: MilitaryCohort = state.force.military_cohorts.get(roster.commander_cohort_id)
 		__want(out, place != null and place.person_id == who and roster.commander_cohort_id in roster.cohort_ids,
 			"%s commands %s from no place in it (%s)" % [who, code, roster.commander_cohort_id])
 		__want(out, place == null or place.fit + place.wounded == 1, "%s commands %s dead, captive or released" % [who, code])
-	for code: String in state.army_roster:
-		var row: Unit = state.army_roster[code]
-		__want(out, row.is_naval or state.military_rosters.has(code), "unit %s has no people's roster" % code)
+	for code: String in state.force.army_roster:
+		var row: Unit = state.force.army_roster[code]
+		__want(out, row.is_naval or state.force.military_rosters.has(code), "unit %s has no people's roster" % code)
 		for arm: String in repo.arms:
 			__want(out, row.men(arm) >= 0, "%s has %s %s" % [code, row.get(arm), arm])
 
@@ -105,7 +105,7 @@ static func __rosters(repo: DataRepository, state: GameState, out: Array[String]
 static func __prisoners(repo: DataRepository, state: GameState, out: Array[String]) -> void:
 	var held := {}
 	var named := {}
-	for batch in state.prisoner_batches:
+	for batch in state.force.prisoner_batches:
 		var id := batch.id
 		var count := batch.commoners + batch.nobles
 		__want(out, (count > 0 or not batch.is_held()) and batch.is_held() == (batch.holder_code != ""), "batch %s is %s, with %d people, at '%s'" % [id, batch.disposition, count, batch.holder_code])
@@ -118,8 +118,8 @@ static func __prisoners(repo: DataRepository, state: GameState, out: Array[Strin
 		for person in batch.named_ids:
 			__want(out, not named.has(person), "%s is a prisoner twice" % person)
 			named[person] = id
-	for id: String in state.military_cohorts:
-		var taken := state.military_cohorts[id].captured_current
+	for id: String in state.force.military_cohorts:
+		var taken := state.force.military_cohorts[id].captured_current
 		__want(out, taken == int(held.get(id, 0)), "%d of cohort %s are captive, %d are kept" % [taken, id, held.get(id, 0)])
 		held.erase(id)
 	__want(out, held.is_empty(), "prisoners of no cohort: %s" % held)
@@ -127,7 +127,7 @@ static func __prisoners(repo: DataRepository, state: GameState, out: Array[Strin
 
 static func __population(repo: DataRepository, state: GameState, out: Array[String]) -> void:
 	var serving := {}
-	for c: MilitaryCohort in state.military_cohorts.values():
+	for c: MilitaryCohort in state.force.military_cohorts.values():
 		var path := WorldField.people_path(c.source_province, c.source_population_field)
 		serving[path] = int(serving.get(path, 0)) + c.held()
 	for path: String in serving:
@@ -160,7 +160,7 @@ static func __units(repo: DataRepository, state: GameState, out: Array[String]) 
 		var ours := is_same(table, state.regiments)
 		for code: String in table:
 			var entry: Regiment = table[code]
-			var row: Unit = state.army_roster.get(code)
+			var row: Unit = state.force.army_roster.get(code)
 			__want(out, row != null, "%s has a record and is no unit" % code)
 			var realm := row.kingdom_code if row != null else ""
 			__want(out, (realm == repo.resolve_realm("player_realm")) == ours, "%s of %s is among the %s" % [code, realm, "crown's" if ours else "foes"])
@@ -216,10 +216,10 @@ static func __orders(_repo: DataRepository, state: GameState, out: Array[String]
 	for unit: String in state.battle.unit_tasks:
 		var tasks: UnitTasks = state.battle.unit_tasks[unit]
 		__want(out, tasks.current_id == "" or tasks.current() != null, "%s has the unknown task %s" % [unit, tasks.current_id])
-		__want(out, state.army_roster.has(unit) or __is_militia(unit), "a task of %s, which is no unit" % unit)   # the receipts outlive a militia
+		__want(out, state.force.army_roster.has(unit) or __is_militia(unit), "a task of %s, which is no unit" % unit)   # the receipts outlive a militia
 	for task in state.army.army_tasks:
 		for unit in task.units:
-			__want(out, state.army_roster.has(unit), "task %s is of %s, which is no unit" % [task.id, unit])
+			__want(out, state.force.army_roster.has(unit), "task %s is of %s, which is no unit" % [task.id, unit])
 
 
 ## A unit may keep the seat of a town that fell this day: the next march clears it (ArmyGround.reconcile).
@@ -254,7 +254,7 @@ static func __factions(repo: DataRepository, state: GameState, out: Array[String
 static func __revolt(repo: DataRepository, state: GameState, out: Array[String]) -> void:
 	var realm := repo.resolve_realm("rebel_realm")
 	var land := repo.provinces.keys().filter(func(p: String) -> bool: return state.land.realm_of(p) == realm)
-	var units := state.army_roster.keys().filter(func(c: String) -> bool: return (state.army_roster[c] as Unit).kingdom_code == realm)
+	var units := state.force.army_roster.keys().filter(func(c: String) -> bool: return (state.force.army_roster[c] as Unit).kingdom_code == realm)
 	var revolt := state.realm.revolt
 	if revolt == null:
 		__want(out, land.is_empty() and units.is_empty(), "there is no revolt, and the rebels hold %s and %s" % [land, units])
@@ -326,7 +326,7 @@ static func __riders(repo: DataRepository, state: GameState, out: Array[String])
 
 ## Whether a courier can be bound for `target`: a unit, the king, or a law's or a proposal's scope.
 static func __is_place(repo: DataRepository, state: GameState, target: String) -> bool:
-	if state.army_roster.has(target) or __is_militia(target):   # which may have stood down while the courier rode
+	if state.force.army_roster.has(target) or __is_militia(target):   # which may have stood down while the courier rode
 		return true
 	var name := target.get_slice(":", 1)
 	match target.get_slice(":", 0) if ":" in target else "":

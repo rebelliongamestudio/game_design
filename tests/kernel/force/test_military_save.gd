@@ -13,12 +13,12 @@ func test_personnel_and_pending_recruitment_survive_json() -> void:
 			"moves": [{"cohort_id": "cohort", "from": "fit", "to": "dead", "count": 40}]}},
 		"recruitment_projects": [__levy().to_dict()],
 	}
-	for key: String in fields:   # in a subject's fields every number is written as "i5"
-		raw[key] = GameState.encode_values(fields[key]) if key == "recruitment_projects" else fields[key]
+	for key: String in fields:
+		raw[key] = GameState.encode_values(fields[key])
 	var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(raw)))
 	assert_not_null(loaded)
 	for key: String in fields:
-		var held: Variant = loaded.army.recruitment_projects if key == "recruitment_projects" else loaded.get(key)
+		var held: Variant = loaded.army.recruitment_projects if key == "recruitment_projects" else loaded.force.get(key)
 		assert_eq(held.to_dict() if held is StateRecord else StateRecord.save_list(held) if held is Array else StateRecord.save_table(held), fields[key], key)
 		assert_eq(GameState.decode_values(loaded.to_dict().get(key)), fields[key], key + " serializes")
 

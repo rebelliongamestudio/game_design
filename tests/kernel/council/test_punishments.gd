@@ -131,13 +131,13 @@ func test_he_is_gone_from_the_court_the_council_and_his_faction() -> void:
 
 ## An officer leaves his regiment, which is one man and its commander the fewer.
 func test_an_officer_leaves_his_regiment() -> void:
-	var place := String(MilitaryIndex.cohorts_of(s, ANSEL)[0])
-	var code := s.military_cohorts[place].unit_code
+	var place := String(s.force.cohorts_of(ANSEL)[0])
+	var code := s.force.military_cohorts[place].unit_code
 	var men := MilitaryRoster.living(s, code)
 	assert_true(sys.execute(__exile(ANSEL), __settled(s)).ok)
 	assert_eq(MilitaryRoster.living(s, code), men - 1)
 	assert_ne(UnitRoster.commander_of(s, code), ANSEL)
-	assert_eq(s.military_cohorts[place].released, 1)
+	assert_eq(s.force.military_cohorts[place].released, 1)
 	assert_eq(StateRules.broken(data, s), [] as Array[String])
 	assert_eq(TickEngine.new(data).resolve_day(s).status, "complete")
 
@@ -145,7 +145,7 @@ func test_an_officer_leaves_his_regiment() -> void:
 ## An officer whose regiment stands in a battle or holds a town under siege is not taken from it. A reprimand
 ## reaches him there.
 func test_an_officer_in_a_battle_or_a_siege_is_not_taken() -> void:
-	var code := s.military_cohorts[MilitaryIndex.cohorts_of(s, ANSEL)[0]].unit_code
+	var code := s.force.military_cohorts[s.force.cohorts_of(ANSEL)[0]].unit_code
 	var refused := Msg.make("order.refused.punish_engaged", {"character": ANSEL, "regiment": code})
 	var fighting := s.copy()
 	Play.in_battle(fighting, [code])
@@ -160,7 +160,7 @@ func test_an_officer_in_a_battle_or_a_siege_is_not_taken() -> void:
 
 ## One the enemy holds is not the king's to lock up or send away.
 func test_one_the_enemy_holds_is_not_punished() -> void:
-	var place := String(MilitaryIndex.cohorts_of(s, ANSEL)[0])
+	var place := String(s.force.cohorts_of(ANSEL)[0])
 	var foe := String(s.foes.keys()[0])
 	assert_true(PrisonerSystem.capture(data, s, PrisonerSystem.Capture.new("taken", 0, {foe: 1},
 		[MenMove.OfCohort.new(place, "fit", "captured_current", 1)], "taken", {ANSEL: foe})).is_ok())
@@ -256,8 +256,8 @@ func test_a_cell_and_the_way_out_of_it() -> void:
 	assert_eq((s.people.characters[ANSEL] as Character).opinion - opinion, int(data.bal("free_opinion")))
 	assert_false((s.people.characters[ANSEL] as Character).is_held())
 	assert_true(FactionSystem.at_court(s, ANSEL))
-	assert_eq(MilitaryIndex.cohorts_of(s, ANSEL).filter(func(id: String) -> bool:
-		return s.military_cohorts[id].fit + s.military_cohorts[id].wounded > 0), [], "no command comes back with him")
+	assert_eq(s.force.cohorts_of(ANSEL).filter(func(id: String) -> bool:
+		return s.force.military_cohorts[id].fit + s.force.military_cohorts[id].wounded > 0), [], "no command comes back with him")
 	assert_eq(Tie.feeling(s, EDGAR, KING), fell, "his kin have not forgotten")
 	assert_eq(StateRules.broken(data, s), [] as Array[String])
 

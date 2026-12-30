@@ -1,6 +1,6 @@
 class_name PrisonerBatch
 extends StateRecord
-## Captives of one cohort in one holder's hands since one capture: a row of `state.prisoner_batches`.
+## Captives of one cohort in one holder's hands since one capture: a row of `state.force.prisoner_batches`.
 ## The men themselves stay in their cohort, among its `captured_current`; the named and the wounded
 ## are some of the batch's people, not more of them. PrisonerSystem writes it, through edit_of.
 
@@ -71,16 +71,10 @@ static func taken(capture_id: String, cohort: MilitaryCohort, realm: String, hol
 
 ## The batch `id`, null for none.
 static func find(state: GameState, id: String) -> PrisonerBatch:
-	for batch in state.prisoner_batches:
+	for batch in state.force.prisoner_batches:
 		if batch.id == id:
 			return batch
 	return null
-
-
-static func edit_of(state: GameState, id: String) -> PrisonerBatch:
-	var batch: PrisonerBatch = edit_in(state.prisoner_batches, find(state, id))
-	batch.touch()
-	return batch
 
 
 func is_held() -> bool:

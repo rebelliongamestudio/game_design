@@ -324,7 +324,7 @@ func test_second_battle_does_not_replay_first() -> void:
 			if String(table[code].order) != ArmySystem.ORDER_MARCH:
 				continue
 			_infantry_equipment(repo, state, code, 100)
-			assert_true(Personnel.replace(repo, state, code, ArmySystem.personnel_capacity(repo, state.army_roster[code])).is_ok())
+			assert_true(Personnel.replace(repo, state, code, ArmySystem.personnel_capacity(repo, state.force.army_roster[code])).is_ok())
 	# One pair fights in substep zero; the other still marches to later contact.
 	var player := String(Play.land_regiments(repo, 1)[0])
 	var foe := String(state.foes.keys()[0])
@@ -582,7 +582,7 @@ func test_saved_battle_cursor_past_end_is_refused_atomically() -> void:
 
 
 func _infantry_equipment(repo: DataRepository, state: GameState, code: String, men: int) -> void:
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	for arm: String in repo.arms:
 		row.set_men(arm, 0)
 	row.infantry = men

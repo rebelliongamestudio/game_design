@@ -280,14 +280,14 @@ func test_a_cut_road_wins_and_clears_into_front() -> void:
 	var was := [foe.x, foe.y]
 	@warning_ignore("integer_division")
 	var mid := route[route.size() / 2]
-	Unit.edit_of(s, foe.regiment_code).x = mid.x
-	Unit.edit_of(s, foe.regiment_code).y = mid.y
+	s.force.unit_to_write(foe.regiment_code).x = mid.x
+	s.force.unit_to_write(foe.regiment_code).y = mid.y
 	var ev := SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(String(_ln().state), SupplyLines.CUT)
 	assert_eq(_of(ev, "cut").size(), 1)
 	assert_eq(_of(ev, "front").size(), 0)
-	Unit.edit_of(s, foe.regiment_code).x = was[0]
-	Unit.edit_of(s, foe.regiment_code).y = was[1]
+	s.force.unit_to_write(foe.regiment_code).x = was[0]
+	s.force.unit_to_write(foe.regiment_code).y = was[1]
 	ev = SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(String(_ln().state), SupplyLines.FRONT)
 	assert_eq(_of(ev, "front").size(), 1)

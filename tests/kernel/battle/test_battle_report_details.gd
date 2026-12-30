@@ -14,12 +14,12 @@ func before_each() -> void:
 	player = repo.resolve_realm("player_realm")
 	enemy = repo.resolve_realm("raider_realm")
 	for code: String in ["home", "away"]:
-		state.army_roster[code] = Unit.from_row({"regiment_code": code, "label": code, "kingdom_code": player if code == "home" else enemy, "is_naval": "0"})
+		state.force.put_unit(code, Unit.from_row({"regiment_code": code, "label": code, "kingdom_code": player if code == "home" else enemy, "is_naval": "0"}))
 		state.regiments[code] = Regiment.from_dict({"x_m": 1000000, "y_m": 1000000, "supplies": 100})
-		state.military_rosters[code] = UnitRoster.from_dict({"cohort_ids": [code], "commander_id": ""})
-		state.military_cohorts[code] = MilitaryCohort.from_dict({"id": code, "unit_code": code, "identity": "commoner", "stage": "active",
+		state.force.put_roster(code, UnitRoster.from_dict({"cohort_ids": [code], "commander_id": ""}))
+		state.force.put_cohort(code, MilitaryCohort.from_dict({"id": code, "unit_code": code, "identity": "commoner", "stage": "active",
 			"fit": 600, "wounded": 0, "dead": 0, "captured_current": 0, "released": 0, "initial": 600,
-			"source_province": String(repo.provinces.keys()[0]), "source_population_field": "rural_population"})
+			"source_province": String(repo.provinces.keys()[0]), "source_population_field": "rural_population"}))
 	state.foes["away"] = state.regiments["away"]
 	state.regiments.erase("away")
 	battle = Battle.from_dict({"id": 53, "att": {"units": ["home"]}, "def": {"units": ["away"]}, "start_day": 0, "rounds": 2, "town": "", "place_x_m": 1000000, "place_y_m": 1000000})
@@ -33,13 +33,13 @@ func _capture() -> void:
 
 func test_details_freeze_and_preserve_600_accounting() -> void:
 	_capture()
-	state.military_cohorts.home.fit = 490
-	state.military_cohorts.home.wounded = 70
-	state.military_cohorts.home.dead = 40
+	state.force.military_cohorts.home.fit = 490
+	state.force.military_cohorts.home.wounded = 70
+	state.force.military_cohorts.home.dead = 40
 	# The other sixty are captured by the enemy.
 	assert_true(BattleCaptives._take(repo, state, PrisonerSystem.Capture.new("p53-home", 53, {"away": 1},
 		[MenMove.OfCohort.new("home", "fit", "captured_current", 60)], "Intercepted survivors")).is_ok())
-	assert_eq(int(state.military_cohorts.home.fit), 430, "capture transfers the remaining sixty from fit personnel")
+	assert_eq(int(state.force.military_cohorts.home.fit), 430, "capture transfers the remaining sixty from fit personnel")
 	var record := BattleReport._close_book(repo, state, 53)
 	for key: String in ["place", "duration_days", "participants", "formations", "orders", "events", "equipment", "supplies", "family_changes"]:
 		assert_has(record.to_dict(), key)
@@ -47,7 +47,7 @@ func test_details_freeze_and_preserve_600_accounting() -> void:
 	assert_eq(record.personnel.att.participants, 600)
 	assert_eq(record.personnel.att.fit + record.personnel.att.wounded + record.personnel.att.dead + record.personnel.att.captured, 600)
 	var frozen := JSON.stringify(record.to_dict())
-	var batch: PrisonerBatch = state.prisoner_batches[0]
+	var batch: PrisonerBatch = state.force.prisoner_batches[0]
 	var selection := PrisonerBatch.Selection.new()
 	selection.batch_id = batch.id
 	selection.count = 10
@@ -75,7 +75,7 @@ func test_result_is_visible_on_delivery() -> void:
 	assert_eq(after.prisoners.current_count, 60)
 	var restored := SuiteData.reloaded(state)
 	assert_eq(_results(BattlePresentation.snapshot(repo, restored, player).detailed_reports), _results(after.detailed_reports))
-	PrisonerBatch.edit_of(state, state.prisoner_batches[0].id).holder_code = "away"
+	state.force.batch_to_write(state.force.prisoner_batches[0].id).holder_code = "away"
 	var stale := BattlePresentation.snapshot(repo, state, player)
 	assert_eq(stale.prisoners.batches[0].holder_code, "home", "An unreported transfer does not leak")
 
@@ -87,7 +87,7 @@ func test_received_custody_tracks_actual_fulfilled_release_once() -> void:
 	sent.day = state.absolute_day()
 	sent.custody = BattlePresentation.custody_observations(repo, state, player, 53)
 	BattleReports.receive(state, sent)
-	var batch: PrisonerBatch = state.prisoner_batches[0]
+	var batch: PrisonerBatch = state.force.prisoner_batches[0]
 	var proposal := {"id": "p53-release", "kind": "release", "money": 0, "batches": [{"batch_id": batch.id, "count": 10, "wounded_count": 0}],
 		"parties": {"proposer": player, "payer": ""}, "terms": {}, "reason": "Ten return to civilian life"}
 	assert_true(PrisonerDisposition._propose(repo, state, proposal).is_ok())
@@ -103,8 +103,8 @@ func test_received_custody_tracks_actual_fulfilled_release_once() -> void:
 	assert_eq(BattleRecord.find(state, 53).personnel.def.captured, 60)
 
 func test_enemy_precision_is_an_estimate_and_snapshot_copies_are_detached() -> void:
-	state.military_cohorts.away.fit = 477
-	state.military_cohorts.away.dead = 123
+	state.force.military_cohorts.away.fit = 477
+	state.force.military_cohorts.away.dead = 123
 	repo.balance.battle_foe_estimate_quality = 1000
 	repo.intel_facts["foe_losses"].round_to = 10
 	var record := BattleReport._close_book(repo, state, 53)
@@ -128,9 +128,9 @@ func test_a_field_the_foe_marched_off_is_told_as_ours() -> void:
 ## The men of a unit that broke have fled: they live, so they are among the fit too. The crown reckons
 ## the foe's in the steps his bar is drawn in, and has its own to the man.
 func test_the_men_of_a_unit_that_broke_have_fled() -> void:
-	state.military_cohorts.away.fit = 380
-	state.military_cohorts.away.dead = 120
-	state.military_cohorts.away.wounded = 100
+	state.force.military_cohorts.away.fit = 380
+	state.force.military_cohorts.away.dead = 120
+	state.force.military_cohorts.away.wounded = 100
 	battle.flight.broken = {"away": 2}
 	var record := BattleReport._close_book(repo, state, 53)
 	var ours := BattleReport.for_realm(repo, record, player)
@@ -190,15 +190,15 @@ func _later_holder_defeat(controller_realm: String) -> KingReport:
 	var original: String = JSON.stringify(BattleRecord.find(state, 53).to_dict())
 	assert_eq(BattlePresentation.prisoner_view(repo, state, player).current_count, 60)
 	state.day += 1
-	Unit.edit_of(state, "away").kingdom_code = controller_realm
+	state.force.unit_to_write("away").kingdom_code = controller_realm
 	var later := Battle.from_dict({"id": 54, "att": {"units": ["home"]}, "def": {"units": ["away"]}, "start_day": state.absolute_day(), "rounds": 0,
 		"town": "", "place_x_m": 1000000, "place_y_m": 1000000})
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(later)
 	BattleReport._enroll(state, later, "home", "att")
 	BattleReport._enroll(state, later, "away", "def")
-	state.military_cohorts.home.dead = 600
-	state.military_cohorts.home.fit = 0
+	state.force.military_cohorts.home.dead = 600
+	state.force.military_cohorts.home.fit = 0
 	assert_false(BattleSystem._settle_defeated_holders(repo, state, later).has("error"))
 	BattleReport._close_book(repo, state, 54)
 	Battle.take_off(state, Battle.ids(state))
@@ -240,7 +240,7 @@ func test_later_remote_holder_defeat_delivers_transfer_and_freezes_its_observati
 	assert_eq(payload.custody[0].holder_realm_label, repo.realm_label(third))
 	assert_eq(BattlePresentation.prisoner_view(repo, state, player).batches[0].holder_code, "away")
 	var frozen := StateRecord.save_list(payload.custody)
-	PrisonerBatch.edit_of(state, state.prisoner_batches[0].id).holder_code = "home"
+	state.force.batch_to_write(state.force.prisoner_batches[0].id).holder_code = "home"
 	state.day += 1
 	assert_eq(StateRecord.save_list(_terminal_payload(54).custody), frozen, "B's terminal custody cannot reread a later transfer")
 	assert_eq(BattlePresentation.prisoner_view(repo, state, player).batches[0].holder_code, "away")
@@ -255,7 +255,7 @@ func test_remote_fulfillment_is_hidden_until_its_receipt_arrives() -> void:
 	payload.battle_id = 53
 	payload.day = state.absolute_day()
 	BattleReports.receive(state, payload)
-	var batch: PrisonerBatch = state.prisoner_batches[0]
+	var batch: PrisonerBatch = state.force.prisoner_batches[0]
 	var request := {"id":"receipt-gate","kind":"release","money":0,
 		"batches":[{"batch_id":batch.id,"count":10,"wounded_count":0}],
 		"parties":{"proposer":player,"payer":""},"terms":{},"reason":"Agreed civilian release"}

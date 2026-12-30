@@ -78,7 +78,7 @@ func test_agreed_ransom_survives_policy_change_and_respects_deadline() -> void:
 	var state := SuiteData.campaign(repo, 525)
 	var holder := _holder(state)
 	var source := String(state.foes.keys()[0])
-	var cohort := String(state.military_rosters[source].cohort_ids[0])
+	var cohort := String(state.force.military_rosters[source].cohort_ids[0])
 	var batch := _nobles(holder, 10, 525)
 	batch.source_cohort = cohort
 	LawsHeld.follow(state, "unit:" + holder, "ransom", LawVersion.new("execute", 9))

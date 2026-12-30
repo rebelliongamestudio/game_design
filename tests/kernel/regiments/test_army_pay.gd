@@ -15,9 +15,9 @@ func before_each() -> void:
 	data = SuiteData.repo()
 	s = SuiteData.campaign(data, 44)
 	HouseLevies.ensure(data, s)
-	s.military_rosters.clear()
-	s.military_cohorts.clear()
-	s.military_events.clear()
+	s.force.military_rosters.clear()
+	s.force.military_cohorts.clear()
+	s.force.military_events.clear()
 	s.tick = 2
 	s.day = 1
 	data.arms["infantry"].crew = 1
@@ -50,7 +50,7 @@ func _raised_in(province: String) -> String:
 
 ## `n` commoners and `nobles` nobles under `code`'s banner, in `arm`.
 func _men(code: String, n: int, nobles := 0, arm := "infantry") -> void:
-	var row := Unit.edit_of(s, code)
+	var row := s.force.unit_to_write(code)
 	for a: String in data.arms:
 		row.set_men(a, 0)
 	data.arms[arm].crew = 1
@@ -255,7 +255,7 @@ func test_house_days_are_charged_to_the_house_that_kept_the_regiment() -> void:
 		MapManors.set_owner(data, s, cell, MapManors.crown(s), "a test conquest")
 	TickEngine.new(data).advance(s)
 	assert_eq(HouseMen.house_of(data, s, harrow_reg), MapManors.crown(s), "the regiment passed at the month's end")
-	assert_true(s.military_events.has("military_wages:1"))
+	assert_true(s.force.military_events.has("military_wages:1"))
 	var pay := s.realm.houses["Harrow"].log.filter(func(line: Change.Entry) -> bool: return line.kind == HouseBook.PAY)
 	assert_eq(pay.size(), 1)
 	assert_eq(pay[0].delta, -125.0, "the month's house days are Harrow's")

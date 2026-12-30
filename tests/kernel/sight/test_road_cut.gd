@@ -48,8 +48,8 @@ func _raider() -> String:
 
 
 func _garrisons() -> Array:
-	var out: Array = s.army_roster.keys().filter(func(unit: String) -> bool:
-		return s.army_roster[unit].kingdom_code == _raider() and not s.army_roster[unit].is_naval and ArmySeats.camped_by(repo, s, unit) != "")
+	var out: Array = s.force.army_roster.keys().filter(func(unit: String) -> bool:
+		return s.force.army_roster[unit].kingdom_code == _raider() and not s.force.army_roster[unit].is_naval and ArmySeats.camped_by(repo, s, unit) != "")
 	out.sort()
 	return out
 
@@ -61,14 +61,14 @@ func _on_the_road(share: float) -> Vector2:
 
 
 func _stand(unit: String, share: float) -> void:
-	var moved := Unit.edit_of(s, unit)
+	var moved := s.force.unit_to_write(unit)
 	moved.x = _on_the_road(share).x
 	moved.y = _on_the_road(share).y
 
 
 ## `unit` becomes a column of `host`, on the road.
 func _stand_as_host(unit: String, share: float, host := HOST) -> void:
-	var entry := ArmySystem.starting_state(repo, s.army_roster[unit], s)
+	var entry := ArmySystem.starting_state(repo, s.force.army_roster[unit], s)
 	entry.host = host
 	s.foes[unit] = entry
 	var at := MapCoords.pack_to_metres(repo, _on_the_road(share))

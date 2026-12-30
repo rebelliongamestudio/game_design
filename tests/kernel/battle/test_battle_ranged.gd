@@ -231,7 +231,7 @@ func test_holding_archers_return_fire_on_an_attacking_foe() -> void:
 
 func test_a_unit_shoots_when_half_of_its_people_do() -> void:
 	var f := _field(["infantry", "archers"], ["infantry"])
-	var row := Unit.edit_of(f.state, f.att[1])
+	var row: Unit = f.state.force.unit_to_write(f.att[1])
 	row.archers = 25
 	row.infantry = 25
 	assert_eq(BattleRanged._share(f.repo, f.state, f.att[1]), 500)

@@ -156,10 +156,10 @@ func test_another_falls_in_their_place() -> void:
 			var dead := __count(code, "dead")
 			__kill(code, n)
 			assert_eq(__count(code, "dead") - dead, n, who)
-			assert_eq(s.military_cohorts[place].dead, 0, who)
+			assert_eq(s.force.military_cohorts[place].dead, 0, who)
 		assert_eq(MilitaryRoster.fit(s, code), 1, who + " stands alone")
 		__kill(code, 1)
-		assert_eq([s.military_cohorts[place].wounded, s.military_cohorts[place].dead], [1, 0], who + ", the last, is wounded")
+		assert_eq([s.force.military_cohorts[place].wounded, s.force.military_cohorts[place].dead], [1, 0], who + ", the last, is wounded")
 	assert_eq(StateRules.broken(data, s), [] as Array[String])
 
 
@@ -173,7 +173,7 @@ func test_a_round_that_wounds_and_kills_everybody() -> void:
 		var dead := men / 2
 		assert_true(MilitaryRoster.transfer_units(data, s, "round " + code, [MenMove.OfUnit.new(code, "fit", "dead", dead),
 			MenMove.OfUnit.new(code, "fit", "wounded", men - dead)], "a round").is_ok())
-		assert_eq(s.military_cohorts[place].dead, 0, who)
+		assert_eq(s.force.military_cohorts[place].dead, 0, who)
 		assert_eq(__count(code, "dead") + __count(code, "wounded"), men, who)
 
 
@@ -183,7 +183,7 @@ func test_nobody_is_spared_once_the_story_is_done_with_them() -> void:
 	var code := __command_of("char_princess")
 	var place := __place_of("char_princess")
 	__kill(code, MilitaryRoster.fit(s, code))
-	assert_eq(s.military_cohorts[place].dead, 1)
+	assert_eq(s.force.military_cohorts[place].dead, 1)
 
 
 ## A unit that gives itself up goes whole but for the one the story needs: they get
@@ -197,14 +197,14 @@ func test_they_get_away_when_their_unit_is_taken() -> void:
 		var foe := __foe()
 		var all: Array[MenMove.OfCohort] = []
 		for id: String in UnitRoster.cohort_ids_of(s, code):
-			all.append(MenMove.OfCohort.new(id, "fit", "captured_current", s.military_cohorts[id].fit))
+			all.append(MenMove.OfCohort.new(id, "fit", "captured_current", s.force.military_cohorts[id].fit))
 		var taking := PrisonerSystem.Capture.new("yield", 0, {foe: 1}, all, "they gave themselves up")
 		var out := PrisonerSystem.capture(data, s, taking)
 		assert_eq(out.men, men - 1, who)
 		assert_eq(PrisonerSystem.held_counts(s, foe).total(), men - 1, who)
-		assert_eq([s.military_cohorts[place].released, s.military_cohorts[place].captured_current], [1, 0], who)
-		assert_eq((s.military_rosters[code] as UnitRoster).commander_id, "", who)
-		assert_eq((s.military_rosters[code] as UnitRoster).appointments[-1]["reason"], Msg.make("army.personnel.got_away", {"character": who}), who)
+		assert_eq([s.force.military_cohorts[place].released, s.force.military_cohorts[place].captured_current], [1, 0], who)
+		assert_eq((s.force.military_rosters[code] as UnitRoster).commander_id, "", who)
+		assert_eq((s.force.military_rosters[code] as UnitRoster).appointments[-1]["reason"], Msg.make("army.personnel.got_away", {"character": who}), who)
 		var before := SaveLoad.state_hash(s)
 		assert_eq(PrisonerSystem.capture(data, s, taking).batch_ids, out.batch_ids, who)
 		assert_eq(SaveLoad.state_hash(s), before, who + ": the same capture again changes nothing")
@@ -229,7 +229,7 @@ func test_the_rounds_of_a_lost_battle_leave_them_alive() -> void:
 			assert_false(out.has("error"), str(out.get("error")))
 		var spared := 0 if not needed else 1
 		assert_eq(MilitaryRoster.fit(s, code), 0)
-		assert_eq([s.military_cohorts[place].dead, s.military_cohorts[place].wounded], [1 - spared, spared], "needed: %s" % needed)
+		assert_eq([s.force.military_cohorts[place].dead, s.force.military_cohorts[place].wounded], [1 - spared, spared], "needed: %s" % needed)
 		assert_eq(__count(code, "dead") - dead, men - spared)
 		assert_eq(StateRules.broken(data, s, false), [] as Array[String])
 
@@ -251,7 +251,7 @@ func test_no_kind_of_fight_kills_them() -> void:
 			var news := __fight(kind, code)
 			var kinds: Array = [news.kind] if kind == "pursuit" else (news as BattleNews.Round).drawn.pairs.map(func(pair: LinePair) -> String: return pair.kind)
 			assert_eq(kinds, [kind], said)
-			assert_eq([s.military_cohorts[place].dead, s.military_cohorts[place].wounded], [1 - spared, spared], said)
+			assert_eq([s.force.military_cohorts[place].dead, s.force.military_cohorts[place].wounded], [1 - spared, spared], said)
 			assert_eq(__count(code, "dead") - dead, men - spared, said)
 			assert_eq(StateRules.broken(data, s, false), [] as Array[String], said)
 
@@ -281,7 +281,7 @@ func __day_he_falls(done_when: String, on := 0) -> int:
 			assert_true(engine.resolve_decision(s, String(asked["token"]), DevOrders.unattended_choice(data, s, asked)).is_ok())
 			out = engine.resolve_day(s)
 		assert_eq(out.status, Progress.COMPLETE, str(out.error))
-		if (s.military_cohorts[place] as MilitaryCohort).dead > 0:
+		if (s.force.military_cohorts[place] as MilitaryCohort).dead > 0:
 			return day
 	return 0
 
@@ -301,7 +301,7 @@ func test_a_surrender_reports_only_the_taken() -> void:
 		assert_ne(men_moved.cohort_id, place)
 		named += men_moved.count
 	assert_eq([named, PrisonerSystem.held_counts(s, out.handoff.captor_unit).total()], [men - 1, men - 1])
-	assert_eq(s.military_cohorts[place].released, 1)
+	assert_eq(s.force.military_cohorts[place].released, 1)
 
 
 func test_one_taken_alone_leaves_no_prisoner() -> void:
@@ -310,8 +310,8 @@ func test_one_taken_alone_leaves_no_prisoner() -> void:
 	var out := PrisonerSystem.capture(data, s, PrisonerSystem.Capture.new("alone", 0, {foe: 1},
 		[MenMove.OfCohort.new(place, "fit", "captured_current", 1)], "taken", {"char_captain_hale": foe}))
 	assert_eq([out.is_ok(), out.men, out.batch_ids.size()], [true, 0, 0], str(out.error))
-	assert_true(s.prisoner_batches.is_empty())
-	assert_eq(s.military_cohorts[place].released, 1)
+	assert_true(s.force.prisoner_batches.is_empty())
+	assert_eq(s.force.military_cohorts[place].released, 1)
 
 
 ## A reign saved while all six were already prisoners: every beat of the chapter opens and
@@ -391,21 +391,21 @@ func __fight(kind: String, code: String) -> BattleNews:
 
 
 func __command_of(who: String) -> String:
-	for code: String in s.military_rosters:
-		if (s.military_rosters[code] as UnitRoster).commander_id == who:
+	for code: String in s.force.military_rosters:
+		if (s.force.military_rosters[code] as UnitRoster).commander_id == who:
 			return code
 	fail_test(who + " commands nobody")
 	return ""
 
 
 func __place_of(who: String) -> String:
-	return (s.military_rosters[__command_of(who)] as UnitRoster).commander_cohort_id
+	return (s.force.military_rosters[__command_of(who)] as UnitRoster).commander_cohort_id
 
 
 func __count(code: String, status: String) -> int:
 	var total := 0
 	for id: String in UnitRoster.cohort_ids_of(s, code):
-		total += s.military_cohorts[id].count_of(status)
+		total += s.force.military_cohorts[id].count_of(status)
 	return total
 
 
@@ -418,7 +418,7 @@ func __kill(code: String, n: int) -> void:
 ## A raider regiment that stands on the map.
 func __foe() -> String:
 	var raiders := data.resolve_realm("raider_realm")
-	var foe: String = s.army_roster.keys().filter(func(c: String) -> bool:
+	var foe: String = s.force.army_roster.keys().filter(func(c: String) -> bool:
 		return ArmySystem.realm_of(data, c, s) == raiders and MilitaryRoster.fit(s, c) > 100)[0]
-	s.foes[foe] = ArmySystem.starting_state(data, s.army_roster[foe], s)
+	s.foes[foe] = ArmySystem.starting_state(data, s.force.army_roster[foe], s)
 	return foe

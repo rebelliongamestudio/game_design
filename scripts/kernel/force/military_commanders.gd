@@ -35,7 +35,7 @@ static func assign(repo: DataRepository, state: GameState, code: String, person:
 	var place := __eligibility(repo, state, code, person)
 	if not place.is_ok():
 		return place
-	var roster: UnitRoster = state.military_rosters[code]
+	var roster: UnitRoster = state.force.military_rosters[code]
 	if roster.commander_id != person or roster.commander_cohort_id != place.cohort_id:
 		_record(state, code, person, place.cohort_id, reason)
 	return Answer.new()
@@ -44,20 +44,20 @@ static func __eligibility(repo: DataRepository, state: GameState, code: String, 
 	var unit := Units.row(repo, code, state)
 	var character: Character = state.people.characters.get(person) as Character
 	var commission: Commission = repo.commissions.get(person)
-	if unit == null or not state.military_rosters.has(code) or character == null:
+	if unit == null or not state.force.military_rosters.has(code) or character == null:
 		return Eligible.not_for(Msg.diag("military_commanders.no_unit_or_person"))
 	var refusal := command_error(repo, state, person, unit.kingdom_code)
 	if not Msg.is_ok(refusal):
 		return Eligible.not_for(refusal)
 	if not Units.arm_of(repo, unit) in commission.arms:
 		return Eligible.not_for(Msg.diag("military_commanders.not_qualified"))
-	for other: String in state.military_rosters:
-		if other != code and state.military_rosters[other].commander_id == person:
+	for other: String in state.force.military_rosters:
+		if other != code and state.force.military_rosters[other].commander_id == person:
 			return Eligible.not_for(Msg.diag("military_commanders.commands_another"))
-	var roster: UnitRoster = state.military_rosters[code]
+	var roster: UnitRoster = state.force.military_rosters[code]
 	var place := Eligible.new()
 	for id: String in roster.cohort_ids:
-		var cohort: MilitaryCohort = state.military_cohorts.get(id)
+		var cohort: MilitaryCohort = state.force.military_cohorts.get(id)
 		if cohort != null and cohort.person_id == person and cohort.unit_code == code \
 				and cohort.identity == "noble" and cohort.stage == "active" \
 				and cohort.initial == 1 and cohort.fit == 1:
@@ -111,10 +111,10 @@ static func __order(repo: DataRepository, realm: String, arm: String) -> Array[S
 ## named again without a fresh paid enlistment.
 static func serving(state: GameState) -> Dictionary:
 	var out: Dictionary = {}
-	for cohort: MilitaryCohort in state.military_cohorts.values():
+	for cohort: MilitaryCohort in state.force.military_cohorts.values():
 		if cohort.person_id != "":
 			out[cohort.person_id] = true
-	for roster: UnitRoster in state.military_rosters.values():
+	for roster: UnitRoster in state.force.military_rosters.values():
 		if roster.commander_id != "":
 			out[roster.commander_id] = true
 	return out
@@ -156,22 +156,22 @@ static func __service_error(repo: DataRepository, state: GameState, person: Stri
 ## A casualty cannot remain in command. Recovery or release never silently
 ## restores the appointment; selection is a separate legal decision.
 static func clear_unfit(state: GameState, reason: Variant) -> void:
-	var codes := state.military_rosters.keys()
+	var codes := state.force.military_rosters.keys()
 	codes.sort()
 	for code: String in codes:
-		var roster: UnitRoster = state.military_rosters[code]
+		var roster: UnitRoster = state.force.military_rosters[code]
 		if roster.commander_id.is_empty():
 			continue
-		var cohort: MilitaryCohort = state.military_cohorts.get(roster.commander_cohort_id)
+		var cohort: MilitaryCohort = state.force.military_cohorts.get(roster.commander_cohort_id)
 		if cohort == null or cohort.fit != 1 or cohort.stage != "active":
 			_record(state, code, "", "", reason)
 
 ## `person` commands no regiment any longer; whoever follows is a separate decision.
 static func relieve(state: GameState, person: String, reason: Variant) -> void:
-	for code: String in state.military_rosters:
-		var roster: UnitRoster = state.military_rosters[code]
+	for code: String in state.force.military_rosters:
+		var roster: UnitRoster = state.force.military_rosters[code]
 		if roster.commander_id == person:
 			_record(state, code, "", "", reason)
 
 static func _record(state: GameState, code: String, person: String, cohort_id: String, reason: Variant) -> void:
-	UnitRoster.edit_of(state, code).appoint(state.absolute_day(), person, cohort_id, reason)
+	state.force.roster_to_write(code).appoint(state.absolute_day(), person, cohort_id, reason)

@@ -28,13 +28,13 @@ func before_each() -> void:
 	state.people.add_person("h1", c)
 
 func _add_unit(code: String, kingdom: String, count: int, identity: String) -> void:
-	state.army_roster[code] = Unit.from_row({"regiment_code": code, "kingdom_code": kingdom, "is_naval": "0"})
+	state.force.put_unit(code, Unit.from_row({"regiment_code": code, "kingdom_code": kingdom, "is_naval": "0"}))
 	state.regiments[code] = Regiment.new()
-	state.military_rosters[code] = UnitRoster.from_dict({"commander_id": "", "cohort_ids": [code]})
-	state.military_cohorts[code] = MilitaryCohort.from_dict({"id": code, "unit_code": code, "source_province": province,
+	state.force.put_roster(code, UnitRoster.from_dict({"commander_id": "", "cohort_ids": [code]}))
+	state.force.put_cohort(code, MilitaryCohort.from_dict({"id": code, "unit_code": code, "source_province": province,
 		"source_population_field": "rural_population", "stage": "active", "identity": identity,
 		"family_name": "Harrow" if identity == "noble" else "",
-		"initial": count, "fit": count, "wounded": 0, "captured_current": 0, "dead": 0, "released": 0})
+		"initial": count, "fit": count, "wounded": 0, "captured_current": 0, "dead": 0, "released": 0}))
 
 func _capture(id: String, cohort: String = "source") -> PrisonerSystem.Captured:
 	return BattleCaptives._take(repo, state, PrisonerSystem.Capture.new(id, 52, {"holder": 1},

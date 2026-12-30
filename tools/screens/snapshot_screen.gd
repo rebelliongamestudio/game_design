@@ -146,7 +146,8 @@ var _debate := 0
 ## opening narration, its two busts over the sheet.
 var _narration := 0
 ## --council also opens the council column beside the talk (the map, and the
-## sheet over it, narrower).
+## sheet over it, narrower); without a talk it opens the court's own column, with what
+## the council advises in the opening month.
 var _council := false
 ## --pose <code> (with --speaker or --event) stands the person at the sheet in
 ## that pose (a talk_poses.csv code) instead of the one their beat opens with,
@@ -981,7 +982,7 @@ func _ready() -> void:
 		DevMode.on = _dev
 		_root.fps_counter().visible = false
 	elif screen.has_method("enter_court"):
-		screen.call("enter_court", null)
+		_enter_court(screen as CourtScreen)
 	if screen.has_method("start"):
 		_stage_talk(screen)
 
@@ -1235,6 +1236,17 @@ var _talk: ConversationScene = null
 func _wants_talk() -> bool:
 	return _event != "" or _speaker != "" or _narration > 0 or _debate > 0
 
+## The court as it is entered; its column stands open for --council alone.
+func _enter_court(court: CourtScreen) -> void:
+	if not _council or _wants_talk():
+		court.enter_court(null)
+		return
+	if session.kernel.current_report == null:
+		session.run(&"next_tick")
+	session.fixture(func(s: GameState) -> void: s.court.close_event())
+	court.enter_court(session.kernel.current_report)
+	court.enter_council()
+
 func _stage_talk(screen: Node) -> void:
 	if not _wants_talk():
 		return
@@ -1388,7 +1400,7 @@ func _process(delta: float) -> void:
 		_root.laws_screen().row(_laws_choose.get_slice("=", 0)).choice().show_popup()
 	if _root != null and _frames == 4 and not _title:
 		_root._switch_to(GameShell.State.COURT)
-		_root.current_screen.enter_court(null)
+		_enter_court(_root.current_screen as CourtScreen)
 		if _layer != "":
 			if _layer.to_upper() == "LAWS" and _laws_decree != "":
 				var at := _laws_decree.split("@")
@@ -1736,8 +1748,8 @@ func _lay_supply_cut() -> void:
 	session.fixture(func(st: GameState) -> void:
 		var raider := repo.resolve_realm("raider_realm")
 		ForeignRealm.edit_of(st, raider).band = "Enemy"
-		var foes := st.army_roster.keys().filter(func(unit: String) -> bool:
-			return st.army_roster[unit].kingdom_code == raider and not st.army_roster[unit].is_naval and ArmySeats.camped_by(repo, st, unit) != "")
+		var foes := st.force.army_roster.keys().filter(func(unit: String) -> bool:
+			return st.force.army_roster[unit].kingdom_code == raider and not st.force.army_roster[unit].is_naval and ArmySeats.camped_by(repo, st, unit) != "")
 		foes.sort()
 		if _supply_cut == "garrison":
 			for foe: String in foes:
@@ -1745,7 +1757,7 @@ func _lay_supply_cut() -> void:
 					if _cut_behind(repo, st, foe, Vector2i(Vector2.from_angle(way * PI / 4.0) * 14000.0)):
 						return
 			return
-		var entry := ArmySystem.starting_state(repo, st.army_roster[foes[0]], st)
+		var entry := ArmySystem.starting_state(repo, st.force.army_roster[foes[0]], st)
 		entry.host = "raid_main"
 		st.foes[foes[0]] = entry
 		for unit: String in st.regiments:
@@ -2351,9 +2363,9 @@ func _wear_figure(state: GameState) -> void:
 	var repo := session.kernel.data
 	ArmySystem.ensure(repo, state)
 	var worn: Array = []
-	for code: String in state.army_roster.keys():
+	for code: String in state.force.army_roster.keys():
 		if Units.piece_of(repo, Units.row(repo, code, state)) == _figure_piece:
-			Unit.edit_of(state, code).figure = _figure
+			state.force.unit_to_write(code).figure = _figure
 			worn.append(code)
 	print("figure: %s worn by %d regiments (%s)" % [_figure, worn.size(), ", ".join(worn.slice(0, 6))])
 

@@ -27,13 +27,13 @@ func before_each() -> void:
 	raider = repo.resolve_realm("raider_realm")
 	town = TownStores.realm_towns(repo, state)[0]
 	province = repo.burgs[town].province_code
-	state.army_roster.clear()
+	state.force.army_roster.clear()
 	state.regiments.clear()
 	state.foes.clear()
 	SuiteData.no_seats(state)
-	state.military_rosters.clear()
-	state.military_cohorts.clear()
-	state.military_events.clear()
+	state.force.military_rosters.clear()
+	state.force.military_cohorts.clear()
+	state.force.military_events.clear()
 	state.army.recruitment_projects.clear()
 	Battle.take_off(state, Battle.ids(state))
 	state.post.missives.clear()
@@ -86,7 +86,7 @@ func _why() -> String:
 func _wipe_out(code: String) -> void:
 	var changes: Array[MenMove.OfCohort] = []
 	for id: String in UnitRoster.cohort_ids_of(state, code):
-		var cohort: MilitaryCohort = state.military_cohorts[id]
+		var cohort: MilitaryCohort = state.force.military_cohorts[id]
 		if cohort.stage == "active" and cohort.fit > 0:
 			changes.append(MenMove.OfCohort.new(id, "fit", "dead", cohort.fit))
 	assert_true(MilitaryRoster.transition(repo, state, "wiped-out", changes, "fixture last stand").is_ok())
@@ -187,9 +187,9 @@ func test_a_levy_ends_when_its_unit_is_no_more() -> void:
 	var code := _regiment_with_levy()
 	var free := int(_books()["free"])
 	for id: String in UnitRoster.cohort_ids_of(state, code).duplicate():   # as TownMilitia.stand_down leaves it
-		state.military_cohorts.erase(id)
-	state.military_rosters.erase(code)
-	state.army_roster.erase(code)
+		state.force.drop_cohort(id)
+	state.force.drop_roster(code)
+	state.force.drop_unit(code)
 	state.regiments.erase(code)
 	_days(1)
 	assert_eq(_levy().status, "ended")
@@ -201,7 +201,7 @@ func test_a_levy_ends_when_its_unit_is_no_more() -> void:
 
 ## The regiment's commander is no longer fit: hurt, dead or taken.
 func _lose_the_commander(code: String, to: String) -> void:
-	var cohort := String(state.military_rosters[code].commander_cohort_id)
+	var cohort := String(state.force.military_rosters[code].commander_cohort_id)
 	assert_true(MilitaryRoster.transition(repo, state, "officer-lost",
 		[MenMove.OfCohort.new(cohort, "fit", to, 1)], "fixture officer lost").is_ok())
 	assert_eq(UnitRoster.commander_of(state, code), "")
@@ -291,7 +291,7 @@ func test_a_levy_whose_people_already_went_home_ends() -> void:
 	assert_eq(RecruitmentSystem.recruit(repo, state, _order("levy", "reinforce", code, spare)).error, Msg.ok())
 	var changes: Array[MenMove.OfCohort] = []
 	for id: String in _levy().cohort_ids:
-		changes.append(MenMove.OfCohort.new(id, "fit", "released", state.military_cohorts[id].fit))
+		changes.append(MenMove.OfCohort.new(id, "fit", "released", state.force.military_cohorts[id].fit))
 	assert_true(MilitaryRoster.transition(repo, state, "broke", changes, "fixture broke").is_ok())
 	_days(1)
 	assert_eq(_levy().status, "ended")

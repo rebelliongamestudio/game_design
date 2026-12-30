@@ -231,7 +231,7 @@ func test_slip_with_a_unit_chosen() -> void:
 	for c: String in state.regiments:
 		Regiment.edit_of(state, c).supplies = 0
 	# a host whose need is far above the 100 a day: the whole day is its share
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	for arm: String in repo.arms:
 		row.set_men(arm, 0)
 	row.infantry = 900

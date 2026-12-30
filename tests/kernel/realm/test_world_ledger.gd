@@ -36,7 +36,7 @@ func test_reads_fall_through_from_override_to_pack() -> void:
 	var men := data.kingdoms[_player()].men
 	var path := "military.kingdoms.player_realm.infantry"
 	assert_eq(int(WorldFigures.value_of(data, state, path)), men["infantry"], "pack value")
-	var out := WorldLedger.apply(data, state, path, -100.0, "a skirmish", "test")
+	var out := WorldLedger.apply(data, state, path, -100.0, "a skirmish", "test", false, MilitaryCohort.held_at(data, state, path))
 	assert_true(out.moved(), str(out.refused))
 	assert_eq(int(WorldFigures.value_of(data, state, path)), men["infantry"] - 100, "override")
 	assert_eq(state.world.size(), 1, "only the moved field is stored")

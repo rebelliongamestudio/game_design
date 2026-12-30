@@ -142,7 +142,7 @@ static func _levy_ended(repo: DataRepository, state: GameState, project: Recruit
 		kept: bool) -> Missive:
 	var town := project.request.assembly_town
 	var facts: Array[Missive.Fact] = []
-	if state.army_roster.has(project.quote.unit_code):
+	if state.force.army_roster.has(project.quote.unit_code):
 		facts.append(Missive.Said.new("regiment", Msg.make("letter.label.levy_regiment"),
 			Msg.make("letter.levy.regiment", {"regiment": project.quote.unit_code})))
 	facts.append(Missive.Said.new("why", Msg.make("letter.label.levy_why"), project.pause_reason))
@@ -160,7 +160,7 @@ static func _levy_ended(repo: DataRepository, state: GameState, project: Recruit
 static func _company_came(repo: DataRepository, state: GameState, company: String, code: String) -> Missive:
 	var rule := repo.companies[company]
 	return Missive.new("company", "truth", state.absolute_day(),
-		MapTargets.on_map(repo, MapTarget.burg(state.army_roster[code].camp_town)),
+		MapTargets.on_map(repo, MapTarget.burg(state.force.army_roster[code].camp_town)),
 		Msg.make("letter.title.company_came", {"company": rule.named()}),
 		[Missive.Exact.new("men", Msg.make("letter.label.company_men"), rule.men),
 		Missive.Exact.new("month", Msg.make("letter.label.company_month"), Companies._month_gold(repo, rule))])

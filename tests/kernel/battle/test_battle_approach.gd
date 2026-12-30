@@ -132,11 +132,11 @@ func test_with_no_stand_off_they_meet_at_contact() -> void:
 func test_a_second_pair_in_sight_joins_the_battle() -> void:
 	var friend := String(friends[0])
 	var other := foe + "_2"
-	var row := state.army_roster[foe].clone() as Unit
+	var row := state.force.army_roster[foe].clone() as Unit
 	row.regiment_code = other
-	state.army_roster[other] = row
+	state.force.put_unit(other, row)
 	state.foes[other] = state.foes[foe].clone() as Regiment
-	state.military_rosters[other] = state.military_rosters[foe].clone()
+	state.force.put_roster(other, state.force.military_rosters[foe].clone())
 	_march(foe, AT + Vector2i(11000, 0), AT)
 	assert_true(_met())
 	_stand(friend, AT + Vector2i(0, 9000))

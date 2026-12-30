@@ -108,7 +108,7 @@ func test_men_go_home_and_come_again() -> void:
 	var code := __regiment()
 	var path := "regiment.%s.men" % code
 	var had := int(__now(path))
-	var origin := WorldField.people_path(k.state.military_cohorts[UnitRoster.cohort_ids_of(k.state, code)[0]].source_province, "rural_population")
+	var origin := WorldField.people_path(k.state.force.military_cohorts[UnitRoster.cohort_ids_of(k.state, code)[0]].source_province, "rural_population")
 	var people := WorldFigures.whole(k.data, k.state, origin)
 	assert_eq(__set(path, had - 15), Msg.ok())
 	assert_eq(MilitaryRoster.fit(k.state, code), had - 15)

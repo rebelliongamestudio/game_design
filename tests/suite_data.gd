@@ -32,7 +32,7 @@ static var _campaigns := {}   # key -> pristine GameState, least recently used f
 const FOUNDED := &"founded"   # a repository's meta: its first campaign, as the cache has it
 ## The tables that hold most of a campaign's people, half of the time it took to give a test records
 ## of its own. Tests rarely write them, so their records stay shared with the cached campaign, and a
-## test takes one to write as the kernel does (StateRecord.edit, UnitRoster.edit_of);
+## test takes one to write as the kernel does (ForceData.cohort_to_write);
 ## `shared_records_written` finds one that did not.
 const SHARED_RECORDS: Array[String] = ["military_cohorts", "military_rosters", "army_roster"]
 static var _records_hash := {}   # a cached campaign -> its SHARED_RECORDS' hashes, as built
@@ -446,7 +446,7 @@ static func __check_records(snapshot: GameState) -> void:
 static func __hash_records(snapshot: GameState) -> Array[int]:
 	var out: Array[int] = []
 	for field in SHARED_RECORDS:
-		out.append(StateRecord.fingerprint_of(snapshot.get(field)))
+		out.append(StateRecord.fingerprint_of(snapshot.force.get(field)))
 	return out
 
 
@@ -467,7 +467,7 @@ static func own_records(state: GameState, shared: Array[String] = []) -> GameSta
 		elif held != null:
 			state.set(field, (held as StateRecord).to_write())
 	for subject in state.subjects():
-		subject.own_records()
+		subject.own_records(shared)
 	return state
 
 

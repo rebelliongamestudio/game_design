@@ -10,9 +10,9 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	state = SuiteData.campaign(repo, 42)
 	# This fixture exercises a fresh explicit enlistment, not the opening host.
-	state.military_rosters.clear()
-	state.military_cohorts.clear()
-	state.military_events.clear()
+	state.force.military_rosters.clear()
+	state.force.military_cohorts.clear()
+	state.force.military_events.clear()
 	repo.balance["recruitment_eligible_permille"] = 1000
 	province = state.land.provinces_of(repo.resolve_realm("player_realm"))[0]
 	state.land.set_people(province, "rural_population", 1000)
@@ -65,8 +65,8 @@ func test_wounded_captives_and_recovery_use_mutually_exclusive_counts() -> void:
 	assert_eq(Roster.fit(state, "unit"), 35)
 	assert_eq(Roster.living(state, "unit"), 40)
 	assert_eq(MilitaryCohort.held_from(state, province, "rural_population"), 100)
-	assert_eq(state.military_cohorts["c"].captured_current, 60)
-	assert_eq(state.military_cohorts["c"].wounded, 5)
+	assert_eq(state.force.military_cohorts["c"].captured_current, 60)
+	assert_eq(state.force.military_cohorts["c"].wounded, 5)
 
 func test_duplicate_after_json_does_not_repeat_and_changed_request_is_refused() -> void:
 	Roster.mobilize(repo, state, "raise", [_recruit("c", 100)], "levy raised")
@@ -132,7 +132,7 @@ func test_transition_cannot_consume_people_created_earlier_in_the_batch() -> voi
 func test_eligible_population_subtracts_service_and_promises() -> void:
 	assert_true(Roster.mobilize(repo, state, "raise", [_recruit("c", 200)], "levy raised").is_ok())
 	assert_true(Roster.transition(repo, state, "release", [_change("c", "fit", "released", 20)], "civilian promise").is_ok())
-	state.military_cohorts.c.civilian_promises = [{"count": 20, "until_day": 0, "reason": "Civilian service promise"}]
+	state.force.military_cohorts.c.civilian_promises = [{"count": 20, "until_day": 0, "reason": "Civilian service promise"}]
 	repo.balance["recruitment_eligible_permille"] = 250
 	assert_eq(Population.available(repo, state, province, "rural_population"), 50, "1000 * 250 / 1000 - 180 - 20")
 
@@ -142,10 +142,10 @@ func test_eligible_population_subtracts_service_and_promises() -> void:
 func _service_refusal_reference(state: GameState, person: String) -> Dictionary:
 	if person.is_empty():
 		return Msg.ok()
-	var ids := state.military_cohorts.keys()
+	var ids := state.force.military_cohorts.keys()
 	ids.sort()
 	for id: String in ids:
-		var cohort: MilitaryCohort = state.military_cohorts[id]
+		var cohort: MilitaryCohort = state.force.military_cohorts[id]
 		if cohort.person_id != person:
 			continue
 		for promise: Dictionary in cohort.civilian_promises:
@@ -159,29 +159,29 @@ func _service_refusal_reference(state: GameState, person: String) -> Dictionary:
 
 
 ## Asked of every marching unit's commander twice a tactical substep (UnitGait), and of every
-## commander in a battle each round: it must look the person up (MilitaryIndex), never go through the whole ledger again.
+## commander in a battle each round: it must look the person up (ForceData.cohorts_of), never go through the whole ledger again.
 func test_service_refusal_looks_the_person_up_and_answers_the_same() -> void:
 	var ledger := GameState.new()
 	ledger.day = 12
 	var today := ledger.absolute_day()
 	# 3,000 cohorts written in an order unlike their ids'; `ser` holds four of them
 	for i: int in 3000:
-		ledger.military_cohorts["cohort_%05d" % ((i * 7919) % 3000)] = MilitaryCohort.from_dict({"person_id": "other_%d" % (i % 40), "civilian_promises": []})
+		ledger.force.put_cohort("cohort_%05d" % ((i * 7919) % 3000), MilitaryCohort.from_dict({"person_id": "other_%d" % (i % 40), "civilian_promises": []}))
 	var promise := func(reason: String, count: int, until: int) -> Dictionary:
 		return {"reason": Msg.make("prisoner.agreed_not_to_fight", {"reason": reason}), "count": count, "until_day": until}
-	ledger.military_cohorts["cohort_02000"] = MilitaryCohort.from_dict({"person_id": "ser", "civilian_promises": [promise.call("Late oath", 1, 0)]})
-	ledger.military_cohorts["cohort_00900"] = MilitaryCohort.from_dict({"person_id": "ser", "civilian_promises": [
-		promise.call("Spent oath", 0, 0), promise.call("Lapsed oath", 1, today - 1), promise.call("Harvest oath", 1, today + 3)]})
-	ledger.military_cohorts["cohort_00100"] = MilitaryCohort.from_dict({"person_id": "ser", "civilian_promises": [promise.call("Lapsed oath", 2, today - 5)]})
-	ledger.military_cohorts["cohort_01500"] = MilitaryCohort.from_dict({"person_id": "ser", "civilian_promises": [promise.call("Open oath", 3, 0)]})
-	ledger.military_cohorts["cohort_00050"] = MilitaryCohort.from_dict({"person_id": "dame", "civilian_promises": [promise.call("Open oath", 3, 0)]})
+	ledger.force.put_cohort("cohort_02000", MilitaryCohort.from_dict({"person_id": "ser", "civilian_promises": [promise.call("Late oath", 1, 0)]}))
+	ledger.force.put_cohort("cohort_00900", MilitaryCohort.from_dict({"person_id": "ser", "civilian_promises": [
+		promise.call("Spent oath", 0, 0), promise.call("Lapsed oath", 1, today - 1), promise.call("Harvest oath", 1, today + 3)]}))
+	ledger.force.put_cohort("cohort_00100", MilitaryCohort.from_dict({"person_id": "ser", "civilian_promises": [promise.call("Lapsed oath", 2, today - 5)]}))
+	ledger.force.put_cohort("cohort_01500", MilitaryCohort.from_dict({"person_id": "ser", "civilian_promises": [promise.call("Open oath", 3, 0)]}))
+	ledger.force.put_cohort("cohort_00050", MilitaryCohort.from_dict({"person_id": "dame", "civilian_promises": [promise.call("Open oath", 3, 0)]}))
 	assert_eq(MilitaryPopulation.service_refusal(ledger, "ser"), Msg.make("order.refused.commander_promised_until",
 		{"reason": Msg.make("prisoner.agreed_not_to_fight", {"reason": "Harvest oath"}), "day": Calendar.date_of_day(today + 3)}),
 		"the first cohort by id that still holds a promise (cohort_00900), and its first live promise")
 	for person: String in ["ser", "dame", "other_3", "nobody", ""]:
 		assert_eq(MilitaryPopulation.service_refusal(ledger, person), _service_refusal_reference(ledger, person), person)
 	# a person struck from the index is not found: the ledger itself is not gone through again
-	(ledger.military_index["by_person"] as Dictionary).erase("ser")
+	ledger.force.by_person.erase("ser")
 	assert_true(Msg.is_ok(MilitaryPopulation.service_refusal(ledger, "ser")), "answered from the index")
-	MilitaryIndex.invalidate(ledger)
+	ledger.force.indexed = -1
 	assert_false(Msg.is_ok(MilitaryPopulation.service_refusal(ledger, "ser")), "and from a new one once it is dropped")

@@ -73,7 +73,7 @@ func test_the_step_follows_the_champions_and_waits_across_a_save() -> void:
 func test_it_stands_alone_where_neither_side_has_a_man_to_send() -> void:
 	var f := _field()
 	for code: String in f.battle.att.units + f.battle.def.units:
-		UnitRoster.edit_of(f.state, code).commander_id = ""
+		f.state.force.roster_to_write(code).commander_id = ""
 	var asked := BattleParley.offer(f.repo, f.state, f.battle.id)
 	assert_eq([asked.status, asked.decision.get("step"), asked.decision.get("choices")], ["blocked", "rite", ["pray", "banner", "strike", "pass"]])
 	assert_eq(BattleParley.choose(f.repo, f.state, String(asked.decision["token"]), "pass").status, "accepted")

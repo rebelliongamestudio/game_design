@@ -93,7 +93,7 @@ static func __pass(repo: DataRepository, state: GameState, town: String, into: S
 	if whole:
 		MapOwnership.set_owner(repo, state, province, held.occupier, reason)
 	else:
-		Annexation.join(repo, state, land, into, reason)
+		Annexation.join(repo, state, land, into, reason, MilitaryCohort.held_by_field(state, province))
 	HostDepots.take_in(repo, state, held.host, held.stores)
 	keep_for_good(state, held)
 	state.land.end_occupation(town)

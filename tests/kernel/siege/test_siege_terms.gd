@@ -142,7 +142,7 @@ func test_the_gates_open_the_same_day_and_the_garrison_leaves() -> void:
 	assert_eq(_told("taken")[0].yielded, 0)
 	assert_eq(int(_told("taken")[0]["sack"]), 0, "the town was promised it")
 	assert_eq(MapOwnership.town_holder(repo, state, town), repo.resolve_realm("player_realm"))
-	assert_true(state.prisoner_batches.is_empty(), "nobody is taken")
+	assert_true(state.force.prisoner_batches.is_empty(), "nobody is taken")
 	assert_false(inside.is_empty())
 	assert_true(state.battle.battles.is_empty(), "nobody falls on those who leave")
 
@@ -170,7 +170,7 @@ func test_captives_are_the_besiegers() -> void:
 	assert_eq(siege.give(_request({"garrison": "captive"})), Msg.ok())
 	siege.day()
 	assert_eq(_told("taken")[0]["terms"], "captive")
-	assert_false(state.prisoner_batches.is_empty())
+	assert_false(state.force.prisoner_batches.is_empty())
 
 
 func test_gold_is_paid_when_the_gates_open() -> void:

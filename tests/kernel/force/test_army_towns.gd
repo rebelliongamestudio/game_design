@@ -27,7 +27,7 @@ func _reg_at(at: Vector2, kingdom: String) -> Unit:
 func _seat_at(s: GameState, town: String, kingdom: String) -> Unit:
 	var reg := _reg_at(_xy(town), kingdom)
 	reg.regiment_code = "t_" + kingdom
-	s.army_roster[reg.regiment_code] = reg
+	s.force.put_unit(reg.regiment_code, reg)
 	s.land.seat_unit(town, reg.regiment_code)
 	return reg
 

@@ -197,7 +197,7 @@ static func settle_units(repo: DataRepository, state: GameState) -> void:
 	codes.sort()
 	for c: String in codes:
 		var marker := "forage_month:" + c
-		if not state.military_rosters.has(c) or state.army.is_marked(marker, state.tick):
+		if not state.force.military_rosters.has(c) or state.army.is_marked(marker, state.tick):
 			continue
 		var d := state.regiments[c].provisions.forage_days
 		var fit := ArmySystem.fit_count(repo, state, c)

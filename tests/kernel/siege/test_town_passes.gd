@@ -177,7 +177,7 @@ func test_a_regiment_whose_home_is_gone_goes_home_to_the_seat() -> void:
 		if town == "" or s.land.province_of_town(town) != row.province_code or town == s.land.seat_of(row.province_code):
 			continue
 		assert_eq(HouseLevies._home_town(repo, s, code), town)
-		Annexation.join(repo, s, TownStores.country_of(repo, town), s.land.provinces_of(raider)[0], "a test")
+		Annexation.join(repo, s, TownStores.country_of(repo, town), s.land.provinces_of(raider)[0], "a test", MilitaryCohort.held_by_field(s, s.land.province_of(TownStores.country_of(repo, town)[0])))
 		assert_eq(HouseLevies._home_town(repo, s, code), s.land.seat_of(row.province_code))
 		return
 	fail_test("no regiment has its camp in a town that is not its province's seat")

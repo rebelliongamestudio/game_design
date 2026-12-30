@@ -61,7 +61,7 @@ func test_a_militia_unit_is_the_crowns() -> void:
 	s.regiments["militia:test"] = s.regiments[code].clone() as Regiment
 	Regiment.edit_of(s, "militia:test").house_service.unset("house")
 	Regiment.edit_of(s, "militia:test").militia_town = "town"
-	s.army_roster["militia:test"] = s.army_roster[code].clone() as Unit
+	s.force.put_unit("militia:test", s.force.army_roster[code].clone() as Unit)
 	assert_eq(HouseMen.house_of(data, s, "militia:test"), MapManors.crown(s))
 
 func test_a_regiment_raised_in_a_crown_province_is_the_crowns() -> void:
@@ -506,7 +506,7 @@ func test_a_regiment_halted_on_its_way_home_is_the_houses_where_it_stands() -> v
 
 func test_a_regiment_with_no_known_home_town_is_the_houses_where_it_stands() -> void:
 	var code := String(_serving(s.absolute_day(), 30)[0])
-	var row := Unit.edit_of(s, code)
+	var row := s.force.unit_to_write(code)
 	row.camp_town = "nowhere"
 	assert_eq(HouseLevies._home_town(data, s, code), "nowhere")
 	HouseLevies.send_home(data, s, "Harrow", [code], false)
