@@ -430,8 +430,8 @@ func test_hush_money_cannot_buy_the_bond() -> void:
 ## Beats whose illustration is planned (event_art.csv, prompts.csv) but not yet
 ## rendered and installed: a local session renders them (ComfyUI) and installs
 ## them with install_map_art.py events, then takes them off this list.
-const PENDING_INSTALL: Array[String] = ["c0_39", "c0_39c", "c0_39s",
-	"c0_23", "c0_23c", "c0_23p", "c0_24", "c0_24w", "c0_27", "c0_27w", "c0_27k", "c0_32", "c0_32c", "c0_32q",
+const PENDING_INSTALL: Array[String] = [
+	"c0_24", "c0_24w", "c0_27", "c0_27w", "c0_27k", "c0_32", "c0_32c", "c0_32q",
 	"c0_32g", "c0_32cg", "c0_32s", "c0_37g", "c0_37se", "c0_37sc",
 	"c0_33", "c0_33s", "c0_33d", "c0_33n",
 	"c0_36", "c0_36k", "c0_37", "c0_37s",
@@ -440,8 +440,7 @@ const PENDING_INSTALL: Array[String] = ["c0_39", "c0_39c", "c0_39s",
 	"c0_40vf", "c0_40vg", "c0_40vs", "c0_40wl", "c0_40wr", "c0_40wb", "c0_40wt", "c0_40wn",
 	"c0_40np", "c0_40npw", "c0_40ne", "c0_40ns",
 	"c0_34", "c0_34a", "c0_34k", "c0_34o", "c0_34m", "c0_34b", "c0_34q", "c0_34qc", "c0_34d", "c0_34n", "c0_34s", "c0_34sh", "c0_34sg", "c0_34t", "c0_34ta", "c0_34v",
-	"c0_34va", "c0_34qa", "c0_34qs", "c0_34qh", "c0_34bm", "c0_34bl", "c0_34bx", "c0_34vn", "c0_35", "c0_35n", "c0_35s", "c0_40tv", "c0_40tp", "c0_40to",
-	"war_05"]
+	"c0_34va", "c0_34qa", "c0_34qs", "c0_34qh", "c0_34bm", "c0_34bl", "c0_34bx", "c0_34vn", "c0_35", "c0_35n", "c0_35s", "c0_40tv", "c0_40tp", "c0_40to"]
 
 ## Every beat has an illustration planned, and every plan points at a real
 ## entry of the art prompt library; the render itself is installed, or the

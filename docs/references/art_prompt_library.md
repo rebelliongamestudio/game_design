@@ -4724,6 +4724,7 @@ above, cold slate blue with the comet in pale ochre [C-SCENE]
 > - `V-67` 边境失陷：只画边境上的敌军哨兵和回不去的人，不画失守的城（有一个变体里一座城也没丢），旗上不画纹章。`V-68` 边境焚毁：只画空谷仓。
 > - `V-69` 长矛折返：不画任何一位指挥者，也不画打赢的战场（有一个变体里谁也没有打赢一场仗），只画守着的人和远去的敌军。
 > - `V-70` 他们没有动手：对岸空无一人；面包是闲着的士兵吃掉的，不是没人吃。
+> - `V-71` 战争的钱箱：不画认得出的元帅和总管（两个职位都可能已经换了人），只画关门的背影和围着钱箱的人。
 > - `V-72` 北方来信：封蜡朝下，不画钱箱。
 > - `V-73` 正式请愿：纸上的字看不清。`V-74` 公开阻挠：不画敌军。
 > - `V-75` 王后的账房：账本上的字看不清，炉火不入画。
@@ -5161,40 +5162,43 @@ in sight, no weapons raised, anticlimax and stillness
 
 #### `V-71` 战争的钱箱 · The War Chest
 ```
-[S] a heavy iron-bound oak chest tipped on its side on a long oak council table in a dim
-stone hall, the lock covered by a large round red wax seal pressed with a plain sickle
-shape, a burnt brand of two wavy lines on the end of the wood lit by one candle held low,
-the hand of a scarred old marshal in a mail sleeve and plain linen surcoat resting on the
-lid, a plump ruddy steward of fifty with a close-trimmed grey beard in a dark green wool
-tunic with a ring of keys at the belt bending to look, the other councillors only dark
-shapes behind, horse blankets dropped on the flagstones, nothing written anywhere, a
+[S] a dim stone council hall at night, at the left and seen from behind a broad man in a
+long dark wool cloak pushing a heavy iron-studded oak door shut, farther in by the light of
+one candle a small iron-bound oak chest lying on its side on a bare oak table, two plain
+wavy lines burned black into its plank bottom, one round red wax seal over its lock, four
+people of a royal council standing round it and looking down, a woman in a white linen
+veil, a bareheaded grey-haired man, a man in a dark red wool cap with a chain of office, a
+man in a plain brown gown, a horse blanket on the flagstones, nothing written anywhere, a
 secret in a shut room
 [C-EVENT]
 ```
 
 #### `V-72` 北方来信 · A Letter from the North
 ```
-[S] a small panelled room in a stone castle on a grey late autumn afternoon, one letter lying
-open on a dark oak table with its broken red wax seal turned face down, a European
-woman envoy of thirty-eight, olive-skinned and neat-featured, black hair coiled and pinned
-under a small embroidered cap, in a high-collared dark teal wool travelling gown and a
-short fur-lined mantle, standing beside the table and looking away into a low fire, her face lit from one side, through the tall mullioned
-window behind her a courtyard where two servants rope wooden trunks on to a cart under
-bare trees, an empty chair, a candle burnt down to its last stub, nothing legible on the
-page, no banners, a polite and final goodbye
+[S] a small room panelled in dark oak in a stone castle on a grey late autumn afternoon,
+its ends lost in shadow, a European woman envoy of thirty-eight, olive-skinned, with smooth
+black hair pinned in a low knot under a small round embroidered grey-green cap, in a dark
+teal wool gown and a short grey mantle edged with brown fur, standing with folded hands and
+looking down into a low fire at the right, on the table behind her one open letter with a
+broken red wax seal turned face down beside it and a candle burned down to a stub, an empty
+chair, through a wide window at the left a courtyard where two servants in wool hoods rope a
+wooden trunk on a cart under bare trees, nothing legible on the page, no banners, a polite
+and final goodbye
 [C-EVENT]
 ```
 
 #### `V-73` 正式请愿 · The Formal Petition
 ```
-[S] a long oak council table in a stone hall in cool spring daylight, a single sheet of
-parchment lying on a small velvet cushion at the middle of it with two wax seals set far
-apart at its foot, a European nobleman of forty-four with collar-length dark hair and a
-thin moustache in a black and gold parti-coloured cotehardie leaning back at his ease,
-a noblewoman of forty-three in a deep violet gown and a gold net crespine with her hands
-folded, and at the far edge, turned a little away from her, a square ruddy lord of
-forty-nine in a heavy russet houppelande, a young clerk stepping back from the cushion,
-nothing legible on the sheet, everybody perfectly polite
+[S] a stone council hall in cool spring daylight from a high window at the left, its ends in
+shadow, a long bare oak table and in the middle of it on a dark red cushion one sheet of
+parchment with two red wax seals set far apart at its foot, a thin nervous clerk in a plain
+black gown and a white linen cap drawing back his hands, at the left a European nobleman of
+forty-four with collar-length dark hair, moustache and short chin beard in a black and gold
+gown leaning back with a pleasant smile, right of the clerk a noblewoman of forty-three in a
+deep violet gown and brown fur with a gold net over her dark hair, her hands folded and her
+eyes lowered, and at the far right a square ruddy lord of forty-nine with a sandy beard in
+heavy russet wool, his arms crossed, looking away from her, nothing legible on the sheet,
+everybody perfectly polite
 [C-EVENT]
 ```
 
