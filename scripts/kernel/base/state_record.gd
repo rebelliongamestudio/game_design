@@ -2,18 +2,16 @@
 class_name StateRecord
 extends RefCounted
 ## The base of a record in GameState: a class with typed fields, held in one of the tables or
-## lists GameState.RECORDS names (docs/architecture/KERNEL_INTERNALS.md §4). A class says once
-## which of its fields are saved (`_always`, `_sometimes`); saving, reading, copying
-## and fingerprinting follow from that.
+## lists GameState.RECORDS names (docs/architecture/KERNEL_INTERNALS.md §4). A class declares its
+## fields and no more: every `var` is saved, copied and fingerprinted, in the order they are
+## written, those of the class it extends first. A field that is no plain part of every save
+## stands under a heading that says so, and the heading holds to the next one or the class's end:
 ##
 ##     class_name Siege extends StateRecord
-##     const ALWAYS: Array[String] = ["town", "days"]
-##     const SOMETIMES: Array[String] = ["breach"]
 ##     var town := ""
 ##     var days := 0
+##     @export_group(UNLESS_AT_REST)
 ##     var breach := 0            # its value at rest is its "not there"
-##     func _always() -> Array[String]: return ALWAYS
-##     func _sometimes() -> Array[String]: return SOMETIMES
 ##     func pass_day() -> void:
 ##         touch()                # first, in every method that writes
 ##         days += 1
@@ -36,17 +34,26 @@ extends RefCounted
 ## place in a table, so its owner's methods write it, after the owner's own touch().
 ##
 ## FLAT PARTS. A part may also write its keys into its owner's row instead of under a key of its
-## own, where the save keeps a group of fields flat beside the owner's (`_flat` names those
-## fields). Its own `_always` and `_sometimes` are its keys in the row. A class may make it with
+## own, where the save keeps a group of fields flat beside the owner's: such a part stands under
+## the heading FLAT_PARTS. Its own fields are its keys in the row. A class may make it with
 ## the record (Regiment's groups are always there) or leave it null until the row holds any of
 ## its keys. A key claimed twice, by the owner and a flat part or
 ## by two flat parts, is an error when the class's plan is made.
 ##
-##     func _flat() -> Array[String]: return ["march"]
+##     @export_group(FLAT_PARTS)
 ##     var march := March.new()   # March extends StateRecord; its fields are row keys
 ##
 ## A table or a list of records hashes by identity: what keys a cache on it adds revision_of(table)
 ## or revision_of_list(list).
+
+## The headings of the fields that are not simply saved. `@export_group` is borrowed for them: nothing here
+## is exported, but it is the one mark GDScript lets a class put on its variables, and the script's list of
+## variables gives it back, in an exported game too. Under UNLESS_AT_REST a field is saved only when it is
+## not at rest, or held; under FLAT_PARTS stands a record whose keys lie in this record's row; under
+## SAVED_BY_HAND what the class saves, copies and hashes itself (`_by_hand`).
+const UNLESS_AT_REST := "unless at rest"
+const FLAT_PARTS := "flat parts"
+const SAVED_BY_HAND := "saved by hand"
 
 ## Set in the test suite, which fails the test that is running: told of every write to a record
 ## that more than one state holds. With it, a transaction that ends also finds a write that
@@ -86,27 +93,30 @@ class Plan:
 
 
 static var __plans: Dictionary[Script, Plan] = {}
+static var __declarations: Dictionary[Script, Dictionary] = {}
 
 
-## The fields every save of this record carries.
-@abstract func _always() -> Array[String]
+## The fields every save of this record carries. Read off the class, as the three below are; a class
+## that names its fields in lists of its own (written before the headings) overrides them.
+func _always() -> Array[String]:
+	return __under("")
 
 
 ## The fields saved only when they are not at rest, or held.
 func _sometimes() -> Array[String]:
-	return []
+	return __under(UNLESS_AT_REST)
 
 
 ## The fields that hold a flat part: a record whose keys lie in this record's row.
 func _flat() -> Array[String]:
-	return []
+	return __under(FLAT_PARTS)
 
 
 ## The fields the class saves, copies and hashes itself, in its own to_dict, read, clone and
 ## fingerprint: a value no list can carry, such as a MapTarget, which is not a record. The
 ## fingerprint reads what such a value holds, not only that it is there (test_fingerprints.gd).
 func _by_hand() -> Array[String]:
-	return []
+	return __under(SAVED_BY_HAND)
 
 
 ## The untouched record that the saved row `d` is read into: this one, or, where a list holds several classes
@@ -280,7 +290,7 @@ func take(from: StateRecord, fields: Array[String]) -> void:
 	for field in fields:
 		var value: Variant = from.get(field)
 		set(field, __clone_of(value) if holds_records(value) else __apart(value))
-		if from.__held.has(field) and __at_rest(field):
+		if from.__held.has(field) and field in __plan().sometimes and __at_rest(field):
 			_hold(field)
 		else:
 			_let_go(field)
@@ -424,6 +434,39 @@ func __plan() -> Plan:
 	return __plan_kept
 
 
+## The fields this record's class and those it extends declare under `heading`, "" for none.
+func __under(heading: String) -> Array[String]:
+	var out: Array[String] = []
+	out.assign(__declared(get_script()).get(heading, []))
+	return out
+
+
+## Heading -> the fields declared under it, those of the class that is extended first. A script lists its
+## own variables and headings before those of the class it extends. (The editor's build puts a line before
+## each class and an exported game does not, so nothing here goes by that line.)
+static func __declared(script: Script) -> Dictionary[String, Array]:
+	if script.get_global_name() == &"StateRecord":
+		return {}
+	if __declarations.has(script):
+		return __declarations[script]
+	var base := script.get_base_script()
+	var out: Dictionary[String, Array] = __declared(base).duplicate(true)
+	var lines := __lines(script)
+	var heading := ""
+	for p in lines.slice(0, lines.size() - __lines(base).size()):
+		if p["usage"] & PROPERTY_USAGE_GROUP:
+			heading = p["name"]
+		else:
+			(out.get_or_add(heading, []) as Array).append(p["name"])
+	__declarations[script] = out
+	return out
+
+
+static func __lines(script: Script) -> Array[Dictionary]:
+	return script.get_script_property_list().filter(func(p: Dictionary) -> bool:
+		return p["usage"] & (PROPERTY_USAGE_GROUP | PROPERTY_USAGE_SCRIPT_VARIABLE))
+
+
 func __plan_of_class() -> Plan:
 	var script: Script = get_script()
 	var plan: Plan = __plans.get(script)
@@ -433,9 +476,12 @@ func __plan_of_class() -> Plan:
 		plan.blank = script.new()
 		plan.always = _always()
 		plan.sometimes = _sometimes()
+		plan.flat = _flat()
 		var types := {}
-		for p: Dictionary in script.get_script_property_list():
+		for p in __lines(script):
 			types[p["name"]] = p["type"]
+		for wrong in misnamed():
+			push_error("%s %s: %s" % [script.resource_path, script.get_global_name(), wrong])
 		for field: String in plan.always + plan.sometimes:
 			if types[field] == TYPE_OBJECT or holds_records(plan.blank.get(field)):
 				plan.parts.append(field)
@@ -443,7 +489,6 @@ func __plan_of_class() -> Plan:
 				plan.plain.append(field)
 			else:
 				plan.scalars.append(field)
-		plan.flat = _flat()
 		plan.nested.assign(plan.parts + plan.flat)
 		plan.always_names.assign(plan.always)
 		for field in plan.always_names:
@@ -454,6 +499,26 @@ func __plan_of_class() -> Plan:
 		for clash in __clashes(plan):
 			push_error("%s: %s" % [script.get_global_name(), clash])
 	return plan
+
+
+## What is wrong with the fields this class declares, none for a class whose save is whole: a field no save
+## would carry (left out of a list, or under no list because the class that is extended has lists), a heading
+## that is none of the three, and a private `__` variable, which is no field and yet would be saved like one. A
+## cache belongs to `state.cache`. If a record ever needs a variable of its own that no save has, that takes a
+## heading more, so that the reader sees it.
+func misnamed() -> Array[String]:
+	var out: Array[String] = []
+	var named := _always() + _sometimes() + _flat() + _by_hand()
+	var declared := __declared(get_script())
+	for heading in declared:
+		if not heading in ["", UNLESS_AT_REST, FLAT_PARTS, SAVED_BY_HAND]:
+			out.append("no such heading: %s" % heading)
+		for field: String in declared[heading]:
+			if not field in named:
+				out.append("the field %s is saved nowhere" % field)
+			elif field.begins_with("__"):
+				out.append("%s would be saved: what a record keeps for itself alone goes into state.cache" % field)
+	return out
 
 
 ## The keys this record writes into a row: its own fields, and those of its flat parts, theirs

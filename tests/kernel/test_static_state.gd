@@ -42,6 +42,7 @@ const ASSETS := [
 	"map3d/base/map3d_asset_cache.gd:_quays_key", "map3d/base/map3d_asset_cache.gd:_quays",
 	"map3d/base/map3d_asset_cache.gd:_clear_ground", "map3d/base/map3d_asset_cache.gd:_clear_ground_of",
 	"map3d/units/map3d_commander_figure.gd:_cloths", "map3d/units/map3d_commander_figure.gd:_dyed",
+	"kernel/base/state_record.gd:__declarations",
 	"kernel/base/state_record.gd:__plans",
 	"common/draw/map3d_declutter.gd:_spirals", "common/draw/map3d_declutter.gd:_grids",
 	"map3d/duel/map3d_duel.gd:_spacings",
