@@ -212,8 +212,8 @@ func test_pace_follows_truce_days() -> void:
 	for day in n:
 		engine.advance_day(s)
 		if day < n - 1:
-			assert_false(code in engine.day_arrivals, "on the road at the end of day %d" % (day + 1))
-	assert_true(code in engine.day_arrivals, "it arrives as day %d ends" % n)
+			assert_false(code in engine.outside.arrivals, "on the road at the end of day %d" % (day + 1))
+	assert_true(code in engine.outside.arrivals, "it arrives as day %d ends" % n)
 
 
 # --- realm channels -----------------------------------------------------------

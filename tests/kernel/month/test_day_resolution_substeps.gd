@@ -306,7 +306,7 @@ func _paid_fixture_continue(state: GameState, token: String) -> DecisionReply:
 	var result := tx.acknowledge(token, "continue")
 	if String(result.status) == "accepted":
 		state.metrics["treasury"] -= 7
-		tx.journal.attacks_ended.append({"kind": "fixture_fee", "token": token, "gold": -7})
+		tx.journal.works.append({"kind": "fixture_fee", "token": token, "gold": -7})
 	return result
 
 
@@ -391,7 +391,7 @@ func test_second_battle_does_not_replay_first() -> void:
 			func(event: BattleNews) -> bool: return event.kind == BattleNews.ROUND)
 		for id: int in [first_id, second_id]:
 			assert_eq(rounds.filter(func(event: BattleNews) -> bool: return event.battle_id == id).size(), 1)
-		var fees: Array = complete.journal.attacks_ended.filter(
+		var fees: Array = complete.journal.works.filter(
 			func(event: Dictionary) -> bool: return String(event.get("kind", "")) == "fixture_fee")
 		assert_eq(fees.size(), 1, "the paid decision has one durable fee record")
 		results.append(complete)

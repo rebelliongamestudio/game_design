@@ -126,6 +126,8 @@ func test_it_flows_again_past_the_hysteresis_with_one_event() -> void:
 	assert_gt(int(_ln().m_drawn), 0, "the wagons roll again")
 	assert_eq(TownStores.stock_of(s, town).crown, 100000 - int(_ln().m_drawn))
 	assert_eq(_of(SupplyLines.day_step(repo, s), "front_cleared").size(), 0, "said once")
+	assert_eq(LettersListener.of_the_day(s).of_regiments.filter(func(e: RegimentNews) -> bool: return e.regiment == code).map(
+		func(e: RegimentNews) -> String: return e.kind), ["front", "front_cleared"], "and the Marshal writes of both")
 
 
 func test_a_flowing_line_inside_the_tolerance_does_not_break() -> void:

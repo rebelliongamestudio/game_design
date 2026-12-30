@@ -1,7 +1,7 @@
 class_name CourierRide
 extends StateRecord
-## A turn of a courier's errand: he sets out, is held up, or has done with it (CourierSystem.event_of). In the day's
-## list DayJournal.couriers; the event `OfCourier` holds one, and CourierNews says it in the news bar. A class for each
+## A turn of a courier's errand: he sets out, is held up, or has done with it (CourierSystem.event_of). It is
+## told on the bus (CourierTold); the event `OfCourier` holds one, and CourierNews says it in the news bar. A class for each
 ## thing a courier rides for. By itself: a letter to a foreign court, or to the king.
 
 const SET_OUT := "set_out"
@@ -23,6 +23,11 @@ var from_capital := false  ## he sets out from there
 
 
 func _as_saved(row: Dictionary) -> StateRecord:
+	return for_row(row)
+
+
+## A new one of the class that the saved `row` is of.
+static func for_row(row: Dictionary) -> CourierRide:
 	if row.has("law"):
 		return Decree.new()
 	if row.has("house"):
@@ -34,14 +39,6 @@ func _as_saved(row: Dictionary) -> StateRecord:
 	if row.has("place"):
 		return Spy.new()
 	return Orders.new() if row.has("town") else CourierRide.new()
-
-
-## Copies of `rides`: neither list sees what is written in the other.
-static func copies_of(rides: Array[CourierRide]) -> Array[CourierRide]:
-	var out: Array[CourierRide] = []
-	for ride in rides:
-		out.append(ride.clone() as CourierRide)
-	return out
 
 
 ## With orders for a regiment.

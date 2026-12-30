@@ -23,7 +23,7 @@ class Ahead:
 
 ## One DAY on the road for every courier, in id order (TickEngine, after
 ## the day's marches are set up: an order delivered today is marched
-## on from tomorrow). Returns the day's events for the news bar; his setting
+## on from tomorrow). Returns what the day brought, and tells it (CourierTold); his setting
 ## out is said when the day he rides begins (setting_out), not here.
 static func ride_day(repo: DataRepository, state: GameState) -> Array[CourierRide]:
 	var events: Array[CourierRide] = []
@@ -37,6 +37,8 @@ static func ride_day(repo: DataRepository, state: GameState) -> Array[CourierRid
 	state.couriers = keep
 	# a decree whose last courier is home files its reach letter
 	LawDecrees.close_rides(repo, state, events)
+	for ride in events:
+		NewsBus.post(repo, state, CourierTold.of(ride))
 	return events
 
 

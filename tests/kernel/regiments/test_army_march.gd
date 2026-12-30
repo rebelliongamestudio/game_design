@@ -129,9 +129,9 @@ func test_the_clock_marches_it_a_day_at_a_time() -> void:
 	var k := float(MapCoords.metres_per_pack_px(repo))
 	ArmyRoute.set_march(repo, s, code, home + Vector2(step * 2.0 / k, 0.0))
 	engine.advance_day(s)
-	assert_eq(engine.day_arrivals, [], "day one, still on the road")
+	assert_eq(engine.outside.arrivals, [] as Array[String], "day one, still on the road")
 	engine.advance_day(s)
-	assert_eq(engine.day_arrivals, [code], "day two, it is there")
+	assert_eq(engine.outside.arrivals, [code] as Array[String], "day two, it is there")
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_GARRISON)
 
 
@@ -158,9 +158,9 @@ func test_a_march_is_even_and_ends_as_its_last_day_ends() -> void:
 		assert_almost_eq(now.distance_to(was) * k, even, 2.0, "day %d covers a third of the road" % (day + 1))
 		was = now
 		if day < n - 1:
-			assert_eq(engine.day_arrivals, [], "still on the road at the end of day %d" % (day + 1))
+			assert_eq(engine.outside.arrivals, [] as Array[String], "still on the road at the end of day %d" % (day + 1))
 			assert_eq(MarchForecast.days_out(repo, s, code), n - day - 1, "one day fewer each day")
-	assert_eq(engine.day_arrivals, [code], "it arrives as day %d ends" % n)
+	assert_eq(engine.outside.arrivals, [code] as Array[String], "it arrives as day %d ends" % n)
 	assert_almost_eq(Units.position_of(repo, s, r).x, dest.x, 0.0011)
 
 

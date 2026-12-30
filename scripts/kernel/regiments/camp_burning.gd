@@ -61,6 +61,7 @@ static func day_step(repo: DataRepository, state: GameState) -> Array[Dictionary
 		if not end.is_empty():
 			__stop(repo, state, code)
 			said.append(end)
+			NewsBus.post(repo, state, AttackOver.of(end))
 	return said
 
 
