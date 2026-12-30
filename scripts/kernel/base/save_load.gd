@@ -25,10 +25,11 @@ static func save_game(state: GameState, path: String) -> bool:
 	if f == null:
 		push_error("SaveLoad: cannot write " + path)
 		return false
-	var written := f.store_string(JSON.stringify(state.to_dict(), "\t", false, true))
+	var bytes := JSON.stringify(state.to_dict(), "\t", false, true).to_utf8_buffer()
+	f.store_buffer(bytes)
 	f.close()
-	# the last of it is written as the file closes, which tells nobody that it failed: the end is looked at
-	var whole := written and peek(part).error == ""
+	# the last of it is written as the file closes, which tells nobody that it failed: the length does
+	var whole := FileAccess.get_size(part) == bytes.size()
 	if whole and DirAccess.rename_absolute(part, path) == OK:
 		return true
 	push_error("SaveLoad: cannot write " + path)

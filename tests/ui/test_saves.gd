@@ -126,8 +126,11 @@ func test_a_save_is_given_another_name() -> void:
 	var line := __part(0, "Name") as LineEdit
 	assert_true(line.has_focus())
 	assert_string_contains(__part(0, "Reign").text, Words.text(null, Calendar.date(session.kernel.state.tick, 5)))
-	root.saves_page()._input(__key(KEY_A))
-	assert_false(get_viewport().is_input_handled(), "the keys are the name's")
+	for typed: Key in [KEY_A, KEY_SPACE, KEY_B]:
+		var key := __key(typed)
+		key.unicode = typed
+		get_viewport().push_input(key)
+	assert_eq(line.text, "A B", "the keys are the name's, Space too")
 	line.text = "  The long winter "
 	line.text_submitted.emit(line.text)
 	assert_eq(__part(0, "Headline").text, "The long winter")
