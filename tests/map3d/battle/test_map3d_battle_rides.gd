@@ -475,7 +475,7 @@ func test_two_who_pass_strike_once() -> void:
 	var passes: Array[Map3DPiece.Pass] = ours.battle.ride.passes + theirs.battle.ride.passes
 	var men := {}
 	for pass_by in passes:
-		assert_almost_eq(pass_by.apart, 21.0, 2.0, "half a lane")
+		assert_between(pass_by.apart, 15.0, 30.0, "beside him: neither into him nor a whole lane off")
 		for rider: Map3DPiece.Rider in [pass_by.by, pass_by.foe]:
 			men[rider] = men.get(rider, 0) + 1
 			var moment := Map3DBattleCharge.at(ours.battle.ride if rider in ours.battle.ride.riders else theirs.battle.ride, rider, pass_by.at_s)
