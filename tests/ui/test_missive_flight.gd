@@ -56,6 +56,23 @@ func test_an_envelope_lands_on_the_tab() -> void:
 	assert_true(landed[0], "the envelope lands on the tab")
 
 
+## A letter an order brings is new as well: its envelope flies as the order is given, and no day has passed.
+func test_a_letter_an_order_brings_flies_to_the_tab() -> void:
+	var r: GameRoot = await _root()
+	var today := session.kernel.time.today()
+	var unseen := session.kernel.letters.unseen()
+	var flying := [0]
+	r.child_entered_tree.connect(func(c: Node) -> void: flying[0] += int(c is EnvelopeFlight))
+	var asked := ActionRequest.make("LEDGER_AUDIT", {"flow": "workshop"})
+	assert_true(session.run(&"try_execute", [asked]).ok)
+	assert_eq(flying[0], 0, "not before the order's reply is heard")
+	await wait_process_frames(1)
+	assert_eq(flying[0], 1)
+	await wait_until(func() -> bool: return _flown(r), 2.0)
+	assert_eq(session.kernel.time.today(), today)
+	assert_eq(r.bottom_bar().badge("MISSIVE"), unseen + 1, "and counted as it lands")
+
+
 func test_a_spy_report_stops_the_clock_and_opens_the_dialog() -> void:
 	var r: GameRoot = await _root()
 	session.clock.set_speed(1)

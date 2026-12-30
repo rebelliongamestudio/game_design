@@ -266,6 +266,7 @@ func _land_on_table() -> void:
 ## The frame: the map, the main story's event, then the play clock while time may run.
 func _process(delta: float) -> void:
 	day.refresh_map()
+	reports.open_held()
 	day.bring_story()
 	battles.bring_decision()
 	if day.time_may_run():

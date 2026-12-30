@@ -401,7 +401,7 @@ A town the invader holds counts for neither side. A war may also end by an answe
 
 **A lost field works against them.** Each time their host is beaten, by a field or in a town of its own, every open lord in arms loses commitment (`revolt_defeat_commitment`), and one who falls too low goes home at the month's end with land and men. A storm of theirs that a town throws back costs them only the men.
 
-**What it leaves.** A letter says how it ended and why; it stops the clock and opens by itself.
+**What it leaves.** A letter says how it ended and why; it stops the clock and opens by itself, once the talk is put away if an answer of the king's ended it.
 
 - Won or on terms: the land is the crown's again at once, each side leaves the towns it took, and each regiment comes home once it is out of battle. The prisoners each side holds of the other go free.
 - Lost: nothing moves back. The scene of the deposition comes the same day, and the faction keeps its stage until that scene's answer sets it to deposition, which ends the reign.

@@ -9,8 +9,6 @@ var ticked := false
 var ended := 0
 ## Where the day began.
 var day_start: DayStart = null
-## The last letter there was before it.
-var missives_from := 0
 ## Works finished: {cell, building}.
 var finished: Array = []
 var arrived: Array = []

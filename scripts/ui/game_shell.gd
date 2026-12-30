@@ -206,7 +206,7 @@ func is_under_window() -> bool:
 ## (its window may be put away for a look at the field), or the map on its way to the table.
 func is_covered() -> bool:
 	return is_under_window() \
-		or not reports.none_waiting() or not session.kernel.query(&"pending_decision").is_empty() \
+		or not reports.none_opens() or not session.kernel.query(&"pending_decision").is_empty() \
 		or get_children().any(func(o: Node) -> bool: return o is TableLanding)
 
 ## One overlay as a screen switch leaves it: its switch rule (shut, hidden,
@@ -278,6 +278,8 @@ func _make_books() -> void:
 func _make_report_popup() -> void:
 	_report_popup = new_overlay("res://scenes/panels/missive_report_popup.tscn", "MissiveReportPopup", true)
 	_report_popup.sealed.connect(reports.on_sealed)
+	session.on(&"letter_came", reports.on_letter_came)
+	session.on(&"reign_began", reports.forget_new)
 	_report_popup.siege_requested.connect(tools.open_siege)
 	place_overlay(_report_popup, __report_popup_on_switch)
 
