@@ -206,6 +206,8 @@ func __dress_wall(repo: DataRepository) -> void:
 	var wall_map := get_node_or_null(^"%WallMap") as MeshInstance3D
 	if wall_map != null:
 		WarRoomWall.build_wall_map(wall_map, repo, _relief, __pictures)
+	if WarBake.of(repo) != null:
+		_relief = null   # the painters have it; the sheets' reliefs come from the bake
 
 
 ## The graphics tier: the view renders at window px x its render scale, with

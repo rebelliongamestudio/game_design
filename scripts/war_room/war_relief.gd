@@ -66,7 +66,7 @@ class Draft extends FrameLabour:
 		__repo = repo
 		__bake = WarBake.of(repo)
 		__reads_woods = __bake != null and __bake.lacks_woods()
-		__relief = relief
+		__relief = relief if __bake == null else null
 		__rect = sheet["rect"]
 		__cell = sheet.get("cell", __rect)
 		__table_w = WarRoomTable.width_for(repo, sheet)

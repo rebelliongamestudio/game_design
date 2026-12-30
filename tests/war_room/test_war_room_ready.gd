@@ -54,6 +54,9 @@ func test_the_first_lay_finds_all_that_it_waits_for() -> void:
 	room.make_ready(repo, share, home)
 	_settle(share)
 	assert_false(null in _wall(room), "the pictures hang before anybody opens the room")
+	if WarBake.of(repo) != null:
+		assert_null(room._relief, "the bitmap they were painted from is let go")
+		assert_eq(room.__pictures.__jobs.size(), 0)
 	var hung := _wall(room)
 	var draft := room.__relief_work.__draft
 	assert_not_null(draft)
@@ -65,6 +68,25 @@ func test_the_first_lay_finds_all_that_it_waits_for() -> void:
 	view.lay_sheet(home)
 	assert_eq(room._heights, view._heights)
 	assert_eq(room._table.mesh.surface_get_arrays(0), view._table.mesh.surface_get_arrays(0), "the table laid without")
+
+
+## Only what the woods' bitmap says is kept of it: the canopy and the conifers, to the byte.
+func test_the_woods_keep_their_two_channels() -> void:
+	var bake := WarBake.of(repo)
+	if bake == null or not FileAccess.file_exists(repo.map3d_dir() + "/bake/woods.png"):
+		pass_test("no bake in this checkout")
+		return
+	var file := Image.load_from_file(repo.map3d_dir() + "/bake/woods.png")
+	var kept := bake.load_woods()
+	assert_eq(kept.get_format(), Image.FORMAT_RG8)
+	assert_eq(kept.get_size(), file.get_size())
+	var differ := 0
+	for y in range(0, file.get_height(), 7):
+		for x in range(0, file.get_width(), 5):
+			var a := file.get_pixel(x, y)
+			var b := kept.get_pixel(x, y)
+			differ += int(a.r != b.r or a.g != b.g)
+	assert_eq(differ, 0)
 
 
 ## Another reign may have another home, or the player asks for another sheet: that one is laid.
