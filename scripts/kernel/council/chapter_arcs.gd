@@ -132,7 +132,7 @@ static func __chain_goes_on(repo: DataRepository, state: GameState) -> bool:
 	return state.court.event_state.scheduled.any(func(beat: EventState.Beat) -> bool:
 		var event: StoryEvent = repo.events_by_id.get(beat.event_id)
 		return beat.due_tick > state.tick and event != null and event.is_story() \
-			and not beat.event_id.begins_with(DefeatSystem.BEAT_PREFIX))
+			and not beat.event_id.begins_with(WarBeats.BEAT_PREFIX))
 
 
 ## Whether one of the branch's beats waits for its council or has come before one.

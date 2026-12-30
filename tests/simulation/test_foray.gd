@@ -28,7 +28,7 @@ func test_the_foray_spares_the_towns_and_is_gone_before_the_hungry_gap() -> void
 				"seed %d day %d: %s" % [seed_value, s.absolute_day(), mode])
 			while s.court.pending_event != null:
 				var id := s.court.pending_event.event_id
-				if id.begins_with(DefeatSystem.BEAT_PREFIX):
+				if id.begins_with(WarBeats.BEAT_PREFIX):
 					beat = id
 					beat_tick = s.tick
 				engine.events.apply_choice(s.court.pending_event.choices[0].choice_id, s)

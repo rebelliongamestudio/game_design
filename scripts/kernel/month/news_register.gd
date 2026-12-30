@@ -27,6 +27,7 @@ static func table() -> NewsTable:
 		# the line folds its month's figures into it, and the tasks halt it where it was travelling for one.
 		OrdersLapsed: {MarchListener: WAKE, BattleListener: WAKE, RegimentsListener: WAKE},
 		DevelopmentTierMoved: {CouncilListener: WAKE},
+		TownFell: {CouncilListener: WAKE},
 		UnitEmptied: {RegimentsListener: ON_TURN},
 		UnitLeftService: {RegimentsListener: ON_TURN},
 		UnitLeft: {EnemyListener: ON_TURN, CouncilListener: ON_TURN},

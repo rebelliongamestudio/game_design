@@ -140,7 +140,7 @@ func test_a_town_and_its_garrison() -> void:
 	var town := __take_a_town()
 	assert_eq([s.occupations[town].occupier, s.occupations[town].house], [host, s.revolt.houses[0]])
 	assert_eq(s.town_losses.size(), 1)
-	assert_false(s.court.event_state.scheduled.any(func(b: Variant) -> bool: return b.event_id == DefeatSystem.EVENT_ID),
+	assert_false(s.court.event_state.scheduled.any(func(b: Variant) -> bool: return b.event_id == WarBeats.LOST_TOWN),
 		"no scene about the raider realm")
 	var all := HostMind.columns_of(s, host)
 	repo.balance["ai_target_reach_km"] = 1000.0

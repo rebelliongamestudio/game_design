@@ -156,7 +156,7 @@ func eligible(state: GameState) -> Array[StoryEvent]:
 ## due beat: a war beat, a faction's demand (FactionSystem.is_beat), or the scene of an
 ## ended story (ChapterArcs.is_beat).
 func _yields(event_id: String) -> bool:
-	return event_id.begins_with(DefeatSystem.BEAT_PREFIX) or FactionSystem.is_beat(data, event_id) \
+	return event_id.begins_with(WarBeats.BEAT_PREFIX) or FactionSystem.is_beat(data, event_id) \
 		or ChapterArcs.is_beat(data, event_id)
 
 ## Opens the next matter of the council that has just answered one: the beat its

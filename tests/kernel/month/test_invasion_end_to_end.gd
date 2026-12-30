@@ -202,7 +202,7 @@ func _run(engine: TickEngine, s: GameState, last: int, garrison: Array, seen: Di
 				"defeat_town_lost":
 					seen["defeat"] = e
 					seen["beat_scheduled"] = s.court.event_state.scheduled.any(
-						func(beat: EventState.Beat) -> bool: return beat.event_id == DefeatSystem.EVENT_ID)
+						func(beat: EventState.Beat) -> bool: return beat.event_id == WarBeats.LOST_TOWN)
 				"siege_lifted":
 					seen["lifted"] = today
 				"siege_liberated":
@@ -381,7 +381,6 @@ func test_weak_defence_loses_the_town_and_the_campaign_plays_on() -> void:
 		assert_eq(logged.size(), 1, "%s's opinion moved once with its reason: %s" % [o["character_id"], str(o["reason"])])
 		var said := Words.text(NameAnswers.of(repo, s), o["reason"])
 		assert_true(said.contains("lost %s to the raiders" % label), said)
-	assert_eq(String(d["event_id"]), DefeatSystem.EVENT_ID, "the war beat")
 	assert_true(bool(seen["beat_scheduled"]), "scheduled for the roll")
 	assert_eq(s.town_losses.filter(func(l: TownTake.Loss) -> bool: return l.town == town).size(), 1, "target loss is charged once")
 	assert_eq(_war_floats(s), [], "no float in the war's state")
