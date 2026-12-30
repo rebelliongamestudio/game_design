@@ -14,9 +14,9 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   a call answers with, and the few that carry something through a day or an order
   (`TickEngine`, `ActionSystem`, `EventSystem`, `StateTx`).
 - **One class per file**, `class_name` = the file name in PascalCase.
-- **Private is a double underscore.** `__name` is used only by its own class
-  (`test_no_private_reach.gd`). A single underscore is older code and means "internal
-  by convention".
+- **A name says who may use it** (`test_no_private_reach.gd`). `__name`: its own file. `_name`: its own subject, the
+  files of one folder; the tests and the tools may too. No underscore: public, for everybody, with a line above it that
+  says what it answers or does.
 - **Headless.** Nothing in the kernel touches a Node, a scene, the session or a view class
   (`tests/test_layers.gd`). Art, colours and terrain paint for kernel keys live in
   `scripts/common/art/`.
@@ -33,25 +33,18 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   record's. A record that needs one number of a rule is handed it by its caller. A function
   that only passes a call on, a getter, an interface with one implementation or a signal does
   not take a reference away, it hides it. There is no exception (issue #1536).
-- **The rules stand in subjects, and the subjects in an order**: a subject is a folder of
-  `scripts/kernel/` with whatever folders are inside it, and a rule
-  names its own subject and those before it (`tests/kernel/test_rule_subjects.gd`). The rows and
-  records a subject is about stand in its folder with its rules. Lowest first:
+- **The rules stand in subjects, and the subjects in three layers**: a subject is a folder of
+  `scripts/kernel/` with whatever folders are inside it (`tests/kernel/test_rule_subjects.gd`). The rows and
+  records a subject is about stand in its folder with its rules, and its private functions and data are its own.
 
-  | Subject | What it is |
-  |---|---|
-  | base | the state and what holds and saves it, the tables' reader, dates, messages, values that name no rule, and the letters' store. Each subject writes its own letters into it |
-  | land, people, realm | the map and its manors; who there is; money, laws, houses, factions, the realms abroad |
-  | force, march | units, their men, stores and pay; the ground, the way, the camps, supply |
-  | post | the couriers' ride. What an arriving order does stands with the orders |
-  | sight | what the crown sees and knows |
-  | battle, siege, regiments | the field; towns; what a regiment does in its day |
-  | enemy | what the enemy wants. A battle or a siege is told it, and does not ask |
-  | council, orders | the story and the council's affairs; orders and their checks |
-  | letters, pages | what gathers the letters for the king; what a page shows |
-  | month | the day, the month, the campaign |
+  | Layer | Subjects | Who may use what |
+  |---|---|---|
+  | The top: the day, the orders, the pages | orders: orders and their checks; pages: what a page shows; month: the day, the month, the campaign; and `kernel.gd` | calls the public functions of all below |
+  | The peers | march: the ground, the way, the camps, supply; post: the couriers' ride, and the letters the king has; sight: what the crown sees and knows; battle; siege; regiments: what a regiment does in its day; enemy: what the enemy wants; council: the story and the council's affairs; letters: what gathers the letters for the king | call one another's public functions, for an answer needed on the spot; what needs none is news on the bus (§5.1) |
+  | The ground | base: the state and what holds and saves it, the tables' reader, dates, messages; land: the map and its manors; people: who there is; realm: money, laws, houses, factions, the realms abroad; force: units, their men, stores and pay | everybody reads its data; its owner alone writes it. It calls no peer: what it must know of one its caller hands in, or it is news |
 
-  Rules of one subject may name each other. `tests/kernel/` has the same folders; a guard over the
+  The ground's subjects and the top's stand in an order, as listed: a rule there names its own and those before it. The
+  peers have none. `tests/kernel/` has the same folders; a guard over the
   whole kernel stands at its top. What still names a later subject is the test's list `LEFT`, which only shrinks (issue #1536): what only
   looks into the state moves to the record it reads, a call moves up to its caller, or the caller
   hands the value in.
@@ -172,7 +165,10 @@ itself, and what follows is not for them.
   hold records; one record. Any other, such as a list inside a table, could hide a record that two states then
   write, and is an error when the class is first used. It becomes a record, or stands under `SAVED_BY_HAND`
   (section 4), where the class saves, reads, copies and fingerprints it, around `super`.
-- **Everybody reads its fields, and only its own methods write them.** A record goes into a field, and is taken to be
+- **Only its own methods write its fields. Who reads them goes by the layer** (§1): the data of the ground everybody; a
+  peer's its own subject alone, and the others ask its public functions, which may hand out a record to be read. The
+  files that still read a peer's are counted in `STILL_READ` in `tests/kernel/test_subject_data.gd`, which only
+  shrinks. A record goes into a field, and is taken to be
   written, by the base's functions alone (listed at the top of `subject_data.gd`), which note it: a copy marks as shared what was
   written since the last one, and does not go through the rest. A method that hands out a record to write is called
   `…_to_write`: the record's own change key has moved already, and where there is none it gives null and writes nothing.
@@ -182,8 +178,8 @@ itself, and what follows is not for them.
   kernel's write seal, which reports a subject whose data a step changed while its `revision` stood still. The scan
   does not follow a table that is handed on; the seal does not see such a write in a step that also wrote properly.
 - **It is data, so it names no rule** (§1). The rules stay static functions of `(repo, state)` in their
-  files: they look things up, decide, and call the methods. A rule or a record reads the data of its own subject and of
-  those before it; what a later one keeps, the caller hands in. A function of a later record that reads it
+  files: they look things up, decide, and call the methods. A rule or a record of the ground reads the data of its own
+  subject and of those before it; what a later one keeps, the caller hands in. A function of a later record that reads it
   counts as reading it.
 - **Each state has its own**, and the records in its tables are shared as ever (§3.3). A transaction
   that wrote a subject commits it whole, without its being named.
@@ -402,7 +398,7 @@ fifth.
 
 ### 5.1 What has happened: the bus
 
-A subject that needs an answer calls one that stands below it. What has *happened* it tells on the bus
+A subject that needs an answer calls for it (§1). What has *happened* it tells on the bus
 (`NewsBus.post(repo, state, news)`), and knows nobody who listens. The parts, all in `base/`:
 
 | Class | What it is |

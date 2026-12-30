@@ -360,7 +360,7 @@ func _fall_back_reference(repo: DataRepository, state: GameState, code: String, 
 		if grid != null and not grid.clear(here, m, [grid.cell_of(here), grid.cell_of(m)]):
 			var start := grid.nearest_open(grid.cell_of(here))
 			var goal := grid.nearest_open(grid.cell_of(m))
-			if start.x < 0 or goal.x < 0 or grid._cells(start, goal).is_empty():
+			if start.x < 0 or goal.x < 0 or grid.cells_between(start, goal).is_empty():
 				continue
 		var d := (m.x - here.x) * (m.x - here.x) + (m.y - here.y) * (m.y - here.y)
 		if best_d < 0 or d < best_d or (d == best_d and town < best):
