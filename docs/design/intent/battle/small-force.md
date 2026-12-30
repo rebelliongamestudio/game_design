@@ -29,7 +29,7 @@ Fewer than 200 men cannot form up. They still have something to decide, and it i
 | a weak unit stands in a large army | it keeps its ordinary tactics: the men of the whole side count | Agreed, [#1909](https://github.com/rebelliongamestudio/game_design/issues/1909) |
 | our scouts are wrong about his number | what they reckon counts, never the true figure | Agreed, [#1909](https://github.com/rebelliongamestudio/game_design/issues/1909) |
 | help arrives later | whoever joins fights by his commander's pick; the choice is not made again | Agreed, [#1909](https://github.com/rebelliongamestudio/game_design/issues/1909) |
-| a choice cannot be taken now | it is shown grey, with the reason. The nobles' charge is treated the other way round: **BAT-5** | Agreed, [#1909](https://github.com/rebelliongamestudio/game_design/issues/1909) |
+| a choice cannot be taken now | it is shown grey, with the reason, by [the rule for every window](choices.md#wanted) | Agreed, [#1909](https://github.com/rebelliongamestudio/game_design/issues/1909) |
 | the player is about to march such a force near a much larger enemy | he is warned before he confirms, and told that it could not retreat | Agreed, [#1909](https://github.com/rebelliongamestudio/game_design/issues/1909) |
 | the small force is the enemy's | it has none of the four | Agreed, [#1909](https://github.com/rebelliongamestudio/game_design/issues/1909) |
 
@@ -39,7 +39,3 @@ Fewer than 200 men cannot form up. They still have something to decide, and it i
 - With 150 against 150 I hesitate between the two. If I always take the same one, it is wrong.
 
 *Both follow from the agreed rules; no new wish is in them.*
-
-## Still open
-
-**BAT-5** (grey or hidden): [the module's list](README.md#questions).

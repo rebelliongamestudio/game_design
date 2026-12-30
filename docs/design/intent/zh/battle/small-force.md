@@ -29,7 +29,7 @@
 | 一个残缺的单位待在大军里 | 照用普通战术：算的是整方的人数 | 同意过，[#1909](https://github.com/rebelliongamestudio/game_design/issues/1909) |
 | 斥候把敌人的人数估错了 | 按斥候估的算，不按真实数字 | 同意过，[#1909](https://github.com/rebelliongamestudio/game_design/issues/1909) |
 | 后来有援军到 | 新来的按自己指挥官的选择打；不再重新选 | 同意过，[#1909](https://github.com/rebelliongamestudio/game_design/issues/1909) |
-| 某个选择现在不能用 | 变灰显示，写明原因。贵族请求冲锋的处理正好相反：**BAT-5** | 同意过，[#1909](https://github.com/rebelliongamestudio/game_design/issues/1909) |
+| 某个选择现在不能用 | 变灰显示，写明原因，照[所有窗口共用的那条规矩](choices.md#想要) | 同意过，[#1909](https://github.com/rebelliongamestudio/game_design/issues/1909) |
 | 玩家正要让这样一支部队走近大得多的敌人 | 确认之前先警告他，并告诉他到时候撤不了 | 同意过，[#1909](https://github.com/rebelliongamestudio/game_design/issues/1909) |
 | 人少的是敌人 | 敌人没有这四个选择 | 同意过，[#1909](https://github.com/rebelliongamestudio/game_design/issues/1909) |
 
@@ -39,7 +39,3 @@
 - 150 对 150，我会在两个选择之间犹豫。如果我每次都选同一个，就是做错了。
 
 *两条都是从同意过的规则推出来的，没有加新的愿望。*
-
-## 还没定的
-
-**BAT-5**（变灰还是藏起来）：见[问题单](README.md#问题单)。

@@ -8,24 +8,13 @@
 
 1. [GUIDE.md](GUIDE.md)：五个问题，把“我想要这个”变成一篇文档。
 2. [战斗](battle/README.md)：写好的示范模块，只用了 Samuel 自己说过的话。
-3. 下面这十个问题。
+3. 下面：问题怎么问。
 
-## 先答这十题
+## 问题
 
-按编号回答就行，中文英文都可以，写在 [issue](https://github.com/rebelliongamestudio/game_design/issues/2066) 里，或者在 session 里说。回一个字母就够。前两题有工作正等着；后面几题能给最多的模块定方向。
+已经问过 Samuel 二十二题，答了二十一题（[#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8204916051)，[#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071)），答案写在各个模块里。**BAT-3**（一场战争里多少场战斗该停下来问）等他玩完一整局再答。
 
-| | 问题 | 为什么先答它 |
-|---|---|---|
-| [STORY-3](story/README.md#问题单) | 还没画的插图，由谁来挑？ | 有三张正等着放进游戏 |
-| [SUP-3](march-and-supply/README.md#问题单) | 地图上的粮车队，有多少归玩家亲手管？ | 马上就要做了 |
-| [GAME-1](whole-game/README.md#问题单) | 玩家跟朋友说起这个游戏，先说什么？ | 两个部分抢时间的时候，谁优先 |
-| [GAME-2](whole-game/README.md#问题单) | 早先的设想，哪几条现在还算数？ | 很多东西建在它上面 |
-| [COUN-1](council/README.md#问题单) | 三年以后，五位大臣对玩家来说是什么人？ | 把力气花在建议、动机，还是对话上 |
-| [KING-2](king-and-orders/README.md#问题单) | 在做完的游戏里，自己写字下令算什么？ | 其中一个选项每个月都要花钱 |
-| [END-2](difficulty-and-endings/README.md#问题单) | 十个新玩家，几个能保住王冠？ | 战争的每个数值都要朝它调 |
-| [ENEMY-1](enemy/README.md#问题单) | 这一章里的敌人是什么：一场风暴、一个对手，还是一个人？ | 三种要做的事完全不同 |
-| [BAT-1](battle/README.md#问题单) | 一仗打完，玩家该是什么感觉？ | 答了就能写示范模块的下一篇 |
-| [ECO-1](economy/README.md#问题单) | 国王治理得不错，钱对他是什么感觉？ | 决定金子到底用来做什么 |
+其余的，做到哪个模块再问：一次问一题，每题带背景、选项和推荐。想早点答也行，按编号，中文英文都可以，写在 [issue](https://github.com/rebelliongamestudio/game_design/issues/2066) 里，或者在 session 里说，回一个字母就够。
 
 ## 全部模块
 
@@ -94,6 +83,6 @@
 
 他的话大多是当时问他的 session 记在 issue 里的。如果记错了，或者主意变了，就改这里。没人说过的事只能是问题，不能写成一条“想要”。
 
-**“（早期）”** 是最初几个月的话。当时的文档和 PR 里只写了 “owner”，没有写名字。它们记在 Samuel 的账号下，所以先当成他的话。如果哪条不是，或者已经不算数了，说一声就删。
+**“（早期）”** 是最初几个月的话。当时的文档和 PR 里只写了 “owner”，没有写名字。它们记在 Samuel 的账号下。12 月 30 日他全部留下了：「早期的都留着」（[#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071)）。以后哪条不算数了，说一声就删。
 
 问题答完就从问题单里拿掉，编号不再重复使用。

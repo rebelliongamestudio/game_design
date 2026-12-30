@@ -13,6 +13,7 @@
 - **仪式保留。** 由指挥官以国王的名义进行。*选过，#1909 “Decided by Samuel”。*
 - **人太少，摆不成阵，就换别的选择**：[small-force.md](small-force.md)。
 - **时间只在要紧的时候停**：一连串交战的第一次接触，或者我方胜算很差。其他接触只进日志。*同意过，[#1796](https://github.com/rebelliongamestudio/game_design/issues/1796#issuecomment-8140749139)：「都按建议」。*
+- **现在不能选的，旁边还有别的可选，就变灰并写明原因；一个能选的都没有，就不问。** 游戏里每个窗口都照这条。*选过，[#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071)，BAT-5。*
 - **可以把一场战斗交给指挥官。** 后面的事件由他决定，结果用信送来。*同意过，[#1909](https://github.com/rebelliongamestudio/game_design/issues/1909#issuecomment-8155496664)：「行」。*
 
 ## 不想要
@@ -36,4 +37,4 @@
 
 ## 还没定的
 
-**BAT-3**（多少场要问）、**BAT-5**（变灰还是藏起来）、**BAT-6**（弱战术要不要下限）：见[问题单](README.md#问题单)。
+**BAT-3**（多少场要问）、**BAT-6**（弱战术要不要下限）：见[问题单](README.md#问题单)。

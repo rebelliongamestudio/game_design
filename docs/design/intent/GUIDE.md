@@ -51,7 +51,7 @@ Samuel on the camps ([#1896](https://github.com/rebelliongamestudio/game_design/
 | training, supply, defence | what it is good for |
 | a click offers three things: train, march out, take down | what the player can do |
 | left standing, it is abandoned, and any army may move in | **what if** they just walk off |
-| round a town it is a ring, open where there is sea | **what if** the ground does not allow it |
+| round a town it is a ring, open where there is sea (the ring has since given way to [blocks of men](siege/README.md)) | **what if** the ground does not allow it |
 
 What was left open, and was asked or filled in while it was built ([#1896](https://github.com/rebelliongamestudio/game_design/issues/1896), [#1941](https://github.com/rebelliongamestudio/game_design/issues/1941)): how large "a unit" (集团单位) is; how much a camp trains; how long an abandoned one stands; what happens when the enemy comes while it is going up; who gets it when two regiments stop beside it. One word with two readings, two numbers, and two of question 4. That is a normal remainder. It becomes the module's question list, and does not have to be thought of in advance.
 

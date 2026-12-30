@@ -58,7 +58,7 @@
 | `buying-land.md` | 国王为什么要买庄园？家族为什么不肯卖？ | 还没有，先答 LAND-4 |
 | `seizing-land.md` | 国王能不能强夺臣下的地？夺了会怎样？ | 还没有，先答 LAND-5 |
 | `roads-and-walls.md` | 国王花钱修哪些一劳永逸的东西？到什么时候再动手就晚了？ | 还没有，上面说过的已经够开头 |
-| `waste.md` | 什么时候该烧自己的地？烧过的样子要留多久？ | 还没有，上面说过的已经够开头；画面正在做（[#2020](https://github.com/rebelliongamestudio/game_design/issues/2020)） |
+| `waste.md` | 什么时候该烧自己的地？烧过的样子要留多久？ | 还没有，上面说过的已经够开头；画面已经在游戏里（[#2020](https://github.com/rebelliongamestudio/game_design/issues/2020)） |
 
 ## 问题单
 

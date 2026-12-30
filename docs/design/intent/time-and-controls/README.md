@@ -22,8 +22,11 @@ The running clock, its speeds, what stops it, mouse and keys, and saving. What t
 - **That means every event of the main story**, not only the great ones. The clock stands until it is answered, then goes on as it was. *Chosen, #1633, "Decided by Samuel".*
 - **Small events that are not the main story wait to be clicked.** *Chosen, #1633.* One that is still unheard makes room for the story's, and comes again later. *Agreed, #1633, "Status".*
 - **What the last answer brought can be read first.** The next event of the story waits up to 20 seconds, or less when the player moves on. *Agreed, #1633, "Status".*
-- **A meeting with the enemy shows its window, and a click on it does not leave the game paused.** *Said early, [#459](https://github.com/rebelliongamestudio/game_design/pull/459): 「对峙界面照常弹出，点击后不要暂停游戏」.*
+- **When a meeting with the enemy shows its window, a click on it does not leave the game paused.** Which meetings show it is the next line. *Said early, [#459](https://github.com/rebelliongamestudio/game_design/pull/459): 「对峙界面照常弹出，点击后不要暂停游戏」.*
 - **Not every meeting stops the clock**: only the first of a struggle, or one with bad odds. The others go to the log. *Agreed, [#1796](https://github.com/rebelliongamestudio/game_design/issues/1796#issuecomment-8140749139): 「都按建议」.*
+- **Every page that is open stops the clock**; closing it puts back what was. *Chosen, [#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071), TIME-3. Not built yet for the laws, the letters, LEARNING, the CHRONICLE and THE BOOKS.*
+- **After a scene of the story or a meeting with the enemy the clock runs on by itself. After bad news it stands until the player goes on.** *Chosen, [#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071), TIME-4.*
+- **A pause is seen.** Everything that moves on the map freezes, the wind and the idle soldiers too. A faint compass appears over the map, slows to a stop as it fades, and stays as a very faint layer with a pause sign in its middle. *Said, [#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071): 「我希望游戏时间暂停的话，所有动画全部冻结，包括风，士兵待机全部冻结，整个游戏地图画面出现一个淡淡的逐步透明的罗盘缓缓暂停的动画，最后定格在非常淡的一层罗盘，中间是一个暂停的形状」. Not built yet.*
 - **A window does not open over a scene that is still open.** *Agreed, #1796.*
 - **The word that the enemy has crossed the border does not stop the clock.** *Chosen, [#1359](https://github.com/rebelliongamestudio/game_design/issues/1359#issuecomment-8065811326).*
 
@@ -39,7 +42,7 @@ All the pages this module should have in the end, in the order to write them. Fi
 
 | Page | The question it answers | Now |
 |---|---|---|
-| `stops.md` | What may stop the clock, what may not, and does it run on by itself afterwards? | not yet; what is said above is enough to begin; then TIME-3, TIME-4 |
+| `stops.md` | What may stop the clock, what may not, and does it run on by itself afterwards? | not yet; what is said above is enough to begin |
 | `play.md` | What is one quiet month like at the desk, and what is one month of war? | not yet; begins with TIME-1, GAME-3 |
 | `pace.md` | How long does a day, a month, a reign take, and what fills the days when nobody asks anything? | not yet; begins with GAME-3 |
 | `hand.md` | What does each click, drag and key do, and what may the player do while time runs? | not yet; begins with TIME-2 |
@@ -55,12 +58,6 @@ Most important first. A letter is enough for an answer; so are "I don't mind" an
 2. **TIME-2** Must the player pause before he can order a march?
    A: yes, as today. B: no, he may order at any time. C: he need not, the game pauses by itself while he plans.
    *Today the row is grey while the clock runs, yet a law can be decreed. No reason for the difference is written down.*
-3. **TIME-3** The player opens a page to read. Does time stand still?
-   A: always. B: never, he pauses if he wants. C: it depends on the page; say which.
-   *Today the LEDGER, the WAR ROOM and recruitment stop it; the laws, the letters, LEARNING, the CHRONICLE and THE BOOKS do not. Each new page has to guess.*
-4. **TIME-4** Something stopped the clock and the player has dealt with it. Does time run on by itself?
-   A: always. B: never, he starts it. C: after a story or a meeting yes, after bad news no.
-   *Today it runs on after a story's event and after "To battle", and stands after a question in mid-battle or a letter that stopped it.*
-5. **TIME-5** What should saving be?
+3. **TIME-5** What should saving be?
    A: one save, by the player's own hand, as today. B: several saves, and the game also saves by itself. C: one save that the game writes by itself, so that decisions stand.
    *It decides whether a player can try a choice again. With one save written by hand, whoever forgets loses the reign when the game closes unexpectedly.*

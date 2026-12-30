@@ -29,6 +29,10 @@ The prologue as built is told in PROLOGUE_ACTS.md, §1a to §5.
 - **Six people the story needs can be wounded in the war, not killed or taken.** *Said, [#1047](https://github.com/rebelliongamestudio/game_design/issues/1047#issuecomment-7989873613): 「就这样定」.*
 - **After the invasion the Marshal names the one preparation that counted most.** *Agreed, [#1765](https://github.com/rebelliongamestudio/game_design/issues/1765#issuecomment-8119685739): 「都按建议」.*
 
+**The random events**
+
+- **An event is a mirror: it comes because of something the king did.** *Chosen, [#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071), STORY-4. How many of them already do so is to be counted.*
+
 **The past**
 
 - **The crown was lent and not given back, and the prologue does not say so.** *Chosen, [#1595](https://github.com/rebelliongamestudio/game_design/issues/1595); the history agreed, [#1596](https://github.com/rebelliongamestudio/game_design/pull/1596): 「定稿」.*
@@ -41,7 +45,8 @@ The prologue as built is told in PROLOGUE_ACTS.md, §1a to §5.
 **The pictures**
 
 - **One picture for each random event**, and one for the petitions together. *Said, [#1768](https://github.com/rebelliongamestudio/game_design/issues/1768): 「一件一张」.*
-- **An army as large as it really was.** *Said, [#1639](https://github.com/rebelliongamestudio/game_design/issues/1639#issuecomment-8148406172): 「敌人的数量多的太夸张了，中世纪战争也没有那么多人数参战，改的真实一点」.*
+- **Samuel chooses the pictures still to be painted, three to six at a time, before they go in.** *Chosen, [#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8204916051), STORY-3.*
+- **The number of men in a painted army is believable.** *Said, [#1639](https://github.com/rebelliongamestudio/game_design/issues/1639#issuecomment-8148406172): 「敌人的数量多的太夸张了，中世纪战争也没有那么多人数参战，改的真实一点」.*
 - **No opening film for now.** *Said, [#1300](https://github.com/rebelliongamestudio/game_design/issues/1300#issuecomment-8173024730): 「先不做」.*
 
 ## How to tell it is done well
@@ -59,9 +64,9 @@ All the pages this module should have in the end, in the order to write them. Fi
 | `the-duke.md` | Who is Tomas to the king, and what should the player have thought of him by the end? | not yet; begins with STORY-2 |
 | `play.md` | What is the prologue like to live through once, and where are its high points? | not yet; begins with STORY-1 |
 | `main-events.md` | What makes a scene of the main story worth stopping the clock for? | not yet; what is said above is enough to begin |
-| `random-events.md` | What are the small events between the great ones for? | not yet; begins with STORY-4 |
+| `random-events.md` | What are the small events between the great ones for? | not yet; what is said above is enough to begin |
 | `the-hungry.md` | What does the story of Cassian and the valley ask of the king? | not yet; begins with STORY-1 |
-| `pictures.md` | What must a story picture show, and who says that it is good? | not yet; begins with STORY-3 |
+| `pictures.md` | What must a story picture show, and who says that it is good? | not yet; what is said above is enough to begin |
 | `the-past.md` | How much of the realm's secret may a player guess, and when is it told? | not yet; begins with STORY-6 |
 | `chronicle.md` | What does the player look for in the CHRONICLE, and what do they find there? | not yet; what is said above is enough to begin |
 | `second-reign.md` | What is new for somebody who plays the prologue again? | not yet; begins with STORY-5 |
@@ -76,15 +81,9 @@ Most important first. A letter is enough for an answer; so are "I don't mind" an
 2. **STORY-2** What should the player think of Duke Tomas?
    A: he was wronged, and I understand him. B: he is dangerous, whatever he says. C: both, and what I did decides which.
    *He was shut out of the crown as a child of two, he has profited from the valley's grain, and he can be reconciled, bought, jailed or fought. A new scene of his has to guess the tone.*
-3. **STORY-3** The pictures still to be painted: who chooses?
-   A: you choose each one before it goes in. B: you have settled the look; whoever paints them chooses, and you throw out what you dislike. C: you see them in batches of five or six.
-   *Both happen now. The rule was that nothing is installed before you have chosen ([#1639](https://github.com/rebelliongamestudio/game_design/issues/1639#issuecomment-8187924478)); three pictures are waiting to go in that were chosen without you ([#2060](https://github.com/rebelliongamestudio/game_design/pull/2060)). Most of Acts II and III and all random events are still to come.*
-4. **STORY-4** What is a random event for?
-   A: a breath between great matters, small and often funny. B: a seed: what the king answers comes back months later. C: a mirror: it comes because of something he did.
-   *Seven of them were planned as beginnings of a longer tale, and none has a second part ([RANDOM_EVENTS.md](../../../../game_story/RANDOM_EVENTS.md), "Coverage notes").*
-5. **STORY-5** Somebody plays the prologue a second time. What should be different?
+3. **STORY-5** Somebody plays the prologue a second time. What should be different?
    A: the same great events, other answers and endings. B: some great events should not come at all in one reign and come in the next. C: it is made to be played once.
    *Today most great events keep their months, and what varies is the text and the end.*
-6. **STORY-6** What became of the old king's hidden son?
+4. **STORY-6** What became of the old king's hidden son?
    A: he lives, and one day stands before the king. B: he is dead and left a child. C: leave it open until that chapter is written.
    *It is written down as undecided ([REALM_HISTORY.md](../../REALM_HISTORY.md) §7), and the orphan's event cannot be given a last year without it.*

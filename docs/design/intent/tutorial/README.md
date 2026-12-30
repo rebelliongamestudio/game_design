@@ -32,6 +32,8 @@ The first month, as agreed, is the table under "Design" in [#1991](https://githu
 - **The ministers propose orders with a button**, and stop when the year is over. A player who wants the help for ever keeps it. *Chosen, [#1337](https://github.com/rebelliongamestudio/game_design/issues/1337).*
 - **An unwise offer is made only with what follows from it.** *Said, [#1516](https://github.com/rebelliongamestudio/game_design/pull/1516): 「提议，但说明后果」.*
 
+- **The raid of month 4 is where a new player learns to fight**: he is led through it step by step, as in the first month. *Chosen, [#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071), TUT-2. Not built yet.*
+
 **THE BOOKS**
 
 - **A place to look up what the game's words mean**: units and gear, battles and sieges, laws, manors, and what was particular about the Middle Ages. *Said, [#1684](https://github.com/rebelliongamestudio/game_design/issues/1684).*
@@ -51,7 +53,7 @@ All the pages this module should have in the end, in the order to write them. Fi
 |---|---|---|
 | `first-month.md` | What does the player do on which day, and what if they will not? | not yet; what is said above is enough to begin |
 | `first-year.md` | What is learned after the first month, in which order, and what is left for later? | not yet; begins with TUT-1, END-4 |
-| `learning-war.md` | How does the player come through the first battle without having been taught one? | not yet; begins with TUT-2 |
+| `learning-war.md` | How does the player come through the first battle without having been taught one? | not yet; what is said above is enough to begin |
 | `after-an-order.md` | What does the game say when an order is given, and when it is refused? | not yet; begins with TUT-3 |
 | `the-books.md` | What does a player look up, and what makes an entry worth reading? | not yet; what is said above is enough to begin |
 | `second-time.md` | What does somebody meet who knows all this already? | not yet; begins with TUT-4 |
@@ -63,12 +65,9 @@ Most important first. A letter is enough for an answer; so are "I don't mind" an
 1. **TUT-1** The first year is over and the ministers stop proposing. What should a new player be able to say?
    A: "I can run this realm by myself." B: "I know these people and what they want; the rest I will learn." C: "I have made a mess once, and I know why."
    *The first month has its list of lessons. The other eleven have scenes that each teach something, and nothing says what they should add up to.*
-2. **TUT-2** The first month has no battle. Where does a new player learn to fight one?
-   A: in the foray of month 4, led through it as through the first month. B: in the battle's window itself, which explains each choice the first time. C: by losing one that does not matter much.
-   *Left alone, the lords of the border meet those riders themselves ([PROLOGUE_ACTS.md](../../PROLOGUE_ACTS.md) §3.5), so many players may first see a battle in month 20, when the main army comes.*
-3. **TUT-3** In the first year, when should a minister explain what an order has done?
+2. **TUT-3** In the first year, when should a minister explain what an order has done?
    A: the first time for each kind of order, as today. B: after every order. C: only when something came of it that the player could not expect.
    *Whoever built it chose A and left it for you to change ([#1695](https://github.com/rebelliongamestudio/game_design/issues/1695)).*
-4. **TUT-4** Somebody begins a second reign. What of the lessons?
+3. **TUT-4** Somebody begins a second reign. What of the lessons?
    A: one setting turns them all off. B: they stay, for they are part of the story. C: a lesson goes away by itself once the player has done the thing.
    *Today it is partly C: the scenes of the granary and the tax are left out for a king who has already done it. No setting turns the lessons off.*

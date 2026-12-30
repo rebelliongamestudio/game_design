@@ -29,6 +29,10 @@
 - **剧情还用得着的六个人，打仗时可以受伤，不会死，也不会被俘。** *说过，[#1047](https://github.com/rebelliongamestudio/game_design/issues/1047#issuecomment-7989873613)：「就这样定」。*
 - **入侵过后，元帅说出国王哪一项准备最起作用。** *同意过，[#1765](https://github.com/rebelliongamestudio/game_design/issues/1765#issuecomment-8119685739)：「都按建议」。*
 
+**随机事件**
+
+- **随机事件是一面镜子：因为国王做过什么，它才来。** *选过，[#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071)，STORY-4。现在有几件已经是这样，还要数一遍。*
+
 **往事**
 
 - **王冠是借来的，没有还回去；序章里不说破。** *选过，[#1595](https://github.com/rebelliongamestudio/game_design/issues/1595)；整份往事同意过，[#1596](https://github.com/rebelliongamestudio/game_design/pull/1596)：「定稿」。*
@@ -41,7 +45,8 @@
 **图**
 
 - **随机事件一件一张图**，几份请愿合用一张。*说过，[#1768](https://github.com/rebelliongamestudio/game_design/issues/1768)：「一件一张」。*
-- **军队画得和真的一样大。** *说过，[#1639](https://github.com/rebelliongamestudio/game_design/issues/1639#issuecomment-8148406172)：「敌人的数量多的太夸张了，中世纪战争也没有那么多人数参战，改的真实一点」。*
+- **还没画的图，三到六张一批给 Samuel 挑，挑过才装进去。** *选过，[#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8204916051)，STORY-3。*
+- **画里的军队，人数要可信。** *说过，[#1639](https://github.com/rebelliongamestudio/game_design/issues/1639#issuecomment-8148406172)：「敌人的数量多的太夸张了，中世纪战争也没有那么多人数参战，改的真实一点」。*
 - **开场动画先不做。** *说过，[#1300](https://github.com/rebelliongamestudio/game_design/issues/1300#issuecomment-8173024730)：「先不做」。*
 
 ## 怎么算做好了
@@ -59,9 +64,9 @@
 | `the-duke.md` | Tomas 对国王来说是什么人？到最后，玩家该怎么看他？ | 还没有，先答 STORY-2 |
 | `play.md` | 把序章过一遍是什么滋味？高潮在哪几处？ | 还没有，先答 STORY-1 |
 | `main-events.md` | 什么样的一场戏，值得让时间停下来？ | 还没有，上面说过的已经够开头 |
-| `random-events.md` | 大事之间的那些小事，是干什么用的？ | 还没有，先答 STORY-4 |
+| `random-events.md` | 大事之间的那些小事，是干什么用的？ | 还没有，上面说过的已经够开头 |
 | `the-hungry.md` | Cassian 和河谷的故事，要国王拿出什么来？ | 还没有，先答 STORY-1 |
-| `pictures.md` | 一张剧情图必须画出什么？由谁说它行了？ | 还没有，先答 STORY-3 |
+| `pictures.md` | 一张剧情图必须画出什么？由谁说它行了？ | 还没有，上面说过的已经够开头 |
 | `the-past.md` | 王国的那个秘密，玩家可以猜到多少？什么时候说破？ | 还没有，先答 STORY-6 |
 | `chronicle.md` | 玩家翻编年史是想找什么？找得到什么？ | 还没有，上面说过的已经够开头 |
 | `second-reign.md` | 第二次玩序章的人，能看到什么新东西？ | 还没有，先答 STORY-5 |
@@ -76,15 +81,9 @@
 2. **STORY-2** 玩家该怎么看 Tomas 公爵？
    A：他受过委屈，我理解他。 B：不管他嘴上怎么说，他就是危险。 C：两样都有，是哪一样看我怎么待他。
    *他两岁就被挡在王位外面；他靠河谷的粮食得利；他可以和好、可以收买、可以下狱，也可以开战。再给他写新的一场，语气就只能猜。*
-3. **STORY-3** 剩下还没画的图，由谁来挑？
-   A：每一张都由你挑过才装进去。 B：画风你已经定了，画的人自己挑，你看了不喜欢再换掉。 C：五六张一批给你看。
-   *现在两种做法都有：原来说好你没挑就不装（[#1639](https://github.com/rebelliongamestudio/game_design/issues/1639#issuecomment-8187924478)），可是有三张没经过你挑，正等着装进去（[#2060](https://github.com/rebelliongamestudio/game_design/pull/2060)）。第二、三幕的大部分和全部随机事件都还没画。*
-4. **STORY-4** 随机事件是干什么用的？
-   A：大事之间喘口气，小小的，常常好笑。 B：埋种子：国王怎么答，过几个月会找回来。 C：照镜子：因为他做过什么，这件事才来。
-   *原来有七件打算当长故事的开头，到现在一件也没有下文（[RANDOM_EVENTS.md](../../../../../game_story/RANDOM_EVENTS.md) 的 “Coverage notes”）。*
-5. **STORY-5** 有人第二次玩序章，该有什么不一样？
+3. **STORY-5** 有人第二次玩序章，该有什么不一样？
    A：大事还是那些，答法和结局不同。 B：有些大事这一局来、下一局不来。 C：它就是给人玩一遍的。
    *现在大多数大事的月份是固定的，变的是文字和结局。*
-6. **STORY-6** 老国王藏起来的那个儿子，后来怎样了？
+4. **STORY-6** 老国王藏起来的那个儿子，后来怎样了？
    A：还活着，有一天会站到国王面前。 B：死了，留下一个孩子。 C：等写到那一章再定。
    *往事文档里写着这点未定（[REALM_HISTORY.md](../../../REALM_HISTORY.md) §7）；它不定，“孤儿”那件事就没法定最晚哪一年来。*

@@ -43,7 +43,8 @@
 
 **地图上**
 
-- **全都要看得见**：环城的营地、云梯和器械、缺口、地道口。先出参考图。*说过，[#1336](https://github.com/rebelliongamestudio/game_design/issues/1336#issuecomment-8173025700)：「全都做」。靠海的一面围不上：说过，[#1896](https://github.com/rebelliongamestudio/game_design/issues/1896)。还没做。*
+- **全都要看得见**：围着城的军队、云梯和器械、缺口、地道口。先出参考图。*说过，[#1336](https://github.com/rebelliongamestudio/game_design/issues/1336#issuecomment-8173025700)：「全都做」。正在做。*
+- **军队排成一个个方阵，四面都有，隔开一段距离，面对着城；帐篷和器械在后面。不要木栅栏，也不要太整齐。** 靠海的一面不站人。*说过，[#1896](https://github.com/rebelliongamestudio/game_design/issues/1896)：「围城图不对，去掉木栅栏。军队排成一个个方阵集结在城堡下方，四面八方都有，且保持一定距离，面对城堡，军队后方是帐篷，攻城器械。」；对第一批图：「不对，太整齐了」；地图上试摆以后：「就这样定」。正在做。*
 
 ## 怎么算做好了
 

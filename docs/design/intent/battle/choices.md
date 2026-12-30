@@ -13,6 +13,7 @@ The strategic choices of a battle belong to every battle of the crown's, not to 
 - **The rites stay.** The commander performs them in the king's name. *Chosen, #1909, "Decided by Samuel".*
 - **Too few men for a formation, other choices**: [small-force.md](small-force.md).
 - **The clock stops only where it matters**: at the first contact of a struggle, or when the odds are bad for the crown. Every other contact goes to the log. *Agreed, [#1796](https://github.com/rebelliongamestudio/game_design/issues/1796#issuecomment-8140749139): 「都按建议」.*
+- **A choice he cannot take now is grey, with the reason, as long as another can be taken. When none is left to choose, he is not asked.** It holds for every window of the game. *Chosen, [#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071), BAT-5.*
 - **A battle can be left to its commander.** His word then settles its later events, and the result comes as a letter. *Agreed, [#1909](https://github.com/rebelliongamestudio/game_design/issues/1909#issuecomment-8155496664): 「行」.*
 
 ## Not wanted
@@ -36,4 +37,4 @@ The strategic choices of a battle belong to every battle of the crown's, not to 
 
 ## Still open
 
-**BAT-3** (how many battles ask), **BAT-5** (grey or hidden), **BAT-6** (a floor for weak tactics): [the module's list](README.md#questions).
+**BAT-3** (how many battles ask), **BAT-6** (a floor for weak tactics): [the module's list](README.md#questions).

@@ -21,10 +21,11 @@
 - **先看到整张地图**，再谈两边的栏。*说过（早期），[#403](https://github.com/rebelliongamestudio/game_design/pull/403)：「要显示出整个一个大地图」。*
 - **从远处看，国都和自己的王国要突出**：国都的名字更醒目，疆域有一圈淡淡的亮边。*说过（早期），[#47](https://github.com/rebelliongamestudio/game_design/pull/47)：「远景时让国都名字更突出，王国疆域加一圈淡淡的亮边」。*
 - **人比房子和树优先。** 重叠的时候，人要完整地看得见。*说过（早期），[#454](https://github.com/rebelliongamestudio/game_design/pull/454)：「人物和建筑重叠时，人物应该完全覆盖建筑之上，同理，人物遇上植被也是，显示人物优先」。*
-- **一支部队的兵人数量永远一样**，打不打仗都一样。*说过，[#1520](https://github.com/rebelliongamestudio/game_design/issues/1520)：「我的意思是一直保持原有的兵人数量。战斗和非战斗的兵人数量一致，不要压缩」。*
+- **一支部队的兵人数量永远一样**，打不打仗都一样；只有下一条的兵营例外。*说过，[#1520](https://github.com/rebelliongamestudio/game_design/issues/1520)：「我的意思是一直保持原有的兵人数量。战斗和非战斗的兵人数量一致，不要压缩」。*
 - **兵营是一个标志，不照真实比例**：分三种大小，里面三到六个小兵在休息、训练；修建和拆除的时候，上面有会动的标记。*说过，[#1896](https://github.com/rebelliongamestudio/game_design/issues/1896)：「兵营同样只是一个概念，不需要真实比例。」*
-- **围城和营地里的生活要看得见**：围着城的一圈营地、梯子和器械、城墙的缺口、地道口、火堆边的士兵、烟、冬营。序章里全都要有。*说过，[#1896](https://github.com/rebelliongamestudio/game_design/issues/1896#issuecomment-8173025172)：「全都做」。还没做完（[#1336](https://github.com/rebelliongamestudio/game_design/issues/1336)）。*
-- **从远处看，军队的标志要说得出是什么兵种、是谁的**，而且像成品。*你提的要求，转述在 [#2050](https://github.com/rebelliongamestudio/game_design/issues/2050)。还没做好。*
+- **围城和营地里的生活要看得见**：围着城的军队（[怎么站](../siege/README.md)）、梯子和器械、城墙的缺口、地道口、火堆边的士兵、烟、冬营。序章里全都要有。*说过，[#1896](https://github.com/rebelliongamestudio/game_design/issues/1896#issuecomment-8173025172)：「全都做」。还没做完（[#1336](https://github.com/rebelliongamestudio/game_design/issues/1336)）。*
+- **从远处看，军队的标志要说得出是什么兵种、是谁的**，而且像成品。*你提的要求，转述在 [#2050](https://github.com/rebelliongamestudio/game_design/issues/2050)；[#2052](https://github.com/rebelliongamestudio/game_design/pull/2052) 起已经在游戏里。*
+- **被占的城挂占领者的旗**，从城丢的那天起，到夺回来为止。*说过，[#2130](https://github.com/rebelliongamestudio/game_design/issues/2130#issuecomment-8202437750)：「挂占领者的旗」。*
 - **城墙要显眼。** *说过（早期），[#69](https://github.com/rebelliongamestudio/game_design/pull/69)：「城墙加厚一倍，并加高一点，更加显眼」。*
 - **不要有一看就知道是机器生成的地名和说明。** *说过，转述在 [#1599](https://github.com/rebelliongamestudio/game_design/issues/1599)。*
 - **阴影和军服的颜色，就照现在这样。** *同意过，[#1743](https://github.com/rebelliongamestudio/game_design/issues/1743#issuecomment-8113406660)：「都合并」，指 #1723 的阴影，和各国军服都加深。*
