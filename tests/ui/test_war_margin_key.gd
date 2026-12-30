@@ -108,7 +108,7 @@ func test_every_legend_word_fits_its_column() -> void:
 	# the text starts at mark + gap and gets what is left of the column, so no word is clipped
 	var font := UiPalette.role_font("body")
 	var px := int(LookTables.number("war_key_font_px"))
-	var budget := WarMarginKey.label_width(repo, LookTables.number("war_key_width_px"))
+	var budget := WarMarginKey.label_width(LookTables.number("war_key_width_px"))
 	for e: Dictionary in WarMarginKey.LEGEND:
 		var label := Words.say(NameAnswers.of_the_tables(repo), "ui.war.legend." + String(e["key"]))
 		var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x

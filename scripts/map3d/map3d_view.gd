@@ -271,7 +271,7 @@ func _load_lines() -> void:
 	# The sky and sun are the world scene's, edited in the editor;
 	# the environment is this view's own copy of the shared .tres.
 	_sky.environment = _sky.environment.duplicate(true)
-	_ctx.cam.camera_moved.connect(func() -> void: Map3DEnvironment.follow_camera(_repo, _sky, _sun, _ctx, _ctx.cam, _qual))
+	_ctx.cam.camera_moved.connect(func() -> void: Map3DEnvironment.follow_camera(_sky, _sun, _ctx, _ctx.cam, _qual))
 	_clouds.build(_ctx, _ctx.cam, _ctx.game, _weather)
 	_lines.bind(_ctx, _ctx.cam)
 	_roads.bind(_ctx, _lines, _world, _qual)  # the bridges stand under the world's own Bridges
@@ -338,7 +338,7 @@ func _apply_quality() -> void:
 	_qual.row = Map3DQuality.merged(_tier, _overrides)
 	_fit_viewport()  # the SubViewport's pixels, then every px uniform
 	Map3DEnvironment.apply_view_quality(_viewport, _sun, _ctx.terrain, _qual.row, _sky)
-	Map3DEnvironment.follow_camera(_repo, _sky, _sun, _ctx, _ctx.cam, _qual)
+	Map3DEnvironment.follow_camera(_sky, _sun, _ctx, _ctx.cam, _qual)
 	_clouds.apply_quality(_qual.row)
 	_weather.apply_quality(_qual.row)
 	_hud.apply_quality(_qual.row)

@@ -246,15 +246,15 @@ func test_the_finishing_effects_are_spent_up_close() -> void:
 	var high := Map3DQuality.row("high")
 	var edge := 4500.0
 	LookTables.numbers["map3d_close_effects_m"] = edge
-	Map3DCloseEffects.apply(session.kernel.data, vp, sky, high, edge * 0.5)
+	Map3DCloseEffects.apply(vp, sky, high, edge * 0.5)
 	assert_eq(vp.msaa_3d, Viewport.MSAA_4X, "up close: MSAA 4x")
 	assert_eq(vp.screen_space_aa, Viewport.SCREEN_SPACE_AA_DISABLED)
 	assert_true(env.ssao_enabled)
-	Map3DCloseEffects.apply(session.kernel.data, vp, sky, high, edge * 2.0)
+	Map3DCloseEffects.apply(vp, sky, high, edge * 2.0)
 	assert_eq(vp.msaa_3d, Viewport.MSAA_DISABLED, "far out: no MSAA")
 	assert_eq(vp.screen_space_aa, Viewport.SCREEN_SPACE_AA_SMAA, "but SMAA")
 	assert_false(env.ssao_enabled, "and no SSAO")
-	Map3DCloseEffects.apply(session.kernel.data, vp, sky, Map3DQuality.row("ultra"), edge * 2.0)
+	Map3DCloseEffects.apply(vp, sky, Map3DQuality.row("ultra"), edge * 2.0)
 	assert_eq(vp.msaa_3d, Viewport.MSAA_DISABLED, "ultra spends its MSAA up close too")
 	assert_eq(vp.screen_space_aa, Viewport.SCREEN_SPACE_AA_SMAA, "with SMAA far out")
 	assert_false(env.ssao_enabled, "and no SSAO")

@@ -296,13 +296,13 @@ func test_a_footprint_turns_and_scales_with_the_piece() -> void:
 func test_the_march_plays_at_the_grounds_pace() -> void:
 	LookTables.numbers["map3d_unit_anim_min"] = 0.5
 	LookTables.numbers["map3d_unit_anim_max"] = 3.0
-	assert_almost_eq(Map3DUnitRig.march_rate(repo, 20.0, 40.0, 2.0, 1.0), 1.0, 0.0001)
+	assert_almost_eq(Map3DUnitRig.march_rate(20.0, 40.0, 2.0, 1.0), 1.0, 0.0001)
 	# twice as fast on the ground: 2.0
-	assert_almost_eq(Map3DUnitRig.march_rate(repo, 40.0, 40.0, 2.0, 1.0), 2.0, 0.0001)
+	assert_almost_eq(Map3DUnitRig.march_rate(40.0, 40.0, 2.0, 1.0), 2.0, 0.0001)
 	# 200 m/s would be 10x: held at the ceiling; a crawl held at the floor
-	assert_eq(Map3DUnitRig.march_rate(repo, 200.0, 40.0, 2.0, 1.0), 3.0)
-	assert_eq(Map3DUnitRig.march_rate(repo, 1.0, 40.0, 2.0, 1.0), 0.5)
-	assert_eq(Map3DUnitRig.march_rate(repo, 20.0, 40.0, 2.0, 0.0), 1.0, "no stride: as authored")
+	assert_eq(Map3DUnitRig.march_rate(200.0, 40.0, 2.0, 1.0), 3.0)
+	assert_eq(Map3DUnitRig.march_rate(1.0, 40.0, 2.0, 1.0), 0.5)
+	assert_eq(Map3DUnitRig.march_rate(20.0, 40.0, 2.0, 0.0), 1.0, "no stride: as authored")
 
 
 func test_the_gait_rate_follows_the_ground_within_its_bounds() -> void:
@@ -347,7 +347,7 @@ func test_a_marching_piece_plays_the_true_rate_on_every_figure() -> void:
 	piece.build.clip_s = 2.0
 	piece.build.stride_m = 4.0
 	var day := Map3DDayMarch.new(Vector2.ZERO, Vector2(800.0, 0.0))
-	Map3DUnitRig.keep_pace(repo, piece, day, 0.1, 1, "R1")
+	Map3DUnitRig.keep_pace(piece, day, 0.1, 1, "R1")
 	for a: AnimationPlayer in anims:
 		assert_almost_eq(a.speed_scale, 5.0, 0.0001)
 	node.free()
@@ -364,11 +364,11 @@ func test_the_infantry_keeps_exact_pace() -> void:
 func test_the_chip_hangs_at_the_head() -> void:
 	var node := (load("res://assets/3D/units/infantry/infantry.glb") as PackedScene).instantiate() as Node3D
 	var box := Map3DUnits.model_size(node).y
-	var head := Map3DUnitRig.head_m(repo, node, box)
+	var head := Map3DUnitRig.head_m(node, box)
 	assert_between(head, 1.5, 2.0, "a man's head with its helmet, not a spear tip")
 	assert_lte(head, box)
 	var bare := Node3D.new()
-	assert_eq(Map3DUnitRig.head_m(repo, bare, 3.0), 3.0, "no head bone: the box's top")
+	assert_eq(Map3DUnitRig.head_m(bare, 3.0), 3.0, "no head bone: the box's top")
 	bare.free()
 	node.free()
 

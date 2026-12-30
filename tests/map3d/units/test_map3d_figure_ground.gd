@@ -62,7 +62,7 @@ func test_planted_every_foot_is_on_its_own_ground() -> void:
 	var clear := 1.8 * 2.0 * LookTables.number("map3d_unit_seat_clear") - LookTables.number("map3d_unit_sink_m")
 	for yaw: float in [0.0, 0.7, 2.4]:
 		var piece := _piece(yaw)
-		Map3DUnitRig.plant(repo, _hill, piece)
+		Map3DUnitRig.plant(_hill, piece)
 		for gap: float in _feet_over_ground(piece):
 			assert_almost_eq(gap, clear, 0.002, "foot = ground + the seat's clearance, yaw %s" % yaw)
 		piece.build.node.free()
@@ -75,7 +75,7 @@ func test_planted_after_a_lag_offset_still_on_the_ground() -> void:
 	var figs: Array = piece.build.figs
 	for i in figs.size():
 		(figs[i] as Node3D).position += Vector3(-0.4, 0.0, 0.25)
-	Map3DUnitRig.plant(repo, _hill, piece)
+	Map3DUnitRig.plant(_hill, piece)
 	for gap: float in _feet_over_ground(piece):
 		assert_almost_eq(gap, clear, 0.002)
 	piece.build.node.free()

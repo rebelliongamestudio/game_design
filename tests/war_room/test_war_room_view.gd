@@ -113,10 +113,10 @@ func test_only_what_reaches_the_canvas_is_drawn() -> void:
 
 func test_the_ink_texture_is_sized_to_the_sheet_not_square() -> void:
 	var r: Rect2 = WarSheets.series(repo)[0]["rect"]
-	var s := WarRoomInk.tex_size(repo, r)
+	var s := WarRoomInk.tex_size(r)
 	assert_eq(s.x, int(LookTables.number("war_sheet_texture_px")))
 	assert_almost_eq(float(s.y) / float(s.x), r.size.y / r.size.x, 1.0 / float(s.x) + 0.0001)
-	assert_almost_eq(WarRoomInk.used_share(repo, r), 1.0, 0.001, "the sheet fills its texture's height")
+	assert_almost_eq(WarRoomInk.used_share(r), 1.0, 0.001, "the sheet fills its texture's height")
 
 
 func test_a_sheet_out_of_range_is_ignored() -> void:
@@ -312,7 +312,7 @@ func test_a_chart_pick_tosses_then_lays_and_a_second_pick_mid_toss_is_ignored() 
 	assert_true(view.tossing())
 	view.toss_to(0)   # ignored while the marker flies
 	assert_signal_not_emitted(view, "sheet_requested", "not laid before it lands")
-	await wait_seconds(float(WarToss.plan(Vector3.ZERO, Vector3.ONE, 1, WarToss.rules(repo))["duration"]) + 0.3)
+	await wait_seconds(float(WarToss.plan(Vector3.ZERO, Vector3.ONE, 1, WarToss.rules())["duration"]) + 0.3)
 	assert_false(view.tossing())
 	assert_signal_emit_count(view, "sheet_requested", 1)
 	assert_signal_emitted_with_parameters(view, "sheet_requested", [other])
@@ -329,7 +329,7 @@ func test_a_lay_by_another_route_mid_toss_waits_for_the_toss() -> void:
 	await wait_process_frames(2)
 	assert_gte(WarSheets.series(repo).size(), 3)
 	view.sheet_requested.connect(view.swap_to)   # as the screen wires it
-	var flight := float(WarToss.plan(Vector3.ZERO, Vector3.ONE, 1, WarToss.rules(repo))["duration"])
+	var flight := float(WarToss.plan(Vector3.ZERO, Vector3.ONE, 1, WarToss.rules())["duration"])
 	view.toss_to(1)
 	await wait_seconds(flight - 0.15)
 	view.swap_to(2)   # an edge arrow or a margin row just before the marker lands

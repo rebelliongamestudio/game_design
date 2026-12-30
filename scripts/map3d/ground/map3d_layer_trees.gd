@@ -89,7 +89,7 @@ func woods_shown() -> bool:
 ## edge for the view's MSAA, and the crowns under the drawn regiments go.
 func _process(delta: float) -> void:
 	if material != null and ctx != null and material.shader in [CARD_SHADER, SMOOTH_SHADER]:
-		var want := SMOOTH_SHADER if smooth_edge(ctx.repo, qual.q(), cam.distance) else CARD_SHADER
+		var want := SMOOTH_SHADER if smooth_edge(qual.q(), cam.distance) else CARD_SHADER
 		if material.shader != want:
 			material.shader = want
 	if _units == null or material == null or cam.camera == null or not woods_shown():
@@ -473,8 +473,8 @@ const SMOOTH_SHADER := preload("res://scripts/map3d/ground/tree_card_smooth.gdsh
 ## Whether the cards smooth their cut-out edges (alpha to coverage): only where the view
 ## wears MSAA, a high or ultra tier nearer than map3d_close_effects_m; with none the
 ## smoothing has no samples to spread over, so low and medium keep the hard cut.
-static func smooth_edge(repo: DataRepository, quality: GraphicsTier, distance_m: float) -> bool:
-	return Map3DCloseEffects.msaa(repo, quality, distance_m) > 1
+static func smooth_edge(quality: GraphicsTier, distance_m: float) -> bool:
+	return Map3DCloseEffects.msaa(quality, distance_m) > 1
 
 
 func _material() -> ShaderMaterial:

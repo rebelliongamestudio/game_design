@@ -217,5 +217,5 @@ func __move(cart: Cart, goes: bool, speed: float, k: float) -> void:
 		Map3DAnimator.play(cart.anim, clip, row.blend_s)
 		cart.action = row.action
 		cart.clip_s = cart.anim.get_animation(clip).length
-	cart.anim.speed_scale = Map3DUnitRig.march_rate(ctx.repo, speed, k, cart.clip_s,
+	cart.anim.speed_scale = Map3DUnitRig.march_rate(speed, k, cart.clip_s,
 		LookTables.all().courier_figure(KIND).stride_m) if goes else 1.0

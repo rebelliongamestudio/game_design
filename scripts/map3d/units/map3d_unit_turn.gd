@@ -25,7 +25,7 @@ static var spent: Array = [-1, 0]  ## [process frame, battle solves made in it] 
 ## Keeps `track` of a piece drawn at `at` now. A piece that `walks` takes its heading from its road
 ## (Map3DDayMarch.heading over `map3d_unit_turn_reach` of its half-diagonals), so it wheels round a
 ## corner as it walks.
-static func follow(repo: DataRepository, piece: Map3DPiece, track: Map3DTrack, at: Vector2, day: Map3DDayMarch,
+static func follow(piece: Map3DPiece, track: Map3DTrack, at: Vector2, day: Map3DDayMarch,
 		share: float, walks: bool) -> void:
 	track.advance(at)
 	if not walks:

@@ -731,7 +731,7 @@ func _refresh_opinion_line(who: Character) -> void:
 		line.tooltip_text = ""
 		return
 	var data := session.kernel.data
-	var band := opinion_band(data, who.opinion)
+	var band := opinion_band(who.opinion)
 	line.text = Words.say(session.kernel.names, "ui.talk.opinion_line", {"opinion_signed": who.opinion,
 		"word": Words.say(session.kernel.names, "ui.talk.opinion_word." + band)})
 	line.theme_type_variation = &"TalkOpinionLow" if band in ["cold", "hostile"] else &"TalkOpinion"
@@ -790,7 +790,7 @@ const OPINION_BANDS := ["hostile", "cold", "civil", "warm", "devoted"]
 
 ## The word for an opinion on the sheet: one of OPINION_BANDS, by the bands
 ## in data/screens/ui/balance.csv (ui_opinion_*).
-static func opinion_band(data: DataRepository, opinion: int) -> String:
+static func opinion_band(opinion: int) -> String:
 	if opinion <= int(LookTables.number("ui_opinion_hostile_max")):
 		return "hostile"
 	if opinion <= int(LookTables.number("ui_opinion_cold_max")):

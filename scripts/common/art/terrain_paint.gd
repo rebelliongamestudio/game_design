@@ -31,7 +31,7 @@ static func __sync() -> void:
 		invalidate()
 
 ## Toward the light, unit length (ZERO when balance gives no direction).
-static func light_dir(repo: DataRepository) -> Vector2:
+static func light_dir() -> Vector2:
 	var l := Vector2(LookTables.number("map_light_x"), LookTables.number("map_light_y"))
 	return l.normalized() if l.length_squared() > 0.0 else Vector2.ZERO
 
@@ -59,7 +59,7 @@ static func gradient_of(repo: DataRepository, cell: Dictionary) -> Vector2:
 ## then brightened with height from sea level to the summit.
 static func shade_of(repo: DataRepository, cell: Dictionary) -> float:
 	var relief := clampf(
-		1.0 - LookTables.number("map_relief_strength") * gradient_of(repo, cell).dot(light_dir(repo)),
+		1.0 - LookTables.number("map_relief_strength") * gradient_of(repo, cell).dot(light_dir()),
 		LookTables.number("map_relief_min"), LookTables.number("map_relief_max"))
 	var altitude := 1.0 + LookTables.number("map_altitude_gain") \
 		* (float(cell["height"]) - MapTerrain.SEA_LEVEL) / (100.0 - MapTerrain.SEA_LEVEL)

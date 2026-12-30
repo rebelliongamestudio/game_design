@@ -69,7 +69,7 @@ class Draft extends FrameLabour:
 		__relief = relief if __bake == null else null
 		__rect = sheet["rect"]
 		__cell = sheet.get("cell", __rect)
-		__table_w = WarRoomTable.width_for(repo, sheet)
+		__table_w = WarRoomTable.width_for(sheet)
 		__depth = WarRoomTable.depth_m(__rect, __table_w)
 		# the grid budget stands on the sheet's longer side, as the ink's does
 		nx = maxi(2, roundi(LookTables.number("war_relief_grid") * minf(1.0, __rect.size.x / __rect.size.y)))
@@ -86,7 +86,7 @@ class Draft extends FrameLabour:
 		# the relief stands on the tapered field (the collar lies flat); the contours
 		# and the shore keep the true one
 		heights = WarRoomTable.clamp_sea(WarRoomTable.taper_collar(raw, nx, nz, __rect, __cell))
-		var shore := WarRoomTable.shore_share(__repo, raw, nx, nz, __table_w, __depth)
+		var shore := WarRoomTable.shore_share(raw, nx, nz, __table_w, __depth)
 		__arrays = WarRoomTable.mesh_arrays(WarRoomTable.clamp_sea(raw), nx, nz, __table_w, __depth, y_scale, raw, shore, heights)
 		return __bake.load_woods() if __reads_woods else null
 

@@ -51,7 +51,7 @@ func test_slopes_facing_the_light_brighten_and_those_facing_away_darken() -> voi
 
 func test_the_light_direction_is_normalised() -> void:
 	var r := _two_cells(Vector2(-3, 0))
-	assert_almost_eq(TerrainPaint.light_dir(r).x, -1.0, 0.0001)
+	assert_almost_eq(TerrainPaint.light_dir().x, -1.0, 0.0001)
 	assert_almost_eq(TerrainPaint.shade_of(r, r.cells[1]), 1.2, 0.0001,
 		"a longer light vector does not shade harder")
 

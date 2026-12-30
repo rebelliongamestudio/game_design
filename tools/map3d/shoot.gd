@@ -32,8 +32,8 @@ func _init() -> void:
 	MapPackLoader.load_map(repo, map_id)
 	var scene: Node3D = Map3DWorldLoader.instance(_scene_path(map_id))
 	root.add_child(scene)
-	scene.add_child(Map3DEnvironment.make_environment(repo))
-	scene.add_child(Map3DEnvironment.make_sun(repo))
+	scene.add_child(Map3DEnvironment.make_environment())
+	scene.add_child(Map3DEnvironment.make_sun())
 	scene.add_child(_camera(cam_name))
 	var sea := Map3DLayerSea.new()  # the game's own banded sea, as the view dresses it
 	sea.name = "Sea"

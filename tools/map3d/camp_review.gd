@@ -105,7 +105,7 @@ func __regiment(size: String) -> String:
 	var st := session.kernel.state
 	var fits := st.regiments.keys().filter(func(code: String) -> bool:
 		return size != "" and not Units.is_naval(data, code, st) and Regiment.militia_town_of(st, code) == "" \
-			and Map3DUnitCamps.size_for(data, ArmySystem.fit_count(data, st, code)) == size)
+			and Map3DUnitCamps.size_for(ArmySystem.fit_count(data, st, code)) == size)
 	for code: String in fits:
 		if HouseMen.is_kings(data, st, code):
 			return code

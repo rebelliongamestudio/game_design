@@ -23,7 +23,7 @@ func test_the_home_sheets_relief_is_unchanged() -> void:
 	var union := WarSheets.union(repo, [_home_sheet()])
 	var rect: Rect2 = union["rect"]
 	var cell: Rect2 = union.get("cell", rect)
-	var table_w := WarRoomTable.width_for(repo, union)
+	var table_w := WarRoomTable.width_for(union)
 	var depth := WarRoomTable.depth_m(rect, table_w)
 	var nx := maxi(2, roundi(LookTables.number("war_relief_grid") * minf(1.0, rect.size.x / rect.size.y)))
 	var nz := WarRoomTable.rows_for(rect, nx)
@@ -33,7 +33,7 @@ func test_the_home_sheets_relief_is_unchanged() -> void:
 	assert_eq(tapered, _plain_taper(raw, nx, nz, rect, cell), "the collar's taper")
 	var heights := WarRoomTable.clamp_sea(tapered)
 	var y := WarRoomTable.table_y(repo, rect, table_w, 1.0)
-	var shore := WarRoomTable.shore_share(repo, raw, nx, nz, table_w, depth)
+	var shore := WarRoomTable.shore_share(raw, nx, nz, table_w, depth)
 	assert_eq(shore, _plain_shore(raw, nx, nz, table_w, depth), "the shore")
 	var land := WarRoomTable.clamp_sea(raw)
 	_assert_same_mesh(WarRoomTable.build_mesh(land, nx, nz, table_w, depth, y, raw, shore, heights),
@@ -53,7 +53,7 @@ func test_small_grids_are_unchanged() -> void:
 		for k in nx * nz:
 			raw.append(sin(float(k) * 1.7) * 300.0 - 40.0)
 		assert_eq(WarRoomTable.taper_collar(raw, nx, nz, rect, cell), _plain_taper(raw, nx, nz, rect, cell), "taper %s" % size)
-		var shore := WarRoomTable.shore_share(repo, raw, nx, nz, 1.3, 0.9)
+		var shore := WarRoomTable.shore_share(raw, nx, nz, 1.3, 0.9)
 		assert_eq(shore, _plain_shore(raw, nx, nz, 1.3, 0.9), "shore %s" % size)
 		var land := WarRoomTable.clamp_sea(raw)
 		_assert_same_mesh(WarRoomTable.build_mesh(land, nx, nz, 1.3, 0.9, 0.002, raw, shore, land),

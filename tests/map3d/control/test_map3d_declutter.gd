@@ -245,7 +245,7 @@ func test_counters_keep_the_gap_between_them() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 42)
 	var gap := LookTables.number("map_army_stack_gap_px")
-	var rim := ArmyCounters.outline_px(repo)
+	var rim := ArmyCounters.outline_px()
 	assert_gte(gap, 8.0, "the gap reads as a gap")
 	var points: Array[ArmyCounters.Point] = []
 	var i := 0
