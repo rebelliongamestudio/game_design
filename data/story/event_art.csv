@@ -95,13 +95,13 @@ war_04tn,V-69,painted_final,0.26,After the Spears: Nora's field (war beat)
 war_04tm,V-69,painted_final,0.26,After the Spears: the Marshal's field (war beat)
 war_04t,V-69,painted_final,0.26,"After the Spears: turned, and nobody's field (war beat)"
 war_04q,V-70,painted_final,0.28,After the Spears: they never came on (war beat)
-war_05,V-71,,,The War Chest (war beat; not rendered yet)
-c0_39,V-72,,,A Letter from the North (not rendered yet)
-c0_39c,V-72,,,A Letter from the North (not rendered yet)
-c0_39s,V-72,,,A Letter from the North (not rendered yet)
-c0_23,V-73,,,The Formal Petition (not rendered yet)
-c0_23c,V-73,,,The Formal Petition (not rendered yet)
-c0_23p,V-73,,,The Formal Petition (not rendered yet)
+war_05,V-71,painted_final,0.2,The War Chest (war beat)
+c0_39,V-72,painted_final,0.26,A Letter from the North
+c0_39c,V-72,painted_final,0.26,A Letter from the North
+c0_39s,V-72,painted_final,0.26,A Letter from the North
+c0_23,V-73,painted_final,0.07,The Formal Petition
+c0_23c,V-73,painted_final,0.07,The Formal Petition
+c0_23p,V-73,painted_final,0.07,The Formal Petition
 c0_24,V-74,,,Open Obstruction (not rendered yet)
 c0_24w,V-74,,,Open Obstruction (not rendered yet)
 c0_27,V-75,,,The Queen's Counting-House (not rendered yet)
