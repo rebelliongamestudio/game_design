@@ -31,7 +31,8 @@ static func report(state: GameState, id: int, won: bool, own_dead: int, foes_dea
 	told.participants.append(unit)
 	told.outcome.winner = winner if winner != "" else "def" if won else "att"
 	told.personnel.own.dead = own_dead
-	told.personnel.enemy.dead = KingReport.Bounds.new(foes_dead, foes_dead * 2)
+	told.personnel.enemy.dead.lo = foes_dead
+	told.personnel.enemy.dead.hi = foes_dead * 2
 	var sent := KingReport.new()
 	sent.battle_id = id
 	sent.details = told
@@ -72,7 +73,8 @@ func test_a_battle_without_a_report_is_not_known() -> void:
 	var record := BattleRecord.new()
 	record.battle_id = 4
 	record.end_day = s.absolute_day()
-	record.outcome = BattleRecord.Outcome.new("", "att")
+	record.outcome = BattleRecord.Outcome.new()
+	record.outcome.winner = "att"
 	record.personnel.def.dead = 400
 	var unit := BattleRecord.Participant.new()
 	unit.side = "def"

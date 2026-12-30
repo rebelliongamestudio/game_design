@@ -99,10 +99,6 @@ class Bounds:
 	var lo := 0
 	var hi := 0
 
-	func _init(p_lo := 0, p_hi := 0) -> void:
-		lo = p_lo
-		hi = p_hi
-
 
 ## A decision of the battle and what was answered.
 class Choice:

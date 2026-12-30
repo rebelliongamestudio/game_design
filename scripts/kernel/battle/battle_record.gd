@@ -49,11 +49,6 @@ class Outcome:
 	var winner := ""
 	var town := ""
 
-	func _init(p_why := "", p_winner := "", p_town := "") -> void:
-		why = p_why
-		winner = p_winner
-		town = p_town
-
 
 ## One side's men, counted.
 class Count:
@@ -233,12 +228,6 @@ class Grief:
 	var person := ""
 	var delta := 0
 	var reason: Variant = ""
-
-	func _init(p_family := "", p_person := "", p_delta := 0, p_reason: Variant = "") -> void:
-		family = p_family
-		person = p_person
-		delta = p_delta
-		reason = p_reason
 
 
 ## Captives as a battle's record tells of them: with the realms that held them until its fighting

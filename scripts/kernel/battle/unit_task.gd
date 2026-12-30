@@ -57,12 +57,6 @@ class Step:
 	var day := 0
 	var source := ""
 
-	func _init(p_status := "", p_reason: Variant = "", p_day := 0, p_source := "") -> void:
-		status = p_status
-		reason = p_reason
-		day = p_day
-		source = p_source
-
 
 ## Where a pursuit began and how far it has gone.
 class Pursuit:
@@ -209,7 +203,12 @@ func turn(p_status: String, why: Variant, day: int) -> void:
 	touch()
 	status = p_status
 	reason = why
-	history.append(Step.new(p_status, why, day, request.source))
+	var step := Step.new()
+	step.status = p_status
+	step.reason = why
+	step.day = day
+	step.source = request.source
+	history.append(step)
 
 
 func is_flank() -> bool:

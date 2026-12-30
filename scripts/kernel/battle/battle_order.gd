@@ -89,14 +89,6 @@ class Yielded:
 	var commander_id := ""
 	var equipment_sources: Array = []
 
-	func _init(p_unit_code := "", p_equipment := {}, p_cohort_ids: Array = [], p_commander_id := "",
-			sources: Array = []) -> void:
-		unit_code = p_unit_code
-		equipment = p_equipment
-		cohort_ids = p_cohort_ids
-		commander_id = p_commander_id
-		equipment_sources = sources
-
 
 ## Two battles became one while it rode: it now names the side its units stand on. `from_side` is
 ## the first, by which a repeated order is known.
@@ -107,10 +99,6 @@ class Remap:
 	var from_side := ""
 	var to_side := ""
 	var reason: Variant = ""
-
-	func _init(p_from_battle := -1, p_from_side := "") -> void:
-		from_battle = p_from_battle
-		from_side = p_from_side
 
 
 var request := Request.new()

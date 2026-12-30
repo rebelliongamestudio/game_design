@@ -71,7 +71,12 @@ static func rows_for(repo: DataRepository, state: GameState, moves: Array[MenMov
 					said["kind"] = Msg.make(CAUSE_WORDS[String(parts[0])])
 					said["order"] = __order(repo, context.get("order", Msg.make("battle.reason.no_order")))
 					reason = Msg.make("opinion.reason.family_losses", said)
-				rows.append(BattleRecord.Grief.new(family, person, delta, reason))
+				var grief := BattleRecord.Grief.new()
+				grief.family = family
+				grief.person = person
+				grief.delta = delta
+				grief.reason = reason
+				rows.append(grief)
 	return rows
 
 
