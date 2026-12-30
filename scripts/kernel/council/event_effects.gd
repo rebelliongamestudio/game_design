@@ -25,13 +25,12 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 			"metric":
 				# metric:<name>:<delta>[:<reason>] — an op's own reason wins
 				# over the choice label, so a cost row can say why.
-				# A law's rate mirror moves only with a decree (law:<code>:<value>):
-				# moved here it would change the display and no province's rate.
+				# A law's figure moves only with a decree (law:<code>:<value>).
 				if p[1] == ArmyTraining.FIGURE:
 					push_error("EventEffects: metric:%s is read from the regiments; an answer trains them by training:<points>" % p[1])
 					continue
-				if p[1] in LawSystem.METRIC_OF.values():
-					push_error("EventEffects: metric:%s moves a law's mirror alone; a law changes by law:<code>:<value>" % p[1])
+				if p[1] in LawSystem.FIGURES:
+					push_error("EventEffects: metric:%s is what a law stands for; a law changes by law:<code>:<value>" % p[1])
 					continue
 				var moved_why: Variant = reason_label if Msg.is_blank(why) else why
 				Purses.move(state, p[1], float(p[2]), moved_why, true)

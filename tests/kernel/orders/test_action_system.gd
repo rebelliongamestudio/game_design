@@ -28,12 +28,12 @@ func test_cooldown_enforced() -> void:
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("LAW_SET",
 		{"law": "tax_rate", "value": str(now + 2)}), s)), "order.refused.law_cooldown")
 
-## The tax is a law: the decree moves the rate's mirror at once and
+## The tax is a law: the decree moves the realm's figure at once and
 ## its law line says why.
 func test_tax_adjust_moves_rate_with_reason() -> void:
 	var out := sys.execute(ActionRequest.make("LAW_SET", {"law": "tax_rate", "value": "7"}), s)
 	assert_true(out.ok)
-	assert_eq(s.metrics["tax_rate"], 7.0)
+	assert_eq(RealmFigures.now(data, s, "tax_rate"), 7.0)
 	assert_eq(LawSystem.decreed(data, s, "tax_rate"), "7")
 	var said := out.reasons_under("law")
 	assert_eq(said.size(), 1)

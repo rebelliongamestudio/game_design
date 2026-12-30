@@ -247,7 +247,7 @@ static func judged_by(repo: DataRepository, law: String, was: String, value: Str
 
 
 ## Decree `law` to `value` (validated by the caller): a new value is a new
-## decree — the decree, its cooldown, the metric mirror — sent to every
+## decree — the decree and its cooldown — sent to every
 ## recipient; the standing value re-sends that decree, same id, to the places
 ## it is missing in. The decree's `sent` lists every place a courier of it
 ## set out for (so a missing place is told apart: its courier lost, or none

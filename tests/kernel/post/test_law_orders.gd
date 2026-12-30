@@ -124,17 +124,17 @@ func test_the_chest_must_pay_every_courier() -> void:
 	assert_eq(actions.validate(_law("tax_rate", _other_tax()), s), Msg.ok())
 
 
-func test_a_decree_mirrors_its_metric_at_once() -> void:
+func test_a_decree_is_the_realms_figure_at_once() -> void:
 	var value := _other_tax()
 	actions.execute(_law("tax_rate", value), s)
-	assert_eq(float(s.metrics["tax_rate"]), float(int(value)), "the display mirror (ruling P1)")
+	assert_eq(RealmFigures.now(repo, s, "tax_rate"), float(int(value)))
 	assert_eq(LawSystem.decreed(repo, s, "tax_rate"), value)
 	s.tick += 5
 	actions.execute(_law("grain_ration", "ration"), s)
-	assert_eq(float(s.metrics["grain_ration"]), 1.0)
+	assert_eq(RealmFigures.now(repo, s, "grain_ration"), 1.0)
 	s.tick += 5
 	actions.execute(_law("grain_ration", "release"), s)
-	assert_eq(float(s.metrics["grain_ration"]), 0.0)
+	assert_eq(RealmFigures.now(repo, s, "grain_ration"), 0.0)
 
 
 func test_the_outcome_says_what_was_decreed() -> void:

@@ -1097,7 +1097,7 @@ func __minds() -> Dictionary:
 func __figures() -> Dictionary:
 	var out := {}
 	for figure: String in FIGURES + PURSES + ["tax_rate"]:
-		out[figure] = snappedf(float(__state().metrics.get(figure, 0.0)), 0.01)
+		out[figure] = snappedf(RealmFigures.now(repo, __state(), figure), 0.01)
 	return out
 
 

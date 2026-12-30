@@ -666,7 +666,7 @@ func __month_goods(state: GameState, r: TickReport) -> void:
 	# all anyway, to be recomputed by the day buckets, not in one lump at the
 	# month's turn.
 	var was_idle := __idle(state)
-	for line in IndustrySystem.settle_month(data, state):
+	for line in IndustrySystem.settle_month(data, state, int(state.metrics["lord_strategic"]), int(state.metrics["lord_civil"])):
 		_apply(r, state, line.metric, line.delta, line.reason)
 	newly_idle = _newly_idle(state, was_idle)
 	# The war workshops: this

@@ -285,7 +285,7 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 49
+const SAVE_VERSION := 50
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 
@@ -540,13 +540,10 @@ static func default_metrics(data: DataRepository = null) -> Dictionary:
 		"lord_gold": 0.0,
 		"lord_strategic": 0.0,
 		"lord_civil": 0.0,
-		"tax_rate": b.call("start_tax_rate"),
-		"tariff_rate": b.call("start_tariff_rate"),
 		"tax_income": 0.0,
 		"admin_capacity": b.call("admin_base"),
 		"legitimacy": b.call("start_metric_default"),
 		"unrest": 0.0,
 		"church_opinion": b.call("start_metric_default"),
 		"peasant_contentment": b.call("start_metric_default"),
-		"grain_ration": 0.0,
 	}
