@@ -6,6 +6,10 @@ extends SubjectData
 var sieges: Dictionary[String, Siege] = {}
 ## The last number given.
 var siege_next_id := 0
+## The towns lost to a siege (DefeatSystem), one per loss.
+var town_losses: Array[TownTake.Loss] = []
+## The towns the crown took (SiegeSystem._occupation_gains), one per occupation.
+var town_takes: Array[TownTake] = []
 
 
 ## Keeps the new `siege`; its id.
@@ -29,3 +33,13 @@ func siege_to_write(id: String) -> Siege:
 ## Record `id` is closed.
 func end(id: String) -> void:
 	_drop(sieges, id)
+
+
+## A town of the crown's is lost.
+func add_loss(loss: TownTake.Loss) -> void:
+	_add(town_losses, loss)
+
+
+## The crown took a town.
+func add_take(take: TownTake) -> void:
+	_add(town_takes, take)

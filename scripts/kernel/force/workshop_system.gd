@@ -68,7 +68,7 @@ static func plan(repo: DataRepository, state: GameState) -> Array:
 
 
 ## The month's lines for the tick to apply (it owns the report).
-## What the governor skims goes to his own purse (GameState.skims), never
+## What the governor skims goes to his own purse (RealmData.skims), never
 ## to the lord's stores.
 static func settle_month(repo: DataRepository, state: GameState) -> Array[Change.OfMetric]:
 	var took := 0

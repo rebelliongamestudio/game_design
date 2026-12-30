@@ -446,7 +446,7 @@ func test_a_spy_estimates_the_purse_of_the_house_whose_land_he_is_in() -> void:
 	var cell := int(MapManors.manors_of_house(repo, s, "Harrow", repo.resolve_realm("player_realm"))[0])
 	var m := SpySystem._report(repo, s, _at(cell), 1000, 0)
 	var f := m.fact("purse@Harrow") as Missive.Span
-	var purse := s.houses["Harrow"].purse
+	var purse := s.realm.houses["Harrow"].purse
 	assert_true(f.lo <= purse and purse <= f.hi, "true value inside")
 	assert_eq(f.lo % 10, 0, "rounded to the purse row")
 	var far := _foreign_manor(s)

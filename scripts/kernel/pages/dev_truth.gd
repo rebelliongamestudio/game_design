@@ -267,7 +267,7 @@ static func of_person(state: GameState, who: String) -> Array[Dictionary]:
 		return out
 	var is_so := (state.characters[who] as Character).attributes
 	out.append(Msg.make("dev.person.mind", {"loyalty": int(is_so.get("loyalty", 0)), "ambition": int(is_so.get("ambition", 0))}))
-	var flows: Array = (state.skims.get(who, {}) as Dictionary).keys()
+	var flows: Array = state.realm.skims[who].by_flow.keys() if state.realm.skims.has(who) else []
 	flows.sort()
 	for flow: String in flows:
 		if Governance.skimmed_on(state, who, flow) > 0:

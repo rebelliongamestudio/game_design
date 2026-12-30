@@ -357,7 +357,7 @@ func test_the_besieged_realm_is_an_enemy() -> void:
 	siege.day()
 	assert_eq(ForeignCourts.band(siege.state, raider), "Enemy")
 	assert_eq(ForeignCourts.standing(siege.state, raider), int(repo.bal("standing_host_cross")))
-	var told := siege.state.realms[raider].log.filter(func(e: Change.Entry) -> bool:
+	var told := siege.state.realm.realms[raider].log.filter(func(e: Change.Entry) -> bool:
 		return e.reason == Msg.make("realm.reason.town_besieged", {"town": town}))
 	assert_eq(told.size(), 1, "told once, however long it lasts")
 	siege.state.siege.sieges.clear()

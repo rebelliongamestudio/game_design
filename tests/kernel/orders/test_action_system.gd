@@ -185,7 +185,7 @@ func test_selling_and_building_need_a_crown_manor() -> void:
 	assert_almost_eq(s.metrics["lord_civil"], grain_before - float(data.manor_buildings["mill"].civil_cost), 0.001)
 	assert_eq(Msg.key_of(sys.validate(build, s)), "order.refused.building_underway")
 	s.tick += int(ceili(float(data.manor_buildings["mill"].build_days) / float(Calendar.DAYS_PER_TICK))) + 1
-	assert_eq(ManorBuildings.advance_works(data, s), [{"cell": cell, "building": "mill"}])
+	assert_eq(Artisans.advance_works(data, s), [{"cell": cell, "building": "mill"}])
 	assert_eq(ManorBuildings.buildings_of(s, cell), ["mill"])
 	assert_eq(Msg.key_of(sys.validate(build, s)), "order.refused.building_exists")
 	# Sell it back: the house takes it, the crown gets the sell-back price
@@ -391,9 +391,9 @@ func test_building_spends_civil_goods_and_rushing_spends_gold() -> void:
 	var per_day := int(data.bal("build_rush_gold_per_day"))
 	t = int(s.metrics["treasury"])
 	var purse := int(s.metrics["lord_gold"])
-	var left := ManorBuildings.work_days_left(data, s, cell, "palisade")
+	var left := Artisans.work_days_left(data, s, cell, "palisade")
 	assert_true(sys.execute(ActionRequest.make("MANOR_RUSH", {"manor": cell, "building": "palisade", "days": 5}), s).ok)
-	assert_eq(ManorBuildings.work_days_left(data, s, cell, "palisade"), left - 5)
+	assert_eq(Artisans.work_days_left(data, s, cell, "palisade"), left - 5)
 	assert_eq(int(s.metrics["lord_gold"]), purse - 5 * per_day, "the lord pays the masons")
 	assert_eq(int(s.metrics["treasury"]), t - int(OrderCost.gold_of(data, "MANOR_RUSH")))
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("MANOR_RUSH", {"manor": cell, "building": "chapel", "days": 1}), s)), "order.refused.rush_no_work")

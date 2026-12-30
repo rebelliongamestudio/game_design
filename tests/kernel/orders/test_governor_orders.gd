@@ -135,7 +135,7 @@ func test_an_audit_catches_a_skimmer_the_flow_was_taken_from() -> void:
 	var record := Words.text(NameAnswers.of(data, s), s.people.record_of(ma.id)[0])
 	assert_string_contains(record, "Caught skimming the supply lines")
 	assert_string_contains(record, "(%d gold)" % skimmed)
-	assert_false(s.skims.has(ma.id), "his count starts again")
+	assert_false(s.realm.skims.has(ma.id), "his count starts again")
 	assert_eq(__caught(ch.id), [], "the honest chancellor is not caught")
 	var ch_new := StateRecord.save_list(ch.opinion_log.slice(ch_log))
 	assert_has(ch_new, audited_entry, "the governor now is the one audited")
@@ -164,7 +164,7 @@ func test_a_man_holding_two_flows_is_caught_per_flow() -> void:
 	assert_eq(Governance.skimmed_on(s, st.id, "workshop"), 0)
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "supply_line"}), s)
 	assert_eq(__caught(st.id)[1], ["supply_line", s.absolute_day(), gold])
-	assert_false(s.skims.has(st.id))
+	assert_false(s.realm.skims.has(st.id))
 	assert_eq(s.people.record_of(st.id).size(), 2)
 	var record := Words.text(NameAnswers.of(data, s), s.people.record_of(st.id)[1])
 	assert_string_contains(record, "the supply lines")
@@ -174,12 +174,12 @@ func test_a_man_holding_two_flows_is_caught_per_flow() -> void:
 func test_an_audit_catches_every_skimmer_of_the_flow() -> void:
 	var st := _steward()
 	var other := String(s.council["marshal"])
-	s.skims[st.id] = {"workshop": 4}
-	s.skims[other] = {"workshop": 7, "supply_line": 3}
+	s.realm.skims_of(st.id).by_flow.assign({"workshop": 4})
+	s.realm.skims_of(other).by_flow.assign({"workshop": 7, "supply_line": 3})
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "workshop"}), s)
 	assert_eq(__caught(st.id)[0][2], 4)
 	assert_eq(__caught(other)[0][2], 7)
-	assert_eq(s.skims, {other: {"supply_line": 3}})
+	assert_eq(StateRecord.save_table(s.realm.skims), {other: {"supply_line": 3}})
 
 ## A governor id missing from the characters is refused.
 func test_a_missing_character_cannot_govern_or_be_audited() -> void:

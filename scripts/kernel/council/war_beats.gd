@@ -36,10 +36,10 @@ const _BRANCHES := [__FORAY_BRANCH, __SPEARS_BRANCH, AFTER_BRANCH, __CHEST_BRANC
 
 
 ## A town of the crown's lost to a host has its scene in the next council, unless one waits already or the same
-## loss was paid for today (GameState.town_losses).
+## loss was paid for today (SiegeData.town_losses).
 static func _hear_of_a_town(repo: DataRepository, state: GameState, news: TownFell) -> void:
 	if news.from != repo.resolve_realm("player_realm") or EnemyHost.is_rebels(state, news.host) \
-			or state.town_losses.any(func(paid: TownTake.Loss) -> bool: return paid.is_loss(news.town, news.host, news.day)) \
+			or TownTake.losses(state).any(func(paid: TownTake.Loss) -> bool: return paid.is_loss(news.town, news.host, news.day)) \
 			or state.court.event_state.scheduled.any(func(beat: EventState.Beat) -> bool: return beat.event_id == _LOST_TOWN):
 		return
 	state.court.event_state_to_write()._schedule(_LOST_TOWN, state.tick)

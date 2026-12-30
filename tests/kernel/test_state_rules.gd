@@ -44,7 +44,7 @@ func test_a_state_with_one_thing_wrong_is_told_of_it() -> void:
 		"units of the": func() -> void: s.land.stock_to_fill(s.land.stocked_towns()[0]).crown = -5,
 		"no regiment of the crown's": func() -> void: s.march.set_line("nobody", SupplyLines._new_record(repo.burgs.keys()[0], 0, 0)),
 		"rides to": func() -> void: __rider("nobody"),
-		"gold and": func() -> void: HouseBook.edit_of(s, s.houses.keys()[0]).purse = -1,
+		"gold and": func() -> void: HouseBook.edit_of(s, s.realm.houses.keys()[0]).purse = -1,
 		"has [\"no such building\"]": func() -> void: SuiteData.stand(s, repo.manors.keys()[0], ["no such building"]),
 		"nobody known": func() -> void: s.council["marshal"] = "nobody",
 		"outside": func() -> void: s.metrics["unrest"] = 101.0,

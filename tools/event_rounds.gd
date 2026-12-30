@@ -104,7 +104,7 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 			if who != "" and wanted: Character.edit_of(state, who).traits.append(value.get_slice(":", 1) if name == "trait_of" else value)
 			elif who != "": Character.edit_of(state, who).traits.erase(value.get_slice(":", 1))
 		"in_debt":
-			state.loans = []
+			state.realm.loans.clear()
 			if wanted: CrownLoans.borrow(repo, state, CrownLoans.GUILDS, 1000,
 				CrownLoans.default_security(repo, state, CrownLoans.GUILDS, 1000))
 		"action_since":

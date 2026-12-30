@@ -317,7 +317,7 @@ static func instances(name: String, repo: DataRepository, state: GameState, type
 		"artisans":
 			for code: String in MapManors.controlled_provinces(repo, state):
 				out.append({"id": "artisans:" + code,
-					"strain": ManorBuildings.work_speed_permille(repo, state, code) - 1000})
+					"strain": Artisans.work_speed_permille(repo, state, code) - 1000})
 		"markets":
 			for m: String in MarketSystem.realm_markets(repo, state):
 				out.append({"id": "market:" + m, "strain": MarketSystem.market_value(repo, m, "civil")

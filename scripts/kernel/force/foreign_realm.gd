@@ -1,6 +1,6 @@
 class_name ForeignRealm
 extends StateRecord
-## How one foreign realm stands toward the crown: a row of GameState.realms by its kingdom
+## How one foreign realm stands toward the crown: a row of RealmData.realms by its kingdom
 ## (ForeignCourts keeps them; the player's realm has none). A StateRecord
 ## (docs/architecture/KERNEL_INTERNALS.md §4): read it with `of`, write it on the one `edit_of`
 ## hands out. The rules: docs/design/ECONOMY_SYSTEM.md §7.
@@ -29,14 +29,12 @@ func _new_part(_field: String) -> StateRecord:
 
 ## The kingdom's record to read; an empty one for a kingdom that has none.
 static func of(state: GameState, kingdom: String) -> ForeignRealm:
-	return state.realms[kingdom] if state.realms.has(kingdom) else ForeignRealm.new()
+	return state.realm.realms[kingdom] if state.realm.realms.has(kingdom) else ForeignRealm.new()
 
 
 ## The kingdom's record to write; it has one.
 static func edit_of(state: GameState, kingdom: String) -> ForeignRealm:
-	var realm: ForeignRealm = StateRecord.edit(state.realms, kingdom)
-	realm.touch()
-	return realm
+	return state.realm.realm_to_write(kingdom)
 
 
 ## A tribute the crown has agreed to: whole gold a month, and the months still to pay.

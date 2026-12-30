@@ -4,7 +4,7 @@ const Play := preload("res://tests/invasion_play.gd")
 ## What a crown capture gives, and where the crown's control stops: control
 ## counts only the realm's provinces; a crown capture of a foreign town moves
 ## the council by TOWN_TAKEN (the mirror of DefeatSystem's BATTLE_LOST), sacks
-## the town under plunder: allow, once per occupation (GameState.town_takes).
+## the town under plunder: allow, once per occupation (SiegeData.town_takes).
 
 var repo: DataRepository
 
@@ -157,19 +157,19 @@ func test_town_takes_once_per_occupation() -> void:
 	var s: GameState = f.s
 	var town: String = f.town
 	_take(f)
-	assert_eq(StateRecord.save_list(s.town_takes), [{"town": town, "day": s.absolute_day()}], "the key")
+	assert_eq(StateRecord.save_list(s.siege.town_takes), [{"town": town, "day": s.absolute_day()}], "the key")
 	var marshal: Character = s.characters[s.council["marshal"]]
 	var mo := marshal.opinion
 	assert_eq(SiegeSystem._occupation_gains(repo, s, town, repo.resolve_realm("raider_realm"), [String(f.unit)], 100),
 		{"opinion": [], "sack": 0}, "the same occupation pays once")
 	assert_eq(marshal.opinion, mo)
 	var back := SuiteData.reloaded(s)
-	assert_eq(StateRecord.save_list(back.town_takes), StateRecord.save_list(s.town_takes), "saved")
+	assert_eq(StateRecord.save_list(back.siege.town_takes), StateRecord.save_list(s.siege.town_takes), "saved")
 	# freed, then taken again on a later day: a new occupation, paid again
 	Play.place(repo, s, String(f.unit), f.away, ArmySystem.ORDER_STANDBY)
 	HostSieges.settle_day(repo, s, [])
 	assert_false(s.land.occupation_of(town) != null, "freed")
 	s.day += 1
 	_take(f)
-	assert_eq(s.town_takes.size(), 2, "a second occupation")
+	assert_eq(s.siege.town_takes.size(), 2, "a second occupation")
 	assert_gt(marshal.opinion, mo, "paid again")

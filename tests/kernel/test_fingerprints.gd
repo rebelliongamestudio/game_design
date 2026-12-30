@@ -118,8 +118,8 @@ func test_a_draw_shows() -> void:
 
 
 func test_a_nested_write_shows() -> void:
-	state.skims["char_steward"] = {"tax": 1}
-	assert_eq(_changed_by(func() -> void: state.skims["char_steward"]["tax"] = 2), ["skims"])
+	state.realm.skims_of("char_steward").by_flow.assign({"tax": 1})
+	assert_eq(_changed_by(func() -> void: state.realm.skims_of("char_steward").by_flow["tax"] = 2), ["skims"])
 
 
 # --- What a class saves by hand (StateRecord._by_hand) --------------------------------------------

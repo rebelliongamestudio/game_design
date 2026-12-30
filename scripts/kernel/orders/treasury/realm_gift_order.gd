@@ -7,7 +7,7 @@ extends CrownOrder
 func refusal(_fee: float) -> Dictionary:
 	var kingdom := str(params.get("kingdom", ""))
 	var gold: Variant = params.get("gold")
-	if not state.realms.has(kingdom):
+	if not state.realm.realms.has(kingdom):
 		return Msg.make("order.refused.no_such_realm", {"kingdom": kingdom})
 	var have := Purses.available_gold(state)
 	if not GameState.is_whole_count(gold) or int(gold) <= 0 or int(gold) > have:

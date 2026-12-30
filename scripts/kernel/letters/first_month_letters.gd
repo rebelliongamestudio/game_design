@@ -18,7 +18,7 @@ static func settle_works(repo: DataRepository, state: GameState) -> void:
 	if state.absolute_day() < begun.start + int(repo.bal("works_letter_days")):
 		return
 	state.letters.tell_of_works()
-	if ManorBuildings.work_days_left(repo, state, works.cell, works.building) > int(repo.bal("manor_rush_days_per_click")):
+	if Artisans.work_days_left(repo, state, works.cell, works.building) > int(repo.bal("manor_rush_days_per_click")):
 		MissiveLog.add(repo, state, __of_the_works(repo, state, works))
 
 
@@ -30,7 +30,7 @@ static func settle_month(repo: DataRepository, state: GameState, closed: int) ->
 
 static func __of_the_works(repo: DataRepository, state: GameState, works: StoryWorks.Site) -> Missive:
 	var days := int(repo.bal("manor_rush_days_per_click"))
-	var said := {"building": works.building, "days": ManorBuildings.work_days_left(repo, state, works.cell, works.building),
+	var said := {"building": works.building, "days": Artisans.work_days_left(repo, state, works.cell, works.building),
 		"sooner": days}
 	var hurry := OrderOffer.make("MANOR_RUSH", {"manor": MapManors.code_of(repo, works.cell), "building": works.building, "days": days},
 		Msg.make("card.order.hurry", {"building_upper": works.building, "gold": days * int(repo.bal("build_rush_gold_per_day"))}))

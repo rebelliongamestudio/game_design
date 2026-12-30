@@ -348,12 +348,12 @@ func test_triggers_once_per_loss() -> void:
 	assert_eq([int(s.metrics["treasury"]), int(s.metrics["peasant_contentment"]), _opinions(s), s.realm.world_log.size()],
 		after, "nothing moves twice")
 	assert_eq(_scheduled(s, WarBeats._LOST_TOWN).size(), 1, "one beat")
-	assert_eq(s.town_losses.size(), 1)
-	assert_eq(s.town_losses[0].to_dict(), {"town": town, "host": host, "day": s.absolute_day()}, "the loss's key")
+	assert_eq(s.siege.town_losses.size(), 1)
+	assert_eq(s.siege.town_losses[0].to_dict(), {"town": town, "host": host, "day": s.absolute_day()}, "the loss's key")
 	# the same town lost again another day is a new loss
 	s.day += 1
 	assert_not_null(__lose(s, town, host), "a second fall, another day")
-	assert_eq(s.town_losses.size(), 2)
+	assert_eq(s.siege.town_losses.size(), 2)
 
 
 func test_capture_pays_the_cost_of_the_loss() -> void:
@@ -369,8 +369,8 @@ func test_capture_pays_the_cost_of_the_loss() -> void:
 	var kinds: Array = ev.map(func(e: WarNews) -> String: return str(e.get("kind")))
 	assert_true(kinds.has("defeat_town_lost"), "the cost is among the day's events")
 	assert_lt(kinds.find("siege_fallen"), kinds.find("defeat_town_lost"), "the fall is told before its cost")
-	assert_eq(s.town_losses.size(), 1)
-	assert_eq(s.town_losses[0].town, town)
+	assert_eq(s.siege.town_losses.size(), 1)
+	assert_eq(s.siege.town_losses[0].town, town)
 	assert_eq(_scheduled(s, WarBeats._LOST_TOWN).size(), 1, "the beat waits for the next roll")
 	# the battle letter gives the cost a line, with the event's own figure
 	var letter := MissiveWriter.battle_report(repo, s, [], LettersOfTheDay.told_in(repo, ev, LettersOfTheDay.Teller.BATTLE))
@@ -408,13 +408,13 @@ func test_recapture_refunds_nothing() -> void:
 	var was := MapManors.owner_of(repo, s, cell)
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.force.hosts[main].target_id)))
 	var after := [int(s.metrics["treasury"]), int(s.metrics["peasant_contentment"]), _opinions(s),
-		_log_of(s, "metrics.treasury", "defeat").size(), s.town_losses.size()]
+		_log_of(s, "metrics.treasury", "defeat").size(), s.siege.town_losses.size()]
 	MapManors.set_owner(repo, s, cell, was, "test: retaken")
 	var ev := HostSieges.settle_day(repo, s, [])
 	assert_eq(_of(ev, "siege_liberated").size(), 1, "the town is free again")
 	assert_eq(_of(ev, "defeat_town_lost").size(), 0, "and that costs nothing")
 	assert_eq([int(s.metrics["treasury"]), int(s.metrics["peasant_contentment"]), _opinions(s),
-		_log_of(s, "metrics.treasury", "defeat").size(), s.town_losses.size()], after,
+		_log_of(s, "metrics.treasury", "defeat").size(), s.siege.town_losses.size()], after,
 		"nothing refunded, nothing taken")
 
 
@@ -431,7 +431,7 @@ func test_campaign_continues_after_losing_a_town() -> void:
 	s.court.close_event()
 	_besiege(s, main)
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.force.hosts[main].target_id)))
-	assert_eq(s.town_losses.size(), 1, "a town is lost")
+	assert_eq(s.siege.town_losses.size(), 1, "a town is lost")
 	var tick0 := s.tick
 	var day0 := s.absolute_day()
 	var fired: Array = []
@@ -449,7 +449,7 @@ func test_campaign_continues_after_losing_a_town() -> void:
 	assert_true(fired.has(WarBeats._LOST_TOWN), "the beat was played at the month's roll: %s" % [fired])
 	# the save holds, the loss with it
 	var back := SuiteData.reloaded(s)
-	assert_eq(StateRecord.save_list(back.town_losses), StateRecord.save_list(s.town_losses), "the loss survives the save")
+	assert_eq(StateRecord.save_list(back.siege.town_losses), StateRecord.save_list(s.siege.town_losses), "the loss survives the save")
 	assert_eq(back.absolute_day(), s.absolute_day())
 	_day(engine, back)
 	assert_eq(back.absolute_day(), s.absolute_day() + 1, "a loaded campaign plays on")
