@@ -115,10 +115,9 @@ static func untended_month(repo: DataRepository, state: GameState, share: float,
 	return __change(before, __mean(repo, state, led), why)
 
 
-## The training a regiment joins with: army_start_training, a hired company its own.
+## The training a regiment joins with.
 static func __began(repo: DataRepository, state: GameState, code: String) -> int:
-	var company := Companies.of_unit(repo, state, code)
-	return company.training if company != null else int(repo.bal("army_start_training"))
+	return ServiceTerms.of(repo, state, code).first_training(repo)
 
 
 static func __move(repo: DataRepository, state: GameState, codes: Array[String], points: int, most: int, why: Variant) -> Change.OfMetric:

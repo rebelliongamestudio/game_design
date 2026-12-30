@@ -4,7 +4,7 @@ extends RefCounted
 ## for, comes to the capital, serves as the crown's own men at its own rate of pay, and leaves when the
 ## king sends it away or leaves it unpaid. It takes no people, arms or stores from the realm: its men
 ## come from another realm's provinces. One at a time. ArmyData.companies keeps the service, Unit.company
-## says which regiment is one.
+## says which regiment is one, and what is different about it as a regiment is its ServiceTerms.
 
 const HIRE := "MERCENARY_HIRE"
 const DISMISS := "MERCENARY_DISMISS"
@@ -22,18 +22,6 @@ static func serving(state: GameState) -> String:
 ## The regiment `company` came as with the service it has now, whether it has come or not.
 static func unit_of(state: GameState, company: String) -> String:
 	return "company:%s:%d" % [company, state.army.companies[company].hired_day]
-
-
-## The rule of the company that regiment `code` is, null for any other regiment.
-static func of_unit(repo: DataRepository, state: GameState, code: String) -> CompanyRule:
-	var unit := Units.row(repo, code, state)
-	return repo.companies.get(unit.company) if unit != null and unit.company != "" else null
-
-
-## What the crown pays the men of regiment `code`, per mille of a soldier's pay in the field.
-static func pay_permille(repo: DataRepository, state: GameState, code: String) -> int:
-	var rule := of_unit(repo, state, code)
-	return rule.pay_permille if rule != null else 1000
 
 
 ## A month's pay of the whole company, in whole gold.

@@ -15,6 +15,15 @@ func towns() -> Array[String]:
 	return out
 
 
+## The crown's units that recruits may join, in code order.
+func units_to_fill() -> Array[Unit]:
+	var out: Array[Unit] = []
+	for unit in Units.regiments_of(_repo, _repo.resolve_realm("player_realm"), _state()):
+		if ServiceTerms.of_unit(_repo, unit).takes_recruits():
+			out.append(unit)
+	return out
+
+
 ## Whether `id` can name a new order: no levy was paid for by it, and no unit came of it.
 func is_free(id: String) -> bool:
 	return RecruitmentProject.find(_state(), id) == null and not _state().army_roster.has("recruited:" + id)
