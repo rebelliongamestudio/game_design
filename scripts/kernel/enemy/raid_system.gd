@@ -307,7 +307,7 @@ static func __debit(repo: DataRepository, state: GameState, h: String, cell: int
 ## The manor's Raided hazard, once (the kind's months from this tick).
 static func __mark(repo: DataRepository, state: GameState, cell: int, h: String) -> void:
 	var id := _hazard_id(cell)
-	if state.hazards.has(id):
+	if state.country.hazards.has(id):
 		return
 	Hazards.add(state, id, __KIND, Msg.make("hazard.label.raid", {"manor": cell}), [cell], state.tick,
 		HazardKind.find(repo, __KIND).end_from(state.tick), "raid:" + h)

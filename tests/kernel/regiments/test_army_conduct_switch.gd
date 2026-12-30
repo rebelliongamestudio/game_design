@@ -133,7 +133,7 @@ func test_grey_land_only_at_zero_supply() -> void:
 	assert_eq(ev[0].kingdom, kingdom)
 	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001)
 	assert_eq(int(state.army.grievance[kingdom]), 10)
-	assert_true(state.hazards.has("forage_" + foreign))
+	assert_true(state.country.hazards.has("forage_" + foreign))
 
 
 func test_grey_grievance_halves_with_protect_women() -> void:
@@ -150,7 +150,7 @@ func test_enemy_start_files_unlawful_no_grievance_no_hazard() -> void:
 	assert_eq(_types(ev), ["forage_unlawful"])
 	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001)
 	assert_true(state.army.grievance.is_empty())
-	assert_false(state.hazards.has("forage_" + foreign))
+	assert_false(state.country.hazards.has("forage_" + foreign))
 
 
 func test_none_and_home_never() -> void:
@@ -203,7 +203,7 @@ func test_mark_once() -> void:
 
 func test_lay_hazard_is_idempotent() -> void:
 	ArmyConduct.lay_hazard(repo, state, foreign)
-	var h := state.hazards["forage_" + foreign]
+	var h := state.country.hazards["forage_" + foreign]
 	assert_eq(h.kind, "Raided")
 	assert_eq(h.source, "forage")
 	assert_eq(h.start, state.tick)
@@ -211,11 +211,11 @@ func test_lay_hazard_is_idempotent() -> void:
 	assert_eq(h.cells, state.land.manors_of(foreign))
 	var plain := repo.provinces[foreign].label
 	assert_eq(Words.text(NameAnswers.of(repo, state), h.label), "foraging in " + plain)
-	var rev := state.hazards_rev
+	var rev := state.country.hazards_revision
 	state.tick += 1
 	ArmyConduct.lay_hazard(repo, state, foreign)
-	assert_eq(state.hazards_rev, rev)
-	assert_eq(state.hazards["forage_" + foreign].start, state.tick - 1)
+	assert_eq(state.country.hazards_revision, rev)
+	assert_eq(state.country.hazards["forage_" + foreign].start, state.tick - 1)
 
 
 func test_lay_hazard_again_after_it_ends() -> void:
@@ -224,14 +224,14 @@ func test_lay_hazard_again_after_it_ends() -> void:
 	var months := HazardKind.find(repo, "Raided").months
 	assert_gt(months, 0)
 	ArmyConduct.lay_hazard(repo, state, foreign)
-	state.tick = state.hazards[id].end
+	state.tick = state.country.hazards[id].end
 	assert_false(Hazards.is_active(state, id))
-	var rev := state.hazards_rev
+	var rev := state.country.hazards_revision
 	ArmyConduct.lay_hazard(repo, state, foreign)
 	assert_true(Hazards.is_active(state, id))
-	assert_eq(state.hazards[id].start, state.tick)
-	assert_eq(state.hazards[id].end, state.tick + months)
-	assert_eq(state.hazards_rev, rev + 1)
+	assert_eq(state.country.hazards[id].start, state.tick)
+	assert_eq(state.country.hazards[id].end, state.tick + months)
+	assert_ne(state.country.hazards_revision, rev)
 
 
 func _pair() -> String:

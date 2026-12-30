@@ -29,7 +29,7 @@ static func waiting(repo: DataRepository, state: GameState) -> int:
 
 ## What the king chose at one tier of `axis`, or null.
 static func chosen(state: GameState, axis: String, tier: int) -> Learning:
-	for made in state.learning:
+	for made in state.country.learning:
 		if made.axis == axis and made.tier == tier:
 			return made
 	return null
@@ -53,7 +53,7 @@ static func refusal(repo: DataRepository, state: GameState, code: String) -> Dic
 ## Returns the line of that score, null when it did not move.
 static func begin(repo: DataRepository, state: GameState, code: String) -> Change.Entry:
 	var rule := repo.learnings[code]
-	state.learning.append(Learning.of(rule, state.absolute_day()))
+	state.country.learn(Learning.of(rule, state.absolute_day()))
 	return DevelopmentSystem.move(repo, state, repo.resolve_realm("player_realm"), rule.other_axis(), rule.other_score,
 		Msg.make("development.reason.learning_chosen", {"thing": rule.named()}))
 
@@ -61,7 +61,7 @@ static func begin(repo: DataRepository, state: GameState, code: String) -> Chang
 ## The day's end of learning: what is mastered from today on. The caller has the story know of each (FLAG).
 static func settle_day(repo: DataRepository, state: GameState) -> Array[LearningRule]:
 	var out: Array[LearningRule] = []
-	for made in state.learning:
+	for made in state.country.learning:
 		if made.ready_day() == state.absolute_day() and repo.learnings.has(made.code):
 			out.append(repo.learnings[made.code])
 	return out
@@ -73,8 +73,8 @@ static func newly_open(repo: DataRepository, state: GameState) -> Array[Learning
 	var out: Array[LearningRule] = []
 	for rule in choices(repo, state):
 		var choice := "%s_%d" % [rule.axis, rule.tier]
-		if not choice in state.learning_told:
-			state.learning_told.append(choice)
+		if not choice in state.country.learning_told:
+			state.country.tell_open(choice)
 			out.append(rule)
 	return out
 

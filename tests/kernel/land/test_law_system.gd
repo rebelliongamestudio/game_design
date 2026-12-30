@@ -103,12 +103,12 @@ func test_a_fresh_campaign_follows_the_defaults_and_the_metrics() -> void:
 	assert_eq(CampLaws.value(repo, s, "obey_command", unit), "off", "a toggle defaults to off")
 	assert_eq(LawSystem.as_number(repo, "obey_command", CampLaws.value(repo, s, "obey_command", unit)), 0)
 	for law in repo.laws:
-		assert_true(s.law_decree.has(law), law)
-		assert_eq(s.law_decree[law].decree_id, 0)
+		assert_true(s.country.law_decree.has(law), law)
+		assert_eq(s.country.law_decree[law].decree_id, 0)
 
 func test_value_falls_back_to_metrics_without_law_state() -> void:
-	s.law_decree.clear()
-	s.law_in_force.clear()
+	s.country.law_decree.clear()
+	s.country.law_in_force.clear()
 	s.metrics["tax_rate"] = 7.0
 	s.metrics["grain_ration"] = 1.0
 	var code: String = s.land.provinces_of(realm)[0]
@@ -122,17 +122,17 @@ func test_a_province_without_an_entry_reads_the_default() -> void:
 
 func test_the_law_state_round_trips_the_save() -> void:
 	var code: String = s.land.provinces_of(realm)[0]
-	s.law_decree["tax_rate"] = LawDecree.new("8", 3, 12)
+	s.country.decree("tax_rate", LawDecree.new("8", 3, 12))
 	LawsHeld.follow(s, LawsHeld.PROVINCE_PREFIX + code, "tax_rate", LawVersion.new("8", 3))
-	s.law_in_force[LawsHeld.UNIT_PREFIX + "u1"] = LawsHeld.new({"plunder": LawVersion.new("allow", 2)})
-	s.law_cooldown["tax_rate"] = 9
+	s.country.hold(LawsHeld.UNIT_PREFIX + "u1", LawsHeld.new({"plunder": LawVersion.new("allow", 2)}))
+	s.country.law_cooldown["tax_rate"] = 9
 	var before := SaveLoad.state_hash(s)
 	var d: Dictionary = JSON.parse_string(JSON.stringify(s.to_dict()))
 	var back := SuiteData.load_save(repo, d)
 	assert_eq(SaveLoad.state_hash(back), before)
-	assert_eq(back.law_decree["tax_rate"].decree_id, 3)
-	assert_eq(typeof(back.law_decree["tax_rate"].decree_id), TYPE_INT)
-	assert_eq(back.law_cooldown["tax_rate"], 9)
+	assert_eq(back.country.law_decree["tax_rate"].decree_id, 3)
+	assert_eq(typeof(back.country.law_decree["tax_rate"].decree_id), TYPE_INT)
+	assert_eq(back.country.law_cooldown["tax_rate"], 9)
 	assert_eq(LawSystem.value(repo, back, "tax_rate", code), "8")
 
 func test_weighted_number_is_the_people_weighted_mean() -> void:

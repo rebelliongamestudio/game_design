@@ -198,7 +198,7 @@ static func refusal_of(repo: DataRepository, state: GameState, law: String, val:
 	var resend := __resend(repo, state, law, val)
 	if LawSystem.decreed(repo, state, law) == val and not resend:
 		return Refusal.make(Msg.make("order.refused.law_unchanged", {"law_label": law, "value_word_lower": val}), "unchanged")
-	var until := int(state.law_cooldown.get(law, 0))
+	var until := int(state.country.law_cooldown.get(law, 0))
 	if not resend and until > state.tick:
 		var days := (until - state.tick - 1) * Calendar.DAYS_PER_TICK + Calendar.DAYS_PER_TICK - state.day + 1
 		return Refusal.make(Msg.make("order.refused.law_cooldown", {"law_label": law, "date": Calendar.date(until, 1)}), "cooldown", days)
@@ -265,12 +265,8 @@ static func send(repo: DataRepository, state: GameState, law: String, val: Strin
 	var resend := __resend(repo, state, law, val)
 	var to := _recipients(repo, state, law, resend)
 	if not resend:
-		state.law_decree[law] = LawDecree.new(val, LawDecree.id_of(state, law) + 1, state.absolute_day())
-		var d := LawRule.def(repo, law)
-		var cd := d.cooldown_ticks if d != null else 0
-		if cd > 0:
-			state.law_cooldown[law] = state.tick + cd
-		LawSystem.mirror(state, law, val)
+		LawSystem.decree_anew(state, law, val)
+		LawSystem.rest(repo, state, law)
 	var id := LawDecree.id_of(state, law)
 	var places: Array[String] = []
 	for r: Dictionary in to:
@@ -320,7 +316,7 @@ static func close_rides(repo: DataRepository, state: GameState, events: Array[Co
 		if not __riders(state, law).is_empty():
 			continue
 		var t := __tally(repo, state, law)
-		var days := state.absolute_day() - state.law_decree[law].day + 1
+		var days := state.absolute_day() - state.country.law_decree[law].day + 1
 		ride.reach = CourierRide.Reach.new()
 		ride.reach.reached = t.reached
 		ride.reach.total = t.total
@@ -349,9 +345,7 @@ static func impose(repo: DataRepository, state: GameState, law: String, raw: Str
 	if not LawSystem.allowed(repo, law, text):
 		return Imposed.refused(Msg.diag("law_system.not_a_value", {"value": text, "law_code": law}))
 	var to := _recipients(repo, state, law)
-	var id := LawDecree.id_of(state, law) + 1
-	state.law_decree[law] = LawDecree.new(text, id, state.absolute_day())
-	LawSystem.mirror(state, law, text)
+	var id := LawSystem.decree_anew(state, law, text)
 	for r: Dictionary in to:
 		LawsHeld.follow(state, String(r["scope_key"]), law, LawVersion.new(text, id))
 	return Imposed.new(text, was)
@@ -410,9 +404,7 @@ static func __take_up(repo: DataRepository, state: GameState, key: String, law: 
 static func arrive_everywhere(repo: DataRepository, state: GameState, law: String, value: String) -> Array[Change.OfMetric]:
 	var lines: Array[Change.OfMetric] = []
 	var to := _recipients(repo, state, law)
-	var id := LawDecree.id_of(state, law) + 1
-	state.law_decree[law] = LawDecree.new(value, id, state.absolute_day())
-	LawSystem.mirror(state, law, value)
+	var id := LawSystem.decree_anew(state, law, value)
 	var people := LawEffects.people_weights(repo, state)   # a law taken up moves nobody
 	for r: Dictionary in to:
 		var key := String(r["scope_key"])
@@ -472,7 +464,7 @@ static func __lays_aside(repo: DataRepository, state: GameState, key: String) ->
 ## event's decree: none).
 static func __sent(state: GameState, law: String) -> Array[String]:
 	var none: Array[String] = []
-	return state.law_decree[law].sent if state.law_decree.has(law) else none
+	return state.country.law_decree[law].sent if state.country.law_decree.has(law) else none
 
 
 ## The realm's land units by the held town they camp by: town -> codes, in

@@ -378,7 +378,7 @@ func __fight(kind: String, code: String) -> BattleNews:
 	battle.att.order = Battle.Order.new("attack")
 	battle.def.order = Battle.Order.new("attack")
 	for unit: String in [code, foe]:
-		s.law_in_force["unit:" + unit] = LawsHeld.new({"battle_tactics": LawVersion.new("unrestricted", 0)})
+		s.country.hold("unit:" + unit, LawsHeld.new({"battle_tactics": LawVersion.new("unrestricted", 0)}))
 	if kind == "line":
 		Drawn.draw_up(f)
 	else:

@@ -47,8 +47,8 @@ func test_transfer_moves_the_province_and_says_why() -> void:
 	assert_eq(state.land.realm_of(victim), _raider())
 	assert_eq(state.land.provinces_of(_player()).size(),
 		mine.size() - 1, "the loser is one province lighter")
-	assert_eq(state.territory_log.size(), 1, "the transfer is on the record")
-	var entry := state.territory_log[0]
+	assert_eq(state.country.territory_log.size(), 1, "the transfer is on the record")
+	var entry := state.country.territory_log[0]
 	assert_eq(entry.reason, "raid", "and it carries its reason")
 	assert_eq(entry.from, _player())
 	assert_eq(entry.to, _raider())
@@ -75,7 +75,7 @@ func test_a_no_op_transfer_changes_nothing() -> void:
 	var mine := state.land.provinces_of(_player())
 	assert_false(MapOwnership.set_owner(data, state, mine[0], _player(), "nothing"),
 		"handing a province to the kingdom that already holds it is a no-op")
-	assert_true(state.territory_log.is_empty(), "and is not logged")
+	assert_true(state.country.territory_log.is_empty(), "and is not logged")
 	assert_false(MapOwnership.set_owner(data, state, "no_such_province",
 		_raider(), "typo"), "an unknown province is refused")
 	assert_false(MapOwnership.set_owner(data, state, mine[0], "no_such_kingdom",
@@ -86,7 +86,7 @@ func test_ownership_survives_the_save() -> void:
 	MapOwnership.set_owner(data, state, mine[0], _raider(), "raid")
 	var restored := SuiteData.reloaded(state)
 	assert_eq(restored.land.realm_of(mine[0]), _raider())
-	assert_eq(restored.territory_log.size(), 1, "and so does the reason")
+	assert_eq(restored.country.territory_log.size(), 1, "and so does the reason")
 
 ## The label follows the territory, so a kingdom that loses its edge provinces
 ## has its name drawn over what it still holds.

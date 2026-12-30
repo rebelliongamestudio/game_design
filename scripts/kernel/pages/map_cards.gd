@@ -291,13 +291,13 @@ static func __say_wasted(card: FactCard.OfLand, state: GameState) -> void:
 static func __say_troubles(card: FactCard.OfLand, repo: DataRepository, state: GameState) -> void:
 	for id: String in Hazards.active_ids(state):
 		if id != ScorchedLand.hazard_of(card.code) and Hazards.shown(repo, state, id) and Hazards.touches_province(repo, state, id, card.code):
-			var h := state.hazards[id]
+			var h := state.country.hazards[id]
 			var left := h.months_left(state)
 			var kind: HazardKind = repo.hazard_kinds.get(h.kind)
 			card.say("hazard", Msg.make("card.hazard", {"hazard": h.label,
 				"hazard_kind": kind.named() if kind != null else h.kind,
 				"left": Msg.make("card.lasting") if left < 0 else Msg.make("card.months_left", {"n": left})}))
-	var moved := ChangeLog.last(state.territory_log, card.code)
+	var moved := ChangeLog.last(state.country.territory_log, card.code)
 	if moved != null:
 		card.say("changed_hands", Msg.make("card.changed_hands_province",
 			{"kingdom_from": moved.from, "kingdom_to": moved.to, "tick": moved.tick, "reason": moved.reason}))
@@ -361,7 +361,7 @@ static func manor_card(repo: DataRepository, state: GameState, cell: int) -> Fac
 	# the month's settlement reads.
 	card.rates = production_rates(repo, line)
 	if state != null:
-		var moved := ChangeLog.last(state.manor_log, str(cell), ChangeLog.OWNER)
+		var moved := ChangeLog.last(state.country.manor_log, str(cell), ChangeLog.OWNER)
 		if moved != null:
 			card.say("changed_hands", Msg.make("card.changed_hands_crown", {"tick": moved.tick, "reason": moved.reason}) if moved.to == MapManors.crown(state) \
 				else Msg.make("card.changed_hands_house", {"family": moved.to, "tick": moved.tick, "reason": moved.reason}))

@@ -40,8 +40,8 @@ static func reading(repo: DataRepository, state: GameState, at: Vector2, code: S
 		"weather": Weather.at(repo, state, at, state.absolute_day()) if state != null else Weather.CLEAR,
 		"places": _places_near(repo, at),
 		"hazards": Hazards.at_point(repo, state, at).filter(func(id: String) -> bool: return Hazards.shown(repo, state, id)).map(
-			func(id: String) -> Dictionary: return {"id": id, "label": state.hazards[id].label,
-				"kind": state.hazards[id].kind, "months_left": state.hazards[id].months_left(state)}) \
+			func(id: String) -> Dictionary: return {"id": id, "label": state.country.hazards[id].label,
+				"kind": state.country.hazards[id].kind, "months_left": state.country.hazards[id].months_left(state)}) \
 			if state != null else [],
 		"regiment": {},
 	}

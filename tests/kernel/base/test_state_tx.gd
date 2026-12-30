@@ -14,7 +14,7 @@ func _fields(s: GameState) -> Dictionary:
 		if not (p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE):
 			continue
 		var name: String = p["name"]
-		if name in ["characters", "rng", "hazards_rev", "cache", "commits", "news_posts"]:   # cache: unsaved, each its own
+		if name in ["characters", "rng", "cache", "commits", "news_posts"]:   # cache: unsaved, each its own
 			continue
 		if name in GameState.RECORDS:   # compared by what they hold
 			out[name] = StateRecord.records_in(s.get(name)).map(
@@ -74,9 +74,9 @@ func test_a_copied_stream_draws_what_the_original_draws() -> void:
 
 func test_the_caches_that_are_not_saved_start_empty() -> void:
 	var s := Corpus.build("opening")
-	s.hazards_rev = 7
+	s.news_posts = 7
 	var c := s.copy()
-	assert_eq(c.hazards_rev, 0)
+	assert_eq(c.news_posts, 0)
 
 
 func _military(s: GameState) -> String:
@@ -151,7 +151,7 @@ func test_a_commit_keeps_the_records_and_the_fields_named() -> void:
 	assert_ne(float(s.metrics["treasury"]), 0.0, "metrics was not named")
 
 
-## What is kept of the hazards by cell knows them by a count that is not saved: a commit moves it with the table.
+## What is kept of the hazards by cell knows them by a change key that is not saved: a commit brings it with the table.
 func test_a_hazard_laid_in_the_work_is_found_after_the_commit() -> void:
 	var s := Corpus.build("opening")
 	var cell := 1

@@ -241,7 +241,7 @@ func test_a_roads_hazards_are_those_every_sample_finds() -> void:
 				var n := maxi(1, ceili(route[i].distance_to(route[i + 1]) / step))
 				for j in n + 1:
 					for id: String in Hazards.at_point(repo, state, route[i].lerp(route[i + 1], float(j) / float(n))):
-						if HazardKind.find(repo, state.hazards[id].kind).supply_loss_permille > 0:
+						if HazardKind.find(repo, state.country.hazards[id].kind).supply_loss_permille > 0:
 							want[id] = true
 			var ids: Array = want.keys()
 			ids.sort()

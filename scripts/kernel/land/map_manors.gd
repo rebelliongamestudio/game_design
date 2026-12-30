@@ -259,7 +259,7 @@ static func set_owner(repo: DataRepository, state: GameState, cell_id: int, fami
 	if not by_arms:
 		for town in Occupation.over(state, cell_id):
 			state.land.occupation_to_write(town).let_go_of(cell_id)
-	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.OWNER, reason).between(from, family))
+	state.country.log_manor(Change.Entry.of(state.tick, str(cell_id), ChangeLog.OWNER, reason).between(from, family))
 	# a war workshop's rate is the crown's order: it does not pass with the land
 	if family != crown(state):
 		ManorBuildings.forget_rate(state, cell_id)

@@ -6,7 +6,7 @@ func _holder(state: GameState) -> String:
 	var codes := state.regiments.keys()
 	codes.sort()
 	var holder := String(codes[0])
-	state.law_in_force["unit:" + holder] = LawsHeld.new()
+	state.country.hold("unit:" + holder, LawsHeld.new())
 	return holder
 
 func test_terms_load_with_integer_opinion_and_reasons() -> void:
@@ -26,7 +26,7 @@ func test_share_reads_received_default_then_delivery_not_decree() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 521)
 	var holder := _holder(state)
-	state.law_decree["ransom_captor_share"] = LawDecree.new("900", 12)
+	state.country.decree("ransom_captor_share", LawDecree.new("900", 12))
 	assert_eq(PrisonerDisposition._prisoner_share(repo, state, holder).permille, 300)
 	LawsHeld.follow(state, "unit:" + holder, "ransom_captor_share", LawVersion.new("400", 13))
 	assert_eq(PrisonerDisposition._prisoner_share(repo, state, holder).permille, 400)
@@ -62,7 +62,7 @@ func test_ransom_requires_nobles_and_received_permission() -> void:
 	var state := SuiteData.campaign(repo, 524)
 	var holder := _holder(state)
 	var batch := _nobles(holder, 10, 525)
-	state.law_decree["ransom"] = LawDecree.new("execute", 8)
+	state.country.decree("ransom", LawDecree.new("execute", 8))
 	assert_eq(PrisonerDisposition._prisoner_refusal(repo, state, batch, "ransom"), Msg.ok())
 	LawsHeld.follow(state, "unit:" + holder, "ransom", LawVersion.new("execute", 9))
 	assert_false(Msg.is_ok(PrisonerDisposition._prisoner_refusal(repo, state, batch, "ransom")))

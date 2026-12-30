@@ -283,15 +283,15 @@ func test_hazard_added_once_and_known() -> void:
 	var h := _host("raider")
 	var cell := _manor(s, false, 100)
 	_raid(s, h, cell)
-	var before: Array = s.hazards.keys()
+	var before: Array = s.country.hazards.keys()
 	RaidSystem._day_take(repo, s, h)
-	var added: Array = s.hazards.keys().filter(func(id: String) -> bool: return not id in before)
+	var added: Array = s.country.hazards.keys().filter(func(id: String) -> bool: return not id in before)
 	assert_eq(added.size(), 1, "the first take marks the manor")
 	if added.is_empty():
 		return
 	var hid := String(added[0])
 	assert_true(hid.contains(str(cell)), "the hazard's id names the manor's cell: " + hid)
-	var hz := s.hazards[hid]
+	var hz := s.country.hazards[hid]
 	assert_eq(hz.kind, "Raided")
 	assert_eq(hz.cells, [cell])
 	assert_eq(hz.start, s.tick)
@@ -299,11 +299,11 @@ func test_hazard_added_once_and_known() -> void:
 	assert_true(Hazards.is_active(s, hid), "in force now")
 	assert_true(Hazards.known(repo, s, hid), "the crown knows its land is raided")
 	assert_true(HazardKind.find(repo, "Raided").public, "a public kind")
-	var rev := s.hazards_rev
+	var rev := s.country.hazards_revision
 	RaidSystem._day_take(repo, s, h)
 	RaidSystem._day_take(repo, s, h)
-	assert_eq(s.hazards.size(), before.size() + 1, "once: the next days add none")
-	assert_eq(s.hazards_rev, rev, "and touch none")
+	assert_eq(s.country.hazards.size(), before.size() + 1, "once: the next days add none")
+	assert_eq(s.country.hazards_revision, rev, "and touch none")
 
 
 func test_raided_kind_is_a_row_of_the_table() -> void:
@@ -627,7 +627,7 @@ func test_a_town_is_raided_through_its_own_manor_from_inside_its_reach() -> void
 	var t1 := month * 600 / 30000
 	assert_eq(int(record.plunder), t1, "the town's manor's month %d x 600 / 30000" % month)
 	assert_eq(int((s.enemy.minds[h].raided as Dictionary)[str(cell)]["taken"]), t1, "kept on the town's MANOR cell")
-	assert_true(s.hazards.has(RaidSystem._hazard_id(cell)), "the town's manor is marked Raided")
+	assert_true(s.country.hazards.has(RaidSystem._hazard_id(cell)), "the town's manor is marked Raided")
 	assert_eq(Play.raids_told(s).map(func(told: RaidTold) -> int: return (told as RaidBegun).cell), [cell])
 	if not MapManors.crown_controls(repo, s, s.land.province_of(cell)):
 		@warning_ignore("integer_division")

@@ -96,8 +96,8 @@ func test_a_choice_costs_its_gold_and_the_other_score_and_closes_the_tier() -> v
 	assert_true(outcome.ok)
 	assert_eq(int(s.metrics["treasury"]), 20000 - rule.gold, "its price and no fee")
 	assert_eq(DevelopmentSystem.score(s, player, "chivalry"), chivalry + rule.other_score)
-	assert_eq(s.development_log[-1].reason["key"], "development.reason.learning_chosen")
-	assert_eq([s.learning.size(), s.learning[0].axis, s.learning[0].tier], [1, "renaissance", 1])
+	assert_eq(s.country.development_log[-1].reason["key"], "development.reason.learning_chosen")
+	assert_eq([s.country.learning.size(), s.country.learning[0].axis, s.country.learning[0].tier], [1, "renaissance", 1])
 	for code: String in ["bombard", "masons_school", "printing_house"]:
 		assert_eq(__refusal(code), "order.refused.learning_chosen", code)
 	__reach("chivalry")
@@ -177,20 +177,20 @@ func test_a_choice_made_at_once_brings_no_letter() -> void:
 func test_the_bombard_is_the_kings_choice_and_the_others_tier() -> void:
 	var raider := repo.resolve_realm("raider_realm")
 	for realm: String in [player, raider]:
-		s.development[realm]["tier_renaissance"] = 1
+		s.country.development_to_write(realm).tier_renaissance = 1
 	assert_false("bombard" in DevelopmentSystem.unlocked(repo, s, player))
 	assert_true("bombard" in DevelopmentSystem.unlocked(repo, s, raider))
 	SuiteData.master(repo, s, "printing_house")
 	assert_false("bombard" in DevelopmentSystem.unlocked(repo, s, player))
 	SuiteData.master(repo, s, "bombard")
 	assert_true("bombard" in DevelopmentSystem.unlocked(repo, s, player))
-	s.development[player]["tier_renaissance"] = 2
+	s.country.development_to_write(player).tier_renaissance = 2
 	assert_true("arquebus" in DevelopmentSystem.unlocked(repo, s, player), "what no choice offers comes with the tier")
 
 
 ## One place answers for the tiers and for what is mastered, and only the player's realm masters anything.
 func test_effect_rows_hold_the_tiers_and_the_mastered() -> void:
-	s.development[player]["tier_renaissance"] = 1
+	s.country.development_to_write(player).tier_renaissance = 1
 	SuiteData.master(repo, s, "printing_house")
 	var rows := DevelopmentSystem.effect_rows(repo, s, player, "church_opinion")
 	assert_eq(rows.map(func(r: DevelopmentEffect) -> bool: return r is LearningEffect), [false, true])

@@ -95,7 +95,7 @@ func _courier_for(sent: Array[Courier], code: String) -> Courier:
 
 ## Decree `value` of `law` with no cooldown in the way; the couriers sent.
 func _decree(law: String, value: String) -> Array:
-	s.law_cooldown.erase(law)
+	s.country.law_cooldown.erase(law)
 	return LawDecrees._decree(repo, s, law, value)
 
 

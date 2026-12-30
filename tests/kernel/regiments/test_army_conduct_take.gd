@@ -28,7 +28,7 @@ func before_each() -> void:
 	SuiteData.grow_again(state)
 	state.army.conduct_marks.clear()
 	state.men_marks.clear()
-	state.hazards.clear()
+	SuiteData.no_hazards(state)
 	var entry := Regiment.edit_of(state, code)
 	entry.supplies = 0
 	entry.carry_days = 30
@@ -106,8 +106,8 @@ func test_hazard_past_half_stripped() -> void:
 	ArmyConduct._take_day(repo, state, prov, [code])
 	assert_eq(Forage.stripped(state, prov), 503)
 	var id := ArmyConduct.HAZARD_PREFIX + prov
-	assert_true(state.hazards.has(id))
-	var h := state.hazards[id]
+	assert_true(state.country.hazards.has(id))
+	var h := state.country.hazards[id]
 	assert_eq(h.kind, "Raided")
 	var months := HazardKind.find(repo, "Raided").months
 	assert_eq(h.end, state.tick + months)
@@ -121,13 +121,13 @@ func test_hazard_waits_for_the_protected_line() -> void:
 	state.land.strip_to(prov, 495)
 	ArmyConduct._take_day(repo, state, prov, [code])
 	assert_eq(Forage.stripped(state, prov), 502)
-	assert_false(state.hazards.has(ArmyConduct.HAZARD_PREFIX + prov))
+	assert_false(state.country.hazards.has(ArmyConduct.HAZARD_PREFIX + prov))
 	# 748: 2700 x 252/1000 = 680, day 1 = 22, x 900/1000 = 19, strip 19 x 500 / 2700 = 3 -> 751
 	state.land.strip_to(prov, 748)
 	Regiment.edit_of(state, code).supplies = 0
 	ArmyConduct._take_day(repo, state, prov, [code])
 	assert_eq(Forage.stripped(state, prov), 751)
-	assert_true(state.hazards.has(ArmyConduct.HAZARD_PREFIX + prov))
+	assert_true(state.country.hazards.has(ArmyConduct.HAZARD_PREFIX + prov))
 
 
 func test_bare_news_once_per_crossing() -> void:
@@ -295,9 +295,9 @@ func test_stripping_is_floored_per_taker() -> void:
 func test_hazard_laid_when_already_past_the_line() -> void:
 	H.set_food(repo, prov, 90)
 	state.land.strip_to(prov, 600)
-	assert_false(state.hazards.has(ArmyConduct.HAZARD_PREFIX + prov))
+	assert_false(state.country.hazards.has(ArmyConduct.HAZARD_PREFIX + prov))
 	ArmyConduct._take_day(repo, state, prov, [code])
-	assert_true(state.hazards.has(ArmyConduct.HAZARD_PREFIX + prov))
+	assert_true(state.country.hazards.has(ArmyConduct.HAZARD_PREFIX + prov))
 
 
 func test_bare_news_with_protect_church_on() -> void:

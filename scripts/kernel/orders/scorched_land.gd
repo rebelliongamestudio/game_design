@@ -81,7 +81,7 @@ static func hazard_of(province: String) -> String:
 ## The months until `province`, laid waste, is whole again; 0 for land that is not.
 static func months_left(state: GameState, province: String) -> int:
 	var id := hazard_of(province)
-	return state.hazards[id].months_left(state) if Hazards.is_active(state, id) else 0
+	return state.country.hazards[id].months_left(state) if Hazards.is_active(state, id) else 0
 
 
 ## The provinces that lie waste, each with what is left of its fire, 1000 the day the months begin and 0 when they are
@@ -89,7 +89,7 @@ static func months_left(state: GameState, province: String) -> int:
 static func burnt_permille(state: GameState) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
 	for id: String in Hazards.active_ids(state):
-		var h := state.hazards[id]
+		var h := state.country.hazards[id]
 		if h.kind == HAZARD_KIND and h.end > h.start:
 			var days := (h.end - state.tick) * Calendar.DAYS_PER_TICK - (state.day - 1)
 			@warning_ignore("integer_division")  # whole per mille

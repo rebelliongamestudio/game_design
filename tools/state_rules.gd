@@ -372,7 +372,7 @@ static func __manors(repo: DataRepository, state: GameState, out: Array[String])
 	for cell in state.land.cells_where(func(here: Manor) -> bool: return here.rate != Manor.IN_FULL):
 		__want(out, ManorBuildings.WORKSHOP in state.land.manor(cell).buildings, "manor %d has a workshop's rate and no workshop" % cell)
 	var last := {}
-	for line in state.manor_log:
+	for line in state.country.manor_log:
 		if line.kind == ChangeLog.OWNER:
 			var cell := int(line.about)
 			__want(out, line.from != line.to and last.get(cell, line.from) == line.from, "manor %d went from %s to %s, and was %s's" % [cell, line.from, line.to, last.get(cell)])

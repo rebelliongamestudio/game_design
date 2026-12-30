@@ -28,7 +28,7 @@ func _held() -> Array:
 
 func _set_in_force(code: String, law: String, value: String) -> void:
 	var key := LawsHeld.PROVINCE_PREFIX + code
-	LawsHeld.follow(s, key, law, LawVersion.new(value, s.law_decree[law].decree_id))
+	LawsHeld.follow(s, key, law, LawVersion.new(value, s.country.law_decree[law].decree_id))
 
 ## A manor's tax at `rate`, by the formula, without its tariff.
 func _hand_tax(cell: int, rate: int) -> int:

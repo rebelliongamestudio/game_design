@@ -592,7 +592,7 @@ func __be_hard() -> void:
 
 ## Decrees `value` unless it stands or the law still rests.
 func __decree(law: String, value: String) -> void:
-	if LawSystem.decreed(repo, __state(), law) == value or __state().tick < int(__state().law_cooldown.get(law, 0)):
+	if LawSystem.decreed(repo, __state(), law) == value or __state().tick < int(__state().country.law_cooldown.get(law, 0)):
 		return
 	__order(ActionRequest.make(CourierOrder.Decree.ACTION, {"law": law, "value": value}))
 

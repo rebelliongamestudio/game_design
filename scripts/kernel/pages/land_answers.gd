@@ -220,7 +220,7 @@ func burnt_cells() -> Dictionary[int, int]:
 		return out
 	var left := ScorchedLand.burnt_permille(state)
 	for province in left:
-		for cell in state.hazards[ScorchedLand.hazard_of(province)].cells:
+		for cell in state.country.hazards[ScorchedLand.hazard_of(province)].cells:
 			out[cell] = left[province]
 	return out
 

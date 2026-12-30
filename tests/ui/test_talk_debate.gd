@@ -117,7 +117,7 @@ func test_a_law_decreed_anew_is_neither_offered_back_nor_said_to_stand() -> void
 	var label: Variant = session.kernel.state.court.debate.label
 	session.fixture(func(s: GameState) -> void:
 		s.orders.cooldowns.clear()
-		s.law_cooldown.clear())
+		s.country.law_cooldown.clear())
 	session.run(&"try_execute", [ActionRequest.make("LAW_SET", {"law": "church_policy", "value": "endow"})])
 	var stage := _talk(ConversationBeats.of_debate(session.kernel.state.court.debate))
 	_options(stage)[0].pressed.emit()

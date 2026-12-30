@@ -30,7 +30,7 @@ func objection(outcome: OrderOutcome) -> LawJudgement.Objection:
 ## to the crown, and what its faction has it hold back; the men of each unit, where the law pays by them.
 func ahead_key(law: String) -> Array:
 	var state := _state()
-	var out: Array = [state.get_instance_id(), RealmEconomy.realm_signature(state), state.development.hash()]
+	var out: Array = [state.get_instance_id(), RealmEconomy.realm_signature(state), _table_key(state.country.development)]
 	var seats: Array = state.council.keys()
 	seats.sort()
 	for seat: String in seats:

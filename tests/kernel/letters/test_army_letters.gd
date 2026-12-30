@@ -295,7 +295,7 @@ func test_the_decree_to_hang_costs_and_is_refused_as_any_other() -> void:
 	assert_eq(int(s.metrics["treasury"]), 100, "it pays what it said")
 	assert_eq(LawSystem.decreed(repo, s, ArmyPlight.LAW), ArmyPlight.HARSHEST)
 	assert_null(_decree(), "it is the law already")
-	s.law_decree.erase(ArmyPlight.LAW)
+	s.country.law_decree.erase(ArmyPlight.LAW)
 	LawSystem.mirror(s, ArmyPlight.LAW, "fine")
 	assert_eq(_decree().error["key"], "order.refused.law_cooldown", "changed too lately")
 

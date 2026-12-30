@@ -198,8 +198,8 @@ func test_a_courier_to_a_lost_province_is_dropped() -> void:
 	s.post.couriers = [one]
 	var events := _ride_all()
 	assert_eq(events[events.size() - 1].what, "lost")
-	assert_eq(s.law_in_force["province:" + place].laws["tax_rate"].value, was, "nothing written")
-	assert_eq(s.law_in_force["province:" + place].laws["tax_rate"].decree_id, 0)
+	assert_eq(s.country.law_in_force["province:" + place].laws["tax_rate"].value, was, "nothing written")
+	assert_eq(s.country.law_in_force["province:" + place].laws["tax_rate"].decree_id, 0)
 
 
 func test_a_law_courier_never_moves_a_columns_arrival() -> void:
@@ -213,7 +213,7 @@ func test_a_law_courier_never_moves_a_columns_arrival() -> void:
 	var order_id := int(s.regiments[marcher].order_id)
 	_ride_all()
 	assert_eq(int(s.regiments[marcher].order_id), order_id, "a decree is no order to the column")
-	assert_eq(s.law_in_force["unit:" + marcher].laws["plunder"].value, "allow", "its own entry is written")
+	assert_eq(s.country.law_in_force["unit:" + marcher].laws["plunder"].value, "allow", "its own entry is written")
 
 
 func test_no_recipients_is_refused() -> void:
@@ -381,6 +381,6 @@ func test_a_place_gained_since_is_not_sent_not_lost() -> void:
 			assert_true(u.sent and not u.lost, key)
 	# the re-send rides for both, and both are then sent for
 	LawDecrees._decree(repo, s, "tax_rate", "7")
-	assert_true("province:" + gained in s.law_decree["tax_rate"].sent)
+	assert_true("province:" + gained in s.country.law_decree["tax_rate"].sent)
 	var back := SuiteData.reloaded(s)
-	assert_eq(back.law_decree["tax_rate"].sent, s.law_decree["tax_rate"].sent, "the save keeps them")
+	assert_eq(back.country.law_decree["tax_rate"].sent, s.country.law_decree["tax_rate"].sent, "the save keeps them")

@@ -156,7 +156,7 @@ a clone (`StateRecord`, section 4). Unsaved caches start empty, the `StateCache`
 A subject keeps its data in one object on the state, of a class that extends `SubjectData`
 (`state.sight` is a `SightData`); its class stands in the subject's folder, and `GameState.subjects()` lists them. The field
 has the folder's name, but for `regiments`, which is the table of the regiments: what their days leave is `state.army`; and for `council`,
-which is the table of who holds which seat: what the council keeps is `state.court`. What the kernel keeps of a host at war with the crown is in two: `state.force.hosts` (`EnemyHost`) is what battles, sieges and the king's scouts may find of it, `state.enemy.minds` (`HostMind`) what it thinks and remembers. `EnemyAi.raise` and `EnemyAi.dismiss` make and drop both. The fields that are not yet with a subject stand in `GameState`
+which is the table of who holds which seat: what the council keeps is `state.court`. The land keeps two: `state.land` (`Land`) is who has which place, `state.country` (`CountryData`) what holds there, the laws, the hazards, what is learned. What the kernel keeps of a host at war with the crown is in two: `state.force.hosts` (`EnemyHost`) is what battles, sieges and the king's scouts may find of it, `state.enemy.minds` (`HostMind`) what it thinks and remembers. `EnemyAi.raise` and `EnemyAi.dismiss` make and drop both. The fields that are not yet with a subject stand in `GameState`
 itself, and what follows is not for them.
 
 - **The class declares its fields and no more**, as a record does (section 4). The save, the copy, the
@@ -325,7 +325,7 @@ Derived indexes are never saved and are rebuilt when stale:
   `added` / `removed` after each write; rebuilt when the table object or its size
   changes; a commit takes the work's along with its table. `cohorts_of` re-checks each id, so it
   never returns a cohort that no longer holds the person.
-- `Hazards` cell index, keyed by the state object and `state.hazards_rev`.
+- `Hazards` cell index, keyed by `CountryData.hazards_revision`.
 - `BattleContacts._contact_scan`: per-scan bounds and distances for contact detection.
 - `QuietPairs` (in `state.cache`): the pairs of foes the last contact scan passed over, with what it
   read of each unit and of them all; the next scan looks only at pairs with a unit that has stirred.

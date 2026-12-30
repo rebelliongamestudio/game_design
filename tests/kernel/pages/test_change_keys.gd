@@ -68,9 +68,9 @@ func test_who_holds_the_land() -> void:
 func test_a_decrees_ride_and_price() -> void:
 	__turns(func() -> Variant: return CourierAnswers.new(repo, __now).decree_key(), {
 		"the day": __next_day,
-		"a decree": func() -> void: state.law_decree["tax_rate"] = LawDecree.new(),
-		"who holds it": func() -> void: state.law_in_force["province:x"] = LawsHeld.new(),
-		"a law's rest": func() -> void: state.law_cooldown["tax_rate"] = 99,
+		"a decree": func() -> void: state.country.decree("tax_rate", LawDecree.new()),
+		"who holds it": func() -> void: state.country.hold("province:x", LawsHeld.new()),
+		"a law's rest": func() -> void: state.country.law_cooldown["tax_rate"] = 99,
 		"a rider": func() -> void: state.post.couriers.append(Courier.new()),
 		"a province": __give_a_province,
 		"a manor": __move_a_manor,

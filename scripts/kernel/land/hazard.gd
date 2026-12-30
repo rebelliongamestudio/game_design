@@ -1,7 +1,7 @@
 class_name Hazard
 extends StateRecord
 ## One hazard laid over some cells for a while (dearth, plague, a raided manor): a row of
-## GameState.hazards by its id, kept after it has ended (Hazards seeds, lays and settles them). A
+## CountryData.hazards by its id, kept after it has ended (Hazards seeds, lays and settles them). A
 ## StateRecord (docs/architecture/KERNEL_INTERNALS.md §4).
 
 

@@ -292,7 +292,7 @@ func test_no_yield_under_refused_quarter() -> void:
 	for c: String in ArmyGround.defenders_of(repo, s, town):
 		Regiment.edit_of(s, c).morale = 10
 	s.siege.siege_to_write(f["id"])._set_stores(0)
-	s.law_in_force["unit:" + String(f["unit"])] = LawsHeld.new({"quarter": LawVersion.new("refuse", 1)})
+	s.country.law_in_force["unit:" + String(f["unit"])] = LawsHeld.new({"quarter": LawVersion.new("refuse", 1)})
 	assert_eq(CampLaws.value(repo, s, "quarter", f["unit"]), "refuse")
 	HostSieges.settle_day(repo, s)
 	assert_false(s.land.occupation_of(town) != null, "no yield is accepted")

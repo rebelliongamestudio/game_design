@@ -187,7 +187,8 @@ func test_a_move_in_the_land_shows() -> void:
 func test_the_fields_kept_by_hand_are_known_ones() -> void:
 	var known: Array[String] = ["whole", "subject", "orders", "suggestions", "claim_resolutions",
 		"request",   # Effect.Ordered's: no save holds it
-		"written", "rest_is_shared"]   # SubjectData's: what a copy goes by, no save holds it (test_subject_data.gd)
+		"written", "rest_is_shared",   # SubjectData's: what a copy goes by, no save holds it (test_subject_data.gd)
+		"hazards_revision"]   # CountryData's: a change key, no save holds it (test_country_data.gd)
 	for c: Dictionary in ProjectSettings.get_global_class_list():
 		if String(c["path"]).begins_with("res://scripts/kernel/"):
 			var script: Script = load(c["path"])

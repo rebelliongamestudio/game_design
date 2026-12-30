@@ -30,7 +30,7 @@ static func join(repo: DataRepository, state: GameState, cells: Array, province:
 	var people := MapManors.people_by_field(repo, state, from)
 	state.land.join(cells, province)
 	for cell: int in cells:
-		ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell), ChangeLog.ANNEXED, reason).between(from, province))
+		state.country.log_manor(Change.Entry.of(state.tick, str(cell), ChangeLog.ANNEXED, reason).between(from, province))
 	for field: String in people:
 		var gone: int = cells.reduce(func(sum: int, cell: int) -> int: return sum + int(people[field].get(cell, 0)), 0)
 		__move_people(repo, state, from, province, field, gone, reason)

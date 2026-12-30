@@ -228,14 +228,14 @@ func test_the_articles_count_where_men_who_follow_them_fought() -> void:
 	LawDecrees.impose(repo, s, "obey_command", "on")
 	__at_day(now)
 	assert_eq(__named(), WarPreparation._ARTICLES)
-	s.law_decree["obey_command"].day = came + 11
+	s.country.decree_to_write("obey_command").day = came + 11
 	assert_eq(__named(), "", "written after the battle")
-	s.law_decree["obey_command"].day = came - 5
-	s.law_decree["obey_command"].sent = ["unit:" + codes[0]] as Array[String]
+	s.country.decree_to_write("obey_command").day = came - 5
+	s.country.decree_to_write("obey_command").sent = ["unit:" + codes[0]] as Array[String]
 	assert_eq(__named(), "", "a courier may not have been there yet")
 	s.battle.battle_records.clear()
 	s.battle.touch()
-	s.law_decree["obey_command"].day = came - 100
+	s.country.decree_to_write("obey_command").day = came - 100
 	assert_eq(__named(), "", "nobody fought")
 
 

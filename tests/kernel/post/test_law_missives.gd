@@ -173,7 +173,7 @@ func test_the_news_bar_is_told_once_when_all_have_arrived() -> void:
 ## line, never a line a courier.
 func test_a_stale_courier_of_an_older_decree_closes_nothing() -> void:
 	var old := LawDecrees._decree(repo, s, "tax_rate", "7")
-	s.law_cooldown.erase("tax_rate")
+	s.country.law_cooldown.erase("tax_rate")
 	var newer := LawDecrees._decree(repo, s, "tax_rate", "4")
 	assert_eq(newer.size(), old.size())
 	assert_gt(old.size(), 1, "a realm of more than one province")

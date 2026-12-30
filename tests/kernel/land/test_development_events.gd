@@ -90,7 +90,7 @@ func test_each_event_has_a_reachable_trigger_flag() -> void:
 
 func test_crossing_makes_the_event_eligible_once() -> void:
 	assert_eq(_roll(), "", "no crossing, nothing fires")
-	s.development[player]["chivalry"] = 190
+	s.country.development_to_write(player).chivalry = 190
 	DevelopmentSystem.move(repo, s, player, "chivalry", 20, "a tourney")
 	assert_eq(_roll(), "ev_25")
 	assert_true("ev_25" in s.court.event_state.once)
@@ -109,12 +109,12 @@ func test_each_tier_up_event_follows_its_own_flag() -> void:
 		fired.sort()
 		assert_eq(fired, want[axis], axis + ": one event per tier crossed, but for the bombard's")
 		assert_eq(_roll(), "")
-		s.development[player][axis] = 100
-		s.development[player]["tier_" + axis] = 0
+		s.country.development_to_write(player).set(axis, 100)
+		s.country.development_to_write(player).set("tier_" + axis, 0)
 
 
 func test_oscillation_inside_hysteresis_does_not_refire() -> void:
-	s.development[player]["chivalry"] = 190
+	s.country.development_to_write(player).chivalry = 190
 	DevelopmentSystem.move(repo, s, player, "chivalry", 20, "up")
 	DevelopmentSystem.move(repo, s, player, "chivalry", -20, "back")
 	DevelopmentSystem.move(repo, s, player, "chivalry", 20, "up again")
@@ -128,7 +128,7 @@ func test_oscillation_inside_hysteresis_does_not_refire() -> void:
 
 ## The bombard's event waits for the bombard, not for the tier that lets the king choose it.
 func test_the_bombards_event_waits_until_it_is_mastered() -> void:
-	s.development[player]["renaissance"] = 190
+	s.country.development_to_write(player).renaissance = 190
 	DevelopmentSystem.move(repo, s, player, "renaissance", 20, "a school")
 	assert_eq(_roll(), "")
 	Learnings.begin(repo, s, "bombard")
@@ -139,13 +139,13 @@ func test_the_bombards_event_waits_until_it_is_mastered() -> void:
 
 
 func test_decline_event_fires_on_fall() -> void:
-	s.development[player]["chivalry"] = 210
-	s.development[player]["tier_chivalry"] = 1
+	s.country.development_to_write(player).chivalry = 210
+	s.country.development_to_write(player).tier_chivalry = 1
 	DevelopmentSystem.move(repo, s, player, "chivalry", -40, "the horse sold")
 	assert_true(_flags().has("dev_chivalry_down_1"))
 	assert_eq(_roll(), "ev_28")
-	s.development[player]["renaissance"] = 210
-	s.development[player]["tier_renaissance"] = 1
+	s.country.development_to_write(player).renaissance = 210
+	s.country.development_to_write(player).tier_renaissance = 1
 	DevelopmentSystem.move(repo, s, player, "renaissance", -40, "the founders left")
 	assert_eq(_roll(), "ev_24")
 
@@ -161,8 +161,8 @@ func test_monthly_foreign_step_raises_the_flag_and_the_event() -> void:
 	assert_not_null(warchief)
 	warchief = Character.edit_of(s, warchief.id)
 	warchief.traits = ["crowned_head", "t_lean"]
-	s.development[neighbor]["renaissance"] = 198
-	s.development[raider]["chivalry"] = 198
+	s.country.development_to_write(neighbor).renaissance = 198
+	s.country.development_to_write(raider).chivalry = 198
 	DevelopmentSystem.settle_month(repo, s)
 	assert_eq(DevelopmentSystem.score(s, neighbor, "renaissance"), 213, "one step of dev_ai_step (15)")
 	assert_eq(DevelopmentSystem.tier(s, neighbor, "renaissance"), 1)
@@ -177,7 +177,7 @@ func test_monthly_foreign_step_raises_the_flag_and_the_event() -> void:
 ## A herald with a friendly challenge does not come from a realm that is at war with the crown.
 func test_the_challenge_waits_until_the_raiders_are_out_of_the_realm() -> void:
 	var raider := repo.resolve_realm("raider_realm")
-	s.development[raider]["chivalry"] = 190
+	s.country.development_to_write(raider).chivalry = 190
 	DevelopmentSystem.move(repo, s, raider, "chivalry", 20, "vows")
 	assert_true(_flags().has(_flag_of("ev_30")))
 	var host := Play.host(repo, RaidHost.ROLE_RAIDER)
@@ -242,8 +242,11 @@ func test_shipped_roster_reaches_tier_one_in_a_year() -> void:
 ## An order that is only tried on a copy moves the score there, and the story's flag is raised there alone.
 func test_a_trial_raises_no_flag_in_the_reign() -> void:
 	var first := repo.development_axes.filter(func(t: DevelopmentTier) -> bool: return t.axis == "chivalry" and t.tier == 1)[0] as DevelopmentTier
-	s.development[player].merge({"renaissance": 210, "tier_renaissance": 1,
-		"chivalry": first.min_score - first.hysteresis, "tier_chivalry": 1}, true)   # as low as the tier still holds
+	var stands := s.country.development_to_write(player)
+	stands.renaissance = 210
+	stands.tier_renaissance = 1
+	stands.chivalry = first.min_score - first.hysteresis   # as low as the tier still holds
+	stands.tier_chivalry = 1
 	var ask := ActionRequest.make(Learnings.ORDER, {"learning": "bombard"})
 	s.metrics["treasury"] = 100000.0
 	var orders := ActionSystem.new(repo)

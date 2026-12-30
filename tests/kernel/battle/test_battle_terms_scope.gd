@@ -115,7 +115,7 @@ func _chased(f: Dictionary, side_unit: String) -> void:
 	b.side(chases).order = Battle.Order.new("attack")
 	for code: String in b.side(chases).units:
 		Regiment.edit_of(f.state, code).tie.unset("battle_retreat")
-		f.state.law_in_force["unit:" + code] = LawsHeld.new({"battle_tactics": LawVersion.new("unrestricted", 100)})
+		f.state.country.hold("unit:" + code, LawsHeld.new({"battle_tactics": LawVersion.new("unrestricted", 100)}))
 	b.side(runs).order = Battle.Order.new("retreat")
 	for code: String in b.side(runs).units:
 		Regiment.edit_of(f.state, code).tie.unset("battle_retreat")
@@ -204,7 +204,7 @@ func _quarter(f: Dictionary, unit: String, value: String) -> void:
 	if f.state.foes.has(unit):
 		Regiment.edit_of(f.state, unit).received_laws = {"quarter": law}
 	else:
-		f.state.law_in_force["unit:" + unit] = LawsHeld.new({"quarter": law})
+		f.state.country.hold("unit:" + unit, LawsHeld.new({"quarter": law}))
 
 func _offer(f: Dictionary, unit: String, id: String) -> BattleOrders.Issued:
 	var b := Battle.of(f.state, unit)

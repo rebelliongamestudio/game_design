@@ -58,7 +58,7 @@ func test_a_new_reign_tells_what_lies_on_the_crowns_land() -> void:
 	await wait_process_frames(2)
 	var expected: Array = ["dearth", "wighamnian_revolters", "botfordan_avalanche"].map(func(id: String) -> String:
 		return Words.text(session.kernel.names,
-			Msg.make("hazard.news.began", {"hazard": session.kernel.state.hazards[id].label})))
+			Msg.make("hazard.news.began", {"hazard": session.kernel.state.country.hazards[id].label})))
 	var told: Array = root.news_ticker().items().filter(func(line: String) -> bool: return "不太平" in line)
 	assert_eq(told.size(), expected.size(), str(told))
 	for i in mini(told.size(), expected.size()):
@@ -68,7 +68,7 @@ func test_a_new_reign_tells_what_lies_on_the_crowns_land() -> void:
 
 func test_the_marshals_list_of_robbers_names_a_pack_hazard_in_chinese() -> void:
 	session.run(&"start_campaign", [42])
-	var flood: Array = session.kernel.state.hazards.values().filter(func(h: Hazard) -> bool: return h.kind == "Flood")
+	var flood: Array = session.kernel.state.country.hazards.values().filter(func(h: Hazard) -> bool: return h.kind == "Flood")
 	assert_false(flood.is_empty())
 	var line := Words.text(session.kernel.names,
 		Msg.make("letter.marshal.loss_robbed", {"lost": 3, "items": [flood[0].label]}))

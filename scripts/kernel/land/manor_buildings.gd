@@ -24,7 +24,7 @@ static func build(repo: DataRepository, state: GameState, cell_id: int, building
 	if MapManors.no_reason(reason) or has_building(state, cell_id, building_code):
 		return false
 	state.land.raise_building(cell_id, building_code)
-	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.BUILT, reason).between("", building_code))
+	state.country.log_manor(Change.Entry.of(state.tick, str(cell_id), ChangeLog.BUILT, reason).between("", building_code))
 	return true
 
 # ---- where a building may stand -----------------------------
@@ -167,7 +167,7 @@ static func start_work(repo: DataRepository, state: GameState, cell_id: int, bui
 		return false
 	var days := maxi(repo.manor_buildings[building_code].build_days, 0)
 	state.land.begin_work(ManorWork.new(cell_id, building_code, state.absolute_day(), days))
-	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.BEGUN, reason).between("", building_code).by(days, true))
+	state.country.log_manor(Change.Entry.of(state.tick, str(cell_id), ChangeLog.BEGUN, reason).between("", building_code).by(days, true))
 	return true
 
 ## A work in progress takes `days` longer. False for no such work or an empty reason. Logs it as DELAYED.
@@ -175,7 +175,7 @@ static func delay_work(state: GameState, cell_id: int, building_code: String, da
 	if not is_building(state, cell_id, building_code) or days <= 0 or MapManors.no_reason(reason):
 		return false
 	state.land.work_to_write(cell_id, building_code).days += days
-	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.DELAYED, reason)
+	state.country.log_manor(Change.Entry.of(state.tick, str(cell_id), ChangeLog.DELAYED, reason)
 		.between("", building_code).by(days, true))
 	return true
 
@@ -202,7 +202,7 @@ static func demolish(repo: DataRepository, state: GameState, cell_id: int, build
 		return -1.0
 	var refund := roundf(float(repo.manor_buildings[building_code].civil_cost)
 		* repo.bal("manor_demolish_refund"))
-	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.DEMOLISHED, reason)
+	state.country.log_manor(Change.Entry.of(state.tick, str(cell_id), ChangeLog.DEMOLISHED, reason)
 		.between("", building_code).by(refund, true))
 	return refund
 

@@ -903,7 +903,7 @@ func _ready() -> void:
 				DevelopmentSystem.move(repo, s, realm, axis, int(_score.get_slice("=", 1)) - DevelopmentSystem.score(s, realm, axis), Msg.make("test"))
 			if _learnt != "":
 				var rule := repo.learnings[_learnt]
-				s.learning.append(Learning.of(rule, s.absolute_day() + 1 - rule.days)))
+				s.country.learn(Learning.of(rule, s.absolute_day() + 1 - rule.days)))
 	# the news bar's lines, so a run shows what the player was told
 	session.news_published.connect(func(said: Dictionary) -> void:
 		print("news [%s]: %s" % [Words.text(null, Calendar.date_of_day(NewsDate.day(session.kernel.time.today()))) if session.kernel.state != null else "", Words.text(session.kernel.names, said)]))

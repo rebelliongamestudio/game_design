@@ -24,7 +24,7 @@ func _law(law: String, value: String) -> ActionRequest:
 
 
 func _tier(t: int) -> void:
-	s.development[realm]["tier_chivalry"] = t
+	s.country.development_to_write(realm).tier_chivalry = t
 
 
 func _word() -> Dictionary:

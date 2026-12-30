@@ -61,7 +61,7 @@ static func rush_work(repo: DataRepository, state: GameState, cell_id: int, buil
 	var work := state.land.work_to_write(cell_id, building_code)
 	work.done = work.progress_on(state.absolute_day()) \
 		+ cut * maxi(work_speed_permille(repo, state, state.land.province_of(cell_id)), 1)
-	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.RUSHED, reason)
+	state.country.log_manor(Change.Entry.of(state.tick, str(cell_id), ChangeLog.RUSHED, reason)
 		.between("", building_code).by(cut, true))
 	return cut
 

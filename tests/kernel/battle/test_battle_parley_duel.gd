@@ -283,9 +283,9 @@ func test_refusal_costs_legitimacy_and_bold_councillors() -> void:
 		var f := _battle()
 		_foe_calls(f)
 		var realm: String = f.repo.resolve_realm("player_realm")
-		if not f.state.development.has(realm):
-			f.state.development[realm] = {}
-		f.state.development[realm]["tier_chivalry"] = tier
+		if not f.state.country.development.has(realm):
+			f.state.country.develop(realm, DevelopmentScore.new())
+		f.state.country.development_to_write(realm).tier_chivalry = tier
 		var before := float(f.state.metrics.legitimacy)
 		var opinions := {}
 		for seat: String in f.state.council:

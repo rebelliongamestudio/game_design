@@ -262,7 +262,7 @@ func test_taking_the_decree_back_rules_the_quarrel_and_sends_a_new_decree_at_its
 func test_a_law_decreed_anew_is_no_longer_the_quarrels_to_take_back() -> void:
 	var debate := _quarrel_over_a_decree()
 	state.orders.cooldowns.clear()
-	state.law_cooldown.clear()
+	state.country.law_cooldown.clear()
 	_order("LAW_SET", {"law": "church_policy", "value": "endow"})
 	assert_eq(CouncilDebates.standing(state), debate)
 	assert_eq(CouncilDebates.offers(state, debate.since_day).size(), 3)
