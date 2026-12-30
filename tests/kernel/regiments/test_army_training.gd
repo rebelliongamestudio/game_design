@@ -156,9 +156,6 @@ func test_nobody_writes_the_figure() -> void:
 	assert_eq(Msg.key_of(WorldLedger.apply(data, s, FIELD, 5.0, "a wish", "test").refused), "world.refused.no_value")
 	assert_eq(ArmyTraining.quality(data, s), before)
 	assert_false(WorldLedger.prompt_catalog(data, s).contains(FIELD), "nor is it offered to the model")
-	var saved := s.to_dict()
-	saved["metrics"][ArmyTraining.FIGURE] = GameState.encode_values({"x": 50.0})["x"]
-	assert_false(GameState.from_dict(saved).metrics.has(ArmyTraining.FIGURE), "an older save's figure is dropped")
 
 
 func test_a_trigger_and_the_marshal_read_the_regiments() -> void:

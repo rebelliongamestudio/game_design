@@ -177,7 +177,7 @@ func save_into(saved: Dictionary) -> void:
 	saved.merge(GameState.encode_values(to_dict()), true)
 
 
-## Takes its fields out of the whole save. A key that an older save does not have leaves its field at rest.
+## Takes its fields out of the whole save.
 func load_from(saved: Dictionary) -> void:
 	var own := {}
 	for field in row_keys():

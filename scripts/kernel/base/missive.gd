@@ -217,17 +217,14 @@ func to_dict() -> Dictionary:
 	return row
 
 
-## An older save says `read` for `opened`, and gives an audit its month (`tick`), which its day tells.
 func read(row: Dictionary) -> void:
 	var plain := row.duplicate()
-	for key: String in ["subject", "facts", "actions", "read", "tick"]:
+	for key: String in ["subject", "facts", "actions"]:
 		plain.erase(key)
 	super(plain)
 	subject = MapTarget.from_dict(row["subject"])
 	facts = Fact.of_rows(row["facts"])
 	orders.assign(row.get("actions", []).map(OrderOffer.from_dict))
-	if row.has("read"):
-		opened = row["read"]
 
 
 func clone() -> Missive:

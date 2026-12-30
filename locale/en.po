@@ -1400,7 +1400,7 @@ msgstr "No saved realm found."
 
 #. why a reign cannot start, load or go on (CampaignMessages; I18N step 22a)
 msgid "campaign.outdated"
-msgstr "The army's organisation has changed since this realm was saved; begin a new reign."
+msgstr "This save was made by an earlier version of the game and cannot be read by this one. Please begin a new reign."
 
 msgid "campaign.personnel"
 msgstr "Cannot restore the army's personnel: {why}"

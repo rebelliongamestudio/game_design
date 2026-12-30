@@ -132,19 +132,6 @@ static func encode_values(value):
 		return "f" + float_to_hex(value)
 	return value
 
-## A save written before skims were kept per flow holds one whole number
-## per man: no one can say which flow it came from, so it is kept under
-## "unknown" — his, but no audit of a flow will find it.
-static func _migrate_skims(raw: Dictionary) -> Dictionary:
-	var out := {}
-	for gid in raw:
-		var v: Variant = raw[gid]
-		if v is Dictionary:
-			out[gid] = v
-		elif int(v) > 0:
-			out[gid] = {"unknown": int(v)}
-	return out
-
 static func factions_to_dict(from: Dictionary[String, Faction]) -> Dictionary:
 	var out := {}
 	for faction: String in from:
@@ -470,16 +457,10 @@ var day_resolution: DayResolution = null
 var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
-## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion. What
-## `from_dict` still converts of versions before 16 is for no save that loads, and goes.
+## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
 const SAVE_VERSION := 25
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
-## The flag by which the story said, before version 13, that somebody was held -> whom.
-const HELD_BY_FLAG := {"c0_cassian_held": "char_prophet_cassian", "chancellor_held": "char_chancellor",
-	"tomas_held": "char_duke_tomas", "aymer_held": "char_aymer"}
-## Provenance for explicit candidate validation, with no production activation.
-var loaded_save_version: int = SAVE_VERSION
 
 func to_dict() -> Dictionary:
 	var chars := {}
@@ -605,9 +586,9 @@ func to_dict() -> Dictionary:
 		saved["news_box"] = encode_values(news_box.to_dict())
 	return saved
 
-## The fields the save leaves out: caches, change keys and where a load came from.
+## The fields the save leaves out: caches and change keys.
 const UNSAVED: Array[String] = ["hazards_rev", "contact_refused", "military_index",
-	"cache", "commits", "loaded_save_version", "news_posts"]
+	"cache", "commits", "news_posts"]
 
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
@@ -718,11 +699,6 @@ func copy() -> GameState:
 			s.metrics[key] = 0.0
 	return s
 
-## Whether a saved outcome still has words: the king's own journeys were orders before version 15.
-static func __is_told(outcome: OrderOutcome) -> bool:
-	return not outcome.action_code in ["KING_MOVE", "KING_FOLLOW", "KING_SAFE_DEPARTURE"]
-
-
 static func from_dict(d: Dictionary) -> GameState:
 	# Pre-versioning saves carry no field and count as version 1. A newer
 	# save fails closed (null) rather than half-loading; push_warning (not
@@ -733,32 +709,20 @@ static func from_dict(d: Dictionary) -> GameState:
 			% [int(d.get("version", 1)), SAVE_VERSION])
 		return null
 	var s := GameState.new()
-	s.loaded_save_version = int(d.get("version", 1))
 	var under_way: Dictionary = decode_values(d.get("day_resolution", {}))
-	StateRecord.load_list_or_table(whole(d.get("prisoner_batches", {})), s.prisoner_batches)
+	StateRecord.load_list(whole(d.get("prisoner_batches", [])), s.prisoner_batches)
 	StateRecord.load_table(whole(d.get("prisoner_events", {})), s.prisoner_events)
-	StateRecord.load_list_or_table(whole(d.get("battle_records", {})), s.battle_records)
+	StateRecord.load_list(whole(d.get("battle_records", [])), s.battle_records)
 	StateRecord.load_table(whole(d.get("military_cohorts", {})), s.military_cohorts)
 	StateRecord.load_table(whole(d.get("military_rosters", {})), s.military_rosters)
 	StateRecord.load_table(whole(d.get("military_events", {})), s.military_events)
-	# An older save kept two screen notes in the unfinished day:
-	# its start (now the journal's "start") and the chosen speed (now
-	# resume_speed).
-	s.resume_speed = int(decode_values(d.get("resume_speed", under_way.get("ui_resume_speed", 0))))
-	under_way.erase("ui_resume_speed")
-	var old_start: Variant = under_way.get("ui_day_start", null)
-	under_way.erase("ui_day_start")
-	if old_start is Dictionary and under_way.get("journal", null) is Dictionary \
-			and not (under_way["journal"] as Dictionary).has("start"):
-		under_way["journal"]["start"] = old_start
+	s.resume_speed = int(decode_values(d.get("resume_speed", 0)))
 	s.day_resolution = DayResolution.of_saved(under_way)
 	s.map_id = String(d.get("map_id", ""))
 	s.tick = int(decode_values(d["tick"]))
 	s.day = clampi(int(decode_values(d.get("day", 1))), 1, Calendar.DAYS_PER_TICK)
 	s.rng = Rng.from_dict(d["rng"])
 	s.metrics = decode_values(d["metrics"])
-	s.metrics.erase("road_income_bonus")   # a figure of older saves that nothing read (province_road)
-	s.metrics.erase("army_quality")   # older saves kept it; it is read from the regiments (ArmyTraining)
 	# A save written before a metric existed carries no key for it.
 	# The template fills it in,
 	# so no reader (the top bar's strip, the tick's settlement) has to guard.
@@ -769,21 +733,16 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_table(decode_values(d.get("purse_month", {})), s.purse_month)
 	for id in d["characters"]:
 		s.characters[id] = Character.from_dict(d["characters"][id])
-		if s.loaded_save_version < 9:
-			(s.characters[id] as Character).wrap_old_reasons()
 	s.council = d["council"].duplicate()
 	StateRecord.load_list(decode_values(d.get("relationships", [])), s.relationships)
 	StateRecord.load_table(decode_values(d.get("knowledge", {})), s.knowledge)
 	StateRecord.load_table(decode_values(d.get("source_trust", {})), s.source_trust)
 	StateRecord.load_list(decode_values(d.get("claims", [])), s.claims)
 	AgentMemory.load_all(decode_values(d.get("agent_memory", {})), s.agent_memory)
-	var chosen: Dictionary = d.get("player_setup", d)   # together under this key before version 14
-	s.family_name = String(chosen.get("family_name", ""))
-	s.house_was = String(chosen.get("house_was", ""))
-	# Before version 15 the king had a place on the map, and his row held what he had heard of his battles.
-	var heard: Dictionary = d if s.loaded_save_version >= 15 else decode_values(d.get("king_state", {}))
-	StateRecord.load_list(decode_values(heard.get("battle_reports", [])), s.battle_reports)
-	BattleNews.Untold.load_all(decode_values(heard.get("battle_untold", {})), s.battle_untold)
+	s.family_name = String(d.get("family_name", ""))
+	s.house_was = String(d.get("house_was", ""))
+	StateRecord.load_list(decode_values(d.get("battle_reports", [])), s.battle_reports)
+	BattleNews.Untold.load_all(decode_values(d.get("battle_untold", {})), s.battle_untold)
 	s.current_location = String(d.get("current_location", Location.DEFAULT))
 	StateRecord.load_list(decode_values(d["promises"]), s.promises)
 	s.event_state.read(decode_values(d.get("event_state", {})))
@@ -805,19 +764,14 @@ static func from_dict(d: Dictionary) -> GameState:
 	if not closed.is_empty():
 		s.month_report = TickReport.new()
 		s.month_report.read(closed)
-		s.month_report.outcomes = s.month_report.outcomes.filter(__is_told)
 	s.heard_ids.assign(d.get("heard_ids", []))
 	s.heard_all = bool(d.get("heard_all", false))
 	# Saves written before territory could move carry neither key; an empty
 	# override dict is exactly "everything still belongs to the pack".
-	ChangeLog.read(decode_values(d.get("territory_log", [])), s.territory_log)
-	if s.loaded_save_version < 10:
-		ChangeLog.keep_sentences(s.territory_log)
+	StateRecord.load_list(decode_values(d.get("territory_log", [])), s.territory_log)
 	# Saves from before the ledger carry neither key: nothing has moved.
 	s.world = decode_values(d.get("world", {}))
-	ChangeLog.read(decode_values(d.get("world_log", [])), s.world_log)
-	if s.loaded_save_version < 11:
-		ChangeLog.keep_sentences(s.world_log)
+	StateRecord.load_list(decode_values(d.get("world_log", [])), s.world_log)
 	# Saves from before the manor system carry none of these: nothing moved.
 	s.manor_owner = d.get("manor_owner", {}).duplicate()
 	s.manor_buildings = d.get("manor_buildings", {}).duplicate(true)
@@ -830,13 +784,9 @@ static func from_dict(d: Dictionary) -> GameState:
 	# Saves from before governors could be reassigned or skim carry none of
 	# these: every flow runs at its seat holder, honestly, with no record.
 	s.governors = d.get("governors", {}).duplicate(true)
-	s.skims.assign(_migrate_skims(decode_values(d.get("skims", {}))))
+	s.skims.assign(decode_values(d.get("skims", {})))
 	CaughtSkim.load_saved(decode_values(d.get("caught", {})), s.caught)
 	s.records = decode_values(d.get("records", {}))
-	if s.loaded_save_version < 12:
-		for who: Variant in s.records:
-			s.records[who] = (s.records[who] as Array).map(
-				func(line: Variant) -> Variant: return Msg.legacy(String(line)) if line is String else line)
 	ManorWork.load_saved(decode_values(d.get("manor_works", {})), s.manor_works)
 	# Saves from before buildings ate carry none: nothing stands idle.
 	s.idle_buildings = d.get("idle_buildings", {}).duplicate(true)
@@ -844,9 +794,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.closed_routes = (d.get("closed_routes", []) as Array).duplicate()
 	# Saves from before the factor's price moved carry none: his barns are empty.
 	s.factor_stock.assign(decode_values(d.get("factor_stock", {})))
-	ChangeLog.read(decode_values(d.get("manor_log", [])), s.manor_log)
-	if s.loaded_save_version < 10:
-		ChangeLog.keep_sentences(s.manor_log)
+	StateRecord.load_list(decode_values(d.get("manor_log", [])), s.manor_log)
 	# Saves from before the house purses carry none: HouseContract.ensure seeds them on load.
 	StateRecord.load_table(decode_values(d.get("houses", {})), s.houses)
 	# Saves from before the foreign standing carry none: ForeignCourts.ensure seeds them on load.
@@ -873,15 +821,15 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.siege_next_id = int(d.get("siege_next_id", 0))
 	StateRecord.load_table(decode_values(d.get("occupations", {})), s.occupations)
 	# Saves from before the crown could wall a town carry none: every town has the pack's works.
-	StateRecord.load_list_or_table(decode_values(d.get("town_walls", {})), s.town_walls, "town")
+	StateRecord.load_list(decode_values(d.get("town_walls", [])), s.town_walls)
 	StateRecord.load_list(decode_values(d.get("wall_damage", [])), s.wall_damage)
 	# Nor a choice of what to learn: the king has chosen nothing yet.
-	StateRecord.load_list_or_table(decode_values(d.get("learning", {})), s.learning, "chosen_at")
+	StateRecord.load_list(decode_values(d.get("learning", [])), s.learning)
 	StateRecord.load_list(decode_values(d.get("battles", [])), s.battles)
 	s.battle_aliases = whole(d.get("battle_aliases", {}))   # older saves: none merged
-	StateRecord.load_list_or_table(whole(d.get("battle_orders", {})), s.battle_orders)
+	StateRecord.load_list(whole(d.get("battle_orders", [])), s.battle_orders)
 	StateRecord.load_table(whole(d.get("unit_tasks", {})), s.unit_tasks)
-	StateRecord.load_list_or_table(decode_values(d.get("battle_events", {})), s.battle_events)
+	StateRecord.load_list(decode_values(d.get("battle_events", [])), s.battle_events)
 	# Saves from before defeat carry no losses.
 	StateRecord.load_list(decode_values(d.get("town_losses", [])), s.town_losses)
 	StateRecord.load_list(decode_values(d.get("town_takes", [])), s.town_takes)
@@ -911,9 +859,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	# the metrics (LawSystem.ensure).
 	StateRecord.load_table(decode_values(d.get("law_decree", {})), s.law_decree)
 	s.development = decode_values(d.get("development", {}))
-	ChangeLog.read(decode_values(d.get("development_log", [])), s.development_log)
-	if s.loaded_save_version < 12:
-		ChangeLog.keep_sentences(s.development_log)
+	StateRecord.load_list(decode_values(d.get("development_log", [])), s.development_log)
 	StateRecord.load_table(decode_values(d.get("law_in_force", {})), s.law_in_force)
 	s.law_cooldown = decode_values(d.get("law_cooldown", {}))
 	s.council_phase_kept = String(d.get("council_phase_kept", ""))
@@ -921,24 +867,9 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.men_marks.assign(decode_values(d.get("men_marks", {})))
 	for subject in s.subjects():
 		subject.load_from(d)
-	if s.loaded_save_version < 13:
-		s.__mark_the_held()
 	return s
 
 
-## An older save's flags of who is held, as marks on the people (HELD_BY_FLAG). The preacher was
-## in a cell without having left the court; the others' own beats said so.
-func __mark_the_held() -> void:
-	for flag: String in HELD_BY_FLAG:
-		if not flag in event_state.flags:
-			continue
-		EventState.edit_of(self).drop_flag(flag)
-		var who: Character = characters.get(HELD_BY_FLAG[flag])
-		if who == null:
-			continue
-		who.hold(true)
-		if flag == "c0_cassian_held" and not Character.LEFT_COURT in who.flags:
-			who.flags.append(Character.LEFT_COURT)
 
 
 ## Every metric a campaign starts with, in one place: new_campaign seeds a

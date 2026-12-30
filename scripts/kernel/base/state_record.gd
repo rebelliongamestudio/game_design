@@ -329,15 +329,6 @@ static func load_list(saved: Array, list: Array) -> void:
 		list.append(__loaded((of.new() as StateRecord)._as_saved(d), d))
 
 
-## The same from the table a save before version 14 has in the list's place: each row under its id, which
-## goes into `id_field` where the row did not carry it itself.
-static func load_list_or_table(saved: Variant, list: Array, id_field := "") -> void:
-	if saved is Dictionary:
-		saved = (saved as Dictionary).keys().map(func(id: String) -> Dictionary:
-			return saved[id] if id_field == "" else (saved[id] as Dictionary).merged({id_field: id}))
-	load_list(saved, list)
-
-
 ## Points as the save has them: [[x, y], …] whole numbers.
 static func to_pairs(points: Array) -> Array:
 	var out: Array = []

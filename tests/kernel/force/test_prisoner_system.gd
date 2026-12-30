@@ -288,29 +288,3 @@ func test_unpinned_named_people_use_stable_ids_and_remaining_slots() -> void:
 		assert_eq(batch.holder_code, "u_a" if "alpha" in batch.named_ids else "u_b")
 		assert_eq(batch.nobles, 1)
 		assert_eq(batch.initial_count, 1)
-
-
-## A batch and an event as an older save has them say the same when they are read.
-func test_an_older_saves_custody_is_read() -> void:
-	var f := _fixture()
-	var s: GameState = f.state
-	var request := _request()
-	request.receivers = {"u_a": 1}
-	assert_true(Prisoners.capture(f.repo, s, request).is_ok())
-	var batch := s.prisoner_batches[0]
-	var row := batch.to_dict()
-	row.merge({"round": 2, "civilian": true, "disposition": "released", "holder_code": ""}, true)
-	for key: String in ["captor_code", "initial_count", "released_count"]:
-		row.erase(key)
-	var defeat := {"kind": "holder_defeated", "holder": "u_a", "controllers": ["other"]}
-	var saved := s.to_dict()
-	saved["prisoner_batches"] = {batch.id: row}
-	saved["prisoner_events"] = {
-		"capture_one": {"request": request.request().merged({"round": 2}), "result": {"status": "applied", "batch_ids": [batch.id], "personnel": 10}},
-		"defeat": {"request": defeat.merged({"after": []}), "result": {"status": "applied", "released": 4, "transferred": 6, "batch_ids": [batch.id]}}}
-	var restored := SuiteData.load_save(f.repo, JSON.parse_string(JSON.stringify(saved)))
-	var read := PrisonerBatch.find(restored, batch.id)
-	assert_eq([read.captor_code, read.initial_count, read.released_count, read.extra], ["u_a", 10, 10, {}])
-	assert_eq(Prisoners.capture(f.repo, restored, request).men, 10, "the same capture again")
-	assert_true(CustodyEvent.repeated(restored, "defeat", defeat).is_ok())
-	assert_eq([Prisoners.given_up(restored, "u_a").count, Prisoners.given_up(restored, "u_a").to], [10, "other"])

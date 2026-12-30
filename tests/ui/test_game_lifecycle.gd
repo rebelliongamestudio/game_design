@@ -62,8 +62,7 @@ func test_a_restart_leaves_no_reign_and_a_clean_kernel() -> void:
 	_assert_clean("restart")
 
 
-## The chosen speed rides the save as GameState.resume_speed; an older save's
-## screen note of it inside the unfinished day is read once and dropped.
+## The chosen speed rides the save as GameState.resume_speed.
 func test_the_chosen_speed_rides_the_save() -> void:
 	var path := "user://lifecycle_speed_test.json"
 	assert_eq(session.run(&"start_campaign", [7]), Kernel.Result.OK)
@@ -74,15 +73,6 @@ func test_the_chosen_speed_rides_the_save() -> void:
 	assert_eq(session.run(&"load_campaign", [path]), Kernel.Result.OK)
 	assert_eq(session.clock.resume_speed, 4)
 	assert_eq(session.clock.speed, 0, "a load opens stopped")
-	var old := session.kernel.state.to_dict()
-	old.erase("resume_speed")
-	old["day_resolution"] = DayResolution.begin(3, false).to_dict().merged({"ui_resume_speed": 2,
-		"ui_day_start": {"day": 3}, "journal": {}}, true)
-	var migrated := GameState.from_dict(old)
-	assert_eq(migrated.resume_speed, 2)
-	assert_does_not_have(migrated.day_resolution.to_dict(), "ui_resume_speed")
-	assert_does_not_have(migrated.day_resolution.to_dict(), "ui_day_start")
-	assert_eq(migrated.day_resolution.journal.start.day, 3)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 

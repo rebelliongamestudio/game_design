@@ -1356,7 +1356,7 @@ msgid "campaign.no_save"
 msgstr "没有找到存档。"
 
 msgid "campaign.outdated"
-msgstr "自该王国保存以来，军队编制规则已经改变；请开始新的统治。"
+msgstr "这份存档来自更早的版本，现在的版本读不了。请开始新的统治。"
 
 msgid "campaign.personnel"
 msgstr "无法恢复军队人员：{why}"
