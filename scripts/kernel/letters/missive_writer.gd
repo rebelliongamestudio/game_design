@@ -52,9 +52,9 @@ static func supply_dispatch(repo: DataRepository, state: GameState, events: Arra
 				else:   # the line itself is gone since the morning: only that it was cut can be told
 					var cut: RegimentNews.Cut = e
 					words["kingdom"] = cut.by
-					if cut.at != null:
-						words["place"] = MapManors.place_label(repo, state, cut.at)
-					text = Msg.make("letter.supply.cut_near" if cut.at != null else "letter.supply.cut", words)
+					if cut.at() != Vector2i.ZERO:
+						words["place"] = MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, cut.at()))
+					text = Msg.make("letter.supply.cut_near" if cut.at() != Vector2i.ZERO else "letter.supply.cut", words)
 			RegimentNews.TOWN_LOW:
 				words["days"] = (e as RegimentNews.Lasts).days
 				words["fed"] = _fed_from(e.town)

@@ -114,8 +114,13 @@ class Cut:
 	extends Supply
 	var by := ""   ## his realm, or his host
 	@export_group(UNLESS_AT_REST)
-	var at: Variant = null   ## where, in the map's own measure
-	var host := ""           ## the besieger's, where a siege cuts it
+	## Where, in whole metres.
+	var place_x_m := 0
+	var place_y_m := 0
+	var host := ""   ## the besieger's, where a siege cuts it
+
+	func at() -> Vector2i:
+		return Vector2i(place_x_m, place_y_m)
 
 
 ## An order to draw on `town` came too late: it goes on drawing on `from`.
