@@ -9,7 +9,7 @@ const SourceCode := preload("res://tests/source_code.gd")
 ## The scripts that go over the pack's kingdoms themselves, and why each may.
 const OVER_ALL: Dictionary[String, String] = {
 	"res://scripts/kernel/land/map_pack_loader.gd": "adds the realms without land behind the others",
-	"res://scripts/kernel/land/map_ownership.gd": "says which are in play",
+	"res://scripts/kernel/force/army_system.gd": "says which are in play",
 	"res://scripts/kernel/land/land_map.gd": "numbers them all, with land or without",
 	"res://scripts/kernel/force/foreign_courts.gd": "leaves the rebels out by their slot: they are no court even with land",
 	"res://scripts/kernel/letters/battle_presentation.gd": "a name for any party of a prisoners' agreement, looked up by its code",
