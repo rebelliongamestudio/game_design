@@ -498,28 +498,12 @@ var day_resolution: DayResolution = null
 ## load; the kernel never reads it.
 var resume_speed := 0
 
-## Bump when the save shape changes incompatibly; from_dict refuses saves
-## newer than it knows (write the matching migration when bumping).
-## 8: a mobilization's receipt in military_events keeps its request's digest,
-## not the request; PersonnelReceipt.read takes the older ones.
-## 9: an opinion or attribute log entry's reason is a message;
-## from_dict wraps an older save's sentences as Msg.legacy (Character.wrap_old_reasons).
-## 10: a territory_log or manor_log entry's reason is a message;
-## from_dict wraps an older save's as Msg.legacy (ChangeLog.keep_sentences).
-## 11: a world_log entry's reason is a message; from_dict wraps
-## an older save's as Msg.legacy (ChangeLog.keep_sentences).
-## 12: an army_group_log or development_log entry's reason, and a records line,
-## is a message; from_dict wraps an older save's as Msg.legacy.
-## 13: whom the crown holds is a mark on the person (Character.HELD); from_dict sets
-## it from the story's four flags of an older save (HELD_BY_FLAG).
-## 14: battle_events, battle_orders, battle_records, recruitment_projects, army_tasks, army_groups,
-## prisoner_batches, prisoner_proposals, learning and town_walls are lists, and
-## player_setup's two texts fields; from_dict takes an older save's tables (StateRecord.load_list_or_table).
-## 15: `king_state` is gone; its battle_reports and battle_untold are the state's own fields.
-const SAVE_VERSION := 15
-## The oldest save this build loads: a save from before the split names
-## regiments that no longer exist.
-const MIN_SAVE_VERSION := 6
+## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
+## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion. What
+## `from_dict` still converts of versions before 16 is for no save that loads, and goes.
+const SAVE_VERSION := 16
+## The oldest save this build loads.
+const MIN_SAVE_VERSION := SAVE_VERSION
 ## The flag by which the story said, before version 13, that somebody was held -> whom.
 const HELD_BY_FLAG := {"c0_cassian_held": "char_prophet_cassian", "chancellor_held": "char_chancellor",
 	"tomas_held": "char_duke_tomas", "aymer_held": "char_aymer"}

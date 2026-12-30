@@ -484,9 +484,9 @@ A screen saves and loads with the commands of section 2.2. Under them, for the k
 | `SaveLoad.save_game(state, path)` | one JSON file; every table in the order its keys were added, and read back in it |
 | `SaveLoad.load_game(path)` | a `GameState` or `null`; `SaveLoad.last_error` is `"missing"`, `"corrupt"`, `"outdated"` or `"newer"`, `""` after a good load |
 | `SaveLoad.state_hash(state)` | SHA-256 of the save with its keys sorted: the determinism check |
-| `GameState.to_dict()` / `GameState.from_dict(d)` | the save format; `from_dict` returns `null` for a save newer than `SAVE_VERSION` |
+| `GameState.to_dict()` / `GameState.from_dict(d)` | the save format; a save of another `SAVE_VERSION` is refused by `load_game` (`KERNEL_INTERNALS.md` §3.2) |
 
-`SAVE_VERSION` and `MIN_SAVE_VERSION` stand in `game_state.gd`. Floats are written as `"f"` + 16 hex
+`SAVE_VERSION` stands in `game_state.gd`. Floats are written as `"f"` + 16 hex
 digits (the float64 bits), so a value reads back bit-exact. In memory the state may use
 any structure, as long as `to_dict` / `from_dict` round-trip bit-exact (invariant 7).
 
