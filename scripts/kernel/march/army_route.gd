@@ -193,7 +193,7 @@ static func set_march_m(repo: DataRepository, state: GameState, code: String, de
 	entry.dest_x_m = dest.x
 	entry.dest_y_m = dest.y
 	entry.order = ArmySystem.ORDER_MARCH
-	CampSystem.request_departure(state, code)
+	CampSystem.request_departure(repo, state, code)
 	entry = Regiment.edit_of(state, code)
 	entry.march.departure = null   # an older march waits no longer
 	if CampSystem.is_packing(entry):

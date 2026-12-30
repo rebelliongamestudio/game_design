@@ -254,7 +254,7 @@ func test_withdrawal_walks_real_route_through_camp_gate_before_leaving() -> void
 		"build_progress": 1000, "last_updated_day": state.absolute_day(), "site": {"x_m": origin.x, "y_m": origin.y}}}).camp_state
 	entry.order = ArmySystem.ORDER_MARCH
 	ArmyRoute.aim_entry(repo, entry, origin - Vector2i(100000, 0))
-	CampSystem.request_departure(state, code)
+	CampSystem.request_departure(repo, state, code)
 	battle.def.order = Battle.Order.new("retreat")
 	var id := battle.id
 	BattleDay.settle_day(repo, state)

@@ -287,6 +287,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 		HostMind.set_mode(state, h, HostMind.MODE_HOLD, "took " + label, events)
 		Siege.drop(state, h)
 	if attacker == player and state.sieges.has(id):
+		CampSystem.siege_over(repo, state, state.sieges[id].units)
 		state.sieges.erase(id)
 	if defender == player:
 		# what the fall costs the crown, once the manors have moved
@@ -718,8 +719,9 @@ static func lifted(repo: DataRepository, state: GameState, h: String, why: Strin
 
 ## The crown's siege `id` ends without the town (lost to it, its units gone):
 ## the record closes, told once as siege_ours_lifted {why}.
-static func _crown_lifted(_repo: DataRepository, state: GameState, id: String, why: String, events: Array[WarNews]) -> void:
+static func _crown_lifted(repo: DataRepository, state: GameState, id: String, why: String, events: Array[WarNews]) -> void:
 	var town: String = state.sieges[id].town
+	CampSystem.siege_over(repo, state, state.sieges[id].units)
 	state.sieges.erase(id)
 	events.append(__ended(OURS + "lifted", "", town, state.absolute_day(), why))
 
