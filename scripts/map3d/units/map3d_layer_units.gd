@@ -209,7 +209,7 @@ func __follow_state() -> void:
 	if now[0] == null:
 		refresh()  # between two reigns nobody is drawn
 		return
-	if now == __followed and not __cut_due:
+	if now == __followed and (not __cut_due or __recut.pending):
 		return
 	__followed = now
 	__recut.what_for = FrameWork.For.DAY if shown else FrameWork.For.AHEAD
@@ -236,10 +236,18 @@ func __can_follow() -> bool:
 	return true
 
 
-## Who is drawn is cut, the battles' blocks with it; the others follow (__follow_step).
+## The new pieces are made, one a step; then who is drawn is cut, the battles' blocks with it, so that all of a
+## battle change in one frame; the others follow (__follow_step). A day that has begun to settle meanwhile is not
+## cut half done: `step` begins anew after it, and the pieces made wait.
 func __recut_step() -> bool:
 	if not __can_follow():
 		return true
+	if game.settling():
+		__followed = []
+		return true
+	__hand_look()
+	if not _build.ready_next(ctx, game):
+		return false
 	__cut()
 	__owe_days()
 	if shown:
@@ -296,13 +304,17 @@ func refresh() -> void:
 
 ## The pieces to draw cut anew when the state they read moved; true when it did.
 func __cut() -> bool:
-	# the layer's look (its exports, edited on the node) for the pieces it builds
+	__hand_look()
+	__cut_due = false
+	return _build.recut(ctx, game)
+
+
+## The layer's look (its exports, edited on the node) for the pieces it builds.
+func __hand_look() -> void:
 	_build.formation_gap = formation_gap
 	_build.ghost_alpha = ghost_alpha
 	_build.realm_flags = realm_flags
 	_build.national_standard = national_standard
-	__cut_due = false
-	return _build.recut(ctx, game)
 
 
 ## A freed piece: its held halt, its fan, its box and where it stood are forgotten.

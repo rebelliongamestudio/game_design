@@ -289,11 +289,16 @@ func test_the_ground_s_grid_misses_no_obstacle() -> void:
 		return PackedVector2Array([at, at + Vector2(side, 0), at + Vector2(side, side), at + Vector2(0, side)])
 	for i in 60:
 		obstacles.append(square.call(chance.randf_range(2.0, 150.0)))
+		if i % 2 == 1:   # a slanted one with a hollow side, whose box's middle may lie outside it
+			var o: PackedVector2Array = obstacles[-1]
+			var side := o[2] - o[0]
+			obstacles[-1] = PackedVector2Array([o[0], o[0] + side * Vector2(1.0, 0.2), o[0] + side * Vector2(0.25, 0.3), o[0] + side * Vector2(0.1, 1.0)])
 		ground.keep_off(obstacles[-1])
 	var blocked := 0
 	for i in 300:
 		var spot: PackedVector2Array = square.call(30.0)
 		var hit := obstacles.any(func(o: PackedVector2Array) -> bool: return not Geometry2D.intersect_polygons(spot, o).is_empty())
 		assert_eq(ground.clear(spot), not hit, str(spot))
+		assert_eq(ground.clear_square((spot[0] + spot[2]) * 0.5, 15.0), not hit, str(spot))
 		blocked += int(hit)
 	assert_between(blocked, 30, 270, "the squares try both answers")
