@@ -1,5 +1,5 @@
 shader_type spatial;
-// A soldiers' camp (Map3DCamp). It is one mesh laid on whatever land it stands on: UV2 names, for each point, the
+// A soldiers' camp (Map3DCamp), or a siege engine (Map3DSiegeEngine). It is one mesh laid on whatever land it stands on: UV2 names, for each point, the
 // spot of the camp's ground whose height lifts it, so a stake and a tent stand plumb on the ground under them and a
 // tower, all of it lifted by its middle, stays level. `ground` holds those heights, in the model's own metres.
 render_mode cull_back;
