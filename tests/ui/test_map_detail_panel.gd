@@ -66,6 +66,19 @@ func test_a_town_gets_a_card() -> void:
 	assert_true(p.ask_button().visible)
 	assert_eq(p.rows().get_child_count(), 0, "no plain lines on a card")
 
+## The ground of the map window is made on a thread as the panel is; a card opened at once has it all the same, whole.
+func test_a_card_opened_at_once_has_its_window_onto_the_map() -> void:
+	session.run(&"start_campaign", [42])
+	TerrainPaint.invalidate()
+	LookTables.numbers["frame_share_ms"] = 6.0
+	var p := _panel()
+	var place: String = session.kernel.state.land.provinces_of(session.kernel.data.resolve_realm("player_realm"))[0]
+	p.show_target(MapTarget.province(place))
+	LookTables.numbers["frame_share_ms"] = 0.0
+	assert_true(p.preview().visible)
+	assert_same(p.preview().mesh, TerrainPaint.shared_mesh(session.kernel.data))
+
+
 func test_own_province_gets_a_card_and_foreign_land_the_basics() -> void:
 	session.run(&"start_campaign", [42])
 	var p := _panel()
