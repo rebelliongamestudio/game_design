@@ -24,7 +24,10 @@ class Reply extends RefCounted:
 ## enemy_house (on the house's own provinces), owed (the crown owes its men pay) and
 ## faction (what the faction it stands in asks of it).
 static func score(repo: DataRepository, state: GameState, family: String, memory_delta := 0) -> Dictionary[String, int]:
-	var foes := HouseMen.foe_provinces(repo, state)
+	return __score(repo, state, family, memory_delta, HouseMen.foe_provinces(repo, state))
+
+
+static func __score(repo: DataRepository, state: GameState, family: String, memory_delta: int, foes: Array) -> Dictionary[String, int]:
 	var held := HouseContract.provinces_of(repo, state, family)
 	var owed := false
 	for code: String in state.regiments:
@@ -57,11 +60,28 @@ static func total_of(parts: Dictionary[String, int]) -> int:
 ## of the field pay of its free days, floored once, at most what its purse holds
 ## beyond the pay of those it sends. `memory_delta` and `purse_delta` give
 ## the answer it would make with that much more memory and gold.
-@warning_ignore("integer_division")  # whole regiments and whole gold, floored once
 static func answer(repo: DataRepository, state: GameState, family: String, wanted: Array,
 		memory_delta := 0, purse_delta := 0) -> Reply:
+	return __answer(repo, state, family, wanted, memory_delta, purse_delta, HouseMen.foe_provinces(repo, state))
+
+
+## What each of `families` answers a summons for the default, by house. Finding the enemy on the realm's land
+## asks every foe, so it is done once for them all.
+static func answers(repo: DataRepository, state: GameState, families: Array) -> Dictionary[String, Reply]:
+	var out: Dictionary[String, Reply] = {}
+	if families.is_empty():
+		return out
+	var foes := HouseMen.foe_provinces(repo, state)
+	for family: String in families:
+		out[family] = __answer(repo, state, family, [], 0, 0, foes)
+	return out
+
+
+@warning_ignore("integer_division")  # whole regiments and whole gold, floored once
+static func __answer(repo: DataRepository, state: GameState, family: String, wanted: Array,
+		memory_delta: int, purse_delta: int, foes: Array) -> Reply:
 	var out := Reply.new()
-	out.score = score(repo, state, family, memory_delta)
+	out.score = __score(repo, state, family, memory_delta, foes)
 	var total := total_of(out.score)
 	var rows := repo.summons_answers
 	var at := rows.size() - 1
