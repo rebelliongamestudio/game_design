@@ -8,7 +8,7 @@ const __SURRENDER := "surrender"
 
 
 func answered_before() -> OrderOutcome:
-	var order := BattleOrder.find(state, String(params.get("request_id", "")))
+	var order := BattleOrder.find(state, str(params.get("request_id", "")))
 	if order == null:
 		return null
 	if request.target != "" or order.request.params != params:
@@ -18,13 +18,13 @@ func answered_before() -> OrderOutcome:
 
 ## A king with an empty treasury can still give his men up.
 func is_free() -> bool:
-	return params.get("kind", "") == __SURRENDER
+	return str(params.get("kind", "")) == __SURRENDER
 
 
 func refusal(_fee: float) -> Dictionary:
 	if request.target != "":
 		return Msg.make("order.refused.warrant_has_no_target")
-	var code := String(params.get("regiment", ""))
+	var code := str(params.get("regiment", ""))
 	var reg := Units.row(data, code, state)
 	if reg == null or not state.regiments.has(code) or Units.is_foe(state, code) \
 			or ArmySystem.realm_of(data, code, state) != data.resolve_realm("player_realm"):
@@ -68,6 +68,6 @@ func file(outcome: OrderOutcome) -> OrderOutcome:
 ## The warrant an order's `named` params ask for, whether it may be given or not.
 static func warrant_of(live: GameState, named: Dictionary) -> BattleOrder.Request:
 	var id := int(named.get("battle_id", -1))
-	return BattleOrder.Request.new(String(named.get("request_id", "")), id,
-		Battle.side_of(Battle.by_id(live, id), String(named.get("regiment", ""))), String(named.get("kind", "")),
+	return BattleOrder.Request.new(str(named.get("request_id", "")), id,
+		Battle.side_of(Battle.by_id(live, id), str(named.get("regiment", ""))), str(named.get("kind", "")),
 		live.absolute_day(), named)

@@ -361,8 +361,10 @@ func test_a_king_with_an_empty_treasury_may_surrender_for_nothing() -> void:
 	assert_false(CrownOrders.of(f.repo, f.state, order).is_free())
 
 
-## A model may name a task by a number: the order is refused in words, before anything is asked of the battle.
-func test_a_task_named_by_a_number_is_refused() -> void:
+## A model may name a task or a warrant by a number: the order is refused in words.
+func test_a_task_or_a_warrant_named_by_a_number_is_refused() -> void:
 	var f := _fixture()
+	var warrant := ActionRequest.make("BATTLE_ORDER", {"regiment": f.code, "battle_id": 993, "request_id": "odd", "kind": 3})
+	assert_eq(Msg.key_of(ActionSystem.new(f.repo).validate(warrant, f.state)), "order.refused.warrant_unknown_kind")
 	var order := ActionRequest.make("BATTLE_TASK", {"regiment": f.code, "battle_id": 993, "request_id": "odd", "task": 3})
 	assert_eq(ActionSystem.new(f.repo).validate(order, f.state), Msg.make("order.refused.unit_task_field_not_text", {"field": "task"}))
