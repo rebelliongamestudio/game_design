@@ -912,7 +912,8 @@ static func day_step(repo: DataRepository, state: GameState, today := SupplyToda
 				ln.cut_by = String(cut["by"])
 				var news: RegimentNews.Cut = RegimentNews.of_supply(RegimentNews.CUT, code, town)
 				news.by = String(cut["by"])
-				news.at = cut["at"]
+				news.place_x_m = at.x
+				news.place_y_m = at.y
 				news.host = String(cut.get("host", ""))
 				events.append(news)
 			ln.state = CUT
