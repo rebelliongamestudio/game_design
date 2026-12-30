@@ -173,7 +173,9 @@ itself, and what follows is not for them.
   (section 4), where the class saves, reads, copies and fingerprints it, around `super`.
 - **Everybody reads its fields, and only its own methods write them.** A record goes into a field, and is taken to be
   written, by the base's functions alone (listed at the top of `subject_data.gd`), which note it: a copy marks as shared what was
-  written since the last one, and does not go through the rest. A method that writes otherwise calls `touch()` first. It
+  written since the last one, and does not go through the rest. A method that hands out a record to write is called
+  `…_to_write`: the record's own change key has moved already, and where there is none it gives null and writes nothing.
+  A method that writes otherwise calls `touch()` first. It
   changes this subject's fields and nothing else, and is handed what it needs to know of others.
   Two guards hold this and make up for each other: a scan of the source (`tests/kernel/test_subject_data.gd`), and the
   kernel's write seal, which reports a subject whose data a step changed while its `revision` stood still. The scan

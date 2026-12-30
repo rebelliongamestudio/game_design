@@ -1,8 +1,8 @@
 class_name OrdersLapsed
 extends News
 ## Nothing the king told a regiment to do holds any longer, whoever it serves from now on: it is sent home or to its
-## quarters, its company's contract is over, or it is about to go over to rebels. Whoever posts this tells it
-## afterwards what it does next.
+## quarters, its company's contract is over, or it is about to go over to rebels. Posted before the
+## regiment is told what it does next (NewsBus): a march set down earlier would end with the rest.
 
 var code := ""
 ## Why, a message.

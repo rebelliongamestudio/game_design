@@ -277,7 +277,6 @@ static func __index(id: int) -> int:
 ## The place `id` to be written: its own from now on, no longer the map's.
 func __write(id: int) -> Place:
 	var place := _edit_at(__list(id), __index(id)) as Place
-	place.touch()
 	changed[id] = true
 	return place
 
