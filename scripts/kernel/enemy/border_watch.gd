@@ -6,13 +6,13 @@ extends RefCounted
 ## memory that a wave has been told of (MissiveLog keeps it apart), so nothing else is saved.
 
 ## Each wave by the name its letter's fact carries: the roles of its hosts (EnemyAi).
-const WAVES: Dictionary[String, String] = {"foray": RaidHost.ROLE_RAIDER, "invasion": RaidHost.INVASION}
+const __WAVES: Dictionary[String, String] = {"foray": RaidHost.ROLE_RAIDER, "invasion": RaidHost.INVASION}
 
 
 ## Once a day, after the hosts have moved and before the battles, so that the king hears of an enemy
 ## before his men fight him.
 static func day(repo: DataRepository, state: GameState) -> void:
-	var waiting := WAVES.keys().filter(func(wave: String) -> bool: return not __told(state, wave))
+	var waiting := __WAVES.keys().filter(func(wave: String) -> bool: return not __told(state, wave))
 	if waiting.is_empty() or state.foes.is_empty():
 		return
 	for foe: String in Sight.seen_foes(repo, state):
@@ -27,8 +27,8 @@ static func __told(state: GameState, wave: String) -> bool:
 
 
 static func __wave_of(repo: DataRepository, state: GameState, foe: String) -> String:
-	for wave: String in WAVES:
-		if state.foes[foe].host in EnemyHost.hosts_in(repo, state, WAVES[wave]):
+	for wave: String in __WAVES:
+		if state.foes[foe].host in EnemyHost.hosts_in(repo, state, __WAVES[wave]):
 			return wave
 	return ""
 

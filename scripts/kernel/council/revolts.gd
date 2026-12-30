@@ -188,7 +188,7 @@ static func is_in_arms(repo: DataRepository, state: GameState) -> bool:
 
 ## Whether the rebels' host lost a field to the crown since it last set out.
 static func is_beaten(state: GameState) -> bool:
-	return state.revolt != null and state.force.hosts.has(state.revolt.host) and state.enemy.minds[state.revolt.host].field_lost_day >= 0
+	return state.revolt != null and state.force.hosts.has(state.revolt.host) and HostMemory.beaten_on(state, state.revolt.host) >= 0
 
 
 static func __judge(repo: DataRepository, state: GameState) -> void:

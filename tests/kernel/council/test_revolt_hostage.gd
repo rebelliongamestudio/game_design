@@ -40,7 +40,7 @@ func __pass(days: int) -> void:
 
 
 func __gathers() -> bool:
-	return EnemyMuster.gathers(repo, s, s.revolt.host)
+	return EnemyMuster._gathers(repo, s, s.revolt.host)
 
 
 func test_the_host_waits_a_month_while_the_king_holds_him() -> void:

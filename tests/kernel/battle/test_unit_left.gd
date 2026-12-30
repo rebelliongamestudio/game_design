@@ -29,12 +29,12 @@ func test_each_is_told_of_once_as_the_battles_own_news_has_it() -> void:
 		for gone in event.leavers():
 			wrote[gone.code] = [event.battle_id, gone.side, gone.why]
 	assert_gt(wrote.size(), 0, "somebody left")
-	for told: Array[UnitLeft] in [EnemyListener.units_left(state), CouncilListener.of_battles(state).left]:
+	for told: Array[UnitLeft] in [EnemyListener._units_left(state), CouncilListener.of_battles(state).left]:
 		assert_eq(told.size(), wrote.size(), "each once")
 		for gone in told:
 			assert_eq([gone.battle_id, gone.side, gone.why], wrote.get(gone.code), gone.code)
 			assert_eq(Vector2i(gone.place_x_m, gone.place_y_m), place)
-	assert_eq(EnemyListener.units_left(state).size(), 0, "read, and gone")
+	assert_eq(EnemyListener._units_left(state).size(), 0, "read, and gone")
 
 
 ## The raids' inbox holds one day's news, whether or not a host stands in the land.
@@ -42,4 +42,4 @@ func test_a_day_without_hosts_empties_the_raids_inbox_too() -> void:
 	NewsBus.post(repo, state, UnitLeft.of(state.battles[0], BattleNews.Leaver.new("x", "att", "rout")))
 	SuiteData.clear_hosts(state)
 	assert_eq(RaidSystem.settle_day(repo, state), [])
-	assert_eq(EnemyListener.units_left(state).size(), 0)
+	assert_eq(EnemyListener._units_left(state).size(), 0)

@@ -268,7 +268,7 @@ func test_the_games_subjects_report_a_kind_they_were_never_taught() -> void:
 	NewsBus.use(NewsTable.new([EnemyListener, CouncilListener, LettersListener, OutsideListener], {LineCut: {EnemyListener: NewsTable.ON_TURN,
 		CouncilListener: NewsTable.ON_TURN, LettersListener: NewsTable.ON_TURN, OutsideListener: NewsTable.ON_TURN}}))
 	_post(LineCut.new())
-	EnemyListener.units_left(state)
+	EnemyListener._units_left(state)
 	CouncilListener.of_battles(state)
 	LettersListener.of_the_day(state)
 	OutsideListener.of_the_day(state)

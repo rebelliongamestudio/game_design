@@ -538,7 +538,7 @@ func test_a_regiment_defending_a_besieged_town_is_refused_and_not_sent() -> void
 	HostIntent.turn(repo, st, host, "SIEGE", "test")
 	record.target_kind = "town"
 	record.target_id = town
-	EnemyHostMarch.ensure_deployments(repo, st)
+	EnemyHostMarch._ensure_deployments(repo, st)
 	assert_true(SiegeGround.besieged(repo, st, town), "besieged")
 	assert_eq(ArmyGround.garrison_town(repo, st, code), town)
 	var req := ActionRequest.make("HOUSE_SEND_HOME", {"house": "Harrow", "regiments": [code]})

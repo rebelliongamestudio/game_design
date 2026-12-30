@@ -7,12 +7,12 @@ extends RefCounted
 
 ## The besieged towns `host_code` could relieve: within `reach` metres of `from`, as EnemyTargets'
 ## candidates are, without their distances. `seen`: the crown's units the host sees.
-static func candidates(repo: DataRepository, state: GameState, host_code: String, from: Vector2i, reach: int, seen: Array) -> Array[Dictionary]:
+static func _candidates(repo: DataRepository, state: GameState, host_code: String, from: Vector2i, reach: int, seen: Array) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var doctrine := EnemyHost.doctrine_of(repo, state, host_code)
 	if not EnemyHost.KIND_RELIEF in doctrine.target_kinds:
 		return out
-	for town in besieged(repo, state, host_code):
+	for town in _besieged(repo, state, host_code):
 		if not MapCoords.within_m(from, MapManors.town_point_m(repo, town), reach):
 			continue
 		var cell := MapManors.target_cell(repo, EnemyHost.KIND_RELIEF, town)
@@ -27,7 +27,7 @@ static func candidates(repo: DataRepository, state: GameState, host_code: String
 
 
 ## The towns of `host_code`'s realm that the crown besieges, in code order.
-static func besieged(repo: DataRepository, state: GameState, host_code: String) -> Array[String]:
+static func _besieged(repo: DataRepository, state: GameState, host_code: String) -> Array[String]:
 	var out: Array[String] = []
 	var realm := SiegeSystem.kingdom_of(repo, state, host_code)
 	for id: String in state.sieges:
@@ -39,10 +39,10 @@ static func besieged(repo: DataRepository, state: GameState, host_code: String) 
 
 ## Where `host_code` marches to relieve `town`: the besieging unit nearest to its slowest column, ties in
 ## code order; the town itself when nobody lies before it.
-static func point_m(repo: DataRepository, state: GameState, host_code: String, town: String) -> Vector2i:
+static func _point_m(repo: DataRepository, state: GameState, host_code: String, town: String) -> Vector2i:
 	var best := MapManors.town_point_m(repo, town)
 	var rec := Siege.at_town(state, town)
-	var anchor := EnemyTargets.anchor_of(repo, state, host_code)
+	var anchor := EnemyTargets._anchor_of(repo, state, host_code)
 	if rec == null or anchor == "":
 		return best
 	var from := Units.at_m(repo, state, anchor)

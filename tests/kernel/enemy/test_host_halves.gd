@@ -16,7 +16,7 @@ func test_a_host_and_its_mind_come_and_go_together() -> void:
 	EnemyAi.raise(s, "one", EnemyHost.make(EnemyHost.MODE_HOLD))
 	assert_eq(EnemyHost.of(s, "one").mode, EnemyHost.MODE_HOLD)
 	assert_not_null(s.enemy.mind_of("one"))
-	s.enemy.mind_to_write("one").lost_field(4)
+	s.enemy.mind_to_write("one")._lost_field(4)
 	EnemyAi.dismiss(s, "one")
 	assert_null(EnemyHost.of(s, "one"))
 	assert_null(s.enemy.mind_of("one"))
@@ -31,10 +31,10 @@ func test_a_garrison_has_both_halves() -> void:
 	var main := Play.host(repo, "main")
 	if not s.force.hosts.has(main):
 		EnemyAi.spawn(repo, s, repo.raid_hosts[repo.raid_hosts.find_custom(func(h: RaidHost) -> bool: return h.host_code == main)])
-	var guard := EnemyGarrison.key_of(main, EnemyGarrison.CAMP)
-	EnemyGarrison.leave_guard(repo, s, main)
+	var guard := EnemyGarrison._key_of(main, EnemyGarrison._CAMP)
+	EnemyGarrison._leave_guard(repo, s, main)
 	assert_true(s.force.hosts.has(guard) and s.enemy.minds.has(guard), "the guard at the camp")
-	EnemyGarrison.call_in_guard(s, main)
+	EnemyGarrison._call_in_guard(s, main)
 	assert_false(s.force.hosts.has(guard) or s.enemy.minds.has(guard), "part of its host again")
 
 

@@ -66,7 +66,7 @@ func __take_a_town() -> String:
 	__place_all(Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	HostIntent.turn(repo, s, host, EnemyHost.MODE_SIEGE, "test")
 	s.force.hosts[host].aim(EnemyHost.KIND_TOWN, town)
-	EnemyHostMarch.ensure_deployments(repo, s)
+	EnemyHostMarch._ensure_deployments(repo, s)
 	SiegeOpening.ensure_for(repo, s, host)
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
 	assert_eq(__mode(), EnemyHost.MODE_HOLD, "the town is taken")
@@ -86,9 +86,9 @@ func test_it_gathers_at_its_seat_and_sets_out() -> void:
 		assert_true(column.order == ArmySystem.ORDER_MARCH or MapCoords.within_m(column.at(), EnemyHost.home_m(repo, s, host),
 			int(repo.bal("army_spread_reach_m"))), "%s is there or on its way" % code)
 	__pass(1)
-	assert_eq(Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s)).filter(func(e: HostNews) -> bool: return e.kind == HostNews.ADVANCE).size(), 1)
+	assert_eq(Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s)).filter(func(e: HostNews) -> bool: return e.kind == HostNews._ADVANCE).size(), 1)
 	assert_eq(__mode(), EnemyHost.MODE_ADVANCE)
-	EnemyAi.think_day(repo, s)
+	EnemyAi._think_day(repo, s)
 	assert_eq(s.force.hosts[host].target_kind, EnemyHost.KIND_TOWN)
 	assert_true(SiegeSystem.target_held(repo, s, EnemyHost.KIND_TOWN, s.force.hosts[host].target_id), "a town of the crown's")
 
@@ -97,7 +97,7 @@ func test_it_gathers_at_its_seat_and_sets_out() -> void:
 func test_a_beaten_host_comes_again() -> void:
 	__clear_the_field()
 	HostIntent.turn(repo, s, host, EnemyHost.MODE_ADVANCE, "test")
-	s.enemy.minds[host].lost_field(s.absolute_day())
+	s.enemy.minds[host]._lost_field(s.absolute_day())
 	__set_heart(doctrine.muster_morale - 20)
 	for code in EnemyHost.columns_of(s, host):
 		Regiment.edit_of(s, code).supplies = 0
@@ -124,13 +124,13 @@ func test_a_beaten_host_comes_again() -> void:
 func test_its_own_land_feeds_it_and_no_other() -> void:
 	__clear_the_field()
 	var code := EnemyHost.columns_of(s, host)[0]
-	assert_true(EnemyMuster.fed_by_the_land(repo, s, host, code) == (s.land.realm_of(ArmyTerrain.province_of(repo, s, Units.row(repo, code, s))) == host))
+	assert_true(EnemyMuster._fed_by_the_land(repo, s, host, code) == (s.land.realm_of(ArmyTerrain.province_of(repo, s, Units.row(repo, code, s))) == host))
 	for at: Array in [[EnemyHost.home_m(repo, s, host), true], [Play.town_m(repo, TownStores.depot(repo, s)), false]]:
 		Play.place(repo, s, code, at[0], ArmySystem.ORDER_STANDBY)
 		var before := s.foes[code].supplies
 		s.day = 30
-		s.enemy.mind_to_write(host).owe_meal(s.absolute_day())
-		s.enemy.mind_to_write(host).ate(-1)
+		s.enemy.mind_to_write(host)._owe_meal(s.absolute_day())
+		s.enemy.mind_to_write(host)._ate(-1)
 		EnemyHostMarch.eat_day(repo, s)
 		assert_eq(s.foes[code].supplies == before, at[1])
 
@@ -145,8 +145,8 @@ func test_a_town_and_its_garrison() -> void:
 	var all := EnemyHost.columns_of(s, host)
 	repo.balance["ai_target_reach_km"] = 1000.0
 	__pass(doctrine.hold_days)
-	EnemyAi.think_day(repo, s)
-	var garrison := EnemyGarrison.key_of(host, town)
+	EnemyAi._think_day(repo, s)
+	var garrison := EnemyGarrison._key_of(host, town)
 	assert_true(s.force.hosts.has(garrison), "it goes on and leaves a garrison")
 	assert_eq(EnemyHost.columns_of(s, host), all)
 	assert_eq(StateRules.broken(repo, s, false), [] as Array[String])
