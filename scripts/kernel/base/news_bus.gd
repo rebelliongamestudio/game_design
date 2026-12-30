@@ -94,10 +94,19 @@ static func __work_off(repo: DataRepository, state: GameState, here: UnderWay) -
 
 ## What has come for `subject` since it last asked, the oldest first; its inbox is empty then.
 static func collect(state: GameState, subject: String) -> Array[News]:
-	var out: Array[News] = []
 	if not state.news_box.rows.has(subject):
-		return out
-	for row: Dictionary in __box(state).empty(subject):
+		return []
+	return __read(subject, __box(state).empty(subject))
+
+
+## The same, and it stays in the inbox: for a look at what waits before the subject's turn has come.
+static func waiting(state: GameState, subject: String) -> Array[News]:
+	return __read(subject, state.news_box.rows.get(subject, []))
+
+
+static func __read(subject: String, rows: Array) -> Array[News]:
+	var out: Array[News] = []
+	for row: Dictionary in rows:
 		var news := __table.of_saved(row) if __table != null else null
 		if news == null:
 			__fault("%s has news of a kind that nobody knows any more: %s" % [subject, row.get("kind", "")])

@@ -112,6 +112,19 @@ func test_reconcile_finds_them_without_news() -> void:
 	assert_eq(ArmyGroup.find(state, id).members, [land[0], land[1]] as Array[String])
 
 
+## A save made right after a regiment was sent home reads back as it was: it leaves its group in its turn, not at loading.
+func test_a_save_made_before_the_news_is_read_keeps_the_member_till_then() -> void:
+	var id := ArmyGroups.form(repo, state, [land[0], land[1], land[2]], "test").id
+	_kill(land[2], MilitaryRoster.living(state, land[2]))
+	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	ArmyGroups.reconcile(repo, back)
+	assert_eq(StateRecord.save_list(back.army_groups), StateRecord.save_list(state.army_groups))
+	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(state))
+	for one: GameState in [state, back]:
+		ArmyGroups.let_go(repo, one)
+		assert_eq(ArmyGroup.find(one, id).members, [land[0], land[1]] as Array[String])
+
+
 func _kill(code: String, men: int) -> void:
 	for from: String in ["fit", "wounded"]:
 		var some := mini(men, People.count(state, code, from))
