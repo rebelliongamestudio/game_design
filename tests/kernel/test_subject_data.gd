@@ -4,6 +4,7 @@ extends GutTest
 
 const SourceCode := preload("res://tests/source_code.gd")
 const Subjects := preload("res://tests/kernel/test_rule_subjects.gd")
+const Layers := preload("res://tests/kernel/test_kernel_layers.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 
 var state: GameState
@@ -113,14 +114,72 @@ static func __told_apart_by(subject: SubjectData) -> Array[String]:
 	return out
 
 
-## The order of the subjects holds for what they keep as for their rules (test_rule_subjects.gd): a rule reads its
-## own subject's data and that of those before it; what a later one knows its caller hands in.
-func test_no_rule_reads_what_a_later_subject_keeps() -> void:
+## The order of the subjects holds for what they keep as for their rules (test_rule_subjects.gd): a rule or a record reads
+## its own subject's data and that of those before it; what a later one knows its caller hands in. Asked for through a
+## static function of a later record it is read all the same (`HostMind.of(state, host)`), however many calls lie between.
+## The state and what holds and saves it (Layers.STATE_TOO) are of no subject.
+func test_nothing_reads_what_a_later_subject_keeps() -> void:
 	var there := __subjects()
-	for path: String in Subjects.rules():
-		for name in there:
-			if Subjects.place_of(path) < __place_of(there[name]):
-				assert_null(RegEx.create_from_string("[\\w)]\\.%s\\.(%s)\\b" % [name, "|".join(__told_apart_by(there[name]))]).search(SourceCode.of(path)), "%s reads the data of %s" % [path, name])
+	var code := {}
+	for path: String in Layers.kernel_scripts():
+		if not SourceCode.shown(path) in Layers.STATE_TOO:
+			code[path] = SourceCode.of(path)
+	assert_gt(code.size(), 300, "the scan reads the kernel")
+	for name in there:
+		assert_eq(reads_of_a_later(code, name, __told_apart_by(there[name]), __place_of(there[name])), [] as Array[String],
+			"%s stands later: let the caller hand the value in" % name)
+
+
+## What the scripts of `code` (path -> source) that stand before `place` read of the `fields` of `state.<subject>`,
+## "<class>" by itself, "<class> -> <class>.<function>" through a function of one that may read it. A method called on
+## an object is not followed.
+static func reads_of_a_later(code: Dictionary, subject: String, fields: Array[String], place: int) -> Array[String]:
+	var direct := RegEx.create_from_string("[\\w)]\\.%s\\.(%s)\\b" % [subject, "|".join(fields)])
+	var called := RegEx.create_from_string("(?:\\b([A-Z]\\w+)\\.|(?<![.\\w]))([a-z_]\\w*)\\(")
+	var out: Array[String] = []
+	var callers := {}   # "<class>.<function>" -> {function that calls it: true}
+	var from_before := {}   # "<class>.<function>" of `place` or later -> {class before it that calls it: true}
+	var reached: Array[String] = []
+	for path: String in code:
+		var own := SourceCode.shown(path)
+		var before := Subjects.place_of(path) < place
+		if before and direct.search(code[path]) != null:
+			out.append(own)
+		for body: String in ("\n" + code[path]).replace("\nstatic func ", "\nfunc ").split("\nfunc ").slice(1):
+			var me := "%s.%s" % [own, body.get_slice("(", 0)]
+			if direct.search(body) != null:
+				reached.append(me)
+			for m in called.search_all(body):
+				var other := "%s.%s" % [m.get_string(1) if m.get_string(1) != "" else own, m.get_string(2)]
+				callers.get_or_add(other, {})[me] = true
+				if before:
+					from_before.get_or_add(other, {})[own] = true
+	var place_of_class := {}
+	for path: String in code:
+		place_of_class[SourceCode.shown(path)] = Subjects.place_of(path)
+	var seen := {}
+	while not reached.is_empty():
+		var one: String = reached.pop_back()
+		if seen.has(one):
+			continue
+		seen[one] = true
+		reached.append_array(callers.get(one, {}).keys())
+		if place_of_class[one.get_slice(".", 0)] >= place:
+			for own: String in from_before.get(one, {}):
+				out.append("%s -> %s" % [own, one])
+	out.sort()
+	return out
+
+
+func test_the_scan_follows_a_static_function() -> void:
+	var early := "res://scripts/kernel/force/host_depots.gd"
+	var late := "res://scripts/kernel/enemy/host_mind.gd"
+	var record := "func at() -> int:\n\treturn 1\n\nstatic func of(s: GameState) -> int:\n\treturn s.mind.seen\n\nstatic func twice(s: GameState) -> int:\n\treturn 2 * of(s)\n"
+	for read: Array in [["s.mind.seen", ["HostDepots"]], ["HostMind.of(s)", ["HostDepots -> HostMind.of"]],
+			["HostMind.twice(s)", ["HostDepots -> HostMind.twice"]], ["HostMind.at()", []], ["mind.of(s)", []]]:
+		var code := {early: "static func f(s: GameState) -> int:\n\treturn %s\n" % read[0], late: record}
+		assert_eq(reads_of_a_later(code, "mind", ["seen"], Subjects.place_of(late)), Array(read[1], TYPE_STRING, "", null), read[0])
+		assert_eq(reads_of_a_later(code, "mind", ["seen"], Subjects.place_of(early)), [] as Array[String], "of its own or an earlier one")
 
 
 func test_a_copy_has_its_own_tables_of_the_same_records() -> void:
