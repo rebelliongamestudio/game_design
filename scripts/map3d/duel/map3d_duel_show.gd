@@ -84,6 +84,12 @@ func playing() -> bool:
 	return not __riders.is_empty()
 
 
+## Whether a duel plays, or one waits whose lines both stand.
+func acts() -> bool:
+	return playing() or __pending.any(func(row: BattleMapView.DuelShow) -> bool:
+		return lined(__pieces.get(row.crown_code)) and lined(__pieces.get(row.enemy_code)))
+
+
 ## Whether a duel plays whose last blow has not yet landed: nobody is to be told how it ends.
 func is_untold() -> bool:
 	return playing() and __t < __told_at

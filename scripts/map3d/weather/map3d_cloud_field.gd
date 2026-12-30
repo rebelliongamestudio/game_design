@@ -1,10 +1,10 @@
 class_name Map3DCloudField
 extends RefCounted
 ## Where the 3D map's clouds are:
-## a pure field the view steps every frame and draws. While the clock runs
-## the sky fills at once over the view, clouds drift downwind at the clock's
-## speed, drop out once well past the view and come in again upwind; when it
-## stops they fade and are cleared. Look only: its own seeded generator,
+## a pure field the view steps every frame and draws. The sky fills at once
+## over the view, clouds drift downwind at the clock's speed, drop out once
+## well past the view and come in again upwind; while the clock stands they
+## hang where they are. Look only: its own seeded generator,
 ## never the kernel's stream. Positions are world XZ metres.
 
 class Cloud:
@@ -47,18 +47,12 @@ func _init(seed_value: int) -> void:
 	_rng.seed = seed_value
 
 
-func step(delta: float, running: bool, clock_speed: int, view: Rect2, sky: Drift) -> void:
+func step(delta: float, clock_speed: int, view: Rect2, sky: Drift) -> void:
 	var fade_s := maxf(sky.fade_s, 0.01)
-	if not running:
-		fade = maxf(fade - delta / fade_s, 0.0)
-		if fade <= 0.0:
-			clouds.clear()
-			_spawn_in = 0.0
-		return
 	var first := clouds.is_empty() and fade <= 0.0
 	fade = minf(fade + delta / fade_s, 1.0)
 	var wind := Vector2.from_angle(deg_to_rad(sky.wind_deg))
-	var move := wind * sky.speed_m_s * float(maxi(clock_speed, 1)) * delta
+	var move := wind * sky.speed_m_s * float(clock_speed) * delta
 	var keep: Array[Cloud] = []
 	var margin := sky.size_max * 2.0
 	var span := absf(view.size.x * wind.x) + absf(view.size.y * wind.y) + margin * 2.0
@@ -74,6 +68,8 @@ func step(delta: float, running: bool, clock_speed: int, view: Rect2, sky: Drift
 	if first:
 		while clouds.size() < sky.most:
 			clouds.append(_cloud(view, sky, Vector2.ZERO, _positions()))
+		return
+	if clock_speed <= 0:
 		return
 	_spawn_in -= delta
 	if _spawn_in <= 0.0 and clouds.size() < sky.most:

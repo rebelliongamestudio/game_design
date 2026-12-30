@@ -118,8 +118,8 @@ func moves() -> int:
 ## Feed the view (MapScreen.feed_from, the title) before its world loads; after,
 ## this sets the context's fields too.
 func feed(state_fn: Callable, clock_fn := Callable(), day_fn := Callable(), revision_fn := Callable(),
-		settling_fn := Callable(), share: FrameShare = null) -> Map3DView:
-	__feed.take(state_fn, clock_fn, day_fn, revision_fn, settling_fn, share)
+		settling_fn := Callable(), share: FrameShare = null, held_fn := Callable()) -> Map3DView:
+	__feed.take(state_fn, clock_fn, day_fn, revision_fn, settling_fn, share, held_fn)
 	if _ctx != null:
 		__feed.apply(_ctx)
 	return self
@@ -190,9 +190,13 @@ func activate() -> void:
 	if _loaded:
 		refresh_borders()
 	_viewport.process_mode = Node.PROCESS_MODE_INHERIT
+	if _loaded:
+		_ctx.game.motion.take_shaders()
 	set_process(_loaded)
 
 func deactivate() -> void:
+	if visible:
+		Map3DMotion.let_shaders_go()
 	visible = false
 	_hovered = false
 	_picker.clear_hover()
@@ -266,7 +270,7 @@ func _load_world() -> bool:
 	return true
 
 func _load_lines() -> void:
-	($Viewport/World/Wind as Map3DLayerWind).bind(_ctx, _ctx.cam, _weather)  # the waves and the sway; steps itself
+	($Viewport/World/Wind as Map3DLayerWind).bind(_ctx, _ctx.cam, _weather, _ctx.game.motion)  # the waves and the sway; steps itself
 	_sea.build(_ctx, _ctx.cam)
 	# The sky and sun are the world scene's, edited in the editor;
 	# the environment is this view's own copy of the shared .tres.
@@ -296,6 +300,7 @@ func _load_finish() -> void:
 	_update_line_scale()
 	_hud.bind(_ctx, Map3DHudSources.new(_mode, _units, _selection, _couriers, aim, _ctx.game, _ctx.cam))  # the HUD redraws itself on every camera move
 	_hud.visible = true
+	($PauseCompass as Map3DPauseCompass).bind(_ctx.game, _ctx.cam)
 	add_child(Map3DNameCuts.new(_repo, _ctx.share))  # beside the HUD, which the title hides
 	_refresh_theme()  # a theme lit before the first load
 	_apply_quality()
@@ -386,6 +391,8 @@ func _process(delta: float) -> void:
 	if Engine.is_editor_hint(): return
 	if _loaded:
 		_rig.step(delta)
+		__move_on(delta)
+	var on := _ctx.game.motion.of(delta) if _loaded else 0.0  # what of the frame passes on the map
 	# half a day's changes are not drawn: while a day settles its last hours run on from what
 	# each part already knows of it (Map3DGameView.settling), and the parts below `live` wait
 	var live := _loaded and not _ctx.game.settling()
@@ -394,12 +401,12 @@ func _process(delta: float) -> void:
 		_border_clock = 0.0
 		refresh_borders()
 	if _loaded:
-		_clouds.step(delta)
-		if _units.step(delta): _hud.refresh()  # the routes and the glow follow walking pieces
-		if _couriers.step(delta): _hud.refresh()  # the couriers' roads and counters follow them
+		_clouds.step(on)
+		if _units.step(on): _hud.refresh()  # the routes and the glow follow walking pieces
+		if _couriers.step(on): _hud.refresh()  # the couriers' roads and counters follow them
 		_town_carts.step()  # to the columns as they are drawn
 		var st: GameState = _ctx.game.state() if live else null
-		daylight.step(delta, _ctx.game.clock_speed(), _ctx.game.time.today() - 1.0 + _ctx.game.day_share() if st != null else -1.0, _sun)
+		daylight.step(on, _ctx.game.clock_speed(), _ctx.game.time.today() - 1.0 + _ctx.game.day_share() if st != null else -1.0, _sun)
 		daylight.show(_sun, _sky)
 	if live:
 		_weather.step()
@@ -414,6 +421,14 @@ func _process(delta: float) -> void:
 		return
 	if _input.key_pan(delta):
 		_picker.repick()  # the ground moved under a still pointer
+
+## The map's own time (Map3DMotion), before any part takes its frame of it.
+func __move_on(delta: float) -> void:
+	var game := _ctx.game
+	var was := game.motion.still
+	game.motion.step(delta, game.running_speed(), game.held(), _units.acts())
+	if game.motion.still != was:
+		_world.hold_still(game.motion.still)
 
 ## The selection changed: the pieces' glow and the HUD follow it.
 func _relight() -> void:

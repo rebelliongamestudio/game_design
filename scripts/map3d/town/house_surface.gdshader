@@ -10,6 +10,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 
+#include "res://scripts/map3d/base/map_time.gdshaderinc"
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform float roughness = 0.9;
@@ -148,7 +149,7 @@ mat3 turn_about(vec3 k, float angle) {
 void vertex() {
 	if (turn_deg_s != 0.0) {
 		float phase = own_share(MODEL_MATRIX[3].xz, 0);
-		float run = turn_back_s > 0.0 ? turn_back_s / 6.2831853 * sin(6.2831853 * (TIME / turn_back_s + phase)) : TIME + phase * 360.0;
+		float run = turn_back_s > 0.0 ? turn_back_s / 6.2831853 * sin(6.2831853 * (MAP_TIME / turn_back_s + phase)) : MAP_TIME + phase * 360.0;
 		mat3 turn = turn_about(normalize(turn_axis), mod(radians(turn_deg_s) * run, 6.2831853));
 		VERTEX = turn * (VERTEX - turn_axle) + turn_axle;
 		NORMAL = turn * NORMAL;
@@ -156,7 +157,7 @@ void vertex() {
 		BINORMAL = turn * BINORMAL;
 	}
 	if (bob_on > 0.0) {
-		float t = TIME * 6.2831853 / bob_period_s + own_share(MODEL_MATRIX[3].xz, 0) * 6.2831853;
+		float t = MAP_TIME * 6.2831853 / bob_period_s + own_share(MODEL_MATRIX[3].xz, 0) * 6.2831853;
 		float roll = radians(bob_roll_deg) * sin(t) * bob_on;
 		float pitch = radians(bob_pitch_deg) * sin(t * 0.71 + 1.7) * bob_on;
 		mat3 rx = mat3(vec3(1.0, 0.0, 0.0), vec3(0.0, cos(roll), sin(roll)), vec3(0.0, -sin(roll), cos(roll)));

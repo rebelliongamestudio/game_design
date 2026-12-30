@@ -6,6 +6,7 @@
 // the weather along. One file for both: `kind` 0 rain, 1 snow.
 shader_type particles;
 
+#include "res://scripts/map3d/base/map_time.gdshaderinc"
 uniform float kind = 0.0;
 uniform vec3 box_center = vec3(0.0);
 uniform vec2 box_half = vec2(1000.0);
@@ -57,7 +58,7 @@ void process() {
 	if (kind > 0.5) {
 		float ph = CUSTOM.x * 6.2831853;
 		VELOCITY.xz = wind_m_s + wind_dir * fall_m_s * gust_push * CUSTOM.w
-			+ vec2(sin(TIME * 1.3 + ph), cos(TIME * 0.9 + ph)) * sway_m_s * (1.0 - CUSTOM.w);
+			+ vec2(sin(MAP_TIME * 1.3 + ph), cos(MAP_TIME * 0.9 + ph)) * sway_m_s * (1.0 - CUSTOM.w);
 	}
 	// the drop's own axis: along its flight, as long as its gust stretches it
 	// (precip_drop.gdshader reads it back from MODEL_MATRIX[1])

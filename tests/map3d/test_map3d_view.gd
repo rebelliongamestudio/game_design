@@ -358,7 +358,7 @@ func test_hiding_the_view_stops_its_rendering() -> void:
 	assert_eq(v._viewport.process_mode, Node.PROCESS_MODE_INHERIT, "and runs again when shown")
 
 
-func test_clouds_come_with_play_and_go_with_pause() -> void:
+func test_clouds_come_with_play_and_hang_through_a_pause() -> void:
 	var v := _view()
 	v.activate()
 	assert_true("Clouds" in v.layer_names())
@@ -368,7 +368,7 @@ func test_clouds_come_with_play_and_go_with_pause() -> void:
 	assert_eq(v._clouds.count(), deck.max_clouds)
 	session.clock.set_speed(0)
 	v._process(deck.fade_s + 0.1)
-	assert_eq(v._clouds.count(), 0)
+	assert_eq(v._clouds.count(), deck.max_clouds, "a pause clears no sky")
 
 
 func _drag(v: Map3DView, button: MouseButton, by: Vector2) -> void:

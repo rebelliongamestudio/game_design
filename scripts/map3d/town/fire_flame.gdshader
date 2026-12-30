@@ -6,6 +6,7 @@
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, skip_vertex_transform, shadows_disabled, fog_disabled;
 
+#include "res://scripts/map3d/base/map_time.gdshaderinc"
 #include "res://scenes/map3d/materials/figure_front.gdshaderinc"
 
 global uniform float night_lamps;
@@ -75,7 +76,7 @@ void vertex() {
 void fragment() {
 	vec2 p = (UV - 0.5) * vec2(CARD, -CARD);  // in flame heights, y up, the flame from -0.45 to 0.55
 	float h = clamp(p.y + 0.45, 0.0, 1.2);
-	float t = TIME * speed + phase * 40.0;
+	float t = MAP_TIME * speed + phase * 40.0;
 	float sway = (noise(vec2(p.y * 2.2 - t * 1.6, phase * 9.0)) - 0.5) * 0.42 * h;
 	float lick = noise(vec2((p.x + sway) * 6.0 + phase * 17.0, p.y * 3.2 - t * 2.4));
 	float wide = 0.27 * sqrt(clamp(h * 5.0, 0.0, 1.0)) * (1.0 - smoothstep(0.1, 1.05, h + (lick - 0.5) * 0.55));

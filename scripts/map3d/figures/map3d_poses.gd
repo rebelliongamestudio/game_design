@@ -12,6 +12,7 @@ extends RefCounted
 class Beat:
 	var anim: AnimationPlayer
 	var owed := 0.0
+	var clip := ""  ## what it played when last posed
 	var due := INF  ## before its first pose, its turn in the interval: the figures of a piece take turns
 
 var __beats: Dictionary[int, Beat] = {}  ## by the player's instance id
@@ -86,8 +87,14 @@ func __beat(anim: AnimationPlayer, stands: float, moves: float, delta: float, co
 		beat.due = __turn(code, index) * every + delta * 0.5  # the half frame is taken off again below
 		__beats[id] = beat
 		Map3DAnimator.by_hand(anim, true)
+	if delta <= 0.0:  # the map is still: a figure new to it, or given another clip, takes its pose and no more
+		if beat.clip != anim.current_animation:
+			beat.clip = anim.current_animation
+			Map3DAnimator.advance(anim, 0.0)
+		return
 	beat.owed += delta
 	if beat.owed + delta * 0.5 >= minf(beat.due, every):
 		Map3DAnimator.advance(anim, beat.owed)
 		beat.owed = 0.0
+		beat.clip = anim.current_animation
 		beat.due = INF

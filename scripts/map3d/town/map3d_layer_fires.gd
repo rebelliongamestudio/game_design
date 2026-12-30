@@ -76,6 +76,7 @@ var __towns: Array[BurningTown] = []  ## the settlements shown that have fires
 var __lit: Array[Seat] = []  ## where each light stands
 var __shadows := Map3DFireShadows.new()
 var __wait := 0.0
+var __motion: Map3DMotion  ## the map's time; null: it never stands
 var __time := 0.0
 
 
@@ -103,8 +104,10 @@ class Seat:
 		energy = p_energy
 
 
-func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_qual: Map3DQualityView, p_houses: Map3DLayerHouses, p_walls: Map3DLayerWalls) -> void:
+func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_qual: Map3DQualityView, p_houses: Map3DLayerHouses, p_walls: Map3DLayerWalls,
+		p_motion: Map3DMotion = null) -> void:
 	ctx = p_ctx
+	__motion = p_motion
 	cam = p_cam
 	qual = p_qual
 	houses_layer = p_houses
@@ -176,7 +179,7 @@ func _process(delta: float) -> void:
 	var lamps := Map3DDaylight.lamps()
 	if __flames != null:
 		__flames.visible = lamps > 0.0
-	__time += delta
+	__time += __motion.of(delta) if __motion != null else delta
 	__wait -= delta
 	if __wait <= 0.0:
 		__wait = RESEAT_S

@@ -25,6 +25,7 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
 
+#include "res://scripts/map3d/base/map_time.gdshaderinc"
 // The sea's water, which a river turns into over its last stretch.
 #include "res://scripts/map3d/ground/water_sea.gdshaderinc"
 
@@ -199,8 +200,8 @@ void vertex() {
 void fragment() {
 	float near_w = 1.0 - smoothstep(lod_near_m, lod_far_m, length(VERTEX));
 	vec2 p = vec2((v_across - 0.5) * v_width, v_along) / ripple_m;
-	vec3 n1 = texture(ripples, p + vec2(0.0, -TIME * flow_m_s / ripple_m)).xyz;
-	vec3 n2 = texture(ripples, p * 1.7 + vec2(0.31, -TIME * flow_m_s * 1.3 / ripple_m)).xyz;
+	vec3 n1 = texture(ripples, p + vec2(0.0, -MAP_TIME * flow_m_s / ripple_m)).xyz;
+	vec3 n2 = texture(ripples, p * 1.7 + vec2(0.31, -MAP_TIME * flow_m_s * 1.3 / ripple_m)).xyz;
 	vec3 n = normalize(n1 + n2 - 1.0);
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), fresnel_power);
 	vec3 base = mix(water.rgb, mouth_water.rgb, v_mouth);
@@ -222,7 +223,7 @@ void fragment() {
 	// fall into the sea stays white water).
 	float to_sea = smoothstep(mouth_sea_from, 1.0, v_mouth) * (1.0 - fall);
 	float d = sea_shore_px(sea_distance, v_xz, sea_pack_origin, sea_pack_px, sea_m_per_px);
-	vec3 sea_n = sea_ripple_normal(ripples, v_xz, TIME, sea_ripple_m, sea_ripple_near_m, sea_drift_m_s, near_w);
+	vec3 sea_n = sea_ripple_normal(ripples, v_xz, MAP_TIME, sea_ripple_m, sea_ripple_near_m, sea_drift_m_s, near_w);
 	float sea_fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
 	float ds = sea_colour_px(sea_distance, v_xz, sea_pack_origin, sea_pack_px, sea_m_per_px, d, sea_smooth_px);
 	vec3 band = sea_bands(ds, sea_near.rgb, sea_nearer.rgb, sea_far.rgb, sea_deep.rgb, sky.rgb,
@@ -232,7 +233,7 @@ void fragment() {
 	vec3 cn = sea_natural(ripples, v_xz, ds, sea_nat_shallow.rgb, sea_nat_mid.rgb, sea_nat_deep.rgb,
 		vec4(sea_nat_shallow_px, sea_nat_mid_px, sea_nat_deep_px, sea_nat_warp_px));
 	cn = mix(cn, sky.rgb, sea_fres * sea_nat_fresnel_sky_mix);
-	cn = sea_near_shore(cn, sky.rgb, v_xz, ds, length(VERTEX), TIME, sea_nat_shelf.rgb,
+	cn = sea_near_shore(cn, sky.rgb, v_xz, ds, length(VERTEX), MAP_TIME, sea_nat_shelf.rgb,
 		vec3(sea_nat_shelf_px, sea_nat_shelf_mix, sea_nat_shelf_far_m),
 		vec3(sea_nat_sheen, sea_nat_sheen_m, sea_nat_sheen_far_m), vec2(sea_nat_shallow_px, sea_nat_mid_px));
 	vec3 sea_albedo;
@@ -272,7 +273,7 @@ void fragment() {
 	ALBEDO = mix(ALBEDO, bank_color.rgb, bank);
 	EMISSION *= 1.0 - bank;
 	// a fall's water in streaks running down it, white where it breaks
-	float streak = texture(ripples, vec2(v_across * fall_streaks / 8.0, v_along / 30.0 - TIME * 0.35)).x;
+	float streak = texture(ripples, vec2(v_across * fall_streaks / 8.0, v_along / 30.0 - MAP_TIME * 0.35)).x;
 	ALBEDO = mix(ALBEDO, fall_foam.rgb, fall * smoothstep(0.45, 0.75, streak) * 0.6);
 	EMISSION *= daylight.rgb;
 	ALPHA = mix(mix(opacity, mouth_opacity, to_sea), fall_opacity, fall) * edge * v_fade

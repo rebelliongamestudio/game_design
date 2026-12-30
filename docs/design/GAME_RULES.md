@@ -34,7 +34,7 @@ The rites between two armies before they fight are in [BATTLE_PARLEY.md](BATTLE_
 
 - **Days and months.** The clock runs in days. A month is 30 days and settles at its end: economy, morale, recovery, development, hazards. There are twelve months in a year.
 - **A date is the day of its season and the year**: "Spring 32, Year 1", of the season's 90 days, on the disc of the top bar and in letters, reports, cards and hints alike. A whole month is told by its days, "Spring 31–60, Year 1". The month closes on the 30th, 60th and 90th day of a season, and the disc's hint says so. No line counts the days of the reign.
-- **The clock runs at a chosen speed, and Space pauses it.** A pause holds the day where it stands, the marching columns, the couriers and the light with it, and play goes on from there. A change of speed moves nothing either. There is no End Turn, and an order never starts the clock.
+- **The clock runs at a chosen speed, and Space pauses it.** A pause holds the day where it stands, the marching columns, the couriers and the light with it, and play goes on from there. Everything on the map stands meanwhile, down to the wind and the idle soldiers, and a faint compass with a pause sign lies over it ([ART_DIRECTION.md](ART_DIRECTION.md), "Lines and marks"). A change of speed moves nothing either. There is no End Turn, and an order never starts the clock.
 - **A day ends in a fixed order**: works, marches set out, couriers, the enemy's thinking, scouting, the day's movement in tactical steps with the battles in them, sieges, raids, camps and sight, supply and meals, hunger and conduct, the economy, reports; then, on the 30th, the month's settlement.
 
 ### How events open

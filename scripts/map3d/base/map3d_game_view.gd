@@ -42,6 +42,10 @@ var revision_fn: Callable = Callable()
 ## The day goes on on the map meanwhile: a part walks what it already knows of the day
 ## (its march, its ride) and takes nothing new from the state.
 var settling_fn: Callable = Callable()
+## -> bool, whether a page or a scene holds the clock still (PlayClock.held). Unset: no.
+var held_fn: Callable = Callable()
+## The time the map moves by, still while the clock stands.
+var motion := Map3DMotion.new()
 ## unit -> the tactic the player is weighing for it (Map3DView.weigh_tactics): its men stand in it on
 ## the map, though nothing is chosen yet.
 var weighed: Dictionary = {}
@@ -64,7 +68,12 @@ func _init(p_repo: DataRepository) -> void:
 ## How often the state has changed, -1 when nobody says.
 func revision() -> int: return int(revision_fn.call()) if revision_fn.is_valid() else -1
 func state() -> GameState: return state_fn.call() if state_fn.is_valid() else null
-func clock_speed() -> int: return int(clock_fn.call()) if clock_fn.is_valid() else 0
+## The speed the map is drawn at: the clock's, or while the map is still the one it was last drawn
+## moving at, so that a man stopped in his stride keeps it.
+func clock_speed() -> int: return motion.speed if motion.still else running_speed()
+## The clock's own speed, 0 while it stands.
+func running_speed() -> int: return int(clock_fn.call()) if clock_fn.is_valid() else 0
+func held() -> bool: return bool(held_fn.call()) if held_fn.is_valid() else false
 func settling() -> bool: return bool(settling_fn.call()) if settling_fn.is_valid() else false
 func day_share() -> float: return clampf(float(day_fn.call()), 0.0, 1.0) if day_fn.is_valid() else 0.0
 ## The same, under 0 for a day that came early: a march begins the moment its day does.

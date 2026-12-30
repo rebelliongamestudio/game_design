@@ -490,6 +490,9 @@ var _play_done := -1
 ## --also F:path takes an extra shot at frame F (repeatable), so one run's
 ## world load serves several pictures.
 var _also: Dictionary = {}
+## --space F (repeatable, with --screen root): at frame F the Space key is pressed, as the player stops
+## the clock and lets it run (with --speed, --also and --fixed-fps: how a pause comes and goes).
+var _space_at: Dictionary[int, bool] = {}
 
 
 ## The tool's own session, provided on this node for every view under it.
@@ -808,6 +811,8 @@ func _ready() -> void:
 			var rf := args[i + 1].split("@")
 			_title_click = rf[0]
 			_title_click_frame = int(rf[1]) if rf.size() > 1 else 20
+		elif args[i] == "--space":
+			_space_at[int(args[i + 1])] = true
 		elif args[i] == "--also":
 			var fp := args[i + 1].split(":")
 			_also[int(fp[0])] = fp[1]
@@ -1311,7 +1316,7 @@ func _minister_beat(id: String) -> ConversationBeats.OfMinister:
 		texts if not texts.is_empty() else "Your Grace, the accounts are before you.", sugs)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _root != null and not _root.overlays_are_ready():
 		return
 	_frames += 1
@@ -1611,6 +1616,10 @@ func _process(_delta: float) -> void:
 	if _supply_cut != "" and _regiment != "" and _frames == _shot_frame - 20:   # the card down to its supply
 		var card := _root.current_screen.detail_panel().find_child("CardScroll", true, false) as ScrollContainer
 		card.scroll_vertical = int(card.get_v_scroll_bar().max_value)
+	if _space_at.has(_frames):
+		_real_key(_root.current_screen, KEY_SPACE, 32)
+	if not _also.is_empty() and not DisplayServer.window_can_draw():
+		RenderingServer.force_draw(false, delta)  # a window that others cover is not drawn: the shots would all be the same
 	if _also.has(_frames):
 		_print_phases()
 		_save_shot(String(_also[_frames]))

@@ -36,6 +36,16 @@ func test_a_piece_on_the_march_stands_still_on_a_pause_and_a_resume() -> void:
 	assert_almost_eq(_piece_at(), 80.0, 0.001, "and walks on")
 
 
+func test_a_clock_that_waits_passes_no_days_and_keeps_its_speed() -> void:
+	session.clock.set_speed(2)
+	assert_eq(session.clock.passing, 2)
+	session.clock.waits = true
+	assert_eq(session.clock.passing, 0, "behind a menu")
+	assert_eq(session.clock.speed, 2)
+	session.clock.waits = false
+	assert_eq(session.clock.passing, 2)
+
+
 func test_a_hold_keeps_the_days_share() -> void:
 	session.clock.set_speed(1)
 	_run(_day_s * 0.6)

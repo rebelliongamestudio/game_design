@@ -87,7 +87,8 @@ func test_whatever_changes_the_clearing_wakes_it() -> void:
 		"a unit stands elsewhere": func() -> void:
 			var to := Vector2i(MapCoords.pack_to_metres(data, here)) + Vector2i(3000, 0)
 			session.fixture(func(st: GameState) -> void: Play.place(data, st, code, to, ArmySystem.ORDER_STANDBY))
-			session.run(&"advance_day"),  # the map walks him there over the day
+			session.run(&"advance_day")
+			session.clock.set_speed(1),  # the map walks him there while time runs
 		"the view is another size": func() -> void: v.size = Vector2(1000, 450),
 		"the regiments are put away": func() -> void: v._units.set_shown(false),
 		"and shown again": func() -> void: v._units.set_shown(true),
@@ -101,6 +102,7 @@ func test_whatever_changes_the_clearing_wakes_it() -> void:
 		assert_gt(v._trees._ground.cuts, cuts, "%s: it was worked out again" % what)
 		if what == "a unit stands elsewhere":
 			assert_ne(_worn(v), was, "and it went along")
+			session.clock.set_speed(0)
 
 
 func test_a_commander_on_his_way_takes_his_clearing_along() -> void:
