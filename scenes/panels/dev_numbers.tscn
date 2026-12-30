@@ -1,0 +1,58 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="StyleBox" uid="uid://ddqos4gr6foy0" path="res://assets/2D/ui/panels/styles/leather_menu.tres" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/dev_numbers_panel.gd" id="2"]
+
+[node name="DevNumbers" type="PanelContainer"]
+custom_minimum_size = Vector2(396, 0)
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 12.0
+offset_right = 408.0
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("1")
+script = ExtResource("2")
+
+[node name="Col" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Col"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "Numbers"
+horizontal_alignment = 1
+
+[node name="Kind" type="OptionButton" parent="Col"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Find" type="LineEdit" parent="Col"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Part of a name"
+clear_button_enabled = true
+
+[node name="Subject" type="OptionButton" parent="Col"]
+unique_name_in_owner = true
+layout_mode = 2
+clip_text = true
+fit_to_longest_item = false
+
+[node name="Scroll" type="ScrollContainer" parent="Col"]
+custom_minimum_size = Vector2(0, 372)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Col/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Said" type="Label" parent="Col"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3

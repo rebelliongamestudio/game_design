@@ -70,6 +70,8 @@ var time: TimeAnswers
 var month: MonthAnswers
 ## What the LEDGER asks.
 var ledger: LedgerAnswers
+## The numbers DEV MODE may set.
+var dev: DevAnswers
 ## The month's report, from the last month that closed.
 var current_report: TickReport
 ## Makes a new campaign from (data, seed): CampaignFactory.new_campaign unless
@@ -156,6 +158,7 @@ func _init(repo: DataRepository) -> void:
 	war_room = WarRoomAnswers.new(data, __state_now)
 	cards = CardAnswers.new(data, __state_now)
 	time = TimeAnswers.new(data, __state_now)
+	dev = DevAnswers.new(data, __state_now)
 	month = MonthAnswers.new(data, __state_now)
 	ledger = LedgerAnswers.new(data, __state_now)
 	__commands = {
@@ -176,7 +179,7 @@ func _init(repo: DataRepository) -> void:
 		&"move_to": __move_to, &"mark_missive_read": __mark_missive_read,
 		&"mark_missives_seen": __mark_missives_seen, &"mark_card_seen": __mark_card_seen, &"mark_matters_heard": __mark_matters_heard, &"keep_council_phase": __keep_council_phase, &"hear": __hear,
 		&"apply_order": __apply_order,
-		&"dev_run_on": __dev_run_on, &"dev_gold": __dev_gold, &"dev_event": __dev_event,
+		&"dev_run_on": __dev_run_on, &"dev_gold": __dev_gold, &"dev_event": __dev_event, &"dev_set": __dev_set,
 		&"hold_day_before_month_end": __hold_day_before_month_end, &"fixture": __fixture,
 		&"adopt_state": __adopt_state,
 	}
@@ -607,6 +610,10 @@ func __dev_gold(gold: int) -> Answer:
 ## DEV MODE: the story's event `id`, now.
 func __dev_event(id: String) -> Answer:
 	return __dev_answer(DevOrders.open_event(engine.events, state, id) if engine != null else DevOrders.refusal(state))
+
+## DEV MODE: the number at `path` is `value` from now on (DevNumbers).
+func __dev_set(path: String, value: Variant) -> Answer:
+	return __dev_answer(DevOrders.set_number(data, state, path, value))
 
 func __dev_answer(refused: Dictionary) -> Answer:
 	__changed = __changed or Msg.is_ok(refused)
