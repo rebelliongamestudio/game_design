@@ -19,23 +19,40 @@ class Reply extends RefCounted:
 	var next_gap := 0                ## the points it lacks for the next better answer, 0 at the best
 	var worth := 0                   ## what the king's counter-offer adds to its memory
 
+## What the answers of several houses are weighed by, each found once for them all: every one of these asks
+## all the provinces or all the foes.
+class Ground extends RefCounted:
+	var foes: Array = []      ## the provinces of the realm an enemy is in (HouseMen.foe_provinces)
+	var held := {}            ## house -> the provinces it controls (HouseContract.provinces_by_holder)
+	var regards := {}         ## house -> its regard (HouseContract.regards)
+
+
+	static func of(repo: DataRepository, state: GameState, families: Array, memory_delta := 0) -> Ground:
+		var out := Ground.new()
+		out.foes = HouseMen.foe_provinces(repo, state)
+		out.held = HouseContract.provinces_by_holder(repo, state)
+		out.regards = HouseContract.regards(repo, state, families, memory_delta)
+		return out
+
+
 ## The house's score for a summons now, its memory moved by `memory_delta`, part by
 ## part and in this order: regard, enemy_realm (an enemy on the realm's land),
 ## enemy_house (on the house's own provinces), owed (the crown owes its men pay) and
 ## faction (what the faction it stands in asks of it).
 static func score(repo: DataRepository, state: GameState, family: String, memory_delta := 0) -> Dictionary[String, int]:
-	return __score(repo, state, family, memory_delta, HouseMen.foe_provinces(repo, state))
+	return __score(repo, state, family, Ground.of(repo, state, [family], memory_delta))
 
 
-static func __score(repo: DataRepository, state: GameState, family: String, memory_delta: int, foes: Array) -> Dictionary[String, int]:
-	var held := HouseContract.provinces_of(repo, state, family)
+static func __score(repo: DataRepository, state: GameState, family: String, ground: Ground) -> Dictionary[String, int]:
+	var foes := ground.foes
+	var held: Array = ground.held.get(family, [])
 	var owed := false
 	for code: String in state.regiments:
 		if (state.regiments[code] as Regiment).house_service.owed > 0:
 			owed = true
 			break
 	return {
-		"regard": HouseContract.regard(repo, state, family, memory_delta),
+		"regard": ground.regards[family],
 		"enemy_realm": int(repo.bal("summons_enemy_realm")) if not foes.is_empty() else 0,
 		"enemy_house": int(repo.bal("summons_enemy_house"))
 			if foes.any(func(p: String) -> bool: return p in held) else 0,
@@ -62,26 +79,25 @@ static func total_of(parts: Dictionary[String, int]) -> int:
 ## the answer it would make with that much more memory and gold.
 static func answer(repo: DataRepository, state: GameState, family: String, wanted: Array,
 		memory_delta := 0, purse_delta := 0) -> Reply:
-	return __answer(repo, state, family, wanted, memory_delta, purse_delta, HouseMen.foe_provinces(repo, state))
+	return __answer(repo, state, family, wanted, purse_delta, Ground.of(repo, state, [family], memory_delta))
 
 
-## What each of `families` answers a summons for the default, by house. Finding the enemy on the realm's land
-## asks every foe, so it is done once for them all.
+## What each of `families` answers a summons for the default, by house, from one Ground.
 static func answers(repo: DataRepository, state: GameState, families: Array) -> Dictionary[String, Reply]:
 	var out: Dictionary[String, Reply] = {}
 	if families.is_empty():
 		return out
-	var foes := HouseMen.foe_provinces(repo, state)
+	var ground := Ground.of(repo, state, families)
 	for family: String in families:
-		out[family] = __answer(repo, state, family, [], 0, 0, foes)
+		out[family] = __answer(repo, state, family, [], 0, ground)
 	return out
 
 
 @warning_ignore("integer_division")  # whole regiments and whole gold, floored once
 static func __answer(repo: DataRepository, state: GameState, family: String, wanted: Array,
-		memory_delta: int, purse_delta: int, foes: Array) -> Reply:
+		purse_delta: int, ground: Ground) -> Reply:
 	var out := Reply.new()
-	out.score = __score(repo, state, family, memory_delta, foes)
+	out.score = __score(repo, state, family, ground)
 	var total := total_of(out.score)
 	var rows := repo.summons_answers
 	var at := rows.size() - 1
@@ -90,7 +106,7 @@ static func __answer(repo: DataRepository, state: GameState, family: String, wan
 			at = i
 			break
 	out.next_gap = rows[at - 1].min_score - total if at > 0 else 0
-	if HouseContract.provinces_of(repo, state, family).is_empty():
+	if not ground.held.has(family):
 		at = rows.size() - 1
 		out.next_gap = 0
 	var row: SummonsAnswer = rows[at]
