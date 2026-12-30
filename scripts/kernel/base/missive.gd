@@ -59,18 +59,28 @@ class Audited:
 	extends Exact
 
 	var claimed := 0
+	@export_group(UNLESS_AT_REST)
+	## The figures are goods, told at their worth in gold.
+	var in_worth := false
 
 	func _init(p_key := "", p_label: Variant = "", truth := 0, his_word := 0) -> void:
 		super(p_key, p_label, truth)
 		claimed = his_word
 
-	## His word is named when the truth is not what he said. A war workshop's books count strategic goods,
-	## which are told in carts.
+	## The books audited count goods: in carts a truth and a claim a few units apart read alike, so both are
+	## told at their worth.
+	func tell_in_worth() -> void:
+		touch()
+		in_worth = true
+
+	## His word is named when the truth is not what he said.
 	func told() -> Variant:
-		var metric := "strategic" if Msg.key_of(label) in ["letter.label.audit_workshop", "letter.label.audit_total_goods"] else ""
 		if claimed == exact:
-			return super() if metric == "" else GoodsFigure.stored(metric, exact)
-		return Msg.make("intel.reported", {"exact": GoodsFigure.stored(metric, exact), "claimed": GoodsFigure.stored(metric, claimed)})
+			return __figure(exact)
+		return Msg.make("intel.reported", {"exact": __figure(exact), "claimed": __figure(claimed)})
+
+	func __figure(value: int) -> Variant:
+		return GoodsFigure.worth(value) if in_worth else Msg.num(value)
 
 
 ## A number known only to lie between two.
@@ -99,7 +109,8 @@ class Span:
 	## With no width it is one number, and a count of nobody is "none", not "≈ 0–0".
 	func told() -> Variant:
 		if lo != hi:
-			return Msg.make("intel.span", {"lo": __figure(lo), "hi": __figure(hi)})
+			return Msg.make("intel.span", {"lo": Msg.num(lo), "hi": Msg.num(hi)}) if pool == "" \
+				else GoodsFigure.span(pool, lo * price_gold, hi * price_gold)
 		return Msg.make("intel.none") if lo == 0 else Msg.make("intel.about", {"figure": __figure(lo)})
 
 	func __figure(count: int) -> Variant:

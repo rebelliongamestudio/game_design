@@ -246,7 +246,7 @@ func __ration(state: GameState) -> Array:
 		var now := RealmEconomy.ration_of(data, state)
 		var then := RealmEconomy.ration_under(data, state, "ration")
 		offers[0]["tradeoff"] = Msg.make("order.tradeoff.grain_ration",
-			{"now_as_civil_cost": int(now), "then_as_civil_cost": int(then), "saved_as_civil_carts": int(now - then)})
+			{"now_as_civil_cost": int(now), "then_as_civil_cost": int(then), "saved_as_civil_cost": int(now - then)})
 	return offers
 
 

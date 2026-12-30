@@ -4,7 +4,7 @@ extends RefCounted
 ## rates and the orders they offer, each a code or a message the panel words.
 ## Read only.
 
-## Goods produced by these burgs, summed by good, largest first.
+## Goods produced by these burgs, summed by good, the worthiest first (the order their carts read in).
 static func production_of(repo: DataRepository, burg_codes: Array) -> Array[FactCard.Output]:
 	var units: Dictionary = {}
 	var wanted: Dictionary = {}
@@ -29,7 +29,7 @@ static func production_of(repo: DataRepository, burg_codes: Array) -> Array[Fact
 	return out
 
 static func __most_first(a: FactCard.Output, b: FactCard.Output) -> bool:
-	return a.units > b.units or (a.units == b.units and a.good < b.good)
+	return a.gold > b.gold or (a.gold == b.gold and a.good < b.good)
 
 ## A field whose value is a list joins its items with this; the card writes
 ## each on its own line (data/screens/ui/fact_card_sections.csv `list`).
@@ -596,8 +596,8 @@ static func estate_key(repo: DataRepository, state: GameState, cell: int) -> Str
 		float(MapManors.people_of(repo, state, cell)))
 	return estate.key() if estate != null else ""
 
-## A manor's output a month, good by good, from its ManorEconomy line: most
-## units first, ties by code — every good its chief work, its buildings and its
+## A manor's output a month, good by good, from its ManorEconomy line: the
+## worthiest first, ties by code — every good its chief work, its buildings and its
 ## town make.
 static func production_rates(repo: DataRepository, line: Dictionary) -> Array[FactCard.Output]:
 	var out: Array[FactCard.Output] = []

@@ -57,7 +57,7 @@ func test_the_offer_of_rationing_says_what_it_saves_as_laws_does() -> void:
 	var offer: Dictionary = gen._candidates_for(concern, s).filter(func(sug: Dictionary) -> bool: return sug["pitch_key"] == "grain_ration")[0]
 	var eaten := LawAhead.of(data, s, "grain_ration", "ration").monthly.filter(func(f: LawAhead.Figure) -> bool: return f.what == LawAhead.RATION)[0] as LawAhead.Figure
 	assert_eq(offer["tradeoff"]["params"], {"now_as_civil_cost": int(eaten.now), "then_as_civil_cost": int(eaten.then),
-		"saved_as_civil_carts": int(eaten.now - eaten.then)})
+		"saved_as_civil_cost": int(eaten.now - eaten.then)})
 	assert_gt(eaten.now, eaten.then)
 
 

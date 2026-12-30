@@ -332,4 +332,4 @@ class OfWorld:
 
 
 	func pool() -> String:
-		return GoodsFigure.pool_of(path.get_slice(WorldField.SEP, path.get_slice_count(WorldField.SEP) - 1))
+		return GoodsFigure.pool_of_path(path)

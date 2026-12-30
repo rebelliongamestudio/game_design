@@ -37,6 +37,7 @@ extends RefCounted
 ##     store or an income) as carts, with the word: "1 cart", "13.6 carts" (Carts);
 ##     *_as_civil_cost, *_as_strategic_cost — what something takes, rounded up;
 ##     *_as_civil_carts_signed, *_as_strategic_carts_signed — a change, "+119 carts";
+##     *_as_civil_figure, *_as_strategic_figure — a store's figure without the word, a range's lower end;
 ##   *_signed — a signed whole number, "+2", "−21" (a real minus sign);
 ##   *_tenths — a signed figure in tenths, "+0.4" (a real minus sign);
 ##     *_figure_tenths drops a whole figure's ".0" ("−2");
@@ -371,16 +372,19 @@ const NAMED: Array[String] = ["regiment", "character", "manor", "works_manor", "
 const __CARTS: Dictionary = {
 	"_as_civil_carts_signed": ["civil", "signed"], "_as_strategic_carts_signed": ["strategic", "signed"],
 	"_as_civil_carts": ["civil", "stored"], "_as_strategic_carts": ["strategic", "stored"],
-	"_as_civil_cost": ["civil", "cost"], "_as_strategic_cost": ["strategic", "cost"]}
+	"_as_civil_cost": ["civil", "cost"], "_as_strategic_cost": ["strategic", "cost"],
+	"_as_civil_figure": ["civil", "figure"], "_as_strategic_figure": ["strategic", "figure"]}
 
 
-## `units` of goods in carts, with the word (words.carts, plural by the figure).
+## `units` of goods in carts, with the word (words.carts, plural by the figure) but for a bare "figure".
 static func __carts(names: NameAnswers, ending: String, units: int) -> String:
 	if not __can_name(names, "cart", str(units)):
 		return str(units)
 	var pool: String = __CARTS[ending][0]
 	var figure := ""
 	match __CARTS[ending][1]:
+		"figure":
+			return Carts.stored(units, pool, names.tables())
 		"signed":
 			figure = Carts.signed(units, pool, names.tables())
 		"stored":

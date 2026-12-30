@@ -209,7 +209,7 @@ static func brings(data: DataRepository, code: String) -> Array:
 	if code == ManorBuildings.WORKSHOP:
 		parts.append(Msg.make("ui.map.yield.workshop"))
 	for need in rule.inputs:
-		parts.append(Msg.make("ui.map.yield.eats", {"carts": GoodsFigure.of_good(data, need.good, need.units), "good": need.good}))
+		parts.append(Msg.make("ui.map.yield.eats", {"carts": GoodsFigure.cost_of_good(data, need.good, need.units), "good": need.good}))
 	return parts
 
 

@@ -61,8 +61,9 @@ func _ready() -> void:
 		# Each figure names itself under it; on the report in
 		# the paper's lower case
 		cap.visible = named_figures
-		var word := Words.icon_label(session.kernel.names, key, key)
-		cap.text = word.to_lower()
+		# the civil goods' figure is in carts, which its own caption, the scene's, says
+		if key != "grain":
+			cap.text = Words.icon_label(session.kernel.names, key, key).to_lower()
 	_temper = _body.get_node("Temper")
 	_people_line = _body.get_node("PeopleLine")
 	_host_line = _body.get_node("HostLine")

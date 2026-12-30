@@ -351,6 +351,10 @@ static func _claimed(repo: DataRepository, state: GameState, r: LedgerLinkType, 
 			out.append(account)
 		else:
 			out[same].and_by(account)
+	# accounts that differ by a few units of goods would read alike in carts
+	if out.size() > 1 and GoodsFigure.pool_of(t.pool) != "":
+		for account in out:
+			account.tell_worth()
 	return out
 
 
@@ -398,15 +402,16 @@ static func _account(repo: DataRepository, state: GameState, t: LedgerLink.Readi
 			Msg.make("intel.source.own_records") if lvl == "full" else Msg.make("intel.source.common_knowledge"),
 			state.absolute_day(), lvl)
 	if t.subject == null:
-		return LedgerLink.Account.figure(t.flow, Msg.make("intel.source.own_records"), state.absolute_day(), t.pool)
+		return LedgerLink.Account.figure(t.flow, Msg.make("intel.source.own_records"), state.absolute_day(), t.pool, t.cost)
 	# goods somebody only reckons are reckoned in carts ("hundreds"), as they are read
 	@warning_ignore("integer_division")
 	var reckoned := t.flow if GoodsFigure.pool_of(t.pool) == "" else t.flow / GoodsFigure.units_a_cart(t.pool, repo)
 	var f := fact(repo, state, t.subject, t.key, reckoned)
 	var account := LedgerLink.Account.new(t.flow if lvl == "full" else LedgerLink.Account.IN_WORDS, f["text"], f["source"], int(f["day"]), lvl)
 	if lvl == "full" and t.pool != "":
-		account.text = LedgerLink.Account.told(t.pool, t.flow)
+		account.text = LedgerLink.Account.told(t.pool, t.flow, t.cost)
 	account.pool = t.pool
+	account.cost = t.cost
 	return account
 
 

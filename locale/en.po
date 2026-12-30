@@ -3915,7 +3915,7 @@ msgid "council.template.event_c0_25u_open_cellars.any.0.text"
 msgstr "It takes one night. There are sacks in all eleven, and nobody in any of them. The sacks go up to the crown's stores, and a rider goes to every province to put its tables on the ration. Under the chapel trapdoor the sheaf had been planed off already, neatly, by somebody who knew that you were coming."
 
 msgid "council.template.event_c0_25u_open_stores.any.0.text"
-msgstr "Six hundred carts go down the river road, and the law rides ahead of them. It is taken in at every door, with thanks and some surprise. Nobody mentions the cellars. The sacks in them have stopped going down, Quill reports, and they have not started going up."
+msgstr "Six hundred carts go down the river road, and the law rides ahead of them. The grain is taken in at every door, with thanks and some surprise. Nobody mentions the cellars. The sacks in them have stopped going down, Quill reports, and they have not started going up."
 
 msgid "council.template.event_c0_26_answer_him.any.0.text"
 msgstr "You stand two steps below him, because he was there first. He asks his question and you answer it, and it takes the better part of an hour, and somebody lends you a cup of water. Nobody could say afterwards who had won. They could say that the king came."
@@ -13393,7 +13393,7 @@ msgid "data.chapter_choice.c0_38f.holiday.effects.2"
 msgstr "a holiday for the whole valley"
 
 msgid "data.chapter_choice.c0_38f.holiday.effects.3"
-msgstr "two thousand for a holiday"
+msgstr "a hundred carts for a holiday"
 
 msgid "data.chapter_choice.c0_38f.holiday.label"
 msgstr "Give the valley a day's holiday"
@@ -16286,7 +16286,7 @@ msgid "data.icon.manor_civil.label"
 msgstr "Civil goods"
 
 msgid "data.icon.manor_civil.tooltip"
-msgstr "What the manor's civil goods are worth a month."
+msgstr "The manor's civil goods a month, in carts."
 
 msgid "data.icon.manor_defence.label"
 msgstr "Defence"
@@ -16352,7 +16352,7 @@ msgid "data.icon.manor_strategic.label"
 msgstr "Strategic goods"
 
 msgid "data.icon.manor_strategic.tooltip"
-msgstr "What the manor's strategic goods are worth a month."
+msgstr "The manor's strategic goods a month, in carts."
 
 msgid "data.icon.manor_tax.label"
 msgstr "Tax"
@@ -20824,16 +20824,16 @@ msgid "faction.reason.went_over"
 msgstr "stands with another party now"
 
 msgid "goods.factor.barns_empty"
-msgstr "The factor gives {price} gold for 100 of {pool} goods: nothing you sold him is left in his barns. The more he is sold, the less he gives. He sells on {month} a month."
+msgstr "The factor gives {price} gold for 100 gold's worth of {pool} goods: nothing you sold him is left in his barns. The more he is sold, the less he gives. He sells on {month} gold's worth a month."
 
 msgid "goods.factor.barns_fill"
-msgstr "The factor gives {price} gold for 100 of {pool} goods, not {full}: {held} of what you sold him still lies in his barns. He sells on {month} a month."
+msgstr "The factor gives {price} gold for 100 gold's worth of {pool} goods, not {full}: {held} gold's worth of what you sold him still lies in his barns. He sells on {month} gold's worth a month."
 
 msgid "goods.factor.barns_full"
-msgstr "The factor buys no more {pool} goods: his barns are full, with {held} of what you sold him. He sells on {month} a month."
+msgstr "The factor buys no more {pool} goods: his barns are full, with {held} gold's worth of what you sold him. He sells on {month} gold's worth a month."
 
 msgid "goods.factor.buildings"
-msgstr "Of that, {more} is trade your granaries, markets and harbours bring him."
+msgstr "Of that, {more} gold's worth is trade your granaries, markets and harbours bring him."
 
 msgid "goods.factor.no_buildings"
 msgstr "A granary, a market or a harbour on your land would let him sell on more."
@@ -20844,6 +20844,9 @@ msgstr "{units_as_civil_carts_signed}"
 msgid "goods.figure.civil_cost"
 msgstr "{units_as_civil_cost}"
 
+msgid "goods.figure.civil_span"
+msgstr "≈ {low_as_civil_figure}–{high_as_civil_carts}"
+
 msgid "goods.figure.civil_stored"
 msgstr "{units_as_civil_carts}"
 
@@ -20852,6 +20855,9 @@ msgstr "{units_as_strategic_carts_signed}"
 
 msgid "goods.figure.strategic_cost"
 msgstr "{units_as_strategic_cost}"
+
+msgid "goods.figure.strategic_span"
+msgstr "≈ {low_as_strategic_figure}–{high_as_strategic_carts}"
 
 msgid "goods.figure.strategic_stored"
 msgstr "{units_as_strategic_carts}"
@@ -22326,9 +22332,6 @@ msgid "letter.label.audit_supply_line"
 msgstr "To {regiment}"
 
 msgid "letter.label.audit_total"
-msgstr "In all, this month"
-
-msgid "letter.label.audit_total_goods"
 msgstr "In all, this month"
 
 msgid "letter.label.audit_trade"
@@ -25005,7 +25008,7 @@ msgid "order.refused.going_home"
 msgstr "{regiment} is marching home to House {house} and takes no more orders"
 
 msgid "order.refused.goods_factor_full"
-msgstr "The factor has room for only {room} gold more of {pool} goods. He sells on {month} a month."
+msgstr "The factor has room for only {room} gold's worth more of {pool} goods. He sells on {month} gold's worth a month."
 
 msgid "order.refused.goods_no_gold"
 msgstr "Cannot afford {gold} gold of {pool} goods ({price} with the factor's cut)"
@@ -26132,7 +26135,7 @@ msgstr "{goods} gold of your own goods to the villages. {what}"
 
 #. a suggestion's tradeoff, by its pitch key (SuggestionGenerator; I18N step 24b)
 msgid "order.tradeoff.grain_ration"
-msgstr "The court's table takes {saved_as_civil_carts} of civil goods a month less from them, {then_as_civil_cost} where it is {now_as_civil_cost} today; the villages will grumble."
+msgstr "The court's table takes {saved_as_civil_cost} of civil goods a month less from them, {then_as_civil_cost} where it is {now_as_civil_cost} today; the villages will grumble."
 
 msgid "order.tradeoff.granary_harvest"
 msgstr "At {manor} it would take {days_as_days}. Then the land there yields {pct}% more, and at least {share}% of a common harvest in a lean year; {goods_as_civil_carts} of civil goods a month come to your own stores besides. If it stands by this year's harvest, the crown's stores gain {harvest_as_civil_carts} more."
@@ -29122,7 +29125,7 @@ msgid "ui.scene.panels.realm_dashboard.scroll.body.resources.pair_army.name_army
 msgstr "host"
 
 msgid "ui.scene.panels.realm_dashboard.scroll.body.resources.pair_grain.name_grain.text"
-msgstr "civil goods"
+msgstr "carts of civil goods"
 
 msgid "ui.scene.panels.realm_dashboard.scroll.body.resources.pair_population.name_population.text"
 msgstr "people"

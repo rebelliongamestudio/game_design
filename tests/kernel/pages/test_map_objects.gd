@@ -438,3 +438,19 @@ func test_the_crown_is_the_household() -> void:
 			crowned.append(r.regiment_code)
 	assert_eq(crowned.size(), 1)
 	assert_true(Units.row(data, String(crowned[0]), s).is_royal)
+
+
+## Goods are read in carts, and a cart of one pool is worth four of the other: the list is ordered by worth,
+## so a column of one pool never runs out of order and the card's first four are the worthiest.
+func test_goods_made_are_listed_by_their_worth() -> void:
+	var made := MapCards.production_of(real, real.burgs.keys())
+	var worth := made.map(func(o: FactCard.Output) -> int: return o.gold)
+	var sorted := worth.duplicate()
+	sorted.sort()
+	sorted.reverse()
+	assert_gt(made.size(), 4)
+	assert_eq(worth, sorted)
+	var line := {"units": {"iron": 3, "grain": 5}}
+	assert_eq(MapCards.production_rates(real, line).map(func(o: FactCard.Output) -> String: return o.good), ["iron", "grain"],
+		"3 iron are worth more than 5 grain")
+

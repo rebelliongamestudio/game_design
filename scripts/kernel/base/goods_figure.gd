@@ -65,6 +65,24 @@ static func of_good(repo: DataRepository, good: String, units: int) -> Variant:
 	return stored(ge.pool, ge.worth_of(units))
 
 
+## What taking `units` of one good takes of its pool, rounded up, as of_good().
+static func cost_of_good(repo: DataRepository, good: String, units: int) -> Variant:
+	var ge := repo.goods_economy_of(good)
+	return cost(ge.pool, ge.worth_of(units))
+
+
+## Goods' worth, which is named as gold and never counted in carts.
+static func worth(gold: int) -> Dictionary:
+	return Msg.make("card.gold", {"gold": Msg.grouped(gold)})
+
+
+## A range of goods of `pool`, which says "carts" once.
+static func span(pool: String, low: int, high: int) -> Dictionary:
+	if pool == "strategic":
+		return Msg.make("goods.figure.strategic_span", {"low_as_strategic_figure": low, "high_as_strategic_carts": high})
+	return Msg.make("goods.figure.civil_span", {"low_as_civil_figure": low, "high_as_civil_carts": high})
+
+
 ## The units of `pool` in one cart (data/economy/balance.csv).
 static func units_a_cart(pool: String, data: DataRepository) -> int:
 	return int(data.bal("cart_%s_units" % pool))

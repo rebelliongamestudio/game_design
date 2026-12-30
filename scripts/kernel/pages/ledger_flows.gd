@@ -17,7 +17,7 @@ static func workshops(repo: DataRepository, state: GameState, id: String, inward
 		if id != wid:
 			continue
 		if inward:
-			out.append(LedgerLink.Reading.between("type:civil_goods", wid, int(row["take"]), "gold").of_goods("civil"))
+			out.append(LedgerLink.Reading.between("type:civil_goods", wid, int(row["take"]), "gold").of_goods("civil").as_cost())
 		else:
 			out.append(LedgerLink.Reading.between(wid, "type:strategic_goods", int(row["make"]), "gold").of_goods("strategic") \
 				.claimed([_governor_says(repo, state, "workshop", int(row["claimed"]), "strategic")]))
@@ -293,7 +293,7 @@ static func consumes(repo: DataRepository, state: GameState, id: String, to_t: S
 		by[bid] = int(by.get(bid, 0)) + int(row["gold"])
 	if not by.has(id):
 		return []
-	return [LedgerLink.Reading.between(id, "type:" + to_t, int(by[id]), "gold").of_goods(pool)]
+	return [LedgerLink.Reading.between(id, "type:" + to_t, int(by[id]), "gold").of_goods(pool).as_cost()]
 
 
 ## market -> civil / strategic goods: a realm market's stock of the
@@ -332,7 +332,7 @@ static func rations(repo: DataRepository, state: GameState, id: String) -> Array
 	var province := LedgerLinks.rest(id)
 	if not parts.has(province):
 		return []
-	return [LedgerLink.Reading.between("type:civil_goods", id, int(parts[province]), "gold").of_goods("civil")]
+	return [LedgerLink.Reading.between("type:civil_goods", id, int(parts[province]), "gold").of_goods("civil").as_cost()]
 
 
 ## house -> gold: the dues each house of the realm paid the crown this month

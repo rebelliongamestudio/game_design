@@ -89,7 +89,7 @@ func test_the_ledger_offers_all_three() -> void:
 		assert_gt(rows.size(), 0, node)
 		for row: LedgerOrder in rows:
 			assert_eq(sys.validate(ActionRequest.make(row.action_code, row.params_on(node)), s), Msg.ok())
-			assert_string_contains(Words.text(NameAnswers.of(data, s), Ledger.hint_of(data, s, row, node)), "75 gold for 100")
+			assert_string_contains(Words.text(NameAnswers.of(data, s), Ledger.hint_of(data, s, row, node)), "75 gold for 100 gold's worth")
 			assert_true(sys.execute(ActionRequest.make(row.action_code, row.params_on(node)), s.copy()).ok)
 
 

@@ -446,7 +446,7 @@ const NOT_GOODS := {
 	"data.book.granary.lines|kept": "a percentage",
 	"data.book.granary.lines|sells": "gold",
 	"data.book.mill.lines|output_signed": "a percentage",
-	"data.book.mill.lines|tax_signed": "gold",
+	"data.book.mill.lines|tax_signed": "a percentage",
 	"data.arc_text.hungry_crowd.gap_again.help.1.text|peasant_contentment": "contentment",
 	"data.arc_text.hungry_crowd.gap_again.help.4.text|peasant_contentment": "contentment",
 	"data.arc_text.hungry_crowd.sermons.help.1.text|peasant_contentment": "contentment",
@@ -460,7 +460,7 @@ const NOT_GOODS := {
 
 func test_no_line_shows_goods_uncounted_in_carts() -> void:
 	var slot := RegEx.create_from_string("\\{(\\w+)\\}")
-	var cart := RegEx.create_from_string("_as_(civil|strategic)_(cost|carts|carts_signed)$")
+	var cart := RegEx.create_from_string("_as_(civil|strategic)_(cost|carts|carts_signed|figure)$")
 	var goods := RegEx.create_from_string("goods|civil|strategic|grain|spoils")
 	var table := _table()
 	var offences: Array = []
@@ -481,6 +481,27 @@ func test_no_line_shows_goods_uncounted_in_carts() -> void:
 			if goods.search(name) != null and cart.search(name) == null and not NOT_GOODS.has(key + "|" + name):
 				offences.append("%s {%s}" % [key, name])
 	assert_eq(offences, [], "a goods figure is named for its cart ending")
+
+
+## Lines that state amounts of goods at their worth: every figure in the English names gold, or a player
+## who reads carts everywhere else would take it for carts.
+const GOLD_WORTH_LINES := ["goods.factor.barns_empty", "goods.factor.barns_fill", "goods.factor.barns_full",
+	"goods.factor.buildings", "order.refused.goods_factor_full"]
+## A figure that stands bare because the one before it has just named gold: "gives 51 gold for ..., not 75".
+const GOLD_ALREADY_NAMED: Array[String] = ["goods.factor.barns_fill: {full}"]
+
+
+func test_a_line_of_goods_worth_names_gold_at_every_figure() -> void:
+	var figure := RegEx.create_from_string("(\\{(?!pool\\})\\w+\\}|\\b\\d+\\b)(?! gold\\b)")
+	var table := _table()
+	var bare: Array = []
+	for key: String in GOLD_WORTH_LINES:
+		assert_true(table.has(key), key + " is a line of the table")
+		for m: RegExMatch in figure.search_all(String(table.get(key, ""))):
+			var found := "%s: %s" % [key, m.get_string(1)]
+			if not found in GOLD_ALREADY_NAMED:
+				bare.append(found)
+	assert_eq(bare, [], "a figure of goods' worth names no gold")
 
 
 ## Whatever makes a line for any figure hands goods over in carts, never in units; goods' worth is named gold.

@@ -13100,7 +13100,7 @@ msgid "data.chapter_choice.c0_38f.holiday.effects.2"
 msgstr "给整个河谷放的一天假"
 
 msgid "data.chapter_choice.c0_38f.holiday.effects.3"
-msgstr "一天假花掉两千"
+msgstr "一天假花掉一百车"
 
 msgid "data.chapter_choice.c0_38f.holiday.label"
 msgstr "给河谷放一天假"
@@ -15983,7 +15983,7 @@ msgid "data.icon.manor_civil.label"
 msgstr "民用物资"
 
 msgid "data.icon.manor_civil.tooltip"
-msgstr "庄园的民用物资每月价值多少。"
+msgstr "庄园每月的民用物资，按车计。"
 
 msgid "data.icon.manor_defence.label"
 msgstr "防御"
@@ -16049,7 +16049,7 @@ msgid "data.icon.manor_strategic.label"
 msgstr "战略物资"
 
 msgid "data.icon.manor_strategic.tooltip"
-msgstr "庄园的战略物资每月价值多少。"
+msgstr "庄园每月的战略物资，按车计。"
 
 msgid "data.icon.manor_tax.label"
 msgstr "税收"
@@ -20493,6 +20493,9 @@ msgstr "{units_as_civil_carts_signed}"
 msgid "goods.figure.civil_cost"
 msgstr "{units_as_civil_cost}"
 
+msgid "goods.figure.civil_span"
+msgstr "≈ {low_as_civil_figure}–{high_as_civil_carts}"
+
 msgid "goods.figure.civil_stored"
 msgstr "{units_as_civil_carts}"
 
@@ -20501,6 +20504,9 @@ msgstr "{units_as_strategic_carts_signed}"
 
 msgid "goods.figure.strategic_cost"
 msgstr "{units_as_strategic_cost}"
+
+msgid "goods.figure.strategic_span"
+msgstr "≈ {low_as_strategic_figure}–{high_as_strategic_carts}"
 
 msgid "goods.figure.strategic_stored"
 msgstr "{units_as_strategic_carts}"
@@ -21916,9 +21922,6 @@ msgid "letter.label.audit_supply_line"
 msgstr "送往{regiment}"
 
 msgid "letter.label.audit_total"
-msgstr "本月合计"
-
-msgid "letter.label.audit_total_goods"
 msgstr "本月合计"
 
 msgid "letter.label.audit_trade"
@@ -25443,7 +25446,7 @@ msgid "order.tradeoff.give_to_people"
 msgstr "从你自己的仓里拨 {goods} 金的货给村子。{what}"
 
 msgid "order.tradeoff.grain_ration"
-msgstr "宫里每月少用 {saved_as_civil_carts}民用物资，从 {now_as_civil_cost}减到 {then_as_civil_cost}；村庄会有怨言。"
+msgstr "宫里每月少用 {saved_as_civil_cost}民用物资，从 {now_as_civil_cost}减到 {then_as_civil_cost}；村庄会有怨言。"
 
 msgid "order.tradeoff.granary_once"
 msgstr "粮仓落成时带来 {goods_as_civil_carts}民用物资，只此一次，往后不再添。"
@@ -28288,7 +28291,7 @@ msgid "ui.scene.panels.realm_dashboard.scroll.body.resources.pair_army.name_army
 msgstr "大军"
 
 msgid "ui.scene.panels.realm_dashboard.scroll.body.resources.pair_grain.name_grain.text"
-msgstr "民用物资"
+msgstr "民用物资（车）"
 
 msgid "ui.scene.panels.realm_dashboard.scroll.body.resources.pair_population.name_population.text"
 msgstr "人口"

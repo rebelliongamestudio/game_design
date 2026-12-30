@@ -58,8 +58,8 @@ manor_land,Land,grain,How kindly the ground is to farming.
 manor_area,Area,cloth,How much land the manor covers.
 manor_people,People,people,"Everyone living on the manor, its town included."
 manor_tax,Tax,coin,"The gold the manor pays a month, its town's tariff included."
-manor_strategic,Strategic goods,swords,What the manor's strategic goods are worth a month.
-manor_civil,Civil goods,grain,What the manor's civil goods are worth a month.
+manor_strategic,Strategic goods,swords,"The manor's strategic goods a month, in carts."
+manor_civil,Civil goods,grain,"The manor's civil goods a month, in carts."
 manor_focus,Chief good,pick,The good the manor works at.
 manor_estate,Estate,huts,The size of the estate for its industry.
 manor_defence,Defence,wall,The manor's base figure and what its buildings add.

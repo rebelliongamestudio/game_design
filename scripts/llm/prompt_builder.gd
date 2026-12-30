@@ -130,6 +130,14 @@ static func __figure(data: DataRepository, pool: String, v: float) -> String:
 	return str(int(v)) if v == floorf(v) else String.num(v, 2)
 
 
+## What a cart is worth: the actions that trade or give goods take gold, so a player's "a hundred carts"
+## has to become their worth.
+static func __cart_worths(data: DataRepository) -> String:
+	var civil := GoodsFigure.units_a_cart("civil", data)
+	return ("A cart of civil goods is worth %d gold, a cart of strategic goods %d. An action that takes gold for goods"
+		+ " takes their worth: a hundred carts of civil goods is gold %d.") % [civil, GoodsFigure.units_a_cart("strategic", data), civil * 100]
+
+
 ## The single order call: the kernel-chosen speaker
 ## answers in character AND translates the words into impacts. Two parts,
 ## one reply, bound by the correlation rules below; the validator and the
@@ -173,6 +181,7 @@ Rules that bind the two parts together:
 - Prefer a legal action whenever one fits the order; use world impacts only for concrete consequences no action covers.
 - Every impact carries a reason of a few words, in your voice.
 - A field whose value is shown in carts takes its delta in carts, decimals allowed (-0.5 is half a cart). Gold is counted in gold.
+- %s
 - If the ruler only asks or converses, leave actions and world empty and let the narrative answer.
 Legal action codes (use ONLY these):
 %s
@@ -182,7 +191,7 @@ Character ids for target/addressed: %s
 tone is one of respectful|neutral|curt|flattering|threatening|dismissive.%s
 promise_code in promises MUST be one of the legal action codes above.
 %s
-Current tick: %d.""" % [persona, realm_facts(kernel), catalog,
+Current tick: %d.""" % [persona, realm_facts(kernel), __cart_worths(kernel.data), catalog,
 		world_field_catalog(kernel), ids, event_ctx, language_line(), kernel.time.tick()]
 	return {"system": system, "user": player_text}
 

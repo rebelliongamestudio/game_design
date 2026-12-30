@@ -120,7 +120,7 @@ The opening says the realm is short of food, and the state says so too, or the a
 
 **The balance is right** when all of this holds, with no order given on the map:
 
-- At C0-07 the valley's six thousand is at least a third of the civil stores.
+- At C0-07 the valley's six thousand (300 carts) is at least a third of the civil stores.
 - A king who refuses every relief sees unrest before the harvest from the hunger itself, not only from his choices' own lines.
 - Each of the four figures is the one that fails on some path.
 - The dearest answers miss the purse unless the player also earned something on the map. The most aggressive miss the peace or the people.
