@@ -165,14 +165,12 @@ static func send_home(repo: DataRepository, state: GameState, family: String, co
 			Msg.make("house.reason.sent_early"))
 	return sent
 
-## Sends a regiment that is not engaged marching to `town` by itself, no courier and no gold: it drops
-## its area task and its battle task, `why` the reason, and its supply line, and carries the default days'
-## load again. Its newest-order marks (order_id, stance_order_id, carry_order_id) pass every courier sent
+## Sends a regiment that is not engaged marching to `town` by itself, no courier and no gold: its
+## orders lapse (OrdersLapsed, `why` the reason), its tasks and its supply line with them, and it carries the default
+## days' load again. Its newest-order marks (order_id, stance_order_id, carry_order_id) pass every courier sent
 ## so far, so an order still riding to it is set aside.
 static func walk_home(repo: DataRepository, state: GameState, code: String, town: String, why: Dictionary) -> void:
-	ArmyTasks.release(state, code, why)
-	BattleTaskSystem.clear(state, code, why)
-	SupplyLines.retire(state, code)
+	NewsBus.post(repo, state, OrdersLapsed.of(code, why))
 	var entry := Regiment.edit_of(state, code)
 	entry.carry_days = int(repo.bal("army_carry_default_days"))
 	var mark := state.next_courier_id + 1   # PLACE_MARKS and the carry mark

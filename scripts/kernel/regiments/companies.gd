@@ -3,7 +3,7 @@ extends RefCounted
 ## Soldiers for hire (docs/design/ECONOMY_SYSTEM.md §5.6): a company of data/army/companies.csv is paid
 ## for, comes to the capital, serves as the crown's own men at its own rate of pay, and leaves when the
 ## king sends it away or leaves it unpaid. It takes no people, arms or stores from the realm: its men
-## come from another realm's provinces. One at a time. GameState.companies keeps the service, Unit.company
+## come from another realm's provinces. One at a time. ArmyData.companies keeps the service, Unit.company
 ## says which regiment is one.
 
 const HIRE := "MERCENARY_HIRE"
@@ -13,15 +13,15 @@ const __FIELD := "rural_population"
 
 ## The company in the crown's service or on its way to it, "" for none.
 static func serving(state: GameState) -> String:
-	for company in state.companies:
-		if state.companies[company].lasts():
+	for company in state.army.companies:
+		if state.army.companies[company].lasts():
 			return company
 	return ""
 
 
 ## The regiment `company` came as with the service it has now, whether it has come or not.
 static func unit_of(state: GameState, company: String) -> String:
-	return "company:%s:%d" % [company, state.companies[company].hired_day]
+	return "company:%s:%d" % [company, state.army.companies[company].hired_day]
 
 
 ## The rule of the company that regiment `code` is, null for any other regiment.
@@ -84,13 +84,13 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 		return
 	var code := unit_of(state, company)
 	if not state.army_roster.has(code):
-		if state.absolute_day() >= state.companies[company].comes_day and is_open(repo, state):
+		if state.absolute_day() >= state.army.companies[company].comes_day and is_open(repo, state):
 			__arrive(repo, state, company)
 		return
 	var regiment := state.regiments[code]
 	if regiment.tie.captured or ArmySystem.living_count(repo, state, code) <= 0:
 		__forget_pay(state, code)
-		CompanyService.edit_of(state, company).end(state.absolute_day(), CompanyService.LOST)
+		state.army.service_to_write(company).end(state.absolute_day(), CompanyService.LOST)
 	elif regiment.house_service.owed_months >= int(repo.bal("company_unpaid_leave_months")) and not HouseLevies.engaged(repo, state, code):
 		var letter := RegimentLetters.company_left(repo, state, company, code)
 		if __leave(repo, state, company, CompanyService.UNPAID).is_ok():
@@ -176,16 +176,14 @@ static func __leave(repo: DataRepository, state: GameState, company: String, why
 	var gone := MilitaryRoster.send_home(repo, state, code + ":left", UnitRoster.cohort_ids_of(state, code), reason)
 	if not gone.is_ok():
 		return gone
-	ArmyTasks.release(state, code, reason)
-	BattleTaskSystem.clear(state, code, reason)
-	SupplyLines.retire(state, code)
+	NewsBus.post(repo, state, OrdersLapsed.of(code, reason))
 	ArmyGroups.leave(repo, state, code, reason)
 	for town: String in state.town_seat.keys():
 		if String(state.town_seat[town]) == code:
 			state.town_seat.erase(town)
 	ArmyRoute.set_garrison(repo, state, code)
 	__forget_pay(state, code)
-	CompanyService.edit_of(state, company).end(state.absolute_day(), why)
+	state.army.service_to_write(company).end(state.absolute_day(), why)
 	return Answer.new()
 
 

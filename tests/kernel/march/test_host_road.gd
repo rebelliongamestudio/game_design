@@ -31,7 +31,7 @@ func before_each() -> void:
 	beyond = towns[1]
 	s.tick = 20
 	s.day = 5
-	HostDepots.ensure(repo, s)
+	EnemyMuster.ensure_depots(repo, s)
 	HostMind.edit_of(s, main).enter(HostMind.MODE_ADVANCE, true)
 	__stand_at(Play.town_m(repo, town))
 

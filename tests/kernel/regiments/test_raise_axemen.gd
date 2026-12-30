@@ -19,7 +19,7 @@ func before_each() -> void:
 			town = code
 			break
 	var province := repo.burgs[town].province_code
-	state.recruitment_projects.clear()
+	state.army.recruitment_projects.clear()
 	state.ai_hosts.clear()
 	state.metrics["treasury"] = 5000
 	repo.balance["recruitment_eligible_permille"] = 1000

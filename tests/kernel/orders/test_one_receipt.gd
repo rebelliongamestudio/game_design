@@ -30,7 +30,7 @@ func __order(code: String, action := "ARMY_GARRISON", extra := {}) -> void:
 
 
 ## The courier of regiment `code` arrives today, whatever his road.
-func __arrives(code: String) -> Dictionary:
+func __arrives(code: String) -> CourierRide:
 	var i := s.couriers.find_custom(func(c: Courier) -> bool: return c.target == code)
 	var rider := s.couriers[i]
 	s.couriers.remove_at(i)
@@ -150,12 +150,14 @@ func test_a_receipt_grows_after_a_save() -> void:
 func test_the_news_says_it_once() -> void:
 	for code in army:
 		__order(code)
-	var leaving := CourierNews.news(repo, KernelEvent.OfCourier.of_rows(CourierSystem.setting_out(repo, s, 0)))
+	var leaving := CourierNews.news(repo, CourierSystem.setting_out(repo, s, 0))
 	assert_eq(leaving.size(), 1)
 	assert_eq(Words.text(NameAnswers.of(repo, s), leaving[0]), "Couriers leave the capital for %s, %s and 6 more." % [__name(army[0]), __name(army[1])])
-	var arrived := army.map(func(code: String) -> Dictionary: return __arrives(code))
-	assert_eq(CourierNews.news(repo, KernelEvent.OfCourier.of_rows(arrived)).map(Msg.key_of), ["news.courier.many_delivered"])
-	assert_eq(CourierNews.news(repo, KernelEvent.OfCourier.of_rows([arrived[0]])).map(Msg.key_of), ["news.courier.delivered"])
+	var arrived: Array[CourierRide] = []
+	for code in army:
+		arrived.append(__arrives(code))
+	assert_eq(CourierNews.news(repo, arrived).map(Msg.key_of), ["news.courier.many_delivered"])
+	assert_eq(CourierNews.news(repo, [arrived[0]]).map(Msg.key_of), ["news.courier.delivered"])
 
 
 ## Given to regiments in a battle, who take it at once, it is one order too.

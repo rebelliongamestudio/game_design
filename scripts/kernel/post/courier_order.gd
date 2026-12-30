@@ -210,7 +210,7 @@ class Terms:
 		offer = p_offer
 
 
-## ARMY_TASK: one revision of an area task (GameState.army_tasks).
+## ARMY_TASK: one revision of an area task (ArmyData.army_tasks).
 class AreaWarrant:
 	extends Warrant
 	var army_task_id := ""

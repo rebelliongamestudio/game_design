@@ -431,10 +431,8 @@ func test_hush_money_cannot_buy_the_bond() -> void:
 ## rendered and installed: a local session renders them (ComfyUI) and installs
 ## them with install_map_art.py events, then takes them off this list.
 const PENDING_INSTALL: Array[String] = [
-	"c0_32s", "c0_37g", "c0_37se", "c0_37sc",
+	"c0_32s",
 	"c0_33", "c0_33s", "c0_33d", "c0_33n",
-	"c0_36", "c0_36k", "c0_37", "c0_37s",
-	"c0_38f", "c0_38fh", "c0_38g", "c0_38b", "c0_38d", "c0_38s", "c0_38sh", "c0_38w",
 	"c0_40j", "c0_40c", "c0_40i", "c0_40w", "c0_40tr", "c0_40tc", "c0_40th", "c0_40td", "c0_40tg", "c0_40tu",
 	"c0_40vf", "c0_40vg", "c0_40vs", "c0_40wl", "c0_40wr", "c0_40wb", "c0_40wt", "c0_40wn",
 	"c0_40np", "c0_40npw", "c0_40ne", "c0_40ns",

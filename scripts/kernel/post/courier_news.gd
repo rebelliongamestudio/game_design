@@ -1,6 +1,6 @@
 class_name CourierNews
 extends RefCounted
-## The news bar's lines of the couriers' events (CourierSystem.event_of), and whom a courier rides to in words.
+## The news bar's lines of the couriers' errands (CourierRide), and whom a courier rides to in words.
 
 
 ## The news bar's lines for a batch of courier events (setting_out's, or a
@@ -14,26 +14,27 @@ extends RefCounted
 ## a lone one its `headline`, and one that a house lays aside is said by its place — so an event that overrides a riding decree is
 ## no flood. The regiments that couriers of one batch leave for, reach or are held up on the way to
 ## alike are ONE line too (TOGETHER). Every other courier is said by `headline`. The lines are messages.
-static func news(repo: DataRepository, events: Array[KernelEvent.OfCourier]) -> Array:
+static func news(repo: DataRepository, events: Array[CourierRide]) -> Array:
 	var alike := __alike(repo, events)
 	var counts := {}
 	var missed := {}  # law#decree_id -> [set aside, lost or out of time]
-	for e in events:
-		if e.law == "":
+	for ride in events:
+		var e := ride as CourierRide.Decree
+		if e == null:
 			continue
 		var k := "%s#%d" % [e.law, e.decree_id]
-		var type := e.what
-		if type == "set_out":
+		if e.what == CourierRide.SET_OUT:
 			counts[k] = int(counts.get(k, 0)) + 1
-		elif type in ["stale", "lost", "fuse"]:
+		elif e.what in MISSED:
 			var m: Array = missed.get(k, [0, 0])
-			m[0 if type == "stale" else 1] += 1
+			m[0 if e.what == CourierRide.STALE else 1] += 1
 			missed[k] = m
 	var out: Array = []
 	var said := {}
-	for e in events:
-		if e.law == "":
-			var line: Variant = headline(repo, e)
+	for ride in events:
+		var e := ride as CourierRide.Decree
+		if e == null:
+			var line: Variant = headline(repo, ride)
 			if Msg.is_blank(line):
 				continue
 			var names: Array = alike.get(__but_for_whom(line), [])
@@ -44,32 +45,34 @@ static func news(repo: DataRepository, events: Array[KernelEvent.OfCourier]) -> 
 			continue
 		var law := e.law
 		var k := "%s#%d" % [e.law, e.decree_id]
-		match e.what:
-			"set_out":
-				if not said.has(k):
-					said[k] = true
-					var n := int(counts[k])
-					out.append(Msg.make("news.decree.sent", {"law_label": law, "n": n}))
-			"laid_aside":
+		if e.what == CourierRide.SET_OUT:
+			if not said.has(k):
+				said[k] = true
+				var n := int(counts[k])
+				out.append(Msg.make("news.decree.sent", {"law_label": law, "n": n}))
+		elif e.what == CourierRide.LAID_ASIDE:
+			out.append(headline(repo, e))
+		elif e.what in MISSED:
+			var m: Array = missed[k]
+			if int(m[0]) + int(m[1]) == 1:
 				out.append(headline(repo, e))
-			"stale", "lost", "fuse":
-				var m: Array = missed[k]
-				if int(m[0]) + int(m[1]) == 1:
-					out.append(headline(repo, e))
-				elif not said.has("missed " + k):
-					said["missed " + k] = true
-					var p := {"count": int(m[0]) + int(m[1]), "law_label": law}
-					out.append(Msg.make("news.decree.set_aside", p) if int(m[1]) == 0
-						else (Msg.make("news.decree.lost", p) if int(m[0]) == 0
-						else Msg.make("news.decree.set_aside_or_lost", p)))
-		if e.places > 0:
-			var p := {"law_label": law, "reached": e.reached, "total": e.places, "n": e.days}
-			if e.reached >= e.places:
+			elif not said.has("missed " + k):
+				said["missed " + k] = true
+				var p := {"count": int(m[0]) + int(m[1]), "law_label": law}
+				out.append(Msg.make("news.decree.set_aside", p) if int(m[1]) == 0
+					else (Msg.make("news.decree.lost", p) if int(m[0]) == 0
+					else Msg.make("news.decree.set_aside_or_lost", p)))
+		if e.reach != null and e.reach.total > 0:
+			var p := {"law_label": law, "reached": e.reach.reached, "total": e.reach.total, "n": e.reach.days}
+			if e.reach.reached >= e.reach.total:
 				out.append(Msg.make("news.decree.in_force_everywhere", p))
 			else:
 				out.append(Msg.make("news.decree.reached", p))
 	return out.filter(func(l: Variant) -> bool: return not Msg.is_blank(l))
 
+
+## The ends of a decree's errand that did not bring it to its place.
+const MISSED: Array[String] = [CourierRide.STALE, CourierRide.LOST, CourierRide.FUSE]
 
 ## The lines that several regiments share, by the key of one regiment's: the same with {who} for {regiment}.
 const TOGETHER: Dictionary[String, String] = {
@@ -82,10 +85,10 @@ const TOGETHER: Dictionary[String, String] = {
 
 
 ## The regiments of the headlines of `events` that are alike but for the regiment (__but_for_whom), in order.
-static func __alike(repo: DataRepository, events: Array[KernelEvent.OfCourier]) -> Dictionary[Dictionary, Array]:
+static func __alike(repo: DataRepository, events: Array[CourierRide]) -> Dictionary[Dictionary, Array]:
 	var out: Dictionary[Dictionary, Array] = {}
 	for e in events:
-		var line: Variant = headline(repo, e) if e.law == "" else ""
+		var line: Variant = headline(repo, e) if not e is CourierRide.Decree else ""
 		if TOGETHER.has(Msg.key_of(line)):
 			var of: Array = out.get_or_add(__but_for_whom(line), [])
 			if not line["params"]["regiment"] in of:
@@ -107,123 +110,106 @@ static func __together(line: Dictionary, codes: Array) -> Dictionary:
 	return Msg.make(TOGETHER[line["key"]], said)
 
 
-## The news bar's line for a ride_day event, a message ("" for none).
-static func headline(repo: DataRepository, e: KernelEvent.OfCourier) -> Variant:
-	if e.law != "":
-		return __law_headline(repo, e)
-	if e.house != "":
-		match e.what:
-			"set_out":
-				return Msg.make("news.courier.summons_rides", {"house": e.house})
-			"delivered":
-				return Msg.make("news.courier.summons_delivered", {"house": e.house})
-			"fuse":
-				return Msg.make("news.courier.summons_fuse", {"house": e.house})
-		return ""
-	if e.waste != "":
-		match e.what:
-			"set_out":
-				return Msg.make("news.courier.waste_rides", {"province": e.waste})
-			"delivered":
-				return Msg.make("news.courier.waste_delivered", {"province": e.waste})
-			"lost":
-				return Msg.make("news.courier.waste_lost", {"province": e.waste})
-			"laid_aside":
-				return Msg.make("news.courier.waste_laid_aside", {"province": e.waste})
-			"fuse":
-				return Msg.make("news.courier.waste_fuse", {"province": e.waste})
-		return ""
-	if not Msg.is_blank(e.battle_place):
-		return __report_headline(repo, e)
-	var regiment: Variant = recipient(e.regiment)
-	match e.what:
-		"set_out":
-			if not Msg.is_blank(e.place):
-				if e.from_capital:
-					return Msg.make("news.courier.spy_leaves_capital", {"place": e.place})
-				return Msg.make("news.courier.spy_rides", {"place": e.place})
-			if e.town != "":
-				if e.from_capital:
-					return Msg.make("news.courier.supply_leaves_capital", {"town": e.town, "regiment": regiment})
-				return Msg.make("news.courier.supply_rides", {"town": e.town, "regiment": regiment})
-			if e.from_capital:
+## The news bar's line for one ride, a message ("" for none).
+static func headline(repo: DataRepository, ride: CourierRide) -> Variant:
+	if ride is CourierRide.Decree:
+		return __law_headline(repo, ride)
+	if ride is CourierRide.Summons:
+		return __line(SUMMONS, ride.what, {"house": (ride as CourierRide.Summons).house})
+	if ride is CourierRide.Waste:
+		return __line(WASTE, ride.what, {"province": (ride as CourierRide.Waste).province})
+	if ride is CourierRide.Report:
+		return __line(REPORT, ride.what, __with_weather(repo, ride, {"place": (ride as CourierRide.Report).battle_place}))
+	if ride is CourierRide.Spy:
+		if ride.what == CourierRide.SET_OUT and ride.from_capital:
+			return Msg.make("news.courier.spy_leaves_capital", {"place": (ride as CourierRide.Spy).place})
+		return __line(SPY, ride.what, __with_weather(repo, ride, {"place": (ride as CourierRide.Spy).place}))
+	return __order_headline(repo, ride)
+
+
+## The lines of an errand, by its turn; a turn that is not there is not news.
+const SUMMONS: Dictionary[String, String] = {CourierRide.SET_OUT: "news.courier.summons_rides",
+	CourierRide.DELIVERED: "news.courier.summons_delivered", CourierRide.FUSE: "news.courier.summons_fuse"}
+const WASTE: Dictionary[String, String] = {CourierRide.SET_OUT: "news.courier.waste_rides",
+	CourierRide.DELIVERED: "news.courier.waste_delivered", CourierRide.LOST: "news.courier.waste_lost",
+	CourierRide.LAID_ASIDE: "news.courier.waste_laid_aside", CourierRide.FUSE: "news.courier.waste_fuse"}
+const REPORT: Dictionary[String, String] = {CourierRide.SET_OUT: "news.courier.report_rides",
+	CourierRide.DELIVERED: "news.courier.report_delivered", CourierRide.FUSE: "news.courier.report_fuse",
+	CourierRide.SLOW: "news.courier.report_slow"}
+const SPY: Dictionary[String, String] = {CourierRide.SET_OUT: "news.courier.spy_rides",
+	CourierRide.SPY_REPORT: "news.courier.spy_reports", CourierRide.FUSE: "news.courier.spy_fuse",
+	CourierRide.SLOW: "news.courier.spy_slow"}
+
+
+static func __line(lines: Dictionary[String, String], what: String, words: Dictionary) -> Variant:
+	return Msg.make(lines[what], words) if lines.has(what) else ""
+
+
+static func __with_weather(repo: DataRepository, ride: CourierRide, words: Dictionary) -> Dictionary:
+	if ride.what == CourierRide.SLOW:
+		words["weather_lower"] = WeatherKind.label_of(repo, ride.weather)
+	return words
+
+
+## The line of one who takes orders to a regiment, or a letter.
+static func __order_headline(repo: DataRepository, ride: CourierRide) -> Variant:
+	var regiment: Variant = recipient(ride.regiment)
+	var orders := ride as CourierRide.Orders
+	var town := orders.town if orders != null else ""
+	match ride.what:
+		CourierRide.SET_OUT:
+			if town != "":
+				if ride.from_capital:
+					return Msg.make("news.courier.supply_leaves_capital", {"town": town, "regiment": regiment})
+				return Msg.make("news.courier.supply_rides", {"town": town, "regiment": regiment})
+			if ride.from_capital:
 				return Msg.make("news.courier.leaves_capital", {"regiment": regiment})
 			return Msg.make("news.courier.rides", {"regiment": regiment})
-		"spy_report":
-			return Msg.make("news.courier.spy_reports", {"place": e.place})
-		"delivered":
-			if e.town != "":
-				return Msg.make("news.courier.supply_delivered", {"regiment": regiment, "town": e.town})
+		CourierRide.DELIVERED:
+			if town != "":
+				return Msg.make("news.courier.supply_delivered", {"regiment": regiment, "town": town})
 			if Msg.is_message(regiment):
 				return Msg.make("news.courier.letter_delivered", {"recipient": regiment})
 			return Msg.make("news.courier.delivered", {"regiment": regiment})
-		"stale":
+		CourierRide.STALE:
 			return Msg.make("news.courier.stale", {"regiment": regiment})
-		"lapsed":
-			if Msg.is_blank(e.why):
+		CourierRide.LAPSED:
+			if orders == null or Msg.is_blank(orders.why):
 				return Msg.make("news.courier.seat_lapsed", {"regiment": regiment})
-			return Msg.make("news.courier.lapsed", {"regiment": regiment, "why": e.why})
-		"lost":
+			return Msg.make("news.courier.lapsed", {"regiment": regiment, "why": orders.why})
+		CourierRide.LOST:
 			return Msg.make("news.courier.lost", {"regiment": regiment})
-		"fuse":
-			if not Msg.is_blank(e.place):
-				return Msg.make("news.courier.spy_fuse", {"place": e.place})
+		CourierRide.FUSE:
 			if Msg.is_message(regiment):
 				return Msg.make("news.courier.letter_fuse", {"recipient": regiment})
 			return Msg.make("news.courier.fuse", {"regiment": regiment})
-		"slow":
-			var wx: Variant = WeatherKind.label_of(repo, e.weather)
-			if not Msg.is_blank(e.place):
-				return Msg.make("news.courier.spy_slow", {"place": e.place, "weather_lower": wx})
-			return Msg.make("news.courier.slow", {"regiment": regiment, "weather_lower": wx})
-	return ""
-
-
-## The line for a battle report's courier: it names the battle's place.
-static func __report_headline(repo: DataRepository, e: KernelEvent.OfCourier) -> Variant:
-	var words := {"place": e.battle_place}
-	match e.what:
-		"set_out":
-			return Msg.make("news.courier.report_rides", words)
-		"delivered":
-			return Msg.make("news.courier.report_delivered", words)
-		"fuse":
-			return Msg.make("news.courier.report_fuse", words)
-		"slow":
-			words["weather_lower"] = WeatherKind.label_of(repo, e.weather)
-			return Msg.make("news.courier.report_slow", words)
+		CourierRide.SLOW:
+			return Msg.make("news.courier.slow", {"regiment": regiment, "weather_lower": WeatherKind.label_of(repo, ride.weather)})
 	return ""
 
 
 ## A decree's courier in the news (headline): the law by its label, the
 ## place by its name.
-static func __law_headline(repo: DataRepository, e: KernelEvent.OfCourier) -> Variant:
-	var law := e.law
+static func __law_headline(repo: DataRepository, e: CourierRide.Decree) -> Variant:
 	var target := e.regiment
-	var place := LawDecrees.place_label(repo, null, target)
-	var to_place := target.begins_with(LawsHeld.PROVINCE_PREFIX) or target.begins_with(LawsHeld.TOWN_PREFIX)
+	var words := __with_weather(repo, e, {"law_label": e.law, "place": LawDecrees.place_label(repo, null, target)})
 	match e.what:
-		"set_out":
-			if e.from_capital:
-				return Msg.make("news.decree.courier_leaves_capital", {"place": place, "law_label": law})
-			return Msg.make("news.decree.courier_rides", {"place": place, "law_label": law})
-		"delivered":
-			return Msg.make("news.decree.in_force_at", {"law_label": law, "place": place})
-		"stale":
-			return Msg.make("news.decree.stale", {"law_label": law, "place": place})
-		"laid_aside":
-			return Msg.make("news.decree.laid_aside", {"law_label": law, "place": place})
-		"lost":
-			if not to_place:
-				return Msg.make("news.decree.unit_gone", {"law_label": law, "place": place})
+		CourierRide.SET_OUT:
+			return Msg.make("news.decree.courier_leaves_capital" if e.from_capital else "news.decree.courier_rides", words)
+		CourierRide.DELIVERED:
+			return Msg.make("news.decree.in_force_at", words)
+		CourierRide.STALE:
+			return Msg.make("news.decree.stale", words)
+		CourierRide.LAID_ASIDE:
+			return Msg.make("news.decree.laid_aside", words)
+		CourierRide.LOST:
 			if target.begins_with(LawsHeld.PROVINCE_PREFIX):
-				return Msg.make("news.decree.province_lost", {"law_label": law, "place": place})
-			return Msg.make("news.decree.no_host", {"law_label": law, "place": place})
-		"fuse":
-			return Msg.make("news.decree.fuse", {"law_label": law, "place": place})
-		"slow":
-			var wx: Variant = WeatherKind.label_of(repo, e.weather)
-			return Msg.make("news.decree.slow", {"law_label": law, "place": place, "weather_lower": wx})
+				return Msg.make("news.decree.province_lost", words)
+			return Msg.make("news.decree.no_host" if target.begins_with(LawsHeld.TOWN_PREFIX) else "news.decree.unit_gone", words)
+		CourierRide.FUSE:
+			return Msg.make("news.decree.fuse", words)
+		CourierRide.SLOW:
+			return Msg.make("news.decree.slow", words)
 	return ""
 
 

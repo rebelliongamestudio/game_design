@@ -14,7 +14,7 @@ static func depth_m(sheet_rect: Rect2, table_w: float) -> float:
 ## The laid sheet's width on the oak: war_table_w_m for one cell (always),
 ## else narrowed so a deep union (a 1 x 4 column of cells) is no deeper than
 ## war_table_max_depth_m. `sheet` is the WarSheets row or union.
-static func width_for(repo: DataRepository, sheet: Dictionary) -> float:
+static func width_for(sheet: Dictionary) -> float:
 	var w := LookTables.number("war_table_w_m")
 	var rect: Rect2 = sheet["rect"]
 	if int(sheet.get("cols", 1)) * int(sheet.get("rows", 1)) <= 1 or rect.size.y <= 0.0:
@@ -291,7 +291,7 @@ static func rows_for(sheet_rect: Rect2, nx: int) -> int:
 
 ## Each vertex's distance from the shore as a share (0..1) of the sea-hatch
 ## reach: the mesh's COLOR.r.
-static func shore_share(repo: DataRepository, raw_m: PackedFloat32Array, nx: int, nz: int, table_w: float, depth: float) -> PackedFloat32Array:
+static func shore_share(raw_m: PackedFloat32Array, nx: int, nz: int, table_w: float, depth: float) -> PackedFloat32Array:
 	var reach := maxf(LookTables.number("war_sea_hatch_reach_m"), 0.001)
 	var shore := shore_distance(raw_m, nx, nz, table_w / float(nx - 1), depth / float(nz - 1), reach)
 	for k in shore.size():

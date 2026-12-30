@@ -34,7 +34,7 @@ func test_form_names_and_summary() -> void:
 	assert_eq(s.men, ArmySystem.living_count(repo, state, land[0]) + ArmySystem.living_count(repo, state, land[1]))
 	assert_eq(s.slowest_km, minf(ArmyRoute.speed_km_per_day(repo, state, land[0]),
 		ArmyRoute.speed_km_per_day(repo, state, land[1])))
-	assert_eq(String(state.army_group_log[0].reason), "test")
+	assert_eq(String(state.army.army_group_log[0].reason), "test")
 
 
 func test_too_few_and_ineligible_refused() -> void:
@@ -42,7 +42,7 @@ func test_too_few_and_ineligible_refused() -> void:
 	assert_false(refused.is_ok())
 	assert_eq(refused.error, Msg.make("order.refused.army_too_small", {"need": int(repo.bal("army_group_min_members"))}))
 	assert_false(ArmyGroups.form(repo, state, [land[0], "no_such_unit", land[0]], "test").is_ok())
-	assert_true(state.army_groups.is_empty())
+	assert_true(state.army.army_groups.is_empty())
 
 
 func test_joining_leaves_old_group_which_dissolves() -> void:
@@ -51,7 +51,7 @@ func test_joining_leaves_old_group_which_dissolves() -> void:
 	assert_false(ArmyGroup.find(state, first) != null, "1st Army fell below two and dissolved")
 	assert_eq(ArmyGroups.group_of(state, land[1]), second)
 	assert_eq(ArmyGroups.group_of(state, land[0]), "")
-	var tail := state.army_group_log.slice(state.army_group_log.size() - 3)
+	var tail := state.army.army_group_log.slice(state.army.army_group_log.size() - 3)
 	assert_eq(tail.map(func(e: Change.Entry) -> Variant: return e.reason), [
 		Msg.make("army.group.reason.joined", {"army": "2nd Army"}), Msg.make("army.group.reason.too_few"), "test"],
 		"the kernel's own reasons are messages; a caller's are kept as given")
@@ -63,7 +63,7 @@ func test_joining_leaves_old_group_which_dissolves() -> void:
 func test_disband() -> void:
 	var id := ArmyGroups.form(repo, state, [land[0], land[1], land[2]], "test").id
 	assert_true(ArmyGroups.disband(repo, state, id, "test"))
-	assert_true(state.army_groups.is_empty())
+	assert_true(state.army.army_groups.is_empty())
 	assert_false(ArmyGroups.disband(repo, state, id, "test"))
 
 
@@ -80,7 +80,7 @@ func test_an_emptied_member_leaves_at_the_days_end() -> void:
 	assert_does_not_have(state.to_dict(), "news_box", "read, and gone")
 	_kill(land[1], MilitaryRoster.living(state, land[1]))
 	ArmyGroups.let_go(repo, state)
-	assert_true(state.army_groups.is_empty(), "a group left with one dissolves")
+	assert_true(state.army.army_groups.is_empty(), "a group left with one dissolves")
 
 
 func test_a_regiment_its_house_calls_home_leaves() -> void:
@@ -112,6 +112,19 @@ func test_reconcile_finds_them_without_news() -> void:
 	assert_eq(ArmyGroup.find(state, id).members, [land[0], land[1]] as Array[String])
 
 
+## A save made right after a regiment was sent home reads back as it was: it leaves its group in its turn, not at loading.
+func test_a_save_made_before_the_news_is_read_keeps_the_member_till_then() -> void:
+	var id := ArmyGroups.form(repo, state, [land[0], land[1], land[2]], "test").id
+	_kill(land[2], MilitaryRoster.living(state, land[2]))
+	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	ArmyGroups.reconcile(repo, back)
+	assert_eq(StateRecord.save_list(back.army.army_groups), StateRecord.save_list(state.army.army_groups))
+	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(state))
+	for one: GameState in [state, back]:
+		ArmyGroups.let_go(repo, one)
+		assert_eq(ArmyGroup.find(one, id).members, [land[0], land[1]] as Array[String])
+
+
 func _kill(code: String, men: int) -> void:
 	for from: String in ["fit", "wounded"]:
 		var some := mini(men, People.count(state, code, from))
@@ -132,7 +145,7 @@ func test_split_leaves() -> void:
 func test_save_round_trip() -> void:
 	var id := ArmyGroups.form(repo, state, [land[0], land[1]], "test").id
 	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
-	assert_eq(StateRecord.save_list(back.army_groups), StateRecord.save_list(state.army_groups))
-	assert_eq(back.army_group_next_id, 1)
-	assert_eq(StateRecord.save_list(back.army_group_log), StateRecord.save_list(state.army_group_log))
+	assert_eq(StateRecord.save_list(back.army.army_groups), StateRecord.save_list(state.army.army_groups))
+	assert_eq(back.army.army_group_next_id, 1)
+	assert_eq(StateRecord.save_list(back.army.army_group_log), StateRecord.save_list(state.army.army_group_log))
 	assert_eq(ArmyGroups.group_of(back, land[1]), id)

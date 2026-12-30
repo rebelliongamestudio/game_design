@@ -21,12 +21,9 @@ const __TAKEN := "letter.title.siege_taken"
 
 
 ## Writes the letters of the day's siege `events`, a letter a town, towns in code order.
-static func route(repo: DataRepository, state: GameState, events: Array[WarNews]) -> void:
+static func route(repo: DataRepository, state: GameState, events: Array[SiegeNews]) -> void:
 	var news: Dictionary[String, Array] = {}
-	for one in events:
-		var e := one as SiegeNews
-		if e == null:
-			continue
+	for e in events:
 		var kind := e.kind
 		if e is SiegeNews.Ended and (e as SiegeNews.Ended).why == SiegeSystem.LAND_IS_OURS:
 			continue   # nothing is lost: the letter of the war's end says whose the land is

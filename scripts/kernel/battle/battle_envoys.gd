@@ -294,7 +294,7 @@ static func __carry_out(repo: DataRepository, state: GameState, battle: Battle, 
 			BattleRetreat.fall_back(repo, state, code, battle)
 			BattleBreak.let_go(repo, state, code, theirs)
 	for host: String in hosts:
-		HostMind.edit_of(state, host).hold_talks_until(state.absolute_day() + int(repo.bal("parley_cooldown_days")))
+		HostMind.talked(repo, state, host)
 	BattleSystem.close(repo, state, battle, String(ENDS[outcome]), events)
 	state.battles = state.battles.filter(func(b: Battle) -> bool: return b.id != battle.id)
 	if line.gold > 0:

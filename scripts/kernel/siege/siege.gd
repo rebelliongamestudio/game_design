@@ -22,8 +22,8 @@ extends StateRecord
 ##
 ## An old save lacks the plan, the bombardment and the blockade; such a record reads them at
 ## rest and saves them once they are set. A new record holds all of them from its opening.
-## The flags are saved as true or false. A host's mind keeps only `siege_id`, set until the siege's
-## end has been told.
+## The flags are saved as true or false. A host that has left is in `untold` until the siege's end has been told
+## of it (drop).
 
 ## The figures an old save kept on the host minds (SiegeOpening.migrate erases them).
 const LEGACY := ["siege_progress", "siege_days", "siege_town", "assault", "assault_due", "starved"]
@@ -53,6 +53,7 @@ var woken: Array[String] = []
 @export_group(UNLESS_AT_REST)
 ## Tactic code -> the men put to it (SiegeTactics); empty for no plan received.
 var alloc: Dictionary = {}
+var untold: Array[String] = []  ## the hosts that have left and whose siege's end is still to be told
 var history: Array[Line] = []
 var engines_built := 0
 var engine_work := 0
@@ -211,10 +212,13 @@ static func at_town(state: GameState, town_code: String) -> Siege:
 	return state.sieges.get(of_town(state, town_code))
 
 
-## The record the host's mind names, null for none. Read only.
+## The record `host` is in, or has left and is still to be told the end of; null for none. Read only.
 static func of_host(state: GameState, host: String) -> Siege:
-	var mind := HostMind.of(state, host)
-	return state.sieges.get(mind.siege_id) if mind != null else null
+	for id: String in state.sieges:
+		var rec := state.sieges[id]
+		if host in rec.hosts or host in rec.untold:
+			return rec
+	return null
 
 
 ## Record `id`, to be written (StateRecord.edit).
@@ -222,8 +226,7 @@ static func edit_of(state: GameState, id: String) -> Siege:
 	return edit(state.sieges, id) as Siege
 
 
-## The host leaves its town's record; the figures reset once no host is left. The mind keeps
-## `siege_id` until the end is told (drop).
+## The host leaves its town's record, which has its end still to tell (drop); the figures reset once no host is left.
 static func leave(state: GameState, host: String) -> void:
 	for id: String in state.sieges.keys():
 		if not host in state.sieges[id].hosts:
@@ -232,26 +235,17 @@ static func leave(state: GameState, host: String) -> void:
 		rec.remove_host(host)
 		if rec.hosts.is_empty():
 			rec.reset_figures()
-			__forget(state, id)
 
 
-## The mind forgets its record; the record goes once no host is in it and no mind names it.
+## The end has been told of `host`; the record goes once no host is in it and no other is still to be told of.
 static func drop(state: GameState, host: String) -> void:
-	var mind := HostMind.of(state, host)
-	var id := mind.siege_id if mind != null else ""
-	if id != "":
-		HostMind.edit_of(state, host).forget_siege()
-	__forget(state, id)
-
-
-## Erases record `id` when no host is in it and no mind names it.
-static func __forget(state: GameState, id: String) -> void:
-	if not state.sieges.has(id) or not state.sieges[id].hosts.is_empty():
-		return
-	for h: String in state.ai_hosts:
-		if state.ai_hosts[h].siege_id == id:
-			return
-	state.sieges.erase(id)
+	for id: String in state.sieges.keys():
+		if not host in state.sieges[id].untold:
+			continue
+		var rec := edit_of(state, id)
+		rec.told_of(host)
+		if rec.hosts.is_empty() and not rec.untold.any(func(other: String) -> bool: return state.ai_hosts.has(other)):
+			state.sieges.erase(id)
 
 
 # --- Reading ---------------------------------------------------------------------
@@ -295,13 +289,27 @@ func add_host(host: String) -> void:
 	if host in hosts:
 		return
 	touch()
+	untold.erase(host)
 	hosts.append(host)
 	hosts.sort()
 
 
+## `host` leaves, and the end is still to be told of it.
 func remove_host(host: String) -> void:
 	touch()
 	hosts.erase(host)
+	owe_the_end(host)
+
+
+func owe_the_end(host: String) -> void:
+	touch()
+	if not host in untold:
+		untold.append(host)
+
+
+func told_of(host: String) -> void:
+	touch()
+	untold.erase(host)
 
 
 ## Adds the crown's besieging units, code order.

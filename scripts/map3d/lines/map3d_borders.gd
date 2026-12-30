@@ -177,7 +177,7 @@ static func chain_segments(segments: Array) -> Array:
 ## A kingdom's live outline rings in world metres, smoothed through the
 ## province corners (map_border_smoothing_steps),
 ## closed, and resampled to `step_m` so they drape over the relief.
-static func kingdom_lines(repo: DataRepository, borders: RealmBorders, world: Dictionary,
+static func kingdom_lines(borders: RealmBorders, world: Dictionary,
 		kingdom_code: String, step_m: float) -> Array:
 	var steps := int(LookTables.number("map_border_smoothing_steps"))
 	var out: Array = []

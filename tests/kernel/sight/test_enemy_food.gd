@@ -33,7 +33,7 @@ func before_each() -> void:
 			town = t
 	s.tick = 20
 	s.day = 5
-	HostDepots.ensure(repo, s)
+	EnemyMuster.ensure_depots(repo, s)
 	HostMind.edit_of(s, main).enter(HostMind.MODE_ADVANCE, true)
 	__stand_at(Play.town_m(repo, town))
 
@@ -171,7 +171,7 @@ func test_a_spy_who_finds_a_host_is_news_for_the_days_letter() -> void:
 	var at := s.foes[HostRoad.lead_of(repo, s, main)].at()
 	var event := SpySystem.observe(repo, s, Courier.new(0, CourierKind.SPY, "", at))
 	assert_eq(__news(EnemyFood.from_spies([event])), [EnemyFood.FOUND])
-	assert_eq(EnemyFood.from_spies([{"type": "arrived"}]), [])
+	assert_eq(EnemyFood.from_spies([CourierRide.Orders.new()]), [])
 
 
 func test_a_cut_road_of_a_host_the_crown_has_no_word_of_makes_no_letter() -> void:

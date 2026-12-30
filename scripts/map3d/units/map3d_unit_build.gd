@@ -313,4 +313,4 @@ func warm() -> void:
 
 ## Each frame: the men of freed units walk off the field (a loaded state keeps none).
 func step_leaving(ctx: Map3DContext, delta: float) -> void:
-	Map3DRally.step_leaving(ctx.repo, leaving, pieces, delta if same_state else INF, ctx.height_at)
+	Map3DRally.step_leaving(leaving, pieces, delta if same_state else INF, ctx.height_at)

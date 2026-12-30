@@ -69,7 +69,7 @@ func test_settlement_releases_once_to_civilians() -> void:
 	var result := _settled("ransom52")
 	assert_eq(result.released, 10)
 	assert_eq(int(state.metrics.treasury), 70)
-	assert_eq(state.get("unit_prize_gold").get("holder"), 30)
+	assert_eq(state.army.unit_prize_gold.get("holder"), 30)
 	assert_eq(int(WorldFigures.value_of(repo, state, _treasury(buyer))), 400)
 	assert_eq(PrisonerSystem.held_counts(state, "holder").total(), 50)
 	assert_eq(state.military_cohorts.source.captured_current, 50)
@@ -223,7 +223,7 @@ func test_multi_holder_gross_is_apportioned_once_and_receiver_overflow_is_atomic
 	var result := _settled(proposal.id)
 	assert_eq(result.payments[0].gross, 61)
 	assert_eq(result.payments[1].gross, 40)
-	assert_eq(state.get("unit_prize_gold"), {"holder": 18, "second_holder": 12})
+	assert_eq(state.army.unit_prize_gold, {"holder": 18, "second_holder": 12} as Dictionary[String, int])
 	assert_eq(int(state.metrics.treasury), 71)
 
 func test_save_fulfills_same_proposal_and_old_saves_default_new_accounts() -> void:
@@ -236,8 +236,8 @@ func test_save_fulfills_same_proposal_and_old_saves_default_new_accounts() -> vo
 	save.erase("unit_prize_gold")
 	save.erase("prisoner_proposals")
 	restored = GameState.from_dict(save)
-	assert_eq(restored.get("unit_prize_gold"), {})
-	assert_true(restored.prisoner_proposals.is_empty())
+	assert_eq(restored.army.unit_prize_gold, {} as Dictionary[String, int])
+	assert_true(restored.army.prisoner_proposals.is_empty())
 
 func test_ransom_reference_uses_identity_wealth_and_actual_payment_capacity() -> void:
 	repo.prisoner_terms["ransom"].base_gold = 2

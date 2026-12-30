@@ -78,10 +78,10 @@ func test_keep_pace_drives_each_figure_by_the_map() -> void:
 	piece.build.stride_m = 4.0
 	piece.build.phase_map = knots
 	var day := Map3DDayMarch.new(Vector2.ZERO, Vector2(100.0 * LookTables.number("time_day_seconds"), 0.0))
-	Map3DUnitRig.keep_pace(repo, piece, day, 0.1, 1, "R1", 0.05)
+	Map3DUnitRig.keep_pace(piece, day, 0.1, 1, "R1", 0.05)
 	assert_almost_eq((anims[0] as AnimationPlayer).speed_scale, 10.0, 1e-6)
 	assert_almost_eq((anims[1] as AnimationPlayer).speed_scale, 5.0, 1e-6)
-	Map3DUnitRig.keep_pace(repo, piece, Map3DDayMarch.new(), 0.1, 1, "R1", 0.05)
+	Map3DUnitRig.keep_pace(piece, Map3DDayMarch.new(), 0.1, 1, "R1", 0.05)
 	assert_eq((anims[0] as AnimationPlayer).speed_scale, 1.0, "at rest it plays as authored")
 
 

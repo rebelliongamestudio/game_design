@@ -79,7 +79,7 @@ func __raise(code: String, done := true) -> void:
 	var levy := RecruitmentProject.of(request, quote, [], 5, Change.OfMetric.new())
 	if done:
 		levy.complete(30, {})
-	s.recruitment_projects.append(levy)
+	s.army.add_project(levy)
 
 
 ## The house whose men `code` is, summoned on `sent` and there from `from_day`.
@@ -200,7 +200,7 @@ func test_a_battle_of_another_war_is_not_this_ones() -> void:
 
 func test_a_hired_company_counts_where_it_held_a_field() -> void:
 	var company: String = repo.companies.keys()[0]
-	s.companies[company] = CompanyService.of(came - 40, 8)
+	s.army.hire(company, CompanyService.of(came - 40, 8))
 	__fight(Companies.unit_of(s, company), false)
 	assert_eq(__named(), "")
 	__fight(Companies.unit_of(s, company))
@@ -250,7 +250,7 @@ func test_the_first_that_is_true_is_named() -> void:
 	__summon(code, came - 30, came - 25)
 	assert_eq(__named(), WarPreparation.HOUSE)
 	var company: String = repo.companies.keys()[0]
-	s.companies[company] = CompanyService.of(came - 40, 8)
+	s.army.hire(company, CompanyService.of(came - 40, 8))
 	__fight(Companies.unit_of(s, company))
 	assert_eq(__named(), WarPreparation.COMPANY)
 	s.battle_records.erase(BattleRecord.find(s, 2))

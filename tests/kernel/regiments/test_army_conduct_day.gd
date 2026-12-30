@@ -33,9 +33,10 @@ func before_each() -> void:
 			break
 	state.day = 1
 	state.forage_stripped.clear()
-	state.conduct_marks.clear()
+	state.army.conduct_marks.clear()
+	state.men_marks.clear()
 	state.hazards.clear()
-	state.grievance.clear()
+	state.army.grievance.clear()
 	state.metrics["legitimacy"] = 50.0
 	for c: String in state.regiments:
 		var e := Regiment.edit_of(state, c)

@@ -21,8 +21,9 @@ func before_each() -> void:
 	state.tick = 5
 	state.day = 1
 	state.metrics["legitimacy"] = 50.0
-	state.conduct_marks.clear()
-	state.grievance.clear()
+	state.army.conduct_marks.clear()
+	state.men_marks.clear()
+	state.army.grievance.clear()
 	Regiment.edit_of(state, code).house_service.house = MapManors.crown(state)   # the king's own: his name pays
 	_put(code, 20, 50, 50)
 	_law(code, "plunder", "forbid")
@@ -131,7 +132,7 @@ func test_grey_land_only_at_zero_supply() -> void:
 	assert_eq(ev[0].province, foreign)
 	assert_eq(ev[0].kingdom, kingdom)
 	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001)
-	assert_eq(int(state.grievance[kingdom]), 10)
+	assert_eq(int(state.army.grievance[kingdom]), 10)
 	assert_true(state.hazards.has("forage_" + foreign))
 
 
@@ -140,7 +141,7 @@ func test_grey_grievance_halves_with_protect_women() -> void:
 	_law(code, "protect_women", "on")
 	_put(code, 0, 50, 50)
 	ArmyConduct.switch(repo, state, code, foreign, Forage.GREY)
-	assert_eq(int(state.grievance[kingdom]), 5)
+	assert_eq(int(state.army.grievance[kingdom]), 5)
 
 
 func test_enemy_start_files_unlawful_no_grievance_no_hazard() -> void:
@@ -148,7 +149,7 @@ func test_enemy_start_files_unlawful_no_grievance_no_hazard() -> void:
 	var ev := ArmyConduct.switch(repo, state, code, foreign, Forage.ENEMY)
 	assert_eq(_types(ev), ["forage_unlawful"])
 	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001)
-	assert_true(state.grievance.is_empty())
+	assert_true(state.army.grievance.is_empty())
 	assert_false(state.hazards.has("forage_" + foreign))
 
 
@@ -195,7 +196,7 @@ func test_incident_once_per_unit_per_month() -> void:
 func test_mark_once() -> void:
 	assert_true(ArmyConduct.mark_once(repo, state, "k"))
 	assert_false(ArmyConduct.mark_once(repo, state, "k"))
-	assert_eq(int(state.conduct_marks["k"]), state.tick)
+	assert_eq(int(state.army.conduct_marks["k"]), state.tick)
 	state.tick += 1
 	assert_true(ArmyConduct.mark_once(repo, state, "k"))
 
@@ -257,7 +258,8 @@ func test_havoc_spreads_unless_forbidden() -> void:
 	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001)
 	# no_havoc on: only the first
 	state.metrics["legitimacy"] = 50.0
-	state.conduct_marks.clear()
+	state.army.conduct_marks.clear()
+	state.men_marks.clear()
 	Regiment.edit_of(state, code).provisions.forage = ""
 	Regiment.edit_of(state, other).provisions.forage = ""
 	_law(code, "no_havoc", "on")

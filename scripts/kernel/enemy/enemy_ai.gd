@@ -97,7 +97,7 @@ static func __muster(repo: DataRepository, state: GameState) -> void:
 ## ForeignCourts.keeps_home keeps it home that day; then its mind keeps the
 ## reason (kept_home) and it stays assembled for good. A host that musters (EnemyMuster)
 ## also gathers its days first, and again when it has come home or was beaten in its camp, and no host with a depot
-## at its camp leaves it while that holds too little (HostDepots.is_ready). The guard it leaves there
+## at its camp leaves it while that holds too little (EnemyMuster.is_ready). The guard it leaves there
 ## (EnemyGarrison.leave_guard) keeps the camp, beaten or not, and never sets out. A host under a truce eats
 ## its own supplies and does nothing else; the day after its last it is in
 ## ADVANCE again. A host in the field then
@@ -118,7 +118,7 @@ static func __muster(repo: DataRepository, state: GameState) -> void:
 static func step_day(repo: DataRepository, state: GameState) -> Array[HostNews]:
 	var events: Array[HostNews] = []
 	__muster(repo, state)
-	HostDepots.ensure(repo, state)
+	EnemyMuster.ensure_depots(repo, state)
 	EnemyHostMarch.ensure_deployments(repo, state, events)
 	EnemyAnswer.look(repo, state)
 	var today := state.absolute_day()

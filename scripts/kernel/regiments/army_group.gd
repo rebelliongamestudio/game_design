@@ -1,6 +1,6 @@
 class_name ArmyGroup
 extends StateRecord
-## An army of the crown's, a selection group (ArmyGroups): in the list `state.army_groups`.
+## An army of the crown's, a selection group (ArmyGroups): in the list `state.army.army_groups`.
 
 
 var id := ""  ## a number, in words
@@ -13,15 +13,10 @@ var formed_day := 0
 
 ## The group `of_id`, null for none.
 static func find(state: GameState, of_id: String) -> ArmyGroup:
-	for group in state.army_groups:
+	for group in state.army.army_groups:
 		if group.id == of_id:
 			return group
 	return null
-
-
-## The same, to write.
-static func edit_of(state: GameState, of_id: String) -> ArmyGroup:
-	return edit_in(state.army_groups, find(state, of_id))
 
 
 func lose(code: String) -> void:

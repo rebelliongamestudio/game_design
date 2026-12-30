@@ -64,6 +64,15 @@ func test_the_look_before_an_order_hides_nothing_from_the_seal() -> void:
 	assert_eq(s.fingerprints(true), sealed, "and does not remember it")
 
 
+## The same of a record that a subject keeps (SubjectData).
+func test_nor_does_it_hide_what_a_subject_keeps() -> void:
+	s.sight.scouted("foe").sighted(3)
+	var sealed := s.fingerprints()
+	s.sight.scout_log["foe"].contact = 4
+	assert_eq(s.changed_since(sealed, false), ["scout_log"] as Array[String])
+	assert_eq(s.fingerprints(true), sealed)
+
+
 ## The same order again is answered by its receipt, and the same id on another order is refused.
 func test_a_repeated_levy_is_answered_by_its_receipt() -> void:
 	var system := ActionSystem.new(data)

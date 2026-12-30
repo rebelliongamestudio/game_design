@@ -171,8 +171,8 @@ func test_a_hungry_regiment_in_the_field_is_offered_a_town_that_feeds_it() -> vo
 	var params := offered[0].request.params
 	ActionSystem.new(repo).execute(offered[0].request, s)
 	assert_eq(MissiveBoard.orders_of(repo, s, s.missives[0]), [], "the order is on its way")
-	s.supply_lines[code] = SupplyLines.new_record(params["town"], 1000, 0)
-	SupplyLine.edit_of(s, code).state = SupplyLines.FLOWING
+	s.march.set_line(code, SupplyLines.new_record(params["town"], 1000, 0))
+	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	offered = MissiveBoard.orders_of(repo, s, s.missives[0])
 	assert_eq(int(offered[0].request.params["rate"]), 1200, "more from the town that feeds it")
 
@@ -184,7 +184,7 @@ func _in_field(i: int, days := 0) -> void:
 	entry.camp_town = ""
 	@warning_ignore("integer_division")  # a day's food, whole
 	entry.supplies = ArmyStores.supply_use(repo, Units.row(repo, code, s), s) * days / Calendar.DAYS_PER_TICK + (1 if days > 0 else 0)
-	s.supply_lines.erase(code)
+	s.march.drop_line(code)
 	assert_eq(SupplyLines.home_town(repo, s, code), "")
 
 
@@ -264,8 +264,8 @@ func test_deserters_whose_town_runs_dry_are_offered_another() -> void:
 	_in_field(0)
 	var dry := TownStores.nearest(repo, Units.position_of(repo, s, Units.row(repo, codes[0], s)), towns)
 	s.town_stock[dry] = TownStock.new(0, 0, 0)
-	s.supply_lines[codes[0]] = SupplyLines.new_record(dry, 1000, 0)
-	SupplyLine.edit_of(s, codes[0]).state = SupplyLines.FLOWING
+	s.march.set_line(codes[0], SupplyLines.new_record(dry, 1000, 0))
+	s.march.line_to_write(codes[0]).state = SupplyLines.FLOWING
 	ArmyLetters.file(repo, s, [_event("deserting")])
 	assert_string_contains(_now(s.missives[0], "today_")[0], " can feed them for ")
 	var offers := MissiveBoard.orders_of(repo, s, s.missives[0])
@@ -334,8 +334,32 @@ func test_plunder_and_havoc_of_one_day_are_one_letter() -> void:
 	assert_eq(s.missives[0].facts.size(), 2)
 
 
+## The bus brings the news as it happened: what a regiment has left is looked at after its conduct. Each has titles
+## of its own, so the letters do not depend on it.
+func test_food_and_conduct_may_come_in_either_order() -> void:
+	var both := func(types: Array) -> Array[RegimentNews]:
+		var out: Array[RegimentNews] = []
+		for i in 2:
+			for type: String in types:
+				out.append(_event(type, i, i))
+		return out
+	var roads: Array[RegimentNews] = both.call(["set_out", "order_void", "town_dry", "order_lost", "cancelled", "opened", "cut",
+		"front", "front_cleared", "restored"])
+	var left: Array[RegimentNews] = both.call(["low", "empty", "town_low"])
+	var conduct: Array[RegimentNews] = both.call(["forage_incident", "forage_havoc", "forage_unlawful", "stripped_bare",
+		"deserting", "deserting_big"])
+	var written: Array = []
+	for news: Array[RegimentNews] in [roads + left + conduct, roads + conduct + left]:
+		before_each()
+		for day in 2:
+			ArmyLetters.file(repo, s, news)
+			_wait(1)
+		written.append(StateRecord.save_list(s.missives))
+	assert_gt(written[0].size(), 5)
+	assert_eq(written[1], written[0])
+
 func test_the_order_for_the_unfed_refuses_one_that_is_fed() -> void:
 	_in_field(0)
-	s.supply_lines[codes[0]] = SupplyLines.new_record(towns[0], 1000, 0)
+	s.march.set_line(codes[0], SupplyLines.new_record(towns[0], 1000, 0))
 	var request := ActionRequest.make(SupplyRelief.ORDER, {"from": "", "town": towns[0], "regiments": [codes[0]]})
 	assert_eq(ActionSystem.new(repo).validate(request, s)["key"], "order.refused.is_fed")

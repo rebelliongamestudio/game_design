@@ -235,10 +235,10 @@ func test_a_stars_seed_is_its_ids_and_its_weight_its_state() -> void:
 	assert_ne(a, LedgerStarMotion.seed_of("character:marshal"))
 	assert_between(a.r, 0.0, 1.0)
 	assert_between(a.g, 0.0, 1.0)
-	assert_almost_eq(LedgerStarMotion.custom_of(repo, "x", 1.0, false).b, 1.0, 1e-6)
-	assert_almost_eq(LedgerStarMotion.custom_of(repo, "x", 0.4, false).b,
+	assert_almost_eq(LedgerStarMotion.custom_of("x", 1.0, false).b, 1.0, 1e-6)
+	assert_almost_eq(LedgerStarMotion.custom_of("x", 0.4, false).b,
 		LookTables.number("ledger_spark_dimmed") * pow(0.4, 2.2), 1e-6, "dimmed: its share of the star's perceived opacity")
-	assert_almost_eq(LedgerStarMotion.custom_of(repo, "x", 1.0, true).b, LookTables.number("ledger_spark_selected"), 1e-6)
+	assert_almost_eq(LedgerStarMotion.custom_of("x", 1.0, true).b, LookTables.number("ledger_spark_selected"), 1e-6)
 
 
 func test_the_selected_stars_current_is_stronger() -> void:

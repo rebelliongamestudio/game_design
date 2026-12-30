@@ -573,7 +573,7 @@ func test_garrison_slain_to_the_last_man_loses_the_town() -> void:
 	if fallen.is_empty():
 		return
 	assert_eq(int(fallen[0]["garrison_out"]), 0, "no one marched out")
-	var text := " ".join(MissiveWriter.battle_report(repo, s, [], SiegeSystem.news(ev)).facts.map(
+	var text := " ".join(MissiveWriter.battle_report(repo, s, [], LettersOfTheDay.told_in(repo, ev, LettersOfTheDay.Teller.BATTLE)).facts.map(
 		func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of_the_tables(repo), f.told())))
 	assert_false(text.contains("marches out"), "no survivor marches out of a garrison slain: " + text)
 	assert_false(text.contains("[missing template"), text)
@@ -768,7 +768,7 @@ func test_lifted_siege_leaves_no_record() -> void:
 	var ev := HostSieges.settle_day(repo, s, [])
 	assert_eq(_of(ev, "siege_lifted").size(), 1, "the lift is told once")
 	assert_eq(Siege.of_town(s, town), "", "no record is left for the town")
-	assert_false(s.ai_hosts[main].holds("siege_id"))
+	assert_null(Siege.of_host(s, main))
 	s.ai_hosts[main].mode = "SIEGE"
 	SiegeOpening.ensure_for(repo, s, main)
 	assert_eq(Siege.of_town(s, town), "s2", "a new siege opens a fresh record")
@@ -883,8 +883,8 @@ func test_a_supply_line_into_a_besieged_town_is_cut() -> void:
 	for k: String in ["crown", "lord", "house"]:
 		TownStores.take(s, town, k, 1000000)   # the town itself has nothing left to give
 	TownStores.sync_metrics(repo, s)
-	s.supply_lines[g] = SupplyLines.new_record(dep, 1000, 1)
-	SupplyLine.edit_of(s, g).state = SupplyLines.FLOWING
+	s.march.set_line(g, SupplyLines.new_record(dep, 1000, 1))
+	s.march.line_to_write(g).state = SupplyLines.FLOWING
 	Regiment.edit_of(s, g).supplies = 0
 	var rec := SiegeOpening.ensure_for(repo, s, main)
 	var route := SupplyLines.road_px(repo, s, g, dep)
@@ -902,7 +902,7 @@ func test_a_supply_line_into_a_besieged_town_is_cut() -> void:
 		var kingdom := Units.realm_of(repo, HostMind.regiments_of(s, main)[0])
 		assert_eq(cut[0].by, kingdom, "by the besiegers' kingdom")
 		assert_eq(cut[0].host, main, "the host that holds the road")
-	assert_eq(String(s.supply_lines[g].state), SupplyLines.CUT)
+	assert_eq(String(s.march.supply_lines[g].state), SupplyLines.CUT)
 	assert_eq(int(s.regiments[g].supplies), 0, "nothing came through")
 	assert_eq(SupplyLines.day_step(repo, s).filter(func(e: RegimentNews) -> bool:
 		return e.kind == "cut").size(), 0, "said once")
@@ -1090,7 +1090,7 @@ func test_one_siege_a_town_with_the_reserve_beside_its_main_host() -> void:
 	var ev := HostSieges.settle_day(repo, s, [])
 	assert_eq(_of(ev, "siege_day").size(), 1, "one siege, not two")
 	assert_eq(SiegeSystem.record_of(s, main).days, 1, "one day of it")
-	assert_eq(String(s.ai_hosts[reserve].siege_id), String(s.ai_hosts[main].siege_id), "one record for the town")
+	assert_same(Siege.of_host(s, reserve), Siege.of_host(s, main), "one record for the town")
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
 	assert_eq(String(s.ai_hosts[main].mode), "HOLD")
 	assert_eq(String(s.ai_hosts[reserve].mode), "HOLD", "the reserve holds the town with it")
@@ -1115,7 +1115,7 @@ func test_the_siege_follows_the_lead_host() -> void:
 	var ev := HostSieges.settle_day(repo, s, [])
 	assert_gte(SiegeSystem.record_of(s, main).ladders, 123, "its work goes on")
 	assert_eq(SiegeSystem.record_of(s, main).days, 3, "and its days")
-	assert_eq(String(s.ai_hosts[reserve].siege_id), String(s.ai_hosts[main].siege_id), "one record for the town")
+	assert_same(Siege.of_host(s, reserve), Siege.of_host(s, main), "one record for the town")
 	assert_eq(_of(ev, "siege_begin").size(), 0, "the same siege, not a new one")
 	assert_eq(_of(ev, "siege_lifted").size(), 0)
 
@@ -1153,7 +1153,7 @@ func test_siege_news_is_a_battle_letter_in_fixed_words() -> void:
 	for k: String in ["siege_breached", "siege_ladders"]:
 		ev.append(SiegeNews.of(k, main, town, s.absolute_day()))
 	ev.append_array(HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town)))
-	var news := SiegeSystem.news(ev)
+	var news := LettersOfTheDay.told_in(repo, ev, LettersOfTheDay.Teller.BATTLE)
 	assert_eq(_of(news, "siege_day").size(), 0, "a day's wearing down is no news")
 	for k: String in ["siege_begin", "siege_repulsed", "siege_breached", "siege_ladders", "siege_fallen"]:
 		assert_eq(_of(news, k).size(), 1, k + " is")

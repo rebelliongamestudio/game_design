@@ -31,7 +31,7 @@ func before_each() -> void:
 			EnemyAi.spawn(repo, s, row)
 	s.tick = 20
 	s.day = 5
-	HostDepots.ensure(repo, s)
+	EnemyMuster.ensure_depots(repo, s)
 	camp = HostMind.home_m(repo, s, main)
 	EnemyMuster.set_out(repo, s, main)
 	HostMind.edit_of(s, main).enter(HostMind.MODE_ADVANCE, true)
@@ -83,7 +83,7 @@ func test_nothing_comes_from_a_burnt_camp_to_the_host_in_the_field() -> void:
 	for code: String in s.regiments.keys():   # nobody stands on its road
 		Play.place(repo, s, code, Play.town_m(repo, TownStores.depot(repo, s)) - Vector2i(90000, 0), ArmySystem.ORDER_STANDBY)
 	var before := HostMind.regiments_of(s, main).map(func(c: String) -> int: return s.foes[c].supplies)
-	assert_eq(HostRoad.deliver_day(repo, s, main, HostRoad.blockers(repo, s)).size(), 0)
+	assert_eq(EnemyHostMarch.bring_food(repo, s, main, HostRoad.blockers(repo, s)).size(), 0)
 	assert_eq(HostMind.regiments_of(s, main).map(func(c: String) -> int: return s.foes[c].supplies), before)
 
 

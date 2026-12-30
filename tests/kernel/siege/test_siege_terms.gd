@@ -161,7 +161,7 @@ func test_the_town_taken_the_besiegers_camp_is_gone_and_leaves_nothing() -> void
 	siege.day()
 	assert_eq(_told("taken").size(), 1, "premise")
 	assert_eq(CampSystem.standing(state.regiments[siege.near]), 0)
-	assert_eq(state.abandoned_camps.size(), 0)
+	assert_eq(state.march.abandoned_camps.size(), 0)
 
 
 func test_captives_are_the_besiegers() -> void:
@@ -260,7 +260,6 @@ func _king_besieged() -> void:
 	mind.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, state)
 	state.sieges.clear()
-	mind.siege_id = ""
 	SiegeOpening.ensure_for(repo, state, main)
 	_break_the_wall()
 	Play.storm_rest(repo, 0)
@@ -307,7 +306,7 @@ func test_a_hosts_terms_are_put_to_the_player_before_its_storm() -> void:
 		if choice == SiegeTerms.ACCEPT:
 			assert_eq(_of(events, "siege_fallen").size(), 1)
 			assert_eq(_of(events, "siege_fallen")[0]["terms"], "armed")
-			assert_true(_of(SiegeSystem.news(events), "siege_terms_agreed").is_empty(), "the fall tells it")
+			assert_true(_of(LettersOfTheDay.told_in(repo, events, LettersOfTheDay.Teller.BATTLE), "siege_terms_agreed").is_empty(), "the fall tells it")
 		else:
 			assert_true(_of(events, "siege_fallen").is_empty())
 			assert_true(state.sieges[_id()].assault_due, "it storms")

@@ -121,11 +121,11 @@ static func meet(repo: DataRepository, state: GameState) -> Array:
 ## on its own land, and those in its `View`.
 static func abandoned_camps(repo: DataRepository, state: GameState) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	if state.abandoned_camps.is_empty():
+	if state.march.abandoned_camps.is_empty():
 		return out
 	var realm := repo.resolve_realm("player_realm")
 	var view := View.of(repo, state)
-	for camp in state.abandoned_camps:
+	for camp in state.march.abandoned_camps:
 		var province := MapManors.province_of(repo, MapEconomy.cell_at(repo, MapCoords.metres_to_pack(repo, camp.at())), state)
 		if MapOwnership.owner_of(repo, state, province) == realm or view.sees(camp.at()):
 			out.append(camp.at())

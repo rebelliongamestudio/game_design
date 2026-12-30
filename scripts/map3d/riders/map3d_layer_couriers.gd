@@ -112,7 +112,7 @@ func step(delta: float) -> bool:
 		if _pieces.has(id):
 			var piece := _pieces[id]
 			var k := piece.node.transform.basis.get_scale().x
-			var pace := Map3DUnitRig.march_rate(ctx.repo, prev.distance_to(xz) / maxf(delta, 0.001), k,
+			var pace := Map3DUnitRig.march_rate(prev.distance_to(xz) / maxf(delta, 0.001), k,
 				piece.clip_s, piece.stride_m)
 			_sync(piece, Map3DSituations.courier(moving or not _waiting(c, xz), game.clock_speed() > 0.0), pace)
 		if not _shown_xz.has(id) or _shown_xz[id] != xz:

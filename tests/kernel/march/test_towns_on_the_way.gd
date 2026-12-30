@@ -14,7 +14,7 @@ var town := ""
 func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.summoned(repo, SuiteData.campaign(repo, 42))
-	s.supply_lines.clear()
+	s.march.supply_lines.clear()
 	var codes: Array = s.regiments.keys().filter(func(c: String) -> bool:
 		return not Units.is_naval(repo, c, s) and ArmyStores.supply_use(repo, Units.row(repo, c, s), s) >= Calendar.DAYS_PER_TICK)
 	codes.sort()
@@ -89,9 +89,7 @@ func test_the_day_of_the_supply_lines_runs_it_and_no_letter_tells_it() -> void:
 	var ev := SupplyLines.day_step(repo, s)
 	var fed := ev.filter(func(e: RegimentNews) -> bool: return e.kind == RegimentNews.FED)
 	assert_eq(fed.size(), 1)
-	var letters := s.missives.size()
-	ArmyLetters.file(repo, s, fed)
-	assert_eq(s.missives.size(), letters)
+	assert_eq(LettersNews.of_the_day(s).of_regiments.filter(func(e: RegimentNews) -> bool: return e.kind == RegimentNews.FED), [] as Array[RegimentNews])
 
 
 func test_a_load_that_lacks_little_sends_for_nothing() -> void:

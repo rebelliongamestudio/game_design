@@ -30,9 +30,10 @@ func before_each() -> void:
 			break
 	state.day = 1
 	state.forage_stripped.clear()
-	state.conduct_marks.clear()
+	state.army.conduct_marks.clear()
+	state.men_marks.clear()
 	state.hazards.clear()
-	state.grievance.clear()
+	state.army.grievance.clear()
 	state.metrics["legitimacy"] = 50.0
 	for c: String in state.regiments:
 		var e := Regiment.edit_of(state, c)
@@ -86,8 +87,8 @@ func test_twenty_four_months_twice_identical() -> void:
 				Regiment.edit_of(state, a).supplies = 0
 			for d in Calendar.DAYS_PER_TICK:
 				Play.day(engine, state, true)
-			run_log.append(JSON.stringify([StateRecord.save_table(state.regiments), StateRecord.save_table(state.military_cohorts), state.forage_stripped, state.grievance, state.conduct_marks]))
-			busy = busy or not state.forage_stripped.is_empty() or not state.conduct_marks.is_empty() \
+			run_log.append(JSON.stringify([StateRecord.save_table(state.regiments), StateRecord.save_table(state.military_cohorts), state.forage_stripped, state.army.grievance, state.army.conduct_marks, state.men_marks]))
+			busy = busy or not state.forage_stripped.is_empty() or not state.army.conduct_marks.is_empty() \
 				or (state.regiments.has(a) and state.regiments[a].provisions.forage_days > 0)
 		assert_eq([state.tick, state.day], [from + MONTHS, 1], "a question nobody answers stops the reign, and then nothing is compared")
 		runs.append(run_log)

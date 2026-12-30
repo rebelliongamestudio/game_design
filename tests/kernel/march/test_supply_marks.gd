@@ -94,8 +94,8 @@ func _flowing_line(state: GameState) -> Array:
 			Regiment.edit_of(state, c).camp_town = ""
 			var town := _eligible_town(state, String(c)) if ArmyTerrain.held_town_of(repo, reg, state) == "" else ""
 			if town != "":
-				state.supply_lines[String(c)] = SupplyLines.new_record(town, 1000, 1)
-				SupplyLine.edit_of(state, String(c)).state = SupplyLines.FLOWING
+				state.march.set_line(String(c), SupplyLines.new_record(town, 1000, 1))
+				state.march.line_to_write(String(c)).state = SupplyLines.FLOWING
 				for o in codes:
 					if o != c:
 						var use := ArmyStores.supply_use(repo, Units.row(repo, String(o)), state)
@@ -162,7 +162,7 @@ func test_a_brigand_on_a_regiments_road_shows_in_its_line_and_robs_its_day() -> 
 	@warning_ignore("integer_division")
 	assert_eq(int(state.regiments[target].supplies), send * (1000 - road.loss_permille) / 1000)
 	# in thousandths, exact: the carried remainder holds the rest of send × keep
-	assert_eq(int(state.supply_lines[target].arrive_milli), send * (1000 - road.loss_permille) % 1000)
+	assert_eq(int(state.march.supply_lines[target].arrive_milli), send * (1000 - road.loss_permille) % 1000)
 	assert_true(road.loss_permille > RoadLoss.of_length(repo, road.length_km),
 		"the brigands' share is on top of the road's")
 

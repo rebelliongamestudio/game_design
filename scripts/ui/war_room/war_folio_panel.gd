@@ -542,7 +542,7 @@ func _show_arm(arm: String) -> void:
 	(%TakeApart as Button).visible = DrillKind.modelled(arm) \
 		and ResourceLoader.exists(WarExplode.parts_path(arm))
 	var fig: WarInkFigure = %Figure
-	var drills := DrillKind.drills_for(arm, fig.show_arm(session.kernel.data, arm))
+	var drills := DrillKind.drills_for(arm, fig.show_arm(arm))
 	var tabs: Container = %Drills
 	for c in tabs.get_children():
 		tabs.remove_child(c)

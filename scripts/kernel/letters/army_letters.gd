@@ -23,13 +23,10 @@ const OF_PLACES: Dictionary[String, String] = {"town_dry": "town", "town_low": "
 ## The message that names a town, a province or a regiment in a title.
 const NAMES: Dictionary[String, String] = {"town": "words.town", "province": "words.province",
 	"regiment": "words.regiment"}
-## The events no letter tells: the map shows them.
-const UNWRITTEN: Array[String] = [RegimentNews.FED]
 
 
-## Writes a day's news of supply (SupplyLines) and of conduct (ArmyConduct) to the king.
-static func file(repo: DataRepository, state: GameState, day_news: Array[RegimentNews]) -> void:
-	var events := day_news.filter(func(e: RegimentNews) -> bool: return not e.kind in UNWRITTEN)
+## Writes a day's `events` of supply (SupplyLines) and of conduct (ArmyConduct) to the king.
+static func file(repo: DataRepository, state: GameState, events: Array[RegimentNews]) -> void:
 	var by_title: Dictionary[String, Array] = {}
 	for title_key: String in TITLES.values() + [SUPPLIES]:
 		by_title[title_key] = [] as Array[RegimentNews]

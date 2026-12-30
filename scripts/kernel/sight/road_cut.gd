@@ -141,7 +141,7 @@ static func broken_words(repo: DataRepository, state: GameState, code: String) -
 static func roads(repo: DataRepository, state: GameState) -> Dictionary[String, PackedVector2Array]:
 	var out: Dictionary[String, PackedVector2Array] = {}
 	var today: Today = null
-	var codes := state.supply_lines.keys()
+	var codes := state.march.supply_lines.keys()
 	codes.sort()
 	for code: String in codes:
 		if SupplyLines.state_of(state, code) != SupplyLines.CUT:

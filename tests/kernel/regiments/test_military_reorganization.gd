@@ -30,7 +30,7 @@ func test_v1_complete_splits_living_not_equipment_and_anchors_history() -> void:
 	assert_eq(initial, 1121)
 	for i: int in children.size():
 		assert_eq(state.regiments[children[i]].supplies, 51 if i == 0 else 50)
-		assert_eq(state.unit_prize_gold[children[i]], 51 if i == 0 else 50)
+		assert_eq(state.army.unit_prize_gold[children[i]], 51 if i == 0 else 50)
 	assert_eq(StateRecord.save_table(state.military_events), history)
 	assert_eq(state.world, world)
 	assert_eq(state.metrics, metrics)
@@ -114,7 +114,7 @@ func test_id_and_cohort_collision_and_bad_origin_are_atomic() -> void:
 		assert_eq(_reconcile().status, Progress.FAILED, kind)
 		assert_eq(SaveLoad.state_hash(state), before, kind)
 
-func test_live_intent_and_sighting_stay_on_original_laws_and_host_expand() -> void:
+func test_live_intent_and_sighting_stay_on_original_and_laws_expand() -> void:
 	state.sight.scouted(original).touched(7)
 	state.sight.sightings = {"old": Sighting.from_dict({"unit": original, "x_m": 99})}
 	state.war_drafts = {original: WarDraft.march(repo, Vector2.ZERO)}
@@ -122,7 +122,6 @@ func test_live_intent_and_sighting_stay_on_original_laws_and_host_expand() -> vo
 	Regiment.edit_of(state, original).carry_order_id = 88
 	Regiment.edit_of(state, original).dest_x_m = 123
 	Regiment.edit_of(state, original).dest_y_m = 456
-	state.ai_hosts = {"host": HostMind.from_dict({"unit_codes": [original]})}
 	state.law_in_force = {"unit:" + original: LawsHeld.new({"test": LawVersion.new("on", 4)})}
 	var courier := Courier.new(99, "ordinary", original)
 	courier.orders = [CourierOrder.March.new()]
@@ -132,7 +131,6 @@ func test_live_intent_and_sighting_stay_on_original_laws_and_host_expand() -> vo
 	var children := _children()
 	if children.size() != 2: return
 	var child: String = children[1]
-	assert_eq(state.ai_hosts.host.extra.unit_codes, children)
 	assert_true(LawsHeld.at(state, "unit:" + child, "test").same_as(LawsHeld.at(state, "unit:" + original, "test")))
 	assert_false(state.sight.scout_log.has(child))
 	assert_false(state.war_drafts.has(child))
@@ -214,14 +212,14 @@ func test_custody_proposal_and_release_still_resolve_original_cohort() -> void:
 	var realm: String = state.army_roster[original].kingdom_code
 	var batch := PrisonerBatch.taken("before", state.military_cohorts["common"], realm, original, 77, 0, 0, "taken")
 	state.prisoner_batches = [batch] as Array[PrisonerBatch]
-	state.prisoner_proposals.append(PrisonerProposal.new())
-	state.prisoner_proposals[0].request.id = "old"
+	state.army.add_proposal(PrisonerProposal.new())
+	state.army.prisoner_proposals[0].request.id = "old"
 	PrisonerProposal.find(state, "old").frozen.batches[batch.id] = batch.clone()
 	var batches := StateRecord.save_list(state.prisoner_batches)
-	var proposals := StateRecord.save_list(state.prisoner_proposals)
+	var proposals := StateRecord.save_list(state.army.prisoner_proposals)
 	assert_eq(_reconcile().status, Progress.COMPLETE)
 	assert_eq(StateRecord.save_list(state.prisoner_batches), batches)
-	assert_eq(StateRecord.save_list(state.prisoner_proposals), proposals)
+	assert_eq(StateRecord.save_list(state.army.prisoner_proposals), proposals)
 	var all := PrisonerBatch.Selection.new()
 	all.batch_id = batch.id
 	all.count = 77

@@ -158,7 +158,7 @@ func test_called_off_battle_freezes_and_can_be_delivered() -> void:
 	BattleRetreat.call_off(state, 53, repo)
 	assert_eq(state.battles.size(), 0)
 	assert_eq(BattleRecord.find(state, 53).outcome.why, "called_off")
-	var told := LettersNews.battles_called_off(state)
+	var told := LettersNews.of_the_day(state).called_off
 	assert_eq(told.size(), 1, "the letters hear of it")
 	var payload := MissiveWriter.king_report_payload(repo, state, told)
 	assert_eq(payload.details.battle_id, 53)
@@ -259,13 +259,13 @@ func test_remote_fulfillment_is_hidden_until_its_receipt_arrives() -> void:
 		"parties":{"proposer":player,"payer":""},"terms":{},"reason":"Agreed civilian release"}
 	assert_true(PrisonerDisposition.propose(repo, state, request).is_ok())
 	assert_true(PrisonerDisposition.settle(repo, state, request.id).is_ok())
-	PrisonerProposal.edit_of(state, request.id).letters().visible_status = "fulfilling"
+	state.army.proposal_to_write(request.id).letters().visible_status = "fulfilling"
 	var view := BattlePresentation.snapshot(repo, state, player)
 	assert_eq(view.prisoners.current_count, 60, "Remote execution has not yet been reported")
 	assert_eq(view.prisoners.proposals[0].status, "fulfilling")
 	assert_null(view.prisoners.proposals[0].result)
 	assert_eq(view.detailed_reports[0].settlements.size(), 0)
-	PrisonerProposal.edit_of(state, request.id).communications.visible_status = "fulfilled"
+	state.army.proposal_to_write(request.id).communications.visible_status = "fulfilled"
 	view = BattlePresentation.snapshot(repo, state, player)
 	assert_eq(view.prisoners.current_count, 50)
 	assert_eq(view.detailed_reports[0].settlements.size(), 1)

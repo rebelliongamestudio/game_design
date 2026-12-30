@@ -1,0 +1,21 @@
+class_name LawSetOrder
+extends DecreeingOrder
+## LAW_SET: the king decrees a law's value, and couriers carry it to every place it holds in (LawDecrees;
+## docs/design/GAME_RULES.md, "Laws"). The value that stands already is sent again to the places it is missing in.
+## params: law, value.
+
+
+## A model may send a number or null for either.
+func refusal(_fee: float) -> Dictionary:
+	var law := str(params.get("law", ""))
+	var why := LawDecrees.refusal_of(data, state, law, LawRule.canonical(data, law, params.get("value", "")))
+	if not Msg.is_ok(why.error):
+		return why.error
+	if Purses.available_gold(state) < why.price:
+		return Purses.too_dear(state, why.price, Msg.make("order.refused.decree_reserved_rewards"))
+	return Msg.ok()
+
+
+func carry_out() -> void:
+	send_decree(str(params["law"]), params["value"], adviser)
+	judged = decreed

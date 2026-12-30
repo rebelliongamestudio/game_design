@@ -26,8 +26,8 @@ func before_each() -> void:
 	var given := 0
 	for c in codes:
 		if given < 2 and not Units.is_naval(data, String(c)):
-			s.supply_lines[c] = SupplyLines.new_record(TownStores.realm_towns(data, s)[0], 1000, 1)
-			SupplyLine.edit_of(s, c).state = SupplyLines.FLOWING
+			s.march.set_line(c, SupplyLines.new_record(TownStores.realm_towns(data, s)[0], 1000, 1))
+			s.march.line_to_write(c).state = SupplyLines.FLOWING
 			given += 1
 
 ## The picture's first link of `type` (that touches `id`, when one is given), or null.
@@ -187,7 +187,7 @@ func test_a_picture_leaves_no_plan_memo_behind() -> void:
 	var code := SupplyRoad.months(data, s)[0].code
 	var a := Ledger.galaxy(data, s, {})
 	assert_false(LedgerResolvers.memo_active())
-	SupplyLine.edit_of(s, code).rate = 1200   # the line's month moves with its rate
+	s.march.line_to_write(code).rate = 1200   # the line's month moves with its rate
 	var b := Ledger.galaxy(data, s, {})
 	var line := "supply_line:" + code
 	assert_ne(_link(a, "supplies_out", line).flow(), _link(b, "supplies_out", line).flow(), "read afresh")
@@ -248,7 +248,7 @@ func test_an_audit_of_an_honest_marshal_drops_once_the_line_moves() -> void:
 	_marshal(["honest"])
 	var code := SupplyRoad.months(data, s)[0].code
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "supply_line"}), s)
-	SupplyLine.edit_of(s, code).rate = 1200
+	s.march.line_to_write(code).rate = 1200
 	var out := _link(Ledger.galaxy(data, s, {}), "supplies_out", "regiment:" + code)
 	assert_eq(out.accounts.size(), 1, "his word and the count, one account")
 	assert_false(Words.text(NameAnswers.of(data, s), out.accounts[0].source).contains("audit"))

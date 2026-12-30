@@ -248,10 +248,10 @@ func test_a_good_month_of_the_marshals_says_so_and_lists_no_empty_figures() -> v
 func test_a_bad_month_of_the_marshals_names_the_regiments_in_trouble_first() -> void:
 	var codes := _regiments()
 	var town: String = TownStores.realm_towns(data, s)[0]
-	s.supply_lines[codes[1]] = SupplyLines.new_record(town, 1000, 1)
-	SupplyLine.edit_of(s, codes[1]).state = SupplyLines.CUT
-	s.supply_lines[codes[3]] = SupplyLines.new_record(town, 1000, 1)
-	SupplyLine.edit_of(s, codes[3]).state = SupplyLines.FRONT
+	s.march.set_line(codes[1], SupplyLines.new_record(town, 1000, 1))
+	s.march.line_to_write(codes[1]).state = SupplyLines.CUT
+	s.march.set_line(codes[3], SupplyLines.new_record(town, 1000, 1))
+	s.march.line_to_write(codes[3]).state = SupplyLines.FRONT
 	var letter := MonthLetters.marshal(data, s, 1, [_row(codes[0], 20), _row(codes[1], 15), _row(codes[3], 15), _row(codes[2], 2)])
 	assert_eq(_keys(letter), ["needs_0", "needs_1", "needs_2",
 		"days@" + codes[2], "days@" + codes[1], "days@" + codes[3],
@@ -290,8 +290,8 @@ func test_a_regiment_no_town_feeds_needs_the_king_unless_it_marches() -> void:
 func test_a_town_that_runs_low_under_a_line_is_named() -> void:
 	var codes := _regiments()
 	var town: String = TownStores.realm_towns(data, s)[0]
-	s.supply_lines[codes[1]] = SupplyLines.new_record(town, 1000, 1)
-	var line := SupplyLine.edit_of(s, codes[1])
+	s.march.set_line(codes[1], SupplyLines.new_record(town, 1000, 1))
+	var line := s.march.line_to_write(codes[1])
 	line.state = SupplyLines.FLOWING
 	var rows := [_row(codes[0], 20), _row(codes[1], 15).merged({"town": town, "rate": 1000}, true)]
 	assert_not_null(MonthLetters.marshal(data, s, 1, rows).fact("well"))

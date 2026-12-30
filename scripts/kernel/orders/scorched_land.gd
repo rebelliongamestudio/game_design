@@ -46,16 +46,16 @@ static func send(repo: DataRepository, state: GameState, province: String) -> Co
 
 ## He is there: the land burns, and a letter tells what it cost. A province the crown has lost meanwhile does not burn,
 ## nor one whose house lays the king's orders aside (FactionSystem.lays_aside), and the letter says which. The day's event.
-static func arrive(repo: DataRepository, state: GameState, c: Courier) -> Dictionary:
+static func arrive(repo: DataRepository, state: GameState, c: Courier) -> CourierRide:
 	var province := c.wastes()
 	if not __is_ours(repo, state, province):
 		MissiveLog.add(repo, state, __letter(repo, state, province, "letter.title.waste_too_late",
 			[Msg.make("letter.waste.too_late", {"province": province})]))
-		return CourierSystem.event_of("lost", c)
+		return CourierSystem.event_of(CourierRide.LOST, c)
 	if FactionSystem.lays_aside(repo, state, province):
 		MissiveLog.add(repo, state, __letter(repo, state, province, "letter.title.waste_too_late",
 			[Msg.make("letter.waste.aside", {"house": MapManors.controller_of(repo, state, province), "province": province})]))
-		return CourierSystem.event_of("laid_aside", c)
+		return CourierSystem.event_of(CourierRide.LAID_ASIDE, c)
 	var told: Array[Dictionary] = [Msg.make("letter.waste.done", {"province": province, "n": __months_back(repo, 1000)})]
 	state.forage_stripped[province] = 1000
 	__lay_hazard(repo, state, province)
@@ -70,7 +70,7 @@ static func arrive(repo: DataRepository, state: GameState, c: Courier) -> Dictio
 	if not kin.is_empty():
 		told.append(Msg.make("letter.waste.house", __grudge(repo, state, province)))
 	MissiveLog.add(repo, state, __letter(repo, state, province, "letter.title.waste_done", told))
-	return CourierSystem.event_of(Delivery.DELIVERED, c)
+	return CourierSystem.event_of(CourierRide.DELIVERED, c)
 
 
 ## The hazard id of `province`'s laying waste.

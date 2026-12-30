@@ -87,7 +87,7 @@ func test_the_size_goes_by_the_men() -> void:
 	var repo := SuiteData.repo()
 	var sizes := {1: "small", 400: "small", 401: "medium", 700: "medium", 701: "large", 1000: "large"}
 	for men: int in sizes:
-		assert_eq(Map3DUnitCamps.size_for(repo, men), sizes[men], str(men))
+		assert_eq(Map3DUnitCamps.size_for(men), sizes[men], str(men))
 
 
 func test_snapshot_is_forwarded_by_units() -> void:

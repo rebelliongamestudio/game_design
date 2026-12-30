@@ -11,8 +11,8 @@ extends RefCounted
 ## (capture): the province, its border and its capital never move. Whole numbers, host code order, no random number.
 ##
 ## The figures live on the town's record (Siege, GameState.sieges:
-## days, assault, assault_due, starved); a besieger's mind keeps
-## only siege_id, until the siege's end is told. The record's SIDES drive
+## days, assault, assault_due, starved), with the hosts in it and those
+## that have left and are still to be told of. The record's SIDES drive
 ## it: its attacker besieges with the hosts' stationed columns and the
 ## record's own `units` (a crown besieger), its defender holds the town with
 ## ArmyGround.defenders_of. A town taken is OCCUPIED (GameState.occupations[town],
@@ -26,7 +26,7 @@ const OURS := "siege_ours_"
 const TIER_BREACH := "breach"
 
 
-## The record the host's mind names, null for none. Read only.
+## The record `host` is in, null for none (Siege.of_host). Read only.
 static func record_of(state: GameState, host: String) -> Siege:
 	return Siege.of_host(state, host)
 
@@ -152,24 +152,6 @@ static func starving(repo: DataRepository, state: GameState, town: String) -> bo
 			ArmyStores.supply_use(repo, Units.row(repo, p, state), state))
 		least = days if least < 0 else mini(least, days)
 	return least <= 0
-
-
-## The events HostSieges.settle_day returns that make a letter's line: the siege_* kinds
-## but the quiet day's wearing down and the crown's own sieges (siege_ours_*:
-## their letters are SiegeLetters'), the crown's own militia gone
-## home or lost with its town and prisoners (militia_stood_down with `ours`, TownMilitia), and a
-## fall's cost (defeat_*, DefeatSystem); host_mode events are EnemyAi's.
-static func news(events: Array[WarNews]) -> Array[SiegeNews]:
-	var out: Array[SiegeNews] = []
-	for one in events:
-		var e := one as SiegeNews
-		if e == null or e.kind == "siege_day" or e.kind.begins_with(OURS):
-			continue
-		if e.kind == "siege_terms_agreed" and (e as SiegeNews.Terms).days == 0:
-			continue   # its fall is told the same day
-		if e is SiegeNews.Before or (e is SiegeNews.MilitiaHome and (e as SiegeNews.MilitiaHome).ours):
-			out.append(e)
-	return out
 
 
 ## Why the crown's occupation of a town ends (siege_ours_liberated) when it needs none any longer.

@@ -35,7 +35,7 @@ func test_the_foray_spares_the_towns_and_is_gone_before_the_hungry_gap() -> void
 		assert_true(s.town_losses.is_empty(), "seed %d: no town is lost" % seed_value)
 		assert_eq(Play.letters(s, "rumour").size(), 1, "seed %d: one rumour so far" % seed_value)
 		assert_true(WarBeats.gone(repo, s, foray), "seed %d: gone before C0-07" % seed_value)
-		var left := int(s.ai_hosts[foray].beat_day)
+		var left := s.event_state.told_of(foray)
 		assert_gt(left, 0, "seed %d: its end was noted" % seed_value)
 		@warning_ignore("integer_division")
 		assert_eq(beat_tick, 2 + (left - 1) / Calendar.DAYS_PER_TICK, "seed %d: %s in the next council" % [seed_value, beat])

@@ -117,11 +117,11 @@ static func __is_told_of(state: GameState, town: String, since: int) -> bool:
 ## The raised regiment or the hired company that held a field, a regiment first.
 static func __raised(repo: DataRepository, state: GameState, fights: Array[__Fight]) -> Named:
 	var raised: Array[String] = []
-	for levy in state.recruitment_projects:
+	for levy in state.army.recruitment_projects:
 		if levy.request.is_new() and levy.status == RecruitmentProject.COMPLETE:
 			raised.append_array(levy.units())
 	var hired: Dictionary[String, String] = {}   # its regiment -> the company
-	for company in state.companies:
+	for company in state.army.companies:
 		hired[Companies.unit_of(state, company)] = company
 	for fight in fights:
 		if fight.record.kept_by() != fight.side:

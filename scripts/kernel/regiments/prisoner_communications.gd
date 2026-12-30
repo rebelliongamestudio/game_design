@@ -47,7 +47,7 @@ static func propose(repo: DataRepository, state: GameState, raw: Dictionary) -> 
 	if not done.is_ok():
 		return done
 	var id := String(raw["id"])
-	var proposal := PrisonerProposal.edit_of(state, id)
+	var proposal := state.army.proposal_to_write(id)
 	var letters := proposal.letters()
 	for realm in proposal.frozen.required_parties:
 		if proposal.consents.has(realm):
@@ -70,7 +70,7 @@ static func respond(state: GameState, id: String, realm: String, accepted: bool)
 	var proposal := PrisonerProposal.find(state, id)
 	if answer.is_ok() and proposal.communications != null and proposal.status != "fulfilled" \
 			and proposal.communications.visible_status in ["proposed", "accepted"]:
-		PrisonerProposal.edit_of(state, id).communications.visible_status = proposal.status
+		state.army.proposal_to_write(id).communications.visible_status = proposal.status
 	return answer
 
 
@@ -94,9 +94,9 @@ static func fulfill(repo: DataRepository, state: GameState, id: String) -> Priso
 	if remote.is_empty():
 		done = PrisonerDisposition.settle(repo, state, id)
 		if done.is_ok() and proposal.communications != null:
-			PrisonerProposal.edit_of(state, id).communications.visible_status = "fulfilled"
+			state.army.proposal_to_write(id).communications.visible_status = "fulfilled"
 		return done
-	var letters := PrisonerProposal.edit_of(state, id).letters()
+	var letters := state.army.proposal_to_write(id).letters()
 	letters.fulfillment = word
 	letters.tell("fulfilling", Msg.make("prisoner.fulfillment_riding"))
 	for holder in remote:
@@ -171,7 +171,7 @@ static func prepare(repo: DataRepository, state: GameState, c: Courier) -> Varia
 	return ""
 
 
-static func ride(repo: DataRepository, state: GameState, c: Courier, today: int, events: Array) -> bool:
+static func ride(repo: DataRepository, state: GameState, c: Courier, today: int, events: Array[CourierRide]) -> bool:
 	var failure: Variant = prepare(repo, state, c)
 	c.days += 1
 	if c.days > int(repo.bal("courier_max_days")):
@@ -185,20 +185,20 @@ static func ride(repo: DataRepository, state: GameState, c: Courier, today: int,
 		for order: CourierOrder.Letter in c.orders:
 			if PrisonerProposal.find(state, order.proposal_id) == null:
 				continue
-			var letters := PrisonerProposal.edit_of(state, order.proposal_id).communications
+			var letters := state.army.proposal_to_write(order.proposal_id).communications
 			letters.tell("unconfirmed", Msg.make("prisoner.courier_overdue"))
 			if order.phase == "receipt":
 				letters.fulfillment.phase = "failed"
 			else:
 				letters.offers[order.realm].phase = "failed"
-		events.append(CourierSystem.event_of("fuse", c))
+		events.append(CourierSystem.event_of(CourierRide.FUSE, c))
 		return false
 	var returning: Array[CourierOrder] = []
 	for order: CourierOrder.Letter in c.orders:
 		var reply := __arrive(repo, state, c, order, failure)
 		if reply != null:
 			returning.append(reply)
-	events.append(CourierSystem.event_of("delivered", c))
+	events.append(CourierSystem.event_of(CourierRide.DELIVERED, c))
 	if returning.is_empty():
 		return false
 	c.orders = returning
@@ -251,7 +251,7 @@ static func __arrive(repo: DataRepository, state: GameState, c: Courier, order: 
 		"offer":
 			return __reach_court(repo, state, id, order.realm, failure)
 		"offer_failure":
-			var letters := PrisonerProposal.edit_of(state, id).communications
+			var letters := state.army.proposal_to_write(id).communications
 			letters.offers[order.realm].phase = "failed"
 			letters.tell("unconfirmed", Msg.make("order.refused.prisoner_offer_undelivered", {"reason": letters.offers[order.realm].reason}))
 		"response":
@@ -259,7 +259,7 @@ static func __arrive(repo: DataRepository, state: GameState, c: Courier, order: 
 		"fulfill":
 			return __reach_holder(repo, state, id, c.target, failure)
 		"receipt":
-			var letters := PrisonerProposal.edit_of(state, id).communications
+			var letters := state.army.proposal_to_write(id).communications
 			var executed := letters.fulfillment.phase == "executed"
 			letters.fulfillment.phase = "received"
 			letters.tell("fulfilled" if executed else "failed", letters.fulfillment.reason)
@@ -267,7 +267,7 @@ static func __arrive(repo: DataRepository, state: GameState, c: Courier, order: 
 
 
 static func __reach_court(repo: DataRepository, state: GameState, id: String, realm: String, failure: Variant) -> CourierOrder.Letter:
-	var proposal := PrisonerProposal.edit_of(state, id)
+	var proposal := state.army.proposal_to_write(id)
 	var offer := proposal.communications.offers[realm]
 	offer.phase = "returning"
 	if Msg.is_ok(failure):
@@ -282,17 +282,17 @@ static func __reach_court(repo: DataRepository, state: GameState, id: String, re
 
 
 static func __hear_court(state: GameState, id: String, realm: String) -> void:
-	var offer := PrisonerProposal.edit_of(state, id).communications.offers[realm]
+	var offer := state.army.proposal_to_write(id).communications.offers[realm]
 	offer.phase = "received"
 	var heard := PrisonerDisposition.respond(state, id, realm, offer.answer == "accepted")
-	var proposal := PrisonerProposal.edit_of(state, id)
+	var proposal := state.army.proposal_to_write(id)
 	if proposal.communications.visible_status != "unconfirmed":
 		proposal.communications.tell(proposal.status, offer.reason if heard.is_ok() else heard.error)
 
 
 ## The word reaches a holder. The last of them to have it lets everybody go, and writes to the king.
 static func __reach_holder(repo: DataRepository, state: GameState, id: String, holder: String, failure: Variant) -> CourierOrder.Letter:
-	var proposal := PrisonerProposal.edit_of(state, id)
+	var proposal := state.army.proposal_to_write(id)
 	var word := proposal.communications.fulfillment
 	if word.phase != "riding":
 		return null
@@ -303,7 +303,7 @@ static func __reach_holder(repo: DataRepository, state: GameState, id: String, h
 		if word.delivered.size() != proposal.frozen.holders.size():
 			return null
 		failure = PrisonerDisposition.settle(repo, state, id).error
-	word = PrisonerProposal.edit_of(state, id).communications.fulfillment
+	word = state.army.proposal_to_write(id).communications.fulfillment
 	word.phase = "executed" if Msg.is_ok(failure) else "failed"
 	word.reason = proposal.request.reason if Msg.is_ok(failure) else failure
 	return CourierOrder.Letter.new(id, "receipt")

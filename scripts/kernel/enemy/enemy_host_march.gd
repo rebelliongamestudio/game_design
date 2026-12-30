@@ -21,7 +21,7 @@ static func eat_day(repo: DataRepository, state: GameState) -> Array[HostNews]:
 			if foes == null:
 				foes = HostRoad.blockers(repo, state)   # nobody moves while the hosts eat
 			var was := mind.cut
-			var fed := HostRoad.deliver_day(repo, state, code, foes)
+			var fed := bring_food(repo, state, code, foes)
 			var cut := HostMind.of(state, code).cut
 			if (was == null) != (cut == null) and mind.mode in HostMind.TARGETING and HostRoad.lead_of(repo, state, code) != "":
 				var road: HostNews.Food = HostNews.of(HostNews.FOOD, code, state.absolute_day())
@@ -34,6 +34,25 @@ static func eat_day(repo: DataRepository, state: GameState) -> Array[HostNews]:
 			_eat(repo, state, code)
 		HostMind.edit_of(state, code).ate(state.absolute_day())
 	return events
+
+## Today's wagons come to `host` (HostRoad), past what of the crown's stands on its road (`foes`, HostRoad.blockers); a cut
+## begun or ended is noted on its mind. The columns that were brought their day's whole ration, code -> true.
+static func bring_food(repo: DataRepository, state: GameState, host: String, foes: SupplyLines.Foes) -> Dictionary[String, bool]:
+	var road := HostRoad.of(repo, state, host, foes)
+	__note_cut(repo, state, host, road)
+	return HostRoad.deliver_day(repo, state, host, road)
+
+
+static func __note_cut(repo: DataRepository, state: GameState, host: String, road: HostRoad) -> void:
+	var was := HostMind.of(state, host).cut
+	if road == null or road.cut == null:
+		if was != null:
+			HostMind.edit_of(state, host).road_open()
+		return
+	var at := MapCoords.pack_to_metres(repo, road.cut.at)
+	if was == null or was.at() != at or was.by != road.cut.unit:
+		HostMind.edit_of(state, host).road_cut(at, road.cut.unit)
+
 
 ## A day's meal for every foe of the host (ArmyStores.eat_one), `permille` of a whole one.
 static func _eat(repo: DataRepository, state: GameState, host_code: String, permille := 1000) -> void:
