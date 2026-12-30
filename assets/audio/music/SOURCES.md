@@ -13,6 +13,8 @@ Every piece was generated for this game on Comfy Cloud (cloud.comfy.org, a paid 
 | reckoning.mp3 | the third year of the reign, by turns with governing.mp3 | Sonilo Text to Music, a partner node | 1492 | 954cbbfa-9a40-40ed-a6d5-3a91b019f017 |
 | days_of_grain.mp3 | after the first harvest, where it was a good one, and in the two later autumns, by turns with governing.mp3 | Sonilo Text to Music, a partner node | 1493 | 954cbbfa-9a40-40ed-a6d5-3a91b019f017 |
 | last_night.mp3 | Malvern's death, once the king has answered (C0-30) | Sonilo Text to Music, a partner node | 1494 | 755ed0cb-ac85-4ee2-933d-ed40f6fb9aee |
+| brothers_part.mp3 | Duke Tomas in open revolt, and the deposition (C0-34's openings, C0-35) | Sonilo Text to Music, a partner node | 1495 | 6b4a02d2-aa25-45bc-aaa7-8db2363f56b6 |
+| one_candle.mp3 | the brothers' peace, and the Duke alone (C0-36, C0-37) | Sonilo Text to Music, a partner node | 1496 | 6b4a02d2-aa25-45bc-aaa7-8db2363f56b6 |
 | act_end.mp3 | the cards that end the first act and the chapter | cut from title.mp3 | | |
 | council.ogg | under the talk with the ministers, without an end | Sonilo Text to Music, a partner node | 1451 | 465f3778-8b30-491c-a076-8f18f345bb8a |
 | standoff.mp3 | the lines face each other before a battle | ACE-Step 1.5 XL SFT | 1450 | 3276ff5b-aaba-4fe6-8d4d-d970c1999345 |
@@ -47,6 +49,8 @@ The MP3 files are 44.1 kHz stereo at 192 kbps and play once through; the score s
 | reckoning.mp3 | the same | 2:30 | -19.1 LUFS, peak -7.0 dBFS |
 | days_of_grain.mp3 | the same | 2:30 | -19.1 LUFS, peak -7.0 dBFS |
 | last_night.mp3 | the loud middle levelled; its opening, to 0:23, then 0.9 s of silence and its own ending from 1:16 | 0:38 | -20.3 LUFS, peak -5.9 dBFS |
+| brothers_part.mp3 | the loud middle levelled, its own ending kept | 2:00 | -19.0 LUFS, peak -5.1 dBFS |
+| one_candle.mp3 | the loud middle levelled; its opening, the harp alone, to 0:40, then its own last chord from 1:17 | 0:53 | -19.0 LUFS, peak -5.9 dBFS |
 | act_end.mp3 | the title from the low stroke at 1:59 to its end | 0:29 | -19.2 LUFS, peak -3.9 dBFS |
 | council.ogg | the loud middle levelled, then joined to itself by a 6 s cross-fade | 2:23 | -18.5 LUFS, peak -6.1 dBFS |
 | battle_push.mp3 | the lowest octave and what lies above 5 kHz held back; the end let down | 1:59 | -18.8 LUFS, peak -7.7 dBFS |
