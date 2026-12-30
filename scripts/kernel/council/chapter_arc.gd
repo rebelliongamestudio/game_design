@@ -1,7 +1,7 @@
 class_name ChapterArc
 extends StateRecord
 ## How one of the chapter's stories stands: the stage it has come to and what moved it, the ending
-## it came to, when and why, and how long an ending that has to last has held so far. `state.arcs`
+## it came to, when and why, and how long an ending that has to last has held so far. `state.court.arcs`
 ## holds arc_id -> ChapterArc; only ChapterArcs writes it. What happened in a scene is a flag, and
 ## the rules of data/story/ read it: it is not kept here a second time.
 
@@ -15,13 +15,6 @@ var reason: Dictionary = {}   # the message that says why
 var told := 0              # the month its ending went before the council as a scene, 0 before
 var stage := ""            # the stage it has come to as far as the king knows; "" before it opens
 var moves: Array[ArcMove] = []   # oldest first, those from before it opened with them
-
-
-## The one of `state` to write.
-static func edit_of(state: GameState, arc: String) -> ChapterArc:
-	if not state.arcs.has(arc):
-		state.arcs[arc] = ChapterArc.new()
-	return StateRecord.edit(state.arcs, arc)
 
 
 ## The month it came to the stage it stands at; 0 before it opens.

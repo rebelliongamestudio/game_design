@@ -16,7 +16,7 @@ func _tenth_month(gold: float, grain: float) -> void:
 	session.fixture(func(s: GameState) -> void:
 		s.tick = 9
 		s.orders.advice.clear()
-		s.debate = null
+		s.court.close_debate()
 		s.pending_event = null
 		s.event_state = EventState.new()
 		s.metrics["treasury"] = gold
@@ -26,14 +26,14 @@ func _tenth_month(gold: float, grain: float) -> void:
 	session.run(&"next_tick")
 	assert_eq(session.kernel.state.tick, 10)
 	session.fixture(func(s: GameState) -> void:
-		s.debate = null
+		s.court.close_debate()
 		s.pending_event = null)
 
 
 func _harvest(event: String) -> void:
 	session.fixture(func(s: GameState) -> void: session.kernel.engine.events._fire(event, s))
 	session.run(&"apply_event_choice", ["read"])
-	session.fixture(func(s: GameState) -> void: s.debate = null)
+	session.fixture(func(s: GameState) -> void: s.court.close_debate())
 
 
 func _beat_of(seat: String) -> ConversationBeats.OfMinister:
@@ -157,7 +157,7 @@ func test_a_bond_already_read_sells_no_grain() -> void:
 	_tenth_month(GOLD, GRAIN)
 	session.run(&"next_tick")
 	session.fixture(func(s: GameState) -> void:
-		s.debate = null
+		s.court.close_debate()
 		s.pending_event = null)
 	var said := _figure(_said("steward", "concern_treasury_bond"), "value")
 	assert_eq(said, int(session.kernel.state.event_state.reckoning.figures["treasury"]))

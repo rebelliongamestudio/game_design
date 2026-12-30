@@ -1258,7 +1258,7 @@ func _stage_talk(screen: Node) -> void:
 			s.pending_event = null
 			s.metrics["treasury"] = 10000.0)
 		session.run(&"try_execute", [ActionRequest.make("LEVY_RAISE")])
-		screen.call("start", ConversationBeats.of_debate(session.kernel.state.debate).slice(_debate - 1), TickReport.new())
+		screen.call("start", ConversationBeats.of_debate(session.kernel.state.court.debate).slice(_debate - 1), TickReport.new())
 	elif _speaker != "":
 		# a reign's first day has no month behind it: run one, so the courtier
 		# speaks this month's matters and offers its options

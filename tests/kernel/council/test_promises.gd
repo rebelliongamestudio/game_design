@@ -12,13 +12,13 @@ func before_each() -> void:
 	engine.advance(s)
 
 func _promise(code: String, due: int) -> void:
-	s.promises.append(RoyalPromise.new("char_marshal", code, s.tick, due))
+	s.court.promise(RoyalPromise.new("char_marshal", code, s.tick, due))
 
 func test_kept_when_action_executes_before_due() -> void:
 	_promise("LEVY_RAISE", s.tick + 4)
 	var before: int = s.characters["char_marshal"].opinion
 	var outcome := engine.actions.execute(ActionRequest.make("LEVY_RAISE"), s)
-	assert_eq(s.promises[0].status, RoyalPromise.KEPT)
+	assert_eq(s.court.promises[0].status, RoyalPromise.KEPT)
 	# The outcome narrates it: `effects` carries the kept promise, for the
 	# promise-kept suffix helpers (conversation_scene.gd / court_screen.gd)
 	# to pick up.
@@ -39,19 +39,19 @@ func test_kept_when_action_executes_before_due() -> void:
 func test_targeted_promise_needs_matching_target() -> void:
 	_promise("CHARACTER_REWARD", s.tick + 4)
 	engine.actions.execute(ActionRequest.make("CHARACTER_REWARD", {"mode": "gold"}, "char_steward"), s)
-	assert_eq(s.promises[0].status, RoyalPromise.OPEN)  # rewarded the wrong person
+	assert_eq(s.court.promises[0].status, RoyalPromise.OPEN)  # rewarded the wrong person
 	engine.advance(s)  # advance tick to clear cooldown
 	engine.advance(s)  # clear cooldown (set to tick+2 at tick 1, so clear at tick 3)
 	engine.actions.execute(ActionRequest.make("CHARACTER_REWARD", {"mode": "gold"}, "char_marshal"), s)
-	assert_eq(s.promises[0].status, RoyalPromise.KEPT)
+	assert_eq(s.court.promises[0].status, RoyalPromise.KEPT)
 
 func test_broken_when_due_passes() -> void:
 	_promise("LEVY_RAISE", s.tick + 1)
 	var before: int = s.characters["char_marshal"].opinion
 	engine.advance(s)   # tick == due: still open
-	assert_eq(s.promises[0].status, RoyalPromise.OPEN)
+	assert_eq(s.court.promises[0].status, RoyalPromise.OPEN)
 	var r2 := engine.advance(s)   # past due -> broken
-	assert_eq(s.promises[0].status, RoyalPromise.BROKEN)
+	assert_eq(s.court.promises[0].status, RoyalPromise.BROKEN)
 	assert_eq(s.characters["char_marshal"].opinion, before + int(data.bal("promise_broken_opinion")))
 	assert_true("grudge" in s.characters["char_marshal"].flags)
 	assert_eq(r2.promise_events.size(), 1)

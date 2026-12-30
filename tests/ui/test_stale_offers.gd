@@ -18,7 +18,7 @@ func before_each() -> void:
 	if session.kernel.state.pending_event != null:
 		session.run(&"apply_event_choice", [session.kernel.state.pending_event.choices[0].choice_id])
 	session.fixture(func(s: GameState) -> void:
-		s.debate = null
+		s.court.close_debate()
 		s.pending_event = null)
 	assert_true(_asks_for_the_stores(session.kernel.current_report.suggestions), "the month's offers have it")
 	root = load("res://scenes/game_root.tscn").instantiate()
@@ -71,7 +71,7 @@ func _open_the_stores() -> void:
 	await wait_process_frames(3)
 	assert_eq(LawSystem.decreed(session.kernel.data, session.kernel.state, "grain_ration"), "release")
 	# the quarrel the answer opens is not what is tried here
-	session.fixture(func(s: GameState) -> void: s.debate = null)
+	session.fixture(func(s: GameState) -> void: s.court.close_debate())
 
 
 ## What the Chaplain says now and offers: nothing that opens the stores, and a
@@ -132,13 +132,13 @@ func test_a_refused_offer_leaves_the_sheet() -> void:
 func test_advice_just_taken_is_not_offered_again_that_day() -> void:
 	session.fixture(func(s: GameState) -> void:
 		s.tick = 11   # the month that opens is a winter's: the stores do not fill by themselves in time
-		s.council_phase_kept = CouncilPhase.GUIDED
+		s.court.keep_phase(CouncilPhase.GUIDED)
 		s.metrics["grain"] = 2000.0
 		s.metrics["treasury"] = 8000.0
 		s.orders.advice.clear())
 	session.run(&"next_tick")
 	session.fixture(func(s: GameState) -> void:
-		s.debate = null
+		s.court.close_debate()
 		s.pending_event = null)
 	var chancellor := String(session.kernel.state.council["chancellor"])
 	await _hear(chancellor)

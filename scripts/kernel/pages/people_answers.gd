@@ -103,7 +103,7 @@ func removal_of(id: String) -> Removal:
 
 ## Whether the Spymaster looks into `id` now.
 func is_inquired_into(id: String) -> bool:
-	return _state().inquiry != null and _state().inquiry.who == id
+	return _state().court.inquiry != null and _state().court.inquiry.who == id
 
 
 ## Whom the Spymaster looks into and when his letter comes, a message; asked while an inquiry stands.

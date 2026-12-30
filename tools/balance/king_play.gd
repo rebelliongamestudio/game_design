@@ -344,7 +344,7 @@ static func move_columns(data: DataRepository, state: GameState, host: String, b
 
 
 func __remarks() -> Array:
-	return __state().remarks.map(func(said: Change.Entry) -> Array:
+	return __state().court.remarks.map(func(said: Change.Entry) -> Array:
 		return [said.tick, said.source, said.about, Words.text(NameAnswers.of(repo, __state()), said.reason)])
 
 

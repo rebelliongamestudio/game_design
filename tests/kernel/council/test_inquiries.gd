@@ -83,7 +83,7 @@ func test_it_needs_a_spymaster_and_takes_one_person_at_a_time() -> void:
 	sys.execute(__ask(QUEEN), s)
 	s.orders.cooldowns.clear()
 	assert_eq(__why(EDGAR), "order.refused.inquiry_under_way")
-	s.inquiry = null
+	s.court.end_inquiry()
 	s.council.erase("spymaster")
 	assert_eq(__why(QUEEN), "order.refused.inquiry_no_spymaster")
 
@@ -113,11 +113,11 @@ func test_the_letter_comes_on_its_day() -> void:
 	var rolled := s.rng.to_dict()
 	s.day += int(data.bal("inquiry_days")) - 1
 	Inquiries.step_day(data, s)
-	assert_not_null(s.inquiry)
+	assert_not_null(s.court.inquiry)
 	assert_eq(s.rng.to_dict(), rolled, "no die is thrown before it")
 	s.day += 1
 	Inquiries.step_day(data, s)
-	assert_null(s.inquiry)
+	assert_null(s.court.inquiry)
 	assert_eq(s.missives[-1].kind, MissiveLog.INQUIRY)
 
 
@@ -242,7 +242,7 @@ func test_an_inquiry_that_cannot_be_finished_says_so() -> void:
 		sys.execute(__ask(QUEEN), s)
 		(case[1] as Callable).call(s)
 		assert_eq(__says(__letter_due()), [case[0]])
-		assert_null(s.inquiry)
+		assert_null(s.court.inquiry)
 		s = kept
 
 
@@ -265,15 +265,15 @@ func test_a_save_in_the_middle_changes_nothing() -> void:
 	for i in 3:
 		engine.resolve_day(s)
 	var loaded := SuiteData.reloaded(s)
-	assert_eq([loaded.inquiry.who, loaded.inquiry.due_day], [s.inquiry.who, s.inquiry.due_day])
+	assert_eq([loaded.court.inquiry.who, loaded.court.inquiry.due_day], [s.court.inquiry.who, s.court.inquiry.due_day])
 	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(s))
 	var again := TickEngine.new(data)
 	for i in int(data.bal("inquiry_days")):
 		engine.resolve_day(s)
 		again.resolve_day(loaded)
-	assert_null(s.inquiry)
+	assert_null(s.court.inquiry)
 	assert_false(s.factions[PARTY].members[QUEEN].hidden, "found as the days ran")
 	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(s))
 	var older := s.to_dict()
 	older.erase("inquiry")
-	assert_null(GameState.from_dict(older).inquiry, "a save from before it")
+	assert_null(GameState.from_dict(older).court.inquiry, "a save from before it")
