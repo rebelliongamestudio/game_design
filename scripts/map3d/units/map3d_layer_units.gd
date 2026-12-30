@@ -455,6 +455,7 @@ func step(delta: float) -> bool:
 			moved = true
 		var owed := _walk.owes(code)  # still in the day before: what he does next waits too
 		if not settling and not owed: _sync_action(code)
+		Map3DUnitGuard.step(piece, code, delta, game.clock_speed())
 		var plays := piece.clip.action
 		_walk.turn_piece(ctx, game, code, pieces[code], delta, turn_deg_per_s, _place)
 		Map3DUnitAction.resume(repo, code, piece, plays)
@@ -589,7 +590,8 @@ func play(code: String, action: String) -> void:
 ## The piece's clip from its situations (Map3DUnitAction.sync).
 func _sync_action(code: String) -> void:
 	var piece: Map3DPiece = _build.pieces[code]
-	var afoot := _walk.walking(ctx, game, code) or (game.clock_speed() > 0 and not piece.lag.men.is_empty())
+	var afoot := (_walk.walking(ctx, game, code) or (game.clock_speed() > 0 and not piece.lag.men.is_empty())) \
+		and not Map3DUnitGuard.holds(piece)  # they get up first
 	_act.sync(ctx, game, code, piece, not piece.in_battle() and afoot,
 		_battle.action_of(code))
 

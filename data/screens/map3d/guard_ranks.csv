@@ -1,0 +1,10 @@
+rank,side,kneels,turn_deg,notes
+0,left,1,0,"how the men of a foot unit under a garrison order stand in their ranks (Map3DUnitGuard; view-only), a row a place; a unit whose figures make fewer ranks than the table has stands in its loose crowd. rank: 0 the front. side: the end of the rank he stands at, middle for all between them and for one who is alone in his. kneels: 1 on his knee on guard (map3d_animation.csv kneel_*), 0 on his feet; an arm with no kneeling clips stands. turn_deg: how far he looks to the right of the way the unit looks"
+0,middle,1,0,
+0,right,1,0,
+1,left,0,-90,
+1,middle,0,0,
+1,right,0,90,
+2,left,0,-90,
+2,middle,0,0,
+2,right,0,90,

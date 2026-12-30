@@ -145,6 +145,7 @@ screens/map3d,map3d_aprons
 screens/map3d,map3d_fire_room
 screens/map3d,map3d_animation
 screens/map3d,tactic_places
+screens/map3d,guard_ranks
 screens/map3d,map3d_places
 screens/map3d,map3d_quarters
 screens/map3d,map3d_settlements

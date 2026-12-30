@@ -15,6 +15,8 @@ var clip := Clip.new()
 var lag := Lag.new()
 ## A standing turn being stepped; null when none. Owner: Map3DUnitTurn.
 var turn: Turn
+## Those of its men who kneel on guard, or are on their way down or up. Owner: Map3DUnitGuard.
+var guard := Guard.new()
 ## Its men walking in out of a battle; null when none. Owner: Map3DRally.
 var rally: Rally
 ## A battle piece's groups and their walks' clock; null for an ordinary piece. Owner: Map3DBattleGroups.
@@ -72,6 +74,17 @@ class Turn:
 	var t := 0.0  ## seconds turned
 	var s := 0.0  ## seconds the turn takes
 	var solve: Callable  ## the arm's turn -> pose provider
+
+
+class Guard:
+	var men: Dictionary[int, Kneeler] = {}  ## by figure; empty while all are on their feet
+	var at_once := false  ## it was not seen to come to its place: its men are down there at once
+
+
+## A man of a unit on guard who kneels (Map3DUnitGuard).
+class Kneeler:
+	var situation := ""  ## of the clip he plays (map3d_animation.csv kneel_*); "" while he waits to go down
+	var waits := 0.0  ## seconds until he does
 
 
 ## Where a figure is drawn: its point and its facing.
