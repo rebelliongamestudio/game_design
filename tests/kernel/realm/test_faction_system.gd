@@ -77,7 +77,7 @@ func test_an_answer_moves_commitment_within_its_bounds() -> void:
 	FactionSystem.found(data, s, PARTY, "petition", 95, [CORINA])
 	assert_eq(FactionSystem.commit(s, PARTY, CORINA, 20, "refused"), {CORINA: 5} as Dictionary[String, int])
 	assert_eq(__party().members[CORINA].commitment, 100)
-	assert_eq(__party().history.back()["delta"], 5)
+	assert_eq(__party().history.back().delta, 5)
 	var lines := __party().history.size()
 	assert_eq(FactionSystem.commit(s, PARTY, CORINA, 20, "refused again"), {} as Dictionary[String, int])
 	assert_eq(__party().history.size(), lines)
@@ -250,7 +250,7 @@ func test_a_faction_is_saved_as_it_stands() -> void:
 	var kept := back.factions[PARTY]
 	assert_eq(kept.to_dict(), __party().to_dict())
 	assert_eq(kept.members[QUEEN].hidden, true)
-	assert_eq(kept.history, __party().history)
+	assert_eq(StateRecord.save_list(kept.history), StateRecord.save_list(__party().history))
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
 	var old := s.to_dict()
 	old.erase("factions")
@@ -775,3 +775,13 @@ func test_a_brother_sent_away_does_not_come_again() -> void:
 	s = SuiteData.reloaded(s)
 	__month()
 	assert_eq(__due(s), [])
+
+
+func test_a_line_of_the_log_saves_what_it_has() -> void:
+	FactionSystem.found(data, s, PARTY, "petition", 75, [CORINA])
+	FactionSystem.log_line(s, __party(), Faction.Line.STAGE, "", 1, Msg.make("faction.reason.stronger", {"n": 2}))
+	var line := __party().history.back() as Faction.Line
+	assert_eq(line.to_dict().keys(), ["tick", "kind", "reason", "delta"])
+	var back := SuiteData.reloaded(s).factions[PARTY].history.back() as Faction.Line
+	assert_eq(back.to_dict(), line.to_dict())
+	assert_eq(typeof((back.reason as Dictionary)["params"]["n"]), TYPE_INT)

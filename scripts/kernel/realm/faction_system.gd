@@ -99,7 +99,7 @@ static func end(repo: DataRepository, state: GameState, faction: String, reason:
 	if not stands(state, faction):
 		return false
 	state.factions[faction].over_tick = state.tick
-	log_line(state, state.factions[faction], "over", leader_of(repo, state, faction), 0, reason)
+	log_line(state, state.factions[faction], Faction.Line.OVER, leader_of(repo, state, faction), 0, reason)
 	return true
 
 
@@ -109,7 +109,7 @@ static func __push(state: GameState, f: Faction, who: String, delta: int, reason
 	var by := clampi(member.commitment + delta, 0, 100) - member.commitment
 	member.commitment += by
 	if by != 0:
-		log_line(state, f, "commit", who, by, reason)
+		log_line(state, f, Faction.Line.COMMIT, who, by, reason)
 	return by
 
 
@@ -223,7 +223,7 @@ static func __leave_others(state: GameState, f: Faction, who: String) -> void:
 		var why := Msg.make("faction.reason.went_over")
 		if other.leader == who:
 			other.over_tick = state.tick
-			log_line(state, other, "over", who, 0, why)
+			log_line(state, other, Faction.Line.OVER, who, 0, why)
 		else:
 			let_go(state, other, who, why)
 
@@ -235,20 +235,24 @@ static func enter(state: GameState, f: Faction, who: String, commitment: int, hi
 	member.hidden = hidden
 	member.joined_tick = state.tick
 	f.members[who] = member
-	log_line(state, f, "join", who, member.commitment, reason)
+	log_line(state, f, Faction.Line.JOIN, who, member.commitment, reason)
 
 
 ## A member who stands in it no longer. Logged while he still is one, so that the line of
 ## one the king does not see is marked.
 static func let_go(state: GameState, f: Faction, who: String, reason: Variant) -> void:
-	log_line(state, f, "leave", who, 0, reason)
+	log_line(state, f, Faction.Line.LEAVE, who, 0, reason)
 	f.members.erase(who)
 
 
 static func log_line(state: GameState, f: Faction, kind: String, who: String, delta: int, reason: Variant) -> void:
-	var line := {"tick": state.tick, "kind": kind, "who": who, "delta": delta, "reason": reason}
-	if f.members.has(who) and f.members[who].hidden:
-		line["hidden"] = true
+	var line := Faction.Line.new()
+	line.tick = state.tick
+	line.kind = kind
+	line.reason = reason
+	line.who = who
+	line.delta = delta
+	line.hidden = f.members.has(who) and f.members[who].hidden
 	f.history.append(line)
 
 
@@ -296,4 +300,4 @@ static func was_seen(state: GameState, faction: String, who: String) -> bool:
 		return false
 	var f := state.factions[faction]
 	return (f.members.has(who) and not f.members[who].hidden) \
-		or f.history.any(func(line: Dictionary) -> bool: return String(line["who"]) == who and not line.get("hidden", false))
+		or f.history.any(func(line: Faction.Line) -> bool: return line.who == who and not line.hidden)
