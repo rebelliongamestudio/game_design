@@ -6,16 +6,6 @@ extends RefCounted
 ## the GameState they read — no Nodes, no RNG — so GUT can pin every rule
 ## headless. Coordinates are native map px; the view converts screen radii by its scale.
 
-## min_burg_pop_for_scale's sentinel: only capitals get pins.
-const CAPITALS_ONLY := -1
-
-## LOD rule from balance.csv. view_scale = screen px per native map px.
-static func min_burg_pop_for_scale(repo: DataRepository, view_scale: float) -> int:
-	if view_scale >= repo.bal("map_lod_village_scale"):
-		return 0
-	if view_scale >= repo.bal("map_lod_town_scale"):
-		return int(repo.bal("map_lod_town_pop"))
-	return CAPITALS_ONLY
 
 ## Every land card — manor, province or burg — offers a spy to that point
 ## (its `error` is ActionSystem's own
@@ -27,10 +17,6 @@ static func spy_send_action(repo: DataRepository, state: GameState, centre: Vect
 	if state != null:
 		ActionSystem.check_offers([offer], repo, state)
 	return offer
-
-static func burg_visible(b: Burg, min_pop: int) -> bool:
-	return b.is_capital or (min_pop >= 0 and b.population >= min_pop)
-
 
 ## The estate a manor wears in the MANORS view (ONE
 ## drawing per manor, its house and its INDUSTRY's workplace together).
@@ -166,4 +152,4 @@ static func kingdom_lines(repo: DataRepository, kingdom: Kingdom,
 	return lines
 
 static func house_of(repo: DataRepository, province_code: String) -> Dictionary:
-	return Msg.make("card.house", {"house": MapManors.house_name_of(repo, province_code)})
+	return Msg.make("card.house", {"house": Province.house_name_of(repo, province_code)})

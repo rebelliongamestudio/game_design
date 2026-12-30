@@ -23,7 +23,7 @@ func before_each() -> void:
 
 ## `town` in the hands of `occupier` for `days` that count, its manors his house's.
 func __take(town: String, occupier: String, days: int) -> void:
-	var house := MapManors.crown(s) if occupier == ours else MapManors.house_name_of(repo, repo.province_of_burg(repo.capital_of(raider).code))
+	var house := MapManors.crown(s) if occupier == ours else Province.house_name_of(repo, repo.province_of_burg(repo.capital_of(raider).code))
 	var from := MapOwnership.town_holder(repo, s, town)
 	var cells := {}
 	for cell: int in SiegeSystem.taken_cells(repo, s, town):

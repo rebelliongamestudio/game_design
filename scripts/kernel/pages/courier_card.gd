@@ -95,8 +95,8 @@ static func __order_words(repo: DataRepository, state: GameState, c: Courier, or
 static func weather_short(repo: DataRepository, kind: String) -> Variant:
 	var permille := Weather.speed_permille(repo, kind)
 	if permille >= 1000:
-		return Weather.label_of(repo, kind)
-	return Msg.make("courier.card.weather", {"weather": Weather.label_of(repo, kind), "times": "%.2f" % (float(permille) / 1000.0)})
+		return WeatherKind.label_of(repo, kind)
+	return Msg.make("courier.card.weather", {"weather": WeatherKind.label_of(repo, kind), "times": "%.2f" % (float(permille) / 1000.0)})
 
 
 ## Whether the weather here is foul enough for the card's foul-weather

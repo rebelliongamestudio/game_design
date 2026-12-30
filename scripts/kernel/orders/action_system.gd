@@ -584,7 +584,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			effects.append(Inquiries.begin(data, state, req.target))
 		"MANOR_BUY":
 			var cell := ActionValidators.manor_of(data, req)
-			var label := MapManors.label_of(data, cell)
+			var label := ManorPlace.label_of(data, cell)
 			var seller := MapManors.owner_of(data, state, cell)
 			var price := ManorPrice.price_of(data, state, cell)
 			var how := ManorPrice.purchase_of(data, state, cell)
@@ -617,7 +617,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 						Msg.make("attribute.reason.manor_sold", {"manor": cell}), state.tick)
 		"MANOR_SELL":
 			var cell := ActionValidators.manor_of(data, req)
-			var label := MapManors.label_of(data, cell)
+			var label := ManorPlace.label_of(data, cell)
 			var buyer := MapManors.default_owner(data, state, cell)
 			var price := ManorPrice.sell_price_of(data, state, cell)
 			_apply(state, effects, "lord_gold", price, Msg.make("outcome.manor.sold", {"manor": cell, "family": buyer}))
@@ -628,7 +628,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			var cell := ActionValidators.build_site(data, req, state)
 			var building := String(req.params["building"])
 			var rises := data.manor_buildings[building]
-			var label := MapManors.label_of(data, cell)
+			var label := ManorPlace.label_of(data, cell)
 			_apply(state, effects, "lord_civil", -float(rises.civil_cost),
 				Msg.make("outcome.manor.build_paid", {"building": building, "manor": cell}))
 			ManorBuildings.start_work(data, state, cell, building, Msg.make("manor.reason.begun"))
@@ -638,7 +638,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			var cell := ActionValidators.manor_of(data, req)
 			var building := String(req.params["building"])
 			var days := int(req.params["days"])
-			var label := MapManors.label_of(data, cell)
+			var label := ManorPlace.label_of(data, cell)
 			var cut := ManorBuildings.rush_work(data, state, cell, building, days, Msg.make("manor.reason.hurried"))
 			_apply(state, effects, "lord_gold", -float(cut * int(data.bal("build_rush_gold_per_day"))),
 				Msg.make("outcome.manor.rush_paid", {"building": building, "manor": cell, "days": cut}))
@@ -646,7 +646,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 		"MANOR_DEMOLISH":
 			var cell := ActionValidators.manor_of(data, req)
 			var building := String(req.params["building"])
-			var label := MapManors.label_of(data, cell)
+			var label := ManorPlace.label_of(data, cell)
 			var stood := ManorBuildings.has_building(state, cell, building)
 			var refund := ManorBuildings.demolish(data, state, cell, building,
 				Msg.make("manor.reason.pulled_down") if stood else Msg.make("manor.reason.work_stopped"))
@@ -673,7 +673,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			# The skeleton (MANOR_SYSTEM.md §5): the outcome is automatic success
 			# until the military system can roll defence against the host.
 			var cell := ActionValidators.manor_of(data, req)
-			var label := MapManors.label_of(data, cell)
+			var label := ManorPlace.label_of(data, cell)
 			var victim := MapManors.owner_of(data, state, cell)
 			MapManors.set_owner(data, state, cell, MapManors.crown(state),
 				Msg.make("manor.reason.seized", {"family": victim}))

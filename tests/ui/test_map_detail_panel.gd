@@ -91,7 +91,7 @@ func test_a_card_wears_the_arms_of_its_house() -> void:
 	var mine := MapOwnership.provinces_of(session.kernel.data, session.kernel.state, session.kernel.data.resolve_realm("player_realm"))[0]
 	p.show_province(mine)
 	await wait_process_frames(1)
-	var house := MapManors.house_name_of(session.kernel.data, mine)
+	var house := Province.house_name_of(session.kernel.data, mine)
 	assert_not_null(p.shield().texture)
 	assert_same(p.shield().texture, HouseArms.texture_of_house(session.kernel.data, session.kernel.land, house))
 	var cell: int = MapManors.manors_of_province(session.kernel.data, mine, session.kernel.state)[0]
@@ -222,7 +222,7 @@ func test_a_manor_card_buys_the_manor_from_its_button() -> void:
 	await wait_process_frames(1)
 	assert_true(p.visible)
 	assert_eq(p.shown_manor(), cell)
-	assert_eq(p.title_label().text, MapManors.label_of(session.kernel.data, cell))
+	assert_eq(p.title_label().text, ManorPlace.label_of(session.kernel.data, cell))
 	# Fog: this manor is
 	# "general" — a house's, in a realm province the crown does not
 	# control — but the price is not one of the fogged figures, so it still

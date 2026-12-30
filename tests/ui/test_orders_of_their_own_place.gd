@@ -201,7 +201,7 @@ func test_a_granary_is_begun_from_the_provinces_card() -> void:
 	var site := ManorBuildings.first_site(__data(), __state(), RealmOrders.GRANARY)
 	var granary := __granary(panel)
 	assert_string_contains(granary.text.to_upper(), "GRANARY — 100 OF YOUR CIVIL GOODS")
-	assert_string_contains(granary.tooltip_text, MapManors.label_of(__data(), site))
+	assert_string_contains(granary.tooltip_text, ManorPlace.label_of(__data(), site))
 	assert_false(granary.disabled)
 	var before: Dictionary = __state().metrics.duplicate()
 	granary.pressed.emit()

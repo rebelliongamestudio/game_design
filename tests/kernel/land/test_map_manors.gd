@@ -102,7 +102,7 @@ func test_a_manor_is_named_and_placed_by_the_pack() -> void:
 	var r := _repo()
 	assert_true(MapManors.is_manor(r, 1))
 	assert_false(MapManors.is_manor(r, 3), "the sea is no manor")
-	assert_eq(MapManors.label_of(r, 1), "Ashcombe")
+	assert_eq(ManorPlace.label_of(r, 1), "Ashcombe")
 	assert_eq(MapManors.code_of(r, 2), "shole_manor")
 	assert_eq(MapManors.province_of(r, 2), "p")
 	assert_eq(MapManors.burg_of(r, 2), "shole")

@@ -72,7 +72,7 @@ func test_a_manors_letter_opens_its_card_and_closes_the_board() -> void:
 	await wait_process_frames(1)
 	assert_false(r.missive_screen().visible, "the board closed")
 	assert_eq(screen.detail_panel().shown_manor(), cell, "the left column followed the signal")
-	assert_eq(screen.detail_panel().title_label().text, MapManors.label_of(session.kernel.data, cell))
+	assert_eq(screen.detail_panel().title_label().text, ManorPlace.label_of(session.kernel.data, cell))
 
 
 func test_a_provinces_letter_opens_its_card() -> void:

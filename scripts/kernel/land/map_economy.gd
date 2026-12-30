@@ -270,19 +270,10 @@ static func output_of_provinces(repo: DataRepository, provinces: Array, state: G
 	var out: Array = []
 	for good: String in totals:
 		out.append({"good": good, "units": float(totals[good]),
-			"label": good_label(repo, good)})
+			"label": GoodKind.label_of(repo, good)})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if a["units"] == b["units"]:
 			return String(a["good"]) < String(b["good"])
 		return a["units"] > b["units"])
 	return out
 
-## A good's name: its mirrored label (a message), its code for one the pack's
-## goods.csv lacks.
-static func good_label(repo: DataRepository, good_code: String) -> Variant:
-	return repo.goods[good_code].named() if repo.goods.has(good_code) else good_code
-
-## The tag a good is filed under — its first, which is the one the palette
-## and the economy map colour by. "" when the good is unknown.
-static func good_tag(repo: DataRepository, good_code: String) -> String:
-	return repo.goods[good_code].first_tag() if repo.goods.has(good_code) else ""

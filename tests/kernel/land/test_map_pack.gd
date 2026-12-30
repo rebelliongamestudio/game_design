@@ -220,7 +220,7 @@ func test_the_manor_focus_table_fits_the_pack() -> void:
 	var state := SuiteData.campaign(repo, 42)
 	for province: String in MapManors.controlled_provinces(repo, state):
 		for cell: int in MapManors.manors_of_province(repo, province):
-			assert_ne(ManorFocus.default_focus(repo, cell), "", "%s works something" % MapManors.label_of(repo, cell))
+			assert_ne(ManorFocus.default_focus(repo, cell), "", "%s works something" % ManorPlace.label_of(repo, cell))
 
 ## On the real pack the defaults spread the industries
 ## and no manor is left without a focus.
@@ -229,6 +229,6 @@ func test_default_focuses_follow_the_packs_terrain() -> void:
 	var counts: Dictionary = {}
 	for id: int in repo.manors:
 		var f := ManorFocus.default_focus(repo, id)
-		assert_ne(f, "", "%s works something" % MapManors.label_of(repo, id))
+		assert_ne(f, "", "%s works something" % ManorPlace.label_of(repo, id))
 		counts[f] = int(counts.get(f, 0)) + 1
 	assert_gte(counts.size(), 6, "six or more industries at the start: %s" % str(counts))

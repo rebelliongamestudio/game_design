@@ -93,5 +93,5 @@ func test_a_scene_calls_the_works_by_name_in_either_language() -> void:
 	for locale: String in ["en", "zh"]:
 		TranslationServer.set_locale(locale)
 		var told := "{Works_manor}, {works_manor}: {works_building}".format(Words.args(data, s, words))
-		assert_eq(told, "%s, %s: %s" % [MapManors.label_of(data, fields[0]), MapManors.label_of(data, fields[0]),
+		assert_eq(told, "%s, %s: %s" % [ManorPlace.label_of(data, fields[0]), ManorPlace.label_of(data, fields[0]),
 			Words.building_name(data, "granary").to_lower()])

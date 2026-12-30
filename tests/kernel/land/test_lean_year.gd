@@ -42,7 +42,7 @@ func test_the_op_lays_the_lean_year_over_the_realms_food_land_for_its_months() -
 	var out := EventEffects.apply("hazard:Dearth", s, repo)
 	assert_eq(StateRecord.save_list(out), [{"kind": "hazard", "about": "dearth"}])
 	var h := s.hazards["dearth"]
-	var k := Hazards.kind_of(repo, "Dearth")
+	var k := HazardKind.find(repo, "Dearth")
 	assert_eq(h.start, 1)
 	assert_eq(h.end, 1 + k.months, "it ends with the harvest")
 	assert_eq(h.label, Msg.make("hazard.label.dearth"))
@@ -65,7 +65,7 @@ func test_the_lean_year_takes_the_yield_of_food_land_and_gives_it_back() -> void
 	var before := RealmEconomy.realm(repo, s).whole.civil
 	EventEffects.apply("hazard:Dearth", s, repo)
 	var lean := int(ManorEconomy.focus_units(repo, s, field, MapManors.people_of(repo, s, field), s.tick)["units"])
-	var permille := Hazards.kind_of(repo, "Dearth").yield_permille
+	var permille := HazardKind.find(repo, "Dearth").yield_permille
 	assert_eq(lean, int(roundf(float(full) * float(permille) / 1000.0)), "the field gives its share")
 	if wood != -1:
 		assert_eq(int(ManorEconomy.focus_units(repo, s, wood, MapManors.people_of(repo, s, wood), s.tick)["units"]),
@@ -82,7 +82,7 @@ func test_a_granary_saves_half_the_harvest_of_its_manor() -> void:
 	var s := __before_it()
 	s.tick = 1
 	var kept := repo.manor_buildings["granary"].yields.lean
-	assert_gt(kept, Hazards.kind_of(repo, "Dearth").yield_permille)
+	assert_gt(kept, HazardKind.find(repo, "Dearth").yield_permille)
 	var crowns := ManorBuildings.grain_manors(repo, s)[0] as int
 	var others := -1
 	for cell: int in MapManors.manors_of_house(repo, s, HouseContract.houses(repo, s)[0], repo.resolve_realm("player_realm")):
@@ -97,7 +97,7 @@ func test_a_granary_saves_half_the_harvest_of_its_manor() -> void:
 	for cell: int in [crowns, others]:
 		assert_almost_eq(float(__harvest(s, cell)), full[cell] * kept / 1000.0, 1.0, "manor %d" % cell)
 		s.manor_buildings.erase(str(cell))
-		assert_eq(Hazards.yield_permille(repo, s, cell, "grain"), Hazards.kind_of(repo, "Dearth").yield_permille, "without it, as before")
+		assert_eq(Hazards.yield_permille(repo, s, cell, "grain"), HazardKind.find(repo, "Dearth").yield_permille, "without it, as before")
 	assert_eq(Hazards.yield_permille(repo, s, crowns, "wood"), 1000, "what no hazard cuts is not raised")
 
 
@@ -118,7 +118,7 @@ func test_while_it_lasts_the_realm_pays_its_toll_each_month_with_its_reason() ->
 	var engine := TickEngine.new(repo)
 	engine.advance(s)
 	EventEffects.apply("hazard:Dearth", s, repo)
-	var k := Hazards.kind_of(repo, "Dearth")
+	var k := HazardKind.find(repo, "Dearth")
 	var r := engine.advance(s)
 	var why := Msg.make("world.month.hazard", {"hazard": Msg.make("hazard.label.dearth")})
 	var seen := {}
@@ -134,7 +134,7 @@ func test_while_it_lasts_the_realm_pays_its_toll_each_month_with_its_reason() ->
 func test_the_reign_begins_under_the_lean_year() -> void:
 	var s := CampaignFactory.new_campaign(repo, 44)
 	var h := s.hazards["dearth"]
-	assert_eq([h.start, h.end], [0, Hazards.kind_of(repo, "Dearth").months])
+	assert_eq([h.start, h.end], [0, HazardKind.find(repo, "Dearth").months])
 	var why := Msg.make("world.month.hazard", {"hazard": Msg.make("hazard.label.dearth")})
 	var r := TickEngine.new(repo).advance(s)
 	assert_true(r.metric_deltas.any(func(d: Change.OfMetric) -> bool: return d.reason == why),

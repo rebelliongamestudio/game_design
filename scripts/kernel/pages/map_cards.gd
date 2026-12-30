@@ -29,7 +29,7 @@ static func production_of(repo: DataRepository, burg_codes: Array) -> Array[Fact
 	for g: String in units:
 		var made := FactCard.Good.new()
 		made.good = g
-		made.label = MapEconomy.good_label(repo, g)
+		made.label = GoodKind.label_of(repo, g)
 		made.units = float(units[g])
 		made.tag = good_tag(repo, g)
 		out.append(made)
@@ -56,7 +56,7 @@ static func burg_card(repo: DataRepository, state: GameState, code: String) -> F
 	var card := FactCard.Land.new("burg", code, label, owner, label)
 	card.subtitle = OccupationCard.under_the_name(repo, state, code, MapObjects.province_title(repo, province),
 		MapObjects.realm_title(repo, owner))
-	card.house = MapManors.house_name_of(repo, province)
+	card.house = Province.house_name_of(repo, province)
 	card.center = b.at
 	card.ask = Msg.make("card.ask.what_known", {"name": label})
 	card.known = Intel.level(repo, state, about)
@@ -197,7 +197,7 @@ static func province_card(repo: DataRepository, state: GameState, code: String) 
 	var about := MapTargets.on_map(repo, MapTarget.province(code))
 	var card := FactCard.Land.new("province", code, MapObjects.province_title(repo, code), owner, label)
 	card.subtitle = MapObjects.realm_title(repo, owner)
-	card.house = MapManors.house_name_of(repo, code)
+	card.house = Province.house_name_of(repo, code)
 	card.center = prov.at
 	card.ask = Msg.make("card.ask.what_known", {"name": label})
 	card.known = Intel.level(repo, state, about)
@@ -320,7 +320,7 @@ static func manor_card(repo: DataRepository, state: GameState, cell: int) -> Fac
 		return null
 	var province := MapManors.province_of(repo, cell, state)
 	var owner := MapOwnership.owner_of(repo, state, province)
-	var label := MapManors.label_of(repo, cell)
+	var label := ManorPlace.label_of(repo, cell)
 	var house := MapManors.owner_of(repo, state, cell)
 	var crowns := MapManors.is_crowns(repo, state, cell)
 	var burg := MapManors.burg_of(repo, cell)
@@ -340,7 +340,7 @@ static func manor_card(repo: DataRepository, state: GameState, cell: int) -> Fac
 	if burg != "":
 		card.say("seat", repo.burg_label(burg))
 	var wx := Weather.of(repo, state, province, state.absolute_day()) if state != null else Weather.CLEAR
-	card.stats.append(FactCard.Stat.new("weather_" + wx, Weather.label_of(repo, wx), Msg.make("card.tip.weather", {"what": Weather.describe_kind(repo, wx)})))
+	card.stats.append(FactCard.Stat.new("weather_" + wx, WeatherKind.label_of(repo, wx), Msg.make("card.tip.weather", {"what": Weather.describe_kind(repo, wx)})))
 	var held := FactCard.Stat.new("manor_owner", Msg.make("card.the_crown_cap") if crowns else (house if house != "" else Msg.make("card.no_one")),
 		Msg.make("card.tip.held_by", {"who": _holder(state, house)}))
 	held.leads_to = house_page(repo, state, house)
@@ -609,7 +609,7 @@ static func production_rates(repo: DataRepository, line: Dictionary) -> Array[Fa
 		var ge := repo.goods_economy_of(good)
 		var made := FactCard.Output.new()
 		made.good = good
-		made.label = MapEconomy.good_label(repo, good)
+		made.label = GoodKind.label_of(repo, good)
 		made.units = float(n)
 		made.tag = good_tag(repo, good)
 		made.gold = n * ge.price_gold

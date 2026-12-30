@@ -202,7 +202,7 @@ static func _economy_lines(repo: DataRepository, r: Dictionary, out: Array) -> v
 	if not mk.is_empty():
 		var parts: Array = []
 		for g: Dictionary in (mk["goods"] as Array).slice(0, 3):
-			parts.append(MapEconomy.good_label(repo, String(g["good"])))   # the pack's units mean nothing to a reader: the gold below says how much
+			parts.append(GoodKind.label_of(repo, String(g["good"])))   # the pack's units mean nothing to a reader: the gold below says how much
 		var p := {"items_lower": parts, "gold": Msg.num(int(mk["gold"])), "live": Msg.num(int(r.get("making_live", -1)))}
 		_add(out, Msg.make("war.ground.works_live", p) if int(r.get("making_live", -1)) >= 0 \
 			else Msg.make("war.ground.works", p))
@@ -216,7 +216,7 @@ static func _economy_lines(repo: DataRepository, r: Dictionary, out: Array) -> v
 
 ## A kind's effects in words (data/army/hazard_kinds.csv): a message.
 static func hazard_words(repo: DataRepository, kind: String) -> Dictionary:
-	var k := Hazards.kind_of(repo, kind)
+	var k := HazardKind.find(repo, kind)
 	var parts: Array = []
 	if k.wounds_permille > 0:
 		parts.append(Msg.make("war.ground.effect.wounds", {"pct": String.num(float(k.wounds_permille) / 10.0, 1)}))

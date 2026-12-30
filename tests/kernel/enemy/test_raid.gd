@@ -258,7 +258,7 @@ func test_the_take_is_a_ledger_line_off_the_controlling_purse() -> void:
 	var line := _last_log(s)
 	assert_eq(line.about, "metrics.lord_gold")
 	assert_eq(line.delta, -float(t))
-	var label := MapManors.label_of(repo, own)
+	var label := ManorPlace.label_of(repo, own)
 	assert_eq(Words.text(repo, s, line.reason), "raided by %s: %s" % [Words.text(repo, s, SiegeSystem.host_label(repo, s, h)), label],
 		"the line carries its reason")
 	# a manor of another house's province: the crown loses its share of the take,
@@ -296,10 +296,10 @@ func test_hazard_added_once_and_known() -> void:
 	assert_eq(hz.kind, "Raided")
 	assert_eq(hz.cells, [cell])
 	assert_eq(hz.start, s.tick)
-	assert_eq(hz.end, s.tick + Hazards.kind_of(repo, "Raided").months)
+	assert_eq(hz.end, s.tick + HazardKind.find(repo, "Raided").months)
 	assert_true(Hazards.is_active(s, hid), "in force now")
 	assert_true(Hazards.known(repo, s, hid), "the crown knows its land is raided")
-	assert_true(Hazards.kind_of(repo, "Raided").public, "a public kind")
+	assert_true(HazardKind.find(repo, "Raided").public, "a public kind")
 	var rev := s.hazards_rev
 	RaidSystem.day_take(repo, s, h)
 	RaidSystem.day_take(repo, s, h)
@@ -308,7 +308,7 @@ func test_hazard_added_once_and_known() -> void:
 
 
 func test_raided_kind_is_a_row_of_the_table() -> void:
-	var k := Hazards.kind_of(repo, "Raided")
+	var k := HazardKind.find(repo, "Raided")
 	assert_eq(k.kind, "Raided", "data/army/hazard_kinds.csv has a Raided row")
 	assert_gt(k.months, 0, "it ends of itself")
 	assert_eq(k.wounds_permille, 0)
@@ -485,7 +485,7 @@ func test_a_raid_on_the_day_loop_is_told_in_the_field_report() -> void:
 	var text := ""
 	for f: Missive.Fact in letters[0].facts:
 		text += Words.text(repo, null, f.told()) + "\n"
-	assert_true(text.contains(MapManors.label_of(repo, cell)), "it names the manor: " + text)
+	assert_true(text.contains(ManorPlace.label_of(repo, cell)), "it names the manor: " + text)
 	assert_false(text.contains("[missing template"), text)
 	assert_false(text.contains("{"), "every slot filled: " + text)
 	assert_true(text.contains(repo.realm_label("raider_realm")), "the raider realm through its slot")

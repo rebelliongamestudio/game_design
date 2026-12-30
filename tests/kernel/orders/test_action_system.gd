@@ -139,7 +139,7 @@ func test_buying_moves_the_manor_pays_the_house_and_warms_it() -> void:
 		if (s.characters[id] as Character).family_name == seller:
 			opinions[id] = (s.characters[id] as Character).opinion
 	# By label, in any case: the way a typed order names it.
-	var req := ActionRequest.make("MANOR_BUY", {"manor": MapManors.label_of(data, cell).to_upper()})
+	var req := ActionRequest.make("MANOR_BUY", {"manor": ManorPlace.label_of(data, cell).to_upper()})
 	assert_eq(sys.validate(req, s), Msg.ok())
 	var out := sys.execute(req, s)
 	assert_true(MapManors.is_crowns(data, s, cell), "the crown holds it now")

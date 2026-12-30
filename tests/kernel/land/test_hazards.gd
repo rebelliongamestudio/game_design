@@ -39,7 +39,7 @@ func test_a_new_reign_seeds_every_zone_with_its_end() -> void:
 	var state := SuiteData.campaign(repo, 42)
 	assert_true(state.hazards_seeded)
 	for code in repo.zones:
-		var k := Hazards.kind_of(repo, repo.zones[code].type)
+		var k := HazardKind.find(repo, repo.zones[code].type)
 		assert_true(state.hazards.has(code), code)
 		var h := state.hazards[code]
 		assert_eq(h.start, 0)
@@ -152,7 +152,7 @@ func test_a_plague_wounds_a_regiment_standing_in_it_and_says_so() -> void:
 	var before := ArmySystem.wounded_count(repo, state, code)
 	var fit := ArmySystem.fit_count(repo, state, code)
 	@warning_ignore("integer_division")
-	var lost := fit * Hazards.kind_of(repo, "Disease").wounds_permille / 1000
+	var lost := fit * HazardKind.find(repo, "Disease").wounds_permille / 1000
 	var news := Array(Words.each(repo, state, ArmySystem.settle_hazards(repo, state)))
 	assert_eq(ArmySystem.wounded_count(repo, state, code), before + lost)
 	assert_true(news.any(func(n: String) -> bool: return n.contains("Test Plague") and n.contains(str(lost))))
@@ -170,7 +170,7 @@ func test_two_hazards_both_take_their_toll_once() -> void:
 	var morale := int(state.regiments[code].morale)
 	var news := Array(Words.each(repo, state, ArmySystem.settle_hazards(repo, state)))
 	assert_eq(_toll_of(state, code, news).size(), 1)
-	assert_eq(int(state.regiments[code].morale), clampi(morale + Hazards.kind_of(repo, "Rebels").morale, 0, 100))
+	assert_eq(int(state.regiments[code].morale), clampi(morale + HazardKind.find(repo, "Rebels").morale, 0, 100))
 
 
 func test_no_fit_men_no_toll_and_no_news() -> void:
@@ -208,7 +208,7 @@ func test_a_flood_slows_the_march_through_it() -> void:
 	var at := Units.position_of(repo, state, reg)
 	var dry := ArmyTerrain.ground_permille(repo, reg, at, state)
 	Hazards.add(state, "f", "Flood", "Test Flood", [MapEconomy.cell_at(repo, at)], state.tick, -1, "test")
-	var pace := Hazards.kind_of(repo, "Flood").pace_permille
+	var pace := HazardKind.find(repo, "Flood").pace_permille
 	@warning_ignore("integer_division")
 	assert_eq(ArmyTerrain.ground_permille(repo, reg, at, state), maxi(1, dry * pace / 1000))
 	assert_eq(ArmyTerrain.ground_permille(repo, reg, at), dry, "no state, no hazard")
@@ -260,7 +260,7 @@ func test_the_opening_news_of_many_hazards_ends_in_one_line_for_the_rest() -> vo
 		Hazards.add(state, "flood_%d" % i, "Flood", "Flood %d" % i, own, state.tick, -1, "event")
 	Hazards.add(state, "zz_raiders", "Invasion", "Raiders", [own[0]], state.tick, -1, "event")
 	var there := Hazards.active_ids(state).filter(func(id: String) -> bool:
-		return Hazards.kind_of(repo, state.hazards[id].kind).opening_rank > 0 \
+		return HazardKind.find(repo, state.hazards[id].kind).opening_rank > 0 \
 			and state.hazards[id].cells.any(func(c: int) -> bool:
 				return MapOwnership.owner_of(repo, state, MapManors.province_of(repo, c, state)) == repo.resolve_realm("player_realm")))
 	var news := Hazards.opening_news(repo, state)

@@ -31,7 +31,7 @@ static func offers(repo: DataRepository, state: GameState) -> Array[OrderOffer]:
 	var rec := Siege.at_town(state, town)
 	if rec == null or rec.defender != repo.resolve_realm("player_realm"):
 		return out
-	var to := MapManors.burg_px(repo, town)
+	var to := Burg.px_of(repo, town)
 	for code in __to_call(repo, state, rec):
 		var days := MarchForecast.arrival_days(repo, state, code, to)
 		if days > 0:
