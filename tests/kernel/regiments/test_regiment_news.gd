@@ -36,3 +36,13 @@ func test_a_copy_of_the_list_has_its_own_news() -> void:
 	var copies := RegimentNews.copies_of(news)
 	(copies[0] as RegimentNews.Supply).town = "elsewhere"
 	assert_eq((news[0] as RegimentNews.Supply).town, "t")
+
+
+## In the letters' inbox a save has it as the kind it is.
+func test_what_is_told_is_read_back_in_its_class() -> void:
+	for row in ROWS:
+		var told := RegimentTold.of(RegimentNews.of_rows([row])[0])
+		var back := RegimentTold.new()
+		back.read(told.to_dict())
+		assert_eq(back.what.get_script(), told.what.get_script(), row["type"])
+		assert_eq(back.to_dict(), told.to_dict(), row["type"])
