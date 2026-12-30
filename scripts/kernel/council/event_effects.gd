@@ -452,7 +452,8 @@ static func send_decree(repo: DataRepository, state: GameState, effects: Array[E
 	if d.cost_ops != "" and was != value:
 		effects.append_array(apply(d.cost_ops, state, repo,
 			Msg.make("outcome.decree.cost", {"law": law}), d.line_of("cost_ops"), adviser))
-	var sent := LawDecrees.decree(repo, state, law, value)
+	var sent := LawDecrees.send(repo, state, law, value)
+	var last := LawDecrees.tell_sent(repo, state, law, sent)
 	if not again:   # what TriggerDsl's action_since=LAW_<law> and LAW_<law>_raised read
 		var story := state.court.event_state_to_write()
 		story.note_action("LAW_" + law, state.tick)
@@ -461,9 +462,6 @@ static func send_decree(repo: DataRepository, state: GameState, effects: Array[E
 	var n := sent.size()
 	__pay(state, effects, -float(n * CourierKind.fee_of(repo, CourierKind.ORDINARY)),
 		Msg.make("outcome.decree.couriers", {"n": n, "law": law}))
-	var last := 0
-	for c in sent:
-		last = maxi(last, CourierSystem.days_left(repo, state, c))
 	var decree := Effect.LawSet.new(law, was, value,
 		Msg.make("law.reason.sent_again" if again else "law.reason.decreed", {"law_label": law,
 			"value_word_lower": value, "n": n, "days": Msg.make("words.days", {"n": last})}))
