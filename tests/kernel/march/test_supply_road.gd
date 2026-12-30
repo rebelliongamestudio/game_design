@@ -60,7 +60,7 @@ func _arrive_at_home(code: String, seated: bool) -> MapProvince:
 		s.land.seat_unit(town, "")
 	assert_true(seated or ArmySeats.seat_of(data, s, town) != "", "another holds the seat")
 	_place(code, at)
-	assert_eq(ArmyMarch.march_day(data, s), [code], "it arrives")
+	assert_eq(ArmyMarch._march_day(data, s), [code], "it arrives")
 	assert_eq(ArmySeats.seated_in(data, s, code), town if seated else "")
 	assert_eq(ArmySeats.camped_by(data, s, code), town)
 	return p

@@ -334,7 +334,7 @@ func test_the_minds_and_their_letters_draw_no_random_number() -> void:
 		events += ev.size()
 		if s.rng.to_dict() != before:
 			drawn.append(d)
-		ArmyMarch.march_day(repo, s)
+		ArmyMarch._march_day(repo, s)
 	assert_gt(events, 0, "the hosts did something")
 	assert_eq(drawn, [], "no day drew from GameState.rng")
 

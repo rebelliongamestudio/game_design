@@ -236,7 +236,7 @@ func test_captured_unit_cannot_receive_regular_orders_or_march() -> void:
 	entry.order = ArmySystem.ORDER_MARCH
 	entry.dest_x_m = at.x + 100000
 	entry.dest_y_m = at.y
-	assert_false(ArmyMarch.march_one(f.repo, f.state, f.code, entry, f.state.absolute_day()).arrived)
+	assert_false(ArmyMarch._march_one(f.repo, f.state, f.code, entry, f.state.absolute_day()).arrived)
 	assert_eq(Vector2i(entry.x_m, entry.y_m), at)
 
 ## A surrender charges the captured nobles' house like any other capture, and the

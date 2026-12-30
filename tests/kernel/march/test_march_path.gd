@@ -202,7 +202,7 @@ func test_the_days_promised_are_the_days_walked_round_it() -> void:
 	var days := 0
 	while days < 60:
 		days += 1
-		if ArmyMarch.march_day(repo, s).has(code):
+		if ArmyMarch._march_day(repo, s).has(code):
 			break
 	assert_eq(days, promised, "it arrives on the day it was promised")
 
@@ -212,11 +212,11 @@ func test_the_road_round_survives_the_save() -> void:
 	var code := String(_marcher()["regiment_code"])
 	var g := _pack_grid(s, code)
 	ArmyRoute.set_march(repo, s, code, MapCoords.metres_to_pack(repo, _here_m(s, code) + Vector2i(6 * g.cell_m, 0)))
-	ArmyMarch.march_day(repo, s)
+	ArmyMarch._march_day(repo, s)
 	var loaded := SuiteData.reloaded(s)
 	assert_eq(StateRecord.from_pairs(loaded.regiments[code].march.route_m), StateRecord.from_pairs(s.regiments[code].march.route_m))
-	ArmyMarch.march_day(repo, s)
-	ArmyMarch.march_day(repo, loaded)
+	ArmyMarch._march_day(repo, s)
+	ArmyMarch._march_day(repo, loaded)
 	assert_eq(_here_m(loaded, code), _here_m(s, code), "the same next day")
 
 

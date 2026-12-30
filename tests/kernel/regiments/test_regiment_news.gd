@@ -16,14 +16,14 @@ const ROWS: Array[Dictionary] = [
 
 
 func test_a_list_of_it_is_saved_as_it_was_read() -> void:
-	var news := RegimentNews.of_rows(ROWS)
+	var news := RegimentNews._of_rows(ROWS)
 	assert_eq(StateRecord.save_list(news), ROWS)
-	assert_eq(StateRecord.save_list(RegimentNews.of_rows(JSON.parse_string(JSON.stringify(ROWS)))), ROWS, "through a file, where a point would come back a text")
+	assert_eq(StateRecord.save_list(RegimentNews._of_rows(JSON.parse_string(JSON.stringify(ROWS)))), ROWS, "through a file, where a point would come back a text")
 
 
 func test_a_kind_has_the_fields_it_needs_and_no_other() -> void:
 	for row in ROWS:
-		var news := RegimentNews.of_rows([row])[0]
+		var news := RegimentNews._of_rows([row])[0]
 		assert_eq(news.extra, {}, news.kind)
 		assert_eq(news.clone().fingerprint(), news.fingerprint(), news.kind)
 
@@ -31,7 +31,7 @@ func test_a_kind_has_the_fields_it_needs_and_no_other() -> void:
 ## In the letters' inbox a save has it as the kind it is.
 func test_what_is_told_is_read_back_in_its_class() -> void:
 	for row in ROWS:
-		var told := RegimentTold.of(RegimentNews.of_rows([row])[0])
+		var told := RegimentTold.of(RegimentNews._of_rows([row])[0])
 		var back := RegimentTold.new()
 		back.read(told.to_dict())
 		assert_eq(back.what.get_script(), told.what.get_script(), row["type"])

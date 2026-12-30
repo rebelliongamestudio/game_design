@@ -69,7 +69,7 @@ func test_substep_movement_conserves_daily_metres() -> void:
 	assert_eq(ArmyRoute.day_march_m(repo, state, code), 1000, "fixture's hand-computed daily pace")
 	assert_eq(daily_metres, 750, "1,500 metres at 1,000 per day keeps the old even-day pace")
 	for index in substeps:
-		ArmyMarch.march_day(repo, state, substeps, index, true, [code], {code: daily_metres})
+		ArmyMarch._march_day(repo, state, substeps, index, true, [code], {code: daily_metres})
 	assert_eq(int(state.regiments[code].x_m), start.x + daily_metres,
 		"remainder distribution preserves the full day's distance")
 
@@ -86,28 +86,28 @@ func test_non_divisible_substep_budgets_use_the_entire_daily_allowance() -> void
 	var legacy_code := code
 	var legacy_start: Vector2i = start
 	var legacy_before := Vector2i(int(legacy.regiments[legacy_code].x_m), int(legacy.regiments[legacy_code].y_m))
-	ArmyMarch.march_day(repo, legacy, 1, 0)
+	ArmyMarch._march_day(repo, legacy, 1, 0)
 	assert_eq(int(legacy.regiments[legacy_code].x_m) - legacy_before.x, 767,
 		"legacy whole-day movement keeps its even 2,300 m / 3 day pace")
 	var restored := BattleScenario.roundtrip(state)
 	assert_eq(ArmyMarch.day_walk_budget(repo, restored, code), budget,
 		"whole-metre daily budget survives JSON save/load")
 	for substep in int(repo.bal("battle_substeps")):
-		ArmyMarch.march_day(repo, state, int(repo.bal("battle_substeps")), substep,
+		ArmyMarch._march_day(repo, state, int(repo.bal("battle_substeps")), substep,
 			true, [code], {code: budget})
 	assert_eq(int(state.regiments[code].x_m), start.x + 767,
 		"the ten allowances sum to the complete 767 m budget")
 	assert_eq(ArmyMarch.day_walk_budget(repo, state, code), 767,
 		"remaining distance is redistributed evenly over two days")
 	for substep in int(repo.bal("battle_substeps")):
-		ArmyMarch.march_day(repo, state, int(repo.bal("battle_substeps")), substep,
+		ArmyMarch._march_day(repo, state, int(repo.bal("battle_substeps")), substep,
 			true, [code], {code: 767})
 	assert_eq(int(state.regiments[code].x_m), start.x + 1534)
 	var final_budget := ArmyMarch.day_walk_budget(repo, state, code)
 	assert_eq(final_budget, 766)
 	var arrivals: Array = []
 	for substep in int(repo.bal("battle_substeps")):
-		var at_step := ArmyMarch.march_day(repo, state, int(repo.bal("battle_substeps")), substep,
+		var at_step := ArmyMarch._march_day(repo, state, int(repo.bal("battle_substeps")), substep,
 			true, [code], {code: final_budget})
 		if not at_step.is_empty():
 			assert_eq(substep, int(repo.bal("battle_substeps")) - 1)
@@ -128,12 +128,12 @@ func test_saved_movement_cursor_accumulates_and_survives_json() -> void:
 	tx.march_entries[code] = DayColumn.of_unit(state.regiments[code], budget)
 	state.day_resolution = tx
 	for substep in 3:
-		ArmyMarch.march_day_saved(repo, state, 10, substep, tx.march_entries)
+		ArmyMarch._march_day_saved(repo, state, 10, substep, tx.march_entries)
 	assert_eq(int(state.regiments[code].x_m) - start.x, 231, "first three allowances are 77 metres")
 	var restored := BattleScenario.roundtrip(state)
 	var paused_x := int(restored.regiments[code].x_m)
 	for substep in range(3, 10):
-		ArmyMarch.march_day_saved(repo, restored, int(repo.bal("battle_substeps")), substep,
+		ArmyMarch._march_day_saved(repo, restored, int(repo.bal("battle_substeps")), substep,
 			restored.day_resolution.march_entries)
 	assert_eq(int(restored.regiments[code].x_m) - paused_x, 536, "remaining 767 - 231 survives JSON")
 	assert_eq(int(restored.regiments[code].x_m), start.x + 767)
@@ -151,7 +151,7 @@ func test_a_last_day_arrival_waits_for_its_final_fixed_substep() -> void:
 	assert_eq(budget, 750)
 	var arrivals: Array = []
 	for substep in int(repo.bal("battle_substeps")):
-		var day_arrivals := ArmyMarch.march_day(repo, state, int(repo.bal("battle_substeps")), substep,
+		var day_arrivals := ArmyMarch._march_day(repo, state, int(repo.bal("battle_substeps")), substep,
 			true, [code], {code: budget})
 		if not day_arrivals.is_empty():
 			assert_eq(substep, int(repo.bal("battle_substeps")) - 1)
@@ -169,7 +169,7 @@ func test_short_diagonal_arrival_settles_instead_of_stalling() -> void:
 		"ceil(sqrt(2)) permits the rounded final metre")
 	var arrivals: Array = []
 	for substep in int(repo.bal("battle_substeps")):
-		arrivals.append_array(ArmyMarch.march_day(repo, state, int(repo.bal("battle_substeps")), substep,
+		arrivals.append_array(ArmyMarch._march_day(repo, state, int(repo.bal("battle_substeps")), substep,
 			true, [code], {code: 2}))
 	assert_eq(arrivals, [code])
 	assert_eq(ArmyRoute.order_of(repo, state, code), ArmySystem.ORDER_GARRISON)
@@ -181,7 +181,7 @@ func test_short_diagonal_arrival_settles_instead_of_stalling() -> void:
 	var columns: Dictionary[String, DayColumn] = {code: DayColumn.of_unit(state.regiments[code], final_budget)}
 	var final_arrivals: Array = []
 	for substep in int(repo.bal("battle_substeps")):
-		final_arrivals.append_array(ArmyMarch.march_day_saved(repo, state,
+		final_arrivals.append_array(ArmyMarch._march_day_saved(repo, state,
 			int(repo.bal("battle_substeps")), substep, columns))
 	assert_eq(final_arrivals, [code])
 
@@ -196,7 +196,7 @@ func test_zero_daily_pace_does_not_move_in_substeps() -> void:
 	assert_eq(ArmyRoute.day_march_m(repo, state, code), 0)
 	var substeps := int(repo.bal("battle_substeps"))
 	for index in substeps:
-		ArmyMarch.march_day(repo, state, substeps, index)
+		ArmyMarch._march_day(repo, state, substeps, index)
 	assert_eq(Vector2i(int(state.regiments[code].x_m), int(state.regiments[code].y_m)), start)
 
 func test_encounter_blocks_before_losses_and_resumes_after_roundtrip() -> void:
@@ -551,7 +551,7 @@ func test_a_march_saved_half_way_goes_on_without_replaying_metres() -> void:
 	tx.phase_cursor = DayResolution.PHASES.find("FIXED_TACTICAL_SUBSTEPS")
 	tx.march_entries[code] = DayColumn.of_unit(state.regiments[code], 767)
 	for index in 3:
-		ArmyMarch.march_day_saved(data, state, 10, index, tx.march_entries)
+		ArmyMarch._march_day_saved(data, state, 10, index, tx.march_entries)
 	tx.substep_index = 3
 	state.day_resolution = tx
 	assert_eq(int(state.regiments[code].x_m) - fixture.start.x, 231)

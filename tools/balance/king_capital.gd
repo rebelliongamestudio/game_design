@@ -98,7 +98,7 @@ func __soonest(state: GameState, able: Array) -> Array:
 	var days := {}
 	for code: String in able:
 		var here := ArmyGround.garrison_town(__repo, state, code) == __town
-		if ArmyTasks.besieging(state, code) == "" and not code in kept() and (here or __days(state, code) > 0):
+		if ArmyTasks._besieging(state, code) == "" and not code in kept() and (here or __days(state, code) > 0):
 			days[code] = 0 if here else __days(state, code)
 	var out := days.keys()
 	out.sort_custom(func(a: String, b: String) -> bool: return days[a] < days[b] if days[a] != days[b] else a < b)

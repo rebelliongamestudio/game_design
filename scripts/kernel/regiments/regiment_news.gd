@@ -63,25 +63,26 @@ static func of_kind(p_kind: String) -> RegimentNews:
 	return news
 
 
-static func of(p_kind: String, p_regiment: String) -> RegimentNews:
+static func _of(p_kind: String, p_regiment: String) -> RegimentNews:
 	var news := of_kind(p_kind)
 	news.regiment = p_regiment
 	return news
 
 
+## News of `p_kind` about the food of `p_regiment`, from `p_town`.
 static func of_supply(p_kind: String, p_regiment: String, p_town: String) -> Supply:
-	var news: Supply = of(p_kind, p_regiment)
+	var news: Supply = _of(p_kind, p_regiment)
 	news.town = p_town
 	return news
 
 
-static func of_conduct(p_kind: String, p_regiment: String, p_province: String) -> Conduct:
-	var news: Conduct = of(p_kind, p_regiment)
+static func _of_conduct(p_kind: String, p_regiment: String, p_province: String) -> Conduct:
+	var news: Conduct = _of(p_kind, p_regiment)
 	news.province = p_province
 	return news
 
 
-static func of_rows(rows: Array) -> Array[RegimentNews]:
+static func _of_rows(rows: Array) -> Array[RegimentNews]:
 	var out: Array[RegimentNews] = []
 	StateRecord.load_list(rows, out)
 	return out

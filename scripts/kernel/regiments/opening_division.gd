@@ -19,7 +19,7 @@ class Host:
 
 
 	## The cohorts of `code` with anybody in them, by id.
-	func ids_of(code: String) -> Array[String]:
+	func _ids_of(code: String) -> Array[String]:
 		var out: Array[String] = []
 		for id in people:
 			if people[id].unit_code == code and people[id].initial > 0:
@@ -125,7 +125,7 @@ static func __units(repo: DataRepository, state: GameState, code: String, parts:
 static func __people(host: Host, code: String, parts: Array[String], suffixes: Array[String], sizes: Array[int]) -> void:
 	var room := sizes.duplicate()
 	var nameless: Array[String] = []
-	for id in host.ids_of(code):
+	for id in host._ids_of(code):
 		if host.people[id].has_person():
 			room[0] -= host.people[id].initial
 		else:
@@ -145,7 +145,7 @@ static func __people(host: Host, code: String, parts: Array[String], suffixes: A
 ## place before a commoner's is his. With no officer free it has none. `spoken_for`: those who serve; he joins them.
 static func __officers(repo: DataRepository, state: GameState, host: Host, parts: Array[String], spoken_for: Dictionary) -> void:
 	for part: String in parts.slice(1):
-		var ids := host.ids_of(part)
+		var ids := host._ids_of(part)
 		var nobles := ids.filter(func(id: String) -> bool: return host.people[id].identity == "noble")
 		var place: String = (nobles if not nobles.is_empty() else ids)[0]
 		var unit := state.army_roster[part]

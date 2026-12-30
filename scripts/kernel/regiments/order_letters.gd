@@ -24,12 +24,12 @@ static func file(repo: DataRepository, state: GameState, code: String, given: in
 		if open != null:
 			__grow(state, open, code, lines)
 			return
-		var letter := receipt(repo, state, code, lines)
+		var letter := __receipt(repo, state, code, lines)
 		letter.facts.insert(lines.size(), __given(given))
 		MissiveLog.add(repo, state, letter)
 		return
 	if not undelivered(state, code, given, asked, lines.back()):
-		var letter := receipt(repo, state, code, asked)
+		var letter := __receipt(repo, state, code, asked)
 		letter.facts.resize(asked.size())
 		letter.facts.append(__given(given))
 		letter.facts.append(__without(code, lines.back()))
@@ -127,7 +127,7 @@ static func __share(letter: Missive, had: Array[String]) -> void:
 	letter.title = Msg.make("letter.title.receipt_of", {"who": Msg.short_list(names)})
 
 
-static func receipt(repo: DataRepository, state: GameState, code: String, said: Array) -> Missive:
+static func __receipt(repo: DataRepository, state: GameState, code: String, said: Array) -> Missive:
 	var reg := Units.row(repo, code, state)
 	var label := reg.label if reg != null else code
 	var at := Units.position_of(repo, state, reg) if reg != null else Vector2.ZERO
@@ -153,7 +153,7 @@ static func receipt(repo: DataRepository, state: GameState, code: String, said: 
 ## A regiment's letter that its march after a foe has ended, and why (`said`, ArmyAttack.follow_day).
 static func attack_ended(repo: DataRepository, state: GameState, said: Dictionary) -> Missive:
 	var code := String(said["params"]["regiment"])
-	var letter := receipt(repo, state, code, [said])
+	var letter := __receipt(repo, state, code, [said])
 	letter.title = Msg.make("letter.title.attack_ended", {"regiment": code})
 	letter.facts[0].label = Msg.make("letter.label.report")
 	return letter
@@ -162,7 +162,7 @@ static func attack_ended(repo: DataRepository, state: GameState, said: Dictionar
 ## A regiment's letter from the enemy's camp it was sent to burn, or of why it never came to it (`said`, CampBurning.day_step).
 static func camp_burning(repo: DataRepository, state: GameState, said: Dictionary) -> Missive:
 	var code := String(said["params"]["regiment"])
-	var letter := receipt(repo, state, code, [said])
+	var letter := __receipt(repo, state, code, [said])
 	letter.title = Msg.make("letter.title.camp_burnt" if said["key"] == CampBurning.BURNT else "letter.title.camp_not_burnt", {"regiment": code})
 	letter.facts[0].label = Msg.make("letter.label.report")
 	return letter
@@ -170,7 +170,7 @@ static func camp_burning(repo: DataRepository, state: GameState, said: Dictionar
 
 ## A regiment's letter that it could make no camp where it came to stand, and why.
 static func no_camp(repo: DataRepository, state: GameState, unpitched: CampSystem.Unpitched) -> Missive:
-	var letter := receipt(repo, state, unpitched.regiment, [unpitched.why])
+	var letter := __receipt(repo, state, unpitched.regiment, [unpitched.why])
 	letter.title = Msg.make("letter.title.no_camp", {"regiment": unpitched.regiment})
 	letter.facts[0].label = Msg.make("letter.label.report")
 	return letter
@@ -213,7 +213,7 @@ static func order_said(repo: DataRepository, state: GameState, order: CourierOrd
 			var task := ArmyTask.find(state, warrant.army_task_id)
 			var given := task.numbered(warrant.task_revision) if task != null else null
 			if given != null:
-				return ArmyTasks.reached_words(repo, given, warrant.task_revision)
+				return ArmyTasks._reached_words(repo, given, warrant.task_revision)
 		"SIEGE_ASSAULT":
 			return Msg.make("letter.order.siege_assault", {"town": (order as CourierOrder.Assault).town})
 		"SIEGE_TERMS":

@@ -214,7 +214,7 @@ func test_the_day_s_walk_reckons_with_the_foe_s_march() -> void:
 	for code: String in [own, foe]:
 		state.day_resolution.march_entries[code] = DayColumn.of_unit(Units.record(state, code), ArmyMarch.day_walk_budget(repo, state, code))
 	for step in steps:
-		ArmyMarch.march_day_saved(repo, state, steps, step, state.day_resolution.march_entries)
+		ArmyMarch._march_day_saved(repo, state, steps, step, state.day_resolution.march_entries)
 		if _met():
 			assert_almost_eq(told.share, float(step + 1) / steps, 0.001)
 			break
