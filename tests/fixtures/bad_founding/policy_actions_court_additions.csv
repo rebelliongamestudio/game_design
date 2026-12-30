@@ -1,2 +1,2 @@
-action_code,label,target_type,gold_cost_formula,cooldown_ticks,personal,notes
-COUNCIL_CONSULT,Ask the council for advice,none,none,0,no,
+action_code,label,target_type,gold_cost_formula,cooldown_ticks,personal,params,notes
+COUNCIL_CONSULT,Ask the council for advice,none,none,0,no,,
