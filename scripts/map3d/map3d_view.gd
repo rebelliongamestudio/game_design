@@ -205,6 +205,18 @@ func deactivate() -> void:
 		_viewport.process_mode = Node.PROCESS_MODE_DISABLED  # no animation, wind or cloud runs unseen
 	set_process(false)
 
+## What the map showed last, `size` large: the largest piece of that shape from its middle. Null where nothing is drawn.
+func picture(size: Vector2i) -> Image:
+	var shown := _viewport.get_texture().get_image() if _loaded else null
+	if shown == null or shown.is_empty():
+		return null
+	var scale := minf(float(shown.get_width()) / size.x, float(shown.get_height()) / size.y)
+	var piece := Vector2i(size * scale)
+	var cut := shown.get_region(Rect2i((shown.get_size() - piece) / 2, piece))
+	cut.convert(Image.FORMAT_RGB8)
+	cut.resize(size.x, size.y, Image.INTERPOLATE_LANCZOS)
+	return cut
+
 ## Put the built world (Map3DWorldCache's kept one when free) under WorldSlot and
 ## bind the layers to it; a build it cannot open leaves the notice saying why.
 func _load() -> void:

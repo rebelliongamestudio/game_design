@@ -3,6 +3,7 @@ extends SessionTest
 ## A game whose overlays are made at once, as here, makes one when it is first opened: nothing that goes on
 ## around them makes one or misses it, and every way in finds the page as if it had always been there.
 
+const SavesList := preload("res://tests/ui/saves_list.gd")
 func _court() -> GameRoot:
 	session.run(&"start_campaign", [42])
 	clear_event()
@@ -45,12 +46,12 @@ func test_a_game_that_opens_none_makes_none() -> void:
 func test_another_reign_begins_and_loads_with_none_made() -> void:
 	var root := await _court()
 	session.run(&"mark_card_seen", ["title"])
-	assert_true(session.run(&"save_campaign", [session.save_path, 1]))
+	assert_true(session.run(&"save_campaign", [save_path(), 1]))
 	session.run(&"start_campaign", [7])
 	root.put_reign_away()
 	assert_eq(__made(root), [])
 	session.menu_requested.emit()
-	(root.pause_menu().get_node("Panel/Col/LoadGame") as Button).pressed.emit()
+	await SavesList.go_on_with(root)
 	await wait_process_frames(3)
 	assert_eq(__made(root), [], "a load makes none either")
 	clear_event()

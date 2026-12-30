@@ -30574,3 +30574,60 @@ msgstr "已下令"
 
 msgid "supply.line.riding"
 msgstr "大车在途"
+
+msgid "ui.saves.ask_delete"
+msgstr "删掉这份存档？删了找不回来。"
+
+msgid "ui.saves.ask_over"
+msgstr "覆盖这份存档？里面的进度会丢掉。"
+
+msgid "ui.saves.back"
+msgstr "返回"
+
+msgid "ui.saves.cancel"
+msgstr "取消"
+
+msgid "ui.saves.delete"
+msgstr "删除"
+
+msgid "ui.saves.name"
+msgstr "名字（可以不填）"
+
+msgid "ui.saves.load"
+msgstr "读取"
+
+msgid "ui.saves.new"
+msgstr "存成新的一份"
+
+msgid "ui.saves.none"
+msgstr "还没有存档。"
+
+msgid "ui.saves.over"
+msgstr "覆盖"
+
+msgid "ui.saves.rename"
+msgstr "改名"
+
+msgid "ui.saves.title_load"
+msgstr "存档"
+
+msgid "ui.saves.title_save"
+msgstr "保存游戏"
+
+msgid "ui.saves.unknown"
+msgstr "一份存档"
+
+msgid "ui.saves.written"
+msgstr "{when} 保存"
+
+msgid "ui.saves.damaged"
+msgstr "文件坏了，读不了。"
+
+msgid "ui.saves.newer"
+msgstr "来自更新的版本，更新游戏后才能读。"
+
+msgid "ui.saves.older"
+msgstr "来自更早的版本，现在的版本读不了。"
+
+msgid "ui.saves.went_on_with_earlier"
+msgstr "最近的一份存档读不了，这局接着 {when} 那份玩。"

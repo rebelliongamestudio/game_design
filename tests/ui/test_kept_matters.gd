@@ -38,11 +38,11 @@ func _orders() -> Array:
 
 ## Saves at the court, loads, and returns the seal of the loaded reign.
 func _save_and_load() -> WaxSeal:
-	assert_true(session.run(&"save_campaign", [session.save_path, 1]))
+	assert_true(session.run(&"save_campaign", [save_path(), 1]))
 	session.run(&"restart")
 	var r := _root()
 	await wait_process_frames(2)
-	await r.load_saved_reign()
+	await r.load_saved_reign(save_path())
 	await wait_process_frames(2)
 	return (r.current_screen as CourtScreen).council_handle() as WaxSeal
 

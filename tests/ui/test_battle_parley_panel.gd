@@ -170,8 +170,8 @@ func test_the_pause_menu_over_the_ride_leaves_the_outcome_standing_under_it() ->
 ## A reign loaded over the ride has nothing to tell of the one it replaced, and its clock is free.
 func test_a_reign_loaded_over_the_ride_is_told_nothing_of_the_old_one() -> void:
 	var root: GameRoot = await _to_ride(2)
-	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
-	await root.load_saved_reign()
+	assert_true(session.run(&"save_campaign", [save_path(), session.clock.resume_speed]))
+	await root.load_saved_reign(save_path())
 	for i: int in 3:
 		root._process(0.0)
 		await wait_process_frames(1)
