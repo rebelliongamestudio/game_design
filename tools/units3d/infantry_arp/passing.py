@@ -303,44 +303,43 @@ def poses(name):
 # The arms of the slower gaits, in the chest's frame.
 WIND = ((-0.84, -0.19, 0.50), (0.14, 0.45, 0.88), -60, (-3, 10))            # drawn back over the shoulder
 DOWN = ((-0.66, -0.62, 0.42), (0.02, 0.10, 0.99), -46, (-2, 14))            # coming down
-BLOW = ((-0.30, -0.89, 0.33), (-0.23, -0.84, 0.48), -14, (0, 26))           # the cut lands
-PAST = ((0.11, -0.97, 0.24), (0.27, -0.92, 0.29), -34, (0, 24))             # and follows the man who goes by
-ASIDE = ((0.62, -0.78, 0.02), (-0.60, -0.80, -0.03), -16, (3, 0))           # the shield out of the sword's way
+BLOW = ((-0.18, -0.92, 0.34), (-0.02, -0.95, 0.30), -46, (-3, 24))          # the cut lands, over his shield, on the man at his left
+ACROSS = ((-0.09, -0.98, 0.19), (0.08, -0.98, 0.20), -17, (1, 24))          # and goes on down across his own left
 CAUGHT = ((0.55, -0.83, 0.09), (-0.39, -0.30, 0.87), -45, (8, 4))           # the shield put up to a blow
 DRIVEN = ((0.56, -0.78, -0.28), (-0.80, -0.40, 0.45), -40, (6, 1))          # and driven back by it
-FLUNG = ((0.86, -0.25, -0.44), (0.05, -0.92, 0.38), 0, (0, 0))              # the shield knocked wide
+DROPPED = ((0.72, 0.06, -0.69), (0.57, -0.15, -0.81), 0, (6, 0))            # the shield arm knocked down and out
 SIDE_SWORD = ((-0.46, -0.52, -0.72), (0.62, -0.65, 0.43), -35, (-1, 10))
 SIDE_SHIELD = ((0.90, -0.44, -0.01), (-0.27, -0.93, 0.26), -51, (12, 1))
 LOW_SHIELD = ((0.62, -0.79, -0.04), (-0.64, -0.74, 0.20), -38, (13, 0))    # its rim under his eyes, its foot at his shins
 LOW_SWORD = ((-0.60, -0.03, -0.80), (0.18, -0.98, -0.04), -43, (0, 16))     # level past the shield's edge
-ROOF_SHIELD = ((0.36, -0.67, 0.65), (-0.46, 0.52, 0.72), -60, (14, 2))      # overhead, sloped to the foe
+ROOF_SHIELD = ((0.72, -0.28, 0.63), (-0.64, -0.08, 0.76), -54, (14, 3))     # overhead and forward, over the men in front
 ROOF_SWORD = ((-0.48, -0.39, -0.78), (0.37, -0.93, -0.03), -39, (0, 16))
 ROOF_DRAWN = ((-0.49, 0.36, -0.80), (0.03, -0.99, -0.16), -16, (-1, 3))
 ROOF_THRUST = ((0.24, -0.96, -0.13), (0.30, -0.95, 0.03), -9, (-2, 24))
-SIDE_ROOF_SHIELD = ((0.46, -0.52, 0.72), (-0.54, 0.51, 0.67), -60, (14, 3))
+ROOF_STEADY = ((0.57, -0.04, 0.82), (-0.76, 0.00, 0.65), -59, (14, 1))      # the same roof over the trunk of the thrust
+SIDE_ROOF_SHIELD = ((0.74, -0.03, 0.67), (-0.62, -0.15, 0.77), -58, (14, 0))
 SIDE_ROOF_SWORD = ((-0.44, -0.51, -0.73), (0.45, -0.89, 0.07), -39, (0, 16))
-KEPT = ((-0.24, -0.93, 0.27), (-0.16, -0.88, 0.44), -18, (0, 24))           # at the walk the blade is not carried across
-OFF = ((0.72, -0.68, 0.14), (-0.55, -0.82, 0.15), -20, (3, 0))              # nor the shield so low
-AWAY = ((-0.82, -0.32, -0.46), (-0.28, -0.50, 0.82), -45, (-2, 10))         # the sword out of the shield's way
+OFF = ((0.69, -0.73, 0.03), (-0.49, -0.86, -0.15), -30, (12, 1))            # the shield low, out of the sword's way
+HIP = ((-0.25, 0.71, -0.65), (-0.41, -0.64, -0.65), -18, (-1, 14))          # the sword kept low while the shield takes a blow
 SOFT = (2.5, 2.0)
 
 
 def _cut(sword, shield, share):
     """A cut at the man who goes by on his left, given at the walk: the blow on frame 16 of 34."""
     k = lambda *v: tuple(x * share for x in v[:3]) + v[3:]
-    return {"sword": ((1, sword, ""), (8, WIND, "ease"), (12, DOWN, "ease"), (16, BLOW, "go"), (20, KEPT, "ease"),
-                      (24, AWAY, "ease"), (30, sword, "ease"), (34, sword, "ease")),
-            "shield": ((1, shield, ""), (8, shield, "ease"), (16, OFF, "ease"), (20, OFF, "ease"), (29, shield, "ease"),
+    return {"sword": ((1, sword, ""), (8, WIND, "ease"), (11, DOWN, "ease"), (16, BLOW, "ease"), (20, ACROSS, "ease"),
+                      (29, sword, "ease"), (34, sword, "ease")),
+            "shield": ((1, shield, ""), (8, shield, "ease"), (16, OFF, "ease"), (26, OFF, "ease"), (33, shield, "ease"),
                        (34, shield, "ease")),
             "trunk": ((1, NONE, ""), (8, k(-9.0, -24.0, 0.0, 14.0, 0.0, 0.0), "ease"),
-                      (16, k(14.0, 26.0, -3.0, -20.0, 0.03, 4.0), "go"), (20, k(14.0, 24.0, -3.0, -16.0, 0.04, 4.0), "ease"),
+                      (16, k(16.0, 40.0, -3.0, -8.0, 0.03, 4.0), "go"), (20, k(20.0, 48.0, -3.0, -8.0, 0.05, 6.0), "ease"),
                       (30, NONE, "ease"), (34, NONE, "ease")), "jolt": SOFT}
 
 
 def _struck(sword, shield, share):
     """A foe's blow on the shield at the walk, on frame 17 of 34."""
     k = lambda *v: tuple(x * share for x in v[:3]) + v[3:]
-    return {"sword": ((1, sword, ""), (12, sword, "ease"), (16, AWAY, "ease"), (22, AWAY, "ease"), (31, sword, "ease"), (34, sword, "ease")),
+    return {"sword": ((1, sword, ""), (12, sword, "ease"), (16, HIP, "ease"), (22, HIP, "ease"), (31, sword, "ease"), (34, sword, "ease")),
             "shield": ((1, shield, ""), (13, CAUGHT, "ease"), (15, CAUGHT, "ease"), (17, DRIVEN, "go"),
                        (22, ((0.40, -0.91, -0.10), (-0.70, -0.55, 0.46), -28, (5, 1)), "ease"), (31, shield, "ease"), (34, shield, "ease")),
             "trunk": ((1, NONE, ""), (14, k(8.0, -8.0, 0.0, 4.0, 0.01, 4.0), "ease"), (17, k(-22.0, 32.0, -9.0, -14.0, 0.05, 16.0), "go"),
@@ -356,24 +355,26 @@ CLIPS = {
         "gait": "WALK", "jolt": SOFT,
         "sword": ((1, OWN, ""), (14, OWN, "ease"), (17, ((-0.86, -0.42, -0.28), (-0.30, -0.42, 0.86), -46, (-3, 10)), "go"),
                   (22, ((-0.72, -0.20, -0.66), (-0.45, -0.84, 0.30), -32, (0, 6)), "ease"), (32, OWN, "ease"), (34, OWN, "ease")),
-        "shield": ((1, OWN, ""), (14, OWN, "ease"), (17, FLUNG, "go"), (22, ((0.74, -0.30, -0.60), (-0.25, -0.92, 0.30), 0, (0, 0)), "ease"),
+        "shield": ((1, OWN, ""), (14, OWN, "ease"), (17, DROPPED, "go"), (22, ((0.82, -0.18, -0.54), (0.46, -0.50, -0.73), 0, (6, 0)), "ease"),
                    (32, OWN, "ease"), (34, OWN, "ease")),
-        "trunk": ((1, NONE, ""), (14, NONE, "ease"), (17, (-24.0, 34.0, -14.0, 34.0, 0.03, -14.0), "go"),
-                  (23, (18.0, 22.0, -12.0, 10.0, 0.09, 18.0), "ease"), (33, NONE, "ease"), (34, NONE, "ease"))},
+        "trunk": ((1, NONE, ""), (14, NONE, "ease"), (17, (-26.0, 34.0, 10.0, 62.0, 0.05, -24.0), "go"),
+                  (22, (22.0, 30.0, 14.0, 24.0, 0.13, 24.0), "ease"), (33, NONE, "ease"), (34, NONE, "ease"))},
     # The outer files: they face out to their own side and go the way the unit goes.
     "SIDE_RIGHT": {"gait": "RIGHT", "sword": SIDE_SWORD, "shield": SIDE_SHIELD, "jolt": SOFT},
     "SIDE_LEFT": {"gait": "LEFT", "sword": SIDE_SWORD, "shield": SIDE_SHIELD, "jolt": SOFT},
     # The closed formation: its first rank and its last crouch behind the shield, the last going backwards.
     **{"LOW_WALK" + g[3:]: {"gait": g, "sword": LOW_SWORD, "shield": LOW_SHIELD, "jolt": SOFT}
        for g in ("LOW", "LOW_L", "LOW_R", "LOW_BACK", "LOW_BACK_L", "LOW_BACK_R")},
-    "LOW_STRIKE": {"gait": "LOW", **_cut(LOW_SWORD, LOW_SHIELD, 0.7)},
+    "LOW_STRIKE": {"gait": "LOW", **_cut(LOW_SWORD, LOW_SHIELD, 0.85)},
     "LOW_BLOCK": {"gait": "LOW", **_struck(LOW_SWORD, LOW_SHIELD, 0.6)},
     # Its second rank holds the shields over the first.
     "ROOF_WALK": {"gait": "ROOF", "sword": ROOF_SWORD, "shield": ROOF_SHIELD, "jolt": SOFT, "eyes": 10.0},
     "ROOF_RIGHT": {"gait": "ROOF_RIGHT", "sword": SIDE_ROOF_SWORD, "shield": SIDE_ROOF_SHIELD, "jolt": SOFT, "eyes": 10.0},
     "ROOF_LEFT": {"gait": "ROOF_LEFT", "sword": SIDE_ROOF_SWORD, "shield": SIDE_ROOF_SHIELD, "jolt": SOFT, "eyes": 10.0},
     "ROOF_STRIKE": {
-        "gait": "ROOF", "shield": ROOF_SHIELD, "jolt": SOFT, "eyes": 10.0,
+        "gait": "ROOF", "jolt": SOFT, "eyes": 10.0,
+        "shield": ((1, ROOF_SHIELD, ""), (11, ROOF_SHIELD, "ease"), (16, ROOF_STEADY, "go"), (19, ROOF_STEADY, "ease"),
+                   (30, ROOF_SHIELD, "ease"), (34, ROOF_SHIELD, "ease")),
         "sword": ((1, ROOF_SWORD, ""), (10, ROOF_DRAWN, "ease"), (12, ROOF_DRAWN, "ease"), (16, ROOF_THRUST, "go"), (19, ROOF_THRUST, "ease"),
                   (29, ROOF_SWORD, "ease"), (34, ROOF_SWORD, "ease")),
         "trunk": ((1, NONE, ""), (11, (1.0, -5.0, 0.0, 4.0, 0.0, 0.0), "ease"), (16, (10.0, 16.0, 0.0, -14.0, 0.02, 0.0), "go"),
