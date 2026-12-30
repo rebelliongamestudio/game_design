@@ -314,8 +314,9 @@ func show_speaker(portrait_id: String, speaker: String) -> void:
 	orders.show_for(portrait_id if c != null else "")
 	if c == null:
 		return
-	host.get_node("%MinisterTitle").text = Words.text(host.session.kernel.names, host.session.kernel.data.seats[c.seat].named()) \
-		if host.session.kernel.data.seats.has(c.seat) else String(c.seat).capitalize()
+	var seat := host.session.kernel.people.seat_of(portrait_id)
+	host.get_node("%MinisterTitle").text = Words.text(host.session.kernel.names, host.session.kernel.data.seats[seat].named()) \
+		if host.session.kernel.data.seats.has(seat) else seat.capitalize()
 	host.get_node("%OpinionBar").value = c.opinion
 	var tone: Color = UiPalette.ink("good" if c.opinion >= 0 else "bad") if on_paper \
 		else (UiPalette.good_color() if c.opinion >= 0 else UiPalette.bad_color())
@@ -352,9 +353,9 @@ func show_speaker(portrait_id: String, speaker: String) -> void:
 	# SKILLS tab tools: the calls this courtier can
 	# be asked to make, by their human-readable labels — seat-bound kingdom
 	# operations in gold, person-to-person tools in teal (CharacterTools).
-	for entry in CharacterTools.kingdom_tools(host.session.kernel.data, c):
+	for entry in CharacterTools.kingdom_tools(host.session.kernel.data, seat):
 		host.get_node("%ToolsList").add_child(__tool_row(Words.text(host.session.kernel.names, entry["label"]), UiPalette.TOOL_KINGDOM))
-	for entry in CharacterTools.personal_tools(host.session.kernel.data, c):
+	for entry in CharacterTools.personal_tools(host.session.kernel.data, seat):
 		host.get_node("%ToolsList").add_child(__tool_row(Words.text(host.session.kernel.names, entry["label"]),
 			UiPalette.table_color("tool_personal", UiPalette.TOOL_PERSONAL) if on_paper else UiPalette.TOOL_PERSONAL))
 

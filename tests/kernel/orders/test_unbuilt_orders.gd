@@ -116,7 +116,7 @@ func test_the_model_is_not_offered_them() -> void:
 func test_the_dossier_lists_none_of_them() -> void:
 	var state := SuiteData.campaign(data, 42)
 	for id: String in state.people.characters:
-		var c: Character = state.people.characters[id]
+		var c := state.people.seat_of(id)
 		for tool: Dictionary in CharacterTools.kingdom_tools(data, c) + CharacterTools.personal_tools(data, c):
 			assert_true(ActionRule.executes(data, tool["code"]), "%s: %s" % [id, tool["code"]])
 

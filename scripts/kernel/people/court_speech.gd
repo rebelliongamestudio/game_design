@@ -31,7 +31,8 @@ static func speaker_for(repo: DataRepository, state: GameState, text: String, hi
 		for token in c.display_name.split(" ", false):
 			if token.length() > 3 and lower.contains(token.to_lower()):
 				return String(id)
-		if c.seat != "" and lower.contains(c.seat.to_lower()):
+		var seat := state.people.seat_of(String(id))
+		if seat != "" and lower.contains(seat.to_lower()):
 			return String(id)
 	# A question in a seat's domain goes to that seat's holder when present
 	# ("how is my army?" -> the Marshal).

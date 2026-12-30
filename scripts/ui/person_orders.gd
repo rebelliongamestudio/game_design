@@ -111,7 +111,7 @@ func __price_of_removal() -> Array[Dictionary]:
 		{"cell": absi(price.cell), "exile": absi(price.exile)})]
 	if price.kin > 0:
 		out.append(Msg.make("ui.dossier.feud", {"n": price.kin}))
-	var seat := __host.session.kernel.people.person(__who).seat
+	var seat := __host.session.kernel.people.seat_of(__who)
 	if seat != "":
 		out.append(data.seats[seat].vacancy_told())
 	return out

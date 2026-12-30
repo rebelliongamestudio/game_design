@@ -138,7 +138,7 @@ func test_a_hostage_at_court_is_no_deed() -> void:
 
 
 func test_an_exile_leaves_an_empty_seat() -> void:
-	Character.edit_of(s, ANSEL).seat = "chaplain"
+	s.people.fill_seat("chaplain", ANSEL)
 	CrownOrders.of(data, s, ActionRequest.make(Punishments.ORDER, {"mode": Punishments.EXILE}, ANSEL)).carry_out()
 	assert_eq(__kinds(), [Deeds.EXILED])
 	assert_eq(Deeds._standing(data, s)[0].seat, "chaplain")

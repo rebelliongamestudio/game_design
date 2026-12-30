@@ -101,7 +101,7 @@ func test_the_princess_who_goes_over_stands_in_the_faction() -> void:
 	s.tick = 27
 	__answer(s, "c0_33n", "home")
 	assert_has(s.people.characters[NORA].flags, Character.LEFT_COURT)
-	assert_eq(s.people.characters[NORA].seat, "")
+	assert_eq(s.people.seat_of(NORA), "")
 	assert_false(NORA in s.people.council.values())
 	assert_eq(s.realm.factions[PARTY].members[NORA].commitment, 70)
 	s = SuiteData.reloaded(s)

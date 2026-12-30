@@ -184,7 +184,7 @@ static func __without_a_seat(data: DataRepository, state: GameState) -> Array[St
 	for who: String in known:
 		if FactionSystem.at_court(state, who):
 			var c: Character = state.people.characters[who]
-			if c.seat == "" and c.kingdom == realm and c.category != "player":
+			if state.people.seat_of(who) == "" and c.kingdom == realm and c.category != "player":
 				out.append(who)
 	out.sort()
 	return out

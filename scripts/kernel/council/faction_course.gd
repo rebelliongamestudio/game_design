@@ -112,7 +112,7 @@ static func _story_calls(repo: DataRepository, state: GameState, who: String) ->
 static func _may_join(repo: DataRepository, state: GameState, faction: String, leader: String, who: String) -> bool:
 	var c: Character = state.people.characters[who]
 	if not c.category in __SETTLED_BY or c.kingdom != repo.resolve_realm("player_realm") or not FactionSystem.may_stand(state, who) \
-			or (c.seat == "" and Tie.edge(state, who, leader) == null):
+			or (state.people.seat_of(who) == "" and Tie.edge(state, who, leader) == null):
 		return false
 	var rule := repo.factions[faction]
 	if rule.forms_by_itself():
