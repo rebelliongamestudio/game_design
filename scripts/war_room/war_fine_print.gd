@@ -28,9 +28,9 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 	var ink := WarSheetInk.strokes(repo, land, sheet, tex_px)
 	var taken: Array = []   # Rect2 boxes, ink px: the names already on the sheet
 	for t: Dictionary in ink["towns"]:
-		taken.append(WarSheetInk.town_label_box(repo, t))
+		taken.append(WarSheetInk.town_label_box(t))
 	for m: Dictionary in ink.get("manors", []):
-		taken.append(WarSheetInk.manor_label_box(repo, m))
+		taken.append(WarSheetInk.manor_label_box(m))
 	var out := {"notes": [], "routes": [], "marks": [], "figures": [], "places": []}
 	var note_px := LookTables.number("war_fine_note_px")
 	var char_w := LookTables.number("war_ink_char_w")
@@ -46,11 +46,11 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 		var tier := WarSheetInk.tier_of(b)
 		if tier < name_tier:
 			continue   # a union drops this name, so it gets no second line either
-		var t := {"at": (at - r.position) * k, "tier": tier, "label": b.label, "name_dx": WarSheetInk.name_dx(repo, tier, 1.0, sheet),
+		var t := {"at": (at - r.position) * k, "tier": tier, "label": b.label, "name_dx": WarSheetInk.name_dx(tier, 1.0, sheet),
 			"walls": land.has_walls(code)}
-		var plain := WarSheetInk.town_label_box(repo, t)
+		var plain := WarSheetInk.town_label_box(t)
 		t.merge(WarSheetInk.town_marks(repo, code))
-		var box := WarSheetInk.town_label_box(repo, t)
+		var box := WarSheetInk.town_label_box(t)
 		# under the name (and under a market's scales), left-aligned with the name
 		var pos := Vector2(plain.position.x + plain.size.y, box.end.y + note_px * 0.9)
 		for text: String in [town_note(b, land.works_of(code)), works_note(repo, TownOutput.works(repo)[code]) if TownOutput.works(repo).has(code) else ""]:
@@ -109,11 +109,11 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 	# sheet-layer mark's name beside its glyph
 	out["places"] = []
 	var place_px := LookTables.number("war_fine_note_px")
-	for m: Dictionary in WarMarks.inked(repo, ""):
+	for m: Dictionary in MarkLook.inked(repo, ""):
 		var at: Vector2 = m["at"]
 		if not r.has_point(at):
 			continue
-		var fine_layer := repo.war_marks[m["type"]].layer == "fine"
+		var fine_layer := String(m["layer"]) == "fine"
 		var pos := (at - r.position) * k + Vector2(LookTables.number("war_mark_px") * 0.8, place_px * 0.35)
 		var label := String(m["label"])
 		var pb := Rect2(pos - Vector2(0, place_px), Vector2(float(label.length()) * place_px * char_w, place_px * 1.2))

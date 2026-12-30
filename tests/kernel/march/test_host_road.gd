@@ -31,8 +31,8 @@ func before_each() -> void:
 	beyond = towns[1]
 	s.tick = 20
 	s.day = 5
-	HostDepots.ensure(repo, s)
-	HostMind.edit_of(s, main).enter(HostMind.MODE_ADVANCE, true)
+	EnemyMuster.ensure_depots(repo, s)
+	HostIntent.turn(repo, s, main, HostMind.MODE_ADVANCE, "test")
 	__stand_at(Play.town_m(repo, town))
 
 
@@ -121,7 +121,7 @@ func test_a_regiment_within_five_km_of_the_road_cuts_it() -> void:
 	__day()
 	assert_eq(s.ai_hosts[main].cut.by, ours)
 	assert_eq(s.ai_hosts[main].units, held, "the depot sends nothing")
-	assert_eq(GameState.from_dict(s.to_dict()).ai_hosts[main].cut.at(), s.ai_hosts[main].cut.at(), "the save keeps it")
+	assert_eq(SuiteData.reloaded(s).ai_hosts[main].cut.at(), s.ai_hosts[main].cut.at(), "the save keeps it")
 	Play.place(repo, s, ours, __beside(leg, reach + 300), ArmySystem.ORDER_STANDBY)
 	__day()
 	assert_null(s.ai_hosts[main].cut)
@@ -143,7 +143,7 @@ func test_the_garrison_of_the_town_it_lies_before_does_not_cut_its_road() -> voi
 	Play.place(repo, s, ours, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	assert_not_null(__road().cut, "on its march past, the garrison stands by its road")
 	for mode: String in [HostMind.MODE_DEPLOYING, HostMind.MODE_SIEGE]:
-		HostMind.edit_of(s, main).enter(mode, true)
+		HostIntent.turn(repo, s, main, mode, "test")
 		HostMind.edit_of(s, main).aim(HostMind.KIND_TOWN, town)
 		assert_null(__road().cut, mode)
 
@@ -218,14 +218,14 @@ func test_a_column_far_from_the_host_eats_what_it_carries() -> void:
 
 func test_a_foray_has_no_road_and_a_host_at_its_camp_none_either() -> void:
 	var raiders := Play.host(repo, RaidHost.ROLE_RAIDER)
-	HostMind.edit_of(s, raiders).enter(HostMind.MODE_ADVANCE, true)
+	HostIntent.turn(repo, s, raiders, HostMind.MODE_ADVANCE, "test")
 	assert_null(HostRoad.of(repo, s, raiders))
-	HostMind.edit_of(s, main).enter(HostMind.MODE_ASSEMBLE, true)
+	HostIntent.turn(repo, s, main, HostMind.MODE_ASSEMBLE, "test")
 	assert_null(__road())
 
 
 func test_a_host_home_for_good_is_fed_there() -> void:
-	HostMind.edit_of(s, main).enter(HostMind.MODE_WITHDRAW, true)
+	HostIntent.turn(repo, s, main, HostMind.MODE_WITHDRAW, "test")
 	__stand_at(HostMind.home_m(repo, s, main))
 	var days := __days_in_hand()
 	for i in 5:

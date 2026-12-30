@@ -37,7 +37,7 @@ func _battle(repo: DataRepository, state: GameState) -> Battle:
 	mine.sort()
 	var enemies := state.foes.keys()
 	enemies.sort()
-	var battle := Battle.from_dict({"id": 999, "att": [mine[0]], "def": [enemies[0]], "rounds": 0,
+	var battle := Battle.from_dict({"id": 999, "att": {"units": [mine[0]]}, "def": {"units": [enemies[0]]}, "rounds": 0,
 		"place_x_m": 0, "place_y_m": 0, "town": ""})
 	state.battles.append(battle)
 	return battle
@@ -56,7 +56,7 @@ func test_agreement_snapshot_survives_changes() -> void:
 	UnitRoster.edit_of(state, code).commander_id = ""
 	BattleRules.freeze(repo, state, battle)
 	assert_eq(battle.talk.parley.to_dict(), frozen, "new law and commander cannot renegotiate")
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var restored := SuiteData.reloaded(state)
 	assert_eq(restored.battles.back().talk.parley.to_dict(), frozen)
 	assert_false("red_flag" in BattleRules.legal_actions(repo, restored, 999, "att"))
 	assert_true("surrender" in BattleRules.legal_actions(repo, restored, 999, "att"))

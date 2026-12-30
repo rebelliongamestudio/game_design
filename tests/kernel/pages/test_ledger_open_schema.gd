@@ -111,11 +111,18 @@ func test_validate_refuses_what_cannot_fold() -> void:
 
 
 ## A cluster row names a ledger_palette.csv colour and a
-## ledger_lenses.csv lens — a message, never a crash where it is drawn.
-func test_validate_names_a_clusters_unknown_colour_and_lens() -> void:
+## ledger_lenses.csv lens, a type and a link lenses — a message, never a crash where it is drawn.
+func test_the_screens_name_an_unknown_colour_and_lens() -> void:
 	var c := data.ledger_clusters[0]
 	c.colour = "no_such_colour"
 	c.lens = "no_such_lens"
-	var errors := Ledger.validate(data)
+	var type := data.ledger_types[0]
+	type.lenses = ["type_lens"]
+	var link := data.ledger_links[0]
+	link.lenses = ["link_lens"]
+	var errors := LedgerLens.misnamed(data)
 	assert_has(errors, "cluster %s: unknown colour no_such_colour" % c.cluster)
 	assert_has(errors, "cluster %s: unknown lens no_such_lens" % c.cluster)
+	assert_has(errors, "%s: unknown lens type_lens" % type.type_id)
+	assert_has(errors, "%s: unknown lens link_lens" % link.link_id)
+	assert_eq(errors.size(), 4)

@@ -57,7 +57,7 @@ static func strokes(repo: DataRepository, names: NameAnswers, room: WarRoomAnswe
 			for v in (cell["vertex_ids"] as PackedInt32Array):
 				poly.append(((repo.vertices[v] as Vector2) - r.position) * k)
 			polys.append(poly)
-			centres.append((MapTerrain.cell_center(repo, cell) - r.position) * k)
+			centres.append((MapCoords.cell_center(repo, cell) - r.position) * k)
 			centre += centres[-1]
 		centre /= float(maxi(polys.size(), 1))
 		var tex_rect := Rect2(Vector2.ZERO, r.size * k)

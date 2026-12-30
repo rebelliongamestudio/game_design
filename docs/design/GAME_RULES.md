@@ -34,7 +34,7 @@ The rites between two armies before they fight are in [BATTLE_PARLEY.md](BATTLE_
 
 - **Days and months.** The clock runs in days. A month is 30 days and settles at its end: economy, morale, recovery, development, hazards. There are twelve months in a year.
 - **A date is the day of its season and the year**: "Spring 32, Year 1", of the season's 90 days, on the disc of the top bar and in letters, reports, cards and hints alike. A whole month is told by its days, "Spring 31–60, Year 1". The month closes on the 30th, 60th and 90th day of a season, and the disc's hint says so. No line counts the days of the reign.
-- **The clock runs at a chosen speed, and Space pauses it.** A pause holds the day where it stands, the marching columns, the couriers and the light with it, and play goes on from there. A change of speed moves nothing either. There is no End Turn, and an order never starts the clock.
+- **The clock runs at a chosen speed, and Space pauses it.** A pause holds the day where it stands, the marching columns, the couriers and the light with it, and play goes on from there. Everything on the map stands meanwhile, down to the wind and the idle soldiers, and a faint compass with a pause sign lies over it ([ART_DIRECTION.md](ART_DIRECTION.md), "Lines and marks"). A change of speed moves nothing either. There is no End Turn, and an order never starts the clock.
 - **A day ends in a fixed order**: works, marches set out, couriers, the enemy's thinking, scouting, the day's movement in tactical steps with the battles in them, sieges, raids, camps and sight, supply and meals, hunger and conduct, the economy, reports; then, on the 30th, the month's settlement.
 
 ### How events open
@@ -408,7 +408,7 @@ Authored decisions can arise during a battle (`data/battle/battle_events.csv`: r
 
 - **Each unit stands as a block of its figures**, four files wide or in the places of its tactic (`data/screens/map3d/tactic_places.csv`), its commander close behind it. The block thins from the back as its men are lost, and the fallen lie where they fell until the battle is over. The figures strike only while their unit is in a fight, and shoot only while it fires. A unit on its way out that nobody strikes is drawn as any unit on the march, though the battle lists it until it is apart.
 - **An arrow that hits** sticks in the man it struck and stays with him, even as he falls, and he answers with his hit reaction. Men lost to arrows fall struck, and the rear rank steps up into their places.
-- **A ride.** On each day whose round is a ride the horse gallop out and are back in their cell before the day ends, when the round's losses fall; the first over the open ground, as the lines close. A raid goes round the foe's open side in twos to the back of the unit behind him, or to his own where there is none, and the men there turn about. A flank strike sends a column to each open flank. A charge goes in as a wedge: his files stand aside for it, and the first come out behind him before they turn. They go as fast as the day asks, at every speed of the clock. Where two units ride at each other, the side that came to attack rides and the other meets it in its cell.
+- **A ride.** On each day whose round is a ride the horse gallop out and are back in their cell before the day ends, when the round's losses fall; the first over the open ground, as the lines close. A horn sounds first, one long low note for all who ride out together, and they set off while it still sounds. They ride through and never stop to strike: the lances come down at the gallop and stay down until they are clear, and they wheel home without a halt. A charge goes in rows of four that reach his front rank together, ride down his files and come out behind him. A flank strike sends a wing wide round each open flank; both come in at the corners of his front at one time and ride down his outer files. A raid goes in twos round the foe's open side, his right when both are open, to his back, and rides through him from there and out at his front; where he has a unit in the line behind him, it rides along the back of that one. Only at spears set against them do the horses pull up and strike standing. The men they run into are thrown off their feet as a horse reaches them and walk back to their places when the horse are by; who fell is known when the round is fought, as the day ends. They go as fast as the day asks, at every speed of the clock. Where two units ride at each other, the side that came to attack rides and the other meets it in its cell.
 - **The bar over each unit** drawn as a block, in its realm's hue, shows its strength: its length is the unit's men out of 1,000, a mark shows what it brought, and what it has lost since is dark.
 - **The bar and the block tell only what the crown knows** (`KnownStrength`). A foe's go by the seers' estimate, to the nearest quarter of a full unit and never under one while he stands; an own unit's are its men as they stand.
 - **An own unit whose morale is within `battle_shaken_margin` of breaking** has a warning outline with a point at each end. A foe's never has, for the crown does not know his morale.
@@ -505,6 +505,7 @@ A check at the border costs it time, not the war.
 - **The town's card** says all this, whichever side has it (`OccupationCard`): since when, whose it was or who took it, and, in a rebel town, what holding it is worth in the war.
 - **A besieged town's card** says who besieges it, for how long, how many of the ways in are closed, how the walls look and how far the ladders are, for a town of the king's and for one he besieges. A siege between other realms is not told.
 - **The map shows the engines** of such a siege: while the besiegers have any standing, one or two trebuchets are drawn before the walls, on the side where the king sees besiegers.
+- **The map shows the ladders, the storm and the breach** of such a siege. While ladders are made a trestle with a few stands beside the engines; it is full once they are ready. While the town is stormed over its walls the ladders lean on the wall. When the walls are breached a stretch of them is down, and it stays down until the breach is mended ("Mending the walls").
 - **The map shows the besiegers** drawn up round the town, facing it, with their tents behind them (`ART_DIRECTION.md`, "The pieces"). Where they are drawn is a look: the blockade, sight and every distance go by where the kernel has them.
 - **Far out the map marks the town** while a siege of the king's, or of a town of his, stands: a tower in a ring of as many pieces as it has ways in, those that are shut in ink.
 
@@ -583,6 +584,15 @@ The first day of a siege of the crown's capital, by a foreign host or the rebels
   - The king's order is then refused, or lapses when it arrives, and says why; a host waits.
   - A storm that is ordered is called off on the day the food runs out. One under way is broken off in the morning when nobody in it can attack any more: no side has won it, and the ladders are kept.
   - The crown's commander writes so that day, his letters say that he waits for supplies, and the storm needs a new order. A host storms again by its doctrine once it is fed.
+
+### Mending the walls
+
+When a siege ends, however it ends, what is left of the works stays with the town (`WallMending`), and the townsmen mend it. It costs nobody gold and needs no order, and it is the same whoever holds the town.
+
+- **A breach** is mended from the ground up in `wall_mend_days` days (`data/realm/balance.csv`). It stands open until the works are back at `wall_breach_closes_permille`, half the days as the values are. Until then the works are worth nothing to the defenders of a new siege, and a storm needs no ladders. From then on they are worth more each day.
+- **Works battered but not breached** are mended from where they stand, in their share of those days.
+- **A new siege** begins with the works as they stand, and under siege only its defenders mend them. A breach that was open already goes on being mended from where it was, unless the new siege's fire battered the works further.
+- **The town's card** says in how many days the breach closes and in how many the works are whole. The map shows the breach until it closes.
 
 ### Walling an open town
 

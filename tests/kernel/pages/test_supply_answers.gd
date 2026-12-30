@@ -26,8 +26,8 @@ func __edit(edit: Callable) -> void:
 
 func __line(code: String, line_state: String, rate := 1200) -> void:
 	__edit(func(s: GameState) -> void:
-		s.supply_lines[code] = SupplyLines.new_record(towns[0], rate, 1)
-		SupplyLine.edit_of(s, code).state = line_state)
+		s.march.set_line(code, SupplyLines.new_record(towns[0], rate, 1))
+		s.march.line_to_write(code).state = line_state)
 
 
 func test_a_unit_with_no_line() -> void:
@@ -54,13 +54,13 @@ func test_the_change_key_moves_with_the_line() -> void:
 	var was := k.supply.lines_in(SupplyLines.FLOWING)[codes[0]]
 	__edit(func(s: GameState) -> void: s.day += 0)
 	assert_eq(k.supply.lines_in(SupplyLines.FLOWING)[codes[0]], was, "a step that left the line alone")
-	__edit(func(s: GameState) -> void: SupplyLine.edit_of(s, codes[0]).rate = 800)
+	__edit(func(s: GameState) -> void: s.march.line_to_write(codes[0]).rate = 800)
 	assert_ne(k.supply.lines_in(SupplyLines.FLOWING)[codes[0]], was)
-	__edit(func(s: GameState) -> void: SupplyLine.edit_of(s, codes[0]).state = SupplyLines.CUT)
+	__edit(func(s: GameState) -> void: s.march.line_to_write(codes[0]).state = SupplyLines.CUT)
 	assert_eq(k.supply.lines_in(SupplyLines.FLOWING).size(), 0)
 	assert_eq(k.supply.lines_in(SupplyLines.CUT).keys(), [codes[0]])
 	assert_eq(k.supply.cut_roads(), RoadCut.roads(k.data, k.state))
-	__edit(func(s: GameState) -> void: SupplyLine.edit_of(s, codes[0]).state = SupplyLines.FRONT)
+	__edit(func(s: GameState) -> void: s.march.line_to_write(codes[0]).state = SupplyLines.FRONT)
 	assert_eq(k.supply.lines_in(SupplyLines.FRONT).keys(), [codes[0]], "drawn broken: its town lies ahead")
 	assert_eq(k.supply.lines_in(SupplyLines.CUT).size(), 0, "a cut line is drawn by where it is cut")
 

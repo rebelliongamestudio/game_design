@@ -78,8 +78,8 @@ func test_execute_applies_ideology_drift() -> void:
 ## holds (its demesne), from the real pack.
 func _foreign_manor() -> int:
 	var realm := data.resolve_realm("player_realm")
-	for province: String in MapOwnership.provinces_of(data, s, realm):
-		for cell: int in MapManors.manors_of_province(data, province):
+	for province: String in s.land.provinces_of(realm):
+		for cell: int in LandMap.of(data).begins.manors_of(province):
 			if not MapManors.is_crowns(data, s, cell) \
 					and ManorPrice.purchase_of(data, s, cell).kind == "domestic":
 				return cell
@@ -87,8 +87,8 @@ func _foreign_manor() -> int:
 
 func _crown_manor() -> int:
 	var realm := data.resolve_realm("player_realm")
-	for province: String in MapOwnership.provinces_of(data, s, realm):
-		for cell: int in MapManors.manors_of_province(data, province):
+	for province: String in s.land.provinces_of(realm):
+		for cell: int in LandMap.of(data).begins.manors_of(province):
 			if MapManors.is_crowns(data, s, cell):
 				return cell
 	return -1
@@ -115,9 +115,9 @@ func test_buying_a_manor_needs_a_real_one_in_the_realm_and_the_gold() -> void:
 	s.metrics["lord_gold"] = 100000.0
 	var found := false
 	for province: String in data.provinces:
-		if MapOwnership.owner_of(data, s, province) == realm:
+		if s.land.realm_of(province) == realm:
 			continue
-		for abroad: int in MapManors.manors_of_province(data, province):
+		for abroad: int in LandMap.of(data).begins.manors_of(province):
 			if ManorPrice.purchase_of(data, s, abroad).kind == "":
 				assert_eq(sys.validate(ActionRequest.make("MANOR_BUY", {"manor": abroad}), s),
 					Msg.make("order.refused.manor_abroad_not_touching", {"manor": abroad}))
@@ -165,7 +165,7 @@ func test_selling_and_building_need_a_crown_manor() -> void:
 	sys.execute(ActionRequest.make("MANOR_BUY", {"manor": cell}), s)
 	var house := MapManors.default_owner(data, s, cell)
 	# Building needs the province: take the rest of it first.
-	for other: int in MapManors.manors_of_province(data, MapManors.province_of(data, cell)):
+	for other: int in LandMap.of(data).begins.manors_of(data.manor(cell).province_code):
 		if not MapManors.is_crowns(data, s, other):
 			MapManors.set_owner(data, s, other, MapManors.crown(s), "test: taken")
 	# Build a mill: its cost and the surveyor's fee leave the chest.
@@ -235,14 +235,14 @@ func test_building_needs_a_province_the_crown_controls() -> void:
 	s.metrics["lord_gold"] = 100000.0
 	sys.execute(ActionRequest.make("MANOR_BUY", {"manor": cell}), s)
 	assert_true(MapManors.is_crowns(data, s, cell))
-	var province := MapManors.province_of(data, cell)
+	var province := data.manor(cell).province_code
 	if MapManors.crown_controls(data, s, province):
 		pass_test("a one-manor province: buying it took it")
 		return
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("MANOR_BUILD", {"manor": cell, "building": "mill"}), s)),
 		"order.refused.manor_province_uncontrolled")
 	# Take the province manor by manor; then the mill may rise.
-	for other: int in MapManors.manors_of_province(data, province):
+	for other: int in LandMap.of(data).begins.manors_of(province):
 		if not MapManors.is_crowns(data, s, other):
 			MapManors.set_owner(data, s, other, MapManors.crown(s), "test: taken")
 	assert_true(MapManors.crown_controls(data, s, province))
@@ -254,7 +254,7 @@ func test_building_needs_a_province_the_crown_controls() -> void:
 ## province the crown does not control, is refused.
 func test_turning_a_manor_to_a_chief_good() -> void:
 	var cell := _crown_manor()
-	assert_true(MapManors.crown_controls(data, s, MapManors.province_of(data, cell)))
+	assert_true(MapManors.crown_controls(data, s, data.manor(cell).province_code))
 	var allowed := ManorFocus.focuses_for(data, cell)
 	assert_gt(allowed.size(), 1, "the capital's land allows a choice")
 	var working := ManorFocus.focus_of(data, s, cell)
@@ -277,14 +277,14 @@ func test_turning_a_manor_to_a_chief_good() -> void:
 		1000.0 - float(data.manor_focus[target].switch_cost_gold), 0.001,
 		"the switch cost from the lord's purse")
 	assert_almost_eq(s.metrics["treasury"], chest - 1.0, 0.001, "the reeve's fee (order_costs.csv)")
-	assert_eq(int(s.manor_focus[str(cell)]["since"]), s.tick)
+	assert_eq(s.land.manor(cell).focus_since, s.tick)
 	assert_string_contains(Words.text(NameAnswers.of(data, s), s.manor_log[0].reason), "turned from")
 	assert_eq(Msg.key_of(sys.validate(req, s)), "order.refused.focus_already")
 	# Elsewhere in the realm the crown holds nothing it controls.
 	var foreign := _foreign_manor()
 	s.metrics["lord_gold"] = 100000.0
 	sys.execute(ActionRequest.make("MANOR_BUY", {"manor": foreign}), s)
-	if not MapManors.crown_controls(data, s, MapManors.province_of(data, foreign)):
+	if not MapManors.crown_controls(data, s, data.manor(foreign).province_code):
 		var f_allowed := ManorFocus.focuses_for(data, foreign)
 		if f_allowed.size() > 1:
 			assert_eq(Msg.key_of(sys.validate(ActionRequest.make("MANOR_FOCUS",

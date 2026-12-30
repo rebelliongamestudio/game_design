@@ -1,5 +1,5 @@
 extends GutTest
-## Map3DCloudField: the 3D clouds' drift, spawn, retire and pause fade —
+## Map3DCloudField: the 3D clouds' drift, spawn and retire —
 ## pure, so no frames are needed.
 
 const VIEW := Rect2(0, 0, 100000, 50000)
@@ -19,7 +19,7 @@ func _plain_sky() -> Map3DCloudField.Drift:
 
 func test_play_fills_the_sky_at_once() -> void:
 	var f := Map3DCloudField.new(11)
-	f.step(0.1, true, 1, VIEW, _sky)
+	f.step(0.1, 1, VIEW, _sky)
 	assert_eq(f.clouds.size(), 24)
 	for c in f.clouds:
 		assert_true(VIEW.has_point(c.pos), "the first sky is over the view")
@@ -27,29 +27,28 @@ func test_play_fills_the_sky_at_once() -> void:
 
 func test_clouds_drift_downwind_times_the_clock() -> void:
 	var f := Map3DCloudField.new(11)
-	f.step(0.1, true, 1, VIEW, _sky)
+	f.step(0.1, 1, VIEW, _sky)
 	var x0 := f.clouds[0].pos.x
-	f.step(1.0, true, 4, VIEW, _sky)
+	f.step(1.0, 4, VIEW, _sky)
 	assert_almost_eq(f.clouds[0].pos.x - x0, 400.0, 0.01, "east at 100 m/s x4")
 
 
-func test_a_pause_fades_them_out_and_clears_them() -> void:
+func test_a_clock_that_stands_holds_the_sky() -> void:
 	var f := Map3DCloudField.new(11)
-	f.step(0.1, true, 1, VIEW, _sky)
-	f.step(1.0, true, 1, VIEW, _sky)
-	assert_eq(f.fade, 1.0, "faded in")
-	f.step(0.5, false, 0, VIEW, _sky)
-	assert_almost_eq(f.fade, 0.5, 0.2)
-	f.step(1.0, false, 0, VIEW, _sky)
-	assert_eq(f.fade, 0.0)
-	assert_eq(f.clouds.size(), 0)
+	f.step(0.1, 1, VIEW, _sky)
+	f.step(1.0, 1, VIEW, _sky)
+	var was := f.clouds.map(func(c: Map3DCloudField.Cloud) -> Vector2: return c.pos)
+	for i in 40:
+		f.step(0.5, 0, VIEW, _sky)
+	assert_eq(f.clouds.map(func(c: Map3DCloudField.Cloud) -> Vector2: return c.pos), was, "none drifts, goes or comes")
+	assert_eq(f.fade, 1.0, "and none pales")
 
 
 func test_clouds_far_past_the_view_are_retired_and_replaced_upwind() -> void:
 	var f := Map3DCloudField.new(11)
-	f.step(0.1, true, 1, VIEW, _sky)
+	f.step(0.1, 1, VIEW, _sky)
 	f.clouds[0].pos = Vector2(900000, 0)
-	f.step(0.1, true, 1, VIEW, _sky)
+	f.step(0.1, 1, VIEW, _sky)
 	for c in f.clouds:
 		assert_lt(c.pos.x, 300000.0)
 	assert_eq(f.clouds.size(), 24, "a new one came in upwind at once (the spawn timer was due)")
@@ -58,8 +57,8 @@ func test_clouds_far_past_the_view_are_retired_and_replaced_upwind() -> void:
 func test_the_same_seed_is_the_same_sky() -> void:
 	var a := Map3DCloudField.new(5)
 	var b := Map3DCloudField.new(5)
-	a.step(0.1, true, 1, VIEW, _sky)
-	b.step(0.1, true, 1, VIEW, _sky)
+	a.step(0.1, 1, VIEW, _sky)
+	b.step(0.1, 1, VIEW, _sky)
 	assert_eq(a.clouds[3].pos, b.clouds[3].pos)
 
 
@@ -70,7 +69,7 @@ func test_the_first_fill_keeps_a_minimum_gap() -> void:
 	var sky := _plain_sky()
 	sky.min_gap_m = 5000.0
 	var f := Map3DCloudField.new(11)
-	f.step(0.1, true, 1, VIEW, sky)
+	f.step(0.1, 1, VIEW, sky)
 	for i in f.clouds.size():
 		for j in range(i + 1, f.clouds.size()):
 			var d: float = f.clouds[i].pos.distance_to(f.clouds[j].pos)
@@ -84,7 +83,7 @@ func test_a_weight_gathers_the_sky_over_bad_weather() -> void:
 	sky.min_gap_m = 4000.0
 	sky.weight_fn = func(xz: Vector2) -> float: return 1.0 if xz.x > 50000.0 else 0.0
 	var f := Map3DCloudField.new(11)
-	f.step(0.1, true, 1, VIEW, sky)
+	f.step(0.1, 1, VIEW, sky)
 	var east := 0
 	for c in f.clouds:
 		east += 1 if c.pos.x > 50000.0 else 0
@@ -103,7 +102,7 @@ func test_spread_keeps_the_sky_even_under_a_weight() -> void:
 	sky.weight_pull = 0.3
 	sky.weight_fn = func(xz: Vector2) -> float: return 1.0 if xz.x > 50000.0 else 0.0
 	var f := Map3DCloudField.new(11)
-	f.step(0.1, true, 1, VIEW, sky)
+	f.step(0.1, 1, VIEW, sky)
 	var east := 0
 	var nearest := INF
 	for i in f.clouds.size():

@@ -10,7 +10,7 @@ func _fixture() -> Dictionary:
 	codes.sort()
 	var code := String(codes[0])
 	var foe := String(state.foes.keys()[0])
-	var battle := Battle.from_dict({"id": 430, "att": [code], "def": [foe], "rounds": 1,
+	var battle := Battle.from_dict({"id": 430, "att": {"units": [code]}, "def": {"units": [foe]}, "rounds": 1,
 		"place_x_m": 0, "place_y_m": 0})
 	state.battles.assign([battle])
 	Regiment.edit_of(state, code).morale = 35
@@ -58,7 +58,7 @@ func test_event_is_saved_and_reward_is_once() -> void:
 	var rng: Dictionary = f.state.rng.to_dict()
 	assert_eq(api.offer(f.repo, f.state, 430).decision, event)
 	assert_eq(f.state.rng.to_dict(), rng)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var restored := SuiteData.reloaded(f.state)
 	assert_eq(api.offer(f.repo, restored, 430).decision, event)
 	assert_eq(restored.rng.to_dict(), rng, "JSON replay consumes no additional opportunity draw")
 	var result: BattleEvents.Reply = api.choose(f.repo, restored, event.token, "rally")
@@ -134,7 +134,7 @@ func test_the_nobles_who_ask_to_charge_are_horse_in_their_line() -> void:
 			"its tactic is given":  # it keeps to it, so nobody could let them charge
 				g.battle.conduct.tactics = {g.code: "strike_flank"}
 			"a truce is agreed":
-				g.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}})
+				g.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(g.battle).to_dict()})
 		assert_eq(BattleEvents.offer(g.repo, g.state, Drawn.ID).status, "none", change)
 
 func test_a_battle_has_two_events_at_most_three_rounds_apart() -> void:
@@ -159,7 +159,7 @@ func test_bold_commander_obeys_law_and_hidden_enemy_changes_are_inert() -> void:
 	var person: Character = f.state.characters[commander]
 	person.attributes.boldness = 100
 	var battle: Battle = f.battle
-	battle.talk.parley = ParleyTerms.from_dict({"agreed": {"tactics": {"policy": "restrained"}}})
+	battle.talk.parley = ParleyTerms.from_dict({"agreed": {"tactics": {"policy": "restrained"}}, "parties": Battle.members_of(battle).to_dict()})
 	var event := BattleEvent.from_dict({"token": "hand", "battle_id": Drawn.ID, "event_id": "ev_32", "side": "att", "unit": f.code, "commander_id": commander})
 	assert_eq(BattleEvents.commander_choice(f.repo, f.state, event), "organize")
 	battle.talk.parley = null
@@ -179,7 +179,7 @@ func test_the_player_decides_wherever_the_king_is() -> void:
 	var first := BattleEvents.offer(f.repo, f.state, 430)
 	assert_eq(first.status, "blocked")
 	assert_eq(BattleEvents.offer(f.repo, f.state, 430).decision, first.decision)
-	var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var loaded := SuiteData.reloaded(f.state)
 	assert_eq(BattleEvents.offer(f.repo, loaded, 430).decision, first.decision)
 
 func test_a_battle_left_to_the_commander_asks_nothing_and_says_who_decided() -> void:
@@ -317,7 +317,7 @@ func test_abandoned_food_has_single_source_and_collection_conserves_it() -> void
 	assert_eq(int(caches[key].amount), 5)
 	assert_eq(source.supplies, 75)
 	assert_eq(source.supplies + int(caches[key].amount) + f.state.regiments[f.code].supplies, capacity + 80)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var restored := SuiteData.reloaded(f.state)
 	assert_eq(BattleEvents.choose(f.repo, restored, event.token, "collect").status, "duplicate")
 	assert_eq(restored.regiments[f.code].supplies, capacity)
 	f.state.day += 6
@@ -335,7 +335,7 @@ func test_capture_revalidates_access_and_protected_withdrawal() -> void:
 	Regiment.edit_of(f.state, f.code).x_m = 0
 	Regiment.edit_of(f.state, f.code).y_m = 0
 	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "collect").status, "invalid")
 	assert_eq(int(f.battle.flight.abandoned_supplies.cache.amount), 25)
 	# A lawful report/leave choice must remain available if seizure becomes barred.
@@ -415,7 +415,7 @@ func test_report_rides_two_real_days_and_json_resume_does_not_publish_early() ->
 	CourierArrivals.ride_day(f.repo, state)
 	assert_eq(state.missives.size(), 0)
 	assert_eq(BattleEvent.find(state, token).received_day, -1)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	state.battles.clear()
 	state.day = 12
 	CourierArrivals.ride_day(f.repo, state)
@@ -496,7 +496,7 @@ func test_charge_exposure_hand_calculation_and_protection() -> void:
 	f.battle.att.order = Battle.Order.new("retreat")
 	f.battle.def.order = Battle.Order.new("attack")
 	assert_eq(Drawn.context(f, code).loss_permille, 1725, "1500 * 1150 / 1000, as he is pursued")
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	assert_null(Drawn.pair_of(f, code), "Exposure cannot revive casualties forbidden by safe withdrawal")
 
 func test_missing_or_captured_target_has_contextual_zero_cost_report_fallback() -> void:
@@ -529,7 +529,7 @@ func test_local_charge_law_revoked_keeps_ordered_safe_fallback() -> void:
 	f.battle.def.order = null
 	var event: Dictionary = BattleEvents.offer(f.repo, f.state, Drawn.ID).decision
 	assert_true("charge" in event.choices)
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "charge").status, "invalid")
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "organize").status, "accepted")
 	assert_eq(BattleOrders.kind(f.battle, "att"), "hold")

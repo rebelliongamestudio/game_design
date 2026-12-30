@@ -37,7 +37,6 @@ func _run() -> void:
 	var frames := int(_arg("--frames", "12"))
 	var fwd := float(_arg("--forward", "-1"))  # the installed piece faces -Z
 	DirAccess.make_dir_recursive_absolute(out)
-	var repo := DataRepository.load_all("res://data")
 	var art := LookTables.all().army_art[arm]
 	var knots := art.phase_map
 	if variant == "raw":
@@ -81,7 +80,7 @@ func _run() -> void:
 	var worst := {}
 	var shot := 0
 	for i in steps:
-		Map3DUnitRig.keep_pace(repo, piece, day, 0.5, 1, "R", DT)
+		Map3DUnitRig.keep_pace(piece, day, 0.5, 1, "R", DT)
 		anim.advance(DT)
 		skel.force_update_all_bone_transforms()
 		fig.position.z += fwd * speed * DT

@@ -11,15 +11,15 @@ var data: DataRepository
 func before_all() -> void:
 	data = SuiteData.repo()
 
-## The codes `execute` carries out: those with a class of their own (CrownOrders), its match arms, each
-## a code or a class's constant holding one, and the prisoner codes it hands on whole.
+## The codes `execute` carries out: those with a class of their own (CrownOrders), and its match arms, each
+## a code or a class's constant holding one.
 func _executed_codes() -> Dictionary:
 	var source := SourceCode.of("res://scripts/kernel/orders/action_system.gd")
 	var body := source.substr(source.find("\nfunc execute("))
 	var one := "(?:\"[A-Z_]+\"|[A-Z][A-Za-z0-9]*\\.[A-Z_]+)"
 	var arm := RegEx.create_from_string("(?m)^\\t\\t%s(?:, %s)*:\\s*$" % [one, one])
 	var code := RegEx.create_from_string("\"([A-Z_]+)\"|([A-Z][A-Za-z0-9]*)\\.([A-Z_]+)")
-	var out := {"PRISONER_PROPOSE": true, "PRISONER_RESPOND": true, "PRISONER_SETTLE": true}
+	var out := {}
 	for one_code: String in data.actions:
 		if CrownOrders.of(data, GameState.new(), ActionRequest.make(one_code)) != null:
 			out[one_code] = true

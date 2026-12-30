@@ -25,8 +25,8 @@ func test_the_court_is_the_web_of_every_relation() -> void:
 	var by_id := {}
 	for l in Ledger.galaxy(data, s, {}).links:
 		by_id[l.id] = l
-	assert_gt(s.relationships.size(), 0)
-	for tie in s.relationships:
+	assert_gt(s.people.relationships.size(), 0)
+	for tie in s.people.relationships:
 		var id := "%s|character:%s|character:%s" % [tie.type, tie.from, tie.to]
 		assert_true(by_id.has(id), id)
 		assert_eq((by_id[id] as LedgerLink).sentiment, int(tie.sentiment), id)
@@ -44,12 +44,12 @@ func test_the_intel_gate_blurs_what_the_crown_does_not_control() -> void:
 	var realm := data.resolve_realm("player_realm")
 	var mine := MapManors.controlled_provinces(data, s)
 	var other := ""
-	for code: String in MapOwnership.provinces_of(data, s, realm):
+	for code: String in s.land.provinces_of(realm):
 		if not code in mine:
 			other = code
 			break
 	assert_ne(other, "", "the realm has a province the crown does not control")
-	var cell := int(MapManors.manors_of_province(data, other, s)[0])
+	var cell := int(s.land.manors_of(other)[0])
 	var id := "manor:%d" % cell
 	var acc: LedgerLink.Account = _link(Ledger.galaxy(data, s, {other: true}), "yields_civil", id).accounts[0]
 	assert_eq(acc.level, "general")
@@ -63,12 +63,12 @@ func test_a_tie_is_never_a_belief_word() -> void:
 	var realm := data.resolve_realm("player_realm")
 	var mine := MapManors.controlled_provinces(data, s)
 	var other := ""
-	for code: String in MapOwnership.provinces_of(data, s, realm):
+	for code: String in s.land.provinces_of(realm):
 		if not code in mine:
 			other = code
 			break
 	assert_ne(other, "", "the realm has a province the crown does not control")
-	var cell := int(MapManors.manors_of_province(data, other, s)[0])
+	var cell := int(s.land.manors_of(other)[0])
 	var id := "manor:%d" % cell
 	var acc: LedgerLink.Account = _link(Ledger.galaxy(data, s, {other: true}), "part_of", id).accounts[0]
 	assert_eq(Words.text(NameAnswers.of(data, s), acc.text), "")
@@ -143,13 +143,13 @@ func test_a_spy_report_on_a_manors_tax_reaches_its_taxed_thread() -> void:
 	var realm := data.resolve_realm("player_realm")
 	var mine := MapManors.controlled_provinces(data, s)
 	var other := ""
-	for code: String in MapOwnership.provinces_of(data, s, realm):
+	for code: String in s.land.provinces_of(realm):
 		if not code in mine:
 			other = code
 			break
 	assert_ne(other, "", "the realm has a province the crown does not control")
-	var cell := int(MapManors.manors_of_province(data, other, s)[0])
-	var at := MapTerrain.cell_center(data, data.cells[cell])
+	var cell := int(s.land.manors_of(other)[0])
+	var at := MapCoords.cell_center(data, data.cells[cell])
 	MissiveLog.add(data, s, Missive.new("spy", "credible", s.absolute_day(),
 		MapTarget.manor(cell, MapManors.code_of(data, cell)).placed(at), "A spy report",
 		[Missive.Span.new("tax", "Tax", 40, 60)]))

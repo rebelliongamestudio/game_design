@@ -3,6 +3,7 @@ extends GutTest
 ## ActionSystem takes before the order runs belongs to none that may fail.
 
 const SuiteData := preload("res://tests/suite_data.gd")
+const SourceCode := preload("res://tests/source_code.gd")
 
 var data: DataRepository
 var s: GameState
@@ -23,6 +24,36 @@ func test_an_order_that_may_fail_has_no_price_taken_before_it() -> void:
 			assert_eq(order.price(), 0.0, code)
 	assert_has(may_fail, "ARMY_RECRUIT")
 	assert_has(may_fail, Companies.DISMISS)
+
+
+## An order that answers whole goes past every check the others share, so each is named here with its reason: the fee, the
+## letters and the exchange of captives stand or fall in one transaction (PrisonerOrder).
+func test_only_the_orders_about_captives_answer_whole() -> void:
+	var whole: Array = data.actions.keys().filter(func(code: String) -> bool:
+		var order := CrownOrders.of(data, s, ActionRequest.make(code))
+		return order != null and order.whole(false) != null)
+	whole.sort()
+	assert_eq(whole, ["PRISONER_PROPOSE", "PRISONER_RESPOND", "PRISONER_SETTLE"])
+	var written: Array = SourceCode.scripts().filter(func(path: String) -> bool:
+		return path.begins_with("res://scripts/kernel/orders/") and "\nfunc whole(" in SourceCode.of(path)).map(SourceCode.shown)
+	written.sort()
+	assert_eq(written, ["CrownOrder", "PrisonerOrder"], "nor does one answer whole for some of its params alone")
+
+
+## Asked for the place alone, no order looks at the purse: a pencil on the war map costs nothing.
+func test_the_place_is_asked_whatever_the_purse_holds() -> void:
+	var system := ActionSystem.new(data)
+	var poor := s.copy()
+	for purse: String in ["treasury", "lord_gold", "strategic", "grain", "lord_civil", "lord_strategic"]:
+		poor.metrics[purse] = 0.0
+	var mine: String = ArmyTraining.under_orders(data, s)[0]
+	for code: String in data.actions:
+		if CrownOrders.of(data, s, ActionRequest.make(code)) == null:
+			continue
+		for params: Dictionary in [{}, {"regiment": mine}, {"regiment": s.foes.keys()[0] if not s.foes.is_empty() else ""}]:
+			var order := ActionRequest.make(code, params)
+			assert_eq(system.validate_place(order, poor), system.validate_place(order, s), "%s %s" % [code, params])
+	assert_eq(system.validate_place(ActionRequest.make("SUPPLY_POINT_CLEAR", {"regiment": mine}), poor), Msg.ok())
 
 
 ## The levy's price is gone between the question and the deed.
@@ -47,6 +78,20 @@ func test_the_look_before_an_order_hides_nothing_from_the_seal() -> void:
 	place.fit += 1
 	assert_eq(s.changed_since(sealed, false), ["military_cohorts"] as Array[String], "a full look sees it")
 	assert_eq(s.fingerprints(true), sealed, "and does not remember it")
+	s.orders.file(OrderOutcome.new("TAX_SET"))
+	sealed = s.fingerprints()
+	s.orders.recent_outcomes[-1].target = "x"   # of what a subject keeps, the same
+	assert_eq(s.changed_since(sealed, false), ["recent_outcomes"] as Array[String])
+	assert_eq(s.fingerprints(true), sealed)
+
+
+## The same of a record that a subject keeps (SubjectData).
+func test_nor_does_it_hide_what_a_subject_keeps() -> void:
+	s.sight.scouted("foe").sighted(3)
+	var sealed := s.fingerprints()
+	s.sight.scout_log["foe"].contact = 4
+	assert_eq(s.changed_since(sealed, false), ["scout_log"] as Array[String])
+	assert_eq(s.fingerprints(true), sealed)
 
 
 ## The same order again is answered by its receipt, and the same id on another order is refused.

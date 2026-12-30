@@ -6,8 +6,8 @@ extends RefCounted
 ## others, and a log with neither them nor a secret stage in it. DEV MODE writes the truth beside it (DevTruth).
 ## Read only.
 
-const __HEADLINES := {"join": "card.faction.log.join", "leave": "card.faction.log.leave",
-	"commit": "card.faction.log.commit", "found": "card.faction.log.found", "over": "card.faction.log.over"}
+const __HEADLINES: Dictionary[String, String] = {Faction.Line.JOIN: "card.faction.log.join", Faction.Line.LEAVE: "card.faction.log.leave",
+	Faction.Line.COMMIT: "card.faction.log.commit", Faction.Line.FOUND: "card.faction.log.found", Faction.Line.OVER: "card.faction.log.over"}
 
 
 ## The page; null for a faction the king was never told of, but in DEV MODE. One that is over keeps its log.
@@ -135,7 +135,7 @@ static func __tell_log(page: FactCard, repo: DataRepository, state: GameState) -
 	var lines := DevTruth.log_of(repo, state, page.code)
 	lines.reverse()
 	for line in lines.slice(0, int(repo.bal("faction_card_max_log"))):
-		page.tell(line.said(), Calendar.month(int(line.row["tick"])))
+		page.tell(line.said(), Calendar.month(line.row.tick))
 
 
 ## The factions a page may say `who` stands in: those the king knows of, in DEV MODE all.
@@ -145,9 +145,8 @@ static func shown_of(repo: DataRepository, state: GameState, who: String) -> Arr
 
 
 ## A line of a faction's log, by what happened.
-static func log_line(e: Dictionary) -> Dictionary:
-	var kind := String(e["kind"])
-	var headline: String = __HEADLINES.get(kind, "")
-	if kind == "stage":
-		headline = "card.faction.log.further" if int(e["delta"]) > 0 else "card.faction.log.back"
-	return Msg.make(headline, {"character": String(e["who"]), "change_signed": int(e["delta"]), "reason": e["reason"]})
+static func log_line(e: Faction.Line) -> Dictionary:
+	var headline: String = __HEADLINES.get(e.kind, "")
+	if e.kind == Faction.Line.STAGE:
+		headline = "card.faction.log.further" if e.delta > 0 else "card.faction.log.back"
+	return Msg.make(headline, {"character": e.who, "change_signed": e.delta, "reason": e.reason})

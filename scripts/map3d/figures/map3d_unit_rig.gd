@@ -23,7 +23,7 @@ static func gait_rate(world_speed: float, k: float, clip_s: float, stride_m: flo
 ## `clip_s` — so the feet keep pace with the ground — held within map3d_unit_anim_min..max:
 ## a miniature crossing kilometres a second outruns any leg, and past the ceiling it slides
 ## rather than blurs.
-static func march_rate(repo: DataRepository, world_speed: float, k: float, clip_s: float,
+static func march_rate(world_speed: float, k: float, clip_s: float,
 		stride_m: float) -> float:
 	return gait_rate(world_speed, k, clip_s, stride_m,
 		LookTables.number("map3d_unit_anim_min"), LookTables.number("map3d_unit_anim_max"))
@@ -34,7 +34,7 @@ static func march_rate(repo: DataRepository, world_speed: float, k: float, clip_
 ## `map3d_unit_head_top` of itself for the helmet over it. Not model_size's
 ## top: that is the upright spear's or lance's tip, a third of a man over his
 ## head. `fallback` when the model has no head bone.
-static func head_m(repo: DataRepository, node: Node3D, fallback: float) -> float:
+static func head_m(node: Node3D, fallback: float) -> float:
 	var skel := _skeleton(node)
 	if skel == null:
 		return fallback
@@ -87,12 +87,12 @@ static func play_piece(repo: DataRepository, piece: Map3DPiece, code: String, ac
 ## foot is at the heightmap under its own (x, z) plus the seat's clearance. The lift
 ## moves a foot sideways on a tilted piece, so it is solved three times. Call after
 ## `seat` (which calls it) and Map3DMarchMen.lay (it reads the figures' own x, z).
-static func plant(repo: DataRepository, height_at: Callable, piece: Map3DPiece) -> void:
-	plant_figs(repo, height_at, piece.build.node, piece.build.height_m, piece.build.figs)
+static func plant(height_at: Callable, piece: Map3DPiece) -> void:
+	plant_figs(height_at, piece.build.node, piece.build.height_m, piece.build.figs)
 
 
 ## `plant` for `figs` under `node`, a model `height_m` high.
-static func plant_figs(repo: DataRepository, height_at: Callable, node: Node3D, height_m: float, figs: Array) -> void:
+static func plant_figs(height_at: Callable, node: Node3D, height_m: float, figs: Array) -> void:
 	var t := node.transform
 	var up := t.basis.y.y  # world metres per local metre of height
 	if up <= 0.0001:
@@ -122,9 +122,9 @@ static func planted(piece: Map3DPiece, ground: Vector3, lift: float) -> void:
 ## raised by a clearance that grows with it — far out the ground is DRAWN by a
 ## coarser Terrain3D mesh than the heightmap sampled here. Keeps where it stands
 ## (`ground`) and how far over its seat (`lift`) on the piece.
-static func seat(repo: DataRepository, height_at: Callable, piece: Map3DPiece, xz: Vector2,
+static func seat(height_at: Callable, piece: Map3DPiece, xz: Vector2,
 		yaw: float, k: float) -> void:
-	var sit := Map3DUnits.seat_at(repo, height_at, xz, piece.build.extent, yaw, k)
+	var sit := Map3DUnits.seat_at(height_at, xz, piece.build.extent, yaw, k)
 	var high := piece.build.height_m * k
 	var ground := Vector3(xz.x, sit.y + high * LookTables.number("map3d_unit_seat_clear")
 		- LookTables.number("map3d_unit_sink_m"), xz.y)
@@ -133,9 +133,9 @@ static func seat(repo: DataRepository, height_at: Callable, piece: Map3DPiece, x
 		* Basis(Vector3.UP, yaw)).scaled(Vector3(k, k, k)), ground)
 	planted(piece, ground, ground.y - sit.y)
 	if not piece.lag.men.is_empty():
-		Map3DMarchMen.lay(repo, piece, height_at)  # the piece moved, not its men: each stays where he stands
+		Map3DMarchMen.lay(piece, height_at)  # the piece moved, not its men: each stays where he stands
 	elif not piece.build.figs.is_empty():
-		plant(repo, height_at, piece)  # the plane moved: every figure back on its own ground
+		plant(height_at, piece)  # the plane moved: every figure back on its own ground
 
 
 ## The way a piece faces: a front it holds wins; else the way it last
@@ -156,7 +156,7 @@ static func heading_for(units: UnitAnswers, code: String, advanced: Vector2) -> 
 ## A piece with a `phase_map` (army_art.csv, Map3DMarchPhase) instead sets every
 ## marching figure each frame to the map's secant over the next `dt`, so its planted hooves keep the
 ## ground at any clock.
-static func keep_pace(repo: DataRepository, piece: Map3DPiece, day: Map3DDayMarch, share: float, clock: int,
+static func keep_pace(piece: Map3DPiece, day: Map3DDayMarch, share: float, clock: int,
 		code: String = "", dt: float = 0.0) -> void:
 	var walking := day.walks(share)
 	if piece.clip.settling or (not walking and piece.clip.action == "MARCH"):

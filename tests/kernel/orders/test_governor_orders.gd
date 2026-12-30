@@ -11,7 +11,7 @@ func before_each() -> void:
 	data = SuiteData.repo()
 	s = SuiteData.campaign(data, 42)
 	sys = ActionSystem.new(data)
-	cell = int(MapManors.manors_of_province(data, MapManors.home_province(data, s), s)[0])
+	cell = int(s.land.manors_of(MapManors.home_province(data, s))[0])
 	ManorBuildings.build(data, s, cell, ManorBuildings.WORKSHOP, "a test workshop")
 
 ## What audits have caught him at, in order: each a flow, a day and an amount.
@@ -32,9 +32,9 @@ func _bank_a_supply_month() -> void:
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(data, String(c)):
-			s.supply_lines[c] = SupplyLines.new_record(TownStores.realm_towns(data, s)[0], 1000, 1)
-			SupplyLine.edit_of(s, c).state = SupplyLines.FLOWING
-			SupplyLine.edit_of(s, c).m_skim = 100000
+			s.march.set_line(c, SupplyLines.new_record(TownStores.realm_towns(data, s)[0], 1000, 1))
+			s.march.line_to_write(c).state = SupplyLines.FLOWING
+			s.march.line_to_write(c).m_skim = 100000
 			break
 	SupplyLines.settle_month(data, s)
 
@@ -73,7 +73,7 @@ func test_an_audit_catches_a_skimmer() -> void:
 	assert_eq(m.column, "truth", "the crown's own audit is ground truth (2026-10-10)")
 	assert_eq(__caught(st.id)[0][2], skimmed)
 	assert_eq(Governance.skimmed_on(s, st.id, "workshop"), 0, "the count starts again")
-	var record := Words.text(NameAnswers.of(data, s), s.records[st.id][0])
+	var record := Words.text(NameAnswers.of(data, s), s.people.record_of(st.id)[0])
 	assert_string_contains(record, "Caught skimming the war workshops")
 	assert_string_contains(record, "(%d gold)" % skimmed)
 	assert_has(StateRecord.save_list(st.opinion_log), {"tick": s.tick, "delta": int(data.bal("gov_caught_opinion")),
@@ -132,7 +132,7 @@ func test_an_audit_catches_a_skimmer_the_flow_was_taken_from() -> void:
 	var ma_new := StateRecord.save_list(ma.opinion_log.slice(ma_log))
 	assert_has(ma_new, caught_entry, "caught, with its reason")
 	assert_does_not_have(ma_new, audited_entry, "not audited: he no longer keeps the books")
-	var record := Words.text(NameAnswers.of(data, s), s.records[ma.id][0])
+	var record := Words.text(NameAnswers.of(data, s), s.people.record_of(ma.id)[0])
 	assert_string_contains(record, "Caught skimming the supply lines")
 	assert_string_contains(record, "(%d gold)" % skimmed)
 	assert_false(s.skims.has(ma.id), "his count starts again")
@@ -165,8 +165,8 @@ func test_a_man_holding_two_flows_is_caught_per_flow() -> void:
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "supply_line"}), s)
 	assert_eq(__caught(st.id)[1], ["supply_line", s.absolute_day(), gold])
 	assert_false(s.skims.has(st.id))
-	assert_eq((s.records[st.id] as Array).size(), 2)
-	var record := Words.text(NameAnswers.of(data, s), s.records[st.id][1])
+	assert_eq(s.people.record_of(st.id).size(), 2)
+	var record := Words.text(NameAnswers.of(data, s), s.people.record_of(st.id)[1])
 	assert_string_contains(record, "the supply lines")
 	assert_string_contains(record, "(%d gold)" % gold)
 

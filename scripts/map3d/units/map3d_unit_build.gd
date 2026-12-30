@@ -41,6 +41,128 @@ static func roster_key(game: Map3DGameView) -> Array:
 	return [game.time.reign(), game.units.drawn_key(), game.weighed, game.dev]
 
 
+## What is drawn for a regiment now.
+class Look:
+	var seen: UnitSign
+	var sampled: BattleGroupsView.Sample  ## its place in a battle, null out of one
+	var figures := 0  ## out of a battle: how many stand for it
+
+	## Whether a piece made for `other` is the one to draw.
+	func is_like(other: Look) -> bool:
+		return is_same(seen, other.seen) and figures == other.figures \
+			and (sampled == null) == (other.sampled == null) \
+			and (sampled == null or (sampled.battle == other.sampled.battle and sampled.key() == other.sampled.key()))
+
+
+## A piece made ahead: it stands hidden under the parent until the cut takes it.
+class Spare:
+	var look: Look
+	var gap := 0.0  ## the formation_gap it was made with
+	var piece: Map3DPiece
+
+
+const LOOK_US := 2000  ## how long one `ready_next` looks for a regiment that wants a new piece
+var __spares: Dictionary[String, Spare] = {}
+var __to_look: Array[String] = []  ## the regiments `ready_next` has not looked at
+var __looked_for: Array = []  ## the roster_key it looks for
+var __looks: Dictionary[String, Look] = {}  ## what it saw, for the cut of that key
+
+
+## A little of what the next `recut` would do at once: it looks for the regiments that want a new piece (of more
+## or fewer figures, or for a battle begun or ended) and makes one a call. What is drawn stays as it is until the
+## cut, which changes all together. True when every piece is there; a state that moves meanwhile is looked through
+## again, and a piece made still serves when it is still the one.
+func ready_next(ctx: Map3DContext, game: Map3DGameView) -> bool:
+	var key := roster_key(game)
+	if key == roster_was:   # as it was before what they were made for
+		__drop_spares()
+		return true
+	if key != __looked_for:
+		__looked_for = key
+		__to_look.clear()
+		__looks.clear()
+		for seen in game.regiments():
+			__to_look.append(seen.code)
+	var until := Time.get_ticks_usec() + LOOK_US
+	while not __to_look.is_empty():
+		var code: String = __to_look.pop_back()
+		var look := __look_of(ctx, game, code)
+		__looks[code] = look
+		if look != null and __wants_new(game, code, look):
+			var spare: Spare = __spares.get(code)
+			if spare == null or not spare.look.is_like(look) or spare.gap != formation_gap:
+				__drop_spare(code)
+				__make_spare(ctx, code, look)
+				return __to_look.is_empty()
+		if Time.get_ticks_usec() >= until:
+			break
+	return __to_look.is_empty()
+
+
+func __look_of(ctx: Map3DContext, game: Map3DGameView, code: String) -> Look:
+	var look := Look.new()
+	look.seen = game.units.sign_of(code)
+	if look.seen == null or look.seen.is_naval:
+		return null
+	look.sampled = BattleGroupsView.sample(ctx, game, code)
+	if look.sampled == null:
+		look.figures = Map3DBlock.figures(game.sight.men_drawn(code))
+	return look
+
+
+func __wants_new(game: Map3DGameView, code: String, look: Look) -> bool:
+	var was: Map3DPiece = pieces.get(code)
+	if look.sampled != null:
+		return was == null or not was.in_battle()
+	if was != null and was.in_battle():
+		return look.figures > 0 and game.units.has_fit(code)
+	return look.figures > 0 and (was == null or was.build.figures != look.figures)
+
+
+func __make_spare(ctx: Map3DContext, code: String, look: Look) -> void:
+	var piece := __made(ctx, look)
+	if piece == null:
+		return
+	piece.build.node.visible = false
+	parent.add_child(piece.build.node)
+	var spare := Spare.new()
+	spare.look = look
+	spare.gap = formation_gap
+	spare.piece = piece
+	__spares[code] = spare
+
+
+func __made(ctx: Map3DContext, look: Look) -> Map3DPiece:
+	if look.sampled != null:
+		return BattleGroupsView.build(ctx.repo, look.seen, look.sampled)
+	return Map3DFormation.of_regiment(look.seen, look.figures, formation_gap)
+
+
+## The piece for `look`, in the tree: the one made ahead, else made now; null for an arm with no model.
+func __take(ctx: Map3DContext, code: String, look: Look) -> Map3DPiece:
+	var spare: Spare = __spares.get(code)
+	if spare != null and spare.look.is_like(look) and spare.gap == formation_gap:
+		__spares.erase(code)
+		spare.piece.build.node.visible = true
+		return spare.piece
+	var piece := __made(ctx, look)
+	if piece != null:
+		parent.add_child(piece.build.node)
+	return piece
+
+
+func __drop_spare(code: String) -> void:
+	var spare: Spare = __spares.get(code)
+	if spare != null:
+		spare.piece.build.node.queue_free()
+		__spares.erase(code)
+
+
+func __drop_spares() -> void:
+	for code: String in __spares.keys():
+		__drop_spare(code)
+
+
 ## Re-cut the drawn set when the state it reads moved; true when it did.
 func recut(ctx: Map3DContext, game: Map3DGameView) -> bool:
 	var key := roster_key(game)
@@ -48,7 +170,12 @@ func recut(ctx: Map3DContext, game: Map3DGameView) -> bool:
 		return false
 	same_state = not roster_was.is_empty() and roster_was[0] == key[0]  # a loaded state walks nobody in
 	roster_was = key
+	if key != __looked_for:
+		__looks.clear()
 	_cut(ctx, game)
+	__looks.clear()
+	__looked_for = []
+	__drop_spares()
 	return true
 
 
@@ -73,7 +200,7 @@ func _cut(ctx: Map3DContext, game: Map3DGameView) -> void:
 		var key := Sighting.GHOST_CODE + g.key
 		var men := Map3DBlock.full(ctx.repo)
 		if g.men > 0:
-			men = mini(men, Map3DBlock.figures(ctx.repo, g.men))
+			men = mini(men, Map3DBlock.figures(g.men))
 		if pieces.has(key) and (pieces[key] as Map3DPiece).build.figures != men:
 			drop(key)
 		if not pieces.has(key) and build(ctx, key, g.sign, men) != null:
@@ -90,18 +217,19 @@ func _cut(ctx: Map3DContext, game: Map3DGameView) -> void:
 
 ## The piece for a regiment, built on first sight; null for an arm with no model (a fleet).
 func piece_of(ctx: Map3DContext, game: Map3DGameView, code: String) -> Map3DPiece:
-	var seen := game.units.sign_of(code)
-	if seen == null or seen.is_naval:
+	var look: Look = __looks[code] if __looks.has(code) else __look_of(ctx, game, code)
+	if look == null:
 		return null
-	var sampled := BattleGroupsView.sample(ctx, game, code)
+	var seen := look.seen
+	var sampled := look.sampled
 	var was: Map3DPiece = pieces.get(code)
 	if sampled != null:
 		if was == null or not was.in_battle():
 			var starts: Array[Map3DPiece.Stand] = []
 			if same_state: starts = BattleGroupsView.starts_of(was)  # read before the block is dropped
 			if was != null: drop(code)
-			var built := BattleGroupsView.build(ctx.repo, seen, sampled, starts)
-			parent.add_child(built.build.node)
+			var built := __take(ctx, code, look)
+			BattleGroupsView.walk_in(built, starts)
 			pieces[code] = built
 			_cold.append(built)
 		elif was.battle.sample_key != sampled.key():
@@ -119,7 +247,7 @@ func piece_of(ctx: Map3DContext, game: Map3DGameView, code: String) -> Map3DPiec
 		drop(code)
 		was = null
 		if not left.is_empty(): walk.put(code, fought)
-	var figures := Map3DBlock.figures(ctx.repo, game.sight.men_drawn(code))
+	var figures := look.figures
 	if figures == 0:
 		if pieces.has(code): drop(code)
 		return null
@@ -129,7 +257,7 @@ func piece_of(ctx: Map3DContext, game: Map3DGameView, code: String) -> Map3DPiec
 	if was != null:  # a figure more or fewer: built anew
 		was.build.node.queue_free()
 		pieces.erase(code)
-	if build(ctx, code, seen, figures) == null:
+	if __keep(code, __take(ctx, code, look)) == null:
 		return null
 	Map3DRally.begin(pieces[code], left)
 	piece_ready.emit(code)
@@ -156,11 +284,16 @@ func drop(code: String) -> void:
 ## Builds the piece of `seen`, `figures` strong, as `pieces[key]`; null when its
 ## arm has no model.
 func build(ctx: Map3DContext, key: String, seen: UnitSign, figures: int) -> Map3DPiece:
-	var built := Map3DFormation.of_regiment(ctx.repo, seen, figures, formation_gap)
+	var look := Look.new()
+	look.seen = seen
+	look.figures = figures
+	return __keep(key, __take(ctx, key, look))
+
+
+func __keep(key: String, built: Map3DPiece) -> Map3DPiece:
 	if built == null:
 		return null
-	built.build.node.name = key.replace(":", "_")
-	parent.add_child(built.build.node)  # no owner: never saved into the authored scene
+	built.build.node.name = key.replace(":", "_")   # no owner: never saved into the authored scene
 	pieces[key] = built
 	_cold.append(built)
 	return built
@@ -180,4 +313,4 @@ func warm() -> void:
 
 ## Each frame: the men of freed units walk off the field (a loaded state keeps none).
 func step_leaving(ctx: Map3DContext, delta: float) -> void:
-	Map3DRally.step_leaving(ctx.repo, leaving, pieces, delta if same_state else INF, ctx.height_at)
+	Map3DRally.step_leaving(leaving, pieces, delta if same_state else INF, ctx.height_at)

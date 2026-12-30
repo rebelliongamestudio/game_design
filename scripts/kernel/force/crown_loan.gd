@@ -22,15 +22,6 @@ func _new_part(_field: String) -> StateRecord:
 	return Security.new()
 
 
-## An older save names the lender `lender` and marks a default with a flag, `defaulted`.
-func read(d: Dictionary) -> void:
-	if d.has("lender"):
-		d = d.merged({"to": d["lender"], "status": BROKEN if d.get("defaulted", false) else OPEN})
-		d.erase("lender")
-		d.erase("defaulted")
-	super(d)
-
-
 ## The loan with the id, or null.
 static func of(state: GameState, p_id: int) -> CrownLoan:
 	var at := __index(state, p_id)

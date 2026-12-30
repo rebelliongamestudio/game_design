@@ -106,9 +106,9 @@ static func __new_stage(repo: DataRepository, state: GameState, arc: String) -> 
 static func __why(repo: DataRepository, state: GameState, row: ArcStage) -> Dictionary:
 	if repo.factions.has(row.arc_id) and state.factions.has(row.arc_id):
 		var steps := FactionCourse.known_log(repo, state, row.arc_id).filter(
-			func(line: Dictionary) -> bool: return String(line["kind"]) == "stage")
+			func(line: Faction.Line) -> bool: return line.kind == Faction.Line.STAGE)
 		if not steps.is_empty():
-			return steps.back()["reason"]
+			return (steps.back() as Faction.Line).reason
 	return row.explained()
 
 

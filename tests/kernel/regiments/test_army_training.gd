@@ -61,7 +61,7 @@ func test_a_summoned_house_drills_once_its_men_have_come() -> void:
 
 func test_men_in_a_battle_do_not_drill_and_still_count_in_the_figure() -> void:
 	var code := ArmyTraining.under_orders(data, s)[0]
-	s.battles.append(Battle.from_dict({"id": 7, "att": [code], "def": [], "rounds": 0, "start_day": s.absolute_day(), "town": ""}))
+	s.battles.append(Battle.from_dict({"id": 7, "att": {"units": [code]}, "def": {"units": []}, "rounds": 0, "start_day": s.absolute_day(), "town": ""}))
 	assert_false(code in ArmyTraining.pupils(data, s))
 	assert_true(code in ArmyTraining.under_orders(data, s))
 	var before := __training(code)
@@ -156,9 +156,6 @@ func test_nobody_writes_the_figure() -> void:
 	assert_eq(Msg.key_of(WorldLedger.apply(data, s, FIELD, 5.0, "a wish", "test").refused), "world.refused.no_value")
 	assert_eq(ArmyTraining.quality(data, s), before)
 	assert_false(WorldLedger.prompt_catalog(data, s).contains(FIELD), "nor is it offered to the model")
-	var saved := s.to_dict()
-	saved["metrics"][ArmyTraining.FIGURE] = GameState.encode_values({"x": 50.0})["x"]
-	assert_false(GameState.from_dict(saved).metrics.has(ArmyTraining.FIGURE), "an older save's figure is dropped")
 
 
 func test_a_trigger_and_the_marshal_read_the_regiments() -> void:

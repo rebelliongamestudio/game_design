@@ -1,6 +1,5 @@
 extends SessionTest
 const SuiteData := preload("res://tests/suite_data.gd")
-const Play := preload("res://tests/invasion_play.gd")
 const Scenario := preload("res://tests/fixtures/battle_scenario.gd")
 
 var _old_data: DataRepository
@@ -27,47 +26,20 @@ func test_rejected_campaign_preserves_the_existing_reign() -> void:
 	assert_same(session.kernel.state, previous, "an invalid army configuration must not replace the current campaign")
 	assert_false(session.kernel.last_error_detail.is_empty(), "player can see why creation failed")
 
-func test_loading_legacy_siege_checks_actual_deployment_without_replaying_day() -> void:
+func test_loading_a_day_half_done_replays_none_of_it() -> void:
 	session.run(&"restart")
 	session.use_data(SuiteData.repo())
 	var state := SuiteData.campaign(session.kernel.data, 42)
-	var host := Play.host(session.kernel.data, "main")
-	var town := TownStores.depot(session.kernel.data, state)
-	var at := Play.town_m(session.kernel.data, town)
-	var units := ArmySystem.live_regiments(session.kernel.data, state, host)
-	for i: int in units.size():
-		Play.place(session.kernel.data, state, units[i], at + Vector2i(100000 + i * 5000, 0), ArmySystem.ORDER_STANDBY)
-	var mind: HostMind = state.ai_hosts[host]
-	mind.mode = "SIEGE"
-	mind.target_kind = "town"
-	mind.target_id = town
-	mind.extra["siege_progress"] = 250
-	mind.extra["siege_days"] = 4
-	mind.extra["assault"] = 1
-	mind.deployment = null
-	state.day_resolution = DayResolution.begin(state.day, false)
+	state.day_resolution = DayResolution.begin(state.day, false, state.absolute_day())
 	state.day_resolution.phase = "SIEGES"
 	state.day_resolution.phase_cursor = DayResolution.PHASES.find("SIEGES")
 	state.day_resolution.journal.battles = BattleNews.of_rows([{"kind": "round", "battle_id": 99}])
-	var journal := state.day_resolution.to_dict()
-	var before_foes := StateRecord.save_table(state.foes)
-	var path := "user://battle_deployment_load_test.json"
+	var path := "user://half_day_load_test.json"
 	assert_true(SaveLoad.save_game(state, path))
-	var loaded: Kernel.Result = session.run(&"load_campaign", [path])
-	assert_eq(loaded, Kernel.Result.OK, session.kernel.last_error_detail)
-	if loaded != Kernel.Result.OK:
-		return
-	assert_eq(session.kernel.state.ai_hosts[host].mode, "DEPLOYING")
-	assert_eq(SiegeSystem.record_of(session.kernel.state, host).days, 4)
-	assert_false(SiegeSystem.record_of(session.kernel.state, host).assault)
-	assert_true(SiegeSystem.record_of(session.kernel.state, host).assault_due)
-	assert_eq(StateRecord.save_table(session.kernel.state.foes), before_foes, "loading does not move or feed columns")
-	assert_eq(session.kernel.state.day_resolution.to_dict(), journal, "completed daily work is not replayed")
+	assert_eq(session.run(&"load_campaign", [path]), Kernel.Result.OK, session.kernel.last_error_detail)
+	assert_eq(session.kernel.state.day_resolution.to_dict(), state.day_resolution.to_dict())
+	assert_eq(StateRecord.save_table(session.kernel.state.foes), StateRecord.save_table(state.foes), "loading does not move or feed columns")
 	assert_eq(session.kernel.state.day, state.day)
-	assert_true(session.run(&"save_campaign", [path, session.clock.resume_speed]))
-	var normalized := SaveLoad.state_hash(session.kernel.state)
-	assert_eq(session.run(&"load_campaign", [path]), Kernel.Result.OK)
-	assert_eq(SaveLoad.state_hash(session.kernel.state), normalized, "migration applies once")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 func test_unknown_day_protocol_refuses_before_ui_journal_write() -> void:
@@ -136,20 +108,15 @@ func test_failed_personnel_round_pauses_clock_and_preserves_transaction() -> voi
 	assert_eq(Units.record(session.kernel.state, attacker).supplies, food)
 	assert_false(Msg.is_blank(out.error))
 
-func test_failed_legacy_personnel_import_does_not_replace_current_reign() -> void:
+func test_a_save_whose_army_does_not_hold_together_does_not_replace_the_reign() -> void:
 	session.run(&"restart")
 	session.use_data(SuiteData.repo())
 	session.run(&"adopt_state", [SuiteData.campaign(session.kernel.data, 42)])
 	var previous: GameState = session.kernel.state
-	var old_save := SuiteData.campaign(session.kernel.data, 43)
-	old_save.military_rosters.clear()
-	old_save.military_cohorts.clear()
-	old_save.military_events.clear()
-	old_save.military_migration = null
-	var code := old_save.army_roster.keys()[0] as String
-	Unit.edit_of(old_save, code).set_parts([{"province_code": "missing-origin", "arm": "infantry", "equipment_count": 1, "crew_per_element": 1}])
-	var path := "user://invalid_personnel_import.json"
-	assert_true(SaveLoad.save_game(old_save, path))
+	var broken := SuiteData.campaign(session.kernel.data, 43)
+	broken.military_cohorts.erase(broken.military_cohorts.keys()[0])
+	var path := "user://broken_army.json"
+	assert_true(SaveLoad.save_game(broken, path))
 	assert_ne(session.run(&"load_campaign", [path]), Kernel.Result.OK)
 	assert_same(session.kernel.state, previous)
 	assert_false(session.kernel.last_error_detail.is_empty())

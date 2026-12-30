@@ -50,15 +50,21 @@ const ANSWERED := "\\.error\\s*=\\s*\"[^\"]* [^\"]*\"|\\.(refused|refused_for|no
 
 
 ## The validators are validate, validate_place, every validate_* (ActionValidators'), the refusals of an
-## order's own class (CrownOrder), the place refusal, the request replays and the prisoner commands' checks.
+## order's own class (CrownOrder), the place refusal and the request replays.
 static func _is_validator(name: String) -> bool:
-	return name.begins_with("validate") or name.begins_with("_validate") or name in ["_place_refusal", "place_refusal", "refusal", "__refusal"] \
-		or name.ends_with("_replay") or name == "_prisoner_action"
+	return name.begins_with("validate") or name.begins_with("_validate") or name in ["_place_refusal", "place_refusal", "refusal", "__refusal", "whole", "not_his"] \
+		or name.ends_with("_replay") or name.ends_with("_refusal")
 
 
-## The scripts that hold one order each (CrownOrder).
+## The scripts that hold one order each (CrownOrder), and what some of them share.
 func _order_classes() -> Array:
-	return _engine().values().filter(func(path: String) -> bool: return "\nextends CrownOrder\n" in SourceCode.of(path))
+	return _engine().values().filter(func(path: String) -> bool:
+		if not path.contains("/kernel/orders/"):
+			return false
+		var base := (load(path) as Script).get_base_script()
+		while base != null and base != CrownOrder:
+			base = base.get_base_script()
+		return base != null)
 
 
 func test_the_validators_return_no_sentence() -> void:
@@ -291,8 +297,8 @@ const WAR_ROOM_BUILDERS := ["courier_card.gd", "war_folio.gd", "war_ground.gd", 
 ## the cell as WordedRow.said gives it. So no kernel script but the loader reads
 ## the label of a mirrored table's row.
 const MIRRORED_READS := ["manor_buildings", "manor_focus", "ledger_governance", "repo.seats", "data.seats",
-	"repo.traits", "data.traits", "LawRule.def(", "resource_icons", "manor_estates", "card_sections",
-	"war_marks", "war_equipment", "war_folio_sections", "war_drills", "army_training_grades", "army_carry_loads", "battle_stances",
+	"repo.traits", "data.traits", "LawRule.def(", "manor_estates",
+	"war_marks", "army_training_grades", "army_carry_loads", "battle_stances",
 	"battle_formations", "repo.battle_orders", "battle_behaviors", "parley_clauses",
 	"weather_kinds", "hazard_kinds", "intel_facts", "data.actions",
 	"repo.goods", "data.goods", "biomes", "workshop_rates"]
@@ -531,7 +537,7 @@ func test_a_kernel_made_hazard_is_labelled_by_a_message() -> void:
 ## `"error": "…"` holding words; it returns Msg.diag("<file>.<what>", params).
 const DIAG_FILES := ["day_resolution.gd", "military_bootstrap.gd", "campaign_factory.gd", "battle_deployment.gd",
 	"battle_strength.gd", "battle_system.gd", "battle_rounds.gd", "battle_contacts.gd", "battle_retreat.gd",
-	"military_reorganization.gd", "army_split.gd", "military_roster.gd", "prisoner_system.gd", "recruitment_system.gd",
+	"opening_division.gd", "army_split.gd", "military_roster.gd", "prisoner_system.gd", "recruitment_system.gd",
 	"siege_tactics.gd", "siege_blockade.gd", "tick_engine.gd", "world_ledger.gd", "world_figures.gd", "battle_day.gd",
 	"law_system.gd", "law_decrees.gd", "camp_laws.gd", "prisoner_disposition.gd", "military_commanders.gd",
 	"governance.gd", "workshop_system.gd", "market_system.gd", "industry_system.gd"]

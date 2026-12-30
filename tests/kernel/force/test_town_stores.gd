@@ -28,8 +28,8 @@ func test_every_realm_manor_feeds_the_nearest_town_of_its_province() -> void:
 	for cell: int in c:
 		var burg := String(c[cell])
 		assert_true(TownStores.is_realm_town(repo, s, burg), burg)
-		var prov := MapManors.province_of(repo, cell, s)
-		var here := MapTerrain.cell_center(repo, repo.cells[cell])
+		var prov := s.land.province_of(cell)
+		var here := MapCoords.cell_center(repo, repo.cells[cell])
 		var best := ""
 		var best_d := INF
 		for b: String in TownStores.realm_towns(repo, s):
@@ -93,7 +93,7 @@ func test_the_catchment_follows_a_province_lost() -> void:
 	var towns: Array = TownStores.realm_towns(repo, s)
 	var lose := _town_in_other_province(towns)
 	var prov := repo.burgs[lose].province_code
-	var lost_manors: Array = MapManors.manors_of_province(repo, prov, s)
+	var lost_manors: Array = s.land.manors_of(prov)
 	assert_false(lost_manors.is_empty())
 	var c := TownStores.catchment(repo, s)
 	for cell: int in lost_manors:
@@ -142,7 +142,7 @@ func test_reconcile_follows_a_metric_moved_elsewhere() -> void:
 func test_the_stores_survive_the_save() -> void:
 	var b: String = TownStores.realm_towns(repo, s)[0]
 	s.town_stock[b] = TownStock.new(11, 22, 33)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(TownStores.stock_of(back, b).to_dict(), {"crown": 11, "lord": 22, "house": 33})
 
 func test_days_of_stock_is_the_month_over_the_draw() -> void:

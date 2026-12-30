@@ -27,8 +27,8 @@ func before_each() -> void:
 	s.tick = 17
 	s.metrics["treasury"] = 20000.0
 	FactionSystem.found(data, s, PARTY, "petition", 45, [EDGAR, "?" + QUEEN])
-	s.factions[PARTY].heard["petition"] = 16
-	s.factions[PARTY].told = "petition"
+	Faction.edit_of(s, PARTY).heard["petition"] = 16
+	Faction.edit_of(s, PARTY).told = "petition"
 
 
 func after_each() -> void:
@@ -81,7 +81,7 @@ func test_it_needs_a_spymaster_and_takes_one_person_at_a_time() -> void:
 	EventEffects.apply("leave_court:char_chancellor:gone", s, data)
 	assert_eq(__why("char_chancellor"), "order.refused.inquiry_out_of_reach")
 	sys.execute(__ask(QUEEN), s)
-	s.cooldowns.clear()
+	s.orders.cooldowns.clear()
 	assert_eq(__why(EDGAR), "order.refused.inquiry_under_way")
 	s.inquiry = null
 	s.council.erase("spymaster")
@@ -130,8 +130,8 @@ func test_a_hidden_member_is_found_and_seen_from_then_on() -> void:
 	assert_has(__says(letter), "letter.inquiry.for_sale")
 	assert_false(s.factions[PARTY].members[QUEEN].hidden)
 	assert_eq(__split_why(QUEEN), "")
-	var line: Dictionary = FactionCourse.known_log(data, s, PARTY).back()
-	assert_eq([line["kind"], line["who"], line["reason"]["params"]["character"]], ["found", QUEEN, QUILL], "the log says who found her")
+	var line: Faction.Line = FactionCourse.known_log(data, s, PARTY).back()
+	assert_eq([line.kind, line.who, line.reason["params"]["character"]], ["found", QUEEN, QUILL], "the log says who found her")
 	var offers := MissiveBoard.orders_of(data, s, letter)
 	assert_eq(offers.map(func(o: OrderOffer) -> String: return o.request.action_code), ["FACTION_SPLIT"])
 	assert_true(offers[0].allowed())
@@ -146,7 +146,7 @@ func __split_why(who: String) -> String:
 func test_one_the_king_knew_of_is_told_as_known() -> void:
 	__quill(60)
 	assert_has(__says(__letter_on(EDGAR)), "letter.inquiry.stands_known")
-	assert_eq(s.factions[PARTY].history.filter(func(line: Dictionary) -> bool: return line["kind"] == "found"), [])
+	assert_eq(s.factions[PARTY].log.filter(func(line: Faction.Line) -> bool: return line.kind == Faction.Line.FOUND).size(), 0)
 
 
 ## A loyal member is no contradiction: the letter tells the faction first, then says "even so".
@@ -156,7 +156,7 @@ func test_a_loyal_member_reads_as_a_surprise() -> void:
 	var said := __says(__letter_on(QUEEN))
 	assert_does_not_have(said, "letter.inquiry.loyal")
 	assert_eq(said.find("letter.inquiry.loyal_even_so"), said.find("letter.inquiry.stands") + 1)
-	s.cooldowns.clear()
+	s.orders.cooldowns.clear()
 	s.characters["char_princess"].attributes["loyalty"] = 90
 	assert_has(__says(__letter_on("char_princess")), "letter.inquiry.loyal")
 
@@ -171,8 +171,8 @@ func test_the_leader_is_told_of_and_not_for_sale() -> void:
 ## A faction the king was never told of is told of with its member.
 func test_a_member_of_an_unknown_faction_brings_word_of_it() -> void:
 	__quill(60)
-	s.factions[PARTY].told = ""
-	s.factions[PARTY].heard.clear()
+	Faction.edit_of(s, PARTY).told = ""
+	Faction.edit_of(s, PARTY).heard.clear()
 	assert_has(__says(__letter_on(EDGAR)), "letter.inquiry.stands")
 	assert_eq(s.factions[PARTY].told, "petition")
 	assert_eq(FactionSystem.known_of(data, s, EDGAR), [PARTY])
@@ -183,7 +183,7 @@ func test_a_poor_spymaster_cannot_say() -> void:
 	__quill(-60)
 	var told := []
 	for who: String in [QUEEN, "char_princess"]:
-		s.cooldowns.clear()
+		s.orders.cooldowns.clear()
 		var letter := __letter_on(who)
 		assert_eq(letter.column, "rumour")
 		told.append(__says(letter).filter(func(key: String) -> bool: return key != "letter.inquiry.heard"))
@@ -196,7 +196,7 @@ func test_a_poor_spymaster_cannot_say() -> void:
 func test_a_spymaster_of_the_same_faction_finds_nothing() -> void:
 	__quill(60)
 	FactionSystem.join(s, PARTY, QUILL, 45, "x")
-	s.factions[PARTY].members[QUILL].hidden = true
+	Faction.edit_of(s, PARTY).members[QUILL].hidden = true
 	var letter := __letter_on(QUEEN)
 	assert_has(__says(letter), "letter.inquiry.nothing")
 	assert_eq(letter.column, "credible")
@@ -264,7 +264,7 @@ func test_a_save_in_the_middle_changes_nothing() -> void:
 	var engine := TickEngine.new(data)
 	for i in 3:
 		engine.resolve_day(s)
-	var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var loaded := SuiteData.reloaded(s)
 	assert_eq([loaded.inquiry.who, loaded.inquiry.due_day], [s.inquiry.who, s.inquiry.due_day])
 	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(s))
 	var again := TickEngine.new(data)

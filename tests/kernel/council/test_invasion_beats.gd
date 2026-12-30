@@ -24,7 +24,7 @@ func before_each() -> void:
 	EventState.edit_of(s).scheduled.clear()
 	main = Play.host(repo, RaidHost.ROLE_MAIN)
 	reserve = Play.host(repo, RaidHost.ROLE_RESERVE)
-	s.ai_hosts[Play.host(repo, RaidHost.ROLE_RAIDER)].beat_day = 1  # the foray is over and told
+	EventState.edit_of(s).tell_of(Play.host(repo, RaidHost.ROLE_RAIDER), 1)  # the foray is over and told
 
 
 ## --- helpers ----------------------------------------------------------------
@@ -59,7 +59,7 @@ func _all_home() -> void:
 	for host: String in [main, reserve]:
 		if String(s.ai_hosts[host].mode) == HostMind.MODE_ASSEMBLE:
 			continue
-		s.ai_hosts[host].mode = HostMind.MODE_WITHDRAW
+		HostIntent.turn(repo, s, host, HostMind.MODE_WITHDRAW, "test")
 		for c: String in HostMind.regiments_of(s, host):
 			Play.place(repo, s, c, HostMind.home_m(repo, s, host), ArmySystem.ORDER_STANDBY)
 
@@ -181,7 +181,7 @@ func test_a_town_still_held_is_the_border_lost() -> void:
 func _left_to_a_garrison(town: String, also := "") -> String:
 	repo.balance["ai_target_reach_km"] = 1000.0
 	__taken(town, s.absolute_day() - repo.ai_doctrines[RaidHost.ROLE_MAIN].hold_days)
-	s.ai_hosts[main].mode = HostMind.MODE_HOLD
+	HostIntent.turn(repo, s, main, HostMind.MODE_HOLD, "test")
 	s.ai_hosts[main].aim(HostMind.KIND_TOWN, town)
 	for c: String in HostMind.regiments_of(s, main):
 		Play.place(repo, s, c, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
@@ -216,7 +216,7 @@ func test_a_garrisons_town_won_back_is_the_border_burned_once_no_other_is_held()
 		var towns := TownStores.realm_towns(repo, s)
 		var garrison := _left_to_a_garrison(String(towns[0]), String(towns[1]))
 		s.occupations.erase(towns[0])
-		s.ai_hosts[garrison].mode = HostMind.MODE_RETREAT
+		HostIntent.turn(repo, s, garrison, HostMind.MODE_RETREAT, "test")
 		for c: String in HostMind.regiments_of(s, garrison):
 			Play.place(repo, s, c, HostMind.home_m(repo, s, garrison), ArmySystem.ORDER_STANDBY)
 		if not held_still:
@@ -292,7 +292,7 @@ func test_hosts_that_did_nothing_never_came_on() -> void:
 		before_each()
 		_crossed()
 		if mode != "":
-			s.ai_hosts[main].mode = mode
+			HostIntent.turn(repo, s, main, mode, "test")
 			WarBeats.settle_day(repo, s)
 		_all_home()
 		assert_eq(_beat(), "war_04q" if mode == "" else "war_04t", "after " + mode)

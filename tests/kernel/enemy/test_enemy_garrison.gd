@@ -43,7 +43,7 @@ func _taken() -> GameState:
 		Play.place(repo, s, c, Play.town_m(repo, depot), ArmySystem.ORDER_STANDBY)
 	for c: String in HostMind.regiments_of(s, main):
 		Play.place(repo, s, c, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
-	s.ai_hosts[main].mode = HostMind.MODE_SIEGE
+	HostIntent.turn(repo, s, main, HostMind.MODE_SIEGE, "test")
 	s.ai_hosts[main].aim(HostMind.KIND_TOWN, town)
 	EnemyHostMarch.ensure_deployments(repo, s)
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.ai_hosts[main].target_id)))
@@ -57,7 +57,7 @@ func _think_after(s: GameState, days: int) -> Array:
 	while s.day > Calendar.DAYS_PER_TICK:
 		s.day -= Calendar.DAYS_PER_TICK
 		s.tick += 1
-	return EnemyAi.think_day(repo, s)
+	return Play.hosts_tell(s, EnemyAi.think_day.bind(repo, s))
 
 
 func _fit(s: GameState, host: String) -> int:
@@ -130,7 +130,7 @@ func test_a_beaten_garrison_gives_the_town_back_and_the_host_goes_on() -> void:
 func test_a_loaded_garrison_is_still_its_hosts() -> void:
 	var before := _taken()
 	_think_after(before, HOLD_DAYS)
-	var s := GameState.from_dict(JSON.parse_string(JSON.stringify(before.to_dict())))
+	var s := SuiteData.reloaded(before)
 	assert_eq(s.to_dict(), before.to_dict())
 	assert_eq(s.ai_hosts[garrison].parent, main)
 	assert_eq(HostMind.role_of(repo, s, garrison), RaidHost.ROLE_MAIN)

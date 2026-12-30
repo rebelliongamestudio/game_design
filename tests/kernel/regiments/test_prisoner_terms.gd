@@ -83,7 +83,7 @@ func test_agreed_ransom_survives_policy_change_and_respects_deadline() -> void:
 	batch.source_cohort = cohort
 	LawsHeld.follow(state, "unit:" + holder, "ransom", LawVersion.new("execute", 9))
 	var term := {"policy": "allow", "scope": "noble_prisoners", "until_day": state.absolute_day(), "conditions": {}}
-	state.battles.append(Battle.from_dict({"id": 525, "att": [holder], "def": [source], "parley": {"agreed": {"noble_ransom": term}}}))
+	state.battles.append(Battle.from_dict({"id": 525, "att": {"units": [holder]}, "def": {"units": [source]}, "parley": {"agreed": {"noble_ransom": term}, "parties": {"att": [holder], "def": [source]}}}))
 	assert_eq(PrisonerDisposition.prisoner_refusal(repo, state, batch, "ransom"), Msg.ok())
 	state.day += 1
 	assert_false(Msg.is_ok(PrisonerDisposition.prisoner_refusal(repo, state, batch, "ransom")))

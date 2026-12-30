@@ -22,8 +22,8 @@ func __situations() -> Dictionary[String, GameState]:
 	out["first day"] = SuiteData.campaign(data, 42)
 	var talked := SuiteData.campaign(data, 7)
 	for place: String in LocationSystem.reachable(data, talked):
-		if place != talked.current_location and not LocationSystem.occupants(data, talked, place).is_empty():
-			talked.current_location = place
+		if place != talked.people.current_location and not LocationSystem.occupants(data, talked, place).is_empty():
+			talked.people.current_location = place
 			break
 	CourtSpeech.hear(data, talked, "you", "The granary must be filled.", talked.characters.keys())
 	out["elsewhere"] = talked
@@ -38,7 +38,7 @@ func test_who_is_where_and_who_hears() -> void:
 	var situations := __situations()
 	for name in situations:
 		state = situations[name]
-		assert_eq(people.present(), LocationSystem.occupants(data, state, state.current_location), name)
+		assert_eq(people.present(), LocationSystem.occupants(data, state, state.people.current_location), name)
 		assert_gt(people.present().size(), 0, name)
 		assert_eq(people.reachable(), LocationSystem.reachable(data, state), name)
 		for place in people.reachable():
@@ -90,7 +90,7 @@ func test_what_it_costs_to_take_one_off_the_court() -> void:
 	state = SuiteData.campaign(data, 42)
 	FactionSystem.found(data, state, PARTY, "conspiracy", 45, [ANSEL])
 	for told: String in ["", "conspiracy"]:
-		state.factions[PARTY].told = told
+		Faction.edit_of(state, PARTY).told = told
 		var price := people.removal_of(ANSEL)
 		assert_eq(price.proven, told != "", "proven once the king is told of the faction")
 		assert_eq(price.proven, Punishments.is_proven(data, state, ANSEL))
@@ -130,7 +130,7 @@ func test_a_person_is_a_copy() -> void:
 
 func test_where_the_king_is_and_whom_he_has_looked_into() -> void:
 	state = SuiteData.campaign(data, 42)
-	assert_eq(people.king_is_at(), state.current_location)
+	assert_eq(people.king_is_at(), state.people.current_location)
 	assert_false(people.is_inquired_into(ANSEL))
 	CrownOrders.of(data, state, ActionRequest.make(Inquiries.ORDER, {}, ANSEL)).carry_out()
 	assert_true(people.is_inquired_into(ANSEL))

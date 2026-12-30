@@ -37,13 +37,12 @@ func follow(pieces: Dictionary, scenes: Dictionary, height_ratio: float, gap: fl
 			resized = true
 		piece.looks.signal_dimensions = dimensions
 	if resized:
-		sync(unchanged, scenes, height_ratio, gap, repo, height_at)
-	sync(pieces, scenes, height_ratio, gap, repo, height_at)
+		sync(unchanged, scenes, height_ratio, gap, height_at)
+	sync(pieces, scenes, height_ratio, gap, height_at)
 
 
 ## Signals accompany real, currently drawn pieces; ghosts never acquire live signals.
-func sync(pieces: Dictionary, scenes: Dictionary, height_ratio: float, gap: float,
-		repo: DataRepository, height_at: Callable) -> void:
+func sync(pieces: Dictionary, scenes: Dictionary, height_ratio: float, gap: float, height_at: Callable) -> void:
 	var live: Dictionary = {}
 	for flag in _signals:
 		var code := flag.unit_code
@@ -71,7 +70,7 @@ func sync(pieces: Dictionary, scenes: Dictionary, height_ratio: float, gap: floa
 					Map3DSituations.SIGNAL_HERALD if kind == "herald" else Map3DSituations.SIGNAL_STANDARD)
 				Map3DAnimator.act([anim], row.action, row.blend_s)
 			_nodes[key] = node
-		Map3DUnitRig.plant_figs(repo, height_at, root, piece.height_m(), [_nodes[key]])
+		Map3DUnitRig.plant_figs(height_at, root, piece.height_m(), [_nodes[key]])
 		live[key] = true
 	for key: String in _nodes.keys():
 		if not live.has(key):

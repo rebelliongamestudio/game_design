@@ -42,7 +42,7 @@ func _besiege(features: Array[String]) -> String:
 	for c: String in HostMind.regiments_of(s, host):
 		Play.place(repo, s, c, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	var mind: HostMind = s.ai_hosts[host]
-	mind.mode = HostMind.MODE_SIEGE
+	HostIntent.turn(repo, s, host, HostMind.MODE_SIEGE, "test")
 	mind.target_kind = HostMind.KIND_TOWN
 	mind.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, s)
@@ -161,11 +161,36 @@ func test_a_storm_thrown_back_loses_the_ladders() -> void:
 	assert_gte(rec.integrity, 600, "and what they broke")
 
 
+func _ring() -> BattleMapView.Ring:
+	return BattlePresentation.map_snapshot(repo, s, repo.resolve_realm("player_realm")).sieges[0]
+
+
+func test_the_map_is_told_of_the_ladders_the_breach_and_the_storm() -> void:
+	_doctrine({"blockade": 1000}, 1001, 99)
+	var id := _besiege(WALLS)
+	assert_eq([_ring().ladders, _ring().scaled, _ring().breached], [0, false, false])
+	var work: int = repo.siege_tactics["walls"].ladder_man_days
+	@warning_ignore("integer_division")
+	Siege.edit_of(s, id).set_ladders(work / 2)
+	assert_eq(_ring().ladders, 50)
+	Siege.edit_of(s, id).set_ladders(work)
+	Siege.edit_of(s, id).arm_assault(true)
+	SiegeStorm.day(repo, s, [])
+	assert_eq([_ring().ladders, _ring().scaled], [100, true], "they storm over the walls")
+	Siege.edit_of(s, id).bombarded(0, 0, 0, 100, true)
+	assert_eq([_ring().scaled, _ring().breached], [false, true], "through the breach they need no ladders")
+
+
+func test_before_an_open_town_the_map_is_told_of_no_ladders() -> void:
+	_besiege(OPEN)
+	assert_eq([_ring().ladders, _ring().scaled], [0, false])
+
+
 func test_a_save_keeps_the_ladders() -> void:
 	var id := _besiege(WALLS)
 	Siege.edit_of(s, id).set_ladders(321)
 	Siege.edit_of(s, id).count_day()
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq([back.sieges[id].ladders, back.sieges[id].quiet_days], [321, 1])
 	assert_eq(back.to_dict(), s.to_dict())
 	var old: Dictionary = s.sieges[id].to_dict()

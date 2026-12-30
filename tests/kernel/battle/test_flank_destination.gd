@@ -33,9 +33,8 @@ func _fixture() -> Dictionary:
 		Regiment.edit_of(state, code).morale = 100
 		Regiment.edit_of(state, code).stance = "hold"
 	Regiment.edit_of(state, enemy).facing_deg = 180
-	var battle := Battle.from_dict({"id": 9477, "att": [a], "def": [enemy], "rounds": 0, "town": "",
-		"place_x_m": BASE.x + 3000, "place_y_m": BASE.y,
-		"actions": {"att": {"kind": "hold"}, "def": {"kind": "hold"}}})
+	var battle := Battle.from_dict({"id": 9477, "att": {"units": [a], "order": {"kind": "hold"}}, "def": {"units": [enemy], "order": {"kind": "hold"}}, "rounds": 0, "town": "",
+		"place_x_m": BASE.x + 3000, "place_y_m": BASE.y})
 	state.battles.assign([battle])
 	BattleFormation.ensure(battle)
 	var raw := {"id": "flank", "unit": a, "battle_id": 9477, "task": "flank", "target_unit": enemy}
@@ -184,7 +183,7 @@ func test_unseen_position_and_facing_cannot_change_known_route_or_search() -> vo
 	Regiment.edit_of(f.state, f.enemy).x_m = BASE.x + 50000
 	Regiment.edit_of(f.state, f.enemy).facing_deg = 0
 	f.state.day += 1
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var restored := SuiteData.reloaded(f.state)
 	Regiment.edit_of(restored, f.enemy).x_m = BASE.x + 90000
 	Regiment.edit_of(restored, f.enemy).facing_deg = 90
 	BattleTaskSystem.track_day(f.repo, f.state)
@@ -311,7 +310,7 @@ func test_field_side_route_uses_saved_substep_budget_and_json_continuity() -> vo
 	f.state.day_resolution.march_entries[f.a] = DayColumn.of_unit(f.state.regiments[f.a], 80)
 	ArmyMarch.march_day_saved(f.repo, f.state, 4, 0, f.state.day_resolution.march_entries)
 	assert_eq(Units.at_m(f.repo, f.state, f.a), BASE + Vector2i(0, -20), "80 / 4 = 20 m, across the front first")
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var restored := SuiteData.reloaded(f.state)
 	for state: GameState in [f.state, restored]:
 		ArmyMarch.march_day_saved(f.repo, state, 4, 1, state.day_resolution.march_entries)
 		assert_eq(Units.at_m(f.repo, state, f.a), BASE + Vector2i(0, -40))

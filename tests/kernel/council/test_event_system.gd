@@ -123,7 +123,7 @@ func test_reload_with_pending_event_is_bit_identical() -> void:
 	var s_hash_before_save := SaveLoad.state_hash(s)
 	var path := RunDir.dir("event_system").path_join("ev_test.json")
 	SaveLoad.save_game(s, path)
-	var loaded := SaveLoad.load_game(path)
+	var loaded := SuiteData.load_file(data, path)
 
 	# (i) Hash is preserved through save/load
 	assert_eq(SaveLoad.state_hash(loaded), s_hash_before_save)
@@ -318,8 +318,8 @@ func test_the_day_opens_the_scene_of_a_finished_building() -> void:
 	EventState.edit_of(s).scheduled.clear()
 	s.pending_event = null
 	EventEffects.apply("await:key; manor_work:granary", s, data)
-	assert_eq(s.manor_works.size(), 1)
-	ManorWork.edit_of(s, 0).days = 2
+	assert_eq(s.land.works_under_way().size(), 1)
+	s.land.work_to_write(s.land.works_under_way()[0].cell, "granary").days = 2
 	var engine := TickEngine.new(data)
 	var opened: Array[String] = []
 	for i in 3:

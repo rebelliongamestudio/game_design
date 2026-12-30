@@ -6,7 +6,6 @@ extends Control
 ## drawn, which also hands the graphics card their picture again, so it counts as an upload; once it is
 ## drawn the one after it is asked for. Frees itself when the last is cut.
 
-var __repo: DataRepository
 var __share: FrameShare
 var __uncut: Array[Map3DName] = []
 var __due := false  ## the frame being drawn cuts the next one
@@ -14,7 +13,6 @@ var __cutting := FrameWork.new(FrameWork.For.AHEAD, __ask, true)
 
 
 func _init(repo: DataRepository, share: FrameShare) -> void:
-	__repo = repo
 	__share = share
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var names := NameAnswers.of_the_tables(repo)
@@ -46,7 +44,7 @@ func _draw() -> void:
 	if font != null and not __uncut.is_empty():
 		var named: Map3DName = __uncut.pop_back()
 		var out_of_sight := Vector2.ONE * -10000.0
-		MapLettering.draw_centred(self, __repo, font, named.text, out_of_sight, named.cut,
+		MapLettering.draw_centred(self, font, named.text, out_of_sight, named.cut,
 			Rect2(out_of_sight, Vector2.ONE), 1.0, named.cut)
 	if font == null or __uncut.is_empty():
 		queue_free()

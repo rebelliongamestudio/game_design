@@ -112,16 +112,7 @@ static func from_dict(d: Dictionary) -> Character:
 	c.ideology = GameState.decode_values(d["ideology"])
 	c.traits = d["traits"].duplicate()
 	c.opinion = int(GameState.decode_values(d["opinion"]))
-	ChangeLog.read(GameState.decode_values(d["opinion_log"]), c.opinion_log)
-	ChangeLog.read(GameState.decode_values(d.get("attribute_log", [])), c.attribute_log)
+	StateRecord.load_list(GameState.decode_values(d["opinion_log"]), c.opinion_log)
+	StateRecord.load_list(GameState.decode_values(d.get("attribute_log", [])), c.attribute_log)
 	c.flags = d.get("flags", []).duplicate()
 	return c
-
-## A save from before SAVE_VERSION 9 (GameState.from_dict calls it): each log
-## entry's reason, a sentence then, becomes Msg.legacy, shown as written and
-## never mapped to a key (I18N.md §7). A version 9 save is read as it is:
-## effect ops no translation table mirrors still write
-## a String, and the save must round-trip bit-exact (invariant 7).
-func wrap_old_reasons() -> void:
-	ChangeLog.keep_sentences(opinion_log)
-	ChangeLog.keep_sentences(attribute_log)

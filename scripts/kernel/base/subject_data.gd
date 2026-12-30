@@ -10,8 +10,10 @@ extends StateRecord
 ##     func see(key: String, ghost: Sighting) -> void:
 ##         _put(sightings, key, ghost)
 ##     func forget(key: String) -> void:
+##         _drop(sightings, key)
+##     func count_day() -> void:
 ##         touch()                 # first, in every method that writes by none of the functions below
-##         sightings.erase(key)
+##         days += 1
 ##
 ## Anybody reads the fields; this class's own methods alone write them (test_subject_data.gd, and the kernel's
 ## write seal). It holds data: a method here needs the subject's own fields and what it is handed, no table of another
@@ -34,9 +36,18 @@ extends StateRecord
 ##
 ##     _put(table, key, record)    _edit(table, key)
 ##     _add(list, record)          _edit_at(list, i)
-##     _put_at(list, i, record)
+##     _put_at(list, i, record)    _edit_where(list, is_it)
 ##     revolt = _noted(Revolt.new()) as Revolt        # one record
 ##     revolt = _to_edit(revolt) as Revolt            # taken to be written
+##     _drop(table, key)                              # out of the table; nothing is written when it is not there
+##
+## A record taken to be written has a change key of its own that has moved already, so its fields may be assigned as
+## they are. Where there is none, null, and nothing is written. A method that hands one out is called `…_to_write`:
+##
+##     func siege_to_write(town: String) -> Siege:
+##         return _edit(sieges, town) as Siege
+##
+## One that makes the record where there is none has a name of its own (SightData.scouted).
 
 @export_group(SAVED_BY_HAND)
 ## The records that came into a field or were taken to be written since the last copy, once every other is marked
@@ -67,6 +78,7 @@ func _noted(record: StateRecord) -> StateRecord:
 func _to_edit(record: StateRecord) -> StateRecord:
 	touch()
 	var own := record.to_write()
+	own.touch()
 	return own if own == record else _noted(own)
 
 
@@ -83,13 +95,29 @@ func _put_at(list: Array, i: int, record: StateRecord) -> void:
 
 
 func _edit(table: Dictionary, key: Variant) -> StateRecord:
+	if not table.has(key):
+		return null
 	table[key] = _to_edit(table[key])
 	return table[key]
+
+
+## Whether there was one under `key` to drop.
+func _drop(table: Dictionary, key: Variant) -> bool:
+	if not table.has(key):
+		return false
+	touch()
+	return table.erase(key)
 
 
 func _edit_at(list: Array, i: int) -> StateRecord:
 	list[i] = _to_edit(list[i])
 	return list[i]
+
+
+## The first record of `list` for which `is_it` says so, to be written; null for none.
+func _edit_where(list: Array, is_it: Callable) -> StateRecord:
+	var i := list.find_custom(is_it)
+	return _edit_at(list, i) if i >= 0 else null
 
 
 # --- Its class -------------------------------------------------------------------
@@ -149,7 +177,7 @@ func save_into(saved: Dictionary) -> void:
 	saved.merge(GameState.encode_values(to_dict()), true)
 
 
-## Takes its fields out of the whole save. A key that an older save does not have leaves its field at rest.
+## Takes its fields out of the whole save.
 func load_from(saved: Dictionary) -> void:
 	var own := {}
 	for field in row_keys():
@@ -221,14 +249,14 @@ func own_records() -> void:
 
 
 ## Field -> a hash of its value (GameState.fingerprints), so that the write seal can name what was written.
-## `known`: as there.
-func fingerprints(known := false) -> Dictionary[String, int]:
+## `known`, `remember`: as there.
+func fingerprints(known := false, remember := true) -> Dictionary[String, int]:
 	var plan := _plan()
 	var out: Dictionary[String, int] = {}
 	for field in plan.scalars + plan.plain:
 		out[field] = hash(get(field))
 	for field in plan.nested:
-		out[field] = fingerprint_table(get(field), known)
+		out[field] = fingerprint_table(get(field), known) if remember else fingerprint_of(get(field))
 	for field in plan.sometimes:
 		out[field] = hash([out[field], holds(field)])
 	return out

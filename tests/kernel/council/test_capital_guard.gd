@@ -18,7 +18,7 @@ func before_each() -> void:
 	s.day = 1
 	capital = data.capital_of(data.resolve_realm("player_realm")).code
 	FactionSystem.found(data, s, PARTY, "obstruction", 70, ["char_lady_corina", "char_lord_edgar"])
-	s.factions[PARTY].told = "obstruction"
+	Faction.edit_of(s, PARTY).told = "obstruction"
 	__empty_the_capital()
 
 
@@ -82,9 +82,9 @@ func test_he_who_was_heard_alone_does_not_repeat_it() -> void:
 
 func test_it_is_said_again_when_the_party_has_been_quiet_between() -> void:
 	assert_eq(__month().size(), 1)
-	s.factions[PARTY].told = "petition"
+	Faction.edit_of(s, PARTY).told = "petition"
 	assert_eq(__month(), [])
-	s.factions[PARTY].told = "obstruction"
+	Faction.edit_of(s, PARTY).told = "obstruction"
 	assert_eq(__month().size(), 1)
 
 
@@ -99,9 +99,9 @@ func test_a_manned_capital_needs_no_word() -> void:
 
 func test_only_a_party_the_king_knows_to_be_that_far_and_not_yet_in_arms() -> void:
 	for told: String in ["", "grumbling", "petition", "open_revolt"]:
-		s.factions[PARTY].told = told
+		Faction.edit_of(s, PARTY).told = told
 		assert_eq(__month(), [], told)
-	s.factions[PARTY].told = "conspiracy"
+	Faction.edit_of(s, PARTY).told = "conspiracy"
 	assert_eq(__month().size(), 1, "a conspiracy he was told of")
 
 

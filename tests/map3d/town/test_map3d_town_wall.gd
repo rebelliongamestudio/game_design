@@ -148,6 +148,72 @@ func test_the_layer_shows_a_settlements_wall_with_its_houses() -> void:
 	assert_eq(wall.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 
+func _layer(ctx: Map3DContext) -> Map3DLayerWalls:
+	var layer := Map3DLayerWalls.new()
+	layer.stone = load("res://scenes/map3d/materials/town_wall.tres")
+	layer.slate = load("res://scenes/map3d/materials/town_wall_slate.tres")
+	layer.ashlar = load("res://scenes/map3d/materials/town_wall_ashlar.tres")
+	add_child_autofree(layer)
+	layer.bind(ctx, null, null)
+	return layer
+
+
+func test_a_breach_opens_on_the_besiegers_side_clear_of_the_gates() -> void:
+	var works := Map3DTownWall.works(__ring([0, 6]), MODULE_M, __hill)
+	works.breach = Map3DWallBreach.find(works, Vector2.DOWN, __hill)
+	var at := works.breach.ground_taken()
+	assert_gt(Vector2(at.x, at.y).normalized().dot(Vector2.DOWN), 0.6, "on their side")
+	for post in works.posts:
+		assert_gt(Vector2(at.x, at.y).distance_to(Vector2(post.at.x, post.at.z)), Map3DWallBreach.WIDE_M * 0.5, "not in a gate")
+	assert_null(Map3DWallBreach.find(Map3DTownWall.Works.new(), Vector2.DOWN, __hill), "no wall, no breach")
+	var middle := works.breach.run.point((works.breach.from + works.breach.to) * 0.5)[0] as Vector3
+	var highest := func(built: Map3DWallMasonry.Built) -> float:
+		var top := -INF
+		for surface: Array in built.surfaces:
+			for v: Vector3 in surface[Mesh.ARRAY_VERTEX]:
+				var p := v + works.origin
+				if Vector2(p.x - middle.x, p.z - middle.z).length() < 5.0:
+					top = maxf(top, p.y - middle.y)
+		return top
+	var open: float = highest.call(Map3DWallMasonry.build(works, true))
+	works.breach = null
+	assert_gt(highest.call(Map3DWallMasonry.build(works, true)), Map3DWallMasonry.WALK_M)
+	assert_between(open, 2.0, Map3DWallMasonry.WALK_M * 0.85, "rubble in the gap, and no wall over it")
+
+
+func test_a_wall_is_breached_stormed_and_whole_again() -> void:
+	var ctx := Map3DContext.new(SuiteData.repo(), WORLD)
+	ctx.height_fn = __hill
+	var layer := _layer(ctx)
+	layer.show_burgs(["A"], ["A"], {"A": __ring([0])}, Vector2.ZERO)
+	layer.finish()
+	watch_signals(layer)
+	var whole := layer.node_of("A").mesh.get_aabb()
+	var towns: Dictionary[String, Map3DTownAssault] = {"A": Map3DTownAssault.new(Vector2.DOWN, false, true)}
+	layer.assault(towns)
+	layer.finish()
+	var ladders := layer.ladders_of("A")
+	assert_not_null(ladders)
+	assert_true(ladders.visible)
+	assert_gt(ladders.places.size(), 4)
+	assert_gt((get_signal_parameters(layer, "ground_worn")[0] as PackedVector3Array).size(), 4, "they stand on trodden ground")
+	for place: Transform3D in ladders.places.slice(0, -1):  # the last lies on the ground
+		var head: Vector3 = place * Vector3(0, 0, -Map3DWallLadders.LONG_M)
+		assert_almost_eq(place.origin.y, __hill(Vector2(place.origin.x, place.origin.z)), 0.01, "its foot on the ground")
+		assert_gt(head.y - place.origin.y, Map3DWallMasonry.WALK_M, "it reaches the battlements")
+		assert_lt(Vector2(head.x, head.z).length(), Vector2(place.origin.x, place.origin.z).length(), "and leans at the town")
+	towns = {"A": Map3DTownAssault.new(Vector2.DOWN, true, false)}
+	layer.assault(towns)
+	layer.finish()
+	assert_null(layer.ladders_of("A"), "through the breach they need none")
+	assert_eq((get_signal_parameters(layer, "ground_worn")[0] as PackedVector3Array).size(), 1)
+	assert_gt(layer.node_of("A").mesh.get_aabb().size.z, whole.size.z, "the rubble lies before the wall")
+	layer.assault({} as Dictionary[String, Map3DTownAssault])
+	layer.finish()
+	assert_eq(layer.node_of("A").mesh.get_aabb(), whole)
+	assert_eq((get_signal_parameters(layer, "ground_worn")[0] as PackedVector3Array).size(), 0, "and the grass comes back")
+
+
 func test_a_wall_lands_a_surface_a_frame_and_then_nothing_is_sought() -> void:
 	var ctx := Map3DContext.new(SuiteData.repo(), WORLD)
 	ctx.height_fn = __hill

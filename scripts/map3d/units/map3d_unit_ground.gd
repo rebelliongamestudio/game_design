@@ -60,7 +60,7 @@ class Kept:
 ## A shade under every figure of `piece` and its commander: the figure's own standing extent
 ## and a rim round it, map3d_unit_shade_rim x its narrower side (a share of the LONG side
 ## ran a rank of horses' shades together into one black field). Added once a figure.
-static func shade(repo: DataRepository, piece: Map3DPiece) -> void:
+static func shade(piece: Map3DPiece) -> void:
 	var rim := LookTables.number("map3d_unit_shade_rim")
 	for fig: Node3D in figures(piece):
 		if fig.has_node(SHADE_NAME):
@@ -92,7 +92,7 @@ static func figures(piece: Map3DPiece) -> Array:
 ## `far_m`. A box takes new ground at once and gives it back at map3d_unit_clear_back_mps, so a man
 ## stepping in and out of a duel never makes the wood behind him twitch. A box wholly outside
 ## `frame` (the camera's frustum planes) is left out: every crown's vertex pays for every box.
-func boxes(units: Map3DLayerUnits, repo: DataRepository, eye: Vector2, far_m: float, delta: float,
+func boxes(units: Map3DLayerUnits, eye: Vector2, far_m: float, delta: float,
 		frame: Array[Plane] = []) -> Array[Box]:
 	cuts += 1
 	var out: Array[Box] = []
@@ -110,7 +110,7 @@ func boxes(units: Map3DLayerUnits, repo: DataRepository, eye: Vector2, far_m: fl
 			var rests := units.rests(code)
 			var kept: Kept = __kept.get(code)
 			if not rests or kept == null or not kept.rests_at(piece):
-				kept = __ground_of(piece, rider, kept, repo, delta)
+				kept = __ground_of(piece, rider, kept, delta)
 			if kept != null:
 				kept.node = piece.build.node.get_instance_id() if rests else 0
 				kept.stood = piece.build.node.global_transform
@@ -130,7 +130,7 @@ func boxes(units: Map3DLayerUnits, repo: DataRepository, eye: Vector2, far_m: fl
 
 
 ## The ground `piece`'s men take now, from what they took `was` (null: nothing); null with no men.
-static func __ground_of(piece: Map3DPiece, rider: Map3DCommanderRider, was: Kept, repo: DataRepository, delta: float) -> Kept:
+static func __ground_of(piece: Map3DPiece, rider: Map3DCommanderRider, was: Kept, delta: float) -> Kept:
 	var men := figures(piece).filter(func(f: Node3D) -> bool: return f != rider and f.is_inside_tree())
 	if men.is_empty():
 		return null

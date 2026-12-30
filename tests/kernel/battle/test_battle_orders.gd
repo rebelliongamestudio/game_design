@@ -8,7 +8,7 @@ func test_orders_reserve_and_execute_once() -> void:
 	var mine := state.regiments.keys()
 	mine.sort()
 	var code := String(mine[0])
-	state.battles.append(Battle.from_dict({"id": 992, "att": [code], "def": [state.foes.keys()[0]], "rounds": 0}))
+	state.battles.append(Battle.from_dict({"id": 992, "att": {"units": [code]}, "def": {"units": [state.foes.keys()[0]]}, "rounds": 0}))
 	_thousand(state, code)
 	state.metrics["treasury"] = 98.0
 	Regiment.edit_of(state, code).morale = 50
@@ -23,7 +23,7 @@ func test_orders_reserve_and_execute_once() -> void:
 	assert_gt(morale, 50)
 	assert_eq(BattleOrders.deliver(repo, state, "inspire-one").to_dict(), first)
 	assert_eq(state.regiments[code].morale, morale)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var restored := SuiteData.reloaded(state)
 	BattleOrders.deliver(repo, restored, "inspire-one")
 	assert_eq(int(restored.metrics["treasury"]), 91)
 	assert_eq(restored.regiments[code].morale, morale)
@@ -51,7 +51,7 @@ func _fixture() -> Dictionary:
 	var mine := state.regiments.keys()
 	mine.sort()
 	var code := String(mine[0])
-	var battle := Battle.from_dict({"id": 993, "att": [code], "def": [state.foes.keys()[0]], "rounds": 0,
+	var battle := Battle.from_dict({"id": 993, "att": {"units": [code]}, "def": {"units": [state.foes.keys()[0]]}, "rounds": 0,
 		"place_x_m": 0, "place_y_m": 0})
 	state.battles.append(battle)
 	_thousand(state, code)
@@ -97,11 +97,11 @@ func test_last_delivered_action_wins_and_inspire_keeps_it() -> void:
 
 func test_law_is_revalidated_at_send_and_arrival() -> void:
 	var f := _fixture()
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	assert_false(BattleOrders.issue(f.repo, f.state, _order(f, "forbidden", "attack")).is_ok())
 	f.battle.talk.parley = null
 	BattleOrders.issue(f.repo, f.state, _order(f, "sent", "attack"))
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	assert_eq(BattleOrders.deliver(f.repo, f.state, "sent").status, "invalid")
 	assert_eq(BattleOrders.kind(f.battle, "att"), "hold")
 
@@ -115,11 +115,11 @@ func test_a_paid_order_given_again_changes_nothing() -> void:
 	assert_true(first.ok)
 	assert_eq(int(f.state.metrics.treasury), 93, "the reward, and no courier's fee")
 	assert_eq(f.state.regiments[f.code].morale, 58)
-	var count: int = f.state.recent_outcomes.size()
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var count: int = f.state.orders.recent_outcomes.size()
+	var saved := SuiteData.reloaded(f.state)
 	for state: GameState in [f.state, saved]:
 		assert_eq(actions.execute(req, state).to_dict(), first.to_dict())
-		assert_eq(state.recent_outcomes.size(), count)
+		assert_eq(state.orders.recent_outcomes.size(), count)
 		assert_eq([int(state.metrics.treasury), state.regiments[f.code].morale], [93, 58])
 	req.params.kind = "hold"
 	assert_false(actions.execute(req, f.state).ok)
@@ -170,7 +170,7 @@ func test_surrender_refusal_preserves_action_acceptance_captures_wounded() -> vo
 	var cohort_id := String(f.state.military_rosters[f.code].cohort_ids[0])
 	MilitaryRoster.transition(f.repo, f.state, "wounded-before", [MenMove.OfCohort.new(cohort_id, "fit", "wounded", 1)], "Wounded before surrender.")
 	var living := MilitaryRoster.living(f.state, f.code)
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	BattleOrders.issue(f.repo, f.state, _order(f, "accepted", "surrender"))
 	var accepted := BattleOrders.deliver(f.repo, f.state, "accepted")
 	assert_eq(accepted.status, "delivered")
@@ -194,7 +194,7 @@ func test_lost_and_expired_couriers_release_reservations() -> void:
 			f.state.regiments.erase(f.code)
 		else:
 			rider.days = int(f.repo.bal("courier_max_days"))
-		var events: Array[BattleNews] = []
+		var events: Array[CourierRide] = []
 		CourierArrivals.ride_one(f.repo, f.state, rider, f.state.absolute_day(), events)
 		assert_eq(BattleOrder.find(f.state, "lost").status, "invalid")
 		assert_eq(Purses.available_gold(f.state), 100)
@@ -336,3 +336,35 @@ func test_free_local_surrender_survives_underfunded_reward_reservation() -> void
 		assert_true(BattleOrder.find(f.state, "free-underfunded") != null)
 		if BattleOrder.find(f.state, "free-underfunded") != null:
 			assert_eq(BattleOrder.find(f.state, "free-underfunded").status, "delivered" if accepts else "refused")
+
+
+## Neither the order's price nor its clerks' fee is taken of a king who gives his men up, and the receipt is what he was told.
+func test_a_king_with_an_empty_treasury_may_surrender_for_nothing() -> void:
+	var f := _fixture()
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}})
+	f.state.metrics["treasury"] = 0.0
+	f.state.metrics["lord_gold"] = 0.0
+	var system := ActionSystem.new(f.repo)
+	var order := ActionRequest.make("BATTLE_ORDER", {"regiment": f.code, "battle_id": 993, "kind": "surrender", "request_id": "yield"})
+	assert_true(CrownOrders.of(f.repo, f.state, order).is_free())
+	assert_eq(system.validate(order, f.state), Msg.ok())
+	var told := system.execute(order, f.state)
+	assert_true(told.ok, str(told.error))
+	assert_eq(float(f.state.metrics["treasury"]), 0.0)
+	assert_eq(told.effects.filter(func(e: Effect) -> bool: return e is Change.OfMetric and (e as Change.OfMetric).metric == "treasury"), [])
+	var before := SaveLoad.state_hash(f.state)
+	assert_eq(system.execute(order, f.state).to_dict(), told.to_dict(), "the same order again")
+	assert_eq(SaveLoad.state_hash(f.state), before)
+	assert_eq(f.state.orders.recent_outcomes[-1].to_dict(), told.to_dict(), "what the month remembers")
+	order.params["kind"] = "inspire"
+	order.params["request_id"] = "cheer"
+	assert_false(CrownOrders.of(f.repo, f.state, order).is_free())
+
+
+## A model may name a task or a warrant by a number: the order is refused in words.
+func test_a_task_or_a_warrant_named_by_a_number_is_refused() -> void:
+	var f := _fixture()
+	var warrant := ActionRequest.make("BATTLE_ORDER", {"regiment": f.code, "battle_id": 993, "request_id": "odd", "kind": 3})
+	assert_eq(Msg.key_of(ActionSystem.new(f.repo).validate(warrant, f.state)), "order.refused.warrant_unknown_kind")
+	var order := ActionRequest.make("BATTLE_TASK", {"regiment": f.code, "battle_id": 993, "request_id": "odd", "task": 3})
+	assert_eq(ActionSystem.new(f.repo).validate(order, f.state), Msg.make("order.refused.unit_task_field_not_text", {"field": "task"}))

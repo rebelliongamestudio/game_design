@@ -18,7 +18,7 @@ func before_each() -> void:
 	actions = ActionSystem.new(repo)
 	s.metrics["treasury"] = 1000.0
 	__know_an_enemy()
-	for code: String in MapOwnership.provinces_of(repo, s, repo.resolve_realm("player_realm")):
+	for code: String in s.land.provinces_of(repo.resolve_realm("player_realm")):
 		house = MapManors.controller_of(repo, s, code)
 		if house != MapManors.crown(s) and not __kin().is_empty():
 			province = code
@@ -37,7 +37,7 @@ func __know_an_enemy() -> void:
 	for row in repo.raid_hosts:
 		if row.host_code == main:
 			EnemyAi.spawn(repo, s, row)
-	HostDepots.ensure(repo, s)
+	EnemyMuster.ensure_depots(repo, s)
 	s.sight.enemy_food_news.append(EnemyFoodNews.make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, HostMind.home_m(repo, s, main), ""))
 
 
@@ -49,8 +49,8 @@ func __refused(of := province) -> String:
 	return Msg.key_of(actions.validate(__order(of), s))
 
 
-func __ride() -> Array:
-	var events: Array = []
+func __ride() -> Array[CourierRide]:
+	var events: Array[CourierRide] = []
 	for day in 60:
 		if s.couriers.is_empty():
 			break
@@ -130,7 +130,7 @@ func test_what_is_left_of_the_fire_goes_down_by_the_day() -> void:
 	s.day = 16
 	assert_eq(ScorchedLand.burnt_permille(s)[province], 950)
 	var asked := LandAnswers.new(repo, func() -> GameState: return s).burnt_cells()
-	assert_eq(asked.size(), MapManors.manors_of_province(repo, province, s).size(), "a view asks by the cell")
+	assert_eq(asked.size(), s.land.manors_of(province).size(), "a view asks by the cell")
 	assert_eq(asked.values().min(), 950)
 	for i in 10:
 		__month()
@@ -141,7 +141,7 @@ func test_the_harvest_of_its_grain_and_herds_falls_and_nothing_else_s() -> void:
 	actions.execute(__order(), s)
 	__ride()
 	var seen := {}
-	for cell: int in MapManors.manors_of_province(repo, province, s):
+	for cell: int in s.land.manors_of(province):
 		for good: String in ["grain", "iron"]:
 			seen[good] = Hazards.yield_permille(repo, s, cell, good)
 	assert_lt(seen["grain"], 1000)
@@ -183,7 +183,7 @@ func test_what_it_costs_is_what_the_sheet_said() -> void:
 func test_what_is_refused() -> void:
 	assert_eq(__refused("nowhere"), "order.refused.no_such_province")
 	var abroad: String = repo.provinces.keys().filter(func(code: String) -> bool:
-		return MapOwnership.owner_of(repo, s, code) == repo.resolve_realm("raider_realm"))[0]
+		return s.land.realm_of(code) == repo.resolve_realm("raider_realm"))[0]
 	assert_eq(__refused(abroad), "order.refused.waste_not_ours")
 	s.forage_stripped[province] = 500
 	assert_eq(__refused(), "order.refused.waste_bare")
@@ -216,23 +216,23 @@ func test_a_house_in_open_obstruction_lays_the_order_aside() -> void:
 	assert_eq({"unrest": s.metrics["unrest"], "peasant_contentment": s.metrics["peasant_contentment"]}, before)
 	assert_eq((s.characters[__kin()[0]] as Character).opinion, mind)
 	assert_eq(__letters()[0].facts[0].text, Msg.make("letter.waste.aside", {"house": house, "province": province}))
-	assert_eq(CourierNews.headline(repo, KernelEvent.OfCourier.of(events[-1])), Msg.make("news.courier.waste_laid_aside", {"province": province}))
+	assert_eq(CourierNews.headline(repo, events[-1]), Msg.make("news.courier.waste_laid_aside", {"province": province}))
 	assert_eq(__refused(), "", "he may send it again")
 
 
 func test_a_province_lost_while_he_rode_is_not_burned_and_a_letter_says_so() -> void:
 	actions.execute(__order(), s)
-	s.province_owner[province] = repo.resolve_realm("raider_realm")
+	s.land.move_province(province, repo.resolve_realm("raider_realm"))
 	var events := __ride()
 	assert_false(s.forage_stripped.has(province))
 	assert_eq(Msg.key_of(__letters()[0].facts[0].text), "letter.waste.too_late")
-	assert_eq(CourierNews.headline(repo, KernelEvent.OfCourier.of(events[-1])), Msg.make("news.courier.waste_lost", {"province": province}))
+	assert_eq(CourierNews.headline(repo, events[-1]), Msg.make("news.courier.waste_lost", {"province": province}))
 
 
 ## The order is its name and the place its courier rides to: a save keeps nothing new.
 func test_the_courier_reads_back_from_a_save() -> void:
 	actions.execute(__order(), s)
-	var back := GameState.from_dict(s.to_dict())
+	var back := SuiteData.reloaded(s)
 	assert_eq(back.couriers[0].wastes(), province)
 	assert_eq(back.couriers[0].orders[0].to_dict(), {"action_code": "PROVINCE_WASTE"})
 	assert_eq(back.to_dict(), s.to_dict())

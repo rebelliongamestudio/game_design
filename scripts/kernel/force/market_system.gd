@@ -28,7 +28,7 @@ static func kingdom_of_party(repo: DataRepository, state: GameState, type: Strin
 	var burg := code
 	if type == "market":
 		burg = repo.market_towns.get(code, "")
-	return TownLand.realm_of(repo, state, burg)
+	return state.land.realm_of_town(burg)
 
 
 ## The realm's markets: those whose centre town the realm holds NOW, sorted
@@ -125,8 +125,8 @@ static func sell_price(repo: DataRepository, state: GameState, market_id: String
 ## deals walked in file order (a float sum in a fixed order is a fixed sum).
 static func _route_sums(repo: DataRepository, state: GameState) -> Dictionary:
 	var realm := repo.resolve_realm("player_realm")
-	var key := "%d:%s:%d:%s:%d:%d" % [repo.get_instance_id(), repo.map_id, repo.deals.size(), realm,
-		state.province_owner.hash(), state.manor_province.hash()]
+	var key := "%d:%s:%d:%s:%d" % [repo.get_instance_id(), repo.map_id, repo.deals.size(), realm,
+		state.land.tree_revision]
 	var cache := StateCache.of(state, &"market_system")
 	if cache.get("key", "") == key:
 		return cache["sums"]

@@ -1,6 +1,6 @@
 class_name PrisonerProposal
 extends StateRecord
-## An agreement about captives that one realm has put to others: a row of `state.prisoner_proposals`.
+## An agreement about captives that one realm has put to others: a row of `state.army.prisoner_proposals`.
 ## PrisonerDisposition makes it, takes the answers and carries it out; PrisonerCommunications rides
 ## its letters, and `communications` is what the king knows of it.
 
@@ -34,16 +34,16 @@ func _new_part(field: String) -> StateRecord:
 
 ## The proposal `id`, null for none.
 static func find(state: GameState, id: String) -> PrisonerProposal:
-	for proposal in state.prisoner_proposals:
+	for proposal in state.army.prisoner_proposals:
 		if proposal.request.id == id:
 			return proposal
 	return null
 
 
-static func edit_of(state: GameState, id: String) -> PrisonerProposal:
-	var proposal: PrisonerProposal = edit_in(state.prisoner_proposals, find(state, id))
-	proposal.touch()
-	return proposal
+## Whether there is a proposal `id` that `realm` must agree to.
+static func has_party(state: GameState, id: String, realm: String) -> bool:
+	var proposal := find(state, id)
+	return proposal != null and realm in proposal.frozen.required_parties
 
 
 ## A realm's answer. One "no" ends it; it is accepted when every party has said yes.

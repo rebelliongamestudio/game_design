@@ -220,7 +220,7 @@ func _fly() -> void:
 		review.size * review.scale)
 	var to := Rect2(Vector2(get_global_rect().end.x + 80.0, from.position.y), from.size * 0.2)
 	_put_away()
-	_flight = EnvelopeFlight.fly(self, from, to, true, session.kernel.data)
+	_flight = EnvelopeFlight.fly(self, from, to, true)
 	_flight.landed.connect(_send)
 
 

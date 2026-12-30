@@ -206,7 +206,7 @@ func test_one_key_candle_and_short_accents_from_the_balance_keys() -> void:
 		pending("Phase E9 (delete Candlestick2-4 in war_room.tscn) leaves exactly one candle")
 	else:
 		assert_eq(lights.size(), 1)
-	var key := lights[WarRoomLights.key_index(repo, lights.size())]
+	var key := lights[WarRoomLights.key_index(lights.size())]
 	assert_almost_eq(key.light_energy, LookTables.number("war_candle_key_energy"), 0.0001)
 	assert_almost_eq(key.omni_range, LookTables.number("war_candle_key_range_m"), 0.0001)
 	assert_almost_eq(key.global_position.y, LookTables.number("war_candle_key_y_m"), 0.001, "over the table")
@@ -223,7 +223,7 @@ func test_one_key_candle_and_short_accents_from_the_balance_keys() -> void:
 
 func test_the_tier_says_how_many_candles_cast_a_shadow_key_first() -> void:
 	var lights := view.candles()
-	var key := lights[WarRoomLights.key_index(repo, lights.size())]
+	var key := lights[WarRoomLights.key_index(lights.size())]
 	for tier: String in ["low", "medium", "high", "ultra"]:
 		view.set_tier(tier)
 		var row := Map3DQuality.row(tier)

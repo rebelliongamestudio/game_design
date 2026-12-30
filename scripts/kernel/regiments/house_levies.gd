@@ -70,10 +70,10 @@ static func home_town(repo: DataRepository, state: GameState, code: String) -> S
 	if r == null:
 		return ""
 	var town := r.camp_town
-	var is_abroad := repo.burgs.has(town) and TownLand.realm_of(repo, state, town) != r.kingdom_code \
-		and MapOwnership.owner_of(repo, state, r.province_code) == r.kingdom_code
+	var is_abroad := repo.burgs.has(town) and state.land.realm_of_town(town) != r.kingdom_code \
+		and state.land.realm_of(r.province_code) == r.kingdom_code
 	if (town == "" or is_abroad) and repo.provinces.has(r.province_code):
-		town = TownLand.seat_of(repo, state, r.province_code)
+		town = state.land.seat_of(r.province_code)
 	return town
 
 ## The day of the house regiments (ECONOMY_SYSTEM.md §5.4), after ArmyPay's
@@ -157,6 +157,7 @@ static func send_home(repo: DataRepository, state: GameState, family: String, co
 		early = early or seen.house_service.free_days > 0
 		walk_home(repo, state, code, home_town(repo, state, code), Msg.make("army.task.sent_home", {"house": family}))
 		Regiment.edit_of(state, code).house_service.going_home = true
+		NewsBus.post(repo, state, UnitLeftService.of(code))
 	var summons := HouseBook.of(state, family).summons
 	if early_ok and early and summons != null and not summons.sent_early:
 		HouseBook.edit_of(state, family).summons.sent_early = true
@@ -164,14 +165,12 @@ static func send_home(repo: DataRepository, state: GameState, family: String, co
 			Msg.make("house.reason.sent_early"))
 	return sent
 
-## Sends a regiment that is not engaged marching to `town` by itself, no courier and no gold: it drops
-## its area task and its battle task, `why` the reason, and its supply line, and carries the default days'
-## load again. Its newest-order marks (order_id, stance_order_id, carry_order_id) pass every courier sent
+## Sends a regiment that is not engaged marching to `town` by itself, no courier and no gold: its
+## orders lapse (OrdersLapsed, `why` the reason), its tasks and its supply line with them, and it carries the default
+## days' load again. Its newest-order marks (order_id, stance_order_id, carry_order_id) pass every courier sent
 ## so far, so an order still riding to it is set aside.
 static func walk_home(repo: DataRepository, state: GameState, code: String, town: String, why: Dictionary) -> void:
-	ArmyTasks.release(state, code, why)
-	BattleTaskSystem.clear(state, code, why)
-	SupplyLines.retire(state, code)
+	NewsBus.post(repo, state, OrdersLapsed.of(code, why))
 	var entry := Regiment.edit_of(state, code)
 	entry.carry_days = int(repo.bal("army_carry_default_days"))
 	var mark := state.next_courier_id + 1   # PLACE_MARKS and the carry mark
@@ -267,6 +266,8 @@ static func settle_owners(repo: DataRepository, state: GameState) -> void:
 			if at.is_empty():
 				at = Units.provinces_now(repo, state)
 			__serve_if_in_field(repo, state, code, holder, at)
+			if not HouseMen.is_kings(repo, state, code):
+				NewsBus.post(repo, state, UnitLeftService.of(code))
 
 ## A regiment of `family` in the field starts serving today with the free days
 ## it has left this year: it has a march order, is engaged, or stands outside

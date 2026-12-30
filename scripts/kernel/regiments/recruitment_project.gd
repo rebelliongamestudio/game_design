@@ -1,7 +1,7 @@
 class_name RecruitmentProject
 extends StateRecord
 ## A levy the crown has paid for: the order as it was given, the price it was given at, and how
-## far its people have mustered. `state.recruitment_projects`, by the id of its request; a new
+## far its people have mustered. `state.army.recruitment_projects`, by the id of its request; a new
 ## record for each payment, none is ever taken out, so an order sent twice is known by its id.
 ## RecruitmentSystem quotes, takes the payment and passes the days.
 
@@ -156,7 +156,7 @@ var issued_day := 0
 var payment := Change.OfMetric.new()
 @export_group(UNLESS_AT_REST)
 ## The regiments they join and the equipment each gets, once a full one was split
-## (MilitaryReorganization); empty for the one regiment of the quote (units, equipment_of).
+## while it mustered, which nothing does any more; empty for the one regiment of the quote (units, equipment_of).
 var unit_codes: Array[String] = []
 var equipment_by_unit: Dictionary[String, int] = {}
 var completed_day := 0
@@ -238,15 +238,10 @@ func clone() -> RecruitmentProject:
 
 ## The levy that the order `id` paid for, null for none.
 static func find(state: GameState, id: String) -> RecruitmentProject:
-	for project in state.recruitment_projects:
+	for project in state.army.recruitment_projects:
 		if project.request.request_id == id:
 			return project
 	return null
-
-
-## The same, to be written (StateRecord.edit_in).
-static func edit_of(state: GameState, id: String) -> RecruitmentProject:
-	return edit_in(state.recruitment_projects, find(state, id)) as RecruitmentProject
 
 
 ## Day `day` is over for it: it goes on, or waits for `why` to pass.
@@ -282,14 +277,6 @@ func end(day: int, why: Dictionary) -> void:
 	last_processed_day = day
 	ended_day = day
 	_hold("ended_day")
-
-
-## Its regiment was split into `codes`: they share its people and its equipment.
-func split(codes: Array[String], cohorts: Array[String], equipment: Dictionary[String, int]) -> void:
-	touch()
-	unit_codes = codes
-	cohort_ids = cohorts
-	equipment_by_unit = equipment
 
 
 func file_receipt(outcome: OrderOutcome) -> void:

@@ -21,7 +21,7 @@ func test_saved_protocol_is_validated_before_resume() -> void:
 	assert_eq(state.day_resolution.refusal(), "")
 	var saved := state.to_dict()
 	saved.day_resolution.substep_order = ["CONTACT", "MARCH"]
-	var changed_order := GameState.from_dict(saved)
+	var changed_order := SuiteData.load_save(repo, saved)
 	var before := SaveLoad.state_hash(changed_order)
 	var result := TickEngine.new(repo).resolve_day(changed_order)
 	assert_eq(result.status, "error")
@@ -536,7 +536,7 @@ func test_unknown_protocol_cannot_mutate_any_saved_state() -> void:
 	state.day_resolution = DayResolution.begin(state.day, false)
 	state.day_resolution.protocol_version = 999
 	var before := state.to_dict()
-	state = GameState.from_dict(before)
+	state = SuiteData.load_save(data, before)
 	assert_eq(state.to_dict(), before, "a day this build cannot read is kept as it was saved")
 	assert_eq(TickEngine.new(data).resolve_day(state).status, "error")
 	assert_eq(state.to_dict(), before)
@@ -578,11 +578,9 @@ func test_a_day_saved_in_the_older_form_reads_the_same() -> void:
 	row["march_entries"] = {code: state.regiments[code].to_dict().merged({"finish_today": false})}
 	row["march_budgets"] = {code: 767}
 	row["journal"]["missive_start"] = 4
-	row["journal"]["reports"] = [{"kind": "host_events", "events": [{"type": "host_advance", "host": "h", "day": 3}]},
-		{"kind": "attack_ended", "said": {"key": "gone"}}]
+	row["journal"]["reports"] = [{"kind": "attack_ended", "said": {"key": "gone"}}]
 	var day := DayResolution.of_saved(row)
 	assert_eq(day.march_entries[code].day_budget_m, 767)
-	assert_eq(StateRecord.save_list(day.journal.host_events), [{"type": "host_advance", "host": "h", "day": 3}])
 	assert_eq(day.journal.attacks_ended, [{"key": "gone"}])
 	var again := day.to_dict()
 	for gone: String in ["marching_codes", "march_budgets"]:
@@ -610,7 +608,7 @@ func test_a_save_in_the_middle_of_a_day_of_the_oldest_kinds_is_too_old() -> void
 		state.day_resolution = DayResolution.of_saved(rows[version])
 		assert_true(SaveLoad.save_game(state, path))
 		var bytes := FileAccess.get_file_as_bytes(path)
-		var loaded := SaveLoad.load_game(path)
+		var loaded := SuiteData.load_file(data, path)
 		if version is int and version in [0, 3]:
 			assert_null(loaded, str(version))
 			assert_eq(SaveLoad.last_error, "outdated", str(version))

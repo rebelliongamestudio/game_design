@@ -11,7 +11,8 @@ func before_each() -> void:
 	state.military_rosters.clear()
 	state.military_cohorts.clear()
 	state.military_events.clear()
-	state.conduct_marks.clear()
+	state.army.conduct_marks.clear()
+	state.men_marks.clear()
 	state.tick = 2
 	state.day = 1
 	var codes := state.regiments.keys()
@@ -25,7 +26,7 @@ func before_each() -> void:
 		row.set_men(arm, 0)
 	row.infantry = 600
 	repo.arms["infantry"].crew = 1
-	province = MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm"))[0]
+	province = state.land.provinces_of(repo.resolve_realm("player_realm"))[0]
 	state.world["economy.provinces.%s.rural_population" % province] = 10000
 	repo.balance["recruitment_eligible_permille"] = 1000
 	repo.balance["army_supply_per_head_permille"] = 30000

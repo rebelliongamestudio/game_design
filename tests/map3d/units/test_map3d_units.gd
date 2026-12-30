@@ -25,14 +25,14 @@ func _rule() -> void:
 func test_a_piece_is_its_ref_px_at_the_opening_distance() -> void:
 	_rule()
 	# 20 px x 25000 x 7.67063e-4 = 383.53 m
-	assert_almost_eq(Map3DUnits.height_m(repo, 45.0, 1080.0, 25000.0), 383.53, 0.05)
+	assert_almost_eq(Map3DUnits.height_m(45.0, 1080.0, 25000.0), 383.53, 0.05)
 
 
 func test_a_piece_is_one_world_height_at_every_zoom() -> void:
 	# No distance goes in: close in or far out the same miniature, so its size
 	# on screen follows the zoom exactly — 100 px at 5 km, 625 px at 800 m.
 	_rule()
-	var h := Map3DUnits.height_m(repo, 45.0, 1080.0, 25000.0)
+	var h := Map3DUnits.height_m(45.0, 1080.0, 25000.0)
 	assert_almost_eq(h / Map3DGeometry.metres_per_pixel(5000.0, 45.0, 1080.0), 100.0, 0.01)
 	assert_almost_eq(h / Map3DGeometry.metres_per_pixel(800.0, 45.0, 1080.0), 625.0, 0.01)
 
@@ -40,8 +40,8 @@ func test_a_piece_is_one_world_height_at_every_zoom() -> void:
 func test_the_window_height_does_not_change_a_pieces_world_size() -> void:
 	# ref_m grows with the view (distance_for_bar), so px x metres-per-px cancels.
 	_rule()
-	assert_almost_eq(Map3DUnits.height_m(repo, 45.0, 2160.0, 50000.0),
-		Map3DUnits.height_m(repo, 45.0, 1080.0, 25000.0), 0.01)
+	assert_almost_eq(Map3DUnits.height_m(45.0, 2160.0, 50000.0),
+		Map3DUnits.height_m(45.0, 1080.0, 25000.0), 0.01)
 
 
 ## A COURIER's mark by a rider's own px (a regiment piece has no mark):
@@ -92,18 +92,18 @@ func test_a_piece_walks_from_its_start_to_its_end() -> void:
 
 func test_the_scale_is_that_height_over_the_models_own() -> void:
 	var fov := LookTables.number("map3d_fov_deg")
-	var want := Map3DUnits.height_m(repo, fov, 1080.0, 25000.0)
-	assert_almost_eq(Map3DUnits.scale_for(repo, fov, 1080.0, 25000.0, 2.0), want / 2.0, 0.0001)
-	assert_eq(Map3DUnits.scale_for(repo, fov, 1080.0, 25000.0, 0.0), 1.0,
+	var want := Map3DUnits.height_m(fov, 1080.0, 25000.0)
+	assert_almost_eq(Map3DUnits.scale_for(fov, 1080.0, 25000.0, 2.0), want / 2.0, 0.0001)
+	assert_eq(Map3DUnits.scale_for(fov, 1080.0, 25000.0, 0.0), 1.0,
 		"a model with no height is left alone rather than scaled by infinity")
 
 
 func test_an_arm_can_stand_bigger_than_the_rest() -> void:
 	# army_art's size multiplies the drawn height; 1 leaves a piece as it was.
 	var fov := LookTables.number("map3d_fov_deg")
-	var one := Map3DUnits.scale_for(repo, fov, 1080.0, 25000.0, 2.0)
-	assert_almost_eq(Map3DUnits.scale_for(repo, fov, 1080.0, 25000.0, 2.0, 1.5), one * 1.5, 0.0001)
-	assert_almost_eq(Map3DUnits.scale_for(repo, fov, 1080.0, 25000.0, 2.0, 1.0), one, 0.0001)
+	var one := Map3DUnits.scale_for(fov, 1080.0, 25000.0, 2.0)
+	assert_almost_eq(Map3DUnits.scale_for(fov, 1080.0, 25000.0, 2.0, 1.5), one * 1.5, 0.0001)
+	assert_almost_eq(Map3DUnits.scale_for(fov, 1080.0, 25000.0, 2.0, 1.0), one, 0.0001)
 
 
 func test_a_marching_piece_faces_its_heading() -> void:
@@ -296,13 +296,13 @@ func test_a_footprint_turns_and_scales_with_the_piece() -> void:
 func test_the_march_plays_at_the_grounds_pace() -> void:
 	LookTables.numbers["map3d_unit_anim_min"] = 0.5
 	LookTables.numbers["map3d_unit_anim_max"] = 3.0
-	assert_almost_eq(Map3DUnitRig.march_rate(repo, 20.0, 40.0, 2.0, 1.0), 1.0, 0.0001)
+	assert_almost_eq(Map3DUnitRig.march_rate(20.0, 40.0, 2.0, 1.0), 1.0, 0.0001)
 	# twice as fast on the ground: 2.0
-	assert_almost_eq(Map3DUnitRig.march_rate(repo, 40.0, 40.0, 2.0, 1.0), 2.0, 0.0001)
+	assert_almost_eq(Map3DUnitRig.march_rate(40.0, 40.0, 2.0, 1.0), 2.0, 0.0001)
 	# 200 m/s would be 10x: held at the ceiling; a crawl held at the floor
-	assert_eq(Map3DUnitRig.march_rate(repo, 200.0, 40.0, 2.0, 1.0), 3.0)
-	assert_eq(Map3DUnitRig.march_rate(repo, 1.0, 40.0, 2.0, 1.0), 0.5)
-	assert_eq(Map3DUnitRig.march_rate(repo, 20.0, 40.0, 2.0, 0.0), 1.0, "no stride: as authored")
+	assert_eq(Map3DUnitRig.march_rate(200.0, 40.0, 2.0, 1.0), 3.0)
+	assert_eq(Map3DUnitRig.march_rate(1.0, 40.0, 2.0, 1.0), 0.5)
+	assert_eq(Map3DUnitRig.march_rate(20.0, 40.0, 2.0, 0.0), 1.0, "no stride: as authored")
 
 
 func test_the_gait_rate_follows_the_ground_within_its_bounds() -> void:
@@ -347,7 +347,7 @@ func test_a_marching_piece_plays_the_true_rate_on_every_figure() -> void:
 	piece.build.clip_s = 2.0
 	piece.build.stride_m = 4.0
 	var day := Map3DDayMarch.new(Vector2.ZERO, Vector2(800.0, 0.0))
-	Map3DUnitRig.keep_pace(repo, piece, day, 0.1, 1, "R1")
+	Map3DUnitRig.keep_pace(piece, day, 0.1, 1, "R1")
 	for a: AnimationPlayer in anims:
 		assert_almost_eq(a.speed_scale, 5.0, 0.0001)
 	node.free()
@@ -364,11 +364,11 @@ func test_the_infantry_keeps_exact_pace() -> void:
 func test_the_chip_hangs_at_the_head() -> void:
 	var node := (load("res://assets/3D/units/infantry/infantry.glb") as PackedScene).instantiate() as Node3D
 	var box := Map3DUnits.model_size(node).y
-	var head := Map3DUnitRig.head_m(repo, node, box)
+	var head := Map3DUnitRig.head_m(node, box)
 	assert_between(head, 1.5, 2.0, "a man's head with its helmet, not a spear tip")
 	assert_lte(head, box)
 	var bare := Node3D.new()
-	assert_eq(Map3DUnitRig.head_m(repo, bare, 3.0), 3.0, "no head bone: the box's top")
+	assert_eq(Map3DUnitRig.head_m(bare, 3.0), 3.0, "no head bone: the box's top")
 	bare.free()
 	node.free()
 

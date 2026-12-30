@@ -13,6 +13,8 @@ extends Node3D
 ## bounds (the engine sorts columns and skips those off screen), its puffs in the order they rose,
 ## read the other way when the camera stands before it, so the far ones are drawn first.
 ##
+## Horse on their battle's ride raise it too (`_ride`), each rider his own: what else moves in a battle has its bursts.
+##
 ## A piece is one world size at every zoom (Map3DUnits.height_m), so every size here is a share
 ## of it. Presentation only: nothing is saved or read by the kernel. Never the session.
 
@@ -47,6 +49,19 @@ const STRIDE := 16
 @export var cloud_across := 0.8
 @export var cloud_most := 2
 
+@export_group("Ride")
+## The puffs behind each horse that gallops on its battle's ride: one every this much of its way (piece heights), its
+## size, how far it strays aside, how long it hangs and how thick it is, to a march's.
+@export var ride_step := 0.32
+@export var ride_size := 0.55
+@export var ride_spread := 0.35
+@export var ride_tail := 6.0
+@export var ride_share := 0.36
+## And the earth its hoofs throw up, close behind it: how far back it rises, its size and how long it hangs.
+@export var hoof_back := 0.35
+@export var hoof_size := 0.34
+@export var hoof_tail := 1.3
+
 @export_group("")
 ## A puff's size varies by this share either way.
 @export var size_jitter := 0.3
@@ -77,6 +92,7 @@ class Column:
 	var walks := false  ## it walked this frame
 	var raised := 0  ## rows so far
 	var dirty := false  ## a row its buffer lacks
+	var riders := PackedVector2Array()  ## where each of its riders was, xz, on their ride
 	var rows: Array[Row] = []  ## oldest first
 
 
@@ -85,6 +101,8 @@ class Row:
 	var run := 0.0  ## the column's, when it rose
 	var at := Vector3.ZERO
 	var h := 0.0  ## the piece's height
+	var tail := 0.0  ## how long its puffs hang, metres of the run
+	var box := AABB()  ## where they rose
 	var cloud := PackedFloat32Array()  ## puffs, STRIDE floats each
 	var feet := PackedFloat32Array()
 
@@ -146,11 +164,15 @@ func step() -> void:
 	var days := maxf(now - _last_now, 0.0)
 	_last_now = maxf(now, _last_now)
 	var ref_m := Map3DGeometry.distance_for_bar(ctx.repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), cam.view_size.y)
-	var h := Map3DUnits.height_m(ctx.repo, LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m) * LookTables.number("map3d_piece_size")
+	var h := Map3DUnits.height_m(LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m) * LookTables.number("map3d_piece_size")
 	if game.clock_speed() > 0:
 		var shown := _units.shown_positions()
 		for code: String in shown:
-			_walk(code, shown[code], h)
+			var piece := _units.built_piece(code)
+			if piece != null and piece.in_battle() and piece.battle.ride != null:
+				_ride(code, piece, h)
+			else:
+				_walk(code, shown[code], h)
 		for code: String in _cols.keys():
 			_settle(code, days, h)
 	_light(h)
@@ -180,6 +202,53 @@ func _walk(code: String, xz: Vector2, h: float) -> void:
 		_raise(code, col, piece, rose, xz - ahead * (run + d - rose), ahead, h)
 	col.rose = rose
 	col.run = run + d
+
+
+## A frame of horse on their battle's ride: a puff behind each rider every ride_step x `h` of the way of him who
+## rides farthest.
+func _ride(code: String, piece: Map3DPiece, h: float) -> void:
+	var col: Column = _cols.get(code)
+	if col == null:
+		col = Column.new()
+		_cols[code] = col
+	var now := PackedVector2Array()
+	var d := 0.0
+	for rider in piece.battle.ride.riders:
+		now.append(rider.man.figure.at.xz)
+	var was := col.riders if col.riders.size() == now.size() else now
+	for i in now.size():
+		d = maxf(d, was[i].distance_to(now[i]))
+	col.riders = now
+	col.last = _units.shown_positions()[code]
+	col.walks = d >= 0.01 and d <= h * 4.0
+	if not col.walks:
+		return
+	col.run += d
+	if col.run - col.rose < h * ride_step:
+		return
+	col.rose = col.run
+	var row := Row.new()
+	row.run = col.run
+	row.h = h
+	row.tail = ride_tail * h
+	for i in now.size():
+		var at := now[i]
+		var dust := ground.at(at)
+		dust.x *= arm_share.get(piece.build.footprint, foot_share)
+		if was[i].distance_to(at) < d * 0.3 or dust.x <= 0.0:
+			continue
+		var sd := seed_of(code, col.raised * 64 + i)
+		var aside := (at - was[i]).normalized().orthogonal() * (fposmod(sd * 7.0, 1.0) - 0.5) * ride_spread * h
+		var from := Vector3(at.x + aside.x, ctx.height_at(at), at.y + aside.y)
+		row.box = AABB(from, Vector3.ZERO) if row.cloud.is_empty() else row.box.expand(from)
+		row.at = from
+		_puff(row.cloud, from, ride_size * h, row.tail * (0.6 + 0.4 * sd), col.run, sd, Vector2(dust.x * ride_share, dust.y), true)
+		var hoof := at - (at - was[i]).normalized() * hoof_back * h
+		_puff(row.feet, Vector3(hoof.x, from.y, hoof.y), hoof_size * h, hoof_tail * h, col.run, fposmod(sd * 5.0, 1.0), dust, false)
+	col.raised += 1
+	if not row.cloud.is_empty():
+		col.rows.append(row)
+		col.dirty = true
 
 
 ## One row of puffs, risen when the column's run was `run` and its middle at `xz`.
@@ -220,6 +289,8 @@ func _raise(code: String, col: Column, piece: Map3DPiece, run: float, xz: Vector
 	row.run = run
 	row.at = Vector3(xz.x, ctx.height_at(xz), xz.y)
 	row.h = h
+	row.tail = tail_share * h
+	row.box = AABB(row.at, Vector3.ZERO)
 	row.cloud = cloud
 	row.feet = feet
 	col.rows.append(row)
@@ -246,7 +317,7 @@ func _settle(code: String, days: float, h: float) -> void:
 	if not col.walks:
 		col.run = col.run + days * tail_share * h / maxf(settle_days, 0.01)
 	var rows := col.rows
-	while not rows.is_empty() and col.run - rows[0].run >= tail_share * rows[0].h:
+	while not rows.is_empty() and col.run - rows[0].run >= rows[0].tail:
 		rows.pop_front()
 	var node := col.node
 	if rows.is_empty():
@@ -283,7 +354,7 @@ func _write(col: Column, h: float) -> MultiMeshInstance3D:
 	var box := AABB(last, Vector3.ZERO)
 	for i in rows.size():
 		var row := rows[i if oldest_first else rows.size() - 1 - i]
-		box = box.expand(row.at)
+		box = box.merge(row.box)
 		buffer.append_array(row.cloud)
 		if _feet_hang(col, row):
 			buffer.append_array(row.feet)

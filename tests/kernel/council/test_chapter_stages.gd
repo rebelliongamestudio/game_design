@@ -68,7 +68,7 @@ func test_the_brothers_stage_is_the_one_the_king_was_told_of() -> void:
 	FactionSystem.found(data, s, BROTHER, "grumbling", 60, [])
 	ChapterArcs.settle_month(data, s)
 	assert_false(s.arcs.has(BROTHER), "nobody has told him")
-	var f := s.factions[BROTHER]
+	var f := Faction.edit_of(s, BROTHER)
 	f.told = "grumbling"
 	ChapterArcs.settle_month(data, s)
 	assert_eq(__moves(BROTHER), [{"tick": 13, "stage": "grumbling", "reason": Msg.make("data.arc_stage.half_brother.1.reason")}])
@@ -95,7 +95,7 @@ func test_a_conspiracy_nobody_found_is_not_in_the_record() -> void:
 		var one := s.copy()
 		one.tick = 20
 		FactionSystem.found(data, one, BROTHER, "obstruction", 75, ["char_lady_corina", "?char_queen"])
-		var f := one.factions[BROTHER]
+		var f := Faction.edit_of(one, BROTHER)
 		f.told = "obstruction"
 		ChapterArcs.settle_month(data, one)
 		if stage == "conspiracy":
@@ -114,7 +114,7 @@ func test_a_conspiracy_nobody_found_is_not_in_the_record() -> void:
 func test_a_conspiracy_found_out_is_the_stage_from_that_answer_on() -> void:
 	s.tick = 26
 	FactionSystem.found(data, s, BROTHER, "conspiracy", 75, ["char_lady_corina", "char_lord_edgar"])
-	var f := s.factions[BROTHER]
+	var f := Faction.edit_of(s, BROTHER)
 	f.told = "obstruction"
 	f.heard["conspiracy"] = 26
 	ChapterArcs.settle_month(data, s)
@@ -133,7 +133,7 @@ func test_a_conspiracy_found_out_is_the_stage_from_that_answer_on() -> void:
 func test_a_stage_that_came_before_the_answer_keeps_its_own_reason() -> void:
 	s.tick = 27
 	FactionSystem.found(data, s, BROTHER, "petition", 75, [])
-	s.factions[BROTHER].told = "petition"
+	Faction.edit_of(s, BROTHER).told = "petition"
 	__answer("c0_33", "home")
 	assert_eq(__moves(BROTHER), [{"tick": 27, "stage": "petition", "reason": Msg.make("data.arc_stage.half_brother.2.reason")},
 		{"tick": 27, "event_id": "c0_33", "choice_id": "home"}])
@@ -143,7 +143,7 @@ func test_a_stage_that_came_before_the_answer_keeps_its_own_reason() -> void:
 func test_an_answer_that_ends_a_story_closes_it_at_once() -> void:
 	s.tick = 26
 	FactionSystem.found(data, s, BROTHER, "conspiracy", 75, ["char_lady_corina"])
-	s.factions[BROTHER].heard["conspiracy"] = 26
+	Faction.edit_of(s, BROTHER).heard["conspiracy"] = 26
 	__answer("c0_32", "arrest")
 	assert_eq(ChapterArcs.outcome_of(s, BROTHER), "crushed")
 	assert_eq(s.arcs[BROTHER].tick, 26)
@@ -168,9 +168,9 @@ func test_the_record_is_saved_as_it_stands() -> void:
 	__answer("c0_07", "lend")
 	s.tick = 13
 	FactionSystem.found(data, s, BROTHER, "petition", 60, [])
-	s.factions[BROTHER].told = "petition"
+	Faction.edit_of(s, BROTHER).told = "petition"
 	ChapterArcs.settle_month(data, s)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_table(back.arcs), StateRecord.save_table(s.arcs))
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
 	assert_eq(back.arcs[CROWD].moves[0].choice_id, "lend")

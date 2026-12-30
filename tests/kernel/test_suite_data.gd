@@ -135,7 +135,13 @@ func _alone(data: DataRepository, owner: StringName) -> DataRepository:
 func _contents(data: DataRepository, owner: StringName) -> int:
 	SuiteData.work_out(data, owner)
 	return hash(data.derived_cache.bucket(owner).values().map(func(value: Variant) -> Variant:
-		return [value.nodes, value.edges] if value is RoadGraph else value))
+		return [value.nodes, value.edges] if value is RoadGraph else __of_land(value) if value is LandMap else value))
+
+
+func __of_land(map: LandMap) -> Array:
+	var places: Array = map.begins.realms + map.begins.provinces + map.begins.towns + map.begins.manors
+	return [map.homes, map.own_manors, map.rank, map.seats, map.wild, map.begins.provinces.map(func(p: Province) -> Array: return p.manors),
+		map.begins.towns.map(func(t: Town) -> Array: return t.near), places.map(func(p: Place) -> int: return p.fingerprint())]
 
 
 ## Takes one row out of `table`.

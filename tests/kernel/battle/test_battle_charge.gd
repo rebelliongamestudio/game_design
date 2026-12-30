@@ -138,7 +138,7 @@ func test_a_unit_keeps_its_cell_through_a_charge() -> void:
 
 func test_law_bars_the_charge_but_keeps_the_ordinary_attack() -> void:
 	var f := _field(["cavalry"], ["infantry"])
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"tactics": {"policy": "restrained"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"tactics": {"policy": "restrained"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	assert_eq(BattleRounds.unit_action(f.repo, f.state, f.battle, f.att[0]).kind, "attack")
 	assert_false(_charging(f, f.att[0]))
 	assert_eq(Drawn.context(f, f.def[0]).kind, "melee")
@@ -240,7 +240,7 @@ func test_a_failed_round_keeps_its_impact_through_json() -> void:
 	var f := _field(["cavalry"], ["infantry"])
 	Drawn.fixed_losses(f.repo, 100)
 	var spoilt := Drawn.spoil(f.state, f.def[0])
-	assert_eq(BattleDay.step(f.repo, f.state, Drawn.ID).status, "error")
+	assert_eq(BattleSystem.step_battle(f.repo, f.state, Drawn.ID).status, "error")
 	assert_eq(f.battle.pending_round.contexts.def.kind, "shock")
 	assert_eq(f.battle.pending_round.charged, [f.att[0]])
 	assert_eq(int(f.battle.pending_round.tier.unit_loss_permille[f.def[0]]), 125)
@@ -248,12 +248,12 @@ func test_a_failed_round_keeps_its_impact_through_json() -> void:
 	var frozen := SaveLoad.state_hash(f.state)
 	BattleDay.prepare_day(f.repo, f.state)
 	assert_eq(SaveLoad.state_hash(f.state), frozen)
-	assert_eq(BattleDay.step(f.repo, f.state, Drawn.ID).status, "error")
+	assert_eq(BattleSystem.step_battle(f.repo, f.state, Drawn.ID).status, "error")
 	assert_eq(SaveLoad.state_hash(f.state), frozen)
 	var restored := Drawn.roundtrip(f.state)
 	for state: GameState in [f.state, restored]:
 		Drawn.mend(state, spoilt)
-		assert_eq(BattleDay.step(f.repo, state, Drawn.ID).status, "complete")
+		assert_eq(BattleSystem.step_battle(f.repo, state, Drawn.ID).status, "complete")
 	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(restored))
 	assert_eq(Personnel.count(f.state, f.def[0], "dead"), 6)
 	assert_eq(int(f.state.regiments[f.att[0]].tie.charge.ready_day), f.state.absolute_day() + 2)

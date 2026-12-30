@@ -26,7 +26,7 @@ func test_the_order_begins_the_building_at_its_own_price() -> void:
 	var before := state.metrics.duplicate()
 	assert_true(actions.execute(RealmOrders.granary(data, state).request, state).ok)
 	assert_true(ManorBuildings.is_building(state, site, GRANARY))
-	assert_eq(state.manor_works[-1].days, data.manor_buildings[GRANARY].build_days)
+	assert_eq(state.land.works_under_way()[-1].days, data.manor_buildings[GRANARY].build_days)
 	assert_eq(state.metrics["lord_civil"], before["lord_civil"] - data.manor_buildings[GRANARY].civil_cost)
 	assert_eq(state.metrics["grain"], before["grain"], "no goods at once")
 
@@ -44,7 +44,7 @@ func test_it_stands_when_its_days_are_up() -> void:
 ## A typed order may leave the manor to the kernel, and may name the province.
 func test_an_order_that_names_no_manor_takes_the_best() -> void:
 	var site := ManorBuildings.first_site(data, state, GRANARY)
-	var province := MapManors.province_of(data, site, state)
+	var province := state.land.province_of(site)
 	for params: Dictionary in [{"building": GRANARY}, {"building": GRANARY, "province": data.provinces[province].label}]:
 		var live := state.copy()
 		var request := ActionRequest.make("MANOR_BUILD", params)

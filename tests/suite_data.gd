@@ -24,7 +24,7 @@ static var _pristine: DataRepository
 ## its own first (`own`); `shared_rows_written` finds one that did not.
 const SHARED_ROWS: Array[StringName] = [&"deals", &"manors", &"production", &"roles", &"burgs", &"market_goods",
 	&"templates", &"commissions", &"chapter_event_choices", &"chapter_events", &"events", &"events_by_id",
-	&"event_choices", &"book_entries"]
+	&"event_choices"]
 static var _shared_hash := {}   # table -> the hash of its pristine rows' values, as read
 ## Each entry is one campaign state (~12 MB): 12 hold ~150 MB.
 const CAMPAIGN_CACHE_SIZE := 12
@@ -48,6 +48,7 @@ static var _fields: Dictionary[Script, Array] = {}
 ## what the kernel reads.
 const SOURCES: Dictionary[StringName, Array] = {
 	&"map_economy": [&"burgs", &"production", &"vertices", &"cells"],
+	&"land_map": [&"balance", &"kingdoms", &"provinces", &"burgs", &"manors", &"cells", &"vertices"],
 	&"road_graph": [&"balance", &"routes", &"rivers", &"road_speed", &"army_height_supply", &"cells", &"vertices"],
 }
 ## So many contents of a bucket's sources are kept, the least recently used going first.
@@ -138,6 +139,61 @@ static func _fill_derived(data: DataRepository, owner: StringName, kept: Diction
 	known[key] = whole
 
 
+## A state with nothing in it but the map's land, for a test that needs no campaign. The land answers only once the
+## map is laid under it (Land.lay), which `GameState.new()` and `GameState.from_dict` alone do not do: neither knows the map.
+static func blank(data: DataRepository) -> GameState:
+	var out := GameState.new()
+	out.land.lay(LandMap.of(data))
+	return out
+
+
+## Lays the land under `state` anew, for a test that has changed the map's tables since.
+static func lay_anew(data: DataRepository, state: GameState) -> void:
+	data.derived_cache.drop(&"land_map")
+	state.land.lay(LandMap.of(data))
+
+
+## Has the buildings `codes` stand on the manor `cell`, and no other.
+static func stand(state: GameState, cell: int, codes: Array) -> void:
+	for code: String in state.land.manor(cell).buildings.duplicate():
+		state.land.pull_down(cell, code)
+	for code: String in codes:
+		state.land.raise_building(cell, code)
+
+
+## Has the buildings `codes` of the manor `cell` stand idle; the other manors' stay as they are.
+static func stand_idle(state: GameState, cell: int, codes: Array) -> void:
+	var idle: Dictionary[int, Array] = {cell: codes}
+	for other in state.land.cells_where(func(here: Manor) -> bool: return not here.idle.is_empty()):
+		if other != cell:
+			idle[other] = state.land.manor(other).idle.duplicate()
+	state.land.set_idle(idle)
+
+
+## `state` saved and loaded again, through JSON as a save file goes, on the same map.
+static func reloaded(state: GameState) -> GameState:
+	var out := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	if state.land.is_laid():
+		out.land.lay(state.land.map)
+	return out
+
+
+## The save file at `path`, loaded on the map of `data`; null when it cannot be (SaveLoad.last_error).
+static func load_file(data: DataRepository, path: String) -> GameState:
+	var out := SaveLoad.load_game(path)
+	if out != null:
+		out.land.lay(LandMap.of(data))
+	return out
+
+
+## The save `saved` (GameState.to_dict, as a test has changed it) loaded on the map of `data`.
+static func load_save(data: DataRepository, saved: Dictionary) -> GameState:
+	var out := GameState.from_dict(saved)
+	if out != null:
+		out.land.lay(LandMap.of(data))
+	return out
+
+
 static func sources_hash(data: DataRepository, owner: StringName) -> int:
 	var h := 0
 	for table: StringName in SOURCES[owner]:
@@ -151,6 +207,8 @@ static func work_out(data: DataRepository, owner: StringName) -> void:
 		&"map_economy":
 			MapEconomy.manors(data)   # the land's grid and the towns' cells on the way
 			MapEconomy.province_output(data)
+		&"land_map":
+			LandMap.of(data)
 		&"road_graph":
 			RoadGraph.courier_of_pack(data)
 

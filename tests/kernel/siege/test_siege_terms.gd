@@ -161,7 +161,7 @@ func test_the_town_taken_the_besiegers_camp_is_gone_and_leaves_nothing() -> void
 	siege.day()
 	assert_eq(_told("taken").size(), 1, "premise")
 	assert_eq(CampSystem.standing(state.regiments[siege.near]), 0)
-	assert_eq(state.abandoned_camps.size(), 0)
+	assert_eq(state.march.abandoned_camps.size(), 0)
 
 
 func test_captives_are_the_besiegers() -> void:
@@ -207,7 +207,7 @@ func test_in_a_truce_nobody_fights_and_the_day_comes() -> void:
 	assert_true(siege.record().has_agreed())
 	assert_eq(Msg.key_of(siege.give(ActionRequest.make("SIEGE_ASSAULT", {"town": town}))), "order.refused.siege_agreed")
 	assert_eq(Msg.key_of(siege.give(_request({"gold": 10}))), "order.refused.siege_agreed")
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var saved := SuiteData.reloaded(state)
 	assert_eq(JSON.stringify(saved.to_dict()), JSON.stringify(state.to_dict()), "the agreement is saved")
 	var walls := siege.record().integrity
 	for _i in days - 1:
@@ -255,12 +255,11 @@ func _king_besieged() -> void:
 	for code: String in HostMind.regiments_of(state, main):
 		Play.place(repo, state, code, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	var mind: HostMind = state.ai_hosts[main]
-	mind.mode = "SIEGE"
+	HostIntent.turn(repo, state, main, "SIEGE", "test")
 	mind.target_kind = "town"
 	mind.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, state)
 	state.sieges.clear()
-	mind.siege_id = ""
 	SiegeOpening.ensure_for(repo, state, main)
 	_break_the_wall()
 	Play.storm_rest(repo, 0)
@@ -307,7 +306,7 @@ func test_a_hosts_terms_are_put_to_the_player_before_its_storm() -> void:
 		if choice == SiegeTerms.ACCEPT:
 			assert_eq(_of(events, "siege_fallen").size(), 1)
 			assert_eq(_of(events, "siege_fallen")[0]["terms"], "armed")
-			assert_true(_of(SiegeSystem.news(events), "siege_terms_agreed").is_empty(), "the fall tells it")
+			assert_true(_of(LettersOfTheDay.told_in(repo, events, LettersOfTheDay.Teller.BATTLE), "siege_terms_agreed").is_empty(), "the fall tells it")
 		else:
 			assert_true(_of(events, "siege_fallen").is_empty())
 			assert_true(state.sieges[_id()].assault_due, "it storms")
@@ -324,7 +323,7 @@ func test_the_day_waits_for_the_players_answer() -> void:
 		engine.resolve_decision(state, String(day.decision["token"]), Play.unattended_choice(repo, state, day.decision))
 		day = engine.resolve_day(state)
 	assert_eq(day.status, Progress.BLOCKED)
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var saved := SuiteData.reloaded(state)
 	assert_true(saved.day_resolution.refusal().is_empty(), "a save made while it waits is read")
 	var decision: Dictionary = saved.day_resolution.pending_decision
 	assert_eq(decision["kind"], SiegeTerms.KIND)
@@ -406,6 +405,6 @@ func test_while_help_still_fights_the_gates_stay_shut() -> void:
 	var help: String = Play.land_regiments(repo, 200)[0]
 	Play.place(repo, state, help, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	var foe: String = HostMind.regiments_of(state, main)[0]
-	state.battles.append(Battle.from_dict({"id": 990, "att": [help], "def": [foe], "town": "", "place_x_m": 0, "place_y_m": 0}))
+	state.battles.append(Battle.from_dict({"id": 990, "att": {"units": [help]}, "def": {"units": [foe]}, "town": "", "place_x_m": 0, "place_y_m": 0}))
 	assert_false(SiegeTerms.day(repo, state, _id(), "siege_", main, []))
 	assert_true(state.sieges[_id()].has_agreed(), "it is neither off nor due")

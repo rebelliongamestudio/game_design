@@ -18,12 +18,11 @@ static func settle_month(repo: DataRepository, state: GameState) -> void:
 		if not FactionSystem.stands(state, faction):
 			RevoltHostage.release(repo, state, faction)
 			continue
-		var f := state.factions[faction]
 		var leader := FactionSystem.leader_of(repo, state, faction)
 		if not FactionSystem.may_stand(state, leader):
 			FactionSystem.end(repo, state, faction, Msg.make("faction.reason.leaderless"))
 			continue
-		__move_members(repo, state, f, leader)
+		__move_members(repo, state, faction, leader)
 		if not Revolt.keeps_stage(state, faction):
 			__draw_in(repo, state, faction, leader)
 			__settle_stage(repo, state, faction)
@@ -45,7 +44,8 @@ static func __in_order(repo: DataRepository, state: GameState) -> Array[String]:
 
 ## Each member's commitment one step toward his resolve; one whose commitment is
 ## spent, or who is dead or gone, leaves.
-static func __move_members(repo: DataRepository, state: GameState, f: Faction, leader: String) -> void:
+static func __move_members(repo: DataRepository, state: GameState, faction: String, leader: String) -> void:
+	var f := Faction.edit_of(state, faction)
 	var step := int(repo.bal("faction_commit_step"))
 	for who: String in f.member_ids():
 		var member := f.members[who]
@@ -72,7 +72,7 @@ static func __draw_in(repo: DataRepository, state: GameState, faction: String, l
 			most = resolve
 			best = who
 	if best != "":
-		FactionSystem.enter(state, f, best, int(repo.bal("faction_join_commitment")), false, Msg.make("faction.reason.drawn_in"))
+		FactionSystem.enter(state, Faction.edit_of(state, faction), best, int(repo.bal("faction_join_commitment")), false, Msg.make("faction.reason.drawn_in"))
 
 
 static func __may_be_drawn_in(repo: DataRepository, state: GameState, faction: String, leader: String, who: String) -> bool:
@@ -113,7 +113,7 @@ static func power_of(repo: DataRepository, state: GameState, faction: String) ->
 
 ## The same without the members the king does not see: the strength he can know of.
 static func known_power(repo: DataRepository, state: GameState, faction: String) -> int:
-	var seen := state.factions[faction].clone()
+	var seen := state.factions[faction].clone() as Faction
 	for who: String in seen.member_ids():
 		if seen.members[who].hidden:
 			seen.members.erase(who)
@@ -194,7 +194,7 @@ static func depose(repo: DataRepository, state: GameState, faction: String, reas
 	if not FactionSystem.stands(state, faction) or not Revolts.stands(state, faction, Revolt.LOST, 0):
 		return false
 	__set_stage(repo, state, faction, FactionStage.DEPOSITION, reason)
-	state.factions[faction].told = FactionStage.DEPOSITION
+	Faction.edit_of(state, faction).told = FactionStage.DEPOSITION
 	return true
 
 
@@ -216,14 +216,14 @@ static func bring_defeat(repo: DataRepository, state: GameState) -> String:
 		if beat.faction_id != revolt.faction or beat.stage != "" or f.heard.has(beat.key()) or not beat.in_season(state.tick):
 			continue
 		for effect in EventEffects.apply("branch:" + beat.branch, state, repo):
-			f.heard[beat.key()] = state.tick
+			Faction.edit_of(state, revolt.faction).heard[beat.key()] = state.tick
 			return (effect as Effect.Deed).about
 	return ""
 
 
 static func __set_stage(repo: DataRepository, state: GameState, faction: String, stage: String, reason: Variant) -> void:
-	var f := state.factions[faction]
-	FactionSystem.log_line(state, f, "stage", "", repo.faction_stages[stage].rank - repo.faction_stages[f.stage].rank, reason)
+	var f := Faction.edit_of(state, faction)
+	FactionSystem.log_line(state, f, Faction.Line.STAGE, "", repo.faction_stages[stage].rank - repo.faction_stages[f.stage].rank, reason)
 	f.stage = stage
 	f.stage_tick = state.tick
 
@@ -252,7 +252,8 @@ static func __settle_stage(repo: DataRepository, state: GameState, faction: Stri
 		if not __has_risen(state, faction):
 			Revolts.open(repo, state, faction)
 		return
-	FactionSystem.log_line(state, f, "stage", "", to.rank - at.rank,
+	f = Faction.edit_of(state, faction)
+	FactionSystem.log_line(state, f, Faction.Line.STAGE, "", to.rank - at.rank,
 		Msg.make("faction.reason.stronger" if to == next else "faction.reason.weaker"))
 	f.stage = to.stage_code
 	f.stage_tick = state.tick
@@ -274,11 +275,11 @@ static func __months_past(repo: DataRepository, f: Faction, stage: String, tick:
 	if rank < least:
 		return -1
 	var since := f.stage_tick
-	for i in range(f.history.size() - 1, -1, -1):
-		since = mini(since, int(f.history[i]["tick"]))
-		if String(f.history[i]["kind"]) != "stage":
+	for i in range(f.log.size() - 1, -1, -1):
+		since = mini(since, f.log[i].tick)
+		if f.log[i].kind != Faction.Line.STAGE:
 			continue
-		rank -= int(f.history[i]["delta"])
+		rank -= f.log[i].delta
 		if rank < least:
 			break
 	return tick - since
@@ -294,9 +295,9 @@ static func stage_before(repo: DataRepository, state: GameState, faction: String
 	var f: Faction = state.factions.get(faction)
 	if f == null:
 		return ""
-	for i in range(f.history.size() - 1, -1, -1):
-		if String(f.history[i]["kind"]) == "stage":
-			var rank := repo.faction_stages[f.stage].rank - int(f.history[i]["delta"])
+	for i in range(f.log.size() - 1, -1, -1):
+		if f.log[i].kind == Faction.Line.STAGE:
+			var rank := repo.faction_stages[f.stage].rank - f.log[i].delta
 			for stage: String in repo.faction_stages:
 				if repo.faction_stages[stage].rank == rank:
 					return stage
@@ -312,7 +313,7 @@ static func __tell(repo: DataRepository, state: GameState, faction: String, news
 			or (not repo.faction_stages[f.stage].seen_by_all and not state.council.has("spymaster")) \
 			or __hidden(repo, state, faction, f.stage):
 		return
-	f.told = f.stage
+	Faction.edit_of(state, faction).told = f.stage
 	var letter := RealmLetters.faction_stage(repo, state, faction)
 	if RevoltReport.is_open(state, faction):
 		letter.facts.append_array(RevoltReport.facts(repo, state))
@@ -340,7 +341,7 @@ static func __bring(repo: DataRepository, state: GameState, faction: String) -> 
 			continue
 		if EventEffects.apply("branch:" + beat.branch, state, repo).is_empty() and (beat.secret or beat.stage == ""):
 			continue
-		f.heard[beat.key()] = state.tick
+		Faction.edit_of(state, faction).heard[beat.key()] = state.tick
 		return
 
 
@@ -366,9 +367,9 @@ static func __unheard(repo: DataRepository, state: GameState, faction: String, s
 static func find_out(repo: DataRepository, state: GameState, faction: String, who: String, reason: Variant) -> void:
 	if not FactionSystem.stands(state, faction) or not state.factions[faction].members.has(who):
 		return
-	var f := state.factions[faction]
+	var f := Faction.edit_of(state, faction)
 	f.members[who].hidden = false
-	FactionSystem.log_line(state, f, "found", who, 0, reason)
+	FactionSystem.log_line(state, f, Faction.Line.FOUND, who, 0, reason)
 	if f.told == "":
 		__tell(repo, state, faction)
 
@@ -376,23 +377,22 @@ static func find_out(repo: DataRepository, state: GameState, faction: String, wh
 ## The lines of the faction's log that the king knows of, oldest first: not one about a
 ## member he did not see, unless he sees him now, nor one to or from a stage whose secret
 ## nobody has found out.
-static func known_log(repo: DataRepository, state: GameState, faction: String) -> Array:
+static func known_log(repo: DataRepository, state: GameState, faction: String) -> Array[Faction.Line]:
 	var f := state.factions[faction]
-	var out: Array = []
+	var out: Array[Faction.Line] = []
 	var at := repo.faction_stages[f.stage].rank   # the stage after the line read, from the last one back
 	var secret: Array = repo.faction_stages.keys().filter(func(stage: String) -> bool:
 		return __hidden(repo, state, faction, stage)).map(func(stage: String) -> int:
 			return repo.faction_stages[stage].rank)
-	for i in range(f.history.size() - 1, -1, -1):
-		var line: Dictionary = f.history[i]
-		var who := String(line["who"])
-		if String(line["kind"]) == "stage":
-			var before := at - int(line["delta"])
+	for i in range(f.log.size() - 1, -1, -1):
+		var line := f.log[i]
+		if line.kind == Faction.Line.STAGE:
+			var before := at - line.delta
 			var kept := at in secret or before in secret
 			at = before
 			if kept:
 				continue
-		elif line.get("hidden", false) and not (f.members.has(who) and not f.members[who].hidden):
+		elif line.hidden and not (f.members.has(line.who) and not f.members[line.who].hidden):
 			continue
 		out.push_front(line)
 	return out

@@ -328,7 +328,7 @@ func _crown_besieged() -> Dictionary:
 	Play.place(repo, s, first, at + Vector2i(3000, 0), ArmySystem.ORDER_STANDBY)
 	Regiment.edit_of(s, first).supplies = 100000
 	Regiment.edit_of(s, first).morale = 100
-	s.ai_hosts[host].mode = "ADVANCE"
+	HostIntent.turn(repo, s, host, "ADVANCE", "test")
 	s.ai_hosts[host].target_kind = "town"
 	s.ai_hosts[host].target_id = town
 	EnemyAi.step_day(repo, s)
@@ -397,7 +397,7 @@ func test_a_record_round_trips_its_blockade() -> void:
 	var s: GameState = f["s"]
 	repo.balance["siege_blockade_men_per_entry"] = ArmySystem.fit_count(repo, s, f["unit"])
 	SiegeBlockade.day(repo, s, f["id"])
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	var rec: Siege = back.sieges[f["id"]]
 	assert_eq(rec.open_share(), 667)
 	assert_eq(rec.stores, s.sieges[f["id"]].stores)
@@ -460,8 +460,8 @@ func test_a_siege_with_a_supply_line_keeps_its_food() -> void:
 	var from := String(SupplyLines.rear_order(repo, s, unit, towns)[0])
 	assert_eq(towns[from], Msg.ok())
 	TownStores.add(s, from, "crown", 100000)
-	s.supply_lines[unit] = SupplyLines.new_record(from, 1000, 1)
-	SupplyLine.edit_of(s, unit).state = SupplyLines.FLOWING
+	s.march.set_line(unit, SupplyLines.new_record(from, 1000, 1))
+	s.march.line_to_write(unit).state = SupplyLines.FLOWING
 	var reg := Units.row(repo, unit, s)
 	@warning_ignore("integer_division")
 	Regiment.edit_of(s, unit).supplies = ArmyStores.supply_use(repo, reg, s) / 2

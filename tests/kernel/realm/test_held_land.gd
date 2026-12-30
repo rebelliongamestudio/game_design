@@ -18,7 +18,7 @@ func before_each() -> void:
 
 ## `town` in the hands of `occupier` for `days` days, taken by hand: its manors his house's.
 func __taken(s: GameState, town: String, occupier: String, days := 0) -> void:
-	var house := MapManors.crown(s) if occupier == ours else Province.house_name_of(repo, repo.capital_of(raider).province_code)
+	var house := MapManors.crown(s) if occupier == ours else MapProvince.house_name_of(repo, repo.capital_of(raider).province_code)
 	var from := MapOwnership.town_holder(repo, s, town)
 	var cells := {}
 	for cell: int in SiegeSystem.taken_cells(repo, s, town):
@@ -32,7 +32,7 @@ func __town_of(s: GameState, realm: String) -> String:
 	var codes := repo.burgs.keys()
 	codes.sort()
 	for code: String in codes:
-		if MapOwnership.owner_of(repo, s, repo.province_of_burg(code)) != realm or code == repo.capital_of(realm).code:
+		if s.land.realm_of(repo.province_of_burg(code)) != realm or code == repo.capital_of(realm).code:
 			continue
 		var month := __all_of(s, code)
 		if month.tax > 9 and month.civil > 9 and month.strategic > 9:
@@ -184,6 +184,6 @@ func test_the_letter_of_the_fall_says_what_the_land_pays() -> void:
 		{"kind": "siege_fallen", "town": lost, "host": "main", "days": 4, "day": day, "garrison_out": 1},
 		{"kind": "defeat_town_lost", "town": lost, "host": "main", "day": day, "gold": 8, "morale": 8}]))
 	assert_eq(Msg.key_of(letter.fact("held@" + lost).text), "letter.held.theirs")
-	SiegeLetters.route(repo, s, WarNews.of_saved([{"kind": "siege_ours_taken", "town": won, "days": 4, "sack": 0, "day": day}]))
+	SiegeLetters.route(repo, s, SiegeNews.of_rows([{"kind": "siege_ours_taken", "town": won, "days": 4, "sack": 0, "day": day}]))
 	var sent := (s.couriers.back().orders[0] as CourierOrder.Report).letter
 	assert_true(sent.facts.any(func(f: Missive.Fact) -> bool: return Msg.key_of(f.told()) == "letter.held.ours"))

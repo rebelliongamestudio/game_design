@@ -31,14 +31,14 @@ func __build_until_tomorrow() -> void:
 		var cell: int = k.data.cells.keys().filter(func(c: int) -> bool:
 			return MapManors.is_manor(k.data, c) and MapManors.is_crowns(k.data, s, c))[0]
 		ManorBuildings.start_work(k.data, s, cell, "granary", "a test")
-		ManorWork.edit_of(s, s.manor_works.size() - 1).days = 0])
+		s.land.work_to_write(cell, "granary").days = 0])
 
 
 func test_a_day_is_told_in_the_order_it_went() -> void:
 	var journal := DayJournal.new()
 	journal.works = [{"cell": 3, "building": "granary"}]
 	journal.attacks_ended = [Msg.make("news.army.attack_lost"), Msg.make(CampBurning.EMPTY)]
-	journal.couriers = [{"type": "delivered", "courier": 1, "regiment": "a"}]
+	journal.couriers = [CourierRide.Orders.new()]
 	journal.arrivals = ["a"]
 	var over := BattleNews.of_kind(BattleNews.END) as BattleNews.Over
 	over.battle_id = 7
@@ -47,13 +47,15 @@ func test_a_day_is_told_in_the_order_it_went() -> void:
 		{"kind": "siege_fallen", "host": "H1", "town": "t", "day": 5},
 		{"kind": "siege_ours_taken", "host": "", "town": "u", "day": 5}])
 	journal.raids = WarNews.of_saved([{"kind": "raid_day", "host": "H1"}, {"kind": "raid_begin", "host": "H1", "place": "P"}])
-	journal.supply = [{"type": "cut", "regiment": "a", "town": "t"}, {"type": "front", "regiment": "a", "town": "t"},
-		{"type": TownsOnTheWay.FED, "regiment": "a", "town": "t", "units": 5}]
+	var outside := OutsideListener.Heard.new()
+	outside.battles_over = [over]
+	outside.of_supply = [FedOnTheWay.of("a", "t", 5), RegimentTold.of(RegimentNews.of_supply(RegimentNews.CUT, "a", "t")),
+		RegimentTold.of(RegimentNews.of_supply(RegimentNews.FRONT, "a", "t"))]
 	var told := DayEvents.of(journal, 5, [{"cell": 3, "building": "smithy", "missing": ["iron"]}], [Msg.make("hazard.news.over")],
-		[], [over])
+		[], outside)
 	assert_eq(told.map(func(event: KernelEvent) -> StringName: return event.kind), [&"work_finished", &"attack_ended",
 		&"courier_news", &"column_arrived", &"battle_ended", &"town_lost", &"town_taken", &"raid_began", &"attack_ended",
-		&"supply_barred", &"column_fed", &"building_idle", &"hazard_news"])
+		&"column_fed", &"supply_barred", &"building_idle", &"hazard_news"])
 	assert_true(told.all(func(event: KernelEvent) -> bool: return event.day == 5))
 	assert_eq((told[4] as KernelEvent.BattleEnded).winner, "att")
 	assert_eq((told[5] as KernelEvent.TownLost).town, "t")
@@ -61,7 +63,7 @@ func test_a_day_is_told_in_the_order_it_went() -> void:
 
 func test_every_kind_is_listed() -> void:
 	for event: KernelEvent in [KernelEvent.WorkFinished.new(1, "x"), KernelEvent.ColumnArrived.new("a"), KernelEvent.AttackEnded.new({}),
-			KernelEvent.OfCourier.new("lost"), KernelEvent.WorkAdvanced.new(1, "x", 30), KernelEvent.BattleEnded.new(1, "", ""), KernelEvent.RaidBegan.new(""),
+			KernelEvent.OfCourier.new(CourierRide.new()), KernelEvent.WorkAdvanced.new(1, "x", 30), KernelEvent.BattleEnded.new(1, "", ""), KernelEvent.RaidBegan.new(""),
 			KernelEvent.RaidSpoils.new("", 1), KernelEvent.ColumnFed.new("a", "t", 1), KernelEvent.SupplyBarred.new("a", "t"),
 			KernelEvent.SupplyOpenAgain.new("a", "t"), KernelEvent.TownBesieged.new("t", ""), KernelEvent.StormRepulsed.new("t", ""),
 			KernelEvent.SiegeLifted.new("t", ""), KernelEvent.TownLost.new("t", ""), KernelEvent.TownFreed.new("t", ""),
@@ -98,7 +100,7 @@ func test_a_courier_sets_out_once() -> void:
 	var out := __out(&"try_execute", [__march()])
 	assert_true((out.back()["reply"] as OrderOutcome).ok)
 	var left := __set_out(out)
-	assert_eq(left.map(func(event: KernelEvent.OfCourier) -> int: return event.courier), [k.state.couriers.back().id])
+	assert_eq(left.map(func(event: KernelEvent.OfCourier) -> int: return event.ride.courier), [k.state.couriers.back().id])
 	assert_eq(__set_out(__out(&"mark_missives_seen")), [])
 	var path := RunDir.dir("day_events").path_join("reign.json")
 	__out(&"save_campaign", [path])
@@ -126,7 +128,7 @@ func __march() -> ActionRequest:
 ## A work is news as it passes a mark, once each, and as it is finished never as a share.
 func test_a_work_is_told_as_it_passes_its_marks() -> void:
 	__build_until_tomorrow()
-	__out(&"fixture", [func(s: GameState) -> void: ManorWork.edit_of(s, s.manor_works.size() - 1).days = 10])
+	__out(&"fixture", [func(s: GameState) -> void: s.land.work_to_write(s.land.works_under_way()[0].cell, s.land.works_under_way()[0].building).days = 10])
 	var marks: Array = []
 	for day in 14:
 		for event: KernelEvent in __told(__out(&"advance_day")):

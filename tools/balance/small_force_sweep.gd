@@ -82,7 +82,7 @@ func __battle(choice: String, foes: int, skill: int, number: int) -> Array:
 		if Battle.by_id(f.state, Drawn.ID) == null:
 			break
 		Drawn.next_day(f)
-		BattleDay.step(f.repo, f.state, Drawn.ID)
+		BattleSystem.step_battle(f.repo, f.state, Drawn.ID)
 		Drawn.flee(f)
 	var record := BattleRecord.find(f.state, Drawn.ID)
 	var won := record != null and record.outcome != null and record.outcome.winner == crown

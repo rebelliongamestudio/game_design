@@ -287,8 +287,9 @@ func costs(state: GameState, orders := Callable()) -> Dictionary[String, Cost]:
 
 ## Answers the pending event and opens the council's next matter behind it
 ## (__open_next): `pending_event` may hold that beat when this returns. null when no
-## such choice waits.
-func apply_choice(choice_id: String, state: GameState) -> OrderOutcome.OfEvent:
+## such choice waits. `council_rests`: from its last debate, so that no other breaks out over this
+## (CouncilDebates.open); whoever answers for a reign knows it (AnswerOrders.answer).
+func apply_choice(choice_id: String, state: GameState, council_rests := false) -> OrderOutcome.OfEvent:
 	if state.pending_event == null:
 		return null
 	var event_id := state.pending_event.event_id
@@ -308,7 +309,7 @@ func apply_choice(choice_id: String, state: GameState) -> OrderOutcome.OfEvent:
 			answered.effects = EventEffects.apply(data.fill_realms(c.effects), state, data, c.named(), c.line_of("effects"))
 			if c.leans():
 				answered.drift = OpinionDrift.apply(data, state, c.leaning, c.named())
-				CouncilDebates.open(data, state, answered.action_code, c.named(), c.leaning, answered.drift)
+				CouncilDebates.open(data, state, council_rests, answered.action_code, c.named(), c.leaning, answered.drift)
 			state.pending_event = null
 			ChapterArcs.answered(data, state, event_id, choice_id)
 			__open_next(state, answered.effects)

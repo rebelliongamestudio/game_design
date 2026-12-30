@@ -68,6 +68,22 @@ static func tell(repo: DataRepository, s: GameState, events: Array[BattleNews]) 
 	s.day_resolution = before
 
 
+## What the enemy's hosts did while `run` ran, as the letters hear it (HostTold); what waited before is dropped.
+static func hosts_tell(s: GameState, run: Callable) -> Array[HostNews]:
+	hosts_told(s)
+	run.call()
+	return hosts_told(s)
+
+
+## What the letters have heard of the enemy's hosts and not told yet; their inbox is empty then.
+static func hosts_told(s: GameState) -> Array[HostNews]:
+	var out: Array[HostNews] = []
+	for news in NewsBus.collect(s, LettersListener.NAME):
+		if news is HostTold:
+			out.append((news as HostTold).what)
+	return out
+
+
 ## The day's battle events of a storm that took `town`: its defenders have broken and leave, and
 ## its besiegers kept the field. The sieges' day run on them takes the town.
 static func storm_won(repo: DataRepository, s: GameState, town: String) -> Array[BattleNews]:
@@ -315,5 +331,5 @@ static func floats_in(v: Variant, path: String, out: Array) -> void:
 ## `codes` of the crown's stand in one battle with a foe, so that they take their orders at once.
 static func in_battle(s: GameState, codes: Array) -> void:
 	var foe: String = s.foes.keys()[0]
-	s.battles.append(Battle.from_dict({"id": 990, "att": [foe], "def": codes, "place_x_m": s.regiments[codes[0]].x_m,
+	s.battles.append(Battle.from_dict({"id": 990, "att": {"units": [foe]}, "def": {"units": codes}, "place_x_m": s.regiments[codes[0]].x_m,
 		"place_y_m": s.regiments[codes[0]].y_m}))

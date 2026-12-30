@@ -67,7 +67,7 @@ func test_it_opens_on_the_players_home_province() -> void:
 	var v := _view()
 	v.activate()
 	var capital := session.kernel.data.kingdoms[session.kernel.data.resolve_realm("player_realm")].capital_burg
-	var home: Province = null
+	var home: MapProvince = null
 	for code: String in session.kernel.data.provinces:
 		if session.kernel.data.provinces[code].capital_burg == capital:
 			home = session.kernel.data.provinces[code]
@@ -358,7 +358,7 @@ func test_hiding_the_view_stops_its_rendering() -> void:
 	assert_eq(v._viewport.process_mode, Node.PROCESS_MODE_INHERIT, "and runs again when shown")
 
 
-func test_clouds_come_with_play_and_go_with_pause() -> void:
+func test_clouds_come_with_play_and_hang_through_a_pause() -> void:
 	var v := _view()
 	v.activate()
 	assert_true("Clouds" in v.layer_names())
@@ -368,7 +368,7 @@ func test_clouds_come_with_play_and_go_with_pause() -> void:
 	assert_eq(v._clouds.count(), deck.max_clouds)
 	session.clock.set_speed(0)
 	v._process(deck.fade_s + 0.1)
-	assert_eq(v._clouds.count(), 0)
+	assert_eq(v._clouds.count(), deck.max_clouds, "a pause clears no sky")
 
 
 func _drag(v: Map3DView, button: MouseButton, by: Vector2) -> void:
@@ -486,7 +486,7 @@ func test_borders_and_seams_are_laid_from_the_live_outlines() -> void:
 	v.activate()
 	var rings: Array = []
 	for code: String in session.kernel.data.kingdoms:
-		rings.append_array(Map3DBorders.kingdom_lines(session.kernel.data, RealmBorders.of(session.kernel.data, session.kernel.state), WORLD, code,
+		rings.append_array(Map3DBorders.kingdom_lines(RealmBorders.of(session.kernel.data, session.kernel.state), WORLD, code,
 			LookTables.number("map3d_line_step_m")))
 	var expected: PackedVector3Array = Map3DBorders.ribbon_arrays(rings,
 		func(_xz: Vector2) -> float: return 5.0)[Mesh.ARRAY_VERTEX]
@@ -527,7 +527,7 @@ func test_a_conquest_redraws_the_borders() -> void:
 	var before := v._lines.line_mesh("Kingdoms")
 	var player := session.kernel.data.resolve_realm("player_realm")
 	var raider := session.kernel.data.resolve_realm("raider_realm")
-	var province := String(MapOwnership.provinces_of(session.kernel.data, session.kernel.state, raider)[0])
+	var province := String(session.kernel.state.land.provinces_of(raider)[0])
 	session.fixture(func(st: GameState) -> void: MapOwnership.set_owner(session.kernel.data, st, province, player, "test: conquest"))
 	v.refresh_borders()
 	v._borders.settle()

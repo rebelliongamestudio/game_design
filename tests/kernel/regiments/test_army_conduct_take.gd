@@ -26,7 +26,8 @@ func before_each() -> void:
 			break
 	state.day = 1
 	state.forage_stripped.clear()
-	state.conduct_marks.clear()
+	state.army.conduct_marks.clear()
+	state.men_marks.clear()
 	state.hazards.clear()
 	var entry := Regiment.edit_of(state, code)
 	entry.supplies = 0
@@ -136,9 +137,9 @@ func test_bare_news_once_per_crossing() -> void:
 	var events := ArmyConduct.take_day(repo, state, prov, [code])
 	assert_eq(int(state.forage_stripped[prov]), 900)
 	assert_eq(events.size(), 1)
-	assert_eq(String(events[0]["type"]), "stripped_bare")
-	assert_eq(String(events[0]["regiment"]), code, "the last taker names the report")
-	assert_eq(String(events[0]["province"]), prov)
+	assert_eq(events[0].kind, "stripped_bare")
+	assert_eq(events[0].regiment, code, "the last taker names the report")
+	assert_eq(events[0].province, prov)
 	state.forage_stripped[prov] = 950
 	Regiment.edit_of(state, code).supplies = 0
 	assert_eq(ArmyConduct.take_day(repo, state, prov, [code]).size(), 0)
@@ -246,12 +247,12 @@ func test_recovery_erases_zeros() -> void:
 
 
 func test_settle_drops_old_marks() -> void:
-	state.conduct_marks["incident:a"] = state.tick - 1
-	state.conduct_marks["incident:b"] = state.tick
+	state.army.conduct_marks["incident:a"] = state.tick - 1
+	state.army.conduct_marks["incident:b"] = state.tick
 	state.day = Calendar.DAYS_PER_TICK
 	ArmyConduct.settle_provinces(repo, state)
-	assert_false(state.conduct_marks.has("incident:a"))
-	assert_true(state.conduct_marks.has("incident:b"))
+	assert_false(state.army.conduct_marks.has("incident:a"))
+	assert_true(state.army.conduct_marks.has("incident:b"))
 
 
 func test_hazard_drags_the_march_too() -> void:
@@ -259,9 +260,9 @@ func test_hazard_drags_the_march_too() -> void:
 	ArmyConduct.lay_hazard(repo, state, prov)
 	var kind_pace := HazardKind.find(repo, "Raided").pace_permille
 	assert_eq(kind_pace, 800)
-	var cells: Array = MapManors.manors_of_province(repo, prov, state)
+	var cells: Array = state.land.manors_of(prov)
 	assert_false(cells.is_empty())
-	var at := MapTerrain.cell_center(repo, repo.cells[int(cells[0])])
+	var at := MapCoords.cell_center(repo, repo.cells[int(cells[0])])
 	assert_eq(Hazards.at_cell(state, int(cells[0])).size(), 1)
 	assert_eq(Hazards.pace_permille(repo, state, at), 800)
 
@@ -307,5 +308,5 @@ func test_bare_news_with_protect_church_on() -> void:
 	var events := ArmyConduct.take_day(repo, state, prov, [code])
 	assert_eq(int(state.forage_stripped[prov]), 900)
 	assert_eq(events.size(), 1)
-	assert_eq(String(events[0]["type"]), "stripped_bare")
-	assert_eq(String(events[0]["regiment"]), code, "the last taker names the report")
+	assert_eq(events[0].kind, "stripped_bare")
+	assert_eq(events[0].regiment, code, "the last taker names the report")

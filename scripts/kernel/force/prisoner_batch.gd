@@ -25,7 +25,7 @@ var battle_id := -1
 var disposition := ""
 ## Whether an agreement of their battle binds the holder to give them back for a ransom.
 var ransom_protected := false
-## The last change's, a message or an older save's sentence.
+## The last change's, a message.
 var reason: Variant = ""
 @export_group(UNLESS_AT_REST)
 var released_count := 0

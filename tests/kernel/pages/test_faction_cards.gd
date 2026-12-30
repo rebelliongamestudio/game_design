@@ -31,7 +31,7 @@ func before_each() -> void:
 
 
 func __party() -> Faction:
-	return s.factions[PARTY]
+	return Faction.edit_of(s, PARTY)
 
 
 ## The page's rows of one code, in words.
@@ -104,7 +104,7 @@ func test_a_hidden_member_leaves_no_trace_on_the_page() -> void:
 	assert_eq(__rows("faction_strength"), strength, "her weight does not show either")
 	FactionSystem.commit(s, PARTY, QUEEN, -90, "she thought better of it")
 	FactionCourse.settle_month(data, s)
-	s = GameState.from_dict(s.to_dict())
+	s = SuiteData.reloaded(s)
 	assert_false(__party().members.has(QUEEN), "she has left")
 	assert_false(__all_words().contains("Victoria"), "nor does her leaving, in a loaded game too")
 
@@ -125,7 +125,7 @@ func test_a_secret_stage_leaves_no_trace_on_the_page() -> void:
 	var before := __all_words()
 	__party().stage = "conspiracy"
 	__party().stage_tick = s.tick
-	__party().history.append({"tick": s.tick, "kind": "stage", "who": "", "delta": 1, "reason": Msg.make("faction.reason.stronger")})
+	FactionSystem.log_line(s, __party(), Faction.Line.STAGE, "", 1, Msg.make("faction.reason.stronger"))
 	assert_eq(__all_words(), before)
 	__party().heard["conspiracy"] = 17
 	__party().told = "conspiracy"

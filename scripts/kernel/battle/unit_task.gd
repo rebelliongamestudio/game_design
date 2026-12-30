@@ -169,7 +169,7 @@ class Obstruction:
 var request := Request.new()
 var sequence := 0   ## its place among the tasks given to the unit
 var status := ""
-var reason: Variant = ""   ## how it stands, a message; an older save's may be a sentence
+var reason: Variant = ""   ## how it stands, a message
 var history: Array[Step] = []
 @export_group(UNLESS_AT_REST)
 var pursuit: Pursuit = null          ## a received pursuit's

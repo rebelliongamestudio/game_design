@@ -24,10 +24,10 @@ static func negotiate(ours: Dictionary[String, ParleyTerms.Term], theirs: Dictio
 			out.rejected[id] = split
 	return out
 
-## Freeze once at contact. Later laws, commanders and reinforcements inherit it.
+## Freeze once at contact. Later laws, commanders and reinforcements inherit it. It binds only the units that
+## were its parties: the sides' members at contact, and the reinforcements that join that battle.
 static func freeze(repo: DataRepository, state: GameState, battle: Battle) -> void:
 	if battle.talk.parley != null:
-		ensure_parties(battle)
 		return
 	var proposals := ParleyTerms.Proposals.new()
 	var received := ParleyTerms.Received.new()
@@ -49,15 +49,8 @@ static func freeze(repo: DataRepository, state: GameState, battle: Battle) -> vo
 	terms.representatives = representatives
 	terms.proposals = proposals
 	terms.reason = Msg.make("battle.reason.parley")
+	terms.parties = Battle.members_of(battle)
 	battle.talk.parley = terms
-	ensure_parties(battle)
-
-
-## An agreement binds only the units that were its parties (the sides' members at contact, plus
-## the reinforcements that joined that battle). A parley saved without them takes the battle's current members.
-static func ensure_parties(battle: Battle) -> void:
-	if battle.talk.parley != null and battle.talk.parley.parties == null:
-		battle.talk.parley.parties = Battle.members_of(battle)
 
 
 ## A live own law may be stricter; it can never revoke a shared obligation.

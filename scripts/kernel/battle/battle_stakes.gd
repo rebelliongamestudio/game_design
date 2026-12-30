@@ -6,9 +6,10 @@ extends RefCounted
 ## crown's; nothing is reckoned anew. Pure reads.
 
 ## The effects told one group at a time: all who moved alike.
-const __SHARED: Array[String] = ["morale", "opinion"]
+const __SHARED: Array[String] = [BattleRite.Moved.MORALE, BattleRite.Moved.OPINION]
 ## The effects told of one man or of the realm. A champion's fate is no figure: the sentence says it.
-const __SINGLE: Array[String] = ["prestige", "legitimacy", "church", "chivalry", "training"]
+const __SINGLE: Array[String] = [BattleRite.Moved.PRESTIGE, BattleRite.Moved.LEGITIMACY, BattleRite.Moved.CHURCH,
+	BattleRite.Moved.CHIVALRY, BattleRite.Moved.TRAINING]
 ## The rites whose price every man on the council pays in regard (BattleParley.charge_court).
 const __COURT: Array[String] = [BattleKingsRite.STRIKE, BattleKingsRite.BANNER_LOST]
 
@@ -75,11 +76,11 @@ static func __of_news(news: BattleNews) -> BattleView.Stake:
 static func __moved(news: BattleNews) -> Array:
 	var at_court := news is BattleNews.Rite and (news as BattleNews.Rite).rite in __COURT
 	var sums: Dictionary = {}   # kind -> {who: how much in all}
-	for e: Dictionary in news.moved():
-		var kind := String(e["kind"])
+	for e in news.moved():
+		var kind: String = e.kind
 		if (kind in __SHARED or kind in __SINGLE) and __is_ours(news, e):
 			var of_kind: Dictionary = sums.get_or_add(kind, {})
-			of_kind[e["who"]] = int(of_kind.get(e["who"], 0)) + int(e["delta"])
+			of_kind[e.who] = int(of_kind.get(e.who, 0)) + e.delta
 	var out: Array = []
 	for kind: String in sums:
 		var alike: Dictionary = {}   # how much -> who
@@ -90,8 +91,8 @@ static func __moved(news: BattleNews) -> Array:
 				continue
 			if kind in __SINGLE:
 				for who: String in alike[delta]:
-					out.append(Msg.make("battle.moved." + kind, {"character": who, "delta_signed": delta} if kind == "prestige" \
-						else {"regiment": who, "delta_signed": delta} if kind == "training" else {"delta_signed": delta}))
+					out.append(Msg.make("battle.moved." + kind, {"character": who, "delta_signed": delta} if kind == BattleRite.Moved.PRESTIGE \
+						else {"regiment": who, "delta_signed": delta} if kind == BattleRite.Moved.TRAINING else {"delta_signed": delta}))
 			else:
 				out.append(__shared(kind, alike[delta], delta, at_court))
 	return out
@@ -99,8 +100,8 @@ static func __moved(news: BattleNews) -> Array:
 
 static func __shared(kind: String, who: Array, delta: int, at_court: bool) -> Dictionary:
 	if who.size() == 1:
-		return Msg.make("battle.moved." + kind, {"regiment" if kind == "morale" else "character": who[0], "delta_signed": delta})
-	return Msg.make("battle.moved.%s" % ("councillors" if kind == "opinion" and at_court else kind + "_many"),
+		return Msg.make("battle.moved." + kind, {"regiment" if kind == BattleRite.Moved.MORALE else "character": who[0], "delta_signed": delta})
+	return Msg.make("battle.moved.%s" % ("councillors" if kind == BattleRite.Moved.OPINION and at_court else kind + "_many"),
 		{"n": who.size(), "delta_signed": delta})
 
 
@@ -108,13 +109,13 @@ static func __shared(kind: String, who: Array, delta: int, at_court: bool) -> Di
 ## night raid takes from the enemy. Of a duel's, the enemy has his champion's
 ## prestige and his own side's morale: a won fight lifts the winner's men and a lost one, like a call
 ## refused, lowers the loser's.
-static func __is_ours(news: BattleNews, e: Dictionary) -> bool:
+static func __is_ours(news: BattleNews, e: BattleRite.Moved) -> bool:
 	if news is BattleNews.SmallForceNews:
-		return e["kind"] != "morale" or not (news as BattleNews.SmallForceNews).won
+		return e.kind != BattleRite.Moved.MORALE or not (news as BattleNews.SmallForceNews).won
 	if not news is BattleNews.Duel:
 		return true
 	var duel: BattleNews.Duel = news
-	if e["kind"] == "morale":
+	if e.kind == BattleRite.Moved.MORALE:
 		var beaten := duel.ride.refused_by == duel.crown_side or (duel.ride.refused_by == "" and duel.ride.winner != duel.crown_side)
-		return (int(e["delta"]) < 0) == beaten
-	return e["who"] != duel.ride.enemy
+		return (e.delta < 0) == beaten
+	return e.who != duel.ride.enemy

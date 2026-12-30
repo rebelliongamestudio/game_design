@@ -3,11 +3,11 @@ const SuiteData := preload("res://tests/suite_data.gd")
 
 func test_realm_people_are_province_sum_and_have_no_write_bypass() -> void:
 	var repo := SuiteData.repo()
-	var state := GameState.new()
+	var state := SuiteData.blank(repo)
 	var realm := repo.resolve_realm("player_realm")
 	var path := "economy.kingdoms.%s.rural_population" % realm
 	var total := 0
-	for code: String in MapOwnership.provinces_of(repo, state, realm):
+	for code: String in state.land.provinces_of(realm):
 		total += int(WorldFigures.value_of(repo, state, "economy.provinces.%s.rural_population" % code))
 	state.world[path] = 1
 	assert_eq(int(WorldFigures.value_of(repo, state, path)), total)
@@ -43,7 +43,7 @@ func test_battle_retains_general_then_replaces_an_incapacitated_one() -> void:
 	var state := SuiteData.campaign(repo, 42)
 	var codes: Array = state.regiments.keys()
 	codes.sort()
-	var battle := Battle.from_dict({"att": [codes[0]], "def": [], "commanders": {}})
+	var battle := Battle.from_dict({"att": {"units": [codes[0]]}, "def": {"units": []}})
 	assert_false(BattleCommand.update_battle(repo, state, battle).has("error"))
 	var incumbent := String(battle.att.commander)
 	assert_ne(incumbent, "")
@@ -127,7 +127,7 @@ func test_realm_personnel_by_arm_counts_mixed_crews_and_live_states() -> void:
 	var repo := SuiteData.repo()
 	for arm: String in {"infantry": 1, "cavalry": 2, "artillery": 8, "fleet": 100}:
 		repo.arms[arm].crew = {"infantry": 1, "cavalry": 2, "artillery": 8, "fleet": 100}[arm]
-	var state := GameState.new()
+	var state := SuiteData.blank(repo)
 	state.rng = Rng.new(7)
 	var realm := repo.resolve_realm("player_realm")
 	state.army_roster = {
@@ -173,8 +173,7 @@ func test_invalid_defender_nomination_preserves_both_commander_choices() -> void
 	var foes: Array = state.foes.keys()
 	players.sort()
 	foes.sort()
-	var battle := Battle.from_dict({"att": [players[0]], "def": [foes[0]], "commanders": {},
-		"commander_nominees": {"def": "unknown"}})
+	var battle := Battle.from_dict({"att": {"units": [players[0]]}, "def": {"units": [foes[0]], "nominee": "unknown"}})
 	var before := battle.to_dict()
 	var saved := state.to_dict()
 	assert_true(BattleCommand.update_battle(repo, state, battle).has("error"))

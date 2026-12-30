@@ -85,7 +85,7 @@ func test_no_two_lanes_out_of_a_crowd_run_into_one_another() -> void:
 	var repo := SuiteData.repo()
 	var room := Vector2(30, 40)
 	var targets := PackedVector2Array(range(Map3DBlock.full(repo)).map(func(slot: int) -> Vector2:
-		var place := Map3DBlock.place_of(repo, "", slot)
+		var place := Map3DBlock.place_of("", slot)
 		return Vector2(300, 0) + Vector2(place.across, place.back) * room))
 	for unit in 12:
 		for turned in 8:
@@ -225,7 +225,7 @@ func test_a_loaded_save_places_its_battle_without_a_walk() -> void:
 	layer.shown = true
 	layer.refresh()
 	assert_false(layer.built_piece(foe).seat.key.is_empty(), "the block stood seated before the load")
-	var loaded := GameState.from_dict(state.to_dict())   # another state object: a save loaded
+	var loaded := SuiteData.reloaded(state)   # another state object: a save loaded
 	assert_false(BattleContacts.discover_contacts(repo, loaded).is_empty())
 	ctx.game.state_fn = func() -> GameState: return loaded
 	layer.refresh()

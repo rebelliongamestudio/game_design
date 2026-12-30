@@ -238,7 +238,7 @@ func test_blocked_day_keeps_notifications_across_json_load() -> void:
 	var cell := int(cells[0])
 	assert_true(session.fixture(func(st: GameState) -> Variant: return ManorBuildings.start_work(session.kernel.data, st, cell, "chapel", "test")))
 	session.fixture(func(st: GameState) -> void:
-		var work := ManorWork.edit_of(st, 0)
+		var work := st.land.work_to_write(cell, "chapel")
 		work.days = 10
 		work.done = 2900)
 	var spy: Courier = session.fixture(func(st: GameState) -> Variant: return CourierSystem.dispatch_spy(session.kernel.data, st, Vector2(500, 300)))
@@ -250,7 +250,7 @@ func test_blocked_day_keeps_notifications_across_json_load() -> void:
 	root._process(8.0)
 	assert_false(root.report_popup().visible, "daily notices wait until completion")
 	assert_gt(session.kernel.state.next_missive_id, 0, "the spy reported before encounter interruption")
-	assert_gt(session.kernel.state.manor_works[0].progress(session.kernel.state.absolute_day()), 0.3)
+	assert_gt(session.kernel.state.land.works_under_way()[0].progress(session.kernel.state.absolute_day()), 0.3)
 	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
 	root.load_saved_reign()
 	var got: Array[String] = []
@@ -834,6 +834,12 @@ func test_space_pauses_and_resumes_the_game() -> void:
 	r.toggle_pause_menu()
 	r._input(_space())
 	assert_eq(session.clock.speed, 0, "not under the pause menu")
+	r.toggle_pause_menu()
+	r.toggle_pause_menu()
+	session.clock.set_speed(1)
+	r._process(0.0)
+	assert_eq(session.clock.passing, 0, "no day passes behind the menu, so the map stands")
+	session.clock.set_speed(0)
 	r.toggle_pause_menu()
 	var box := LineEdit.new()
 	r.add_child(box)

@@ -141,7 +141,7 @@ func test_refresh_asks_the_commander_only_with_a_reason_to_run() -> void:
 	for code: String in units:
 		var base: Regiment = ArmyMarch.entry_of(state, code)
 		var dest := Vector2i(base.x_m + 9000, base.y_m)
-		state.battles.assign([Battle.from_dict({"id": 7, "att": [String(foes[20])], "def": [friend], "place_x_m": dest.x, "place_y_m": dest.y})])
+		state.battles.assign([Battle.from_dict({"id": 7, "att": {"units": [String(foes[20])]}, "def": {"units": [friend]}, "place_x_m": dest.x, "place_y_m": dest.y})])
 		for setup: Dictionary in [{}, {"order": ArmySystem.ORDER_MARCH}, {"order": ArmySystem.ORDER_MARCH, "disengaging": 1},
 				{"order": ArmySystem.ORDER_MARCH, "dest_x_m": dest.x, "dest_y_m": dest.y},
 				{"order": ArmySystem.ORDER_MARCH, "gait": {"mode": "run", "reason": "withdrawal", "until": "march_end"}},

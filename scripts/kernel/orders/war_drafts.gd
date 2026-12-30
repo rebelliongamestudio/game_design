@@ -3,7 +3,7 @@ extends RefCounted
 ## The WAR ROOM's drafts:
 ## an order pencilled on the table — no fee, no courier — until the council's
 ## resolutions are sealed (WarDrafts.deploy). One per regiment, the newest
-## replacing the last (WarDraft, GameState.war_drafts). A real
+## replacing the last (WarDraft, OrdersData.war_drafts). A real
 ## order given the regiment elsewhere sets its draft aside (ActionSystem).
 
 
@@ -36,24 +36,24 @@ class Outcome:
 static func plant(state: GameState, code: String, draft: WarDraft) -> void:
 	var own := draft.clone()
 	own.date(state)
-	state.war_drafts[code] = own
+	state.orders.pencil(code, own)
 
 
 ## Puts drafts back (the room's undo): each code's draft, or none for null.
 static func restore(state: GameState, drafts: Dictionary[String, WarDraft]) -> void:
 	for code in drafts:
 		if drafts[code] == null:
-			state.war_drafts.erase(code)
+			state.orders.strike_draft(code)
 		else:
-			state.war_drafts[code] = drafts[code].clone()
+			state.orders.pencil(code, drafts[code].clone())
 
 
 static func any(state: GameState) -> bool:
-	return not state.war_drafts.is_empty()
+	return not state.orders.war_drafts.is_empty()
 
 
 static func codes(state: GameState) -> Array:
-	var out: Array = state.war_drafts.keys()
+	var out: Array = state.orders.war_drafts.keys()
 	out.sort()
 	return out
 
@@ -76,7 +76,7 @@ static func review(repo: DataRepository, state: GameState, actions: ActionSystem
 		var trial := sim if reqs.size() == 1 else StateTx.trial(sim)
 		var chest := float(trial.metrics.get("treasury", 0.0))
 		var refusal := Msg.ok()
-		trial.war_drafts.erase(code)
+		trial.orders.strike_draft(code)
 		for r: ActionRequest in reqs:
 			refusal = actions.validate(r, trial)
 			if not Msg.is_ok(refusal):
@@ -107,7 +107,7 @@ static func deploy(repo: DataRepository, state: GameState, actions: ActionSystem
 		var d := line.draft
 		var why := line.refusal
 		if Msg.is_ok(why):
-			state.war_drafts.erase(code)
+			state.orders.strike_draft(code)
 			for r: ActionRequest in orders_of(repo, state, code, d):
 				why = actions.validate(r, state)
 				if not Msg.is_ok(why):
@@ -116,10 +116,19 @@ static func deploy(repo: DataRepository, state: GameState, actions: ActionSystem
 			if Msg.is_ok(why):
 				out.done.append(code)
 				continue
-		state.war_drafts[code] = d
+		state.orders.pencil(code, d)
 		WarDraft.edit_of(state, code).refuse(why)
 		out.refused[code] = why
 	return out
+
+
+## The regiments `standing` have come to stand: a halt pencilled for one has nothing left to stop. A new march still
+## stands, and a halt with a hold of its own still has its stance to give.
+static func strike_idle_halts(state: GameState, standing: Array[String]) -> void:
+	for code in standing:
+		var draft := WarDraft.of(state, code)
+		if draft != null and draft.only_halts():
+			state.orders.strike_draft(code)
 
 
 ## Every real order `draft` stands for, given to `code`, in the order they run: the supply

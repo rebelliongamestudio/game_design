@@ -45,8 +45,7 @@ func test_one_line_for_each_turn_of_a_siege() -> void:
 
 
 func test_the_quiet_day_and_the_crowns_own_sieges_make_none() -> void:
-	assert_eq(__words([__event("siege_day", town), __event("siege_ours_begin", town), {"kind": "end"},
-		{"type": "host_mode", "host": "H1", "mode": "SIEGE"}]), [])
+	assert_eq(__words([__event("siege_day", town), __event("siege_ours_begin", town), {"kind": "end"}]), [])
 
 
 func test_the_capital_is_read_first() -> void:

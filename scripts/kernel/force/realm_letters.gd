@@ -215,6 +215,6 @@ static func house_province(repo: DataRepository, state: GameState, family: Strin
 	var codes: Array = repo.provinces.keys()
 	codes.sort()
 	for code: String in codes:
-		if Province.house_name_of(repo, code) == family:
+		if MapProvince.house_name_of(repo, code) == family:
 			return String(code)
 	return ""

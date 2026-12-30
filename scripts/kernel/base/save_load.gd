@@ -2,7 +2,7 @@ class_name SaveLoad
 extends RefCounted
 
 ## Why the last load_game returned null: "missing", "corrupt" (the file is there and cannot be
-## read as a save), "outdated" (older than GameState.MIN_SAVE_VERSION,
+## read as a save), "outdated" (of a version before GameState.SAVE_VERSION,
 ## or saved in the middle of a day of a kind no longer played, DayResolution.is_outdated) or "newer" (newer than
 ## GameState.SAVE_VERSION); "" after a good load. A load never writes the file.
 static var last_error := ""

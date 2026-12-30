@@ -153,9 +153,6 @@ msgstr "joined {army}"
 msgid "army.group.reason.not_under_arms"
 msgstr "no longer under arms"
 
-msgid "army.group.reason.split_by_cap"
-msgstr "split by the living-personnel cap"
-
 msgid "army.group.reason.too_few"
 msgstr "too few regiments left"
 
@@ -209,9 +206,6 @@ msgstr "the levy at {town} ended and its men went home"
 msgid "army.personnel.assembly_enlisted"
 msgstr "paid military assembly at {town}"
 
-msgid "army.personnel.awaiting_noble"
-msgstr "Awaiting a qualified existing noble identity after reorganization"
-
 msgid "army.personnel.battle_round"
 msgstr "{outcome} at {place}, battle day {day}; the attacker in {attacker_lower}, the defender in {defender_lower}"
 
@@ -241,9 +235,6 @@ msgstr "Hazard wounds: {hazard}"
 
 msgid "army.personnel.imprisoned"
 msgstr "The king had them put in a cell"
-
-msgid "army.personnel.migration_appointed"
-msgstr "Appointed to surviving saved personnel during migration"
 
 msgid "army.personnel.militia_broke"
 msgstr "militia of {town} broke"
@@ -277,9 +268,6 @@ msgstr "{town} opened its gates on terms"
 
 msgid "army.personnel.siege_yield"
 msgstr "{town} yielded to hunger"
-
-msgid "army.personnel.split_appointed"
-msgstr "Appointed to the unit split off by the living-personnel cap"
 
 msgid "army.personnel.surrender_captured"
 msgstr "The enemy commander accepts their surrender; every man left, fit or wounded, is taken."
@@ -916,12 +904,6 @@ msgstr "Two fights became one: {character} takes command, {by}."
 msgid "battle.reason.commander_chose"
 msgstr "{character} gave the order. {reason}"
 
-msgid "battle.reason.defend_engagement"
-msgstr "Holding against the enemy before it"
-
-msgid "battle.reason.detachment_holds"
-msgstr "The new detachment holds until its orders come"
-
 msgid "battle.reason.discipline"
 msgstr "The men's discipline"
 
@@ -1001,9 +983,6 @@ msgid "battle.reason.last_stand_held"
 msgstr "They had sworn to die where they stood, and they held the field."
 
 #. a battle's own reason, saved with the battle (BattleSystem, BattleTaskSystem, BattleEvents; I18N step 21c)
-msgid "battle.reason.legacy_round"
-msgstr "The day's fighting goes on under the order already given"
-
 msgid "battle.reason.matchup"
 msgstr "Its arms against those opposite"
 
@@ -1042,9 +1021,6 @@ msgstr "The enemy has reached them: they fight hand to hand"
 
 msgid "battle.reason.rear_guard"
 msgstr "The rear guard gave up the field, left stores behind and lost heart"
-
-msgid "battle.reason.resume_engagement"
-msgstr "Back into the fight it was in"
 
 msgid "battle.reason.rite_banner"
 msgstr "The royal banner went up over the men in the king's name."
@@ -1419,12 +1395,9 @@ msgstr "This realm was saved by a newer version of the game. Update the game to 
 msgid "campaign.no_save"
 msgstr "No saved realm found."
 
-msgid "campaign.organization"
-msgstr "Cannot restore the army's organization: {why}"
-
 #. why a reign cannot start, load or go on (CampaignMessages; I18N step 22a)
 msgid "campaign.outdated"
-msgstr "The army's organisation has changed since this realm was saved; begin a new reign."
+msgstr "This save was made by an earlier version of the game and cannot be read by this one. Please begin a new reign."
 
 msgid "campaign.personnel"
 msgstr "Cannot restore the army's personnel: {why}"
@@ -2700,6 +2673,12 @@ msgstr "Weather here — {what}"
 
 msgid "card.tip.wound_return"
 msgstr "{count} wounded return to the ranks each month"
+
+msgid "card.wall.breached"
+msgstr "breached; the gap closes in {open} days, whole in {days}"
+
+msgid "card.wall.damaged"
+msgstr "damaged; mended in {days} days"
 
 msgid "card.wall.in_building"
 msgstr "in building, {days} days left"
@@ -24484,9 +24463,6 @@ msgid_plural "opinion.reason.family_loss_cadre"
 msgstr[0] "noble of its following"
 msgstr[1] "nobles of its following"
 
-msgid "opinion.reason.family_loss_captured"
-msgstr "taken prisoner"
-
 msgid "opinion.reason.family_loss_dead"
 msgstr "killed"
 
@@ -25480,9 +25456,6 @@ msgstr "House {house} does not think well enough of you to let you raise men in 
 
 msgid "order.refused.recruit_identity_in_use"
 msgstr "The new unit identity is already in use."
-
-msgid "order.refused.recruit_migration_pending"
-msgstr "Military migration must be reconciled before recruiting."
 
 msgid "order.refused.recruit_needs_port"
 msgstr "This arm must assemble at a held port."

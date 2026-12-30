@@ -36,7 +36,7 @@ func _land_point() -> Vector2:
 func _sea_point() -> Vector2:
 	for id: int in repo.cells:
 		if MapTerrain.is_sea(repo.cells[id]):
-			return MapTerrain.cell_center(repo, repo.cells[id])
+			return MapCoords.cell_center(repo, repo.cells[id])
 	return Vector2(-1, -1)
 
 
@@ -110,7 +110,7 @@ func test_a_foreign_town_never_shows_a_garrison() -> void:
 	for code: String in repo.burgs:
 		var b := repo.burgs[code]
 		var at := b.at
-		var holder := MapOwnership.owner_of(repo, state, b.province_code)
+		var holder := state.land.realm_of(b.province_code)
 		if holder == mine or holder == "":
 			continue
 		var r := WarGround.reading(repo, state, at, "")
@@ -216,7 +216,7 @@ func test_a_land_regiment_cannot_march_into_the_sea() -> void:
 
 
 func test_the_slip_names_the_marks_near_the_pointer_nearest_first() -> void:
-	var all := WarMarks.inked(repo, "")
+	var all := MarkLook.inked(repo, "")
 	var m: Dictionary = all[0]
 	var at: Vector2 = (m["at"] as Vector2) + Vector2(0.3, 0.0)
 	var r := WarGround.reading(repo, state, at, "")
@@ -229,7 +229,7 @@ func test_the_slip_names_the_marks_near_the_pointer_nearest_first() -> void:
 
 
 func test_a_brigand_mark_states_its_toll() -> void:
-	for m: Dictionary in WarMarks.inked(repo, "sheet"):
+	for m: Dictionary in MarkLook.inked(repo, "sheet"):
 		if String(m["type"]) != "brigands":
 			continue
 		var r := WarGround.reading(repo, state, m["at"], "")
@@ -253,7 +253,7 @@ func test_no_marks_far_from_everything() -> void:
 
 
 func test_a_pointer_inside_a_hazards_reach_names_it() -> void:
-	for m: Dictionary in WarMarks.inked(repo, "sheet"):
+	for m: Dictionary in MarkLook.inked(repo, "sheet"):
 		if String(m["type"]) != "brigands":
 			continue
 		var reach := repo.war_mark_hazards["brigands"].reach_km
@@ -285,10 +285,10 @@ func test_the_slip_never_names_an_unknown_hazard() -> void:
 	var ids: Array = repo.cells.keys()
 	ids.sort()
 	for c: int in ids:
-		var holder := MapOwnership.owner_of(repo, state, MapManors.province_of(repo, c, state))
+		var holder := state.land.realm_of(state.land.province_of(c))
 		if holder != "" and holder != mine and not MapTerrain.is_water(repo.cells[c]):
 			Hazards.add(state, "sr", "Rebels", "Secret Rebels", [c], state.tick, -1, "test")
-			var r := WarGround.reading(repo, state, MapTerrain.cell_center(repo, repo.cells[c]), "")
+			var r := WarGround.reading(repo, state, MapCoords.cell_center(repo, repo.cells[c]), "")
 			var texts := WarGround.lines(repo, r).map(func(l: Dictionary) -> String: return Words.text(NameAnswers.of(repo, state), l["text"]))
 			assert_false(texts.any(func(t: String) -> bool: return t.contains("Secret Rebels")))
 			return
@@ -330,7 +330,7 @@ func test_a_work_names_its_goods_and_at_home_its_month() -> void:
 	var codes: Array = TownOutput.works(repo).keys()
 	codes.sort()
 	for code: String in codes:
-		var mine := MapOwnership.owner_of(repo, state, repo.burgs[code].province_code) == realm
+		var mine := state.land.realm_of(repo.burgs[code].province_code) == realm
 		if mine and home == "":
 			home = code
 		elif not mine and abroad == "":

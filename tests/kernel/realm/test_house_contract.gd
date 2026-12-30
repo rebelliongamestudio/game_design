@@ -30,7 +30,7 @@ func test_regard_is_opinion_plus_memory_clamped() -> void:
 func test_an_old_save_is_seeded_on_load() -> void:
 	var d := s.to_dict()
 	d.erase("houses")
-	var old := GameState.from_dict(d)
+	var old := SuiteData.load_save(data, d)
 	assert_eq(old.houses, {})
 	HouseContract.ensure(data, old)
 	assert_eq(StateRecord.save_table(old.houses), StateRecord.save_table(s.houses))
@@ -51,7 +51,7 @@ func test_a_save_without_houses_is_seeded_by_the_load_command() -> void:
 
 func test_a_save_keeps_the_houses() -> void:
 	HouseContract.remember(data, s, "Harrow", -5, Msg.make("house.reason.undefended"))
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_table(back.houses), StateRecord.save_table(s.houses))
 
 func test_a_renamed_royal_house_owes_nothing() -> void:
@@ -114,8 +114,8 @@ func test_land_an_enemy_holds_pays_nobody() -> void:
 	var cell := int(MapManors.manors_of_house(data, s, "Harrow", data.resolve_realm("player_realm"))[0])
 	var tax := int(RealmEconomy.line_of(data, s, cell)["tax"])
 	var before := RealmEconomy.tax_of_house(data, s, "Harrow")
-	var enemy := Province.house_name_of(data, String(data.provinces.keys().filter(func(c: String) -> bool:
-		return MapOwnership.owner_of(data, s, c) == data.resolve_realm("raider_realm"))[0]))
+	var enemy := MapProvince.house_name_of(data, String(data.provinces.keys().filter(func(c: String) -> bool:
+		return s.land.realm_of(c) == data.resolve_realm("raider_realm"))[0]))
 	MapManors.set_owner(data, s, cell, enemy, Msg.make("manor.reason.taken_in_siege", {"by": "x", "town": "y"}))
 	var p := RealmEconomy.purses(data, s)
 	assert_eq(p.houses["Harrow"].tax, before - tax)
@@ -142,21 +142,12 @@ func test_pay_in_seeds_a_house_with_no_record_and_the_crown_gets_lord_gold() -> 
 	assert_eq(HouseContract.pay_out(data, s, "Nowhere", 9), 0)
 	assert_eq(StateRecord.save_table(s.houses), houses_before, "a house outside the realm has no purse")
 
-func test_an_older_save_keeps_which_plots_were_found_out() -> void:
-	var d := s.to_dict()
-	var row: Dictionary = GameState.decode_values(d.houses)["Harrow"]
-	row["log"] = [{"tick": 1, "kind": "plot", "delta": 5, "reason": Msg.make("house.reason.undefended"), "found": true},
-		{"tick": 2, "kind": "plot", "delta": 6, "reason": Msg.make("house.reason.undefended"), "found": false}]
-	d.houses = GameState.encode_values({"Harrow": row})
-	var log := GameState.from_dict(d).houses["Harrow"].log
-	assert_eq(log.map(func(line: Change.Entry) -> String: return line.kind), [HouseBook.PLOT_FOUND, HouseBook.PLOT])
-	assert_eq([log[0].delta, log[1].delta], [5.0, 6.0])
 
 ## Every province that carries Harrow's name is the raider's now.
 func _harrow_loses_its_land() -> void:
 	for province: String in data.provinces:
 		if MapManors.province_house(data, s, province) == "Harrow":
-			s.province_owner[province] = data.resolve_realm("raider_realm")
+			s.land.move_province(province, data.resolve_realm("raider_realm"))
 	assert_false("Harrow" in HouseContract.houses(data, s))
 
 ## Its purse outlives its land, both ways: paid in, it can be paid out of.
@@ -322,9 +313,9 @@ func _raider_takes(province: String) -> String:
 	var raider := data.resolve_realm("raider_realm")
 	var house := ""
 	for code: String in data.provinces:
-		if house == "" and MapOwnership.owner_of(data, s, code) == raider:
-			house = Province.house_name_of(data, code)
-	for id: int in MapManors.manors_of_province(data, province, s):
+		if house == "" and s.land.realm_of(code) == raider:
+			house = MapProvince.house_name_of(data, code)
+	for id: int in s.land.manors_of(province):
 		MapManors.set_owner(data, s, id, house, Msg.make("manor.reason.taken_in_siege", {"by": "x", "town": "y"}))
 	return house
 
@@ -401,7 +392,7 @@ func test_a_purse_is_a_word_until_reported() -> void:
 
 
 func _loaded() -> GameState:
-	return GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	return SuiteData.reloaded(s)
 
 func test_the_same_member_speaks_for_a_house_before_and_after_a_load() -> void:
 	var back := _loaded()
@@ -462,18 +453,18 @@ func test_the_dues_letter_stands_on_land_the_house_controls() -> void:
 	for family: String in HouseContract.houses(data, s):
 		var home := ""
 		for code: String in data.provinces.keys():
-			if Province.house_name_of(data, code) == family and MapOwnership.province_is_players(data, s, code):
+			if MapProvince.house_name_of(data, code) == family and MapOwnership.province_is_players(data, s, code):
 				home = code
 		var held := HouseContract.provinces_of(data, s, family)
 		if home == "" or not home in held or held.size() < 2:
 			continue
 		other = "Ashvale" if family != "Ashvale" else "Harrow"
-		for id: int in MapManors.manors_of_province(data, home, s):
+		for id: int in s.land.manors_of(home):
 			MapManors.set_owner(data, s, id, other, Msg.make("manor.reason.taken_in_siege", {"by": "x", "town": "y"}))
 		held = HouseContract.provinces_of(data, s, family)
 		if held.is_empty() or home in held:
 			continue
-		var by_name := data.provinces.keys().filter(func(c: String) -> bool: return Province.house_name_of(data, c) == family)
+		var by_name := data.provinces.keys().filter(func(c: String) -> bool: return MapProvince.house_name_of(data, c) == family)
 		if String(by_name[0]) == String(held[0]):
 			continue   # the name alone would find the same province
 		HouseContract.log_line(data, s, family, HouseBook.DUES, 3, Msg.make("house.reason.withheld", {"gold": 3, "regard_signed": -5}))
@@ -509,10 +500,10 @@ func test_a_foe_outside_the_realm_does_not_count() -> void:
 	var outside := ""
 	for code: String in data.provinces.keys():
 		if not held.has(code) and not MapOwnership.province_is_players(data, s, code) \
-				and not MapManors.manors_of_province(data, code, s).is_empty():
+				and not s.land.manors_of(code).is_empty():
 			outside = code
 			break
-	for id: int in MapManors.manors_of_province(data, outside, s):
+	for id: int in s.land.manors_of(outside):
 		MapManors.set_owner(data, s, id, "Harrow", Msg.make("manor.reason.taken_in_siege", {"by": "x", "town": "y"}))
 	assert_eq(MapManors.controller_of(data, s, outside), "Harrow")
 	var prov := data.provinces[outside]

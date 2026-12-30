@@ -19,7 +19,7 @@ func _ready() -> void:
 	(%Find as LineEdit).text_submitted.connect(func(_text: String) -> void: __open_first())
 	__make_list()
 	if not __rows.is_empty():
-		show_entry(session.kernel.data.book_entries[0].code)
+		show_entry(LookTables.all().book_entries[0].code)
 
 
 func _notification(what: int) -> void:
@@ -31,7 +31,7 @@ func _notification(what: int) -> void:
 func reword() -> void:
 	for section: String in __heads:
 		__heads[section].text = Words.word("ui.book.section", section)
-	for entry in session.kernel.data.book_entries:
+	for entry in LookTables.all().book_entries:
 		__rows[entry.code].text = __said(entry, "title")
 	__sift()
 	show_entry(__open_entry)
@@ -93,7 +93,7 @@ func __bring_up(code: String) -> void:
 
 ## The entry `code`, or null.
 func entry_of(code: String) -> BookEntry:
-	return BookEntry.by_code(session.kernel.data, code)
+	return BookEntry.by_code(code)
 
 
 func __make_list() -> void:
@@ -104,7 +104,7 @@ func __make_list() -> void:
 		head.text = Words.word("ui.book.section", section)
 		%List.add_child(head)
 		__heads[section] = head
-		for entry in session.kernel.data.book_entries:
+		for entry in LookTables.all().book_entries:
 			if entry.section == section:
 				var line := Button.new()
 				line.theme_type_variation = &"BookRow"
@@ -123,7 +123,7 @@ func __make_list() -> void:
 func __sift() -> void:
 	var wanted := (%Find as LineEdit).text.strip_edges().to_lower()
 	var held: Dictionary[String, bool] = {}
-	for entry in session.kernel.data.book_entries:
+	for entry in LookTables.all().book_entries:
 		var fits := wanted == "" or __said(entry, "title").to_lower().contains(wanted) \
 			or __said(entry, "rule").to_lower().contains(wanted)
 		__rows[entry.code].visible = fits
@@ -137,7 +137,7 @@ func __sift() -> void:
 ## Enter opens the first entry found, one whose name fits before one whose rule does.
 func __open_first() -> void:
 	var wanted := (%Find as LineEdit).text.strip_edges().to_lower()
-	var found := session.kernel.data.book_entries.filter(func(e: BookEntry) -> bool: return __rows[e.code].visible)
+	var found := LookTables.all().book_entries.filter(func(e: BookEntry) -> bool: return __rows[e.code].visible)
 	if wanted == "" or found.is_empty():
 		return
 	var named := found.filter(func(e: BookEntry) -> bool: return __said(e, "title").to_lower().contains(wanted))

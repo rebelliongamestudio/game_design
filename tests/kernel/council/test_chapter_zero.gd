@@ -296,7 +296,7 @@ func test_opinion_and_relationship_targets_resolve() -> void:
 				continue
 			var targets: Array = []
 			if parts[0] == "learn":
-				assert_true(s.knowledge.has(parts[2]), "%s/%s teaches %s" % [c.event_id, c.choice_id, raw])
+				assert_true(s.people.knowledge.has(parts[2]), "%s/%s teaches %s" % [c.event_id, c.choice_id, raw])
 			if parts[0] in ["opinion", "promise", "leave_court", "return_court", "hold", "free", "go_over", "die", "learn", "seat"]:
 				targets = [String(parts[1])]
 			elif parts[0] == "rel":
@@ -431,15 +431,9 @@ func test_hush_money_cannot_buy_the_bond() -> void:
 ## rendered and installed: a local session renders them (ComfyUI) and installs
 ## them with install_map_art.py events, then takes them off this list.
 const PENDING_INSTALL: Array[String] = [
-	"c0_32s", "c0_37g", "c0_37se", "c0_37sc",
-	"c0_33", "c0_33s", "c0_33d", "c0_33n",
-	"c0_36", "c0_36k", "c0_37", "c0_37s",
-	"c0_38f", "c0_38fh", "c0_38g", "c0_38b", "c0_38d", "c0_38s", "c0_38sh", "c0_38w",
-	"c0_40j", "c0_40c", "c0_40i", "c0_40w", "c0_40tr", "c0_40tc", "c0_40th", "c0_40td", "c0_40tg", "c0_40tu",
-	"c0_40vf", "c0_40vg", "c0_40vs", "c0_40wl", "c0_40wr", "c0_40wb", "c0_40wt", "c0_40wn",
-	"c0_40np", "c0_40npw", "c0_40ne", "c0_40ns",
-	"c0_34", "c0_34a", "c0_34k", "c0_34o", "c0_34m", "c0_34b", "c0_34q", "c0_34qc", "c0_34d", "c0_34n", "c0_34s", "c0_34sh", "c0_34sg", "c0_34t", "c0_34ta", "c0_34v",
-	"c0_34va", "c0_34qa", "c0_34qs", "c0_34qh", "c0_34bm", "c0_34bl", "c0_34bx", "c0_34vn", "c0_35", "c0_35n", "c0_35s", "c0_40tv", "c0_40tp", "c0_40to"]
+	"c0_32s",
+	"c0_34m", "c0_34b", "c0_34q", "c0_34qc", "c0_34d", "c0_34n", "c0_34s", "c0_34sh", "c0_34sg", "c0_34t", "c0_34ta", "c0_34v",
+	"c0_34va", "c0_34qa", "c0_34qs", "c0_34qh", "c0_34bm", "c0_34bl", "c0_34bx", "c0_34vn", "c0_35", "c0_35n", "c0_35s"]
 
 ## Every beat has an illustration planned, and every plan points at a real
 ## entry of the art prompt library; the render itself is installed, or the
@@ -1057,7 +1051,7 @@ func test_an_old_reign_hears_the_confession_as_a_new_one_does() -> void:
 		for old: bool in [false, true]:
 			var saved := __council_of(DEATH, 24)
 			if old:
-				saved.knowledge.erase(SECRET)
+				saved.people.knowledge.erase(SECRET)
 			var path := dir.path_join("reign.json")
 			assert_true(SaveLoad.save_game(saved, path))
 			var kernel := Kernel.new(SuiteData.repo())
@@ -1267,7 +1261,7 @@ func test_the_manor_shown_can_take_the_mill() -> void:
 	var shown := out.effects.filter(func(e: Effect) -> bool:
 		return e is Effect.Deed and (e as Effect.Deed).kind == "show_manor")
 	assert_eq(shown.size(), 1)
-	assert_true(s.manor_works.is_empty())
+	assert_true(s.land.works_under_way().is_empty())
 	assert_eq(float(s.metrics["lord_civil"]), stores)
 	var req := ActionRequest.make("MANOR_BUILD", {"cell": (shown[0] as Effect.Deed).manor, "building": "mill"})
 	assert_eq(ActionSystem.new(data).validate(req, s), Msg.ok())
@@ -1283,10 +1277,10 @@ func test_the_harvest_counts_the_works_that_stand() -> void:
 	ManorBuildings.start_work(data, s, fields[0], "mill", "test")
 	assert_eq(EventEffects.apply("harvest_works:the mills", s, data), [], "a mill half built grinds nothing")
 	for n in [1, 3, 14]:
-		s.manor_buildings.clear()
+		for cell in s.land.built():
+			SuiteData.stand(s, cell, [])
 		for i in n:
-			var key := str(fields[i % 7])
-			s.manor_buildings[key] = (s.manor_buildings.get(key, []) as Array) + ["mill" if i < 7 else "granary"]
+			s.land.raise_building(fields[i % 7], "mill" if i < 7 else "granary")
 		var had := float(s.metrics["grain"])
 		var out := EventEffects.apply("harvest_works:the mills", s, data)
 		var want := minf(each * n, data.bal("harvest_works_cap"))

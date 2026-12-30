@@ -63,7 +63,7 @@ func test_an_order_without_a_mode_is_a_reprimand() -> void:
 	assert_eq((s.characters[ANSEL] as Character).opinion - before, int(data.bal("punish_opinion")))
 	assert_true(FactionSystem.at_court(s, ANSEL))
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make(Punishments.ORDER, {"mode": "behead"}, EDGAR), __settled(s))), "order.refused.cooldown")
-	s.cooldowns.clear()
+	s.orders.cooldowns.clear()
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make(Punishments.ORDER, {"mode": "behead"}, EDGAR), __settled(s))), "order.refused.punish_bad_mode")
 
 
@@ -89,7 +89,7 @@ func test_a_minister_of_a_faction_the_king_knows_can_be_taken() -> void:
 	const MINISTERS: Array[String] = [BRANDT, "char_steward", "char_spymaster"]
 	s.tick = 24
 	FactionSystem.found(data, s, PARTY, "petition", 45, MINISTERS + ["char_chaplain"])
-	s.factions[PARTY].told = "petition"
+	Faction.edit_of(s, PARTY).told = "petition"
 	for who in MINISTERS:
 		assert_eq(__why(who), "order.refused.punish_unsettled", "%s before the second wave is over" % who)
 	EventState.edit_of(s).flags.append("spears_turned")
@@ -97,7 +97,7 @@ func test_a_minister_of_a_faction_the_king_knows_can_be_taken() -> void:
 	for who in MINISTERS:
 		assert_eq(__why(who), "", who)
 		var one := s.copy()
-		one.factions[PARTY].members[who].hidden = true
+		Faction.edit_of(one, PARTY).members[who].hidden = true
 		assert_eq(Msg.key_of(sys.validate(__exile(who), __settled(one))), "order.refused.punish_no_faction", "one who hides is not given away")
 		FactionSystem.end(data, one, PARTY, "it broke up")
 		assert_eq(Msg.key_of(sys.validate(__exile(who), __settled(one))), "order.refused.punish_no_faction")
@@ -105,17 +105,17 @@ func test_a_minister_of_a_faction_the_king_knows_can_be_taken() -> void:
 		assert_true(sys.execute(__jail(who), __settled(s)).ok, who)
 		assert_has(CouncilSeats.to_fill(data, s), seat)
 		assert_eq(Msg.key_of(sys.validate(__free(who), __settled(s))), "", "the way out is open again")
-		s.cooldowns.clear()
+		s.orders.cooldowns.clear()
 	assert_eq(StateRules.broken(data, s), [] as Array[String])
 
 
 ## The refusal is the same for one who hides in a faction as for one who stands in none.
 func test_a_refusal_does_not_give_a_hidden_member_away() -> void:
 	FactionSystem.found(data, s, PARTY, "conspiracy", 45, ["?" + ANSEL])
-	s.factions[PARTY].told = "conspiracy"
+	Faction.edit_of(s, PARTY).told = "conspiracy"
 	assert_eq(__why(ANSEL), "")
 	assert_false(Punishments.is_proven(data, s, ANSEL))
-	s.factions[PARTY].members[ANSEL].hidden = false
+	Faction.edit_of(s, PARTY).members[ANSEL].hidden = false
 	assert_true(Punishments.is_proven(data, s, ANSEL))
 
 
@@ -176,10 +176,8 @@ func __besiege(one: GameState, code: String) -> void:
 	Play.place(data, one, code, at, ArmySystem.ORDER_GARRISON)
 	for c: String in HostMind.regiments_of(one, host):
 		Play.place(data, one, c, at, ArmySystem.ORDER_GARRISON)
-	var mind: HostMind = one.ai_hosts[host]
-	mind.mode = HostMind.MODE_SIEGE
-	mind.target_kind = HostMind.KIND_TOWN
-	mind.target_id = town
+	HostIntent.turn(data, one, host, HostMind.MODE_SIEGE, "test")
+	HostMind.edit_of(one, host).aim(HostMind.KIND_TOWN, town)
 	EnemyHostMarch.ensure_deployments(data, one)
 	assert_true(SiegeGround.besieged(data, one, town), "besieged")
 	assert_eq(ArmyGround.garrison_town(data, one, code), town)
@@ -218,7 +216,7 @@ func test_the_kins_feud_does_not_heal() -> void:
 	(s.characters[EDGAR] as Character).opinion = 100
 	assert_eq(FactionSystem.resolve_of(s, EDGAR, DUKE),
 		clampi(50 + roundi((Tie.feeling(s, EDGAR, DUKE) - fell) / 2.0), 0, 100))
-	assert_eq(SaveLoad.state_hash(GameState.from_dict(s.to_dict())), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), SaveLoad.state_hash(s))
 
 
 ## Kin with no love for him have no feud over him, and one without kin leaves none.
@@ -247,7 +245,7 @@ func test_a_cell_and_the_way_out_of_it() -> void:
 	assert_true(FactionSystem.in_a_cell(s, ANSEL))
 	assert_true(TriggerDsl.evaluate("held=" + ANSEL, s, data), "the story reads the same mark")
 	assert_eq(Tie.edge(s, EDGAR, KING).type, Tie.FEUD)
-	s.cooldowns.clear()
+	s.orders.cooldowns.clear()
 	assert_eq(__why(ANSEL), "order.refused.punish_in_a_cell")
 	assert_eq(StateRules.broken(data, s), [] as Array[String])
 	before = float(s.metrics["legitimacy"])

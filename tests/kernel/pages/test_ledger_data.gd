@@ -11,7 +11,7 @@ func before_all() -> void:
 func test_the_tables_load_in_file_order() -> void:
 	var f := FileAccess.open("res://data/screens/ledger/ledger_lenses.csv", FileAccess.READ)
 	f.get_csv_line()  # the header
-	assert_eq(String(data.ledger_lenses[0].lens), String(f.get_csv_line()[0]), "the file's first row first")
+	assert_eq(String(LookTables.all().ledger_lenses[0].lens), String(f.get_csv_line()[0]), "the file's first row first")
 	assert_gt(data.ledger_types.size(), 20)
 	assert_gt(data.ledger_links.size(), 30)
 	assert_gt(data.ledger_actions.size(), 5)
@@ -32,8 +32,8 @@ func test_every_court_relation_type_has_a_link_row() -> void:
 		assert_eq(links[t].resolver, "court_relations")
 
 func test_the_palette_is_colours() -> void:
-	assert_true(data.ledger_palette["thread_live"] is Color)
-	assert_true(data.ledger_palette.has("sky_top"))
+	assert_true(LookTables.all().ledger_palette["thread_live"] is Color)
+	assert_true(LookTables.all().ledger_palette.has("sky_top"))
 
 func test_the_look_numbers_are_balance() -> void:
 	for key in ["ledger_galaxy_passes", "ledger_camera_distance",

@@ -1,4 +1,6 @@
 extends GutTest
+
+const SuiteData := preload("res://tests/suite_data.gd")
 const CrownSiege := preload("res://tests/crown_siege.gd")
 ## What the commander writes from the king's own siege (SiegeLetters): the days that make a letter, what
 ## it tells, how it reaches the king, and the order it offers.
@@ -14,7 +16,8 @@ func before_each() -> void:
 
 
 func _route(events: Array) -> void:
-	SiegeLetters.route(siege.repo, siege.state, WarNews.of_saved(events))
+	SiegeLetters.route(siege.repo, siege.state,
+		LettersOfTheDay.told_in(siege.repo, WarNews.of_saved(events), LettersOfTheDay.Teller.SIEGE))
 	siege.brought()
 
 
@@ -90,12 +93,6 @@ func test_no_engines_cost_is_told_before_a_citadel() -> void:
 	assert_does_not_have(told, "letter.siege.engines_cost")
 
 
-func test_a_hosts_change_of_mode_is_no_letter_of_ours() -> void:
-	var before := _letters().size()
-	_route([{"type": "host_mode", "host": "main", "mode": HostMind.MODE_WITHDRAW, "why": "", "day": 1}])
-	assert_eq(_letters().size(), before)
-
-
 func test_it_says_how_many_days_the_ladders_want() -> void:
 	var id := Siege.of_town(siege.state, siege.town)
 	var need := TownMilitia.works_rule(siege.repo, siege.state, siege.town).ladder_man_days
@@ -149,12 +146,12 @@ func test_each_end_has_its_own_words() -> void:
 func test_it_rides_to_the_capital() -> void:
 	siege.repo.balance["courier_base_km_per_day"] = 80.0
 	var before := _letters().size()
-	SiegeLetters.route(siege.repo, siege.state, WarNews.of_saved([_event("repulsed", {"ladders": true})]))
+	SiegeLetters.route(siege.repo, siege.state, SiegeNews.of_rows([_event("repulsed", {"ladders": true})]))
 	assert_eq(_letters().size(), before, "not yet with him")
 	var rider: Courier = siege.state.couriers.back()
 	assert_eq(CourierCard.carrying_words(siege.repo, siege.state, rider),
 		Msg.make("courier.carrying", {"orders": [Msg.make("courier.order.siege_letter", {"town": siege.town})]}))
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(siege.state.to_dict())))
+	var saved := SuiteData.reloaded(siege.state)
 	assert_eq(saved.to_dict(), siege.state.to_dict(), "a save keeps the letter on the road")
 	for _i: int in 20:
 		if not siege.state.couriers.any(func(c: Courier) -> bool: return c.id == rider.id):

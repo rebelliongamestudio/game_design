@@ -99,7 +99,7 @@ func bar() -> ScaleBar.Bar:
 func _get_minimum_size() -> Vector2:
 	if _repo == null:
 		return Vector2.ZERO
-	var rows := _rows(_repo)
+	var rows := _rows()
 	return Vector2(LookTables.number("war_key_width_px"),
 		LookTables.number("war_key_rose_px") + LookTables.number("war_key_gap_px") + float(rows) * LookTables.number("war_key_row_px"))
 
@@ -112,7 +112,7 @@ func _draw() -> void:
 	_draw_rose(Vector2(rose * 0.5, rose * 0.5), rose * 0.5, ink)
 	# the shared bar draws in the bottom-right of `area`, map_scale_bar_margin_px in
 	var inset := LookTables.number("map_scale_bar_margin_px")
-	ScaleBar.draw(self, _repo, bar(), Vector2(size.x + inset, rose + inset - LookTables.number("war_key_gap_px")))
+	ScaleBar.draw(self, bar(), Vector2(size.x + inset, rose + inset - LookTables.number("war_key_gap_px")))
 	var top := rose + LookTables.number("war_key_gap_px")
 	var row_h := LookTables.number("war_key_row_px")
 	var cols := maxi(1, int(LookTables.number("war_key_columns")))
@@ -120,7 +120,7 @@ func _draw() -> void:
 	var font := UiPalette.role_font("body")
 	var font_px := int(LookTables.number("war_key_font_px"))
 	var mark_w := LookTables.number("war_key_mark_px")
-	var per_col := _rows(_repo)
+	var per_col := _rows()
 	for i in LEGEND.size():
 		@warning_ignore("integer_division")
 		var col := i / per_col
@@ -130,18 +130,18 @@ func _draw() -> void:
 		_draw_mark(String(LEGEND[i]["key"]), Rect2(x, y - row_h * 0.35, mark_w, row_h * 0.7), ink)
 		if font != null:
 			DrawText.line(self, font, Vector2(x + mark_w + LookTables.number("war_key_gap_px"), y + float(font_px) * 0.35),
-				Words.say(NameAnswers.of_the_tables(_repo), "ui.war.legend." + String(LEGEND[i]["key"])), HORIZONTAL_ALIGNMENT_LEFT, label_width(_repo, size.x), font_px, ink)
+				Words.say(NameAnswers.of_the_tables(_repo), "ui.war.legend." + String(LEGEND[i]["key"])), HORIZONTAL_ALIGNMENT_LEFT, label_width(size.x), font_px, ink)
 
 
 ## The width a legend word gets in a slip `slip_w` wide: its column less the
 ## mark and the gap before the text (the text's x and this budget share both).
-static func label_width(repo: DataRepository, slip_w: float) -> float:
+static func label_width(slip_w: float) -> float:
 	var cols := maxi(1, int(LookTables.number("war_key_columns")))
 	return slip_w / float(cols) - LookTables.number("war_key_mark_px") - LookTables.number("war_key_gap_px")
 
 
 ## The legend's rows: its entries over war_key_columns columns, rounded up.
-static func _rows(repo: DataRepository) -> int:
+static func _rows() -> int:
 	var cols := maxi(1, int(LookTables.number("war_key_columns")))
 	@warning_ignore("integer_division")
 	var rows := (LEGEND.size() + cols - 1) / cols
@@ -188,7 +188,8 @@ func _draw_mark(key: String, r: Rect2, ink: Color) -> void:
 	var dash := LookTables.number("war_key_dash_px")
 	if key.begins_with("mark_"):   # the map's marks, a hazard in rubric
 		var type := key.trim_prefix("mark_")
-		WarMarkGlyph.draw(self, _repo.war_marks[type].glyph if _repo.war_marks.has(type) else "dot", r.get_center(), r.size.y * 0.9,
+		var look: MarkLook = LookTables.all().war_mark_looks.get(type)
+		WarMarkGlyph.draw(self, look.glyph if look != null else "dot", r.get_center(), r.size.y * 0.9,
 			pal.get("hazard_ink", pal["rubric"]) if _repo.war_mark_hazards.has(type) else ink)
 		return
 	if key.begins_with("works_"):   # a works' glyph by family

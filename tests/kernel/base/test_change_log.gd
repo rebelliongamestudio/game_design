@@ -1,5 +1,5 @@
 extends GutTest
-## ChangeLog: what the seven logs share, and the lines of an older save.
+## ChangeLog: what the logs share.
 
 
 static func _line(about: String, kind: String, tick := 1) -> Change.Entry:
@@ -21,45 +21,6 @@ func test_the_last_line_about_a_thing() -> void:
 	assert_eq(ChangeLog.last(log, "a", "owner").tick, 1)
 	assert_null(ChangeLog.last(log, "c"))
 	assert_null(ChangeLog.last(log, "b", "built"))
-
-
-## One line of each kind, as saves held them when every log had names of its own.
-func test_an_older_saves_lines_are_read() -> void:
-	var why := {"key": "k", "params": {}}
-	var cases := [
-		[{"tick": 1, "delta": -8, "reason": why}, {"delta": -8}],
-		[{"tick": 1, "attribute": "health", "delta": -3, "reason": why}, {"delta": -3, "about": "health"}],
-		[{"tick": 1, "path": "metrics.treasury", "delta": -2.5, "reason": why, "source": "defeat"},
-			{"delta": -2.5, "about": "metrics.treasury", "source": "defeat"}],
-		[{"tick": 1, "path": "a.b", "delta": 0.0, "value": "war", "reason": why, "source": "order"},
-			{"delta": 0.0, "about": "a.b", "to": "war", "source": "order"}],
-		[{"tick": 1, "province": "p", "from": "x", "to": "y", "reason": why}, {"delta": 0.0, "about": "p", "from": "x", "to": "y"}],
-		[{"axis": "chivalry", "realm": "x", "delta": 5, "reason": why, "from_tier": 0, "to_tier": 1, "tick": 1},
-			{"delta": 5, "about": "x.chivalry", "from": "0", "to": "1"}],
-		[{"tick": 1, "day": 9, "group": "3", "change": "left", "codes": "u1", "reason": why},
-			{"delta": 0.0, "about": "3", "kind": "left", "to": "u1"}],
-		[{"tick": 1, "cell": 7, "from": "x", "to": "y", "reason": why},
-			{"delta": 0.0, "about": "7", "kind": ChangeLog.OWNER, "from": "x", "to": "y"}],
-		[{"tick": 1, "cell": 7, "annexed_from": "p", "annexed_to": "q", "reason": why},
-			{"delta": 0.0, "about": "7", "kind": ChangeLog.ANNEXED, "from": "p", "to": "q"}],
-		[{"tick": 1, "cell": 7, "focus": "fish", "reason": why}, {"delta": 0.0, "about": "7", "kind": ChangeLog.FOCUS, "to": "fish"}],
-		[{"tick": 1, "cell": 7, "building": "mill", "reason": why}, {"delta": 0.0, "about": "7", "kind": ChangeLog.BUILT, "to": "mill"}],
-		[{"tick": 1, "cell": 7, "building": "mill", "begun": 4, "reason": why},
-			{"delta": 4, "about": "7", "kind": ChangeLog.BEGUN, "to": "mill"}],
-		[{"tick": 1, "cell": 7, "building": "mill", "rushed": 2, "reason": why},
-			{"delta": 2, "about": "7", "kind": ChangeLog.RUSHED, "to": "mill"}],
-		[{"tick": 1, "cell": 7, "building": "mill", "demolished": 15.0, "reason": why},
-			{"delta": 15, "about": "7", "kind": ChangeLog.DEMOLISHED, "to": "mill"}],
-	]
-	for case: Array in cases:
-		var log: Array[Change.Entry] = []
-		ChangeLog.read([case[0]], log)
-		var want: Dictionary = {"tick": 1, "reason": why}.merged(case[1])
-		assert_eq(log[0].to_dict(), want)
-		assert_eq(typeof(log[0].to_dict()["delta"]), typeof(want["delta"]), str(want))
-		var again: Array[Change.Entry] = []
-		ChangeLog.read(StateRecord.save_list(log), again)
-		assert_eq(again[0].to_dict(), want, "and read again as it is")
 
 
 ## A copy has its own list; the line in both is the same one, never written again.

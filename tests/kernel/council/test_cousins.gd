@@ -104,7 +104,7 @@ func test_the_princess_who_goes_over_stands_in_the_faction() -> void:
 	assert_eq(s.characters[NORA].seat, "")
 	assert_false(NORA in s.council.values())
 	assert_eq(s.factions[PARTY].members[NORA].commitment, 70)
-	s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	s = SuiteData.reloaded(s)
 	EventState.edit_of(s).scheduled.clear()
 	s.tick = 28
 	FactionCourse.settle_month(data, s)

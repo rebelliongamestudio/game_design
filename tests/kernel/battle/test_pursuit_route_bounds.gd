@@ -49,9 +49,8 @@ func _fixture(path: Array, extra: Dictionary) -> Dictionary:
 	for i in polys.size():
 		repo.province_borders[outside if i == 3 else inside].append(MapEconomy.cell_polygon(repo, repo.cells[i + 1]))
 	repo.derived_cache.drop(&"map_economy")
-	state.manor_province.clear()
-	state.battles = [Battle.from_dict({"id": 9460, "att": [code], "def": [enemy], "rounds": 0, "town": "",
-		"actions": {"att": {"kind": "hold"}, "def": {"kind": "retreat"}}})]
+	SuiteData.lay_anew(repo, state)
+	state.battles = [Battle.from_dict({"id": 9460, "att": {"units": [code], "order": {"kind": "hold"}}, "def": {"units": [enemy], "order": {"kind": "retreat"}}, "rounds": 0, "town": ""})]
 	var order := {"id": "route", "unit": code, "battle_id": 9460, "task": "pursue", "target_unit": enemy}
 	var bounds := extra.duplicate()
 	if bounds.get("region", "") == "inside":
@@ -111,7 +110,7 @@ func test_midpoint_json_retry_and_same_meaning_reissue_keep_distance() -> void:
 	var f := _fixture([Vector2i(900,100)], {"max_route_m": 350})
 	_step(f, 800, 0, 4)
 	assert_eq(BattleTaskSystem.current(f.state, f.code).pursuit.route_m, 200)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var back := SuiteData.reloaded(f.state)
 	var replay := f.duplicate()
 	replay.state = back
 	for branch: Dictionary in [f, replay]:
@@ -126,7 +125,7 @@ func test_same_meaning_reissue_keeps_partial_and_completed_budget() -> void:
 	var f := _fixture([Vector2i(900,100)], {"max_route_m": 350})
 	_step(f, 800, 0, 4)
 	# Receipt still requires the original live battle; movement itself was out of it.
-	var battle := Battle.from_dict({"id": 9460, "att": [f.code], "def": [f.enemy], "rounds": 0, "town": ""})
+	var battle := Battle.from_dict({"id": 9460, "att": {"units": [f.code]}, "def": {"units": [f.enemy]}, "rounds": 0, "town": ""})
 	for id: String in ["partial", "completed"]:
 		f.state.battles.assign([battle])
 		var order: Dictionary = BattleTaskSystem.current(f.state, f.code).request.to_dict()
@@ -153,8 +152,7 @@ func test_target_return_does_not_restart_bounded_task_or_leave_contact() -> void
 	BattleTaskSystem.track_day(f.repo, f.state)
 	_assert_stop(f, before, 250)
 	var today: int = f.state.absolute_day()
-	var battle := Battle.from_dict({"id": 9460, "att": [f.code], "def": [f.enemy], "rounds": 0, "town": "", "place_x_m": 355, "place_y_m": 100,
-		"actions": {"att": {"kind": "attack"}, "def": {"kind": "attack"}}, "deployment_axis_deg": 180, "cells_version": 1,
+	var battle := Battle.from_dict({"id": 9460, "att": {"units": [f.code], "order": {"kind": "attack"}}, "def": {"units": [f.enemy], "order": {"kind": "attack"}}, "rounds": 0, "town": "", "place_x_m": 355, "place_y_m": 100, "deployment_axis_deg": 180, "cells_version": 1,
 		"cells": {f.code: {"line": BattleCells.FRONT, "file": 0}, f.enemy: {"line": BattleCells.FRONT, "file": 0}},
 		"formed_day": {f.code: today, f.enemy: today}, "joined_day": today, "deployed_day": today})
 	f.state.battles.assign([battle])
@@ -191,7 +189,7 @@ func test_diagonal_rounding_never_exceeds_distance() -> void:
 
 func test_live_province_change_moves_the_route_boundary() -> void:
 	var f := _fixture([Vector2i(900,100)], {"region": "inside"})
-	f.state.manor_province["4"] = f.inside
+	f.state.land.join([4], f.inside)
 	_step(f, 800)
 	assert_eq(int(f.state.regiments[f.code].x_m), 900)
 	assert_eq(BattleTaskSystem.current(f.state, f.code).status, "received")

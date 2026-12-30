@@ -113,7 +113,7 @@ func on_new_missives(ids: Array, in_talk := false) -> void:
 				host.session.publish_news(m.title)
 			var from: Rect2 = host.news_ticker().get_global_rect() if host.news_ticker() != null \
 				else Rect2(host.get_viewport_rect().size * 0.5, Vector2.ZERO)
-			EnvelopeFlight.fly(host, from, __tab_rect(), false, host.session.kernel.data) \
+			EnvelopeFlight.fly(host, from, __tab_rect(), false) \
 				.landed.connect(host.tools.refresh_missive_badge)
 	if not __one_stands():
 		__next()
@@ -150,7 +150,7 @@ func __next() -> void:
 ## Seal: the dialog shrinks into an envelope and flies to
 ## the tab, then the next waiting report (if any) opens.
 func on_sealed(from: Rect2) -> void:
-	var f := EnvelopeFlight.fly(host, from, __tab_rect(), true, host.session.kernel.data)
+	var f := EnvelopeFlight.fly(host, from, __tab_rect(), true)
 	f.landed.connect(func() -> void:
 		host.tools.refresh_missive_badge()
 		__next())

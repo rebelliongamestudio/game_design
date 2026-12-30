@@ -26,8 +26,8 @@ func _letters() -> LetterAnswers:
 func test_supply_lines_are_not_inked_into_the_intel() -> void:
 	for c in state.regiments.keys():
 		if not Units.is_naval(repo, String(c)):
-			state.supply_lines[c] = SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1)
-			SupplyLine.edit_of(state, c).state = SupplyLines.FLOWING
+			state.march.set_line(c, SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
+			state.march.line_to_write(c).state = SupplyLines.FLOWING
 	assert_false(WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), _sheet_of_first_regiment(), 1024).has("supply"))
 
 
@@ -66,7 +66,7 @@ func test_the_key_turns_with_the_day() -> void:
 
 func test_the_key_turns_with_land_and_letters_too() -> void:
 	var a := WarIntelInk.cache_key(SuiteData.war_room(repo, state), 0)
-	state.manor_owner["1"] = "someone"
+	state.land.give(repo.manors.keys()[0], "someone")
 	var b := WarIntelInk.cache_key(SuiteData.war_room(repo, state), 0)
 	assert_ne(b, a, "a manor changing hands can move a supply road")
 	state.next_missive_id += 1
@@ -90,7 +90,7 @@ func test_a_known_hazard_is_hatched_and_named_and_an_unknown_is_not() -> void:
 	var r: Rect2 = s["rect"]
 	var cells: Array = []
 	for c: int in repo.cells:
-		if not MapTerrain.is_water(repo.cells[c]) and r.has_point(MapTerrain.cell_center(repo, repo.cells[c])):
+		if not MapTerrain.is_water(repo.cells[c]) and r.has_point(MapCoords.cell_center(repo, repo.cells[c])):
 			cells.append(c)
 		if cells.size() >= 3:
 			break
@@ -115,11 +115,11 @@ func test_a_hazards_name_sits_inside_one_of_its_cells_and_on_the_sheet() -> void
 	# two land cells at opposite corners of the sheet: their mean lies between them, in neither
 	var land: Array = []
 	for c: int in repo.cells:
-		if not MapTerrain.is_water(repo.cells[c]) and r.has_point(MapTerrain.cell_center(repo, repo.cells[c])):
+		if not MapTerrain.is_water(repo.cells[c]) and r.has_point(MapCoords.cell_center(repo, repo.cells[c])):
 			land.append(c)
 	land.sort_custom(func(a: int, b: int) -> bool:
-		var pa := MapTerrain.cell_center(repo, repo.cells[a])
-		var pb := MapTerrain.cell_center(repo, repo.cells[b])
+		var pa := MapCoords.cell_center(repo, repo.cells[a])
+		var pb := MapCoords.cell_center(repo, repo.cells[b])
 		return pa.x + pa.y < pb.x + pb.y)
 	var cells: Array = [land[0], land[land.size() - 1]]
 	Hazards.add(state, "hz", "Rebels", "Split Rebels", cells, state.tick, state.tick + 2, "test")

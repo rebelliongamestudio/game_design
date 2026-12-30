@@ -62,16 +62,16 @@ func test_a_halt_into_garrison_is_held_once_and_dropped_on_a_new_march() -> void
 	LookTables.numbers["map3d_unit_settle_hit_s"] = 0.25
 	var settle := Map3DUnitSettle.new()
 	var piece := _marching_piece(1.0)
-	assert_true(settle.holds(repo, "r", piece, Map3DLayerUnits.GARRISON), "held for the footfall")
+	assert_true(settle.holds("r", piece, Map3DLayerUnits.GARRISON), "held for the footfall")
 	assert_true(piece.clip.settling, "its figures keep their pace")
-	assert_true(settle.holds(repo, "r", piece, Map3DLayerUnits.GARRISON), "still held, not restarted")
+	assert_true(settle.holds("r", piece, Map3DLayerUnits.GARRISON), "still held, not restarted")
 	assert_eq(settle.pending_count(), 1)
 	settle.cancel("r", piece)
 	assert_eq(settle.pending_count(), 0)
 	assert_false(piece.clip.settling)
-	assert_false(settle.holds(repo, "r", piece, Map3DLayerUnits.STANDBY), "only GARRISON is held")
+	assert_false(settle.holds("r", piece, Map3DLayerUnits.STANDBY), "only GARRISON is held")
 	piece.build.steps = []
-	assert_false(settle.holds(repo, "r", piece, Map3DLayerUnits.GARRISON), "no steps: at once")
+	assert_false(settle.holds("r", piece, Map3DLayerUnits.GARRISON), "no steps: at once")
 
 
 func test_a_settling_piece_keeps_its_pace() -> void:
@@ -81,7 +81,7 @@ func test_a_settling_piece_keeps_its_pace() -> void:
 	anim.speed_scale = 3.0
 	piece.clip.settling = true
 	var day := Map3DDayMarch.new()
-	Map3DUnitRig.keep_pace(repo, piece, day, 0.5, 1, "r")
+	Map3DUnitRig.keep_pace(piece, day, 0.5, 1, "r")
 	assert_eq(anim.speed_scale, 3.0, "held at the march's pace, not reset to 1")
 
 
@@ -110,9 +110,9 @@ func test_a_halt_drops_on_the_very_next_footfall() -> void:
 	LookTables.numbers["map3d_unit_settle_hit_s"] = 0.25
 	var settle := Map3DUnitSettle.new()
 	var piece := _marching_piece(1.2)
-	assert_true(settle.holds(repo, "r", piece, Map3DLayerUnits.GARRISON))
+	assert_true(settle.holds("r", piece, Map3DLayerUnits.GARRISON))
 	assert_almost_eq(float(settle._pending["r"]["left"]), 0.08, 0.0001, "the very next footfall")
 	assert_eq(float(settle._pending["r"]["sound_in"]), 0.0, "the clank at once")
 	var far := _marching_piece(0.0)  # share 0: the footfall 0.14 is 0.28 s off, past the lead
-	assert_true(settle.holds(repo, "f", far, Map3DLayerUnits.GARRISON))
+	assert_true(settle.holds("f", far, Map3DLayerUnits.GARRISON))
 	assert_almost_eq(float(settle._pending["f"]["sound_in"]), 0.03, 0.0001, "started its lead early")

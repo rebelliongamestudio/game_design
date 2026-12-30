@@ -52,8 +52,8 @@ func before_each() -> void:
 		if String(c) != code:
 			var use := ArmyStores.supply_use(repo, Units.row(repo, String(c)), s)
 			Regiment.edit_of(s, c).supplies = ArmyStores.max_units(repo, use) + use
-	s.supply_lines[code] = SupplyLines.new_record(town, 1000, 1)
-	SupplyLine.edit_of(s, code).state = SupplyLines.FLOWING
+	s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
+	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	Regiment.edit_of(s, code).supplies = 0
 	s.day = 5
 	s.metrics["treasury"] = 100000.0
@@ -75,21 +75,21 @@ func _stock(t: String, crown: int) -> void:
 	TownStores.sync_metrics(repo, s)
 
 func _of(ev: Array, type: String) -> Array:
-	return ev.filter(func(e: Dictionary) -> bool: return String(e["type"]) == type and String(e["regiment"]) == code)
+	return ev.filter(func(e: RegimentNews) -> bool: return e.kind == type and e.regiment == code)
 
 func _no_cut() -> void:
 	assert_true(SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)).is_empty(), "no foe on the road")
 	assert_true(SupplyLines.siege_cut(repo, s, code).is_empty(), "no siege")
 
 func _ln() -> SupplyLine:
-	return s.supply_lines[code]
+	return s.march.supply_lines[code]
 
 
 ## The news bar's lines of a day whose supply is `events`.
 func __news(events: Array) -> Array:
-	var journal := DayJournal.new()
-	journal.supply = events
-	return DayNews.lines(repo, s, DayEvents.of(journal, s.absolute_day(), [], []))
+	OutsideListener.of_the_day(s)   # what waited before
+	MarshalNews.tell(repo, s, events)
+	return DayNews.lines(repo, s, DayEvents.of(DayJournal.new(), s.absolute_day(), [], [], [], OutsideListener.of_the_day(s)))
 
 
 func test_a_town_ahead_breaks_the_line_once_and_it_delivers_nothing() -> void:
@@ -116,7 +116,7 @@ func test_it_flows_again_past_the_hysteresis_with_one_event() -> void:
 	_place(4.5)   # 4.5 > 5 - 1: still broken
 	var ev := SupplyLines.day_step(repo, s)
 	assert_eq(String(_ln().state), SupplyLines.FRONT)
-	assert_eq(ev.filter(func(e: Dictionary) -> bool: return String(e["regiment"]) == code).size(), 0)
+	assert_eq(ev.filter(func(e: RegimentNews) -> bool: return e.regiment == code).size(), 0)
 	assert_eq(TownStores.stock_of(s, town).crown, 100000)
 	_place(3.5)   # 3.5 <= 4: flows again
 	ev = SupplyLines.day_step(repo, s)
@@ -160,7 +160,7 @@ func test_wagons_reaching_a_column_behind_their_town_say_only_the_break() -> voi
 ## A regiment camped by a realm town is still topped up by its town when its
 ## line breaks: the refill is no line (only a chosen town's line breaks).
 func test_the_home_town_refill_is_not_touched() -> void:
-	s.supply_lines.clear()
+	s.march.supply_lines.clear()
 	var codes: Array = s.regiments.keys()
 	codes.sort()
 	for c in codes:
@@ -181,13 +181,13 @@ func test_the_home_town_refill_is_not_touched() -> void:
 		_stock(held, 100000)
 		if ahead != held:
 			_stock(ahead, 100000)
-		s.supply_lines[c] = SupplyLines.new_record(ahead, 1000, 1)
-		SupplyLine.edit_of(s, c).state = SupplyLines.FLOWING
+		s.march.set_line(c, SupplyLines.new_record(ahead, 1000, 1))
+		s.march.line_to_write(c).state = SupplyLines.FLOWING
 		var ev := SupplyLines.day_step(repo, s)
-		assert_eq(String(s.supply_lines[c].state), SupplyLines.FRONT)
-		assert_true(ev.any(func(e: Dictionary) -> bool: return String(e["type"]) == "front" and String(e["regiment"]) == String(c)))
+		assert_eq(String(s.march.supply_lines[c].state), SupplyLines.FRONT)
+		assert_true(ev.any(func(e: RegimentNews) -> bool: return e.kind == "front" and e.regiment == String(c)))
 		assert_gt(int(s.regiments[c].supplies), 0, "its town still tops it up")
-		assert_eq(int(s.supply_lines[c].m_drawn), 0, "the line draws nothing")
+		assert_eq(int(s.march.supply_lines[c].m_drawn), 0, "the line draws nothing")
 		return
 	fail_test("no camped regiment with a realm town ahead of it")
 
@@ -197,21 +197,21 @@ func test_the_home_town_refill_is_not_touched() -> void:
 func test_an_old_save_line_loads_and_breaks() -> void:
 	_place(3.5)
 	_no_cut()
-	var old := GameState.from_dict(s.to_dict())
-	assert_eq(String(old.supply_lines[code].state), SupplyLines.FLOWING)
+	var old := SuiteData.reloaded(s)
+	assert_eq(String(old.march.supply_lines[code].state), SupplyLines.FLOWING)
 	SupplyLines.day_step(repo, old)
-	assert_eq(String(old.supply_lines[code].state), SupplyLines.FLOWING)
-	assert_gt(int(old.supply_lines[code].m_drawn), 0)
+	assert_eq(String(old.march.supply_lines[code].state), SupplyLines.FLOWING)
+	assert_gt(int(old.march.supply_lines[code].m_drawn), 0)
 	_place(6.0)
-	var later := GameState.from_dict(s.to_dict())
+	var later := SuiteData.reloaded(s)
 	SupplyLines.day_step(repo, later)
-	assert_eq(String(later.supply_lines[code].state), SupplyLines.FRONT)
-	var back := GameState.from_dict(later.to_dict())
-	assert_eq(String(back.supply_lines[code].state), "front")
+	assert_eq(String(later.march.supply_lines[code].state), SupplyLines.FRONT)
+	var back := SuiteData.reloaded(later)
+	assert_eq(String(back.march.supply_lines[code].state), "front")
 
 
 func test_the_order_refuses_a_town_ahead_where_the_column_stands_when_run() -> void:
-	s.supply_lines.clear()
+	s.march.supply_lines.clear()
 	var actions := ActionSystem.new(repo)
 	var req := ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": town, "rate": 1000})
 	_place(3.5)
@@ -236,9 +236,8 @@ func test_the_cards_the_slip_and_the_news_say_it_plainly() -> void:
 	var brief: Array = ((Words.worded(NameAnswers.of(repo, s), WarFolio.brief(repo, s, code)) as Dictionary)["rows"] as Array).filter(
 		func(r: Dictionary) -> bool: return String(r["label"]) == "Line")
 	assert_eq(String(brief[0]["text"]), broken)
-	var supply: Dictionary = (Words.worded(NameAnswers.of(repo, s), WarFolio.sections(repo, s, code)) as Array).filter(
-		func(x: Dictionary) -> bool: return String(x["key"]) == "supply")[0]
-	var row: Array = (supply["rows"] as Array).filter(func(r: Dictionary) -> bool: return String(r["label"]) == "Line")
+	var supply: WarFolio.Section = WarFolio.sections(repo, s, code).filter(func(x: WarFolio.Section) -> bool: return x.key == "supply")[0]
+	var row: Array = (Words.worded(NameAnswers.of(repo, s), supply.rows) as Array).filter(func(r: Dictionary) -> bool: return String(r["label"]) == "Line")
 	assert_true(String(row[0]["text"]).begins_with(broken), String(row[0]["text"]))
 	var slip: Array = Words.worded(NameAnswers.of(repo, s), WarPieceSlip.lines(repo, WarPieceSlip.reading(repo, s, [code])))
 	assert_eq(String(slip[slip.size() - 2]["text"]), "Line broken")

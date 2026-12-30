@@ -69,9 +69,9 @@ func test_a_crowds_own_spacing_leaves_the_battles_ranks_alone() -> void:
 	var art: FigureArt = LookTables.all().army_art["archers"]
 	var scene: PackedScene = load(GameArt.path(GameArt.ARMY_MODELS, "archers"))
 	var was := art.crowd_spacing
-	var close := Map3DFormation.piece(repo, scene, art, "x", 12, 1.6)
+	var close := Map3DFormation.piece(scene, art, "x", 12, 1.6)
 	art.crowd_spacing = art.spacing
-	var wide := Map3DFormation.piece(repo, scene, art, "x", 12, 1.6)
+	var wide := Map3DFormation.piece(scene, art, "x", 12, 1.6)
 	art.crowd_spacing = was
 	assert_lt(close.build.half_w_m, wide.build.half_w_m, "closer together outside a battle")
 	assert_eq(close.build.pitch, wide.build.pitch, "and the ranks of a battle's block as they were")

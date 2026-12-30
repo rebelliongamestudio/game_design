@@ -162,7 +162,7 @@ func test_the_next_letter_tells_the_days_between() -> void:
 		for figure: String in between:
 			between[figure] += int(_round_events(engine.day_battles)[0].results[m[1]].get(figure))
 	assert_gt(int(between["dead"]), 0, "the days between cost men")
-	s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	s = SuiteData.reloaded(s)
 	var battle: Battle = s.battles[0]
 	BattleLetters.route(repo, s, BattleNews.of_rows([{"kind": "break", "battle_id": battle.id, "codes": [m[1]]}]), [], [])
 	var letters := _battle_letters(s)
@@ -223,7 +223,7 @@ func test_the_news_of_a_reports_rider_names_the_battles_place() -> void:
 	var rider := ReportRider.send(repo, s, 7, KingReport.new(), Vector2i(200000, 90000))
 	var place := Words.text(NameAnswers.of(repo, s), MapManors.field_label(repo, s, "", Vector2i(200000, 90000)))
 	assert_ne(place, "")
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(CourierSystem.event_of("delivered", rider)))),
+	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, CourierSystem.event_of("delivered", rider))),
 		"The battle report from %s has come." % place)
 
 
@@ -494,9 +494,9 @@ func test_under_arms_does_not_count_the_dead() -> void:
 	assert_eq(Words.text(NameAnswers.of(repo, s), card.stat("army").text), "%d (45 wounded)" % (heads - 123))
 	assert_eq(card.fact("under_arms").text, str(heads - 123))
 	var rows: Dictionary = {}
-	for sec: Dictionary in WarFolio.sections(repo, s, code):
-		if String(sec["key"]) == "composition":
-			for r: Dictionary in sec["rows"]:
+	for sec in WarFolio.sections(repo, s, code):
+		if sec.key == "composition":
+			for r: Dictionary in sec.rows:
 				rows[Words.text(NameAnswers.of(repo, s), r["label"])] = Words.text(NameAnswers.of(repo, s), r["text"])
 	assert_eq(rows["Under arms"], WarRoom.group(heads - 123))
 	assert_eq(rows["Fit"], WarRoom.group(heads - 123 - 45))

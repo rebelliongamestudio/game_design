@@ -11,12 +11,12 @@ func before_each() -> void:
 	state = SuiteData.campaign(data, 42)
 
 func test_seed_facts_load_into_state() -> void:
-	assert_gte(state.knowledge.size(), 9, "seed facts present")
-	assert_true(state.knowledge.has("fact_chancellor_graft"))
+	assert_gte(state.people.knowledge.size(), 9, "seed facts present")
+	assert_true(state.people.knowledge.has("fact_chancellor_graft"))
 
 func test_every_seed_knower_exists_in_the_roster() -> void:
 	# init_from_data silently `continue`s past any id not in the roster, so
-	# asserting against state.knowledge (post-filter) can never fail. Assert
+	# asserting against state.people.knowledge (post-filter) can never fail. Assert
 	# against data.facts.csv rows directly so a typo in initial_knowers is
 	# actually caught.
 	for row: AuthoredFact in data.facts:
@@ -54,7 +54,7 @@ func test_add_fact_creates_a_runtime_fact() -> void:
 		Statement.new("loyalty", "you", "The king lied about the granaries.")))
 	KnowledgeBase.learn(state, "char_chaplain", "fact_test_lie", 90.0)
 	assert_true(KnowledgeBase.knows(state, "char_chaplain", "fact_test_lie"))
-	assert_eq(state.knowledge["fact_test_lie"].said.text,
+	assert_eq(state.people.knowledge["fact_test_lie"].said.text,
 		"The king lied about the granaries.")
 
 func test_facts_about_filters_by_type_and_subject_for_one_knower() -> void:
@@ -104,27 +104,20 @@ func test_describe_for_marks_a_believed_claim_as_hearsay() -> void:
 
 func test_knowledge_survives_save_round_trip() -> void:
 	KnowledgeBase.learn(state, "char_marshal", "fact_chancellor_graft", 42.0)
-	var restored := GameState.from_dict(state.to_dict())
+	var restored := SuiteData.reloaded(state)
 	assert_true(KnowledgeBase.knows(restored, "char_marshal", "fact_chancellor_graft"))
 	assert_eq(KnowledgeBase.credibility_of(restored, "char_marshal", "fact_chancellor_graft"), 42.0)
-	assert_eq(restored.knowledge["fact_chancellor_graft"].said.truth, true)
-
-func test_pre_feature_save_loads_with_empty_knowledge() -> void:
-	var d := state.to_dict()
-	d.erase("knowledge")
-	var restored := GameState.from_dict(d)
-	assert_not_null(restored, "old saves are not refused")
-	assert_eq(restored.knowledge.size(), 0)
+	assert_eq(restored.people.knowledge["fact_chancellor_graft"].said.truth, true)
 
 ## A save from before a row of data/intel/facts.csv is given that fact as a new
 ## reign holds it, whichever row it is.
 func test_a_save_without_a_fact_is_given_it() -> void:
 	for row: AuthoredFact in data.facts:
 		var code := row.fact_code
-		var old := GameState.from_dict(state.to_dict())
-		old.knowledge.erase(code)
+		var old := SuiteData.reloaded(state)
+		old.people.knowledge.erase(code)
 		KnowledgeBase.ensure(data, old)
-		assert_eq(StateRecord.save_table(old.knowledge), StateRecord.save_table(state.knowledge), code)
+		assert_eq(StateRecord.save_table(old.people.knowledge), StateRecord.save_table(state.people.knowledge), code)
 
 ## What the reign has learned, been caught out in or made up since stays as it is.
 func test_the_facts_a_save_holds_are_left_alone() -> void:
@@ -132,17 +125,6 @@ func test_the_facts_a_save_holds_are_left_alone() -> void:
 	KnowledgeBase.unlearn(state, "char_marshal", "fact_raider_muster")
 	KnowledgeBase.add_fact(state, "claim_test", KnownFact.new(KnownFact.SECRET,
 		Statement.new("", "", "The granaries are full.", false)))
-	var before := StateRecord.save_table(state.knowledge)
+	var before := StateRecord.save_table(state.people.knowledge)
 	KnowledgeBase.ensure(data, state)
-	assert_eq(StateRecord.save_table(state.knowledge), before)
-
-## An older save lists who knows a fact beside how firmly each holds it. One it lists without a
-## firmness still knows it, and one it does not list does not.
-func test_an_older_save_keeps_who_knows_what() -> void:
-	var saved := state.to_dict()
-	var row: Dictionary = saved.knowledge["fact_chancellor_graft"]
-	row["knowers"] = ["char_steward", "char_marshal"]
-	row["credibility"] = {"char_steward": 80.0, "char_spymaster": 90.0}
-	var restored := GameState.from_dict(saved)
-	assert_eq(restored.knowledge["fact_chancellor_graft"].credibility, {"char_steward": 80.0, "char_marshal": 0.0})
-	assert_does_not_have(restored.to_dict().knowledge["fact_chancellor_graft"], "knowers")
+	assert_eq(StateRecord.save_table(state.people.knowledge), before)

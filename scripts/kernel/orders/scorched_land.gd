@@ -46,16 +46,16 @@ static func send(repo: DataRepository, state: GameState, province: String) -> Co
 
 ## He is there: the land burns, and a letter tells what it cost. A province the crown has lost meanwhile does not burn,
 ## nor one whose house lays the king's orders aside (FactionSystem.lays_aside), and the letter says which. The day's event.
-static func arrive(repo: DataRepository, state: GameState, c: Courier) -> Dictionary:
+static func arrive(repo: DataRepository, state: GameState, c: Courier) -> CourierRide:
 	var province := c.wastes()
 	if not __is_ours(repo, state, province):
 		MissiveLog.add(repo, state, __letter(repo, state, province, "letter.title.waste_too_late",
 			[Msg.make("letter.waste.too_late", {"province": province})]))
-		return CourierSystem.event_of("lost", c)
+		return CourierSystem.event_of(CourierRide.LOST, c)
 	if FactionSystem.lays_aside(repo, state, province):
 		MissiveLog.add(repo, state, __letter(repo, state, province, "letter.title.waste_too_late",
 			[Msg.make("letter.waste.aside", {"house": MapManors.controller_of(repo, state, province), "province": province})]))
-		return CourierSystem.event_of("laid_aside", c)
+		return CourierSystem.event_of(CourierRide.LAID_ASIDE, c)
 	var told: Array[Dictionary] = [Msg.make("letter.waste.done", {"province": province, "n": __months_back(repo, 1000)})]
 	state.forage_stripped[province] = 1000
 	__lay_hazard(repo, state, province)
@@ -70,7 +70,7 @@ static func arrive(repo: DataRepository, state: GameState, c: Courier) -> Dictio
 	if not kin.is_empty():
 		told.append(Msg.make("letter.waste.house", __grudge(repo, state, province)))
 	MissiveLog.add(repo, state, __letter(repo, state, province, "letter.title.waste_done", told))
-	return CourierSystem.event_of(Delivery.DELIVERED, c)
+	return CourierSystem.event_of(CourierRide.DELIVERED, c)
 
 
 ## The hazard id of `province`'s laying waste.
@@ -117,7 +117,7 @@ static func terms(repo: DataRepository, state: GameState, province: String) -> F
 # --- inside ----------------------------------------------------------------------
 
 static func __is_ours(repo: DataRepository, state: GameState, province: String) -> bool:
-	return MapOwnership.owner_of(repo, state, province) == repo.resolve_realm("player_realm")
+	return state.land.realm_of(province) == repo.resolve_realm("player_realm")
 
 
 ## The months until land stripped to `permille` can be foraged as before.
@@ -127,7 +127,7 @@ static func __months_back(repo: DataRepository, permille: int) -> int:
 
 ## The hazard on the province's manors that no foe holds.
 static func __lay_hazard(repo: DataRepository, state: GameState, province: String) -> void:
-	var cells := Array(MapManors.manors_of_province(repo, province, state)).filter(func(cell: int) -> bool:
+	var cells := Array(state.land.manors_of(province)).filter(func(cell: int) -> bool:
 		return MapManors.foe_town_of(repo, state, cell) == "")
 	Hazards.add(state, hazard_of(province), HAZARD_KIND, Msg.make("hazard.label.wasted", {"province": province}), cells,
 		state.tick, HazardKind.find(repo, HAZARD_KIND).end_from(state.tick), "waste")

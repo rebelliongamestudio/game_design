@@ -42,7 +42,7 @@ static func ticks(length_units: float, step: float) -> PackedFloat32Array:
 ## instead of a crossbar — the MARCH aim's ruler, in the player's realm's colour. `path` (a..b, at least two
 ## points) lays the rule along it instead of the straight line — the aim's,
 ## draped on the ground the column will walk.
-static func draw(ci: CanvasItem, data: DataRepository, a: Vector2, b: Vector2, tick_pts: PackedVector2Array,
+static func draw(ci: CanvasItem, a: Vector2, b: Vector2, tick_pts: PackedVector2Array,
 		text: String, px: float = 1.0, ink_over := Color(0, 0, 0, 0), arrow := false,
 		path := PackedVector2Array()) -> void:
 	var ink := ink_over if ink_over.a > 0.0 else MapPalette.named("ruler_ink")

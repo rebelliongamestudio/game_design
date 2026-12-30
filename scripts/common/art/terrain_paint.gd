@@ -31,7 +31,7 @@ static func __sync() -> void:
 		invalidate()
 
 ## Toward the light, unit length (ZERO when balance gives no direction).
-static func light_dir(repo: DataRepository) -> Vector2:
+static func light_dir() -> Vector2:
 	var l := Vector2(LookTables.number("map_light_x"), LookTables.number("map_light_y"))
 	return l.normalized() if l.length_squared() > 0.0 else Vector2.ZERO
 
@@ -39,7 +39,7 @@ static func light_dir(repo: DataRepository) -> Vector2:
 ## divided by their count. Water neighbours are left out so a coast is not a
 ## cliff on every shore. ZERO for a cell with no land neighbours.
 static func gradient_of(repo: DataRepository, cell: Dictionary) -> Vector2:
-	var here := MapTerrain.cell_center(repo, cell)
+	var here := MapCoords.cell_center(repo, cell)
 	var h := float(cell["height"])
 	var g := Vector2.ZERO
 	var n := 0
@@ -47,7 +47,7 @@ static func gradient_of(repo: DataRepository, cell: Dictionary) -> Vector2:
 		var other: Dictionary = repo.cells.get(id, {})
 		if other.is_empty() or MapTerrain.is_water(other):
 			continue
-		var dir := MapTerrain.cell_center(repo, other) - here
+		var dir := MapCoords.cell_center(repo, other) - here
 		if dir.length_squared() == 0.0:
 			continue
 		g += (float(other["height"]) - h) * dir.normalized()
@@ -59,7 +59,7 @@ static func gradient_of(repo: DataRepository, cell: Dictionary) -> Vector2:
 ## then brightened with height from sea level to the summit.
 static func shade_of(repo: DataRepository, cell: Dictionary) -> float:
 	var relief := clampf(
-		1.0 - LookTables.number("map_relief_strength") * gradient_of(repo, cell).dot(light_dir(repo)),
+		1.0 - LookTables.number("map_relief_strength") * gradient_of(repo, cell).dot(light_dir()),
 		LookTables.number("map_relief_min"), LookTables.number("map_relief_max"))
 	var altitude := 1.0 + LookTables.number("map_altitude_gain") \
 		* (float(cell["height"]) - MapTerrain.SEA_LEVEL) / (100.0 - MapTerrain.SEA_LEVEL)
@@ -146,7 +146,7 @@ static func build(repo: DataRepository, tint: Callable = Callable()) -> Dictiona
 		var water := MapTerrain.is_water(cell)
 		var own: Color = colors[id]
 		var base := verts.size()
-		verts.append(MapTerrain.cell_center(repo, cell))
+		verts.append(MapCoords.cell_center(repo, cell))
 		cols.append(own)
 		for v in ring:
 			verts.append(repo.vertices[v] as Vector2)

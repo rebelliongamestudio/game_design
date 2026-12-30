@@ -131,16 +131,9 @@ static func __due(repo: DataRepository, state: GameState, battle: Battle) -> boo
 		if event.battle_id != battle.id or event.event_id == "":
 			continue
 		had += 1
-		if __rounds_since(state, battle, event) < int(repo.bal("battle_event_gap_rounds")):
+		if battle.rounds - event.of_round < int(repo.bal("battle_event_gap_rounds")):
 			return false
 	return had < int(repo.bal("battle_event_max"))
-
-
-## An event saved without its round is counted by its days: a battle fights at most a round a day.
-static func __rounds_since(state: GameState, battle: Battle, event: BattleEvent) -> int:
-	if event.of_round >= 0:
-		return battle.rounds - event.of_round
-	return state.absolute_day() - event.day
 
 
 static func choices_for(repo: DataRepository, state: GameState, event: BattleEvent) -> Array[DecisionView.Option]:

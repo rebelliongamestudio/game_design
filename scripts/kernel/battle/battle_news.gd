@@ -113,8 +113,8 @@ func token_of() -> String:
 	return ""
 
 
-## What it moved, {kind, who, delta, reason}; nothing for a kind that moves nothing itself.
-func moved() -> Array:
+## What it moved; nothing for a kind that moves nothing itself.
+func moved() -> Array[BattleRite.Moved]:
 	return []
 
 
@@ -330,16 +330,15 @@ class Pursuit:
 	var strikes: Array = []   ## {by, on}: who struck whom
 
 
-## What a talk before the lines, a rite or a small force moved: the base of those three. `effects` are
-## {kind, who, delta, reason}.
+## What a talk before the lines, a rite or a small force moved: the base of those three. `effects` are its.
 class Staked:
 	extends BattleNews
 	var crown_side := ""   ## "att" or "def"
-	var effects: Array = []
+	var effects: Array[BattleRite.Moved] = []
 	@export_group(UNLESS_AT_REST)
 	var token := ""   ## of the choice it answers
 
-	func moved() -> Array:
+	func moved() -> Array[BattleRite.Moved]:
 		return effects
 
 	func token_of() -> String:
@@ -384,7 +383,7 @@ class Duel:
 	func _new_part(part: String) -> StateRecord:
 		return BattleRite.Duel.new() if part == "ride" else super(part)
 
-	func moved() -> Array:
+	func moved() -> Array[BattleRite.Moved]:
 		return ride.effects
 
 	func named() -> Array[String]:

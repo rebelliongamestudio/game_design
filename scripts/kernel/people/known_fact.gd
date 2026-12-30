@@ -1,6 +1,6 @@
 class_name KnownFact
 extends StateRecord
-## One fact and who knows it: a row of GameState.knowledge by its code (KnowledgeBase finds, adds
+## One fact and who knows it: a row of PeopleData.knowledge by its code (KnowledgeBase finds, adds
 ## and teaches them). A secret is one fact with few who know it, never a copy per person. A
 ## StateRecord (docs/architecture/KERNEL_INTERNALS.md §4).
 ##
@@ -29,19 +29,6 @@ func _init(p_kind := SECRET, p_said := Statement.new(), p_source := "") -> void:
 
 func _new_part(_field: String) -> StateRecord:
 	return Statement.new()
-
-
-## An older save names who knows it in a list of its own, `knowers`.
-func read(d: Dictionary) -> void:
-	var row := d.duplicate()
-	row.erase("knowers")
-	if d.has("knowers"):
-		var firmness: Dictionary = d.get("credibility", {})
-		var held := {}
-		for id: String in d["knowers"]:
-			held[id] = firmness.get(id, 0.0)
-		row["credibility"] = held
-	super(row)
 
 
 func is_known_to(id: String) -> bool:

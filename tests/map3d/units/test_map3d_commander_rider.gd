@@ -151,14 +151,14 @@ func test_he_stands_alone_ahead_of_the_first_rank_and_takes_no_place() -> void:
 		rider.stand()
 		assert_true(rider.visible)
 		# no formation place, no number: the piece's figures are its fit groups, he is none of them
-		var men := Map3DBlock.figures(repo, ArmySystem.fit_count(repo, state, code))
+		var men := Map3DBlock.figures(ArmySystem.fit_count(repo, state, code))
 		assert_eq((piece.build.figs as Array).size(), men)
 		assert_eq(int(piece.build.figures), men)
 		assert_false((piece.build.figs as Array).has(rider))
 		assert_false((piece.build.anims as Array).has(rider._anim))
 		# his horse at the cavalry's world scale, whatever arm he leads
 		var k := root.scale.x * rider.scale.x
-		var cavalry_k := Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), ctx.cam.view_size.y, reference,
+		var cavalry_k := Map3DUnits.scale_for(LookTables.number("map3d_fov_deg"), ctx.cam.view_size.y, reference,
 			rider._height, LookTables.number("map3d_commander_size") * LookTables.number("map3d_piece_size"))
 		assert_almost_eq(k, cavalry_k, cavalry_k * 0.0001, code)
 		# centred on the files, ahead of the first rank (the piece's front is -z): the foremost slot,
@@ -196,7 +196,7 @@ func test_he_stands_alone_ahead_of_the_first_rank_and_takes_no_place() -> void:
 		assert_eq(Map3DPicker.ray_depth(piece, rider.global_position + Vector3(0.0, 500.0, -100000.0), Vector3.DOWN), INF)
 		# by his horse and body, not by the air round his banner: a level ray across him at half his
 		# head's height meets him, one over his head (under the banner's tip) meets nothing
-		var head := Map3DUnitRig.head_m(repo, rider._figure, rider._height) * k
+		var head := Map3DUnitRig.head_m(rider._figure, rider._height) * k
 		assert_between(head, 0.4 * rider._height * k, 0.8 * rider._height * k, "his head stands well under the banner's tip")
 		var across := root.global_basis.x.normalized()  # along the rank: the ray passes ahead of every man
 		var side := rider.global_position - across * 1000.0
@@ -468,8 +468,17 @@ func _draw_up(repo: DataRepository, state: GameState) -> void:
 
 ## The lines have closed and `rounds` rounds are fought, the units still where they stood off.
 func _fought(state: GameState, rounds := 1) -> void:
-	state.battles[0].ground.joined_day = state.absolute_day()
-	state.battles[0].rounds = rounds
+	var battle: Battle = state.battles[0]
+	battle.ground.joined_day = state.absolute_day()
+	__count_rounds(battle, rounds)
+
+
+## `rounds` rounds of `battle` with every unit in them, counted and in its journal as the kernel leaves them.
+func __count_rounds(battle: Battle, rounds: int) -> void:
+	battle.rounds = rounds
+	for i in rounds:
+		battle.book.report_events.append(BattleNews.of_row({"kind": "round", "battle_id": battle.id,
+			"att": battle.att.units.duplicate(), "def": battle.def.units.duplicate()}))
 
 
 ## The fixture's field battle in its stand-off, the camera on it: {repo, state, ctx, layer, own, foe}.
@@ -626,7 +635,7 @@ func test_in_the_fight_he_stands_behind_his_men_where_they_have_stepped_up() -> 
 	state.day += 1
 	BattleDeployment.deploy_day(repo, state, battle)
 	assert_true(battle.ground.joined_day >= 0, "the lines closed")
-	battle.rounds = 1
+	__count_rounds(battle, 1)
 	var layer := _layer(f["ctx"])
 	var piece := layer.built_piece(own)
 	var rider := Map3DCommanderRider.of_piece(piece)

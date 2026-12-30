@@ -118,7 +118,7 @@ func test_protected_unit_withdrawal_does_not_protect_fighting_allies() -> void:
 	_issue(f, "withdraw")
 	_receive(f, "withdraw")
 	f.battle.def.order.kind = "attack"
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	var withdrawing := MilitaryRoster.fit(f.state, f.unit)
 	var holding := MilitaryRoster.fit(f.state, f.other)
 	_fight(f)
@@ -161,9 +161,6 @@ func test_frozen_round_waits_to_start_newly_received_retreat() -> void:
 	_receive(f, "withdraw")
 	BattleRetreat.exits(f.repo, f.state, f.battle)
 	assert_false(bool(f.state.regiments[f.unit].tie.battle_retreat))
-	f.battle.pending_round = PendingRound.from_dict({"roll": 17})
-	BattleRetreat.exits(f.repo, f.state, f.battle)
-	assert_false(bool(f.state.regiments[f.unit].tie.battle_retreat), "legacy rounds also keep their actions")
 	f.battle.pending_round = null
 	BattleRetreat.exits(f.repo, f.state, f.battle)
 	assert_true(bool(f.state.regiments[f.unit].tie.battle_retreat))
@@ -355,7 +352,7 @@ func _fall_back_reference(repo: DataRepository, state: GameState, code: String, 
 	var best_m: Variant = null
 	for town: String in repo.burgs:
 		var bu := repo.burgs[town]
-		if MapOwnership.owner_of(repo, state, bu.province_code) != kingdom:
+		if state.land.realm_of(bu.province_code) != kingdom:
 			continue
 		var m := MapCoords.pack_to_metres(repo, bu.at)
 		if MapCoords.within_m(place, m, reach):
@@ -390,7 +387,7 @@ func test_fall_back_takes_the_nearest_reachable_town_without_searching_them_all(
 	for code: String in units:
 		var here := Units.at_m(repo, state, code)
 		var place := here + Vector2i(500, 0)
-		var probe := GameState.from_dict(state.to_dict())
+		var probe := SuiteData.reloaded(state)
 		var before := grid._found.size()
 		var went := BattleRetreat.fall_back(repo, probe, code, Battle.from_dict({"place_x_m": place.x, "place_y_m": place.y}))
 		searched += grid._found.size() - before

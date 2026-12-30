@@ -58,7 +58,7 @@ func _encoded_floats_in(v: Variant, path: String, out: Array) -> void:
 
 func test_foes_ai_hosts_battles_round_trip() -> void:
 	var s := _filled()
-	var back := GameState.from_dict(s.to_dict())
+	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_table(back.foes), StateRecord.save_table(s.foes), "foes item for item")
 	assert_eq(StateRecord.save_table(back.ai_hosts), StateRecord.save_table(s.ai_hosts), "ai_hosts item for item")
 	assert_eq(StateRecord.save_list(back.battles), StateRecord.save_list(s.battles), "battles item for item")
@@ -85,7 +85,7 @@ func test_no_float_in_the_values_or_the_encoding() -> void:
 	for key: String in ["foes", "ai_hosts", "battles", "foe_next_id"]:
 		_encoded_floats_in(d[key], key, found)
 	assert_eq(found, [], "no encoded float in the saved foes / ai_hosts / battles")
-	var back := GameState.from_dict(d)
+	var back := SuiteData.load_save(repo, d)
 	_floats_in(StateRecord.save_table(back.foes), "foes", found)
 	_floats_in(StateRecord.save_table(back.ai_hosts), "ai_hosts", found)
 	_floats_in(back.battles, "battles", found)
@@ -98,7 +98,7 @@ func test_save_is_stable() -> void:
 	var a := JSON.stringify(s.to_dict(), "", true)
 	var b := JSON.stringify(s.to_dict(), "", true)
 	assert_eq(a, b, "the same state writes the same text twice")
-	var back := GameState.from_dict(JSON.parse_string(a))
+	var back := SuiteData.load_save(repo, JSON.parse_string(a))
 	assert_eq(JSON.stringify(back.to_dict(), "", true), a, "and a load then a save changes nothing")
 
 func test_blocked_day_transaction_round_trip_preserves_cursor_and_journal() -> void:
@@ -111,7 +111,7 @@ func test_blocked_day_transaction_round_trip_preserves_cursor_and_journal() -> v
 	s.day_resolution.journal.works = [{"cell": 7, "building": "manor_house"}]
 	s.day_resolution.block_on_encounter(4)
 	var packed := JSON.stringify(s.to_dict(), "", true)
-	var back := GameState.from_dict(JSON.parse_string(packed))
+	var back := SuiteData.load_save(repo, JSON.parse_string(packed))
 	assert_eq(back.day_resolution.to_dict(), s.day_resolution.to_dict())
 	assert_eq(JSON.stringify(back.to_dict(), "", true), packed)
 
@@ -153,23 +153,10 @@ func test_a_saved_battle_round_trips_bit_exact() -> void:
 	for side: String in Battle.SIDES:
 		assert_true(battle.side(side).to_dict().has("brought"), side)
 	var text := JSON.stringify(state.to_dict(), "", true)
-	var back := GameState.from_dict(JSON.parse_string(text))
+	var back := SuiteData.load_save(repo, JSON.parse_string(text))
 	assert_eq(StateRecord.save_list(back.battles), StateRecord.save_list(state.battles))
 	assert_eq(JSON.stringify(back.to_dict(), "", true), text)
 	for day: int in 3:
 		Play.day(engine, state, true)
 		Play.day(TickEngine.new(repo), back, true)
 		assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(state), "day %d" % day)
-
-
-func test_old_save_without_keys_loads() -> void:
-	var d := _filled().to_dict()
-	for k: String in ["foes", "ai_hosts", "battles", "foe_next_id"]:
-		assert_true(d.has(k), "the new save writes " + k)
-		d.erase(k)
-	var old := GameState.from_dict(d)
-	assert_true(old.foes.is_empty())
-	assert_eq(old.ai_hosts, {})
-	assert_eq(old.battles, [])
-	assert_eq(old.foe_next_id, 0)
-	assert_eq(old.tick, _filled().tick, "the rest of the save is untouched")

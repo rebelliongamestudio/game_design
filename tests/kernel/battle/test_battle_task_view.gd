@@ -10,7 +10,7 @@ func _fixture() -> Dictionary:
 	codes.sort()
 	var enemy := String(state.foes.keys()[0])
 	var at := MapCoords.pack_to_metres(repo, Units.position_of(repo, state, Units.row(repo, String(codes[0]), state)))
-	state.battles = [Battle.from_dict({"id": 944, "att": [codes[0], codes[1]], "def": [enemy], "rounds": 0,
+	state.battles = [Battle.from_dict({"id": 944, "att": {"units": [codes[0], codes[1]]}, "def": {"units": [enemy]}, "rounds": 0,
 		"town": "", "place_x_m": at.x, "place_y_m": at.y})]
 	state.metrics.treasury = 100
 	return {"repo": repo, "state": state, "a": String(codes[0]), "b": String(codes[1]),
@@ -50,7 +50,7 @@ func test_a_task_on_the_road_shows_as_pending_until_it_is_received() -> void:
 	var again := BattlePresentation.task_quote(f.repo, f.state, f.a, "defend").request
 	assert_ne(again.params.request_id, f.state.unit_tasks[f.a].orders.keys()[0], "a fresh request id")
 	WarrantRider.send(f.repo, f.state, again)
-	assert_eq(CourierArrivals.deliver(f.repo, f.state, f.state.couriers[0]).type, "delivered")
+	assert_eq(CourierArrivals.deliver(f.repo, f.state, f.state.couriers[0]).what, "delivered")
 	view = BattlePresentation.task_view(f.repo, f.state, f.a)
 	assert_eq([_words(f, view.current.task), view.current.status], ["Steady defence", "received"])
 	assert_eq(view.pending.size(), 0)
@@ -84,8 +84,8 @@ func test_quote_reason_is_action_system_validate_for_every_formation() -> void:
 func test_lapsed_task_shows_its_reason() -> void:
 	var f := _fixture()
 	WarrantRider.send(f.repo, f.state, BattlePresentation.task_quote(f.repo, f.state, f.a, "flank", f.enemy).request)
-	f.state.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}})
-	assert_eq(CourierArrivals.deliver(f.repo, f.state, f.state.couriers[0]).type, "lapsed")
+	f.state.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.state.battles[0]).to_dict()})
+	assert_eq(CourierArrivals.deliver(f.repo, f.state, f.state.couriers[0]).what, "lapsed")
 	var view := BattlePresentation.task_view(f.repo, f.state, f.a)
 	assert_eq(view.refused.status, "invalid")
 	assert_eq(_words(f, view.refused.reason), _words(f, Msg.make("order.refused.unit_task_forbidden")), "a ceasefire forbids the task at delivery")

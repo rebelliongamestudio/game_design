@@ -84,7 +84,7 @@ func _unit_fixture() -> Array:
 	repo.army_matchups.clear()
 	repo.army_terrain.clear()
 	repo.army_town_defence.clear()
-	var province := String(MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm"))[0])
+	var province := String(state.land.provinces_of(repo.resolve_realm("player_realm"))[0])
 	state.world["economy.provinces.%s.rural_population" % province] = 10000
 	repo.balance["recruitment_eligible_permille"] = 1000
 	for pair: Array in [["commoner", 570], ["noble", 30]]:
@@ -139,7 +139,7 @@ func test_unit_storming_weights_attack_permille_for_the_attacker_only() -> void:
 	repo.army_town_defence["walls|axemen"] = SuiteData.filled(FightFactor.new(), {"defend": 1150, "attack": 1200})
 	repo.army_town_defence["walls|infantry"] = SuiteData.filled(FightFactor.new(), {"defend": 1300, "attack": 1000})
 	repo.arms["axemen"].crew = 1
-	state.battles.append(Battle.from_dict({"id": 1, "att": [code], "def": ["strength_foe"], "town": town}))
+	state.battles.append(Battle.from_dict({"id": 1, "att": {"units": [code]}, "def": {"units": ["strength_foe"]}, "town": town}))
 	row.infantry = 0
 	row.axemen = 600
 	var axes := Strength.unit(repo, state, code, true)

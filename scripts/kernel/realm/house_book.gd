@@ -34,13 +34,6 @@ func _new_part(_field: String) -> StateRecord:
 	return Summons.new()
 
 
-## An older save marks a plot that was found out with a flag, `found`.
-func read(d: Dictionary) -> void:
-	if (d.get("log", []) as Array).any(func(row: Dictionary) -> bool: return row.has("found")):
-		d = d.merged({"log": (d["log"] as Array).map(__of_one_kind)}, true)
-	super(d)
-
-
 ## The family's book to read; an empty one for a family that has none.
 static func of(state: GameState, family: String) -> HouseBook:
 	return state.houses[family] if state.houses.has(family) else HouseBook.new()
@@ -62,14 +55,6 @@ func remember(points: int) -> void:
 func fade(points: int) -> void:
 	touch()
 	memory -= clampi(memory, -points, points)
-
-
-static func __of_one_kind(row: Dictionary) -> Dictionary:
-	if not row.has("found"):
-		return row
-	var out := row.merged({"kind": PLOT_FOUND if row["found"] else PLOT}, true)
-	out.erase("found")
-	return out
 
 
 ## A summons (HouseSummons): when it rode, what the house answered and what came of it.

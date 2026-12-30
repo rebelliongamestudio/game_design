@@ -23,7 +23,7 @@ func is_free(id: String) -> bool:
 ## The levies that were paid for, copies, the oldest first.
 func projects() -> Array[RecruitmentProject]:
 	var out: Array[RecruitmentProject] = []
-	for project in _state().recruitment_projects:
+	for project in _state().army.recruitment_projects:
 		out.append(project.clone() as RecruitmentProject)
 	return out
 

@@ -189,7 +189,7 @@ static func fall_back(repo: DataRepository, state: GameState, code: String, b: B
 	# searching a way to every town of the kingdom was most of a round with many units leaving.
 	var options: Array = []   # [squared distance, town, its place in metres]
 	for town: String in repo.burgs:
-		if TownLand.realm_of(repo, state, town) != kingdom:
+		if state.land.realm_of_town(town) != kingdom:
 			continue
 		var m := MapManors.town_point_m(repo, town)
 		if MapCoords.within_m(place, m, reach):
@@ -258,9 +258,8 @@ static func call_off(state: GameState, id: int, repo: DataRepository = null, vic
 
 
 ## A host turns for home (`mode`, RETREAT or WITHDRAW) and its columns set out there at once.
-static func send_host_home(repo: DataRepository, state: GameState, host: String, mode: String, why: String,
-		events: Array) -> void:
-	HostMind.set_mode(state, host, mode, why, events)
+static func send_host_home(repo: DataRepository, state: GameState, host: String, mode: String, why: String) -> void:
+	HostIntent.turn(repo, state, host, mode, why)
 	march_host_home(repo, state, host)
 
 

@@ -74,8 +74,8 @@ func test_choosing_a_champion_shows_the_result_and_holds_the_clock() -> void:
 		duel.fate = fate
 		duel.effects.clear()
 		if fate != "unhorsed":
-			duel.effects.append(BattleView.Moved.of({"kind": fate, "who": loser.id, "delta": -1,
-				"reason": Msg.make("battle.reason.duel_fate", {"character": loser.id, "fate": fate})}))
+			duel.effects.append(BattleRite.Moved.of(fate, loser.id, -1,
+				Msg.make("battle.reason.duel_fate", {"character": loser.id, "fate": fate})))
 		parley.show_result(duel)
 		assert_string_contains(String((parley.find_child("Call", true, false) as Label).text),
 			tr("battle.duel.fate." + fate), "the loser's fate: " + fate)
@@ -259,7 +259,7 @@ func test_an_answer_the_kernel_refuses_says_why() -> void:
 		return
 	# the champion's unit loses its commander while the choice waits
 	var code := String(Play.land_regiments(session.kernel.data, 400)[0])
-	session.fixture(func(s: GameState) -> void: UnitRoster.edit_of(s, code).vacate(Msg.make("test")))
+	session.fixture(func(s: GameState) -> void: UnitRoster.edit_of(s, code).appoint(1, "", "", Msg.make("test")))
 	button.pressed.emit()
 	var status: Label = parley.find_child("Status", true, false)
 	await wait_until(func() -> bool: return status.text != "", 3.0)
@@ -514,7 +514,7 @@ static func _batch() -> KingReport.CustodyReading:
 ## A duel's view as the panel is handed it, with what it moved.
 static func _duel(row: Dictionary, effects: Array = []) -> BattleView.Duel:
 	var duel: BattleView.Duel = Rows.fill(BattleView.Duel.new(), row)
-	duel.effects.assign(effects.map(BattleView.Moved.of))
+	StateRecord.load_list(effects, duel.effects)
 	return duel
 
 

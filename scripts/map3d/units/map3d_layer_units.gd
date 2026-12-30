@@ -9,6 +9,8 @@ extends Node3D
 
 ## The camps, the siege engines or the besiegers' tents stand elsewhere: their trodden ground, spots of (x, z, half width) (the grass keeps off it).
 signal camps_stood(spots: PackedVector3Array)
+## What the besiegers have done to the towns' walls, by town: all of them (Map3DSiegeWays).
+signal assaulted(towns: Dictionary[String, Map3DTownAssault])
 
 @export var preview := false: set = set_preview  ## the regiments from the pack alone
 
@@ -16,7 +18,7 @@ const GARRISON := "GARRISON"
 const STANDBY := "STANDBY"
 const MARCH := "MARCH"
 ## The tables of sounds and effects the figures' first step reads.
-const ART: Array[String] = [GameArt.UNIT_SOUNDS, GameArt.UNIT_SETTLE_SOUNDS, GameArt.UNIT_IMPACT_SOUNDS,
+const ART: Array[String] = [GameArt.UNIT_SOUNDS, GameArt.UNIT_SETTLE_SOUNDS, GameArt.UNIT_IMPACT_SOUNDS, GameArt.CHARGE_SOUNDS,
 	GameArt.VOLLEY_SOUNDS, GameArt.PARLEY_SOUNDS, GameArt.IMPACT_BURSTS]
 
 ## Figure spacing, × a figure's footprint.
@@ -41,8 +43,10 @@ var _scouts := Map3DUnitScout.new()  ## the fans of the marching crown units
 var fires := Map3DUnitFires.new()  ## the torches and campfires by night; the Fires layer casts their light
 var _camps := Map3DUnitCamps.new()  ## the camps, those the regiments live in and those left standing
 var _engines := Map3DSiegeEngines.new()  ## the siege engines before the besieged towns
+var _ways := Map3DSiegeWays.new()  ## the sides the besieged towns are gone at from
 var _tents := Map3DSiegeTents.new()  ## the tents behind the besiegers' ranks
 var _sound := Map3DUnitSound.new()  ## the marching pieces' loops
+var __charge_sound := Map3DChargeSound.new()  ## and what a charge sounds like
 ## How solid a GHOST's figures stand,
 ## 1 opaque — see-through as a courier's fading piece (Map3DCourierRide.apply).
 @export_range(0.0, 1.0) var ghost_alpha := 0.35
@@ -126,6 +130,7 @@ func apply_battle_snapshot(snapshot: BattleMapView) -> void:
 		did[code] = _battle.action_of(code)
 	_battle.apply_snapshot(snapshot)
 	_engines.apply_rings(snapshot.sieges)
+	_ways.apply_rings(snapshot.sieges, snapshot.breached)
 	_camps.apply_rings(snapshot.sieges)
 	if ctx != null:
 		for code in _walk.apply_rings(ctx, snapshot.sieges):
@@ -176,6 +181,7 @@ func set_shown(on: bool) -> void:
 		_rects.clear()
 		_unboxed.clear()
 		_sound.silence()
+		__charge_sound.silence()
 		_scouts.clear()
 		for piece: Map3DPiece in _build.pieces.values(): Map3DUnits.show_piece(piece, false)
 
@@ -209,7 +215,7 @@ func __follow_state() -> void:
 	if now[0] == null:
 		refresh()  # between two reigns nobody is drawn
 		return
-	if now == __followed and not __cut_due:
+	if now == __followed and (not __cut_due or __recut.pending):
 		return
 	__followed = now
 	__recut.what_for = FrameWork.For.DAY if shown else FrameWork.For.AHEAD
@@ -236,17 +242,25 @@ func __can_follow() -> bool:
 	return true
 
 
-## Who is drawn is cut, the battles' blocks with it; the others follow (__follow_step).
+## The new pieces are made, one a step; then who is drawn is cut, the battles' blocks with it, so that all of a
+## battle change in one frame; the others follow (__follow_step). A day that has begun to settle meanwhile is not
+## cut half done: `step` begins anew after it, and the pieces made wait.
 func __recut_step() -> bool:
 	if not __can_follow():
 		return true
+	if game.settling():
+		__followed = []
+		return true
+	__hand_look()
+	if not _build.ready_next(ctx, game):
+		return false
 	__cut()
 	__owe_days()
 	if shown:
 		for code: String in _build.live:
 			if _build.pieces[code].in_battle():
 				_place(code, _build.pieces[code])
-		BattleGroupsView.set_off_together(ctx.repo, game.battles.fought(), _build.pieces)
+		BattleGroupsView.set_off_together(game.battles.fought(), _build.pieces)
 	return true
 
 
@@ -291,18 +305,22 @@ func refresh() -> void:
 	_rects.clear()
 	_unboxed.clear()
 	for code: String in _build.live: _place(code, _build.pieces[code])
-	BattleGroupsView.set_off_together(ctx.repo, game.battles.fought(), _build.pieces)
+	BattleGroupsView.set_off_together(game.battles.fought(), _build.pieces)
 
 
 ## The pieces to draw cut anew when the state they read moved; true when it did.
 func __cut() -> bool:
-	# the layer's look (its exports, edited on the node) for the pieces it builds
+	__hand_look()
+	__cut_due = false
+	return _build.recut(ctx, game)
+
+
+## The layer's look (its exports, edited on the node) for the pieces it builds.
+func __hand_look() -> void:
 	_build.formation_gap = formation_gap
 	_build.ghost_alpha = ghost_alpha
 	_build.realm_flags = realm_flags
 	_build.national_standard = national_standard
-	__cut_due = false
-	return _build.recut(ctx, game)
 
 
 ## A freed piece: its held halt, its fan, its box and where it stood are forgotten.
@@ -330,7 +348,7 @@ func _place(code: String, piece: Map3DPiece) -> void:
 		return
 	_walk.seat(ctx, cam, game, code, piece)
 	_box(code, piece)
-	Map3DUnitGlow.place(ctx.repo, ctx.height_at, piece, _selected.has(code), piece.seat.camp_scale)
+	Map3DUnitGlow.place(ctx.height_at, piece, _selected.has(code), piece.seat.camp_scale)
 
 
 ## The piece of the friend whose cell lies before `code`'s in its file; null with none.
@@ -449,9 +467,11 @@ func step(delta: float) -> bool:
 			_place(code, piece)
 			moved = true
 		if home != null:
-			home.light(repo, _selected.has(code))
+			home.light(_selected.has(code))
 	_engines.step(self, ctx, _walk, pieces, Map3DSiegeEngines.scale_of(ctx, cam))
 	_tents.step(self, ctx, _walk, pieces, Map3DSiegeTents.scale_of(ctx, cam), __cloth_of)
+	if _ways.step(ctx, _walk, _engines.engines):
+		assaulted.emit(_ways.towns)
 	var moved_signs := [_camps.take_moved(), _engines.take_moved(), _tents.take_moved()]
 	if moved_signs.has(true):
 		stir()  # the wood gives way to them, or comes back
@@ -460,18 +480,39 @@ func step(delta: float) -> bool:
 	if afoot:
 		stir()
 	if afoot or _sound.heard():
-		_sound.sync(repo, cam.camera, pieces, delta)  # the march's sound
+		_sound.sync(cam.camera, pieces, delta)  # the march's sound
+	if war or __charge_sound.heard():
+		__charge_sound.step(cam.camera, pieces, game.clock_speed(), delta)
 	_act.settle.step(self, delta)  # held halts drop into their guard on the footfall
 	_sync_scouts()
 	_build.step_leaving(ctx, delta)
 	_sync_battle_signals()
 	if war or __fought or not _duels.idle():
 		_duels.step(ctx, cam, game, pieces, delta)  # the duels, after the actions are synced
-	_poses.step(repo, cam, pieces, delta)
-	_poses.step_camps(repo, cam, _camps.camps.values(), delta)
+	if game.motion.still:  # held with this layer: they stand by their pieces as the camera sizes them
+		for piece: Map3DPiece in pieces.values():
+			var rider := Map3DCommanderRider.of_piece(piece)
+			if rider != null:
+				rider.stand()
+	_poses.step(cam, pieces, delta)
+	_poses.step_camps(cam, _camps.camps.values(), delta)
 	if moved:
 		_moves += 1
 	return moved
+
+
+## Whether the men play a scene that goes on while the clock is held: a show rides or waits to begin, a
+## block walks to its places, a commander rides to his.
+func acts() -> bool:
+	if duel_show.acts() or rite_show.acts() or envoy_show.acts():
+		return true
+	for piece: Map3DPiece in _build.pieces.values():
+		if not piece.in_battle():
+			continue
+		var rider := Map3DCommanderRider.of_piece(piece)
+		if piece.battle.easing or rider != null and rider.is_visible_in_tree() and rider.riding():
+			return shown
+	return false
 
 
 func moves() -> int: return _moves  ## bumped each frame a piece moves

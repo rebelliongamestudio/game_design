@@ -38,7 +38,7 @@ func before_each() -> void:
 ## The party with `members` at 70 and the Duke, who has no land of his own.
 func __party(members: Array = [CORINA, EDGAR]) -> Faction:
 	FactionSystem.found(data, s, PARTY, "conspiracy", 70, members)
-	return s.factions[PARTY]
+	return Faction.edit_of(s, PARTY)
 
 
 func __rise(members: Array = [CORINA, EDGAR]) -> void:
@@ -71,7 +71,7 @@ func test_a_house_with_an_open_member_goes_over_with_its_land() -> void:
 	for family: String in lands:
 		assert_false(lands[family].is_empty())
 		for province: String in lands[family]:
-			assert_eq(MapOwnership.owner_of(data, s, province), theirs, province)
+			assert_eq(s.land.realm_of(province), theirs, province)
 			assert_eq(ChangeLog.last(s.territory_log, province).reason, Msg.make("territory.reason.rose", {"house": family}))
 	assert_eq(HouseContract.houses(data, s).filter(func(h: String) -> bool: return h in [ASHVALE, HARROW]), [])
 	assert_eq(s.revolt.seat, data.provinces[lands[ASHVALE][0]].capital_burg)
@@ -195,7 +195,7 @@ func test_it_lets_go_of_what_bound_it_to_the_crown() -> void:
 		assert_null(entry.house_service.service)
 		assert_eq(entry.march.route_m, [])
 		assert_eq(ArmyGroups.group_of(s, code), "")
-		assert_false(s.supply_lines.has(code) or code in s.town_seat.values())
+		assert_false(s.march.supply_lines.has(code) or code in s.town_seat.values())
 
 
 func test_the_rebels_leave_the_court_and_their_seats() -> void:
@@ -243,7 +243,7 @@ func test_the_western_command_follows_nora() -> void:
 			EventState.edit_of(s).flags.append("nora_west")
 		__rise([CORINA, NORA])
 		assert_eq(raised.call(s).is_empty(), not hers)
-		assert_eq(MapOwnership.owner_of(data, s, beyond[0]), ours)
+		assert_eq(s.land.realm_of(beyond[0]), ours)
 
 
 func test_a_nora_without_the_west_brings_the_regiment_she_led() -> void:
@@ -261,14 +261,14 @@ func test_a_nora_without_the_west_brings_the_regiment_she_led() -> void:
 func test_the_party_stands_while_the_war_lasts() -> void:
 	__rise()
 	var who := s.factions[PARTY].member_ids()
-	s.factions[PARTY].heard["petition"] = 1
+	Faction.edit_of(s, PARTY).heard["petition"] = 1
 	for i in 3:
 		s.tick += 1
 		FactionCourse.settle_month(data, s)
 	assert_eq(s.factions[PARTY].stage, "open_revolt")
 	assert_eq(s.factions[PARTY].member_ids(), who)
 	var label := data.factions[PARTY].label
-	assert_eq(FactionOrders.negotiate_refusal(data, s, {"faction": label, "terms": "all"})["key"], "order.refused.faction_in_arms")
+	assert_eq(CrownOrders.of(data, s, ActionRequest.make(FactionOrders.NEGOTIATE, {"faction": label, "terms": "all"})).refusal(0.0)["key"], "order.refused.faction_in_arms")
 	assert_eq(FactionOrders.split_refusal(data, s, {"faction": label, "character": CORINA})["key"], "order.refused.faction_in_arms")
 
 
@@ -277,7 +277,7 @@ func test_no_offer_when_the_war_is_over() -> void:
 	for verdict: String in [Revolt.WON, Revolt.LOST, Revolt.TERMS]:
 		s = SuiteData.campaign(data, 7)
 		__party()
-		s.factions[PARTY].heard["petition"] = 1
+		Faction.edit_of(s, PARTY).heard["petition"] = 1
 		assert_ne(FactionOrders.offers(data, s, PARTY), [], "before they rise there is something to offer")
 		assert_true(Revolts.open(data, s, PARTY))
 		Revolts.end(data, s, verdict, "a test")
@@ -296,7 +296,7 @@ func test_a_house_comes_home() -> void:
 	assert_eq(s.revolt.houses, [ASHVALE] as Array[String])
 	assert_true(s.revolt.is_open())
 	for province: String in lands:
-		assert_eq(MapOwnership.owner_of(data, s, province), ours)
+		assert_eq(s.land.realm_of(province), ours)
 		assert_eq(ChangeLog.last(s.territory_log, province).reason["key"], "territory.reason.came_home")
 	for code: String in his:
 		assert_true(s.regiments.has(code) and not s.foes.has(code), code)
@@ -326,7 +326,7 @@ func test_what_each_end_leaves() -> void:
 		__day()
 		var kept := verdict == Revolt.LOST
 		assert_eq(__rebels().size(), count if kept else 0, verdict)
-		assert_eq(data.provinces.keys().any(func(p: String) -> bool: return MapOwnership.owner_of(data, s, p) == theirs), kept)
+		assert_eq(data.provinces.keys().any(func(p: String) -> bool: return s.land.realm_of(p) == theirs), kept)
 		assert_eq(StateRules.broken(data, s, false), [] as Array[String])
 
 
@@ -344,7 +344,7 @@ func test_the_save() -> void:
 	assert_null(s.copy().revolt)
 	__rise()
 	var saved := s.to_dict()
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	var back := SuiteData.load_save(data, JSON.parse_string(JSON.stringify(saved)))
 	assert_eq(back.to_dict(), saved)
 	assert_eq(back.revolt.houses, s.revolt.houses)
 	var one := s.copy()

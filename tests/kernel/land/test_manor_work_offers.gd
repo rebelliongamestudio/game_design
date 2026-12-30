@@ -39,11 +39,11 @@ func test_each_order_says_what_the_goods_are_worth_now_and_settled_in() -> void:
 	for offer in offers:
 		var focus := String(offer.request.params["focus"])
 		var wait := repo.manor_focus[focus].transition_ticks
-		state.manor_focus.erase(str(field))
+		state.land.set_focus(field, "", 0)
 		assert_eq([__figure(offer.changes, "worth_from"), __figure(offer.changes, "ticks")], [now, wait], focus)
-		state.manor_focus[str(field)] = {"focus": focus, "since": state.tick - wait}
+		state.land.set_focus(field, focus, state.tick - wait)
 		assert_eq(__figure(offer.changes, "worth_to"), __goods(), "%s settled in" % focus)
-		state.manor_focus[str(field)] = {"focus": focus, "since": state.tick}
+		state.land.set_focus(field, focus, state.tick)
 		assert_eq(__figure(offer.loses, "worth_to"), __goods(), "%s as it is set" % focus)
 
 

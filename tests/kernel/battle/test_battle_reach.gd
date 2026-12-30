@@ -17,9 +17,8 @@ func _fixture(apart_m := 4000, standoff := false) -> Dictionary:
 	codes.sort()
 	var a := String(codes[0])
 	var enemy := String(state.foes.keys()[0])
-	var battle := Battle.from_dict({"id": 896, "att": [a], "def": [enemy], "rounds": 0, "start_day": state.absolute_day(),
-		"town": "", "place_x_m": 0, "place_y_m": 0,
-		"actions": {"att": {"kind": "attack"}, "def": {"kind": "hold"}}})
+	var battle := Battle.from_dict({"id": 896, "att": {"units": [a], "order": {"kind": "attack"}}, "def": {"units": [enemy], "order": {"kind": "hold"}}, "rounds": 0, "start_day": state.absolute_day(),
+		"town": "", "place_x_m": 0, "place_y_m": 0})
 	for code: String in [a, enemy]:
 		for arm: String in repo.arms:
 			Unit.edit_of(state, code).set_men(arm, 0)

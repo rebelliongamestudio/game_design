@@ -179,7 +179,7 @@ func test_a_replacing_point_keeps_the_months_counters() -> void:
 	var town := _eligible(code)
 	_order_set(code, town, 1000)
 	_run_until_no_couriers()
-	var ln := SupplyLine.edit_of(s, code)
+	var ln := s.march.line_to_write(code)
 	ln.m_drawn = 7
 	ln.m_fee = 3
 	ln.fee_milli = 450
@@ -221,12 +221,12 @@ func test_a_town_bound_courier_is_named_by_its_town() -> void:
 	var rl := Units.label_of(repo, code)
 	assert_eq(Words.text(NameAnswers.of(repo, s), CourierCard.title(repo, s, c.id)), "Courier to " + tl)
 	assert_eq(Words.text(NameAnswers.of(repo, s), CourierCard.card(repo, s, c.id).fact("carrying").text), "Supply orders for " + rl)
-	var e := CourierSystem.setting_out(repo, s, 0)[0] as Dictionary
-	assert_eq(String(e["town"]), town)
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(e))), "A courier %s %s with supply orders for %s." % [
-		"leaves the capital for" if int(e["capital"]) == 1 else "rides for", tl, rl])
+	var e := CourierSystem.setting_out(repo, s, 0)[0] as CourierRide.Orders
+	assert_eq(e.town, town)
+	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, e)), "A courier %s %s with supply orders for %s." % [
+		"leaves the capital for" if e.from_capital else "rides for", tl, rl])
 	assert_eq(SupplyLines.deliver(repo, s, c, c.first()).type, Delivery.DELIVERED)
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(CourierSystem.event_of("delivered", c)))), "Supply orders for %s delivered at %s." % [rl, tl])
+	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, CourierSystem.event_of("delivered", c))), "Supply orders for %s delivered at %s." % [rl, tl])
 	actions.execute(ActionRequest.make("SUPPLY_CARRY_SET", {"regiment": code, "days": 25}), s)
 	var carry: Courier = s.couriers[s.couriers.size() - 1]
 	assert_eq(Words.text(NameAnswers.of(repo, s), CourierCard.card(repo, s, carry.id).fact("carrying").text), "Orders to carry 25 days")
@@ -237,11 +237,11 @@ func test_a_new_rate_from_the_same_town_keeps_the_line_flowing() -> void:
 	var code := _land()
 	var town := _eligible(code)
 	for st: String in [SupplyLines.FLOWING, SupplyLines.CUT]:
-		s.supply_lines.erase(code)
+		s.march.drop_line(code)
 		s.couriers.clear()
 		_order_set(code, town, 1000)
 		_run_until_no_couriers()
-		var ln := SupplyLine.edit_of(s, code)
+		var ln := s.march.line_to_write(code)
 		ln.state = st
 		ln.ready_day = 3
 		ln.cut_by = "x" if st == SupplyLines.CUT else ""
@@ -273,7 +273,7 @@ func test_a_new_town_rides_afresh() -> void:
 		return
 	_order_set(code, String(towns[0]), 1000)
 	_run_until_no_couriers()
-	SupplyLine.edit_of(s, code).state = SupplyLines.FLOWING
+	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	var c := _order_set(code, String(towns[1]), 1000)
 	SupplyLines.deliver(repo, s, c, c.first())
 	assert_eq(String(SupplyLines.line(s, code).state), SupplyLines.RIDING)
@@ -303,8 +303,8 @@ func _ordered_to_another_town(with_column := false) -> Array[String]:
 	var feeds: String = towns[0]
 	var other: String = towns.filter(func(t: String) -> bool:
 		return repo.burgs[t].province_code != repo.burgs[feeds].province_code).back()  # days away
-	s.supply_lines[code] = SupplyLines.new_record(feeds, 1000, 1)
-	SupplyLine.edit_of(s, code).state = SupplyLines.FLOWING
+	s.march.set_line(code, SupplyLines.new_record(feeds, 1000, 1))
+	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	actions.execute(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": other, "rate": 1200,
 		"with_column": with_column}), s)
 	return [code, feeds, other]
@@ -339,9 +339,9 @@ func test_an_order_with_the_columns_courier_says_it_in_the_receipt() -> void:
 	var of := _ordered_to_another_town(true)
 	assert_eq(s.couriers.size(), 1, "it rides")
 	_falls(of[2])
-	var ev := CourierArrivals.deliver(repo, s, s.couriers[0])
-	assert_eq(ev["type"], Delivery.LAPSED)
-	assert_false(ev.has("supply"), "no dispatch beside the receipt")
+	var ev := CourierArrivals.deliver(repo, s, s.couriers[0]) as CourierRide.Orders
+	assert_eq(ev.what, Delivery.LAPSED)
+	assert_eq(LettersListener.of_the_day(s).of_regiments.size(), 0, "no dispatch beside the receipt")
 	assert_eq(SupplyLines.town_of(s, of[0]), of[1])
 	var letter: Missive = s.missives.back()
 	assert_eq(letter.kind, "receipt")

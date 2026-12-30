@@ -135,7 +135,7 @@ func test_advice_just_taken_is_not_offered_again_that_day() -> void:
 		s.council_phase_kept = CouncilPhase.GUIDED
 		s.metrics["grain"] = 2000.0
 		s.metrics["treasury"] = 8000.0
-		s.advice.clear())
+		s.orders.advice.clear())
 	session.run(&"next_tick")
 	session.fixture(func(s: GameState) -> void:
 		s.debate = null

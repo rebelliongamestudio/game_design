@@ -31,7 +31,7 @@ func __tax(of: GameState, province := home) -> int:
 func test_the_crowns_manors_bring_what_was_said() -> void:
 	var gain := ProvinceRoads.gain_of(data, state, home)
 	var before := {}
-	for cell: int in MapManors.manors_of_province(data, home, state):
+	for cell: int in state.land.manors_of(home):
 		before[cell] = int(ManorEconomy.line_of(data, state, cell, state.tick)["tax"])
 	var province := __tax(state)
 	ProvinceRoads.build(state, home)
@@ -75,7 +75,7 @@ func test_what_refuses_a_road() -> void:
 	var foreign := ""
 	var bare := ""
 	for code: String in data.provinces:
-		if MapOwnership.owner_of(data, state, code) != data.resolve_realm("player_realm"):
+		if state.land.realm_of(code) != data.resolve_realm("player_realm"):
 			foreign = code
 		elif ProvinceRoads.gain_of(data, state, code) == 0:
 			bare = code
@@ -109,9 +109,9 @@ func test_a_road_is_paid_back_in_about_a_year() -> void:
 func test_a_manor_sold_brings_him_nothing_from_the_road() -> void:
 	ProvinceRoads.build(state, home)
 	var gain := ProvinceRoads.gain_of(data, state, home)
-	for cell: int in MapManors.manors_of_province(data, home, state):
+	for cell: int in state.land.manors_of(home):
 		if int(ManorEconomy.line_of(data, state, cell, state.tick)["road"]) > 0:
-			state.manor_owner[str(cell)] = "Somebody"
+			state.land.give(cell, "Somebody")
 			assert_eq(int(ManorEconomy.line_of(data, state, cell, state.tick)["road"]), 0)
 			break
 	assert_lt(ProvinceRoads.gain_of(data, state, home), gain)
@@ -138,8 +138,3 @@ func test_a_save_keeps_the_roads() -> void:
 	var saved := state.to_dict()
 	assert_eq(GameState.from_dict(saved).province_road, state.province_road)
 	assert_eq(GameState.from_dict(JSON.parse_string(JSON.stringify(saved))).province_road, state.province_road)
-	saved.erase("province_road")
-	saved["metrics"]["road_income_bonus"] = 4.0
-	var old := GameState.from_dict(saved)
-	assert_eq(old.province_road.size(), 0, "a save from before the roads")
-	assert_false(old.metrics.has("road_income_bonus"))

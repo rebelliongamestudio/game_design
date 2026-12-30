@@ -65,7 +65,7 @@ func _occupied() -> Dictionary:
 	for c: String in HostMind.regiments_of(s, main):
 		Play.place(repo, s, c, at, ArmySystem.ORDER_GARRISON)
 	var mind: HostMind = s.ai_hosts[main]
-	mind.mode = "SIEGE"
+	HostIntent.turn(repo, s, main, "SIEGE", "test")
 	mind.target_kind = "town"
 	mind.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, s)
@@ -110,34 +110,15 @@ func test_capture_writes_one_occupation() -> void:
 	assert_false(s.ai_hosts[f.main].extra.has("occupied"), "nothing on the mind")
 
 
-func test_old_mind_occupation_migrates_once() -> void:
-	var f := _occupied()
-	var s: GameState = f.s
-	var town: String = f.town
-	var occ := s.occupations[town].to_dict()
-	occ.erase("stores")  # a mind kept none: TownStores.reconcile hands the town's entry over
-	occ.erase("days_held")  # nor a count: it begins anew
-	var mind: HostMind = s.ai_hosts[f.main]
-	mind.extra["occupied"] = (occ["cells"] as Dictionary).duplicate()
-	mind.extra["occupied_house"] = occ["house"]
-	s.occupations.clear()
-	SiegeOpening.migrate(repo, s)
-	assert_eq(StateRecord.save_table(s.occupations), {town: occ}, "the mind's occupation, as capture writes it")
-	assert_false(mind.extra.has("occupied") or mind.extra.has("occupied_house"), "the old keys go")
-	assert_not_null(s.military_migration.occupation, "logged")
-	SiegeOpening.migrate(repo, s)
-	assert_eq(StateRecord.save_table(s.occupations), {town: occ}, "a second run changes nothing")
-
-
 func test_reserve_leaving_does_not_free_the_town() -> void:
 	var f := _occupied()
 	var s: GameState = f.s
 	var reserve := Play.host(repo, "reserve")
 	var mind: HostMind = s.ai_hosts[reserve]
-	mind.mode = "HOLD"
+	HostIntent.turn(repo, s, reserve, "HOLD", "test")
 	mind.target_kind = "town"
 	mind.target_id = f.town
-	HostMind.set_mode(s, reserve, "WITHDRAW", "test: the reserve goes home", [])
+	HostIntent.turn(repo, s, reserve, "WITHDRAW", "test: the reserve goes home")
 	var ev := HostSieges.settle_day(repo, s, [])
 	assert_true(s.occupations.has(f.town), "the main host still occupies it")
 	assert_eq(_of(ev, "siege_liberated").size(), 0, "nothing freed")
@@ -173,7 +154,7 @@ func test_a_crown_record_has_the_shared_day() -> void:
 		assert_eq(int(days[0]["attack"]), a)
 		assert_eq(int(days[0]["defend"]), d)
 	assert_eq(rec.days, 1)
-	assert_eq(SiegeSystem.news(ev).filter(func(e: SiegeNews) -> bool:
+	assert_eq(LettersOfTheDay.told_in(repo, ev, LettersOfTheDay.Teller.BATTLE).filter(func(e: SiegeNews) -> bool:
 		return e.kind.begins_with("siege_ours_")), [] as Array[SiegeNews], "no letter of the crown's own yet")
 
 
@@ -210,8 +191,8 @@ func test_foe_held_town_is_retaken_through_the_shared_path() -> void:
 	assert_eq(Siege.of_town(s, town), "", "the siege is over")
 	assert_true(SiegeSystem.target_held(repo, s, "town", town), "the crown's again")
 	assert_eq(String(s.ai_hosts[f.main].mode), "RETREAT", "the occupier goes home")
-	assert_eq(HostNews.among(ev).filter(func(e: HostNews.Turn) -> bool:
-		return e.host == f.main and e.mode == "RETREAT" and e.why == "the town was taken back").size(), 1)
+	assert_eq(Play.hosts_told(s).filter(func(e: HostNews) -> bool:
+		return e.host == f.main and e is HostNews.Turn and (e as HostNews.Turn).mode == "RETREAT" and (e as HostNews.Turn).why == "the town was taken back").size(), 1)
 	var taken := _of(ev, "siege_ours_taken")
 	assert_eq(taken.size(), 1, "taken")
 	if taken.size() == 1:
@@ -259,7 +240,7 @@ func test_crown_occupation_and_liberation_reasons() -> void:
 	assert_eq(MapOwnership.town_holder(repo, s, town), player, "the crown occupies it")
 	assert_eq(s.occupations[town].from, raider)
 	assert_eq(s.occupations[town].host, "")
-	assert_eq(MapOwnership.owner_of(repo, s, repo.burgs[town].province_code), raider, "no province moves")
+	assert_eq(s.land.realm_of(repo.burgs[town].province_code), raider, "no province moves")
 	assert_eq(_of(HostSieges.settle_day(repo, s, []), "siege_ours_liberated").size(), 0, "a quiet day held")
 	Play.place(repo, s, unit, away, ArmySystem.ORDER_STANDBY)
 	ev = HostSieges.settle_day(repo, s, [])

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ArtTable" format=3]
+
+[ext_resource type="Script" uid="uid://rxtlmpvmfekl" path="res://scripts/common/art/art_table.gd" id="1_table"]
+[ext_resource type="AudioStream" path="res://assets/audio/units/charge_gallop.wav" id="2_gallop"]
+[ext_resource type="AudioStream" path="res://assets/audio/units/charge_roar.wav" id="3_roar"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/units/charge_horn.wav" id="4_horn"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_roar"]
+random_pitch = 1.12
+random_volume_offset_db = 1.5
+streams_count = 1
+stream_0/stream = ExtResource("3_roar")
+
+[resource]
+script = ExtResource("1_table")
+art = Dictionary[String, Resource]({
+"GALLOP": ExtResource("2_gallop"),
+"HORN": ExtResource("4_horn"),
+"ROAR": SubResource("AudioStreamRandomizer_roar")
+})

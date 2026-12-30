@@ -1,6 +1,5 @@
 extends SessionTest
-## Map3DLayerWind: the wind's one clock runs whenever the map is shown, the game
-## paused or not, at real time at every game speed.
+## Map3DLayerWind: the wind's one clock runs at real time at every game speed, and stands with the map.
 
 
 func _layer(speed: Array) -> Map3DLayerWind:
@@ -8,14 +7,19 @@ func _layer(speed: Array) -> Map3DLayerWind:
 	ctx.game.clock_fn = func() -> int: return speed[0]
 	var wind := Map3DLayerWind.new()
 	add_child_autofree(wind)
-	wind.bind(ctx, ctx.cam)
+	wind.bind(ctx, ctx.cam, null, ctx.game.motion)
 	return wind
 
 
-func test_a_paused_clock_does_not_hold_the_wind() -> void:
+func test_a_still_map_holds_the_wind_and_it_goes_on_from_there() -> void:
 	var wind := _layer([0])
 	wind._process(0.5)
-	assert_almost_eq(wind.live_time(), 0.5, 0.0001, "the land moves while the player stops time to look")
+	wind.motion.still = true
+	wind._process(0.5)
+	assert_almost_eq(wind.live_time(), 0.5, 0.0001, "nothing stirs while time stands")
+	wind.motion.still = false
+	wind._process(0.1)
+	assert_almost_eq(wind.live_time(), 0.6, 0.0001, "no jump as it goes on")
 
 
 func test_a_running_clock_blows_at_real_time_whatever_its_speed() -> void:

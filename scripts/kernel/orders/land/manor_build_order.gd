@@ -14,7 +14,7 @@ func refusal(_fee: float) -> Dictionary:
 	if not MapManors.is_crowns(data, state, cell):
 		return Msg.make("order.refused.manor_not_crowns", {"manor": cell})
 	# Building needs the province, not just the manor: the crown improves the land it controls.
-	if not MapManors.crown_controls(data, state, MapManors.province_of(data, cell, state)):
+	if not MapManors.crown_controls(data, state, state.land.province_of(cell)):
 		return Msg.make("order.refused.manor_province_uncontrolled", {"manor": cell})
 	if not data.manor_buildings.has(building):
 		return Msg.make("order.refused.no_building", {"building_id": building})

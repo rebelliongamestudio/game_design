@@ -1,4 +1,6 @@
 extends GutTest
+
+const SuiteData := preload("res://tests/suite_data.gd")
 const CrownSiege := preload("res://tests/crown_siege.gd")
 const Play := preload("res://tests/invasion_play.gd")
 ## The king besieges a town by an area task (ArmySieges): his regiments march to camps before it and
@@ -84,14 +86,14 @@ func test_a_regiment_halted_behind_a_camp_on_the_road_camps_with_the_others() ->
 	assert_true(CampSlots.is_clear(repo, ArmyGround.held_taken(repo, siege.state, far), at,
 		CampSlots.unit_radius(repo, Units.row(repo, far, siege.state))), "clear of everybody")
 	siege.day()
-	assert_eq(_phase(siege.state.army_tasks.back(), far), ArmyTask.Member.BESIEGING)
+	assert_eq(_phase(siege.state.army.army_tasks.back(), far), ArmyTask.Member.BESIEGING)
 
 
 func test_a_save_in_the_middle_plays_on_alike() -> void:
 	siege.besiege([near, far])
 	for cut: int in 3:
 		siege.day()
-		var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(siege.state.to_dict())))
+		var saved := SuiteData.reloaded(siege.state)
 		var kept := siege.state
 		for _i: int in 2:
 			siege.day()
@@ -140,7 +142,7 @@ func test_the_camps_of_a_siege_are_gone_with_it() -> void:
 	siege.day()
 	assert_null(siege.record())
 	assert_eq(CampSystem.standing(siege.state.regiments[near]), 0)
-	assert_eq(siege.state.abandoned_camps.size(), 0, "nothing stays behind")
+	assert_eq(siege.state.march.abandoned_camps.size(), 0, "nothing stays behind")
 
 
 func test_who_marches_off_leaves_no_camp_and_the_others_keep_theirs() -> void:
@@ -151,7 +153,7 @@ func test_who_marches_off_leaves_no_camp_and_the_others_keep_theirs() -> void:
 	var away := MapCoords.metres_to_pack(repo, Play.town_m(repo, town) + Vector2i(90000, 0))
 	siege.give(ActionRequest.make("ARMY_MARCH", {"regiment": near, "x": away.x, "y": away.y}))
 	siege.day()
-	assert_eq(siege.state.abandoned_camps.size(), 0)
+	assert_eq(siege.state.march.abandoned_camps.size(), 0)
 	assert_eq(CampSystem.standing(siege.state.regiments[near]), 0)
 	assert_true(CampSystem.lives_in(siege.state.regiments[far]))
 
@@ -164,7 +166,7 @@ func test_a_camp_far_from_the_town_stays_when_its_regiment_goes_to_the_siege() -
 	var home: Vector2i = siege.state.regiments[far].at()
 	siege.besiege([far])
 	siege.day()
-	assert_eq(siege.state.abandoned_camps.map(func(camp: AbandonedCamp) -> Vector2i: return camp.at()), [home])
+	assert_eq(siege.state.march.abandoned_camps.map(func(camp: AbandonedCamp) -> Vector2i: return camp.at()), [home])
 
 
 func test_a_newer_order_takes_a_regiment_out_of_the_siege() -> void:
@@ -217,7 +219,7 @@ func test_a_siege_pencilled_on_the_table_is_sealed_as_the_order() -> void:
 		var draft := WarDraft.siege(repo, town)
 		draft.carry(20)
 		WarDrafts.plant(siege.state, code, draft)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(siege.state.to_dict())))
+	var back := SuiteData.reloaded(siege.state)
 	assert_true(WarDraft.same(WarDraft.of(back, near), WarDraft.of(siege.state, near)), "a save keeps it")
 	var actions := ActionSystem.new(repo)
 	var review := WarDrafts.review(repo, siege.state, actions)
@@ -281,7 +283,7 @@ func test_a_broken_host_on_its_way_home_starts_no_battle_at_the_camp() -> void:
 	var row: RaidHost = repo.raid_hosts.filter(func(h: RaidHost) -> bool: return h.host_code == host)[0]
 	row.start_px = MapCoords.metres_to_pack(repo, camp)
 	EnemyAi.spawn(repo, siege.state, row)
-	siege.state.ai_hosts[host].mode = HostMind.MODE_RETREAT
+	HostIntent.turn(siege.repo, siege.state, host, HostMind.MODE_RETREAT, "test")
 	var units := HostMind.regiments_of(siege.state, host)
 	for i: int in units.size():
 		Play.place(repo, siege.state, units[i], camp + Vector2i(20000 + 3000 * i, 0), ArmySystem.ORDER_STANDBY)

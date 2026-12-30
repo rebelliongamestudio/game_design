@@ -120,7 +120,7 @@ func bind(p_ctx: Map3DContext, p_src: Map3DHudSources) -> void:
 	cam = p_src.cam
 	if _compass != null:  # it turns with this map's clock: none in a preview
 		_compass.data = ctx.repo
-		_compass.speed_fn = src.game.clock_speed
+		_compass.speed_fn = src.game.running_speed
 	for c: Node in get_children():
 		if c is Map3DHudPiece:
 			(c as Map3DHudPiece).bind(ctx, src)

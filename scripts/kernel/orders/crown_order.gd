@@ -25,6 +25,14 @@ func setup(repo: DataRepository, live: GameState, req: ActionRequest) -> CrownOr
 	return self
 
 
+## The order carried out from first to last by itself, or, without `commit`, tried and dropped; null for one that goes the
+## common way, as every order does unless its fee, its letters and its deed must stand or fall in one transaction. Those are
+## the orders about captives (PrisonerOrder) and no others: nothing below is asked of them, nor does the council judge them
+## or a promise count them kept. tests/kernel/orders/test_crown_order.gd names them, and another is named there with its reason.
+func whole(_commit: bool) -> OrderOutcome:
+	return null
+
+
 ## What it did when it was given before under the same request id, or a refusal when it cannot be read or the id stands
 ## for another order; null for a new one, and for every order that has no such id. A repeated order changes nothing.
 func answered_before() -> OrderOutcome:
@@ -39,7 +47,14 @@ func price() -> float:
 	return data.actions[request.action_code].gold_cost(data)
 
 
-## What its rest is kept under in `state.cooldowns`.
+## Whether nothing at all is taken for it this time: neither price() nor the fee of its row of costs, always charged or
+## not. ActionSystem asks it for the check and for the charge, and a page that names the price asks it too. Only a side
+## that gives itself up is free (BattleWarrantOrder).
+func is_free() -> bool:
+	return false
+
+
+## What its rest is kept under in `state.orders.cooldowns`.
 func rest_key() -> String:
 	return request.action_code
 
@@ -49,9 +64,10 @@ func refusal(_fee: float) -> Dictionary:
 	return Msg.ok()
 
 
-## Why the place it names cannot be chosen, whatever the purse holds: a pencil on the war map costs nothing.
+## Why the place it names cannot be chosen, whatever the purse holds: a pencil on the war map costs nothing. That is
+## only whose regiment it is, for an order that names no place; one that names one says more (ArmyMarchOrder).
 func place_refusal() -> Dictionary:
-	return refusal(0.0)
+	return ActionValidators.regiment_refusal(data, state, request, false)
 
 
 ## Whether it answers for its own rest and its own gold: `refusal` is asked before those that every order shares.
@@ -76,9 +92,10 @@ func conclude() -> void:
 	pass
 
 
-## Keeps the receipt of an order that `answered_before` finds again by its request id.
-func file(_outcome: OrderOutcome) -> void:
-	pass
+## Keeps the receipt of an order that `answered_before` finds again by its request id, and returns the outcome as it was
+## kept: that one the caller is told and the month remembers.
+func file(outcome: OrderOutcome) -> OrderOutcome:
+	return outcome
 
 
 ## Msg.ok(), or that the treasury has no `gold`, which is all that the order takes.

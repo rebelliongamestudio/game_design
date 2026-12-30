@@ -42,10 +42,10 @@ func test_a_state_with_one_thing_wrong_is_told_of_it() -> void:
 		"for a battle that is over": func() -> void: s.battle_orders.append(BattleOrder.new(BattleOrder.Request.new("w", 9))),
 		"has the seats of": func() -> void: s.town_seat[s.town_seat.keys()[1]] = s.town_seat.values()[0],
 		"units of the": func() -> void: TownStock.edit_of(s, s.town_stock.keys()[0]).crown = -5,
-		"no regiment of the crown's": func() -> void: s.supply_lines["nobody"] = SupplyLines.new_record(repo.burgs.keys()[0], 0, 0),
+		"no regiment of the crown's": func() -> void: s.march.set_line("nobody", SupplyLines.new_record(repo.burgs.keys()[0], 0, 0)),
 		"rides to": func() -> void: __rider("nobody"),
 		"gold and": func() -> void: HouseBook.edit_of(s, s.houses.keys()[0]).purse = -1,
-		"is no manor": func() -> void: s.manor_buildings["-7"] = ["chapel"],
+		"has [\"no such building\"]": func() -> void: SuiteData.stand(s, repo.manors.keys()[0], ["no such building"]),
 		"nobody known": func() -> void: s.council["marshal"] = "nobody",
 		"outside": func() -> void: s.metrics["unrest"] = 101.0,
 	}
@@ -78,7 +78,7 @@ func __twin() -> void:
 
 func __battle(att: Array, def: Array, id := 1) -> Battle:
 	s.foe_next_id = maxi(s.foe_next_id, id)
-	return Battle.from_dict({"id": id, "att": att, "def": def, "town": ""})
+	return Battle.from_dict({"id": id, "att": {"units": att}, "def": {"units": def}, "town": ""})
 
 
 func __rider(target: String) -> void:

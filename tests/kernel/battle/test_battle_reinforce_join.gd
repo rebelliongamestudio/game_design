@@ -266,7 +266,7 @@ func _last_round(f: Dictionary) -> void:
 func test_a_draw_makes_no_contact_for_its_days() -> void:
 	var f := _fixture()
 	_last_round(f)
-	var ends := _of_kind(BattleDay.step(f.repo, f.state, f.battle.id).events, "end")
+	var ends := _of_kind(BattleSystem.step_battle(f.repo, f.state, f.battle.id).events, "end")
 	assert_eq(ends.map(func(e: BattleNews.Over) -> Array: return [e.why, e.winner]), [["rounds", ""]])
 	assert_eq(f.state.battles, [])
 	# The attacker halts within contact of the defender instead of marching home.
@@ -309,7 +309,7 @@ func test_units_a_battle_left_on_one_another_open_out() -> void:
 		_stand(f, code, place + Vector2i(1550, 0))
 	for code: String in [f.enemy, friend]:
 		_stand(f, code, place - Vector2i(1550, 0))
-	BattleDay.step(f.repo, f.state, f.battle.id)
+	BattleSystem.step_battle(f.repo, f.state, f.battle.id)
 	assert_eq(f.state.battles, [], "a draw")
 	var apart := 2 * CampSlots.arm_radius(f.repo, "infantry")
 	for pair: Array in [[f.a, f.b], [f.enemy, friend]]:
@@ -350,7 +350,7 @@ func _besieger(f: Dictionary, town: String, at: Vector2i) -> String:
 			e.y_m = at.y
 			e.order = ArmySystem.ORDER_GARRISON
 			var mind: HostMind = f.state.ai_hosts[host]
-			mind.mode = "SIEGE"
+			HostIntent.turn(f.repo, f.state, host, "SIEGE", "test")
 			mind.aim("town", town)
 			mind.start_deployment(f.state.absolute_day())
 			mind.deployment.complete = true
@@ -367,7 +367,7 @@ func test_a_besieging_host_column_is_not_drawn_off_its_siege() -> void:
 	var besieger := _besieger(f, _town_at(f, true, post), post)
 	BattleContacts.detect_contacts(f.repo, f.state)
 	assert_true(Battle.of(f.state, besieger) == null, "it keeps the siege")
-	for host: String in f.state.ai_hosts: f.state.ai_hosts[host].mode = "ADVANCE"
+	for host: String in f.state.ai_hosts: HostIntent.turn(f.repo, f.state, host, "ADVANCE", "test")
 	BattleContacts.detect_contacts(f.repo, f.state)
 	assert_true(besieger in f.battle.def.units, "with no siege to keep, the same column joins")
 
@@ -425,7 +425,7 @@ func test_a_unit_kept_in_reserve_does_not_strike() -> void:
 	f.battle.ground.reserves = {f.b: {"since_day": f.state.absolute_day(), "reason": "held"}}   # as the choice ev_33 "reserve" writes it
 	_stand(f, f.b, BattleDeployment.cell_place(f.repo, f.state, f.battle, f.b))
 	_day(f)
-	var rounds: Array = BattleDay.step(f.repo, f.state, f.battle.id).events.filter(func(e: BattleNews) -> bool: return e.kind == "round")
+	var rounds: Array = BattleSystem.step_battle(f.repo, f.state, f.battle.id).events.filter(func(e: BattleNews) -> bool: return e.kind == "round")
 	assert_eq(rounds.size(), 1)
 	assert_false(f.b in rounds[0].units_of("att"), "it waits until it is committed")
 
@@ -452,7 +452,7 @@ func test_a_march_out_of_a_battle_keeps_its_road() -> void:
 	ArmyRoute.set_march_m(f.repo, f.state, f.a, here + Vector2i(80000, 0), [here + Vector2i(30000, 40000)])
 	var entry := Regiment.edit_of(f.state, f.a)
 	entry.hold_after = Regiment.HoldAfter.new("hold", 90, 1)
-	BattleDay.step(f.repo, f.state, f.battle.id)
+	BattleSystem.step_battle(f.repo, f.state, f.battle.id)
 	assert_true(Battle.of(f.state, f.a) == null, "it left on its order")
 	assert_true(entry.march.holds("waypoints_m"), "by the way it was ordered")
 	assert_true(entry.hold_after != null, "to the front it was ordered to")

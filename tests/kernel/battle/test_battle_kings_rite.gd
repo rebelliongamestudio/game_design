@@ -44,7 +44,7 @@ func _do(f: Dictionary, choice: String) -> BattleParley.Reply:
 
 
 func _told(line: BattleNews.Rite) -> Array:
-	return line.effects.map(func(e: Dictionary) -> String: return "%s %s %d" % [e.kind, e.who, int(e.delta)])
+	return line.effects.map(func(e: BattleRite.Moved) -> String: return "%s %s %d" % [e.kind, e.who, int(e.delta)])
 
 
 func _morale(f: Dictionary, code: String) -> int:
@@ -181,7 +181,8 @@ func test_the_banner_lifts_the_men_to_the_end_of_the_battle() -> void:
 		assert_eq(_morale(f, code), 60 + int(f.repo.bal("rite_banner_morale")))
 	assert_eq(_morale(f, String(f.battle.att.units[0])), 60, "the enemy's men see nothing in it")
 	var king: BattleRite.KingsRite = f.battle.talk.rites.king
-	assert_eq([king.kind, king.man, king.effects], ["banner", "", line["effects"]])
+	assert_eq([king.kind, king.man, StateRecord.save_list(king.effects)], ["banner", "", StateRecord.save_list(line.effects)])
+	assert_ne(king.effects[0], line.effects[0], "each has its own")
 	assert_true(BattleKingsRite.banner_flies(Scenario.roundtrip(f.state).battles[0]), "a save keeps it")
 	f.state.day += 20
 	assert_eq(BattleKingsRite.morale_decay_permille(f.repo, f.state, f.battle, f.battle.def.units[0]),
@@ -212,8 +213,8 @@ func test_a_merged_line_keeps_the_banner() -> void:
 	var f := _field()
 	_do(f, "banner")
 	var gone: Battle = f.battle
-	var survivor := Battle.from_dict({"id": 99, "att": gone.def.codes(), "def": gone.att.codes(), "rounds": 0, "start_day": 5,
-		"town": "", "place_x_m": 0, "place_y_m": 0, "actions": {}})
+	var survivor := Battle.from_dict({"id": 99, "att": {"units": gone.def.codes()}, "def": {"units": gone.att.codes()}, "rounds": 0, "start_day": 5,
+		"town": "", "place_x_m": 0, "place_y_m": 0})
 	for of_its_own: String in ["", "pray"]:
 		survivor.talk.rites = BattleRite.new()
 		if of_its_own != "":
@@ -238,7 +239,7 @@ func test_a_strike_finds_the_enemy_unready_and_costs_the_kings_honour() -> void:
 	var chivalry := DevelopmentSystem.score(f.state, realm, "chivalry")
 	var line := _do(f, "strike").rite
 	assert_eq([pious.opinion, honest.opinion, float(f.state.metrics["legitimacy"])], [before[0] - 4, before[1] - 4, before[2] - 2.0])
-	assert_eq(line.effects.filter(func(e: Dictionary) -> bool: return e.kind == "opinion").size(), 2, "nobody else at court minds")
+	assert_eq(line.effects.filter(func(e: BattleRite.Moved) -> bool: return e.kind == "opinion").size(), 2, "nobody else at court minds")
 	assert_eq(DevelopmentSystem.score(f.state, realm, "chivalry"), chivalry - 20)
 	assert_eq(_permille(f, String(f.battle.att.units[0])), [800])
 	assert_eq(BattleOrders.kind(f.battle, "def"), "attack")
@@ -247,7 +248,7 @@ func test_a_strike_finds_the_enemy_unready_and_costs_the_kings_honour() -> void:
 	f.state.day += 20
 	assert_true(BattleParley.in_cooldown(f.state, f.battle, "att"), "that host never talks again")
 	assert_false(BattleKingsRite.struck(f.state, f.battle))
-	for e: Dictionary in line.effects:
+	for e in line.effects:
 		assert_true(Msg.is_message(e.reason), "every effect carries its reason")
 
 

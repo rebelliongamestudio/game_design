@@ -107,7 +107,7 @@ static func rear_of(points: PackedVector2Array, tails: PackedFloat32Array, face:
 
 ## The place of a mounted figure `half_len` model metres long to its middle, drawn at `k`, behind the rear
 ## rank of the battle block `piece` as its men are drawn, world XZ.
-static func behind(repo: DataRepository, piece: Map3DPiece, half_len: float, k: float) -> Vector2:
+static func behind(piece: Map3DPiece, half_len: float, k: float) -> Vector2:
 	var face := MapCoords.facing_vector(piece.battle.lay_deg)
 	var points := PackedVector2Array()
 	var tails := PackedFloat32Array()
@@ -127,7 +127,7 @@ func room_m() -> float:
 ## His model's scale as drawn, world metres: in a `battle` a man among men, outside one as large
 ## as his unit's piece.
 func _scale_m(battle: bool) -> float:
-	return Map3DUnits.scale_for(_repo, LookTables.number("map3d_fov_deg"), _cam.view_size.y,
+	return Map3DUnits.scale_for(LookTables.number("map3d_fov_deg"), _cam.view_size.y,
 		Map3DGeometry.distance_for_bar(_repo, _ctx.meta, LookTables.number("map3d_zoom_start_scale"), _cam.view_size.y),
 		_height, LookTables.number("map3d_commander_size") * (1.0 if battle else LookTables.number("map3d_piece_size")))
 
@@ -167,7 +167,7 @@ static func sync(repo: DataRepository, piece: Map3DPiece, seen: UnitSign, flags:
 		rider._half = Map3DUnits.stand_extent(rider._figure)
 		rider._height = Map3DUnits.model_size(rider._figure).y
 		# a click picks him by his horse and body, not by the air round his banner (Map3DPicker.ray_depth)
-		var head := Map3DUnitRig.head_m(repo, rider._figure, rider._height)
+		var head := Map3DUnitRig.head_m(rider._figure, rider._height)
 		for mi: MeshInstance3D in Map3DUnits.meshes(rider._figure):
 			mi.set_meta(PICK_TOP, (Map3DUnitRig.local_to(rider._figure, mi).affine_inverse() * Vector3(0.0, head, 0.0)).y)
 		rider.visible = false  # his piece is not seated yet: he stands, and is first seen, on the next frame
@@ -312,7 +312,7 @@ func _march(root: Node3D, delta: float) -> void:
 		_march_to = place
 	var halted := _piece.lag.men.is_empty() and is_zero_approx(angle_difference(_bearing, ahead))
 	if delta > 0.0 and clock > 0:
-		Map3DMarchMen.follow(_repo, _afoot, place, (place - _march_to) / (delta * clock), ahead, own, not halted, delta * clock)
+		Map3DMarchMen.follow(_afoot, place, (place - _march_to) / (delta * clock), ahead, own, not halted, delta * clock)
 		_march_to = place
 		var rate := _afoot.moved / delta / own
 		if rate > 0.0 or _afoot.turns:
@@ -325,7 +325,7 @@ func _march(root: Node3D, delta: float) -> void:
 	_at = Vector2(at.x, at.z)
 	_yaw = _afoot.yaw - ahead
 	transform = Transform3D(Basis(Vector3.UP, _yaw).scaled(Vector3.ONE * k / root_k), Vector3(_at.x, 0.0, _at.y))
-	Map3DUnitRig.plant_figs(_repo, _ctx.height_at, root, _piece.height_m(), [self])
+	Map3DUnitRig.plant_figs(_ctx.height_at, root, _piece.height_m(), [self])
 	if _afoot.there and halted:
 		_afoot = null
 
@@ -527,7 +527,7 @@ func _place(root: Node3D, battle: bool, fight: bool, k: float, root_k: float, de
 	_moving = _keeping or not _route.is_empty() or absf(angle_difference(_yaw, goal_yaw)) > 0.001
 	_hurry = _hurry and _moving
 	transform = Transform3D(Basis(Vector3.UP, _yaw).scaled(Vector3.ONE * k / root_k), Vector3(_at.x, 0.0, _at.y))
-	Map3DUnitRig.plant_figs(_repo, _ctx.height_at, root, _piece.height_m(), [self])
+	Map3DUnitRig.plant_figs(_ctx.height_at, root, _piece.height_m(), [self])
 
 
 ## Where each man of his battle block is drawn, world XZ, by the man's instance id.

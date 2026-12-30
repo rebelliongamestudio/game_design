@@ -161,18 +161,18 @@ static func __of_faction(repo: DataRepository, state: GameState, faction: String
 	var ordered := {}
 	for told in DevTruth.log_of(repo, state, faction):
 		var line := told.row
-		match String(line["kind"]):
-			"stage":
+		match line.kind:
+			Faction.Line.STAGE:
 				if not told.known:
-					out.append(Move.new(int(line["tick"]), told.said()))
-			"join", "leave", "found":
-				if String(line["who"]) != FactionSystem.leader_of(repo, state, faction):   # it is his from the first
-					out.append(Move.new(int(line["tick"]), told.said()))
-			"commit":
-				var once := [line["tick"], line["reason"]]
-				if Msg.key_of(line["reason"]).begins_with(__ORDER) and not ordered.has(once):
+					out.append(Move.new(line.tick, told.said()))
+			Faction.Line.JOIN, Faction.Line.LEAVE, Faction.Line.FOUND:
+				if line.who != FactionSystem.leader_of(repo, state, faction):   # it is his from the first
+					out.append(Move.new(line.tick, told.said()))
+			Faction.Line.COMMIT:
+				var once := [line.tick, line.reason]
+				if Msg.key_of(line.reason).begins_with(__ORDER) and not ordered.has(once):
 					ordered[once] = true
-					out.append(Move.new(int(line["tick"]), __because(line["reason"])))
+					out.append(Move.new(line.tick, __because(line.reason)))
 	return out
 
 

@@ -14,7 +14,7 @@ func _fields(s: GameState) -> Dictionary:
 		if not (p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE):
 			continue
 		var name: String = p["name"]
-		if name in ["characters", "rng", "contact_refused", "hazards_rev", "loaded_save_version", "cache", "commits", "news_posts"]:   # cache: unsaved, each its own
+		if name in ["characters", "rng", "contact_refused", "hazards_rev", "cache", "commits", "news_posts"]:   # cache: unsaved, each its own
 			continue
 		if name in GameState.RECORDS:   # compared by what they hold
 			out[name] = StateRecord.records_in(s.get(name)).map(
@@ -45,7 +45,8 @@ func test_a_copy_holds_what_the_old_save_round_trip_held() -> void:
 	for name: String in Corpus.NAMES:
 		var s := Corpus.build(name)
 		var by_copy := _fields(s.copy())
-		var by_round_trip := _fields(GameState.from_dict(s.to_dict()))
+		var saved := s.to_dict()   # not through JSON: that sorts the keys of a table
+		var by_round_trip := _fields(GameState.from_dict(saved))
 		for field: String in by_round_trip:
 			assert_true(by_copy[field] == by_round_trip[field], "%s: %s" % [name, field])
 
@@ -176,11 +177,11 @@ func test_a_field_written_and_not_named_is_reported() -> void:
 	StateRecord.on_shared_write = func(what: String) -> void: heard.append(what)
 	var tx := StateTx.begin(s)
 	tx.work.metrics["treasury"] = 1.0
-	tx.work.province_owner["somewhere"] = "corwyn"
+	tx.work.world["somewhere"] = "corwyn"
 	tx.commit(["metrics"])
 	StateRecord.on_shared_write = suite
 	assert_eq(heard.size(), 1)
-	assert_string_contains(heard[0], "province_owner")
+	assert_string_contains(heard[0], "world")
 
 
 func test_a_transaction_nests_on_another_s_work() -> void:

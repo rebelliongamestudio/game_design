@@ -212,7 +212,7 @@ func test_the_saved_reign_or_the_title_from_the_end() -> void:
 func __lose_the_crown_again() -> void:
 	session.fixture(func(s: GameState) -> void:
 		FactionSystem.found(session.kernel.data, s, "half_brother", "obstruction", 70, ["char_lady_corina"])
-		s.factions["half_brother"].stage = FactionStage.DEPOSITION)
+		Faction.edit_of(s, "half_brother").stage = FactionStage.DEPOSITION)
 	root._on_conversation_finished()
 	assert_true(root.cards.stands())
 

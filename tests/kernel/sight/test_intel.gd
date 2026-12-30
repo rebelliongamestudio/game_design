@@ -25,12 +25,12 @@ func _province_where(pred: Callable, s: GameState) -> String:
 
 func _foreign(s: GameState) -> String:
 	return _province_where(func(c: String, st: GameState) -> bool:
-		return MapOwnership.owner_of(repo, st, c) != repo.resolve_realm("player_realm"), s)
+		return st.land.realm_of(c) != repo.resolve_realm("player_realm"), s)
 
 
 func _ours_uncontrolled(s: GameState) -> String:
 	return _province_where(func(c: String, st: GameState) -> bool:
-		return MapOwnership.owner_of(repo, st, c) == repo.resolve_realm("player_realm") \
+		return st.land.realm_of(c) == repo.resolve_realm("player_realm") \
 			and not c in MapManors.controlled_provinces(repo, st), s)
 
 
@@ -68,7 +68,7 @@ func _two_manors_one_province(s: GameState) -> Array:
 	var codes := repo.provinces.keys()
 	codes.sort()
 	for c: String in codes:
-		var cells := MapManors.manors_of_province(repo, c, s)
+		var cells := s.land.manors_of(c)
 		if cells.size() >= 2:
 			return [int(cells[0]), int(cells[1])]
 	return []
@@ -204,12 +204,12 @@ func test_tercile_of_ties_take_the_middle_rank() -> void:
 func test_place_label_names_the_manor_and_its_province() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var home := MapManors.home_province(repo, s)
-	var cells := MapManors.manors_of_province(repo, home, s)
+	var cells := s.land.manors_of(home)
 	if cells.is_empty():
 		pending("home province has no manors on this pack")
 		return
 	var cell: int = int(cells[0])
-	var px := MapTerrain.cell_center(repo, repo.cells[cell])
+	var px := MapCoords.cell_center(repo, repo.cells[cell])
 	var want := "%s (%s)" % [ManorPlace.label_of(repo, cell), repo.provinces[home].label]
 	assert_eq(MapManors.place_label(repo, s, px), want)
 
@@ -231,7 +231,7 @@ func test_an_estimate_with_no_width_reads_as_one_number() -> void:
 ## A manor of a foreign province, else -1.
 func _foreign_manor_cell(s: GameState) -> int:
 	var code := _foreign(s)
-	var cells := MapManors.manors_of_province(repo, code, s)
+	var cells := s.land.manors_of(code)
 	return int(cells[0]) if not cells.is_empty() else -1
 
 
@@ -275,7 +275,7 @@ func test_a_point_report_answers_a_manor_query_by_distance_alone() -> void:
 func test_a_manor_report_answers_its_province_only_for_stance_and_wealth() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var cell := _foreign_manor_cell(s)
-	var code := MapManors.province_of(repo, cell, s)
+	var code := s.land.province_of(cell)
 	MissiveLog.add(repo, s, Missive.new("spy", "credible", 4, _manor_subj(cell), "x", [
 		Missive.Span.new("people", "People", 500, 700),
 		Missive.Span.new("tax", "Tax a month", 10, 20),
@@ -304,9 +304,9 @@ func test_an_unclear_word_never_overrides_what_is_always_given() -> void:
 	var cell := _foreign_manor_cell(s)
 	var m := _manor_subj(cell)
 	MissiveLog.add(repo, s, Missive.new("spy", "rumour", 4, m, "x", [
-		Missive.Said.new("holder", "Held by", "unclear"),
-		Missive.Said.new("stance", "Stance", "unclear"),
-		Missive.Said.new("wealth", "Wealth", "unclear")]))
+		Missive.Said.new("holder", "Held by", Intel.unclear()),
+		Missive.Said.new("stance", "Stance", Intel.unclear()),
+		Missive.Said.new("wealth", "Wealth", Intel.unclear())]))
 	assert_eq(Words.text(NameAnswers.of(repo, s), Intel.fact(repo, s, m, "holder", "House Vane")["text"]), "House Vane")
 	assert_eq(Words.text(NameAnswers.of(repo, s), Intel.fact(repo, s, m, "stance", "Neutral")["text"]), "Neutral")
 	var w := Intel.fact(repo, s, m, "wealth", 2)
@@ -317,7 +317,7 @@ func test_an_unclear_word_never_overrides_what_is_always_given() -> void:
 	MissiveLog.add(repo, s2, Missive.new("spy", "credible", 3, m, "old",
 		[Missive.Said.new("stance", "Stance", "Wary")]))
 	MissiveLog.add(repo, s2, Missive.new("spy", "rumour", 5, m, "new",
-		[Missive.Said.new("stance", "Stance", "unclear")]))
+		[Missive.Said.new("stance", "Stance", Intel.unclear())]))
 	assert_eq(Words.text(NameAnswers.of(repo, s), Intel.fact(repo, s2, m, "stance", "Neutral")["text"]), "Wary")
 
 
@@ -373,17 +373,17 @@ func test_opening_a_card_mid_month_never_changes_a_report() -> void:
 	var codes := repo.provinces.keys()
 	codes.sort()
 	for c: String in codes:
-		if MapOwnership.owner_of(repo, probe, c) == realm or int(pre.get(c, 1)) == int(post.get(c, 1)):
+		if probe.land.realm_of(c) == realm or int(pre.get(c, 1)) == int(post.get(c, 1)):
 			continue
-		var cells := MapManors.manors_of_province(repo, c, probe)
+		var cells := probe.land.manors_of(c)
 		if not cells.is_empty():
 			cell = int(cells[0])
 			break
 	assert_gt(cell, -1, "a foreign province whose tier the change moves")
 	if cell < 0:
 		return
-	var at := MapTerrain.cell_center(repo, repo.cells[cell])
-	var prov := MapManors.province_of(repo, cell, a)
+	var at := MapCoords.cell_center(repo, repo.cells[cell])
+	var prov := a.land.province_of(cell)
 	MapCards.province_card(repo, a, prov)  # the player looks, early in the month
 	_mid_month_change(a)
 	var report_a := JSON.stringify(SpySystem.report(repo, a, at, 900, 0).to_dict())
@@ -403,22 +403,10 @@ func test_the_tick_settles_the_wealth_tiers_into_the_state() -> void:
 	assert_ne(s.wealth_tiers, moved, "the change moves some tier, but not until the month is settled")
 	var engine := TickEngine.new(repo)
 	engine.advance(s)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(back.wealth_tiers, s.wealth_tiers, "the tiers are saved")
 	var home := MapManors.home_province(repo, s)
 	assert_eq(Intel.wealth_tier(repo, s, home), int(s.wealth_tiers.get(home, 1)), "readers read the state")
-
-
-## A save written before the tiers existed computes them once,
-## from the loaded state.
-func test_an_old_save_computes_its_wealth_tiers_once_on_load() -> void:
-	var s := SuiteData.campaign(repo, 7)
-	var d := s.to_dict()
-	d.erase("wealth_tiers")
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(d)))
-	assert_eq(back.wealth_tiers, {}, "the old save carries none")
-	Intel.ensure_wealth_tiers(repo, back)
-	assert_eq(back.wealth_tiers, _tiers_by_hand(back))
 
 
 ## A manor with no province (the wildlands) is named without empty
@@ -428,9 +416,9 @@ func test_place_label_drops_empty_parentheses() -> void:
 	var ids := repo.manors.keys()
 	ids.sort()
 	for id: int in ids:
-		if MapManors.province_of(repo, id, s) != "":
+		if s.land.province_of(id) != "":
 			continue
-		var got := Words.text(NameAnswers.of(repo, s), MapManors.place_label(repo, s, MapTerrain.cell_center(repo, repo.cells[id])))
+		var got := Words.text(NameAnswers.of(repo, s), MapManors.place_label(repo, s, MapCoords.cell_center(repo, repo.cells[id])))
 		assert_false(got.contains("()"), got)
 		assert_eq(got, ManorPlace.label_of(repo, id))
 		return
@@ -445,7 +433,7 @@ func test_a_foreign_kingdoms_card_gives_its_wealth() -> void:
 	var codes := repo.kingdoms.keys()
 	codes.sort()
 	for k: String in codes:
-		if k == realm or MapOwnership.provinces_of(repo, s, k).is_empty():
+		if k == realm or s.land.provinces_of(k).is_empty():
 			continue
 		var lines: Array = Words.worded(NameAnswers.of(repo, s), MapObjects.kingdom_lines(repo, repo.kingdoms[k], s))
 		assert_has(lines, "Wealth: " + Words.text(NameAnswers.of(repo, s), Intel.wealth_word(repo, Intel.kingdom_wealth_tier(repo, s, k))))

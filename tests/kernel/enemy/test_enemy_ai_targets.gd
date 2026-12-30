@@ -93,7 +93,7 @@ func _town_m(town: String) -> Vector2i:
 
 
 func _cell_m(cell: int) -> Vector2i:
-	return MapCoords.pack_to_metres(repo, MapTerrain.cell_center(repo, repo.cells[cell]))
+	return MapCoords.pack_to_metres(repo, MapCoords.cell_center(repo, repo.cells[cell]))
 
 
 func _far_from_mine(s: GameState, at: Vector2i, metres: int) -> bool:
@@ -113,7 +113,7 @@ func _empty_town(s: GameState) -> String:
 	var codes: Array = repo.burgs.keys()
 	codes.sort()
 	for t: String in codes:
-		if MapOwnership.owner_of(repo, s, repo.burgs[t].province_code) != player:
+		if s.land.realm_of(repo.burgs[t].province_code) != player:
 			continue
 		if _far_from_mine(s, _town_m(t), 20000):
 			return t
@@ -124,8 +124,8 @@ func _empty_town(s: GameState) -> String:
 ## regiment of the player's within 20 km.
 func _empty_manor(s: GameState) -> int:
 	var player := repo.resolve_realm("player_realm")
-	for prov: String in MapOwnership.provinces_of(repo, s, player):
-		for cell: int in MapManors.manors_of_province(repo, prov, s):
+	for prov: String in s.land.provinces_of(player):
+		for cell: int in s.land.manors_of(prov):
 			if MapManors.burg_of(repo, cell) == "" and _far_from_mine(s, _cell_m(cell), 20000):
 				return cell
 	return -1
@@ -240,7 +240,7 @@ func test_candidates_are_the_players_within_reach() -> void:
 		if String(c["kind"]) == "town":
 			towns += 1
 			assert_true(repo.burgs.has(String(c["id"])))
-			assert_eq(MapOwnership.owner_of(repo, s, repo.burgs[String(c["id"])].province_code), player)
+			assert_eq(s.land.realm_of(repo.burgs[String(c["id"])].province_code), player)
 		else:
 			assert_eq(MapManors.burg_of(repo, int(String(c["id"]))), "", "a town's cell is the town, not a manor")
 	assert_gt(towns, 0, "towns are candidates too")
@@ -404,8 +404,8 @@ func test_think_interval() -> void:
 	assert_ne(first, "")
 	# the target is lost to the raiders: no longer worth anything to them
 	var prov := repo.burgs[first].province_code if kind == "town" \
-		else MapManors.province_of(repo, int(first), s)
-	s.province_owner[prov] = repo.resolve_realm("raider_realm")
+		else s.land.province_of(int(first))
+	s.land.move_province(prov, repo.resolve_realm("raider_realm"))
 	var every := int(repo.bal("ai_think_days"))
 	assert_eq(every, 3, "the test walks a three-day cadence")
 	for n in range(1, every):
@@ -427,10 +427,10 @@ func test_a_host_held_in_a_battle_chooses_when_it_is_free() -> void:
 	var mind: HostMind = s.ai_hosts[host]
 	var target := String(mind.target_id)
 	var anchor := EnemyTargets.anchor_of(repo, s, host)
-	s.battles.append(Battle.from_dict({"id": 900, "att": [anchor], "def": []}))
+	s.battles.append(Battle.from_dict({"id": 900, "att": {"units": [anchor]}, "def": {"units": []}}))
 	assert_false(Units.may_withdraw(s, anchor), "its battle holds it")
 	_at_day(s, d0 + int(repo.bal("ai_think_days")))
-	assert_eq(EnemyAi.think(repo, s, host), [])
+	assert_eq(Play.hosts_tell(s, EnemyAi.think.bind(repo, s, host)), [])
 	assert_eq(String(mind.mode), "ADVANCE", "it does not go home for being held")
 	assert_eq(String(mind.target_id), target, "it keeps its target")
 	s.battles.clear()
@@ -442,7 +442,7 @@ func test_a_host_held_in_a_battle_chooses_when_it_is_free() -> void:
 
 func test_same_save_same_target() -> void:
 	var a := _field(_appear(_host("main")))
-	var b := GameState.from_dict(JSON.parse_string(JSON.stringify(a.to_dict())))
+	var b := SuiteData.reloaded(a)
 	var rng_before: Dictionary = a.rng.to_dict()
 	EnemyAi.think_day(repo, a)
 	EnemyAi.think_day(repo, b)
@@ -538,7 +538,7 @@ func test_retreat_on_low_morale_and_on_hunger() -> void:
 	# The check anticipates the day-end meal: it will leave 2 days in hand
 	@warning_ignore("integer_division")
 	Regiment.edit_of(s, c0).supplies = (3 * use2 + 29) / 30 - 1 + bite
-	var events := EnemyAi.step_day(repo, s)
+	var events := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 	assert_eq(String(s.ai_hosts[host].mode), "RETREAT")
 	assert_true(events.any(func(e: HostNews) -> bool:
 		return e is HostNews.Turn and e.host == host \
@@ -571,7 +571,7 @@ func test_one_broken_column_does_not_send_a_host_home() -> void:
 	var columns := HostMind.regiments_of(s, host)
 	Regiment.edit_of(s, columns[0]).tie.disengaging = 1
 	assert_eq(EnemyAi.should_retreat(repo, s, host), "", "the others stand")
-	var battle := Battle.from_dict({"id": 1, "att": columns.slice(0, 2), "def": [], "town": ""})
+	var battle := Battle.from_dict({"id": 1, "att": {"units": columns.slice(0, 2)}, "def": {"units": []}, "town": ""})
 	s.battles.append(battle)
 	assert_eq(EnemyAi.should_retreat(repo, s, host), "", "and the battle goes on")
 	battle.flight.routed_side = "def"
@@ -587,7 +587,7 @@ func test_one_broken_column_does_not_send_a_host_home() -> void:
 
 func _aim(s: GameState, host: String, kind: String, id: String) -> void:
 	var mind: HostMind = s.ai_hosts[host]
-	mind.mode = "ADVANCE"
+	HostIntent.turn(repo, s, host, "ADVANCE", "test")
 	mind.target_kind = kind
 	mind.target_id = id
 	mind.think_day = s.absolute_day()
@@ -603,7 +603,7 @@ func test_arrival_at_a_garrisoned_town_sits_down_to_a_siege() -> void:
 	var mine: String = _mine()[0]
 	_place_mine(s, mine, at, ArmySystem.ORDER_GARRISON)
 	assert_eq(ArmyGround.garrison_town(repo, s, mine), town)
-	var events := EnemyAi.step_day(repo, s)
+	var events := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 	assert_eq(String(s.ai_hosts[host].mode), "SIEGE")
 	assert_true(events.any(func(e: HostNews) -> bool:
 		return e is HostNews.Turn and (e as HostNews.Turn).mode == "SIEGE"))
@@ -642,8 +642,8 @@ func test_arrival_at_a_lost_target_chooses_again() -> void:
 	var town := _empty_town(s)
 	_aim(s, host, "town", town)
 	_place_host(s, host, _town_m(town))
-	s.province_owner[repo.burgs[town].province_code] = repo.resolve_realm("raider_realm")
-	var ev := EnemyAi.step_day(repo, s)
+	s.land.move_province(repo.burgs[town].province_code, repo.resolve_realm("raider_realm"))
+	var ev := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 	var mind: HostMind = s.ai_hosts[host]
 	assert_eq(String(mind.mode), "ADVANCE", "not home for good")
 	assert_eq(String(mind.target_id), "", "the lost target dropped")
@@ -658,7 +658,7 @@ func test_arrival_at_a_lost_target_chooses_again() -> void:
 	var s2 := _field(_appear(host))
 	_aim(s2, host, "town", town)
 	_place_host(s2, host, _town_m(town))
-	s2.province_owner[repo.burgs[town].province_code] = repo.resolve_realm("raider_realm")
+	s2.land.move_province(repo.burgs[town].province_code, repo.resolve_realm("raider_realm"))
 	EnemyAi.step_day(repo, s2)
 	EnemyAi.think_day(repo, s2)
 	assert_eq(String(s2.ai_hosts[host].mode), "WITHDRAW", "nothing else worth it: home")
@@ -766,7 +766,7 @@ func test_a_host_reaching_a_town_another_besieges_rethinks() -> void:
 	var town := _empty_town(s)
 	var at := _town_m(town)
 	_place_mine(s, _mine()[0], at, ArmySystem.ORDER_GARRISON)
-	s.ai_hosts[other].mode = "SIEGE"
+	HostIntent.turn(repo, s, other, "SIEGE", "test")
 	s.ai_hosts[other].target_kind = "town"
 	s.ai_hosts[other].target_id = town
 	_aim(s, host, "town", town)
@@ -787,7 +787,7 @@ func test_a_rethinking_host_halts_but_remains_contactable_until_separated() -> v
 	var town := _empty_town(s)
 	var at := _town_m(town)
 	_place_mine(s, _mine()[0], at, ArmySystem.ORDER_GARRISON)
-	s.ai_hosts[other].mode = "SIEGE"
+	HostIntent.turn(repo, s, other, "SIEGE", "test")
 	s.ai_hosts[other].target_kind = "town"
 	s.ai_hosts[other].target_id = town
 	_aim(s, host, "town", town)
@@ -823,7 +823,7 @@ func test_reserve_joins_its_main_hosts_siege() -> void:
 	var town := _empty_town(s)
 	var at := _town_m(town)
 	_place_mine(s, _mine()[0], at, ArmySystem.ORDER_GARRISON)
-	s.ai_hosts[main].mode = "SIEGE"
+	HostIntent.turn(repo, s, main, "SIEGE", "test")
 	s.ai_hosts[main].target_kind = "town"
 	s.ai_hosts[main].target_id = town
 	_place_host(s, main, at)
@@ -914,7 +914,7 @@ func test_a_halted_column_of_an_advancing_host_marches_on() -> void:
 	assert_eq(Vector2i(int(s.foes[c0].dest_x_m), int(s.foes[c0].dest_y_m)), to)
 	# but never one still in a battle: an order would take it out of the fight
 	Regiment.edit_of(s, c0).order = ArmySystem.ORDER_GARRISON
-	s.battles.append(Battle.from_dict({"id": 99, "att": [c0], "def": [_mine()[0]], "start_day": 1, "rounds": 1,
+	s.battles.append(Battle.from_dict({"id": 99, "att": {"units": [c0]}, "def": {"units": [_mine()[0]]}, "start_day": 1, "rounds": 1,
 		"place_x_m": 0, "place_y_m": 0, "town": ""}))
 	EnemyAi.step_day(repo, s)
 	assert_eq(String(s.foes[c0].order), ArmySystem.ORDER_GARRISON, "it stays in the fight")
@@ -970,7 +970,7 @@ func _run(s: GameState, days: int) -> void:
 
 func test_the_minds_are_deterministic() -> void:
 	var a := _field(_appear(_host("main")))
-	var b := GameState.from_dict(JSON.parse_string(JSON.stringify(a.to_dict())))
+	var b := SuiteData.reloaded(a)
 	var rng_before: Dictionary = a.rng.to_dict()
 	_run(a, 8)
 	_run(b, 8)
@@ -999,13 +999,13 @@ func test_think_withdraw_is_an_event() -> void:
 	var s := _field(_appear(_host("main")))
 	var host := _host("main")
 	repo.balance["ai_target_reach_km"] = 0.0
-	var events := EnemyAi.think(repo, s, host)
+	var events := Play.hosts_tell(s, EnemyAi.think.bind(repo, s, host))
 	assert_eq(String(s.ai_hosts[host].mode), "WITHDRAW")
 	assert_eq(events.size(), 1)
 	var turn: HostNews.Turn = events[0]
 	assert_eq([turn.kind, turn.host, turn.mode, turn.day], [HostNews.TURN, host, "WITHDRAW", s.absolute_day()])
 	assert_ne(turn.why, "", "with its reason")
-	assert_eq(EnemyAi.think(repo, s, host), [], "a host already going home thinks no more")
+	assert_eq(Play.hosts_tell(s, EnemyAi.think.bind(repo, s, host)), [], "a host already going home thinks no more")
 
 
 ## The AI walks a target's march only as far as can matter: march_days_between

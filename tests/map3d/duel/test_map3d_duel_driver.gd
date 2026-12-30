@@ -355,7 +355,7 @@ func test_one_who_joins_a_storm_part_way_through_a_day_waits_for_its_end() -> vo
 	var at := MapManors.town_point_m(repo, town)
 	for code: String in [foes[0], foes[1], own]:
 		Play.place(repo, state, code, at, ArmySystem.ORDER_STANDBY)
-	var battle := Battle.from_dict({"id": 990, "att": [foes[0]], "def": [own], "town": town, "place_x_m": at.x, "place_y_m": at.y})
+	var battle := Battle.from_dict({"id": 990, "att": {"units": [foes[0]]}, "def": {"units": [own]}, "town": town, "place_x_m": at.x, "place_y_m": at.y})
 	battle.att.order = Battle.Order.new("attack", "a test")
 	state.battles.append(battle)
 	var game := Map3DGameView.new(repo)

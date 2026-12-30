@@ -7,10 +7,10 @@ extends RefCounted
 ##
 ## - The owner is a family name. "The crown" is the player's family
 ##   (GameState.family_name). A manor nobody has moved belongs
-##   to its province's house (Province.house_name_of), so the pack needs no
+##   to its province's house (MapProvince.house_name_of), so the pack needs no
 ##   manor-owner table and a re-export changes nothing.
-## - GameState.manor_owner holds ONLY manors that moved, as province_owner
-##   does; set_owner needs a reason and writes manor_log.
+## - Manor.house is set ONLY for manors that moved;
+##   set_owner needs a reason and writes manor_log.
 ## - Population is never stored, and is WHOLE: a
 ##   province's country folk are apportioned to its manors by area x land
 ##   value and its townsfolk to its burgs' cells, by largest remainder — so
@@ -27,13 +27,13 @@ static func _state_cache(state: GameState, name: String) -> Dictionary:
 		bucket[name] = {}
 	return bucket[name]
 
-## The geometry that never changes (the manors of each province, each cell's weight), kept on the
-## repository. What depends on a state (annexations, a house's manors, a province's people) is
+## The geometry that never changes (each cell's weight and area), kept on the
+## repository. What depends on a state (a house's manors, a province's people) is
 ## kept on the state, under the same name and keyed by what it reads.
 static func repo_cache(repo: DataRepository) -> Dictionary:
 	var kept := repo.derived_cache.bucket(&"map_manors")
 	if kept.is_empty():
-		kept.merge({"by_province": {}, "weight": {}, "area": {}})
+		kept.merge({"weight": {}, "area": {}})
 	return kept
 
 # ---- identity ---------------------------------------------------------------
@@ -43,15 +43,6 @@ static func is_manor(repo: DataRepository, cell_id: int) -> bool:
 
 static func code_of(repo: DataRepository, cell_id: int) -> String:
 	return repo.manor(cell_id).manor_code
-
-## The province a manor lies in NOW: the campaign's annexation when the
-## crown bought it across the border (GameState.manor_province),
-## else the pack's. A null state reads the pack alone, which is
-## right for geometry that never moves (neighbours, shades).
-static func province_of(repo: DataRepository, cell_id: int, state: GameState = null) -> String:
-	if state != null and state.manor_province.has(str(cell_id)):
-		return String(state.manor_province[str(cell_id)])
-	return repo.manor(cell_id).province_code
 
 static func burg_of(repo: DataRepository, cell_id: int) -> String:
 	return repo.manor(cell_id).burg_code
@@ -80,42 +71,6 @@ static func find(repo: DataRepository, text: String) -> int:
 		return int(repo.manor_by_label[lower + " manor"])
 	return -1
 
-## The manors (cell ids, ascending) of a province — with a state, as they
-## stand after any annexation (manors moved out gone, manors moved in added).
-static func manors_of_province(repo: DataRepository, province_code: String, state: GameState = null) -> Array:
-	var base := _pack_manors_of_province(repo, province_code)
-	if state == null or state.manor_province.is_empty():
-		return base
-	var key := hash([repo.get_instance_id(), state.manor_province.hash(), province_code])
-	var cache := _state_cache(state, "annex")
-	if cache.has(key):
-		return cache[key]
-	if cache.size() > 4096:
-		cache.clear()
-	var moved: Dictionary = state.manor_province
-	var out: Array = []
-	for id: int in base:
-		if not moved.has(str(id)):
-			out.append(id)
-	for k: String in moved:
-		if String(moved[k]) == province_code and not out.has(int(k)):
-			out.append(int(k))
-	out.sort()
-	cache[key] = out
-	return out
-
-static func _pack_manors_of_province(repo: DataRepository, province_code: String) -> Array:
-	var c := repo_cache(repo)
-	if (c["by_province"] as Dictionary).is_empty():
-		var ids: Array = repo.manors.keys()
-		ids.sort()
-		for id: int in ids:
-			var p := province_of(repo, id)
-			if not c["by_province"].has(p):
-				c["by_province"][p] = []
-			(c["by_province"][p] as Array).append(id)
-	return (c["by_province"] as Dictionary).get(province_code, [])
-
 # ---- shades: neighbouring provinces told apart ------------------------------
 
 ## Provinces that touch: province code -> Array of province codes, from the
@@ -126,11 +81,11 @@ static func province_neighbours(repo: DataRepository) -> Dictionary:
 	if not c.has("neighbours"):
 		var out: Dictionary = {}
 		for id: int in repo.manors:
-			var mine := province_of(repo, id)
+			var mine := LandMap.of(repo).begins.province_of(id)
 			if mine == "":
 				continue
 			for n: int in ((repo.cells.get(id, {}) as Dictionary).get("neighbor_ids", PackedInt32Array()) as PackedInt32Array):
-				var other := province_of(repo, n)
+				var other := LandMap.of(repo).begins.province_of(n)
 				if other == "" or other == mine:
 					continue
 				if not out.has(mine):
@@ -181,21 +136,22 @@ static func crown(state: GameState) -> String:
 ## and when that is the royal house under the name it had before character
 ## creation renamed it (GameState.house_was), it is the crown's.
 static func default_owner(repo: DataRepository, state: GameState, cell_id: int) -> String:
-	return province_house(repo, state, province_of(repo, cell_id, state))
+	return province_house(repo, state, LandMap.land(repo, state).province_of(cell_id))
 
 ## The house of a province when nobody has moved its manors: the province's
 ## own house, the crown's when it is the royal house under its old name.
 static func province_house(repo: DataRepository, state: GameState, province: String) -> String:
 	if province == "":
 		return ""
-	var house := Province.house_name_of(repo, province)
+	var house := MapProvince.house_name_of(repo, province)
 	if state != null and house != "" and house == state.house_was:
 		return crown(state)
 	return house
 
 static func owner_of(repo: DataRepository, state: GameState, cell_id: int) -> String:
-	if state != null and state.manor_owner.has(str(cell_id)):
-		return String(state.manor_owner[str(cell_id)])
+	var here := state.land.manor(cell_id) if state != null else null
+	if here != null and here.house != "":
+		return here.house
 	return default_owner(repo, state, cell_id)
 
 ## What one house holds in one province.
@@ -210,14 +166,14 @@ class Holding:
 static func holdings(repo: DataRepository, state: GameState) -> Array[Holding]:
 	var moved: Dictionary[int, bool] = {}
 	if state != null:
-		for key: String in state.manor_owner:
-			moved[int(key)] = true
+		for cell in state.land.cells_where(func(here: Manor) -> bool: return here.house != ""):
+			moved[cell] = true
 	var out: Array[Holding] = []
 	for province: String in repo.provinces.keys() + [""]:
 		var kept := province_house(repo, state, province)
 		var by_house: Dictionary[String, PackedInt32Array] = {}
 		var rest := PackedInt32Array()
-		for cell: int in manors_of_province(repo, province, state):
+		for cell: int in LandMap.land(repo, state).manors_of(province):
 			if not moved.has(cell):
 				rest.append(cell)
 				continue
@@ -258,7 +214,7 @@ static func is_crowns(repo: DataRepository, state: GameState, cell_id: int) -> b
 
 ## Whether it lies in the player's realm now.
 static func in_players_realm(repo: DataRepository, state: GameState, cell_id: int) -> bool:
-	return MapOwnership.owner_of(repo, state, province_of(repo, cell_id, state)) == repo.resolve_realm("player_realm")
+	return state.land.realm_of(state.land.province_of(cell_id)) == repo.resolve_realm("player_realm")
 
 ## A house the game knows: the crown, a bound family, a character's family,
 ## or a province's default house.
@@ -274,7 +230,7 @@ static func is_known_house(repo: DataRepository, state: GameState, family: Strin
 		if (state.characters[id] as Character).family_name == family:
 			return true
 	for province: String in repo.provinces:
-		if Province.house_name_of(repo, province) == family:
+		if MapProvince.house_name_of(repo, province) == family:
 			return true
 	return false
 
@@ -297,7 +253,7 @@ static func set_owner(repo: DataRepository, state: GameState, cell_id: int, fami
 	var from := owner_of(repo, state, cell_id)
 	if from == family:
 		return false
-	state.manor_owner[str(cell_id)] = family
+	state.land.give(cell_id, family)
 	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.OWNER, reason).between(from, family))
 	# a war workshop's rate is the crown's order: it does not pass with the land
 	if family != crown(state):
@@ -313,8 +269,8 @@ static func set_owner(repo: DataRepository, state: GameState, cell_id: int, fami
 static func controller_of(repo: DataRepository, state: GameState, province_code: String) -> String:
 	if state == null:
 		return controller_among(repo, state, province_code, holdings_of_province(repo, state, province_code))
-	var sig := hash([repo.get_instance_id(), repo.manors.size(), state.manor_owner.hash(),
-		state.manor_province.hash(), crown(state), state.house_was])
+	var sig := hash([repo.get_instance_id(), repo.manors.size(), state.land.houses_revision,
+		state.land.manors_revision, crown(state), state.house_was])
 	var kept := _state_cache(state, "controller")
 	if int(kept.get("sig", 0)) != sig or not kept.has("of"):
 		kept["sig"] = sig
@@ -334,7 +290,7 @@ static func controller_among(repo: DataRepository, state: GameState, province_co
 		return ""
 	var best := ""
 	var most := -1
-	var home := Province.house_name_of(repo, province_code)
+	var home := MapProvince.house_name_of(repo, province_code)
 	if state != null and home == state.house_was:
 		home = crown(state)
 	var houses: Array = counts.keys()
@@ -351,7 +307,7 @@ static func controller_among(repo: DataRepository, state: GameState, province_co
 ## BUILD, FOCUS or world-delta path there.
 static func crown_controls(repo: DataRepository, state: GameState, province_code: String) -> bool:
 	var c := crown(state)
-	return c != "" and MapOwnership.owner_of(repo, state, province_code) == repo.resolve_realm("player_realm") \
+	return c != "" and state.land.realm_of(province_code) == repo.resolve_realm("player_realm") \
 		and controller_of(repo, state, province_code) == c
 
 ## The provinces the crown controls, in code order — the crown's economy,
@@ -361,8 +317,8 @@ static func controlled_provinces(repo: DataRepository, state: GameState) -> Arra
 	if state == null:
 		return []
 	var c := StateCache.of(state, &"map_manors")
-	var sig := hash([repo.get_instance_id(), state.manor_owner.hash(), state.manor_province.hash(),
-		state.province_owner.hash(), crown(state), state.house_was])
+	var sig := hash([repo.get_instance_id(), state.land.houses_revision, state.land.tree_revision,
+		crown(state), state.house_was])
 	if c.has("control") and int(c["control"]["sig"]) == sig:
 		return c["control"]["provinces"]
 	var out: Array = []
@@ -379,7 +335,7 @@ static func controlled_provinces(repo: DataRepository, state: GameState) -> Arra
 static func home_province(repo: DataRepository, state: GameState) -> String:
 	var held := controlled_provinces(repo, state)
 	var realm: Kingdom = repo.kingdoms.get(repo.resolve_realm("player_realm"))
-	var home := TownLand.province_of(repo, state, realm.capital_burg) if realm != null else ""
+	var home := LandMap.land(repo, state).province_of_town(realm.capital_burg) if realm != null else ""
 	if home in held:
 		return home
 	return String(held[0]) if not held.is_empty() else ""
@@ -387,7 +343,7 @@ static func home_province(repo: DataRepository, state: GameState) -> String:
 ## {family: count} over a province's manors, live.
 static func holdings_of_province(repo: DataRepository, state: GameState, province_code: String) -> Dictionary:
 	var out: Dictionary = {}
-	for id: int in manors_of_province(repo, province_code, state):
+	for id: int in LandMap.land(repo, state).manors_of(province_code):
 		var h := owner_of(repo, state, id)
 		out[h] = int(out.get(h, 0)) + 1
 	return out
@@ -401,9 +357,8 @@ static func manors_of_house(repo: DataRepository, state: GameState, family: Stri
 	# moved manors and provinces, the conquered provinces, and what names the
 	# crown (owner_of's default falls to it, default_owner).
 	var key := [repo.get_instance_id(), repo.manors.size(), family, kingdom_code,
-		state.manor_owner.hash() if state != null else 0,
-		state.manor_province.hash() if state != null else 0,
-		state.province_owner.hash() if state != null else 0,
+		state.land.houses_revision if state != null else 0,
+		state.land.tree_revision if state != null else 0,
 		[state.family_name, state.house_was].hash() if state != null else 0, crown(state)]
 	var cache := _state_cache(state, "house")
 	if cache.has(key):
@@ -411,8 +366,9 @@ static func manors_of_house(repo: DataRepository, state: GameState, family: Stri
 	var out: Array = []
 	var ids: Array = repo.manors.keys()
 	ids.sort()
+	var land := LandMap.land(repo, state)
 	for id: int in ids:
-		if kingdom_code != "" and MapOwnership.owner_of(repo, state, province_of(repo, id, state)) != kingdom_code:
+		if kingdom_code != "" and land.realm_of(land.province_of(id)) != kingdom_code:
 			continue
 		if owner_of(repo, state, id) == family:
 			out.append(id)
@@ -493,7 +449,7 @@ static func people_table(repo: DataRepository, state: GameState, province_code: 
 	var rural := int(roundf(_ledger(repo, state, "economy.provinces.%s.rural_population" % province_code)))
 	var urban := int(roundf(_ledger(repo, state, "economy.provinces.%s.urban_population" % province_code)))
 	var key := "%d|%s|%d|%d|%d" % [repo.get_instance_id(), province_code, rural, urban,
-		0 if state == null else state.manor_province.hash()]
+		0 if state == null else state.land.manors_revision]
 	var cache := _state_cache(state, "people")
 	if cache.has(key):
 		return cache[key]
@@ -509,7 +465,7 @@ static func people_table(repo: DataRepository, state: GameState, province_code: 
 
 ## The same, the country folk and the townsfolk apart: WorldField.PEOPLE -> manor -> people.
 static func people_by_field(repo: DataRepository, state: GameState, province_code: String) -> Dictionary[String, Dictionary]:
-	var cells := manors_of_province(repo, province_code, state)
+	var cells := LandMap.land(repo, state).manors_of(province_code)
 	var weights := PackedFloat64Array()
 	var burg_cells: Array = []
 	var burg_weights := PackedFloat64Array()
@@ -524,7 +480,7 @@ static func people_by_field(repo: DataRepository, state: GameState, province_cod
 
 ## A manor's people, whole. 0 for a cell that is no manor.
 static func people_of(repo: DataRepository, state: GameState, cell_id: int) -> int:
-	var province := province_of(repo, cell_id, state)
+	var province := LandMap.land(repo, state).province_of(cell_id)
 	return 0 if province == "" else int(people_table(repo, state, province).get(cell_id, 0))
 
 # ---- price ------------------------------------------------------------------------
@@ -577,7 +533,7 @@ static func target_point_m(repo: DataRepository, kind: String, id: String) -> Ve
 	var cell := int(id)
 	if not repo.cells.has(cell):
 		return Vector2i.ZERO
-	return MapCoords.pack_to_metres(repo, MapTerrain.cell_center(repo, repo.cells[cell]))
+	return MapCoords.pack_to_metres(repo, MapCoords.cell_center(repo, repo.cells[cell]))
 
 
 ## A target's manor cell: a manor's own, a town's the manor that carries its
@@ -608,7 +564,7 @@ static func place_label(repo: DataRepository, state: GameState, px: Vector2) -> 
 	var cell := MapEconomy.cell_at(repo, px)
 	if cell < 0 or not is_manor(repo, cell):
 		return Msg.make("intel.open_sea")
-	var prov := province_of(repo, cell, state)
+	var prov := LandMap.land(repo, state).province_of(cell)
 	if prov == "":  # the wildlands: no province to name
 		return ManorPlace.label_of(repo, cell)
 	return "%s (%s)" % [ManorPlace.label_of(repo, cell), repo.province_label(prov)]
@@ -628,19 +584,19 @@ static func province_at(repo: DataRepository, target: MapTarget, state: GameStat
 		MapTarget.Kind.PROVINCE:
 			return target.code
 		MapTarget.Kind.MANOR, MapTarget.Kind.LANDMARK:
-			return province_of(repo, target.cell, state)
+			return LandMap.land(repo, state).province_of(target.cell)
 		MapTarget.Kind.BURG:
-			return TownLand.province_of(repo, state, target.code)
+			return state.land.province_of_town(target.code)
 	var ground := MapEconomy.cell_at(repo, Vector2(target.at)) if target.at != MapTarget.NOWHERE else -1
-	return province_of(repo, ground, state) if ground >= 0 else ""
+	return LandMap.land(repo, state).province_of(ground) if ground >= 0 else ""
 
 
-## Where a letter to a province goes: its seat (TownLand.seat_of), else its centre (pack px).
+## Where a letter to a province goes: its seat (Land.seat_of), else its centre (pack px).
 static func province_px(repo: DataRepository, state: GameState, code: String) -> Vector2:
-	var province: Province = repo.provinces.get(code)
+	var province: MapProvince = repo.provinces.get(code)
 	if province == null:
 		return Vector2.ZERO
-	var seat := TownLand.seat_of(repo, state, code)
+	var seat := state.land.seat_of(code)
 	return repo.burgs[seat].at if seat != "" else province.at
 
 

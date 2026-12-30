@@ -48,6 +48,12 @@ var __holders: Dictionary = {}
 var held: bool:
 	get: return not __holders.is_empty()
 var __held_said := false
+## Whether something over the screens (the pause menu, a chapter's card, a report) keeps a running clock
+## from its days. GameRoot says so each frame.
+var waits := false
+## The speed the days pass at now: 0 on a stopped clock and on one that waits.
+var passing: int:
+	get: return 0 if waits else speed
 ## Whether a battle decision is pending (the kernel's `decision` event).
 var __deciding := false
 
@@ -71,7 +77,7 @@ var __stopped_short := false
 var __settled_s := 0.0
 var __settle_takes_s := 0.0
 ## The couriers who set out on the day now beginning, until the news has said so.
-var __leaving: Array[KernelEvent.OfCourier] = []
+var __leaving: Array[CourierRide] = []
 
 ## Days run in one frame at most: a long frame catches up this far and no further.
 const MAX_DAYS_PER_FRAME := 8
@@ -151,7 +157,7 @@ func __run_part() -> bool:
 
 ## The kernel's `courier_set_out` event (through the session): said as the clock starts his day.
 func courier_set_out(news: KernelEvent.OfCourier) -> void:
-	__leaving.append(news)
+	__leaving.append(news.ride)
 
 ## A courier sets out as the clock starts the day he rides,
 ## so the news says so now — not at the day's
@@ -163,7 +169,7 @@ func __say_couriers_setting_out() -> void:
 	# one who has left meanwhile, over a month DEV MODE played at once, sets out no more
 	var here := __session.kernel.couriers.riding().filter(func(c: Courier) -> bool: return c.days == 0).map(
 		func(c: Courier) -> int: return c.id)
-	var leaving := __leaving.filter(func(news: KernelEvent.OfCourier) -> bool: return news.courier in here)
+	var leaving := __leaving.filter(func(ride: CourierRide) -> bool: return ride.courier in here)
 	for said: Dictionary in CourierNews.news(__session.kernel.data, leaving):
 		__session.publish_news(said)
 	__leaving = []

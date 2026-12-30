@@ -14,7 +14,6 @@ var representatives: Representatives = null
 var proposals: Proposals = null
 ## A message (Msg).
 var reason: Variant = ""
-## Null only in an older save, until the next writer of the battle names them (BattleRules).
 var parties: Parties = null
 
 

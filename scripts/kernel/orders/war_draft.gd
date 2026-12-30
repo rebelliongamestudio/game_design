@@ -1,7 +1,7 @@
 class_name WarDraft
 extends StateRecord
 ## An order pencilled on the WAR ROOM's table for one regiment: a march, a march to besiege a town, or a halt, no fee and no
-## courier until the council seals it (WarDrafts). `state.war_drafts`, saved, in whole metres.
+## courier until the council seals it (WarDrafts). `state.orders.war_drafts`, saved, in whole metres.
 
 const MARCH := "march"
 const GARRISON := "garrison"
@@ -80,7 +80,7 @@ func read(d: Dictionary) -> void:
 
 ## The draft of `code` in `state`, to be written (StateRecord.edit).
 static func edit_of(state: GameState, code: String) -> WarDraft:
-	return StateRecord.edit(state.war_drafts, code) as WarDraft
+	return state.orders.draft_to_write(code)
 
 
 ## Carry `days` of bread on the march.
@@ -158,8 +158,8 @@ static func same(a: WarDraft, b: WarDraft) -> bool:
 
 ## The draft of `code`, null for none.
 static func of(state: GameState, code: String) -> WarDraft:
-	return state.war_drafts.get(code)
+	return state.orders.war_drafts.get(code)
 
 
 static func strike(state: GameState, code: String) -> bool:
-	return state.war_drafts.erase(code)
+	return state.orders.strike_draft(code)

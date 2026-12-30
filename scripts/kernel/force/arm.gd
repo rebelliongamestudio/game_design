@@ -32,6 +32,11 @@ func named() -> Variant:
 	return said("label", label)
 
 
+## The name of the arm `code`, a message; its code for one the pack lacks.
+static func name_of(repo: DataRepository, code: String) -> Variant:
+	return repo.arms[code].named() if repo.arms.has(code) else code.capitalize()
+
+
 ## Whether it fights from afar.
 func is_ranged() -> bool:
 	return type in ["ranged", "machinery"]

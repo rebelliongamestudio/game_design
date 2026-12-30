@@ -360,7 +360,7 @@ func test_a_same_day_change_of_owner_redraws_the_row() -> void:
 	await _choose(r, row, v)
 	await _click_on(r, screen.decree_button())
 	var realm := session.kernel.data.resolve_realm("player_realm")
-	var held := MapOwnership.provinces_of(session.kernel.data, session.kernel.state, realm)
+	var held := session.kernel.state.land.provinces_of(realm)
 	var n := held.size()
 	assert_string_contains(row.delivery_text(), "0 / %d %s" % [n, _word("provinces")])
 	var other := ""
@@ -421,7 +421,7 @@ func test_a_place_gained_since_is_listed_as_not_sent() -> void:
 	var codes: Array = session.kernel.data.provinces.keys()
 	codes.sort()
 	for code: String in codes:
-		if MapOwnership.owner_of(session.kernel.data, session.kernel.state, code) != realm:
+		if session.kernel.state.land.realm_of(code) != realm:
 			gained = code
 			break
 	assert_true(session.fixture(func(st: GameState) -> Variant: return MapOwnership.set_owner(session.kernel.data, st, gained, realm, "test: the province comes over")))

@@ -280,7 +280,7 @@ func test_a_ring_of_its_own_sides_camps_does_not_send_a_column_back_and_forth() 
 			ArmyMarch.march_day(repo, s, 10, tenth)
 		s.day += 1
 		remembered = remembered or not _entry(s, code).march.gone_round.is_empty()
-		s = GameState.from_dict(s.to_dict())   # a save and a load every night
+		s = SuiteData.reloaded(s)   # a save and a load every night
 	assert_true(remembered, "it knows across the nights whom it has gone round")
 	assert_eq(_at(s, code), o + Vector2i(20000, 0), "it gets where it was sent")
 	assert_eq(_entry(s, code).march.gone_round, [], "and forgets them with the march")
@@ -321,7 +321,7 @@ func test_a_forecast_goes_round_its_own_sides_camps_alone() -> void:
 	var fights: String = own[2].code
 	var fallen: String = own[3].code
 	Regiment.edit_of(s, marches).order = ArmySystem.ORDER_MARCH
-	s.battles.append(Battle.from_dict({"id": 77, "att": [fights], "def": []}))
+	s.battles.append(Battle.from_dict({"id": 77, "att": {"units": [fights]}, "def": {"units": []}}))
 	Personnel.move(repo2, s, fallen, "fit", "dead", ArmySystem.living_count(repo2, s, fallen))
 	var all := MarchGround.of(repo2, s)
 	assert_null(all.unit(fallen))
@@ -659,7 +659,7 @@ func test_the_invasion_keeps_every_pair_clear_each_day_across_a_save() -> void:
 	for d in 70:
 		Play.day(engine, s, true)
 		if d == 25:
-			s = GameState.from_dict(s.to_dict())      # a save and a load in the middle
+			s = SuiteData.reloaded(s)      # a save and a load in the middle
 			engine = TickEngine.new(repo2)
 		var b := MarchGround.of(repo2, s)
 		var units := b.units

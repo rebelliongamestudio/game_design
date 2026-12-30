@@ -119,7 +119,7 @@ func test_one_that_finds_steep_ground_writes_that_it_has_no_camp() -> void:
 func test_who_is_refused_a_camp() -> void:
 	__encamp(code)
 	assert_eq(__why(CampOrders.PITCH, code), "order.refused.camp_stands")
-	s.battles.append(Battle.from_dict({"id": 1, "att": ["foe"], "def": [other]}))
+	s.battles.append(Battle.from_dict({"id": 1, "att": {"units": ["foe"]}, "def": {"units": [other]}}))
 	assert_eq(__why(CampOrders.PITCH, other), "order.refused.camp_in_battle")
 	s.battles.clear()
 	Regiment.edit_of(s, other).militia_town = String(data.burgs.keys()[0])
@@ -177,7 +177,7 @@ func test_each_regiment_waits_for_itself_and_the_army_apart() -> void:
 	assert_eq(__why(CampOrders.DRILL, code), "order.refused.cooldown")
 	assert_eq(__why(CampOrders.DRILL, other), "")
 	assert_ne(Msg.key_of(orders.validate(ActionRequest.make(RealmOrders.DRILL), s)), "order.refused.cooldown")
-	s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	s = SuiteData.reloaded(s)
 	assert_eq(__why(CampOrders.DRILL, code), "order.refused.cooldown", "a save keeps it")
 	s.tick += data.actions[CampOrders.DRILL].cooldown_ticks
 	assert_eq(__why(CampOrders.DRILL, code), "")
@@ -195,7 +195,7 @@ func test_who_cannot_drill_alone() -> void:
 	orders.execute(__order(CampOrders.DRILL, code), s)
 	assert_eq(s.regiments[code].training, int(data.bal("drill_training_most")))
 	__encamp(other)
-	s.battles.append(Battle.from_dict({"id": 1, "att": ["foe"], "def": [other]}))
+	s.battles.append(Battle.from_dict({"id": 1, "att": {"units": ["foe"]}, "def": {"units": [other]}}))
 	assert_eq(__why(CampOrders.DRILL, other), "order.refused.camp_in_battle")
 	assert_eq(__why(CampOrders.DRILL, "nobody"), "order.refused.no_regiment")
 

@@ -229,24 +229,12 @@ func test_the_same_orders_from_the_same_save_give_the_same_march() -> void:
 	ArmyRoute.set_march(repo, a, code, dest)
 	for i in 3:
 		ArmyMarch.march_day(repo, a)
-	var b := GameState.from_dict(a.to_dict())
+	var b := SuiteData.reloaded(a)
 	for i in 4:
 		ArmyMarch.march_day(repo, a)
 		ArmyMarch.march_day(repo, b)
 	assert_eq(b.regiments[code].x_m, a.regiments[code].x_m)
 	assert_eq(b.regiments[code].y_m, a.regiments[code].y_m)
-
-
-func test_an_old_save_with_no_position_is_seated_where_the_pack_put_it() -> void:
-	var s := SuiteData.campaign(repo, 7)
-	var r := _marcher()
-	var code := r.regiment_code
-	# What a save written before the march existed holds.
-	s.regiments[code] = Regiment.from_dict({"morale": 70, "wounded": 0, "supplies": 12, "training": 10})
-	ArmySystem.ensure(repo, s)
-	assert_true(s.regiments[code].holds("x_m"), "ensure seats it")
-	assert_almost_eq(Units.position_of(repo, s, r).x, r.x, 0.001)
-	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_STANDBY)
 
 
 func test_the_orders_validate_against_the_regiment_and_the_ground() -> void:
@@ -363,7 +351,7 @@ func test_in_rain_the_card_the_days_out_and_the_ruler_agree() -> void:
 	var weather := card.stat("army_weather")
 	assert_eq(Words.text(NameAnswers.of(repo, s), weather.text), Words.text(NameAnswers.of(repo, s), WeatherKind.label_of(repo, "rain")), "the weather is its own line, in a word")
 	assert_string_contains(Words.text(NameAnswers.of(repo, s), weather.tooltip), Words.text(NameAnswers.of(repo, s), Weather.describe_kind(repo, "rain")), "what it does, in its tooltip")
-	assert_true(repo.resource_icons.has("army_weather"), "with its icon row")
+	assert_true(LookTables.all().resource_icons.has("army_weather"), "with its icon row")
 	repo.weather_odds = saved
 
 

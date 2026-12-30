@@ -187,7 +187,7 @@ func test_at_most_one_seat_a_town_held_by_its_holder() -> void:
 		seen[code] = true
 		var b := repo.burgs[town]
 		assert_eq(roster[code].kingdom_code,
-			MapOwnership.owner_of(repo, null, b.province_code))
+			LandMap.of(repo).begins.realm_of(b.province_code))
 		assert_eq(MapCoords.pack_to_metres(repo, roster[code].at_px()),
 			MapManors.town_point_m(repo, town), "the seat stands on the town's point")
 
@@ -296,7 +296,7 @@ func test_a_kingdom_with_no_capital_keeps_its_guns() -> void:
 	if train != null:
 		var at := first.at_px()
 		var town := ArmyTerrain.town_at(r2, at)
-		if town != "" and MapOwnership.owner_of(r2, null, r2.burgs[town].province_code) != gunned:
+		if town != "" and LandMap.of(r2).begins.realm_of(r2.burgs[town].province_code) != gunned:
 			town = ""
 		assert_eq(train.camp_town, town, "it camps by the first land regiment's town")
 
@@ -397,7 +397,7 @@ func test_split_preserves_equipment_origins_before_pooling_the_royal_train() -> 
 	var saved := GameState.new()
 	saved.rng = Rng.new(42)
 	saved.army_roster = units
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(saved.to_dict())))
+	var restored := SuiteData.reloaded(saved)
 	assert_eq(StateRecord.save_table(restored.army_roster), StateRecord.save_table(units), "origins are save facts, not reconstructed from the capital")
 
 func test_recursive_living_halves() -> void:
@@ -407,14 +407,6 @@ func test_recursive_living_halves() -> void:
 		return
 	for example: Array in [[0, []], [1000, [1000]], [1001, [501, 500]], [2001, [501, 500, 1000]], [2500, [625, 625, 625, 625]]]:
 		assert_eq(script.call("halves", example[0], 1000), example[1])
-
-func test_preview_fleet_children_keep_the_pack_parent_for_legacy_reconstruction() -> void:
-	for row: Unit in roster.values():
-		if not row.is_naval: continue
-		var d := row.to_dict()
-		d.erase("source_parts")
-		var saved := Unit.from_row(d)
-		assert_true(ArmySplit.saved_sources(repo, saved).is_ok(), saved.regiment_code)
 
 func test_preview_and_campaign_share_source_and_binary_leaf_ids() -> void:
 	var actual := SuiteData.campaign(repo, 42)

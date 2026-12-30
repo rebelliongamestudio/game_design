@@ -71,7 +71,7 @@ func _arrive(s: GameState, kind: String, id: String, at: Vector2i) -> String:
 	for c: String in HostMind.regiments_of(s, main):
 		Play.place(repo, s, c, at, ArmySystem.ORDER_STANDBY)
 	var mind: HostMind = s.ai_hosts[main]
-	mind.mode = HostMind.MODE_ADVANCE
+	HostIntent.turn(repo, s, main, HostMind.MODE_ADVANCE, "test")
 	mind.target_kind = kind
 	mind.target_id = id
 	return main
@@ -142,7 +142,7 @@ func test_the_woken_unit_returns_with_its_losses() -> void:
 func test_a_woken_unit_in_battle_waits() -> void:
 	var f := _woken()
 	var s: GameState = f.s
-	s.battles.append(Battle.from_dict({"id": 999, "att": [f.unit], "def": [f.seat], "town": f.town}))
+	s.battles.append(Battle.from_dict({"id": 999, "att": {"units": [f.unit]}, "def": {"units": [f.seat]}, "town": f.town}))
 	s.sieges.erase(f.id)
 	TownMilitia.send_back(repo, s, s.sight.sightings)
 	assert_true(s.foes.has(f.seat), "not while it fights")
@@ -165,7 +165,7 @@ func test_a_town_lost_leaves_its_woken_units_foes() -> void:
 
 func test_woken_units_round_trip_the_save() -> void:
 	var f := _woken()
-	var s2 := GameState.from_dict((f.s as GameState).to_dict())
+	var s2 := SuiteData.reloaded(f.s)
 	assert_eq(s2.sieges[f.id].woken, f.standing)
 	assert_eq(String(s2.foes[f.seat].garrison_of), f.town)
 
@@ -242,8 +242,8 @@ func test_a_plain_manor_is_still_raided() -> void:
 	repo = SuiteData.no_clearance(repo)
 	var player := repo.resolve_realm("player_realm")
 	var cell := -1
-	for prov: String in MapOwnership.provinces_of(repo, s, player):
-		for c: int in MapManors.manors_of_province(repo, prov, s):
+	for prov: String in s.land.provinces_of(player):
+		for c: int in s.land.manors_of(prov):
 			if MapManors.burg_of(repo, c) == "" and SiegeSystem.target_held(repo, s, HostMind.KIND_MANOR, str(c)) \
 					and EnemyTargets.defenders_of(repo, s, HostMind.KIND_MANOR, str(c), s.regiments.keys()).is_empty():
 				cell = c

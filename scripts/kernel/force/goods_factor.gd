@@ -21,9 +21,9 @@ static func a_month(repo: DataRepository, state: GameState) -> int:
 ## The part of it that the buildings bring which work on the crown's own land.
 static func brought(repo: DataRepository, state: GameState) -> int:
 	var sum := 0
-	for key: String in state.manor_buildings:
-		if MapManors.is_crowns(repo, state, int(key)):
-			sum += ManorBuildings.yields_of(repo, state, int(key)).market
+	for cell in state.land.built():
+		if MapManors.is_crowns(repo, state, cell):
+			sum += ManorBuildings.yields_of(repo, state, cell).market
 	return sum
 
 

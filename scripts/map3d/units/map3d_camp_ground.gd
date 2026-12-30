@@ -66,6 +66,7 @@ const CELL_M := 64.0  ## the grid's cell, world metres
 var sea := Map3DLayerRoads.Sea.new()
 var _boxes: Array[Rect2] = []
 var _polygons: Array[PackedVector2Array] = []
+var __middles := PackedVector2Array()  ## a point inside each obstacle, INF for one whose box's middle is not
 var _cells: Dictionary = {}  ## Vector2i -> Array of the obstacles that reach into it, by index
 
 
@@ -113,6 +114,8 @@ func keep_off(polygon: PackedVector2Array) -> void:
 		(_cells[cell] as Array).append(_boxes.size())
 	_boxes.append(box)
 	_polygons.append(polygon)
+	var middle := box.get_center()
+	__middles.append(middle if Geometry2D.is_point_in_polygon(middle, polygon) else Vector2.INF)
 
 
 func _keep_off_stretch(a: Vector2, b: Vector2, half: float) -> void:
@@ -128,6 +131,26 @@ func clear(polygon: PackedVector2Array) -> bool:
 		for i: int in _cells.get(cell, []):
 			if box.intersects(_boxes[i]) and not Geometry2D.intersect_polygons(polygon, _polygons[i]).is_empty():
 				return false
+	return true
+
+
+## `clear` of the square `room` metres round `at`. Among houses most are not, and an obstacle whose middle lies in
+## the square says so before any shape is cut with another.
+func clear_square(at: Vector2, room: float) -> bool:
+	var box := Rect2(at - Vector2(room, room), Vector2(room, room) * 2.0)
+	var near := PackedInt32Array()
+	for cell: Vector2i in _cells_of(box):
+		for i: int in _cells.get(cell, []):
+			if box.intersects(_boxes[i]):
+				if box.has_point(__middles[i]):
+					return false
+				near.append(i)
+	if near.is_empty():
+		return true
+	var corners := PackedVector2Array([box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)])
+	for i in near:
+		if not Geometry2D.intersect_polygons(corners, _polygons[i]).is_empty():
+			return false
 	return true
 
 

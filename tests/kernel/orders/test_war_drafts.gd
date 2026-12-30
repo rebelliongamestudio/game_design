@@ -53,7 +53,7 @@ func test_a_draft_stands_for_its_real_order() -> void:
 
 func test_drafts_survive_a_save_and_a_load() -> void:
 	WarDrafts.plant(state, code, WarDraft.march(repo, _somewhere()))
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var back := SuiteData.reloaded(state)
 	assert_eq(WarDrafts.codes(back), [code])
 	assert_true(WarDraft.same(WarDraft.of(back, code), WarDraft.of(state, code)))
 	assert_eq(var_to_str(back.to_dict()["war_drafts"]), var_to_str(state.to_dict()["war_drafts"]), "saved again, the same")
@@ -62,14 +62,14 @@ func test_drafts_survive_a_save_and_a_load() -> void:
 func test_an_older_saves_draft_keeps_its_refusal_as_written() -> void:
 	var d := state.to_dict()
 	d["war_drafts"] = {code: {"order": "garrison", "dest_x_m": 0, "dest_y_m": 0, "tick": 1, "day": 1, "refused": "No road."}}
-	var back := GameState.from_dict(d)
+	var back := SuiteData.load_save(repo, d)
 	assert_eq(WarDraft.of(back, code).refused, "No road.")
 
 
 func test_an_old_save_has_no_drafts() -> void:
 	var d := state.to_dict()
 	d.erase("war_drafts")
-	assert_true(GameState.from_dict(d).war_drafts.is_empty())
+	assert_true(GameState.from_dict(d).orders.war_drafts.is_empty())
 
 
 func test_a_real_order_sets_the_draft_aside_and_says_so() -> void:
@@ -88,23 +88,21 @@ func test_an_order_with_no_draft_says_nothing_of_drafts() -> void:
 	assert_eq(out.reasons_under("war_draft"), [])
 
 
-func test_a_pencilled_halt_is_struck_when_its_column_arrives() -> void:
-	ArmyRoute.set_march(repo, state, code, _somewhere())
-	WarDrafts.plant(state, code, WarDraft.halt())
-	for i: int in 400:
-		if not ArmyMarch.march_day(repo, state).is_empty():
-			break
-	assert_eq(ArmyRoute.order_of(repo, state, code), ArmySystem.ORDER_GARRISON, "it arrived")
-	assert_false(WarDrafts.any(state), "a halt with nothing left to halt is gone")
-
-
-func test_a_march_draft_survives_its_column_arriving() -> void:
-	ArmyRoute.set_march(repo, state, code, _somewhere())
-	WarDrafts.plant(state, code, WarDraft.march(repo, _somewhere() + Vector2(10, 0)))
-	for i: int in 400:
-		if not ArmyMarch.march_day(repo, state).is_empty():
-			break
-	assert_true(WarDrafts.any(state), "a new route still stands")
+## A regiment comes where it was sent: the halt pencilled for it has nothing left to stop. Another march, or a halt with a
+## post to take, waits on; so does the halt of one still on the road.
+func test_a_halt_is_struck_as_its_regiment_arrives() -> void:
+	repo = SuiteData.open_country(repo)
+	var post := WarDraft.halt()
+	post.take_post(90, "")
+	for case: Array in [[2.0, WarDraft.halt(), false], [2.0, WarDraft.march(repo, _somewhere()), true], [2.0, post, true],
+			[200.0, WarDraft.halt(), true]]:
+		var s := state.copy()
+		var to := Units.position_of(repo, s, Units.row(repo, code, s)) + Vector2(case[0] * 1000.0 / MapCoords.metres_per_pack_px(repo), 0)
+		ArmyRoute.set_march(repo, s, code, to)
+		WarDrafts.plant(s, code, case[1])
+		TickEngine.new(repo).resolve_day(s)
+		assert_eq(s.regiments[code].order == ArmySystem.ORDER_MARCH, case[0] > 2.0, str(case))
+		assert_eq(WarDraft.of(s, code) != null, case[2], str(case))
 
 
 func test_the_place_check_ignores_the_purse() -> void:
@@ -127,7 +125,7 @@ func test_a_quiet_copy_leaves_the_live_border_caches_alone() -> void:
 	RealmBorders.of(repo, state).outline_of(realm)
 	var live: Dictionary = state.cache.bucket(&"realm_borders")
 	var borders: RealmBorders = live["borders"]
-	var copy := GameState.from_dict(state.to_dict())
+	var copy := SuiteData.reloaded(state)
 	RealmBorders.of(repo, copy).outline_of(realm)
 	assert_false(is_same(copy.cache, state.cache), "a copy keeps its own cache")
 	assert_true(is_same(state.cache.bucket(&"realm_borders"), live), "the live one is untouched")

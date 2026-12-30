@@ -37,15 +37,14 @@ static func gold_of_units(repo: DataRepository, units: int) -> int:
 ## has taken (MapOwnership.town_holder).
 static func is_realm_town(repo: DataRepository, state: GameState, burg: String) -> bool:
 	var realm := repo.resolve_realm("player_realm")
-	return TownLand.realm_of(repo, state, burg) == realm \
+	return state.land.realm_of_town(burg) == realm \
 		and MapOwnership.town_holder(repo, state, burg) == realm
 
 
 ## The towns the realm holds (is_realm_town), by code; the caller's own list. Cached on what moves them.
 static func realm_towns(repo: DataRepository, state: GameState) -> Array:
 	var kept := _cache(state, "realm_towns")
-	var key := 0 if state == null else hash([repo.get_instance_id(), state.manor_province.hash(),
-		state.province_owner.hash(), Occupation.key_of(state)])
+	var key := 0 if state == null else hash([repo.get_instance_id(), state.land.tree_revision, Occupation.key_of(state)])
 	if kept.has(key):
 		return (kept[key] as Array).duplicate()
 	if kept.size() > 16:
@@ -54,9 +53,9 @@ static func realm_towns(repo: DataRepository, state: GameState) -> Array:
 	var held := {}   # province -> whether it is the realm's: asked once a province, not once a town
 	var out: Array = []
 	for code: String in repo.burgs:
-		var province := TownLand.province_of(repo, state, code)
+		var province := LandMap.land(repo, state).province_of_town(code)
 		if not held.has(province):
-			held[province] = MapOwnership.owner_of(repo, state, province) == realm
+			held[province] = LandMap.land(repo, state).realm_of(province) == realm
 		if held[province] and (state == null or not state.occupations.has(code) or is_realm_town(repo, state, code)):
 			out.append(code)
 	out.sort()
@@ -94,13 +93,13 @@ static func country_of(repo: DataRepository, town: String) -> Array[int]:
 	var kept := repo.derived_cache.bucket(&"town_country")   # town -> its manors
 	if not kept.has(town):
 		var province := repo.province_of_burg(town)
-		var towns := TownLand.towns_in(repo, null, province)
+		var towns := LandMap.of(repo).begins.towns_of(province)
 		for other in towns:
 			var none: Array[int] = []
 			kept[other] = none
-		for cell: int in MapManors.manors_of_province(repo, province):
+		for cell: int in LandMap.of(repo).begins.manors_of(province):
 			var own := MapManors.burg_of(repo, cell)
-			kept[own if own in towns else nearest(repo, MapTerrain.cell_center(repo, repo.cells[cell]), towns)].append(cell)
+			kept[own if own in towns else nearest(repo, MapCoords.cell_center(repo, repo.cells[cell]), towns)].append(cell)
 	return kept[town]
 
 
@@ -108,7 +107,7 @@ static func country_of(repo: DataRepository, town: String) -> Array[int]:
 ## code) — where a dry town's garrison draws on the crown's stores. Cached
 ## on who holds what.
 static func nearest_first(repo: DataRepository, state: GameState, burg: String) -> Array:
-	var key := hash([repo.get_instance_id(), state.province_owner.hash(), state.manor_province.hash(), Occupation.key_of(state)])
+	var key := hash([repo.get_instance_id(), state.land.tree_revision, Occupation.key_of(state)])
 	var near := _cache(state, "near")
 	if not near.has(key):
 		if near.size() > 16:
@@ -134,9 +133,8 @@ static func nearest_first(repo: DataRepository, state: GameState, burg: String) 
 ## the nearest realm town anywhere, and so does land the crown holds abroad (HeldLand). Cached on what moves it.
 static func catchment(repo: DataRepository, state: GameState) -> Dictionary:
 	# who owns a manor matters only while a town is occupied
-	var owners := 0 if state.occupations.is_empty() else state.manor_owner.hash()
-	var key := hash([repo.get_instance_id(), state.manor_province.hash(), state.province_owner.hash(),
-		Occupation.key_of(state), owners])
+	var owners := 0 if state.occupations.is_empty() else state.land.houses_revision
+	var key := hash([repo.get_instance_id(), state.land.tree_revision, Occupation.key_of(state), owners])
 	var caught := _cache(state, "catchment")
 	if caught.has(key):
 		return caught[key]
@@ -145,24 +143,24 @@ static func catchment(repo: DataRepository, state: GameState) -> Dictionary:
 	var towns := realm_towns(repo, state)
 	var by_prov: Dictionary = {}
 	for code: String in towns:
-		var p := TownLand.province_of(repo, state, code)
+		var p := state.land.province_of_town(code)
 		if not by_prov.has(p):
 			by_prov[p] = []
 		(by_prov[p] as Array).append(code)
 	var out: Dictionary = {}
-	var provs: Array = Array(MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm")))
+	var provs: Array = Array(state.land.provinces_of(repo.resolve_realm("player_realm")))
 	provs.sort()
 	for prov: String in provs:
 		var pool: Array = by_prov.get(prov, towns)
 		if pool.is_empty():
 			continue
-		for cell: int in MapManors.manors_of_province(repo, prov, state):
+		for cell: int in state.land.manors_of(prov):
 			if MapManors.foe_town_of(repo, state, cell) == "":
-				out[cell] = nearest(repo, MapTerrain.cell_center(repo, repo.cells[cell]), pool)
+				out[cell] = nearest(repo, MapCoords.cell_center(repo, repo.cells[cell]), pool)
 	if not towns.is_empty():
 		for town in HeldLand.crowns_towns(repo, state):
 			for cell in HeldLand.cells_of(repo, state, town):
-				out[cell] = nearest(repo, MapTerrain.cell_center(repo, repo.cells[cell]), towns)
+				out[cell] = nearest(repo, MapCoords.cell_center(repo, repo.cells[cell]), towns)
 	caught[key] = out
 	return out
 
@@ -339,7 +337,7 @@ static func month_inflow(repo: DataRepository, state: GameState) -> Dictionary[S
 	var home := depot(repo, state)
 	var lord: Dictionary = {}
 	var other: Dictionary = {}
-	var provs: Array = Array(MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm")))
+	var provs: Array = Array(state.land.provinces_of(repo.resolve_realm("player_realm")))
 	provs.sort()
 	for prov: String in provs:
 		var mine := MapManors.crown_controls(repo, state, prov)
@@ -430,7 +428,7 @@ static func nearest_unbesieged(repo: DataRepository, state: GameState, town: Str
 
 
 ## Spread the two pools as they stand over the towns by each town's share of
-## a month's inflow (a new campaign; an old save), and fill each house stock
+## a month's inflow (a new campaign), and fill each house stock
 ## to its cap. When every town's weight for a pool is 0 the pool is shared
 ## evenly over the inflow towns; the depot takes it only when there are no
 ## inflow towns at all.
@@ -457,10 +455,3 @@ static func seed_from_pools(repo: DataRepository, state: GameState) -> void:
 	for t: String in towns:
 		add(state, t, "house", inflow[t].house * months * upg)
 	sync_metrics(repo, state)
-
-
-## Seed only a state that has no stores yet (the kernel's load_campaign: a save from
-## before the town stores).
-static func ensure(repo: DataRepository, state: GameState) -> void:
-	if state.town_stock.is_empty():
-		TownStores.seed_from_pools(repo, state)

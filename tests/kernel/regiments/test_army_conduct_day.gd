@@ -25,7 +25,7 @@ func before_each() -> void:
 	b = String(two[1])
 	home = H.home_province(repo, state)
 	foreign = H.foreign_province(repo, state)
-	H.set_stance(repo, state, MapOwnership.owner_of(repo, state, foreign), "Enemy")
+	H.set_stance(repo, state, state.land.realm_of(foreign), "Enemy")
 	state.tick = 5
 	for t in range(0, 12):
 		state.tick = t
@@ -33,9 +33,10 @@ func before_each() -> void:
 			break
 	state.day = 1
 	state.forage_stripped.clear()
-	state.conduct_marks.clear()
+	state.army.conduct_marks.clear()
+	state.men_marks.clear()
 	state.hazards.clear()
-	state.grievance.clear()
+	state.army.grievance.clear()
 	state.metrics["legitimacy"] = 50.0
 	for c: String in state.regiments:
 		var e := Regiment.edit_of(state, c)
@@ -47,9 +48,9 @@ func before_each() -> void:
 
 ## Stand `c` in the first manor cell of `province`.
 func _place(c: String, province: String) -> void:
-	var cells: Array = MapManors.manors_of_province(repo, province, state)
+	var cells: Array = state.land.manors_of(province)
 	assert_false(cells.is_empty())
-	var at := MapTerrain.cell_center(repo, repo.cells[int(cells[0])])
+	var at := MapCoords.cell_center(repo, repo.cells[int(cells[0])])
 	var m := MapCoords.pack_to_metres(repo, at)
 	Regiment.edit_of(state, c).x_m = m.x
 	Regiment.edit_of(state, c).y_m = m.y
@@ -93,8 +94,8 @@ func _starve(c: String) -> void:
 
 func _types(events: Array) -> Array:
 	var out: Array = []
-	for e: Dictionary in events:
-		out.append(String(e["type"]))
+	for e: RegimentNews in events:
+		out.append(e.kind)
 	return out
 
 
@@ -116,9 +117,9 @@ func test_day_order_and_events() -> void:
 	var ev := ArmyConduct.day_step(repo, state)
 	# 1000 fit × 3 lines × 3 per mille = 9 lost, below the 5% cumulative-news line.
 	assert_eq(_types(ev), ["deserting", "forage_unlawful"])
-	assert_eq(String(ev[0]["regiment"]), a)
-	assert_eq(int(ev[0]["lost"]), 9)
-	assert_eq(String(ev[1]["regiment"]), b)
+	assert_eq(ev[0].regiment, a)
+	assert_eq(ev[0].lost, 9)
+	assert_eq(ev[1].regiment, b)
 	assert_eq(state.regiments[b].provisions.forage, "desperate")
 	assert_gt(state.regiments[b].supplies, before_supplies)
 
@@ -143,10 +144,10 @@ func test_desertion_news_once_a_month_and_big_once() -> void:
 	var big_days: Array = []
 	for d in range(1, 11):
 		state.day = d
-		for e: Dictionary in ArmyConduct.day_step(repo, state):
-			if e["type"] == "deserting":
+		for e: RegimentNews in ArmyConduct.day_step(repo, state):
+			if e.kind == "deserting":
 				deserting += 1
-			elif e["type"] == "deserting_big":
+			elif e.kind == "deserting_big":
 				big_days.append(d)
 		gone.append(Desertion.total(state, a))
 	assert_eq(gone.slice(0, 6), [9, 17, 26, 35, 44, 52])
@@ -353,7 +354,7 @@ func _plunder(codes: Array) -> Array:
 		_law(c, "no_havoc", "on")
 		_put(c, 0, 50, 50)
 	H.set_food(repo, foreign, 9)
-	return ArmyConduct.day_step(repo, state).filter(func(e: Dictionary) -> bool: return e["type"] == "forage_unlawful")
+	return ArmyConduct.day_step(repo, state).filter(func(e: RegimentNews) -> bool: return e.kind == "forage_unlawful")
 
 
 func test_the_crowns_name_pays_once_a_month_however_many_plunder() -> void:

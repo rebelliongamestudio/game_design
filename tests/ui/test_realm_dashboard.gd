@@ -55,7 +55,7 @@ func test_every_shown_resource_and_unit_has_an_icon_with_a_tooltip() -> void:
 	session.run(&"start_campaign", [42])
 	for key in RealmDashboard.RESOURCES + RealmDashboard.TEMPER + TopBar.ORDER \
 			+ session.kernel.data.arms.keys():
-		var row: ResourceName = session.kernel.data.resource_icons.get(String(key))
+		var row: ResourceName = LookTables.all().resource_icons.get(String(key))
 		assert_not_null(row, "%s has a resource_icons.csv row" % key)
 		assert_ne(row.tooltip, "", "%s explains itself" % key)
 	var icon := ResourceIcon.create("treasury")
@@ -95,7 +95,7 @@ func test_the_cards_dimensions_are_icons_with_tooltips() -> void:
 func test_every_dimension_has_its_art() -> void:
 	session.run(&"start_campaign", [42])
 	for key: String in ResourceIconSet.shared().textures:
-		assert_true(session.kernel.data.resource_icons.has(key), "%s's art has a resource_icons.csv row" % key)
+		assert_true(LookTables.all().resource_icons.has(key), "%s's art has a resource_icons.csv row" % key)
 		assert_not_null(ResourceIcon.texture_of(key), key)
 	for key: String in RealmDashboard.RESOURCES + RealmDashboard.TEMPER + ["towns"]:
 		assert_true(ResourceIconSet.has_art(key), key + " has its art (assets/2D/icons/resource_icons.tres)")

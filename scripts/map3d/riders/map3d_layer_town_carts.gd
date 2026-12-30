@@ -1,7 +1,7 @@
 class_name Map3DLayerTownCarts
 extends Node3D
 ## The carts a town sends to a column that marches past it, the day after the kernel has fed that column
-## (TownsOnTheWay.FED): loaded out of the town, beside the column as it goes by, home empty (Map3DTownTrip).
+## (KernelEvent.ColumnFed): loaded out of the town, beside the column as it goes by, home empty (Map3DTownTrip).
 ## The kernel only says who was fed, by which town and how much; this derives the rest and saves nothing.
 ## A town sends one party a day, to the column that got most, however many it fed. They are drawn while the
 ## regiments are figures. The model: GameArt.COURIER_MODELS and courier_art.csv, `cart`. Never the session.
@@ -177,7 +177,7 @@ func __scale() -> float:
 		_carts.append(__made())
 	var repo := ctx.repo
 	var ref_m := Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), cam.view_size.y)
-	return Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m, _height_m,
+	return Map3DUnits.scale_for(LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m, _height_m,
 		LookTables.all().courier_figure(KIND).size * LookTables.number("map3d_piece_size"))
 
 
@@ -194,7 +194,7 @@ func __draw(cart: Cart, trip: Map3DTownTrip, stand: Map3DTownTrip.Stand) -> void
 		return
 	var k := __scale()
 	var yaw := Map3DUnits.yaw_for(stand.heading, Vector2.ZERO, stand.at)
-	var sit := Map3DUnits.seat_at(ctx.repo, ctx.height_at, stand.at, _extent, yaw, k)
+	var sit := Map3DUnits.seat_at(ctx.height_at, stand.at, _extent, yaw, k)
 	var fresh := not cart.node.visible
 	cart.node.visible = true
 	cart.node.transform = Transform3D((Basis(Quaternion(Vector3.UP, sit.up)) * Basis(Vector3.UP, yaw)).scaled(Vector3(k, k, k)),
@@ -217,5 +217,5 @@ func __move(cart: Cart, goes: bool, speed: float, k: float) -> void:
 		Map3DAnimator.play(cart.anim, clip, row.blend_s)
 		cart.action = row.action
 		cart.clip_s = cart.anim.get_animation(clip).length
-	cart.anim.speed_scale = Map3DUnitRig.march_rate(ctx.repo, speed, k, cart.clip_s,
+	cart.anim.speed_scale = Map3DUnitRig.march_rate(speed, k, cart.clip_s,
 		LookTables.all().courier_figure(KIND).stride_m) if goes else 1.0

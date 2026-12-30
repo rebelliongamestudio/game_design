@@ -155,21 +155,50 @@ class Ride:
 	var pace := 1.0  ## how many times their gallop's own speed they ride, at the clock's first speed
 	var aside := 0  ## the hand the commander of those they strike goes to
 	var riders: Array[Rider] = []
+	var throws: Dictionary[int, Throw] = {}  ## slot of the block ridden through -> how its man is thrown clear. Owner: Map3DBattleThrow
+	var struck_first := false  ## the first of them has been told: the blow of the charge
+	var met: Array[int] = []  ## the slots of those a horse has just run into, until the duels have told it
+	var charge: Charge = null  ## the clips they charge with (Map3DBattleCharge); null when they do not lower their lances
+
+
+## The clips of a charge, in seconds at their own pace (Map3DBattleCharge.fit).
+class Charge:
+	var lower_s := 0.0  ## the lance coming down, whole strides
+	var stride_s := 0.0  ## one stride with it couched
+	var strike_s := 0.0  ## the blow, from the last stride on to the guard
+	var stands_s := 0.0  ## how far into the blow the horse stands
+	var slows_s := 0.0  ## how long before that it begins to slow
+	var couched := 0.0  ## the most strides he rides with it couched: before that it is up
+	var rate := 1.0  ## how many times their own pace they play, at the clock's first speed
+
+
+## A man thrown clear of horse that ride through his block (Map3DBattleThrow).
+class Throw:
+	var at_s := 0.0  ## the second of the ride at which a horse is on him
+	var lasts_s := 0.0  ## until he is down
+	var from := Vector2.ZERO  ## world XZ
+	var to := Vector2.ZERO
+	var from_yaw := 0.0
+	var yaw := 0.0  ## the way he faces when he is down
+	var down := false
 
 
 ## One of them: his way out and back.
 class Rider:
 	var man: Map3DPiece  ## his figure
-	var out: Curve2D  ## world XZ, from where he stood to where he strikes
+	var out: Curve2D  ## world XZ, from where he stood until he is through them, or at their points
 	var back: Curve2D  ## and home to his place
 	var sets_off := 0.0  ## when he leaves his place
-	var arrives := 0.0
+	var arrives := 0.0  ## when he is through them, or stands at their points
 	var turns_back := 0.0  ## when he leaves the foe
 	var home := 0.0
 	var from_yaw := 0.0
 	var strike_yaw := 0.0  ## the way he strikes
 	var to_yaw := 0.0  ## the way he faces in his place
 	var strikes := false  ## he stands before a foe of his own
+	var lowers := false  ## he charges with his lance lowered (Map3DBattleCharge)
+	var among_s := 0.0  ## seconds before `arrives` in which he rides among them, when he does not stop
+	var slows := 0.0  ## seconds before he arrives in which his horse slows to a stand; 0: it stops where it is
 	var out_m := 0.0  ## the length of his way out, and of his way back
 	var back_m := 0.0
 	var still := false  ## he stands, and is drawn where he stands. Owner: Map3DBattleGroups.ride_on
@@ -201,8 +230,7 @@ class InBattle:
 	var lay_deg := 0  ## the way the block's front lies (Map3DBattleGroups.sample)
 	var tactic := ""  ## the one its figures stand in (Map3DBlock.place_of); "" the plain block
 	var ride: Ride  ## its horse are out on their ride; null else. Owner: Map3DBattleRides
-	var parted := 0.0  ## how far its files stand aside to either hand for horse riding in, world metres. Owner: Map3DBattleRides
-	var yields := 0  ## what its men do for horse who come at it: 1 its files are open, and 2 for each unit they turn to; 0 nothing. Owner: Map3DBattleRides
+	var yields := 0  ## what its men do for horse who come at it: 1 they are ridden through, and 2 for each unit they turn to; 0 nothing. Owner: Map3DBattleRides
 	var hurried := false  ## its men give way or fall in again: they turn on the spot, with no pivot stepped. Owner: Map3DBattleRides
 	var braced := false  ## its men are down behind their spears for horse that charge them, or getting up. Owner: Map3DBattleBrace
 	var aside := 0  ## the hand its commander keeps to while horse ride behind it, 1 its right; 0 none. Owner: Map3DBattleRides
@@ -224,6 +252,7 @@ class Figure:
 	var walking := false
 	var rider: Rider  ## his way on his unit's ride; null while he keeps to the block. Owner: Map3DBattleRides
 	var brace := ""  ## the situation of the clip he braces in (Map3DBattleBrace); "" when he does not
+	var thrown: Throw  ## he is thrown clear by horse, or lies clear of them still; null else. Owner: Map3DBattleThrow
 	var look := NAN  ## the yaw he turns to for horse who come at him from elsewhere; NAN his block's. Owner: Map3DBattleRides
 	var paced: Array = []  ## [xz, clock] its MARCH was last paced from
 	var stand_key: Array = []  ## [xz, yaw, k] it was last seated at

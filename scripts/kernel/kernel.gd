@@ -20,7 +20,7 @@ extends RefCounted
 
 ## What start_campaign / load_campaign reply. OK is 0: test a reply with
 ## `== Kernel.Result.OK`, never as a bool.
-enum Result { OK = 0, NO_SAVE = -1, MAP_MISSING = -2, PERSONNEL = -3, ORGANIZATION = -4,
+enum Result { OK = 0, NO_SAVE = -1, MAP_MISSING = -2, PERSONNEL = -3,
 	OUTDATED = -5, CAMPAIGN_INVALID = -6,
 	NEWER_SAVE = -7, DAMAGED_SAVE = -8 }
 
@@ -326,8 +326,8 @@ func __announce_letters(kind: StringName) -> void:
 func __announce_couriers() -> void:
 	if state == null or __day_running or __day_ended != null or __couriers_told == state.next_courier_id:
 		return
-	for row: Dictionary in CourierSystem.setting_out(data, state, __couriers_told):
-		__tell(KernelEvent.OfCourier.of(row))
+	for ride in CourierSystem.setting_out(data, state, __couriers_told):
+		__tell(KernelEvent.OfCourier.new(ride))
 	__couriers_told = state.next_courier_id
 
 ## The last letter there was as the day under way began, or now when none is.
@@ -419,6 +419,7 @@ func __begin_reign(reign: GameState, how: String) -> void:
 			__announced_decision = {"dropped": true}   # nobody heard it: told anew
 	__outbound = __outbound.filter(func(waiting: Dictionary) -> bool: return waiting["id"] != 0)
 	if reign != null:   # a preview is of the reign to come; the title may have made it before a restart ran
+		reign.land.lay(LandMap.of(data))   # one built elsewhere, or under another repository
 		__preview = null
 	engine = TickEngine.new(data) if reign != null else null
 	current_report = reign.month_report if reign != null else null
@@ -458,35 +459,22 @@ func __load_campaign(path: String) -> Result:
 			push_error("load_campaign: save needs map '%s' which is not installed" % loaded.map_id)
 			__last_error_detail = loaded.map_id
 			return Result.MAP_MISSING
-	var personnel := MilitaryBootstrap.migrate(data, loaded)
+	loaded.land.lay(LandMap.of(data))
+	var personnel := MilitaryBootstrap.check_loaded(data, loaded)
 	if not personnel.is_ok():
 		if data.map_id != previous_map:
 			MapPackLoader.load_map(data, previous_map)
 		__last_error_detail = personnel.error
 		return Result.PERSONNEL
-	var organization := MilitaryReorganization.reconcile(data, loaded)
-	if not organization.is_ok():
-		if data.map_id != previous_map:
-			MapPackLoader.load_map(data, previous_map)
-		__last_error_detail = organization.error
-		return Result.ORGANIZATION
 	__begin_reign(loaded, "loaded")
-	# Older saves: what each system added since is computed once from the
-	# state that loaded.
-	Intel.ensure_wealth_tiers(data, state)  # the wealth tiers
-	ArmySystem.ensure(data, state)  # a save from before the carried load: its load and cap now
-	EnemyHostMarch.ensure_deployments(data, state)  # restore actual siege deployment without replaying the day
-	TownStores.ensure(data, state)  # a save from before the town stores
-	MilitaryReorganization.ensure_part_labels(state)  # a save from before the parts of a regiment were numbered
-	BattleReport.ensure(state)  # a save from before a battle's entries named their units
-	HouseContract.ensure(data, state)  # a save from before the house purses
-	ForeignCourts.ensure(data, state)  # a save from before the foreign standing
-	HouseLevies.ensure(data, state)  # a save from before the house regiments: their houses, the ones in the field serving
+	# Not for older saves: a table may have gained a row since a build of the same SAVE_VERSION saved this reign (a
+	# house's land, a kingdom, an axis, a fact). It is seeded as a new reign has it; what the save holds stays.
+	HouseContract.ensure(data, state)
+	ForeignCourts.ensure(data, state)
+	DevelopmentSystem.ensure(data, state)
+	KnowledgeBase.ensure(data, state)
 	Hazards.ensure(data, state)
 	LawSystem.ensure(data, state)  # a save from before the laws
-	DevelopmentSystem.ensure(data, state)  # a save from before the development axes
-	KnowledgeBase.ensure(data, state)  # a save from before some of the authored facts
-	PrisonerSystem.close_dead(state)  # a save in which a captive died and was still held
 	return Result.OK
 
 ## Ends the reign: no state, no engine, no report.
@@ -534,7 +522,7 @@ func __advance_day(parts := 0) -> DayReply:
 	reply.ticked = result.ticked
 	reply.ended = result.ended
 	__day_events = DayEvents.of(journal, result.ended, engine.newly_idle if result.ticked else [],
-		engine.month_hazard_news if result.ticked else [], DayEvents.advanced(data, state, start), engine.battles_over)
+		engine.month_hazard_news if result.ticked else [], DayEvents.advanced(data, state, start), engine.outside)
 	return reply
 
 ## A whole month at once (tests, tools, the opening month): its report, or
@@ -588,9 +576,8 @@ func __order_cost(req: ActionRequest) -> EventSystem.Cost:
 	return engine.actions.cost_of(req, state) if state != null else null
 
 func __apply_event_choice(choice_id: String) -> OrderOutcome.OfEvent:
-	var out := engine.events.apply_choice(choice_id, state)
+	var out := AnswerOrders.answer(engine.events, engine.actions, state, choice_id)
 	if out != null:
-		AnswerOrders.carry_out(engine.actions, state, out)
 		__changed = true
 	return out
 
@@ -696,7 +683,7 @@ func __disband_army_group(id: String) -> bool:
 func __move_to(location_code: String) -> bool:
 	if state == null or not LocationSystem.can_move(data, state, location_code):
 		return false
-	state.current_location = location_code
+	state.people.go_to(location_code)
 	__changed = true
 	return true
 
@@ -746,7 +733,7 @@ func __strike_draft(code: String) -> bool:
 
 func __discard_drafts() -> void:
 	if WarDrafts.any(state):
-		state.war_drafts.clear()
+		state.orders.strike_every_draft()
 		__changed = true
 
 ## The resolutions as they would be sealed now (WarDrafts.review): a what-if,

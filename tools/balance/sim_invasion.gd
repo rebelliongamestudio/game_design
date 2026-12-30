@@ -106,6 +106,7 @@ func _init() -> void:
 		# the minds' cost, timed alone: a copy of the day played to the minds
 		# (march, couriers, step_day), then think_day under the clock
 		var probe := GameState.from_dict(s.to_dict())
+		probe.land.lay(LandMap.of(repo))
 		ArmyMarch.march_day(repo, probe)
 		CourierArrivals.ride_day(repo, probe)
 		EnemyAi.step_day(repo, probe)
@@ -145,7 +146,7 @@ func _init() -> void:
 			elif defence != "none":
 				lines.append("  DEFENCE none set: the main host chose %s %s, not a town" % [
 					s.ai_hosts[main].target_kind, town])
-		for told in engine.day_ai:
+		for told in engine.host_news:
 			var e := told.to_dict()
 			if String(e.get("type", "")) in ["host_mode", "host_advance"]:
 				lines.append("  AI     %s -> %s (%s)" % [e.get("host", ""), e.get("mode", "ADVANCE"), e.get("why", "sets out")])

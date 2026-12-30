@@ -150,7 +150,7 @@ func open(places: Array[Vector2] = []) -> void:
 		_view.camera_moved.connect((%Key as WarMarginKey).queue_redraw)
 		(%Key as WarMarginKey).north_pressed.connect(_view.start_north)
 		var slip := %HoverSlip as WarHoverSlip
-		slip.setup(session.kernel.data)
+		slip.setup()
 		_view.ground_hovered.connect(_on_ground_hovered)
 		_view.piece_hovered.connect(_on_piece_hovered)
 		_view.order_aimed.connect(_on_order_aimed)
@@ -294,7 +294,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _home_sheet() -> int:
 	var home := session.kernel.land.home_province()
-	var province: Province = session.kernel.data.provinces.get(home)
+	var province: MapProvince = session.kernel.data.provinces.get(home)
 	return maxi(0, WarSheets.sheet_of(session.kernel.data, province.at if province != null else Vector2.ZERO))
 
 

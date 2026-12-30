@@ -12,6 +12,7 @@ extends RefCounted
 class Beat:
 	var anim: AnimationPlayer
 	var owed := 0.0
+	var clip := ""  ## what it played when last posed
 	var due := INF  ## before its first pose, its turn in the interval: the figures of a piece take turns
 
 var __beats: Dictionary[int, Beat] = {}  ## by the player's instance id
@@ -19,14 +20,14 @@ var __beats: Dictionary[int, Beat] = {}  ## by the player's instance id
 
 ## After the pieces are placed and their clips picked: poses those whose turn it is. A piece off
 ## the view is not posed; its clips go on from there when it is seen again.
-func step(repo: DataRepository, cam: Map3DCameraView, pieces: Dictionary, delta: float) -> void:
+func step(cam: Map3DCameraView, pieces: Dictionary, delta: float) -> void:
 	for code: String in pieces:
 		var piece: Map3DPiece = pieces[code]
 		if not piece.lag.running:
 			continue
 		var px := height_px(cam, piece)
-		var stands := rate(repo, px, true)
-		var moves := rate(repo, px, false)
+		var stands := rate(px, true)
+		var moves := rate(px, false)
 		for i in piece.build.anims.size():
 			__beat(piece.build.anims[i], stands, moves, delta, code, i)
 		var rider := Map3DCommanderRider.of_piece(piece)
@@ -38,7 +39,7 @@ func step(repo: DataRepository, cam: Map3DCameraView, pieces: Dictionary, delta:
 
 
 ## The men of the camps in view, as the pieces' figures of their height.
-func step_camps(repo: DataRepository, cam: Map3DCameraView, camps: Array, delta: float) -> void:
+func step_camps(cam: Map3DCameraView, camps: Array, delta: float) -> void:
 	var view := Rect2(Vector2.ZERO, cam.view_size)
 	for camp: Map3DCamp in camps:
 		if camp.anims.is_empty() or cam.camera.is_position_behind(camp.ground()) or not view.intersects(
@@ -46,7 +47,7 @@ func step_camps(repo: DataRepository, cam: Map3DCameraView, camps: Array, delta:
 			continue
 		var px := camp.man_m() / maxf(cam.camera.global_position.distance_to(camp.ground()) * cam.px_per_dist(), 0.0001)
 		for i in camp.anims.size():
-			__beat(camp.anims[i], rate(repo, px, true), rate(repo, px, false), delta, camp.name, i)
+			__beat(camp.anims[i], rate(px, true), rate(px, false), delta, camp.name, i)
 
 
 ## How high `piece`'s figures stand on the screen, in the view's own pixels.
@@ -57,7 +58,7 @@ static func height_px(cam: Map3DCameraView, piece: Map3DPiece) -> float:
 
 ## Poses a second for a figure `px` high; INF for every frame. One that does more than stand is
 ## taken a class higher: its feet are seen against the ground, and its strokes are fast.
-static func rate(repo: DataRepository, px: float, stands: bool) -> float:
+static func rate(px: float, stands: bool) -> float:
 	var small := px < LookTables.number("map3d_pose_mid_px")
 	if px >= LookTables.number("map3d_pose_full_px") or not small and not stands:
 		return INF
@@ -86,8 +87,14 @@ func __beat(anim: AnimationPlayer, stands: float, moves: float, delta: float, co
 		beat.due = __turn(code, index) * every + delta * 0.5  # the half frame is taken off again below
 		__beats[id] = beat
 		Map3DAnimator.by_hand(anim, true)
+	if delta <= 0.0:  # the map is still: a figure new to it, or given another clip, takes its pose and no more
+		if beat.clip != anim.current_animation:
+			beat.clip = anim.current_animation
+			Map3DAnimator.advance(anim, 0.0)
+		return
 	beat.owed += delta
 	if beat.owed + delta * 0.5 >= minf(beat.due, every):
 		Map3DAnimator.advance(anim, beat.owed)
 		beat.owed = 0.0
+		beat.clip = anim.current_animation
 		beat.due = INF

@@ -69,7 +69,7 @@ func test_same_round_after_json_does_not_replan_losses_or_repeat_morale() -> voi
 	var first := _round()
 	assert_false(first.has("error"))
 	var before := SaveLoad.state_hash(state)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	assert_eq(_round(), first)
 	assert_eq(SaveLoad.state_hash(state), before)
 	tier["attacker_loss_permille"] = 200
@@ -90,9 +90,8 @@ func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 	state.world[_path(1)] = 399
 	repo.battle_outcomes = [SuiteData.filled(RoundTier.new(), tier)]
 	SuiteData.filled(repo.battle_outcomes[0], {"tier": "draw", "eff_max": 1000})
-	state.battles = [Battle.from_dict({"id": 1, "att": ["a"], "def": ["b"], "rounds": 0,
-		"town": "", "place_x_m": 0, "place_y_m": 0, "start_day": state.absolute_day(), "cells_version": 1,
-		"actions": {"att": {"kind": "attack"}, "def": {"kind": "hold"}}})]
+	state.battles = [Battle.from_dict({"id": 1, "att": {"units": ["a"], "order": {"kind": "attack"}}, "def": {"units": ["b"], "order": {"kind": "hold"}}, "rounds": 0,
+		"town": "", "place_x_m": 0, "place_y_m": 0, "start_day": state.absolute_day(), "cells_version": 1})]
 	# The two stand in their cells, their lines closed, before the day's cursor is frozen.
 	SuiteData.open_country(repo)
 	var attacker := Regiment.edit_of(state, "a")
@@ -110,7 +109,7 @@ func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 	state.day_resolution.battle_ids = [1]
 	state.day_resolution.acknowledged_encounters = [1]
 	assert_eq(state.day_resolution.refusal(), "")
-	var before := GameState.from_dict(state.to_dict())
+	var before := SuiteData.reloaded(state)
 	var result := TickEngine.new(repo).resolve_day(state)
 	assert_eq(result.status, "error")
 	assert_eq(state.battles[0].rounds, 0)

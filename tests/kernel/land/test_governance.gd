@@ -77,24 +77,14 @@ func test_the_new_state_survives_a_save() -> void:
 	s.governors["workshop"] = "char_x"
 	s.skims["char_x"] = {"workshop": 12, "supply_line": 3}
 	s.caught.append(CaughtSkim.new("char_x", "workshop", 40, 12))
-	s.records["char_x"] = ["Caught skimming the war workshops"]
-	var back := GameState.from_dict(s.to_dict())
+	s.people.add_to_record("char_x", Msg.make("record.caught_skimming", {"flow": "workshop"}))
+	var back := SuiteData.reloaded(s)
 	assert_eq(back.governors, s.governors)
 	assert_eq(Governance.skimmed_on(back, "char_x", "workshop"), 12)
 	assert_eq(Governance.skimmed_on(back, "char_x", "supply_line"), 3)
 	assert_eq(s.to_dict()["caught"], {"char_x": [{"flow": "workshop", "day": "i40", "amount": "i12"}]}, "the save keeps them by man")
 	assert_eq(back.to_dict()["caught"], s.to_dict()["caught"])
-	assert_eq(back.records["char_x"], ["Caught skimming the war workshops"])
-
-
-## A save from before skims were kept per flow: his number is kept under
-## "unknown", which no audit of a flow finds.
-func test_an_old_save_keeps_a_skim_under_unknown() -> void:
-	var d := s.to_dict()
-	d["skims"] = {"char_x": "i12", "char_y": "i0"}
-	var back := GameState.from_dict(d)
-	assert_eq(back.skims, {"char_x": {"unknown": 12}})
-	assert_eq(Governance.skimmers_of(back, "workshop"), [])
+	assert_eq(back.people.record_of("char_x"), s.people.record_of("char_x"))
 
 
 ## A man whose skill runs past the ceiling can sulk and still run the flow

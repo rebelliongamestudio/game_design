@@ -33,14 +33,6 @@ static func commander(repo: DataRepository, state: GameState, town: String) -> S
 	return lead
 
 
-## Why `alloc` (tactic -> men) cannot be the men's division before `town` now; Msg.ok() when it can.
-static func plan_refusal(repo: DataRepository, state: GameState, town: String, alloc: Dictionary) -> Dictionary:
-	if of(repo, state, town) == null:
-		return Msg.make("order.refused.siege_none", {"town": town})
-	var why: Variant = SiegeTactics.refusal(alloc, SiegeTactics.pool(repo, state, Siege.of_town(state, town)))
-	return Msg.ok() if Msg.is_blank(why) else why as Dictionary
-
-
 ## Why the king cannot send the order to storm `town` now: what keeps the town from being stormed, or
 ## the same order still on the road; Msg.ok() when he can.
 static func storm_refusal(repo: DataRepository, state: GameState, town: String) -> Dictionary:

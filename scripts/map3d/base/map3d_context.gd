@@ -132,7 +132,7 @@ func pack_ground(pack_px: Vector2) -> Vector3:
 
 
 func cell_ground(id: int) -> Vector3:
-	return pack_ground(MapTerrain.cell_center(repo, repo.cells[id]))
+	return pack_ground(MapCoords.cell_center(repo, repo.cells[id]))
 
 
 ## The build's baked farmsteads, {code: its rows}: the farms of the manors with no settlement,

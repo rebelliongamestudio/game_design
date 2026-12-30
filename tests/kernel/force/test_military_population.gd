@@ -13,9 +13,8 @@ func before_each() -> void:
 	state.military_rosters.clear()
 	state.military_cohorts.clear()
 	state.military_events.clear()
-	state.military_migration = null
 	repo.balance["recruitment_eligible_permille"] = 1000
-	province = MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm"))[0]
+	province = state.land.provinces_of(repo.resolve_realm("player_realm"))[0]
 	state.world[_path("rural_population")] = 1000
 	state.world[_path("urban_population")] = 500
 
@@ -74,7 +73,7 @@ func test_duplicate_after_json_does_not_repeat_and_changed_request_is_refused() 
 	var changes: Array[MenMove.OfCohort] = [_change("c", "fit", "dead", 10)]
 	Roster.transition(repo, state, "loss", changes, "battle loss")
 	var original_hash := SaveLoad.state_hash(state)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	assert_eq(SaveLoad.state_hash(state), original_hash, "integer event facts survive JSON exactly")
 	var before := SaveLoad.state_hash(state)
 	assert_true(Roster.transition(repo, state, "loss", changes, "battle loss").is_ok())
@@ -86,7 +85,7 @@ func test_gathering_is_reserved_once_and_released_people_need_new_enlistment() -
 	Roster.mobilize(repo, state, "raise", [_recruit("c", 600, "rural_population", "assembling")], "paid recruitment")
 	var levy := RecruitmentProject.new()
 	levy.cohort_ids = ["c"]
-	state.recruitment_projects.append(levy)
+	state.army.add_project(levy)
 	assert_eq(MilitaryCohort.held_from(state, province, "rural_population"), 600)
 	assert_eq(Roster.fit(state, "unit"), 0)
 	var before := SaveLoad.state_hash(state)
@@ -117,7 +116,7 @@ func test_inconsistent_origin_cannot_partially_apply_a_death() -> void:
 func test_an_enlistment_met_again_after_a_save_enlists_nobody() -> void:
 	assert_true(Roster.mobilize(repo, state, "raise", [_recruit("c", 100)], "levy raised").is_ok())
 	var before := SaveLoad.state_hash(state)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	assert_eq(SaveLoad.state_hash(state), before)
 	assert_true(Roster.mobilize(repo, state, "raise", [_recruit("c", 100)], "levy raised").is_ok())
 	assert_eq(SaveLoad.state_hash(state), before)
@@ -130,16 +129,12 @@ func test_transition_cannot_consume_people_created_earlier_in_the_batch() -> voi
 		_change("c", "fit", "wounded", 5), _change("c", "wounded", "dead", 7)], "invalid chained loss").is_ok())
 	assert_eq(state.to_dict(), before, "original ten fit and two wounded remain untouched")
 
-func test_eligible_population_subtracts_service_and_promises_and_blocks_conflicts() -> void:
+func test_eligible_population_subtracts_service_and_promises() -> void:
 	assert_true(Roster.mobilize(repo, state, "raise", [_recruit("c", 200)], "levy raised").is_ok())
 	assert_true(Roster.transition(repo, state, "release", [_change("c", "fit", "released", 20)], "civilian promise").is_ok())
 	state.military_cohorts.c.civilian_promises = [{"count": 20, "until_day": 0, "reason": "Civilian service promise"}]
 	repo.balance["recruitment_eligible_permille"] = 250
 	assert_eq(Population.available(repo, state, province, "rural_population"), 50, "1000 * 250 / 1000 - 180 - 20")
-	state.military_migration = MilitaryMigration.new()
-	state.military_migration.recruitment_blocked = true
-	state.military_migration.conflicts = [province]
-	assert_eq(Population.available(repo, state, province, "rural_population"), 0)
 
 
 ## MilitaryPopulation.service_refusal in its plain form: the whole ledger's ids sorted for

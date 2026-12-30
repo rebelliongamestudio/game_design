@@ -246,7 +246,7 @@ static func _pool_of_type(to_t: String) -> String:
 ## codes sorted. [[cell, code]].
 static func _raised_in(repo: DataRepository, state: GameState, province: String) -> Array:
 	var out: Array = []
-	for cell: int in MapManors.manors_of_province(repo, province, state):
+	for cell: int in state.land.manors_of(province):
 		if not MapManors.is_crowns(repo, state, cell):
 			continue
 		var codes: Array = ManorBuildings.buildings_of(state, cell)
@@ -266,7 +266,7 @@ static func builds(repo: DataRepository, state: GameState, id: String) -> Array[
 	if id.begins_with("artisans:"):
 		provinces = [LedgerLinks.rest(id)]
 	elif id.begins_with("building:"):
-		provinces = [MapManors.province_of(repo, int(LedgerLinks.rest(id).get_slice(":", 0)), state)]
+		provinces = [state.land.province_of(int(LedgerLinks.rest(id).get_slice(":", 0)))]
 	var mine := MapManors.controlled_provinces(repo, state)
 	var out: Array[LedgerLink.Reading] = []
 	for p: String in provinces:

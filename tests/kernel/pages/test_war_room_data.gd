@@ -36,8 +36,8 @@ func test_the_palette_has_every_ink_the_room_draws() -> void:
 
 func test_every_drill_names_a_known_clip_and_real_arms() -> void:
 	var arms: Dictionary = repo.arms
-	assert_gt(repo.war_drills.size(), 0)
-	for row: DrillKind in repo.war_drills:
+	assert_gt(LookTables.all().war_drills.size(), 0)
+	for row: DrillKind in LookTables.all().war_drills:
 		assert_true(row.clip in ["MARCH", "STANDBY", "GARRISON", "ATTACK", "DEFEND"], row.key)
 		for arm: String in row.arms:
 			assert_true(arms.has(arm), "%s names arm %s" % [row.key, arm])
@@ -45,8 +45,8 @@ func test_every_drill_names_a_known_clip_and_real_arms() -> void:
 
 func test_every_equipment_row_names_a_real_arm() -> void:
 	var arms: Dictionary = repo.arms
-	assert_gt(repo.war_equipment.size(), 0)
-	for row: KitPiece in repo.war_equipment:
+	assert_gt(LookTables.all().war_equipment.size(), 0)
+	for row: KitPiece in LookTables.all().war_equipment:
 		assert_true(arms.has(row.arm), row.part)
 		assert_ne(row.label, "")
 		# shown to the player: a plain description, never empty, never a design note
@@ -56,5 +56,6 @@ func test_every_equipment_row_names_a_real_arm() -> void:
 
 
 func test_the_folio_sections_are_the_six_of_the_spec_in_order() -> void:
-	var keys: Array = repo.war_folio_sections.map(func(r: FolioSection) -> String: return r.key)
+	var keys: Array = LookTables.all().war_folio_sections.map(func(r: FolioSection) -> String: return r.key)
 	assert_eq(keys, ["composition", "arms", "morale", "supply", "ground", "march"])
+	assert_eq(keys, WarFolio.SECTIONS, "and the kernel tells of each")

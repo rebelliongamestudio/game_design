@@ -3,8 +3,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 const ArmyStarts := preload("res://tools/map_import/army_starts.gd")
 ## The opening regiments of the game's own arms (data/army/game_arm_starts.csv,
 ## tools/map_import/army_starts.gd): the rule on a hand-made world, the share rule by hand, the default pack's
-## rows against the rule re-derived here from the pack's own tables, a new campaign raising them and
-## an old save gaining none.
+## rows against the rule re-derived here from the pack's own tables, and a new campaign raising them.
 
 const RULE := {"arm": "heavy_infantry", "units_min": 1, "units_max": 2, "men_min": 100, "men_max": 400,
 	"men_step": 50, "avg_strongest": 300, "avg_weakest": 150, "place": "largest_towns", "offset_km": 2.0,
@@ -240,24 +239,3 @@ func test_a_new_campaign_raises_them() -> void:
 			if Units.arm_of(repo, reg) == arm:
 				units += 1
 		assert_gt(units, 0, "and its roster has %s units" % arm)
-
-
-func test_an_old_save_gains_none() -> void:
-	# A campaign begun on the pack before these rows: loaded with them, it keeps its own army.
-	var arms: Array = ArmyStarts.rules("res://data")["rules"].map(func(r: Dictionary) -> String: return String(r["arm"]))
-	var old := SuiteData.repo()
-	var regs := old.opening_regiments
-	for code: String in regs.keys():
-		for arm: String in arms:
-			if regs.has(code) and regs[code].men[arm] > 0:
-				regs.erase(code)
-	var data: Dictionary = JSON.parse_string(JSON.stringify(SuiteData.campaign(old, 42).to_dict()))
-	var repo := SuiteData.repo()
-	var loaded := GameState.from_dict(data)
-	var personnel := MilitaryBootstrap.migrate(repo, loaded)
-	assert_true(personnel.is_ok(), str(personnel.error))
-	var organization := MilitaryReorganization.reconcile(repo, loaded)
-	assert_true(organization.is_ok(), str(organization.error))
-	ArmySystem.ensure(repo, loaded)
-	for reg: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), loaded):
-		assert_false(arms.has(Units.arm_of(repo, reg)), reg.regiment_code)

@@ -76,7 +76,7 @@ func test_fine_boxes_never_touch_a_town_name() -> void:
 		var k := float(int(LookTables.number("war_sheet_texture_px"))) / (s["rect"] as Rect2).size.x
 		var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, int(LookTables.number("war_sheet_texture_px")))
 		var fine := WarFinePrint.strokes(repo, SuiteData.land(repo, state), s, int(LookTables.number("war_sheet_texture_px")), null)
-		var towns: Array = (ink["towns"] as Array).map(func(t: Dictionary) -> Rect2: return WarSheetInk.town_label_box(repo, t))
+		var towns: Array = (ink["towns"] as Array).map(func(t: Dictionary) -> Rect2: return WarSheetInk.town_label_box(t))
 		for m: Dictionary in fine["marks"]:
 			for box: Rect2 in towns:
 				assert_false(box.has_point(m["at"]), "a mark sits in a town's name box")
@@ -118,11 +118,11 @@ func test_fine_marks_and_the_names_of_sheet_marks_are_fine_print() -> void:
 		var r: Rect2 = s["rect"]
 		var fine := WarFinePrint.strokes(repo, SuiteData.land(repo, state), s, tex, null)
 		var labels: Array = (fine["places"] as Array).map(func(p: Dictionary) -> String: return String(p["label"]))
-		for m: Dictionary in WarMarks.inked(repo, ""):
+		for m: Dictionary in MarkLook.inked(repo, ""):
 			if not r.grow(-r.size.x * 0.1).has_point(m["at"]):
 				continue
 			if labels.has(String(m["label"])):
-				if repo.war_marks[m["type"]].layer == "fine":
+				if LookTables.all().war_mark_looks[m["type"]].layer == "fine":
 					found_fine = true
 				else:
 					found_name = true

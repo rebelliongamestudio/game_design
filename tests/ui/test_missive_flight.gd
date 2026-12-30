@@ -38,7 +38,7 @@ func _spy_letter() -> int:
 func test_an_envelope_lands_on_the_tab() -> void:
 	var r: GameRoot = await _root()
 	var tab := r.bottom_bar().button("MISSIVE")
-	var f := EnvelopeFlight.fly(r, Rect2(400, 300, 300, 200), tab.get_global_rect(), true, session.kernel.data)
+	var f := EnvelopeFlight.fly(r, Rect2(400, 300, 300, 200), tab.get_global_rect(), true)
 	# a flag, not watch_signals: at the test's 0.05 s timings one slow frame
 	# lets the flight land AND free itself before the awaiter resumes, and a
 	# freed object cannot be asked what it emitted
@@ -96,7 +96,7 @@ func test_a_town_taken_or_lost_and_a_wars_end_open_the_dialog() -> void:
 	var letters: Array[int] = session.fixture(func(st: GameState) -> Variant:
 		var data := session.kernel.data
 		var ids: Array[int] = []
-		SiegeLetters.route(data, st, WarNews.of_saved([{"kind": "siege_ours_taken", "town": town, "day": st.absolute_day(), "days": 12, "sack": 0}]))
+		SiegeLetters.route(data, st, SiegeNews.of_rows([{"kind": "siege_ours_taken", "town": town, "day": st.absolute_day(), "days": 12, "sack": 0}]))
 		CourierArrivals.deliver(data, st, st.couriers.pop_back())
 		ids.append(st.missives[-1].id)
 		ids.append(MissiveLog.add(data, st, MissiveWriter.battle_report(data, st, [], SiegeNews.of_rows([{"kind": "siege_fallen", "host": "main", "town": town,

@@ -25,7 +25,7 @@ static var spent: Array = [-1, 0]  ## [process frame, battle solves made in it] 
 ## Keeps `track` of a piece drawn at `at` now. A piece that `walks` takes its heading from its road
 ## (Map3DDayMarch.heading over `map3d_unit_turn_reach` of its half-diagonals), so it wheels round a
 ## corner as it walks.
-static func follow(repo: DataRepository, piece: Map3DPiece, track: Map3DTrack, at: Vector2, day: Map3DDayMarch,
+static func follow(piece: Map3DPiece, track: Map3DTrack, at: Vector2, day: Map3DDayMarch,
 		share: float, walks: bool) -> void:
 	track.advance(at)
 	if not walks:
@@ -43,7 +43,7 @@ static func turn(repo: DataRepository, piece: Map3DPiece, yaw: float, want: floa
 	if walks or piece.clip.settling:
 		stop(piece)
 		return rotate_toward(yaw, want, rate * delta)
-	return pivot(repo, piece, yaw, want, delta, rate)
+	return pivot(piece, yaw, want, delta, rate)
 
 
 ## Whether `piece` is stepping a standing turn (its commander walks his horse round with it).
@@ -54,7 +54,7 @@ static func turning(piece: Map3DPiece) -> bool:
 ## Turns a STANDING `piece` from `yaw` toward `want` this frame (`delta` s) and returns its new yaw:
 ## stepped by its arm's provider when the turn is big enough and the arm has one, else at `rate`
 ## radians a second. A turn under way runs to its end; a new `want` is turned to after it.
-static func pivot(repo: DataRepository, piece: Map3DPiece, yaw: float, want: float, delta: float,
+static func pivot(piece: Map3DPiece, yaw: float, want: float, delta: float,
 		rate: float) -> float:
 	if not piece.lag.running:  # off screen its players are stopped (Map3DUnits.show_piece): no steps to see
 		stop(piece)
@@ -149,7 +149,7 @@ static func grid_udeg(degs: int, step: int) -> int:
 ## A figure whose step in a battle is not its MARCH turns with the body above its legs as that step
 ## holds it (the provider's `carry`): the spearman's spear stays levelled through the turn.
 ## A duellist is its driver's; men who give way to horse (`Battle.hurried`) turn plainly.
-static func step_figure(repo: DataRepository, piece: Map3DPiece, child: Map3DPiece) -> void:
+static func step_figure(piece: Map3DPiece, child: Map3DPiece) -> void:
 	var fig := child.figure
 	var turn: Array = fig.at.turn if fig.at != null else []
 	if fig.pivot.is_empty() and (turn.is_empty() or piece.battle.hurried):

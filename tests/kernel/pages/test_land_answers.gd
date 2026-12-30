@@ -24,7 +24,7 @@ func __edit(edit: Callable) -> void:
 func __foreign_province() -> String:
 	for province: String in k.data.provinces:
 		var realm := k.land.realm_of(province)
-		if realm != "" and realm != mine and not MapManors.manors_of_province(k.data, province).is_empty():
+		if realm != "" and realm != mine and not LandMap.of(k.data).begins.manors_of(province).is_empty():
 			return province
 	return ""
 
@@ -32,14 +32,14 @@ func __foreign_province() -> String:
 func test_the_answers_are_the_rules_own() -> void:
 	var wrong: Array[String] = []
 	for town: String in k.data.burgs:
-		if k.land.province_of_town(town) != TownLand.province_of(k.data, k.state, town) \
-				or k.land.realm_of_town(town) != TownLand.realm_of(k.data, k.state, town):
+		if k.land.province_of_town(town) != k.state.land.province_of_town(town) \
+				or k.land.realm_of_town(town) != k.state.land.realm_of_town(town):
 			wrong.append(town)
 	var seen := 0
 	for held in k.land.holdings():
 		seen += held.cells.size()
 		for cell in held.cells:
-			if held.province != MapManors.province_of(k.data, cell, k.state) or held.house != MapManors.owner_of(k.data, k.state, cell):
+			if held.province != k.state.land.province_of(cell) or held.house != MapManors.owner_of(k.data, k.state, cell):
 				wrong.append(str(cell))
 	assert_eq(seen, k.data.manors.size(), "each manor once")
 	assert_eq(seen, k.data.cells.values().filter(func(c: Dictionary) -> bool: return not MapTerrain.is_water(c)).size(), "all the land")
@@ -50,15 +50,15 @@ func test_the_answers_are_the_rules_own() -> void:
 
 ## Sold, given back to the house of its province, and annexed into another province: it is in one holding each time.
 func test_a_manor_that_was_moved_is_in_its_new_holding() -> void:
-	var cell: int = k.data.manors.keys()[0]
+	var cell: int = k.data.manors.keys().filter(func(id: int) -> bool: return k.data.manor(id).province_code != "")[0]
 	var home := k.data.manor(cell).province_code
 	var house := MapManors.province_house(k.data, k.state, home)
 	var other := __foreign_province() if __foreign_province() != home else k.land.home_province()
 	assert_ne(other, home)
 	for row: Array in [["Buyer", home], [house, home], ["Buyer", other]]:
 		__edit(func(s: GameState) -> void:
-			s.manor_owner[str(cell)] = row[0]
-			s.manor_province[str(cell)] = row[1])
+			s.land.give(cell, row[0])
+			s.land.join([cell], row[1]))
 		var holding := k.land.holdings().filter(func(h: MapManors.Holding) -> bool: return cell in h.cells)
 		assert_eq(holding.map(func(h: MapManors.Holding) -> Array: return [h.house, h.province]), [row])
 
@@ -108,7 +108,7 @@ func test_the_crowns_people_are_its_provinces_figures() -> void:
 ## The king sees the books of the provinces he controls. Of the others, his lords' and foreign, the true people,
 ## tax and value stay in the kernel.
 func test_the_list_of_manors_tells_only_what_the_king_knows() -> void:
-	var cell: int = MapManors.manors_of_province(k.data, __foreign_province())[0]
+	var cell: int = LandMap.of(k.data).begins.manors_of(__foreign_province())[0]
 	var realms := k.land.manors()
 	var controlled := MapManors.controlled_provinces(k.data, k.state)
 	var wrong := realms.rows.filter(func(r: LandAnswers.ManorRow) -> bool:
@@ -171,7 +171,7 @@ func test_what_a_map_of_the_land_shows() -> void:
 	assert_eq(k.land.has_walls(town), TownWalls.has_walls(k.data, k.state, town))
 	assert_eq(k.land.stripped_bare(), [province] as Array[String])
 	var cell: int = k.data.manors.keys()[0]
-	assert_eq(k.land.province_of_manor(cell), MapManors.province_of(k.data, cell, k.state))
+	assert_eq(k.land.province_of_manor(cell), k.state.land.province_of(cell))
 	assert_eq(k.land.weather_now(province), Weather.of(k.data, k.state, province, k.state.absolute_day()))
 	assert_same(k.land.borders_drawn(), k.land.borders_drawn(), "kept until one moves")
 	assert_eq(k.land.borders_drawn().realms(), k.land.borders().realms())
@@ -181,12 +181,12 @@ func test_what_is_being_built() -> void:
 	assert_eq(k.land.paid_walls(), [] as Array[TownWall])
 	__edit(func(s: GameState) -> void:
 		s.town_walls.append(TownWall.new("a_town", 3, 90))
-		s.manor_works.append(ManorWork.new()))
+		s.land.begin_work(ManorWork.new(k.data.manors.keys()[0], "mill")))
 	var walls := k.land.paid_walls()
 	assert_eq([walls.size(), walls[0].town, walls[0].days], [1, "a_town", 90])
 	walls[0].done = 50
 	assert_eq(k.state.town_walls[0].done, 0, "a copy")
 	var works := k.land.works_under_way()
-	assert_eq(works.size(), k.state.manor_works.size())
-	assert_eq(works[-1].to_dict(), k.state.manor_works[-1].to_dict())
-	assert_not_same(works[-1], k.state.manor_works[-1])
+	assert_eq(works.size(), k.state.land.works_under_way().size())
+	assert_eq(works[-1].to_dict(), k.state.land.works_under_way()[-1].to_dict())
+	assert_not_same(works[-1], k.state.land.works_under_way()[-1])

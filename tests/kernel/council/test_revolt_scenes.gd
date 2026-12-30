@@ -45,12 +45,12 @@ func __clear() -> void:
 ## The party at `stage`, reached a step at a time, with `members` at 70.
 func __party(stage: String, members: Array = [CORINA, EDGAR]) -> Faction:
 	FactionSystem.found(data, s, PARTY, "petition", 70, members)
-	var f := s.factions[PARTY]
+	var f := Faction.edit_of(s, PARTY)
 	for next: String in ["obstruction", "conspiracy"]:
 		if f.stage == stage:
 			break
 		FactionSystem.log_line(s, f, "stage", "", 1, Msg.make("faction.reason.stronger"))
-		f.history[-1]["tick"] = s.tick - 5
+		f.log[-1].tick = s.tick - 5
 		f.stage = next
 	f.stage_tick = s.tick
 	for heard in EARLIER:
@@ -109,7 +109,7 @@ func test_the_party_rises_by_month_33_from_obstruction_on() -> void:
 		__month()
 		assert_null(s.revolt, stage + ", a month too early")
 		__clear()
-		s.factions[PARTY].stage = stage
+		Faction.edit_of(s, PARTY).stage = stage
 		__month()
 		assert_eq(s.revolt != null, stage != "petition", stage)
 
@@ -138,12 +138,12 @@ func __rises_in(stage: String, since: int) -> int:
 	before_each()
 	s.tick = since
 	var f := __party(stage)
-	for line: Dictionary in f.history:
-		line["tick"] = since
+	for line in f.log:
+		line.tick = since
 	for month in range(FORCED, 39):
 		var one := s.copy()
 		one.tick = month
-		one.factions[PARTY].stage_tick = month - 1 if stage == "conspiracy" else since
+		Faction.edit_of(one, PARTY).stage_tick = month - 1 if stage == "conspiracy" else since
 		FactionCourse.settle_month(data, one)
 		if one.revolt != null:
 			return month
@@ -156,7 +156,7 @@ func test_a_beaten_party_moves_no_stage_before_its_scene() -> void:
 	__rise()
 	__clear()
 	for who: String in s.factions[PARTY].members:
-		s.factions[PARTY].members[who].commitment = 30
+		Faction.edit_of(s, PARTY).members[who].commitment = 30
 	Revolts.end(data, s, Revolt.WON, Msg.make("faction.reason.stronger"))
 	var letters := s.missives.size()
 	assert_eq(__month(), "c0_34v")
@@ -177,7 +177,7 @@ func test_a_party_rises_once() -> void:
 	__rise()
 	__over(Revolt.WON)
 	s.pending_event = null
-	s.factions[PARTY].stage = "conspiracy"
+	Faction.edit_of(s, PARTY).stage = "conspiracy"
 	var day := s.revolt.day
 	__month()
 	assert_eq([s.revolt.day, s.revolt.is_open()], [day, false])

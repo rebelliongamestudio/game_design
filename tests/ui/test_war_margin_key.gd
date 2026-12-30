@@ -93,8 +93,8 @@ func test_a_click_on_the_rose_asks_for_north_and_nowhere_else_is_taken() -> void
 
 func test_the_key_lists_every_sheet_mark() -> void:
 	var keys := WarMarginKey.legend_keys()
-	for type: String in repo.war_marks:
-		if repo.war_marks[type].layer == "sheet":
+	for type: String in LookTables.all().war_mark_looks:
+		if LookTables.all().war_mark_looks[type].layer == "sheet":
 			assert_true(keys.has("mark_" + type), type)
 
 
@@ -108,7 +108,7 @@ func test_every_legend_word_fits_its_column() -> void:
 	# the text starts at mark + gap and gets what is left of the column, so no word is clipped
 	var font := UiPalette.role_font("body")
 	var px := int(LookTables.number("war_key_font_px"))
-	var budget := WarMarginKey.label_width(repo, LookTables.number("war_key_width_px"))
+	var budget := WarMarginKey.label_width(LookTables.number("war_key_width_px"))
 	for e: Dictionary in WarMarginKey.LEGEND:
 		var label := Words.say(NameAnswers.of_the_tables(repo), "ui.war.legend." + String(e["key"]))
 		var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x

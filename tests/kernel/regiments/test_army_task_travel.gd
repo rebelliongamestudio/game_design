@@ -83,7 +83,7 @@ func test_a_retry_after_a_save_does_not_begin_the_packing_anew() -> void:
 	CampSystem.work_substep(repo, s, 10)
 	var stands: int = s.regiments[code].camp_state.build_progress
 	assert_lt(stands, CampSystem.WHOLE)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var restored := SuiteData.reloaded(s)
 	var before := SaveLoad.state_hash(restored)
 	ArmyTasks.step_day(repo, restored)
 	assert_eq(SaveLoad.state_hash(restored), before)
@@ -151,7 +151,7 @@ func test_a_day_that_says_nothing_new_adds_no_history() -> void:
 
 func test_battle_gates_travel_and_recall_stops_its_departure() -> void:
 	_receive()
-	s.battles.append(Battle.from_dict({"id": 1, "att": [code], "def": ["foe"]}))
+	s.battles.append(Battle.from_dict({"id": 1, "att": {"units": [code]}, "def": {"units": ["foe"]}}))
 	ArmyTasks.step_day(repo, s)
 	assert_eq(_dest(), home)
 	assert_eq(_unit().phase, "paused_battle")
@@ -185,12 +185,12 @@ func test_newest_received_task_owns_unit_even_after_its_recall() -> void:
 
 func test_hidden_positions_do_not_change_travel_choice() -> void:
 	_receive()
-	var hidden := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var hidden := SuiteData.reloaded(s)
 	hidden.sight.sightings.clear()
 	hidden.foes["unseen"] = Regiment.from_dict({"x_m": center.x, "y_m": center.y})
 	ArmyTasks.step_day(repo, s)
 	ArmyTasks.step_day(repo, hidden)
-	assert_eq(StateRecord.save_list(hidden.army_tasks), StateRecord.save_list(s.army_tasks))
+	assert_eq(StateRecord.save_list(hidden.army.army_tasks), StateRecord.save_list(s.army.army_tasks))
 	assert_eq(hidden.regiments[code].to_dict(), s.regiments[code].to_dict())
 
 func test_real_daily_march_reaches_circle_and_waits_without_search_completion() -> void:
@@ -242,12 +242,12 @@ func test_battle_pause_discards_packed_search_departure_after_json() -> void:
 	_receive()
 	ArmyTasks.step_day(repo, s)
 	assert_true(s.regiments[code].march.departure != null)
-	s.battles.append(Battle.from_dict({"id": 1, "att": [code], "def": ["foe"]}))
+	s.battles.append(Battle.from_dict({"id": 1, "att": {"units": [code]}, "def": {"units": ["foe"]}}))
 	ArmyRoute.halt(s, code)
 	s.day += 1
 	ArmyTasks.step_day(repo, s)
 	assert_eq(_unit().phase, "paused_battle")
-	s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	s = SuiteData.reloaded(s)
 	s.battles.clear()
 	var engine := TickEngine.new(repo)
 	assert_eq(engine.resolve_day(s).status, "complete")

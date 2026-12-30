@@ -1,17 +1,23 @@
 class_name Map3DSiegeEngine
 extends Map3DSiegeSign
 ## One siege engine before a besieged town (scenes/models/buildings/trebuchet.tscn): a counterweight trebuchet, drawn
-## and ready. It is of the figures' world and no place in proportion, as a camp is. The model is one mesh, laid on the
+## and ready; or the trestle with the besiegers' ladders (ladders_begun.tscn, ladders_ready.tscn). It is of the figures' world and no place in proportion, as a camp is. The model is one mesh, laid on the
 ## land by its shader as a camp's is (Map3DLaidGround): the engine leans with the slope under it, as far as LEAN, and
 ## what lies beside it lies on the ground. It throws towards its -Z. Map3DSiegeEngines says which stand, and where.
 
 const KIND := "trebuchet"  ## its key in the art table
 const LEAN := 0.14  ## the steepest slope it leans with, rise over run
 
+var kind := KIND
+var towards := Vector2.UP  ## the way it throws
+
 
 ## The engine, not yet in the tree; null where there is none.
-static func make() -> Map3DSiegeEngine:
-	return of(KIND) as Map3DSiegeEngine
+static func make(what := KIND) -> Map3DSiegeEngine:
+	var out := of(what) as Map3DSiegeEngine
+	if out != null:
+		out.kind = what
+	return out
 
 
 ## The slope of the land under one at `at` that throws `towards` (a unit vector): across its line and along it, to its
@@ -24,8 +30,9 @@ static func slope_at(at: Vector2, towards: Vector2, half: float, height_at: Call
 
 
 ## Stands it at `place` (world XZ), `k` world metres to one of its own, throwing `towards` (a unit vector).
-func lay(place: Vector2, towards: Vector2, k: float, height_at: Callable) -> void:
+func lay(place: Vector2, to: Vector2, k: float, height_at: Callable) -> void:
 	_k = k
+	towards = to
 	var level := float(height_at.call(place))
 	var slope := slope_at(place, towards, reach_m * k * 0.7, height_at).clampf(-LEAN, LEAN)
 	var right := Vector2(-towards.y, towards.x)

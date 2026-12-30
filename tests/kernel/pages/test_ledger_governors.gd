@@ -13,7 +13,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 42)
 	s.tick = 1   # orders are given from the reign's first month on
 	sys = ActionSystem.new(data)
-	cell = int(MapManors.manors_of_province(data, MapManors.home_province(data, s), s)[0])
+	cell = int(s.land.manors_of(MapManors.home_province(data, s))[0])
 	ManorBuildings.build(data, s, cell, ManorBuildings.WORKSHOP, "a test workshop")
 	s.metrics["lord_civil"] = 100.0
 	s.metrics["strategic"] = 1000000.0
@@ -26,8 +26,8 @@ func before_each() -> void:
 	var given := 0
 	for c in codes:
 		if given < 2 and not Units.is_naval(data, String(c)):
-			s.supply_lines[c] = SupplyLines.new_record(TownStores.realm_towns(data, s)[0], 1000, 1)
-			SupplyLine.edit_of(s, c).state = SupplyLines.FLOWING
+			s.march.set_line(c, SupplyLines.new_record(TownStores.realm_towns(data, s)[0], 1000, 1))
+			s.march.line_to_write(c).state = SupplyLines.FLOWING
 			given += 1
 
 ## The picture's first link of `type` (that touches `id`, when one is given), or null.
@@ -187,7 +187,7 @@ func test_a_picture_leaves_no_plan_memo_behind() -> void:
 	var code := SupplyRoad.months(data, s)[0].code
 	var a := Ledger.galaxy(data, s, {})
 	assert_false(LedgerResolvers.memo_active())
-	SupplyLine.edit_of(s, code).rate = 1200   # the line's month moves with its rate
+	s.march.line_to_write(code).rate = 1200   # the line's month moves with its rate
 	var b := Ledger.galaxy(data, s, {})
 	var line := "supply_line:" + code
 	assert_ne(_link(a, "supplies_out", line).flow(), _link(b, "supplies_out", line).flow(), "read afresh")
@@ -218,7 +218,7 @@ func test_without_a_state_no_give_row_is_offered() -> void:
 
 func test_a_characters_card_carries_his_record() -> void:
 	var st: Character = s.characters[String(s.council["steward"])]
-	s.records[st.id] = ["Caught skimming the war workshops, spring of year 1 (5 gold)"]
+	s.people.add_to_record(st.id, Msg.make("record.caught_skimming", {"flow": "workshop", "season": "spring", "year": 1, "gold": 5}))
 	var e := LedgerCards.entry(data, s, "character:" + st.id, Ledger.galaxy(data, s, {}))
 	assert_has(Array(Words.each(NameAnswers.of(data, s), e.lines)), "Caught skimming the war workshops, spring of year 1 (5 gold)")
 
@@ -248,7 +248,7 @@ func test_an_audit_of_an_honest_marshal_drops_once_the_line_moves() -> void:
 	_marshal(["honest"])
 	var code := SupplyRoad.months(data, s)[0].code
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "supply_line"}), s)
-	SupplyLine.edit_of(s, code).rate = 1200
+	s.march.line_to_write(code).rate = 1200
 	var out := _link(Ledger.galaxy(data, s, {}), "supplies_out", "regiment:" + code)
 	assert_eq(out.accounts.size(), 1, "his word and the count, one account")
 	assert_false(Words.text(NameAnswers.of(data, s), out.accounts[0].source).contains("audit"))

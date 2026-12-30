@@ -115,35 +115,11 @@ static func starting_state(repo: DataRepository, reg: Unit, state: GameState = n
 	r.camp_town = reg.camp_town
 	return r
 
-## Seeds every regiment of the player's realm that has no state yet — a new
-## campaign, and an old save at its next settlement.
+## Seeds every regiment of the player's realm that has no state yet: a new campaign's, and one raised since.
 static func ensure(repo: DataRepository, state: GameState) -> void:
 	for reg: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), state):
-		var code := reg.regiment_code
-		if not state.regiments.has(code):
-			state.regiments[code] = starting_state(repo, reg, state)
-			continue
-		# A save written before the march existed has morale but no position:
-		# seat it where the pack put it, standing.
-		# (A key the save lacks reads at rest: no point, no load, no stance.)
-		var entry: Regiment = state.regiments[code]
-		if entry.order == "":
-			entry = Regiment.edit_of(state, code)
-			var home := MapCoords.pack_to_metres(repo, Vector2(float(reg.x), float(reg.y)))
-			entry.x_m = home.x
-			entry.y_m = home.y
-			entry.dest_x_m = home.x
-			entry.dest_y_m = home.y
-			entry.order = ORDER_STANDBY
-		# A save from before the carried load: the default load, and no more
-		# than the most a train can carry.
-		if entry.carry_days == 0:
-			entry = Regiment.edit_of(state, code)
-			entry.carry_days = int(repo.bal("army_carry_default_days"))
-			entry.supplies = mini(entry.supplies, ArmyStores.max_units(repo, ArmyStores.supply_use(repo, reg, state)))
-		# A save from before the battle stances: every regiment stood steady.
-		if entry.stance == "":
-			Regiment.edit_of(state, code).stance = STANCE_DEFAULT
+		if not state.regiments.has(reg.regiment_code):
+			state.regiments[reg.regiment_code] = starting_state(repo, reg, state)
 
 
 ## Wounded who return to the ranks in a month: a share, at least one while
@@ -169,9 +145,9 @@ static func settle_month(repo: DataRepository, state: GameState, today := Supply
 		if reg == null:
 			continue
 		var marker := "army_month:" + code
-		if not state.military_rosters.has(code) or int(state.conduct_marks.get(marker, -1)) == state.tick:
+		if not state.military_rosters.has(code) or state.men_marks.get(marker, -1) == state.tick:
 			continue
-		state.conduct_marks[marker] = state.tick
+		state.men_marks[marker] = state.tick
 		var mark := month_mark(repo, state, code, today.brought_ration(state, code))
 		var entry := Regiment.edit_of(state, code)
 		if not reg.is_naval:
@@ -199,7 +175,7 @@ static func recover_month(repo: DataRepository, state: GameState) -> void:
 	codes.sort()
 	for code: String in codes:
 		var marker := "recovery:" + code
-		if int(state.conduct_marks.get(marker, -1)) == state.tick:
+		if state.men_marks.get(marker, -1) == state.tick:
 			continue
 		var restored := wound_recovery(repo, wounded_count(repo, state, code))
 		if restored > 0:
@@ -214,7 +190,14 @@ static func recover_month(repo: DataRepository, state: GameState) -> void:
 				for move in state.military_events[event].moves:
 					if entries.has(move.cohort_id):
 						entries[move.cohort_id].healed(move.count)
-		state.conduct_marks[marker] = state.tick
+		state.men_marks[marker] = state.tick
+
+
+## Drops the marks of the months before this one, on its last day (ArmyConduct.settle_provinces).
+static func forget_marks(state: GameState) -> void:
+	for key: String in state.men_marks.keys():
+		if state.men_marks[key] != state.tick:
+			state.men_marks.erase(key)
 
 
 ## The realm a unit serves: its row's kingdom ("" for an unknown unit). The
@@ -299,8 +282,8 @@ static func bars_of(repo: DataRepository, state: GameState, code: String) -> Vec
 const ORDER_STANDBY := "standby"
 const ORDER_GARRISON := "garrison"
 const ORDER_MARCH := "march"
-## The battle stance (data/battle/battle_stances.csv) a regiment starts with and an
-## old save's regiments read as; ARMY_STANCE changes it by courier.
+## The battle stance (data/battle/battle_stances.csv) a regiment starts with;
+## ARMY_STANCE changes it by courier.
 const STANCE_DEFAULT := "steady"
 
 
@@ -359,7 +342,7 @@ static func settle_hazards(repo: DataRepository, state: GameState) -> Array:
 			continue
 		for id: String in Hazards.at_point(repo, state, Units.position_of(repo, state, reg)):
 			var marker := "hazard:" + code + ":" + id
-			if int(state.conduct_marks.get(marker, -1)) == state.tick:
+			if state.men_marks.get(marker, -1) == state.tick:
 				continue
 			var h := state.hazards[id]
 			var k := HazardKind.find(repo, h.kind)
@@ -375,7 +358,7 @@ static func settle_hazards(repo: DataRepository, state: GameState) -> Array:
 				var what := Msg.make("hazard.news.the", {"hazard": h.label}) if Hazards.known(repo, state, id) \
 					else Msg.make("hazard.news.trouble")
 				news.append(Msg.make("hazard.news.wounds", {"regiment": code, "lost": lost, "what": what}))
-			state.conduct_marks[marker] = state.tick
+			state.men_marks[marker] = state.tick
 			# the month's drift toward the supply mark gives back more than this
 			# takes, so the regiment is HELD lower while it stands here: no news
 			var entry := Regiment.edit_of(state, code)

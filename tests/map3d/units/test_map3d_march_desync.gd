@@ -86,7 +86,7 @@ func test_an_exact_figure_plays_the_rate_over_its_stature() -> void:
 	piece.build.clip_s = 2.0
 	piece.build.stride_m = 4.0
 	piece.build.statures = [0.9, 1.0, 1.25]
-	Map3DUnitRig.keep_pace(repo, piece, Map3DDayMarch.new(Vector2.ZERO, Vector2(800.0, 0.0)), 0.1, 1, "R1")
+	Map3DUnitRig.keep_pace(piece, Map3DDayMarch.new(Vector2.ZERO, Vector2(800.0, 0.0)), 0.1, 1, "R1")
 	assert_almost_eq((anims[0] as AnimationPlayer).speed_scale, 5.0 / 0.9, 0.0001)
 	assert_almost_eq((anims[1] as AnimationPlayer).speed_scale, 5.0, 0.0001)
 	assert_almost_eq((anims[2] as AnimationPlayer).speed_scale, 4.0, 0.0001)
@@ -102,7 +102,7 @@ func test_an_exact_regiment_stands_its_figures_at_their_statures() -> void:
 			reg = all[c]
 			break
 	assert_not_null(reg, "the suite has an infantry regiment")
-	var built := Map3DFormation.of_regiment(repo, UnitSign.of(repo, reg),
+	var built := Map3DFormation.of_regiment(UnitSign.of(repo, reg),
 		3, 1.0)
 	var spread := LookTables.number("map3d_march_stature_spread")
 	var figs: Array = built.build.figs
@@ -159,7 +159,7 @@ func test_standing_figures_play_their_own_rate() -> void:
 	var piece := Fixture.piece(node, anims)
 	piece.build.clip_s = 2.0
 	piece.build.stride_m = 4.0
-	Map3DUnitRig.keep_pace(repo, piece, Map3DDayMarch.new(), 0.5, 1, "R1")
+	Map3DUnitRig.keep_pace(piece, Map3DDayMarch.new(), 0.5, 1, "R1")
 	var rates := {}
 	for i in 7:
 		var r := (anims[i] as AnimationPlayer).speed_scale

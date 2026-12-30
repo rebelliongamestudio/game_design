@@ -60,7 +60,7 @@ func before_each() -> void:
 	_weather = FakeWeather.new()
 	_dust.bind(_ctx, _ctx.cam, _ctx.game, _weather)
 	var ref_m := Map3DGeometry.distance_for_bar(repo, WORLD, LookTables.number("map3d_zoom_start_scale"), 450.0)
-	_h = Map3DUnits.height_m(repo, LookTables.number("map3d_fov_deg"), 450.0, ref_m) * LookTables.number("map3d_piece_size")
+	_h = Map3DUnits.height_m(LookTables.number("map3d_fov_deg"), 450.0, ref_m) * LookTables.number("map3d_piece_size")
 
 
 ## A piece of `n` figures abreast across its way (it walks east), standing about `at`.
@@ -226,6 +226,31 @@ func test_a_battle_raises_no_march_dust() -> void:
 	_start("r")
 	_march("r", 3.0)
 	assert_eq(_dust.puff_count(), 0)
+
+
+func test_horse_on_their_battle_s_ride_raise_dust_each_behind_himself() -> void:
+	_piece("r", 1, "cavalry")
+	_units.pieces["r"] = Fixture.battle(_units.pieces["r"].build.node)
+	var piece := _units.pieces["r"] as Map3DPiece
+	piece.build.footprint = "cavalry"
+	var ride := Map3DPiece.Ride.new()
+	for i in 3:
+		var rider := Map3DPiece.Rider.new()
+		rider.man = Map3DPiece.new(Map3DPieceBuild.new())
+		rider.man.figure = Map3DPiece.Figure.new()
+		rider.man.figure.at = Map3DPiece.Stand.new(Vector2(0, i * _h), 0.0)
+		ride.riders.append(rider)
+	piece.battle.ride = ride
+	_start("r")
+	for i in 20:
+		for k in 2:  # the third has not set off
+			ride.riders[k].man.figure.at.xz += Vector2(_h * 0.2 * (1 if k == 0 else -1), 0)
+		_dust.step()
+	var puffs := _puffs("r", "cloud")
+	assert_gt(puffs.size(), 6)
+	assert_true(puffs.any(func(p: Dictionary) -> bool: return p.at.x > _h), "one rides one way")
+	assert_true(puffs.any(func(p: Dictionary) -> bool: return p.at.x < -_h), "the other the other")
+	assert_false(puffs.any(func(p: Dictionary) -> bool: return p.at.z > _h * 1.5), "he who stands raises none")
 
 
 func test_horse_raise_more_than_foot() -> void:

@@ -66,11 +66,11 @@ func test_round_trip() -> void:
 	var s := CampaignFactory.new_campaign(data, 42)
 	s.tick = 9
 	s.metrics["treasury"] = 123.5
-	s.cooldowns["LEVY_RAISE"] = 12
-	var s2 := GameState.from_dict(s.to_dict())
+	s.orders.cooldowns["LEVY_RAISE"] = 12
+	var s2 := SuiteData.reloaded(s)
 	assert_eq(s2.tick, 9)
 	assert_eq(s2.metrics["treasury"], 123.5)
-	assert_eq(s2.cooldowns["LEVY_RAISE"], 12)
+	assert_eq(s2.orders.cooldowns["LEVY_RAISE"], 12)
 	assert_eq(s2.rng.randi_range(0, 9999), s.rng.randi_range(0, 9999))
 
 ## A save written before the pools existed carries neither key. Loading one
@@ -81,7 +81,7 @@ func test_a_save_from_before_the_pools_loads_with_them_empty() -> void:
 	var d := s.to_dict()
 	d["metrics"].erase("strategic")
 	d["metrics"].erase("grain")
-	var s2 := GameState.from_dict(d)
+	var s2 := SuiteData.load_save(data, d)
 	assert_eq(s2.metrics["strategic"], 0.0)
 	assert_eq(s2.metrics["grain"], 0.0)
 	for key: String in GameState.default_metrics().keys():

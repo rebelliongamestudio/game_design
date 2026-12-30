@@ -92,7 +92,7 @@ func test_no_card_carries_a_step_code() -> void:
 ## and a workshop in it.
 func _card_lines() -> Array:
 	var home := MapManors.home_province(data, s)
-	ManorBuildings.build(data, s, int(MapManors.manors_of_province(data, home, s)[0]), ManorBuildings.WORKSHOP, "a test workshop")
+	ManorBuildings.build(data, s, int(s.land.manors_of(home)[0]), ManorBuildings.WORKSHOP, "a test workshop")
 	var g := Ledger.galaxy(data, s, {home: true})
 	var cards: Array[LineCard] = []
 	for star in g.stars:

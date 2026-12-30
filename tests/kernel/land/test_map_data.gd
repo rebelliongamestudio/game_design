@@ -26,7 +26,7 @@ func test_every_burg_reference_resolves() -> void:
 
 ## The kingdoms that open with land: all but the rebels' (MapOwnership.realms_in_play).
 func _landed() -> Array[String]:
-	return MapOwnership.holders_in(repo, {})
+	return LandMap.of(repo).begins.realms_with_land()
 
 
 func test_every_kingdom_but_the_rebels_opens_with_land() -> void:
@@ -175,7 +175,7 @@ func test_no_province_wears_a_modern_form() -> void:
 	DataCsv.read_lines("res://data/world/province_forms.csv", func(line: CsvLine) -> void:
 		replaced.append(line.text("export_form")))
 	assert_false(replaced.is_empty())
-	for p: Province in repo.provinces.values():
+	for p: MapProvince in repo.provinces.values():
 		assert_false(p.form in replaced, p.full_name)
 
 ## The pack's hand-written names stand over the import's (place_name_overrides.csv).
@@ -271,7 +271,7 @@ func test_terrain_cells_share_the_bitmaps_coordinate_space() -> void:
 	ids.sort()
 	for i in range(0, ids.size(), 25):
 		var cell: Dictionary = repo.cells[ids[i]]
-		var center := MapTerrain.cell_center(repo, cell)
+		var center := MapCoords.cell_center(repo, cell)
 		var px := Vector2i(center.floor())
 		if px.x < 0 or px.y < 0 or px.x >= biome_img.get_width() or px.y >= biome_img.get_height():
 			continue

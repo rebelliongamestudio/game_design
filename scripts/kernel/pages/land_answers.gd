@@ -3,7 +3,7 @@ extends KernelAnswers
 ## What the kernel answers about the land (docs/architecture/KERNEL_INTERFACE.md §6): `kernel.land`: who
 ## holds each province, manor and town now, what a place is called, the borders, the weather, the people and
 ## the manors. A view asks by code and hands in neither the tables nor the state; the rules are MapOwnership's,
-## MapManors', TownLand's and the others' of scripts/kernel/land/. Worked out when asked.
+## MapManors' and the others' of scripts/kernel/land/. Worked out when asked.
 
 ## The land a realm's name is written on: the middle of its largest piece (pack px), and that piece's
 ## ground (square px of the pack).
@@ -56,12 +56,12 @@ class ManorList:
 
 ## The realm that holds `province`; "" for none.
 func realm_of(province: String) -> String:
-	return MapOwnership.owner_of(_repo, _state(), province)
+	return LandMap.land(_repo, _state()).realm_of(province)
 
 
 ## The provinces `realm` holds, in the pack's order.
 func provinces_of(realm: String) -> Array[String]:
-	return MapOwnership.provinces_of(_repo, _state(), realm)
+	return LandMap.land(_repo, _state()).provinces_of(realm)
 
 
 ## The realm in whose land `target` lies; "" for none.
@@ -94,12 +94,12 @@ func pack_name_of(house: String) -> String:
 
 ## The province a town lies in; "" for no such town.
 func province_of_town(town: String) -> String:
-	return TownLand.province_of(_repo, _state(), town)
+	return LandMap.land(_repo, _state()).province_of_town(town)
 
 
 ## The realm whose land a town stands on, whoever has taken it by arms; "" for no such town.
 func realm_of_town(town: String) -> String:
-	return TownLand.realm_of(_repo, _state(), town)
+	return LandMap.land(_repo, _state()).realm_of_town(town)
 
 
 ## The realm that holds a town now: its occupier, else the realm whose land it stands on; "" for no such town.
@@ -113,7 +113,7 @@ func holder_of_town(town: String) -> String:
 func name_grounds() -> Dictionary[String, Ground]:
 	var state := _state()
 	var out: Dictionary[String, Ground] = {}
-	for realm in MapOwnership.holders_in(_repo, state.province_owner if state != null else {}):
+	for realm in LandMap.land(_repo, state).realms_with_land():
 		var ground := Ground.new()
 		ground.centre = MapOwnership.label_anchor(_repo, state, realm)
 		ground.px2 = MapOwnership.ground_of(_repo, MapOwnership.largest_piece(_repo, state, realm))
@@ -124,13 +124,13 @@ func name_grounds() -> Dictionary[String, Ground]:
 ## Moves when a province or a manor goes to another realm or province: a change key (KERNEL_INTERFACE.md §6.3).
 func border_key() -> int:
 	var state := _state()
-	return hash([state.get_instance_id(), state.province_owner.hash(), state.manor_province.hash()]) if state != null else 0
+	return hash([state.get_instance_id(), state.land.tree_revision]) if state != null else 0
 
 
 ## Moves with anything `holdings` tells and with the crown's house, whose land has a colour of its own: a change key.
 func holdings_key() -> int:
 	var state := _state()
-	return hash([border_key(), state.manor_owner.hash(), MapManors.crown(state), state.house_was]) if state != null else 0
+	return hash([border_key(), state.land.houses_revision, MapManors.crown(state), state.house_was]) if state != null else 0
 
 
 ## The borders as they are now, the caller's own: it holds no state and may go to a thread.
@@ -154,7 +154,7 @@ func outline_of(province: String) -> Array[PackedVector2Array]:
 ## province. A change key (KERNEL_INTERFACE.md §6.3).
 func weather_key() -> int:
 	var state := _state()
-	return hash([state.rng.seed_value() if state.rng != null else 0, state.manor_province.hash()]) if state != null else 0
+	return hash([state.rng.seed_value() if state.rng != null else 0, state.land.manors_revision]) if state != null else 0
 
 
 ## The weather over `province` on an absolute day (weather_odds.csv's kinds).
@@ -169,7 +169,7 @@ func weather_now(province: String) -> String:
 
 ## The province a manor lies in.
 func province_of_manor(cell: int) -> String:
-	return MapManors.province_of(_repo, cell, _state())
+	return LandMap.land(_repo, _state()).province_of(cell)
 
 
 ## The provinces where the armies have left nothing to forage, sorted.
@@ -202,7 +202,7 @@ func paid_walls() -> Array[TownWall]:
 func works_under_way() -> Array[ManorWork]:
 	var out: Array[ManorWork] = []
 	if _state() != null:
-		for work in _state().manor_works:
+		for work in _state().land.works_under_way():
 			out.append(work.clone() as ManorWork)
 	return out
 
@@ -273,7 +273,7 @@ func manors(whole_map := false, house := "") -> ManorList:
 		cells = _repo.manors.keys()
 	else:
 		for province in provinces_of(_repo.resolve_realm("player_realm")):
-			cells.append_array(MapManors.manors_of_province(_repo, province, state))
+			cells.append_array(state.land.manors_of(province))
 	cells.sort()
 	# a province's month is checked once, not once a manor
 	var lines := RealmEconomy.lines_table(_repo, state, cells)
@@ -305,7 +305,7 @@ func __manor_row(state: GameState, cell: int, holder: String, line: Dictionary) 
 	var row := ManorRow.new()
 	row.cell = cell
 	row.house = holder
-	row.province = MapManors.province_of(_repo, cell, state)
+	row.province = state.land.province_of(cell)
 	var people := int(line.get("people", 0))
 	var place := MapTargets.on_map(_repo, MapTarget.manor(cell))
 	row.full = Intel.level(_repo, state, place) == "full"

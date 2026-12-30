@@ -9,7 +9,7 @@ func _phase(row: Dictionary, code := "u1") -> String:
 	var state := GameState.new()
 	state.tick = 3
 	state.day = 10
-	row.merge({"id": 1, "att": ["u1", "u3"], "def": ["f1"], "town": "", "rounds": 0}, false)
+	row.merge({"id": 1, "att": {"units": ["u1", "u3"]}, "def": {"units": ["f1"]}, "town": "", "rounds": 0}, false)
 	var battle := Battle.from_dict(row)
 	return BattlePresentation.unit_phase(repo, state, battle, code)
 
@@ -45,12 +45,10 @@ func test_a_reinforcement_clear_of_its_stand_off_waits_for_a_round_that_takes_it
 	assert_eq(_phase(battle, "u3"), "standoff")
 
 
-func test_an_old_save_or_a_town_battle_fights_once_a_round_is_fought() -> void:
-	# fought with no stand-off flag (an older save) and no round in its journal: fighting
-	assert_eq(_phase({"rounds": 2}), "fight")
+func test_a_town_battle_fights_once_a_round_is_fought() -> void:
 	# a town battle has no stand-off: its first round makes it a fight
 	assert_eq(_phase({"town": "b1"}), "standoff")
-	assert_eq(_phase({"town": "b1", "rounds": 1}), "fight")
+	assert_eq(_phase({"town": "b1", "rounds": 1, "report_events": [{"kind": "round", "battle_id": 1, "att": ["u1"], "def": ["f1"]}]}), "fight")
 
 
 func test_no_battle_is_no_fight() -> void:

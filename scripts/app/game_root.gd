@@ -271,7 +271,9 @@ func _process(delta: float) -> void:
 	reports.open_held()
 	day.bring_story()
 	battles.bring_decision()
-	if day.time_may_run():
+	var runs := day.time_may_run()
+	session.clock.waits = session.clock.speed > 0 and not runs
+	if runs:
 		session.clock.step(delta, reports.none_waiting, day.on_day_ended)
 
 ## The play clock (session.clock): days run only through it.

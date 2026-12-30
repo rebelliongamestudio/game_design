@@ -42,13 +42,13 @@ func __hold(town: String, by: String) -> void:
 
 func __towns(realm: String) -> Array:
 	var out := repo.burgs.keys().filter(func(town: String) -> bool:
-		return repo.province_of_burg(town) != "" and MapOwnership.owner_of(repo, s, repo.province_of_burg(town)) == realm)
+		return repo.province_of_burg(town) != "" and s.land.realm_of(repo.province_of_burg(town)) == realm)
 	out.sort()
 	return out
 
 
 func __chief_towns() -> Array:
-	return repo.provinces.keys().filter(func(p: String) -> bool: return MapOwnership.owner_of(repo, s, p) == theirs) \
+	return repo.provinces.keys().filter(func(p: String) -> bool: return s.land.realm_of(p) == theirs) \
 		.map(func(p: String) -> String: return repo.provinces[p].capital_burg)
 
 
@@ -170,7 +170,7 @@ func test_a_house_that_comes_home_buys_time() -> void:
 	var family: String = s.revolt.houses[-1]
 	for who in s.factions[PARTY].member_ids():
 		if (s.characters[who] as Character).family_name == family:
-			s.factions[PARTY].members.erase(who)
+			Faction.edit_of(s, PARTY).members.erase(who)
 	assert_eq(__judged()[0], "")
 	assert_false(family in s.revolt.houses)
 	assert_eq(RevoltClock.days_left(repo, s), 180)
@@ -224,11 +224,20 @@ func test_a_letter_tells_of_the_end() -> void:
 		assert_true(MissiveBoard.opens_itself(letter))
 
 
+## His own letter tells of the end (above); the one of the enemy's hosts does not say besides that they go home.
+func test_the_hosts_of_a_revolt_that_is_over_go_home_without_another_letter() -> void:
+	LettersListener.of_the_day(s)
+	Revolts.end(repo, s, Revolt.WON, Msg.make("revolt.reason.no_army"))
+	assert_eq(s.ai_hosts[s.revolt.host].mode, HostMind.MODE_WITHDRAW)
+	assert_gt(NewsBus.waiting(s, LettersListener.NAME).size(), 0, "it is told")
+	assert_eq(LettersListener.of_the_day(s).of_hosts, [] as Array[HostNews])
+
+
 ## Months later his party may be dealt with again, but not from the letter that tells how the war ended.
 func test_the_letter_of_the_end_offers_no_bargain() -> void:
 	Revolts.end(repo, s, Revolt.WON, Msg.make("revolt.reason.no_army"))
 	var letter: Missive = s.missives[-1]
-	s.factions[PARTY].stage = "conspiracy"
+	Faction.edit_of(s, PARTY).stage = "conspiracy"
 	s.factions[PARTY].heard[repo.factions[PARTY].bargain_after] = 1
 	assert_gt(FactionOrders.offers(repo, s, PARTY).size(), 0, "the faction's own page does")
 	assert_eq(MissiveBoard.orders_of(repo, s, letter).size(), 0)
@@ -286,7 +295,7 @@ func test_what_the_story_can_ask() -> void:
 		"at_court=" + CORINA: false, "at_court=char_princess": true}
 	for clause: String in asked:
 		assert_eq(TriggerDsl.evaluate(clause, s, repo), asked[clause], clause)
-	s.factions[PARTY].members[CORINA].hidden = true
+	Faction.edit_of(s, PARTY).members[CORINA].hidden = true
 	assert_false(TriggerDsl.evaluate("faction_in=half_brother:" + CORINA, s, repo), "nobody has seen her in it")
 	__pass(30)
 	assert_true(TriggerDsl.evaluate("revolt=half_brother:open:1", s, repo))

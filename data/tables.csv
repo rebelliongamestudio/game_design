@@ -77,6 +77,7 @@ army,army_town_defence
 army,army_town_reach
 army,army_training_grades
 army,hazard_kinds
+army,war_marks
 army,war_mark_hazards
 army,war_plan_kinds
 army,war_works
@@ -153,7 +154,7 @@ screens/map3d,map3d_trees
 screens/map3d,army_art
 screens/map3d,courier_art
 screens/map3d,unit_models
-screens/war_room,war_marks
+screens/war_room,war_mark_looks
 screens/war_room,war_palette
 screens/war_room,war_folio_sections
 screens/war_room,war_drills

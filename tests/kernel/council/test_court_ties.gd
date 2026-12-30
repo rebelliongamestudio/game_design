@@ -158,7 +158,7 @@ func test_a_tie_survives_the_save() -> void:
 	state.tick = 3
 	_decide(MARSHAL, CHANCELLOR, false, 5)
 	CourtTies.settle_month(data, state)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var back := SuiteData.reloaded(state)
 	assert_eq(JSON.stringify(back.to_dict()["relationships"]), JSON.stringify(state.to_dict()["relationships"]))
 	assert_eq(Tie.edge(back, MARSHAL, CHANCELLOR).baseline, data.bal("tie_rival_sentiment"))
 

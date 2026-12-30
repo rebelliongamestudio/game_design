@@ -25,10 +25,10 @@ func _fixture(f2_at := Vector2i(3000, 0), p2_at := Vector2i.MAX) -> Dictionary:
 		p2: p2_at if p2_at != Vector2i.MAX else f2_at + Vector2i(3100, 0)}
 	for code: String in at:
 		_ready_unit(repo, state, code, at[code])
-	var b1 := Battle.from_dict({"id": 1, "att": [f1], "def": [p1], "rounds": 1, "start_day": 5, "town": "",
-		"place_x_m": 0, "place_y_m": 0, "actions": {}, "parley": {"battle_id": 1, "agreed": {}}})
-	var b2 := Battle.from_dict({"id": 2, "att": [p2], "def": [f2], "rounds": 3, "start_day": 3, "town": "",
-		"place_x_m": 80, "place_y_m": 0, "actions": {}, "parley": {"battle_id": 2, "agreed": {"marker": {"policy": "kept"}}}})
+	var b1 := Battle.from_dict({"id": 1, "att": {"units": [f1]}, "def": {"units": [p1]}, "rounds": 1, "start_day": 5, "town": "",
+		"place_x_m": 0, "place_y_m": 0, "parley": {"battle_id": 1, "agreed": {}, "parties": {"att": [f1], "def": [p1]}}})
+	var b2 := Battle.from_dict({"id": 2, "att": {"units": [p2]}, "def": {"units": [f2]}, "rounds": 3, "start_day": 3, "town": "",
+		"place_x_m": 80, "place_y_m": 0, "parley": {"battle_id": 2, "agreed": {"marker": {"policy": "kept"}}, "parties": {"att": [p2], "def": [f2]}}})
 	state.battles.assign([b1, b2])
 	state.tick = 1
 	state.day = 7
@@ -141,7 +141,7 @@ func test_a_merge_never_fights_a_unit_twice_a_day() -> void:
 	f.b2.att.order = Battle.Order.new("attack")
 	f.b2.def.order = Battle.Order.new("hold")
 	BattleDeployment.deploy_day(f.repo, f.state, f.b2)
-	assert_eq(BattleDay.step(f.repo, f.state, 2).status, "complete")
+	assert_eq(BattleSystem.step_battle(f.repo, f.state, 2).status, "complete")
 	assert_eq(f.b2.rounds, 4, "battle 2 has fought today")
 	assert_eq(BattleMerge.day(f.repo, f.state).size(), 1)
 	var s: Battle = f.state.battles[0]
@@ -149,7 +149,7 @@ func test_a_merge_never_fights_a_unit_twice_a_day() -> void:
 	s.def.order = Battle.Order.new("attack")
 	var people := _people(f.state)
 	for id: int in [1, 2]:
-		assert_eq(BattleDay.step(f.repo, f.state, id).events, [] as Array[BattleNews])
+		assert_eq(BattleSystem.step_battle(f.repo, f.state, id).events, [] as Array[BattleNews])
 	assert_eq(s.rounds, 4, "no second round")
 	assert_eq(_people(f.state), people, "nor a second loss")
 

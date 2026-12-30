@@ -31,12 +31,12 @@ var family_changes: Array[Grief] = []
 ## Metres on the map, null in the record of a battle with no place.
 var place_x_m: Variant = null
 var place_y_m: Variant = null
-## Those captives and who held them, kept although empty (`keep`): an older record has none.
+## Those captives and who held them, kept although empty (`keep`).
 var custody: Array[Custody] = []
 var hint: Battle.Hint = null   ## the commander's word on one unit (Battle.Conduct)
 var outcome: Outcome = null   ## how it ended
 ## The parleys that bind after it (Battle.agreements): its own and those of the battles merged
-## into it, each with its parties. An older record has none.
+## into it, each with its parties.
 var agreements: Array[ParleyTerms] = []
 ## Its result does not open by itself: it began without stopping the clock, or the player left it to the commander.
 var quiet := false
@@ -102,7 +102,7 @@ class UnitEntry:
 	var supplies := 0
 	var day := 0
 	@export_group(UNLESS_AT_REST)
-	var label: Variant = ""   ## a unit's name; an older save lacks it and the realm
+	var label: Variant = ""   ## a unit's name
 	var realm := ""
 	var exit_supplies: Variant = null   ## what it carried when it left, null while it fights
 
@@ -111,7 +111,7 @@ class UnitEntry:
 class Participant:
 	extends UnitEntry
 	@export_group(UNLESS_AT_REST)
-	var fled: Variant = null      ## the fit men who fled; an older record says nothing
+	var fled: Variant = null      ## the fit men who fled, null while nobody counted them
 	var commander: Variant = ""   ## its commander's name, a message
 	var tactic := ""
 

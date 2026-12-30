@@ -239,10 +239,6 @@ var _hour := -1.0
 ## the 3D map — the look only, the kernel's
 ## weather is untouched.
 var _weather := ""
-
-## --waste PROVINCE[,MONTHS] (with --screen root): the crown has laid that province waste (ScorchedLand), so many
-## months ago (none without it).
-var _waste := PackedStringArray()
 ## --march3d fx,fy (with --screen root) plays the player's march:
 ## a left click on the first regiment's
 ## piece opens its orders (with --box3d a right click on the first one selected, so
@@ -494,6 +490,9 @@ var _play_done := -1
 ## --also F:path takes an extra shot at frame F (repeatable), so one run's
 ## world load serves several pictures.
 var _also: Dictionary = {}
+## --space F (repeatable, with --screen root): at frame F the Space key is pressed, as the player stops
+## the clock and lets it run (with --speed, --also and --fixed-fps: how a pause comes and goes).
+var _space_at: Dictionary[int, bool] = {}
 
 
 ## The tool's own session, provided on this node for every view under it.
@@ -630,8 +629,6 @@ func _ready() -> void:
 		elif args[i] == "--hover3d":
 			var hparts := args[i + 1].split(",")
 			_hover3d = Vector2(float(hparts[0]), float(hparts[1]))
-		elif args[i] == "--waste":
-			_waste = args[i + 1].split(",")
 		elif args[i] == "--weather":
 			_weather = args[i + 1]
 		elif args[i] == "--hour":
@@ -814,6 +811,8 @@ func _ready() -> void:
 			var rf := args[i + 1].split("@")
 			_title_click = rf[0]
 			_title_click_frame = int(rf[1]) if rf.size() > 1 else 20
+		elif args[i] == "--space":
+			_space_at[int(args[i + 1])] = true
 		elif args[i] == "--also":
 			var fp := args[i + 1].split(":")
 			_also[int(fp[0])] = fp[1]
@@ -885,8 +884,6 @@ func _ready() -> void:
 			return
 	else:
 		session.run(&"start_campaign", [_seed])
-	if not _waste.is_empty():
-		BattleStage.lay_waste(session, _waste[0], int(_waste[1]) if _waste.size() > 1 else 0)
 	if _summoned:
 		session.fixture(func(s: GameState) -> void: SuiteData.summoned(session.kernel.data, s))
 	if _figure != "":
@@ -1319,7 +1316,7 @@ func _minister_beat(id: String) -> ConversationBeats.OfMinister:
 		texts if not texts.is_empty() else "Your Grace, the accounts are before you.", sugs)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _root != null and not _root.overlays_are_ready():
 		return
 	_frames += 1
@@ -1415,7 +1412,7 @@ func _process(_delta: float) -> void:
 			var cell := MapManors.find(session.kernel.data, _manor) if _manor != "first" else int(MapManors.manors_of_house(
 				session.kernel.data, session.kernel.state, MapManors.crown(session.kernel.state), session.kernel.data.resolve_realm("player_realm"))[0])
 			if _idle != "" and cell >= 0 and session.fixture(func(st: GameState) -> Variant: return ManorBuildings.build(session.kernel.data, st, cell, _idle, "snapshot: an idle building")):
-				session.fixture(func(s: GameState) -> void: s.idle_buildings[str(cell)] = [_idle])
+				session.fixture(func(s: GameState) -> void: SuiteData.stand_idle(s, cell, [_idle]))
 			if cell < 0:
 				push_error("no such manor: " + _manor)
 			else:
@@ -1424,7 +1421,7 @@ func _process(_delta: float) -> void:
 					session.run(&"try_execute", [ActionRequest.make("MANOR_BUILD", {"manor": cell, "building": _build})])
 					session.fixture(func(s: GameState) -> void: s.day = mini(session.kernel.state.day + 5, Calendar.DAYS_PER_TICK))
 				_root.current_screen.map3d_view().look_at_pack(
-					MapTerrain.cell_center(session.kernel.data, session.kernel.data.cells[cell]))
+					MapCoords.cell_center(session.kernel.data, session.kernel.data.cells[cell]))
 				_root.current_screen.map3d_view().select_object(MapTarget.manor(cell))
 				_root.current_screen.detail_panel().show_manor(cell)
 		if _realm_page != "" and _root.current_screen is CourtScreen:
@@ -1619,6 +1616,10 @@ func _process(_delta: float) -> void:
 	if _supply_cut != "" and _regiment != "" and _frames == _shot_frame - 20:   # the card down to its supply
 		var card := _root.current_screen.detail_panel().find_child("CardScroll", true, false) as ScrollContainer
 		card.scroll_vertical = int(card.get_v_scroll_bar().max_value)
+	if _space_at.has(_frames):
+		_real_key(_root.current_screen, KEY_SPACE, 32)
+	if not _also.is_empty() and not DisplayServer.window_can_draw():
+		RenderingServer.force_draw(false, delta)  # a window that others cover is not drawn: the shots would all be the same
 	if _also.has(_frames):
 		_print_phases()
 		_save_shot(String(_also[_frames]))
@@ -1662,7 +1663,7 @@ func _lay_supply_flow() -> void:
 		_supply_flow_code = code
 		var rec := SupplyLines.new_record(cap, 1000, 1)
 		rec.state = SupplyLines.FLOWING
-		session.fixture(func(s: GameState) -> void: s.supply_lines[code] = rec)
+		session.fixture(func(s: GameState) -> void: s.march.set_line(code, rec))
 		print("supply-flow: %s at %s marching to %s, fed from %s" % [code, at, at + _supply_flow, cap])
 		return
 
@@ -1711,7 +1712,7 @@ func _lay_supply_front() -> void:
 			if SupplyLines.is_ahead(repo, rear, at, b.at):
 				var rec := SupplyLines.new_record(t, 1000, 1)
 				rec.state = SupplyLines.FLOWING
-				session.fixture(func(s: GameState) -> void: s.supply_lines[code] = rec)
+				session.fixture(func(s: GameState) -> void: s.march.set_line(code, rec))
 				var ev: Array = [] if _supply_front_before else SupplyLines.day_step(repo, session.kernel.state)
 				print("supply-front: %s at %s fed from %s at %s -> %s; news %s" % [code, at, t, b.at,
 					SupplyLines.state_of(session.kernel.state, code), ev])
@@ -1726,7 +1727,7 @@ func _lay_supply_cut() -> void:
 	var repo := session.kernel.data
 	if _supply_cut.ends_with(".json"):
 		print("supply-cut: %s %d" % [_supply_cut, session.run(&"load_campaign", [_supply_cut])])
-		for unit: String in session.kernel.state.supply_lines:
+		for unit: String in session.kernel.state.march.supply_lines:
 			__tell_supply_cut(unit)
 		return
 	if _supply_cut.begins_with("none"):
@@ -1775,7 +1776,7 @@ func __leave_hungry(st: GameState) -> void:
 		var entry := Regiment.edit_of(st, code)
 		entry.camp_town = ""
 		entry.supplies = 0
-		st.supply_lines.erase(code)
+		st.march.drop_line(code)
 
 
 ## The first regiment 14 km beyond the town of `foe`'s garrison, fed by a realm town past it.
@@ -1800,9 +1801,10 @@ func _cut_behind(repo: DataRepository, st: GameState, foe: String, beyond: Vecto
 
 ## Feeds `unit` from `town` and runs the day's supply; whether the road is cut. The Marshal writes of it.
 func _cut_line(repo: DataRepository, st: GameState, unit: String, town: String) -> bool:
-	st.supply_lines[unit] = SupplyLines.new_record(town, 1000, 1)
-	SupplyLine.edit_of(st, unit).state = SupplyLines.FLOWING
-	var news := SupplyLines.day_step(repo, st).filter(func(e: Dictionary) -> bool: return e["type"] == "cut")
+	st.march.set_line(unit, SupplyLines.new_record(town, 1000, 1))
+	st.march.line_to_write(unit).state = SupplyLines.FLOWING
+	SupplyLines.day_step(repo, st)
+	var news := LettersListener.of_the_day(st).of_regiments.filter(func(e: RegimentNews) -> bool: return e.kind == "cut")
 	if news.is_empty():
 		return false
 	st.missives.clear()

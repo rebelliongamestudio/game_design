@@ -42,9 +42,7 @@ func conclude() -> void:
 func __catch(who: String, flow: String) -> void:
 	var amount := Governance.skimmed_on(state, who, flow)
 	state.caught.append(CaughtSkim.new(who, flow, state.absolute_day(), amount))
-	if not state.records.has(who):
-		state.records[who] = []
-	state.records[who].append(Msg.make("record.caught_skimming",
+	state.people.add_to_record(who, Msg.make("record.caught_skimming",
 		{"flow": flow, "season": state.season(), "year": state.year(), "gold": amount}))
 	var his: Dictionary = state.skims[who]
 	his.erase(flow)

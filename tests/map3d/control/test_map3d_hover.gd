@@ -32,8 +32,7 @@ func _capital() -> String:
 
 
 func _province_of(realm_slot: String) -> String:
-	return String(MapOwnership.provinces_of(session.kernel.data, session.kernel.state,
-		session.kernel.data.resolve_realm(realm_slot))[0])
+	return String(session.kernel.state.land.provinces_of(session.kernel.data.resolve_realm(realm_slot))[0])
 
 
 # --- the kingdom a pick names --------------------------------------------------
@@ -110,7 +109,7 @@ func test_the_hovered_kingdom_is_outlined_from_its_live_outline() -> void:
 	var mine := session.kernel.data.resolve_realm("player_realm")
 	v._picker.hover_pick(MapTarget.province(_province_of("player_realm")), Vector2.ZERO)
 	var expected: PackedVector3Array = Map3DBorders.ribbon_arrays(
-		Map3DBorders.kingdom_lines(session.kernel.data, RealmBorders.of(session.kernel.data, session.kernel.state), WORLD, mine,
+		Map3DBorders.kingdom_lines(RealmBorders.of(session.kernel.data, session.kernel.state), WORLD, mine,
 			LookTables.number("map3d_line_step_m")),
 		func(_xz: Vector2) -> float: return 5.0)[Mesh.ARRAY_VERTEX]
 	var hover := v._lines.line_mesh("Hover")

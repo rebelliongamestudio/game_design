@@ -47,7 +47,7 @@ static func begin(piece: Map3DPiece, starts: Array[Map3DPiece.Stand]) -> void:
 ## The figures still on their way stood where they have got to, on the ground under them: after
 ## every seating of the piece, which put them in their places. The first call pairs
 ## them with their starts (Map3DBattleWalk.lanes: no two ways cross).
-static func lay(repo: DataRepository, piece: Map3DPiece, height_at: Callable) -> void:
+static func lay(piece: Map3DPiece, height_at: Callable) -> void:
 	var rally := piece.rally
 	if rally == null or piece.seat.key.is_empty():
 		return
@@ -67,7 +67,7 @@ static func lay(repo: DataRepository, piece: Map3DPiece, height_at: Callable) ->
 		fig.position = node.transform.affine_inverse() * Vector3(man.xz.x, node.position.y, man.xz.y)
 		fig.rotation.y = man.yaw - seat_yaw
 		fig.scale = rally.sizes[i] * lerpf(1.0 / LookTables.number("map3d_piece_size"), 1.0, rally.grown)
-	Map3DUnitRig.plant(repo, height_at, piece)
+	Map3DUnitRig.plant(height_at, piece)
 
 
 ## One frame of `code`'s men on their way; the last one in, the piece is an ordinary one.
@@ -109,7 +109,7 @@ static func step(repo: DataRepository, piece: Map3DPiece, code: String, delta: f
 		anim.speed_scale = maxf(TREAD, man.moved / delta / (own * stature)) if own > 0.0 else 1.0
 	if rally.men.all(func(man: Map3DPiece.RallyMan) -> bool: return man == null):
 		piece.rally = null
-	lay(repo, piece, height_at)
+	lay(piece, height_at)
 
 
 ## The men of `code`'s battle `piece`, about to be freed, leave the field on their own: handed to
@@ -153,7 +153,7 @@ static func _set_off(leaving: Array[Leaver], man: Leaver, code: String, yaw: flo
 
 ## One frame of the men leaving: wheeling into their way as they go, they walk `map3d_leave_s`
 ## seconds, fade over `map3d_fall_fade_s` and are freed; at once when their unit is drawn again (`pieces`).
-static func step_leaving(repo: DataRepository, leaving: Array[Leaver], pieces: Dictionary, delta: float, height_at: Callable) -> void:
+static func step_leaving(leaving: Array[Leaver], pieces: Dictionary, delta: float, height_at: Callable) -> void:
 	for man: Leaver in leaving.duplicate():
 		var node := man.node
 		man.t += delta

@@ -230,7 +230,7 @@ func test_the_tab_uncovers_the_board_on_the_letter_being_read() -> void:
 	await _enter(r)
 	r.tools.toggle_missives()
 	assert_eq(r.missive_screen().selected(), reading)
-	session.book_requested.emit(session.kernel.data.book_entries[0].code)
+	session.book_requested.emit(LookTables.all().book_entries[0].code)
 	assert_true(r.books_screen().visible)
 	assert_true(r.missive_screen().visible, "the board stays under them")
 	r.tools.toggle_missives()
@@ -617,7 +617,7 @@ func test_a_factions_letter_offers_the_orders_against_it() -> void:
 	ms.select(id)
 	await wait_process_frames(1)
 	assert_null(ms.find_child("LetterOrder_0", true, false), "the petition is not heard")
-	session.fixture(func(st: GameState) -> void: st.factions["half_brother"].heard["petition"] = st.tick)
+	session.fixture(func(st: GameState) -> void: Faction.edit_of(st, "half_brother").heard["petition"] = st.tick)
 	ms.refresh()
 	await wait_process_frames(1)
 	var gives := ms.find_child("LetterOrder_0", true, false) as Button
@@ -685,10 +685,10 @@ func test_a_letter_on_supplies_opens_before_the_next_town_is_found() -> void:
 		var town := TownStores.nearest(data, Units.position_of(data, st, Units.row(data, code, st)), TownStores.realm_towns(data, st))
 		for other: String in TownStores.realm_towns(data, st):
 			st.town_stock[other] = TownStock.new(0, 0, 0)
-		st.supply_lines[code] = SupplyLines.new_record(town, 1000, 0)
-		SupplyLine.edit_of(st, code).state = SupplyLines.FLOWING
+		st.march.set_line(code, SupplyLines.new_record(town, 1000, 0))
+		st.march.line_to_write(code).state = SupplyLines.FLOWING
 		st.missives.clear()
-		ArmyLetters.file(data, st, SupplyLines.warn_day(data, st).filter(func(e: Dictionary) -> bool: return e["type"] == "town_low"))
+		ArmyLetters.file(data, st, SupplyLines.warn_day(data, st).filter(func(e: RegimentNews) -> bool: return e.kind == "town_low"))
 		return st.missives[0].id)
 	var r := _root()
 	await _enter(r)

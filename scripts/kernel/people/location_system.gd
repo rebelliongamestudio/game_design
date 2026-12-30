@@ -19,12 +19,12 @@ static func region_of(data: DataRepository, code: String) -> String:
 static func can_move(data: DataRepository, state: GameState, code: String) -> bool:
 	if not data.locations.has(code):
 		return false
-	return region_of(data, code) == region_of(data, state.current_location)
+	return region_of(data, code) == region_of(data, state.people.current_location)
 
 ## Locations reachable for free from where the player stands, in CSV order.
 static func reachable(data: DataRepository, state: GameState) -> Array:
 	var out: Array = []
-	var here_region := region_of(data, state.current_location)
+	var here_region := region_of(data, state.people.current_location)
 	for code: String in data.locations:
 		if data.locations[code].region_code == here_region:
 			out.append(code)

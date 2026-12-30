@@ -28,11 +28,11 @@ func _fixture(merge := true) -> Dictionary:
 		Unit.edit_of(state, code).infantry = 40
 		Personnel.replace(repo, state, code, 40)
 	var term := {"policy": "protect", "scope": "battle", "until_day": 0, "end_condition": "battle_end", "conditions": {}}
-	var b1 := Battle.from_dict({"id": 1, "att": [f1], "def": [p1], "rounds": 1, "start_day": 5, "town": "",
-		"place_x_m": 0, "place_y_m": 0, "actions": {},
+	var b1 := Battle.from_dict({"id": 1, "att": {"units": [f1]}, "def": {"units": [p1]}, "rounds": 1, "start_day": 5, "town": "",
+		"place_x_m": 0, "place_y_m": 0,
 		"parley": {"battle_id": 1, "agreed": {"ceasefire": term}, "parties": {"att": [f1], "def": [p1]}}})
-	var b2 := Battle.from_dict({"id": 2, "att": [p2], "def": [f2], "rounds": 3, "start_day": 3, "town": "",
-		"place_x_m": 80, "place_y_m": 0, "actions": {}, "parley": {"battle_id": 2, "agreed": {}, "parties": {"att": [p2], "def": [f2]}}})
+	var b2 := Battle.from_dict({"id": 2, "att": {"units": [p2]}, "def": {"units": [f2]}, "rounds": 3, "start_day": 3, "town": "",
+		"place_x_m": 80, "place_y_m": 0, "parley": {"battle_id": 2, "agreed": {}, "parties": {"att": [p2], "def": [f2]}}})
 	state.battles.assign([b1, b2])
 	state.tick = 1
 	state.day = 7
@@ -74,7 +74,7 @@ func test_protection_survives_the_other_battle_being_the_survivor() -> void:
 
 func test_freeze_records_parties_and_join_appends() -> void:
 	var f := _fixture(false)
-	var b := Battle.from_dict({"id": 3, "att": [f.f1], "def": [f.p1], "place_x_m": 0, "place_y_m": 0, "town": ""})
+	var b := Battle.from_dict({"id": 3, "att": {"units": [f.f1]}, "def": {"units": [f.p1]}, "place_x_m": 0, "place_y_m": 0, "town": ""})
 	f.state.battles.assign([b])
 	BattleRules.freeze(f.repo, f.state, b)
 	assert_eq(b.talk.parley.parties.to_dict(), {"att": [f.f1], "def": [f.p1]})
@@ -83,13 +83,6 @@ func test_freeze_records_parties_and_join_appends() -> void:
 	e.y_m = 100
 	assert_true(BattleContacts.join(f.repo, f.state, 3, f.p3, "def"))
 	assert_eq(b.talk.parley.parties.def, [f.p1, f.p3])
-
-func test_old_parley_without_parties_defaults_to_current_members_and_roundtrips() -> void:
-	var f := _fixture(false)
-	f.state.battles[0].talk.parley.parties = null
-	assert_false("attack" in _legal(f, f.p1, f.f1), "old save: members default to parties")
-	var copy: Dictionary = JSON.parse_string(JSON.stringify(f.state.battles[1].talk.parley.to_dict()))
-	assert_eq(copy.parties.att, [f.p2])
 
 
 func _withdrawal_fixture(survivor: int) -> Dictionary:

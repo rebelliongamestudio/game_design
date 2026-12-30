@@ -8,7 +8,7 @@ func _fixture() -> Dictionary:
 	var codes := state.regiments.keys()
 	codes.sort()
 	var enemy := String(state.foes.keys()[0])
-	var battle := Battle.from_dict({"id": 944, "att": [codes[0], codes[1]], "def": [enemy], "rounds": 0,
+	var battle := Battle.from_dict({"id": 944, "att": {"units": [codes[0], codes[1]]}, "def": {"units": [enemy]}, "rounds": 0,
 		"place_x_m": 0, "place_y_m": 0})
 	state.battles.assign([battle])
 	return {"repo": repo, "state": state, "a": String(codes[0]), "b": String(codes[1]),
@@ -36,7 +36,7 @@ func test_json_retry_preserves_original_request_receipt_and_sequence() -> void:
 	var order := _order(f, "same")
 	var pending := BattleTaskSystem.issue_task(f.repo, f.state, order).task
 	assert_eq(BattleTaskSystem.issue_task(f.repo, f.state, order).task, pending)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var restored := SuiteData.reloaded(f.state)
 	var received := BattleTaskSystem.deliver_task(f.repo, restored, "same")
 	assert_eq(received.status, "received")
 	var before: Dictionary = restored.to_dict()
@@ -72,11 +72,11 @@ func test_general_can_assign_b_but_cannot_replace_player_task_a() -> void:
 
 func test_law_membership_and_authority_are_rechecked_at_delivery() -> void:
 	var f := _fixture()
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	assert_false(BattleTaskSystem.issue_task(f.repo, f.state, _order(f, "blocked")).is_ok())
 	f.battle.talk.parley = null
 	BattleTaskSystem.issue_task(f.repo, f.state, _order(f, "later-law"))
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "later-law").status, "invalid")
 	assert_null(BattleTaskSystem.current(f.state, f.a))
 	f.battle.talk.parley = null
@@ -220,7 +220,7 @@ func test_generals_later_deployment_cannot_supersede_the_only_royal_warrant() ->
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "general-second").status, "received")
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "royal-first").status, "received")
 	assert_eq(BattleTaskSystem.current(f.state, f.a).request.id, "royal-first")
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var restored := SuiteData.reloaded(f.state)
 	assert_eq(BattleTaskSystem.current(restored, f.a).to_dict(), BattleTaskSystem.current(f.state, f.a).to_dict())
 
 func test_general_cannot_authorize_pursuit_without_a_players_contact_plan() -> void:

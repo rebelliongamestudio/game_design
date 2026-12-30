@@ -1,6 +1,6 @@
 extends GutTest
 ## HostNews: every kind is saved with the keys it has always had, `type` among them, reads back as its class and is
-## copied whole.
+## copied whole; how it is told (HostTold).
 
 const EveryValue := preload("res://tests/fixtures/every_value.gd")
 const ROWS: Array[Dictionary] = [
@@ -28,13 +28,27 @@ func test_each_row_reads_back_and_every_value_of_it_shows() -> void:
 			assert_eq((other.clone() as HostNews).to_dict(), spoilt, "%s in the copy" % [way])
 
 
-func test_the_days_list_keeps_them_and_its_copy_has_its_own() -> void:
-	var journal := DayJournal.new()
-	journal.read({"host_events": ROWS})
-	assert_eq(journal.to_dict()["host_events"], ROWS)
-	assert_true(journal.host_events[1] is HostNews.Turn)
-	assert_true(journal.host_events[3] is HostNews.Food)
-	var copy := journal.clone() as DayJournal
-	(copy.host_events[1] as HostNews.Turn).mode = "HOLD"
-	assert_eq(journal.to_dict()["host_events"], ROWS)
-	assert_ne(copy.fingerprint(), journal.fingerprint())
+## On the bus it is a copy, and a save has it in the letters' inbox as its own class.
+func test_it_is_told_and_saved_as_its_own_class() -> void:
+	for news in HostNews.of_rows(ROWS):
+		var told := HostTold.of(news)
+		var back := HostTold.new()
+		back.read(JSON.parse_string(JSON.stringify(told.to_dict())))
+		assert_eq(back.what.get_script(), news.get_script(), news.kind)
+		assert_eq(back.what.host, news.host)
+		news.host = "another"
+		assert_ne(told.what.host, news.host, "the one who tells it may write on")
+
+
+## What the king knows for himself is told to nobody (HostNews.Turn.cause), and what the spies brought in the morning
+## stands before what was seen in the evening.
+func test_the_letters_order_and_what_they_leave_out() -> void:
+	var state := GameState.new()
+	state.day_resolution = DayResolution.begin(1, false, 1, 10)
+	var news := HostNews.of_rows(ROWS)
+	(news[1] as HostNews.Turn).cause = HostNews.Turn.TERMS
+	for came: Array in [["COURIERS", 4], ["AI_AND_SCOUT", 0], ["AI_AND_SCOUT", 1], ["SIEGES", 2], ["REPORTS", 3]]:
+		DayResolution.edit_of(state).phase_cursor = DayResolution.PHASES.find(came[0])
+		NewsBus.post(null, state, HostTold.of(news[came[1]]))
+	assert_eq(LettersListener.of_the_day(state).of_hosts.map(func(one: HostNews) -> Dictionary: return one.to_dict()),
+		[ROWS[0], ROWS[2], ROWS[4], ROWS[3]])

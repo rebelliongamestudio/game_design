@@ -18,6 +18,8 @@ func run() -> void:
 	FrameCap.forced = 0
 	# a write to a record that two states hold fails the test it happens in
 	StateRecord.on_shared_write = func(what: String) -> void: gut.logger.error(what)
+	# what a test's rules tell each other is heard, whether or not it begins a reign
+	NewsRegister.open()
 	# a test that asks for a day while the last one waits for an answer stands still and does not know it
 	TickEngine.on_waiting_day = func(what: String) -> void: gut.logger.error(what)
 	# The player's settings (music on/off) live in user://; the suite reads

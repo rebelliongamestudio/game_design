@@ -25,8 +25,8 @@ class Ahead:
 ## the day's marches are set up: an order delivered today is marched
 ## on from tomorrow). Returns the day's events for the news bar; his setting
 ## out is said when the day he rides begins (setting_out), not here.
-static func ride_day(repo: DataRepository, state: GameState) -> Array:
-	var events: Array = []
+static func ride_day(repo: DataRepository, state: GameState) -> Array[CourierRide]:
+	var events: Array[CourierRide] = []
 	var today := state.absolute_day()
 	for i in state.couriers.size():
 		StateRecord.edit_at(state.couriers, i).touch()
@@ -42,23 +42,23 @@ static func ride_day(repo: DataRepository, state: GameState) -> Array:
 
 ## One day of courier `c`, who is the caller's to write; false when he is done (delivered, lost, or
 ## out of time).
-static func ride_one(repo: DataRepository, state: GameState, c: Courier, today: int, events: Array) -> bool:
+static func ride_one(repo: DataRepository, state: GameState, c: Courier, today: int, events: Array[CourierRide]) -> bool:
 	if c.is_letter():
 		return PrisonerCommunications.ride(repo, state, c, today, events)
 	if not state.regiments.has(c.target) and c.orders.any(func(o: CourierOrder) -> bool: return o is CourierOrder.Warrant):
 		__lapse_warrants(repo, state, c, Msg.make("army.warrant.target_not_ours"))
-		events.append(CourierSystem.event_of("lost", c))
+		events.append(CourierSystem.event_of(CourierRide.LOST, c))
 		return false
 	if CourierSystem.lost_his_unit(repo, state, c):
 		__lapse_warrants(repo, state, c, Msg.make("army.warrant.target_lost"))
 		OrderLetters.undelivered(state, c.target, c.issued, OrderLetters.asked_of(repo, state, c), Msg.make("letter.receipt.gone"))
-		events.append(CourierSystem.event_of("lost", c))
+		events.append(CourierSystem.event_of(CourierRide.LOST, c))
 		return false
 	c.days += 1
 	if c.days > int(repo.bal("courier_max_days")):
 		__lapse_warrants(repo, state, c, Msg.make("army.warrant.deadline_passed"))
 		OrderLetters.undelivered(state, c.target, c.issued, OrderLetters.asked_of(repo, state, c), Msg.make("letter.receipt.never_found"))
-		events.append(CourierSystem.spy_placed(repo, state, c, CourierSystem.event_of("fuse", c)))
+		events.append(CourierSystem.spy_placed(repo, state, c, CourierSystem.event_of(CourierRide.FUSE, c)))
 		return false
 	CourierSystem.aim_anew(repo, state, c)
 	@warning_ignore("return_value_discarded")  # the budget left matters only to the preview
@@ -98,42 +98,43 @@ static func ride_ahead(repo: DataRepository, state: GameState, c: Courier) -> Ah
 ## all of them, and one with what the others answer who had the same order that
 ## day (OrderLetters.file); a supply order riding to its town files none
 ## (the supply dispatch tells of it). His event is "delivered" when any order
-## was; a supply point adds what came of it as `supply` (SupplyLines.deliver, for
-## the day's dispatch). When none could be obeyed any more it adds `why`, the
+## was; what came of a supply point goes to the Marshal's letter by the bus (SupplyLines.deliver,
+## MarshalNews). When none could be obeyed any more it adds `why`, the
 ## last one's reason ("" where nothing says it).
-static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Dictionary:
+static func deliver(repo: DataRepository, state: GameState, c: Courier) -> CourierRide:
 	if c.is_king_report():
 		__hand_over_report(repo, state, c.first() as CourierOrder.Report)
-		return CourierSystem.event_of("delivered", c)
+		return CourierSystem.event_of(CourierRide.DELIVERED, c)
 	# a decree writes its place's law and touches no order of the column
 	if c.first() is CourierOrder.Decree:
-		return LawDecrees.deliver(repo, state, c)
+		var paid: Array[Change.OfMetric] = []
+		var event := LawDecrees.deliver(repo, state, c, paid)
+		if not paid.is_empty():
+			state.orders.file_lines(LawEffects.OUTCOME, Msg.make("law.effects_paid"), paid)
+		return event
 	if c.wastes() != "":
 		return ScorchedLand.arrive(repo, state, c)
 	# a summons is answered by its house the day it arrives
 	if c.house_bound():
 		HouseSummons.arrive(repo, state, (c.first() as CourierOrder.Summons).house)
-		return CourierSystem.event_of("delivered", c)
+		return CourierSystem.event_of(CourierRide.DELIVERED, c)
 	var said: Array = []
 	var asked := OrderLetters.asked_of(repo, state, c)
 	var type := Delivery.STALE
 	var delivered := false
-	var supplies: Array = []
 	for order in c.orders:
 		var done := deliver_one(repo, state, c, order)
 		type = done.type
 		delivered = delivered or type == Delivery.DELIVERED
 		said.append(done.said)
-		if not done.supply.is_empty():
-			supplies.append(done.supply)
-	var ev := CourierSystem.event_of(Delivery.DELIVERED if delivered else type, c)
-	if ev["type"] == Delivery.LAPSED:
-		ev["why"] = said.back()
-	if not supplies.is_empty():
-		ev["supply"] = supplies
+		if done.supply != null:
+			MarshalNews.tell(repo, state, [done.supply])
+	var ride: CourierRide.Orders = CourierSystem.event_of(Delivery.DELIVERED if delivered else type, c)
+	if ride.what == CourierRide.LAPSED:
+		ride.why = said.back()
 	if c.to_town() == "":
 		OrderLetters.file(repo, state, c.target, c.issued, asked, said, delivered)
-	return ev
+	return ride
 
 
 static func __hand_over_report(repo: DataRepository, state: GameState, brought: CourierOrder.Report) -> void:

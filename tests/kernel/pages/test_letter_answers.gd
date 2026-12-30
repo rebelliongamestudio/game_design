@@ -61,7 +61,7 @@ func test_the_newest_report_stands_for_its_place() -> void:
 ## A spy's count belongs to the realm that holds the land now, and other letters that count troops tell nothing.
 func test_a_sighting_lies_in_the_land_a_realm_holds_now() -> void:
 	var mine := repo.resolve_realm("player_realm")
-	var province := MapOwnership.provinces_of(repo, state, mine)[0]
+	var province := state.land.provinces_of(mine)[0]
 	var at := repo.provinces[province].at
 	assert_null(letters.sighting_in(mine))
 	var seen := _file("spy", "credible", at, 300)
@@ -71,7 +71,7 @@ func test_a_sighting_lies_in_the_land_a_realm_holds_now() -> void:
 	assert_eq((found.fact as Missive.Span).hi, 300)
 	var other: String = repo.kingdoms[mine].neighbor_codes[0]
 	assert_null(letters.sighting_in(other))
-	state.province_owner[province] = other
+	state.land.move_province(province, other)
 	assert_eq(letters.sighting_in(other).letter.id, seen, "the land has changed hands")
 	assert_null(letters.sighting_in(mine))
 

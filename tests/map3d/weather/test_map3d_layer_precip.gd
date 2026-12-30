@@ -14,23 +14,18 @@ func before_each() -> void:
 	precip = world.get_node("Precip")
 
 
-func test_it_falls_only_while_the_clock_runs() -> void:
-	assert_eq(precip.strength_of(repo, false, 1000.0), 0.0, "a paused map is the planning view")
-	assert_eq(precip.strength_of(repo, true, 1000.0), 1.0)
-
-
 func test_it_thins_out_with_the_camera_and_is_gone_far_out() -> void:
 	var near := precip.fall_near_view_m
 	var far := precip.fall_far_view_m
-	assert_eq(precip.strength_of(repo, true, near), 1.0)
-	var mid := precip.strength_of(repo, true, (near + far) * 0.5)
+	assert_eq(precip.strength_of(near), 1.0)
+	var mid := precip.strength_of((near + far) * 0.5)
 	assert_true(mid > 0.0 and mid < 1.0, "half way it thins (%f)" % mid)
-	assert_eq(precip.strength_of(repo, true, far), 0.0, "a flake far out read as a settlement dot")
+	assert_eq(precip.strength_of(far), 0.0, "a flake far out read as a settlement dot")
 
 
 func test_off_is_off() -> void:
 	LookTables.numbers["map3d_weather_look"] = 0.0
-	assert_eq(precip.strength_of(repo, true, 1000.0), 0.0)
+	assert_eq(precip.strength_of(1000.0), 0.0)
 
 
 func test_its_two_emitters_are_the_scenes_and_start_still() -> void:

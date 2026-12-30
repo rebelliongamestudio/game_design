@@ -105,7 +105,7 @@ func _draw_aim() -> void:
 	if days > 0:
 		text += " · " + Words.say(src.game.names, "words.days", {"n": days})
 	var ink := MapPalette.color_of(repo, reg.kingdom_code)
-	MapRuler.draw(self, repo, path[0], path[path.size() - 1], ticks, text, 1.0, ink, true, path)
+	MapRuler.draw(self, path[0], path[path.size() - 1], ticks, text, 1.0, ink, true, path)
 	var r := LookTables.number("map3d_route_handle_px")
 	for w: Vector2 in wps:
 		var at: Variant = on_ground(ctx.to_world(w))

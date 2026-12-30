@@ -89,7 +89,7 @@ What the screen shows of it is in [how_to_play.md](how_to_play.md), "Speaking an
 
 ## What they know
 
-Each person knows some facts and not others (`KnowledgeBase`, `GameState.knowledge`). `data/intel/facts.csv` says at the start who knows what and how surely: public matters, secrets with the few who hold them, and common sense that everybody has. An event can teach somebody a fact (`learn:`). No one is shown a fact they were never told, and the prompt says it as surely as the person holds it, never whether it is true.
+Each person knows some facts and not others (`KnowledgeBase`, `PeopleData.knowledge`). `data/intel/facts.csv` says at the start who knows what and how surely: public matters, secrets with the few who hold them, and common sense that everybody has. An event can teach somebody a fact (`learn:`). No one is shown a fact they were never told, and the prompt says it as surely as the person holds it, never whether it is true.
 
 **Belief is built and tested, and nothing in the game calls it yet**: what the king says to somebody is remembered, but not weighed as true or false. These are its rules (`Belief`, `ClaimLedger`, `SourceTrust`):
 

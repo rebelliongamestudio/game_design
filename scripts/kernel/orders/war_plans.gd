@@ -2,7 +2,7 @@ class_name WarPlans
 extends StateRecord
 ## The WAR ROOM's plans: the player's own paper on the plotting table — SUPPOSED enemy pieces
 ## (one land arm, a headcount, a side) and the staff's STROKES (axis arrows, front lines,
-## phase lines, objectives). `state.war_plans`, saved whole, in whole metres of the pack's
+## phase lines, objectives). `state.orders.war_plans`, saved whole, in whole metres of the pack's
 ## measure; no kernel rule reads them (WarGround's read-only reading of a supposed piece
 ## aside). Written only through the kernel's commands. Every write raises `rev`, the key the
 ## room's caches turn on.
@@ -86,8 +86,7 @@ func clone() -> WarPlans:
 
 ## The plans of `state`, to be written (StateRecord.to_write).
 static func edit_of(state: GameState) -> WarPlans:
-	state.war_plans = state.war_plans.to_write() as WarPlans
-	return state.war_plans
+	return state.orders.plans_to_write()
 
 
 ## The land arms a supposed piece may be: every unit type that is not a

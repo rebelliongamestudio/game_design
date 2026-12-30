@@ -1,6 +1,6 @@
 class_name Claim
 extends StateRecord
-## One thing said to one person, with what they made of it: a row of GameState.claims (ClaimLedger
+## One thing said to one person, with what they made of it: a row of PeopleData.claims (ClaimLedger
 ## records and reckons them). A StateRecord (docs/architecture/KERNEL_INTERNALS.md §4).
 
 const OPEN := "open"  ## believed, and reality has not caught up with it
@@ -21,13 +21,6 @@ var said := Statement.new()
 
 func _new_part(_field: String) -> StateRecord:
 	return Statement.new()
-
-
-## An older save says beside the status whether it was believed.
-func read(d: Dictionary) -> void:
-	var row := d.duplicate()
-	row.erase("believed")
-	super(row)
 
 
 func is_open() -> bool:

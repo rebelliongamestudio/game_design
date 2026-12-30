@@ -177,6 +177,6 @@ func test_the_stage_told_is_not_the_stage_reached() -> void:
 	assert_false(TriggerDsl.evaluate("faction_told=half_brother:petition", s, data))
 	FactionSystem.found(data, s, "half_brother", "conspiracy", 60, [])
 	assert_false(TriggerDsl.evaluate("faction_told=half_brother:conspiracy", s, data))
-	s.factions["half_brother"].told = "petition"
+	Faction.edit_of(s, "half_brother").told = "petition"
 	assert_true(TriggerDsl.evaluate("faction_told=half_brother:petition", s, data))
 	assert_false(TriggerDsl.evaluate("faction_told=half_brother:conspiracy", s, data))

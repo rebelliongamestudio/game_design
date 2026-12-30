@@ -34,7 +34,7 @@ func before_each() -> void:
 	codes.sort()
 	_code = String(codes[0])
 	_town = String(TownStores.realm_towns(_repo, _s)[0])
-	_s.supply_lines[_code] = SupplyLines.new_record(_town, 1000, 1)
+	_s.march.set_line(_code, SupplyLines.new_record(_town, 1000, 1))
 
 
 func _ctx() -> Map3DContext:
@@ -47,14 +47,14 @@ func _ctx() -> Map3DContext:
 func test_only_flowing_lines_are_drawn() -> void:
 	var ctx := _ctx()
 	for st: String in [SupplyLines.ORDERED, SupplyLines.RIDING, SupplyLines.CUT, SupplyLines.FRONT]:
-		SupplyLine.edit_of(_s, _code).state = st
+		_s.march.line_to_write(_code).state = st
 		assert_eq(Map3DSupplyLines.lines_world(ctx, ctx.game, Map3DQualityView.new(_repo).line_step()).size(), 0, st)
-	SupplyLine.edit_of(_s, _code).state = SupplyLines.FLOWING
+	_s.march.line_to_write(_code).state = SupplyLines.FLOWING
 	assert_eq(Map3DSupplyLines.lines_world(ctx, ctx.game, Map3DQualityView.new(_repo).line_step()).size(), 1)
 
 
 func test_a_flowing_line_runs_from_its_town_to_the_column() -> void:
-	SupplyLine.edit_of(_s, _code).state = SupplyLines.FLOWING
+	_s.march.line_to_write(_code).state = SupplyLines.FLOWING
 	var ctx := _ctx()
 	var pts: PackedVector2Array = Map3DSupplyLines.lines_world(ctx, ctx.game, Map3DQualityView.new(_repo).line_step())[0]
 	var b := _repo.burgs[_town]
@@ -79,7 +79,7 @@ func test_the_end_follows_the_drawn_piece() -> void:
 ## Only a piece drawn within a few days' march of its regiment's spot moves
 ## the line's end; a stale spot (a piece no longer drawn) leaves the road.
 func test_the_line_ends_at_the_drawn_piece_nearby() -> void:
-	SupplyLine.edit_of(_s, _code).state = SupplyLines.FLOWING
+	_s.march.line_to_write(_code).state = SupplyLines.FLOWING
 	var ctx := _ctx()
 	var road: PackedVector2Array = Map3DSupplyLines.lines_world(ctx, ctx.game, Map3DQualityView.new(_repo).line_step())[0]
 	var end := road[road.size() - 1]
@@ -132,7 +132,7 @@ func _layer(units: Map3DLayerUnits = null) -> Array:
 
 
 func test_the_layer_draws_the_line_the_rings_and_the_preview() -> void:
-	SupplyLine.edit_of(_s, _code).state = SupplyLines.FLOWING
+	_s.march.line_to_write(_code).state = SupplyLines.FLOWING
 	var got := _layer()
 	var layer: Map3DSupplyLines = got[0]
 	var lines: Map3DLayerLines = got[1]
@@ -157,7 +157,7 @@ func test_the_layer_draws_the_line_the_rings_and_the_preview() -> void:
 	assert_null(lines.line_mesh("SupplyPick"), "the pick ended: no lit ring")
 	assert_null(lines.line_mesh("SupplyPickOff"), "nor a greyed one")
 	assert_null(lines.line_mesh("SupplyPreview"), "nor the road")
-	SupplyLine.edit_of(_s, _code).state = SupplyLines.CUT
+	_s.march.line_to_write(_code).state = SupplyLines.CUT
 	layer.step(0.0)
 	assert_null(lines.line_mesh("SupplyLines"), "a cut line is not gold")
 	await wait_process_frames(2)  # the replaced ribbons' queue_free
@@ -165,14 +165,14 @@ func test_the_layer_draws_the_line_the_rings_and_the_preview() -> void:
 
 ## The lines are laid when a line's day or record moves, not every frame.
 func test_step_lays_the_lines_only_when_they_moved() -> void:
-	SupplyLine.edit_of(_s, _code).state = SupplyLines.FLOWING
+	_s.march.line_to_write(_code).state = SupplyLines.FLOWING
 	var layer: Map3DSupplyLines = _layer()[0]
 	layer.step(0.016)
 	assert_eq(layer.draws, 1)
 	for i in 5:
 		layer.step(0.016)
 	assert_eq(layer.draws, 1, "nothing moved")
-	SupplyLine.edit_of(_s, _code).rate = 1200
+	_s.march.line_to_write(_code).rate = 1200
 	layer.step(0.016)
 	assert_eq(layer.draws, 2, "the line's record moved")
 	_s.day += 1
@@ -196,7 +196,7 @@ func _tail_reaches(lines: Map3DLayerLines, xz: Vector2) -> bool:
 ## Hidden regiments draw no line; a walking piece moves the tail every frame
 ## and the body at most once every map3d_supply_follow_s.
 func test_the_lines_follow_the_units_layer() -> void:
-	SupplyLine.edit_of(_s, _code).state = SupplyLines.FLOWING
+	_s.march.line_to_write(_code).state = SupplyLines.FLOWING
 	var units := FakeUnits.new()
 	autofree(units)
 	var got := _layer(units)
@@ -267,7 +267,7 @@ func test_a_broken_road_stops_short_with_a_tick() -> void:
 ## A FRONT line is drawn broken — its dashes, tick and halo, the dashes over
 ## the halo; a flowing one draws none of them.
 func test_the_layer_draws_a_front_line_dark_dashed() -> void:
-	SupplyLine.edit_of(_s, _code).state = SupplyLines.FRONT
+	_s.march.line_to_write(_code).state = SupplyLines.FRONT
 	var got := _layer()
 	var layer: Map3DSupplyLines = got[0]
 	var lines: Map3DLayerLines = got[1]
@@ -278,7 +278,7 @@ func test_the_layer_draws_a_front_line_dark_dashed() -> void:
 	assert_not_null(lines.line_mesh("SupplyBrokenHalo"))
 	assert_gt((lines.line_mesh("SupplyBroken").surface_get_material(0) as ShaderMaterial).render_priority,
 		(lines.line_mesh("SupplyBrokenHalo").surface_get_material(0) as ShaderMaterial).render_priority, "dashes over the halo")
-	SupplyLine.edit_of(_s, _code).state = SupplyLines.FLOWING
+	_s.march.line_to_write(_code).state = SupplyLines.FLOWING
 	layer.step(0.016)
 	assert_null(lines.line_mesh("SupplyBroken"))
 	assert_null(lines.line_mesh("SupplyBreak"))
@@ -288,7 +288,7 @@ func test_the_layer_draws_a_front_line_dark_dashed() -> void:
 ## A cut line is dashed from its town to where it is cut, the tick there; open again, both go.
 func test_the_layer_draws_a_cut_line_to_where_it_is_cut() -> void:
 	var road := SupplyRoad.route_px(_repo, _s, _code)
-	var line := SupplyLine.edit_of(_s, _code)
+	var line := _s.march.line_to_write(_code)
 	line.state = SupplyLines.CUT
 	@warning_ignore("integer_division")
 	var at := MapCoords.pack_to_metres(_repo, road[road.size() / 2])
@@ -305,8 +305,8 @@ func test_the_layer_draws_a_cut_line_to_where_it_is_cut() -> void:
 	var there := _ctx().to_world(RoadCut.of(_repo, _s, _code).at)
 	var middle := tick.get_aabb().get_center()
 	assert_lt(Vector2(middle.x, middle.z).distance_to(there), 200.0, "the tick lies where the road is cut")
-	SupplyLine.edit_of(_s, _code).clear_cut()
-	SupplyLine.edit_of(_s, _code).state = SupplyLines.FLOWING
+	_s.march.line_to_write(_code).clear_cut()
+	_s.march.line_to_write(_code).state = SupplyLines.FLOWING
 	layer.step(0.016)
 	assert_null(lines.line_mesh("SupplyCut"))
 	assert_null(lines.line_mesh("SupplyCutTick"))
@@ -315,7 +315,7 @@ func test_the_layer_draws_a_cut_line_to_where_it_is_cut() -> void:
 
 ## The cut roads are read on a share of a frame, never of a day the kernel is part-way through.
 func test_a_cut_line_waits_for_its_share_of_a_frame() -> void:
-	SupplyLine.edit_of(_s, _code).state = SupplyLines.FLOWING
+	_s.march.line_to_write(_code).state = SupplyLines.FLOWING
 	var got := _layer()
 	var layer: Map3DSupplyLines = got[0]
 	var lines: Map3DLayerLines = got[1]
@@ -327,7 +327,7 @@ func test_a_cut_line_waits_for_its_share_of_a_frame() -> void:
 	layer.ctx.share = share
 	var settles := [true]
 	layer.game.settling_fn = func() -> bool: return settles[0]
-	SupplyLine.edit_of(_s, _code).state = SupplyLines.CUT
+	_s.march.line_to_write(_code).state = SupplyLines.CUT
 	layer.step(0.016)
 	assert_null(lines.line_mesh("SupplyCut"), "not in the frame that finds it")
 	share.share_out()

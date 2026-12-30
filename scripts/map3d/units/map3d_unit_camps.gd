@@ -67,7 +67,7 @@ static func progress(camp: Map3DSnapshot.Camp, day: int, share: float, work_days
 
 
 ## The size of the camp of `men` fit men.
-static func size_for(repo: DataRepository, men: int) -> String:
+static func size_for(men: int) -> String:
 	if men <= int(LookTables.number("map3d_camp_small_men")):
 		return SMALL
 	return MEDIUM if men <= int(LookTables.number("map3d_camp_medium_men")) else LARGE
@@ -77,7 +77,7 @@ static func size_for(repo: DataRepository, men: int) -> String:
 static func scale_of(ctx: Map3DContext, cam: Map3DCameraView) -> float:
 	var repo := ctx.repo
 	var ref_m := Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), cam.view_size.y)
-	return Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m, LookTables.number("map3d_camp_figure_m"),
+	return Map3DUnits.scale_for(LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m, LookTables.number("map3d_camp_figure_m"),
 		LookTables.number("map3d_piece_size"))
 
 
@@ -141,7 +141,7 @@ func __sort(ctx: Map3DContext, game: Map3DGameView, pieces: Dictionary) -> void:
 		var want := Want.new()
 		want.code = code
 		want.phase = held.phase
-		want.size = size_for(ctx.repo, game.sight.men_drawn(code))
+		want.size = size_for(game.sight.men_drawn(code))
 		want.cloth = Map3DUnitDress.cloth_of(ctx.repo, seen)
 		__wanted[held.site.at()] = want
 

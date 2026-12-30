@@ -34,7 +34,7 @@ func _at_day(day: int) -> void:
 
 func _step(day: int) -> Array:
 	_at_day(day)
-	return EnemyAi.step_day(repo, s)
+	return Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 
 
 func _mode(host := main) -> String:
@@ -108,7 +108,7 @@ func test_it_takes_heart_at_its_camp_and_does_not_set_out_without() -> void:
 
 func test_one_that_found_nothing_worth_taking_stays_at_home() -> void:
 	_step(_appear(main))
-	HostMind.edit_of(s, main).enter(HostMind.MODE_WITHDRAW, true)
+	HostIntent.turn(repo, s, main, HostMind.MODE_WITHDRAW, "test")
 	_put_home()
 	_step(_appear(main) + 1)
 	_step(_appear(main) + 2 * doctrine.muster_days)
@@ -127,7 +127,7 @@ func test_beaten_in_its_camp_it_gathers_anew_and_the_reserve_waits() -> void:
 	_step(_appear(reserve))
 	assert_eq([_mode(), _mode(reserve)], [HostMind.MODE_ASSEMBLE, HostMind.MODE_ASSEMBLE])
 	WarBeats.settle_day(repo, s)
-	assert_eq(s.ai_hosts[main].beat_day, -1, "nobody has crossed yet")
+	assert_eq(s.event_state.told_of(main), -1, "nobody has crossed yet")
 	_step(beaten + doctrine.muster_days)
 	assert_eq(_mode(), HostMind.MODE_ADVANCE)
 	_step(beaten + doctrine.muster_days + 1)
@@ -137,7 +137,7 @@ func test_beaten_in_its_camp_it_gathers_anew_and_the_reserve_waits() -> void:
 func test_a_rumour_tells_of_it_a_week_before_it_comes_again() -> void:
 	var home := _out_and_beaten(_appear(main))
 	var lead := int(repo.bal("raid_rumour_lead_days"))
-	HostMind.edit_of(s, reserve).enter(HostMind.MODE_WITHDRAW, true)
+	HostIntent.turn(repo, s, reserve, HostMind.MODE_WITHDRAW, "test")
 	_at_day(home + doctrine.muster_days - lead - 1)
 	assert_eq(Sight.rumoured_host(repo, s), "")
 	_at_day(home + doctrine.muster_days - lead)
@@ -151,7 +151,7 @@ func test_the_aftermath_does_not_wait_for_a_host_that_gathers() -> void:
 	_step(_appear(main))
 	HostMind.edit_of(s, reserve).keep_home("a test")
 	WarBeats.settle_day(repo, s)
-	assert_eq(s.ai_hosts[main].beat_day, _appear(main))
+	assert_eq(s.event_state.told_of(main), _appear(main))
 	HostMind.edit_of(s, main).lost_field(_appear(main))
 	_step(_appear(main) + 1)
 	_put_home()
@@ -161,7 +161,7 @@ func test_the_aftermath_does_not_wait_for_a_host_that_gathers() -> void:
 	assert_true(EnemyAi.beaten(repo, s, RaidHost.ROLE_MAIN), "and it is known to have been beaten")
 	_at_day(_appear(main) + Calendar.DAYS_PER_TICK)
 	WarBeats.settle_day(repo, s)
-	assert_eq(s.ai_hosts[main].after_day, s.absolute_day())
+	assert_eq(s.event_state.told_the_end_of(main), s.absolute_day())
 
 
 func test_a_garrison_that_comes_home_joins_the_host_only_at_the_camp() -> void:
@@ -173,7 +173,7 @@ func test_a_garrison_that_comes_home_joins_the_host_only_at_the_camp() -> void:
 	_put_home(garrison)
 	_step(_appear(main) + 1)
 	assert_true(s.ai_hosts.has(garrison), "its host is in the field")
-	HostMind.edit_of(s, main).enter(HostMind.MODE_RETREAT, true)
+	HostIntent.turn(repo, s, main, HostMind.MODE_RETREAT, "test")
 	_put_home()
 	_step(_appear(main) + 2)
 	_step(_appear(main) + 3)
@@ -183,5 +183,5 @@ func test_a_garrison_that_comes_home_joins_the_host_only_at_the_camp() -> void:
 
 func test_the_count_is_saved() -> void:
 	_out_and_beaten(_appear(main))
-	assert_eq(GameState.from_dict(s.to_dict()).ai_hosts[main].returns, 1)
+	assert_eq(SuiteData.reloaded(s).ai_hosts[main].returns, 1)
 	assert_false(s.ai_hosts[reserve].to_dict().has("returns"), "left out while it is none")

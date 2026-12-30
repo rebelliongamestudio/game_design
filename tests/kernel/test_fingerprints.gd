@@ -79,7 +79,7 @@ func test_a_write_to_any_field_of_a_held_object_shows() -> void:
 
 
 func test_a_write_to_any_field_of_a_tie_shows() -> void:
-	_assert_every_write_shows("relationships", state.relationships[-1])
+	_assert_every_write_shows("relationships", state.people.relationships[-1])
 
 
 func test_a_write_to_any_field_of_the_war_plans_shows() -> void:
@@ -99,7 +99,7 @@ func test_a_write_to_any_field_of_a_draft_shows() -> void:
 	var draft := WarDraft.new()
 	draft.hold = WarDraft.Hold.new()
 	draft.waypoints_m = [Vector2i(1, 2)]
-	state.war_drafts["r1"] = draft
+	state.orders.pencil("r1", draft)
 	_assert_every_write_shows("war_drafts", draft.hold)
 	_assert_every_write_shows("war_drafts", draft)
 
@@ -164,9 +164,21 @@ func test_whether_a_change_is_counted_in_whole_ones_shows() -> void:
 	var outcome := OrderOutcome.new("TAX_SET")
 	outcome.effects = [note]
 	state.world_log.append(entry)
-	state.recent_outcomes.append(outcome)
+	state.orders.file(outcome)
 	_assert_shows("world_log", {"an entry": func() -> void: entry.whole = true})
 	_assert_shows("recent_outcomes", {"a note": func() -> void: note.whole = true})
+
+
+## The land's hashes are of what its save says, the names of what moved: a place that lies elsewhere shows as that.
+func test_a_move_in_the_land_shows() -> void:
+	var land := state.land
+	var codes := land.map.province_ids.keys()
+	var from := codes.filter(func(code: String) -> bool: return not land.manors_of(code).is_empty())
+	_assert_shows("manor_province", {
+		"a manor": func() -> void: land.join([land.manors_of(from[0])[0]], from[1]),
+		"another back": func() -> void: land.join([land.joined().keys()[0]], land.map.begins.province_of(land.joined().keys()[0]))})
+	var other := land.realms_with_land().filter(func(realm: String) -> bool: return realm != land.realm_of(from[0]))
+	_assert_shows("province_owner", {"a province": func() -> void: land.move_province(from[0], other[0])})
 
 
 ## A new field kept by hand needs a test above: nothing else sees that its insides are hashed.
@@ -180,7 +192,10 @@ func test_the_fields_kept_by_hand_are_known_ones() -> void:
 			for held: Variant in [script] + script.get_script_constant_map().values():
 				if held is GDScript and not (held as Script).is_abstract() and (held as Script).get_instance_base_type() == &"RefCounted" \
 						and (held as Script).get_script_method_list().any(func(m: Dictionary) -> bool: return m["name"] == "_by_hand"):
-					for field: String in (held as GDScript).new()._by_hand():
+					var one: Object = (held as GDScript).new()
+					if one is Place or one is Land:   # test_a_move_in_the_land_shows
+						continue
+					for field: String in one._by_hand():
 						assert_has(known, field, "%s %s" % [c["class"], field])
 
 

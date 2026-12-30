@@ -84,7 +84,7 @@ static func foraging_ground(repo: DataRepository, state: GameState, host: String
 	# the search goes over every manor of the realm, and a host is sent on several times a day
 	var kept := StateCache.of(state, &"host_errands")
 	var key := [repo.get_instance_id(), here, state.absolute_day(), hash(state.forage_stripped),
-		hash(state.province_owner), hash(state.manor_province)]
+		state.land.tree_revision]
 	if kept.get("key") != key:
 		kept["key"] = key
 		kept["ground"] = __search(repo, state, lead, here)
@@ -136,7 +136,7 @@ static func __at_blows(state: GameState, host: String, foes: Array[String]) -> b
 
 
 static func __province_at(repo: DataRepository, state: GameState, at: Vector2i) -> String:
-	return MapManors.province_of(repo, MapEconomy.cell_at(repo, MapCoords.metres_to_pack(repo, at)), state)
+	return state.land.province_of(MapEconomy.cell_at(repo, MapCoords.metres_to_pack(repo, at)))
 
 
 static func __free(repo: DataRepository, state: GameState, host: String) -> Array:
@@ -147,7 +147,7 @@ static func __free(repo: DataRepository, state: GameState, host: String) -> Arra
 ## The point of the manor of `province` nearest to `here` that lies outside every town's reach.
 static func __nearest_manor(repo: DataRepository, state: GameState, province: String, here: Vector2i) -> Vector2i:
 	var best := CampSlots.NONE
-	for cell: int in MapManors.manors_of_province(repo, province, state):
+	for cell: int in state.land.manors_of(province):
 		var at := MapManors.target_point_m(repo, HostMind.KIND_MANOR, str(cell))
 		if (best == CampSlots.NONE or MapCoords.dist2(at, here) < MapCoords.dist2(best, here)) \
 				and ArmyTerrain.town_at(repo, MapCoords.metres_to_pack(repo, at)) == "":

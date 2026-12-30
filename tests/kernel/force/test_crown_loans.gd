@@ -201,31 +201,10 @@ func test_loans_read_back_bit_exact() -> void:
 	_ok(ActionRequest.make("LOAN_BORROW", {"lender": "Harrow", "gold": 400, "security": {"manor": _manor_worth(400)}}))
 	_ok(ActionRequest.make("LOAN_BORROW", {"lender": "guilds", "gold": 10, "security": {"tariff": _town()}}))
 	var d := s.to_dict()
-	var back := GameState.from_dict(d)
+	var back := SuiteData.load_save(data, d)
 	assert_eq(StateRecord.save_list(back.loans), StateRecord.save_list(s.loans))
 	assert_eq(back.loan_next_id, s.loan_next_id)
 	assert_eq(JSON.stringify(back.to_dict()), JSON.stringify(d))
-
-func test_an_old_save_has_no_loans() -> void:
-	var d := s.to_dict()
-	d.erase("loans")
-	d.erase("loan_next_id")
-	var old := GameState.from_dict(d)
-	assert_eq(old.loans, [])
-	assert_eq(old.loan_next_id, 0)
-
-## An older save names the lender `lender` and marks a default with a flag: the loan is the same
-## one, and what is left of it is still owed.
-func test_an_older_saves_loans_are_owed_as_before() -> void:
-	var d := s.to_dict()
-	var old := {"id": "i4", "lender": "guilds", "sum": "i500", "repay": "i600", "from_tick": "i1", "due_tick": "i13",
-		"security": {"kind": "tariff", "burg": _town()}, "warned": "i1", "defaulted": false, "left": "i0"}
-	d["loans"] = [old, old.merged({"id": "i5", "defaulted": true, "left": "i70"}, true)]
-	var loans := GameState.from_dict(d).loans
-	assert_eq(loans.map(func(loan: CrownLoan) -> Array: return [loan.to, loan.from_tick, loan.due_tick, loan.status, loan.owed()]),
-		[["guilds", 1, 13, "open", 600], ["guilds", 1, 13, "broken", 70]])
-	assert_eq(loans[1].extra, {}, "nothing of the old row is left over")
-
 
 ## The security a page offers (CrownLoans.default_security): for a house the
 ## crown's least valuable manor outside a town worth the sum; for the guilds
@@ -248,15 +227,15 @@ func test_the_default_security_follows_the_lender() -> void:
 ## province the crown gains or loses is offered or not at the next read.
 func test_the_securities_follow_the_crowns_land() -> void:
 	var burg := _town()
-	var province := MapManors.province_of(data, int(MapEconomy.burg_cells(data)[burg]), s)
+	var province := s.land.province_of(int(MapEconomy.burg_cells(data)[burg]))
 	var offers := func() -> bool:
 		return CrownLoans.securities(data, s, CrownLoans.GUILDS).any(
 			func(e: CrownLoans.Pledge) -> bool: return e.security.words() == {"tariff": burg})
 	assert_true(offers.call())
-	for cell: int in MapManors.manors_of_province(data, province, s):
+	for cell: int in s.land.manors_of(province):
 		MapManors.set_owner(data, s, cell, "Harrow", "a test sale")
 	assert_false(offers.call(), "Harrow controls it now")
-	for cell: int in MapManors.manors_of_province(data, province, s):
+	for cell: int in s.land.manors_of(province):
 		MapManors.set_owner(data, s, cell, MapManors.crown(s), "a test sale")
 	assert_true(offers.call(), "the crown's again")
 
@@ -266,13 +245,13 @@ func test_an_occupied_foreign_town_backs_no_loan() -> void:
 	var towns := MapEconomy.burg_cells(data)
 	var foreign := ""
 	for burg: String in towns:
-		var code := MapManors.province_of(data, int(towns[burg]), s)
-		if code != "" and MapOwnership.owner_of(data, s, code) != data.resolve_realm("player_realm"):
+		var code := s.land.province_of(int(towns[burg]))
+		if code != "" and s.land.realm_of(code) != data.resolve_realm("player_realm"):
 			foreign = burg
 			break
 	assert_ne(foreign, "")
-	var province := MapManors.province_of(data, int(towns[foreign]), s)
-	for cell: int in MapManors.manors_of_province(data, province, s):
+	var province := s.land.province_of(int(towns[foreign]))
+	for cell: int in s.land.manors_of(province):
 		MapManors.set_owner(data, s, cell, MapManors.crown(s), "a test occupation")
 	assert_eq(MapManors.controller_of(data, s, province), MapManors.crown(s))
 	assert_eq(CrownLoans.security_worth(data, s, CrownLoan.Security.of_tariff(foreign)), 0)

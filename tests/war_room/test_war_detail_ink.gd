@@ -11,20 +11,20 @@ func before_all() -> void:
 
 func test_levels_by_distance() -> void:
 	var t := LookTables.number("war_detail_level_m")
-	assert_eq(WarDetailInk.level(repo, t * 1.01), 0)
-	assert_eq(WarDetailInk.level(repo, t * 0.99), 1)
-	assert_eq(WarDetailInk.level(repo, t * 0.49), 2)
-	assert_eq(WarDetailInk.level(repo, t * 0.24), 3)
-	assert_eq(WarDetailInk.level(repo, 0.001), 3)
+	assert_eq(WarDetailInk.level(t * 1.01), 0)
+	assert_eq(WarDetailInk.level(t * 0.99), 1)
+	assert_eq(WarDetailInk.level(t * 0.49), 2)
+	assert_eq(WarDetailInk.level(t * 0.24), 3)
+	assert_eq(WarDetailInk.level(0.001), 3)
 
 
 func test_the_patch_covers_the_view_and_snaps() -> void:
 	var sheet := Rect2(0, 0, 71, 52)
 	var view := Vector2(10, 6)
-	var a := WarDetailInk.patch_rect(repo, sheet, Vector2(30, 20), view)
+	var a := WarDetailInk.patch_rect(sheet, Vector2(30, 20), view)
 	assert_true(a.has_point(Vector2(30, 20)))
 	assert_gte(a.size.x, view.x * LookTables.number("war_detail_cover") - 0.001)
-	var b := WarDetailInk.patch_rect(repo, sheet, Vector2(30.2, 20.1), view)
+	var b := WarDetailInk.patch_rect(sheet, Vector2(30.2, 20.1), view)
 	assert_eq(a, b, "a small pan keeps the same patch")
 
 

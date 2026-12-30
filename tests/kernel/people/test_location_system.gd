@@ -22,14 +22,14 @@ func test_data_loads_and_every_occupant_exists_in_roster() -> void:
 				"%s occupant %s exists in the roster" % [code, id])
 
 func test_campaign_starts_at_council_chamber() -> void:
-	assert_eq(state.current_location, "council_chamber")
-	var here := LocationSystem.occupants(data, state, state.current_location)
+	assert_eq(state.people.current_location, "council_chamber")
+	var here := LocationSystem.occupants(data, state, state.people.current_location)
 	assert_eq(here.size(), 5, "the five ministers hold the chamber")
 
 func test_move_within_region_is_free_no_tick() -> void:
 	var tick_before := state.tick
 	assert_true(LocationSystem.can_move(data, state, "mustering_field"))
-	state.current_location = "mustering_field"
+	state.people.current_location = "mustering_field"
 	assert_eq(state.tick, tick_before, "movement costs no time")
 	assert_has(LocationSystem.occupants(data, state, "mustering_field"),
 		"char_princess", "Nora drills on the field")
@@ -42,11 +42,11 @@ func test_reachable_lists_whole_region() -> void:
 		"one region for now: everywhere is reachable")
 
 func test_location_survives_save_round_trip() -> void:
-	state.current_location = "high_street"
-	var restored := GameState.from_dict(state.to_dict())
-	assert_eq(restored.current_location, "high_street")
+	state.people.current_location = "high_street"
+	var restored := SuiteData.reloaded(state)
+	assert_eq(restored.people.current_location, "high_street")
 
 func test_pre_location_save_defaults_to_council_chamber() -> void:
 	var d := state.to_dict()
 	d.erase("current_location")
-	assert_eq(GameState.from_dict(d).current_location, "council_chamber")
+	assert_eq(GameState.from_dict(d).people.current_location, "council_chamber")

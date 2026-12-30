@@ -76,7 +76,7 @@ static func layout(repo: DataRepository, points: Array[Point], h: float, obstacl
 		if a.royal != b.royal:
 			return a.royal
 		return a.place < b.place)
-	var room := outline_px(repo) + LookTables.number("map_army_stack_gap_px") * 0.5
+	var room := outline_px() + LookTables.number("map_army_stack_gap_px") * 0.5
 	var boxes: Array = out.map(func(m: ArmyCounter) -> Rect2: return m.rect.grow(room))
 	var hide: Array = out.map(func(_m: ArmyCounter) -> bool: return false)
 	var offs := Map3DDeclutter.place(boxes, hide, obstacles, LookTables.number("map3d_declutter_step_px"),
@@ -109,13 +109,13 @@ static func count_color(repo: DataRepository, kingdom_code: String) -> Color:
 
 ## How far a counter's drawn rim (the ring in its realm's hue) stands outside
 ## its rect, design px.
-static func outline_px(repo: DataRepository) -> float:
+static func outline_px() -> float:
 	return LookTables.number("map_army_outline_px")
 
 
 ## Draw `markers` (ArmyCounters from layout) on `ci`; each counter whose code is in
 ## `selected` is outlined in gold.
-static func draw(ci: CanvasItem, repo: DataRepository, markers: Array, selected: Array = []) -> void:
+static func draw(ci: CanvasItem, markers: Array, selected: Array = []) -> void:
 	if markers.is_empty():
 		return
 	var outline := MapPalette.named("army_outline")
@@ -125,7 +125,7 @@ static func draw(ci: CanvasItem, repo: DataRepository, markers: Array, selected:
 	# a dark token printed on the sheet, ringed in its realm's hue (the realm
 	# still tells the counters apart)
 	var token := MapPalette.named("army_count_box")
-	var line := outline_px(repo)
+	var line := outline_px()
 	var glyph_frac := LookTables.number("map_army_glyph_frac")
 	var font := UiPalette.body_font()
 	for m: ArmyCounter in markers:

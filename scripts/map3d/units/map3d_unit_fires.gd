@@ -250,7 +250,7 @@ func __camp(layer: Map3DLayerUnits, code: String, piece: Map3DPiece, walk: Map3D
 		var turn := rear + TAU / WAYS * ((i + 1) / 2) * (1.0 if i % 2 == 0 else -1.0)
 		var p := at + Vector2(sin(turn), cos(turn)) * out
 		var r := tall * 0.6
-		if ground.sea.has(p) or not ground.clear(PackedVector2Array([p + Vector2(-r, -r), p + Vector2(r, -r), p + Vector2(r, r), p + Vector2(-r, r)])):
+		if ground.sea.has(p) or not ground.clear_square(p, r):
 			continue
 		var fire := Node3D.new()
 		fire.name = "Campfire_" + code.replace(":", "_")

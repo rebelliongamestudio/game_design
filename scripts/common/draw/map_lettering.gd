@@ -72,9 +72,9 @@ static func tracked_width(font: Font, text: String, font_px: int, tracking: floa
 ## at `px`, its ink and halo at `fade` of their alpha, unless its box misses
 ## `frame`; its letters are cut `cut` tall (cut_px), or with 0 as tall as they are drawn. Returns
 ## whether it was drawn.
-static func draw_centred(ci: CanvasItem, repo: DataRepository, font: Font, text: String,
+static func draw_centred(ci: CanvasItem, font: Font, text: String,
 		at: Vector2, px: float, frame: Rect2, fade := 1.0, cut := 0) -> bool:
-	var box := box_centred(repo, font, text, at, px, cut)
+	var box := box_centred(font, text, at, px, cut)
 	if not frame.intersects(box):
 		return false
 	var font_px := cut if cut > 0 else int(px)
@@ -92,7 +92,7 @@ static func draw_centred(ci: CanvasItem, repo: DataRepository, font: Font, text:
 
 ## The box draw_centred letters `text` in: its width, from a cap height above
 ## the baseline to below the descenders.
-static func box_centred(repo: DataRepository, font: Font, text: String, at: Vector2, px: float, cut := 0) -> Rect2:
+static func box_centred(font: Font, text: String, at: Vector2, px: float, cut := 0) -> Rect2:
 	var shrunk := px / cut if cut > 0 else 1.0
 	var width := tracked_width(font, text, cut if cut > 0 else int(px), px / shrunk * LookTables.number("map_label_tracking")) * shrunk
 	var origin := at - Vector2(width * 0.5, -px * 0.35)

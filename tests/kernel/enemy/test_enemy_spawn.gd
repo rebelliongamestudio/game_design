@@ -149,7 +149,7 @@ func test_spawn_is_deterministic_and_leaves_the_rng_alone() -> void:
 
 func test_foes_survive_the_save() -> void:
 	var s := SuiteData.campaign(repo, 11)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_table(back.foes), StateRecord.save_table(s.foes))
 	assert_eq(StateRecord.save_table(back.ai_hosts), StateRecord.save_table(s.ai_hosts))
 
@@ -254,15 +254,15 @@ func test_assemble_waits_until_appear_day() -> void:
 		var appear := h.appear_day
 		var s := SuiteData.campaign(repo, 11)
 		_at_day(s, appear - 1)
-		for e in EnemyAi.step_day(repo, s):
+		for e in Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s)):
 			assert_ne(e.host, code, "%s is not up the day before" % code)
 		assert_eq(String(s.ai_hosts[code].mode), "ASSEMBLE", "%s waits" % code)
 		_at_day(s, appear)
-		var events := EnemyAi.step_day(repo, s)
+		var events := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 		assert_eq(String(s.ai_hosts[code].mode), "ADVANCE", "%s sets out on its day" % code)
 		assert_true(events.any(func(e: HostNews) -> bool:
 			return e.kind == HostNews.ADVANCE and e.host == code and e.day == appear))
-		assert_eq(EnemyAi.step_day(repo, s), [], "an advancing host is not reported again")
+		assert_eq(Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s)), [], "an advancing host is not reported again")
 
 
 func test_only_the_hosts_whose_day_it_is_set_out() -> void:
@@ -274,7 +274,7 @@ func test_only_the_hosts_whose_day_it_is_set_out() -> void:
 		latest = maxi(latest, h.appear_day)
 	assert_lt(earliest, latest, "the pack's hosts do not all come on one day")
 	_at_day(s, earliest)
-	var events := EnemyAi.step_day(repo, s)
+	var events := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 	var up := 0
 	for h: RaidHost in repo.raid_hosts:
 		var due := h.appear_day <= earliest
@@ -372,7 +372,7 @@ func test_a_foe_in_a_battle_does_not_march() -> void:
 	var f := Regiment.edit_of(s, rc)
 	var x := int(f.x_m)
 	var mine := Units.regiments_of(repo, repo.resolve_realm("player_realm"))[0].regiment_code
-	s.battles.append(Battle.from_dict({"id": 1, "att": [rc], "def": [mine], "start_day": 1, "rounds": 1,
+	s.battles.append(Battle.from_dict({"id": 1, "att": {"units": [rc]}, "def": {"units": [mine]}, "start_day": 1, "rounds": 1,
 		"place_x_m": x, "place_y_m": int(f.y_m), "town": ""}))
 	ArmyMarch.march_day(repo, s)
 	f = s.foes[rc]

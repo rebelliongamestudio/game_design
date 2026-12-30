@@ -50,7 +50,7 @@ func test_only_cells_with_land_are_sheets_and_every_land_cell_is_on_one() -> voi
 		var cell: Dictionary = repo.cells[id]
 		if MapTerrain.is_water(cell) or (cell["vertex_ids"] as PackedInt32Array).size() < 3:
 			continue
-		var at := MapTerrain.cell_center(repo, cell)
+		var at := MapCoords.cell_center(repo, cell)
 		var si := WarSheets.sheet_of(repo, at)
 		assert_gte(si, 0, "land cell %d has a sheet" % id)
 		assert_true((all[si]["rect"] as Rect2).has_point(at), "land cell %d lies on the table of its sheet" % id)

@@ -273,7 +273,7 @@ func _field_from(from: Vector2, dir := Vector2.RIGHT) -> Vector2:
 func _open_way(s: GameState, code: String, home := "") -> Vector2:
 	var from := Units.position_of(repo, s, Units.row(repo, code, s))
 	for dir: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
-		var copy := GameState.from_dict(s.to_dict())
+		var copy := SuiteData.reloaded(s)
 		var to := _field_from(from, dir)
 		ArmyRoute.set_march(repo, copy, code, to)
 		for i in 400:
@@ -362,7 +362,7 @@ func test_a_foreign_town_is_the_field() -> void:
 	var codes := repo.burgs.keys()
 	codes.sort()
 	for t: String in codes:
-		if MapOwnership.owner_of(repo, s, repo.burgs[t].province_code) != _realm():
+		if s.land.realm_of(repo.burgs[t].province_code) != _realm():
 			foreign = t
 			break
 	var tp := MapCoords.metres_to_pack(repo, MapManors.town_point_m(repo, foreign))
@@ -484,7 +484,7 @@ func test_a_lost_town_loses_its_seat() -> void:
 ## A state with no roster reads the pack's split (ArmySystem.roster), and so
 ## its opening seats too (one way in).
 func test_a_state_with_no_roster_reads_the_packs_seats() -> void:
-	var s := GameState.new()
+	var s := SuiteData.blank(repo)
 	assert_true(s.army_roster.is_empty(), "premise: no roster")
 	var seats := ArmySplit.seats_of(repo)
 	var towns := seats.keys()
@@ -589,9 +589,9 @@ func test_no_land_unit_starts_on_foreign_ground() -> void:
 		if reg.is_naval:
 			continue
 		var p := Units.position_of(repo, state, reg)
-		var prov := MapManors.province_of(repo, MapEconomy.cell_at(repo, p), state)
+		var prov := state.land.province_of(MapEconomy.cell_at(repo, p))
 		checked += 1
-		assert_eq(MapOwnership.owner_of(repo, state, prov), reg.kingdom_code,
+		assert_eq(state.land.realm_of(prov), reg.kingdom_code,
 			"%s starts in %s" % [code, prov])
 	assert_gt(checked, 20)
 
@@ -602,7 +602,7 @@ func test_a_towns_garrison_is_every_regiment_that_says_so() -> void:
 	var s := SuiteData.campaign(repo, 42)
 	var realm := repo.resolve_realm("player_realm")
 	var towns := TownStores.realm_towns(repo, s)
-	var abroad: String = repo.burgs.keys().filter(func(code: String) -> bool: return TownLand.realm_of(repo, s, code) != realm)[0]
+	var abroad: String = repo.burgs.keys().filter(func(code: String) -> bool: return s.land.realm_of_town(code) != realm)[0]
 	__garrisons_agree(s, "as the reign opens")
 	var codes := s.regiments.keys()
 	codes.sort()
@@ -619,7 +619,7 @@ func test_a_towns_garrison_is_every_regiment_that_says_so() -> void:
 		if i % 9 == 0:
 			s.town_seat[town] = codes[i]
 	assert_gt(__garrisons_agree(s, "moved about"), 3, "several towns have a garrison")
-	s.province_owner[TownLand.province_of(repo, s, towns[0])] = repo.resolve_realm("raider_realm")
+	s.land.move_province(s.land.province_of_town(towns[0]), repo.resolve_realm("raider_realm"))
 	__garrisons_agree(s, "a province lost")
 
 

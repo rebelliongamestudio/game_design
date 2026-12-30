@@ -18,27 +18,21 @@ static func link_row(repo: DataRepository, link_id: String) -> LedgerLinkType:
 	return null
 
 
+## What is wrong with the tables, none when they are sound. The lenses and colours they name are the
+## screens' to check (LedgerLens.misnamed).
 static func validate(repo: DataRepository) -> Array[String]:
 	var errors: Array[String] = []
-	var lenses := {}
-	for l in repo.ledger_lenses:
-		lenses[l.lens] = true
 	var types: Dictionary[String, LedgerType] = {}
 	for r in repo.ledger_types:
 		types[r.type_id] = r
 		if not r.layer in LAYERS:
 			errors.append("%s: unknown layer %s" % [r.type_id, r.layer])
 		_check_status(errors, r.type_id, r.status, r.milestone)
-		_check_lenses(errors, r.type_id, r.lenses, lenses)
 		if r.instances != "" and not LedgerResolvers.has_instances(r.instances):
 			errors.append("%s: unknown instance list %s" % [r.type_id, r.instances])
 	var clusters := {}
 	for c in repo.ledger_clusters:
 		clusters[c.cluster] = true
-		if not repo.ledger_palette.has(c.colour):
-			errors.append("cluster %s: unknown colour %s" % [c.cluster, c.colour])
-		if not lenses.has(c.lens):
-			errors.append("cluster %s: unknown lens %s" % [c.cluster, c.lens])
 	var governed := {}
 	for flow in repo.ledger_governance:
 		governed[repo.ledger_governance[flow].ledger_type] = true
@@ -65,7 +59,6 @@ static func validate(repo: DataRepository) -> Array[String]:
 		if not r.look in ["flow", "tie", "kin", "structure"]:
 			errors.append("%s: unknown look %s" % [id, r.look])
 		_check_status(errors, id, r.status, r.milestone)
-		_check_lenses(errors, id, r.lenses, lenses)
 		if r.live() and not LedgerResolvers.has(r.resolver):
 			errors.append("%s: live without a reader" % id)
 		for end: String in [r.from_type, r.to_type]:
@@ -116,12 +109,6 @@ static func _check_status(errors: Array[String], id: String, status: String, mil
 		errors.append("%s: unknown status %s" % [id, status])
 	if status == "planned" and milestone == "":
 		errors.append("%s: planned without a milestone" % id)
-
-
-static func _check_lenses(errors: Array[String], id: String, shown_by: Array[String], lenses: Dictionary) -> void:
-	for l in shown_by:
-		if not lenses.has(l):
-			errors.append("%s: unknown lens %s" % [id, l])
 
 
 # --- the picture -----------------------------------------------------------
@@ -296,11 +283,11 @@ static func _province_code(repo: DataRepository, state: GameState, id: String) -
 	var rest := id.substr(id.get_slice(":", 0).length() + 1)
 	match LedgerType.id_of(id):
 		"manor":
-			return MapManors.province_of(repo, int(rest), state)
+			return state.land.province_of(int(rest))
 		"building":
-			return MapManors.province_of(repo, int(rest.get_slice(":", 0)), state)
+			return state.land.province_of(int(rest.get_slice(":", 0)))
 		"town":
-			return TownLand.province_of(repo, state, rest)
+			return state.land.province_of_town(rest)
 	return ""
 
 
@@ -523,7 +510,7 @@ static func _spy_needless(repo: DataRepository, state: GameState, node_id: Strin
 	var cells := MapEconomy.burg_cells(repo)
 	if not cells.has(own):
 		return false
-	return SpySystem.province_controlled(repo, state, MapManors.province_of(repo, int(cells[own]), state))
+	return SpySystem.province_controlled(repo, state, state.land.province_of(int(cells[own])))
 
 
 static func _per_councillor(repo: DataRepository, state: GameState, order: LedgerOrder) -> Array[LedgerOrder]:

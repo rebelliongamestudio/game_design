@@ -71,7 +71,7 @@ func __evening() -> void:
 
 
 func __places() -> Array:
-	return s.abandoned_camps.map(func(camp: AbandonedCamp) -> Vector2i: return camp.at())
+	return s.march.abandoned_camps.map(func(camp: AbandonedCamp) -> Vector2i: return camp.at())
 
 
 # --- Who leaves one --------------------------------------------------------------------
@@ -80,7 +80,7 @@ func test_a_march_leaves_the_camp_standing_and_the_men_go_at_once() -> void:
 	__encamp(code)
 	ArmyRoute.set_march_m(repo, s, code, field + Vector2i(30000, 0))
 	assert_eq(__places(), [field])
-	assert_eq(s.abandoned_camps[0].left_day, s.absolute_day())
+	assert_eq(s.march.abandoned_camps[0].left_day, s.absolute_day())
 	assert_eq(CampSystem.standing(s.regiments[code]), 0)
 	assert_true(CampSystem.can_march(s, code, s.absolute_day()))
 	assert_null(s.regiments[code].march.departure)
@@ -173,7 +173,7 @@ func test_who_does_not_move_in() -> void:
 	__evening()
 	assert_eq(__places(), [field], "on the march")
 	Regiment.edit_of(s, code).order = ArmySystem.ORDER_GARRISON
-	s.battles.append(Battle.from_dict({"id": 1, "att": ["foe"], "def": [code]}))
+	s.battles.append(Battle.from_dict({"id": 1, "att": {"units": ["foe"]}, "def": {"units": [code]}}))
 	__evening()
 	assert_eq(__places(), [field], "in a battle")
 	s.battles.clear()
@@ -192,7 +192,7 @@ func test_it_falls_sixty_days_after_it_was_left() -> void:
 	s.tick = 2
 	s.day = Calendar.DAYS_PER_TICK
 	AbandonedCamps.fall(repo, s)
-	assert_eq(s.absolute_day() - s.abandoned_camps[0].left_day, 59)
+	assert_eq(s.absolute_day() - s.march.abandoned_camps[0].left_day, 59)
 	assert_eq(__places(), [field])
 	s.tick = 3
 	s.day = 1
@@ -204,8 +204,8 @@ func test_a_camp_left_twice_on_one_spot_is_one_camp() -> void:
 	AbandonedCamps.leave(s, field)
 	s.day += 5
 	AbandonedCamps.leave(s, field)
-	assert_eq(s.abandoned_camps.size(), 1)
-	assert_eq(s.abandoned_camps[0].left_day, s.absolute_day())
+	assert_eq(s.march.abandoned_camps.size(), 1)
+	assert_eq(s.march.abandoned_camps[0].left_day, s.absolute_day())
 
 
 func test_the_crown_knows_of_those_on_its_land_and_in_its_sight() -> void:
@@ -214,7 +214,7 @@ func test_the_crown_knows_of_those_on_its_land_and_in_its_sight() -> void:
 	var abroad := Vector2i.ZERO
 	for town: String in repo.burgs:
 		var province := repo.province_of_burg(town)
-		if MapOwnership.owner_of(repo, s, province) != realm:
+		if s.land.realm_of(province) != realm:
 			abroad = MapCoords.pack_to_metres(repo, repo.burgs[town].at)
 			if not Sight.View.of(repo, s).sees(abroad):
 				break
@@ -227,7 +227,7 @@ func test_the_crown_knows_of_those_on_its_land_and_in_its_sight() -> void:
 func test_the_save_keeps_them_and_an_older_one_has_none() -> void:
 	AbandonedCamps.leave(s, field)
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(s.to_dict()))
-	var back := GameState.from_dict(saved)
-	assert_eq(StateRecord.save_list(back.abandoned_camps), StateRecord.save_list(s.abandoned_camps))
+	var back := SuiteData.load_save(repo, saved)
+	assert_eq(StateRecord.save_list(back.march.abandoned_camps), StateRecord.save_list(s.march.abandoned_camps))
 	saved.erase("abandoned_camps")
-	assert_eq(GameState.from_dict(saved).abandoned_camps.size(), 0)
+	assert_eq(GameState.from_dict(saved).march.abandoned_camps.size(), 0)

@@ -13,7 +13,7 @@ func test_the_lines_of_the_highest_landmark() -> void:
 	var tier := Elevation.tier_of(session.kernel.data, float(session.kernel.data.cells[id]["height"]))
 	assert_string_contains(lines[0], "%d m" % int(m["metres"]))
 	assert_string_contains(lines[0], tier.tier.capitalize())
-	var province := MapManors.province_of(session.kernel.data, id, session.kernel.state)
+	var province := session.kernel.state.land.province_of(id)
 	assert_string_contains(lines[1], session.kernel.data.provinces[province].label)
 	assert_string_contains(lines[2], "×%.1f" % (float(tier.supply_permille) / 1000.0))
 	var edge := Elevation.local_edge_m(session.kernel.data, id)

@@ -137,17 +137,12 @@ func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
 		var refusal: Variant = state.day_resolution.refusal()
 		if not refusal.is_empty():
 			return Day.stopped(refusal)
-	var custody := PrisonerSystem.migrate_legacy(data, state)
-	if not custody.is_ok():
-		return Day.stopped(custody.error)
-	custody = PrisonerSystem.settle_unguarded(data, state)
+	var custody := PrisonerSystem.settle_unguarded(data, state)
 	if not custody.is_ok():
 		return Day.stopped(custody.error)
 	last_month_report = null
 	if state.day_resolution == null:
-		var reorg := MilitaryReorganization.reconcile(data, state)
-		if not reorg.is_ok():
-			return Day.stopped(reorg.error)
+		ArmyGroups.let_go(data, state)
 		state.day_resolution = DayResolution.begin(state.day,
 			close_month or state.day >= Calendar.DAYS_PER_TICK, state.absolute_day(), int(data.bal("battle_substeps")))
 		state.day_resolution.journal.start = start
@@ -184,14 +179,12 @@ func __run_phases(state: GameState, parts: int) -> Day:
 	return __end_day(state, state.day_resolution.absolute_day, last_month_report)
 
 
-## The day is over: what it leaves to tell, and the regiments that must be divided.
+## The day is over: what it leaves to tell.
 func __end_day(state: GameState, ended: int, report: TickReport) -> Day:
-	battles_over = OutsideNews.battles_over(state)
+	outside = OutsideListener.of_the_day(state)
 	var over := state.day_resolution
 	state.day_resolution = null
-	var organization := MilitaryReorganization.reconcile(data, state)
-	if not organization.is_ok():
-		return Day.stopped(organization.error)
+	ArmyGroups.let_go(data, state)
 	var out := Day.new()
 	out.journal = over.journal
 	out.ended = ended
@@ -243,26 +236,24 @@ func _offer_parley(state: GameState, id: int) -> Progress:
 	return offer
 
 
-## The day's work on the manors' buildings and the towns' walls, and what the realm learns. Returns the
+## The day's work on the manors' buildings and the towns' walls, new and battered, and what the realm learns. Returns the
 ## buildings finished; a wall that stands and a thing mastered are told by letter.
 func __work_day(state: GameState) -> Array:
 	for thing in Learnings.settle_day(data, state):
 		MissiveLog.add(data, state, RealmLetters.mastered(data, state, thing))
 	for town in TownWalls.work_day(data, state):
 		MissiveLog.add(data, state, RealmLetters.wall_stands(state, town))
+	WallMending.work_day(data, state)
 	return ManorBuildings.advance_works(data, state)
 
 
 ## The day's lists as its journal has them.
 func __restore_day(journal: DayJournal) -> void:
 	day_arrivals = journal.arrivals.duplicate(true)
-	day_couriers = journal.couriers.duplicate(true)
+	day_couriers = CourierRide.copies_of(journal.couriers)
 	day_battles = BattleNews.copy_of(journal.battles)
 	day_siege = WarNews.copies_of(journal.sieges)
 	day_raid = WarNews.copies_of(journal.raids)
-	day_supply = journal.supply.duplicate(true)
-	day_conduct = journal.conduct.duplicate(true)
-	day_ai = HostNews.copy_of(journal.host_events)
 
 
 ## One phase; with `in_parts` the pieces of a long phase and of a tactical substep run one a call (RUNNING while more are left).
@@ -301,14 +292,13 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 		"AI_AND_SCOUT":
 			return __run_pieces([
 				func() -> void:
-					day_ai = EnemyAi.step_day(data, state)
+					EnemyAi.step_day(data, state)
 					__thinkers = EnemyAi.thinkers(data, state),
 				func() -> bool: return __think_next(state),
 				func() -> void: HouseLevies.defend_day(data, state),
 				func() -> void:
 					for m in EnemyAi.warnings(data, state):
-						MissiveLog.add(data, state, m)
-					__keep_host_events(state),
+						MissiveLog.add(data, state, m),
 			], in_parts)
 		"SIGHTING_AND_INTEL_REFRESH":
 			BorderWatch.day(data, state)
@@ -330,9 +320,6 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			var raids := RaidSystem.settle_day(data, state)
 			DayResolution.edit_of(state).journal.raids = raids
 			day_raid = WarNews.copies_of(raids)
-			day_ai.append_array(HostNews.among(day_siege))
-			day_ai.append_array(HostNews.among(day_raid))
-			__keep_host_events(state)
 			# a raiding host that has left the crown's land leaves its beat
 			WarBeats.settle_day(data, state)
 		"CAMPS_AND_SIGHTING":
@@ -346,22 +333,16 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 		"SUPPLY_AND_CONDUCT":
 			return __run_pieces([
 				func() -> void:
-					day_supply = SupplyLines.delivered_events(day_couriers)
 					__supply = SupplyToday.new()
-					day_supply.append_array(SupplyLines.day_step(data, state, __supply)),
+					SupplyLines.day_step(data, state, __supply),
 				func() -> void:
 					ArmyStores.eat_day(data, state, __supply)
-					day_ai.append_array(EnemyHostMarch.eat_day(data, state))
-					__keep_host_events(state),
+					EnemyHostMarch.eat_day(data, state),
 				func() -> void: ArmyStores.hunger_day(data, state, __supply),
 				func() -> void:
-					day_conduct = ArmyConduct.day_step(data, state, __supply)
+					ArmyConduct.day_step(data, state, __supply)
 					RecruitmentSystem.step_day(data, state),
-				func() -> void:
-					day_supply.append_array(SupplyLines.warn_day(data, state, __supply))
-					var today := DayResolution.edit_of(state)
-					today.journal.supply = day_supply.duplicate(true)
-					today.journal.conduct = day_conduct.duplicate(true),
+				func() -> void: SupplyLines.warn_day(data, state, __supply),
 			], in_parts)
 		"DAILY_ECONOMY":
 			return __run_pieces([
@@ -376,16 +357,8 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				func() -> void: __bring_defeat(state),
 			], in_parts)
 		"REPORTS":
-			day_ai.append_array(EnemyFood.from_spies(day_couriers) + EnemyFood.note_day(data, state))
-			var host_news := MissiveWriter.host_news(data, state, day_ai)
-			if host_news != null:
-				MissiveLog.add(data, state, host_news)
-			CapitalLetters.route(data, state, day_siege)
-			var sieges := SiegeSystem.news(day_siege).filter(func(e: SiegeNews) -> bool: return not CapitalLetters.tells(data, e))
-			BattleLetters.route(data, state, day_battles + LettersNews.battles_called_off(state), sieges, RaidSystem.news(day_raid))
-			SiegeLetters.route(data, state, day_siege)
-			TownLetters.route(data, state, day_siege)
-			ArmyLetters.file(data, state, day_supply + day_conduct)
+			EnemyFood.note_day(data, state)
+			host_news = LettersOfTheDay.write(data, state, day_battles, day_siege, day_raid).of_hosts
 			Inquiries.step_day(data, state)
 		"MONTH_END_IF_NEEDED":
 			if state.day_resolution.closes_month():
@@ -412,7 +385,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 ## The next host's decision of the day; whether another has still to decide. Each may search long roads.
 func __think_next(state: GameState) -> bool:
 	if not __thinkers.is_empty():
-		day_ai.append_array(EnemyAi.decide(data, state, __thinkers.pop_front()))
+		EnemyAi.decide(data, state, __thinkers.pop_front())
 	return not __thinkers.is_empty()
 
 
@@ -491,15 +464,13 @@ func __march_on(state: GameState, in_parts: bool) -> bool:
 func __open_substep(state: GameState) -> void:
 	var today := DayResolution.edit_of(state)
 	var index := today.substep_index
+	WarDrafts.strike_idle_halts(state, __march.came_to_stand)
 	var arrivals := ArmyMarch.untold_arrivals(data, state, __march.arrived)
 	__march = null
 	DayResolution.edit_of(state).journal.arrivals.append_array(arrivals)
 	ArmyGround.reconcile(data, state)
 	CampLaws.reconcile(data, state)
-	var host_arrivals := EnemyAi.arrival_substep(data, state, DayResolution.edit_of(state).march_entries)
-	if not host_arrivals.is_empty():
-		day_ai.append_array(host_arrivals)
-		__keep_host_events(state)
+	EnemyAi.arrival_substep(data, state, DayResolution.edit_of(state).march_entries)
 	if index == 0 or not state.day_resolution.march_entries.is_empty():   # nobody comes in sight while nobody marches
 		Sight.meet(data, state)
 	var contacts := BattleDay.prepare_day(data, state) if index == 0 \
@@ -537,7 +508,7 @@ func __fight_next(state: GameState) -> Progress:
 	var offer := _offer_battle_event(state, battle_id)
 	if offer.status == Progress.BLOCKED:
 		return offer
-	var result := BattleDay.step(data, state, battle_id)
+	var result := BattleSystem.step_battle(data, state, battle_id)
 	if not result.is_ok():
 		return result
 	today = DayResolution.edit_of(state)
@@ -545,10 +516,6 @@ func __fight_next(state: GameState) -> Progress:
 	today.processed_battle_ids.append(battle_id)
 	today.battle_index += 1
 	return Progress.new()
-
-
-func __keep_host_events(state: GameState) -> void:
-	DayResolution.edit_of(state).journal.host_events = HostNews.copy_of(day_ai)
 
 
 func __keep_battle_events(today: DayResolution, battle_events: Array[BattleNews]) -> void:
@@ -569,35 +536,27 @@ func __bring_defeat(state: GameState) -> void:
 var day_arrivals: Array = []
 
 ## The couriers' events of the last day (CourierArrivals.ride_day), for the news bar.
-var day_couriers: Array = []
-
-## The supply lines' events of the last day (SupplyLines.day_step), for the
-## marshal's dispatches.
-var day_supply: Array = []
-
-## The foraging and desertion events of the last day (ArmyConduct.day_step),
-## for the marshal's report.
-var day_conduct: Array = []
+var day_couriers: Array[CourierRide] = []
 
 ## The battles' events of the last day (BattleDay.settle_day), for the
 ## battle report.
 var day_battles: Array[BattleNews] = []
 
-## The battles that ended in the last day, for whoever is told outside the kernel (OutsideNews). Never saved.
-var battles_over: Array[BattleNews] = []
+## What the bus brought in the last day for whoever is told outside the kernel (DayEvents). Never saved.
+var outside := OutsideListener.Heard.new()
 
 ## The sieges' events of the last day (HostSieges.settle_day), the quiet
-## siege_day included; the battle letter carries SiegeSystem.news of them.
+## siege_day included; LettersOfTheDay says which letter tells of them.
 var day_siege: Array[WarNews] = []
 
 ## The raids' events of the last day (RaidSystem.settle_day: raid_spoils,
-## raid_begin, the quiet raid_day, host_mode); the battle letter carries
+## raid_begin, the quiet raid_day); the battle letter carries
 ## RaidSystem.news of them.
 var day_raid: Array[WarNews] = []
 
-## The hosts' events of the last day (EnemyAi.step_day then think_day:
-## host_advance, host_mode), for the host-news letter.
-var day_ai: Array[HostNews] = []
+## What the enemy's hosts did in the last day, as the letters heard it. Read by the tools that weigh a war
+## (tools/balance) and by tests; never saved.
+var host_news: Array[HostNews] = []
 
 ## The buildings the last advance() left idle that were working the month before,
 ## [{cell, building, missing}] in cell then code order, for
@@ -616,17 +575,23 @@ var steward_letter: Missive = null
 ## The month's hazard news (Hazards: the toll, then the endings), for the news bar.
 var month_hazard_news: Array = []
 
-func _newly_idle(state: GameState, was_idle: Dictionary) -> Array:
+func _newly_idle(state: GameState, was_idle: Dictionary[int, Array]) -> Array:
 	var out: Array = []
-	var keys: Array = state.idle_buildings.keys()
-	keys.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
-	for key: String in keys:
-		var codes: Array = (state.idle_buildings[key] as Array).duplicate()
+	for cell in __idle(state):
+		var codes := state.land.manor(cell).idle.duplicate()
 		codes.sort()
-		for code: String in codes:
-			if not code in (was_idle.get(key, []) as Array):
-				out.append({"cell": int(key), "building": code,
-					"missing": IndustrySystem.missing_of(data, state, int(key), code)})
+		for code in codes:
+			if not code in (was_idle.get(cell, []) as Array):
+				out.append({"cell": cell, "building": code,
+					"missing": IndustrySystem.missing_of(data, state, cell, code)})
+	return out
+
+
+## The buildings that stand idle, by cell.
+static func __idle(state: GameState) -> Dictionary[int, Array]:
+	var out: Dictionary[int, Array] = {}
+	for cell in state.land.cells_where(func(here: Manor) -> bool: return not here.idle.is_empty()):
+		out[cell] = state.land.manor(cell).idle.duplicate()
 	return out
 
 
@@ -714,11 +679,11 @@ func __month_wealth(state: GameState, share: int) -> void:
 func __month_goods(state: GameState, r: TickReport) -> void:
 	# Buildings eat: with this month's goods in, the lord's input buildings buy
 	# next month's inputs, or stand idle. The province key and
-	# the realm signature carry idle_buildings, so only a
+	# the realm signature carry the idle buildings, so only a
 	# province whose idle set moved goes stale — and the tick below stales them
 	# all anyway, to be recomputed by the day buckets, not in one lump at the
 	# month's turn.
-	var was_idle: Dictionary = state.idle_buildings.duplicate(true)
+	var was_idle := __idle(state)
 	for line in IndustrySystem.settle_month(data, state):
 		_apply(r, state, line.metric, line.delta, line.reason)
 	newly_idle = _newly_idle(state, was_idle)
@@ -792,7 +757,9 @@ func __month_camp_laws(state: GameState, r: TickReport, only := "") -> void:
 func __month_development(state: GameState, r: TickReport) -> void:
 	# The development axes' month: the
 	# laws' drift and the untended decay, one DEVELOPMENT outcome.
-	DevelopmentSystem.settle_month(data, state)
+	var moved := DevelopmentSystem.lines_of(DevelopmentSystem.settle_month(data, state), data.resolve_realm("player_realm"))
+	if not moved.is_empty():
+		state.orders.file_lines(DevelopmentSystem.OUTCOME, Msg.make("law.development_moved"), moved)
 	# Their tier effects pay AFTER the settlement, so a tier reached this month
 	# pays this month.
 	for line in DevelopmentSystem.month_lines(data, state,
@@ -809,7 +776,7 @@ func __month_supply(state: GameState) -> void:
 	# The hazards take their month's toll.
 	month_hazard_news = ArmySystem.settle_hazards(data, state)
 	# The enemy's realm brings the month's food to the camps of its hosts.
-	HostDepots.settle_month(data, state)
+	EnemyMuster.fill_depots(data, state)
 
 
 ## The tick moves; what follows belongs to the month that begins.
@@ -821,8 +788,7 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 	r.tick = state.tick
 	r.season = state.season()
 	r.year = state.year()
-	r.outcomes = state.recent_outcomes
-	state.recent_outcomes = []
+	r.outcomes = state.orders.take_outcomes()
 	_drift(state, r)
 	r.relationship_deltas = RelationshipGraph.drift(state, data)
 	r.claim_resolutions = ClaimLedger.resolve_due(data, state, state.tick)
@@ -837,6 +803,8 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 				if not "grudge" in c.flags:
 					c.flags.append("grudge")
 			r.promise_events.append(promise)
+	if CouncilDebates.is_unheard(state):
+		state.orders.rest(CouncilDebates.RULE, state.tick + data.actions[CouncilDebates.RULE].cooldown_ticks)
 	r.relationship_deltas.append_array(CouncilDebates.settle_month(data, state))
 	# After the month's opinions have moved, before the council's matter is chosen; the new
 	# tie first, since a faction holds together by its members' ties.

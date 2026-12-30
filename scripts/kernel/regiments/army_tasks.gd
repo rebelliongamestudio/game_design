@@ -14,7 +14,7 @@ extends RefCounted
 static func known_town(repo: DataRepository, state: GameState, burg: String) -> bool:
 	if not repo.burgs.has(burg):
 		return false
-	if state.revolt != null and TownLand.realm_of(repo, state, burg) == state.revolt.realm:
+	if state.revolt != null and state.land.realm_of_town(burg) == state.revolt.realm:
 		return true
 	var town := MapTargets.on_map(repo, MapTarget.burg(burg))
 	return Intel.known_level(repo, state, town) != "basic" \
@@ -203,7 +203,7 @@ static func courier_fees(repo: DataRepository, state: GameState, codes: Array) -
 
 ## The task that request `rid` gave, changed or recalled; null for none.
 static func task_by_request(state: GameState, rid: String) -> ArmyTask:
-	for task in state.army_tasks:
+	for task in state.army.army_tasks:
 		if task.requests.has(rid):
 			return task
 	return null
@@ -214,7 +214,7 @@ static func __revision(state: GameState) -> ArmyTask.Revision:
 	var next := ArmyTask.Revision.new()
 	next.issued_day = state.absolute_day()
 	next.sequence = 1
-	for task in state.army_tasks:
+	for task in state.army.army_tasks:
 		for before in task.revisions:
 			next.sequence = maxi(next.sequence, before.sequence + 1)
 	return next
@@ -246,16 +246,15 @@ static func issue(repo: DataRepository, state: GameState, task: Dictionary, requ
 	next.encounter_policy = shown.encounter_policy
 	var why := "army.task.changed_awaits"
 	if id == "":
-		state.army_task_next_id += 1
-		id = "AT%d" % state.army_task_next_id
-		state.army_tasks.append(ArmyTask.new(id, codes))
+		id = state.army.new_task_id()
+		state.army.add_task(ArmyTask.new(id, codes))
 		why = "army.task.new_awaits"
 	return __give(state, id, next, Msg.make(why, {"kind": TaskKind.name_of(repo, next.kind)}),
 		codes, request_id)
 
 
 static func __give(state: GameState, id: String, next: ArmyTask.Revision, why: Variant, codes: Array, request_id: String) -> Issued:
-	var task := ArmyTask.edit_of(state, id)
+	var task := state.army.task_to_write(id)
 	task.revise(next, why, state.absolute_day())
 	if request_id != "":
 		task.requests[request_id] = ArmyTask.Request.new()
@@ -285,7 +284,7 @@ static func receive(repo: DataRepository, state: GameState, id: String, revision
 	var task := ArmyTask.find(state, id)
 	if task == null or not task.units.has(unit) or task.numbered(revision) == null:
 		return Receipt.new(Receipt.INVALID, Msg.make("order.refused.task_no_task"))
-	task = ArmyTask.edit_of(state, id)
+	task = state.army.task_to_write(id)
 	var member := task.units[unit]
 	var today := state.absolute_day()
 	if revision <= member.received_revision or member.released:
@@ -326,7 +325,7 @@ static func acting(state: GameState, id: String, unit: String) -> ArmyTask.Revis
 
 ## Whether a revision of any task, a recall included, reached `unit` on `day` or later.
 static func reached_since(state: GameState, unit: String, day: int) -> bool:
-	return state.army_tasks.any(func(task: ArmyTask) -> bool:
+	return state.army.army_tasks.any(func(task: ArmyTask) -> bool:
 		var member: ArmyTask.Member = task.units.get(unit)
 		return member != null and member.received_revision > 0 and member.received_day >= day)
 
@@ -336,11 +335,11 @@ static func reached_since(state: GameState, unit: String, day: int) -> bool:
 ## no revision still riding to it, and stops travelling. The task goes on for
 ## its other units.
 static func release(state: GameState, unit: String, reason: Variant) -> void:
-	for given in state.army_tasks:
+	for given in state.army.army_tasks:
 		var held: ArmyTask.Member = given.units.get(unit)
 		if held == null or held.status == ArmyTask.Member.CANCELLED:
 			continue
-		var task := ArmyTask.edit_of(state, given.id)
+		var task := state.army.task_to_write(given.id)
 		task.units[unit].status = ArmyTask.Member.CANCELLED
 		task.units[unit].released = true
 		task.note(state.absolute_day(), task.newest(), ArmyTask.Member.CANCELLED, unit, reason)
@@ -350,7 +349,7 @@ static func release(state: GameState, unit: String, reason: Variant) -> void:
 static func lapse(state: GameState, id: String, revision: int, unit: String, reason: Variant) -> void:
 	var task := ArmyTask.find(state, id)
 	if task != null and task.units.has(unit) and revision > task.units[unit].received_revision:
-		ArmyTask.edit_of(state, id).note(state.absolute_day(), revision, "lapsed", unit, reason)
+		state.army.task_to_write(id).note(state.absolute_day(), revision, "lapsed", unit, reason)
 
 
 ## Latest received task owns the unit, including a received recall; a task
@@ -359,7 +358,7 @@ static func lapse(state: GameState, id: String, revision: int, unit: String, rea
 static func current(state: GameState, code: String) -> ArmyTask:
 	var owner: ArmyTask = null
 	var newest: Array[int] = []
-	for task in state.army_tasks:
+	for task in state.army.army_tasks:
 		var member: ArmyTask.Member = task.units.get(code)
 		if member == null or member.received_revision <= 0 or member.released:
 			continue
@@ -389,7 +388,7 @@ static func besieging(state: GameState, code: String) -> String:
 ## no siege's record holds before the first has camped.
 static func besiegers(state: GameState) -> Dictionary[String, String]:
 	var out: Dictionary[String, String] = {}
-	if state.army_tasks.is_empty():
+	if state.army.army_tasks.is_empty():
 		return out
 	for code: String in state.regiments:
 		var town := besieging(state, code)
@@ -417,7 +416,7 @@ static func stop_travel(state: GameState, code: String) -> bool:
 ## Freeze at contact, before a same-day battle can end or replace its route.
 static func pause_battles(state: GameState) -> Array:
 	var stopped: Array = []
-	if state.army_tasks.is_empty() or state.battles.is_empty():
+	if state.army.army_tasks.is_empty() or state.battles.is_empty():
 		return stopped
 	var codes: Array = state.regiments.keys()
 	codes.sort()
@@ -433,7 +432,7 @@ static func pause_battles(state: GameState) -> Array:
 			continue
 		if stop_travel(state, code):
 			stopped.append(code)
-		task = ArmyTask.edit_of(state, task.id)
+		task = state.army.task_to_write(task.id)
 		member = task.units[code]
 		member.travel_day = state.absolute_day()
 		member.travel_revision = member.received_revision
@@ -461,7 +460,7 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 		if given == null or not given.kind in ["search", "siege"]:
 			stop_travel(state, code)
 			continue
-		task = ArmyTask.edit_of(state, task.id)
+		task = state.army.task_to_write(task.id)
 		var member := task.units[code]
 		member.travel_day = state.absolute_day()
 		if member.travel_revision != member.received_revision:

@@ -220,7 +220,7 @@ func test_only_another_side_moves_a_stack_and_only_a_little() -> void:
 	var symbols := _symbols()
 	var at := Vector2(300, 300)
 	var stacks := Map3DUnitStacks.group([_point("a", at), _point("foe", at, "elsewhere"), _symbols().ghost_of("ghost:x", at)],
-		{}, symbols.cell(repo), symbols.cell(repo))
+		{}, symbols.cell(), symbols.cell())
 	var markers := symbols.layout(repo, stacks)
 	assert_eq(markers.map(func(m: Map3DSymbolMarker) -> String: return m.frame), ["own", "hostile", "ghost"])
 	assert_eq((markers[0]["symbol_rect"] as Rect2).get_center(), at, "the crown's own never moves")
@@ -428,7 +428,7 @@ func test_camera_jitter_and_json_reload_preserve_the_campaign_and_its_battles() 
 		assert_eq(view._mode.symbols, sample[1])
 		assert_eq(SaveLoad.state_hash(st), before)
 		assert_eq(StateRecord.save_list(st.battles), battles)
-	var reloaded := GameState.from_dict(JSON.parse_string(JSON.stringify(st.to_dict())))
+	var reloaded := SuiteData.reloaded(st)
 	view._ctx.game.state_fn = func() -> GameState: return reloaded
 	view.look_at_pack(target, 2000)
 	assert_eq(SaveLoad.state_hash(reloaded), before)
@@ -449,7 +449,7 @@ func test_a_pan_places_no_figure_and_their_boxes_follow() -> void:
 	var at := MapCoords.pack_to_metres(repo, target)
 	Regiment.edit_of(st, code).x_m = at.x
 	Regiment.edit_of(st, code).y_m = at.y
-	st.battles = [Battle.from_dict({"place_x_m": at.x, "place_y_m": at.y, "town": "", "att": [], "def": [code], "deployment_axis_deg": 0,
+	st.battles = [Battle.from_dict({"place_x_m": at.x, "place_y_m": at.y, "town": "", "att": {"units": []}, "def": {"units": [code]}, "deployment_axis_deg": 0,
 		"cells": {code: {"line": BattleCells.FRONT, "file": 0}}, "cells_version": 1})]
 	units.refresh()
 	var piece := units.built_piece(code)

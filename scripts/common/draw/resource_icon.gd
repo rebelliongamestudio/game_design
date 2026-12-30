@@ -71,17 +71,24 @@ static func tooltip_of(resource_key: String) -> String:
 	var row := _row(resource_key)
 	if row == null:
 		return ""
-	var repo := UiPalette.data()
-	return "%s — %s" % [Words.text(NameAnswers.of_the_tables(repo), row.named()), Words.text(NameAnswers.of_the_tables(repo), row.explained())]
+	# the row's lines name nobody, so nobody is asked for a name
+	return "%s — %s" % [Words.text(null, row.named()), Words.text(null, row.explained())]
 
 ## The key's art (ResourceIconSet), or null when it has none.
 static func texture_of(resource_key: String) -> Texture2D:
 	return ResourceIconSet.texture_of(resource_key)
 
-## The key's row of data/screens/ui/resource_icons.csv, or null (always null in the editor).
+## The key's row of data/screens/ui/resource_icons.csv, or null (always null in the editor, which reads no data).
 static func _row(resource_key: String) -> ResourceName:
-	var repo := UiPalette.data()
-	return repo.resource_icons.get(resource_key) if repo != null else null
+	return null if Engine.is_editor_hint() else LookTables.all().resource_icons.get(resource_key)
+
+## The key a good is shown under: that of the first of its tags with a row (tag_<name>), else "".
+static func of_good(repo: DataRepository, good: String) -> String:
+	if repo.goods.has(good):
+		for tag in repo.goods[good].tags:
+			if LookTables.all().resource_icons.has("tag_" + tag):
+				return "tag_" + tag
+	return ""
 
 ## The glyph name this key draws (data), or the key itself.
 func glyph() -> String:

@@ -173,16 +173,6 @@ func test_stance_order_lands_after_day_end_and_applies_next_day() -> void:
 	assert_eq(ev[0].drawn.def_power, d_next, "the day after he lands, the new stance fights")
 
 
-func test_an_old_save_regiment_is_steady() -> void:
-	var s := SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
-	var code := _mine()
-	Regiment.edit_of(s, code).unset("stance")
-	assert_eq(BattleSystem.stance_of(s, code), "steady", "read as steady")
-	var back := GameState.from_dict(s.to_dict())
-	ArmySystem.ensure(repo, back)
-	assert_eq(back.regiments[code].stance, "steady", "and seeded steady")
-
-
 func test_stance_orders_are_not_manual_map_menu_choices() -> void:
 	assert_eq(repo.army_orders.size(), 1)
 	assert_eq(repo.army_orders[0].action_code, "ARMY_MARCH")

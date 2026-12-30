@@ -65,8 +65,8 @@ func _men(code: String, n: int, nobles := 0, arm := "infantry") -> void:
 
 ## Stand `code` in the first manor cell of `province`.
 func _place(code: String, province: String) -> void:
-	var cells: Array = MapManors.manors_of_province(data, province, s)
-	var m := MapCoords.pack_to_metres(data, MapTerrain.cell_center(data, data.cells[int(cells[0])]))
+	var cells: Array = s.land.manors_of(province)
+	var m := MapCoords.pack_to_metres(data, MapCoords.cell_center(data, data.cells[int(cells[0])]))
 	Regiment.edit_of(s, code).x_m = m.x
 	Regiment.edit_of(s, code).y_m = m.y
 	assert_eq(Units.province_now(data, s, Units.row(data, code, s)), province)
@@ -113,7 +113,7 @@ func test_a_house_that_lost_its_land_pays_its_men_while_its_purse_holds() -> voi
 	_place(harrow_reg, crown_home)
 	for province: String in data.provinces:
 		if MapManors.province_house(data, s, province) == "Harrow":
-			s.province_owner[province] = data.resolve_realm("raider_realm")
+			s.land.move_province(province, data.resolve_realm("raider_realm"))
 	assert_false("Harrow" in HouseContract.houses(data, s))
 	HouseBook.edit_of(s, "Harrow").purse = 200
 	assert_eq(_month().houses["Harrow"], 125)
@@ -185,7 +185,7 @@ func test_the_month_is_settled_once_and_survives_a_save() -> void:
 			assert_false(Msg.is_blank(line.reason))
 	assert_true(found, "the wage debit is a reasoned WorldLedger line")
 	var before := SaveLoad.state_hash(s)
-	s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	s = SuiteData.reloaded(s)
 	var again := ArmyPay.settle_month(data, s)
 	assert_true(again.is_ok())
 	assert_eq([again.crown, again.houses.size()], [0, 0], "nobody is paid twice")
@@ -210,7 +210,7 @@ func test_a_crown_fleet_at_sea_costs_the_field_rate() -> void:
 	for i: Variant in data.cells:
 		var cell: Dictionary = data.cells[i]
 		if MapTerrain.is_sea(cell):
-			var m := MapCoords.pack_to_metres(data, MapTerrain.cell_center(data, cell))
+			var m := MapCoords.pack_to_metres(data, MapCoords.cell_center(data, cell))
 			Regiment.edit_of(s, fleet).x_m = m.x
 			Regiment.edit_of(s, fleet).y_m = m.y
 			break
@@ -251,7 +251,7 @@ func test_house_days_are_charged_to_the_house_that_kept_the_regiment() -> void:
 	s.day = Calendar.DAYS_PER_TICK
 	_days(Calendar.DAYS_PER_TICK - 1)
 	var raised := Units.province_of(data, harrow_reg, s)
-	for cell: int in MapManors.manors_of_province(data, raised, s):
+	for cell: int in s.land.manors_of(raised):
 		MapManors.set_owner(data, s, cell, MapManors.crown(s), "a test conquest")
 	TickEngine.new(data).advance(s)
 	assert_eq(HouseMen.house_of(data, s, harrow_reg), MapManors.crown(s), "the regiment passed at the month's end")
@@ -362,7 +362,7 @@ func test_a_regiment_in_a_battle_leaves_when_the_battle_ends() -> void:
 	Regiment.edit_of(s, harrow_reg).house_service.owed = 300
 	Regiment.edit_of(s, harrow_reg).house_service.owed_months = 2
 	s.metrics["treasury"] = 0.0
-	s.battles.append(Battle.from_dict({"id": 900, "att": [harrow_reg], "def": []}))
+	s.battles.append(Battle.from_dict({"id": 900, "att": {"units": [harrow_reg]}, "def": {"units": []}}))
 	_days(30)
 	ArmyPay.settle_month(data, s)
 	ArmyPay.settle_arrears(data, s)

@@ -36,9 +36,6 @@ static func unit_action(repo: DataRepository, state: GameState, battle: Battle, 
 	var pending := battle.pending_round
 	if pending != null and pending.unit_actions.has(code):
 		return pending.unit_actions[code].clone() as UnitAction
-	if pending != null and pending.unit_actions.is_empty():
-		return UnitAction.make(BattleOrders.kind(battle, Battle.side_of(battle, code)),
-			Msg.make("battle.reason.legacy_round"))
 	var action := BattleTaskSystem.combat_action(repo, state, battle, code)
 	if action.kind == "attack" and (ArmySystem.fit_count(repo, state, code) <= 0 or not can_attack(repo, state, code)):
 		action.stand(Msg.make("battle.reason.task_holds"))
@@ -87,7 +84,7 @@ static func side_power(repo: DataRepository, state: GameState, codes: Array, sta
 		var active_attack := attacking
 		if battle != null:
 			var action := unit_action(repo, state, battle, String(raw))
-			if action.task_id != "" or action.kind == "retreat" or action.close_defence or action.living_hold:
+			if action.task_id != "" or action.kind == "retreat" or action.close_defence:
 				active_attack = action.kind == "attack"
 		var result := unit_strength(repo, state, String(raw), stance_fn, active_attack, enemy_codes)
 		if result.has("error"):
@@ -100,7 +97,7 @@ static func unit_strength(repo: DataRepository, state: GameState, code: String, 
 		attacking: bool, enemy_codes: Array = []) -> Dictionary:
 	var battle := Battle.of(state, code)
 	var action: UnitAction = null if battle == null else unit_action(repo, state, battle, code)
-	if action != null and (action.task_id != "" or action.kind == "retreat" or action.close_defence or action.living_hold):
+	if action != null and (action.task_id != "" or action.kind == "retreat" or action.close_defence):
 		attacking = action.kind == "attack"
 	var factors: Array[Dictionary] = []
 	var enemy_m := 0

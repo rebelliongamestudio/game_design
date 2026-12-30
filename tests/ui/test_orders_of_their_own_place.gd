@@ -94,8 +94,8 @@ func __place_of(req: ActionRequest) -> String:
 func test_whatever_a_minister_may_propose_has_another_place() -> void:
 	session.fixture(func(s: GameState) -> void:
 		FactionSystem.found(__data(), s, PARTY, "petition", 75, ["char_lady_corina", "char_lord_edgar"])
-		s.factions[PARTY].told = "petition"
-		s.factions[PARTY].heard["petition"] = 13)
+		Faction.edit_of(s, PARTY).told = "petition"
+		Faction.edit_of(s, PARTY).heard["petition"] = 13)
 	var data := __data()
 	var generator := SuggestionGenerator.new(data, ActionSystem.new(data))
 	var metrics := {}
@@ -221,7 +221,7 @@ func test_a_granary_that_no_manor_can_take_says_why() -> void:
 	add_child_autofree(panel)
 	var player := __data().resolve_realm("player_realm")
 	for code: String in __data().provinces:
-		if code != __home() and MapOwnership.owner_of(__data(), __state(), code) == player:
+		if code != __home() and __state().land.realm_of(code) == player:
 			panel.show_province(code)
 			assert_true(__granary(panel).disabled)
 			assert_string_contains(__granary(panel).tooltip_text, "No manor of yours in %s can take a" % __data().provinces[code].label)
@@ -251,7 +251,7 @@ func test_a_road_is_built_from_the_card_of_its_province() -> void:
 func test_no_works_are_offered_abroad() -> void:
 	var player := __data().resolve_realm("player_realm")
 	for code: String in __data().provinces:
-		if MapOwnership.owner_of(__data(), __state(), code) != player:
+		if __state().land.realm_of(code) != player:
 			assert_false(MapCards.province_card(__data(), __state(), code).actions.any(func(o: OrderOffer) -> bool:
 				return o.request.action_code == RealmOrders.WORKS), code)
 			return

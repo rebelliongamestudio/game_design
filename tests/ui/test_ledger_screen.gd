@@ -56,7 +56,7 @@ func test_a_double_clicked_province_opens_frames_and_closes() -> void:
 	await wait_process_frames(1)
 	var manors := screen.picture().stars.filter(func(n: LedgerPicture.Star) -> bool:
 		return n.type == "manor")
-	assert_eq(manors.size(), MapManors.manors_of_province(session.kernel.data, home, session.kernel.state).size(), "its manors stand")
+	assert_eq(manors.size(), session.kernel.state.land.manors_of(home).size(), "its manors stand")
 	assert_true(screen.opened().has(home))
 	var detail := screen.card()
 	assert_true(detail.has_content(), "the province's card")
@@ -237,9 +237,9 @@ func test_a_strand_opens_its_links_card() -> void:
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(session.kernel.data, String(c)):
-			session.fixture(func(st: GameState) -> void: st.supply_lines[c] = SupplyLines.new_record(
-				TownStores.realm_towns(session.kernel.data, session.kernel.state)[0], 1000, 1))
-			session.fixture(func(s: GameState) -> void: SupplyLine.edit_of(s, c).state = SupplyLines.FLOWING)
+			session.fixture(func(st: GameState) -> void: st.march.set_line(c, SupplyLines.new_record(
+				TownStores.realm_towns(session.kernel.data, session.kernel.state)[0], 1000, 1)))
+			session.fixture(func(s: GameState) -> void: s.march.line_to_write(c).state = SupplyLines.FLOWING)
 			break
 	var screen := await _open(r)
 	var link: LedgerLink = screen.picture().links.filter(func(l: LedgerLink) -> bool:
@@ -346,7 +346,7 @@ func test_a_thing_not_yet_built_is_nowhere() -> void:
 		assert_eq(stood, [], "no star (%s)" % locale)
 		assert_true(screen.picture().links.all(func(l: LedgerLink) -> bool:
 			return Ledger.link_row(data, l.type).live()), "no thread (%s)" % locale)
-		for lens in data.ledger_lenses:
+		for lens in LookTables.all().ledger_lenses:
 			screen.set_lens(lens.lens)
 			screen.view().names.update_hud()
 			for e: Dictionary in screen.view()._hud._entries:

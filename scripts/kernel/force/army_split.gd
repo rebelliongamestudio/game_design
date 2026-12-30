@@ -29,22 +29,6 @@ class Muster:
 		return out
 
 
-## Where a saved unit's equipment came from.
-class Sources:
-	extends Answer
-
-	## Its `source_parts`.
-	var parts := []
-	## Whether they were worked out here, the save having none.
-	var reconstructed := false
-
-
-	static func unknown(why: Dictionary) -> Sources:
-		var sources := Sources.new()
-		sources.error = why
-		return sources
-
-
 ## The pack's split, made once a repository; never edited — split() copies.
 static func _of(repo: DataRepository) -> Muster:
 	var kept := repo.derived_cache.bucket(&"army_split")
@@ -285,7 +269,7 @@ static func pooled_arm(repo: DataRepository) -> String:
 static func _held(repo: DataRepository, town: String, k: String) -> String:
 	if town == "":
 		return ""
-	return town if MapOwnership.owner_of(repo, null, repo.burgs[town].province_code) == k else ""
+	return town if LandMap.of(repo).begins.realm_of(repo.burgs[town].province_code) == k else ""
 
 
 ## Put `unit` on the first free slot round `centre` — round `town` ("" in the
@@ -464,73 +448,3 @@ static func roman(n: int) -> String:
 			out += String(syms[i])
 			n -= int(vals[i])
 	return out
-
-
-## Reconstruct and validate saved equipment provenance without rebuilding its army.
-## `parts` are dictionaries shaped as a Unit.Part's save.
-static func saved_sources(repo: DataRepository, unit: Unit) -> Sources:
-	var parts: Array = unit.source_parts.map(func(p: Unit.Part) -> Dictionary: return p.to_dict())
-	var reconstructed := not unit.holds("source_parts") or (parts.is_empty() and not unit.holds("organization_arm"))
-	var code := unit.regiment_code
-	var realm := unit.kingdom_code
-	if unit.holds("organization_arm") and not repo.arms.has(unit.organization_arm):
-		return Sources.unknown(Msg.diag("army_split.invalid_saved_organization_arm", {"detail": code}))
-	if code.is_empty() or not repo.kingdoms.has(realm):
-		return Sources.unknown(Msg.diag("army_split.saved_equipment_needs_known_realm"))
-	for arm in repo.arms:
-		if not GameState.is_whole_count(unit.men(arm)):
-			return Sources.unknown(Msg.diag("army_split.invalid_saved_equipment_crew", {"detail": code}))
-	if reconstructed:
-		var originals := repo.opening_regiments
-		if pooled_arm(repo) == "artillery" and unit.artillery > 0:
-			var sources: Array = []
-			var weights: Array = []
-			var keys := originals.keys()
-			keys.sort()
-			var authored_train := code == "%s_%s" % [realm, repo.arm_rules["artillery"].split.code_word]
-			for key: String in keys:
-				if not authored_train:
-					continue
-				var source := Unit.of(originals[key])
-				if source.kingdom_code == realm and source.artillery > 0:
-					sources.append(source)
-					weights.append(source.artillery)
-			if sources.is_empty():
-				if not repo.provinces.has(unit.province_code):
-					return Sources.unknown(Msg.diag("army_split.saved_royal_train_no_documented"))
-				var estimated := _source_part(repo, unit, "artillery", unit.artillery)
-				estimated["origin_basis"] = "estimated_saved_garrison"
-				estimated["origin_reason"] = Msg.diag("army_split.origin_estimated_from_garrison", {"province": unit.province_code})
-				parts.append(estimated)
-			var counts := MilitaryRoster.apportion(weights, unit.artillery)
-			for i: int in sources.size():
-				if int(counts[i]) > 0:
-					parts.append(_source_part(repo, sources[i], "artillery", int(counts[i])))
-		else:
-			var parent := unit.parent_code
-			var opening: OpeningRegiment = originals.get(parent if parent != "" else code)
-			if opening == null or opening.kingdom_code != realm:
-				return Sources.unknown(Msg.diag("army_split.saved_unit_no_documented_parent", {"detail": code}))
-			var source := Unit.of(opening)
-			for arm in repo.arms:
-				var count := unit.men(arm)
-				if count > 0:
-					if source.men(arm) <= 0:
-						return Sources.unknown(Msg.diag("army_split.saved_parent_did_not_supply", {"detail": code}))
-					parts.append(_source_part(repo, source, arm, count))
-	var totals: Dictionary = {}
-	for part: Dictionary in parts:
-		var arm := String(part.get("arm", ""))
-		if not repo.arms.has(arm) or not repo.provinces.has(String(part.get("province_code", ""))) \
-				or String(part.get("regiment_code", "")).is_empty() \
-				or not GameState.is_whole_count(part.get("equipment_count", -1)) or int(part.get("equipment_count", 0)) <= 0 \
-				or not GameState.is_whole_count(part.get("crew_per_element", -1)) or int(part.get("crew_per_element", 0)) != repo.arms[arm].crew:
-			return Sources.unknown(Msg.diag("army_split.invalid_saved_equipment_provenance", {"detail": code}))
-		totals[arm] = int(totals.get(arm, 0)) + int(part["equipment_count"])
-	for arm in repo.arms:
-		if int(totals.get(arm, 0)) != unit.men(arm):
-			return Sources.unknown(Msg.diag("army_split.saved_equipment_origin_counts_disagree", {"detail": code}))
-	var sources := Sources.new()
-	sources.parts = parts
-	sources.reconstructed = reconstructed
-	return sources

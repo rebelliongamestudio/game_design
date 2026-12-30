@@ -12,5 +12,5 @@ var fade := 1.0  ## how much of it shows, 0..1
 
 
 ## The box it is lettered in with `font`.
-func box(repo: DataRepository, font: Font) -> Rect2:
-	return MapLettering.box_centred(repo, font, text, pos, px, cut)
+func box(font: Font) -> Rect2:
+	return MapLettering.box_centred(font, text, pos, px, cut)

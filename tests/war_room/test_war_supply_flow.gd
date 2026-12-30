@@ -23,8 +23,8 @@ func _land_codes() -> Array:
 
 func _supply_all(st: String) -> void:
 	for c: String in _land_codes():
-		state.supply_lines[c] = SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1)
-		SupplyLine.edit_of(state, c).state = st
+		state.march.set_line(c, SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
+		state.march.line_to_write(c).state = st
 
 
 func _everywhere() -> Rect2:
@@ -59,7 +59,7 @@ func test_a_cut_line_ends_where_it_is_cut() -> void:
 	var whole := SupplyRoad.route_px(repo, state, unit)
 	@warning_ignore("integer_division")
 	var at := MapCoords.pack_to_metres(repo, whole[whole.size() / 2])
-	var line := SupplyLine.edit_of(state, unit)
+	var line := state.march.line_to_write(unit)
 	line.cut_x_m = at.x
 	line.cut_y_m = at.y
 	var mine := WarSupplyFlow.cut_routes(__supply(), _everywhere()).filter(func(r: Dictionary) -> bool: return r["code"] == unit)

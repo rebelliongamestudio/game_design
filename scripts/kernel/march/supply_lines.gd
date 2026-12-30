@@ -5,7 +5,7 @@ extends RefCounted
 ## rides to the town, RIDING while its first wagons are on the road, then
 ## FLOWING — or CUT on a day a hostile regiment stands by its road (no
 ## rerouting), or FRONT on a day its town lies AHEAD of the column.
-## GameState.supply_lines; whole numbers; regiment code order.
+## MarchData.supply_lines; whole numbers; regiment code order.
 
 const ORDERED := "ordered"
 const RIDING := "riding"
@@ -19,7 +19,7 @@ const RATES := [800, 1000, 1200]
 
 ## The line of `code` to read, or null when it has none.
 static func line(state: GameState, code: String) -> SupplyLine:
-	return state.supply_lines.get(code) if state != null else null
+	return state.march.supply_lines.get(code) if state != null else null
 
 
 ## Whether `code`'s line stands to bring it its whole ration, as far as the crown knows: open, at a
@@ -217,20 +217,10 @@ static func slip_words(repo: DataRepository, state: GameState, code: String) -> 
 		"text": words("front_slip", {"town": town_of(state, code)})}
 
 
-## What a day's courier events made of the supply points they brought
-## (CourierArrivals.deliver's `supply`): wagons that set out, and orders that
-## came to nothing. For the day's supply dispatch.
-static func delivered_events(courier_events: Array) -> Array:
-	var out: Array = []
-	for e: Dictionary in courier_events:
-		out.append_array(e.get("supply", []))
-	return out
-
-
 ## A front / front_cleared / set_out event in words (`key`: front_news,
 ## front_cleared_news, set_out_news).
-static func event_words(repo: DataRepository, state: GameState, e: Dictionary, key: String) -> Dictionary:
-	return words(key, {"regiment": String(e["regiment"]), "town": String(e.get("town", "")), "days": int(e.get("days", 0))})
+static func event_words(news: RegimentNews.Supply, key: String) -> Dictionary:
+	return words(key, {"regiment": news.regiment, "town": news.town, "days": (news as RegimentNews.Lasts).days if news is RegimentNews.Lasts else 0})
 
 
 ## The towns in the order the march's confirm lists them: the allowed ones
@@ -429,14 +419,14 @@ static func new_record(town: String, rate: int, order_id: int) -> SupplyLine:
 const MONTH_KEYS := ["m_drawn", "m_arrived", "m_claimed", "m_skim", "m_fee", "m_buy"]
 
 
-## A line leaves state.supply_lines (cleared, cancelled, purged): its month's
+## A line is dropped (cleared, cancelled, purged): its month's
 ## counters are folded into the regiment's month (Regiment.Month), so the
 ## marshal's report still tells of its cartage and its skim is still banked.
 static func retire(state: GameState, code: String) -> void:
 	var ln := line(state, code)
 	if ln != null and state.regiments.has(code):
 		__fold_month(Regiment.edit_of(state, code).provisions.month, ln)
-	state.supply_lines.erase(code)
+	state.march.drop_line(code)
 
 
 ## The month figures (MONTH_KEYS and m_bought, house -> units) of `rec`, a line or a month,
@@ -467,13 +457,13 @@ static func _renewed(old: SupplyLine, pending: SupplyLine.Point) -> SupplyLine:
 ## running keeps running and holds the new point as `pending`.
 static func order_set(state: GameState, code: String, town: String, rate: int, order_id: int) -> void:
 	if line(state, code) == null:
-		state.supply_lines[code] = new_record(town, rate, order_id)
+		state.march.set_line(code, new_record(town, rate, order_id))
 	else:
 		var point := SupplyLine.Point.new()
 		point.town = town
 		point.rate = rate
 		point.order_id = order_id
-		SupplyLine.edit_of(state, code).pending = point
+		state.march.line_to_write(code).pending = point
 
 
 ## A supply order delivered (CourierArrivals.deliver: `order`, one of the
@@ -503,31 +493,35 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier, order: C
 			var p: SupplyLine.Point = ln.pending if ln != null else null
 			if p != null and p.order_id == id and p.town == ln.town and ln.state in [FLOWING, CUT]:
 				# a new rate from the same town: the wagons already roll
-				ln = SupplyLine.edit_of(state, code)
+				ln = state.march.line_to_write(code)
 				ln.rate = p.rate
 				ln.order_id = id
 				ln.pending = null
 				return done
 			if p != null and p.order_id == id and not TownStores.is_realm_town(repo, state, p.town):
-				SupplyLine.edit_of(state, code).pending = null
+				state.march.line_to_write(code).pending = null
 				done.type = Delivery.LAPSED
 				done.said = Msg.make("courier.said.supply_town_lost", {"town": p.town, "town_from": ln.town})
 				if (order as CourierOrder.Supply).to_town != "":
-					done.supply = {"type": "order_void", "regiment": code, "town": p.town, "from": ln.town}
+					var news: RegimentNews.Void = RegimentNews.of_supply(RegimentNews.ORDER_VOID, code, p.town)
+					news.from = ln.town
+					done.supply = news
 				return done
 			if p != null and p.order_id == id:
 				ln = _renewed(ln, p)
-				state.supply_lines[code] = ln
+				state.march.set_line(code, ln)
 			elif ln == null or ln.order_id != id:
 				done.type = Delivery.STALE
 				return done
 			else:
-				ln = SupplyLine.edit_of(state, code)
+				ln = state.march.line_to_write(code)
 			ln.state = RIDING
 			var km := road_km(repo, road_px(repo, state, code, ln.town))
 			var days := wagon_days(repo, km)
 			ln.ready_day = state.absolute_day() + days
-			done.supply = {"type": "set_out", "regiment": code, "town": ln.town, "days": days}
+			var news: RegimentNews.Lasts = RegimentNews.of_supply(RegimentNews.SET_OUT, code, ln.town)
+			news.days = days
+			done.supply = news
 		"SUPPLY_POINT_CLEAR":
 			var ln := line(state, code)
 			if ln == null or ln.order_id > id:
@@ -536,7 +530,7 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier, order: C
 			var held := ln.pending
 			if held != null and held.order_id > id:
 				# a newer SET is still riding: the wagons stop, the new point waits
-				state.supply_lines[code] = _renewed(ln, held)
+				state.march.set_line(code, _renewed(ln, held))
 			else:
 				retire(state, code)
 	return done
@@ -569,7 +563,7 @@ static func draw_from_town(repo: DataRepository, state: GameState, town: String,
 		if paid > 0:
 			Purses.move(state, "treasury", -float(paid), Msg.make("world.month.stock_bought"))
 			HouseContract.pay_in(repo, state, MapManors.controller_of(repo, state,
-				TownLand.province_of(repo, state, town)), paid)
+				state.land.province_of_town(town)), paid)
 	return {"got": got + bought, "house": bought, "house_gold": paid}
 
 
@@ -632,39 +626,39 @@ static func fed_from_words(repo: DataRepository, from: String) -> Variant:
 ## regiment does; in another house's town or the crown's (its march home cut
 ## short: HouseLevies.step_day) that stock is not its house's, and it draws as
 ## every regiment does there too.
-static func _refill_in_town(repo: DataRepository, state: GameState, code: String, reg: Unit, today: SupplyToday) -> Dictionary:
+static func _refill_in_town(repo: DataRepository, state: GameState, code: String, reg: Unit, today: SupplyToday) -> RegimentNews.Dry:
 	var entry: Regiment = state.regiments[code]
 	var held := home_town(repo, state, code)
 	if held == "":
 		_wet(state, code)
-		return {}
+		return null
 	var use := ArmyStores.use_today(repo, state, reg, today)
 	@warning_ignore("integer_division")  # whole units, rounded UP so the days in hand read the load (not one short)
 	var target := (use * ArmyStores.carry_of(repo, entry) + Calendar.DAYS_PER_TICK - 1) / Calendar.DAYS_PER_TICK \
 		+ ArmyStores.day_bite(use, state.day)
 	var room := _room(repo, entry.supplies, use, state.day, target)
 	if room <= 0:
-		return {}
+		return null
 	entry = Regiment.edit_of(state, code)
 	var family := HouseMen.house_of(repo, state, code)
 	var serving := entry.house_service.service != null
 	if not serving and family != MapManors.crown(state) \
-			and MapManors.controller_of(repo, state, TownLand.province_of(repo, state, held)) == family:
+			and MapManors.controller_of(repo, state, state.land.province_of_town(held)) == family:
 		var own := TownStores.take(state, held, "house", room)
 		entry.supplies += own
 		room -= own
 		if room <= 0:
 			_wet(state, code)
-			return {}
+			return null
 	var d := draw_from_town(repo, state, held, room, entry.provisions)
 	entry.supplies += int(d["got"])
 	count_buy(repo, state, entry.provisions.month, held, d)
 	var rest := room - int(d["got"])
 	if rest <= 0:
 		_wet(state, code)
-		return {}
+		return null
 	if SiegeGround.besieged(repo, state, held):
-		return {}   # the besiegers let nothing in: the garrison eats what it carries
+		return null   # the besiegers let nothing in: the garrison eats what it carries
 	var dep := TownStores.depot(repo, state)
 	var got := 0
 	if dep != held:
@@ -678,13 +672,16 @@ static func _refill_in_town(repo: DataRepository, state: GameState, code: String
 			if got + realm >= rest:
 				break
 	if got + realm <= 0:
-		return {}
+		return null
 	entry.supplies += got + realm
 	entry.provisions.supply_fed = "" if realm > 0 else dep
 	if entry.provisions.supply_dry == held:
-		return {}
+		return null
 	entry.provisions.supply_dry = held
-	return {"type": "town_dry", "regiment": code, "town": held, "depot": dep, "realm": realm > 0}
+	var news: RegimentNews.Dry = RegimentNews.of_supply(RegimentNews.TOWN_DRY, code, held)
+	news.depot = dep
+	news.realm = realm > 0
+	return news
 
 
 ## Its own town feeds it again (or it has left town): the dry marks go.
@@ -703,7 +700,7 @@ static func count_buy(repo: DataRepository, state: GameState, rec: StateRecord, 
 	rec.set("m_buy", int(rec.get("m_buy")) + int(d["house_gold"]))
 	if int(d["house"]) <= 0:
 		return
-	var house := MapManors.controller_of(repo, state, TownLand.province_of(repo, state, town))
+	var house := MapManors.controller_of(repo, state, state.land.province_of_town(town))
 	add_houses(rec.get("m_bought"), {house: int(d["house"])})
 
 
@@ -784,14 +781,14 @@ static func _still_ordered(state: GameState, code: String, ln: SupplyLine, ridin
 	var p := ln.pending
 	if p != null and riding.has(p.order_id):
 		var rec := _renewed(ln, p)
-		state.supply_lines[code] = rec
+		state.march.set_line(code, rec)
 		return rec
 	var newest := 0
 	for c in state.couriers:
 		if c.target == code and c.id > newest and __points_to(c) == ln.town:
 			newest = c.id
 	if newest > 0:
-		ln = SupplyLine.edit_of(state, code)
+		ln = state.march.line_to_write(code)
 		ln.order_id = newest
 		return ln
 	return null
@@ -800,14 +797,14 @@ static func _still_ordered(state: GameState, code: String, ln: SupplyLine, ridin
 ## The town of the line `ln` is no longer the realm's: the line ends. A point ordered for another town, whose
 ## courier still rides, does not end with it: it becomes the order waited on, unless that town is gone as well.
 ## Returns the day's events, a `cancelled` for each town that can no longer feed the regiment.
-static func __town_gone(repo: DataRepository, state: GameState, code: String, ln: SupplyLine, riding: Dictionary) -> Array:
-	var events: Array = [{"type": "cancelled", "regiment": code, "town": ln.town}]
+static func __town_gone(repo: DataRepository, state: GameState, code: String, ln: SupplyLine, riding: Dictionary) -> Array[RegimentNews]:
+	var events: Array[RegimentNews] = [RegimentNews.of_supply(RegimentNews.CANCELLED, code, ln.town)]
 	var p := ln.pending
 	if p != null and p.town != ln.town and riding.has(p.order_id):
 		if TownStores.is_realm_town(repo, state, p.town):
-			state.supply_lines[code] = _renewed(ln, p)
+			state.march.set_line(code, _renewed(ln, p))
 			return events
-		events.append({"type": "cancelled", "regiment": code, "town": p.town})
+		events.append(RegimentNews.of_supply(RegimentNews.CANCELLED, code, p.town))
 	retire(state, code)
 	return events
 
@@ -831,14 +828,14 @@ static func __points_to(c: Courier) -> String:
 ## is FRONT: it draws and pays nothing that day, said once as `front`, and
 ## once as `front_cleared` when it flows again; a CUT road wins over it (its
 ## foe and place are the news), and a cut that clears on a line still ahead
-## turns FRONT, never `restored`. `today` takes what the rest of the day reads of it. Returns the day's events {type, regiment,
-## town, by?, at?, depot?, realm?} for the dispatches; the low / empty /
+## turns FRONT, never `restored`. `today` takes what the rest of the day reads of it. Returns the day's news
+## for the dispatches; the low / empty /
 ## town_low warnings are warn_day's, once the host has eaten.
-static func day_step(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> Array:
+static func day_step(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> Array[RegimentNews]:
 	today.day = state.absolute_day()
 	today.men_moved()   # a day of its own begins
 	TownStores.reconcile(repo, state)
-	var events: Array = []
+	var events: Array[RegimentNews] = []
 	var codes: Array = state.regiments.keys()
 	codes.sort()
 	for c in codes:
@@ -851,16 +848,16 @@ static func day_step(repo: DataRepository, state: GameState, today := SupplyToda
 		var got := state.regiments[code].supplies - held
 		if got > 0 and got >= ArmyStores.day_bite(ArmyStores.use_today(repo, state, reg, today), state.day):
 			today.fed[code] = true
-		if not dry.is_empty():
+		if dry != null:
 			events.append(dry)
-	events.append_array(TownsOnTheWay.day_step(repo, state, today))
+	TownsOnTheWay.day_step(repo, state, today)
 	var riding := _riding_orders(state)
-	var lines: Array = state.supply_lines.keys()
+	var lines: Array = state.march.supply_lines.keys()
 	lines.sort()
 	var foes: Foes = null
 	for c in lines:
 		var code := String(c)
-		var ln: SupplyLine = state.supply_lines[code]
+		var ln: SupplyLine = state.march.supply_lines[code]
 		var reg := Units.row(repo, code, state)
 		if reg == null or not state.regiments.has(code):
 			retire(state, code)
@@ -870,27 +867,27 @@ static func day_step(repo: DataRepository, state: GameState, today := SupplyToda
 			ln = _still_ordered(state, code, ln, riding)
 			if ln == null:   # its courier was lost: the town never heard of it
 				retire(state, code)
-				events.append({"type": "order_lost", "regiment": code, "town": town})
+				events.append(RegimentNews.of_supply(RegimentNews.ORDER_LOST, code, town))
 				continue
 		if not TownStores.is_realm_town(repo, state, ln.town):
 			events.append_array(__town_gone(repo, state, code, ln, riding))
 			continue
 		town = ln.town
 		if ln.pending != null and not riding.has(ln.pending.order_id):
-			ln = SupplyLine.edit_of(state, code)
+			ln = state.march.line_to_write(code)
 			ln.pending = null
 		if ln.state == ORDERED:
 			continue
 		if ln.state == RIDING and state.absolute_day() < ln.ready_day:
 			continue
 		# from here the day writes the line: its state, its cut, its wagons
-		ln = SupplyLine.edit_of(state, code)
+		ln = state.march.line_to_write(code)
 		if ln.state == RIDING:
 			ln.state = FLOWING
 			# its first wagons arrive at a column that has passed behind the
 			# town: only the break is said (below), never an opening
 			if not front_of(repo, state, code, town, false):
-				events.append({"type": "opened", "regiment": code, "town": town})
+				events.append(RegimentNews.of_supply(RegimentNews.OPENED, code, town))
 		var route := road_px(repo, state, code, town)
 		var cut := siege_cut(repo, state, code, route)
 		if cut.is_empty():
@@ -903,25 +900,27 @@ static func day_step(repo: DataRepository, state: GameState, today := SupplyToda
 				ln.cut_x_m = at.x
 				ln.cut_y_m = at.y
 				ln.cut_by = String(cut["by"])
-				var ev := {"type": "cut", "regiment": code, "town": town, "by": String(cut["by"]), "at": cut["at"]}
-				if cut.has("host"):
-					ev["host"] = String(cut["host"])
-				events.append(ev)
+				var news: RegimentNews.Cut = RegimentNews.of_supply(RegimentNews.CUT, code, town)
+				news.by = String(cut["by"])
+				news.place_x_m = at.x
+				news.place_y_m = at.y
+				news.host = String(cut.get("host", ""))
+				events.append(news)
 			ln.state = CUT
 			continue
 		if front_of(repo, state, code, town, ln.state == FRONT):
 			if ln.state != FRONT:
 				ln.state = FRONT
 				ln.clear_cut()
-				events.append({"type": "front", "regiment": code, "town": town})
+				events.append(RegimentNews.of_supply(RegimentNews.FRONT, code, town))
 			continue   # broken: no stores, no cartage, as a cut line
 		if ln.state == FRONT:
 			ln.state = FLOWING
-			events.append({"type": "front_cleared", "regiment": code, "town": town})
+			events.append(RegimentNews.of_supply(RegimentNews.FRONT_CLEARED, code, town))
 		if ln.state == CUT:
 			ln.state = FLOWING
 			ln.clear_cut()
-			events.append({"type": "restored", "regiment": code, "town": town})
+			events.append(RegimentNews.of_supply(RegimentNews.RESTORED, code, town))
 		# the road's length and its robbers (the marks and the hazards) read
 		# once a line a day
 		var km := road_km(repo, route)
@@ -930,6 +929,7 @@ static func day_step(repo: DataRepository, state: GameState, today := SupplyToda
 		if _deliver_line(repo, state, code, reg, ln, km, loss, today):
 			today.fed[code] = true
 	TownStores.sync_metrics(repo, state, Msg.make("world.month.army_supply"))
+	MarshalNews.tell(repo, state, events)
 	return events
 
 
@@ -940,8 +940,8 @@ static func day_step(repo: DataRepository, state: GameState, today := SupplyToda
 ## and none the next, is told of once. TickEngine runs it after the host has eaten the day.
 ## `today` holds what `day_step` found on the roads: nobody has moved since, and a road is dear
 ## to work out. The road of a line it does not name is worked out here.
-static func warn_day(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> Array:
-	var out: Array = []
+static func warn_day(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> Array[RegimentNews]:
+	var out: Array[RegimentNews] = []
 	var low := int(repo.bal("army_supply_low_days"))
 	var margin := int(repo.bal("supply_recovered_days"))
 	var codes: Array = state.regiments.keys()
@@ -962,13 +962,13 @@ static func warn_day(repo: DataRepository, state: GameState, today := SupplyToda
 			Regiment.edit_of(state, code).provisions.supply_warn = ""
 		elif now != "" and now != warned and warned != "empty":
 			Regiment.edit_of(state, code).provisions.supply_warn = now
-			out.append({"type": now, "regiment": code, "town": town_of(state, code)})
+			out.append(RegimentNews.of_supply(now, code, town_of(state, code)))
 	var warn_days := int(repo.bal("supply_warn_town_days"))
 	var draw: Dictionary = {}
-	var keys: Array = state.supply_lines.keys()
+	var keys: Array = state.march.supply_lines.keys()
 	keys.sort()
 	for code: String in keys:
-		var ln: SupplyLine = state.supply_lines[code]
+		var ln: SupplyLine = state.march.supply_lines[code]
 		if ln.state != FLOWING:
 			continue
 		var loss := today.losses[code] if today.losses.has(code) else SupplyRoad.of(repo, state, code).loss_permille
@@ -978,15 +978,18 @@ static func warn_day(repo: DataRepository, state: GameState, today := SupplyToda
 	for t: String in towns:
 		var holds := TownStores.days_of_stock(state, t, int(draw[t]))
 		for code: String in keys:
-			var ln: SupplyLine = state.supply_lines[code]
+			var ln: SupplyLine = state.march.supply_lines[code]
 			if ln.town != t:
 				continue
 			var short := holds < warn_days
 			if short and ln.warned != "town_low":
-				out.append({"type": "town_low", "regiment": code, "town": t, "days": holds})
+				var news: RegimentNews.Lasts = RegimentNews.of_supply(RegimentNews.TOWN_LOW, code, t)
+				news.days = holds
+				out.append(news)
 			var now := "town_low" if short else ("" if holds >= warn_days + margin else ln.warned)
 			if now != ln.warned:
-				SupplyLine.edit_of(state, code).warned = now
+				state.march.line_to_write(code).warned = now
+	MarshalNews.tell(repo, state, out)
 	return out
 
 
@@ -1029,7 +1032,7 @@ static func settle_month(repo: DataRepository, state: GameState) -> Array:
 			"buy": sum.m_buy, "bought": sum.m_bought,
 			"skimmed": skimmed, "governor": gov})
 		if ln != null:
-			ln = SupplyLine.edit_of(state, code)
+			ln = state.march.line_to_write(code)
 			for k: String in MONTH_KEYS:
 				ln.set(k, 0)
 			ln.m_bought = {}

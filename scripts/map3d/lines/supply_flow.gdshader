@@ -14,6 +14,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_draw_never, shadows_disabled, fog_disabled;
 
+#include "res://scripts/map3d/base/map_time.gdshaderinc"
 // the gold core
 uniform vec4 colour : source_color = vec4(0.74, 0.58, 0.27, 1.0);
 // the umber edge round the core
@@ -60,7 +61,7 @@ void fragment() {
 	// screen px here (`g`, foreshortening included), so a V keeps its shape.
 	float m_ref = max(CAMERA_POSITION_WORLD.y, 1.0) * px_per_dist;
 	float period = max(dash_px + gap_px, 1.0);
-	float a_m = mod(UV.x - TIME * flow_px_s * m_ref, period * m_ref) - 0.5 * period * m_ref;
+	float a_m = mod(UV.x - MAP_TIME * flow_px_s * m_ref, period * m_ref) - 0.5 * period * m_ref;
 	float g = max(length(vec2(dFdx(UV.x), dFdy(UV.x))), 0.0001);
 	float t = across * v_half_px;
 	float reach = mark_share * v_half_px;

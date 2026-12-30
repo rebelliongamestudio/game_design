@@ -154,13 +154,13 @@ func test_state_of_reads_without_writing() -> void:
 	assert_false(s.regiments.has(code), "a read never seeds")
 	assert_null(Units.record_or_start(repo, s, _other_code()))
 	ArmySystem.ensure(repo, s)
-	assert_true(s.regiments.has(code), "ensure fills an old save in")
+	assert_true(s.regiments.has(code), "ensure fills it in")
 
 func test_the_state_survives_a_save() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var code := String(_mine()[0]["regiment_code"])
 	assert_true(Personnel.move(repo, s, code, "fit", "wounded", 12).is_ok())
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(ArmySystem.wounded_count(repo, back, code), 12)
 	assert_eq(back.regiments[code].morale, 70)
 

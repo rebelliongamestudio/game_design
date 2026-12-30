@@ -71,8 +71,7 @@ static func __field(repo: DataRepository, state: GameState, battle: Battle, real
 
 ## A unit's place in its battle's sequence, for the view and any text: "forming" (walking to its
 ## line), "standoff" (formed, out of the rounds: its stand-off days, or clear but no round has
-## taken it yet) or "fight" (a round fought with it in). A fought battle whose journal holds no
-## round (an older save) counts every clear unit as fighting.
+## taken it yet) or "fight" (a round fought with it in).
 static func unit_phase(repo: DataRepository, state: GameState, battle: Battle, code: String) -> String:
 	if battle == null:
 		return "forming"
@@ -80,15 +79,12 @@ static func unit_phase(repo: DataRepository, state: GameState, battle: Battle, c
 		return "standoff" if battle.ground.formed_day.has(code) else "forming"
 	if battle.rounds <= 0:
 		return "standoff"
-	var journaled := false
 	for news in battle.book.report_events:
 		if not news is BattleNews.Round: continue
-		journaled = true
 		if code in news.units_of("att") or code in news.units_of("def"): return "fight"
-	return "standoff" if journaled else "fight"
+	return "standoff"
 
-## Frozen battle totals and subsequent received transactions have separate histories. A report an
-## older save filed without the ending's words is given them here.
+## Frozen battle totals and subsequent received transactions have separate histories.
 static func detailed_reports(state: GameState, realm: String) -> Array[BattleView.Result]:
 	var reports: Dictionary[int, BattleView.Result] = {}
 	var batch_battles := {}
@@ -101,9 +97,6 @@ static func detailed_reports(state: GameState, realm: String) -> Array[BattleVie
 				result.told = detail.clone() as KingReport.Told
 				result.received_day = report.received_day
 				result.stakes = BattleStakes.of_record(BattleRecord.find(state, detail.battle_id))
-				var words: Variant = BattleReport.end_words(result.told.outcome.why)
-				if words != null:
-					result.told.outcome.reason = words
 				reports[detail.battle_id] = result
 			for captive in detail.prisoners:
 				batch_battles[captive.id] = detail.battle_id
@@ -137,7 +130,7 @@ static func detailed_reports(state: GameState, realm: String) -> Array[BattleVie
 ## The proposals of `realm` that were carried out, and it knows it.
 static func __known_settlements(state: GameState, realm: String) -> Array[PrisonerProposal]:
 	var out: Array[PrisonerProposal] = []
-	for proposal in state.prisoner_proposals:
+	for proposal in state.army.prisoner_proposals:
 		if realm in proposal.frozen.required_parties and PrisonerCommunications.projection(state, proposal.request.id).result != null:
 			out.append(proposal)
 	return out
@@ -157,8 +150,7 @@ static func duel_view(repo: DataRepository, state: GameState, battle: Battle) ->
 	view.crown = man_view(repo, state, duel.crown)
 	view.enemy = man_view(repo, state, duel.enemy)
 	view.fate = duel.fate
-	for row: Dictionary in duel.effects:
-		view.effects.append(BattleView.Moved.of(row))
+	view.effects = BattleRite.Moved.copies_of(duel.effects)
 	view.rite_waits = battle.talk.rites.pending != null
 	return view
 
@@ -397,8 +389,8 @@ static func order_options(repo: DataRepository, state: GameState, battle: Battle
 		option.id = kind
 		option.label = rule.named()
 		option.regiment = code
-		option.reserved_gold = BattleOrders.preview(repo, state, ActionValidators.battle_warrant(req, state)).reserved_gold
-		if option.reserved_gold == 0 and kind != "surrender":
+		option.reserved_gold = BattleOrders.preview(repo, state, BattleWarrantOrder.warrant_of(state, params)).reserved_gold
+		if option.reserved_gold == 0 and not CrownOrders.of(repo, state, req).is_free():
 			option.filing_gold = int(OrderCost.gold_of(repo, "BATTLE_ORDER"))
 		if kind == "inspire":
 			option.cooldown_days = maxi(0, battle.side(side).inspire_cooldown - state.absolute_day())
@@ -474,7 +466,9 @@ static func task_quote(repo: DataRepository, state: GameState, code: String, tas
 	if action == "BATTLE_TASK":
 		params.merge({"task": task, "target_unit": target, "formation": formation})
 	quote.request = ActionRequest.make(action, params)
-	quote.reason = ActionSystem.new(repo).validate(ActionRequest.make(action, params), state, false)
+	var order := CrownOrders.of(repo, state, quote.request) as UnitTaskOrder
+	order.is_target_seen = false
+	quote.reason = ActionSystem.new(repo).validate(quote.request, state, order)
 	quote.filing_gold = int(OrderCost.gold_of(repo, action))
 	quote.local = true
 	return quote
@@ -510,6 +504,8 @@ static func map_snapshot(repo: DataRepository, state: GameState, realm: String) 
 	var out := BattleMapView.new()
 	if state == null or realm != repo.resolve_realm("player_realm"): return out
 	out.sieges.assign(__rings(repo, state, realm))
+	for town in WallMending.breached(state):
+		out.breached[town] = repo.burgs[town].at
 	if state.battles.is_empty(): return out
 	var seen := Sight.seen_foes(repo, state)
 	for battle: Battle in state.battles:
@@ -582,6 +578,10 @@ static func __rings(repo: DataRepository, state: GameState, realm: String) -> Ar
 		ring.ways = rec.entries.size()
 		ring.closed = rec.closed_ways()
 		ring.engines = rec.engines_built
+		ring.breached = rec.breach
+		if TownWalls.is_fortified(repo, state, rec.town):
+			ring.ladders = SiegeTactics.ladders_percent(repo, state, rec)
+			ring.scaled = not rec.breach and SiegeStorm.is_under_way(repo, state, id)
 		var seen := Sight.seen_foes(repo, state)
 		ring.besiegers.assign(SiegeGround.stationed(repo, state, id).filter(func(code: String) -> bool:
 			return not Units.is_foe(state, code) or DevMode.on or code in seen))
@@ -713,10 +713,10 @@ static func prisoner_view(repo: DataRepository, state: GameState, realm: String)
 		out.current_count += row.count
 		out.historical_captured += row.historical_count
 		if row.count > 0: out.batches.append(row)
-	for proposal in state.prisoner_proposals:
+	for proposal in state.army.prisoner_proposals:
 		if realm in proposal.frozen.required_parties:
 			out.proposals.append(__proposal_view(repo, state, proposal, proposal.request.id))
-	var next := state.prisoner_proposals.size() + 1
+	var next := state.army.prisoner_proposals.size() + 1
 	while PrisonerProposal.find(state, "prisoner-ui:%d" % next) != null: next += 1
 	out.next_proposal_id = "prisoner-ui:%d" % next
 	for code: String in repo.kingdoms:

@@ -466,7 +466,7 @@ func test_a_link_is_underlined_in_both_inks() -> void:
 func test_a_foreign_house_is_no_link() -> void:
 	var p := await _panel()
 	var raiders := session.kernel.data.resolve_realm("raider_realm")
-	p.show_province(String(MapOwnership.provinces_of(session.kernel.data, _state(), raiders)[0]))
+	p.show_province(String(_state().land.provinces_of(raiders)[0]))
 	await wait_process_frames(1)
 	assert_true(p.has_content())
 	assert_eq(p.fields().find_children("HouseLink_*", "Button", true, false), [], "a foreign house has no page")
@@ -494,7 +494,7 @@ func test_the_crowns_house_is_no_link_and_has_no_page() -> void:
 func test_any_other_card_forgets_the_house() -> void:
 	var p := await _panel()
 	var data := session.kernel.data
-	var spy := MapObjects.spy_send_action(data, _state(), MapTerrain.cell_center(data, data.cells[_harrow_manor()]))
+	var spy := MapObjects.spy_send_action(data, _state(), MapCoords.cell_center(data, data.cells[_harrow_manor()]))
 	var sent: OrderOutcome = session.run(&"try_execute", [spy.request])
 	assert_true(sent.ok, "a courier rides")
 	var regiment := String(Units.regiments_of(data, _realm(), _state())[0]["regiment_code"])
@@ -581,14 +581,14 @@ func test_a_house_in_a_faction_says_so_and_can_be_bought_away() -> void:
 	session.fixture(func(s: GameState) -> void:
 		s.metrics["treasury"] = 20000.0
 		FactionSystem.found(data, s, "half_brother", "petition", 75, ["char_lord_edgar"])
-		s.factions["half_brother"].members["char_lord_edgar"].commitment = 40)
+		Faction.edit_of(s, "half_brother").members["char_lord_edgar"].commitment = 40)
 	p.show_house(HOUSE)
 	await wait_process_frames(1)
 	assert_null(_order(p, "FACTION_SPLIT"), "nothing to deal about before the petition is heard")
 	assert_false(_all_words(p).to_lower().contains("the duke's party"))
 	session.fixture(func(s: GameState) -> void:
-		s.factions["half_brother"].told = "petition"
-		s.factions["half_brother"].heard["petition"] = s.tick)
+		Faction.edit_of(s, "half_brother").told = "petition"
+		Faction.edit_of(s, "half_brother").heard["petition"] = s.tick)
 	p.show_house(HOUSE)
 	await wait_process_frames(1)
 	assert_eq(_value(p, "party"), "The Duke's party: Lord Edgar Harrow")

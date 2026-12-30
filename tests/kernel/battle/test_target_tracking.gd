@@ -21,8 +21,8 @@ func _fixture(task := "pursue") -> Dictionary:
 	var codes: Array = state.regiments.keys()
 	codes.sort()
 	var a := String(codes[0])
-	var battle := Battle.from_dict({"id": 9444, "att": [a], "def": [enemy], "rounds": 0, "town": "",
-		"place_x_m": 0, "place_y_m": 0, "actions": {"att": {"kind": "hold"}, "def": {"kind": "retreat"}}})
+	var battle := Battle.from_dict({"id": 9444, "att": {"units": [a], "order": {"kind": "hold"}}, "def": {"units": [enemy], "order": {"kind": "retreat"}}, "rounds": 0, "town": "",
+		"place_x_m": 0, "place_y_m": 0})
 	state.battles.assign([battle])
 	var e := Regiment.edit_of(state, a)
 	e.x_m = BASE.x
@@ -158,8 +158,8 @@ func test_the_gait_runs_a_followed_pursuit_but_never_a_flank() -> void:
 
 func test_a_unit_in_a_battle_is_not_tracked() -> void:
 	var f := _fixture()
-	f.state.battles.assign([Battle.from_dict({"id": 9445, "att": [f.a], "def": [], "rounds": 0, "town": "",
-		"place_x_m": 0, "place_y_m": 0, "actions": {}})])
+	f.state.battles.assign([Battle.from_dict({"id": 9445, "att": {"units": [f.a]}, "def": {"units": []}, "rounds": 0, "town": "",
+		"place_x_m": 0, "place_y_m": 0})])
 	BattleTaskSystem.track_day(f.repo, f.state)
 	assert_null(_track(f))
 
@@ -182,6 +182,6 @@ func test_a_reaim_of_a_packing_march_keeps_its_packing() -> void:
 func test_the_snapshot_survives_the_save() -> void:
 	var f := _fixture()
 	BattleTaskSystem.track_day(f.repo, f.state)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var back := SuiteData.reloaded(f.state)
 	var t := BattleTaskSystem.current(back, f.a).track
 	assert_eq([int(t.x_m), int(t.y_m), t.phase], [BASE.x + 5000, BASE.y, "follow"])

@@ -18,6 +18,7 @@ static func new_campaign(data: DataRepository, seed_value: int) -> GameState:
 		return null
 	var s := GameState.new()
 	s.map_id = data.map_id
+	s.land.lay(LandMap.of(data))
 	s.rng = Rng.new(seed_value)
 	s.metrics = GameState.default_metrics(data)
 	s.characters = CharacterFactory.build_roster(data)
@@ -58,9 +59,8 @@ static func new_campaign(data: DataRepository, seed_value: int) -> GameState:
 	for beat in data.chapter_events:
 		if beat.start_tick >= 0:
 			EventState.edit_of(s).schedule(beat.event_id, beat.start_tick)
-	s.relationships = RelationshipGraph.init_from_data(data)
-	s.knowledge = KnowledgeBase.init_from_data(data, s)
-	s.source_trust = SourceTrust.init_from_relationships(data, s)
+	s.people.begin(RelationshipGraph.init_from_data(data), KnowledgeBase.init_from_data(data, s))
+	SourceTrust.init_from_relationships(data, s)
 	# The pack's zones are the reign's opening hazards.
 	Hazards.seed_pack(data, s, 0)
 	# The reign opens with its provinces' wealth already settled.

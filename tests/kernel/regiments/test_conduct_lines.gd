@@ -26,7 +26,7 @@ func before_each() -> void:
 			break
 	state.day = 1
 	state.forage_stripped.clear()
-	state.grievance.clear()
+	state.army.grievance.clear()
 	H.set_food(repo, foreign, 100)
 	H.set_food(repo, home, 100)
 
@@ -42,10 +42,10 @@ func _name(x: Variant) -> String:
 
 
 func _supply_rows() -> Dictionary:
-	for s: Dictionary in WarFolio.sections(repo, state, code):
-		if String(s["key"]) == "supply":
+	for s in WarFolio.sections(repo, state, code):
+		if s.key == "supply":
 			var out := {}
-			for row: Dictionary in s["rows"]:
+			for row: Dictionary in s.rows:
 				out[_name(row["label"])] = row["text"]
 			return out
 	return {}
@@ -59,9 +59,9 @@ func _brief_rows() -> Dictionary:
 
 
 func _point_in(province: String) -> Vector2:
-	var cells: Array = MapManors.manors_of_province(repo, province, state)
+	var cells: Array = state.land.manors_of(province)
 	assert_false(cells.is_empty())
-	return MapTerrain.cell_center(repo, repo.cells[int(cells[0])])
+	return MapCoords.cell_center(repo, repo.cells[int(cells[0])])
 
 
 func _slip(province: String, unit: String) -> Array:
@@ -158,9 +158,9 @@ func test_under_arms_excludes_the_deserted() -> void:
 	var want := WarRoom.group(heads - 30)
 	assert_eq(_brief_rows()["war.folio.label.under_arms"], want)
 	var comp := {}
-	for s: Dictionary in WarFolio.sections(repo, state, code):
-		if String(s["key"]) == "composition":
-			for row: Dictionary in s["rows"]:
+	for s in WarFolio.sections(repo, state, code):
+		if s.key == "composition":
+			for row: Dictionary in s.rows:
 				comp[_name(row["label"])] = row["text"]
 	assert_eq(comp["war.folio.label.under_arms"], want)
 	assert_eq(MapRegiments.army_card(repo, code, state).fact("under_arms").text, str(heads - 30))
@@ -195,19 +195,19 @@ func _kingdom_lines(kingdom: String) -> Array:
 
 
 func test_kingdom_card_grievance_only_when_above_nothing() -> void:
-	var kingdom := MapOwnership.owner_of(repo, state, foreign)
+	var kingdom := state.land.realm_of(foreign)
 	var is_grievance := func(l: Variant) -> bool: return Msg.key_of(l) == "conduct.grievance_line"
 	assert_false(_kingdom_lines(kingdom).any(is_grievance))
-	state.grievance[kingdom] = 0
+	state.army.grievance[kingdom] = 0
 	assert_false(_kingdom_lines(kingdom).any(is_grievance))
-	state.grievance[kingdom] = 9
+	state.army.grievance[kingdom] = 9
 	assert_has(_kingdom_lines(kingdom), Msg.make("conduct.grievance_line", {"grievance": 9}))
 
 
 # --- the hover slip
 
 func test_slip_in_enemy_land() -> void:
-	H.set_stance(repo, state, MapOwnership.owner_of(repo, state, foreign), "Enemy")
+	H.set_stance(repo, state, state.land.realm_of(foreign), "Enemy")
 	assert_eq(Forage.land_kind(repo, state, foreign), Forage.ENEMY)
 	assert_has(_slip(foreign, ""), Msg.make("conduct.slip_forage", {"word": "rich", "day": 100}))
 	state.forage_stripped[foreign] = 500   # c = 1500, 50 a day, 500 per mille: fair
@@ -215,7 +215,7 @@ func test_slip_in_enemy_land() -> void:
 
 
 func test_slip_in_grey_land() -> void:
-	H.set_stance(repo, state, MapOwnership.owner_of(repo, state, foreign), "Neutral")
+	H.set_stance(repo, state, state.land.realm_of(foreign), "Neutral")
 	assert_eq(Forage.land_kind(repo, state, foreign), Forage.GREY)
 	assert_has(_slip(foreign, ""), Msg.make("conduct.slip_forage", {"word": "rich", "day": 100}))
 
@@ -227,7 +227,7 @@ func test_slip_at_home() -> void:
 
 
 func test_slip_with_a_unit_chosen() -> void:
-	H.set_stance(repo, state, MapOwnership.owner_of(repo, state, foreign), "Enemy")
+	H.set_stance(repo, state, state.land.realm_of(foreign), "Enemy")
 	for c: String in state.regiments:
 		Regiment.edit_of(state, c).supplies = 0
 	# a host whose need is far above the 100 a day: the whole day is its share

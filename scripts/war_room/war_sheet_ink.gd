@@ -51,7 +51,7 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 	var r: Rect2 = sheet["rect"] if window.size.x <= 0.0 else window
 	var k := float(tex_px) / r.size.x
 	# px sizes grow with the window's magnification over the whole sheet's ink
-	var sheet_k := float(WarRoomInk.tex_size(repo, sheet["rect"]).x) / (sheet["rect"] as Rect2).size.x
+	var sheet_k := float(WarRoomInk.tex_size(sheet["rect"]).x) / (sheet["rect"] as Rect2).size.x
 	var px_k := 1.0 if window.size.x <= 0.0 else k / sheet_k
 	var out := {"roads": [], "trails": [], "rivers": [], "coasts": [], "borders": [], "seams": [],
 		"towns": [], "peaks": [], "hollows": [], "woods": [], "manor_edges": [], "manors": []}
@@ -133,7 +133,7 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 		var t := {"code": code, "at": (at - r.position) * k, "tier": tier, "label": b.label if tier >= name_tier else "",
 			"walls": land.has_walls(code), "port": b.is_port}
 		t.merge(town_marks(repo, code))
-		t["name_dx"] = name_dx(repo, tier, px_k, sheet)
+		t["name_dx"] = name_dx(tier, px_k, sheet)
 		# a works glyph stands above the ring, a market's scales below it — clear
 		# of a walled town's square and its corner towers
 		var ring := LookTables.number("war_ink_town_px") * px_k * (1.0 + LookTables.number("war_ink_town_tier_growth") * float(tier))
@@ -164,7 +164,7 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 	for t: String in repo.war_mark_hazards:
 		reach_px = maxf(reach_px, repo.war_mark_hazards[t].reach_km / per_px)
 	var reach_keep := keep.grow(reach_px)
-	for m: Dictionary in WarMarks.inked(repo, "sheet"):
+	for m: Dictionary in MarkLook.inked(repo, "sheet"):
 		var at: Vector2 = m["at"]
 		if not reach_keep.has_point(at):
 			continue
@@ -247,13 +247,13 @@ static func town_marks(repo: DataRepository, burg: String) -> Dictionary:
 
 ## A town's ring and name as one box, ink px (the painter's own layout: the
 ## ring at `at`, the name WEST of it), for keeping other names off it.
-static func town_label_box(repo: DataRepository, t: Dictionary, px_k := 1.0) -> Rect2:
+static func town_label_box(t: Dictionary, px_k := 1.0) -> Rect2:
 	var town := LookTables.number("war_ink_town_px") * px_k
 	var r := town * (1.0 + LookTables.number("war_ink_town_tier_growth") * float(int(t["tier"])))
 	var label := LookTables.number("war_ink_label_px") * px_k
 	var halo := LookTables.number("war_ink_label_halo_px") * px_k
 	var nw := float(String(t["label"]).length()) * label * LookTables.number("war_ink_char_w") + halo
-	var w := r + float(t.get("name_dx", name_dx(repo, int(t["tier"]), px_k))) + nw
+	var w := r + float(t.get("name_dx", name_dx(int(t["tier"]), px_k))) + nw
 	var h := maxf(r, label * 0.6)
 	var up := h
 	var down := h
@@ -263,40 +263,40 @@ static func town_label_box(repo: DataRepository, t: Dictionary, px_k := 1.0) -> 
 	if bool(t.get("market", false)):
 		down = maxf(down, clear + LookTables.number("war_ink_market_px") * px_k * 1.25)
 	var at: Vector2 = t["at"]
-	return Rect2(at.x - float(t.get("name_dx", name_dx(repo, int(t["tier"]), px_k))) - nw, at.y - up, w, up + down)
+	return Rect2(at.x - float(t.get("name_dx", name_dx(int(t["tier"]), px_k))) - nw, at.y - up, w, up + down)
 
 
 ## The foot of a seat piece's round plinth on the sheet, as a radius in ink px
 ## (war_piece_plinth_mm over the sheet's ink px per table metre: its texture's
 ## width over WarRoomTable.width_for; `sheet` empty = one cell).
-static func plinth_radius_px(repo: DataRepository, px_k := 1.0, sheet := {}) -> float:
+static func plinth_radius_px(px_k := 1.0, sheet := {}) -> float:
 	var px_per_m := LookTables.number("war_sheet_texture_px") / LookTables.number("war_table_w_m")
 	if not sheet.is_empty():
-		px_per_m = float(WarRoomInk.tex_size(repo, sheet["rect"]).x) / WarRoomTable.width_for(repo, sheet)
+		px_per_m = float(WarRoomInk.tex_size(sheet["rect"]).x) / WarRoomTable.width_for(sheet)
 	return LookTables.number("war_piece_plinth_mm") / 1000.0 * 0.5 * px_per_m * px_k
 
 
 ## How far WEST of its town's point a name ends: the ring and the gap, or
 ## clear of the plinth of the unit seated on the town's point (static: the
 ## seat's spot never moves, so the cached ink never redraws for a march).
-static func name_dx(repo: DataRepository, tier: int, px_k := 1.0, sheet := {}) -> float:
+static func name_dx(tier: int, px_k := 1.0, sheet := {}) -> float:
 	var town := LookTables.number("war_ink_town_px") * px_k
 	var r := town * (1.0 + LookTables.number("war_ink_town_tier_growth") * float(tier))
-	return maxf(r + town * LookTables.number("war_ink_label_gap_ratio"), plinth_radius_px(repo, px_k, sheet) + LookTables.number("war_ink_label_clear_px") * px_k)
+	return maxf(r + town * LookTables.number("war_ink_label_gap_ratio"), plinth_radius_px(px_k, sheet) + LookTables.number("war_ink_label_clear_px") * px_k)
 
 
 ## A town's name alone as a box, ink px (where the painter sets the lettering).
-static func town_name_box(repo: DataRepository, t: Dictionary, px_k := 1.0) -> Rect2:
+static func town_name_box(t: Dictionary, px_k := 1.0) -> Rect2:
 	var label := LookTables.number("war_ink_label_px") * px_k
 	var halo := LookTables.number("war_ink_label_halo_px") * px_k
 	var w := float(String(t["label"]).length()) * label * LookTables.number("war_ink_char_w") + halo * 2.0
 	var at: Vector2 = t["at"]
-	var dx := float(t.get("name_dx", name_dx(repo, int(t["tier"]), px_k)))
+	var dx := float(t.get("name_dx", name_dx(int(t["tier"]), px_k)))
 	return Rect2(at.x - dx - w + halo, at.y - label * 0.65 - halo, w, label + halo * 2.0)
 
 
 ## A manor's name as a box, ink px, centred where the painter sets it.
-static func manor_label_box(repo: DataRepository, m: Dictionary, px_k := 1.0) -> Rect2:
+static func manor_label_box(m: Dictionary, px_k := 1.0) -> Rect2:
 	var px := LookTables.number("war_ink_manor_label_px") * px_k
 	var w := float(String(m["label"]).length()) * px * LookTables.number("war_ink_char_w")
 	var at: Vector2 = m["at"]
@@ -321,7 +321,7 @@ static func _manors(repo: DataRepository, land: LandAnswers, r: Rect2, k: float,
 		var vids: PackedInt32Array = cell["vertex_ids"]
 		if vids.size() < 3:
 			continue
-		var centre := MapTerrain.cell_center(repo, cell)
+		var centre := MapCoords.cell_center(repo, cell)
 		if not reach.has_point(centre):
 			continue
 		var prov := land.province_of_manor(id)
@@ -337,10 +337,10 @@ static func _manors(repo: DataRepository, land: LandAnswers, r: Rect2, k: float,
 				first[key] = id
 		if r.has_point(centre):
 			var m := {"at": (centre - r.position) * k, "label": ManorPlace.label_of(repo, id)}
-			var box := manor_label_box(repo, m, px_k).grow(clear)
+			var box := manor_label_box(m, px_k).grow(clear)
 			var clash := false
 			for t: Dictionary in out["towns"]:
-				if box.intersects(town_label_box(repo, t, px_k)):
+				if box.intersects(town_label_box(t, px_k)):
 					clash = true
 					break
 			if not clash:

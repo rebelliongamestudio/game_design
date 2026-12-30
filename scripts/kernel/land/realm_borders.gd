@@ -8,34 +8,32 @@ extends RefCounted
 ## currently holds — drop every edge two of its own provinces share and the
 ## internal seams disappear, leaving the outline.
 ##
-## It is made of the repository and of the two maps that say what has moved, copied, and keeps what
-## it has worked out. So it never reads a state, and one made on the main thread may be handed to
+## It is made of the repository and of what the land says, copied, and keeps what it has worked out. So it never reads a state, and one made on the main thread may be handed to
 ## another and read there (Map3DBorderDraft). Kernel-pure: no Nodes, no RNG, no wall clock.
 
 var __repo: DataRepository
-## Province -> the kingdom that holds it, and manor -> its province, where they are not the pack's.
-var __province_owner: Dictionary
-var __manor_province: Dictionary
+## By kingdom, for each that has a province: its provinces, in the map's order.
+var __held: Dictionary[String, Array] = {}
+var __joined: Dictionary[int, String]   # Land.joined
 ## By kingdom.
 var __outlines: Dictionary = {}
 var __seams: Dictionary = {}
 var __pins: Dictionary = {}
 
 
-func _init(repo: DataRepository, province_owner: Dictionary, manor_province: Dictionary) -> void:
+func _init(repo: DataRepository, land: Land) -> void:
 	__repo = repo
-	__province_owner = province_owner.duplicate()
-	__manor_province = manor_province.duplicate()
+	for realm in land.realms_with_land():
+		__held[realm] = land.provinces_of(realm)
+	__joined = land.joined()
 
 
 ## The borders as they are now, kept on the state (StateCache, bucket &"realm_borders") until
-## something they depend on moves: the repository, who holds each province, and (a manor annexed
-## across the border reshapes two provinces without moving either) which province each manor lies
-## in. So a transfer or an annexation needs no call to drop them.
+## the repository or anything of the land moves (a manor annexed across the border reshapes two
+## provinces without moving either). So a transfer or an annexation needs no call to drop them.
 static func of(repo: DataRepository, state: GameState) -> RealmBorders:
 	var kept := StateCache.of(state, &"realm_borders")
-	var version := hash([repo.get_instance_id(), 0 if state == null else state.province_owner.hash(),
-		0 if state == null else state.manor_province.hash()])
+	var version := hash([repo.get_instance_id(), 0 if state == null else state.land.tree_revision])
 	if kept.get("version", null) != version:
 		kept["version"] = version
 		kept["borders"] = now(repo, state)
@@ -45,8 +43,8 @@ static func of(repo: DataRepository, state: GameState) -> RealmBorders:
 ## The borders as they are now, the caller's own to keep or to hand to a thread. No state: the pack's.
 static func now(repo: DataRepository, state: GameState) -> RealmBorders:
 	if state == null:
-		return RealmBorders.new(repo, {}, {})
-	return RealmBorders.new(repo, state.province_owner, state.manor_province)
+		return RealmBorders.new(repo, LandMap.of(repo).begins)
+	return RealmBorders.new(repo, state.land)
 
 
 ## The kingdoms that have a border: those that hold a province, in the pack's order.
@@ -55,7 +53,7 @@ func realms() -> Array[String]:
 		var out: Array[String] = []
 		out.assign(__repo.borders.keys())
 		return out
-	return MapOwnership.holders_in(__repo, __province_owner)
+	return __held.keys()
 
 
 ## A kingdom's border as closed loops in native map coordinates — the merge
@@ -137,9 +135,8 @@ static func __shared(a: Dictionary, b: Dictionary) -> Array:
 ## The loops of every province a kingdom holds, in pack order so the result is stable.
 func __held_loops(kingdom_code: String) -> Array:
 	var out: Array = []
-	for code: String in __repo.provinces:
-		if MapOwnership.holder_in(__repo, __province_owner, code) == kingdom_code:
-			out.append_array(province_loops(code))
+	for code: String in __held.get(kingdom_code, []):
+		out.append_array(province_loops(code))
 	return out
 
 
@@ -151,12 +148,11 @@ func __held_loops(kingdom_code: String) -> Array:
 ## touching the province has moved.
 func province_loops(code: String) -> Array:
 	var pack: Array = __repo.province_borders.get(code, [])
-	if __manor_province.is_empty():
+	if __joined.is_empty():
 		return pack
 	var extra: Array = []
-	for key: String in __manor_province:
-		var cell := int(key)
-		var to := String(__manor_province[key])
+	for cell in __joined:
+		var to := __joined[cell]
 		var from := __repo.manor(cell).province_code
 		if to != code and from != code:
 			continue

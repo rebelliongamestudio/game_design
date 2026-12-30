@@ -12,7 +12,7 @@ func before_each() -> void:
 	state = SuiteData.campaign(data, 42)
 
 func test_new_campaign_starts_with_no_memories() -> void:
-	assert_eq(state.agent_memory.size(), 0)
+	assert_eq(state.people.agent_memory.size(), 0)
 	assert_eq(AgentMemory.exchanges_for(state, "char_chancellor").size(), 0)
 
 func test_remember_stores_what_was_said_and_who_heard_it() -> void:
@@ -49,7 +49,7 @@ func test_memory_caps_at_the_balance_value_keeping_the_newest() -> void:
 func test_remember_ignores_an_unknown_character() -> void:
 	AgentMemory.remember(data, state, "char_nobody", "you", "hello", [],
 		"council_chamber", 1)
-	assert_false(state.agent_memory.has("char_nobody"))
+	assert_false(state.people.agent_memory.has("char_nobody"))
 
 func test_remember_ignores_empty_text() -> void:
 	AgentMemory.remember(data, state, "char_chancellor", "you", "   ", [],
@@ -88,15 +88,8 @@ func test_describe_for_renders_replies_and_other_speakers() -> void:
 func test_memory_survives_save_round_trip() -> void:
 	AgentMemory.remember(data, state, "char_chancellor", "you",
 		"The granaries are full.", ["char_chancellor"], "council_chamber", 4)
-	var restored := GameState.from_dict(state.to_dict())
+	var restored := SuiteData.reloaded(state)
 	var entries := AgentMemory.exchanges_for(restored, "char_chancellor")
 	assert_eq(entries.size(), 1)
 	assert_eq(entries[0].text, "The granaries are full.")
 	assert_eq(entries[0].location, "council_chamber")
-
-func test_pre_feature_save_loads_with_no_memory() -> void:
-	var d := state.to_dict()
-	d.erase("agent_memory")
-	var restored := GameState.from_dict(d)
-	assert_not_null(restored, "old saves are not refused")
-	assert_eq(restored.agent_memory.size(), 0)
