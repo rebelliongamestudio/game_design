@@ -33,6 +33,8 @@ func validate(req: ActionRequest, state: GameState, made: CrownOrder = null) -> 
 		return Msg.make("order.refused.not_built", {"action": data.action_named(req.action_code)})
 	if FactionCourse.crown_is_lost(state):
 		return Msg.make("order.refused.crown_lost")
+	if not data.actions[req.action_code].understands(req.params):
+		return __unreadable(req)
 	var given := made if made != null else CrownOrders.of(data, state, req)
 	var tried := given.whole(false) if given != null else null
 	if tried != null:
@@ -97,11 +99,18 @@ func validate(req: ActionRequest, state: GameState, made: CrownOrder = null) -> 
 				return Purses.too_dear(state, fee + needs, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": fee}))
 	return Msg.ok()
 
+## What is said of an order with a param of the wrong kind (ActionRule.understands), before anything of it is read.
+func __unreadable(req: ActionRequest) -> Dictionary:
+	return Msg.make("order.refused.unreadable", {"action": data.action_named(req.action_code)})
+
+
 ## An army order's PLACE alone — whose regiment, whether it can march, where
 ## to — never the purse: a war-room draft costs nothing until it is sealed,
 ## so a pencil is refused only for a
 ## place no seal could ever send it to.
 func validate_place(req: ActionRequest, state: GameState) -> Dictionary:
+	if data.actions.has(req.action_code) and not data.actions[req.action_code].understands(req.params):
+		return __unreadable(req)
 	var not_his := HouseLevies.order_refusal(data, state, req)
 	if not Msg.is_ok(not_his):
 		return not_his
@@ -119,6 +128,8 @@ func cost_of(req: ActionRequest, state: GameState) -> EventSystem.Cost:
 
 
 func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
+	if data.actions.has(req.action_code) and not data.actions[req.action_code].understands(req.params):
+		return OrderOutcome.refused(req.action_code, __unreadable(req))
 	var given := CrownOrders.of(data, state, req)
 	var whole := given.whole(true) if given != null else null
 	if whole != null:

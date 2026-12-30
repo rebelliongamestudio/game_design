@@ -81,8 +81,5 @@ func __goal(reg: Unit) -> Vector2:
 func __waypoints() -> Array:
 	var out: Array = []
 	for w: Variant in params.get("waypoints", []):
-		if w is Vector2:
-			out.append(w)
-		elif w is Array and (w as Array).size() >= 2:
-			out.append(Vector2(float(w[0]), float(w[1])))
+		out.append(w if w is Vector2 else Vector2(float(w[0]), float(w[1])))
 	return out

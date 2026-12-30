@@ -518,6 +518,11 @@ to last by themselves (`whole`), for their fee, their letters and their deed are
 rule, and `test_crown_order.gd` names those that leave it. The two that send a decree
 share a class of their own, `DecreeingOrder`, for the council judges the decree beside the order.
 
+What an order may be given stands in its row of the action tables, in the column `params`: each param and its kind (`ActionRule.KINDS`).
+`ActionSystem` asks that before it reads anything of the order, for a model writes orders too, and a param of the wrong kind is
+refused in words. So a class reads its params as what they are. One that says in its own words what is wrong with a param has
+it down as `own`. `test_order_params.gd` gives every param of every order a value of every kind.
+
 A new order is written so. The orders that have no class yet are branches of `ActionSystem` and
 `ActionValidators`, and move out of them group by group (#2160).
 

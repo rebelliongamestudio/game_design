@@ -25076,6 +25076,9 @@ msgstr "未知的部队任务军令。"
 msgid "order.refused.unknown_action"
 msgstr "未知的行动：{action}"
 
+msgid "order.refused.unreadable"
+msgstr "这道命令写得让人看不懂：{action}。"
+
 msgid "order.refused.unknown_kingdom"
 msgstr "没有这个王国：{kingdom}"
 
