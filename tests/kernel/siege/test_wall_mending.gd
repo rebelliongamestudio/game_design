@@ -119,7 +119,7 @@ func test_a_host_that_leaves_and_the_day_that_mends() -> void:
 	mind.target_kind = HostMind.KIND_TOWN
 	mind.target_id = town
 	SiegeOpening.ensure_for(repo, s, host).bombarded(0, 0, 0, 100, true)
-	HostMind.set_mode(s, host, HostMind.MODE_WITHDRAW, "test", [])
+	HostIntent.turn(repo, s, host, HostMind.MODE_WITHDRAW, "test")
 	assert_true(_damage().breach)
 	Siege.drop(s, host)
 	assert_eq(s.sieges.size(), 0)
