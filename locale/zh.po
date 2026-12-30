@@ -16388,7 +16388,7 @@ msgid "data.kit.cavalry.helmet.label"
 msgstr "尖顶盔"
 
 msgid "data.kit.cavalry.helmet.note"
-msgstr "尖顶头盔，面甲在鬓角处铰接，可以掀起"
+msgstr "尖顶头盔，面甲装在两侧的转轴上，可以掀起"
 
 msgid "data.kit.cavalry.horse.label"
 msgstr "战马"
