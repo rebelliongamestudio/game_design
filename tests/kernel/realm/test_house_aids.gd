@@ -1,5 +1,5 @@
 extends GutTest
-## The houses' feudal aid (ECONOMY_SYSTEM.md §6.2): AID_ASK, HouseContract.ask_aid.
+## The houses' feudal aid (ECONOMY_SYSTEM.md §6.2): AID_ASK (AidAskOrder).
 
 const SuiteData := preload("res://tests/suite_data.gd")
 
@@ -111,12 +111,19 @@ func test_the_second_aid_costs_the_houses_thirty_and_the_page_says_so() -> void:
 	sys.execute(_ask("other"), s)
 	assert_eq(_memory(family), before - 30)
 
+## The gold an aid brings, without what every order costs.
+func __given(occasion: String) -> int:
+	var order := CrownOrders.of(data, s, _ask(occasion))
+	order.carry_out()
+	return int((order.effects[0] as Change.OfMetric).delta)
+
+
 func test_a_house_pays_only_what_its_purse_holds() -> void:
 	_rich_houses()
 	var family: String = HouseContract.houses(data, s)[0]
 	HouseBook.edit_of(s, family).purse = 7
 	var treasury := int(s.metrics["treasury"])
-	var gold := HouseContract.ask_aid(data, s, "other")
+	var gold := __given("other")
 	assert_eq(HouseContract.purse_of(s, family), 0)
 	assert_eq(int(s.metrics["treasury"]), treasury + gold)
 	var lines := s.houses[family].log.filter(func(e: Change.Entry) -> bool: return e.kind == HouseBook.AID)
@@ -131,7 +138,7 @@ func test_an_aid_takes_from_the_purses_only_what_the_treasury_receives() -> void
 	var before := 0
 	for family: String in HouseContract.houses(data, s):
 		before += HouseContract.purse_of(s, family)
-	assert_eq(HouseContract.ask_aid(data, s, "other"), 10)
+	assert_eq(__given("other"), 10)
 	var after := 0
 	var told := 0
 	for family: String in HouseContract.houses(data, s):
@@ -148,7 +155,7 @@ func test_an_aid_the_ledger_refuses_costs_the_houses_nothing() -> void:
 	var family: String = HouseContract.houses(data, s)[0]
 	var purse := HouseContract.purse_of(s, family)
 	data.derived_cache.bucket(&"world_field")["metrics.treasury"] = null
-	assert_eq(HouseContract.ask_aid(data, s, "knight"), 0)
+	assert_eq(__given("knight"), 0)
 	data.derived_cache.bucket(&"world_field").erase("metrics.treasury")
 	assert_eq(HouseContract.purse_of(s, family), purse)
 

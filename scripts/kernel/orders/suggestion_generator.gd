@@ -267,7 +267,7 @@ func __buy_grain(state: GameState, concern: Dictionary, treasury_income: Variant
 		purse = ConcernScanner.bond_purse(state, data, int(treasury_income))
 	var said := {"goods": Msg.grouped(gold), "what": __stores_after(concern, gold, purse != null)}
 	if purse != null:
-		var left := purse.gold - ActionValidators.goods_trade_gold(data, req, state) - int(OrderCost.gold_of(data, req.action_code))
+		var left := purse.gold - GoodsBuyOrder.price_of(data, req.params) - int(OrderCost.gold_of(data, req.action_code))
 		if left < purse.line:
 			said.merge({"purse": Msg.grouped(left), "line": Msg.grouped(purse.line)})
 			return [_sug("chancellor", req, "buy_grain_bond", said, "dear_grain_bond")]
@@ -309,12 +309,12 @@ func __sell_grain(state: GameState) -> Array:
 	var params := {"pool": "civil", "gold": gold}
 	if gold == 0:
 		params["gold"] = __for_the_factor(state, "lord_civil", 0.0)
-		params["from"] = ActionSystem.LORD
+		params["from"] = GoodsSellOrder.LORD
 		pitch = "sell_own_goods"
 	if params["gold"] == 0:
 		return []
 	var req := ActionRequest.make("GOODS_SELL", params)
-	var paid := Msg.grouped(ActionValidators.goods_trade_gold(data, req, state) - int(OrderCost.gold_of(data, req.action_code)))
+	var paid := Msg.grouped(GoodsSellOrder.brings(data, state, req.params) - int(OrderCost.gold_of(data, req.action_code)))
 	var why := GoodsFactor.said(data, state, "civil", GoodsFactor.full_permille(data))
 	var offer := _sug("steward", req, pitch)
 	offer["tradeoff"] = Msg.make("order.tradeoff.sell_grain_at", {"gold": paid, "why": why}) if gold > 0 \

@@ -500,7 +500,7 @@ static func line_of(repo: DataRepository, state: GameState, order: LedgerOrder, 
 	if order.action_code != "GOODS_SELL":
 		return order.line_on(repo, node_id, names)
 	var request := ActionRequest.make(order.action_code, order.params_on(node_id))
-	var paid := ActionValidators.goods_trade_gold(repo, request, state) - int(OrderCost.gold_of(repo, order.action_code))
+	var paid := GoodsSellOrder.brings(repo, state, request.params) - int(OrderCost.gold_of(repo, order.action_code))
 	return order.line_on(repo, node_id, names, maxi(paid, 0))
 
 
@@ -512,7 +512,7 @@ static func hint_of(repo: DataRepository, state: GameState, order: LedgerOrder, 
 		return LordGoods.said(repo, state, request)
 	if order.action_code != "GOODS_SELL":
 		return order.explained()
-	return GoodsFactor.said(repo, state, String(request.params["pool"]), ActionValidators.goods_full_permille(repo, request, state))
+	return GoodsFactor.said(repo, state, String(request.params["pool"]), GoodsSellOrder.full_permille(repo, state, request.params))
 
 
 ## Whether a province or town node lies in a province the crown controls.
