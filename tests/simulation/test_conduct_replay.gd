@@ -1,6 +1,8 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const H := preload("res://tests/kernel/conduct_helpers.gd")
+const Play := preload("res://tests/invasion_play.gd")
+const MONTHS := 24
 ## Explicit opt-in: 24-month conduct replay, twice, with the same seed.
 
 var repo: DataRepository
@@ -78,14 +80,16 @@ func test_twenty_four_months_twice_identical() -> void:
 		_put(b, 30, 90, 90)
 		var engine := TickEngine.new(repo)
 		var run_log: Array = []
-		for m in range(24):
-			Regiment.edit_of(state, a).supplies = 0
-			for d in range(Calendar.DAYS_PER_TICK - 1):
-				engine.advance_day(state)
-			engine.advance(state)
+		var from := state.tick
+		for m in range(MONTHS):
+			if state.regiments.has(a):
+				Regiment.edit_of(state, a).supplies = 0
+			for d in Calendar.DAYS_PER_TICK:
+				Play.day(engine, state, true)
 			run_log.append(JSON.stringify([StateRecord.save_table(state.regiments), StateRecord.save_table(state.military_cohorts), state.forage_stripped, state.grievance, state.conduct_marks]))
 			busy = busy or not state.forage_stripped.is_empty() or not state.conduct_marks.is_empty() \
-				or state.regiments[a].provisions.forage_days > 0
+				or (state.regiments.has(a) and state.regiments[a].provisions.forage_days > 0)
+		assert_eq([state.tick, state.day], [from + MONTHS, 1], "a question nobody answers stops the reign, and then nothing is compared")
 		runs.append(run_log)
 	assert_true(busy, "something happened during the 24 months")
 	assert_eq(runs[0], runs[1])

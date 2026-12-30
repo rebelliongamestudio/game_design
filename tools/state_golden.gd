@@ -5,9 +5,11 @@ extends SceneTree
 ##
 ##   Godot --headless --path . -s tools/state_golden.gd [-- --days N] > golden.txt
 ##
-## Prints one line per state: name, then the state hash at day 0 and day N.
+## Prints one line per state: name, then the state hash at day 0 and day N. What a day asks is
+## answered as the crown's commanders would; a day that is not played to its end is an error.
 
 const Corpus := preload("res://tests/state_corpus.gd")
+const Play := preload("res://tests/invasion_play.gd")
 
 
 func _initialize() -> void:
@@ -21,9 +23,11 @@ func _initialize() -> void:
 		var s := Corpus.build(name)
 		var h0 := SaveLoad.state_hash(s)
 		var engine := TickEngine.new(repo)
-		if s.day_resolution != null:
-			engine.resolve_decision(s, String(s.day_resolution.pending_decision["token"]), "continue")
 		for i in days:
-			engine.resolve_day(s)
+			var day := Play.day(engine, s, true)
+			if day.status != Progress.COMPLETE:
+				printerr("%s stands still at day %d of %d: %s" % [name, i + 1, days, day.decision if day.is_ok() else day.error])
+				quit(1)
+				return
 		print("%s\t%s\t%s" % [name, h0, SaveLoad.state_hash(s)])
 	quit()

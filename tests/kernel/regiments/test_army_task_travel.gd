@@ -266,7 +266,7 @@ func test_new_contact_pauses_search_before_encounter_acknowledgement() -> void:
 		"contact must be recorded even if the battle ends before tomorrow")
 	var restored := scenario.roundtrip(s)
 	var before := SaveLoad.state_hash(restored)
-	assert_eq(engine.resolve_day(restored).status, "blocked")
+	assert_eq(Play.ask_again(engine.resolve_day.bind(restored)).status, "blocked")
 	assert_eq(SaveLoad.state_hash(restored), before, "encounter retry must not duplicate pause history")
 	var stopped := Vector2i(restored.regiments[code].x_m, restored.regiments[code].y_m)
 	var decision: Dictionary = restored.day_resolution.pending_decision

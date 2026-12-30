@@ -1,6 +1,7 @@
 extends GutTest
 
 const SuiteData := preload("res://tests/suite_data.gd")
+const Play := preload("res://tests/invasion_play.gd")
 const Scenario := preload("res://tests/fixtures/battle_scenario.gd")
 
 var repo: DataRepository
@@ -28,9 +29,29 @@ func test_encounter_blocks_before_any_round_and_retries_do_nothing() -> void:
 	for e: Regiment in s.foes.values():
 		assert_eq(int(e.dead), 0)
 	var held := SaveLoad.state_hash(s)
-	_resolve(engine, s)
-	_resolve(engine, s)
+	Play.ask_again(engine.resolve_day.bind(s))
+	Play.ask_again(engine.resolve_day.bind(s))
 	assert_eq(SaveLoad.state_hash(s), held, "retry must not repeat march, food, scouts or RNG")
+
+## The suite listens for a day asked for while the last one waits, and fails the test (tests/pre_run.gd); here
+## the test listens itself.
+func test_a_day_asked_for_while_one_waits_is_heard() -> void:
+	var suite := TickEngine.on_waiting_day
+	assert_true(suite.is_valid(), "in the whole suite")
+	var heard: Array[String] = []
+	TickEngine.on_waiting_day = func(what: String) -> void: heard.append(what)
+	var s := Scenario.contact(repo, 10)
+	var engine := TickEngine.new(repo)
+	var blocked := _resolve(engine, s)
+	assert_eq(heard, [] as Array[String], "the day that stops has not been asked for twice")
+	_resolve(engine, s)
+	assert_eq(heard.size(), 1, "no answer was given")
+	Play.ask_again(engine.resolve_day.bind(s))
+	assert_eq(heard.size(), 1, "on purpose")
+	engine.resolve_decision(s, String(blocked.decision["token"]), "continue")
+	_resolve(engine, s)
+	TickEngine.on_waiting_day = suite
+	assert_eq(heard.size(), 1, "answered, the day goes on")
 
 func test_acknowledge_resumes_same_day_once() -> void:
 	var s := Scenario.contact(repo, 10)
@@ -41,7 +62,7 @@ func test_acknowledge_resumes_same_day_once() -> void:
 	var token := String(blocked.decision["token"])
 	var invalid := engine.resolve_decision(s, token, "bad")
 	assert_eq(invalid.status, "invalid")
-	assert_eq(_resolve(engine, s).status, "blocked")
+	assert_eq(Play.ask_again(engine.resolve_day.bind(s)).status, "blocked")
 	var accepted := engine.resolve_decision(s, token, "continue")
 	assert_eq(accepted.status, "accepted")
 	var duplicate := engine.resolve_decision(s, token, "continue")
@@ -61,7 +82,7 @@ func test_blocked_roundtrip_preserves_journal_and_rng() -> void:
 	var blocked := _resolve(engine, s)
 	var loaded := Scenario.roundtrip(s)
 	var resumed := TickEngine.new(repo)
-	assert_eq(_resolve(resumed, loaded).decision, blocked.decision)
+	assert_eq(Play.ask_again(resumed.resolve_day.bind(loaded)).decision, blocked.decision)
 	var token := String(blocked.decision["token"])
 	engine.call("resolve_decision", s, token, "continue")
 	resumed.call("resolve_decision", loaded, token, "continue")
@@ -100,8 +121,8 @@ func test_completed_work_is_never_replayed_across_encounter_save() -> void:
 	assert_eq(s.manor_works[0].done, 1000)
 	s = Scenario.roundtrip(s)
 	engine = TickEngine.new(repo)
-	engine.advance_day(s)
-	assert_null(engine.advance(s), "a different adapter cannot bypass the same decision")
+	Play.ask_again(engine.advance_day.bind(s))
+	assert_null(Play.ask_again(engine.advance.bind(s)), "a different adapter cannot bypass the same decision")
 	assert_eq(s.manor_works[0].done, 1000)
 	engine.resolve_decision(s, String(blocked.decision["token"]), "continue")
 	_resolve(engine, s)
@@ -139,7 +160,7 @@ func test_each_first_contact_is_acknowledged_before_its_losses() -> void:
 	assert_eq(Battle.by_id(s, int(second.decision["battle_id"])).rounds, 0)
 	var loaded := Scenario.roundtrip(s)
 	var resumed := TickEngine.new(repo)
-	assert_eq(resumed.resolve_day(loaded).decision, second.decision)
+	assert_eq(Play.ask_again(resumed.resolve_day.bind(loaded)).decision, second.decision)
 	engine.resolve_decision(s, String(second.decision["token"]), "continue")
 	resumed.resolve_decision(loaded, String(second.decision["token"]), "continue")
 	var out := engine.resolve_day(s)
@@ -186,12 +207,12 @@ func test_a_camp_comes_down_over_a_blocked_day_and_its_save() -> void:
 	var engine := TickEngine.new(repo)
 	assert_eq(engine.resolve_day(state).status, "blocked")
 	var before_retry := SaveLoad.state_hash(state)
-	assert_eq(engine.resolve_day(state).status, "blocked")
+	assert_eq(Play.ask_again(engine.resolve_day.bind(state)).status, "blocked")
 	assert_eq(SaveLoad.state_hash(state), before_retry, "blocked retry is idempotent")
 	var restored: GameState = Scenario.roundtrip(state)
 	restored.day_resolution.acknowledge(String(restored.day_resolution.pending_decision["token"]), "continue")
 	assert_eq(TickEngine.new(repo).resolve_day(restored).status, "complete")
-	assert_eq(TickEngine.new(repo).resolve_day(state).status, "blocked")
+	assert_eq(Play.ask_again(TickEngine.new(repo).resolve_day.bind(state)).status, "blocked")
 	assert_eq(restored.regiments[code].camp_state.phase, CampSystem.NONE)
 	assert_ne(restored.regiments[code].at(), origin, "and it has set out")
 
@@ -211,7 +232,7 @@ func test_the_journal_keeps_where_the_day_began_across_a_pause() -> void:
 	assert_eq(start.missive_id, missive)
 	var reloaded := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	assert_eq(reloaded.day_resolution.journal.start.day, 10, "the start rides the save with the day")
-	var again := _resolve(engine, s)
+	var again: TickEngine.Day = Play.ask_again(engine.resolve_day.bind(s))
 	assert_eq(again.journal.start.to_dict(), start.to_dict(), "a resumed day keeps its first start")
 
 

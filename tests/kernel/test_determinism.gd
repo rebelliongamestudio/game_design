@@ -2,9 +2,11 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 
 const RunDir := preload("res://tests/run_dir.gd")
+const Play := preload("res://tests/invasion_play.gd")
+const MONTHS := 48
 var data: DataRepository
-## The seed-1234 run's hash, played once and shared by the three tests.
-var _base_hash := ""
+## The seed-1234 run's last state, played once and shared by the three tests.
+var _base_run: GameState
 
 func before_each() -> void:
 	data = SuiteData.repo()
@@ -21,12 +23,13 @@ func _scripted_inputs() -> Dictionary:
 		41: ActionRequest.make("LAW_SET", {"law": "justice_severity", "value": "4"}),
 	}
 
-func _run_campaign(seed_value: int, reload_at: int = -1) -> String:
+## MONTHS months of a reign by their last days, the war's questions answered as the crown's commanders would.
+func _run_campaign(seed_value: int, reload_at: int = -1) -> GameState:
 	var engine := TickEngine.new(data)
 	var s := CampaignFactory.new_campaign(data, seed_value)
 	var inputs := _scripted_inputs()
-	for i in 48:
-		engine.advance(s)
+	for i in MONTHS:
+		Play.month_end(engine, s)
 		if inputs.has(s.tick) and Msg.is_ok(engine.actions.validate(inputs[s.tick], s)):
 			engine.actions.execute(inputs[s.tick], s)
 		if s.tick == reload_at:
@@ -35,18 +38,19 @@ func _run_campaign(seed_value: int, reload_at: int = -1) -> String:
 			s = SaveLoad.load_game(path)
 		if s.pending_event != null:
 			engine.events.apply_choice(s.pending_event.choices[0].choice_id, s)
-	return SaveLoad.state_hash(s)
+	assert_eq(s.tick, MONTHS, "a question nobody answers stops the reign, and then nothing is compared")
+	return s
 
-func _base() -> String:
-	if _base_hash == "":
-		_base_hash = _run_campaign(1234)
-	return _base_hash
+func _base() -> GameState:
+	if _base_run == null:
+		_base_run = _run_campaign(1234)
+	return _base_run
 
 func test_twin_runs_identical() -> void:
-	assert_eq(_run_campaign(1234), _base())
+	assert_eq(SaveLoad.state_hash(_run_campaign(1234)), SaveLoad.state_hash(_base()))
 
 func test_save_load_mid_run_changes_nothing() -> void:
-	assert_eq(_run_campaign(1234, 24), _base())
+	assert_eq(SaveLoad.state_hash(_run_campaign(1234, 24)), SaveLoad.state_hash(_base()))
 
 ## A loop may follow the order a table's keys were added in (KERNEL_INTERNALS.md §8). The hash sorts
 ## them, so it does not see a save that loses it: "u_100" sorts before "u_98".
@@ -64,5 +68,9 @@ func test_a_save_keeps_the_order_of_every_table() -> void:
 		assert_eq(JSON.stringify(is_now[table], "", false, true), JSON.stringify(was[table], "", false, true), table)
 
 func test_different_seeds_diverge() -> void:
-	# Different seeds diverge through gameplay (events consume rng, affecting random rolls)
-	assert_ne(_run_campaign(9999), _base())
+	# through what is played: the stream itself, whose seed the save holds, is left out
+	var other := _run_campaign(9999).to_dict()
+	var base := _base().to_dict()
+	other.erase("rng")
+	base.erase("rng")
+	assert_ne(JSON.stringify(other, "", true, true).sha256_text(), JSON.stringify(base, "", true, true).sha256_text())

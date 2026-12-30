@@ -3,6 +3,7 @@ extends GutTest
 ## tests/state_corpus.gd: a save reads back bit-exact, and a reloaded game goes
 ## on exactly as the game it was saved from.
 
+const Play := preload("res://tests/invasion_play.gd")
 const Corpus := preload("res://tests/state_corpus.gd")
 
 
@@ -27,8 +28,8 @@ func test_a_reloaded_game_goes_on_as_the_one_it_was_saved_from() -> void:
 		var a := TickEngine.new(repo)
 		var b := TickEngine.new(repo)
 		for i in 3:
-			a.resolve_day(kept)
-			b.resolve_day(reloaded)
+			assert_eq(Play.day(a, kept, true).status, Progress.COMPLETE, "%s: day %d was played" % [name, i])
+			Play.day(b, reloaded, true)
 		assert_eq(SaveLoad.state_hash(reloaded), SaveLoad.state_hash(kept), name + ": 3 days after a reload")
 
 
