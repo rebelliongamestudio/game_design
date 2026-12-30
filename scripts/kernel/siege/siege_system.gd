@@ -234,7 +234,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 	var terms := rec.terms if rec != null and rec.has_agreed() else null
 	var besiegers := SiegeGround.stationed(repo, state, id) if terms != null else []
 	# the assault under way ends with the town
-	for bt: Battle in state.battles.duplicate():
+	for bt: Battle in Battle.all(state).duplicate():
 		if bt.town == town and _holds_side(state, bt, hosts, units):
 			var winner := ""
 			for side: String in Battle.SIDES:
@@ -800,7 +800,7 @@ static func _besiegers_side(state: GameState, e: BattleNews, hosts: Array, units
 
 ## True while a battle at the town holds a besieging unit.
 static func _assault_running(state: GameState, town: String, hosts: Array, units: Array) -> bool:
-	for b: Battle in state.battles:
+	for b: Battle in Battle.all(state):
 		if b.town == town and _holds_side(state, b, hosts, units):
 			return true
 	return false

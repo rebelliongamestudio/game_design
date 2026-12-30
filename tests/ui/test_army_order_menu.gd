@@ -891,7 +891,7 @@ func test_the_confirm_says_who_stays_and_what_a_siege_wants_first() -> void:
 	assert_eq([kings.size(), theirs.size()], [2, 2])
 	var codes: Array = (theirs + kings).map(func(r: Unit) -> String: return r.regiment_code)
 	var towns := data.burgs.keys().filter(func(t: String) -> bool:
-		return MapOwnership.town_holder(data, state, t) == data.resolve_realm("raider_realm") and not ArmyTasks.known_town(data, state, t))
+		return MapOwnership.town_holder(data, state, t) == data.resolve_realm("raider_realm") and not ArmyTasks._known_town(data, state, t))
 	towns.sort()
 	var town: String = towns[0]
 	_map.selection = codes

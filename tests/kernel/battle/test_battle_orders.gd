@@ -8,7 +8,7 @@ func test_orders_reserve_and_execute_once() -> void:
 	var mine := state.regiments.keys()
 	mine.sort()
 	var code := String(mine[0])
-	state.battles.append(Battle.from_dict({"id": 992, "att": {"units": [code]}, "def": {"units": [state.foes.keys()[0]]}, "rounds": 0}))
+	state.battle.add_battle(Battle.from_dict({"id": 992, "att": {"units": [code]}, "def": {"units": [state.foes.keys()[0]]}, "rounds": 0}))
 	_thousand(state, code)
 	state.metrics["treasury"] = 98.0
 	Regiment.edit_of(state, code).morale = 50
@@ -53,7 +53,7 @@ func _fixture() -> Dictionary:
 	var code := String(mine[0])
 	var battle := Battle.from_dict({"id": 993, "att": {"units": [code]}, "def": {"units": [state.foes.keys()[0]]}, "rounds": 0,
 		"place_x_m": 0, "place_y_m": 0})
-	state.battles.append(battle)
+	state.battle.add_battle(battle)
 	_thousand(state, code)
 	state.metrics["treasury"] = 100.0
 	Regiment.edit_of(state, code).morale = 50
@@ -72,7 +72,7 @@ func test_cancel_end_and_membership_release_only_unspent_reward() -> void:
 	assert_eq(int(f.state.metrics.treasury), 100)
 	BattleOrders.issue(f.repo, f.state, _order(f, "end", "inspire"))
 	BattleOrders.end_battle(f.repo, f.state, 993, "The battle has ended.")
-	f.state.battles.clear()
+	Battle.take_off(f.state, Battle.ids(f.state))
 	BattleOrders.deliver(f.repo, f.state, "end")
 	assert_eq(Purses.available_gold(f.state), 100)
 	assert_eq(BattleOrder.find(f.state, "end").status, "invalid")
@@ -236,7 +236,7 @@ func test_captured_unit_cannot_receive_regular_orders_or_march() -> void:
 	entry.order = ArmySystem.ORDER_MARCH
 	entry.dest_x_m = at.x + 100000
 	entry.dest_y_m = at.y
-	assert_false(ArmyMarch.march_one(f.repo, f.state, f.code, entry, f.state.absolute_day()).arrived)
+	assert_false(ArmyMarch._march_one(f.repo, f.state, f.code, entry, f.state.absolute_day()).arrived)
 	assert_eq(Vector2i(entry.x_m, entry.y_m), at)
 
 ## A surrender charges the captured nobles' house like any other capture, and the
@@ -316,7 +316,7 @@ func test_free_local_surrender_survives_underfunded_reward_reservation() -> void
 		assert_eq(int(f.state.metrics.treasury), 3)
 		assert_eq(f.state.post.couriers.size(), 0)
 		assert_eq(BattleOrder.find(f.state, "pending-reward").status, "pending")
-		assert_eq(int(BattleOrder.find(f.state, "pending-reward").reserved_gold), 7)
+		assert_eq(Purses.kept_for(f.state, BattleOrder.purse_of("pending-reward")), 7)
 		assert_eq(Purses.available_gold(f.state), -4)
 		assert_true(BattleOrder.find(f.state, "free-underfunded") != null)
 		if BattleOrder.find(f.state, "free-underfunded") != null:

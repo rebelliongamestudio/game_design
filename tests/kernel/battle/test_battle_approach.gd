@@ -50,10 +50,10 @@ func _march_by(code: String, at: Vector2i, by: Vector2i, to: Vector2i) -> void:
 
 
 func _met() -> bool:
-	state.battles.clear()
+	Battle.take_off(state, Battle.ids(state))
 	state.cache.bucket(&"contacts_refused").clear()
 	BattleContacts.detect_contacts(repo, state)
-	return not state.battles.is_empty()
+	return not state.battle.battles.is_empty()
 
 
 func test_the_sight_is_the_crowns_and_a_day_s_step_from_the_lines() -> void:
@@ -67,7 +67,7 @@ func test_a_foe_who_comes_on_is_faced_as_soon_as_he_is_seen() -> void:
 	assert_false(_met(), "a metre out of sight")
 	_march(foe, AT + Vector2i(12000, 0), AT)
 	assert_true(_met())
-	var battle: Battle = state.battles[0]
+	var battle: Battle = state.battle.battles[0]
 	assert_eq(battle.at(), AT + Vector2i(6000, 0), "between the two")
 	assert_eq(battle.att.units, [foe], "he came")
 	for code: String in [own, foe]:
@@ -83,7 +83,7 @@ func test_the_crowns_own_march_brings_it_about_too() -> void:
 	_stand(foe, AT + Vector2i(11000, 0))
 	_march(own, AT, AT + Vector2i(40000, 0))
 	assert_true(_met())
-	assert_eq((state.battles[0] as Battle).att.units, [own])
+	assert_eq((state.battle.battles[0] as Battle).att.units, [own])
 
 
 func test_only_a_march_toward_him_faces_a_foe() -> void:
@@ -140,7 +140,7 @@ func test_a_second_pair_in_sight_joins_the_battle() -> void:
 	_march(foe, AT + Vector2i(11000, 0), AT)
 	assert_true(_met())
 	_stand(friend, AT + Vector2i(0, 9000))
-	assert_eq(BattleApproach.battle_in_sight(repo, state, friend, other), state.battles[0])
+	assert_eq(BattleApproach.battle_in_sight(repo, state, friend, other), state.battle.battles[0])
 	_stand(friend, AT + Vector2i(0, 60000))
 	_stand(other, AT + Vector2i(11000, 60000))
 	assert_null(BattleApproach.battle_in_sight(repo, state, friend, other), "far away it is another matter")
@@ -214,11 +214,11 @@ func test_the_day_s_walk_reckons_with_the_foe_s_march() -> void:
 	for code: String in [own, foe]:
 		state.day_resolution.march_entries[code] = DayColumn.of_unit(Units.record(state, code), ArmyMarch.day_walk_budget(repo, state, code))
 	for step in steps:
-		ArmyMarch.march_day_saved(repo, state, steps, step, state.day_resolution.march_entries)
+		ArmyMarch._march_day_saved(repo, state, steps, step, state.day_resolution.march_entries)
 		if _met():
 			assert_almost_eq(told.share, float(step + 1) / steps, 0.001)
 			break
-	assert_false(state.battles.is_empty())
+	assert_false(state.battle.battles.is_empty())
 	assert_lt(Vector2(told.at).distance_to(Vector2(Units.at_m(repo, state, own))), 50.0, "drawn where he halts")
 
 

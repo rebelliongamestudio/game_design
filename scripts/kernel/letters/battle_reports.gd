@@ -37,10 +37,10 @@ static func awaits_report(repo: DataRepository, state: GameState, code: String) 
 ## Whether the king has yet to hear how `code`'s last battle went.
 static func word_is_on_its_way(repo: DataRepository, state: GameState, code: String) -> bool:
 	if state == null or local_unit(state, code): return false
-	for battle: Battle in state.battles:
+	for battle: Battle in Battle.all(state):
 		for side: String in Battle.SIDES:
 			if code in battle.side(side).units: return true
-	for record in state.battle_records:
+	for record in BattleRecord.all(state):
 		var involved := false
 		for row in record.participants:
 			if row.code == code: involved = true
@@ -89,7 +89,7 @@ static func men_drawn(repo: DataRepository, state: GameState, code: String) -> i
 	if known != null:
 		return known.fit
 	var last: BattleRecord = null
-	for record in state.battle_records:
+	for record in BattleRecord.all(state):
 		if record.participants.any(func(unit: Variant) -> bool: return unit.code == code) \
 				and (last == null or record.battle_id > last.battle_id):
 			last = record

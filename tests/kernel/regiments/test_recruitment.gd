@@ -27,7 +27,7 @@ func before_each() -> void:
 	state.military_cohorts.clear()
 	state.military_events.clear()
 	state.army.recruitment_projects.clear()
-	state.battles.clear()
+	Battle.take_off(state, Battle.ids(state))
 	var ids := repo.commissions.keys()
 	ids.sort()
 	for id: String in ids:
@@ -350,10 +350,10 @@ func test_released_commander_is_civilian_and_reenlists_only_after_promise_and_ne
 	var proposal := {"id": "named_release", "kind": "release", "money": 0,
 		"batches": selections, "parties": {"proposer": enemy, "payer": ""},
 		"terms": {"no_fighting_until_day": state.absolute_day()}, "reason": "Released on a noncombat undertaking"}
-	assert_true(PrisonerDisposition.propose(repo, state, proposal).is_ok())
-	assert_true(PrisonerDisposition.respond(state, proposal.id, realm, true).is_ok())
+	assert_true(PrisonerDisposition._propose(repo, state, proposal).is_ok())
+	assert_true(PrisonerDisposition._respond(state, proposal.id, realm, true).is_ok())
 	var old_opinion := person.opinion
-	var settled := PrisonerDisposition.settle(repo, state, proposal.id)
+	var settled := PrisonerDisposition._settle(repo, state, proposal.id)
 	assert_true(settled.is_ok(), str(settled.error))
 	assert_eq(PrisonerProposal.find(state, "named_release").result.released, 60)
 	assert_eq(person.opinion, old_opinion, "Enemy release must not credit the player ruler")
@@ -366,7 +366,7 @@ func test_released_commander_is_civilian_and_reenlists_only_after_promise_and_ne
 	assert_eq(MilitaryPopulation.restricted(state, province, "rural_population"), 60)
 	assert_false(Msg.is_ok(RecruitmentSystem.quote(repo, state, request).error))
 	var before := state.to_dict()
-	assert_true(PrisonerDisposition.settle(repo, state, proposal.id).is_ok())
+	assert_true(PrisonerDisposition._settle(repo, state, proposal.id).is_ok())
 	assert_eq(state.to_dict(), before)
 	state.day += 1
 	assert_eq(MilitaryPopulation.restricted(state, province, "rural_population"), 0)

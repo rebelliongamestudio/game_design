@@ -23,7 +23,8 @@ func _fixture(apart_m := 4000) -> Dictionary:
 	_stand(f, f.enemy, Vector2i.ZERO)
 	f["battle"] = Battle.from_dict({"id": 9446, "att": {"units": [f.a], "order": {"kind": "attack"}}, "def": {"units": [f.enemy], "order": {"kind": "hold"}}, "rounds": 0,
 		"town": "", "place_x_m": 0, "place_y_m": 0})
-	state.battles.assign([f.battle])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(f.battle)
 	BattleFormation.ensure(f.battle)
 	BattleDeployment.choose_ground(repo, state, f.battle)
 	return f
@@ -171,7 +172,7 @@ func test_formed_day_survives_json() -> void:
 	var f := _fixture()
 	_formed_on_lines(f)
 	var back := Scenario.roundtrip(f.state)
-	var battle: Battle = back.battles[0]
+	var battle: Battle = back.battle.battles[0]
 	assert_true(battle.ground.standoff)
 	assert_eq(int(battle.ground.formed_day[f.a]), _formed(f, f.a))
 	assert_eq(BattleDeployment.standing_off(f.repo, back, battle, f.a), BattleDeployment.standing_off(f.repo, f.state, f.battle, f.a))
@@ -383,14 +384,14 @@ func test_merge_of_two_battles_without_the_flag_adds_nothing() -> void:
 	assert_false(not survivor.ground.formed_day.is_empty())
 
 
-# --- a field battle day by day through BattleDay.settle_day (cells, deployment, rounds) ---
+# --- a field battle day by day through BattleDay._settle_day (cells, deployment, rounds) ---
 
 func test_field_battle_forms_stands_off_closes_then_fights() -> void:
 	var repo := SuiteData.with_standoff(SuiteData.no_clearance(SuiteData.open_country(SuiteData.repo())))
 	var state := Scenario.contact(repo, 10)
 	SuiteData.no_seats(state)
 	BattleContacts.detect_contacts(repo, state)
-	var battle: Battle = state.battles[0]
+	var battle: Battle = state.battle.battles[0]
 	battle.att.order = Battle.Order.new("attack")
 	battle.def.order = Battle.Order.new("attack")
 	for entry: Regiment in state.regiments.values() + state.foes.values():
@@ -400,8 +401,8 @@ func test_field_battle_forms_stands_off_closes_then_fights() -> void:
 	var first_round := -1
 	for i: int in 10:
 		var rng := state.rng.to_dict()
-		BattleDay.settle_day(repo, state)
-		battle = state.battles[0]
+		BattleDay._settle_day(repo, state)
+		battle = state.battle.battles[0]
 		if battle.rounds > 0:
 			first_round = state.absolute_day()
 			break

@@ -157,7 +157,7 @@ func __battle(mix: String, crown: String, seed_value: int) -> Dictionary:
 					out["stay_lost"] = int(out["stay_lost"]) - __fit(state, men["def" if leaver == "att" else "att"])
 				out["why"] = (news as BattleNews.Over).why
 				out["rounds"] = (news as BattleNews.Over).rounds
-				for record in state.battle_records:
+				for record in state.battle.battle_records:
 					for side: String in Battle.SIDES:
 						out["dead"][side] = int(out["dead"].get(side, 0)) + record.personnel.side(side).dead
 				out["winner"] = BattleRecord.find(state, Battle.canonical(state, main)).kept_by()

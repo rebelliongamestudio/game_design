@@ -118,4 +118,4 @@ func test_two_years_run_on_to_the_end() -> void:
 		if not answer.is_ok():
 			return
 	gut.p("25 months in %d ms" % (Time.get_ticks_msec() - from))
-	assert_gt(k.state.battle_records.size() + k.state.battles.size(), 0, "the war came")
+	assert_gt(k.state.battle.battle_records.size() + k.state.battle.battles.size(), 0, "the war came")

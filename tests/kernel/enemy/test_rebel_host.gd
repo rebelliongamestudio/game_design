@@ -184,7 +184,7 @@ func test_the_loyal_part_from_them_in_peace() -> void:
 	parted.sort()
 	assert_eq(named, parted)
 	BattleContacts.detect_contacts(repo, s)
-	assert_eq(s.battles.size(), 0)
+	assert_eq(s.battle.battles.size(), 0)
 
 
 ## A rising in the very week does not hush up the rumour of a wave from over the border, and nobody rides

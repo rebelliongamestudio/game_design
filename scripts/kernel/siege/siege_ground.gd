@@ -84,7 +84,7 @@ static func deployed_at(repo: DataRepository, state: GameState, code: String, to
 ## How far from a town's point, in whole metres, a column stands at the town: within battle_contact_km
 ## or within its reach (data/army/army_town_reach.csv) — the ring arrival uses —
 ## or, with the clearance on, within army_spread_reach_m: a host's columns are
-## spread round their target on the camp lattice (ArmyMarch.spread_foe), the
+## spread round their target on the camp lattice (ArmyMarch._spread_foe), the
 ## outer rings further than the contact, and the whole host is at the town.
 static func reach_m(repo: DataRepository, town: String) -> int:
 	var reach := maxi(int(round(repo.bal("battle_contact_km") * 1000.0)),

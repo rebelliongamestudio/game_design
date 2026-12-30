@@ -16,7 +16,7 @@ func before_each() -> void:
 	s = SuiteData.summoned(repo, SuiteData.campaign(repo, 61041))
 	s.tick = 1
 	s.day = 10
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	s.foes.clear()
 	SuiteData.clear_hosts(s)
 	code = String(Play.land_regiments(repo)[0])
@@ -151,11 +151,11 @@ func test_a_day_that_says_nothing_new_adds_no_history() -> void:
 
 func test_battle_gates_travel_and_recall_stops_its_departure() -> void:
 	_receive()
-	s.battles.append(Battle.from_dict({"id": 1, "att": {"units": [code]}, "def": {"units": ["foe"]}}))
+	s.battle.add_battle(Battle.from_dict({"id": 1, "att": {"units": [code]}, "def": {"units": ["foe"]}}))
 	ArmyTasks.step_day(repo, s)
 	assert_eq(_dest(), home)
 	assert_eq(_unit().phase, "paused_battle")
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	s.day += 1
 	ArmyTasks.step_day(repo, s)
 	assert_eq(_dest(), home, "post-battle capability/return decision belongs to P6.1f")
@@ -181,7 +181,7 @@ func test_newest_received_task_owns_unit_even_after_its_recall() -> void:
 	s.day += 1
 	ArmyTasks.step_day(repo, s)
 	assert_eq(s.regiments[code].order, ArmySystem.ORDER_GARRISON)
-	assert_not_null(ArmyTasks.acting(s, old, code), "old receipt retained, not reactivated")
+	assert_not_null(ArmyTasks._acting(s, old, code), "old receipt retained, not reactivated")
 
 func test_hidden_positions_do_not_change_travel_choice() -> void:
 	_receive()
@@ -242,13 +242,13 @@ func test_battle_pause_discards_packed_search_departure_after_json() -> void:
 	_receive()
 	ArmyTasks.step_day(repo, s)
 	assert_true(s.regiments[code].march.departure != null)
-	s.battles.append(Battle.from_dict({"id": 1, "att": {"units": [code]}, "def": {"units": ["foe"]}}))
+	s.battle.add_battle(Battle.from_dict({"id": 1, "att": {"units": [code]}, "def": {"units": ["foe"]}}))
 	ArmyRoute.halt(s, code)
 	s.day += 1
 	ArmyTasks.step_day(repo, s)
 	assert_eq(_unit().phase, "paused_battle")
 	s = SuiteData.reloaded(s)
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	var engine := TickEngine.new(repo)
 	assert_eq(engine.resolve_day(s).status, "complete")
 	assert_eq(_at(), home, "battle pause must prevent the saved search departure resuming")
@@ -272,7 +272,7 @@ func test_new_contact_pauses_search_before_encounter_acknowledgement() -> void:
 	var decision: Dictionary = restored.day_resolution.pending_decision
 	assert_eq(engine.resolve_decision(restored, String(decision["token"]), "continue").status, "accepted")
 	# Exercise the day cursor after combat has ended within this same day.
-	restored.battles.clear()
+	Battle.take_off(restored, Battle.ids(restored))
 	restored.foes.clear()
 	assert_eq(engine.resolve_day(restored).status, "complete")
 	assert_eq(Vector2i(restored.regiments[code].x_m, restored.regiments[code].y_m), stopped,

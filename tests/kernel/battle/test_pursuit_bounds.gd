@@ -14,7 +14,8 @@ func _fixture() -> Dictionary:
 	var enemy := String(state.foes.keys()[0])
 	var battle := Battle.from_dict({"id": 9444, "att": {"units": [codes[0], codes[1]], "order": {"kind": "hold"}}, "def": {"units": [enemy], "order": {"kind": "retreat"}}, "rounds": 0,
 		"town": "", "place_x_m": 0, "place_y_m": 0})
-	state.battles.assign([battle])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(battle)
 	var a := String(codes[0])
 	Regiment.edit_of(state, a).x_m = 5000
 	Regiment.edit_of(state, a).y_m = 7000
@@ -99,7 +100,7 @@ func test_reissue_keeps_metres_only_when_the_meaning_is_the_same() -> void:
 func test_bounded_pursuit_holds_in_battle() -> void:
 	var f := _fixture()
 	_receive(f, "p", {"max_route_m": 100})
-	f.state.battles[0].att.order.kind = "attack"
+	f.state.battle.battles[0].att.order.kind = "attack"
 	assert_eq(BattleTaskSystem.combat_action(f.repo, f.state, f.battle, f.a).kind, "attack")
 	BattleTaskSystem.credit_pursuit(f.repo, f.state, f.a, 100)
 	var act := BattleTaskSystem.combat_action(f.repo, f.state, f.battle, f.a)
@@ -134,12 +135,12 @@ func test_march_day_saved_stops_the_walk_at_the_bound() -> void:
 	state.day = 10
 	ArmyRoute.set_march_m(repo, state, code, start + Vector2i(2300, 0))
 	_receive(f, "p", {"max_route_m": 300})
-	state.battles.clear()   # a unit in a fight does not march; the bound is credited by the walk alone
+	Battle.take_off(state, Battle.ids(state))   # a unit in a fight does not march; the bound is credited by the walk alone
 	var tx := DayResolution.begin(state.day, false, state.absolute_day(), int(repo.bal("battle_substeps")))
 	tx.march_entries[code] = DayColumn.of_unit(state.regiments[code], ArmyMarch.day_walk_budget(repo, state, code))
 	state.day_resolution = tx
 	for i in range(10):
-		ArmyMarch.march_day_saved(repo, state, 10, i, tx.march_entries)
+		ArmyMarch._march_day_saved(repo, state, 10, i, tx.march_entries)
 	assert_eq(int(state.regiments[code].x_m) - start.x, 300)
 	assert_eq(BattleTaskSystem.current(state, code).status, "bounded")
 	assert_eq(state.regiments[code].order, ArmySystem.ORDER_GARRISON)
@@ -227,7 +228,7 @@ func test_region_contact_json_replay_preserves_positions_and_receipts() -> void:
 	var back := SuiteData.load_save(f.repo, JSON.parse_string(before))
 	var pairs := Drawn.pairs(f)
 	assert_eq(pairs.size(), 1)
-	assert_eq(StateRecord.save_list(BattleEngagement.pairs(f.repo, back, back.battles[0])), StateRecord.save_list(pairs))
+	assert_eq(StateRecord.save_list(BattleEngagement.pairs(f.repo, back, back.battle.battles[0])), StateRecord.save_list(pairs))
 	assert_eq(BattleTaskSystem.current(back, f.a).to_dict(), BattleTaskSystem.current(f.state, f.a).to_dict())
 	assert_eq(Units.at_m(f.repo, back, f.a), Units.at_m(f.repo, f.state, f.a))
 	assert_eq(JSON.stringify(f.state.to_dict()), before, "eligibility queries are read-only, including the RNG")
@@ -245,7 +246,7 @@ func test_pending_action_keeps_its_received_region_through_replacement_and_json(
 	f.battle.pending_round = PendingRound.from_dict({"unit_actions": {f.a: BattleRounds.unit_action(f.repo, f.state, f.battle, f.a).to_dict()}})
 	assert_eq(_receive(f, "other-region", {"region": f.outside}).status, "received")
 	var back := SuiteData.reloaded(f.state)
-	var battle: Battle = back.battles[0]
+	var battle: Battle = back.battle.battles[0]
 	assert_eq(BattleRounds.unit_action(f.repo, back, battle, f.a).pursuit.pursuit_region, f.inside)
 	assert_eq(BattleEngagement.pair_of(BattleEngagement.pairs(f.repo, back, battle), f.a).def, f.enemy)
 	battle.pending_round = null

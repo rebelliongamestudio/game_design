@@ -346,8 +346,8 @@ func _ready() -> void:
 		session.clock.set_speed(0 if _switch == RITE else 1)
 		var ni := args.find("--battle-rounds")
 		var until := int(args[ni + 1]) if ni >= 0 and ni + 1 < args.size() else 0
-		while not session.kernel.state.battles.is_empty() \
-				and session.kernel.state.battles.all(func(b: Battle) -> bool: return b.rounds < until):
+		while not session.kernel.state.battle.battles.is_empty() \
+				and session.kernel.state.battle.battles.all(func(b: Battle) -> bool: return b.rounds < until):
 			await get_tree().process_frame
 	# --weather KIND[,KIND] lays that weather over the map so the rain and snow are priced where they fall
 	var wi := args.find("--weather")
@@ -419,7 +419,7 @@ func _ready() -> void:
 			await _measure_switch(String(stop[0]))
 			continue
 		if _battle != "":
-			print("  battles: %s" % str(session.kernel.state.battles.map(func(b: Battle) -> int: return b.rounds)))
+			print("  battles: %s" % str(session.kernel.state.battle.battles.map(func(b: Battle) -> int: return b.rounds)))
 			continue  # the fight is the row: no layer is priced away from it
 		for layer: String in v.layer_names():
 			v.set_layer_visible(layer, false)
@@ -773,7 +773,7 @@ func _measure_days(days: int) -> void:
 		if ms[-1] > STOP_MS:
 			print("STOP %6.1f ms  day %d.%02d  settling %s > %s  day turned %s  camera carried %d frames ago  battles %d" % [
 				ms[-1], kernel.state.absolute_day(), int(session.clock.day_progress * 100.0), settling, session.clock.settling,
-				day != kernel.state.absolute_day(), ms.size() - carried, kernel.state.battles.size()])
+				day != kernel.state.absolute_day(), ms.size() - carried, kernel.state.battle.battles.size()])
 	var over := func(limit: float) -> int:
 		return Array(ms).filter(func(m: float) -> bool: return m > limit).size()
 	print("DAYS  %s  %d days, %d frames: median %.1f ms, p99 %.1f ms, slowest %.1f ms; over 33 ms %d, 50 ms %d, 100 ms %d" % [

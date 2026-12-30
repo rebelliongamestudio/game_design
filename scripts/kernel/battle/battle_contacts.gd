@@ -71,7 +71,7 @@ static func contact_scan(repo: DataRepository) -> Dictionary:
 ## The battle fought at `town` (the earliest id), null when none.
 static func battle_at(state: GameState, town: String) -> Battle:
 	var out: Battle = null
-	for b: Battle in state.battles:
+	for b: Battle in state.battle.battles:
 		if b.town == town and (out == null or b.id < out.id):
 			out = b
 	return out
@@ -372,8 +372,8 @@ static func _reinforce(repo: DataRepository, state: GameState, codes: Array, rea
 		refused: Dictionary = {}) -> void:
 	var last_refused := __refused(state)
 	var lines := {}   # battle index -> where its units stand
-	for i: int in state.battles.size():
-		var b: Battle = state.battles[i]
+	for i: int in state.battle.battles.size():
+		var b: Battle = state.battle.battles[i]
 		if b.town == "" and not (b.att.units as Array).is_empty() and not (b.def.units as Array).is_empty():
 			lines[i] = (b.att.units + b.def.units).filter(func(unit: String) -> bool: return _holds_the_line(state, unit)).map(
 				func(unit: String) -> Vector2i: return Units.at_m(repo, state, unit))
@@ -396,7 +396,7 @@ static func _reinforce(repo: DataRepository, state: GameState, codes: Array, rea
 		if (posts as Dictionary).has(code):
 			continue
 		for i: int in near_ids:
-			var b: Battle = state.battles[i]
+			var b: Battle = state.battle.battles[i]
 			var side := side_for(state, b, code)
 			if side == "" or (b.side(side).units as Array).is_empty(): continue
 			if fields == null:
@@ -447,11 +447,11 @@ static func _holds_the_line(state: GameState, unit: String) -> bool:
 ## ponytail: a 32-bit hash; a collision would hold one refused contact back until its next change.
 static func _fields_sig(repo: DataRepository, state: GameState) -> int:
 	var units: Array = []
-	for b: Battle in state.battles:
+	for b: Battle in state.battle.battles:
 		for side: String in Battle.SIDES:
 			for code: Variant in b.side(side).units:
 				units.append(_unit_sig(repo, state, String(code)))
-	var fields := state.battles.map(func(b: Battle) -> int: return b.fingerprint())
+	var fields := state.battle.battles.map(func(b: Battle) -> int: return b.fingerprint())
 	return hash([fields, units, state.absolute_day(), state.day_resolution == null, repo.balance,
 		MarchPath.of_pack(repo)])
 
@@ -494,7 +494,7 @@ static func contact_skeleton_candidate(repo: DataRepository, state: GameState, p
 		crown_storms := false) -> Battle:
 	var pe := Units.record(state, p)
 	# the side that marched into a standing enemy attacks: a column that halted
-	# in front of one today (halt_day, ArmyMarch.halt_before) did exactly that. A garrison
+	# in front of one today (halt_day, ArmyMarch.__halt_before) did exactly that. A garrison
 	# at its post (TownMilitia) comes to nobody
 	var marched := pe.order == ArmySystem.ORDER_MARCH \
 		or pe.march.halt_day == state.absolute_day()
@@ -539,7 +539,7 @@ static func start_battle(repo: DataRepository, state: GameState, p: String, f: S
 		_decline(state, p, f, b, Msg.diag("battle_contacts.no_way_between"), events)
 		return false
 	state.battle.next_id()   # the one its candidate has
-	state.battles.append(b)
+	state.battle.add_battle(b)
 	for side: String in Battle.SIDES:
 		for member: String in b.side(side).units:
 			if not MilitaryQuality.worn(repo, state, member):   # his flight is no loss to the friends beside him

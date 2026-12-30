@@ -90,8 +90,9 @@ func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 	state.land.set_people(origins[1], "rural_population", 399)
 	repo.battle_outcomes = [SuiteData.filled(RoundTier.new(), tier)]
 	SuiteData.filled(repo.battle_outcomes[0], {"tier": "draw", "eff_max": 1000})
-	state.battles = [Battle.from_dict({"id": 1, "att": {"units": ["a"], "order": {"kind": "attack"}}, "def": {"units": ["b"], "order": {"kind": "hold"}}, "rounds": 0,
-		"town": "", "place_x_m": 0, "place_y_m": 0, "start_day": state.absolute_day(), "cells_version": 1})]
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(Battle.from_dict({"id": 1, "att": {"units": ["a"], "order": {"kind": "attack"}}, "def": {"units": ["b"], "order": {"kind": "hold"}}, "rounds": 0,
+		"town": "", "place_x_m": 0, "place_y_m": 0, "start_day": state.absolute_day(), "cells_version": 1}))
 	# The two stand in their cells, their lines closed, before the day's cursor is frozen.
 	SuiteData.open_country(repo)
 	var attacker := Regiment.edit_of(state, "a")
@@ -100,8 +101,8 @@ func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 	var defender := Regiment.edit_of(state, "b")
 	defender.x_m = 140
 	defender.y_m = 0
-	BattleDeployment.lay_out(repo, state, state.battles[0])
-	BattleDeployment.deploy_day(repo, state, state.battles[0])
+	BattleDeployment.lay_out(repo, state, state.battle.battles[0])
+	BattleDeployment.deploy_day(repo, state, state.battle.battles[0])
 	state.day_resolution = DayResolution.begin(state.day, false, state.absolute_day())
 	state.day_resolution.phase = "FIXED_TACTICAL_SUBSTEPS"
 	state.day_resolution.phase_cursor = DayResolution.PHASES.find("FIXED_TACTICAL_SUBSTEPS")
@@ -112,7 +113,7 @@ func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 	var before := SuiteData.reloaded(state)
 	var result := TickEngine.new(repo).resolve_day(state)
 	assert_eq(result.status, "error")
-	assert_eq(state.battles[0].rounds, 0)
+	assert_eq(state.battle.battles[0].rounds, 0)
 	assert_eq(state.day_resolution.to_dict(), before.day_resolution.to_dict(), "failed commit cannot advance the day cursor")
 	assert_eq(state.day, int(before.day))
 	assert_eq(StateRecord.save_table(state.military_cohorts), StateRecord.save_table(before.military_cohorts))
@@ -120,7 +121,7 @@ func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 	assert_eq(state.world, before.world)
 	for origin: String in origins:
 		assert_eq(state.land.people_of(origin, "rural_population"), before.land.people_of(origin, "rural_population"))
-	assert_not_null(state.battles[0].pending_round, "the failed round retains its one saved RNG draw")
+	assert_not_null(state.battle.battles[0].pending_round, "the failed round retains its one saved RNG draw")
 	var held := SaveLoad.state_hash(state)
 	assert_eq(TickEngine.new(repo).resolve_day(state).status, "error")
 	assert_eq(SaveLoad.state_hash(state), held, "retry draws and charges nothing")

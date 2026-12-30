@@ -191,7 +191,7 @@ func test_the_war_room_is_told_where_the_armies_of_others_stand() -> void:
 ## What a rule asks does not hear of DEV MODE: no town becomes known by it, and no hazard named.
 func test_dev_mode_makes_no_order_legal() -> void:
 	var known := func() -> Array: return data.burgs.keys().filter(func(town: String) -> bool:
-		return ArmyTasks.known_town(data, s, town))
+		return ArmyTasks._known_town(data, s, town))
 	var before: Array = known.call()
 	assert_lt(before.size(), data.burgs.size(), "some town is unknown")
 	DevMode.on = true

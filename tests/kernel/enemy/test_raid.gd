@@ -164,10 +164,10 @@ func test_no_take_off_the_target_or_in_a_battle_or_out_of_raid() -> void:
 	assert_eq(RaidSystem._day_take(repo, s, h), 0, "only a raiding host takes")
 	_raid(s, h, cell)
 	var c0: String = EnemyHost.regiments_of(s, h)[0]
-	s.battles.append(Battle.from_dict({"id": 99, "att": {"units": [c0]}, "def": {"units": []}, "start_day": 1, "rounds": 1,
+	s.battle.add_battle(Battle.from_dict({"id": 99, "att": {"units": [c0]}, "def": {"units": []}, "start_day": 1, "rounds": 1,
 		"place_x_m": 0, "place_y_m": 0, "town": ""}))
 	assert_eq(RaidSystem._day_take(repo, s, h), 0, "a host fighting takes nothing")
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	Regiment.edit_of(s, c0).tie.disengaging = 1
 	assert_eq(RaidSystem._day_take(repo, s, h), 0, "nor one falling back beaten")
 	Regiment.edit_of(s, c0).tie.disengaging = 0
@@ -358,12 +358,12 @@ func _rout_the_raiders(s: GameState, h: String) -> Array:
 	repo.ai_doctrines["raider"].engage_odds_permille = 1
 	for c: String in EnemyHost.regiments_of(s, h):
 		Regiment.edit_of(s, c).extra["battle_plan"] = "attack"
-	var events := BattleDay.settle_day(repo, s)
+	var events := BattleDay._settle_day(repo, s)
 	# Spoils pass only after this routed host physically yields the field.
 	for c: String in EnemyHost.regiments_of(s, h):
 		_place(s, c, at + Vector2i(100000, 0), ArmySystem.ORDER_STANDBY)
 	s.day += 1
-	events.append_array(BattleDay.settle_day(repo, s))
+	events.append_array(BattleDay._settle_day(repo, s))
 	return events
 
 

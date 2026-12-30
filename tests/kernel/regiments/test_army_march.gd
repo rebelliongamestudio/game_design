@@ -79,7 +79,7 @@ func test_a_day_of_marching_covers_the_regiments_own_pace() -> void:
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH)
 	assert_eq(ArmyRoute.heading_of(repo, s, code), Vector2.RIGHT, "it faces the way it was sent")
 
-	var arrived := ArmyMarch.march_day(repo, s)
+	var arrived := ArmyMarch._march_day(repo, s)
 	assert_eq(arrived, [], "three days out, it arrives on none of them")
 	var moved := Units.position_of(repo, s, r).distance_to(home) \
 		* float(MapCoords.metres_per_pack_px(repo))
@@ -95,12 +95,12 @@ func test_it_stops_dead_on_the_spot_it_was_sent_to_and_garrisons() -> void:
 	# Half a day away: it must land ON the destination, never overshoot.
 	var near := home + Vector2(float(step) * 0.5 / float(MapCoords.metres_per_pack_px(repo)), 0.0)
 	ArmyRoute.set_march(repo, s, code, near)
-	var arrived := ArmyMarch.march_day(repo, s)
+	var arrived := ArmyMarch._march_day(repo, s)
 	assert_eq(arrived, [code], "it reports the day it arrives")
 	assert_almost_eq(Units.position_of(repo, s, r).x, near.x, 0.0011)
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_GARRISON,
 		"arriving, it garrisons (2026-09-30: 军队到达目的地后自动驻防)")
-	assert_eq(ArmyMarch.march_day(repo, s), [], "and it does not arrive twice")
+	assert_eq(ArmyMarch._march_day(repo, s), [], "and it does not arrive twice")
 
 
 func test_garrison_halts_a_column_where_it_has_got_to() -> void:
@@ -111,10 +111,10 @@ func test_garrison_halts_a_column_where_it_has_got_to() -> void:
 	var step := float(ArmyRoute.day_step_m(repo, s, code))
 	var k := float(MapCoords.metres_per_pack_px(repo))
 	ArmyRoute.set_march(repo, s, code, home + Vector2(step * 5.0 / k, 0.0))
-	ArmyMarch.march_day(repo, s)
+	ArmyMarch._march_day(repo, s)
 	var half_way: Vector2 = Units.position_of(repo, s, r)
 	ArmyRoute.set_garrison(repo, s, code)
-	ArmyMarch.march_day(repo, s)
+	ArmyMarch._march_day(repo, s)
 	assert_eq(Units.position_of(repo, s, r), half_way, "halted means halted")
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_GARRISON)
 
@@ -228,11 +228,11 @@ func test_the_same_orders_from_the_same_save_give_the_same_march() -> void:
 	var dest: Vector2 = Units.position_of(repo, a, r) + Vector2(step * 3.7 / k, step * 2.3 / k)
 	ArmyRoute.set_march(repo, a, code, dest)
 	for i in 3:
-		ArmyMarch.march_day(repo, a)
+		ArmyMarch._march_day(repo, a)
 	var b := SuiteData.reloaded(a)
 	for i in 4:
-		ArmyMarch.march_day(repo, a)
-		ArmyMarch.march_day(repo, b)
+		ArmyMarch._march_day(repo, a)
+		ArmyMarch._march_day(repo, b)
 	assert_eq(b.regiments[code].x_m, a.regiments[code].x_m)
 	assert_eq(b.regiments[code].y_m, a.regiments[code].y_m)
 

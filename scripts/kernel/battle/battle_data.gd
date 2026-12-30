@@ -1,9 +1,18 @@
 class_name BattleData
 extends SubjectData
-## What the battles keep beside themselves: what the regiments were told to do in them, the events put to a commander,
-## and the last number given. The battles, which was merged into which, their warrants and the records of those that
-## are over are GameState's: subjects below read them.
+## The battles of a reign: those being fought, which was merged into which, the warrants given for them and the records of
+## those that are over; and what they keep beside themselves: what the regiments were told to do in them, the events put
+## to a commander, and the last number given. Who is in which battle: Battle.of; the rules: BattleSystem.
 
+## The battles being fought.
+var battles: Array[Battle] = []
+## A merged-away battle's id (as a string) -> the id it merged into (BattleMerge);
+## Battle.by_id and canonical follow it, chains included.
+var battle_aliases: Dictionary[String, int] = {}
+## The warrants of battle in the order they were given, kept with what came of them after their battle is over (BattleOrders).
+var battle_orders: Array[BattleOrder] = []
+## What each battle that is over came to, in the order they ended (BattleReport).
+var battle_records: Array[BattleRecord] = []
 ## What each regiment and foe was told to do in its battles, by its code (BattleTaskSystem).
 var unit_tasks: Dictionary[String, UnitTasks] = {}
 ## Saved daily offers (including no-event), decisions and durable report receipts.
@@ -12,11 +21,52 @@ var battle_events: Array[BattleEvent] = []
 var foe_next_id := 0
 
 
+# --- The battles -------------------------------------------------------------------
+
 func next_id() -> int:
 	touch()
 	foe_next_id += 1
 	return foe_next_id
 
+
+func add_battle(battle: Battle) -> void:
+	_add(battles, battle)
+
+
+## The battle at `at` of the list, to be written. Found by its id: Battle.edit_of.
+func battle_at_to_write(at: int) -> Battle:
+	return _edit_at(battles, at) as Battle
+
+
+## The battles `ids` are over, called off, or merged into another.
+func take_off(ids: Array[int]) -> void:
+	touch()
+	battles = battles.filter(func(battle: Battle) -> bool: return not battle.id in ids)
+
+
+## `gone` has become part of `into`, and so has all that had become part of it.
+func merge_into(gone: int, into: int) -> void:
+	touch()
+	for key in battle_aliases:
+		if battle_aliases[key] == gone:
+			battle_aliases[key] = into
+	battle_aliases[str(gone)] = into
+
+
+func add_order(order: BattleOrder) -> void:
+	_add(battle_orders, order)
+
+
+## The warrant `id`, to be written; null for none.
+func order_to_write(id: String) -> BattleOrder:
+	return _edit_where(battle_orders, func(order: BattleOrder) -> bool: return order.request.id == id) as BattleOrder
+
+
+func add_record(record: BattleRecord) -> void:
+	_add(battle_records, record)
+
+
+# --- What they keep beside themselves ----------------------------------------------
 
 ## The tasks of `unit`, to be written; made with the first.
 func tasks_or_new(unit: String) -> UnitTasks:

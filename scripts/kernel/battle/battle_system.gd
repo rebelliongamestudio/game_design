@@ -9,7 +9,7 @@ extends RefCounted
 
 ## --- A battle's life --------------------------------------
 ##
-## A battle is a Dictionary in GameState.battles: {id (from foe_next_id), att,
+## A battle is a Dictionary in BattleData.battles: {id (from foe_next_id), att,
 ## def (regiment codes, in the order they came), start_day (absolute),
 ## rounds (fought so far), place_x_m, place_y_m (whole metres), town ("" in
 ## the open)}. Hostility is the player's regiments against GameState.foes.
@@ -98,7 +98,7 @@ static func step_battle(repo: DataRepository, state: GameState, battle_id: int) 
 		var out_of_it: Array = events.reduce(func(codes: Array, event: BattleNews) -> Array:
 			return codes + event.leavers().map(func(gone: BattleNews.Leaver) -> String: return gone.code), [])
 		if bool(result["ended"]):
-			Battle.take_off(state, [battle.id])
+			state.battle.take_off([battle.id])
 			out_of_it.append_array(battle.att.units + battle.def.units)
 		ArmyGround.open_out(repo, state, out_of_it)
 	var step := Step.new()

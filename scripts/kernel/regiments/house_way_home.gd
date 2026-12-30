@@ -2,7 +2,7 @@ class_name HouseWayHome
 extends RefCounted
 ## The way home of a house's regiment that an enemy shuts (docs/design/ECONOMY_SYSTEM.md §5.2).
 ## Stopped by an enemy on its march home, outside its house's land, it is cut off (`cut_off` on its
-## record in GameState.regiments, until it is home or no longer on its own, HouseLevies.on_its_own) and the king gets a
+## record in GameState.regiments, until it is home or no longer on its own, HouseLevies._on_its_own) and the king gets a
 ## letter that day. From then on it goes round the enemies it meets (MarchClearance.clearance). Only
 ## one that stands at its home town keeps it out: it goes to the nearest town the realm holds and waits
 ## there, or where it stands if there is none, and sets out again when he is gone.
@@ -15,22 +15,22 @@ const STAY := Vector2i(-1, -1)
 
 ## The day's end: finds the regiments cut off today and tells the king, a letter a house.
 ## After HouseLevies ended the service of those stopped on their march home.
-static func step_day(repo: DataRepository, state: GameState) -> void:
+static func _step_day(repo: DataRepository, state: GameState) -> void:
 	var ground: MarchGround = null   # made for the first regiment that asks
 	var told := {}
 	var codes: Array = state.regiments.keys()
 	codes.sort()
 	for code: String in codes:
 		var entry: Regiment = state.regiments[code]
-		if entry.house_service.cut_off >= 0 and not HouseLevies.on_its_own(state, code):
+		if entry.house_service.cut_off >= 0 and not HouseLevies._on_its_own(state, code):
 			entry = Regiment.edit_of(state, code)
 			entry.house_service.unset("cut_off")   # the king leads it now: it halts before an enemy again
 		var march := entry.march
 		var foe := march.halted_by
 		var halt_aim: Array = march.halt_aim_m if not march.halt_aim_m.is_empty() else [-1, -1]
-		if foe == "" or entry.house_service.cut_off >= 0 or not HouseLevies.on_its_own(state, code) \
+		if foe == "" or entry.house_service.cut_off >= 0 or not HouseLevies._on_its_own(state, code) \
 				or entry.tie.captured \
-				or StateRecord.from_pairs([halt_aim])[0] != home_m(repo, state, code):
+				or StateRecord.from_pairs([halt_aim])[0] != _home_m(repo, state, code):
 			continue
 		var family := HouseMen.house_of(repo, state, code)
 		if family == MapManors.crown(state) or HouseLevies.engaged(repo, state, code):
@@ -42,17 +42,17 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 			continue
 		Regiment.edit_of(state, code).house_service.cut_off = state.absolute_day()
 		var line := {"regiment": code, "foe": foe}
-		if __shut(repo, state, code, home_m(repo, state, code), ground):
+		if __shut(repo, state, code, _home_m(repo, state, code), ground):
 			line["town"] = __refuge(repo, state, code, ground)
 		(told.get_or_add(family, []) as Array).append(line)
 	for family: String in told:
-		MissiveLog.add(repo, state, RegimentLetters.cut_off(repo, state, family, told[family]))
+		MissiveLog.add(repo, state, RegimentLetters._cut_off(repo, state, family, told[family]))
 
 
 ## Where a cut-off regiment goes today, whole metres: home unless an enemy stands there, else the
 ## nearest town the realm holds; STAY to wait where it is.
-static func goal_m(repo: DataRepository, state: GameState, code: String, ground: MarchGround) -> Vector2i:
-	var home := home_m(repo, state, code)
+static func _goal_m(repo: DataRepository, state: GameState, code: String, ground: MarchGround) -> Vector2i:
+	var home := _home_m(repo, state, code)
 	if not __shut(repo, state, code, home, ground):
 		return home
 	var town := __refuge(repo, state, code, ground)
@@ -63,8 +63,8 @@ static func goal_m(repo: DataRepository, state: GameState, code: String, ground:
 
 
 ## Its home town's point, whole metres; STAY for a regiment with no known home town.
-static func home_m(repo: DataRepository, state: GameState, code: String) -> Vector2i:
-	var town := HouseLevies.home_town(repo, state, code)
+static func _home_m(repo: DataRepository, state: GameState, code: String) -> Vector2i:
+	var town := HouseLevies._home_town(repo, state, code)
 	return MapManors.town_point_m(repo, town) if repo.burgs.has(town) else STAY
 
 

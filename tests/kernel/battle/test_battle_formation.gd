@@ -29,7 +29,8 @@ func _unit_fixture() -> Dictionary:
 	codes.sort()
 	var battle := Battle.from_dict({"id": 981, "att": {"units": [codes[0], codes[1]]}, "def": {"units": [state.foes.keys()[0]]},
 		"place_x_m": 0, "place_y_m": 0, "town": ""})
-	state.battles.assign([battle])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(battle)
 	BattleFormation.ensure(battle)
 	return {"repo": repo, "state": state, "battle": battle, "a": String(codes[0]), "b": String(codes[1])}
 
@@ -60,6 +61,6 @@ func test_saved_deployments_add_no_combat_factor_and_round_trip() -> void:
 	assert_eq(BattleRounds.unit_strength(f.repo, f.state, f.a, Callable(), false), plain,
 		"an old saved line and its disorder change nothing")
 	var restored := SuiteData.reloaded(f.state)
-	assert_eq(Rows.of(restored.battles[0].conduct.unit_formations), Rows.of(f.battle.conduct.unit_formations), "old records load unchanged")
+	assert_eq(Rows.of(restored.battle.battles[0].conduct.unit_formations), Rows.of(f.battle.conduct.unit_formations), "old records load unchanged")
 	BattleSystem.finish_day(f.repo, f.state)
 	assert_eq(f.battle.att.formation.current, "wedge", "nothing advances a retired deployment")

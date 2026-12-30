@@ -122,7 +122,7 @@ func __codes(wanted: Callable) -> Array[String]:
 
 
 ## The next revision, pending on every unit it still has to reach (never a released one).
-func revise(next: Revision, why: Variant, day: int) -> void:
+func _revise(next: Revision, why: Variant, day: int) -> void:
 	touch()
 	revisions.append(next)
 	for code in held_units():

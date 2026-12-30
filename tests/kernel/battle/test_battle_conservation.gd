@@ -24,7 +24,7 @@ func _fixture() -> Dictionary:
 	var enemy := String(state.foes.keys()[0])
 	var battle := Battle.from_dict({"id": 5551, "att": {"units": [code]}, "def": {"units": [enemy]}, "rounds": 0,
 		"start_day": state.absolute_day(), "place_x_m": 0, "place_y_m": 0, "town": ""})
-	state.battles.append(battle)
+	state.battle.add_battle(battle)
 	return {"repo": repo, "state": state, "code": code, "extra": extra, "enemy": enemy, "battle": battle}
 
 func test_600_and_700_unique_participants_and_wounded_captives() -> void:
@@ -40,7 +40,7 @@ func test_600_and_700_unique_participants_and_wounded_captives() -> void:
 		MenMove.OfCohort.new(id, "fit", "dead", 35),
 		MenMove.OfCohort.new(String(f.code) + ":noble", "fit", "wounded", 12),
 		MenMove.OfCohort.new(String(f.code) + ":noble", "fit", "dead", 5)], "Authored conservation example").is_ok())
-	assert_true(PrisonerSystem.capture(f.repo, f.state, PrisonerSystem.Capture.new("example-60", 5551, {f.enemy: 1},
+	assert_true(BattleCaptives.take(f.repo, f.state, PrisonerSystem.Capture.new("example-60", 5551, {f.enemy: 1},
 		[MenMove.OfCohort.new(id, "fit", "captured_current", 37),
 			MenMove.OfCohort.new(id, "wounded", "captured_current", 18),
 			MenMove.OfCohort.new(String(f.code) + ":noble", "fit", "captured_current", 3),
@@ -93,7 +93,7 @@ func test_shared_meal_phase_charges_current_holder_once() -> void:
 	EnemyAi.step_day(f.repo, f.state)
 	assert_eq(f.state.foes[f.enemy].supplies, enemy_before, "AI anticipates its meal without charging before surrender")
 	f.state.force.host_to_write(host).put_depot(0)   # no wagons come (HostRoad)
-	assert_true(PrisonerSystem.capture(f.repo, f.state, PrisonerSystem.Capture.new("meal-captives", 5551, {f.enemy: 1},
+	assert_true(BattleCaptives.take(f.repo, f.state, PrisonerSystem.Capture.new("meal-captives", 5551, {f.enemy: 1},
 		[MenMove.OfCohort.new(String(f.code) + ":common", "fit", "captured_current", 60)], "Receiving prisoners before meal")).is_ok())
 	var expected := ArmyStores.day_bite(ArmyStores.supply_use(f.repo, Units.row(f.repo, f.enemy, f.state), f.state), 30)
 	ai.eat_day(f.repo, f.state)
@@ -146,13 +146,13 @@ func test_the_wounded_of_a_battle_are_its_own() -> void:
 	assert_true(MilitaryRoster.transfer_units(f.repo, f.state, "round", [MenMove.OfUnit.new(f.code, "fit", "wounded", 20),
 		MenMove.OfUnit.new(f.code, "fit", "dead", 5)], "This battle").is_ok())
 	assert_eq(told.call(), [600, 20, 5, 0])
-	ArmySystem.recover_month(f.repo, f.state)
+	BattleReport.recovered(f.state, ArmySystem.recover_month(f.repo, f.state, Battle.striking(f.state)))
 	assert_eq(ArmySystem.wounded_count(f.repo, f.state, f.code), 56, "a fifth are back in the ranks")
 	assert_eq(told.call(), [600, 20, 5, 0], "and they are of those who came wounded")
 	f.state = SuiteData.reloaded(f.state)
 	f.battle = Battle.by_id(f.state, 5551)
 	assert_eq(told.call(), [600, 20, 5, 0], "after a load")
-	assert_true(PrisonerSystem.capture(f.repo, f.state, PrisonerSystem.Capture.new("taken", 5551, {f.enemy: 1},
+	assert_true(BattleCaptives.take(f.repo, f.state, PrisonerSystem.Capture.new("taken", 5551, {f.enemy: 1},
 		[MenMove.OfCohort.new(id, "wounded", "captured_current", 40)], "Taken where they lay")).is_ok())
 	assert_eq(told.call(), [600, ArmySystem.wounded_count(f.repo, f.state, f.code), 5, 40], "all who lie there still are of this battle")
 	var record := BattleReport.snapshot(f.repo, f.state, 5551)
@@ -160,16 +160,16 @@ func test_the_wounded_of_a_battle_are_its_own() -> void:
 
 func test_battle_defeat_rescues_custody_before_removing_holder() -> void:
 	var f := _fixture()
-	assert_true(PrisonerSystem.capture(f.repo, f.state, PrisonerSystem.Capture.new("held-before-defeat", 5551, {f.enemy: 1},
+	assert_true(BattleCaptives.take(f.repo, f.state, PrisonerSystem.Capture.new("held-before-defeat", 5551, {f.enemy: 1},
 		[MenMove.OfCohort.new(String(f.code) + ":common", "fit", "captured_current", 60)], "Enemy held sixty prisoners")).is_ok())
 	assert_true(MilitaryRoster.transfer_units(f.repo, f.state, "holder-wiped", [MenMove.OfUnit.new(f.enemy, "fit", "dead", MilitaryRoster.fit(f.state, f.enemy))], "The holder is wiped out").is_ok())
-	assert_true(PrisonerSystem.settle_unguarded(f.repo, f.state).is_ok())
+	assert_true(PrisonerSystem.settle_unguarded(f.repo, f.state, Battle.fighters(f.state)).is_ok())
 	assert_eq(PrisonerSystem.held_counts(f.state, f.enemy).total(), 60, "An active battlefield retains controller-based settlement")
 	var result := BattleSystem.step_battle(f.repo, f.state, 5551)
 	assert_eq(result.status, "complete")
 	assert_eq(PrisonerSystem.held_counts(f.state, f.enemy).total(), 0)
 	assert_eq(int(f.state.military_cohorts[String(f.code) + ":common"].released), 60)
-	assert_true(f.state.battles.is_empty())
+	assert_true(f.state.battle.battles.is_empty())
 	assert_true(BattleRecord.find(f.state, 5551) != null)
 
 func test_outside_recovery_then_battle_deaths_never_create_negative_survivors() -> void:
@@ -220,7 +220,7 @@ func _run_phases(engine: TickEngine, state: GameState, first: String, until: Str
 
 func test_day_entry_releases_prisoners_after_the_last_guard_is_lost_outside_battle() -> void:
 	var f := _fixture()
-	f.state.battles.clear()
+	Battle.take_off(f.state, Battle.ids(f.state))
 	assert_true(PrisonerSystem.capture(f.repo, f.state, PrisonerSystem.Capture.new("noncombat-holder", 0, {f.enemy: 1},
 		[MenMove.OfCohort.new(String(f.code) + ":common", "fit", "captured_current", 60)], "Prisoners before loss of the guards")).is_ok())
 	assert_true(MilitaryRoster.transfer_units(f.repo, f.state, "last-guard-deserts", [MenMove.OfUnit.new(f.enemy, "fit", "released", MilitaryRoster.fit(f.state, f.enemy))], "Desertion removes the last fit guard").is_ok())
