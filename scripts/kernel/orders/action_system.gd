@@ -54,8 +54,8 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 	if given != null and given.rests_itself():
 		return given.refusal(0.0)
 	var rest := given.rest_key() if given != null else req.action_code
-	if state.cooldowns.get(rest, 0) > state.tick:
-		return Msg.make("order.refused.cooldown", {"action": rule.named(), "date": Calendar.date(int(state.cooldowns[rest]), 1)})
+	if state.orders.is_resting(rest, state.tick):
+		return Msg.make("order.refused.cooldown", {"action": rule.named(), "date": Calendar.date(int(state.orders.cooldowns[rest]), 1)})
 	# The cost row's gold counts too (the clerks' fees, the factor's fee...),
 	# so an order never leaves the chest below zero.
 	var needs := (given.price() if given != null else rule.gold_cost(data)) + OrderCost.gold_of(data, req.action_code)
@@ -288,7 +288,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			var what := Msg.make("outcome.carry.area_recall") if req.action_code == "ARMY_TASK_CANCEL" \
 				else Msg.make("outcome.carry.area_task", {"kind": task.label(data)})
 			for code in issued.units:
-				if req.action_code == "ARMY_TASK" and state.war_drafts.erase(code):
+				if req.action_code == "ARMY_TASK" and state.orders.strike_draft(code):
 					effects.append(Effect.Note.new("war_draft", Msg.make("outcome.army.draft_set_aside", {"regiment": code})))
 				_send_courier(state, effects, code, CourierOrder.AreaWarrant.new(issued.id, issued.revision), what)
 		"SIEGE_PLAN":
@@ -333,7 +333,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 				{"province": province, "n": CourierSystem.days_left(data, state, c)})))
 	var cd := rule.cooldown_ticks
 	if cd > 0:
-		state.cooldowns[given.rest_key() if given != null else req.action_code] = state.tick + cd
+		state.orders.rest(given.rest_key() if given != null else req.action_code, state.tick + cd)
 	var decreed := decreeing.decreed if decreeing != null else {}
 	var law_before := decreeing.law_before if decreeing != null else ""
 	var drift := __judge(state, req.action_code, sig_params, decreed, adviser, law_before)
@@ -373,7 +373,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	outcome.drift = drift
 	if req.action_code in ["BATTLE_ORDER", "BATTLE_TASK", "BATTLE_TASK_CANCEL"] or req.action_code in ARMY_TASK_CODES:
 		outcome = outcome.in_whole_numbers()
-	state.recent_outcomes.append(outcome)
+	state.orders.file(outcome)
 	if req.action_code == "BATTLE_ORDER":
 		BattleOrder.edit_of(state, String(req.params["request_id"])).action_outcome = outcome.to_dict()
 	if req.action_code in ["BATTLE_TASK", "BATTLE_TASK_CANCEL"]:
@@ -407,7 +407,7 @@ func __judge(state: GameState, code: String, params: Dictionary, decreed: Dictio
 	var drift := OpinionDrift.apply(data, state, sig, named, row != null and row.monthly, adviser)
 	var over: Variant = LawRule.phrase(String(decreed["law"]), String(decreed["value"])) if decreed.has("value") else named
 	var law := String(decreed["law"]) if code == CourierOrder.Decree.ACTION and decreed.has("value") else ""
-	CouncilDebates.open(data, state, code, over, sig, drift, law, law_before)
+	CouncilDebates.open(data, state, state.orders.is_resting(CouncilDebates.RULE, state.tick), code, over, sig, drift, law, law_before)
 	return drift
 
 

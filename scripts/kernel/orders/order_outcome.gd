@@ -1,7 +1,7 @@
 class_name OrderOutcome
 extends StateRecord
 ## What an order did, line by line, or why it did nothing (`ok`, `error`). The month's laws and
-## the development of the realm file theirs the same way. state.recent_outcomes holds those of
+## the development of the realm file theirs the same way. state.orders.recent_outcomes holds those of
 ## the month that runs; a receipt that answers a repeated order keeps the saved row
 ## (to_dict, of_row). Only here a row becomes an effect again (effects_of).
 

@@ -69,7 +69,7 @@ func test_an_older_saves_draft_keeps_its_refusal_as_written() -> void:
 func test_an_old_save_has_no_drafts() -> void:
 	var d := state.to_dict()
 	d.erase("war_drafts")
-	assert_true(GameState.from_dict(d).war_drafts.is_empty())
+	assert_true(GameState.from_dict(d).orders.war_drafts.is_empty())
 
 
 func test_a_real_order_sets_the_draft_aside_and_says_so() -> void:

@@ -108,7 +108,7 @@ func test_a_choice_costs_its_gold_and_the_other_score_and_closes_the_tier() -> v
 func test_the_outcome_says_what_was_paid_begun_and_lost() -> void:
 	__reach("renaissance")
 	sys.execute(__ask("masons_school"), s)
-	var effects: Array[Effect] = s.recent_outcomes[-1].effects
+	var effects: Array[Effect] = s.orders.recent_outcomes[-1].effects
 	var said := effects.map(func(e: Effect) -> String: return Words.text(NameAnswers.of(repo, s), e.reason))
 	assert_eq(said, ["The Masons' School: its price", "The Masons' School: mastered in 120 days", "the realm chose to learn: The Masons' School"])
 

@@ -33,7 +33,7 @@ func test_screen_builds_suggestion_executes_and_labels_are_natural_language() ->
 		assert_false("_" in b.text, "label must be natural-language prose, not a code (COUNCIL_SYSTEM.md)")
 	buttons[0].pressed.emit()
 	await wait_process_frames(2)
-	assert_ne(session.kernel.state.recent_outcomes, [], "the click must actually execute an order")
+	assert_ne(session.kernel.state.orders.recent_outcomes, [], "the click must actually execute an order")
 	# There is no End Turn: an order never moves the month.
 	assert_null(screen.find_child("EndTurn", true, false))
 	assert_eq(session.kernel.state.tick, 1)

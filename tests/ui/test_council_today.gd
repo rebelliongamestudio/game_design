@@ -15,7 +15,7 @@ func _tenth_month(gold: float, grain: float) -> void:
 	session.run(&"next_tick")
 	session.fixture(func(s: GameState) -> void:
 		s.tick = 9
-		s.advice.clear()
+		s.orders.advice.clear()
 		s.debate = null
 		s.pending_event = null
 		s.event_state = EventState.new()

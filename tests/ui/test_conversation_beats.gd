@@ -74,7 +74,7 @@ func test_event_beat_first_when_pending() -> void:
 ## still be reflected. This test covers the "last tick's already-decided
 ## outcomes" half of that (report.outcomes -> council_summary_open + one
 ## council_summary_decision per outcome); the "resolved this session" half
-## (state.recent_outcomes -> council_summary_now) is covered in
+## (state.orders.recent_outcomes -> council_summary_now) is covered in
 ## tests/ui/test_conversation_scene.gd, since it needs a live quick-reply.
 func test_summary_reflects_outcomes_without_numbers() -> void:
 	var s := SuiteData.campaign(data, 42)

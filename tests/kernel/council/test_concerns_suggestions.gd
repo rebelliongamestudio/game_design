@@ -222,7 +222,7 @@ func test_no_advice_stands_two_months_running() -> void:
 		SuggestionGenerator.remember(s, sugs)
 		s.tick += 1
 	var back := SuiteData.reloaded(s)
-	assert_eq(back.advice, s.advice, "a save keeps what was proposed")
+	assert_eq(back.orders.advice, s.orders.advice, "a save keeps what was proposed")
 
 
 ## Every line a concern or an order is spoken with is in the templates, with its reply.

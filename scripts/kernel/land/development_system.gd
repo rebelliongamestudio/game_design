@@ -253,10 +253,8 @@ static func months_to(repo: DataRepository, state: GameState, axis: String, aim:
 
 ## The month's settlement of the axes (TickEngine.advance, once a month):
 ## for the player's realm and each axis, the laws' drift lines in file order via
-## `move`, then the decay line. Returns the applied steps, and files the
-## player's under one DEVELOPMENT outcome in `state.recent_outcomes`, each a
-## line on its axis. The foreign realms' are returned too but never filed as
-## the player's.
+## `move`, then the decay line; then the foreign realms', which follow their rulers.
+## Returns the applied steps. The king is told of his own (`lines_of`) under one OUTCOME.
 static func settle_month(repo: DataRepository, state: GameState) -> Array[Step]:
 	DevelopmentSystem.seed(repo, state)
 	var out: Array[Step] = []
@@ -267,9 +265,6 @@ static func settle_month(repo: DataRepository, state: GameState) -> Array[Step]:
 		for step in DevelopmentSystem.law_drift(repo, state, axis):
 			DevelopmentSystem._take_step(repo, state, step, out)
 		DevelopmentSystem._take_step(repo, state, decay_line(repo, state, player, axis), out)
-	# The foreign realms follow their rulers; their steps join the returned list
-	# but are never filed as the player's DEVELOPMENT outcome.
-	_file(state, out)
 	for step in ai_lines(repo, state):
 		DevelopmentSystem._take_step(repo, state, step, out)
 	return out
@@ -337,13 +332,13 @@ static func _take_step(repo: DataRepository, state: GameState, step: Step, out: 
 		out.append(Step.new(step.realm, step.axis, int(applied.delta), step.reason))
 
 
-static func _file(state: GameState, steps: Array[Step]) -> void:
-	if steps.is_empty():
-		return
-	var outcome := OrderOutcome.new(OUTCOME, Msg.make("law.development_moved"))
+## What moved in `realm`, of `steps`, each a line on its axis.
+static func lines_of(steps: Array[Step], realm: String) -> Array[Change.OfMetric]:
+	var out: Array[Change.OfMetric] = []
 	for step in steps:
-		outcome.effects.append(Change.OfMetric.new(step.axis, step.delta, step.reason))
-	state.recent_outcomes.append(outcome)
+		if step.realm == realm:
+			out.append(Change.OfMetric.new(step.axis, step.delta, step.reason))
+	return out
 
 
 # --- effects ---------------------------------------------------

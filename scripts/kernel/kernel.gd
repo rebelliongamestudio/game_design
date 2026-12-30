@@ -583,9 +583,8 @@ func __order_cost(req: ActionRequest) -> EventSystem.Cost:
 	return engine.actions.cost_of(req, state) if state != null else null
 
 func __apply_event_choice(choice_id: String) -> OrderOutcome.OfEvent:
-	var out := engine.events.apply_choice(choice_id, state)
+	var out := AnswerOrders.answer(engine.events, engine.actions, state, choice_id)
 	if out != null:
-		AnswerOrders.carry_out(engine.actions, state, out)
 		__changed = true
 	return out
 
@@ -741,7 +740,7 @@ func __strike_draft(code: String) -> bool:
 
 func __discard_drafts() -> void:
 	if WarDrafts.any(state):
-		state.war_drafts.clear()
+		state.orders.strike_every_draft()
 		__changed = true
 
 ## The resolutions as they would be sealed now (WarDrafts.review): a what-if,

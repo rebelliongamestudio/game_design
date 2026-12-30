@@ -47,7 +47,7 @@ func price() -> float:
 	return data.actions[request.action_code].gold_cost(data)
 
 
-## What its rest is kept under in `state.cooldowns`.
+## What its rest is kept under in `state.orders.cooldowns`.
 func rest_key() -> String:
 	return request.action_code
 

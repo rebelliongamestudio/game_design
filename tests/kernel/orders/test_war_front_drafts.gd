@@ -195,4 +195,4 @@ func test_a_facing_must_be_a_whole_degree_and_it_all_saves() -> void:
 	assert_eq(typeof(back.regiments[code].facing_deg), TYPE_INT)
 	assert_eq(back.regiments[code].hold_after.to_dict(), {"stance": "hold", "facing": 90, "id": 3})
 	assert_eq(typeof(back.regiments[code].hold_after.id), TYPE_INT)
-	assert_true(WarDraft.same(back.war_drafts[code], s.war_drafts[code]))
+	assert_true(WarDraft.same(back.orders.war_drafts[code], s.orders.war_drafts[code]))

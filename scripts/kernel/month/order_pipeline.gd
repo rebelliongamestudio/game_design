@@ -31,11 +31,10 @@ static func apply_order(data: DataRepository, state: GameState, engine: TickEngi
 		if req.action_code == "EVENT_CHOICE":
 			var answered: OrderOutcome.OfEvent = null
 			if answer.event_id == PendingEvent.id_of(state.pending_event):   # another may have taken its place since
-				answered = engine.events.apply_choice(String(req.params.get("choice_id", "")), state)
+				answered = AnswerOrders.answer(engine.events, engine.actions, state, String(req.params.get("choice_id", "")))
 			if answered == null:
 				done.rejected.append(OrderOutcome.refused(req.action_code, Msg.make("order.refused.no_choice_awaits")))
 			else:
-				AnswerOrders.carry_out(engine.actions, state, answered)
 				done.executed.append(answered)
 			continue
 		var err := engine.actions.validate(req, state)

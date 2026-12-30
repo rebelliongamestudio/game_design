@@ -66,11 +66,11 @@ func test_round_trip() -> void:
 	var s := CampaignFactory.new_campaign(data, 42)
 	s.tick = 9
 	s.metrics["treasury"] = 123.5
-	s.cooldowns["LEVY_RAISE"] = 12
+	s.orders.cooldowns["LEVY_RAISE"] = 12
 	var s2 := SuiteData.reloaded(s)
 	assert_eq(s2.tick, 9)
 	assert_eq(s2.metrics["treasury"], 123.5)
-	assert_eq(s2.cooldowns["LEVY_RAISE"], 12)
+	assert_eq(s2.orders.cooldowns["LEVY_RAISE"], 12)
 	assert_eq(s2.rng.randi_range(0, 9999), s.rng.randi_range(0, 9999))
 
 ## A save written before the pools existed carries neither key. Loading one

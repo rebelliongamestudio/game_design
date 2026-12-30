@@ -357,7 +357,8 @@ static func impose(repo: DataRepository, state: GameState, law: String, raw: Str
 ## longer holds, or a town with no camp now, is "lost", and one held by a house
 ## that obstructs (FactionSystem.lays_aside) is "laid_aside": nothing is written.
 ## A unit's courier was already lost (CourierArrivals.ride_one) if the unit is gone.
-static func deliver(repo: DataRepository, state: GameState, c: Courier) -> CourierRide:
+## `paid` takes what the realm pays for the change, applied already, for the caller to tell.
+static func deliver(repo: DataRepository, state: GameState, c: Courier, paid: Array[Change.OfMetric]) -> CourierRide:
 	var order := c.first() as CourierOrder.Decree   # a decree's courier carries it alone
 	var key := order.scope_key
 	var law := order.law
@@ -378,7 +379,9 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Couri
 	if was != null and (was.decree_id > version.decree_id or was.same_as(version)):
 		ride.what = CourierRide.STALE
 		return ride
-	LawEffects.apply_lines(repo, state, __take_up(repo, state, key, law, version))
+	var lines := __take_up(repo, state, key, law, version)
+	LawEffects.apply_lines(repo, state, lines)
+	paid.append_array(lines)
 	return ride
 
 

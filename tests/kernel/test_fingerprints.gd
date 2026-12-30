@@ -99,7 +99,7 @@ func test_a_write_to_any_field_of_a_draft_shows() -> void:
 	var draft := WarDraft.new()
 	draft.hold = WarDraft.Hold.new()
 	draft.waypoints_m = [Vector2i(1, 2)]
-	state.war_drafts["r1"] = draft
+	state.orders.pencil("r1", draft)
 	_assert_every_write_shows("war_drafts", draft.hold)
 	_assert_every_write_shows("war_drafts", draft)
 
@@ -164,7 +164,7 @@ func test_whether_a_change_is_counted_in_whole_ones_shows() -> void:
 	var outcome := OrderOutcome.new("TAX_SET")
 	outcome.effects = [note]
 	state.world_log.append(entry)
-	state.recent_outcomes.append(outcome)
+	state.orders.file(outcome)
 	_assert_shows("world_log", {"an entry": func() -> void: entry.whole = true})
 	_assert_shows("recent_outcomes", {"a note": func() -> void: note.whole = true})
 
