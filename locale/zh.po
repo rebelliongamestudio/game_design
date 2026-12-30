@@ -1072,6 +1072,24 @@ msgstr "{place}的{works}，完好度 {integrity}/1000"
 msgid "battle.refused.commander_unavailable"
 msgstr "提名的战场指挥官无法到任或不在场"
 
+msgid "battle.report.end.foe_emptied"
+msgstr "战场上已没有敌军"
+
+msgid "battle.report.end.foe_unfought"
+msgstr "两军交锋之前，敌军就离开了战场"
+
+msgid "battle.report.end.foe_withdrawn"
+msgstr "敌军撤走了"
+
+msgid "battle.report.end.own_emptied"
+msgstr "战场上已没有我军"
+
+msgid "battle.report.end.own_unfought"
+msgstr "两军交锋之前，我军就离开了战场"
+
+msgid "battle.report.end.own_withdrawn"
+msgstr "我军撤走了"
+
 msgid "battle.report.event"
 msgstr "战场事件"
 
@@ -2260,6 +2278,9 @@ msgstr "来自{town}的道路在{place}附近被{who}切断。{help}"
 msgid "card.supply.cutter.garrison"
 msgstr "{town}的守军"
 
+msgid "card.supply.cutter.hosts"
+msgstr "{raider_realm}的 {count} 支大军"
+
 msgid "card.supply.cutter.unseen"
 msgstr "一支我们没见过的敌军"
 
@@ -2351,9 +2372,6 @@ msgid "card.terrain_coast"
 msgstr "{terrain} · 海岸"
 
 msgid "card.the_crown"
-msgstr "王室"
-
-msgid "card.the_crown_cap"
 msgstr "王室"
 
 msgid "card.tip.area"
@@ -5997,8 +6015,11 @@ msgstr "{character}因此对你有些不满。"
 msgid "court.lesson.down"
 msgstr "{field_lower}少了{num}"
 
+msgid "court.lesson.given_on"
+msgstr "{date}，你下过这道命令：{label}。"
+
 msgid "court.lesson.moved"
-msgstr "眼下变了的有：{items}。"
+msgstr "它带来的变化：{items}。"
 
 msgid "court.lesson.pleased"
 msgstr "{character}因此更看重你。"
@@ -20954,7 +20975,7 @@ msgid "law.places"
 msgstr "地点"
 
 msgid "law.price"
-msgstr "{couriers} · {gold} 金 · 最多 {days}送达"
+msgstr "{couriers} · {gold} 金 · 照眼下的天气约 {days}送达"
 
 msgid "law.price_couriers"
 msgid_plural "law.price_couriers"
@@ -26853,9 +26874,6 @@ msgstr "庄园"
 msgid "ui.manors.column.value"
 msgstr "价值"
 
-msgid "ui.manors.crown_short"
-msgstr "王室"
-
 msgid "ui.manors.every_house"
 msgstr "所有家族"
 
@@ -26878,10 +26896,7 @@ msgid "ui.manors.subsistence"
 msgstr "自给"
 
 msgid "ui.manors.summary"
-msgstr "{scope}共有 {count} 座庄园 — 王室持有其中 {crown} 座，每月税收 {gold} 金"
-
-msgid "ui.manors.the_crown"
-msgstr "王室"
+msgstr "{scope}共有 {count} 座庄园 — 你的家族持有其中 {crown} 座，每月税收 {gold} 金"
 
 msgid "ui.manors.the_realm"
 msgstr "本王国"
@@ -27529,6 +27544,9 @@ msgstr "{name}战前看准了：{how}。"
 msgid "ui.report.hint_wrong"
 msgstr "{name}战前看错了，以为他们会用“{how}”。"
 
+msgid "ui.report.how_it_ended"
+msgstr "结局：{how}。"
+
 msgid "ui.report.item"
 msgstr "{place} — {date}"
 
@@ -27638,13 +27656,13 @@ msgid "ui.report.stake.night_raid_won"
 msgstr "天亮前，我军杀进了敌营。"
 
 msgid "ui.report.stake.pray"
-msgstr "国王与将士一同跪下祈祷。"
+msgstr "统兵之将以国王之名与将士一同跪下祈祷。"
 
 msgid "ui.report.stake.raise"
-msgstr "国王将{character}册封为方旗骑士。"
+msgstr "{character}以国王之名受封为方旗骑士。"
 
 msgid "ui.report.stake.strike"
-msgstr "国王趁敌军尚未备战，下令立即进攻。"
+msgstr "统兵之将以国王之名，趁敌军尚未备战，下令立即进攻。"
 
 msgid "ui.report.storm.thrown_back"
 msgstr "对{name}的强攻被击退。"

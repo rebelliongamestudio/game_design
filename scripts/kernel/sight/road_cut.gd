@@ -99,12 +99,20 @@ func __add(town: String, host: String, regiment: String) -> void:
 func who(state: GameState) -> Dictionary:
 	if known.is_empty():
 		return Msg.make("card.supply.cutter.unseen")
-	return __joined(known.map(func(one: Cutter) -> Dictionary:
+	var names: Array = []
+	var of_the_realm := Msg.make("sighting.host")
+	for one in known:
 		if one.town != "":
-			return Msg.make("card.supply.cutter.garrison", {"town": one.town})
-		if one.host != "":
-			return Msg.make(EnemyHost.told_of(state, one.host, "sighting.host"))
-		return Msg.make("words.regiment", {"regiment": one.regiment})))
+			names.append(Msg.make("card.supply.cutter.garrison", {"town": one.town}))
+		elif one.host != "":
+			names.append(Msg.make(EnemyHost.told_of(state, one.host, "sighting.host")))
+		else:
+			names.append(Msg.make("words.regiment", {"regiment": one.regiment}))
+	var hosts := names.count(of_the_realm)
+	if hosts > 1:   # they have no names of their own: told once, by their number
+		names[names.find(of_the_realm)] = Msg.make("card.supply.cutter.hosts", {"count": hosts})
+		names = names.filter(func(name: Dictionary) -> bool: return name != of_the_realm)
+	return __joined(names)
 
 
 ## What the king can do about it.

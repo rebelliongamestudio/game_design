@@ -66,10 +66,10 @@ func _stand(unit: String, share: float) -> void:
 	moved.y = _on_the_road(share).y
 
 
-## `unit` becomes a column of the main host, on the road.
-func _stand_as_host(unit: String, share: float) -> void:
+## `unit` becomes a column of `host`, on the road.
+func _stand_as_host(unit: String, share: float, host := HOST) -> void:
 	var entry := ArmySystem.starting_state(repo, s.force.army_roster[unit], s)
-	entry.host = HOST
+	entry.host = host
 	s.foes[unit] = entry
 	var at := MapCoords.pack_to_metres(repo, _on_the_road(share))
 	Regiment.edit_of(s, unit).x_m = at.x
@@ -105,6 +105,14 @@ func test_an_open_road_is_cut_by_nobody() -> void:
 	assert_null(RoadCut.of(repo, s, code))
 	assert_eq(RoadCut.broken_words(repo, s, code), "")
 	assert_true(RoadCut.roads(repo, s).is_empty())
+
+
+func test_two_hosts_of_one_realm_are_told_by_their_number() -> void:
+	var units := _garrisons().slice(0, 2)
+	_stand_as_host(units[0], 0.4)
+	_stand_as_host(units[1], 0.7, "raid_reserve")
+	_cut_day()
+	assert_eq(_who(RoadCut.of(repo, s, code, _seeing(units))), "2 hosts of %s" % repo.realm_label("raider_realm"))
 
 
 func test_a_garrison_is_named_by_its_town() -> void:

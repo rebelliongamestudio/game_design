@@ -277,7 +277,7 @@ func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 	assert_eq(card.cell, own)
 	assert_eq(card.known, "full")
 	var fields := _fields(state, card)
-	assert_eq(fields["held_by"], "The crown")
+	assert_eq(fields["held_by"], "House " + MapManors.crown(state), "the king's land is his house's")
 	for key in ["province", "land", "area", "people", "tax", "chief_good", "defence", "buildings", "slots", "value", "sells_for"]:
 		assert_true(fields.has(key), key + " is on the card")
 	# One economy on the card: every figure is ManorEconomy's
