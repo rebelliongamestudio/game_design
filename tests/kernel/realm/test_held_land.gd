@@ -21,7 +21,7 @@ func __taken(s: GameState, town: String, occupier: String, days := 0) -> void:
 	var house := MapManors.crown(s) if occupier == ours else MapProvince.house_name_of(repo, repo.capital_of(raider).province_code)
 	var from := MapOwnership.town_holder(repo, s, town)
 	var cells := {}
-	for cell: int in SiegeSystem.taken_cells(repo, s, town):
+	for cell: int in SiegeSystem._taken_cells(repo, s, town):
 		cells[str(cell)] = MapManors.owner_of(repo, s, cell)
 		MapManors.set_owner(repo, s, cell, house, "test")
 	s.land.occupy(Occupation.make(town, occupier, from, house, "", "a test", s.absolute_day() - days, cells))
@@ -46,7 +46,7 @@ func __all_of(s: GameState, town: String) -> MonthYield:
 
 func __part_of(s: GameState, town: String, permille: int) -> MonthYield:
 	var out := MonthYield.new()
-	for cell: int in SiegeSystem.taken_cells(repo, s, town):
+	for cell: int in SiegeSystem._taken_cells(repo, s, town):
 		var line := RealmEconomy.line_of(repo, s, cell)
 		@warning_ignore("integer_division")
 		out.add(MonthYield.new(int(line["tax"]) * permille / 1000, int(line["strategic"]) * permille / 1000, int(line["civil"]) * permille / 1000))

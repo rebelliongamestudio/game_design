@@ -105,7 +105,7 @@ func test_the_marshal_speaks_of_what_presses_most() -> void:
 	var siege := Siege.new()
 	siege.town = data.capital_of(data.resolve_realm("player_realm")).code
 	siege.hosts = [s.revolt.host] as Array[String]
-	s.sieges["a siege"] = siege
+	s.siege.put("a siege", siege)
 	assert_eq(__lines()["revolt_field"][1], "revolt_capital")
 
 

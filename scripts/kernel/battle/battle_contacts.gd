@@ -171,7 +171,7 @@ static func detect(repo: DataRepository, state: GameState, events: Array[BattleN
 	var sight := BattleApproach.sight_m(repo)
 	# the mirror: a crown besieger meets the town's defenders only in the storm
 	# (SiegeStorm); read only while the crown besieges somewhere, or has units on the way to
-	var crown_sieges := not bound.is_empty() or state.sieges.values().any(func(r: Siege) -> bool: return not r.units.is_empty())
+	var crown_sieges := not bound.is_empty() or SiegeGround.crown_besieges(state)
 	# The pairs the last scan passed over are passed over again unless one of the two has stirred, until
 	# a contact is acted on: the scan runs every tactical substep, and most units stand all day.
 	var last_refused := __refused(state)
@@ -424,11 +424,11 @@ static func __refused(state: GameState) -> Dictionary:
 ## draws none of them off; a defender leaves by an order to march, and then is no defender.
 static func _siege_posts(repo: DataRepository, state: GameState) -> Dictionary:
 	var out := {}
-	for id: String in state.sieges:
+	for id in Siege.ids(state):
 		var besiegers := SiegeGround.stationed(repo, state, id)
 		if besiegers.is_empty():
 			continue
-		for code: String in besiegers + ArmyGround.defenders_of(repo, state, state.sieges[id].town):
+		for code: String in besiegers + ArmyGround.defenders_of(repo, state, Siege.by_id(state, id).town):
 			out[code] = true
 	return out
 

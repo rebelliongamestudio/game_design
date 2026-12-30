@@ -89,11 +89,11 @@ func params_of(code: String, state: GameState) -> Dictionary:
 			return task
 		"ARMY_TASK_CANCEL": return {"request_id": id, "task_id": of(state.army.army_tasks.map(func(task: ArmyTask) -> String: return task.id))}
 		"SIEGE_PLAN", "SIEGE_ASSAULT":
-			var sieges := state.sieges.values().map(func(rec: Siege) -> String: return rec.town)
+			var sieges := state.siege.sieges.values().map(func(rec: Siege) -> String: return rec.town)
 			return {"town": of(sieges + repo.burgs.keys() if sieges.is_empty() else sieges),
 				"alloc": {of(AiDoctrine.SIEGE_TACTICS): rng.randi_range(0, 2000), "blockade": rng.randi_range(0, 2000)}}
 		"SIEGE_TERMS":
-			var besieged := state.sieges.values().map(func(rec: Siege) -> String: return rec.town)
+			var besieged := state.siege.sieges.values().map(func(rec: Siege) -> String: return rec.town)
 			return {"town": of(besieged + repo.burgs.keys() if besieged.is_empty() else besieged), "garrison": of(SiegeOffer.GARRISON),
 				"spared": chance(0.5), "respite": of([0, int(repo.bal("siege_terms_respite_days"))]), "gold": rng.randi_range(0, 60)}
 		"ARMY_RECRUIT": return __recruits(state, id, unit)

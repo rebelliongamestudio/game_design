@@ -105,7 +105,7 @@ class Reasoned:
 	var reason: Variant = ""
 
 
-## Terms agreed, refused or off (SiegeTerms.day).
+## Terms agreed, refused or off (SiegeTerms._day).
 class Terms:
 	extends Before
 	var garrison := ""   ## how it may leave (SiegeOffer)
@@ -132,7 +132,7 @@ class Ended:
 	var why := ""
 
 
-## What a fall costs the crown (DefeatSystem.on_town_lost).
+## What a fall costs the crown (DefeatSystem._on_town_lost).
 class Cost:
 	extends Before
 	var gold := 0

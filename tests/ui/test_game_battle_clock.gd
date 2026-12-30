@@ -71,9 +71,9 @@ func test_the_kings_own_storm_begins_slowly_on_continue() -> void:
 	session.kernel.data.balance["battle_stop_odds_permille"] = 1000   # a battle stands in the field already
 	var siege := BattleStage.stage_crown_siege(session, true)
 	session.fixture(func(st: GameState) -> void:
-		var rec := Siege.edit_of(st, Siege.of_town(st, siege.town))
+		var rec := st.siege.siege_to_write(Siege.of_town(st, siege.town))
 		rec.breach = true
-		rec.arm_assault(true))
+		rec._arm_assault(true))
 	var root: GameRoot = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(root)
 	await wait_process_frames(2)

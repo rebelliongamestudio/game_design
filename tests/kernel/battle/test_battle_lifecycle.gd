@@ -247,8 +247,8 @@ func test_a_sieging_host_fights_only_on_its_assault_day() -> void:
 	BattleDay.settle_day(repo, s)
 	assert_eq(s.battles.size(), 0, "a host sitting down to a siege does not fight its garrison every day")
 	EnemyHostMarch._ensure_deployments(repo, s)
-	assert_true(SiegeGround.active(repo, s, "raid_main"), "the assault requires a deployed host")
-	SiegeOpening.ensure_for(repo, s, "raid_main").arm_assault(true)
+	assert_true(SiegeGround._active(repo, s, "raid_main"), "the assault requires a deployed host")
+	SiegeOpening.ensure_for(repo, s, "raid_main")._arm_assault(true)
 	BattleDay.settle_day(repo, s)
 	assert_eq(s.battles.size(), 1, "its assault is an ordinary battle")
 	# a column of the player's that is NOT the besieged town's garrison (a

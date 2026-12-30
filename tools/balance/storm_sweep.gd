@@ -103,7 +103,7 @@ func __play(repo: DataRepository, units: int, seed_value: int) -> Dictionary:
 			if String(event.get("town", "")) == out["town"]:
 				__note(out, String(event.get("kind", "")), today)
 		var here := 0
-		for host: String in SiegeGround.besiegers(repo, state, String(out["town"])):
+		for host: String in SiegeGround._besiegers(repo, state, String(out["town"])):
 			here += ArmySystem.live_regiments(repo, state, host).filter(func(code: String) -> bool:
 				return SiegeGround.deployed_at(repo, state, code, String(out["town"]))).size()
 		out["camped"] = maxi(int(out["camped"]), here)

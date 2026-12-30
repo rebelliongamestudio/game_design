@@ -82,7 +82,7 @@ func _arrive(s: GameState, kind: String, id: String, at: Vector2i) -> String:
 func test_standing_units_wake_as_the_towns_defenders() -> void:
 	var f := _woken()
 	var s: GameState = f.s
-	var rec: Siege = s.sieges[f.id]
+	var rec: Siege = s.siege.sieges[f.id]
 	assert_eq(rec.woken, f.standing, "every standing unit at the town, in code order")
 	assert_eq(TownMilitia.standing_at(repo, s, f.town, repo.resolve_realm("raider_realm")), [], "none left standing")
 	for c: String in f.standing:
@@ -121,7 +121,7 @@ func test_the_woken_unit_returns_with_its_losses() -> void:
 		[MenMove.OfUnit.new(code, "fit", "dead", 10)], "test: ten fall on the walls")
 	assert_true(died.is_ok(), str(died.error))
 	assert_eq(TownMilitia.send_back(repo, s, s.sight.sightings), [], "not while its siege runs")
-	s.sieges.erase(f.id)
+	s.siege.end(f.id)
 	for c: String in f.standing:
 		Sighting.record(s, c, Sighting.unit_entry(s, c, Sighting.SEEN, 100))
 	assert_eq(TownMilitia.send_back(repo, s, s.sight.sightings), [], "nor while the crown sees or remembers them")
@@ -143,7 +143,7 @@ func test_a_woken_unit_in_battle_waits() -> void:
 	var f := _woken()
 	var s: GameState = f.s
 	s.battles.append(Battle.from_dict({"id": 999, "att": {"units": [f.unit]}, "def": {"units": [f.seat]}, "town": f.town}))
-	s.sieges.erase(f.id)
+	s.siege.end(f.id)
 	TownMilitia.send_back(repo, s, s.sight.sightings)
 	assert_true(s.foes.has(f.seat), "not while it fights")
 	s.battles.clear()
@@ -156,7 +156,7 @@ func test_a_town_lost_leaves_its_woken_units_foes() -> void:
 	var s: GameState = f.s
 	s.land.occupy(Occupation.from_dict({"town": f.town, "occupier": repo.resolve_realm("player_realm"),
 		"from": repo.resolve_realm("raider_realm"), "house": "", "host": "", "by": "test", "day": 1, "cells": {}}))
-	s.sieges.erase(f.id)
+	s.siege.end(f.id)
 	assert_eq(TownMilitia.send_back(repo, s, s.sight.sightings), [], "no town of theirs to go back to")
 	for c: String in f.standing:
 		assert_true(s.foes.has(c), "%s stays an ordinary foe" % c)
@@ -166,7 +166,7 @@ func test_a_town_lost_leaves_its_woken_units_foes() -> void:
 func test_woken_units_round_trip_the_save() -> void:
 	var f := _woken()
 	var s2 := SuiteData.reloaded(f.s)
-	assert_eq(s2.sieges[f.id].woken, f.standing)
+	assert_eq(s2.siege.sieges[f.id].woken, f.standing)
 	assert_eq(String(s2.foes[f.seat].garrison_of), f.town)
 
 
@@ -178,8 +178,8 @@ func test_an_old_saves_siege_wakes_none() -> void:
 		if MapOwnership.town_holder(repo, s, t) == raider:
 			town = t
 	var before := _standing(s, town, raider)
-	var id := SiegeOpening.open(repo, s, town, repo.resolve_realm("player_realm"), false)
-	assert_eq(s.sieges[id].woken, [], "no woken units for a siege already running")
+	var id := SiegeOpening._open(repo, s, town, repo.resolve_realm("player_realm"), false)
+	assert_eq(s.siege.sieges[id].woken, [], "no woken units for a siege already running")
 	assert_eq(_standing(s, town, raider), before)
 
 

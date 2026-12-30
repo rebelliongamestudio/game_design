@@ -217,10 +217,10 @@ func test_a_siege_has_the_same_defenders_whether_he_was_met_or_not() -> void:
 	assert_ne(town, "", "he is somebody's garrison")
 	var defenders: Array = []
 	for state: GameState in [asleep, s]:
-		var id := SiegeOpening.open(repo, state, town, repo.resolve_realm("player_realm"))
-		defenders.append(state.sieges[id].woken)
-		assert_eq(state.sieges[id].militia, [], "a garrison raises no militia")
-		assert_eq(ArmyGround.defenders_of(repo, state, town), state.sieges[id].woken)
+		var id := SiegeOpening._open(repo, state, town, repo.resolve_realm("player_realm"))
+		defenders.append(state.siege.sieges[id].woken)
+		assert_eq(state.siege.sieges[id].militia, [], "a garrison raises no militia")
+		assert_eq(ArmyGround.defenders_of(repo, state, town), state.siege.sieges[id].woken)
 	assert_true(them in defenders[0])
 	assert_eq(defenders[0], defenders[1])
 

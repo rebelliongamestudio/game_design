@@ -242,9 +242,9 @@ func __work_day(state: GameState) -> Array:
 	for thing in Learnings.settle_day(data, state):
 		state.court.event_state_to_write().raise_flag(Learnings.FLAG + thing.code)
 		MissiveLog.add(data, state, MonthLetters.mastered(data, state, thing))
-	for town in TownWalls.work_day(data, state):
+	for town in TownWalls.work_day(data, state, Siege.towns(state)):
 		MissiveLog.add(data, state, RealmLetters.wall_stands(state, town))
-	WallMending.work_day(data, state)
+	WallMending.work_day(data, state, Siege.towns(state))
 	return ManorBuildings.advance_works(data, state)
 
 
@@ -341,7 +341,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			return __run_pieces([
 				func() -> void: RealmEconomy.step_day(data, state),
 				func() -> void: HouseMen.step_day(data, state),
-				func() -> void: ForeignCourts.step_day(data, state),
+				func() -> void: ForeignCourts.step_day(data, state, SiegeGround.besieged_by_the_crown(data, state)),
 				func() -> void: ArmyPay.step_day(data, state),
 				func() -> void: HouseLevies.step_day(data, state),
 				func() -> void: ArmyPay.unpaid_leave(data, state),
@@ -623,7 +623,7 @@ func __month_pieces(state: GameState) -> Array[Callable]:
 			last_month_report = TickReport.new()
 			__month_income(state, last_month_report),
 		# the same goods into the towns that hold them: the metrics just raised are the towns' sums
-		func() -> void: TownStores.deposit_month(data, state),
+		func() -> void: TownStores.deposit_month(data, state, SiegeBlockade.open_shares(data, state)),
 		func() -> void: __month_costs(state, last_month_report),
 		func() -> void: __month_goods(state, last_month_report),
 	]
@@ -819,7 +819,7 @@ func __month_offers(state: GameState, r: TickReport) -> void:
 ## The month's money at once, as its three pieces settle it (__month_pieces).
 func _settle_economy(state: GameState, r: TickReport) -> void:
 	__month_income(state, r)
-	TownStores.deposit_month(data, state)
+	TownStores.deposit_month(data, state, SiegeBlockade.open_shares(data, state))
 	__month_costs(state, r)
 
 

@@ -49,7 +49,7 @@ func test_a_towns_country_and_what_is_near_it() -> void:
 		assert_eq(country, Array(TownStores.country_of(repo, town.code)), town.code)
 		strangers += town.near.filter(func(id: int) -> bool:
 			return not id in town.children and land.province_of(land.map.cells[id - Place.MANOR]) == land.province_of_town(town.code)).size()
-		assert_eq(__falls(town), SiegeSystem.taken_cells(repo, reign, town.code), "what falls with %s" % town.code)
+		assert_eq(__falls(town), SiegeSystem._taken_cells(repo, reign, town.code), "what falls with %s" % town.code)
 	assert_eq(strangers, 100, "of today's map: near one town, another's country")
 
 

@@ -732,7 +732,7 @@ func test_siege_begins_with_the_first_deployed_column_and_no_lone_battle() -> vo
 			assert_lt(near, cols.size(), "the siege uses deployed columns while the other columns are still approaching")
 		if String(s.force.hosts[host].mode) == "DEPLOYING":
 			assert_false(SiegeGround.besieged(repo, s, town))
-			var rec := SiegeSystem.record_of(s, host)
+			var rec := SiegeSystem._record_of(s, host)
 			assert_eq(rec.days if rec != null else 0, 0)
 		var fought := BattleDay.settle_day(repo, s)
 		assert_false(fought.any(func(e: BattleNews) -> bool: return e.kind == BattleNews.START),

@@ -710,10 +710,10 @@ func test_each_seed_establishes_a_siege_with_only_physically_deployed_columns() 
 		var saw_remote_column := false
 		for d in 60:
 			Play.day(engine, s, true)
-			if not SiegeGround.active(repo2, s, main):
+			if not SiegeGround._active(repo2, s, main):
 				continue
 			var expected_attack := 0
-			for h: String in SiegeGround.besiegers(repo2, s, town):
+			for h: String in SiegeGround._besiegers(repo2, s, town):
 				for c: String in ArmySystem.live_regiments(repo2, s, h):
 					var e: Regiment = s.foes[c]
 					if SiegeGround.deployed_at(repo2, s, c, town):

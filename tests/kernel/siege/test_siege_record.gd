@@ -1,7 +1,7 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
-## The siege record: one saved record per besieged town in GameState.sieges,
+## The siege record: one saved record per besieged town in SiegeData,
 ## with the hosts in it and those still to be told of.
 
 var repo: DataRepository
@@ -46,9 +46,9 @@ func test_first_record_is_s1_and_one_per_town() -> void:
 	SiegeOpening.ensure_for(repo, s, hs[1])
 	SiegeOpening.ensure_for(repo, s, hs[0])
 	assert_eq(Siege.of_town(s, town), "s1")
-	assert_eq(s.siege_next_id, 1)
-	assert_eq(s.sieges.size(), 1, "one record a town")
-	var rec: Siege = s.sieges["s1"]
+	assert_eq(s.siege.siege_next_id, 1)
+	assert_eq(s.siege.sieges.size(), 1, "one record a town")
+	var rec: Siege = s.siege.sieges["s1"]
 	var sorted := hs.duplicate()
 	sorted.sort()
 	assert_eq(rec.hosts, sorted, "hosts in code order")
@@ -72,7 +72,7 @@ func test_open_town_has_no_integrity() -> void:
 func test_other_host_gets_no_record() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	assert_null(SiegeOpening.ensure_for(repo, s, Play.host(repo, "main")), "a host not besieging keeps none")
-	assert_true(s.sieges.is_empty())
+	assert_true(s.siege.sieges.is_empty())
 
 
 func test_leave_resets_only_when_empty() -> void:
@@ -80,12 +80,12 @@ func test_leave_resets_only_when_empty() -> void:
 	var hs := _two_hosts(s, _crown_town(true))
 	SiegeOpening.ensure_for(repo, s, hs[0])
 	var rec := SiegeOpening.ensure_for(repo, s, hs[1])
-	rec.set_ladders(300)
+	rec._set_ladders(300)
 	rec.touch()
 	rec.days = 5
-	rec.arm_assault(true)
-	rec.owe_assault(true)
-	rec.mark_starved()
+	rec._arm_assault(true)
+	rec._owe_assault(true)
+	rec._mark_starved()
 	Siege.leave(s, hs[0])
 	assert_eq(rec.ladders, 300, "a host is left: the figures stay with the town")
 	assert_eq(rec.hosts, [hs[1]])
@@ -106,9 +106,9 @@ func test_drop_erases_when_the_end_is_told_of_all() -> void:
 	for h: String in hs:
 		Siege.leave(s, h)
 	Siege.drop(s, hs[0])
-	assert_eq(s.sieges.size(), 1, "the other is still to be told of")
+	assert_eq(s.siege.sieges.size(), 1, "the other is still to be told of")
 	Siege.drop(s, hs[1])
-	assert_true(s.sieges.is_empty())
+	assert_true(s.siege.sieges.is_empty())
 	assert_null(Siege.of_host(s, hs[0]))
 	SiegeOpening.ensure_for(repo, s, hs[0])
 	assert_eq(Siege.of_town(s, town), "s2", "a new siege opens a fresh id")
@@ -119,11 +119,11 @@ func test_round_trip() -> void:
 	var main := Play.host(repo, "main")
 	_sit(s, main, _crown_town(true))
 	var rec := SiegeOpening.ensure_for(repo, s, main)
-	rec.set_ladders(412)
+	rec._set_ladders(412)
 	rec.touch()
 	rec.days = 9
 	var back := SuiteData.reloaded(s)
 	assert_eq(back.to_dict()["sieges"], s.to_dict()["sieges"])
-	assert_eq(back.siege_next_id, s.siege_next_id)
+	assert_eq(back.siege.siege_next_id, s.siege.siege_next_id)
 	assert_eq(typeof(GameState.decode_values(back.to_dict()["sieges"])["s1"]["days"]), TYPE_INT)
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
