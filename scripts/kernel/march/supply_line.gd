@@ -13,10 +13,6 @@ extends StateRecord
 ## run short (SupplyLines.warn_day). The month's figures are SupplyLines.MONTH_KEYS and
 ## `m_bought` (house -> units). A new point ordered while the line runs waits as `pending`.
 
-const ALWAYS: Array[String] = ["town", "rate", "state", "order_id", "ready_day", "cut_x_m", "cut_y_m",
-	"cut_by", "fee_milli", "buy_milli", "warned", "arrive_milli", "claim_milli", "skim_milli",
-	"m_drawn", "m_arrived", "m_claimed", "m_skim", "m_fee", "m_buy", "m_bought"]
-const SOMETIMES: Array[String] = ["pending"]
 
 var town := ""
 var rate := 0
@@ -39,6 +35,7 @@ var m_skim := 0
 var m_fee := 0
 var m_buy := 0
 var m_bought: Dictionary = {}
+@export_group(UNLESS_AT_REST)
 ## The point ordered while the line runs, or null.
 var pending: Point = null
 
@@ -48,14 +45,6 @@ func _init(p_town := "", p_rate := 0, p_state := "", p_order_id := 0) -> void:
 	rate = p_rate
 	state = p_state
 	order_id = p_order_id
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 func _new_part(_field: String) -> StateRecord:
@@ -83,7 +72,6 @@ func clear_cut() -> void:
 ## A supply point ordered: its town, its rate and the courier's id.
 class Point:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["town", "rate", "order_id"]
 	var town := ""
 	var rate := 0
 	var order_id := 0
@@ -92,6 +80,3 @@ class Point:
 		town = p_town
 		rate = p_rate
 		order_id = p_order_id
-
-	func _always() -> Array[String]:
-		return ALWAYS

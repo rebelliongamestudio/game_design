@@ -3,7 +3,6 @@ extends StateRecord
 ## An area task of the crown's, in GameState.army_tasks under its id ("AT7"): everything it has been
 ## told to be, one Revision after another, and how far each of its units has got with it (ArmyTasks).
 
-const ALWAYS: Array[String] = ["id", "revisions", "units", "history", "requests"]
 ## What an older save keeps beside the revisions: the last of them again, and what nothing reads.
 const RETIRED: Array[String] = ["kind", "unit_codes", "center_x_m", "center_y_m", "radius_m", "known_target_id",
 	"encounter_policy", "supply_floor", "return_target", "revision", "issued_day"]
@@ -12,8 +11,6 @@ const RETIRED: Array[String] = ["kind", "unit_codes", "center_x_m", "center_y_m"
 ## What the task is from one order on; or, with `cancel`, the recall that ends it.
 class Revision:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["kind", "center_x_m", "center_y_m", "radius_m", "known_target_id",
-		"encounter_policy", "cancel", "issued_day", "sequence"]
 
 	var kind := ""   ## one of data/army/task_kinds.csv
 	var center_x_m := 0
@@ -25,16 +22,10 @@ class Revision:
 	var issued_day := 0
 	var sequence := 0   ## its place among the revisions of every task: a unit acts on the newest it received
 
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
 	func read(row: Dictionary) -> void:
 		var known := row.duplicate()
 		known.erase("supply_floor")
 		super(known)
-
 
 	func center() -> Vector2i:
 		return Vector2i(center_x_m, center_y_m)
@@ -43,8 +34,6 @@ class Revision:
 ## One of its units.
 class Member:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["status", "received_revision", "received_day"]
-	const SOMETIMES: Array[String] = ["released", "phase", "reason", "travel_day", "travel_revision"]
 	const PENDING := "pending"
 	const RECEIVED := "received"
 	const CANCELLED := "cancelled"
@@ -58,6 +47,7 @@ class Member:
 	var status := PENDING         ## how it stands to the newest revision
 	var received_revision := 0    ## the newest that reached it; 0: none yet
 	var received_day := 0
+	@export_group(UNLESS_AT_REST)
 	var released := false         ## it left the task: its house sent it home
 	var phase := ""               ## how far its travel for `travel_revision` has got
 	var reason: Variant = ""
@@ -65,18 +55,9 @@ class Member:
 	var travel_revision := 0
 
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
-
 ## A line of its history: what became of revision `about` with one unit.
 class Entry:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["day", "about", "status", "unit", "reason"]
 
 	var day := 0
 	var about := 0
@@ -84,17 +65,12 @@ class Entry:
 	var unit := ""
 	var reason: Variant = ""
 
-
 	func _init(p_day := 0, p_about := 0, p_status := "", p_unit := "", p_reason: Variant = "") -> void:
 		day = p_day
 		about = p_about
 		status = p_status
 		unit = p_unit
 		reason = p_reason
-
-
-	func _always() -> Array[String]:
-		return ALWAYS
 
 
 	## An older save calls `about` its revision.
@@ -110,15 +86,9 @@ class Entry:
 ## (OrderOutcome.to_dict), {} until the order is through.
 class Request:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["params", "outcome"]
 
 	var params := {}
 	var outcome := {}
-
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 	func read(row: Dictionary) -> void:
 		var known := row.duplicate()
@@ -137,10 +107,6 @@ func _init(p_id := "", codes: Array = []) -> void:
 	id = p_id
 	for code: String in codes:
 		units[code] = Member.new()
-
-
-func _always() -> Array[String]:
-	return ALWAYS
 
 
 ## An older save numbers its revisions by key ("1", "2", …).

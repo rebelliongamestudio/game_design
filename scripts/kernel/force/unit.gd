@@ -14,15 +14,6 @@ extends StateRecord
 ## The arms a unit counts its men in: the keys of military/unit_types.csv.
 const ARMS: Array[String] = ["infantry", "archers", "cavalry", "artillery", "fleet", "axemen",
 	"heavy_infantry", "militia", "spearman", "halberdier"]
-const ALWAYS: Array[String] = ["regiment_code", "kingdom_code", "province_code", "label", "x", "y",
-	"infantry", "archers", "cavalry", "artillery", "fleet", "axemen", "heavy_infantry", "militia",
-	"spearman", "halberdier", "is_naval", "is_royal", "parent_code", "camp_town"]
-## A unit split from another (MilitaryReorganization, TownMilitia, RecruitmentSystem), the figure a
-## town's militia is drawn with, and its source parts: a save from before they were kept has no
-## such key, and ArmySplit.saved_sources rebuilds them for it (`holds("source_parts")`). And the
-## company for hire it is (Companies).
-const SOMETIMES: Array[String] = ["organization_arm", "organization_parent", "organization_reason",
-	"figure", "source_parts", "company"]
 
 var regiment_code := ""
 var kingdom_code := ""
@@ -46,23 +37,16 @@ var is_royal := false
 ## The regiment of the pack it was split from; "" for a fleet or a whole regiment.
 var parent_code := ""
 var camp_town := ""
-var source_parts: Array[Part] = []
+@export_group(UNLESS_AT_REST)
 ## The arm it was raised in, the unit it was split from and why (a message).
 var organization_arm := ""
 var organization_parent := ""
 var organization_reason: Variant = null
 ## The figure it is drawn with when not its arm's (TownMilitia.FIGURE); "" for its arm's.
 var figure := ""
+var source_parts: Array[Part] = []
 ## Its company's code (data/army/companies.csv), "" for every other unit.
 var company := ""
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 ## A unit from a row shaped as its save.
@@ -143,23 +127,14 @@ func clone() -> Unit:
 ## equipment, and the crew a piece needs.
 class Part:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["regiment_code", "province_code", "arm", "equipment_count",
-		"crew_per_element"]
-	## A part an old save's migration estimated: why, and on what basis.
-	const SOMETIMES: Array[String] = ["origin_basis", "origin_reason"]
 	var regiment_code := ""
 	var province_code := ""
 	var arm := ""
 	var equipment_count := 0
 	var crew_per_element := 0
+	@export_group(UNLESS_AT_REST)
 	var origin_basis := ""
 	var origin_reason: Variant = null
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 	static func of(d: Dictionary) -> Part:
 		var p := Part.new()

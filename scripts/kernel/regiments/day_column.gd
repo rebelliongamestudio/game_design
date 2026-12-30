@@ -4,23 +4,14 @@ extends Regiment
 ## route later in the day does not replace the order it walks by (ArmyMarch.march_columns). A
 ## part of the day under way (DayResolution.march_entries).
 
-const TODAY: Array[String] = ["finish_today", "day_budget_m"]
-const WALKED: Array[String] = ["day_walked_m", "day_detoured", "march_step", "sets_out_at"]
 
 var finish_today := false  ## its budget reaches the end of its road
 var day_budget_m := 0  ## what it may walk today
+@export_group(UNLESS_AT_REST)
 var day_walked_m := 0
 var day_detoured := false  ## it went round somebody
-var sets_out_at := 0  ## the tactical step it sets out at: later than the first while its camp comes down
 var march_step: Array[int] = []  ## the last it walked, [absolute day, substep]; [] before the first
-
-
-func _always() -> Array[String]:
-	return super() + TODAY
-
-
-func _sometimes() -> Array[String]:
-	return super() + WALKED
+var sets_out_at := 0  ## the tactical step it sets out at: later than the first while its camp comes down
 
 
 ## A camp is the regiment's and not the column's: whoever is on the road has none.

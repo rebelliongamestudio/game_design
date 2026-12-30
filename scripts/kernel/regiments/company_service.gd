@@ -7,7 +7,6 @@ const DISMISSED := "dismissed"
 const UNPAID := "unpaid"
 const LOST := "lost"
 
-const ALWAYS: Array[String] = ["hired_day", "comes_day", "left_day", "left_why"]
 
 var hired_day := 0
 var comes_day := 0     ## the day it is due at the capital
@@ -34,10 +33,6 @@ func end(today: int, why: String) -> void:
 	touch()
 	left_day = today
 	left_why = why
-
-
-func _always() -> Array[String]:
-	return ALWAYS
 
 
 func clone() -> CompanyService:
