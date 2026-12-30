@@ -3169,6 +3169,24 @@ msgstr "他戴上帽子。你还没走到桌边，地图已经摊开了。"
 msgid "council.template.event_c0_01ae_send_foot.any.0.text"
 msgstr "靴子本来就穿着，他说。不到一个时辰他们就出了城门，运粮的车跟在后面。"
 
+msgid "council.template.event_c0_01h_home.any.0.text"
+msgstr "你话还没说完，元帅已经在折信了。命令今天就走，他说，有屋顶睡，他们会高兴的。"
+
+msgid "council.template.event_c0_01h_show_me.any.0.text"
+msgstr "元帅把信挪开，手指按在地图上他们扎营的地方。再往后去哪儿，他说，由您定。"
+
+msgid "council.template.event_c0_01h_stay.any.0.text"
+msgstr "元帅点点头。那他就盯着供他们吃的那座库房，他说，快见底的时候会写信来。他请您信到的当天就看。"
+
+msgid "council.template.event_c0_01hs_home.any.0.text"
+msgstr "你话还没说完，元帅已经在折信了。命令今天就走，他说，有屋顶睡，他们会高兴的。"
+
+msgid "council.template.event_c0_01hs_show_me.any.0.text"
+msgstr "元帅把信挪开，手指按在地图上他们扎营的地方。再往后去哪儿，他说，由您定。"
+
+msgid "council.template.event_c0_01hs_stay.any.0.text"
+msgstr "元帅点点头。那他就盯着供他们吃的那座库房，他说，快见底的时候会写信来。他请您信到的当天就看。"
+
 msgid "council.template.event_c0_01k_brother.any.0.text"
 msgstr "他当着众人的面把新钥匙穿进圈里，摇了摇，听它和别的碰出声响。总管把这一条写进账本，写得比平常用力。"
 
@@ -7599,6 +7617,24 @@ msgstr "现在就去下令。"
 
 msgid "data.chapter_choice.c0_01ae.send_foot.label"
 msgstr "你挑一支步兵，今天就走。"
+
+msgid "data.chapter_choice.c0_01h.home.label"
+msgstr "叫他们回来。"
+
+msgid "data.chapter_choice.c0_01h.show_me.label"
+msgstr "带我去看看他们。"
+
+msgid "data.chapter_choice.c0_01h.stay.label"
+msgstr "让他们留在那里。"
+
+msgid "data.chapter_choice.c0_01hs.home.label"
+msgstr "叫他们回来。"
+
+msgid "data.chapter_choice.c0_01hs.show_me.label"
+msgstr "带我去看看他们。"
+
+msgid "data.chapter_choice.c0_01hs.stay.label"
+msgstr "让他们留在那里。"
 
 msgid "data.chapter_choice.c0_01k.brother.effects.1"
 msgstr "他那一圈上又多了一把钥匙"
@@ -22302,6 +22338,9 @@ msgstr "已无人需要供养"
 
 msgid "letter.marshal.town_feeds"
 msgstr "供养 {count}，手头最少的也有 {days_as_days}"
+
+msgid "letter.marshal.town_low"
+msgstr "{town}的存粮快见底了，{regiments}全靠它供给。请另指定一座城镇，或把他们叫回来。"
 
 msgid "letter.marshal.unfed"
 msgstr "没有城镇供给{regiments}，随身的补给 {days_as_days}后就会吃完。请指定一座城镇供给，或让他们进驻我们的城镇。"

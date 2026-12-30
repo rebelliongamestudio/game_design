@@ -250,6 +250,22 @@ func test_deserters_are_counted_with_the_cause() -> void:
 	assert_string_contains(_now(s.missives[0], "today_")[0], "No more are leaving.")
 
 
+## Men who desert because their town's stores are empty are offered the town that can take over.
+func test_deserters_whose_town_runs_dry_are_offered_another() -> void:
+	_stores(100)
+	_in_field(0)
+	var dry := TownStores.nearest(repo, Units.position_of(repo, s, Units.row(repo, codes[0], s)), towns)
+	s.town_stock[dry] = TownStock.new(0, 0, 0)
+	s.supply_lines[codes[0]] = SupplyLines.new_record(dry, 1000, 0)
+	SupplyLine.edit_of(s, codes[0]).state = SupplyLines.FLOWING
+	ArmyLetters.file(repo, s, [_event("deserting")])
+	assert_string_contains(_now(s.missives[0], "today_")[0], " can feed them for ")
+	var offers := MissiveBoard.orders_of(repo, s, s.missives[0])
+	assert_eq(offers.map(func(o: OrderOffer) -> String: return o.request.action_code), [SupplyRelief.ORDER, "LAW_SET"])
+	assert_eq(offers[0].request.params["from"], dry)
+	assert_true(offers[0].allowed(), Words.text(repo, s, offers[0].error))
+
+
 ## The decree in the letter is the order of the laws page: its price told and paid, its refusals the same.
 func test_the_decree_to_hang_costs_and_is_refused_as_any_other() -> void:
 	_stores(100)
