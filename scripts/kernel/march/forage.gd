@@ -4,7 +4,7 @@ extends RefCounted
 ## a column can feed it. A province's capacity is its FOOD production (the
 ## economy tables, goods tagged `food`) × forage_supply_per_food_unit × the
 ## season's per mille; the days of a month share it out, foragers strip it
-## (GameState.forage_stripped, per mille), and the units on the ground split
+## (Province.stripped, per mille), and the units on the ground split
 ## the day's yield by need. Integers only; every number a balance key.
 
 const HOME := "home"
@@ -64,7 +64,7 @@ static func day_capacity(repo: DataRepository, state: GameState, province: Strin
 static func stripped_capacity(repo: DataRepository, state: GameState, province: String) -> int:
 	@warning_ignore("integer_division")  # whole supplies
 	return _monthly_capacity(repo, state, province) \
-		* (1000 - clampi(int(state.forage_stripped.get(province, 0)), 0, 1000)) / 1000
+		* (1000 - stripped(state, province)) / 1000
 
 
 ## "home" (the crown's own), "enemy", "grey" (friendly, neutral, wary, rival,
@@ -133,6 +133,12 @@ static func shares(repo: DataRepository, state: GameState, province: String, cod
 	return out
 
 
+## How bare the land of the province is, per mille; 0 for none.
+static func stripped(state: GameState, province: String) -> int:
+	var here := state.land.province(province)
+	return here.stripped if here != null else 0
+
+
 ## The province loses `taken` units' worth of its forage: taken × forage_strip_k
 ## over the month's capacity, per mille, floored; none where there is no capacity.
 static func strip(repo: DataRepository, state: GameState, province: String, taken: int) -> void:
@@ -143,7 +149,7 @@ static func strip(repo: DataRepository, state: GameState, province: String, take
 	var add := taken * int(repo.bal("forage_strip_k")) / cap
 	if add <= 0:
 		return   # no 0 entry: only non-zero stripping is kept
-	state.forage_stripped[province] = clampi(int(state.forage_stripped.get(province, 0)) + add, 0, 1000)
+	state.land.strip_to(province, mini(stripped(state, province) + add, 1000))
 
 
 ## A province's forage in a word, from today's yield against a full unstripped
@@ -178,8 +184,8 @@ static func __full_day(repo: DataRepository, province: String, day: int) -> int:
 ## The provinces stripped past forage_bare_permille, sorted.
 static func stripped_bare(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = []
-	for p: String in state.forage_stripped:
-		if int(state.forage_stripped[p]) > int(repo.bal("forage_bare_permille")):
+	for p in state.land.stripped_provinces():
+		if stripped(state, p) > int(repo.bal("forage_bare_permille")):
 			out.append(p)
 	out.sort()
 	return out

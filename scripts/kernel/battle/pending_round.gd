@@ -24,7 +24,7 @@ var charged: Array[String] = []
 var unit_actions: Dictionary[String, UnitAction] = {}   ## by unit
 
 
-## What a round takes from the units (BattleRounds.apply_round), and the tier its verdict falls
+## What a round takes from the units (BattleRounds._apply_round), and the tier its verdict falls
 ## in. A planned round names each unit's share and morale; a side may also be named whole
 ## (`attacker_…`, `defender_…`).
 class Toll:

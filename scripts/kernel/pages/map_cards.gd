@@ -273,7 +273,7 @@ static func __waste(repo: DataRepository, state: GameState, code: String) -> Ord
 static func __say_road(card: FactCard.OfLand, repo: DataRepository, state: GameState) -> void:
 	var gain := Msg.grouped(ProvinceRoads.gain_of(repo, state, card.code))
 	if ProvinceRoads.stands(state, card.code):
-		card.say("road", Msg.make("card.road.stands", {"gold": gain, "tick": state.province_road[card.code]}))
+		card.say("road", Msg.make("card.road.stands", {"gold": gain, "tick": state.land.province(card.code).road}))
 	elif gain != "0":
 		card.say("road", Msg.make("card.road.would_bring", {"gold": gain}))
 

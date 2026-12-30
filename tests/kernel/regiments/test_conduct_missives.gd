@@ -17,7 +17,7 @@ func before_each() -> void:
 		if Forage._season_permille(repo, state) == 1000:
 			break
 	state.day = 1
-	state.forage_stripped.clear()
+	SuiteData.grow_again(state)
 	state.army.conduct_marks.clear()
 	state.men_marks.clear()
 	state.hazards.clear()
@@ -105,7 +105,7 @@ func test_stripped_bare_event_names_the_last_taker() -> void:
 	Regiment.edit_of(state, first).provisions.forage = "desperate"
 	_fed(last)   # no need: takes nothing, but is a taker of the day all the same
 	H.set_food(repo, prov, 90)
-	state.forage_stripped[prov] = 899
+	state.land.strip_to(prov, 899)
 	# 90 x 30 x 101 / 1000 = 272, day 1 = 9, 9 x 500 / 2700 = 1 -> 900
 	var ev := ArmyConduct._take_day(repo, state, prov, [last, first])
 	assert_eq(ev.size(), 1)

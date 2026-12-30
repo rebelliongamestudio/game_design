@@ -5,7 +5,7 @@ extends GutTest
 func test_what_was_moved_is_read_back() -> void:
 	var moved: Array[BattleRite.Moved] = [BattleRite.Moved.of(BattleRite.Moved.MORALE, "a1", -2, Msg.make("k", {"n": 3})),
 		BattleRite.Moved.of("wounded", "man", -1, Msg.make("k"))]
-	var rite := BattleRite.settled(4, "t", BattleRite.Duel.new())
+	var rite := BattleRite._settled(4, "t", BattleRite.Duel.new())
 	rite.duel.effects = moved
 	rite.king = BattleRite.KingsRite.new()
 	rite.king.effects = BattleRite.Moved.copies_of(moved)

@@ -163,7 +163,7 @@ func test_the_next_letter_tells_the_days_between() -> void:
 	assert_gt(int(between["dead"]), 0, "the days between cost men")
 	s = SuiteData.reloaded(s)
 	var battle: Battle = s.battle.battles[0]
-	BattleLetters.route(repo, s, BattleNews.of_rows([{"kind": "break", "battle_id": battle.id, "codes": [m[1]]}]), [], [])
+	BattleLetters.route(repo, s, BattleNews._of_rows([{"kind": "break", "battle_id": battle.id, "codes": [m[1]]}]), [], [])
 	var letters := _battle_letters(s)
 	assert_eq(letters.size(), 2)
 	var text := _text_of(letters.filter(func(l: Missive) -> bool: return "breaks and flees" in _text_of(l))[0])
@@ -180,7 +180,7 @@ func test_a_militia_gone_home_is_told_in_the_letter_of_the_battle_that_ended() -
 	_day(TickEngine.new(repo), s)
 	var had := _battle_letters(s).size()
 	var b: Battle = s.battle.battles[0]
-	BattleLetters.route(repo, s, BattleNews.of_rows([
+	BattleLetters.route(repo, s, BattleNews._of_rows([
 		{"kind": "end", "battle_id": b.id, "why": "routed", "winner": "def", "att": [], "def": b.def.units, "rounds": 2,
 			"town": "altnesbury", "place_x_m": int(b.spot.place_x_m), "place_y_m": int(b.spot.place_y_m), "left": []}]),
 		SiegeNews.of_rows([{"kind": SiegeNews.MILITIA_HOME, "town": "altnesbury", "prisoners": 0, "to": "", "ours": true}]), [])
@@ -539,7 +539,7 @@ func _withdrawn_key(left: Array, stayed: Array = []) -> String:
 	for code: String in left:
 		var c := mine if code == "mine" else foe
 		departures.append({"code": c, "side": "att" if code == "mine" else "def", "why": "withdrawn"})
-	var letter := MissiveWriter.battle_report(repo, s, BattleNews.of_rows([{"kind": "end", "battle_id": 77, "why": "withdrawn",
+	var letter := MissiveWriter.battle_report(repo, s, BattleNews._of_rows([{"kind": "end", "battle_id": 77, "why": "withdrawn",
 		"winner": "", "att": [mine] + stayed, "def": [foe], "rounds": 3, "town": "", "place_x_m": 1000, "place_y_m": 1000,
 		"left": departures}]))
 	for f: Missive.Fact in letter.facts:

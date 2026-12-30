@@ -15,11 +15,11 @@ var place_x_m := 0
 var place_y_m := 0
 
 
-static func of(battle: Battle, gone: BattleNews.Leaver) -> UnitLeft:
-	return at(battle.id, BattleNews.Field.at_place(battle.town, battle.at()), gone)
+static func _of(battle: Battle, gone: BattleNews.Leaver) -> UnitLeft:
+	return _at(battle.id, BattleNews.Field.at_place(battle.town, battle.at()), gone)
 
 
-static func at(p_battle_id: int, field: BattleNews.Field, gone: BattleNews.Leaver) -> UnitLeft:
+static func _at(p_battle_id: int, field: BattleNews.Field, gone: BattleNews.Leaver) -> UnitLeft:
 	var out := UnitLeft.new()
 	out.battle_id = p_battle_id
 	out.code = gone.code

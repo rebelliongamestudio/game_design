@@ -37,7 +37,7 @@ func test_interceptor_holds_the_flank_then_clearing_resumes_the_original_order()
 	assert_eq(Play.day(TickEngine.new(f.repo), f.state, true).status, "complete")
 	assert_eq(Units.at_m(f.repo, f.state, f.a), at, "it stands its ground")
 	assert_eq(Battle.by_id(f.state, Drawn.ID).rounds, 1, "and is fought there")
-	var task := BattleTaskSystem.current(f.state, f.a)
+	var task := BattleTaskSystem._current(f.state, f.a)
 	assert_eq(task.request.target_unit, f.target)
 	assert_eq(task.status, "received")
 	assert_true(task.obstruction.active)
@@ -48,12 +48,12 @@ func test_interceptor_holds_the_flank_then_clearing_resumes_the_original_order()
 	for state: GameState in [f.state, restored]:
 		var battle := Battle.by_id(state, Drawn.ID)
 		Regiment.edit_of(state, f.interceptor).morale = 0
-		assert_eq(BattleBreak.settle(f.repo, state, battle), [f.interceptor] as Array[String], "he breaks and leaves the line")
+		assert_eq(BattleBreak._settle(f.repo, state, battle), [f.interceptor] as Array[String], "he breaks and leaves the line")
 		assert_eq(Play.day(TickEngine.new(f.repo), state, true).status, "complete")
 		battle = Battle.by_id(state, Drawn.ID)
-		var pair := BattleEngagement.pair_of(BattleEngagement.pairs(f.repo, state, battle), f.a)
+		var pair := BattleEngagement._pair_of(BattleEngagement.pairs(f.repo, state, battle), f.a)
 		assert_eq(pair.def, f.target, "never the interceptor")
-		var resumed := BattleTaskSystem.current(state, f.a)
+		var resumed := BattleTaskSystem._current(state, f.a)
 		assert_eq(resumed.request.target_unit, f.target)
 		assert_false(resumed.obstruction.active)
 	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(restored))
@@ -70,7 +70,7 @@ func test_another_battle_does_not_replace_the_flank_with_the_sides_attack() -> v
 	assert_null(action.pursuit)
 	Drawn.next_day(f)
 	assert_eq(Units.at_m(f.repo, f.state, f.a), at)
-	assert_eq(BattleTaskSystem.current(f.state, f.a).request.target_unit, f.target)
+	assert_eq(BattleTaskSystem._current(f.state, f.a).request.target_unit, f.target)
 
 
 func test_search_exhaustion_cancellation_and_withdrawal_never_resume_old_flank() -> void:
@@ -85,7 +85,7 @@ func test_search_exhaustion_cancellation_and_withdrawal_never_resume_old_flank()
 	f.state.day += 1
 	BattleTaskSystem.track_day(f.repo, f.state)
 	assert_ne(f.state.regiments[f.a].order, ArmySystem.ORDER_MARCH)
-	assert_eq(BattleTaskSystem.current(f.state, f.a).status, "search_failed")
+	assert_eq(BattleTaskSystem._current(f.state, f.a).status, "search_failed")
 	Battle.take_off(f.state, Battle.ids(f.state))
 	f.state.battle.add_battle(f.battle)
 	f.state.battle.unit_tasks[f.a].orders.flank.status = "received"
@@ -98,7 +98,7 @@ func test_search_exhaustion_cancellation_and_withdrawal_never_resume_old_flank()
 	Battle.take_off(f.state, Battle.ids(f.state))
 	f.state.day += 1
 	BattleTaskSystem.track_day(f.repo, f.state)
-	assert_null(BattleTaskSystem.current(f.state, f.a))
+	assert_null(BattleTaskSystem._current(f.state, f.a))
 	assert_ne(f.state.regiments[f.a].order, ArmySystem.ORDER_MARCH)
 
 
@@ -127,8 +127,8 @@ func test_on_the_way_a_foe_within_contact_obstructs() -> void:
 		f.battle.id = 9479
 		f.battle.def.units.assign([f.interceptor])
 		Drawn.stand(f.state, f.interceptor, Units.at_m(f.repo, f.state, f.a) + Vector2i(-off, 0))
-		BattleTaskSystem.note_interception(f.repo, f.state, f.battle, f.a)
-		var obstruction := BattleTaskSystem.current(f.state, f.a).obstruction
+		BattleTaskSystem._note_interception(f.repo, f.state, f.battle, f.a)
+		var obstruction := BattleTaskSystem._current(f.state, f.a).obstruction
 		assert_eq(obstruction != null and obstruction.active, off == 5000, "%d m off" % off)
 
 
@@ -136,21 +136,21 @@ func test_failed_personnel_round_freezes_self_defence_through_clearance_and_json
 	var f := _fixture()
 	Drawn.fixed_losses(f.repo, 1000)
 	var spoilt := Drawn.spoil(f.state, f.interceptor)
-	assert_true(BattleSystem.fight(f.repo, f.state, f.battle, []).has("error"))
+	assert_true(BattleSystem._fight(f.repo, f.state, f.battle, []).has("error"))
 	var pending: Dictionary = f.battle.pending_round.to_dict()
-	var task := BattleTaskSystem.current(f.state, f.a).clone() as UnitTask
+	var task := BattleTaskSystem._current(f.state, f.a).clone() as UnitTask
 	var draw: Dictionary = f.state.rng.to_dict()
 	assert_eq(pending.unit_actions[f.a].kind, "hold")
 	assert_true(task.obstruction.active)
-	BattleLines.release(f.battle, f.interceptor)
-	assert_true(BattleSystem.fight(f.repo, f.state, f.battle, []).has("error"))
+	BattleLines._release(f.battle, f.interceptor)
+	assert_true(BattleSystem._fight(f.repo, f.state, f.battle, []).has("error"))
 	assert_eq(f.battle.pending_round.to_dict(), pending)
-	assert_eq(BattleTaskSystem.current(f.state, f.a).to_dict(), task.to_dict())
+	assert_eq(BattleTaskSystem._current(f.state, f.a).to_dict(), task.to_dict())
 	assert_eq(f.state.rng.to_dict(), draw)
 	var restored := Drawn.roundtrip(f.state)
 	for state: GameState in [f.state, restored]:
 		Drawn.mend(state, spoilt)
-		assert_false(BattleSystem.fight(f.repo, state, Battle.by_id(state, Drawn.ID), []).has("error"))
+		assert_false(BattleSystem._fight(f.repo, state, Battle.by_id(state, Drawn.ID), []).has("error"))
 	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(restored))
 	assert_eq(f.state.rng.to_dict(), draw)
 
@@ -162,15 +162,15 @@ func test_real_field_encounter_pauses_task_and_keeps_known_target_geometry() -> 
 	Drawn.stand(f.state, f.def[2], at + Vector2i(-60000, 0))
 	Battle.take_off(f.state, Battle.ids(f.state))
 	BattleTaskSystem.track_day(f.repo, f.state)
-	var known := BattleTaskSystem.current(f.state, f.a).flank.known.to_dict()
-	BattleContacts.detect_contacts(f.repo, f.state)
+	var known := BattleTaskSystem._current(f.state, f.a).flank.known.to_dict()
+	BattleContacts._detect_contacts(f.repo, f.state)
 	var encounter := Battle.of(f.state, f.a)
 	assert_false(encounter == null)
 	assert_ne(encounter.id, Drawn.ID)
 	assert_eq(Battle.of(f.state, f.interceptor), encounter)
 	assert_eq(BattleRounds.unit_action(f.repo, f.state, encounter, f.a).kind, "hold")
 	assert_eq(Play.day(TickEngine.new(f.repo), f.state, true).status, "complete")
-	var task := BattleTaskSystem.current(f.state, f.a)
+	var task := BattleTaskSystem._current(f.state, f.a)
 	assert_true(task.obstruction.active)
 	assert_eq(task.request.target_unit, f.target)
 	assert_eq(task.flank.known.to_dict(), known, "interception cannot use other columns' knowledge to rewrite the route")
@@ -186,15 +186,15 @@ func test_real_field_encounter_pauses_task_and_keeps_known_target_geometry() -> 
 		assert_eq(Play.day(TickEngine.new(f.repo), state, true).status, "complete")
 		assert_true(Battle.of(state, f.a) == null, "actual separation ends the interception")
 		assert_eq(Play.day(TickEngine.new(f.repo), state, true).status, "complete")
-		assert_false(BattleTaskSystem.current(state, f.a).obstruction.active)
-		assert_eq(BattleTaskSystem.current(state, f.a).request.target_unit, f.target)
+		assert_false(BattleTaskSystem._current(state, f.a).obstruction.active)
+		assert_eq(BattleTaskSystem._current(state, f.a).request.target_unit, f.target)
 	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(replay))
 
 
 func test_delivered_replacement_owns_the_unit_after_interception_clears() -> void:
 	var f := _fixture()
 	Drawn.fight(f)
-	assert_true(BattleTaskSystem.current(f.state, f.a).obstruction.active)
+	assert_true(BattleTaskSystem._current(f.state, f.a).obstruction.active)
 	assert_true(BattleTaskSystem.issue_task(f.repo, f.state, {"id": "defend", "unit": f.a,
 		"battle_id": Drawn.ID, "task": "defend"}).is_ok())
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "defend").status, "received")
@@ -202,6 +202,6 @@ func test_delivered_replacement_owns_the_unit_after_interception_clears() -> voi
 	Battle.take_off(f.state, Battle.ids(f.state))
 	f.state.day += 1
 	BattleTaskSystem.track_day(f.repo, f.state)
-	assert_eq(BattleTaskSystem.current(f.state, f.a).request.id, "defend")
+	assert_eq(BattleTaskSystem._current(f.state, f.a).request.id, "defend")
 	assert_eq(f.state.battle.unit_tasks[f.a].orders.flank.status, "replaced")
 	assert_ne(f.state.regiments[f.a].order, ArmySystem.ORDER_MARCH)

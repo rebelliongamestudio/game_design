@@ -147,7 +147,7 @@ class Result:
 class Stake:
 	extends RefCounted
 	## "duel_won", "duel_lost", "duel_refused" (by the crown), "duel_declined" (by the enemy), a rite
-	## (BattleKingsRite), or BattleKingsRite.BANNER_LOST.
+	## (BattleKingsRite), or BattleKingsRite._BANNER_LOST.
 	var kind := ""
 	var man := ""     ## the crown's champion or the banneret, "" for none
 	var enemy := ""   ## the enemy's champion

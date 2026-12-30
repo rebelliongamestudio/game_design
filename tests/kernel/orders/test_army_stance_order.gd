@@ -146,7 +146,7 @@ func test_stance_order_lands_after_day_end_and_applies_next_day() -> void:
 	st.dest_y_m = at.y
 	st.extra["battle_plan"] = "attack"
 	s.foes[f] = st
-	BattleContacts.detect_contacts(repo, s)
+	BattleContacts._detect_contacts(repo, s)
 	actions.execute(_stance(p, "hold"), s)
 	var steady := func(_c: String) -> String: return "steady"
 	var hold := func(_c: String) -> String: return "hold"

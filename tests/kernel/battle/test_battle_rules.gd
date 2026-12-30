@@ -1,11 +1,7 @@
 extends GutTest
 
 func test_clause_agreements_are_independent() -> void:
-	var rules: GDScript = load("res://scripts/kernel/battle/battle_rules.gd")
-	assert_not_null(rules, "battle rules exist")
-	if rules == null:
-		return
-	var result: ParleyTerms = rules.negotiate(
+	var result: ParleyTerms = BattleRules._negotiate(
 		_terms({"herald_safety": {"policy": "protect"}, "noble_ransom": {"policy": "allow"}, "surrender": {"policy": "accept"}}),
 		_terms({"herald_safety": {"policy": "protect"}, "noble_ransom": {"policy": "deny"}, "surrender": {"policy": "accept"}}))
 	assert_eq(result.agreed.keys(), ["herald_safety", "surrender"])
@@ -19,12 +15,9 @@ static func _terms(rows: Dictionary) -> Dictionary[String, ParleyTerms.Term]:
 	return out
 
 func test_conditions_must_match_in_full() -> void:
-	var rules: GDScript = load("res://scripts/kernel/battle/battle_rules.gd")
-	if rules == null:
-		return
 	var ours := {"wounded": {"policy": "protect", "until_day": 6, "scope": "wounded"}}
 	var theirs := {"wounded": {"policy": "protect", "until_day": 7, "scope": "wounded"}}
-	var result: ParleyTerms = rules.negotiate(_terms(ours), _terms(theirs))
+	var result: ParleyTerms = BattleRules._negotiate(_terms(ours), _terms(theirs))
 	assert_true(result.agreed.is_empty())
 	assert_eq(result.rejected["wounded"].ours.to_dict(), _terms(ours)["wounded"].to_dict())
 	assert_eq(result.rejected["wounded"].theirs.to_dict(), _terms(theirs)["wounded"].to_dict())
@@ -88,7 +81,7 @@ func test_reinforcements_inherit_existing_agreements() -> void:
 	codes.sort()
 	var joiner := String(codes[1])
 	state.law_in_force["unit:" + joiner] = LawsHeld.new({"quarter": LawVersion.new("refuse", 10)})
-	assert_true(BattleContacts.join(repo, state, 999, joiner, "att"))
+	assert_true(BattleContacts._join(repo, state, 999, joiner, "att"))
 	assert_true(joiner in battle.talk.parley.parties.att, "P4.4e3: the reinforcement becomes a party")
 	frozen["parties"]["att"].append(joiner)   # the only change the join makes to the frozen terms
 	assert_eq(battle.talk.parley.to_dict(), frozen)

@@ -26,7 +26,7 @@ func _new_part(_field: String) -> StateRecord:
 	return Pursuit.new()
 
 
-static func make(of_kind: String, why: Variant, task := "") -> UnitAction:
+static func _make(of_kind: String, why: Variant, task := "") -> UnitAction:
 	var a := UnitAction.new()
 	a.kind = of_kind
 	a.reason = why
@@ -48,5 +48,5 @@ func stand(why: Variant) -> void:
 
 
 ## The foe its chase names, "" for none or no chase.
-func named_quarry() -> String:
+func _named_quarry() -> String:
 	return pursuit.pursuit_target if pursuit != null else ""

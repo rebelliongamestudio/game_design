@@ -36,9 +36,9 @@ func _fixture(flip: bool) -> Dictionary:
 	state.metrics.treasury = 100
 	for b: Battle in state.battle.battles:
 		BattleFormation.ensure(b)
-		BattleReport.enroll(state, b, String(b.att.units[0]), "att")
-		BattleReport.enroll(state, b, String(b.def.units[0]), "def")
-		BattleDeployment.choose_ground(repo, state, b)
+		BattleReport._enroll(state, b, String(b.att.units[0]), "att")
+		BattleReport._enroll(state, b, String(b.def.units[0]), "def")
+		BattleDeployment._choose_ground(repo, state, b)
 	return {"repo": repo, "state": state, "p1": p1, "p2": p2, "f1": f1, "f2": f2}
 
 
@@ -59,11 +59,11 @@ func test_alias_reissue_keeps_pending_metres_and_stops_the_real_walk_after_json(
 		var req := ActionRequest.make("BATTLE_TASK", {"request_id": "reissue", "regiment": f.p2,
 			"battle_id": 1, "task": "pursue", "target_unit": f.f2, "max_route_m": 1000})
 		assert_eq(WarrantGiven.give(f.repo, f.state, req), "reissue")
-		assert_eq(BattleTaskSystem.current(f.state, f.p2).request.id, "original")
+		assert_eq(BattleTaskSystem._current(f.state, f.p2).request.id, "original")
 		assert_false(BattleTaskSystem.credit_pursuit(f.repo, f.state, f.p2, 400))
 		f.state = SuiteData.reloaded(f.state)
 		assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "reissue").status, "received")
-		var current := BattleTaskSystem.current(f.state, f.p2)
+		var current := BattleTaskSystem._current(f.state, f.p2)
 		assert_eq(current.pursuit.route_m, 800)
 		assert_eq(current.pursuit.start_x_m, 5000)
 		assert_eq(current.pursuit.start_y_m, 20000)
@@ -104,8 +104,8 @@ func _walk_to_bound(f: Dictionary) -> void:
 	entry = state.regiments[f.p2]
 	assert_eq(int(entry.x_m) - 1000000, 200, "the third substep clips to the remaining 46 m of the original budget")
 	assert_eq(entry.order, ArmySystem.ORDER_GARRISON)
-	assert_eq(BattleTaskSystem.current(state, f.p2).status, "bounded")
-	assert_eq(BattleTaskSystem.current(state, f.p2).pursuit.route_m, 1000)
+	assert_eq(BattleTaskSystem._current(state, f.p2).status, "bounded")
+	assert_eq(BattleTaskSystem._current(state, f.p2).pursuit.route_m, 1000)
 
 func test_alias_reissue_canonical_region_keeps_progress_but_new_limits_or_target_restart() -> void:
 	var f := _fixture(true)
@@ -134,9 +134,9 @@ func test_alias_reissue_canonical_region_keeps_progress_but_new_limits_or_target
 	away.order = ArmySystem.ORDER_MARCH
 	Unit.edit_of(f.state, f.p2).province_code = outside
 	assert_true(BattleTaskSystem.credit_pursuit(f.repo, f.state, f.p2, 0))
-	assert_eq(BattleTaskSystem.current(f.state, f.p2).status, "bounded")
+	assert_eq(BattleTaskSystem._current(f.state, f.p2).status, "bounded")
 	assert_eq(f.state.regiments[f.p2].order, ArmySystem.ORDER_GARRISON)
-	assert_eq(BattleTaskSystem.combat_action(f.repo, f.state, f.state.battle.battles[0], f.p2).kind, "hold")
+	assert_eq(BattleTaskSystem._combat_action(f.repo, f.state, f.state.battle.battles[0], f.p2).kind, "hold")
 	for patch: Dictionary in [{"max_route_m": 2000}, {"region": other}, {"target_unit": f.f1}]:
 		Unit.edit_of(f.state, f.p2).province_code = here
 		Regiment.edit_of(f.state, f.p2).x_m = 5000

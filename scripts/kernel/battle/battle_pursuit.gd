@@ -10,11 +10,11 @@ extends RefCounted
 ## Not struck: whom the terms or the laws protect (BattleRules.legal_actions: a truce, an agreed safe
 ## withdrawal, restrained tactics), men who harry (SmallForce), and whoever leaves a storm of a town.
 
-const KIND := "pursuit"
+const __KIND := "pursuit"
 
 
 ## The units of `battle` on their way out of it. A unit that joins them during the day set out today.
-static func on_their_way(state: GameState, battle: Battle) -> Array[String]:
+static func _on_their_way(state: GameState, battle: Battle) -> Array[String]:
 	var out: Array[String] = []
 	for code: String in battle.att.units + battle.def.units:
 		var entry := Units.record(state, code)
@@ -25,33 +25,33 @@ static func on_their_way(state: GameState, battle: Battle) -> Array[String]:
 
 
 ## Whether some foe would strike `code` if it left `battle` today.
-static func would_be_struck(repo: DataRepository, state: GameState, battle: Battle, code: String) -> bool:
+static func _would_be_struck(repo: DataRepository, state: GameState, battle: Battle, code: String) -> bool:
 	return not __strikes(repo, state, battle, [code]).is_empty()
 
 
 ## The blow at those of `leavers` who set out today, one draw a unit struck: the day's news of it, null when
 ## nobody is struck.
-static func strike(repo: DataRepository, state: GameState, battle: Battle, leavers: Array[String]) -> BattleNews.Pursuit:
+static func _strike(repo: DataRepository, state: GameState, battle: Battle, leavers: Array[String]) -> BattleNews.Pursuit:
 	var results: Dictionary[String, BattleNews.Toll] = {}
 	var strikes := __strikes(repo, state, battle, leavers)
 	var orders: Array[MenMove.OfUnit] = []
 	for side: String in Battle.SIDES:
 		for pair in __fights(repo, state, battle, side, strikes):
 			var struck := pair.main(side)
-			var came := BattlePairs.resolve(repo, pair, BattleEngagement.powers(repo, state, battle, pair), state.rng.randi_range(0, 999)).outcome
+			var came := BattlePairs._resolve(repo, pair, BattleEngagement._powers(repo, state, battle, pair), state.rng.randi_range(0, 999)).outcome
 			var share := __share(repo, state, battle, pair, struck, int(came.loss_permille[struck]),
-				BattleEngagement.context(repo, state, battle, pair, struck).loss_permille)
-			var lost := BattleRounds.split_losses(MilitaryRoster.fit(state, struck), share, came.wounded_share_permille)
+				BattleEngagement._context(repo, state, battle, pair, struck).loss_permille)
+			var lost := BattleRounds._split_losses(MilitaryRoster.fit(state, struck), share, came.wounded_share_permille)
 			for fate: String in ["wounded", "dead"]:
 				if int(lost[fate]) > 0:
 					orders.append(MenMove.OfUnit.new(struck, "fit", fate, int(lost[fate])))
 			results[struck] = BattleNews.Toll.new()
 			results[struck].dead = int(lost["dead"])
 			results[struck].wounded = int(lost["wounded"])
-	if results.is_empty() or not BattleRounds.take_men(repo, state, battle, "battle:%d:pursuit:%d" % [battle.id, state.absolute_day()],
+	if results.is_empty() or not BattleRounds._take_men(repo, state, battle, "battle:%d:pursuit:%d" % [battle.id, state.absolute_day()],
 			orders, Msg.make("battle.reason.struck_leaving"), BattleOrderRule.word(repo, "retreat")):
 		return null
-	var news := BattleNews.Pursuit.new(KIND, battle.id, BattleNews.Field.of(battle))
+	var news := BattleNews.Pursuit.new(__KIND, battle.id, BattleNews.Field.of(battle))
 	news.day = state.absolute_day()
 	news.results = results
 	news.strikes = strikes
@@ -71,7 +71,7 @@ static func forecast(repo: DataRepository, state: GameState, battle: Battle, cod
 		var base := int(BattleStrength.unit(repo, state, struck, false).get("power", 0))
 		var powers := {}
 		@warning_ignore_start("integer_division")
-		powers[struck] = base * BattleOrders.rule_of(repo, "retreat").defence_permille / 1000 \
+		powers[struck] = base * BattleOrders._rule_of(repo, "retreat").defence_permille / 1000 \
 			* __matchup(repo, state, struck, foes, false) / 1000
 		for foe: String in foes:
 			powers[foe] = base * KnownStrength.of(repo, state, battle, foe).brought / maxi(1, KnownStrength.of(repo, state, battle, struck).brought) \
@@ -79,7 +79,7 @@ static func forecast(repo: DataRepository, state: GameState, battle: Battle, cod
 		@warning_ignore_restore("integer_division")
 		var lost: Array[int] = []
 		for roll: int in [0, 999]:
-			var tier := int(BattlePairs.resolve(repo, pair, powers, roll).outcome.loss_permille[struck])
+			var tier := int(BattlePairs._resolve(repo, pair, powers, roll).outcome.loss_permille[struck])
 			@warning_ignore("integer_division")
 			lost.append(MilitaryRoster.fit(state, struck) * __share(repo, state, battle, pair, struck, tier,
 				int(repo.bal("battle_context_pursuit_permille"))) / 1000)
@@ -108,7 +108,7 @@ static func __worth(repo: DataRepository, state: GameState, code: String) -> int
 
 ## What `side` would lose if all of it left today, per mille of its fit men: the blow at an even draw,
 ## at the strength the units have now. Nothing is written and nothing drawn.
-static func price_permille(repo: DataRepository, state: GameState, battle: Battle, side: String) -> int:
+static func _price_permille(repo: DataRepository, state: GameState, battle: Battle, side: String) -> int:
 	var codes := battle.side(side).codes()
 	var men: int = codes.reduce(func(sum: int, code: String) -> int: return sum + MilitaryRoster.fit(state, code), 0)
 	if men == 0:
@@ -116,7 +116,7 @@ static func price_permille(repo: DataRepository, state: GameState, battle: Battl
 	var lost := 0
 	for pair in __fights(repo, state, battle, side, __strikes(repo, state, battle, codes)):
 		var struck := pair.main(side)
-		var fought := BattlePairs.resolve(repo, pair, BattleEngagement.powers(repo, state, battle, pair), 500)
+		var fought := BattlePairs._resolve(repo, pair, BattleEngagement._powers(repo, state, battle, pair), 500)
 		lost += MilitaryRoster.fit(state, struck) * __share(repo, state, battle, pair, struck,
 			int(fought.outcome.loss_permille[struck]), int(repo.bal("battle_context_pursuit_permille")))
 	@warning_ignore("integer_division")
@@ -124,13 +124,13 @@ static func price_permille(repo: DataRepository, state: GameState, battle: Battl
 
 
 ## Whether the lines of `battle` stand apart still: whoever leaves then has open ground behind him.
-static func apart(repo: DataRepository, battle: Battle) -> bool:
+static func _apart(repo: DataRepository, battle: Battle) -> bool:
 	return BattleDeployment.standoff_on(repo, battle) and battle.ground.joined_day < 0
 
 
 ## How much of the blow reaches one who leaves, by the pace of the two units' slowest arms: horse ride
 ## down foot, and foot see little of horse but their backs.
-static func pace_permille(repo: DataRepository, state: GameState, by: String, on: String) -> int:
+static func __pace_permille(repo: DataRepository, state: GameState, by: String, on: String) -> int:
 	var slow := maxi(1, ArmyRoute.base_pace_km(repo, Units.row(repo, on, state)))
 	@warning_ignore("integer_division")
 	return clampi(ArmyRoute.base_pace_km(repo, Units.row(repo, by, state)) * 1000 / slow,
@@ -145,8 +145,8 @@ static func __share(repo: DataRepository, state: GameState, battle: Battle, pair
 	var pace := 0
 	for foe in pair.members():
 		if foe != struck:
-			pace = maxi(pace, pace_permille(repo, state, foe, struck))
-	var open := int(repo.bal("battle_pursuit_apart_permille")) if apart(repo, battle) else 1000
+			pace = maxi(pace, __pace_permille(repo, state, foe, struck))
+	var open := int(repo.bal("battle_pursuit_apart_permille")) if _apart(repo, battle) else 1000
 	@warning_ignore("integer_division")
 	return mini(tier * scale * int(repo.bal("battle_pursuit_blow_permille")) / 1000000 * pace / 1000 * open / 1000, int(repo.bal("battle_pursuit_loss_max_permille")))
 
@@ -164,7 +164,7 @@ static func __strikes(repo: DataRepository, state: GameState, battle: Battle, le
 		var units := battle.side(side).units
 		var gone := leavers.filter(func(code: String) -> bool:
 			return code in units and Units.can_fight(repo, state, code) and not Units.record(state, code).tie.captured \
-				and not SmallForce.harries(battle, code))
+				and not SmallForce._harries(battle, code))
 		if gone.is_empty():
 			continue
 		var whole := units.all(func(code: String) -> bool:
@@ -189,7 +189,7 @@ static func __expected(repo: DataRepository, state: GameState, battle: Battle, c
 	var ranked: Array = []
 	if battle.town == "":
 		for code: String in codes:
-			if SmallForce.harries(battle, code) or not Units.can_fight(repo, state, code):
+			if SmallForce._harries(battle, code) or not Units.can_fight(repo, state, code):
 				continue
 			for foe: String in battle.side(other).units:
 				if not battle.flight.broken.has(foe) and "pursue" in BattleRules.legal_actions(repo, state, battle.id, other, foe, code):
@@ -220,5 +220,5 @@ static func __fights(repo: DataRepository, state: GameState, battle: Battle, sid
 	for strike_: Dictionary in strikes:
 		if BattleLines.is_shooter(repo, state, strike_["by"]):
 			shooters.append(strike_["by"])
-	return BattlePairs.struck(KIND, side, strikes.filter(func(row: Dictionary) -> bool:
+	return BattlePairs._struck(__KIND, side, strikes.filter(func(row: Dictionary) -> bool:
 		return row["on"] in battle.side(side).units), shooters)

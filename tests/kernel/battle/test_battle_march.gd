@@ -162,10 +162,10 @@ func test_one_that_falls_back_gives_its_march_up_and_the_letter_offers_it_again(
 func test_one_that_stood_or_follows_a_foe_keeps_no_march() -> void:
 	_fight_beside_the_road()
 	Regiment.edit_of(s, marcher).follow_foe = foe
-	BattleMarch.halt(s, marcher)
+	BattleMarch._halt(s, marcher)
 	assert_eq(s.regiments[marcher].march.departure, null, "ArmyAttack aims it anew each day")
 	Regiment.edit_of(s, marcher).unset("follow_foe")
-	BattleMarch.halt(s, marcher)
+	BattleMarch._halt(s, marcher)
 	assert_eq(s.regiments[marcher].march.departure, null, "it stood")
 	assert_eq(BattleMarch.goes_on_to(repo, s, marcher), CampSlots.NONE)
 	assert_eq(BattleMarch.given_up(repo, s, marcher), CampSlots.NONE)

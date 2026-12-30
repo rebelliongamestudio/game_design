@@ -55,7 +55,7 @@ func _fight(count: int) -> void:
 		var battle := Battle.from_dict({"id": 1, "town": "", "rounds": 0, "place_x_m": int(row.x), "place_y_m": int(row.y), "att": {"units": []},
 			"def": {"units": _codes.slice(0, count)}, "deployment_axis_deg": 0, "cells": cells, "cells_version": 1})
 		for i in count:
-			BattleReport.enroll(st, battle, _codes[i], "def")
+			BattleReport._enroll(st, battle, _codes[i], "def")
 		Battle.take_off(st, Battle.ids(st))
 		st.battle.add_battle(battle))
 

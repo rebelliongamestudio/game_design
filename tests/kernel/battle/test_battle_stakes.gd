@@ -17,7 +17,7 @@ func _duel(row: Dictionary, effects: Array) -> Dictionary:
 
 func _stakes(lines: Array) -> Array[BattleView.Stake]:
 	var record := BattleRecord.new()
-	record.news = BattleNews.of_rows(lines)
+	record.news = BattleNews._of_rows(lines)
 	return BattleStakes.of_record(record)
 
 
@@ -98,5 +98,5 @@ func test_the_battles_beginning_stands_before_the_stakes() -> void:
 	var events: Array = [codes.merged({"kind": "start"}), codes.merged({"kind": "join", "code": f.battle.def.codes()[0], "side": "def"}),
 		codes.merged({"kind": "rite", "rite": "pray", "man": "", "effects": []}),   # the day has the rite as it is answered, the duel after
 		_duel({"refused_by": "att"}, []).merged(codes, true)]
-	var keys := MissiveWriter.battle_report(f.repo, f.state, BattleNews.of_rows(events)).facts.map(func(fact: Missive.Fact) -> String: return Msg.key_of(fact.told()))
+	var keys := MissiveWriter.battle_report(f.repo, f.state, BattleNews._of_rows(events)).facts.map(func(fact: Missive.Fact) -> String: return Msg.key_of(fact.told()))
 	assert_eq(keys, ["letter.battle.battle_start", "letter.battle.duel_refused_crown", "letter.battle.rite_pray", "letter.battle.battle_join_def"])

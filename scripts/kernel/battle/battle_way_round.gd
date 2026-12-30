@@ -5,15 +5,15 @@ extends RefCounted
 ## from the foe, then goes round them all, and only then takes the road to where it is bound. Pure
 ## geometry on whole metres; the march walks the waypoints (ArmyRoute.route_m_of).
 
-const BACK_CELLS := 2
+const __BACK_CELLS := 2
 ## How far off the way straight back from the foe it looks for open ground, in this order.
-const TURNS_DEG: Array[int] = [0, 45, -45, 90, -90, 135, -135]
+const __TURNS_DEG: Array[int] = [0, 45, -45, 90, -90, 135, -135]
 
 
 ## The waypoints of `code`'s road to `to`; [] when no cell of a foe who holds his ground lies across
 ## the plain road, and when no way round is open, by the ground or because foes stand on every side:
 ## it then breaks through on the plain road. `battle`: the one it leaves, null when it is out of it.
-static func waypoints(repo: DataRepository, state: GameState, battle: Battle, code: String, to: Vector2i) -> Array:
+static func _waypoints(repo: DataRepository, state: GameState, battle: Battle, code: String, to: Vector2i) -> Array:
 	var foes := foes_about(repo, state, code)
 	var here := Units.at_m(repo, state, code)
 	var grid := MarchPath.of_pack(repo)
@@ -43,7 +43,7 @@ static func look_ahead(repo: DataRepository, state: GameState, code: String) -> 
 	if entry == null or entry.tie.disengaging != 1 or entry.order != ArmySystem.ORDER_MARCH \
 			or not entry.march.waypoints_m.is_empty() or ArmyRoute.is_naval(repo, state, code):
 		return
-	var way := waypoints(repo, state, Battle.of(state, code), code,
+	var way := _waypoints(repo, state, Battle.of(state, code), code,
 		Vector2i(entry.dest_x_m, entry.dest_y_m))
 	if way.is_empty():
 		return
@@ -102,8 +102,8 @@ static func __back(battle: Battle, code: String, here: Vector2i, foes: Dictionar
 ## [the place two cells back it falls back to], as near to straight `back` as the ground and the foes
 ## leave open; [] when none is.
 static func __behind(repo: DataRepository, grid: MarchPath, here: Vector2i, back: Vector2, foes: Dictionary) -> Array:
-	for turn: int in TURNS_DEG:
-		var place := here + Vector2i((back.rotated(deg_to_rad(turn)) * float(BACK_CELLS * BattleCells.pitch_m(repo))).round())
+	for turn: int in __TURNS_DEG:
+		var place := here + Vector2i((back.rotated(deg_to_rad(turn)) * float(__BACK_CELLS * BattleCells.pitch_m(repo))).round())
 		if grid.joins(here, place) and __clear(repo, here, [], place, foes):
 			return [place]
 	return []

@@ -36,7 +36,7 @@ static func asked(repo: DataRepository, state: GameState, battle: Battle, pendin
 	return out
 
 
-## What was done, for the window (BattleKingsRite.perform's news).
+## What was done, for the window (BattleKingsRite._perform's news).
 static func result(repo: DataRepository, state: GameState, done: BattleNews.Rite) -> BattleView.RiteDone:
 	var out := BattleView.RiteDone.new()
 	var battle := Battle.by_id(state, done.battle_id)

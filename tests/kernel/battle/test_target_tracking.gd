@@ -44,7 +44,7 @@ func _place_foe(f: Dictionary, at: Vector2i) -> void:
 	Regiment.edit_of(f.state, f.enemy).y_m = at.y
 
 func _track(f: Dictionary) -> UnitTask.Track:
-	return BattleTaskSystem.current(f.state, f.a).track
+	return BattleTaskSystem._current(f.state, f.a).track
 
 func _next_day(f: Dictionary) -> void:
 	f.state.day += 1
@@ -114,15 +114,15 @@ func test_a_failed_search_ends_the_task_for_good() -> void:
 	_searching(f)
 	f.state.day += 2
 	BattleTaskSystem.track_day(f.repo, f.state)
-	assert_eq(BattleTaskSystem.current(f.state, f.a).status, "received", "day +2 is not past it")
+	assert_eq(BattleTaskSystem._current(f.state, f.a).status, "received", "day +2 is not past it")
 	f.state.day += 1
 	BattleTaskSystem.track_day(f.repo, f.state)
-	assert_eq(BattleTaskSystem.current(f.state, f.a).status, "search_failed")
+	assert_eq(BattleTaskSystem._current(f.state, f.a).status, "search_failed")
 	assert_eq(f.state.regiments[f.a].order, ArmySystem.ORDER_GARRISON)
 	assert_eq(_dest(f), BASE + Vector2i(5000, 0), "garrisoned where it stands: the point it searched")
 	_place_foe(f, BASE + Vector2i(5000 + 1000, 0))
 	_next_day(f)
-	assert_eq(BattleTaskSystem.current(f.state, f.a).status, "search_failed")
+	assert_eq(BattleTaskSystem._current(f.state, f.a).status, "search_failed")
 	assert_eq(_dest(f), BASE + Vector2i(5000, 0))
 
 func test_a_sighting_near_the_point_resumes_the_follow_a_far_one_does_not() -> void:
@@ -185,5 +185,5 @@ func test_the_snapshot_survives_the_save() -> void:
 	var f := _fixture()
 	BattleTaskSystem.track_day(f.repo, f.state)
 	var back := SuiteData.reloaded(f.state)
-	var t := BattleTaskSystem.current(back, f.a).track
+	var t := BattleTaskSystem._current(back, f.a).track
 	assert_eq([int(t.x_m), int(t.y_m), t.phase], [BASE.x + 5000, BASE.y, "follow"])

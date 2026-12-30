@@ -35,15 +35,7 @@ func _path(i: int) -> String:
 	return "economy.provinces.%s.rural_population" % origins[i]
 
 func _round(id: String = "battle:1:round:1") -> Dictionary:
-	var service := BattleRounds.new()
-	var arguments := 0
-	for method: Dictionary in service.get_method_list():
-		if method["name"] == "apply_round":
-			arguments = method["args"].size()
-	assert_eq(arguments, 8, "battle rounds must accept a stable transaction ID")
-	if arguments != 8:
-		return {"error": "missing atomic round interface"}
-	return service.call("apply_round", repo, state, ["a"], ["b"], PendingRound.Toll.from_dict(tier), "battle at the ford", Callable(), id)
+	return BattleRounds._apply_round(repo, state, ["a"], ["b"], PendingRound.Toll.from_dict(tier), "battle at the ford", Callable(), id)
 
 func test_both_sides_commit_personnel_and_origin_deaths_together() -> void:
 	assert_false(_round().has("error"))
@@ -101,7 +93,7 @@ func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 	var defender := Regiment.edit_of(state, "b")
 	defender.x_m = 140
 	defender.y_m = 0
-	BattleDeployment.lay_out(repo, state, state.battle.battles[0])
+	BattleDeployment._lay_out(repo, state, state.battle.battles[0])
 	BattleDeployment.deploy_day(repo, state, state.battle.battles[0])
 	state.day_resolution = DayResolution.begin(state.day, false, state.absolute_day())
 	state.day_resolution.phase = "FIXED_TACTICAL_SUBSTEPS"

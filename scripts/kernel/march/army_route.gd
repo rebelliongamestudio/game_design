@@ -61,7 +61,7 @@ static func speed_km_per_day(repo: DataRepository, state: GameState, code: Strin
 
 
 ## A battle stance taking hold: `stance_next` and its newest-wins
-## `stance_order_id`; BattleSystem.settle_stances makes it the stance at the
+## `stance_order_id`; BattleSystem._settle_stances makes it the stance at the
 ## day's end. `facing` >= 0 is a whole degree the regiment faces (WarFront's
 ## frame); < 0 leaves the facing alone.
 static func apply_hold(entry: Regiment, stance: String, facing: int, order_id: int) -> void:

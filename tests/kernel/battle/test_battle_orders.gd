@@ -66,12 +66,12 @@ func test_cancel_end_and_membership_release_only_unspent_reward() -> void:
 	var f := _fixture()
 	BattleOrders.issue(f.repo, f.state, _order(f, "cancel", "inspire"))
 	assert_eq(Purses.available_gold(f.state), 93)
-	BattleOrders.invalidate(f.repo, f.state, "cancel", "The king cancels this reward.")
+	BattleOrders._invalidate(f.repo, f.state, "cancel", "The king cancels this reward.")
 	assert_eq(Purses.available_gold(f.state), 100)
 	BattleOrders.deliver(f.repo, f.state, "cancel")
 	assert_eq(int(f.state.metrics.treasury), 100)
 	BattleOrders.issue(f.repo, f.state, _order(f, "end", "inspire"))
-	BattleOrders.end_battle(f.repo, f.state, 993, "The battle has ended.")
+	BattleOrders._end_battle(f.repo, f.state, 993, "The battle has ended.")
 	Battle.take_off(f.state, Battle.ids(f.state))
 	BattleOrders.deliver(f.repo, f.state, "end")
 	assert_eq(Purses.available_gold(f.state), 100)
@@ -97,11 +97,11 @@ func test_last_delivered_action_wins_and_inspire_keeps_it() -> void:
 
 func test_law_is_revalidated_at_send_and_arrival() -> void:
 	var f := _fixture()
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle._members_of(f.battle).to_dict()})
 	assert_false(BattleOrders.issue(f.repo, f.state, _order(f, "forbidden", "attack")).is_ok())
 	f.battle.talk.parley = null
 	BattleOrders.issue(f.repo, f.state, _order(f, "sent", "attack"))
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle._members_of(f.battle).to_dict()})
 	assert_eq(BattleOrders.deliver(f.repo, f.state, "sent").status, "invalid")
 	assert_eq(BattleOrders.kind(f.battle, "att"), "hold")
 
@@ -169,7 +169,7 @@ func test_surrender_refusal_preserves_action_acceptance_captures_wounded() -> vo
 	var cohort_id := String(f.state.military_rosters[f.code].cohort_ids[0])
 	MilitaryRoster.transition(f.repo, f.state, "wounded-before", [MenMove.OfCohort.new(cohort_id, "fit", "wounded", 1)], "Wounded before surrender.")
 	var living := MilitaryRoster.living(f.state, f.code)
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}, "parties": Battle.members_of(f.battle).to_dict()})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}, "parties": Battle._members_of(f.battle).to_dict()})
 	BattleOrders.issue(f.repo, f.state, _order(f, "accepted", "surrender"))
 	var accepted := BattleOrders.deliver(f.repo, f.state, "accepted")
 	assert_eq(accepted.status, "delivered")
@@ -186,10 +186,10 @@ func test_surrender_refusal_preserves_action_acceptance_captures_wounded() -> vo
 
 func test_reward_scales_with_living_personnel_hand_values() -> void:
 	var repo := SuiteData.repo()
-	assert_eq(BattleOrders.reward_gold(repo, 1000), 7, "ceil(1000 × 7 / 1000)")
-	assert_eq(BattleOrders.reward_gold(repo, 500), 4, "ceil(500 × 7 / 1000)")
-	assert_eq(BattleOrders.reward_gold(repo, 1), 1)
-	assert_eq(BattleOrders.reward_gold(repo, 0), 0)
+	assert_eq(BattleOrders._reward_gold(repo, 1000), 7, "ceil(1000 × 7 / 1000)")
+	assert_eq(BattleOrders._reward_gold(repo, 500), 4, "ceil(500 × 7 / 1000)")
+	assert_eq(BattleOrders._reward_gold(repo, 1), 1)
+	assert_eq(BattleOrders._reward_gold(repo, 0), 0)
 
 func test_surrender_cost_is_personnel_without_a_local_filing_fee() -> void:
 	for accepts: bool in [true, false]:
@@ -316,7 +316,7 @@ func test_free_local_surrender_survives_underfunded_reward_reservation() -> void
 		assert_eq(int(f.state.metrics.treasury), 3)
 		assert_eq(f.state.post.couriers.size(), 0)
 		assert_eq(BattleOrder.find(f.state, "pending-reward").status, "pending")
-		assert_eq(Purses.kept_for(f.state, BattleOrder.purse_of("pending-reward")), 7)
+		assert_eq(Purses.kept_for(f.state, BattleOrder._purse_of("pending-reward")), 7)
 		assert_eq(Purses.available_gold(f.state), -4)
 		assert_true(BattleOrder.find(f.state, "free-underfunded") != null)
 		if BattleOrder.find(f.state, "free-underfunded") != null:

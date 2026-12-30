@@ -29,8 +29,8 @@ func test_a_task_arrives_at_once_and_a_retry_is_inert() -> void:
 	if not out.ok: return
 	assert_eq(int(f.state.metrics.treasury), 99)
 	assert_eq(f.state.post.couriers.size(), 0)
-	assert_eq(BattleTaskSystem.current(f.state, f.a).request.task, "flank")
-	assert_null(BattleTaskSystem.current(f.state, f.b))
+	assert_eq(BattleTaskSystem._current(f.state, f.a).request.task, "flank")
+	assert_null(BattleTaskSystem._current(f.state, f.b))
 	var saved := SuiteData.reloaded(f.state)
 	saved.metrics.treasury = 0
 	var before: Dictionary = saved.to_dict()
@@ -75,8 +75,8 @@ func test_a_task_replaces_on_receipt_only_and_keeps_unit_b_untouched() -> void:
 	var saved := SuiteData.reloaded(f.state)
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, saved, "first").status, "received")
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, saved, "second").status, "received")
-	assert_eq(BattleTaskSystem.current(saved, f.a).request.id, "second")
-	assert_null(BattleTaskSystem.current(saved, f.b))
+	assert_eq(BattleTaskSystem._current(saved, f.a).request.id, "second")
+	assert_null(BattleTaskSystem._current(saved, f.b))
 	assert_eq(saved.battle.unit_tasks[f.a].orders.first.status, "replaced")
 	var before: Dictionary = saved.to_dict()
 	BattleTaskSystem.deliver_task(f.repo, saved, "first")
@@ -87,11 +87,11 @@ func test_receipt_rechecks_the_law_and_that_the_unit_is_there() -> void:
 		var f := _fixture()
 		WarrantGiven.give(f.repo, f.state, _request(f, problem))
 		if problem == "law":
-			f.state.battle.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.state.battle.battles[0]).to_dict()})
+			f.state.battle.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle._members_of(f.state.battle.battles[0]).to_dict()})
 		else:
 			f.state.regiments.erase(f.a)
 		assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, problem).status, "invalid")
-		assert_null(BattleTaskSystem.current(f.state, f.a))
+		assert_null(BattleTaskSystem._current(f.state, f.a))
 
 func test_reserved_gold_and_foreign_realm_cannot_fund_or_receive_task() -> void:
 	var f := _fixture()
@@ -131,17 +131,17 @@ func test_a_cancellation_received_blocks_the_older_warrant_after_json() -> void:
 	BattleTaskSystem.deliver_task(f.repo, f.state, "active")
 	WarrantGiven.give(f.repo, f.state, _request(f, "late", "defend"))
 	WarrantGiven.give(f.repo, f.state, _cancel(f, "cancel"))
-	assert_eq(BattleTaskSystem.current(f.state, f.a).request.id, "active", "not before it is received")
+	assert_eq(BattleTaskSystem._current(f.state, f.a).request.id, "active", "not before it is received")
 	var saved := SuiteData.reloaded(f.state)
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, saved, "cancel").status, "received")
-	assert_null(BattleTaskSystem.current(saved, f.a))
+	assert_null(BattleTaskSystem._current(saved, f.a))
 	assert_eq(saved.battle.unit_tasks[f.a].orders.active.status, "cancelled")
 	assert_false(Msg.is_blank(saved.battle.unit_tasks[f.a].orders.active.reason))
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, saved, "late").status, "superseded")
 	var before: Dictionary = saved.to_dict()
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, saved, "cancel").status, "received")
 	assert_eq(saved.to_dict(), before)
-	assert_null(BattleTaskSystem.current(saved, f.b))
+	assert_null(BattleTaskSystem._current(saved, f.b))
 
 func test_a_cancellation_is_paid_for_and_a_later_task_arrives() -> void:
 	var f := _fixture()
@@ -151,14 +151,14 @@ func test_a_cancellation_is_paid_for_and_a_later_task_arrives() -> void:
 	assert_true(actions.execute(_cancel(f, "empty"), f.state).ok)
 	assert_eq(int(f.state.metrics.treasury), 99)
 	assert_eq(f.state.post.couriers.size(), 0)
-	assert_null(BattleTaskSystem.current(f.state, f.a))
+	assert_null(BattleTaskSystem._current(f.state, f.a))
 	var before: Dictionary = f.state.to_dict()
 	var conflicting := _cancel(f, "empty")
 	conflicting.action_code = "BATTLE_TASK"
 	assert_false(actions.execute(conflicting, f.state).ok)
 	assert_eq(f.state.to_dict(), before)
 	assert_true(actions.execute(_request(f, "new"), f.state).ok)
-	assert_eq(BattleTaskSystem.current(f.state, f.a).request.id, "new")
+	assert_eq(BattleTaskSystem._current(f.state, f.a).request.id, "new")
 
 func test_cancellation_refusals_and_cross_action_reuse_are_atomic() -> void:
 	var f := _fixture()
@@ -193,11 +193,11 @@ func test_cancel_can_arrive_under_ceasefire_without_executing_old_attack() -> vo
 	var f := _fixture()
 	var actions := ActionSystem.new(f.repo)
 	assert_true(actions.execute(_request(f, "attack"), f.state).ok)
-	f.state.battle.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.state.battle.battles[0]).to_dict()})
+	f.state.battle.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle._members_of(f.state.battle.battles[0]).to_dict()})
 	assert_eq(actions.validate(_cancel(f, "stop"), f.state), Msg.ok())
 	if not Msg.is_ok(actions.validate(_cancel(f, "stop"), f.state)): return
 	assert_true(actions.execute(_cancel(f, "stop"), f.state).ok)
-	assert_null(BattleTaskSystem.current(f.state, f.a))
+	assert_null(BattleTaskSystem._current(f.state, f.a))
 	assert_eq(f.state.battle.unit_tasks[f.a].orders.attack.status, "cancelled")
 
 func test_cancel_respects_reserved_gold_and_rejects_assignment_alias() -> void:
@@ -223,6 +223,6 @@ func test_a_task_with_any_formation_is_refused_without_mutation() -> void:
 	var before: Dictionary = f.state.to_dict()
 	for formation: String in f.repo.battle_formations:
 		var req := _with_formation(f, "shaped:" + formation, formation)
-		assert_eq(actions.validate(req, f.state), Msg.make(BattleFormation.RETIRED), "formations are retired (R-H)")
+		assert_eq(actions.validate(req, f.state), Msg.make(BattleFormation._RETIRED), "formations are retired (R-H)")
 		assert_false(actions.execute(req, f.state).ok)
 	assert_eq(f.state.to_dict(), before, "no fee, courier or deployment")

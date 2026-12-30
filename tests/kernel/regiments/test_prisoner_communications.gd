@@ -83,7 +83,7 @@ func test_foreign_policy_rejects_above_reference_and_current_funds() -> void:
 func _second_capture(holder_realm: String, origin: String, count: int) -> String:
 	_add_unit("source2", origin, count, "noble")
 	_add_unit("holder2", holder_realm, 20, "commoner")
-	var captured := BattleCaptives.take(repo, state, PrisonerSystem.Capture.new("second", 53, {"holder2": 1},
+	var captured := BattleCaptives._take(repo, state, PrisonerSystem.Capture.new("second", 53, {"holder2": 1},
 		[MenMove.OfCohort.new("source2", "fit", "captured_current", count)], "Reciprocal surrender accepted"))
 	assert_true(captured.is_ok(), str(captured.error))
 	return String(captured.batch_ids[0])

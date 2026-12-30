@@ -183,7 +183,7 @@ func test_the_loyal_part_from_them_in_peace() -> void:
 	var named: Array = fact[0].text["params"]["items"].map(func(m: Dictionary) -> String: return m["params"]["regiment"])
 	parted.sort()
 	assert_eq(named, parted)
-	BattleContacts.detect_contacts(repo, s)
+	BattleContacts._detect_contacts(repo, s)
 	assert_eq(s.battle.battles.size(), 0)
 
 

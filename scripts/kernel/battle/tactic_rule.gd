@@ -4,7 +4,7 @@ extends RefCounted
 ## is worth against each other tactic (tactic_matchups.csv).
 
 var tactic := ""
-var arm := ""                  ## BattleTactics.FOOT, HORSE or ARCHERS, or SmallForce.ARM
+var arm := ""                  ## BattleTactics._FOOT, HORSE or ARCHERS, or SmallForce._ARM
 var stance := ""               ## attack or hold
 var attack_permille := 1000
 var defence_permille := 1000
@@ -15,6 +15,7 @@ var bold_lean := 0             ## how much a bold commander favours it
 var against: Dictionary[String, int] = {}   ## the foe's tactic -> per mille of its attack; 1000 for one not here
 
 
+## A row of data/battle/tactics.csv.
 static func of(line: CsvLine) -> TacticRule:
 	var out := TacticRule.new()
 	out.tactic = line.text("tactic")

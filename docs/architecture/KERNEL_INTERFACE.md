@@ -156,7 +156,7 @@ not. One that brings something back is a small class that extends it, in its giv
 | `parley`, step `envoys` | the envoys (`BattleEnvoys`); `called` is the enemy's opening: `pay:<gold>`, `truce`, `leave` or `defiance` | `accept`, `offer:<term>`, `refuse` |
 | `parley`, step `duel` | the champions (`BattleParley`); `called` is the enemy's, `""` for none | `champion:<id>`, `pass` or `refuse` |
 | `parley`, step `rite` | the king's rite (`BattleKingsRite`) | `raise:<id>`, `pray`, `banner`, `strike`, `pass` |
-| `tactics` | the choice of tactics (`BattleTacticChoice`) | `commanders` takes every commander's pick; an answer `<unit>=<tactic>,…` names some or all. A small force of the crown's answers with one of `SmallForce.CHOICES`, and a break-out ends the battle at once |
+| `tactics` | the choice of tactics (`BattleTacticChoice`) | `commanders` takes every commander's pick; an answer `<unit>=<tactic>,…` names some or all. A small force of the crown's answers with one of `SmallForce._CHOICES`, and a break-out ends the battle at once |
 
 ### 2.4 Events
 

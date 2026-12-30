@@ -224,7 +224,7 @@ func test_the_rounds_of_a_lost_battle_leave_them_alive() -> void:
 		var men := MilitaryRoster.fit(s, code)
 		var dead := __count(code, "dead")
 		for n in 6:
-			var out := BattleRounds.apply_round(data, s, [code], [s.foes.keys()[0]],
+			var out := BattleRounds._apply_round(data, s, [code], [s.foes.keys()[0]],
 				PendingRound.Toll.from_dict({"attacker_loss_permille": 700 if n < 5 else 1000, "wounded_share_permille": 0}), "a round", Callable(), "round %d" % n)
 			assert_false(out.has("error"), str(out.get("error")))
 		var spared := 0 if not needed else 1
@@ -292,9 +292,9 @@ func test_a_surrender_reports_only_the_taken() -> void:
 	var place := __place_of(who)
 	var men := MilitaryRoster.living(s, __command_of(who))
 	var battle: Battle = s.battle.battles[0]
-	battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}, "parties": Battle.members_of(battle).to_dict()})
+	battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}, "parties": Battle._members_of(battle).to_dict()})
 	var side := "att" if __command_of(who) in battle.att.units else "def"
-	var out := BattleOrders.surrender(data, s, battle, side, "yield")
+	var out := BattleOrders._surrender(data, s, battle, side, "yield")
 	assert_true(out.is_ok() and out.handoff.accepted, str(out.error))
 	var named := 0
 	for men_moved in out.handoff.personnel:
@@ -349,7 +349,7 @@ func test_the_chapter_plays_on_in_a_save_that_holds_them_captive() -> void:
 func __into_battle(needed: bool, done_when := "never") -> String:
 	data = SuiteData.repo()
 	s = Scenario.contact(data, 10)
-	BattleContacts.detect_contacts(data, s)
+	BattleContacts._detect_contacts(data, s)
 	var crown: String = (s.battle.battles[0].att.units + s.battle.battles[0].def.units).filter(func(c: String) -> bool: return s.regiments.has(c))[0]
 	var who := UnitRoster.commander_of(s, crown)
 	data.story_needs.erase(who)

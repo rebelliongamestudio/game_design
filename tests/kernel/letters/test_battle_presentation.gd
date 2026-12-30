@@ -10,7 +10,7 @@ var presentation: GDScript
 func before_each() -> void:
 	repo = SuiteData.no_clearance(SuiteData.open_country(SuiteData.repo()))
 	state = SuiteData.summoned(repo, Scenario.contact(repo, 10))
-	BattleContacts.detect_contacts(repo, state)
+	BattleContacts._detect_contacts(repo, state)
 	presentation = load("res://scripts/kernel/letters/battle_presentation.gd") if ResourceLoader.exists("res://scripts/kernel/letters/battle_presentation.gd") else null
 
 func _view() -> BattleView:
@@ -159,7 +159,7 @@ func test_later_received_settlements_and_fulfilled_receipts_join_by_battle_witho
 func _parley_battle() -> Battle:
 	repo = SuiteData.with_standoff(SuiteData.loaded())
 	state = Scenario.contact(repo, 10)
-	BattleContacts.detect_contacts(repo, state)
+	BattleContacts._detect_contacts(repo, state)
 	var b: Battle = state.battle.battles[0]
 	var formed := {}
 	for side: String in ["att", "def"]:
@@ -251,16 +251,16 @@ func test_a_duel_reaches_the_kings_report() -> void:
 		"crown_code": String(b.def.units[0]), "enemy_code": String(b.att.units[0]), "refused_by": "", "winner": "def", "fate": "killed",
 		"passes": 1, "lapsed": false, "effects": []}
 	var keys: Array = []
-	for fact in MissiveWriter.king_report_payload(repo, state, BattleNews.of_rows([line])).facts:
+	for fact in MissiveWriter.king_report_payload(repo, state, BattleNews._of_rows([line])).facts:
 		keys.append(Msg.key_of(fact.told()))
 	assert_has(keys, "letter.battle.duel_fought")
 	var missive := ""
-	for fact in MissiveWriter.king_report_payload(repo, state, BattleNews.of_rows([line])).facts:
+	for fact in MissiveWriter.king_report_payload(repo, state, BattleNews._of_rows([line])).facts:
 		missive += Words.text(NameAnswers.of(repo, state), fact.told())
 	assert_string_contains(missive, "killed", "the missive has no ledger beside it, so it states the fate")
 	line["refused_by"] = "def"
 	keys.clear()
-	for fact in MissiveWriter.king_report_payload(repo, state, BattleNews.of_rows([line])).facts:
+	for fact in MissiveWriter.king_report_payload(repo, state, BattleNews._of_rows([line])).facts:
 		keys.append(Msg.key_of(fact.told()))
 	assert_has(keys, "letter.battle.duel_refused_crown")
 	var words := Words.text(NameAnswers.of(repo, state), Msg.make("battle.reason.duel_fate", {"character": mine, "fate": "killed"}))

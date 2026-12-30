@@ -141,7 +141,7 @@ func is_of(state: GameState, battle_id: int) -> bool:
 
 
 ## The name under which the realm keeps the reward of the warrant `id` aside (Purses.set_aside).
-static func purse_of(id: String) -> String:
+static func _purse_of(id: String) -> String:
 	return "warrant:" + id
 
 

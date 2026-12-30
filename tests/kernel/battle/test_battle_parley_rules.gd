@@ -68,9 +68,9 @@ func test_no_champion_no_call() -> void:
 		UnitRoster.edit_of(f.state, code).appoint(1, "", "", Msg.make("test"))
 	f.repo.balance["parley_min_fit_men"] = 0
 	assert_eq(BattleParley.champions(f.repo, f.state, f.battle, foe), [])
-	assert_eq(BattleParley.calls(f.repo, f.state, f.battle, crown), "")
+	assert_eq(BattleParley._calls(f.repo, f.state, f.battle, crown), "")
 	assert_false(BattleParley.champions(f.repo, f.state, f.battle, crown).is_empty())
-	assert_true(BattleParley.due(f.repo, f.state, f.battle))
+	assert_true(BattleParley._due(f.repo, f.state, f.battle))
 
 
 func test_a_bold_man_calls_a_cautious_one_does_not() -> void:
@@ -81,10 +81,10 @@ func test_a_bold_man_calls_a_cautious_one_does_not() -> void:
 	c.skills["sk_martial"] = 20
 	c.attributes["boldness"] = 90
 	c.attributes["temper"] = 90
-	assert_eq(BattleParley.calls(f.repo, f.state, f.battle, foe_side), man)
+	assert_eq(BattleParley._calls(f.repo, f.state, f.battle, foe_side), man)
 	c.attributes["boldness"] = 10
 	c.attributes["temper"] = 10
-	assert_eq(BattleParley.calls(f.repo, f.state, f.battle, foe_side), "")
+	assert_eq(BattleParley._calls(f.repo, f.state, f.battle, foe_side), "")
 
 
 func test_no_enemy_call_in_its_cooldown() -> void:
@@ -99,33 +99,33 @@ func test_no_enemy_call_in_its_cooldown() -> void:
 	Regiment.edit_of(f.state, f.battle.side(foe_side).units[0]).host = host
 	EnemyAi.raise(f.state, host, EnemyHost.from_dict({}))
 	f.state.force.hosts[host].parley_after_day = f.state.absolute_day() + 5
-	assert_eq(BattleParley.calls(f.repo, f.state, f.battle, foe_side), "")
+	assert_eq(BattleParley._calls(f.repo, f.state, f.battle, foe_side), "")
 	f.state.force.hosts[host].parley_after_day = f.state.absolute_day()
-	assert_eq(BattleParley.calls(f.repo, f.state, f.battle, foe_side), man)
+	assert_eq(BattleParley._calls(f.repo, f.state, f.battle, foe_side), man)
 
 
 func test_due_only_once_formed_large_field_and_unfought() -> void:
 	var f := _battle()
-	assert_true(BattleParley.due(f.repo, f.state, f.battle))
+	assert_true(BattleParley._due(f.repo, f.state, f.battle))
 	var b: Battle = f.battle
 	b.rounds = 1
-	assert_false(BattleParley.due(f.repo, f.state, b))
+	assert_false(BattleParley._due(f.repo, f.state, b))
 	b.rounds = 0
 	b.town = "x"
-	assert_false(BattleParley.due(f.repo, f.state, b))
+	assert_false(BattleParley._due(f.repo, f.state, b))
 	b.town = ""
 	b.talk.rites = BattleRite.from_dict({"token": "held"})
-	assert_false(BattleParley.due(f.repo, f.state, b))
+	assert_false(BattleParley._due(f.repo, f.state, b))
 	b.talk.rites = null
 	b.flight.routed_side = "att"
-	assert_false(BattleParley.due(f.repo, f.state, b))
+	assert_false(BattleParley._due(f.repo, f.state, b))
 	b.flight.routed_side = ""
 	var formed: Dictionary = b.ground.formed_day
 	b.ground.formed_day = {}
-	assert_false(BattleParley.due(f.repo, f.state, b))
+	assert_false(BattleParley._due(f.repo, f.state, b))
 	b.ground.formed_day = formed
 	f.repo.balance["parley_min_fit_men"] = 10000000
-	assert_false(BattleParley.due(f.repo, f.state, b))
+	assert_false(BattleParley._due(f.repo, f.state, b))
 	f.repo.balance["parley_min_fit_men"] = 500
 	f.repo.balance["battle_standoff_days"] = 0
-	assert_false(BattleParley.due(f.repo, f.state, b))
+	assert_false(BattleParley._due(f.repo, f.state, b))

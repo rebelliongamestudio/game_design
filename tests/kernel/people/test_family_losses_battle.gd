@@ -21,7 +21,7 @@ func before_each() -> void:
 			Unit.edit_of(state, code).set_men(arm, 0)
 		Unit.edit_of(state, code).infantry = fit
 	realm = repo.resolve_realm("player_realm")
-	BattleContacts.detect_contacts(repo, state)
+	BattleContacts._detect_contacts(repo, state)
 	state.battle.battles[0].att.order = Battle.Order.new("attack")
 	state.battle.battles[0].def.order = Battle.Order.new("hold")
 	for entry: Regiment in state.regiments.values() + state.foes.values():
@@ -72,11 +72,11 @@ func test_same_round_replay_applies_and_appends_nothing_twice() -> void:
 	var pending := PendingRound.from_dict({"day": 10, "round": 1, "att": b.att.units.duplicate(), "def": b.def.units.duplicate(),
 		"tier": {"tier": "attacker_routed", "attacker_loss_permille": 150, "defender_loss_permille": 30, "wounded_share_permille": 600,
 			"attacker_morale": -20, "defender_morale": 5}, "reason": "r", "contexts": {"att": {"kind": "attack"}, "def": {"kind": "hold"}}})
-	BattleSystem.settle_family_losses(repo, state, b, pending, 1)
+	BattleSystem._settle_family_losses(repo, state, b, pending, 1)
 	assert_eq((state.characters["h1"] as Character).opinion, opinion)
 	assert_eq(StateRecord.save_list(b.book.family_changes), rows_before)
 	var twin := Scenario.roundtrip(state)
-	BattleSystem.settle_family_losses(repo, twin, twin.battle.battles[0], pending, 1)
+	BattleSystem._settle_family_losses(repo, twin, twin.battle.battles[0], pending, 1)
 	assert_eq((twin.characters["h1"] as Character).opinion, opinion)
 	assert_eq(StateRecord.save_list(twin.battle.battles[0].book.family_changes), rows_before)
 
@@ -90,5 +90,5 @@ func test_receipt_that_moved_nobody_reads_as_no_loss() -> void:
 	_make_nobles(true)
 	var b: Battle = state.battle.battles[0]
 	PersonnelReceipt.file(state, "battle:%d:round:1:personnel" % b.id, {})
-	BattleSystem.settle_family_losses(repo, state, b, PendingRound.from_dict({"att": b.att.units, "def": b.def.units, "contexts": {}}), 1)
+	BattleSystem._settle_family_losses(repo, state, b, PendingRound.from_dict({"att": b.att.units, "def": b.def.units, "contexts": {}}), 1)
 	assert_eq(b.book.family_changes.size(), 0)

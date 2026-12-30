@@ -14,6 +14,7 @@ var retreat_odds_permille := 0       ## it leaves of itself when the odds are be
 var retreats_on_contact := false
 
 
+## A row of data/battle/battle_stances.csv.
 static func of(line: CsvLine) -> StanceRule:
 	var out := StanceRule.new()
 	out.stance = line.text("stance")

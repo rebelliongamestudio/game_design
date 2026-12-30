@@ -2,13 +2,14 @@ class_name ProvinceRoads
 extends RefCounted
 ## The roads the king pays for, one to a province (MANOR_SYSTEM.md, "A province's road"). With its
 ## road the crown's own manors of the province pay more tax (ManorEconomy.road_tax); what that comes
-## to is worked out from the manors on each read. GameState.province_road says where there is one.
+## to is worked out from the manors on each read. Province.road says when it was built.
 
 const PROJECT := "road"
 
 
 static func stands(state: GameState, province: String) -> bool:
-	return state != null and state.province_road.has(province)
+	var here := state.land.province(province) if state != null else null
+	return here != null and here.road != Place.NONE
 
 
 ## The province that a player or the model named: its code, or its label in any case. "" for none.
@@ -55,7 +56,7 @@ static func refusal(repo: DataRepository, state: GameState, named: String) -> Di
 
 
 static func build(state: GameState, province: String) -> void:
-	state.province_road[province] = state.tick
+	state.land.build_road(province, state.tick)
 
 
 ## The provinces of the realm where a road would bring something and none stands, the most gold first.

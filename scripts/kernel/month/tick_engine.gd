@@ -654,7 +654,7 @@ func __month_wealth(state: GameState, share: int) -> void:
 	if share == WEALTH_SHARES - 1:
 		# The provinces' wealth tiers are settled with the month: state, so
 		# no reader's timing can decide what a spy's report says.
-		state.wealth_tiers = Intel.tiers_of(__wealth_rates)
+		state.land.set_wealth(Intel.tiers_of(__wealth_rates))
 		__wealth_rates = {}
 
 

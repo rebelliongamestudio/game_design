@@ -440,7 +440,7 @@ func test_a_regiment_sent_home_carries_no_task_supply_or_carry_order() -> void:
 	assert_eq(int(s.regiments[code].carry_days), int(data.bal("army_carry_default_days")), "carry order")
 	assert_eq(Array(ArmyTask.find(s, "AT90").live_units()), [other], "area task, the other still on it")
 	assert_null(ArmyTasks._acting(s, "AT90", code))
-	assert_null(BattleTaskSystem.current(s, code), "battle task")
+	assert_null(BattleTaskSystem._current(s, code), "battle task")
 	assert_eq(s.battle.unit_tasks[code].orders["bt2"].status, "invalid", "a battle task riding")
 
 func test_an_order_riding_to_a_regiment_gone_home_is_set_aside() -> void:
