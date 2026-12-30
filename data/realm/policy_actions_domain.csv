@@ -1,18 +1,18 @@
-action_code,domain,label,target_type,admin_cost,gold_cost_formula,cooldown_ticks,min_era,unlock_req,effect_handler,max_per_turn,reversible,notes
-ARMY_RECRUIT,military,Recruit and equip a unit,none,0,none,0,0,,army_recruit,0,no,"Paid assembling cohorts; params request_id mode arm unit_code total source_province source_population_field assembly_town noble_permille commander_id."
-MERCENARY_HIRE,military,Hire a company of soldiers,none,1.0,none,0,0,,mercenary_hire,1,no,"params: company (a code of the list of companies). Paid down at once; it comes to the capital in some days and is paid each month at three times a soldier's pay."
-MERCENARY_DISMISS,military,Send the hired company away,none,0.5,none,0,0,,mercenary_dismiss,1,no,"no params. What it is owed is paid first."
-LEVY_RAISE,military,Train the standing army,none,1.5,none,4,0,,levy_raise,1,no,"no params. Every regiment that takes the ruler's orders gains training and fights better; it adds no men. Costs gold by the men who drill, and supplies."
-BUILD_ECONOMIC,economy,Commission a public work,none,1.5,none,6,0,,build_economic,1,no,"params: project (road), province (its code). A road is built once in a province, from the ruler's own purse."
-SPY_MISSION,intrigue,Send out the whisperers,none,1.0,spy_cost,4,0,,spy_mission,1,no,"Quiets rumors; costs gold."
-BATTLE_ORDER,military,Issue a battlefield warrant,none,0,none,0,0,,battle_order,0,no,"params: regiment battle_id kind request_id; paid once and revalidated on arrival"
-PRISONER_PROPOSE,military,Propose a prisoner disposition,none,0,none,0,0,,prisoner_propose,0,no,params: raw proposal dictionary
-PRISONER_RESPOND,military,Respond to a prisoner proposal,none,0,none,0,0,,prisoner_respond,0,no,params: proposal_id accepted
-PRISONER_SETTLE,military,Fulfill a prisoner agreement,none,0,none,0,0,,prisoner_settle,0,no,params: proposal_id
-BATTLE_TASK,military,Assign a unit task,none,0,none,0,0,,battle_task,0,no,params: request_id regiment battle_id task target_unit formation; player authority and one unit; actual delivery required
-ARMY_TASK,military,Send units on an area task,none,0,none,0,0,,army_task,0,no,"params: request_id kind unit_codes center_x_m center_y_m radius_m known_target_id encounter_policy [task_id for a new revision]; each unit acts on the revision it has received"
-ARMY_TASK_CANCEL,military,Recall an area task,none,0,none,0,0,,army_task_cancel,0,no,"params: request_id task_id; a recall is a revision delivered like any order"
-BATTLE_TASK_CANCEL,military,Cancel a unit task,none,0,none,0,0,,battle_task_cancel,0,no,params: request_id regiment battle_id; player cancellation takes effect on actual delivery
-SIEGE_PLAN,military,Divide the besiegers' men,none,0,none,0,0,,siege_plan,0,no,"params: town alloc {blockade bombard engines ladders: men}; the commander of the king's siege of that town follows it once he has it"
-SIEGE_ASSAULT,military,Storm the besieged town,none,0,none,0,0,,siege_assault,0,no,"params: town; refused while neither a breach nor the ladders open a way in"
-SIEGE_TERMS,military,Offer the besieged town terms,none,0,none,0,0,,siege_terms,0,no,"params: town, garrison (armed unarmed captive), spared, respite (0 or siege_terms_respite_days), gold; the town answers on the day they reach it (SiegeTerms)"
+action_code,domain,label,target_type,admin_cost,gold_cost_formula,cooldown_ticks,min_era,unlock_req,effect_handler,max_per_turn,reversible,params,notes
+ARMY_RECRUIT,military,Recruit and equip a unit,none,0,none,0,0,,army_recruit,0,no,request_id:own mode:own arm:own unit_code:own total:own source_province:own source_population_field:own assembly_town:own noble_permille:own commander_id:own,"Paid assembling cohorts; params request_id mode arm unit_code total source_province source_population_field assembly_town noble_permille commander_id."
+MERCENARY_HIRE,military,Hire a company of soldiers,none,1.0,none,0,0,,mercenary_hire,1,no,company:text,"params: company (a code of the list of companies). Paid down at once; it comes to the capital in some days and is paid each month at three times a soldier's pay."
+MERCENARY_DISMISS,military,Send the hired company away,none,0.5,none,0,0,,mercenary_dismiss,1,no,,"no params. What it is owed is paid first."
+LEVY_RAISE,military,Train the standing army,none,1.5,none,4,0,,levy_raise,1,no,,"no params. Every regiment that takes the ruler's orders gains training and fights better; it adds no men. Costs gold by the men who drill, and supplies."
+BUILD_ECONOMIC,economy,Commission a public work,none,1.5,none,6,0,,build_economic,1,no,project:text province:text,"params: project (road), province (its code). A road is built once in a province, from the ruler's own purse."
+SPY_MISSION,intrigue,Send out the whisperers,none,1.0,spy_cost,4,0,,spy_mission,1,no,target:text,"Quiets rumors; costs gold."
+BATTLE_ORDER,military,Issue a battlefield warrant,none,0,none,0,0,,battle_order,0,no,request_id:text regiment:text battle_id:whole kind:text,"params: regiment battle_id kind request_id; paid once and revalidated on arrival"
+PRISONER_PROPOSE,military,Propose a prisoner disposition,none,0,none,0,0,,prisoner_propose,0,no,id:own kind:own batches:own money:own parties:own terms:own reason:own,params: raw proposal dictionary
+PRISONER_RESPOND,military,Respond to a prisoner proposal,none,0,none,0,0,,prisoner_respond,0,no,proposal_id:own accepted:own,params: proposal_id accepted
+PRISONER_SETTLE,military,Fulfill a prisoner agreement,none,0,none,0,0,,prisoner_settle,0,no,proposal_id:own,params: proposal_id
+BATTLE_TASK,military,Assign a unit task,none,0,none,0,0,,battle_task,0,no,request_id:own regiment:text battle_id:own task:own target_unit:own formation:own max_route_m:own region:own,params: request_id regiment battle_id task target_unit formation; player authority and one unit; actual delivery required
+ARMY_TASK,military,Send units on an area task,none,0,none,0,0,,army_task,0,no,request_id:own task_id:own kind:own unit_codes:own center_x_m:own center_y_m:own radius_m:own known_target_id:own encounter_policy:own,"params: request_id kind unit_codes center_x_m center_y_m radius_m known_target_id encounter_policy [task_id for a new revision]; each unit acts on the revision it has received"
+ARMY_TASK_CANCEL,military,Recall an area task,none,0,none,0,0,,army_task_cancel,0,no,request_id:own task_id:own,"params: request_id task_id; a recall is a revision delivered like any order"
+BATTLE_TASK_CANCEL,military,Cancel a unit task,none,0,none,0,0,,battle_task_cancel,0,no,request_id:own regiment:text battle_id:own,params: request_id regiment battle_id; player cancellation takes effect on actual delivery
+SIEGE_PLAN,military,Divide the besiegers' men,none,0,none,0,0,,siege_plan,0,no,town:text alloc:record,"params: town alloc {blockade bombard engines ladders: men}; the commander of the king's siege of that town follows it once he has it"
+SIEGE_ASSAULT,military,Storm the besieged town,none,0,none,0,0,,siege_assault,0,no,town:text,"params: town; refused while neither a breach nor the ladders open a way in"
+SIEGE_TERMS,military,Offer the besieged town terms,none,0,none,0,0,,siege_terms,0,no,town:text garrison:text spared:flag respite:whole gold:whole,"params: town, garrison (armed unarmed captive), spared, respite (0 or siege_terms_respite_days), gold; the town answers on the day they reach it (SiegeTerms)"

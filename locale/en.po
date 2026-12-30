@@ -25820,6 +25820,9 @@ msgstr "Unknown unit task warrant."
 msgid "order.refused.unknown_action"
 msgstr "Unknown action: {action}"
 
+msgid "order.refused.unreadable"
+msgstr "Nobody understands this order as it is written: {action}."
+
 msgid "order.refused.unknown_kingdom"
 msgstr "No such kingdom: {kingdom}"
 
