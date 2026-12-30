@@ -49,7 +49,8 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   looks into the state moves to the record it reads, a call moves up to its caller, or the caller
   hands the value in.
 - **The kernel stops at the regiment.** It keeps regiment-level state (position in
-  whole metres, order, counts). Where each figure stands is the 3D map's, derived and
+  whole metres, order, counts) and tells what happens between regiments; it has no model of a
+  single figure. Where each figure stands, walks and turns is the 3D map's, derived and
   never saved.
 
 ## 2. The data: `DataRepository`
