@@ -183,7 +183,7 @@ itself, and what follows is not for them.
   does not follow a table that is handed on; the seal does not see such a write in a step that also wrote properly.
 - **It is data, so it names no rule** (§1). The rules stay static functions of `(repo, state)` in their
   files: they look things up, decide, and call the methods. A rule or a record reads the data of its own subject and of
-  those before it; what a later one keeps, the caller hands in. A static function of a later record that reads it
+  those before it; what a later one keeps, the caller hands in. A function of a later record that reads it
   counts as reading it.
 - **Each state has its own**, and the records in its tables are shared as ever (§3.3). A transaction
   that wrote a subject commits it whole, without its being named.
