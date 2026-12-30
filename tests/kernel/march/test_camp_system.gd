@@ -32,7 +32,7 @@ func __field(steep := false, from_towns_m := 6000.0) -> Vector2i:
 			var px := MapCoords.metres_to_pack(repo, at)
 			if not MapEconomy.contains_land(repo, px) or __town_near(px, from_towns_m):
 				continue
-			if CampSystem.too_steep(repo, at) == steep:
+			if CampSystem._too_steep(repo, at) == steep:
 				return at
 	fail_test("no such place")
 	return centre
@@ -214,9 +214,9 @@ func test_no_camp_on_steep_ground_by_itself_or_by_order() -> void:
 
 func test_a_mountain_takes_no_camp_however_flat_the_grid_says_it_is() -> void:
 	var at := s.regiments[code].at()
-	assert_false(CampSystem.too_steep(repo, at))
+	assert_false(CampSystem._too_steep(repo, at))
 	repo.army_camp_blocked[ArmyTerrain.terrain_at(repo, MapCoords.metres_to_pack(repo, at))] = true
-	assert_true(CampSystem.too_steep(repo, at))
+	assert_true(CampSystem._too_steep(repo, at))
 
 
 func test_a_regiment_at_a_town_has_no_camp_and_loses_one_there() -> void:
@@ -416,12 +416,12 @@ func test_a_company_that_came_with_more_keeps_it() -> void:
 
 
 func test_a_whole_camp_alone_loses_less_on_the_supply_road() -> void:
-	assert_eq(CampSystem.reduced_supply_loss(repo, s, code, 200), 200)
+	assert_eq(CampSystem._reduced_supply_loss(repo, s, code, 200), 200)
 	__encamp()
-	assert_eq(CampSystem.reduced_supply_loss(repo, s, code, 200), 100)
+	assert_eq(CampSystem._reduced_supply_loss(repo, s, code, 200), 100)
 	CampSystem.strike(s, code, false)
-	assert_eq(CampSystem.reduced_supply_loss(repo, s, code, 200), 200)
-	assert_eq(CampSystem.reduced_supply_loss(repo, s, "missing", 200), 200)
+	assert_eq(CampSystem._reduced_supply_loss(repo, s, code, 200), 200)
+	assert_eq(CampSystem._reduced_supply_loss(repo, s, "missing", 200), 200)
 
 
 # --- Saves --------------------------------------------------------------------------------

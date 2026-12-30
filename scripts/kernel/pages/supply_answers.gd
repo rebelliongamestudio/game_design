@@ -36,11 +36,9 @@ func lines_in(line_state: String) -> Dictionary[String, int]:
 		var state := _state()
 		if state == null:
 			return out
-		var codes := state.march.supply_lines.keys()
-		codes.sort()
-		for code: String in codes:
-			if state.march.supply_lines[code].state == line_state:
-				out[code] = state.march.supply_lines[code].fingerprint()
+		for code in SupplyLines.codes(state):
+			if SupplyLines.state_of(state, code) == line_state:
+				out[code] = SupplyLines.line(state, code).fingerprint()
 		return out)
 
 ## The road a unit is fed along, pack px, its town first; empty when it has no line.

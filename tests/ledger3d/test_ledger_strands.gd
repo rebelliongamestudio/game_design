@@ -28,7 +28,7 @@ func before_each() -> void:
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(repo, String(c)):
-			state.march.set_line(c, SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
+			state.march.set_line(c, SupplyLines._new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
 			state.march.line_to_write(c).state = SupplyLines.FLOWING
 			break
 	code = SupplyRoad.months(repo, state)[0].code

@@ -19,7 +19,7 @@ static func base_pace_km(repo: DataRepository, reg: Unit) -> int:
 
 
 ## The march in TENTHS of a km a day: base_km x 10 x readiness / 1000.
-static func pace_tenths(repo: DataRepository, base_km: int, supply_permille: int, morale: int,
+static func _pace_tenths(repo: DataRepository, base_km: int, supply_permille: int, morale: int,
 		training: int) -> int:
 	@warning_ignore("integer_division")  # whole tenths of a km
 	return base_km * 10 * ArmySystem.readiness_permille(repo, supply_permille, morale, training) / 1000
@@ -34,7 +34,7 @@ static func speed_km_per_day(repo: DataRepository, state: GameState, code: Strin
 	if reg == null or st == null:
 		return 0.0
 	# the ground it stands on now; the weather is its own line
-	return pace_tenths(repo, base_pace_km(repo, reg),
+	return _pace_tenths(repo, base_pace_km(repo, reg),
 		ArmyStores.supply_score(repo, st.supplies, ArmyStores.supply_use(repo, reg, state)),
 		st.morale, st.training) / 10.0 \
 		* float(ArmyStores.load_permille(repo, ArmyStores.carry_of(repo, st))) / 1000.0 \
@@ -56,7 +56,7 @@ static func speed_km_per_day(repo: DataRepository, state: GameState, code: Strin
 ## not a float because the save is JSON and "identical save + identical
 ## inputs => identical state" (architecture invariant 2) then rests on a
 ## float surviving a round trip through text. A day's march is
-## pace_tenths x 100 metres, which is already a whole number, so nothing is
+## _pace_tenths x 100 metres, which is already a whole number, so nothing is
 ## lost by keeping the whole thing in metres.
 
 
@@ -83,12 +83,6 @@ static func facing_of(state: GameState, code: String) -> Vector2:
 	if entry == null or entry.order == ArmySystem.ORDER_MARCH or entry.facing_deg < 0:
 		return Vector2.ZERO
 	return MapCoords.facing_vector(entry.facing_deg)
-
-
-## The way its piece is turned: its road while marching, else its facing.
-static func piece_heading(repo: DataRepository, state: GameState, code: String) -> Vector2:
-	var h := heading_of(repo, state, code)
-	return h if h != Vector2.ZERO else facing_of(state, code)
 
 
 ## The order a regiment is under: "march", "garrison" or "standby" (no order).
@@ -119,7 +113,7 @@ static func heading_of(repo: DataRepository, state: GameState, code: String) -> 
 	return away.normalized() if away.length() > 0.0001 else Vector2.ZERO
 
 
-## Metres a regiment covers in one day: pace_tenths (tenths of a km) x 100,
+## Metres a regiment covers in one day: _pace_tenths (tenths of a km) x 100,
 ## under the carried load (load_permille: a heavier train marches slower),
 ## then under the camp laws it follows (LawEffects.unit_pace_permille).
 ## 0 for a banner with no one under arms, which is why an order to march is
@@ -132,7 +126,7 @@ static func day_step_m(repo: DataRepository, state: GameState, code: String, car
 	if reg == null or st == null:
 		return 0
 	@warning_ignore("integer_division")  # whole metres
-	var step := pace_tenths(repo, base_pace_km(repo, reg),
+	var step := _pace_tenths(repo, base_pace_km(repo, reg),
 		ArmyStores.supply_score(repo, st.supplies, ArmyStores.supply_use(repo, reg, state)),
 		st.morale, st.training) * 100 \
 		* ArmyStores.load_permille(repo, carry if carry >= 0 else ArmyStores.carry_of(repo, st)) / 1000
@@ -288,15 +282,15 @@ static func route_m_of(repo: DataRepository, from: Vector2i, waypoints: Array, t
 	var legs := MarchRoute.legs(ctrl, int(repo.bal("army_route_sample_m")))
 	for i in legs.size():
 		var leg: Array = legs[i]
-		if grid != null and not leg_clear(grid, ctrl[i], leg):
+		if grid != null and not _leg_clear(grid, ctrl[i], leg):
 			leg = grid.road(ctrl[i], ctrl[i + 1])
 		out.append_array(leg)
 	return out
 
 
 ## True when a leg's samples, from `start`, cross no closed cell of `grid`
-## but its two ends', and no water (MarchPath.walkable).
-static func leg_clear(grid: MarchPath, start: Vector2i, leg: Array) -> bool:
+## but its two ends', and no water (MarchPath._walkable).
+static func _leg_clear(grid: MarchPath, start: Vector2i, leg: Array) -> bool:
 	if grid == null:
 		return true
 	if leg.is_empty():
@@ -304,7 +298,7 @@ static func leg_clear(grid: MarchPath, start: Vector2i, leg: Array) -> bool:
 	var ends := [grid.cell_of(start), grid.cell_of(leg[leg.size() - 1])]
 	var prev := start
 	for p: Vector2i in leg:
-		if not grid.walkable(prev, p, ends):
+		if not grid._walkable(prev, p, ends):
 			return false
 		prev = p
 	return true
@@ -361,6 +355,7 @@ static func path_of(entry: Regiment) -> Array:
 	return [Vector2i(entry.dest_x_m, entry.dest_y_m)]
 
 
+## Forgets the road `entry` was to march.
 static func clear_route(entry: Regiment) -> void:
 	entry.march.unset("route_m")
 	entry.march.unset("waypoints_m")
@@ -392,16 +387,6 @@ static func facing_to(at: Vector2i, target: Vector2i) -> int:
 	return MapCoords.facing_deg(Vector2(target - at))
 
 
-## Whole days, rounded up, for a regiment to march `metres` at today's pace
-## where it stands (day_march_m, the weather in): the card's "days out" and
-## the aim ruler's figure, so the two agree. 0 for a regiment that cannot move.
-static func march_days(repo: DataRepository, state: GameState, code: String, metres: float) -> int:
-	var step := day_march_m(repo, state, code)
-	if step <= 0:
-		return 0
-	return int(ceil(metres / float(step)))
-
-
 ## Whether a column halted before a unit (ArmyMarch.halt_before) is still in
 ## its standoff: bound for the same `to` it was, its enemy still obstructing
 ## the onward road, or its friendly blocker beside the target camp.
@@ -425,7 +410,7 @@ static func stands_halted(repo: DataRepository, state: GameState, code: String, 
 	if not Units.is_foe(state, b) and Units.realm_of(repo, b, state) != repo.resolve_realm("raider_realm"):
 		var radius := CampSlots.unit_radius(repo, Units.row(repo, code, state)) \
 			+ CampSlots.unit_radius(repo, Units.row(repo, b, state))
-		return MarchClearance.first_entry(here, [to],
+		return MarchClearance._first_entry(here, [to],
 			[be.at()], [radius]) != null
 	return MapCoords.within_m(here, Vector2i(aim[0], aim[1]), reach)
 

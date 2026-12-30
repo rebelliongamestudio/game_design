@@ -143,7 +143,7 @@ func test_a_load_marches_at_its_own_pace() -> void:
 	var r := _marcher()
 	var code := r.regiment_code
 	var st: Regiment = s.regiments[code]
-	var bare := ArmyRoute.pace_tenths(repo, ArmyRoute.base_pace_km(repo, r),
+	var bare := ArmyRoute._pace_tenths(repo, ArmyRoute.base_pace_km(repo, r),
 		ArmyStores.supply_score(repo, st.supplies, ArmyStores.supply_use(repo, r)),
 		st.morale, st.training) * 100
 	@warning_ignore("integer_division")

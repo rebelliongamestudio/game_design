@@ -359,8 +359,8 @@ func test_withdrawal_has_no_straight_line_fallback_across_water() -> void:
 	target.at = MapCoords.metres_to_pack(repo, Vector2i(21000, 1000))
 	repo.burgs = {town: target}
 	repo.balance["army_march_grid_px"] = 1
-	var grid := MarchPath.build(repo, 3, 1, 10000, PackedByteArray([0, 255, 0]))
-	MarchPath.use(repo, grid)
+	var grid := MarchPath._build(repo, 3, 1, 10000, PackedByteArray([0, 255, 0]))
+	MarchPath._use(repo, grid)
 	assert_false(BattleRetreat.start_retreat(repo, state, code, b))
 	assert_ne(state.regiments[code].order, ArmySystem.ORDER_MARCH)
 	assert_false(state.regiments[code].tie.battle_retreat)

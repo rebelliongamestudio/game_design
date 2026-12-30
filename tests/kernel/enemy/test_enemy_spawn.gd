@@ -193,7 +193,7 @@ func test_a_foe_is_seated_once_at_its_foe_position() -> void:
 	var band := ForeignCourts.band(s, raider)
 	repo.pack_stances[key] = "Enemy"
 	ForeignRealm.edit_of(s, raider).band = "Enemy"
-	var hostiles := SupplyLines.hostiles(repo, s)
+	var hostiles := SupplyLines._hostiles(repo, s)
 	repo.pack_stances[key] = was
 	ForeignRealm.edit_of(s, raider).band = band
 	var here := 0

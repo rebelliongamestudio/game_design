@@ -26,7 +26,7 @@ func _letters() -> LetterAnswers:
 func test_supply_lines_are_not_inked_into_the_intel() -> void:
 	for c in state.regiments.keys():
 		if not Units.is_naval(repo, String(c)):
-			state.march.set_line(c, SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
+			state.march.set_line(c, SupplyLines._new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
 			state.march.line_to_write(c).state = SupplyLines.FLOWING
 	assert_false(WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), _sheet_of_first_regiment(), 1024).has("supply"))
 

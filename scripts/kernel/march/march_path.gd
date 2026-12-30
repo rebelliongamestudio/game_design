@@ -5,32 +5,32 @@ extends RefCounted
 ## The grid is the pack's geography/march_grid.png (tools/map3d/
 ## bake_march_grid.py, from the heights the 3D world is built from): a cell
 ## every army_march_grid_px pack px holding the steepest rise per run in it, in
-## hundredths, or WATER. A cell steeper than army_max_slope, or water, is
+## hundredths, or _WATER. A cell steeper than army_max_slope, or water, is
 ## CLOSED. A march whose straight line crosses no closed cell walks it;
 ## one that does takes the SHORTEST way round them (distance alone;
 ## the ground's pace is the march's own, day by day, never the choice): A*
 ## eight ways over the open cells, then the cells pulled taut into a few
 ## straight legs by line of sight. A cell half of which is land is open, so a road also
 ## asks the drawn shore (MarchShore): a leg is never pulled straight over water, and a step
-## over it costs WET as much, so a bay is gone round where land leads round it.
+## over it costs __WET as much, so a bay is gone round where land leads round it.
 ## Every cost and estimate is a whole number, so the kernel's float search adds them exactly: the same grid and ends give
 ## the same road on every machine. Cached per pack (forgotten by load_map); a
 ## grid's A* is built the first time a road is needed.
 
-const WATER := 255
+const _WATER := 255
 ## A step's cost: straight, and diagonal (7 / 5 ~ the root of two). Whole
 ## and small, so the kernel's float A* adds them exactly (far below 2^24).
-const STEP := 5
-const DIAGONAL := 7
+const __STEP := 5
+const __DIAGONAL := 7
 ## How many times its cost a step over water is: whole, like the costs.
-const WET := 4
+const __WET := 4
 
 var cols := 0
 var rows := 0
 var cell_m := 1          # metres of the pack's measure per cell
 var closed := PackedByteArray()
-var rise := PackedByteArray()        # the bake's bytes: the steepest rise per run in each cell, in hundredths, or WATER
-var water := PackedByteArray()       # 1 per WATER cell (open to a courier's grid, closed to a column's)
+var rise := PackedByteArray()        # the bake's bytes: the steepest rise per run in each cell, in hundredths, or _WATER
+var water := PackedByteArray()       # 1 per _WATER cell (open to a courier's grid, closed to a column's)
 var water_open := false              # true: water is no barrier (couriers and wagons), a scarp still is
 var shore: MarchShore = null         # the pack's coast; null for a grid built by hand and where water is open
 var _snap := 0                       # army_march_snap_cells
@@ -41,20 +41,20 @@ var _found: Dictionary = {}          # "start,goal" cell ids -> Array of Vector2
 
 
 ## A* over the cells, eight ways (a diagonal only past two open sides): a
-## straight step costs STEP, a diagonal DIAGONAL (7 / 5 for the root of two),
+## straight step costs __STEP, a diagonal __DIAGONAL (7 / 5 for the root of two),
 ## the estimate the octile distance in the same units — all whole numbers.
-## A step over water costs WET times as much.
+## A step over water costs __WET times as much.
 class _Grid extends AStarGrid2D:
 	var shore: MarchShore = null
 
 	func _estimate_cost(a: Vector2i, b: Vector2i) -> float:
 		var dx := absi(a.x - b.x)
 		var dy := absi(a.y - b.y)
-		return float(DIAGONAL * mini(dx, dy) + STEP * absi(dx - dy))
+		return float(__DIAGONAL * mini(dx, dy) + __STEP * absi(dx - dy))
 
 	func _compute_cost(a: Vector2i, b: Vector2i) -> float:
-		var cost := DIAGONAL if a.x != b.x and a.y != b.y else STEP
-		return float(cost if shore == null or shore.dry_step(a, b) else cost * WET)
+		var cost := __DIAGONAL if a.x != b.x and a.y != b.y else __STEP
+		return float(cost if shore == null or shore._dry_step(a, b) else cost * __WET)
 
 
 ## The pack's grid, read once per pack and army_max_slope; null when the pack
@@ -68,24 +68,24 @@ static func of_pack(repo: DataRepository, open_water := false) -> MarchPath:
 	if int(repo.bal("army_march_grid_px")) <= 0:
 		return null
 	var kept := repo.derived_cache.bucket(&"march_path")   # null: no grid
-	var key := _key(repo, open_water)
+	var key := __key(repo, open_water)
 	if not kept.has(key):
-		kept[key] = load_pack(repo, open_water)
+		kept[key] = _load_pack(repo, open_water)
 	return kept[key]
 
 
 ## Stand `grid` in for the pack's (tests: a grid built by hand). The courier
 ## road graph cached on the old grid is forgotten with it.
-static func use(repo: DataRepository, grid: MarchPath, open_water := false) -> void:
-	repo.derived_cache.bucket(&"march_path")[_key(repo, open_water)] = grid
+static func _use(repo: DataRepository, grid: MarchPath, open_water := false) -> void:
+	repo.derived_cache.bucket(&"march_path")[__key(repo, open_water)] = grid
 	repo.derived_cache.drop(&"road_graph")
 
 
-static func _key(repo: DataRepository, open_water: bool) -> String:
+static func __key(repo: DataRepository, open_water: bool) -> String:
 	return "%d:%s" % [int(repo.bal("army_max_slope")), "open" if open_water else "land"]
 
 
-static func load_pack(repo: DataRepository, open_water := false) -> MarchPath:
+static func _load_pack(repo: DataRepository, open_water := false) -> MarchPath:
 	var dir := repo.pack().data_dir
 	var path := dir + "/geography/march_grid.png"
 	if dir == "" or not FileAccess.file_exists(path):
@@ -101,15 +101,15 @@ static func load_pack(repo: DataRepository, open_water := false) -> MarchPath:
 		push_warning("MarchPath: %s is %dx%d, the pack wants %dx%d — rerun bake_march_grid.py"
 			% [path, img.get_width(), img.get_height(), w, h])
 		return null
-	var grid := build(repo, w, h, px * MapCoords.metres_per_pack_px(repo), img.get_data(), open_water)
+	var grid := _build(repo, w, h, px * MapCoords.metres_per_pack_px(repo), img.get_data(), open_water)
 	if not open_water:
-		grid.shore = MarchShore.of(repo, w, h, grid.cell_m)
+		grid.shore = MarchShore._of(repo, w, h, grid.cell_m)
 	return grid
 
 
 ## A grid of `cols` x `rows` cells of `cell_m` metres from its bytes (the
 ## bake's encoding, row-major; a test builds one by hand).
-static func build(repo: DataRepository, cols_: int, rows_: int, cell_m_: int, slopes: PackedByteArray,
+static func _build(repo: DataRepository, cols_: int, rows_: int, cell_m_: int, slopes: PackedByteArray,
 		water_open_ := false) -> MarchPath:
 	var g := MarchPath.new()
 	g.water_open = water_open_
@@ -123,9 +123,9 @@ static func build(repo: DataRepository, cols_: int, rows_: int, cell_m_: int, sl
 	g.closed.resize(cols_ * rows_)
 	g.water.resize(cols_ * rows_)
 	for i in g.closed.size():
-		var s := int(slopes[i]) if i < slopes.size() else WATER
-		g.water[i] = 1 if s == WATER else 0
-		if s == WATER:
+		var s := int(slopes[i]) if i < slopes.size() else _WATER
+		g.water[i] = 1 if s == _WATER else 0
+		if s == _WATER:
 			g.closed[i] = 0 if water_open_ else 1
 		else:
 			g.closed[i] = 1 if s > limit else 0
@@ -138,19 +138,20 @@ func cell_of(m: Vector2i) -> Vector2i:
 	return Vector2i(clampi(c.x, 0, cols - 1), clampi(c.y, 0, rows - 1))
 
 
-func is_closed(c: Vector2i) -> bool:
+func _is_closed(c: Vector2i) -> bool:
 	return closed[c.y * cols + c.x] == 1
 
 
+## Whether the cell is water.
 func is_water(c: Vector2i) -> bool:
 	return water[c.y * cols + c.x] == 1
 
 
 ## The steepest rise per run in the cell under a point (whole metres), per mille; 0 on water.
-func rise_permille(m: Vector2i) -> int:
+func _rise_permille(m: Vector2i) -> int:
 	var c := cell_of(m)
 	var i := c.y * cols + c.x
-	return int(rise[i]) * 10 if i < rise.size() and rise[i] != WATER else 0
+	return int(rise[i]) * 10 if i < rise.size() and rise[i] != _WATER else 0
 
 
 ## A cell's centre in whole metres.
@@ -162,19 +163,19 @@ func centre_m(c: Vector2i) -> Vector2i:
 ## True when the straight line a -> b (whole metres) enters no closed cell but
 ## those in `open` (the ends' own: a column standing on a scarp may leave it,
 ## and one sent onto it may reach it). Every cell the line touches is walked
-## (cells_on), corners included.
+## (_cells_on), corners included.
 func clear(a: Vector2i, b: Vector2i, open: Array = []) -> bool:
 	if a == b:
 		var cell := cell_of(a)
-		return not is_closed(cell) or open.has(cell)
-	for c: Vector2i in cells_on(a, b):
-		if is_closed(c) and not open.has(c):
+		return not _is_closed(cell) or open.has(cell)
+	for c: Vector2i in _cells_on(a, b):
+		if _is_closed(c) and not open.has(c):
 			return false
 	return true
 
 
 ## True when a road may run straight from a to b: clear(), and over no water by the drawn shore.
-func walkable(a: Vector2i, b: Vector2i, open: Array = []) -> bool:
+func _walkable(a: Vector2i, b: Vector2i, open: Array = []) -> bool:
 	return clear(a, b, open) and (shore == null or shore.dry(a, b))
 
 
@@ -183,7 +184,7 @@ func walkable(a: Vector2i, b: Vector2i, open: Array = []) -> bool:
 ## beside it come before the diagonal one: a line that grazes a corner is as
 ## blocked as one that crosses the cell. The one walk clear() and
 ## blocked_runs() share.
-func cells_on(a: Vector2i, b: Vector2i) -> Array[Vector2i]:
+func _cells_on(a: Vector2i, b: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	var x := float(a.x) / float(cell_m)
 	var y := float(a.y) / float(cell_m)
@@ -245,7 +246,7 @@ static func blocked_runs(repo: DataRepository, from: Vector2i, wps: Array, to: V
 		legs = MarchRoute.legs(ctrl, int(repo.bal("army_route_sample_m")))
 	for i in legs.size():
 		var leg: Array = legs[i]
-		if ArmyRoute.leg_clear(grid, ctrl[i], leg):
+		if ArmyRoute._leg_clear(grid, ctrl[i], leg):
 			continue
 		if grid.road(ctrl[i], ctrl[i + 1]) == [ctrl[i + 1]]:
 			continue   # walled in: the column walks the straight line
@@ -253,8 +254,8 @@ static func blocked_runs(repo: DataRepository, from: Vector2i, wps: Array, to: V
 		var run: Array = []
 		var prev: Vector2i = ctrl[i]
 		for p: Vector2i in leg:
-			for c: Vector2i in grid.cells_on(prev, p):
-				if grid.is_closed(c) and not grid.is_water(c) and not ends.has(c):
+			for c: Vector2i in grid._cells_on(prev, p):
+				if grid._is_closed(c) and not grid.is_water(c) and not ends.has(c):
 					if run.is_empty():
 						run = [c, c]
 					elif maxi(absi(c.x - run[1].x), absi(c.y - run[1].y)) <= 1:
@@ -276,7 +277,7 @@ static func blocked_runs(repo: DataRepository, from: Vector2i, wps: Array, to: V
 ## same cell walk as clear(); a boundary is the point where the line leaves a
 ## cell of the other kind (rounded), and through a corner the diagonal cell
 ## decides. Zero-length runs are dropped.
-func water_runs(a: Vector2i, b: Vector2i) -> Array:
+func _water_runs(a: Vector2i, b: Vector2i) -> Array:
 	var x := float(a.x) / float(cell_m)
 	var y := float(a.y) / float(cell_m)
 	var dx := float(b.x - a.x) / float(cell_m)
@@ -335,7 +336,7 @@ func road(from: Vector2i, to: Vector2i) -> Array:
 	var fc := cell_of(from)
 	var tc := cell_of(to)
 	var ends := [fc, tc]
-	if walkable(from, to, ends):
+	if _walkable(from, to, ends):
 		return [to]
 	var s := nearest_open(fc)
 	var g := nearest_open(tc)
@@ -353,7 +354,7 @@ func road_round(from: Vector2i, to: Vector2i, places: Dictionary) -> Array:
 	var out: Array = []
 	var s := nearest_open(cell_of(from))
 	var g := nearest_open(cell_of(to))
-	if walkable(from, to, [cell_of(from), cell_of(to)]):
+	if _walkable(from, to, [cell_of(from), cell_of(to)]):
 		out = [to]
 	elif s.x >= 0 and g.x >= 0 and _piece_of(s) == _piece_of(g):
 		var cells := _astar.get_id_path(s, g)
@@ -375,7 +376,7 @@ func __shut(places: Dictionary) -> Array[Vector2i]:
 		for y in range(low.y, high.y + 1):
 			for x in range(low.x, high.x + 1):
 				var c := Vector2i(x, y)
-				if not is_closed(c) and MapCoords.within_m(centre_m(c), place, reach):
+				if not _is_closed(c) and MapCoords.within_m(centre_m(c), place, reach):
 					closed[y * cols + x] = 1
 					_astar.set_point_solid(c)
 					out.append(c)
@@ -395,7 +396,7 @@ func __legs(from: Vector2i, cells: Array, to: Vector2i) -> Array:
 ## army_march_snap_cells, the nearest centre first and the lowest index on a
 ## tie; (-1, -1) when none.
 func nearest_open(c: Vector2i) -> Vector2i:
-	if not is_closed(c):
+	if not _is_closed(c):
 		return c
 	for r in range(1, int(_snap) + 1):
 		var best := Vector2i(-1, -1)
@@ -404,7 +405,7 @@ func nearest_open(c: Vector2i) -> Vector2i:
 			for x in range(c.x - r, c.x + r + 1):
 				if maxi(absi(x - c.x), absi(y - c.y)) != r or x < 0 or y < 0 or x >= cols or y >= rows:
 					continue
-				if is_closed(Vector2i(x, y)):
+				if _is_closed(Vector2i(x, y)):
 					continue
 				var d := (x - c.x) * (x - c.x) + (y - c.y) * (y - c.y)
 				if best_d < 0 or d < best_d:
@@ -422,7 +423,7 @@ func nearest_open(c: Vector2i) -> Vector2i:
 func joins(a: Vector2i, b: Vector2i) -> bool:
 	var g := cell_of(b)
 	var s := nearest_open(cell_of(a))
-	if is_closed(g) or s.x < 0:
+	if _is_closed(g) or s.x < 0:
 		return false
 	_ensure_astar()
 	return _piece_of(s) == _piece_of(g)
@@ -522,14 +523,14 @@ func _taut(pts: Array, ends: Array) -> Array:
 	while at < last:
 		var ok := at + 1
 		var step := 1
-		while ok + step <= last and walkable(pts[at], pts[ok + step], ends):
+		while ok + step <= last and _walkable(pts[at], pts[ok + step], ends):
 			ok += step
 			step *= 2
 		var bad := mini(ok + step, last + 1)
 		while bad - ok > 1:
 			@warning_ignore("integer_division")
 			var mid := (ok + bad) / 2
-			if walkable(pts[at], pts[mid], ends):
+			if _walkable(pts[at], pts[mid], ends):
 				ok = mid
 			else:
 				bad = mid
@@ -554,7 +555,7 @@ static func region_exit(repo: DataRepository, state: GameState, here: Vector2i,
 			loops.append(metres)
 		provinces.append(loops)
 	var a := Vector2(here)
-	if not _in_region(a, provinces):
+	if not __in_region(a, provinces):
 		return 0.0
 	var total := 0.0
 	for point: Vector2i in path:
@@ -571,14 +572,14 @@ static func region_exit(repo: DataRepository, state: GameState, here: Vector2i,
 						cuts.append(clampf(a.distance_to(hit) / length, 0.0, 1.0))
 		cuts.sort()
 		for i in range(1, cuts.size()):
-			if cuts[i] > cuts[i - 1] and not _in_region(a.lerp(b, (cuts[i] + cuts[i - 1]) / 2.0), provinces):
+			if cuts[i] > cuts[i - 1] and not __in_region(a.lerp(b, (cuts[i] + cuts[i - 1]) / 2.0), provinces):
 				return total + length * cuts[i - 1]
 		total += length
 		a = b
 	return -1.0
 
 
-static func _in_region(point: Vector2, provinces: Array) -> bool:
+static func __in_region(point: Vector2, provinces: Array) -> bool:
 	for loops: Array in provinces:
 		var inside := false
 		for loop: PackedVector2Array in loops:

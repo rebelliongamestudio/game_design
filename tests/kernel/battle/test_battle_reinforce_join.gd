@@ -97,7 +97,7 @@ func _ground(f: Dictionary, wet: Callable) -> void:
 		for column: int in 20:
 			bytes.append(255 if wet.call(column, row) else 0)
 	f.repo.balance["army_march_grid_px"] = 1.0
-	MarchPath.use(f.repo, MarchPath.build(f.repo, 20, 3, 1000, bytes))
+	MarchPath._use(f.repo, MarchPath._build(f.repo, 20, 3, 1000, bytes))
 
 
 func _of_kind(events: Array, kind: String) -> Array:

@@ -136,7 +136,6 @@ func test_the_hold_waits_for_the_arrival() -> void:
 	assert_eq(s.regiments[code].facing_deg, 90)
 	assert_eq(s.regiments[code].stance, "hold", "settled at the day's end")
 	_near(ArmyRoute.facing_of(s, code), Vector2(0, 1), "faces south")
-	_near(ArmyRoute.piece_heading(repo, s, code), Vector2(0, 1), "the piece turns to it")
 
 
 func test_a_newer_march_drops_the_hold_and_a_newer_stance_wins() -> void:

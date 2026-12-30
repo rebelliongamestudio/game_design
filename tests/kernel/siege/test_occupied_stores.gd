@@ -166,7 +166,7 @@ func test_an_occupation_alone_moves_what_is_cached() -> void:
 
 func test_a_line_from_a_taken_town_is_cancelled_that_day() -> void:
 	var s := _before_the_fall()
-	var line := SupplyLines.new_record(town, 1000, 1)
+	var line := SupplyLines._new_record(town, 1000, 1)
 	line.state = SupplyLines.FLOWING
 	s.march.set_line(crown_unit, line)
 	_fall(s)

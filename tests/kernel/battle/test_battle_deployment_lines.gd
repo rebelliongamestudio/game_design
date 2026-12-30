@@ -224,7 +224,7 @@ func test_a_step_across_water_is_not_taken() -> void:
 	ground.resize(14)
 	ground[9] = 255
 	f.repo.balance["army_march_grid_px"] = 1.0
-	MarchPath.use(f.repo, MarchPath.build(f.repo, 14, 1, 1000, ground))
+	MarchPath._use(f.repo, MarchPath._build(f.repo, 14, 1, 1000, ground))
 	_day(f)
 	assert_eq(_at(f, f.a), Vector2i(12000, 0))
 	assert_eq(_at(f, f.enemy), Vector2i(3500, 0), "the defender's dry step is taken")

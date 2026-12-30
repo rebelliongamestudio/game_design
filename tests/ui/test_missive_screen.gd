@@ -687,7 +687,7 @@ func test_a_letter_on_supplies_opens_before_the_next_town_is_found() -> void:
 		var town := TownStores.nearest(data, Units.position_of(data, st, Units.row(data, code, st)), TownStores.realm_towns(data, st))
 		for other: String in TownStores.realm_towns(data, st):
 			SuiteData.store_in(st, other, 0, 0, 0)
-		st.march.set_line(code, SupplyLines.new_record(town, 1000, 0))
+		st.march.set_line(code, SupplyLines._new_record(town, 1000, 0))
 		st.march.line_to_write(code).state = SupplyLines.FLOWING
 		st.post.missives.clear()
 		ArmyLetters.file(data, st, SupplyLines.warn_day(data, st).filter(func(e: RegimentNews) -> bool: return e.kind == "town_low"))

@@ -102,7 +102,7 @@ func _grid(wall: bool) -> void:
 			slopes[y * 120 + 102] = 255
 	else:
 		slopes[100 * 120 + 104] = 255
-	MarchPath.use(repo, MarchPath.build(repo, 120, 120, 10000, slopes))
+	MarchPath._use(repo, MarchPath._build(repo, 120, 120, 10000, slopes))
 
 func test_closed_center_uses_reachable_ground_inside_circle() -> void:
 	# Centre is at the closed cell's northwest corner. North and west
@@ -111,7 +111,7 @@ func test_closed_center_uses_reachable_ground_inside_circle() -> void:
 	_receive()
 	ArmyTasks.step_day(repo, s)
 	assert_eq(_dest(), Vector2i(1040000, 999999))
-	assert_false(MarchPath.of_pack(repo).is_closed(MarchPath.of_pack(repo).cell_of(_dest())))
+	assert_false(MarchPath.of_pack(repo)._is_closed(MarchPath.of_pack(repo).cell_of(_dest())))
 	assert_eq(_unit().phase, "travelling")
 
 func test_disconnected_circle_fails_without_marching_or_marking_searched() -> void:

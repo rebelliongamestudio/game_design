@@ -26,7 +26,7 @@ func _grid(cols: int, rows: int, ground: int, walls: Array, wall: int) -> MarchP
 	bytes.fill(ground)
 	for c: Vector2i in walls:
 		bytes[c.y * cols + c.x] = wall
-	return MarchPath.build(repo, cols, rows, 1000, bytes)
+	return MarchPath._build(repo, cols, rows, 1000, bytes)
 
 
 ## A wall down column 4 of a 9 x 5 grid, open only in the bottom row.
@@ -57,7 +57,7 @@ func test_ground_joins_exactly_where_a_walk_reaches() -> void:
 		for i in cols * rows:
 			@warning_ignore("integer_division")
 			var from := Vector2i(i % cols, i / cols)
-			if g.is_closed(from):
+			if g._is_closed(from):
 				continue
 			var reached := {from: true}
 			var queue: Array[Vector2i] = [from]
@@ -65,7 +65,7 @@ func test_ground_joins_exactly_where_a_walk_reaches() -> void:
 				var c: Vector2i = queue.pop_back()
 				for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 					var n := c + d
-					if Rect2i(0, 0, cols, rows).has_point(n) and not reached.has(n) and not g.is_closed(n):
+					if Rect2i(0, 0, cols, rows).has_point(n) and not reached.has(n) and not g._is_closed(n):
 						reached[n] = true
 						queue.append(n)
 			for y in rows:
@@ -91,9 +91,9 @@ func test_a_gentle_slope_is_walked_straight() -> void:
 
 ## army_max_slope 1000 per mille is 100 hundredths: 100 itself is walked, 101 is not.
 func test_the_limit_itself_is_climbed_and_one_past_it_is_not() -> void:
-	assert_false(_gap_wall(100).is_closed(Vector2i(4, 2)))
-	assert_true(_gap_wall(101).is_closed(Vector2i(4, 2)))
-	assert_true(_gap_wall(MarchPath.WATER).is_closed(Vector2i(4, 2)), "water")
+	assert_false(_gap_wall(100)._is_closed(Vector2i(4, 2)))
+	assert_true(_gap_wall(101)._is_closed(Vector2i(4, 2)))
+	assert_true(_gap_wall(MarchPath._WATER)._is_closed(Vector2i(4, 2)), "water")
 
 
 ## With no way round (the gap closed too) the column walks the straight line.
@@ -161,8 +161,8 @@ func _pack_grid(s: GameState, code: String) -> MarchPath:
 	var c: Vector2i = _here_m(s, code) / cell_m
 	for y in range(c.y - 5, c.y + 6):
 		bytes[y * cols + c.x + 3] = 180
-	var g := MarchPath.build(repo, cols, rows, cell_m, bytes)
-	MarchPath.use(repo, g)
+	var g := MarchPath._build(repo, cols, rows, cell_m, bytes)
+	MarchPath._use(repo, g)
 	return g
 
 
@@ -193,10 +193,10 @@ func test_the_days_promised_are_the_days_walked_round_it() -> void:
 	var dest := h + Vector2i(6 * g.cell_m, 0)
 	var promised := MarchForecast.march_days_between(repo, s, code, MapCoords.metres_to_pack(repo, h),
 		MapCoords.metres_to_pack(repo, dest))
-	MarchPath.use(repo, null)   # open country: the straight line
+	MarchPath._use(repo, null)   # open country: the straight line
 	var straight := MarchForecast.march_days_between(repo, s, code, MapCoords.metres_to_pack(repo, h),
 		MapCoords.metres_to_pack(repo, dest))
-	MarchPath.use(repo, g)
+	MarchPath._use(repo, g)
 	assert_gt(promised, straight, "the way round is longer")
 	ArmyRoute.set_march(repo, s, code, MapCoords.metres_to_pack(repo, dest))
 	var days := 0
@@ -285,7 +285,7 @@ func _open(cols: int, rows: int, ground: int, walls: Array, wall: int) -> MarchP
 	bytes.fill(ground)
 	for c: Vector2i in walls:
 		bytes[c.y * cols + c.x] = wall
-	return MarchPath.build(repo, cols, rows, 1000, bytes, true)
+	return MarchPath._build(repo, cols, rows, 1000, bytes, true)
 
 
 func _wall_cells() -> Array:
@@ -294,10 +294,10 @@ func _wall_cells() -> Array:
 
 func test_water_is_open_to_a_courier_and_closed_to_a_column() -> void:
 	var land := _gap_wall(255)
-	assert_true(land.is_closed(Vector2i(4, 2)))
+	assert_true(land._is_closed(Vector2i(4, 2)))
 	assert_eq(land.road(Vector2i(1500, 2500), Vector2i(7500, 2500)), [Vector2i(4500, 4500), Vector2i(7500, 2500)])
 	var open := _open(9, 5, 20, _wall_cells(), 255)
-	assert_false(open.is_closed(Vector2i(4, 2)))
+	assert_false(open._is_closed(Vector2i(4, 2)))
 	assert_true(open.is_water(Vector2i(4, 2)))
 	assert_true(open.water_open)
 	assert_eq(open.road(Vector2i(1500, 2500), Vector2i(7500, 2500)), [Vector2i(7500, 2500)])
@@ -305,7 +305,7 @@ func test_water_is_open_to_a_courier_and_closed_to_a_column() -> void:
 
 func test_a_scarp_still_closes_the_open_grid() -> void:
 	var open := _open(9, 5, 20, _wall_cells(), 150)
-	assert_true(open.is_closed(Vector2i(4, 2)))
+	assert_true(open._is_closed(Vector2i(4, 2)))
 	assert_eq(open.road(Vector2i(1500, 2500), Vector2i(7500, 2500)), [Vector2i(4500, 4500), Vector2i(7500, 2500)])
 
 
@@ -321,8 +321,8 @@ func test_a_courier_goes_through_water_where_the_land_is_walled() -> void:
 	for c: Vector2i in cells:
 		bytes[c.y * 9 + c.x] = 150
 	bytes[4] = 255
-	var closed_land := MarchPath.build(repo, 9, 5, 1000, bytes)
-	var open := MarchPath.build(repo, 9, 5, 1000, bytes, true)
+	var closed_land := MarchPath._build(repo, 9, 5, 1000, bytes)
+	var open := MarchPath._build(repo, 9, 5, 1000, bytes, true)
 	assert_eq(closed_land.road(Vector2i(1500, 2500), Vector2i(7500, 2500)), [Vector2i(7500, 2500)], "no way round for a column")
 	assert_eq(open.road(Vector2i(1500, 2500), Vector2i(7500, 2500)), [Vector2i(4500, 500), Vector2i(7500, 2500)])
 
@@ -331,12 +331,12 @@ func test_a_courier_goes_through_water_where_the_land_is_walled() -> void:
 ## y = 1500 is land to x = 3000, water 3000..5000, land to the end.
 func test_water_runs_by_hand() -> void:
 	var g := _open(8, 3, 20, [Vector2i(3, 1), Vector2i(4, 1)], 255)
-	assert_eq(g.water_runs(Vector2i(500, 1500), Vector2i(7500, 1500)),
+	assert_eq(g._water_runs(Vector2i(500, 1500), Vector2i(7500, 1500)),
 		[[Vector2i(3000, 1500), false], [Vector2i(5000, 1500), true], [Vector2i(7500, 1500), false]])
-	assert_eq(g.water_runs(Vector2i(3500, 1500), Vector2i(7500, 1500)),
+	assert_eq(g._water_runs(Vector2i(3500, 1500), Vector2i(7500, 1500)),
 		[[Vector2i(5000, 1500), true], [Vector2i(7500, 1500), false]], "starting in the water")
-	assert_eq(g.water_runs(Vector2i(500, 500), Vector2i(7500, 500)), [[Vector2i(7500, 500), false]], "all land")
-	assert_eq(g.water_runs(Vector2i(3500, 1500), Vector2i(3500, 1500)), [[Vector2i(3500, 1500), true]], "no length")
+	assert_eq(g._water_runs(Vector2i(500, 500), Vector2i(7500, 500)), [[Vector2i(7500, 500), false]], "all land")
+	assert_eq(g._water_runs(Vector2i(3500, 1500), Vector2i(3500, 1500)), [[Vector2i(3500, 1500), true]], "no length")
 
 
 func test_the_real_pack_s_open_grid_closes_no_water() -> void:

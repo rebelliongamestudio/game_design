@@ -22,7 +22,7 @@ func before_each() -> void:
 	foreign = H.foreign_province(repo, state)
 	for t in range(0, 12):
 		state.tick = t
-		if Forage.season_permille(repo, state) == 1000:
+		if Forage._season_permille(repo, state) == 1000:
 			break
 	state.day = 1
 	state.forage_stripped.clear()
@@ -92,7 +92,7 @@ func test_word_of_winter_is_thin() -> void:
 	# winter 300 per mille of a full day: 30 of 100
 	for t in range(0, 12):
 		state.tick = t
-		if Forage.season_permille(repo, state) == int(repo.bal("forage_winter_permille")):
+		if Forage._season_permille(repo, state) == int(repo.bal("forage_winter_permille")):
 			break
 	assert_eq(Forage.word_of(repo, state, foreign), "thin")
 
@@ -239,7 +239,7 @@ func test_slip_with_a_unit_chosen() -> void:
 	assert_true(Personnel.replace(repo, state, code, 900).is_ok())
 	var use := ArmyStores.supply_use(repo, Units.row(repo, code, state), state)
 	assert_gt(Forage.need_of(repo, state, code), 100)
-	assert_eq(Forage.cut_permille(repo, state, code), 1000)
+	assert_eq(Forage._cut_permille(repo, state, code), 1000)
 	@warning_ignore("integer_division")
 	var m := use / Calendar.DAYS_PER_TICK
 	assert_has(_slip(foreign, code), Msg.make("conduct.slip_feeds", {"got": 100, "use": m}))

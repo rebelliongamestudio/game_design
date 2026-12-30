@@ -5,8 +5,8 @@ extends RefCounted
 ## at least D = r_a + r_b apart. Every function takes D per blocker, and works
 ## on the disc of D + 1 (the metre's margin that whole-metre rounding cannot eat).
 ## Pure whole-metre geometry: where a march first comes within C of a unit
-## (`first_entry`), the halt point in front of it (`halt_point`), and the way
-## round a clump of units (`detour`: an octagon round each, their convex hull,
+## (`_first_entry`), the halt point in front of it (`_halt_point`), and the way
+## round a clump of units (`_detour`: an octagon round each, their convex hull,
 ## the shorter side of it, the right side on a tie). No random number, no state.
 ## The rule that applies it (`clearance`) asks who holds ground (MarchGround) and
 ## says what a walking column does about them; ArmyMarch acts on the answer.
@@ -65,24 +65,24 @@ class Crossing extends RefCounted:
 
 ## The octagon's corners, east first and on round to the south (y down): their
 ## signs on the two axes; a corner is round(R8 * these) from the centre.
-const _DIRS := [Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1, 1),
+const __DIRS := [Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1, 1),
 	Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1)]
-const _TOL := 1e-9
+const __TOL := 1e-9
 
 
 ## The octagon's radius: ceil(D / cos 22.5 degrees) + 1, so every edge stands
 ## more than D from the centre even where a whole-metre stop rounds it.
-static func r8(d: int) -> int:
+static func _r8(d: int) -> int:
 	return int(ceil(float(d) / cos(deg_to_rad(22.5)))) + 1
 
 
 ## The eight corners of the octagon round `q` for clearance `d`; the diagonal
 ## corners round UP.
-static func octagon(q: Vector2i, d: int) -> Array:
-	var r := r8(d)
+static func _octagon(q: Vector2i, d: int) -> Array:
+	var r := _r8(d)
 	var diag := int(ceil(float(r) * sqrt(0.5)))
 	var out: Array = []
-	for dir: Vector2i in _DIRS:
+	for dir: Vector2i in __DIRS:
 		var k := diag if dir.x != 0 and dir.y != 0 else r
 		out.append(q + Vector2i(dir.x * k, dir.y * k))
 	return out
@@ -90,7 +90,7 @@ static func octagon(q: Vector2i, d: int) -> Array:
 
 ## The convex hull of `points` (monotone chain, whole numbers, collinear points
 ## dropped), starting at the lowest x (then y).
-static func hull(points: Array) -> Array:
+static func __hull(points: Array) -> Array:
 	var pts := points.duplicate()
 	pts.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x < b.x or (a.x == b.x and a.y < b.y))
 	var uniq: Array = []
@@ -101,13 +101,13 @@ static func hull(points: Array) -> Array:
 		return uniq
 	var lower: Array = []
 	for p: Vector2i in uniq:
-		while lower.size() >= 2 and _cross(lower[lower.size() - 2], lower[lower.size() - 1], p) <= 0:
+		while lower.size() >= 2 and __cross(lower[lower.size() - 2], lower[lower.size() - 1], p) <= 0:
 			lower.pop_back()
 		lower.append(p)
 	var upper: Array = []
 	for i in range(uniq.size() - 1, -1, -1):
 		var p: Vector2i = uniq[i]
-		while upper.size() >= 2 and _cross(upper[upper.size() - 2], upper[upper.size() - 1], p) <= 0:
+		while upper.size() >= 2 and __cross(upper[upper.size() - 2], upper[upper.size() - 1], p) <= 0:
 			upper.pop_back()
 		upper.append(p)
 	lower.pop_back()
@@ -116,7 +116,7 @@ static func hull(points: Array) -> Array:
 
 
 ## (b - o) x (p - o) in whole numbers.
-static func _cross(o: Vector2i, b: Vector2i, p: Vector2i) -> int:
+static func __cross(o: Vector2i, b: Vector2i, p: Vector2i) -> int:
 	return (b.x - o.x) * (p.y - o.y) - (b.y - o.y) * (p.x - o.x)
 
 
@@ -124,8 +124,8 @@ static func _cross(o: Vector2i, b: Vector2i, p: Vector2i) -> int:
 static func hull_of(centres: Array, ds: Array) -> Array:
 	var pts: Array = []
 	for i in centres.size():
-		pts.append_array(octagon(centres[i], int(ds[i])))
-	return hull(pts)
+		pts.append_array(_octagon(centres[i], int(ds[i])))
+	return __hull(pts)
 
 
 ## Whether `p` lies in the hull (its edge included).
@@ -133,7 +133,7 @@ static func in_hull(h: Array, p: Vector2i) -> bool:
 	if h.size() < 3:
 		return false
 	for i in h.size():
-		if _cross(h[i], h[(i + 1) % h.size()], p) < 0:
+		if __cross(h[i], h[(i + 1) % h.size()], p) < 0:
 			return false
 	return true
 
@@ -153,7 +153,7 @@ static func clump(first: int, centres: Array, ds: Array, limit_m := 1 << 30) -> 
 			if members.has(i) or MapCoords.dist2(centres[i], centres[first]) > cap2:
 				continue
 			for m: int in members:
-				var reach := r8(int(ds[i])) + r8(int(ds[m]))
+				var reach := _r8(int(ds[i])) + _r8(int(ds[m]))
 				var d: Vector2i = centres[i] - centres[m]
 				if d.x * d.x + d.y * d.y <= reach * reach:
 					members[i] = true
@@ -169,9 +169,9 @@ static func clump(first: int, centres: Array, ds: Array, limit_m := 1 << 30) -> 
 ## rounding to leave it inside, stepped back along the path one metre at a time
 ## until it stands at least D + 1 away. `a` itself when the segment never
 ## enters the disc, or `a` is already inside it.
-static func halt_point(a: Vector2i, b: Vector2i, q: Vector2i, pair: int) -> Vector2i:
+static func _halt_point(a: Vector2i, b: Vector2i, q: Vector2i, pair: int) -> Vector2i:
 	var c := pair + 1
-	var t := _entry_t(a, b, q, c)
+	var t := __entry_t(a, b, q, c)
 	if t < 0.0:
 		return a
 	var d := Vector2(b - a)
@@ -191,7 +191,7 @@ static func halt_point(a: Vector2i, b: Vector2i, q: Vector2i, pair: int) -> Vect
 ## [0, 1]; -1.0 when it does not. From a point already INSIDE the disc: 0.0 when
 ## the leg closes on the centre (it is stopped on the spot), -1.0 when it only
 ## walks away from it.
-static func _entry_t(a: Vector2i, b: Vector2i, q: Vector2i, c: int) -> float:
+static func __entry_t(a: Vector2i, b: Vector2i, q: Vector2i, c: int) -> float:
 	if MapCoords.dist2(a, q) < c * c:
 		return 0.0 if (b.x - a.x) * (q.x - a.x) + (b.y - a.y) * (q.y - a.y) > 0 else -1.0
 	# 64-bit scalars (a Vector2 is 32-bit and loses the tangent)
@@ -214,7 +214,7 @@ static func _entry_t(a: Vector2i, b: Vector2i, q: Vector2i, c: int) -> float:
 ## The first disc a walk along `here` -> `path` enters, null for none;
 ## `ds[i]` is the clearance to centre i. Within one leg the disc entered at
 ## the smallest parameter wins, ties to the lower index.
-static func first_entry(here: Vector2i, path: Array, centres: Array, ds: Array) -> Meeting:
+static func _first_entry(here: Vector2i, path: Array, centres: Array, ds: Array) -> Meeting:
 	var prev := here
 	var walked := 0.0
 	for i in path.size():
@@ -222,7 +222,7 @@ static func first_entry(here: Vector2i, path: Array, centres: Array, ds: Array) 
 		var best_t := 2.0
 		var best := -1
 		for k in centres.size():
-			var t := _entry_t(prev, p, centres[k], int(ds[k]) + 1)
+			var t := __entry_t(prev, p, centres[k], int(ds[k]) + 1)
 			if t >= 0.0 and t < best_t:
 				best_t = t
 				best = k
@@ -230,7 +230,7 @@ static func first_entry(here: Vector2i, path: Array, centres: Array, ds: Array) 
 			var met := Meeting.new()
 			met.index = best
 			met.leg = i
-			met.at = halt_point(prev, p, centres[best], int(ds[best]))
+			met.at = _halt_point(prev, p, centres[best], int(ds[best]))
 			met.dist = walked + Vector2(prev).distance_to(Vector2(met.at))
 			return met
 		walked += Vector2(prev).distance_to(Vector2(p))
@@ -239,34 +239,34 @@ static func first_entry(here: Vector2i, path: Array, centres: Array, ds: Array) 
 
 
 ## Where the segment a->b crosses the hull's edges, in segment order.
-static func _crossings(a: Vector2i, b: Vector2i, h: Array) -> Array[Crossing]:
+static func __crossings(a: Vector2i, b: Vector2i, h: Array) -> Array[Crossing]:
 	var out: Array[Crossing] = []
 	var d := Vector2(b - a)
 	for i in h.size():
 		var u: Vector2i = h[i]
 		var e := Vector2(h[(i + 1) % h.size()] - u)
 		var den := d.x * e.y - d.y * e.x
-		if absf(den) < _TOL:
+		if absf(den) < __TOL:
 			continue
 		var w := Vector2(u - a)
 		var t := (w.x * e.y - w.y * e.x) / den
 		var s := (w.x * d.y - w.y * d.x) / den
-		if t >= -_TOL and t <= 1.0 + _TOL and s >= -_TOL and s <= 1.0 + _TOL:
+		if t >= -__TOL and t <= 1.0 + __TOL and s >= -__TOL and s <= 1.0 + __TOL:
 			var c := Crossing.new()
 			c.t = clampf(t, 0.0, 1.0)
 			c.edge = i
-			c.at = _point_on(a, b, c.t)
+			c.at = __point_on(a, b, c.t)
 			out.append(c)
 	out.sort_custom(func(x: Crossing, y: Crossing) -> bool: return x.t < y.t or (x.t == y.t and x.edge < y.edge))
 	return out
 
 
-static func _point_on(a: Vector2i, b: Vector2i, t: float) -> Vector2i:
+static func __point_on(a: Vector2i, b: Vector2i, t: float) -> Vector2i:
 	return Vector2i(int(round(float(a.x) + float(b.x - a.x) * t)), int(round(float(a.y) + float(b.y - a.y) * t)))
 
 
 ## The length of a polyline as the sum of its edges each rounded to whole metres.
-static func length_of(pts: Array) -> int:
+static func _length_of(pts: Array) -> int:
 	var n := 0
 	for i in range(1, pts.size()):
 		n += int(round(Vector2(pts[i - 1]).distance_to(Vector2(pts[i]))))
@@ -281,7 +281,7 @@ static func length_of(pts: Array) -> int:
 ## before E, E, the hull's corners, X and the points after X. It is closed when
 ## both sides are, or when the walk has no clean crossing (it starts inside the
 ## hull). `leg_ok` unset: every leg is open.
-static func detour(here: Vector2i, path: Array, centres: Array, ds: Array, leg_ok := Callable(), hull_in := []) -> Detour:
+static func _detour(here: Vector2i, path: Array, centres: Array, ds: Array, leg_ok := Callable(), hull_in := []) -> Detour:
 	var h: Array = hull_in if not hull_in.is_empty() else hull_of(centres, ds)
 	var n := h.size()
 	var inside := in_hull(h, here)
@@ -293,7 +293,7 @@ static func detour(here: Vector2i, path: Array, centres: Array, ds: Array, leg_o
 	var walked := 0.0
 	var e_dist := 0.0
 	for i in path.size():
-		var cr := _crossings(prev, path[i], h)
+		var cr := __crossings(prev, path[i], h)
 		if not cr.is_empty():
 			if first == null:
 				first = cr[0]
@@ -353,12 +353,12 @@ static func detour(here: Vector2i, path: Array, centres: Array, ds: Array, leg_o
 	fwd = MarchRoute.distinct(fwd)
 	back = MarchRoute.distinct(back)
 	var sides := [fwd, back]
-	var l0 := length_of(fwd)
-	var l1 := length_of(back)
-	if l1 < l0 or (l1 == l0 and _rightness(e_pt, x_pt, back) > _rightness(e_pt, x_pt, fwd)):
+	var l0 := _length_of(fwd)
+	var l1 := _length_of(back)
+	if l1 < l0 or (l1 == l0 and __rightness(e_pt, x_pt, back) > __rightness(e_pt, x_pt, fwd)):
 		sides = [back, fwd]
 	for side: Array in sides:
-		if _open(side, leg_ok):
+		if __open(side, leg_ok):
 			out.path = MarchRoute.distinct(path.slice(0, first_leg) + side + path.slice(last_leg))
 			break
 	return out
@@ -366,18 +366,18 @@ static func detour(here: Vector2i, path: Array, centres: Array, ds: Array, leg_o
 
 ## 1 when the side bulges to the right of E -> X (the farthest corner decides),
 ## else 0.
-static func _rightness(e_pt: Vector2i, x_pt: Vector2i, side: Array) -> int:
+static func __rightness(e_pt: Vector2i, x_pt: Vector2i, side: Array) -> int:
 	var best := 0
 	var best_abs := -1
 	for p: Vector2i in side:
-		var cr := _cross(e_pt, x_pt, p)
+		var cr := __cross(e_pt, x_pt, p)
 		if absi(cr) > best_abs:
 			best_abs = absi(cr)
 			best = cr
 	return 1 if best > 0 else 0
 
 
-static func _open(side: Array, leg_ok: Callable) -> bool:
+static func __open(side: Array, leg_ok: Callable) -> bool:
 	if not leg_ok.is_valid():
 		return true
 	for i in range(1, side.size()):
@@ -393,7 +393,7 @@ static func _open(side: Array, leg_ok: Callable) -> bool:
 ## before a unit AT WAR with it (anywhere on the
 ## road), or before a unit standing within clearance of the destination, or
 ## one whose clump's hull holds the destination; else ROUND the clump of the
-## other units (`detour`, each leg checked against the march grid). There is no way
+## other units (`_detour`, each leg checked against the march grid). There is no way
 ## round when neither side of it is open, or when the way it took round a unit leads
 ## back to that unit, in an earlier pass of the day (a column that sets out from among the
 ## camps) or earlier on this march (`gone_round`: in a ring of camps the way round one group
@@ -483,14 +483,14 @@ static func clearance(repo: DataRepository, state: GameState, code: String, entr
 		# out of a battle it goes round by the side that keeps off its foes' cells, where one does
 		assert(foes_about.is_valid(), "a unit that withdraws is given the foes to keep off")
 		var foes: Dictionary = foes_about.call()
-		way = detour(here, path, round_centres, round_ds, func(a: Vector2i, b: Vector2i) -> bool:
+		way = _detour(here, path, round_centres, round_ds, func(a: Vector2i, b: Vector2i) -> bool:
 			return (not leg_ok.is_valid() or bool(leg_ok.call(a, b))) and keeps_off(repo, here, a, [b], foes), round_hull)
 	if way == null or not way.is_open():
-		way = detour(here, path, round_centres, round_ds, leg_ok, round_hull)
+		way = _detour(here, path, round_centres, round_ds, leg_ok, round_hull)
 	if blocker in camped and way.is_open() and __over_water(grid, here, way):
 		# from where it stands the way lies over water; looked for again from where it meets the
 		# unit, for there the day itself, walked a tenth at a time, chooses
-		var met := detour(hit.at, path.slice(hit.leg), round_centres, round_ds, leg_ok, round_hull)
+		var met := _detour(hit.at, path.slice(hit.leg), round_centres, round_ds, leg_ok, round_hull)
 		if not met.is_open() or __over_water(grid, hit.at, met):
 			return go_through
 		met.path = path.slice(0, hit.leg) + [hit.at] + met.path
@@ -532,7 +532,7 @@ static func __camped_friends(ground: MarchGround, code: String, units: Array[Mar
 
 ## The first of `units` a mover of radius `rs` runs into (its index is into them).
 static func __first_met(here: Vector2i, path: Array, units: Array[MarchGround.Holder], rs: int) -> Meeting:
-	return first_entry(here, path, __places(units), __clearances(units, rs))
+	return _first_entry(here, path, __places(units), __clearances(units, rs))
 
 
 static func __places(units: Array[MarchGround.Holder]) -> Array:

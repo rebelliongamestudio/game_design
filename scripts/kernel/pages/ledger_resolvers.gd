@@ -426,10 +426,10 @@ static func _label_of_raw(repo: DataRepository, state: GameState, id: String) ->
 		"supply_line":
 			var reg := Units.row(repo, rest, state)
 			# one per ordered line: a land regiment of the crown's with a supply point
-			if reg == null or not state.march.supply_lines.has(rest) \
+			if reg == null or SupplyLines.line(state, rest) == null \
 					or reg.is_naval:
 				return ""
-			var from := state.march.supply_lines[rest].town
+			var from := SupplyLines.town_of(state, rest)
 			return Msg.make("ledger.label.supply_line", {"town": from, "regiment": rest})
 		"courier":
 			for c in state.post.couriers:

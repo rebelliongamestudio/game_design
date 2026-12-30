@@ -26,7 +26,7 @@ func before_each() -> void:
 	for unit: String in [code, other]:
 		task.units[unit].status = ArmyTask.Member.RECEIVED
 		task.units[unit].received_revision = 1
-		state.march.set_line(unit, SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
+		state.march.set_line(unit, SupplyLines._new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
 		var tasks := UnitTasks.new()
 		tasks.give(UnitTask.Request.of_row({"id": "bt:" + unit, "unit": unit}), Msg.make("army.task.awaits_delivery"), 1)
 		state.battle.unit_tasks[unit] = tasks

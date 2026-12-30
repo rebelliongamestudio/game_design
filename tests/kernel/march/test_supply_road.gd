@@ -84,7 +84,7 @@ func test_a_supply_road_reads_the_line() -> void:
 	assert_null(SupplyRoad.of(data, s, code), "no line yet")
 	assert_eq(SupplyRoad.route_px(data, s, code).size(), 0, "no line, no road")
 	var town: String = TownStores.realm_towns(data, s)[0]
-	s.march.set_line(code, SupplyLines.new_record(town, 800, 1))
+	s.march.set_line(code, SupplyLines._new_record(town, 800, 1))
 	var road := SupplyRoad.of(data, s, code)
 	assert_eq(road.town, town)
 	assert_eq(road.rate, 800)

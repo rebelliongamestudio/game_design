@@ -100,7 +100,7 @@ forage_start_days_obey,2,foraging: forage_start_days under the obey-command law
 forage_start_morale_obey,20,foraging: forage_start_morale under the obey-command law
 forage_stop_days,10,"foraging: unlawful foraging stops with this many days in hand, and forage_stop_morale"
 forage_stop_morale,40,foraging: and with morale at this or over
-forage_supply_per_food_unit,30,foraging: supply units a month's food unit of the province gives a column (Forage.monthly_capacity)
+forage_supply_per_food_unit,30,foraging: supply units a month's food unit of the province gives a column (Forage._monthly_capacity)
 forage_spring_permille,600,foraging: the month's yield in spring
 forage_summer_permille,1000,foraging: in summer
 forage_autumn_permille,1200,foraging: in autumn

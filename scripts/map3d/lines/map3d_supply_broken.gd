@@ -1,7 +1,7 @@
 class_name Map3DSupplyBroken
 extends RefCounted
 ## A BROKEN supply line on the 3D map: a FRONT line — its
-## town lies ahead of the column (SupplyLines.front_of) — is drawn as a DARK
+## town lies ahead of the column (SupplyLines.__front_of) — is drawn as a DARK
 ## DASHED road from its town along the road toward the column, stopping
 ## `map3d_supply_broken_gap_m` short of the piece where it is drawn, with a
 ## solid tick across the road where it breaks (`map3d_supply_broken_tick_m`

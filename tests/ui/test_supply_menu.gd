@@ -177,7 +177,7 @@ func test_the_menu_greys_add_while_time_runs_and_says_why() -> void:
 func test_the_menu_greys_withdraw_while_time_runs() -> void:
 	var code := _land()
 	var town: String = TownStores.realm_towns(session.kernel.data, session.kernel.state)[0]
-	session.fixture(func(s: GameState) -> void: s.march.set_line(code, SupplyLines.new_record(town, 1000, 1)))
+	session.fixture(func(s: GameState) -> void: s.march.set_line(code, SupplyLines._new_record(town, 1000, 1)))
 	session.fixture(func(s: GameState) -> void: s.march.line_to_write(code).state = SupplyLines.FLOWING)
 	session.clock.set_speed(1)
 	_map.army_menu_requested.emit(code, Vector2(10, 10))

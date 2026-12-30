@@ -11,6 +11,6 @@ func subject() -> String:
 
 func wake(repo: DataRepository, state: GameState, news: News) -> void:
 	if news is OrdersLapsed:
-		SupplyLines.retire(state, (news as OrdersLapsed).code)
+		SupplyLines._retire(state, (news as OrdersLapsed).code)
 	else:
 		super(repo, state, news)

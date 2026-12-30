@@ -128,7 +128,7 @@ func test_a_day_with_events_files_one_letter_and_a_quiet_day_none() -> void:
 func test_the_marshals_report_has_every_regiment_on_a_line_and_resets_the_month() -> void:
 	var code := _land()
 	var town: String = TownStores.realm_towns(repo, s)[0]
-	s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
+	s.march.set_line(code, SupplyLines._new_record(town, 1000, 1))
 	s.march.line_to_write(code).m_fee = 9
 	var rows := SupplyLines.settle_month(repo, s)
 	var row := _row(rows, code)
@@ -144,7 +144,7 @@ func test_the_marshals_report_has_every_regiment_on_a_line_and_resets_the_month(
 func test_the_row_adds_the_regiments_own_refill_purchases_and_keeps_the_remainders() -> void:
 	var code := _land()
 	var town: String = TownStores.realm_towns(repo, s)[0]
-	s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
+	s.march.set_line(code, SupplyLines._new_record(town, 1000, 1))
 	var ln := s.march.line_to_write(code)
 	ln.m_buy = 4
 	ln.m_bought = {"h1": 3}
@@ -170,7 +170,7 @@ func test_a_regiment_without_a_line_still_has_a_row() -> void:
 func test_the_skim_is_banked_to_the_governor() -> void:
 	var code := _land()
 	var town: String = TownStores.realm_towns(repo, s)[0]
-	s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
+	s.march.set_line(code, SupplyLines._new_record(town, 1000, 1))
 	s.march.line_to_write(code).m_skim = 100000
 	var rows := SupplyLines.settle_month(repo, s)
 	var row := _row(rows, code)
@@ -234,7 +234,7 @@ func test_a_line_cancelled_mid_month_still_reports_its_fee_and_banks_its_skim() 
 			far = b
 			break
 	assert_ne(far, "")
-	s.march.set_line(code, SupplyLines.new_record(far, 1000, 1))
+	s.march.set_line(code, SupplyLines._new_record(far, 1000, 1))
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	s.march.line_to_write(code).m_fee = 7
 	s.march.line_to_write(code).m_skim = 100000
@@ -253,7 +253,7 @@ func test_the_skims_odd_units_carry_to_next_month() -> void:
 	var code := _land()
 	var town: String = TownStores.realm_towns(repo, s)[0]
 	var upg := TownStores.units_per_gold(repo)
-	s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
+	s.march.set_line(code, SupplyLines._new_record(town, 1000, 1))
 	s.march.line_to_write(code).m_skim = upg * 3 + 1
 	var row := _row(SupplyLines.settle_month(repo, s), code)
 	assert_eq(int(row["skimmed"]), 3)

@@ -1661,7 +1661,7 @@ func _lay_supply_flow() -> void:
 		var at := Units.position_of(repo, session.kernel.state, r)
 		session.fixture(func(st: GameState) -> void: ArmyRoute.set_march(repo, st, code, at + _supply_flow))
 		_supply_flow_code = code
-		var rec := SupplyLines.new_record(cap, 1000, 1)
+		var rec := SupplyLines._new_record(cap, 1000, 1)
 		rec.state = SupplyLines.FLOWING
 		session.fixture(func(s: GameState) -> void: s.march.set_line(code, rec))
 		print("supply-flow: %s at %s marching to %s, fed from %s" % [code, at, at + _supply_flow, cap])
@@ -1710,7 +1710,7 @@ func _lay_supply_front() -> void:
 		for t: String in towns:
 			var b := repo.burgs[t]
 			if SupplyLines.is_ahead(repo, rear, at, b.at):
-				var rec := SupplyLines.new_record(t, 1000, 1)
+				var rec := SupplyLines._new_record(t, 1000, 1)
 				rec.state = SupplyLines.FLOWING
 				session.fixture(func(s: GameState) -> void: s.march.set_line(code, rec))
 				var ev: Array = [] if _supply_front_before else SupplyLines.day_step(repo, session.kernel.state, session.kernel.state.post.couriers)
@@ -1801,7 +1801,7 @@ func _cut_behind(repo: DataRepository, st: GameState, foe: String, beyond: Vecto
 
 ## Feeds `unit` from `town` and runs the day's supply; whether the road is cut. The Marshal writes of it.
 func _cut_line(repo: DataRepository, st: GameState, unit: String, town: String) -> bool:
-	st.march.set_line(unit, SupplyLines.new_record(town, 1000, 1))
+	st.march.set_line(unit, SupplyLines._new_record(town, 1000, 1))
 	st.march.line_to_write(unit).state = SupplyLines.FLOWING
 	SupplyLines.day_step(repo, st, st.post.couriers)
 	var news := LettersListener.of_the_day(st).of_regiments.filter(func(e: RegimentNews) -> bool: return e.kind == "cut")

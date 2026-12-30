@@ -43,7 +43,7 @@ func _open_a_line() -> void:
 		town = _eligible_town()
 	if town == "":   # no usable field line: place one on reachable open ground
 		_march_one_out(codes)
-	s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
+	s.march.set_line(code, SupplyLines._new_record(town, 1000, 1))
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	# every OTHER regiment carries more than it may take, so no town refill
 	# draws on the stores or buys from a house today
@@ -684,14 +684,14 @@ func test_a_regiment_whose_town_is_dry_is_fed_from_the_depot() -> void:
 	assert_eq(dry[0].regiment, c)
 	assert_eq(dry[0].town, held)
 	assert_eq(dry[0].depot, dep)
-	assert_eq(String(SupplyLines.refill_of(repo, s, c)["from"]), dep)
+	assert_eq(String(SupplyLines._refill_of(repo, s, c)["from"]), dep)
 	ArmyStores.eat_day(repo, s)
 	assert_false(_has(SupplyLines.day_step(repo, s, s.post.couriers), "town_dry", c), "said once while it lasts")
 	# the town restocked feeds it again; run dry once more, it is said again
 	_stock(held, 100000, 0, 0)
 	ArmyStores.eat_day(repo, s)
 	SupplyLines.day_step(repo, s, s.post.couriers)
-	assert_eq(String(SupplyLines.refill_of(repo, s, c)["from"]), held)
+	assert_eq(String(SupplyLines._refill_of(repo, s, c)["from"]), held)
 	_stock(held, 0, 0, 0)
 	ArmyStores.eat_day(repo, s)
 	assert_true(_has(SupplyLines.day_step(repo, s, s.post.couriers), "town_dry", c), "dry again: said again")
@@ -707,7 +707,7 @@ func test_a_regiment_its_town_fills_is_fed_by_that_town() -> void:
 	_stock(held, 100000, 0, 0)
 	Regiment.edit_of(s, c).supplies = 0
 	assert_false(_has(SupplyLines.day_step(repo, s, s.post.couriers), "town_dry", c))
-	assert_eq(SupplyLines.refill_of(repo, s, c), {"town": held, "from": held})
+	assert_eq(SupplyLines._refill_of(repo, s, c), {"town": held, "from": held})
 
 ## Its own town and the depot both dry, a
 ## regiment quartered in a realm town draws the CROWN's stock of the other
@@ -748,7 +748,7 @@ func test_a_dry_town_and_depot_draw_the_crowns_stores_nearest_first() -> void:
 	var dry: Array = ev.filter(func(e: RegimentNews) -> bool: return e.kind == "town_dry")
 	assert_eq(dry.size(), 1)
 	assert_true(dry[0].realm, "the realm's other towns fed it")
-	assert_eq(SupplyLines.refill_of(repo, s, c), {"town": held, "from": ""})
+	assert_eq(SupplyLines._refill_of(repo, s, c), {"town": held, "from": ""})
 	assert_string_contains(Words.text(NameAnswers.of(repo, s), SupplyLines.refill_words(repo, s, c)), "fed from the realm's stores")
 	# the nearer town restocked, it alone feeds the next day's top-up
 	_stock(near, 100000, 0, 0)

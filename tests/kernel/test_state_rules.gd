@@ -42,7 +42,7 @@ func test_a_state_with_one_thing_wrong_is_told_of_it() -> void:
 		"for a battle that is over": func() -> void: s.battle_orders.append(BattleOrder.new(BattleOrder.Request.new("w", 9))),
 		"has the seats of": func() -> void: s.land.seat_unit(s.land.seated.keys()[1], s.land.seated.values()[0]),
 		"units of the": func() -> void: s.land.stock_to_fill(s.land.stocked_towns()[0]).crown = -5,
-		"no regiment of the crown's": func() -> void: s.march.set_line("nobody", SupplyLines.new_record(repo.burgs.keys()[0], 0, 0)),
+		"no regiment of the crown's": func() -> void: s.march.set_line("nobody", SupplyLines._new_record(repo.burgs.keys()[0], 0, 0)),
 		"rides to": func() -> void: __rider("nobody"),
 		"gold and": func() -> void: HouseBook.edit_of(s, s.houses.keys()[0]).purse = -1,
 		"has [\"no such building\"]": func() -> void: SuiteData.stand(s, repo.manors.keys()[0], ["no such building"]),

@@ -882,7 +882,7 @@ func test_a_supply_line_into_a_besieged_town_is_cut() -> void:
 	for k: String in ["crown", "lord", "house"]:
 		TownStores.take(s, town, k, 1000000)   # the town itself has nothing left to give
 	TownStores.sync_metrics(repo, s)
-	s.march.set_line(g, SupplyLines.new_record(dep, 1000, 1))
+	s.march.set_line(g, SupplyLines._new_record(dep, 1000, 1))
 	s.march.line_to_write(g).state = SupplyLines.FLOWING
 	Regiment.edit_of(s, g).supplies = 0
 	var rec := SiegeOpening.ensure_for(repo, s, main)

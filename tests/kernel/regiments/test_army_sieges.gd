@@ -256,7 +256,7 @@ func test_a_town_that_becomes_the_crowns_is_besieged_no_more() -> void:
 ## The enemy standing by his town neither stops them on the road to their camps nor meets them there.
 func test_a_town_with_a_garrison_is_shut_in_without_a_battle() -> void:
 	siege.at_a_garrisoned_town()
-	var garrison := TownMilitia.standing_at(repo, siege.state, siege.town, repo.resolve_realm("raider_realm"))
+	var garrison := TownMilitia._standing_at(repo, siege.state, siege.town, repo.resolve_realm("raider_realm"))
 	siege.besiege([near, far])
 	for _i: int in 10:
 		if siege.record() != null:
