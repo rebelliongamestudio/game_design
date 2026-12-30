@@ -20,17 +20,17 @@ func before_each() -> void:
 
 
 func _rows(key: String) -> Dictionary:
-	for s: Dictionary in WarFolio.sections(repo, state, code):
-		if String(s["key"]) == key:
+	for s in WarFolio.sections(repo, state, code):
+		if s.key == key:
 			var out := {}
-			for row: Dictionary in s["rows"]:
+			for row: Dictionary in s.rows:
 				out[_said(row["label"])] = _said(row["text"])
 			return out
 	return {}
 
 
 func test_the_page_carries_the_six_sections_in_order() -> void:
-	var keys: Array = WarFolio.sections(repo, state, code).map(func(s: Dictionary) -> String: return String(s["key"]))
+	var keys: Array = WarFolio.sections(repo, state, code).map(func(s: WarFolio.Section) -> String: return s.key)
 	assert_eq(keys, WarFolio.SECTIONS)
 
 
@@ -68,8 +68,8 @@ func test_a_foreign_regiment_gets_only_its_headcount_word() -> void:
 	var foreign := _foreign()
 	var secs := WarFolio.sections(repo, state, foreign)
 	assert_eq(secs.size(), 1)
-	assert_eq(String(secs[0]["key"]), "composition")
-	assert_eq(_said(secs[0]["rows"][0]["text"]),
+	assert_eq(secs[0].key, "composition")
+	assert_eq(_said(secs[0].rows[0]["text"]),
 		Words.text(NameAnswers.of(repo, state), Intel.magnitude(repo, ArmySystem.headcount(repo, Units.row(repo, foreign)))))
 
 
@@ -118,7 +118,7 @@ func test_dev_mode_foreign_regiment_gets_all_six_sections() -> void:
 	DevMode.on = true
 	var secs := WarFolio.sections(repo, state, _foreign())
 	DevMode.on = was
-	var keys: Array = secs.map(func(s: Dictionary) -> String: return String(s["key"]))
+	var keys: Array = secs.map(func(s: WarFolio.Section) -> String: return s.key)
 	assert_eq(keys, ["composition", "arms", "morale", "supply", "ground", "march"])
 
 
@@ -155,13 +155,13 @@ func test_garrison_adds_its_morale_row() -> void:
 	assert_ne(held, "", "the pack has a land unit on a crown town's seat")
 	var morale := {}
 	var supply := {}
-	for sec: Dictionary in WarFolio.sections(repo, state, held):
+	for sec in WarFolio.sections(repo, state, held):
 		var out := {}
-		for row: Dictionary in sec["rows"]:
+		for row: Dictionary in sec.rows:
 			out[_said(row["label"])] = _said(row["text"])
-		if String(sec["key"]) == "morale":
+		if sec.key == "morale":
 			morale = out
-		elif String(sec["key"]) == "supply":
+		elif sec.key == "supply":
 			supply = out
 	assert_true(morale.has("In garrison"))
 	assert_eq(morale["In garrison"], "+%d" % int(repo.bal("army_morale_garrison_bonus")))
@@ -176,10 +176,10 @@ func test_a_standing_regiment_reads_the_town_that_tops_it_up() -> void:
 		var held := SupplyLines.home_town(repo, state, c)
 		if held == "" or ArmySeats.seated_in(repo, state, c) != "":
 			continue
-		for sec: Dictionary in WarFolio.sections(repo, state, c):
-			if String(sec["key"]) != "supply":
+		for sec in WarFolio.sections(repo, state, c):
+			if sec.key != "supply":
 				continue
-			for row: Dictionary in sec["rows"]:
+			for row: Dictionary in sec.rows:
 				if _said(row["label"]) == "Line":
 					assert_string_contains(_said(row["text"]), "%s tops it up" % repo.burgs[held].label)
 					return
@@ -320,8 +320,8 @@ func test_the_battle_stance_is_on_the_march_page() -> void:
 	var foe: String = (state.foes.keys() as Array)[0]
 	DevMode.on = true
 	var rows := {}
-	for s: Dictionary in WarFolio.sections(repo, state, foe):
-		for row: Dictionary in s["rows"]:
+	for s in WarFolio.sections(repo, state, foe):
+		for row: Dictionary in s.rows:
 			rows[_said(row["label"])] = _said(row["text"])
 	DevMode.on = false
 	assert_false(rows.has("Battle stance"), "not a foe's, even in dev mode")

@@ -10,23 +10,31 @@ extends RefCounted
 const SECTIONS := ["composition", "arms", "morale", "supply", "ground", "march"]
 
 
-## The sections of regiment `code`, {key, rows} each, all of SECTIONS for one the crown knows in full and
-## its headcount alone for any other. That of the arms has two things more: `arms`, the regiment's in
-## order, and in each row its `arm`.
-static func sections(repo: DataRepository, state: GameState, code: String) -> Array:
+## A section of the page: its rows, and in that of the arms the regiment's `arms` in order; each of its rows has the
+## `arm` it is of.
+class Section:
+	extends RefCounted
+	var key := ""
+	var rows: Array = []
+	var arms: Array[String] = []
+
+	func _init(p_key: String, p_rows: Array) -> void:
+		key = p_key
+		rows = p_rows
+
+
+## The sections of regiment `code`: all of SECTIONS for one the crown knows in full, its headcount alone for any other.
+static func sections(repo: DataRepository, state: GameState, code: String) -> Array[Section]:
 	var reg := Units.row(repo, code, state)
 	if reg == null:
 		return []
 	if Intel.level(repo, state, MapTarget.regiment(code)) != "full":
-		return [{"key": "composition", "rows": [_row(Msg.make("war.folio.label.under_arms"), Intel.magnitude(repo, ArmySystem.headcount(repo, reg)))]}]
-	return [
-		{"key": "composition", "rows": _composition(repo, state, code, reg)},
-		{"key": "arms", "rows": _arms(repo, state, code), "arms": arms_of(repo, state, code).map(func(a: Dictionary) -> String: return a["arm"])},
-		{"key": "morale", "rows": _morale(repo, state, code, reg)},
-		{"key": "supply", "rows": _supply(repo, state, code, reg)},
-		{"key": "ground", "rows": _ground(repo, state, code, reg)},
-		{"key": "march", "rows": _march(repo, state, code, reg)},
-	]
+		return [Section.new("composition", [_row(Msg.make("war.folio.label.under_arms"), Intel.magnitude(repo, ArmySystem.headcount(repo, reg)))])]
+	var arms := Section.new("arms", _arms(repo, state, code))
+	arms.arms.assign(arms_of(repo, state, code).map(func(a: Dictionary) -> String: return a["arm"]))
+	return [Section.new("composition", _composition(repo, state, code, reg)), arms, Section.new("morale", _morale(repo, state, code, reg)),
+		Section.new("supply", _supply(repo, state, code, reg)), Section.new("ground", _ground(repo, state, code, reg)),
+		Section.new("march", _march(repo, state, code, reg))]
 
 
 ## The DOCKED folio's single page (the book shrinks to the
