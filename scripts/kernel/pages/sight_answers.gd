@@ -115,7 +115,7 @@ func abandoned_camps() -> Array[Vector2i]:
 	if not DevMode.on:
 		return Sight.abandoned_camps(_repo, _state())
 	var out: Array[Vector2i] = []
-	for camp in _state().abandoned_camps:
+	for camp in _state().march.abandoned_camps:
 		out.append(camp.at())
 	return out
 

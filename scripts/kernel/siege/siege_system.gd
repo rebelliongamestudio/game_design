@@ -154,24 +154,6 @@ static func starving(repo: DataRepository, state: GameState, town: String) -> bo
 	return least <= 0
 
 
-## The events HostSieges.settle_day returns that make a letter's line: the siege_* kinds
-## but the quiet day's wearing down and the crown's own sieges (siege_ours_*:
-## their letters are SiegeLetters'), the crown's own militia gone
-## home or lost with its town and prisoners (militia_stood_down with `ours`, TownMilitia), and a
-## fall's cost (defeat_*, DefeatSystem); host_mode events are EnemyAi's.
-static func news(events: Array[WarNews]) -> Array[SiegeNews]:
-	var out: Array[SiegeNews] = []
-	for one in events:
-		var e := one as SiegeNews
-		if e == null or e.kind == "siege_day" or e.kind.begins_with(OURS):
-			continue
-		if e.kind == "siege_terms_agreed" and (e as SiegeNews.Terms).days == 0:
-			continue   # its fall is told the same day
-		if e is SiegeNews.Before or (e is SiegeNews.MilitiaHome and (e as SiegeNews.MilitiaHome).ours):
-			out.append(e)
-	return out
-
-
 ## Why the crown's occupation of a town ends (siege_ours_liberated) when it needs none any longer.
 const LAND_IS_OURS := "its province is the crown's again"
 

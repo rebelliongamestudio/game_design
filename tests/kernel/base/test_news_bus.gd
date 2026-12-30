@@ -269,7 +269,7 @@ func test_the_games_subjects_report_a_kind_they_were_never_taught() -> void:
 	_post(LineCut.new())
 	RaidListener.units_left(state)
 	StoryNews.of_battles(state)
-	LettersNews.battles_called_off(state)
+	LettersNews.battles_called_off(NewsBus.collect(state, LettersNews.NAME))
 	OutsideNews.battles_over(state)
 	assert_eq(faults, ["raids", "story", "letters", "outside"].map(func(who: String) -> String:
 		return "%s is given LineCut and does nothing with it" % who))

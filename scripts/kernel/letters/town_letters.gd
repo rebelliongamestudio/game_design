@@ -10,7 +10,7 @@ const __GAINED := "letter.title.town_ours_for_good"
 
 
 ## Files the letters of the day's siege `events`, in their order.
-static func route(repo: DataRepository, state: GameState, events: Array[WarNews]) -> void:
+static func route(repo: DataRepository, state: GameState, events: Array[SiegeNews]) -> void:
 	var ours := repo.resolve_realm("player_realm")
 	for e in events:
 		if e is SiegeNews.Nears:

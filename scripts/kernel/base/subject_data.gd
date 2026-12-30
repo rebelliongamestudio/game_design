@@ -221,14 +221,14 @@ func own_records() -> void:
 
 
 ## Field -> a hash of its value (GameState.fingerprints), so that the write seal can name what was written.
-## `known`: as there.
-func fingerprints(known := false) -> Dictionary[String, int]:
+## `known`, `remember`: as there.
+func fingerprints(known := false, remember := true) -> Dictionary[String, int]:
 	var plan := _plan()
 	var out: Dictionary[String, int] = {}
 	for field in plan.scalars + plan.plain:
 		out[field] = hash(get(field))
 	for field in plan.nested:
-		out[field] = fingerprint_table(get(field), known)
+		out[field] = fingerprint_table(get(field), known) if remember else fingerprint_of(get(field))
 	for field in plan.sometimes:
 		out[field] = hash([out[field], holds(field)])
 	return out

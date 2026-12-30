@@ -460,8 +460,8 @@ func test_a_siege_with_a_supply_line_keeps_its_food() -> void:
 	var from := String(SupplyLines.rear_order(repo, s, unit, towns)[0])
 	assert_eq(towns[from], Msg.ok())
 	TownStores.add(s, from, "crown", 100000)
-	s.supply_lines[unit] = SupplyLines.new_record(from, 1000, 1)
-	SupplyLine.edit_of(s, unit).state = SupplyLines.FLOWING
+	s.march.set_line(unit, SupplyLines.new_record(from, 1000, 1))
+	s.march.line_to_write(unit).state = SupplyLines.FLOWING
 	var reg := Units.row(repo, unit, s)
 	@warning_ignore("integer_division")
 	Regiment.edit_of(s, unit).supplies = ArmyStores.supply_use(repo, reg, s) / 2

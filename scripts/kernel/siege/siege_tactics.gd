@@ -409,9 +409,4 @@ static func _pay_engine(repo: DataRepository, state: GameState, rec: Siege) -> b
 			return false
 		return WorldLedger.apply(repo, state, "metrics.treasury", -float(gold),
 			Msg.make("world.reason.siege_engine", {"town": rec.town}), "siege_engine").moved()
-	var lead := SiegeGround.lead_of(repo, state, rec.town)
-	var mind := HostMind.of(state, lead)
-	if mind == null or mind.plunder < gold:
-		return false
-	HostMind.edit_of(state, lead).add_plunder(-gold)
-	return true
+	return HostMind.pay(state, SiegeGround.lead_of(repo, state, rec.town), gold)

@@ -194,7 +194,7 @@ func test_production_day_phases_feed_surrendered_people_only_at_the_new_holder()
 	Regiment.edit_of(f.state, f.enemy).x_m = 1000
 	Regiment.edit_of(f.state, f.enemy).y_m = 0
 	f.state.ai_hosts[f.state.foes[f.enemy].host].mode = HostMind.MODE_RETREAT
-	f.state.supply_lines.clear()
+	f.state.march.supply_lines.clear()
 	Regiment.edit_of(f.state, f.code).supplies = 100000
 	var engine := TickEngine.new(f.repo)
 	var prior_enemy: int = f.state.foes[f.enemy].supplies

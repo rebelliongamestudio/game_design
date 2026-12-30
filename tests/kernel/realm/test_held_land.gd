@@ -184,6 +184,6 @@ func test_the_letter_of_the_fall_says_what_the_land_pays() -> void:
 		{"kind": "siege_fallen", "town": lost, "host": "main", "days": 4, "day": day, "garrison_out": 1},
 		{"kind": "defeat_town_lost", "town": lost, "host": "main", "day": day, "gold": 8, "morale": 8}]))
 	assert_eq(Msg.key_of(letter.fact("held@" + lost).text), "letter.held.theirs")
-	SiegeLetters.route(repo, s, WarNews.of_saved([{"kind": "siege_ours_taken", "town": won, "days": 4, "sack": 0, "day": day}]))
+	SiegeLetters.route(repo, s, SiegeNews.of_rows([{"kind": "siege_ours_taken", "town": won, "days": 4, "sack": 0, "day": day}]))
 	var sent := (s.couriers.back().orders[0] as CourierOrder.Report).letter
 	assert_true(sent.facts.any(func(f: Missive.Fact) -> bool: return Msg.key_of(f.told()) == "letter.held.ours"))

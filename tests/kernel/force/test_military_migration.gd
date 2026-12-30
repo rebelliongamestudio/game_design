@@ -363,15 +363,15 @@ func test_main_split_preserves_first_id_inventory_and_typed_references() -> void
 	var line := SupplyLine.new()
 	line.fee_milli = 13
 	line.m_bought = {"house": 7}
-	s.supply_lines.clear()
-	s.supply_lines["saved"] = line
+	s.march.supply_lines.clear()
+	s.march.set_line("saved", line)
 	s.couriers = [Courier.from_dict({"id": 2, "target": "saved", "orders": [{"action_code": "ARMY_HALT", "regiment": "saved"}], "kind": "ordinary"})]
 	Regiment.edit_of(s, "saved").order_id = 9
 	Regiment.edit_of(s, "saved").extra["inventory"] = {"swords": 11}
 	Regiment.edit_of(s, "saved").extra["inventories"] = {"grain": 13}
 	Regiment.edit_of(s, "saved").extra["reserve_milli"] = 17
 	s.metrics.treasury = 87
-	s.ai_hosts = {"host": HostMind.from_dict({"unit_codes": ["saved"], "target_id": "town"})}
+	s.ai_hosts = {"host": HostMind.from_dict({"target_id": "town"})}
 	assert_true(_compat_ensure(f.repo, s).is_ok())
 	var ids: Array = s.military_migration.living_unit_mapping.get("saved", ["saved"])
 	assert_eq(ids.size(), 2)
@@ -379,13 +379,12 @@ func test_main_split_preserves_first_id_inventory_and_typed_references() -> void
 	assert_eq(int(s.army_roster[ids[0]].cavalry), 301)
 	assert_eq(int(s.army_roster[ids[1]].cavalry), 300)
 	assert_eq(s.battles[0].att.units, ["saved"], "ended battle is immutable history")
-	assert_eq(s.ai_hosts.host.extra.unit_codes, ids)
 	assert_eq(s.ai_hosts.host.target_id, "town")
 	assert_eq(s.war_drafts.size(), 1)
 	assert_true(LawsHeld.at(s, "unit:" + ids[1], "camp").same_as(LawsHeld.at(s, "unit:" + ids[0], "camp")), "split inherits saved laws")
 	LawsHeld.follow(s, "unit:" + ids[1], "camp", LawVersion.new("off"))
 	assert_eq(LawsHeld.at(s, "unit:" + ids[0], "camp").value, "on", "each descendant keeps independent law history")
-	assert_eq(s.supply_lines[ids[0]].fee_milli + s.supply_lines[ids[1]].fee_milli, 13)
+	assert_eq(s.march.supply_lines[ids[0]].fee_milli + s.march.supply_lines[ids[1]].fee_milli, 13)
 	assert_eq(s.regiments[ids[0]].supplies + s.regiments[ids[1]].supplies, 101)
 	assert_eq(s.regiments[ids[0]].extra.inventory.swords, 6, "594:593 living people split eleven swords6:5")
 	assert_eq(s.regiments[ids[1]].extra.inventory.swords, 5)
@@ -604,8 +603,8 @@ func test_main_pending_supply_metadata_and_desertion_remainder_are_conserved() -
 	point.rate = 750
 	point.order_id = 7
 	line.pending = point
-	state.supply_lines.clear()
-	state.supply_lines["saved"] = line
+	state.march.supply_lines.clear()
+	state.march.set_line("saved", line)
 	Regiment.edit_of(state, "saved").desertion.desert_rem = 13
 	state.couriers = [Courier.from_dict({"id": 7, "target": "saved", "orders": [{"action_code": "SUPPLY_POINT_SET"}]})]
 	assert_true(_compat_ensure(f.repo, state).is_ok())
@@ -614,9 +613,9 @@ func test_main_pending_supply_metadata_and_desertion_remainder_are_conserved() -
 		remainder += int(state.regiments[code].desertion.desert_rem)
 		assert_eq(state.couriers.size(), 1)
 		if code == "saved":
-			assert_eq(state.supply_lines[code].pending.to_dict(), {"town": "depot", "rate": 750, "order_id": 7})
+			assert_eq(state.march.supply_lines[code].pending.to_dict(), {"town": "depot", "rate": 750, "order_id": 7})
 		else:
-			assert_null(state.supply_lines[code].pending)
+			assert_null(state.march.supply_lines[code].pending)
 		assert_eq(state.couriers[0].target, "saved")
 	assert_eq(remainder, 13)
 

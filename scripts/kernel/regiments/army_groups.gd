@@ -102,9 +102,11 @@ static func let_go(repo: DataRepository, state: GameState) -> void:
 		__drop(repo, state, func(code: String) -> bool: return code in gone and not eligible(repo, state, code))
 
 
-## The same for a save that is loaded, whoever they are: an earlier one has no news of them.
+## The same for a save that is loaded, whoever they are: an earlier one has no news of them. Those of whom there is
+## news leave in their turn, as in the reign that was saved.
 static func reconcile(repo: DataRepository, state: GameState) -> void:
-	__drop(repo, state, func(code: String) -> bool: return not eligible(repo, state, code))
+	var to_come := GroupsNews.to_come(state)
+	__drop(repo, state, func(code: String) -> bool: return not code in to_come and not eligible(repo, state, code))
 
 
 static func __drop(repo: DataRepository, state: GameState, leaves: Callable) -> void:

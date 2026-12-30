@@ -195,7 +195,7 @@ func test_it_lets_go_of_what_bound_it_to_the_crown() -> void:
 		assert_null(entry.house_service.service)
 		assert_eq(entry.march.route_m, [])
 		assert_eq(ArmyGroups.group_of(s, code), "")
-		assert_false(s.supply_lines.has(code) or code in s.town_seat.values())
+		assert_false(s.march.supply_lines.has(code) or code in s.town_seat.values())
 
 
 func test_the_rebels_leave_the_court_and_their_seats() -> void:
@@ -268,7 +268,7 @@ func test_the_party_stands_while_the_war_lasts() -> void:
 	assert_eq(s.factions[PARTY].stage, "open_revolt")
 	assert_eq(s.factions[PARTY].member_ids(), who)
 	var label := data.factions[PARTY].label
-	assert_eq(FactionOrders.negotiate_refusal(data, s, {"faction": label, "terms": "all"})["key"], "order.refused.faction_in_arms")
+	assert_eq(CrownOrders.of(data, s, ActionRequest.make(FactionOrders.NEGOTIATE, {"faction": label, "terms": "all"})).refusal(0.0)["key"], "order.refused.faction_in_arms")
 	assert_eq(FactionOrders.split_refusal(data, s, {"faction": label, "character": CORINA})["key"], "order.refused.faction_in_arms")
 
 

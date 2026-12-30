@@ -23,7 +23,7 @@ static func musters(repo: DataRepository, state: GameState, host: String) -> boo
 
 ## Whether `host`, at its camp, is still gathering there: men, heart, or food in its depot.
 static func gathers(repo: DataRepository, state: GameState, host: String) -> bool:
-	if not HostDepots.is_ready(repo, state, host):
+	if not is_ready(repo, state, host):
 		return true
 	var doctrine := HostMind.doctrine_of(repo, state, host)
 	var since := HostMind.of(state, host).think_day   # 0: it stands there as its row raised it, and has not been out
@@ -112,7 +112,7 @@ static func fed_by_the_land(repo: DataRepository, state: GameState, host: String
 ## depot goes, and where it musters with no depot, off the land.
 static func __fill_stores(repo: DataRepository, state: GameState, host: String) -> void:
 	if HostDepots.has_one(repo, state, host):
-		HostDepots.stock_up(repo, state, host)
+		stock_up(repo, state, host)
 	elif musters(repo, state, host):
 		EnemyHostMarch.fill_stores(repo, state, host)
 
@@ -133,3 +133,45 @@ static func __is_home(repo: DataRepository, state: GameState, host: String, code
 	var column: Regiment = state.foes[code]
 	return column.order != ArmySystem.ORDER_MARCH and Battle.of(state, code) == null \
 		and MapCoords.within_m(column.at(), HostMind.home_m(repo, state, host), int(repo.bal("army_spread_reach_m")))
+
+
+# --- Its depot (HostDepots) -----------------------------------------------------
+
+## A full depot for every host that should have one and has none on record: a host come to its camp, or one of an
+## old save, in the field or not.
+static func ensure_depots(repo: DataRepository, state: GameState) -> void:
+	for host: String in HostMind.host_codes(state):
+		if state.ai_hosts[host].units < 0 and HostDepots.has_one(repo, state, host):
+			HostMind.edit_of(state, host).put_depot(HostDepots.most(repo, state, host))
+
+
+## The month's end: the realm brings its share. A depot that holds more than its host can fill any more, for the men
+## it has lost, keeps it.
+static func fill_depots(repo: DataRepository, state: GameState) -> void:
+	var days := int(repo.bal("host_depot_refill_days"))
+	for host: String in HostMind.host_codes(state):
+		var held: int = state.ai_hosts[host].units
+		if held < 0 or not HostDepots.has_one(repo, state, host) or HostDepots.is_burnt(repo, state, host):
+			continue
+		var now := maxi(held, mini(held + HostDepots.need_of(repo, state, host, days), HostDepots.most(repo, state, host)))
+		if now != held:
+			HostMind.edit_of(state, host).put_depot(now)
+
+
+## Whether the depot, for a host that has one, holds enough for it to set out.
+static func is_ready(repo: DataRepository, state: GameState, host: String) -> bool:
+	return not HostDepots.has_one(repo, state, host) or HostDepots.days_left(repo, state, host) >= int(repo.bal("host_set_out_days"))
+
+
+## Each of the host's columns is given what it lacks of the supplies it would start a campaign with, out of the
+## depot; when that holds too little for all, each the same part of it.
+static func stock_up(repo: DataRepository, state: GameState, host: String) -> void:
+	var live := ArmySystem.live_regiments(repo, state, host)
+	var lacks: Array = live.map(func(code: String) -> int:
+		var full := ArmySystem.starting_state(repo, Units.row(repo, code, state), state)
+		return maxi(0, full.supplies - state.foes[code].supplies))
+	var wanted: int = lacks.reduce(func(sum: int, units: int) -> int: return sum + units, 0)
+	var shares := MilitaryRoster.apportion(lacks, HostMind.edit_of(state, host).take_from_depot(wanted))
+	for i in live.size():
+		if int(shares[i]) > 0:
+			Regiment.edit_of(state, live[i]).supplies += int(shares[i])

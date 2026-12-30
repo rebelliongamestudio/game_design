@@ -359,8 +359,6 @@ var sieges: Dictionary[String, Siege] = {}
 var siege_next_id := 0
 ## One per occupied town (SiegeSystem: a capture), either side's: town -> its Occupation.
 var occupations: Dictionary[String, Occupation] = {}
-## The finished camps nobody lives in, in the order they were left (AbandonedCamps).
-var abandoned_camps: Array[AbandonedCamp] = []
 ## Each company for hire the crown ever paid for, by its code: its last service (Companies).
 var companies: Dictionary[String, CompanyService] = {}
 ## The walls the crown has paid for, in building or standing (TownWalls).
@@ -387,6 +385,8 @@ var battle_events: Array[BattleEvent] = []
 var town_losses: Array[TownTake.Loss] = []
 ## The towns the crown took (SiegeSystem.occupation_gains), one TownTake per occupation.
 var town_takes: Array[TownTake] = []
+## The supply lines and the camps left standing.
+var march := MarchData.new()
 ## What the crown knows of the enemy.
 var sight := SightData.new()
 ## The last id handed to a foe or a battle (a higher id is a newer one).
@@ -451,8 +451,6 @@ var wealth_tiers: Dictionary = {}
 ## crown and lord sum to metrics.strategic /
 ## lord_strategic; house is a house's stock the crown may buy.
 var town_stock: Dictionary[String, TownStock] = {}
-## The supply lines (SupplyLines): regiment code -> its line.
-var supply_lines: Dictionary[String, SupplyLine] = {}
 ## The hazards that come and go (Hazards), by id; an ended one stays (end <= tick).
 var hazards: Dictionary[String, Hazard] = {}
 ## True once the pack's zones were seeded (a new reign, or once for an old save).
@@ -502,28 +500,12 @@ var day_resolution: DayResolution = null
 ## load; the kernel never reads it.
 var resume_speed := 0
 
-## Bump when the save shape changes incompatibly; from_dict refuses saves
-## newer than it knows (write the matching migration when bumping).
-## 8: a mobilization's receipt in military_events keeps its request's digest,
-## not the request; PersonnelReceipt.read takes the older ones.
-## 9: an opinion or attribute log entry's reason is a message;
-## from_dict wraps an older save's sentences as Msg.legacy (Character.wrap_old_reasons).
-## 10: a territory_log or manor_log entry's reason is a message;
-## from_dict wraps an older save's as Msg.legacy (ChangeLog.keep_sentences).
-## 11: a world_log entry's reason is a message; from_dict wraps
-## an older save's as Msg.legacy (ChangeLog.keep_sentences).
-## 12: an army_group_log or development_log entry's reason, and a records line,
-## is a message; from_dict wraps an older save's as Msg.legacy.
-## 13: whom the crown holds is a mark on the person (Character.HELD); from_dict sets
-## it from the story's four flags of an older save (HELD_BY_FLAG).
-## 14: battle_events, battle_orders, battle_records, recruitment_projects, army_tasks, army_groups,
-## prisoner_batches, prisoner_proposals, learning and town_walls are lists, and
-## player_setup's two texts fields; from_dict takes an older save's tables (StateRecord.load_list_or_table).
-## 15: `king_state` is gone; its battle_reports and battle_untold are the state's own fields.
-const SAVE_VERSION := 15
-## The oldest save this build loads: a save from before the split names
-## regiments that no longer exist.
-const MIN_SAVE_VERSION := 6
+## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
+## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion. What
+## `from_dict` still converts of versions before 16 is for no save that loads, and goes.
+const SAVE_VERSION := 17
+## The oldest save this build loads.
+const MIN_SAVE_VERSION := SAVE_VERSION
 ## The flag by which the story said, before version 13, that somebody was held -> whom.
 const HELD_BY_FLAG := {"c0_cassian_held": "char_prophet_cassian", "chancellor_held": "char_chancellor",
 	"tomas_held": "char_duke_tomas", "aymer_held": "char_aymer"}
@@ -591,7 +573,7 @@ func to_dict() -> Dictionary:
 		"sieges": encode_values(StateRecord.save_table(sieges)),
 		"siege_next_id": siege_next_id,
 		"occupations": encode_values(StateRecord.save_table(occupations)),
-		"abandoned_camps": encode_values(StateRecord.save_list(abandoned_camps)),
+		"abandoned_camps": null,   # a null keeps a key's place in the file; the subjects fill them below
 		"companies": StateRecord.save_table(companies),
 		"town_walls": encode_values(StateRecord.save_list(town_walls)),
 		"wall_damage": encode_values(StateRecord.save_list(wall_damage)),
@@ -619,7 +601,7 @@ func to_dict() -> Dictionary:
 		"military_migration": military_migration.to_dict() if military_migration != null else {},
 		"town_losses": encode_values(StateRecord.save_list(town_losses)),
 		"town_takes": encode_values(StateRecord.save_list(town_takes)),
-		"sightings": null, "scout_log": null,   # their places in the file; the subjects fill them below
+		"sightings": null, "scout_log": null,
 		"foe_next_id": encode_values(foe_next_id),
 		"army_roster": encode_values(StateRecord.save_table(army_roster)), "town_seat": town_seat.duplicate(true),
 		"couriers": encode_values(StateRecord.save_list(couriers)),
@@ -635,7 +617,7 @@ func to_dict() -> Dictionary:
 		"missives_seen_id": encode_values(missives_seen_id),
 		"wealth_tiers": encode_values(wealth_tiers.duplicate()),
 		"town_stock": encode_values(StateRecord.save_table(town_stock)),
-		"supply_lines": encode_values(StateRecord.save_table(supply_lines)),
+		"supply_lines": null,
 		"hazards": encode_values(StateRecord.save_table(hazards)),
 		"hazards_seeded": hazards_seeded,
 		"law_decree": encode_values(StateRecord.save_table(law_decree)),
@@ -668,9 +650,9 @@ const UNSAVED: Array[String] = ["hazards_rev", "contact_refused", "military_inde
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
 const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
-	"prisoner_proposals", "relationships", "sieges", "occupations", "abandoned_camps", "town_walls", "wall_damage", "companies", "learning", "arcs",
+	"prisoner_proposals", "relationships", "sieges", "occupations", "town_walls", "wall_damage", "companies", "learning", "arcs",
 	"war_drafts", "war_plans", "recent_outcomes", "town_losses", "town_takes", "ai_hosts", "pending_event", "debate", "inquiry", "month_report", "revolt", "story_hold",
-	"recruitment_projects", "purse_month", "regiments", "foes", "battles", "supply_lines", "army_groups",
+	"recruitment_projects", "purse_month", "regiments", "foes", "battles", "army_groups",
 	"battle_orders", "unit_tasks", "army_tasks", "battle_events", "battle_records", "battle_reports", "battle_untold",
 	"houses", "realms", "loans", "promises", "caught", "hazards", "town_stock", "manor_works", "couriers", "missives",
 	"knowledge", "source_trust", "claims", "agent_memory",
@@ -682,7 +664,7 @@ const OBJECTS: Array[String] = ["rng", "characters", "factions"]
 
 ## What each subject keeps, the lowest first. A copy, a commit, the save and the fingerprints go through this list.
 func subjects() -> Array[SubjectData]:
-	return [sight]
+	return [march, sight]
 
 
 ## Every record this state holds.
@@ -721,7 +703,7 @@ func fingerprints(known := false, remember := true) -> Dictionary[String, int]:
 		parts.append(factions[faction].fingerprint())
 	out["factions"] = hash(parts)
 	for subject in subjects():
-		out.merge(subject.fingerprints(known))
+		out.merge(subject.fingerprints(known, remember))
 	return out
 
 ## The saved fields that differ from what `fingerprints` said before, by name.
@@ -963,11 +945,9 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_table(decode_values(d.get("sieges", {})), s.sieges)
 	s.siege_next_id = int(d.get("siege_next_id", 0))
 	StateRecord.load_table(decode_values(d.get("occupations", {})), s.occupations)
-	StateRecord.load_list(decode_values(d.get("abandoned_camps", [])), s.abandoned_camps)
 	StateRecord.load_table(d.get("companies", {}), s.companies)
 	# Saves from before the crown could wall a town carry none: every town has the pack's works.
 	StateRecord.load_list_or_table(decode_values(d.get("town_walls", {})), s.town_walls, "town")
-	# Nor what a siege left of a wall: every wall is whole.
 	StateRecord.load_list(decode_values(d.get("wall_damage", [])), s.wall_damage)
 	# Nor a choice of what to learn: the king has chosen nothing yet.
 	StateRecord.load_list_or_table(decode_values(d.get("learning", {})), s.learning, "chosen_at")
@@ -1019,8 +999,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	# Saves from before the town stores carry none: TownStores.ensure seeds
 	# them from the pools on load (the kernel's load_campaign).
 	StateRecord.load_table(decode_values(d.get("town_stock", {})), s.town_stock)
-	# Saves from before the supply lines carry none.
-	StateRecord.load_table(decode_values(d.get("supply_lines", {})), s.supply_lines)
 	# Saves from before the hazards were state carry neither key: the kernel's load_campaign
 	# seeds them once at the save's own tick (Hazards.ensure).
 	StateRecord.load_table(decode_values(d.get("hazards", {})), s.hazards)

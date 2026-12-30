@@ -44,6 +44,7 @@ func test_each_takes_the_ends_that_concern_him() -> void:
 	for phase: String in want:
 		before_each()
 		_end_it(phase)
-		assert_eq([StoryNews.of_battles(state).over.size(), LettersNews.battles_called_off(state).size(),
+		var letters := LettersNews.battles_called_off(NewsBus.collect(state, LettersNews.NAME))
+		assert_eq([StoryNews.of_battles(state).over.size(), letters.size(),
 			OutsideNews.battles_over(state).size()], want[phase], phase)
 		assert_does_not_have(state.to_dict(), "news_box", "read, and gone")

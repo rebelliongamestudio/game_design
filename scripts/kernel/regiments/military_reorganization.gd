@@ -71,7 +71,7 @@ static func reconcile(repo: DataRepository, state: GameState) -> Progress:
 		if not BattleCellsMigration.lay_out_old(repo, candidate, battle):
 			result.status = Progress.RUNNING
 	tx.commit(["army_roster", "military_rosters", "military_cohorts", "military_migration",
-		"regiments", "foes", "supply_lines", "recruitment_projects", "battles", "ai_hosts", "unit_prize_gold",
+		"regiments", "foes", "recruitment_projects", "battles", "ai_hosts", "unit_prize_gold",
 		"army_groups", "army_group_log"])
 	LawSystem.commit_scopes(state, candidate)
 	return result
@@ -336,14 +336,14 @@ static func __split(repo: DataRepository, state: GameState, code: String, divisi
 				entry.camp_town = units[i].camp_town
 				entry.organization_reason = partition_reason()
 			table[children[i]] = entry
-	if state.supply_lines.has(code):
-		var old: SupplyLine = state.supply_lines[code]
+	if state.march.supply_lines.has(code):
+		var old: SupplyLine = state.march.supply_lines[code]
 		for i: int in children.size():
 			var entry := old.clone() as SupplyLine
 			_line_quantities(entry, old, division.men, i)
 			if i > 0:
 				entry.pending = null
-			state.supply_lines[children[i]] = entry
+			state.march.set_line(children[i], entry)
 	if state.unit_prize_gold.has(code):
 		var prizes := MilitaryRoster.apportion(division.men, int(state.unit_prize_gold[code]))
 		for i: int in children.size(): state.unit_prize_gold[children[i]] = int(prizes[i])
@@ -352,10 +352,6 @@ static func __split(repo: DataRepository, state: GameState, code: String, divisi
 		if bool(current.ended) or bool(current.finished): continue
 		if not code in current.att.units and not code in current.def.units: continue
 		_battle(state, current, code, children)
-	for host: String in state.ai_hosts:
-		var kept: Dictionary = state.ai_hosts[host].extra
-		if kept.has("unit_codes"):
-			HostMind.edit_of(state, host).set_unit_codes(_expanded_codes(kept.unit_codes, code, children))
 	done = __projects(repo, state, code, division, cohort_mapping)
 	if not done.is_ok():
 		return done

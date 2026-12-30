@@ -37,7 +37,7 @@ func __know_an_enemy() -> void:
 	for row in repo.raid_hosts:
 		if row.host_code == main:
 			EnemyAi.spawn(repo, s, row)
-	HostDepots.ensure(repo, s)
+	EnemyMuster.ensure_depots(repo, s)
 	s.sight.enemy_food_news.append(EnemyFoodNews.make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, HostMind.home_m(repo, s, main), ""))
 
 

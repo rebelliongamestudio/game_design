@@ -321,7 +321,7 @@ council feels about it, which drives opinion drift).
 | Supply | `SUPPLY_POINT_SET`, `SUPPLY_TOWN_CHANGE`, `SUPPLY_POINT_CLEAR`, `SUPPLY_CARRY_SET`, `WORKSHOP_RATE` |
 | Battle | `BATTLE_ORDER`, `BATTLE_TASK`, `BATTLE_TASK_CANCEL` |
 | Prisoners | `PRISONER_PROPOSE`, `PRISONER_RESPOND`, `PRISONER_SETTLE` |
-| Houses' men | `HOUSE_SUMMON` (`house`, optional `regiments`: rides by courier, answered on arrival by `HouseSummons`), `HOUSE_COUNTER` (`house`, `offer` = `gold`\|`manor`\|`forgive`, `gold` or `manor`: answered at once, once per short answer), `HOUSE_SEND_HOME` (`house`, optional `regiments`: they march home, `HouseLevies.send_home`), `CROWN_SEND_HOME` (no parameters: the crown's own that stand idle march home, `IdleRegiments.send_crown_home`) |
+| Houses' men | `HOUSE_SUMMON` (`house`, optional `regiments`: rides by courier, answered on arrival by `HouseSummons`), `HOUSE_COUNTER` (`house`, `offer` = `gold`\|`manor`\|`forgive`, `gold` or `manor`: answered at once, once per short answer), `HOUSE_SEND_HOME` (`house`, optional `regiments`: they march home, `HouseLevies.send_home`), `CROWN_SEND_HOME` (no parameters: the crown's own that stand idle march home, `CrownSendHomeOrder`) |
 | Manors and economy | `MANOR_BUY`, `MANOR_SELL`, `MANOR_BUILD`, `MANOR_SEIZE`, `MANOR_FOCUS`, `MANOR_DEMOLISH`, `MANOR_RUSH`, `BUILD_ECONOMIC`, `GOODS_BUY`, `GOODS_SELL`, `GOODS_GIVE`, `PROVINCE_WASTE` (`province`: rides by courier, burned on arrival by `ScorchedLand`), `TREASURY_GIFT` (`gold`: from the king's own purse to the treasury), `ROYAL_RELIEF` (no parameters: `relief_gold` from the treasury for `relief_contentment`, once in its `cooldown_ticks`), `TOWN_WALL` (`town`: begins a wall round an open town of the realm, `TownWalls`), `TRADE_ROUTE_SET`, `DUES_PRESS`, `DUES_FORGIVE` |
 | Foreign realms | `REALM_GIFT` (`kingdom`, `gold`: the gold goes to the realm, its standing rises by `RealmGiftOrder.worth`), `TRIBUTE_SET` (`kingdom`, `gold`, `months`; `gold` 0 ends it: paid at the month's end by `ForeignCourts.settle_month`) |
 | Credit | `LOAN_BORROW` (`lender` = a house's family, `guilds` or a foreign kingdom, `gold`, `security` = `{manor: cell}` or `{tariff: burg}`: answered at once by `LoanBorrowOrder`), `LOAN_REPAY` (`loan`: all the crown owes on it, a loan in default included, `LoanRepayOrder`), `AID_ASK` (`occasion` = `knight`, `ransom`, `marriage` or `other`: `AidAskOrder`) |
@@ -484,9 +484,9 @@ A screen saves and loads with the commands of section 2.2. Under them, for the k
 | `SaveLoad.save_game(state, path)` | one JSON file; every table in the order its keys were added, and read back in it |
 | `SaveLoad.load_game(path)` | a `GameState` or `null`; `SaveLoad.last_error` is `"missing"`, `"corrupt"`, `"outdated"` or `"newer"`, `""` after a good load |
 | `SaveLoad.state_hash(state)` | SHA-256 of the save with its keys sorted: the determinism check |
-| `GameState.to_dict()` / `GameState.from_dict(d)` | the save format; `from_dict` returns `null` for a save newer than `SAVE_VERSION` |
+| `GameState.to_dict()` / `GameState.from_dict(d)` | the save format; a save of another `SAVE_VERSION` is refused by `load_game` (`KERNEL_INTERNALS.md` §3.2) |
 
-`SAVE_VERSION` and `MIN_SAVE_VERSION` stand in `game_state.gd`. Floats are written as `"f"` + 16 hex
+`SAVE_VERSION` stands in `game_state.gd`. Floats are written as `"f"` + 16 hex
 digits (the float64 bits), so a value reads back bit-exact. In memory the state may use
 any structure, as long as `to_dict` / `from_dict` round-trip bit-exact (invariant 7).
 

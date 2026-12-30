@@ -63,7 +63,7 @@ func test_the_raiders_have_no_depot_and_the_save_says_nothing_of_it() -> void:
 	assert_true(s.ai_hosts.has(raiders))
 	assert_eq(s.ai_hosts[raiders].units, -1)
 	assert_false(s.ai_hosts[raiders].to_dict().has("units"))
-	assert_true(HostDepots.is_ready(repo, s, raiders), "and need none to set out")
+	assert_true(EnemyMuster.is_ready(repo, s, raiders), "and need none to set out")
 
 
 func test_what_it_sets_out_with_comes_from_the_depot() -> void:
@@ -79,7 +79,7 @@ func test_what_it_sets_out_with_comes_from_the_depot() -> void:
 func test_a_depot_that_holds_too_little_for_all_gives_each_its_part_and_no_more_than_it_has() -> void:
 	__set_supplies(0)
 	HostMind.edit_of(s, main).put_depot(100)
-	HostDepots.stock_up(repo, s, main)
+	EnemyMuster.stock_up(repo, s, main)
 	assert_eq([__carried(), s.ai_hosts[main].units], [100, 0])
 	assert_true(HostMind.regiments_of(s, main).all(func(c: String) -> bool: return s.foes[c].supplies > 0))
 
@@ -89,21 +89,21 @@ func test_it_stays_while_the_depot_holds_too_little_and_the_reserve_with_it() ->
 	__step(__appear(main))
 	__step(__appear(reserve))
 	assert_eq([__mode(), __mode(reserve)], [HostMind.MODE_ASSEMBLE, HostMind.MODE_ASSEMBLE])
-	HostDepots.settle_month(repo, s)
+	EnemyMuster.fill_depots(repo, s)
 	__step(__appear(reserve) + 1)
 	assert_eq(__mode(), HostMind.MODE_ADVANCE)
 
 
 func test_its_realm_brings_a_share_each_month_until_it_is_full() -> void:
 	HostMind.edit_of(s, main).put_depot(0)
-	HostDepots.settle_month(repo, s)
+	EnemyMuster.fill_depots(repo, s)
 	assert_eq(s.ai_hosts[main].units, HostDepots.need_of(repo, s, main, int(repo.bal("host_depot_refill_days"))))
 	for month in 6:
-		HostDepots.settle_month(repo, s)
+		EnemyMuster.fill_depots(repo, s)
 	var full := HostDepots.need_of(repo, s, main, repo.ai_doctrines["main"].depot_days)
 	assert_eq(s.ai_hosts[main].units, full)
 	HostMind.edit_of(s, main).put_depot(full + 50)
-	HostDepots.settle_month(repo, s)
+	EnemyMuster.fill_depots(repo, s)
 	assert_eq(s.ai_hosts[main].units, full + 50, "a host that shrank loses no food by it")
 
 
@@ -122,7 +122,7 @@ func test_a_host_with_nobody_left_needs_nothing_and_does_not_set_out() -> void:
 	for code: String in HostMind.regiments_of(s, main):
 		s.foes.erase(code)
 	assert_eq([HostDepots.need_of(repo, s, main, 30), HostDepots.days_left(repo, s, main)], [0, 0])
-	assert_false(HostDepots.is_ready(repo, s, main))
+	assert_false(EnemyMuster.is_ready(repo, s, main))
 
 
 # --- the guard at the camp -------------------------------------------------------
@@ -185,7 +185,7 @@ func test_a_burnt_depot_gets_nothing_for_its_days_and_the_host_waits_for_it() ->
 	var ready := -1
 	while ready < 0 and s.absolute_day() < burnt + 400:
 		if s.day == Calendar.DAYS_PER_TICK:
-			HostDepots.settle_month(repo, s)
+			EnemyMuster.fill_depots(repo, s)
 			if s.absolute_day() < free:
 				assert_eq(s.ai_hosts[main].units, 0, "nothing comes on day %d" % s.absolute_day())
 		__step(s.absolute_day() + 1)

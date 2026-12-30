@@ -101,7 +101,7 @@ static func kept_of(repo: DataRepository, state: GameState) -> Dictionary[String
 		var home := SupplyLines.home_town(repo, state, code)
 		if home != "":
 			month[home] = month.get(home, 0) + ArmyStores.supply_use(repo, Units.row(repo, code, state), state)
-	for code: String in state.supply_lines:
+	for code: String in state.march.supply_lines:
 		var ln := SupplyLines.line(state, code)
 		var reg := Units.row(repo, code, state)
 		if reg != null:

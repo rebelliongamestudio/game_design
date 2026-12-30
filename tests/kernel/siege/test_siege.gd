@@ -573,7 +573,7 @@ func test_garrison_slain_to_the_last_man_loses_the_town() -> void:
 	if fallen.is_empty():
 		return
 	assert_eq(int(fallen[0]["garrison_out"]), 0, "no one marched out")
-	var text := " ".join(MissiveWriter.battle_report(repo, s, [], SiegeSystem.news(ev)).facts.map(
+	var text := " ".join(MissiveWriter.battle_report(repo, s, [], LettersOfTheDay.told_in(repo, ev, LettersOfTheDay.Teller.BATTLE)).facts.map(
 		func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of_the_tables(repo), f.told())))
 	assert_false(text.contains("marches out"), "no survivor marches out of a garrison slain: " + text)
 	assert_false(text.contains("[missing template"), text)
@@ -883,8 +883,8 @@ func test_a_supply_line_into_a_besieged_town_is_cut() -> void:
 	for k: String in ["crown", "lord", "house"]:
 		TownStores.take(s, town, k, 1000000)   # the town itself has nothing left to give
 	TownStores.sync_metrics(repo, s)
-	s.supply_lines[g] = SupplyLines.new_record(dep, 1000, 1)
-	SupplyLine.edit_of(s, g).state = SupplyLines.FLOWING
+	s.march.set_line(g, SupplyLines.new_record(dep, 1000, 1))
+	s.march.line_to_write(g).state = SupplyLines.FLOWING
 	Regiment.edit_of(s, g).supplies = 0
 	var rec := SiegeOpening.ensure_for(repo, s, main)
 	var route := SupplyLines.road_px(repo, s, g, dep)
@@ -902,7 +902,7 @@ func test_a_supply_line_into_a_besieged_town_is_cut() -> void:
 		var kingdom := Units.realm_of(repo, HostMind.regiments_of(s, main)[0])
 		assert_eq(cut[0].by, kingdom, "by the besiegers' kingdom")
 		assert_eq(cut[0].host, main, "the host that holds the road")
-	assert_eq(String(s.supply_lines[g].state), SupplyLines.CUT)
+	assert_eq(String(s.march.supply_lines[g].state), SupplyLines.CUT)
 	assert_eq(int(s.regiments[g].supplies), 0, "nothing came through")
 	assert_eq(SupplyLines.day_step(repo, s).filter(func(e: RegimentNews) -> bool:
 		return e.kind == "cut").size(), 0, "said once")
@@ -1153,7 +1153,7 @@ func test_siege_news_is_a_battle_letter_in_fixed_words() -> void:
 	for k: String in ["siege_breached", "siege_ladders"]:
 		ev.append(SiegeNews.of(k, main, town, s.absolute_day()))
 	ev.append_array(HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town)))
-	var news := SiegeSystem.news(ev)
+	var news := LettersOfTheDay.told_in(repo, ev, LettersOfTheDay.Teller.BATTLE)
 	assert_eq(_of(news, "siege_day").size(), 0, "a day's wearing down is no news")
 	for k: String in ["siege_begin", "siege_repulsed", "siege_breached", "siege_ladders", "siege_fallen"]:
 		assert_eq(_of(news, k).size(), 1, k + " is")

@@ -168,12 +168,12 @@ func test_a_line_from_a_taken_town_is_cancelled_that_day() -> void:
 	var s := _before_the_fall()
 	var line := SupplyLines.new_record(town, 1000, 1)
 	line.state = SupplyLines.FLOWING
-	s.supply_lines[crown_unit] = line
+	s.march.set_line(crown_unit, line)
 	_fall(s)
 	var said := SupplyLines.day_step(repo, s).filter(
 		func(e: RegimentNews) -> bool: return e.regiment == crown_unit)
 	assert_eq(said.map(func(e: RegimentNews) -> String: return e.kind), ["cancelled"])
-	assert_false(s.supply_lines.has(crown_unit))
+	assert_false(s.march.supply_lines.has(crown_unit))
 
 
 func test_the_months_goods_of_its_manors_go_to_the_holder() -> void:
