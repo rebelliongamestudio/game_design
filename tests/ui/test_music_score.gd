@@ -10,6 +10,7 @@ const Rows := preload("res://tests/view_rows.gd")
 ## The fixture's reign opens in the lean year: each test begins after it.
 func before_each() -> void:
 	super()
+	LookTables.numbers["map3d_default"] = 0.0   # no test here looks at the map
 	__lean_year(false)
 
 
