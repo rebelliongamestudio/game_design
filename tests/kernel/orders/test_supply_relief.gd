@@ -124,7 +124,11 @@ func test_what_a_town_has_promised_others_counts() -> void:
 	var near := __near(s, codes[0])
 	__stock(near[1], codes, 40)
 	__stock(near[2], codes, 40)
-	SupplyLine.edit_of(s, codes[3]).pending = SupplyLine.Point.new(near[1], 1000, 1)
+	var point := SupplyLine.Point.new()
+	point.town = near[1]
+	point.rate = 1000
+	point.order_id = 1
+	SupplyLine.edit_of(s, codes[3]).pending = point
 	var plan := SupplyRelief.plan(repo, s, low)
 	assert_eq(plan.shares[0].regiments, codes.slice(0, 3), "one is on its way to another town already")
 	assert_eq(plan.shares[0].town, near[1])

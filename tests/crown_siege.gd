@@ -32,6 +32,11 @@ func _init(works := "town", data: DataRepository = null) -> void:
 	state.metrics["treasury"] = 1000
 
 
+## The same, but before `code`.
+func before(code: String) -> void:
+	__stand_before(code)
+
+
 ## The same, but before a town that a regiment of its realm stands by.
 func at_a_garrisoned_town() -> void:
 	__stand_before(__enemy_town(func(code: String) -> bool: return not __garrison(code).is_empty()))
@@ -106,6 +111,19 @@ func day() -> void:
 
 func record() -> Siege:
 	return Siege.at_town(state, town)
+
+
+## `count` regiments of the crown's that march, the two that stand before the town first, the others brought
+## near it from the same side.
+func host(count: int) -> Array[String]:
+	var out: Array[String] = [near, far]
+	for code: String in Play.land_regiments(repo, 200):
+		if out.size() >= count:
+			break
+		if not out.has(code) and HouseMen.is_kings(repo, state, code):
+			Play.place(repo, state, code, Play.town_m(repo, town) + Vector2i(26000, 3000 * out.size()), ArmySystem.ORDER_GARRISON)
+			out.append(code)
+	return out
 
 
 ## Days until the siege has opened, ten at most. A record taken before is not the state's own any more: take it

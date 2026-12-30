@@ -120,13 +120,13 @@ func test_the_woken_unit_returns_with_its_losses() -> void:
 	var died := MilitaryRoster.transfer_units(repo, s, "test:deaths",
 		[MenMove.OfUnit.new(code, "fit", "dead", 10)], "test: ten fall on the walls")
 	assert_true(died.is_ok(), str(died.error))
-	assert_eq(TownMilitia.send_back(repo, s), [], "not while its siege runs")
+	assert_eq(TownMilitia.send_back(repo, s, s.sight.sightings), [], "not while its siege runs")
 	s.sieges.erase(f.id)
 	for c: String in f.standing:
 		Sighting.record(s, c, Sighting.unit_entry(s, c, Sighting.SEEN, 100))
-	assert_eq(TownMilitia.send_back(repo, s), [], "nor while the crown sees or remembers them")
-	s.sightings.clear()
-	var events := TownMilitia.send_back(repo, s)
+	assert_eq(TownMilitia.send_back(repo, s, s.sight.sightings), [], "nor while the crown sees or remembers them")
+	s.sight.sightings.clear()
+	var events := TownMilitia.send_back(repo, s, s.sight.sightings)
 	assert_eq(events.size(), (f.standing as Array).size(), "every woken unit goes back")
 	assert_eq(String(events[0]["kind"]), "garrison_returned")
 	for c: String in f.standing:
@@ -136,7 +136,7 @@ func test_the_woken_unit_returns_with_its_losses() -> void:
 	assert_eq(ArmySeats.seat_of(repo, s, f.town), code, "back on its seat")
 	assert_eq(TownMilitia.standing_at(repo, s, f.town, repo.resolve_realm("raider_realm")), f.standing,
 		"standing again, woken by the next siege")
-	assert_eq(TownMilitia.send_back(repo, s), [], "once")
+	assert_eq(TownMilitia.send_back(repo, s, s.sight.sightings), [], "once")
 
 
 func test_a_woken_unit_in_battle_waits() -> void:
@@ -144,10 +144,10 @@ func test_a_woken_unit_in_battle_waits() -> void:
 	var s: GameState = f.s
 	s.battles.append(Battle.from_dict({"id": 999, "att": [f.unit], "def": [f.seat], "town": f.town}))
 	s.sieges.erase(f.id)
-	TownMilitia.send_back(repo, s)
+	TownMilitia.send_back(repo, s, s.sight.sightings)
 	assert_true(s.foes.has(f.seat), "not while it fights")
 	s.battles.clear()
-	TownMilitia.send_back(repo, s)
+	TownMilitia.send_back(repo, s, s.sight.sightings)
 	assert_false(s.foes.has(f.seat), "once the battle is over")
 
 
@@ -157,7 +157,7 @@ func test_a_town_lost_leaves_its_woken_units_foes() -> void:
 	s.occupations[f.town] = Occupation.from_dict({"town": f.town, "occupier": repo.resolve_realm("player_realm"),
 		"from": repo.resolve_realm("raider_realm"), "house": "", "host": "", "by": "test", "day": 1, "cells": {}})
 	s.sieges.erase(f.id)
-	assert_eq(TownMilitia.send_back(repo, s), [], "no town of theirs to go back to")
+	assert_eq(TownMilitia.send_back(repo, s, s.sight.sightings), [], "no town of theirs to go back to")
 	for c: String in f.standing:
 		assert_true(s.foes.has(c), "%s stays an ordinary foe" % c)
 		assert_false(s.foes[c].holds("garrison_of"), "its mark dropped")

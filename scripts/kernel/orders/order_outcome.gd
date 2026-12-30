@@ -5,8 +5,6 @@ extends StateRecord
 ## the month that runs; a receipt that answers a repeated order keeps the saved row
 ## (to_dict, of_row). Only here a row becomes an effect again (effects_of).
 
-const ALWAYS: Array[String] = ["action_code", "ok", "effects", "notes", "target", "params", "drift"]
-const SOMETIMES: Array[String] = ["error"]
 
 var action_code := ""
 var ok := true
@@ -18,6 +16,7 @@ var target := ""
 var params := {}
 ## What the council thinks of it.
 var drift: Array[Change.OfOpinion] = []
+@export_group(UNLESS_AT_REST)
 ## Why nothing was done, a message; Msg.ok() when it was. A refused order is not kept, so no save has it.
 var error := Msg.ok()
 
@@ -40,14 +39,6 @@ static func of_row(row: Dictionary) -> OrderOutcome:
 	var outcome := OrderOutcome.new()
 	outcome.read(row)
 	return outcome
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 ## The effects saved rows tell, each its own kind. A metric that moved by 0 is a note.
@@ -141,13 +132,8 @@ func reasons_under(word: String) -> Array:
 ## A council's choice, answered (EventSystem.apply_choice).
 class OfEvent:
 	extends OrderOutcome
-	const OF_EVENT: Array[String] = ["event_id", "choice_id", "pose"]
 
 	var event_id := ""
 	var choice_id := ""
 	## The presenter's pose after the answer (talk_poses.csv), "" when the row names none.
 	var pose := ""
-
-
-	func _always() -> Array[String]:
-		return ALWAYS + OF_EVENT

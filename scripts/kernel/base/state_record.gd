@@ -209,7 +209,7 @@ func keep(field: String) -> void:
 ## row's erase). A writer, so it touches first.
 func unset(field: String) -> void:
 	touch()
-	set(field, __apart(__plan().blank.get(field)))
+	set(field, _apart(_plan().blank.get(field)))
 	_let_go(field)
 
 
@@ -237,7 +237,7 @@ static func revision_of_list(records: Array) -> int:
 # --- Saving ----------------------------------------------------------------------
 
 func to_dict() -> Dictionary:
-	var plan := __plan()
+	var plan := _plan()
 	var d := {}
 	for field in plan.always:
 		var value: Variant = get(field)
@@ -250,13 +250,13 @@ func to_dict() -> Dictionary:
 		if part != null:
 			d.merge(part.to_dict())
 	for key: Variant in extra:
-		d[key] = __apart(extra[key])
+		d[key] = _apart(extra[key])
 	return d
 
 
 ## Take the fields of a saved record. For a fresh record; a missing key leaves its field at rest.
 func read(d: Dictionary) -> void:
-	var plan := __plan()
+	var plan := _plan()
 	var known := 0
 	for i in plan.always.size():
 		var field := plan.always[i]
@@ -288,7 +288,7 @@ func read(d: Dictionary) -> void:
 		return
 	for key: Variant in d:
 		if not (key in plan.always or key in plan.sometimes or __flat_has(plan, key)):
-			extra[key] = __apart(d[key])
+			extra[key] = _apart(d[key])
 
 
 ## Makes `fields` of this record stand as they do in `from`, a record that has them too: saved where it
@@ -297,8 +297,8 @@ func take(from: StateRecord, fields: Array[String]) -> void:
 	touch()
 	for field in fields:
 		var value: Variant = from.get(field)
-		set(field, __clone_of(value) if holds_records(value) else __apart(value))
-		if from.__held.has(field) and field in __plan().sometimes and __at_rest(field):
+		set(field, __clone_of(value) if holds_records(value) else _apart(value))
+		if from.__held.has(field) and field in _plan().sometimes and __at_rest(field):
 			_hold(field)
 		else:
 			_let_go(field)
@@ -383,7 +383,7 @@ static func __clone_of(value: Variant) -> Variant:
 
 ## A hash of every saved field, read in place (GameState.fingerprints).
 func fingerprint() -> int:
-	var plan := __plan()
+	var plan := _plan()
 	var values: Array = []
 	values.resize(2 + plan.scalars.size() + plan.plain.size() + plan.nested.size())
 	values[0] = extra
@@ -460,7 +460,7 @@ static func holds_records(value: Variant) -> bool:
 
 # --- Fields, one at a time -------------------------------------------------------
 
-func __plan() -> Plan:
+func _plan() -> Plan:
 	if __plan_kept == null:
 		__plan_kept = __plan_of_class()
 	return __plan_kept
@@ -556,7 +556,7 @@ func misnamed() -> Array[String]:
 ## The keys this record writes into a row: its own fields, and those of its flat parts, theirs
 ## included.
 func row_keys() -> Array[String]:
-	var plan := __plan()
+	var plan := _plan()
 	var out: Array[String] = plan.always + plan.sometimes
 	for field in plan.flat:
 		out.append_array(plan.flat_keys[field])
@@ -566,7 +566,7 @@ func row_keys() -> Array[String]:
 ## The row keys this class claims twice, by its own fields and its flat parts: none, for a
 ## class whose save can be read back.
 func clashes() -> Array[String]:
-	return __clashes(__plan())
+	return __clashes(_plan())
 
 
 static func __clashes(plan: Plan) -> Array[String]:
@@ -590,20 +590,26 @@ static func __flat_has(plan: Plan, key: Variant) -> bool:
 
 
 func __at_rest(field: String) -> bool:
-	var rest: Variant = __plan().blank.get(field)
+	var rest: Variant = _plan().blank.get(field)
 	var now: Variant = get(field)
 	return typeof(now) == typeof(rest) and now == rest
 
 
 ## Put a copy of every field into `other`, a record of the same class.
 func __give(other: StateRecord) -> void:
-	var plan := __plan()
+	var plan := _plan()
 	for field in plan.scalars:
 		other.set(field, get(field))
 	for field in plan.plain:
-		other.set(field, __apart(get(field)))
+		other.set(field, _apart(get(field)))
 	for field in plan.nested:
 		other.set(field, __clone_of(get(field)))
+	_give_marks(other)
+
+
+## Put what a record saves besides the values of its fields into `other`: the keys it does not know, and which
+## fields at rest it holds.
+func _give_marks(other: StateRecord) -> void:
 	if not (extra.is_empty() and other.extra.is_empty()):
 		other.extra = extra.duplicate(true)
 	if not (__held.is_empty() and other.__held.is_empty()):
@@ -614,7 +620,7 @@ func __give(other: StateRecord) -> void:
 ## true or false; an old save's 0 and 1, or "0" and "1", read as the flag too.
 func __take(field: String, saved: Variant) -> void:
 	var now: Variant = get(field)
-	if field in __plan().parts:
+	if field in _plan().parts:
 		if saved == null or (now == null and saved is Dictionary and (saved as Dictionary).is_empty()):
 			return   # a part saved empty is none
 		if now is Dictionary:
@@ -640,7 +646,7 @@ func __take(field: String, saved: Variant) -> void:
 		TYPE_STRING when not saved is Dictionary:   # a text, or a message in its place
 			set(field, String(saved))
 		_:
-			set(field, __apart(saved))
+			set(field, _apart(saved))
 
 
 static func __loaded(record: StateRecord, d: Dictionary) -> StateRecord:
@@ -650,12 +656,12 @@ static func __loaded(record: StateRecord, d: Dictionary) -> StateRecord:
 
 static func __saved(value: Variant) -> Variant:
 	if not holds_records(value):
-		return __apart(value)
+		return _apart(value)
 	if value is Dictionary:
 		return save_table(value)
 	return save_list(value) if value is Array else (value as StateRecord).to_dict()
 
 
 ## A plain value that shares nothing with `value`.
-static func __apart(value: Variant) -> Variant:
+static func _apart(value: Variant) -> Variant:
 	return value.duplicate(true) if value is Dictionary or value is Array else value

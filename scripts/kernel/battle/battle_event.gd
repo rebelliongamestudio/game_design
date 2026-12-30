@@ -6,18 +6,16 @@ extends StateRecord
 
 const KIND := "battle_event"
 
-const ALWAYS: Array[String] = ["token", "battle_id", "day", "event_id", "selected", "received_day"]
-const SOMETIMES: Array[String] = ["kind", "of_round", "draw", "unit", "side", "food_source",
-	"phase", "known_context", "commander_id", "choices", "reason", "receipt"]
 
 var token := ""
-var kind := ""              ## KIND, as a waiting decision names it
 var battle_id := -1
 var day := -1
-var of_round := -1          ## the rounds fought when it was drawn, saved as "round"; -1 in an older save
 var event_id := ""
 var selected := ""          ## the choice, "" while it waits
 var received_day := -1      ## the day the king learnt of it, -1 before
+@export_group(UNLESS_AT_REST)
+var kind := ""              ## KIND, as a waiting decision names it
+var of_round := -1          ## the rounds fought when it was drawn, saved as "round"; -1 in an older save
 var draw := -1              ## the draw that picked it
 var unit := ""              ## whom it is about, on `side`
 var side := ""
@@ -33,33 +31,23 @@ var receipt: Receipt = null ## what the choice did
 ## What was known when it came: the unit's morale and the crown's sight of the enemy.
 class Known:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["morale", "observations"]
 	var morale := 0
 	var observations: Dictionary[String, Sighting] = {}
-
-	func _always() -> Array[String]:
-		return ALWAYS
 
 
 ## What a choice did.
 class Receipt:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["choice", "reason", "effects", "day"]
 	var choice := ""
 	var reason: Variant = ""
 	var effects: Array[Deed] = []
 	var day := -1
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 ## One thing a choice did: a number moved, a unit held in reserve or committed, a march put off.
 class Deed:
 	extends Effect
-	const ALWAYS: Array[String] = ["reason"]
-	const SOMETIMES: Array[String] = ["unit", "metric", "delta", "cancelled", "reserve",
-		"cache_delta", "destroyed", "march_after"]
+	@export_group(UNLESS_AT_REST)
 	var unit := ""              ## "" for the crown's own
 	var metric := ""            ## what moved: treasury, morale or supplies
 	var delta: Variant = null
@@ -72,20 +60,6 @@ class Deed:
 	func _init(of_unit := "", why: Variant = "") -> void:
 		unit = of_unit
 		reason = why
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 func _new_part(field: String) -> StateRecord:

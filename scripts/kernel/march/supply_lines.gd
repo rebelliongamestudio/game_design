@@ -418,7 +418,12 @@ static func __first_within(route: PackedVector2Array, places: Array, reach: floa
 
 
 static func new_record(town: String, rate: int, order_id: int) -> SupplyLine:
-	return SupplyLine.new(town, rate, ORDERED, order_id)
+	var out := SupplyLine.new()
+	out.town = town
+	out.rate = rate
+	out.state = ORDERED
+	out.order_id = order_id
+	return out
 
 
 const MONTH_KEYS := ["m_drawn", "m_arrived", "m_claimed", "m_skim", "m_fee", "m_buy"]
@@ -464,7 +469,11 @@ static func order_set(state: GameState, code: String, town: String, rate: int, o
 	if line(state, code) == null:
 		state.supply_lines[code] = new_record(town, rate, order_id)
 	else:
-		SupplyLine.edit_of(state, code).pending = SupplyLine.Point.new(town, rate, order_id)
+		var point := SupplyLine.Point.new()
+		point.town = town
+		point.rate = rate
+		point.order_id = order_id
+		SupplyLine.edit_of(state, code).pending = point
 
 
 ## A supply order delivered (CourierArrivals.deliver: `order`, one of the

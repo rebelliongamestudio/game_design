@@ -90,7 +90,7 @@ func test_the_road_ends_where_the_host_was_last_seen_and_is_forgotten_in_the_end
 	__watch()
 	EnemyFood.note_day(repo, s)
 	var seen_at := EnemyFood.roads(repo, s)[0].open[-1][-1]
-	s.enemy_food_news[0].touch()
+	s.sight.enemy_food_news[0].touch()
 	__stand_at(HostMind.home_m(repo, s, main))
 	__watch(false)
 	s.day += 3
@@ -184,7 +184,7 @@ func test_a_host_known_to_starve_is_told_to_go_home_for_hunger() -> void:
 	EnemyFood.note_day(repo, s)
 	var left := HostNews.of_rows([{"type": "host_mode", "host": main, "mode": HostMind.MODE_RETREAT, "why": EnemyAi.STARVED, "day": s.absolute_day()}])
 	assert_string_contains(JSON.stringify(MissiveWriter.host_news(repo, s, left).facts[0].to_dict()), "host_news_starved")
-	s.enemy_food_news.clear()
+	s.sight.enemy_food_news.clear()
 	assert_string_contains(JSON.stringify(MissiveWriter.host_news(repo, s, left).facts[0].to_dict()), "host_news_retreat")
 
 
@@ -231,5 +231,5 @@ func test_the_save_keeps_the_news() -> void:
 	__watch()
 	EnemyFood.note_day(repo, s)
 	var back := GameState.from_dict(s.to_dict())
-	assert_eq(back.enemy_food_news[0].to_dict(), s.enemy_food_news[0].to_dict())
+	assert_eq(back.sight.enemy_food_news[0].to_dict(), s.sight.enemy_food_news[0].to_dict())
 	assert_eq(back.to_dict(), s.to_dict())

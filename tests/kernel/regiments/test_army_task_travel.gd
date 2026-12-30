@@ -186,7 +186,7 @@ func test_newest_received_task_owns_unit_even_after_its_recall() -> void:
 func test_hidden_positions_do_not_change_travel_choice() -> void:
 	_receive()
 	var hidden := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
-	hidden.sightings.clear()
+	hidden.sight.sightings.clear()
 	hidden.foes["unseen"] = Regiment.from_dict({"x_m": center.x, "y_m": center.y})
 	ArmyTasks.step_day(repo, s)
 	ArmyTasks.step_day(repo, hidden)

@@ -34,13 +34,13 @@ const WOODS := ["lean_m", "branch_m", "storm_lean_m", "storm_branch_m", "rain_st
 @export_group("Woods")
 ## How far a 30 m tree's top leans down the wind in a gust, in any weather but rain and
 ## storm (world metres; a smaller tree by its height).
-@export var tree_lean_m := 3.2
+@export var tree_lean_m := 1.9
 ## How far a limb moves inside its crown's picture (world metres).
-@export var tree_branch_m := 0.7
+@export var tree_branch_m := 0.42
 ## The same two in a blizzard (the falling weather's gust 1).
-@export var tree_storm_lean_m := 6.0
-@export var tree_storm_branch_m := 1.3
-## How far toward the blizzard's strengths full rain blows (0.5: 4.6 m and 1.0 m).
+@export var tree_storm_lean_m := 3.6
+@export var tree_storm_branch_m := 0.78
+## How far toward the blizzard's strengths full rain blows (0.5: 2.75 m and 0.6 m).
 @export var tree_rain_storm := 0.5
 ## How many times a second a tree sways on its own beat (each tree 0.85..1.15 of it);
 ## the weather never changes it.

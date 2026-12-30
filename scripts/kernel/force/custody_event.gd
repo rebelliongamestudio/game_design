@@ -3,23 +3,14 @@ extends StateRecord
 ## That captives were taken, passed on or sent home: a row of `state.prisoner_events`, under its
 ## event's id, so that none of it is done twice. PrisonerSystem files it and never writes it again.
 
-const ALWAYS: Array[String] = ["request_digest", "batch_ids"]
-const SOMETIMES: Array[String] = ["handover"]
 
 ## What was asked for (PersonnelReceipt.digest_of).
 var request_digest := ""
 ## The batches it made, or those a beaten holder lost.
 var batch_ids: Array[String] = []
+@export_group(UNLESS_AT_REST)
 ## Of a holder that lost its captives; null for a capture and for captives sent home.
 var handover: Handover = null
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 func _new_part(_field: String) -> StateRecord:
@@ -30,17 +21,12 @@ func _new_part(_field: String) -> StateRecord:
 class Handover:
 	extends StateRecord
 
-	const ALWAYS: Array[String] = ["holder", "controllers", "released", "transferred"]
 
 	var holder := ""
 	## Who controlled the field, in code order: the first took over those who did not go free.
 	var controllers: Array[String] = []
 	var released := 0
 	var transferred := 0
-
-
-	func _always() -> Array[String]:
-		return ALWAYS
 
 
 ## Files the event `id`; `lost` for a holder that lost its captives.

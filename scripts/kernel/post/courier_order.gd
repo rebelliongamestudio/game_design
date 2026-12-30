@@ -5,7 +5,6 @@ extends StateRecord
 ## (ARMY_GARRISON, ARMY_SEAT, ARMY_CAMP, ARMY_CAMP_STRIKE, SPY_SEND, PROVINCE_WASTE); every other kind has a class of its own. A saved order
 ## becomes its own kind again in of_row.
 
-const ALWAYS: Array[String] = ["action_code"]
 ## The order to lay waste the province its courier rides to (Courier.wastes, ScorchedLand).
 const WASTE := "PROVINCE_WASTE"
 
@@ -14,10 +13,6 @@ var action_code := ""
 
 func _init(p_action_code := "") -> void:
 	action_code = p_action_code
-
-
-func _always() -> Array[String]:
-	return ALWAYS
 
 
 ## Whether it needs a courier of its own: no other order rides with it.
@@ -73,10 +68,9 @@ static func of_rows(rows: Array) -> Array[CourierOrder]:
 ## ARMY_MARCH: where to, through which waypoints, after which foe, or to burn the camp of which host.
 class March:
 	extends CourierOrder
-	const TO: Array[String] = ["action_code", "dest_x_m", "dest_y_m"]
-	const SOMETIMES: Array[String] = ["waypoints_m", "foe", "burn"]
 	var dest_x_m := 0
 	var dest_y_m := 0
+	@export_group(UNLESS_AT_REST)
 	var waypoints_m: Array = []   ## [x_m, y_m] each
 	var foe := ""
 	var burn := ""
@@ -88,12 +82,6 @@ class March:
 		foe = p_foe
 		burn = p_burn
 		waypoints_m = StateRecord.to_pairs(through)
-
-	func _always() -> Array[String]:
-		return TO
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 	func dest() -> Vector2i:
 		return Vector2i(dest_x_m, dest_y_m)
@@ -112,9 +100,8 @@ class March:
 ## to end.
 class Stance:
 	extends CourierOrder
-	const HOW: Array[String] = ["action_code", "stance"]
-	const SOMETIMES: Array[String] = ["facing", "on_arrival", "march_order_id"]
 	var stance := ""
+	@export_group(UNLESS_AT_REST)
 	var facing := -1   ## degrees; -1: its own
 	var on_arrival := false
 	## The march it waits for the end of; -1: the one this courier carries.
@@ -126,20 +113,13 @@ class Stance:
 		facing = p_facing
 		on_arrival = p_on_arrival
 
-	func _always() -> Array[String]:
-		return HOW
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
 
 ## SUPPLY_POINT_SET and SUPPLY_POINT_CLEAR: the town a regiment draws on, or no longer does. `to_town`
 ## is that town when the order rides there; "" when it rides to the column.
 class Supply:
 	extends CourierOrder
-	const FROM: Array[String] = ["action_code", "town"]
-	const SOMETIMES: Array[String] = ["rate", "to_town"]
 	var town := ""
+	@export_group(UNLESS_AT_REST)
 	var rate := 0   ## per mille of what it eats; 0 for an order to stop
 	var to_town := ""
 
@@ -147,12 +127,6 @@ class Supply:
 		super(p_action_code)
 		town = p_town
 		rate = p_rate
-
-	func _always() -> Array[String]:
-		return FROM
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 	func rides_alone() -> bool:
 		return to_town != ""
@@ -169,15 +143,11 @@ class Supply:
 ## SUPPLY_CARRY_SET: how many days of stores it carries.
 class Carry:
 	extends CourierOrder
-	const LOAD: Array[String] = ["action_code", "days"]
 	var days := 0
 
 	func _init(p_days := 0) -> void:
 		super("SUPPLY_CARRY_SET")
 		days = p_days
-
-	func _always() -> Array[String]:
-		return LOAD
 
 
 ## Word that a warrant kept elsewhere in the state has reached the unit it is for; it lapses when
@@ -189,35 +159,26 @@ class Warrant:
 ## BATTLE_ORDER: one of GameState.battle_orders.
 class BattleWarrant:
 	extends Warrant
-	const WHICH: Array[String] = ["action_code", "battle_order_id"]
 	var battle_order_id := ""
 
 	func _init(id := "") -> void:
 		super("BATTLE_ORDER")
 		battle_order_id = id
 
-	func _always() -> Array[String]:
-		return WHICH
-
 
 ## BATTLE_TASK: one of a unit's tasks (GameState.unit_tasks).
 class UnitWarrant:
 	extends Warrant
-	const WHICH: Array[String] = ["action_code", "unit_task_id"]
 	var unit_task_id := ""
 
 	func _init(id := "") -> void:
 		super("BATTLE_TASK")
 		unit_task_id = id
 
-	func _always() -> Array[String]:
-		return WHICH
-
 
 ## SIEGE_PLAN: how the men before `town` are divided, tactic -> men (SiegeOrders).
 class SiegePlan:
 	extends CourierOrder
-	const WHICH: Array[String] = ["action_code", "town", "alloc"]
 	var town := ""
 	var alloc: Dictionary = {}
 
@@ -226,28 +187,20 @@ class SiegePlan:
 		town = p_town
 		alloc = p_alloc
 
-	func _always() -> Array[String]:
-		return WHICH
-
 
 ## SIEGE_ASSAULT: the town `town` is to be stormed (SiegeOrders).
 class Assault:
 	extends CourierOrder
-	const WHICH: Array[String] = ["action_code", "town"]
 	var town := ""
 
 	func _init(p_town := "") -> void:
 		super("SIEGE_ASSAULT")
 		town = p_town
 
-	func _always() -> Array[String]:
-		return WHICH
-
 
 ## SIEGE_TERMS: what the town `town` is offered to open its gates (SiegeTerms).
 class Terms:
 	extends CourierOrder
-	const WHICH: Array[String] = ["action_code", "town", "offer"]
 	var town := ""
 	var offer := SiegeOffer.new()
 
@@ -256,14 +209,10 @@ class Terms:
 		town = p_town
 		offer = p_offer
 
-	func _always() -> Array[String]:
-		return WHICH
-
 
 ## ARMY_TASK: one revision of an area task (GameState.army_tasks).
 class AreaWarrant:
 	extends Warrant
-	const WHICH: Array[String] = ["action_code", "army_task_id", "task_revision"]
 	var army_task_id := ""
 	var task_revision := 0
 
@@ -271,9 +220,6 @@ class AreaWarrant:
 		super("ARMY_TASK")
 		army_task_id = id
 		task_revision = p_revision
-
-	func _always() -> Array[String]:
-		return WHICH
 
 	## An older save calls the task's revision `revision`.
 	func read(row: Dictionary) -> void:
@@ -288,7 +234,6 @@ class AreaWarrant:
 class Decree:
 	extends CourierOrder
 	const ACTION := "LAW_SET"
-	const WHAT: Array[String] = ["action_code", "law", "value", "decree_id", "scope_key"]
 	var law := ""
 	var value := ""
 	var decree_id := 0
@@ -301,9 +246,6 @@ class Decree:
 		decree_id = p_decree_id
 		scope_key = p_scope_key
 
-	func _always() -> Array[String]:
-		return WHAT
-
 	func rides_alone() -> bool:
 		return true
 
@@ -312,15 +254,11 @@ class Decree:
 class Summons:
 	extends CourierOrder
 	const ACTION := "HOUSE_SUMMON"
-	const WHOM: Array[String] = ["action_code", "house"]
 	var house := ""
 
 	func _init(p_house := "") -> void:
 		super(ACTION)
 		house = p_house
-
-	func _always() -> Array[String]:
-		return WHOM
 
 	func rides_alone() -> bool:
 		return true
@@ -335,10 +273,9 @@ class Summons:
 ## where it is fought: those of an older save ride on, and none sets out now (BattleLetters).
 class Report:
 	extends CourierOrder
-	const OF: Array[String] = ["action_code", "battle_id", "report"]
-	const SOMETIMES: Array[String] = ["place", "letter"]
 	var battle_id := 0
 	var report := KingReport.new()   ## as BattleLetters wrote it
+	@export_group(UNLESS_AT_REST)
 	var place: Variant = ""   ## where the battle is, in words; "" in a report that set out before it was named
 	var letter: Missive = null
 
@@ -348,12 +285,6 @@ class Report:
 		if p_report != null:
 			report = p_report
 		place = p_place
-
-	func _always() -> Array[String]:
-		return OF
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 	func _new_part(field: String) -> StateRecord:
 		return Missive.new() if field == "letter" else super(field)
@@ -366,10 +297,9 @@ class Letter:
 	const ACTION := "PRISONER_LETTER"
 	## The phases that ride to the king.
 	const HOMEWARD: Array[String] = ["response", "offer_failure", "receipt"]
-	const ABOUT: Array[String] = ["action_code", "proposal_id", "phase"]
-	const SOMETIMES: Array[String] = ["realm"]
 	var proposal_id := ""
 	var phase := ""
+	@export_group(UNLESS_AT_REST)
 	var realm := ""
 
 	func _init(p_proposal_id := "", p_phase := "", p_realm := "") -> void:
@@ -377,12 +307,6 @@ class Letter:
 		proposal_id = p_proposal_id
 		phase = p_phase
 		realm = p_realm
-
-	func _always() -> Array[String]:
-		return ABOUT
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 	func rides_alone() -> bool:
 		return true

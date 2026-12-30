@@ -101,7 +101,7 @@ func test_what_it_costs_to_take_one_off_the_court() -> void:
 
 func test_the_inquiry_that_stands() -> void:
 	state = SuiteData.campaign(data, 42)
-	Inquiries.begin(data, state, ANSEL)
+	CrownOrders.of(data, state, ActionRequest.make(Inquiries.ORDER, {}, ANSEL)).carry_out()
 	assert_eq(people.inquiry_told(), Inquiries.begun(state))
 	assert_eq(String(people.inquiry_told()["params"]["character"]), ANSEL)
 
@@ -132,7 +132,7 @@ func test_where_the_king_is_and_whom_he_has_looked_into() -> void:
 	state = SuiteData.campaign(data, 42)
 	assert_eq(people.king_is_at(), state.current_location)
 	assert_false(people.is_inquired_into(ANSEL))
-	Inquiries.begin(data, state, ANSEL)
+	CrownOrders.of(data, state, ActionRequest.make(Inquiries.ORDER, {}, ANSEL)).carry_out()
 	assert_true(people.is_inquired_into(ANSEL))
 	assert_false(people.is_inquired_into("you"))
 

@@ -10,6 +10,7 @@ const Rows := preload("res://tests/view_rows.gd")
 ## The fixture's reign opens in the lean year: each test begins after it.
 func before_each() -> void:
 	super()
+	LookTables.numbers["map3d_default"] = 0.0   # no test here looks at the map
 	__lean_year(false)
 
 
@@ -89,6 +90,10 @@ func test_the_tables_name_what_is_there() -> void:
 			MusicCue.ON_ANSWERED: events, MusicCue.ON_EVENT: events}.get(cue.when, [])
 		for one in cue.of_which:
 			assert_has(known, one, cue.code)
+		for lower in cue.gives_way_to:
+			assert_true(cue.plays_out, cue.code + " plays out, or it would linger")
+			assert_true(LookTables.all().music_cues.any(func(other: MusicCue) -> bool:
+				return other.code == lower and other.rank > cue.rank), "%s gives way to %s" % [cue.code, lower])
 
 
 ## It stands above the screens: the title's music gives way to the reign's, and a new screen of the
@@ -219,7 +224,7 @@ func test_the_battle_is_heard_from_the_first_blows() -> void:
 	assert_eq(__step(root), "standoff")
 	session.fixture(func(s: GameState) -> void: s.day_resolution = null)
 	assert_eq(__step(root), "standoff", "no blow has fallen")
-	session.fixture(func(s: GameState) -> void: Battle.edit_all(s)[0].rounds = 1)
+	__fight()
 	assert_eq(__step(root), "battle", "at once, though the stand-off lingers")
 	var pieces := __cue_named("battle").pieces
 	assert_eq(root.score().player().stream.resource_path, pieces[0].file)
@@ -352,6 +357,41 @@ func test_the_lost_crown_is_silent_after_the_deposition() -> void:
 	root.score().player().finished.emit()
 	__step(root, __cue_named("brothers_part").pieces[0].gap_s + 0.1)
 	assert_eq([__step(root), root.score().player()], ["crown_lost", null])
+
+
+## A battle of the crown's is heard from its first blows although the revolt's music has not ended,
+## but not over the scene that opens the revolt, nor over the lost crown's card. The peace is heard out.
+func test_a_battle_cuts_the_revolts_music_short() -> void:
+	var root := await _to_parley(1)
+	root.score().set_process(false)
+	session.fixture(func(s: GameState) -> void: s.day_resolution = null)
+	__tell(root, "c0_34")
+	assert_eq(__step(root), "brothers_part")
+	root._switch_to(GameShell.State.COURT)
+	assert_eq(__step(root, 60.0), "brothers_part", "no blow has fallen")
+	__fight()
+	assert_eq(__step(root), "battle")
+	assert_eq(root.score().player().stream.resource_path, __cue_named("battle").pieces[0].file)
+	__tell(root, "c0_35")
+	assert_eq(__step(root), "brothers_part", "words are heard over the battle")
+	root._switch_to(GameShell.State.COURT)
+	root.cards.show_due()
+	for card: TitleCard in session.kernel.data.chapter_cards:
+		if card.card_id == "lost":
+			root.cards.card().open(session.kernel.names, card)
+	assert_eq(__step(root, 5.0), "brothers_part", "the deposition's goes on under the card")
+	root.cards.card().close()
+	root.score().player().finished.emit()
+	__tell(root, "c0_36")
+	__step(root, __cue_named("brothers_part").pieces[0].gap_s + 0.1)
+	assert_eq(__step(root), "one_candle")
+	root._switch_to(GameShell.State.COURT)
+	assert_eq(__step(root, 5.0), "one_candle", "the peace is heard to its end")
+
+
+## The first blows of the battle that waits have fallen.
+func __fight() -> void:
+	session.fixture(func(s: GameState) -> void: Battle.edit_all(s)[0].rounds = 1)
 
 
 func test_the_switch_stops_it_where_it_is() -> void:

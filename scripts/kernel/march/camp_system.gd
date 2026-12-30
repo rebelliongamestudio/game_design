@@ -114,10 +114,10 @@ static func strike(state: GameState, code: String, today_is_over: bool) -> void:
 
 ## A march was ordered: the regiment sets out at once and leaves its camp standing (AbandonedCamps), or, of
 ## one that is not finished, nothing. A camp it was told to take down it takes down first.
-static func request_departure(state: GameState, code: String) -> void:
+static func request_departure(repo: DataRepository, state: GameState, code: String) -> void:
 	var entry := Regiment.edit_of(state, code)
 	if entry != null and entry.camp_state != null and entry.camp_state.phase in [BUILDING, CAMPED]:
-		__leave(state, entry.camp_state)
+		__leave(repo, state, code, entry.camp_state)
 
 
 ## `camp` as a march would find it; null for none.
@@ -130,11 +130,28 @@ static func forecast_departure(camp: Regiment.Camp) -> Regiment.Camp:
 	return forecast
 
 
-## The regiment is gone from `camp`: a finished one stays behind.
-static func __leave(state: GameState, camp: Regiment.Camp) -> void:
-	if camp.phase == CAMPED and camp.site != null:
+## The regiment is gone from `camp`: a finished one stays behind, unless it was a siege's.
+static func __leave(repo: DataRepository, state: GameState, code: String, camp: Regiment.Camp) -> void:
+	if camp.phase == CAMPED and camp.site != null and not __is_of_siege(repo, state, code, camp):
 		AbandonedCamps.leave(state, camp.site.at())
 	__clear(camp)
+
+
+## `codes` besiege no longer: the camps they have before the town are gone at once, finished or not, and leave
+## nothing. Asked while the siege's record still names them.
+static func siege_over(repo: DataRepository, state: GameState, codes: Array[String]) -> void:
+	for code in codes:
+		var seen := Regiment.of(state, code)
+		if seen != null and seen.camp_state != null and seen.camp_state.phase != NONE and __is_of_siege(repo, state, code, seen.camp_state):
+			is_down(Regiment.edit_of(state, code))
+
+
+## Whether `camp` of `code` stands before the town it besieges. One it still has elsewhere, told to join a siege,
+## is a camp like any other.
+static func __is_of_siege(repo: DataRepository, state: GameState, code: String, camp: Regiment.Camp) -> bool:
+	var town := SiegeGround.investing(state, code)
+	return town != "" and camp.site != null and MapCoords.within_m(camp.site.at(),
+		MapManors.target_point_m(repo, HostMind.KIND_TOWN, town), SiegeGround.reach_m(repo, town))
 
 
 static func __strike(camp: Regiment.Camp, day: int, today_is_over: bool) -> void:
@@ -256,7 +273,7 @@ static func can_march_entry(entry: Regiment, day: int) -> bool:
 
 ## A column that nobody has to tell (a host's commander is in it) leaves its camp and is aimed at `to`.
 static func aim_with_camp_gate(repo: DataRepository, state: GameState, code: String, to: Vector2i) -> void:
-	request_departure(state, code)
+	request_departure(repo, state, code)
 	ArmyRoute.aim_entry(repo, Regiment.edit_of(state, code), to, ArmyRoute.is_naval(repo, state, code))
 
 
@@ -275,7 +292,8 @@ static func stir(state: GameState, code: String, today_is_over: bool) -> void:
 
 ## The day's end: a regiment that rested has a day more behind it, and goes into camp when it has rested
 ## long enough on ground that takes one; one in camp has lived a day more in it; one that halted by an
-## abandoned camp lives in that. A camp whose regiment is gone from it, or has nobody left, stands abandoned.
+## abandoned camp lives in that. A camp whose regiment is gone from it, or has nobody left, stands abandoned,
+## unless it was a siege's.
 static func finish_day(repo: DataRepository, state: GameState, day: int) -> void:
 	var feuds := RealmFeuds.new(repo)
 	for table: Dictionary in [state.regiments, state.foes]:
@@ -291,7 +309,7 @@ static func finish_day(repo: DataRepository, state: GameState, day: int) -> void
 				__rest(repo, state, code, camp, feuds)
 			elif camp.build_progress > 0 or camp.phase == CAMPED:
 				if not camp.stands_at(entry.at()) or is_quartered(repo, state, code) or __is_lost(repo, state, code):
-					__leave(state, camp)
+					__leave(repo, state, code, camp)
 				elif camp.phase == CAMPED and Battle.of(state, code) == null:
 					camp.idle_days += 1
 	__move_in(repo, state, day)

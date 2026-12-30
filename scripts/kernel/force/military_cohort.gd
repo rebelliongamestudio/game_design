@@ -13,9 +13,6 @@ extends StateRecord
 ## The five counts partition `initial`: fit + wounded + captured_current + dead
 ## + released == initial (MilitaryRoster.cohort_error).
 
-const ALWAYS: Array[String] = ["id", "unit_code", "source_province", "source_population_field",
-	"identity", "family_name", "stage", "initial", "fit", "wounded", "captured_current", "dead", "released"]
-const SOMETIMES: Array[String] = ["person_id", "civilian_promises"]
 const COUNTS: Array[String] = ["fit", "wounded", "captured_current", "dead", "released"]
 
 var id: String = ""
@@ -31,6 +28,7 @@ var wounded: int = 0
 var captured_current: int = 0
 var dead: int = 0
 var released: int = 0
+@export_group(UNLESS_AT_REST)
 ## The named person (an officer), "" for an anonymous cohort.
 var person_id: String = ""
 ## Released civilians' promises: {count, until_day, reason, …}.
@@ -52,14 +50,6 @@ static func of(p_id: String, code: String, province: String, field: String, p_id
 	c.family_name = family
 	c.person_id = person
 	return c
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 ## Whether this cohort holds a named person (or was saved as one, with no name).

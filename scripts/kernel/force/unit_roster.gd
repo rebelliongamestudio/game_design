@@ -8,11 +8,10 @@ extends StateRecord
 ##
 ## A roster is edited in place, so what keys a cache on the table adds StateRecord.revision_of.
 
-const ALWAYS: Array[String] = ["commander_id", "cohort_ids"]
-const SOMETIMES: Array[String] = ["commander_cohort_id", "living_cap_men", "appointments", "vacancy_reason"]
 
 var commander_id := ""
 var cohort_ids: Array = []
+@export_group(UNLESS_AT_REST)
 ## The cohort holding the commander's own place; "" with no commander.
 var commander_cohort_id := ""
 ## The cap the unit was enlisted under (MilitaryRoster.mobilize).
@@ -21,14 +20,6 @@ var living_cap_men := 0
 var appointments: Array = []
 ## Why a split-off unit has no commander yet.
 var vacancy_reason: Variant = ""
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 ## The commander of unit `code`, "" for none or no roster.

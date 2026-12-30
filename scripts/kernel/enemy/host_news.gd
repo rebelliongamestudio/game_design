@@ -8,15 +8,10 @@ const ADVANCE := "host_advance"
 const TURN := "host_mode"
 const FOOD := "host_food"
 
-const ALWAYS: Array[String] = ["kind", "host", "day"]
 
 var kind := ""
 var host := ""
 var day := 0
-
-
-func _always() -> Array[String]:
-	return ALWAYS
 
 
 func to_dict() -> Dictionary:
@@ -79,29 +74,15 @@ static func copy_of(news: Array[HostNews]) -> Array[HostNews]:
 ## It turned to something else (HostMind.set_mode).
 class Turn:
 	extends HostNews
-	const __ALWAYS: Array[String] = ["kind", "host", "day", "mode", "why"]
-	const __SOMETIMES: Array[String] = ["left"]
 	var mode := ""
 	var why := ""
+	@export_group(UNLESS_AT_REST)
 	var left := ""   ## the town it goes on from, a garrison in it; "" for none
-
-	func _always() -> Array[String]:
-		return __ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return __SOMETIMES
 
 
 ## News of its food (EnemyFood).
 class Food:
 	extends HostNews
-	const __ALWAYS: Array[String] = ["kind", "host", "day", "news"]
-	const __SOMETIMES: Array[String] = ["by"]
 	var news := ""   ## how it stands, or its road: cut, open
+	@export_group(UNLESS_AT_REST)
 	var by := ""     ## the regiment that cut the road
-
-	func _always() -> Array[String]:
-		return __ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return __SOMETIMES

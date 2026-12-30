@@ -249,7 +249,7 @@ func __tour() -> void:
 	tab.call("LAWS")
 	await __learning(tab)
 	await __open("BOOKS", tab.bind("BOOKS"))
-	for entry in repo.book_entries:
+	for entry in LookTables.all().book_entries:
 		await __open("BOOK", __root.books_screen().show_entry.bind(entry.code))
 	tab.call("BOOKS")
 	await __open("MISSIVE", tab.bind("MISSIVE"))

@@ -287,7 +287,9 @@ static func _remap_warrants(state: GameState, gid: int, side_map: Dictionary) ->
 		order = BattleOrder.edit_of(state, order.request.id)
 		order.request.side = into
 		if order.merge_remap == null:
-			order.merge_remap = BattleOrder.Remap.new(order.request.battle_id, from)
+			order.merge_remap = BattleOrder.Remap.new()
+			order.merge_remap.from_battle = order.request.battle_id
+			order.merge_remap.from_side = from
 		order.merge_remap.to_side = into
 		order.merge_remap.reason = Msg.make("army.warrant.side_moved", {"battle_id": gid, "side_from": from, "side_to": into})
 

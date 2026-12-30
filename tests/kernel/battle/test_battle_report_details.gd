@@ -155,12 +155,12 @@ func test_a_unit_in_a_battle_is_seen_as_it_stands_and_prisoners_have_no_map_mode
 	assert_eq(BattlePresentation.prisoner_view(repo, state, player).current_count, 60)
 
 func test_called_off_battle_freezes_and_can_be_delivered() -> void:
-	var terminal := BattleRetreat.call_off(state, 53, repo)
-	assert_eq(terminal.kind, "end")
+	BattleRetreat.call_off(state, 53, repo)
 	assert_eq(state.battles.size(), 0)
 	assert_eq(BattleRecord.find(state, 53).outcome.why, "called_off")
-	assert_eq(SiegeSystem.battles_called_off([terminal] as Array[WarNews]).size(), 1, "the sieges' day hands it to the letters")
-	var payload := MissiveWriter.king_report_payload(repo, state, [terminal])
+	var told := LettersNews.battles_called_off(state)
+	assert_eq(told.size(), 1, "the letters hear of it")
+	var payload := MissiveWriter.king_report_payload(repo, state, told)
 	assert_eq(payload.details.battle_id, 53)
 	assert_eq(payload.details.outcome.why, "called_off")
 

@@ -4727,8 +4727,8 @@ above, cold slate blue with the comet in pale ochre [C-SCENE]
 > - `V-71` 战争的钱箱：不画认得出的元帅和总管（两个职位都可能已经换了人），只画关门的背影和围着钱箱的人。
 > - `V-72` 北方来信：封蜡朝下，不画钱箱。
 > - `V-73` 正式请愿：纸上的字看不清。`V-74` 公开阻挠：不画敌军。
-> - `V-75` 王后的账房：账本上的字看不清，炉火不入画。
-> - `V-76` 密谋：画阴谋本身，不画揭发的人。
+> - `V-75` 王后的账房：几个变体共用一幅，画王后开门的一刻，屋里的账本、炉火和管账的人都不入画。
+> - `V-76` 密谋：画阴谋本身，不画揭发的人；几个变体共用一幅，不画科琳娜夫人。
 > - `V-77` 兄弟之间：桌上只有一支蜡烛，不画刀。
 > - `V-78` 孤身的公爵：画他自家的空席，不画两位领主。
 > - `V-79` 河谷的回答：台阶空着，长桌也空着，不画 Cassian，也看不出人们吃没吃饱。
@@ -5204,36 +5204,39 @@ everybody perfectly polite
 
 #### `V-74` 公开阻挠 · Open Obstruction
 ```
-[S] sixty labourers in plain wool tunics and hoods with spades, picks and barrows, standing
-about in good order at the near end of a small stone bridge over a brook in green summer
-country, with nothing whatever to mend, some sitting along the parapet, one asleep in his
-barrow, a young officer of the crown on a patient horse in the middle of them holding a
-letter open in both hands and looking from it to the bridge, an empty white road going off
-over the hill behind, nothing legible on the letter, the fine weather of a wasted day
+[S] five labourers of different ages and faces sitting in a row at the near end of a
+sound old stone bridge over a brook, spades between their knees, a grey-bearded man with
+a round loaf, a fair-haired boy with a piece of cheese, all bareheaded in plain wool
+tunics and long wool leggings, a young officer in a blue wool tunic standing on the
+bridge and scratching his head over an open letter, ten more bareheaded men leaning on
+the parapet with fishing lines, and at the right in the middle distance the bridge that
+is really broken, a gap in the middle, fallen blocks in the water and an empty white
+road leading up to it, green summer country with a willow, nothing legible on the
+letter, the fine weather of a wasted day
 [C-EVENT]
 ```
 
 #### `V-75` 王后的账房 · The Queen's Counting-House
 ```
-[S] a panelled counting-house at night with shelves of ledgers going up into the dark, one
-lantern on a long table lighting an open book, a European queen of thirty-six in a white
-linen wimple and a narrow gold fillet and a deep red gown standing over it with one hand
-laid flat beside the page, her face steady and turned toward the man opposite, of whom only
-a dark sleeve and shoulder are seen at the edge of the light, a square-faced woman in a
-slate-grey gown and white coif with a ring of keys at her girdle waiting by the shelves and
-looking elsewhere, nothing legible on the page, quiet and very tidy
+[S] a dark cobbled street of timber houses at night, a European queen of thirty-six in a
+white padded headdress with a narrow gold band and a white wimple, a plain deep red gown
+with a plaited gold cord and a dark cloak, standing on the step of her family's house,
+holding up the only lantern and pushing open a heavy oak door with an iron ring, her
+steady face turned back over her shoulder to the man who follows her, of whom only the
+hooded back is seen at the left edge, the room behind the door quite dark, no writing
+anywhere, quiet and secret
 [C-EVENT]
 ```
 
 #### `V-76` 密谋 · The Conspiracy
 ```
-[S] a cobbled manor yard at first light on a cold clear morning, a closed travelling
-coach of dark wood with leather blinds drawn down over its windows standing ready with four
-harnessed horses whose breath smokes, a physician in a long black gown and a close black
-cap waiting beside its open door with a small leather case held in both hands, two grooms
-looking at the ground, and through the lit doorway behind them a hunting party in thick
-wool cloaks at a laid table with one chair empty, nobody hurrying, nothing legible anywhere,
-very orderly and very cold
+[S] a frosty manor yard at first light on a cold clear morning, a long travelling wagon
+with an arched black leather roof and its leather curtains tied down, harnessed dark
+horses whose breath smokes, two bareheaded young grooms looking at the ground, a thin
+old white-bearded physician in a long black gown and a black cloth cap waiting beside
+the wagon with a small flat wooden case held in both hands, and at the right through an
+open door a dim hall with a laid table, candles, bread and one empty chair, nobody
+hurrying, nothing legible anywhere, very orderly and very cold
 [C-EVENT]
 ```
 

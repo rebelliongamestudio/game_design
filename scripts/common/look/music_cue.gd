@@ -28,6 +28,7 @@ var fade_out_s := 0.0
 var hush_s := -1.0         ## how fast what was heard before makes room; -1: by its own fade_out_s
 var linger_s := 0.0
 var plays_out := false
+var gives_way_to: Array[String] = []  ## the lower cues that cut it short although it plays out
 var pieces: Array[MusicPiece] = []  ## music_pieces.csv, in its order; none: a silence
 
 
@@ -44,4 +45,5 @@ static func of(line: CsvLine) -> MusicCue:
 		out.hush_s = line.number("hush_s")
 	out.linger_s = line.number("linger_s")
 	out.plays_out = line.flag("plays_out")
+	out.gives_way_to = line.parts("gives_way_to")
 	return out

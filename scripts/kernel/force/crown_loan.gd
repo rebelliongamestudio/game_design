@@ -6,7 +6,6 @@ extends Obligation
 ## house of the realm by its family, to CrownLoans.GUILDS, or to a foreign kingdom by its code; one
 ## that is broken is in default, and a town's revenue pays off what is `left`.
 
-const ALWAYS: Array[String] = ["id", "sum", "repay", "security", "warned", "left"]
 
 var id := 0
 ## What was lent and what is to be repaid at its term, whole gold.
@@ -17,10 +16,6 @@ var security: Security = null
 ## The months before its term the lender last wrote of; 0 before he has.
 var warned := 0
 var left := 0
-
-
-func _always() -> Array[String]:
-	return super() + ALWAYS
 
 
 func _new_part(_field: String) -> StateRecord:
@@ -74,17 +69,10 @@ class Security:
 	extends StateRecord
 	const MANOR := "manor"
 	const TARIFF := "tariff"
-	const ALWAYS: Array[String] = ["kind"]
-	const SOMETIMES: Array[String] = ["cell", "burg"]
 	var kind := ""
+	@export_group(UNLESS_AT_REST)
 	var cell := -1
 	var burg := ""
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 	static func of_manor(p_cell: int) -> Security:
 		var out := Security.new()

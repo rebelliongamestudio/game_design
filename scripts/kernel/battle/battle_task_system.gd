@@ -199,10 +199,11 @@ static func in_region(repo: DataRepository, state: GameState, unit: String, regi
 
 
 static func _format_error(order: Dictionary) -> Dictionary:
+	var known := UnitTask.Request.new().row_keys()
 	for field: Variant in order:
 		if not field is String:
 			return Msg.make("order.refused.unit_task_field_name_not_text")
-		if not field in UnitTask.Request.ALWAYS:
+		if not field in known:
 			return Msg.make("order.refused.unit_task_unknown_field", {"field": String(field)})
 		if field == "battle_id":
 			if not order[field] is int or int(order[field]) < 0:
@@ -498,7 +499,7 @@ static func pursuing(repo: DataRepository, state: GameState, unit: String) -> bo
 ## arms), else at the last point it saw; on that point it searches for
 ## battle_search_days, a sighting within battle_search_range_m of the point
 ## resuming the follow; a search past its days ends the task (search_failed)
-## and the unit halts. Never reads GameState.sightings or a hidden position.
+## and the unit halts. Never reads SightData.sightings or a hidden position.
 static func track_day(repo: DataRepository, state: GameState) -> void:
 	var today := state.absolute_day()
 	var sight := Sight.sight_m(repo)

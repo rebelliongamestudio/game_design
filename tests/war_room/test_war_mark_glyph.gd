@@ -10,7 +10,7 @@ class Probe:
 
 
 func test_every_glyph_draws() -> void:
-	for g: String in WarMarks.GLYPHS:
+	for g: String in WarMarkGlyph.GLYPHS:
 		var p := Probe.new()
 		p.glyph = g
 		add_child_autofree(p)

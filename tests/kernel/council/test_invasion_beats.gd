@@ -95,7 +95,8 @@ func _beat_of(rows: Array) -> String:
 
 ## Settles the day and gives the one beat it scheduled, "" for none.
 func _beat(battles: Array[BattleNews] = []) -> String:
-	WarBeats.settle_day(repo, s, battles)
+	Play.tell(repo, s, battles)
+	WarBeats.settle_day(repo, s)
 	var due := _due()
 	assert_lte(due.size(), 1, "one beat")
 	return "" if due.is_empty() else String(due[0])

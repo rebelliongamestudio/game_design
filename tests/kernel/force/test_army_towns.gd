@@ -246,8 +246,8 @@ func test_a_halt_in_the_open_is_a_field_camp() -> void:
 	assert_eq(ArmySeats.seated_in(repo, s, code), "", "no garrison in the open")
 	assert_eq(ArmySeats.camped_by(repo, s, code), "", "nor a camp by a town")
 	var rows: Array = []
-	for sec: Dictionary in WarFolio.sections(repo, s, code):
-		rows.append_array(sec.get("rows", []))
+	for sec in WarFolio.sections(repo, s, code):
+		rows.append_array(sec.rows)
 	var order: Variant = ""
 	for row in rows:
 		if Words.text(NameAnswers.of(repo, s), (row as Dictionary).get("label", "")) == "Order":

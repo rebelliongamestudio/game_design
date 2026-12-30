@@ -451,6 +451,7 @@ static func __quiet_day_ends(repo: DataRepository, state: GameState, b: Battle, 
 				entry.tie.let_go = b.side("def" if side == "att" else "att").codes()
 			BattleReport.leave(state, b, code)
 			left.append(BattleNews.Leaver.new(code, side, "withdrawn"))
+			NewsBus.post(repo, state, UnitLeft.of(b, left.back()))
 	close(repo, state, b, "withdrawn", events, left)
 	return true
 
@@ -483,9 +484,14 @@ static func close(repo: DataRepository, state: GameState, b: Battle, why: String
 	events.append_array(BattleKingsRite.settle_banner(repo, state, b, winner))
 	events.append_array(SmallForceFate.settle_end(repo, state, b, end))
 	BattleBreak.let_leavers_go(repo, state, b)
-	b.book.report_outcome = BattleRecord.Outcome.new(why, winner, b.town)
+	var outcome := BattleRecord.Outcome.new()
+	outcome.why = why
+	outcome.winner = winner
+	outcome.town = b.town
+	b.book.report_outcome = outcome
 	BattleReport.note(b, events)
 	BattleReport.snapshot(repo, state, b.id)
+	NewsBus.post(repo, state, BattleOver.of(end))
 
 
 ## A round's outcome in words (battle_outcomes.csv's tier), the code for one the table does not hold.

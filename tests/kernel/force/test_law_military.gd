@@ -99,10 +99,10 @@ func _arrive(code: String, town: String) -> void:
 
 
 func _folio_morale(code: String) -> Dictionary:
-	for sec: Dictionary in WarFolio.sections(repo, s, code):
-		if String(sec["key"]) == "morale":
+	for sec in WarFolio.sections(repo, s, code):
+		if sec.key == "morale":
 			var out := {}
-			for row: Dictionary in sec["rows"]:
+			for row: Dictionary in sec.rows:
 				out[_said(row["label"])] = _said(row["text"])
 			return out
 	return {}

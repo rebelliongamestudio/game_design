@@ -268,8 +268,7 @@ func test_what_changes_in_a_day_counts_in_that_days_battle() -> void:
 ## The day of a battle that spares nobody on which the crown's commander in it falls, 0 for none of the first
 ## twelve; the story needs him until `done_when` holds, and says so (the flag `let_go`) on the morning of day `on`.
 func __day_he_falls(done_when: String, on := 0) -> int:
-	var who := __into_battle(true)
-	(data.story_needs[who][0] as StoryNeed).done_when = done_when
+	var who := __into_battle(true, done_when)
 	var place := __place_of(who)
 	__cost_everybody()
 	var engine := TickEngine.new(data)
@@ -346,8 +345,8 @@ func test_the_chapter_plays_on_in_a_save_that_holds_them_captive() -> void:
 
 
 ## Puts a crown regiment and a raider one into a battle in `s`, and returns the crown's
-## commander there, whom the story needs or not.
-func __into_battle(needed: bool) -> String:
+## commander there, whom the story needs until `done_when` holds, or not at all.
+func __into_battle(needed: bool, done_when := "never") -> String:
 	data = SuiteData.repo()
 	s = Scenario.contact(data, 10)
 	BattleContacts.detect_contacts(data, s)
@@ -356,7 +355,7 @@ func __into_battle(needed: bool) -> String:
 	data.story_needs.erase(who)
 	if needed:
 		var always := StoryNeed.new()
-		always.done_when = "never"
+		always.done_when = done_when
 		data.story_needs[who] = [always] as Array[StoryNeed]
 	StoryWatch.settle(data, s)
 	return who

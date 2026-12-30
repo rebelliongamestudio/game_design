@@ -25,10 +25,6 @@ extends StateRecord
 ## The flags are saved as true or false. A host's mind keeps only `siege_id`, set until the siege's
 ## end has been told.
 
-const ALWAYS: Array[String] = ["town", "attacker", "defender", "hosts", "units", "task_id", "opened_day", "days",
-	"integrity", "assault", "assault_due", "starved", "militia", "woken"]
-const SOMETIMES: Array[String] = ["alloc", "history", "engines_built", "engine_work", "engine_wear", "breach",
-	"ladders", "quiet_days", "plan_order", "entries", "stores", "terms", "mine", "tunnel"]
 ## The figures an old save kept on the host minds (SiegeOpening.migrate erases them).
 const LEGACY := ["siege_progress", "siege_days", "siege_town", "assault", "assault_due", "starved"]
 
@@ -54,6 +50,7 @@ var assault_due := false
 var starved := false
 var militia: Array[String] = []
 var woken: Array[String] = []
+@export_group(UNLESS_AT_REST)
 ## Tactic code -> the men put to it (SiegeTactics); empty for no plan received.
 var alloc: Dictionary = {}
 var history: Array[Line] = []
@@ -81,15 +78,11 @@ var tunnel: SiegeTunnel = null
 ## besieging unit holding it shut ("" while open).
 class Entry:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["group", "x_m", "y_m", "inflow_share", "closed_by"]
 	var group := ""
 	var x_m := 0
 	var y_m := 0
 	var inflow_share := 0
 	var closed_by := ""
-
-	func _always() -> Array[String]:
-		return ALWAYS
 
 	static func make(group_code: String, at: Vector2i, share: int) -> Entry:
 		var e := Entry.new()
@@ -111,22 +104,15 @@ class Entry:
 ## A line saves only the fields its kind has.
 class Line:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["day", "kind"]
-	const SOMETIMES: Array[String] = ["tactic", "from", "to", "engines", "integrity", "reason"]
 	var day := 0
 	var kind := ""
+	@export_group(UNLESS_AT_REST)
 	var tactic := ""
 	var from := 0
 	var to := 0
 	var engines := 0
 	var integrity := 0
 	var reason: Variant = ""
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 	static func cut(today: int, tactic_code: String, had: int, has: int, why: Variant) -> Line:
 		var l := __line(today, "alloc_cut", why)
@@ -172,14 +158,6 @@ class Line:
 		return super() as Line
 
 
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
-
-
 func _new_part(field: String) -> StateRecord:
 	match field:
 		"terms": return SiegeOffer.new()
@@ -218,6 +196,7 @@ static func opened(town_code: String, by: String, held_by: String, today: int, h
 
 
 # --- Finding a record --------------------------------------------------------------
+
 
 ## The id of `town_code`'s record, "" for none.
 static func of_town(state: GameState, town_code: String) -> String:
@@ -277,6 +256,7 @@ static func __forget(state: GameState, id: String) -> void:
 
 # --- Reading ---------------------------------------------------------------------
 
+
 ## The per-mille share of the open entries (1000 with no entries).
 func open_share() -> int:
 	if entries.is_empty():
@@ -309,6 +289,7 @@ func standing_integrity() -> int:
 
 
 # --- Writing ---------------------------------------------------------------------
+
 
 func add_host(host: String) -> void:
 	if host in hosts:

@@ -37,11 +37,6 @@ var summons_answers: Array[SummonsAnswer] = []
 var standing_bands: Array[StandingBand] = []
 ## data/realm/held_land_shares.csv in file order, the earliest month first (HeldLand).
 var held_shares: Array[HeldShare] = []
-## The headings of the manor's card, and of a province's, a town's and a regiment's, in order.
-var manor_card_sections: Array[ManorCardSection] = []
-var fact_card_sections: Array[FactCardSection] = []
-## By key: every resource, stat and arm the screens show as a glyph with a tooltip.
-var resource_icons: Dictionary[String, ResourceName] = {}
 ## data/army/army_terrain_biomes.csv: biome id -> the terrain a regiment on it
 ## stands on (ArmyTerrain.terrain_of).
 var army_terrain_biomes: Dictionary = {}
@@ -121,10 +116,6 @@ var army_height_supply: Array[HeightTier] = []
 var army_morale_bands: Array[MoraleBand] = []
 ## By kind, in the file's order.
 var war_plan_kinds: Dictionary[String, StrokeKind] = {}
-## The folio's drills, kit and sections, each in the file's order.
-var war_drills: Array[DrillKind] = []
-var war_equipment: Array[KitPiece] = []
-var war_folio_sections: Array[FolioSection] = []
 ## data/economy/workshop_rates.csv, the lowest rate first: the rates WORKSHOP_RATE accepts
 ## and how each is said (WorkshopSystem).
 var workshop_rates: Array[WorkshopRate] = []
@@ -145,10 +136,9 @@ var learning_effects: Array[LearningEffect] = []
 ## data/realm/honour_bound_options.csv: law_code -> [values] a realm at the
 ## `honour_bound` flag may not decree.
 var honour_bound_options: Dictionary = {}
-## The LEDGER (Ledger), each table in its file's order: the lenses, the types of star and of
+## The LEDGER (Ledger), each table in its file's order: the types of star and of
 ## thread, the orders they offer, the loops, the galaxies, and the single stars and threads
 ## that are written down.
-var ledger_lenses: Array[LedgerLens] = []
 var ledger_types: Array[LedgerType] = []
 var ledger_links: Array[LedgerLinkType] = []
 var ledger_actions: Array[LedgerOrder] = []
@@ -156,8 +146,6 @@ var ledger_loops: Array[LedgerLoop] = []
 var ledger_clusters: Array[LedgerCluster] = []
 var ledger_static_nodes: Array[LedgerStaticNode] = []
 var ledger_static_links: Array[LedgerStaticLink] = []
-## key -> Color (data/screens/ledger/ledger_palette.csv).
-var ledger_palette: Dictionary = {}
 ## data/ledger/ledger_governance.csv by flow_type (Governance).
 var ledger_governance: Dictionary[String, GovernedFlow] = {}
 ## By key (SpySystem.fact_of).
@@ -172,11 +160,6 @@ var weather_kinds: Dictionary[String, WeatherKind] = {}
 var weather_odds: Dictionary = {}
 ## data/world/landmark_names.csv: kind ("high"|"low") -> patterns in file order.
 var landmark_names: Dictionary = {}
-## The entries of THE BOOKS in their order, each with its figures (data/screens/ui/book_entries.csv,
-## book_figures.csv).
-var book_entries: Array[BookEntry] = []
-## data/screens/ui/book_terms.csv: a name the player sees, "<kind>:<code>" -> the entry it leads to.
-var book_terms: Dictionary[String, String] = {}
 ## data/economy/manor_buildings.csv by building_code, with what each eats (building_inputs.csv).
 var manor_buildings: Dictionary[String, BuildingRule] = {}
 ## data/economy/goods_economy.csv by good_code, and goods_economy_defaults.csv by tag for a
@@ -389,25 +372,6 @@ static func map3d_dir_of(pack_id: String, maps_csv: String = MapPack.TABLE) -> S
 	var packs := MapPack.all(maps_csv)
 	return packs[pack_id].map3d_dir if packs.has(pack_id) else MapPack.built_in(pack_id)
 
-## Only the balance and the resource icons with their words, for the editor, where the session is a
-## placeholder and the @tool look classes (the war table's paper, brass and seal, the icons) still
-## draw their scenes (UiPalette.data). Null on failure.
-static func load_look(dir: String) -> DataRepository:
-	var repo := DataRepository.new()
-	if not DataCsv.check_index(dir):
-		return null
-	repo.balance = DataCsv.load_balance(dir, DataCsv.balance_folders(dir, false))
-	if repo.balance.is_empty() or not repo.__read_icons(dir) \
-			or not repo.__read_mirrored_tables(dir) or not repo.key_words(false):
-		return null
-	return repo
-
-
-func __read_icons(dir: String) -> bool:
-	return DataCsv.read_lines(DataCsv.table_path(dir, "resource_icons"), func(line: CsvLine) -> void:
-		resource_icons[line.text("key")] = ResourceName.of(line))
-
-
 static func load_all(dir: String) -> DataRepository:
 	var repo := DataRepository.new()
 	if not repo._load(dir):
@@ -422,9 +386,7 @@ func _load(dir: String) -> bool:
 		return false
 	if not DataLoad.court_and_story(self, dir):
 		return false
-	if not __read_icons(dir):
-		return false
-	if not DataLoad.cards_and_ground(self, dir):
+	if not DataLoad.goods_and_ground(self, dir):
 		return false
 	if not DataLoad.laws_and_ledger(self, dir):
 		return false
@@ -572,38 +534,13 @@ func authored_person(id: String) -> AuthoredPerson:
 var __people_cache: Dictionary[String, AuthoredPerson] = {}
 
 
-## The authored columns the translation table mirrors (data/words/words.csv: table,
-## field — the repository's member holding its rows, a list or a dictionary by
-## code — key, columns, prefix; I18N.md §4, "Data"). Each row of a listed table, a
-## WordedRow, gets its line's key: the prefix, then each key column's value in
-## lower case ("any" when empty) — `#` is the row's count among the rows
-## before it with the same values — then a cell is that key + "." + column
-## (WordedRow.said). tools/words/data_words.py writes the same keys into
-## locale/en.po. False with last_error when the manifest names a table or a
-## column the repository does not hold. `pack` keys the map pack's tables (a
-## `table` written "<domain>/<area>", load_map), else the tables under data/.
+## Gives the rows of the tables here that the translation table mirrors their keys (MirroredTable.key_rows).
+## `pack`: the map pack's (load_map), else those under data/. The screens' are keyed where they are held
+## (LookTables). False with last_error when the manifest names a table or a column there is not.
 func key_words(pack: bool) -> bool:
 	for m in mirrored_tables:
-		if m.of_a_pack() != pack:
-			continue
-		var rows: Variant = mirrored_rows(m)
-		if not (rows is Array):
-			last_error = "words.csv: %s is not a member holding rows" % m.field
+		if m.of_a_pack() == pack and not m.of_the_screens() and not m.key_rows(self):
 			return false
-		var seen := {}
-		for r: Variant in rows:
-			var parts: Array = [m.prefix]
-			for col in m.key:
-				if col == "#":
-					var so_far := ".".join(parts)
-					parts.append(str(int(seen.get(so_far, 0))))
-					seen[so_far] = int(seen.get(so_far, 0)) + 1
-				elif not col in r:
-					last_error = "words.csv: %s has no column %s" % [m.table, col]
-					return false
-				else:
-					parts.append(words_part(str(r[col])))
-			(r as WordedRow).words_key = ".".join(parts)
 	return true
 
 
@@ -612,32 +549,13 @@ var mirrored_tables: Array[MirroredTable] = []
 
 
 func __read_mirrored_tables(dir: String) -> bool:
-	mirrored_tables.clear()
-	return DataCsv.read_lines(DataCsv.table_path(dir, "words"), func(line: CsvLine) -> void:
-		mirrored_tables.append(MirroredTable.of(line)))
-
-
-## The rows a manifest row mirrors, those of the member its `field` names; null when there is no
-## such member.
-func mirrored_rows(m: MirroredTable) -> Variant:
-	var held: Variant = get(m.field)
-	return (held as Dictionary).values() if held is Dictionary else held
+	mirrored_tables = MirroredTable.all(dir)
+	return last_error == ""
 
 
 ## An order's name; its code for one the tables lack.
 func action_named(code: String) -> Variant:
 	return actions[code].named() if actions.has(code) else code
-
-
-## A key column's value as a part of a line's key: lower case, every other
-## character than a-z, 0-9 and _ as _, "any" when empty.
-static func words_part(value: String) -> String:
-	if value == "":
-		return "any"
-	var out := ""
-	for ch: String in value.to_lower():
-		out += ch if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") or ch == "_" else "_"
-	return out
 
 
 func add_weather_odds(line: CsvLine) -> void:

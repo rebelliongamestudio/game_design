@@ -2,12 +2,15 @@ class_name WarMarkGlyph
 extends RefCounted
 ## One map mark's glyph, drawn in ink on any CanvasItem (the sheet's painter,
 ## the key slip). `size` is
-## the glyph's height; every stroke scales with it. WarMarks.GLYPHS lists the
-## names the data may use.
+## the glyph's height; every stroke scales with it.
+
+## Every glyph there is; war_mark_looks.csv and war_works.csv may name no other.
+const GLYPHS := ["crossed_swords", "galley", "pick", "tankard", "pennon", "broken_column",
+	"tower_light", "dot", "anvil", "horseshoe", "ingot", "keel", "scales"]
 
 
 static func knows(glyph: String) -> bool:
-	return WarMarks.GLYPHS.has(glyph)
+	return GLYPHS.has(glyph)
 
 
 static func draw(ci: CanvasItem, glyph: String, at: Vector2, size: float, color: Color) -> void:

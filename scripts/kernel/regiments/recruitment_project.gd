@@ -10,10 +10,6 @@ const PAUSED := "paused"        ## something that can still change stops it
 const COMPLETE := "complete"
 const ENDED := "ended"          ## it could never be finished
 
-const ALWAYS: Array[String] = ["request", "quote", "cohort_ids", "worked_days", "last_processed_day", "status",
-	"pause_reason", "issued_day", "payment"]
-const SOMETIMES: Array[String] = ["unit_codes", "equipment_by_unit", "completed_day", "completion_composition",
-	"completion_reason", "ended_day", "action_outcome"]
 ## What the save says a second time, from the request and the quote.
 const REPEATED: Array[String] = ["unit_code", "commander_id", "equipment", "build_days", "result"]
 
@@ -21,15 +17,13 @@ const REPEATED: Array[String] = ["unit_code", "commander_id", "equipment", "buil
 ## Who comes, or who is there: the commander is one of the nobles and counted apart from the troops.
 class People:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["commoners", "noble_troops", "commander"]
-	const SOMETIMES: Array[String] = ["error"]
 
 	var commoners := 0
 	var noble_troops := 0
 	var commander := 0
+	@export_group(UNLESS_AT_REST)
 	## Why no such company can be raised (MilitaryRoster.composition); Msg.ok() when it can.
 	var error := Msg.ok()
-
 
 	static func of(p_commoners: int, p_noble_troops: int, p_commander: int) -> People:
 		var people := People.new()
@@ -38,27 +32,16 @@ class People:
 		people.commander = p_commander
 		return people
 
-
 	static func refused(why: Dictionary) -> People:
 		var people := People.new()
 		people.error = why
 		return people
 
-
 	func nobles() -> int:
 		return noble_troops + commander
 
-
 	func total() -> int:
 		return commoners + nobles()
-
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 
 ## The form the crown fills in.
@@ -69,7 +52,6 @@ class Request:
 	const TEXTS: Array[String] = ["request_id", "mode", "arm", "unit_code", "source_province", "source_population_field",
 		"assembly_town", "commander_id"]
 	const COUNTS: Array[String] = ["total", "noble_permille"]
-	const SOMETIMES: Array[String] = ["error"]
 
 	var request_id := ""
 	var mode := NEW
@@ -81,6 +63,7 @@ class Request:
 	var commander_id := ""
 	var total := 0                      ## people, the commander among them
 	var noble_permille := 0
+	@export_group(UNLESS_AT_REST)
 	## Why the form is refused as it is written; Msg.ok() when it can be read, as every paid one can.
 	var error := Msg.ok()
 
@@ -91,24 +74,11 @@ class Request:
 		form.error = form.__fill(params)
 		return form
 
-
-	func _always() -> Array[String]:
-		var fields := TEXTS.duplicate()
-		fields.append_array(COUNTS)
-		return fields
-
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
-
 	func is_new() -> bool:
 		return mode == NEW
 
-
 	func says_the_same_as(other: Request) -> bool:
 		return to_dict() == other.to_dict()
-
 
 	func __fill(params: Dictionary) -> Dictionary:
 		for field in TEXTS:
@@ -133,9 +103,6 @@ class Request:
 ## What the levy costs and brings (RecruitmentSystem.quote).
 class Quote:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["gold", "unit_code", "arm", "equipment", "needs_commander", "composition",
-		"final_composition", "build_days", "earliest_completion_day", "quality", "food_per_month", "available_population"]
-	const SOMETIMES: Array[String] = ["error"]
 
 	var gold := 0                         ## the whole price, paid at once; 0 where the order has none
 	var unit_code := ""
@@ -149,9 +116,9 @@ class Quote:
 	var quality := {}                     ## MilitaryQuality's row of the regiment once they have joined
 	var food_per_month := 0
 	var available_population := 0         ## who could be called up where they come from
+	@export_group(UNLESS_AT_REST)
 	## Why the crown cannot have it, priced or not; Msg.ok() when it can, so at every payment.
 	var error := Msg.ok()
-
 
 	static func refused(why: Dictionary) -> Quote:
 		var quote := Quote.new()
@@ -163,21 +130,11 @@ class Quote:
 	func is_priced() -> bool:
 		return gold > 0
 
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
-
 	func to_dict() -> Dictionary:
 		var row := super()
 		row["equipment"] = {arm: equipment}
 		row["added_nobles"] = composition.nobles()
 		return row
-
 
 	func read(row: Dictionary) -> void:
 		var typed := row.duplicate()
@@ -189,12 +146,15 @@ class Quote:
 var request := Request.new()
 var quote := Quote.new()
 var cohort_ids: Array[String] = []
-var issued_day := 0
 var worked_days := 0
 var last_processed_day := 0
 var status := ASSEMBLING
 ## Why it is paused or was ended, a message; "" while it goes on.
 var pause_reason: Variant = ""
+var issued_day := 0
+## The gold that left the treasury for it, and why; the save has it in `result`.
+var payment := Change.OfMetric.new()
+@export_group(UNLESS_AT_REST)
 ## The regiments they join and the equipment each gets, once a full one was split
 ## (MilitaryReorganization); empty for the one regiment of the quote (units, equipment_of).
 var unit_codes: Array[String] = []
@@ -204,8 +164,6 @@ var completed_day := 0
 var completion_composition: Dictionary[String, People] = {}
 var completion_reason: Variant = ""
 var ended_day := 0
-## The gold that left the treasury for it, and why; the save has it in `result`.
-var payment := Change.OfMetric.new()
 ## The order's receipt (OrderOutcome.to_dict), {} until the order is through.
 var action_outcome := {}
 
@@ -219,14 +177,6 @@ static func of(p_request: Request, p_quote: Quote, cohorts: Array, day: int, p_p
 	project.last_processed_day = day - 1
 	project.payment = p_payment
 	return project
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 ## Whether its people are still mustering.
@@ -284,6 +234,7 @@ func clone() -> RecruitmentProject:
 
 
 # --- Writing ---------------------------------------------------------------------
+
 
 ## The levy that the order `id` paid for, null for none.
 static func find(state: GameState, id: String) -> RecruitmentProject:

@@ -16,16 +16,17 @@ const QUIET: Array[String] = [BattleNews.JOIN, BattleNews.MERGE, BattleNews.DUEL
 class Besides:
 	extends RefCounted
 	var sieges: Array[SiegeNews] = []
-	var raids: Array = []
+	var raids: Array[RaidNews] = []
 
 	func is_empty() -> bool:
 		return sieges.is_empty() and raids.is_empty()
 
 
-## Files the letters of the day: `battles`, `sieges` and `raids` (their events), wherever they are fought. Each
+## Files the letters of the day: `battles`, `sieges` and `raids`, wherever they are fought. Each
 ## battle has its own, with the raid that came of it. News of no battle goes in
 ## one letter of its own, but a militia that goes home as the battle at its town ends is told of in that battle's.
-static func route(repo: DataRepository, state: GameState, battles: Array[BattleNews], sieges: Array[SiegeNews], raids: Array) -> void:
+static func route(repo: DataRepository, state: GameState, battles: Array[BattleNews], sieges: Array[SiegeNews],
+		raids: Array[RaidNews]) -> void:
 	var fought: Dictionary[int, Array] = {}
 	var besides: Dictionary[int, Besides] = {}
 	var elsewhere: Array[BattleNews] = []
@@ -39,9 +40,9 @@ static func route(repo: DataRepository, state: GameState, battles: Array[BattleN
 	for news in sieges:
 		var of := __ended_at(battles, news.town) if news is SiegeNews.MilitiaHome else -1
 		(other if of < 0 else besides.get_or_add(Battle.canonical(state, of), Besides.new()) as Besides).sieges.append(news)
-	for event: Dictionary in raids:
-		var of := int(event.get("battle_id", -1))
-		(other if of < 0 else besides.get_or_add(Battle.canonical(state, of), Besides.new()) as Besides).raids.append(event)
+	for raid in raids:
+		var of := (raid as RaidNews.Spoils).battle_id if raid is RaidNews.Spoils else -1
+		(other if of < 0 else besides.get_or_add(Battle.canonical(state, of), Besides.new()) as Besides).raids.append(raid)
 	var ids := fought.keys()
 	ids.append_array(besides.keys().filter(func(id: int) -> bool: return not fought.has(id)))
 	ids.sort()

@@ -3,21 +3,12 @@ extends StateRecord
 ## What the danger in a siege's mine has come to: a Siege's `tunnel` (SiegeMine). The day it was last looked
 ## at stands whether or not it brought a question, so a day is never drawn twice; the question kept is the last.
 
-const ALWAYS: Array[String] = ["checked"]
-const SOMETIMES: Array[String] = ["token", "day", "choice"]
 
 var checked := -1   ## the day it was last looked at
+@export_group(UNLESS_AT_REST)
 var token := ""     ## the last question's, "" while there was none
 var day := -1       ## the day of the last question
 var choice := ""    ## its answer, a BattleChoice.choice_id; "" while it waits
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 func clone() -> SiegeTunnel:
@@ -29,6 +20,7 @@ func waits() -> bool:
 
 
 # --- Writing ---------------------------------------------------------------------
+
 
 func look(today: int) -> void:
 	touch()

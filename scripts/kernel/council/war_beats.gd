@@ -35,10 +35,11 @@ const BRANCHES := [FORAY_BRANCH, SPEARS_BRANCH, AFTER_BRANCH, CHEST_BRANCH]
 const __AT_WORK := [HostMind.MODE_SIEGE, HostMind.MODE_RAID, HostMind.MODE_HOLD]
 
 
-## Once a day, after the day's battles (`battle_events`) and raids.
-static func settle_day(repo: DataRepository, state: GameState, battle_events: Array[BattleNews] = []) -> void:
-	__note_what_they_did(state, battle_events)
-	__note_lost_fields(repo, state, battle_events)
+## Once a day, after the day's battles and raids.
+static func settle_day(repo: DataRepository, state: GameState) -> void:
+	var heard := StoryNews.of_battles(state)
+	__note_what_they_did(state, heard.over)
+	__note_lost_fields(repo, state, heard)
 	for h: String in HostMind.hosts_in(repo, state, RaidHost.ROLE_RAIDER):
 		if state.ai_hosts[h].beat_day >= 0 or not gone(repo, state, h):
 			continue
@@ -75,13 +76,13 @@ static func __settle_invasion(repo: DataRepository, state: GameState) -> void:
 
 
 ## Marks the first day a host fought a battle ended today, besieged or raided.
-static func __note_what_they_did(state: GameState, battle_events: Array[BattleNews]) -> void:
+static func __note_what_they_did(state: GameState, over: Array[BattleNews.Over]) -> void:
 	var busy := {}
 	for h: String in state.ai_hosts:
 		if state.ai_hosts[h].mode in __AT_WORK:
 			busy[h] = true
-	for e in battle_events:
-		if not e is BattleNews.Over or (e as BattleNews.Over).rounds == 0:
+	for e in over:
+		if e.rounds == 0:
 			continue
 		for side: String in Battle.SIDES:
 			for code in e.units_of(side):
@@ -94,23 +95,17 @@ static func __note_what_they_did(state: GameState, battle_events: Array[BattleNe
 ## Marks every host that lost a battle ended today: a column of it left the
 ## battle, routed or withdrawing, and the other side kept the field (__field_kept_by). Who kept it is
 ## noted for any such field, `field_lost_day` only for one the host was beaten on.
-static func __note_lost_fields(repo: DataRepository, state: GameState, battle_events: Array[BattleNews]) -> void:
+static func __note_lost_fields(repo: DataRepository, state: GameState, heard: StoryNews.Heard) -> void:
 	var ends: Dictionary[int, BattleNews.Over] = {}
-	for e in battle_events:
-		if e is BattleNews.Over:
-			ends[e.battle_id] = e
+	for e in heard.over:
+		ends[e.battle_id] = e
 	var lost := {}   # battle id -> host -> its columns that left it
-	for e in battle_events:
-		var id := e.battle_id
-		var end: BattleNews.Over = ends.get(id)
-		var winner := "" if end == null else __field_kept_by(end)
-		for gone_unit in e.leavers():
-			var h := __host_of(state, gone_unit.code)
-			if winner == "" or gone_unit.side == winner or not state.ai_hosts.has(h):
-				continue
-			var columns: Array = lost.get_or_add(id, {}).get_or_add(h, [])
-			if not gone_unit.code in columns:
-				columns.append(gone_unit.code)
+	for gone in heard.left:
+		var id := gone.battle_id
+		var winner := __field_kept_by(ends[id]) if ends.has(id) else ""
+		var h := __host_of(state, gone.code)
+		if winner != "" and gone.side != winner and state.ai_hosts.has(h):
+			(lost.get_or_add(id, {}).get_or_add(h, []) as Array).append(gone.code)
 	for id: int in lost:
 		var leaders := __leaders(state, ends[id], __field_kept_by(ends[id]))
 		var town_held: bool = ends[id].field.town != "" and __field_kept_by(ends[id]) == "def"

@@ -4,7 +4,6 @@ extends StateRecord
 ## GameState.learning. A StateRecord (docs/architecture/KERNEL_INTERNALS.md §4), made with the order
 ## (Learnings.begin) and never written again: whether it is mastered is worked out from its days.
 
-const ALWAYS: Array[String] = ["axis", "tier", "code", "begun", "days"]
 
 var axis := ""   ## the development axis and the tier it was chosen at
 var tier := 0
@@ -22,10 +21,6 @@ static func of(rule: LearningRule, today: int) -> Learning:
 	made.begun = today
 	made.days = rule.days
 	return made
-
-
-func _always() -> Array[String]:
-	return ALWAYS
 
 
 ## A save before version 14 has it under "<axis>:<tier>", which the loading puts into `chosen_at`.
