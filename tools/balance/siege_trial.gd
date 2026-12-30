@@ -213,7 +213,7 @@ func __learn_of_a_town(nth: int) -> bool:
 		return false
 	var at := MapCoords.metres_to_pack(__repo, MapManors.town_point_m(__repo, __town))
 	for waited in SPY_DAYS:
-		if ArmyTasks.known_town(__repo, __state(), __town):
+		if ArmyTasks._known_town(__repo, __state(), __town):
 			__out["learnt"] = waited
 			return true
 		if not __state().post.couriers.any(func(rider: Courier) -> bool: return rider.kind == CourierKind.SPY):

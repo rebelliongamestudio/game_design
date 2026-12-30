@@ -65,7 +65,7 @@ func test_response_uses_player_authority_and_is_paid_once() -> void:
 	var proposal := _release()
 	proposal.parties.proposer = buyer
 	proposal.terms = {"no_fighting_until_day": state.absolute_day() + 30}
-	var offered := PrisonerDisposition.propose(repo, state, proposal)
+	var offered := PrisonerDisposition._propose(repo, state, proposal)
 	assert_true(offered.is_ok(), str(offered.error))
 	var params := {"proposal_id": proposal.id, "accepted": true, "party": "spoof"}
 	var response := _act("PRISONER_RESPOND", params)
@@ -82,7 +82,7 @@ func test_settlement_requires_fee_before_ransom_income() -> void:
 	state.metrics.treasury = 1 + CourierKind.fee_of(repo, CourierKind.ORDINARY)
 	var proposal := _proposal()
 	assert_true(_act("PRISONER_PROPOSE", proposal).ok)
-	assert_true(PrisonerDisposition.respond(state, proposal.id, buyer, true).is_ok())
+	assert_true(PrisonerDisposition._respond(state, proposal.id, buyer, true).is_ok())
 	var before := state.to_dict()
 	assert_false(_act("PRISONER_SETTLE", {"proposal_id": proposal.id}).ok)
 	assert_eq(state.to_dict(), before)
@@ -95,7 +95,7 @@ func test_player_payer_needs_ransom_plus_fee_and_unreserved_gold() -> void:
 	PrisonerBatch.edit_of(state, batch_id).origin_realm = seller
 	var proposal := _proposal()
 	proposal.parties = {"proposer": buyer, "payer": seller}
-	assert_true(PrisonerDisposition.propose(repo, state, proposal).is_ok())
+	assert_true(PrisonerDisposition._propose(repo, state, proposal).is_ok())
 	state.metrics.treasury = 102
 	assert_true(_act("PRISONER_RESPOND", {"proposal_id": proposal.id, "accepted": true}).ok)
 	state.metrics.treasury = 100

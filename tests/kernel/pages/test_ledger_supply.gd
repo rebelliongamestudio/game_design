@@ -91,7 +91,7 @@ func test_a_garrison_stands_in_its_town() -> void:
 	var m := MapCoords.pack_to_metres(data, at)
 	Regiment.edit_of(s, code).x_m = m.x
 	Regiment.edit_of(s, code).y_m = m.y
-	ArmyMarch.march_day(data, s)
+	ArmyMarch._march_day(data, s)
 	var g := _link(Ledger.galaxy(data, s, {home: true}), "garrisons", "regiment:" + code)
 	assert_eq(g.to, "town:" + p.capital_burg)
 

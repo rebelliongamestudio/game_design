@@ -352,7 +352,7 @@ func test_foe_marches_with_the_same_even_step() -> void:
 	var days := 0
 	var last_x := int(f.x_m)
 	while String(f.order) == ArmySystem.ORDER_MARCH and days < 40:
-		var arrived := ArmyMarch.march_day(repo, s)
+		var arrived := ArmyMarch._march_day(repo, s)
 		days += 1
 		s.day += 1
 		assert_eq(arrived, [], "a foe's arrival is not news")
@@ -374,11 +374,11 @@ func test_a_foe_in_a_battle_does_not_march() -> void:
 	var mine := Units.regiments_of(repo, repo.resolve_realm("player_realm"))[0].regiment_code
 	s.battle.add_battle(Battle.from_dict({"id": 1, "att": {"units": [rc]}, "def": {"units": [mine]}, "start_day": 1, "rounds": 1,
 		"place_x_m": x, "place_y_m": int(f.y_m), "town": ""}))
-	ArmyMarch.march_day(repo, s)
+	ArmyMarch._march_day(repo, s)
 	f = s.foes[rc]
 	assert_eq(int(f.x_m), x, "a column in a battle stands")
 	Battle.take_off(s, Battle.ids(s))
-	ArmyMarch.march_day(repo, s)
+	ArmyMarch._march_day(repo, s)
 	f = s.foes[rc]
 	assert_gt(int(f.x_m), x, "free of it, it marches")
 
@@ -389,7 +389,7 @@ func test_a_foe_that_fell_back_is_walked_home() -> void:
 	var f := Regiment.edit_of(s, rc)
 	f.tie.disengaging = 1
 	var x := int(f.x_m)
-	ArmyMarch.march_day(repo, s)
+	ArmyMarch._march_day(repo, s)
 	f = s.foes[rc]
 	assert_gt(int(f.x_m), x, "a disengaging foe with a march order walks")
 
@@ -398,7 +398,7 @@ func test_a_standing_foe_does_not_move() -> void:
 	var s := SuiteData.campaign(repo, 11)
 	var before := StateRecord.save_table(s.foes)
 	for i in 3:
-		ArmyMarch.march_day(repo, s)
+		ArmyMarch._march_day(repo, s)
 	assert_eq(StateRecord.save_table(s.foes), before)
 
 
@@ -414,6 +414,6 @@ func test_foes_march_in_code_order_and_the_player_still_arrives_in_the_news() ->
 	e.dest_x_m = int(e.x_m) + 10
 	e.order = ArmySystem.ORDER_MARCH
 	var rc := _march_foe(s, 5)
-	var arrived := ArmyMarch.march_day(repo, s)
+	var arrived := ArmyMarch._march_day(repo, s)
 	assert_eq(arrived, [code], "the player's arrival is news, the foe's is not")
 	assert_eq(String(s.foes[rc].order), ArmySystem.ORDER_GARRISON)

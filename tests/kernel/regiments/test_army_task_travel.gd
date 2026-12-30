@@ -181,7 +181,7 @@ func test_newest_received_task_owns_unit_even_after_its_recall() -> void:
 	s.day += 1
 	ArmyTasks.step_day(repo, s)
 	assert_eq(s.regiments[code].order, ArmySystem.ORDER_GARRISON)
-	assert_not_null(ArmyTasks.acting(s, old, code), "old receipt retained, not reactivated")
+	assert_not_null(ArmyTasks._acting(s, old, code), "old receipt retained, not reactivated")
 
 func test_hidden_positions_do_not_change_travel_choice() -> void:
 	_receive()

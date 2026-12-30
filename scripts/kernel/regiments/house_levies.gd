@@ -21,14 +21,14 @@ const PLACE_MARKS := ["order_id", "stance_order_id"]
 ## does not serve, or it was summoned and no order of the king's on its place,
 ## its fighting or an area task has reached it since (HouseSummons takes the
 ## marks of an earlier service off it). An order on its supplies leaves it so.
-static func on_its_own(state: GameState, code: String) -> bool:
+static func _on_its_own(state: GameState, code: String) -> bool:
 	var entry: Regiment = state.regiments[code]
 	var service := entry.house_service
 	if service.service == null:
 		return true
 	return not service.going_home \
 		and not PLACE_MARKS.any(func(mark: String) -> bool: return int(entry.get(mark)) >= 0) \
-		and not ArmyTasks.reached_since(state, code, int(service.service.from_day))
+		and not ArmyTasks._reached_since(state, code, int(service.service.from_day))
 
 ## Why the king may not give `req` (§5.2, §5.4): the refusal for the first
 ## regiment it names (`regiment`, or each of `unit_codes`) that is his realm's
@@ -65,7 +65,7 @@ static func engaged(repo: DataRepository, state: GameState, code: String) -> boo
 
 ## The town a house's regiment goes home to: its row's camp_town. With none, or where that town is another
 ## realm's for good (TownPasses), the seat of the province it was raised from.
-static func home_town(repo: DataRepository, state: GameState, code: String) -> String:
+static func _home_town(repo: DataRepository, state: GameState, code: String) -> String:
 	var r := Units.row(repo, code, state)
 	if r == null:
 		return ""
@@ -109,9 +109,9 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 				and not (state.regiments[code] as Regiment).tie.captured:
 			Regiment.edit_of(state, code).house_service.free_days -= 1
 	__warn_free_days(repo, state)
-	HouseWayHome.step_day(repo, state)
+	HouseWayHome._step_day(repo, state)
 
-## The marshal's letter (RegimentLetters.free_days_ending) on a house's regiments
+## The marshal's letter (RegimentLetters._free_days_ending) on a house's regiments
 ## that serve and have come, a summons's or a crown's column that passed into
 ## the house's service: when the fewest free days left of those no letter has
 ## counted reach house_free_days_warn. It counts them all (`warned` on their
@@ -133,7 +133,7 @@ static func __warn_free_days(repo: DataRepository, state: GameState) -> void:
 			continue
 		for c: String in came:
 			Regiment.edit_of(state, c).house_service.service.warned = true
-		MissiveLog.add(repo, state, RegimentLetters.free_days_ending(repo, state, family, fewest, came.size()))
+		MissiveLog.add(repo, state, RegimentLetters._free_days_ending(repo, state, family, fewest, came.size()))
 
 ## The king sends regiments of `family` home (ECONOMY_SYSTEM.md §5.4): each
 ## of `codes` that serves and is not engaged. One summoned but not yet come
@@ -155,7 +155,7 @@ static func send_home(repo: DataRepository, state: GameState, family: String, co
 			Regiment.edit_of(state, code).house_service.unset("service")
 			continue
 		early = early or seen.house_service.free_days > 0
-		walk_home(repo, state, code, home_town(repo, state, code), Msg.make("army.task.sent_home", {"house": family}))
+		walk_home(repo, state, code, _home_town(repo, state, code), Msg.make("army.task.sent_home", {"house": family}))
 		Regiment.edit_of(state, code).house_service.going_home = true
 		NewsBus.post(repo, state, UnitLeftService.of(code))
 	var summons := HouseBook.of(state, family).summons
@@ -310,8 +310,8 @@ static func defend_day(repo: DataRepository, state: GameState) -> void:
 	for family: String in HouseContract.houses(repo, state):
 		var free: Array = HouseMen.regiments_of(repo, state, family).filter(func(c: String) -> bool:
 			var seat := ArmySeats.seated_in(repo, state, c)
-			return on_its_own(state, c) and not (state.regiments[c] as Regiment).tie.battle_retreat \
-				and (seat == "" or seat != home_town(repo, state, c)) and not engaged(repo, state, c))
+			return _on_its_own(state, c) and not (state.regiments[c] as Regiment).tie.battle_retreat \
+				and (seat == "" or seat != _home_town(repo, state, c)) and not engaged(repo, state, c))
 		if free.is_empty():
 			continue
 		var lands: Array = held.get(family, [])
@@ -329,7 +329,7 @@ static func defend_day(repo: DataRepository, state: GameState) -> void:
 			if code in inside:
 				__march(repo, state, code, target)
 				continue
-			var town := home_town(repo, state, code)
+			var town := _home_town(repo, state, code)
 			var standing := (state.regiments[code] as Regiment).order != ArmySystem.ORDER_MARCH
 			var home := ArmySeats.camped_by(repo, state, code) == town \
 				or ArmyTerrain.town_of(repo, Units.row(repo, code, state), state) == town
@@ -339,11 +339,11 @@ static func defend_day(repo: DataRepository, state: GameState) -> void:
 				if (state.regiments[code] as Regiment).house_service.cut_off >= 0:
 					Regiment.edit_of(state, code).house_service.unset("cut_off")
 				continue
-			var goal := HouseWayHome.home_m(repo, state, code)
+			var goal := HouseWayHome._home_m(repo, state, code)
 			if (state.regiments[code] as Regiment).house_service.cut_off >= 0:
 				if ground == null:
 					ground = MarchGround.of(repo, state)
-				goal = HouseWayHome.goal_m(repo, state, code, ground)
+				goal = HouseWayHome._goal_m(repo, state, code, ground)
 			if goal != HouseWayHome.STAY:
 				__march(repo, state, code, goal)
 

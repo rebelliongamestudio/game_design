@@ -141,20 +141,20 @@ func test_the_gait_runs_a_followed_pursuit_but_never_a_flank() -> void:
 	var f := _fixture()
 	BattleTaskSystem.track_day(f.repo, f.state)
 	var e := Regiment.edit_of(f.state, f.a)
-	UnitGait.refresh(f.repo, f.state, f.a, e)
+	UnitGait._refresh(f.repo, f.state, f.a, e)
 	assert_eq(e.gait.to_dict(), {"mode": "run", "reason": "pursuit", "until": "task_end"})
 	_place_foe(f, BASE + Vector2i(20000, 0))
 	_arrive(f)
 	_next_day(f)   # search: the unit holds, the gait goes
 	e = Regiment.edit_of(f.state, f.a)
 	e.order = ArmySystem.ORDER_MARCH
-	UnitGait.refresh(f.repo, f.state, f.a, e)
+	UnitGait._refresh(f.repo, f.state, f.a, e)
 	assert_false(e.holds("gait"))
 	var g := _fixture("flank")
 	BattleTaskSystem.track_day(g.repo, g.state)
 	assert_eq(g.state.regiments[g.a].order, ArmySystem.ORDER_MARCH, "a flank is followed too")
 	var ge := Regiment.edit_of(g.state, g.a)
-	UnitGait.refresh(g.repo, g.state, g.a, ge)
+	UnitGait._refresh(g.repo, g.state, g.a, ge)
 	assert_false(ge.holds("gait"))
 
 func test_a_unit_in_a_battle_is_not_tracked() -> void:

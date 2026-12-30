@@ -231,7 +231,7 @@ func test_recruits_join_a_regiment_that_lost_its_commander() -> void:
 func test_a_save_waiting_for_a_commander_goes_on() -> void:
 	var code := _regiment_with_levy()
 	_lose_the_commander(code, "wounded")
-	state.army.project_to_write("levy").close_day(state.absolute_day(), Msg.make("order.refused.recruit_commander_gone"))
+	state.army.project_to_write("levy")._close_day(state.absolute_day(), Msg.make("order.refused.recruit_commander_gone"))
 	state = SuiteData.reloaded(state)
 	state.tick += 20
 	_days(2)
@@ -304,7 +304,7 @@ func test_a_levy_whose_people_already_went_home_ends() -> void:
 func test_a_save_with_a_waiting_levy_resolves() -> void:
 	var code := _regiment_with_levy()
 	Regiment.edit_of(state, code).tie.captured = true
-	state.army.project_to_write("levy").close_day(state.absolute_day(), Msg.make("order.refused.regiment_surrendered"))
+	state.army.project_to_write("levy")._close_day(state.absolute_day(), Msg.make("order.refused.regiment_surrendered"))
 	state = SuiteData.reloaded(state)
 	state.tick += 20
 	var free := int(_books()["free"])

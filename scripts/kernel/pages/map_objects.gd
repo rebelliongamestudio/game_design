@@ -144,8 +144,8 @@ static func kingdom_lines(repo: DataRepository, kingdom: Kingdom,
 		if state != null:
 			lines.append(Msg.make("card.kingdom.wealth", {"what": Intel.wealth_word(repo, Intel.kingdom_wealth_tier(repo, state, code))}))
 	# the grievance the crown's foraging has stored there
-	if state != null and int(state.army.grievance.get(code, 0)) > 0:
-		lines.append(Msg.make("conduct.grievance_line", {"grievance": int(state.army.grievance[code])}))
+	if state != null and ArmyConduct.grievance_of(state, code) > 0:
+		lines.append(Msg.make("conduct.grievance_line", {"grievance": ArmyConduct.grievance_of(state, code)}))
 	if not court.is_empty():
 		lines.append(Msg.make("card.kingdom.court", {"items": court}))
 	return lines

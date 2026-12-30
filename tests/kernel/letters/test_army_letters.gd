@@ -20,7 +20,7 @@ func before_each() -> void:
 
 
 func _event(type: String, regiment := 0, town := 0) -> RegimentNews:
-	return RegimentNews.of_rows([{"type": type, "regiment": codes[regiment], "town": towns[town], "days": 3, "depot": towns[0],
+	return RegimentNews._of_rows([{"type": type, "regiment": codes[regiment], "town": towns[town], "days": 3, "depot": towns[0],
 		"by": repo.kingdoms.keys()[0], "province": repo.provinces.keys()[0], "kingdom": repo.kingdoms.keys()[0]}])[0]
 
 

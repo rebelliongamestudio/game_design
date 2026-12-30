@@ -57,7 +57,7 @@ func _field(tactic: String, att := ["cavalry"], def := ["infantry"], foes := 100
 
 
 func _settle(f: Dictionary) -> void:
-	BattleDay.settle_day(f.repo, f.state)
+	BattleDay._settle_day(f.repo, f.state)
 	f.state.day += 1
 
 

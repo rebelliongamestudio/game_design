@@ -17,7 +17,7 @@ func _substeps() -> int:
 func _run(entry: Regiment, base_bite: int, run_bite: int, count: int) -> int:
 	var ran := 0
 	for i in count:
-		if UnitGait.run_substep(repo, entry, base_bite, run_bite, _substeps()):
+		if UnitGait._run_substep(repo, entry, base_bite, run_bite, _substeps()):
 			ran += 1
 	return ran
 
@@ -27,11 +27,11 @@ func test_tuning_lives_in_csv() -> void:
 	assert_eq(_substeps(), 10)
 
 func test_run_ground_speed_is_120_percent_of_walk() -> void:
-	assert_eq(UnitGait.run_step_m(repo, 100), 120)
-	assert_eq(UnitGait.run_step_m(repo, 0), 0)
+	assert_eq(UnitGait._run_step_m(repo, 100), 120)
+	assert_eq(UnitGait._run_step_m(repo, 0), 0)
 	# 600 m: six walking substeps at 100, five running at 120.
 	assert_eq(ceili(600.0 / 100.0), 6)
-	assert_eq(ceili(600.0 / float(UnitGait.run_step_m(repo, 100))), 5)
+	assert_eq(ceili(600.0 / float(UnitGait._run_step_m(repo, 100))), 5)
 
 func test_full_day_run_costs_130_half_day_115() -> void:
 	# Base 100 a day eaten at day end; the increment is paid per run substep.
@@ -64,7 +64,7 @@ func test_remainder_is_saved_so_small_steps_are_never_free() -> void:
 	assert_eq(_run(entry, 3, 3, 11), 11)
 	assert_eq(entry.supplies, 50)
 	assert_eq(entry.march.run_supply_rem, 9900)
-	assert_true(UnitGait.run_substep(repo, entry, 3, 3, _substeps()))
+	assert_true(UnitGait._run_substep(repo, entry, 3, 3, _substeps()))
 	assert_eq(entry.supplies, 49)
 	assert_eq(entry.march.run_supply_rem, 800)
 
@@ -85,25 +85,25 @@ func test_base_ration_comes_first_and_stores_never_go_negative() -> void:
 	assert_eq(entry.supplies, 100)
 	# A walking substep leaves the remainder untouched.
 	var tight := Regiment.from_dict({"supplies": 100, "run_supply_rem": 4000})
-	assert_false(UnitGait.run_substep(repo, tight, 100, 100, _substeps()))
+	assert_false(UnitGait._run_substep(repo, tight, 100, 100, _substeps()))
 	assert_eq(tight.supplies, 100)
 	assert_eq(tight.march.run_supply_rem, 4000)
 	# The base itself short: walk, the hunger rules take it from there.
 	var hungry := Regiment.from_dict({"supplies": 99})
-	assert_false(UnitGait.run_substep(repo, hungry, 100, 1, _substeps()))
+	assert_false(UnitGait._run_substep(repo, hungry, 100, 1, _substeps()))
 	assert_eq(hungry.supplies, 99)
 
 
-## UnitGait.refresh's choice in its plain form: the commander asked BEFORE any reason to run.
+## UnitGait._refresh's choice in its plain form: the commander asked BEFORE any reason to run.
 ## The reference its faster form must answer like.
 func _refresh_reference(state: GameState, code: String, entry: Regiment) -> void:
 	var gait: Regiment.Gait = entry.gait
 	if gait != null and (gait.until == "town_clear" \
-			or not UnitGait.holds(repo, state, code, entry, gait)):
+			or not UnitGait._holds(repo, state, code, entry, gait)):
 		entry.unset("gait")
 		gait = null
 	if gait != null or entry.order != ArmySystem.ORDER_MARCH \
-			or ArmyRoute.is_naval(repo, state, code) or not UnitGait.commander_runs(repo, state, code):
+			or ArmyRoute.is_naval(repo, state, code) or not UnitGait._commander_runs(repo, state, code):
 		return
 	if entry.tie.disengaging == 1:
 		entry.gait = _gait({"mode": "run", "reason": "withdrawal", "until": "march_end"})
@@ -112,11 +112,11 @@ func _refresh_reference(state: GameState, code: String, entry: Regiment) -> void
 		entry.gait = _gait({"mode": "run", "reason": "pursuit", "until": "task_end"})
 		return
 	for battle: Battle in state.battle.battles:
-		if UnitGait.joins(repo, state, code, entry, battle):
+		if UnitGait._joins(repo, state, code, entry, battle):
 			entry.gait = _gait({"mode": "run", "reason": "join_battle", "until": "battle_over",
 				"battle_id": battle.id})
 			return
-	var town := UnitGait.key_point(repo, state, code, entry)
+	var town := UnitGait._key_point(repo, state, code, entry)
 	if town != "":
 		entry.gait = _gait({"mode": "run", "reason": "key_point", "until": "town_clear", "town": town})
 
@@ -139,7 +139,7 @@ func test_refresh_asks_the_commander_only_with_a_reason_to_run() -> void:
 	var runs := 0
 	var cases := 0
 	for code: String in units:
-		var base: Regiment = ArmyMarch.entry_of(state, code)
+		var base: Regiment = ArmyMarch._entry_of(state, code)
 		var dest := Vector2i(base.x_m + 9000, base.y_m)
 		Battle.take_off(state, Battle.ids(state))
 		state.battle.add_battle(Battle.from_dict({"id": 7, "att": {"units": [String(foes[20])]}, "def": {"units": [friend]}, "place_x_m": dest.x, "place_y_m": dest.y}))
@@ -152,7 +152,7 @@ func test_refresh_asks_the_commander_only_with_a_reason_to_run() -> void:
 			var old := Regiment.from_dict(saved)
 			var new: Regiment = old.clone()
 			_refresh_reference(state, code, old)
-			UnitGait.refresh(repo, state, code, new)
+			UnitGait._refresh(repo, state, code, new)
 			assert_eq(new.to_dict(), old.to_dict(), "%s with %s" % [code, setup])
 			cases += 1
 			runs += 1 if new.gait != null else 0
@@ -162,10 +162,10 @@ func test_refresh_asks_the_commander_only_with_a_reason_to_run() -> void:
 	Battle.take_off(state, Battle.ids(state))
 	# A plain march, no reason to run: the commander is not asked. Asking him looks him up in
 	# the index of the enlisted (MilitaryIndex), which is built at the first question.
-	var plain: Regiment = ArmyMarch.entry_of(state, String(foes[0])).clone()
+	var plain: Regiment = ArmyMarch._entry_of(state, String(foes[0])).clone()
 	plain.order = ArmySystem.ORDER_MARCH
 	MilitaryIndex.invalidate(state)
-	UnitGait.refresh(repo, state, String(foes[0]), plain)
+	UnitGait._refresh(repo, state, String(foes[0]), plain)
 	assert_null(plain.gait)
 	assert_true(state.military_index.is_empty(), "nobody looked the commander up")
 	_refresh_reference(state, String(foes[0]), plain)

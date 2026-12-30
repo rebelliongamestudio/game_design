@@ -109,7 +109,7 @@ func _passer_detours(fighting: bool) -> bool:
 		_in_battle(s, q)
 	ArmyRoute.set_march_m(repo, s, r, o + Vector2i(20000, 0))
 	for day: int in 6:                       # the disc comes into the day's walk after a few days
-		ArmyMarch.march_day(repo, s)
+		ArmyMarch._march_day(repo, s)
 		s.day = mini(s.day + 1, Calendar.DAYS_PER_TICK)
 		if not (s.regiments[r].march.route_m as Array).is_empty():
 			return true

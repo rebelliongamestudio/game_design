@@ -208,7 +208,7 @@ func test_roads_cut_alike_share_a_line() -> void:
 	for unit: String in [code, beside]:
 		assert_string_contains(Words.text(NameAnswers.of(repo, s), letter.facts[0].told()), Units.label_of(repo, unit, s))
 	Regiment.edit_of(s, beside).x_m += 60000
-	assert_eq(MissiveWriter.supply_dispatch(repo, s, RegimentNews.of_rows([{"type": "cut", "regiment": code, "town": town, "by": _raider()},
+	assert_eq(MissiveWriter.supply_dispatch(repo, s, RegimentNews._of_rows([{"type": "cut", "regiment": code, "town": town, "by": _raider()},
 		{"type": "low", "regiment": beside, "town": town, "days": 3}])).facts.size(), 2)
 
 

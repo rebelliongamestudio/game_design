@@ -685,7 +685,7 @@ func __besiege(seat: String) -> bool:
 	var s := __state()
 	if not ArmySieges.can_besiege(repo, s, __realm, seat):
 		return false
-	var before := s.regiments.keys().filter(func(c: String) -> bool: return ArmyTasks.besieging(s, c) == seat)
+	var before := s.regiments.keys().filter(func(c: String) -> bool: return ArmyTasks._besieging(s, c) == seat)
 	if not before.is_empty():
 		__press_the_siege(seat)
 	__summon()
@@ -1010,7 +1010,7 @@ func __rest_the_broken() -> void:
 ## when a foe holds that.
 func __call_home(code: String) -> void:
 	var s := __state()
-	var home := HouseLevies.home_town(repo, s, code)
+	var home := HouseLevies._home_town(repo, s, code)
 	if not __afield.has(code) or home == "":
 		return
 	if SupplyLines.home_town(repo, s, code) != "":
