@@ -4,11 +4,11 @@ extends "res://tests/ui/war_room_court.gd"
 
 
 func before_each() -> void:
-	session.kernel.data.balance["frame_share_ms"] = 6.0
+	LookTables.numbers["frame_share_ms"] = 6.0
 
 
 func after_each() -> void:
-	session.kernel.data.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 
 
 func _home() -> int:
@@ -50,6 +50,6 @@ func test_a_language_chosen_after_it_was_readied_is_the_rooms() -> void:
 
 ## In the tests frames share nothing out, and nothing is begun for a room nobody opens.
 func test_nothing_is_begun_where_frames_share_nothing_out() -> void:
-	session.kernel.data.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 	var r := await _court()
 	assert_null(r.war_room_screen().view().__relief_work)
