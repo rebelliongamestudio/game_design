@@ -26,7 +26,7 @@
 - **不是每次遇敌都停。** 只有一连串交战的第一次，或者胜算不好的时候才停，其余的记进日志。*同意过，[#1796](https://github.com/rebelliongamestudio/game_design/issues/1796#issuecomment-8140749139)：「都按建议」。*
 - **打开任何一页，时间都停**；关上以后恢复原来的样子。*选过，[#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071)，TIME-3。法律、信件、技艺、编年史、典籍还没这样做。*
 - **剧情和遇敌之后，时间自己接着走；坏消息之后停着，等玩家来按。** *选过，[#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071)，TIME-4。*
-- **暂停要看得见。** 地图上所有会动的都冻结，风和待机的士兵也停；地图上出现一个淡淡的罗盘，一边变透明一边慢慢停住，最后留下很淡的一层，中间是暂停的形状。*说过，[#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071)：「我希望游戏时间暂停的话，所有动画全部冻结，包括风，士兵待机全部冻结，整个游戏地图画面出现一个淡淡的逐步透明的罗盘缓缓暂停的动画，最后定格在非常淡的一层罗盘，中间是一个暂停的形状」。还没做。*
+- **暂停要看得见。** 地图上所有会动的都冻结，风和待机的士兵也停；地图上出现一个淡淡的罗盘，一边变透明一边慢慢停住，最后留下很淡的一层，中间是暂停的形状。*说过，[#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071)：「我希望游戏时间暂停的话，所有动画全部冻结，包括风，士兵待机全部冻结，整个游戏地图画面出现一个淡淡的逐步透明的罗盘缓缓暂停的动画，最后定格在非常淡的一层罗盘，中间是一个暂停的形状」。已经做好，[#2272](https://github.com/rebelliongamestudio/game_design/issues/2272)。* 罗盘是细长指针的星芒。*选过，[#2291](https://github.com/rebelliongamestudio/game_design/pull/2291)：「用星芒」。*
 - **一幕还开着，别的窗口不能盖上来。** *同意过，#1796。*
 - **敌人越过边境的消息，不停时钟。** *选过，[#1359](https://github.com/rebelliongamestudio/game_design/issues/1359#issuecomment-8065811326)。*
 
