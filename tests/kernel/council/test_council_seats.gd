@@ -146,7 +146,7 @@ func test_a_month_with_the_chair_empty_and_one_with_it_taken() -> void:
 
 ## Who sits in the chair speaks for it and is found at the table.
 func test_the_new_one_speaks_from_the_chair() -> void:
-	assert_ne(ConcernScanner.speaker(state, data, SEAT), SEAT)
+	assert_ne(EmptySeats.speaker(data, state, SEAT), SEAT)
 	__fill(TESSA)
 	state.metrics["unrest"] = 90.0
 	var concerns := ConcernScanner.scan(state, data)

@@ -54,7 +54,7 @@ static func scan(state: GameState, data: DataRepository, treasury_income: Varian
 			value = __ahead(row, state, int(a_month[metric]))
 		var speaks_at := __speaks_at(row, state, data, bill)
 		if __past(row, value, speaks_at):
-			out.append({"seat": speaker(state, data, row.seat), "metric": metric, "value": value,
+			out.append({"seat": EmptySeats.speaker(data, state, row.seat), "metric": metric, "value": value,
 				"line": __line(row, state, data, bill), "told": row.told,
 				"severity": clampf(absf(value - speaks_at) / maxf(speaks_at, 1.0), 0.05, 1.0)})
 			if metric == EMPTY_CAPITAL:
@@ -126,17 +126,6 @@ static func __ahead(row: ConcernRule, state: GameState, a_month: int) -> float:
 	return float(state.metrics[row.metric]) + float(a_month) * float(maxi(row.by_tick - state.tick, 0))
 
 
-## Who speaks for `seat`: its own minister, or with the chair empty the first filled seat
-## of council_seats.csv. `seat` itself when nobody sits.
-static func speaker(state: GameState, data: DataRepository, seat: String) -> String:
-	if state.council.has(seat):
-		return seat
-	for other: String in data.seats:
-		if state.council.has(other):
-			return other
-	return seat
-
-
 ## Whether `value` of `metric` would worry a minister today.
 static func worries(state: GameState, data: DataRepository, metric: String, value: float) -> bool:
 	for row: ConcernRule in data.concerns:
@@ -190,7 +179,7 @@ static func treasury_months(state: GameState, data: DataRepository, a_month: int
 	var months := maxi(1, (maxi(int(state.metrics["treasury"]), 0) + drain - 1) / drain)
 	if months > warn:
 		return []
-	return [{"seat": speaker(state, data, "steward"), "metric": "treasury_months", "told": "treasury_months", "value": months,
+	return [{"seat": EmptySeats.speaker(data, state, "steward"), "metric": "treasury_months", "told": "treasury_months", "value": months,
 		"day": Calendar.date(state.tick + months - 1),
 		"severity": clampf(float(warn + 1 - months) / float(warn), 0.05, 1.0)}]
 

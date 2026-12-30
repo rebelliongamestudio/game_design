@@ -244,7 +244,7 @@ func test_a_cell_and_the_way_out_of_it() -> void:
 	assert_true(sys.execute(__jail(ANSEL), __settled(s)).ok)
 	assert_eq(float(s.metrics["legitimacy"]) - before, data.bal("imprison_legitimacy"))
 	assert_true((s.characters[ANSEL] as Character).is_held())
-	assert_true(Punishments.in_a_cell(s, ANSEL))
+	assert_true(FactionSystem.in_a_cell(s, ANSEL))
 	assert_true(TriggerDsl.evaluate("held=" + ANSEL, s, data), "the story reads the same mark")
 	assert_eq(Tie.edge(s, EDGAR, KING).type, Tie.FEUD)
 	s.cooldowns.clear()
@@ -267,7 +267,7 @@ func test_a_cell_and_the_way_out_of_it() -> void:
 ## Whom the story put in a cell the king may let go once no scene counts on finding them there.
 func test_the_storys_prisoners_are_the_kings_too() -> void:
 	EventEffects.apply("hold:%s:taken; leave_court:%s:taken" % [CHANCELLOR, CHANCELLOR], s, data)
-	assert_true(Punishments.in_a_cell(s, CHANCELLOR))
+	assert_true(FactionSystem.in_a_cell(s, CHANCELLOR))
 	s.tick = 13
 	assert_eq(Msg.key_of(sys.validate(__free(CHANCELLOR), __settled(s))), "order.refused.punish_unsettled")
 	s.tick = 17
@@ -280,9 +280,9 @@ func test_the_storys_prisoners_are_the_kings_too() -> void:
 func test_a_hostage_at_court_can_go_to_a_cell() -> void:
 	FactionSystem.end(data, s, PARTY, "it broke up")
 	EventEffects.apply("hold:char_aymer:his father's sake", s, data)
-	assert_false(Punishments.in_a_cell(s, "char_aymer"))
+	assert_false(FactionSystem.in_a_cell(s, "char_aymer"))
 	assert_true(sys.execute(__jail("char_aymer"), __settled(s)).ok)
-	assert_true(Punishments.in_a_cell(s, "char_aymer"))
+	assert_true(FactionSystem.in_a_cell(s, "char_aymer"))
 
 
 ## What the person's page offers: the cell and the border, or for one he holds the way out.

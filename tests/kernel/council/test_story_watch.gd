@@ -60,3 +60,15 @@ func test_an_older_save_gets_it_as_it_loads() -> void:
 	assert_eq(session.run(&"load_campaign", [session.save_path]), Kernel.Result.OK)
 	assert_eq(session.kernel.state.story_hold.to_dict(), kept)
 	DirAccess.remove_absolute(session.save_path)
+
+
+## Effects of one line follow each other: what the first changes of the story, the second finds written down.
+func test_an_effect_finds_what_the_one_before_it_changed() -> void:
+	var s := session.kernel.state.copy()
+	s.tick = 24
+	EventEffects.apply("flag:crown_officers", s, data)
+	assert_eq(s.story_hold.put_down, [] as Array[String], "alone, it is written down by whoever had it applied")
+	s = session.kernel.state.copy()
+	s.tick = 24
+	EventEffects.apply("flag:crown_officers;flag:something_else", s, data)
+	assert_eq(s.story_hold.put_down, [PARTY] as Array[String])

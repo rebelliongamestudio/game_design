@@ -106,7 +106,7 @@ func test_empty_chairs() -> void:
 			assert_eq(__asked(k.court.seat_offers(seat)), __asked(by_rule), seat)
 			filled += by_rule.size()
 			assert_eq(k.court.spokesman_for(seat),
-				String(k.state.council.get(ConcernScanner.speaker(k.state, data, seat), "")), seat)
+				String(k.state.council.get(EmptySeats.speaker(data, k.state, seat), "")), seat)
 		assert_eq(asked, CouncilSeats.to_fill(data, k.state), "the seats the model is told of")
 	assert_gt(filled, 0)
 

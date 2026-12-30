@@ -52,7 +52,7 @@ func generate(state: GameState, concerns: Array, treasury_income: Variant = null
 		if out.size() >= FEWEST:
 			break
 		if __may_propose(state, out, cand):
-			cand["seat"] = ConcernScanner.speaker(state, data, String(cand["seat"]))
+			cand["seat"] = EmptySeats.speaker(data, state, String(cand["seat"]))
 			cand["source"] = "standing"
 			out.append(cand)
 	return out
