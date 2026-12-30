@@ -69,7 +69,7 @@ func test_a_days_ride_by_hand() -> void:
 	# Day 5: the last 70 km cost exactly the day's 140,000; he arrives as it ends.
 	var ev := CourierArrivals.ride_day(repo, s)
 	assert_eq(ev.size(), 1)
-	assert_eq(String(ev[0]["type"]), "delivered")
+	assert_eq(ev[0].what, "delivered")
 	assert_true(s.couriers.is_empty(), "gone on delivery")
 
 
@@ -95,11 +95,11 @@ func test_an_older_order_arriving_late_is_set_aside() -> void:
 	assert_eq(_types(CourierSystem.setting_out(repo, s, 0)), ["set_out", "set_out"], "both set out")
 	var first := CourierArrivals.ride_day(repo, s)
 	assert_eq(_types(first), ["delivered"], "the newer arrives as the first day ends")
-	assert_eq(int(first[0]["courier"]), 2)
+	assert_eq(first[0].courier, 2)
 	var later: Array = []
 	for i in 3:
 		later.append_array(CourierArrivals.ride_day(repo, s))
-	assert_eq(String(later[0]["type"]), "stale", "the older order is set aside")
+	assert_eq(later[0].what, "stale", "the older order is set aside")
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_GARRISON, "the newer order stands")
 
 
@@ -107,7 +107,7 @@ func test_a_vanished_regiment_leaves_the_orders_undelivered() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	_courier(s, 1, "no_such_regiment", [[10000, 0, "road"]], CourierOrder.new("ARMY_GARRISON"))
 	var ev := CourierArrivals.ride_day(repo, s)
-	assert_eq(String(ev[0]["type"]), "lost")
+	assert_eq(ev[0].what, "lost")
 	assert_eq(s.couriers, [])
 
 
@@ -117,7 +117,7 @@ func test_the_fuse() -> void:
 	_courier(s, 1, _marcher(), [[9000000, 0, "road"]], CourierOrder.new("ARMY_GARRISON"))
 	assert_eq(CourierArrivals.ride_day(repo, s), [])
 	assert_eq(CourierArrivals.ride_day(repo, s), [])
-	assert_eq(String(CourierArrivals.ride_day(repo, s)[0]["type"]), "fuse")
+	assert_eq(CourierArrivals.ride_day(repo, s)[0].what, "fuse")
 	assert_eq(s.couriers, [])
 
 
@@ -132,7 +132,7 @@ func test_bad_weather_slows_him_and_is_announced_once_a_spell() -> void:
 	c.y_m = at.y
 	var ev := CourierArrivals.ride_day(repo, s)
 	assert_eq(_types(ev), ["slow"])
-	assert_eq(String(ev[0]["weather"]), "blizzard")
+	assert_eq(ev[0].weather, "blizzard")
 	# 900 km of road at 400‰ costs 2,250,000: 15 days at 160,000, so he rides
 	# 2,250,000 / 15 = 150,000 a day — x 400‰ = 60 km in a blizzard, the
 	# tiers forced to 1000.
@@ -173,8 +173,8 @@ func test_a_ride_survives_a_save_mid_road() -> void:
 
 func _types(events: Array) -> Array:
 	var out: Array = []
-	for e: Dictionary in events:
-		out.append(String(e["type"]))
+	for e: CourierRide in events:
+		out.append(e.what)
 	return out
 
 
@@ -189,10 +189,10 @@ func test_he_is_seen_to_leave_the_capital_once() -> void:
 	var c := CourierSystem.dispatch(repo, s, CourierKind.ORDINARY, code, CourierOrder.new("ARMY_GARRISON"))
 	var ev := CourierSystem.setting_out(repo, s, 0)
 	assert_eq(_types(ev), ["set_out"], "he sets out as his first day begins")
-	assert_eq(int(ev[0]["courier"]), c.id)
-	assert_eq(int(ev[0]["capital"]), 1, "dispatch put him on the capital's spot")
+	assert_eq(ev[0].courier, c.id)
+	assert_true(ev[0].from_capital, "dispatch put him on the capital's spot")
 	var label := Units.label_of(repo, code)
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(ev[0]))), "A courier leaves the capital for %s." % label)
+	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, ev[0])), "A courier leaves the capital for %s." % label)
 	assert_eq(CourierSystem.setting_out(repo, s, c.id), [], "said once")
 	assert_eq(c, s.couriers[0], "nothing written")
 	assert_false(_types(CourierArrivals.ride_day(repo, s)).has("set_out"), "never at a day's end")
@@ -204,21 +204,30 @@ func test_a_courier_not_from_the_capital_just_rides() -> void:
 	var code := _marcher()
 	_courier(s, 1, code, [[100000, 0, "road"]], CourierOrder.new("ARMY_GARRISON"))
 	var ev := CourierSystem.setting_out(repo, s, 0)
-	assert_eq(int(ev[0]["capital"]), 0)
+	assert_false(ev[0].from_capital)
 	var label := Units.label_of(repo, code)
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(ev[0]))), "A courier rides for %s." % label)
+	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, ev[0])), "A courier rides for %s." % label)
+
+
+## A turn of one who takes orders to the regiment `target`, or a letter elsewhere.
+func _turn(what: String, target: String) -> CourierRide:
+	var ride := CourierRide.Orders.new() if target == _marcher() else CourierRide.new()
+	ride.what = what
+	ride.regiment = target
+	ride.weather = "snow" if what == CourierRide.SLOW else ""
+	return ride
 
 
 func test_headlines() -> void:
 	var code := _marcher()
 	var label := Units.label_of(repo, code)
-	assert_eq(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, KernelEvent.OfCourier.of({"type": "delivered", "regiment": code}))), "Orders delivered to %s." % label)
-	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, KernelEvent.OfCourier.of({"type": "slow", "regiment": code, "weather": "snow"}))), "snow")
-	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, KernelEvent.OfCourier.of({"type": "stale", "regiment": code}))), "set aside")
-	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, KernelEvent.OfCourier.of({"type": "lost", "regiment": code}))), "undelivered")
-	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, KernelEvent.OfCourier.of({"type": "fuse", "regiment": code}))), "undelivered")
+	assert_eq(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, _turn("delivered", code))), "Orders delivered to %s." % label)
+	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, _turn("slow", code))), "snow")
+	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, _turn("stale", code))), "set aside")
+	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, _turn("lost", code))), "undelivered")
+	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, _turn("fuse", code))), "undelivered")
 	var line := func(type: String, target: String) -> String:
-		return Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, KernelEvent.OfCourier.of({"type": type, "regiment": target, "weather": "snow"})))
+		return Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, _turn(type, target)))
 	assert_eq(line.call("set_out", ""), "A courier rides for the king.", "a battle report")
 	assert_string_contains(line.call("lapsed", code), "take the seat", "a seat that is gone is all that lapses without a reason")
 	assert_eq(line.call("delivered", Courier.TO_KING), "The letter reaches the king.")

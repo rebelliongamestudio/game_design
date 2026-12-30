@@ -10,7 +10,7 @@ const ATTACK_ENDED := "attack_ended"
 
 var works: Array = []  ## finished: {cell, building}
 var arrivals: Array = []  ## codes, as ArmyMarch.untold_arrivals tells them
-var couriers: Array = []  ## CourierArrivals.ride_day's
+var couriers: Array[CourierRide] = []  ## CourierArrivals.ride_day's
 var battles: Array[BattleNews] = []  ## each with the `substep_index` it came in
 var sieges: Array[WarNews] = []  ## HostSieges.settle_day's
 var raids: Array[WarNews] = []  ## RaidSystem.settle_day's

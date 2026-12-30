@@ -171,7 +171,7 @@ static func prepare(repo: DataRepository, state: GameState, c: Courier) -> Varia
 	return ""
 
 
-static func ride(repo: DataRepository, state: GameState, c: Courier, today: int, events: Array) -> bool:
+static func ride(repo: DataRepository, state: GameState, c: Courier, today: int, events: Array[CourierRide]) -> bool:
 	var failure: Variant = prepare(repo, state, c)
 	c.days += 1
 	if c.days > int(repo.bal("courier_max_days")):
@@ -191,14 +191,14 @@ static func ride(repo: DataRepository, state: GameState, c: Courier, today: int,
 				letters.fulfillment.phase = "failed"
 			else:
 				letters.offers[order.realm].phase = "failed"
-		events.append(CourierSystem.event_of("fuse", c))
+		events.append(CourierSystem.event_of(CourierRide.FUSE, c))
 		return false
 	var returning: Array[CourierOrder] = []
 	for order: CourierOrder.Letter in c.orders:
 		var reply := __arrive(repo, state, c, order, failure)
 		if reply != null:
 			returning.append(reply)
-	events.append(CourierSystem.event_of("delivered", c))
+	events.append(CourierSystem.event_of(CourierRide.DELIVERED, c))
 	if returning.is_empty():
 		return false
 	c.orders = returning

@@ -15,8 +15,8 @@ static func of(journal: DayJournal, day: int, idled: Array, hazards: Array, work
 	for said: Dictionary in journal.attacks_ended:
 		if not CampBurning.is_end(said):   # the hunt after a foe ends as the day begins
 			out.append(KernelEvent.AttackEnded.new(said))
-	for row: Dictionary in journal.couriers:
-		out.append(KernelEvent.OfCourier.of(row))
+	for ride in journal.couriers:
+		out.append(KernelEvent.OfCourier.new(ride.clone() as CourierRide))
 	for code: String in journal.arrivals:
 		out.append(KernelEvent.ColumnArrived.new(code))
 	out.append_array(__battles_over(battles_over))

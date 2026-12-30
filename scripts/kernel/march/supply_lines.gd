@@ -220,10 +220,11 @@ static func slip_words(repo: DataRepository, state: GameState, code: String) -> 
 ## What a day's courier events made of the supply points they brought
 ## (CourierArrivals.deliver's `supply`): wagons that set out, and orders that
 ## came to nothing. For the day's supply dispatch.
-static func delivered_events(courier_events: Array) -> Array[RegimentNews]:
+static func delivered_events(couriers: Array[CourierRide]) -> Array[RegimentNews]:
 	var out: Array[RegimentNews] = []
-	for e: Dictionary in courier_events:
-		out.append_array(RegimentNews.of_rows(e.get("supply", [])))
+	for ride in couriers:
+		if ride is CourierRide.Orders:
+			out.append_array((ride as CourierRide.Orders).supply)
 	return out
 
 
