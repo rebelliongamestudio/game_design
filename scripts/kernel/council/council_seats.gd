@@ -66,12 +66,12 @@ static func offers(repo: DataRepository, state: GameState, seat: String) -> Arra
 ## `who` has `seat` from now on, and leaves the command and the seat they had. Whoever held it stays at
 ## court without one.
 static func put(state: GameState, seat: String, who: String) -> void:
-	var c: Character = state.characters[who]
 	MilitaryCommanders.relieve(state, who, Msg.make("army.personnel.called_to_council"))
+	var c := Character.edit_of(state, who)
 	if String(state.council.get(c.seat, "")) == who:
 		state.council.erase(c.seat)
 	if state.council.has(seat):
-		(state.characters[state.council[seat]] as Character).seat = ""
+		Character.edit_of(state, state.council[seat]).seat = ""
 	state.council[seat] = who
 	c.seat = seat
 
@@ -79,7 +79,7 @@ static func put(state: GameState, seat: String, who: String) -> void:
 ## Takes `who` off the court (Character.LEFT_COURT) and out of the council; the
 ## seat that falls vacant, "" for none.
 static func vacate(state: GameState, who: String) -> String:
-	var c: Character = state.characters[who]
+	var c := Character.edit_of(state, who)
 	var left := c.seat
 	if not Character.LEFT_COURT in c.flags:
 		c.flags.append(Character.LEFT_COURT)
@@ -93,7 +93,7 @@ static func vacate(state: GameState, who: String) -> String:
 static func go_over(state: GameState, who: String) -> void:
 	@warning_ignore("return_value_discarded")  # the seat is a matter of its own
 	vacate(state, who)
-	var flags: Array = (state.characters[who] as Character).flags
+	var flags: Array = Character.edit_of(state, who).flags
 	if not Character.WENT_OVER in flags:
 		flags.append(Character.WENT_OVER)
 
@@ -101,7 +101,7 @@ static func go_over(state: GameState, who: String) -> void:
 ## The way back from `vacate` and `go_over`: the court finds the person again. The seat they held
 ## stays as it is.
 static func come_back(state: GameState, who: String) -> void:
-	var flags: Array = (state.characters[who] as Character).flags
+	var flags: Array = Character.edit_of(state, who).flags
 	flags.erase(Character.LEFT_COURT)
 	flags.erase(Character.WENT_OVER)
 

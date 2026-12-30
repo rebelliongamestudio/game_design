@@ -715,7 +715,7 @@ func __council_of(beat: String, tick: int, flags: Array = []) -> GameState:
 func __set_facts(s: GameState, facts: Array) -> void:
 	for fact: String in facts:
 		if fact.begins_with("held="):
-			(s.characters[fact.substr(5)] as Character).hold(true)
+			Character.edit_of(s, fact.substr(5)).hold(true)
 		else:
 			s.court.event_state_to_write().flags.append(fact)
 

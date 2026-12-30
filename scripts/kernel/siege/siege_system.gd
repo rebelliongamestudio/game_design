@@ -336,7 +336,7 @@ static func _council_gain(repo: DataRepository, state: GameState, town: String, 
 			continue
 		var axis := OpinionDrift.dominant_axis(sig, c.ideology) if not sig.is_empty() else "realm"
 		var reason := Msg.make("opinion.reason.town_taken", {"town": town, "kingdom": kingdom, "stance": "supports", "axis": axis})
-		c.change_opinion(delta, reason, state.tick)
+		Character.edit_of(state, id).change_opinion(delta, reason, state.tick)
 		out.append(Change.OfOpinion.new(id, delta, reason))
 	return out
 

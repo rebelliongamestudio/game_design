@@ -76,7 +76,7 @@ static func settle_end(repo: DataRepository, state: GameState, battle: Battle, e
 	var leader := battle.side(winner).commander
 	if state.characters.get(leader) is Character:
 		var prestige := int(repo.bal(won_by + "_prestige"))
-		(state.characters[leader] as Character).change_attribute("prestige", prestige, reason, state.tick)
+		Character.edit_of(state, leader).change_attribute("prestige", prestige, reason, state.tick)
 		line.effects.append(BattleRite.Moved.of(BattleRite.Moved.PRESTIGE, leader, prestige, reason))
 	if won_by == SmallForce.LAST_STAND:
 		for code in stood:

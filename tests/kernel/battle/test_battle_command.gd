@@ -17,7 +17,7 @@ func test_selection_uses_martial_then_prestige_then_stable_id() -> void:
 	assert_eq(Command.select(state, ids, ""), "A")
 	assert_eq(ids, ["C", "B", "A"], "selection must not reorder caller eligibility")
 	assert_eq(Command.select(state, ["A", "C", "B"], ""), "A")
-	state.characters["C"].attributes["prestige"] = 41
+	Character.edit_of(state, "C").attributes["prestige"] = 41
 	assert_eq(Command.select(state, ids, ""), "C")
 
 func test_valid_nominee_overrides_automatic_ranking() -> void:

@@ -25,7 +25,7 @@ func before_each() -> void:
 	s.court.event_state_to_write().scheduled.clear()
 	FactionSystem.found(data, s, PARTY, "petition", 60, [CORINA])
 	s.realm.factions[PARTY].heard.merge({"petition": 16, "obstruction": 18})
-	s.characters[DUKE].opinion = -40
+	Character.edit_of(s, DUKE).opinion = -40
 	s.tick = 26
 
 
@@ -56,7 +56,7 @@ func __line() -> int:
 func test_the_text_is_the_one_of_how_she_learned_it() -> void:
 	for case: Array in [["nora_told", 0, "c0_33"], ["malvern_shamed", 0, "c0_33s"],
 			["malvern_secret_buried", 0, "c0_33d"], ["malvern_secret_buried", -1, "c0_33n"]]:
-		s.characters[NORA].opinion = __line() + int(case[1])
+		Character.edit_of(s, NORA).opinion = __line() + int(case[1])
 		assert_eq(__settled([case[0], "aymer_resentful"]), [case[2]], str(case))
 		assert_eq(__settled([case[0], "aymer_resentful"], 26), [], "not before month 27")
 		assert_eq(__settled([case[0], "aymer_resentful"], 36), [], "nor after month 35")
@@ -109,7 +109,7 @@ func test_the_princess_who_goes_over_stands_in_the_faction() -> void:
 	s.tick = 28
 	FactionCourse.settle_month(data, s)
 	assert_true(s.realm.factions[PARTY].members.has(NORA), "a month does not take her from it")
-	s.characters[DUKE].opinion = 100
+	Character.edit_of(s, DUKE).opinion = 100
 	assert_eq(__settled(["petition_refused"], 29), [], "no candle, and no empty table")
 
 

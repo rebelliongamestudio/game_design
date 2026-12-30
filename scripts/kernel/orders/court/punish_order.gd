@@ -20,7 +20,7 @@ func carry_out() -> void:
 	if __mode() != Punishments.REPRIMAND:
 		__take_away(request.target, __mode())
 		return
-	(state.characters[request.target] as Character).change_opinion(int(data.bal("punish_opinion")),
+	Character.edit_of(state, request.target).change_opinion(int(data.bal("punish_opinion")),
 		Msg.make("opinion.reason.reprimanded"), state.tick)
 
 
@@ -58,7 +58,7 @@ func __take_away(who: String, mode: String) -> void:
 	var jailed := mode == Punishments.IMPRISON
 	Deeds.note(state, Deeds.IMPRISONED if jailed else Deeds.EXILED, who, (state.characters[who] as Character).seat)
 	__remove(who, Msg.make("army.personnel.imprisoned" if jailed else "army.personnel.exiled"))
-	var person: Character = state.characters[who]
+	var person := Character.edit_of(state, who)
 	person.hold(jailed)
 	person.change_opinion(int(data.bal(mode + "_opinion")), Msg.make("opinion.reason.imprisoned" if jailed else "opinion.reason.exiled"), state.tick)
 	if jailed:

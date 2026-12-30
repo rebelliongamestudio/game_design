@@ -104,7 +104,7 @@ func test_the_place_in_the_card_and_the_building_chosen_stay() -> void:
 	var scroll: ScrollContainer = panel.find_child("CardScroll", true, false)
 	scroll.scroll_vertical = 60
 	var first := panel.actions_box().get_child(0)
-	session.fixture(func(s: GameState) -> void: s.characters.values()[0].flags.append("elsewhere"))
+	session.fixture(func(s: GameState) -> void: Character.edit_of(s, s.characters.keys()[0]).flags.append("elsewhere"))
 	await wait_process_frames(4)
 	assert_ne(panel.actions_box().get_child(0), first, "drawn again")
 	assert_eq(scroll.scroll_vertical, 60)
@@ -147,7 +147,7 @@ func test_much_gold_goes_by_a_second_press_with_its_price_said() -> void:
 	assert_eq(float(__state().metrics["treasury"]), 20000.0, "nothing is paid yet")
 	assert_string_starts_with(__order("ROYAL_RELIEF").text, "Press again: ")
 	assert_eq((panel.actions_box().get_node("PriceNote") as Label).text, "It takes 3,000 gold from the treasury and leaves 17,000.")
-	session.fixture(func(s: GameState) -> void: s.characters.values()[0].flags.append("elsewhere"))
+	session.fixture(func(s: GameState) -> void: Character.edit_of(s, s.characters.keys()[0]).flags.append("elsewhere"))
 	await wait_process_frames(2)
 	assert_string_starts_with(__order("ROYAL_RELIEF").text, "Press again: ", "a day does not make him start again")
 	__order("ROYAL_RELIEF").pressed.emit()

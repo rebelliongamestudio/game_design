@@ -105,6 +105,6 @@ static func _council(repo: DataRepository, state: GameState, town: String, host_
 			continue
 		var axis := OpinionDrift.dominant_axis(sig, c.ideology) if not sig.is_empty() else "realm"
 		var reason := Msg.make(EnemyHost.told_of(state, host_code, "opinion.reason.town_lost"), {"town": town, "stance": "opposes", "axis": axis})
-		c.change_opinion(delta, reason, state.tick)
+		Character.edit_of(state, id).change_opinion(delta, reason, state.tick)
 		out.append(Change.OfOpinion.new(id, delta, reason))
 	return out

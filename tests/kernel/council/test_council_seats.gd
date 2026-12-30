@@ -101,7 +101,7 @@ func test_who_cannot_be_asked() -> void:
 
 
 func test_one_who_thinks_ill_of_the_king_will_not_serve() -> void:
-	(state.characters[QUEEN] as Character).opinion = int(data.bal("recruit_min_opinion")) - 1
+	Character.edit_of(state, QUEEN).opinion = int(data.bal("recruit_min_opinion")) - 1
 	assert_eq(__why(QUEEN), "order.refused.will_not_serve")
 	assert_false(__advice().any(func(s: Dictionary) -> bool: return s["request"].params["candidate"] == QUEEN))
 

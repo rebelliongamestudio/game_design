@@ -135,11 +135,7 @@ static func settle(repo: DataRepository, state: GameState, id: String) -> Done:
 	var written := tx.work.army.proposal_to_write(id)
 	written.status = "fulfilled"
 	written.result = result
-	tx.commit(["prisoner_batches", "prisoner_events", "military_cohorts", "military_rosters", "military_events", "metrics", "world"],
-		["characters"])   # below: whoever holds one of them goes on holding the same
-	for person: String in tx.work.characters:
-		(state.characters[person] as Character).opinion = (tx.work.characters[person] as Character).opinion
-		(state.characters[person] as Character).opinion_log = (tx.work.characters[person] as Character).opinion_log
+	tx.commit(["prisoner_batches", "prisoner_events", "military_cohorts", "military_rosters", "military_events", "metrics", "world"])
 	return done
 
 
@@ -220,7 +216,7 @@ static func __tell_houses(repo: DataRepository, work: GameState, proposal: Priso
 		realms.sort()
 		for realm: String in realms:
 			if realm == repo.resolve_realm("player_realm"):
-				person.change_opinion(points, said, work.tick)
+				Character.edit_of(work, id).change_opinion(points, said, work.tick)
 				continue
 			var ruler := DevelopmentSystem.ruler_of(repo, work, realm)
 			if ruler != null and ruler.id != id:

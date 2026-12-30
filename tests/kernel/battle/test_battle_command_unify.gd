@@ -37,8 +37,8 @@ func _fixture(a_skill := 5, b_skill := 7) -> Dictionary:
 	var a := String(state.military_rosters[p1].commander_id)
 	var b_id := String(state.military_rosters[p2].commander_id)
 	assert_ne(a, b_id)
-	state.characters[a].skills["sk_martial"] = a_skill
-	state.characters[b_id].skills["sk_martial"] = b_skill
+	Character.edit_of(state, a).skills["sk_martial"] = a_skill
+	Character.edit_of(state, b_id).skills["sk_martial"] = b_skill
 	return {"repo": repo, "state": state, "p1": p1, "p2": p2, "a": a, "b": b_id, "b1": b1, "b2": b2}
 
 func _merge(f: Dictionary) -> Battle:
@@ -59,12 +59,12 @@ func test_better_martial_commander_wins_and_union_row_names_both() -> void:
 
 func test_prestige_then_smaller_id_break_ties() -> void:
 	var f := _fixture(6, 6)
-	f.state.characters[f.a].attributes["prestige"] = 3
-	f.state.characters[f.b].attributes["prestige"] = 4
+	Character.edit_of(f.state, f.a).attributes["prestige"] = 3
+	Character.edit_of(f.state, f.b).attributes["prestige"] = 4
 	assert_eq(_merge(f).def.commander, f.b)
 	var g := _fixture(6, 6)
-	g.state.characters[g.a].attributes["prestige"] = 4
-	g.state.characters[g.b].attributes["prestige"] = 4
+	Character.edit_of(g.state, g.a).attributes["prestige"] = 4
+	Character.edit_of(g.state, g.b).attributes["prestige"] = 4
 	var want: String = g.a if g.a < g.b else g.b
 	assert_eq(_merge(g).def.commander, want)
 

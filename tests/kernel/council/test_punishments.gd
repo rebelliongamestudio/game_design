@@ -213,7 +213,7 @@ func test_the_kins_feud_does_not_heal() -> void:
 		RelationshipGraph.drift(s, data)
 	assert_almost_eq(Tie.feeling(s, EDGAR, KING), fell, 0.001)
 	assert_eq(Tie.edge(s, EDGAR, KING).type, Tie.FEUD)
-	(s.characters[EDGAR] as Character).opinion = 100
+	Character.edit_of(s, EDGAR).opinion = 100
 	assert_eq(FactionSystem.resolve_of(s, EDGAR, DUKE),
 		clampi(50 + roundi((Tie.feeling(s, EDGAR, DUKE) - fell) / 2.0), 0, 100))
 	assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), SaveLoad.state_hash(s))

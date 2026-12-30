@@ -17,7 +17,7 @@ func refusal(_fee: float) -> Dictionary:
 
 func carry_out() -> void:
 	var who := request.target
-	var person: Character = state.characters[who]
+	var person := Character.edit_of(state, who)
 	person.hold(false)
 	CouncilSeats.come_back(state, who)
 	person.change_opinion(int(data.bal("free_opinion")), Msg.make("opinion.reason.freed"), state.tick)

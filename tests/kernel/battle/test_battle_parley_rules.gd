@@ -77,7 +77,7 @@ func test_a_bold_man_calls_a_cautious_one_does_not() -> void:
 	var f := _battle()
 	var foe_side := "def" if BattleParley.crown_side(f.state, f.battle) == "att" else "att"
 	var man := BattleParley.champions(f.repo, f.state, f.battle, foe_side)[0]
-	var c: Character = f.state.characters[man]
+	var c := Character.edit_of(f.state, man)
 	c.skills["sk_martial"] = 20
 	c.attributes["boldness"] = 90
 	c.attributes["temper"] = 90
@@ -91,7 +91,7 @@ func test_no_enemy_call_in_its_cooldown() -> void:
 	var f := _battle()
 	var foe_side := "def" if BattleParley.crown_side(f.state, f.battle) == "att" else "att"
 	var man := BattleParley.champions(f.repo, f.state, f.battle, foe_side)[0]
-	var c: Character = f.state.characters[man]
+	var c := Character.edit_of(f.state, man)
 	c.skills["sk_martial"] = 20
 	c.attributes["boldness"] = 90
 	c.attributes["temper"] = 90
