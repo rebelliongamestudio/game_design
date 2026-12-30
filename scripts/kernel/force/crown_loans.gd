@@ -143,7 +143,7 @@ static func securities(repo: DataRepository, state: GameState, lender: String) -
 	var towns := MapEconomy.burg_cells(repo)
 	var held := MapManors.controlled_provinces(repo, state)
 	var burgs: Array = towns.keys().filter(
-		func(b: String) -> bool: return MapManors.province_of(repo, int(towns[b]), state) in held)
+		func(b: String) -> bool: return state.land.province_of(int(towns[b])) in held)
 	burgs.sort()
 	var tariffs: Array[Pledge] = []
 	for b: String in burgs:
@@ -407,7 +407,7 @@ static func is_crowns(repo: DataRepository, state: GameState, security: CrownLoa
 	if security.kind == CrownLoan.Security.MANOR:
 		return MapManors.is_manor(repo, security.cell) and MapManors.is_crowns(repo, state, security.cell)
 	var cell := int(MapEconomy.burg_cells(repo).get(security.burg, -1))
-	return cell >= 0 and MapManors.province_of(repo, cell, state) in MapManors.controlled_provinces(repo, state)
+	return cell >= 0 and state.land.province_of(cell) in MapManors.controlled_provinces(repo, state)
 
 static func __treasury_path(kingdom: String) -> String:
 	return "economy.kingdoms.%s.treasury" % kingdom

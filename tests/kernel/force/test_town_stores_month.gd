@@ -71,7 +71,7 @@ func test_a_months_deposit_lands_in_the_towns_that_earned_it() -> void:
 	assert_eq(got.lord - before[pick].lord, inflow[pick].lord * upg)
 
 func test_a_workshops_make_is_stored_in_its_own_town() -> void:
-	var cells: Array = MapManors.manors_of_province(repo, MapManors.home_province(repo, s), s)
+	var cells: Array = s.land.manors_of(MapManors.home_province(repo, s))
 	var cell: int = cells[0]
 	for c: int in cells:
 		if TownStores.town_of_cell(repo, s, c) != TownStores.depot(repo, s):

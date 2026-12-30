@@ -117,7 +117,7 @@ static func __would_settle(repo: DataRepository, state: GameState, id: String) -
 static func __court(repo: DataRepository, state: GameState, realm: String) -> Court:
 	var court := Court.new()
 	var capital := repo.capital_of(realm)
-	if capital == null or MapOwnership.owner_of(repo, state, capital.province_code) != realm:
+	if capital == null or state.land.realm_of(capital.province_code) != realm:
 		court.error = Msg.make("order.refused.prisoner_no_capital")
 	else:
 		court.at = MapCoords.pack_to_metres(repo, capital.at)

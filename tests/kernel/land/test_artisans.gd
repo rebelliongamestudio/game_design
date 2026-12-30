@@ -61,7 +61,7 @@ func test_an_uncontrolled_province_builds_at_the_plain_pace() -> void:
 
 func test_a_work_finishes_sooner_with_artisans() -> void:
 	var home := MapManors.home_province(data, s)
-	var cell := int(MapManors.manors_of_province(data, home, s)[0])
+	var cell := int(s.land.manors_of(home)[0])
 	assert_true(ManorBuildings.start_work(data, s, cell, "chapel", "a test chapel"))
 	var days := data.manor_buildings["chapel"].build_days
 	var speed := ManorBuildings.work_speed_permille(data, s, home)
@@ -76,7 +76,7 @@ func test_a_work_finishes_sooner_with_artisans() -> void:
 
 func test_an_old_work_keeps_its_days() -> void:
 	var home := MapManors.home_province(data, s)
-	var cell := int(MapManors.manors_of_province(data, home, s)[0])
+	var cell := int(s.land.manors_of(home)[0])
 	s.manor_works = [ManorWork.new(cell, "chapel", s.absolute_day() - 10, 40)]
 	ManorBuildings.advance_works(data, s)
 	assert_gte(s.manor_works[0].done, 10 * 1000, "the days already spent are counted")

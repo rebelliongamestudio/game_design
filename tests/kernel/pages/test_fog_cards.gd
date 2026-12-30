@@ -22,7 +22,7 @@ func _foreign_manor(s: GameState) -> int:
 	var ids := repo.manors.keys()
 	ids.sort()
 	for id: int in ids:
-		if MapOwnership.owner_of(repo, s, MapManors.province_of(repo, id, s)) != realm \
+		if s.land.realm_of(s.land.province_of(id)) != realm \
 				and int(RealmEconomy.line_of(repo, s, id)["people"]) >= 500:
 			return id
 	return -1
@@ -45,14 +45,14 @@ func _foreign_regiment() -> String:
 func _texts(s: GameState, card: FactCard) -> String:
 	var said: Array = [card.title, card.subtitle, card.ask]
 	var facts: Array = card.facts.duplicate()
-	if card is FactCard.Land:
-		var land: FactCard.Land = card
+	if card is FactCard.OfLand:
+		var land: FactCard.OfLand = card
 		facts.append_array(land.estimates)
 		said.append_array([str(land.wealth), str(land.treasury)])
 		said.append_array(land.production.map(func(g: FactCard.Good) -> String: return str(g.units)))
-	if card is FactCard.Manor:
-		facts.append_array((card as FactCard.Manor).stats)
-		said.append_array((card as FactCard.Manor).rates.map(func(g: FactCard.Good) -> String: return str(g.units)))
+	if card is FactCard.OfManor:
+		facts.append_array((card as FactCard.OfManor).stats)
+		said.append_array((card as FactCard.OfManor).rates.map(func(g: FactCard.Good) -> String: return str(g.units)))
 	if card is FactCard.Army:
 		facts.append_array((card as FactCard.Army).stats)
 	for f: FactCard.Fact in facts:
@@ -63,7 +63,7 @@ func _texts(s: GameState, card: FactCard) -> String:
 
 
 ## What is known of one thing on a fogged card, by the code of the fact.
-func _known(card: FactCard.Land, code: String) -> FactCard.Estimate:
+func _known(card: FactCard.OfLand, code: String) -> FactCard.Estimate:
 	for e in card.estimates:
 		if e.code == code:
 			return e
@@ -91,7 +91,7 @@ func test_a_foreign_burg_card_is_fogged() -> void:
 	var realm := repo.resolve_realm("player_realm")
 	for code: String in repo.burgs:
 		var b := repo.burgs[code]
-		if MapOwnership.owner_of(repo, s, b.province_code) == realm:
+		if s.land.realm_of(b.province_code) == realm:
 			continue
 		var card := MapCards.burg_card(repo, s, code)
 		assert_ne(card.known, "full")
@@ -136,7 +136,7 @@ func test_a_foes_army_card_shows_words_not_figures() -> void:
 func test_a_report_shows_up_on_the_card_with_its_tag() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var cell := _foreign_manor(s)
-	var at := MapTerrain.cell_center(repo, repo.cells[cell])
+	var at := MapCoords.cell_center(repo, repo.cells[cell])
 	MissiveLog.add(repo, s, SpySystem.report(repo, s, at, 900, 0))
 	var card := MapCards.manor_card(repo, s, cell)
 	var people := _known(card, "people")
@@ -148,7 +148,7 @@ func test_a_report_shows_up_on_the_card_with_its_tag() -> void:
 func test_our_own_land_is_still_exact() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var home := MapManors.home_province(repo, s)
-	var cell := int(MapManors.manors_of_province(repo, home)[0])
+	var cell := int(LandMap.of(repo).begins.manors_of(home)[0])
 	assert_eq(MapCards.manor_card(repo, s, cell).known, "full")
 	assert_eq(MapCards.province_card(repo, s, home).known, "full")
 
@@ -195,7 +195,7 @@ func test_a_spy_sent_to_a_town_answers_its_card() -> void:
 	codes.sort()
 	for code: String in codes:
 		var b := repo.burgs[code]
-		if MapOwnership.owner_of(repo, s, b.province_code) == realm or not cells.has(code):
+		if s.land.realm_of(b.province_code) == realm or not cells.has(code):
 			continue
 		var at := b.at
 		var req := ActionRequest.make("SPY_SEND", {"x": at.x, "y": at.y})
@@ -233,7 +233,7 @@ func test_a_fogged_town_card_shows_its_population_once() -> void:
 	var codes := repo.burgs.keys()
 	codes.sort()
 	for code: String in codes:
-		if MapOwnership.owner_of(repo, s, repo.burgs[code].province_code) == realm:
+		if s.land.realm_of(repo.burgs[code].province_code) == realm:
 			continue
 		var card := MapCards.burg_card(repo, s, code)
 		var n := 0
@@ -253,8 +253,8 @@ func _two_goods_manor(s: GameState) -> int:
 	ids.sort()
 	var fallback := -1
 	for id: int in ids:
-		var prov := MapManors.province_of(repo, id, s)
-		if MapOwnership.owner_of(repo, s, prov) != realm or prov in MapManors.controlled_provinces(repo, s):
+		var prov := s.land.province_of(id)
+		if s.land.realm_of(prov) != realm or prov in MapManors.controlled_provinces(repo, s):
 			continue
 		var line := ManorEconomy.line_of(repo, s, id, s.tick)
 		var units: Dictionary = line["units"]
@@ -291,7 +291,7 @@ func test_the_cards_output_is_the_chief_good_the_spy_reports() -> void:
 	assert_eq(Words.text(NameAnswers.of(repo, s), output.label), label, "the row is named for the chief good")
 	assert_eq(Words.text(NameAnswers.of(repo, s), output.text), Words.text(NameAnswers.of(repo, s), Intel.magnitude(repo, int(chief["units"]))),
 		"in words, the chief good's own units")
-	var at := MapTerrain.cell_center(repo, repo.cells[cell])
+	var at := MapCoords.cell_center(repo, repo.cells[cell])
 	var m := SpySystem.report(repo, s, at, 1000, 0)
 	MissiveLog.add(repo, s, m)
 	var said := m.fact("output") as Missive.Span

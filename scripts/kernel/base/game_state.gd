@@ -32,9 +32,6 @@ var house_was := ""
 ## Where the player stands (data/story/locations.csv). Moving within a region is
 ## free (LocationSystem); saved with everything else.
 var current_location: String = Location.DEFAULT
-## Order code -> the tick from which it may be given again.
-var cooldowns: Dictionary = {}
-var recent_outcomes: Array[OrderOutcome] = []
 var promises: Array[RoyalPromise] = []
 var event_state := EventState.new()
 ## What has happened and each subject has still to read (NewsBus).
@@ -236,11 +233,6 @@ static func __decoded(value, known: Dictionary):
 ## world definition, so it is saved: reloading must restore the same world,
 ## not whichever map happens to be default.
 var map_id: String = ""
-## province_code -> kingdom_code, holding ONLY the provinces that have changed
-## hands. An absent province still belongs to whoever the pack says, so an
-## untouched campaign carries nothing here and a pack swap re-reads starting
-## ownership. Read it through MapOwnership, never directly.
-var province_owner: Dictionary = {}
 ## One line per transfer, about the province: whose it was and whose it became. Same rule as
 ## opinion deltas — a border that moved must be able to say why.
 var territory_log: Array[Change.Entry] = []
@@ -296,10 +288,6 @@ var skims: Dictionary[String, Dictionary] = {}
 var caught: Array[CaughtSkim] = []
 ## character id -> [record lines], permanent, each a reason (the debrief's data).
 var records: Dictionary = {}
-## cell id (String) -> province_code, ONLY for manors moved out of their pack
-## province: a manor bought across the border joins the realm's province it
-## borders. Read through MapManors.province_of, never directly.
-var manor_province: Dictionary = {}
 ## One line per transfer, building, work or focus, about the cell; its `kind` is one of MapManors'
 ## (OWNER, BUILT, …): a manor that changed must say why.
 var manor_log: Array[Change.Entry] = []
@@ -380,6 +368,8 @@ var battle_events: Array[BattleEvent] = []
 var town_losses: Array[TownTake.Loss] = []
 ## The towns the crown took (SiegeSystem.occupation_gains), one TownTake per occupation.
 var town_takes: Array[TownTake] = []
+## The realms, provinces, towns and manors, a tree (Land).
+var land := Land.new()
 ## The supply lines and the camps left standing.
 var march := MarchData.new()
 ## What the regiments' days leave behind. (`regiments` is the table of the regiments themselves.)
@@ -410,20 +400,14 @@ var battle_reports: Array[KingReport] = []
 ## Battle id -> its news since its last letter (BattleLetters). It is the state's and not the battle's:
 ## that letter is written at the end of the day, when a battle that ended is already gone.
 var battle_untold: Dictionary[String, BattleNews.Untold] = {}
-var military_migration: MilitaryMigration = null  ## null while the army has no people yet
 ## town code -> the one unit holding its seat (ArmyGround).
 var town_seat: Dictionary = {}
 ## The couriers on the road (CourierSystem), walked in ascending id order.
 var couriers: Array[Courier] = []
 ## The last courier id handed out; a higher id is a NEWER order.
 var next_courier_id := 0
-## The WAR ROOM's pencilled orders
-## (WarDrafts): regiment code -> {order, dest_x_m, dest_y_m, tick, day, refused}.
-var war_drafts: Dictionary[String, WarDraft] = {}
-## The WAR ROOM's plans (WarPlans): the player's own paper — supposed enemy
-## pieces and the staff's strokes, in whole metres; no kernel rule reads
-## them.
-var war_plans := WarPlans.new()
+## What the orders leave behind them.
+var orders := OrdersData.new()
 ## The letters the crown has received (MissiveLog): an Array
 ## of Dictionaries, whole numbers and strings only.
 var missives: Array[Missive] = []
@@ -470,8 +454,6 @@ var development_log: Array[Change.Entry] = []
 var law_in_force: Dictionary[String, LawsHeld] = {}
 ## law_code -> the tick until which the law is on cooldown.
 var law_cooldown: Dictionary = {}
-## The orders the council proposed (SuggestionGenerator.order_key) -> the tick it last did.
-var advice: Dictionary = {}
 ## The phase of the council's help the king keeps whatever the month is (CouncilPhase), "" when it
 ## follows the months.
 var council_phase_kept := ""
@@ -490,7 +472,7 @@ var resume_speed := 0
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion. What
 ## `from_dict` still converts of versions before 16 is for no save that loads, and goes.
-const SAVE_VERSION := 21
+const SAVE_VERSION := 23
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 ## The flag by which the story said, before version 13, that somebody was held -> whom.
@@ -516,8 +498,7 @@ func to_dict() -> Dictionary:
 		"agent_memory": encode_values(AgentMemory.save_all(agent_memory)),
 		"family_name": family_name, "house_was": house_was,
 		"current_location": current_location,
-		"cooldowns": encode_values(cooldowns.duplicate()),
-		"recent_outcomes": encode_values(StateRecord.save_list(recent_outcomes)),
+		"cooldowns": null, "recent_outcomes": null,   # a null keeps a key's place in the file; the subjects fill them below
 		"promises": encode_values(StateRecord.save_list(promises)),
 		"event_state": encode_values(event_state.to_dict()),
 		"story_hold": encode_values(story_hold.to_dict()),
@@ -527,12 +508,10 @@ func to_dict() -> Dictionary:
 		"month_report": encode_values(month_report.to_dict()) if month_report != null else {},
 		"heard_ids": heard_ids.duplicate(),
 		"heard_all": heard_all,
-		"province_owner": province_owner.duplicate(),
 		"territory_log": encode_values(StateRecord.save_list(territory_log)),
 		"world": encode_values(world.duplicate()),
 		"world_log": encode_values(StateRecord.save_list(world_log)),
 		"manor_owner": manor_owner.duplicate(),
-		"manor_province": manor_province.duplicate(),
 		"manor_buildings": manor_buildings.duplicate(true),
 		"province_road": province_road.duplicate(),
 		"manor_focus": manor_focus.duplicate(true),
@@ -560,7 +539,7 @@ func to_dict() -> Dictionary:
 		"sieges": encode_values(StateRecord.save_table(sieges)),
 		"siege_next_id": siege_next_id,
 		"occupations": encode_values(StateRecord.save_table(occupations)),
-		"abandoned_camps": null,   # a null keeps a key's place in the file; the subjects fill them below
+		"abandoned_camps": null,
 		"companies": null,
 		"town_walls": encode_values(StateRecord.save_list(town_walls)),
 		"wall_damage": encode_values(StateRecord.save_list(wall_damage)),
@@ -585,17 +564,13 @@ func to_dict() -> Dictionary:
 		"battle_reports": encode_values(StateRecord.save_list(battle_reports)),
 		"battle_untold": encode_values(BattleNews.Untold.save_all(battle_untold)),
 		"recruitment_projects": null,
-		"military_migration": military_migration.to_dict() if military_migration != null else {},
 		"town_losses": encode_values(StateRecord.save_list(town_losses)),
 		"town_takes": encode_values(StateRecord.save_list(town_takes)),
 		"sightings": null, "scout_log": null,
 		"foe_next_id": encode_values(foe_next_id),
 		"army_roster": encode_values(StateRecord.save_table(army_roster)), "town_seat": town_seat.duplicate(true),
 		"couriers": encode_values(StateRecord.save_list(couriers)),
-		"war_drafts": encode_values(StateRecord.save_table(war_drafts)),
-		# whole numbers and the player's own words only: written plain, so a
-		# name shaped like the codec's "i5" stays a name (whole reads it back)
-		"war_plans": war_plans.to_dict(),
+		"war_drafts": null, "war_plans": null,
 		"army_groups": null, "army_group_next_id": null,
 		"army_group_log": null,
 		"next_courier_id": encode_values(next_courier_id),
@@ -612,7 +587,7 @@ func to_dict() -> Dictionary:
 		"development_log": encode_values(StateRecord.save_list(development_log)),
 		"law_in_force": encode_values(StateRecord.save_table(law_in_force)),
 		"law_cooldown": encode_values(law_cooldown.duplicate(true)),
-		"advice": encode_values(advice.duplicate()),
+		"advice": null,
 		"council_phase_kept": council_phase_kept,
 		"forage_stripped": encode_values(forage_stripped.duplicate(true)),
 		"grievance": null,
@@ -638,12 +613,12 @@ const UNSAVED: Array[String] = ["hazards_rev", "contact_refused", "military_inde
 ## holds the same records, never written again (StateRecord, "SHARING").
 const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
 	"relationships", "sieges", "occupations", "town_walls", "wall_damage", "learning", "arcs",
-	"war_drafts", "war_plans", "recent_outcomes", "town_losses", "town_takes", "ai_hosts", "pending_event", "debate", "inquiry", "month_report", "revolt", "story_hold",
+	"town_losses", "town_takes", "ai_hosts", "pending_event", "debate", "inquiry", "month_report", "revolt", "story_hold",
 	"purse_month", "regiments", "foes", "battles",
 	"battle_orders", "unit_tasks", "battle_events", "battle_records", "battle_reports", "battle_untold",
 	"houses", "realms", "loans", "promises", "caught", "hazards", "town_stock", "manor_works", "couriers", "missives",
 	"knowledge", "source_trust", "claims", "agent_memory",
-	"event_state", "news_box", "law_decree", "law_in_force", "day_resolution", "military_migration",
+	"event_state", "news_box", "law_decree", "law_in_force", "day_resolution",
 	"territory_log", "deeds", "remarks", "world_log", "manor_log", "development_log", "army_roster"]
 
 ## The fields that hold objects of other classes; `fingerprints` and `copy` take each by its name.
@@ -651,7 +626,7 @@ const OBJECTS: Array[String] = ["rng", "characters", "factions"]
 
 ## What each subject keeps, the lowest first. A copy, a commit, the save and the fingerprints go through this list.
 func subjects() -> Array[SubjectData]:
-	return [march, sight, army]
+	return [land, march, sight, army, orders]
 
 
 ## Every record this state holds.
@@ -763,34 +738,9 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_list_or_table(whole(d.get("prisoner_batches", {})), s.prisoner_batches)
 	StateRecord.load_table(whole(d.get("prisoner_events", {})), s.prisoner_events)
 	StateRecord.load_list_or_table(whole(d.get("battle_records", {})), s.battle_records)
-	var migration: Dictionary = whole(d.get("military_migration", {}))
-	if migration.is_empty() and d.has("military_organization_version"):
-		migration = {"import_main_v7": {
-			"organization_version": decode_values(d.get("military_organization_version", 0)),
-			"organization_pending": bool(d.get("military_migration_pending", false)),
-			"unit_mapping": decode_values(d.get("military_unit_aliases", {})),
-			"conflicts": decode_values(d.get("military_conflicts", []))}}
-	var personnel := {"military_cohorts": d.get("military_cohorts", {}), "military_rosters": d.get("military_rosters", {}),
-		"military_events": d.get("military_events", {})}
-	var of_main_v7 := migration.has("import_main_v7")
-	if of_main_v7:
-		if d.has("military_migration"):
-			migration = decode_values(d["military_migration"])
-			of_main_v7 = migration.has("import_main_v7")
-		personnel = decode_values(personnel)
-	personnel = whole(personnel)
-	StateRecord.load_table(personnel["military_cohorts"], s.military_cohorts)
-	StateRecord.load_table(personnel["military_rosters"], s.military_rosters)
-	StateRecord.load_table(personnel["military_events"], s.military_events)
-	# The keys of the per-figure body layer the kernel no longer has (CLAUDE.md, "The
-	# kernel stops at the regiment") are dropped from a save that still carries them.
-	for key: String in ["body_version", "body_motion", "body_battle"]:
-		migration.erase(key)
-	if not migration.is_empty():
-		s.military_migration = MilitaryMigration.new()
-		s.military_migration.read(migration)
-	for key: String in ["body_battle", "body_march"]:
-		under_way.erase(key)
+	StateRecord.load_table(whole(d.get("military_cohorts", {})), s.military_cohorts)
+	StateRecord.load_table(whole(d.get("military_rosters", {})), s.military_rosters)
+	StateRecord.load_table(whole(d.get("military_events", {})), s.military_events)
 	# An older save kept two screen notes in the unfinished day:
 	# its start (now the journal's "start") and the chosen speed (now
 	# resume_speed).
@@ -835,11 +785,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_list(decode_values(heard.get("battle_reports", [])), s.battle_reports)
 	BattleNews.Untold.load_all(decode_values(heard.get("battle_untold", {})), s.battle_untold)
 	s.current_location = String(d.get("current_location", Location.DEFAULT))
-	var decoded_cooldowns = decode_values(d["cooldowns"])
-	for k in decoded_cooldowns:
-		s.cooldowns[k] = int(decoded_cooldowns[k])
-	StateRecord.load_list(decode_values(d["recent_outcomes"]), s.recent_outcomes)
-	s.recent_outcomes = s.recent_outcomes.filter(__is_told)
 	StateRecord.load_list(decode_values(d["promises"]), s.promises)
 	s.event_state.read(decode_values(d.get("event_state", {})))
 	s.story_hold.read(decode_values(d.get("story_hold", {})))   # an older save has none: StoryWatch writes it as it loads
@@ -865,7 +810,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.heard_all = bool(d.get("heard_all", false))
 	# Saves written before territory could move carry neither key; an empty
 	# override dict is exactly "everything still belongs to the pack".
-	s.province_owner = d.get("province_owner", {}).duplicate()
 	ChangeLog.read(decode_values(d.get("territory_log", [])), s.territory_log)
 	if s.loaded_save_version < 10:
 		ChangeLog.keep_sentences(s.territory_log)
@@ -876,7 +820,6 @@ static func from_dict(d: Dictionary) -> GameState:
 		ChangeLog.keep_sentences(s.world_log)
 	# Saves from before the manor system carry none of these: nothing moved.
 	s.manor_owner = d.get("manor_owner", {}).duplicate()
-	s.manor_province = d.get("manor_province", {}).duplicate()
 	s.manor_buildings = d.get("manor_buildings", {}).duplicate(true)
 	for province: String in d.get("province_road", {}):
 		s.province_road[province] = int(d["province_road"][province])
@@ -921,10 +864,10 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_list(decode_values(d.get("deeds", [])), s.deeds)   # absent while empty, and from an earlier save
 	StateRecord.load_list(decode_values(d.get("remarks", [])), s.remarks)
 	StateRecord.load_table(whole(d.get("arcs", {})), s.arcs)   # absent from an earlier save
-	StateRecord.load_table(__without_bodies(decode_values(d.get("regiments", {}))), s.regiments)
-	Regiment.count_deserters(s, personnel["military_events"])
+	StateRecord.load_table(decode_values(d.get("regiments", {})), s.regiments)
+	Regiment.count_deserters(s, whole(d.get("military_events", {})))
 	# Saves from before the raiders carry none of these: no foe in the field.
-	StateRecord.load_table(__without_bodies(decode_values(d.get("foes", {}))), s.foes)
+	StateRecord.load_table(decode_values(d.get("foes", {})), s.foes)
 	StateRecord.load_table(decode_values(d.get("ai_hosts", {})), s.ai_hosts)
 	StateRecord.load_table(decode_values(d.get("sieges", {})), s.sieges)
 	s.siege_next_id = int(d.get("siege_next_id", 0))
@@ -934,18 +877,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_list(decode_values(d.get("wall_damage", [])), s.wall_damage)
 	# Nor a choice of what to learn: the king has chosen nothing yet.
 	StateRecord.load_list_or_table(decode_values(d.get("learning", {})), s.learning, "chosen_at")
-	var fought: Array = decode_values(d.get("battles", []))
-	for battle: Variant in fought:
-		if battle is Dictionary:
-			for key: String in ["body_version", "body_round", "body_round_plan"]:
-				battle.erase(key)
-			# The version-7 import refuses a battle still being fought with no list for a side; only
-			# the saved row can say, and a record reads it as an empty side.
-			if of_main_v7 and not bool(battle.get("ended", false)) \
-					and not bool(battle.get("finished", false)) \
-					and not Battle.lists_sides(battle):
-				s.military_migration.import_main_v7.sideless_battle = true
-	StateRecord.load_list(fought, s.battles)
+	StateRecord.load_list(decode_values(d.get("battles", [])), s.battles)
 	s.battle_aliases = whole(d.get("battle_aliases", {}))   # older saves: none merged
 	StateRecord.load_list_or_table(whole(d.get("battle_orders", {})), s.battle_orders)
 	StateRecord.load_table(whole(d.get("unit_tasks", {})), s.unit_tasks)
@@ -959,9 +891,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.town_seat = (d.get("town_seat", {}) as Dictionary).duplicate(true)
 	# Saves from before the couriers carry neither key: no one is on the road.
 	Courier.load_all(decode_values(d.get("couriers", [])), s.couriers)
-	StateRecord.load_table(decode_values(d.get("war_drafts", {})), s.war_drafts)
-	# Saves from before the plans carry none.
-	s.war_plans.read(whole(d.get("war_plans", {})))
 	s.next_courier_id = int(decode_values(d.get("next_courier_id", 0)))
 	# Saves from before the Missive board carry neither key: an empty board.
 	Missive.load_all(decode_values(d.get("missives", [])), s.missives)
@@ -987,7 +916,6 @@ static func from_dict(d: Dictionary) -> GameState:
 		ChangeLog.keep_sentences(s.development_log)
 	StateRecord.load_table(decode_values(d.get("law_in_force", {})), s.law_in_force)
 	s.law_cooldown = decode_values(d.get("law_cooldown", {}))
-	s.advice = decode_values(d.get("advice", {}))
 	s.council_phase_kept = String(d.get("council_phase_kept", ""))
 	s.forage_stripped = decode_values(d.get("forage_stripped", {}))
 	s.men_marks.assign(decode_values(d.get("men_marks", {})))
@@ -1011,17 +939,6 @@ func __mark_the_held() -> void:
 		who.hold(true)
 		if flag == "c0_cassian_held" and not Character.LEFT_COURT in who.flags:
 			who.flags.append(Character.LEFT_COURT)
-
-
-## The saved rows of a table of regiments without the retired keys: the figure model's, and the
-## count of days by which a regiment had a camp before it had one of its own (Regiment.Camp).
-static func __without_bodies(rows: Dictionary) -> Dictionary:
-	for entry: Variant in rows.values():
-		if entry is Dictionary:
-			entry.erase("body_groups")
-			entry.erase("body_reconciliation")
-			entry.erase("hold_days")
-	return rows
 
 
 ## Every metric a campaign starts with, in one place: new_campaign seeds a

@@ -32,7 +32,7 @@ func __decree(law: String, value: String) -> OrderOutcome:
 
 func __all_arrive() -> void:
 	for courier: Courier in s.couriers.duplicate():
-		LawDecrees.deliver(repo, s, courier)
+		CourierArrivals.deliver(repo, s, courier)
 	s.couriers.clear()
 
 

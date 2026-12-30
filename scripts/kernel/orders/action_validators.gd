@@ -2,7 +2,7 @@ class_name ActionValidators
 extends RefCounted
 ## The per-kind checks behind ActionSystem.validate and the order classes (CrownOrder): a
 ## regiment's orders and place, army and battle tasks and their warrants and
-## replays, formations and stances, supply, laws and manors, and a courier's
+## replays, formations and stances, manors, and a courier's
 ## fee. Static and pure; each takes the repository first. ActionSystem.validate
 ## and validate_place dispatch to them, and execute reads the warrants and
 ## replays.
@@ -30,7 +30,7 @@ static func regiment_refusal(data: DataRepository, state: GameState, req: Action
 	return Msg.ok()
 
 
-## The orders to a regiment that name no place: to stand, to take its town's seat, to make or strike a camp.
+## The orders to a regiment that name no place: to take its town's seat, to make or strike a camp.
 static func validate_army(data: DataRepository, req: ActionRequest, state: GameState, check_purse := true) -> Dictionary:
 	var why := regiment_refusal(data, state, req, check_purse)
 	if not Msg.is_ok(why):
@@ -277,48 +277,6 @@ static func validate_stance(data: DataRepository, req: ActionRequest, state: Gam
 	return Msg.ok()
 
 
-## The supply orders: a land regiment
-## of the realm, a courier the chest can pay, and a point / rate / load the
-## tables allow.
-static func validate_supply(data: DataRepository, req: ActionRequest, state: GameState) -> Dictionary:
-	var code := String(req.params.get("regiment", ""))
-	var reg := Units.row(data, code, state)
-	if reg == null:
-		return Msg.make("order.refused.no_regiment", {"code": code})
-	if Units.is_foe(state, code) or reg.kingdom_code != data.resolve_realm("player_realm"):
-		return Msg.make("order.refused.not_yours", {"regiment": code})
-	if reg.is_naval:
-		return Msg.make("order.refused.fleet_no_supply", {"regiment": code})
-	var local_ok := (req.action_code == "SUPPLY_CARRY_SET" or (req.action_code == "SUPPLY_POINT_SET"
-		and bool(req.params.get("with_column", false)))) and CourierSystem.needs_none(state, code)
-	var ride := OrderCost.gold_of(data, req.action_code) + float(fee_for(data, state, code, local_ok))
-	if Purses.available_gold(state) < ride:
-		return Purses.too_dear(state, ride, Msg.make("order.refused.courier_fee", {"regiment": code}))
-	match req.action_code:
-		"SUPPLY_POINT_SET":
-			var rate := int(req.params.get("rate", 0))
-			if not rate in SupplyLines.RATES:
-				return Msg.make("order.refused.bad_supply_rate")
-			var town := String(req.params.get("town", ""))
-			# never a town AHEAD of the column where it stands as the order is
-			# run (a stale draft or a column that has moved since the pick):
-			# such a line would break the day it flowed
-			var marks: Dictionary = SupplyLines.mark_ahead(data, state, code, SupplyLines.eligibility(data, state, code))
-			if not marks.has(town):
-				return Msg.make("order.refused.not_realm_town", {"town": town})
-			var why: Dictionary = marks[town]
-			if not Msg.is_ok(why):
-				return why
-		"SUPPLY_POINT_CLEAR":
-			if SupplyLines.line(state, code) == null:
-				return Msg.make("order.refused.no_supply_point", {"regiment": code})
-		"SUPPLY_CARRY_SET":
-			var days := int(req.params.get("days", 0))
-			if not data.army_carry_loads.any(func(load: CarryLoad) -> bool: return load.days == days):
-				return Msg.make("order.refused.bad_carry_days")
-	return Msg.ok()
-
-
 ## The manor an order names: params.manor (a code, a label in any case, or
 ## a cell id) or params.cell. -1 for none.
 static func manor_of(data: DataRepository, req: ActionRequest) -> int:
@@ -384,7 +342,7 @@ static func validate_manor(data: DataRepository, req: ActionRequest, state: Game
 		"MANOR_FOCUS":
 			if not crowns:
 				return Msg.make("order.refused.manor_not_crowns", {"manor": cell})
-			if not MapManors.crown_controls(data, state, MapManors.province_of(data, cell, state)):
+			if not MapManors.crown_controls(data, state, state.land.province_of(cell)):
 				return Msg.make("order.refused.manor_province_uncontrolled", {"manor": cell})
 			var focus := String(req.params.get("focus", ""))
 			if not data.manor_focus.has(focus):

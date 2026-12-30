@@ -139,7 +139,7 @@ func test_unknown_map_fails_loudly() -> void:
 func test_save_carries_the_map_id() -> void:
 	session.run(&"start_campaign", [42])
 	assert_eq(session.kernel.state.map_id, session.kernel.data.map_id, "a campaign records its map")
-	var round_tripped := GameState.from_dict(session.kernel.state.to_dict())
+	var round_tripped := SuiteData.reloaded(session.kernel.state)
 	assert_eq(round_tripped.map_id, session.kernel.state.map_id, "and it survives the save")
 
 ## The manor system (MANOR_SYSTEM.md §1): the pack names every land cell
@@ -180,7 +180,7 @@ func test_the_cell_index_finds_each_land_cell_under_its_centre() -> void:
 		if MapTerrain.is_water(cell):
 			continue
 		checked += 1
-		if MapIndex.id_at(img, Vector2i(MapTerrain.cell_center(repo, cell).floor())) == id:
+		if MapIndex.id_at(img, Vector2i(MapCoords.cell_center(repo, cell).floor())) == id:
 			hits += 1
 	# A centroid can fall outside a very concave cell; nearly all land in.
 	assert_gt(float(hits) / float(checked), 0.97, "%d of %d centres decode to their cell" % [hits, checked])
@@ -193,7 +193,7 @@ func test_the_crown_starts_with_the_capitals_province_only() -> void:
 	var realm := repo.kingdoms[repo.resolve_realm("player_realm")]
 	var capital_province := repo.burgs[realm.capital_burg].province_code
 	assert_eq(MapManors.controlled_provinces(repo, state), [capital_province])
-	assert_gt(MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm")).size(), 1,
+	assert_gt(state.land.provinces_of(repo.resolve_realm("player_realm")).size(), 1,
 		"the realm itself is larger")
 	# Two purses: the lord's holds what the capital
 	# province's towns hold; the crown's treasury its share of the rest.
@@ -219,7 +219,7 @@ func test_the_manor_focus_table_fits_the_pack() -> void:
 		assert_gt(focus.yield_per_1000, 0.0)
 	var state := SuiteData.campaign(repo, 42)
 	for province: String in MapManors.controlled_provinces(repo, state):
-		for cell: int in MapManors.manors_of_province(repo, province):
+		for cell: int in LandMap.of(repo).begins.manors_of(province):
 			assert_ne(ManorFocus.default_focus(repo, cell), "", "%s works something" % ManorPlace.label_of(repo, cell))
 
 ## On the real pack the defaults spread the industries

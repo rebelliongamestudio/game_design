@@ -40,7 +40,7 @@ static func assault_armed(state: GameState, host: String) -> bool:
 
 ## True while the player's realm holds the target: a town it besieges, to relieve; a town's holder
 ## (MapOwnership.town_holder: its occupier while occupied, else its province's
-## owner), a manor's province as it stands now (MapManors.province_of) — and no
+## owner), a manor's province as it stands now (Land.province_of) — and no
 ## one OCCUPIES that manor (Occupation.occupier_of: a town taken by a siege
 ## and its manors around it are no target while the occupier holds them).
 static func target_held(repo: DataRepository, state: GameState, kind: String, id: String) -> bool:
@@ -53,7 +53,7 @@ static func target_held(repo: DataRepository, state: GameState, kind: String, id
 	var cell := int(id)
 	if not repo.manors.has(cell):
 		return false
-	return MapOwnership.owner_of(repo, state, MapManors.province_of(repo, cell, state)) == player \
+	return state.land.realm_of(state.land.province_of(cell)) == player \
 		and Occupation.occupier_of(state, cell) == ""
 
 
@@ -414,8 +414,8 @@ static func taken_cells(repo: DataRepository, state: GameState, town: String) ->
 		if other != town:
 			other_towns[MapManors.target_cell(repo, HostMind.KIND_TOWN, other)] = true
 	var out: Array = []
-	for cell: int in MapManors.manors_of_province(repo, TownLand.province_of(repo, state, town), state):
-		var m := MapCoords.pack_to_metres(repo, MapTerrain.cell_center(repo, repo.cells[cell]))
+	for cell: int in state.land.manors_of(state.land.province_of_town(town)):
+		var m := MapCoords.pack_to_metres(repo, MapCoords.cell_center(repo, repo.cells[cell]))
 		var dx := m.x - at.x
 		var dy := m.y - at.y
 		if cell == own or (not other_towns.has(cell) and dx * dx + dy * dy <= r * r):
@@ -657,7 +657,7 @@ static func _crown_hold_day(repo: DataRepository, state: GameState, town: String
 	var why := ""
 	if cell >= 0 and occ.took_cell(cell) and MapManors.owner_of(repo, state, cell) != occ.house:
 		why = "the town was taken back"
-	elif TownLand.realm_of(repo, state, town) == occ.occupier:
+	elif state.land.realm_of_town(town) == occ.occupier:
 		why = LAND_IS_OURS
 	elif holders_of(repo, state, town).is_empty():
 		why = "no unit left in the town"
@@ -792,9 +792,9 @@ static func kingdom_of(repo: DataRepository, state: GameState, host_code: String
 
 
 ## A kingdom's ruling house: the house of the province its capital stands in
-## (Province.house_name_of), the rebels' their first house in arms; "" with none.
+## (MapProvince.house_name_of), the rebels' their first house in arms; "" with none.
 static func _house_of(repo: DataRepository, state: GameState, kingdom: String) -> String:
 	if state.revolt != null and state.revolt.realm == kingdom:
 		return "" if state.revolt.houses.is_empty() else state.revolt.houses[0]
 	var capital := repo.capital_of(kingdom)
-	return Province.house_name_of(repo, capital.province_code) if capital != null else ""
+	return MapProvince.house_name_of(repo, capital.province_code) if capital != null else ""

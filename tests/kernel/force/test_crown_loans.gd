@@ -201,7 +201,7 @@ func test_loans_read_back_bit_exact() -> void:
 	_ok(ActionRequest.make("LOAN_BORROW", {"lender": "Harrow", "gold": 400, "security": {"manor": _manor_worth(400)}}))
 	_ok(ActionRequest.make("LOAN_BORROW", {"lender": "guilds", "gold": 10, "security": {"tariff": _town()}}))
 	var d := s.to_dict()
-	var back := GameState.from_dict(d)
+	var back := SuiteData.load_save(data, d)
 	assert_eq(StateRecord.save_list(back.loans), StateRecord.save_list(s.loans))
 	assert_eq(back.loan_next_id, s.loan_next_id)
 	assert_eq(JSON.stringify(back.to_dict()), JSON.stringify(d))
@@ -210,7 +210,7 @@ func test_an_old_save_has_no_loans() -> void:
 	var d := s.to_dict()
 	d.erase("loans")
 	d.erase("loan_next_id")
-	var old := GameState.from_dict(d)
+	var old := SuiteData.load_save(data, d)
 	assert_eq(old.loans, [])
 	assert_eq(old.loan_next_id, 0)
 
@@ -248,15 +248,15 @@ func test_the_default_security_follows_the_lender() -> void:
 ## province the crown gains or loses is offered or not at the next read.
 func test_the_securities_follow_the_crowns_land() -> void:
 	var burg := _town()
-	var province := MapManors.province_of(data, int(MapEconomy.burg_cells(data)[burg]), s)
+	var province := s.land.province_of(int(MapEconomy.burg_cells(data)[burg]))
 	var offers := func() -> bool:
 		return CrownLoans.securities(data, s, CrownLoans.GUILDS).any(
 			func(e: CrownLoans.Pledge) -> bool: return e.security.words() == {"tariff": burg})
 	assert_true(offers.call())
-	for cell: int in MapManors.manors_of_province(data, province, s):
+	for cell: int in s.land.manors_of(province):
 		MapManors.set_owner(data, s, cell, "Harrow", "a test sale")
 	assert_false(offers.call(), "Harrow controls it now")
-	for cell: int in MapManors.manors_of_province(data, province, s):
+	for cell: int in s.land.manors_of(province):
 		MapManors.set_owner(data, s, cell, MapManors.crown(s), "a test sale")
 	assert_true(offers.call(), "the crown's again")
 
@@ -266,13 +266,13 @@ func test_an_occupied_foreign_town_backs_no_loan() -> void:
 	var towns := MapEconomy.burg_cells(data)
 	var foreign := ""
 	for burg: String in towns:
-		var code := MapManors.province_of(data, int(towns[burg]), s)
-		if code != "" and MapOwnership.owner_of(data, s, code) != data.resolve_realm("player_realm"):
+		var code := s.land.province_of(int(towns[burg]))
+		if code != "" and s.land.realm_of(code) != data.resolve_realm("player_realm"):
 			foreign = burg
 			break
 	assert_ne(foreign, "")
-	var province := MapManors.province_of(data, int(towns[foreign]), s)
-	for cell: int in MapManors.manors_of_province(data, province, s):
+	var province := s.land.province_of(int(towns[foreign]))
+	for cell: int in s.land.manors_of(province):
 		MapManors.set_owner(data, s, cell, MapManors.crown(s), "a test occupation")
 	assert_eq(MapManors.controller_of(data, s, province), MapManors.crown(s))
 	assert_eq(CrownLoans.security_worth(data, s, CrownLoan.Security.of_tariff(foreign)), 0)

@@ -107,7 +107,11 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Couri
 		return CourierSystem.event_of(CourierRide.DELIVERED, c)
 	# a decree writes its place's law and touches no order of the column
 	if c.first() is CourierOrder.Decree:
-		return LawDecrees.deliver(repo, state, c)
+		var paid: Array[Change.OfMetric] = []
+		var event := LawDecrees.deliver(repo, state, c, paid)
+		if not paid.is_empty():
+			state.orders.file_lines(LawEffects.OUTCOME, Msg.make("law.effects_paid"), paid)
+		return event
 	if c.wastes() != "":
 		return ScorchedLand.arrive(repo, state, c)
 	# a summons is answered by its house the day it arrives

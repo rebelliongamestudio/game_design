@@ -216,7 +216,7 @@ static func __load_places(repo: DataRepository, dir: String) -> bool:
 			forms[line.text("export_form")] = line.text("form")):
 		return false
 	if not DataCsv.read_lines(dir + "/political/provinces.csv", func(line: CsvLine) -> void:
-			var province := Province.of(line)
+			var province := MapProvince.of(line)
 			province.form = forms.get(province.form, province.form)
 			repo.provinces[province.code] = province
 			repo.provinces_by_id[province.id] = province):
@@ -230,7 +230,7 @@ static func __load_places(repo: DataRepository, dir: String) -> bool:
 				kingdom.read_economy(line)):
 		return false
 	if not DataCsv.read_lines(dir + "/economy/provinces.csv", func(line: CsvLine) -> void:
-			var province: Province = __named(repo.provinces, line, "province_code")
+			var province: MapProvince = __named(repo.provinces, line, "province_code")
 			if province != null:
 				province.read_economy(line)):
 		return false

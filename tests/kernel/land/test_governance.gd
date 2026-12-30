@@ -78,7 +78,7 @@ func test_the_new_state_survives_a_save() -> void:
 	s.skims["char_x"] = {"workshop": 12, "supply_line": 3}
 	s.caught.append(CaughtSkim.new("char_x", "workshop", 40, 12))
 	s.records["char_x"] = ["Caught skimming the war workshops"]
-	var back := GameState.from_dict(s.to_dict())
+	var back := SuiteData.reloaded(s)
 	assert_eq(back.governors, s.governors)
 	assert_eq(Governance.skimmed_on(back, "char_x", "workshop"), 12)
 	assert_eq(Governance.skimmed_on(back, "char_x", "supply_line"), 3)
@@ -92,7 +92,7 @@ func test_the_new_state_survives_a_save() -> void:
 func test_an_old_save_keeps_a_skim_under_unknown() -> void:
 	var d := s.to_dict()
 	d["skims"] = {"char_x": "i12", "char_y": "i0"}
-	var back := GameState.from_dict(d)
+	var back := SuiteData.load_save(data, d)
 	assert_eq(back.skims, {"char_x": {"unknown": 12}})
 	assert_eq(Governance.skimmers_of(back, "workshop"), [])
 

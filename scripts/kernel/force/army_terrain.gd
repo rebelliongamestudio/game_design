@@ -92,12 +92,12 @@ static func town_of(repo: DataRepository, reg: Unit, state: GameState = null) ->
 	return town_at(repo, Units.position_of(repo, state, reg))
 
 ## town_of, but only a town the regiment's own kingdom holds (its province's
-## owner, TownLand.realm_of): a column in a foreign town is in the field.
+## owner, Land.realm_of_town): a column in a foreign town is in the field.
 static func held_town_of(repo: DataRepository, reg: Unit, state: GameState = null) -> String:
 	var town := town_of(repo, reg, state)
 	if town == "":
 		return ""
-	if TownLand.realm_of(repo, state, town) != reg.kingdom_code:
+	if LandMap.land(repo, state).realm_of_town(town) != reg.kingdom_code:
 		return ""
 	return town
 
@@ -140,13 +140,13 @@ static func terrain_label(repo: DataRepository, reg: Unit, state: GameState = nu
 	return Msg.make("army.ground.town", {"terrain": text, "town": seat})
 
 ## The province a regiment is in NOW: the one holding the cell it stands on
-## (MapManors.province_of, so a manor that changed province carries it), the
+## (Land.province_of, so a manor that changed province carries it), the
 ## pack's own row for a fleet at sea or a column off every land cell.
 static func province_of(repo: DataRepository, state: GameState, reg: Unit) -> String:
 	if reg == null:
 		return ""
 	var id := _cell_of(repo, reg, state)
-	var here := MapManors.province_of(repo, id, state) if id >= 0 else ""
+	var here := LandMap.land(repo, state).province_of(id) if id >= 0 else ""
 	return here if here != "" else reg.province_code
 
 ## --- Height ---------------------------

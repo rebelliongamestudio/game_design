@@ -60,7 +60,7 @@ func __commit(tx: StateTx, outcome: OrderOutcome) -> void:
 		(state.characters[person] as Character).opinion = (tx.work.characters[person] as Character).opinion
 		(state.characters[person] as Character).opinion_log = (tx.work.characters[person] as Character).opinion_log
 	EventState.edit_of(state).note_action(request.action_code, state.tick)
-	state.recent_outcomes.append(outcome)
+	state.orders.file(outcome)
 
 
 ## What the proposal keeps the receipt under (PrisonerProposal.answered): "propose", "respond" or "settle".

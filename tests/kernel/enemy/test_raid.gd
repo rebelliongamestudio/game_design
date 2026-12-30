@@ -37,12 +37,12 @@ func _month(s: GameState, cell: int) -> int:
 ## month, in a province the crown controls or not; -1 for none. Far from every
 ## player regiment when `far_km` > 0.
 func _manor(s: GameState, controlled: bool, least: int, far_km := 0.0) -> int:
-	var provs: Array = MapOwnership.provinces_of(repo, s, repo.resolve_realm("player_realm"))
+	var provs: Array = s.land.provinces_of(repo.resolve_realm("player_realm"))
 	provs.sort()
 	for prov: String in provs:
 		if MapManors.crown_controls(repo, s, prov) != controlled:
 			continue
-		var cells: Array = MapManors.manors_of_province(repo, prov, s)
+		var cells: Array = s.land.manors_of(prov)
 		cells.sort()
 		for cell: int in cells:
 			if MapManors.burg_of(repo, cell) != "" or _month(s, cell) < least:
@@ -231,7 +231,7 @@ func test_a_province_that_foragers_stripped_feeds_the_raiders_the_less() -> void
 		_raid(s, h, cell)
 		for c: String in HostMind.regiments_of(s, h):
 			Regiment.edit_of(s, c).supplies = 0
-		s.forage_stripped[MapManors.province_of(repo, cell, s)] = stripped
+		s.forage_stripped[s.land.province_of(cell)] = stripped
 		RaidSystem.day_take(repo, s, h)
 		got.append(_supplies(s, h))
 	assert_gt(got[0], 1)
@@ -450,7 +450,7 @@ func test_raid_is_deterministic_and_draws_no_random_number() -> void:
 	var h := _host("raider")
 	var cell := _manor(a, false, 100)
 	_raid(a, h, cell)
-	var b := GameState.from_dict(a.to_dict())
+	var b := SuiteData.reloaded(a)
 	var rng := a.rng.to_dict()
 	var ea: Array = []
 	var eb: Array = []
@@ -463,7 +463,7 @@ func test_raid_is_deterministic_and_draws_no_random_number() -> void:
 	assert_eq(ea, eb, "the same events")
 	assert_eq(SaveLoad.state_hash(a), SaveLoad.state_hash(b), "the same state")
 	assert_gt(int(a.ai_hosts[h].plunder), 0, "it raided")
-	var c := GameState.from_dict(a.to_dict())
+	var c := SuiteData.reloaded(a)
 	assert_eq(c.ai_hosts[h].to_dict(), a.ai_hosts[h].to_dict(), "the raid's record survives the save")
 
 
@@ -589,7 +589,7 @@ func _open_town(s: GameState) -> String:
 	codes.sort()
 	for t: Variant in codes:
 		var b := repo.burgs[t]
-		if MapOwnership.owner_of(repo, s, b.province_code) != player:
+		if s.land.realm_of(b.province_code) != player:
 			continue
 		var cell := MapManors.target_cell(repo, "town", String(t))
 		if cell < 0 or not ArmyGround.garrison_of(repo, s, String(t)).is_empty() or _month(s, cell) < 100:
@@ -629,7 +629,7 @@ func test_a_town_is_raided_through_its_own_manor_from_inside_its_reach() -> void
 	assert_eq(int((mind.raided as Dictionary)[str(cell)]["taken"]), t1, "kept on the town's MANOR cell")
 	assert_true(s.hazards.has(RaidSystem.hazard_id(cell)), "the town's manor is marked Raided")
 	assert_eq(_of(events, "raid_begin").size(), 1)
-	if not MapManors.crown_controls(repo, s, MapManors.province_of(repo, cell, s)):
+	if not MapManors.crown_controls(repo, s, s.land.province_of(cell)):
 		@warning_ignore("integer_division")
 		assert_eq(float(s.metrics["treasury"]), treasury - float(t1 * 200 / 1000), "the crown's share of it")
 	# a column further out than the reach takes nothing

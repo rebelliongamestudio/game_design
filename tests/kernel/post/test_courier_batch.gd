@@ -156,7 +156,7 @@ func test_a_multi_order_courier_survives_the_save() -> void:
 		return
 	for req: ActionRequest in _march_batch(code, town, dest):
 		actions.execute(req, s)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(back.couriers.size(), 1)
 	assert_eq(back.couriers[0].to_dict(), s.couriers[0].to_dict())
 
@@ -169,7 +169,7 @@ func test_an_old_save_courier_loads_with_orders_of_one() -> void:
 	for c: Dictionary in raw["couriers"]:
 		c["order"] = (c.orders as Array)[0]
 		c.erase("orders")
-	var old := GameState.from_dict(raw)
+	var old := SuiteData.load_save(repo, raw)
 	assert_eq(old.couriers.size(), 1)
 	assert_false(old.couriers[0].to_dict().has("order"))
 	assert_eq(old.couriers[0].first().action_code, "ARMY_GARRISON")

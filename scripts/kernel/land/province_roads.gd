@@ -28,7 +28,7 @@ static func gain_of(repo: DataRepository, state: GameState, province: String) ->
 	var rates := ManorEconomy.rates_of(repo, state, province)
 	var people := MapManors.people_table(repo, state, province)
 	var gain := 0
-	for cell: int in MapManors.manors_of_province(repo, province, state):
+	for cell: int in state.land.manors_of(province):
 		if MapManors.is_crowns(repo, state, cell):
 			gain += ManorEconomy.road_tax(repo, state, cell, int(people.get(cell, 0)), rates)
 	return gain
@@ -42,7 +42,7 @@ static func price_of(repo: DataRepository, state: GameState, province: String) -
 ## Why the king cannot build a road in the province `named`, ok when he can.
 static func refusal(repo: DataRepository, state: GameState, named: String) -> Dictionary:
 	var province := find(repo, named)
-	if province == "" or MapOwnership.owner_of(repo, state, province) != repo.resolve_realm("player_realm"):
+	if province == "" or state.land.realm_of(province) != repo.resolve_realm("player_realm"):
 		return Msg.make("order.refused.road_where")
 	if stands(state, province):
 		return Msg.make("order.refused.road_stands", {"province": province})
@@ -62,7 +62,7 @@ static func build(state: GameState, province: String) -> void:
 static func sites(repo: DataRepository, state: GameState) -> Array[String]:
 	var gains: Dictionary[String, int] = {}
 	for province: String in repo.provinces:
-		if MapOwnership.owner_of(repo, state, province) == repo.resolve_realm("player_realm") and not stands(state, province):
+		if state.land.realm_of(province) == repo.resolve_realm("player_realm") and not stands(state, province):
 			var gain := gain_of(repo, state, province)
 			if gain > 0:
 				gains[province] = gain

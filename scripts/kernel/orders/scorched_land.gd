@@ -117,7 +117,7 @@ static func terms(repo: DataRepository, state: GameState, province: String) -> F
 # --- inside ----------------------------------------------------------------------
 
 static func __is_ours(repo: DataRepository, state: GameState, province: String) -> bool:
-	return MapOwnership.owner_of(repo, state, province) == repo.resolve_realm("player_realm")
+	return state.land.realm_of(province) == repo.resolve_realm("player_realm")
 
 
 ## The months until land stripped to `permille` can be foraged as before.
@@ -127,7 +127,7 @@ static func __months_back(repo: DataRepository, permille: int) -> int:
 
 ## The hazard on the province's manors that no foe holds.
 static func __lay_hazard(repo: DataRepository, state: GameState, province: String) -> void:
-	var cells := Array(MapManors.manors_of_province(repo, province, state)).filter(func(cell: int) -> bool:
+	var cells := Array(state.land.manors_of(province)).filter(func(cell: int) -> bool:
 		return MapManors.foe_town_of(repo, state, cell) == "")
 	Hazards.add(state, hazard_of(province), HAZARD_KIND, Msg.make("hazard.label.wasted", {"province": province}), cells,
 		state.tick, HazardKind.find(repo, HAZARD_KIND).end_from(state.tick), "waste")

@@ -261,53 +261,23 @@ func test_a_failed_round_keeps_its_shots_and_casualties_through_json() -> void:
 	var f := _field(["infantry", "archers"], ["infantry"])
 	Drawn.fixed_losses(f.repo, 80)
 	var spoilt := Drawn.spoil(f.state, f.def[0])
-	assert_eq(BattleDay.step(f.repo, f.state, Drawn.ID).status, "error")
+	assert_eq(BattleSystem.step_battle(f.repo, f.state, Drawn.ID).status, "error")
 	assert_eq(int(f.battle.pending_round.tier.unit_loss_permille[f.def[0]]), 80)
 	assert_eq(int(f.battle.pending_round.tier.unit_loss_permille[f.att[1]]), 0)
 	assert_eq(f.battle.pending_round.pairs[0].att_shots, [f.att[1]])
 	var frozen := SaveLoad.state_hash(f.state)
 	BattleDay.prepare_day(f.repo, f.state)
 	assert_eq(SaveLoad.state_hash(f.state), frozen, "the day waits for the round")
-	assert_eq(BattleDay.step(f.repo, f.state, Drawn.ID).status, "error")
+	assert_eq(BattleSystem.step_battle(f.repo, f.state, Drawn.ID).status, "error")
 	assert_eq(SaveLoad.state_hash(f.state), frozen)
 	var restored := Drawn.roundtrip(f.state)
 	for state: GameState in [f.state, restored]:
 		Drawn.mend(state, spoilt)
-		assert_eq(BattleDay.step(f.repo, state, Drawn.ID).status, "complete")
+		assert_eq(BattleSystem.step_battle(f.repo, state, Drawn.ID).status, "complete")
 		assert_eq(Personnel.count(state, f.def[0], "dead"), 4, "50 * 80 / 1000")
 		var settled := SaveLoad.state_hash(state)
-		assert_eq(BattleDay.step(f.repo, state, Drawn.ID).status, "complete")
+		assert_eq(BattleSystem.step_battle(f.repo, state, Drawn.ID).status, "complete")
 		assert_eq(SaveLoad.state_hash(state), settled, "the same day costs nothing twice")
-	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(restored))
-
-
-## A save made in the middle of a round, from before the cells: the round is written as it was
-## planned, and only then is the battle laid out anew.
-func test_an_old_saves_pending_round_finishes_before_the_battle_is_laid_out() -> void:
-	var f := _field(["archers"], ["infantry"])
-	Drawn.fixed_losses(f.repo, 100)
-	var spoilt := Drawn.spoil(f.state, f.def[0])
-	assert_eq(BattleDay.step(f.repo, f.state, Drawn.ID).status, "error")
-	f.battle.ground.cells = {}
-	f.battle.ground.cells_version = 0
-	f.battle.ground.joined_day = -1
-	f.battle.att.brought = null
-	f.battle.def.brought = null
-	f.battle.pending_round.pairs.clear()
-	var frozen := SaveLoad.state_hash(f.state)
-	assert_eq(MilitaryReorganization.reconcile(f.repo, f.state).status, Progress.RUNNING)
-	assert_eq(SaveLoad.state_hash(f.state), frozen)
-	var restored := Drawn.roundtrip(f.state)
-	for state: GameState in [f.state, restored]:
-		Drawn.mend(state, spoilt)
-		assert_eq(BattleDay.step(f.repo, state, Drawn.ID).status, "complete")
-		assert_eq(Personnel.count(state, f.def[0], "dead"), 4, "100 * 800 / 1000 = 80 per mille of 50, as it was planned")
-		assert_eq(MilitaryReorganization.reconcile(f.repo, state).status, Progress.COMPLETE)
-		assert_eq(int(state.battles[0].ground.cells_version), 1)
-		assert_eq((state.battles[0].ground.cells as Dictionary).size(), 2)
-		var settled := SaveLoad.state_hash(state)
-		assert_eq(BattleDay.step(f.repo, state, Drawn.ID).status, "complete")
-		assert_eq(SaveLoad.state_hash(state), settled)
 	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(restored))
 
 
@@ -328,5 +298,5 @@ func test_an_advance_elsewhere_does_not_set_two_holders_on_each_other() -> void:
 		assert_eq(_dead(f, code), 10)
 	var twin := Drawn.roundtrip(f.state)
 	var held := SaveLoad.state_hash(twin)
-	assert_eq(BattleDay.step(f.repo, twin, Drawn.ID).status, "complete")
+	assert_eq(BattleSystem.step_battle(f.repo, twin, Drawn.ID).status, "complete")
 	assert_eq(SaveLoad.state_hash(twin), held, "a retry of the same day is inert")

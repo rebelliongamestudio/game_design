@@ -73,7 +73,7 @@ static func stripped_capacity(repo: DataRepository, state: GameState, province: 
 static func land_kind(repo: DataRepository, state: GameState, province: String) -> String:
 	if province == "":
 		return NONE
-	var holder := MapOwnership.owner_of(repo, state, province)
+	var holder := state.land.realm_of(province)
 	if holder == "":
 		return NONE
 	if holder == repo.resolve_realm("player_realm"):

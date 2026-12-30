@@ -75,9 +75,29 @@ func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, pieces: 
 		bursts.eye = cam.camera.global_position if cam.camera != null else Vector3.INF
 	falls.watch(game)
 	run(gather(game, pieces), delta, game.clock_speed() > 0, __tune)
+	__ridden_down(pieces)
 	sound.play_swings(ctx.repo, cam.camera)
 	sound.play_impacts(ctx.repo, cam.camera, take_impacts())
 	volleys.step(ctx, cam, game, pieces, delta)
+
+
+## The men horse have just run into (Map3DBattleThrow): each contact shows its burst at his feet and is told.
+func __ridden_down(pieces: Dictionary) -> void:
+	for piece: Map3DPiece in pieces.values():
+		var ride := piece.battle.ride if piece.in_battle() else null
+		if ride == null or ride.met.is_empty():
+			continue
+		var struck: Map3DPiece = pieces.get(ride.struck)
+		for group: Map3DPiece.Group in struck.battle.groups if struck != null and struck.in_battle() else []:
+			if group.slot in ride.met:
+				var f := Map3DDuellist.new(ride.struck, group.slot)
+				f.child = group.figure
+				var node := f.child.build.node
+				var h := f.child.build.height_m * node.global_basis.get_scale().y
+				_impacts.append(Map3DDuelBout.Blow.new("TRAMPLE", f, f, node.global_position))
+				if bursts != null:
+					bursts.burst("HIT", node.global_position + Vector3.UP * h * 0.15, h * __tune.trample_size)
+		ride.met.clear()
 
 
 ## The men a unit lost at once fall one after the other, `tune.fall.apart_s` seconds between them.
@@ -120,18 +140,6 @@ static func gather(game: Map3DGameView, pieces: Dictionary) -> Array[Map3DDuelPa
 					var stand := game.battles.stand_of(code)   # null: he came to it within the day
 					if stand != null and not stand.shooter:
 						fight.loose.append_array(__front(pieces, code, false))
-			out.append(fight)
-	for code: String in pieces:  # the horse out on their ride, at the men they have come to
-		var piece: Map3DPiece = pieces[code]
-		var ride := piece.battle.ride if piece.in_battle() else null
-		if ride != null and not ride.balks and ride.t >= ride.first_blow and ride.t < ride.strikes.y:
-			var fight := Map3DDuelPairing.Fight.new()
-			fight.a = __standing(pieces, code, true, func(group: Map3DPiece.Group) -> bool: return group.figure.figure.rider != null and group.figure.figure.rider.strikes)
-			# those who have turned to them, and before a charge the front rank besides
-			fight.b = __standing(pieces, ride.struck, true, func(group: Map3DPiece.Group) -> bool:
-				return not is_nan(group.figure.figure.look) or (ride.tactic in ["", "charge"] and group.place.rank == 0))
-			for f in fight.a:
-				f.at_once = true
 			out.append(fight)
 	return out
 
@@ -218,8 +226,7 @@ func __strike_loose(loose: Dictionary[String, Map3DDuellist], running: bool, cli
 func __fight_on(key: String, figs: Array[Map3DDuellist], tune: Map3DDuelTune) -> void:
 	if not _pairs.has(key):
 		# each pair opens after its own hashed guard, so a front never strikes in unison
-		var at_once := figs.any(func(f: Map3DDuellist) -> bool: return f.at_once)
-		_pairs[key] = Map3DDuelBout.Pair.new(figs, 0.0 if at_once else -Map3DMarchLag.unit(key + "|open") * tune.open_max_s)
+		_pairs[key] = Map3DDuelBout.Pair.new(figs, -Map3DMarchLag.unit(key + "|open") * tune.open_max_s)
 		for f in figs:
 			Map3DDuelPace.claim(f, tune.clips)
 		Map3DDuelBout.begin(_pairs[key], key, tune)

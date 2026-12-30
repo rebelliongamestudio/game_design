@@ -73,7 +73,7 @@ func test_a_rise_is_held_while_locked() -> void:
 func test_an_old_save_seeds_the_realms() -> void:
 	var d := s.to_dict()
 	d.erase("realms")
-	var old := GameState.from_dict(d)
+	var old := SuiteData.load_save(data, d)
 	assert_eq(old.realms, {})
 	ForeignCourts.ensure(data, old)
 	assert_eq(ForeignCourts.standing(old, "corwyn"), 10)

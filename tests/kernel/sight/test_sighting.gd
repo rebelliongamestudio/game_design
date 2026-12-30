@@ -112,7 +112,7 @@ func test_a_unit_with_no_man_under_arms_sees_nothing_and_is_not_seen() -> void:
 	assert_true(People.move(repo, s, foe, "fit", "dead", ArmySystem.fit_count(repo, s, foe), "enemy_destroyed").is_ok())
 	assert_eq(Sight.seen_foes(repo, s), [], "a destroyed column is no one to see")
 	# The second scenario starts independently; dead soldiers never revive.
-	s = GameState.from_dict(before_loss)
+	s = SuiteData.load_save(repo, before_loss)
 	assert_true(People.move(repo, s, u, "fit", "dead", ArmySystem.fit_count(repo, s, u), "observer_destroyed").is_ok())
 	assert_eq(Sight.seen_foes(repo, s), [], "a unit with every man dead sees nothing")
 
@@ -283,7 +283,7 @@ func test_the_ghosts_survive_a_save_and_an_old_save_has_none() -> void:
 	Sight.update(repo, s)
 	Sight.on_spy(repo, s, MapCoords.metres_to_pack(repo, nowhere), 0, 200)
 	var d := s.to_dict()
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(d)))
+	var back := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(d)))
 	assert_eq(StateRecord.save_table(back.sight.sightings), StateRecord.save_table(s.sight.sightings), "the round trip")
 	var floats: Array = []
 	Play.floats_in(StateRecord.save_table(back.sight.sightings), "sightings", floats)

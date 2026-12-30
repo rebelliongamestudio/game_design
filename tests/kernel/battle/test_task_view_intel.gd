@@ -1,5 +1,7 @@
 extends GutTest
 ## Hidden enemy truth must not alter the crown's target menu.
+
+const SuiteData := preload("res://tests/suite_data.gd")
 const TaskViewTests := preload("res://tests/kernel/battle/test_battle_task_view.gd")
 const Rows := preload("res://tests/view_rows.gd")
 
@@ -29,7 +31,7 @@ func test_hidden_position_and_personnel_do_not_change_task_view() -> void:
 	assert_eq(MilitaryRoster.fit(f.state, f.enemy), 0)
 	assert_eq(JSON.stringify(Rows.of(BattlePresentation.task_view(f.repo, f.state, f.a))), before,
 		"Unobserved wounded transfers cannot remove the target from the menu")
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var restored := SuiteData.reloaded(f.state)
 	assert_eq(JSON.stringify(Rows.of(BattlePresentation.task_view(f.repo, restored, f.a))), before,
 		"JSON reload must preserve the same known task view")
 

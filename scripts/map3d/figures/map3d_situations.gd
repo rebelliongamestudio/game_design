@@ -68,8 +68,12 @@ const REQUIRED := [MARCHING, GARRISONED, STANDBY, FIGURE_STEPPING, FIGURE_HALTED
 	COMMANDER_GALLOP, COMMANDER_WALK, COMMANDER_FIGHTING, COMMANDER_STANDING,
 	RALLY_CLOSING, LEAVING_FIELD, TURN_WALKING_OFF, TURN_SETTLED,
 	GHOST_STANDING, SIGNAL_HERALD, SIGNAL_STANDARD, DUEL_GUARD, CHAIN_GUARD, FIGURE_RELEASED] + BATTLE
+## A rider who charges: his lance coming down at the gallop, the gallop with it couched, his blow as he pulls up.
+const CHARGE_LOWER := "charge_lower"
+const CHARGE_RUN := "charge_run"
+const CHARGE_STRIKE := "charge_strike"
 ## Those only an arm that has the clips has rows for.
-const OF_SOME_ARMS := [BRACE_DOWN, BRACE_HELD, BRACE_UP]
+const OF_SOME_ARMS := [BRACE_DOWN, BRACE_HELD, BRACE_UP, CHARGE_LOWER, CHARGE_RUN, CHARGE_STRIKE]
 
 
 ## Whether `situation` is one a resolver can emit (`stances`: battle_stances' ids).

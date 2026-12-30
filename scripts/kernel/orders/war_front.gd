@@ -116,7 +116,7 @@ static func assign(repo: DataRepository, stroke: WarPlans.Stroke, codes: Array, 
 static func plant(repo: DataRepository, state: GameState, actions: ActionSystem, stroke_id: String,
 		codes: Array) -> WarDrafts.Outcome:
 	var out := WarDrafts.Outcome.new()
-	var stroke: WarPlans.Stroke = state.war_plans.strokes.get(stroke_id)
+	var stroke: WarPlans.Stroke = state.orders.war_plans.strokes.get(stroke_id)
 	if stroke == null:
 		return out
 	var positions := {}

@@ -14,7 +14,6 @@ var art := FigureArt.new()  ## its arm's
 var xz := Vector2.ZERO  ## where it stands, world XZ
 var h := 0.0  ## its height as drawn, world metres
 var yaw := 0.0  ## the way it faces
-var at_once := false  ## it strikes as it arrives, with no guard before
 
 
 func _init(p_code := "", p_slot := 0) -> void:

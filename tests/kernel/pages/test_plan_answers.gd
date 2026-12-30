@@ -40,7 +40,7 @@ func test_every_write_turns_the_key_and_the_paper() -> void:
 		writes[name].call()
 		assert_ne(plans.key(), key, name)
 		assert_ne(plans.paper().to_dict(), was, name)
-		assert_eq(plans.paper().to_dict(), state.war_plans.to_dict(), name)
+		assert_eq(plans.paper().to_dict(), state.orders.war_plans.to_dict(), name)
 
 
 func test_the_paper_is_one_copy_until_it_changes() -> void:
@@ -48,7 +48,7 @@ func test_the_paper_is_one_copy_until_it_changes() -> void:
 	var paper := plans.paper()
 	assert_same(plans.paper(), paper)
 	paper.pieces.erase(id)
-	assert_true(state.war_plans.pieces.has(id), "the reign's own are not touched")
+	assert_true(state.orders.war_plans.pieces.has(id), "the reign's own are not touched")
 
 
 func test_another_reigns_plans_are_its_own() -> void:
@@ -58,7 +58,7 @@ func test_another_reigns_plans_are_its_own() -> void:
 	state = GameState.new()
 	__place(AT)
 	__place(AT)
-	state.war_plans.rev = 1   # changed as often as the other's
+	state.orders.war_plans.rev = 1   # changed as often as the other's
 	assert_ne(plans.key(), key)
 	assert_eq(plans.paper().pieces.size(), 2)
 	state = null

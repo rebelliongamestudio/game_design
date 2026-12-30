@@ -97,15 +97,13 @@ static func quote(repo: DataRepository, state: GameState, request: Request) -> Q
 static func __quote_anew(repo: DataRepository, state: GameState, request: Request) -> Quote:
 	if state.day_resolution != null:
 		return Quote.refused(Msg.make("order.refused.recruit_day_pending"))
-	if MilitaryMigration.blocks_recruitment(state) or MilitaryMigration.is_pending(state):
-		return Quote.refused(Msg.make("order.refused.recruit_migration_pending"))
 	var realm := repo.resolve_realm("player_realm")
 	var province := request.source_province
 	var town := request.assembly_town
 	if not repo.provinces.has(province) or not request.source_population_field in WorldField.PEOPLE:
 		return Quote.refused(Msg.make("order.refused.recruit_bad_origin"))
-	if MapOwnership.owner_of(repo, state, province) != realm or not repo.burgs.has(town) \
-			or TownLand.province_of(repo, state, town) != province or not ArmySeats.holds(repo, state, realm, town):
+	if state.land.realm_of(province) != realm or not repo.burgs.has(town) \
+			or state.land.province_of_town(town) != province or not ArmySeats.holds(repo, state, realm, town):
 		return Quote.refused(Msg.make("order.refused.recruit_town_not_held"))
 	# ECONOMY_SYSTEM.md §5.1: in a house's province the crown recruits only at its regard
 	var holder := MapManors.controller_of(repo, state, province)
@@ -303,7 +301,7 @@ static func __progress_refusal(repo: DataRepository, state: GameState, project: 
 	var request := project.request
 	var realm := repo.resolve_realm("player_realm")
 	var town := request.assembly_town
-	if not repo.burgs.has(town) or MapOwnership.owner_of(repo, state, request.source_province) != realm \
+	if not repo.burgs.has(town) or state.land.realm_of(request.source_province) != realm \
 			or not ArmySeats.holds(repo, state, realm, town):
 		return Msg.make("order.refused.recruit_town_lost")
 	# only a commander the levy brings is needed: recruits join a regiment whoever commands it, or nobody
@@ -484,7 +482,7 @@ static func _port_berth(repo: DataRepository, town: String) -> Vector2i:
 		var cell: Dictionary = repo.cells.get(id, {})
 		if not MapTerrain.is_sea(cell):
 			continue
-		var point := MapCoords.pack_to_metres(repo, MapTerrain.cell_center(repo, cell))
+		var point := MapCoords.pack_to_metres(repo, MapCoords.cell_center(repo, cell))
 		var distance := MapCoords.dist2(point, MapCoords.pack_to_metres(repo, at))
 		if best_distance < 0 or distance < best_distance:
 			best = point

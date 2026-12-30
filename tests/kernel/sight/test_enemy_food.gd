@@ -230,6 +230,6 @@ func test_only_a_spy_at_the_camp_counts_the_depot() -> void:
 func test_the_save_keeps_the_news() -> void:
 	__watch()
 	EnemyFood.note_day(repo, s)
-	var back := GameState.from_dict(s.to_dict())
+	var back := SuiteData.reloaded(s)
 	assert_eq(back.sight.enemy_food_news[0].to_dict(), s.sight.enemy_food_news[0].to_dict())
 	assert_eq(back.to_dict(), s.to_dict())

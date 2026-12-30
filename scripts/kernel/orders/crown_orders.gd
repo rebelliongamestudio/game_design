@@ -55,4 +55,9 @@ static func __new_one(code: String) -> CrownOrder:
 		"HOUSE_COUNTER": return HouseCounterOrder.new()
 		"HOUSE_SEND_HOME": return HouseSendHomeOrder.new()
 		IdleRegiments.CROWN_HOME: return CrownSendHomeOrder.new()
+		"ARMY_GARRISON": return ArmyGarrisonOrder.new()
+		"SUPPLY_POINT_SET": return SupplyPointSetOrder.new()
+		"SUPPLY_POINT_CLEAR": return SupplyPointClearOrder.new()
+		"SUPPLY_CARRY_SET": return SupplyCarryOrder.new()
+		SupplyRelief.ORDER: return SupplyTownChangeOrder.new()
 	return null

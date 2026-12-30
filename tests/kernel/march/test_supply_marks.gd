@@ -212,11 +212,11 @@ func test_an_unknown_hazard_is_never_named() -> void:
 	var ids: Array = repo.cells.keys()
 	ids.sort()
 	for c: int in ids:
-		var holder := MapOwnership.owner_of(repo, state, MapManors.province_of(repo, c, state))
+		var holder := state.land.realm_of(state.land.province_of(c))
 		if holder != "" and holder != mine and not MapTerrain.is_water(repo.cells[c]):
 			foreign = c
 			break
-	var at := MapTerrain.cell_center(repo, repo.cells[foreign])
+	var at := MapCoords.cell_center(repo, repo.cells[foreign])
 	route.append(at + Vector2(-0.2, 0))
 	route.append(at + Vector2(0.2, 0))
 	Hazards.add(state, "far", "Rebels", "Secret Rebels", [foreign], state.tick, -1, "test")

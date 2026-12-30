@@ -111,11 +111,11 @@ func test_an_old_save_in_mid_war_gets_a_full_depot() -> void:
 	__step(__appear(main))
 	var saved := s.to_dict()
 	(saved["ai_hosts"][main] as Dictionary).erase("units")
-	s = GameState.from_dict(saved)
+	s = SuiteData.load_save(repo, saved)
 	assert_eq(s.ai_hosts[main].units, -1)
 	__step(__appear(main) + 1)
 	assert_eq(s.ai_hosts[main].units, HostDepots.need_of(repo, s, main, repo.ai_doctrines["main"].depot_days))
-	assert_eq(GameState.from_dict(s.to_dict()).ai_hosts[main].units, s.ai_hosts[main].units)
+	assert_eq(SuiteData.reloaded(s).ai_hosts[main].units, s.ai_hosts[main].units)
 
 
 func test_a_host_with_nobody_left_needs_nothing_and_does_not_set_out() -> void:
@@ -197,4 +197,4 @@ func test_a_burnt_depot_gets_nothing_for_its_days_and_the_host_waits_for_it() ->
 func test_the_save_says_of_a_fire_only_after_one() -> void:
 	assert_false(s.ai_hosts[main].to_dict().has("burnt_day"))
 	HostDepots.burn(s, main)
-	assert_eq(GameState.from_dict(s.to_dict()).ai_hosts[main].burnt_day, s.absolute_day())
+	assert_eq(SuiteData.reloaded(s).ai_hosts[main].burnt_day, s.absolute_day())

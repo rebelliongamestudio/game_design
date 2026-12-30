@@ -12,9 +12,8 @@ func before_each() -> void:
 	state.military_rosters.clear()
 	state.military_cohorts.clear()
 	state.military_events.clear()
-	state.military_migration = null
 	repo.balance["recruitment_eligible_permille"] = 1000
-	province = MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm"))[0]
+	province = state.land.provinces_of(repo.resolve_realm("player_realm"))[0]
 	state.world[_path("rural_population")] = 1000
 	state.world[_path("urban_population")] = 500
 	Roster.mobilize(repo, state, "raise", [
@@ -57,7 +56,7 @@ func test_replay_after_json_does_not_reapportion_survivors() -> void:
 	var orders: Array[MenMove.OfUnit] = [_move("u", "fit", "dead", 5), _move("u", "fit", "wounded", 5)]
 	assert_true(_apply("round", orders).is_ok())
 	var before := SaveLoad.state_hash(state)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	assert_true(_apply("round", orders).is_ok())
 	assert_eq(SaveLoad.state_hash(state), before)
 	assert_false(_apply("round", [_move("u", "fit", "dead", 6)]).is_ok())

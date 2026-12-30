@@ -45,8 +45,8 @@ func generate(state: GameState, concerns: Array, treasury_income: Variant = null
 	menu.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var one := order_key(a["request"])
 		var two := order_key(b["request"])
-		var before := int(state.advice.get(one, -1))
-		var after := int(state.advice.get(two, -1))
+		var before := int(state.orders.advice.get(one, -1))
+		var after := int(state.orders.advice.get(two, -1))
 		return before < after if before != after else int(place[one]) < int(place[two]))
 	for cand: Dictionary in menu:
 		if out.size() >= FEWEST:
@@ -100,13 +100,13 @@ static func holds(data: DataRepository, state: GameState, sug: Dictionary) -> bo
 
 ## Whether an order was proposed so lately (advice_rest_months) that it is not proposed again.
 func resting(state: GameState, key: String) -> bool:
-	return state.advice.has(key) and state.tick - int(state.advice[key]) <= int(data.bal("advice_rest_months"))
+	return state.orders.advice.has(key) and state.tick - int(state.orders.advice[key]) <= int(data.bal("advice_rest_months"))
 
 
-## Writes down what the council proposed this month (GameState.advice).
+## Writes down what the council proposed this month (OrdersData.advice).
 static func remember(state: GameState, suggestions: Array) -> void:
 	for sug: Dictionary in suggestions:
-		state.advice[order_key(sug["request"])] = state.tick
+		state.orders.note_advice(order_key(sug["request"]), state.tick)
 
 
 ## What makes two proposals the same advice: the order, and of its params the law and the

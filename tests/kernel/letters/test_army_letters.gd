@@ -45,7 +45,7 @@ func _town(i: int) -> String:
 
 
 func _province() -> String:
-	return (repo.provinces.values()[0] as Province).label
+	return (repo.provinces.values()[0] as MapProvince).label
 
 
 func _wait(days: int) -> void:

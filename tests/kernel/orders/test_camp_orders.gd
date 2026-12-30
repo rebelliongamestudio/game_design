@@ -177,7 +177,7 @@ func test_each_regiment_waits_for_itself_and_the_army_apart() -> void:
 	assert_eq(__why(CampOrders.DRILL, code), "order.refused.cooldown")
 	assert_eq(__why(CampOrders.DRILL, other), "")
 	assert_ne(Msg.key_of(orders.validate(ActionRequest.make(RealmOrders.DRILL), s)), "order.refused.cooldown")
-	s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	s = SuiteData.reloaded(s)
 	assert_eq(__why(CampOrders.DRILL, code), "order.refused.cooldown", "a save keeps it")
 	s.tick += data.actions[CampOrders.DRILL].cooldown_ticks
 	assert_eq(__why(CampOrders.DRILL, code), "")

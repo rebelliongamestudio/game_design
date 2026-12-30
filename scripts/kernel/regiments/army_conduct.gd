@@ -70,7 +70,7 @@ static func lay_hazard(repo: DataRepository, state: GameState, province: String)
 		return
 	# a kernel-made hazard's label is a message (hazard.label.*); a map pack's is data
 	Hazards.add(state, id, HAZARD_KIND, Msg.make("hazard.label.foraging", {"province": province}),
-		MapManors.manors_of_province(repo, province, state), state.tick,
+		state.land.manors_of(province), state.tick,
 		HazardKind.find(repo, HAZARD_KIND).end_from(state.tick), "forage")
 
 
@@ -92,7 +92,7 @@ static func switch(repo: DataRepository, state: GameState, code: String, provinc
 	Regiment.edit_of(state, code).provisions.forage = after
 	if after != DESPERATE or before == DESPERATE:
 		return out
-	var kingdom := MapOwnership.owner_of(repo, state, province)
+	var kingdom := state.land.realm_of(province)
 	if mark_once(repo, state, "incident:" + code):
 		var plain := repo.province_label(province)
 		# the crown answers for the men it commands, once a month however many plunder

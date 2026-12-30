@@ -58,7 +58,7 @@ static func reconcile(repo: DataRepository, state: GameState) -> void:
 	for k in keys:
 		var key := String(k)
 		if key.begins_with(LawsHeld.PROVINCE_PREFIX):
-			if MapOwnership.owner_of(repo, state, key.trim_prefix(LawsHeld.PROVINCE_PREFIX)) != realm:
+			if state.land.realm_of(key.trim_prefix(LawsHeld.PROVINCE_PREFIX)) != realm:
 				state.law_in_force.erase(key)
 		elif key.begins_with(LawsHeld.TOWN_PREFIX):
 			var town := key.trim_prefix(LawsHeld.TOWN_PREFIX)

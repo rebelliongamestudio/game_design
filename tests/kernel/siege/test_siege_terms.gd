@@ -207,7 +207,7 @@ func test_in_a_truce_nobody_fights_and_the_day_comes() -> void:
 	assert_true(siege.record().has_agreed())
 	assert_eq(Msg.key_of(siege.give(ActionRequest.make("SIEGE_ASSAULT", {"town": town}))), "order.refused.siege_agreed")
 	assert_eq(Msg.key_of(siege.give(_request({"gold": 10}))), "order.refused.siege_agreed")
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var saved := SuiteData.reloaded(state)
 	assert_eq(JSON.stringify(saved.to_dict()), JSON.stringify(state.to_dict()), "the agreement is saved")
 	var walls := siege.record().integrity
 	for _i in days - 1:
@@ -323,7 +323,7 @@ func test_the_day_waits_for_the_players_answer() -> void:
 		engine.resolve_decision(state, String(day.decision["token"]), Play.unattended_choice(repo, state, day.decision))
 		day = engine.resolve_day(state)
 	assert_eq(day.status, Progress.BLOCKED)
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var saved := SuiteData.reloaded(state)
 	assert_true(saved.day_resolution.refusal().is_empty(), "a save made while it waits is read")
 	var decision: Dictionary = saved.day_resolution.pending_decision
 	assert_eq(decision["kind"], SiegeTerms.KIND)

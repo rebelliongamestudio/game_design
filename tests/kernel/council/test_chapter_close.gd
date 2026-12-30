@@ -127,7 +127,7 @@ func test_it_comes_once_when_all_is_told() -> void:
 	one.tick = 34
 	ChapterArcs.settle_month(data, one)
 	assert_eq(__waiting(one), ["c0_40j"])
-	one = GameState.from_dict(JSON.parse_string(JSON.stringify(one.to_dict())))
+	one = SuiteData.reloaded(one)
 	ChapterArcs.settle_month(data, one)
 	assert_eq(__waiting(one), ["c0_40j"], "it waits for its council already, after a load too")
 	assert_eq(__read(one).size(), 5)

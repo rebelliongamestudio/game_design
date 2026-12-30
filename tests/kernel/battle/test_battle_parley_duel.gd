@@ -215,7 +215,7 @@ func test_an_enemy_champions_death_costs_the_king_nothing_more() -> void:
 func test_a_call_with_no_one_to_answer_lapses() -> void:
 	var f := _battle()
 	var token := String(BattleParley.offer(f.repo, f.state, int(f.battle["id"])).decision.token)
-	UnitRoster.edit_of(f.state, String(f.battle.att.units[0])).vacate(Msg.make("test"))
+	UnitRoster.edit_of(f.state, String(f.battle.att.units[0])).appoint(1, "", "", Msg.make("test"))
 	var rng: Dictionary = f.state.rng.to_dict()
 	var duel := BattleParley.choose(f.repo, f.state, token, "champion:" + String(f.crown[0])).duel
 	assert_true(duel.lapsed)
@@ -231,7 +231,7 @@ func test_refusing_a_caller_who_left_costs_nothing() -> void:
 	var f := _battle()
 	_foe_calls(f)
 	var token := String(BattleParley.offer(f.repo, f.state, int(f.battle["id"])).decision.token)
-	UnitRoster.edit_of(f.state, String(f.battle.att.units[0])).vacate(Msg.make("test"))
+	UnitRoster.edit_of(f.state, String(f.battle.att.units[0])).appoint(1, "", "", Msg.make("test"))
 	var legitimacy := float(f.state.metrics.legitimacy)
 	var code := String(f.battle.def.units[0])
 	var morale: int = f.state.regiments[code].morale
@@ -389,7 +389,7 @@ func test_champion_gone_is_invalid_refuse_still_legal() -> void:
 	var f := _battle()
 	_foe_calls(f)
 	var token := String(BattleParley.offer(f.repo, f.state, int(f.battle["id"])).decision.token)
-	UnitRoster.edit_of(f.state, String(f.battle.def.units[0])).vacate(Msg.make("test"))
+	UnitRoster.edit_of(f.state, String(f.battle.def.units[0])).appoint(1, "", "", Msg.make("test"))
 	var gone := BattleParley.choose(f.repo, f.state, token, "champion:" + String(f.crown[0]))
 	assert_eq(gone.status, "invalid")
 	assert_eq(gone.error, Msg.make("battle.duel.champion_gone"))

@@ -79,7 +79,7 @@ func _init() -> void:
 			continue
 		var jc: Dictionary = json_cells[id] if id < json_cells.size() and json_cells[id] is Dictionary else {}
 		var culture := int(jc.get("culture", 0))
-		var centre := MapTerrain.cell_center(repo, cell)
+		var centre := MapCoords.cell_center(repo, cell)
 		var prov := repo.province_by_id(MapIndex.id_at(province_img, Vector2i(centre.floor())))
 		var burg := String(burg_in.get(id, ""))
 		specs.append({"cell_id": id, "bank": int(culture_bank.get(culture, 0)),

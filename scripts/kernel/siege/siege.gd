@@ -25,9 +25,6 @@ extends StateRecord
 ## The flags are saved as true or false. A host that has left is in `untold` until the siege's end has been told
 ## of it (drop).
 
-## The figures an old save kept on the host minds (SiegeOpening.migrate erases them).
-const LEGACY := ["siege_progress", "siege_days", "siege_town", "assault", "assault_due", "starved"]
-
 ## Two groups of a town's entries (Entry.group) that no convoy uses: the open country and the sea.
 const COUNTRYSIDE := "countryside"
 const SEA := "searoutes"
@@ -356,17 +353,6 @@ func reset_figures() -> void:
 	tunnel = null
 	for f: String in ["engines_built", "engine_work", "engine_wear", "ladders", "quiet_days"]:
 		_hold(f)
-
-
-## An old mind's figures (migrate): the longer days, an owed assault, the hunger told; an armed
-## assault is owed, not armed; the walls, where it has any, stand at 1000 less the progress it had made.
-func take_old_figures(old_progress: int, old_days: int, owed: bool, hungry: bool) -> void:
-	touch()
-	days = maxi(days, old_days)
-	assault_due = assault_due or owed
-	starved = starved or hungry
-	assault = false
-	integrity = mini(integrity, maxi(1000 - old_progress, 0))
 
 
 ## One more day of the siege, and one more since its last storm.

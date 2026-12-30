@@ -13,6 +13,7 @@ class Fall:
 	var aside_h := 0.0  ## and how far aside, figure heights
 
 
+var trample_size := 1.0  ## the dust of a man horse run into, to a blow's
 var clips := Map3DClipTune.new()
 var fall := Fall.new()
 var steal := 0.0  ## the share of turns the attacker takes from his foe
@@ -34,6 +35,7 @@ static func of(repo: DataRepository) -> Map3DDuelTune:
 	out.clips = Map3DClipTune.of(repo)
 	out.fall.hold_s = LookTables.number("map3d_fall_hold_s")
 	out.fall.fade_s = LookTables.number("map3d_fall_fade_s")
+	out.trample_size = LookTables.number("map3d_throw_dust_size")
 	out.fall.apart_s = LookTables.number("map3d_fall_apart_s")
 	out.fall.fan = deg_to_rad(LookTables.number("map3d_fall_fan_deg"))
 	out.fall.aside_h = LookTables.number("map3d_fall_aside_h")

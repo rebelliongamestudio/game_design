@@ -247,7 +247,7 @@ func _cut_cells(repo: DataRepository) -> void:
 	var radius := PackedFloat32Array()
 	var phase := PackedFloat32Array()
 	for p in _prov_codes.size():
-		var province: Province = repo.provinces.get(_prov_codes[p])
+		var province: MapProvince = repo.provinces.get(_prov_codes[p])
 		centre.append(province.at if province != null else Vector2.ZERO)
 		radius.append(sqrt(float(count[p]) * step_px * step_px / PI))
 		phase.append(float(posmod(String(_prov_codes[p]).hash(), 6283)) / 1000.0)

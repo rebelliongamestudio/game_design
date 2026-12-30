@@ -38,7 +38,7 @@ func look_round(state: GameState) -> void:
 	crown_manors = repo.cells.keys().filter(func(c: int) -> bool:
 		return MapManors.is_manor(repo, c) and MapManors.is_crowns(repo, state, c))
 	towns = repo.burgs.keys().filter(func(t: String) -> bool:
-		return MapOwnership.owner_of(repo, state, repo.burgs[t].province_code) == realm \
+		return state.land.realm_of(repo.burgs[t].province_code) == realm \
 			and ArmySeats.holds(repo, state, realm, t))
 
 

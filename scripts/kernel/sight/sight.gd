@@ -126,8 +126,8 @@ static func abandoned_camps(repo: DataRepository, state: GameState) -> Array[Vec
 	var realm := repo.resolve_realm("player_realm")
 	var view := View.of(repo, state)
 	for camp in state.march.abandoned_camps:
-		var province := MapManors.province_of(repo, MapEconomy.cell_at(repo, MapCoords.metres_to_pack(repo, camp.at())), state)
-		if MapOwnership.owner_of(repo, state, province) == realm or view.sees(camp.at()):
+		var province := state.land.province_of(MapEconomy.cell_at(repo, MapCoords.metres_to_pack(repo, camp.at())))
+		if state.land.realm_of(province) == realm or view.sees(camp.at()):
 			out.append(camp.at())
 	return out
 

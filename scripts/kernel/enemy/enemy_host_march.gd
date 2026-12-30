@@ -132,23 +132,22 @@ static func occupation_column(repo: DataRepository, state: GameState, host: Stri
 	return chosen
 
 
-## Normalize legacy siege minds without advancing time or touching a day cursor,
-## then convert an old save's siege figures (SiegeOpening.migrate).
-## Called after a repository-backed load and before the day's battles.
+## A host that is at a siege and has no deployment yet gets one, from where its columns really stand, and the town's
+## record is opened when it has none (SiegeOpening), as for a siege already running. No time passes and no day's cursor
+## is touched. Called as a save is loaded and before the day's battles.
 static func ensure_deployments(repo: DataRepository, state: GameState, events: Array = []) -> void:
+	var begun: Array[String] = []
 	for h: String in HostMind.host_codes(state):
 		var found := HostMind.of(state, h)
-		if found.mode not in [HostMind.MODE_DEPLOYING, HostMind.MODE_SIEGE]:
+		if found.mode not in [HostMind.MODE_DEPLOYING, HostMind.MODE_SIEGE] or found.deployment != null:
 			continue
-		if found.deployment == null:
-			start_deployment(repo, state, h)
-			var mind := HostMind.edit_of(state, h)
-			mind.owe_old_assault()
-			if mind.mode == HostMind.MODE_SIEGE:
-				HostMind.set_mode(state, h, HostMind.MODE_DEPLOYING, "restoring deployment from actual column positions", events)
-			update_deployment(repo, state, h, events)
-	# an old save's siege figures move from the minds to GameState.sieges, once
-	SiegeOpening.migrate(repo, state)
+		begun.append(h)
+		start_deployment(repo, state, h)
+		if HostMind.of(state, h).mode == HostMind.MODE_SIEGE:
+			HostMind.set_mode(state, h, HostMind.MODE_DEPLOYING, "restoring deployment from actual column positions", events)
+		update_deployment(repo, state, h, events)
+	for h in begun:
+		SiegeOpening.ensure_for(repo, state, h, false)
 
 
 static func start_deployment(_repo: DataRepository, state: GameState, host: String) -> void:

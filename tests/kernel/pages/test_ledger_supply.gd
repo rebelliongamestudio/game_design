@@ -15,7 +15,7 @@ func before_each() -> void:
 	assert_not_null(data, DataRepository.last_error)
 	s = SuiteData.campaign(data, 42)
 	_able_honest_governors()
-	cell = int(MapManors.manors_of_province(data, MapManors.home_province(data, s), s)[0])
+	cell = int(s.land.manors_of(MapManors.home_province(data, s))[0])
 	ManorBuildings.build(data, s, cell, ManorBuildings.WORKSHOP, "a test workshop")
 	s.metrics["lord_civil"] = 100.0
 	# the supply lines are the regiments' own: the first land regiment

@@ -4,6 +4,7 @@ extends GutTest
 ## on exactly as the game it was saved from.
 
 const Play := preload("res://tests/invasion_play.gd")
+const SuiteData := preload("res://tests/suite_data.gd")
 const Corpus := preload("res://tests/state_corpus.gd")
 
 
@@ -16,7 +17,7 @@ func test_every_corpus_state_reads_back_bit_exact() -> void:
 	for name: String in Corpus.NAMES:
 		var s := Corpus.build(name)
 		var h := SaveLoad.state_hash(s)
-		assert_eq(SaveLoad.state_hash(GameState.from_dict(s.to_dict())), h, name + ": from_dict(to_dict())")
+		assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), h, name + ": from_dict(to_dict())")
 		assert_eq(SaveLoad.state_hash(Corpus.through_save_text(s)), h, name + ": through the save text")
 
 

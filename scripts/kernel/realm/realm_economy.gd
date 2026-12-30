@@ -74,7 +74,7 @@ static var compute_count := 0
 static func layout(repo: DataRepository, state: GameState) -> Cache:
 	var bucket := StateCache.of(state, &"realm_economy")
 	var c: Cache = bucket.get("cache", null)
-	var sig := 0 if state == null else state.manor_province.hash()
+	var sig := 0 if state == null else state.land.manors_revision
 	if c != null and c.repo_id == repo.get_instance_id() and c.annex_sig == sig and not c.cells.is_empty():
 		return c
 	c = Cache.new()
@@ -83,12 +83,12 @@ static func layout(repo: DataRepository, state: GameState) -> Cache:
 	c.annex_sig = sig
 	var codes: Array = []
 	for code: String in repo.provinces:
-		if not MapManors.manors_of_province(repo, code, state).is_empty():
+		if not LandMap.land(repo, state).manors_of(code).is_empty():
 			codes.append(code)
 	codes.sort()
 	for code: String in codes:
 		var start := c.cells.size()
-		for id: int in MapManors.manors_of_province(repo, code, state):
+		for id: int in LandMap.land(repo, state).manors_of(code):
 			c.index[id] = c.cells.size()
 			c.cells.append(id)
 		c.province_range[code] = [start, c.cells.size()]
@@ -144,7 +144,7 @@ static func province_key(repo: DataRepository, state: GameState, code: String) -
 	parts.append(str(WorldFigures.whole(repo, state, "economy.provinces.%s.urban_population" % code)))
 	if state.province_road.has(code):   # its crown manors pay more (ProvinceRoads)
 		parts.append("road")
-	for id: int in MapManors.manors_of_province(repo, code, state):
+	for id: int in state.land.manors_of(code):
 		var k := str(id)
 		if state.manor_owner.has(k):
 			parts.append("o%s=%s" % [k, str(state.manor_owner[k])])
@@ -195,7 +195,7 @@ static func province(repo: DataRepository, state: GameState, code: String) -> Mo
 
 ## A manor's cached line, current.
 static func line_of(repo: DataRepository, state: GameState, cell: int) -> Dictionary:
-	province(repo, state, MapManors.province_of(repo, cell, state))
+	province(repo, state, state.land.province_of(cell))
 	var c := layout(repo, state)
 	if not c.index.has(cell):
 		return {"people": 0, "tax": 0, "strategic": 0, "civil": 0, "units": 0}
@@ -229,7 +229,7 @@ static func lines_table(repo: DataRepository, state: GameState, cells: Array) ->
 	var c := layout(repo, state)
 	var by_province: Dictionary = {}
 	for cell: int in cells:
-		var code := MapManors.province_of(repo, cell, state)
+		var code := state.land.province_of(cell)
 		if code == "" or not c.province_range.has(code):
 			continue
 		if not by_province.has(code):
@@ -257,10 +257,10 @@ static func tax_table(repo: DataRepository, state: GameState, cells: Array) -> D
 ## the laws in force too, so a courier's arrival turns it (the rate metrics
 ## stay for a state with no law state, which reads them).
 static func realm_signature(state: GameState) -> String:
-	return "%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d" % [state.tick, state.hazards_rev, state.manor_owner.hash(),
+	return "%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d" % [state.tick, state.hazards_rev, state.manor_owner.hash(),
 		state.manor_buildings.hash(), state.province_road.hash(), state.manor_focus.hash(), state.idle_buildings.hash(),
 		state.world.hash(),
-		state.province_owner.hash(), state.manor_province.hash(), StateRecord.revision_of_list(state.law_in_force.values()),
+		state.land.revision, StateRecord.revision_of_list(state.law_in_force.values()),
 		int(state.metrics.get("tax_rate", 0)), int(state.metrics.get("tariff_rate", 0)), Occupation.key_of(state), HeldLand.key_of(state)]
 
 ## Whether realm() (and so purses()) would answer from its cache: the realm
@@ -281,7 +281,7 @@ static func realm(repo: DataRepository, state: GameState) -> RealmMonth:
 		return c.realm
 	var mine := MapManors.controlled_provinces(repo, state)
 	var out := RealmMonth.new()
-	var codes: Array = Array(MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm")))
+	var codes: Array = Array(state.land.provinces_of(repo.resolve_realm("player_realm")))
 	codes.sort()
 	for code: String in codes:
 		if not c.province_range.has(code):
@@ -414,7 +414,7 @@ static func people_of(repo: DataRepository, state: GameState, code: String) -> i
 static func weighted_number(repo: DataRepository, state: GameState, law: String) -> float:
 	var weighted := 0
 	var people := 0
-	for code: String in MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm")):
+	for code: String in state.land.provinces_of(repo.resolve_realm("player_realm")):
 		var here := people_of(repo, state, code)
 		weighted += here * LawSystem.number(repo, state, law, code)
 		people += here
@@ -446,8 +446,8 @@ static func court_people(repo: DataRepository, state: GameState) -> int:
 static func court_province(repo: DataRepository, state: GameState) -> String:
 	var realm := repo.resolve_realm("player_realm")
 	var capital := repo.capital_of(realm)
-	if capital != null and TownLand.realm_of(repo, state, capital.code) == realm:
-		return TownLand.province_of(repo, state, capital.code)
+	if capital != null and state.land.realm_of_town(capital.code) == realm:
+		return state.land.province_of_town(capital.code)
 	return MapManors.home_province(repo, state)
 
 

@@ -72,7 +72,7 @@ func test_every_month_with_an_army_in_the_field_adds_up() -> void:
 				Purses.move(s, "treasury", -80.0, "a gift", true)
 			if day == 15:
 				var saved := JSON.stringify(s.to_dict())
-				var loaded := GameState.from_dict(JSON.parse_string(saved))
+				var loaded := SuiteData.load_save(repo, JSON.parse_string(saved))
 				assert_eq(JSON.stringify(loaded.to_dict()), saved, "a month saved in its middle keeps its count")
 				s = loaded
 			var out := engine.resolve_day(s)
@@ -124,7 +124,7 @@ func test_a_king_with_an_empty_treasury_hears_it_of_his_order() -> void:
 
 ## Wherever the kernel refuses an order for want of the crown's gold, it goes through Purses.too_dear.
 func test_every_refusal_for_gold_goes_one_way() -> void:
-	var weighs := RegEx.create_from_string("Purses\\.available_gold\\(state\\) <|> Purses\\.available_gold\\(state\\)|available_gold < quote")
+	var weighs := RegEx.create_from_string("Purses\\.available_gold\\(state\\) [<>]|[<>]=? Purses\\.available_gold\\(state\\)|available_gold < quote")
 	var found := 0
 	var offences: Array[String] = []
 	for path: String in Layers.kernel_scripts():

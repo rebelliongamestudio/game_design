@@ -47,14 +47,14 @@ func test_adjust_on_an_underived_pair_starts_from_default() -> void:
 
 func test_trust_survives_save_round_trip() -> void:
 	SourceTrust.adjust(data, state, "you", "char_lord_malvern", -25.0, "caught in a lie", 7)
-	var restored := GameState.from_dict(state.to_dict())
+	var restored := SuiteData.reloaded(state)
 	assert_almost_eq(SourceTrust.get_trust(data, restored, "you", "char_lord_malvern"),
 		62.5, 0.001)
 
 func test_pre_feature_save_falls_back_to_derivation() -> void:
 	var d := state.to_dict()
 	d.erase("source_trust")
-	var restored := GameState.from_dict(d)
+	var restored := SuiteData.load_save(data, d)
 	assert_not_null(restored)
 	assert_almost_eq(SourceTrust.get_trust(data, restored, "you", "char_lord_malvern"),
 		87.5, 0.001, "derivation still works from relationships alone")

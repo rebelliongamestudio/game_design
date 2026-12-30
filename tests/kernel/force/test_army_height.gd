@@ -10,7 +10,7 @@ func before_all() -> void:
 	repo = SuiteData.repo()
 
 func _at_cell(id: int, naval := false) -> Unit:
-	var c := MapTerrain.cell_center(repo, repo.cells[id])
+	var c := MapCoords.cell_center(repo, repo.cells[id])
 	return Unit.from_row({"regiment_code": "t", "kingdom_code": "t", "x": c.x, "y": c.y,
 		"is_naval": naval, "infantry": 1000})
 

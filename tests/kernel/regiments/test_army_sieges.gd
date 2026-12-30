@@ -1,4 +1,6 @@
 extends GutTest
+
+const SuiteData := preload("res://tests/suite_data.gd")
 const CrownSiege := preload("res://tests/crown_siege.gd")
 const Play := preload("res://tests/invasion_play.gd")
 ## The king besieges a town by an area task (ArmySieges): his regiments march to camps before it and
@@ -91,7 +93,7 @@ func test_a_save_in_the_middle_plays_on_alike() -> void:
 	siege.besiege([near, far])
 	for cut: int in 3:
 		siege.day()
-		var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(siege.state.to_dict())))
+		var saved := SuiteData.reloaded(siege.state)
 		var kept := siege.state
 		for _i: int in 2:
 			siege.day()
@@ -217,7 +219,7 @@ func test_a_siege_pencilled_on_the_table_is_sealed_as_the_order() -> void:
 		var draft := WarDraft.siege(repo, town)
 		draft.carry(20)
 		WarDrafts.plant(siege.state, code, draft)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(siege.state.to_dict())))
+	var back := SuiteData.reloaded(siege.state)
 	assert_true(WarDraft.same(WarDraft.of(back, near), WarDraft.of(siege.state, near)), "a save keeps it")
 	var actions := ActionSystem.new(repo)
 	var review := WarDrafts.review(repo, siege.state, actions)

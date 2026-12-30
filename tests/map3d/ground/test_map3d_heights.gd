@@ -39,7 +39,7 @@ func _open_land() -> Dictionary:
 	for y in range(40, img.get_height() - 40, 25):
 		for x in range(40, img.get_width() - 40, 25):
 			var id := MapIndex.id_at(img, Vector2i(x, y))
-			if not session.kernel.data.manors.has(id) or MapManors.province_of(session.kernel.data, id) == "":
+			if not session.kernel.data.manors.has(id) or session.kernel.data.manor(id).province_code == "":
 				continue
 			var clear := true
 			for q: Vector2 in near:
@@ -97,7 +97,7 @@ func test_the_bars_and_the_badges_follow_the_land_within_the_month() -> void:
 	v.set_manor_theme("manors")
 	var repo := session.kernel.data
 	var home := MapManors.home_province(repo, session.kernel.state)
-	var cells := MapManors.manors_of_province(repo, home, session.kernel.state)
+	var cells := session.kernel.state.land.manors_of(home)
 	assert_eq(_said(bars.rows()), _said(session.kernel.sight.manor_bars()))
 	var badged := func() -> bool: return v._hud.badges().badges().any(func(b: ManorBadge) -> bool: return b.cell in cells)
 	assert_true(badged.call(), "the crown's working manors wear their badges")
@@ -124,7 +124,7 @@ func test_under_heights_land_still_means_its_province() -> void:
 	v.set_manor_theme("heights")
 	var picked := v.pick_at(v.size * 0.5)
 	assert_eq(str(picked), str(MapTarget.province(
-		MapManors.province_of(session.kernel.data, int(spot["cell"]), session.kernel.state))), "manors are picked only under MANORS")
+		session.kernel.state.land.province_of(int(spot["cell"])))), "manors are picked only under MANORS")
 
 func test_leaving_manors_forgets_the_selected_manor() -> void:
 	var v := _view()

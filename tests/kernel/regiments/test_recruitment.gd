@@ -26,7 +26,6 @@ func before_each() -> void:
 	state.military_rosters.clear()
 	state.military_cohorts.clear()
 	state.military_events.clear()
-	state.military_migration = null
 	state.army.recruitment_projects.clear()
 	state.battles.clear()
 	var ids := repo.commissions.keys()
@@ -82,7 +81,7 @@ func test_insufficient_gold_or_population_changes_nothing() -> void:
 
 func test_replay_survives_json_and_changed_world_but_conflicting_payload_refuses() -> void:
 	assert_eq(RecruitmentSystem.recruit(repo, state, request).error, Msg.ok())
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	state.metrics["treasury"] = 0
 	var before := SaveLoad.state_hash(state)
 	assert_eq(RecruitmentSystem.recruit(repo, state, request).error, Msg.ok())
@@ -104,7 +103,7 @@ func test_two_effective_day_ends_pause_and_resume_without_catching_up() -> void:
 	RecruitmentSystem.step_day(repo, state)
 	assert_eq(RecruitmentProject.find(state, request.request_id).status, "paused")
 	assert_eq(MilitaryRoster.fit(state, code), 0)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	MapOwnership.set_owner(repo, state, province, repo.resolve_realm("player_realm"), "fixture town regained")
 	state.day += 1
 	RecruitmentSystem.step_day(repo, state)
@@ -147,7 +146,7 @@ func test_action_order_replay_has_no_second_cost_drift_or_history() -> void:
 	var result := actions.execute(req, state)
 	assert_true(result.ok, str(result.to_dict()))
 	assert_eq(int(state.metrics["treasury"]), 560)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	var before := SaveLoad.state_hash(state)
 	assert_eq(actions.execute(req, state).to_dict(), result.to_dict())
 	assert_eq(SaveLoad.state_hash(state), before)
@@ -312,7 +311,7 @@ func test_paid_reinforcement_keeps_its_people_after_later_casualties_and_reports
 		{"commoners": 270, "noble_troops": 59, "commander": 1}, "the completion records actual survivors, not its stale target")
 	assert_false(Msg.is_blank(project.completion_reason))
 	assert_eq(int(state.metrics["treasury"]), treasury)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	var before := SaveLoad.state_hash(state)
 	assert_eq(RecruitmentSystem.recruit(repo, state, req).error, Msg.ok())
 	RecruitmentSystem.step_day(repo, state)
@@ -442,13 +441,11 @@ func test_pending_new_unit_survives_real_save_load_and_migration() -> void:
 	var code := _recruit(request)
 	var path := "user://pending_new_living_cap.json"
 	assert_true(SaveLoad.save_game(state, path))
-	state = SaveLoad.load_game(path)
+	state = SuiteData.load_file(repo, path)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	var before := SaveLoad.state_hash(state)
-	var migrated := MilitaryBootstrap.migrate(repo, state)
-	assert_true(migrated.is_ok(), str(migrated.error))
-	if not migrated.is_ok(): return
-	assert_eq(MilitaryReorganization.reconcile(repo, state).status, Progress.COMPLETE)
+	var checked := MilitaryBootstrap.check_loaded(repo, state)
+	assert_true(checked.is_ok(), str(checked.error))
 	assert_eq(RecruitmentSystem.recruit(repo, state, request).error, Msg.ok())
 	assert_eq(SaveLoad.state_hash(state), before, "loading never re-enlists, pays or activates the pending new unit")
 	RecruitmentSystem.step_day(repo, state)
@@ -456,103 +453,6 @@ func test_pending_new_unit_survives_real_save_load_and_migration() -> void:
 	RecruitmentSystem.step_day(repo, state)
 	assert_eq(RecruitmentProject.find(state, request.request_id).status, "complete")
 	assert_eq(MilitaryRoster.fit(state, code), 600)
-
-func test_legacy_paid_new_fleet_is_partitioned_and_completes_once() -> void:
-	state = SuiteData.campaign(repo, 42)
-	state.metrics.treasury = 1000000
-	for burg: String in repo.burgs:
-		if repo.burgs[burg].is_port and ArmySeats.holds(repo, state, repo.resolve_realm("player_realm"), burg):
-			town = burg
-			break
-	province = String(repo.burgs[town].province_code)
-	state.world[WorldField.people_path(province, "urban_population")] = 100000
-	repo.arm_rules["fleet"].hire = SuiteData.filled(ArmRule.Hire.new(), {"commoner_gold": 1, "noble_gold": 2, "commander_gold": 11, "equipment_gold": 3, "build_days": 2, "requires_port": true})
-	request.request_id = "legacy-new-fleet"
-	request.arm = "fleet"
-	request.total = 2500
-	request.source_province = province
-	request.source_population_field = "urban_population"
-	request.assembly_town = town
-	request.commander_id = RecruitmentSystem.available_commanders(repo, state, "fleet")[0]
-	# Reproduce an already-paid historical fleet contract, then restore today's cap.
-	repo.balance.army_living_cap_men = 3000
-	var unit := _recruit(request)
-	repo.balance.army_living_cap_men = 1000
-	assert_eq(RecruitmentProject.find(state, request.request_id).quote.gold, 2711, "2375 commoners +125 nobles×2 +25 ships×3 +11 officer fee")
-	var gold := int(state.metrics.treasury)
-	var residents := state.world.duplicate(true)
-	MilitaryMigration.edit_of(state).living_cap_version = 0
-	MilitaryMigration.edit_of(state).organization_pending = true
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
-	state.day_resolution = DayResolution.begin(state.day, false, state.absolute_day(), int(repo.bal("battle_substeps")))
-	var frozen := SaveLoad.state_hash(state)
-	assert_eq(MilitaryReorganization.reconcile(repo, state).status, Progress.RUNNING)
-	assert_eq(SaveLoad.state_hash(state), frozen, "a frozen day never partitions its future units early")
-	state.day_resolution = null
-	var conflict := GameState.from_dict(state.to_dict())
-	conflict.military_rosters[unit + ":living:v2:01"] = UnitRoster.from_dict({"commander_id": "", "cohort_ids": []})
-	var conflict_hash := SaveLoad.state_hash(conflict)
-	var refused := MilitaryReorganization.reconcile(repo, conflict)
-	assert_eq(refused.status, Progress.FAILED)
-	assert_true(Msg.key_of(refused.error).ends_with("already_exists"))
-	assert_eq(SaveLoad.state_hash(conflict), conflict_hash, "failed future-unit allocation publishes no reservations or payment changes")
-	var migrated := MilitaryBootstrap.migrate(repo, state)
-	assert_true(migrated.is_ok(), str(migrated.error))
-	if not migrated.is_ok(): return
-	assert_eq(MilitaryReorganization.reconcile(repo, state).status, Progress.COMPLETE)
-	var project := RecruitmentProject.find(state, request.request_id)
-	var codes := project.units()
-	assert_eq(codes.size(), 4)
-	for code: String in codes:
-		assert_eq(MilitaryRoster.assigned_living(state, code), 625)
-		assert_false(state.army_roster.has(code), "reserved new detachments are not deployed before completion")
-	var reserved := SaveLoad.state_hash(state)
-	var saved := state.to_dict()
-	saved["recruitment_projects"][0].erase("equipment_by_unit")
-	var missing_gear := GameState.from_dict(saved)
-	var missing_hash := SaveLoad.state_hash(missing_gear)
-	assert_false(MilitaryBootstrap.migrate(repo, missing_gear).is_ok(), "split paid reservations must not load without their equipment allocation")
-	assert_eq(SaveLoad.state_hash(missing_gear), missing_hash, "missing gear cannot publish a partial migration")
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
-	assert_true(MilitaryBootstrap.migrate(repo, state).is_ok())
-	assert_eq(MilitaryReorganization.reconcile(repo, state).status, Progress.COMPLETE)
-	assert_eq(SaveLoad.state_hash(state), reserved, "allocated future-unit reservations reload without a second split")
-	RecruitmentSystem.step_day(repo, state)
-	state.day += 1
-	RecruitmentSystem.step_day(repo, state)
-	project = RecruitmentProject.find(state, request.request_id)
-	assert_eq(project.status, "complete", str(project.pause_reason))
-	var parts: Array = codes.map(func(code: String) -> String: return state.army_roster[code].label)
-	assert_eq(parts.map(func(name: String) -> String: return name.get_slice(" ", name.get_slice_count(" ") - 1)),
-		["I", "II", "III", "IV"], "the parts of one levy are told apart: %s" % [parts])
-	var people := 0
-	var ships := 0
-	var officers := 0
-	var equipment: Array = []
-	var source_parts := 0
-	for code: String in codes:
-		people += MilitaryRoster.fit(state, code)
-		ships += (state.army_roster[code].fleet if state.army_roster.has(code) else 0)
-		equipment.append((state.army_roster[code].fleet if state.army_roster.has(code) else 0))
-		for part: Unit.Part in (state.army_roster[code].source_parts if state.army_roster.has(code) else []):
-			assert_eq(part.regiment_code, "recruit:" + request.request_id)
-			source_parts += int(part.equipment_count)
-		assert_eq(int(state.regiments[code].supplies if state.regiments.has(code) else -1), 0)
-		assert_false(MapEconomy.contains_land(repo, Units.position_of(repo, state, state.army_roster[code])))
-		if state.military_rosters[code].commander_id != "": officers += 1
-	assert_eq(people, 2500)
-	assert_eq(ships, 25)
-	assert_eq(equipment, [7, 6, 6, 6], "whole ships use larger-remainder priority; no fractional or invented vessel")
-	assert_eq(source_parts, 25)
-	assert_eq(officers, 1)
-	assert_eq(int(state.metrics.treasury), gold)
-	assert_eq(state.world, residents)
-	assert_eq(project.payment.delta, -2711.0)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
-	var before := SaveLoad.state_hash(state)
-	RecruitmentSystem.step_day(repo, state)
-	assert_eq(RecruitmentSystem.recruit(repo, state, request).error, Msg.ok())
-	assert_eq(SaveLoad.state_hash(state), before)
 
 func test_pending_new_save_requires_the_original_paid_contract_and_unique_cohorts() -> void:
 	state = SuiteData.campaign(repo, 42)
@@ -566,9 +466,9 @@ func test_pending_new_save_requires_the_original_paid_contract_and_unique_cohort
 		{"equipment_by_unit": {code: {"infantry": 601}}}, {"equipment_by_unit": {}}]:
 		var saved := original.duplicate(true)
 		saved["recruitment_projects"][0].merge(patch, true)
-		state = GameState.from_dict(saved)
+		state = SuiteData.load_save(repo, saved)
 		var before := SaveLoad.state_hash(state)
-		assert_false(MilitaryBootstrap.migrate(repo, state).is_ok(), str(patch))
+		assert_false(MilitaryBootstrap.check_loaded(repo, state).is_ok(), str(patch))
 		assert_eq(SaveLoad.state_hash(state), before)
 
 func test_a_regiment_the_crown_recruits_is_the_kings_for_good() -> void:
@@ -638,7 +538,7 @@ func test_recruiting_in_a_houses_province_needs_its_regard_at_0() -> void:
 func test_recruiting_in_a_crown_province_is_as_before() -> void:
 	assert_ne(MapManors.controller_of(repo, state, province), "", "a controlled province")
 	var held := MapManors.controller_of(repo, state, province)
-	for cell: int in MapManors.manors_of_province(repo, province, state):
+	for cell: int in state.land.manors_of(province):
 		MapManors.set_owner(repo, state, cell, MapManors.crown(state), Msg.make("manor.reason.test"))
 	assert_eq(MapManors.controller_of(repo, state, province), MapManors.crown(state), held)
 	assert_eq(RecruitmentSystem.quote(repo, state, request).error, Msg.ok())

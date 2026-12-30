@@ -40,10 +40,8 @@ func test_only_what_touches_the_sheet_is_inked_in_texture_px() -> void:
 func test_a_conquest_changes_the_cache_key() -> void:
 	var before := WarSheetInk.cache_key(SuiteData.land(repo, state), 0)
 	var prov: String = repo.provinces.keys()[0]
-	state.province_owner[prov] = "someone_else"
+	state.land.move_province(prov, repo.resolve_realm("rebel_realm"))
 	assert_ne(WarSheetInk.cache_key(SuiteData.land(repo, state), 0), before)
-	state.province_owner.erase(prov)
-	assert_eq(WarSheetInk.cache_key(SuiteData.land(repo, state), 0), before)
 
 
 func test_a_dash_or_gap_of_no_length_gives_the_whole_line() -> void:

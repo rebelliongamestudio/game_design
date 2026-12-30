@@ -44,11 +44,11 @@ func _init() -> void:
 	print("  controls        %s" % [MapManors.controlled_provinces(repo, state)])
 	print("")
 	print("PROVINCE %s" % province)
-	var row: Province = repo.provinces.get(province)
+	var row: MapProvince = repo.provinces.get(province)
 	if row != null:
 		print("  %s, %s, population %s, area %s" % [row.full_name,
 			row.kingdom_code, row.population, row.area])
-	print("  house           %s" % Province.house_name_of(repo, province))
+	print("  house           %s" % MapProvince.house_name_of(repo, province))
 	print("  controller      %s" % MapManors.controller_of(repo, state, province))
 	print("  month           %s" % [RealmEconomy.province(repo, state, province)])
 	var nb: Dictionary = MapManors.province_neighbours(repo)
@@ -56,7 +56,7 @@ func _init() -> void:
 	print("")
 	print("  %-8s %-18s %-10s %8s %8s %8s %8s %10s" % [
 		"cell", "manor", "focus", "people", "tax", "civil", "units", "price"])
-	for cell: int in MapManors.manors_of_province(repo, province, state):
+	for cell: int in state.land.manors_of(province):
 		var line := RealmEconomy.line_of(repo, state, cell)
 		print("  %-8d %-18s %-10s %8d %8d %8d %8d %10d" % [cell,
 			ManorPlace.label_of(repo, cell), ManorFocus.focus_of(repo, state, cell),

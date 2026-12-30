@@ -163,7 +163,7 @@ func test_a_ride_survives_a_save_mid_road() -> void:
 	var code := _marcher()
 	CourierSystem.dispatch(repo, s, CourierKind.ORDINARY, code, CourierOrder.new("ARMY_GARRISON"))
 	CourierArrivals.ride_day(repo, s)
-	var copy := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var copy := SuiteData.reloaded(s)
 	assert_eq(copy.next_courier_id, s.next_courier_id)
 	for i in 3:
 		CourierArrivals.ride_day(repo, s)
@@ -349,7 +349,7 @@ func test_a_redirect_delivered_on_a_march_day_keeps_the_old_walk_for_today() -> 
 	var home := Units.position_of(repo, s, reg)
 	var old_dest := home + Vector2(500.0, 0.0)
 	ArmyRoute.set_march(repo, s, code, old_dest)
-	var control := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var control := SuiteData.reloaded(s)
 	var at := MapCoords.pack_to_metres(repo, home)
 	var new_dest := at + Vector2i(0, 500000)
 	repo.balance["courier_base_km_per_day"] = 100000.0
@@ -408,7 +408,7 @@ func test_a_redirect_rebuilds_tomorrows_waypoint_route_from_todays_final_positio
 			"both an arrival and an unfinished old march keep today's old movement")
 		assert_eq(entry.march.waypoints_m, [[waypoint.x, waypoint.y]], "tomorrow still visits the ordered waypoint")
 		# JSON must preserve the pending order, with its road starting at today's actual finish.
-		s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+		s = SuiteData.reloaded(s)
 		assert_eq(TickEngine.new(repo).resolve_day(s).status, "complete")
 		entry = s.regiments[code]
 		assert_eq(Vector2i(int(entry.x_m), int(entry.y_m)), today_end + Vector2i(0, 1000),

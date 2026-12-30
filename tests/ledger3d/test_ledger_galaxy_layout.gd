@@ -232,7 +232,7 @@ func test_the_grid_layout_still_separates_the_clusters() -> void:
 	LookTables.numbers["ledger_galaxy_grid_min_stars"] = 0.0
 	var s := SuiteData.campaign(repo, 42)
 	var all := {}
-	for code: String in MapOwnership.provinces_of(repo, s, repo.resolve_realm("player_realm")):
+	for code: String in s.land.provinces_of(repo.resolve_realm("player_realm")):
 		all[code] = true
 	var g := Ledger.galaxy(repo, s, all)
 	var lay := LedgerGalaxyLayout.new()

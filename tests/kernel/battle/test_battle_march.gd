@@ -105,7 +105,7 @@ func test_a_march_with_a_fight_beside_the_road_arrives_whole() -> void:
 	_fight_beside_the_road()
 	assert_true(_joined(), "it comes to help")
 	assert_eq(s.regiments[marcher].order, ArmySystem.ORDER_GARRISON, "and stands in the line")
-	s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	s = SuiteData.reloaded(s)
 	Regiment.edit_of(s, foe).morale = 1   # the foe is soon beaten
 	assert_true(_over())
 	assert_ne(_at(), home + TOWARD)

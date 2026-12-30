@@ -40,7 +40,7 @@ func _harrow_regiment() -> String:
 	return ""
 
 func _give_province(province: String, family: String) -> void:
-	for cell: int in MapManors.manors_of_province(data, province, s):
+	for cell: int in s.land.manors_of(province):
 		MapManors.set_owner(data, s, cell, family, "a test conquest")
 
 func test_the_royal_household_the_train_and_a_fleet_are_the_crowns() -> void:
@@ -206,7 +206,7 @@ func test_a_save_keeps_house_service_and_free_days() -> void:
 	Regiment.edit_of(s, code).house_service.service = Regiment.Service.new(9)
 	Regiment.edit_of(s, code).house_service.free_days = 31
 	Regiment.edit_of(s, code).house_service.going_home = true
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_table(back.regiments), StateRecord.save_table(s.regiments))
 	assert_eq(typeof(back.regiments[code].house_service.free_days), TYPE_INT)
 	assert_eq(typeof(back.regiments[code].house_service.service.from_day), TYPE_INT)
@@ -706,7 +706,7 @@ func test_an_unseen_foe_in_harrows_land_does_not_draw_them() -> void:
 	var far := Vector2i.ZERO
 	var far_d := -1
 	for province: String in HouseContract.provinces_of(data, s, "Harrow"):
-		for cell: int in MapManors.manors_of_province(data, province, s):
+		for cell: int in s.land.manors_of(province):
 			var m := MapManors.target_point_m(data, HostMind.KIND_MANOR, str(cell))
 			var d := 1 << 62
 			for v: Vector2i in viewers:

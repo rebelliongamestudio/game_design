@@ -32,7 +32,7 @@ func before_each() -> void:
 	session.fixture(func(s: GameState) -> void:
 		s.pending_event = null
 		s.debate = null
-		s.cooldowns.clear()
+		s.orders.cooldowns.clear()
 		s.metrics["treasury"] = 10000.0
 		s.metrics["strategic"] = 10000.0)
 	_finished = false
@@ -130,7 +130,7 @@ func test_a_law_decreed_anew_is_neither_offered_back_nor_said_to_stand() -> void
 	session.run(&"try_execute", [ActionRequest.make("LAW_SET", {"law": "church_policy", "value": "tithe"})])
 	var label: Variant = session.kernel.state.debate.label
 	session.fixture(func(s: GameState) -> void:
-		s.cooldowns.clear()
+		s.orders.cooldowns.clear()
 		s.law_cooldown.clear())
 	session.run(&"try_execute", [ActionRequest.make("LAW_SET", {"law": "church_policy", "value": "endow"})])
 	var stage := _talk(ConversationBeats.of_debate(session.kernel.state.debate))

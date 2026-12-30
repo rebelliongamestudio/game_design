@@ -136,7 +136,7 @@ func test_ownership_change_invalidates_cached_hover_geometry() -> void:
 	borders.refresh()
 	var mine := session.kernel.data.resolve_realm("player_realm")
 	var raider := session.kernel.data.resolve_realm("raider_realm")
-	var province: String = MapOwnership.provinces_of(session.kernel.data, session.kernel.state, raider)[0]
+	var province: String = session.kernel.state.land.provinces_of(raider)[0]
 	borders.draw_hover(mine)
 	var first := lines.line_mesh("Hover")
 	session.fixture(func(st: GameState) -> void: MapOwnership.set_owner(session.kernel.data, st, province, mine, "test: hover conquest"))
@@ -161,7 +161,7 @@ func test_the_old_borders_stay_until_a_thread_has_the_new_ones() -> void:
 	var before := lines.line_mesh("Kingdoms")
 	var mine := session.kernel.data.resolve_realm("player_realm")
 	var raider := session.kernel.data.resolve_realm("raider_realm")
-	var province: String = MapOwnership.provinces_of(session.kernel.data, session.kernel.state, raider)[0]
+	var province: String = session.kernel.state.land.provinces_of(raider)[0]
 	var gate := Semaphore.new()
 	var waited := [false]  # the thread's first height waits at the gate
 	lines.ctx.height_fn = func(_xz: Vector2) -> float:

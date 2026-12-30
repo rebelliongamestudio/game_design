@@ -574,7 +574,7 @@ static func draw_from_town(repo: DataRepository, state: GameState, town: String,
 		if paid > 0:
 			Purses.move(state, "treasury", -float(paid), Msg.make("world.month.stock_bought"))
 			HouseContract.pay_in(repo, state, MapManors.controller_of(repo, state,
-				TownLand.province_of(repo, state, town)), paid)
+				state.land.province_of_town(town)), paid)
 	return {"got": got + bought, "house": bought, "house_gold": paid}
 
 
@@ -654,7 +654,7 @@ static func _refill_in_town(repo: DataRepository, state: GameState, code: String
 	var family := HouseMen.house_of(repo, state, code)
 	var serving := entry.house_service.service != null
 	if not serving and family != MapManors.crown(state) \
-			and MapManors.controller_of(repo, state, TownLand.province_of(repo, state, held)) == family:
+			and MapManors.controller_of(repo, state, state.land.province_of_town(held)) == family:
 		var own := TownStores.take(state, held, "house", room)
 		entry.supplies += own
 		room -= own
@@ -711,7 +711,7 @@ static func count_buy(repo: DataRepository, state: GameState, rec: StateRecord, 
 	rec.set("m_buy", int(rec.get("m_buy")) + int(d["house_gold"]))
 	if int(d["house"]) <= 0:
 		return
-	var house := MapManors.controller_of(repo, state, TownLand.province_of(repo, state, town))
+	var house := MapManors.controller_of(repo, state, state.land.province_of_town(town))
 	add_houses(rec.get("m_bought"), {house: int(d["house"])})
 
 
