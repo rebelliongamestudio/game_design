@@ -4,17 +4,12 @@ extends StateRecord
 ## its request's id, and which of them it acts on. Tasks arrive by courier, so each has the number it
 ## was given under, and one that comes after a newer one is set aside.
 
-const ALWAYS: Array[String] = ["current_id", "issued_sequence", "received_sequence", "player_received_sequence", "orders"]
 
 var current_id := ""   ## "" when it has none
 var issued_sequence := 0
 var received_sequence := 0
 var player_received_sequence := 0   ## the newest of the crown's own it received
 var orders: Dictionary[String, UnitTask] = {}
-
-
-func _always() -> Array[String]:
-	return ALWAYS
 
 
 ## The tasks of `unit`, for the one who writes them.

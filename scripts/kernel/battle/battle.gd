@@ -8,10 +8,6 @@ extends StateRecord
 ## `tactics`, where empty is real and null is none.
 
 const SIDES := ["att", "def"]   # who came, and who stood
-const ALWAYS: Array[String] = ["id", "att", "def", "start_day", "rounds", "town"]
-const SOMETIMES: Array[String] = ["last_resolved_day", "quiet_since", "ended", "finished",
-	"sources", "pending_round"]
-const FLAT: Array[String] = ["spot", "ground", "conduct", "talk", "flight", "happenings", "book"]
 
 ## The keys under which an older save keeps what each side has, by side, and the field of `Side`.
 const OLD_SIDE_KEYS: Dictionary[String, String] = {"actions": "order", "commanders": "commander",
@@ -26,6 +22,7 @@ var rounds := 0
 ## The town it is fought at, "" in the open field.
 var town := ""
 
+@export_group(UNLESS_AT_REST)
 var last_resolved_day := -1
 ## The day since which nobody has struck, -1 while they fight.
 var quiet_since := -1
@@ -37,6 +34,7 @@ var sources: Dictionary[String, Absorbed] = {}
 ## The round drawn and priced but not yet written (BattleSystem), null between rounds.
 var pending_round: PendingRound = null
 
+@export_group(FLAT_PARTS)
 ## Where it is fought, or null in a save from before battles had a place.
 var spot: Spot = null
 var ground := Ground.new()
@@ -60,18 +58,6 @@ func opposite(which: String) -> Battle.Side:
 ## The point it is fought at, the origin for a battle with no place.
 func at() -> Vector2i:
 	return spot.at() if spot != null else Vector2i.ZERO
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
-
-
-func _flat() -> Array[String]:
-	return FLAT
 
 
 func _new_part(field: String) -> StateRecord:
@@ -266,10 +252,8 @@ static func lists_sides(row: Dictionary) -> bool:
 ## One side of a battle: its units, what it was told and who leads it.
 class Side:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["units"]
-	const SOMETIMES: Array[String] = ["order", "commander", "nominee", "nominee_seq", "formation",
-		"inspire_cooldown", "inspire_until", "brought"]
 	var units: Array[String] = []
+	@export_group(UNLESS_AT_REST)
 	## What it was last told, null before any order.
 	var order: Order = null
 	## The character who leads it, "" for none.
@@ -297,12 +281,6 @@ class Side:
 	func counted() -> Array:
 		return brought if brought != null else codes()
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
 	func _new_part(field: String) -> StateRecord:
 		return Formation.new() if field == "formation" else Order.new()
 
@@ -310,11 +288,10 @@ class Side:
 ## What a side was told: the order, why, and the warrant and the day of one of the king's.
 class Order:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["kind", "reason"]
-	const SOMETIMES: Array[String] = ["order_id", "day"]
 	var kind := ""
 	## A message (Msg); an older save may hold a sentence.
 	var reason: Variant = ""
+	@export_group(UNLESS_AT_REST)
 	var order_id := ""
 	var day := -1
 
@@ -324,19 +301,12 @@ class Order:
 		order_id = p_order_id
 		day = p_day
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
 
 ## A side's or a unit's deployment. No order changes one (BattleFormation.RETIRED): a save's
 ## stays as it is.
 class Formation:
 	extends StateRecord
-	const SOMETIMES: Array[String] = ["current", "previous", "target", "progress",
-		"required_progress", "disorder_until", "last_progress_day", "reason", "order_id"]
+	@export_group(UNLESS_AT_REST)
 	var current := ""
 	var previous := ""
 	var target := ""
@@ -352,17 +322,10 @@ class Formation:
 		formation.read(d)
 		return formation
 
-	func _always() -> Array[String]:
-		return []
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
 
 ## What the crown's commander says of one of the foe's units (BattleTacticChoice).
 class Hint:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["by", "unit", "sure", "tactic"]
 	var by := ""
 	var unit := ""
 	var sure := 0
@@ -373,14 +336,10 @@ class Hint:
 		hint.read(d)
 		return hint
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 ## The point of the field, metres on the map.
 class Spot:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["place_x_m", "place_y_m"]
 	var place_x_m := 0
 	var place_y_m := 0
 
@@ -391,15 +350,11 @@ class Spot:
 	func at() -> Vector2i:
 		return Vector2i(place_x_m, place_y_m)
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 ## How the two sides are drawn up (BattleDeployment).
 class Ground:
 	extends StateRecord
-	const SOMETIMES: Array[String] = ["cells", "cells_version", "formed_day", "joined_day",
-		"deployed_day", "standoff", "deployment_axis_deg", "reserves"]
+	@export_group(UNLESS_AT_REST)
 	## {unit: its cell}.
 	var cells: Dictionary = {}
 	var cells_version := 0
@@ -413,17 +368,11 @@ class Ground:
 	var deployment_axis_deg := -1
 	var reserves: Dictionary = {}
 
-	func _always() -> Array[String]:
-		return []
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
 
 ## What units are told one by one, and what the crown's commander advises.
 class Conduct:
 	extends StateRecord
-	const SOMETIMES: Array[String] = ["tactics", "hint", "unit_formations", "quiet", "left_to_commander"]
+	@export_group(UNLESS_AT_REST)
 	## {unit: tactic} once the choice was offered, {} included; null before.
 	var tactics: Variant = null
 	## One a battle, not one a side: the word of the crown's commander on one unit.
@@ -438,12 +387,6 @@ class Conduct:
 	func chosen() -> Dictionary:
 		return tactics if tactics != null else {}
 
-	func _always() -> Array[String]:
-		return []
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
 	func _new_part(_field: String) -> StateRecord:
 		return Hint.new()
 
@@ -451,15 +394,9 @@ class Conduct:
 ## What was said before blows: the frozen terms (BattleRules) and the rites (BattleParley).
 class Talk:
 	extends StateRecord
-	const SOMETIMES: Array[String] = ["parley", "rites"]
+	@export_group(UNLESS_AT_REST)
 	var parley: ParleyTerms = null
 	var rites: BattleRite = null
-
-	func _always() -> Array[String]:
-		return []
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 	func _new_part(field: String) -> StateRecord:
 		return ParleyTerms.new() if field == "parley" else BattleRite.new()
@@ -468,26 +405,18 @@ class Talk:
 ## Who broke, who fled and what was left behind.
 class Flight:
 	extends StateRecord
-	const SOMETIMES: Array[String] = ["broken", "routed_side", "withdrawal_costs",
-		"abandoned_supplies"]
+	@export_group(UNLESS_AT_REST)
 	## {unit: true}.
 	var broken: Dictionary = {}
 	var routed_side := ""
 	var withdrawal_costs: Array = []
 	var abandoned_supplies: Dictionary = {}
 
-	func _always() -> Array[String]:
-		return []
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
 
 ## The battle's events: the checks drawn, the changes they made, those who came.
 class Happenings:
 	extends StateRecord
-	const SOMETIMES: Array[String] = ["event_checks", "event_modifiers", "event_reinforcements",
-		"event_reinforcements_consumed", "reinforcement_evidence"]
+	@export_group(UNLESS_AT_REST)
 	## {the day, as a string: what was checked that day}.
 	var event_checks: Dictionary[String, Battle.Check] = {}
 	var event_modifiers: Array[Battle.Modifier] = []
@@ -495,33 +424,19 @@ class Happenings:
 	var event_reinforcements_consumed: Array[String] = []
 	var reinforcement_evidence: Array[Battle.Arrival] = []
 
-	func _always() -> Array[String]:
-		return []
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
 
 ## A day's check for an event (BattleEvents): `event_id` "" when none came.
 class Check:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["token", "event_id"]
-	const SOMETIMES: Array[String] = ["draw"]
 	var token := ""
 	var event_id := ""
+	@export_group(UNLESS_AT_REST)
 	var draw := -1
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 
 ## What an event's choice does to a unit's strength and exposure until a day.
 class Modifier:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["token", "unit", "until_day", "permille", "exposure_permille", "reason"]
 	var token := ""
 	var unit := ""
 	var until_day := 0
@@ -529,29 +444,20 @@ class Modifier:
 	var exposure_permille := 1000
 	var reason: Variant = ""
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 ## A unit that came to a battle under way.
 class Arrival:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["unit", "side", "day", "reason"]
 	var unit := ""
 	var side := ""
 	var day := 0
 	var reason: Variant = ""
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 ## What the report is written from.
 class Book:
 	extends StateRecord
-	const SOMETIMES: Array[String] = ["personnel_entries", "unit_entries", "report_events",
-		"report_outcome", "family_changes", "family_loss_ids",
-		"command_unions"]
+	@export_group(UNLESS_AT_REST)
 	var personnel_entries: Dictionary[String, BattleRecord.PersonnelEntry] = {}   ## by cohort
 	var unit_entries: Dictionary[String, BattleRecord.UnitEntry] = {}             ## by unit
 	var report_events: Array[BattleNews] = []
@@ -561,25 +467,18 @@ class Book:
 	## The commanders chosen when two sides of a battle merged (BattleCommand).
 	var command_unions: Array = []
 
-	func _always() -> Array[String]:
-		return []
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
-
 	func _new_part(_field: String) -> StateRecord:
 		return BattleRecord.Outcome.new()
+
 
 ## A battle merged into another: what its sides had (BattleMerge).
 class Absorbed:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["att", "def"]
-	const SOMETIMES: Array[String] = ["start_day"]
-	const FLAT: Array[String] = ["spot", "talk", "flight"]
 	var att := Battle.Side.new()
 	var def := Battle.Side.new()
+	@export_group(UNLESS_AT_REST)
 	var start_day := 0
+	@export_group(FLAT_PARTS)
 	var spot: Spot = null
 	var talk := Talk.new()
 	var flight := Flight.new()
@@ -595,15 +494,6 @@ class Absorbed:
 
 	func read(d: Dictionary) -> void:
 		super(Battle.by_side(d))
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
-	func _flat() -> Array[String]:
-		return FLAT
 
 	func _new_part(field: String) -> StateRecord:
 		match field:

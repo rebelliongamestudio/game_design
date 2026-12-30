@@ -199,10 +199,11 @@ static func in_region(repo: DataRepository, state: GameState, unit: String, regi
 
 
 static func _format_error(order: Dictionary) -> Dictionary:
+	var known := UnitTask.Request.new().row_keys()
 	for field: Variant in order:
 		if not field is String:
 			return Msg.make("order.refused.unit_task_field_name_not_text")
-		if not field in UnitTask.Request.ALWAYS:
+		if not field in known:
 			return Msg.make("order.refused.unit_task_unknown_field", {"field": String(field)})
 		if field == "battle_id":
 			if not order[field] is int or int(order[field]) < 0:

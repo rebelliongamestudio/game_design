@@ -3,9 +3,8 @@ extends StateRecord
 ## What the two sides of a battle froze at contact (BattleRules.freeze): each side's law and
 ## proposal on every clause, what they agreed and did not, and who is bound.
 
-const SOMETIMES: Array[String] = ["agreed", "rejected", "battle_id", "received", "representatives",
-	"proposals", "reason", "parties"]
 
+@export_group(UNLESS_AT_REST)
 ## By clause.
 var agreed: Dictionary[String, Term] = {}
 var rejected: Dictionary[String, Split] = {}
@@ -25,14 +24,6 @@ static func from_dict(d: Dictionary) -> ParleyTerms:
 	return terms
 
 
-func _always() -> Array[String]:
-	return []
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
-
-
 func _new_part(field: String) -> StateRecord:
 	match field:
 		"received":
@@ -49,7 +40,6 @@ func _new_part(field: String) -> StateRecord:
 ## One clause as a side would have it: what was proposed, and what was agreed.
 class Term:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["policy", "scope", "until_day", "end_condition", "conditions"]
 	var policy := ""
 	var scope := ""
 	var until_day := 0  ## 0: no last day
@@ -65,20 +55,13 @@ class Term:
 	func same_as(other: Term) -> bool:
 		return to_dict() == other.to_dict()
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 ## A clause the two sides did not agree: what each proposed, null for nothing.
 class Split:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["ours", "theirs", "reason"]
 	var ours: Term = null
 	var theirs: Term = null
 	var reason: Variant = ""
-
-	func _always() -> Array[String]:
-		return ALWAYS
 
 	func _new_part(_field: String) -> StateRecord:
 		return Term.new()
@@ -87,51 +70,35 @@ class Split:
 ## The law each side's representative follows, by clause.
 class Received:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["att", "def"]
 	var att: Dictionary[String, LawVersion] = {}
 	var def: Dictionary[String, LawVersion] = {}
 
 	func of(side: String) -> Dictionary[String, LawVersion]:
 		return att if side == "att" else def
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 ## What each side proposes, by clause.
 class Proposals:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["att", "def"]
 	var att: Dictionary[String, Term] = {}
 	var def: Dictionary[String, Term] = {}
 
 	func of(side: String) -> Dictionary[String, Term]:
 		return att if side == "att" else def
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 ## The unit whose laws each side brought.
 class Representatives:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["att", "def"]
 	var att := ""
 	var def := ""
-
-	func _always() -> Array[String]:
-		return ALWAYS
 
 
 ## The units each side's agreement binds.
 class Parties:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["att", "def"]
 	var att: Array[String] = []
 	var def: Array[String] = []
 
 	func of(side: String) -> Array[String]:
 		return att if side == "att" else def
-
-	func _always() -> Array[String]:
-		return ALWAYS

@@ -13,15 +13,10 @@ const CANCELLED := "cancelled"
 const SUPERSEDED := "superseded"
 const INVALID := "invalid"
 
-const ALWAYS: Array[String] = ["request", "sequence", "status", "reason", "history"]
-const SOMETIMES: Array[String] = ["pursuit", "flank", "track", "obstruction", "action_params", "action_outcome"]
-
 
 ## What a task asks: `task`, one of data/battle/battle_behaviors.csv or "cancel".
 class Request:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["id", "unit", "battle_id", "task", "formation", "target_unit", "source",
-		"issuer", "max_route_m", "region"]
 	const NUMBERS: Array[String] = ["battle_id", "max_route_m"]
 
 	var id := ""
@@ -35,11 +30,6 @@ class Request:
 	var max_route_m := 0     ## how far it may pursue; 0: no bound
 	var region := ""         ## the provinces it may pursue in, sorted, "a|b"; "" names them all
 
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
 	func read(row: Dictionary) -> void:
 		super(row)
 		var codes: Array = []
@@ -49,12 +39,10 @@ class Request:
 		codes.sort()
 		region = "|".join(codes)
 
-
 	static func of_row(row: Dictionary) -> Request:
 		var request := Request.new()
 		request.read(row)
 		return request
-
 
 	func regions() -> PackedStringArray:
 		return region.split("|", false)
@@ -63,13 +51,11 @@ class Request:
 ## A line of a task's history: how it stood from that day.
 class Step:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["status", "reason", "day", "source"]
 
 	var status := ""
 	var reason: Variant = ""
 	var day := 0
 	var source := ""
-
 
 	func _init(p_status := "", p_reason: Variant = "", p_day := 0, p_source := "") -> void:
 		status = p_status
@@ -78,51 +64,31 @@ class Step:
 		source = p_source
 
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
 ## Where a pursuit began and how far it has gone.
 class Pursuit:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["start_x_m", "start_y_m", "route_m"]
 
 	var start_x_m := 0
 	var start_y_m := 0
 	var route_m := 0
-
 
 	func _init(from := Vector2i.ZERO) -> void:
 		start_x_m = from.x
 		start_y_m = from.y
 
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
 ## The way to a foe's flank.
 class Flank:
 	extends StateRecord
-	const SOMETIMES: Array[String] = ["phase", "known", "routed", "path_m"]
 
+	@export_group(UNLESS_AT_REST)
 	var phase := ""           ## "contact" once it struck there
 	var known: Foe = null     ## the foe as the unit last saw him
 	var routed := false       ## the way round him is worked out: `path_m`, empty when there is none
 	var path_m: Array = []
 
-
-	func _always() -> Array[String]:
-		return []
-
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
-
 	func _new_part(_field: String) -> StateRecord:
 		return Foe.new()
-
 
 	func read(row: Dictionary) -> void:
 		super(row)
@@ -137,7 +103,6 @@ class Flank:
 		routed = false
 		path_m = []
 
-
 	func take_road(road: Array) -> void:
 		routed = true
 		path_m = StateRecord.to_pairs(road)
@@ -146,7 +111,6 @@ class Flank:
 ## A foe as the unit that goes for his flank knows him.
 class Foe:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["x_m", "y_m", "facing_deg", "radius_m", "piece_radius_m", "own_radius_m", "points_m"]
 
 	var x_m := 0
 	var y_m := 0
@@ -155,7 +119,6 @@ class Foe:
 	var piece_radius_m := 0   ## round each of `points_m`
 	var own_radius_m := 0     ## round the unit that goes for him
 	var points_m: Array = []
-
 
 	func _init(p_at := Vector2i.ZERO, p_facing_deg := 0, half := 0) -> void:
 		x_m = p_at.x
@@ -166,16 +129,10 @@ class Foe:
 		own_radius_m = half
 		points_m = [[p_at.x, p_at.y]]
 
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
 	func read(row: Dictionary) -> void:
 		super(row)
 		if not row.has("points_m"):
 			points_m = [[x_m, y_m]]
-
 
 	func at() -> Vector2i:
 		return Vector2i(x_m, y_m)
@@ -184,7 +141,6 @@ class Foe:
 ## Where the unit last saw its foe while they were in no battle: it follows him, then searches there.
 class Track:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["x_m", "y_m", "day", "phase", "search_until_day", "done_day"]
 	const FOLLOW := "follow"
 	const SEARCH := "search"
 
@@ -195,17 +151,11 @@ class Track:
 	var search_until_day := 0
 	var done_day := -1   ## the last day it was seen to
 
-
 	func _init(p_at := Vector2i.ZERO, today := -1) -> void:
 		x_m = p_at.x
 		y_m = p_at.y
 		day = maxi(today, 0)
 		done_day = today
-
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 	func at() -> Vector2i:
 		return Vector2i(x_m, y_m)
@@ -214,7 +164,6 @@ class Track:
 ## The foes that stood in the way of a flank; `active` while they do.
 class Obstruction:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["active", "units", "battle_id", "day", "reason"]
 
 	var active := false
 	var units: Array = []
@@ -223,15 +172,12 @@ class Obstruction:
 	var reason: Variant = ""
 
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
 var request := Request.new()
 var sequence := 0   ## its place among the tasks given to the unit
 var status := ""
 var reason: Variant = ""   ## how it stands, a message; an older save's may be a sentence
 var history: Array[Step] = []
+@export_group(UNLESS_AT_REST)
 var pursuit: Pursuit = null          ## a received pursuit's
 var flank: Flank = null              ## a received flank's, once its foe was seen
 var track: Track = null              ## once it followed its foe outside a battle
@@ -245,14 +191,6 @@ func _init(p_request: Request = null, p_sequence := 0) -> void:
 	sequence = p_sequence
 	if p_request != null:
 		request = p_request
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 func _new_part(field: String) -> StateRecord:
