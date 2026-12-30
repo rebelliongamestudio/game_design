@@ -294,8 +294,11 @@ func test_a_click_opens_a_stack_and_a_card_selects_its_unit() -> void:
 	var at := (view._hud.armies().markers()[0] as ArmyMark).rect.get_center()
 	assert_eq(str(view.pick_at(at).kind), str(MapTarget.Kind.STACK))
 	assert_eq(view._hud.armies().unit_rects().size(), 2, "each unit of a stack is under its symbol")
+	var opened: Array[bool] = []
+	view.stack_opened.connect(func() -> void: opened.append(true))
 	view._selection.select_at(at)
 	assert_eq(view.selected_armies(), [], "opening a stack chooses nothing")
+	assert_eq(opened.size(), 1, "and says that it opened")
 	var cards := view._hud.armies().markers()
 	assert_eq(cards.size(), 2)
 	view._selection.select_at((cards[0]["rect"] as Rect2).get_center())
@@ -316,6 +319,7 @@ func test_a_click_opens_a_stack_and_a_card_selects_its_unit() -> void:
 	assert_eq(view._hud.armies().markers().size(), 1, "a change of zoom closes it")
 	assert_true(view._selection.right_click((view._hud.armies().markers()[0] as ArmyMark).rect.get_center()))
 	assert_eq(view._hud.armies().markers().size(), 2, "a right click opens it too")
+	assert_eq(opened.size(), 4, "each click on the closed stack opened it, left, Shift and right; a card and Escape opened nothing")
 	Play.place(view._repo, view._ctx.game.state(), codes[1], MapCoords.pack_to_metres(view._repo, view._ctx.to_pack(view.context().cam.target)) + Vector2i(900000, 0), ArmySystem.ORDER_STANDBY)
 	for m: Map3DSymbolMarker in view._hud.armies().markers(): assert_eq(m.codes.size(), 1, "a unit that marched out leaves no fan behind")
 

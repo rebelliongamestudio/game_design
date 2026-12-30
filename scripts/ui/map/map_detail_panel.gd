@@ -254,6 +254,12 @@ static func __values(value: Variant) -> Variant:
 func follow(map: Map3DView) -> void:
 	map.object_selected.connect(show_target)
 	map.object_selected.connect(__sound_of)
+	map.stack_opened.connect(__sound_of_stack)
+
+
+## A stack that opens is heard as its men are: the click chose none of them.
+func __sound_of_stack() -> void:
+	InterfaceSounds.play(self, "unit")
 
 
 ## What a click on the map is heard as: men, a person, or the card of a place.
