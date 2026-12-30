@@ -2,7 +2,7 @@ class_name BattleNews
 extends WarNews
 ## Something that happened in a battle: an event of the day (DayJournal.battles), of the battle's own book
 ## while it is fought (Battle.Book) and after (BattleRecord), and of what no letter has told yet
-## (GameState.battle_untold). What a kind has beside its battle stands in a class of its own below; `of_row`
+## (LettersData.battle_untold). What a kind has beside its battle stands in a class of its own below; `of_row`
 ## knows which by the kind. Never changed once it is written, but by who takes it with `edit`.
 
 const START := "start"
@@ -421,20 +421,10 @@ class Decision:
 		return row
 
 
-## What no letter has told yet of one battle: a row of GameState.battle_untold, saved as the bare list.
+## What no letter has told yet of one battle: a row of LettersData.battle_untold.
 class Untold:
 	extends StateRecord
 	var news: Array[BattleNews] = []
 
 	func _init(p_news: Array[BattleNews] = []) -> void:
 		news = p_news
-
-	static func save_all(table: Dictionary[String, Untold]) -> Dictionary:
-		var out := {}
-		for id in table:
-			out[id] = StateRecord.save_list(table[id].news)
-		return out
-
-	static func load_all(saved: Dictionary, table: Dictionary[String, Untold]) -> void:
-		for id: String in saved:
-			table[id] = Untold.new(BattleNews.of_rows(saved[id]))

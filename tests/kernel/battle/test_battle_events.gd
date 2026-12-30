@@ -361,7 +361,7 @@ func test_each_battle_is_reported_at_once_in_its_own_letter() -> void:
 	BattleLetters.route(f.repo, state, BattleNews.of_rows(fights), [], [])
 	assert_eq(state.post.couriers.size(), 0, "nobody rides with them")
 	assert_eq(state.post.missives.map(func(m: Missive) -> int: return m.battle.battle_id), [430, 431])
-	assert_eq(state.battle_reports.map(func(r: KingReport) -> int: return r.battle_id), [430, 431])
+	assert_eq(state.letters.battle_reports.map(func(r: KingReport) -> int: return r.battle_id), [430, 431])
 	for id: int in [430, 431]:
 		assert_eq(BattleEvent.find(state, "test-report-%d" % id).received_day, state.absolute_day())
 	for letter in state.post.missives:

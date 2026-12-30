@@ -17,7 +17,7 @@ static func snapshot(repo: DataRepository, state: GameState, realm: String) -> B
 	var pending := state.day_resolution.pending_decision if state.day_resolution != null else {}
 	if not pending.is_empty() and String(pending.get("selected", "")) == "":
 		out.decision = decision(repo, state, pending)
-	for report in state.battle_reports:
+	for report in state.letters.battle_reports:
 		# the report's title and its facts' texts, each a message or a sentence
 		var line := BattleView.Line.new()
 		line.battle_id = report.battle_id
@@ -56,7 +56,7 @@ static func __field(repo: DataRepository, state: GameState, battle: Battle, real
 			unit.code = code
 			unit.label = Units.label_of(repo, code, state, code)
 			unit.commander = Msg.person(commander) if state.characters.has(commander) else Msg.make("battle.field_officers")
-			unit.reading = KnownStrength.known_unit(repo, state, code)
+			unit.reading = BattleReports.known_unit(repo, state, code)
 			field.units.append(unit)
 	if field.units.is_empty():
 		return null
@@ -88,7 +88,7 @@ static func unit_phase(repo: DataRepository, state: GameState, battle: Battle, c
 static func detailed_reports(state: GameState, realm: String) -> Array[BattleView.Result]:
 	var reports: Dictionary[int, BattleView.Result] = {}
 	var batch_battles := {}
-	var received := state.battle_reports
+	var received := state.letters.battle_reports
 	for report in received:
 		var detail := report.details
 		if detail != null:
@@ -677,7 +677,7 @@ static func custody_observations(repo: DataRepository, state: GameState, realm: 
 
 static func prisoner_view(repo: DataRepository, state: GameState, realm: String) -> PrisonerView:
 	var known: Dictionary[String, KingReport.CustodyReading] = {}
-	for report in state.battle_reports:
+	for report in state.letters.battle_reports:
 		for row in report.custody:
 			if not known.has(row.id) or row.observed_day > known[row.id].observed_day:
 				known[row.id] = row.clone() as KingReport.CustodyReading
@@ -693,7 +693,7 @@ static func prisoner_view(repo: DataRepository, state: GameState, realm: String)
 			row.named.assign(row.named.filter(func(person: BattleRecord.Named) -> bool: return not person.id in some.named_ids))
 	for row in custody_observations(repo, state, realm):
 		var observing := row.holder_code if row.holder_code != "" else row.captor_code
-		if not KnownStrength.local_unit(state, observing): continue
+		if not BattleReports.local_unit(state, observing): continue
 		row.current_verified = true
 		known[row.id] = row
 	# A holder gone from the roster, a militia sent home, is never near the king again: its town tells who has them now.

@@ -64,7 +64,7 @@ static func standing(repo: DataRepository, state: GameState) -> Array[Deed]:
 static func __battles(repo: DataRepository, state: GameState) -> Array[Deed]:
 	var out: Array[Deed] = []
 	var heard := {}
-	for report in state.battle_reports:
+	for report in BattleReports.received(state):
 		var told := report.details
 		if told == null or heard.has(told.battle_id) or told.participants.is_empty() or not told.outcome.winner in Battle.SIDES:
 			continue
