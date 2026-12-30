@@ -24,10 +24,10 @@ func after_each() -> void:
 func test_a_figure_stands_for_a_hundred_men() -> void:
 	var repo := SuiteData.repo()
 	assert_eq(LookTables.number("map3d_figure_men"), 100.0)
-	var wants := {0: 0, 1: 1, 100: 1, 101: 2, 400: 4, 450: 5, 900: 9, 1000: 10}
+	var wants := {0: 0, 1: 1, 100: 1, 101: 2, 400: 4, 450: 5, 900: 9, 1000: 10, 1200: 12}
 	for men: int in wants:
 		assert_eq(Map3DBlock.figures(men), wants[men], "%d men" % men)
-	assert_eq(Map3DBlock.full(repo), 10, "the largest unit")
+	assert_eq(Map3DBlock.full(repo), 12, "the largest unit")
 
 
 func test_a_block_fills_from_its_front_and_each_rank_from_its_middle() -> void:

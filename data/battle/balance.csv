@@ -65,7 +65,7 @@ battle_foe_strength_steps,4,"battles on the map: in how many steps a full unit o
 battle_context_ranged_permille,800,Ranged exchanges cause this share of tier casualties
 battle_context_shock_permille,1250,Mounted shock causes this share of tier casualties
 battle_context_clash_permille,400,"two units of horse that ride at each other (BattleTacticUse.clash) take this share of tier casualties: riders in armour who pass at the gallop are hard to kill *(tune)*"
-battle_clash_morale_permille,2000,"the same: what they lose of morale by the tier, per mille: horse break each other's spirit *(tune)*"
+battle_clash_morale_permille,1200,"the same: what they lose of morale by the tier, per mille: horse break each other's spirit, but two even units still stand for four days, so that one whole ride of battle_clash_long_days is seen *(tune)*"
 battle_clash_days,2,"the same: whole days from one setting out to the next, the ride out, both meetings and the drawing up again"
 battle_clash_long_days,3,"the same where their tactics differ, or both envelop: the second and the third wave, and the wings, come one after the other"
 battle_wide_arc_permille,2000,"the same: what the attack of horse that envelop is worth, per mille, against waves whose wings they go wide of (BattleTacticUse.goes_wide), in place of tactic_matchups.csv *(tune)*"

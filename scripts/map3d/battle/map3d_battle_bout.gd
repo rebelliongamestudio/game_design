@@ -25,7 +25,7 @@ const COUCHED := Vector2(1.35, 0.45)  ## seconds before and after a blow in whic
 ## How many ride in each rank of a wedge, and in each wave, the front first, by how many they are.
 const WEDGE: Dictionary[int, Array] = {1: [1], 2: [2], 3: [1, 2], 4: [1, 3], 5: [2, 3], 6: [1, 2, 3], 7: [1, 2, 4], 8: [1, 3, 4],
 	9: [2, 3, 4], 10: [2, 3, 5], 11: [2, 4, 5], 12: [3, 4, 5]}
-const NARROW: Dictionary[int, Array] = {10: [2, 4, 4], 11: [3, 4, 4], 12: [4, 4, 4]}  ## a wedge where friends stand beside them
+const NARROW: Dictionary[int, Array] = {10: [1, 2, 3, 4], 11: [1, 3, 3, 4], 12: [2, 3, 3, 4]}  ## a wedge where friends stand beside them
 const WAVE: Dictionary[int, Array] = {1: [1], 2: [2], 3: [2, 1], 4: [2, 2], 5: [3, 2], 6: [4, 2], 7: [4, 3], 8: [4, 4],
 	9: [4, 3, 2], 10: [4, 3, 3], 11: [4, 4, 3], 12: [4, 4, 4]}
 
@@ -79,7 +79,7 @@ static func ways(f: Field) -> Dictionary[int, Way]:
 	var out: Dictionary[int, Way] = {}
 	var counts: Array = (WEDGE if f.tactic == CHARGE else WAVE)[clampi(f.home.size(), 1, 12)]
 	if f.tactic == CHARGE and not f.open:
-		counts = NARROW.get(f.home.size(), counts)
+		counts = (NARROW if f.foe != WINGS else WAVE).get(f.home.size(), counts)  # his middle rides round three ranks
 	if f.tactic == WINGS:
 		counts = __rows_of_four(f.home.size())
 	var left := __by(f, func(slot: int) -> float: return -f.home[slot].y * 100.0 + absf(f.home[slot].x))
@@ -183,7 +183,7 @@ static func __wave(f: Field, way: Way, i: int, count: int, waves: int) -> void:
 	if f.foe == WINGS:  # his middle goes home by the other
 		side = -1
 		outer = i
-	var turns := f.gap / 2.0 + (85.0 if f.foe != WAVES else 58.0)  # clear of his last rank
+	var turns := f.gap / 2.0 + (58.0 if f.foe == WAVES else (118.0 if f.foe == CHARGE and not f.open else 85.0))  # clear of his last rank
 	var points: Array = []
 	if wave == 0:
 		points = __out(f, way)

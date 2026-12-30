@@ -300,7 +300,7 @@ func test_a_ghost_has_the_men_it_was_reckoned_at() -> void:
 	foes.sort()
 	var foe := String(foes[0])
 	var units := v._units as Map3DLayerUnits
-	var wants := {0: 10, 100: 1, 350: 4}  # 0: nobody knows
+	var wants := {0: 12, 100: 1, 350: 4}  # 0: nobody knows
 	for reckoned: int in wants:
 		session.fixture(func(st: GameState) -> void:
 			Sighting.record(st, "unit:" + foe, Sighting.unit_entry(st, foe, "spy", reckoned)))

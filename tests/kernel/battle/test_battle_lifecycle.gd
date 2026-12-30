@@ -239,7 +239,7 @@ func test_a_sieging_host_fights_only_on_its_assault_day() -> void:
 	Regiment.edit_of(s, p).order = ArmySystem.ORDER_GARRISON
 	assert_eq(ArmyGround.garrison_town(repo, s, p), town, "the town's garrison")
 	s.land.seat_unit(town, p)
-	var gate_distance := CampSlots.unit_radius(repo, Units.row(repo, p, s)) + CampSlots.unit_radius(repo, Units.row(repo, f, s))
+	var gate_distance := CampSlots.unit_radius(repo, Units.row(repo, p, s)) + CampSlots.arm_radius(repo, "infantry")  # _foe makes it foot
 	var besieger := _foe(s, f, town_m + Vector2i(gate_distance, 0), "raid_main")
 	besieger.order = ArmySystem.ORDER_GARRISON
 	assert_eq(BattleContacts.town_contact(repo, s, town, f), town, "the deployed column stands at the physical gate")
@@ -543,7 +543,8 @@ func test_reinforcement_joins_and_is_capped() -> void:
 func test_march_away_mid_battle_removes_unit() -> void:
 	var s := _campaign(7)
 	_one_tier(0, 0, 600, 0, 0)
-	var mine := _mine()
+	var mine := _mine().filter(func(code: String) -> bool:  # on foot: a day's march does not take them clear
+		return Units.arm_of(repo, Units.row(repo, code)) in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier"])
 	var f: String = _theirs()[0]
 	_place(s, mine[0], _spot(s))
 	_place(s, mine[1], _spot(s) + Vector2i(0, 1000))

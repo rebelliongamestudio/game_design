@@ -31,7 +31,8 @@ static func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, p
 	for piece in riding:
 		var ride := piece.battle.ride
 		# the state turns to the next day a little before the day is over on the map: he rides it out
-		ride.t = (share + today - ride.day) * day_s
+		var t := (share + today - ride.day) * day_s
+		ride.t = t - day_s if game.settling() and t > ride.t + day_s / 2.0 else t
 		if ride.clash:
 			Map3DBattleClash.drop_lost(piece)
 			var foe: Map3DPiece = pieces.get(ride.foe)
@@ -81,7 +82,8 @@ static func drawn_out(battle: Battle, riding: Dictionary[String, BattleTacticUse
 		if meet(riding, code):
 			out[code] = riding[code]
 		elif riding.has(foe) and meet(riding, foe):
-			out[code] = riding[code]  # he is out in mid-field with another: they ride over his ground
+			if riding[foe].day == riding[foe].days - 1:  # he meets another in mid-field: they fall on his ground as he comes home
+				out[code] = riding[code]
 		elif not struck.has(code) and not out.has(foe):
 			out[code] = riding[code]
 			struck[foe] = true
