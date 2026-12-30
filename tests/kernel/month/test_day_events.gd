@@ -135,3 +135,12 @@ func test_a_work_is_told_as_it_passes_its_marks() -> void:
 			elif event is KernelEvent.WorkFinished:
 				marks.append("done")
 	assert_eq(marks, [30, 70, "done"])
+
+
+## Whoever hears what a day brought knows already that the state is another.
+func test_that_the_state_has_changed_is_told_first() -> void:
+	__build_until_tomorrow()
+	var kinds := __out(&"advance_day").map(func(m: Dictionary) -> StringName: return m["kind"])
+	assert_eq(kinds.count(&"state_changed"), 1)
+	assert_lt(kinds.find(&"state_changed"), kinds.find(&"work_finished"))
+	assert_eq(__out(&"mark_matters_heard", [[]]).size(), 1, "a command that changes nothing has its reply alone")

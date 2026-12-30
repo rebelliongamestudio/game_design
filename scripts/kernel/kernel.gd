@@ -221,12 +221,13 @@ func step() -> void:
 			StoryWatch.settle(data, state)
 		# A command's events go out before its reply, so whoever handles the
 		# reply already sees what the events changed (the clock's holds).
+		# That the state has changed goes first: whoever hears the others reads it as it is now.
+		if __changed:
+			__event(&"state_changed")
 		__announce_decision()
 		__announce_day(cmd["kind"])
 		__announce_letters(cmd["kind"])
 		__announce_couriers()
-		if __changed:
-			__event(&"state_changed")
 		__outbound.append({"id": cmd["id"], "kind": cmd["kind"], "reply": reply})
 		if __changed:
 			__revision += 1

@@ -168,7 +168,7 @@ not. One that brings something back is a small class that extends it, in its giv
 | `day_stopped` | the kernel's error, a message or a String | a kernel error stopped the day; `CampaignMessages.day_stopped` words it |
 | `plans_changed` | — | a war-room plans write landed |
 | `missives_seen` | — | letters went from unseen to seen |
-| `state_changed` | — | a command changed the state the views mirror (not the war room's plans): what was worked out of it no longer holds. A day under way changes nothing until it is over |
+| `state_changed` | — | a command changed the state the views mirror (not the war room's plans): what was worked out of it no longer holds. A day under way changes nothing until it is over. It comes before what else the command has to tell as it ends |
 | `letter_came` | `KernelEvent.LetterCame`: the letter's `id` | a letter was written, one event each, in order: at once for one an order brought, once the day is over for one the day brought. Not for the letters of a reign as it begins (`next_tick`, a load), nor of days played at once (`dev_run_on`) |
 | `work_finished`, `work_advanced`, `column_arrived` | `KernelEvent.WorkFinished`, `WorkAdvanced`, `ColumnArrived` | a building is finished, or has passed a share that is news; a regiment has come to rest |
 | `attack_ended`, `courier_news` | `AttackEnded`, `OfCourier` | an attack on a foe or his camp is over; a courier delivered, was held up or lost |
