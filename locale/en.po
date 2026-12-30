@@ -156,6 +156,19 @@ msgstr "no longer under arms"
 msgid "army.group.reason.too_few"
 msgstr "too few regiments left"
 
+#. in place of a march's days (MarchForecast.NEVER), after " · " or alone in a row
+msgid "army.march.held"
+msgstr "held by its battle"
+
+msgid "army.march.held_why"
+msgstr "Held in battle: {regiments}. The march waits until the battle is over; to leave sooner, order a retreat."
+
+msgid "army.march.never"
+msgstr "does not get there"
+
+msgid "army.march.never_why"
+msgstr "This march does not get there: choose another end or another way."
+
 msgid "army.morale.short_rations"
 msgstr "on short rations"
 

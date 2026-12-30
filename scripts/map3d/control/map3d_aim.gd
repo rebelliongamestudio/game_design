@@ -55,7 +55,7 @@ var pacer := "":
 	set(v):
 		pacer = v
 		route_changed.emit()
-## The days till the last of them arrives, as the confirm that stands says them; 0 while none does.
+## The days till the last of them arrives, as the confirm that stands says them, MarchForecast.NEVER among them; 0 while none does.
 var days := 0:
 	set(v):
 		days = v

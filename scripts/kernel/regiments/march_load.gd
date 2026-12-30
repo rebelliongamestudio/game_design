@@ -12,8 +12,9 @@ var days := 0
 ## Its name in the table (a message, or the table's own words).
 var label: Variant = ""
 var pace_permille := 1000
-## Days until the column arrives, the courier's ride among them.
+## Days until the column arrives, the courier's ride among them; MarchForecast.NEVER, and then `never` says why.
 var arrive := 0
+var never := {}
 ## Days of the march alone.
 var march := 0
 ## The supplies the train holds, and the days they last.
@@ -53,11 +54,13 @@ static func of(repo: DataRepository, state: GameState, code: String, dest_px: Ve
 		var way: Array[Vector2i] = []
 		carried.arrive = MarchForecast.arrival_days(repo, state, code, dest_px, Vector2(-1, -1), ride, waypoints, carried.days, way)
 		carried.march = maxi(0, carried.arrive - ride)
+		if carried.arrive == MarchForecast.NEVER:
+			carried.never = MarchForecast.never_word(state, [code])
 		@warning_ignore("integer_division")  # whole units, rounded UP as the town's top-up rounds them
 		carried.units = (use * carried.days + Calendar.DAYS_PER_TICK - 1) / Calendar.DAYS_PER_TICK
 		carried.lasts = ArmyStores.days_in_hand(carried.units, use)
 		carried.set_out = ArmyStores.days_in_hand(carried.units if topped else held, use)
-		if use > 0 and not reg.is_naval:
+		if use > 0 and not reg.is_naval and carried.arrive != MarchForecast.NEVER:
 			var fed := TownsOnTheWay.Ahead.of(repo, state, way, carried.units if topped else held, carried.units, use, all_use)
 			carried.short = fed.short
 			carried.fed_by = fed.towns
@@ -88,7 +91,8 @@ func with(other: MarchLoad) -> MarchLoad:
 	both.days = days
 	both.label = label
 	both.pace_permille = pace_permille
-	both.arrive = maxi(arrive, other.arrive)
+	both.never = never if not never.is_empty() else other.never
+	both.arrive = maxi(arrive, other.arrive) if both.never.is_empty() else MarchForecast.NEVER
 	both.march = maxi(march, other.march)
 	both.units = units + other.units
 	both.lasts = mini(lasts, other.lasts)
