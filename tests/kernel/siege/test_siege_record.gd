@@ -26,7 +26,7 @@ func _crown_town(walled: bool) -> String:
 
 func _sit(s: GameState, host: String, town: String, mode: String = "SIEGE") -> void:
 	var mind: HostMind = s.ai_hosts[host]
-	mind.mode = mode
+	HostIntent.turn(repo, s, host, mode, "test")
 	mind.target_kind = "town"
 	mind.target_id = town
 

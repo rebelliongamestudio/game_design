@@ -179,9 +179,9 @@ func test_the_challenge_waits_until_the_raiders_are_out_of_the_realm() -> void:
 	DevelopmentSystem.move(repo, s, raider, "chivalry", 20, "vows")
 	assert_true(_flags().has(_flag_of("ev_30")))
 	var host := Play.host(repo, RaidHost.ROLE_RAIDER)
-	s.ai_hosts[host].mode = HostMind.MODE_ADVANCE
+	HostIntent.turn(repo, s, host, HostMind.MODE_ADVANCE, "test")
 	assert_eq(_roll(), "", "its riders are over the border")
-	s.ai_hosts[host].mode = HostMind.MODE_ASSEMBLE
+	HostIntent.turn(repo, s, host, HostMind.MODE_ASSEMBLE, "test")
 	var town: String = TownStores.realm_towns(repo, s)[0]
 	s.occupations[town] = Occupation.make(town, raider, player, "", host, "", s.absolute_day(), {})
 	assert_eq(_roll(), "", "it holds a town of the crown's")

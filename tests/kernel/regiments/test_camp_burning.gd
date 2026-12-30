@@ -34,7 +34,7 @@ func before_each() -> void:
 	EnemyMuster.ensure_depots(repo, s)
 	camp = HostMind.home_m(repo, s, main)
 	EnemyMuster.set_out(repo, s, main)
-	HostMind.edit_of(s, main).enter(HostMind.MODE_ADVANCE, true)
+	HostIntent.turn(repo, s, main, HostMind.MODE_ADVANCE, "test")
 	for code: String in HostMind.regiments_of(s, main):
 		Play.place(repo, s, code, Play.town_m(repo, TownStores.depot(repo, s)) + Vector2i(60000, 0), ArmySystem.ORDER_STANDBY)
 	s.sight.enemy_food_news.append(EnemyFoodNews.make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, camp, ""))

@@ -176,10 +176,8 @@ func __besiege(one: GameState, code: String) -> void:
 	Play.place(data, one, code, at, ArmySystem.ORDER_GARRISON)
 	for c: String in HostMind.regiments_of(one, host):
 		Play.place(data, one, c, at, ArmySystem.ORDER_GARRISON)
-	var mind: HostMind = one.ai_hosts[host]
-	mind.mode = HostMind.MODE_SIEGE
-	mind.target_kind = HostMind.KIND_TOWN
-	mind.target_id = town
+	HostIntent.turn(data, one, host, HostMind.MODE_SIEGE, "test")
+	HostMind.edit_of(one, host).aim(HostMind.KIND_TOWN, town)
 	EnemyHostMarch.ensure_deployments(data, one)
 	assert_true(SiegeGround.besieged(data, one, town), "besieged")
 	assert_eq(ArmyGround.garrison_town(data, one, code), town)

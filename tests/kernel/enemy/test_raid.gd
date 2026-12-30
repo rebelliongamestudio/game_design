@@ -80,7 +80,7 @@ func _raid(s: GameState, host: String, cell: int) -> void:
 	for c: String in HostMind.regiments_of(s, host):
 		_place(s, c, at, ArmySystem.ORDER_GARRISON)
 	var mind: HostMind = s.ai_hosts[host]
-	mind.mode = "RAID"
+	HostIntent.turn(repo, s, host, "RAID", "test")
 	mind.target_kind = "manor"
 	mind.target_id = str(cell)
 
@@ -160,7 +160,7 @@ func test_no_take_off_the_target_or_in_a_battle_or_out_of_raid() -> void:
 		_place(s, c, far, ArmySystem.ORDER_GARRISON)
 	assert_eq(RaidSystem.day_take(repo, s, h), 0, "no column at the manor: nothing taken")
 	_raid(s, h, cell)
-	s.ai_hosts[h].mode = "ADVANCE"
+	HostIntent.turn(repo, s, h, "ADVANCE", "test")
 	assert_eq(RaidSystem.day_take(repo, s, h), 0, "only a raiding host takes")
 	_raid(s, h, cell)
 	var c0: String = HostMind.regiments_of(s, h)[0]
@@ -354,7 +354,7 @@ func _rout_the_raiders(s: GameState, h: String) -> Array:
 	var host := HostMind.regiments_of(s, h)
 	for c: String in host:
 		_place(s, c, at + Vector2i(500 if c == host[0] else 100000, 0), ArmySystem.ORDER_GARRISON)
-	s.ai_hosts[h].mode = "RAID"
+	HostIntent.turn(repo, s, h, "RAID", "test")
 	repo.ai_doctrines["raider"].engage_odds_permille = 1
 	for c: String in HostMind.regiments_of(s, h):
 		Regiment.edit_of(s, c).extra["battle_plan"] = "attack"
@@ -614,7 +614,7 @@ func test_a_town_is_raided_through_its_own_manor_from_inside_its_reach() -> void
 	for c: String in HostMind.regiments_of(s, h):
 		_place(s, c, at, ArmySystem.ORDER_GARRISON)
 	var mind: HostMind = s.ai_hosts[h]
-	mind.mode = "RAID"
+	HostIntent.turn(repo, s, h, "RAID", "test")
 	mind.target_kind = "town"
 	mind.target_id = town
 	var month := _month(s, cell)
@@ -635,7 +635,7 @@ func test_a_town_is_raided_through_its_own_manor_from_inside_its_reach() -> void
 	for c: String in HostMind.regiments_of(s2, h):
 		_place(s2, c, MapManors.target_point_m(repo, "town", town) + Vector2i(maxi(int(reach_km * 1000.0), int(repo.bal("army_spread_reach_m"))) + 500, 0),
 			ArmySystem.ORDER_GARRISON)
-	s2.ai_hosts[h].mode = "RAID"
+	HostIntent.turn(repo, s2, h, "RAID", "test")
 	s2.ai_hosts[h].target_kind = "town"
 	s2.ai_hosts[h].target_id = town
 	assert_eq(RaidSystem.day_take(repo, s2, h), 0, "outside the town's reach: nothing")

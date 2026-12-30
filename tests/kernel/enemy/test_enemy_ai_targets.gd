@@ -587,7 +587,7 @@ func test_one_broken_column_does_not_send_a_host_home() -> void:
 
 func _aim(s: GameState, host: String, kind: String, id: String) -> void:
 	var mind: HostMind = s.ai_hosts[host]
-	mind.mode = "ADVANCE"
+	HostIntent.turn(repo, s, host, "ADVANCE", "test")
 	mind.target_kind = kind
 	mind.target_id = id
 	mind.think_day = s.absolute_day()
@@ -766,7 +766,7 @@ func test_a_host_reaching_a_town_another_besieges_rethinks() -> void:
 	var town := _empty_town(s)
 	var at := _town_m(town)
 	_place_mine(s, _mine()[0], at, ArmySystem.ORDER_GARRISON)
-	s.ai_hosts[other].mode = "SIEGE"
+	HostIntent.turn(repo, s, other, "SIEGE", "test")
 	s.ai_hosts[other].target_kind = "town"
 	s.ai_hosts[other].target_id = town
 	_aim(s, host, "town", town)
@@ -787,7 +787,7 @@ func test_a_rethinking_host_halts_but_remains_contactable_until_separated() -> v
 	var town := _empty_town(s)
 	var at := _town_m(town)
 	_place_mine(s, _mine()[0], at, ArmySystem.ORDER_GARRISON)
-	s.ai_hosts[other].mode = "SIEGE"
+	HostIntent.turn(repo, s, other, "SIEGE", "test")
 	s.ai_hosts[other].target_kind = "town"
 	s.ai_hosts[other].target_id = town
 	_aim(s, host, "town", town)
@@ -823,7 +823,7 @@ func test_reserve_joins_its_main_hosts_siege() -> void:
 	var town := _empty_town(s)
 	var at := _town_m(town)
 	_place_mine(s, _mine()[0], at, ArmySystem.ORDER_GARRISON)
-	s.ai_hosts[main].mode = "SIEGE"
+	HostIntent.turn(repo, s, main, "SIEGE", "test")
 	s.ai_hosts[main].target_kind = "town"
 	s.ai_hosts[main].target_id = town
 	_place_host(s, main, at)
