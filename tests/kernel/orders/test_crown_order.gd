@@ -93,7 +93,7 @@ func test_the_look_before_an_order_hides_nothing_from_the_seal() -> void:
 
 ## The same of a record that a subject keeps (SubjectData).
 func test_nor_does_it_hide_what_a_subject_keeps() -> void:
-	s.sight.scouted("foe").sighted(3)
+	s.sight.scouted("foe")._sighted(3)
 	var sealed := s.fingerprints()
 	s.sight.scout_log["foe"].contact = 4
 	assert_eq(s.changed_since(sealed, false), ["scout_log"] as Array[String])

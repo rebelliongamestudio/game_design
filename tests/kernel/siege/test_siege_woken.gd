@@ -123,7 +123,7 @@ func test_the_woken_unit_returns_with_its_losses() -> void:
 	assert_eq(TownMilitia.send_back(repo, s, s.sight.sightings), [], "not while its siege runs")
 	s.sieges.erase(f.id)
 	for c: String in f.standing:
-		Sighting.record(s, c, Sighting.unit_entry(s, c, Sighting.SEEN, 100))
+		Sighting._record(s, c, Sighting.unit_entry(s, c, Sighting.SEEN, 100))
 	assert_eq(TownMilitia.send_back(repo, s, s.sight.sightings), [], "nor while the crown sees or remembers them")
 	s.sight.sightings.clear()
 	var events := TownMilitia.send_back(repo, s, s.sight.sightings)

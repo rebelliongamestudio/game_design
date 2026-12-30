@@ -38,14 +38,17 @@ static func __of(p_kind: Kind, p_code := "", p_cell := -1, p_id := -1) -> MapTar
 	return t
 
 
+## A manor's cell.
 static func manor(p_cell: int, manor_code := "") -> MapTarget:
 	return __of(Kind.MANOR, manor_code, p_cell)
 
 
+## A province.
 static func province(province_code: String) -> MapTarget:
 	return __of(Kind.PROVINCE, province_code)
 
 
+## A town.
 static func burg(burg_code: String) -> MapTarget:
 	return __of(Kind.BURG, burg_code)
 
@@ -64,10 +67,12 @@ static func stack(lead: String, members: Array) -> MapTarget:
 	return t
 
 
+## A courier on the road.
 static func courier(courier_id: int) -> MapTarget:
 	return __of(Kind.COURIER, "", -1, courier_id)
 
 
+## A battle.
 static func battle(battle_id: int) -> MapTarget:
 	return __of(Kind.BATTLE, "", -1, battle_id)
 
@@ -82,6 +87,7 @@ static func landmark(p_cell: int) -> MapTarget:
 	return __of(Kind.LANDMARK, "", p_cell)
 
 
+## A house.
 static func house(family: String) -> MapTarget:
 	return __of(Kind.HOUSE, family)
 
@@ -122,6 +128,7 @@ func placed(px: Vector2) -> MapTarget:
 	return self
 
 
+## Whether `other` names the same thing.
 func same_as(other: MapTarget) -> bool:
 	return other != null and kind == other.kind and code == other.code and cell == other.cell \
 		and id == other.id and at == other.at and codes == other.codes

@@ -65,7 +65,7 @@ func test_an_enemys_town_says_what_it_takes_to_besiege_it() -> void:
 ## A realm whose town we besiege is an enemy on the town's card, whatever a spy wrote before the war.
 func test_the_besieged_town_is_an_enemys() -> void:
 	var at := MapManors.town_point_m(siege.repo, siege.town)
-	var spy := SpySystem.report(siege.repo, siege.state, MapCoords.metres_to_pack(siege.repo, at), 900, 0)
+	var spy := SpySystem._report(siege.repo, siege.state, MapCoords.metres_to_pack(siege.repo, at), 900, 0)
 	MissiveLog.add(siege.repo, siege.state, spy)
 	var stance := func() -> String:
 		var card := MapCards.burg_card(siege.repo, siege.state, siege.town)

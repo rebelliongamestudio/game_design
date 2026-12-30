@@ -77,7 +77,7 @@ func __armies_agree(said: String) -> void:
 				or __values(told) != __values(shape):
 			wrong.append(code)
 	assert_eq(wrong, [] as Array[String], said)
-	assert_eq(k.sight.ghosts().map(__values), Sight.ghosts(repo, s).map(__values), said + ": the ghosts")
+	assert_eq(k.sight.ghosts().map(__values), Sight._ghosts(repo, s).map(__values), said + ": the ghosts")
 	assert_eq(k.sight.abandoned_camps(), Sight.abandoned_camps(repo, s), said + ": the abandoned camps")
 	assert_eq(k.sight.enemy_roads().map(__values), EnemyFood.roads(repo, s).map(__values), said + ": the enemy's roads")
 	assert_eq(k.sight.enemy_camps().keys(), Array(EnemyFood.known_camps(repo, s)), said + ": his camps")
@@ -169,7 +169,7 @@ func test_a_town_that_joins_the_realm_is_looked_out_from_at_once() -> void:
 	var town := ""
 	for code: String in repo.burgs:
 		var at := MapManors.town_point_m(repo, code)
-		if k.state.land.realm_of_town(code) != crown and Sight.viewers_m(repo, k.state).all(func(from: Vector2i) -> bool:
+		if k.state.land.realm_of_town(code) != crown and Sight._viewers_m(repo, k.state).all(func(from: Vector2i) -> bool:
 				return not MapCoords.within_m(at, from, 2 * Sight.sight_m(repo))):
 			town = code
 			break

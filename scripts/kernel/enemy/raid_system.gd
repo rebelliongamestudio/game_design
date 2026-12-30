@@ -8,7 +8,7 @@ extends RefCounted
 ##   take  = min(cap, month x raid_plunder_permille x n / (1000 x 30)) - taken
 ##
 ## `month` is the manor's MONTH in whole gold — its tax and its goods' worth,
-## ManorBars.worth_of(ManorEconomy.line_of(...)), read, never rounded again
+## ManorBars._worth_of(ManorEconomy.line_of(...)), read, never rounded again
 ## (invariant 11) — `n` the host's raid days on the manor, `taken` what it has
 ## had of it: whole gold every day, the remainders carried on the running sum,
 ## and never more than the share of the month from one manor (summed over every

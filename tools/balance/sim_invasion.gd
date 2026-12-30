@@ -289,7 +289,7 @@ func _hosts(repo: DataRepository, s: GameState) -> String:
 ## draw by source with their places in km; "" when it knows of nothing.
 func _sight(repo: DataRepository, s: GameState) -> String:
 	var seen := Sight.seen_foes(repo, s)
-	var ghosts := Sight.ghosts(repo, s)
+	var ghosts := Sight._ghosts(repo, s)
 	if seen.is_empty() and ghosts.is_empty():
 		return ""
 	var by_host: Dictionary = {}

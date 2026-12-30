@@ -134,8 +134,8 @@ func enemy_roads_key() -> int:
 		var state := _state()
 		if state == null:
 			return 0
-		return hash([state.get_instance_id(), state.absolute_day(), StateRecord.revision_of_list(state.sight.enemy_food_news),
-			state.force.revision, _table_key(state.sight.sightings), state.post.next_missive_id,
+		return hash([state.get_instance_id(), state.absolute_day(), EnemyFood.news_key(state),
+			state.force.revision, Sight.sightings_key(state), state.post.next_missive_id,
 			_table_key(state.regiments), _table_key(state.foes), state.land.held_revision]))
 
 ## Where the enemy's camps lie that the crown knows of, pack px, by the host each feeds.

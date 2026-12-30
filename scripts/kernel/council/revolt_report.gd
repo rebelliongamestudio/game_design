@@ -131,10 +131,11 @@ static func __besieged(state: GameState, town: String) -> bool:
 ## What was last seen of the rebels' regiments, in code order.
 static func __ghosts(state: GameState) -> Array[Sighting]:
 	var out: Array[Sighting] = []
-	var keys := state.sight.sightings.keys()
+	var known := Sight.sightings(state)
+	var keys := known.keys()
 	keys.sort()
 	for key: String in keys:
-		var ghost: Sighting = state.sight.sightings[key]
+		var ghost: Sighting = known[key]
 		if ghost.kind == Sighting.KIND_UNIT and ghost.men > 0 and state.foes.has(ghost.code) \
 				and EnemyHost.is_rebels(state, state.foes[ghost.code].host):
 			out.append(ghost)

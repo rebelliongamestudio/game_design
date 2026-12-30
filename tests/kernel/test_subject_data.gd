@@ -9,7 +9,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 
 ## How many files still read the data of a peer (test_rule_subjects.gd) from outside its folder, by the state's field that
 ## holds it. It only falls: a reader goes as he asks the subject's public functions, and the last takes the line with him.
-const STILL_READ: Dictionary[String, int] = {"army": 8, "battle": 1, "court": 19, "enemy": 5, "march": 9, "post": 30, "sight": 10}
+const STILL_READ: Dictionary[String, int] = {"army": 8, "battle": 1, "court": 19, "enemy": 5, "march": 9, "post": 30}
 
 var state: GameState
 
@@ -287,12 +287,12 @@ func test_the_scan_follows_a_function() -> void:
 
 
 func test_a_copy_has_its_own_tables_of_the_same_records() -> void:
-	state.sight.see("a", Sighting.make(Sighting.KIND_UNIT, "a", Vector2i.ZERO, 1, Sighting.SPY, 100))
+	state.sight.see("a", Sighting._make(Sighting.KIND_UNIT, "a", Vector2i.ZERO, 1, Sighting.SPY, 100))
 	var c := state.copy()
 	assert_ne(c.sight, state.sight)
 	assert_same(c.sight.sightings["a"], state.sight.sightings["a"])
 	c.sight.forget_sighting("a")
-	c.sight.scouted("b").sighted(3)
+	c.sight.scouted("b")._sighted(3)
 	assert_true(state.sight.sightings.has("a"))
 	assert_false(state.sight.scout_log.has("b"))
 
@@ -300,13 +300,13 @@ func test_a_copy_has_its_own_tables_of_the_same_records() -> void:
 ## A copy marks what was written since the last one; everything it hands on must be marked.
 func test_a_copy_marks_every_record_it_shares() -> void:
 	for i in 3:
-		state.sight.scouted("foe %d" % i).sighted(i)
-		state.sight.hear_of_food(EnemyFoodNews.make("host", i, Sighting.SPY, EnemyFood.AMPLE, Vector2i.ZERO, ""))
+		state.sight.scouted("foe %d" % i)._sighted(i)
+		state.sight.hear_of_food(EnemyFoodNews._make("host", i, Sighting.SPY, EnemyFood.AMPLE, Vector2i.ZERO, ""))
 		var c := state.copy()
 		assert_eq(c.sight.held_records(), state.sight.held_records())
 		assert_true(c.sight.held_records().all(func(r: StateRecord) -> bool: return r.is_shared()), "copy %d" % i)
 	var tx := StateTx.begin(state)
-	tx.work.sight.scouted("foe 0").sighted(9)
+	tx.work.sight.scouted("foe 0")._sighted(9)
 	tx.commit([])
 	assert_eq(state.sight.written.size(), 1, "the one the work wrote")
 	assert_true(state.copy().sight.held_records().all(func(r: StateRecord) -> bool: return r.is_shared()), "after a commit")
@@ -315,7 +315,7 @@ func test_a_copy_marks_every_record_it_shares() -> void:
 func test_a_commit_takes_a_subject_whole_into_the_same_object() -> void:
 	var held := state.sight
 	var tx := StateTx.begin(state)
-	tx.work.sight.scouted("b").sighted(3)
+	tx.work.sight.scouted("b")._sighted(3)
 	assert_false(held.scout_log.has("b"))
 	tx.commit([])   # a subject needs no naming
 	assert_same(state.sight, held, "who holds it holds the state as it is now")
@@ -324,7 +324,7 @@ func test_a_commit_takes_a_subject_whole_into_the_same_object() -> void:
 
 func test_a_commit_leaves_a_subject_it_did_not_write() -> void:
 	var tx := StateTx.begin(state)
-	state.sight.scouted("b").sighted(3)
+	state.sight.scouted("b")._sighted(3)
 	tx.commit([])
 	assert_eq(state.sight.scout_log["b"].scout, 3, "written in the live state meanwhile")
 
@@ -332,7 +332,7 @@ func test_a_commit_leaves_a_subject_it_did_not_write() -> void:
 ## Where news was posted a commit looks for itself what changed; a subject is another object in every work.
 func test_a_subject_is_no_changed_field_of_the_state() -> void:
 	var tx := StateTx.begin(state)
-	tx.work.sight.scouted("b").sighted(3)
+	tx.work.sight.scouted("b")._sighted(3)
 	assert_eq(tx.changed_fields(), [] as Array[String])
 
 
@@ -342,14 +342,14 @@ func test_the_change_key_moves_with_every_write_and_is_never_used_twice() -> voi
 	assert_true(seen.has(state.copy().sight.revision), "a copy nobody has written is the same")
 	for i in 50:
 		var c := state.copy()
-		c.sight.scouted("b").sighted(i)
+		c.sight.scouted("b")._sighted(i)
 		assert_false(seen.has(c.sight.revision), "write %d" % i)
 		seen[c.sight.revision] = true
 
 
 func test_the_fingerprints_name_the_field_that_was_written() -> void:
 	var was := state.fingerprints()
-	state.sight.scouted("b").sighted(3)
+	state.sight.scouted("b")._sighted(3)
 	var now := state.fingerprints()
 	assert_eq(now.keys().filter(func(f: String) -> bool: return now[f] != was[f]), ["scout_log"])
 
@@ -379,14 +379,14 @@ func test_the_seal_tells_of_a_write_past_the_methods() -> void:
 	k.post(&"start_campaign", [44])
 	k.step()
 	assert_gt(k.state.foes.size(), 0, "a host stands at its camp")
-	var foe: String = Sight.living_foes(k.data, k.state)[0]
-	k.post(&"fixture", [func(s: GameState) -> void: s.sight.scouted(foe).sighted(1)])
+	var foe: String = Sight._living_foes(k.data, k.state)[0]
+	k.post(&"fixture", [func(s: GameState) -> void: s.sight.scouted(foe)._sighted(1)])
 	k.step()
 	var engine := Sly.new(k.data)
 	k.engine = engine
 	var table := func(s: GameState) -> Dictionary: return s.sight.sightings
 	for write: Array in [["nothing", func(_s: GameState) -> void: pass, 0],
-			["a record's method", func(s: GameState) -> void: s.sight.scout_log[foe].sighted(77), 1],
+			["a record's method", func(s: GameState) -> void: s.sight.scout_log[foe]._sighted(77), 1],
 			["a table handed on", func(s: GameState) -> void: (table.call(s) as Dictionary)["x"] = Sighting.new(), 1]]:
 		engine.how = write[1]
 		var was := k.state.sight.revision

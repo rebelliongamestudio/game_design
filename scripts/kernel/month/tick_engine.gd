@@ -320,7 +320,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			CampSystem.finish_day(data, state, state.absolute_day())
 			ArmyTraining.camp_day(data, state)
 			Sight.update(data, state)
-			TownMilitia.send_back(data, state, state.sight.sightings)
+			TownMilitia.send_back(data, state, Sight.sightings(state))
 			for said in CampBurning.day_step(data, state):
 				MissiveLog.add(data, state, OrderLetters.camp_burning(data, state, said))
 		"SUPPLY_AND_CONDUCT":

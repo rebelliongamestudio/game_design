@@ -111,7 +111,7 @@ static func _offer_record(repo: DataRepository, state: GameState, battle_id: int
 		cursor += band
 	record.known_context = BattleEvent.Known.new()
 	record.known_context.morale = state.regiments[record.unit].morale
-	StateRecord.load_table(StateRecord.save_table(state.sight.sightings), record.known_context.observations)
+	StateRecord.load_table(StateRecord.save_table(Sight.sightings(state)), record.known_context.observations)
 	record.commander_id = UnitRoster.commander_of(state, record.unit)
 	for option in choices_for(repo, state, record):
 		if option.legal:

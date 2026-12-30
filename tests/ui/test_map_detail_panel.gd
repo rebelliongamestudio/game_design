@@ -487,7 +487,7 @@ func test_a_reported_fact_wears_a_small_tag_under_its_estimate() -> void:
 			cell = c
 			break
 	var at := MapCoords.cell_center(session.kernel.data, session.kernel.data.cells[cell])
-	session.fixture(func(st: GameState) -> void: MissiveLog.add(session.kernel.data, st, SpySystem.report(session.kernel.data, st, at, 900, 0)))
+	session.fixture(func(st: GameState) -> void: MissiveLog.add(session.kernel.data, st, SpySystem._report(session.kernel.data, st, at, 900, 0)))
 	p.show_target(MapTarget.manor(cell))
 	await wait_process_frames(2)
 	var row := p.fields().get_node_or_null("Field_People") as HBoxContainer
@@ -584,7 +584,7 @@ func test_the_buy_button_fits_the_column_and_keeps_its_full_text_as_a_tooltip() 
 		"BUY's short text fits the fixed column on one line (%d of %d px)" % [width, ScreenLayout.LEFT_WIDTH])
 
 
-## A report on the same spot as the card's subject, so Intel._latest's
+## A report on the same spot as the card's subject, so Intel.__latest's
 ## tier-3 "point" match hits a manor, province or burg query alike (distance
 ## 0, same province).
 func _point_report(centre: Vector2) -> void:
