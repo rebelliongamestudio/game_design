@@ -22,4 +22,4 @@ func _notification(what: int) -> void:
 
 func __reword() -> void:
 	var session := Session.of(self)
-	(%Line as Label).text = Words.text(session.kernel.data, session.kernel.state, __said)
+	(%Line as Label).text = Words.text(session.kernel.names, __said)
