@@ -364,6 +364,17 @@ The names say the rest: `*_system` holds the rules of a thing, the bare name its
 state (`siege.gd`), `*_rule` and `*_kind` a row of a table, `*_letters` what its subject writes to the
 king, `*_card` and `*_cards` what a page shows of it.
 
+### 7.1 An order is a class
+
+An order the king gives is one class that extends `CrownOrder` (`scripts/kernel/orders/`). It holds
+why the order is refused now (`refusal`), what it takes and does (`carry_out`), and what the council
+judges it by (`judged`), and `CrownOrders` names it in one line. What every order shares is
+`ActionSystem`'s, before and after it: the fee and the rest of its rows in the tables, the council's
+opinion, the promises it keeps, the receipt.
+
+A new order is written so. The orders that have no class yet are branches of `ActionSystem` and
+`ActionValidators`, and move out of them group by group (#2160).
+
 ## 8. Determinism
 
 - **One RNG.** `state.rng` is the only random source in the simulation. A draw is

@@ -256,6 +256,10 @@ static func is_crowns(repo: DataRepository, state: GameState, cell_id: int) -> b
 	var c := crown(state)
 	return c != "" and owner_of(repo, state, cell_id) == c
 
+## Whether it lies in the player's realm now.
+static func in_players_realm(repo: DataRepository, state: GameState, cell_id: int) -> bool:
+	return MapOwnership.owner_of(repo, state, province_of(repo, cell_id, state)) == repo.resolve_realm("player_realm")
+
 ## A house the game knows: the crown, a bound family, a character's family,
 ## or a province's default house.
 static func is_known_house(repo: DataRepository, state: GameState, family: String) -> bool:
