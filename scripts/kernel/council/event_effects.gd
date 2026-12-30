@@ -244,7 +244,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				# the realm (KnowledgeBase). One who already holds it more surely
 				# keeps that.
 				var told := _resolve(p[1], state)
-				if told == "" or not state.knowledge.has(p[2]):
+				if told == "" or not state.people.knowledge.has(p[2]):
 					push_error("EventEffects: no such person or fact: " + op)
 					continue
 				var sure := maxf(float(p[3]), KnowledgeBase.credibility_of(state, told, p[2]))

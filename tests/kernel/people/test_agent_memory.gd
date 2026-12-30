@@ -12,7 +12,7 @@ func before_each() -> void:
 	state = SuiteData.campaign(data, 42)
 
 func test_new_campaign_starts_with_no_memories() -> void:
-	assert_eq(state.agent_memory.size(), 0)
+	assert_eq(state.people.agent_memory.size(), 0)
 	assert_eq(AgentMemory.exchanges_for(state, "char_chancellor").size(), 0)
 
 func test_remember_stores_what_was_said_and_who_heard_it() -> void:
@@ -49,7 +49,7 @@ func test_memory_caps_at_the_balance_value_keeping_the_newest() -> void:
 func test_remember_ignores_an_unknown_character() -> void:
 	AgentMemory.remember(data, state, "char_nobody", "you", "hello", [],
 		"council_chamber", 1)
-	assert_false(state.agent_memory.has("char_nobody"))
+	assert_false(state.people.agent_memory.has("char_nobody"))
 
 func test_remember_ignores_empty_text() -> void:
 	AgentMemory.remember(data, state, "char_chancellor", "you", "   ", [],

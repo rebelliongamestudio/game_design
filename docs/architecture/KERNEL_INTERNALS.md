@@ -134,7 +134,8 @@ The state holds only what differs from the map pack, plus a log for each kind of
 ### 3.2 Save format
 
 `to_dict()` is the save (invariant 7): one JSON file, every table in the order its
-keys were added, floats as `"f"` + 16 hex digits.
+keys were added, floats as `"f"` + 16 hex digits, whole numbers as `"i5"`. A text that would be read back as one of
+these has `=` before it (`GameState.WORDS_MARK`), so the words a player types are safe in any field that is encoded.
 
 **A save is read only by the version that wrote it.** `SaveLoad.load_game` refuses one of any other `SAVE_VERSION`
 (`game_state.gd`); of an older one the title says that it is too old. Whoever changes what a save holds (a field more, fewer,

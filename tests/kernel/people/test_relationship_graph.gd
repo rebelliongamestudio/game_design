@@ -11,7 +11,7 @@ func before_each() -> void:
 	state = SuiteData.campaign(data, 42)
 
 func test_campaign_starts_with_csv_graph() -> void:
-	assert_gt(state.relationships.size(), 0)
+	assert_gt(state.people.relationships.size(), 0)
 	var row: AuthoredTie = data.relationships.filter(func(r: AuthoredTie) -> bool:
 		return r.from_id == "you" and r.to_id == "char_queen")[0]
 	var e := Tie.edge(state, "you", "char_queen")
@@ -105,7 +105,7 @@ func test_event_rel_op_applies_shock() -> void:
 func test_relationships_survive_save_round_trip() -> void:
 	RelationshipGraph.adjust(state, "you", "char_queen", -25.0, "quarrel", 5)
 	var restored := SuiteData.reloaded(state)
-	assert_eq(restored.relationships.size(), state.relationships.size())
+	assert_eq(restored.people.relationships.size(), state.people.relationships.size())
 	var e := Tie.edge(restored, "you", "char_queen")
 	# 55 - 25 = 30
 	assert_eq(e.sentiment, 30.0)
@@ -119,4 +119,4 @@ func test_pre_roster_save_loads_with_empty_graph() -> void:
 	d.erase("relationships")
 	var restored := SuiteData.load_save(data, d)
 	assert_not_null(restored)
-	assert_eq(restored.relationships.size(), 0)
+	assert_eq(restored.people.relationships.size(), 0)

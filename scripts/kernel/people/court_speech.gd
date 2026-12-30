@@ -12,7 +12,7 @@ extends RefCounted
 ## player's location.
 static func listeners(repo: DataRepository, state: GameState, audience: Array) -> Array:
 	return audience if not audience.is_empty() \
-		else LocationSystem.occupants(repo, state, state.current_location)
+		else LocationSystem.occupants(repo, state, state.people.current_location)
 
 
 ## Who answers: the character the player faces (`hint`); else someone present
@@ -69,7 +69,7 @@ static func hear(repo: DataRepository, state: GameState, speaker_id: String, tex
 		return false
 	for id in heard_by:
 		AgentMemory.remember(repo, state, String(id), speaker_id, text, heard_by,
-			state.current_location, state.tick)
+			state.people.current_location, state.tick)
 	return not heard_by.is_empty()
 
 

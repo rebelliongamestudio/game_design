@@ -73,7 +73,9 @@ static func writes_in(code: String, subject: String, fields: Array[String]) -> A
 	for body in code.replace("\nstatic func ", "\nfunc ").split("\nfunc "):
 		for held: Array in [["\\.%s" % subject, field], ["\\.%s%s" % [subject, field], ""]]:
 			for m in RegEx.create_from_string("\\bvar (\\w+)[^=\\n]*=[ \\t]*[\\w.()]*%s[ \\t]*(?=\\n|$)" % held[0]).search_all(body):
-				out.append_array(__writes_to(body.substr(m.get_end()), "(?<![\\w.])%s%s" % [m.get_string(1), held[1]]))
+				for write in __writes_to(body.substr(m.get_end()), "(?<![\\w.])%s%s" % [m.get_string(1), held[1]]):
+					if write.trim_suffix("=").strip_edges() != m.get_string(1):   # the variable itself is given something else
+						out.append(write)
 	return out
 
 
@@ -96,6 +98,7 @@ func test_the_scan_sees_each_way_to_write() -> void:
 		assert_eq(writes_in(line, "sight", fields).size(), 1, line)
 	for line: String in ["if s.sight.seen[k] == g:", "s.sight.seen.get(k)", "for k in s.sight.seen.keys():", "s.sight.forget(k)",
 			"func f() -> void:\n\tvar t := s.sight.seen\n\tprint(t.get(k), t.size())\n", "func f() -> void:\n\tvar t := s.sight.seen.keys()\n\tt.sort()\n",
+			"func f() -> void:\n\tvar t := s.sight.seen\n\tt = other\n",
 			"\nfunc f() -> void:\n\tvar t := s.sight.seen\n\nfunc g(t: Array) -> void:\n\tt.clear()\n"]:
 		assert_eq(writes_in(line, "sight", fields).size(), 0, line)
 

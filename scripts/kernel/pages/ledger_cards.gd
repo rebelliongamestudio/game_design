@@ -65,9 +65,9 @@ static func entry(repo: DataRepository, state: GameState, node_id: String, pictu
 		lines[int(governs[gflow])] = Msg.make("ledger.card.governs", {"flow": gflow, "count": n,
 			"factors": factors_text(repo, state, gflow)})
 	if kind == "character":
-		# his record (GameState.records): what the crown has caught him at
-		for rec: Variant in state.records.get(rest, []):
-			lines.append(rec)   # a record's message, or an older save's String
+		# his record (PeopleData.records): what the crown has caught him at
+		for rec in state.people.record_of(rest):
+			lines.append(rec)
 	return LineCard.new(LedgerResolvers.label_of(repo, state, node_id), lines)
 
 

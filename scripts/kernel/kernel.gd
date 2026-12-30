@@ -683,7 +683,7 @@ func __disband_army_group(id: String) -> bool:
 func __move_to(location_code: String) -> bool:
 	if state == null or not LocationSystem.can_move(data, state, location_code):
 		return false
-	state.current_location = location_code
+	state.people.go_to(location_code)
 	__changed = true
 	return true
 

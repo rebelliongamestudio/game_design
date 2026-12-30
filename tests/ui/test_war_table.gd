@@ -168,7 +168,7 @@ func test_a_councillor_miniature_opens_an_audience() -> void:
 	var stage := r.current_screen as ConversationScene
 	assert_not_null(stage, "the conversation stage opens")
 	assert_eq(stage.current_beat().portrait_id, id, "they speak")
-	assert_has(LocationSystem.occupants(session.kernel.data, session.kernel.state, session.kernel.state.current_location), id,
+	assert_has(LocationSystem.occupants(session.kernel.data, session.kernel.state, session.kernel.state.people.current_location), id,
 		"the player stands where they are")
 	assert_false(Words.text(session.kernel.names, (stage.current_beat() as ConversationBeats.OfMinister).text).begins_with("[missing"), "a greeting")
 	stage.continue_button().pressed.emit()

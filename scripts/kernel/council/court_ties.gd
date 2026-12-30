@@ -92,7 +92,7 @@ static func settle_month(data: DataRepository, state: GameState) -> Array[Change
 	var pair := pairs[0]
 	var felt := data.bal("tie_rival_sentiment" if pair.kind == Tie.RIVAL else "tie_friend_sentiment")
 	for way: Array in [[pair.one, pair.other, pair.ones_reason], [pair.other, pair.one, pair.others_reason]]:
-		var tie := Tie.edit_of(state, way[0], way[1])
+		var tie := state.people.tie_or_new(way[0], way[1])
 		tie.become(pair.kind, felt)
 		tie.move(felt, way[2], state.tick)
 		out.append(Change.OfRelationship.new(way[0], way[1], felt, way[2]))
@@ -163,7 +163,7 @@ static func __after_the_seat(data: DataRepository, state: GameState, who: String
 static func __without_a_seat(data: DataRepository, state: GameState) -> Array[String]:
 	var realm := data.resolve_realm("player_realm")
 	var known: Dictionary[String, bool] = {}
-	for tie in state.relationships:
+	for tie in state.people.relationships:
 		known[tie.from] = true
 		known[tie.to] = true
 	var out: Array[String] = []
@@ -186,7 +186,7 @@ static func __free(state: GameState, one: String, other: String) -> bool:
 
 ## Whether `who` has a rival, or a friend, who feels the same: a minister finds no second one.
 static func __has(state: GameState, who: String, kind: String) -> bool:
-	return state.relationships.any(func(tie: Tie) -> bool:
+	return state.people.relationships.any(func(tie: Tie) -> bool:
 		if tie.from != who or tie.type != kind:
 			return false
 		var back := Tie.edge(state, tie.to, who)

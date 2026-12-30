@@ -1,9 +1,9 @@
 class_name Tie
 extends StateRecord
 ## What one person feels for another: a directed edge of the court's graph, held in
-## GameState.relationships (RelationshipGraph makes and heals them). A StateRecord
+## PeopleData.relationships (RelationshipGraph makes and heals them). A StateRecord
 ## (docs/architecture/KERNEL_INTERNALS.md §4): read its fields, write it only through its
-## methods, on the record edit_of hands out.
+## methods, on the record PeopleData.tie_or_new hands out.
 
 ## The kinds the kernel itself gives. The founding ones (kin, ally, liege, …) are data's
 ## (data/council/relationships.csv).
@@ -66,17 +66,7 @@ func clone() -> Tie:
 ## The directed tie from_id -> to_id, or null when none exists. Read only.
 static func edge(state: GameState, from_id: String, to_id: String) -> Tie:
 	var at := __find(state, from_id, to_id)
-	return state.relationships[at] if at >= 0 else null
-
-
-## The same to be written (StateRecord.edit_at): made, an acquaintance without a
-## feeling, when the pair has none.
-static func edit_of(state: GameState, from_id: String, to_id: String) -> Tie:
-	var at := __find(state, from_id, to_id)
-	if at < 0:
-		at = state.relationships.size()
-		state.relationships.append(Tie.new(from_id, to_id))
-	return StateRecord.edit_at(state.relationships, at) as Tie
+	return state.people.relationships[at] if at >= 0 else null
 
 
 ## What from_id feels for to_id, 0 for one they have no tie to.
@@ -86,7 +76,7 @@ static func feeling(state: GameState, from_id: String, to_id: String) -> float:
 
 
 static func __find(state: GameState, from_id: String, to_id: String) -> int:
-	for i in state.relationships.size():
-		if state.relationships[i].from == from_id and state.relationships[i].to == to_id:
+	for i in state.people.relationships.size():
+		if state.people.relationships[i].from == from_id and state.people.relationships[i].to == to_id:
 			return i
 	return -1

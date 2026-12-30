@@ -77,14 +77,14 @@ func test_the_new_state_survives_a_save() -> void:
 	s.governors["workshop"] = "char_x"
 	s.skims["char_x"] = {"workshop": 12, "supply_line": 3}
 	s.caught.append(CaughtSkim.new("char_x", "workshop", 40, 12))
-	s.records["char_x"] = ["Caught skimming the war workshops"]
+	s.people.add_to_record("char_x", Msg.make("record.caught_skimming", {"flow": "workshop"}))
 	var back := SuiteData.reloaded(s)
 	assert_eq(back.governors, s.governors)
 	assert_eq(Governance.skimmed_on(back, "char_x", "workshop"), 12)
 	assert_eq(Governance.skimmed_on(back, "char_x", "supply_line"), 3)
 	assert_eq(s.to_dict()["caught"], {"char_x": [{"flow": "workshop", "day": "i40", "amount": "i12"}]}, "the save keeps them by man")
 	assert_eq(back.to_dict()["caught"], s.to_dict()["caught"])
-	assert_eq(back.records["char_x"], ["Caught skimming the war workshops"])
+	assert_eq(back.people.record_of("char_x"), s.people.record_of("char_x"))
 
 
 ## A man whose skill runs past the ceiling can sulk and still run the flow

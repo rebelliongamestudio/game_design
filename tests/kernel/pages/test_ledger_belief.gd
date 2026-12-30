@@ -25,8 +25,8 @@ func test_the_court_is_the_web_of_every_relation() -> void:
 	var by_id := {}
 	for l in Ledger.galaxy(data, s, {}).links:
 		by_id[l.id] = l
-	assert_gt(s.relationships.size(), 0)
-	for tie in s.relationships:
+	assert_gt(s.people.relationships.size(), 0)
+	for tie in s.people.relationships:
 		var id := "%s|character:%s|character:%s" % [tie.type, tie.from, tie.to]
 		assert_true(by_id.has(id), id)
 		assert_eq((by_id[id] as LedgerLink).sentiment, int(tie.sentiment), id)

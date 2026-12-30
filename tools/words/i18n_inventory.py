@@ -32,7 +32,7 @@ FUNC = re.compile(r'^(?:static\s+)?func\s+(\w+)\s*\(.*?\)\s*(?:->\s*(\w+))?\s*:'
 VALIDATOR = re.compile(r'valid|refus|why|blocked|error|reason')
 SAVED = re.compile(r'"reason"|change_opinion\(|change_attribute\(|WorldLedger\.apply\(|set_owner\(|'
                    r'MapManors\.(transfer|annex|build|begin_work|rush|demolish|set_focus)\w*\(|'
-                   r'_apply\(|_log\.append\(|\.records\[|ArmyGroups\.(form|disband)\(|MissiveLog\.add\(')
+                   r'_apply\(|_log\.append\(|add_to_record\(|ArmyGroups\.(form|disband)\(|MissiveLog\.add\(')
 MISSIVE_FILES = {"missive_writer.gd", "missive_log.gd", "order_pipeline.gd", "ledger.gd"}
 LABEL_FILES = {"battle_presentation.gd", "map_objects.gd", "map_cards.gd", "map_regiments.gd", "courier_card.gd", "war_folio.gd", "intel.gd"}
 LABEL_KEY = re.compile(r'"(label|title|text|headline|caption)"\s*:')

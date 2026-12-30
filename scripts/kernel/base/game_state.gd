@@ -15,23 +15,10 @@ var purse_month: Dictionary[String, PurseMonth] = {}
 var characters: Dictionary = {}
 ## Seat -> the id of who holds it; an empty seat is not in it.
 var council: Dictionary = {}
-## What people feel for each other (Tie), found and changed through RelationshipGraph.
-var relationships: Array[Tie] = []
-## Fact code -> the fact and who knows it (KnowledgeBase).
-var knowledge: Dictionary[String, KnownFact] = {}
-## "speaker>listener" -> how much the one's word is worth to the other.
-var source_trust: Dictionary[String, SourceTrust] = {}
-## What was said to whom, and what came of it (ClaimLedger).
-var claims: Array[Claim] = []
-## Character id -> what they remember being told.
-var agent_memory: Dictionary[String, AgentMemory] = {}
 ## The family name the player once gave the royal house, and what the house was called before: only a
 ## save from the days of character creation has them, "" in every other (MapManors, HouseArms).
 var family_name := ""
 var house_was := ""
-## Where the player stands (data/story/locations.csv). Moving within a region is
-## free (LocationSystem); saved with everything else.
-var current_location: String = Location.DEFAULT
 var promises: Array[RoyalPromise] = []
 var event_state := EventState.new()
 ## What has happened and each subject has still to read (NewsBus).
@@ -108,7 +95,8 @@ static func is_encoded_float(s: String) -> bool:
 
 ## Recursively encodes every int/float leaf in an arbitrarily-nested
 ## Dictionary/Array/scalar, so no float is left to JSON's own number
-## text, which can be off in the last bit. Strings pass through unchanged.
+## text, which can be off in the last bit. A text passes through unchanged, but for one that looks
+## like such a number (WORDS_MARK).
 ##
 ## Ints and floats encode differently on purpose: JSON.parse
 ## hands back EVERY number as a float — verified 4.7.2, and ints above 2^53
@@ -116,21 +104,34 @@ static func is_encoded_float(s: String) -> bool:
 ## float. Attributes, skills and
 ## ideology are ints, and a loaded campaign must agree in type with a fresh one.
 static func encode_values(value):
-	if value is Dictionary:
+	var type := typeof(value)
+	if type == TYPE_STRING:   # most of a save: looked at no further than it needs
+		var words: String = value
+		var first := words.unicode_at(0) if words != "" else 0
+		if (first == 105 and _is_encoded_int(words)) or (first == 102 and is_encoded_float(words)) or first == 61:   # i, f, =
+			return WORDS_MARK + words
+		return words
+	if type == TYPE_INT:
+		return "i" + str(value)
+	if type == TYPE_DICTIONARY:
 		var out := {}
 		for k in value:
 			out[k] = encode_values(value[k])
 		return out
-	elif value is Array:
+	if type == TYPE_ARRAY:
 		var out := []
 		for v in value:
 			out.append(encode_values(v))
 		return out
-	elif typeof(value) == TYPE_INT:
-		return "i" + str(value)
-	elif typeof(value) == TYPE_FLOAT:
+	if type == TYPE_FLOAT:
 		return "f" + float_to_hex(value)
 	return value
+
+
+## Before a text that would be read back as a number, or that begins with the mark itself: the player's own words may
+## (what the king says is remembered).
+const WORDS_MARK := "="
+
 
 static func factions_to_dict(from: Dictionary[String, Faction]) -> Dictionary:
 	var out := {}
@@ -214,6 +215,8 @@ static func __decoded(value, known: Dictionary):
 				return hex_to_float(value.substr(1))
 			if _is_encoded_int(value):
 				return value.substr(1).to_int()
+			if value.begins_with(WORDS_MARK):
+				return value.substr(1)
 	return value
 
 ## The map pack this campaign is played on (data/world/maps.csv). Part of the
@@ -273,8 +276,6 @@ var governors: Dictionary = {}
 var skims: Dictionary[String, Dictionary] = {}
 ## Every time an audit caught a man skimming; their order says something for one man alone.
 var caught: Array[CaughtSkim] = []
-## character id -> [record lines], permanent, each a reason (the debrief's data).
-var records: Dictionary = {}
 ## One line per transfer, building, work or focus, about the cell; its `kind` is one of MapManors'
 ## (OWNER, BUILT, …): a manor that changed must say why.
 var manor_log: Array[Change.Entry] = []
@@ -357,6 +358,8 @@ var town_losses: Array[TownTake.Loss] = []
 var town_takes: Array[TownTake] = []
 ## The realms, provinces, towns and manors, a tree (Land).
 var land := Land.new()
+## What the people feel, know and remember. (`characters` are the people themselves.)
+var people := PeopleData.new()
 ## The supply lines and the camps left standing.
 var march := MarchData.new()
 ## What the regiments' days leave behind. (`regiments` is the table of the regiments themselves.)
@@ -458,7 +461,7 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 25
+const SAVE_VERSION := 28
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 
@@ -472,13 +475,13 @@ func to_dict() -> Dictionary:
 		"metrics": encode_values(metrics.duplicate()),
 		"purse_month": encode_values(StateRecord.save_table(purse_month)),
 		"characters": chars, "council": council.duplicate(),
-		"relationships": encode_values(StateRecord.save_list(relationships)),
-		"knowledge": encode_values(StateRecord.save_table(knowledge)),
-		"source_trust": encode_values(StateRecord.save_table(source_trust)),
-		"claims": encode_values(StateRecord.save_list(claims)),
-		"agent_memory": encode_values(AgentMemory.save_all(agent_memory)),
+		"relationships": null,
+		"knowledge": null,
+		"source_trust": null,
+		"claims": null,
+		"agent_memory": null,
 		"family_name": family_name, "house_was": house_was,
-		"current_location": current_location,
+		"current_location": null,
 		"cooldowns": null, "recent_outcomes": null,   # a null keeps a key's place in the file; the subjects fill them below
 		"promises": encode_values(StateRecord.save_list(promises)),
 		"event_state": encode_values(event_state.to_dict()),
@@ -503,7 +506,7 @@ func to_dict() -> Dictionary:
 		"governors": governors.duplicate(true),
 		"skims": encode_values(skims.duplicate(true)),
 		"caught": encode_values(CaughtSkim.save(caught)),
-		"records": encode_values(records.duplicate(true)),
+		"records": null,
 		"manor_works": encode_values(ManorWork.save(manor_works)),
 		"manor_log": encode_values(StateRecord.save_list(manor_log)),
 		"houses": encode_values(StateRecord.save_table(houses)),
@@ -593,12 +596,11 @@ const UNSAVED: Array[String] = ["hazards_rev", "contact_refused", "military_inde
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
 const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
-	"relationships", "sieges", "occupations", "town_walls", "wall_damage", "learning", "arcs",
+	"sieges", "occupations", "town_walls", "wall_damage", "learning", "arcs",
 	"town_losses", "town_takes", "ai_hosts", "pending_event", "debate", "inquiry", "month_report", "revolt", "story_hold",
 	"purse_month", "regiments", "foes", "battles",
 	"battle_orders", "unit_tasks", "battle_events", "battle_records", "battle_reports", "battle_untold",
 	"houses", "realms", "loans", "promises", "caught", "hazards", "town_stock", "manor_works", "couriers", "missives",
-	"knowledge", "source_trust", "claims", "agent_memory",
 	"event_state", "news_box", "law_decree", "law_in_force", "day_resolution",
 	"territory_log", "deeds", "remarks", "world_log", "manor_log", "development_log", "army_roster"]
 
@@ -607,7 +609,7 @@ const OBJECTS: Array[String] = ["rng", "characters", "factions"]
 
 ## What each subject keeps, the lowest first. A copy, a commit, the save and the fingerprints go through this list.
 func subjects() -> Array[SubjectData]:
-	return [land, march, sight, army, orders]
+	return [land, people, march, sight, army, orders]
 
 
 ## Every record this state holds.
@@ -734,16 +736,10 @@ static func from_dict(d: Dictionary) -> GameState:
 	for id in d["characters"]:
 		s.characters[id] = Character.from_dict(d["characters"][id])
 	s.council = d["council"].duplicate()
-	StateRecord.load_list(decode_values(d.get("relationships", [])), s.relationships)
-	StateRecord.load_table(decode_values(d.get("knowledge", {})), s.knowledge)
-	StateRecord.load_table(decode_values(d.get("source_trust", {})), s.source_trust)
-	StateRecord.load_list(decode_values(d.get("claims", [])), s.claims)
-	AgentMemory.load_all(decode_values(d.get("agent_memory", {})), s.agent_memory)
 	s.family_name = String(d.get("family_name", ""))
 	s.house_was = String(d.get("house_was", ""))
 	StateRecord.load_list(decode_values(d.get("battle_reports", [])), s.battle_reports)
 	BattleNews.Untold.load_all(decode_values(d.get("battle_untold", {})), s.battle_untold)
-	s.current_location = String(d.get("current_location", Location.DEFAULT))
 	StateRecord.load_list(decode_values(d["promises"]), s.promises)
 	s.event_state.read(decode_values(d.get("event_state", {})))
 	s.story_hold.read(decode_values(d.get("story_hold", {})))   # an older save has none: StoryWatch writes it as it loads
@@ -786,7 +782,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.governors = d.get("governors", {}).duplicate(true)
 	s.skims.assign(decode_values(d.get("skims", {})))
 	CaughtSkim.load_saved(decode_values(d.get("caught", {})), s.caught)
-	s.records = decode_values(d.get("records", {}))
 	ManorWork.load_saved(decode_values(d.get("manor_works", {})), s.manor_works)
 	# Saves from before buildings ate carry none: nothing stands idle.
 	s.idle_buildings = d.get("idle_buildings", {}).duplicate(true)

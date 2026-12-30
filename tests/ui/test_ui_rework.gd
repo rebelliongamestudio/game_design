@@ -153,7 +153,7 @@ func test_location_panel_shows_occupants_and_moves_freely() -> void:
 	assert_not_null(field, "the region's locations are listed")
 	field.pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(session.kernel.state.current_location, "mustering_field")
+	assert_eq(session.kernel.state.people.current_location, "mustering_field")
 	assert_eq(session.kernel.state.tick, tick_before, "no time cost")
 	assert_eq(scene.find_child("OccupantsRow", true, false).get_child_count(), 1,
 		"Nora alone on the field")
@@ -171,7 +171,7 @@ func test_minister_beats_skip_when_minister_is_elsewhere() -> void:
 	session.run(&"start_campaign", [42])
 	var report: TickReport = session.run(&"next_tick")
 	var scene := _stage()
-	session.fixture(func(s: GameState) -> void: s.current_location = "malvern_study")
+	session.fixture(func(s: GameState) -> void: s.people.current_location = "malvern_study")
 	scene.start([
 		ConversationBeats.OfMinister.of("char_marshal", "The levies!"),
 		ConversationBeats.OfSummary.new(),
@@ -187,7 +187,7 @@ func _conversation_at(location: String) -> ConversationScene:
 	session.run(&"start_campaign", [42])
 	give_model()
 	var report: TickReport = session.run(&"next_tick")
-	session.fixture(func(s: GameState) -> void: s.current_location = location)
+	session.fixture(func(s: GameState) -> void: s.people.current_location = location)
 	var scene := _stage()
 	scene.start([ConversationBeats.OfMinister.of("char_chancellor", "My lord.")], report)
 	await wait_process_frames(2)

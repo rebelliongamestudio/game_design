@@ -1,6 +1,6 @@
 class_name RelationshipGraph
 extends RefCounted
-## The ties between people (Tie), a directed graph in GameState.relationships
+## The ties between people (Tie), a directed graph in PeopleData.relationships
 ## (COUNCIL_SYSTEM.md, "Relationships"). Deterministic, no RNG, no Nodes.
 ## Every discrete change of a tie carries a reason, a message (architecture invariant 4);
 ## the monthly healing is ambient and intentionally unlogged, so that a 60-year
@@ -21,13 +21,13 @@ static func init_from_data(data: DataRepository) -> Array[Tie]:
 
 ## Every tie touching id, outgoing and incoming, in stored (stable) order.
 static func edges_for(state: GameState, id: String) -> Array[Tie]:
-	return state.relationships.filter(func(tie: Tie) -> bool: return tie.from == id or tie.to == id)
+	return state.people.relationships.filter(func(tie: Tie) -> bool: return tie.from == id or tie.to == id)
 
 
 ## Applies a sentiment shock, with its reason; two who had no tie are acquainted by it.
 static func adjust(state: GameState, from_id: String, to_id: String,
 		delta: float, reason: Variant, tick: int) -> void:
-	Tie.edit_of(state, from_id, to_id).move(delta, reason, tick)
+	state.people.tie_or_new(from_id, to_id).move(delta, reason, tick)
 
 
 ## Per-tick ambient healing: every tie moves relationship_drift_per_tick
@@ -36,10 +36,10 @@ static func adjust(state: GameState, from_id: String, to_id: String,
 static func drift(state: GameState, data: DataRepository) -> Array[Change.OfRelationship]:
 	var rate := data.bal("relationship_drift_per_tick")
 	var out: Array[Change.OfRelationship] = []
-	for i in state.relationships.size():
-		if is_zero_approx(state.relationships[i].baseline - state.relationships[i].sentiment):
+	for i in state.people.relationships.size():
+		if is_zero_approx(state.people.relationships[i].baseline - state.people.relationships[i].sentiment):
 			continue
-		var tie := StateRecord.edit_at(state.relationships, i) as Tie
+		var tie := state.people.tie_at_to_write(i)
 		out.append(Change.OfRelationship.new(tie.from, tie.to, tie.heal(rate)))
 	return out
 

@@ -135,7 +135,7 @@ static func settle(repo: DataRepository, state: GameState, id: String) -> Done:
 	var written := tx.work.army.proposal_to_write(id)
 	written.status = "fulfilled"
 	written.result = result
-	tx.commit(["prisoner_batches", "prisoner_events", "military_cohorts", "military_rosters", "military_events", "metrics", "purse_month", "world", "world_log", "relationships"],
+	tx.commit(["prisoner_batches", "prisoner_events", "military_cohorts", "military_rosters", "military_events", "metrics", "purse_month", "world", "world_log"],
 		["characters"])   # below: whoever holds one of them goes on holding the same
 	for person: String in tx.work.characters:
 		(state.characters[person] as Character).opinion = (tx.work.characters[person] as Character).opinion
