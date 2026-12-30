@@ -80,7 +80,7 @@ func __go() -> void:
 	var holder := Node.new()
 	root.add_child(holder)
 	__session = Session.make_on(holder)
-	__session.save_path = dir.path_join("save.json")
+	__session.saves = SavedReigns.new(dir.path_join("saves"))
 	__root = load("res://scenes/game_root.tscn").instantiate()
 	holder.add_child(__root)
 	await __frames(3)
@@ -110,8 +110,10 @@ func __go() -> void:
 	print("%d findings on %d screens: %s" % [__found.size(), __seen.size(), " ".join(__seen)])
 	holder.queue_free()
 	await __frames(2)
-	for file: String in DirAccess.get_files_at(dir):
-		DirAccess.remove_absolute(dir.path_join(file))
+	for folder: String in [dir.path_join("saves"), dir]:
+		for file: String in DirAccess.get_files_at(folder):
+			DirAccess.remove_absolute(folder.path_join(file))
+	DirAccess.remove_absolute(dir.path_join("saves"))
 	DirAccess.remove_absolute(dir)
 	quit()
 
@@ -278,6 +280,13 @@ func __tour() -> void:
 	await __open("NEWS", (__root.find_child("NewsTicker", true, false) as NewsTicker).show_history.bind(true))
 	(__root.find_child("NewsTicker", true, false) as NewsTicker).show_history(false)
 	await __open("PAUSE", __root.toggle_pause_menu)
+	while __session.saves.all().size() < 3:
+		var path := __session.saves.new_path()
+		__session.run(&"save_campaign", [path, 1])
+		__session.saves.describe(path, "", __session.kernel.land.crown(), null)
+	__session.saves.rename(__session.saves.all()[0], "The Longest Name a Player Can Give a Save")
+	await __open("SAVES", __root.open_saves_to_save)
+	__root.saves_page().close()
 	__root.toggle_pause_menu()
 	if state.court.pending_event != null:
 		await __open("EVENT", __root.audience_with.bind(ConversationBeats.event_presenter(__session.kernel)))

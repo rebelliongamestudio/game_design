@@ -1,0 +1,167 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/saves/saves_row.gd" id="1_row"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.05, 0.038, 0.026, 0.55)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.65882355, 0.5411765, 0.29803923, 0.35)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
+bg_color = Color(0.09, 0.07, 0.05, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.65882355, 0.5411765, 0.29803923, 0.7)
+
+[node name="SavesRow" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 104)
+theme_override_styles/panel = SubResource("StyleBoxFlat_row")
+script = ExtResource("1_row")
+
+[node name="Line" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Frame" type="PanelContainer" parent="Line"]
+custom_minimum_size = Vector2(150, 84)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_frame")
+
+[node name="Blank" type="Label" parent="Line/Frame"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65882355, 0.5411765, 0.29803923, 0.5)
+theme_override_font_sizes/font_size = 30
+text = "—"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Picture" type="TextureRect" parent="Line/Frame"]
+unique_name_in_owner = true
+layout_mode = 2
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Words" type="VBoxContainer" parent="Line"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 3
+
+[node name="Headline" type="Label" parent="Line/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 22
+mouse_filter = 1
+text_overrun_behavior = 3
+
+[node name="Name" type="LineEdit" parent="Line/Words"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+max_length = 40
+
+[node name="Reign" type="Label" parent="Line/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9411765, 0.8901961, 0.76862746, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="Written" type="Label" parent="Line/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7490196, 0.68235296, 0.56078434, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="Refused" type="Label" parent="Line/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.72, 0.5, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="Orders" type="VBoxContainer" parent="Line"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="Act" type="Button" parent="Line/Orders"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Command"
+
+[node name="Small" type="HBoxContainer" parent="Line/Orders"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Rename" type="Button" parent="Line/Orders/Small"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(0.7490196, 0.68235296, 0.56078434, 1)
+theme_override_font_sizes/font_size = 14
+flat = true
+
+[node name="Delete" type="Button" parent="Line/Orders/Small"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(0.7490196, 0.68235296, 0.56078434, 1)
+theme_override_font_sizes/font_size = 14
+flat = true
+
+[node name="Asking" type="VBoxContainer" parent="Line"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 8
+
+[node name="Question" type="Label" parent="Line/Asking"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.72, 0.5, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Answers" type="HBoxContainer" parent="Line/Asking"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Yes" type="Button" parent="Line/Asking/Answers"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"Command"
+
+[node name="No" type="Button" parent="Line/Asking/Answers"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"Command"

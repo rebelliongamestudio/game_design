@@ -336,8 +336,8 @@ func test_a_headline_keeps_the_name_of_a_person_since_gone() -> void:
 ## begin with neither the old lines nor the old log.
 func test_another_reign_begins_with_an_empty_strip() -> void:
 	var ticker: NewsTicker = await _strip()
-	assert_true(session.run(&"save_campaign", [session.save_path, 1]))
-	for begin: Callable in [func() -> void: await _root_of(ticker).load_saved_reign(),
+	assert_true(session.run(&"save_campaign", [save_path(), 1]))
+	for begin: Callable in [func() -> void: await _root_of(ticker).load_saved_reign(save_path()),
 			func() -> void: session.run(&"start_campaign", [7])]:
 		session.publish_news(Msg.model("The Raven Company has arrived."))
 		ticker.show_history(true)
