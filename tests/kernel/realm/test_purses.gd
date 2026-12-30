@@ -142,3 +142,17 @@ func test_every_refusal_for_gold_goes_one_way() -> void:
 					break
 	assert_gt(found, 20, "the scan finds them")
 	assert_eq(offences, [])
+
+
+func test_gold_set_aside_is_nobodys_to_spend_until_it_is_let_go() -> void:
+	var s := SuiteData.campaign(repo, 5)
+	s.metrics["treasury"] = 100.0
+	Purses.set_aside(s, "a", 7)
+	Purses.set_aside(s, "b", 5)
+	assert_eq([Purses.available_gold(s), Purses.kept_for(s, "a"), float(s.metrics["treasury"])], [88, 7, 100.0])
+	var read := SuiteData.reloaded(s)
+	assert_eq([Purses.available_gold(read), Purses.kept_for(read, "b")], [88, 5])
+	Purses.let_go(s, "a")
+	Purses.let_go(s, "a")
+	assert_eq([Purses.available_gold(s), Purses.kept_for(s, "a")], [95, 0])
+	assert_eq(Purses.available_gold(read), 88, "a copy has its own")

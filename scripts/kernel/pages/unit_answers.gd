@@ -60,8 +60,8 @@ func drawn_key() -> int:
 		return hash([state.get_instance_id(), state.absolute_day(), DevMode.on, rows, state.army_roster.hash(),
 			_table_key(state.regiments), _table_key(state.foes), state.force.revision,
 			state.military_rosters.hash(), state.military_cohorts.hash(),
-			Sight.sightings_key(state), StateRecord.revision_of_list(state.battles),
-			StateRecord.revision_of_list(state.battle_records), StateRecord.revision_of_list(BattleReports.received(state)),
+			Sight.sightings_key(state), StateRecord.revision_of_list(Battle.all(state)),
+			StateRecord.revision_of_list(BattleRecord.all(state)), StateRecord.revision_of_list(BattleReports.received(state)),
 			AbandonedCamps.key(state), state.land.tree_revision,
 			__sight.taken_key()]))
 

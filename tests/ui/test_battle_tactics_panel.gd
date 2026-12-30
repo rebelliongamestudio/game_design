@@ -44,7 +44,7 @@ func _asked() -> DecisionView.Tactics:
 
 
 func _tactics() -> Dictionary:
-	var chosen: Variant = session.kernel.state.battles[0].conduct.tactics
+	var chosen: Variant = session.kernel.state.battle.battles[0].conduct.tactics
 	return chosen if chosen != null else {}
 
 
@@ -80,7 +80,7 @@ func test_the_rest_is_left_to_the_commander_in_one_click() -> void:
 	await wait_until(func() -> bool: return not panel.visible, 3.0)
 	assert_false(panel.visible, "it begins the battle too")
 	assert_eq(_tactics()[unit.code], unit.pick)
-	assert_true(session.kernel.state.battles[0].conduct.left_to_commander)
+	assert_true(session.kernel.state.battle.battles[0].conduct.left_to_commander)
 
 
 func test_a_refused_tactic_cannot_be_clicked_and_says_why() -> void:

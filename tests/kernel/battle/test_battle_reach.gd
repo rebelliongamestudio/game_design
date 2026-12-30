@@ -30,7 +30,8 @@ func _fixture(apart_m := 4000, standoff := false) -> Dictionary:
 		entry.order = ArmySystem.ORDER_GARRISON
 		entry.x_m = apart_m if code == a else 0
 		entry.y_m = 0
-	state.battles.assign([battle])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(battle)
 	BattleFormation.ensure(battle)
 	BattleDeployment.choose_ground(repo, state, battle)
 	return {"repo": repo, "state": state, "a": a, "enemy": enemy, "battle": battle, "events": [] as Array[BattleNews]}

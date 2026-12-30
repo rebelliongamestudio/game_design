@@ -1879,7 +1879,7 @@ func _moment(what: String) -> void:
 
 ## Each battle unit's phase (BattlePresentation.unit_phase), printed with a shot.
 func _print_phases() -> void:
-	for battle: Battle in session.kernel.state.battles if session.kernel.state != null else []:
+	for battle: Battle in session.kernel.state.battle.battles if session.kernel.state != null else []:
 		print("day %d battle %d rounds=%d phases=%s" % [session.kernel.state.absolute_day(), battle.id, battle.rounds,
 			(battle.att.units + battle.def.units).map(func(c: String) -> String: return c + ":" + BattlePresentation.unit_phase(session.kernel.data, session.kernel.state, battle, c))])
 		var units: Map3DLayerUnits = _root.current_screen.map3d_view()._units \

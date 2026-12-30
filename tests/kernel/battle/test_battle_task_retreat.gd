@@ -109,7 +109,7 @@ func test_unreachable_retreat_stays_exposed_without_cost_and_retries_after_json(
 	twin.day += 1
 	var events: Array[BattleNews] = []
 	_fight(f)
-	BattleSystem.fight(f.repo, twin, twin.battles[0], events)
+	BattleSystem.fight(f.repo, twin, twin.battle.battles[0], events)
 	assert_true(bool(f.state.regiments[f.unit].tie.battle_retreat))
 	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state))
 
@@ -147,7 +147,7 @@ func test_failed_round_and_json_retry_preserve_single_withdrawal_cost() -> void:
 	Drawn.mend(twin, spoilt)
 	var events: Array[BattleNews] = []
 	_fight(f)
-	BattleSystem.fight(f.repo, twin, twin.battles[0], events)
+	BattleSystem.fight(f.repo, twin, twin.battle.battles[0], events)
 	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state))
 	assert_eq((f.battle.flight.withdrawal_costs as Array).size(), 1)
 	var final_hash := SaveLoad.state_hash(f.state)
@@ -323,7 +323,7 @@ func test_a_fled_unit_enters_no_battle_until_its_day() -> void:
 	var quiet := 0
 	for i: int in 4:
 		if i == 2:
-			state.battles.clear()   # the battle it fled, which never takes it back, is over
+			Battle.take_off(state, Battle.ids(state))   # the battle it fled, which never takes it back, is over
 		# The foe stands by it again each morning, as does its friends' battle on the second day.
 		Drawn.stand(state, f.unit, f.at + Vector2i(1000, 0) if i == 1 else f.at + Vector2i(0, 30000))
 		Drawn.stand(state, stranger, Units.at_m(f.repo, state, f.unit) + Vector2i(1000, 0))

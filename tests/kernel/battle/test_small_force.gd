@@ -391,7 +391,7 @@ func test_the_same_save_gives_the_same_end() -> void:
 
 func test_a_march_near_a_strong_enemy_is_warned_of() -> void:
 	var f := _field(150, 1000)
-	f.state.battles.clear()
+	Battle.take_off(f.state, Battle.ids(f.state))
 	for code: String in f.state.foes.keys():
 		if code != f.def[0]:
 			f.state.foes.erase(code)

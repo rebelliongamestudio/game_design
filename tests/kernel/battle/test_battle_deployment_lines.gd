@@ -22,7 +22,7 @@ func _fixture(at := Vector2i(12000, 0), standoff := false) -> Dictionary:
 	_stand(f, f.enemy, Vector2i.ZERO)
 	Regiment.edit_of(f.state, f.a).order = ArmySystem.ORDER_MARCH
 	assert_true(BattleContacts.start_battle(f.repo, f.state, f.a, f.enemy, "", []))
-	f["battle"] = f.state.battles[0]
+	f["battle"] = f.state.battle.battles[0]
 	return f
 
 
@@ -207,11 +207,11 @@ func test_once_per_day_and_save_roundtrip() -> void:
 	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
 	assert_eq(_at(f, f.a), Vector2i(8500, 0), "the day of contact was its deployment day")
 	var back := BattleScenario.roundtrip(f.state)
-	assert_eq(back.battles[0].to_dict(), f.battle.to_dict(), "cells, ground and formed days survive the save")
-	BattleDeployment.deploy_day(f.repo, back, back.battles[0])
+	assert_eq(back.battle.battles[0].to_dict(), f.battle.to_dict(), "cells, ground and formed days survive the save")
+	BattleDeployment.deploy_day(f.repo, back, back.battle.battles[0])
 	assert_eq(Units.at_m(f.repo, back, f.a), Vector2i(8500, 0), "nor does a loaded game walk twice")
 	back.day += 1
-	BattleDeployment.deploy_day(f.repo, back, back.battles[0])
+	BattleDeployment.deploy_day(f.repo, back, back.battle.battles[0])
 	assert_eq(Units.at_m(f.repo, back, f.a), Vector2i(7550, 0))
 
 
@@ -262,13 +262,13 @@ func test_six_a_side_all_reach_their_cells() -> void:
 			_stand(f, code, Vector2i(side[1] * (2200 + i / 3 * 2280), (i % 3 - 1) * 2280))
 	var events := BattleDay.prepare_day(f.repo, f.state)
 	assert_eq(events.filter(func(e: BattleNews) -> bool: return e.kind == "start").size(), 1)
-	f["battle"] = f.state.battles[0]
+	f["battle"] = f.state.battle.battles[0]
 	for side: String in Battle.SIDES:
 		f.battle.side(side).order = Battle.Order.new("hold")
 	for i: int in 4:
 		f.state.day += 1
 		BattleDay.prepare_day(f.repo, f.state)
-	assert_eq(f.state.battles.size(), 1)
+	assert_eq(f.state.battle.battles.size(), 1)
 	assert_eq([f.battle.att.units.size(), f.battle.def.units.size()], [6, 6])
 	assert_eq(f.battle.ground.cells.size(), 12, "every one holds a cell")
 	for code: String in twelve:
@@ -285,7 +285,7 @@ func test_the_ground_and_the_files_are_those_of_everybody_there() -> void:
 			_foot(f, String(f[side[0]][i]), 500)
 			_stand(f, String(f[side[0]][i]), Vector2i(side[1] * 2000, i * 3000))
 	var events := BattleDay.prepare_day(f.repo, f.state)
-	f["battle"] = f.state.battles[0]
+	f["battle"] = f.state.battle.battles[0]
 	assert_eq(f.battle.at(), Vector2i(0, 3000), "the middle of the six")
 	var start: BattleNews = events.filter(func(e: BattleNews) -> bool: return e.kind == "start")[0]
 	assert_eq(start.field.at(), f.battle.at(), "and the day tells of that place")

@@ -321,7 +321,7 @@ func test_a_forecast_goes_round_its_own_sides_camps_alone() -> void:
 	var fights: String = own[2].code
 	var fallen: String = own[3].code
 	Regiment.edit_of(s, marches).order = ArmySystem.ORDER_MARCH
-	s.battles.append(Battle.from_dict({"id": 77, "att": {"units": [fights]}, "def": {"units": []}}))
+	s.battle.add_battle(Battle.from_dict({"id": 77, "att": {"units": [fights]}, "def": {"units": []}}))
 	Personnel.move(repo2, s, fallen, "fit", "dead", ArmySystem.living_count(repo2, s, fallen))
 	var all := MarchGround.of(repo2, s)
 	assert_null(all.unit(fallen))

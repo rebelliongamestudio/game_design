@@ -273,7 +273,7 @@ static func commander_choice(repo: DataRepository, state: GameState, battle: Bat
 ## commands in the battle. Envoys who part with no terms bring the champions' step at once, and the
 ## champions' step the king's rite.
 static func choose(repo: DataRepository, state: GameState, token: String, choice: String) -> Reply:
-	for held: Battle in state.battles:
+	for held: Battle in state.battle.battles:
 		var rites := held.talk.rites
 		if rites == null:
 			continue
@@ -573,8 +573,8 @@ static func __fate(repo: DataRepository, state: GameState, battle: Battle, token
 	var changes := __fall_changes(state, loser_code, to)
 	var houses := battle.book.family_changes.size()
 	if fate == "captured":
-		# the capture charges the house itself (PrisonerSystem.capture → FamilyLosses.consume)
-		var taken := PrisonerSystem.capture(repo, state, PrisonerSystem.Capture.new(token + ":capture", battle.id,
+		# the capture charges the house itself (BattleCaptives.take → FamilyLosses.consume)
+		var taken := BattleCaptives.take(repo, state, PrisonerSystem.Capture.new(token + ":capture", battle.id,
 			{winner_code: 1}, changes, reason, {loser: winner_code}))
 		if not taken.is_ok():
 			return "unhorsed"  # the custody refused him: he rode off unhurt

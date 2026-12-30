@@ -2,7 +2,7 @@ class_name BattleMerge
 extends RefCounted
 ## Compatible live battles join when blocks of two foes touch across them, or
 ## one shoots at the other. The lower id survives (the other stays an alias
-## in `GameState.battle_aliases`), unless only the other holds a town: an
+## in `BattleData.battle_aliases`), unless only the other holds a town: an
 ## assault stays linked to its town. Units are unioned by allegiance; every
 ## per-unit and accumulated record is carried over without re-running
 ## anything. The absorbed battle's side-level state is kept verbatim in
@@ -15,7 +15,7 @@ static func day(repo: DataRepository, state: GameState) -> Array[BattleNews]:
 	var again := true
 	while again:
 		again = false
-		var ids: Array = state.battles.map(func(b: Battle) -> int: return b.id)
+		var ids := Battle.ids(state)
 		ids.sort()
 		for i: int in ids.size():
 			for j: int in range(i + 1, ids.size()):
@@ -218,11 +218,8 @@ static func absorb(repo: DataRepository, state: GameState, survivor: Battle, gon
 		survivor.ground.deployed_day = maxi(int(survivor.ground.deployed_day), int(gone.ground.deployed_day))
 	_remap_warrants(state, gid, side_map)
 	# aliases: the absorbed id, and everything that already pointed at it, resolve to the survivor
-	for key: String in state.battle_aliases.keys():
-		if int(state.battle_aliases[key]) == gid:
-			state.battle_aliases[key] = sid
-	state.battle_aliases[str(gid)] = sid
-	Battle.take_off(state, [gid])
+	state.battle.merge_into(gid, sid)
+	state.battle.take_off([gid])
 	for offer in state.battle.battle_events:   # offers made for the absorbed battle belong to the survivor now
 		if offer.battle_id == gid:
 			state.battle.event_to_write(offer.token).battle_id = sid
@@ -275,7 +272,7 @@ static func fold_standoff(survivor: Battle, gone: Battle, moved: Dictionary) -> 
 ## names the survivor side its units stand on; id, cost and courier are untouched. The
 ## first remap's `from_side` is kept, so a retry with the original request still matches.
 static func _remap_warrants(state: GameState, gid: int, side_map: Dictionary) -> void:
-	for order in state.battle_orders:
+	for order in state.battle.battle_orders:
 		if order.status != BattleOrder.PENDING or Battle.canonical(state, order.request.battle_id) != gid:
 			continue
 		var from := order.request.side

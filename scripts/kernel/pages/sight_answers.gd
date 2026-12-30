@@ -85,7 +85,7 @@ func strengths() -> Dictionary[String, KnownStrength.Reading]:
 		var out: Dictionary[String, KnownStrength.Reading] = {}
 		var state := _state()
 		if state != null:
-			for battle: Battle in state.battles:
+			for battle: Battle in Battle.all(state):
 				for code: String in battle.att.units + battle.def.units:
 					out[code] = KnownStrength.of(_repo, state, battle, code)
 		return out)

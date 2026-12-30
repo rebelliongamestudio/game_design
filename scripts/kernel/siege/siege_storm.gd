@@ -288,7 +288,7 @@ static func __beside(repo: DataRepository, state: GameState, code: String, foe: 
 	var grid := MarchPath.of_pack(repo)
 	var bearing := Vector2(from - at).normalized() if from != at else Vector2.RIGHT
 	var others: Array[Vector2i] = []
-	for battle: Battle in state.battles:
+	for battle: Battle in Battle.all(state):
 		for other: String in battle.att.units + battle.def.units:
 			if other != code and other != foe:
 				others.append(Units.at_m(repo, state, other))

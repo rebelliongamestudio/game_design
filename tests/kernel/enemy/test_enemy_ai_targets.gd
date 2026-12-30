@@ -427,13 +427,13 @@ func test_a_host_held_in_a_battle_chooses_when_it_is_free() -> void:
 	var record: EnemyHost = s.force.hosts[host]
 	var target := String(record.target_id)
 	var anchor := EnemyTargets._anchor_of(repo, s, host)
-	s.battles.append(Battle.from_dict({"id": 900, "att": {"units": [anchor]}, "def": {"units": []}}))
-	assert_false(Units.may_withdraw(s, anchor), "its battle holds it")
+	s.battle.add_battle(Battle.from_dict({"id": 900, "att": {"units": [anchor]}, "def": {"units": []}}))
+	assert_false(Battle.may_withdraw(s, anchor), "its battle holds it")
 	_at_day(s, d0 + int(repo.bal("ai_think_days")))
 	assert_eq(Play.hosts_tell(s, EnemyAi._think.bind(repo, s, host)), [])
 	assert_eq(String(record.mode), "ADVANCE", "it does not go home for being held")
 	assert_eq(String(record.target_id), target, "it keeps its target")
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	_at_day(s, s.absolute_day() + 1)
 	EnemyAi._think(repo, s, host)
 	assert_eq(int(record.think_day), s.absolute_day(), "free, it chooses that day")
@@ -572,7 +572,7 @@ func test_one_broken_column_does_not_send_a_host_home() -> void:
 	Regiment.edit_of(s, columns[0]).tie.disengaging = 1
 	assert_eq(EnemyAi._should_retreat(repo, s, host), "", "the others stand")
 	var battle := Battle.from_dict({"id": 1, "att": {"units": columns.slice(0, 2)}, "def": {"units": []}, "town": ""})
-	s.battles.append(battle)
+	s.battle.add_battle(battle)
 	assert_eq(EnemyAi._should_retreat(repo, s, host), "", "and the battle goes on")
 	battle.flight.routed_side = "def"
 	assert_eq(EnemyAi._should_retreat(repo, s, host), "", "or is won")
@@ -737,7 +737,7 @@ func test_siege_begins_with_the_first_deployed_column_and_no_lone_battle() -> vo
 		var fought := BattleDay.settle_day(repo, s)
 		assert_false(fought.any(func(e: BattleNews) -> bool: return e.kind == BattleNews.START),
 			"day %d: no lone column fights the town" % n)
-		assert_eq(s.battles, [], "day %d: no battle stands" % n)
+		assert_eq(s.battle.battles, [], "day %d: no battle stands" % n)
 	assert_gt(siege_day, 0, "the first column deployed and established the siege")
 	for c: String in cols:
 		var e: Regiment = s.foes[c]
@@ -835,7 +835,7 @@ func test_reserve_joins_its_main_hosts_siege() -> void:
 	var fought := BattleDay.settle_day(repo, s)
 	assert_false(fought.any(func(e: BattleNews) -> bool: return e.kind == BattleNews.START),
 		"no assault day: nobody fights")
-	assert_eq(s.battles, [])
+	assert_eq(s.battle.battles, [])
 	EnemyAi._think_day(repo, s)
 	assert_eq(String(s.force.hosts[reserve].mode), "SIEGE", "and stays at it")
 
@@ -914,7 +914,7 @@ func test_a_halted_column_of_an_advancing_host_marches_on() -> void:
 	assert_eq(Vector2i(int(s.foes[c0].dest_x_m), int(s.foes[c0].dest_y_m)), to)
 	# but never one still in a battle: an order would take it out of the fight
 	Regiment.edit_of(s, c0).order = ArmySystem.ORDER_GARRISON
-	s.battles.append(Battle.from_dict({"id": 99, "att": {"units": [c0]}, "def": {"units": [_mine()[0]]}, "start_day": 1, "rounds": 1,
+	s.battle.add_battle(Battle.from_dict({"id": 99, "att": {"units": [c0]}, "def": {"units": [_mine()[0]]}, "start_day": 1, "rounds": 1,
 		"place_x_m": 0, "place_y_m": 0, "town": ""}))
 	EnemyAi.step_day(repo, s)
 	assert_eq(String(s.foes[c0].order), ArmySystem.ORDER_GARRISON, "it stays in the fight")

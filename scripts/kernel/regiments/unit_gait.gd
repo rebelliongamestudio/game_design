@@ -57,7 +57,7 @@ static func refresh(repo: DataRepository, state: GameState, code: String, entry:
 	elif BattleTaskSystem.pursuing(repo, state, code):
 		run = {"mode": "run", "reason": "pursuit", "until": "task_end"}
 	else:
-		for battle: Battle in state.battles:
+		for battle: Battle in Battle.all(state):
 			if joins(repo, state, code, entry, battle):
 				run = {"mode": "run", "reason": "join_battle", "until": "battle_over",
 					"battle_id": battle.id}
@@ -102,7 +102,7 @@ static func holds(repo: DataRepository, state: GameState, code: String, entry: R
 		return entry.tie.disengaging == 1
 	if gait.until == "task_end":
 		return BattleTaskSystem.pursuing(repo, state, code)
-	for battle: Battle in state.battles:
+	for battle: Battle in Battle.all(state):
 		if battle.id == (gait.battle_id if gait.holds("battle_id") else -1):
 			return joins(repo, state, code, entry, battle)
 	return false

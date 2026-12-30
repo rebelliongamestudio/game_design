@@ -85,7 +85,7 @@ func test_passing_it_over_changes_nothing() -> void:
 	var f := _field()
 	_to_rite(f)
 	var before := Scenario.roundtrip(f.state)
-	(before.battles[0] as Battle).talk.rites.pending = null
+	(before.battle.battles[0] as Battle).talk.rites.pending = null
 	var reply := _do(f, "pass")
 	assert_eq([reply.status, reply.rite, reply.events], ["accepted", null, [] as Array[BattleNews]])
 	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(before), "as though it had never been asked")
@@ -183,7 +183,7 @@ func test_the_banner_lifts_the_men_to_the_end_of_the_battle() -> void:
 	var king: BattleRite.KingsRite = f.battle.talk.rites.king
 	assert_eq([king.kind, king.man, StateRecord.save_list(king.effects)], ["banner", "", StateRecord.save_list(line.effects)])
 	assert_ne(king.effects[0], line.effects[0], "each has its own")
-	assert_true(BattleKingsRite.banner_flies(Scenario.roundtrip(f.state).battles[0]), "a save keeps it")
+	assert_true(BattleKingsRite.banner_flies(Scenario.roundtrip(f.state).battle.battles[0]), "a save keeps it")
 	f.state.day += 20
 	assert_eq(BattleKingsRite.morale_decay_permille(f.repo, f.state, f.battle, f.battle.def.units[0]),
 		int(f.repo.bal("rite_banner_decay_permille")), "to the end of the battle")
@@ -290,9 +290,9 @@ func test_a_struck_host_fights_the_first_round() -> void:
 				engine.resolve_decision(s, String(out.decision["token"]), answer)
 				out = engine.resolve_day(s)
 			told.append_array(out.journal.battles)
-			if leaving.is_empty() and not s.battles.is_empty():
-				var draws_off: bool = s.battles[0].side(Battle.side_of(s.battles[0], foe)).order.kind == "retreat"
-				if draws_off or s.battles[0].rounds > 0:
+			if leaving.is_empty() and not s.battle.battles.is_empty():
+				var draws_off: bool = s.battle.battles[0].side(Battle.side_of(s.battle.battles[0], foe)).order.kind == "retreat"
+				if draws_off or s.battle.battles[0].rounds > 0:
 					leaving = [draws_off]
 		assert_true(asked, "the day stopped on the rite")
 		assert_eq(leaving, [choice == "pass"], choice)

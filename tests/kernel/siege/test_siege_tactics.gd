@@ -129,9 +129,9 @@ func test_the_pool_leaves_out_the_wounded_and_a_battle_elsewhere() -> void:
 	var code: String = f["units"][0]
 	_trim(s, code, 250)
 	assert_eq(SiegeTactics.pool(repo, s, f["id"]), 250, "the wounded are not in it")
-	s.battles.append(Battle.from_dict({"id": 9999, "att": {"units": [code]}, "def": {"units": []}, "town": ""}))
+	s.battle.add_battle(Battle.from_dict({"id": 9999, "att": {"units": [code]}, "def": {"units": []}, "town": ""}))
 	assert_eq(SiegeTactics.pool(repo, s, f["id"]), 0, "in a field battle: none")
-	s.battles[s.battles.size() - 1].town = f["town"]
+	s.battle.battles[s.battle.battles.size() - 1].town = f["town"]
 	assert_eq(SiegeTactics.pool(repo, s, f["id"]), 250, "storming this town: still in it")
 
 

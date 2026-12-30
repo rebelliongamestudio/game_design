@@ -8,7 +8,8 @@ func _fixture() -> Dictionary:
 	var codes := state.regiments.keys()
 	codes.sort()
 	var enemy := String(state.foes.keys()[0])
-	state.battles.assign([Battle.from_dict({"id": 944, "att": {"units": [codes[0], codes[1]]}, "def": {"units": [enemy]}, "rounds": 0})])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(Battle.from_dict({"id": 944, "att": {"units": [codes[0], codes[1]]}, "def": {"units": [enemy]}, "rounds": 0}))
 	state.metrics.treasury = 100
 	return {"repo": repo, "state": state, "a": String(codes[0]), "b": String(codes[1]), "enemy": enemy}
 
@@ -86,7 +87,7 @@ func test_receipt_rechecks_the_law_and_that_the_unit_is_there() -> void:
 		var f := _fixture()
 		WarrantGiven.give(f.repo, f.state, _request(f, problem))
 		if problem == "law":
-			f.state.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.state.battles[0]).to_dict()})
+			f.state.battle.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.state.battle.battles[0]).to_dict()})
 		else:
 			f.state.regiments.erase(f.a)
 		assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, problem).status, "invalid")
@@ -96,10 +97,9 @@ func test_reserved_gold_and_foreign_realm_cannot_fund_or_receive_task() -> void:
 	var f := _fixture()
 	var actions := ActionSystem.new(f.repo)
 	f.state.metrics.treasury = 1
-	f.state.battle_orders.append(BattleOrder.new(BattleOrder.Request.new("promise")))
-	BattleOrder.find(f.state, "promise").reserved_gold = 1
+	Purses.set_aside(f.state, "a promise", 1)
 	assert_ne(actions.validate(_request(f, "reserved"), f.state), Msg.ok())
-	f.state.battle_orders.clear()
+	Purses.let_go(f.state, "a promise")
 	f.state.metrics.treasury = 100
 	Unit.edit_of(f.state, f.a).kingdom_code = f.repo.resolve_realm("raider_realm")
 	assert_ne(actions.validate(_request(f, "foreign"), f.state), Msg.ok())
@@ -186,14 +186,14 @@ func test_a_cancellations_receipt_rechecks_control() -> void:
 		match problem:
 			"foreign": Unit.edit_of(f.state, f.a).kingdom_code = f.repo.resolve_realm("raider_realm")
 			"missing": f.state.regiments.erase(f.a)
-			"battle": f.state.battles.clear()
+			"battle": Battle.take_off(f.state, Battle.ids(f.state))
 		assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, problem).status, "invalid")
 
 func test_cancel_can_arrive_under_ceasefire_without_executing_old_attack() -> void:
 	var f := _fixture()
 	var actions := ActionSystem.new(f.repo)
 	assert_true(actions.execute(_request(f, "attack"), f.state).ok)
-	f.state.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.state.battles[0]).to_dict()})
+	f.state.battle.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.state.battle.battles[0]).to_dict()})
 	assert_eq(actions.validate(_cancel(f, "stop"), f.state), Msg.ok())
 	if not Msg.is_ok(actions.validate(_cancel(f, "stop"), f.state)): return
 	assert_true(actions.execute(_cancel(f, "stop"), f.state).ok)
@@ -204,8 +204,7 @@ func test_cancel_respects_reserved_gold_and_rejects_assignment_alias() -> void:
 	var f := _fixture()
 	var actions := ActionSystem.new(f.repo)
 	f.state.metrics.treasury = 1
-	f.state.battle_orders.append(BattleOrder.new(BattleOrder.Request.new("reserved")))
-	BattleOrder.find(f.state, "reserved").reserved_gold = 1
+	Purses.set_aside(f.state, "a promise", 1)
 	var before: Dictionary = f.state.to_dict()
 	assert_false(actions.execute(_cancel(f, "reserved"), f.state).ok)
 	assert_eq(f.state.to_dict(), before)
@@ -219,7 +218,7 @@ func _with_formation(f: Dictionary, id: String, formation: String) -> ActionRequ
 
 func test_a_task_with_any_formation_is_refused_without_mutation() -> void:
 	var f := _fixture()
-	f.state.battles[0].spot = Battle.Spot.new()
+	f.state.battle.battles[0].spot = Battle.Spot.new()
 	var actions := ActionSystem.new(f.repo)
 	var before: Dictionary = f.state.to_dict()
 	for formation: String in f.repo.battle_formations:

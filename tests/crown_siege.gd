@@ -21,7 +21,7 @@ func _init(works := "town", data: DataRepository = null) -> void:
 	state = SuiteData.campaign(repo, 7)
 	SuiteData.clear_hosts(state)
 	state.foes.clear()
-	state.battles.clear()
+	Battle.take_off(state, Battle.ids(state))
 	engine = TickEngine.new(repo)
 	var kings := Play.land_regiments(repo, 200).filter(func(c: String) -> bool: return HouseMen.is_kings(repo, state, c))
 	near = kings[0]

@@ -254,7 +254,7 @@ static func call_off(state: GameState, id: int, repo: DataRepository = null, vic
 		return
 	var events: Array[BattleNews] = []
 	BattleSystem.close(repo, state, battle, "town_fallen" if victorious_side != "" else "called_off", events, [], victorious_side)
-	Battle.take_off(state, [id])
+	state.battle.take_off([id])
 
 
 ## A host turns for home (`mode`, RETREAT or WITHDRAW) and its columns set out there at once.
