@@ -14,6 +14,9 @@ How a clip is put together:
 - **A blow and a landing are not eased** (`HARD`): the way into them keeps its speed and stops there.
 - **The hands keep their gear**: fingers and sockets are the guard's from the first frame to the last.
 
+Any source on the infantry's contract takes it (the heavy infantry, the axemen, the militia): the places are the
+infantryman's metres, made longer or shorter by the legs of the man (`_size()`).
+
 The figure faces -Y; his left is +X. Metres, degrees. `c_spine_03.x` is never keyed.
 """
 import math
@@ -39,8 +42,23 @@ KEYED = [ROOT] + [b for b, _p in CHAIN] + [n + s for s in SIDES for n in ("c_foo
 UP, FRONT = Vector((0, 0, 1)), Vector((0, -1, 0))
 
 
+LEG = 0.810                                             # the infantryman's thigh and shin, metres
+
+
 def _rig():
     return bpy.data.objects["rig"]
+
+
+def _body():
+    """The skinned body of the source that is open."""
+    return next(o for o in bpy.data.objects if o.name.endswith("_body") and any(m.type == "ARMATURE" for m in o.modifiers))
+
+
+def _size():
+    """How long this man's legs are against the infantryman's: the places of a pose are the infantryman's metres."""
+    B, W = _rig().data.bones, _rig().matrix_world
+    h, k, a = (W @ B[n + ".l"].head_local for n in ("c_thigh_fk", "c_leg_fk", "c_foot_fk"))
+    return ((k - h).length + (a - k).length) / LEG
 
 
 def _q(rig, name):
@@ -55,11 +73,12 @@ def read(rig=None):
     """The pose shown."""
     rig = rig or _rig()
     W, pb = rig.matrix_world, rig.pose.bones
-    out = {"at": W @ pb[ROOT].head, ROOT: _q(rig, ROOT)}
+    size = _size()
+    out = {"at": W @ pb[ROOT].head / size, ROOT: _q(rig, ROOT)}
     for b, p in CHAIN:
         out[b] = _q(rig, p).inverted() @ _q(rig, b)
     for s in SIDES:
-        out["ankle" + s] = W @ pb["c_foot_fk" + s].head
+        out["ankle" + s] = W @ pb["c_foot_fk" + s].head / size
         out["c_foot_fk" + s] = _q(rig, "c_foot_fk" + s)
         out["c_toes_fk" + s] = out["c_foot_fk" + s].inverted() @ _q(rig, "c_toes_fk" + s)
     return out
@@ -83,10 +102,10 @@ def _turned(rig, name, q):
 
 def write(rig, P, f=None):
     """Put the rig in the pose P, the legs on their ankles; keyed on frame f if given. Returns the ankles' miss, m."""
-    W, pb = rig.matrix_world, rig.pose.bones
+    W, pb, size = rig.matrix_world, rig.pose.bones, _size()
     _turned(rig, ROOT, P[ROOT])
     m = pb[ROOT].matrix.copy()
-    m.translation = W.inverted() @ P["at"]
+    m.translation = W.inverted() @ (P["at"] * size)
     pb[ROOT].matrix = m
     bpy.context.view_layer.update()
     world = {ROOT: P[ROOT]}
@@ -96,7 +115,7 @@ def write(rig, P, f=None):
     worst, now = 0.0, legs(rig)
     for s in SIDES:
         # set_leg() keys as it goes; the keys below are the ones that stay
-        worst = max(worst, set_leg(rig, s, now, P["ankle" + s], P["c_foot_fk" + s].to_matrix(), f or 1))
+        worst = max(worst, set_leg(rig, s, now, P["ankle" + s] * size, P["c_foot_fk" + s].to_matrix(), f or 1))
         _turned(rig, "c_toes_fk" + s, P["c_foot_fk" + s] @ P["c_toes_fk" + s])
     if f is not None:
         for name in KEYED:
@@ -108,6 +127,7 @@ def write(rig, P, f=None):
     return worst
 
 
+_hands = []                                             # a clip whose hands shift on the gear: (pose bone, property, index) -> value, a frame
 _near = {}                                              # the angles each control was last keyed with
 
 
@@ -123,6 +143,30 @@ def _scratch():
     act = bpy.data.actions.get("_POSE") or AXE["held"]("_POSE", "STANDBY", [1])
     show(_rig(), act)
     bpy.context.scene.frame_set(1)
+
+
+def hands(clip, end, n):
+    """How the hands shift on the gear through a clip of `n` frames that starts or ends in the guard `end`: a list for
+    _hands, or nothing. An arm whose guards have grips of their own says it (the spearman's)."""
+    return []
+
+
+def _shift(k):
+    """The hands on the gear as they are on the clip's frame `k` (from 0), in the pose shown."""
+    if _hands:
+        for (bone, prop, i), v in _hands[k].items():
+            getattr(_rig().pose.bones[bone], prop)[i] = v
+
+
+def _key_hands(act):
+    """What _hands says, keyed into the clip."""
+    if _hands:
+        at = {(fc.data_path, fc.array_index): fc for fc in SPEAR["curves"](act)}
+        for bone, prop, i in _hands[0]:
+            fc = at['pose.bones["%s"].%s' % (bone, prop), i]
+            for kp, now in zip(fc.keyframe_points, _hands):
+                kp.co.y = now[bone, prop, i]
+            fc.update()
 
 
 def pose(at, pelvis, chest, head, legs, arms, shrug=None):
@@ -154,9 +198,9 @@ def pose(at, pelvis, chest, head, legs, arms, shrug=None):
         P["c_toes_fk" + s] = R["c_foot_fk" + s].inverted() @ Quaternion((1, 0, 0), math.radians(-curl)) @ R["c_toes_fk" + s]
         # the leg from its hinge: the rest pose's own bend carried onto the plane the knee's side gives
         B = rig.data.bones
-        h, k, a = (rig.matrix_world @ B[n + s].head_local for n in ("c_thigh_fk", "c_leg_fk", "c_foot_fk"))
+        h, k, a, o = (rig.matrix_world @ B[n].head_local / _size() for n in ("c_thigh_fk" + s, "c_leg_fk" + s, "c_foot_fk" + s, ROOT))
         l1, l2 = (k - h).length, (a - k).length
-        H = Vector(at) + O[ROOT] @ (h - rig.matrix_world @ B[ROOT].head_local)
+        H = Vector(at) + O[ROOT] @ (h - o)
         line = P["ankle" + s] - H
         d = min(line.length, l1 + l2 - 0.002)
         u = line.normalized()
@@ -260,18 +304,23 @@ def _through(keys, hard):
     return out
 
 
+GEAR = {".l": "Shield", ".r": "Weapon"}                 # what each hand holds; "" for an empty one
 PARTS = ("trunk", "foot.l", "foot.r", "arm.l", "arm.r")
+CLOTH = 9                                              # a cloth on bones of its own: baked after, on the clip as it is then
 
 
 def _parts():
     """Which of PARTS each vertex of the body goes with: the one of its heaviest bone."""
-    body = bpy.data.objects["Infantry_body"]
-    names = {g.index: g.name for g in body.vertex_groups}
+    body = _body()
+    bones = _rig().data.bones                           # a body may carry groups that are no bones (the militia's parts)
+    names = {g.index: g.name for g in body.vertex_groups if g.name in bones}
     out = np.zeros(len(body.data.vertices), np.int8)
     for v in body.data.vertices:
-        n = names[max(v.groups, key=lambda g: g.weight).group]
+        n = names[max((g for g in v.groups if g.group in names), key=lambda g: g.weight).group]
         side = n[-2:]
-        if n.startswith(("foot", "toes")):
+        if n.startswith("skirt"):
+            out[v.index] = CLOTH
+        elif n.startswith(("foot", "toes")):
             out[v.index] = PARTS.index("foot" + side)
         elif side in SIDES and n.startswith(("forearm", "hand", "thumb", "index", "middle", "ring", "pinky", "c_thumb", "c_index", "c_middle", "c_ring", "c_pinky")):
             out[v.index] = PARTS.index("arm" + side)
@@ -288,14 +337,73 @@ def _points(ob):
     return co.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
 
 
+_SKIN = {}                                              # the open source's body as arrays, and its gear's
+
+
+def _skin():
+    """The body's vertices, their bones and weights, and each piece of gear's vertices."""
+    body, rig = _body(), _rig()
+    key = (bpy.data.filepath, body.name, len(body.data.vertices))
+    if _SKIN.get("key") != key:
+        bones = [b.name for b in rig.data.bones if b.use_deform and b.name in body.vertex_groups]
+        at = {body.vertex_groups[n].index: i for i, n in enumerate(bones)}
+        co = np.array([(*v.co, 1.0) for v in body.data.vertices]) @ np.array(rig.matrix_world.inverted() @ body.matrix_world).T
+        w = np.zeros((len(co), len(bones)))
+        for v in body.data.vertices:
+            for g in v.groups:
+                if g.group in at:
+                    w[v.index, at[g.group]] = g.weight
+        w /= np.maximum(w.sum(1, keepdims=True), 1e-9)
+        inv = [np.array(rig.data.bones[n].matrix_local.inverted()) for n in bones]
+        gear = {n: np.array([(*v.co, 1.0) for v in bpy.data.objects[n].data.vertices]) for n in GEAR.values() if n in bpy.data.objects}
+        _SKIN.update(key=key, bones=bones, co=co, w=w, inv=inv, gear=gear)
+    return _SKIN
+
+
+def _drawn():
+    """The body's points as the game blends them, and each piece of gear's, in the pose shown."""
+    K, rig = _skin(), _rig()
+    pts = np.zeros((len(K["co"]), 3))
+    for i, n in enumerate(K["bones"]):
+        M = np.array(rig.matrix_world @ rig.pose.bones[n].matrix) @ K["inv"][i]
+        pts += K["w"][:, i:i + 1] * (K["co"] @ M[:3].T)
+    return pts, {n: co @ np.array(bpy.data.objects[n].matrix_world)[:3].T for n, co in K["gear"].items()}
+
+
+def through(side):
+    """How many faces of the body the gear of `side` stands in, in the pose shown; the holding hand's are not counted,
+    nor a cloth's that is draped afterwards."""
+    K, body, name = _skin(), _body(), GEAR[side]
+    if name not in K["gear"]:
+        return 0
+    if "faces" not in K:
+        kind = _parts()
+        K["faces"] = [tuple(p.vertices) for p in body.data.polygons]
+        K["corners"] = np.array([(f + f)[:4] for f in K["faces"]])
+        K["cloth"] = {i for i, f in enumerate(K["faces"]) if any(kind[v] == CLOTH for v in f)}
+        K["held"] = {s: set(SPEAR["_held_polys"](body, s)) | K["cloth"] for s in SIDES}
+        K["gear_faces"] = {n: [tuple(p.vertices) for p in bpy.data.objects[n].data.polygons] for n in K["gear"]}
+    pts, gear = _drawn()
+    lo, hi = gear[name].min(0), gear[name].max(0)           # only the faces about the gear can touch it
+    c = pts[K["corners"]]
+    near = [int(i) for i in np.flatnonzero(((c.max(1) >= lo) & (c.min(1) <= hi)).all(1)) if int(i) not in K["held"][side]]
+    if not near:
+        return 0
+    at = {int(v): i for i, v in enumerate(np.unique([v for i in near for v in K["faces"][i]]))}
+    tree = SPEAR["BVHTree"].FromPolygons([tuple(pts[v]) for v in at], [tuple(at[v] for v in K["faces"][i]) for i in near])
+    own = SPEAR["BVHTree"].FromPolygons([tuple(v) for v in gear[name]], K["gear_faces"][name])
+    return len({b for _a, b in own.overlap(tree)})
+
+
 def lowest(kind=None):
-    """Of the pose shown, each part's lowest point over the ground (an arm with the gear in its hand)."""
+    """Of the pose shown, each part's lowest point over the ground (an arm with the gear in its hand), the skin blended
+    linearly as the game blends it."""
     kind = _parts() if kind is None else kind
-    pts, out = _points(bpy.data.objects["Infantry_body"]), {}
+    (pts, gear), out = _drawn(), {}
     for i, part in enumerate(PARTS):
         own = pts[kind == i]
         if part.startswith("arm"):
-            own = np.vstack([own, _points(bpy.data.objects["Shield" if part.endswith(".l") else "Weapon"])])
+            own = np.vstack([own] + [gear[n] for n in (GEAR[part[-2:]],) if n in gear])
         out[part] = Vector(own[own[:, 2].argmin()])
     return out
 
@@ -304,9 +412,9 @@ def _raised(P, part, by, low=None):
     """The pose P with `part` raised `by` metres: the pelvis, an ankle, or an arm swung up at the shoulder."""
     out = dict(P)
     if part == "trunk":
-        out["at"] = P["at"] + Vector((0, 0, by))
+        out["at"] = P["at"] + Vector((0, 0, by / _size()))
     elif part.startswith("foot"):
-        out["ankle" + part[-2:]] = P["ankle" + part[-2:]] + Vector((0, 0, by))
+        out["ankle" + part[-2:]] = P["ankle" + part[-2:]] + Vector((0, 0, by / _size()))
     else:
         rig, side = _rig(), part[-2:]
         S = rig.matrix_world @ rig.pose.bones["c_arm_fk" + side].head
@@ -333,6 +441,93 @@ def grounded(P, rest=(), deep=0.004, rounds=5):
     return P
 
 
+# the ways an arm is tried swung at the shoulder to take its gear off the body: the least first
+ASIDE = [(ax, d) for d in (4, 8, 12, 17, 23, 30) for ax in ("out", "up", "front", "back", "down")]
+
+
+def _aside(P, side, way, degrees):
+    """The pose P with the arm of `side` swung `degrees` at the shoulder toward `way`, as the chest has it."""
+    if not degrees:
+        return P
+    out, sign = dict(P), 1 if side == ".l" else -1
+    chest = P[ROOT] @ P["c_spine_01.x"] @ P["c_spine_02.x"] @ _rest(_rig(), "c_spine_02.x").inverted()
+    to = {"out": Vector((sign, 0, 0)), "up": Vector((0, 0, 1)), "front": Vector((0, -1, 0)), "back": Vector((0, 1, 0)), "down": Vector((0, 0, -1))}[way]
+    rig = _rig()
+    S, H = (rig.matrix_world @ rig.pose.bones[b].head for b in (ARM[side][0], ARM[side][2]))
+    axis = (H - S).cross(chest @ to)
+    if axis.length < 1e-4:
+        return P
+    q, was = Quaternion(axis.normalized(), math.radians(degrees)), P[ROOT] @ P["c_spine_01.x"] @ P["c_spine_02.x"]
+    out["c_arm_fk" + side] = was.inverted() @ q @ was @ P["c_arm_fk" + side]
+    return out
+
+
+def cleared(P, sides=SIDES, enough=3):
+    """The pose P with each arm swung aside, as little as will do, until its gear stands in no more than `enough` faces."""
+    rig = _rig()
+    _scratch()
+    for side in sides:
+        write(rig, P)
+        best = (through(side), P)
+        if best[0] > enough:
+            for way, d in ASIDE:
+                write(rig, P)
+                Q = _aside(P, side, way, d)
+                write(rig, Q)
+                n = through(side)
+                if n < best[0]:
+                    best = (n, Q)
+                if n <= enough:
+                    break
+        P = best[1]
+    return P
+
+
+def _part(poses, enough=3, lead=5):
+    """Every run of frames in which gear stands in the body: the arm swung aside by the one least turn that clears the
+    whole run, eased in and out over `lead` frames before and after it. The first and last frames are not touched."""
+    rig = _rig()
+    _scratch()
+    for side in SIDES:
+        hit = []
+        for i, P in enumerate(poses):
+            _shift(i)
+            write(rig, P)
+            hit.append(through(side))
+        runs, i = [], 0
+        while i < len(hit):
+            if hit[i] > enough:
+                j = i
+                while j + 1 < len(hit) and max(hit[j + 1:j + 3]) > enough:
+                    j += 1
+                runs.append((i, j))
+                i = j
+            i += 1
+        for a, b in runs:
+            best = (sum(hit[a:b + 1]), None)
+            for way, d in ASIDE:
+                n = 0
+                for k in range(a, b + 1):
+                    _shift(k)
+                    write(rig, poses[k])
+                    write(rig, _aside(poses[k], side, way, d))
+                    n += through(side)
+                    if n >= best[0]:
+                        break
+                if n < best[0]:
+                    best = (n, (way, d))
+                if n <= enough:
+                    break
+            if best[1]:
+                way, d = best[1]
+                for k in range(max(1, a - lead), min(len(poses) - 1, b + lead + 1)):
+                    out = max(a - k, k - b, 0)
+                    u = 1 - out / (lead + 1)
+                    u = u * u * (3 - 2 * u) * min(1.0, k / 2, (len(poses) - 1 - k) / 2)
+                    write(rig, poses[k])
+                    poses[k] = _aside(poses[k], side, way, d * u)
+
+
 def _spread(need, wide=4):
     """`need` of every frame, widened over its neighbours and rounded, never less than itself and nothing at either end."""
     n = len(need)
@@ -350,7 +545,8 @@ def _clear(poses, deep=0.004, rounds=4):
     for _ in range(rounds):
         found = []
         _scratch()
-        for P in poses:
+        for i, P in enumerate(poses):
+            _shift(i)
             write(rig, P)
             found.append(lowest(kind))
         worst = 0.0
@@ -361,6 +557,7 @@ def _clear(poses, deep=0.004, rounds=4):
                 by = _spread(need)
                 for i, P in enumerate(poses):
                     if by[i] > 0:
+                        _shift(i)
                         write(rig, P)
                         poses[i] = _raised(P, part, by[i], found[i][part])
         if worst < 0.002:
@@ -380,7 +577,10 @@ def bake(name, keys, base="STANDBY", hard=None, pins=(), clear=False):
     _pinned(poses, pins)
     if clear:
         _clear(poses)
+        _part(poses)
+        _clear(poses, rounds=2)
         act = bpy.data.actions[name]
+        _key_hands(act)
         show(rig, act)
         _near.clear()
     for f, P in enumerate(poses, 1):
@@ -389,25 +589,26 @@ def bake(name, keys, base="STANDBY", hard=None, pins=(), clear=False):
     return round(worst * 1000, 2)
 
 
-def hold(P, side, gear, centre=None, face=None, along=None, twist=(-60, 60), bend=20.0, tries=30000, near=None, seed=3, low=None):
-    """The arm of `side` in the pose P (keeping its trunk) that holds its gear so: its middle at `centre`, its face
+def hold(P, side, gear, centre=None, face=None, along=None, twist=(-60, 60), bend=20.0, tries=30000, near=None, seed=3, low=None, up=None):
+    """The arm of `side` in the pose P (keeping its trunk) that holds its gear so: its origin at `centre`, its face
     (the shield's front) along `face`, its length (the sword's point) along `along`; any may be left out. The hand
     turns no further from neutral than `twist` and bends off the forearm no more than `bend`; `near`: (upper arm, forearm)
-    ways the arm should keep to; `low`: the gear's middle stays this high at least. Returns (upper, fore, twist, bend)
+    ways the arm should keep to; `up`: the way the top of a board goes; `low`: the gear's middle stays this high at least. Returns (upper, fore, twist, bend)
     for pose() and how far off it is (metres, degrees)."""
     import random
     rnd = random.Random(seed)
     rig = _rig()
     _scratch()
     write(rig, P)
-    ob, pb = bpy.data.objects[gear], rig.pose.bones
+    pb = rig.pose.bones
     W = rig.matrix_world
     hand = W @ pb["c_hand_fk" + side].matrix
-    seat = hand.inverted() @ ob.matrix_world
+    seat = hand.inverted() @ bpy.data.objects[gear].matrix_world if gear else Matrix()      # an empty hand is its own gear
     S, E, H = (W @ pb[b].head for b in ARM[side])
     l1, l2 = (E - S).length, (H - E).length
     sign = 1 if side == ".l" else -1
     chest = _q(rig, "c_spine_02.x") @ _rest(rig, "c_spine_02.x").inverted()
+    middle = Vector(centre) * _size() if centre is not None else None
 
     def unit(v, wide):
         return (v + Vector([rnd.gauss(0, wide) for _ in range(3)])).normalized()
@@ -426,11 +627,13 @@ def hold(P, side, gear, centre=None, face=None, along=None, twist=(-60, 60), ben
         G = M @ seat
         off = [0.0, 0.0, 0.0]
         if centre is not None:
-            off[0] = (G.translation - Vector(centre)).length
+            off[0] = (G.translation - middle).length
         if face is not None:
             off[1] = math.degrees((G.to_3x3() @ FACE).angle(Vector(face)))
         if along is not None:
             off[2] = math.degrees((G.to_3x3() @ POINT).angle(Vector(along)))
+        if up is not None:
+            off[2] = max(off[2], math.degrees((G.to_3x3() @ TOP).angle(Vector(up))))
         c = (off[0] * 100) ** 2 / 9 + off[1] ** 2 / 36 + off[2] ** 2 / 36 + (t / 45) ** 2 + (b[0] / 12) ** 2 + (b[1] / 12) ** 2
         own = chest.inverted() @ a                      # an elbow goes back 50 degrees and across the chest not far
         c += 40 * max(0.0, own.y - 0.75) + 40 * max(0.0, -sign * own.x - 0.25) + 30 * max(0.0, own.z - 0.5)
@@ -455,7 +658,8 @@ def hold(P, side, gear, centre=None, face=None, along=None, twist=(-60, 60), ben
     return best[1], [round(v, 3) for v in best[2]]
 
 
-FACE, POINT = Vector((0, 0, 1)), Vector((0, 1, 0))      # the shield's front and the sword's point in their own frames
+# the shield's front, the sword's point and the top of a board that has one, in their own frames
+FACE, POINT, TOP = Vector((0, 0, 1)), Vector((0, 1, 0)), Vector((0, 0, 1))
 
 
 def arm(P, side, how):
@@ -475,7 +679,7 @@ def _ball(rig, side):
     """Where the joint the toes turn on is, from the ankle, in the foot's own frame."""
     B = rig.data.bones
     a, t = (rig.matrix_world @ B[n + side].head_local for n in ("c_foot_fk", "c_toes_fk"))
-    return _rest(rig, "c_foot_fk" + side).inverted() @ (t - a)
+    return _rest(rig, "c_foot_fk" + side).inverted() @ (t - a) / _size()
 
 
 def on_ball(rig, P, side, ball):
@@ -488,6 +692,10 @@ def on_ball(rig, P, side, ball):
 def kneeling_pose():
     """The kneeling guard: the right knee down behind the left foot, which stays on the guard's own footprint, the
     trunk bent behind the shield, its rim just under his eyes, the sword low at his right with the point past the rim."""
+    return still("BRACE") if KNEELS else _set("kneel", 0, _kneeling, ())
+
+
+def _kneeling():
     rig, st = _rig(), still("STANDBY")
     ball = st["ankle.r"] + st["c_foot_fk.r"] @ _ball(rig, ".r")
     foot = facing((-0.12, -0.45, -0.9), (0, -0.9, 0.45)) @ _rest(rig, "c_foot_fk.r")
@@ -498,44 +706,72 @@ def kneeling_pose():
               ".r": (ankle, (-0.12, -0.45, -0.9), (0, -0.9, 0.45), (0, -1, -0.4), 63)},
              {".l": ((0.2, -0.5, -0.8), (0, -1, 0), 0, (0, 0)), ".r": ((-0.2, 0, -1), (0, -1, 0), 0, (0, 0))})
     P["c_foot_fk.l"], P["c_toes_fk.l"] = st["c_foot_fk.l"], st["c_toes_fk.l"]
+    if "kneel" in KIT:
+        return geared("kneel", P)
     left, _off = hold(P, ".l", "Shield", centre=(-0.02, -0.56, 0.80), face=(0, -1, 0.1), twist=(-55, 55), bend=18)
     right, _off = hold(P, ".r", "Weapon", along=(-0.5, -0.8, 0.35), near=((-0.55, 0.4, -0.75), (-0.35, -0.85, -0.3)),
                        twist=(-45, 45), bend=18)
-    return arm(arm(P, ".l", left), ".r", right)
+    return cleared(arm(arm(P, ".l", left), ".r", right))
 
 
 _SOME = {".l": ((0.2, -0.5, -0.8), (0, -1, 0), 0, (0, 0)), ".r": ((-0.2, 0, -1), (0, -1, 0), 0, (0, 0))}
 
 
-def armed(at, pelvis, chest, head, legs, shield, sword):
-    """A pose by hand whose arms are found from the gear: `shield` and `sword` are what hold() takes (keywords)."""
-    P = pose(at, pelvis, chest, head, legs, _SOME)
-    for side, gear, want in ((".l", "Shield", shield), (".r", "Weapon", sword)):
-        how, off = hold(P, side, gear, **{"twist": (-60, 60), "bend": 18, "tries": 16000, **want})
-        if off[0] > 0.06 or off[1] > 20 or off[2] > 20:
-            print("the %s is %.2f m, %d / %d degrees off" % (gear, *off))
+# An arm whose gear is not the sword and the round shield says here how it has its own in a pose: the pose's name ->
+# (what hold() takes for the left hand's, for the right hand's), places in the pose's own metres, before it is moved
+KIT = {}
+KNEELS = False                                          # whether the source has a BRACE of its own to fall from and rise to
+SHIFT = {}                                              # guard -> how far along the ground its clips lie from where STANDBY's do
+MISSED = {}                                             # the gear hold() could not bring where it was wanted, by pose
+
+
+def _fit(P, name, wants, y=0.0):
+    """The pose P with each hand's gear where `wants` has it (None: as it is); `y`: how far behind the kit's place he is."""
+    for side, want in zip(SIDES, wants):
+        if want is None:
+            continue
+        want = {"twist": (-60, 60), "bend": 18, "tries": 16000, **want}
+        if y and want.get("centre") is not None:
+            want["centre"] = Vector(want["centre"]) + Vector((0, y, 0))
+        how, off = hold(P, side, GEAR[side], **want)
+        if off[0] > 0.06 or max(off[1:]) > 20:
+            MISSED[name + side] = off
         P = arm(P, side, how)
-    return P
+    return cleared(P)
+
+
+def armed(name, at, pelvis, chest, head, legs, shield, sword, y=0.0):
+    """A pose by hand whose arms are found from the gear: `shield` and `sword` are what hold() takes (keywords); an arm
+    with a KIT of its own for the pose `name` takes that, `y` further back."""
+    P = pose(at, pelvis, chest, head, legs, _SOME)
+    return _fit(P, name, KIT[name], y) if name in KIT else _fit(P, name, (shield, sword))
+
+
+def geared(name, P, y=0.0):
+    """The pose P as it is, or with the gear as this arm's KIT has it for the pose `name`."""
+    return _fit(P, name, KIT[name], y) if name in KIT else P
+
 
 _made = {}                                              # the poses set on the ground so far, by name and place
 
 
 def _set(name, y, make, rest):
     """The pose `make` gives, set on the ground by its parts `rest` (grounded()); made once."""
-    if (name, y) not in _made:
-        _made[(name, y)] = grounded(make(), rest)
-    return _made[(name, y)]
+    key = (name, y)
+    if key not in _made:
+        _made[key] = grounded(make(), rest)
+    return _made[key]
 
 
 def on_back(y=0.55, foot=0.11):
     """Down on his back, the pelvis `y` and the left ankle `foot` behind where he stood: the left knee up, the shield drawn over his belly, the
     sword arm out on the ground, the head off it: he is alive."""
-    return _set("on_back", y, lambda: armed((0, y, 0.165), ((0.05, -0.05, 1), (0.02, 1, -0.04)), ((0.08, 0, 1), (0.05, 1, 0.10)),
+    return _set("on_back", y, lambda: armed("on_back", (0, y, 0.165), ((0.05, -0.05, 1), (0.02, 1, -0.04)), ((0.08, 0, 1), (0.05, 1, 0.10)),
                  ((0.1, -0.45, 1), (0.05, 1, 0.40)),
                  {".l": ((0.13, foot, 0.095), (0.1, -1, 0), UP, (0.25, -0.2, 1), 0),
                   ".r": ((-0.17, y - 0.79, 0.09), (-0.45, -0.35, 0.8), (-0.1, 0.9, 0.45), (-0.35, 0, 1), 0)},
                  dict(centre=(0.10, y + 0.30, 0.36), face=(0.25, 0.0, 1)),
-                 dict(centre=(-0.60, y + 0.14, 0.07), along=(-0.35, -0.93, 0), near=((-0.8, -0.5, -0.2), (-0.7, -0.7, 0)))),
+                 dict(centre=(-0.60, y + 0.14, 0.07), along=(-0.35, -0.93, 0), near=((-0.8, -0.5, -0.2), (-0.7, -0.7, 0))), y),
                 ("trunk", "foot.l", "foot.r", "arm.r"))
 
 
@@ -543,35 +779,40 @@ def from_back(y=0.55, foot=0.11):
     """The poses of the way up from on_back() to one knee: rolled onto the sword's elbow; half up, the shield swung over the raised knee; sat up on the right hip, the
     sword's fist on the ground; the hips up between that fist and the left foot as the right leg goes back under him."""
     left = ((0.13, foot, 0.095), (0.1, -1, 0), UP, (0.15, -0.5, 1), 0)
-    roll0 = armed((-0.03, y - 0.01, 0.17), ((-0.45, -0.15, 0.9), (0.0, 1, 0.15)), ((-0.45, -0.5, 0.75), (-0.12, 0.85, 0.55)),
+    roll0 = armed("roll", (-0.03, y - 0.01, 0.17), ((-0.45, -0.15, 0.9), (0.0, 1, 0.15)), ((-0.45, -0.5, 0.75), (-0.12, 0.85, 0.55)),
                  ((-0.25, -0.9, 0.45), (-0.05, 0.4, 0.9)),
                  {".l": left, ".r": ((-0.16, y - 0.52, 0.10), (-0.6, -0.7, 0.35), (-0.4, 0.3, 0.8), (-0.8, 0.1, 0.8), 0)},
                  dict(centre=(0.02, y + 0.12, 0.72), face=(0.1, -0.7, 0.75)),
-                 dict(centre=(-0.60, y + 0.10, 0.07), along=(-0.35, -0.93, 0), near=((-0.6, 0.0, -0.8), (-0.6, -0.8, -0.1))))
-    sit0 = armed((-0.03, y - 0.06, 0.20), ((-0.6, -0.5, 0.5), (-0.1, 0.6, 0.8)), ((-0.6, -0.75, 0.1), (-0.30, 0.10, 0.95)),
+                 dict(centre=(-0.60, y + 0.10, 0.07), along=(-0.35, -0.93, 0), near=((-0.6, 0.0, -0.8), (-0.6, -0.8, -0.1))), y)
+    sit0 = armed("sit", (-0.03, y - 0.06, 0.20), ((-0.6, -0.5, 0.5), (-0.1, 0.6, 0.8)), ((-0.6, -0.75, 0.1), (-0.30, 0.10, 0.95)),
                 ((-0.2, -1, 0.0), (-0.1, -0.05, 1)),
                 {".l": left, ".r": ((-0.10, y - 0.20, 0.08), (0.3, 0.8, -0.2), (-0.3, 0.2, 0.9), (-0.9, -0.5, 0.15), 0)},
                 dict(centre=(0.0, y - 0.48, 0.83), face=(0.0, -1, 0.35)),
-                dict(centre=(-0.52, y + 0.08, 0.08), along=(-0.5, -0.86, 0), near=((-0.5, 0.2, -0.85), (-0.3, -0.1, -0.95))))
+                dict(centre=(-0.52, y + 0.08, 0.08), along=(-0.5, -0.86, 0), near=((-0.5, 0.2, -0.85), (-0.3, -0.1, -0.95))), y)
     roll = _set("roll", y, lambda: roll0, ("trunk", "foot.l", "foot.r", "arm.r"))
     sit = _set("sit", y, lambda: sit0, ("trunk", "foot.l", "foot.r", "arm.r"))
     half = mix(roll, sit, 0.5)                          # the shield goes over the raised knee, not through it
-    how, _off = hold(half, ".l", "Shield", centre=(0.04, y - 0.24, 0.86), face=(0.05, -1, 0.45), twist=(-60, 60), bend=18, tries=12000)
+    if "half" in KIT:
+        mid = half
+        half = _set("half", y, lambda: geared("half", mid, y), ("arm.r",))
+    else:
+        how, _off = hold(half, ".l", "Shield", centre=(0.04, y - 0.24, 0.86), face=(0.05, -1, 0.45), twist=(-60, 60), bend=18, tries=12000)
+        half = cleared(arm(half, ".l", how), (".l",))
     # the hips up between the sword's fist, which stays where it is, and the left foot: the right leg goes back under him
-    lift0 = armed((-0.06, y - 0.12, 0.41), ((-0.55, -0.75, -0.2), (-0.35, -0.25, 0.9)), ((-0.55, -0.8, -0.3), (-0.80, -0.05, 0.6)),
+    lift0 = armed("lift", (-0.06, y - 0.12, 0.41), ((-0.55, -0.75, -0.2), (-0.35, -0.25, 0.9)), ((-0.55, -0.8, -0.3), (-0.80, -0.05, 0.6)),
                   ((-0.3, -1, -0.1), (-0.35, -0.1, 0.95)),
                   {".l": left, ".r": ((-0.13, y - 0.02, 0.15), (0.1, -0.2, -0.95), (-0.2, -0.95, 0.2), (-0.6, -0.8, -0.1), 40)},
                   dict(centre=(-0.08, y - 0.58, 0.72), face=(0.0, -1, 0.2), near=((0.45, -0.60, -0.65), (-0.45, -0.88, 0.05))),
-                  dict(centre=(-0.52, y + 0.08, 0.08), along=(-0.5, -0.86, 0), near=((-0.2, 0.2, -0.95), (0.0, 0.2, -0.98))))
+                  dict(centre=(-0.52, y + 0.08, 0.08), along=(-0.5, -0.86, 0), near=((-0.2, 0.2, -0.95), (0.0, 0.2, -0.98))), y)
     lift = _set("lift", y, lambda: lift0, ("foot.l", "arm.r"))
-    return roll, arm(half, ".l", how), sit, lift
+    return roll, half, sit, lift
 
 
 def risen(y=0.25):
     """On the right knee, the trunk bent forward over the left foot, `y` behind the kneeling guard's place: the pose he
     drives up from."""
     K = kneeling_pose()
-    low = armed(K["at"] + Vector((0, 0.03, -0.03)), ((-0.5, -0.86, 0), (0, -0.25, 1)), ((-0.5, -0.86, -0.1), (0.0, -0.62, 0.85)),
+    low = armed("low", K["at"] + Vector((0, 0.03, -0.03)), ((-0.5, -0.86, 0), (0, -0.25, 1)), ((-0.5, -0.86, -0.1), (0.0, -0.62, 0.85)),
                 ((-0.1, -1, -0.15), (0, -0.25, 1)),
                 {".l": (K["ankle.l"], (-0.1, -1, 0), UP, (0, -1, 0.3), 0),
                  ".r": (K["ankle.r"], (-0.12, -0.45, -0.9), (0, -0.9, 0.45), (0, -1, -0.4), 63)},
@@ -602,22 +843,31 @@ _BALL = ((-0.12, -0.45, -0.9), (0, -0.9, 0.45))         # a foot on its toes beh
 SPUN = (-0.25, 0.08)                                    # where the pelvis of the man thrown aside lies
 
 
+CAUGHT_IN = "DEATH_2"
+CAUGHT = {"doubled": 7, "bowed": 11, "landing": 103, "on_front": 112}  # frames of the captured death that folds forward
+
+
+def caught(name, at=(0.0, 0.0), yaw=0.0, lift=0.0):
+    """A pose of the captured death, turned and moved, the wrists as a wrist goes."""
+    return tidy(put(geared(name, put(still(CAUGHT_IN, CAUGHT[name]), (0, 0))), at, yaw, lift))
+
+
 def on_front():
     """Down on his face, spun a quarter to his right by the horse's shoulder: the last of the captured death that
     folds forward, his head out to the side he was thrown."""
-    return _set("on_front", 0, lambda: tidy(put(still("DEATH_2", 112), SPUN, -90.0, -0.012)), PARTS)
+    return _set("on_front", 0, lambda: caught("on_front", SPUN, -90.0, -0.012), PARTS)
 
 
 def from_front():
     """The poses of the way up from on_front(): propped on the sword's fist and the shield's rim, the right knee
     drawn in; on that knee and the fist, the left foot swung forward under him. Made facing the front, then turned."""
-    prop0 = armed((0, 0, 0.21), ((0, -0.15, -1), (0, -1, 0.12)), ((-0.1, -0.5, -0.8), (0, -0.85, 0.55)),
+    prop0 = armed("prop", (0, 0, 0.21), ((0, -0.15, -1), (0, -1, 0.12)), ((-0.1, -0.5, -0.8), (0, -0.85, 0.55)),
                  ((0, -1, -0.1), (0, -0.1, 1)),
                  {".l": ((0.15, 0.72, 0.10), *_INSTEP, (0.3, -0.5, -0.5), 0),
                   ".r": ((-0.22, 0.46, 0.12), *_BALL, (-0.7, -0.6, -0.4), 50)},
                  dict(centre=(0.20, -0.66, 0.33), face=(0.1, -1, 0.2)),
                  dict(centre=(-0.34, -0.56, 0.08), along=(0.1, -1, 0), near=((-0.5, -0.1, -0.85), (-0.1, -0.4, -0.9))))
-    knee0 = armed((0, 0.04, 0.43), ((-0.1, -0.5, -0.8), (0, -0.85, 0.5)), ((-0.2, -0.35, -0.9), (-0.05, -0.93, 0.33)),
+    knee0 = armed("knee", (0, 0.04, 0.43), ((-0.1, -0.5, -0.8), (0, -0.85, 0.5)), ((-0.2, -0.35, -0.9), (-0.05, -0.93, 0.33)),
                  ((0, -1, -0.25), (0, -0.25, 1)),
                  {".l": ((0.13, -0.10, 0.17), (0.05, -1, -0.15), (0, -0.15, 1), (0.6, -0.8, 0.3), 0),
                   ".r": ((-0.16, 0.42, 0.165), *_BALL, (0, -1, -0.4), 63)},
@@ -639,8 +889,30 @@ def _pinned(poses, pins):
             poses[f - 1] = on_ball(rig, poses[f - 1], side, ball.lerp(end, (f - f0) / (f1 - f0)))
 
 
+def _shifted(end, keys):
+    """The clip's keys with every pose but the guard's own moved by the guard's SHIFT."""
+    d = SHIFT.get(end, 0.0)
+    E = _guard(end)
+    return [(f, P if P is E or not d else _planted(moved(P, (0, d, 0)), E, P)) for f, P in keys]
+
+
+def _planted(Q, E, P):
+    """The moved pose Q with a foot that P had on the guard's own print still on it."""
+    out = dict(Q)
+    for s in SIDES:
+        if (P["ankle" + s] - E["ankle" + s]).length < 1e-6:
+            out["ankle" + s] = E["ankle" + s]
+    return out
+
+
+_guards = {}
+
+
 def _guard(end):
-    return kneeling_pose() if end == "BRACE" else still(end)
+    """The guard's first pose, the same object every time: _shifted() knows it by that."""
+    if end not in _guards:
+        _guards[end] = kneeling_pose() if end == "BRACE" else still(end)
+    return _guards[end]
 
 
 def crouch_in(n=22):
@@ -679,19 +951,21 @@ def _feet(P, **of):
 
 
 def rise_back(end):
-    """Up from his back into the first pose of the guard `end`. The left foot stands still until he is up on it; the
-    fist stays on the ground until the knee is down."""
+    """Up from his back into the first pose of the guard `end`. The left foot stands still until his hips are up on the
+    fist and the right knee, then steps to where he drives up from; the fist stays on the ground until the knee is down."""
     E = _guard(end)
     y, foot = LAID[end == "BRACE"]
     L, (roll, half, sit, lift) = on_back(y, foot), from_back(y, foot)
     low, K = risen(0.0 if end == "BRACE" else 0.25)
     if end == "BRACE":
         low = _feet(low, l=E)
-        return [(1, L), (8, roll), (12, half), (16, sit), (22, lift), (28, low), (37, K)], {}, []
+        over = _step(mix(lift, low, 0.5), ".l", lift, low, 0.5, 0.03)
+        return [(1, L), (8, roll), (12, half), (16, sit), (22, lift), (25, over), (28, low), (37, K)], {}, []
+    over = _step(mix(lift, low, 0.5), ".l", lift, low, 0.55, 0.07)
     up = _feet(_step(with_(mix(low, E, 0.5), at=(-0.03, 0.08, 0.66)), ".r", low, E, 0.45, 0.06), l=low)
     stood = _feet(with_(mix(low, E, 0.9), at=(-0.02, 0.05, 0.755)), r=E, l=low)
     step = _feet(_step(with_(mix(low, E, 0.96), at=(-0.02, 0.03, 0.765)), ".l", low, E, 0.55, 0.05), r=E)
-    return [(1, L), (9, roll), (13, half), (17, sit), (23, lift), (29, low), (37, up), (43, stood), (47, step), (51, E), (54, E)], {}, []
+    return [(1, L), (9, roll), (13, half), (17, sit), (23, lift), (26, over), (29, low), (37, up), (43, stood), (47, step), (51, E), (54, E)], {}, []
 
 
 def rise_side(end):
@@ -751,30 +1025,33 @@ def fall_back(end):
     L = on_back(y, foot)
     high = {".l": ((0.75, -0.55, 0.30), (0.25, -0.70, 0.65), 0, (0, 0)), ".r": ((-0.85, -0.05, 0.30), (-0.60, -0.30, 0.75), 0, (0, 0))}
     wide = {".l": ((0.80, -0.35, 0.45), (0.10, -0.60, 0.80), -20, (0, 0)), ".r": ((-0.90, 0.10, 0.25), (-0.75, -0.45, 0.50), 10, (0, 0))}
-    seat = _flung((0, y - 0.03, 0.21), 58, ((0.14, foot - 0.10, 0.30), (0.1, -0.8, 0.6), (0, 0.6, 0.8), (0.2, -0.2, 1), 0),
-                  ((-0.18, y - 0.66, 0.26), (-0.2, -0.6, 0.8), (0, 0.8, 0.6), (-0.3, -0.1, 1), 0), wide)
+    seat = geared("seat", _flung((0, y - 0.03, 0.21), 58, ((0.14, foot - 0.10, 0.30), (0.1, -0.8, 0.6), (0, 0.6, 0.8), (0.2, -0.2, 1), 0),
+                  ((-0.18, y - 0.66, 0.26), (-0.2, -0.6, 0.8), (0, 0.8, 0.6), (-0.3, -0.1, 1), 0), wide), y)
     back = _feet(mix(seat, L, 0.7), l=seat, r=seat)
     back.update({b: seat[b].slerp(L[b], 0.45) for b in ARM[".l"]})             # the shield comes down after the back
     back["c_head.x"] = L["c_head.x"].slerp(seat["c_head.x"], 0.6)
     land = with_(L, ankle_r=L["ankle.r"] + Vector((0, 0.02, 0.10)), ankle_l=L["ankle.l"] + Vector((0, -0.03, 0.08)))
     if end == "BRACE":
-        hit = _feet(_flung((-0.01, 0.07, 0.52), 24, *_SHOD, high), l=E, r=E)
-        over = _flung((0, 0.17, 0.41), 44, ((0.11, -0.40, 0.17), (0, -0.95, 0.3), (0, 0.3, 0.95), (0.1, -0.4, 1), 0),
-                      ((-0.26, 0.22, 0.17), (-0.3, -0.6, -0.7), (-0.2, -0.7, 0.7), (-0.6, -0.7, 0.4), 20), high)
+        low = E["at"].z < 0.46                          # a man crouched lower rolls back over his seat, curled, and is not thrown up first
+        hit = geared("knee_hit", _feet(_flung((-0.01, 0.07, 0.52), 24, *_SHOD, high), l=E, r=E))
+        over = geared("knee_over", _flung((0, 0.21, 0.26) if low else (0, 0.17, 0.41), 48 if low else 44, ((0.11, -0.40, 0.17), (0, -0.95, 0.3), (0, 0.3, 0.95), (0.1, -0.4, 1), 0),
+                      ((-0.26, 0.22, 0.17), (-0.3, -0.6, -0.7), (-0.2, -0.7, 0.7), (-0.6, -0.7, 0.4), 20), high))
+        if low:
+            hit = with_(_feet(mix(E, over, 0.4), l=E, r=E), at=E["at"].lerp(over["at"], 0.6))
         return [(1, E), (4, hit), (8, over), (12, seat), (14, back), (17, land), (22, L)], {1: "go", 12: "hit"}, []
     first = {".l": ((0.55, -0.70, -0.40), (-0.15, -0.90, 0.35), -20, (0, 0)), ".r": ((-0.80, 0.05, -0.45), (-0.55, -0.60, 0.50), 5, (0, 0))}
     then = {".l": ((0.78, -0.50, 0.10), (0.20, -0.75, 0.60), -10, (0, 0)), ".r": ((-0.88, -0.10, 0.25), (-0.65, -0.35, 0.65), 0, (0, 0))}
-    reel = _feet(_flung((0, 0.20, 0.785), 28, *_SHOD, first), r=E)
+    reel = geared("reel", _feet(_flung((0, 0.20, 0.785), 28, *_SHOD, first), r=E))
     reel["ankle.l"] = Vector((0.09, -0.34, 0.12))
     hit = _feet(mix(E, reel, 0.45), l=E, r=E)
     hit.update({b: E[b].slerp(reel[b], 0.15) for s in SIDES for b in ARM[s]})
     if end == "DEFEND":                                # the hand turned over at his ear starts round at once
         hit.update({b: E[b].slerp(reel[b], 0.45) for b in ARM[".r"]})
     hit["c_head.x"] = E["c_head.x"]
-    over = _flung((0, 0.34, 0.70), 40, ((0.11, -0.25, 0.22), (0, -0.95, 0.3), (0, 0.3, 0.95), (0.1, -0.6, 1), 0),
-                  ((-0.17, 0.32, 0.15), (-0.3, -0.8, -0.5), (0, -0.5, 0.85), (-0.3, -1, 0.3), 25), then)
-    down = _flung((0, 0.45, 0.48), 50, ((0.13, -0.22, 0.36), (0, -0.85, 0.5), (0, 0.5, 0.85), (0.15, -0.4, 1), 0),
-                  ((-0.18, 0.02, 0.20), (-0.2, -0.95, 0.1), (0, 0.1, 1), (-0.3, -0.7, 0.7), 0), wide)
+    over = geared("over", _flung((0, 0.34, 0.70), 40, ((0.11, -0.25, 0.22), (0, -0.95, 0.3), (0, 0.3, 0.95), (0.1, -0.6, 1), 0),
+                  ((-0.17, 0.32, 0.15), (-0.3, -0.8, -0.5), (0, -0.5, 0.85), (-0.3, -1, 0.3), 25), then))
+    down = geared("down", _flung((0, 0.45, 0.48), 50, ((0.13, -0.22, 0.36), (0, -0.85, 0.5), (0, 0.5, 0.85), (0.15, -0.4, 1), 0),
+                  ((-0.18, 0.02, 0.20), (-0.2, -0.95, 0.1), (0, 0.1, 1), (-0.3, -0.7, 0.7), 0), wide))
     return [(1, E), (3, hit), (6, reel), (10, over), (13, down), (16, seat), (18, back), (21, land), (27, L)], {1: "go", 16: "hit"}, []
 
 
@@ -787,28 +1064,28 @@ def fall_side(end):
     """Struck by the horse's shoulder: doubled over it, then turned to his right, the shoulders before the hips, and
     thrown full length on his face beside where he stood, the legs trailing; the trunk only goes down."""
     E = _guard(end)
-    c = lambda f, u, yaw: tidy(put(still("DEATH_2", f), (SPUN[0] * u, SPUN[1] * u), yaw))
+    c = lambda name, u, yaw: caught(name, (SPUN[0] * u, SPUN[1] * u), yaw)
     L = on_front()
     reach = {".l": ((0.35, -0.80, -0.45), (0.05, -0.95, -0.25), -10, (0, 0)), ".r": ((-0.55, -0.60, -0.55), (-0.35, -0.90, -0.10), 20, (0, 0))}
     # made as he faces; the feet are behind him, long, off the ground
-    turned = pose((0, 0, 0.74), ((-0.1, -0.85, -0.4), (0, -0.42, 0.9)), ((-0.45, -0.45, -0.8), (-0.1, -0.88, 0.46)), ((-0.2, -0.8, -0.5), (0, -0.55, 0.8)),
+    turned = geared("turned", pose((0, 0, 0.74), ((-0.1, -0.85, -0.4), (0, -0.42, 0.9)), ((-0.45, -0.45, -0.8), (-0.1, -0.88, 0.46)), ((-0.2, -0.8, -0.5), (0, -0.55, 0.8)),
                   {".l": ((0.13, 0.20, 0.13), (0.1, -0.6, -0.8), (0, -0.8, 0.6), (0.2, -1, 0), 20),
-                   ".r": ((-0.15, 0.42, 0.20), (-0.1, -0.4, -0.9), (0, -0.9, 0.4), (-0.2, -1, -0.2), 30)}, reach)
-    flat = pose((0, 0, 0.50), ((-0.05, -0.35, -0.95), (0, -0.94, 0.33)), ((-0.25, -0.2, -0.95), (0, -0.98, 0.15)), ((0, -0.7, -0.7), (0, -0.7, 0.7)),
-                {".l": ((0.15, 0.68, 0.32), *_INSTEP, (0.2, -0.4, -1), 0), ".r": ((-0.18, 0.72, 0.42), *_INSTEP, (-0.2, -0.3, -1), 0)}, reach)
+                   ".r": ((-0.15, 0.42, 0.20), (-0.1, -0.4, -0.9), (0, -0.9, 0.4), (-0.2, -1, -0.2), 30)}, reach))
+    flat = geared("flat", pose((0, 0, 0.50), ((-0.05, -0.35, -0.95), (0, -0.94, 0.33)), ((-0.25, -0.2, -0.95), (0, -0.98, 0.15)), ((0, -0.7, -0.7), (0, -0.7, 0.7)),
+                {".l": ((0.15, 0.68, 0.32), *_INSTEP, (0.2, -0.4, -1), 0), ".r": ((-0.18, 0.72, 0.42), *_INSTEP, (-0.2, -0.3, -1), 0)}, reach))
     low = mix(put(flat, SPUN, -89.0, -0.24), L, 0.55)
     if end == "BRACE":
-        bow = pose((0, 0, 0.45), ((-0.15, -0.95, -0.25), (0, -0.25, 0.97)), ((-0.55, -0.55, -0.6), (-0.1, -0.75, 0.65)), ((-0.3, -0.85, -0.4), (0, -0.45, 0.9)),
-                   {s: (E["ankle" + s], (0, -1, 0), UP, (0, -1, 0.2), 0) for s in SIDES}, reach)
+        bow = geared("bow", pose((0, 0, 0.45), ((-0.15, -0.95, -0.25), (0, -0.25, 0.97)), ((-0.55, -0.55, -0.6), (-0.1, -0.75, 0.65)), ((-0.3, -0.85, -0.4), (0, -0.45, 0.9)),
+                   {s: (E["ankle" + s], (0, -1, 0), UP, (0, -1, 0.2), 0) for s in SIDES}, reach))
         first = _feet(with_(mix(E, put(bow, (SPUN[0] * 0.15, SPUN[1] * 0.15), -16.0), 0.6), at=(-0.05, 0.01, 0.48)), l=E, r=E)
         bent = _feet(put(bow, (SPUN[0] * 0.45, SPUN[1] * 0.45), -40.0), l=E, r=E)
         going = put(flat, (SPUN[0] * 0.8, SPUN[1] * 0.8), -70.0, -0.15)
         going = with_(going, ankle_l=going["ankle.l"].lerp(E["ankle.l"], 0.4) + Vector((0, 0, 0.04)), ankle_r=going["ankle.r"].lerp(E["ankle.r"], 0.5))
-        return [(1, E), (4, first), (8, bent), (12, going), (15, low), (18, mix(c(103, 1.0, -90), L, 0.5)), (22, L)], {1: "go", 15: "hit"}, []
-    bowed = c(11, 0.25, -32)
+        return [(1, E), (4, first), (8, bent), (12, going), (15, low), (18, mix(c("landing", 1.0, -90), L, 0.5)), (22, L)], {1: "go", 15: "hit"}, []
+    bowed = c("bowed", 0.25, -32)
     bowed.update({b: bowed[b].slerp(turned[b], 0.5) for b in ARM[".r"]})      # the sword goes out clear of the shield
-    return [(1, E), (3, _struck(E, c(7, 0.1, -14), end, 0.45)), (6, bowed), (10, put(turned, (SPUN[0] * 0.55, SPUN[1] * 0.55), -58.0)),
-            (13, put(flat, (SPUN[0] * 0.82, SPUN[1] * 0.82), -82.0)), (16, low), (20, mix(c(103, 1.0, -90), L, 0.4)), (27, L)], {1: "go", 16: "hit"}, []
+    return [(1, E), (3, _struck(E, c("doubled", 0.1, -14), end, 0.45)), (6, bowed), (10, put(turned, (SPUN[0] * 0.55, SPUN[1] * 0.55), -58.0)),
+            (13, put(flat, (SPUN[0] * 0.82, SPUN[1] * 0.82), -82.0)), (16, low), (20, mix(c("landing", 1.0, -90), L, 0.4)), (27, L)], {1: "go", 16: "hit"}, []
 
 
 CLIPS = {"CROUCH_IN": (crouch_in, None), "CROUCH_OUT": (crouch_out, None)}
@@ -827,7 +1104,19 @@ def brace():
 
 
 def build(names=None):
-    """Make the clips `names` (all when not given); returns how far an ankle misses its place in each, mm."""
+    """Make the clips `names` (all when not given); returns how far an ankle misses its place in each, mm. The body is
+    not drawn while its bones are set: only the bones are needed, and it would be skinned anew at every one of them."""
+    shown = [(o, o.hide_viewport) for o in bpy.data.objects if o.type == "MESH" and o.name not in GEAR.values()]
+    for o, _h in shown:
+        o.hide_viewport = True
+    try:
+        return _build(names)
+    finally:
+        for o, h in shown:
+            o.hide_viewport = h
+
+
+def _build(names):
     out = {}
     for name in names or ["CROUCH_IN", "BRACE"] + [n for n in CLIPS if n != "CROUCH_IN"]:
         if name == "BRACE":
@@ -835,8 +1124,10 @@ def build(names=None):
             continue
         make, end = CLIPS[name]
         keys, hard, pins = make(end) if end else make()
+        keys = _shifted(end, keys) if end else keys
+        _hands[:] = hands(name, end, keys[-1][0]) if end else []
         # a clip that starts and ends in the shield wall holds the wall's own fist
-        out[name] = bake(name, keys, "DEFEND" if end == "DEFEND" else "STANDBY", hard, pins, end is not None)
+        out[name] = bake(name, keys, "DEFEND" if end == "DEFEND" else "STANDBY", hard, pins, True)
     return out
 
 
@@ -844,11 +1135,10 @@ def report(names=None):
     """What each clip must pass, a line a clip: frames; the deepest each part goes into the ground (mm); the most a
     hand bends toward the palm and toward the little finger, a forearm is turned from neutral and an elbow is bent
     (degrees, with the frame; a turn is not counted on an arm too straight to count it from); the largest turn a
-    control makes in a frame; the frames gear stands in the body or in the other gear, with the most faces."""
+    control makes in a frame; the frames gear stands in the body, as the game skins it, or in the other gear, with the
+    most faces."""
     rig, kind, sc = _rig(), _parts(), bpy.context.scene
-    body = bpy.data.objects["Infantry_body"]
-    gear = {".r": bpy.data.objects["Weapon"], ".l": bpy.data.objects["Shield"]}
-    skip = {s: SPEAR["_held_polys"](body, s) for s in SIDES}
+    gear = {s: bpy.data.objects[n] for s, n in GEAR.items() if n in bpy.data.objects}
     out = {}
     for name in names or ["BRACE"] + list(CLIPS):
         act = bpy.data.actions[name]
@@ -878,10 +1168,9 @@ def report(names=None):
                     worst("jump " + b.split("_fk")[0], min(d, 360 - d), f)
             last = now
             dg = bpy.context.evaluated_depsgraph_get()
-            tb = SPEAR["BVHTree"].FromPolygons([Vector(p) for p in _points(body)], [tuple(p.vertices) for p in body.data.polygons])
             t = {s: SPEAR["_bvh"](g, dg) for s, g in gear.items()}
-            for key, n in (("sword", sum(1 for _a, b in t[".r"].overlap(tb) if b not in skip[".r"])),
-                           ("shield", sum(1 for _a, b in t[".l"].overlap(tb) if b not in skip[".l"])), ("gear", len(t[".r"].overlap(t[".l"])))):
+            for key, n in (("sword", through(".r")), ("shield", through(".l")),
+                           ("gear", len(t[".r"].overlap(t[".l"])) if len(t) == 2 else 0)):
                 if n:
                     hits.setdefault(key, []).append((f, n))
         jumps = sorted(((v, k) for k, v in most.items() if k.startswith("jump")), reverse=True)[:2]

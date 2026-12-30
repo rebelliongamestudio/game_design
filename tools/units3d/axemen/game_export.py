@@ -31,7 +31,7 @@ WAITING = ("WALL_HIT", "WALL_CHOP", "TURTLE", "KNEEL")      # clips no hook on t
 inf.UNIT = "axemen"
 inf.GAME = {**inf.GAME, **{c: c for c in WAITING}}
 inf.LOOPS = inf.LOOPS | {"TURTLE"}
-inf.SETTLE = set(WAITING)
+inf.SETTLE = inf.SETTLE | set(WAITING)
 
 
 if __name__ == "__main__":
