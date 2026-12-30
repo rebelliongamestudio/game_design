@@ -38,7 +38,7 @@ func __story(state: GameState, arc: String) -> Chronicle.Story:
 
 
 func __words(m: Variant) -> String:
-	return Words.text(data, s, m)
+	return Words.text(NameAnswers.of(data, s), m)
 
 
 ## Every word of the page, as the player reads it.
@@ -46,9 +46,9 @@ func __read(state: GameState) -> Array:
 	var out: Array = []
 	for story in Chronicle.stories(data, state):
 		for m: Variant in [story.title, story.stands_at, story.since, story.stands, story.help]:
-			out.append(Words.text(data, state, m))
+			out.append(Words.text(NameAnswers.of(data, state), m))
 		for move in story.moves:
-			out.append([move.tick, Words.text(data, state, move.came_to), Words.text(data, state, move.said)])
+			out.append([move.tick, Words.text(NameAnswers.of(data, state), move.came_to), Words.text(NameAnswers.of(data, state), move.said)])
 	return out
 
 
@@ -66,7 +66,7 @@ func test_a_story_is_on_the_page_from_the_scene_that_opens_it() -> void:
 	assert_eq(crowd.moves.size(), 1)
 	assert_eq(__words(crowd.moves[0].came_to), "The Hungry Gap")
 	var said := __words(crowd.moves[0].said)
-	assert_true(said.begins_with(Words.story_title(data, "c0_07") + ". You said: "), said)
+	assert_true(said.begins_with(Words.story_title(NameAnswers.of_the_tables(data), "c0_07") + ". You said: "), said)
 
 
 ## The page of a reign whose brother plots unseen, with the Queen beside him, is word for word that
@@ -87,7 +87,7 @@ func test_what_nobody_has_found_out_is_not_on_the_page() -> void:
 		ChapterArcs.settle_month(data, one)
 		pages.append(__read(one))
 	assert_eq(pages[1], pages[0])
-	assert_false(str(pages[1]).contains(Words.person_name(data, s, QUEEN)))
+	assert_false(str(pages[1]).contains(Words.person_name(NameAnswers.of(data, s), QUEEN)))
 
 
 ## Who came to his brother and who left, once the king knows of them.
@@ -102,7 +102,7 @@ func test_the_brothers_people_are_what_moved_his_story() -> void:
 	assert_false(str(story.moves.map(func(m: Chronicle.Move) -> String: return __words(m.said))).contains("Tomas"), "he leads it")
 	var newest := story.moves[0]
 	assert_eq(newest.tick, 15)
-	assert_string_contains(__words(newest.said), Words.person_name(data, s, CORINA))
+	assert_string_contains(__words(newest.said), Words.person_name(NameAnswers.of(data, s), CORINA))
 
 
 ## A town the invasion takes moves the war's story while that story is open.
@@ -130,7 +130,7 @@ func test_an_ended_story_says_why_and_asks_for_nothing() -> void:
 	assert_eq(story.since, 26)
 	assert_eq(__words(story.stands), "Duke Tomas was taken for his plot against the crown.")
 	assert_eq(__words(story.help), "")
-	assert_true(__words(story.moves[0].said).begins_with(Words.story_title(data, "c0_32")), "the newest first")
+	assert_true(__words(story.moves[0].said).begins_with(Words.story_title(NameAnswers.of_the_tables(data), "c0_32")), "the newest first")
 	assert_false(__words(story.moves[0].said).contains("taken for his plot"), "why it ended is said once")
 
 

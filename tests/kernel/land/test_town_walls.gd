@@ -115,8 +115,8 @@ func test_what_is_refused() -> void:
 func test_the_card_says_its_terms_and_how_far_it_is() -> void:
 	var offers := func() -> Array:
 		return MapCards.burg_card(repo, s, town).actions.filter(func(o: OrderOffer) -> bool: return o.request.action_code == "TOWN_WALL")
-	var said := func() -> String: return Words.text(repo, s, MapCards.burg_card(repo, s, town).fact("wall").text)
-	var text := Words.text(repo, s, (offers.call()[0] as OrderOffer).short)
+	var said := func() -> String: return Words.text(NameAnswers.of(repo, s), MapCards.burg_card(repo, s, town).fact("wall").text)
+	var text := Words.text(NameAnswers.of(repo, s), (offers.call()[0] as OrderOffer).short)
 	for part: String in [Msg.grouped(gold), str(days)]:
 		assert_string_contains(text, part)
 	assert_true((offers.call()[0] as OrderOffer).allowed())
@@ -130,7 +130,7 @@ func test_the_card_says_its_terms_and_how_far_it_is() -> void:
 	assert_eq(offers.call(), [])
 	assert_string_contains(said.call(), str(days))
 	__work(days)
-	assert_string_contains(said.call(), Words.text(repo, s, Calendar.date_of_day(s.absolute_day())))
+	assert_string_contains(said.call(), Words.text(NameAnswers.of(repo, s), Calendar.date_of_day(s.absolute_day())))
 	assert_true("walls" in MapCards.burg_card(repo, s, town).features)
 
 

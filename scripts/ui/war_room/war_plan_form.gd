@@ -69,14 +69,14 @@ func __offer_sides() -> void:
 	_sides = session.kernel.war_room.sides()
 	_side.clear()
 	for s: String in _sides:
-		_side.add_item(Words.text(_repo, null, WarGround.side_label(_repo, s)))
+		_side.add_item(Words.text(NameAnswers.of_the_tables(_repo), WarGround.side_label(_repo, s)))
 
 
 ## Shows the form beside `pointer` inside `bounds`, chosen as given; `editing`
 ## titles it for an edit.
 func open_at(pointer: Vector2, bounds: Rect2, arm_code: String, head_count: int, side_code: String, editing := false) -> void:
-	_title.text = Words.say(session.kernel.data, session.kernel.state, "ui.war.form.the_supposed_host") if editing else Words.say(session.kernel.data, session.kernel.state, "ui.war.form.a_supposed_host")
-	_place.text = Words.say(session.kernel.data, session.kernel.state, "ui.war.form.keep") if editing else Words.say(session.kernel.data, session.kernel.state, "ui.war.form.place")
+	_title.text = Words.say(session.kernel.names, "ui.war.form.the_supposed_host") if editing else Words.say(session.kernel.names, "ui.war.form.a_supposed_host")
+	_place.text = Words.say(session.kernel.names, "ui.war.form.keep") if editing else Words.say(session.kernel.names, "ui.war.form.place")
 	for b: Button in _arm_row.get_children():
 		b.set_pressed_no_signal(String(b.get_meta("arm", "")) == arm_code)
 	_heads.set_value_no_signal(float(head_count))

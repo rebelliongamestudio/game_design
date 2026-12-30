@@ -10,25 +10,25 @@ const MOVE := preload("res://scenes/panels/chronicle_move.tscn")
 var __listed: Array = []
 
 
-func fill(data: DataRepository, state: GameState, story: Chronicle.Story) -> void:
+func fill(names: NameAnswers, story: Chronicle.Story) -> void:
 	var into := {%Name: story.title, %Stage: story.stands_at, %Since: Msg.make("chronicle.since", {"tick": story.since}),
 		%Stands: story.stands, %Help: story.help, %Truth: Msg.make("dev.lines", {"lines": story.truth})}
 	for label: Label in into:
-		label.text = Words.text(data, state, into[label])
+		label.text = Words.text(names, into[label])
 	(%Help as Label).visible = story.opened and not story.ended
 	(%Stands as Label).visible = story.opened
 	(%Since as Label).visible = story.opened
 	(%Truth as Label).visible = not story.truth.is_empty()
-	var lines := story.moves.map(func(m: Chronicle.Move) -> Array: return [__when(data, state, m), Words.text(data, state, m.said)])
+	var lines := story.moves.map(func(m: Chronicle.Move) -> Array: return [__when(names, m), Words.text(names, m.said)])
 	if lines != __listed:
 		__list(lines)
 
 
 ## The month, and the stage it brought.
-func __when(data: DataRepository, state: GameState, move: Chronicle.Move) -> String:
+func __when(names: NameAnswers, move: Chronicle.Move) -> String:
 	if move.came_to == Msg.ok():
-		return Words.text(data, state, Calendar.month(move.tick))
-	return Words.say(data, state, "chronicle.month_to", {"tick": move.tick, "stage_name": move.came_to})
+		return Words.text(names, Calendar.month(move.tick))
+	return Words.say(names, "chronicle.month_to", {"tick": move.tick, "stage_name": move.came_to})
 
 
 func __list(lines: Array) -> void:

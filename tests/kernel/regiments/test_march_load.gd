@@ -36,7 +36,7 @@ func test_one_row_a_load_in_the_tables_order() -> void:
 	assert_eq(rows.size(), repo.army_carry_loads.size())
 	for i in rows.size():
 		assert_eq(rows[i].days, repo.army_carry_loads[i].days)
-		assert_eq(Words.text(repo, s, rows[i].label), repo.army_carry_loads[i].label)
+		assert_eq(Words.text(NameAnswers.of(repo, s), rows[i].label), repo.army_carry_loads[i].label)
 
 
 ## A train of N days holds ceil(use × N / 30) supplies (the in-town top-up's

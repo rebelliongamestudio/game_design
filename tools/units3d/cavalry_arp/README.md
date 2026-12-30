@@ -30,6 +30,9 @@ writes `cavalry.glb` and the three `cavalry_cavalry_atlas{,_mr,_n}.jpg` into
 `ROOT/assets/3D/units/cavalry/` and prints (or writes to OUT.json) the measured report. Then a Godot
 import, then the pivot steps below.
 
+`parts_export.py` beside it, called the same way, writes `cavalry_parts.glb`, the WAR ROOM's take-apart figure: the same mesh cut into the
+pieces `war_equipment.csv` names. Run it whenever the man, his kit or his horse changes.
+
 - **Skeleton** `cavalry_rig`, 127 bones: the man's deform bones (his skirt's side and back panels, shoulder and knee
   plates and the visor on bones of their own) plus `cc_weapon.r` and `cc_shield` under a bone
   `Saddle` (on the horse's `spine_02.x`), and the horse's 48 deform bones. The pivot solver binds the legs

@@ -92,7 +92,7 @@ func update_hud() -> void:
 		if n == 0:
 			continue
 		var out := (sum / float(n) - middle).normalized()
-		var title := "%s  ·  %d" % [Words.text(host.st.repo, null, row.named()), n]
+		var title := "%s  ·  %d" % [Words.text(host.st.names, row.named()), n]
 		var place := Vector2((left + right) * 0.5, top - lift - label_px - title_px * 0.5)
 		place += Vector2(out.x, minf(out.y, 0.0)) * title_px
 		var half := title_width(title, title_px) * 0.5
@@ -160,7 +160,7 @@ func may_be_hub(id: String) -> bool:
 func drawn_name(id: String) -> String:
 	var label := String(host.st.stars[id].label)
 	var type := LedgerType.find(host.st.repo, host.st.stars[id].type)
-	var rule := Words.text(host.st.repo, null, type.shortened()) if type != null else ""
+	var rule := Words.text(host.st.names, type.shortened()) if type != null else ""
 	var pattern := rule.get_slice(" -> ", 0)
 	var template := rule.get_slice(" -> ", 1) if rule.contains(" -> ") else "*"
 	var star := pattern.find("*")

@@ -185,4 +185,4 @@ func __give() -> void:
 
 
 func __words(said: Variant) -> String:
-	return Words.text(session.kernel.data, session.kernel.state, said)
+	return Words.text(session.kernel.names, said)

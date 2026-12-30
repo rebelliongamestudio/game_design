@@ -158,7 +158,7 @@ func refresh() -> void:
 	var names: Array = []
 	for id in _waiting:
 		names.append(Msg.person(id))
-	tooltip_text = Words.say(session.kernel.data, session.kernel.state, "ui.seal.enter") + ("" if names.is_empty() else "\n" + Words.say(session.kernel.data, session.kernel.state, "ui.seal.waiting", {"items": names}))
+	tooltip_text = Words.say(session.kernel.names, "ui.seal.enter") + ("" if names.is_empty() else "\n" + Words.say(session.kernel.names, "ui.seal.waiting", {"items": names}))
 	if stood != [_council, _waiting, __chairs]:   # most days bring the row nothing new, and drawing it takes a millisecond
 		_refit()
 	# the bubble rises under a miniature: somebody without a seat (event_presenters.csv's `person`) has none
@@ -185,7 +185,7 @@ func reword() -> void:
 
 
 func __word_bubble() -> void:
-	_bubble.text = Words.say(null, null, "ui.seal.bubble")
+	_bubble.text = Words.say(null, "ui.seal.bubble")
 
 
 ## Who the bubble speaks for now ("" none): a test seam.
@@ -334,18 +334,18 @@ func _get_tooltip(at_position: Vector2) -> String:
 	var chair := chair_at(at_position)
 	if chair != "":
 		var can_ask := not session.kernel.court.candidates_for(chair).is_empty()
-		return Words.say(session.kernel.data, session.kernel.state, "ui.seal.empty_chair" if can_ask else "ui.seal.nobody_to_ask",
+		return Words.say(session.kernel.names, "ui.seal.empty_chair" if can_ask else "ui.seal.nobody_to_ask",
 			{"seat": chair, "costs": session.kernel.data.seats[chair].vacancy_told()})
 	var id := councillor_at(at_position)
 	if id == "" or session == null or session.kernel.state == null:
 		return tooltip_text
 	var c := session.kernel.people.person(id)
-	var seat := Words.text(session.kernel.data, session.kernel.state, session.kernel.data.seats[c.seat].named()) \
+	var seat := Words.text(session.kernel.names, session.kernel.data.seats[c.seat].named()) \
 		if session.kernel.data.seats.has(c.seat) else c.seat.capitalize()
-	var line := Words.say(session.kernel.data, session.kernel.state, "ui.seal.tip",
+	var line := Words.say(session.kernel.names, "ui.seal.tip",
 		{"name": Msg.person(id), "office": seat, "opinion": UiPalette.format_delta(c.opinion)})
 	if id in _waiting:
-		line += "\n" + Words.say(session.kernel.data, session.kernel.state, "ui.seal.has_matter")
+		line += "\n" + Words.say(session.kernel.names, "ui.seal.has_matter")
 	return line
 
 func _draw() -> void:

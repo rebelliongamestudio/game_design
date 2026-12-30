@@ -254,7 +254,7 @@ func _clear_card() -> void:
 func _rebuild(keep_camera: bool, select_id: String = "") -> void:
 	_rebuilds += 1
 	var selected := _view.selected()
-	_picture = worded(session.kernel.data, session.kernel.state, session.kernel.ledger.galaxy(_opened))
+	_picture = worded(session.kernel.names, session.kernel.ledger.galaxy(_opened))
 	_search_index = []
 	_view.show_picture(_picture, keep_camera, select_id)
 	if selected != "" and _view.selected() == "":
@@ -267,17 +267,17 @@ func _rebuild(keep_camera: bool, select_id: String = "") -> void:
 
 ## The galaxy with each node's label in words (a label is a message, or a data
 ## table's name): the 3D view and its HUD draw Strings.
-static func worded(data: DataRepository, state: GameState, picture: LedgerPicture) -> LedgerPicture:
-	return picture.relabelled(func(label: Variant) -> String: return Words.text(data, state, label))
+static func worded(names: NameAnswers, picture: LedgerPicture) -> LedgerPicture:
+	return picture.relabelled(func(label: Variant) -> String: return Words.text(names, label))
 
 
 func _crumb() -> void:
-	var parts: Array[String] = [Words.say(session.kernel.data, session.kernel.state, "ui.ledger.realm")]
+	var parts: Array[String] = [Words.say(session.kernel.names, "ui.ledger.realm")]
 	for c in session.kernel.data.ledger_clusters:
 		if c.cluster == _view.cluster():
-			parts.append(Words.text(session.kernel.data, session.kernel.state, c.named()))
+			parts.append(Words.text(session.kernel.names, c.named()))
 	for code: String in _open_order:
-		parts.append(Words.text(session.kernel.data, session.kernel.state,
+		parts.append(Words.text(session.kernel.names,
 			session.kernel.ledger.label_of("province:" + code)))
 	%Crumb.text = " › ".join(parts)
 	%Back.visible = not _open_order.is_empty()
@@ -298,7 +298,7 @@ func search_matches() -> Array:
 ## instances folded into a province's star, by label (LedgerSearch).
 func search(text: String) -> Array:
 	if _search_index.is_empty():
-		_search_index = LedgerSearch.index(session.kernel.data, session.kernel.state, session.kernel.ledger, _picture)
+		_search_index = LedgerSearch.index(session.kernel.data, session.kernel.names, session.kernel.ledger, _picture)
 	if text.strip_edges().length() < int(session.kernel.data.bal("ledger_search_min_chars")):
 		return []
 	return LedgerSearch.matches(_search_index, text, int(session.kernel.data.bal("ledger_search_max_matches")))
@@ -431,7 +431,7 @@ func reword() -> void:
 
 func __word_lenses() -> void:
 	for row in session.kernel.data.ledger_lenses:
-		(%Lenses.get_node("Lens_" + row.lens) as Button).text = Words.text(session.kernel.data, session.kernel.state, row.named())
+		(%Lenses.get_node("Lens_" + row.lens) as Button).text = Words.text(session.kernel.names, row.named())
 
 
 ## A star's card; empty sky closes it.
@@ -476,4 +476,4 @@ func _on_order(node_id: String, order: LedgerOrder) -> void:
 		return
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [ActionRequest.make(order.action_code, order.params_on(node_id))])
 	if not outcome.ok:
-		_show_card(LineCard.new(Words.text(session.kernel.data, session.kernel.state, session.kernel.ledger.line_of(order, node_id)), [Words.text(session.kernel.data, session.kernel.state, outcome.error)]))
+		_show_card(LineCard.new(Words.text(session.kernel.names, session.kernel.ledger.line_of(order, node_id)), [Words.text(session.kernel.names, outcome.error)]))

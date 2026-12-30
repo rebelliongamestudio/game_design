@@ -11,10 +11,10 @@ func _ready() -> void:
 	%Hire.pressed.connect(func() -> void: chosen.emit(__request))
 
 
-func show_offer(offer: OrderOffer, repo: DataRepository, state: GameState) -> void:
+func show_offer(offer: OrderOffer, names: NameAnswers) -> void:
 	__request = offer.request
-	%Terms.text = Words.text(repo, state, offer.label)
-	%Hire.text = Words.text(repo, state, offer.short)
+	%Terms.text = Words.text(names, offer.label)
+	%Hire.text = Words.text(names, offer.short)
 	%Hire.disabled = not offer.allowed()
 	%Refusal.visible = not offer.allowed()
-	%Refusal.text = "" if offer.allowed() else Words.text(repo, state, offer.error)
+	%Refusal.text = "" if offer.allowed() else Words.text(names, offer.error)

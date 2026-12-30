@@ -106,18 +106,18 @@ func piece(code: String) -> Node3D:
 
 ## Every piece of the laid sheet, freshly built and standing where we know it
 ## is (no push): a laid sheet, a changed regiment set.
-func rebuild(state: GameState) -> void:
+func rebuild(_state: GameState) -> void:
 	_clear()
 	var entries := _view.st.room.pieces_on(_view.laid_sheet(), _view.drawn())
 	var spot := _spread(entries)
 	for p in entries:
 		var code := p.code
-		_add(state, code, p.naval, spot[code])
+		_add(code, p.naval, spot[code])
 
 
 ## A state change: a moved piece is pushed over war_plot_push_s, a new piece
 ## built and a gone one freed, a changed pose or figure count rebuilt in place.
-func update(state: GameState) -> void:
+func update(_state: GameState) -> void:
 	var keep: Dictionary = {}
 	var entries := _view.st.room.pieces_on(_view.laid_sheet(), _view.drawn())
 	var spot := _spread(entries)
@@ -129,15 +129,15 @@ func update(state: GameState) -> void:
 		if node != null and _signature(code) != _sig.get(code, []):
 			var at := node.position
 			_remove(node)
-			node = _add(state, code, p.naval, at)
+			node = _add(code, p.naval, at)
 		elif node == null:
-			node = _add(state, code, p.naval, want)
+			node = _add(code, p.naval, want)
 		if _push.has(code) and (_push[code]["to"] as Vector3).distance_to(want) <= 0.00001:
 			pass   # already being pushed there: let the push finish
 		elif node.position.distance_to(want) > 0.00001:
 			_push[code] = {"from": node.position, "to": want, "left": _repo.bal("war_plot_push_s")}
 			_face(node, code, Vector2(want.x - node.position.x, want.z - node.position.z))
-		(node.get_node("Tag") as Label3D).text = Words.text(_repo, state, _view.st.room.tag_of(code))
+		(node.get_node("Tag") as Label3D).text = Words.text(_view.st.names, _view.st.room.tag_of(code))
 	for c: Node in get_children():
 		if not keep.has(String(c.get_meta("code", ""))):
 			_remove(c)
@@ -320,8 +320,8 @@ func _signature(code: String) -> Array:
 
 ## Build a piece, stand it at `at`, pose it (after it is in the tree: an
 ## AnimationPlayer outside it ignores a seek) and turn it.
-func _add(state: GameState, code: String, naval: bool, at: Vector3) -> Node3D:
-	var node := _build(state, code, naval)
+func _add(code: String, naval: bool, at: Vector3) -> Node3D:
+	var node := _build(code, naval)
 	node.position = at
 	add_child(node)
 	_pose(code, node)
@@ -346,7 +346,7 @@ func _face(node: Node3D, code: String, heading: Vector2) -> void:
 	figures.rotation.y = Map3DUnits.yaw_for(heading, at + Vector2(0.0, 1.0), at, art.stand_deg)
 
 
-func _build(state: GameState, code: String, naval: bool) -> Node3D:
+func _build(code: String, naval: bool) -> Node3D:
 	var root := Node3D.new()
 	root.name = code
 	root.set_meta("code", code)
@@ -359,7 +359,7 @@ func _build(state: GameState, code: String, naval: bool) -> Node3D:
 	if wood != "":
 		var top := _fill_wood(reg, wood, root)
 		root.set_meta("top_m", top)
-		root.add_child(_tag(state, code, side, top, _repo.bal("war_piece_plinth_mm") / 1000.0))
+		root.add_child(_tag(code, side, top, _repo.bal("war_piece_plinth_mm") / 1000.0))
 		_sig[code] = _signature(code)
 		return root
 	root.set_meta("top_m", base_h + (_repo.bal("war_token_h_mm") if naval else _repo.bal("war_piece_figure_mm")) / 1000.0)
@@ -401,7 +401,7 @@ func _build(state: GameState, code: String, naval: bool) -> Node3D:
 		_fill_token(reg, figures)
 	else:
 		_fill_figures(code, reg, figures)
-	root.add_child(_tag(state, code, side, _repo.bal("war_piece_figure_mm") / 1000.0 + base_h, side))
+	root.add_child(_tag(code, side, _repo.bal("war_piece_figure_mm") / 1000.0 + base_h, side))
 	_sig[code] = _signature(code)
 	return root
 
@@ -409,10 +409,10 @@ func _build(state: GameState, code: String, naval: bool) -> Node3D:
 ## The paper tag, at height `top`, war_tag_offset × `across` (the piece's
 ## base or plinth) to its right; its lettering is sized by the base's `side`,
 ## so a tag reads the same on every piece.
-func _tag(state: GameState, code: String, side: float, top: float, across: float) -> Label3D:
+func _tag(code: String, side: float, top: float, across: float) -> Label3D:
 	var tag := Label3D.new()
 	tag.name = "Tag"
-	tag.text = Words.text(_repo, state, _view.st.room.tag_of(code))
+	tag.text = Words.text(_view.st.names, _view.st.room.tag_of(code))
 	tag.font_size = int(_repo.bal("war_tag_font_px"))
 	tag.pixel_size = side / _repo.bal("war_tag_width_px")
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED

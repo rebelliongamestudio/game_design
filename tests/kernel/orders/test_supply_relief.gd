@@ -86,7 +86,7 @@ func __letter() -> Missive:
 
 
 func __said(letter: Missive) -> Array:
-	return MissiveBoard.facts_of(repo, s, letter).map(func(f: Missive.Fact) -> String: return Words.fact_line(repo, s, f))
+	return MissiveBoard.facts_of(repo, s, letter).map(func(f: Missive.Fact) -> String: return Words.fact_line(NameAnswers.of(repo, s), f))
 
 
 func __town(town: String) -> String:
@@ -234,8 +234,8 @@ func test_one_letter_and_one_order_for_all_of_them() -> void:
 		"Next town: %s can feed them for 40 days." % __town(near[1])])
 	var offers := MissiveBoard.orders_of(repo, s, letter)
 	assert_eq(offers.size(), 1)
-	assert_eq(Words.text(repo, s, offers[0].label), "Supply all 4 from %s" % __town(near[1]))
-	assert_true(offers[0].allowed(), Words.text(repo, s, offers[0].error))
+	assert_eq(Words.text(NameAnswers.of(repo, s), offers[0].label), "Supply all 4 from %s" % __town(near[1]))
+	assert_true(offers[0].allowed(), Words.text(NameAnswers.of(repo, s), offers[0].error))
 	for code in codes:
 		SupplyLine.edit_of(s, code).rate = 1200
 	__stock(near[1], codes, 80)
@@ -263,7 +263,7 @@ func test_the_page_says_and_offers_what_asking_for_each_does() -> void:
 	assert_eq([page.whole, page.facts.size(), page.orders], [false, 1, []], "what was written stands at once")
 	while not letters.read_on(page):
 		assert_eq(page.orders, [], "and the rest comes together")
-	assert_eq(page.facts.map(func(f: Missive.Fact) -> String: return Words.fact_line(repo, s, f)), __said(letter))
+	assert_eq(page.facts.map(func(f: Missive.Fact) -> String: return Words.fact_line(NameAnswers.of(repo, s), f)), __said(letter))
 	assert_eq(page.orders.map(func(o: OrderOffer) -> Dictionary: return o.to_dict()),
 		MissiveBoard.orders_of(repo, s, letter).map(func(o: OrderOffer) -> Dictionary: return o.to_dict()))
 	assert_eq([page.facts.size(), page.orders.size()], [2, 1], "the low stores and the next town; the order to it")

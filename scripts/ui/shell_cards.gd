@@ -24,7 +24,7 @@ func show_due() -> void:
 		return
 	if __card == null:
 		__make()
-	__card.open(kernel.data, due, FileAccess.file_exists(host.session.save_path))
+	__card.open(kernel.names, due, FileAccess.file_exists(host.session.save_path))
 	host.raise_from(__card)
 
 

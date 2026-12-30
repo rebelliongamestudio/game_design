@@ -32,6 +32,8 @@ var state: GameState
 var engine: TickEngine
 ## What the views ask about the units.
 var units: UnitAnswers
+## What the player's words ask: what a person and a unit are called.
+var names: NameAnswers
 ## ... about the land, its month and its realm, its laws, what it learns, and the crown's sieges.
 var land: LandAnswers
 var realm: RealmAnswers
@@ -124,6 +126,7 @@ func _init(repo: DataRepository) -> void:
 	data = repo
 	sight = SightAnswers.new(data, __state_now, __revision_now)
 	units = UnitAnswers.new(data, __state_now, __revision_now, sight)
+	names = NameAnswers.new(data, __state_now)
 	land = LandAnswers.new(data, __state_now)
 	realm = RealmAnswers.new(data, __state_now)
 	laws = LawAnswers.new(data, __state_now)

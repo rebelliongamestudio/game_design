@@ -20,7 +20,7 @@ func _send(f: Dictionary, quote: TaskView.Quote) -> OrderOutcome:
 	return ActionSystem.new(f.repo).execute(quote.request, f.state)
 
 func _words(f: Dictionary, message: Variant) -> String:
-	return Words.text(f.repo, f.state, message)
+	return Words.text(NameAnswers.of(f.repo, f.state), message)
 
 func test_view_is_empty_off_the_field_and_for_a_foe() -> void:
 	var f := _fixture()
@@ -60,7 +60,7 @@ func test_a_quote_costs_its_filing_only_and_cancel_quotes_its_own_action() -> vo
 	var quote := BattlePresentation.task_quote(f.repo, f.state, f.a, "defend")
 	assert_eq([quote.filing_gold, quote.courier_gold, quote.local], [1, 0, true])
 	assert_true(_send(f, quote).ok)
-	assert_eq(Words.text(f.repo, f.state, BattlePresentation.task_view(f.repo, f.state, f.a).current.task), "Steady defence")
+	assert_eq(Words.text(NameAnswers.of(f.repo, f.state), BattlePresentation.task_view(f.repo, f.state, f.a).current.task), "Steady defence")
 	var cancel := BattlePresentation.task_quote(f.repo, f.state, f.a, "cancel")
 	assert_eq(cancel.request.action_code, "BATTLE_TASK_CANCEL")
 	assert_false(cancel.request.params.has("task"))

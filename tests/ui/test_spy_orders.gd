@@ -108,7 +108,7 @@ func test_a_right_click_sends_the_chosen_units_there() -> void:
 	var town := data.capital_of(data.resolve_realm("raider_realm"))
 	map.ground_menu_requested.emit(town.at, Vector2(20, 20))
 	assert_eq(spies.item_count, 2)
-	assert_eq(spies.get_item_text(0), Words.say(data, session.kernel.state, "ui.map.army.besiege_here", {"n": 2}))
+	assert_eq(spies.get_item_text(0), Words.say(session.kernel.names, "ui.map.army.besiege_here", {"n": 2}))
 	assert_eq(spies.get_item_id(1), SpyOrderMenu.SEND)
 	spies.hide()
 	spies.id_pressed.emit(SpyOrderMenu.MARCH)

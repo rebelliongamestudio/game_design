@@ -87,5 +87,5 @@ func test_speeds_and_words() -> void:
 	assert_eq(Weather.speed_permille(repo, "rain"), rain)
 	assert_eq(Weather.speed_permille(repo, "no_such"), 1000, "unknown weather does not slow anyone")
 	assert_eq(Weather.describe_kind(repo, "clear"), WeatherKind.label_of(repo, "clear"), "clear slows nobody")
-	assert_eq(Words.text(repo, null, Weather.describe_kind(repo, "rain")), "%s — %s" % [Words.text(repo, null, WeatherKind.label_of(repo, "rain")),
+	assert_eq(Words.text(NameAnswers.of_the_tables(repo), Weather.describe_kind(repo, "rain")), "%s — %s" % [Words.text(NameAnswers.of_the_tables(repo), WeatherKind.label_of(repo, "rain")),
 		repo.weather_kinds["rain"].road_words])

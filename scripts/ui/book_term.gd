@@ -28,7 +28,7 @@ static func mark(control: Control, session: Session, term: String, tip := "") ->
 	control.queue_redraw()
 	if entry != "":
 		var title: Variant = BookEntry.by_code(session.kernel.data, entry).told(session.kernel.data, "title")
-		var said := Words.say(session.kernel.data, session.kernel.state, "ui.book.open_tip", {"title": title})
+		var said := Words.say(session.kernel.names, "ui.book.open_tip", {"title": title})
 		control.tooltip_text = said if tip == "" else "%s\n%s" % [tip, said]
 
 

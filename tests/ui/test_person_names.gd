@@ -24,7 +24,7 @@ func after_each() -> void:
 
 
 func _name(id: String) -> String:
-	return Words.person_name(session.kernel.data, session.kernel.state, id)
+	return Words.person_name(session.kernel.names, id)
 
 
 func _authored() -> Array:
@@ -71,8 +71,8 @@ func test_a_message_names_a_person_in_the_current_language() -> void:
 	TranslationServer.set_locale("zh")
 	var data := session.kernel.data
 	var state := session.kernel.state
-	assert_eq(Words.text(data, state, Msg.person("char_lord_edgar")), "Edgar Harrow 勋爵")
-	assert_eq(Words.text(data, state, Msg.person("nobody")), "nobody", "an id nothing holds is shown")
+	assert_eq(Words.text(session.kernel.names, Msg.person("char_lord_edgar")), "Edgar Harrow 勋爵")
+	assert_eq(Words.text(session.kernel.names, Msg.person("nobody")), "nobody", "an id nothing holds is shown")
 
 
 ## A name the state holds that the data did not author (an older save's) is its own.

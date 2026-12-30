@@ -265,6 +265,6 @@ func test_every_line_is_there_in_both_languages_with_its_names() -> void:
 	for locale: String in ["en", "zh"]:
 		TranslationServer.set_locale(locale)
 		for kind: String in params:
-			var said := Words.text(repo, s, TemplateVoicer.line(repo, "prepared_" + kind, [], s.tick, params[kind]))
+			var said := Words.text(NameAnswers.of(repo, s), TemplateVoicer.line(repo, "prepared_" + kind, [], s.tick, params[kind]))
 			assert_false("{" in said or "missing" in said or "council." in said, said)
 	TranslationServer.set_locale("en")

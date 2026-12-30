@@ -117,6 +117,28 @@ func test_by_default_a_regiment_on_a_towns_seat_stays() -> void:
 	assert_eq(sent.size(), HouseMen.regiments_of(data, s, "Harrow").filter(
 		func(c: String) -> bool: return ArmySeats.seated_in(data, s, c) == "").size())
 
+## Houses asked together share one reading of the land, of the enemy and of who speaks for whom.
+func test_houses_asked_together_answer_as_each_would_alone() -> void:
+	_regard(-10)
+	_foe_in(String(HouseContract.provinces_of(data, s, "Harrow")[0]))
+	var landless := "Nobody's"
+	var families := HouseContract.houses(data, s) + [landless]
+	var together := HouseSummons.answers(data, s, families)
+	assert_eq(together.keys(), families)
+	var said := {}
+	for family: String in families:
+		var alone := HouseSummons.answer(data, s, family, [])
+		var among := together[family]
+		assert_eq([among.answer, among.delay_days, among.sent, among.asked, among.shield_gold, among.score, among.next_gap],
+			[alone.answer, alone.delay_days, alone.sent, alone.asked, alone.shield_gold, alone.score, alone.next_gap], family)
+		assert_eq(among.score, HouseSummons.score(data, s, family), family)
+		said[alone.answer] = true
+	assert_gt(said.size(), 1, "they do not all answer alike")
+	assert_ne(together["Harrow"].score["enemy_house"], 0, "the enemy is on its land")
+	assert_eq(together[landless].answer, "refuse", "a house without land sends nobody")
+	assert_true(HouseSummons.answers(data, s, []).is_empty())
+
+
 ## --- the order ---
 
 func _ride() -> void:
@@ -375,7 +397,7 @@ func test_every_answer_reads_as_a_sentence() -> void:
 		reply.asked = asked
 		reply.sent.resize(sent)
 		reply.shield_gold = gold
-		return Words.text(data, s, RegimentLetters.summons_said(s, "Harrow", reply))
+		return Words.text(NameAnswers.of(data, s), RegimentLetters.summons_said(s, "Harrow", reply))
 	assert_eq(said.call("all", 1, 1, 0), "It sends its 1 regiment now")
 	assert_eq(said.call("half", 4, 2, 30), "It sends 2 regiments and 30 gold for the rest")
 	assert_eq(said.call("half", 1, 1, 0), "It sends 1 regiment and no gold")

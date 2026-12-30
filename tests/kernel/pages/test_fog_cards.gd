@@ -59,7 +59,7 @@ func _texts(s: GameState, card: FactCard) -> String:
 		said.append_array([f.label, f.text])
 		if f is FactCard.Stat:
 			said.append((f as FactCard.Stat).tooltip)
-	return " ".join(said.map(func(v: Variant) -> String: return Words.text(repo, s, v)))
+	return " ".join(said.map(func(v: Variant) -> String: return Words.text(NameAnswers.of(repo, s), v)))
 
 
 ## What is known of one thing on a fogged card, by the code of the fact.
@@ -83,7 +83,7 @@ func test_a_foreign_manor_card_shows_no_true_figures() -> void:
 	assert_false(_leaks(_texts(s, card), int(line["people"])), "people")
 	assert_false(card.estimates.is_empty())
 	for e in card.estimates:
-		assert_false(_leaks(Words.text(repo, s, e.text), int(line["tax"])), "tax")
+		assert_false(_leaks(Words.text(NameAnswers.of(repo, s), e.text), int(line["tax"])), "tax")
 
 
 func test_a_foreign_burg_card_is_fogged() -> void:
@@ -122,7 +122,7 @@ func test_a_foes_army_card_shows_words_not_figures() -> void:
 	for st in card.stats:
 		assert_false(st.code in ["army_morale", "army_supply", "army_training", "army_wounded"],
 			"a foe's card holds no inner figure: " + st.code)
-	assert_eq(Words.text(repo, s, card.stat("army").text), Words.text(repo, s, Intel.magnitude(repo, total)), "the army stat is the magnitude word")
+	assert_eq(Words.text(NameAnswers.of(repo, s), card.stat("army").text), Words.text(NameAnswers.of(repo, s), Intel.magnitude(repo, total)), "the army stat is the magnitude word")
 	var text := _texts(s, card)
 	assert_false(_leaks(text, total - 123), "no exact men under arms")
 	assert_false(_leaks(text, total), "no exact headcount")
@@ -130,7 +130,7 @@ func test_a_foes_army_card_shows_words_not_figures() -> void:
 	assert_false(text.contains("123"), "no exact dead")
 	DevMode.on = true
 	var seen := MapRegiments.army_card(repo, code, s)
-	assert_eq(Words.text(repo, s, seen.stat("army").text), "%s (321 wounded)" % Msg.grouped(total - 123), "dev mode still sees it all")
+	assert_eq(Words.text(NameAnswers.of(repo, s), seen.stat("army").text), "%s (321 wounded)" % Msg.grouped(total - 123), "dev mode still sees it all")
 
 
 func test_a_report_shows_up_on_the_card_with_its_tag() -> void:
@@ -140,8 +140,8 @@ func test_a_report_shows_up_on_the_card_with_its_tag() -> void:
 	MissiveLog.add(repo, s, SpySystem.report(repo, s, at, 900, 0))
 	var card := MapCards.manor_card(repo, s, cell)
 	var people := _known(card, "people")
-	assert_string_contains(Words.text(repo, s, people.text), "≈")
-	assert_string_contains(Words.text(repo, s, people.tag), "spy")
+	assert_string_contains(Words.text(NameAnswers.of(repo, s), people.text), "≈")
+	assert_string_contains(Words.text(NameAnswers.of(repo, s), people.tag), "spy")
 	assert_eq(people.column, "credible")
 
 
@@ -171,7 +171,7 @@ func test_our_own_kingdoms_population_is_grouped() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var realm := repo.resolve_realm("player_realm")
 	var pop := repo.kingdoms[realm].population
-	var lines: Array = Words.worded(repo, s, MapObjects.kingdom_lines(repo, repo.kingdoms[realm], s))
+	var lines: Array = Words.worded(NameAnswers.of(repo, s), MapObjects.kingdom_lines(repo, repo.kingdoms[realm], s))
 	assert_has(lines, "Population: " + Msg.num(pop))
 
 
@@ -218,8 +218,8 @@ func test_a_spy_sent_to_a_town_answers_its_card() -> void:
 		assert_not_null(town_people, "a report from a town's cell carries the town's people")
 		var card := MapCards.burg_card(repo, s, code)
 		var row := _known(card, "town_people")
-		assert_eq(Words.text(repo, s, row.text), Words.text(repo, s, town_people.told()), "the card reads the town's own estimate")
-		assert_string_contains(Words.text(repo, s, row.tag), "spy")
+		assert_eq(Words.text(NameAnswers.of(repo, s), row.text), Words.text(NameAnswers.of(repo, s), town_people.told()), "the card reads the town's own estimate")
+		assert_string_contains(Words.text(NameAnswers.of(repo, s), row.tag), "spy")
 		assert_false(_leaks(_texts(s, card), b.population), "still no true figure")
 		return
 	fail_test("no foreign town a spy can reach on this pack")
@@ -266,7 +266,7 @@ func _two_goods_manor(s: GameState) -> int:
 		var chief := int(ManorEconomy.focus_units(repo, s, id, int(line["people"]), s.tick)["units"])
 		if chief <= 0 or chief == total:
 			continue
-		if Words.text(repo, s, Intel.magnitude(repo, chief)) != Words.text(repo, s, Intel.magnitude(repo, total)):
+		if Words.text(NameAnswers.of(repo, s), Intel.magnitude(repo, chief)) != Words.text(NameAnswers.of(repo, s), Intel.magnitude(repo, total)):
 			return id
 		if fallback < 0:
 			fallback = id
@@ -288,16 +288,16 @@ func test_the_cards_output_is_the_chief_good_the_spy_reports() -> void:
 	var card := MapCards.manor_card(repo, s, cell)
 	assert_eq(card.known, "general")
 	var output := _known(card, "output")
-	assert_eq(Words.text(repo, s, output.label), label, "the row is named for the chief good")
-	assert_eq(Words.text(repo, s, output.text), Words.text(repo, s, Intel.magnitude(repo, int(chief["units"]))),
+	assert_eq(Words.text(NameAnswers.of(repo, s), output.label), label, "the row is named for the chief good")
+	assert_eq(Words.text(NameAnswers.of(repo, s), output.text), Words.text(NameAnswers.of(repo, s), Intel.magnitude(repo, int(chief["units"]))),
 		"in words, the chief good's own units")
 	var at := MapTerrain.cell_center(repo, repo.cells[cell])
 	var m := SpySystem.report(repo, s, at, 1000, 0)
 	MissiveLog.add(repo, s, m)
 	var said := m.fact("output") as Missive.Span
-	assert_eq(Words.text(repo, s, said.label), label, "the report names the same good")
+	assert_eq(Words.text(NameAnswers.of(repo, s), said.label), label, "the report names the same good")
 	assert_true(said.lo <= int(chief["units"]) and int(chief["units"]) <= said.hi,
 		"the estimate brackets the chief good's units")
 	output = _known(MapCards.manor_card(repo, s, cell), "output")
-	assert_eq(Words.text(repo, s, output.label), label)
-	assert_eq(Words.text(repo, s, output.text), Words.text(repo, s, said.told()), "the card shows the report's estimate")
+	assert_eq(Words.text(NameAnswers.of(repo, s), output.label), label)
+	assert_eq(Words.text(NameAnswers.of(repo, s), output.text), Words.text(NameAnswers.of(repo, s), said.told()), "the card shows the report's estimate")

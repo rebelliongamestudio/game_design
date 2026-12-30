@@ -83,11 +83,11 @@ func test_the_stance_rides_by_courier_and_waits_for_the_day_to_end() -> void:
 	assert_lt(float(s.metrics["treasury"]), before)
 	var fee := false
 	for reason: Variant in out.reasons_under("treasury"):
-		if Words.text(repo, s, reason).begins_with("a courier rides for"):
+		if Words.text(NameAnswers.of(repo, s), reason).begins_with("a courier rides for"):
 			fee = true
 	assert_true(fee, "the fee is a ledger line with its reason")
 	var card := CourierCard.card(repo, s, c.id)
-	assert_eq(Words.text(repo, s, card.fact("carrying").text), "Stance orders: " + repo.battle_stances["hold"].label,
+	assert_eq(Words.text(NameAnswers.of(repo, s), card.fact("carrying").text), "Stance orders: " + repo.battle_stances["hold"].label,
 		"his card says what he carries")
 	assert_eq(s.regiments[code].stance, "steady", "nothing changes until he arrives")
 	# a standing order is not a halt: the march's arrival day ignores him
@@ -100,7 +100,7 @@ func test_the_stance_rides_by_courier_and_waits_for_the_day_to_end() -> void:
 	assert_eq(s.regiments[code].stance, "steady", "the day he lands still runs on the old stance")
 	assert_eq(s.regiments[code].stance_next, "hold")
 	var receipt: Missive = s.missives.back()
-	assert_string_contains(str(receipt.facts.map(func(f: Missive.Fact) -> String: return Words.text(repo, s, f.told()))), repo.battle_stances["hold"].label,
+	assert_string_contains(str(receipt.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of(repo, s), f.told()))), repo.battle_stances["hold"].label,
 		"the receipt names the stance")
 	BattleDay.settle_day(repo, s)
 	assert_eq(s.regiments[code].stance, "hold", "from the next day on")

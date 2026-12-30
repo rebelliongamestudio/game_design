@@ -61,7 +61,7 @@ func show_tab(tab: String) -> void:
 func _render() -> void:
 	if session.kernel.state == null:
 		return
-	_title.text = Words.say(session.kernel.data, session.kernel.state, "ui.scene.hud.bottom_bar.bar.row." + _current_tab.to_lower() + ".text")
+	_title.text = Words.say(session.kernel.names, "ui.scene.hud.bottom_bar.bar.row." + _current_tab.to_lower() + ".text")
 	_grid.visible = _current_tab != "CHRONICLE"
 	__stories.visible = not _grid.visible
 	__nothing_yet.visible = false
@@ -96,7 +96,7 @@ func __show_stories() -> void:
 	for i in stories.size():
 		if i == __stories.get_child_count():
 			__stories.add_child(STORY.instantiate())
-		(__stories.get_child(i) as ChronicleStory).fill(session.kernel.data, session.kernel.state, stories[i])
+		(__stories.get_child(i) as ChronicleStory).fill(session.kernel.names, stories[i])
 
 
 func _add_row_cells(row: Array) -> void:
@@ -111,7 +111,7 @@ func _add_row_cells(row: Array) -> void:
 func _headers_for(tab: String) -> Array:
 	if tab == "FAMILIES":
 		return ["ui.info.house", "ui.info.members", "ui.info.seats", "ui.info.standing"].map(
-			func(key: String) -> String: return Words.say(session.kernel.data, session.kernel.state, key))
+			func(key: String) -> String: return Words.say(session.kernel.names, key))
 	return []
 
 func _seat_holder(seat: String) -> Character:
@@ -123,13 +123,13 @@ func _rows_for(tab: String) -> Array:
 		"FAMILIES":
 			return _family_rows()
 		"RELIGION":
-			var rows2 := [[Words.say(session.kernel.data, session.kernel.state, "ui.info.church_opinion"), str(int(session.kernel.realm.figure("church_opinion")))]]
+			var rows2 := [[Words.say(session.kernel.names, "ui.info.church_opinion"), str(int(session.kernel.realm.figure("church_opinion")))]]
 			var chaplain := _seat_holder("chaplain")
 			if chaplain != null:
-				rows2.append([Words.say(session.kernel.data, session.kernel.state, "ui.info.chaplain"), Words.say(session.kernel.data, session.kernel.state, "ui.info.chaplain_line", {"name": Msg.person(chaplain.id), "piety": int(chaplain.attributes["piety"])})])
+				rows2.append([Words.say(session.kernel.names, "ui.info.chaplain"), Words.say(session.kernel.names, "ui.info.chaplain_line", {"name": Msg.person(chaplain.id), "piety": int(chaplain.attributes["piety"])})])
 			var cassian := session.kernel.people.person("char_prophet_cassian")
 			if cassian != null:
-				rows2.append([Words.say(session.kernel.data, session.kernel.state, "ui.info.street_preacher"), Words.say(session.kernel.data, session.kernel.state, "ui.info.preacher_line", {"name": Msg.person(cassian.id), "opinion": cassian.opinion})])
+				rows2.append([Words.say(session.kernel.names, "ui.info.street_preacher"), Words.say(session.kernel.names, "ui.info.preacher_line", {"name": Msg.person(cassian.id), "opinion": cassian.opinion})])
 			return rows2
 	return []
 
@@ -158,9 +158,9 @@ func _family_rows() -> Array:
 			h["rated"] = int(h["rated"]) + 1
 		for seat in council:
 			if council[seat] == id:
-				(h["seats"] as Array).append(Words.text(session.kernel.data, session.kernel.state, session.kernel.data.seats[seat].named()) if session.kernel.data.seats.has(seat) else seat)
+				(h["seats"] as Array).append(Words.text(session.kernel.names, session.kernel.data.seats[seat].named()) if session.kernel.data.seats.has(seat) else seat)
 		if id == "you":
-			(h["seats"] as Array).append(Words.say(session.kernel.data, session.kernel.state, "ui.info.crown"))
+			(h["seats"] as Array).append(Words.say(session.kernel.names, "ui.info.crown"))
 	var names := houses.keys()
 	names.sort()
 	names.sort_custom(func(a, b): return int(houses[a]["members"]) > int(houses[b]["members"]))

@@ -18,7 +18,7 @@ func test_campaign_starts_with_csv_graph() -> void:
 	assert_eq(e.type, row.rel_type)
 	assert_eq(e.sentiment, float(row.sentiment))
 	assert_eq(e.baseline, float(row.sentiment))
-	assert_eq(Words.text(data, state, e.log[0].reason), row.reason, "the CSV's reason opens the log")
+	assert_eq(Words.text(NameAnswers.of(data, state), e.log[0].reason), row.reason, "the CSV's reason opens the log")
 
 func test_adjust_shocks_clamp_and_log_reason() -> void:
 	RelationshipGraph.adjust(state, "you", "char_queen", -25.0, "a forgotten anniversary", 7)
@@ -70,11 +70,11 @@ func test_tick_engine_reports_relationship_deltas() -> void:
 func test_ties_order_by_strength_and_cap() -> void:
 	# King Aldric's strongest ties are both with Lord Malvern (+75 incoming
 	# liege, +70 outgoing ally) — the story's most-trusted adviser.
-	var lines := Words.each(data, state, RelationshipGraph.ties_for(state, "you", 2))
+	var lines := Words.each(NameAnswers.of(data, state), RelationshipGraph.ties_for(state, "you", 2))
 	assert_eq(lines.size(), 2)
 	for line: String in lines:
 		assert_string_contains(line, "Malvern")
-	assert_string_contains("\n".join(Words.each(data, state, RelationshipGraph.ties_for(state, "you"))), "Victoria")
+	assert_string_contains("\n".join(Words.each(NameAnswers.of(data, state), RelationshipGraph.ties_for(state, "you"))), "Victoria")
 
 func test_ties_for_are_the_same_ties_as_messages() -> void:
 	var ties := RelationshipGraph.ties_for(state, "you", 2)
@@ -83,11 +83,11 @@ func test_ties_for_are_the_same_ties_as_messages() -> void:
 		assert_true(Msg.is_message(tie))
 		assert_true(String(tie["key"]) in ["opinion.tie.feels", "opinion.tie.regarded"])
 		assert_eq(String(tie["params"]["character"]), "char_lord_malvern")
-		assert_string_contains(Words.text(data, state, tie), "Malvern")
-	assert_eq(Words.text(data, state, ties[0]) + "|" + Words.text(data, state, ties[1]),
+		assert_string_contains(Words.text(NameAnswers.of(data, state), tie), "Malvern")
+	assert_eq(Words.text(NameAnswers.of(data, state), ties[0]) + "|" + Words.text(NameAnswers.of(data, state), ties[1]),
 		"Lord Malvern regards them (liege, +75): he set the crown on this king's head and means to keep it there"
 		+ "|Lord Malvern (ally, +70): the one voice he trusts entire")
-	for line: String in Words.each(data, state, RelationshipGraph.ties_for(state, "you")):
+	for line: String in Words.each(NameAnswers.of(data, state), RelationshipGraph.ties_for(state, "you")):
 		assert_string_contains(PromptBuilder.persona_context("you", SuiteData.kernel(data, state)), line, "the prompt reads the dossier's ties")
 
 

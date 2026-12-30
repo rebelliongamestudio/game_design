@@ -71,7 +71,7 @@ func _enter_tree() -> void:
 func __stop_without_data() -> void:
 	push_error("the game's data did not load: " + DataRepository.last_error)
 	process_mode = Node.PROCESS_MODE_DISABLED
-	OS.alert(Words.say(null, null, "ui.launch.no_data", {"why": DataRepository.last_error}),
+	OS.alert(Words.say(null, "ui.launch.no_data", {"why": DataRepository.last_error}),
 		String(ProjectSettings.get_setting("application/config/name")))
 	get_tree().quit(1)
 
@@ -493,7 +493,7 @@ func __press_to_leave(button: Button, leave: Callable, line := "ui.menu.unsaved"
 		return
 	__asked = button
 	__asked_words = button.text
-	button.text = Words.say(null, null, "ui.dossier.press_again", {"order": __asked_words})
+	button.text = Words.say(null, "ui.dossier.press_again", {"order": __asked_words})
 	__asked_line = Msg.make(line)
 	__say_in_pause(__asked_line)
 
@@ -544,7 +544,7 @@ func __turn_council_help() -> void:
 
 func __word_council_help() -> void:
 	if session.kernel.state != null:
-		__council_help.text = Words.say(null, null, "ui.settings.council_help_first_year" if not session.kernel.court.keeps_to_a_phase() \
+		__council_help.text = Words.say(null, "ui.settings.council_help_first_year" if not session.kernel.court.keeps_to_a_phase() \
 			else "ui.settings.council_help_always")
 
 
@@ -563,7 +563,7 @@ func _on_menu_save() -> void:
 ## The pause menu's status line: `said`, worded again when the language changes.
 func __say_in_pause(said: Dictionary) -> void:
 	_pause_said = said
-	_pause_status.text = Words.text(session.kernel.data, session.kernel.state, said)
+	_pause_status.text = Words.text(session.kernel.names, said)
 
 ## The title's two doors into a reign (the shell's hook, called as it shows the title).
 func _wire_title(menu: Node) -> void:

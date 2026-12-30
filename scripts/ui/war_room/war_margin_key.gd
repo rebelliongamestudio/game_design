@@ -55,7 +55,7 @@ func _notification(what: int) -> void:
 ## The rose's hint and the legend in the current language.
 func reword() -> void:
 	if _repo != null:
-		tooltip_text = Words.say(_repo, null, "ui.war.margin.turn_to_foot")
+		tooltip_text = Words.say(NameAnswers.of_the_tables(_repo), "ui.war.margin.turn_to_foot")
 		queue_redraw()
 
 
@@ -130,7 +130,7 @@ func _draw() -> void:
 		_draw_mark(String(LEGEND[i]["key"]), Rect2(x, y - row_h * 0.35, mark_w, row_h * 0.7), ink)
 		if font != null:
 			DrawText.line(self, font, Vector2(x + mark_w + _repo.bal("war_key_gap_px"), y + float(font_px) * 0.35),
-				Words.say(_repo, null, "ui.war.legend." + String(LEGEND[i]["key"])), HORIZONTAL_ALIGNMENT_LEFT, label_width(_repo, size.x), font_px, ink)
+				Words.say(NameAnswers.of_the_tables(_repo), "ui.war.legend." + String(LEGEND[i]["key"])), HORIZONTAL_ALIGNMENT_LEFT, label_width(_repo, size.x), font_px, ink)
 
 
 ## The width a legend word gets in a slip `slip_w` wide: its column less the

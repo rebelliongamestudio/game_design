@@ -69,7 +69,7 @@ func __says(letter: Missive) -> Array:
 
 
 func __text(letter: Missive) -> String:
-	return "\n".join(PackedStringArray(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(data, s, f.told()))))
+	return "\n".join(PackedStringArray(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of(data, s), f.told()))))
 
 
 func test_it_needs_a_spymaster_and_takes_one_person_at_a_time() -> void:

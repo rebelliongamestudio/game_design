@@ -137,7 +137,7 @@ func __month_words(repo: DataRepository, axis: String) -> String:
 ## A law by its name, or by its value when more than one of its values would move the score.
 func __law_words(repo: DataRepository, law: String, axis: String) -> String:
 	var movers := repo.laws[law].values().filter(func(value: String) -> bool: return LawRule.decree_points(repo, law, value, axis) != 0)
-	return (Words.value_word(session.kernel.laws.decreed(law)) if movers.size() > 1 else Words.law_label(repo, law)).to_lower()
+	return (Words.value_word(session.kernel.laws.decreed(law)) if movers.size() > 1 else Words.law_label(session.kernel.names, law)).to_lower()
 
 
 # ---- the foot ----------------------------------------------------------
@@ -171,7 +171,7 @@ func __write_choice(repo: DataRepository, state: GameState, thing: LearningRule)
 	var why := session.kernel.orders.refusal_of(__order(thing.code))
 	%Seal.disabled = not Msg.is_ok(why)
 	%Refused.visible = not Msg.is_ok(why)
-	%Refused.text = Words.text(repo, state, why)
+	%Refused.text = Words.text(session.kernel.names, why)
 
 
 func __last_chosen() -> LearningAnswers.Choice:
@@ -211,7 +211,7 @@ static func __order(code: String) -> ActionRequest:
 
 
 func __say(key: String, params: Dictionary = {}) -> String:
-	return Words.say(session.kernel.data, session.kernel.state, key, params)
+	return Words.say(session.kernel.names, key, params)
 
 
 ## Test seams.

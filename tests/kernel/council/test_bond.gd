@@ -41,7 +41,7 @@ func __give() -> void:
 func __page() -> Dictionary:
 	var out := {}
 	for f: Missive.Fact in MissiveBoard.facts_of(data, s, MissiveLog.column(s, "truth")[0]):
-		out[f.key] = Words.text(data, s, f.told())
+		out[f.key] = Words.text(NameAnswers.of(data, s), f.told())
 	return out
 
 
@@ -55,7 +55,7 @@ func test_every_answer_to_the_dukes_offer_writes_the_page() -> void:
 			assert_eq(MissiveLog.column(one, "truth").size(), 1, "%s/%s" % [beat, id])
 			assert_eq(MissiveLog.unseen(one), 1)
 			assert_true(done.any(func(e: Effect) -> bool:
-				return e is Effect.Deed and e.kind == "bond" and Words.text(data, one, e.reason).contains("MISSIVE")),
+				return e is Effect.Deed and e.kind == "bond" and Words.text(NameAnswers.of(data, one), e.reason).contains("MISSIVE")),
 				"and the player is told where it lies")
 
 
@@ -68,7 +68,7 @@ func test_the_page_holds_every_line_and_the_day_it_is_read() -> void:
 	assert_string_contains(page["grain"], "39,600")
 	assert_string_contains(page["unrest"], "25")
 	assert_string_contains(page["peasant_contentment"], "45")
-	assert_eq(page["due"], Words.text(data, s, Calendar.date(11, 1)))
+	assert_eq(page["due"], Words.text(NameAnswers.of(data, s), Calendar.date(11, 1)))
 
 
 func test_the_page_tells_the_realm_as_it_stands() -> void:
@@ -145,7 +145,7 @@ func test_the_ending_says_which_line_decided_it() -> void:
 	s.tick += 1
 	var ending := EventSystem.new(data).roll(s)
 	assert_eq(ending.event_id, "c0_16")
-	var said := Words.text(data, s, ending.note)
+	var said := Words.text(NameAnswers.of(data, s), ending.note)
 	assert_string_contains(said, "2,400 short")
 	assert_string_contains(said, "6 too high")
 	assert_false(said.contains("13,500"), "nothing of a line that was met")

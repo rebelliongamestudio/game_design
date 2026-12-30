@@ -295,7 +295,7 @@ func show_speaker(portrait_id: String, speaker: String) -> void:
 	fill_portrait(host.get_node("%BioArt"), portrait_id, true)
 	var c := host.session.kernel.people.person(portrait_id)
 	show(c != null)
-	host.get_node("%MinisterName").text = Words.person_name(host.session.kernel.data, host.session.kernel.state, c.id) if c != null else ConversationScene.speaker_name(host.session.kernel, speaker)
+	host.get_node("%MinisterName").text = Words.person_name(host.session.kernel.names, c.id) if c != null else ConversationScene.speaker_name(host.session.kernel, speaker)
 	var arms := HouseArms.texture_of_house(host.session.kernel.data, host.session.kernel.land, c.family_name) if c != null else null
 	plate_arms.set_texture(arms)
 	plate_arms.visible = arms != null
@@ -307,14 +307,14 @@ func show_speaker(portrait_id: String, speaker: String) -> void:
 	for child in host.get_node("%ToolsList").get_children():
 		child.queue_free()
 	# TIES tab: who this person loves and hates, live from the graph.
-	host.get_node("%TiesText").text = "\n".join(Words.each(host.session.kernel.data, host.session.kernel.state,
+	host.get_node("%TiesText").text = "\n".join(Words.each(host.session.kernel.names,
 		host.session.kernel.people.ties_of(portrait_id))) \
 		if c != null and host.session.kernel.state != null else ""
 	__fill_factions(portrait_id if c != null else "")
 	orders.show_for(portrait_id if c != null else "")
 	if c == null:
 		return
-	host.get_node("%MinisterTitle").text = Words.text(host.session.kernel.data, host.session.kernel.state, host.session.kernel.data.seats[c.seat].named()) \
+	host.get_node("%MinisterTitle").text = Words.text(host.session.kernel.names, host.session.kernel.data.seats[c.seat].named()) \
 		if host.session.kernel.data.seats.has(c.seat) else String(c.seat).capitalize()
 	host.get_node("%OpinionBar").value = c.opinion
 	var tone: Color = UiPalette.ink("good" if c.opinion >= 0 else "bad") if on_paper \
@@ -324,8 +324,8 @@ func show_speaker(portrait_id: String, speaker: String) -> void:
 	host.get_node("%OpinionValue").add_theme_color_override("font_color", tone)
 	# Readable causality (invariant 4), where CK3 puts it: hover the number
 	# and read why.
-	var why := CharacterPortrait.opinion_summary(c, host.session.kernel.data, host.session.kernel.state)
-	host.get_node("%OpinionValue").tooltip_text = Words.say(host.session.kernel.data, host.session.kernel.state, "ui.talk.opinion", {"opinion_signed": c.opinion}) + (why if why != "" else "\n" + Words.say(host.session.kernel.data, host.session.kernel.state, "ui.talk.opinion_still"))
+	var why := CharacterPortrait.opinion_summary(c, host.session.kernel.names)
+	host.get_node("%OpinionValue").tooltip_text = Words.say(host.session.kernel.names, "ui.talk.opinion", {"opinion_signed": c.opinion}) + (why if why != "" else "\n" + Words.say(host.session.kernel.names, "ui.talk.opinion_still"))
 	for sk in AuthoredPerson.SKILLS:
 		var value := int(c.skills.get(sk, 0))
 		skill_bars[sk].value = value
@@ -335,8 +335,8 @@ func show_speaker(portrait_id: String, speaker: String) -> void:
 	for t in c.traits:
 		var row: CharacterTrait = host.session.kernel.data.traits.get(t)
 		var chip := Label.new()
-		chip.text = Words.text(host.session.kernel.data, host.session.kernel.state, row.named()) if row != null else String(t)
-		chip.tooltip_text = Words.text(host.session.kernel.data, host.session.kernel.state, row.explained()) if row != null else ""
+		chip.text = Words.text(host.session.kernel.names, row.named()) if row != null else String(t)
+		chip.tooltip_text = Words.text(host.session.kernel.names, row.explained()) if row != null else ""
 		chip.mouse_filter = Control.MOUSE_FILTER_STOP
 		host.get_node("%TraitChips").add_child(chip)
 		if __themed(chip, &"TraitChip", "normal"):
@@ -353,9 +353,9 @@ func show_speaker(portrait_id: String, speaker: String) -> void:
 	# be asked to make, by their human-readable labels — seat-bound kingdom
 	# operations in gold, person-to-person tools in teal (CharacterTools).
 	for entry in CharacterTools.kingdom_tools(host.session.kernel.data, c):
-		host.get_node("%ToolsList").add_child(__tool_row(Words.text(host.session.kernel.data, host.session.kernel.state, entry["label"]), UiPalette.TOOL_KINGDOM))
+		host.get_node("%ToolsList").add_child(__tool_row(Words.text(host.session.kernel.names, entry["label"]), UiPalette.TOOL_KINGDOM))
 	for entry in CharacterTools.personal_tools(host.session.kernel.data, c):
-		host.get_node("%ToolsList").add_child(__tool_row(Words.text(host.session.kernel.data, host.session.kernel.state, entry["label"]),
+		host.get_node("%ToolsList").add_child(__tool_row(Words.text(host.session.kernel.names, entry["label"]),
 			UiPalette.table_color("tool_personal", UiPalette.TOOL_PERSONAL) if on_paper else UiPalette.TOOL_PERSONAL))
 
 
@@ -367,14 +367,13 @@ func __fill_factions(who: String) -> void:
 		box.remove_child(child)
 		child.queue_free()
 	var data := host.session.kernel.data
-	var state := host.session.kernel.state
 	for line in host.session.kernel.people.truth_of(who):
-		box.add_child(MapDetailPanel.card_line(Words.text(data, state, line)))
+		box.add_child(MapDetailPanel.card_line(Words.text(host.session.kernel.names, line)))
 	var facts := host.detail_panel()
 	if who == "" or facts == null:
 		return
 	for faction in host.session.kernel.people.factions_of(who):
-		box.add_child(facts.page_link(faction, Words.say(data, state, "card.house.party",
+		box.add_child(facts.page_link(faction, Words.say(host.session.kernel.names, "card.house.party",
 			{"character": who, "faction": data.factions[faction].named()}), MapTarget.faction(faction)))
 
 
