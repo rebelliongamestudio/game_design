@@ -24178,16 +24178,16 @@ msgid "news.courier.many_supply_ride"
 msgstr "Couriers ride for {town} with supply orders for {who}."
 
 msgid "news.courier.report_delivered"
-msgstr "The battle report from {place} has come."
+msgstr "A letter from the siege of {place} has come."
 
 msgid "news.courier.report_fuse"
-msgstr "The battle report from {place} never arrived."
+msgstr "A letter from the siege of {place} never arrived."
 
 msgid "news.courier.report_rides"
-msgstr "A courier rides from {place} with a battle report."
+msgstr "A courier sets out with a letter from the siege of {place}."
 
 msgid "news.courier.report_slow"
-msgstr "The courier with the battle report from {place} is held up by {weather_lower}."
+msgstr "The courier with a letter from the siege of {place} is held up by {weather_lower}."
 
 msgid "news.courier.rides"
 msgstr "A courier rides for {regiment}."
