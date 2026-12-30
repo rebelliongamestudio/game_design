@@ -51,6 +51,11 @@ var __supply := SupplyToday.new()
 ## day's last substep has still to lay (ArmyMarch.lay_roads).
 var __march: MarchStep = null
 var __roads_due: Dictionary[String, bool] = {}
+## The hosts that have still to decide today (__think_next).
+var __thinkers: Array[String] = []
+## The days to the horse fair, by horse and on foot, as the pieces before its letter found them.
+var __fair_horse := 0
+var __fair_foot := 0
 
 func _init(d: DataRepository) -> void:
 	data = d
@@ -116,6 +121,7 @@ func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
 	__piece = 0
 	__march = null
 	__roads_due.clear()
+	__thinkers.clear()
 	# Where a fresh day starts, before anything moves: kept in the day's own
 	# journal, so the day's news (works crossing a milestone, the
 	# letters that came) is measured from it even across a pause and a save.
@@ -288,7 +294,8 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			return __run_pieces([
 				func() -> void:
 					day_ai = EnemyAi.step_day(data, state)
-					day_ai.append_array(EnemyAi.think_day(data, state)),
+					__thinkers = EnemyAi.thinkers(data, state),
+				func() -> bool: return __think_next(state),
 				func() -> void: HouseLevies.defend_day(data, state),
 				func() -> void:
 					for m in EnemyAi.warnings(data, state):
@@ -381,18 +388,33 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			if not state.day_resolution.closes_month():
 				state.day = mini(state.day_resolution.day + 1, Calendar.DAYS_PER_TICK)
 		"COMPLETE":
-			events.open_day(state)
-			FirstMonthLetters.settle_day(data, state)
-			for rule in Learnings.newly_open(data, state):   # whatever moved the score today
-				MissiveLog.add(data, state, RealmLetters.learning_open(data, state, rule))
+			return __run_pieces([
+				func() -> void: events.open_day(state),
+				func() -> void: FirstMonthLetters.settle_works(data, state),
+				func() -> void: __fair_horse = FirstMonthLetters.horse_fair_days(data, state, "cavalry"),
+				func() -> void: __fair_foot = FirstMonthLetters.horse_fair_days(data, state, "infantry"),
+				func() -> void:
+					FirstMonthLetters.settle_horse_fair(data, state, __fair_horse, __fair_foot)
+					for rule in Learnings.newly_open(data, state):   # whatever moved the score today
+						MissiveLog.add(data, state, RealmLetters.learning_open(data, state, rule)),
+			], in_parts)
 	return Progress.new()
 
 
-## Runs a phase's pieces in order from the one it is at; with `in_parts` one a call.
+## The next host's decision of the day; whether another has still to decide. Each may search long roads.
+func __think_next(state: GameState) -> bool:
+	if not __thinkers.is_empty():
+		day_ai.append_array(EnemyAi.decide(data, state, __thinkers.pop_front()))
+	return not __thinkers.is_empty()
+
+
+## Runs a phase's pieces in order from the one it is at; with `in_parts` one a call. A piece that answers true
+## has more of the same to do and is called again before the next.
 func __run_pieces(pieces: Array[Callable], in_parts: bool) -> Progress:
 	while __piece < pieces.size():
-		pieces[__piece].call()
-		__piece += 1
+		var more: Variant = pieces[__piece].call()
+		if not (more is bool and more):
+			__piece += 1
 		if in_parts and __piece < pieces.size():
 			return Progress.new(Progress.RUNNING)
 	__piece = 0
@@ -577,7 +599,7 @@ var newly_idle: Array = []
 var began_withholding: Array[String] = []
 
 ## The steward's report on the month being settled, from its figures (__month_towns) to its
-## filing (__month_turn); null in the opening tick. Never saved.
+## filing (__month_concerns); null in the opening tick. Never saved.
 var steward_letter: Missive = null
 
 ## The month's hazard news (Hazards: the toll, then the endings), for the news bar.
@@ -660,6 +682,8 @@ func __month_pieces(state: GameState) -> Array[Callable]:
 		func() -> void: __month_laws(state, last_month_report),
 		func() -> void: __month_supply(state),
 		func() -> void: __month_turn(state, last_month_report),
+		func() -> void: __month_concerns(state, last_month_report),
+		func() -> void: __month_offers(state, last_month_report),
 	])
 	return pieces
 
@@ -711,7 +735,7 @@ func __month_towns(state: GameState) -> void:
 	TownStores.reconcile(data, state)
 	# The steward's report on the month just settled: ground
 	# truth. Its figures are taken here, and it is filed once the council's
-	# concerns are known (__month_turn), which say whether anything is wrong. The reign's OPENING tick (tick 0, run once at the
+	# concerns are known (__month_concerns), which say whether anything is wrong. The reign's OPENING tick (tick 0, run once at the
 	# start before any day is played) settles no real month, so it files no
 	# report — tick is 0 here only on that one call;
 	# every later settled month has already been incremented past it.
@@ -813,10 +837,18 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 	StoryWatch.settle(data, state)   # the factions and the stories have moved, and the council's worries ask
 	Bond.open_month(data, state)
 	CapitalGuard.settle_month(data, state)
+
+
+## What the council finds grave as the new month begins, and the Steward's report, which says whether anything is.
+func __month_concerns(state: GameState, r: TickReport) -> void:
 	r.concerns = ConcernScanner.today(state, data, r)
 	if steward_letter != null:
 		MonthLetters.steward_judges(state, steward_letter, r.concerns)
 		MissiveLog.add(data, state, steward_letter)
+
+
+## What the council proposes about it, and the month's books closed.
+func __month_offers(state: GameState, r: TickReport) -> void:
 	r.suggestions = suggestions.generate(state, r.concerns, r.income("treasury"))
 	SuggestionGenerator.remember(state, r.suggestions)
 	Remarks.settle_month(data, state, r)

@@ -127,3 +127,17 @@ func test_flag_and_unlocked_by_tier() -> void:
 	assert_true(DevelopmentSystem.flag(repo, s, player, "honour_bound"))
 	_tier("renaissance", 3)
 	assert_true(DevelopmentSystem.unlocked(repo, s, player).has("arquebus"))
+
+
+## arm_permille reads the rows once for all the arms: each is what `total` says of it alone.
+func test_the_arms_together_are_the_arms_one_by_one() -> void:
+	var repo := SuiteData.repo()
+	var s := SuiteData.campaign(repo, 42)
+	for realm: String in [repo.resolve_realm("player_realm"), repo.resolve_realm("raider_realm")]:
+		for tier: int in [0, 1, 2, 3]:
+			for axis in repo.development_axes:
+				s.development[realm]["tier_" + axis.axis] = tier
+			var all := DevelopmentSystem.arm_permille(repo, s, realm)
+			assert_eq(all.keys(), repo.arms.keys())
+			for arm: String in repo.arms:
+				assert_eq(all[arm], maxi(0, 1000 + DevelopmentSystem.total(repo, s, realm, "arm_power_permille", arm)), "%s %d %s" % [realm, tier, arm])

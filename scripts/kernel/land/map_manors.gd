@@ -556,10 +556,9 @@ static func house_voices(repo: DataRepository, state: GameState, families: Array
 		__let_speak(state, role.id, families, out)
 	var first := {}
 	for id: String in state.characters:
-		if MilitaryIndex.is_dead(state, id):
-			continue
 		var family: String = state.characters[id].family_name
-		if family in families and not out.has(family) and (not first.has(family) or id < String(first[family])):
+		if family in families and not out.has(family) and (not first.has(family) or id < String(first[family])) \
+				and not MilitaryIndex.is_dead(state, id):
 			first[family] = id
 	out.merge(first)
 	return out
@@ -567,7 +566,7 @@ static func house_voices(repo: DataRepository, state: GameState, families: Array
 ## Enters `id` as the voice of his family when it is asked for and has none.
 static func __let_speak(state: GameState, id: String, families: Array, out: Dictionary) -> void:
 	var c: Character = state.characters.get(id, null)
-	if c != null and not MilitaryIndex.is_dead(state, id) and c.family_name in families and not out.has(c.family_name):
+	if c != null and c.family_name in families and not out.has(c.family_name) and not MilitaryIndex.is_dead(state, id):
 		out[c.family_name] = id
 
 
