@@ -32,7 +32,7 @@ func before_each() -> void:
 		if Forage._season_permille(repo, state) == 1000:
 			break
 	state.day = 1
-	state.forage_stripped.clear()
+	SuiteData.grow_again(state)
 	state.army.conduct_marks.clear()
 	state.men_marks.clear()
 	state.hazards.clear()

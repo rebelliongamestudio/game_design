@@ -284,7 +284,7 @@ static func instances(name: String, repo: DataRepository, state: GameState, type
 					"strain": int(RealmEconomy.line_of(repo, state, cell)["people"])})
 		"provinces":
 			for code: String in state.land.provinces_of(realm):
-				out.append({"id": "province:" + code, "strain": 2 - int(state.wealth_tiers.get(code, 1))})
+				out.append({"id": "province:" + code, "strain": 2 - Intel.wealth_tier(repo, state, code)})
 		"regiments":
 			for reg: Unit in Units.regiments_of(repo, realm, state):
 				var code := reg.regiment_code
