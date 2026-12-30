@@ -46,7 +46,7 @@ func test_a_stale_order_writes_a_receipt_that_says_so() -> void:
 	c.orders = [CourierOrder.new("ARMY_GARRISON")]
 	s.couriers.append(c)
 	var ev := CourierArrivals.deliver(repo, s, c)
-	assert_eq(String(ev["type"]), "stale")
+	assert_eq(ev.what, "stale")
 	var m: Missive = s.missives.back()
 	assert_eq(Words.text(NameAnswers.of(repo, s), m.fact("orders").told()), "Stand", "the order that it is about")
 	assert_string_contains(Words.text(NameAnswers.of(repo, s), m.fact("without_" + code).told()), "set aside")

@@ -71,8 +71,7 @@ static func reconcile(repo: DataRepository, state: GameState) -> Progress:
 		if not BattleCellsMigration.lay_out_old(repo, candidate, battle):
 			result.status = Progress.RUNNING
 	tx.commit(["army_roster", "military_rosters", "military_cohorts", "military_migration",
-		"regiments", "foes", "recruitment_projects", "battles", "ai_hosts", "unit_prize_gold",
-		"army_groups", "army_group_log"])
+		"regiments", "foes", "battles", "ai_hosts"])
 	LawSystem.commit_scopes(state, candidate)
 	return result
 
@@ -228,7 +227,7 @@ static func __check(repo: DataRepository, state: GameState, code: String) -> Sou
 		living += cohort.fit + cohort.wounded
 		if cohort.stage == "assembling":
 			var owners := 0
-			for project in state.recruitment_projects:
+			for project in state.army.recruitment_projects:
 				if project.is_open() and id in project.cohort_ids:
 					owners += 1
 			if owners != 1:
@@ -344,9 +343,9 @@ static func __split(repo: DataRepository, state: GameState, code: String, divisi
 			if i > 0:
 				entry.pending = null
 			state.march.set_line(children[i], entry)
-	if state.unit_prize_gold.has(code):
-		var prizes := MilitaryRoster.apportion(division.men, int(state.unit_prize_gold[code]))
-		for i: int in children.size(): state.unit_prize_gold[children[i]] = int(prizes[i])
+	if state.army.unit_prize_gold.has(code):
+		var prizes := MilitaryRoster.apportion(division.men, int(state.army.unit_prize_gold[code]))
+		for i: int in children.size(): state.army.set_prize(children[i], int(prizes[i]))
 	LawSystem.inherit_unit_scopes(state, code, children)
 	for current: Battle in Battle.edit_all(state):
 		if bool(current.ended) or bool(current.finished): continue
@@ -373,7 +372,7 @@ static func __personnel(state: GameState, code: String, division: Division, mapp
 	var incumbent := old.commander_cohort_id
 	if incumbent in ids: ordered.append(incumbent)
 	# Paid commanders complete against the original unit, like the incumbent.
-	for project in state.recruitment_projects:
+	for project in state.army.recruitment_projects:
 		if not project.is_open() or not project.quote.needs_commander: continue
 		for id: String in ids:
 			if id in project.cohort_ids and state.military_cohorts[id].has_person() and not id in ordered:
@@ -590,7 +589,7 @@ static func _battle(state: GameState, battle: Battle, code: String, children: Ar
 static func __projects(repo: DataRepository, state: GameState, code: String, division: Division,
 		mapping: Dictionary) -> Answer:
 	var children := division.codes
-	for project in state.recruitment_projects:
+	for project in state.army.recruitment_projects:
 		if not project.is_open() or not code in project.units(): continue
 		var ids: Array[String] = []
 		for id in project.cohort_ids: ids.append_array(mapping.get(id, [id]))
@@ -603,7 +602,7 @@ static func __projects(repo: DataRepository, state: GameState, code: String, div
 		for i: int in children.size(): equipment[children[i]] = int(amounts[i])
 		var codes: Array[String] = []
 		codes.assign(_expanded_codes(project.units(), code, children))
-		RecruitmentProject.edit_of(state, project.request.request_id).split(codes, ids, equipment)
+		state.army.project_to_write(project.request.request_id).split(codes, ids, equipment)
 	return Answer.new()
 
 static func _expanded_codes(codes: Array, parent: String, children: Array) -> Array:

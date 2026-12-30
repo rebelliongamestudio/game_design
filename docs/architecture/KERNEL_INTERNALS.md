@@ -160,8 +160,8 @@ a clone (`StateRecord`, section 4). Unsaved caches start empty, the `StateCache`
 ### 3.4 What a subject keeps
 
 A subject keeps its data in one object on the state, of a class that extends `SubjectData`
-(`state.sight` is a `SightData`); the field has the name of the subject's folder, and
-`GameState.subjects()` lists them. The fields that are not yet with a subject stand in `GameState`
+(`state.sight` is a `SightData`); its class stands in the subject's folder, and `GameState.subjects()` lists them. The field
+has the folder's name, but for `regiments`, which is the table of the regiments: what their days leave is `state.army`. The fields that are not yet with a subject stand in `GameState`
 itself, and what follows is not for them.
 
 - **The class declares its fields and no more**, as a record does (section 4). The save, the copy, the
@@ -426,7 +426,7 @@ fails for a class that stands in no row, and for a row nobody hears.
 | `SIEGES` | the king's questions about terms and mines (each may block), then every siege's day |
 | `RAIDS` | plunder, and the beat a foray leaves |
 | `CAMPS_AND_SIGHTING` | a regiment at an enemy's camp burns his depot (`CampBurning`), the days of rest and of life in camp, and what the crown sees at the day's end |
-| `SUPPLY_AND_CONDUCT` | wagons, meals, hunger, conduct in camp, levies in training |
+| `SUPPLY_AND_CONDUCT` | wagons, meals, hunger, conduct in camp, levies in training; what the Marshal hears of a regiment goes to the letters by the bus (`RegimentTold`) |
 | `DAILY_ECONOMY` | the realm's goods, foreign hosts in the land, the day's pay, the houses' men |
 | `REPORTS` | the day's letters, all through `LettersOfTheDay.write`: who writes in what order, and which letter tells of a thing |
 | `MONTH_END_IF_NEEDED` | on the 30th the month is settled (below) |

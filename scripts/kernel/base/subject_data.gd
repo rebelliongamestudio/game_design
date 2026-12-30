@@ -34,7 +34,7 @@ extends StateRecord
 ##
 ##     _put(table, key, record)    _edit(table, key)
 ##     _add(list, record)          _edit_at(list, i)
-##     _put_at(list, i, record)
+##     _put_at(list, i, record)    _edit_where(list, is_it)
 ##     revolt = _noted(Revolt.new()) as Revolt        # one record
 ##     revolt = _to_edit(revolt) as Revolt            # taken to be written
 
@@ -90,6 +90,12 @@ func _edit(table: Dictionary, key: Variant) -> StateRecord:
 func _edit_at(list: Array, i: int) -> StateRecord:
 	list[i] = _to_edit(list[i])
 	return list[i]
+
+
+## The first record of `list` for which `is_it` says so, to be written; null for none.
+func _edit_where(list: Array, is_it: Callable) -> StateRecord:
+	var i := list.find_custom(is_it)
+	return _edit_at(list, i) if i >= 0 else null
 
 
 # --- Its class -------------------------------------------------------------------

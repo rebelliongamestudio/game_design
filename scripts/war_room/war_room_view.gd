@@ -172,7 +172,7 @@ func bind(repo: DataRepository, state_fn: Callable, paused_fn: Callable, drawn_f
 	var half := LookTables.number("war_room_floor_x_m") - clear
 	var z0 := LookTables.number("war_room_floor_z_min_m") + clear
 	_rig.room = Rect2(-half, z0, half * 2.0, LookTables.number("war_room_floor_z_max_m") - clear - z0)
-	WarRoomLights.bind(repo, candles())
+	WarRoomLights.bind(candles())
 	set_tier(Map3DQuality.resolve_here(GameSettings.path))
 	var env: WorldEnvironment = %Env
 	env.environment.background_color = LookTables.all().war_palette["background"]
@@ -217,7 +217,7 @@ func set_tier(tier: String) -> void:
 	_render_scale = row.render_scale
 	if is_node_ready():
 		Map3DEnvironment.apply_viewport_quality(_viewport, row)
-		WarRoomLights.apply_tier(st.repo, candles(), row)
+		WarRoomLights.apply_tier(candles(), row)
 		WarRoomLights.apply_sun_tier(get_node_or_null(^"%Sun") as DirectionalLight3D, (%Env as WorldEnvironment).environment, row)
 		_fit_viewport()
 
@@ -389,7 +389,7 @@ func lay_sheet(index: int) -> void:
 		_chart_built = true
 		__dress_wall(st.repo)
 	st.rect = _union["rect"]
-	st.table_w = WarRoomTable.width_for(st.repo, _union)
+	st.table_w = WarRoomTable.width_for(_union)
 	_depth = WarRoomTable.depth_m(st.rect, st.table_w)
 	var relief := __relief_work.take()
 	_nx = relief.nx
@@ -682,8 +682,8 @@ func apply_camera() -> void:
 		_plan_pieces.set_camera_distance(_rig.distance)
 		var mat := _table.get_active_material(0) as ShaderMaterial
 		if mat != null:
-			mat.set_shader_parameter("contour_m", WarNear.contour_m(st.repo, _rig.distance))
-			mat.set_shader_parameter("fine_alpha", WarNear.fine_alpha(st.repo, _rig.distance))
+			mat.set_shader_parameter("contour_m", WarNear.contour_m(_rig.distance))
+			mat.set_shader_parameter("fine_alpha", WarNear.fine_alpha(_rig.distance))
 			_update_detail()
 		_pointer.redraw()
 	camera_moved.emit()
@@ -695,7 +695,7 @@ func apply_camera() -> void:
 ## level, rect or ownership key turns.
 func _update_detail() -> void:
 	var mat := _table.get_active_material(0) as ShaderMaterial
-	var lvl := WarDetailInk.level(st.repo, _rig.distance)
+	var lvl := WarDetailInk.level(_rig.distance)
 	if lvl == 0 or st.sheet < 0:
 		mat.set_shader_parameter("detail_on", 0.0)
 		if not _detail_state.is_empty():   # leaning out: the patch's render target given back, unbound
@@ -706,7 +706,7 @@ func _update_detail() -> void:
 	# pack px the view spans (units_per_px is in the pack's own measure)
 	var view_px := Vector2(size) * units_per_px() / maxf(float(st.repo.map_info.get("distance_scale", "1")), 0.0001)
 	var centre := WarRoomTable.from_table(st.rect, st.table_w, Vector2(_rig.target.x, _rig.target.z))
-	var now := {"level": lvl, "rect": WarDetailInk.patch_rect(st.repo, st.rect, centre, view_px),
+	var now := {"level": lvl, "rect": WarDetailInk.patch_rect(st.rect, centre, view_px),
 		"key": WarSheetInk.cache_key(st.land, sheet_key())}
 	if not WarDetailInk.needs_redraw(_detail_state, now):
 		return
@@ -715,7 +715,7 @@ func _update_detail() -> void:
 	var vp: SubViewport = %DetailViewport
 	var w := int(LookTables.number("war_detail_texture_px"))
 	vp.size = Vector2i(w, maxi(1, ceili(w * r.size.y / r.size.x)))
-	var ink_k := st.rect.size.x / r.size.x * float(w) / float(WarRoomInk.tex_size(st.repo, st.rect).x)
+	var ink_k := st.rect.size.x / r.size.x * float(w) / float(WarRoomInk.tex_size(st.rect).x)
 	var widths := {}
 	for k: String in WarRoomInk.INK_PX:
 		widths[k] = LookTables.number("war_ink_%s_px" % k) * ink_k

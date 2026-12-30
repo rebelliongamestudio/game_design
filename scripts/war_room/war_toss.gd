@@ -7,7 +7,7 @@ extends RefCounted
 ## GameState.rng, and nothing is saved.
 
 
-static func rules(repo: DataRepository) -> Dictionary:
+static func rules() -> Dictionary:
 	return {"apex_m": LookTables.number("war_toss_apex_m"), "fly_s": LookTables.number("war_toss_fly_s"),
 		"turns_min": LookTables.number("war_toss_turns_min"), "turns_max": LookTables.number("war_toss_turns_max"),
 		"bounces": int(LookTables.number("war_toss_bounces")), "bounce_ratio": LookTables.number("war_toss_bounce_ratio"),

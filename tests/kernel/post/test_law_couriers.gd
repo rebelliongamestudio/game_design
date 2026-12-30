@@ -19,8 +19,8 @@ func before_each() -> void:
 
 
 ## Ride every courier home; the events of every day.
-func _ride_all() -> Array:
-	var events: Array = []
+func _ride_all() -> Array[CourierRide]:
+	var events: Array[CourierRide] = []
 	for i in int(repo.bal("courier_max_days")) + 2:
 		if s.couriers.is_empty():
 			break
@@ -77,9 +77,9 @@ func test_a_province_law_sends_one_courier_to_each_held_province() -> void:
 	want.sort()
 	assert_eq(keys, want)
 	var events := CourierArrivals.ride_day(repo, s)
-	for e: Dictionary in events:
-		assert_ne(String(e["type"]), "lost", "a place courier is not lost on his first day")
-	var delivered := events.filter(func(e: Dictionary) -> bool: return String(e["type"]) == "delivered").size()
+	for e: CourierRide in events:
+		assert_ne(e.what, "lost", "a place courier is not lost on his first day")
+	var delivered := events.filter(func(e: CourierRide) -> bool: return e.what == "delivered").size()
 	assert_eq(s.couriers.size(), sent.size() - delivered, "every courier not home yet still rides")
 
 
@@ -144,7 +144,7 @@ func test_delivery_writes_the_place_and_not_the_others() -> void:
 	var place := one.target.trim_prefix("province:")
 	s.couriers = [one]
 	var events := _ride_all()
-	assert_eq(String(events[events.size() - 1]["type"]), "delivered")
+	assert_eq(events[events.size() - 1].what, "delivered")
 	assert_eq(LawSystem.value(repo, s, "tax_rate", place), "7", "his place follows the decree")
 	for code: String in MapOwnership.provinces_of(repo, s, realm):
 		if code != place:
@@ -183,7 +183,7 @@ func test_a_newer_decree_beats_an_older_courier() -> void:
 	_ride_all()
 	s.couriers = older.duplicate()
 	var events := _ride_all()
-	assert_eq(events.filter(func(e: Dictionary) -> bool: return String(e["type"]) == "stale").size(),
+	assert_eq(events.filter(func(e: CourierRide) -> bool: return e.what == "stale").size(),
 		older.size(), "every older courier is set aside")
 	for code: String in MapOwnership.provinces_of(repo, s, realm):
 		assert_eq(LawSystem.value(repo, s, "tax_rate", code), "7", code)
@@ -197,7 +197,7 @@ func test_a_courier_to_a_lost_province_is_dropped() -> void:
 	assert_true(MapOwnership.set_owner(repo, s, place, _another_kingdom(), "test: the province falls"))
 	s.couriers = [one]
 	var events := _ride_all()
-	assert_eq(String(events[events.size() - 1]["type"]), "lost")
+	assert_eq(events[events.size() - 1].what, "lost")
 	assert_eq(s.law_in_force["province:" + place].laws["tax_rate"].value, was, "nothing written")
 	assert_eq(s.law_in_force["province:" + place].laws["tax_rate"].decree_id, 0)
 
@@ -234,13 +234,13 @@ func test_no_recipients_is_refused() -> void:
 func test_the_headline_words_a_law_courier() -> void:
 	var c: Courier = LawDecrees.decree(repo, s, "tax_rate", "7")[0]
 	for type: String in ["set_out", "delivered", "stale", "fuse", "lost"]:
-		var line := Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(CourierSystem.event_of(type, c))))
+		var line := Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, CourierSystem.event_of(type, c)))
 		assert_ne(line, "", type)
 		assert_string_contains(line, "Tax rate", type)
 		assert_false(line.contains("province:"), type + " names the place, not its key")
 	var leaving := CourierSystem.event_of("set_out", c)
-	leaving["capital"] = 1
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(leaving))), "Tax rate")
+	leaving.from_capital = true
+	assert_string_contains(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, leaving)), "Tax rate")
 
 
 func test_the_card_says_decree_not_stand_and_no_receipt_is_filed() -> void:
@@ -255,8 +255,8 @@ func test_the_card_says_decree_not_stand_and_no_receipt_is_filed() -> void:
 	# a decree's courier files no receipt: the reach letter speaks for the
 	# decree (LawDecrees.close_rides), delivered or set aside
 	s.missives = []
-	assert_eq(String(CourierArrivals.deliver(repo, s, c)["type"]), "delivered")
-	assert_eq(String(CourierArrivals.deliver(repo, s, c)["type"]), "stale")
+	assert_eq(CourierArrivals.deliver(repo, s, c).what, "delivered")
+	assert_eq(CourierArrivals.deliver(repo, s, c).what, "stale")
 	assert_true(s.missives.filter(func(m: Missive) -> bool: return m.kind == "receipt").is_empty(),
 		"no receipt for a decree's courier")
 	var u_sent := LawDecrees.decree(repo, s, "plunder", "allow")

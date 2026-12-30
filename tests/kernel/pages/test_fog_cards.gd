@@ -209,11 +209,11 @@ func test_a_spy_sent_to_a_town_answers_its_card() -> void:
 			got.append_array(CourierArrivals.ride_day(repo, s))
 			if s.couriers.is_empty():
 				break
-		var reports := got.filter(func(e: Dictionary) -> bool: return String(e["type"]) == "spy_report")
+		var reports := got.filter(func(e: CourierRide) -> bool: return e.what == "spy_report")
 		assert_eq(reports.size(), 1, "the spy reached %s and reported" % code)
 		if reports.is_empty():
 			return
-		var m := MissiveLog.find(s, int(reports[0]["missive"]))
+		var m := MissiveLog.find(s, reports[0].missive)
 		var town_people := m.fact("town_people")
 		assert_not_null(town_people, "a report from a town's cell carries the town's people")
 		var card := MapCards.burg_card(repo, s, code)

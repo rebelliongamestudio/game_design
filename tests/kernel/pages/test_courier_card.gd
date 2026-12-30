@@ -67,7 +67,7 @@ func test_a_warrants_courier_says_what_it_commands() -> void:
 		given.kind = "raid"
 		given.cancel = recall
 		raid.revisions.append(given)
-	s.army_tasks.append(raid)
+	s.army.add_task(raid)
 	var said := func(o: CourierOrder) -> String:
 		var c := Courier.new(1, "ordinary", _code())
 		c.orders = [o]

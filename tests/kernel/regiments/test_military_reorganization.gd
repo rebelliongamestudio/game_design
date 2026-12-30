@@ -30,7 +30,7 @@ func test_v1_complete_splits_living_not_equipment_and_anchors_history() -> void:
 	assert_eq(initial, 1121)
 	for i: int in children.size():
 		assert_eq(state.regiments[children[i]].supplies, 51 if i == 0 else 50)
-		assert_eq(state.unit_prize_gold[children[i]], 51 if i == 0 else 50)
+		assert_eq(state.army.unit_prize_gold[children[i]], 51 if i == 0 else 50)
 	assert_eq(StateRecord.save_table(state.military_events), history)
 	assert_eq(state.world, world)
 	assert_eq(state.metrics, metrics)
@@ -212,14 +212,14 @@ func test_custody_proposal_and_release_still_resolve_original_cohort() -> void:
 	var realm: String = state.army_roster[original].kingdom_code
 	var batch := PrisonerBatch.taken("before", state.military_cohorts["common"], realm, original, 77, 0, 0, "taken")
 	state.prisoner_batches = [batch] as Array[PrisonerBatch]
-	state.prisoner_proposals.append(PrisonerProposal.new())
-	state.prisoner_proposals[0].request.id = "old"
+	state.army.add_proposal(PrisonerProposal.new())
+	state.army.prisoner_proposals[0].request.id = "old"
 	PrisonerProposal.find(state, "old").frozen.batches[batch.id] = batch.clone()
 	var batches := StateRecord.save_list(state.prisoner_batches)
-	var proposals := StateRecord.save_list(state.prisoner_proposals)
+	var proposals := StateRecord.save_list(state.army.prisoner_proposals)
 	assert_eq(_reconcile().status, Progress.COMPLETE)
 	assert_eq(StateRecord.save_list(state.prisoner_batches), batches)
-	assert_eq(StateRecord.save_list(state.prisoner_proposals), proposals)
+	assert_eq(StateRecord.save_list(state.army.prisoner_proposals), proposals)
 	var all := PrisonerBatch.Selection.new()
 	all.batch_id = batch.id
 	all.count = 77

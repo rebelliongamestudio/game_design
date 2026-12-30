@@ -30,7 +30,7 @@ func before_each() -> void:
 		var tasks := UnitTasks.new()
 		tasks.give(UnitTask.Request.of_row({"id": "bt:" + unit, "unit": unit}), Msg.make("army.task.awaits_delivery"), 1)
 		state.unit_tasks[unit] = tasks
-	state.army_tasks.append(task)
+	state.army.add_task(task)
 
 
 func test_all_three_are_ended_at_once_for_that_regiment_alone() -> void:

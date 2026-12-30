@@ -167,7 +167,7 @@ static func sync(repo: DataRepository, piece: Map3DPiece, seen: UnitSign, flags:
 		rider._half = Map3DUnits.stand_extent(rider._figure)
 		rider._height = Map3DUnits.model_size(rider._figure).y
 		# a click picks him by his horse and body, not by the air round his banner (Map3DPicker.ray_depth)
-		var head := Map3DUnitRig.head_m(repo, rider._figure, rider._height)
+		var head := Map3DUnitRig.head_m(rider._figure, rider._height)
 		for mi: MeshInstance3D in Map3DUnits.meshes(rider._figure):
 			mi.set_meta(PICK_TOP, (Map3DUnitRig.local_to(rider._figure, mi).affine_inverse() * Vector3(0.0, head, 0.0)).y)
 		rider.visible = false  # his piece is not seated yet: he stands, and is first seen, on the next frame
@@ -312,7 +312,7 @@ func _march(root: Node3D, delta: float) -> void:
 		_march_to = place
 	var halted := _piece.lag.men.is_empty() and is_zero_approx(angle_difference(_bearing, ahead))
 	if delta > 0.0 and clock > 0:
-		Map3DMarchMen.follow(_repo, _afoot, place, (place - _march_to) / (delta * clock), ahead, own, not halted, delta * clock)
+		Map3DMarchMen.follow(_afoot, place, (place - _march_to) / (delta * clock), ahead, own, not halted, delta * clock)
 		_march_to = place
 		var rate := _afoot.moved / delta / own
 		if rate > 0.0 or _afoot.turns:
@@ -325,7 +325,7 @@ func _march(root: Node3D, delta: float) -> void:
 	_at = Vector2(at.x, at.z)
 	_yaw = _afoot.yaw - ahead
 	transform = Transform3D(Basis(Vector3.UP, _yaw).scaled(Vector3.ONE * k / root_k), Vector3(_at.x, 0.0, _at.y))
-	Map3DUnitRig.plant_figs(_repo, _ctx.height_at, root, _piece.height_m(), [self])
+	Map3DUnitRig.plant_figs(_ctx.height_at, root, _piece.height_m(), [self])
 	if _afoot.there and halted:
 		_afoot = null
 
@@ -527,7 +527,7 @@ func _place(root: Node3D, battle: bool, fight: bool, k: float, root_k: float, de
 	_moving = _keeping or not _route.is_empty() or absf(angle_difference(_yaw, goal_yaw)) > 0.001
 	_hurry = _hurry and _moving
 	transform = Transform3D(Basis(Vector3.UP, _yaw).scaled(Vector3.ONE * k / root_k), Vector3(_at.x, 0.0, _at.y))
-	Map3DUnitRig.plant_figs(_repo, _ctx.height_at, root, _piece.height_m(), [self])
+	Map3DUnitRig.plant_figs(_ctx.height_at, root, _piece.height_m(), [self])
 
 
 ## Where each man of his battle block is drawn, world XZ, by the man's instance id.

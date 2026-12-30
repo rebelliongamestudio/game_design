@@ -299,7 +299,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			else:
 				issued = ArmyTasks.cancel(state, String(req.params["task_id"]), rid)
 			assert(issued.is_ok())
-			var task := ArmyTask.edit_of(state, issued.id)
+			var task := state.army.task_to_write(issued.id)
 			task.requests[rid].params = req.params.duplicate(true)
 			var what := Msg.make("outcome.carry.area_recall") if req.action_code == "ARMY_TASK_CANCEL" \
 				else Msg.make("outcome.carry.area_task", {"kind": task.label(data)})
@@ -413,7 +413,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 		task.action_outcome = outcome.to_dict()
 	if req.action_code in ARMY_TASK_CODES:
 		var rid := String(req.params["request_id"])
-		ArmyTask.edit_of(state, ArmyTasks.task_by_request(state, rid).id).requests[rid].outcome = outcome.to_dict()
+		state.army.task_to_write(ArmyTasks.task_by_request(state, rid).id).requests[rid].outcome = outcome.to_dict()
 	if given != null:
 		given.file(outcome)
 	StoryWatch.settle(data, state)

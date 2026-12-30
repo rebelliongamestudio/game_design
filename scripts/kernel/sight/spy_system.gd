@@ -227,7 +227,7 @@ static func reported_near(repo: DataRepository, state: GameState, at: Vector2i) 
 
 ## A spy has arrived: draw his rolls (quality, then — for a rumour — the
 ## bias), file the report, and say so for the news bar and GameRoot.
-static func observe(repo: DataRepository, state: GameState, c: Courier) -> Dictionary:
+static func observe(repo: DataRepository, state: GameState, c: Courier) -> CourierRide:
 	var at := MapCoords.metres_to_pack(repo, c.at())
 	var q := quality(repo, state, at, state.rng.randi_range(0, 999))
 	var bias := 0
@@ -238,5 +238,8 @@ static func observe(repo: DataRepository, state: GameState, c: Courier) -> Dicti
 	# what he saw of the enemy's columns stays on the map as their ghosts
 	# His own estimate, no new roll
 	Sight.on_spy(repo, state, at, q, bias)
-	return {"type": "spy_report", "host_food": StateRecord.save_list(EnemyFood.on_spy(repo, state, at)), "courier": c.id, "missive": id, "regiment": "",
-		"place": MapManors.place_label(repo, state, at), "weather": ""}
+	var ride: CourierRide.Spy = CourierSystem.event_of(CourierRide.SPY_REPORT, c)
+	ride.place = MapManors.place_label(repo, state, at)
+	ride.missive = id
+	ride.host_food = EnemyFood.on_spy(repo, state, at)
+	return ride

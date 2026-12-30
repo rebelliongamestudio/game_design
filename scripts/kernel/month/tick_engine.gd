@@ -259,7 +259,7 @@ func __work_day(state: GameState) -> Array:
 ## The day's lists as its journal has them.
 func __restore_day(journal: DayJournal) -> void:
 	day_arrivals = journal.arrivals.duplicate(true)
-	day_couriers = journal.couriers.duplicate(true)
+	day_couriers = CourierRide.copies_of(journal.couriers)
 	day_battles = BattleNews.copy_of(journal.battles)
 	day_siege = WarNews.copies_of(journal.sieges)
 	day_raid = WarNews.copies_of(journal.raids)
@@ -380,7 +380,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			], in_parts)
 		"REPORTS":
 			day_ai.append_array(EnemyFood.from_spies(day_couriers) + EnemyFood.note_day(data, state))
-			LettersOfTheDay.write(data, state, day_ai, day_battles, day_siege, day_raid, day_supply + day_conduct)
+			LettersOfTheDay.write(data, state, day_ai, day_battles, day_siege, day_raid)
 			Inquiries.step_day(data, state)
 		"MONTH_END_IF_NEEDED":
 			if state.day_resolution.closes_month():
@@ -564,7 +564,7 @@ func __bring_defeat(state: GameState) -> void:
 var day_arrivals: Array = []
 
 ## The couriers' events of the last day (CourierArrivals.ride_day), for the news bar.
-var day_couriers: Array = []
+var day_couriers: Array[CourierRide] = []
 
 ## The supply lines' events of the last day (SupplyLines.day_step), for the
 ## marshal's dispatches.

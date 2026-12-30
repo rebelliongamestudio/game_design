@@ -22,7 +22,7 @@ static func sync(repo: DataRepository, piece: Map3DPiece, seen: UnitSign, realm_
 	Map3DCommanderRider.sync(repo, piece, seen, realm_flags)
 	if piece.build.node != null:
 		Map3DFigureFront.apply(piece.build.node, LookTables.number("map3d_figure_nearest_m"))  # drawn over houses and woods
-		Map3DUnitGround.shade(repo, piece)  # and seated on the ground by the shade at his feet
+		Map3DUnitGround.shade(piece)  # and seated on the ground by the shade at his feet
 
 
 ## The realm's map colour as cloth: its hue at saturation `sat`, and the value whose linear

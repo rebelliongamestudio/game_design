@@ -187,7 +187,7 @@ func light(repo: DataRepository, on: bool) -> void:
 	if __glow == null and not on:
 		return
 	if __glow == null:
-		__glow = Map3DUnitGlow.round_camp(repo, __height_at, transform, ring_m)
+		__glow = Map3DUnitGlow.round_camp(__height_at, transform, ring_m)
 		add_child(__glow)
 	__glow.visible = on
 

@@ -1,6 +1,6 @@
 class_name ArmyTask
 extends StateRecord
-## An area task of the crown's, in GameState.army_tasks under its id ("AT7"): everything it has been
+## An area task of the crown's, in ArmyData.army_tasks under its id ("AT7"): everything it has been
 ## told to be, one Revision after another, and how far each of its units has got with it (ArmyTasks).
 
 ## What an older save keeps beside the revisions: the last of them again, and what nothing reads.
@@ -115,17 +115,10 @@ func read(row: Dictionary) -> void:
 
 ## The task `p_id`, null for none.
 static func find(state: GameState, p_id: String) -> ArmyTask:
-	for task in state.army_tasks:
+	for task in state.army.army_tasks:
 		if task.id == p_id:
 			return task
 	return null
-
-
-## The same, for the one who writes it.
-static func edit_of(state: GameState, p_id: String) -> ArmyTask:
-	var task := edit_in(state.army_tasks, find(state, p_id)) as ArmyTask
-	task.touch()
-	return task
 
 
 ## The number of its newest revision.

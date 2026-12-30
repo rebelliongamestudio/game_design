@@ -25,8 +25,8 @@ func step(repo: DataRepository, cam: Map3DCameraView, pieces: Dictionary, delta:
 		if not piece.lag.running:
 			continue
 		var px := height_px(cam, piece)
-		var stands := rate(repo, px, true)
-		var moves := rate(repo, px, false)
+		var stands := rate(px, true)
+		var moves := rate(px, false)
 		for i in piece.build.anims.size():
 			__beat(piece.build.anims[i], stands, moves, delta, code, i)
 		var rider := Map3DCommanderRider.of_piece(piece)
@@ -46,7 +46,7 @@ func step_camps(repo: DataRepository, cam: Map3DCameraView, camps: Array, delta:
 			continue
 		var px := camp.man_m() / maxf(cam.camera.global_position.distance_to(camp.ground()) * cam.px_per_dist(), 0.0001)
 		for i in camp.anims.size():
-			__beat(camp.anims[i], rate(repo, px, true), rate(repo, px, false), delta, camp.name, i)
+			__beat(camp.anims[i], rate(px, true), rate(px, false), delta, camp.name, i)
 
 
 ## How high `piece`'s figures stand on the screen, in the view's own pixels.
@@ -57,7 +57,7 @@ static func height_px(cam: Map3DCameraView, piece: Map3DPiece) -> float:
 
 ## Poses a second for a figure `px` high; INF for every frame. One that does more than stand is
 ## taken a class higher: its feet are seen against the ground, and its strokes are fast.
-static func rate(repo: DataRepository, px: float, stands: bool) -> float:
+static func rate(px: float, stands: bool) -> float:
 	var small := px < LookTables.number("map3d_pose_mid_px")
 	if px >= LookTables.number("map3d_pose_full_px") or not small and not stands:
 		return INF

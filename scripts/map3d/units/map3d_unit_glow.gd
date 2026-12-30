@@ -16,7 +16,7 @@ const NAME := "Glow"
 
 
 ## The piece's glow node, made on first use (no owner: never saved).
-static func node_of(repo: DataRepository, piece: Map3DPiece) -> MeshInstance3D:
+static func node_of(piece: Map3DPiece) -> MeshInstance3D:
 	var host := piece.build.node
 	var glow := host.get_node_or_null(NAME) as MeshInstance3D
 	if glow != null:
@@ -46,7 +46,7 @@ static func place(repo: DataRepository, height_at: Callable, piece: Map3DPiece, 
 	if not on:
 		__put_out(piece)
 		return
-	__lay(repo, height_at, piece, Transform3D.IDENTITY, piece.build.extent * LookTables.number("map3d_unit_glow_ratio"),
+	__lay(height_at, piece, Transform3D.IDENTITY, piece.build.extent * LookTables.number("map3d_unit_glow_ratio"),
 		piece.build.height_m * k * LookTables.number("map3d_unit_glow_lift"), [piece.seat.key, piece.build.node.transform])
 
 
@@ -80,21 +80,21 @@ static func place_block(repo: DataRepository, height_at: Callable, piece: Map3DP
 	var lie := Transform3D(Basis(Vector3(across.x, 0, across.y), Vector3.UP, Vector3(face.x, 0, face.y)),
 		Vector3(centre.x, 0.0, centre.y))
 	var half := ((high - low) * 0.5 + figure) * LookTables.number("map3d_battle_glow_ratio")
-	__lay(repo, height_at, piece, lie, half, height * LookTables.number("map3d_unit_glow_lift"), [root, lie, half])
-	var glow := node_of(repo, piece)
+	__lay(height_at, piece, lie, half, height * LookTables.number("map3d_unit_glow_lift"), [root, lie, half])
+	var glow := node_of(piece)
 	glow.set_instance_shader_parameter("inner", LookTables.number("map3d_battle_glow_inner"))
 	glow.set_instance_shader_parameter("peak", LookTables.number("map3d_battle_glow_peak"))
 	glow.set_instance_shader_parameter("fill", 0.0)
 
 
 ## The ring round a camp (Map3DCamp) of `radius` in its own frame, `host_xf` in the world: a battle block's thin line.
-static func round_camp(repo: DataRepository, height_at: Callable, host_xf: Transform3D, radius: float) -> MeshInstance3D:
+static func round_camp(height_at: Callable, host_xf: Transform3D, radius: float) -> MeshInstance3D:
 	var half := Vector2.ONE * radius * LookTables.number("map3d_battle_glow_ratio")
 	var glow := MeshInstance3D.new()
 	glow.name = NAME
 	glow.material_override = MATERIAL
 	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	glow.mesh = draped(repo, height_at, host_xf, half, host_xf.basis.get_scale().x * LookTables.number("map3d_unit_glow_lift"))
+	glow.mesh = draped(height_at, host_xf, half, host_xf.basis.get_scale().x * LookTables.number("map3d_unit_glow_lift"))
 	glow.set_instance_shader_parameter("half_m", half)
 	glow.set_instance_shader_parameter("inner", LookTables.number("map3d_battle_glow_inner"))
 	glow.set_instance_shader_parameter("peak", LookTables.number("map3d_battle_glow_peak"))
@@ -110,21 +110,21 @@ static func __put_out(piece: Map3DPiece) -> void:
 
 ## Lights the piece's glow, `half` in size and lying at `lie` in its node's frame; draped again only when `key` has
 ## changed.
-static func __lay(repo: DataRepository, height_at: Callable, piece: Map3DPiece, lie: Transform3D, half: Vector2,
+static func __lay(height_at: Callable, piece: Map3DPiece, lie: Transform3D, half: Vector2,
 		lift_m: float, key: Array) -> void:
-	var glow := node_of(repo, piece)
+	var glow := node_of(piece)
 	if not glow.visible or piece.looks.glow_key != key:
 		piece.looks.glow_key = key
 		glow.transform = lie
 		glow.set_instance_shader_parameter("half_m", half)
-		glow.mesh = draped(repo, height_at, piece.build.node.transform * lie, half, lift_m)
+		glow.mesh = draped(height_at, piece.build.node.transform * lie, half, lift_m)
 	glow.visible = true
 
 
 ## The glow's mesh in its own frame, `host_xf` in the world: a GRID x GRID lattice over the
 ## quad (local half extent `half`), each vertex dropped onto the ground under
 ## its world position plus `lift_m`; UV 0..1 across the quad (the shader's).
-static func draped(repo: DataRepository, height_at: Callable, host_xf: Transform3D, half: Vector2,
+static func draped(height_at: Callable, host_xf: Transform3D, half: Vector2,
 		lift_m: float) -> ArrayMesh:
 	var n := int(LookTables.number("map3d_unit_glow_grid"))
 	var inv := host_xf.affine_inverse()

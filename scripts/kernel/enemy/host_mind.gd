@@ -7,11 +7,11 @@ extends StateRecord
 ## What it is about: `mode` (MODE_*), its target (`target_kind`, `target_id`, "" for
 ## none) and `think_day`, the day it last chose; `plunder`, whole gold; `parent`, the host a
 ## garrison came from; `kept_home`, why it never set out; `deployment`, its columns coming up
-## before a town; `siege_id`, its town's record (Siege), held until the end has been told;
+## before a town;
 ## `raided`, what it has had of each manor (RaidSystem); `parley_after_day`, no talks before it.
 ##
 ## Its days, -1 until they happen: `meal_due_day` and `meal_eaten_day` (EnemyHostMarch), and the
-## war beats' `came_on_day`, `field_lost_day`, `beat_day` and `after_day`, with `field_held_by`,
+## war beats' `came_on_day` and `field_lost_day`, with `field_held_by`,
 ## who kept such a field (WarBeats). `returns` is how often it has come home to set out again (EnemyMuster).
 ## `units`: the supply units in the depot at its camp, -1 for a host that has none on record (HostDepots); `cut`:
 ## where the road it eats by is cut, null while it is open (HostRoad); `hunger`: how short of food it is (HUNGER), and
@@ -64,15 +64,12 @@ var kept_home := ""
 var meal_due_day := -1
 var meal_eaten_day := -1
 var deployment: Deployment = null
-var siege_id := ""
 ## Manor cell (as a text) -> what the host has had of it.
 var raided: Dictionary[String, Raid] = {}
 var parley_after_day := -1
 var came_on_day := -1
 var field_lost_day := -1
 var field_held_by: Array[String] = []
-var beat_day := -1
-var after_day := -1
 ## How many times it has come home to set out again (EnemyMuster), of those its doctrine counts.
 var returns := 0
 var units := -1
@@ -461,16 +458,6 @@ func complete_deployment(day: int) -> void:
 	deployment.completed_day = day
 
 
-func join_siege(id: String) -> void:
-	touch()
-	siege_id = id
-
-
-func forget_siege() -> void:
-	touch()
-	siege_id = ""
-
-
 # --- Parleys and war beats -------------------------------------------------------
 
 
@@ -513,16 +500,6 @@ func muster_again(day: int, counted: bool) -> void:
 	end_hungry("")
 	think_on(day)
 	returns += 1 if counted else 0
-
-
-func schedule_beat(day: int) -> void:
-	touch()
-	beat_day = day
-
-
-func schedule_aftermath(day: int) -> void:
-	touch()
-	after_day = day
 
 
 # --- What an old save kept here --------------------------------------------------

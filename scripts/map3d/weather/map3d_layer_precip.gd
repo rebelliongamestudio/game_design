@@ -77,7 +77,7 @@ func apply_quality(row: GraphicsTier) -> void:
 
 ## How much falls now: 0 with the clock stopped, the look off or the camera
 ## past `fall_far_view_m`, 1 nearer than `fall_near_view_m`.
-func strength_of(repo: DataRepository, running: bool, distance: float) -> float:
+func strength_of(running: bool, distance: float) -> float:
 	if not running or LookTables.number("map3d_weather_look") <= 0.0:
 		return 0.0
 	return 1.0 - smoothstep(fall_near_view_m, fall_far_view_m, distance)
@@ -89,7 +89,7 @@ func step() -> void:
 	if ctx == null or weather == null or _parts.is_empty():
 		return
 	var repo := ctx.repo
-	_strength = strength_of(repo, game.clock_speed() > 0, cam.distance) * (1.0 if _ratio > 0.0 else 0.0)
+	_strength = strength_of(game.clock_speed() > 0, cam.distance) * (1.0 if _ratio > 0.0 else 0.0)
 	var d := cam.distance
 	var ground := ctx.height_at(cam.target)
 	var wind_node := get_node_or_null("../Wind") as Map3DLayerWind

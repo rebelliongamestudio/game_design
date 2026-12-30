@@ -76,53 +76,11 @@ class AttackEnded:
 ## A turn of a courier's errand: `courier_set_out` as he leaves, `courier_news` for any other.
 class OfCourier:
 	extends KernelEvent
-	var what := ""           ## "set_out", "slow", "delivered", "stale", "lapsed", "lost", "fuse", "laid_aside" or "spy_report"
-	var courier := 0         ## his id
-	var regiment := ""       ## whom he rides to (CourierNews.recipient)
-	var town := ""           ## where he takes a supply order, "" for none
-	var place: Variant = ""  ## where a spy is bound, a message
-	var from_capital := false
-	var weather := ""        ## what slows him
-	var why: Variant = ""    ## why his order could not be obeyed, a message
-	var law := ""            ## of the decree he carries
-	var decree_id := 0
-	var reached := 0         ## with the decree's last courier: the places it reached, of `places`, in `days`
-	var places := 0
-	var days := 0
-	var house := ""          ## the house he summons
-	var waste := ""          ## the province to be laid waste
-	var battle_place: Variant = ""  ## of the battle he reports, a message
+	var ride: CourierRide  ## a copy of its own
 
-	func _init(p_what: String) -> void:
-		super(&"courier_set_out" if p_what == "set_out" else &"courier_news")
-		what = p_what
-
-	## From a row of the couriers' day (CourierSystem.event_of).
-	static func of(row: Dictionary) -> OfCourier:
-		var out := OfCourier.new(String(row["type"]))
-		out.courier = int(row.get("courier", 0))
-		out.regiment = String(row.get("regiment", ""))
-		out.town = String(row.get("town", ""))
-		out.place = row.get("place", "")
-		out.from_capital = int(row.get("capital", 0)) == 1
-		out.weather = String(row.get("weather", ""))
-		out.why = row.get("why", "")
-		out.law = String(row.get("law", ""))
-		out.decree_id = int(row.get("decree_id", 0))
-		var reach: Dictionary = row.get("reach", {})
-		out.reached = int(reach.get("reached", 0))
-		out.places = int(reach.get("total", 0))
-		out.days = int(reach.get("days", 0))
-		out.house = String(row.get("house", ""))
-		out.waste = String(row.get("waste", ""))
-		out.battle_place = row.get("battle_place", "")
-		return out
-
-	static func of_rows(rows: Array) -> Array[OfCourier]:
-		var out: Array[OfCourier] = []
-		for row: Dictionary in rows:
-			out.append(of(row))
-		return out
+	func _init(p_ride: CourierRide) -> void:
+		super(&"courier_set_out" if p_ride.what == CourierRide.SET_OUT else &"courier_news")
+		ride = p_ride
 
 
 class BattleEnded:

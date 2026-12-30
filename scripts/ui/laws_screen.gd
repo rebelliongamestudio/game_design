@@ -168,7 +168,6 @@ func _refresh() -> void:
 
 ## The sheet of the law in hand, and the foot under it.
 func __write_sheet(places := _places_signature()) -> void:
-	var repo := session.kernel.data
 	var value := row(__held).chosen()
 	var asked := "%s|%s|%d|%s" % [__held, value, session.kernel.laws.decree_id(__held), places]
 	var month := [asked, session.kernel.laws.ahead_key(__held)]
@@ -179,7 +178,7 @@ func __write_sheet(places := _places_signature()) -> void:
 	if day != __quote_for:
 		__quote_for = day
 		__quote = session.kernel.couriers.decree_quote(__held, value)
-	%Sheet.show_law(repo, session.kernel.names, __ahead, __against, Words.text(session.kernel.names, __said))
+	%Sheet.show_law(session.kernel.names, __ahead, __against, Words.text(session.kernel.names, __said))
 	if __quote.key == "unchanged":
 		%Price.text = _word("choose")
 	else:

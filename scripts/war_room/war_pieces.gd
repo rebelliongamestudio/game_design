@@ -490,7 +490,7 @@ func _fill_figures(code: String, reg: Unit, into: Node3D) -> void:
 func _tin_of(src: BaseMaterial3D) -> ShaderMaterial:
 	if _tins.has(src):
 		return _tins[src]
-	var mat := WarRoomMaterial.tin(_repo)
+	var mat := WarRoomMaterial.tin()
 	mat.set_shader_parameter("has_tex", src != null and src.albedo_texture != null)
 	if src != null:
 		mat.set_shader_parameter("albedo_tex", src.albedo_texture)
@@ -509,7 +509,7 @@ func _fill_token(reg: Unit, into: Node3D) -> void:
 	cyl.bottom_radius = cyl.top_radius
 	cyl.height = h
 	token.mesh = cyl
-	var mat := WarRoomMaterial.tin(_repo)
+	var mat := WarRoomMaterial.tin()
 	mat.set_shader_parameter("has_tex", false)
 	mat.set_shader_parameter("albedo_tint", MapPalette.color_of(_repo, reg.kingdom_code))
 	token.material_override = mat

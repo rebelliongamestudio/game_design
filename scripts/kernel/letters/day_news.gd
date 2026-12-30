@@ -23,10 +23,10 @@ static func lines(data: DataRepository, state: GameState, events: Array[KernelEv
 	for event in events:
 		if event is KernelEvent.AttackEnded:
 			said.append(event.said)
-	var couriers: Array[KernelEvent.OfCourier] = []
+	var couriers: Array[CourierRide] = []
 	for event in events:
 		if event is KernelEvent.OfCourier:
-			couriers.append(event)
+			couriers.append((event as KernelEvent.OfCourier).ride)
 	said.append_array(CourierNews.news(data, couriers))
 	# a supply line broken because its town now lies ahead of the column,
 	# and flowing again (checked daily): said once each

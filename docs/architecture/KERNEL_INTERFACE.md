@@ -172,7 +172,7 @@ not. One that brings something back is a small class that extends it, in its giv
 | `letter_came` | `KernelEvent.LetterCame`: the letter's `id` | a letter was written, one event each, in order: at once for one an order brought, once the day is over for one the day brought. Not for the letters of a reign as it begins (`next_tick`, a load), nor of days played at once (`dev_run_on`) |
 | `work_finished`, `work_advanced`, `column_arrived` | `KernelEvent.WorkFinished`, `WorkAdvanced`, `ColumnArrived` | a building is finished, or has passed a share that is news; a regiment has come to rest |
 | `attack_ended`, `courier_news` | `AttackEnded`, `OfCourier` | an attack on a foe or his camp is over; a courier delivered, was held up or lost |
-| `courier_set_out` | `OfCourier` | a courier will ride from the next day on: at once for one an order sent, and as a reign begins for all who wait. The news says so as the clock starts that day (`PlayClock`) |
+| `courier_set_out` | `OfCourier`: a `CourierRide`, of the class of what he rides for | a courier will ride from the next day on: at once for one an order sent, and as a reign begins for all who wait. The news says so as the clock starts that day (`PlayClock`) |
 | `column_fed`, `supply_barred`, `supply_open_again` | `ColumnFed`, `SupplyBarred`, `SupplyOpenAgain` | a town on its way fed a regiment; the town that supplies it lies ahead of it now; or no longer |
 | `battle_ended` | `BattleEnded` | a battle is over, one that a town's fall called off too |
 | `town_besieged`, `storm_repulsed`, `siege_lifted`, `town_lost`, `town_freed`, `town_taken`, `town_given_up` | the class of that name (`TownLost`, …): the `town`, and the enemy `host` | the war's turns at a town; the last two are of a town the crown took |

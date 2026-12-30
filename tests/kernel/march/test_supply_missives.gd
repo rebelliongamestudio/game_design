@@ -47,10 +47,11 @@ func test_every_event_kind_reads_as_a_sentence() -> void:
 	var code := _land()
 	var town: String = TownStores.realm_towns(repo, s)[0]
 	var kingdom: String = String(repo.kingdoms.keys()[0])
+	var at := MapCoords.pack_to_metres(repo, repo.burgs[town].at)
 	var events: Array = []
 	for t: String in ["set_out", "opened", "cut", "restored", "town_low", "low", "empty", "cancelled", "town_dry", "order_lost"]:
 		events.append({"type": t, "regiment": code, "town": town, "by": kingdom, "days": 3, "depot": town,
-			"at": repo.burgs[town].at})
+			"place_x_m": at.x, "place_y_m": at.y})
 	var m := MissiveWriter.supply_dispatch(repo, s, RegimentNews.of_rows(events))
 	for f: Missive.Fact in m.facts:
 		assert_ne(Words.text(NameAnswers.of(repo, s), f.told()), "")
@@ -302,7 +303,7 @@ func test_the_cut_letter_says_where() -> void:
 	var kingdom: String = String(repo.kingdoms.keys()[0])
 	var at := repo.burgs[town].at
 	var m := MissiveWriter.supply_dispatch(repo, s, RegimentNews.of_rows([{"type": "cut", "regiment": code, "town": town,
-		"by": kingdom, "at": at}]))
+		"by": kingdom, "place_x_m": MapCoords.pack_to_metres(repo, at).x, "place_y_m": MapCoords.pack_to_metres(repo, at).y}]))
 	assert_eq(Words.text(NameAnswers.of(repo, s), m.facts[0].told()), "The road from %s to %s is cut near %s by %s." % [
 		repo.burgs[town].label, Units.label_of(repo, code),
 		MapManors.place_label(repo, s, at), repo.kingdoms[kingdom].label])

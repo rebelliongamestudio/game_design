@@ -194,7 +194,7 @@ func test_lost_and_expired_couriers_release_reservations() -> void:
 			f.state.regiments.erase(f.code)
 		else:
 			rider.days = int(f.repo.bal("courier_max_days"))
-		var events: Array[BattleNews] = []
+		var events: Array[CourierRide] = []
 		CourierArrivals.ride_one(f.repo, f.state, rider, f.state.absolute_day(), events)
 		assert_eq(BattleOrder.find(f.state, "lost").status, "invalid")
 		assert_eq(Purses.available_gold(f.state), 100)

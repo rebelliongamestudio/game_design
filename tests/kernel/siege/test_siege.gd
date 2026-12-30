@@ -768,7 +768,7 @@ func test_lifted_siege_leaves_no_record() -> void:
 	var ev := HostSieges.settle_day(repo, s, [])
 	assert_eq(_of(ev, "siege_lifted").size(), 1, "the lift is told once")
 	assert_eq(Siege.of_town(s, town), "", "no record is left for the town")
-	assert_false(s.ai_hosts[main].holds("siege_id"))
+	assert_null(Siege.of_host(s, main))
 	s.ai_hosts[main].mode = "SIEGE"
 	SiegeOpening.ensure_for(repo, s, main)
 	assert_eq(Siege.of_town(s, town), "s2", "a new siege opens a fresh record")
@@ -1090,7 +1090,7 @@ func test_one_siege_a_town_with_the_reserve_beside_its_main_host() -> void:
 	var ev := HostSieges.settle_day(repo, s, [])
 	assert_eq(_of(ev, "siege_day").size(), 1, "one siege, not two")
 	assert_eq(SiegeSystem.record_of(s, main).days, 1, "one day of it")
-	assert_eq(String(s.ai_hosts[reserve].siege_id), String(s.ai_hosts[main].siege_id), "one record for the town")
+	assert_same(Siege.of_host(s, reserve), Siege.of_host(s, main), "one record for the town")
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
 	assert_eq(String(s.ai_hosts[main].mode), "HOLD")
 	assert_eq(String(s.ai_hosts[reserve].mode), "HOLD", "the reserve holds the town with it")
@@ -1115,7 +1115,7 @@ func test_the_siege_follows_the_lead_host() -> void:
 	var ev := HostSieges.settle_day(repo, s, [])
 	assert_gte(SiegeSystem.record_of(s, main).ladders, 123, "its work goes on")
 	assert_eq(SiegeSystem.record_of(s, main).days, 3, "and its days")
-	assert_eq(String(s.ai_hosts[reserve].siege_id), String(s.ai_hosts[main].siege_id), "one record for the town")
+	assert_same(Siege.of_host(s, reserve), Siege.of_host(s, main), "one record for the town")
 	assert_eq(_of(ev, "siege_begin").size(), 0, "the same siege, not a new one")
 	assert_eq(_of(ev, "siege_lifted").size(), 0)
 

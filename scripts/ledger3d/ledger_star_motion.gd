@@ -47,20 +47,20 @@ const SPARK := {
 
 ## Binds the wobble to a star material (whole, dimmed or the current's) or
 ## to the links', whose ends move with their stars.
-static func bind_wobble(m: ShaderMaterial, repo: DataRepository) -> void:
+static func bind_wobble(m: ShaderMaterial) -> void:
 	for key: String in WOBBLE:
 		m.set_shader_parameter(WOBBLE[key], LookTables.number(key))
 
 
 ## Binds the current's numbers (and its wobble) to the spark material.
-static func bind_spark(m: ShaderMaterial, repo: DataRepository) -> void:
-	bind_wobble(m, repo)
+static func bind_spark(m: ShaderMaterial) -> void:
+	bind_wobble(m)
 	for key: String in SPARK:
 		m.set_shader_parameter(SPARK[key], LookTables.number(key))
 
 
 ## Whether the current is drawn at all (ledger_spark_strength 0: no instance).
-static func sparks_on(repo: DataRepository) -> bool:
+static func sparks_on() -> bool:
 	return LookTables.number("ledger_spark_strength") > 0.0
 
 
@@ -86,7 +86,7 @@ static func link_star(id: String, drawn_r: float, selected: bool) -> Color:
 ## star_faint.gdshader draws its body: a current never outshines the star it
 ## rings), any other 1 — and in w 1 on the selected star, whose current
 ## spark.gdshader lays just outside its selection ring.
-static func custom_of(repo: DataRepository, id: String, alpha: float, selected: bool) -> Color:
+static func custom_of(id: String, alpha: float, selected: bool) -> Color:
 	var c := seed_of(id)
 	if selected:
 		c.b = LookTables.number("ledger_spark_selected")
@@ -101,14 +101,14 @@ static func custom_of(repo: DataRepository, id: String, alpha: float, selected: 
 ## How far past a star's disc its selection ring reaches, in SubViewport px
 ## (LedgerHud draws the ring ledger_ring_px wide, `gap_rings` ring widths off
 ## the disc, in design px): the selected star's current starts there.
-static func ring_out_px(repo: DataRepository, gap_rings: float, window_scale: float) -> float:
+static func ring_out_px(gap_rings: float, window_scale: float) -> float:
 	return LookTables.number("ledger_ring_px") * (gap_rings + 1.0) * window_scale
 
 
 ## The band, in SubViewport px, the selected star's sparks keep to past its
 ## ring: one ring width (at the star's own width they
 ## reached twice its radius out, across its threads and near its name).
-static func ring_band_px(repo: DataRepository, window_scale: float) -> float:
+static func ring_band_px(window_scale: float) -> float:
 	return LookTables.number("ledger_ring_px") * window_scale
 
 

@@ -195,10 +195,9 @@ func test_a_selected_piece_glows_on_the_ground_under_it() -> void:
 ## slopes: every vertex of its mesh, back in world space, is the heightmap
 ## under it plus the lift, on a 30% slope as on the flat.
 func test_the_glow_is_draped_on_a_slope() -> void:
-	var repo: DataRepository = session.kernel.data
 	var slope := func(xz: Vector2) -> float: return 0.3 * xz.x
 	var xf := Transform3D(Basis.IDENTITY, Vector3(10.0, 3.0, -4.0))
-	var mesh := Map3DUnitGlow.draped(repo, slope, xf, Vector2(4.0, 2.0), 0.1)
+	var mesh := Map3DUnitGlow.draped(slope, xf, Vector2(4.0, 2.0), 0.1)
 	var verts: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	assert_gt(verts.size(), 0)
 	for v in verts:
@@ -216,7 +215,7 @@ func test_glow_is_an_ellipse_from_the_extent() -> void:
 	piece.build.extent = Vector2(8.0, 2.0)
 	piece.build.half_w_m = 8.0
 	piece.build.height_m = 2.0
-	var glow := Map3DUnitGlow.node_of(repo, piece)
+	var glow := Map3DUnitGlow.node_of(piece)
 	var size := (glow.mesh as PlaneMesh).size
 	assert_almost_eq(size.x / size.y, 4.0, 0.001, "half sizes in the extent's ratio")
 	assert_almost_eq(size.x, 16.0 * LookTables.number("map3d_unit_glow_ratio"), 0.001)
@@ -234,7 +233,7 @@ func test_glow_gets_its_half_extent_in_metres() -> void:
 	piece.build.extent = Vector2(8.0, 2.0)
 	piece.build.half_w_m = 8.0
 	piece.build.height_m = 2.0
-	var glow := Map3DUnitGlow.node_of(repo, piece)
+	var glow := Map3DUnitGlow.node_of(piece)
 	var got: Vector2 = glow.get_instance_shader_parameter("half_m")
 	var want := Vector2(8.0, 2.0) * LookTables.number("map3d_unit_glow_ratio")
 	assert_almost_eq(got.x, want.x, 0.001)

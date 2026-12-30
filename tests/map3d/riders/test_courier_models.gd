@@ -24,7 +24,7 @@ func test_a_couriers_hooves_keep_the_ground() -> void:
 	for kind: String in LookTables.all().courier_art:
 		var stride := LookTables.all().courier_art[kind].stride_m
 		var speed := stride * 12.0  # model metres a second: 12 loops of a one-second clip
-		assert_almost_eq(Map3DUnitRig.march_rate(repo, speed, 1.0, 1.0, stride), 12.0, 1e-3, kind)
+		assert_almost_eq(Map3DUnitRig.march_rate(speed, 1.0, 1.0, stride), 12.0, 1e-3, kind)
 	var couriers := Map3DLayerCouriers.new()
 	autofree(couriers)
 	assert_false("anim_max" in couriers, "a ceiling of his own lets him slide")

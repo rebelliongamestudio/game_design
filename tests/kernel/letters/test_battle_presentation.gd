@@ -143,7 +143,7 @@ func test_later_received_settlements_and_fulfilled_receipts_join_by_battle_witho
 		{"status": "fulfilled", "request": {"id": "paid", "kind": "ransom", "reason": "Agreed ransom"}, "frozen": {"required_parties": [realm]},
 			"result": {"id": "paid", "released": 10, "reason": "Ransom paid", "civilians": [{"batch_id": "batch", "count": 10}]}},
 		{"status": "accepted", "request": {"id": "waiting", "kind": "ransom", "reason": "Pending ransom"}, "frozen": {"required_parties": [realm]}}],
-		state.prisoner_proposals)
+		state.army.prisoner_proposals)
 	var before := SaveLoad.state_hash(state)
 	var reports: Array[BattleView.Result] = _view().detailed_reports
 	assert_eq(reports.size(), 1)

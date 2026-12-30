@@ -11,8 +11,8 @@ extends RefCounted
 ## (capture): the province, its border and its capital never move. Whole numbers, host code order, no random number.
 ##
 ## The figures live on the town's record (Siege, GameState.sieges:
-## days, assault, assault_due, starved); a besieger's mind keeps
-## only siege_id, until the siege's end is told. The record's SIDES drive
+## days, assault, assault_due, starved), with the hosts in it and those
+## that have left and are still to be told of. The record's SIDES drive
 ## it: its attacker besieges with the hosts' stationed columns and the
 ## record's own `units` (a crown besieger), its defender holds the town with
 ## ArmyGround.defenders_of. A town taken is OCCUPIED (GameState.occupations[town],
@@ -26,7 +26,7 @@ const OURS := "siege_ours_"
 const TIER_BREACH := "breach"
 
 
-## The record the host's mind names, null for none. Read only.
+## The record `host` is in, null for none (Siege.of_host). Read only.
 static func record_of(state: GameState, host: String) -> Siege:
 	return Siege.of_host(state, host)
 
