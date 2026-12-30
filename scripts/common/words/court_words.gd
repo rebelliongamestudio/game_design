@@ -18,22 +18,22 @@ class Line:
 
 
 ## The model's words as written, by the one who speaks them.
-static func said_by(state: GameState, id: String, words: String) -> Line:
-	return Line.new(id if state.characters.has(id) else "herald", words)
+static func said_by(kernel: Kernel, id: String, words: String) -> Line:
+	return Line.new(id if kernel.people.has(id) else "herald", words)
 
 
 ## The herald's note where only the absent were addressed (there are no conversations with the absent).
-static func nobody_here(data: DataRepository, state: GameState) -> Line:
-	return Line.new("herald", TemplateVoicer.line(data, "converse_no_one", [], state.tick))
+static func nobody_here(kernel: Kernel) -> Line:
+	return Line.new("herald", TemplateVoicer.line(kernel.data, "converse_no_one", [], kernel.time.tick()))
 
 
 ## What is said as an order is carried out (`outcome_<code>` in data/council/templates.csv), a message;
 ## Msg.ok() for an order without a line there.
-static func done(data: DataRepository, state: GameState, code: String) -> Dictionary:
+static func done(kernel: Kernel, code: String) -> Dictionary:
 	var key := "outcome_" + code
-	if not data.templates.any(func(line: TemplateLine) -> bool: return line.key == key):
+	if not kernel.data.templates.any(func(line: TemplateLine) -> bool: return line.key == key):
 		return Msg.ok()
-	var said: Variant = TemplateVoicer.line(data, key, [], state.tick)
+	var said: Variant = TemplateVoicer.line(kernel.data, key, [], kernel.time.tick())
 	return said if Msg.is_message(said) else Msg.legacy(String(said))
 
 

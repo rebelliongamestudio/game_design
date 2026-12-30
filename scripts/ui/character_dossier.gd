@@ -19,7 +19,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func show_character(id: String) -> void:
-	if session.kernel.state == null or not session.kernel.state.characters.has(id): return
+	if not session.kernel.people.has(id): return
 	inspected_id = id
 	dossier.show_speaker(id, id)
 	__word_title()

@@ -35,7 +35,7 @@ func _harvest(event: String) -> void:
 
 
 func _beat_of(seat: String) -> ConversationBeats.OfMinister:
-	for beat in ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data, session.kernel.court):
+	for beat in ConversationBeats.build(session.kernel.current_report, session.kernel):
 		if beat is ConversationBeats.OfMinister and beat.portrait_id == String(session.kernel.state.council[seat]):
 			return beat
 	return null
@@ -169,7 +169,7 @@ func test_a_loaded_reign_is_told_the_same() -> void:
 	_harvest("c0_11t")
 	var said: Variant = _beat_of("steward").text
 	var state := GameState.from_dict(JSON.parse_string(JSON.stringify(session.kernel.state.to_dict())))
-	for beat in ConversationBeats.build(state.month_report, state, session.kernel.data, session.kernel.court):
+	for beat in ConversationBeats.build(state.month_report, session.kernel):
 		if beat is ConversationBeats.OfMinister and beat.portrait_id == String(state.council["steward"]):
 			assert_eq(beat.text, said)
 			return

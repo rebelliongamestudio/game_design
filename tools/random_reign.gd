@@ -127,7 +127,7 @@ func __one_answer(save: Dictionary, id: String, trigger: String, row: EventChoic
 	if kernel.state.pending_event == null or not kernel.state.pending_event.offers(row.choice_id):
 		__fault("%s is not offered" % what)
 		return
-	var brings := ConversationBeats.event_presenter(kernel.state, __repo, kernel.realm)
+	var brings := ConversationBeats.event_presenter(kernel)
 	if brings == "":
 		__fault("%s: nobody brings it" % what)
 	__people = StateRules.people(kernel.state)

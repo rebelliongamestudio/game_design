@@ -75,7 +75,7 @@ func test_what_each_person_carries() -> void:
 func test_the_persona_is_made_of_the_answers() -> void:
 	state = __situations()["elsewhere"]
 	for id: String in state.characters:
-		var sheet := PromptBuilder.persona_context(id, state, data, people)
+		var sheet := PromptBuilder.persona_context(id, SuiteData.kernel(data, state))
 		var ties := Words.each(data, state, people.ties_of(id))
 		var tail := "\nRelationships:\n" + "\n".join(ties) if not ties.is_empty() else ""
 		if people.memory_of(id) != "":
@@ -112,3 +112,34 @@ func test_who_is_dead() -> void:
 	assert_false(people.is_dead("nobody"))
 	for id: String in state.characters:
 		assert_eq(people.is_dead(id), MilitaryIndex.is_dead(state, id), id)
+
+
+func test_a_person_is_a_copy() -> void:
+	state = SuiteData.campaign(data, 42)
+	assert_eq(people.everybody(), Array(state.characters.keys(), TYPE_STRING, &"", null), "in the reign's order")
+	var who := people.person(ANSEL)
+	assert_eq(who.to_dict(), state.characters[ANSEL].to_dict())
+	var before: int = state.characters[ANSEL].fingerprint()
+	who.change_opinion(-30, "a test's", 1)
+	who.hold(true)
+	assert_eq(state.characters[ANSEL].fingerprint(), before, "what a view does to it does not reach the reign")
+	assert_true(people.has(ANSEL))
+	assert_false(people.has("nobody"))
+	assert_null(people.person("nobody"))
+
+
+func test_where_the_king_is_and_whom_he_has_looked_into() -> void:
+	state = SuiteData.campaign(data, 42)
+	assert_eq(people.king_is_at(), state.current_location)
+	assert_false(people.is_inquired_into(ANSEL))
+	Inquiries.begin(data, state, ANSEL)
+	assert_true(people.is_inquired_into(ANSEL))
+	assert_false(people.is_inquired_into("you"))
+
+
+func test_with_no_reign_there_is_nobody() -> void:
+	state = null
+	assert_null(people.person(ANSEL))
+	assert_false(people.has(ANSEL))
+	assert_eq(people.everybody(), [] as Array[String])
+	assert_eq(people.king_is_at(), "")

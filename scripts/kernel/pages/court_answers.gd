@@ -19,9 +19,37 @@ func is_crown_lost() -> bool:
 	return FactionCourse.crown_is_lost(_state())
 
 
+# --- The event before the crown ----------------------------------------------------
+
+## The id of the event that waits before the crown, "" when none does.
+func event_waiting() -> String:
+	return PendingEvent.id_of(_state().pending_event) if _state() != null else ""
+
+
+## That event with its answers, a copy; null for none.
+func event() -> PendingEvent:
+	var waits := _state().pending_event if _state() != null else null
+	return waits.clone() as PendingEvent if waits != null else null
+
+
 ## Whether the king has answered the scene of `event_id`, one that comes once.
 func has_heard(event_id: String) -> bool:
 	return EventSystem.has_heard(_state(), event_id)
+
+
+# --- Who sits at the council --------------------------------------------------------
+
+## Who holds each seat, "" for an empty one: seat -> a person's id, in the council's order. A copy.
+func seats() -> Dictionary[String, String]:
+	var out: Dictionary[String, String] = {}
+	if _state() != null:
+		out.assign(_state().council)
+	return out
+
+
+## Who holds `seat`, "" for nobody.
+func holder_of(seat: String) -> String:
+	return String(_state().council.get(seat, ""))
 
 
 # --- What the council says -------------------------------------------------------
@@ -29,6 +57,11 @@ func has_heard(event_id: String) -> bool:
 ## Whether the council proposes orders; in its later phase it only reminds.
 func proposes_orders() -> bool:
 	return CouncilPhase.of(_repo, _state()).proposes
+
+
+## Whether the king has settled which phase the council keeps to; else its first year proposes, and no later one.
+func keeps_to_a_phase() -> bool:
+	return _state().council_phase_kept != ""
 
 
 ## Whether it stopped proposing them with this month.
@@ -41,6 +74,15 @@ func matters(report: TickReport) -> Matters:
 	out.concerns = ConcernScanner.today(_state(), _repo, report)
 	out.proposals = SuggestionGenerator.today(_repo, _state(), report, out.concerns)
 	return out
+
+
+## Whether the king has heard what the month's report gave the council to say: all of it, or what `who` had.
+func is_heard_out() -> bool:
+	return _state().heard_all
+
+
+func was_heard(who: String) -> bool:
+	return _state().heard_all or who in _state().heard_ids
 
 
 ## Whether a proposal that was made can still be given.

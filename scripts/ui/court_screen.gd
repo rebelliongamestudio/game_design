@@ -334,7 +334,7 @@ func __taken(request: ActionRequest) -> bool:
 		for changing: String in ["gold", "request_id", "unit_codes"]:
 			rest.erase(changing)
 		return rest
-	return session.kernel.state.recent_outcomes.any(func(o: OrderOutcome) -> bool:
+	return session.kernel.orders.outcomes_this_month().any(func(o: OrderOutcome) -> bool:
 		return o.action_code == request.action_code and the_same.call(o.params) == the_same.call(request.params))
 
 
@@ -393,7 +393,7 @@ func _on_free_text_submitted(text: String) -> void:
 func __explain() -> void:
 	for lesson in session.take_lessons(func(_id: String) -> bool: return true):
 		_log(lesson.speaker, " ".join(Words.each(session.kernel.data, session.kernel.state,
-			ConversationBeats.lesson_lines(lesson, session.kernel.state, session.kernel.data))))
+			ConversationBeats.lesson_lines(lesson, session.kernel))))
 
 func text_box() -> LineEdit:
 	return free_text
@@ -432,7 +432,7 @@ func __recall_first_council() -> void:
 ## per-speaker frames - just the order/result text). A line of nobody's (a scene's own) has no name.
 func _log(speaker: String, text: String) -> void:
 	var l := Label.new()
-	l.text = text if speaker == "" else "%s: %s" % [ConversationScene.speaker_name(session.kernel.data, session.kernel.state, speaker), text]
+	l.text = text if speaker == "" else "%s: %s" % [ConversationScene.speaker_name(session.kernel, speaker), text]
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	log_box.add_child(l)

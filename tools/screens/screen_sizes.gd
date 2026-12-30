@@ -280,7 +280,7 @@ func __tour() -> void:
 	await __open("PAUSE", __root.toggle_pause_menu)
 	__root.toggle_pause_menu()
 	if state.pending_event != null:
-		await __open("EVENT", __root.audience_with.bind(ConversationBeats.event_presenter(state, repo, __session.kernel.realm)))
+		await __open("EVENT", __root.audience_with.bind(ConversationBeats.event_presenter(__session.kernel)))
 	var stage := __root.current_screen as ConversationScene
 	if stage != null:
 		await __open("PERSON CARD", stage.show_person_card.bind(true))
@@ -307,7 +307,7 @@ func __events() -> void:
 			continue
 		await __court()
 		__session.fixture(func(st: GameState) -> void: st.pending_event = event)
-		await __open("EVENT " + id, __root.audience_with.bind(ConversationBeats.event_presenter(__session.kernel.state, repo, __session.kernel.realm)))
+		await __open("EVENT " + id, __root.audience_with.bind(ConversationBeats.event_presenter(__session.kernel)))
 	__session.fixture(func(st: GameState) -> void: st.pending_event = null)
 
 

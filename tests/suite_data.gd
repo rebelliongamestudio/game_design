@@ -274,6 +274,13 @@ static func court(data: DataRepository, state: GameState) -> CourtAnswers:
 	return CourtAnswers.new(data, func() -> GameState: return state)
 
 
+## A kernel that holds `state`, for what asks several of its answers.
+static func kernel(data: DataRepository, state: GameState) -> Kernel:
+	var out := Kernel.new(data)
+	out.state = state
+	return out
+
+
 ## A new campaign of `data` on `seed_value`, exactly as
 ## CampaignFactory.new_campaign(data, seed_value) would make it (null too). The founding draws nothing from
 ## the stream and does not read the seed (test_suite_data.gd), so campaigns of all seeds are copies of one.

@@ -149,16 +149,15 @@ func refresh() -> void:
 		"strength": total_text})))
 	# Officers: the marshal and the captain of the guard.
 	var lines: Array[String] = []
-	var marshal_id := String(state.council.get("marshal", ""))
-	if state.characters.has(marshal_id):
-		var m: Character = state.characters[marshal_id]
-		lines.append(Words.say(data, state, "ui.military.marshal", {"name": Msg.person(marshal_id),
+	var m := session.kernel.people.person(session.kernel.court.holder_of("marshal"))
+	if m != null:
+		lines.append(Words.say(data, state, "ui.military.marshal", {"name": Msg.person(m.id),
 			"martial": int(m.skills["sk_martial"]), "quality": int(session.kernel.units.training())}))
-	var hale: Character = state.characters.get("char_captain_hale")
+	var hale := session.kernel.people.person("char_captain_hale")
 	if hale != null:
 		lines.append(Words.say(data, state, "ui.military.guard_captain", {"name": Msg.person(hale.id)}))
 	# The threat: the raider king's opinion of us.
-	var osric: Character = state.characters.get("char_king_osric")
+	var osric := session.kernel.people.person("char_king_osric")
 	if osric != null:
 		lines.append(Words.say(data, state, "ui.military.hostile", {"realm": data.realm_label("raider_realm"), "opinion": osric.opinion}))
 	_officers.text = "\n".join(lines)
