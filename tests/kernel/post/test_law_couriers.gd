@@ -22,7 +22,7 @@ func before_each() -> void:
 func _ride_all() -> Array[CourierRide]:
 	var events: Array[CourierRide] = []
 	for i in int(repo.bal("courier_max_days")) + 2:
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			break
 		events.append_array(CourierArrivals.ride_day(repo, s))
 	return events
@@ -80,7 +80,7 @@ func test_a_province_law_sends_one_courier_to_each_held_province() -> void:
 	for e: CourierRide in events:
 		assert_ne(e.what, "lost", "a place courier is not lost on his first day")
 	var delivered := events.filter(func(e: CourierRide) -> bool: return e.what == "delivered").size()
-	assert_eq(s.couriers.size(), sent.size() - delivered, "every courier not home yet still rides")
+	assert_eq(s.post.couriers.size(), sent.size() - delivered, "every courier not home yet still rides")
 
 
 func test_a_province_courier_ends_at_its_capital() -> void:
@@ -142,7 +142,7 @@ func test_delivery_writes_the_place_and_not_the_others() -> void:
 	var sent := LawDecrees.decree(repo, s, "tax_rate", "7")
 	var one: Courier = sent[0]
 	var place := one.target.trim_prefix("province:")
-	s.couriers = [one]
+	s.post.couriers = [one]
 	var events := _ride_all()
 	assert_eq(events[events.size() - 1].what, "delivered")
 	assert_eq(LawSystem.value(repo, s, "tax_rate", place), "7", "his place follows the decree")
@@ -179,9 +179,9 @@ func test_a_newer_decree_beats_an_older_courier() -> void:
 	var newer := LawDecrees.decree(repo, s, "tax_rate", "7")
 	assert_eq(newer[0].first().decree_id, older[0].first().decree_id + 1)
 	# the newer couriers happen to arrive first; the older ones come after
-	s.couriers = newer.duplicate()
+	s.post.couriers = newer.duplicate()
 	_ride_all()
-	s.couriers = older.duplicate()
+	s.post.couriers = older.duplicate()
 	var events := _ride_all()
 	assert_eq(events.filter(func(e: CourierRide) -> bool: return e.what == "stale").size(),
 		older.size(), "every older courier is set aside")
@@ -195,7 +195,7 @@ func test_a_courier_to_a_lost_province_is_dropped() -> void:
 	var one: Courier = sent[0]
 	var place := one.target.trim_prefix("province:")
 	assert_true(MapOwnership.set_owner(repo, s, place, _another_kingdom(), "test: the province falls"))
-	s.couriers = [one]
+	s.post.couriers = [one]
 	var events := _ride_all()
 	assert_eq(events[events.size() - 1].what, "lost")
 	assert_eq(s.law_in_force["province:" + place].laws["tax_rate"].value, was, "nothing written")
@@ -207,7 +207,7 @@ func test_a_law_courier_never_moves_a_columns_arrival() -> void:
 	assert_ne(marcher, "")
 	var days := MarchForecast.days_to_arrival(repo, s, marcher)
 	LawDecrees.decree(repo, s, "plunder", "allow")
-	assert_true(s.couriers.any(func(c: Courier) -> bool: return c.target == marcher))
+	assert_true(s.post.couriers.any(func(c: Courier) -> bool: return c.target == marcher))
 	assert_true(CourierSystem.pending_for(s, marcher) == null, "a law courier is no march or halt")
 	assert_eq(MarchForecast.days_to_arrival(repo, s, marcher), days)
 	var order_id := int(s.regiments[marcher].order_id)
@@ -254,10 +254,10 @@ func test_the_card_says_decree_not_stand_and_no_receipt_is_filed() -> void:
 	assert_string_contains(carrying, "7")
 	# a decree's courier files no receipt: the reach letter speaks for the
 	# decree (LawDecrees.close_rides), delivered or set aside
-	s.missives = []
+	s.post.missives = []
 	assert_eq(CourierArrivals.deliver(repo, s, c).what, "delivered")
 	assert_eq(CourierArrivals.deliver(repo, s, c).what, "stale")
-	assert_true(s.missives.filter(func(m: Missive) -> bool: return m.kind == "receipt").is_empty(),
+	assert_true(s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "receipt").is_empty(),
 		"no receipt for a decree's courier")
 	var u_sent := LawDecrees.decree(repo, s, "plunder", "allow")
 	var unit: Array = u_sent.filter(func(x: Courier) -> bool: return not x.target.begins_with("town:"))
@@ -272,8 +272,8 @@ func test_law_couriers_round_trip_the_save() -> void:
 	var d: Dictionary = JSON.parse_string(JSON.stringify(s.to_dict()))
 	var back := SuiteData.load_save(repo, d)
 	assert_eq(SaveLoad.state_hash(back), before)
-	assert_eq(back.couriers.size(), s.couriers.size())
-	var o: CourierOrder.Decree = back.couriers[0].first()
+	assert_eq(back.post.couriers.size(), s.post.couriers.size())
+	var o: CourierOrder.Decree = back.post.couriers[0].first()
 	assert_eq(typeof(o.decree_id), TYPE_INT)
 	assert_eq(typeof(o["value"]), TYPE_STRING)
 	assert_eq(String(o["value"]), "7")
@@ -286,7 +286,7 @@ func test_law_couriers_round_trip_the_save() -> void:
 
 func test_a_law_courier_is_no_regiment_edge_in_the_ledger() -> void:
 	LawDecrees.decree(repo, s, "tax_rate", "7")
-	for c in s.couriers:
+	for c in s.post.couriers:
 		var links := LedgerLinks.couriers(repo, s, "courier:%d" % c.id, false)
 		assert_eq(links.size(), 0, "a courier to a province carries no orders to a regiment")
 
@@ -326,9 +326,9 @@ func test_the_delivery_counts_each_kind_of_place_apart() -> void:
 func test_the_untold_list_names_each_place_with_its_days_or_lost() -> void:
 	var sent := LawDecrees.decree(repo, s, "tax_rate", "7")
 	var gone_key: String = sent[0].first().scope_key
-	s.couriers.remove_at(0)
+	s.post.couriers.remove_at(0)
 	var days := {}
-	for c in s.couriers:
+	for c in s.post.couriers:
 		days[c.first().scope_key] = CourierSystem.days_left(repo, s, c)
 	var rows := LawDecrees.untold(repo, s, "tax_rate")
 	assert_eq(rows.size(), sent.size(), "every place is untold: one lost, the rest ridden for")
@@ -357,7 +357,7 @@ func test_the_untold_list_names_each_place_with_its_days_or_lost() -> void:
 func test_a_place_gained_since_is_not_sent_not_lost() -> void:
 	var sent := LawDecrees.decree(repo, s, "tax_rate", "7")
 	var gone_key: String = sent[0].first().scope_key
-	s.couriers.remove_at(0)
+	s.post.couriers.remove_at(0)
 	var other := _another_kingdom()
 	var gained := ""
 	var codes: Array = repo.provinces.keys()

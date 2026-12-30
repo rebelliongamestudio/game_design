@@ -95,13 +95,13 @@ func _help(cut: RoadCut) -> String:
 
 
 func _cut_day() -> Array:
-	var news := SupplyLines.day_step(repo, s).filter(func(e: RegimentNews) -> bool: return e.kind == "cut")
+	var news := SupplyLines.day_step(repo, s, s.post.couriers).filter(func(e: RegimentNews) -> bool: return e.kind == "cut")
 	assert_eq(SupplyLines.state_of(s, code), SupplyLines.CUT)
 	return news
 
 
 func test_an_open_road_is_cut_by_nobody() -> void:
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_null(RoadCut.of(repo, s, code))
 	assert_eq(RoadCut.broken_words(repo, s, code), "")
 	assert_true(RoadCut.roads(repo, s).is_empty())
@@ -182,10 +182,10 @@ func test_the_last_word_of_a_foe_counts_while_he_stands_there() -> void:
 func test_the_letter_and_the_card_say_it() -> void:
 	var unit: String = _garrisons()[0]
 	_stand(unit, 0.5)
-	s.missives.clear()
+	s.post.missives.clear()
 	ArmyLetters.file(repo, s, _cut_day())
 	var cut := RoadCut.of(repo, s, code)
-	var said := Words.text(NameAnswers.of(repo, s), s.missives[0].facts[0].told())
+	var said := Words.text(NameAnswers.of(repo, s), s.post.missives[0].facts[0].told())
 	assert_string_contains(said, _who(cut))
 	assert_string_contains(said, _help(cut))
 	assert_eq(RoadCut.broken_words(repo, s, code), cut.words(repo, s, town))

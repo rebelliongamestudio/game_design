@@ -42,7 +42,7 @@ func test_the_order_rides_and_the_regiment_waits() -> void:
 	var req := ActionRequest.make("ARMY_MARCH", {"regiment": code, "x": dest.x, "y": dest.y})
 	assert_eq(actions.validate(req, s), Msg.ok())
 	var out := actions.execute(req, s)
-	assert_eq(s.couriers.size(), 1, "one courier rides")
+	assert_eq(s.post.couriers.size(), 1, "one courier rides")
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_STANDBY, "the column waits for him")
 	assert_eq(Units.position_of(repo, s, r), home, "and has not moved")
 	var fee := false
@@ -53,7 +53,7 @@ func test_the_order_rides_and_the_regiment_waits() -> void:
 	assert_lt(float(s.metrics["treasury"]), before)
 	for day in int(repo.bal("courier_max_days")):
 		CourierArrivals.ride_day(repo, s)
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			break
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH, "delivered: now it marches")
 
@@ -83,15 +83,15 @@ func test_a_unit_in_a_battle_takes_its_order_without_a_courier_or_fee() -> void:
 		"a local march preview has no courier day")
 	var result := actions.execute(req, s)
 	assert_true(result.ok)
-	assert_eq(s.couriers.size(), 1, "the local order adds no courier")
+	assert_eq(s.post.couriers.size(), 1, "the local order adds no courier")
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH)
 	assert_eq(float(s.metrics["treasury"]), treasury - OrderCost.gold_of(repo, "ARMY_MARCH"))
-	var old_id := s.couriers[0].id
+	var old_id := s.post.couriers[0].id
 	assert_gt(int(s.regiments[code].order_id), old_id, "a local order supersedes the waiting remote order")
 	assert_true(CourierSystem.pending_for(s, code) == null, "superseded courier does not delay the local order")
 	for _day in int(repo.bal("courier_max_days")):
 		CourierArrivals.ride_day(repo, s)
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			break
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH,
 		"the older courier cannot overwrite the newer local order")
@@ -107,7 +107,7 @@ func test_garrison_rides_too() -> void:
 	ArmyRoute.set_march(repo, s, code, Units.position_of(repo, s, r) + Vector2(200.0, 0.0))
 	actions.execute(ActionRequest.make("ARMY_GARRISON", {"regiment": code}), s)
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH, "still marching until the courier comes")
-	assert_eq(s.couriers.size(), 1)
+	assert_eq(s.post.couriers.size(), 1)
 
 
 ## The courier's fee and the order's own
@@ -150,6 +150,6 @@ func test_a_fleets_orders_apply_at_once() -> void:
 	for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm")):
 		if r.is_naval:
 			actions.execute(ActionRequest.make("ARMY_GARRISON", {"regiment": r.regiment_code}), s)
-			assert_eq(s.couriers, [], "a fleet takes no courier in sub-project A")
+			assert_eq(s.post.couriers, [], "a fleet takes no courier in sub-project A")
 			return
 	pass_test("this pack's realm has no fleet")

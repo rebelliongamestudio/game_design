@@ -467,10 +467,10 @@ func test_a_siege_with_a_supply_line_keeps_its_food() -> void:
 	Regiment.edit_of(s, unit).supplies = ArmyStores.supply_use(repo, reg, s) / 2
 	Siege.edit_of(s, f["id"]).close_entries({"zz_road": unit, "zz_trail": unit})
 	for _i: int in 30:
-		SupplyLines.day_step(repo, s)
+		SupplyLines.day_step(repo, s, s.post.couriers)
 		ArmyStores.eat_day(repo, s)
 	assert_eq(SupplyLines.state_of(s, unit), SupplyLines.FLOWING)
 	assert_gt(s.regiments[unit].supplies, 0, "half a month's food has lasted the month")
 	Siege.edit_of(s, f["id"]).close_entries({})
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(SupplyLines.state_of(s, unit), SupplyLines.CUT, "by the way out")

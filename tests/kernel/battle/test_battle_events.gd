@@ -347,8 +347,8 @@ func test_each_battle_is_reported_at_once_in_its_own_letter() -> void:
 	var f := _fixture()
 	var state: GameState = f.state
 	state.day = 10
-	state.couriers.clear()
-	state.missives.clear()
+	state.post.couriers.clear()
+	state.post.missives.clear()
 	var fights: Array = []
 	for id: int in [430, 431]:
 		var token := "test-report-%d" % id
@@ -359,23 +359,23 @@ func test_each_battle_is_reported_at_once_in_its_own_letter() -> void:
 		fights.append({"kind": "break", "battle_id": id, "codes": [f.code], "att": [f.code], "def": [f.battle.def.units[0]],
 			"town": "", "place_x_m": 120000, "place_y_m": id - 430})
 	BattleLetters.route(f.repo, state, BattleNews.of_rows(fights), [], [])
-	assert_eq(state.couriers.size(), 0, "nobody rides with them")
-	assert_eq(state.missives.map(func(m: Missive) -> int: return m.battle.battle_id), [430, 431])
+	assert_eq(state.post.couriers.size(), 0, "nobody rides with them")
+	assert_eq(state.post.missives.map(func(m: Missive) -> int: return m.battle.battle_id), [430, 431])
 	assert_eq(state.battle_reports.map(func(r: KingReport) -> int: return r.battle_id), [430, 431])
 	for id: int in [430, 431]:
 		assert_eq(BattleEvent.find(state, "test-report-%d" % id).received_day, state.absolute_day())
-	for letter in state.missives:
+	for letter in state.post.missives:
 		assert_eq(letter.facts.size(), 2, "no other battlefield's fact stands in it")
 	fights[0].receipt.reason = "CHANGED AFTER"
-	assert_false(str(state.missives.map(func(m: Missive) -> Dictionary: return m.to_dict())).contains("CHANGED AFTER"))
+	assert_false(str(state.post.missives.map(func(m: Missive) -> Dictionary: return m.to_dict())).contains("CHANGED AFTER"))
 
 ## A day's events may carry no place: the letter still says where.
 func test_a_day_whose_events_carry_no_place_is_reported_from_the_battle() -> void:
 	for over: bool in [false, true]:
 		var f := _fixture()
 		var state: GameState = f.state
-		state.couriers.clear()
-		state.missives.clear()
+		state.post.couriers.clear()
+		state.post.missives.clear()
 		f.battle.town = ""
 		f.battle.spot = Battle.Spot.new(Vector2i(480000, 310000))
 		if over:
@@ -384,12 +384,12 @@ func test_a_day_whose_events_carry_no_place_is_reported_from_the_battle() -> voi
 			state.battles.clear()
 		BattleLetters.route(f.repo, state, BattleNews.of_rows([{"kind": "join", "battle_id": 430, "side": "att", "code": f.code},
 			{"kind": "break", "battle_id": 430, "codes": [f.code]}]), [], [])
-		assert_eq(state.missives.size(), 1)
-		if state.missives.is_empty():
+		assert_eq(state.post.missives.size(), 1)
+		if state.post.missives.is_empty():
 			continue
 		var place := Words.text(NameAnswers.of(f.repo, state), MapManors.field_label(f.repo, state, f.battle.town, f.battle.at()))
 		assert_ne(place, "")
-		var letter: Missive = state.missives[0]
+		var letter: Missive = state.post.missives[0]
 		assert_eq(Words.text(NameAnswers.of(f.repo, state), letter.title), "Field report: " + place)
 		assert_string_ends_with(Words.text(NameAnswers.of(f.repo, state), letter.facts[0].told()), " joined the attackers at %s." % place)
 

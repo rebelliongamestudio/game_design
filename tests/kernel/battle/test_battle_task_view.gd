@@ -50,7 +50,7 @@ func test_a_task_on_the_road_shows_as_pending_until_it_is_received() -> void:
 	var again := BattlePresentation.task_quote(f.repo, f.state, f.a, "defend").request
 	assert_ne(again.params.request_id, f.state.battle.unit_tasks[f.a].orders.keys()[0], "a fresh request id")
 	WarrantRider.send(f.repo, f.state, again)
-	assert_eq(CourierArrivals.deliver(f.repo, f.state, f.state.couriers[0]).what, "delivered")
+	assert_eq(CourierArrivals.deliver(f.repo, f.state, f.state.post.couriers[0]).what, "delivered")
 	view = BattlePresentation.task_view(f.repo, f.state, f.a)
 	assert_eq([_words(f, view.current.task), view.current.status], ["Steady defence", "received"])
 	assert_eq(view.pending.size(), 0)
@@ -85,7 +85,7 @@ func test_lapsed_task_shows_its_reason() -> void:
 	var f := _fixture()
 	WarrantRider.send(f.repo, f.state, BattlePresentation.task_quote(f.repo, f.state, f.a, "flank", f.enemy).request)
 	f.state.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.state.battles[0]).to_dict()})
-	assert_eq(CourierArrivals.deliver(f.repo, f.state, f.state.couriers[0]).what, "lapsed")
+	assert_eq(CourierArrivals.deliver(f.repo, f.state, f.state.post.couriers[0]).what, "lapsed")
 	var view := BattlePresentation.task_view(f.repo, f.state, f.a)
 	assert_eq(view.refused.status, "invalid")
 	assert_eq(_words(f, view.refused.reason), _words(f, Msg.make("order.refused.unit_task_forbidden")), "a ceasefire forbids the task at delivery")

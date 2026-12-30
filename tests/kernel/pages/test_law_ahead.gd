@@ -31,9 +31,9 @@ func __decree(law: String, value: String) -> OrderOutcome:
 
 
 func __all_arrive() -> void:
-	for courier: Courier in s.couriers.duplicate():
+	for courier: Courier in s.post.couriers.duplicate():
 		CourierArrivals.deliver(repo, s, courier)
-	s.couriers.clear()
+	s.post.couriers.clear()
 
 
 func __figure(of: Array[LawAhead.Figure], what: String) -> LawAhead.Figure:

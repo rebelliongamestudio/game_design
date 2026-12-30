@@ -166,12 +166,12 @@ func test_the_order_rides_the_regiment_marches_and_the_letter_comes() -> void:
 	Play.place(repo, s, ours, camp + Vector2i(12000, 0), ArmySystem.ORDER_STANDBY)
 	var out := engine.actions.execute(ActionRequest.make("ARMY_MARCH", {"regiment": ours, "burn": main}), s)
 	assert_true(out.ok, str(out.to_dict()))
-	var courier: Courier = s.couriers.back()
+	var courier: Courier = s.post.couriers.back()
 	var order: CourierOrder.March = courier.orders.back()
 	assert_eq([order.burn, order.dest()], [main, camp])
 	assert_eq((CourierOrder.of_row(order.to_dict()) as CourierOrder.March).burn, main)
 	assert_eq(CampBurning.refusal(repo, s, ours, main), Msg.make("order.refused.camp_sent", {"regiment": ours}))
-	CourierArrivals.deliver(repo, s, s.couriers.pop_back())
+	CourierArrivals.deliver(repo, s, s.post.couriers.pop_back())
 	assert_eq(s.regiments[ours].burn_camp, main)
 	assert_eq(SuiteData.reloaded(s).regiments[ours].burn_camp, main)
 	var ended: Array = []
@@ -181,7 +181,7 @@ func test_the_order_rides_the_regiment_marches_and_the_letter_comes() -> void:
 			ended = engine.outside.attacks_over
 	assert_eq(ended.map(func(m: Dictionary) -> String: return m["key"]), [CampBurning.BURNT])
 	assert_true(HostDepots.is_burnt(repo, s, main))
-	assert_eq(s.missives.filter(func(m: Missive) -> bool: return Msg.key_of(m.title) == "letter.title.camp_burnt").size(), 1)
+	assert_eq(s.post.missives.filter(func(m: Missive) -> bool: return Msg.key_of(m.title) == "letter.title.camp_burnt").size(), 1)
 
 
 func test_the_sheet_says_what_the_way_asks_and_what_the_fire_brings() -> void:

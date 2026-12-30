@@ -61,15 +61,15 @@ func test_an_unchanged_value_is_allowed_while_places_are_missing() -> void:
 	assert_eq(actions.validate(_law("tax_rate", value), s), Msg.make("order.refused.law_unchanged", {"law_label": "tax_rate", "value_word_lower": value}),
 		"every courier still rides: nothing is missing")
 	# one province's courier is lost on the road
-	var gone: Courier = s.couriers[0]
-	s.couriers.remove_at(0)
+	var gone: Courier = s.post.couriers[0]
+	s.post.couriers.remove_at(0)
 	var missing := LawDecrees.delivery(repo, s, "tax_rate").missing
 	assert_eq(missing, [gone.first().scope_key])
 	assert_eq(actions.validate(_law("tax_rate", value), s), Msg.ok(), "the same decree may ride again")
-	var before := s.couriers.size()
+	var before := s.post.couriers.size()
 	actions.execute(_law("tax_rate", value), s)
-	assert_eq(s.couriers.size(), before + 1, "exactly one courier, to the missing place")
-	var again: Courier = s.couriers[s.couriers.size() - 1]
+	assert_eq(s.post.couriers.size(), before + 1, "exactly one courier, to the missing place")
+	var again: Courier = s.post.couriers[s.post.couriers.size() - 1]
 	assert_eq(again.first().scope_key, gone.first().scope_key)
 	assert_eq(again.first().decree_id, id, "the same decree, not a new one")
 	assert_eq(s.law_decree["tax_rate"].decree_id, id)
@@ -202,7 +202,7 @@ func _resend_moves_no_opinion(law: String, value: String) -> void:
 	s.tick += 10
 	assert_eq(actions.validate(_law(law, value), s), Msg.ok(), law + " decreed")
 	actions.execute(_law(law, value), s)
-	s.couriers.remove_at(0)
+	s.post.couriers.remove_at(0)
 	assert_eq(actions.validate(_law(law, value), s), Msg.ok(), law + " may ride again")
 	var before := OrderCosts.snapshot_opinions(s)
 	var preview := LawDecrees.preview(repo, s, law, value)
@@ -244,7 +244,7 @@ func test_a_range_value_is_stored_in_plain_digits() -> void:
 	assert_eq(actions.validate(_law("tax_rate", padded), s), Msg.ok())
 	actions.execute(_law("tax_rate", padded), s)
 	assert_eq(s.law_decree["tax_rate"].value, str(to), "stored as its digits")
-	assert_eq(s.couriers[0].first().value, str(to), "and carried so")
+	assert_eq(s.post.couriers[0].first().value, str(to), "and carried so")
 	assert_eq(actions.validate(_law("tax_rate", str(to)), s), Msg.make("order.refused.law_unchanged", {"law_label": "tax_rate", "value_word_lower": str(to)}),
 		"the plain digits are the same value")
 	assert_eq(actions.validate(_law("tax_rate", "+%d" % to), s), Msg.make("order.refused.law_unchanged", {"law_label": "tax_rate", "value_word_lower": str(to)}))

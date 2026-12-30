@@ -60,7 +60,7 @@ func test_alias_reissue_keeps_pending_metres_and_stops_the_real_walk_after_json(
 		assert_eq(BattleTaskSystem.current(f.state, f.p2).request.id, "original")
 		assert_false(BattleTaskSystem.credit_pursuit(f.repo, f.state, f.p2, 400))
 		f.state = SuiteData.reloaded(f.state)
-		assert_eq(CourierArrivals.deliver(f.repo, f.state, f.state.couriers[0]).what, "delivered")
+		assert_eq(CourierArrivals.deliver(f.repo, f.state, f.state.post.couriers[0]).what, "delivered")
 		var current := BattleTaskSystem.current(f.state, f.p2)
 		assert_eq(current.pursuit.route_m, 800)
 		assert_eq(current.pursuit.start_x_m, 5000)

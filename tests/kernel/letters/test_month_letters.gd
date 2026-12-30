@@ -45,7 +45,7 @@ func _withholds(family: String, memory := -60) -> Missive:
 		HouseContract.remember(data, s, other, 100, Msg.make("house.reason.forgiven", {"gold": 0}))
 	HouseBook.edit_of(s, family).memory = memory
 	TickEngine.new(data)._settle_month(s)
-	return s.missives.filter(func(m: Missive) -> bool: return m.kind == "dues")[0]
+	return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "dues")[0]
 
 
 func test_the_dues_letter_says_what_was_kept_whose_house_it_is_and_the_two_answers() -> void:
@@ -201,12 +201,12 @@ func test_the_filed_report_names_the_councils_own_matters() -> void:
 	engine.advance(s)
 	s.metrics["treasury"] = 10.0
 	var report := engine.advance(s)
-	var letter: Missive = s.missives.filter(func(m: Missive) -> bool: return m.kind == "monthly")[0]
+	var letter: Missive = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "monthly")[0]
 	var his := report.concerns.filter(func(c: Dictionary) -> bool: return MonthLetters.STEWARD_MATTERS.has(c["told"]))
 	assert_gt(his.size(), 0)
 	assert_eq(_keys(letter).filter(func(k: String) -> bool: return k.begins_with("needs_")).size(), his.size())
 	assert_null(letter.fact("well"))
-	var marshals: Missive = s.missives.filter(func(m: Missive) -> bool: return m.kind == "supply_month")[0]
+	var marshals: Missive = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "supply_month")[0]
 	assert_eq(letter.day, marshals.day, "dated in the month it tells of")
 
 

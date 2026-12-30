@@ -129,12 +129,12 @@ static func send(repo: DataRepository, live: GameState, told: Array[Effect], cod
 		var delivered := CourierArrivals.deliver_local(repo, live, code, order)
 		told.append(Effect.Note.new("army", Msg.make("outcome.courier.king_direct", {"regiment": code, "what": what})))
 		return delivered
-	var before := live.next_courier_id
+	var before := live.post.next_courier_id
 	var sent := CourierArrivals.Sent.new()
 	sent.rider = CourierSystem.dispatch(repo, live, CourierKind.ORDINARY, code, order)
 	sent.order_id = sent.rider.id
 	var days := CourierSystem.days_left(repo, live, sent.rider)
-	if live.next_courier_id == before:
+	if live.post.next_courier_id == before:
 		told.append(Effect.Note.new("army", Msg.make("outcome.courier.carries_too", {"regiment": code, "what": what, "n": days})))
 		return sent
 	move(live, told, "treasury", -float(CourierKind.fee_of(repo, CourierKind.ORDINARY)),

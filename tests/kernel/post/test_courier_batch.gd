@@ -13,8 +13,8 @@ var actions: ActionSystem
 func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.summoned(repo, SuiteData.campaign(repo, 42))
-	s.couriers.clear()
-	s.missives.clear()
+	s.post.couriers.clear()
+	s.post.missives.clear()
 	actions = ActionSystem.new(repo)
 	s.metrics["treasury"] = 1000.0
 
@@ -60,7 +60,7 @@ func _march_batch(code: String, town: String, dest: Vector2) -> Array:
 func _ride_out() -> Array[CourierRide]:
 	var events: Array[CourierRide] = []
 	for i in int(repo.bal("courier_max_days")) + 1:
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			break
 		events.append_array(CourierArrivals.ride_day(repo, s))
 	return events
@@ -79,8 +79,8 @@ func test_the_march_batch_is_one_courier_one_fee() -> void:
 		assert_eq(actions.validate(req, s), Msg.ok(), req.action_code)
 		assert_true(bool(actions.execute(req, s).ok), req.action_code)
 		own_costs += OrderCost.gold_of(repo, req.action_code)
-	assert_eq(s.couriers.size(), 1, "one courier carries all three")
-	var c: Courier = s.couriers[0]
+	assert_eq(s.post.couriers.size(), 1, "one courier carries all three")
+	var c: Courier = s.post.couriers[0]
 	assert_eq(c.orders.map(func(o: CourierOrder) -> String: return o.action_code),
 		["SUPPLY_POINT_SET", "SUPPLY_CARRY_SET", "ARMY_MARCH"], "in the order given")
 	assert_eq(c.to_town(), "", "the warrant rides to the column")
@@ -94,7 +94,7 @@ func test_the_march_batch_is_one_courier_one_fee() -> void:
 	var events := _ride_out()
 	var told := LettersListener.of_the_day(s).of_regiments
 	var day := s.absolute_day()
-	assert_true(s.couriers.is_empty())
+	assert_true(s.post.couriers.is_empty())
 	var ev: CourierRide = events.back()
 	assert_eq(ev.what, "delivered")
 	var ln := SupplyLines.line(s, code)
@@ -105,7 +105,7 @@ func test_the_march_batch_is_one_courier_one_fee() -> void:
 	assert_eq(ArmyStores.carry_of(repo, s.regiments[code]), 10)
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH)
 	assert_eq(int(s.regiments[code].order_id), c.id)
-	var receipts: Array = s.missives.filter(func(m: Missive) -> bool: return m.kind == "receipt")
+	var receipts: Array = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "receipt")
 	assert_eq(receipts.size(), 1, "one receipt")
 	var r: Missive = receipts[0]
 	assert_eq(r.column, "truth")
@@ -122,11 +122,11 @@ func test_a_courier_on_the_road_takes_no_more_orders() -> void:
 	var dest := _dest(code)
 	actions.execute(ActionRequest.make("ARMY_MARCH", {"regiment": code, "x": dest.x, "y": dest.y}), s)
 	CourierArrivals.ride_day(repo, s)
-	if s.couriers.is_empty():
+	if s.post.couriers.is_empty():
 		pending("delivered in a day")
 		return
 	actions.execute(ActionRequest.make("SUPPLY_CARRY_SET", {"regiment": code, "days": 10}), s)
-	assert_eq(s.couriers.size(), 2, "he has set out: a courier of its own")
+	assert_eq(s.post.couriers.size(), 2, "he has set out: a courier of its own")
 
 
 func test_a_lone_supply_point_rides_to_the_town_unless_a_courier_waits() -> void:
@@ -136,14 +136,14 @@ func test_a_lone_supply_point_rides_to_the_town_unless_a_courier_waits() -> void
 		pending("no town in reach")
 		return
 	actions.execute(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": town, "rate": 1000}), s)
-	assert_eq(s.couriers[0].to_town(), town, "to the town")
-	s.couriers.clear()
+	assert_eq(s.post.couriers[0].to_town(), town, "to the town")
+	s.post.couriers.clear()
 	s.march.supply_lines.clear()
 	actions.execute(ActionRequest.make("ARMY_STANCE", {"regiment": code, "stance": "hold"}), s)
 	var before := float(s.metrics["treasury"])
 	actions.execute(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": town, "rate": 1000}), s)
-	assert_eq(s.couriers.size(), 1, "rides with the stance's courier")
-	assert_eq(s.couriers[0].to_town(), "")
+	assert_eq(s.post.couriers.size(), 1, "rides with the stance's courier")
+	assert_eq(s.post.couriers[0].to_town(), "")
 	assert_almost_eq(before - float(s.metrics["treasury"]), OrderCost.gold_of(repo, "SUPPLY_POINT_SET"), 0.001,
 		"no second fee")
 
@@ -158,5 +158,5 @@ func test_a_multi_order_courier_survives_the_save() -> void:
 	for req: ActionRequest in _march_batch(code, town, dest):
 		actions.execute(req, s)
 	var back := SuiteData.reloaded(s)
-	assert_eq(back.couriers.size(), 1)
-	assert_eq(back.couriers[0].to_dict(), s.couriers[0].to_dict())
+	assert_eq(back.post.couriers.size(), 1)
+	assert_eq(back.post.couriers[0].to_dict(), s.post.couriers[0].to_dict())

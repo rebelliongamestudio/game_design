@@ -38,8 +38,8 @@ func test_a_right_click_on_the_ground_offers_a_spy_and_sends_him() -> void:
 	assert_string_contains(_menu.get_item_text(0), "spy")
 	_menu.hide()
 	_menu.id_pressed.emit(SpyOrderMenu.SEND)
-	assert_eq(session.kernel.state.couriers.size(), 1)
-	assert_eq(session.kernel.state.couriers[0].kind, "spy")
+	assert_eq(session.kernel.state.post.couriers.size(), 1)
+	assert_eq(session.kernel.state.post.couriers[0].kind, "spy")
 
 
 func test_every_land_card_offers_a_spy() -> void:
@@ -115,7 +115,7 @@ func test_a_right_click_sends_the_chosen_units_there() -> void:
 	assert_eq(army.aiming(), mine[0])
 	assert_eq(army.marching(), mine)
 	assert_true(army.shown_confirm().visible)
-	assert_eq(session.kernel.state.couriers.size(), 0)
+	assert_eq(session.kernel.state.post.couriers.size(), 0)
 	army.withdraw_aim()
 	session.clock.set_speed(1)
 	map.ground_menu_requested.emit(town.at, Vector2(20, 20))

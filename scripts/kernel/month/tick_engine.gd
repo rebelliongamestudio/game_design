@@ -241,7 +241,7 @@ func _offer_parley(state: GameState, id: int) -> Progress:
 func __work_day(state: GameState) -> Array:
 	for thing in Learnings.settle_day(data, state):
 		state.court.event_state_to_write().raise_flag(Learnings.FLAG + thing.code)
-		MissiveLog.add(data, state, RealmLetters.mastered(data, state, thing))
+		MissiveLog.add(data, state, MonthLetters.mastered(data, state, thing))
 	for town in TownWalls.work_day(data, state):
 		MissiveLog.add(data, state, RealmLetters.wall_stands(state, town))
 	WallMending.work_day(data, state)
@@ -327,7 +327,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			return __run_pieces([
 				func() -> void:
 					__supply = SupplyToday.new()
-					SupplyLines.day_step(data, state, __supply),
+					SupplyLines.day_step(data, state, state.post.couriers, __supply),
 				func() -> void:
 					ArmyStores.eat_day(data, state, __supply)
 					EnemyHostMarch.eat_day(data, state),
@@ -370,7 +370,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				func() -> void:
 					FirstMonthLetters.settle_horse_fair(data, state, __fair_horse, __fair_foot)
 					for rule in Learnings.newly_open(data, state):   # whatever moved the score today
-						MissiveLog.add(data, state, RealmLetters.learning_open(data, state, rule)),
+						MissiveLog.add(data, state, MonthLetters.learning_open(data, state, rule)),
 			], in_parts)
 	return Progress.new()
 

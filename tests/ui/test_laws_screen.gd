@@ -180,14 +180,14 @@ func test_decree_sends_the_order_and_the_delivery_text_follows_the_days() -> voi
 	var p := LawDecrees.preview(session.kernel.data, session.kernel.state, "tax_rate", v)
 	var n := p.couriers
 	assert_gt(n, 0)
-	var before := session.kernel.state.couriers.size()
+	var before := session.kernel.state.post.couriers.size()
 	watch_signals(screen)
 	await _click_on(r, screen.decree_button())
 	assert_signal_emit_count(screen, "decreed", 1, "one order given")
 	var outcome: OrderOutcome = get_signal_parameters(screen, "decreed")[0]
 	assert_true(outcome.ok)
 	assert_eq(outcome.action_code, "LAW_SET")
-	assert_eq(session.kernel.state.couriers.size(), before + n, "a courier a province")
+	assert_eq(session.kernel.state.post.couriers.size(), before + n, "a courier a province")
 	assert_eq(LawSystem.decreed(session.kernel.data, session.kernel.state, "tax_rate"), v)
 	await wait_process_frames(2)
 	assert_string_contains(row.delivery_text(), "0 / %d %s" % [n, _word("provinces")])
@@ -264,11 +264,11 @@ func test_the_missing_places_list_names_each_with_days_left() -> void:
 	await _click_on(r, screen.decree_button())
 	# one courier is lost on the road
 	var gone_key := ""
-	for i in session.kernel.state.couriers.size():
-		var o := session.kernel.state.couriers[i].first() as CourierOrder.Decree
+	for i in session.kernel.state.post.couriers.size():
+		var o := session.kernel.state.post.couriers[i].first() as CourierOrder.Decree
 		if o != null and o.law == "tax_rate":
 			gone_key = o.scope_key
-			session.fixture(func(s: GameState) -> void: s.couriers.remove_at(i))
+			session.fixture(func(s: GameState) -> void: s.post.couriers.remove_at(i))
 			break
 	session.fixture()
 	await wait_process_frames(2)
@@ -288,12 +288,12 @@ func test_the_missing_places_list_names_each_with_days_left() -> void:
 	# the lost place may be decreed again: one courier, to it alone
 	var send := screen.send_again_button()
 	assert_false(send.disabled, "a lost place is offered again")
-	var before := session.kernel.state.couriers.size()
+	var before := session.kernel.state.post.couriers.size()
 	watch_signals(screen)
 	await _click_on(r, send)
 	assert_signal_emit_count(screen, "decreed", 1)
-	assert_eq(session.kernel.state.couriers.size(), before + 1)
-	var again: Courier = session.kernel.state.couriers[session.kernel.state.couriers.size() - 1]
+	assert_eq(session.kernel.state.post.couriers.size(), before + 1)
+	var again: Courier = session.kernel.state.post.couriers[session.kernel.state.post.couriers.size() - 1]
 	assert_eq((again.first() as CourierOrder.Decree).scope_key, gone_key)
 
 

@@ -139,7 +139,7 @@ func test_won_with_all_their_chief_towns() -> void:
 
 
 func __letters(key: String) -> int:
-	return s.missives.filter(func(m: Missive) -> bool: return Msg.key_of(m.title) == key).size()
+	return s.post.missives.filter(func(m: Missive) -> bool: return Msg.key_of(m.title) == key).size()
 
 
 ## The realm waits half a year for a king who gets nowhere, and he is told twice.
@@ -215,11 +215,11 @@ func __fallen(before: Dictionary) -> Array:
 
 func test_a_letter_tells_of_the_end() -> void:
 	for verdict: String in [Revolt.WON, Revolt.LOST, Revolt.TERMS]:
-		var before := s.missives.size()
+		var before := s.post.missives.size()
 		s.revolt.verdict = ""
 		Revolts.end(repo, s, verdict, Msg.make("revolt.reason.no_army"))
-		assert_eq(s.missives.size(), before + 1, verdict)
-		var letter: Missive = s.missives[-1]
+		assert_eq(s.post.missives.size(), before + 1, verdict)
+		var letter: Missive = s.post.missives[-1]
 		assert_eq([letter.title["key"], letter.facts[0].text["key"]], ["letter.title.revolt_over", "letter.text.revolt_" + verdict])
 		assert_true(MissiveBoard.opens_itself(letter))
 
@@ -236,7 +236,7 @@ func test_the_hosts_of_a_revolt_that_is_over_go_home_without_another_letter() ->
 ## Months later his party may be dealt with again, but not from the letter that tells how the war ended.
 func test_the_letter_of_the_end_offers_no_bargain() -> void:
 	Revolts.end(repo, s, Revolt.WON, Msg.make("revolt.reason.no_army"))
-	var letter: Missive = s.missives[-1]
+	var letter: Missive = s.post.missives[-1]
 	Faction.edit_of(s, PARTY).stage = "conspiracy"
 	s.factions[PARTY].heard[repo.factions[PARTY].bargain_after] = 1
 	assert_gt(FactionOrders.offers(repo, s, PARTY).size(), 0, "the faction's own page does")

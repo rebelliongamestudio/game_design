@@ -890,7 +890,7 @@ func test_the_articles_of_war_are_decreed() -> void:
 		EventSystem.new(data).apply_choice("articles", s)
 		for law: String in ["obey_command", "no_havoc", "wear_badges"]:
 			assert_eq(LawSystem.decreed(data, s, law), "on", "%s %s" % [beat, law])
-		assert_gt(s.couriers.size(), 0, beat)
+		assert_gt(s.post.couriers.size(), 0, beat)
 
 ## The king's answer to Nora is one command and no other.
 func test_nora_is_given_one_command() -> void:

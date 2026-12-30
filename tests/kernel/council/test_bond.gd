@@ -101,7 +101,7 @@ func test_what_is_said_of_the_bond_is_what_the_branch_makes_of_it() -> void:
 				for g: float in figures["grain"]:
 					for u: float in figures["unrest"]:
 						for c: float in figures["peasant_contentment"]:
-							s.missives = []
+							s.post.missives = []
 							s.court.event_state_to_write().flags.assign(flags)
 							s.court.event_state_to_write().scheduled.clear()
 							EventEffects.apply("bond:c0_br_ending|c0_br_spared", s, data)

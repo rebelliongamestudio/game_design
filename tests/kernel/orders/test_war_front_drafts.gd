@@ -36,7 +36,7 @@ func _front_draft(s: GameState, code: String, dx_px: float) -> WarDraft:
 func _deliver(s: GameState) -> void:
 	for day in int(repo.bal("courier_max_days")):
 		CourierArrivals.ride_day(repo, s)
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			return
 
 
@@ -63,8 +63,8 @@ func test_the_draft_stands_for_a_march_and_a_hold_on_one_courier() -> void:
 	for r: ActionRequest in reqs:
 		assert_eq(actions.validate(r, s), Msg.ok(), r.action_code + " is legal")
 		actions.execute(r, s)
-	assert_eq(s.couriers.size(), 1, "the hold rides the march's courier")
-	var orders: Array = s.couriers[0].orders
+	assert_eq(s.post.couriers.size(), 1, "the hold rides the march's courier")
+	var orders: Array = s.post.couriers[0].orders
 	assert_eq(orders.map(func(o: CourierOrder) -> String: return o.action_code), ["ARMY_MARCH", "ARMY_STANCE"])
 	assert_true((orders[1] as CourierOrder.Stance).on_arrival)
 	assert_eq((orders[1] as CourierOrder.Stance).facing, 90)
@@ -85,11 +85,11 @@ func test_in_a_battle_an_arrival_hold_keeps_its_march_link_and_new_stance_order_
 	actions.execute(ActionRequest.make("ARMY_STANCE", {"regiment": code, "stance": "evade"}), s)
 	actions.execute(ActionRequest.make("ARMY_STANCE", {"regiment": code, "stance": "hold",
 		"facing": 90, "on_arrival": true}), s)
-	assert_true(s.couriers.is_empty(), "all are taken at once")
+	assert_true(s.post.couriers.is_empty(), "all are taken at once")
 	s.battles.clear()
 	assert_true(s.regiments[code].hold_after != null)
 	assert_gt(int(s.regiments[code].hold_after.id), s.regiments[code].stance_order_id)
-	assert_eq(int(s.regiments[code].hold_after.id), s.next_courier_id)
+	assert_eq(int(s.regiments[code].hold_after.id), s.post.next_courier_id)
 	assert_eq(s.regiments[code].stance_next, "evade", "the new hold waits for arrival")
 	_arrive(s, code)
 	BattleSystem.settle_stances(s)

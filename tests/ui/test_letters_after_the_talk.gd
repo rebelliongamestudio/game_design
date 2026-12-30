@@ -34,12 +34,12 @@ func test_the_end_of_the_revolt_is_read_after_the_talk_that_made_it() -> void:
 	for answer: Array in answers:
 		await __in_arms(answer[0])
 		assert_true(await wait_until(func() -> bool: return _on_sheet() == answer[0], 10.0), str(answer))
-		var before := session.kernel.state.next_missive_id
+		var before := session.kernel.state.post.next_missive_id
 		var offered := session.kernel.state.court.pending_event.choices.map(func(choice: Variant) -> String: return choice.choice_id)
 		assert_has(offered, answer[1])
 		await _answer(offered.find(answer[1]))
 		assert_eq(session.kernel.state.revolt.verdict != "", true, "%s ends it" % [answer])
-		assert_gt(session.kernel.state.next_missive_id, before)
+		assert_gt(session.kernel.state.post.next_missive_id, before)
 		await wait_process_frames(20)
 		assert_not_null(_stage(), "the talk goes on")
 		assert_false(root.report_popup().visible, "%s: and nothing covers it" % [answer])

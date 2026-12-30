@@ -47,7 +47,7 @@ func _open(options: Array[DecisionView.TacticOption]) -> Array:
 
 func _letters_said(f: Dictionary) -> Array:
 	var out := []
-	for letter: Missive in f.state.missives:
+	for letter: Missive in f.state.post.missives:
 		if letter.kind == "battle":
 			for fact in letter.facts:
 				out.append(fact.key)
@@ -119,7 +119,7 @@ func test_a_break_out_ends_the_battle_and_is_told_that_day() -> void:
 		assert_has(said, "end@%d" % id)
 		var way := "break_out_won" if sure > 0 else "break_out_failed"
 		assert_true(said.any(func(key: String) -> bool: return key.begins_with("force@%d." % id) and key.ends_with("." + way)), str(said))
-		var ended: Array = f.state.missives.filter(func(m: Missive) -> bool: return m.battle != null and m.battle.battle_id == id and m.battle.details != null)
+		var ended: Array = f.state.post.missives.filter(func(m: Missive) -> bool: return m.battle != null and m.battle.battle_id == id and m.battle.details != null)
 		assert_eq(ended.size(), 1, "its result opens from the letter of that day")
 		assert_eq(ended[0].battle.details.outcome.why, "broke_out" if sure > 0 else "wiped_out")
 		assert_eq(ended[0].day, f.battle_day)

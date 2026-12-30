@@ -23,7 +23,7 @@ static func day(repo: DataRepository, state: GameState) -> void:
 
 
 static func __told(state: GameState, wave: String) -> bool:
-	return state.missives.any(func(m: Missive) -> bool: return m.kind == MissiveLog.BORDER and m.facts[0].key == wave)
+	return state.post.missives.any(func(m: Missive) -> bool: return m.kind == MissiveLog.BORDER and m.facts[0].key == wave)
 
 
 static func __wave_of(repo: DataRepository, state: GameState, foe: String) -> String:

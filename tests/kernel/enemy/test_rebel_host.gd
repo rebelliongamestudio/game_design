@@ -177,7 +177,7 @@ func test_the_loyal_part_from_them_in_peace() -> void:
 	for code: String in parted:
 		assert_eq(s.regiments[code].tie.let_go_until, s.absolute_day() + int(repo.bal("revolt_parting_days")))
 		assert_eq(s.regiments[code].order, ArmySystem.ORDER_MARCH, code)
-	var told: Array = s.missives.filter(func(m: Missive) -> bool: return m.title["key"] == "letter.title.faction")
+	var told: Array = s.post.missives.filter(func(m: Missive) -> bool: return m.title["key"] == "letter.title.faction")
 	var fact: Array = told[-1].facts.filter(func(f: Missive.Fact) -> bool: return f.key == "beside_parted")
 	assert_eq(fact.size(), 1, "the news of the rising says who stood beside them")
 	var named: Array = fact[0].text["params"]["items"].map(func(m: Dictionary) -> String: return m["params"]["regiment"])

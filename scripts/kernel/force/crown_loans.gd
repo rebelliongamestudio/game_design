@@ -312,7 +312,7 @@ static func settle_month(repo: DataRepository, state: GameState, income: int) ->
 			__fall_due(repo, state, loan.id, lines)
 		elif months <= 2 and loan.warned != months:
 			CrownLoan.edit_of(state, loan.id).warned = months
-			MissiveLog.add(repo, state, RealmLetters.loan_due(repo, state, loan, months))
+			NewsBus.post(repo, state, LoanComesDue.of(loan, months))
 	var debt := owed_total(state)
 	var chaplain := String(state.council.get("chaplain", ""))
 	if debt > 0 and debt > int(repo.bal("loan_church_months")) * income and state.characters.has(chaplain):
@@ -346,7 +346,7 @@ static func __fall_due(repo: DataRepository, state: GameState, id: int, lines: A
 		CrownLoan.strike(state, id)
 	else:
 		taken = loan.security
-	MissiveLog.add(repo, state, RealmLetters.loan_defaulted(repo, state, loan, paid, taken))
+	NewsBus.post(repo, state, LoanDefaulted.of(loan, paid, taken))
 	return loan
 
 ## A month of a town's revenue in default: its month of revenue, as far as the treasury

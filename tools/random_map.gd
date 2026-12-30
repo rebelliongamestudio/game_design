@@ -192,7 +192,7 @@ func check() -> void:
 ## The days a menu promised for a spy against the day he arrived.
 func __check_spies(state: GameState) -> void:
 	var here := {}
-	for c in state.couriers:
+	for c in state.post.couriers:
 		here[c.id] = true
 	for id: int in __riding.keys():
 		var sent: Array = __riding[id]
@@ -238,7 +238,7 @@ func __choose(menu: PopupMenu) -> void:
 	__note.call("%s: %s" % [menu.name, label])
 	var state := __session.kernel.state
 	var gold := __gold(state)
-	var last := state.next_courier_id
+	var last := state.post.next_courier_id
 	var stopped := __session.clock.speed == 0
 	__news.clear()
 	var id := menu.get_item_id(row)
@@ -253,7 +253,7 @@ func __ordered(what: String, state: GameState, gold: float, last: int, stopped: 
 	if __session.kernel.state != state or not stopped:
 		return
 	var sent: Array = []
-	for c in state.couriers:
+	for c in state.post.couriers:
 		if c.id > last:
 			sent.append("%s %s" % [c.kind, CourierSystem.days_left(__session.kernel.data, state, c)])
 			if c.is_spy():
@@ -275,7 +275,7 @@ func confirm() -> bool:
 	var points := aim.waypoints.duplicate()
 	var carry := panel.chosen_carry()
 	var gold := __gold(state)
-	var last := state.next_courier_id
+	var last := state.post.next_courier_id
 	__note.call("Confirm the march of %s" % code)
 	__news.clear()
 	panel.confirm_button().pressed.emit()

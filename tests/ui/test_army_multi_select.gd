@@ -330,7 +330,7 @@ func test_one_march_sends_a_courier_to_each() -> void:
 	var label := func(code: String) -> String: return Units.label_of(session.kernel.data, code, session.kernel.state)
 	assert_eq(_news(session), ["Couriers will ride for %s and %s when time runs." % [label.call(a), label.call(b)]], "one order, one line")
 	var marches: Array = []
-	for c in session.kernel.state.couriers:
+	for c in session.kernel.state.post.couriers:
 		if c.march_order() is CourierOrder.March:
 			marches.append(c)
 	assert_eq(marches.size(), 2, "one courier per unit")
@@ -402,7 +402,7 @@ func test_mixed_selection_sends_what_it_can() -> void:
 	watch_signals(session)
 	_choose(menu, ArmyOrderMenu.RATE_BASE + 1)
 	var sets: Array = []
-	for c in session.kernel.state.couriers:
+	for c in session.kernel.state.post.couriers:
 		if c.orders.any(func(o: CourierOrder) -> bool: return o.action_code == "SUPPLY_POINT_SET"):
 			sets.append(c.target)
 	assert_eq(sets, [land], "only the land unit's courier rides")

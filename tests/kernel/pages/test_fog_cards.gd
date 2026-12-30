@@ -207,7 +207,7 @@ func test_a_spy_sent_to_a_town_answers_its_card() -> void:
 		var got: Array = []
 		for day in int(repo.bal("courier_max_days")):
 			got.append_array(CourierArrivals.ride_day(repo, s))
-			if s.couriers.is_empty():
+			if s.post.couriers.is_empty():
 				break
 		var reports := got.filter(func(e: CourierRide) -> bool: return e.what == "spy_report")
 		assert_eq(reports.size(), 1, "the spy reached %s and reported" % code)

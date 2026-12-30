@@ -135,12 +135,12 @@ func test_a_decree_is_the_laws_screens_order() -> void:
 	assert_eq(s.metrics["treasury"], twin.metrics["treasury"])
 	assert_eq(StateRecord.save_table(s.law_decree), StateRecord.save_table(twin.law_decree))
 	assert_eq(s.law_cooldown, twin.law_cooldown)
-	assert_eq(StateRecord.save_list(s.couriers), StateRecord.save_list(twin.couriers))
+	assert_eq(StateRecord.save_list(s.post.couriers), StateRecord.save_list(twin.post.couriers))
 	assert_eq(StateRecord.save_table(s.law_in_force), StateRecord.save_table(twin.law_in_force), "nothing is in force before a courier arrives")
 	for code: String in s.land.provinces_of(data.resolve_realm("player_realm")):
 		assert_eq(LawSystem.value(data, s, "grain_ration", code), "market", code)
 	var law: Effect.LawSet = res.filter(func(e: Effect) -> bool: return e is Effect.LawSet)[0]
-	assert_eq([law.law, law.value, law.was, law.couriers], ["grain_ration", "release", "market", s.couriers.size()])
+	assert_eq([law.law, law.value, law.was, law.couriers], ["grain_ration", "release", "market", s.post.couriers.size()])
 	assert_eq(law.days, quote.max_days)
 	assert_eq(Msg.key_of(law.reason), "law.reason.decreed")
 
@@ -151,9 +151,9 @@ func test_a_decree_of_the_standing_law_is_proclaimed() -> void:
 	var purse := float(s.metrics["treasury"])
 	var steward := (s.characters["char_steward"] as Character).opinion
 	EventEffects.apply("decree:grain_ration:market", s, data)
-	assert_eq(s.couriers.size(), LawDecrees.recipients(data, s, "grain_ration").size())
+	assert_eq(s.post.couriers.size(), LawDecrees.recipients(data, s, "grain_ration").size())
 	assert_eq(purse - float(s.metrics["treasury"]), OrderCost.gold_of(data, "LAW_SET")
-		+ s.couriers.size() * CourierKind.fee_of(data, CourierKind.ORDINARY))
+		+ s.post.couriers.size() * CourierKind.fee_of(data, CourierKind.ORDINARY))
 	assert_eq((s.characters["char_steward"] as Character).opinion, steward)
 
 

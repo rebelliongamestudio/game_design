@@ -1,6 +1,6 @@
 class_name Courier
 extends StateRecord
-## One courier on the road, an entry of GameState.couriers: whom he rides to, by which road, how far
+## One courier on the road, an entry of PostData.couriers: whom he rides to, by which road, how far
 ## he is and what he carries. CourierSystem sends him and rides him, CourierArrivals delivers for him; he is gone
 ## once he has. His id is the number of his orders too: of two orders the higher id is the newer.
 ## A StateRecord (docs/architecture/KERNEL_INTERNALS.md §4): a writer takes him with edit_of.
@@ -50,23 +50,9 @@ func read(row: Dictionary) -> void:
 	orders = CourierOrder.of_rows(row.get("orders", []))
 
 
-## Fills the empty `couriers` from a save.
-static func load_all(rows: Array, couriers: Array[Courier]) -> void:
-	for row: Dictionary in rows:
-		couriers.append(from_dict(row))
-
-
-## The courier `id` of `state`, to be written (StateRecord.edit).
-static func edit_of(state: GameState, id: int) -> Courier:
-	var i := state.couriers.find_custom(func(c: Courier) -> bool: return c.id == id)
-	var c := StateRecord.edit_at(state.couriers, i) as Courier
-	c.touch()
-	return c
-
-
 ## The courier `id`, or null.
 static func find(state: GameState, id: int) -> Courier:
-	for c in state.couriers:
+	for c in state.post.couriers:
 		if c.id == id:
 			return c
 	return null

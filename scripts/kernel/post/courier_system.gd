@@ -81,7 +81,7 @@ static func dispatch_to(repo: DataRepository, state: GameState, kind: String, co
 		return null   # a foe is nobody's to command: Units.record_or_start reads it, the crown's couriers never ride to it
 	var waiting := joinable(state, kind, code, order)
 	if waiting != null:
-		waiting = Courier.edit_of(state, waiting.id)
+		waiting = state.post.courier_to_write(waiting.id)
 		waiting.orders.append(order)
 		return waiting
 	return __set_out(repo, state, kind, code, order, RealmRear.of(repo, state), to_px)
@@ -98,7 +98,7 @@ static func dispatch_spy(repo: DataRepository, state: GameState, to_px: Vector2)
 static func spy_bound_for(repo: DataRepository, state: GameState, to_px: Vector2) -> Courier:
 	var cell := MapEconomy.cell_at(repo, to_px)
 	var first: Courier = null
-	for c in state.couriers:
+	for c in state.post.couriers:
 		if c.kind != CourierKind.SPY or (first != null and first.id <= c.id):
 			continue
 		var aim := MapCoords.metres_to_pack(repo, c.aim())
@@ -119,12 +119,11 @@ static func dispatch_letter(repo: DataRepository, state: GameState, letter: Miss
 ## A new courier with `order`, who leaves `from` today for `to`, pack px.
 static func __set_out(repo: DataRepository, state: GameState, kind: String, target: String, order: CourierOrder,
 		from: Vector2, to: Vector2) -> Courier:
-	state.next_courier_id += 1
-	var c := Courier.new(state.next_courier_id, kind, target, MapCoords.pack_to_metres(repo, from),
+	var c := Courier.new(state.post.number_an_order(), kind, target, MapCoords.pack_to_metres(repo, from),
 		MapCoords.pack_to_metres(repo, to), state.absolute_day())
 	c.path = RoadGraph.ride_between(repo, from, to)
 	c.orders = [order]
-	state.couriers.append(c)
+	state.post.send_out(c)
 	return c
 
 
@@ -138,7 +137,7 @@ static func joinable(state: GameState, kind: String, code: String, order: Courie
 	if kind == CourierKind.SPY or (order != null and order.rides_alone()):
 		return null
 	var newest: Courier = null
-	for c in state.couriers:
+	for c in state.post.couriers:
 		if c.target == code and (newest == null or c.id > newest.id):
 			newest = c
 	if newest == null or newest.kind != kind or not newest.waits(state.absolute_day()) \
@@ -198,7 +197,7 @@ static func eta_days_to(repo: DataRepository, state: GameState, kind: String, to
 
 
 static func in_order(state: GameState) -> Array[Courier]:
-	var list := state.couriers.duplicate()
+	var list := state.post.couriers.duplicate()
 	list.sort_custom(func(a: Courier, b: Courier) -> bool: return a.id < b.id)
 	return list
 
@@ -390,7 +389,7 @@ static func pending_for(state: GameState, code: String) -> Courier:
 	var entry: Regiment = state.regiments.get(code)
 	var applied_id := entry.order_given() if entry != null else 0
 	var best: Courier = null
-	for c in state.couriers:
+	for c in state.post.couriers:
 		if c.target == code and c.id >= applied_id and c.march_order() != null and (best == null or c.id > best.id):
 			best = c
 	return best

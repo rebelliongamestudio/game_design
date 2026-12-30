@@ -187,10 +187,10 @@ func test_no_letter_tells_the_king_of_the_terms_he_made() -> void:
 		return news is HostTold and (news as HostTold).what.host == f.host)
 	assert_eq(told.map(func(news: HostTold) -> Array: return [(news.what as HostNews.Turn).mode, (news.what as HostNews.Turn).cause]),
 		[[HostMind.MODE_WITHDRAW, HostNews.Turn.TERMS]])
-	var before: int = f.state.next_missive_id
+	var before: int = f.state.post.next_missive_id
 	assert_eq(Play.day(f.engine, f.state, true).status, "complete")
 	assert_eq(f.engine.host_news.filter(func(news: HostNews) -> bool: return news.host == f.host), [])
-	assert_eq(f.state.missives.filter(func(m: Missive) -> bool: return m.id > before and m.kind == "host_news"), [])
+	assert_eq(f.state.post.missives.filter(func(m: Missive) -> bool: return m.id > before and m.kind == "host_news"), [])
 
 
 func test_a_foray_bidden_goes_home_with_nothing() -> void:
@@ -263,7 +263,7 @@ func test_a_starving_weak_enemy_asks_a_truce_and_a_strong_bold_one_offers_nothin
 
 ## The letters about battles the king has had.
 func _battle_letters(s: GameState) -> Array:
-	return s.missives.filter(func(m: Missive) -> bool: return m.kind == "battle")
+	return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "battle")
 
 
 ## Finishes the day, every question answered as the crown's men on the spot would.

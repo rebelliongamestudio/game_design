@@ -99,7 +99,7 @@ func test_a_courier_sets_out_once() -> void:
 	var out := __out(&"try_execute", [__march()])
 	assert_true((out.back()["reply"] as OrderOutcome).ok)
 	var left := __set_out(out)
-	assert_eq(left.map(func(event: KernelEvent.OfCourier) -> int: return event.ride.courier), [k.state.couriers.back().id])
+	assert_eq(left.map(func(event: KernelEvent.OfCourier) -> int: return event.ride.courier), [k.state.post.couriers.back().id])
 	assert_eq(__set_out(__out(&"mark_missives_seen")), [])
 	var path := RunDir.dir("day_events").path_join("reign.json")
 	__out(&"save_campaign", [path])

@@ -70,7 +70,7 @@ func _harrow_loan_due_and_landless() -> CrownLoan:
 	return loan
 
 func _letters(title: String) -> Array:
-	return s.missives.filter(func(m: Missive) -> bool:
+	return s.post.missives.filter(func(m: Missive) -> bool:
 		return m.kind == "loan" and String((m.title as Dictionary)["key"]) == title)
 
 func _purse() -> int:

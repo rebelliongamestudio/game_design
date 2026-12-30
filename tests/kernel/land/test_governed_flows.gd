@@ -76,7 +76,7 @@ func _a_day_of_the_line(code: String) -> SupplyLine:
 	s.town_stock[String(ln.town)] = TownStock.new(100000, 0, 0)
 	TownStores.sync_metrics(data, s)
 	Regiment.edit_of(s, code).supplies = 0
-	SupplyLines.day_step(data, s)
+	SupplyLines.day_step(data, s, s.post.couriers)
 	return s.march.supply_lines[code]
 
 func _sum(rows: Array, key: String) -> int:

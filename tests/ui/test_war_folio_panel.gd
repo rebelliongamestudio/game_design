@@ -607,7 +607,7 @@ func test_send_task_runs_the_quote_and_the_page_reads_it_received() -> void:
 	assert_eq(int(session.kernel.state.metrics.treasury), before - quote.filing_gold)
 	panel.refresh()
 	assert_string_contains((panel.get_node("%TaskStatus") as Label).text, "Frontal charge against")
-	assert_eq(session.kernel.state.couriers.size(), 0)
+	assert_eq(session.kernel.state.post.couriers.size(), 0)
 	assert_true((panel.get_node("%CancelTask") as Control).visible)
 	assert_eq((panel.get_node("%Target") as OptionButton).selected, 1, "the picks survive the refresh")
 	(panel.get_node("%CancelTask") as Button).pressed.emit()

@@ -142,7 +142,7 @@ func test_an_answer_that_decrees_a_law_says_that_it_rides() -> void:
 	c.reply_buttons()[0].pressed.emit()
 	await wait_until(func() -> bool: return "Grain policy" in c.said_text(), 1.0)
 	assert_string_contains(c.said_text(), "Six thousand out of the stores")
-	assert_string_contains(c.said_text(), "Grain policy decreed release: %d couriers" % session.kernel.state.couriers.size())
+	assert_string_contains(c.said_text(), "Grain policy decreed release: %d couriers" % session.kernel.state.post.couriers.size())
 
 ## A long scene is read from its first word; what the answer brought is said
 ## under it, and the sheet goes there, so the king sees it without scrolling.

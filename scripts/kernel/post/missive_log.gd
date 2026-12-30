@@ -1,6 +1,6 @@
 class_name MissiveLog
 extends RefCounted
-## The crown's letters: GameState.missives, the one writer. Each column keeps
+## How the king's letters are filed, kept and found again (PostData). Each column keeps
 ## missive_keep_per_column letters; the oldest leaves when one more arrives.
 
 const COLUMNS := ["truth", "credible", "consult", "rumour"]
@@ -83,17 +83,15 @@ static func _keep_key(group: String) -> String:
 
 ## File a new letter: a fresh id, then the column's cap. Returns the id.
 static func add(repo: DataRepository, state: GameState, m: Missive) -> int:
-	state.next_missive_id += 1
-	m.id = state.next_missive_id
-	state.missives.append(m)
+	var id := state.post.file(m)
 	# The cap counts the new letter's own sort (keep_group), each against its
 	# own balance row (_keep_key).
 	var group := keep_group(m.kind)
 	var keep := maxi(1, int(repo.bal(_keep_key(group))))
 	var mine := column(state, m.column).filter(func(one: Missive) -> bool: return keep_group(one.kind) == group)
 	for i in range(keep, mine.size()):
-		state.missives.erase(mine[i])
-	return state.next_missive_id
+		state.post.drop_letter(mine[i])
+	return id
 
 
 ## A column's letters, newest first.
@@ -103,14 +101,14 @@ static func column(state: GameState, col: String) -> Array[Missive]:
 
 ## The letters of which `wanted` (a letter -> bool) holds, newest (highest id) first.
 static func newest_first(state: GameState, wanted: Callable) -> Array[Missive]:
-	var out := state.missives.filter(wanted)
+	var out := state.post.missives.filter(wanted)
 	out.sort_custom(func(a: Missive, b: Missive) -> bool: return a.id > b.id)
 	return out
 
 
 ## The letter `id`, or null.
 static func find(state: GameState, id: int) -> Missive:
-	for m in state.missives:
+	for m in state.post.missives:
 		if m.id == id:
 			return m
 	return null
@@ -119,7 +117,7 @@ static func find(state: GameState, id: int) -> Missive:
 ## The newest letter with a line `key` that `answers` (a letter, a fact -> bool), and that line; null for none.
 static func newest_with(state: GameState, key: String, answers := Callable()) -> Missive.Found:
 	var best: Missive.Found = null
-	for m in state.missives:
+	for m in state.post.missives:
 		if best != null and m.id < best.letter.id:
 			continue
 		var fact := m.fact(key)
@@ -131,14 +129,14 @@ static func newest_with(state: GameState, key: String, answers := Callable()) ->
 
 
 static func unread(state: GameState) -> int:
-	return state.missives.filter(func(m: Missive) -> bool: return not m.opened).size()
+	return state.post.missives.filter(func(m: Missive) -> bool: return not m.opened).size()
 
 
 ## The letter the desk opens on: the newest that the king has not opened, a receipt of his own orders only
 ## when nothing else is unopened; null when he has opened them all.
 static func first_unread(state: GameState) -> Missive:
 	var best: Missive = null
-	for m in state.missives:
+	for m in state.post.missives:
 		if m.opened:
 			continue
 		var tells_news := not m.kind in RECEIPT_KINDS
@@ -149,11 +147,11 @@ static func first_unread(state: GameState) -> Missive:
 
 
 ## The letters the player has not yet SEEN: ids above
-## GameState.missives_seen_id not marked `seen` one by one. The MISSIVE
+## PostData.missives_seen_id not marked `seen` one by one. The MISSIVE
 ## tab's count; `opened` is the note's own seal, apart.
 static func unseen(state: GameState) -> int:
-	return state.missives.filter(func(m: Missive) -> bool:
-		return m.id > state.missives_seen_id and not m.seen).size()
+	return state.post.missives.filter(func(m: Missive) -> bool:
+		return m.id > state.post.missives_seen_id and not m.seen).size()
 
 
 ## Mark letters seen: every letter so far (id < 0: the board was shown), or
@@ -161,24 +159,21 @@ static func unseen(state: GameState) -> int:
 ## of unseen letters can have changed.
 static func mark_seen(state: GameState, id := -1) -> bool:
 	if id < 0:
-		if state.missives_seen_id >= state.next_missive_id:
+		if state.post.missives_seen_id >= state.post.next_missive_id:
 			return false
-		state.missives_seen_id = state.next_missive_id
-		for i in state.missives.size():
-			if state.missives[i].seen:
-				Missive.edit_of(state, state.missives[i].id).seen = false   # the mark covers it now
+		state.post.see_all()
 		return true
 	var m := find(state, id)
-	if m == null or id <= state.missives_seen_id or m.seen:
+	if m == null or id <= state.post.missives_seen_id or m.seen:
 		return false
-	Missive.edit_of(state, id).seen = true
+	state.post.letter_to_write(id).seen = true
 	return true
 
 
 static func mark_read(state: GameState, id: int) -> void:
 	var m := find(state, id)
 	if m != null and not m.opened:
-		Missive.edit_of(state, id).opened = true
+		state.post.letter_to_write(id).opened = true
 
 
 ## The line `key` as it is told of `host`: one that names the raider realm has a second wording for the
