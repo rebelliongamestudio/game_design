@@ -81,11 +81,11 @@ func _init() -> void:
 	var s := CampaignFactory.new_campaign(repo, seed_value)
 	var engine := TickEngine.new(repo)
 	engine.advance(s)  # the reign's opening tick (GameRoot's)
-	if s.ai_hosts.is_empty():
+	if s.force.hosts.is_empty():
 		print("pack %s raises no raid hosts (military/raid_hosts.csv): nothing to play" % map)
 		quit(0)
 		return
-	# the first main host by code (HostMind.main_host names one only once it
+	# the first main host by code (EnemyHost.main_host names one only once it
 	# is out of ASSEMBLE)
 	var main := ""
 	var cross := 0
@@ -137,15 +137,15 @@ func _init() -> void:
 		day_us.append(Time.get_ticks_usec() - t1)
 		var lines: Array = []
 		if today == cross:
-			var town: String = s.ai_hosts[main].target_id
-			if s.ai_hosts[main].target_kind == HostMind.KIND_TOWN and defence != "none":
+			var town: String = s.force.hosts[main].target_id
+			if s.force.hosts[main].target_kind == EnemyHost.KIND_TOWN and defence != "none":
 				sums["town"] = town
 				sums["garrison"] = _garrison(repo, s, town, defence, walls)
 				lines.append("  DEFENCE %s sends %s to %s; its garrison %s (the seat %s)" % [defence, sums["garrison"],
 					town, ArmyGround.garrison_of(repo, s, town), ArmySeats.seat_of(repo, s, town)])
 			elif defence != "none":
 				lines.append("  DEFENCE none set: the main host chose %s %s, not a town" % [
-					s.ai_hosts[main].target_kind, town])
+					s.force.hosts[main].target_kind, town])
 		for told in engine.host_news:
 			var e := told.to_dict()
 			if String(e.get("type", "")) in ["host_mode", "host_advance"]:
@@ -256,7 +256,7 @@ func _garrison(repo: DataRepository, s: GameState, town: String, defence: String
 	var picked: Array = []
 	for parent: String in parents.slice(0, 1 if weak else 3):
 		picked.append_array(units[parent])
-	var at := MapManors.target_point_m(repo, HostMind.KIND_TOWN, town)
+	var at := MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, town)
 	for c: String in picked:
 		ArmyRoute.set_march_m(repo, s, c, at)
 		var e := Regiment.edit_of(s, c)
@@ -270,8 +270,8 @@ func _garrison(repo: DataRepository, s: GameState, town: String, defence: String
 ## from the target.
 func _hosts(repo: DataRepository, s: GameState) -> String:
 	var parts: Array = []
-	for h: String in HostMind.host_codes(s):
-		var m := HostMind.of(s, h)
+	for h: String in EnemyHost.host_codes(s):
+		var m := EnemyHost.of(s, h)
 		var live := ArmySystem.live_regiments(repo, s, h)
 		var where := "gone"
 		if not live.is_empty():
@@ -341,8 +341,8 @@ func _metric(s: GameState, key: String) -> float:
 func _summary(repo: DataRepository, s: GameState, start: Dictionary, sums: Dictionary) -> void:
 	print("")
 	print("SUMMARY %s" % Words.text(null, Calendar.date(s.tick, s.day)))
-	for h: String in HostMind.host_codes(s):
-		var m := HostMind.of(s, h)
+	for h: String in EnemyHost.host_codes(s):
+		var m := EnemyHost.of(s, h)
 		print("  host %-13s %-8s target %-12s plunder %5d  live columns %d" % [h, m.mode,
 			m.target_id, m.plunder, ArmySystem.live_regiments(repo, s, h).size()])
 	var town := String(sums["town"])

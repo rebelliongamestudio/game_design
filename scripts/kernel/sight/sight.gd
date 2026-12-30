@@ -319,7 +319,7 @@ static func update(repo: DataRepository, state: GameState) -> void:
 		return
 	var host := rumoured_host(repo, state)
 	if host != "" and not _host_has_unit_ghost(state, host):
-		var at := HostMind.home_m(repo, state, host)
+		var at := EnemyHost.home_m(repo, state, host)
 		Sighting.record(state, Sighting.HOST_KEY + host, Sighting.make(Sighting.KIND_HOST, host, at, state.absolute_day(), Sighting.RUMOUR, 0))
 	var q := int(repo.bal("player_sight_estimate_quality"))
 	for c: String in seen_foes(repo, state):
@@ -349,7 +349,7 @@ static func _gone(repo: DataRepository, state: GameState, g: Sighting) -> bool:
 	if state.absolute_day() - g.day > int(repo.bal("ghost_keep_days")):
 		return true
 	if g.kind == Sighting.KIND_HOST:
-		return not state.ai_hosts.has(g.code)
+		return not state.force.hosts.has(g.code)
 	return not state.foes.has(g.code) or men_of(repo, state, g.code) <= 0
 
 
@@ -419,14 +419,14 @@ static func ghosts_beside(repo: DataRepository, state: GameState, seen_now: Arra
 static func model_unit(state: GameState, of_kind: String, of_code: String) -> String:
 	if of_kind != Sighting.KIND_HOST:
 		return of_code
-	var cols := HostMind.regiments_of(state, of_code)
+	var cols := EnemyHost.regiments_of(state, of_code)
 	return String(cols[0]) if not cols.is_empty() else ""
 
 
 ## A ghost's name: its unit's roster label, or a message ("<raider realm>'s host", "the rebels' host").
 static func label_of(repo: DataRepository, state: GameState, g: Sighting) -> Variant:
 	if g.kind == Sighting.KIND_HOST:
-		return Msg.make(MissiveLog.told_of(state, g.code, "sighting.host"))
+		return Msg.make(EnemyHost.told_of(state, g.code, "sighting.host"))
 	return Units.label_of(repo, g.code, state, g.code)
 
 
@@ -487,7 +487,7 @@ static func ghost_card(repo: DataRepository, state: GameState, key: String) -> F
 
 
 ## The host the border rumour is about TODAY, "" for none: the one that opens a
-## wave in raid_rumour_lead_days. Hosts of this campaign (state.ai_hosts; a save
+## wave in raid_rumour_lead_days. Hosts of this campaign (EnemyHost; a save
 ## without hosts hears nothing) that cross within raid_rumour_lead_days of one
 ## another are one wave, opened by the first to cross (ties to the earlier
 ## code); a host that has gone home and gathers to come again opens one more (HostDepots.sets_out_on). The rumour's letter (EnemyAi.warnings) and its ghost (update) both
@@ -496,9 +496,9 @@ static func rumoured_host(repo: DataRepository, state: GameState) -> String:
 	var lead := int(repo.bal("raid_rumour_lead_days"))
 	var crossing := state.absolute_day() + lead
 	var opens := ""
-	for h: String in HostMind.host_codes(state):
-		var row := HostMind.row_of(repo, state, h)
-		if row == null or row.role == RaidHost.ROLE_REBEL or HostMind.of(state, h).parent != "":
+	for h: String in EnemyHost.host_codes(state):
+		var row := EnemyHost.row_of(repo, state, h)
+		if row == null or row.role == RaidHost.ROLE_REBEL or EnemyHost.of(state, h).parent != "":
 			continue                     # the rebels cross no border, and what a host left behind sets out no more
 		var day := HostDepots.sets_out_on(repo, state, h)
 		if day < crossing and day >= crossing - lead:

@@ -58,7 +58,7 @@ func drawn_key() -> int:
 				var ranks: UnitRoster = state.military_rosters.get(code)
 				rows = hash([rows, row.revision if row != null else -1, ranks.revision if ranks != null else -1])
 		return hash([state.get_instance_id(), state.absolute_day(), DevMode.on, rows, state.army_roster.hash(),
-			_table_key(state.regiments), _table_key(state.foes), _table_key(state.ai_hosts),
+			_table_key(state.regiments), _table_key(state.foes), state.force.revision,
 			state.military_rosters.hash(), state.military_cohorts.hash(),
 			_table_key(state.sight.sightings), StateRecord.revision_of_list(state.battles),
 			StateRecord.revision_of_list(state.battle_records), StateRecord.revision_of_list(state.battle_reports),
@@ -349,4 +349,4 @@ func burn_terms(code: String, host: String) -> FactCard:
 
 ## Whole km from the unit to the camp of `host`, as the crow flies.
 func km_to_camp(code: String, host: String) -> int:
-	return roundi(sqrt(float(MapCoords.dist2(at_m(code), HostMind.home_m(_repo, _state(), host)))) / 1000.0)
+	return roundi(sqrt(float(MapCoords.dist2(at_m(code), EnemyHost.home_m(_repo, _state(), host)))) / 1000.0)

@@ -225,12 +225,12 @@ func test_a_host_digs_without_gold_and_the_king_is_told() -> void:
 	var host := Play.host(repo, "main")
 	var town := __walled_town_of_ours()
 	Play.park_army(repo, state, Play.town_m(repo, town))
-	for code: String in HostMind.regiments_of(state, host):
+	for code: String in EnemyHost.regiments_of(state, host):
 		Play.place(repo, state, code, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
-	var mind: HostMind = state.ai_hosts[host]
+	var record: EnemyHost = state.force.hosts[host]
 	HostIntent.turn(repo, state, host, "SIEGE", "test")
-	mind.target_kind = "town"
-	mind.target_id = town
+	record.target_kind = "town"
+	record.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, state)
 	state.sieges.clear()
 	SiegeOpening.ensure_for(repo, state, host)

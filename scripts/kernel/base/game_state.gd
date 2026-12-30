@@ -257,12 +257,10 @@ var regiments: Dictionary[String, Regiment] = {}
 ## lines, the LEDGER, hazards, the map) never see a foe. Units.record_or_start
 ## reads both.
 var foes: Dictionary[String, Regiment] = {}
-## The enemy hosts' minds (EnemyAi), each from its host's camp_day: host code -> {mode, target_kind,
-## target_id, think_day, plunder,
-## kept_home (why it stayed home on its appear_day: "tribute" / "road_closed",
-## ForeignCourts.keeps_home), returns (how often it came home to set out again, EnemyMuster), and what the war beats read of it (WarBeats)},
-## ints, strings and an array of ids.
-var ai_hosts: Dictionary[String, HostMind] = {}
+## The hosts at war with the crown, as anybody may find them.
+var force := ForceData.new()
+## What those hosts think and remember.
+var enemy := EnemyData.new()
 ## One record per besieged town: id "s<n>" -> its Siege.
 var sieges: Dictionary[String, Siege] = {}
 var siege_next_id := 0
@@ -369,7 +367,7 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 41
+const SAVE_VERSION := 42
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 
@@ -416,7 +414,8 @@ func to_dict() -> Dictionary:
 		"arcs": null,
 		"regiments": encode_values(StateRecord.save_table(regiments)),
 		"foes": encode_values(StateRecord.save_table(foes)),
-		"ai_hosts": encode_values(StateRecord.save_table(ai_hosts)),
+		"hosts": null,
+		"minds": null,
 		"sieges": encode_values(StateRecord.save_table(sieges)),
 		"siege_next_id": siege_next_id,
 		"abandoned_camps": null,
@@ -486,7 +485,7 @@ const UNSAVED: Array[String] = ["hazards_rev", "military_index",
 ## holds the same records, never written again (StateRecord, "SHARING").
 const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
 	"sieges", "wall_damage", "learning",
-	"town_losses", "town_takes", "ai_hosts", "month_report", "revolt", "story_hold",
+	"town_losses", "town_takes", "month_report", "revolt", "story_hold",
 	"regiments", "foes", "battles",
 	"battle_orders", "battle_records", "battle_reports", "battle_untold",
 	"houses", "realms", "loans", "caught", "hazards",
@@ -498,7 +497,7 @@ const OBJECTS: Array[String] = ["rng", "characters"]
 
 ## What each subject keeps, the lowest first. A copy, a commit, the save and the fingerprints go through this list.
 func subjects() -> Array[SubjectData]:
-	return [land, people, realm, march, post, sight, battle, army, court, orders]
+	return [land, people, realm, force, march, post, sight, battle, army, enemy, court, orders]
 
 
 ## Every record this state holds.
@@ -642,7 +641,6 @@ static func from_dict(d: Dictionary) -> GameState:
 		s.revolt.read(decode_values(d["revolt"]))
 	StateRecord.load_table(decode_values(d.get("regiments", {})), s.regiments)
 	StateRecord.load_table(decode_values(d.get("foes", {})), s.foes)
-	StateRecord.load_table(decode_values(d.get("ai_hosts", {})), s.ai_hosts)
 	StateRecord.load_table(decode_values(d.get("sieges", {})), s.sieges)
 	s.siege_next_id = int(d.get("siege_next_id", 0))
 	StateRecord.load_list(decode_values(d.get("wall_damage", [])), s.wall_damage)

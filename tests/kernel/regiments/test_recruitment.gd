@@ -153,7 +153,7 @@ func test_action_order_replay_has_no_second_cost_drift_or_history() -> void:
 
 func test_completed_calendar_days_finish_assembly_once_through_day_transaction() -> void:
 	var code := _recruit(request)
-	state.ai_hosts.clear()
+	SuiteData.clear_hosts(state)
 	var engine := TickEngine.new(repo)
 	var first := engine.resolve_day(state)
 	assert_eq(first.status, "complete")

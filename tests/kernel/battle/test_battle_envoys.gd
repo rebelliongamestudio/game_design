@@ -17,7 +17,7 @@ func _field(role: String) -> Dictionary:
 	var own := String(Play.land_regiments(repo, 400)[0])
 	var host := Play.host(repo, role)
 	Regiment.edit_of(s, foe).host = host
-	s.ai_hosts[host] = HostMind.from_dict({"mode": HostMind.MODE_ADVANCE, "target_kind": "", "target_id": "", "think_day": 0, "plunder": 0})
+	EnemyAi.raise(s, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_ADVANCE, "target_kind": "", "target_id": "", "think_day": 0, "plunder": 0}))
 	repo.balance["envoys_price_permille"] = 0   # whatever its target yields, it asks the least
 	repo.balance["envoys_price_min"] = PRICE
 	s.metrics["treasury"] = 1000.0
@@ -105,8 +105,8 @@ func test_a_foray_paid_goes_home_loaded_and_the_court_remembers() -> void:
 	var done := _answer(f, "accept")
 	assert_eq(done["reply"]["talk"]["agreed"], "paid_home")
 	assert_eq(float(f.state.metrics["treasury"]), 1000.0 - PRICE)
-	assert_eq(int(f.state.ai_hosts[f.host].plunder), PRICE, "the gold goes home with him")
-	assert_eq(String(f.state.ai_hosts[f.host].mode), HostMind.MODE_WITHDRAW)
+	assert_eq(int(f.state.force.hosts[f.host].plunder), PRICE, "the gold goes home with him")
+	assert_eq(String(f.state.force.hosts[f.host].mode), EnemyHost.MODE_WITHDRAW)
 	assert_eq(f.state.battles, [], "there is no battle")
 	assert_eq(bold.opinion, int(before[0]) - 2)
 	assert_eq(mild.opinion, int(before[1]))
@@ -117,7 +117,7 @@ func test_a_foray_paid_goes_home_loaded_and_the_court_remembers() -> void:
 	assert_has(kinds, "envoys")
 	assert_has(kinds, "end")
 	assert_does_not_have(kinds, "round", "nobody fought")
-	assert_false(f.state.ai_hosts[f.host].holds("field_lost_day"), "terms are no lost field")
+	assert_false(f.state.enemy.minds[f.host].holds("field_lost_day"), "terms are no lost field")
 	assert_eq(JSON.stringify(StateRecord.save_list(Scenario.roundtrip(f.state).battle_records)), JSON.stringify(StateRecord.save_list(f.state.battle_records)),
 		"the record reads back from a save as it was written")
 
@@ -127,14 +127,14 @@ func test_a_truce_holds_its_days_across_a_save_then_the_host_marches_again() -> 
 	_mind(f, "defiance", true)
 	var done := _answer(f, "offer:truce")
 	assert_eq(done["reply"]["talk"]["agreed"], "truce")
-	assert_eq(String(f.state.ai_hosts[f.host].mode), HostMind.MODE_TRUCE)
+	assert_eq(String(f.state.force.hosts[f.host].mode), EnemyHost.MODE_TRUCE)
 	var camp := Units.at_m(f.repo, f.state, f.foe)
 	var saved := false
 	var last: int = f.state.absolute_day() + int(f.repo.bal("parley_truce_days"))
 	var middle: int = last - int(f.repo.bal("parley_truce_days")) / 2
 	assert_eq(Play.day(f.engine, f.state, true).status, "complete")
 	while f.state.absolute_day() <= last:
-		assert_eq(String(f.state.ai_hosts[f.host].mode), HostMind.MODE_TRUCE, "day %d" % f.state.absolute_day())
+		assert_eq(String(f.state.force.hosts[f.host].mode), EnemyHost.MODE_TRUCE, "day %d" % f.state.absolute_day())
 		assert_eq(f.state.battles, [], "the crown beside it meets nobody")
 		assert_eq(Units.at_m(f.repo, f.state, f.foe), camp, "it stays where it camped")
 		if f.state.absolute_day() == middle:
@@ -143,7 +143,7 @@ func test_a_truce_holds_its_days_across_a_save_then_the_host_marches_again() -> 
 			saved = true
 		assert_eq(Play.day(f.engine, f.state, true).status, "complete")
 	Play.day(f.engine, f.state, true)
-	assert_ne(String(f.state.ai_hosts[f.host].mode), HostMind.MODE_TRUCE, "and then it is over")
+	assert_ne(String(f.state.force.hosts[f.host].mode), EnemyHost.MODE_TRUCE, "and then it is over")
 	assert_true(saved, "the reign was saved and loaded in the middle of the truce")
 	for i: int in 5:
 		if Units.at_m(f.repo, f.state, f.foe) != camp:
@@ -157,8 +157,8 @@ func test_a_main_host_paid_keeps_a_truce_and_does_not_go_home() -> void:
 	_mind(f, "pay", false)
 	var done := _answer(f, "accept")
 	assert_eq(done["reply"]["talk"]["agreed"], "paid_truce")
-	assert_eq(String(f.state.ai_hosts[f.host].mode), HostMind.MODE_TRUCE)
-	assert_eq(int(f.state.ai_hosts[f.host].plunder), PRICE)
+	assert_eq(String(f.state.force.hosts[f.host].mode), EnemyHost.MODE_TRUCE)
+	assert_eq(int(f.state.force.hosts[f.host].plunder), PRICE)
 	assert_does_not_have(done["decision"]["choices"], "offer:leave", "no king can bid it go home")
 
 
@@ -166,16 +166,16 @@ func test_the_guard_of_a_camp_keeps_a_truce_where_it_stands() -> void:
 	var f := _field(RaidHost.ROLE_MAIN)
 	_mind(f, "truce", true)
 	var guard := EnemyGarrison.key_of(f.host, EnemyGarrison.CAMP)
-	HostMind.row_of(f.repo, f.state, f.host).start_px = MapCoords.metres_to_pack(f.repo, f.state.foes[f.foe].at())
-	f.state.ai_hosts[guard] = HostMind.make(HostMind.MODE_ASSEMBLE, "", "", f.state.absolute_day(), f.host)
+	EnemyHost.row_of(f.repo, f.state, f.host).start_px = MapCoords.metres_to_pack(f.repo, f.state.foes[f.foe].at())
+	EnemyAi.raise(f.state, guard, EnemyHost.make(EnemyHost.MODE_ASSEMBLE, "", "", f.state.absolute_day(), f.host))
 	Regiment.edit_of(f.state, f.foe).host = guard
 	assert_eq(_answer(f, "accept").reply.talk.agreed, "truce")
 	assert_true(f.state.battles.is_empty())
-	assert_true(HostMind.guards_camp(f.state, guard), "it is no host in the field for it")
+	assert_true(EnemyHost.guards_camp(f.state, guard), "it is no host in the field for it")
 	assert_gt(f.state.foes[f.foe].tie.let_go_until, f.state.absolute_day())
 	for i in int(f.repo.bal("parley_truce_days")) + 1:
 		Play.day(f.engine, f.state, true)
-	assert_true(HostMind.guards_camp(f.state, guard), "nor when the truce is out")
+	assert_true(EnemyHost.guards_camp(f.state, guard), "nor when the truce is out")
 
 
 ## The king was at the talk: that the host turns for home on its terms is told on the bus, and no letter says it to him.
@@ -186,7 +186,7 @@ func test_no_letter_tells_the_king_of_the_terms_he_made() -> void:
 	var told := NewsBus.waiting(f.state, LettersListener.NAME).filter(func(news: News) -> bool:
 		return news is HostTold and (news as HostTold).what.host == f.host)
 	assert_eq(told.map(func(news: HostTold) -> Array: return [(news.what as HostNews.Turn).mode, (news.what as HostNews.Turn).cause]),
-		[[HostMind.MODE_WITHDRAW, HostNews.Turn.TERMS]])
+		[[EnemyHost.MODE_WITHDRAW, HostNews.Turn.TERMS]])
 	var before: int = f.state.post.next_missive_id
 	assert_eq(Play.day(f.engine, f.state, true).status, "complete")
 	assert_eq(f.engine.host_news.filter(func(news: HostNews) -> bool: return news.host == f.host), [])
@@ -198,8 +198,8 @@ func test_a_foray_bidden_goes_home_with_nothing() -> void:
 	_mind(f, "truce", true)
 	var done := _answer(f, "offer:leave")
 	assert_eq(done["reply"]["talk"]["agreed"], "foe_leaves")
-	assert_eq(String(f.state.ai_hosts[f.host].mode), HostMind.MODE_WITHDRAW)
-	assert_eq(int(f.state.ai_hosts[f.host].plunder), 0)
+	assert_eq(String(f.state.force.hosts[f.host].mode), EnemyHost.MODE_WITHDRAW)
+	assert_eq(int(f.state.force.hosts[f.host].plunder), 0)
 	assert_eq(float(f.state.metrics["treasury"]), 1000.0)
 
 
@@ -218,7 +218,7 @@ func test_the_crown_leaves_with_honour_whole_and_unpursued() -> void:
 	assert_eq(unit.order, ArmySystem.ORDER_MARCH, "they march off")
 	assert_eq(bold.opinion, int(before[0]) - 5)
 	assert_eq(cautious.opinion, int(before[1]) + 2)
-	assert_eq(String(f.state.ai_hosts[f.host].mode), HostMind.MODE_ADVANCE, "the enemy goes on")
+	assert_eq(String(f.state.force.hosts[f.host].mode), EnemyHost.MODE_ADVANCE, "the enemy goes on")
 	assert_eq(Play.day(f.engine, f.state, true).status, "complete")
 	assert_eq(f.state.battles, [], "and does not fall on them")
 

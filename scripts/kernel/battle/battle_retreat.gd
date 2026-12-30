@@ -13,7 +13,7 @@ const FLED: Array[String] = ["rout", "retreat", "evade"]
 static func withdraw_homeward(_repo: DataRepository, state: GameState, _events: Array[BattleNews]) -> void:
 	for battle: Battle in Battle.edit_all(state):
 		for side: String in Battle.SIDES:
-			if (battle.side(side).units as Array).any(func(code: String) -> bool: return HostMind.homeward(state, code)):
+			if (battle.side(side).units as Array).any(func(code: String) -> bool: return EnemyHost.homeward(state, code)):
 				battle.side(side).order = Battle.Order.new("retreat", Msg.make("battle.reason.host_withdraws"))
 
 
@@ -146,7 +146,7 @@ static func exits(repo: DataRepository, state: GameState, b: Battle, odds := {})
 				why = "broken"
 			elif why in ["ordered", "evade", "retreat"] or (why == "" and ordered_off):
 				if not Units.record(state, code).tie.withdrawal_cause != "":
-					Regiment.edit_of(state, code).tie.withdrawal_cause = "rout" if broken else ("withdrawn" if HostMind.homeward(state, code) else (why if why != "" else "retreat"))
+					Regiment.edit_of(state, code).tie.withdrawal_cause = "rout" if broken else ("withdrawn" if EnemyHost.homeward(state, code) else (why if why != "" else "retreat"))
 				var on_its_way := Units.record(state, code).tie.battle_retreat
 				if at_refuge(repo, state, code):
 					ArmyGround.settle(repo, state, code, Units.at_m(repo, state, code))
@@ -267,7 +267,7 @@ static func send_host_home(repo: DataRepository, state: GameState, host: String,
 ## host owns its retreat. A column in a battle is never ordered; one with no fit man cannot move;
 ## one already there stays, and so does one halted before a unit that is still in its way.
 static func march_host_home(repo: DataRepository, state: GameState, host: String) -> void:
-	var to := HostMind.home_m(repo, state, host)
+	var to := EnemyHost.home_m(repo, state, host)
 	for c: String in ArmySystem.live_regiments(repo, state, host):
 		var e: Regiment = state.foes[c]
 		if Battle.of(state, c) == null and e.at() != to and not ArmyRoute.stands_halted(repo, state, c, e, to):

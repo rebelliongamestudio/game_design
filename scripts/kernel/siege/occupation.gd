@@ -61,7 +61,7 @@ static func behind(state: GameState, host: String) -> Occupation:
 		var occ: Occupation = state.land.occupation_of(town)
 		if occ.host == host:
 			return occ
-		if occ.host != "" and HostMind.parent_of(state, occ.host) == host and (best == null or occ.day > best.day):
+		if occ.host != "" and EnemyHost.parent_of(state, occ.host) == host and (best == null or occ.day > best.day):
 			best = occ
 	return best
 

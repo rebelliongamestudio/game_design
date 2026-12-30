@@ -15,7 +15,7 @@ func _fixture() -> Dictionary:
 	var repo := SuiteData.flat_ground(SuiteData.repo())
 	var state := SuiteData.campaign(repo, 9477)
 	state.day = 10
-	state.ai_hosts.clear()
+	SuiteData.clear_hosts(state)
 	var codes := state.regiments.keys()
 	codes.sort()
 	var a := ""

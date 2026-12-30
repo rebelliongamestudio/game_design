@@ -23,7 +23,7 @@ func _field(ours: int, theirs: int, town := "") -> Dictionary:
 	s.tick = 1
 	s.day = 10
 	SuiteData.no_seats(s)
-	s.ai_hosts.clear()
+	SuiteData.clear_hosts(s)
 	s.foes.clear()
 	var mine: Array = Play.land_regiments(repo, 100).slice(0, ours)
 	var foes: Array = []

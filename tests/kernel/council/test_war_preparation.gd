@@ -21,9 +21,9 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 7)
 	main = Play.host(repo, RaidHost.ROLE_MAIN)
-	came = HostMind.row_of(repo, s, main).appear_day
+	came = EnemyHost.row_of(repo, s, main).appear_day
 	__at_day(came + 40)
-	HostMind.edit_of(s, main).mode = HostMind.MODE_WITHDRAW
+	s.force.host_to_write(main).mode = EnemyHost.MODE_WITHDRAW
 	town = TownStores.realm_towns(repo, s)[0]
 	fought = 0
 
@@ -53,7 +53,7 @@ func __fight(code: String, won := true, day := came + 10, at_town := "", dead :=
 	record.outcome.winner = "def" if won else "att"
 	record.outcome.town = at_town
 	record.personnel.att.dead = dead
-	for unit: Array in [[HostMind.regiments_of(s, main)[0], "att", "raider_realm"], [code, "def", "player_realm"]]:
+	for unit: Array in [[EnemyHost.regiments_of(s, main)[0], "att", "raider_realm"], [code, "def", "player_realm"]]:
 		var row := BattleRecord.Participant.new()
 		row.code = unit[0]
 		row.side = unit[1]
@@ -194,7 +194,7 @@ func test_a_battle_of_another_war_is_not_this_ones() -> void:
 	__raise(codes[0])
 	__fight(codes[0], true, came - 30)
 	assert_eq(__named(), "", "before they crossed")
-	__fight(codes[0]).participants[0].code = HostMind.regiments_of(s, Play.host(repo, RaidHost.ROLE_RAIDER))[0]
+	__fight(codes[0]).participants[0].code = EnemyHost.regiments_of(s, Play.host(repo, RaidHost.ROLE_RAIDER))[0]
 	assert_eq(__named(), "", "the foray's riders")
 
 

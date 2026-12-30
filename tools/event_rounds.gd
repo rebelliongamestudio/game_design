@@ -122,7 +122,7 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 		"men_at_works":
 			var code := StoryWorks.nearest(repo, state, value if "=" in clause else "infantry")
 			if wanted and code != "":
-				InvasionPlay.arrive(repo, state, code, MapManors.target_point_m(repo, HostMind.KIND_MANOR, str(StoryWorks.site(repo, state).cell)))
+				InvasionPlay.arrive(repo, state, code, MapManors.target_point_m(repo, EnemyHost.KIND_MANOR, str(StoryWorks.site(repo, state).cell)))
 		"faction_spent":
 			state.realm.factions.erase(value)
 			FactionSystem.found(repo, state, value, "petition", 60, [])

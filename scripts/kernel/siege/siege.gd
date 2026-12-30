@@ -233,7 +233,7 @@ static func drop(state: GameState, host: String) -> void:
 			continue
 		var rec := edit_of(state, id)
 		rec.told_of(host)
-		if rec.hosts.is_empty() and not rec.untold.any(func(other: String) -> bool: return state.ai_hosts.has(other)):
+		if rec.hosts.is_empty() and not rec.untold.any(func(other: String) -> bool: return state.force.hosts.has(other)):
 			state.sieges.erase(id)
 
 

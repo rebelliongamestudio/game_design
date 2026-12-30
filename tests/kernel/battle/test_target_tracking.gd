@@ -16,7 +16,7 @@ func _fixture(task := "pursue") -> Dictionary:
 	state.tick = 1
 	state.day = 10
 	state.battles.clear()
-	state.ai_hosts.clear()
+	SuiteData.clear_hosts(state)
 	var enemy := String(state.foes.keys()[0])
 	var codes: Array = state.regiments.keys()
 	codes.sort()

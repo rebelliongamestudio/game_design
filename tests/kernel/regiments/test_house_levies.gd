@@ -532,12 +532,12 @@ func test_a_regiment_defending_a_besieged_town_is_refused_and_not_sent() -> void
 	var town := HouseLevies.home_town(repo, st, code)
 	var at := Play.town_m(repo, town)
 	Play.place(repo, st, code, at, ArmySystem.ORDER_GARRISON)
-	for c: String in HostMind.regiments_of(st, host):
+	for c: String in EnemyHost.regiments_of(st, host):
 		Play.place(repo, st, c, at, ArmySystem.ORDER_GARRISON)
-	var mind: HostMind = st.ai_hosts[host]
+	var record: EnemyHost = st.force.hosts[host]
 	HostIntent.turn(repo, st, host, "SIEGE", "test")
-	mind.target_kind = "town"
-	mind.target_id = town
+	record.target_kind = "town"
+	record.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, st)
 	assert_true(SiegeGround.besieged(repo, st, town), "besieged")
 	assert_eq(ArmyGround.garrison_town(repo, st, code), town)
@@ -661,10 +661,10 @@ func test_a_seen_weaker_foe_in_harrows_land_draws_its_free_regiments() -> void:
 func test_a_house_marches_on_a_host_besieging_its_town() -> void:
 	var free := _harrow_free()
 	var foes := _foes_at(_near_penkley(), true)
-	var mind: HostMind = s.ai_hosts[data.raid_hosts[0].host_code]
-	HostIntent.turn(data, s, data.raid_hosts[0].host_code, HostMind.MODE_SIEGE, "test")
-	mind.target_kind = HostMind.KIND_TOWN
-	mind.target_id = HouseLevies.home_town(data, s, String(free[0]))
+	var record: EnemyHost = s.force.hosts[data.raid_hosts[0].host_code]
+	HostIntent.turn(data, s, data.raid_hosts[0].host_code, EnemyHost.MODE_SIEGE, "test")
+	record.target_kind = EnemyHost.KIND_TOWN
+	record.target_id = HouseLevies.home_town(data, s, String(free[0]))
 	HouseLevies.defend_day(data, s)
 	for c: String in free:
 		assert_eq(_dest(c), Units.at_m(data, s, String(foes[0])), c)
@@ -706,7 +706,7 @@ func test_an_unseen_foe_in_harrows_land_does_not_draw_them() -> void:
 	var far_d := -1
 	for province: String in HouseContract.provinces_of(data, s, "Harrow"):
 		for cell: int in s.land.manors_of(province):
-			var m := MapManors.target_point_m(data, HostMind.KIND_MANOR, str(cell))
+			var m := MapManors.target_point_m(data, EnemyHost.KIND_MANOR, str(cell))
 			var d := 1 << 62
 			for v: Vector2i in viewers:
 				d = mini(d, (m - v).length_squared())
@@ -754,8 +754,8 @@ func test_a_foe_turning_for_home_is_let_go() -> void:
 	var free := _harrow_free()
 	var foes := _foes_at(_near_penkley(), true)
 	var host := String(s.foes[foes[0]].host)
-	HostIntent.turn(data, s, host, HostMind.MODE_RETREAT, "test")
-	assert_true(HostMind.homeward(s, foes[0]))
+	HostIntent.turn(data, s, host, EnemyHost.MODE_RETREAT, "test")
+	assert_true(EnemyHost.homeward(s, foes[0]))
 	HouseLevies.defend_day(data, s)
 	for c: String in free:
 		assert_ne(String(s.regiments[c].order), ArmySystem.ORDER_MARCH, c)

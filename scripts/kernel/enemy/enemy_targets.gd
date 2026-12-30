@@ -28,7 +28,7 @@ static func overlap_of(score_base: int, permille: int) -> int:
 ## A target's value to a doctrine: a manor's value, a town's plus the
 ## doctrine's town_bonus.
 static func target_value(base_value: int, kind: String, doctrine: AiDoctrine) -> int:
-	return base_value + (doctrine.town_bonus if kind == HostMind.KIND_TOWN else 0)
+	return base_value + (doctrine.town_bonus if kind == EnemyHost.KIND_TOWN else 0)
 
 
 ## The best of `cands` (candidates() rows, each with its distance_days) under
@@ -51,14 +51,14 @@ static func rank(cands: Array, doctrine: AiDoctrine, taken: Dictionary, overlap_
 
 
 ## The targets the OTHER hosts hold ("kind|id" -> true): each one in a
-## HostMind.TARGETING mode with a target, but a reserve (it follows, it does not take).
+## EnemyHost.TARGETING mode with a target, but a reserve (it follows, it does not take).
 static func taken_by_others(repo: DataRepository, state: GameState, host_code: String) -> Dictionary:
 	var out: Dictionary = {}
-	for h: String in HostMind.host_codes(state):
-		if h == host_code or HostMind.role_of(repo, state, h) == RaidHost.ROLE_RESERVE:
+	for h: String in EnemyHost.host_codes(state):
+		if h == host_code or EnemyHost.role_of(repo, state, h) == RaidHost.ROLE_RESERVE:
 			continue
-		var m := HostMind.of(state, h)
-		if m.mode in HostMind.TARGETING and m.target_id != "":
+		var m := EnemyHost.of(state, h)
+		if m.mode in EnemyHost.TARGETING and m.target_id != "":
 			out["%s|%s" % [m.target_kind, m.target_id]] = true
 	return out
 
@@ -97,7 +97,7 @@ static func candidates(repo: DataRepository, state: GameState, host_code: String
 ## with what it set out with, whatever it holds today. No live column: -1.
 static func supply_reach_days(repo: DataRepository, state: GameState, host_code: String) -> int:
 	var least := ArmyStores.least_days(repo, state, host_code)
-	if least >= 0 and HostDepots.has_one(repo, state, HostMind.parent_of(state, host_code)):
+	if least >= 0 and HostDepots.has_one(repo, state, EnemyHost.parent_of(state, host_code)):
 		least = int(repo.bal("army_start_supply_days"))
 	return -1 if least < 0 else least - int(repo.bal("ai_retreat_supply_days")) \
 		- int(repo.bal("ai_supply_margin_days"))
@@ -126,7 +126,7 @@ static func defenders_of(repo: DataRepository, state: GameState, kind: String, i
 	for c: Variant in codes:
 		var code := String(c)
 		if MapCoords.within_m(Units.at_m(repo, state, code), at, reach) \
-				or (kind == HostMind.KIND_TOWN and ArmyTerrain.town_of(repo, Units.row(repo, code, state), state) == id):
+				or (kind == EnemyHost.KIND_TOWN and ArmyTerrain.town_of(repo, Units.row(repo, code, state), state) == id):
 			out.append(code)
 	return out
 
@@ -134,11 +134,11 @@ static func defenders_of(repo: DataRepository, state: GameState, kind: String, i
 ## The candidate `host` has for its target, with its distance_days and its score as things stand today; {} for
 ## a target that is none any longer. A weighing to look at: it changes no choice.
 static func weigh_target(repo: DataRepository, state: GameState, host: String) -> Dictionary:
-	var mind := HostMind.of(state, host)
+	var record := EnemyHost.of(state, host)
 	for c in gather(repo, state, host):
-		if String(c["kind"]) == mind.target_kind and String(c["id"]) == mind.target_id:
+		if String(c["kind"]) == record.target_kind and String(c["id"]) == record.target_id:
 			c["distance_days"] = _days(repo, state, anchor_of(repo, state, host), c)
-			c["score"] = _final(c, int(c["distance_days"]), HostMind.doctrine_of(repo, state, host),
+			c["score"] = _final(c, int(c["distance_days"]), EnemyHost.doctrine_of(repo, state, host),
 				taken_by_others(repo, state, host), int(repo.bal("ai_target_overlap_permille")))
 			return c
 	return {}
@@ -152,7 +152,7 @@ static func gather(repo: DataRepository, state: GameState, host_code: String) ->
 		return out
 	var from := Units.at_m(repo, state, anchor)
 	var reach := int(round(repo.bal("ai_target_reach_km") * 1000.0))
-	var doctrine := HostMind.doctrine_of(repo, state, host_code)
+	var doctrine := EnemyHost.doctrine_of(repo, state, host_code)
 	var kinds := doctrine.target_kinds
 	var seen := Sight.seen_by_host(repo, state, host_code)
 	var player := repo.resolve_realm("player_realm")
@@ -160,7 +160,7 @@ static func gather(repo: DataRepository, state: GameState, host_code: String) ->
 		var lines: Dictionary = {}   # the province's months, read when a manor of it is a candidate
 		for cell: int in state.land.manors_of(prov):
 			var town := MapManors.burg_of(repo, cell)
-			var kind := HostMind.KIND_TOWN if town != "" else HostMind.KIND_MANOR
+			var kind := EnemyHost.KIND_TOWN if town != "" else EnemyHost.KIND_MANOR
 			if not kind in kinds:
 				continue
 			var id := town if town != "" else str(cell)
@@ -175,7 +175,7 @@ static func gather(repo: DataRepository, state: GameState, host_code: String) ->
 			var seen_here := defenders_of(repo, state, kind, id, seen)
 			for p: String in seen_here:
 				defence += ArmyPower.power(repo, state, p, "defend")
-			if kind == HostMind.KIND_TOWN and seen_here.is_empty():
+			if kind == EnemyHost.KIND_TOWN and seen_here.is_empty():
 				# no garrison in sight: the militia it would raise
 				defence = TownMilitia.defend_power(repo, state, id)
 			out.append({"kind": kind, "id": id, "cell": cell, "value": target_value(base, kind, doctrine),
@@ -219,7 +219,7 @@ static func _better(sc: int, c: Dictionary, best_score: int, best: Dictionary) -
 ## rank(candidates(...)), for a fraction of the walks.
 static func choose_target(repo: DataRepository, state: GameState, host_code: String) -> Dictionary:
 	var cands := gather(repo, state, host_code)
-	var doctrine := HostMind.doctrine_of(repo, state, host_code)
+	var doctrine := EnemyHost.doctrine_of(repo, state, host_code)
 	var taken := taken_by_others(repo, state, host_code)
 	var permille := int(repo.bal("ai_target_overlap_permille"))
 	var anchor := anchor_of(repo, state, host_code)
