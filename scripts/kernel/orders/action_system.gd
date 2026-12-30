@@ -145,8 +145,6 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 						return Msg.make("order.refused.nothing_owed", {"house": family})
 				_:
 					return Msg.make("order.refused.counter_bad_offer", {"house": family})
-		Inquiries.ORDER:
-			return Inquiries.refusal(data, state, req.target)
 		FactionOrders.NEGOTIATE:
 			return FactionOrders.negotiate_refusal(data, state, req.params)
 		FactionOrders.SPLIT:
@@ -195,25 +193,6 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			var asked := data.learnings[str(req.params["learning"])].gold
 			if Purses.available_gold(state) < asked + needs:
 				return Purses.too_dear(state, asked + needs, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": asked}))
-		"SPY_SEND":
-			var to := Vector2(float(req.params.get("x", -1.0)), float(req.params.get("y", -1.0)))
-			var w := float(data.map_info.get("width", "0"))
-			var h := float(data.map_info.get("height", "0"))
-			if to.x < 0.0 or to.y < 0.0 or (w > 0.0 and to.x > w) or (h > 0.0 and to.y > h):
-				return Msg.make("order.refused.off_map")
-			if data.bal("spy_refuse_controlled") > 0.0 and SpySystem.is_controlled(data, state, to):
-				return Msg.make("order.refused.spy_own_lands")
-			var riding := CourierSystem.spy_bound_for(data, state, to)
-			if riding != null:
-				return Msg.make("order.refused.spy_rides", {"place": MapManors.place_label(data, state, to),
-					"days": maxi(CourierSystem.days_left(data, state, riding), 1)})
-			if Purses.available_gold(state) < needs + float(CourierKind.fee_of(data, CourierKind.SPY)):
-				return Purses.too_dear(state, needs + float(CourierKind.fee_of(data, CourierKind.SPY)), Msg.make("order.refused.spy_no_fee"))
-			# A spy out past the fuse is lost with his fee:
-			# refuse the ride he could never finish.
-			var days := CourierSystem.spy_eta_days(data, state, to)
-			if days > int(data.bal("courier_max_days")):
-				return Msg.make("order.refused.spy_too_far", {"max_days": int(data.bal("courier_max_days")), "days": days})
 	return Msg.ok()
 
 ## An army order's PLACE alone — whose regiment, whether it can march, where
@@ -332,7 +311,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	var named: Variant = rule.named()   # the order's name, a message
 	var untouched: Dictionary[String, int] = {}
 	if OS.is_debug_build() and given != null and given.may_fail():
-		untouched = state.fingerprints()
+		untouched = state.fingerprints(false, false)
 	var cost := given.price() if given != null else rule.gold_cost(data)
 	if cost > 0.0:
 		_apply(state, effects, "treasury", -cost, Msg.make("outcome.paid_for", {"action_label": named}))
@@ -346,8 +325,8 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 		given.effects = effects
 		given.carry_out()
 		if not Msg.is_ok(given.failed):
-			assert(given.may_fail() and state.changed_since(untouched).is_empty(), "%s failed and has changed %s (CrownOrder.may_fail)"
-				% [req.action_code, state.changed_since(untouched)])
+			assert(given.may_fail() and state.changed_since(untouched, false).is_empty(), "%s failed and has changed %s (CrownOrder.may_fail)"
+				% [req.action_code, state.changed_since(untouched, false)])
 			return OrderOutcome.refused(req.action_code, given.failed)
 		sig_params = given.judged
 	match req.action_code:
@@ -357,10 +336,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			_apply(state, effects, "lord_gold", -float(ProvinceRoads.price_of(data, state, province)),
 				Msg.make("outcome.build.road", {"province": province, "gold": Msg.grouped(gain)}))
 			ProvinceRoads.build(state, province)
-		"SPY_MISSION":
-			_apply(state, effects, "legitimacy", data.bal("spy_legitimacy_gain"), Msg.make("outcome.spy.rumours_answered"))
-		Inquiries.ORDER:
-			effects.append(Inquiries.begin(data, state, req.target))
 		"MANOR_SELL":
 			var cell := ActionValidators.manor_of(data, req)
 			var buyer := MapManors.default_owner(data, state, cell)
@@ -528,14 +503,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			var price := FactionOrders.price_of(data, state, FactionOrders.find(data, state, String(req.params["faction"])), who)
 			_apply(state, effects, "treasury", -price, Msg.make("outcome.faction.price", {"character": who}))
 			effects.append_array(FactionOrders.buy(data, state, req.params, price))
-		"SPY_SEND":
-			var to := Vector2(float(req.params["x"]), float(req.params["y"]))
-			var place: Variant = MapManors.place_label(data, state, to)
-			var c := CourierSystem.dispatch_spy(data, state, to)
-			_apply(state, effects, "treasury", -float(CourierKind.fee_of(data, CourierKind.SPY)),
-				Msg.make("outcome.spy.fee", {"place": place}))
-			var days := CourierSystem.days_left(data, state, c)
-			effects.append(Effect.Note.new("intel", Msg.make("outcome.spy.rides", {"place": place, "n": days})))
 		"HOUSE_SUMMON":
 			var family := HouseContract.find(data, state, str(req.params["house"]))
 			var c := HouseSummons.send(data, state, family, req.params.get("regiments", []))

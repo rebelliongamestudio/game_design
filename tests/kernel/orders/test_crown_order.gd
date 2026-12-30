@@ -39,6 +39,16 @@ func test_a_levy_that_fails_leaves_the_state_as_it_was() -> void:
 	assert_eq(s.changed_since(before), ["metrics"] as Array[String], "what a debug build stops at")
 
 
+## ActionSystem looks at the state before a levy, in the middle of a step: a record written without a mark before that
+## look still shows as the step is sealed.
+func test_the_look_before_an_order_hides_nothing_from_the_seal() -> void:
+	var place: MilitaryCohort = StateRecord.edit(s.military_cohorts, s.military_cohorts.keys()[0])
+	var sealed := s.fingerprints()
+	place.fit += 1
+	assert_eq(s.changed_since(sealed, false), ["military_cohorts"] as Array[String], "a full look sees it")
+	assert_eq(s.fingerprints(true), sealed, "and does not remember it")
+
+
 ## The same order again is answered by its receipt, and the same id on another order is refused.
 func test_a_repeated_levy_is_answered_by_its_receipt() -> void:
 	var system := ActionSystem.new(data)
