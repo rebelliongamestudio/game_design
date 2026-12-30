@@ -1,7 +1,7 @@
 """Install build of the spearman: the foot soldiers' export (tools/units3d/infantry_arp/game_export.py) run on
 his source with his names, clips and atlas layout (README beside this file, "The game file").
 
-Source (git-ignored): assets/3D/model_wip/blender_output/units/spearman/spearman_rig_06_skin.blend (rig `rig`,
+Source (git-ignored): assets/3D/model_wip/blender_output/units/spearman/spearman_rig_07_falls.blend (rig `rig`,
 body `Infantry_body`, the spear `Weapon` and the pavise `Shield` on cc_weapon.r / .l, 30 frames a second).
 Headless, nothing saved:
   Blender -b -y SOURCE.blend --python tools/units3d/spearman/game_export.py -- ROOT [OUT.json]

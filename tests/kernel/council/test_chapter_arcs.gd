@@ -122,12 +122,6 @@ func test_the_stories_are_saved_as_they_stand() -> void:
 	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_table(back.court.arcs), StateRecord.save_table(s.court.arcs))
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
-	var old := s.to_dict()
-	old.erase("arcs")
-	var loaded := SuiteData.load_save(data, old)
-	assert_eq(loaded.court.arcs.size(), 0, "a save from before the stories were kept has them open")
-	ChapterArcs.settle_month(data, loaded)
-	assert_eq(ChapterArcs.outcome_of(loaded, SPEARS), "border_burned", "and the flags settle them")
 
 
 func test_a_copy_of_the_state_has_stories_of_its_own() -> void:

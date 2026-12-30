@@ -242,9 +242,6 @@ func test_json_roundtrip_keeps_aliases_and_sources() -> void:
 	assert_eq(loaded.battles[0].sources["2"].talk.parley.agreed.keys(), ["marker"])
 	assert_eq(loaded.battles[0].sources["2"].talk.parley.agreed["marker"].policy, "kept")
 	assert_eq(Battle.by_id(loaded, 2).id, 1)
-	var d: Dictionary = f.state.to_dict()
-	d.erase("battle_aliases")
-	assert_eq(GameState.from_dict(JSON.parse_string(JSON.stringify(d))).battle_aliases, {})
 
 
 func test_town_battle_survives_a_field_battle() -> void:

@@ -3,11 +3,6 @@ extends StateRecord
 ## An area task of the crown's, in ArmyData.army_tasks under its id ("AT7"): everything it has been
 ## told to be, one Revision after another, and how far each of its units has got with it (ArmyTasks).
 
-## What an older save keeps beside the revisions: the last of them again, and what nothing reads.
-const RETIRED: Array[String] = ["kind", "unit_codes", "center_x_m", "center_y_m", "radius_m", "known_target_id",
-	"encounter_policy", "supply_floor", "return_target", "revision", "issued_day"]
-
-
 ## What the task is from one order on; or, with `cancel`, the recall that ends it.
 class Revision:
 	extends StateRecord
@@ -21,11 +16,6 @@ class Revision:
 	var cancel := false
 	var issued_day := 0
 	var sequence := 0   ## its place among the revisions of every task: a unit acts on the newest it received
-
-	func read(row: Dictionary) -> void:
-		var known := row.duplicate()
-		known.erase("supply_floor")
-		super(known)
 
 	func center() -> Vector2i:
 		return Vector2i(center_x_m, center_y_m)
@@ -66,15 +56,6 @@ class Entry:
 	var reason: Variant = ""
 
 
-	## An older save calls `about` its revision.
-	func read(row: Dictionary) -> void:
-		var known := row.duplicate()
-		if known.has("revision"):
-			known["about"] = known["revision"]
-			known.erase("revision")
-		super(known)
-
-
 ## An order that gave, changed or recalled it: the player's params (ActionRequest.params) and its receipt
 ## (OrderOutcome.to_dict), {} until the order is through.
 class Request:
@@ -82,11 +63,6 @@ class Request:
 
 	var params := {}
 	var outcome := {}
-
-	func read(row: Dictionary) -> void:
-		var known := row.duplicate()
-		known.erase("task_id")
-		super(known)
 
 
 var id := ""
@@ -100,17 +76,6 @@ func _init(p_id := "", codes: Array = []) -> void:
 	id = p_id
 	for code: String in codes:
 		units[code] = Member.new()
-
-
-## An older save numbers its revisions by key ("1", "2", …).
-func read(row: Dictionary) -> void:
-	var known := row.duplicate()
-	for key in RETIRED:
-		known.erase(key)
-	if known.get("revisions") is Dictionary:
-		var by_number: Dictionary = known["revisions"]
-		known["revisions"] = range(1, by_number.size() + 1).map(func(n: int) -> Dictionary: return by_number[str(n)])
-	super(known)
 
 
 ## The task `p_id`, null for none.

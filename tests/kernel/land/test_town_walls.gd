@@ -169,15 +169,13 @@ func test_the_day_works_on_it_and_the_letter_tells() -> void:
 	assert_eq(s.missives.filter(func(m: Missive) -> bool: return m.kind == "wall").size(), 1)
 
 
-func test_a_save_keeps_it_and_an_older_one_has_none() -> void:
+func test_a_save_keeps_it() -> void:
 	__order()
 	__work(3)
 	var saved := s.to_dict()
 	var back := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 	assert_eq(JSON.stringify(back.to_dict()), JSON.stringify(saved))
 	assert_eq([TownWall.find(back, town).days, TownWall.find(back, town).done, TownWall.find(back, town).stands()], [days, 3, false])
-	saved.erase("town_walls")
-	assert_eq(GameState.from_dict(saved).town_walls.size(), 0)
 
 
 ## Every rule and every picture asks TownWalls: whoever read the pack would not see a wall the crown built.

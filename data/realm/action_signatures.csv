@@ -65,7 +65,6 @@ LAW_SET,law=guild_charter&value=granted,-10,0,0,0,-10,0,charters cede royal auth
 LAW_SET,law=arsenal_decree&value=bombards,20,20,0,0,10,0,
 LAW_SET,law=tolerance&value=edict,0,0,-60,0,0,0,the church is angered
 LAW_SET,,0,0,0,0,0,0,"a law with no signature of its own: the decree drifts no one"
-BATTLE_FORMATION,,0,5,0,0,0,0,the army is told how to deploy
 BATTLE_ORDER,,0,5,0,0,0,0,the army receives a lawful battlefield warrant
 BATTLE_TASK,,0,5,0,0,0,0,the unit receives its primary task
 BATTLE_TASK_CANCEL,,0,5,0,0,0,0,the crown recalls a unit task

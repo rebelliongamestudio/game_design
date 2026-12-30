@@ -17,10 +17,6 @@ extends RefCounted
 ## kernel's outcome dictionaries as it is, and GameState.to_dict / from_dict
 ## round-trip it with no code of their own.
 
-## The key of an English sentence an older save holds where a message now
-## stands. The screen shows params.text as it is.
-const LEGACY := "legacy.text"
-
 
 ## A message with `key` and `params`. Asserts that every param is a whole
 ## number, a bool, a String (an id or a code), a message, or an Array of them.
@@ -80,11 +76,6 @@ static func diag(code: String, params: Dictionary = {}) -> Dictionary:
 	return make(DIAG + code, params)
 
 
-## An older save's English sentence as a message; "" is ok().
-static func legacy(text: String) -> Dictionary:
-	return ok() if text == "" else {"key": LEGACY, "params": {"text": text}}
-
-
 ## The key of words a language model wrote (I18N.md §6): a typed order's world
 ## delta reason. Shown as written, in the language it was written in.
 const MODEL := "model.text"
@@ -109,19 +100,9 @@ static func is_ok(m: Variant) -> bool:
 	return String(m) == ""
 
 
-## The key of `m`; LEGACY for a non-empty String, "" for nothing.
+## The key of `m`; "" for nothing, and for a String, which has none.
 static func key_of(m: Variant) -> String:
-	if m is Dictionary:
-		return String((m as Dictionary).get("key", ""))
-	return "" if String(m) == "" else LEGACY
-
-
-## The English sentence a LEGACY message carries ("" for any other).
-static func legacy_text(m: Variant) -> String:
-	if m is Dictionary:
-		return String(((m as Dictionary).get("params", {}) as Dictionary).get("text", "")) \
-			if String((m as Dictionary).get("key", "")) == LEGACY else ""
-	return String(m)
+	return String((m as Dictionary).get("key", "")) if m is Dictionary else ""
 
 
 ## A whole number as every text writes it: 12,500.

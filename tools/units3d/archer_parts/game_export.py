@@ -35,6 +35,7 @@ inf.GAME = {"WALK": "MARCH", "AIM": "GARRISON", "IDLE": "STANDBY", "SHOOT": "ATT
             "RUN": "SPRINT", "HIT": "HIT", "HIT_2": "HIT_2", "HIT_3": "HIT_3", "DODGE": "DODGE",
             "DODGE_L": "DODGE_L", "DODGE_R": "DODGE_R", "DEATH": "DEATH", "CHEER": "CHEER"}
 inf.LOOPS = {"WALK", "AIM", "IDLE", "SHOOT", "RUN"}
+inf.FALLS = tuple(c for c in inf.FALLS if c.startswith(("STANDBY", "DEFEND")))      # falls.py: no kneeling guard
 inf.IN_PLACE = set()                     # the dodges step out and come back; DEATH keeps its fall
 inf.REST = ("IDLE", 1)                   # standing, the bow down: the map sizes a piece from its rest mesh
 # The retargeted Mixamo walk (37 frames, 36 unique): a sole travels back at the walk's speed over frames 13-31

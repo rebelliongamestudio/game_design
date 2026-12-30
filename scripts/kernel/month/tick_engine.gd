@@ -188,7 +188,7 @@ func __end_day(state: GameState, ended: int, report: TickReport) -> Day:
 	var out := Day.new()
 	out.journal = over.journal
 	out.ended = ended
-	out.ticked = over.closes_month()
+	out.ticked = over.month_end
 	out.report = report
 	return out
 
@@ -358,12 +358,12 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			host_news = LettersOfTheDay.write(data, state, day_battles, day_siege).of_hosts
 			Inquiries.step_day(data, state)
 		"MONTH_END_IF_NEEDED":
-			if state.day_resolution.closes_month():
+			if state.day_resolution.month_end:
 				var pieces := __month_pieces(state)
 				pieces.append(func() -> void: last_month_report.finished_works = state.day_resolution.journal.works.duplicate(true))
 				return __run_pieces(pieces, in_parts)
 		"CALENDAR":
-			if not state.day_resolution.closes_month():
+			if not state.day_resolution.month_end:
 				state.day = mini(state.day_resolution.day + 1, Calendar.DAYS_PER_TICK)
 		"COMPLETE":
 			return __run_pieces([
@@ -408,8 +408,7 @@ func _resolve_battles(state: GameState, in_parts := false) -> Progress:
 		if state.day_resolution.battle_step != "fighting":
 			var ids: Array[int] = []
 			for battle: Battle in state.battles:
-				if not battle.id in state.day_resolution.over_battle_ids \
-						and not battle.id in state.day_resolution.processed_battle_ids:
+				if not battle.id in state.day_resolution.processed_battle_ids:
 					ids.append(battle.id)
 			ids.sort()
 			var today := DayResolution.edit_of(state)
@@ -426,9 +425,6 @@ func _resolve_battles(state: GameState, in_parts := false) -> Progress:
 				return Progress.new(Progress.RUNNING)
 		for camp in CampSystem.work_substep(data, state, state.day_resolution.substep_count):
 			MissiveLog.add(data, state, OrderLetters.no_camp(data, state, camp))
-		var over := state.day_resolution.over_battle_ids
-		if not over.is_empty():
-			Battle.take_off(state, over)
 		DayResolution.edit_of(state).end_substep()
 		if in_parts and state.day_resolution.substep_index < state.day_resolution.substep_count:
 			return Progress.new(Progress.RUNNING)
@@ -845,7 +841,7 @@ func _settle_economy(state: GameState, r: TickReport) -> void:
 ## `began_withholding` with the families that began to withhold this month.
 func __month_income(state: GameState, r: TickReport) -> void:
 	# Every key is there: GameState.default_metrics is the one place a
-	# metric's presence is settled, for a fresh campaign and an old save alike.
+	# metric's presence is settled, for every campaign.
 	HouseContract.ensure(data, state)
 	var p := RealmEconomy.purses(data, state)
 	__month_split = p

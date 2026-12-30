@@ -197,9 +197,6 @@ static func __carry_out(repo: DataRepository, state: GameState, c: Courier, orde
 		if supplied.type != Delivery.LAPSED:
 			supplied.said = stale_said() if supplied.type == Delivery.STALE else OrderLetters.order_said(repo, state, order)
 		return supplied
-	if order.action_code == "BATTLE_FORMATION":
-		# A formation courier from an old save arrives to retired formations.
-		return Delivery.new(Delivery.LAPSED, Msg.make(BattleFormation.RETIRED))
 	var code := c.target
 	var entry: Regiment = state.regiments.get(code)
 	if order is CourierOrder.Stance:

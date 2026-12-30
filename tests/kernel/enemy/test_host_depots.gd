@@ -107,17 +107,6 @@ func test_its_realm_brings_a_share_each_month_until_it_is_full() -> void:
 	assert_eq(s.ai_hosts[main].units, full + 50, "a host that shrank loses no food by it")
 
 
-func test_an_old_save_in_mid_war_gets_a_full_depot() -> void:
-	__step(__appear(main))
-	var saved := s.to_dict()
-	(saved["ai_hosts"][main] as Dictionary).erase("units")
-	s = SuiteData.load_save(repo, saved)
-	assert_eq(s.ai_hosts[main].units, -1)
-	__step(__appear(main) + 1)
-	assert_eq(s.ai_hosts[main].units, HostDepots.need_of(repo, s, main, repo.ai_doctrines["main"].depot_days))
-	assert_eq(SuiteData.reloaded(s).ai_hosts[main].units, s.ai_hosts[main].units)
-
-
 func test_a_host_with_nobody_left_needs_nothing_and_does_not_set_out() -> void:
 	for code: String in HostMind.regiments_of(s, main):
 		s.foes.erase(code)

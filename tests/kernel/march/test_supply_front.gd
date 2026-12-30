@@ -192,9 +192,8 @@ func test_the_home_town_refill_is_not_touched() -> void:
 	fail_test("no camped regiment with a realm town ahead of it")
 
 
-## An old save's line (the record as it was, no new field) loads and behaves;
-## a broken one is saved as the string "front".
-func test_an_old_save_line_loads_and_breaks() -> void:
+## A saved line loads and behaves; a broken one is saved as the string "front".
+func test_a_saved_line_loads_and_breaks() -> void:
 	_place(3.5)
 	_no_cut()
 	var old := SuiteData.reloaded(s)

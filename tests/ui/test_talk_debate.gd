@@ -92,22 +92,6 @@ func test_an_order_given_in_the_talk_brings_the_two_to_the_sheet_and_the_king_ru
 	assert_true(stage.current_beat() is ConversationBeats.OfSummary, "the council goes on")
 
 
-func test_a_quarrel_over_a_decree_says_that_it_stands() -> void:
-	session.run(&"try_execute", [ActionRequest.make("LEVY_RAISE")])
-	session.fixture(func(s: GameState) -> void:
-		var over := s.court.debate.clone() as CouncilDebate
-		over.order = "LAW_SET"
-		over.label = LawRule.phrase("tax_rate", "10")
-		s.court.open_debate(over))
-	var stage := _talk(ConversationBeats.of_debate(session.kernel.state.court.debate))
-	_options(stage)[0].pressed.emit()
-	await wait_until(func() -> bool: return _options(stage).size() == 3, 2.0)
-	var stands := Words.text(session.kernel.names,
-		Msg.make("ui.talk.debate_decree_stands", {"label": session.kernel.state.court.debate.label}))
-	for option: Button in _options(stage):
-		assert_string_contains(stage.option_cost(option), stands)
-
-
 func test_the_decree_quarrelled_over_can_be_taken_back_on_the_sheet() -> void:
 	var stood := LawSystem.decreed(session.kernel.data, session.kernel.state, "church_policy")
 	session.run(&"try_execute", [ActionRequest.make("LAW_SET", {"law": "church_policy", "value": "tithe"})])

@@ -132,9 +132,6 @@ func test_the_price_as_it_stands_survives_a_save() -> void:
 	__sell(1234)
 	var read := SuiteData.reloaded(s)
 	assert_eq(read.factor_stock, s.factor_stock)
-	var old := s.to_dict()
-	old.erase("factor_stock")
-	assert_true(GameState.from_dict(old).factor_stock.is_empty(), "an older save opens with the full price")
 
 
 ## What the menu says before the sale is what the sale brings, and why.
