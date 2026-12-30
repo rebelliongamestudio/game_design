@@ -14,7 +14,7 @@ func _fields(s: GameState) -> Dictionary:
 		if not (p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE):
 			continue
 		var name: String = p["name"]
-		if name in ["characters", "rng", "contact_refused", "hazards_rev", "loaded_save_version", "cache", "commits"]:   # cache: unsaved, each its own
+		if name in ["characters", "rng", "contact_refused", "hazards_rev", "loaded_save_version", "cache", "commits", "news_posts"]:   # cache: unsaved, each its own
 			continue
 		if name in GameState.RECORDS:   # compared by what they hold
 			out[name] = StateRecord.records_in(s.get(name)).map(
@@ -144,9 +144,40 @@ func test_a_commit_keeps_the_records_and_the_fields_named() -> void:
 	var tx := StateTx.begin(s)
 	_write(tx.work)
 	var written := _military(tx.work)
-	tx.commit(["military_cohorts", "military_rosters"])
+	tx.commit(["military_cohorts", "military_rosters"], ["metrics"])
 	assert_eq(_military(s), written)
 	assert_ne(float(s.metrics["treasury"]), 0.0, "metrics was not named")
+
+
+## What is kept of the hazards by cell knows them by a count that is not saved: a commit moves it with the table.
+func test_a_hazard_laid_in_the_work_is_found_after_the_commit() -> void:
+	var s := Corpus.build("opening")
+	var cell := 1
+	while not Hazards.at_cell(s, cell).is_empty():   # and what stands there is kept now
+		cell += 1
+	var tx := StateTx.begin(s)
+	var inner := StateTx.begin(tx.work)
+	Hazards.add(inner.work, "test_fire", "raid", "a test", [cell], s.tick, s.tick + 2, "test")
+	inner.commit([])
+	assert_eq(Hazards.at_cell(tx.work, cell).size(), 1)
+	assert_eq(Hazards.at_cell(s, cell).size(), 0)
+	tx.commit([])
+	assert_eq(Hazards.at_cell(s, cell).size(), 1)
+
+
+## A field written in the work and named nowhere would be lost without a word. The suite hears of it.
+func test_a_field_written_and_not_named_is_reported() -> void:
+	var s := Corpus.build("opening")
+	var suite := StateRecord.on_shared_write
+	var heard: Array[String] = []
+	StateRecord.on_shared_write = func(what: String) -> void: heard.append(what)
+	var tx := StateTx.begin(s)
+	tx.work.metrics["treasury"] = 1.0
+	tx.work.province_owner["somewhere"] = "corwyn"
+	tx.commit(["metrics"])
+	StateRecord.on_shared_write = suite
+	assert_eq(heard.size(), 1)
+	assert_string_contains(heard[0], "province_owner")
 
 
 func test_a_transaction_nests_on_another_s_work() -> void:
@@ -167,7 +198,7 @@ func test_an_outer_rollback_undoes_an_inner_commit() -> void:
 	var outer := StateTx.begin(s)
 	var inner := StateTx.begin(outer.work)
 	_write(inner.work)
-	inner.commit(["military_cohorts", "military_rosters"])
+	inner.commit(["military_cohorts", "military_rosters"], ["metrics"])
 	outer.rollback()
 	assert_eq(_military(s), before)
 

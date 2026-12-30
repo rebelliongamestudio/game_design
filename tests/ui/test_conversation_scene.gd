@@ -117,7 +117,7 @@ func test_the_presenter_stays_until_waved_on() -> void:
 	c.reply_buttons()[1].pressed.emit()   # the first would close the talk on a manor
 	session.fixture(func(st: GameState) -> void: EventEffects.apply("leave_court:steward:gone", st, session.kernel.data))
 	await wait_process_frames(3)
-	var next := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm)
+	var next := ConversationBeats.event_presenter(session.kernel)
 	assert_eq(session.kernel.state.pending_event.event_id, "war_01", "the next event waits")
 	assert_ne(next, "char_steward", "and somebody else brings it")
 	c.reword()
@@ -632,7 +632,7 @@ func test_opinion_tooltip_gives_the_reasons() -> void:
 		assert_string_contains(value.tooltip_text, "-8", name)
 	var line: Label = c.get_node("%OpinionLine")
 	assert_string_contains(line.text, "%+d" % m.opinion, "the sheet's line gives the value")
-	assert_string_contains(line.text, Words.say(session.kernel.data, session.kernel.state,
+	assert_string_contains(line.text, Words.say(session.kernel.names,
 		"ui.talk.opinion_word." + ConversationScene.opinion_band(session.kernel.data, m.opinion)),
 		"and its word, so nothing needs a hover to be understood")
 	var badges: Control = c.find_child("SkillBadges", true, false)
@@ -642,11 +642,11 @@ func test_opinion_tooltip_gives_the_reasons() -> void:
 ## The opinion's word comes from the bands in the UI balance table.
 func test_the_opinion_word_follows_the_bands() -> void:
 	var data := session.kernel.data
-	assert_eq(ConversationScene.opinion_band(data, int(data.bal("ui_opinion_hostile_max"))), "hostile")
-	assert_eq(ConversationScene.opinion_band(data, int(data.bal("ui_opinion_cold_max"))), "cold")
+	assert_eq(ConversationScene.opinion_band(data, int(LookTables.number("ui_opinion_hostile_max"))), "hostile")
+	assert_eq(ConversationScene.opinion_band(data, int(LookTables.number("ui_opinion_cold_max"))), "cold")
 	assert_eq(ConversationScene.opinion_band(data, 0), "civil")
-	assert_eq(ConversationScene.opinion_band(data, int(data.bal("ui_opinion_warm_min"))), "warm")
-	assert_eq(ConversationScene.opinion_band(data, int(data.bal("ui_opinion_devoted_min"))), "devoted")
+	assert_eq(ConversationScene.opinion_band(data, int(LookTables.number("ui_opinion_warm_min"))), "warm")
+	assert_eq(ConversationScene.opinion_band(data, int(LookTables.number("ui_opinion_devoted_min"))), "devoted")
 
 ## An event lies on the same sheet: its title is the sheet's name line, its
 ## presenter stands at it, its choices are the sheet's options.
@@ -662,7 +662,7 @@ func test_an_event_uses_the_same_window() -> void:
 	assert_eq(c.event_popup(), c.audience_window())
 	assert_true(c.audience_window().is_visible_in_tree())
 	assert_ne(c.sheet_name(), "", "the event's title heads the sheet")
-	var presenter := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm)
+	var presenter := ConversationBeats.event_presenter(session.kernel)
 	if presenter != "":
 		assert_true(c.get_node("%Figure").visible, "its presenter stands at the sheet")
 		assert_string_contains((c.get_node("%NameSeat") as Label).text,
@@ -765,7 +765,7 @@ func test_the_speaker_opens_speaking_and_the_face_answers_the_cost() -> void:
 	await wait_process_frames(3)
 	var change: int = session.kernel.state.characters["char_steward"].opinion - opinion0
 	assert_ne(change, 0, "the road moved her")
-	assert_eq(c.figure_pose(), TalkPose.banded(change))
+	assert_eq(c.figure_pose(), TalkPose.banded(session.kernel.state.characters["char_steward"], change))
 	assert_not_null(c.get_node("%FigureArt").get_node_or_null("FullArt"))
 	session.fixture(func(s: GameState) -> void: s.debate = null)   # the Marshal's quarrel with her over it would come next
 	c.continue_button().pressed.emit()
@@ -780,7 +780,7 @@ func test_the_face_changes_before_the_outcome_line() -> void:
 	session.run(&"start_campaign", [42])
 	var img := Image.create(8, 16, false, Image.FORMAT_RGBA8)
 	var paths: Array = []
-	for pose: String in ["speaking", "pleased", "displeased"]:
+	for pose: String in ["speaking", "pleased", "amused", "displeased"]:
 		var path := CharacterPortrait.FULL_PNG_DIR + "char_steward__%s.png" % pose
 		paths.append(path)
 		UiPalette.art_cache[path] = ImageTexture.create_from_image(img)
@@ -793,11 +793,11 @@ func test_the_face_changes_before_the_outcome_line() -> void:
 	c.reply_buttons()[0].pressed.emit()
 	await wait_process_frames(2)
 	var drawn := c.figure_drawn_pose()
-	assert_true(drawn in ["pleased", "displeased"], drawn)
+	assert_true(drawn in ["pleased", "amused", "displeased"], drawn)
 	var art: Control = c.get_node("%FigureArt")
 	assert_not_null(art.get_node_or_null("OutgoingPortrait"), "the old pose fades out under the new")
 	assert_eq(c.said_text(), said0, "the line waits for the face")
-	await wait_seconds(session.kernel.data.bal("ui_talk_pose_fade_s") + 0.1)
+	await wait_seconds(LookTables.number("ui_talk_pose_fade_s") + 0.1)
 	assert_ne(c.said_text(), said0, "then the outcome is said")
 	assert_null(art.get_node_or_null("OutgoingPortrait"))
 	var full: Control = art.get_node("FullArt")
@@ -857,8 +857,8 @@ func test_the_stage_follows_a_change_of_language() -> void:
 	await wait_process_frames(2)
 	c._say("You", "How stand the borders?")
 	c._say("char_marshal", "The border holds, as the model wrote it.")
-	var heard := Words.text(data, session.kernel.state, greeting)
-	var english := Words.text(data, session.kernel.state, pitch)
+	var heard := Words.text(session.kernel.names, greeting)
+	var english := Words.text(session.kernel.names, pitch)
 	assert_string_contains(c.dialogue_text(), heard)
 	assert_string_contains(c.speech_text(), english)
 	TranslationServer.set_locale("zh")
@@ -868,10 +868,10 @@ func test_the_stage_follows_a_change_of_language() -> void:
 	var option := c.reply_buttons()[0] as Button
 	var shown := {"option": option.text, "cost": c.option_cost(option), "wave": c.continue_button().text,
 		"hint": c.text_box().placeholder_text}
-	var want := {"option": Words.text(data, session.kernel.state, TemplateVoicer.line(data, "reply_raise_levies", [], 0)),
-		"wave": Words.say(data, session.kernel.state, "ui.talk.wave_on"), "hint": Words.say(data, session.kernel.state, "ui.talk.to_everyone")}
-	var chinese := Words.text(data, session.kernel.state, pitch)
-	var tradeoff := Words.say(data, session.kernel.state, "order.tradeoff.raise_levies")
+	var want := {"option": Words.text(session.kernel.names, TemplateVoicer.line(data, "reply_raise_levies", [], 0)),
+		"wave": Words.say(session.kernel.names, "ui.talk.wave_on"), "hint": Words.say(session.kernel.names, "ui.talk.to_everyone")}
+	var chinese := Words.text(session.kernel.names, pitch)
+	var tradeoff := Words.say(session.kernel.names, "order.tradeoff.raise_levies")
 	TranslationServer.set_locale("en")
 	assert_ne(chinese, english)
 	assert_string_contains(speech, chinese)
@@ -895,13 +895,13 @@ func test_the_story_on_the_sheet_follows_a_change_of_language() -> void:
 		EventSystem.new(data)._fire("ev_01", s))
 	var c := _scene_with([ConversationBeats.OfEvent.of(session.kernel.state.pending_event)], TickReport.new())
 	await wait_process_frames(2)
-	assert_string_contains(c.speech_text(), Words.story_scene(data, "ev_01").left(30))
+	assert_string_contains(c.speech_text(), Words.story_scene(session.kernel.names, "ev_01").left(30))
 	var english_choice := (c.reply_buttons()[0] as Button).text
 	TranslationServer.set_locale("zh")
 	await wait_process_frames(2)
 	var event := [c.sheet_name(), c.speech_text(), (c.reply_buttons()[0] as Button).text]
-	var title := Words.story_title(data, "ev_01")
-	var scene := Words.story_scene(data, "ev_01").left(12)
+	var title := Words.story_title(session.kernel.names, "ev_01")
+	var scene := Words.story_scene(session.kernel.names, "ev_01").left(12)
 	TranslationServer.set_locale("en")
 	c.start(OpeningNarration.beats(data), TickReport.new())
 	await wait_process_frames(2)

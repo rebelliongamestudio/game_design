@@ -30,6 +30,12 @@ var aim := Map3DAim.new()
 ## Where a pack point is drawn on the view, design px, or null when it is not.
 @abstract func screen_pos_of_px(pack_px: Vector2) -> Variant
 
+## The click boxes of every unit's mark but `code`'s own (and those drawn in the same box), in the
+## view's design px: an order menu keeps off them. None in a view that opens no menu over a unit.
+func other_mark_rects(_code: String) -> Array[Rect2]:
+	return []
+
+
 ## The selected regiment, "" none.
 @abstract func selected_army() -> String
 

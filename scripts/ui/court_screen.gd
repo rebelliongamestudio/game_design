@@ -110,7 +110,7 @@ func _ready() -> void:
 	log_box = %LogBox
 	suggestions_box = %SuggestionsBox
 	free_text = %FreeText
-	free_text.max_length = int(session.kernel.data.bal("prompt_max_chars"))
+	free_text.max_length = int(LookTables.number("prompt_max_chars"))
 	free_text.text_submitted.connect(_on_free_text_submitted)
 	free_text.visible = session.has_model()   # without one nobody can read the line in the king's hand
 	_map_right = %MapPanel.offset_right
@@ -187,7 +187,6 @@ func show_manor(cell: int, building := "") -> void:
 ## The map brought to a regiment, selected, with its card in the left column and the list of its
 ## orders open beside it, as a right click on it opens it.
 func show_regiment(code: String) -> void:
-	var state := session.kernel.state
 	_map3d.look_at_pack(session.kernel.units.position_of(code))
 	_detail.show_target(MapTarget.regiment(code))
 	_map3d.select_object(MapTarget.regiment(code))
@@ -247,7 +246,7 @@ func enter_court(report: TickReport) -> void:
 		for child in suggestions_box.get_children():
 			child.queue_free()
 		_suggestion_buttons = []
-		_log("herald", Words.say(session.kernel.data, session.kernel.state, "ui.court.reconvenes"))
+		_log("herald", Words.say(session.kernel.names, "ui.court.reconvenes"))
 		return
 	_render_suggestions(report)
 
@@ -322,7 +321,7 @@ func reword() -> void:
 func __word_suggestion(b: OfferButton, i: int) -> void:
 	b.text = "%s.  %s" % [char(65 + i), TemplateVoicer.line_for(session.kernel.data,
 		"pitch_" + String(b.offer["pitch_key"]), [],
-		session.kernel.state.tick, {"tradeoff": ""}).strip_edges()]
+		session.kernel.time.tick(), {"tradeoff": ""}).strip_edges()]
 
 
 ## Whether this order was already given this month, here or in a talk: its
@@ -335,20 +334,20 @@ func __taken(request: ActionRequest) -> bool:
 		for changing: String in ["gold", "request_id", "unit_codes"]:
 			rest.erase(changing)
 		return rest
-	return session.kernel.state.recent_outcomes.any(func(o: OrderOutcome) -> bool:
+	return session.kernel.orders.outcomes_this_month().any(func(o: OrderOutcome) -> bool:
 		return o.action_code == request.action_code and the_same.call(o.params) == the_same.call(request.params))
 
 
 func _on_suggestion(sug: Dictionary, btn: Button) -> void:
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [sug["request"]])
 	if not outcome.ok:
-		_log("herald", Words.text(session.kernel.data, session.kernel.state, outcome.error))
+		_log("herald", Words.text(session.kernel.names, outcome.error))
 		if session.kernel.current_report != null:   # one that no longer holds leaves the column
 			_render_suggestions(session.kernel.current_report)
 		return
 	session.note_advice_taken(sug["request"])
 	var line: String = TemplateVoicer.line_for(session.kernel.data,
-		"outcome_" + String(sug["request"].action_code), [], session.kernel.state.tick)
+		"outcome_" + String(sug["request"].action_code), [], session.kernel.time.tick())
 	_log("herald", line + _promise_kept_suffix(outcome))
 	__explain()
 	if is_instance_valid(btn):  # a month closed meanwhile brought new ones
@@ -365,36 +364,36 @@ func _on_free_text_submitted(text: String) -> void:
 		free_text.clear()
 		_told_ms = Time.get_ticks_msec()
 		if not res.is_ok():
-			_log("herald", Words.text(session.kernel.data, session.kernel.state, res.error))
+			_log("herald", Words.text(session.kernel.names, res.error))
 		else:
 			for done in res.done.executed:
 				if done is OrderOutcome.OfEvent:
-					_log("herald", Words.text(session.kernel.data, session.kernel.state, done.notes))
+					_log("herald", Words.text(session.kernel.names, done.notes))
 					continue
 				# The in-character reply IS the consult's voice — skip its
 				# canned outcome template.
 				if res.said != null and done.action_code == "COUNCIL_CONSULT":
 					continue
 				var line: String = TemplateVoicer.line_for(session.kernel.data,
-					"outcome_" + done.action_code, [], session.kernel.state.tick)
+					"outcome_" + done.action_code, [], session.kernel.time.tick())
 				_log("herald", line + _promise_kept_suffix(done))
 			for refused in res.done.rejected:
-				_log("herald", Words.say(session.kernel.data, session.kernel.state, "ui.court.cannot", {"why": refused.error}))
+				_log("herald", Words.say(session.kernel.names, "ui.court.cannot", {"why": refused.error}))
 			# The speaker's narrative, then the ledger lines that actually
 			# applied: what the court said and what the
 			# record shows sit together, so an overreaching narrative is
 			# visible as such.
 			if res.said != null:
-				_log(res.said.speaker, Words.text(session.kernel.data, session.kernel.state, res.said.text))
+				_log(res.said.speaker, Words.text(session.kernel.names, res.said.text))
 			for line: Variant in res.done.ledger:
-				_log("Ledger", Words.text(session.kernel.data, session.kernel.state, line))
+				_log("Ledger", Words.text(session.kernel.names, line))
 			__explain())
 
 ## The ministers explain what is new to the king in the orders he has given.
 func __explain() -> void:
 	for lesson in session.take_lessons(func(_id: String) -> bool: return true):
-		_log(lesson.speaker, " ".join(Words.each(session.kernel.data, session.kernel.state,
-			ConversationBeats.lesson_lines(lesson, session.kernel.state, session.kernel.data))))
+		_log(lesson.speaker, " ".join(Words.each(session.kernel.names,
+			ConversationBeats.lesson_lines(lesson, session.kernel))))
 
 func text_box() -> LineEdit:
 	return free_text
@@ -416,24 +415,23 @@ func ask_about(text: String) -> void:
 func _promise_kept_suffix(outcome: OrderOutcome) -> String:
 	var suffix := ""
 	for reason: Variant in outcome.reasons_under("promise"):
-		suffix += " " + Words.text(session.kernel.data, session.kernel.state, reason)
+		suffix += " " + Words.text(session.kernel.names, reason)
 	return suffix
 
 ## On the reign's first day the log opens with what was said at the first council.
 func __recall_first_council() -> void:
-	var state := session.kernel.state
-	if __recalled > 0 or state.tick != 1 or state.day != 1:
+	if __recalled > 0 or not session.kernel.time.is_first_day():
 		return
 	for entry: Dictionary in session.first_council():
 		var said: Variant = entry["said"]
 		__recalled += 1
-		_log(String(entry["speaker"]), " ".join(Words.each(session.kernel.data, state, said if said is Array else [said])))
+		_log(String(entry["speaker"]), " ".join(Words.each(session.kernel.names, said if said is Array else [said])))
 
 ## Plain-Label log line, newest last, capped at LOG_CAP (no portraits, no
 ## per-speaker frames - just the order/result text). A line of nobody's (a scene's own) has no name.
 func _log(speaker: String, text: String) -> void:
 	var l := Label.new()
-	l.text = text if speaker == "" else "%s: %s" % [ConversationScene.speaker_name(session.kernel.data, session.kernel.state, speaker), text]
+	l.text = text if speaker == "" else "%s: %s" % [ConversationScene.speaker_name(session.kernel, speaker), text]
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	log_box.add_child(l)

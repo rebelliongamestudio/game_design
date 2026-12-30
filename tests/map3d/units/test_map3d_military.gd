@@ -7,33 +7,24 @@ const Fixture := preload("res://tests/map3d/piece_fixture.gd")
 ## opens the regiment's card.
 
 const SuiteData := preload("res://tests/suite_data.gd")
-const RunDir := preload("res://tests/run_dir.gd")
+const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
 const People := preload("res://tests/fixtures/military_people.gd")
-var _fixture := RunDir.dir("map3d_military").path_join("test_map3d_military_world.tscn")
+var _fixture := FixtureWorld.empty()
 var _symbol_enter := 0.0
 var _symbol_leave := 0.0
-const WORLD := {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0],
-	"pack_px": [2560, 929], "sea_y": 5.0}
 
 
 func before_all() -> void:
-	_symbol_enter = session.kernel.data.bal("map3d_unit_symbol_enter_scale")
-	_symbol_leave = session.kernel.data.bal("map3d_unit_symbol_leave_scale")
-	var root := Node3D.new()
-	root.name = "Fixture"
-	root.set_meta("map3d_world", WORLD)
-	var packed := PackedScene.new()
-	packed.pack(root)
-	ResourceSaver.save(packed, _fixture)
-	root.free()
+	_symbol_enter = LookTables.number("map3d_unit_symbol_enter_scale")
+	_symbol_leave = LookTables.number("map3d_unit_symbol_leave_scale")
 	Map3DView.world_override = _fixture  # GameRoot's own views open it too
 
 
 func before_each() -> void:
 	session.run(&"start_campaign", [42])
 	# Keep the model/animation fixtures near; explicit strategic cases still cross.
-	session.kernel.data.balance["map3d_unit_symbol_enter_scale"] = 100.0
-	session.kernel.data.balance["map3d_unit_symbol_leave_scale"] = 80.0
+	LookTables.numbers["map3d_unit_symbol_enter_scale"] = 100.0
+	LookTables.numbers["map3d_unit_symbol_leave_scale"] = 80.0
 
 
 func _view() -> Map3DView:
@@ -86,7 +77,7 @@ func test_a_land_regiment_swaps_its_piece_for_one_symbol() -> void:
 	var r := _first_regiment()
 	var code := r.regiment_code
 	assert_false(r.is_naval, "premise: a land regiment")
-	for at_m: float in [session.kernel.data.bal("map3d_zoom_min_m"), 20000.0, 30000.0]:
+	for at_m: float in [LookTables.number("map3d_zoom_min_m"), 20000.0, 30000.0]:
 		_look_at_regiment(v, r, at_m)
 		assert_true(v._hud.armies().unit_rects().has(code), "one unit remains pickable at %d m" % int(at_m))
 		if v._mode.symbols:
@@ -101,7 +92,7 @@ func test_a_fleet_keeps_its_counter() -> void:
 	v.set_military(true)
 	var f := _fleet()
 	assert_not_null(f, "premise: the crown has a fleet")
-	_look_at_regiment(v, f, session.kernel.data.bal("map3d_zoom_min_m"))
+	_look_at_regiment(v, f, LookTables.number("map3d_zoom_min_m"))
 	assert_false(v._units.has_piece(f.regiment_code), "a fleet has no 3D piece")
 	var mine := _marker(v, f.regiment_code) as ArmyCounter
 	assert_not_null(mine, "the fleet under the camera has its counter")
@@ -114,13 +105,13 @@ func test_a_counters_size_is_held_between_its_bounds() -> void:
 	var armies := v.get_node("Hud/Armies") as Map3DHudArmies
 	var lo := armies.badge_min_px
 	var hi := armies.badge_max_px
-	for at_m: float in [session.kernel.data.bal("map3d_zoom_min_m"), 20000.0, session.kernel.data.bal("map3d_zoom_max_m")]:
+	for at_m: float in [LookTables.number("map3d_zoom_min_m"), 20000.0, LookTables.number("map3d_zoom_max_m")]:
 		_look_at_regiment(v, _first_regiment(), at_m)
 		var h := v._hud.armies().badge_height()
 		assert_between(h, lo, hi, "at %d m" % int(at_m))
-	_look_at_regiment(v, _first_regiment(), session.kernel.data.bal("map3d_zoom_max_m"))
+	_look_at_regiment(v, _first_regiment(), LookTables.number("map3d_zoom_max_m"))
 	assert_eq(v._hud.armies().badge_height(), lo, "never smaller than the floor far out")
-	_look_at_regiment(v, _first_regiment(), session.kernel.data.bal("map3d_zoom_min_m"))
+	_look_at_regiment(v, _first_regiment(), LookTables.number("map3d_zoom_min_m"))
 	assert_eq(v._hud.armies().badge_height(), hi, "never larger than the ceiling close in")
 
 
@@ -165,7 +156,7 @@ func test_hovering_a_counter_names_the_regiment() -> void:
 func test_the_hud_draws_only_the_fleets_counters() -> void:
 	var v := _view()
 	v.set_military(true)
-	_look_at_regiment(v, _fleet(), session.kernel.data.bal("map3d_zoom_min_m"))
+	_look_at_regiment(v, _fleet(), LookTables.number("map3d_zoom_min_m"))
 	await wait_process_frames(2)
 	assert_gt(v._hud.armies().drawn_count(), 0)
 	assert_eq(v._hud.armies().drawn_count(), v._hud.armies().markers().size())
@@ -190,7 +181,7 @@ func test_a_selected_piece_glows_on_the_ground_under_it() -> void:
 	assert_true(Map3DUnitGlow.shown(piece), "the selected piece glows")
 	var glow := piece.build.node.get_node(Map3DUnitGlow.NAME) as MeshInstance3D
 	assert_eq(glow.material_override, Map3DUnitGlow.MATERIAL, "its look is the .tres")
-	var half: Vector2 = piece.build.extent * session.kernel.data.bal("map3d_unit_glow_ratio")
+	var half: Vector2 = piece.build.extent * LookTables.number("map3d_unit_glow_ratio")
 	assert_almost_eq(glow.mesh.get_aabb().size.x, half.x * 2.0, 0.05, "the footprint's width")
 	assert_almost_eq(glow.mesh.get_aabb().size.z, half.y * 2.0, 0.05, "the footprint's depth")
 	for other: String in units._build.pieces:
@@ -228,10 +219,10 @@ func test_glow_is_an_ellipse_from_the_extent() -> void:
 	var glow := Map3DUnitGlow.node_of(repo, piece)
 	var size := (glow.mesh as PlaneMesh).size
 	assert_almost_eq(size.x / size.y, 4.0, 0.001, "half sizes in the extent's ratio")
-	assert_almost_eq(size.x, 16.0 * repo.bal("map3d_unit_glow_ratio"), 0.001)
-	assert_lt(repo.bal("map3d_unit_glow_inner"), repo.bal("map3d_unit_glow_peak"), "a band, foot under crest")
-	assert_almost_eq(float(glow.get_instance_shader_parameter("peak")), repo.bal("map3d_unit_glow_peak"), 0.0001)
-	assert_almost_eq(float(glow.get_instance_shader_parameter("inner")), repo.bal("map3d_unit_glow_inner"), 0.0001)
+	assert_almost_eq(size.x, 16.0 * LookTables.number("map3d_unit_glow_ratio"), 0.001)
+	assert_lt(LookTables.number("map3d_unit_glow_inner"), LookTables.number("map3d_unit_glow_peak"), "a band, foot under crest")
+	assert_almost_eq(float(glow.get_instance_shader_parameter("peak")), LookTables.number("map3d_unit_glow_peak"), 0.0001)
+	assert_almost_eq(float(glow.get_instance_shader_parameter("inner")), LookTables.number("map3d_unit_glow_inner"), 0.0001)
 
 
 ## The band is metres from the short half: the shader gets the half extent.
@@ -245,7 +236,7 @@ func test_glow_gets_its_half_extent_in_metres() -> void:
 	piece.build.height_m = 2.0
 	var glow := Map3DUnitGlow.node_of(repo, piece)
 	var got: Vector2 = glow.get_instance_shader_parameter("half_m")
-	var want := Vector2(8.0, 2.0) * repo.bal("map3d_unit_glow_ratio")
+	var want := Vector2(8.0, 2.0) * LookTables.number("map3d_unit_glow_ratio")
 	assert_almost_eq(got.x, want.x, 0.001)
 	assert_almost_eq(got.y, want.y, 0.001)
 
@@ -359,7 +350,7 @@ func test_a_standing_piece_does_not_turn_with_the_camera() -> void:
 # --- the rule ---------------------------------------------------------------------
 
 func test_military_stays_on_the_3d_map() -> void:
-	session.kernel.data.balance["map3d_default"] = 1.0
+	LookTables.numbers["map3d_default"] = 1.0
 	var r: GameRoot = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(r)
 	r.force_map3d_scene(true)
@@ -377,7 +368,7 @@ func test_military_stays_on_the_3d_map() -> void:
 	await wait_until(func() -> bool: return not column.visible, 2.0)
 	assert_false(r.current_screen.military_panel().visible, "no host left behind once the column is out")
 	assert_true(r.current_screen.map3d_view()._mode.military, "the host closing leaves them on the map")
-	session.kernel.data.balance["map3d_default"] = 0.0
+	LookTables.numbers["map3d_default"] = 0.0
 
 
 ## The counters are cut once per camera pose: the
@@ -398,8 +389,8 @@ func test_markers_are_cut_once_per_pose() -> void:
 
 ## The kept world (Map3DWorldCache) must not leak into the next file.
 func after_all() -> void:
-	session.kernel.data.balance["map3d_unit_symbol_enter_scale"] = _symbol_enter
-	session.kernel.data.balance["map3d_unit_symbol_leave_scale"] = _symbol_leave
+	LookTables.numbers["map3d_unit_symbol_enter_scale"] = _symbol_enter
+	LookTables.numbers["map3d_unit_symbol_leave_scale"] = _symbol_leave
 	Map3DView.world_override = ""
 	Map3DWorldCache.clear()
 
@@ -437,7 +428,7 @@ func test_every_unit_round_a_town_is_in_one_symbol() -> void:
 	var codes := _capital_units()
 	assert_gt(codes.size(), 1, "more than one unit stands round the capital")
 	v.look_at_pack(_capital_xy(), Map3DGeometry.distance_for_bar(session.kernel.data, v._ctx.meta,
-		session.kernel.data.bal("map3d_unit_symbol_enter_scale") * 1.2, v._ctx.cam.view_size.y))
+		LookTables.number("map3d_unit_symbol_enter_scale") * 1.2, v._ctx.cam.view_size.y))
 	for c: String in codes:
 		assert_true(v._hud.armies().unit_rects().has(c), "%s has one unit rectangle" % c)
 		assert_eq(v._hud.armies().markers().filter(func(m: Map3DSymbolMarker) -> bool: return m.codes.has(c)).size(), 1, "%s is in one symbol" % c)

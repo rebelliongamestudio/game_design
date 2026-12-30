@@ -70,7 +70,7 @@ func test_a_far_figure_is_posed_seldom_and_its_clip_keeps_its_time() -> void:
 	_seen_at(40.0)
 	_anim.play("STANDBY")
 	var posed := _play(4.0)
-	var hz := _repo.bal("map3d_pose_small_hz")
+	var hz := LookTables.number("map3d_pose_small_hz")
 	assert_almost_eq(float(posed), 4.0 * hz, 2.0, "it is posed as often as the table says")
 	assert_almost_eq(_bone.position.y, 4.0, 1.0 / hz + FRAME, "and four seconds of its clip have run")
 
@@ -79,7 +79,7 @@ func test_a_figure_that_comes_nearer_stands_where_its_clip_is_by_then() -> void:
 	_seen_at(40.0)
 	_anim.play("STANDBY")
 	_play(2.05)
-	_seen_at(_repo.bal("map3d_pose_full_px") * 1.5)
+	_seen_at(LookTables.number("map3d_pose_full_px") * 1.5)
 	_play(FRAME)
 	assert_almost_eq(_bone.position.y, 2.05 + FRAME, FRAME, "no jump: the time it was behind is made up in one frame")
 	assert_eq(_play(1.0), 60, "and near by it is posed in every frame")
@@ -89,7 +89,7 @@ func test_a_figure_that_walks_is_posed_oftener_and_oftener_still_when_it_hurries
 	_seen_at(40.0)
 	_anim.play("MARCH")
 	var walking := _play(2.0)
-	assert_almost_eq(float(walking), 2.0 * _repo.bal("map3d_pose_mid_hz"), 2.0, "its feet are seen on the ground")
+	assert_almost_eq(float(walking), 2.0 * LookTables.number("map3d_pose_mid_hz"), 2.0, "its feet are seen on the ground")
 	_anim.speed_scale = 4.0
 	assert_gt(_play(1.0), 58, "at four times the pace, as many poses a stride")
 
@@ -111,7 +111,7 @@ func test_the_poses_of_figures_side_by_side_fall_on_different_frames() -> void:
 		var now := players.map(func(a: AnimationPlayer) -> float: return a.current_animation_position)
 		most = maxi(most, range(40).filter(func(k: int) -> bool: return now[k] != last[k]).size())
 		last = now
-	var share := _repo.bal("map3d_pose_small_hz") * FRAME
+	var share := LookTables.number("map3d_pose_small_hz") * FRAME
 	assert_almost_eq(float(most), 40.0 * share, 2.0, "each frame works out its share of a regiment's figures")
 
 

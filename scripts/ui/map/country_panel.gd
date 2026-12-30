@@ -29,9 +29,6 @@ var _realm_values: Dictionary = {}
 var _rows: VBoxContainer
 var _swatch: ColorRect
 var _shown_code := ""
-## How many provinces had changed hands when the card was last drawn: a
-## conquest redraws the card of a country still under the cursor.
-var _shown_version := -1
 ## What the card's text was last written from (__write).
 var __written: Array = []
 
@@ -49,6 +46,7 @@ func _ready() -> void:
 	for key: String in REALM_METRICS:
 		_realm_values[key] = _realm_grid.get_node("Value_" + key)
 	_rows = $Rows
+	session.on(&"state_changed", func() -> void: __written = [])
 	session.on(&"revision", func() -> void:
 		if is_inside_tree() and visible:
 			_refresh_realm())
@@ -88,11 +86,10 @@ func follow(map: Map3DView) -> void:
 ## Show the kingdom with this code, or clear when it is "" / unknown. Safe to
 ## call every mouse move: repeats on the same country are ignored.
 func show_country(kingdom_code: String) -> void:
-	var version := 0 if session.kernel.state == null else session.kernel.state.province_owner.size()
-	if kingdom_code == _shown_code and version == _shown_version:
+	if kingdom_code == _shown_code:
+		__write()   # nothing, unless the state has moved
 		return
 	_shown_code = kingdom_code
-	_shown_version = version
 	if not session.kernel.data.kingdoms.has(kingdom_code):
 		_clear()
 		return
@@ -108,12 +105,12 @@ func __write() -> void:
 		return
 	var data := session.kernel.data
 	var state := session.kernel.state
-	var from := [_shown_code, session.kernel.revision, state, DevMode.on]
+	var from := [_shown_code, state, DevMode.on]
 	if from == __written:
 		return
 	__written = from
 	var card := session.kernel.cards.country(_shown_code)
-	_title.text = Words.text(data, state, card.title)
+	_title.text = Words.text(session.kernel.names, card.title)
 	_swatch.color = MapPalette.color_of(data, _shown_code)
 	_refresh_realm()
 	for i: int in card.lines.size():
@@ -122,7 +119,7 @@ func __write() -> void:
 			made.theme_type_variation = &"CardText"
 			made.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			_rows.add_child(made)
-		(_rows.get_child(i) as Label).text = Words.text(data, state, __shortened(card.lines[i]))
+		(_rows.get_child(i) as Label).text = Words.text(session.kernel.names, __shortened(card.lines[i]))
 	for i: int in range(_rows.get_child_count() - 1, card.lines.size() - 1, -1):
 		var spare := _rows.get_child(i)
 		_rows.remove_child(spare)
@@ -143,13 +140,13 @@ func __shortened(line: Variant) -> Variant:
 		.map(func(role: AuthoredPerson) -> String: return role.id)
 	# the council sits at the player's court, on the roster or not
 	if state != null and _shown_code == data.resolve_realm("player_realm"):
-		for seat: String in state.council:
-			if not state.council[seat] in principals:
-				principals.append(state.council[seat])
+		for id: String in session.kernel.court.seats().values():
+			if not id in principals:
+				principals.append(id)
 	var named: Array = principals.map(func(id: String) -> Dictionary: return Msg.person(id))
 	var others := court.size() - roles.filter(func(role: AuthoredPerson) -> bool: return role.id in principals).size()
 	if principals.is_empty():
-		named = court.slice(0, int(data.bal("country_card_court_names")))
+		named = court.slice(0, int(LookTables.number("country_card_court_names")))
 		others = court.size() - named.size()
 	if others <= 0:
 		return line

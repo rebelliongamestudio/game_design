@@ -238,5 +238,5 @@ static func observe(repo: DataRepository, state: GameState, c: Courier) -> Dicti
 	# what he saw of the enemy's columns stays on the map as their ghosts
 	# His own estimate, no new roll
 	Sight.on_spy(repo, state, at, q, bias)
-	return {"type": "spy_report", "host_food": EnemyFood.on_spy(repo, state, at), "courier": c.id, "missive": id, "regiment": "",
+	return {"type": "spy_report", "host_food": StateRecord.save_list(EnemyFood.on_spy(repo, state, at)), "courier": c.id, "missive": id, "regiment": "",
 		"place": MapManors.place_label(repo, state, at), "weather": ""}

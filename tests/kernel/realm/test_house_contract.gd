@@ -114,7 +114,7 @@ func test_land_an_enemy_holds_pays_nobody() -> void:
 	var cell := int(MapManors.manors_of_house(data, s, "Harrow", data.resolve_realm("player_realm"))[0])
 	var tax := int(RealmEconomy.line_of(data, s, cell)["tax"])
 	var before := RealmEconomy.tax_of_house(data, s, "Harrow")
-	var enemy := MapManors.house_name_of(data, String(data.provinces.keys().filter(func(c: String) -> bool:
+	var enemy := Province.house_name_of(data, String(data.provinces.keys().filter(func(c: String) -> bool:
 		return MapOwnership.owner_of(data, s, c) == data.resolve_realm("raider_realm"))[0]))
 	MapManors.set_owner(data, s, cell, enemy, Msg.make("manor.reason.taken_in_siege", {"by": "x", "town": "y"}))
 	var p := RealmEconomy.purses(data, s)
@@ -323,7 +323,7 @@ func _raider_takes(province: String) -> String:
 	var house := ""
 	for code: String in data.provinces:
 		if house == "" and MapOwnership.owner_of(data, s, code) == raider:
-			house = MapManors.house_name_of(data, code)
+			house = Province.house_name_of(data, code)
 	for id: int in MapManors.manors_of_province(data, province, s):
 		MapManors.set_owner(data, s, id, house, Msg.make("manor.reason.taken_in_siege", {"by": "x", "town": "y"}))
 	return house
@@ -462,7 +462,7 @@ func test_the_dues_letter_stands_on_land_the_house_controls() -> void:
 	for family: String in HouseContract.houses(data, s):
 		var home := ""
 		for code: String in data.provinces.keys():
-			if MapManors.house_name_of(data, code) == family and MapOwnership.province_is_players(data, s, code):
+			if Province.house_name_of(data, code) == family and MapOwnership.province_is_players(data, s, code):
 				home = code
 		var held := HouseContract.provinces_of(data, s, family)
 		if home == "" or not home in held or held.size() < 2:
@@ -473,7 +473,7 @@ func test_the_dues_letter_stands_on_land_the_house_controls() -> void:
 		held = HouseContract.provinces_of(data, s, family)
 		if held.is_empty() or home in held:
 			continue
-		var by_name := data.provinces.keys().filter(func(c: String) -> bool: return MapManors.house_name_of(data, c) == family)
+		var by_name := data.provinces.keys().filter(func(c: String) -> bool: return Province.house_name_of(data, c) == family)
 		if String(by_name[0]) == String(held[0]):
 			continue   # the name alone would find the same province
 		HouseContract.log_line(data, s, family, HouseBook.DUES, 3, Msg.make("house.reason.withheld", {"gold": 3, "regard_signed": -5}))

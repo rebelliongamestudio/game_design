@@ -84,10 +84,13 @@ class Site:
 	var units: Array[String] = []
 
 
-## A siege of the crown's, its own or one of its towns': the town, the ways into it and how many are shut.
+## A siege of the crown's, its own or one of its towns': the town, the ways into it, how many are shut, the engines
+## the besiegers have built, and those of the besieging units the crown sees.
 class Ring:
 	extends RefCounted
 	var town := ""
 	var at_pack := Vector2.ZERO
 	var ways := 0
 	var closed := 0
+	var engines := 0
+	var besiegers: Array[String] = []

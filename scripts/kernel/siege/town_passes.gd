@@ -8,13 +8,9 @@ extends RefCounted
 ## Land that borders none of his waits, held, until some does: no realm gets an island. The manors keep the houses that
 ## have them that day, and the garrison stays, at home now (EnemyMuster.fed_by_the_land). No RNG.
 
-const PASSED := "town_passed"
-## town_passes_warning_days are left.
-const NEAR := "town_passes_soon"
-
 
 ## The end of a siege day: every held town that is full changes realm, the first to be full first; the others count the day.
-static func settle_day(repo: DataRepository, state: GameState, events: Array) -> void:
+static func settle_day(repo: DataRepository, state: GameState, events: Array[WarNews]) -> void:
 	var towns: Array = state.occupations.keys()
 	towns.sort_custom(func(a: String, b: String) -> bool:
 		var more := state.occupations[a].days_held - state.occupations[b].days_held
@@ -25,7 +21,12 @@ static func settle_day(repo: DataRepository, state: GameState, events: Array) ->
 		if days_left(repo, state, town) > 0:
 			Occupation.edit_of(state, town).count_day()
 			if days_left(repo, state, town) == int(repo.bal("town_passes_warning_days")):
-				events.append({"kind": NEAR, "town": town, "day": state.absolute_day(), "from": state.occupations[town].from})
+				var soon := SiegeNews.Nears.new()
+				soon.kind = SiegeNews.NEAR
+				soon.town = town
+				soon.day = state.absolute_day()
+				soon.from = state.occupations[town].from
+				events.append(soon)
 			continue
 		var into := goes_to(repo, state, town)
 		if into != "":
@@ -71,7 +72,7 @@ static func goes_to(repo: DataRepository, state: GameState, town: String) -> Str
 	return home if home in beside else "" if beside.is_empty() else beside[0]
 
 
-static func __pass(repo: DataRepository, state: GameState, town: String, into: String) -> Dictionary:
+static func __pass(repo: DataRepository, state: GameState, town: String, into: String) -> SiegeNews.Passed:
 	var held := state.occupations[town]
 	var province := TownLand.province_of(repo, state, town)
 	var reason := Msg.make("manor.reason.town_passed", {"town": town, "days": int(repo.bal("town_passes_days"))})
@@ -83,5 +84,14 @@ static func __pass(repo: DataRepository, state: GameState, town: String, into: S
 		Annexation.join(repo, state, land, into, reason)
 	HostDepots.take_in(repo, state, held.host, held.stores)
 	state.occupations.erase(town)
-	return {"kind": PASSED, "town": town, "day": state.absolute_day(), "from": held.from, "to": held.occupier,
-		"province": province, "into": province if whole else into, "whole": whole, "manors": land.size()}
+	var news := SiegeNews.Passed.new()
+	news.kind = SiegeNews.PASSED
+	news.town = town
+	news.day = state.absolute_day()
+	news.from = held.from
+	news.to = held.occupier
+	news.province = province
+	news.into = province if whole else into
+	news.whole = whole
+	news.manors = land.size()
+	return news

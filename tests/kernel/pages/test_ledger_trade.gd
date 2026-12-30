@@ -62,8 +62,8 @@ func test_an_honest_stewards_route_is_one_account_naming_both_sources() -> void:
 	var r := _first_route()
 	var l := _link(Ledger.galaxy(data, s, {}), "routes", "trade_route:" + String(r["kingdom"]))
 	assert_eq(l.accounts.size(), 1)
-	assert_string_contains(Words.text(data, s, l.accounts[0].source), "the treasury's own count")
-	assert_string_contains(Words.text(data, s, l.accounts[0].source), "Steward")
+	assert_string_contains(Words.text(NameAnswers.of(data, s), l.accounts[0].source), "the treasury's own count")
+	assert_string_contains(Words.text(NameAnswers.of(data, s), l.accounts[0].source), "Steward")
 
 func test_a_venal_steward_splits_the_route() -> void:
 	var st := _able_honest_steward()
@@ -83,7 +83,7 @@ func test_a_same_month_audit_stands_beside_the_venal_stewards_word() -> void:
 	var r := _first_route()
 	var l := _link(Ledger.galaxy(data, s, {}), "routes", "trade_route:" + String(r["kingdom"]))
 	assert_eq(l.accounts.size(), 2, "the audit agrees with the treasury and merges into it")
-	assert_string_contains(Words.text(data, s, l.accounts[1].source), "the audit of")
+	assert_string_contains(Words.text(NameAnswers.of(data, s), l.accounts[1].source), "the audit of")
 
 func test_the_audit_letter_has_one_fact_per_route_and_the_total() -> void:
 	var facts := AuditWriter.facts(data, s, "trade_route")
@@ -112,7 +112,7 @@ func test_the_steward_governs_every_route() -> void:
 	assert_eq(ties.size(), MarketSystem.routes(data, s).size())
 	assert_true(ties.all(func(l: LedgerLink) -> bool: return l.from == "character:" + st.id))
 	var e := LedgerCards.entry(data, s, "character:" + st.id, g)
-	assert_true(Array(Words.each(data, s, e.lines)).any(func(t: String) -> bool: return t.begins_with("governs the trade tolls (")),
+	assert_true(Array(Words.each(NameAnswers.of(data, s), e.lines)).any(func(t: String) -> bool: return t.begins_with("governs the trade tolls (")),
 		str(e.lines))
 
 func test_closing_and_reopening_a_route() -> void:
@@ -154,7 +154,7 @@ func test_closing_a_route_angers_the_guildmaster_with_a_reason() -> void:
 	assert_eq(g.opinion, was + int(data.bal("trade_close_opinion")))
 	var label := MarketSystem.label_of(data, k)
 	assert_true(g.opinion_log.any(func(e: Change.Entry) -> bool:
-		return Words.text(data, s, e.reason) == "the crown closed the trade with " + label), str(StateRecord.save_list(g.opinion_log)))
+		return Words.text(NameAnswers.of(data, s), e.reason) == "the crown closed the trade with " + label), str(StateRecord.save_list(g.opinion_log)))
 
 func test_a_closed_route_pays_nothing_on_the_ledger() -> void:
 	var k := String(_first_route()["kingdom"])
@@ -162,7 +162,7 @@ func test_a_closed_route_pays_nothing_on_the_ledger() -> void:
 	var g := Ledger.galaxy(data, s, {})
 	assert_eq(_link(g, "routes", "trade_route:" + k).flow(), 0)
 	var e := LedgerCards.entry(data, s, "trade_route:" + k, g)
-	assert_string_contains(Words.text(data, s, e.lines[0]), "Closed")
+	assert_string_contains(Words.text(NameAnswers.of(data, s), e.lines[0]), "Closed")
 
 func test_the_route_offers_close_audit_and_give() -> void:
 	var k := String(_first_route()["kingdom"])
@@ -186,23 +186,23 @@ func test_closing_a_route_says_what_it_costs() -> void:
 	var close: LedgerOrder = null
 	var open: LedgerOrder = null
 	for a: LedgerOrder in rows:
-		if Words.text(data, s, a.named()) == "Close the route":
+		if Words.text(NameAnswers.of(data, s), a.named()) == "Close the route":
 			close = a
-		elif Words.text(data, s, a.named()) == "Open the route":
+		elif Words.text(NameAnswers.of(data, s), a.named()) == "Open the route":
 			open = a
 	assert_not_null(close)
 	assert_not_null(open)
-	assert_eq(Words.text(data, s, close.explained()),
+	assert_eq(Words.text(NameAnswers.of(data, s), close.explained()),
 		"Stops this route's tolls. That kingdom's standing falls and the guildmaster thinks worse of the crown.")
-	assert_eq(Words.text(data, s, open.explained()), "")
+	assert_eq(Words.text(NameAnswers.of(data, s), open.explained()), "")
 
 func test_a_route_and_a_market_are_named_by_the_live_labels() -> void:
 	var k := String(_first_route()["kingdom"])
-	assert_eq(Words.text(data, s, LedgerResolvers.label_of(data, s, "trade_route:" + k)), "Trade with " + MarketSystem.label_of(data, k))
-	assert_eq(Words.text(data, s, LedgerResolvers.label_of(data, s, "trade_route:atlantis")), "", "no such route")
+	assert_eq(Words.text(NameAnswers.of(data, s), LedgerResolvers.label_of(data, s, "trade_route:" + k)), "Trade with " + MarketSystem.label_of(data, k))
+	assert_eq(Words.text(NameAnswers.of(data, s), LedgerResolvers.label_of(data, s, "trade_route:atlantis")), "", "no such route")
 	var m := String(MarketSystem.realm_markets(data, s)[0])
 	var town := data.market_towns[m]
-	assert_eq(Words.text(data, s, LedgerResolvers.label_of(data, s, "market:" + m)),
+	assert_eq(Words.text(NameAnswers.of(data, s), LedgerResolvers.label_of(data, s, "market:" + m)),
 		"Market of " + data.burgs[town].label)
 
 func test_a_market_trades_its_value() -> void:
@@ -242,7 +242,7 @@ func test_the_artisans_build_their_provinces_buildings() -> void:
 	var b := _link(Ledger.galaxy(data, s, {home: true}), "builds", "building:%d:smithy" % cell)
 	assert_eq(b.from, "artisans:" + home)
 	assert_eq(b.flow(), ManorBuildings.work_speed_permille(data, s, home) - 1000)
-	assert_eq(Words.text(data, s, LedgerResolvers.label_of(data, s, "artisans:" + home)),
+	assert_eq(Words.text(NameAnswers.of(data, s), LedgerResolvers.label_of(data, s, "artisans:" + home)),
 		"Artisans of " + data.provinces[home].label)
 
 ## An artisans card for a province the crown does
@@ -258,7 +258,7 @@ func test_an_uncontrolled_provinces_artisans_have_no_card_head() -> void:
 	assert_ne(foreign, "", "the pack has an uncontrolled province")
 	var id := "artisans:" + foreign
 	var e := LedgerCards.entry(data, s, id, Ledger.galaxy(data, s, {}))
-	for line: String in Array(Words.each(data, s, e.lines)):
+	for line: String in Array(Words.each(NameAnswers.of(data, s), e.lines)):
 		assert_false(String(line).begins_with("Works go"), str(e.lines))
 
 func test_a_work_in_hand_is_a_building_the_artisans_raise() -> void:

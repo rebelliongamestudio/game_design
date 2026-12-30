@@ -7,8 +7,6 @@ extends RefCounted
 ## is the session's, not the process's.
 
 ## The absolute day a headline published now is dated: `pinned` when it is a
-## day (> 0), else `state`'s (0 with no reign).
-static func day(state: GameState, pinned := -1) -> int:
-	if pinned > 0:
-		return pinned
-	return state.absolute_day() if state != null else 0
+## day (> 0), else `today` (TimeAnswers.today).
+static func day(today: int, pinned := -1) -> int:
+	return pinned if pinned > 0 else today

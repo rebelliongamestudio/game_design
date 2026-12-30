@@ -7,11 +7,15 @@ Every piece was generated for this game on Comfy Cloud (cloud.comfy.org, a paid 
 | title.mp3 | the title | MiniMax Music 3 | 1450 | 45c96f8f-478e-4670-917b-617d5834a6f4 |
 | lament.mp3 | the verse Corvin sings (C0-31F, C0-31G, C0-31C) | MiniMax Music 3 | 1450 | f85f0313-8a7c-48bc-b6ec-648bc11b7490 |
 | hungry_year.mp3 | the lean year | ACE-Step 1.5 XL SFT | 1451 | 4379ff37-5cc0-4f2b-bbe5-209e0f8c1663 |
-| governing.mp3 | governing the realm (the map), and by turns with the pieces of the lean year, the later years, the winters and the first good harvest | Sonilo Text to Music, a partner node | 1450 | 425acb28-5ee8-4355-b367-7a4cc1b6a0d4 |
+| governing.mp3 | governing the realm (the map), and by turns with the pieces of the lean year, the later years, the winters and the harvests | Sonilo Text to Music, a partner node | 1450 | 425acb28-5ee8-4355-b367-7a4cc1b6a0d4 |
 | wind_rising.mp3 | the second year of the reign, by turns with governing.mp3 | Sonilo Text to Music, a partner node | 1490 | ef4fee56-876e-4b11-9a48-8ee2549275bf |
 | long_winter.mp3 | every winter, by turns with governing.mp3 | Sonilo Text to Music, a partner node | 1491 | ef4fee56-876e-4b11-9a48-8ee2549275bf |
 | reckoning.mp3 | the third year of the reign, by turns with governing.mp3 | Sonilo Text to Music, a partner node | 1492 | 954cbbfa-9a40-40ed-a6d5-3a91b019f017 |
-| days_of_grain.mp3 | after the first harvest, where it was a good one, by turns with governing.mp3 | Sonilo Text to Music, a partner node | 1493 | 954cbbfa-9a40-40ed-a6d5-3a91b019f017 |
+| days_of_grain.mp3 | after the first harvest, where it was a good one, and in the two later autumns, by turns with governing.mp3 | Sonilo Text to Music, a partner node | 1493 | 954cbbfa-9a40-40ed-a6d5-3a91b019f017 |
+| last_night.mp3 | Malvern's death, once the king has answered (C0-30) | Sonilo Text to Music, a partner node | 1494 | 755ed0cb-ac85-4ee2-933d-ed40f6fb9aee |
+| brothers_part.mp3 | Duke Tomas in open revolt, and the deposition (C0-34's openings, C0-35) | Sonilo Text to Music, a partner node | 1495 | 6b4a02d2-aa25-45bc-aaa7-8db2363f56b6 |
+| one_candle.mp3 | the brothers' peace, and the Duke alone (C0-36, C0-37) | Sonilo Text to Music, a partner node | 1496 | 6b4a02d2-aa25-45bc-aaa7-8db2363f56b6 |
+| act_end.mp3 | the cards that end the first act and the chapter | cut from title.mp3 | | |
 | council.ogg | under the talk with the ministers, without an end | Sonilo Text to Music, a partner node | 1451 | 465f3778-8b30-491c-a076-8f18f345bb8a |
 | standoff.mp3 | the lines face each other before a battle | ACE-Step 1.5 XL SFT | 1450 | 3276ff5b-aaba-4fe6-8d4d-d970c1999345 |
 | battle_push.mp3 | the battle, from the first round on | Sonilo Text to Music, a partner node | 1480 | 09459ace-b7e1-47fa-9909-bc223c4af641 |
@@ -44,6 +48,10 @@ The MP3 files are 44.1 kHz stereo at 192 kbps and play once through; the score s
 | long_winter.mp3 | the same | 2:30 | -19.1 LUFS, peak -6.0 dBFS |
 | reckoning.mp3 | the same | 2:30 | -19.1 LUFS, peak -7.0 dBFS |
 | days_of_grain.mp3 | the same | 2:30 | -19.1 LUFS, peak -7.0 dBFS |
+| last_night.mp3 | the loud middle levelled; its opening, to 0:23, then 0.9 s of silence and its own ending from 1:16 | 0:38 | -20.3 LUFS, peak -5.9 dBFS |
+| brothers_part.mp3 | the loud middle levelled, its own ending kept | 2:00 | -19.0 LUFS, peak -5.1 dBFS |
+| one_candle.mp3 | the loud middle levelled; its opening, the harp alone, to 0:40, then its own last chord from 1:17 | 0:53 | -19.0 LUFS, peak -5.9 dBFS |
+| act_end.mp3 | the title from the low stroke at 1:59 to its end | 0:29 | -19.2 LUFS, peak -3.9 dBFS |
 | council.ogg | the loud middle levelled, then joined to itself by a 6 s cross-fade | 2:23 | -18.5 LUFS, peak -6.1 dBFS |
 | battle_push.mp3 | the lowest octave and what lies above 5 kHz held back; the end let down | 1:59 | -18.8 LUFS, peak -7.7 dBFS |
 | battle_call.mp3 | the same | 1:59 | -18.8 LUFS, peak -4.5 dBFS |

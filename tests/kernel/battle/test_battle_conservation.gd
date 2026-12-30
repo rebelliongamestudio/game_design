@@ -198,21 +198,25 @@ func test_production_day_phases_feed_surrendered_people_only_at_the_new_holder()
 	Regiment.edit_of(f.state, f.code).supplies = 100000
 	var engine := TickEngine.new(f.repo)
 	var prior_enemy: int = f.state.foes[f.enemy].supplies
-	f.state.day_resolution = DayResolution.of_saved({"phase": "prepare", "journal": {}})
-	engine._before_battles(f.state)
-	f.state.day_resolution = null
+	f.state.day_resolution = DayResolution.begin(12, false, f.state.absolute_day())
+	_run_phases(engine, f.state, "WORKS", "FIXED_TACTICAL_SUBSTEPS")
 	assert_eq(f.state.foes[f.enemy].supplies, prior_enemy)
 	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}})
 	assert_true(BattleOrders.surrender(f.repo, f.state, f.battle, "def", "foe-day-surrender").handoff.accepted)
 	var expected := ArmyStores.day_bite(ArmyStores.supply_use(f.repo, Units.row(f.repo, f.code, f.state), f.state), 12)
 	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
-	engine._after_battles(f.state)
+	_run_phases(engine, f.state, "SIEGES", "DAILY_ECONOMY")
 	assert_eq(f.state.foes[f.enemy].supplies, prior_enemy, "Captured troops do not eat again at their former unit")
 	assert_eq(f.state.regiments[f.code].supplies, 100000 - expected, "One combined meal includes all received captives")
 	var resumed := TickEngine.new(f.repo)
-	resumed._after_battles(restored)
+	_run_phases(resumed, restored, "SIEGES", "DAILY_ECONOMY")
 	assert_eq(restored.regiments[f.code].supplies, f.state.regiments[f.code].supplies)
 	assert_eq(restored.foes[f.enemy].supplies, f.state.foes[f.enemy].supplies)
+
+## The day's phases from `first` up to `until`, which is not run.
+func _run_phases(engine: TickEngine, state: GameState, first: String, until: String) -> void:
+	for phase: String in DayResolution.PHASES.slice(DayResolution.PHASES.find(first), DayResolution.PHASES.find(until)):
+		assert_eq(engine._resolve_phase(state, phase).status, Progress.COMPLETE, phase)
 
 func test_day_entry_releases_prisoners_after_the_last_guard_is_lost_outside_battle() -> void:
 	var f := _fixture()

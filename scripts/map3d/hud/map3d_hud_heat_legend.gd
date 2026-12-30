@@ -17,7 +17,7 @@ func rect() -> Rect2:
 		return Rect2()
 	var w := ramp_w_px
 	var h := ramp_h_px
-	var margin := ctx.repo.bal("map_compass_margin_px")
+	var margin := LookTables.number("map_compass_margin_px")
 	return Rect2(Vector2(margin, cam.view_size.y - margin - h), Vector2(w, h))
 
 
@@ -35,7 +35,7 @@ func ticks() -> Array:
 		var metres := Elevation.metres_of_height(repo, tier.min_height)
 		if metres <= 0 or top_m <= 0.0:
 			continue
-		out.append({"label": Words.say(repo, null, "card.height_line", {"terrain": ArmyTerrain.word(tier.tier), "metres": metres}),
+		out.append({"label": Words.say(src.game.names, "card.height_line", {"terrain": ArmyTerrain.word(tier.tier), "metres": metres}),
 			"y": box.end.y - box.size.y * clampf(float(metres) / top_m, 0.0, 1.0)})
 	return out
 

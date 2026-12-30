@@ -24,7 +24,7 @@ func before_each() -> void:
 	__step(__appear(main) - 5)
 
 
-func __step(day: int) -> Array:
+func __step(day: int) -> Array[HostNews]:
 	@warning_ignore("integer_division")
 	s.tick = 1 + (day - 1) / Calendar.DAYS_PER_TICK
 	s.day = 1 + (day - 1) % Calendar.DAYS_PER_TICK
@@ -167,7 +167,7 @@ func test_the_guard_is_its_host_s_own_column_again_when_that_is_home() -> void:
 	__step(__appear(main))
 	HostMind.edit_of(s, main).enter(HostMind.MODE_RETREAT, true)
 	var events := __step(__appear(main) + 1)
-	assert_true(events.any(func(e: Dictionary) -> bool: return e.get("host") == main and e.get("mode") == HostMind.MODE_ASSEMBLE),
+	assert_true(events.any(func(e: HostNews) -> bool: return e.host == main and e is HostNews.Turn and (e as HostNews.Turn).mode == HostMind.MODE_ASSEMBLE),
 		"it comes home, and the day goes on past the guard it had")
 	assert_eq(HostMind.regiments_of(s, main), all)
 	assert_false(s.ai_hosts.has(__guard()))

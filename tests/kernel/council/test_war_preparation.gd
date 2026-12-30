@@ -48,7 +48,10 @@ func __fight(code: String, won := true, day := came + 10, at_town := "", dead :=
 	record.rounds = 2
 	record.town = at_town
 	record.place = "the ford"
-	record.outcome = BattleRecord.Outcome.new("rout_attacker" if won else "rout_defender", "def" if won else "att", at_town)
+	record.outcome = BattleRecord.Outcome.new()
+	record.outcome.why = "rout_attacker" if won else "rout_defender"
+	record.outcome.winner = "def" if won else "att"
+	record.outcome.town = at_town
 	record.personnel.att.dead = dead
 	for unit: Array in [[HostMind.regiments_of(s, main)[0], "att", "raider_realm"], [code, "def", "player_realm"]]:
 		var row := BattleRecord.Participant.new()
@@ -83,7 +86,8 @@ func __raise(code: String, done := true) -> void:
 func __summon(code: String, sent: int, from_day: int) -> String:
 	var family := HouseMen.house_of(repo, s, code)
 	HouseContract.ensure(repo, s)
-	var summons := HouseBook.Summons.new(sent)
+	var summons := HouseBook.Summons.new()
+	summons.sent_day = sent
 	summons.answer = "all"
 	summons.answered_day = sent + 5
 	HouseBook.edit_of(s, family).summons = summons
@@ -129,8 +133,8 @@ func test_a_wall_besieged_and_never_stormed_is_known_by_the_siege_or_its_letter(
 	assert_eq(__named(), "")
 	for told: Array in [[came - 20, ""], [came + 20, main]]:
 		__at_day(told[0])
-		var letter := MissiveWriter.battle_report(repo, s, [], [{"kind": "siege_lifted", "host": main, "town": town,
-			"day": s.absolute_day(), "why": "hungry"}])
+		var letter := MissiveWriter.battle_report(repo, s, [], SiegeNews.of_rows([{"kind": "siege_lifted", "host": main, "town": town,
+			"day": s.absolute_day(), "why": "hungry"}]))
 		MissiveLog.add(repo, s, letter)
 		__at_day(came + 40)
 		assert_eq(__named(), WarPreparation.WALL if told[1] != "" else "", "a siege on day %d" % told[0])
@@ -140,8 +144,8 @@ func test_a_letter_of_another_town_or_of_the_crowns_own_siege_is_none() -> void:
 	__wall(came - 5)
 	__at_day(came + 20)
 	for event: Array in [["siege_lifted", TownStores.realm_towns(repo, s)[1]], ["siege_ours_lifted", town]]:
-		MissiveLog.add(repo, s, MissiveWriter.battle_report(repo, s, [], [{"kind": event[0], "host": main, "town": event[1],
-			"day": s.absolute_day(), "why": "recalled"}]))
+		MissiveLog.add(repo, s, MissiveWriter.battle_report(repo, s, [], SiegeNews.of_rows([{"kind": event[0], "host": main, "town": event[1],
+			"day": s.absolute_day(), "why": "recalled"}])))
 	assert_eq(__named(), "")
 
 
@@ -265,6 +269,6 @@ func test_every_line_is_there_in_both_languages_with_its_names() -> void:
 	for locale: String in ["en", "zh"]:
 		TranslationServer.set_locale(locale)
 		for kind: String in params:
-			var said := Words.text(repo, s, TemplateVoicer.line(repo, "prepared_" + kind, [], s.tick, params[kind]))
+			var said := Words.text(NameAnswers.of(repo, s), TemplateVoicer.line(repo, "prepared_" + kind, [], s.tick, params[kind]))
 			assert_false("{" in said or "missing" in said or "council." in said, said)
 	TranslationServer.set_locale("en")

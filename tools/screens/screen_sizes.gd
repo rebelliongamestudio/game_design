@@ -280,7 +280,7 @@ func __tour() -> void:
 	await __open("PAUSE", __root.toggle_pause_menu)
 	__root.toggle_pause_menu()
 	if state.pending_event != null:
-		await __open("EVENT", __root.audience_with.bind(ConversationBeats.event_presenter(state, repo, __session.kernel.realm)))
+		await __open("EVENT", __root.audience_with.bind(ConversationBeats.event_presenter(__session.kernel)))
 	var stage := __root.current_screen as ConversationScene
 	if stage != null:
 		await __open("PERSON CARD", stage.show_person_card.bind(true))
@@ -307,7 +307,7 @@ func __events() -> void:
 			continue
 		await __court()
 		__session.fixture(func(st: GameState) -> void: st.pending_event = event)
-		await __open("EVENT " + id, __root.audience_with.bind(ConversationBeats.event_presenter(__session.kernel.state, repo, __session.kernel.realm)))
+		await __open("EVENT " + id, __root.audience_with.bind(ConversationBeats.event_presenter(__session.kernel)))
 	__session.fixture(func(st: GameState) -> void: st.pending_event = null)
 
 
@@ -369,6 +369,8 @@ func __popup(name: String) -> void:
 ## The encounter, the parley and the battle's panel, on the tests' own battle.
 func __battle(sizes: PackedStringArray) -> void:
 	__session.run(&"restart")
+	LookTables.all()
+	LookTables.numbers["frame_share_ms"] = 0.0   # nothing waits for what is left of a frame
 	var repo := SuiteData.with_standoff(SuiteData.open_country(SuiteData.repo()))
 	__session.use_data(repo)
 	__session.run(&"adopt_state", [BattleScenario.contact(repo, 10)])

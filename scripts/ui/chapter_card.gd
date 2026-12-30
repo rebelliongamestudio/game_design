@@ -17,7 +17,7 @@ const ART_DIR := "res://assets/2D/"
 ## What may stand over the card (the pause menu): while one of these shows, the keys are its.
 var above: Array[Control] = []
 var __shown: TitleCard
-var __data: DataRepository
+var __names: NameAnswers
 var __said := Msg.ok()
 
 
@@ -28,8 +28,8 @@ func _ready() -> void:
 
 
 ## `can_load`: whether there is a saved reign to go back to.
-func open(data: DataRepository, card: TitleCard, can_load := false) -> void:
-	__data = data
+func open(names: NameAnswers, card: TitleCard, can_load := false) -> void:
+	__names = names
 	__shown = card
 	%Picture.texture = UiPalette.load_art(ART_DIR + card.picture) if card.picture != "" else null
 	%Continue.visible = not card.ends
@@ -42,6 +42,11 @@ func open(data: DataRepository, card: TitleCard, can_load := false) -> void:
 
 func close() -> void:
 	visible = false
+
+
+## The card that stands, or stood last, by its row of chapter_cards.csv; "" before the first.
+func code() -> String:
+	return __shown.card_id if __shown != null else ""
 
 
 ## A line under the ways on: why the saved reign would not open.
@@ -59,9 +64,9 @@ func _notification(what: int) -> void:
 func __reword() -> void:
 	if __shown == null:
 		return
-	%Title.text = Words.text(__data, null, __shown.titled())
-	%Line.text = Words.text(__data, null, __shown.told())
-	%Status.text = Words.text(__data, null, __said)
+	%Title.text = Words.text(__names, __shown.titled())
+	%Line.text = Words.text(__names, __shown.told())
+	%Status.text = Words.text(__names, __said)
 
 
 func __go_on() -> void:

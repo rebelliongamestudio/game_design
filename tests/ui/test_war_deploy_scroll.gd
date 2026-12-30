@@ -62,7 +62,7 @@ func test_a_line_the_chest_cannot_pay_reads_its_reason() -> void:
 	var last := scroll.line_labels()[1] as Label
 	var refusal: Dictionary = session.kernel.query(&"review_drafts").lines[1].refusal
 	assert_ne(refusal, Msg.ok())
-	var why := Words.text(session.kernel.data, session.kernel.state, refusal)
+	var why := Words.text(session.kernel.names, refusal)
 	assert_ne(why, "")
 	assert_string_contains(last.text, why, "the line reads the reason it would be refused")
 	assert_false(last.text.contains(" 0 gold"), "and no price for an order that cannot run")
@@ -125,8 +125,8 @@ func test_a_seal_in_flight_never_sends_another_reigns_drafts() -> void:
 	var other := String(codes[0])
 	session.run(&"plant_draft", [other, WarDraft.halt()])
 	var riders := session.kernel.state.couriers.size()
-	await wait_seconds(session.kernel.data.bal("war_deploy_wax_s") + session.kernel.data.bal("war_deploy_press_s")
-		+ session.kernel.data.bal("war_deploy_roll_s") + session.kernel.data.bal("missive_seal_s") + session.kernel.data.bal("missive_fly_s") + 0.6)
+	await wait_seconds(LookTables.number("war_deploy_wax_s") + LookTables.number("war_deploy_press_s")
+		+ LookTables.number("war_deploy_roll_s") + LookTables.number("missive_seal_s") + LookTables.number("missive_fly_s") + 0.6)
 	assert_signal_not_emitted(scroll, "sealed")
 	assert_eq(session.kernel.state.couriers.size(), riders, "nothing rode for the new reign")
 	assert_true(WarDrafts.any(session.kernel.state), "its drafts untouched")
@@ -141,8 +141,8 @@ func test_cancelling_a_seal_puts_it_away_and_sends_nothing() -> void:
 	scroll.cancel()
 	assert_false(scroll.sealing())
 	assert_false(scroll.review_open())
-	await wait_seconds(session.kernel.data.bal("war_deploy_wax_s") + session.kernel.data.bal("war_deploy_press_s")
-		+ session.kernel.data.bal("war_deploy_roll_s") + session.kernel.data.bal("missive_seal_s") + session.kernel.data.bal("missive_fly_s") + 0.6)
+	await wait_seconds(LookTables.number("war_deploy_wax_s") + LookTables.number("war_deploy_press_s")
+		+ LookTables.number("war_deploy_roll_s") + LookTables.number("missive_seal_s") + LookTables.number("missive_fly_s") + 0.6)
 	assert_signal_not_emitted(scroll, "sealed")
 	assert_true(WarDrafts.any(session.kernel.state))
 
@@ -169,7 +169,7 @@ func test_a_draft_with_a_supply_town_counts_its_courier_and_sends_it_first() -> 
 	session.run(&"plant_draft", [code, supplied])
 	var line: WarDrafts.Line = session.kernel.query(&"review_drafts").lines[0]
 	assert_eq(line.draft.supply_town, town)
-	assert_string_contains(WarDeployScroll.line_words(session.kernel.data, session.kernel.state, session.kernel.units, session.kernel.land, line), session.kernel.data.burgs[town].label)
+	assert_string_contains(WarDeployScroll.line_words(session.kernel.data, session.kernel.names, session.kernel.units, session.kernel.land, line), session.kernel.data.burgs[town].label)
 	assert_gt(line.gold, plain, "the supply point's own order is counted")
 	var couriers := session.kernel.state.couriers.size()
 	session.run(&"deploy_drafts")

@@ -39,7 +39,7 @@ func test_month_lines_follow_confirmed_tier() -> void:
 	assert_eq(lines.size(), 2)
 	assert_eq(lines[0].metric, "church_opinion")
 	assert_almost_eq(lines[0].delta, -0.5, 0.001)
-	assert_eq(Words.text(repo, s, lines[0].reason), "renaissance tier 2 church_opinion")
+	assert_eq(Words.text(NameAnswers.of(repo, s), lines[0].reason), "renaissance tier 2 church_opinion")
 	assert_eq(lines[1].metric, "treasury")
 	assert_almost_eq(lines[1].delta, 10.0, 0.001)
 	_tier("renaissance", 0)
@@ -55,7 +55,7 @@ func test_cavalry_upkeep_whole_gold() -> void:
 	assert_eq(lines.size(), 1)
 	assert_eq(lines[0].metric, "treasury")
 	assert_almost_eq(lines[0].delta, -400.0, 0.001)
-	assert_eq(Words.text(repo, s, lines[0].reason), "chivalry tier 1 cavalry_upkeep_permille (400 horse)")
+	assert_eq(Words.text(NameAnswers.of(repo, s), lines[0].reason), "chivalry tier 1 cavalry_upkeep_permille (400 horse)")
 
 
 func test_no_cavalry_no_upkeep_line() -> void:
@@ -127,3 +127,17 @@ func test_flag_and_unlocked_by_tier() -> void:
 	assert_true(DevelopmentSystem.flag(repo, s, player, "honour_bound"))
 	_tier("renaissance", 3)
 	assert_true(DevelopmentSystem.unlocked(repo, s, player).has("arquebus"))
+
+
+## arm_permille reads the rows once for all the arms: each is what `total` says of it alone.
+func test_the_arms_together_are_the_arms_one_by_one() -> void:
+	var repo := SuiteData.repo()
+	var s := SuiteData.campaign(repo, 42)
+	for realm: String in [repo.resolve_realm("player_realm"), repo.resolve_realm("raider_realm")]:
+		for tier: int in [0, 1, 2, 3]:
+			for axis in repo.development_axes:
+				s.development[realm]["tier_" + axis.axis] = tier
+			var all := DevelopmentSystem.arm_permille(repo, s, realm)
+			assert_eq(all.keys(), repo.arms.keys())
+			for arm: String in repo.arms:
+				assert_eq(all[arm], maxi(0, 1000 + DevelopmentSystem.total(repo, s, realm, "arm_power_permille", arm)), "%s %d %s" % [realm, tier, arm])

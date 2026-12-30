@@ -9,7 +9,7 @@ extends RefCounted
 
 ## `fee` is the gold the row's order takes, for a hint that names it.
 static func route_row(session: Session, key: String, fee := 0) -> Dictionary:
-	return {"label": Words.say(session.kernel.data, session.kernel.state, "order.route.%s.label" % key), "hint": Words.say(session.kernel.data, session.kernel.state, "order.route.%s.hint" % key,
+	return {"label": Words.say(session.kernel.names, "order.route.%s.label" % key), "hint": Words.say(session.kernel.names, "order.route.%s.hint" % key,
 		{"fee": fee}), "why": ""}
 
 
@@ -71,15 +71,14 @@ static func march_here_row(session: Session, codes: Array, at: Vector2) -> Dicti
 	if codes.is_empty():
 		return {}
 	var data := session.kernel.data
-	var state := session.kernel.state
 	var going: Array = who_goes(session, false, codes)["going"]
 	var why := Msg.ok() if not going.is_empty() else refusal(session, false, "ARMY_MARCH", String(codes[0]))
 	var town := ArmyTerrain.town_at(data, at)
 	var siege := town != "" and session.kernel.sieges.can_besiege(town)
 	var said := {"n": maxi(going.size(), 1)}
-	return {"label": Words.say(data, state, "ui.map.army.besiege_here" if siege else "ui.map.army.march_here", said),
-		"hint": Words.say(data, state, "ui.map.army.besiege_here_hint" if siege else "ui.map.army.march_here_hint"),
-		"why": Words.text(data, state, why)}
+	return {"label": Words.say(session.kernel.names, "ui.map.army.besiege_here" if siege else "ui.map.army.march_here", said),
+		"hint": Words.say(session.kernel.names, "ui.map.army.besiege_here_hint" if siege else "ui.map.army.march_here_hint"),
+		"why": Words.text(session.kernel.names, why)}
 
 
 ## The confirm's warning to a small force whose way passes an enemy it could not retreat from
@@ -89,24 +88,23 @@ static func danger_words(session: Session, codes: Array, curve: PackedVector2Arr
 	for at in curve:
 		way.append(MapCoords.pack_to_metres(session.kernel.data, at))
 	var said := session.kernel.battles.march_warning(codes, way)
-	return "" if Msg.is_ok(said) else Words.text(session.kernel.data, session.kernel.state, said)
+	return "" if Msg.is_ok(said) else Words.text(session.kernel.names, said)
 
 
 ## The confirm's lines on the units of the selection that stay (who_goes): the houses' own together,
 ## named while they are few, then each other one with its reason.
 static func staying_words(session: Session, staying: Dictionary[String, Dictionary]) -> String:
 	var data := session.kernel.data
-	var state := session.kernel.state
 	var lines: Array[String] = []
 	var of_houses := staying.keys().filter(func(code: String) -> bool:
 		return Msg.key_of(staying[code]) == "order.refused.house_regiment")
-	if of_houses.size() > int(data.bal("map_named_units_max")):
-		lines.append(Words.say(data, state, "ui.map.army.stay_houses_many", {"n": of_houses.size()}))
+	if of_houses.size() > int(LookTables.number("map_named_units_max")):
+		lines.append(Words.say(session.kernel.names, "ui.map.army.stay_houses_many", {"n": of_houses.size()}))
 	elif not of_houses.is_empty():
-		lines.append(Words.say(data, state, "ui.map.army.stay_houses", {"regiments": MissiveWriter.names_of(of_houses)}))
+		lines.append(Words.say(session.kernel.names, "ui.map.army.stay_houses", {"regiments": MissiveWriter.names_of(of_houses)}))
 	for code in staying:
 		if not code in of_houses:
-			lines.append(Words.text(data, state, refused_one(code, staying[code])))
+			lines.append(Words.text(session.kernel.names, refused_one(code, staying[code])))
 	return "\n".join(lines)
 
 
@@ -136,11 +134,10 @@ static func slowest(session: Session, codes: Array) -> String:
 ## The confirm's button that sends a spy to `town`, while nobody has written of it and none rides there.
 static func spy_row(session: Session, town: String) -> Dictionary:
 	var data := session.kernel.data
-	var state := session.kernel.state
-	return {"label": Words.say(data, state, "ui.map.army.send_spy"),
-		"hint": Words.say(data, state, "ui.map.spy.send", {"n": session.kernel.couriers.spy_days_to(data.burgs[town].at),
+	return {"label": Words.say(session.kernel.names, "ui.map.army.send_spy"),
+		"hint": Words.say(session.kernel.names, "ui.map.spy.send", {"n": session.kernel.couriers.spy_days_to(data.burgs[town].at),
 			"gold": spy_gold(data)}),
-		"why": Words.text(data, state, session.kernel.orders.refusal_of(spy_req(data, town)))}
+		"why": Words.text(session.kernel.names, session.kernel.orders.refusal_of(spy_req(data, town)))}
 
 
 static func spy_req(data: DataRepository, town: String) -> ActionRequest:
@@ -157,13 +154,12 @@ static func spy_gold(data: DataRepository) -> int:
 ## a siege wants first, where one can be sent. {} where no town of a realm we are at war with is meant ("").
 static func siege_row(session: Session, codes: Array, town: String, drafting: bool, carry := -1, supply := "") -> Dictionary:
 	var data := session.kernel.data
-	var state := session.kernel.state
 	if town == "" or codes.is_empty() or not session.kernel.sieges.can_besiege(town):
 		return {}
 	var why := session.kernel.sieges.refusal(codes, town)
 	var spy := spy_row(session, town) if Msg.key_of(why) == "order.refused.task_siege_unknown" else {}
-	var row := {"label": Words.say(data, state, "order.route.besiege.label", {"town": town}),
-		"hint": Words.say(data, state, "order.route.besiege.hint"), "why": Words.text(data, state, why), "spy": spy}
+	var row := {"label": Words.say(session.kernel.names, "order.route.besiege.label", {"town": town}),
+		"hint": Words.say(session.kernel.names, "order.route.besiege.hint"), "why": Words.text(session.kernel.names, why), "spy": spy}
 	if not drafting and row["why"] == "":
 		var fee := 0
 		for code: String in codes:
@@ -172,8 +168,8 @@ static func siege_row(session: Session, codes: Array, town: String, drafting: bo
 			fee += int(OrderCost.gold_of(data, req.action_code))
 			why = session.kernel.orders.refusal_of(req)
 			if row["why"] == "" and not Msg.is_ok(why):
-				row["why"] = Words.text(data, state, why)
-		row["hint"] = Words.say(data, state, "order.route.besiege.hint_now", {"fee": fee})
+				row["why"] = Words.text(session.kernel.names, why)
+		row["hint"] = Words.say(session.kernel.names, "order.route.besiege.hint_now", {"fee": fee})
 	return row
 
 
@@ -276,10 +272,8 @@ static func gold_of_sends(session: Session, sends: Array) -> int:
 ## `judged`: {request, why} of each unit.
 static func send_row(session: Session, label: Dictionary, hint: Dictionary, judged: Array, gold: int) -> Dictionary:
 	var able := __able(judged)
-	var data := session.kernel.data
-	var state := session.kernel.state
-	return {"label": Words.text(data, state, label if gold == 0 else Msg.make("order.foe.with_cost", {"order": label, "gold": gold})),
-		"tip": Words.text(data, state, hint if not able.is_empty() else judged[0]["why"]),
+	return {"label": Words.text(session.kernel.names, label if gold == 0 else Msg.make("order.foe.with_cost", {"order": label, "gold": gold})),
+		"tip": Words.text(session.kernel.names, hint if not able.is_empty() else judged[0]["why"]),
 		"off": able.is_empty(), "requests": able.map(func(j: Dictionary) -> ActionRequest: return j["request"])}
 
 

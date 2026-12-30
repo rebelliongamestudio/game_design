@@ -1,0 +1,70 @@
+extends GutTest
+## What every order with a class of its own keeps to (CrownOrder): one that fails has changed nothing, and a price that
+## ActionSystem takes before the order runs belongs to none that may fail.
+
+const SuiteData := preload("res://tests/suite_data.gd")
+
+var data: DataRepository
+var s: GameState
+
+
+func before_each() -> void:
+	data = SuiteData.repo()
+	s = SuiteData.campaign(data, 44)
+	s.metrics["treasury"] = 100000.0
+
+
+func test_an_order_that_may_fail_has_no_price_taken_before_it() -> void:
+	var may_fail: Array[String] = []
+	for code: String in data.actions:
+		var order := CrownOrders.of(data, s, ActionRequest.make(code))
+		if order != null and order.may_fail():
+			may_fail.append(code)
+			assert_eq(order.price(), 0.0, code)
+	assert_has(may_fail, "ARMY_RECRUIT")
+	assert_has(may_fail, Companies.DISMISS)
+
+
+## The levy's price is gone between the question and the deed.
+func test_a_levy_that_fails_leaves_the_state_as_it_was() -> void:
+	var order := CrownOrders.of(data, s, __levy())
+	assert_eq(order.refusal(0.0), Msg.ok())
+	s.metrics["treasury"] = 0.0
+	var before := s.fingerprints()
+	order.carry_out()
+	assert_false(Msg.is_ok(order.failed))
+	assert_eq(order.effects, [] as Array[Effect])
+	assert_eq(s.changed_since(before), [] as Array[String])
+	s.metrics["treasury"] = 1.0
+	assert_eq(s.changed_since(before), ["metrics"] as Array[String], "what a debug build stops at")
+
+
+## The same order again is answered by its receipt, and the same id on another order is refused.
+func test_a_repeated_levy_is_answered_by_its_receipt() -> void:
+	var system := ActionSystem.new(data)
+	var levy := __levy()
+	var first := system.execute(levy, s)
+	assert_true(first.ok, str(first.error))
+	var before := SaveLoad.state_hash(s)
+	assert_eq(system.validate(levy, s), Msg.ok())
+	assert_eq(system.execute(levy, s).to_dict(), first.to_dict())
+	var other := ActionRequest.make(levy.action_code, levy.params.merged({"total": 60}, true))
+	assert_eq(Msg.key_of(system.validate(other, s)), "order.refused.recruit_request_reused")
+	assert_eq(Msg.key_of(system.execute(other, s).error), "order.refused.recruit_request_reused")
+	assert_eq(SaveLoad.state_hash(s), before)
+
+
+## The first levy of fifty foot the crown can call up.
+func __levy() -> ActionRequest:
+	var realm := data.resolve_realm("player_realm")
+	var officers := RecruitmentSystem.available_commanders(data, s, "infantry")
+	for town: String in TownStores.realm_towns(data, s):
+		if data.burgs[town].kingdom_code != realm:
+			continue
+		var order := ActionRequest.make("ARMY_RECRUIT", {"request_id": "one", "mode": "new", "arm": "infantry", "total": 50,
+			"source_province": data.burgs[town].province_code, "source_population_field": "rural_population",
+			"assembly_town": town, "noble_permille": 50, "commander_id": officers[0]})
+		if Msg.is_ok(ActionSystem.new(data).validate(order, s)):
+			return order
+	fail_test("no town can raise fifty foot")
+	return null

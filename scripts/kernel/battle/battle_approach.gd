@@ -88,11 +88,11 @@ static func draws_up(state: GameState, code: String) -> bool:
 
 
 ## Whether two foes near enough to fight, neither in a battle yet, begin one. One too worn to stand in a
-## battle (BattleBreak.worn) seeks none: he is fought only by a foe who goes for him, and the two stand or
+## battle (MilitaryQuality.worn) seeks none: he is fought only by a foe who goes for him, and the two stand or
 ## pass by each other until then.
 static func begins(repo: DataRepository, state: GameState, own: String, foe: String) -> bool:
 	return __goes_for(repo, state, own, foe) or __goes_for(repo, state, foe, own) \
-		or not (BattleBreak.worn(repo, state, own) or BattleBreak.worn(repo, state, foe))
+		or not (MilitaryQuality.worn(repo, state, own) or MilitaryQuality.worn(repo, state, foe))
 
 
 ## Whether `code` goes for `other`: on the king's order to attack him, however worn; else on any march
@@ -100,7 +100,7 @@ static func begins(repo: DataRepository, state: GameState, own: String, foe: Str
 static func __goes_for(repo: DataRepository, state: GameState, code: String, other: String) -> bool:
 	if ArmyAttack.foe_of(state, code) == other:
 		return true
-	return not BattleBreak.worn(repo, state, code) \
+	return not MilitaryQuality.worn(repo, state, code) \
 		and (way_of(state, code) != Vector2.ZERO or Units.record(state, code).march.halted_by == other)
 
 
@@ -126,7 +126,7 @@ static func share_before_foes(repo: DataRepository, state: GameState, own: March
 	if foes.is_empty() or Battle.of(state, own.code) != null or not Units.can_fight(repo, state, own.code):
 		return 1.0
 	var comers := foes
-	if BattleBreak.worn(repo, state, own.code):   # it runs into those alone who go for it (begins)
+	if MilitaryQuality.worn(repo, state, own.code):   # it runs into those alone who go for it (begins)
 		comers = foes.filter(func(foe: MarchDay) -> bool:
 			return foe.moves() or ArmyAttack.foe_of(state, own.code) == foe.code)
 	var steps := int(repo.bal("battle_substeps"))

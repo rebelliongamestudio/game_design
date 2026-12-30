@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ArtTable" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/models/buildings/trebuchet.tscn" id="1"]
+[ext_resource type="Script" uid="uid://rxtlmpvmfekl" path="res://scripts/common/art/art_table.gd" id="2"]
+
+[resource]
+script = ExtResource("2")
+art = Dictionary[String, Resource]({
+"trebuchet": ExtResource("1")
+})

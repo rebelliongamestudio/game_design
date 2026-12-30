@@ -39,7 +39,7 @@ func _new_view() -> LedgerView3D:
 
 func _show(opened: Dictionary = {}) -> LedgerPicture:
 	var g := _galaxy(opened)
-	view.show_picture(LedgerScreen.worded(repo, s, g), false)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), g), false)
 	_settle()
 	return g
 
@@ -74,7 +74,7 @@ static var _settled := {}
 ## view.settle_now(), the passes run once for each start.
 func _settle() -> void:
 	var lay := view.layout()
-	var start := hash([repo.balance, lay.pos, lay.pinned, lay.passes_left, lay._total, lay._ids, lay._size, lay._anchor,
+	var start := hash([LookTables.numbers, lay.pos, lay.pinned, lay.passes_left, lay._total, lay._ids, lay._size, lay._anchor,
 		lay._home_of, lay._cluster_of, lay._edges, lay._edge_k, lay._edge_rest])
 	if _settled.has(start):
 		lay.pos = (_settled[start] as Dictionary).duplicate()
@@ -142,7 +142,7 @@ func test_choosing_a_cluster_dims_the_others() -> void:
 	view.focus_cluster("court")
 	assert_eq(view.cluster(), "court")
 	assert_eq(view.star_colour("character:you").a, 1.0)
-	assert_almost_eq(view.star_colour(_first("regiment:")).a, repo.bal("ledger_galaxy_other_fade"), 0.001)
+	assert_almost_eq(view.star_colour(_first("regiment:")).a, LookTables.number("ledger_galaxy_other_fade"), 0.001)
 	view.focus_cluster("all")
 	assert_eq(view.star_colour(_first("regiment:")).a, 1.0, "All dims nothing")
 
@@ -168,8 +168,8 @@ func test_selecting_a_star_lights_its_lineage_and_fades_the_rest() -> void:
 			assert_eq(int(links.get(String(seg["link"]), 0)), LedgerLineage.FULL, "every link of his own is lit")
 	assert_gt(lit, far, "his web stands out")
 	assert_gt(far, faint, "his ties' ties dimmer, but over the rest")
-	assert_almost_eq(far, pow(repo.bal("ledger_lineage_far_fade"), 2.2), 0.01, "at the far fade, as the eye reads it")
-	assert_lte(faint, pow(repo.bal("ledger_focus_fade"), 2.2) + 0.001, "the rest at the focus fade, as the eye reads it")
+	assert_almost_eq(far, pow(LookTables.number("ledger_lineage_far_fade"), 2.2), 0.01, "at the far fade, as the eye reads it")
+	assert_lte(faint, pow(LookTables.number("ledger_focus_fade"), 2.2) + 0.001, "the rest at the focus fade, as the eye reads it")
 
 
 ## The hybrid lineage: a regiment lights its supply chain
@@ -213,7 +213,7 @@ func test_the_lineage_reads_whole_in_any_tab() -> void:
 	var lin: Dictionary = view.lineage(reg)
 	var other := 0
 	for id: String in lin["stars"]:
-		var want := 1.0 if int(lin["stars"][id]) == LedgerLineage.FULL else repo.bal("ledger_lineage_far_fade")
+		var want := 1.0 if int(lin["stars"][id]) == LedgerLineage.FULL else LookTables.number("ledger_lineage_far_fade")
 		assert_almost_eq(view.star_colour(id).a, want, 0.001, "at its lineage level: " + id)
 		if view.cluster_of(id) != "war":
 			other += 1
@@ -232,13 +232,13 @@ func test_the_lineage_reads_whole_in_any_tab() -> void:
 			outside = id
 			break
 	assert_almost_eq(view.star_colour(outside).a,
-		minf(repo.bal("ledger_focus_fade"), repo.bal("ledger_galaxy_other_fade")), 0.001, "outside it the tab still dims")
+		minf(LookTables.number("ledger_focus_fade"), LookTables.number("ledger_galaxy_other_fade")), 0.001, "outside it the tab still dims")
 
 
 func test_a_vanished_selection_clears() -> void:
 	var g := _show()
 	view.select("character:you")
-	view.show_picture(LedgerScreen.worded(repo, s, _without(g, "character:you")), true)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), _without(g, "character:you")), true)
 	assert_eq(view.selected(), "")
 
 
@@ -271,8 +271,8 @@ func test_visible_disc_beats_a_foreground_halo_but_real_occlusion_still_wins() -
 	view.st.order.assign(["rear", "front"])
 	view.st.drawn = {"rear": Vector3(0, 0, -10), "front": Vector3(2, 0, -5)}
 	view.st.size = {"rear": 1.0, "front": 0.5}
-	repo.balance["ledger_star_max_px"] = 1000
-	repo.balance["ledger_star_pick_min_px"] = 3.0 / (view.window_scale() * view.m_per_px_at(view.drawn("front")))
+	LookTables.numbers["ledger_star_max_px"] = 1000
+	LookTables.numbers["ledger_star_pick_min_px"] = 3.0 / (view.window_scale() * view.m_per_px_at(view.drawn("front")))
 	var pointer := view.screen_pos_of("rear") as Vector2
 	var ray := view._ray(pointer)
 	assert_almost_eq(LedgerPick.ray_sphere(ray[0], ray[1], view.drawn("rear"), 1.0), 9.0, 0.00001)
@@ -378,7 +378,7 @@ func test_a_pin_survives_a_redraw() -> void:
 	var id := "character:you"
 	_drag(id, Vector2(60, 0))
 	var held := view.drawn(id)
-	view.show_picture(LedgerScreen.worded(repo, s, g), true)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), g), true)
 	view.settle_now()
 	assert_true(view._lay.pinned.has(id), "a redraw keeps the pin")
 	assert_eq(view.drawn(id), held, "and the star where the pointer left it")
@@ -398,7 +398,7 @@ func test_a_drag_survives_its_star_vanishing() -> void:
 	press.position = at
 	view._gui_input(press)
 	assert_eq(view._drag_id, id)
-	view.show_picture(LedgerScreen.worded(repo, s, _without(g, id)), true)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), _without(g, id)), true)
 	var pose := view.orbit().pose()
 	var mm := InputEventMouseMotion.new()
 	mm.position = at + Vector2(60, 25)
@@ -427,7 +427,7 @@ func _settle_by_frames() -> void:
 ## settle_now puts it: every star, the camera, every name and what the renderer
 ## was given. So the tests that only read the settled chart may settle it at once.
 func test_settling_by_frames_ends_where_settling_at_once_does() -> void:
-	var g := LedgerScreen.worded(repo, s, _galaxy({}))
+	var g := LedgerScreen.worded(NameAnswers.of(repo, s), _galaxy({}))
 	view.show_picture(g, false)
 	_settle_by_frames()
 	assert_true(view._lay.settled())
@@ -460,7 +460,7 @@ func test_the_opening_view_holds_every_star_once_settled() -> void:
 ## A camera gesture takes the framing away; the settling chart then leaves the
 ## camera alone.
 func test_a_camera_gesture_ends_the_framing() -> void:
-	view.show_picture(LedgerScreen.worded(repo, s, _galaxy({})), false)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), _galaxy({})), false)
 	var wheel := InputEventMouseButton.new()
 	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
 	wheel.pressed = true
@@ -534,9 +534,9 @@ func _in_words(type: String, count: int) -> LedgerLink:
 ## A link with no figure is as wide as the links it stands for.
 func test_a_merged_link_is_as_wide_as_its_count() -> void:
 	_show()
-	var lo := repo.bal("ledger_link_min_px")
-	var hi := repo.bal("ledger_link_max_px")
-	var ref := repo.bal("ledger_link_count_ref")
+	var lo := LookTables.number("ledger_link_min_px")
+	var hi := LookTables.number("ledger_link_max_px")
+	var ref := LookTables.number("ledger_link_count_ref")
 	var one := _in_words("no_such_link", 1)
 	var many := _in_words("no_such_link", int(ref))
 	assert_almost_eq(view.link_style.width_px(one), lerpf(lo, hi, log(2.0) / log(1.0 + ref)), 1e-5)
@@ -551,8 +551,8 @@ func test_a_merged_link_is_as_wide_as_its_count() -> void:
 func test_the_selected_star_and_hubs_are_named_larger() -> void:
 	_show()
 	view.select("character:you")
-	var strong := repo.bal("ledger_label_strong_px")
-	var label := repo.bal("ledger_label_px")
+	var strong := LookTables.number("ledger_label_strong_px")
+	var label := LookTables.number("ledger_label_px")
 	var big := 0
 	for e: Dictionary in view._hud._entries:
 		if bool(e.get("title", false)):
@@ -574,14 +574,14 @@ func test_the_selected_star_and_hubs_are_named_larger() -> void:
 ## cluster's own title always stands, once it has a star.
 func test_no_name_stands_in_the_top_chrome() -> void:
 	_show()
-	var chrome := repo.bal("ledger_frame_top_px")
+	var chrome := LookTables.number("ledger_frame_top_px")
 	for c: String in ["all", "economy", "war", "court", "intelligence"]:
 		view.focus_cluster(c)
 		for i in 120:
 			view._process(1.0 / 60.0)
 		var titled := {}
 		for e: Dictionary in view._hud._entries:
-			var px := float(e.get("px", repo.bal("ledger_label_px")))
+			var px := float(e.get("px", LookTables.number("ledger_label_px")))
 			var top := (e["at"] as Vector2).y - px * 0.45
 			if bool(e.get("gauges_up", false)):
 				top -= LedgerHud.gauge_row_h(LedgerHud.gauges_of(e), view._hud._gauge)
@@ -617,7 +617,7 @@ func test_the_hubs_are_always_named_at_the_opening_view() -> void:
 	for e: Dictionary in view._hud._entries:
 		by_name[String(e["text"])] = e
 	var hubs := view.names.hubs()
-	assert_eq(hubs.size(), int(repo.bal("ledger_label_hubs")))
+	assert_eq(hubs.size(), int(LookTables.number("ledger_label_hubs")))
 	var unnamed: Array = []
 	for id: String in hubs:
 		if not by_name.has(view.names.drawn_name(id)):
@@ -647,7 +647,7 @@ func test_a_dimmed_hub_never_stands_on_a_star() -> void:
 		if view._in_view(at):
 			var r := view.screen_radius(id)
 			discs.append(Rect2((at as Vector2) - Vector2(r, r), Vector2(r, r) * 2.0))
-	var px := repo.bal("ledger_label_strong_px")
+	var px := LookTables.number("ledger_label_strong_px")
 	for id: String in view.names.hubs():
 		if view.star_colour(id).a >= 1.0:
 			continue
@@ -672,7 +672,7 @@ func test_a_dimmed_star_fades_toward_the_sky() -> void:
 			dim = id
 			break
 	var c := view.star_colour(dim)
-	assert_almost_eq(c.a, repo.bal("ledger_focus_fade"), 0.001, "its opacity is the fade")
+	assert_almost_eq(c.a, LookTables.number("ledger_focus_fade"), 0.001, "its opacity is the fade")
 	assert_eq(Color(c, 1.0), Color(view.st.cluster_col[view.cluster_of(dim)], 1.0), "its colour is kept")
 	assert_true(view._faint.has(dim), "a dimmed star is drawn by the blended MultiMesh")
 	assert_false(view._whole.has(dim))
@@ -698,13 +698,13 @@ func test_at_rest_the_players_cluster_is_read_one_web_at_a_time() -> void:
 		var b := l.to
 		if view.cluster_of(a) == c and view.cluster_of(b) == c:
 			var touches := a == LedgerView3D.EGO_AT_REST or b == LedgerView3D.EGO_AT_REST
-			assert_almost_eq(view.link_style.link_fade(l), 1.0 if touches else repo.bal("ledger_tie_rest_fade"), 0.001, l.id)
+			assert_almost_eq(view.link_style.link_fade(l), 1.0 if touches else LookTables.number("ledger_tie_rest_fade"), 0.001, l.id)
 			if touches:
 				mine += 1
 			else:
 				others += 1
 		elif view.cluster_of(a) != view.cluster_of(b):
-			assert_almost_eq(view.link_style.link_fade(l), repo.bal("ledger_cross_rest_fade"), 0.001, l.id)
+			assert_almost_eq(view.link_style.link_fade(l), LookTables.number("ledger_cross_rest_fade"), 0.001, l.id)
 	assert_gt(mine, 0)
 	assert_gt(others, 0, "the court's structure links (member, sits) are among the context")
 	var seg: Dictionary = view.segments()[0]
@@ -731,10 +731,10 @@ func test_at_rest_the_players_cluster_is_read_one_web_at_a_time() -> void:
 			other_tie = {"seg": sg, "l": lk}
 	assert_false(my_tie.is_empty() or other_tie.is_empty())
 	var ws := view.window_scale()
-	assert_almost_eq(float(my_tie["seg"]["width_px"]), view.link_style.width_px(my_tie["l"]) * repo.bal("ledger_focus_width") * ws, 0.001)
+	assert_almost_eq(float(my_tie["seg"]["width_px"]), view.link_style.width_px(my_tie["l"]) * LookTables.number("ledger_focus_width") * ws, 0.001)
 	assert_almost_eq(float(other_tie["seg"]["width_px"]), view.link_style.width_px(other_tie["l"]) * ws, 0.001)
 	assert_almost_eq((my_tie["seg"]["ca"] as Color).a, view.link_style.ink(my_tie["l"]), 0.001, "whole")
-	assert_almost_eq((other_tie["seg"]["ca"] as Color).a, view.link_style.ink(other_tie["l"]) * pow(repo.bal("ledger_tie_rest_fade"), 2.2),
+	assert_almost_eq((other_tie["seg"]["ca"] as Color).a, view.link_style.ink(other_tie["l"]) * pow(LookTables.number("ledger_tie_rest_fade"), 2.2),
 		0.001, "the rest stand back")
 
 
@@ -743,14 +743,14 @@ func test_at_rest_the_players_cluster_is_read_one_web_at_a_time() -> void:
 ## its layout radius.
 func test_the_light_brightens_its_own_hue_and_stars_are_drawn_small() -> void:
 	_show()
-	assert_almost_eq(float(view.link_material().get_shader_parameter("light_gain")), repo.bal("ledger_light_gain"), 0.0001)
+	assert_almost_eq(float(view.link_material().get_shader_parameter("light_gain")), LookTables.number("ledger_light_gain"), 0.0001)
 	var id := "character:you"
 	var degree := 0
 	for l in view.st.picture.links:
 		if l.from == id or l.to == id:
 			degree += 1
 	assert_almost_eq(float(view.st.size[id]), LedgerGalaxyLayout.size_of(repo, view.st.stars[id], degree)
-		* repo.bal("ledger_star_draw_scale"), 0.0001)
+		* LookTables.number("ledger_star_draw_scale"), 0.0001)
 
 
 ## In a chosen cluster only its own stars are hubs,
@@ -774,13 +774,13 @@ func test_a_chosen_clusters_hubs_are_its_own_and_dim_names_dim() -> void:
 ## in the same restyle — as select() after it would.
 func test_a_snapshot_can_be_drawn_with_its_selection() -> void:
 	var g := _galaxy({})
-	view.show_picture(LedgerScreen.worded(repo, s, g), false, "character:you")
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), g), false, "character:you")
 	assert_eq(view.selected(), "character:you")
 	var with_arg := view.segments().map(func(seg: Dictionary) -> Color: return seg["ca"])
-	view.show_picture(LedgerScreen.worded(repo, s, g), false)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), g), false)
 	view.select("character:you")
 	assert_eq(view.segments().map(func(seg: Dictionary) -> Color: return seg["ca"]), with_arg)
-	view.show_picture(LedgerScreen.worded(repo, s, g), false, "no:such")
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), g), false, "no:such")
 	assert_eq(view.selected(), "", "a star not drawn is not selected")
 
 
@@ -858,7 +858,7 @@ func test_ordinary_names_avoid_stars_and_the_selected_name_stays_nearby() -> voi
 		if bool(e.get("first", false)):
 			assert_eq(String(e["id"]), "character:you")
 			assert_true(Rect2(Vector2.ZERO, view.size).encloses(box), "selection remains within the view")
-			assert_gte(box.position.y, repo.bal("ledger_frame_top_px"), "selection stays below chrome")
+			assert_gte(box.position.y, LookTables.number("ledger_frame_top_px"), "selection stays below chrome")
 			var centre: Vector2 = e["ring_at"]
 			var dx := maxf(0.0, absf(centre.x - box.get_center().x) - box.size.x * 0.5)
 			var dy := maxf(0.0, absf(centre.y - box.get_center().y) - box.size.y * 0.5)
@@ -887,7 +887,7 @@ func test_stars_are_capped_and_dealt_right() -> void:
 	view._process(1.0 / 60.0)
 	for id: String in view.stars():
 		if view._in_view(view.screen_pos_of(id)):
-			assert_lte(view.screen_radius(id), repo.bal("ledger_star_max_px") + 0.01, id)
+			assert_lte(view.screen_radius(id), LookTables.number("ledger_star_max_px") + 0.01, id)
 	view.select("character:you")
 	var mm: MultiMesh = view._faint_stars.multimesh
 	assert_eq(mm.instance_count, view._faint.size())
@@ -1008,7 +1008,7 @@ func test_the_selected_label_sits_at_its_ring_and_nothing_touches_it() -> void:
 		else:
 			boxes[String(e["text"])] = b
 	assert_true(mine.has_area(), "the selected regiment is named")
-	var px_sel := repo.bal("ledger_label_strong_px")
+	var px_sel := LookTables.number("ledger_label_strong_px")
 	var dx := maxf(maxf(mine.position.x - centre.x, centre.x - mine.end.x), 0.0)
 	var dy := maxf(maxf(mine.position.y - centre.y, centre.y - mine.end.y), 0.0)
 	var gap := Vector2(dx, dy).length() - ring
@@ -1026,7 +1026,7 @@ func test_an_unchanged_redraw_keeps_every_place_and_the_camera() -> void:
 	for id: String in view.stars():
 		places[id] = view.drawn(id)
 	var pose := view.camera().transform
-	view.show_picture(LedgerScreen.worded(repo, s, _galaxy({})), true)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), _galaxy({})), true)
 	assert_eq(view.layout().passes_left, 0, "nothing to settle")
 	for id: String in places:
 		assert_eq(view.drawn(id), places[id], id)
@@ -1040,9 +1040,9 @@ func test_a_changed_redraw_keeps_the_survivors_and_the_camera() -> void:
 		places[id] = view.drawn(id)
 	var pose := view.camera().transform
 	var home := MapManors.home_province(repo, s)
-	view.show_picture(LedgerScreen.worded(repo, s, _galaxy({home: true})), true)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), _galaxy({home: true})), true)
 	assert_gt(view.stars().size(), places.size(), "the province's manors stand")
-	assert_eq(view.layout().passes_left, int(repo.bal("ledger_galaxy_resettle_passes")), "a short settle")
+	assert_eq(view.layout().passes_left, int(LookTables.number("ledger_galaxy_resettle_passes")), "a short settle")
 	for id: String in places:
 		if view.stars().has(id):
 			assert_eq(view.drawn(id), places[id], "a survivor keeps its place: " + id)
@@ -1075,7 +1075,7 @@ func test_leaving_the_view_clears_the_hover() -> void:
 
 
 func test_a_short_name_that_leaves_nothing_keeps_the_label() -> void:
-	Ledger.type_row(repo, "regiment").short_name = "* Regiment -> "
+	LedgerType.find(repo, "regiment").short_name = "* Regiment -> "
 	_show()
 	var reg := _first("regiment:")
 	assert_eq(view.names.drawn_name(reg), String(view.st.stars[reg].label))
@@ -1093,4 +1093,4 @@ func test_the_hubs_are_the_largest_in_view() -> void:
 		var want := view.st.order.filter(func(id: String) -> bool: return seen.has(id) and view.names.may_be_hub(id))
 		want.sort_custom(func(a: String, b: String) -> bool:
 			return float(view.st.size[a]) > float(view.st.size[b]) if float(view.st.size[a]) != float(view.st.size[b]) else a < b)
-		assert_eq(view.names.hubs(seen), want.slice(0, int(repo.bal("ledger_label_hubs"))) as Array[String], c)
+		assert_eq(view.names.hubs(seen), want.slice(0, int(LookTables.number("ledger_label_hubs"))) as Array[String], c)

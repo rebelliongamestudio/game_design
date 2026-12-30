@@ -2,22 +2,14 @@ extends SessionTest
 
 const BattleStage := preload("res://tools/screens/battle_stage.gd")
 
-var _kept: Dictionary = {}
-
 
 func before_each() -> void:
 	session.run(&"start_campaign", [42])
-	_kept = {}
-	for key in ["missive_seal_s", "missive_fly_s"]:
-		_kept[key] = session.kernel.data.balance[key]
-	session.kernel.data.balance["missive_seal_s"] = 0.05
-	session.kernel.data.balance["missive_fly_s"] = 0.05
+	LookTables.numbers["missive_seal_s"] = 0.05
+	LookTables.numbers["missive_fly_s"] = 0.05
 
 
-## The flight timings are put back for every later file.
 func after_each() -> void:
-	for key: String in _kept:
-		session.kernel.data.balance[key] = _kept[key]
 	session.clock.set_speed(0)
 
 
@@ -56,6 +48,23 @@ func test_an_envelope_lands_on_the_tab() -> void:
 	assert_true(landed[0], "the envelope lands on the tab")
 
 
+## A letter an order brings is new as well: its envelope flies as the order is given, and no day has passed.
+func test_a_letter_an_order_brings_flies_to_the_tab() -> void:
+	var r: GameRoot = await _root()
+	var today := session.kernel.time.today()
+	var unseen := session.kernel.letters.unseen()
+	var flying := [0]
+	r.child_entered_tree.connect(func(c: Node) -> void: flying[0] += int(c is EnvelopeFlight))
+	var asked := ActionRequest.make("LEDGER_AUDIT", {"flow": "workshop"})
+	assert_true(session.run(&"try_execute", [asked]).ok)
+	assert_eq(flying[0], 0, "not before the order's reply is heard")
+	await wait_process_frames(1)
+	assert_eq(flying[0], 1)
+	await wait_until(func() -> bool: return _flown(r), 2.0)
+	assert_eq(session.kernel.time.today(), today)
+	assert_eq(r.bottom_bar().badge("MISSIVE"), unseen + 1, "and counted as it lands")
+
+
 func test_a_spy_report_stops_the_clock_and_opens_the_dialog() -> void:
 	var r: GameRoot = await _root()
 	session.clock.set_speed(1)
@@ -87,11 +96,11 @@ func test_a_town_taken_or_lost_and_a_wars_end_open_the_dialog() -> void:
 	var letters: Array[int] = session.fixture(func(st: GameState) -> Variant:
 		var data := session.kernel.data
 		var ids: Array[int] = []
-		SiegeLetters.route(data, st, [{"kind": "siege_ours_taken", "town": town, "day": st.absolute_day(), "days": 12, "sack": 0}])
+		SiegeLetters.route(data, st, WarNews.of_saved([{"kind": "siege_ours_taken", "town": town, "day": st.absolute_day(), "days": 12, "sack": 0}]))
 		CourierArrivals.deliver(data, st, st.couriers.pop_back())
 		ids.append(st.missives[-1].id)
-		ids.append(MissiveLog.add(data, st, MissiveWriter.battle_report(data, st, [], [{"kind": "siege_fallen", "host": "main", "town": town,
-			"day": st.absolute_day(), "days": 9, "garrison_out": 1}])))
+		ids.append(MissiveLog.add(data, st, MissiveWriter.battle_report(data, st, [], SiegeNews.of_rows([{"kind": "siege_fallen", "host": "main", "town": town,
+			"day": st.absolute_day(), "days": 9, "garrison_out": 1}]))))
 		st.revolt = Revolt.of("half_brother", data.resolve_realm("rebel_realm"), st.absolute_day(), [], town)
 		st.revolt.verdict = Revolt.WON
 		st.revolt.reason = Msg.make("revolt.reason.seat_held")
@@ -186,6 +195,7 @@ func test_a_load_mid_report_discards_a_stale_id_without_crashing() -> void:
 	assert_true(r.report_popup().visible)
 	assert_eq(r.reports.pending, [b])
 	session.menu_requested.emit()
+	_menu_btn(r, "LoadGame").pressed.emit()   # the letters are unsaved: this asks
 	_menu_btn(r, "LoadGame").pressed.emit()
 	await wait_process_frames(2)
 	assert_null(MissiveLog.find(session.kernel.state, b), "the loaded realm never had this letter")
@@ -234,7 +244,7 @@ func test_no_days_bank_behind_a_waiting_report() -> void:
 	r.report_popup().seal_button().pressed.emit()   # a flies; b waits
 	assert_false(r.report_popup().visible)
 	session.clock.set_speed(1)                          # play, mid-flight
-	r._process(session.kernel.data.bal("time_day_seconds") * 20.0)   # a long frame
+	r._process(LookTables.number("time_day_seconds") * 20.0)   # a long frame
 	assert_eq(session.kernel.state.absolute_day(), day0, "no day runs past a waiting report")
 	assert_eq(r.play_clock().banked(), 0.0, "and no time banks behind it")
 	await wait_until(func() -> bool: return r.report_popup().visible, 2.0)
@@ -255,8 +265,8 @@ func test_the_news_bar_says_the_stewards_report_is_in() -> void:
 	r.reports.on_new_missives([id])
 	var title: Dictionary = MissiveLog.find(session.kernel.state, id).title
 	var said: Dictionary = get_signal_parameters(session, "news_published")[0]
-	assert_eq(Words.text(session.kernel.data, session.kernel.state, said),
-		"The steward's report for %s is in." % Words.text(session.kernel.data, session.kernel.state, title).get_slice(" — ", 1))
+	assert_eq(Words.text(session.kernel.names, said),
+		"The steward's report for %s is in." % Words.text(session.kernel.names, title).get_slice(" — ", 1))
 
 
 func test_the_news_bar_says_that_the_enemy_is_in_the_realm() -> void:

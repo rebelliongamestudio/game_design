@@ -97,8 +97,7 @@ func test_no_fit_survivor_means_no_invented_living_commander() -> void:
 
 func test_pending_transaction_and_legacy_ids_are_untouched() -> void:
 	_legacy()
-	state.day_resolution = DayResolution.of_saved({"day": 9, "phase": "battles", "cursor": 2,
-		"participants": ["old_unit"], "decision": {"acknowledged": false}})
+	state.day_resolution = DayResolution.begin(9, false)
 	var journal := state.day_resolution.to_dict()
 	var day := state.day
 	var tick := state.tick
@@ -401,7 +400,7 @@ func test_main_split_preserves_first_id_inventory_and_typed_references() -> void
 func test_main_transaction_preserves_cursor_then_reorganizes_once() -> void:
 	var f := _compat_fixture(301, 2)
 	var s: GameState = f.state
-	s.day_resolution = DayResolution.of_saved({"phase": "battles", "cursor": 1, "participants": ["saved"]})
+	s.day_resolution = DayResolution.begin(9, false)
 	var transaction := s.day_resolution.to_dict()
 	assert_true(_compat_ensure(f.repo, s).is_ok())
 	assert_eq(s.army_roster.keys(), ["saved"])
@@ -468,7 +467,7 @@ func test_main_legacy_train_estimates_saved_garrison_once_and_records_it() -> vo
 		s.regiments["old_train"] = Regiment.from_dict({"dead": 2, "wounded": 3, "deserted": 1, "captured_current": 1, "supplies": 17})
 		s.metrics.treasury = 87
 		var world := s.world.duplicate(true)
-		if pending: s.day_resolution = DayResolution.of_saved({"phase": "battles", "cursor": 1})
+		if pending: s.day_resolution = DayResolution.begin(9, false)
 		var under_way := s.day_resolution.to_dict() if pending else {}
 		var result := _compat_ensure(f.repo, s)
 		assert_true(result.is_ok(), str(result.error))
@@ -600,7 +599,11 @@ func test_main_pending_supply_metadata_and_desertion_remainder_are_conserved() -
 	var f := _compat_fixture(601, 2)
 	var state: GameState = f.state
 	var line := SupplyLine.new()
-	line.pending = SupplyLine.Point.new("depot", 750, 7)
+	var point := SupplyLine.Point.new()
+	point.town = "depot"
+	point.rate = 750
+	point.order_id = 7
+	line.pending = point
 	state.supply_lines.clear()
 	state.supply_lines["saved"] = line
 	Regiment.edit_of(state, "saved").desertion.desert_rem = 13
@@ -719,9 +722,9 @@ func test_main_v7_active_battle_import_resumes_engagement_without_replaying_roun
 	for field: String in ["military_rosters", "military_cohorts", "military_events"]:
 		saved[field] = GameState.encode_values(saved[field])
 	var tx := DayResolution.begin(10, false, 10)
-	tx.protocol_version = 3
-	tx.substep_protocol_version = 3
-	tx.substep_order.assign(DayResolution.SUBSTEP_ORDERS[3])
+	tx.protocol_version = 4
+	tx.substep_protocol_version = 4
+	tx.substep_order.assign(DayResolution.SUBSTEP_ORDERS[4])
 	tx.phase = "FIXED_TACTICAL_SUBSTEPS"
 	tx.phase_cursor = DayResolution.PHASES.find(tx.phase)
 	tx.substep_index = 6

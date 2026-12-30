@@ -49,22 +49,17 @@ static func of(repo: DataRepository, state: GameState) -> Plan:
 		return plan
 	var most := 0
 	var could_come := 0
-	for family: String in HouseContract.houses(repo, state):
-		if not Msg.is_ok(HouseSummons.refusal(repo, state, family)):
-			continue
-		var men := __men(repo, state, HouseSummons.answer(repo, state, family, []).sent)
+	var may_come := HouseContract.houses(repo, state).filter(func(family: String) -> bool:
+		return Msg.is_ok(HouseSummons.refusal(repo, state, family)))
+	var replies := HouseSummons.answers(repo, state, may_come)
+	for family: String in replies:
+		var men := __men(repo, state, replies[family].sent)
 		could_come += men
 		if men > most:
 			most = men
 			plan.house = family
 	plan.step = CALL
 	return plan if most > 0 and plan.men + could_come >= plan.wanted else null
-
-
-## Whether the Marshal would take `step` today.
-static func is_next(repo: DataRepository, state: GameState, step: String) -> bool:
-	var plan := of(repo, state)
-	return plan != null and plan.step == step
 
 
 ## The town of the crown's in a foreign host's hands that the fewest men were last seen about, the first in code order

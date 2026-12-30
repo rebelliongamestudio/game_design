@@ -51,7 +51,7 @@ func test_a_units_army_its_drill_and_the_camp_it_could_burn() -> void:
 	assert_eq(k.units.members_of("nobody's"), [] as Array[String])
 	for group in k.state.army_groups:
 		assert_eq(Array(k.units.members_of(group.id)), Array(group.members), group.id)
-	assert_eq(k.units.drill_price(land[0]), CampOrders.drill_price(k.data, k.state, land[0]))
+	assert_eq(k.units.drill_price(land[0]), CampDrillOrder.price_of(k.data, k.state, land[0]))
 	var host: String = k.state.foes[k.state.foes.keys()[0]].host
 	var off := k.state.regiments[land[0]].at() - HostMind.home_m(k.data, k.state, host)
 	assert_eq(k.units.km_to_camp(land[0], host), roundi(Vector2(off).length() / 1000.0))
@@ -60,3 +60,20 @@ func test_a_units_army_its_drill_and_the_camp_it_could_burn() -> void:
 
 func __said(card: FactCard) -> Array:
 	return [card.title, card.facts.map(func(fact: FactCard.Fact) -> Array: return [fact.code, fact.text])]
+
+
+func test_the_levies_that_were_paid_for() -> void:
+	assert_eq(k.muster.projects(), [] as Array[RecruitmentProject])
+	var filled: String = k.state.army_roster.keys()[0]
+	k.post(&"fixture", [func(s: GameState) -> void:
+		for code: String in [filled, "recruited:x"]:
+			var project := RecruitmentProject.new()
+			project.quote = RecruitmentProject.Quote.new()
+			project.quote.unit_code = code
+			s.recruitment_projects.append(project)])
+	k.step()
+	var projects := k.muster.projects()
+	assert_eq(projects.map(func(p: RecruitmentProject) -> String: return p.quote.unit_code), [filled, "recruited:x"], "the oldest first")
+	assert_not_same(projects[0], k.state.recruitment_projects[0], "copies")
+	assert_eq(k.muster.unit_filled_by(projects[0]), k.state.army_roster[filled].label)
+	assert_eq(k.muster.unit_filled_by(projects[1]), "", "still to be raised")

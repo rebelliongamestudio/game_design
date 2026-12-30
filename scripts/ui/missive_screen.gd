@@ -106,11 +106,11 @@ static func _shadow(sz: int, offset: Vector2) -> StyleBoxFlat:
 ## height it stops at ui_missive_desk_painting_share of the desk's, shown whole in the middle, so
 ## that the letter under it keeps its room.
 func _fit_desk_painting() -> void:
-	var aspect := session.kernel.data.bal("ui_missive_desk_painting_aspect")
+	var aspect := LookTables.number("ui_missive_desk_painting_aspect")
 	if aspect <= 0.0:
 		return
 	var h: float = %DeskPainting.size.x / aspect
-	var most: float = %Letter.size.y * session.kernel.data.bal("ui_missive_desk_painting_share")
+	var most: float = %Letter.size.y * LookTables.number("ui_missive_desk_painting_share")
 	%DeskPainting.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if h > most else TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	h = minf(h, most)
 	if not is_equal_approx(%DeskPainting.custom_minimum_size.y, h):
@@ -125,7 +125,7 @@ func __fit_orders() -> void:
 	var free: float = %Letter.size.y + %OrdersScroll.custom_minimum_size.y - %Letter.get_combined_minimum_size().y \
 		- %LetterFacts.get_combined_minimum_size().y
 	var h := minf(%LetterOrders.get_combined_minimum_size().y,
-		maxf(free, %Letter.size.y * session.kernel.data.bal("ui_missive_orders_share")))
+		maxf(free, %Letter.size.y * LookTables.number("ui_missive_orders_share")))
 	if not is_equal_approx(%OrdersScroll.custom_minimum_size.y, h):
 		%OrdersScroll.custom_minimum_size.y = h
 
@@ -237,7 +237,7 @@ func _note(m: Missive) -> Button:
 	var b := Button.new()
 	b.name = "Note%d" % m.id
 	# the date is one unbreakable unit: a narrow column breaks it "Year / 1"
-	b.text = "%s\n%s" % [Words.text(session.kernel.data, session.kernel.state, m.title), Words.text(session.kernel.data, session.kernel.state, Calendar.date_of_day(m.day)).replace(" ", "\u00a0")]
+	b.text = "%s\n%s" % [Words.text(session.kernel.names, m.title), Words.text(session.kernel.names, Calendar.date_of_day(m.day)).replace(" ", "\u00a0")]
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.custom_minimum_size.x = NOTE_WIDTH
@@ -292,7 +292,7 @@ func _fill_desk() -> void:
 	%OpenSiege.visible = m != null and m.kind == SiegeLetters.KIND \
 		and session.kernel.sieges.is_ours(m.subject.code)
 	if m == null:
-		%LetterTitle.text = Words.say(session.kernel.data, session.kernel.state, "ui.missive.choose")
+		%LetterTitle.text = Words.say(session.kernel.names, "ui.missive.choose")
 		%LetterMeta.text = ""
 		%DeskPainting.visible = false
 		__page = null
@@ -308,9 +308,9 @@ func _fill_desk() -> void:
 			opens = "ui.missive.open_faction"
 	if m.kind in MissiveLog.LEARNING_KINDS:
 		opens = "ui.missive.open_learning"
-	%ShowOnMap.text = Words.say(session.kernel.data, session.kernel.state, opens)
-	%LetterTitle.text = Words.text(session.kernel.data, session.kernel.state, m.title)
-	%LetterMeta.text = "%s · %s" % [Words.text(session.kernel.data, session.kernel.state, Calendar.date_of_day(m.day)), Words.say(session.kernel.data, session.kernel.state, "ui.missive.column." + m.column)]
+	%ShowOnMap.text = Words.say(session.kernel.names, opens)
+	%LetterTitle.text = Words.text(session.kernel.names, m.title)
+	%LetterMeta.text = "%s · %s" % [Words.text(session.kernel.names, Calendar.date_of_day(m.day)), Words.say(session.kernel.names, "ui.missive.column." + m.column)]
 	var tex: Texture2D = GameArt.table(GameArt.COURIER_PAINTINGS).of("delivered") as Texture2D \
 		if m.kind == "receipt" else null
 	%DeskPainting.texture = tex
@@ -358,7 +358,7 @@ func __lay_page(page: MissiveBoard.Page) -> void:
 	for f in page.facts:
 		var l := Label.new()
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.text = Words.fact_line(session.kernel.data, session.kernel.state, f)
+		l.text = Words.fact_line(session.kernel.names, f)
 		l.theme_type_variation = &"MissiveFact"
 		%LetterFacts.add_child(l)
 	_fill_orders(page.orders)
@@ -380,18 +380,16 @@ func __clear_page() -> void:
 ## orders are drawn (MapDetailPanel._fill_orders): grey with the refusal as its
 ## tooltip when the kernel would refuse it now.
 func _fill_orders(offers: Array[OrderOffer]) -> void:
-	var data := session.kernel.data
-	var state := session.kernel.state
 	for i in offers.size():
 		var offer := offers[i]
 		var b := Button.new()
 		b.name = "LetterOrder_%d" % i
-		b.text = UiPalette.command_label(Words.text(data, state, offer.label))
+		b.text = UiPalette.command_label(Words.text(session.kernel.names, offer.label))
 		b.focus_mode = Control.FOCUS_NONE
 		b.theme_type_variation = &"Command"
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.disabled = not offer.allowed()
-		b.tooltip_text = Words.text(data, state, offer.hint if offer.allowed() and not offer.hint.is_empty() else offer.error)
+		b.tooltip_text = Words.text(session.kernel.names, offer.hint if offer.allowed() and not offer.hint.is_empty() else offer.error)
 		b.pressed.connect(func() -> void: _give_order(offer.request))
 		%LetterOrders.add_child(b)
 	%OrdersScroll.scroll_vertical = 0
@@ -407,7 +405,7 @@ func _give_order(request: ActionRequest) -> void:
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [request])
 	refresh()
 	var told := outcome.reasons_under("army") if outcome.ok else [outcome.error]
-	%LetterHint.text = "\n".join(told.map(func(line: Variant) -> String: return Words.text(session.kernel.data, session.kernel.state, line)))
+	%LetterHint.text = "\n".join(told.map(func(line: Variant) -> String: return Words.text(session.kernel.names, line)))
 	%LetterHint.visible = %LetterHint.text != ""
 
 

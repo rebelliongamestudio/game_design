@@ -81,7 +81,7 @@ func _ready() -> void:
 			refresh())
 
 func _scope_text() -> void:
-	_scope.text = UiPalette.command_label(Words.say(session.kernel.data, session.kernel.state, "ui.manors.all_realms") if _all else Words.say(session.kernel.data, session.kernel.state, "ui.manors.the_realm"))
+	_scope.text = UiPalette.command_label(Words.say(session.kernel.names, "ui.manors.all_realms") if _all else Words.say(session.kernel.names, "ui.manors.the_realm"))
 
 ## The realm's manors or the map's.
 func set_scope(all_realms: bool) -> void:
@@ -127,16 +127,17 @@ func reword() -> void:
 	refresh()
 
 ## Rebuild the rows from the live state — only when something the table
-## shows can have moved (a rebuild costs 9-20 ms on its frame): the economy's own signature (the
+## shows can have moved (a rebuild of the realm's rows takes about 0.17 s in a development
+## build): the economy's own signature (the
 ## month, holdings, buildings, focus, idle works, ledger figures, borders,
-## tax rates), the letters that lift the fog, DEV MODE, and the table's
+## tax rates), the letters that tell a manor's people or tax, DEV MODE, and the table's
 ## scope, filter and sort. Right after a month's settlement every line is
 ## cold; that read waits for the next frame, off the tick's own.
 func refresh() -> void:
 	if session.kernel.state == null or session.kernel.data == null:
 		return
-	var sig := [session.kernel.state.get_instance_id(), session.kernel.realm.month_key(),
-		session.kernel.state.next_missive_id, DevMode.on, _all, _house_filter, _sort_column, _sort_descending]
+	var sig := [session.kernel.time.reign(), session.kernel.realm.month_key(),
+		session.kernel.land.manors_told_key(), DevMode.on, _all, _house_filter, _sort_column, _sort_descending]
 	if sig == _sig:
 		return
 	if not _read_now and is_inside_tree() and Engine.get_process_frames() == _settled_frame \
@@ -170,29 +171,28 @@ func _refresh_later() -> void:
 
 func _rebuild() -> void:
 	var repo := session.kernel.data
-	var state := session.kernel.state
 	var crown := session.kernel.land.crown()
 	var list := session.kernel.land.manors(_all, _house_filter)
 	var table_rows: Array = []
 	for row in list.rows:
 		var crowns := row.house == crown
-		table_rows.append({"cell": row.cell, "label": MapManors.label_of(repo, row.cell),
-			"house": Words.say(session.kernel.data, session.kernel.state, "ui.manors.the_crown") if crowns else row.house, "family": row.house, "crowns": crowns,
+		table_rows.append({"cell": row.cell, "label": ManorPlace.label_of(repo, row.cell),
+			"house": Words.say(session.kernel.names, "ui.manors.the_crown") if crowns else row.house, "family": row.house, "crowns": crowns,
 			"province": repo.province_label(row.province),
-			"people_text": str(row.people) if row.full else Words.text(repo, state, row.people),
-			"rent": row.tax if row.full else "—" if row.tax is String and row.tax == "" else Words.text(repo, state, row.tax),
+			"people_text": str(row.people) if row.full else Words.text(session.kernel.names, row.people),
+			"rent": row.tax if row.full else "—" if row.tax is String and row.tax == "" else Words.text(session.kernel.names, row.tax),
 			"value": row.value if row.full else "—", "full": row.full,
-			"buildings": row.buildings, "focus": Words.focus_name(repo, row.focus)})
+			"buildings": row.buildings, "focus": Words.focus_name(session.kernel.names, row.focus)})
 	table_rows.sort_custom(_compare)
-	var cap := int(repo.bal("manor_master_max_rows"))
+	var cap := int(LookTables.number("manor_master_max_rows"))
 	_left_out = maxi(table_rows.size() - cap, 0)
 	_rows = table_rows.slice(0, cap)
 	_fill_houses(list.houses, crown)
 	_fill_tree()
-	var scope := Words.say(session.kernel.data, session.kernel.state, "ui.manors.scope_realm") if not _all else Words.say(session.kernel.data, session.kernel.state, "ui.manors.scope_map")
+	var scope := Words.say(session.kernel.names, "ui.manors.scope_realm") if not _all else Words.say(session.kernel.names, "ui.manors.scope_map")
 	# Two figures side by side read as one ("holds 12, 364 gold"):
 	# each says what it counts.
-	_summary.text = Words.say(session.kernel.data, session.kernel.state, "ui.manors.summary", {"count": list.count, "scope": scope, "crown": list.houses.get(crown, 0), "gold": UiPalette.format_int(list.crown_tax)}) + (Words.say(session.kernel.data, session.kernel.state, "ui.manors.left_out", {"count": _left_out}) if _left_out > 0 else "")
+	_summary.text = Words.say(session.kernel.names, "ui.manors.summary", {"count": list.count, "scope": scope, "crown": list.houses.get(crown, 0), "gold": UiPalette.format_int(list.crown_tax)}) + (Words.say(session.kernel.names, "ui.manors.left_out", {"count": _left_out}) if _left_out > 0 else "")
 
 func _compare(a: Dictionary, b: Dictionary) -> bool:
 	# A fogged row (Intel: not full) carries no true value to sort by, so it
@@ -221,7 +221,7 @@ static func _value_num(r: Dictionary) -> float:
 
 func _fill_houses(houses: Dictionary, crown: String) -> void:
 	_house.clear()
-	_house.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.manors.every_house"))
+	_house.add_item(Words.say(session.kernel.names, "ui.manors.every_house"))
 	_house.set_item_metadata(0, "")
 	var names: Array = houses.keys()
 	names.sort_custom(func(a: String, b: String) -> bool:
@@ -229,7 +229,7 @@ func _fill_houses(houses: Dictionary, crown: String) -> void:
 	var selected := 0
 	for i in names.size():
 		var family: String = names[i]
-		_house.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.manors.house_item", {"house": Words.say(session.kernel.data, session.kernel.state, "ui.manors.the_crown") if family == crown else Words.say(session.kernel.data, session.kernel.state, "ui.manors.house", {"family": family}), "count": int(houses[family])}))
+		_house.add_item(Words.say(session.kernel.names, "ui.manors.house_item", {"house": Words.say(session.kernel.names, "ui.manors.the_crown") if family == crown else Words.say(session.kernel.names, "ui.manors.house", {"family": family}), "count": int(houses[family])}))
 		_house.set_item_metadata(i + 1, family)
 		if family == _house_filter:
 			selected = i + 1
@@ -245,7 +245,7 @@ func _fill_tree() -> void:
 		# The column is narrow: the table drops a trailing
 		# "Manor" and says "Crown"; the tooltip carries every word.
 		item.set_text(0, String(r["label"]).trim_suffix(" Manor"))
-		item.set_text(1, Words.say(session.kernel.data, session.kernel.state, "ui.manors.crown_short") if bool(r["crowns"]) else String(r["house"]))
+		item.set_text(1, Words.say(session.kernel.names, "ui.manors.crown_short") if bool(r["crowns"]) else String(r["house"]))
 		# The holding house's arms before its name.
 		var arms := HouseArms.texture_of_house(session.kernel.data, session.kernel.land, String(r["family"]))
 		if arms != null:
@@ -255,10 +255,15 @@ func _fill_tree() -> void:
 		item.set_text_alignment(2, HORIZONTAL_ALIGNMENT_RIGHT)
 		item.set_metadata(0, int(r["cell"]))
 		var focus := String(r["focus"])
-		var works := Words.say(session.kernel.data, session.kernel.state, "ui.manors.works", {"work": focus.to_lower()}) if focus != "" else Words.say(session.kernel.data, session.kernel.state, "ui.manors.subsistence")
-		var tip := Words.say(session.kernel.data, session.kernel.state, "ui.manors.tip", {"name": String(r["label"]), "province_name": String(r["province"]),
-			"people": String(r["people_text"]), "tax": _shown(r["rent"]), "value": _shown(r["value"]),
-			"n": int(r["buildings"]), "works": works})
+		var works := Words.say(session.kernel.names, "ui.manors.works", {"work": focus.to_lower()}) if focus != "" else Words.say(session.kernel.names, "ui.manors.subsistence")
+		# a manor not known in full has a wording without its buildings and its work, as its card has none
+		var params := {"name": String(r["label"]), "province_name": String(r["province"]),
+			"people": String(r["people_text"]), "tax": _shown(r["rent"]), "value": _shown(r["value"])}
+		var key := "ui.manors.tip_unseen"
+		if r["full"]:
+			key = "ui.manors.tip"
+			params.merge({"n": int(r["buildings"]), "works": works})   # `n` asks for a plural message
+		var tip := Words.say(session.kernel.names, key, params)
 		for i in COLUMNS.size():
 			item.set_tooltip_text(i, tip)
 

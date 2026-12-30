@@ -40,3 +40,16 @@ func named() -> Variant:
 
 func on_the_roads() -> Variant:
 	return said("road_words", road_words)
+
+
+## A kind's row; one the table lacks is a blank one, which slows nobody.
+static func find(repo: DataRepository, kind: String) -> WeatherKind:
+	var known: WeatherKind = repo.weather_kinds.get(kind)
+	return known if known != null else WeatherKind.new()
+
+
+## A kind's name: its mirrored cell (a message), the kind capitalised for one
+## the table lacks.
+static func label_of(repo: DataRepository, kind: String) -> Variant:
+	var known: WeatherKind = repo.weather_kinds.get(kind)
+	return known.named() if known != null else kind.capitalize()

@@ -28,7 +28,7 @@ func test_the_right_page_lays_out_every_section_and_row() -> void:
 	var nodes := panel.section_nodes()
 	assert_eq(nodes.size(), secs.size())
 	var first: Node = nodes[0]
-	assert_eq((first.get_node("Header") as Label).text, Words.text(session.kernel.data, session.kernel.state, secs[0]["label"]).to_upper())
+	assert_eq((first.get_node("Header") as Label).text, Words.text(session.kernel.names, secs[0]["label"]).to_upper())
 	assert_eq(first.get_node("Rows").get_child_count(), (secs[0]["rows"] as Array).size())
 
 
@@ -98,7 +98,7 @@ func test_the_docked_page_reads_the_brief_and_follows_the_state() -> void:
 	assert_eq((panel.get_node("%DockTitle") as Label).text, String(b["title"]))
 	var want := {}
 	for row: Dictionary in b["rows"]:
-		want[Words.text(session.kernel.data, session.kernel.state, row["label"])] = Words.text(session.kernel.data, session.kernel.state, row["text"])
+		want[Words.text(session.kernel.names, row["label"])] = Words.text(session.kernel.names, row["text"])
 	assert_eq(panel.brief_rows(), want)
 	var st := Units.record_or_start(session.kernel.data, session.kernel.state, code).clone() as Regiment
 	st.morale -= 7
@@ -303,7 +303,7 @@ func test_the_drill_tabs_are_the_arms_clips_and_the_current_order_plays() -> voi
 	var fig: WarInkFigure = panel.get_node("%Figure")
 	var arm := Units.arm_of(session.kernel.data, Units.row(session.kernel.data, code))
 	var clips := fig.show_arm(session.kernel.data, arm)
-	var drills := WarFolio.drills_for(session.kernel.data, arm, clips)
+	var drills := DrillKind.drills_for(session.kernel.data, arm, clips)
 	var tabs := panel.get_node("%Drills").get_children()
 	assert_gt(drills.size(), 0, "the arm's model has clips")
 	assert_eq(tabs.size(), drills.size())
@@ -356,7 +356,7 @@ func test_a_changed_order_replays_the_current_drill_without_a_reload() -> void:
 	panel.refresh()
 	assert_eq(fig.loads(), before)
 	var arm := Units.arm_of(session.kernel.data, Units.row(session.kernel.data, code))
-	var drills := WarFolio.drills_for(session.kernel.data, arm, fig.clips())
+	var drills := DrillKind.drills_for(session.kernel.data, arm, fig.clips())
 	var cur := WarFolio.current_drill(drills, ArmySystem.ORDER_MARCH)
 	assert_eq(fig.playing(), String(drills[cur]["clip_name"]))
 
@@ -402,7 +402,7 @@ func test_clicking_an_arm_switches_the_figure_and_retargets_the_tabs() -> void:
 		if b == null:
 			continue
 		b.pressed.emit()
-		var drills := WarFolio.drills_for(session.kernel.data, arm, fig.clips())
+		var drills := DrillKind.drills_for(session.kernel.data, arm, fig.clips())
 		assert_gt(drills.size(), 0)
 		assert_eq(panel.get_node("%Drills").get_child_count(), drills.size(), arm)
 		assert_false(fig.glyph_shown())
@@ -414,8 +414,8 @@ func test_clicking_an_arm_switches_the_figure_and_retargets_the_tabs() -> void:
 func test_artillery_has_no_model_so_it_draws_its_glyph_with_no_tabs() -> void:
 	var c := _code_with("artillery")
 	assert_ne(c, "", "a crown regiment fields guns")
-	assert_false(WarFolio.modelled(session.kernel.data, "artillery"))
-	assert_true(WarFolio.modelled(session.kernel.data, "infantry"))
+	assert_false(DrillKind.modelled(session.kernel.data, "artillery"))
+	assert_true(DrillKind.modelled(session.kernel.data, "infantry"))
 	panel.open_for(c)
 	var fig: WarInkFigure = panel.get_node("%Figure")
 	var loads := fig.loads()
@@ -455,7 +455,7 @@ func test_playing_a_clip_loops_a_copy_never_the_shared_animation() -> void:
 func test_take_apart_shows_only_when_the_arms_parts_exist() -> void:
 	panel.open_for(code)
 	var arm := Units.arm_of(session.kernel.data, Units.row(session.kernel.data, code))
-	var want := WarFolio.modelled(session.kernel.data, arm) and ResourceLoader.exists(WarExplode.parts_path(arm))
+	var want := DrillKind.modelled(session.kernel.data, arm) and ResourceLoader.exists(WarExplode.parts_path(arm))
 	assert_eq((panel.get_node("%TakeApart") as Button).visible, want)
 
 
@@ -530,7 +530,7 @@ func _parts_file(arm: String) -> String:
 func test_take_apart_shows_when_the_arms_parts_file_exists() -> void:
 	panel.open_for(code)
 	var arm := Units.arm_of(session.kernel.data, Units.row(session.kernel.data, code))
-	assert_true(WarFolio.modelled(session.kernel.data, arm))
+	assert_true(DrillKind.modelled(session.kernel.data, arm))
 	_parts_file(arm)
 	panel._show_arm(arm)
 	var btn: Button = panel.get_node("%TakeApart")
@@ -621,7 +621,7 @@ func test_a_refused_task_names_its_reason_and_cannot_be_sent() -> void:
 	panel.open_for(code)
 	var refusal: Dictionary = panel.task_quote().reason
 	assert_ne(refusal, Msg.ok())
-	var why := Words.text(session.kernel.data, session.kernel.state, refusal)
+	var why := Words.text(session.kernel.names, refusal)
 	assert_ne(why, "")
 	assert_eq((panel.get_node("%TaskQuote") as Label).text, why, "ActionSystem.validate's own words")
 	assert_true((panel.get_node("%SendTask") as Button).disabled)
@@ -634,4 +634,4 @@ func test_the_quote_follows_the_purse_without_a_new_task_view() -> void:
 	session.fixture(func(s: GameState) -> void: s.metrics.treasury = 0)
 	panel.refresh()
 	assert_true((panel.get_node("%SendTask") as Button).disabled)
-	assert_eq((panel.get_node("%TaskQuote") as Label).text, Words.text(session.kernel.data, session.kernel.state, panel.task_quote().reason))
+	assert_eq((panel.get_node("%TaskQuote") as Label).text, Words.text(session.kernel.names, panel.task_quote().reason))

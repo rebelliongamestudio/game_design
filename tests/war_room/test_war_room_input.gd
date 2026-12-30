@@ -308,7 +308,7 @@ func test_a_pennant_stands_where_the_order_goes_and_its_click_asks_the_route() -
 	var tall := 0.0
 	for m: MeshInstance3D in Map3DUnits.meshes(art):
 		tall = maxf(tall, ((m.transform * m.get_aabb()).end.y) * art.scale.y)
-	assert_almost_eq(tall, repo.bal("war_piece_figure_mm") / 1000.0 * repo.bal("war_pennant_h_ratio"), 0.0005,
+	assert_almost_eq(tall, LookTables.number("war_piece_figure_mm") / 1000.0 * LookTables.number("war_pennant_h_ratio"), 0.0005,
 		"scaled to the pole height the war_* keys give")
 	watch_signals(view)
 	var hit: Dictionary = pennants.screen_hits(view.get_node("%Camera"), view.window_scale())[0]
@@ -358,7 +358,7 @@ func test_a_sheet_roll_hides_the_pennants() -> void:
 	view._process(0.01)
 	assert_false((view.get_node("%Pennants") as Node3D).visible, "pennants are put away while the sheet rolls")
 	assert_eq(view._pointer.orders(), [], "and so are their arrows")
-	view._process(repo.bal("war_sheet_swap_s"))
+	view._process(LookTables.number("war_sheet_swap_s"))
 	assert_true((view.get_node("%Pennants") as Node3D).visible)
 
 
@@ -393,12 +393,12 @@ func test_entering_the_board_flies_the_camera_square_in_front_of_it_and_back() -
 	var before := cam.transform
 	view.board.enter()
 	assert_eq(view.board.mode, "to_board")
-	await wait_seconds(repo.bal("war_board_fly_s") + 0.2)
+	await wait_seconds(LookTables.number("war_board_fly_s") + 0.2)
 	assert_eq(view.board.mode, "board")
 	var panel := (view.get_node("%BoardPanel") as Node3D).global_transform
 	assert_almost_eq((-cam.global_transform.basis.z).dot(-panel.basis.z.normalized()), 1.0, 0.001, "square to the panel")
 	view.board.leave()
-	await wait_seconds(repo.bal("war_board_fly_s") + 0.2)
+	await wait_seconds(LookTables.number("war_board_fly_s") + 0.2)
 	assert_eq(view.board.mode, "table")
 	assert_almost_eq(cam.transform.origin.distance_to(before.origin), 0.0, 0.001, "back where it left")
 
@@ -421,12 +421,12 @@ func test_the_huds_marks_are_put_away_while_the_board_holds_the_camera() -> void
 	assert_true(hud.is_visible_in_tree())
 	view.board.enter()
 	assert_false(hud.is_visible_in_tree(), "flying to the board, the marks go")
-	await wait_seconds(repo.bal("war_board_fly_s") + 0.2)
+	await wait_seconds(LookTables.number("war_board_fly_s") + 0.2)
 	assert_false(hud.is_visible_in_tree(), "and stay away while the board is studied")
 	view.board.leave()
 	await wait_process_frames(2)
 	assert_false(hud.is_visible_in_tree(), "not back until the camera is")
-	await wait_seconds(repo.bal("war_board_fly_s") + 0.2)
+	await wait_seconds(LookTables.number("war_board_fly_s") + 0.2)
 	assert_true(hud.is_visible_in_tree(), "back over the table, the marks return")
 
 
@@ -434,7 +434,7 @@ func test_in_board_view_a_left_click_on_the_panel_is_the_boards_not_the_rooms() 
 	view.lay_sheet(0)
 	await wait_process_frames(2)
 	view.board.enter()
-	await wait_seconds(repo.bal("war_board_fly_s") + 0.2)
+	await wait_seconds(LookTables.number("war_board_fly_s") + 0.2)
 	watch_signals(view)
 	var at := view.size * 0.5   # the panel's centre is under the view's centre
 	for down in [true, false]:
@@ -452,7 +452,7 @@ func test_a_board_click_with_a_little_jitter_is_still_a_click() -> void:
 	view.lay_sheet(0)
 	await wait_process_frames(2)
 	view.board.enter()
-	await wait_seconds(repo.bal("war_board_fly_s") + 0.2)
+	await wait_seconds(LookTables.number("war_board_fly_s") + 0.2)
 	watch_signals(view)
 	_board_click(view.size * 0.5, Vector2(1, 0))
 	assert_signal_emit_count(view, "board_clicked", 2, "the press and the release both reach the board")
@@ -464,7 +464,7 @@ func test_a_board_drag_still_releases_the_button_but_off_the_board() -> void:
 	view.lay_sheet(0)
 	await wait_process_frames(2)
 	view.board.enter()
-	await wait_seconds(repo.bal("war_board_fly_s") + 0.2)
+	await wait_seconds(LookTables.number("war_board_fly_s") + 0.2)
 	watch_signals(view)
 	_board_click(view.size * 0.5, Vector2(60, 0))
 	assert_signal_emit_count(view, "board_clicked", 2, "the button is never left held in the board")

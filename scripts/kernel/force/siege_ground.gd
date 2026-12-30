@@ -45,7 +45,7 @@ static func lead_of(repo: DataRepository, state: GameState, town: String) -> Str
 
 
 static func __sits_before(repo: DataRepository, state: GameState, host: String, town: String) -> bool:
-	return active(repo, state, host) and state.ai_hosts[host].target_id == town
+	return state.ai_hosts[host].target_id == town and active(repo, state, host)
 
 
 ## The crown's record a unit of the crown's besieges in, null for none. Read only.

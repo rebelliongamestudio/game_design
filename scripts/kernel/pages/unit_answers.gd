@@ -39,6 +39,44 @@ func __is_shown(state: GameState, code: String) -> bool:
 		return true
 	return __is_open(state, code) or __sight.sees(code)
 
+# --- When to ask again --------------------------------------------------------------
+
+## Moves with anything the map draws the units by: which there are, whose and of what arm, where they stand and what
+## they do, their men and what the king has heard of them, their battles and their camps, the camps left behind, and
+## what decides whom the crown sees or remembers. A change key (KERNEL_INTERFACE.md §6.3).
+func drawn_key() -> int:
+	return _once(&"drawn_key", func() -> int:
+		var state := _state()
+		if state == null:
+			return 0
+		# the rows of the units on the field one by one; the tables' own hashes see any other that takes one's place, and
+		# every cohort, for none is written in place
+		var rows := 0
+		for table: Dictionary in [state.regiments, state.foes]:
+			for code: String in table:
+				var row: Unit = state.army_roster.get(code)
+				var ranks: UnitRoster = state.military_rosters.get(code)
+				rows = hash([rows, row.revision if row != null else -1, ranks.revision if ranks != null else -1])
+		return hash([state.get_instance_id(), state.absolute_day(), DevMode.on, rows, state.army_roster.hash(),
+			_table_key(state.regiments), _table_key(state.foes), _table_key(state.ai_hosts),
+			state.military_rosters.hash(), state.military_cohorts.hash(),
+			_table_key(state.sightings), StateRecord.revision_of_list(state.battles),
+			StateRecord.revision_of_list(state.battle_records), StateRecord.revision_of_list(state.battle_reports),
+			StateRecord.revision_of_list(state.abandoned_camps), state.province_owner.hash(), state.manor_province.hash(),
+			__sight.taken_key()]))
+
+
+## Moves when the day's walk of `code` is to be worked out anew (`day_walk_of`): another day, its own row, a courier who
+## set out or came in. What its neighbours do within the day is not in it: the walk is the day's.
+func march_key(code: String) -> Array:
+	var state := _state()
+	if state == null:
+		return []
+	var held := Regiment.of(state, code)
+	return [state.get_instance_id(), state.absolute_day(), held.get_instance_id() if held != null else 0,
+		held.revision if held != null else 0, state.next_courier_id, state.couriers.size()]
+
+
 # --- Who it is ------------------------------------------------------------------
 
 ## Whether there is such a unit and the crown sees it, or it is its own.
@@ -110,6 +148,19 @@ func realm_of(code: String) -> String:
 
 func is_naval(code: String) -> bool:
 	return Units.is_naval(_repo, code, _state())
+
+## Whether it is a regiment of the crown's own.
+func is_ours(code: String) -> bool:
+	return _state() != null and _state().regiments.has(code)
+
+
+## The crown's own regiments, by code.
+func ours() -> Array[String]:
+	var out: Array[String] = []
+	if _state() != null:
+		out.assign(_state().regiments.keys())
+	return out
+
 
 func is_foe(code: String) -> bool:
 	return Units.is_foe(_state(), code)
@@ -210,9 +261,22 @@ func day_walk_of(code: String) -> MarchWalk:
 		ground = _once(&"march_ground", func() -> MarchGround: return MarchGround.of(_repo, state))
 	return ArmyMarch.day_walk_of(_repo, state, code, ground)
 
+## Whether the day under way has already moved the units: where they stand is where it leaves them.
+func have_marched_today() -> bool:
+	return _state() != null and _state().day_resolution != null and _state().day_resolution.has_marched()
+
 ## Whether it lies in a town and not in the open field.
 func is_quartered(code: String) -> bool:
 	return CampSystem.is_quartered(_repo, _state(), code)
+
+## Whether the crown's regiment `code` lives in a camp that stands, or is making one.
+func lives_in_camp(code: String) -> bool:
+	return is_ours(code) and CampSystem.lives_in(_state().regiments[code])
+
+
+func is_pitching(code: String) -> bool:
+	return is_ours(code) and CampSystem.is_building(_state().regiments[code])
+
 
 ## Its camp in the field, a copy; null for one that has none, or that the crown does not see.
 func camp_of(code: String) -> Regiment.Camp:
@@ -269,7 +333,7 @@ func people_by_arm() -> Dictionary:
 
 ## The gold its drill takes.
 func drill_price(code: String) -> int:
-	return CampOrders.drill_price(_repo, _state(), code)
+	return CampDrillOrder.price_of(_repo, _state(), code)
 
 ## The mean training of the units under the king's orders.
 func training() -> float:

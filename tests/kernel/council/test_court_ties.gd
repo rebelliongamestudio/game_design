@@ -145,13 +145,13 @@ func test_the_player_reads_why_in_the_letter_the_dossier_and_the_ledger() -> voi
 	_decide(MARSHAL, CHANCELLOR, false, 5)
 	CourtTies.settle_month(data, state)
 	var letter: Missive = state.missives[-1]
-	assert_string_contains(Words.text(data, state, letter.title), "rivals")
-	assert_string_contains(Words.text(data, state, letter.facts[0].told()), "the salt duty")
-	assert_string_contains("\n".join(Words.each(data, state, RelationshipGraph.ties_for(state, MARSHAL))), "the salt duty")
+	assert_string_contains(Words.text(NameAnswers.of(data, state), letter.title), "rivals")
+	assert_string_contains(Words.text(NameAnswers.of(data, state), letter.facts[0].told()), "the salt duty")
+	assert_string_contains("\n".join(Words.each(NameAnswers.of(data, state), RelationshipGraph.ties_for(state, MARSHAL))), "the salt duty")
 	var links := Ledger.galaxy(data, state, {}).links.filter(func(l: LedgerLink) -> bool:
 		return l.id == "rival|character:%s|character:%s" % [MARSHAL, CHANCELLOR])
 	assert_eq(links.size(), 1)
-	assert_string_contains("\n".join(Words.each(data, state, LedgerCards.thread_entry(data, state, links[0]).lines)), "the salt duty")
+	assert_string_contains("\n".join(Words.each(NameAnswers.of(data, state), LedgerCards.thread_entry(data, state, links[0]).lines)), "the salt duty")
 
 
 func test_a_tie_survives_the_save() -> void:

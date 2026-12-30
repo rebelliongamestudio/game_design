@@ -107,19 +107,19 @@ func _realm_of(r: GameRoot, whole: bool) -> TitleRealm:
 
 func _live_title(world: String) -> GameRoot:
 	Map3DView.world_override = world
-	session.kernel.data.balance["map3d_default"] = 1.0
+	LookTables.numbers["map3d_default"] = 1.0
 	session.run(&"start_campaign", [42])
 	return _root()
 
 func after_each() -> void:
-	session.kernel.data.balance["map3d_default"] = 0.0
+	LookTables.numbers["map3d_default"] = 0.0
 	FixtureWorld.close_in_views()
 
 ## However the title is left, the reign's first screen takes its map: opened whole, or
 ## finished on the way when it was still being made. Never a second world beside it.
 func test_the_first_screen_takes_the_titles_map_made_or_half_made() -> void:
 	for whole: bool in [false, true]:
-		var r := _live_title(FixtureWorld.save("title_living"))
+		var r := _live_title(FixtureWorld.empty())
 		var realm: TitleRealm = await _realm_of(r, whole)
 		var view := realm.view
 		r._switch_to(GameShell.State.COURT)
@@ -135,7 +135,7 @@ func test_the_first_screen_takes_the_titles_map_made_or_half_made() -> void:
 ## and its world is given back before the new one is loaded.
 func test_the_map_of_another_pack_is_given_back() -> void:
 	for whole: bool in [false, true]:
-		var r := _live_title(FixtureWorld.save("title_living"))
+		var r := _live_title(FixtureWorld.empty())
 		var realm: TitleRealm = await _realm_of(r, whole)
 		if not whole:
 			realm._open_step()   # its world is out, nothing else is made

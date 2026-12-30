@@ -21,7 +21,10 @@ static func ensure(repo: DataRepository, state: GameState) -> void:
 			continue
 		var stance := stance_of(repo, null, kingdom)
 		var row := __band_row(repo, stance)
-		state.realms[kingdom] = ForeignRealm.new(row.opening_standing if row != null else 0, stance)
+		var record := ForeignRealm.new()
+		record.standing = row.opening_standing if row != null else 0
+		record.band = stance
+		state.realms[kingdom] = record
 
 ## The realm's standing, -100..100; 0 for a kingdom without a record.
 static func standing(state: GameState, kingdom: String) -> int:
@@ -121,60 +124,15 @@ static func toll_permille(repo: DataRepository, state: GameState, kingdom: Strin
 		row = __band_row(repo, "Neutral")
 	return row.toll_permille
 
-## The worth in standing of a gift of gold: gold x gift_points_per_month over
-## the realm's month_income, at most gift_points_max (a realm with no income
-## takes the most), cut by gift_repeat_cut_permille for each gift it took in
-## the last year, never below nothing; floored once at each division.
-static func gift_worth(repo: DataRepository, state: GameState, kingdom: String, gold: int) -> int:
-	var income := month_income(repo, state, kingdom)
-	var cap := int(repo.bal("gift_points_max"))
-	@warning_ignore("integer_division")
-	var points := cap if income <= 0 else mini(gold * int(repo.bal("gift_points_per_month")) / income, cap)
-	var keep := maxi(1000 - int(repo.bal("gift_repeat_cut_permille")) * __gifts_in_last_year(state, kingdom).size(), 0)
-	@warning_ignore("integer_division")
-	return points * keep / 1000
-
-## Why a gift of gold to the kingdom cannot be sent, Msg.ok() when it can.
-static func gift_refusal(_repo: DataRepository, state: GameState, kingdom: String, gold: Variant) -> Dictionary:
-	if not state.realms.has(kingdom):
-		return Msg.make("order.refused.no_such_realm", {"kingdom": kingdom})
-	var have := Purses.available_gold(state)
-	if not GameState.is_whole_count(gold) or int(gold) <= 0 or int(gold) > have:
-		return Msg.make("order.refused.bad_gold", {"gold": maxi(have, 0)})
-	return Msg.ok()
-
-## The gift arrives: the gold enters the realm's treasury, the realm keeps the
-## tick, and its standing moves by gift_worth. The crown's treasury line is the
-## order's own. Returns the points that applied.
-static func gift(repo: DataRepository, state: GameState, kingdom: String, gold: int) -> int:
-	var points := gift_worth(repo, state, kingdom, gold)
-	var why := Msg.make("realm.reason.gift", {"kingdom": kingdom, "gold": gold})
-	WorldLedger.apply(repo, state, "economy.kingdoms.%s.treasury" % kingdom, float(gold), why, "realm:" + kingdom)
-	var ticks := __gifts_in_last_year(state, kingdom)
-	ticks.append(state.tick)
-	ForeignRealm.edit_of(state, kingdom).gifts = ticks
-	return move(repo, state, kingdom, points, why)
-
-## Why a tribute cannot be set, Msg.ok() when it can: gold is whole and not
-## below zero, months at least one while gold is above zero; gold 0 ends a
-## tribute, so it needs one to end.
-static func tribute_refusal(_repo: DataRepository, state: GameState, kingdom: String, gold: Variant, months: Variant) -> Dictionary:
-	if not state.realms.has(kingdom):
-		return Msg.make("order.refused.no_such_realm", {"kingdom": kingdom})
-	if not GameState.is_whole_count(gold):
-		return Msg.make("order.refused.bad_tribute", {"kingdom": kingdom})
-	if int(gold) == 0:
-		if ForeignRealm.of(state, kingdom).tribute == null:
-			return Msg.make("order.refused.no_tribute", {"kingdom": kingdom})
-		return Msg.ok()
-	if not GameState.is_whole_count(months) or int(months) < 1:
-		return Msg.make("order.refused.bad_tribute", {"kingdom": kingdom})
-	return Msg.ok()
-
 ## Sets the realm's tribute: gold a month for months; gold 0 ends it. The
 ## tribute_row is left as it is: the next settled month decides it.
 static func set_tribute(_repo: DataRepository, state: GameState, kingdom: String, gold: int, months: int) -> void:
-	ForeignRealm.edit_of(state, kingdom).tribute = null if gold <= 0 else ForeignRealm.Tribute.new(gold, months)
+	var tribute: ForeignRealm.Tribute = null
+	if gold > 0:
+		tribute = ForeignRealm.Tribute.new()
+		tribute.gold = gold
+		tribute.months_left = months
+	ForeignRealm.edit_of(state, kingdom).tribute = tribute
 
 ## The month's tribute (§8: the last payment of the month, after the men's
 ## pay): the treasury pays what it holds of it, never below zero, into the
@@ -319,9 +277,6 @@ static func __plot(repo: DataRepository, state: GameState, kingdom: String) -> v
 	HouseContract.paid_by_plot(repo, state, family, gold, int(repo.bal("plot_memory")), why, found)
 	if found:
 		MissiveLog.add(repo, state, RealmLetters.plot_found(repo, state, kingdom, family, gold))
-
-static func __gifts_in_last_year(state: GameState, kingdom: String) -> Array[int]:
-	return ForeignRealm.of(state, kingdom).gifts.filter(func(tick: int) -> bool: return state.tick - tick < Calendar.TICKS_PER_YEAR)
 
 static func __refill(repo: DataRepository, state: GameState, kingdom: String) -> void:
 	var path := "economy.kingdoms.%s.treasury" % kingdom

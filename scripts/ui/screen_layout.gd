@@ -59,7 +59,7 @@ static func resting_left(column: Control) -> float:
 ## the other way is turned round where it is.
 static func slide_column(column: Control, open: bool, done := Callable()) -> void:
 	var data := Session.of(column).kernel.data  # once a slide: a lookup walks the tree
-	var secs := data.bal("ui_column_slide_seconds")
+	var secs := LookTables.number("ui_column_slide_seconds")
 	var tw := __slide_of(column)
 	var sliding := tw != null
 	if sliding and bool(column.get_meta("slide_open")) == open:
@@ -78,7 +78,7 @@ static func slide_column(column: Control, open: bool, done := Callable()) -> voi
 		if done.is_valid():
 			done.call()
 		return
-	var away := -(column.size.x + data.bal("ui_column_slide_clear_px"))
+	var away := -(column.size.x + LookTables.number("ui_column_slide_clear_px"))
 	if open and not column.visible:
 		__put_at_x(away, column)
 		column.visible = true

@@ -45,16 +45,12 @@ func __data() -> DataRepository:
 	return session.kernel.data
 
 
-func __state() -> GameState:
-	return session.kernel.state
-
-
 func __words(message: Variant) -> String:
-	return Words.text(__data(), __state(), message)
+	return Words.text(session.kernel.names, message)
 
 
 func __say(key: String, params := {}) -> String:
-	return Words.say(__data(), __state(), key, params)
+	return Words.say(session.kernel.names, key, params)
 
 
 ## Shows the siege `code` lies in, or hides the block; false when it would be what stands already.
@@ -169,7 +165,7 @@ func __offer(button: Button, quote: SiegePage.Quote) -> void:
 ## `button` as `quote` leaves it: what it costs, or why it cannot be pressed, is its tooltip.
 static func show_quote(on: Session, button: Button, quote: SiegePage.Quote) -> void:
 	button.disabled = not Msg.is_ok(quote.reason)
-	button.tooltip_text = Words.text(on.kernel.data, on.kernel.state, quote.reason) if button.disabled \
+	button.tooltip_text = Words.text(on.kernel.names, quote.reason) if button.disabled \
 		else WarFolioPanel.cost_words(on, quote)
 
 

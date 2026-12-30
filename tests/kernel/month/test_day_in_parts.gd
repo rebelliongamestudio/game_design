@@ -3,6 +3,7 @@ extends GutTest
 ## ends as the same day run whole, and no command meets half of it.
 
 const Corpus := preload("res://tests/state_corpus.gd")
+const Play := preload("res://tests/invasion_play.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 
 
@@ -36,6 +37,8 @@ func test_a_day_in_parts_ends_as_the_day_run_whole() -> void:
 		var parted := Corpus.build(name)
 		var a := TickEngine.new(repo)
 		var b := TickEngine.new(repo)
+		Play.answer_waiting(a, whole)   # the battle's day waits for its first answer
+		Play.answer_waiting(b, parted)
 		for i in 12:   # day20 closes its month on the way
 			var out := a.resolve_day(whole)
 			while out.status == "blocked":
@@ -50,6 +53,7 @@ func test_a_part_fights_one_battle_at_most_and_none_beside_the_march() -> void:
 	var s := Corpus.build("battle")
 	assert_false(s.battles.is_empty())
 	var engine := TickEngine.new(repo)
+	Play.answer_waiting(engine, s)
 	var fought := 0
 	while true:
 		var day := s.day_resolution

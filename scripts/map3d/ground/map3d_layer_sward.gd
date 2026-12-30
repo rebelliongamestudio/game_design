@@ -91,7 +91,7 @@ func build(p_ctx: Map3DContext, p_cam: Map3DCameraView, themes: Map3DLayerThemes
 ## A fire on open ground burns on trodden ground: no blade stands round it, so that its wood and
 ## its flame are seen over the grass.
 func __on_fires_opened(fires: Array[Map3DTownFires.Fire]) -> void:
-	_bare.add(trodden(fires, ctx.repo.bal("map3d_sward_fire_m"), ctx.repo.bal("map3d_sward_great_fire_m")))
+	_bare.add(trodden(fires, LookTables.number("map3d_sward_fire_m"), LookTables.number("map3d_sward_great_fire_m")))
 
 
 ## The soldiers' camps stand on ground trodden bare, `spots` as Map3DSwardBare takes them.

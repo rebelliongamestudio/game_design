@@ -239,7 +239,7 @@ func test_no_surviving_controller_explicitly_releases_civilians_once() -> void:
 	for batch: PrisonerBatch in s.prisoner_batches:
 		assert_eq([batch.disposition, batch.holder_code, batch.released_count], ["released", "", batch.initial_count])
 		assert_eq(batch.reason, Msg.make("army.personnel.prisoners_unguarded", {"regiment": "u_a"}))
-		assert_true("No one is left to guard" in Words.text(f.repo, s, batch.reason))
+		assert_true("No one is left to guard" in Words.text(NameAnswers.of(f.repo, s), batch.reason))
 	var before := s.to_dict()
 	assert_true(Prisoners.holder_defeated(f.repo, s, "u_a", [], "mutual_destruction").is_ok())
 	assert_eq(s.to_dict(), before)

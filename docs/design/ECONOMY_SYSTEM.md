@@ -386,7 +386,7 @@ Each purse's hint in the top bar says what this month will bring it (`MonthAhead
 
 - **Step 1** weighs a month of the crown's pay, for every regiment it pays today and where it stands today, against the month's income: the dues that reach it and the tolls, less the salaries. Arrears are left out.
 - **Step 2** counts each regiment's months in a row unpaid. From the first, its morale drifts toward a lower mark (`army_morale_unpaid_mark`).
-- **Step 3** makes want of pay a fourth cause of desertion, beside low morale, poor training and hunger ([GAME_RULES.md](GAME_RULES.md), "Supply, hunger and conduct").
+- **Step 3** makes want of pay a third cause of desertion, beside low morale and hunger ([GAME_RULES.md](GAME_RULES.md), "Supply, hunger and conduct").
 - **Step 4** takes home a house's regiments in service, with no thanks for sending them. One in a battle or a besieged town goes the first day it is free. The arrears stay: a house summoned again while its men are still that far behind takes them home again. The house's memory falls each month its men are owed, and not a second time for leaving.
 
 None of this ends the reign. The houses' purses, their men and their regard are what a faction lives on ([COUNCIL_SYSTEM.md](COUNCIL_SYSTEM.md), "Factions").

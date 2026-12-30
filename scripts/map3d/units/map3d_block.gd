@@ -20,7 +20,7 @@ static func place_of(repo: DataRepository, tactic: String, slot: int) -> BlockPl
 	if slot < rows.size():
 		return rows[slot]
 	var out := BlockPlace.new()
-	var files := int(repo.bal("map3d_block_files"))
+	var files := int(LookTables.number("map3d_block_files"))
 	out.file = file_of(slot, files)
 	out.rank = rank_of(slot, files)
 	out.across = out.file - (files - 1) / 2.0
@@ -36,7 +36,7 @@ static func full(repo: DataRepository) -> int:
 ## How many figures stand for `men`, in a battle and outside one: one for each `map3d_figure_men`,
 ## the last of them for what is left over. The unit's commander is not among them (Map3DCommanderRider).
 static func figures(repo: DataRepository, men: int) -> int:
-	return ceili(maxi(men, 0) / repo.bal("map3d_figure_men"))
+	return ceili(maxi(men, 0) / LookTables.number("map3d_figure_men"))
 
 
 ## The rank of `slot`, 0 the front: slots fill a block from the front, so it thins from the back.
@@ -83,16 +83,16 @@ static func hold_of(b: Map3DPieceBuild, art: FigureArt, skin_m: float) -> float:
 static func shape_of(repo: DataRepository, b: Map3DPieceBuild, art: FigureArt, k: float, lane: float, rider: float,
 		closed: bool, tactic := "") -> Shape:
 	var out := Shape.new()
-	var hold := hold_of(b, art, repo.bal("map3d_melee_skin_m")) * k
+	var hold := hold_of(b, art, LookTables.number("map3d_melee_skin_m")) * k
 	var bearing := art.bearing()
 	out.side = -hold * sin(bearing)
 	var near := lane / 2.0 - hold * cos(bearing)
 	out.front = near if closed else 0.0
-	var ranks := int(repo.bal("map3d_block_ranks"))
+	var ranks := int(LookTables.number("map3d_block_ranks"))
 	var tail := b.bounds_model.end.z * k
 	var room := (near + lane / 2.0 - tail - rider) / maxi(ranks - 1, 1)
-	var length := b.bounds_model.size.z * k * repo.bal("map3d_block_rank_clear")
-	out.pitch = Vector2(maxf(lane * repo.bal("map3d_block_file_share"), b.bounds_model.size.x * k * repo.bal("map3d_block_wide_share")),
+	var length := b.bounds_model.size.z * k * LookTables.number("map3d_block_rank_clear")
+	out.pitch = Vector2(maxf(lane * LookTables.number("map3d_block_file_share"), b.bounds_model.size.x * k * LookTables.number("map3d_block_wide_share")),
 		maxf(minf(room, b.pitch.y * k), length))
 	var deepest := 0.0
 	for slot: int in full(repo):

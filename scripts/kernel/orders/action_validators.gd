@@ -1,13 +1,15 @@
 class_name ActionValidators
 extends RefCounted
-## The per-kind checks behind ActionSystem.validate: a
-## regiment's march and place, army and battle tasks and their warrants and
+## The per-kind checks behind ActionSystem.validate and the order classes (CrownOrder): a
+## regiment's orders and place, army and battle tasks and their warrants and
 ## replays, formations and stances, supply, laws and manors, and a courier's
 ## fee. Static and pure; each takes the repository first. ActionSystem.validate
 ## and validate_place dispatch to them, and execute reads the warrants and
 ## replays.
 
-static func validate_army(data: DataRepository, req: ActionRequest, state: GameState, check_purse := true) -> Dictionary:
+## What refuses any order to a regiment, whatever it asks of it: no such regiment, not the crown's, a militia
+## that stays, and with `check_purse` a courier the chest cannot pay.
+static func regiment_refusal(data: DataRepository, state: GameState, req: ActionRequest, check_purse := true) -> Dictionary:
 	var code := String(req.params.get("regiment", ""))
 	var reg := Units.row(data, code, state)
 	if reg == null:
@@ -25,6 +27,16 @@ static func validate_army(data: DataRepository, req: ActionRequest, state: GameS
 	var ride := OrderCost.gold_of(data, req.action_code) + float(fee_for(data, state, code))
 	if check_purse and CourierSystem.carries_orders(reg) and Purses.available_gold(state) < ride:
 		return Purses.too_dear(state, ride, Msg.make("order.refused.courier_fee", {"regiment": code}))
+	return Msg.ok()
+
+
+## The orders to a regiment that name no place: to stand, to take its town's seat, to make or strike a camp.
+static func validate_army(data: DataRepository, req: ActionRequest, state: GameState, check_purse := true) -> Dictionary:
+	var why := regiment_refusal(data, state, req, check_purse)
+	if not Msg.is_ok(why):
+		return why
+	var code := String(req.params.get("regiment", ""))
+	var reg := Units.row(data, code, state)
 	if req.action_code == "ARMY_SEAT":
 		if not CourierSystem.carries_orders(reg):
 			return Msg.make("order.refused.seat_no_town", {"regiment": code})
@@ -39,40 +51,6 @@ static func validate_army(data: DataRepository, req: ActionRequest, state: GameS
 			return Msg.make("order.refused.fleet_no_camp", {"regiment": code})
 		return CampOrders.pitch_refusal(data, state, code) if req.action_code == CampOrders.PITCH \
 			else CampOrders.strike_refusal(state, code)
-	if req.action_code == "ARMY_GARRISON":
-		return Msg.ok()
-	if state.military_rosters.has(code) and not MilitaryCommanders.is_led(data, state, code):
-		return Msg.make("order.refused.needs_commander", {"regiment": code})
-	if ArmyRoute.base_pace_km(data, reg) <= 0:
-		return Msg.make("order.refused.no_troops", {"regiment": code})
-	var dest := Vector2(float(req.params.get("x", -1.0)), float(req.params.get("y", -1.0)))
-	var foe := String(req.params.get("foe", ""))
-	var burn := String(req.params.get("burn", ""))
-	if burn != "":
-		var no_camp := CampBurning.refusal(data, state, code, burn)
-		if not Msg.is_ok(no_camp):
-			return no_camp
-		dest = EnemyFood.camp_px(data, state, burn)
-	elif foe != "":
-		var unseen := ArmyAttack.refusal(data, state, reg, foe)
-		if not Msg.is_ok(unseen):
-			return unseen
-		dest = MapCoords.metres_to_pack(data, Units.at_m(data, state, foe))
-	else:
-		dest = ArmyRoute.march_end(data, reg, dest)
-	var why := place_refusal(data, reg, dest, "order.refused.off_map", "order.refused.march_into_sea")
-	if not Msg.is_ok(why):
-		return why
-	# its waypoints, each checked as the end is
-	var wps := ActionSystem.waypoints_of(req)
-	if wps.size() > int(data.bal("army_march_waypoints_max")):
-		return Msg.make("order.refused.too_many_waypoints", {"max": int(data.bal("army_march_waypoints_max"))})
-	for wp: Vector2 in wps:
-		why = place_refusal(data, reg, wp, "order.refused.waypoint_off_map", "order.refused.march_through_sea")
-		if not Msg.is_ok(why):
-			return why
-	if wps.is_empty() and Units.position_of(data, state, reg).distance_to(dest) < 1.0:
-		return Msg.make("order.refused.already_there", {"regiment": code})
 	return Msg.ok()
 
 
@@ -364,123 +342,19 @@ static func manor_of(data: DataRepository, req: ActionRequest) -> int:
 	return MapManors.find(data, named)
 
 
-## The manor of a MANOR_BUILD: the one it names, else the crown's best for the building, in the province
-## it names if it does (ManorBuildings.first_site). -1 when there is none, or no such province.
-static func build_site(data: DataRepository, req: ActionRequest, state: GameState) -> int:
-	if __names_manor(req):
-		return manor_of(data, req)
-	var named := str(req.params.get("province", ""))
-	var province := ProvinceRoads.find(data, named)
-	return -1 if named != "" and province == "" else ManorBuildings.first_site(data, state, str(req.params.get("building", "")), province)
+static func no_manor(req: ActionRequest) -> Dictionary:
+	return Msg.make("order.refused.no_manor", {"name": str(req.params.get("manor", req.params.get("cell", "")))})
 
-
-static func __names_manor(req: ActionRequest) -> bool:
-	return str(req.params.get("manor", req.params.get("cell", ""))) != ""
-
-
-## Why no manor of the crown's can take the building that a MANOR_BUILD without a manor asks for.
-static func __no_site(data: DataRepository, req: ActionRequest) -> Dictionary:
-	var building := str(req.params.get("building", ""))
-	if not data.manor_buildings.has(building):
-		return Msg.make("order.refused.no_building", {"building_id": building})
-	var province := ProvinceRoads.find(data, str(req.params.get("province", "")))
-	if province == "":
-		return Msg.make("order.refused.no_site", {"building": building})
-	return Msg.make("order.refused.no_site_in", {"building": building, "province": province})
-
-
-## The treasury's side of a
-## GOODS_BUY (what it pays) or GOODS_SELL (what it gets), whole gold: at a
-## realm market (`market`) that market's price (MarketSystem.buy_price
-## / sell_price), else the factor's spread. What is sold brings less, the more
-## the factor still holds of what he was sold before (GoodsFactor).
-static func goods_trade_gold(data: DataRepository, req: ActionRequest, state: GameState) -> int:
-	var pool := String(req.params.get("pool", ""))
-	var gold := int(req.params.get("gold", 0))
-	var buying := req.action_code == "GOODS_BUY"
-	if req.params.has("market"):
-		var id := MarketSystem.market_key(req.params["market"])
-		return MarketSystem.buy_price(data, id, pool, gold) if buying \
-			else MarketSystem.sell_price(data, state, id, pool, gold)
-	if buying:
-		return int(roundf(float(gold) * (1.0 + data.bal("goods_trade_spread"))))
-	return GoodsFactor.pays(data, state, pool, gold, goods_full_permille(data, req, state))
-
-
-## The full price of what a GOODS_SELL sells, per mille of its worth: what the factor gives, or the market
-## it names, while nothing the crown sold lies with him.
-static func goods_full_permille(data: DataRepository, req: ActionRequest, state: GameState) -> int:
-	if req.params.has("market"):
-		return MarketSystem.sell_permille(data, state, MarketSystem.market_key(req.params["market"]), String(req.params["pool"]))
-	return GoodsFactor.full_permille(data)
-
-
-## " at <the market's town>" for a trade at a market (a message), else "".
-static func at_market(data: DataRepository, req: ActionRequest) -> Variant:
-	if not req.params.has("market"):
-		return ""
-	var id := MarketSystem.market_key(req.params["market"])
-	var burg := String(data.market_towns.get(id, ""))
-	return Msg.make("outcome.goods.at_market", {"town": burg})
-
-
-## ECONOMY_SYSTEM.md §5.1: the province a house would lose control of by
-## selling `cell` to the crown, or "". A house of the realm keeps it unless its
-## regard is house_sell_keep_regard or more, or its unpaid dues pass
-## house_sell_keep_dues_months months of its dues.
-static func __house_keeps_province(data: DataRepository, state: GameState, cell: int) -> String:
-	var house := MapManors.owner_of(data, state, cell)
-	var province := MapManors.province_of(data, cell, state)
-	if not house in HouseContract.houses(data, state) or MapManors.controller_of(data, state, province) != house:
-		return ""
-	var counts := MapManors.holdings_of_province(data, state, province)
-	var crown := MapManors.crown(state)
-	counts[house] = int(counts[house]) - 1
-	counts[crown] = int(counts.get(crown, 0)) + 1
-	if MapManors.controller_among(data, state, province, counts) == house:
-		return ""
-	if HouseContract.regard(data, state, house) >= int(data.bal("house_sell_keep_regard")):
-		return ""
-	var tax := RealmEconomy.tax_of_house(data, state, house)
-	var dues := HouseContract.month(data, tax, 0, 0).dues
-	if HouseBook.of(state, house).unpaid > dues * int(data.bal("house_sell_keep_dues_months")):
-		return ""
-	return province
 
 ## MANOR_SYSTEM.md §5: a manor must exist and lie in the crown's realm; the
-## crown buys or seizes what it does not hold and sells or builds on what it
-## does; a purchase or a building must be affordable on top of the order's
-## own cost; seizing is gated by manor_seize_enabled until the military
+## crown seizes what it does not hold and sells or works what it does; seizing is gated by manor_seize_enabled until the military
 ## system can resolve it.
-static func validate_manor(data: DataRepository, req: ActionRequest, state: GameState, needs: float) -> Dictionary:
-	var cell := build_site(data, req, state) if req.action_code == "MANOR_BUILD" else manor_of(data, req)
-	if cell < 0 and req.action_code == "MANOR_BUILD" and not __names_manor(req):
-		return __no_site(data, req)
+static func validate_manor(data: DataRepository, req: ActionRequest, state: GameState) -> Dictionary:
+	var cell := manor_of(data, req)
 	if cell < 0:
-		return Msg.make("order.refused.no_manor", {"name": str(req.params.get("manor", req.params.get("cell", "")))})
-	var realm := data.resolve_realm("player_realm")
+		return no_manor(req)
 	var crowns := MapManors.is_crowns(data, state, cell)
-	# Buying has its own map: your own province and the
-	# realm's provinces bordering it from your own purse; a manor touching
-	# the realm from across the border from the crown's treasury.
-	if req.action_code == "MANOR_BUY":
-		if crowns:
-			return Msg.make("order.refused.manor_already_crowns", {"manor": cell})
-		var how := ManorPrice.purchase_of(data, state, cell)
-		if not how.is_ok():
-			return how.error
-		var price := ManorPrice.price_of(data, state, cell)
-		var asks := {"manor": cell, "house": MapManors.owner_of(data, state, cell), "price": int(price)}
-		var kept := __house_keeps_province(data, state, cell)
-		if kept != "":
-			return Msg.make("order.refused.house_keeps_province", {"manor": cell, "house": asks["house"], "province": kept})
-		if how.kind == "foreign":
-			if Purses.available_gold(state) < price + needs:
-				return Purses.too_dear(state, price + needs, Msg.make("order.refused.manor_treasury_short", asks))
-		elif float(state.metrics.get("lord_gold", 0.0)) < price:
-			return Msg.make("order.refused.manor_purse_short", asks)
-		return Msg.ok()
-	if MapOwnership.owner_of(data, state, MapManors.province_of(data, cell, state)) != realm:
+	if not MapManors.in_players_realm(data, state, cell):
 		return Msg.make("order.refused.manor_outside_realm", {"manor": cell})
 	match req.action_code:
 		"MANOR_SEIZE":
@@ -499,31 +373,6 @@ static func validate_manor(data: DataRepository, req: ActionRequest, state: Game
 			var asked := int(ManorPrice.sell_price_of(data, state, cell))
 			if HouseContract.has_purse(data, state, buyer) and HouseContract.purse_of(state, buyer) < asked:
 				return Msg.make("order.refused.house_cannot_pay", {"house": buyer, "price": asked})
-		"MANOR_BUILD":
-			if not crowns:
-				return Msg.make("order.refused.manor_not_crowns", {"manor": cell})
-			# Building needs the province, not just the manor:
-			# the crown improves the land it controls.
-			if not MapManors.crown_controls(data, state, MapManors.province_of(data, cell, state)):
-				return Msg.make("order.refused.manor_province_uncontrolled", {"manor": cell})
-			var building := String(req.params.get("building", ""))
-			if not data.manor_buildings.has(building):
-				return Msg.make("order.refused.no_building", {"building_id": building})
-			# The ground and the buildings it needs come first.
-			var blocked := ManorBuildings.building_blocked(data, state, cell, building)
-			if not Msg.is_ok(blocked):
-				return blocked
-			if ManorBuildings.has_building(state, cell, building):
-				return Msg.make("order.refused.building_exists", {"manor": cell, "building": building})
-			if ManorBuildings.is_building(state, cell, building):
-				return Msg.make("order.refused.building_underway", {"manor": cell, "building": building})
-			if ManorBuildings.free_slots(data, state, cell) <= 0:
-				return Msg.make("order.refused.manor_no_room", {"manor": cell, "used": ManorBuildings.slots_used(state, cell),
-					"slots": ManorBuildings.slots_of(data, cell)})
-			var civil := data.manor_buildings[building].civil_cost
-			if int(state.metrics.get("lord_civil", 0.0)) < civil:
-				return Msg.make("order.refused.building_no_civil", {"manor": cell, "building": String(req.params.get("building", "")),
-					"need": civil})
 		"MANOR_RUSH":
 			if not crowns:
 				return Msg.make("order.refused.manor_not_the_crowns", {"manor": cell})

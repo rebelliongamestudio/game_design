@@ -52,16 +52,13 @@ const AT_TOWNS: Array[String] = [KIND_TOWN, KIND_RELIEF]
 ## The day of a host that never talks with the crown again (`parley_after_day`).
 const FOR_GOOD := 1 << 30
 
-const ALWAYS: Array[String] = ["mode", "target_kind", "target_id", "think_day", "plunder"]
-const SOMETIMES: Array[String] = ["parent", "kept_home", "meal_due_day", "meal_eaten_day", "deployment",
-	"siege_id", "raided", "parley_after_day", "came_on_day", "field_lost_day", "field_held_by", "beat_day",
-	"after_day", "returns", "units", "burnt_day", "cut", "hunger", "empty_days"]
 
 var mode := ""
 var target_kind := ""
 var target_id := ""
 var think_day := 0
 var plunder := 0
+@export_group(UNLESS_AT_REST)
 var parent := ""
 var kept_home := ""
 var meal_due_day := -1
@@ -88,30 +85,19 @@ var empty_days := 0
 ## A host's columns coming up before `town`: complete once one of them stands there.
 class Deployment:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["town", "started_day", "complete"]
-	const SOMETIMES: Array[String] = ["completed_day"]
 	var town := ""
 	var started_day := 0
 	var complete := false
+	@export_group(UNLESS_AT_REST)
 	var completed_day := -1
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 
 ## Where the crown cuts a host's road: the point of the road, whole metres, and the regiment that stands by it.
 class Cut:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["x_m", "y_m", "by"]
 	var x_m := 0
 	var y_m := 0
 	var by := ""
-
-	func _always() -> Array[String]:
-		return ALWAYS
 
 	func at() -> Vector2i:
 		return Vector2i(x_m, y_m)
@@ -120,20 +106,8 @@ class Cut:
 ## A host's raid on one manor: the days it has lived off it and the gold it has taken.
 class Raid:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["days", "taken"]
 	var days := 0
 	var taken := 0
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 func _new_part(field: String) -> StateRecord:
@@ -167,6 +141,7 @@ static func edit_of(state: GameState, host: String) -> HostMind:
 
 
 # --- The hosts and their rows ---------------------------------------------------
+
 
 ## Every host's code, in dictionary order.
 static func host_codes(state: GameState) -> Array:
@@ -300,6 +275,7 @@ static func homeward(state: GameState, code: String) -> bool:
 
 # --- Its mode and target ---------------------------------------------------------
 
+
 ## A change of mode, told as a host_mode event {type, host, mode, why, day} in `events`: every
 ## change goes through here. A host that leaves a town (SIEGE, DEPLOYING) leaves its siege's record
 ## and its figures (Siege.leave); SiegeSystem tells the siege lifted.
@@ -309,8 +285,10 @@ static func set_mode(state: GameState, host_code: String, mode: String, why: Str
 	if leaves:
 		Siege.leave(state, host_code)
 	mind.enter(mode, not leaves)
-	events.append({"type": "host_mode", "host": host_code, "mode": mode, "why": why,
-		"day": state.absolute_day()})
+	var turn: HostNews.Turn = HostNews.of(HostNews.TURN, host_code, state.absolute_day())
+	turn.mode = mode
+	turn.why = why
+	events.append(turn)
 
 
 ## The new mode (set_mode); one that leaves a town drops the deployment.
@@ -346,6 +324,7 @@ func keep_home(why: String) -> void:
 
 
 # --- Its stores and purse --------------------------------------------------------
+
 
 ## Whether it is too short of food to attack: it stands where it is and only defends itself.
 func is_weak() -> bool:
@@ -420,6 +399,7 @@ func note_raid(cell: String, gold: int) -> void:
 
 # --- Before a town ---------------------------------------------------------------
 
+
 func start_deployment(day: int) -> void:
 	touch()
 	deployment = Deployment.new()
@@ -445,6 +425,7 @@ func forget_siege() -> void:
 
 
 # --- Parleys and war beats -------------------------------------------------------
+
 
 ## A later day the host already keeps stands (FOR_GOOD: it never talks again).
 func hold_talks_until(day: int) -> void:
@@ -493,6 +474,7 @@ func schedule_aftermath(day: int) -> void:
 
 
 # --- What an old save kept here --------------------------------------------------
+
 
 ## The saved keys of `keys` the class does not know, taken out of the mind.
 func take_old(keys: Array) -> Dictionary:

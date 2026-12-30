@@ -10,7 +10,6 @@ const PROVINCE_PREFIX := "province:"
 const TOWN_PREFIX := "town:"
 const UNIT_PREFIX := "unit:"
 
-const ALWAYS: Array[String] = ["laws"]
 
 var laws: Dictionary[String, LawVersion] = {}
 
@@ -19,16 +18,17 @@ func _init(p_laws: Dictionary[String, LawVersion] = {}) -> void:
 	laws = p_laws
 
 
-func _always() -> Array[String]:
-	return ALWAYS
-
-
 func to_dict() -> Dictionary:
 	return StateRecord.save_table(laws)
 
 
 func read(d: Dictionary) -> void:
 	StateRecord.load_table(d, laws)
+
+
+## Moves when any holder has another law, or one takes another's place: a change key of the laws in force.
+static func key_of(state: GameState) -> int:
+	return hash([state.law_in_force.hash(), StateRecord.revision_of(state.law_in_force)])
 
 
 ## The version of `law` followed at `key`; null for none.

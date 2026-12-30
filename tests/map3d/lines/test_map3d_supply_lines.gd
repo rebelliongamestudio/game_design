@@ -99,7 +99,7 @@ func test_the_line_lies_on_the_drawn_road() -> void:
 		if String(_repo.routes[c]["group"]) == "roads" and (_repo.routes[c]["polyline"] as PackedVector2Array).size() > 4:
 			r = _repo.routes[c]
 			break
-	var drawn := MapGeometry.smooth_open(r["polyline"], int(_repo.bal("map_route_smoothing_steps")))
+	var drawn := MapGeometry.smooth_open(r["polyline"], int(LookTables.number("map_route_smoothing_steps")))
 	@warning_ignore("integer_division")
 	var on := drawn[drawn.size() / 2]
 	var off := on + Vector2(0.7, -0.7)
@@ -216,7 +216,7 @@ func test_the_lines_follow_the_units_layer() -> void:
 	assert_eq(layer.draws, drawn + 1, "a piece come onto its road: the body is cut for it at once")
 	drawn = layer.draws
 	var on := (end - road[road.size() - 2]).normalized()  # walking on along the road's last stretch
-	var piece := end + on * _repo.bal("map3d_line_step_m") * 3.0
+	var piece := end + on * LookTables.number("map3d_line_step_m") * 3.0
 	units.pos = {_code: piece}
 	layer.step(0.01)
 	assert_eq(layer.draws, drawn, "within the throttle the body waits")
@@ -224,9 +224,9 @@ func test_the_lines_follow_the_units_layer() -> void:
 	units.pos = {_code: piece + on * 20.0}
 	layer.step(0.01)
 	assert_true(_tail_reaches(lines, piece + on * 20.0), "and the next")
-	layer.step(_repo.bal("map3d_supply_follow_s"))
+	layer.step(LookTables.number("map3d_supply_follow_s"))
 	assert_eq(layer.draws, drawn + 1, "then the body is laid again")
-	layer.step(_repo.bal("map3d_supply_follow_s"))
+	layer.step(LookTables.number("map3d_supply_follow_s"))
 	assert_eq(layer.draws, drawn + 1, "a piece standing still lays nothing")
 	await wait_process_frames(2)
 
@@ -321,8 +321,8 @@ func test_a_cut_line_waits_for_its_share_of_a_frame() -> void:
 	var lines: Map3DLayerLines = got[1]
 	layer.redraw()
 	var repo := SuiteData.repo()
-	repo.balance["frame_share_ms"] = 6.0
-	var share: FrameShare = autofree(FrameShare.new(repo))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	var share: FrameShare = autofree(FrameShare.new())
 	share.steps_a_frame = 1
 	layer.ctx.share = share
 	var settles := [true]

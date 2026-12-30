@@ -54,7 +54,7 @@ func test_the_regiment_card_names_the_supply_point() -> void:
 	s.supply_lines[code] = SupplyLines.new_record(town, 800, 1)
 	SupplyLine.edit_of(s, code).state = SupplyLines.FLOWING
 	var stat := MapRegiments.army_card(repo, code, s).stat("army_supply_line")
-	assert_true(Words.text(repo, s, stat.tooltip).contains(repo.burgs[town].label))
+	assert_true(Words.text(NameAnswers.of(repo, s), stat.tooltip).contains(repo.burgs[town].label))
 
 func test_dispatches_runs_town_to_line() -> void:
 	_flow()
@@ -115,7 +115,7 @@ func test_sells_to_reads_the_month_counters() -> void:
 func test_the_supply_line_is_named_from_its_town() -> void:
 	assert_eq(LedgerResolvers.label_of(repo, s, "supply_line:" + code), "", "no line, no node")
 	_flow()
-	var label := Words.text(repo, s, LedgerResolvers.label_of(repo, s, "supply_line:" + code))
+	var label := Words.text(NameAnswers.of(repo, s), LedgerResolvers.label_of(repo, s, "supply_line:" + code))
 	assert_true(label.contains(repo.burgs[town].label), label)
 	assert_true(label.contains(Units.label_of(repo, code)), label)
 
@@ -123,7 +123,7 @@ func test_the_town_card_shows_its_stores() -> void:
 	_flow()
 	var card := MapCards.burg_card(repo, s, town)
 	assert_not_null(card.fact("in_store"), "a realm town reads its stores")
-	assert_eq(Words.text(repo, s, card.fact("supply_lines").text), "1 from here")
+	assert_eq(Words.text(NameAnswers.of(repo, s), card.fact("supply_lines").text), "1 from here")
 
 func _a_family() -> String:
 	for c: Character in s.characters.values():
@@ -181,6 +181,6 @@ func test_the_town_card_says_how_long_its_stores_last() -> void:
 			draw += month.need
 	assert_gt(draw, 0)
 	@warning_ignore("integer_division")
-	assert_eq(Words.text(repo, s, MapCards.burg_card(repo, s, town).fact("stores_last").text), "%d days at today's draw" % (1000 * Calendar.DAYS_PER_TICK / draw))
+	assert_eq(Words.text(NameAnswers.of(repo, s), MapCards.burg_card(repo, s, town).fact("stores_last").text), "%d days at today's draw" % (1000 * Calendar.DAYS_PER_TICK / draw))
 	s.supply_lines.clear()
 	assert_null(MapCards.burg_card(repo, s, town).fact("stores_last"), "no draw, no line to read")

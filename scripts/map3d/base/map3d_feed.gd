@@ -1,8 +1,8 @@
 class_name Map3DFeed
 extends RefCounted
 ## What a 3D map's screen hands its view (a view reads no session; MapScreen.feed_from,
-## the title): the reign, the clock's speed, the share of the day run, the kernel's
-## revision and whether a day is part-way through,
+## the title): the reign, the clock's speed, the share of the day run, how often
+## the state has changed (Map3DView.moves) and whether a day is part-way through,
 ## each a Callable, and the frame's share (FrameShare), kept until the world loads and then set on its context's Map3DGameView.
 ## Fed nothing, the view draws no reign on a paused clock.
 

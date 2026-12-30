@@ -83,7 +83,7 @@ func _label(town: String) -> String:
 
 
 func _of(events: Array, kind: String) -> Array:
-	return events.filter(func(e: Dictionary) -> bool: return String(e.get("kind", "")) == kind)
+	return events.filter(func(e: WarNews) -> bool: return e.get("kind") == kind)
 
 
 func _log_of(s: GameState, path: String, source: String) -> Array:
@@ -117,9 +117,9 @@ func test_treasury_hit() -> void:
 	var lines := _log_of(s, "metrics.treasury", "defeat")
 	assert_eq(lines.size(), 1, "one ledger line")
 	assert_eq(int(lines[0].delta), -1500)
-	assert_eq(Words.text(repo, s, lines[0].reason), "lost %s to %s" % [_label(town), Words.text(repo, s, SiegeSystem.host_label(repo, s, host))])
-	assert_eq(_of(ev, "defeat_town_lost").size(), 1, "one event for the loss")
-	assert_eq(int(_of(ev, "defeat_town_lost")[0]["gold"]), 1500, "the event carries the gold lost")
+	assert_eq(Words.text(NameAnswers.of(repo, s), lines[0].reason), "lost %s to %s" % [_label(town), Words.text(NameAnswers.of(repo, s), SiegeSystem.host_label(repo, s, host))])
+	assert_eq(ev.kind, SiegeNews.COST, "one event for the loss")
+	assert_eq(ev.gold, 1500, "the event carries the gold lost")
 
 
 ## Whole gold, rounded down: 10001 x 150 / 1000 = 1500.15 -> 1500; 7 -> 1; 1 -> 0.
@@ -161,7 +161,7 @@ func test_morale_hit_has_a_reason() -> void:
 	var lines := _log_of(s, "metrics.peasant_contentment", "defeat")
 	assert_eq(lines.size(), 1)
 	assert_eq(int(lines[0].delta), -8)
-	assert_eq(Words.text(repo, s, lines[0].reason), "−8: lost %s to the raiders" % _label(town))
+	assert_eq(Words.text(NameAnswers.of(repo, s), lines[0].reason), "−8: lost %s to the raiders" % _label(town))
 	# clamped at the schema's floor: the reason names what fell
 	var s2 := SuiteData.campaign(repo, 7)
 	s2.metrics["peasant_contentment"] = 5.0
@@ -169,14 +169,14 @@ func test_morale_hit_has_a_reason() -> void:
 	assert_eq(int(s2.metrics["peasant_contentment"]), 0, "5 - 8 clamps to the schema's 0")
 	var lines2 := _log_of(s2, "metrics.peasant_contentment", "defeat")
 	assert_eq(lines2.size(), 1)
-	assert_eq(Words.text(repo, s2, lines2[0].reason), "−5: lost %s to the raiders" % _label(town), "the 5 that fell")
-	assert_eq(int(ev2[0]["morale"]), 5)
+	assert_eq(Words.text(NameAnswers.of(repo, s2), lines2[0].reason), "−5: lost %s to the raiders" % _label(town), "the 5 that fell")
+	assert_eq(ev2.morale, 5)
 	# nothing left to fall: no line at all
 	var s3 := SuiteData.campaign(repo, 7)
 	s3.metrics["peasant_contentment"] = 0.0
 	var ev3 := DefeatSystem.on_town_lost(repo, s3, town, _host("main"))
 	assert_eq(_log_of(s3, "metrics.peasant_contentment", "defeat").size(), 0, "no zero line")
-	assert_eq(int(ev3[0]["morale"]), 0)
+	assert_eq(ev3.morale, 0)
 
 
 ## --- the council -----------------------------------------------------------------
@@ -212,10 +212,10 @@ func test_every_councillor_opinion_change_has_a_reason() -> void:
 		assert_eq(fresh.size(), 1, seat + " has one opinion change for the loss")
 		for e: Change.Entry in fresh:
 			assert_lt(e.delta, 0.0, seat + " is not pleased by a lost town")
-			var said := Words.text(repo, s, e.reason)
+			var said := Words.text(NameAnswers.of(repo, s), e.reason)
 			assert_true(said.begins_with("lost %s to the raiders (opposes, " % _label(town)),
 				seat + "'s change carries its reason: " + said)
-	var told: Array = _of(ev, "defeat_town_lost")[0]["opinion"]
+	var told := ev.opinion
 	assert_eq(told.size(), s.council.size(), "the event lists each councillor's change")
 
 
@@ -337,9 +337,9 @@ func test_triggers_once_per_loss() -> void:
 	s.metrics["treasury"] = 10000.0
 	var town := String(_town_and_garrison(s)[0])
 	var host := _host("main")
-	assert_eq(DefeatSystem.on_town_lost(repo, s, town, host).size(), 1)
+	assert_not_null(DefeatSystem.on_town_lost(repo, s, town, host))
 	var after := [int(s.metrics["treasury"]), int(s.metrics["peasant_contentment"]), _opinions(s), s.world_log.size()]
-	assert_eq(DefeatSystem.on_town_lost(repo, s, town, host), [], "the same loss again is nothing")
+	assert_null(DefeatSystem.on_town_lost(repo, s, town, host), "the same loss again is nothing")
 	assert_eq([int(s.metrics["treasury"]), int(s.metrics["peasant_contentment"]), _opinions(s), s.world_log.size()],
 		after, "nothing moves twice")
 	assert_eq(_scheduled(s, DefeatSystem.EVENT_ID).size(), 1, "one beat")
@@ -347,7 +347,7 @@ func test_triggers_once_per_loss() -> void:
 	assert_eq(s.town_losses[0].to_dict(), {"town": town, "host": host, "day": s.absolute_day()}, "the loss's key")
 	# the same town lost again another day is a new loss
 	s.day += 1
-	assert_eq(DefeatSystem.on_town_lost(repo, s, town, host).size(), 1, "a second fall, another day")
+	assert_not_null(DefeatSystem.on_town_lost(repo, s, town, host), "a second fall, another day")
 	assert_eq(s.town_losses.size(), 2)
 
 
@@ -361,7 +361,7 @@ func test_capture_pays_the_cost_of_the_loss() -> void:
 	var ev := HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.ai_hosts[main].target_id)))
 	assert_eq(String(s.ai_hosts[main].mode), "HOLD", "the town fell")
 	assert_eq(int(s.metrics["treasury"]), 8500, "and the crown paid for it")
-	var kinds: Array = ev.map(func(e: Dictionary) -> String: return String(e.get("kind", "")))
+	var kinds: Array = ev.map(func(e: WarNews) -> String: return str(e.get("kind")))
 	assert_true(kinds.has("defeat_town_lost"), "the cost is among the day's events")
 	assert_lt(kinds.find("siege_fallen"), kinds.find("defeat_town_lost"), "the fall is told before its cost")
 	assert_eq(s.town_losses.size(), 1)
@@ -369,7 +369,7 @@ func test_capture_pays_the_cost_of_the_loss() -> void:
 	assert_eq(_scheduled(s, DefeatSystem.EVENT_ID).size(), 1, "the beat waits for the next roll")
 	# the battle letter gives the cost a line, with the event's own figure
 	var letter := MissiveWriter.battle_report(repo, s, [], SiegeSystem.news(ev))
-	var text := "\n".join(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(repo, null, f.told())))
+	var text := "\n".join(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of_the_tables(repo), f.told())))
 	assert_false(text.contains("[missing template"), text)
 	assert_true(text.contains("1500"), "the gold lost is told: " + text)
 	assert_true(text.contains(_label(town)), text)
@@ -385,8 +385,8 @@ func test_letter_line_drops_a_zero_figure() -> void:
 	for case: Array in [[1500, 8, true, true], [0, 8, false, true], [1500, 0, true, false], [0, 0, false, false]]:
 		var e := {"kind": "defeat_town_lost", "town": town, "host": _host("main"), "day": s.absolute_day(),
 			"gold": case[0], "morale": case[1], "opinion": [], "event_id": ""}
-		var letter := MissiveWriter.battle_report(repo, s, [], [e])
-		var text := "\n".join(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(repo, null, f.told())))
+		var letter := MissiveWriter.battle_report(repo, s, [], SiegeNews.of_rows([e]))
+		var text := "\n".join(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of_the_tables(repo), f.told())))
 		assert_false(text.contains("[missing template"), text)
 		assert_true(text.contains(_label(town)), text)
 		assert_false(text.contains(" 0 "), "no zero figure: " + text)

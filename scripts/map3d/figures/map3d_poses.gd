@@ -58,10 +58,10 @@ static func height_px(cam: Map3DCameraView, piece: Map3DPiece) -> float:
 ## Poses a second for a figure `px` high; INF for every frame. One that does more than stand is
 ## taken a class higher: its feet are seen against the ground, and its strokes are fast.
 static func rate(repo: DataRepository, px: float, stands: bool) -> float:
-	var small := px < repo.bal("map3d_pose_mid_px")
-	if px >= repo.bal("map3d_pose_full_px") or not small and not stands:
+	var small := px < LookTables.number("map3d_pose_mid_px")
+	if px >= LookTables.number("map3d_pose_full_px") or not small and not stands:
 		return INF
-	return repo.bal("map3d_pose_small_hz" if small and stands else "map3d_pose_mid_hz")
+	return LookTables.number("map3d_pose_small_hz" if small and stands else "map3d_pose_mid_hz")
 
 
 ## Where in the interval figure `index` of piece `code` has its turn, 0 to 1: however many figures a

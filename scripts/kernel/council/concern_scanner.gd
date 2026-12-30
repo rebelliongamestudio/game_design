@@ -36,6 +36,8 @@ static func scan(state: GameState, data: DataRepository, treasury_income: Varian
 	if grain_income != null:
 		a_month["grain"] = int(grain_income)
 	var weighed := {}
+	var win_back: WinBack.Plan = null   # one plan for both of its metrics: it asks every house
+	var planned := false
 	for row: ConcernRule in data.concerns:
 		var metric := row.metric
 		if weighed.has(metric) or not __counts(row, state, data):
@@ -43,18 +45,22 @@ static func scan(state: GameState, data: DataRepository, treasury_income: Varian
 		weighed[metric] = true
 		if metric == "treasury" and not out.is_empty():
 			continue   # the Steward speaks of the purse once
-		var value := __value_of(metric, state, data)
+		if __WIN_BACK.has(metric) and not planned:
+			win_back = WinBack.of(data, state)
+			planned = true
+		var value := float(win_back != null and win_back.step == __WIN_BACK[metric]) if __WIN_BACK.has(metric) \
+			else __value_of(metric, state, data)
 		if row.by_tick > 0 and a_month.has(metric):
 			value = __ahead(row, state, int(a_month[metric]))
 		var speaks_at := __speaks_at(row, state, data, bill)
 		if __past(row, value, speaks_at):
-			out.append({"seat": speaker(state, data, row.seat), "metric": metric, "value": value,
+			out.append({"seat": EmptySeats.speaker(data, state, row.seat), "metric": metric, "value": value,
 				"line": __line(row, state, data, bill), "told": row.told,
 				"severity": clampf(absf(value - speaks_at) / maxf(speaks_at, 1.0), 0.05, 1.0)})
 			if metric == EMPTY_CAPITAL:
 				out.back().merge({"faction": CapitalGuard.warned_of(data, state), "said": CapitalGuard.said(data)})
 			elif __WIN_BACK.has(metric):
-				out.back()["said"] = WinBack.of(data, state).said()
+				out.back()["said"] = win_back.said()
 			elif metric == "grain" and row.by_tick == 0:
 				out.back().merge(__stores_ahead(state, float(out.back()["line"]) - value, int(out.back()["line"]), a_month.get("grain")))
 	out.append_array(__factions(state, data))
@@ -68,7 +74,6 @@ static func __value_of(metric: String, state: GameState, data: DataRepository) -
 		EMPTY_SEATS: return CouncilSeats.to_fill(data, state).size()
 		OPEN_TOWNS: return float(state.town_walls.is_empty() and TownWalls.most_exposed(data, state) != "")
 		EMPTY_CAPITAL: return float(CapitalGuard.warned_of(data, state) != "")
-		TAKEN_TOWN, TAKEN_TOWN_CALL: return float(WinBack.is_next(data, state, __WIN_BACK[metric]))
 	return RealmFigures.now(data, state, metric)
 
 
@@ -119,17 +124,6 @@ static func __ahead(row: ConcernRule, state: GameState, a_month: int) -> float:
 	if Bond.is_noted(state):
 		return state.event_state.reckoning.figures[row.metric]
 	return float(state.metrics[row.metric]) + float(a_month) * float(maxi(row.by_tick - state.tick, 0))
-
-
-## Who speaks for `seat`: its own minister, or with the chair empty the first filled seat
-## of council_seats.csv. `seat` itself when nobody sits.
-static func speaker(state: GameState, data: DataRepository, seat: String) -> String:
-	if state.council.has(seat):
-		return seat
-	for other: String in data.seats:
-		if state.council.has(other):
-			return other
-	return seat
 
 
 ## Whether `value` of `metric` would worry a minister today.
@@ -185,7 +179,7 @@ static func treasury_months(state: GameState, data: DataRepository, a_month: int
 	var months := maxi(1, (maxi(int(state.metrics["treasury"]), 0) + drain - 1) / drain)
 	if months > warn:
 		return []
-	return [{"seat": speaker(state, data, "steward"), "metric": "treasury_months", "told": "treasury_months", "value": months,
+	return [{"seat": EmptySeats.speaker(data, state, "steward"), "metric": "treasury_months", "told": "treasury_months", "value": months,
 		"day": Calendar.date(state.tick + months - 1),
 		"severity": clampf(float(warn + 1 - months) / float(warn), 0.05, 1.0)}]
 

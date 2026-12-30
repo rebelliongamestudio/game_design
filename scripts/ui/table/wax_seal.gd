@@ -137,30 +137,28 @@ func refresh() -> void:
 	_waiting = []
 	__chairs = []
 	if not Engine.is_editor_hint() and session != null and session.kernel.state != null:
-		for seat: String in session.kernel.state.council:
-			var id := String(session.kernel.state.council[seat])
-			if id != "" and session.kernel.state.characters.has(id) and not id in _council:
+		for id: String in session.kernel.court.seats().values():
+			if session.kernel.people.has(id) and not id in _council:
 				_council.append(id)
 		__chairs = session.kernel.court.empty_chairs()
 		# an event waiting to be heard is its presenter's matter until answered
-		if session.kernel.state.pending_event != null:
-			var p := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm)
-			if p != "":
-				_waiting.append(p)
+		var p := ConversationBeats.event_presenter(session.kernel)
+		if p != "":
+			_waiting.append(p)
 		# two who have fallen out wait until the king rules
 		var debate := session.kernel.court.debate()
 		if debate != null:
 			for id: String in [debate.favours, debate.opposes]:
 				if not id in _waiting:
 					_waiting.append(id)
-		if session.kernel.current_report != null and not session.kernel.state.heard_all:
-			for id in ConversationBeats.waiting(session.kernel.current_report, session.kernel.state, session.kernel.data, session.kernel.court, session.advice_taken_today()):
-				if not id in session.kernel.state.heard_ids and not id in _waiting:
+		if session.kernel.current_report != null and not session.kernel.court.is_heard_out():
+			for id in ConversationBeats.waiting(session.kernel.current_report, session.kernel, session.advice_taken_today()):
+				if not session.kernel.court.was_heard(id) and not id in _waiting:
 					_waiting.append(id)
 	var names: Array = []
 	for id in _waiting:
 		names.append(Msg.person(id))
-	tooltip_text = Words.say(session.kernel.data, session.kernel.state, "ui.seal.enter") + ("" if names.is_empty() else "\n" + Words.say(session.kernel.data, session.kernel.state, "ui.seal.waiting", {"items": names}))
+	tooltip_text = Words.say(session.kernel.names, "ui.seal.enter") + ("" if names.is_empty() else "\n" + Words.say(session.kernel.names, "ui.seal.waiting", {"items": names}))
 	if stood != [_council, _waiting, __chairs]:   # most days bring the row nothing new, and drawing it takes a millisecond
 		_refit()
 	# the bubble rises under a miniature: somebody without a seat (event_presenters.csv's `person`) has none
@@ -187,7 +185,7 @@ func reword() -> void:
 
 
 func __word_bubble() -> void:
-	_bubble.text = Words.say(null, null, "ui.seal.bubble")
+	_bubble.text = Words.say(null, "ui.seal.bubble")
 
 
 ## Who the bubble speaks for now ("" none): a test seam.
@@ -336,18 +334,18 @@ func _get_tooltip(at_position: Vector2) -> String:
 	var chair := chair_at(at_position)
 	if chair != "":
 		var can_ask := not session.kernel.court.candidates_for(chair).is_empty()
-		return Words.say(session.kernel.data, session.kernel.state, "ui.seal.empty_chair" if can_ask else "ui.seal.nobody_to_ask",
+		return Words.say(session.kernel.names, "ui.seal.empty_chair" if can_ask else "ui.seal.nobody_to_ask",
 			{"seat": chair, "costs": session.kernel.data.seats[chair].vacancy_told()})
 	var id := councillor_at(at_position)
 	if id == "" or session == null or session.kernel.state == null:
 		return tooltip_text
-	var c: Character = session.kernel.state.characters[id]
-	var seat := Words.text(session.kernel.data, session.kernel.state, session.kernel.data.seats[c.seat].named()) \
+	var c := session.kernel.people.person(id)
+	var seat := Words.text(session.kernel.names, session.kernel.data.seats[c.seat].named()) \
 		if session.kernel.data.seats.has(c.seat) else c.seat.capitalize()
-	var line := Words.say(session.kernel.data, session.kernel.state, "ui.seal.tip",
+	var line := Words.say(session.kernel.names, "ui.seal.tip",
 		{"name": Msg.person(id), "office": seat, "opinion": UiPalette.format_delta(c.opinion)})
 	if id in _waiting:
-		line += "\n" + Words.say(session.kernel.data, session.kernel.state, "ui.seal.has_matter")
+		line += "\n" + Words.say(session.kernel.names, "ui.seal.has_matter")
 	return line
 
 func _draw() -> void:

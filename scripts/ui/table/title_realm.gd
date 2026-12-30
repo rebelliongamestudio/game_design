@@ -39,15 +39,15 @@ func _enter_tree() -> void:
 ## Whether the title can show the realm: the 3D map on and
 ## the pack's world built.
 static func available(data: DataRepository) -> bool:
-	return data.bal("map3d_default") > 0.0 \
+	return LookTables.number("map3d_default") > 0.0 \
 		and Map3DView.has_scene(data.map_id) \
-		and float(data.balance.get("ui_title_living", 1.0)) > 0.0
+		and LookTables.number("ui_title_living") > 0.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if preview == null:
-		preview = session.kernel.preview_campaign(int(session.kernel.data.bal("ui_title_seed")))
+		preview = session.kernel.preview_campaign(int(LookTables.number("ui_title_seed")))
 	_map_id = session.kernel.data.map_id
 	view = Map3DView.create(session.kernel.data).feed(func() -> GameState: return preview,   # whose reign the map draws
 		func() -> int: return session.clock.speed, func() -> float: return session.clock.day_progress,
@@ -76,9 +76,9 @@ func _open_step() -> void:
 	ctx.game.clock_fn = func() -> int: return 1
 	ctx.game.day_fn = func() -> float: return 0.0
 	view.daylight.picture = true
-	Map3DDaylight.set_hour(session.kernel.data.bal("ui_title_hour"))
-	_distance = session.kernel.data.bal("ui_title_distance_m")
-	_yaw = session.kernel.data.bal("ui_title_yaw_deg")
+	Map3DDaylight.set_hour(LookTables.number("ui_title_hour"))
+	_distance = LookTables.number("ui_title_distance_m")
+	_yaw = LookTables.number("ui_title_yaw_deg")
 	_centre = ctx.home()
 	_place()
 	opened.emit()
@@ -93,7 +93,7 @@ func _process(delta: float) -> void:
 	if _sweep_t >= 0.0:
 		_step_sweep(delta)
 		return
-	_yaw += session.kernel.data.bal("ui_title_drift_deg_per_s") * delta
+	_yaw += LookTables.number("ui_title_drift_deg_per_s") * delta
 	_place()
 
 func _place() -> void:
@@ -115,7 +115,7 @@ func sweep(to: GameState = null) -> void:
 	_sweep_t = 0.0
 
 func _step_sweep(delta: float) -> void:
-	_sweep_t = minf(_sweep_t + delta / maxf(session.kernel.data.bal("ui_title_sweep_s"), 0.01), 1.0)
+	_sweep_t = minf(_sweep_t + delta / maxf(LookTables.number("ui_title_sweep_s"), 0.01), 1.0)
 	var k := _sweep_t * _sweep_t * (3.0 - 2.0 * _sweep_t)  # smoothstep
 	var rig := view.get_node("Viewport/World/CameraRig") as Map3DCameraRig
 	_distance = lerpf(_sweep_from.x, rig.start_distance(), k)
@@ -164,9 +164,10 @@ func caption() -> Dictionary:
 	return caption_of(session.kernel.data, preview)
 
 static func caption_of(data: DataRepository, reign: GameState) -> Dictionary:
-	var land := LandAnswers.new(data, func() -> GameState: return reign)
+	var reign_now := func() -> GameState: return reign
+	var land := LandAnswers.new(data, reign_now)
 	var code := land.home_province()
 	var seat: Burg = data.burgs.get(data.provinces[code].capital_burg) if data.provinces.has(code) else null
 	var town := seat.label if seat != null else data.province_label(code)
 	return {"place": town, "house": land.crown(),
-		"season": Calendar.season_name(reign.tick if reign != null else 0)}
+		"season": TimeAnswers.new(data, reign_now).season()}

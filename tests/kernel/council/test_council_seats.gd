@@ -26,6 +26,11 @@ func __ask(who: String, seat := SEAT) -> ActionRequest:
 	return ActionRequest.make(CouncilSeats.RECRUIT, {"seat": seat, "candidate": who})
 
 
+func __price(request: ActionRequest) -> int:
+	return data.candidates.filter(func(row: SeatCandidate) -> bool:
+		return row.candidate == request.params["candidate"] and row.seat == request.params["seat"])[0].gold
+
+
 func __why(who: String, seat := SEAT) -> String:
 	return Msg.key_of(ActionSystem.new(data).validate(__ask(who, seat), state))
 
@@ -63,7 +68,7 @@ func test_the_chair_is_filled_and_paid_for() -> void:
 	assert_eq(String(state.council[SEAT]), QUEEN)
 	assert_eq((state.characters[QUEEN] as Character).seat, SEAT)
 	assert_eq(purse - float(state.metrics["treasury"]),
-		OrderCost.gold_of(data, CouncilSeats.RECRUIT) + CouncilSeats.price_of(data, __ask(QUEEN).params))
+		OrderCost.gold_of(data, CouncilSeats.RECRUIT) + __price(__ask(QUEEN)))
 	assert_eq(__opinion(QUEEN) - int(before[QUEEN]), int(data.bal("recruit_opinion")))
 	for who: String in [CORINA, TESSA]:
 		assert_eq(__opinion(who) - int(before[who]), int(data.bal("recruit_passed_over_opinion")), who + " was passed over")
@@ -118,8 +123,8 @@ func test_the_council_raises_the_empty_chair() -> void:
 	assert_eq(advice.map(func(s: Dictionary) -> String: return s["request"].params["candidate"]), [QUEEN, CORINA])
 	assert_ne(advice[0]["seat"], advice[1]["seat"])
 	for sug: Dictionary in advice:
-		var cost := Words.text(data, state, sug["tradeoff"])
-		var paid := roundi(OrderCost.gold_of(data, CouncilSeats.RECRUIT)) + CouncilSeats.price_of(data, sug["request"].params)
+		var cost := Words.text(NameAnswers.of(data, state), sug["tradeoff"])
+		var paid := roundi(OrderCost.gold_of(data, CouncilSeats.RECRUIT)) + __price(sug["request"])
 		assert_string_contains(cost, str(paid), "the whole price, the order's own gold in it")
 		assert_string_contains(cost, (state.characters[sug["request"].params["candidate"]] as Character).display_name)
 	__fill(QUEEN)
@@ -142,7 +147,7 @@ func test_a_month_with_the_chair_empty_and_one_with_it_taken() -> void:
 
 ## Who sits in the chair speaks for it and is found at the table.
 func test_the_new_one_speaks_from_the_chair() -> void:
-	assert_ne(ConcernScanner.speaker(state, data, SEAT), SEAT)
+	assert_ne(EmptySeats.speaker(data, state, SEAT), SEAT)
 	__fill(TESSA)
 	state.metrics["unrest"] = 90.0
 	var concerns := ConcernScanner.scan(state, data)
@@ -152,7 +157,7 @@ func test_the_new_one_speaks_from_the_chair() -> void:
 	var report := TickReport.new()
 	report.tick = state.tick
 	report.concerns = concerns
-	assert_true(ConversationBeats.build(report, state, data, SuiteData.court(data, state)).any(
+	assert_true(ConversationBeats.build(report, SuiteData.kernel(data, state)).any(
 		func(beat: ConversationBeats.Beat) -> bool:
 			return beat is ConversationBeats.OfMinister and beat.portrait_id == TESSA), "and is seen speaking")
 	assert_has(LocationSystem.occupants(data, state, Location.DEFAULT), TESSA)
@@ -161,9 +166,9 @@ func test_the_new_one_speaks_from_the_chair() -> void:
 
 
 func test_the_typed_order_knows_who_can_be_asked() -> void:
-	assert_string_contains(PromptBuilder.action_catalog(state, data, LawAnswers.new(data, func() -> GameState: return state), LandAnswers.new(data, func() -> GameState: return state), SuiteData.court(data, state), MusterAnswers.new(data, func() -> GameState: return state)), "seat chancellor: %s, %s, %s" % [QUEEN, CORINA, TESSA])
+	assert_string_contains(PromptBuilder.action_catalog(SuiteData.kernel(data, state)), "seat chancellor: %s, %s, %s" % [QUEEN, CORINA, TESSA])
 	__fill(QUEEN)
-	assert_false("Candidates for" in PromptBuilder.action_catalog(state, data, LawAnswers.new(data, func() -> GameState: return state), LandAnswers.new(data, func() -> GameState: return state), SuiteData.court(data, state), MusterAnswers.new(data, func() -> GameState: return state)))
+	assert_false("Candidates for" in PromptBuilder.action_catalog(SuiteData.kernel(data, state)))
 
 
 ## A scene that means Aldwin Reeve does not play for whoever has his chair.
@@ -232,8 +237,8 @@ func test_a_full_council_costs_nothing() -> void:
 	assert_eq(EmptySeats.vacant(data, state).size(), 0)
 	for seat: String in data.seats:
 		if data.seats[seat].founding:
-			assert_ne(Words.text(data, state, data.seats[seat].vacancy_told()), "")
-			assert_false(Words.text(data, state, data.seats[seat].vacancy_told()).begins_with("council."), seat)
+			assert_ne(Words.text(NameAnswers.of(data, state), data.seats[seat].vacancy_told()), "")
+			assert_false(Words.text(NameAnswers.of(data, state), data.seats[seat].vacancy_told()).begins_with("council."), seat)
 
 
 ## Whoever takes a second office leaves the first: nobody sits twice.

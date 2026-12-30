@@ -144,7 +144,7 @@ func test_a_camera_move_refreshes_the_houses() -> void:
 	# map3d_house_view_m, must rebuild through the SAME camera_moved seam —
 	# never lazily, never only once.
 	v._rig.place(
-		v.context().bounds.position, session.kernel.data.bal("map3d_zoom_min_m"), 0.0)
+		v.context().bounds.position, LookTables.number("map3d_zoom_min_m"), 0.0)
 	assert_ne(houses.counts(), at_home, "camera_moved drove a fresh refresh() away from home")
 
 
@@ -155,14 +155,14 @@ func test_the_roads_are_one_builder_writing_lines_and_bridges() -> void:
 	assert_not_null(roads, "the pack's roads draped on the ground")
 	var mat := roads.surface_get_material(0) as ShaderMaterial
 	assert_eq(mat.render_priority, Map3DPriority.ROADS)
-	assert_eq(mat.get_shader_parameter("width_m"), session.kernel.data.bal("map3d_road_width_m"))
+	assert_eq(mat.get_shader_parameter("width_m"), LookTables.number("map3d_road_width_m"))
 
 
 ## Two bridges far apart are two meshes, so the one off the screen is not drawn; two beside each
 ## other are one.
 func test_the_bridges_are_cut_by_place() -> void:
 	var v := _view()
-	var cell := session.kernel.data.bal("map3d_bridge_cell_m")
+	var cell := LookTables.number("map3d_bridge_cell_m")
 	var list: Array[Map3DBridges.Bridge] = []
 	for x: float in [10.0, 100.0, cell * 3.0]:
 		var bridge := Map3DBridges.Bridge.new()

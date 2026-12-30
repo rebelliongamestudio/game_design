@@ -7,9 +7,9 @@ extends VBoxContainer
 @export var displeased := Color("9b2c1f")
 
 
-func show_person(repo: DataRepository, state: GameState, id: String, points: int, why: String) -> void:
+func show_person(names: NameAnswers, id: String, points: int, why: String) -> void:
 	%Face.texture = CharacterPortrait.texture_for(id)
-	%Name.text = Words.person_name(repo, state, id)
+	%Name.text = Words.person_name(names, id)
 	%Points.text = LawWords.points(points)
 	%Points.add_theme_color_override(&"font_color", pleased if points > 0 else displeased)
 	tooltip_text = "%s\n%s" % [%Name.text, why]

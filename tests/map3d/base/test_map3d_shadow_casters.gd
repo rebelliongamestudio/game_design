@@ -30,7 +30,7 @@ func _box(at: Vector3) -> MeshInstance3D:
 
 ## A thing so high that it is just map3d_shadow_min_px at `away` metres.
 func _tall_at(away: float) -> float:
-	return away * _ctx.cam.px_per_dist() * session.kernel.data.bal("map3d_shadow_min_px")
+	return away * _ctx.cam.px_per_dist() * LookTables.number("map3d_shadow_min_px")
 
 
 func test_a_thing_casts_while_it_is_high_enough_on_the_screen() -> void:
@@ -82,7 +82,7 @@ func test_a_market_stall_stops_casting_before_its_town_does() -> void:
 	_ctx.cam.camera.position = Vector3(at.x, ground + 100.0, at.y)
 	_ctx.cam.camera_moved.emit()
 	assert_eq(_cast_of(houses), {"stall_red": ON, "church": ON})
-	_ctx.cam.distance = session.kernel.data.bal("map3d_house_shadow_view_m") - 1.0
+	_ctx.cam.distance = LookTables.number("map3d_house_shadow_view_m") - 1.0
 	_ctx.cam.camera.position.y = ground + _ctx.cam.distance
 	_ctx.cam.camera_moved.emit()
 	assert_eq(_cast_of(houses), {"stall_red": OFF, "church": ON})

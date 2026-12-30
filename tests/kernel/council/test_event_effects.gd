@@ -139,7 +139,7 @@ func test_a_decree_is_the_laws_screens_order() -> void:
 	assert_eq(StateRecord.save_table(s.law_in_force), StateRecord.save_table(twin.law_in_force), "nothing is in force before a courier arrives")
 	for code: String in MapOwnership.provinces_of(data, s, data.resolve_realm("player_realm")):
 		assert_eq(LawSystem.value(data, s, "grain_ration", code), "market", code)
-	var law: EventEffects.LawSet = res.filter(func(e: Effect) -> bool: return e is EventEffects.LawSet)[0]
+	var law: Effect.LawSet = res.filter(func(e: Effect) -> bool: return e is Effect.LawSet)[0]
 	assert_eq([law.law, law.value, law.was, law.couriers], ["grain_ration", "release", "market", s.couriers.size()])
 	assert_eq(law.days, quote.max_days)
 	assert_eq(Msg.key_of(law.reason), "law.reason.decreed")
@@ -304,7 +304,7 @@ func test_a_save_that_still_holds_a_dead_man_plays_on() -> void:
 
 ## Gives `who` as a prisoner to a raider regiment that stands on the map; its code.
 func __take_prisoner(who: String) -> String:
-	data.story_needs.erase(who)   # as in a reign from before the story kept its people (StoryPeople)
+	SuiteData.let_go_of(data, s, who)   # as in a reign from before the story kept its people (StoryPeople)
 	var raiders := data.resolve_realm("raider_realm")
 	var foe: String = s.army_roster.keys().filter(func(c: String) -> bool:
 		return ArmySystem.realm_of(data, c, s) == raiders and MilitaryRoster.fit(s, c) > 100)[0]

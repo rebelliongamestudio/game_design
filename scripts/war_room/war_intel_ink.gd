@@ -13,7 +13,7 @@ static func cache_key(room: WarRoomAnswers, sheet: Variant) -> int:
 
 
 ## The state only words what is said.
-static func strokes(repo: DataRepository, state: GameState, room: WarRoomAnswers, land: LandAnswers, letters: LetterAnswers, sheet: Dictionary,
+static func strokes(repo: DataRepository, names: NameAnswers, room: WarRoomAnswers, land: LandAnswers, letters: LetterAnswers, sheet: Dictionary,
 		tex_px: int) -> Dictionary:
 	var r: Rect2 = sheet["rect"]
 	var k := float(tex_px) / r.size.x
@@ -31,11 +31,11 @@ static func strokes(repo: DataRepository, state: GameState, room: WarRoomAnswers
 		if not r.has_point(at):
 			continue
 		var kind := land.weather_now(code)
-		var look := Weather.kind_of(repo, kind)
+		var look := WeatherKind.find(repo, kind)
 		if look.rainfall <= 0.0 and look.snowfall <= 0.0 and look.overcast < 0.5:
 			continue   # fair weather is not news
 		(out["weather"] as Array).append({"at": (at - r.position) * k, "rain": look.rainfall, "snow": look.snowfall,
-			"overcast": look.overcast, "label": Weather.label_of(repo, kind)})
+			"overcast": look.overcast, "label": WeatherKind.label_of(repo, kind)})
 	# a province foraged bare is named so at its centre
 	for code in land.stripped_bare():
 		var at := repo.provinces[code].at
@@ -43,9 +43,9 @@ static func strokes(repo: DataRepository, state: GameState, room: WarRoomAnswers
 			(out["stripped"] as Array).append({"at": (at - r.position) * k,
 				"text": Words.word("conduct", "ink_stripped")})
 	# the known hazards in play: hatched by kind, outlined, named
-	var gap := repo.bal("war_hazard_hatch_km") / WarMarks.km_per_px(repo) * k
+	var gap := LookTables.number("war_hazard_hatch_km") / WarMarks.km_per_px(repo) * k
 	for h in room.hazards():
-		var ink := Hazards.kind_of(repo, h.kind).ink
+		var ink := HazardKind.find(repo, h.kind).ink
 		if ink == "none":
 			continue
 		var polys: Array = []
@@ -66,31 +66,31 @@ static func strokes(repo: DataRepository, state: GameState, room: WarRoomAnswers
 			continue
 		var left := h.months_left
 		(out["hazards"] as Array).append({"ink": ink, "lines": hatch_lines(polys, ink, gap),
-			"dots": hatch_dots(polys, ink, gap * repo.bal("war_hazard_dot_ratio")), "edges": outline(polys),
-			"at": name_at(centres, centre, tex_rect, repo.bal("war_intel_hazard_label_px")),
-			"text": Words.hazard_name(repo, state, h.label) if left < 0 \
-				else Words.say(repo, state, "ui.war.hazard_left",
-					{"name": Words.hazard_name(repo, state, h.label), "count": left})})
+			"dots": hatch_dots(polys, ink, gap * LookTables.number("war_hazard_dot_ratio")), "edges": outline(polys),
+			"at": name_at(centres, centre, tex_rect, LookTables.number("war_intel_hazard_label_px")),
+			"text": Words.hazard_name(names, h.label) if left < 0 \
+				else Words.say(names, "ui.war.hazard_left",
+					{"name": Words.hazard_name(names, h.label), "count": left})})
 	for m in letters.spy_reports():
 		var at := Vector2(m.subject.at)
 		if not r.has_point(at):
 			continue
 		var spread := 0.0
-		var text := Words.text(repo, state, m.title)
+		var text := Words.text(names, m.title)
 		for f in m.facts:
 			var span := f as Missive.Span
 			if span != null:
 				spread = float(span.hi - span.lo) / maxf(float(span.hi), 1.0)
-				text = "%s ≈ %s–%s" % [Words.text(repo, state, span.label), WarRoom.group(span.lo), WarRoom.group(span.hi)]
+				text = "%s ≈ %s–%s" % [Words.text(names, span.label), WarRoom.group(span.lo), WarRoom.group(span.hi)]
 				break
-		text += " · " + Words.word("ui.missive.column", m.column) + " · " + Words.text(repo, state, Calendar.date_of_day(m.day))
+		text += " · " + Words.word("ui.missive.column", m.column) + " · " + Words.text(names, Calendar.date_of_day(m.day))
 		(out["spies"] as Array).append({"at": (at - r.position) * k,
-			"radius": repo.bal("war_intel_spy_ring_px") * (1.0 + spread * repo.bal("war_intel_spy_spread_k")), "text": text})
+			"radius": LookTables.number("war_intel_spy_ring_px") * (1.0 + spread * LookTables.number("war_intel_spy_spread_k")), "text": text})
 	for army in room.armies_of_others():
 		var at := MapCoords.metres_to_pack(repo, army.at)
 		if r.has_point(at):
-			(out["armies"] as Array).append({"at": (at - r.position) * k, "radius": repo.bal("war_intel_spy_ring_px"),
-				"text": Words.text(repo, state, army.said)})
+			(out["armies"] as Array).append({"at": (at - r.position) * k, "radius": LookTables.number("war_intel_spy_ring_px"),
+				"text": Words.text(names, army.said)})
 	return out
 
 

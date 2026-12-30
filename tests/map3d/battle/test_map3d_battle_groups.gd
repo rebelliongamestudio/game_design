@@ -34,7 +34,7 @@ static func _spots(piece: Map3DPiece) -> Array:
 
 func test_a_unit_stands_in_four_files_by_three_ranks_and_thins_from_the_back() -> void:
 	var repo := SuiteData.open_country(SuiteData.repo())
-	repo.balance["map3d_battle_walk_s"] = 0.0  # the places themselves, not the walk to them
+	LookTables.numbers["map3d_battle_walk_s"] = 0.0  # the places themselves, not the walk to them
 	var state := Scenario.contact(repo, 10)
 	var foe := String(state.foes.keys()[0])
 	Personnel.replace(repo, state, foe, 950)
@@ -144,7 +144,7 @@ func test_real_encounter_retains_ordinary_figure_size_and_returns_to_it() -> voi
 		assert_true(piece.in_battle())
 		layer._place(code, piece)
 		for group: Map3DPiece.Group in piece.battle.groups:
-			assert_almost_eq(group.figure.build.node.scale.x, float(scales[code]) / repo.bal("map3d_piece_size"), 0.0001,
+			assert_almost_eq(group.figure.build.node.scale.x, float(scales[code]) / LookTables.number("map3d_piece_size"), 0.0001,
 				code + " keeps its ordinary miniature size on contact")
 	assert_eq(SaveLoad.state_hash(state), frozen, "drawing never changes the saved battle")
 	state.battles.clear()
@@ -168,8 +168,8 @@ func test_every_battle_arm_uses_its_ordinary_reference_scale() -> void:
 		autofree(ordinary.build.node)
 		var piece := Map3DBattleGroups.build(repo, UnitSign.of(repo, reg), Fixture.sample([[0, 1, "front"]], 90))
 		add_child_autofree(piece.build.node)
-		var reference := Map3DGeometry.distance_for_bar(repo, ctx.meta, repo.bal("map3d_zoom_start_scale"), ctx.cam.view_size.y)
-		var expected := Map3DUnits.scale_for(repo, repo.bal("map3d_fov_deg"), ctx.cam.view_size.y,
+		var reference := Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), ctx.cam.view_size.y)
+		var expected := Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), ctx.cam.view_size.y,
 			reference, ordinary.build.height_m, ordinary.build.size)
 		Map3DBattleGroups.place(ctx, ctx.cam, piece, Vector2.ZERO, false)
 		assert_almost_eq(piece.battle.groups[0].figure.build.node.scale.x, expected, 0.0001,
@@ -204,7 +204,7 @@ func test_hand_computed_world_points_and_facing() -> void:
 	var repo := SuiteData.repo()
 	repo.map_info["distance_unit"] = "km"
 	repo.map_info["distance_scale"] = "0.01"
-	repo.balance["map3d_battle_walk_s"] = 0.0   # the points and facing themselves, not the walk to them
+	LookTables.numbers["map3d_battle_walk_s"] = 0.0   # the points and facing themselves, not the walk to them
 	var ctx := Map3DContext.new(repo, {"pack_origin": [-100, 50], "m_per_px": 2.0})
 	ctx.height_fn = func(xz: Vector2) -> float: return xz.x * 0.1
 	var reg: Unit = Units.regiments_of(repo, repo.resolve_realm("player_realm"))[0]
@@ -419,8 +419,8 @@ func test_group_signal_uses_built_dimensions_and_camp_keeps_ordinary_scale() -> 
 	Map3DBattleGroups.place(ctx, ctx.cam, piece, Vector2.ZERO, false)
 	var ordinary := Map3DFormation.of_regiment(repo, UnitSign.of(repo, reg), 1, 1.6)
 	autofree(ordinary.build.node)
-	var reference := Map3DGeometry.distance_for_bar(repo, ctx.meta, repo.bal("map3d_zoom_start_scale"), ctx.cam.view_size.y)
-	var expected := Map3DUnits.scale_for(repo, repo.bal("map3d_fov_deg"), ctx.cam.view_size.y, reference,
+	var reference := Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), ctx.cam.view_size.y)
+	var expected := Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), ctx.cam.view_size.y, reference,
 		ordinary.build.height_m, ordinary.build.size)
 	assert_almost_eq(float(piece.seat.camp_scale), expected, 0.0001)
 	var empty := Map3DBattleGroups.build(repo, UnitSign.of(repo, reg), Fixture.sample([]))
@@ -556,8 +556,8 @@ func test_ghost_nodes_keep_last_known_geometry_after_hidden_mutation() -> void:
 	layer._place(key, piece)
 	var node: Node3D = piece.build.node
 	var before := node.global_transform
-	var reference := Map3DGeometry.distance_for_bar(repo, ctx.meta, repo.bal("map3d_zoom_start_scale"), ctx.cam.view_size.y)
-	var old_scale := Map3DUnits.scale_for(repo, repo.bal("map3d_fov_deg"), ctx.cam.view_size.y, reference, piece.build.height_m, piece.build.size * repo.bal("map3d_piece_size"))
+	var reference := Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), ctx.cam.view_size.y)
+	var old_scale := Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), ctx.cam.view_size.y, reference, piece.build.height_m, piece.build.size * LookTables.number("map3d_piece_size"))
 	assert_almost_eq(node.scale.x, old_scale, 0.001, "a ghost is a piece like any other")
 	assert_almost_eq(float(piece.seat.camp_scale), old_scale, 0.001)
 	ctx.cam.distance *= 2.0
@@ -578,8 +578,8 @@ func test_ghost_nodes_keep_last_known_geometry_after_hidden_mutation() -> void:
 
 func test_physical_groups_keep_informed_attack_chains_and_slot_keys() -> void:
 	var repo := SuiteData.repo()
-	repo.balance["map3d_unit_chain_rest_min_s"] = 0.0
-	repo.balance["map3d_unit_chain_rest_max_s"] = 0.0
+	LookTables.numbers["map3d_unit_chain_rest_min_s"] = 0.0
+	LookTables.numbers["map3d_unit_chain_rest_max_s"] = 0.0
 	var reg: Unit = null
 	for row: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm")):
 		if Units.piece_of(repo, row) == "infantry":
@@ -710,8 +710,8 @@ func test_every_ordinary_arm_retains_original_readable_scale() -> void:
 		if piece == null: continue
 		layer._walk.put(code, Vector2.ZERO)
 		layer._place(code, piece)
-		var reference := Map3DGeometry.distance_for_bar(repo, ctx.meta, repo.bal("map3d_zoom_start_scale"), ctx.cam.view_size.y)
-		var expected := Map3DUnits.scale_for(repo, repo.bal("map3d_fov_deg"), ctx.cam.view_size.y, reference, piece.build.height_m, piece.build.size * repo.bal("map3d_piece_size"))
+		var reference := Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), ctx.cam.view_size.y)
+		var expected := Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), ctx.cam.view_size.y, reference, piece.build.height_m, piece.build.size * LookTables.number("map3d_piece_size"))
 		assert_almost_eq(piece.build.node.scale.x, expected, 0.0001, arm + " original scale")
 		checked[arm] = true
 	assert_true(checked.has("infantry"))

@@ -63,7 +63,7 @@ func _enter_tree() -> void:
 		add_child(session)
 	Session.provide(self, session)
 	if session.frame_share == null:
-		session.frame_share = FrameShare.new(session.kernel.data)
+		session.frame_share = FrameShare.new()
 		add_child(session.frame_share)
 
 ## The tables did not load (a build without its files, a damaged install): nothing of the game
@@ -71,7 +71,7 @@ func _enter_tree() -> void:
 func __stop_without_data() -> void:
 	push_error("the game's data did not load: " + DataRepository.last_error)
 	process_mode = Node.PROCESS_MODE_DISABLED
-	OS.alert(Words.say(null, null, "ui.launch.no_data", {"why": DataRepository.last_error}),
+	OS.alert(Words.say(null, "ui.launch.no_data", {"why": DataRepository.last_error}),
 		String(ProjectSettings.get_setting("application/config/name")))
 	get_tree().quit(1)
 
@@ -111,11 +111,13 @@ func __prepare() -> void:
 	get_window().min_size = MIN_WINDOW_SIZE
 	# One game-wide Theme, inherited by every screen (see UiPalette).
 	theme = UiPalette.build_theme()
-	add_child(InterfaceSounds.new(session.kernel.data.balance))
+	LookTables.all()   # read before its numbers are handed over whole
+	add_child(InterfaceSounds.new(LookTables.numbers))
 	session.menu_requested.connect(toggle_pause_menu)
 	session.on(&"decision", battles.on_decision_changed)
 	session.on(&"day_stopped", day.on_day_stopped)
-	game_settings.load_saved(session.kernel.data.balance)
+	day.listen()
+	game_settings.load_saved(LookTables.numbers)
 	game_settings.changed.connect(__on_setting_changed)
 	game_settings.graphics_asked.connect(open_graphics_page)
 	EffectsLoudness.apply(game_settings.effects_percent())
@@ -194,7 +196,7 @@ func begin_new_reign() -> void:
 	# The reign and its opening month go in one step: the month runs only on a
 	# reign that started (the kernel's next_tick does nothing without one).
 	var started := {}
-	session.send(&"start_campaign", [int(session.kernel.data.bal("ui_title_seed"))], func(r: Kernel.Result) -> void: started["result"] = r)
+	session.send(&"start_campaign", [int(LookTables.number("ui_title_seed"))], func(r: Kernel.Result) -> void: started["result"] = r)
 	await session.ask(&"next_tick")   # the opening month
 	if started["result"] != Kernel.Result.OK:
 		__entering = false
@@ -266,6 +268,7 @@ func _land_on_table() -> void:
 ## The frame: the map, the main story's event, then the play clock while time may run.
 func _process(delta: float) -> void:
 	day.refresh_map()
+	reports.open_held()
 	day.bring_story()
 	battles.bring_decision()
 	if day.time_may_run():
@@ -312,7 +315,8 @@ func _build_pause_menu() -> void:
 	var col := _pause_menu.get_node("Panel/Col")
 	(col.get_node("Resume") as Button).pressed.connect(toggle_pause_menu)
 	(col.get_node("SaveGame") as Button).pressed.connect(_on_menu_save)
-	(col.get_node("LoadGame") as Button).pressed.connect(load_saved_reign)
+	var load_row := col.get_node("LoadGame") as Button
+	load_row.pressed.connect(__press_to_load.bind(load_row))
 	var restart := col.get_node("Restart") as Button
 	restart.pressed.connect(__press_to_leave.bind(restart, restart_reign))
 	_pause_status = col.get_node("Status")
@@ -322,11 +326,11 @@ func _build_pause_menu() -> void:
 		col.add_child(b)
 		col.move_child(b, col.get_node("KeyNote").get_index())
 	for b: Button in col.find_children("*", "Button", false, false):
-		if b != restart and b != __quit:
+		if b != load_row and b != restart and b != __quit:
 			b.pressed.connect(__ask_no_more)
 	__dev_tools = load("res://scenes/panels/dev_tools.tscn").instantiate()
 	__dev_tools.event_opened.connect(__hear_opened_event)
-	__dev_tools.ran_on.connect(__leave_the_talk)
+	__dev_tools.ran_on.connect(__catch_up)
 	_pause_menu.add_child(__dev_tools)
 	place_overlay(_pause_menu, func(new_state: State) -> void: if new_state == State.MENU: _pause_menu.hide())
 
@@ -335,6 +339,11 @@ func __hear_opened_event() -> void:
 	_pause_menu.visible = false
 	__leave_the_talk()
 	bring_event()
+
+## DEV MODE has run the reign on: what stood before the king is of days that are over.
+func __catch_up() -> void:
+	battles.catch_up()
+	__leave_the_talk()
 
 ## Back to the court from a talk that DEV MODE's orders have overtaken.
 func __leave_the_talk() -> void:
@@ -450,16 +459,17 @@ func quit_button() -> Button:
 
 # --- Leaving a reign ----------------------------------------------------------
 # A reign that holds what its save does not is ended only by a second press on the
-# same row: Restart, Quit to Desktop, or the window's own close. The first press
-# says so, with Save Game beside it.
+# same row: Load Game, Restart, Quit to Desktop, or the window's own close. The
+# first press says so.
 
 ## Ends the program. A test puts its own here.
 var quit_now: Callable = func() -> void: get_tree().quit()
-## The pause menu's Quit row; whichever of it and Restart waits for its second
-## press, and the words it had.
+## The pause menu's Quit row; whichever row waits for its second press, the words
+## it had, and the status line that asked.
 var __quit: Button
 var __asked: Button
 var __asked_words := ""
+var __asked_line := Msg.ok()
 
 func __quit_game() -> void:
 	tools.leave_war_room(quit_now)
@@ -468,8 +478,17 @@ func __quit_game() -> void:
 func __would_lose() -> bool:
 	return state != State.MENU and session.kernel.unsaved and not session.kernel.court.is_crown_lost()
 
-## A press on `button`, which ends the reign by `leave`.
-func __press_to_leave(button: Button, leave: Callable) -> void:
+## The pause menu's Load Game. With no save there is nothing to ask about: the load says why.
+## The line is its own: there is one save, and Save Game would overwrite what is to be loaded.
+func __press_to_load(button: Button) -> void:
+	if FileAccess.file_exists(session.save_path):
+		__press_to_leave(button, load_saved_reign, "ui.menu.unsaved_load")
+		return
+	__ask_no_more()
+	load_saved_reign()
+
+## A press on `button`, which ends the reign by `leave`; `line` is what the first press says.
+func __press_to_leave(button: Button, leave: Callable, line := "ui.menu.unsaved") -> void:
 	var asked := __asked == button
 	__ask_no_more()
 	if asked or not __would_lose():
@@ -477,8 +496,9 @@ func __press_to_leave(button: Button, leave: Callable) -> void:
 		return
 	__asked = button
 	__asked_words = button.text
-	button.text = Words.say(null, null, "ui.dossier.press_again", {"order": __asked_words})
-	__say_in_pause(Msg.make("ui.menu.unsaved"))
+	button.text = Words.say(null, "ui.dossier.press_again", {"order": __asked_words})
+	__asked_line = Msg.make(line)
+	__say_in_pause(__asked_line)
 
 ## Takes the question back: another row is pressed, or the menu shuts or opens.
 func __ask_no_more() -> void:
@@ -486,7 +506,7 @@ func __ask_no_more() -> void:
 		return
 	__asked.text = __asked_words
 	__asked = null
-	if _pause_said == Msg.make("ui.menu.unsaved"):
+	if _pause_said == __asked_line:
 		__say_in_pause(Msg.ok())
 
 ## The window's close (its button, or the system's quit key) is Quit to Desktop by
@@ -515,9 +535,9 @@ func toggle_pause_menu() -> void:
 
 ## The council proposes orders for ever, or only in its first year.
 func __turn_council_help() -> void:
-	var kept := session.kernel.state.council_phase_kept
+	var kept := session.kernel.court.keeps_to_a_phase()
 	var reminded := not session.kernel.court.proposes_orders()
-	await session.ask(&"keep_council_phase", ["" if kept != "" else CouncilPhase.GUIDED])
+	await session.ask(&"keep_council_phase", ["" if kept else CouncilPhase.GUIDED])
 	__word_council_help()
 	if current_screen is CourtScreen and session.kernel.current_report != null:   # its column shows what may be proposed now
 		(current_screen as CourtScreen).enter_court(session.kernel.current_report)
@@ -526,9 +546,8 @@ func __turn_council_help() -> void:
 
 
 func __word_council_help() -> void:
-	var state_now := session.kernel.state
-	if state_now != null:
-		__council_help.text = Words.say(null, null, "ui.settings.council_help_first_year" if state_now.council_phase_kept == "" \
+	if session.kernel.state != null:
+		__council_help.text = Words.say(null, "ui.settings.council_help_first_year" if not session.kernel.court.keeps_to_a_phase() \
 			else "ui.settings.council_help_always")
 
 
@@ -547,7 +566,7 @@ func _on_menu_save() -> void:
 ## The pause menu's status line: `said`, worded again when the language changes.
 func __say_in_pause(said: Dictionary) -> void:
 	_pause_said = said
-	_pause_status.text = Words.text(session.kernel.data, session.kernel.state, said)
+	_pause_status.text = Words.text(session.kernel.names, said)
 
 ## The title's two doors into a reign (the shell's hook, called as it shows the title).
 func _wire_title(menu: Node) -> void:

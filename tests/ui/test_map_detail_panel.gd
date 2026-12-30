@@ -16,6 +16,19 @@ func _grid_texts(p: MapDetailPanel) -> Array[String]:
 		out.append((l as Label).text)
 	return out
 
+## A stack of marks that opens chooses nothing, so the map says it by a signal of its own.
+func test_a_stack_that_opens_is_heard_as_men() -> void:
+	var sounds := InterfaceSounds.new({"ui_sound_hold_s": 0.0, "ui_sound_quiet_s": 0.0})
+	var heard: Array[String] = []
+	sounds.heard.connect(func(kind: String, _take: String) -> void: heard.append(kind))
+	add_child_autofree(sounds)
+	var view: Map3DView = autofree(Map3DView.new())
+	_panel().follow(view)
+	view.stack_opened.emit()
+	await wait_process_frames(3)
+	assert_eq(heard, ["unit"] as Array[String])
+
+
 func test_a_town_gets_a_card() -> void:
 	session.run(&"start_campaign", [42])
 	give_model()
@@ -91,7 +104,7 @@ func test_a_card_wears_the_arms_of_its_house() -> void:
 	var mine := MapOwnership.provinces_of(session.kernel.data, session.kernel.state, session.kernel.data.resolve_realm("player_realm"))[0]
 	p.show_province(mine)
 	await wait_process_frames(1)
-	var house := MapManors.house_name_of(session.kernel.data, mine)
+	var house := Province.house_name_of(session.kernel.data, mine)
 	assert_not_null(p.shield().texture)
 	assert_same(p.shield().texture, HouseArms.texture_of_house(session.kernel.data, session.kernel.land, house))
 	var cell: int = MapManors.manors_of_province(session.kernel.data, mine, session.kernel.state)[0]
@@ -179,7 +192,7 @@ func test_a_courier_flies_his_kingdoms_arms() -> void:
 	p.show_target(MapTarget.courier(c.id))
 	await wait_process_frames(1)
 	assert_true(p.visible)
-	assert_eq(p.title_label().text, Words.text(session.kernel.data, session.kernel.state, CourierCard.title(session.kernel.data, session.kernel.state, c.id)))
+	assert_eq(p.title_label().text, Words.text(session.kernel.names, CourierCard.title(session.kernel.data, session.kernel.state, c.id)))
 	assert_not_null(HouseArms.texture_of_kingdom(session.kernel.data, mine), "the realm has arms to fly")
 	assert_same(p.shield().texture, HouseArms.texture_of_kingdom(session.kernel.data, mine))
 
@@ -222,7 +235,7 @@ func test_a_manor_card_buys_the_manor_from_its_button() -> void:
 	await wait_process_frames(1)
 	assert_true(p.visible)
 	assert_eq(p.shown_manor(), cell)
-	assert_eq(p.title_label().text, MapManors.label_of(session.kernel.data, cell))
+	assert_eq(p.title_label().text, ManorPlace.label_of(session.kernel.data, cell))
 	# Fog: this manor is
 	# "general" — a house's, in a realm province the crown does not
 	# control — but the price is not one of the fogged figures, so it still
@@ -311,7 +324,7 @@ func test_a_manor_card_shows_its_slots_and_a_build_fills_one() -> void:
 	assert_true(p.card_slots.select(code))
 	assert_string_contains(p.card_slots.menu.get_item_text(p.card_slots.menu.selected), " %dd: " % ManorBuildings.days_to_build(session.kernel.data, session.kernel.state, cell, code),
 		"the days are on the entry, and what it brings after them")
-	assert_eq((p.card_slots.menu.get_parent().get_node("Brings") as Label).text, CardSlots.building_tooltip(session.kernel.data, code),
+	assert_eq((p.card_slots.menu.get_parent().get_node("Brings") as Label).text, CardSlots.building_tooltip(session.kernel.names, code),
 		"what the chosen one brings is said whole under the menu")
 	assert_string_contains(p.card_slots.menu.get_item_tooltip(p.card_slots.menu.selected), rule.label,
 		"the entry says what the building yields")
@@ -409,10 +422,10 @@ func test_a_manor_card_shows_its_painting_its_facts_as_icons_and_its_output_rate
 		# Cut to its scene: a band ui_manor_painting_aspect wide
 		# to 1 high, never over ui_manor_painting_max_share of the card.
 		var h := p.card_painting.box.custom_minimum_size.y
-		assert_lte(h, maxf(p.size.y * session.kernel.data.bal("ui_manor_painting_max_share"), 72.0) + 1.0,
+		assert_lte(h, maxf(p.size.y * LookTables.number("ui_manor_painting_max_share"), 72.0) + 1.0,
 			"at most its share of the card")
-		assert_almost_eq(h, maxf(minf(p.card_painting.box.size.x / session.kernel.data.bal("ui_manor_painting_aspect"),
-			p.size.y * session.kernel.data.bal("ui_manor_painting_max_share")), 72.0), 1.0, "its scene's band")
+		assert_almost_eq(h, maxf(minf(p.card_painting.box.size.x / LookTables.number("ui_manor_painting_aspect"),
+			p.size.y * LookTables.number("ui_manor_painting_max_share")), 72.0), 1.0, "its scene's band")
 	assert_eq(p.fields().get_child_count(), 0, "a manor has no text rows, only icons")
 	# Named rows in sections (ui_manor_card_rows): one column.
 	assert_eq(p.card_stats.grid_node.columns, 1, "a manor's facts are named rows")
@@ -738,7 +751,7 @@ func test_an_idle_building_says_so_in_its_slot() -> void:
 		if n is ResourceIcon:
 			icon = n
 	assert_not_null(icon)
-	assert_almost_eq(icon.modulate.a, session.kernel.data.bal("ui_slot_idle_alpha"), 0.001, "its art dimmed by the balance row")
+	assert_almost_eq(icon.modulate.a, LookTables.number("ui_slot_idle_alpha"), 0.001, "its art dimmed by the balance row")
 
 
 ## A province's facts
@@ -773,6 +786,20 @@ func test_a_province_card_reads_in_sections() -> void:
 		assert_string_contains((pop.get_child(1) as Label).text, ",", "grouped thousands")
 
 
+## A province's card counts all its towns and names as many as `province_card_max_towns` says.
+func test_a_province_card_counts_its_towns_and_names_the_first() -> void:
+	session.run(&"start_campaign", [42])
+	LookTables.numbers["province_card_max_towns"] = 1.0
+	var p := _panel()
+	await wait_process_frames(1)
+	var mine := session.kernel.land.home_province()
+	var towns := (session.kernel.cards.card_of(MapTarget.province(mine)) as FactCard.Land).towns
+	assert_gt(towns.size(), 1, "it has more than are named")
+	p.show_province(mine)
+	await wait_process_frames(1)
+	assert_has(_grid_texts(p), "%d: %s" % [towns.size(), towns[0]])
+
+
 ## An entry of the build menu names the building, in either language: the verb is the button's.
 func test_a_build_entry_does_not_say_the_verb() -> void:
 	session.run(&"start_campaign", [42])
@@ -785,7 +812,7 @@ func test_a_build_entry_does_not_say_the_verb() -> void:
 		TranslationServer.set_locale(lang)
 		p.show_target(MapTarget.manor(cell))
 		await wait_process_frames(1)
-		var verb := Words.say(session.kernel.data, session.kernel.state, "ui.map.build")
+		var verb := Words.say(session.kernel.names, "ui.map.build")
 		assert_gt(p.card_slots.menu.item_count, 0)
 		for i in p.card_slots.menu.item_count:
 			assert_false(p.card_slots.menu.get_item_text(i).begins_with(verb), "%s: %s" % [lang, p.card_slots.menu.get_item_text(i)])

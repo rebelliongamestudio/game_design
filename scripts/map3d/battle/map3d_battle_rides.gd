@@ -25,9 +25,6 @@ class Drawn:
 
 
 static func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, pieces: Dictionary) -> void:
-	var state := game.state()
-	if state == null:
-		return
 	var riding: Array[Map3DPiece] = []
 	var yielding: Array[Map3DPiece] = []
 	for piece: Map3DPiece in pieces.values():
@@ -37,11 +34,11 @@ static func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, p
 			riding.append(piece)
 		if piece.battle.yields != 0 or piece.battle.hurried or piece.battle.aside != 0 or piece.battle.braced:
 			yielding.append(piece)
-	if riding.is_empty() and yielding.is_empty() and state.battles.is_empty():
+	if riding.is_empty() and yielding.is_empty() and not game.battles.has_any():
 		return
-	var day_s := ctx.repo.bal("time_day_seconds")
+	var day_s := LookTables.number("time_day_seconds")
 	var share := game.march_share()
-	var today := state.absolute_day()
+	var today := game.time.today()
 	for piece in riding:
 		var ride := piece.battle.ride
 		# the state turns to the next day a little before the day is over on the map: he rides it out
@@ -49,7 +46,7 @@ static func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, p
 		if ride.t >= ride.ends or ride.t < 0.0:
 			__end(piece)
 	if not game.settling():
-		for battle: Battle in state.battles:
+		for battle in game.battles.fought():
 			__set_out(ctx, cam, game, pieces, battle, today, share * day_s)
 	if not riding.is_empty() or not yielding.is_empty():
 		__make_way(ctx, pieces, riding, yielding, game.clock_speed())
@@ -62,7 +59,7 @@ static func __set_out(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameVi
 	var riding: Dictionary[String, Drawn] = game.per_revision(StringName("battle_rides|%d" % battle.id),
 		func() -> Dictionary[String, Drawn]: return drawn_out(battle, game.battles.riding_out(battle.id)))
 	# not before the day has begun: on a clock stopped at its dawn a block still walks into its place
-	var begun := t >= ctx.repo.bal("map3d_ride_begins_share") * ctx.repo.bal("time_day_seconds")
+	var begun := t >= LookTables.number("map3d_ride_begins_share") * LookTables.number("time_day_seconds")
 	for code: String in battle.att.units + battle.def.units:
 		var piece: Map3DPiece = pieces.get(code)
 		if piece == null or not piece.in_battle():
@@ -115,12 +112,12 @@ static func __lay_out(ctx: Map3DContext, cam: Map3DCameraView, pieces: Dictionar
 	if not __stands(piece) or not __stands(pieces.get(foe)):
 		return false  # not placed yet, or he cannot be seen: nobody is shown riding at nothing
 	var repo := ctx.repo
-	var day_s := repo.bal("time_day_seconds")
-	var begins := repo.bal("map3d_ride_begins_share") * day_s
-	var ends := repo.bal("map3d_ride_ends_share") * day_s
+	var day_s := LookTables.number("time_day_seconds")
+	var begins := LookTables.number("map3d_ride_begins_share") * day_s
+	var ends := LookTables.number("map3d_ride_ends_share") * day_s
 	if t >= ends:
 		return false
-	var afresh := t <= begins + repo.bal("map3d_ride_turn_s")  # else the day was joined part-way: he rides from his place
+	var afresh := t <= begins + LookTables.number("map3d_ride_turn_s")  # else the day was joined part-way: he rides from his place
 	var field := __field(ctx, cam, piece, pieces[foe], pieces[struck], battle, foe, afresh)
 	var ride := Map3DPiece.Ride.new()
 	ride.day = today
@@ -136,7 +133,7 @@ static func __lay_out(ctx: Map3DContext, cam: Map3DCameraView, pieces: Dictionar
 	for group in piece.battle.groups:
 		var way := ways[group.slot]
 		var rider := Map3DPiece.Rider.new()
-		var radius := repo.bal("map3d_ride_corner") * field.length
+		var radius := LookTables.number("map3d_ride_corner") * field.length
 		rider.man = group.figure
 		rider.out = Map3DBattleRide.rounded(__world(piece, way.out), radius)
 		rider.back = Map3DBattleRide.rounded(__world(piece, way.back), radius)
@@ -149,8 +146,8 @@ static func __lay_out(ctx: Map3DContext, cam: Map3DCameraView, pieces: Dictionar
 		riders[group.slot] = rider
 	var figure := piece.battle.groups[0].figure.build
 	var gallop := figure.stride_m * Map3DBattleGroups.scale_of(ctx, cam, figure.reference_height_m, figure.size) / maxf(figure.clip_s, 0.001)
-	Map3DBattleRide.time(ride, riders, ways, maxf(begins, t) if afresh else begins, ends, gallop, repo.bal("map3d_ride_spacing") * field.length,
-		repo.bal("map3d_ride_turn_s"), repo.bal("map3d_ride_strike_min_s"), repo.bal("map3d_ride_strike_max_s"))
+	Map3DBattleRide.time(ride, riders, ways, maxf(begins, t) if afresh else begins, ends, gallop, LookTables.number("map3d_ride_spacing") * field.length,
+		LookTables.number("map3d_ride_turn_s"), LookTables.number("map3d_ride_strike_min_s"), LookTables.number("map3d_ride_strike_max_s"))
 	ride.riders.assign(riders.values())
 	ride.aside = __aside(pieces[struck], ride)
 	piece.battle.ride = ride
@@ -204,7 +201,7 @@ static func __field(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, 
 	var figure := piece.battle.groups[0].figure.build
 	var other := struck.battle.groups[0].figure.build
 	var k := Map3DBattleGroups.scale_of(ctx, cam, figure.reference_height_m, figure.size)
-	var skin := ctx.repo.bal("map3d_melee_skin_m")
+	var skin := LookTables.number("map3d_melee_skin_m")
 	var art := LookTables.all().figure_art(piece.build.model)
 	var hold := Map3DBlock.hold_of(figure, art, skin) * k + Map3DBlock.hold_of(other, LookTables.all().figure_art(struck.build.model), skin) \
 		* Map3DBattleGroups.scale_of(ctx, cam, other.reference_height_m, other.size)
@@ -221,8 +218,8 @@ static func __make_way(ctx: Map3DContext, pieces: Dictionary, riding: Array[Map3
 	var asides: Dictionary[Map3DPiece, int] = {}
 	var near: Array[Map3DPiece] = []
 	var braced: Array[Map3DPiece] = []
-	var braces := ctx.repo.bal("map3d_ride_braced_s")
-	var warned := ctx.repo.bal("map3d_ride_warned_s")
+	var braces := LookTables.number("map3d_ride_braced_s")
+	var warned := LookTables.number("map3d_ride_warned_s")
 	for piece in riding:
 		var ride := piece.battle.ride
 		var struck: Map3DPiece = pieces.get(ride.struck) if ride != null else null

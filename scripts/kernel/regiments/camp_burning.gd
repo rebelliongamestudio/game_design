@@ -42,6 +42,11 @@ static func refusal(repo: DataRepository, state: GameState, code: String, host: 
 	return Msg.ok()
 
 
+## Whether `said` is the end of such an errand (day_step).
+static func is_end(said: Dictionary) -> bool:
+	return said["key"] in [BURNT, EMPTY, BROKEN_OFF]
+
+
 ## The end of a day's fighting, before the hosts eat: every regiment on the errand burns the camp it stands at, waits or
 ## is sent on, in code order. The ends as messages, one a regiment.
 static func day_step(repo: DataRepository, state: GameState) -> Array[Dictionary]:

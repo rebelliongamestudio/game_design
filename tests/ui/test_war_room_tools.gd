@@ -245,7 +245,7 @@ func _blue_drag_from_piece(screen: WarRoomScreen) -> String:
 	var p := _land_piece(screen)
 	var code := String(p["code"])
 	var from: Vector2 = p["press"]
-	var to: Vector2 = view.screen_pos_of_px(_land_near(screen, p["drawn"], session.kernel.data.bal("war_plan_min_len_px") + 16.0))
+	var to: Vector2 = view.screen_pos_of_px(_land_near(screen, p["drawn"], LookTables.number("war_plan_min_len_px") + 16.0))
 	_click(view, from)
 	var roll := screen.get_node("%ToolRoll") as WarToolRoll
 	roll.slot("arrow", "blue").pressed.emit("arrow")
@@ -341,7 +341,7 @@ func test_a_shift_drawn_blue_arrow_marches_straight() -> void:
 	var view := screen.view()
 	var p := _land_piece(screen)
 	var from: Vector2 = p["press"]
-	var to: Vector2 = view.screen_pos_of_px(_land_near(screen, p["drawn"], session.kernel.data.bal("war_plan_min_len_px") + 90.0))
+	var to: Vector2 = view.screen_pos_of_px(_land_near(screen, p["drawn"], LookTables.number("war_plan_min_len_px") + 90.0))
 	var away := (to - from).orthogonal().normalized() * 90.0
 	_click(view, from)
 	var roll := screen.get_node("%ToolRoll") as WarToolRoll
@@ -422,7 +422,7 @@ func test_a_released_stroke_stays_drawn_until_its_layer_is_painted() -> void:
 	_drag(view, Vector2(view.size) * Vector2(0.4, 0.3), Vector2(view.size) * Vector2(0.45, 0.7))
 	assert_eq(session.kernel.state.war_plans.strokes.size(), 1, "the front was written")
 	assert_true(hud.drawing(), "the ghost is drawn right after release")
-	var key := WarPlanInk.cache_key(session.kernel.state, view.sheet_key())
+	var key := WarPlanInk.cache_key(session.kernel.plans.key(), view.sheet_key())
 	await wait_until(func() -> bool: return view.plan_key_shown() == key, 5.0)
 	assert_eq(view.plan_key_shown(), key, "its layer was painted")
 	assert_false(hud.drawing(), "the ghost is gone once the layer is painted")
@@ -487,7 +487,7 @@ func test_a_refused_write_leaves_no_undo_step() -> void:
 
 func _news_since(f: Callable) -> Array:
 	var said: Array = []
-	var listen := func(m: Dictionary) -> void: said.append(Words.text(session.kernel.data, session.kernel.state, m))
+	var listen := func(m: Dictionary) -> void: said.append(Words.text(session.kernel.names, m))
 	session.news_published.connect(listen)
 	f.call()
 	session.news_published.disconnect(listen)
@@ -539,8 +539,8 @@ func test_a_ghost_goes_once_the_layer_is_current_after_an_undo() -> void:
 	assert_true(hud.drawing(), "the ghost is drawn right after release")
 	_cmd_z(screen)   # before the paint ends: the ghost's own key is never painted
 	assert_true(session.kernel.state.war_plans.strokes.is_empty(), "the front is undone")
-	await wait_until(func() -> bool: return view.plan_key_shown() == WarPlanInk.cache_key(session.kernel.state, view.sheet_key()), 5.0)
-	assert_eq(view.plan_key_shown(), WarPlanInk.cache_key(session.kernel.state, view.sheet_key()), "the layer is current")
+	await wait_until(func() -> bool: return view.plan_key_shown() == WarPlanInk.cache_key(session.kernel.plans.key(), view.sheet_key()), 5.0)
+	assert_eq(view.plan_key_shown(), WarPlanInk.cache_key(session.kernel.plans.key(), view.sheet_key()), "the layer is current")
 	assert_false(hud.drawing(), "the ghost went with it")
 
 
@@ -820,4 +820,4 @@ func test_a_blue_front_with_our_piece_chosen_pencils_a_hold_draft() -> void:
 	var lines: Array[WarDrafts.Line] = session.kernel.query(&"review_drafts").lines
 	assert_eq(lines.size(), 1)
 	assert_eq(lines[0].draft.hold.facing, d.hold.facing, "the resolutions carry the hold")
-	assert_string_contains(WarDeployScroll.line_words(session.kernel.data, session.kernel.state, session.kernel.units, session.kernel.land, lines[0]), "then hold, facing", "and the scroll says it")
+	assert_string_contains(WarDeployScroll.line_words(session.kernel.data, session.kernel.names, session.kernel.units, session.kernel.land, lines[0]), "then hold, facing", "and the scroll says it")

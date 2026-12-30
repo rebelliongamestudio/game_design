@@ -61,7 +61,7 @@ func test_the_top_is_over_the_ground_everywhere() -> void:
 	var under := 0
 	for i in 2000:
 		var xz := Vector2(rng.randf_range(-60000, 60000), rng.randf_range(-20000, 20000))
-		if wide.top(xz) + session.kernel.data.bal("map3d_camera_clear_m") < _height(xz):
+		if wide.top(xz) + LookTables.number("map3d_camera_clear_m") < _height(xz):
 			under += 1
 	assert_lt(under, 10, "15 m over it the camera stands clear but for a rare cliff, where the bare ground lifts it")
 

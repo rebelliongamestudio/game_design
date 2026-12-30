@@ -256,8 +256,13 @@ static func surrender(repo: DataRepository, state: GameState, battle: Battle, si
 				if count > 0:
 					moves.append(MenMove.OfCohort.new(cohort_id, from, "captured_current", count))
 		var reg := Units.row(repo, code, state)
-		given_up.append(BattleOrder.Yielded.new(code, _equipment(repo, reg), fielded,
-			UnitRoster.commander_of(state, code), StateRecord.save_list(reg.source_parts)))
+		var yielded := BattleOrder.Yielded.new()
+		yielded.unit_code = code
+		yielded.equipment = _equipment(repo, reg)
+		yielded.cohort_ids = fielded
+		yielded.commander_id = UnitRoster.commander_of(state, code)
+		yielded.equipment_sources = StateRecord.save_list(reg.source_parts)
+		given_up.append(yielded)
 	if moves.is_empty():
 		return Surrendered.refused(Msg.make("army.warrant.surrender_nobody"))
 	var reason := Msg.make("army.personnel.surrender_captured")
@@ -283,7 +288,7 @@ static func surrender(repo: DataRepository, state: GameState, battle: Battle, si
 	tx.commit(["military_cohorts", "military_rosters", "military_events", "prisoner_batches",
 		"prisoner_events", "characters"])
 	battle = Battle.edit_of(state, battle.id)   # the commit may have moved the record
-	var taken: Array[MenMove.OfCohort] = moves.filter(func(move: MenMove.OfCohort) -> bool: return not StoryPeople.moves_needed(repo, state, move))
+	var taken: Array[MenMove.OfCohort] = moves.filter(func(move: MenMove.OfCohort) -> bool: return not StoryPeople.moves_needed(state, move))
 	battle.book.personnel_entries.clear()
 	for cohort_id: String in candidate_battle.book.personnel_entries:
 		battle.book.personnel_entries[cohort_id] = candidate_battle.book.personnel_entries[cohort_id].clone() as BattleRecord.PersonnelEntry

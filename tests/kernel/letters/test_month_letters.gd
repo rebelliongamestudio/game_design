@@ -20,7 +20,7 @@ func after_each() -> void:
 
 func _said(letter: Missive, key: String) -> String:
 	var fact := letter.fact(key)
-	return "" if fact == null else Words.fact_line(data, s, fact)
+	return "" if fact == null else Words.fact_line(NameAnswers.of(data, s), fact)
 
 
 ## The letter's lines in both languages, each whole: worded, no key and no empty slot showing.
@@ -28,7 +28,7 @@ func _whole(letter: Missive) -> void:
 	for locale: String in ["en", "zh"]:
 		TranslationServer.set_locale(locale)
 		for fact in letter.facts:
-			var line := Words.fact_line(data, s, fact)
+			var line := Words.fact_line(NameAnswers.of(data, s), fact)
 			assert_ne(line, "")
 			assert_false(line.contains("letter.") or line.contains("{") or line.contains("}"), "%s: %s" % [locale, line])
 	TranslationServer.set_locale("en")
@@ -70,12 +70,14 @@ func test_the_dues_letters_figures_are_what_the_orders_bring() -> void:
 	assert_eq(MissiveBoard.orders_of(data, s, letter).map(func(o: OrderOffer) -> String: return o.request.action_code),
 		["DUES_PRESS", "DUES_FORGIVE"])
 	for offer in MissiveBoard.orders_of(data, s, letter):
-		assert_true(offer.allowed(), Words.text(data, s, offer.error))
+		assert_true(offer.allowed(), Words.text(NameAnswers.of(data, s), offer.error))
 	var forgiving := s.copy()
 	var before := HouseBook.of(forgiving, HOUSE).memory
 	HouseContract.forgive(data, forgiving, HOUSE)
 	assert_eq(HouseBook.of(forgiving, HOUSE).memory - before, worth)
-	assert_eq(Msg.num(HouseContract.press(data, s, HOUSE)), String(press["gold"]))
+	var pressing := CrownOrders.of(data, s, ActionRequest.make("DUES_PRESS", {"house": HOUSE}))
+	pressing.carry_out()
+	assert_eq(Msg.num(int((pressing.effects[0] as Change.OfMetric).delta)), String(press["gold"]))
 	for offer in MissiveBoard.orders_of(data, s, letter):
 		assert_false(offer.allowed(), "nothing is owed any more")
 
@@ -255,7 +257,7 @@ func test_a_bad_month_of_the_marshals_names_the_regiments_in_trouble_first() -> 
 		"days@" + codes[2], "days@" + codes[1], "days@" + codes[3],
 		"fed@" + SupplyLines.home_town(data, s, codes[0])])
 	assert_string_contains(_said(letter, "needs_0"), "under %d days of supplies are left with %s" % [
-		int(data.bal("army_supply_low_days")), Words.say(data, s, "words.regiment", {"regiment": codes[2]})])
+		int(data.bal("army_supply_low_days")), Words.say(NameAnswers.of(data, s), "words.regiment", {"regiment": codes[2]})])
 	assert_string_contains(_said(letter, "needs_1"), "is cut")
 	assert_string_contains(_said(letter, "needs_2"), "lies ahead of them")
 	TranslationServer.set_locale("zh")
@@ -282,6 +284,29 @@ func test_a_regiment_no_town_feeds_needs_the_king_unless_it_marches() -> void:
 	_whole(letter)
 	Regiment.edit_of(s, code).order = ArmySystem.ORDER_MARCH
 	assert_not_null(MonthLetters.marshal(data, s, 1, [_row(code, 12)]).fact("well"))
+
+
+## All have food, but the stores one of them lives on are running out: not a month to say that all is well.
+func test_a_town_that_runs_low_under_a_line_is_named() -> void:
+	var codes := _regiments()
+	var town: String = TownStores.realm_towns(data, s)[0]
+	s.supply_lines[codes[1]] = SupplyLines.new_record(town, 1000, 1)
+	var line := SupplyLine.edit_of(s, codes[1])
+	line.state = SupplyLines.FLOWING
+	var rows := [_row(codes[0], 20), _row(codes[1], 15).merged({"town": town, "rate": 1000}, true)]
+	assert_not_null(MonthLetters.marshal(data, s, 1, rows).fact("well"))
+	line.warned = "town_low"
+	var letter := MonthLetters.marshal(data, s, 1, rows)
+	assert_null(letter.fact("well"))
+	assert_string_contains(_said(letter, "needs_0"), "the stores of %s are running out, and nothing else feeds %s" % [
+		data.burgs[town].label, Words.say(NameAnswers.of(data, s), "words.regiment", {"regiment": codes[1]})])
+	_whole(letter)
+	var point := SupplyLine.Point.new()
+	point.town = town
+	point.rate = 1000
+	point.order_id = 1
+	line.pending = point
+	assert_not_null(MonthLetters.marshal(data, s, 1, rows).fact("well"), "another town is ordered already")
 
 
 func test_with_nobody_to_feed_the_marshal_says_so() -> void:

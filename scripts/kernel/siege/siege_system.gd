@@ -159,42 +159,21 @@ static func starving(repo: DataRepository, state: GameState, town: String) -> bo
 ## their letters are SiegeLetters'), the crown's own militia gone
 ## home or lost with its town and prisoners (militia_stood_down with `ours`, TownMilitia), and a
 ## fall's cost (defeat_*, DefeatSystem); host_mode events are EnemyAi's.
-static func news(events: Array) -> Array:
-	return events.filter(func(e: Dictionary) -> bool:
-		var k := String(e.get("kind", ""))
-		if k == "siege_terms_agreed" and int(e["days"]) == 0:
-			return false   # its fall is told the same day
-		return (k.begins_with("siege_") and k != "siege_day" and not k.begins_with(OURS)) \
-			or k.begins_with("defeat_") or (k == "militia_stood_down" and bool(e.get("ours", false))))
-
-
-## The ends of the battles that a town's fall called off, out of the sieges' `events`.
-static func battles_called_off(events: Array) -> Array[BattleNews]:
-	return BattleNews.of_rows(events.filter(func(e: Dictionary) -> bool: return e.get("kind", "") == BattleNews.END))
+static func news(events: Array[WarNews]) -> Array[SiegeNews]:
+	var out: Array[SiegeNews] = []
+	for one in events:
+		var e := one as SiegeNews
+		if e == null or e.kind == "siege_day" or e.kind.begins_with(OURS):
+			continue
+		if e.kind == "siege_terms_agreed" and (e as SiegeNews.Terms).days == 0:
+			continue   # its fall is told the same day
+		if e is SiegeNews.Before or (e is SiegeNews.MilitiaHome and (e as SiegeNews.MilitiaHome).ours):
+			out.append(e)
+	return out
 
 
 ## Why the crown's occupation of a town ends (siege_ours_liberated) when it needs none any longer.
 const LAND_IS_OURS := "its province is the crown's again"
-
-const __HEADLINES: Array[String] = ["siege_begin", "siege_repulsed", "siege_lifted", "siege_fallen", "siege_liberated"]
-const __CAPITAL_HEADLINES: Array[String] = ["siege_begin", "siege_fallen"]
-
-
-## The day's siege headlines for the news bar, one a message each: a town of the crown's besieged, a
-## storm thrown back, a siege lifted, a town fallen, a town free again. In the events' order, those of
-## the capital last, for the bar shows the last one said first.
-static func headlines(repo: DataRepository, state: GameState, events: Array) -> Array:
-	var capital := repo.capital_of(repo.resolve_realm("player_realm"))
-	var out: Array = []
-	var of_the_capital: Array = []
-	for e: Dictionary in events:
-		var kind := String(e.get("kind", ""))
-		if not kind in __HEADLINES:
-			continue
-		var here: bool = capital != null and e["town"] == capital.code
-		var key := "news.siege." + kind.trim_prefix("siege_") + ("_capital" if here and kind in __CAPITAL_HEADLINES else "")
-		(of_the_capital if here else out).append(Msg.make(MissiveLog.told_of(state, String(e["host"]), key), {"town": e["town"]}))
-	return out + of_the_capital
 
 
 ## The crown's sieges (records with `units` and the player's realm as
@@ -202,7 +181,7 @@ static func headlines(repo: DataRepository, state: GameState, events: Array) -> 
 ## from the town in today's storm, runs the shared day (siege_day, no lead host); one with no unit left in it is lifted, `recalled` when the king
 ## called the last of them away. Then
 ## each town the crown occupies is held or freed (_crown_hold_day).
-static func crown_sieges(repo: DataRepository, state: GameState, battle_events: Array[BattleNews], events: Array) -> void:
+static func crown_sieges(repo: DataRepository, state: GameState, battle_events: Array[BattleNews], events: Array[WarNews]) -> void:
 	var player := repo.resolve_realm("player_realm")
 	var ids: Array = state.sieges.keys()
 	ids.sort()
@@ -227,7 +206,7 @@ static func crown_sieges(repo: DataRepository, state: GameState, battle_events: 
 
 
 ## Takes the besieged town of `host_code` (a host in SIEGE before a town the
-## crown still holds; anything else is refused with {}), at the MANOR level:
+## crown still holds; anything else is refused with null), at the MANOR level:
 ## the town's own manor and its province's manors within
 ## siege_capture_radius_km of the town go to the host's kingdom's ruling house
 ## (MapManors.set_owner, reason "taken by <host>: siege of <town>"), each
@@ -240,16 +219,16 @@ static func crown_sieges(repo: DataRepository, state: GameState, battle_events: 
 ## crown (DefeatSystem.on_town_lost: treasury, contentment, the council, the
 ## beat; once per loss). Returns the siege_fallen event; `events` gets the
 ## host_mode events, then the defeat's (defeat_town_lost).
-static func capture(repo: DataRepository, state: GameState, host_code: String, events: Array = [], stormed := false) -> Dictionary:
+static func capture(repo: DataRepository, state: GameState, host_code: String, events: Array[WarNews] = [], stormed := false) -> SiegeNews.Fall:
 	if not state.ai_hosts.has(host_code):
-		return {}
+		return null
 	var mind := HostMind.of(state, host_code)
 	var town := mind.target_id
 	if not SiegeGround.active(repo, state, host_code) or mind.target_kind != HostMind.KIND_TOWN \
 			or not target_held(repo, state, HostMind.KIND_TOWN, town):
-		return {}
+		return null
 	if garrison_fit(repo, state, town) == 0 and not stormed and not _at_gate(repo, state, town, SiegeGround.besiegers(repo, state, town)):
-		return {}
+		return null
 	return _take(repo, state, town, kingdom_of(repo, state, host_code), repo.resolve_realm("player_realm"),
 		host_label(repo, state, host_code), host_code, SiegeGround.besiegers(repo, state, town), [], events)
 
@@ -264,7 +243,7 @@ static func capture(repo: DataRepository, state: GameState, host_code: String, e
 ## (DefeatSystem.on_town_lost). Returns siege_fallen (siege_ours_taken for a
 ## crown besieger); `events` gets the host_mode events, then the defeat's.
 static func _take(repo: DataRepository, state: GameState, town: String, attacker: String, defender: String,
-		by: Variant, lead: String, hosts: Array, units: Array, events: Array) -> Dictionary:
+		by: Variant, lead: String, hosts: Array, units: Array, events: Array[WarNews]) -> SiegeNews.Fall:
 	var player := repo.resolve_realm("player_realm")
 	var label := repo.burg_label(town)
 	var id := Siege.of_town(state, town)
@@ -279,7 +258,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 			for side: String in Battle.SIDES:
 				for unit: String in bt.side(side).units:
 					if ArmySystem.realm_of(repo, unit, state) == attacker: winner = side
-			events.append(BattleRetreat.call_off(state, bt.id, repo, winner).to_dict())   # this list is of rows (battles_called_off)
+			BattleRetreat.call_off(state, bt.id, repo, winner)
 	var garrison := ArmyGround.defenders_of(repo, state, town)
 	# the town's month, read before its manors move (the sack's measure)
 	var month := ManorBars.month_of(repo, state, MapManors.target_cell(repo, HostMind.KIND_TOWN, town)) \
@@ -311,12 +290,17 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 		state.sieges.erase(id)
 	if defender == player:
 		# what the fall costs the crown, once the manors have moved
-		events.append_array(DefeatSystem.on_town_lost(repo, state, town, lead))
-	var fell := {"kind": (OURS + "taken") if attacker == player else "siege_fallen", "host": lead, "town": town,
-		"day": state.absolute_day(), "days": days, "reason": reason,
-		"garrison_out": out, "opinion": gains["opinion"], "sack": gains["sack"]}
+		var cost := DefeatSystem.on_town_lost(repo, state, town, lead)
+		if cost != null:
+			events.append(cost)
+	var fell: SiegeNews.Fall = SiegeNews.of((OURS + "taken") if attacker == player else "siege_fallen", lead, town, state.absolute_day())
+	fell.days = days
+	fell.reason = reason
+	fell.garrison_out = out
+	fell.opinion = gains["opinion"]
+	fell.sack = gains["sack"]
 	if terms != null:
-		fell["terms"] = terms.garrison
+		fell.terms = terms.garrison
 	return fell
 
 
@@ -473,7 +457,7 @@ static func host_label(repo: DataRepository, state: GameState, host_code: String
 ## Returns the hosts that are to march at once: those before a town whose defenders are gone, a
 ## column of theirs for its gate.
 static func siege_day(repo: DataRepository, state: GameState, lead: String, id: String, battle_events: Array[BattleNews],
-		events: Array) -> Array:
+		events: Array[WarNews]) -> Array:
 	var crown := lead == ""
 	var k := OURS if crown else "siege_"
 	var rec: Siege = state.sieges.get(id)
@@ -518,10 +502,14 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 		rec.owe_assault(false)
 		rec.arm_assault(false)
 		if crown:
-			events.append({"kind": k + "storm_off", "host": lead, "town": town, "day": today, "fought": bool(a["fought"])})
+			var off: SiegeNews.StormOff = SiegeNews.of(k + "storm_off", lead, town, today)
+			off.fought = bool(a["fought"])
+			events.append(off)
 	elif bool(a["fought"]) and not bool(a["breach"]) and not rec.assault_due \
 			and not _assault_running(state, town, hosts, units):
-		events.append({"kind": k + "repulsed", "host": lead, "town": town, "day": today, "ladders": rec.ladders > 0})
+		var repulsed: SiegeNews.Repulsed = SiegeNews.of(k + "repulsed", lead, town, today)
+		repulsed.ladders = rec.ladders > 0
+		events.append(repulsed)
 		SiegeTactics.lose_ladders(state, sid)
 	if garrison_fit(repo, state, town) == 0:
 		# An established siege remains an occupation order when its defenders
@@ -563,26 +551,32 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 	var hungry := starving(repo, state, town)
 	rec = Siege.edit_of(state, sid)
 	rec.count_day()
-	var day := {"kind": k + "day", "host": lead, "town": town, "day": today,
-		"attack": attack_power(repo, state, town), "defend": defend_power(repo, state, town), "starving": hungry,
-		"ways": rec.entries.size(), "closed": rec.closed_ways(),
-		"open_share": int(blockade["open_share"]), "stores": int(blockade["stores"])}
+	var day: SiegeNews.Day = SiegeNews.of(k + "day", lead, town, today)
+	day.attack = attack_power(repo, state, town)
+	day.defend = defend_power(repo, state, town)
+	day.starving = hungry
+	day.ways = rec.entries.size()
+	day.closed = rec.closed_ways()
+	day.open_share = int(blockade["open_share"])
+	day.stores = int(blockade["stores"])
 	if rec.days == 1:
-		var begin := day.duplicate()
-		begin["kind"] = k + "begin"
+		var begin := day.clone() as SiegeNews.Day
+		begin.kind = k + "begin"
 		events.append(begin)
 	events.append(day)
 	__tell_mine(state, rec, k, lead, dug, events)
 	if whole and rec.breach:
-		events.append({"kind": k + "breached", "host": lead, "town": town, "day": today, "mined": SiegeMine.ready(repo, state, rec)})
+		var breached: SiegeNews.Breached = SiegeNews.of(k + "breached", lead, town, today)
+		breached.mined = SiegeMine.ready(repo, state, rec)
+		events.append(breached)
 	elif not stormable and SiegeStorm.possible(repo, state, rec):
-		events.append({"kind": k + "ladders", "host": lead, "town": town, "day": today})
+		events.append(SiegeNews.of(k + "ladders", lead, town, today))
 	var guns := SiegeTactics.guns_line(rec)
 	if crown and guns != null and guns.kind == Siege.GUNS_LEFT and guns.day == today:
-		events.append({"kind": k + "guns_left", "host": lead, "town": town, "day": today, "reason": guns.reason})
+		events.append(__because(k + "guns_left", lead, town, today, guns.reason))
 	if hungry and not rec.starved:
 		rec.mark_starved()
-		events.append({"kind": k + "starving", "host": lead, "town": town, "day": today})
+		events.append(SiegeNews.of(k + "starving", lead, town, today))
 	if not crown and not truce and SiegeStorm.wanted(repo, state, sid):
 		if not SiegeTerms.host_offers(repo, state, sid):
 			rec.owe_assault(true)
@@ -599,21 +593,27 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 
 ## What is told of the mine today, dug `before` this day: to the king every answer to its danger; to a town of
 ## his that the enemy has begun to dig, and that his mine fell in.
-static func __tell_mine(state: GameState, rec: Siege, prefix: String, lead: String, before: int, events: Array) -> void:
-	var about := {"host": lead, "town": rec.town, "day": state.absolute_day()}
+static func __tell_mine(state: GameState, rec: Siege, prefix: String, lead: String, before: int, events: Array[WarNews]) -> void:
+	var today := state.absolute_day()
 	for line in SiegeMine.told_today(state, rec):
 		if prefix == OURS:
-			events.append(about.merged({"kind": prefix + "tunnel", "reason": line.reason}))
+			events.append(__because(prefix + "tunnel", lead, rec.town, today, line.reason))
 		elif line.kind == SiegeMine.COLLAPSED:
-			events.append(about.merged({"kind": prefix + "mine_fell"}))
+			events.append(SiegeNews.of(prefix + "mine_fell", lead, rec.town, today))
 			return
 	if prefix != OURS and before == 0 and rec.mine > 0:
-		events.append(about.merged({"kind": prefix + "mining"}))
+		events.append(SiegeNews.of(prefix + "mining", lead, rec.town, today))
+
+
+static func __because(kind: String, lead: String, town: String, today: int, reason: Variant) -> SiegeNews.Reasoned:
+	var news: SiegeNews.Reasoned = SiegeNews.of(kind, lead, town, today)
+	news.reason = reason
+	return news
 
 
 ## The day of the terms put to the town of record `sid` (SiegeTerms.day); true when it opened its gates and fell.
 static func __opens_its_gates(repo: DataRepository, state: GameState, sid: String, prefix: String, lead: String, id: String,
-		hosts: Array, events: Array) -> bool:
+		hosts: Array, events: Array[WarNews]) -> bool:
 	if not SiegeTerms.day(repo, state, sid, prefix, lead, events) or not SiegeTerms.open_gates(repo, state, sid).is_ok():
 		return false
 	_fall(repo, state, lead, id, hosts, events, true)
@@ -625,9 +625,9 @@ static func __opens_its_gates(repo: DataRepository, state: GameState, sid: Strin
 ## hunger as the besiegers' captives (SiegeBlockade.hand_over) or on terms, so no
 ## column needs to stand at the gate; the fall's event carries `terms`, or yielded 1 for hunger. `stormed`: they won its
 ## storm today, which put them inside.
-static func _fall(repo: DataRepository, state: GameState, lead: String, id: String, hosts: Array, events: Array,
+static func _fall(repo: DataRepository, state: GameState, lead: String, id: String, hosts: Array, events: Array[WarNews],
 		yielded := false, stormed := false) -> void:
-	var ev: Dictionary
+	var ev: SiegeNews.Fall
 	if lead == "":
 		var rec: Siege = state.sieges[id]
 		ev = _take(repo, state, rec.town, rec.attacker, rec.defender, side_label(repo, state, id), "", [],
@@ -639,12 +639,12 @@ static func _fall(repo: DataRepository, state: GameState, lead: String, id: Stri
 	else:
 		# the capture reads its host in SIEGE: every host before the town still is
 		ev = capture(repo, state, lead, events, stormed)
-	if yielded and not ev.is_empty() and not ev.has("terms"):
-		ev["yielded"] = 1
-	if not ev.is_empty():
+	if yielded and ev != null and ev.terms == "":
+		ev.yielded = 1
+	if ev != null:
 		# the fall is told before what it costs (capture appended the defeat's events)
 		var at := events.size()
-		while at > 0 and String((events[at - 1] as Dictionary).get("kind", "")).begins_with("defeat_"):
+		while at > 0 and events[at - 1] is SiegeNews.Cost:
 			at -= 1
 		events.insert(at, ev)
 	for x: String in hosts:
@@ -665,7 +665,7 @@ static func holders_of(repo: DataRepository, state: GameState, town: String) -> 
 ## back) or no land unit of the crown's with fit men stands at it, the crown
 ## holds it no more and its manors go back (_give_back, reason "liberated:
 ## <the crown's army> left <town>"), told once as siege_ours_liberated.
-static func _crown_hold_day(repo: DataRepository, state: GameState, town: String, events: Array) -> void:
+static func _crown_hold_day(repo: DataRepository, state: GameState, town: String, events: Array[WarNews]) -> void:
 	var occ: Occupation = state.occupations[town]
 	var cell := MapManors.target_cell(repo, HostMind.KIND_TOWN, town)
 	var why := ""
@@ -678,25 +678,31 @@ static func _crown_hold_day(repo: DataRepository, state: GameState, town: String
 	if why == "":
 		return
 	_give_back(repo, state, town, Msg.make("manor.reason.occupier_left", {"by": occ.by, "town": town}))
-	events.append({"kind": OURS + "liberated", "host": "", "town": town, "day": state.absolute_day(), "why": why})
+	events.append(__ended(OURS + "liberated", "", town, state.absolute_day(), why))
 
 
 ## A host that took a town and holds it no more gives its manors back: each
 ## manor its house still holds returns to the house it had (MapManors.set_owner,
 ## reason "liberated: <host> left <town>"); a manor someone took back already
 ## stays as it is. Told once as siege_liberated.
-static func liberate(repo: DataRepository, state: GameState, h: String, why: String, events: Array) -> void:
+static func liberate(repo: DataRepository, state: GameState, h: String, why: String, events: Array[WarNews]) -> void:
 	var occ := occupation_of_host(state, h)
 	if occ == null:
 		return
 	var town := occ.town
 	_give_back(repo, state, town, Msg.make("manor.reason.occupier_left", {"by": host_label(repo, state, h), "town": town}))
-	events.append({"kind": "siege_liberated", "host": h, "town": town, "day": state.absolute_day(), "why": why})
+	events.append(__ended("siege_liberated", h, town, state.absolute_day(), why))
+
+
+static func __ended(kind: String, lead: String, town: String, today: int, why: String) -> SiegeNews.Ended:
+	var news: SiegeNews.Ended = SiegeNews.of(kind, lead, town, today)
+	news.why = why
+	return news
 
 
 ## A siege that ended otherwise (the host beaten, hungry, gone home) told once:
 ## siege_lifted {why}, one line a town a day.
-static func lifted(repo: DataRepository, state: GameState, h: String, why: String, events: Array) -> void:
+static func lifted(repo: DataRepository, state: GameState, h: String, why: String, events: Array[WarNews]) -> void:
 	var rec := Siege.of_host(state, h)
 	var town := rec.town if rec != null else ""
 	if town == "":
@@ -704,18 +710,18 @@ static func lifted(repo: DataRepository, state: GameState, h: String, why: Strin
 	Siege.drop(state, h)
 	if town == "" or SiegeGround.besieged(repo, state, town):
 		return
-	for e: Dictionary in events:
-		if String(e.get("kind", "")) == "siege_lifted" and String(e["town"]) == town:
+	for e in events:
+		if e is SiegeNews and (e as SiegeNews).kind == "siege_lifted" and (e as SiegeNews).town == town:
 			return
-	events.append({"kind": "siege_lifted", "host": h, "town": town, "day": state.absolute_day(), "why": why})
+	events.append(__ended("siege_lifted", h, town, state.absolute_day(), why))
 
 
 ## The crown's siege `id` ends without the town (lost to it, its units gone):
 ## the record closes, told once as siege_ours_lifted {why}.
-static func _crown_lifted(_repo: DataRepository, state: GameState, id: String, why: String, events: Array) -> void:
+static func _crown_lifted(_repo: DataRepository, state: GameState, id: String, why: String, events: Array[WarNews]) -> void:
 	var town: String = state.sieges[id].town
 	state.sieges.erase(id)
-	events.append({"kind": OURS + "lifted", "host": "", "town": town, "day": state.absolute_day(), "why": why})
+	events.append(__ended(OURS + "lifted", "", town, state.absolute_day(), why))
 
 
 ## Today's assault on `town`, from the day's battle events: the battles at the
@@ -798,9 +804,9 @@ static func kingdom_of(repo: DataRepository, state: GameState, host_code: String
 
 
 ## A kingdom's ruling house: the house of the province its capital stands in
-## (MapManors.house_name_of), the rebels' their first house in arms; "" with none.
+## (Province.house_name_of), the rebels' their first house in arms; "" with none.
 static func _house_of(repo: DataRepository, state: GameState, kingdom: String) -> String:
 	if state.revolt != null and state.revolt.realm == kingdom:
 		return "" if state.revolt.houses.is_empty() else state.revolt.houses[0]
 	var capital := repo.capital_of(kingdom)
-	return MapManors.house_name_of(repo, capital.province_code) if capital != null else ""
+	return Province.house_name_of(repo, capital.province_code) if capital != null else ""

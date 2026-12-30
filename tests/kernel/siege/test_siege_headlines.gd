@@ -1,5 +1,5 @@
 extends GutTest
-## The news bar's siege lines (SiegeSystem.headlines): one message for each turn of an enemy's siege, told of
+## The news bar's siege lines (DayNews), from the day's journal (DayEvents): one message for each turn of an enemy's siege, told of
 ## the raider realm or of the rebels, and the capital's said last, which the bar shows first.
 
 const SuiteData := preload("res://tests/suite_data.gd")
@@ -23,8 +23,15 @@ func __event(kind: String, at: String, host := "H1") -> Dictionary:
 	return {"kind": kind, "host": host, "town": at, "day": 40}
 
 
+## The lines of a day whose journal has the sieges' `rows`.
+func __lines(rows: Array) -> Array:
+	var journal := DayJournal.new()
+	journal.sieges = WarNews.of_saved(rows)
+	return DayNews.lines(repo, s, DayEvents.of(journal, 40, [], []))
+
+
 func __words(events: Array) -> Array:
-	return Words.each(repo, s, SiegeSystem.headlines(repo, s, events))
+	return Words.each(NameAnswers.of(repo, s), __lines(events))
 
 
 func test_one_line_for_each_turn_of_a_siege() -> void:
@@ -43,7 +50,7 @@ func test_the_quiet_day_and_the_crowns_own_sieges_make_none() -> void:
 
 
 func test_the_capital_is_read_first() -> void:
-	var lines := SiegeSystem.headlines(repo, s, [__event("siege_begin", capital), __event("siege_fallen", town)])
+	var lines := __lines([__event("siege_begin", capital), __event("siege_fallen", town)])
 	assert_eq(lines.map(func(m: Dictionary) -> String: return m["key"]), ["news.siege.fallen", "news.siege.begin_capital"])
 
 
@@ -54,10 +61,3 @@ func test_the_rebels_are_called_so() -> void:
 	for at: String in [town, capital]:
 		for line: String in __words(EVENTS.map(func(kind: String) -> Dictionary: return __event(kind, at, s.revolt.host))):
 			assert_false(raider in line or "news." in line, line)
-
-
-## From the kernel's day to the bar's lines.
-func test_a_days_sieges_reach_the_bar() -> void:
-	var out := DayReply.new()
-	out.sieges = [__event("siege_begin", capital)]
-	assert_eq(DayNews.lines(repo, s, out)[-1]["key"], "news.siege.begin_capital")

@@ -209,7 +209,7 @@ func test_pending_lift_kept() -> void:
 	assert_eq(rec.town, town)
 	assert_eq(rec.hosts, [], "no host in it")
 	var ev := HostSieges.settle_day(repo, s)
-	var lifted := ev.filter(func(e: Dictionary) -> bool:
-		return String(e.get("kind", "")) == "siege_lifted" and String(e["town"]) == town)
+	var lifted := ev.filter(func(e: WarNews) -> bool:
+		return e.get("kind") == "siege_lifted" and (e as SiegeNews).town == town)
 	assert_eq(lifted.size(), 1, "the lift is told once")
 	assert_true(s.sieges.is_empty())

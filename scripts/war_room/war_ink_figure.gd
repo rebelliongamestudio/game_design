@@ -89,7 +89,7 @@ func _sync_render() -> void:
 func show_arm(repo: DataRepository, arm: String) -> PackedStringArray:
 	_drop_model()
 	var path := GameArt.path(GameArt.ARMY_MODELS, arm)
-	if not WarFolio.modelled(repo, arm) or path == "" or not ResourceLoader.exists(path):
+	if not DrillKind.modelled(repo, arm) or path == "" or not ResourceLoader.exists(path):
 		_playing = ""
 		_show_glyph(repo, arm)
 		return PackedStringArray()
@@ -97,7 +97,7 @@ func show_arm(repo: DataRepository, arm: String) -> PackedStringArray:
 	_loads += 1
 	_model = (load(path) as PackedScene).instantiate() as Node3D
 	_viewport.add_child(_model)
-	_stroke_px = repo.bal("war_figure_stroke_px")
+	_stroke_px = LookTables.number("war_figure_stroke_px")
 	var whole := Map3DUnits.model_size(_model).y
 	var height := Map3DUnitRig.head_m(repo, _model, whole)   # the body, not the lance's tip
 	_material = INK.duplicate(true) as ShaderMaterial
@@ -105,12 +105,12 @@ func show_arm(repo: DataRepository, arm: String) -> PackedStringArray:
 	_material.set_shader_parameter("paper", LookTables.all().war_palette["paper"])
 	_material.set_shader_parameter("stroke_px", _stroke_px * window_scale())
 	(_material.next_pass as ShaderMaterial).set_shader_parameter("ink", LookTables.all().war_palette["ink"])
-	(_material.next_pass as ShaderMaterial).set_shader_parameter("width", whole * repo.bal("war_figure_outline_ratio"))
+	(_material.next_pass as ShaderMaterial).set_shader_parameter("width", whole * LookTables.number("war_figure_outline_ratio"))
 	for m: MeshInstance3D in Map3DUnits.meshes(_model):
 		m.material_override = _material
-	_camera.fov = repo.bal("war_figure_fov")
-	_camera.position = Vector3(repo.bal("war_figure_cam_x"), repo.bal("war_figure_cam_y"), repo.bal("war_figure_cam_z")) * height
-	_camera.look_at(Vector3(0.0, repo.bal("war_figure_look_y") * height, 0.0))
+	_camera.fov = LookTables.number("war_figure_fov")
+	_camera.position = Vector3(LookTables.number("war_figure_cam_x"), LookTables.number("war_figure_cam_y"), LookTables.number("war_figure_cam_z")) * height
+	_camera.look_at(Vector3(0.0, LookTables.number("war_figure_look_y") * height, 0.0))
 	_anim = Map3DUnits.find_anim(_model)
 	_own_clips()
 	var again := _playing
@@ -132,8 +132,8 @@ func _show_glyph(repo: DataRepository, arm: String) -> void:
 	var art := ResourceIconSet.texture_of(arm)
 	var tex: Texture2D = null
 	if art != null:
-		tex = WarInkIcon.inked(art, LookTables.all().war_palette["ink"], repo.bal("war_ink_icon_light_keep"))
-	_glyph_px = repo.bal("war_figure_glyph_px")
+		tex = WarInkIcon.inked(art, LookTables.all().war_palette["ink"], LookTables.number("war_ink_icon_light_keep"))
+	_glyph_px = LookTables.number("war_figure_glyph_px")
 	_fit_glyph()
 	_glyph.texture = tex
 	_glyph.visible = tex != null
@@ -217,7 +217,7 @@ func show_parts_from(repo: DataRepository, arm: String, scene: PackedScene) -> b
 	if _model != null:
 		_model.visible = false
 	_glyph.visible = false
-	_stroke_px = repo.bal("war_figure_stroke_px")
+	_stroke_px = LookTables.number("war_figure_stroke_px")
 	var ink: Color = LookTables.all().war_palette["ink"]
 	_parts_mat = INK.duplicate(true) as ShaderMaterial
 	_parts_mat.set_shader_parameter("ink", ink)
@@ -239,30 +239,30 @@ func show_parts_from(repo: DataRepository, arm: String, scene: PackedScene) -> b
 		# a flight is measured in the root's space; the mesh moves in its parent's
 		var parent_rel := to_root * (m.get_parent() as Node3D).global_transform if m.get_parent() is Node3D else Transform3D.IDENTITY
 		_part_parent[String(m.name)] = parent_rel.basis.inverse()
-	var apart := repo.bal("war_explode_m")
+	var apart := LookTables.number("war_explode_m")
 	_part_off = WarExplode.offsets(centres, all.get_center(), apart)
-	(_parts_mat.next_pass as ShaderMaterial).set_shader_parameter("width", maxf(all.size.y, 0.01) * repo.bal("war_figure_outline_ratio"))
+	(_parts_mat.next_pass as ShaderMaterial).set_shader_parameter("width", maxf(all.size.y, 0.01) * LookTables.number("war_figure_outline_ratio"))
 	_leader_mat = StandardMaterial3D.new()
 	_leader_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_leader_mat.no_depth_test = true
 	_leader_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_leader_mat.albedo_color = Color(ink, 0.0)
-	var px := repo.bal("war_explode_label_pixel_m")
-	_label_h_m = repo.bal("war_explode_label_px") * px
-	_note_drop = _label_h_m * repo.bal("war_explode_note_drop")
-	for piece in WarFolio.kit_of(repo, arm):
+	var px := LookTables.number("war_explode_label_pixel_m")
+	_label_h_m = LookTables.number("war_explode_label_px") * px
+	_note_drop = _label_h_m * LookTables.number("war_explode_note_drop")
+	for piece in KitPiece.kit_of(repo, arm):
 		var part := piece.part
 		if not centres.has(part):
 			continue
-		var tag := _label3d(Words.text(repo, null, piece.named()), int(repo.bal("war_explode_label_px")), px, ink)
+		var tag := _label3d(Words.text(NameAnswers.of_the_tables(repo), piece.named()), int(LookTables.number("war_explode_label_px")), px, ink)
 		tag.name = "Label_" + part
 		tag.set_meta("part", part)
 		var note: Label3D = null
-		var note_text := Words.text(repo, null, piece.noted())
+		var note_text := Words.text(NameAnswers.of_the_tables(repo), piece.noted())
 		if note_text != "":
-			note = _label3d(note_text, int(repo.bal("war_explode_note_px")), px, Color(ink, repo.bal("war_folio_label_alpha")))
+			note = _label3d(note_text, int(LookTables.number("war_explode_note_px")), px, Color(ink, LookTables.number("war_folio_label_alpha")))
 			note.name = "Note_" + part
-			note.width = repo.bal("war_explode_note_w_px")
+			note.width = LookTables.number("war_explode_note_w_px")
 			note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			note.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 			_note_labels.append(note)
@@ -302,8 +302,8 @@ func _lay_labels(repo: DataRepository, to_root: Transform3D, centre: Vector3) ->
 			first = false
 	var lo := box.position.x
 	var hi := box.end.x
-	var gap := _label_h_m * repo.bal("war_explode_label_gap")
-	var step := _label_h_m * repo.bal("war_explode_label_rows")
+	var gap := _label_h_m * LookTables.number("war_explode_label_gap")
+	var step := _label_h_m * LookTables.number("war_explode_label_rows")
 	var columns := {1: [], -1: []}
 	for tag: Label3D in _part_labels:
 		var at: Array = _label_home[tag]
@@ -331,7 +331,7 @@ func _lay_labels(repo: DataRepository, to_root: Transform3D, centre: Vector3) ->
 				reach = maxf(reach, _text_w(at[2] as Label3D))
 			var bottom := y - step
 			box = box.expand(Vector2(x + reach * side, y + _label_h_m)).expand(Vector2(x, bottom))
-	_plate = [box, right, up, centre, repo.bal("war_explode_fit_margin")]
+	_plate = [box, right, up, centre, LookTables.number("war_explode_fit_margin")]
 	_fit_camera()
 
 
@@ -382,8 +382,8 @@ func _frame_parts(repo: DataRepository, all: AABB, apart: float) -> void:
 	var height := all.size.y + 2.0 * apart
 	var centre := all.get_center()
 	var feet := Vector3(centre.x, all.position.y - apart, centre.z)
-	_camera.fov = repo.bal("war_figure_fov")
-	_camera.position = feet + Vector3(repo.bal("war_figure_cam_x"), repo.bal("war_figure_cam_y"), repo.bal("war_figure_cam_z")) * height
+	_camera.fov = LookTables.number("war_figure_fov")
+	_camera.position = feet + Vector3(LookTables.number("war_figure_cam_x"), LookTables.number("war_figure_cam_y"), LookTables.number("war_figure_cam_z")) * height
 	_camera.look_at(centre)
 
 

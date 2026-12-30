@@ -3,6 +3,7 @@ extends "res://tests/ui/battle_window_test.gd"
 ## driver of a headless run plays the pieces; a test ends one by its own signal.
 
 const LAMENT := "c0_31f"
+const SILENCES: Array[String] = ["confession", "crown_lost"]  ## the cues without a piece
 const Rows := preload("res://tests/view_rows.gd")
 
 
@@ -72,16 +73,20 @@ func test_the_tables_name_what_is_there() -> void:
 	var kinds: Array[String] = ["encounter", BattleParley.KIND, BattleTacticChoice.KIND]
 	var hazards: Array = session.kernel.data.hazard_kinds.keys().map(func(kind: String) -> String: return kind.to_lower())
 	var events: Array = session.kernel.data.chapter_events.map(func(e: StoryEvent) -> String: return e.event_id)
+	var seasons: Array = GameState.SEASONS.duplicate()
+	for year: int in [1, 2, 3]:
+		seasons.append_array(GameState.SEASONS.map(func(season: String) -> String: return "%s_%d" % [season, year]))
 	for cue in cues:
-		assert_gt(cue.pieces.size(), 0, cue.code + " has a piece")
+		assert_eq(cue.pieces.is_empty(), cue.code in SILENCES, cue.code + " has a piece")
 		for piece in cue.pieces:
 			assert_true(FileAccess.file_exists(piece.file), piece.file)
 			assert_true(not piece.loops or cue.pieces.size() == 1, "%s never makes room for a next" % piece.file)
 			assert_true(not piece.loops or piece.file.ends_with(".ogg"), "%s: only an .ogg loops" % piece.file)
 		var known: Array = {MusicCue.ON_RESULT: ["won", "dearly", "lost", "drawn"], MusicCue.ON_DECISION: kinds, MusicCue.ON_HAZARD: hazards,
-			MusicCue.ON_SEASON: GameState.SEASONS, MusicCue.ON_YEAR: ["1", "2", "3"],
+			MusicCue.ON_SEASON: seasons, MusicCue.ON_YEAR: ["1", "2", "3"],
 			MusicCue.ON_HEARD: events.filter(func(id: String) -> bool: return session.kernel.data.events_by_id[id].once),
-			MusicCue.ON_EVENT: events}.get(cue.when, [])
+			MusicCue.ON_CARD: session.kernel.data.chapter_cards.map(func(card: TitleCard) -> String: return card.card_id),
+			MusicCue.ON_ANSWERED: events, MusicCue.ON_EVENT: events}.get(cue.when, [])
 		for one in cue.of_which:
 			assert_has(known, one, cue.code)
 
@@ -125,8 +130,8 @@ func test_the_lean_year_takes_turns() -> void:
 	assert_eq(root.score().player(), second, "the map has it too, so it goes on")
 
 
-## The realm's own does not carry three years alone: each winter and the two later years have a piece of
-## theirs, by turns with it. They follow the date on the disc and nothing else.
+## The realm's own does not carry three years alone: each winter, the two later years and
+## their autumns have a piece of theirs, by turns with it. They follow the date on the disc and nothing else.
 func test_the_winters_and_the_later_years_have_their_own() -> void:
 	var root := await __on_court()
 	var heard: Array[String] = []
@@ -134,15 +139,16 @@ func test_the_winters_and_the_later_years_have_their_own() -> void:
 		__month(month)
 		heard.append(__step(root))
 	var winter := ["long_winter", "long_winter", "long_winter"]
-	var year := func(cue: String) -> Array:
+	var year := func(cue: String, autumn: String) -> Array:
 		var months := []
-		months.resize(9)
+		months.resize(6)
 		months.fill(cue)
-		return months + winter
-	assert_eq(heard, Array(year.call("map") + year.call("wind_rising") + year.call("reckoning"), TYPE_STRING, "", null))
+		return months + [autumn, autumn, autumn] + winter
+	assert_eq(heard, Array(year.call("map", "map") + year.call("wind_rising", "later_autumns") + year.call("reckoning", "later_autumns"), TYPE_STRING, "", null))
 	for code: String in ["wind_rising", "reckoning", "long_winter"]:
 		var pieces := __cue_named(code).pieces
 		assert_eq(pieces.map(func(p: MusicPiece) -> String: return p.file.get_file()), [code + ".mp3", "governing.mp3"])
+	assert_eq(__cue_named("later_autumns").pieces[0].file, __cue_named("good_harvest").pieces[0].file, "the harvest's own")
 
 
 ## A good harvest is heard once the king has been told of it, not while the scene waits, and until the
@@ -266,6 +272,86 @@ func test_the_lament_is_heard_out_once() -> void:
 	root.score().player().finished.emit()
 	__step(root, 60.0)
 	assert_eq([root.score().cue(), root.score().player()], ["lament", null], "it is not begun again while the scene stands")
+
+
+## The old teacher confesses in silence; the viol begins with the king's answer and is heard to its end.
+func test_the_last_night_is_silent_until_the_answer() -> void:
+	var root := await __on_court()
+	__open("c0_30")
+	__tell(root, "c0_30")
+	assert_eq([__step(root), root.score().player()], ["confession", null])
+	assert_eq([__step(root, 100.0), root.score().player()], ["confession", null], "however long he reads")
+	session.run(&"apply_event_choice", ["bury_it"])
+	assert_eq(__step(root), "last_night")
+	var viol := root.score().player()
+	assert_eq(viol.stream.resource_path.get_file(), "last_night.mp3")
+	root._switch_to(GameShell.State.COURT)
+	assert_eq(__step(root, 5.0), "last_night", "it is heard out though the scene closes")
+	viol.finished.emit()
+	__step(root, __cue_named("last_night").pieces[0].gap_s + 0.1)
+	assert_eq(__step(root), "map")
+
+
+## The cards that end the first act and the chapter bring the title's close; the opening's has nothing
+## of its own, and the lost crown's is silent.
+func test_the_end_of_an_act_has_the_titles_close() -> void:
+	var root := await __on_court()
+	root.cards.show_due()
+	var screen := root.cards.card()
+	assert_not_null(screen, "the prologue's title card is due")
+	var heard: Dictionary[String, String] = {}
+	for card: TitleCard in session.kernel.data.chapter_cards:
+		screen.open(session.kernel.names, card)
+		heard[card.card_id] = __step(root)
+		screen.close()
+		if heard[card.card_id] == "act_end":
+			assert_eq(__step(root, 5.0), "act_end", "it is heard out though the card is gone")
+			root.score().player().finished.emit()
+			__step(root, 60.0)
+		assert_eq(__step(root), "map")
+	assert_eq(heard, {"title": "map", "act1": "act_end", "close": "act_end", "lost": "crown_lost"} as Dictionary[String, String])
+
+
+## The two brothers: whichever scene opens the revolt or deposes the king has the one piece, and every
+## scene of the peace and of the Duke alone has the other. The scenes between them are talk.
+func test_the_brothers_have_a_piece_each() -> void:
+	var heard: Dictionary[String, String] = {}
+	var root := await __on_court()
+	for event: StoryEvent in session.kernel.data.chapter_events:
+		var part := event.event_id.left(5)
+		if not part in ["c0_34", "c0_35", "c0_36", "c0_37"]:
+			continue
+		__tell(root, event.event_id)
+		heard[event.event_id] = __step(root)
+		if part == "c0_34" and heard[event.event_id] == "council":
+			heard.erase(event.event_id)
+		if root.score().player() != null:
+			root.score().player().finished.emit()
+		root._switch_to(GameShell.State.COURT)
+		__step(root, 60.0)
+		assert_eq(__step(root), "map")
+	var due: Dictionary[String, String] = {}
+	for id: String in ["c0_34", "c0_34a", "c0_34k", "c0_34o", "c0_35", "c0_35n", "c0_35s"]:
+		due[id] = "brothers_part"
+	for id: String in ["c0_36", "c0_36k", "c0_37", "c0_37g", "c0_37s", "c0_37se", "c0_37sc"]:
+		due[id] = "one_candle"
+	assert_eq_deep(heard, due)
+
+
+## The deposition's music is heard out over the lost crown's card, which is silent after it.
+func test_the_lost_crown_is_silent_after_the_deposition() -> void:
+	var root := await __on_court()
+	__tell(root, "c0_35")
+	assert_eq(__step(root), "brothers_part")
+	root._switch_to(GameShell.State.COURT)
+	root.cards.show_due()
+	for card: TitleCard in session.kernel.data.chapter_cards:
+		if card.card_id == "lost":
+			root.cards.card().open(session.kernel.names, card)
+	assert_eq(__step(root, 5.0), "brothers_part", "it goes on under the card")
+	root.score().player().finished.emit()
+	__step(root, __cue_named("brothers_part").pieces[0].gap_s + 0.1)
+	assert_eq([__step(root), root.score().player()], ["crown_lost", null])
 
 
 func test_the_switch_stops_it_where_it_is() -> void:

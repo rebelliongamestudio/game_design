@@ -61,7 +61,7 @@ func sync(tray: WarTray) -> void:
 
 ## Where slot `slot`'s marker rests beside the chart's east edge.
 func rest_point(slot: int) -> Vector3:
-	return WarRoomWall.tray_point(_chart, slot, _repo.bal("war_tray_gap_m"), _repo.bal("war_tray_off_m"))
+	return WarRoomWall.tray_point(_chart, slot, LookTables.number("war_tray_gap_m"), LookTables.number("war_tray_off_m"))
 
 
 ## Toss slot `slot`'s marker from its tray place onto sheet `index`'s cell (a
@@ -71,7 +71,7 @@ func toss(slot: int, index: int) -> void:
 		return
 	_toss_n += 1
 	var uv := WarToss.landing(WarIndexChart.uv_of_cell(_repo, WarSheets.series(_repo)[index]),
-		hash([index, _toss_n]), _repo.bal("war_toss_margin"))
+		hash([index, _toss_n]), LookTables.number("war_toss_margin"))
 	_toss = WarToss.plan(rest_point(slot), WarRoomWall.chart_point(_chart, uv), hash([index, _toss_n, "toss"]),
 		WarToss.rules(_repo), WarRoomWall.chart_normal(_chart))
 	_toss_t = 0.0
@@ -115,4 +115,4 @@ func scale_k() -> float:
 	var size := WarRoomWall.map_size(_chart)
 	var cell_m := Vector2(cell.x / map_px.x * size.x, cell.y / map_px.y * size.y)
 	var diameter := maxf(cyl.bottom_radius, cyl.top_radius) * 2.0
-	return minf(1.0, _repo.bal("war_marker_fit") * minf(cell_m.x, cell_m.y) / maxf(diameter, 0.0001))
+	return minf(1.0, LookTables.number("war_marker_fit") * minf(cell_m.x, cell_m.y) / maxf(diameter, 0.0001))

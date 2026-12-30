@@ -1,7 +1,7 @@
 class_name Map3DGameView
 extends RefCounted
 ## The game the 3D map draws, for the parts that read it (docs/architecture/MAP3D.md):
-## the live state, the clock's speed, the day's share run and the kernel's revision
+## the live state, the clock's speed, the day's share run and how often the state has changed
 ## (the screen's feed, Map3DFeed), DEV MODE, and what the map may see of the regiments
 ## (the player's own, foes under the fog, the ghosts). The view fills it;
 ## a part that reads it gets this at bind, nothing else of the map's.
@@ -9,6 +9,8 @@ extends RefCounted
 var repo: DataRepository
 ## The kernel's answers about the units, of the state fed here.
 var units: UnitAnswers
+## ... what a person and a unit are called.
+var names: NameAnswers
 ## ... and about its land.
 var land: LandAnswers
 ## And about the couriers.
@@ -19,6 +21,8 @@ var sight: SightAnswers
 var supply: SupplyAnswers
 ## And about the battles.
 var battles: BattleAnswers
+## And about the time of the reign.
+var time: TimeAnswers
 ## DEV MODE (the pause menu's switch): every realm's
 ## regiments on the map, not only the player's.
 var dev: bool:
@@ -31,7 +35,7 @@ var clock_fn: Callable = Callable()
 ## -> float, the share of the day already run (PlayClock.banked: past 1, or under 0, as a
 ## day settles late or early). Unset: 0.
 var day_fn: Callable = Callable()
-## -> int, the kernel's revision (Kernel.revision): the state changes only when it moves.
+## -> int, how often the state has changed (Map3DView.moves): it stands while this does.
 ## Unset (a state with no kernel: tests, the title): per_revision works its answer out every call.
 var revision_fn: Callable = Callable()
 ## -> bool, whether the kernel is part-way through a day (PlayClock.settling). Unset: no.
@@ -49,13 +53,15 @@ func _init(p_repo: DataRepository) -> void:
 	repo = p_repo
 	sight = SightAnswers.new(repo, state, revision)
 	units = UnitAnswers.new(repo, state, revision, sight)
+	names = NameAnswers.new(repo, state)
 	land = LandAnswers.new(repo, state)
-	rides = CourierAnswers.new(repo, state)
+	rides = CourierAnswers.new(repo, state, revision)
 	supply = SupplyAnswers.new(repo, state, revision)
 	battles = BattleAnswers.new(repo, state, revision)
+	time = TimeAnswers.new(repo, state)
 
 
-## The kernel's revision, -1 when none is fed.
+## How often the state has changed, -1 when nobody says.
 func revision() -> int: return int(revision_fn.call()) if revision_fn.is_valid() else -1
 func state() -> GameState: return state_fn.call() if state_fn.is_valid() else null
 func clock_speed() -> int: return int(clock_fn.call()) if clock_fn.is_valid() else 0
@@ -66,8 +72,7 @@ func march_share() -> float: return minf(float(day_fn.call()), 1.0) if day_fn.is
 ## `march_share` of the absolute day `day`. The state turns a little before the day is over on the
 ## map: a part still in the day before walks it out.
 func share_of(day: int) -> float:
-	var st := state()
-	var since := maxi(st.absolute_day() - day, 0) if st != null and not settling() else 0
+	var since := maxi(time.today() - day, 0) if not settling() else 0
 	return minf(march_share() + since, 1.0)
 
 
@@ -97,7 +102,4 @@ func marching() -> Dictionary[String, bool]:
 	return per_revision(&"marching_dev" if dev else &"marching", func() -> Dictionary[String, bool]: return units.marching(dev))
 func ghosts() -> Array[Sight.Ghost]: return [] as Array[Sight.Ghost] if dev else sight.ghosts()
 ## The couriers on the road, as they stood at the kernel's last revision.
-func couriers() -> Array[Courier]:
-	if state() == null:
-		return []
-	return per_revision(&"couriers", func() -> Array[Courier]: return state().couriers.duplicate())
+func couriers() -> Array[Courier]: return rides.riding()

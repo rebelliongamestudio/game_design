@@ -26,7 +26,7 @@ const DATA := [
 	"map3d/lines/map3d_supply_road.gd:_index",
 	"map3d/base/map3d_world_loader.gd:_packed",
 	"common/theme/ui_palette.gd:__look",
-	"common/look/look_tables.gd:__all", "map3d/base/map3d_tables.gd:__all",
+	"common/look/look_tables.gd:__all", "common/look/look_tables.gd:numbers", "map3d/base/map3d_tables.gd:__all",
 	"war_room/war_bake.gd:_opened",
 	"war_room/war_pictures.gd:_pictures", "war_room/war_pictures.gd:__generation",
 ]
@@ -40,8 +40,10 @@ const ASSETS := [
 	"map3d/base/map3d_asset_cache.gd:_houses", "map3d/base/map3d_asset_cache.gd:_farms",
 	"map3d/base/map3d_asset_cache.gd:_streets_key", "map3d/base/map3d_asset_cache.gd:_streets",
 	"map3d/base/map3d_asset_cache.gd:_quays_key", "map3d/base/map3d_asset_cache.gd:_quays",
+	"map3d/base/map3d_asset_cache.gd:_walls",
 	"map3d/base/map3d_asset_cache.gd:_clear_ground", "map3d/base/map3d_asset_cache.gd:_clear_ground_of",
 	"map3d/units/map3d_commander_figure.gd:_cloths", "map3d/units/map3d_commander_figure.gd:_dyed",
+	"kernel/base/state_record.gd:__declarations",
 	"kernel/base/state_record.gd:__plans",
 	"common/draw/map3d_declutter.gd:_spirals", "common/draw/map3d_declutter.gd:_grids",
 	"map3d/duel/map3d_duel.gd:_spacings",
@@ -67,6 +69,8 @@ const ASSETS := [
 const SWITCHES := [
 	"kernel/base/dev_mode.gd:on",
 	"kernel/kernel.gd:check_writes", "kernel/base/state_record.gd:on_shared_write",
+	"kernel/month/tick_engine.gd:on_waiting_day",
+	"kernel/base/news_bus.gd:on_fault", "kernel/base/news_bus.gd:__table",   # who hears of what: classes, the same for every reign
 	"common/settings/map3d_quality.gd:forced",
 	"map3d/map3d_view.gd:world_override", "map3d/weather/map3d_daylight.gd:_hour", "map3d/weather/map3d_daylight.gd:__lamps",
 	"map3d/town/map3d_fire_shadows.gd:on", "map3d/weather/map3d_daylight.gd:mode", "map3d/weather/map3d_daylight.gd:__held",

@@ -5,7 +5,7 @@ extends GutTest
 const SourceCode := preload("res://tests/source_code.gd")
 const Corpus := preload("res://tests/state_corpus.gd")
 ## The variables of a record that are not fields of its save.
-const OF_THE_BASE: Array[String] = ["revision", "extra", "__held", "__shared", "__plan_kept"]
+const OF_THE_BASE: Array[String] = ["revision", "extra", "__held", "__shared", "__plan_kept", "__read", "__is_read"]
 
 
 class Tent:
@@ -52,6 +52,58 @@ class Camp:
 		by_town[town] = tent
 
 
+## A class that says its fields once, and one that extends it.
+class Post:
+	extends StateRecord
+	var name := ""
+	var men := 0
+	@export_group(UNLESS_AT_REST)
+	var breach := 0
+	@export_group(FLAT_PARTS)
+	var tent := Tent2.new()
+
+	func _new_part(_field: String) -> StateRecord:
+		return Tent2.new()
+
+
+class Tent2:
+	extends StateRecord
+	var beds := 0
+	@export_group(UNLESS_AT_REST)
+	var torn := false
+
+
+class Fort:
+	extends Post
+	var walls := 1
+	@export_group(UNLESS_AT_REST)
+	var note: Variant = ""
+
+
+class Breached:
+	extends StateRecord
+	var breach := 0
+
+
+## Three that are wrong: what extends a class with lists and names none, a heading there is not, and a variable of
+## its own that would be saved.
+class Forgetful:
+	extends Tent
+	var fires := 0
+
+
+class Unheard:
+	extends StateRecord
+	@export_group("now and then")
+	var fires := 0
+
+
+class Secretive:
+	extends StateRecord
+	var fires := 0
+	var __counted := 0
+
+
 func _saved() -> Dictionary:
 	return {"name": "a", "share": 0.5, "open": true, "stores": {"grain": [1]}, "first": {"men": 1},
 		"row": [{"men": 2}, {"men": 3}], "limit": 4, "note": {"key": "k", "params": {}},
@@ -70,6 +122,42 @@ func test_a_record_reads_back_as_saved_parts_and_all() -> void:
 	assert_eq(c.row[1].men, 3)
 	assert_eq(c.by_town["b_1"].men, 6)
 	assert_eq(c.spare.men, 5)
+
+
+## An old save may have nothing where a class now has a part, a list or a number.
+func test_a_field_saved_as_nothing_stays_as_a_new_record_has_it() -> void:
+	var saved := _saved()
+	saved["first"] = null
+	saved["row"] = null
+	saved["stores"] = null
+	var c := _camp(saved)
+	assert_not_null(c.first)
+	assert_eq([c.first.men, c.row.size(), c.stores], [Tent.new().men, 0, {}])
+
+
+## In the order they are written, the extended class's first; what lies flat comes last.
+func test_the_fields_of_a_class_are_what_it_declares() -> void:
+	var fort := Fort.new()
+	assert_eq(fort._always(), ["name", "men", "walls"] as Array[String])
+	assert_eq(fort._sometimes(), ["breach", "note"] as Array[String])
+	assert_eq(fort._flat(), ["tent"] as Array[String])
+	assert_eq(fort.to_dict().keys(), ["name", "men", "walls", "beds"], "at rest")
+	var row := {"name": "a", "men": 2, "walls": 3, "breach": 4, "note": "n", "beds": 5, "torn": true, "old": 6}
+	fort.read(row)
+	assert_eq(fort.to_dict(), row)
+	assert_eq(fort.to_dict().keys(), row.keys())
+	assert_eq(fort.extra, {"old": 6})
+	assert_eq((fort.clone() as Fort).to_dict(), row)
+	assert_eq(Post.new()._always(), ["name", "men"] as Array[String], "the class it extends has its own alone")
+
+
+func test_a_field_no_save_would_carry_is_told_by_name() -> void:
+	assert_eq(Fort.new().misnamed(), [] as Array[String])
+	assert_eq(_camp().misnamed(), [] as Array[String], "one with lists")
+	assert_eq(Forgetful.new().misnamed(), ["the field fires is saved nowhere"] as Array[String])
+	assert_eq(Unheard.new().misnamed(), ["no such heading: now and then", "the field fires is saved nowhere"] as Array[String])
+	assert_eq(Secretive.new().misnamed(),
+		["__counted would be saved: what a record keeps for itself alone goes into state.cache"] as Array[String])
 
 
 func test_a_field_at_rest_is_saved_only_when_it_is_held() -> void:
@@ -125,6 +213,19 @@ func test_every_write_moves_the_change_key() -> void:
 	var key := StateRecord.revision_of(table)
 	(StateRecord.edit(table, "c") as Camp).pitch("b_2", 4)
 	assert_ne(StateRecord.revision_of(table), key)
+
+
+## A field that one class saves always has nothing to hold there, though the other held it at rest: the record
+## read back from its own save is the same one.
+func test_a_field_taken_into_a_class_that_always_saves_it_is_not_held() -> void:
+	var from := Post.new()
+	from.read({"name": "a", "men": 1, "breach": 0, "beds": 0})
+	assert_true(from.holds("breach"), "saved at rest")
+	var to := Breached.new()
+	to.take(from, ["breach"] as Array[String])
+	var back := Breached.new()
+	back.read(to.to_dict())
+	assert_eq(back.fingerprint(), to.fingerprint())
 
 
 func test_fields_taken_from_another_record_are_saved_as_it_saves_them() -> void:

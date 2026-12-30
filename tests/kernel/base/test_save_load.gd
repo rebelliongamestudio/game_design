@@ -65,7 +65,7 @@ func test_an_older_save_s_step_19a_sentences_load_as_legacy() -> void:
 	assert_eq(s.development_log[0].reason, Msg.legacy("a school"))
 	assert_eq(s.development_log[1].reason, kept)
 	assert_eq(s.records["char_x"][0], Msg.legacy("Caught skimming the war workshops, spring of year 1 (5 gold)"))
-	assert_eq(Words.text(data, s, s.records["char_x"][0]), "Caught skimming the war workshops, spring of year 1 (5 gold)")
+	assert_eq(Words.text(NameAnswers.of(data, s), s.records["char_x"][0]), "Caught skimming the war workshops, spring of year 1 (5 gold)")
 
 
 ## A save before version 13 said by a flag of the story who was held: each becomes the mark on the
@@ -201,3 +201,16 @@ func test_a_save_from_before_the_split_is_refused() -> void:
 	f.close()
 	assert_null(SaveLoad.load_game(path))
 	assert_eq(SaveLoad.last_error, "outdated")
+
+
+func test_a_load_says_why_and_leaves_the_file_alone() -> void:
+	var newer := SuiteData.campaign(SuiteData.repo(), 11).to_dict()
+	newer["version"] = GameState.SAVE_VERSION + 1
+	var path := RunDir.dir("save_load").path_join("test_refused_save.json")
+	for case: Array in [[JSON.stringify(newer), "newer"], ["{\"version\": ", "corrupt"], ["[1]", "corrupt"]]:
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		f.store_string(case[0])
+		f.close()
+		assert_null(SaveLoad.load_game(path))
+		assert_eq(SaveLoad.last_error, case[1])
+		assert_eq(FileAccess.get_file_as_string(path), case[0])

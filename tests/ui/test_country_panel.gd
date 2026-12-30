@@ -104,7 +104,7 @@ func test_a_court_without_a_ruler_names_a_few_and_counts_the_rest() -> void:
 	var panel := CountryPanel.create()
 	add_child_autofree(panel)
 	var march := session.kernel.data.resolve_realm("march_realm")
-	var shown := int(session.kernel.data.bal("country_card_court_names"))
+	var shown := int(LookTables.number("country_card_court_names"))
 	var names: Array = []
 	for role in session.kernel.data.roles:
 		if role.kingdom == march and names.size() < shown:

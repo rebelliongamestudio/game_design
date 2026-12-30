@@ -55,13 +55,13 @@ func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_houses: Map3DLayerHouse
 	cam = p_cam
 	houses_layer = p_houses
 	__making.from_next = true
-	__making.distance = ctx.repo.bal("map3d_farm_view_m")
+	__making.distance = LookTables.number("map3d_farm_view_m")
 	if not cam.camera_moved.is_connected(__on_camera_moved):
 		cam.camera_moved.connect(__on_camera_moved)
 
 
 func __on_camera_moved() -> void:
-	var near := Map3DGeometry.lod_shown(__near, cam.distance, ctx.repo.bal("map3d_farm_lod_m"), ctx.repo.bal("map3d_farm_lod_margin_m"))
+	var near := Map3DGeometry.lod_shown(__near, cam.distance, LookTables.number("map3d_farm_lod_m"), LookTables.number("map3d_farm_lod_margin_m"))
 	if near != __near:
 		__near = near
 		for node: MultiMeshInstance3D in get_children():
@@ -77,7 +77,7 @@ func _process(_delta: float) -> void:
 	if __near:
 		return
 	if FrameShare.shares(ctx.share) and houses_layer._built and not houses_layer.is_busy() \
-			and houses_layer.may_go_near and cam.distance <= ctx.repo.bal("map3d_farm_lod_m") * AHEAD:
+			and houses_layer.may_go_near and cam.distance <= LookTables.number("map3d_farm_lod_m") * AHEAD:
 		refresh(cam.target)
 	else:
 		__making.drop()
@@ -131,7 +131,7 @@ func __take() -> void:
 
 
 func __in_reach(target: Vector2) -> Array[String]:
-	var reach := ctx.repo.bal("map3d_farm_view_m")
+	var reach := LookTables.number("map3d_farm_view_m")
 	var out: Array[String] = []
 	for code in __at:
 		if __at[code].distance_squared_to(target) <= reach * reach:
@@ -145,7 +145,7 @@ func refresh(target: Vector2) -> bool:
 		houses_layer.build()  # their meshes are the farms' too
 	__take()
 	__cast()
-	var step := ctx.repo.bal("map3d_house_rebuild_move_m")
+	var step := LookTables.number("map3d_house_rebuild_move_m")
 	var moved := not __built_at.is_finite() or __built_at.distance_to(target) >= step
 	if moved:
 		__built_at = target
@@ -185,7 +185,7 @@ func clear() -> void:
 ## those with others than before are to be filled.
 func __cut() -> void:
 	__uncut = false
-	var cell := ctx.repo.bal("map3d_farm_cell_m")
+	var cell := LookTables.number("map3d_farm_cell_m")
 	var of_batch: Dictionary[String, Array] = {}
 	for code in __shown:
 		var square := Vector2i((__at[code] / cell).floor())
@@ -251,7 +251,7 @@ func __lay_dirt() -> void:
 ## The farms throw shadows while the houses do (map3d_house_shadow_view_m), each batch while it is
 ## high enough on the screen.
 func __cast() -> void:
-	var on := cam.distance <= ctx.repo.bal("map3d_house_shadow_view_m")
+	var on := cam.distance <= LookTables.number("map3d_house_shadow_view_m")
 	if on != __casting:
 		__casting = on
 		for key in __nodes:

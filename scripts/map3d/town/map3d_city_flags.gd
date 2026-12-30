@@ -1,7 +1,8 @@
 @tool
 class_name Map3DCityFlags
 extends Node3D
-## Physical roof standards share the settlements' admission and visibility.
+## Physical roof standards share the settlements' admission and visibility. A settlement flies the realm that
+## holds it now (LandAnswers.holder_of_town), an occupier's from the day its town falls until it is won back.
 @export var flag_scene: PackedScene
 @export var realm_flags: ArtTable
 @export var flag_scale := 6.0
@@ -15,8 +16,8 @@ var _flags: Dictionary = {}
 var _shown: Array = []
 var _rows: Dictionary = {}
 var _tops: Dictionary = {}
-var _ownership := 0
-var __dressed: Dictionary[String, bool] = {}  ## the settlements whose flag wears its realm's cloth
+var _holding: Array[int] = []  ## the change keys the flags were last dressed by
+var __dressed: Dictionary[String, bool] = {}  ## the settlements whose flag wears its holder's cloth
 var __parts: Dictionary[String, Array] = {}  ## each flag's meshes, which cast its shadow
 var _casters := Map3DShadowCasters.new()
 
@@ -37,9 +38,9 @@ func clear() -> void:
 
 func sync(codes: Array, rows: Dictionary) -> void:
 	if ctx == null or flag_scene == null: return
-	var owners := __owners()
-	if owners != _ownership:
-		_ownership = owners
+	var holding := __holding()
+	if holding != _holding:
+		_holding = holding
 		__dressed.clear()  # a town may fly another realm's
 	var gone := _shown.filter(func(code: String) -> bool: return not codes.has(code))
 	for code: String in gone:
@@ -51,9 +52,9 @@ func sync(codes: Array, rows: Dictionary) -> void:
 	_rows = rows
 	for code: String in come: show_burg(code, rows)
 
-func __owners() -> int:
-	var state := game.state()
-	return hash([state.province_owner.hash(), state.manor_province.hash()]) if state != null else 0
+## Moves when a town may have another holder: land that changed hands, a town taken or given back, another state.
+func __holding() -> Array[int]:
+	return [game.land.border_key(), game.sight.taken_key()]
 
 ## Settlement `code`'s flag stood, hidden until it is shown.
 func make_ready(code: String, rows: Dictionary) -> void:
@@ -70,11 +71,11 @@ func show_burg(code: String, rows: Dictionary) -> void:
 	for part: GeometryInstance3D in __parts[code]:
 		_casters.add(part, AABB(flag.position, Vector3.ZERO), flag.cloth_m() * flag_scale)
 
-## Settlement `code`'s flag stands and wears its realm's cloth; false when it has none.
+## Settlement `code`'s flag stands and wears its holder's cloth; false when it has none.
 func __dress(code: String, rows: Dictionary) -> bool:
 	if __dressed.has(code): return true
 	var texture := Map3DNationalFlag.texture_for(ctx.repo, realm_flags,
-		game.land.realm_of_town(code))
+		game.land.holder_of_town(code))
 	if texture != null and not _flags.has(code): __raise(code, rows)
 	if not _flags.has(code): return false
 	if texture == null:
@@ -123,8 +124,8 @@ func __raise(code: String, rows: Dictionary) -> void:
 
 func _process(_delta: float) -> void:
 	if ctx == null: return
-	if __owners() != _ownership: sync(_shown, _rows)
-	visible = _houses.visible and cam.distance <= ctx.repo.bal("map3d_lod_houses_m")
+	if __holding() != _holding: sync(_shown, _rows)
+	visible = _houses.visible and cam.distance <= LookTables.number("map3d_lod_houses_m")
 	if visible:
 		_casters.step(cam)
 

@@ -49,7 +49,7 @@ func test_charge_applies_the_row_with_its_reason() -> void:
 	var charged := OrderCosts.charge(data, state, "CHARACTER_CONFIDE", "")
 	assert_eq(charged.size(), 1)
 	assert_eq(int(state.characters["you"].attributes["prestige"]), p - 1)
-	assert_string_contains(Words.text(data, state, charged[0].reason), "confides")
+	assert_string_contains(Words.text(NameAnswers.of(data, state), charged[0].reason), "confides")
 	assert_true(OrderCosts.charge(data, state, "COUNCIL_CONSULT", "").is_empty(), "exempt")
 
 func test_charge_resolves_target_for_punishments() -> void:

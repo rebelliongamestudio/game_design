@@ -21,7 +21,7 @@ func _code() -> String:
 
 
 func _field(card: FactCard, code: String) -> String:
-	return Words.text(repo, null, card.fact(code).text)
+	return Words.text(NameAnswers.of_the_tables(repo), card.fact(code).text)
 
 
 func test_the_card_says_what_he_carries_and_when() -> void:
@@ -30,13 +30,13 @@ func test_the_card_says_what_he_carries_and_when() -> void:
 	var c := CourierSystem.dispatch(repo, s, "ordinary", code, CourierOrder.new("ARMY_GARRISON"))
 	var card := CourierCard.card(repo, s, c.id)
 	var label := Units.label_of(repo, code)
-	assert_eq(Words.text(repo, s, card.title), "Courier to " + label)
+	assert_eq(Words.text(NameAnswers.of(repo, s), card.title), "Courier to " + label)
 	assert_eq(card.kind, "courier")
 	assert_eq(_field(card, "carrying"), "Orders to stand", "short: the title names the regiment")
 	assert_string_contains(_field(card, "arrives"), "day")
 	assert_ne(_field(card, "weather"), "")
 	assert_ne(_field(card, "ground"), "")
-	assert_eq(_field(card, "ordered"), Words.text(repo, s, Calendar.date(s.tick, s.day)))
+	assert_eq(_field(card, "ordered"), Words.text(NameAnswers.of(repo, s), Calendar.date(s.tick, s.day)))
 
 
 ## Every courier's card names whom he rides to and what he bears: a battle
@@ -47,7 +47,7 @@ func test_a_courier_to_no_regiment_is_named_on_his_card() -> void:
 		var c := Courier.new(1, kind, target)
 		c.orders = [order]
 		s.couriers = [c]
-		return [Words.text(repo, s, CourierCard.title(repo, s, c.id)), Words.text(repo, s, CourierCard.carrying_words(repo, s, c))]
+		return [Words.text(NameAnswers.of(repo, s), CourierCard.title(repo, s, c.id)), Words.text(NameAnswers.of(repo, s), CourierCard.carrying_words(repo, s, c))]
 	var foe := String(repo.kingdoms.keys().filter(func(k: String) -> bool: return k != repo.resolve_realm("player_realm"))[0])
 	assert_eq(of.call(CourierKind.KING_REPORT, "", CourierOrder.Report.new()),
 		["Courier to the king", "A battle report"])
@@ -71,7 +71,7 @@ func test_a_warrants_courier_says_what_it_commands() -> void:
 	var said := func(o: CourierOrder) -> String:
 		var c := Courier.new(1, "ordinary", _code())
 		c.orders = [o]
-		return Words.text(repo, s, CourierCard.carrying_words(repo, s, c))
+		return Words.text(NameAnswers.of(repo, s), CourierCard.carrying_words(repo, s, c))
 	assert_eq(said.call(CourierOrder.BattleWarrant.new("w1")), "Battlefield warrant: all-out attack")
 	assert_eq(said.call(CourierOrder.AreaWarrant.new("t1", 1)), "Area task: raid")
 	assert_eq(said.call(CourierOrder.AreaWarrant.new("t1", 2)), "Recall of the area task")
@@ -87,8 +87,8 @@ func test_the_weather_reads_short_on_his_card() -> void:
 	var card := CourierCard.card(repo, s, c.id)
 	assert_eq(_field(card, "weather"), "Rain ×0.85")
 	assert_eq(_field(card, "carrying"), "Orders to march")
-	assert_eq(Words.text(repo, null, CourierCard.weather_short(repo, "clear")), "Clear")
-	assert_eq(Words.text(repo, null, CourierCard.weather_short(repo, "blizzard")), "Blizzard ×0.40")
+	assert_eq(Words.text(NameAnswers.of_the_tables(repo), CourierCard.weather_short(repo, "clear")), "Clear")
+	assert_eq(Words.text(NameAnswers.of_the_tables(repo), CourierCard.weather_short(repo, "blizzard")), "Blizzard ×0.40")
 
 
 func test_a_gone_courier_has_no_card() -> void:

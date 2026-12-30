@@ -10,20 +10,25 @@ extends Button
 var session: Session
 ## The offer: a suggestion of the month's report as it can be proposed today (CourtAnswers.matters).
 var offer: Dictionary
-## What each purse pays, a message each (CourtWords.paid), and the kernel's revision it was asked at.
+## What each purse pays, a message each (CourtWords.paid), and whether that is of the state as it is.
 var __price: Array = []
-var __priced_at := -1
+var __priced := false
 
 
 func _enter_tree() -> void:
 	session = Session.of(self)
+	session.on(&"state_changed", __on_state_changed)
+
+
+func __on_state_changed() -> void:
+	__priced = false
 
 
 func _get_tooltip(_at_position: Vector2) -> String:
 	var kernel := session.kernel
 	if kernel.state == null:
 		return ""
-	if __priced_at != kernel.revision:
-		__priced_at = kernel.revision
+	if not __priced:
+		__priced = true
 		__price = CourtWords.paid(kernel.query(&"order_cost", [offer["request"]]))
-	return "\n".join(Words.each(kernel.data, kernel.state, [offer["tradeoff"]] + __price))
+	return "\n".join(Words.each(kernel.names, [offer["tradeoff"]] + __price))

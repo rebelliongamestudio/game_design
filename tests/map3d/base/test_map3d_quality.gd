@@ -4,6 +4,7 @@ extends SessionTest
 ## detection, the saved setting.
 
 const RunDir := preload("res://tests/run_dir.gd")
+const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 ## In this run's own directory (tests/run_dir.gd), which no other suite deletes.
 var _cfg := RunDir.dir("map3d_quality").path_join("settings.cfg")
@@ -93,17 +94,10 @@ func test_the_menu_cycles_auto_then_each_tier() -> void:
 	assert_eq(Map3DQuality.next_setting("ultra"), "auto")
 
 
-var _q_fixture := RunDir.dir("map3d_quality").path_join("test_map3d_quality_world.tscn")
+var _q_fixture := FixtureWorld.empty()
 
 
 func _q_view() -> Map3DView:
-	var root := Node3D.new()
-	root.set_meta("map3d_world", {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0],
-		"pack_px": [2560, 929], "sea_y": 5.0})
-	var packed := PackedScene.new()
-	packed.pack(root)
-	ResourceSaver.save(packed, _q_fixture)
-	root.free()
 	var v := map_view(_q_fixture)
 	# the authored scene fills its parent; pin the size these pixel counts assume
 	v.set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -158,7 +152,7 @@ func test_the_tier_reaches_clouds_steps_and_shadows() -> void:
 	v.set_quality("low")
 	var c := v.context()
 	var low := Map3DQuality.row("low")
-	assert_almost_eq(v._qual.line_step(), session.kernel.data.bal("map3d_line_step_m") * low.line_step_mul, 0.01)
+	assert_almost_eq(v._qual.line_step(), LookTables.number("map3d_line_step_m") * low.line_step_mul, 0.01)
 	session.clock.set_speed(1)
 	v._process(0.1)
 	assert_eq(v._clouds.count(), low.clouds, "the low tier's clouds over the whole map (2026-09-30)")
@@ -251,9 +245,7 @@ func test_the_finishing_effects_are_spent_up_close() -> void:
 	var env := sky.environment
 	var high := Map3DQuality.row("high")
 	var edge := 4500.0
-	var balance := session.kernel.data.balance
-	var was: Variant = balance["map3d_close_effects_m"]
-	balance["map3d_close_effects_m"] = edge
+	LookTables.numbers["map3d_close_effects_m"] = edge
 	Map3DCloseEffects.apply(session.kernel.data, vp, sky, high, edge * 0.5)
 	assert_eq(vp.msaa_3d, Viewport.MSAA_4X, "up close: MSAA 4x")
 	assert_eq(vp.screen_space_aa, Viewport.SCREEN_SPACE_AA_DISABLED)
@@ -266,7 +258,6 @@ func test_the_finishing_effects_are_spent_up_close() -> void:
 	assert_eq(vp.msaa_3d, Viewport.MSAA_DISABLED, "ultra spends its MSAA up close too")
 	assert_eq(vp.screen_space_aa, Viewport.SCREEN_SPACE_AA_SMAA, "with SMAA far out")
 	assert_false(env.ssao_enabled, "and no SSAO")
-	balance["map3d_close_effects_m"] = was
 	vp.free()
 	sky.free()
 

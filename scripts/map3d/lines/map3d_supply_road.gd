@@ -24,7 +24,7 @@ static func _road_index(repo: DataRepository) -> Dictionary:
 	var reach := repo.bal("courier_graph_snap_px")
 	var size := maxf(reach * 2.0, 1.0)
 	var grid: Dictionary = {}
-	var steps := int(repo.bal("map_route_smoothing_steps"))
+	var steps := int(LookTables.number("map_route_smoothing_steps"))
 	for code: String in repo.routes:
 		var r: Dictionary = repo.routes[code]
 		if not MapTerrain.ROAD_GROUPS.has(String(r.get("group", ""))):

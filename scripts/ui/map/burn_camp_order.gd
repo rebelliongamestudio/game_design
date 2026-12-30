@@ -9,7 +9,7 @@ var __near: Array[String] = []
 
 func _init(session: Session, p_host: String) -> void:
 	host = p_host
-	__near = __nearest(session, int(session.kernel.data.bal("ui_sheet_choices")))
+	__near = __nearest(session, int(LookTables.number("ui_sheet_choices")))
 	if not __near.is_empty():
 		chosen = __near[0]
 
@@ -37,7 +37,7 @@ func who() -> Dictionary:
 func choices(session: Session) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for code in __near:
-		if session.kernel.state.regiments.has(code):
+		if session.kernel.units.is_ours(code):
 			out.append({"code": code, "named": Msg.make("words.regiment", {"regiment": code}), "force": Msg.make("order.sheet.force",
 				{"men": Msg.num(session.kernel.units.fit(code)), "km": session.kernel.units.km_to_camp(code, host)})})
 	return out
@@ -57,7 +57,7 @@ func gold(session: Session) -> int:
 ## forbids keeps nobody off the list.
 func __nearest(session: Session, most: int) -> Array[String]:
 	var ranked: Array = []
-	for code: String in session.kernel.state.regiments:
+	for code in session.kernel.units.ours():
 		ranked.append([session.kernel.units.km_to_camp(code, host), code])
 	ranked.sort()
 	var out: Array[String] = []

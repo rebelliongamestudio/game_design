@@ -5,8 +5,8 @@ extends RefCounted
 ## as `detail`, a message or a String); what the menus and the pause screen
 ## print is decided here, in the current language.
 
-static func text(data: DataRepository, state: GameState, result: int, detail: Variant) -> String:
-	return Words.text(data, state, message(result, detail))
+static func text(names: NameAnswers, result: int, detail: Variant) -> String:
+	return Words.text(names, message(result, detail))
 
 
 ## The same as a message, for a line that stays on screen: whoever shows it words
@@ -16,13 +16,19 @@ static func message(result: int, detail: Variant) -> Dictionary:
 		return Msg.ok()
 	if result == Kernel.Result.OUTDATED:
 		return Msg.make("campaign.outdated")
+	if result == Kernel.Result.NEWER_SAVE:
+		return Msg.make("campaign.newer_save")
+	if result == Kernel.Result.DAMAGED_SAVE:
+		return Msg.make("campaign.damaged_save")
+	if result == Kernel.Result.MAP_MISSING:
+		return Msg.make("campaign.map_missing", {"map": detail})
 	if result == Kernel.Result.PERSONNEL:
 		return Msg.make("campaign.personnel", {"why": detail})
 	if result == Kernel.Result.ORGANIZATION:
 		return Msg.make("campaign.organization", {"why": detail})
 	if result == Kernel.Result.CAMPAIGN_INVALID:
 		return Msg.make("campaign.invalid", {"why": detail})
-	return Msg.make("campaign.no_save")  # NO_SAVE, MAP_MISSING
+	return Msg.make("campaign.no_save")  # NO_SAVE
 
 
 ## The news bar's line when the kernel stopped the day on an error (`why`: a

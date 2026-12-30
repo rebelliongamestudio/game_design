@@ -28,7 +28,7 @@ func _view() -> LedgerView3D:
 
 
 func _show(opened: Dictionary = {}) -> void:
-	view.show_picture(LedgerScreen.worded(repo, s, Ledger.galaxy(repo, s, opened)), false)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, s), Ledger.galaxy(repo, s, opened)), false)
 	view.settle_now()
 
 
@@ -37,8 +37,8 @@ func test_every_key_binds_to_its_uniform() -> void:
 	var want := {}
 	var v := 0.11
 	for key: String in LedgerStarMotion.WOBBLE.keys() + LedgerStarMotion.SPARK.keys():
-		assert_true(repo.balance.has(key), "balance.csv has " + key)
-		repo.balance[key] = v
+		assert_true(LookTables.numbers.has(key), "balance.csv has " + key)
+		LookTables.numbers[key] = v
 		want[key] = v
 		v += 0.07
 	_view()
@@ -96,7 +96,7 @@ func test_the_current_is_laid_as_its_stars() -> void:
 	var c := LedgerStarMotion.custom_at(dim, 0)
 	var sd := LedgerStarMotion.seed_of(String(faint[0]))
 	assert_eq(Vector2(c.r, c.g), Vector2(sd.r, sd.g))
-	assert_almost_eq(c.b, repo.bal("ledger_spark_dimmed") * pow(view.star_colour(String(faint[0])).a, 2.2)
+	assert_almost_eq(c.b, LookTables.number("ledger_spark_dimmed") * pow(view.star_colour(String(faint[0])).a, 2.2)
 		* view.near_fade(String(faint[0])), 1e-6,
 		"a dimmed star's current is its share of its perceived opacity")
 	assert_almost_eq(LedgerStarMotion.custom_at(stars, 0).b, 1.0, 1e-6)
@@ -140,9 +140,9 @@ func test_the_links_wobble_with_their_stars() -> void:
 	_show()
 	for key: String in LedgerStarMotion.WOBBLE:
 		assert_almost_eq(float(view.link_material().get_shader_parameter(LedgerStarMotion.WOBBLE[key])),
-			repo.bal(key), 1e-5, "the links bind " + key)
+			LookTables.number(key), 1e-5, "the links bind " + key)
 	assert_almost_eq(float(view.link_material().get_shader_parameter("star_cap_px")),
-		repo.bal("ledger_star_max_px") * view.window_scale(), 1e-4, "the stars' screen cap")
+		LookTables.number("ledger_star_max_px") * view.window_scale(), 1e-4, "the stars' screen cap")
 	view.select("character:you")
 	var segs := view.segments()
 	assert_gt(segs.size(), 0)
@@ -159,7 +159,7 @@ func test_the_links_wobble_with_their_stars() -> void:
 ## The selected star keeps a smaller wobble (inside its gold ring), its links'
 ## ends with it.
 func test_the_selected_star_wobbles_less() -> void:
-	assert_lt(repo.bal("ledger_star_wobble_selected"), repo.bal("ledger_star_wobble_share"))
+	assert_lt(LookTables.number("ledger_star_wobble_selected"), LookTables.number("ledger_star_wobble_share"))
 	var text := SourceCode.of("res://scenes/ledger/star_motion.gdshaderinc")
 	assert_true(text.contains("mix(wobble_share, wobble_selected_share, clamp(seed.w, 0.0, 1.0))"))
 
@@ -171,7 +171,7 @@ func test_the_current_never_closes_a_ring() -> void:
 	var text := SourceCode.of("res://scenes/ledger/spark.gdshader")
 	assert_true(text.contains("run *= 1.0 - smoothstep(max_cover - SECTOR_SOFT, max_cover, sector)"))
 	assert_true(text.contains("min(glow_px, glow_share / px)"), "the halo held to the radius")
-	assert_lt(repo.bal("ledger_spark_max_cover"), 0.75)
+	assert_lt(LookTables.number("ledger_spark_max_cover"), 0.75)
 
 
 ## A dimmed star (another cluster's, seen from inside the
@@ -214,7 +214,7 @@ func test_the_current_is_rebuilt_with_the_stars() -> void:
 
 
 func test_strength_zero_draws_no_current() -> void:
-	repo.balance["ledger_spark_strength"] = 0.0
+	LookTables.numbers["ledger_spark_strength"] = 0.0
 	_view()
 	_show()
 	assert_eq(view.sparks().multimesh.instance_count, 0)
@@ -223,7 +223,7 @@ func test_strength_zero_draws_no_current() -> void:
 
 
 func test_share_zero_holds_every_star_still() -> void:
-	repo.balance["ledger_star_wobble_share"] = 0.0
+	LookTables.numbers["ledger_star_wobble_share"] = 0.0
 	_view()
 	for m: ShaderMaterial in view.star_materials() + [view.spark_material(), view.link_material()]:
 		assert_eq(float(m.get_shader_parameter("wobble_share")), 0.0)
@@ -237,8 +237,8 @@ func test_a_stars_seed_is_its_ids_and_its_weight_its_state() -> void:
 	assert_between(a.g, 0.0, 1.0)
 	assert_almost_eq(LedgerStarMotion.custom_of(repo, "x", 1.0, false).b, 1.0, 1e-6)
 	assert_almost_eq(LedgerStarMotion.custom_of(repo, "x", 0.4, false).b,
-		repo.bal("ledger_spark_dimmed") * pow(0.4, 2.2), 1e-6, "dimmed: its share of the star's perceived opacity")
-	assert_almost_eq(LedgerStarMotion.custom_of(repo, "x", 1.0, true).b, repo.bal("ledger_spark_selected"), 1e-6)
+		LookTables.number("ledger_spark_dimmed") * pow(0.4, 2.2), 1e-6, "dimmed: its share of the star's perceived opacity")
+	assert_almost_eq(LedgerStarMotion.custom_of(repo, "x", 1.0, true).b, LookTables.number("ledger_spark_selected"), 1e-6)
 
 
 func test_the_selected_stars_current_is_stronger() -> void:
@@ -248,7 +248,7 @@ func test_the_selected_stars_current_is_stronger() -> void:
 	var k: int = (view.dealt()[0] as Array).find("character:you")
 	assert_gt(k, -1, "the selected star is whole")
 	var u := LedgerStarMotion.custom_at(view.instance_buffer("Sparks"), k)
-	assert_almost_eq(u.b, repo.bal("ledger_spark_selected"), 1e-6, "its current, as handed to the renderer")
+	assert_almost_eq(u.b, LookTables.number("ledger_spark_selected"), 1e-6, "its current, as handed to the renderer")
 	assert_eq(u.a, 1.0, "laid outside its ring")
 	view.select("")
 	assert_almost_eq(view.star_custom("character:you").b, 1.0, 1e-6, "and back once let go")
@@ -262,7 +262,7 @@ func test_the_selected_current_clears_its_ring() -> void:
 	_show()
 	var ring := float(view.spark_material().get_shader_parameter("ring_out_px"))
 	var ws := maxf(view.get_viewport().get_final_transform().get_scale().x, 1.0)
-	assert_almost_eq(ring, repo.bal("ledger_ring_px") * (LedgerView3D.RING_GAP_RINGS + 1.0) * ws, 1e-4)
-	assert_gt(ring, repo.bal("ledger_ring_px") * LedgerView3D.RING_GAP_RINGS * ws, "past the ring's centre line")
-	assert_almost_eq(float(view.spark_material().get_shader_parameter("ring_band_px")), repo.bal("ledger_ring_px") * ws, 1e-4,
+	assert_almost_eq(ring, LookTables.number("ledger_ring_px") * (LedgerView3D.RING_GAP_RINGS + 1.0) * ws, 1e-4)
+	assert_gt(ring, LookTables.number("ledger_ring_px") * LedgerView3D.RING_GAP_RINGS * ws, "past the ring's centre line")
+	assert_almost_eq(float(view.spark_material().get_shader_parameter("ring_band_px")), LookTables.number("ledger_ring_px") * ws, 1e-4,
 		"its sparks keep within one ring width past it")

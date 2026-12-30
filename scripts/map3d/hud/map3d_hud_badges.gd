@@ -9,7 +9,7 @@ var _key: Array = []
 
 
 ## The working manors (MapEconomy.manors) before the camera whose settlement
-## passes the town LOD rule (MapObjects.min_burg_pop_for_scale) at the scale it is SEEN at (screen px
+## has a town shown (is_town_shown) at the scale it is SEEN at (screen px
 ## per pack px at its own distance), in design px, biggest producer first;
 ## a badge that would overlap a bigger one is left off. [] off the theme.
 func badges() -> Array:
@@ -27,15 +27,23 @@ func badges() -> Array:
 	return _cache
 
 
+## Whether a map of `scale` screen px per pack px shows `town`: from afar the capitals alone, nearer the
+## large towns too, then every one.
+static func is_town_shown(town: Burg, scale: float) -> bool:
+	if town.is_capital or scale >= LookTables.number("map_lod_village_scale"):
+		return true
+	return scale >= LookTables.number("map_lod_town_scale") and town.population >= int(LookTables.number("map_lod_town_pop"))
+
+
 func _cut() -> Array:
 	var repo := ctx.repo
 	var camera := cam.camera
 	var s := cam.viewport_px_scale()
 	var m_per_pack := float(ctx.meta.get("m_per_px", 50.0))
-	var fov := repo.bal("map3d_fov_deg")
+	var fov := LookTables.number("map3d_fov_deg")
 	var h := maxf(cam.view_size.y, 1.0)
 	var eye := camera.global_position
-	var frame := Rect2(Vector2.ZERO, cam.view_size).grow(repo.bal("map_manor_badge_px") * 2.0)
+	var frame := Rect2(Vector2.ZERO, cam.view_size).grow(LookTables.number("map_manor_badge_px") * 2.0)
 	var all := MapEconomy.manors(repo)
 	var out: Array = []
 	for id: int in _open_manors():
@@ -47,10 +55,9 @@ func _cut() -> Array:
 		if not frame.has_point(center):
 			continue
 		var seen := m_per_pack / Map3DGeometry.metres_per_pixel(eye.distance_to(ground), fov, h)
-		var min_pop := MapObjects.min_burg_pop_for_scale(repo, seen)
 		var burg := ""
 		for code: String in m["burgs"]:
-			if MapObjects.burg_visible(repo.burgs[code], min_pop):
+			if is_town_shown(repo.burgs[code], seen):
 				burg = code
 				break
 		if burg == "":
@@ -67,7 +74,7 @@ func _cut() -> Array:
 			return a.cell < b.cell
 		return a.units > b.units)
 	var target_scale := m_per_pack / cam.metres_per_pixel()
-	return ManorBadges.place(repo, out, target_scale >= repo.bal("map_manor_label_min_scale"))
+	return ManorBadges.place(repo, out, target_scale >= LookTables.number("map_manor_label_min_scale"))
 
 
 ## The working manors that may wear a badge: a badge is a true output figure, so

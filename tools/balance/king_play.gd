@@ -345,7 +345,7 @@ static func move_columns(data: DataRepository, state: GameState, host: String, b
 
 func __remarks() -> Array:
 	return __state().remarks.map(func(said: Change.Entry) -> Array:
-		return [said.tick, said.source, said.about, Words.text(repo, __state(), said.reason)])
+		return [said.tick, said.source, said.about, Words.text(NameAnswers.of(repo, __state()), said.reason)])
 
 
 func __state() -> GameState:
@@ -534,7 +534,7 @@ func __build(most: int) -> void:
 	var own := mini(int(__state().metrics["lord_civil"]), left)
 	if own > 0:
 		var gift := ActionRequest.make("GOODS_GIVE", {"gold": own, "to": LordGoods.PEOPLE})
-		var sale := ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": own, "from": ActionSystem.LORD})
+		var sale := ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": own, "from": GoodsSellOrder.LORD})
 		if __are_hungry() and __order(gift) or __order(sale):
 			left -= own
 	if __are_hungry():
@@ -1163,7 +1163,8 @@ func __look() -> void:
 			__turns.append("%s %s day %d" % [town, "taken" if held.has(town) else "given back", s.absolute_day()])
 	__held = held
 	var said := {}   # host -> why its mode changed today
-	for news: Dictionary in player.kernel.engine.day_ai:
+	for told in player.kernel.engine.day_ai:
+		var news := told.to_dict()
 		if news.get("type", "") == "host_mode":
 			said[news["host"]] = news["why"]
 	for host: String in s.ai_hosts:

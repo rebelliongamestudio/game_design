@@ -54,6 +54,7 @@ const SCENES := {
 ## on another; --tactic-go clicks "To battle" after them. --shot-on tactic|battle|result is the moment the
 ## choice is made, the battle is sent off, the result opens.
 const BattleStage := preload("res://tools/screens/battle_stage.gd")
+const SetNumber := preload("res://tools/set_number.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
 var _battle_men := PackedStringArray()
@@ -864,8 +865,8 @@ func _ready() -> void:
 		_frozen_raw_hash = SaveLoad.state_hash(raw)
 		var loaded: Kernel.Result = session.run(&"load_campaign", [_battle_save])
 		if loaded != Kernel.Result.OK:
-			_frozen_fail("%s (%s)" % [CampaignMessages.text(session.kernel.data, session.kernel.state, loaded, session.kernel.last_error_detail),
-				Words.text(session.kernel.data, session.kernel.state, session.kernel.last_error_detail)])
+			_frozen_fail("%s (%s)" % [CampaignMessages.text(session.kernel.names, loaded, session.kernel.last_error_detail),
+				Words.text(session.kernel.names, session.kernel.last_error_detail)])
 			return
 		_frozen_loaded_hash = SaveLoad.state_hash(session.kernel.state)
 		var source_ctx := Map3DContext.new(session.kernel.data, {})
@@ -908,9 +909,9 @@ func _ready() -> void:
 				s.learning.append(Learning.of(rule, s.absolute_day() + 1 - rule.days)))
 	# the news bar's lines, so a run shows what the player was told
 	session.news_published.connect(func(said: Dictionary) -> void:
-		print("news [%s]: %s" % [Words.text(null, null, Calendar.date_of_day(NewsDate.day(session.kernel.state))) if session.kernel.state != null else "", Words.text(session.kernel.data, session.kernel.state, said)]))
+		print("news [%s]: %s" % [Words.text(null, Calendar.date_of_day(NewsDate.day(session.kernel.time.today()))) if session.kernel.state != null else "", Words.text(session.kernel.names, said)]))
 	for key: String in _bal:
-		session.kernel.data.balance[key] = _bal[key]
+		SetNumber.to(session.kernel.data, key, _bal[key])
 	if _duel_fate != "":
 		for some in session.kernel.data.duel_fates:
 			some.weight = 1 if some.fate == _duel_fate else 0
@@ -1289,7 +1290,7 @@ func _answers_to_come() -> bool:
 func _minister_beat(id: String) -> ConversationBeats.OfMinister:
 	if session.kernel.current_report != null:
 		var speakers: Array[String] = []
-		for b in ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data, session.kernel.court):
+		for b in ConversationBeats.build(session.kernel.current_report, session.kernel):
 			if not b is ConversationBeats.OfMinister:
 				continue
 			if b.portrait_id == id:
@@ -1713,7 +1714,7 @@ func _lay_supply_front() -> void:
 				session.fixture(func(s: GameState) -> void: s.supply_lines[code] = rec)
 				var ev: Array = [] if _supply_front_before else SupplyLines.day_step(repo, session.kernel.state)
 				print("supply-front: %s at %s fed from %s at %s -> %s; news %s" % [code, at, t, b.at,
-					SupplyLines.state_of(session.kernel.state, code), SupplyLines.news(repo, session.kernel.state, ev)])
+					SupplyLines.state_of(session.kernel.state, code), ev])
 				return
 	print("supply-front: no land regiment has a realm town ahead of it (%d towns); codes %s" % [towns.size(),
 		session.kernel.state.regiments.keys().filter(func(c: String) -> bool: return _supply_front_reg == "" or c.begins_with(_supply_front_reg.left(12)))])
@@ -1814,7 +1815,7 @@ func __tell_supply_cut(unit: String) -> void:
 	var st := session.kernel.state
 	var cut := RoadCut.of(session.kernel.data, st, unit)
 	if cut != null:
-		print("supply-cut: %s, cut at %s: %s" % [unit, cut.at, Words.text(session.kernel.data, st, RoadCut.broken_words(session.kernel.data, st, unit))])
+		print("supply-cut: %s, cut at %s: %s" % [unit, cut.at, Words.text(session.kernel.names, RoadCut.broken_words(session.kernel.data, st, unit))])
 
 
 ## One --trace-couriers line: the frame, day, share, and every courier's
@@ -2122,7 +2123,7 @@ func _war_room_step() -> void:
 				print("war: leant to %.2f m" % view.camera_rig().distance)
 			if _war_turn != 0.0:
 				var mid := Vector2(view.size) * 0.5
-				var px := -_war_turn / session.kernel.data.bal("war_cam_turn_deg_per_px")
+				var px := -_war_turn / LookTables.number("war_cam_turn_deg_per_px")
 				_real_right_drag(view, mid - Vector2(px * 0.5, 0.0), mid + Vector2(px * 0.5, 0.0))
 				print("war: yaw=%.1f" % view.camera_rig().yaw_deg)
 			_war_to(3)
@@ -2166,14 +2167,14 @@ func _war_room_step() -> void:
 				a = _red_spot(view) + Vector2(18, 0)   # from beside the red selection ("sel,_")
 			var b := Vector2(view.size) * Vector2(float(spec[3]), float(spec[4]))
 			_real_path(view, [a, a.lerp(b, 0.5) + (b - a).orthogonal() * 0.08, b] if kind == "arrow" else [a, b])
-			print("war plan: drew %s:%s strokes=%d in hand=%s why=%s" % [side, kind, session.kernel.state.war_plans.strokes.size(),
+			print("war plan: drew %s:%s strokes=%d in hand=%s why=%s" % [side, kind, session.kernel.plans.paper().strokes.size(),
 				view.plan_input().tool.in_hand(), slot.why])
 		if _war_plan_menu.x >= 0.0:
 			var at := Vector2(view.size) * _war_plan_menu
 			_real_right_drag(view, at, at)
 			print("war plan: menu open=%s" % (screen.get_node("%GroundMenu") as PopupMenu).visible)
 		if _war_plan_hover:
-			var here := session.kernel.state.war_plans.pieces_in(session.kernel.data, view.sheet_rect())
+			var here := session.kernel.plans.paper().pieces_in(session.kernel.data, view.sheet_rect())
 			for id: String in here:
 				var on: Variant = view.screen_pos_of_px(here[id].at_px(session.kernel.data))
 				if on != null:
@@ -2186,13 +2187,13 @@ func _war_room_step() -> void:
 		_war_to(4)
 	elif _war_phase == 4:
 		if _war_plans_demo and _frames - _war_at == 1:
-			print("war plans on sheet: pieces=%d built=%d strokes=%d rev=%d" % [session.kernel.state.war_plans.pieces_in(session.kernel.data, view.sheet_rect()).size(),
-				view.plan_pieces().get_child_count(), session.kernel.state.war_plans.strokes_in(session.kernel.data, view.sheet_rect()).size(), session.kernel.state.war_plans.rev])
-		if (_war_hover.x >= 0.0 or _war_plan_hover) and _frames - _war_at < ceili(session.kernel.data.bal("war_hover_delay_s") * 120.0) + 10:
+			print("war plans on sheet: pieces=%d built=%d strokes=%d rev=%d" % [session.kernel.plans.paper().pieces_in(session.kernel.data, view.sheet_rect()).size(),
+				view.plan_pieces().get_child_count(), session.kernel.plans.paper().strokes_in(session.kernel.data, view.sheet_rect()).size(), session.kernel.plans.paper().rev])
+		if (_war_hover.x >= 0.0 or _war_plan_hover) and _frames - _war_at < ceili(LookTables.number("war_hover_delay_s") * 120.0) + 10:
 			return   # a 120 Hz display's frames: the slip has come up
 		if _frames - _war_at < 6:
 			return
-		if _war_board and _frames - _war_at < ceili(session.kernel.data.bal("war_board_fly_s") * 120.0) + 10:
+		if _war_board and _frames - _war_at < ceili(LookTables.number("war_board_fly_s") * 120.0) + 10:
 			return   # a 120 Hz display's frames: the flight to the easel is over
 		if _war_board_click.x >= 0.0:
 			_real_click(view, Vector2(view.size) * _war_board_click)
@@ -2274,7 +2275,7 @@ func _war_room_step() -> void:
 		_war_folio_inner = false
 		_war_folio_click(screen.get_node("%Folio"))
 		_war_to(5)   # the shot waits from the click
-	elif _war_phase == 5 and _frames - _war_at >= 40 + _war_wait + (ceili(session.kernel.data.bal("war_explode_s") * 120.0)   # a 120 Hz display's frames
+	elif _war_phase == 5 and _frames - _war_at >= 40 + _war_wait + (ceili(LookTables.number("war_explode_s") * 120.0)   # a 120 Hz display's frames
 			if _war_folio == "explode" else 0):
 		_war_sync("room")
 		_moment("war")
@@ -2299,7 +2300,7 @@ func _war_room_step() -> void:
 	elif _war_phase == 12:
 		var scroll := screen.get_node("%Deploy") as WarDeployScroll
 		if _war_deploy == "seal" and scroll._phase == "press" \
-				and scroll._t >= session.kernel.data.bal("war_deploy_press_s") * 0.7:
+				and scroll._t >= LookTables.number("war_deploy_press_s") * 0.7:
 			_moment("war")
 			_war_to(6)
 		elif _war_deploy == "sent" and not scroll.sealing() and _frames - _war_at >= 30:
@@ -2459,7 +2460,7 @@ func _war_select_red(view: WarRoomView) -> void:
 		var hints := view.plan_input().hints_on_sheet()
 		at = view.screen_pos_of_px(hints[0].at) if not hints.is_empty() else null
 	else:
-		var ps := session.kernel.state.war_plans.pieces_in(session.kernel.data, view.sheet_rect()).values()
+		var ps := session.kernel.plans.paper().pieces_in(session.kernel.data, view.sheet_rect()).values()
 		at = view.screen_pos_of_px(ps[0].at_px(session.kernel.data)) if not ps.is_empty() else null
 	if at == null:
 		print("war: no %s to select" % _war_plan_select)
@@ -2476,7 +2477,7 @@ func _red_spot(view: WarRoomView) -> Vector2:
 	var id := String(sel[0])
 	var hint := session.kernel.war_room.hint_of(id)
 	var px: Vector2 = (hint.at if hint != null else Vector2.ZERO) if id.begins_with("h") \
-		else session.kernel.state.war_plans.pieces[id].at_px(session.kernel.data)
+		else session.kernel.plans.paper().pieces[id].at_px(session.kernel.data)
 	var at: Variant = view.screen_pos_of_px(px)
 	return at if at != null else Vector2(view.size) * 0.5
 

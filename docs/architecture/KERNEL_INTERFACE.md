@@ -66,8 +66,8 @@ with `Kernel.new(repo)`. What it answers is asked of one object for each subject
 | `step()` | takes the **whole** inbound queue and runs it in the order posted; a command posted during the step waits for the next one |
 | `drain_outbox() -> Array[Dictionary]` | hands over the outbound queue and empties it |
 | `query(kind, args := []) -> Variant` | a computed read, synchronous; returns values or copies, never a reference into the state |
-| `revision: int` | counts the commands that changed the state the views mirror (not the war room's plans) |
-| `unsaved: bool` | whether the reign holds anything its last `save_campaign` or `load_campaign` does not, the war room's plans among it. The `mark_…` commands of what the player has seen leave it as it was. What quitting asks about (`GameRoot`) |
+| `revision: int` | counts those commands (`state_changed`), for the kernel's own answers and for tests. No view reads it: it hears the event |
+| `unsaved: bool` | whether the reign holds anything its last `save_campaign` or `load_campaign` does not, the war room's plans among it. The `mark_…` commands of what the player has seen leave it as it was. What loading and leaving ask about (`GameRoot`) |
 | `has_pending() -> bool` | whether commands wait |
 
 An id is the kernel's own sequence number, 1, 2, 3 …: unique within one kernel and
@@ -91,10 +91,10 @@ The `kind` is the name; `args` the parameters in order. "—" is a command that 
 | Area | Command (args) | Reply |
 |---|---|---|
 | Campaign | `start_campaign(seed := 42)` | `Kernel.Result`: `OK`, or `CAMPAIGN_INVALID` with `last_error_detail` |
-| | `load_campaign(path)` | `Kernel.Result`: `OK`, `NO_SAVE` (no file, or one that cannot be read), `OUTDATED`, `MAP_MISSING`, `PERSONNEL`, `ORGANIZATION`; a refused load leaves the running campaign as it was |
+| | `load_campaign(path)` | `Kernel.Result`: `OK`, `NO_SAVE` (no file), `DAMAGED_SAVE` (a file that cannot be read), `NEWER_SAVE`, `OUTDATED`, `MAP_MISSING`, `PERSONNEL`, `ORGANIZATION`; a refused load leaves the running campaign as it was |
 | | `save_campaign(path, resume_speed := 1)` | `bool`; writes `GameState.to_dict()` as one JSON file |
 | | `restart()` | — ; drops the reign |
-| Day | `advance_day(parts := 0)` | a `DayReply`: the day's news, `ticked` on a month's last, its `status` (`Progress`); with `parts` > 0, `RUNNING` until the day's last part (section 5) |
+| Day | `advance_day(parts := 0)` | a `DayReply`: how the day went, `ticked` on a month's last, its `status` (`Progress`), and what happened in it as events (section 2.4); with `parts` > 0, `RUNNING` until the day's last part (section 5) |
 | | `next_tick()` | `TickReport`, or `null` when a decision blocks the month |
 | | `resolve_battle_decision(token, choice)` | a `DecisionReply`: `ACCEPTED`, `DUPLICATE`, `STALE`, `INVALID` (its `error` says why) or `FAILED`, and the decision's `kind`; for a parley a `BattleParley.Reply` (below) |
 | | `apply_event_choice(choice_id)` | an `OrderOutcome.OfEvent`: the event's `effects` (a `show_manor`, `show_regiment` or `show_law` deed names what the screen should open), the `drift` of opinions and the choice's authored `pose` (a `talk_poses.csv` code or `""`); `null` when no such choice waits |
@@ -168,17 +168,36 @@ not. One that brings something back is a small class that extends it, in its giv
 | `day_stopped` | the kernel's error, a message or a String | a kernel error stopped the day; `CampaignMessages.day_stopped` words it |
 | `plans_changed` | — | a war-room plans write landed |
 | `missives_seen` | — | letters went from unseen to seen |
+| `state_changed` | — | a command changed the state the views mirror (not the war room's plans): what was worked out of it no longer holds. A day under way changes nothing until it is over. It comes before what else the command has to tell as it ends |
+| `letter_came` | `KernelEvent.LetterCame`: the letter's `id` | a letter was written, one event each, in order: at once for one an order brought, once the day is over for one the day brought. Not for the letters of a reign as it begins (`next_tick`, a load), nor of days played at once (`dev_run_on`) |
+| `work_finished`, `work_advanced`, `column_arrived` | `KernelEvent.WorkFinished`, `WorkAdvanced`, `ColumnArrived` | a building is finished, or has passed a share that is news; a regiment has come to rest |
+| `attack_ended`, `courier_news` | `AttackEnded`, `OfCourier` | an attack on a foe or his camp is over; a courier delivered, was held up or lost |
+| `courier_set_out` | `OfCourier` | a courier will ride from the next day on: at once for one an order sent, and as a reign begins for all who wait. The news says so as the clock starts that day (`PlayClock`) |
+| `column_fed`, `supply_barred`, `supply_open_again` | `ColumnFed`, `SupplyBarred`, `SupplyOpenAgain` | a town on its way fed a regiment; the town that supplies it lies ahead of it now; or no longer |
+| `battle_ended` | `BattleEnded` | a battle is over, one that a town's fall called off too |
+| `town_besieged`, `storm_repulsed`, `siege_lifted`, `town_lost`, `town_freed`, `town_taken`, `town_given_up` | the class of that name (`TownLost`, …): the `town`, and the enemy `host` | the war's turns at a town; the last two are of a town the crown took |
+| `raid_began`, `raid_spoils` | `RaidBegan`, `RaidSpoils` | a host begins to plunder; a beaten one's plunder comes in |
+| `building_idle`, `hazard_news` | `BuildingIdle`, `HazardNews` | with a month's end: a building stands idle; a hazard's toll, or its end |
 
-A view that mirrors the state redraws on a new `revision`, not on an event, and decides
-what changed itself with a cheap change key (section 6.3).
+What a day brought (`KernelEvent.OF_A_DAY`) is told once the day is over, before the reply that tells of it, in the
+order of the day's phases (`DayEvents`), and before the day's letters; the days of `next_tick` and `dev_run_on` tell
+nothing. The news bar gathers it and says it in an order of its own (`DayNews`).
+
+What has happened in the reign is a value of a class of its own (`KernelEvent`), and no screen finds it out by
+comparing numbers. A command's events come before its reply. As a reign begins, whatever the one before
+still had to tell is dropped.
+
+A view that mirrors the state redraws once a pump in which `state_changed` came (`&"revision"`, section 3.1), and
+decides what changed itself with a cheap change key (section 6.3).
 
 ### 2.5 The write seal
 
 In debug builds and in the test suite (`Kernel.check_writes`), the kernel hashes
 every saved field of its state (`GameState.fingerprints()`) at the end of every step and
-checks the hashes at the start of the next. A day run in parts is checked before its
-first part and sealed after its last. A write between two steps, by any route, fails an
-assertion that names the two steps and the fields written.
+checks the hashes at the start of the next. The check reads every field anew; at the end of a
+step a record that nothing took to write keeps the hash it had (`KERNEL_INTERNALS.md` §4). A day
+run in parts is checked before its first part and sealed after its last. A write between two
+steps, by any route, fails an assertion that names the two steps and the fields written.
 Release builds skip the check, and so does the map's bench (`tools/map3d/bench.gd`), which
 times what a player's build runs.
 
@@ -224,7 +243,8 @@ can run side by side, each on its own kernel (`tests/ui/test_session_lookup.gd`)
 
 Delivery happens only in `pump`, after a step has finished: no handler runs while the
 kernel is half-way through a change. In a pump, the replies and events go out in the
-order the kernel produced them, then `revision` handlers once if it moved.
+order the kernel produced them, then the `revision` handlers once if the state changed: a view that keeps something
+worked out of the state drops it on `state_changed`, one that shows it draws again on `revision`.
 
 Two places step the kernel: `Session.pump` and `Session.run`. In `scripts/`, only
 `play_clock.gd` calls `run`; every other write is `send` or `ask`.
@@ -238,7 +258,7 @@ clock is the player's pacing and lives outside it, in `PlayClock` (`session.cloc
 A day's end is spread over frames: it is a work of `FrameShare` (`UI.md`, "What can wait"), one
 part of the day a step; without a share it runs whole, as in the test suite. It begins before the day is out,
 by a little more than the last one took, so the day is settled about as it ends. Until it
-completes `settling` is true and `revision` does not move. The day goes on on the map
+completes `settling` is true and no `state_changed` comes. The day goes on on the map
 meanwhile: a part walks what it already knows of the day (its march, its ride) and takes nothing new from the state (`Map3DGameView.settling`). A day caught
 part-way by a pause or a menu still runs to its end.
 
@@ -303,10 +323,10 @@ council feels about it, which drives opinion drift).
 | Prisoners | `PRISONER_PROPOSE`, `PRISONER_RESPOND`, `PRISONER_SETTLE` |
 | Houses' men | `HOUSE_SUMMON` (`house`, optional `regiments`: rides by courier, answered on arrival by `HouseSummons`), `HOUSE_COUNTER` (`house`, `offer` = `gold`\|`manor`\|`forgive`, `gold` or `manor`: answered at once, once per short answer), `HOUSE_SEND_HOME` (`house`, optional `regiments`: they march home, `HouseLevies.send_home`), `CROWN_SEND_HOME` (no parameters: the crown's own that stand idle march home, `IdleRegiments.send_crown_home`) |
 | Manors and economy | `MANOR_BUY`, `MANOR_SELL`, `MANOR_BUILD`, `MANOR_SEIZE`, `MANOR_FOCUS`, `MANOR_DEMOLISH`, `MANOR_RUSH`, `BUILD_ECONOMIC`, `GOODS_BUY`, `GOODS_SELL`, `GOODS_GIVE`, `PROVINCE_WASTE` (`province`: rides by courier, burned on arrival by `ScorchedLand`), `TREASURY_GIFT` (`gold`: from the king's own purse to the treasury), `ROYAL_RELIEF` (no parameters: `relief_gold` from the treasury for `relief_contentment`, once in its `cooldown_ticks`), `TOWN_WALL` (`town`: begins a wall round an open town of the realm, `TownWalls`), `TRADE_ROUTE_SET`, `DUES_PRESS`, `DUES_FORGIVE` |
-| Foreign realms | `REALM_GIFT` (`kingdom`, `gold`: the gold goes to the realm, its standing rises by `ForeignCourts.gift_worth`), `TRIBUTE_SET` (`kingdom`, `gold`, `months`; `gold` 0 ends it: paid at the month's end by `ForeignCourts.settle_month`) |
-| Credit | `LOAN_BORROW` (`lender` = a house's family, `guilds` or a foreign kingdom, `gold`, `security` = `{manor: cell}` or `{tariff: burg}`: answered at once by `CrownLoans.borrow`), `LOAN_REPAY` (`loan`: all the crown owes on it, a loan in default included, `CrownLoans.repay`), `AID_ASK` (`occasion` = `knight`, `ransom`, `marriage` or `other`: `HouseContract.ask_aid`) |
+| Foreign realms | `REALM_GIFT` (`kingdom`, `gold`: the gold goes to the realm, its standing rises by `RealmGiftOrder.worth`), `TRIBUTE_SET` (`kingdom`, `gold`, `months`; `gold` 0 ends it: paid at the month's end by `ForeignCourts.settle_month`) |
+| Credit | `LOAN_BORROW` (`lender` = a house's family, `guilds` or a foreign kingdom, `gold`, `security` = `{manor: cell}` or `{tariff: burg}`: answered at once by `LoanBorrowOrder`), `LOAN_REPAY` (`loan`: all the crown owes on it, a loan in default included, `LoanRepayOrder`), `AID_ASK` (`occasion` = `knight`, `ransom`, `marriage` or `other`: `AidAskOrder`) |
 | Governance and law | `GOVERNOR_SET`, `LEDGER_AUDIT`, `LAW_SET`, `REALM_LEARN` (`learning`: a code of `data/realm/learning.csv`; what may be chosen today is `Learnings.choices`, `Learnings`) |
-| Court | `COUNCIL_CONSULT`, `COUNCIL_DEBATE_RULE` (`side` = one of the two ministers who argue, or `neither`: ends the debate in `state.debate`, `CouncilDebates`), `CHARACTER_REWARD`, `CHARACTER_PUNISH` (`mode` = `reprimand`, `imprison` or `exile`) and `CHARACTER_FREE` (their target is the person, `Punishments`), `CHARACTER_CONFIDE`, `CHARACTER_INVESTIGATE` (its target is the person: the Spymaster writes some days later, `Inquiries`), `RECRUIT_COURTIER` (`seat`, `candidate`: fills an empty seat, `CouncilSeats`) |
+| Court | `COUNCIL_CONSULT`, `COUNCIL_DEBATE_RULE` (`side` = one of the two ministers who argue, or `neither`: ends the debate in `state.debate`, `DebateRuleOrder`), `CHARACTER_REWARD`, `CHARACTER_PUNISH` (`mode` = `reprimand`, `imprison` or `exile`) and `CHARACTER_FREE` (their target is the person, `PunishOrder`, `FreeOrder`), `CHARACTER_CONFIDE`, `CHARACTER_INVESTIGATE` (its target is the person: the Spymaster writes some days later, `Inquiries`), `RECRUIT_COURTIER` (`seat`, `candidate`: fills an empty seat, `SeatFillOrder`) |
 | Factions | `FACTION_NEGOTIATE` (`faction`, `terms` = `all`\|`part`: decrees the faction's demand, or half of the way to it), `FACTION_SPLIT` (`faction`, `character`: buys a member away); both `FactionOrders`, answered at once |
 | Spies | `SPY_SEND`, `SPY_MISSION` |
 | Events | `EVENT_CHOICE` (through `OrderPipeline`) |
@@ -402,27 +422,30 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 
 | Need | Call |
 |---|---|
-| The units | `kernel.units` (`UnitAnswers`), by a unit's code: `has`, `sign_of` (a `UnitSign`: whose it is, its name, arm and picture), `label_of`, `realm_of`, `is_foe`, `commander_of`, `position_of`, `order_of`, `facing_of`, `destination_of`, `road_of`, `day_march_m`, `march_days`, `arrival_days`, `loads`, `members_of` an army, `drill_price`, `burn_terms` and `km_to_camp` for an enemy camp, `fit`, `has_fit` and the rest of its methods. The 3D map asks its own, `Map3DGameView.units`, which answers for the state the map was fed |
-| The people at court | `kernel.people` (`PeopleAnswers`): `present`, `reachable`, `listeners`, `speaker_for`, `addressed_absent`; by a person's id `ties_of`, `memory_of`, `knowledge_of`, `removal_of`, `factions_of`, `is_dead`; `inquiry_told` |
-| Couriers and decrees | `kernel.couriers` (`CourierAnswers`): `days_to_unit`, `days_to`, `spy_days_to`, `fee_of`, `riding_march`, `setting_out`, `ride_ahead`; by a law's code `decree_reach`, `decree_quote`, `decree_untold`. The 3D map asks its own, `Map3DGameView.rides` |
-| What the king knows | `kernel.sight` (`SightAnswers`), the map's `Map3DGameView.sight`. The armies: `units` (codes: his own and the foes in sight), `foes`, `sees`, `ghosts`, `scouting`, `strengths`, `reckoned_men`, `men_drawn`, `reading_of`, `awaits_report`, `abandoned_camps`. The enemy's food: `enemy_roads`, `enemy_camps`. The land: `manors_in_full`, `manor_bars`, `manor_bar`. The change keys: `taken_key` of the towns taken by arms, `manors_key` of the bars and the manors known in full |
-| The council and the story | `kernel.court` (`CourtAnswers`): `matters` (the concerns and proposals of a month's report), `still_holds`, `remark_of`, `worries`, `spokesman_for`, `proposes_orders`, `begins_to_remind`; `debate`, `debate_answers`; `empty_chairs`, `candidates_for`, `seat_offers`; `title_card_due`, `has_heard` a scene that comes once, `stories` of the CHRONICLE, `scene_words`, `war_preparation`, `is_crown_lost` |
-| An order before it is given | `kernel.orders` (`OrderAnswers`): why one is refused now, `refusal_of`, and of a draft its place alone, `place_refusal_of`; `fill_refusals` of offers, `drill`, `waste_terms`, `places_abreast`; the WAR ROOM's drafts, `draft_of`, `has_drafts` |
+| The units | `kernel.units` (`UnitAnswers`), by a unit's code: `has`, `sign_of` (a `UnitSign`: whose it is, its name, arm and picture), `label_of`, `realm_of`, `is_foe`, `is_ours` (and all of those, `ours`), `commander_of`, `position_of`, `order_of`, `facing_of`, `destination_of`, `road_of`, `day_march_m`, `march_days`, `arrival_days`, `loads`, `members_of` an army, `drill_price`, `burn_terms` and `km_to_camp` for an enemy camp, the change keys `drawn_key` of all the map draws them by and `march_key` of a day's walk, `fit`, `has_fit` and the rest of its methods. The 3D map asks its own, `Map3DGameView.units`, which answers for the state the map was fed |
+| The people at court | `kernel.people` (`PeopleAnswers`): a `person` by their id, a copy; `has`, `everybody`, `king_is_at`; `present`, `reachable`, `listeners`, `speaker_for`, `addressed_absent`; by a person's id `ties_of`, `memory_of`, `knowledge_of`, `removal_of`, `factions_of`, `is_dead`; `is_inquired_into`, `inquiry_told`; the change key `fates_key` |
+| Couriers and decrees | `kernel.couriers` (`CourierAnswers`): `days_to_unit`, `days_to`, `spy_days_to`, `fee_of`, `riding_march`, `riding`, `sent`, `ride_ahead`; by a law's code `decree_reach`, `decree_quote`, `decree_untold`, and `decree_key`, the change key of the first two. The 3D map asks its own, `Map3DGameView.rides` |
+| What the king knows | `kernel.sight` (`SightAnswers`), the map's `Map3DGameView.sight`. The armies: `units` (codes: his own and the foes in sight), `foes`, `sees`, `ghosts`, `scouting`, `strengths`, `reckoned_men`, `men_drawn`, `reading_of`, `awaits_report`, `abandoned_camps`. The enemy's food: `enemy_roads`, `enemy_camps`, and `enemy_roads_key`, their change key. The land: `manors_in_full`, `manor_bars`, `manor_bar`. The change keys: `taken_key` of the towns taken by arms, `manors_key` of the bars and the manors known in full |
+| The council and the story | `kernel.court` (`CourtAnswers`): the `event` before the crown, a copy, and by its id alone `event_waiting`; `seats`, `holder_of` one; `matters` (the concerns and proposals of a month's report), `still_holds`, `remark_of`, `worries`, `spokesman_for`, `proposes_orders`, `keeps_to_a_phase`, `begins_to_remind`, `is_heard_out`, `was_heard`; `debate`, `debate_answers`; `empty_chairs`, `candidates_for`, `seat_offers`; `title_card_due`, `has_heard` a scene that comes once, `stories` of the CHRONICLE, `scene_words`, `war_preparation`, `is_crown_lost` |
+| An order before it is given | `kernel.orders` (`OrderAnswers`): why one is refused now, `refusal_of`, and of a draft its place alone, `place_refusal_of`; `fill_refusals` of offers, `outcomes_this_month`, `drill`, `waste_terms`, `places_abreast`; the WAR ROOM's drafts, `draft_of`, `has_drafts` |
 | Which arm, which piece | `Units.arm_of(repo, unit)`, `Units.piece_of(repo, unit)` |
 | One thing on the map: a pick, a selection, a card's or an order's target, a letter's subject | `MapTarget`: a constructor for each kind, `same_as`; what the map knows of it now, `kernel.sight`: `placed`, `name_of`, `realm_of`, and `kernel.land.realm_at`; a letter's is `Missive.subject`. Two kinds lie nowhere on the map and only a letter is about them: a flow of the LEDGER and a faction |
 | Places and roads | `MapCoords.metres_to_pack`, `MapCoords.pack_to_metres`, `MapCoords.metres_per_pack_px`, `ArmyRoute.curve_px` |
 | Counts of men | The crown's own: `kernel.units.fit` of a unit, `people_by_arm` of them all. Any unit's as the crown reckons it: `kernel.sight.reckoned_men` |
-| Battles | `kernel.battles` (`BattleAnswers`), by a unit's code or a battle's id: how a unit stands in its battle, `stand_of`; `fights`, `is_on`, `crown_is_fighting`, `battle_of`, `name_of`; for the windows and the map `contact`, `decision`, `talk_result`, `rite_result`, `map_view`; for an order `task_view`, `task_quote`, `retreat_text`, `march_warning`. The 3D map asks its own, `Map3DGameView.battles`. A unit's strength as the crown knows it: `kernel.sight.strengths`, and of a foe in a battle that is over: `KnownStrength.of_record(repo, record, side)` |
-| Land and towns | `kernel.land` (`LandAnswers`): who holds a province, a manor or a town (`realm_of`, `provinces_of`, `holdings` of the whole map, `realm_of_town`, `province_of_town`, `realm_at` a target), the crown (`crown`, `home_province`, `crown_people`), what the map draws (`name_grounds`, `borders`, `outline_of`, `borders_drawn`, `weather_of`, `burnt_cells` of land laid waste; `border_key` is the change key), a town's works (`has_walls`, `works_of`), `place_label`, and every manor at once with what the king knows of it, `manors`. The 3D map asks its own, `Map3DGameView.land`; for a state no kernel steps (the title's preview) a view makes its own `LandAnswers`. From the tables alone: `MapManors.label_of`, `MapTerrain.is_water`, `MapTerrain.cell_center` |
-| The realm | `kernel.realm` (`RealmAnswers`): the month's change key `month_key`, `is_reckoned`, and `reckon_a_part` to spread the reckoning over frames; a `figure` by its metric's name (`has_figure`), its `strength`, `told_strength_of` another realm, `is_at_court`, `faction_leader`, `is_hazard_active`, and what the model may move: `world_fields`, `is_own_field` |
+| Battles | `kernel.battles` (`BattleAnswers`), by a unit's code or a battle's id: how a unit stands in its battle, `stand_of`; `fights`, `is_on`, `fought`, `has_any`, `crown_is_fighting`, `battle_of`, `name_of`; for the windows and the map `contact`, `decision`, `talk_result`, `rite_result`, `map_view`; for an order `task_view`, `task_quote`, `retreat_text`, `march_warning`. The 3D map asks its own, `Map3DGameView.battles`. A unit's strength as the crown knows it: `kernel.sight.strengths`, and of a foe in a battle that is over: `KnownStrength.of_record(repo, record, side)` |
+| Land and towns | `kernel.land` (`LandAnswers`): who holds a province, a manor or a town (`realm_of`, `provinces_of`, `holdings` of the whole map, `realm_of_town`, `province_of_town`, `realm_at` a target), the crown (`crown`, `home_province`, `crown_people`), what the map draws (`name_grounds`, `borders`, `outline_of`, `borders_drawn`, `weather_of` with its change key `weather_key`, `burnt_cells` of land laid waste; `border_key` is the change key, `holdings_key` that of `holdings`), a town's works (`has_walls`, `works_of`), what is being built (`paid_walls`, `works_under_way`), `place_label`, and every manor at once with what the king knows of it, `manors` (`manors_told_key` is the change key of what letters say there). The 3D map asks its own, `Map3DGameView.land`; for a state no kernel steps (the title's preview) a view makes its own `LandAnswers`. From the tables alone: `ManorPlace.label_of`, `MapTerrain.is_water`, `MapTerrain.cell_center` |
+| The realm | `kernel.realm` (`RealmAnswers`): the month's change key `month_key`, `is_reckoned`, and `reckon_a_part` to spread the reckoning over frames; a `figure` by its metric's name (`has_figure`), its `strength`, `told_strength_of` another realm, `is_at_court`, `has_faction`, `faction_leader`, `is_hazard_active`, and what the model may move: `world_fields`, `is_own_field` |
 | Sieges of the crown's | `kernel.sieges` (`SiegeAnswers`), by the town's code: `is_ours`, `commander_of`, `town_on_card`; one to be ordered: `can_besiege`, `refusal`, `order_for`; its commander's page, `page_of`, `buys`, and `plan_quote`, `storm_quote`, `terms_quote`, `lift_quote` |
 | What the realm learns | `kernel.learning` (`LearningAnswers`): an axis's `score`, `months_to`, `points_by_law`, what is `chosen`, how a thing stands (`stand_of`), `waiting` |
-| Raising units | `kernel.muster` (`MusterAnswers`): `towns`, `commanders`, `quote`, `hire_refusal` of a company, and `is_free` for an order's id |
+| The WAR ROOM's plans | `kernel.plans` (`PlanAnswers`): the `paper` they are on, a copy shared until they change, and its change `key` |
+| Raising units | `kernel.muster` (`MusterAnswers`): `towns`, `commanders`, `quote`, `hire_refusal` of a company, the `projects` paid for and the `unit_filled_by` one, and `is_free` for an order's id |
 | Supply | `kernel.supply` (`SupplyAnswers`), the map's `Map3DGameView.supply`. The lines: `town_of`, `rate_of`, `lines_in`, `route_of`, `cut_roads`. A town to be chosen: `towns_for`, `towns_for_march`, `may_keep`, `nearest_first`. What it would cost: `quote`, `quote_to`, `day_fee_milli`, `stock_days`. A road by itself: `SupplyLines.road_between_px` |
 | Letters | `kernel.letters` (`LetterAnswers`): `letter` by its id, a column `on_board`, `first_unread`, `unseen`, `spy_reports`, `sighting_in` a realm; a letter's page as he opens it, `page_of` and `read_on`; the news bar's lines of a day, `headlines_of`; a letter's date, `Calendar.date_of_day` |
 | World ledger | A figure of the realm by its metric's name, `kernel.realm.figure(metric)`: the army's quality is no key of `state.metrics` but the mean of the regiments' training (`ArmyTraining`) |
 | Laws | `kernel.laws` (`LawAnswers`): `decreed`, `decree_id`; `LawRule.def`; what one would do at another value, `ahead` (it settles a copy: keep the answer until its change key `ahead_key` moves); who minds a decree that was given, `objection` |
+| The time of the reign | `kernel.time` (`TimeAnswers`), the map's `Map3DGameView.time`: `reign`, a number to tell one from another; `tick`, `today` counted from the reign's first day, `day_of_month`, `day_of_season`, `season`, `year`; the messages `date`, `month`, `month_ends`; `is_first_day`, `is_day_under_way`, and the `saved_speed` of the clock |
 | The month under way | `kernel.month` (`MonthAnswers`): `has_lived_one`, whether the treasury `is_short`, and what it will do to each purse, `ahead`, worked out a `step` at a time |
+| The words | `Words.text(names, message)` takes `kernel.names` (`NameAnswers`), all it learns of a reign: what a `person` and a `unit` are called, and the `tables` for the rest. The 3D map's stand in `Map3DGameView.names`, the war room's in `WarRoomViewState.names`; where there are the tables alone, `NameAnswers.of_the_tables` |
 | A card | `kernel.cards` (`CardAnswers`): `card_of` any `MapTarget`, null for what the king does not know of; the `country` under the pointer |
 | The LEDGER | `kernel.ledger` (`LedgerAnswers`), by a node's id: the whole `galaxy`, `label_of`, its card (`carded` where the map has one, else `entry`), a `thread`'s, `place_of`; the `orders_on` it, each with its `line_of` and `hint_of` |
 | War room | `kernel.war_room` (`WarRoomAnswers`): the crown's units as `pieces`, `pieces_on` a sheet or `split_by` it, `place_of`, `pennant_of`, `tag_of`, `figures_of`; what the king was told, `hints`, `hint_of`, `hazards`, `rides` (`told_key` is the change key); a slip's lines, `ground_lines`, `supposed_lines`, `slip_of`; the folio, `brief_of`, `sections_of`, `arms_of`; a supposed piece's `sides`, `side_at`. The room's view asks its own, which stand in `WarRoomViewState`: `room`, `units`, `sight`, `orders`, `couriers`, `land`, `letters`. `WarPlans.*`, `WarGround.on_land`, `WarSheets.series`, `WarFront.*` |
@@ -430,12 +453,11 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 
 ### 6.3 Change keys
 
-A new `revision` says only that something changed. A view rebuilds when its key changes:
+`state_changed` says only that something changed. A view rebuilds when its key changes:
 `[state, state.absolute_day(), StateRecord.revision_of(state.regiments), ...]`, and works the key out only
-when the revision moved: hashing the tables is the dearer part. The 3D map is fed the
-revision with the state (`MapScreen.feed_from`) and keeps its keys through
-`Map3DGameView.per_revision`; a state with no kernel behind it (a test's, the title's
-preview) is fed none, and its keys are worked out on every read.
+then: hashing the tables is the dearer part. The 3D map hears it from its screen (`MapScreen.feed_from`,
+`Map3DView.state_moved`) and keeps its keys through `Map3DGameView.per_revision`; nobody tells of a state with
+no kernel behind it (a test's, the title's preview), and its keys are worked out on every read.
 
 A table of records needs `StateRecord.revision_of(table)` in the key (`revision_of_list` for
 a list): its own `hash()` sees only which records are in it, not that one was written. Only
@@ -460,7 +482,7 @@ A screen saves and loads with the commands of section 2.2. Under them, for the k
 | Call | Contract |
 |---|---|
 | `SaveLoad.save_game(state, path)` | one JSON file; every table in the order its keys were added, and read back in it |
-| `SaveLoad.load_game(path)` | a `GameState` or `null`; `SaveLoad.last_error` is `"missing"`, `"corrupt"` or `"outdated"`, `""` after a good load |
+| `SaveLoad.load_game(path)` | a `GameState` or `null`; `SaveLoad.last_error` is `"missing"`, `"corrupt"`, `"outdated"` or `"newer"`, `""` after a good load |
 | `SaveLoad.state_hash(state)` | SHA-256 of the save with its keys sorted: the determinism check |
 | `GameState.to_dict()` / `GameState.from_dict(d)` | the save format; `from_dict` returns `null` for a save newer than `SAVE_VERSION` |
 

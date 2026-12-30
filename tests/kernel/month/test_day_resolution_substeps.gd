@@ -265,7 +265,7 @@ func test_encounter_blocks_before_losses_and_resumes_after_roundtrip() -> void:
 	var p_before: Regiment = state.regiments[p].clone()
 	var f_before: Regiment = state.foes[f].clone()
 	var blocked_hash := SaveLoad.state_hash(state)
-	assert_eq(engine.resolve_day(state).status, "blocked")
+	assert_eq(Play.ask_again(engine.resolve_day.bind(state)).status, "blocked")
 	assert_eq(SaveLoad.state_hash(state), blocked_hash, "re-polling a blocked transaction has no effects")
 	assert_eq(int(p_before.dead) + int(p_before.wounded), 0)
 	assert_eq(int(f_before.dead) + int(f_before.wounded), 0)
@@ -370,7 +370,7 @@ func test_second_battle_does_not_replay_first() -> void:
 	var results: Array = []
 	for branch: GameState in [state, loaded]:
 		var pending_hash := SaveLoad.state_hash(branch)
-		assert_eq(TickEngine.new(repo).resolve_day(branch).status, "blocked")
+		assert_eq(Play.ask_again(TickEngine.new(repo).resolve_day.bind(branch)).status, "blocked")
 		assert_eq(SaveLoad.state_hash(branch), pending_hash, "polling the second pause changes nothing")
 		assert_eq(_paid_fixture_continue(branch, "stale-token").status, "stale")
 		assert_eq(branch.metrics["treasury"], 100.0)
@@ -478,7 +478,7 @@ func test_month_end_blocks_before_settlement() -> void:
 	assert_eq(state.tick, 2)
 	assert_eq(state.day, 1)
 	var salary_lines: Array = settled.report.metric_deltas.filter(func(line: Change.OfMetric) -> bool:
-		return Words.text(repo, null, line.reason) == "ministers' salaries")
+		return Words.text(NameAnswers.of_the_tables(repo), line.reason) == "ministers' salaries")
 	assert_eq(salary_lines.size(), 1, "monthly salary settles once after the day resumes")
 	assert_eq(int(salary_lines[0].delta), -7, "the salary ledger applies the hand-computed seven-gold cost")
 
@@ -541,16 +541,16 @@ func test_unknown_protocol_cannot_mutate_any_saved_state() -> void:
 	assert_eq(TickEngine.new(data).resolve_day(state).status, "error")
 	assert_eq(state.to_dict(), before)
 
-func test_main_v3_mid_march_cursor_continues_without_replaying_metres() -> void:
+func test_a_march_saved_half_way_in_the_fourth_protocol_goes_on_without_replaying_metres() -> void:
 	var data := SuiteData.flat_ground(SuiteData.repo())
 	var fixture := _march_fixture(data)
 	var state: GameState = fixture.state
 	var code: String = fixture.code
 	ArmyRoute.set_march_m(data, state, code, fixture.start + Vector2i(2300, 0))
 	var tx := DayResolution.begin(state.day, false, state.absolute_day())
-	tx.protocol_version = 3
-	tx.substep_protocol_version = 3
-	tx.substep_order.assign(DayResolution.SUBSTEP_ORDERS[3])
+	tx.protocol_version = 4
+	tx.substep_protocol_version = 4
+	tx.substep_order.assign(DayResolution.SUBSTEP_ORDERS[4])
 	tx.phase = "FIXED_TACTICAL_SUBSTEPS"
 	tx.phase_cursor = DayResolution.PHASES.find("FIXED_TACTICAL_SUBSTEPS")
 	tx.march_entries[code] = DayColumn.of_unit(state.regiments[code], 767)
@@ -578,45 +578,58 @@ func test_a_day_saved_in_the_older_form_reads_the_same() -> void:
 	row["march_entries"] = {code: state.regiments[code].to_dict().merged({"finish_today": false})}
 	row["march_budgets"] = {code: 767}
 	row["journal"]["missive_start"] = 4
-	row["journal"]["reports"] = [{"kind": "host_events", "events": [{"kind": "siege"}]},
+	row["journal"]["reports"] = [{"kind": "host_events", "events": [{"type": "host_advance", "host": "h", "day": 3}]},
 		{"kind": "attack_ended", "said": {"key": "gone"}}]
 	var day := DayResolution.of_saved(row)
 	assert_eq(day.march_entries[code].day_budget_m, 767)
-	assert_eq(day.journal.host_events, [{"kind": "siege"}])
+	assert_eq(StateRecord.save_list(day.journal.host_events), [{"type": "host_advance", "host": "h", "day": 3}])
 	assert_eq(day.journal.attacks_ended, [{"key": "gone"}])
 	var again := day.to_dict()
 	for gone: String in ["marching_codes", "march_budgets"]:
 		assert_does_not_have(again, gone)
 	assert_eq(DayResolution.of_saved(again).to_dict(), again)
 
-func test_unversioned_started_feature_day_keeps_its_completed_work() -> void:
-	# Saved-cursor validation needs a legal field, independent of pack shoreline.
-	var data := SuiteData.open_country(SuiteData.repo())
-	var state := BattleScenario.contact(data, 10)
-	var fights := BattleDay.prepare_day(data, state)
-	var token := "%d:encounter:%d" % [state.absolute_day(), state.battles[0].id]
-	var tx := {"day": state.absolute_day(), "month_end": false, "phase": "encounters",
-		"battle_ids": state.battles.map(func(b: Battle) -> int: return b.id), "battle_index": 0,
-		"battle_step": "", "pending_decision": {}, "consumed_tokens": [],
-		"journal": {"works": [{"fixture": "already completed"}], "arrivals": [], "couriers": [],
-			"battles": StateRecord.save_list(fights), "sieges": [], "raids": [], "supply": [], "conduct": [], "ai": []}}
-	state.day_resolution = DayResolution.of_saved(tx)
-	var engine := TickEngine.new(data)
-	assert_eq(engine.resolve_day(state).status, "blocked")
-	assert_eq(state.day_resolution.phase, "encounters")
-	var loaded := BattleScenario.roundtrip(state)
-	for branch: GameState in [state, loaded]:
-		var runner := TickEngine.new(data)
-		assert_eq(runner.resolve_decision(branch, token, "continue").status, "accepted")
-		var complete := runner.resolve_day(branch)
-		assert_eq(complete.status, "complete")
-		assert_eq(complete.journal.works, [{"fixture": "already completed"}])
-	assert_eq(loaded.to_dict(), state.to_dict())
+## The first days a save kept half-done had no order of the day written down with them, and the third protocol's went
+## another way about its battles. Neither is played any more: such a save is too old, and stays as it is. The
+## fourth and today's go on, and so does a save between two days.
+func test_a_save_in_the_middle_of_a_day_of_the_oldest_kinds_is_too_old() -> void:
+	var data := SuiteData.repo()
+	var path := "user://test_outdated_day_%d.json" % OS.get_process_id()
+	var rows := {}
+	for version: int in [3, 4, DayResolution.PROTOCOL]:
+		var tx := DayResolution.begin(1, false, 1)
+		tx.protocol_version = version
+		tx.substep_protocol_version = version
+		tx.substep_order.assign(DayResolution.SUBSTEP_ORDERS.get(version, DayResolution.SUBSTEP_ORDER))
+		rows[version] = tx.to_dict()
+	rows[0] = {"day": 1, "month_end": false, "phase": "encounters", "battle_ids": [], "battle_index": 0, "battle_step": "",
+		"pending_decision": {}, "consumed_tokens": [], "journal": {}}
+	rows["between two days"] = {}
+	for version: Variant in rows:
+		var state := SuiteData.campaign(data, 42)
+		state.day_resolution = DayResolution.of_saved(rows[version])
+		assert_true(SaveLoad.save_game(state, path))
+		var bytes := FileAccess.get_file_as_bytes(path)
+		var loaded := SaveLoad.load_game(path)
+		if version is int and version in [0, 3]:
+			assert_null(loaded, str(version))
+			assert_eq(SaveLoad.last_error, "outdated", str(version))
+			var kernel := Kernel.new(data)
+			kernel.post(&"load_campaign", [path])
+			kernel.step()
+			assert_eq(kernel.drain_outbox().back()["reply"], Kernel.Result.OUTDATED, str(version))
+			assert_eq(TickEngine.new(data).resolve_day(state).status, "error", "nor does the engine go on with it")
+		else:
+			assert_not_null(loaded, str(version))
+			assert_eq(SaveLoad.last_error, "", str(version))
+			assert_eq(TickEngine.new(data).resolve_day(loaded).status, "complete", str(version))
+		assert_eq(FileAccess.get_file_as_bytes(path), bytes, "the file is not touched")
+	DirAccess.remove_absolute(path)
 
-func test_saved_battle_cursor_past_end_is_refused_atomically_in_v3_and_v4() -> void:
+func test_saved_battle_cursor_past_end_is_refused_atomically_in_every_protocol() -> void:
 	# Saved-cursor validation needs a legal field, independent of pack shoreline.
 	var data := SuiteData.open_country(SuiteData.repo())
-	for version in [3, 4]:
+	for version: int in DayResolution.SUBSTEP_ORDERS:
 		var state := BattleScenario.contact(data, 10)
 		BattleDay.prepare_day(data, state)
 		var tx := DayResolution.begin(10, false, 10)

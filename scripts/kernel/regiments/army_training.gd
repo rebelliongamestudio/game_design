@@ -1,7 +1,7 @@
 class_name ArmyTraining
 extends RefCounted
 ## How well the men who take the king's orders are drilled (docs/design/GAME_RULES.md, "Drill"). Each
-## regiment's training (Regiment.training) is what battles, marches and desertion read. The realm's
+## regiment's training (Regiment.training) is what battles and marches read. The realm's
 ## figure `army_quality` is the mean of it by men, worked out when it is read (RealmFigures) and
 ## written by nobody. Training moves here, but for what foraging takes off it (ArmyConduct).
 
@@ -51,11 +51,6 @@ static func price_of(repo: DataRepository, state: GameState, code: String) -> in
 static func __price(repo: DataRepository, state: GameState, codes: Array[String]) -> int:
 	var milli := __men(repo, state, codes) * int(repo.bal("drill_gold_per_1000"))
 	return (milli + 9999) / 10000 * 10
-
-
-## Why there can be no drill today, or Msg.ok(): nobody would learn by it.
-static func refusal(repo: DataRepository, state: GameState) -> Dictionary:
-	return Msg.make("order.refused.nobody_to_drill") if pupils(repo, state).is_empty() else Msg.ok()
 
 
 ## One drill: each pupil gains drill_training, up to drill_training_most.

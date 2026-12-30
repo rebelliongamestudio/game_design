@@ -125,7 +125,7 @@ static func admin_capacity(repo: DataRepository, state: GameState) -> float:
 
 ## The houses that stand in the crown's way, sorted, and how: by the stage of a faction with
 ## an open member of theirs, the hardest on each count for a house with members in two. The
-## crown's own house is never one. While the faction's `enforced_by` holds, its houses
+## crown's own house is never one. While the faction is put down (GameState.story_hold), its houses
 ## pay their dues and read out the decrees, and are no readier to answer a summons.
 static func obstructing(repo: DataRepository, state: GameState) -> Dictionary[String, FactionStage.Obstruction]:
 	var out: Dictionary[String, FactionStage.Obstruction] = {}
@@ -136,7 +136,7 @@ static func obstructing(repo: DataRepository, state: GameState) -> Dictionary[St
 		var how := repo.faction_stages[f.stage].obstruction
 		if how == null:
 			continue
-		if TriggerDsl.evaluate(repo.factions[faction].enforced_by, state, repo):
+		if faction in state.story_hold.put_down:
 			how = how.enforced()
 		for who: String in f.member_ids():
 			var family := (state.characters[who] as Character).family_name
@@ -195,6 +195,11 @@ static func resolve_of(state: GameState, who: String, leader: String) -> int:
 static func at_court(state: GameState, who: String) -> bool:
 	return state.characters.has(who) and not Character.LEFT_COURT in (state.characters[who] as Character).flags \
 		and not MilitaryIndex.is_dead(state, who)
+
+
+## Whether `who` sits in the crown's cells: held, and gone from the court.
+static func in_a_cell(state: GameState, who: String) -> bool:
+	return (state.characters[who] as Character).is_held() and not at_court(state, who)
 
 
 ## Whether `who` is one of the king's own people within his reach: of his realm, at his court.

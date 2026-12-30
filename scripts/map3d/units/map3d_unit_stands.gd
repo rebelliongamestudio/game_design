@@ -52,8 +52,20 @@ func of(ctx: Map3DContext, code: String, place: Vector2, room: float, lead := 0.
 	return stand.spots[0]
 
 
+## Takes `place` itself for `key`, with `room` metres round it, where the ground is open; false where it is not.
+func claim(ctx: Map3DContext, key: String, place: Vector2, room: float) -> bool:
+	var stand := Stand.new()
+	stand.place = place
+	stand.spots = PackedVector2Array([place])
+	stand.rooms = PackedFloat64Array([room])
+	if __ground == null or not __open(ctx, stand.spots, stand.rooms):
+		return false
+	__stands[key] = stand
+	return true
+
+
 func __nearest(ctx: Map3DContext, place: Vector2, rooms: PackedFloat64Array, lead: float, ahead: Callable) -> PackedVector2Array:
-	var most := ctx.repo.bal("map3d_unit_stand_m")
+	var most := LookTables.number("map3d_unit_stand_m")
 	var out := 0.0
 	while out <= most:
 		for i in AROUND if out > 0.0 else 1:

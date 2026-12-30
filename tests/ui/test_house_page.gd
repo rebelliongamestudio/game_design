@@ -93,10 +93,10 @@ func test_a_manors_house_is_a_way_to_its_page() -> void:
 ## The icon grid (ui_manor_card_rows 0) leads there too.
 func test_the_icon_grids_house_is_a_way_too() -> void:
 	var p := await _panel()
-	var was: float = session.kernel.data.balance["ui_manor_card_rows"]
-	session.kernel.data.balance["ui_manor_card_rows"] = 0.0
+	var was: float = LookTables.numbers["ui_manor_card_rows"]
+	LookTables.numbers["ui_manor_card_rows"] = 0.0
 	p.show_manor(_harrow_manor())
-	session.kernel.data.balance["ui_manor_card_rows"] = was
+	LookTables.numbers["ui_manor_card_rows"] = was
 	await wait_process_frames(1)
 	var link := p.card_stats.grid_node.get_node_or_null("HouseLink_manor_owner") as Button
 	assert_not_null(link, "in the value's cell")
@@ -133,8 +133,8 @@ func test_the_page_says_how_the_house_stands() -> void:
 	assert_null(p.rows().get_node_or_null("Section_of_late"), "nothing of late, so no heading")
 	assert_eq(_value(p, "voice"), _state().characters[MapManors.house_voice(data, _state(), HOUSE)].display_name)
 	assert_eq(_value(p, "memory"), "−15")
-	assert_eq(_value(p, "opinion"), Words.say(data, null, "card.signed", {"figure_signed": MapManors.house_opinion(data, _state(), HOUSE)}))
-	assert_eq(_value(p, "regard"), Words.say(data, null, "card.signed", {"figure_signed": HouseContract.regard(data, _state(), HOUSE)}))
+	assert_eq(_value(p, "opinion"), Words.say(NameAnswers.of_the_tables(data), "card.signed", {"figure_signed": MapManors.house_opinion(data, _state(), HOUSE)}))
+	assert_eq(_value(p, "regard"), Words.say(NameAnswers.of_the_tables(data), "card.signed", {"figure_signed": HouseContract.regard(data, _state(), HOUSE)}))
 	var month := RealmEconomy.purses(data, _state()).houses[HOUSE]
 	assert_eq(_value(p, "dues_month"), "%d gold" % month.dues)
 	assert_eq(_value(p, "owes_you"), "0 gold")
@@ -171,7 +171,7 @@ func test_the_summons_from_the_page() -> void:
 	var home := _order(p, "HOUSE_SEND_HOME")
 	assert_not_null(home)
 	assert_true(home.disabled)
-	assert_eq(home.tooltip_text, Words.say(data, null, "order.refused.none_serving", {"house": HOUSE}))
+	assert_eq(home.tooltip_text, Words.say(NameAnswers.of_the_tables(data), "order.refused.none_serving", {"house": HOUSE}))
 	var summon := _order(p, "HOUSE_SUMMON")
 	assert_not_null(summon)
 	assert_false(summon.disabled)
@@ -181,7 +181,7 @@ func test_the_summons_from_the_page() -> void:
 	assert_eq(p.shown_house(), HOUSE, "the page drawn again")
 	summon = _order(p, "HOUSE_SUMMON")
 	assert_true(summon.disabled, "one summons at a time")
-	assert_eq(summon.tooltip_text, Words.text(data, _state(), HouseSummons.refusal(data, _state(), HOUSE)))
+	assert_eq(summon.tooltip_text, Words.text(NameAnswers.of(data, _state()), HouseSummons.refusal(data, _state(), HOUSE)))
 
 
 ## With every regiment serving or on its way there is no one to summon: the
@@ -196,7 +196,7 @@ func test_a_house_with_no_one_to_summon_greys_the_summons() -> void:
 	await wait_process_frames(1)
 	var summon := _order(p, "HOUSE_SUMMON")
 	assert_true(summon.disabled)
-	assert_eq(summon.tooltip_text, Words.say(data, null, "order.refused.none_to_summon", {"house": HOUSE}))
+	assert_eq(summon.tooltip_text, Words.say(NameAnswers.of_the_tables(data), "order.refused.none_to_summon", {"house": HOUSE}))
 
 
 func test_send_home_from_the_page() -> void:
@@ -286,7 +286,7 @@ func test_the_page_hides_the_purse_until_reported() -> void:
 func test_a_reported_purse_shows_its_day_and_its_month() -> void:
 	var p := await _panel()
 	var change := RealmEconomy.purses(session.kernel.data, _state()).houses[HOUSE].change
-	var month := Words.say(session.kernel.data, null, "card.signed", {"figure_signed": change}) + " gold a month"
+	var month := Words.say(NameAnswers.of_the_tables(session.kernel.data), "card.signed", {"figure_signed": change}) + " gold a month"
 	for case: Array in [[Missive.Exact.new("purse@" + HOUSE, "x", 2140), "2,140"],
 			[Missive.Span.new("purse@" + HOUSE, "x", 1200, 1800), "≈ 1,200–1,800"]]:
 		_report([case[0]])
@@ -402,7 +402,7 @@ func test_an_empty_coffer_refuses_a_press_without_a_figure() -> void:
 	assert_eq(_value(p, "purse"), "poor")
 	var press := _order(p, "DUES_PRESS")
 	assert_true(press.disabled)
-	assert_eq(press.tooltip_text, Words.say(session.kernel.data, null, "order.refused.house_purse_empty", {"house": HOUSE}))
+	assert_eq(press.tooltip_text, Words.say(NameAnswers.of_the_tables(session.kernel.data), "order.refused.house_purse_empty", {"house": HOUSE}))
 	assert_null(RegEx.create_from_string("[0-9]").search(press.tooltip_text), "no figure")
 	assert_false(_order(p, "DUES_FORGIVE").disabled, "what is owed can still be forgiven")
 	var change := RealmEconomy.purses(session.kernel.data, _state()).houses[HOUSE].change
@@ -551,7 +551,7 @@ func test_the_page_shows_what_the_crown_owes_and_offers_borrow_and_repay() -> vo
 	assert_eq(loan.security.kind, "manor", "a house takes a manor")
 	assert_eq(p.shown_house(), HOUSE, "the page is drawn again")
 	assert_eq(_value(p, "you_owe"), "%s gold" % Msg.grouped(loan.repay))
-	assert_eq(_value(p, "due"), Words.say(session.kernel.data, _state(), "card.loan_due",
+	assert_eq(_value(p, "due"), Words.say(NameAnswers.of(session.kernel.data, _state()), "card.loan_due",
 		{"date": Calendar.date(loan.due_tick)}))
 	var repay := _order(p, "LOAN_REPAY")
 	assert_not_null(repay)

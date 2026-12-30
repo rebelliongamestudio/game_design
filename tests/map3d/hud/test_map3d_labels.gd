@@ -7,20 +7,8 @@ extends SessionTest
 ## The built scene is
 ## git-ignored, so the view loads a flat fixture world.
 
-const RunDir := preload("res://tests/run_dir.gd")
-var _fixture := RunDir.dir("map3d_labels").path_join("test_map3d_labels_world.tscn")
-const WORLD := {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0],
-	"pack_px": [2560, 929], "sea_y": 5.0}
-
-
-func before_all() -> void:
-	var root := Node3D.new()
-	root.name = "Fixture"
-	root.set_meta("map3d_world", WORLD)
-	var packed := PackedScene.new()
-	packed.pack(root)
-	ResourceSaver.save(packed, _fixture)
-	root.free()
+const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
+var _fixture := FixtureWorld.empty()
 
 
 func before_each() -> void:
@@ -100,8 +88,8 @@ func test_the_names_are_cut_before_a_zoom_needs_them() -> void:
 ## One name a frame, however many steps the frame has, and none where another work has had its upload.
 func test_the_names_are_cut_one_a_frame() -> void:
 	var data := session.kernel.data
-	data.balance["frame_share_ms"] = 6.0
-	var share: FrameShare = add_child_autofree(FrameShare.new(data))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	var share: FrameShare = add_child_autofree(FrameShare.new())
 	share.set_process(false)
 	share.steps_a_frame = 5
 	var cuts := Map3DNameCuts.new(data, share)
@@ -113,14 +101,14 @@ func test_the_names_are_cut_one_a_frame() -> void:
 		share.share_out()
 		await wait_process_frames(2)
 		assert_eq(cuts.__uncut.size(), left - 1 - i)
-	var uploads := data.bal("frame_uploads")
-	data.balance["frame_uploads"] = 0.0
+	var uploads := LookTables.number("frame_uploads")
+	LookTables.numbers["frame_uploads"] = 0.0
 	cuts._process(0.0)
 	share.share_out()
 	await wait_process_frames(2)
 	assert_eq(cuts.__uncut.size(), left - 3)
-	data.balance["frame_uploads"] = uploads
-	data.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_uploads"] = uploads
+	LookTables.numbers["frame_share_ms"] = 0.0
 
 
 func test_the_players_realm_is_lettered_over_its_live_anchor() -> void:
@@ -133,13 +121,13 @@ func test_the_players_realm_is_lettered_over_its_live_anchor() -> void:
 	assert_eq(e.text, session.kernel.data.kingdoms[mine].label)
 	assert_almost_eq(e.pos.x, v.size.x * 0.5, 2.0, "over the anchor")
 	assert_almost_eq(e.pos.y, v.size.y * 0.5, 2.0)
-	var mpp := Map3DGeometry.metres_per_pixel(20000.0, session.kernel.data.bal("map3d_fov_deg"), v.size.y)
+	var mpp := Map3DGeometry.metres_per_pixel(20000.0, LookTables.number("map3d_fov_deg"), v.size.y)
 	assert_almost_eq(e.px, Map3DHudLabels.label_px(
-		session.kernel.data.bal("map_label_scale_px") * 50.0, mpp,
-		session.kernel.data.bal("map_label_min_px")), 0.5,
+		LookTables.number("map_label_scale_px") * 50.0, mpp,
+		LookTables.number("map_label_min_px")), 0.5,
 		"a word map_label_scale_px pack px tall, seen from the camera")
 	assert_almost_eq(e.fade, Map3DHudLabels.label_fade(e.px,
-		session.kernel.data.bal("map_label_fade_from_px"), session.kernel.data.bal("map_label_hide_px")), 0.0001,
+		LookTables.number("map_label_fade_from_px"), LookTables.number("map_label_hide_px")), 0.0001,
 		"shown far out, faded by its size")
 	assert_gt(e.fade, 0.0)
 
@@ -147,7 +135,7 @@ func test_the_players_realm_is_lettered_over_its_live_anchor() -> void:
 func test_close_in_the_names_are_gone() -> void:
 	var v := _view()
 	var mine := session.kernel.data.resolve_realm("player_realm")
-	for at_m: float in [session.kernel.data.bal("map3d_zoom_min_m"), 5000.0]:
+	for at_m: float in [LookTables.number("map3d_zoom_min_m"), 5000.0]:
 		v.look_at_pack(MapOwnership.label_anchor(session.kernel.data, session.kernel.state, mine), at_m)
 		assert_null(_entry(v, mine), "no name at %d m" % int(at_m))
 		await wait_process_frames(2)
@@ -219,12 +207,12 @@ func test_a_realm_in_pieces_is_named_over_the_largest() -> void:
 func test_a_name_is_no_longer_than_its_land() -> void:
 	var repo := session.kernel.data
 	var font := UiPalette.map_label_font()
-	var whole := repo.bal("map_label_scale_px")
+	var whole := LookTables.number("map_label_scale_px")
 	assert_almost_eq(Map3DHudLabels.height_px(repo, font, "Rebel Lords", 1000000.0), whole, 0.001)
 	var small := Map3DHudLabels.height_px(repo, font, "Rebel Lords", 10000.0)
 	assert_lt(small, whole)
 	var length := MapLettering.box_centred(repo, font, "Rebel Lords", Vector2.ZERO, whole).size.x * small / whole
-	assert_almost_eq(length, 100.0 * repo.bal("map_label_fill"), 0.1)
+	assert_almost_eq(length, 100.0 * LookTables.number("map_label_fill"), 0.1)
 
 
 ## A kingdom's name is one in every language; the rebels' is a common noun.
@@ -285,9 +273,9 @@ func test_the_players_capital_is_named_far_out_at_one_size() -> void:
 	var e := _capital(v)
 	assert_not_null(e, "far out the capital is named")
 	assert_eq(e.text, burg.label)
-	assert_eq(e.px, session.kernel.data.bal("map_capital_label_px"), "one size, not the ground's")
+	assert_eq(e.px, LookTables.number("map_capital_label_px"), "one size, not the ground's")
 	assert_almost_eq(e.pos.x, v.size.x * 0.5, 2.0, "over its mark")
-	v.look_at_pack(burg.at, session.kernel.data.bal("map3d_zoom_min_m"))
+	v.look_at_pack(burg.at, LookTables.number("map3d_zoom_min_m"))
 	assert_null(_capital(v), "close in the town itself is the mark")
 
 

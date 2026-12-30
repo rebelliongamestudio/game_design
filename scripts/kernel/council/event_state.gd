@@ -4,8 +4,6 @@ extends StateRecord
 ## down, and what keeps an event from coming back. GameState.event_state, one record. A
 ## StateRecord (docs/architecture/KERNEL_INTERNALS.md §4).
 
-const ALWAYS: Array[String] = ["cooldowns", "once", "pity", "scheduled", "flags", "last_action_tick"]
-const SOMETIMES: Array[String] = ["reckoning", "last_day_beat"]
 const NEVER := -99999  ## the month of an order that was never given
 
 
@@ -15,11 +13,10 @@ class Beat:
 
 	const NO_LAST_DAY := -1
 
-	const ALWAYS: Array[String] = ["event_id", "due_tick"]
-	const SOMETIMES: Array[String] = ["note", "due_day"]
 
 	var event_id := ""
 	var due_tick := 0
+	@export_group(UNLESS_AT_REST)
 	var note := {}  ## the message said before its scene; {} for none
 	## The absolute day it opens on, at the latest where its row waits for something
 	## (StoryEvent.awaits); NO_LAST_DAY for one that only waits; 0 for a beat of a month.
@@ -34,24 +31,13 @@ class Beat:
 	func is_due(tick: int) -> bool:
 		return due_day == 0 and due_tick <= tick
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
 
 ## The month (a tick) the council reads the figures of, answered in time or not
 ## (bond_month, data/story/balance.csv).
 class Reckoning extends StateRecord:
-	const ALWAYS: Array[String] = ["tick", "figures"]
 	var tick := 0
 	## metric -> the realm's figure when that month opened.
 	var figures: Dictionary[String, float] = {}
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 var cooldowns: Dictionary[String, int] = {}  ## event -> the month until which it stays away
 var once: Array[String] = []  ## the events that come once and have come
@@ -59,20 +45,19 @@ var pity := 0  ## the months since the last event
 var scheduled: Array[Beat] = []  ## in the order they were laid
 var flags: Array[String] = []  ## the facts the story has set down
 var last_action_tick: Dictionary[String, int] = {}  ## order (or law) -> the month it was last given
+@export_group(UNLESS_AT_REST)
 var reckoning: Reckoning = null  ## null until its month has opened
 var last_day_beat := 0  ## the absolute day on which a beat last opened by its day, 0 for none yet
 
 
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
-
-
 func _new_part(_field: String) -> StateRecord:
 	return Reckoning.new()
+
+
+## Whether the king has answered the scene of the `once` event `event_id`; one that waits before him, or with
+## the councillor who brings it, he has not.
+static func has_heard(state: GameState, event_id: String) -> bool:
+	return event_id in state.event_state.once and event_id != PendingEvent.id_of(state.pending_event)
 
 
 func last_action(code: String) -> int:

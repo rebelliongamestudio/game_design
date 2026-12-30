@@ -84,7 +84,7 @@ func test_a_choice_it_may_not_take_is_refused_and_the_question_stands() -> void:
 		var refused := __answer(f, decision, wrong)
 		assert_eq(refused.status, "invalid", wrong)
 		assert_false(Msg.is_blank(refused.error))
-	assert_eq(_asked(f), decision, "and it is asked again")
+	assert_eq(Play.ask_again(_asked.bind(f)), decision, "and it is asked again")
 
 
 func test_a_save_in_the_middle_of_the_choice_asks_the_same_and_ends_the_same() -> void:
@@ -94,7 +94,7 @@ func test_a_save_in_the_middle_of_the_choice_asks_the_same_and_ends_the_same() -
 	g.state = Drawn.roundtrip(f.state)
 	g.engine = TickEngine.new(f.repo)
 	assert_eq(g.state.to_dict(), f.state.to_dict())
-	assert_eq(_asked(g), decision)
+	assert_eq(Play.ask_again(_asked.bind(g)), decision)
 	assert_eq(_open(_view(g, decision).force), SmallForce.DESPERATE)
 	for one: Dictionary in [f, g]:
 		assert_eq(__answer(one, decision, SmallForce.BREAK_OUT).status, "accepted")

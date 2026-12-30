@@ -88,17 +88,18 @@ func _ready() -> void:
 
 func bind(repo: DataRepository) -> void:
 	st.repo = repo
+	st.names = NameAnswers.of_the_tables(repo)
 	st.pal = repo.ledger_palette
 	for c in repo.ledger_clusters:
 		# a colour not in the palette (validate names it) draws in the grey for an unknown one
 		st.cluster_col[c.cluster] = st.pal.get(c.colour, st.pal["cluster_unknown"])
-	_orbit.distance = repo.bal("ledger_camera_distance")
-	_orbit.pitch = repo.bal("ledger_camera_pitch_deg")
-	_orbit.min_distance = repo.bal("ledger_camera_min_m")
-	_orbit.max_distance = repo.bal("ledger_camera_max_m")
+	_orbit.distance = LookTables.number("ledger_camera_distance")
+	_orbit.pitch = LookTables.number("ledger_camera_pitch_deg")
+	_orbit.min_distance = LookTables.number("ledger_camera_min_m")
+	_orbit.max_distance = LookTables.number("ledger_camera_max_m")
 	var env := _env.environment
-	env.glow_intensity = repo.bal("ledger_glow_intensity")
-	env.glow_hdr_threshold = repo.bal("ledger_glow_threshold")
+	env.glow_intensity = LookTables.number("ledger_glow_intensity")
+	env.glow_hdr_threshold = LookTables.number("ledger_glow_threshold")
 	_sky_mat = env.sky.sky_material.duplicate() as ShaderMaterial
 	env.sky.sky_material = _sky_mat
 	_sky_mat.set_shader_parameter("bg_top", st.pal["sky_top"])
@@ -109,14 +110,14 @@ func bind(repo: DataRepository) -> void:
 	_star_mat = STAR_MAT.duplicate() as ShaderMaterial
 	_faint_mat = STAR_FAINT_MAT.duplicate() as ShaderMaterial
 	for m: ShaderMaterial in [_star_mat, _faint_mat]:
-		m.set_shader_parameter("emit", repo.bal("ledger_star_emit"))
-		m.set_shader_parameter("rim_gain", repo.bal("ledger_star_rim"))
-		m.set_shader_parameter("metal", repo.bal("ledger_star_metallic"))
-		m.set_shader_parameter("rough", repo.bal("ledger_star_roughness"))
+		m.set_shader_parameter("emit", LookTables.number("ledger_star_emit"))
+		m.set_shader_parameter("rim_gain", LookTables.number("ledger_star_rim"))
+		m.set_shader_parameter("metal", LookTables.number("ledger_star_metallic"))
+		m.set_shader_parameter("rough", LookTables.number("ledger_star_roughness"))
 		# the generated matcap (its texture is the .tres's)
-		m.set_shader_parameter("matcap_mix", repo.bal("ledger_star_matcap_mix"))
-		m.set_shader_parameter("matcap_gain", repo.bal("ledger_star_matcap_gain"))
-		m.set_shader_parameter("matcap_white", repo.bal("ledger_star_matcap_white"))
+		m.set_shader_parameter("matcap_mix", LookTables.number("ledger_star_matcap_mix"))
+		m.set_shader_parameter("matcap_gain", LookTables.number("ledger_star_matcap_gain"))
+		m.set_shader_parameter("matcap_white", LookTables.number("ledger_star_matcap_white"))
 		LedgerStarMotion.bind_wobble(m, repo)
 	_stars.material_override = _star_mat
 	_faint_stars.material_override = _faint_mat
@@ -124,24 +125,24 @@ func bind(repo: DataRepository) -> void:
 	LedgerStarMotion.bind_spark(_spark_mat, repo)
 	_sparks.material_override = _spark_mat
 	_link_mat = LINK_MAT.duplicate() as ShaderMaterial
-	_link_mat.set_shader_parameter("pulses", repo.bal("ledger_light_pulses"))
-	_link_mat.set_shader_parameter("edge_soft", repo.bal("ledger_link_edge_soft"))
-	_link_mat.set_shader_parameter("light_gain", repo.bal("ledger_light_gain"))
+	_link_mat.set_shader_parameter("pulses", LookTables.number("ledger_light_pulses"))
+	_link_mat.set_shader_parameter("edge_soft", LookTables.number("ledger_link_edge_soft"))
+	_link_mat.set_shader_parameter("light_gain", LookTables.number("ledger_light_gain"))
 	# the generated strand (its texture is the .tres's)
 	for key: String in ["mix", "widen", "px", "power", "gain", "white"]:
-		_link_mat.set_shader_parameter("strand_" + key, repo.bal("ledger_link_strand_" + key))
+		_link_mat.set_shader_parameter("strand_" + key, LookTables.number("ledger_link_strand_" + key))
 	_link_mat.set_shader_parameter("glow_virtuous", st.pal["loop_virtuous"])
 	_link_mat.set_shader_parameter("glow_vicious", st.pal["loop_vicious"])
 	LedgerStarMotion.bind_wobble(_link_mat, repo)   # a link's ends move with its stars
 	_links.material_override = _link_mat
-	_hud.style(UiPalette.role_font("body"), repo.bal("ledger_label_px"), st.pal["label_ink"], st.pal["label_halo"],
-		int(repo.bal("ledger_label_halo_px")))
-	_hud.style_gauges(repo.bal("ledger_gauge_radius_px"), repo.bal("ledger_gauge_width_px"),
-		repo.bal("ledger_gauge_gap_px"), repo.bal("ledger_gauge_caption_px"), st.pal["gauge_fill"], st.pal["gauge_track"])
+	_hud.style(UiPalette.role_font("body"), LookTables.number("ledger_label_px"), st.pal["label_ink"], st.pal["label_halo"],
+		int(LookTables.number("ledger_label_halo_px")))
+	_hud.style_gauges(LookTables.number("ledger_gauge_radius_px"), LookTables.number("ledger_gauge_width_px"),
+		LookTables.number("ledger_gauge_gap_px"), LookTables.number("ledger_gauge_caption_px"), st.pal["gauge_fill"], st.pal["gauge_track"])
 	st.title_font = UiPalette.role_font("header")
-	_hud.style_title(st.title_font, repo.bal("ledger_title_px"))
-	_hud.style_ring(st.pal["focus_ring"], repo.bal("ledger_ring_px"))
-	_hud.style_halo(repo.bal("ledger_label_halo_soft_px"), repo.bal("ledger_label_halo_soft_alpha"))
+	_hud.style_title(st.title_font, LookTables.number("ledger_title_px"))
+	_hud.style_ring(st.pal["focus_ring"], LookTables.number("ledger_ring_px"))
+	_hud.style_halo(LookTables.number("ledger_label_halo_soft_px"), LookTables.number("ledger_label_halo_soft_alpha"))
 	_apply_camera()
 
 
@@ -237,7 +238,7 @@ func show_picture(picture: LedgerPicture, keep_camera: bool, select_id: String =
 ## ledger_star_draw_scale — small stars whose glow carries the size. The layout
 ## keeps the full radius for its forces.
 func drawn_radius(star: LedgerPicture.Star, degree: int) -> float:
-	return LedgerGalaxyLayout.size_of(st.repo, star, degree) * st.repo.bal("ledger_star_draw_scale")
+	return LedgerGalaxyLayout.size_of(st.repo, star, degree) * LookTables.number("ledger_star_draw_scale")
 
 
 func select(id: String) -> void:
@@ -275,7 +276,7 @@ func frame_web(id: String) -> void:
 ## The lineage a selection of `id` lights (LedgerLineage.of over this
 ## picture, ledger_lineage_tie_hops).
 func lineage(id: String) -> Dictionary:
-	return LedgerLineage.of(st.picture, id, look, int(st.repo.bal("ledger_lineage_tie_hops")))
+	return LedgerLineage.of(st.picture, id, look, int(LookTables.number("ledger_lineage_tie_hops")))
 
 
 ## Frame an opened province and the stars it unfolded (its manors, towns
@@ -455,7 +456,7 @@ func _fill_stars() -> void:
 ## stars are given.
 func _place_stars() -> void:
 	var laid := {}   # id -> its transform now
-	var cap := st.repo.bal("ledger_star_max_px") * window_scale()
+	var cap := LookTables.number("ledger_star_max_px") * window_scale()
 	for ids: Array[String] in [_whole, _faint]:
 		for id: String in ids:
 			var r := minf(float(st.size[id]), cap * m_per_px_at(st.drawn[id]))
@@ -505,14 +506,14 @@ func near_fade(id: String) -> float:
 		return 1.0
 	var ref := maxf(_orbit.distance, 1e-3)
 	var d := (st.drawn[id] as Vector3).distance_to(_camera.transform.origin)
-	return smoothstep(ref * st.repo.bal("ledger_near_fade_end"), ref * st.repo.bal("ledger_near_fade_start"), d)
+	return smoothstep(ref * LookTables.number("ledger_near_fade_end"), ref * LookTables.number("ledger_near_fade_start"), d)
 
 
 ## A star's radius as drawn NOW (metres): its drawn radius, held to
 ## ledger_star_max_px of screen (close in, a pool
 ## grew into a 70 px shaded ball).
 func _draw_r(id: String) -> float:
-	var cap := st.repo.bal("ledger_star_max_px") * window_scale() * m_per_px_at(st.drawn[id])
+	var cap := LookTables.number("ledger_star_max_px") * window_scale() * m_per_px_at(st.drawn[id])
 	return minf(float(st.size[id]), cap)
 
 
@@ -547,12 +548,12 @@ func _star_colour(id: String) -> Color:
 		# the selected lineage reads WHOLE, whatever the tab: at its own
 		# level, never under the tab's dimming
 		if int(st.near[id]) == LedgerLineage.FAR:
-			f = minf(f, st.repo.bal("ledger_lineage_far_fade"))
+			f = minf(f, LookTables.number("ledger_lineage_far_fade"))
 		return Color(c, f)
 	if st.selected != "":
-		f = minf(f, st.repo.bal("ledger_focus_fade"))
+		f = minf(f, LookTables.number("ledger_focus_fade"))
 	if st.cluster != "all" and cluster_of(id) != st.cluster:
-		f = minf(f, st.repo.bal("ledger_galaxy_other_fade"))
+		f = minf(f, LookTables.number("ledger_galaxy_other_fade"))
 	return Color(c, f)
 
 
@@ -562,7 +563,7 @@ func update_link_uniforms() -> void:
 	var h := float(maxi(_viewport.size.y, 1))
 	for m: ShaderMaterial in [_link_mat, _spark_mat]:
 		m.set_shader_parameter("px_per_dist", 2.0 * tan(deg_to_rad(_camera.fov) * 0.5) / h)
-	_link_mat.set_shader_parameter("star_cap_px", st.repo.bal("ledger_star_max_px") * window_scale())
+	_link_mat.set_shader_parameter("star_cap_px", LookTables.number("ledger_star_max_px") * window_scale())
 	_spark_mat.set_shader_parameter("ring_out_px", LedgerStarMotion.ring_out_px(st.repo, RING_GAP_RINGS, window_scale()))
 	_spark_mat.set_shader_parameter("ring_band_px", LedgerStarMotion.ring_band_px(st.repo, window_scale()))
 
@@ -599,10 +600,10 @@ func _place_haze() -> void:
 		for id: String in ids:
 			rad += (st.drawn[id] as Vector3).distance_to(mid)
 		rad = maxf(rad / float(n), HAZE_MIN_RADIUS_M)
-		(mi.mesh as QuadMesh).size = Vector2.ONE * rad * st.repo.bal("ledger_haze_scale")
+		(mi.mesh as QuadMesh).size = Vector2.ONE * rad * LookTables.number("ledger_haze_scale")
 		mi.position = mid
-		var dim := st.repo.bal("ledger_galaxy_other_fade") if st.cluster != "all" and c != st.cluster else 1.0
-		(mi.material_override as ShaderMaterial).set_shader_parameter("strength", st.repo.bal("ledger_haze_strength") * dim)
+		var dim := LookTables.number("ledger_galaxy_other_fade") if st.cluster != "all" and c != st.cluster else 1.0
+		(mi.material_override as ShaderMaterial).set_shader_parameter("strength", LookTables.number("ledger_haze_strength") * dim)
 
 
 # --- camera ------------------------------------------------------------------
@@ -624,7 +625,7 @@ func _frame_on(ids: Array, instant: bool) -> void:
 	_fly_from = [_orbit.target, _orbit.distance, _orbit.yaw, _orbit.pitch]
 	_fly_to = to
 	_framed = true
-	_fly_left = 0.0 if instant else st.repo.bal("ledger_galaxy_fly_s")
+	_fly_left = 0.0 if instant else LookTables.number("ledger_galaxy_fly_s")
 	if _fly_left <= 0.0:
 		_ease_camera(1.0)
 
@@ -641,11 +642,11 @@ func _frame_target(ids: Array) -> Array:
 	if points.is_empty():
 		return []
 	var sz := size if size.x >= 2.0 and size.y >= 2.0 else Vector2(1280, 720)
-	var side := st.repo.bal("ledger_frame_side_px") / sz.x
-	var top := (st.repo.bal("ledger_frame_top_px") + _title_reach_px()) / sz.y
-	var bottom := st.repo.bal("ledger_frame_bottom_px") / sz.y
+	var side := LookTables.number("ledger_frame_side_px") / sz.x
+	var top := (LookTables.number("ledger_frame_top_px") + _title_reach_px()) / sz.y
+	var bottom := LookTables.number("ledger_frame_bottom_px") / sz.y
 	var safe := Rect2(side, top, maxf(1.0 - 2.0 * side, 0.1), maxf(1.0 - top - bottom, 0.1))
-	var pitch := st.repo.bal("ledger_camera_pitch_deg")
+	var pitch := LookTables.number("ledger_camera_pitch_deg")
 	var f := LedgerOrbit.frame(points, 0.0, pitch, _camera.fov, sz.x / sz.y, safe)
 	if f.is_empty():
 		return []
@@ -656,7 +657,7 @@ func _frame_target(ids: Array) -> Array:
 ## (a name line, then the title over it — see names.update_hud), which the framing
 ## keeps clear under the screen's top chrome.
 func _title_reach_px() -> float:
-	return st.repo.bal("ledger_label_lift_px") + st.repo.bal("ledger_label_px") + st.repo.bal("ledger_title_px") * 0.95
+	return LookTables.number("ledger_label_lift_px") + LookTables.number("ledger_label_px") + LookTables.number("ledger_title_px") * 0.95
 
 
 func _ease_camera(t: float) -> void:
@@ -677,11 +678,11 @@ func _process(delta: float) -> void:
 		return
 	var moved := not _lay.settled()
 	if moved:
-		_lay.step_within(st.repo.bal("ledger_galaxy_ms_per_frame"))
+		_lay.step_within(LookTables.number("ledger_galaxy_ms_per_frame"))
 		_settle_frame()
 	if _fly_left > 0.0:
 		_fly_left = maxf(_fly_left - delta, 0.0)
-		_ease_camera(1.0 - _fly_left / maxf(st.repo.bal("ledger_galaxy_fly_s"), 0.001))
+		_ease_camera(1.0 - _fly_left / maxf(LookTables.number("ledger_galaxy_fly_s"), 0.001))
 	if moved or not _camera.transform.is_equal_approx(_last_pose):
 		if not moved:
 			_place_stars()  # the screen cap moves with the camera
@@ -762,7 +763,7 @@ func _pick(pos: Vector2) -> Dictionary:
 	var spheres: Array = []
 	# A real surface wins before any expanded click area. Small stars still
 	# receive ledger_star_pick_min_px assistance when the ray hits no surface.
-	var least_px := st.repo.bal("ledger_star_pick_min_px") * window_scale()
+	var least_px := LookTables.number("ledger_star_pick_min_px") * window_scale()
 	for id: String in st.order:
 		spheres.append({"id": id, "pos": st.drawn[id], "draw_radius": _draw_r(id),
 			"radius": maxf(_draw_r(id), least_px * m_per_px_at(st.drawn[id]))})
@@ -770,7 +771,7 @@ func _pick(pos: Vector2) -> Dictionary:
 	if not hit.is_empty():
 		return hit
 	var best := INF
-	var least := st.repo.bal("ledger_pick_min_px") * window_scale()
+	var least := LookTables.number("ledger_pick_min_px") * window_scale()
 	for seg: Dictionary in st.segs:
 		var ends := seg_ends(seg)
 		var q := LedgerPick.ray_segment(o, d, ends[0], ends[1])
@@ -801,7 +802,7 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 	elif event is InputEventPanGesture:
 		_framed = false
-		_orbit.pan(-(event as InputEventPanGesture).delta * st.repo.bal("ledger_pan_gesture_px"), _pan_m_per_px())
+		_orbit.pan(-(event as InputEventPanGesture).delta * LookTables.number("ledger_pan_gesture_px"), _pan_m_per_px())
 		_apply_camera()
 		accept_event()
 
@@ -839,7 +840,7 @@ func _on_hover(pos: Vector2) -> void:
 
 func _on_button(mb: InputEventMouseButton) -> void:
 	if mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		var f := st.repo.bal("ledger_zoom_factor")
+		var f := LookTables.number("ledger_zoom_factor")
 		_framed = false
 		_orbit.zoom(1.0 / f if mb.button_index == MOUSE_BUTTON_WHEEL_UP else f)
 		_apply_camera()
@@ -897,7 +898,7 @@ func _on_drag(mm: InputEventMouseMotion) -> void:
 	# held under the pointer must not have the camera re-frame beneath it
 	_framed = false
 	if _button == MOUSE_BUTTON_RIGHT:
-		_orbit.turn(mm.relative.x, mm.relative.y, st.repo.bal("ledger_turn_deg_per_px"))
+		_orbit.turn(mm.relative.x, mm.relative.y, LookTables.number("ledger_turn_deg_per_px"))
 	elif _drag_id != "":
 		_drag_to(_drag_id, mm.position)
 	else:

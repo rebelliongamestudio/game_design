@@ -68,7 +68,7 @@ func test_decree_reason_is_nonempty() -> void:
 	var c := _char_with(_set_traits("t_a", 50))
 	_isolate(c)
 	var out := DevelopmentSystem.decree_opinions(repo, s, "patronage", "scholars")
-	var reason := Words.text(repo, s, out[0].reason)
+	var reason := Words.text(NameAnswers.of(repo, s), out[0].reason)
 	assert_ne(reason, "")
 	assert_string_contains(reason, "favours development towards the Renaissance")
 	assert_eq(c.opinion_log.back().reason, out[0].reason)

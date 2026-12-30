@@ -83,6 +83,19 @@ static func is_dead(state: GameState, person: String) -> bool:
 		func(id: String) -> bool: return state.military_cohorts[id].dead > 0))
 
 
+## Who fell on the field, by id.
+static func fallen(state: GameState) -> Array[String]:
+	var out: Array[String] = []
+	var ranks := __by_person(state)
+	for person: String in ranks:
+		for id: String in ranks[person]:
+			var place: MilitaryCohort = state.military_cohorts.get(id)
+			if place != null and place.dead > 0:
+				out.append(person)
+				break
+	return out
+
+
 ## Whether an enemy holds `person` prisoner.
 static func is_captive(state: GameState, person: String) -> bool:
 	return cohorts_of(state, person).any(func(id: String) -> bool:

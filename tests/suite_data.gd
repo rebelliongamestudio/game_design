@@ -29,6 +29,7 @@ static var _shared_hash := {}   # table -> the hash of its pristine rows' values
 ## Each entry is one campaign state (~12 MB): 12 hold ~150 MB.
 const CAMPAIGN_CACHE_SIZE := 12
 static var _campaigns := {}   # key -> pristine GameState, least recently used first
+const FOUNDED := &"founded"   # a repository's meta: its first campaign, as the cache has it
 ## The tables that hold most of a campaign's people, half of the time it took to give a test records
 ## of its own. Tests rarely write them, so their records stay shared with the cached campaign, and a
 ## test takes one to write as the kernel does (StateRecord.edit, UnitRoster.edit_of);
@@ -68,10 +69,8 @@ static func repo() -> DataRepository:
 	return out
 
 
-## A deep copy of the game's data as the game loads it, but for one value: nothing
-## waits for what is left of a frame (frame_share_ms 0), so a test that steps one
-## frame sees the day done; tests/ui/test_day_over_frames.gd spreads it. What a
-## test file's session starts on (tests/session_test.gd).
+## A deep copy of the game's data as the game loads it. What a test file's session starts on
+## (tests/session_test.gd). The numbers the screens draw by are not in it: tests/pre_run.gd.
 static func loaded() -> DataRepository:
 	if _pristine == null:
 		_pristine = DataRepository.load_all("res://data")
@@ -79,7 +78,6 @@ static func loaded() -> DataRepository:
 			_shared_hash[table] = hash(__cells(_pristine.get(table)))
 	_pristine.forget_derived()  # the colours and pictures of the last tests' copies, else the run holds them all
 	var out := _copy(_pristine)
-	out.balance["frame_share_ms"] = 0.0
 	out.derived_cache = SharedDerived.new(out, _fill_derived)
 	_install_grids(out)
 	return out
@@ -274,6 +272,13 @@ static func court(data: DataRepository, state: GameState) -> CourtAnswers:
 	return CourtAnswers.new(data, func() -> GameState: return state)
 
 
+## A kernel that holds `state`, for what asks several of its answers.
+static func kernel(data: DataRepository, state: GameState) -> Kernel:
+	var out := Kernel.new(data)
+	out.state = state
+	return out
+
+
 ## A new campaign of `data` on `seed_value`, exactly as
 ## CampaignFactory.new_campaign(data, seed_value) would make it (null too). The founding draws nothing from
 ## the stream and does not read the seed (test_suite_data.gd), so campaigns of all seeds are copies of one.
@@ -295,9 +300,19 @@ static func campaign(data: DataRepository, seed_value: int) -> GameState:
 		_records_hash[snapshot] = __hash_records(snapshot)
 	_campaigns[key] = snapshot
 	_handed_out[snapshot] = true
+	if not data.has_meta(FOUNDED):
+		data.set_meta(FOUNDED, snapshot)
 	var out := own_records(snapshot.copy(), SHARED_RECORDS)
 	out.rng = Rng.new(seed_value)
 	return out
+
+
+## The campaign first founded on `data`, to be read and never written: whoever asks what the reign opens with has it
+## without another founding, though the test has tuned a table since.
+static func founded(data: DataRepository) -> GameState:
+	if not data.has_meta(FOUNDED):
+		campaign(data, 42)
+	return data.get_meta(FOUNDED)
 
 
 ## The tables of SHARED_RECORDS that a test wrote in a cached campaign, since the last time this was
@@ -509,3 +524,10 @@ static func _copy(src: DataRepository, out := DataRepository.new()) -> DataRepos
 		else:
 			out.set(name, v)
 	return out
+
+
+## `who` as somebody the story has no need of, in `state` from now on: the row goes from `repo` and the table
+## that follows from it (StoryWatch) with it.
+static func let_go_of(repo: DataRepository, state: GameState, who: String) -> void:
+	repo.story_needs.erase(who)
+	StoryWatch.settle(repo, state)

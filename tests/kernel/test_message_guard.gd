@@ -49,11 +49,16 @@ func test_the_engine_hands_out_no_key_of_a_screens() -> void:
 const ANSWERED := "\\.error\\s*=\\s*\"[^\"]* [^\"]*\"|\\.(refused|refused_for|none|unknown|broken|stopped)\\([^\"]*\"[^\"]* [^\"]*\""
 
 
-## The validators are validate, validate_place, every validate_* (ActionValidators'),
-## the place refusal, the request replays and the prisoner commands' checks.
+## The validators are validate, validate_place, every validate_* (ActionValidators'), the refusals of an
+## order's own class (CrownOrder), the place refusal, the request replays and the prisoner commands' checks.
 static func _is_validator(name: String) -> bool:
-	return name.begins_with("validate") or name.begins_with("_validate") or name in ["_place_refusal", "place_refusal"] \
+	return name.begins_with("validate") or name.begins_with("_validate") or name in ["_place_refusal", "place_refusal", "refusal", "__refusal"] \
 		or name.ends_with("_replay") or name == "_prisoner_action"
+
+
+## The scripts that hold one order each (CrownOrder).
+func _order_classes() -> Array:
+	return _engine().values().filter(func(path: String) -> bool: return "\nextends CrownOrder\n" in SourceCode.of(path))
 
 
 func test_the_validators_return_no_sentence() -> void:
@@ -63,7 +68,7 @@ func test_the_validators_return_no_sentence() -> void:
 	var offences: Array = []
 	var seen: Array = []
 	var current := ""
-	for path: String in [ACTIONS, _engine()["action_validators.gd"]]:
+	for path: String in [ACTIONS, _engine()["action_validators.gd"]] + _order_classes():
 		var n := 0
 		for line: String in SourceCode.of(path).split("\n"):
 			n += 1
@@ -75,6 +80,7 @@ func test_the_validators_return_no_sentence() -> void:
 			if _is_validator(current) and re.search(line) != null:
 				offences.append("%s:%d  %s" % [path.get_file(), n, line.strip_edges()])
 	assert_has(seen, "validate")
+	assert_has(seen, "refusal", "and those of the orders in a class of their own")
 	assert_gt(seen.size(), 10, "the scan finds the validators")
 	assert_eq(offences, [], "a validator returns Msg.make(key, params) or Msg.legacy(text)")
 
@@ -378,7 +384,7 @@ func test_the_worded_screens_write_no_words() -> void:
 				var s := m.get_string(1)
 				if two_words.search(s) != null and lower.search(s) != null:
 					offences.append("%s:%d  %s" % [path, n, s])
-	assert_eq(offences, [], "a screen's line is Words.say(data, state, \"ui.<screen>.<what>\", params)")
+	assert_eq(offences, [], "a screen's line is Words.say(NameAnswers.of(data, state), \"ui.<screen>.<what>\", params)")
 
 
 ## A field that carries a message is never read as text: `String()` on

@@ -180,7 +180,8 @@ func test_only_a_withdrawing_column_goes_round_an_enemy_on_its_road() -> void:
 	entry.dest_x_m = aim.x
 	entry.dest_y_m = aim.y
 	var verdict := func() -> MarchClearance.Verdict.Kind:
-		return MarchClearance.clearance(repo, state, column, entry, here, [aim], 40000.0, MarchGround.of(repo, state)).kind
+		return MarchClearance.clearance(repo, state, column, entry, here, [aim], 40000.0, MarchGround.of(repo, state),
+			[], [], BattleWayRound.foes_about.bind(repo, state, column)).kind
 	assert_eq(state.ai_hosts[host].mode, "ASSEMBLE", "a host not going home")
 	assert_eq(verdict.call(), MarchClearance.Verdict.Kind.HALT, "an ordinary march stands before the enemy")
 	entry = Regiment.edit_of(state, column)

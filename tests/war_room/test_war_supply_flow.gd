@@ -36,8 +36,8 @@ func test_only_our_flowing_lines_are_drawn() -> void:
 		func(r: Unit) -> String: return r.regiment_code)
 	for st: String in [SupplyLines.ORDERED, SupplyLines.RIDING, SupplyLines.CUT, SupplyLines.FRONT, SupplyLines.FLOWING]:
 		_supply_all(st)
-		var routes := WarSupplyFlow.routes(repo, state, _everywhere())
-		var broken := WarSupplyFlow.routes(repo, state, _everywhere(), SupplyLines.FRONT)
+		var routes := WarSupplyFlow.routes(__supply(), _everywhere())
+		var broken := WarSupplyFlow.routes(__supply(), _everywhere(), SupplyLines.FRONT)
 		assert_eq(broken.size() > 0, st == SupplyLines.FRONT, "only a FRONT line is drawn broken (%s)" % st)
 		if st == SupplyLines.FLOWING:
 			assert_gt(routes.size(), 0, "a flowing line is drawn")
@@ -62,19 +62,19 @@ func test_a_cut_line_ends_where_it_is_cut() -> void:
 	var line := SupplyLine.edit_of(state, unit)
 	line.cut_x_m = at.x
 	line.cut_y_m = at.y
-	var mine := WarSupplyFlow.cut_routes(repo, state, _everywhere()).filter(func(r: Dictionary) -> bool: return r["code"] == unit)
+	var mine := WarSupplyFlow.cut_routes(__supply(), _everywhere()).filter(func(r: Dictionary) -> bool: return r["code"] == unit)
 	assert_eq(mine.size(), 1)
 	var route: PackedVector2Array = mine[0]["route"]
 	assert_eq(route[0], whole[0])
 	assert_lt(route.size(), whole.size())
 	assert_almost_eq(route[-1].distance_to(RoadCut.of(repo, state, unit).at), 0.0, 0.5)
 	_supply_all(SupplyLines.FLOWING)
-	assert_true(WarSupplyFlow.cut_routes(repo, state, _everywhere()).is_empty())
+	assert_true(WarSupplyFlow.cut_routes(__supply(), _everywhere()).is_empty())
 
 
 func test_a_line_runs_from_its_town_and_ends_where_the_piece_stands_now() -> void:
 	_supply_all(SupplyLines.FLOWING)
-	var routes := WarSupplyFlow.routes(repo, state, _everywhere())
+	var routes := WarSupplyFlow.routes(__supply(), _everywhere())
 	var r: Dictionary = routes[0]
 	var route: PackedVector2Array = r["route"]
 	var town := String(SupplyLines.line(state, String(r["code"])).town)
@@ -146,3 +146,7 @@ func test_the_ribbon_keeps_its_width_at_a_hairpin() -> void:
 	assert_almost_eq(absf(normals[2].dot(out)), 0.0, 0.01)
 	assert_almost_eq(absf(normals[4].dot((Vector3(0.0, 0.0, 0.1) - out).normalized())), 0.0, 0.01)
 	assert_eq((arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size(), 12, "two legs, nothing between them")
+
+
+func __supply() -> SupplyAnswers:
+	return SupplyAnswers.new(repo, func() -> GameState: return state)

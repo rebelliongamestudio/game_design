@@ -237,7 +237,7 @@ func test_a_host_digs_without_gold_and_the_king_is_told() -> void:
 	SiegeOpening.ensure_for(repo, state, host)
 	var events := HostSieges.settle_day(repo, state)
 	assert_eq(Siege.at_town(state, town).mine, 200)
-	assert_eq(events.filter(func(e: Dictionary) -> bool: return e.get("kind", "") == "siege_mining").size(), 1)
+	assert_eq(events.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_mining").size(), 1)
 
 
 func __walled_town_of_ours() -> String:

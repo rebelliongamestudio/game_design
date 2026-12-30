@@ -61,7 +61,7 @@ static func step_set(row: GraphicsTier) -> String:
 static func key(repo: DataRepository, scene_dir: String, row: GraphicsTier) -> String:
 	var parts: Array = [FORMAT, step_set(row)]
 	for k: String in KEYS:
-		parts.append(repo.bal(k))
+		parts.append(LookTables.number(k))
 	parts.append(FileAccess.get_md5(scene_dir.path_join("rivers.json")))
 	var data_dir := repo.pack().data_dir
 	parts.append(FileAccess.get_md5(data_dir.path_join("geography/routes.csv")))

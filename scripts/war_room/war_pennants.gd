@@ -32,14 +32,14 @@ func setup(repo: DataRepository, view: WarRoomView) -> void:
 
 ## Plant what the state holds on the laid sheet; unchanged, nothing is rebuilt
 ## (`force`: a sheet was laid anew, the relief under the poles changed).
-func rebuild(state: GameState, force := false) -> void:
+func rebuild(force := false) -> void:
 	var rect: Rect2 = _view.sheet_rect() if _view.sheet_index() >= 0 else Rect2()
 	var want: Array = []
 	for p in _view.st.room.pieces(_view.drawn()):
 		var code := p.code
 		var pen := _view.st.room.pennant_of(code)
 		var draft := _view.st.orders.draft_of(code)
-		var why := Words.text(_repo, state, draft.refused) if draft != null else ""
+		var why := Words.text(_view.st.names, draft.refused) if draft != null else ""
 		if pen != null and rect.has_point(pen.at):
 			var status := pen.status
 			if draft != null and not draft.is_march():
@@ -65,7 +65,7 @@ func pennant(code: String) -> Node3D:
 
 
 func _height() -> float:
-	return _repo.bal("war_piece_figure_mm") / 1000.0 * _repo.bal("war_pennant_h_ratio")
+	return LookTables.number("war_piece_figure_mm") / 1000.0 * LookTables.number("war_pennant_h_ratio")
 
 
 ## The model's box at its own scale (measured once).
@@ -99,17 +99,17 @@ func _build(code: String, at: Vector2, status: String, issued: int, why := "") -
 		push_warning("WarPennants: no pennant model set in the scene; the slip stands alone")
 	var slip := Label3D.new()
 	slip.name = "Slip"
-	slip.text = Words.say(_repo, null, "ui.war.pennant." + status, {"why": why, "date": Calendar.date_of_day(issued)})
-	slip.font_size = int(_repo.bal("war_pennant_font_px"))
-	slip.pixel_size = h / _repo.bal("war_pennant_pixel_ratio")
+	slip.text = Words.say(_view.st.names, "ui.war.pennant." + status, {"why": why, "date": Calendar.date_of_day(issued)})
+	slip.font_size = int(LookTables.number("war_pennant_font_px"))
+	slip.pixel_size = h / LookTables.number("war_pennant_pixel_ratio")
 	slip.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	slip.modulate = LookTables.all().war_palette["ink"]
 	slip.outline_modulate = LookTables.all().war_palette["paper"]
-	slip.outline_size = int(_repo.bal("war_pennant_outline_px"))
-	slip.position.y = h * _repo.bal("war_pennant_slip_y")
+	slip.outline_size = int(LookTables.number("war_pennant_outline_px"))
+	slip.position.y = h * LookTables.number("war_pennant_slip_y")
 	root.add_child(slip)
 	if code.ends_with("_draft"):   # pencilled, not planted
-		var alpha := _repo.bal("war_draft_alpha")
+		var alpha := LookTables.number("war_draft_alpha")
 		for m: MeshInstance3D in Map3DUnits.meshes(root):
 			m.transparency = 1.0 - alpha
 		slip.modulate.a = alpha

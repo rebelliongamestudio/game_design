@@ -50,7 +50,7 @@ func test_the_words_name_the_place_and_the_dead() -> void:
 	var said := __month(10)
 	assert_eq(said.source, String(s.council["marshal"]))
 	assert_eq(said.reason, Remarks.of(data, s, 10, said.source))
-	var words := Words.text(data, s, said.reason)
+	var words := Words.text(NameAnswers.of(data, s), said.reason)
 	assert_string_contains(words, TestDeeds.FIELD)
 	assert_string_contains(words, "410")
 
@@ -165,7 +165,7 @@ func test_every_line_fills_in_both_languages() -> void:
 		var said := {}
 		for locale: String in ["en", "zh"]:
 			TranslationServer.set_locale(locale)
-			said[locale] = Words.text(data, s, Msg.make(key, params[kind]))
+			said[locale] = Words.text(NameAnswers.of(data, s), Msg.make(key, params[kind]))
 			assert_false(String(said[locale]).contains("{"), said[locale])
 		assert_ne(said["en"], said["zh"], "worded in Chinese")
 	assert_eq(spoken.size(), params.size(), "every kind of deed has a line")
@@ -188,8 +188,8 @@ func test_a_remark_nobody_heard_is_not_used_up() -> void:
 
 ## The month began with a word about a prisoner, and the king opens the cell before he hears it.
 func test_a_remark_that_is_true_no_longer_is_not_made() -> void:
-	Punishments.carry_out(data, s, TestDeeds.ANSEL, {"mode": Punishments.IMPRISON})
+	CrownOrders.of(data, s, ActionRequest.make(Punishments.ORDER, {"mode": Punishments.IMPRISON}, TestDeeds.ANSEL)).carry_out()
 	var said := __month(10, ["spymaster"])
 	assert_eq(Remarks.of(data, s, 10, said.source), said.reason)
-	Punishments.set_free(data, s, TestDeeds.ANSEL)
+	CrownOrders.of(data, s, ActionRequest.make(Punishments.FREE, {}, TestDeeds.ANSEL)).carry_out()
 	assert_eq(Remarks.of(data, s, 10, said.source), "")

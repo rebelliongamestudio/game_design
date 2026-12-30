@@ -144,7 +144,7 @@ static func receipt(repo: DataRepository, state: GameState, code: String, said: 
 		facts.append(Missive.Exact.new("wounded", Msg.make("letter.label.wounded"), ArmySystem.wounded_count(repo, state, code)))
 		facts.append(Missive.Said.new("ground", Msg.make("letter.label.ground"), ArmyTerrain.word(ArmyTerrain.terrain_of(repo, reg, state))))
 		facts.append(Missive.Said.new("weather", Msg.make("letter.label.weather"),
-			Weather.label_of(repo, Weather.at(repo, state, at, state.absolute_day()))))
+			WeatherKind.label_of(repo, Weather.at(repo, state, at, state.absolute_day()))))
 	# the crown's own orders received: ground truth
 	return Missive.new("receipt", "truth", state.absolute_day(),
 		MapTarget.regiment(code).placed(at), Msg.make("letter.title.receipt", {"regiment": code}), facts)

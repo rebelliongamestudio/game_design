@@ -30,7 +30,7 @@ static func follow(repo: DataRepository, piece: Map3DPiece, track: Map3DTrack, a
 	track.advance(at)
 	if not walks:
 		return
-	var road := day.heading(share, repo.bal("map3d_unit_turn_reach") * piece.build.extent.length()
+	var road := day.heading(share, LookTables.number("map3d_unit_turn_reach") * piece.build.extent.length()
 		* piece.build.node.transform.basis.get_scale().x)
 	if road != Vector2.ZERO:
 		track.heading = road
@@ -65,7 +65,7 @@ static func pivot(repo: DataRepository, piece: Map3DPiece, yaw: float, want: flo
 		var rule := Map3DLocomotionPolicy.policy(piece.build.model)
 		var clip := "PIVOT_RIGHT" if degs < 0 else "PIVOT_LEFT"  # a positive pack turn (clockwise) is RIGHT
 		var len_s := clip_s(piece, clip)
-		if absi(degs) < int(repo.bal("map3d_unit_pivot_min_deg")) or rule.error != "" or len_s <= 0.0:
+		if absi(degs) < int(LookTables.number("map3d_unit_pivot_min_deg")) or rule.error != "" or len_s <= 0.0:
 			return rotate_toward(yaw, want, rate * delta)
 		# the provider turns the body yaw0 - turn x phase; Godot's yaw turns the other way. Its turns
 		# run (-180, 180]: a left turn that rounds to 180 is posed as 179 (the yaw still runs all of it)
@@ -74,7 +74,7 @@ static func pivot(repo: DataRepository, piece: Map3DPiece, yaw: float, want: flo
 		made.by = deg_to_rad(degs)
 		made.udeg = -mini(degs, 179) * 1000000
 		made.clip = clip
-		made.s = minf(len_s, repo.bal("map3d_unit_pivot_max_s"))
+		made.s = minf(len_s, LookTables.number("map3d_unit_pivot_max_s"))
 		made.solve = _provider(piece, rule)
 		piece.turn = made
 	var turn := piece.turn
@@ -159,7 +159,7 @@ static func step_figure(repo: DataRepository, piece: Map3DPiece, child: Map3DPie
 	var rule := Map3DLocomotionPolicy.policy(piece.build.model)
 	# its piece told to walk first (the layer's MARCH, played on every figure, would start a posed one)
 	if anim.has_meta("duel") or not piece.lag.running or piece.battle.hurried or rule.error != "" \
-			or absi(degs) < int(repo.bal("map3d_unit_pivot_min_deg")) or piece.clip.action != "MARCH":
+			or absi(degs) < int(LookTables.number("map3d_unit_pivot_min_deg")) or piece.clip.action != "MARCH":
 		_release(child, anim, rule, Map3DTables.all().animation, piece.build.model)
 		return
 	var clip := "PIVOT_RIGHT" if degs < 0 else "PIVOT_LEFT"
@@ -167,8 +167,8 @@ static func step_figure(repo: DataRepository, piece: Map3DPiece, child: Map3DPie
 	var skeleton := Map3DLocomotionPolicy.skeleton(anim)
 	if name.is_empty() or skeleton == null:
 		return
-	var steps := repo.bal("map3d_battle_pivot_steps")
-	var key := [piece.build.model, clip, grid_udeg(degs, int(repo.bal("map3d_battle_pivot_step_deg"))),
+	var steps := LookTables.number("map3d_battle_pivot_steps")
+	var key := [piece.build.model, clip, grid_udeg(degs, int(LookTables.number("map3d_battle_pivot_step_deg"))),
 		roundf(float(turn[2]) * steps) / steps]
 	var step := ""  # the clip it carries through the turn
 	if child.build.step_clip_s > 0.0 and rule.carry.is_valid():
@@ -180,7 +180,7 @@ static func step_figure(repo: DataRepository, piece: Map3DPiece, child: Map3DPie
 	if not solved.has(key):
 		var frame := Engine.get_process_frames()
 		if spent[0] != frame: spent = [frame, 0]
-		if spent[1] >= int(repo.bal("map3d_battle_pivot_solves")):
+		if spent[1] >= int(LookTables.number("map3d_battle_pivot_solves")):
 			return
 		spent[1] += 1
 	var clock := piece.battle.clock
@@ -197,7 +197,7 @@ static func step_figure(repo: DataRepository, piece: Map3DPiece, child: Map3DPie
 	Provider.seek(anim, skeleton, name, float(key[3]) * anim.get_animation(name).length)
 	Provider.set_pose(skeleton, solved[key].pose)
 	if not fig.ease.is_empty():
-		var w := (clock - float(fig.ease[0])) / maxf(repo.bal("map3d_battle_pivot_blend_s"), 0.001)
+		var w := (clock - float(fig.ease[0])) / maxf(LookTables.number("map3d_battle_pivot_blend_s"), 0.001)
 		if w >= 1.0:
 			fig.ease = []
 		else:

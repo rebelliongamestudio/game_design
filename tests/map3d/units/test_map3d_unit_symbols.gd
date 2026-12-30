@@ -1,10 +1,10 @@
 extends SessionTest
 const SuiteData := preload("res://tests/suite_data.gd")
-const RunDir := preload("res://tests/run_dir.gd")
+const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
 const Personnel := preload("res://tests/kernel/personnel_helpers.gd")
 const Play := preload("res://tests/invasion_play.gd")
 const Rows := preload("res://tests/view_rows.gd")
-var _fixture := RunDir.dir("unit_symbols").path_join("world.tscn")
+var _fixture := FixtureWorld.empty()
 
 class CountedSight extends Map3DGameView:
 	var calls := 0
@@ -50,20 +50,14 @@ func _view() -> Map3DView:
 		var code := row.regiment_code
 		state.army_roster[code] = row
 		assert_true(Personnel.replace(repo, state, code, 1000 if i == 0 else 1).is_ok())
-	var root := Node3D.new()
-	root.set_meta("map3d_world", {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0], "pack_px": [2560, 929], "sea_y": 5.0})
-	var packed := PackedScene.new()
-	packed.pack(root)
-	ResourceSaver.save(packed, _fixture)
-	root.free()
 	var view := Map3DView.create(repo, _fixture).feed(func() -> GameState: return state)
 	view.set_meta("fleet_fixture", fleet)
 	view.size = Vector2(1280, 720)
 	add_child_autofree(view)
 	view.activate()
 	var per_unit := Map3DGeometry.distance_for_bar(repo, view._ctx.meta, 1.0, view._ctx.cam.view_size.y)
-	repo.balance["map3d_unit_symbol_enter_scale"] = 1999.99 / per_unit
-	repo.balance["map3d_unit_symbol_leave_scale"] = 1600.01 / per_unit
+	LookTables.numbers["map3d_unit_symbol_enter_scale"] = 1999.99 / per_unit
+	LookTables.numbers["map3d_unit_symbol_leave_scale"] = 1600.01 / per_unit
 	var target := Units.position_of(repo, state, keep[0])
 	view.look_at_pack(target, 1500)
 	return view
@@ -233,7 +227,7 @@ func test_only_another_side_moves_a_stack_and_only_a_little() -> void:
 	for i: int in 3:
 		assert_eq(markers[i]["anchor"], at)
 		var moved := (markers[i]["symbol_rect"] as Rect2).get_center() - at
-		assert_lte(maxf(absf(moved.x), absf(moved.y)), repo.bal("map3d_unit_stack_nudge_px"))
+		assert_lte(maxf(absf(moved.x), absf(moved.y)), LookTables.number("map3d_unit_stack_nudge_px"))
 		for k: int in i: assert_false((markers[i]["rect"] as Rect2).intersects(markers[k]["rect"]))
 	var dry := func(pos: Vector2) -> bool: return pos.x < at.x
 	for m: Map3DSymbolMarker in symbols.layout(repo, stacks, dry).slice(1):
@@ -245,7 +239,7 @@ func test_a_frame_wears_its_realms_hue_at_one_lightness() -> void:
 	var own := _point("a", Vector2.ZERO)
 	var foe := _point("b", Vector2.ZERO, repo.resolve_realm("raider_realm"))
 	for p: Map3DSymbolPoint in [own, foe]:
-		assert_almost_eq(Map3DUnitDress.luminance(p.ink), repo.bal("map3d_unit_symbol_lum"), 0.005)
+		assert_almost_eq(Map3DUnitDress.luminance(p.ink), LookTables.number("map3d_unit_symbol_lum"), 0.005)
 	assert_gt(absf(own.ink.h - foe.ink.h), 0.05)
 	assert_almost_eq(own.ink.h, Map3DUnitDress.tint_of(repo, repo.resolve_realm("player_realm")).h, 0.01, "the tunics' family")
 
@@ -300,8 +294,11 @@ func test_a_click_opens_a_stack_and_a_card_selects_its_unit() -> void:
 	var at := (view._hud.armies().markers()[0] as ArmyMark).rect.get_center()
 	assert_eq(str(view.pick_at(at).kind), str(MapTarget.Kind.STACK))
 	assert_eq(view._hud.armies().unit_rects().size(), 2, "each unit of a stack is under its symbol")
+	var opened: Array[bool] = []
+	view.stack_opened.connect(func() -> void: opened.append(true))
 	view._selection.select_at(at)
 	assert_eq(view.selected_armies(), [], "opening a stack chooses nothing")
+	assert_eq(opened.size(), 1, "and says that it opened")
 	var cards := view._hud.armies().markers()
 	assert_eq(cards.size(), 2)
 	view._selection.select_at((cards[0]["rect"] as Rect2).get_center())
@@ -322,6 +319,7 @@ func test_a_click_opens_a_stack_and_a_card_selects_its_unit() -> void:
 	assert_eq(view._hud.armies().markers().size(), 1, "a change of zoom closes it")
 	assert_true(view._selection.right_click((view._hud.armies().markers()[0] as ArmyMark).rect.get_center()))
 	assert_eq(view._hud.armies().markers().size(), 2, "a right click opens it too")
+	assert_eq(opened.size(), 4, "each click on the closed stack opened it, left, Shift and right; a card and Escape opened nothing")
 	Play.place(view._repo, view._ctx.game.state(), codes[1], MapCoords.pack_to_metres(view._repo, view._ctx.to_pack(view.context().cam.target)) + Vector2i(900000, 0), ArmySystem.ORDER_STANDBY)
 	for m: Map3DSymbolMarker in view._hud.armies().markers(): assert_eq(m.codes.size(), 1, "a unit that marched out leaves no fan behind")
 
@@ -514,7 +512,7 @@ func test_symbol_admission_cache_is_independent_of_camera_and_refreshes_same_day
 	DevMode.on = true
 	hud.call("_symbol_observations")
 	assert_eq(sight.calls, 4, "DEV mode invalidates public admission")
-	repo.balance["map3d_declutter_step_px"] = repo.bal("map3d_declutter_step_px") + 1.0
+	LookTables.numbers["map3d_declutter_step_px"] = LookTables.number("map3d_declutter_step_px") + 1.0
 	hud.call("_symbol_observations")
 	assert_eq(sight.calls, 4, "a layout-only setting does not invalidate public admission")
 	repo.balance["ghost_keep_days"] = repo.bal("ghost_keep_days") + 1.0
@@ -535,7 +533,8 @@ func test_new_pieces_are_made_ready_while_they_are_hidden() -> void:
 
 
 ## With the symbols showing and the camera at rest within map3d_unit_ready_ahead, the pieces get their
-## places, so that the zoom in finds them; farther out nothing is made.
+## places, so that the zoom in finds them; farther out nothing is made, nor where no frame's time is shared out,
+## as in the tests: it would all be made at once.
 func test_a_camera_at_rest_near_enough_has_the_figures_made_ready() -> void:
 	var view := _view()
 	var units := view._world.get_node("Units") as Map3DLayerUnits
@@ -546,16 +545,24 @@ func test_a_camera_at_rest_near_enough_has_the_figures_made_ready() -> void:
 	view._ctx.clear_ground.finish()
 	for i in units._build.pieces.size() + 1:
 		units.step(0.0)
-	for far: bool in [true, false]:
-		view.look_at_pack(target, 9000.0 if far else 2400.0)
+	var share: FrameShare = add_child_autofree(FrameShare.new())
+	share.set_process(false)
+	share.steps_a_frame = 1000
+	view._ctx.share = share
+	for at: Array in [[9000.0, true], [2400.0, false], [2400.0, true]]:
+		LookTables.numbers["frame_share_ms"] = 6.0 if at[1] else 0.0
+		view.look_at_pack(target, at[0])
 		assert_false(units.shown)
 		today.day += 1
 		for piece: Map3DPiece in units._build.pieces.values():
 			piece.seat.key = []
 		units.step(0.0)
+		share.share_out()
+		var readied: bool = at[0] < 9000.0 and at[1]
 		for code: String in units._build.live:
-			assert_eq(units._build.pieces[code].seat.key.is_empty(), far, code)
-			assert_eq(units._walk._days[code].day == today.absolute_day(), not far, code)
+			assert_eq(units._build.pieces[code].seat.key.is_empty(), not readied, "%s %s" % [code, at])
+			assert_eq(units._walk._days[code].day == today.absolute_day(), readied, "%s %s" % [code, at])
+	LookTables.numbers["frame_share_ms"] = 0.0
 
 
 func test_offscreen_near_piece_stops_animation_and_returns_with_same_identity() -> void:
@@ -679,10 +686,11 @@ func after_all() -> void:
 
 
 func test_default_symbol_entry_follows_the_scale_bar_at_each_window_size() -> void:
-	var view := _view()
-	var defaults := SuiteData.repo()
-	view._repo.balance["map3d_unit_symbol_enter_scale"] = defaults.bal("map3d_unit_symbol_enter_scale")
-	view._repo.balance["map3d_unit_symbol_leave_scale"] = defaults.bal("map3d_unit_symbol_leave_scale")
+	var enter := LookTables.number("map3d_unit_symbol_enter_scale")
+	var leave := LookTables.number("map3d_unit_symbol_leave_scale")
+	var view := _view()   # which sets its own
+	LookTables.numbers["map3d_unit_symbol_enter_scale"] = enter
+	LookTables.numbers["map3d_unit_symbol_leave_scale"] = leave
 	for height: float in [720.0, 1600.0]:
 		view._ctx.cam.view_size.y = height
 		for span: float in [15.0, 19.9, 20.0, 25.0, 19.9]:

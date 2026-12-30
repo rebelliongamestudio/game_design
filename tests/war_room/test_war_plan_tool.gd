@@ -87,7 +87,7 @@ func test_shift_draws_it_straight() -> void:
 
 func test_a_short_drag_draws_nothing() -> void:
 	tool.pick("blue", "arrow")
-	var px := repo.bal("war_plan_min_len_px")
+	var px := LookTables.number("war_plan_min_len_px")
 	assert_null(_drag([Vector2(0, 0), Vector2(px * 0.25, 0)]), "shorter than war_plan_min_len_px on the screen")
 
 
@@ -162,7 +162,7 @@ func test_undo_and_redo() -> void:
 
 
 func test_undo_is_capped() -> void:
-	repo.balance["war_plan_undo_max"] = 2
+	LookTables.numbers["war_plan_undo_max"] = 2
 	tool = WarPlanTool.new(repo)
 	for i in 5:
 		tool.remember(_plans(i))

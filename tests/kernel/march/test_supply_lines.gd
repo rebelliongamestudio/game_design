@@ -78,7 +78,9 @@ func test_a_hostile_regiment_on_the_road_cuts_it() -> void:
 	assert_eq(String(cut["by"]), foe_reg.kingdom_code)
 
 func test_the_lines_survive_the_save() -> void:
-	s.supply_lines["x"] = SupplyLine.new("t", 1000, SupplyLines.FLOWING)
+	var line := SupplyLines.new_record("t", 1000, 0)
+	line.state = SupplyLines.FLOWING
+	s.supply_lines["x"] = line
 	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	assert_eq(String(SupplyLines.line(back, "x").state), SupplyLines.FLOWING)
 
@@ -109,7 +111,7 @@ func test_the_three_rates_read_three_fees_on_a_long_road() -> void:
 				continue
 			var words: Array = []
 			for rate: int in SupplyLines.RATES:
-				words.append(SupplyLines.gold_words(SupplyLines.day_fee_milli(repo, s, String(c), rate, km, RoadLoss.of_length(repo, km))))
+				words.append(Msg.milligold(SupplyLines.day_fee_milli(repo, s, String(c), rate, km, RoadLoss.of_length(repo, km))))
 			assert_ne(words[0], words[1], str(words))
 			assert_ne(words[1], words[2], str(words))
 			assert_ne(String(words[1]), "0.0", "not nothing")
@@ -117,9 +119,9 @@ func test_the_three_rates_read_three_fees_on_a_long_road() -> void:
 	fail_test("no road of 100 km from a realm town")
 
 func test_gold_words_read_tenths() -> void:
-	assert_eq(SupplyLines.gold_words(0), "0.0")
-	assert_eq(SupplyLines.gold_words(361), "0.4")
-	assert_eq(SupplyLines.gold_words(12345), "12.3")
+	assert_eq(Msg.milligold(0), "0.0")
+	assert_eq(Msg.milligold(361), "0.4")
+	assert_eq(Msg.milligold(12345), "12.3")
 
 
 # --- the supply town chosen on the march's confirm
@@ -361,7 +363,7 @@ func test_a_house_regiment_in_another_houses_town_draws_as_today() -> void:
 			other = t
 			break
 	assert_ne(other, "")
-	var at := MapCoords.pack_to_metres(repo, MapManors.burg_px(repo, other))
+	var at := MapCoords.pack_to_metres(repo, Burg.px_of(repo, other))
 	ArmyRoute.set_march_m(repo, s, code, at)
 	Regiment.edit_of(s, code).x_m = at.x
 	Regiment.edit_of(s, code).y_m = at.y

@@ -20,17 +20,15 @@ func _ready() -> void:
 
 ## `at` in global px.
 func open_for(seat: String, at: Vector2) -> void:
-	var data := session.kernel.data
-	var state := session.kernel.state
 	__offers = session.kernel.court.seat_offers(seat)
 	clear()
 	for i in __offers.size():
 		var offer := __offers[i]
-		add_item(Words.text(data, state, offer.label), i)
+		add_item(Words.text(session.kernel.names, offer.label), i)
 		set_item_disabled(i, not offer.allowed())
-		set_item_tooltip(i, Words.text(data, state, Msg.make("ui.seal.ask_hint") if offer.allowed() else offer.error))
+		set_item_tooltip(i, Words.text(session.kernel.names, Msg.make("ui.seal.ask_hint") if offer.allowed() else offer.error))
 	if __offers.is_empty():
-		add_item(Words.say(data, state, "ui.seal.nobody"))
+		add_item(Words.say(session.kernel.names, "ui.seal.nobody"))
 		set_item_disabled(0, true)
 	popup_on_parent(Rect2i(Vector2i(at.round()), Vector2i.ONE))
 
@@ -38,4 +36,4 @@ func open_for(seat: String, at: Vector2) -> void:
 func __ask(id: int) -> void:
 	var request := __offers[id].request
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [request])
-	session.publish_news(CourtWords.done(session.kernel.data, session.kernel.state, request.action_code) if outcome.ok else outcome.error)
+	session.publish_news(CourtWords.done(session.kernel, request.action_code) if outcome.ok else outcome.error)

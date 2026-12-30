@@ -33,7 +33,8 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   record's. A record that needs one number of a rule is handed it by its caller. A function
   that only passes a call on, a getter, an interface with one implementation or a signal does
   not take a reference away, it hides it. There is no exception (issue #1536).
-- **The rules stand in subjects, and the subjects in an order**: a subject is a folder, and a rule
+- **The rules stand in subjects, and the subjects in an order**: a subject is a folder of
+  `scripts/kernel/` with whatever folders are inside it, and a rule
   names its own subject and those before it (`tests/kernel/test_rule_subjects.gd`). The rows and
   records a subject is about stand in its folder with its rules. Lowest first:
 
@@ -64,7 +65,10 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
 
 - `data/tables.csv` indexes the CSV tables by scene folder (`army`, `battle`,
   `council`, `economy`, `intel`, `ledger`, `realm`, `screens`, `story`, `world`).
-  Each folder has a `balance.csv` of named numbers; read them with `repo.bal(key)`.
+  Each folder has a `balance.csv` of named numbers. The rules' are read with `repo.bal(key)`; those
+  under `data/screens/` are not here but in `LookTables.number(key)`, and the kernel reads none of
+  them. No key stands in two of these files (`tests/kernel/test_data_layout.gd`). A test may change a
+  screens' number in `LookTables.numbers`; the next test begins with the old one (`tests/pre_run.gd`).
   A table no rule reads is not here: what the screens draw by is `LookTables`
   (`scripts/common/look/`), what the 3D map alone draws by `Map3DTables`. Only a table with words
   in it stays, since `key_words` gives every row its message key.
@@ -148,17 +152,36 @@ a clone (`StateRecord`, section 4). Unsaved caches start empty, the `StateCache`
 
 ## 4. Typed records and indexes
 
+**A struct is a class.** A value whose fields are known when the code is written is a class with typed
+fields, also when it only passes from one function to the next and is never saved. A Dictionary is for keys
+that are data (a town's code to its value), a set, a cache, JSON from outside, the words of a `Msg` and the
+parameters of an order. `tests/kernel/test_struct_dictionaries.gd` counts what is left of the others, and
+the number only falls.
+
 What the state keeps of one thing (a person, a regiment, a battle, a siege) is a record: an
 object of a class that extends `StateRecord`. `GameState.RECORDS` names every field that holds
 some.
 
-A class names its saved fields in two lists, `_always` (in every save) and `_sometimes` (saved
-only when not at the value an untouched record has, or when `_hold` says so); `to_dict`, `read`,
-`clone`, `fingerprint` and the keys it does not know (`extra`) come from the base. To put one
-into the state:
+A class writes each field once. Every `var` is saved, copied and fingerprinted, in the order the
+class declares them, those of a class it extends first; `to_dict`, `read`, `clone`, `fingerprint`
+and the keys it does not know (`extra`) come from the base. A field that is something else stands
+under a heading, which holds to the next one:
 
-1. The class extends `StateRecord`: typed fields, the two lists, and the methods that read
-   or change it. `static func from_dict` and a typed `clone` are two lines each
+```gdscript
+class_name Siege extends StateRecord
+var town := ""
+var days := 0
+@export_group(UNLESS_AT_REST)   # saved only when not at the value an untouched record has, or held (`_hold`)
+var breach := 0
+```
+
+`FLAT_PARTS` and `SAVED_BY_HAND` are the other two. A misspelled heading does not compile, and a
+field that no save would carry is an error when the class is first used (`misnamed()`). So is a
+private `__` variable, which would be saved like any other: a cache goes into `state.cache`. Older
+classes name their fields in lists instead (`_always`, `_sometimes`, `_flat`); a class and the one
+it extends do it the same way. To put a record into the state:
+
+1. The class extends `StateRecord`: typed fields, and the methods that read or change it. `static func from_dict` and a typed `clone` are two lines each
    (`unit_roster.gd`). A field is saved as what it is: a flag as true or false, a number
    as a number. `read` also takes an old save's spelling of it (a flag as 0 or 1, or "0" or
    "1"; a number as text), as the type of the field. A saved form that is a different
@@ -185,15 +208,16 @@ into the state:
    saved and cloned with its owner, and written by the owner's methods, after the owner's
    `touch()`. A part that is null at rest needs `_new_part`.
    A *flat part* is a part whose keys lie in its owner's row instead of under a key of its
-   own, for a group of fields the save keeps flat (`_flat()` names its fields; the part's own
-   `_always` / `_sometimes` are its row keys). The class makes it with the record (Regiment's
+   own, for a group of fields the save keeps flat (under `FLAT_PARTS`; the part's own fields are
+   its row keys). The class makes it with the record (Regiment's
    groups), or leaves it null until the row holds any of its keys. A key claimed twice, by the owner and a flat part or by two flat
    parts, is an error when the class's plan is made (`clashes()`; `test_state_record.gd`
    checks every kernel record). How the save lies decides only `to_dict` and `read`, never
    which class a field belongs to.
    A list may hold *several classes* that extend the one it names (`BattleNews`, one class for
-   each kind of news of a battle). The named class overrides `_as_saved(row)`, which gives the
-   record a saved row is read into; everything else, the copies too, goes by the record's own class.
+   each kind of news of a battle; `WarNews`, whose lists hold battles' and sieges' news in the
+   order it came). The named class overrides `_as_saved(row)`, which gives the record a saved row
+   is read into; everything else, the copies too, goes by the record's own class.
 5. Look for what read the table as plain data: `table.hash()` now sees only which records are
    in it, so a cache key adds `StateRecord.revision_of(table)` (`revision_of_list` for a
    list), `==` compares identity, and `duplicate(true)` copies the table and not the records
@@ -202,6 +226,12 @@ into the state:
 `touch()` on a shared record is an error, and in the test suite (`StateRecord.on_shared_write`)
 it fails the test. There a transaction that ends also compares every record it shared with how
 it began, which finds a field set from outside or without a `touch()`.
+
+The kernel's write seal (`KERNEL_INTERFACE.md` §2.5) leans on the same rule. As a step begins it
+reads every record. As a step ends it reads again only the records taken to write since
+(`to_write`, `touch()`) and keeps the hash of the others
+(`GameState.fingerprints(true)`), so a kernel write without a `touch()` fails as the next step
+begins. After a `fixture` and at the start of a reign it reads them all.
 
 **A battle is written down twice.** While it is fought it is a `Battle`; once over it is a
 `BattleRecord`, the truth, never changed after. What a realm is told is a filtered copy
@@ -270,7 +300,9 @@ fifth.
 1. **`StateTx`** (`state_tx.gd`): all-or-nothing for one operation. `work` is a copy of the
    state (§3.3) that shares its records. A commit puts the named fields of `work`, and every
    table of records in which one was written, into the live state; a transaction that ends
-   without one, or is dropped, has changed nothing. A commit over another one made since the
+   without one, or is dropped, has changed nothing. Where news was posted in `work` (§5.1), a commit
+   brings every field that changed, named or not; anywhere else the test suite reports a field that was
+   written and is neither named nor carried over by hand. A commit over another one made since the
    transaction began is an error. Used by orders (`ActionSystem`, `BattleOrders`,
    `RecruitmentSystem`, `PrisonerDisposition`), wound recovery in battle, reorganization and
    bootstrap.
@@ -278,8 +310,9 @@ fifth.
    (`phase_cursor`, `substep_index`, `battle_ids`, `battle_index`, `battle_step`,
    `pending_decision`, `consumed_tokens`) and its `journal`. A day that blocks
    on a decision is saved half-done and resumes exactly there, across a save. Phase
-   names and order are part of the save protocol (`protocol_version` 5; 3 and 4 are still
-   read); `DayResolution.refusal` says why this build cannot go on with a saved day.
+   names and order are part of the save protocol (`protocol_version` 5; 4 is still
+   read, and a save in the middle of a day of an older kind is too old to load); `DayResolution.refusal`
+   says why this build cannot go on with a saved day.
 3. **Receipts** (replay logs): an operation that spends or reserves saves its request
    (or the request's digest) and result under an id. A repeat returns the result; a
    different request under the same id is refused. `military_events`
@@ -292,6 +325,44 @@ fifth.
 4. **Reason logs**: `world_log`, `territory_log`, `manor_log`, `opinion_log`,
    `attribute_log`, `development_log`, `army_group_log`, each a list of `Change.Entry`
    (`ChangeLog`). They record why, not how to undo.
+
+### 5.1 What has happened: the bus
+
+A subject that needs an answer calls one that stands below it. What has *happened* it tells on the bus
+(`NewsBus.post(repo, state, news)`), and knows nobody who listens. The parts, all in `base/`:
+
+| Class | What it is |
+|---|---|
+| `News` | one thing that has happened: a class with its fields, numbers and codes. It carries the day, and how far the day had come |
+| `NewsListener` | a subject that hears: its name, and what it does when it is woken. It holds nothing |
+| `NewsTable` | who hears of what, and how. The game's own is `NewsRegister` (`month/`), which may name every subject |
+| `NewsBox` | the inboxes, `state.news_box`: saved rows, absent from a save while nothing waits |
+
+**Two ways to hear.** `WAKE`: a later reader of what the subject keeps would be wrong, so it is woken at once, in the
+order the table gives the subjects (the day's), never in the order of a row. `ON_TURN`: it finds the news in its
+inbox when its turn in the day comes (`NewsBus.collect`), which empties it. The listener decides which, not the one
+who posts.
+
+**What a post does.** The inboxes are filled, then the woken change their data, then what those posted in their turn
+goes the same way, first come first served. When the first `post` returns all of it is done. A `post` by one who has
+just been woken only waits its turn: nothing has come of it yet when it returns. A chain of more than `MAX_CHAIN`
+is an error that says how it came about.
+
+**Rules.**
+
+1. Who posts has finished his own change.
+2. Who is woken changes his own subject's data alone; to have another's changed he posts.
+3. Who is woken never stops to ask the player. He notes it down and asks when his turn comes.
+4. News that no row knows, and news posted while no table is in use, are errors. `NewsRegister.open` puts the game's
+   table in use; the kernel, the engine and the factory of campaigns call it. News in an inbox whose kind no row
+   knows any more is an error too, and is dropped.
+5. How things stand is no news: it is read.
+
+**Copies.** The bus keeps nothing of a reign, so what is posted into a copy is told there alone, inboxes included,
+even while the state it was copied from is in the middle of telling something.
+
+To add a thing that can happen: a class of `News` and a row in `NewsRegister`. `tests/kernel/base/test_news_bus.gd`
+fails for a class that stands in no row, and for a row nobody hears.
 
 ## 6. One day
 
@@ -337,12 +408,40 @@ the towns' wealth and stores; the army's pay and recovery; the houses and the re
 laws and development; supply; then people, factions and the chapter's stories, and last what
 worries the council. Each change of a figure carries its reason in the `TickReport`.
 
+**What the story decides for the war stands in the state.** Whom the story still needs, whom of them the king may
+take all the same, and which factions are put down are written in `GameState.story_hold`. The battles, the prisoners,
+the rosters and the money read it there (`StoryPeople`, `FactionSystem.obstructing`), and none of them asks the
+story's conditions (`TriggerDsl`). `StoryWatch.settle` alone writes it, wherever a condition may have moved: as a reign
+begins, after every command that changed the state, as a day begins and after each of its phases, as the month turns
+and once that night's factions and stories are settled, and inside a command between two effects of one line, once an
+event is answered and once an order is carried out. A new condition in `story_people.csv` or `enforced_by` that moves
+at another moment needs a call there.
+
 ## 7. Subsystems
 
 A file stands in the folder of its subject (§1), and the comment at its top says what it does.
 The names say the rest: `*_system` holds the rules of a thing, the bare name its record in the
 state (`siege.gd`), `*_rule` and `*_kind` a row of a table, `*_letters` what its subject writes to the
 king, `*_card` and `*_cards` what a page shows of it.
+
+### 7.1 An order is a class
+
+An order the king gives is one class that extends `CrownOrder`, in the folder of its group
+(`scripts/kernel/orders/court/`, `land/`, `army/`, `treasury/`, `muster/`); what all orders share stands in
+`orders/` itself. It holds why the order is refused now (`refusal`), what it takes and does
+(`carry_out`), what the council judges it by (`judged`), and what is left once it has been judged and paid
+for (`conclude`), and `CrownOrders` names it in one line. What every order shares is `ActionSystem`'s,
+before and after it: the fee and the rest of its rows in the tables, the council's opinion, the promises it
+keeps, the receipt.
+
+What only some orders need has a default in `CrownOrder`, whose comments say when each is asked: a price of its own
+(`price`), a rest under another key (`rest_key`) or answered for by itself (`rests_itself`), the answer to a request that
+came before (`answered_before`, `file`). An order that may find out as it is carried out that it cannot be
+done says so (`may_fail`). It fails before it has changed anything, or with all it did in a `StateTx` that it does not
+commit (§5); a debug build stops at one that has changed the state.
+
+A new order is written so. The orders that have no class yet are branches of `ActionSystem` and
+`ActionValidators`, and move out of them group by group (#2160).
 
 ## 8. Determinism
 
@@ -378,6 +477,10 @@ king, `*_card` and `*_cards` what a page shows of it.
   (`tests/session_test.gd`, `KERNEL_INTERFACE.md` §3). A scene a test puts in the
   tree stays loaded, with its art, until the run ends (`tests/pre_run.gd`), so a test
   that changes a material or a style of a scene changes a copy of it.
+- **A day that waits for an answer is answered.** `resolve_day` gives such a day back as it stands, so
+  a run that only asks for the next one plays no day at all and compares nothing. The suite listens
+  (`TickEngine.on_waiting_day`) and fails the test that asks. An unattended run answers through
+  `Play.day` (`tests/invasion_play.gd`); a test that asks again on purpose uses `Play.ask_again`.
 - **State corpus.** `tests/state_corpus.gd` builds four states (`opening`, `day20`,
   `battle`, `paused_day`). Any change to how the state is held must keep their saves
   byte-identical: `test_state_corpus.gd`, and `tools/state_golden.gd -- --days N`

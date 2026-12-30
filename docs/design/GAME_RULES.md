@@ -39,7 +39,7 @@ The rites between two armies before they fight are in [BATTLE_PARLEY.md](BATTLE_
 
 ### How events open
 
-- **The main story opens by itself.** Every event of the chapter (`data/story/chapter_events.csv`, the war's beats among them) opens the talk as it comes up. The clock stands still until it is answered, and then goes on as it was, stopped if it was stopped. After the scenes in which a faction takes up arms it stands, and the player starts it.
+- **The main story opens by itself.** Every event of the chapter (`data/story/chapter_events.csv`, the war's beats among them) opens the talk as it comes up. While a page over the screen keeps it waiting, a line on that page says who waits and to close it. The clock stands still until it is answered, and then goes on as it was, stopped if it was stopped. After the scenes in which a faction takes up arms it stands, and the player starts it.
 - **It never opens over something else.** A battle's window or question, a report, another screen, the pause menu, a debate on the sheet or an order being written comes to its end first. What the player has just been told stands long enough to be read, the clock standing meanwhile. An event that an answer brings opens behind that answer.
 - **An answer that sends the king to look at his land** opens a manor's card and stops the clock. What comes next waits until he has closed the card, and the news bar says who waits.
 - **A save** made while an event waits opens to it again.
@@ -140,7 +140,7 @@ An attack is a march after a foe the crown sees, carried and paid for like any m
 
 ## Drill
 
-- **Training is each regiment's own**, 0 to 100. It weighs in every battle (`army_training_base_permille`, `army_training_step_permille`), in the pace of a march, and in whether hungry men forage or desert. The player reads it on a regiment as a word (`army_training_grades.csv`).
+- **Training is each regiment's own**, 0 to 100. It weighs in every battle (`army_training_base_permille`, `army_training_step_permille`) and in the pace of a march. The player reads it on a regiment as a word (`army_training_grades.csv`).
 - **The army's quality** on the realm's page is the mean training, by men, of the land regiments that take the king's orders today: the crown's own, a hired company, and a house's while they serve him. The militia of a town is not in it. Nothing writes it: it rises as they are trained, and sinks when men who never drilled join them.
 - **A drill** (`LEVY_RAISE`) trains all of them at once by `drill_training` points, none past `drill_training_most`. Those who fight or hold a town under siege do not drill; one on the march, before a town of the enemy's or cut off from its supply does. It costs `drill_gold_per_1000` for every 1,000 men who drill, supplies and `drill_unrest` unrest, needs no courier, and can be given again after its `cooldown_ticks` (`data/realm/policy_actions_domain.csv`). When nobody would gain by it, it is refused.
 - **One regiment alone** drills in its finished camp (`ARMY_DRILL`, in its menu): the same points up to the same most, at the same gold for its own men, with no supplies and no unrest. Each regiment waits its own `cooldown_ticks` (`data/council/policy_actions_court_additions.csv`), apart from the army's drill, and may march off the same day. It must take the king's orders, and be neither in a battle nor holding a town under siege.
@@ -192,8 +192,8 @@ It feeds him, not the crown.
 
 - **A regiment that runs short loses heart every day**: slowly with under `army_supply_low_days` days of food, faster with none, when its men may also desert. One that is brought its whole ration that day, by its line, the town it camps by or the towns it passes, does neither, whatever it holds. Its card still shows the empty stores, and it still marches and fights as one that has nothing in reserve.
 - **A hungry column slows.**
-- **On enemy land** the `plunder` law permits foraging. Without it a unit forages anyway when supplies, morale or training fall below a line (desperate). On the land of a foreign realm that is no enemy it does so only with nothing left to eat, whatever the law. Foraging strips the province's food for months and lays a Raided hazard on it. Foraging the law does not permit causes incidents too, and on a third realm's land a grievance. The laws `no_havoc`, `protect_church` and `protect_women` soften it.
-- **On home land** men **desert**. Each of four causes is enough, and those that hold add up: low morale (`desert_morale`), low training (`desert_training`), nothing left to eat, and pay too long behind ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §8, "The steps"). The `desertion_penalty` law scales it.
+- **On enemy land** the `plunder` law permits foraging. Without it a unit forages anyway when supplies or morale fall below a line (desperate). On the land of a foreign realm that is no enemy it does so only with nothing left to eat, whatever the law. Foraging strips the province's food for months and lays a Raided hazard on it. Foraging the law does not permit causes incidents too, and on a third realm's land a grievance. The laws `no_havoc`, `protect_church` and `protect_women` soften it.
+- **On home land** men **desert**. Each of three causes is enough, and those that hold add up: low morale (`desert_morale`), nothing left to eat, and pay too long behind ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §8, "The steps"). The `desertion_penalty` law scales it.
 
 ### Letters on hunger
 
@@ -201,6 +201,7 @@ A letter on hunger, a cut road or deserters keeps the news of its day, and below
 
 - **Once for all of whom it is true alike**: why the regiments go short, why more men will desert, and which town can feed them. Then a line for each regiment it names, with its men, its food and how many deserted.
 - **Its orders.** One sends all whom one town can feed there, for as long as `supply_warn_town_days` at the least. A regiment that no town can feed where it stands may be called back to the nearest town with stores. Where men desert, the letter also offers the decree that hangs deserters, at the price and under the refusals of any decree.
+- **The Marshal's monthly report** says that all is well only where no regiment is in trouble and no town runs low under a supply line. It names each such town with the regiments it feeds, from the day he warned of it until its stores have recovered (`supply_recovered_days`), unless another town is ordered already.
 - A regiment that is no more is said to be so, and nothing is offered for it. The plunder and the havoc of one regiment on one day are one letter.
 
 ### The enemy's depot and his road
@@ -498,10 +499,11 @@ A check at the border costs it time, not the war.
 
 - **The garrison** is the units on the town's seat and in its camp. A besieged one never leaves by itself. The king may order it to march out, all but a militia, and it then meets the besiegers in the field.
 - **The blockade** cuts the town's supply lines and starves it. Foes the crown shuts up reach a road only by a way into the town that no besieger holds (`siege_entry_reach_m`): by a way that is shut they cut no supply line, the besiegers' own least of all. Foes in the open, and a host come to the town's relief, cut every road near them. A garrison of the crown's that a host shuts up cuts no road of his.
-- **No count of days takes a town.** It falls when its last defender breaks in a storm, when its garrison yields to hunger, when it opens its gates on terms, or when nobody fit is left to defend it and a besieger stands at its gate. Its manors pass to the occupier ([MANOR_SYSTEM.md](MANOR_SYSTEM.md) §2), and it can be liberated.
+- **No count of days takes a town.** It falls when its last defender breaks in a storm, when its garrison yields to hunger, when it opens its gates on terms, or when nobody fit is left to defend it and a besieger stands at its gate. Its manors pass to the occupier ([MANOR_SYSTEM.md](MANOR_SYSTEM.md) §2), and it can be liberated. On the map the town flies its occupier's flag from the day it falls until it is won back, seen or not by the crown, as its card names who holds it; the war room's ground card reads the same holder.
 - **A town the crown has taken** is held as long as a unit of the crown's own that can fight stands in it, and seen as the crown sees its own. What its land pays the king is in [ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §3, "Land taken by arms"; the town stores nothing for the crown while the province is the other side's.
 - **The town's card** says all this, whichever side has it (`OccupationCard`): since when, whose it was or who took it, and, in a rebel town, what holding it is worth in the war.
 - **A besieged town's card** says who besieges it, for how long, how many of the ways in are closed, how the walls look and how far the ladders are, for a town of the king's and for one he besieges. A siege between other realms is not told.
+- **The map shows the engines** of such a siege: while the besiegers have any standing, one or two trebuchets are drawn before the walls, on the side where the king sees besiegers.
 - **Far out the map marks the town** while a siege of the king's, or of a town of his, stands: a tower in a ring of as many pieces as it has ways in, those that are shut in ink.
 
 ### The king besieges a town
@@ -536,7 +538,7 @@ Three orders reach the commander there, the one who leads most men, by courier l
 
 - **When the commander writes**: the day the siege begins, the walls are breached, the ladders are ready, the mine begins to give way, a storm is thrown back or is off because the food has run out, the town has answered an offer of terms or an agreement is off, and the town is taken, left or lost again; and besides that every `siege_report_days` days of the siege. The letter rides by courier, and tells what stood the day it set out.
 - **What he says**: how many fit men and engines he has; how many of the ways in are closed; how the walls look; how many days the worst fed of the units has food for, and the lowest morale among them; what the men at the engines cost a day; how far the ladders and the mine are and in how many days they are ready; and how strong we would be against the defenders behind their walls if we stormed now, in tenths: the odds a host reckons with too, but by the defenders as our men count them. When a storm is thrown back or broken off he counts its dead, wounded and taken. While there is a way in, the letter offers the order to storm. What the town has left to eat he cannot see.
-- **Those that stop the clock and open by themselves** (`MissiveBoard.opens_itself`): that the siege has begun, that the town is taken, that a town of the crown's has fallen, that the capital is besieged, and that a revolt is over. The news bar tells of them too. When a war's end makes the land the crown's again, no letter calls the towns he held there lost.
+- **Those that stop the clock and open by themselves** (`MissiveBoard.opens_itself`): that the siege has begun, that the town is taken, that a town of the crown's has fallen, that the capital is besieged, and that a revolt is over. The news bar tells of them too. One that an order or an answer of the king's brings waits until the talk is put away and nothing covers the map. When a war's end makes the land the crown's again, no letter calls the towns he held there lost.
 
 #### The capital besieged
 

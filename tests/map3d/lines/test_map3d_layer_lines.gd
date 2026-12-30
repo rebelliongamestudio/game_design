@@ -138,8 +138,8 @@ func test_ownership_change_invalidates_cached_hover_geometry() -> void:
 
 func test_the_old_borders_stay_until_a_thread_has_the_new_ones() -> void:
 	var lines := _lines()
-	session.kernel.data.balance["frame_share_ms"] = 6.0
-	lines.ctx.share = add_child_autofree(FrameShare.new(session.kernel.data))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	lines.ctx.share = add_child_autofree(FrameShare.new())
 	lines.ctx.share.set_process(false)
 	lines.ctx.game.state_fn = func() -> GameState: return session.kernel.state
 	var borders := Map3DLayerBorders.new()
@@ -171,4 +171,4 @@ func test_the_old_borders_stay_until_a_thread_has_the_new_ones() -> void:
 	assert_false(borders.drawn_anew())
 	borders.settle()
 	assert_eq(lines.line_mesh("Kingdoms").surface_get_array_len(0), before.surface_get_array_len(0))
-	session.kernel.data.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0

@@ -77,22 +77,6 @@ static func battle_at(state: GameState, town: String) -> Battle:
 	return out
 
 
-## Halt a regiment where it stands: a column in a battle does not march. With
-## `toward` (whole metres) a unit that faces nowhere yet turns to it (a halt
-## in front of the enemy already faces it, and a held front keeps its own).
-static func halt(state: GameState, code: String, toward := Vector2i(-1, -1)) -> void:
-	var e := Units.record(state, code)
-	if e == null:
-		return
-	e = Regiment.edit_of(state, code)
-	e.order = ArmySystem.ORDER_GARRISON
-	e.dest_x_m = e.x_m
-	e.dest_y_m = e.y_m
-	ArmyRoute.drop_hold(e)   # caught on the road: no front
-	if toward != Vector2i(-1, -1) and e.facing_deg < 0:
-		e.facing_deg = MapCoords.facing_deg(Vector2(toward - e.at()))
-
-
 ## The side of battle `b` that `code` would fight on: the side already
 ## holding its own allegiance, else the free one; "" when neither fits.
 static func side_for(state: GameState, b: Battle, code: String) -> String:
@@ -111,7 +95,7 @@ static func side_for(state: GameState, b: Battle, code: String) -> String:
 ## (false) for an unknown battle or side, a battle whose round is still being
 ## written, a regiment with no state, one already in a battle, a side of the
 ## other allegiance, one that broke in this battle or is too worn to stand in
-## any (BattleBreak.worn), a side that is beaten, and one without room (`has_room`). A joiner halts, its
+## any (MilitaryQuality.worn), a side that is beaten, and one without room (`has_room`). A joiner halts, its
 ## march waiting (BattleMarch), and takes an empty cell (BattleDeployment.lay_out).
 static func join(repo: DataRepository, state: GameState, battle_id: int, code: String, side: String) -> bool:
 	var b := Battle.edit_of(state, battle_id)
@@ -120,7 +104,7 @@ static func join(repo: DataRepository, state: GameState, battle_id: int, code: S
 		return false
 	if Battle.of(state, code) != null or side_for(state, b, code) != side \
 			or b.flight.routed_side == side or b.flight.broken.has(code) \
-			or BattleBreak.worn(repo, state, code) or not has_room(repo, state, b, side):
+			or MilitaryQuality.worn(repo, state, code) or not has_room(repo, state, b, side):
 		return false
 	BattleRules.ensure_parties(b)   # an old save's default is taken before the newcomer is in the list
 	if b.talk.parley != null:   # the frozen terms are inherited: the reinforcement becomes a party
@@ -550,7 +534,7 @@ static func start_battle(repo: DataRepository, state: GameState, p: String, f: S
 	state.battles.append(b)
 	for side: String in Battle.SIDES:
 		for member: String in b.side(side).units:
-			if not BattleBreak.worn(repo, state, member):   # his flight is no loss to the friends beside him
+			if not MilitaryQuality.worn(repo, state, member):   # his flight is no loss to the friends beside him
 				BattleBreak.bring(b, side, member)
 			BattleReport.enroll(state, b, member, side)
 	BattleDeployment.choose_ground(repo, state, b)

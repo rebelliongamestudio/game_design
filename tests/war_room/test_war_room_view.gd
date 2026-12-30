@@ -8,8 +8,8 @@ func test_laying_a_sheet_builds_the_table_at_the_sheets_ratio() -> void:
 	var table: MeshInstance3D = view.get_node("%Table")
 	var aabb := table.mesh.get_aabb()
 	var r: Rect2 = WarSheets.series(repo)[0]["rect"]
-	assert_almost_eq(aabb.size.x, repo.bal("war_table_w_m"), 0.001)
-	assert_almost_eq(aabb.size.z, WarRoomTable.depth_m(r, repo.bal("war_table_w_m")), 0.001)
+	assert_almost_eq(aabb.size.x, LookTables.number("war_table_w_m"), 0.001)
+	assert_almost_eq(aabb.size.z, WarRoomTable.depth_m(r, LookTables.number("war_table_w_m")), 0.001)
 
 
 func test_a_point_on_the_sheet_projects_into_the_view() -> void:
@@ -36,7 +36,7 @@ func test_a_second_lay_supersedes_the_first() -> void:
 	assert_eq(view.sheet_index(), 1)
 	var r: Rect2 = WarSheets.series(repo)[1]["rect"]
 	var table: MeshInstance3D = view.get_node("%Table")
-	assert_almost_eq(table.mesh.get_aabb().size.z, WarRoomTable.depth_m(r, repo.bal("war_table_w_m")), 0.001)
+	assert_almost_eq(table.mesh.get_aabb().size.z, WarRoomTable.depth_m(r, LookTables.number("war_table_w_m")), 0.001)
 
 
 func test_the_ink_cache_holds_one_entry_per_sheet() -> void:
@@ -92,12 +92,12 @@ func test_an_empty_layer_is_not_drawn() -> void:
 	view._inks.frame_done = get_tree().process_frame
 	var row := WarSheets.union(repo, [_town_sheet()])
 	var wanted := func() -> bool: return true
-	var tex: Texture2D = await view._inks.plan_for(repo, state, row, ink, painter, view.lettering(), view.caps_font(), wanted)
+	var tex: Texture2D = await view._inks.plan_for(repo, view.st.plans, row, ink, painter, view.lettering(), view.caps_font(), wanted)
 	assert_not_null(tex, "no plans: a clear layer, headless too")
 	assert_eq(Vector2i(tex.get_size()), WarRoomInk.REST)
 	assert_true(tex.get_image().is_invisible(), "nothing on it")
 	assert_eq(ink.size, WarRoomInk.REST, "the viewport was left alone")
-	assert_eq(int(view._inks.plan["key"]), WarPlanInk.cache_key(state, row["key"]), "and it is kept until the plans turn")
+	assert_eq(int(view._inks.plan["key"]), WarPlanInk.cache_key(view.st.plans.key(), row["key"]), "and it is kept until the plans turn")
 
 
 ## A dash is drawn when any of it, its width or its feather, is on the canvas.
@@ -114,7 +114,7 @@ func test_only_what_reaches_the_canvas_is_drawn() -> void:
 func test_the_ink_texture_is_sized_to_the_sheet_not_square() -> void:
 	var r: Rect2 = WarSheets.series(repo)[0]["rect"]
 	var s := WarRoomInk.tex_size(repo, r)
-	assert_eq(s.x, int(repo.bal("war_sheet_texture_px")))
+	assert_eq(s.x, int(LookTables.number("war_sheet_texture_px")))
 	assert_almost_eq(float(s.y) / float(s.x), r.size.y / r.size.x, 1.0 / float(s.x) + 0.0001)
 	assert_almost_eq(WarRoomInk.used_share(repo, r), 1.0, 0.001, "the sheet fills its texture's height")
 
@@ -182,7 +182,7 @@ func test_the_chart_letters_every_nth_column_and_numbers_every_nth_row() -> void
 	view.lay_sheet(0)
 	await wait_process_frames(2)
 	var g := MapCoords.grid_size(repo, repo.bal("war_sheet_deg"))
-	var every := int(repo.bal("war_chart_label_every"))
+	var every := int(LookTables.number("war_chart_label_every"))
 	var labels := view.get_node("%IndexChart").get_children()
 	var cols := labels.filter(func(l: Node) -> bool: return String(l.get_meta("axis")) == "col")
 	var rows := labels.filter(func(l: Node) -> bool: return String(l.get_meta("axis")) == "row")
@@ -242,7 +242,7 @@ func test_a_swap_requested_mid_roll_is_ignored() -> void:
 	view.swap_to(1)
 	view._process(0.01)
 	view.swap_to(2)
-	view._process(repo.bal("war_sheet_swap_s"))
+	view._process(LookTables.number("war_sheet_swap_s"))
 	assert_eq(view.sheet_index(), 1, "the roll in progress was not redirected")
 
 
@@ -259,7 +259,7 @@ func test_a_drag_is_not_a_click_on_the_chart() -> void:
 	view._gui_input(press)
 	var release := press.duplicate() as InputEventMouseButton
 	release.pressed = false
-	release.position = at + Vector2(repo.bal("war_rake_min_px") + 2.0, 0.0)
+	release.position = at + Vector2(LookTables.number("war_rake_min_px") + 2.0, 0.0)
 	view._gui_input(release)
 	assert_signal_not_emitted(view, "sheet_requested")
 
@@ -267,7 +267,7 @@ func test_a_drag_is_not_a_click_on_the_chart() -> void:
 func test_swap_to_lays_the_new_sheet_at_the_midpoint_and_stands_the_table_up_again() -> void:
 	view.lay_sheet(0)
 	await wait_process_frames(2)
-	var swap_s := repo.bal("war_sheet_swap_s")
+	var swap_s := LookTables.number("war_sheet_swap_s")
 	view.swap_to(1)
 	view._process(swap_s * 0.25)
 	assert_eq(view.sheet_index(), 0, "still the first sheet before the midpoint")
@@ -300,7 +300,7 @@ func test_the_table_knows_its_neat_line() -> void:
 	var got: Vector4 = mat.get_shader_parameter("neat_uv")
 	assert_almost_eq(got.x, want.x, 0.0001)
 	assert_almost_eq(got.w, want.w, 0.0001)
-	assert_almost_eq(float(mat.get_shader_parameter("collar_ink")), repo.bal("war_collar_ink"), 0.0001)
+	assert_almost_eq(float(mat.get_shader_parameter("collar_ink")), LookTables.number("war_collar_ink"), 0.0001)
 
 
 func test_a_chart_pick_tosses_then_lays_and_a_second_pick_mid_toss_is_ignored() -> void:
@@ -333,7 +333,7 @@ func test_a_lay_by_another_route_mid_toss_waits_for_the_toss() -> void:
 	view.toss_to(1)
 	await wait_seconds(flight - 0.15)
 	view.swap_to(2)   # an edge arrow or a margin row just before the marker lands
-	await wait_seconds(0.3 + repo.bal("war_sheet_swap_s") * 2.0 + 0.3)
+	await wait_seconds(0.3 + LookTables.number("war_sheet_swap_s") * 2.0 + 0.3)
 	assert_eq(view.sheet_index(), 1, "the tossed sheet is laid, not one clicked mid-flight")
 	var chart := view.get_node("%IndexChart") as MeshInstance3D
 	var marker := view.marker_for(1)

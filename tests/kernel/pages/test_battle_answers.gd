@@ -193,3 +193,11 @@ func test_the_kernel_answers_for_its_reign() -> void:
 	k.step()
 	assert_eq(k.battles.battle_of(code), 5)
 	assert_true(k.battles.is_on(5))
+
+
+func test_whether_there_is_any_battle() -> void:
+	assert_true(battles.has_any())
+	state = GameState.new()
+	assert_false(battles.has_any())
+	state = null
+	assert_false(battles.has_any(), "nor with no reign")

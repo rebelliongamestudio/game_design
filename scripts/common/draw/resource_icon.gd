@@ -72,7 +72,7 @@ static func tooltip_of(resource_key: String) -> String:
 	if row == null:
 		return ""
 	var repo := UiPalette.data()
-	return "%s — %s" % [Words.text(repo, null, row.named()), Words.text(repo, null, row.explained())]
+	return "%s — %s" % [Words.text(NameAnswers.of_the_tables(repo), row.named()), Words.text(NameAnswers.of_the_tables(repo), row.explained())]
 
 ## The key's art (ResourceIconSet), or null when it has none.
 static func texture_of(resource_key: String) -> Texture2D:

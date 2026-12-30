@@ -5,6 +5,8 @@ extends SessionTest
 ## the bottom bar, the seal as the one primary action — not the look,
 ## which the snapshots judge.
 
+const SuiteData := preload("res://tests/suite_data.gd")
+
 func _root() -> GameRoot:
 	var r: GameRoot = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(r)
@@ -113,7 +115,7 @@ func test_the_seal_shows_who_waits_until_the_council_is_entered() -> void:
 	if session.kernel.state.pending_event != null:
 		session.run(&"apply_event_choice", [session.kernel.state.pending_event.choices[0].choice_id])
 	session.fixture(func(s: GameState) -> void: s.debate = null)   # a quarrel over the answer would wait on past this
-	var waiting := ConversationBeats.waiting(session.kernel.current_report, session.kernel.state, session.kernel.data, session.kernel.court)
+	var waiting := ConversationBeats.waiting(session.kernel.current_report, session.kernel)
 	gut.p("waiting at tick %d: %s" % [session.kernel.state.tick, waiting])
 	assert_false(waiting.is_empty(), "some month brings a minister with a matter")
 	seal.refresh()
@@ -168,7 +170,7 @@ func test_a_councillor_miniature_opens_an_audience() -> void:
 	assert_eq(stage.current_beat().portrait_id, id, "they speak")
 	assert_has(LocationSystem.occupants(session.kernel.data, session.kernel.state, session.kernel.state.current_location), id,
 		"the player stands where they are")
-	assert_false(Words.text(session.kernel.data, session.kernel.state, (stage.current_beat() as ConversationBeats.OfMinister).text).begins_with("[missing"), "a greeting")
+	assert_false(Words.text(session.kernel.names, (stage.current_beat() as ConversationBeats.OfMinister).text).begins_with("[missing"), "a greeting")
 	stage.continue_button().pressed.emit()
 	await wait_process_frames(2)
 	assert_true(r.current_screen is CourtScreen, "waving them on returns to the court")
@@ -181,7 +183,7 @@ func test_the_steward_brings_matters_when_the_chancellor_is_gone() -> void:
 	EventEffects.apply("leave_court:chancellor:gone", s, repo)
 	for id: String in ["c0_12p", "c0_13", "c0_13k", "c0_14p", "c0_14l", "c0_15", "c0_15p", "c0_16", "c0_16p", "ev_01"]:
 		s.pending_event = PendingEvent.of(id)
-		assert_eq(ConversationBeats.event_presenter(s, repo, RealmAnswers.new(repo, func() -> GameState: return s)), "char_steward", id)
+		assert_eq(ConversationBeats.event_presenter(SuiteData.kernel(repo, s)), "char_steward", id)
 
 ## The man the ledger convicts does not bring the ledger, nor the private talk
 ## about it.
@@ -191,7 +193,7 @@ func test_the_chancellor_does_not_bring_the_book_that_convicts_him() -> void:
 	for want: Array in [["c0_01", "char_lord_malvern"], ["c0_03l", "char_spymaster"], ["c0_05", "char_steward"],
 			["c0_06p", "char_steward"], ["c0_06m", "char_steward"], ["c0_12", "char_steward"], ["c0_12p", "char_steward"]]:
 		s.pending_event = PendingEvent.of(want[0])
-		assert_eq(ConversationBeats.event_presenter(s, repo, RealmAnswers.new(repo, func() -> GameState: return s)), want[1], want[0])
+		assert_eq(ConversationBeats.event_presenter(SuiteData.kernel(repo, s)), want[1], want[0])
 
 ## "Show me the land": the talk closes on the MANORS layer with the card of one
 ## of the king's manors open, and the matter is answered.
@@ -232,11 +234,11 @@ func test_a_months_event_waits_on_the_table_while_time_runs() -> void:
 		EventState.edit_of(st).scheduled.clear()   # no scene of the story puts it off
 		session.kernel.engine.events._fire("ev_10", st))   # church: the Chaplain's to bring
 	assert_not_null(session.kernel.state.pending_event)
-	assert_eq(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm),
+	assert_eq(ConversationBeats.event_presenter(session.kernel),
 		String(session.kernel.state.council["chaplain"]), "a church event is the Chaplain's")
 	var day := session.kernel.state.absolute_day()
 	session.clock.set_speed(1)
-	r._process(session.kernel.data.bal("time_day_seconds") * 1.01)
+	r._process(LookTables.number("time_day_seconds") * 1.01)
 	assert_eq(session.clock.speed, 1, "the clock runs on")
 	assert_gt(session.kernel.state.absolute_day(), day, "a day passed with the matter unheard")
 	assert_not_null(session.kernel.state.pending_event, "the matter still waits")
@@ -255,14 +257,14 @@ func test_somebody_there_tells_his_own_scene() -> void:
 	session.fixture(func(st: GameState) -> void:
 		st.heard_all = true
 		st.pending_event = PendingEvent.of("c0_34t"))
-	assert_eq(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm), "char_duke_tomas")
+	assert_eq(ConversationBeats.event_presenter(session.kernel), "char_duke_tomas")
 	var seal := court.council_handle() as WaxSeal
 	seal.refresh()
 	assert_eq(seal.bubble_for(), "")
 	session.fixture(func(st: GameState) -> void: st.pending_event = PendingEvent.of("c0_34vn"))
-	assert_eq(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm), "char_princess")
+	assert_eq(ConversationBeats.event_presenter(session.kernel), "char_princess")
 	session.fixture(func(st: GameState) -> void: st.pending_event = PendingEvent.of("c0_34d"))
-	assert_eq(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm),
+	assert_eq(ConversationBeats.event_presenter(session.kernel),
 		String(session.kernel.state.council["steward"]), "the Steward keeps the rest")
 
 

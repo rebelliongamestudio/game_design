@@ -67,11 +67,11 @@ func handle(event: InputEvent) -> bool:
 func _take(event: InputEvent) -> bool:
 	if event is InputEventMagnifyGesture:
 		var mg := event as InputEventMagnifyGesture
-		var gain := repo.bal("map3d_pinch_zoom_gain")
+		var gain := LookTables.number("map3d_pinch_zoom_gain")
 		rig.zoom_at(mg.position, rig.cam.distance / maxf(1.0 + (mg.factor - 1.0) * gain, 0.01))
 		return true
 	if event is InputEventPanGesture:
-		rig.pan_by(-(event as InputEventPanGesture).delta * repo.bal("map3d_pan_gesture_px"))
+		rig.pan_by(-(event as InputEventPanGesture).delta * LookTables.number("map3d_pan_gesture_px"))
 		return true
 	if event is InputEventMouseButton:
 		return _button(event as InputEventMouseButton)
@@ -83,7 +83,7 @@ func _take(event: InputEvent) -> bool:
 func _button(mb: InputEventMouseButton) -> bool:
 	if mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		var steps := -1 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1
-		rig.zoom_at(mb.position, rig.cam.distance * pow(repo.bal("map3d_zoom_factor"), steps))
+		rig.zoom_at(mb.position, rig.cam.distance * pow(LookTables.number("map3d_zoom_factor"), steps))
 		return true
 	if mb.button_index == MOUSE_BUTTON_LEFT:
 		if mb.pressed and (duel_show != null and duel_show.take_click(mb) or rite_show != null and rite_show.take_click(mb)):
@@ -182,5 +182,5 @@ func key_pan(delta: float) -> bool:
 		dir.y += 1.0
 	if dir == Vector2.ZERO:
 		return false
-	rig.pan_by(-dir.normalized() * area.size.y * repo.bal("map3d_key_pan_screens_per_s") * delta)
+	rig.pan_by(-dir.normalized() * area.size.y * LookTables.number("map3d_key_pan_screens_per_s") * delta)
 	return true

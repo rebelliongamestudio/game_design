@@ -72,7 +72,7 @@ func _process(delta: float) -> void:
 	__start()
 	if __meetings.is_empty():
 		return
-	var step := delta / maxf(__ctx.repo.bal("map3d_envoy_ride_s"), 0.0001)
+	var step := delta / maxf(LookTables.number("map3d_envoy_ride_s"), 0.0001)
 	for key: String in __meetings.keys():
 		var meeting: Meeting = __meetings[key]
 		var before := meeting.out
@@ -117,12 +117,12 @@ func __meet(riders: Array[Rider], ours: Vector2, theirs: Vector2, facing: Vector
 		var size := Map3DUnits.stand_extent(rider.node) * rider.scale   # half his width and length
 		var length := 2.0 * size.y
 		rider.from = ours if i == 0 else theirs
-		rider.to = middle - out * length * (0.5 + repo.bal("map3d_envoy_gap_lengths") / 2.0) \
-			+ Vector2(-out.y, out.x) * length * repo.bal("map3d_envoy_side_lengths")
+		rider.to = middle - out * length * (0.5 + LookTables.number("map3d_envoy_gap_lengths") / 2.0) \
+			+ Vector2(-out.y, out.x) * length * LookTables.number("map3d_envoy_side_lengths")
 		var clip := __clip(rider, Map3DSituations.COMMANDER_GALLOP)
 		if clip != "":
-			rider.rate = minf(rider.from.distance_to(rider.to) / maxf(repo.bal("map3d_envoy_ride_s"), 0.0001) \
-				* rider.anim.get_animation(clip).length / (repo.bal("map3d_commander_gallop_stride_m") * rider.scale), repo.bal("map3d_unit_anim_max"))
+			rider.rate = minf(rider.from.distance_to(rider.to) / maxf(LookTables.number("map3d_envoy_ride_s"), 0.0001) \
+				* rider.anim.get_animation(clip).length / (LookTables.number("map3d_commander_gallop_stride_m") * rider.scale), LookTables.number("map3d_unit_anim_max"))
 	riders[0].meets = riders[1].to - riders[0].to
 	riders[1].meets = -riders[0].meets
 	for rider: Rider in riders:

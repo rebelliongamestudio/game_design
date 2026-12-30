@@ -165,7 +165,7 @@ func test_the_result_names_what_the_king_staked() -> void:
 	panel.show_view(view, 7)
 	var told: String = panel.get_node("%StakesText").text
 	assert_true(panel.get_node("%Stakes").visible)
-	assert_string_contains(told, Words.person_name(session.kernel.data, session.kernel.state, id) + " and was taken prisoner")
+	assert_string_contains(told, Words.person_name(session.kernel.names, id) + " and was taken prisoner")
 	assert_string_contains(told, "Legitimacy −6; 8 councillors: opinion −3 each.")
 	panel.get_node("%Account").button_pressed = true
 	assert_false(panel.get_node("%Stakes").visible, "the account stands in its place")

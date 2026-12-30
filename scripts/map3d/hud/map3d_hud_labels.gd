@@ -36,7 +36,7 @@ func _ground_anchors() -> Dictionary[String, Vector3]:
 	for code in grounds:
 		var xz := Map3DGeometry.pack_to_world(ctx.meta, grounds[code].centre)
 		_anchors[code] = Vector3(xz.x, ctx.height_at(xz), xz.y)
-		_texts[code] = Words.realm_name(ctx.repo, code)
+		_texts[code] = Words.realm_name(src.game.names, code)
 		_heights[code] = height_px(ctx.repo, font, _texts[code], grounds[code].px2) * float(ctx.meta.get("m_per_px", 0.0))
 	_anchors_key = key
 	return _anchors
@@ -57,11 +57,11 @@ func _same_pose() -> bool:
 ## takes for the word to be no longer than map_label_fill of the side of a square of `ground` square px,
 ## the piece of land it stands on.
 static func height_px(repo: DataRepository, font: Font, text: String, ground: float) -> float:
-	var whole := repo.bal("map_label_scale_px")
+	var whole := LookTables.number("map_label_scale_px")
 	if font == null:
 		return whole
 	var length := MapLettering.box_centred(repo, font, text, Vector2.ZERO, whole).size.x
-	return whole * minf(1.0, sqrt(ground) * repo.bal("map_label_fill") / maxf(length, 1.0))
+	return whole * minf(1.0, sqrt(ground) * LookTables.number("map_label_fill") / maxf(length, 1.0))
 
 
 ## One name per kingdom whose LIVE
@@ -91,10 +91,10 @@ func entries() -> Array[Map3DName]:
 		if not frame.has_point(pos):
 			continue
 		var mpp := Map3DGeometry.metres_per_pixel(eye.distance_to(ground),
-			repo.bal("map3d_fov_deg"), maxf(cam.view_size.y, 1.0))
-		var px := label_px(_heights[code], mpp, repo.bal("map_label_min_px"))
-		var fade := label_fade(px, repo.bal("map_label_fade_from_px"),
-			repo.bal("map_label_hide_px"))
+			LookTables.number("map3d_fov_deg"), maxf(cam.view_size.y, 1.0))
+		var px := label_px(_heights[code], mpp, LookTables.number("map_label_min_px"))
+		var fade := label_fade(px, LookTables.number("map_label_fade_from_px"),
+			LookTables.number("map_label_hide_px"))
 		if px <= 0.0 or fade <= 0.0:
 			continue
 		var named := Map3DName.new()
@@ -102,7 +102,7 @@ func entries() -> Array[Map3DName]:
 		named.text = _texts[code]
 		named.pos = pos
 		named.px = px
-		named.cut = MapLettering.cut_px(px, repo.bal("map_label_min_px"))
+		named.cut = MapLettering.cut_px(px, LookTables.number("map_label_min_px"))
 		named.fade = fade
 		out.append(named)
 	_entries = out
@@ -135,10 +135,10 @@ func capital_entry() -> Map3DName:
 	if not Rect2(Vector2.ZERO, cam.view_size).has_point(at):
 		return null
 	var mpp := Map3DGeometry.metres_per_pixel(camera.global_position.distance_to(ground),
-		repo.bal("map3d_fov_deg"), maxf(cam.view_size.y, 1.0))
-	var px := repo.bal("map_capital_label_px")
-	var fade := capital_fade(mpp, repo.bal("map_capital_label_fade_mpp"),
-		repo.bal("map_capital_label_hide_mpp"))
+		LookTables.number("map3d_fov_deg"), maxf(cam.view_size.y, 1.0))
+	var px := LookTables.number("map_capital_label_px")
+	var fade := capital_fade(mpp, LookTables.number("map_capital_label_fade_mpp"),
+		LookTables.number("map_capital_label_hide_mpp"))
 	if px <= 0.0 or fade <= 0.0:
 		return null
 	var out := Map3DName.new()
@@ -153,7 +153,7 @@ func capital_entry() -> Map3DName:
 		for kingdom in entries():
 			taken.append(kingdom.box(repo, font))
 	out.pos += clear_of(taken, out.box(repo, UiPalette.header_font()),
-		px * repo.bal("map_capital_label_drop"), px * repo.bal("map_capital_label_drop_clear"))
+		px * LookTables.number("map_capital_label_drop"), px * LookTables.number("map_capital_label_drop_clear"))
 	return out
 
 

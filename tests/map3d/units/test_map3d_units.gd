@@ -19,7 +19,7 @@ func before_all() -> void:
 ## fov 45 and a 1080 px view: metres per px = 2 d tan(22.5) / 1080 =
 ## d x 7.67063e-4; the reference (the opening view) 25 km away, 20 px there.
 func _rule() -> void:
-	repo.balance["map3d_unit_ref_px"] = 20.0
+	LookTables.numbers["map3d_unit_ref_px"] = 20.0
 
 
 func test_a_piece_is_its_ref_px_at_the_opening_distance() -> void:
@@ -50,12 +50,12 @@ func test_the_window_height_does_not_change_a_pieces_world_size() -> void:
 ## 0.828427 = 4115.1 m. At 12 px there and a 14 px mark, the riders go at
 ## 4115.1 x 12 / 14 = 3527.2 m.
 func test_far_out_a_courier_becomes_his_mark() -> void:
-	repo.balance["map3d_unit_ref_px"] = 12.0
-	repo.balance["map3d_unit_mark_px"] = 14.0
-	repo.balance["map3d_piece_size"] = 1.0
-	repo.balance["map3d_zoom_start_scale"] = 25.0
-	repo.balance["map_scale_bar_max_px"] = 220.0
-	repo.balance["map3d_fov_deg"] = 45.0
+	LookTables.numbers["map3d_unit_ref_px"] = 12.0
+	LookTables.numbers["map3d_unit_mark_px"] = 14.0
+	LookTables.numbers["map3d_piece_size"] = 1.0
+	LookTables.numbers["map3d_zoom_start_scale"] = 25.0
+	LookTables.numbers["map_scale_bar_max_px"] = 220.0
+	LookTables.numbers["map3d_fov_deg"] = 45.0
 	var meta := {"m_per_px": 50.0}
 	var info := repo.map_info.duplicate()
 	repo.map_info["distance_scale"] = "1"
@@ -91,7 +91,7 @@ func test_a_piece_walks_from_its_start_to_its_end() -> void:
 
 
 func test_the_scale_is_that_height_over_the_models_own() -> void:
-	var fov := repo.bal("map3d_fov_deg")
+	var fov := LookTables.number("map3d_fov_deg")
 	var want := Map3DUnits.height_m(repo, fov, 1080.0, 25000.0)
 	assert_almost_eq(Map3DUnits.scale_for(repo, fov, 1080.0, 25000.0, 2.0), want / 2.0, 0.0001)
 	assert_eq(Map3DUnits.scale_for(repo, fov, 1080.0, 25000.0, 0.0), 1.0,
@@ -100,7 +100,7 @@ func test_the_scale_is_that_height_over_the_models_own() -> void:
 
 func test_an_arm_can_stand_bigger_than_the_rest() -> void:
 	# army_art's size multiplies the drawn height; 1 leaves a piece as it was.
-	var fov := repo.bal("map3d_fov_deg")
+	var fov := LookTables.number("map3d_fov_deg")
 	var one := Map3DUnits.scale_for(repo, fov, 1080.0, 25000.0, 2.0)
 	assert_almost_eq(Map3DUnits.scale_for(repo, fov, 1080.0, 25000.0, 2.0, 1.5), one * 1.5, 0.0001)
 	assert_almost_eq(Map3DUnits.scale_for(repo, fov, 1080.0, 25000.0, 2.0, 1.0), one, 0.0001)
@@ -220,7 +220,7 @@ func test_a_days_march_in_world_metres_and_the_snap() -> void:
 		/ float(MapCoords.metres_per_pack_px(repo))
 	assert_almost_eq(Map3DUnits.day_world_m(repo, units, code, meta), day_world, 0.001)
 	assert_almost_eq(Map3DUnits.snap_m(repo, units, code, meta),
-		day_world * repo.bal("map3d_unit_snap_days"), 0.001)
+		day_world * LookTables.number("map3d_unit_snap_days"), 0.001)
 
 
 ## the piece walks the kernel's NEXT day as the day runs,
@@ -294,8 +294,8 @@ func test_a_footprint_turns_and_scales_with_the_piece() -> void:
 ## piece at scale 40 crossing 20 world m/s covers 0.5 model m/s; a 2 s clip
 ## that walks 1.0 model m a loop plays at 0.5 x 2 / 1.0 = 1.0.
 func test_the_march_plays_at_the_grounds_pace() -> void:
-	repo.balance["map3d_unit_anim_min"] = 0.5
-	repo.balance["map3d_unit_anim_max"] = 3.0
+	LookTables.numbers["map3d_unit_anim_min"] = 0.5
+	LookTables.numbers["map3d_unit_anim_max"] = 3.0
 	assert_almost_eq(Map3DUnitRig.march_rate(repo, 20.0, 40.0, 2.0, 1.0), 1.0, 0.0001)
 	# twice as fast on the ground: 2.0
 	assert_almost_eq(Map3DUnitRig.march_rate(repo, 40.0, 40.0, 2.0, 1.0), 2.0, 0.0001)

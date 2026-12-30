@@ -128,11 +128,11 @@ func __cast() -> void:
 		return
 	var eye := cam.camera.global_position
 	var reach := minf(cam.shadow_reach_m(_kept.tall_m), __cards_end_m)
-	if reach == __cast_reach and eye.distance_to(__cast_eye) < ctx.repo.bal("map3d_shadow_step_m"):
+	if reach == __cast_reach and eye.distance_to(__cast_eye) < LookTables.number("map3d_shadow_step_m"):
 		return
 	__cast_eye = eye
 	__cast_reach = reach
-	var chunk := ctx.repo.bal("map3d_tree_chunk_m")
+	var chunk := LookTables.number("map3d_tree_chunk_m")
 	var at := Vector2(eye.x, eye.z)
 	var from := Vector2i(((at - Vector2.ONE * reach) / chunk).floor())
 	var to := Vector2i(((at + Vector2.ONE * reach) / chunk).floor())
@@ -165,8 +165,8 @@ func __set_cast(square: Vector2i, how: GeometryInstance3D.ShadowCastingSetting) 
 func gate(distance: float) -> void:
 	if ctx == null or _woods == null:
 		return
-	_shown = Map3DGeometry.lod_shown(_shown, distance, ctx.repo.bal("map3d_lod_trees_m"),
-		ctx.repo.bal("map3d_lod_margin_m"))
+	_shown = Map3DGeometry.lod_shown(_shown, distance, LookTables.number("map3d_lod_trees_m"),
+		LookTables.number("map3d_lod_margin_m"))
 	_woods.visible = _shown
 
 
@@ -196,7 +196,7 @@ func build(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_qual: Map3DQualityView
 	if not cam.camera_moved.is_connected(_on_camera_moved):
 		cam.camera_moved.connect(_on_camera_moved)
 	var repo := ctx.repo
-	if repo.bal("map3d_tree_on") <= 0.0:
+	if LookTables.number("map3d_tree_on") <= 0.0:
 		return
 	# by its res:// path: exported, the res:// tree is the pack (Map3DLayerThemes.load_field_map)
 	var path := repo.map3d_dir() + "/bake/trees.bin"
@@ -204,10 +204,10 @@ func build(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_qual: Map3DQualityView
 		Map3DWorldLoader.warn_once("trees:" + path,
 			"Map3DView: no bake/trees.bin — no woods (tools/map3d/bake_trees.py)")
 		return
-	var density := clampf(repo.bal("map3d_tree_density"), 0.0, 1.0) * qual.q().tree_density
+	var density := clampf(LookTables.number("map3d_tree_density"), 0.0, 1.0) * qual.q().tree_density
 	# photo cards (the 3D crowns read fake below a 20 km scale):
 	# drawn out to map3d_tree_card_far_m, then thinned
-	var cards := repo.bal("map3d_tree_cards") > 0.0 and ResourceLoader.exists(CROWN_ATLAS) \
+	var cards := LookTables.number("map3d_tree_cards") > 0.0 and ResourceLoader.exists(CROWN_ATLAS) \
 		and not Map3DTables.all().tree_species.is_empty()
 	# The clumps are kept between views (Map3DAssetCache's rule: ~0.5 s a
 	# screen swap), by every input they are made of; the nodes are this view's.
@@ -215,16 +215,16 @@ func build(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_qual: Map3DQualityView
 		Map3DTables.all().tree_species.map(func(species: TreeSpecies) -> Array: return species.look())]
 	for k: String in ["map3d_tree_chunk_m", "map3d_tree_scale", "map3d_tree_size_spread", "map3d_tree_card_thin",
 			"map3d_tree_variants", "map3d_tree_thin_cell_m"]:
-		look.append(repo.bal(k))
+		look.append(LookTables.number(k))
 	var key := var_to_str(look).md5_text()
 	if key != _kept_key:
 		_kept = _plan(FileAccess.get_file_as_bytes(path).to_float32_array(), density, cards)
 		_kept_key = key
 	material = _kept.material
-	var near := repo.bal("map3d_tree_card_far_m") if cards else repo.bal("map3d_tree_near_m")
-	var far := repo.bal("map3d_tree_card_thin_far_m") if cards else repo.bal("map3d_tree_far_m")
+	var near := LookTables.number("map3d_tree_card_far_m") if cards else LookTables.number("map3d_tree_near_m")
+	var far := LookTables.number("map3d_tree_card_thin_far_m") if cards else LookTables.number("map3d_tree_far_m")
 	_far_m = far
-	var margin := repo.bal("map3d_tree_card_fade_m") if cards else repo.bal("map3d_tree_margin_m")
+	var margin := LookTables.number("map3d_tree_card_fade_m") if cards else LookTables.number("map3d_tree_margin_m")
 	var fade := margin
 	__cards_end_m = near + fade
 	for one in _kept.chunks:
@@ -251,7 +251,7 @@ func build(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_qual: Map3DQualityView
 		_woods.add_child(node)
 		_nodes += 1
 		if cards and one.level == 0:
-			var square := Vector2i((Vector2(node.position.x, node.position.z) / repo.bal("map3d_tree_chunk_m")).floor())
+			var square := Vector2i((Vector2(node.position.x, node.position.z) / LookTables.number("map3d_tree_chunk_m")).floor())
 			__squares.get_or_add(square, []).append(node)
 			__casting[square] = true
 	_count = _kept.count
@@ -270,7 +270,7 @@ func __fell(code: String) -> void:
 	for step: Map3DHouse in line:
 		bounds = bounds.expand(step.at)
 	bounds = bounds.grow(FELL_M)
-	var chunk := ctx.repo.bal("map3d_tree_chunk_m")
+	var chunk := LookTables.number("map3d_tree_chunk_m")
 	for node: MultiMeshInstance3D in _woods.get_children():
 		var middle := Vector2(node.position.x, node.position.z)
 		if not bounds.intersects(Rect2(middle - Vector2.ONE * chunk * 0.5, Vector2.ONE * chunk)):
@@ -321,11 +321,11 @@ func _plan(data: PackedFloat32Array, density: float, cards: bool) -> Plan:
 	var repo := ctx.repo
 	@warning_ignore("integer_division")
 	var n := data.size() / ROW
-	var chunk := repo.bal("map3d_tree_chunk_m")
-	var size_k := repo.bal("map3d_tree_scale")
-	var size_spread := repo.bal("map3d_tree_size_spread")
-	var variants := maxi(int(repo.bal("map3d_tree_variants")), 1)
-	var thin_cell := repo.bal("map3d_tree_thin_cell_m")
+	var chunk := LookTables.number("map3d_tree_chunk_m")
+	var size_k := LookTables.number("map3d_tree_scale")
+	var size_spread := LookTables.number("map3d_tree_size_spread")
+	var variants := maxi(int(LookTables.number("map3d_tree_variants")), 1)
+	var thin_cell := LookTables.number("map3d_tree_thin_cell_m")
 	var tints := {}   # kind -> [lo, hi]
 	var crowns := {}   # kind -> Vector2i(its clumps' crowns, its own far_m): only the enabled with cells
 	var line := {}   # kind -> the line of its first layout in the book
@@ -416,7 +416,7 @@ func _plan(data: PackedFloat32Array, density: float, cards: bool) -> Plan:
 			buffer[o + 15] = float(int(line[kind]) + (i % variants if lod == 0 else 0)) if cards else 1.0
 		mm.buffer = buffer
 		return mm
-	var thin := repo.bal("map3d_tree_card_thin")
+	var thin := LookTables.number("map3d_tree_card_thin")
 	for key: Vector2i in groups:
 		g = groups[key]
 		var centre := Vector3((key.x + 0.5) * chunk, 0.0, (key.y + 0.5) * chunk)

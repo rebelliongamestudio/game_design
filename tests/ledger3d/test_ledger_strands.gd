@@ -49,7 +49,7 @@ func _strands(g: LedgerPicture) -> Array:
 
 func test_two_accounts_are_two_strands_a_gap_apart() -> void:
 	var g := Ledger.galaxy(repo, state, {})
-	view.show_picture(LedgerScreen.worded(repo, state, g), false)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, state), g), false)
 	view.settle_now()
 	var st := _strands(g)
 	assert_eq(st.size(), 2, "a venal marshal's word and the regiment's count")
@@ -58,12 +58,12 @@ func test_two_accounts_are_two_strands_a_gap_apart() -> void:
 	var w1 := float(st[1]["width_px"])
 	assert_gt(w0, w1, "the claim is wider than what arrived")
 	assert_almost_eq(absf(float(st[1]["shift_px"]) - float(st[0]["shift_px"])),
-		(w0 + w1) * 0.5 + repo.bal("ledger_strand_gap_px") * view.window_scale(), 0.001, "edge to edge, a gap apart")
+		(w0 + w1) * 0.5 + LookTables.number("ledger_strand_gap_px") * view.window_scale(), 0.001, "edge to edge, a gap apart")
 
 
 func test_a_strand_is_picked_by_its_own_id() -> void:
 	var g := Ledger.galaxy(repo, state, {})
-	view.show_picture(LedgerScreen.worded(repo, state, g), false)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, state), g), false)
 	view.settle_now()
 	var seg: Dictionary = _strands(g)[1]
 	var ends := view.seg_ends(seg)
@@ -92,7 +92,7 @@ func test_a_fractional_window_scale_draws_in_window_px() -> void:
 	root.content_scale_factor = 1.5
 	view._fit_viewport()
 	var g := Ledger.galaxy(repo, state, {})
-	view.show_picture(LedgerScreen.worded(repo, state, g), false)
+	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, state), g), false)
 	view.settle_now()
 	var ws := view.window_scale()
 	assert_almost_eq(ws, 1.5, 1e-4, "the window scale follows the content scale")
@@ -108,6 +108,6 @@ func test_a_fractional_window_scale_draws_in_window_px() -> void:
 	var one := l.told_by(l.accounts[0])
 	assert_almost_eq(w0, view.link_style.width_px(one) * 1.5, 1e-4, "the width in window px")
 	assert_almost_eq(absf(float(st[1]["shift_px"]) - float(st[0]["shift_px"])),
-		(w0 + w1) * 0.5 + repo.bal("ledger_strand_gap_px") * 1.5, 0.001, "the gap in window px")
+		(w0 + w1) * 0.5 + LookTables.number("ledger_strand_gap_px") * 1.5, 0.001, "the gap in window px")
 	root.content_scale_factor = was_factor
 	root.size = was_size

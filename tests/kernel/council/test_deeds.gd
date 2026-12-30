@@ -31,7 +31,8 @@ static func report(state: GameState, id: int, won: bool, own_dead: int, foes_dea
 	told.participants.append(unit)
 	told.outcome.winner = winner if winner != "" else "def" if won else "att"
 	told.personnel.own.dead = own_dead
-	told.personnel.enemy.dead = KingReport.Bounds.new(foes_dead, foes_dead * 2)
+	told.personnel.enemy.dead.lo = foes_dead
+	told.personnel.enemy.dead.hi = foes_dead * 2
 	var sent := KingReport.new()
 	sent.battle_id = id
 	sent.details = told
@@ -72,7 +73,8 @@ func test_a_battle_without_a_report_is_not_known() -> void:
 	var record := BattleRecord.new()
 	record.battle_id = 4
 	record.end_day = s.absolute_day()
-	record.outcome = BattleRecord.Outcome.new("", "att")
+	record.outcome = BattleRecord.Outcome.new()
+	record.outcome.winner = "att"
 	record.personnel.def.dead = 400
 	var unit := BattleRecord.Participant.new()
 	unit.side = "def"
@@ -117,10 +119,10 @@ func test_a_province_gone_over_is_a_deed_until_it_comes_home() -> void:
 
 
 func test_one_put_in_a_cell_until_he_is_let_go() -> void:
-	Punishments.carry_out(data, s, ANSEL, {"mode": Punishments.IMPRISON})
+	CrownOrders.of(data, s, ActionRequest.make(Punishments.ORDER, {"mode": Punishments.IMPRISON}, ANSEL)).carry_out()
 	assert_eq(__kinds(), [Deeds.IMPRISONED])
 	assert_eq(Deeds.standing(data, s)[0].params, {"character": ANSEL})
-	Punishments.set_free(data, s, ANSEL)
+	CrownOrders.of(data, s, ActionRequest.make(Punishments.FREE, {}, ANSEL)).carry_out()
 	assert_eq(__kinds(), [])
 
 
@@ -137,7 +139,7 @@ func test_a_hostage_at_court_is_no_deed() -> void:
 
 func test_an_exile_leaves_an_empty_seat() -> void:
 	(s.characters[ANSEL] as Character).seat = "chaplain"
-	Punishments.carry_out(data, s, ANSEL, {"mode": Punishments.EXILE})
+	CrownOrders.of(data, s, ActionRequest.make(Punishments.ORDER, {"mode": Punishments.EXILE}, ANSEL)).carry_out()
 	assert_eq(__kinds(), [Deeds.EXILED])
 	assert_eq(Deeds.standing(data, s)[0].seat, "chaplain")
 	var dead := s.copy()

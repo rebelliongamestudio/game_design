@@ -199,7 +199,7 @@ func test_a_line_through_rebels_pays_and_names_them_when_known() -> void:
 	var road := SupplyRoad.of(repo, state, code)
 	var rebels := road.robbed.takers.filter(func(t: RoadLoss.Taker) -> bool: return t.code == "rb")
 	assert_eq(rebels.size(), 1)
-	assert_eq((rebels[0] as RoadLoss.Taker).permille, Hazards.kind_of(repo, "Rebels").supply_loss_permille)
+	assert_eq((rebels[0] as RoadLoss.Taker).permille, HazardKind.find(repo, "Rebels").supply_loss_permille)
 	var label := "Road Rebels" if Hazards.known(repo, state, "rb") else "trouble on the road"
 	assert_eq(String((rebels[0] as RoadLoss.Taker).label), label)
 
@@ -222,8 +222,8 @@ func test_an_unknown_hazard_is_never_named() -> void:
 	Hazards.add(state, "far", "Rebels", "Secret Rebels", [foreign], state.tick, -1, "test")
 	var got := RoadLoss.new()
 	got.add_hazards(repo, state, route)
-	assert_eq(got.permille, Hazards.kind_of(repo, "Rebels").supply_loss_permille)
-	assert_eq(Words.text(repo, state, got.takers[0].label), "trouble on the road")
+	assert_eq(got.permille, HazardKind.find(repo, "Rebels").supply_loss_permille)
+	assert_eq(Words.text(NameAnswers.of(repo, state), got.takers[0].label), "trouble on the road")
 
 
 ## The road's hazards are looked for only within their reach: the same ones
@@ -241,7 +241,7 @@ func test_a_roads_hazards_are_those_every_sample_finds() -> void:
 				var n := maxi(1, ceili(route[i].distance_to(route[i + 1]) / step))
 				for j in n + 1:
 					for id: String in Hazards.at_point(repo, state, route[i].lerp(route[i + 1], float(j) / float(n))):
-						if Hazards.kind_of(repo, state.hazards[id].kind).supply_loss_permille > 0:
+						if HazardKind.find(repo, state.hazards[id].kind).supply_loss_permille > 0:
 							want[id] = true
 			var ids: Array = want.keys()
 			ids.sort()

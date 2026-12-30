@@ -821,6 +821,9 @@ msgstr "defender routed"
 msgid "battle.outcome.stalemate"
 msgstr "stalemate"
 
+msgid "battle.phase.braced"
+msgstr "a charge into spears"
+
 #. how a unit is fighting this day, inside a sentence
 msgid "battle.phase.melee"
 msgstr "close combat"
@@ -830,9 +833,6 @@ msgstr "a pursuit"
 
 msgid "battle.phase.ranged"
 msgstr "an exchange of shots"
-
-msgid "battle.phase.braced"
-msgstr "a charge into spears"
 
 msgid "battle.phase.shock"
 msgstr "a mounted charge"
@@ -1401,11 +1401,20 @@ msgstr "winter"
 msgid "calendar.season_year"
 msgstr "{Season} · Year {year}"
 
+msgid "campaign.damaged_save"
+msgstr "The save file cannot be read: it is damaged. The file has not been changed."
+
 msgid "campaign.day_stopped"
 msgstr "The day's resolution stopped: {why}"
 
 msgid "campaign.invalid"
 msgstr "This reign cannot begin: {why}"
+
+msgid "campaign.map_missing"
+msgstr "This realm was played on a map this copy of the game lacks ({map}). The save file has not been changed."
+
+msgid "campaign.newer_save"
+msgstr "This realm was saved by a newer version of the game. Update the game to continue it. The save file has not been changed."
 
 msgid "campaign.no_save"
 msgstr "No saved realm found."
@@ -2603,7 +2612,7 @@ msgid "card.tip.civil"
 msgstr "Civil goods — {gold} gold's worth a month"
 
 msgid "card.tip.defence"
-msgstr "Defence — how hard the manor is to take"
+msgstr "Defence — the manor's base figure and what its buildings add"
 
 msgid "card.tip.estate"
 msgstr "Estate — {what}"
@@ -3400,6 +3409,24 @@ msgstr "He puts his hat on and has the map open before you have crossed the room
 
 msgid "council.template.event_c0_01ae_send_foot.any.0.text"
 msgstr "They had their boots on, he says. They were through the gate within the hour, with the grain carts behind them."
+
+msgid "council.template.event_c0_01h_home.any.0.text"
+msgstr "The Marshal is folding the letter before you have finished. The order goes today, he says. They will be glad of a roof."
+
+msgid "council.template.event_c0_01h_show_me.any.0.text"
+msgstr "He moves the letter aside and puts his finger on the map where they stand. Where they go from there is for you to say."
+
+msgid "council.template.event_c0_01h_stay.any.0.text"
+msgstr "He nods. Then he will watch the stores that feed them, he says, and write when they run low. He asks you to read that letter the day it comes."
+
+msgid "council.template.event_c0_01hs_home.any.0.text"
+msgstr "The Marshal is folding the letter before you have finished. The order goes today, he says. They will be glad of a roof."
+
+msgid "council.template.event_c0_01hs_show_me.any.0.text"
+msgstr "He moves the letter aside and puts his finger on the map where they stand. Where they go from there is for you to say."
+
+msgid "council.template.event_c0_01hs_stay.any.0.text"
+msgstr "He nods. Then he will watch the stores that feed them, he says, and write when they run low. He asks you to read that letter the day it comes."
 
 msgid "council.template.event_c0_01k_brother.any.0.text"
 msgstr "He threads the new key onto the ring in front of everybody and shakes it, to hear it strike against the others. The Steward writes it in her book, and presses harder than she usually does."
@@ -7883,6 +7910,24 @@ msgstr "I will give the order now."
 
 msgid "data.chapter_choice.c0_01ae.send_foot.label"
 msgstr "You pick the foot, and they go today."
+
+msgid "data.chapter_choice.c0_01h.home.label"
+msgstr "Bring them home."
+
+msgid "data.chapter_choice.c0_01h.show_me.label"
+msgstr "Take me to them."
+
+msgid "data.chapter_choice.c0_01h.stay.label"
+msgstr "Let them stay where they are."
+
+msgid "data.chapter_choice.c0_01hs.home.label"
+msgstr "Bring them home."
+
+msgid "data.chapter_choice.c0_01hs.show_me.label"
+msgstr "Take me to them."
+
+msgid "data.chapter_choice.c0_01hs.stay.label"
+msgstr "Let them stay where they are."
 
 msgid "data.chapter_choice.c0_01k.brother.effects.1"
 msgstr "one more key on his ring"
@@ -16061,7 +16106,7 @@ msgid "data.icon.bld_armoury.label"
 msgstr "Armoury"
 
 msgid "data.icon.bld_armoury.tooltip"
-msgstr "a store of arms beside the smithy: weapons for the levy, and a harder yard"
+msgstr "a store of arms beside the smithy: weapons for the levy"
 
 msgid "data.icon.bld_brewery.label"
 msgstr "Brewery"
@@ -16073,7 +16118,7 @@ msgid "data.icon.bld_castle.label"
 msgstr "Castle"
 
 msgid "data.icon.bld_castle.tooltip"
-msgstr "a stone keep behind the palisade, the lord's hall within: very hard to take, and the land is quiet"
+msgstr "a stone keep behind the palisade, the lord's hall within, and the land is quiet"
 
 msgid "data.icon.bld_chapel.label"
 msgstr "Chapel"
@@ -16109,7 +16154,7 @@ msgid "data.icon.bld_manor_house.label"
 msgstr "Manor house"
 
 msgid "data.icon.bld_manor_house.tooltip"
-msgstr "A stone hall for the steward: rents in full, a yard that can be held, a lord in residence."
+msgstr "A stone hall for the steward: rents in full, a lord in residence."
 
 msgid "data.icon.bld_market.label"
 msgstr "Market"
@@ -16133,7 +16178,7 @@ msgid "data.icon.bld_palisade.label"
 msgstr "Palisade"
 
 msgid "data.icon.bld_palisade.tooltip"
-msgstr "A ditch and timber wall: a raid has to work for it, and the villages sleep easier."
+msgstr "A ditch and timber wall: the villages sleep easier."
 
 msgid "data.icon.bld_saltworks.label"
 msgstr "Saltworks"
@@ -16283,7 +16328,7 @@ msgid "data.icon.manor_defence.label"
 msgstr "Defence"
 
 msgid "data.icon.manor_defence.tooltip"
-msgstr "How hard the manor is to take."
+msgstr "The manor's base figure and what its buildings add."
 
 msgid "data.icon.manor_estate.label"
 msgstr "Estate"
@@ -16681,31 +16726,31 @@ msgid "data.kit.cavalry.cuirass.label"
 msgstr "Plate harness"
 
 msgid "data.kit.cavalry.cuirass.note"
-msgstr "full plate over mail"
+msgstr "a breastplate over plates and mail"
 
 msgid "data.kit.cavalry.helmet.label"
-msgstr "Great helm"
+msgstr "Bascinet"
 
 msgid "data.kit.cavalry.helmet.note"
-msgstr "a knight's helm, the visor down"
+msgstr "a pointed helm with a hinged visor"
 
 msgid "data.kit.cavalry.horse.label"
 msgstr "Destrier"
 
 msgid "data.kit.cavalry.horse.note"
-msgstr "the horse under him"
+msgstr "barded in the same steel"
 
 msgid "data.kit.cavalry.lance.label"
 msgstr "Lance"
 
 msgid "data.kit.cavalry.lance.note"
-msgstr "ash with a vamplate; 3.3 m"
+msgstr "ash with a steel head; 2.7 m"
 
 msgid "data.kit.cavalry.shield.label"
 msgstr "Heater shield"
 
 msgid "data.kit.cavalry.shield.note"
-msgstr "green with a white pale; carried on his back, taken to the arm on guard"
+msgstr "in the realm's colour"
 
 msgid "data.kit.halberdier.cuirass.label"
 msgstr "Breastplate"
@@ -22766,6 +22811,9 @@ msgstr "no one left to feed · {where}{loss} · {arrived} units arrived · {fee}
 msgid "letter.marshal.town_feeds"
 msgstr "feeds {count}, none with under {days_as_days} in hand"
 
+msgid "letter.marshal.town_low"
+msgstr "the stores of {town} are running out, and nothing else feeds {regiments}. Name another town to supply them, or call them back."
+
 msgid "letter.marshal.unfed"
 msgstr "no town feeds {regiments}, and what they carry runs out in {days_as_days}. Name a town to supply them, or bring them into one of ours."
 
@@ -22810,9 +22858,6 @@ msgstr "they have nothing to eat"
 
 msgid "letter.now.leaving_morale"
 msgstr "their morale is down to {morale}"
-
-msgid "letter.now.leaving_training"
-msgstr "they are hardly trained"
 
 msgid "letter.now.leaving_unpaid"
 msgstr "they have had no full pay for {months_as_months}"
@@ -24337,7 +24382,7 @@ msgstr "The {building} at {manor} is complete."
 msgid "news.manor.stands_idle"
 msgstr "The {building} at {manor} stands {how}."
 
-#. a line of the news bar (RaidSystem.headlines, ArmySystem.arrival_headline; I18N step 21c2)
+#. a line of the news bar (DayNews.lines, ArmySystem.arrival_headline; I18N step 21c2)
 msgid "news.raid.begin"
 msgstr "{raider_realm}'s raiders are stripping {place}."
 
@@ -27600,6 +27645,9 @@ msgid_plural "ui.manors.tip"
 msgstr[0] "{name} — {province_name}\nPeople {people} · tax {tax} gold a month · value {value} gold\n{n} building · {works}"
 msgstr[1] "{name} — {province_name}\nPeople {people} · tax {tax} gold a month · value {value} gold\n{n} buildings · {works}"
 
+msgid "ui.manors.tip_unseen"
+msgstr "{name} — {province_name}\nPeople {people} · tax {tax} gold a month · value {value} gold"
+
 msgid "ui.manors.works"
 msgstr "works {work}"
 
@@ -28005,6 +28053,9 @@ msgstr "Sixty years · one crown · {count} seats at the table"
 
 msgid "ui.menu.unsaved"
 msgstr "This reign is not saved. Save Game keeps it."
+
+msgid "ui.menu.unsaved_load"
+msgstr "Loading drops what is not saved."
 
 msgid "ui.military.awaiting"
 msgstr "Unknown; awaiting a report"
@@ -29666,6 +29717,12 @@ msgstr "The steward's report for {Season} {month}, Year {year} is in."
 msgid "ui.shell.waits"
 msgstr "{character} waits to put a matter before you."
 
+msgid "ui.shell.waits_behind"
+msgstr "{character} is waiting to speak with you. Close this page to hear the matter."
+
+msgid "ui.shell.waits_behind_unnamed"
+msgstr "A matter is waiting for you. Close this page to hear it."
+
 msgid "ui.siege.open"
 msgstr "The siege"
 
@@ -29698,9 +29755,6 @@ msgstr "MAR"
 
 msgid "ui.skill_short.sk_steward"
 msgstr "STW"
-
-msgid "ui.speaker.clerk"
-msgstr "The court clerk"
 
 msgid "ui.speaker.council"
 msgstr "The Council"

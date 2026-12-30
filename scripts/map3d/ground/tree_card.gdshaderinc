@@ -42,10 +42,10 @@ uniform float far_value = 0.8;       // the brightness a crown keeps once a texe
 #include "res://scripts/map3d/ground/wind_gust.gdshaderinc"
 uniform float edge_aa = 0.0;         // the smooth shader: added to alpha_cut where coverage starts (above 0 the crowns thin)
 group_uniforms wind;
-uniform float lean_m = 3.2;          // a 30 m tree's top, any weather but rain and storm
-uniform float branch_m = 0.7;        // how far a limb moves inside the picture, m
-uniform float storm_lean_m = 6.0;    // the same in a blizzard
-uniform float storm_branch_m = 1.3;
+uniform float lean_m = 1.9;          // a 30 m tree's top, any weather but rain and storm
+uniform float branch_m = 0.42;       // how far a limb moves inside the picture, m
+uniform float storm_lean_m = 3.6;    // the same in a blizzard
+uniform float storm_branch_m = 0.78;
 uniform float rain_storm = 0.5;      // how far toward the storm's strengths full rain blows
 uniform float beat_hz = 0.4;         // a tree's own sway a second, each tree 0.85..1.15 of it
 uniform vec2 gust_fade_m = vec2(4000.0, 9000.0);  // the lean fades out between these camera distances

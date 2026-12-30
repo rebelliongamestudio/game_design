@@ -130,7 +130,7 @@ func test_every_link_a_star_reads_of_itself_is_in_the_galaxy() -> void:
 	for id: String in ["regiment:" + String(s.regiments.keys()[0]), "character:you",
 			"province:" + MapManors.home_province(data, s)]:
 		for r in data.ledger_links:
-			if r.status != "live" or not Ledger.type_of(id) in [r.from_type, r.to_type]:
+			if r.status != "live" or not LedgerType.id_of(id) in [r.from_type, r.to_type]:
 				continue
 			for reading in LedgerResolvers.run(r, data, s, id):
 				if reading.touches(id) and stars.has(reading.from) and stars.has(reading.to):
@@ -143,7 +143,7 @@ func test_every_link_a_star_reads_of_itself_is_in_the_galaxy() -> void:
 func test_the_house_index_gives_the_scans_manors() -> void:
 	LedgerResolvers.begin_memo()
 	for fam: String in [(s.characters["you"] as Character).family_name,
-			MapManors.house_name_of(data, MapManors.home_province(data, s))]:
+			Province.house_name_of(data, MapManors.home_province(data, s))]:
 		assert_eq(LedgerResolvers.manors_of_house(data, s, fam), MapManors.manors_of_house(data, s, fam), fam)
 	LedgerResolvers.end_memo()
 
@@ -185,7 +185,7 @@ func test_the_intel_level_cache_matches_the_call() -> void:
 ## The row that marks a type planned keeps it out, and nothing else does: with the row live its
 ## star stands.
 func test_a_planned_type_stands_once_its_row_is_live() -> void:
-	var row := Ledger.type_row(data, "faction")
+	var row := LedgerType.find(data, "faction")
 	row.status = "planned"
 	assert_null(Ledger.galaxy(data, s, {}).star("type:faction"))
 	row.status = "live"

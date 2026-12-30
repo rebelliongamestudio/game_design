@@ -86,7 +86,7 @@ func __letter() -> Missive:
 
 
 func __said(letter: Missive) -> Array:
-	return MissiveBoard.facts_of(repo, s, letter).map(func(f: Missive.Fact) -> String: return Words.fact_line(repo, s, f))
+	return MissiveBoard.facts_of(repo, s, letter).map(func(f: Missive.Fact) -> String: return Words.fact_line(NameAnswers.of(repo, s), f))
 
 
 func __town(town: String) -> String:
@@ -124,7 +124,11 @@ func test_what_a_town_has_promised_others_counts() -> void:
 	var near := __near(s, codes[0])
 	__stock(near[1], codes, 40)
 	__stock(near[2], codes, 40)
-	SupplyLine.edit_of(s, codes[3]).pending = SupplyLine.Point.new(near[1], 1000, 1)
+	var point := SupplyLine.Point.new()
+	point.town = near[1]
+	point.rate = 1000
+	point.order_id = 1
+	SupplyLine.edit_of(s, codes[3]).pending = point
 	var plan := SupplyRelief.plan(repo, s, low)
 	assert_eq(plan.shares[0].regiments, codes.slice(0, 3), "one is on its way to another town already")
 	assert_eq(plan.shares[0].town, near[1])
@@ -219,8 +223,8 @@ func __cut(town: String) -> void:
 		if foe.kingdom_code != repo.resolve_realm("player_realm") and not foe.is_naval:
 			ForeignRealm.edit_of(s, foe.kingdom_code).band = "Enemy"
 			var moved := Unit.edit_of(s, code)
-			moved.x = MapManors.burg_px(repo, town).x
-			moved.y = MapManors.burg_px(repo, town).y
+			moved.x = Burg.px_of(repo, town).x
+			moved.y = Burg.px_of(repo, town).y
 			break
 	assert_false(SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, codes[0], town)).is_empty(), "the road is cut")
 
@@ -234,8 +238,8 @@ func test_one_letter_and_one_order_for_all_of_them() -> void:
 		"Next town: %s can feed them for 40 days." % __town(near[1])])
 	var offers := MissiveBoard.orders_of(repo, s, letter)
 	assert_eq(offers.size(), 1)
-	assert_eq(Words.text(repo, s, offers[0].label), "Supply all 4 from %s" % __town(near[1]))
-	assert_true(offers[0].allowed(), Words.text(repo, s, offers[0].error))
+	assert_eq(Words.text(NameAnswers.of(repo, s), offers[0].label), "Supply all 4 from %s" % __town(near[1]))
+	assert_true(offers[0].allowed(), Words.text(NameAnswers.of(repo, s), offers[0].error))
 	for code in codes:
 		SupplyLine.edit_of(s, code).rate = 1200
 	__stock(near[1], codes, 80)
@@ -263,7 +267,7 @@ func test_the_page_says_and_offers_what_asking_for_each_does() -> void:
 	assert_eq([page.whole, page.facts.size(), page.orders], [false, 1, []], "what was written stands at once")
 	while not letters.read_on(page):
 		assert_eq(page.orders, [], "and the rest comes together")
-	assert_eq(page.facts.map(func(f: Missive.Fact) -> String: return Words.fact_line(repo, s, f)), __said(letter))
+	assert_eq(page.facts.map(func(f: Missive.Fact) -> String: return Words.fact_line(NameAnswers.of(repo, s), f)), __said(letter))
 	assert_eq(page.orders.map(func(o: OrderOffer) -> Dictionary: return o.to_dict()),
 		MissiveBoard.orders_of(repo, s, letter).map(func(o: OrderOffer) -> Dictionary: return o.to_dict()))
 	assert_eq([page.facts.size(), page.orders.size()], [2, 1], "the low stores and the next town; the order to it")

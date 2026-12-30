@@ -59,7 +59,7 @@ func bending() -> bool:
 func press(pos: Vector2) -> bool:
 	if aim == null or ctx == null or aim.code == "" or aim.dest.x < 0.0 or cam.camera == null:
 		return false
-	var grab := ctx.repo.bal("map3d_route_grab_px")
+	var grab := LookTables.number("map3d_route_grab_px")
 	var wps := aim.waypoints
 	for i in wps.size():
 		var at: Variant = screen_of(wps[i])

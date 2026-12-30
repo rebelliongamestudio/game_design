@@ -21,6 +21,8 @@ extends Map3DHudPiece
 @export var symbols: Map3DUnitSymbols
 ## A stack of far symbols opened or shut: what glows follows it.
 signal stack_toggled
+## A click opened a closed stack.
+signal stack_opened
 
 var _drawn := 0
 ## markers()' cut and the pose it was cut for (see there).
@@ -46,7 +48,7 @@ var _roads: Dictionary = {}
 func bind(p_ctx: Map3DContext, p_src: Map3DHudSources) -> void:
 	super(p_ctx, p_src)
 	if ctx != null:  # as the map loads, not in the frame that first shows a counter
-		Map3DDeclutter.prepare(ctx.repo.bal("map3d_declutter_step_px"), ctx.repo.bal("map3d_declutter_max_px"))
+		Map3DDeclutter.prepare(LookTables.number("map3d_declutter_step_px"), LookTables.number("map3d_declutter_max_px"))
 
 
 ## A fleet counter's height in design px: map_army_badge_native_px of the map
@@ -56,7 +58,7 @@ func badge_height() -> float:
 	if ctx == null:
 		return 0.0
 	var seen := float(ctx.meta.get("m_per_px", 50.0)) / maxf(cam.metres_per_pixel(), 0.0001)
-	return clampf(ctx.repo.bal("map_army_badge_native_px") * seen,
+	return clampf(LookTables.number("map_army_badge_native_px") * seen,
 		badge_min_px, badge_max_px)
 
 
@@ -70,7 +72,7 @@ func markers() -> Array:
 		_symbol_observations()
 		if _open != "" and not is_equal_approx(cam.distance, _open_m): _open = ""  # a change of zoom closes it
 		var layout_key := ["map_army_stack_gap_px", "map3d_declutter_step_px", "map3d_unit_stack_nudge_px",
-			"map3d_unit_stack_leave", "map3d_unit_symbol_sat", "map3d_unit_symbol_lum"].map(ctx.repo.bal)
+			"map3d_unit_stack_leave", "map3d_unit_symbol_sat", "map3d_unit_symbol_lum"].map(LookTables.number)
 		if symbols != null: layout_key.append_array([symbols.marker_size, symbols.card_step, symbols.glyphs.hash()])
 		var symbol_key := [cam.camera.global_transform, cam.view_size, cam.viewport_px_scale(), true,
 			_observations_key, _open, src.mode.theme, layout_key]
@@ -80,11 +82,10 @@ func markers() -> Array:
 		return _cache
 	# Asked up to three times a frame — the HUD's draw, Map3DPicker.pick_at and
 	# Map3DHudLandmarks' clearance — so it is cut once per camera pose: the pose,
-	# the view's size, the render scale, the layer's switch, the date, the
+	# the view's size, the render scale, the layer's switch, what the units are drawn by, the
 	# pieces' moves (they are obstacles) and the selection (placed first).
-	var st := src.game.state()
 	var key := [cam.camera.global_transform, cam.view_size, cam.viewport_px_scale(),
-		src.mode.military, st.tick if st != null else 0, st.day if st != null else 0,
+		src.mode.military, src.game.units.drawn_key(),
 		unit_rects().size(), src.units.moves(), src.selection.lit().duplicate()]
 	if key == _key:
 		return _cache
@@ -95,12 +96,7 @@ func markers() -> Array:
 
 ## Admission changes with world state, never with the camera's projection.
 func _symbol_observations() -> Dictionary:
-	var st := src.game.state()
-	var key := [ctx.repo, src.game.dev, ctx.repo.bal("player_sight_km"), ctx.repo.bal("ghost_keep_days"), st]
-	if st != null:  # worked out once a kernel revision (Map3DGameView.per_revision)
-		key.append_array(src.game.per_revision(&"armies", func() -> Array: return [st.absolute_day(), StateRecord.revision_of(st.regiments), StateRecord.revision_of(st.foes),
-			st.sightings.hash(), StateRecord.revision_of(st.sightings), st.army_roster.hash(), st.military_rosters.hash(), StateRecord.revision_of(st.military_rosters),
-			st.military_cohorts.hash(), st.province_owner.hash(), st.manor_province.hash(), src.game.sight.taken_key(), st.ai_hosts.hash(), StateRecord.revision_of(st.ai_hosts)]))
+	var key := [ctx.repo, src.game.dev, ctx.repo.bal("player_sight_km"), ctx.repo.bal("ghost_keep_days"), src.game.units.drawn_key()]
 	if key != _observations_key:
 		_observations = {"regiments": src.game.regiments(), "ghosts": src.game.ghosts()}
 		_observations_key = key
@@ -118,7 +114,7 @@ func _symbol_markers(observations: Dictionary = {}) -> Array:
 		points.append(point)
 	# grouped before the view's edge cuts any: a stack does not lose its cards one by one as it pans out
 	var cell := symbols.cell(ctx.repo)
-	var stacks := Map3DUnitStacks.group(points, _stacked, cell, cell * ctx.repo.bal("map3d_unit_stack_leave"))
+	var stacks := Map3DUnitStacks.group(points, _stacked, cell, cell * LookTables.number("map3d_unit_stack_leave"))
 	_stacked.clear()
 	for stack in stacks:
 		for code in stack.codes(): _stacked[code] = stack.lead.code
@@ -133,7 +129,7 @@ func _symbol_markers(observations: Dictionary = {}) -> Array:
 ## their look are. A cut writes `pos` anew in each, so a point is read within its cut only.
 func __standing(observations: Dictionary) -> Array[Map3DSymbolPoint]:
 	var key := [_observations_key, symbols, symbols.glyphs.hash(), symbols.ink,
-		ctx.repo.bal("map3d_unit_symbol_sat"), ctx.repo.bal("map3d_unit_symbol_lum")]
+		LookTables.number("map3d_unit_symbol_sat"), LookTables.number("map3d_unit_symbol_lum")]
 	if key == __stands_key: return __stands
 	var out: Array[Map3DSymbolPoint] = []
 	var hues: Dictionary = {}  # realm -> its frames' hue
@@ -167,7 +163,7 @@ func _opened(list: Array[Map3DSymbolMarker], stacks: Array[Map3DSymbolStack]) ->
 		if closed.codes.size() < 2: break
 		var stack: Map3DSymbolStack = stacks.filter(func(s: Map3DSymbolStack) -> bool: return s.lead.code == _stacked[_open])[0]
 		var members := stack.members
-		var places := Map3DUnitStacks.fan(members.size(), symbols.marker_size + Vector2.ONE * ctx.repo.bal("map_army_stack_gap_px"))
+		var places := Map3DUnitStacks.fan(members.size(), symbols.marker_size + Vector2.ONE * LookTables.number("map_army_stack_gap_px"))
 		list.remove_at(i)
 		for k: int in members.size(): list.append(symbols.marker(Map3DSymbolStack.new(members[k]), closed.anchor, places[k]))
 		return list
@@ -187,6 +183,7 @@ func opens_stack(picked: MapTarget) -> bool:
 	elif _open != "" and (picked == null or picked.kind != MapTarget.Kind.REGIMENT or _stacked.get(code, "") != _stacked.get(_open, "")):
 		_open = ""
 	if _open != was: stack_toggled.emit()
+	if closed: stack_opened.emit()
 	return closed
 
 

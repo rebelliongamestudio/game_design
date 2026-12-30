@@ -158,8 +158,8 @@ func test_a_wall_lands_a_surface_a_frame_and_then_nothing_is_sought() -> void:
 	add_child_autofree(layer)
 	layer.set_process(false)
 	layer.bind(ctx, null, null)
-	ctx.repo.balance["frame_share_ms"] = 6.0
-	ctx.share = add_child_autofree(FrameShare.new(ctx.repo))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	ctx.share = add_child_autofree(FrameShare.new())
 	ctx.share.set_process(false)
 	ctx.share.steps_a_frame = 5
 	layer.show_burgs(["A"], ["A"], {"A": __ring([0])}, Vector2.ZERO)
@@ -176,7 +176,7 @@ func test_a_wall_lands_a_surface_a_frame_and_then_nothing_is_sought() -> void:
 		if Time.get_ticks_msec() - waited > 20000:
 			fail_test("the wall never settles")
 			return
-	ctx.repo.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 	assert_gt(laid, 0)
 	assert_not_null(layer.__walls["A"].plain)
 	assert_not_null(layer.__walls["A"].carved)
@@ -186,11 +186,11 @@ func test_a_wall_lands_a_surface_a_frame_and_then_nothing_is_sought() -> void:
 func test_only_so_many_walls_are_built_at_once() -> void:
 	var ctx := Map3DContext.new(SuiteData.repo(), WORLD)
 	ctx.height_fn = __hill
-	ctx.repo.balance["frame_share_ms"] = 6.0
-	ctx.share = add_child_autofree(FrameShare.new(ctx.repo))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	ctx.share = add_child_autofree(FrameShare.new())
 	ctx.share.set_process(false)
 	ctx.share.steps_a_frame = Map3DLayerWalls.WORKERS
-	var uploads := ctx.repo.bal("frame_uploads")
+	var uploads := LookTables.number("frame_uploads")
 	var layer := Map3DLayerWalls.new()
 	add_child(layer)
 	layer.set_process(false)
@@ -202,7 +202,7 @@ func test_only_so_many_walls_are_built_at_once() -> void:
 	layer._process(0.0)
 	assert_eq(layer.__jobs.size(), 0, "nothing is read off the ground before the share's turn")
 	# the threads may be done at any time: what they made is not taken here
-	ctx.repo.balance["frame_uploads"] = 0.0
+	LookTables.numbers["frame_uploads"] = 0.0
 	for i in Map3DLayerWalls.WORKERS + 1:
 		layer._process(0.0)
 		ctx.share.share_out()
@@ -214,8 +214,8 @@ func test_only_so_many_walls_are_built_at_once() -> void:
 	layer.free()
 	for job: Map3DLayerWalls.Job in held:
 		assert_null(job.building)
-	ctx.repo.balance["frame_uploads"] = uploads
-	ctx.repo.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_uploads"] = uploads
+	LookTables.numbers["frame_share_ms"] = 0.0
 
 
 func test_a_layer_not_yet_bound_does_nothing() -> void:
@@ -278,3 +278,132 @@ func test_the_layer_follows_the_crowns_masons() -> void:
 	state.town_walls.clear()
 	layer.finish()
 	assert_null(layer.node_of(town), "another campaign's town is open")
+
+
+## A layer over `ctx`, showing `codes` of `houses`, all built.
+func __layer_of(ctx: Map3DContext, codes: Array, houses: Dictionary, game: Map3DGameView = null) -> Map3DLayerWalls:
+	var layer := Map3DLayerWalls.new()
+	layer.stone = load("res://scenes/map3d/materials/town_wall.tres")
+	layer.slate = load("res://scenes/map3d/materials/town_wall_slate.tres")
+	layer.ashlar = load("res://scenes/map3d/materials/town_wall_ashlar.tres")
+	add_child_autofree(layer)
+	layer.set_process(false)
+	layer.bind(ctx, game, null)
+	layer.show_burgs(codes, [], houses, Vector2(INF, INF))   # far from all: nothing carved
+	layer.finish()
+	return layer
+
+
+func __walled(houses: Dictionary, count: int) -> Array:
+	return houses.keys().filter(func(code: String) -> bool:
+		return houses[code].any(func(h: Map3DHouse) -> bool: return h.type == Map3DTownWall.CURTAIN)).slice(0, count)
+
+
+## The next map finds the walls the last one built: the same meshes, read by both, each wearing its own view's
+## materials, for the weather lies on those.
+func test_the_next_view_finds_the_walls_built() -> void:
+	Map3DAssetCache.clear()
+	var ctx := Map3DContext.new(SuiteData.repo(), WORLD)
+	var codes := __walled(ctx.houses(), 2)
+	assert_eq(codes.size(), 2)
+	var first := __layer_of(ctx, codes, ctx.houses())
+	var next := Map3DContext.new(SuiteData.repo(), WORLD)
+	var second := __layer_of(next, codes, next.houses())
+	for code: String in codes:
+		var a := first.node_of(code)
+		var b := second.node_of(code)
+		assert_same(a.mesh, b.mesh, "built once")
+		assert_eq(a.position, b.position)
+		assert_same(first.fires_of(code)[0], second.fires_of(code)[0], "its torches with it")
+		assert_gt(a.mesh.get_surface_count(), 0)
+		for i in a.mesh.get_surface_count():
+			assert_null(a.mesh.surface_get_material(i), "a shared mesh wears nothing of one view's")
+			assert_not_null(b.get_surface_override_material(i))
+			assert_ne(a.get_surface_override_material(i), b.get_surface_override_material(i), "each view its own")
+			assert_eq((a.get_surface_override_material(i) as ShaderMaterial).shader, (b.get_surface_override_material(i) as ShaderMaterial).shader)
+	Map3DAssetCache.clear()
+
+
+## What is not the same in every view is not kept: other ground under it, or masons still at work.
+func test_only_a_wall_that_is_the_same_everywhere_is_kept() -> void:
+	Map3DAssetCache.clear()
+	var ctx := Map3DContext.new(SuiteData.repo(), WORLD)
+	var code: String = __walled(ctx.houses(), 1)[0]
+	ctx.height_fn = __hill
+	__layer_of(ctx, [code], ctx.houses())
+	assert_null(Map3DAssetCache.wall(ctx.houses(), code, false), "a test's own ground")
+	ctx.height_fn = Callable()
+	var mesh := __layer_of(ctx, [code], ctx.houses()).node_of(code).mesh
+	assert_same(Map3DAssetCache.wall(ctx.houses(), code, false).mesh, mesh)
+	assert_null(Map3DAssetCache.wall(ctx.houses(), code, true), "carved, it is another")
+	assert_null(Map3DAssetCache.wall({code: []}, code, false), "of other houses")
+	var elsewhere := Map3DContext.new(SuiteData.repo(), WORLD, autofree(Node3D.new()))
+	assert_null(Map3DAssetCache.wall(elsewhere.houses(), code, false), "another world's ground")
+	var town := "redckingin"
+	var state := GameState.new()
+	var work := TownWall.new(town, 1, 90)
+	work.done = 50
+	state.town_walls = [work] as Array[TownWall]
+	var game := Map3DGameView.new(SuiteData.repo())
+	game.state_fn = func() -> GameState: return state
+	assert_not_null(__layer_of(elsewhere, [town], elsewhere.houses(), game).node_of(town), "half a wall")
+	assert_null(Map3DAssetCache.wall(elsewhere.houses(), town, false), "which goes on growing")
+	Map3DAssetCache.clear()
+
+
+## Another reign may come while a finished wall is being built, and there the town is open: the wall is neither
+## stood nor kept for the maps that follow. The other way about, the crown's own wall is built.
+func test_a_wall_that_lands_in_another_reign() -> void:
+	Map3DAssetCache.clear()
+	var repo := SuiteData.repo()
+	var ctx := Map3DContext.new(repo, WORLD)
+	LookTables.numbers["frame_share_ms"] = 6.0
+	ctx.share = add_child_autofree(FrameShare.new())
+	ctx.share.set_process(false)
+	var town := "redckingin"
+	var work := TownWall.new(town, 1, 90)
+	work.done = 90
+	var walled: Array[TownWall] = [work]
+	var open: Array[TownWall] = []
+	for finds: Array[TownWall] in [open, walled]:
+		var state := GameState.new()
+		state.town_walls = walled.duplicate()
+		var game := Map3DGameView.new(repo)
+		game.state_fn = func() -> GameState: return state
+		var layer: Map3DLayerWalls = autofree(Map3DLayerWalls.new())
+		layer.stone = load("res://scenes/map3d/materials/town_wall.tres")
+		layer.slate = load("res://scenes/map3d/materials/town_wall_slate.tres")
+		layer.ashlar = load("res://scenes/map3d/materials/town_wall_ashlar.tres")
+		add_child(layer)
+		layer.set_process(false)
+		layer.bind(ctx, game, null)
+		layer.show_burgs([town], [], ctx.houses(), Vector2(INF, INF))
+		layer._process(0.0)
+		layer.call("__next")
+		assert_eq(layer.__jobs.size() + layer.__landings.size(), 1, "the finished wall is being built")
+		state.town_walls.clear()
+		layer.call("__follow")
+		layer.call("__next")
+		if finds == walled:   # and back again, before anything has landed
+			state.town_walls.assign(walled)
+			layer.call("__follow")
+		layer.finish()
+		assert_eq(layer.node_of(town) != null, finds == walled, "as the reign it lands in has it")
+		assert_null(Map3DAssetCache.wall(ctx.houses(), town, false), "the crown's is not kept")
+	LookTables.numbers["frame_share_ms"] = 0.0
+	Map3DAssetCache.clear()
+
+
+## No more is kept than a reign's first view shows; the one longest unasked goes first.
+func test_only_so_many_walls_are_kept() -> void:
+	Map3DAssetCache.clear()
+	var houses := Map3DContext.new(SuiteData.repo(), WORLD).houses()
+	var most: int = Map3DAssetCache.WALLS_KEPT[false]
+	for i in most:
+		Map3DAssetCache.keep_wall(houses, "town_%d" % i, false, Map3DAssetCache.KeptWall.new())
+	assert_not_null(Map3DAssetCache.wall(houses, "town_0", false), "asked for again")
+	Map3DAssetCache.keep_wall(houses, "one_more", false, Map3DAssetCache.KeptWall.new())
+	assert_not_null(Map3DAssetCache.wall(houses, "town_0", false))
+	assert_null(Map3DAssetCache.wall(houses, "town_1", false), "the longest unasked is gone")
+	assert_not_null(Map3DAssetCache.wall(houses, "one_more", false))
+	Map3DAssetCache.clear()

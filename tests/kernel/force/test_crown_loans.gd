@@ -98,12 +98,16 @@ func test_a_house_at_minus_26_will_not_lend() -> void:
 	var req := ActionRequest.make("LOAN_BORROW", {"lender": "Harrow", "gold": 100, "security": {"manor": _manor_worth(100)}})
 	assert_eq(_refused(req), "order.refused.will_not_lend")
 
+func __borrow_refused(lender: String, gold: int, security: Dictionary) -> Dictionary:
+	return CrownOrders.of(data, s, ActionRequest.make("LOAN_BORROW", {"lender": lender, "gold": gold, "security": security})).refusal(0.0)
+
+
 func test_a_security_worth_less_than_the_sum_is_refused() -> void:
 	_rich_harrow()
 	var cell := _manor_worth(100)
 	var worth := CrownLoans.security_worth(data, s, CrownLoan.Security.of_manor(cell))
 	HouseBook.edit_of(s, "Harrow").purse = s.houses["Harrow"].purse + worth
-	var why := CrownLoans.refusal(data, s, "Harrow", worth + 1, {"manor": cell})
+	var why := __borrow_refused("Harrow", worth + 1, {"manor": cell})
 	assert_eq(String(why["key"]), "order.refused.security_short")
 	assert_eq(int(why["params"]["gold"]), worth)
 
@@ -121,8 +125,8 @@ func test_a_manor_that_is_not_the_crowns_is_no_security() -> void:
 		if not MapManors.is_crowns(data, s, c):
 			cell = c
 			break
-	assert_eq(String(CrownLoans.refusal(data, s, "Harrow", 10, {"manor": cell})["key"]), "order.refused.bad_security")
-	assert_eq(String(CrownLoans.refusal(data, s, "Harrow", 10, {"tariff": "nowhere"})["key"]), "order.refused.bad_security")
+	assert_eq(String(__borrow_refused("Harrow", 10, {"manor": cell})["key"]), "order.refused.bad_security")
+	assert_eq(String(__borrow_refused("Harrow", 10, {"tariff": "nowhere"})["key"]), "order.refused.bad_security")
 
 func test_the_guilds_lend_from_their_stock() -> void:
 	var stock := int(data.bal("guild_loan_stock"))
@@ -132,11 +136,11 @@ func test_the_guilds_lend_from_their_stock() -> void:
 	var first := mini(CrownLoans.security_worth(data, s, CrownLoan.Security.of_tariff(town)), stock - 1)
 	_ok(ActionRequest.make("LOAN_BORROW", {"lender": "guilds", "gold": first, "security": {"tariff": town}}))
 	assert_eq(CrownLoans.can_lend(data, s, "guilds"), stock - first)
-	var why := CrownLoans.refusal(data, s, "guilds", stock - first + 1, {"manor": cell})
+	var why := __borrow_refused("guilds", stock - first + 1, {"manor": cell})
 	assert_eq(String(why["key"]), "order.refused.lender_short")
 	assert_eq(int(why["params"]["gold"]), stock - first)
 	s.loans[0].sum = stock
-	assert_eq(String(CrownLoans.refusal(data, s, "guilds", 0, {})["key"]), "order.refused.lender_empty", "nothing left to lend")
+	assert_eq(String(__borrow_refused("guilds", 0, {})["key"]), "order.refused.lender_empty", "nothing left to lend")
 	assert_eq(Msg.key_of(RealmCards.borrow_action(data, s, "guilds").label), "card.order.loan_borrow_none")
 
 func test_a_realm_lends_from_its_treasury() -> void:
@@ -151,7 +155,7 @@ func test_a_realm_lends_from_its_treasury() -> void:
 	assert_almost_eq(float(WorldFigures.value_of(data, s, path)), theirs - gold, 0.001)
 	assert_eq(int(s.metrics["treasury"]), treasury + gold - 2)
 	assert_eq(CrownLoans.lender_kind(data, s, "corwyn"), "realm")
-	assert_eq(String(CrownLoans.refusal(data, s, "corwyn", 1, {"manor": _manor_worth(1)})["key"]),
+	assert_eq(String(__borrow_refused("corwyn", 1, {"manor": _manor_worth(1)})["key"]),
 		"order.refused.bad_security", "a foreign lender takes a tariff only")
 
 func test_the_guilds_take_no_manor() -> void:

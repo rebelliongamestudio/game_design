@@ -77,13 +77,13 @@ static func _cell_index(repo: DataRepository) -> Image:
 
 ## A kind's ground look: (wet, mud, snow, overcast).
 static func channels(repo: DataRepository, kind: String) -> Color:
-	var k := Weather.kind_of(repo, kind)
+	var k := WeatherKind.find(repo, kind)
 	return Color(k.wet, k.mud, k.snow, k.overcast)
 
 
 ## A kind's falling weather: (rainfall, snowfall, gust).
 static func fall(repo: DataRepository, kind: String) -> Vector3:
-	var k := Weather.kind_of(repo, kind)
+	var k := WeatherKind.find(repo, kind)
 	return Vector3(k.rainfall, k.snowfall, k.gust)
 
 

@@ -107,7 +107,7 @@ func test_a_write_to_any_field_of_a_draft_shows() -> void:
 ## Writes every saved field of `held`, one at a time: each shows in the hash of `field_of_state` alone.
 func _assert_every_write_shows(field_of_state: String, held: Object) -> void:
 	for field: String in _fields(held):
-		if field in ["revision", "__shared", "__plan_kept"] and held is StateRecord:   # not saved
+		if field in ["revision", "__shared", "__plan_kept", "__read", "__is_read"] and held is StateRecord:   # not saved
 			continue
 		var changed := _changed_by(func() -> void: held.set(field, _other(held.get(field))))
 		assert_eq(changed, [field_of_state], "%s: %s" % [field_of_state, field])
@@ -172,7 +172,7 @@ func test_whether_a_change_is_counted_in_whole_ones_shows() -> void:
 ## A new field kept by hand needs a test above: nothing else sees that its insides are hashed.
 func test_the_fields_kept_by_hand_are_known_ones() -> void:
 	var known: Array[String] = ["whole", "subject", "orders", "suggestions", "claim_resolutions",
-		"request"]   # EventEffects.Ordered's: no save holds it
+		"request"]   # Effect.Ordered's: no save holds it
 	for c: Dictionary in ProjectSettings.get_global_class_list():
 		if String(c["path"]).begins_with("res://scripts/kernel/"):
 			var script: Script = load(c["path"])

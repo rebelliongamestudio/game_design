@@ -11,8 +11,8 @@ var data: DataRepository
 func before_all() -> void:
 	data = SuiteData.repo()
 
-## The codes `execute` has a branch for: its match arms, each a code or a class's
-## constant holding one, and the prisoner codes it hands on whole.
+## The codes `execute` carries out: those with a class of their own (CrownOrders), its match arms, each
+## a code or a class's constant holding one, and the prisoner codes it hands on whole.
 func _executed_codes() -> Dictionary:
 	var source := SourceCode.of("res://scripts/kernel/orders/action_system.gd")
 	var body := source.substr(source.find("\nfunc execute("))
@@ -20,6 +20,9 @@ func _executed_codes() -> Dictionary:
 	var arm := RegEx.create_from_string("(?m)^\\t\\t%s(?:, %s)*:\\s*$" % [one, one])
 	var code := RegEx.create_from_string("\"([A-Z_]+)\"|([A-Z][A-Za-z0-9]*)\\.([A-Z_]+)")
 	var out := {"PRISONER_PROPOSE": true, "PRISONER_RESPOND": true, "PRISONER_SETTLE": true}
+	for one_code: String in data.actions:
+		if CrownOrders.of(data, GameState.new(), ActionRequest.make(one_code)) != null:
+			out[one_code] = true
 	for found: RegExMatch in arm.search_all(body):
 		for name: RegExMatch in code.search_all(found.get_string()):
 			out[name.get_string(1) if name.get_string(1) != "" else _constant(name.get_string(2), name.get_string(3))] = true
@@ -40,7 +43,7 @@ func test_every_code_is_executed_or_listed_as_not() -> void:
 	var handled := _executed_codes()
 	for code: String in data.actions:
 		assert_eq(handled.has(code), ActionRule.executes(data, code),
-			"%s has a branch in execute, or is listed as not executed" % code)
+			"%s is carried out by a class or a branch in execute, or is listed as not executed" % code)
 
 func test_every_listed_code_has_a_row() -> void:
 	for code: String in _not_executed():
@@ -101,7 +104,7 @@ func test_an_area_task_that_is_carried_out_is_accepted() -> void:
 
 func __catalog() -> String:
 	var state := SuiteData.campaign(data, 42)
-	return PromptBuilder.action_catalog(state, data, LawAnswers.new(data, func() -> GameState: return state), LandAnswers.new(data, func() -> GameState: return state), SuiteData.court(data, state), MusterAnswers.new(data, func() -> GameState: return state))
+	return PromptBuilder.action_catalog(SuiteData.kernel(data, state))
 
 func test_the_model_is_told_the_kinds_of_area_task_that_are_built() -> void:
 	assert_string_contains(__catalog(),

@@ -80,7 +80,7 @@ var _nz := 2
 var _y_scale := 0.0
 var _relief: Image
 var __relief_work: WarRelief   # the relief being worked out for the next lay
-var __pictures: WarPictures   # the wall map and the chart, painted at the first lay
+var __pictures: WarPictures   # the wall map and the chart, painted by the first lay (make_ready)
 var _inks := WarRoomInk.new()
 var _dwell := WarHoverDwell.new()
 var _detail_state: Dictionary = {}   # the near-zoom patch drawn now: {level, rect, key}
@@ -89,6 +89,8 @@ var _selected := ""
 var _font: Font
 var _caps: Font
 var _chart_built := false
+var __ready_for: Array = []   ## [repository, its derived_generation, share] the works on hand are for
+var __dressed_for: Array = []   ## the same, for the wall's pictures
 var _swap := WarSheetSwap.new()
 var _plan_input := WarPlanInput.new()
 var _pointer := WarRoomPointer.new()
@@ -136,17 +138,19 @@ func _ready() -> void:
 ## regiment it does not name stands at WarRoomAnswers.place_of. `share`
 ## is the frame's (Session.frame_share), null for a room whose work is done at once.
 func bind(repo: DataRepository, state_fn: Callable, paused_fn: Callable, drawn_fn := Callable(), share: FrameShare = null) -> void:
-	__relief_work = WarRelief.new(share)
-	__pictures = WarPictures.new(share)
+	__take_works(repo, share)
 	st.repo = repo
 	_state_fn = state_fn
 	st.room = WarRoomAnswers.new(repo, state_fn)
 	st.sight = SightAnswers.new(repo, state_fn)
 	st.units = UnitAnswers.new(repo, state_fn, Callable(), st.sight)
 	st.orders = OrderAnswers.new(repo, state_fn)
+	st.names = NameAnswers.new(repo, state_fn)
+	st.plans = PlanAnswers.new(repo, state_fn)
 	st.couriers = CourierAnswers.new(repo, state_fn)
 	st.land = LandAnswers.new(repo, state_fn)
 	st.letters = LetterAnswers.new(repo, state_fn)
+	st.supply = SupplyAnswers.new(repo, state_fn)
 	_paused_fn = paused_fn
 	_drawn_fn = drawn_fn
 	_pieces.setup(repo, self)
@@ -156,23 +160,54 @@ func bind(repo: DataRepository, state_fn: Callable, paused_fn: Callable, drawn_f
 	_pennants.setup(repo, self)
 	_pointer.setup(self, repo, {"hud": %Hud, "plan_hud": %PlanHud, "pieces": _pieces, "pennants": _pennants, "camera": _camera,
 		"arrows": _arrows, "chart": _chart})
-	st.table_w = repo.bal("war_table_w_m")
-	_rig.distance = repo.bal("war_cam_distance_m")
-	_rig.pitch_near_deg = repo.bal("war_cam_pitch_near_deg")
-	_rig.pitch_mid_deg = repo.bal("war_cam_pitch_mid_deg")
-	_rig.pitch_far_deg = repo.bal("war_cam_pitch_far_deg")
-	_rig.mid_distance = repo.bal("war_cam_distance_m")
-	_rig.min_distance = repo.bal("war_cam_min_m")
-	_rig.max_distance = repo.bal("war_cam_max_m")
-	var clear := repo.bal("war_cam_wall_clear_m")
-	var half := repo.bal("war_room_floor_x_m") - clear
-	var z0 := repo.bal("war_room_floor_z_min_m") + clear
-	_rig.room = Rect2(-half, z0, half * 2.0, repo.bal("war_room_floor_z_max_m") - clear - z0)
+	st.table_w = LookTables.number("war_table_w_m")
+	_rig.distance = LookTables.number("war_cam_distance_m")
+	_rig.pitch_near_deg = LookTables.number("war_cam_pitch_near_deg")
+	_rig.pitch_mid_deg = LookTables.number("war_cam_pitch_mid_deg")
+	_rig.pitch_far_deg = LookTables.number("war_cam_pitch_far_deg")
+	_rig.mid_distance = LookTables.number("war_cam_distance_m")
+	_rig.min_distance = LookTables.number("war_cam_min_m")
+	_rig.max_distance = LookTables.number("war_cam_max_m")
+	var clear := LookTables.number("war_cam_wall_clear_m")
+	var half := LookTables.number("war_room_floor_x_m") - clear
+	var z0 := LookTables.number("war_room_floor_z_min_m") + clear
+	_rig.room = Rect2(-half, z0, half * 2.0, LookTables.number("war_room_floor_z_max_m") - clear - z0)
 	WarRoomLights.bind(repo, candles())
 	set_tier(Map3DQuality.resolve_here(GameSettings.path))
 	var env: WorldEnvironment = %Env
 	env.environment.background_color = LookTables.all().war_palette["background"]
+
+
+## Begins on threads what the first lay would wait for, while the room is shut: the wall's two pictures and,
+## with a reign, the relief of its home sheet `index` (-1: none yet). They read the pack's tables alone. Asked
+## again it begins only what is new: another home, another pack.
+func make_ready(repo: DataRepository, share: FrameShare, index := -1) -> void:
+	__take_works(repo, share)
+	__dress_wall(repo)
+	if index >= 0 and st.sheet < 0:
+		__relief_work.begin(repo, WarSheets.union(repo, [index]), _relief)
+
+
+func __take_works(repo: DataRepository, share: FrameShare) -> void:
+	var key := [repo, DataRepository.derived_generation, share]
+	if key == __ready_for:
+		return
+	__ready_for = key
+	__relief_work = WarRelief.new(share)
+	__pictures = WarPictures.new(share)
 	_relief = WarRoomTable.relief_of(repo)
+
+
+func __dress_wall(repo: DataRepository) -> void:
+	if __ready_for == __dressed_for:
+		return
+	__dressed_for = __ready_for
+	WarRoomWall.build_chart(_chart, repo, lettering(), _relief, __pictures)
+	var wall_map := get_node_or_null(^"%WallMap") as MeshInstance3D
+	if wall_map != null:
+		WarRoomWall.build_wall_map(wall_map, repo, _relief, __pictures)
+	if WarBake.of(repo) != null:
+		_relief = null   # the painters have it; the sheets' reliefs come from the bake
 
 
 ## The graphics tier: the view renders at window px x its render scale, with
@@ -352,10 +387,7 @@ func lay_sheet(index: int) -> void:
 	__relief_work.begin(st.repo, _union, _relief)   # begun already when the sheet was rolled
 	if not _chart_built:
 		_chart_built = true
-		WarRoomWall.build_chart(_chart, st.repo, lettering(), _relief, __pictures)
-		var wall_map := get_node_or_null(^"%WallMap") as MeshInstance3D
-		if wall_map != null:
-			WarRoomWall.build_wall_map(wall_map, st.repo, _relief, __pictures)
+		__dress_wall(st.repo)
 	st.rect = _union["rect"]
 	st.table_w = WarRoomTable.width_for(st.repo, _union)
 	_depth = WarRoomTable.depth_m(st.rect, st.table_w)
@@ -375,13 +407,13 @@ func lay_sheet(index: int) -> void:
 	_rig.bounds = Rect2(-st.table_w * 0.5, -_depth * 0.5, st.table_w, _depth)
 	_rig.target = Vector3.ZERO
 	_rig.yaw_deg = 0.0
-	_rig.distance = st.repo.bal("war_cam_distance_m")
+	_rig.distance = LookTables.number("war_cam_distance_m")
 	apply_camera()
 	WarRoomWall.lay_arrows(_arrows, st.repo, _tray, index, st.table_w, _depth, lettering())
 	_tray_nodes.sync(_tray)
 	_pieces.rebuild(state())
 	_plan_pieces.rebuild(state())
-	_pennants.rebuild(state(), true)
+	_pennants.rebuild(true)
 	supply_marks.read()
 	_pointer.redraw()
 	_plan_input.keep_on_sheet()
@@ -447,22 +479,22 @@ func _process(delta: float) -> void:
 	if not hover_allowed():
 		if _dwell.clear():
 			hover_cleared.emit()
-	elif _dwell.step(delta, st.repo.bal("war_hover_delay_s")):
+	elif _dwell.step(delta, LookTables.number("war_hover_delay_s")):
 		var at := _dwell.at
 		var pk := pack_at(at)
 		var piece := piece_under(at)
-		var plan := "" if piece != "" else _plan_pieces.pick(_camera, window_scale(), at, st.repo.bal("war_pick_px"))
+		var plan := "" if piece != "" else _plan_pieces.pick(_camera, window_scale(), at, LookTables.number("war_pick_px"))
 		if piece != "":
 			piece_hovered.emit(piece, at)   # its combat figures
 		elif plan != "":
 			plan_hovered.emit(plan, at)   # a supposed piece: its men on this ground (the same slip)
-		elif pk.x >= 0.0 and WarRoomPicks.nearest(_pennants.screen_hits(_camera, window_scale()), at, st.repo.bal("war_pick_px")) == "":
+		elif pk.x >= 0.0 and WarRoomPicks.nearest(_pennants.screen_hits(_camera, window_scale()), at, LookTables.number("war_pick_px")) == "":
 			ground_hovered.emit(pk, at)
 	if board.mode == "table" and not rolling():
 		_ants_t += delta
 		(%Hud as WarHud).set_phase(_ants_t)   # the intel hints' marching ants
 	var flying := board.step(delta)
-	if not flying and (_rig.step(delta, st.repo.bal("war_cam_north_s")) or key_pan(delta)):
+	if not flying and (_rig.step(delta, LookTables.number("war_cam_north_s")) or key_pan(delta)):
 		apply_camera()
 	if not _swap.active():
 		return
@@ -566,7 +598,7 @@ func key_pan(delta: float) -> bool:
 	var dir := WarRoomGestures.key_dir()
 	if dir == Vector2.ZERO:
 		return false
-	_rig.pan_view(dir * _rig.distance * st.repo.bal("war_key_pan_screens_per_s") * delta)
+	_rig.pan_view(dir * _rig.distance * LookTables.number("war_key_pan_screens_per_s") * delta)
 	return true
 
 
@@ -601,14 +633,14 @@ func _paint_intel(mat: ShaderMaterial) -> void:
 	_intel_busy = true
 	var laid := _union
 	var sheet := sheet_key()
-	var tex := await _inks.intel_for(st.repo, state(), st.room, st.land, st.letters, laid, _ink_viewport, _ink, lettering(),
+	var tex := await _inks.intel_for(st.repo, st.names, st.room, st.land, st.letters, laid, _ink_viewport, _ink, lettering(),
 		func() -> bool: return is_inside_tree() and sheet == sheet_key())
 	if tex != null and sheet == sheet_key():
 		mat.set_shader_parameter("intel_tex", tex)
 	# the staff's plan layer after it, on the same viewport
-	var key := WarPlanInk.cache_key(state(), sheet)
+	var key := WarPlanInk.cache_key(st.plans.key(), sheet)
 	var plan_off := _plan_hidden
-	var plan := await _inks.plan_for(st.repo, state(), laid, _ink_viewport, _ink, lettering(), _caps,
+	var plan := await _inks.plan_for(st.repo, st.plans, laid, _ink_viewport, _ink, lettering(), _caps,
 		func() -> bool: return is_inside_tree() and sheet == sheet_key(), plan_off)
 	_intel_busy = false
 	if plan != null and sheet == sheet_key():
@@ -681,17 +713,17 @@ func _update_detail() -> void:
 	_detail_state = now
 	var r: Rect2 = now["rect"]
 	var vp: SubViewport = %DetailViewport
-	var w := int(st.repo.bal("war_detail_texture_px"))
+	var w := int(LookTables.number("war_detail_texture_px"))
 	vp.size = Vector2i(w, maxi(1, ceili(w * r.size.y / r.size.x)))
 	var ink_k := st.rect.size.x / r.size.x * float(w) / float(WarRoomInk.tex_size(st.repo, st.rect).x)
 	var widths := {}
 	for k: String in WarRoomInk.INK_PX:
-		widths[k] = st.repo.bal("war_ink_%s_px" % k) * ink_k
+		widths[k] = LookTables.number("war_ink_%s_px" % k) * ink_k
 	for k: String in WarRoomInk.INK_RATIOS:
-		widths[k] = st.repo.bal("war_ink_%s" % k)
-	widths["mark"] = st.repo.bal("war_mark_px") * ink_k
-	widths["mark_reach_alpha"] = st.repo.bal("war_mark_reach_alpha")
-	widths["mark_reach"] = st.repo.bal("war_mark_reach_px") * ink_k
+		widths[k] = LookTables.number("war_ink_%s" % k)
+	widths["mark"] = LookTables.number("war_mark_px") * ink_k
+	widths["mark_reach_alpha"] = LookTables.number("war_mark_reach_alpha")
+	widths["mark_reach"] = LookTables.number("war_mark_reach_px") * ink_k
 	var row := _union
 	(%DetailInk as WarInkPainter).paint(WarSheetInk.strokes(st.repo, st.land, row, w, WarBake.of(st.repo), r),
 		LookTables.all().war_palette, widths, lettering())
@@ -701,7 +733,7 @@ func _update_detail() -> void:
 	mat.set_shader_parameter("detail_uv", Vector4((r.position.x - st.rect.position.x) / st.rect.size.x,
 		(r.position.y - st.rect.position.y) / st.rect.size.y, (r.end.x - st.rect.position.x) / st.rect.size.x,
 		(r.end.y - st.rect.position.y) / st.rect.size.y))
-	mat.set_shader_parameter("detail_feather", st.repo.bal("war_detail_feather"))
+	mat.set_shader_parameter("detail_feather", LookTables.number("war_detail_feather"))
 	mat.set_shader_parameter("detail_on", 1.0)
 
 
@@ -795,7 +827,7 @@ func refresh() -> void:
 	if st.sheet >= 0:
 		_paint_intel(_table.get_active_material(0) as ShaderMaterial)
 	_pieces.update(state())
-	_pennants.rebuild(state())
+	_pennants.rebuild()
 	supply_marks.read()
 	_pointer.redraw()
 
@@ -880,7 +912,7 @@ func click_through(at: Vector2, shift: bool) -> void:
 func piece_under(screen_px: Vector2) -> String:
 	if rolling():
 		return ""
-	return _pieces.pick(_camera, window_scale(), screen_px, st.repo.bal("war_pick_px"))
+	return _pieces.pick(_camera, window_scale(), screen_px, LookTables.number("war_pick_px"))
 
 
 func _ground_under(screen_px: Vector2) -> Vector3:
@@ -894,7 +926,7 @@ func _ground_under(screen_px: Vector2) -> Vector3:
 func _plan_right_click(at: Vector2) -> void:
 	if aim.aiming or piece_under(at) != "":
 		return
-	var radius := st.repo.bal("war_pick_px")
+	var radius := LookTables.number("war_pick_px")
 	var pid := _plan_pieces.pick(_camera, window_scale(), at, radius)
 	if pid != "":
 		plan_menu_requested.emit(pid, at)
@@ -945,12 +977,12 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		return
 	if event is InputEventMouseMotion:
-		tooltip_text = Words.say(st.repo, null, "ui.war.view.study_board") if board.uv((event as InputEventMouseMotion).position).x >= 0.0 else ""
+		tooltip_text = Words.say(st.names, "ui.war.view.study_board") if board.uv((event as InputEventMouseMotion).position).x >= 0.0 else ""
 		var hm := event as InputEventMouseMotion
 		if hm.button_mask != 0:
 			if _dwell.clear():
 				hover_cleared.emit()
-		elif _dwell.moved(hm.position, st.repo.bal("war_hover_still_px")):
+		elif _dwell.moved(hm.position, LookTables.number("war_hover_still_px")):
 			hover_cleared.emit()
 	var mb := event as InputEventMouseButton
 	var mm := event as InputEventMouseMotion

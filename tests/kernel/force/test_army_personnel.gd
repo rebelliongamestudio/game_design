@@ -151,8 +151,8 @@ func test_foraging_wounds_use_the_same_ledger_without_changing_population() -> v
 func test_desertion_fraction_and_releases_are_consumed_once_per_day() -> void:
 	repo.balance["desert_permille_per_day"] = 1
 	repo.balance["desert_morale"] = 101
-	repo.balance["desert_training"] = 101
 	repo.balance["desert_supply_days"] = 100
+	repo.balance["army_unpaid_desert_months"] = 0
 	for law: String in ["fine", "lenient", "hanging"]:
 		repo.balance["desert_mult_" + law] = 1000
 	Regiment.edit_of(state, code).supplies = 0
@@ -187,7 +187,6 @@ func test_released_prisoners_do_not_count_as_desertion() -> void:
 	assert_eq(Desertion.total(state, code), 0)
 	repo.balance["desert_permille_per_day"] = 100
 	repo.balance["desert_morale"] = 101
-	repo.balance["desert_training"] = 0
 	repo.balance["desert_supply_days"] = -1
 	for law: String in ["fine", "lenient", "hanging"]:
 		repo.balance["desert_mult_" + law] = 1000

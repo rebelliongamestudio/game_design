@@ -27,7 +27,7 @@ func _init() -> void:
 		quit(1)
 		return
 	var state := CampaignFactory.new_campaign(repo, 44)
-	print("pack %s, seed 44, %s" % [map, Words.text(null, null, Calendar.date(state.tick, state.day))])
+	print("pack %s, seed 44, %s" % [map, Words.text(null, Calendar.date(state.tick, state.day))])
 	print("")
 	print("CROWN metrics at start")
 	for k: String in ["treasury", "grain", "strategic", "unrest", "legitimacy",
@@ -48,7 +48,7 @@ func _init() -> void:
 	if row != null:
 		print("  %s, %s, population %s, area %s" % [row.full_name,
 			row.kingdom_code, row.population, row.area])
-	print("  house           %s" % MapManors.house_name_of(repo, province))
+	print("  house           %s" % Province.house_name_of(repo, province))
 	print("  controller      %s" % MapManors.controller_of(repo, state, province))
 	print("  month           %s" % [RealmEconomy.province(repo, state, province)])
 	var nb: Dictionary = MapManors.province_neighbours(repo)
@@ -59,7 +59,7 @@ func _init() -> void:
 	for cell: int in MapManors.manors_of_province(repo, province, state):
 		var line := RealmEconomy.line_of(repo, state, cell)
 		print("  %-8d %-18s %-10s %8d %8d %8d %8d %10d" % [cell,
-			MapManors.label_of(repo, cell), ManorFocus.focus_of(repo, state, cell),
+			ManorPlace.label_of(repo, cell), ManorFocus.focus_of(repo, state, cell),
 			int(line["people"]), int(line["tax"]), int(line["civil"]), int(line["units"]),
 			int(ManorPrice.price_of(repo, state, cell))])
 	if ticks > 0:
@@ -82,7 +82,7 @@ func _init() -> void:
 			for family: String in state.houses:
 				purses_held += HouseContract.purse_of(state, family)
 			print("  %-16s %10d %10d %10d %10d %10d %8.1f %8.1f" % [
-				Words.text(null, null, Calendar.date(state.tick, 1)),
+				Words.text(null, Calendar.date(state.tick, 1)),
 				int(state.metrics["treasury"]), int(state.metrics["grain"]),
 				int(state.metrics["lord_gold"]), int(state.metrics["lord_civil"]),
 				purses_held, float(state.metrics["unrest"]), float(state.metrics["peasant_contentment"])])

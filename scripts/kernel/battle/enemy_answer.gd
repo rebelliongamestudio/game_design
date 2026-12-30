@@ -217,7 +217,7 @@ static func spared(repo: DataRepository, state: GameState, host: String) -> Arra
 	var free := ArmySystem.live_regiments(repo, state, host).filter(func(code: String) -> bool:
 		var tie := (state.foes[code] as Regiment).tie
 		return Battle.of(state, code) == null and tie.disengaging == 0 and tie.let_go.is_empty() \
-			and tie.let_go_until < 0 and Units.can_fight(repo, state, code) and not BattleBreak.worn(repo, state, code))
+			and tie.let_go_until < 0 and Units.can_fight(repo, state, code) and not MilitaryQuality.worn(repo, state, code))
 	var mind := HostMind.of(state, host)
 	if mind == null or not mind.mode in TOWN_MODES or mind.target_id == "":
 		return free

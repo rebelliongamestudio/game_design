@@ -1,6 +1,6 @@
 extends SessionTest
-## No single press loses an unsaved reign (GameRoot): the pause menu's Restart and Quit to
-## Desktop, and the window's own close, ask for a second press while the reign holds what its
+## No single press loses an unsaved reign (GameRoot): the pause menu's Load Game, Restart and Quit
+## to Desktop, and the window's own close, ask for a second press while the reign holds what its
 ## save does not; R ends no reign.
 
 
@@ -43,7 +43,7 @@ func _close_window(r: GameRoot) -> void:
 
 
 func _unsaved_line() -> String:
-	return Words.say(null, null, "ui.menu.unsaved")
+	return Words.say(null, "ui.menu.unsaved")
 
 
 func test_restart_asks_once_and_the_second_press_restarts() -> void:
@@ -96,7 +96,7 @@ func test_another_press_takes_the_asking_back() -> void:
 	_press(r, "Quit")
 	assert_eq(__quits, 0, "a menu opened again asks again")
 	_press(r, "SaveGame")
-	assert_eq(_status(r), Words.say(null, null, "ui.menu.saved"))
+	assert_eq(_status(r), Words.say(null, "ui.menu.saved"))
 
 
 func test_the_windows_close_asks_as_quit_does() -> void:
@@ -116,6 +116,82 @@ func test_the_windows_close_on_the_title_quits() -> void:
 	_press(r, "Restart")
 	_close_window(r)
 	assert_eq(__quits, 1)
+
+
+## Saves, plays a day on, and answers with the day the save holds.
+func _save_and_play_on(r: GameRoot) -> int:
+	_press(r, "SaveGame")
+	var saved := session.kernel.state.day
+	session.run(&"advance_day")
+	assert_ne(session.kernel.state.day, saved)
+	return saved
+
+
+func test_load_asks_once_and_the_second_press_loads() -> void:
+	var r: GameRoot = await _menu()
+	var saved := _save_and_play_on(r)
+	var played := session.kernel.state.day
+	var plain := _label(r, "LoadGame")
+	_press(r, "LoadGame")
+	await wait_process_frames(2)
+	assert_eq(session.kernel.state.day, played, "the first press only asks")
+	assert_eq(_status(r), Words.say(null, "ui.menu.unsaved_load"))
+	assert_ne(_label(r, "LoadGame"), plain, "the button says it waits for a second press")
+	_press(r, "LoadGame")
+	await wait_process_frames(2)
+	assert_eq(session.kernel.state.day, saved)
+
+
+func test_load_with_nothing_unsaved_loads_at_once() -> void:
+	var r: GameRoot = await _menu()
+	_press(r, "SaveGame")
+	var before := session.kernel.state
+	_press(r, "LoadGame")
+	await wait_process_frames(2)
+	assert_ne(session.kernel.state, before)
+
+
+func test_another_press_takes_the_load_asking_back() -> void:
+	var r: GameRoot = await _menu()
+	var saved := _save_and_play_on(r)
+	var plain := _label(r, "LoadGame")
+	_press(r, "LoadGame")
+	_press(r, "Restart")
+	assert_eq(_label(r, "LoadGame"), plain, "only one button waits at a time")
+	_press(r, "LoadGame")
+	r.toggle_pause_menu()
+	r.toggle_pause_menu()
+	assert_eq(_label(r, "LoadGame"), plain)
+	assert_eq(_status(r), "")
+	_press(r, "LoadGame")
+	await wait_process_frames(2)
+	assert_ne(session.kernel.state.day, saved, "a menu opened again asks again")
+
+
+func test_a_load_that_fails_says_why_and_keeps_the_reign() -> void:
+	var r: GameRoot = await _menu()
+	_save_and_play_on(r)
+	var played := session.kernel.state.day
+	var plain := _label(r, "LoadGame")
+	FileAccess.open(session.save_path, FileAccess.WRITE).store_string("not a save")
+	_press(r, "LoadGame")
+	_press(r, "LoadGame")
+	await wait_process_frames(2)
+	assert_eq(session.kernel.state.day, played)
+	assert_eq(_label(r, "LoadGame"), plain)
+	assert_ne(_status(r), "")
+	assert_ne(_status(r), Words.say(null, "ui.menu.unsaved_load"))
+
+
+func test_load_with_no_save_says_so_without_asking() -> void:
+	var r: GameRoot = await _menu()
+	DirAccess.remove_absolute(session.save_path)
+	var plain := _label(r, "LoadGame")
+	_press(r, "LoadGame")
+	await wait_process_frames(2)
+	assert_eq(_label(r, "LoadGame"), plain)
+	assert_eq(_status(r), Words.text(session.kernel.names,
+			CampaignMessages.message(Kernel.Result.NO_SAVE, "")))
 
 
 func test_r_ends_no_reign() -> void:

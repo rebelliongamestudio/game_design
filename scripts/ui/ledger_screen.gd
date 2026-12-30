@@ -115,7 +115,7 @@ func open() -> void:
 			push_error("LEDGER data: " + err)
 		_view.bind(session.kernel.data)
 		_build_lenses()
-		_search.custom_minimum_size.x = session.kernel.data.bal("ledger_search_width_px")
+		_search.custom_minimum_size.x = LookTables.number("ledger_search_width_px")
 		session.on(&"revision", refresh)
 	# the clock stops and nothing starts it while the LEDGER is open
 	session.clock.hold("ledger")
@@ -254,7 +254,7 @@ func _clear_card() -> void:
 func _rebuild(keep_camera: bool, select_id: String = "") -> void:
 	_rebuilds += 1
 	var selected := _view.selected()
-	_picture = worded(session.kernel.data, session.kernel.state, session.kernel.ledger.galaxy(_opened))
+	_picture = worded(session.kernel.names, session.kernel.ledger.galaxy(_opened))
 	_search_index = []
 	_view.show_picture(_picture, keep_camera, select_id)
 	if selected != "" and _view.selected() == "":
@@ -267,17 +267,17 @@ func _rebuild(keep_camera: bool, select_id: String = "") -> void:
 
 ## The galaxy with each node's label in words (a label is a message, or a data
 ## table's name): the 3D view and its HUD draw Strings.
-static func worded(data: DataRepository, state: GameState, picture: LedgerPicture) -> LedgerPicture:
-	return picture.relabelled(func(label: Variant) -> String: return Words.text(data, state, label))
+static func worded(names: NameAnswers, picture: LedgerPicture) -> LedgerPicture:
+	return picture.relabelled(func(label: Variant) -> String: return Words.text(names, label))
 
 
 func _crumb() -> void:
-	var parts: Array[String] = [Words.say(session.kernel.data, session.kernel.state, "ui.ledger.realm")]
+	var parts: Array[String] = [Words.say(session.kernel.names, "ui.ledger.realm")]
 	for c in session.kernel.data.ledger_clusters:
 		if c.cluster == _view.cluster():
-			parts.append(Words.text(session.kernel.data, session.kernel.state, c.named()))
+			parts.append(Words.text(session.kernel.names, c.named()))
 	for code: String in _open_order:
-		parts.append(Words.text(session.kernel.data, session.kernel.state,
+		parts.append(Words.text(session.kernel.names,
 			session.kernel.ledger.label_of("province:" + code)))
 	%Crumb.text = " › ".join(parts)
 	%Back.visible = not _open_order.is_empty()
@@ -298,10 +298,10 @@ func search_matches() -> Array:
 ## instances folded into a province's star, by label (LedgerSearch).
 func search(text: String) -> Array:
 	if _search_index.is_empty():
-		_search_index = LedgerSearch.index(session.kernel.data, session.kernel.state, session.kernel.ledger, _picture)
-	if text.strip_edges().length() < int(session.kernel.data.bal("ledger_search_min_chars")):
+		_search_index = LedgerSearch.index(session.kernel.data, session.kernel.names, session.kernel.ledger, _picture)
+	if text.strip_edges().length() < int(LookTables.number("ledger_search_min_chars")):
 		return []
-	return LedgerSearch.matches(_search_index, text, int(session.kernel.data.bal("ledger_search_max_matches")))
+	return LedgerSearch.matches(_search_index, text, int(LookTables.number("ledger_search_max_matches")))
 
 
 ## Empties the box and puts the list away (Escape, a pick, closing).
@@ -367,7 +367,7 @@ func _fill_search_list() -> void:
 	_search_list.visible = not _search_found.is_empty()
 	if _search_found.is_empty():
 		return
-	var row_px := session.kernel.data.bal("ledger_search_row_px")
+	var row_px := LookTables.number("ledger_search_row_px")
 	for i in _search_found.size():
 		var e: Dictionary = _search_found[i]
 		var b := Button.new()
@@ -390,7 +390,7 @@ func _fill_search_list() -> void:
 func _place_search_list() -> void:
 	var box := _search.get_global_rect()
 	var origin := get_global_rect().position
-	var w := session.kernel.data.bal("ledger_search_list_width_px")
+	var w := LookTables.number("ledger_search_list_width_px")
 	var x := minf(box.position.x - origin.x, size.x - w - 8.0)
 	_search_list.position = Vector2(maxf(x, 8.0), box.end.y - origin.y + 4.0)
 	_search_list.size = Vector2(w, 0.0)
@@ -431,7 +431,7 @@ func reword() -> void:
 
 func __word_lenses() -> void:
 	for row in session.kernel.data.ledger_lenses:
-		(%Lenses.get_node("Lens_" + row.lens) as Button).text = Words.text(session.kernel.data, session.kernel.state, row.named())
+		(%Lenses.get_node("Lens_" + row.lens) as Button).text = Words.text(session.kernel.names, row.named())
 
 
 ## A star's card; empty sky closes it.
@@ -476,4 +476,4 @@ func _on_order(node_id: String, order: LedgerOrder) -> void:
 		return
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [ActionRequest.make(order.action_code, order.params_on(node_id))])
 	if not outcome.ok:
-		_show_card(LineCard.new(Words.text(session.kernel.data, session.kernel.state, session.kernel.ledger.line_of(order, node_id)), [Words.text(session.kernel.data, session.kernel.state, outcome.error)]))
+		_show_card(LineCard.new(Words.text(session.kernel.names, session.kernel.ledger.line_of(order, node_id)), [Words.text(session.kernel.names, outcome.error)]))

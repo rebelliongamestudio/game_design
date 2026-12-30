@@ -83,7 +83,7 @@ func test_a_double_clicked_person_opens_their_card_and_is_selected() -> void:
 	screen.view().drill_requested.emit("character:you")
 	await wait_process_frames(1)
 	var detail := screen.card()
-	assert_eq(detail.title_label().text, Words.text(session.kernel.data, session.kernel.state, LedgerResolvers.label_of(session.kernel.data, session.kernel.state, "character:you")))
+	assert_eq(detail.title_label().text, Words.text(session.kernel.names, LedgerResolvers.label_of(session.kernel.data, session.kernel.state, "character:you")))
 	assert_eq(screen.view().selected(), "character:you")
 
 
@@ -247,7 +247,7 @@ func test_a_strand_opens_its_links_card() -> void:
 	screen.view().thread_selected.emit(link.id + "#1")
 	await wait_process_frames(1)
 	var detail := screen.card()
-	assert_eq(detail.title_label().text, Words.text(session.kernel.data, session.kernel.state,
+	assert_eq(detail.title_label().text, Words.text(session.kernel.names,
 		LedgerCards.thread_entry(session.kernel.data, session.kernel.state, link).title))
 
 
@@ -268,7 +268,7 @@ func _space() -> void:
 
 func test_opening_the_ledger_stops_the_clock_until_the_player_starts_it() -> void:
 	var r: GameRoot = await _court()
-	var fast := int(session.kernel.data.bal("time_speed_fast"))
+	var fast := int(LookTables.number("time_speed_fast"))
 	session.clock.set_speed(fast)
 	assert_eq(session.clock.speed, fast)
 	var screen := await _open(r)
@@ -277,7 +277,7 @@ func test_opening_the_ledger_stops_the_clock_until_the_player_starts_it() -> voi
 	await wait_process_frames(1)
 	assert_eq(session.clock.speed, 0, "Space does not start it while the LEDGER is open")
 	var bar: TopBar = r.current_screen.top_bar()
-	for speed: int in [1, fast, int(session.kernel.data.bal("time_speed_faster"))]:
+	for speed: int in [1, fast, int(LookTables.number("time_speed_faster"))]:
 		var b := bar.clock_button(speed)
 		assert_true(b.disabled, "the %d button is greyed" % speed)
 		b.pressed.emit()
@@ -340,9 +340,9 @@ func test_a_thing_not_yet_built_is_nowhere() -> void:
 	for locale: String in ["en", "zh"]:
 		TranslationServer.set_locale(locale)
 		await wait_process_frames(3)
-		var names := planned.map(func(t: LedgerType) -> String: return Words.text(data, null, t.named()))
+		var names := planned.map(func(t: LedgerType) -> String: return Words.text(NameAnswers.of_the_tables(data), t.named()))
 		var stood: Array = screen.picture().stars.filter(func(n: LedgerPicture.Star) -> bool:
-			return Ledger.type_row(data, n.type).planned())
+			return LedgerType.find(data, n.type).planned())
 		assert_eq(stood, [], "no star (%s)" % locale)
 		assert_true(screen.picture().links.all(func(l: LedgerLink) -> bool:
 			return Ledger.link_row(data, l.type).live()), "no thread (%s)" % locale)
@@ -360,7 +360,7 @@ func test_a_thing_not_yet_built_is_nowhere() -> void:
 				assert_lte(int(String(e["text"]).get_slice("·", 1)), int(built.values().max()), "%s: %s" % [locale, e["text"]])
 		for name: String in names:
 			assert_true(screen.search(name).all(func(e: Dictionary) -> bool:
-				return not Ledger.type_row(data, Ledger.type_of(String(e["id"]))).planned()), "the search for %s" % name)
+				return not LedgerType.find(data, LedgerType.id_of(String(e["id"]))).planned()), "the search for %s" % name)
 	TranslationServer.set_locale(before)
 
 

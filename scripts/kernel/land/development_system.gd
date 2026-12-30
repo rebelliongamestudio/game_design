@@ -348,15 +348,17 @@ static func _file(state: GameState, steps: Array[Step]) -> void:
 
 # --- effects ---------------------------------------------------
 
-## Everything the realm's development does to it today: the rows of both axes at its CONFIRMED tier, only
-## that tier's own (the table lists each tier's full modifier, so tiers do not add up), in file order,
+## What the realm's development does to it today through `channel` ("" for all of them): the rows of both axes at its CONFIRMED tier,
+## only that tier's own (the table lists each tier's full modifier, so tiers do not add up), in file order,
 ## then, in the player's realm, the rows of what it has mastered (Learning.mastered).
-static func __in_force(repo: DataRepository, state: GameState, realm: String) -> Array[DevelopmentEffect]:
+static func __in_force(repo: DataRepository, state: GameState, realm: String, channel := "") -> Array[DevelopmentEffect]:
 	var out: Array[DevelopmentEffect] = []
 	for r in repo.development_tier_effects:
-		if r.tier == tier(state, realm, r.axis):
+		if (channel == "" or r.channel == channel) and r.tier == tier(state, realm, r.axis):
 			out.append(r)
-	out.append_array(__mastered(repo, state, realm))
+	for r in __mastered(repo, state, realm):
+		if channel == "" or r.channel == channel:
+			out.append(r)
 	return out
 
 
@@ -374,7 +376,7 @@ static func __mastered(repo: DataRepository, state: GameState, realm: String) ->
 ## The one place a rule asks what development is worth to a realm: the rows in force for one channel, of
 ## its tiers and of what it has mastered.
 static func effect_rows(repo: DataRepository, state: GameState, realm: String, channel: String) -> Array[DevelopmentEffect]:
-	return __in_force(repo, state, realm).filter(func(r: DevelopmentEffect) -> bool: return r.channel == channel)
+	return __in_force(repo, state, realm, channel)
 
 
 ## What those rows come to together, in whole points of the channel; `target` "" counts them all.
@@ -389,10 +391,13 @@ static func total(repo: DataRepository, state: GameState, realm: String, channel
 ## arm -> 1000 + the sum of the realm's arm_power_permille rows (never below 0),
 ## for every arm in unit_types.
 static func arm_permille(repo: DataRepository, state: GameState, realm: String) -> Dictionary:
+	var worth: Dictionary = {}
+	# No state (a state-less host): no development, every arm at 1000.
+	for r in effect_rows(repo, state, realm, "arm_power_permille") if state != null else [] as Array[DevelopmentEffect]:
+		worth[r.target] = int(worth.get(r.target, 0)) + roundi(r.worth(repo))
 	var out: Dictionary = {}
 	for arm: String in repo.arms:
-		# No state (a state-less host): no development, every arm at 1000.
-		out[arm] = 1000 if state == null else maxi(0, 1000 + total(repo, state, realm, "arm_power_permille", arm))
+		out[arm] = maxi(0, 1000 + int(worth.get(arm, 0)))
 	return out
 
 
