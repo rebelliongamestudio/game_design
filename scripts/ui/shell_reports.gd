@@ -12,6 +12,9 @@ var host: GameShell
 var pending: Array = []
 ## Letters that have come and are not shown yet, oldest first (show_new).
 var __came: Array[int] = []
+## Letters that open by themselves and that an order or an answer brought, oldest first: they wait until the talk
+## is put away and nothing covers the map (open_held).
+var __held: Array[int] = []
 
 
 func _init(shell: GameShell) -> void:
@@ -22,6 +25,11 @@ func _init(shell: GameShell) -> void:
 ## can leave a report waiting mid-loop, and no further day runs once it does
 ## (two spies can land in one frame).
 func none_waiting() -> bool:
+	return __held.is_empty() and none_opens()
+
+
+## Whether no report stands open or opens next. One that is held yet covers nothing: the talk goes on.
+func none_opens() -> bool:
 	return pending.is_empty() and not __one_stands()
 
 
@@ -45,20 +53,32 @@ static func __fought_end(m: Missive) -> int:
 ## one an order brought as the frame ends.
 func on_letter_came(news: KernelEvent.LetterCame) -> void:
 	__came.append(news.id)
-	show_new.call_deferred()
+	show_new.call_deferred(true)
 
 
-func show_new() -> void:
+## `in_talk`: a command brought them, and the player may still be reading what came of it.
+func show_new(in_talk := false) -> void:
 	if __came.is_empty():
 		return
 	var ids := __came
 	__came = []
-	on_new_missives(ids)
+	on_new_missives(ids, in_talk)
+
+
+## Each frame: the letters held open once the king is back over the map, one at a time.
+func open_held() -> void:
+	if __held.is_empty() or not host.current_screen is CourtScreen or host.is_covered() \
+			or host.reign_screen().is_occupied() or host.session.clock.settling:
+		return
+	pending.append_array(__held)
+	__held = []
+	__next()
 
 
 ## Another reign's letters are not shown in this one.
 func forget_new(_how := "") -> void:
 	__came = []
+	__held = []
 
 
 ## The MISSIVE tab's own rect, for both the receipt and the seal flight.
@@ -69,8 +89,8 @@ func __tab_rect() -> Rect2:
 ## New letters: one that opens itself (MissiveBoard) or a fought battle's end stops
 ## the clock and opens (one at a time, in id order); a receipt or a
 ## monthly report flies a small envelope from the news bar and interrupts
-## nothing. Nothing here ever restarts the clock.
-func on_new_missives(ids: Array) -> void:
+## nothing. Nothing here ever restarts the clock. Those that came `in_talk` open once it is put away (open_held).
+func on_new_missives(ids: Array, in_talk := false) -> void:
 	for id: int in ids:
 		var m := host.session.kernel.letters.letter(id)
 		if m == null:
@@ -79,7 +99,9 @@ func on_new_missives(ids: Array) -> void:
 			host.session.publish_news(m.facts[0].told())
 		elif RealmLetters.tells_the_wars_end(m):
 			host.session.publish_news(m.title)
-		if MissiveBoard.opens_itself(m) or __fought_end(m) >= 0:
+		if in_talk and MissiveBoard.opens_itself(m):
+			__held.append(id)
+		elif MissiveBoard.opens_itself(m) or __fought_end(m) >= 0:
 			host.session.clock.set_speed(0)
 			host.session.clock.forget_banked()  # no day runs in a burst behind the report
 			pending.append(id)
@@ -140,6 +162,7 @@ func on_sealed(from: Rect2) -> void:
 ## stale pending one. Called from every handler that replaces host.session.kernel.state.
 func reset() -> void:
 	pending = []
+	forget_new()
 	if host.report_popup() != null:
 		host.report_popup().visible = false
 	if host.battles.report_panel != null:

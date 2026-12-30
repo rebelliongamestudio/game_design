@@ -206,7 +206,7 @@ func is_under_window() -> bool:
 ## (its window may be put away for a look at the field), or the map on its way to the table.
 func is_covered() -> bool:
 	return is_under_window() \
-		or not reports.none_waiting() or not session.kernel.query(&"pending_decision").is_empty() \
+		or not reports.none_opens() or not session.kernel.query(&"pending_decision").is_empty() \
 		or get_children().any(func(o: Node) -> bool: return o is TableLanding)
 
 ## One overlay as a screen switch leaves it: its switch rule (shut, hidden,
