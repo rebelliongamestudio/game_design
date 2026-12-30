@@ -8,11 +8,11 @@ infantry,sword,Short sword,"a plain short blade"
 archers,helmet,Sallet,"an open sallet, the face left bare to sight along a shaft"
 archers,cuirass,Jack,"a quilted jack with a steel plate at the breast"
 archers,shield,Buckler,"a small painted target slung at the back"
-cavalry,helmet,Bascinet,"a pointed helm, its visor on a hinge at the temples"
-cavalry,cuirass,Plate harness,"a breastplate strapped over a coat of plates, mail beneath"
-cavalry,shield,Heater shield,"in the realm's colour, on his left arm"
+cavalry,helmet,Bascinet,"a pointed helm with a hinged visor"
+cavalry,cuirass,Plate harness,"a breastplate over plates and mail"
+cavalry,shield,Heater shield,"in the realm's colour"
 cavalry,lance,Lance,"ash with a steel head; 2.7 m"
-cavalry,horse,Destrier,"the horse under him, barded in the same steel"
+cavalry,horse,Destrier,"barded in the same steel"
 axemen,helmet,Kettle helm,round steel cap with a narrow brim
 axemen,mail,Mail hauberk,mail to the knee under a green tabard
 axemen,shield,Round shield,planked wood with an iron boss

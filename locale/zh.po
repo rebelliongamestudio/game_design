@@ -16382,19 +16382,19 @@ msgid "data.kit.cavalry.cuirass.label"
 msgstr "板甲"
 
 msgid "data.kit.cavalry.cuirass.note"
-msgstr "胸甲系在布面甲外，里面是锁子甲"
+msgstr "布面甲外系胸甲，内穿锁子甲"
 
 msgid "data.kit.cavalry.helmet.label"
 msgstr "尖顶盔"
 
 msgid "data.kit.cavalry.helmet.note"
-msgstr "尖顶头盔，面甲装在两侧的转轴上，可以掀起"
+msgstr "尖顶头盔，面甲可掀起"
 
 msgid "data.kit.cavalry.horse.label"
 msgstr "战马"
 
 msgid "data.kit.cavalry.horse.note"
-msgstr "胯下的战马，披同样的钢马甲"
+msgstr "披同样的钢马甲"
 
 msgid "data.kit.cavalry.lance.label"
 msgstr "骑枪"
