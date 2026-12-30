@@ -23,7 +23,7 @@ func test_how_long_a_stock_lasts() -> void:
 
 
 func test_the_price_a_cover_asks() -> void:
-	for at: Array in [[0, 2000], [1500, 1500], [3000, 1000], [4500, 800], [6000, 600], [20000, 600]]:
+	for at: Array in [[0, 2000], [1500, 1500], [2000, 1333], [3000, 1000], [4000, 867], [4500, 800], [6000, 600], [20000, 600]]:
 		assert_eq(MarketPrice.asked(repo, at[0]), at[1], "cover %d" % at[0])
 
 
@@ -31,6 +31,7 @@ func test_dear_bread_is_eaten_less_and_cheap_bread_more() -> void:
 	assert_eq(MarketPrice.eaten(repo, 1000, 1000), 1000)
 	assert_eq(MarketPrice.eaten(repo, 1000, 2000), 700)
 	assert_eq(MarketPrice.eaten(repo, 1000, 600), 1120)
+	assert_eq(MarketPrice.eaten(repo, 840, 1100), 814)   # 814.8: the rest is dropped
 
 
 func test_a_price_goes_one_step_a_month() -> void:

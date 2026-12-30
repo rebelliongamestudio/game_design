@@ -8,6 +8,7 @@ extends RefCounted
 
 ## The units of `pool` that `people` need in a month.
 static func need(repo: DataRepository, people: int, pool: String) -> int:
+	@warning_ignore("integer_division")  # whole units
 	return people * int(repo.bal("market_need_%s_per_million" % pool)) / 1_000_000
 
 
@@ -15,6 +16,7 @@ static func need(repo: DataRepository, people: int, pool: String) -> int:
 static func cover(repo: DataRepository, stock: int, needed: int) -> int:
 	if needed == 0:
 		return int(repo.bal("market_cover_normal"))
+	@warning_ignore("integer_division")  # whole per mille
 	return stock * 1000 / needed
 
 
@@ -24,7 +26,9 @@ static func asked(repo: DataRepository, lasts: int) -> int:
 	var normal := int(repo.bal("market_cover_normal"))
 	var base := ProvinceMarket.BASE_PRICE
 	if lasts <= normal:
+		@warning_ignore("integer_division")  # whole per mille
 		return base + (int(repo.bal("market_price_ceiling")) - base) * (normal - lasts) / normal
+	@warning_ignore("integer_division")
 	return base - (base - int(repo.bal("market_price_floor"))) * (mini(lasts, 2 * normal) - normal) / normal
 
 
@@ -32,6 +36,7 @@ static func asked(repo: DataRepository, lasts: int) -> int:
 ## less, and by the same straight line more below the base price.
 static func eaten(repo: DataRepository, needed: int, price: int) -> int:
 	var lost := int(repo.bal("market_demand_answer")) * (price - ProvinceMarket.BASE_PRICE)   # millionths of the need
+	@warning_ignore("integer_division")  # whole units
 	return needed * (1_000_000 - lost) / 1_000_000
 
 
