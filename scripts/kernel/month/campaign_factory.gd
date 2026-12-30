@@ -58,7 +58,7 @@ static func new_campaign(data: DataRepository, seed_value: int) -> GameState:
 	# (data/story/chapter_events.csv, game_story/chapter_0/chapter_0_events.md).
 	for beat in data.chapter_events:
 		if beat.start_tick >= 0:
-			EventState.edit_of(s).schedule(beat.event_id, beat.start_tick)
+			s.court.event_state_to_write().schedule(beat.event_id, beat.start_tick)
 	s.people.begin(RelationshipGraph.init_from_data(data), KnowledgeBase.init_from_data(data, s))
 	SourceTrust.init_from_relationships(data, s)
 	# The pack's zones are the reign's opening hazards.

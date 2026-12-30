@@ -541,8 +541,8 @@ func test_pause_menu_save_then_load_resumes_at_court() -> void:
 	await wait_process_frames(2)
 	r.current_screen.start_requested.emit()
 	await wait_process_frames(2)
-	if session.kernel.state.pending_event != null:
-		session.run(&"apply_event_choice", [session.kernel.state.pending_event.choices[0].choice_id])
+	if session.kernel.state.court.pending_event != null:
+		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
 	var saved_tick: int = session.kernel.state.tick
 	session.menu_requested.emit()
 	_menu_btn(r, "SaveGame").pressed.emit()
@@ -567,15 +567,15 @@ func test_load_with_pending_event_waits_with_its_presenter() -> void:
 	await wait_process_frames(2)
 	r.current_screen.start_requested.emit()
 	await wait_process_frames(2)
-	if session.kernel.state.pending_event != null:
-		session.run(&"apply_event_choice", [session.kernel.state.pending_event.choices[0].choice_id])
+	if session.kernel.state.court.pending_event != null:
+		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
 	session.fixture(func(st: GameState) -> Variant: return session.kernel.engine.events._fire("ev_01", st))
 	session.menu_requested.emit()
 	_menu_btn(r, "SaveGame").pressed.emit()
 	_menu_btn(r, "LoadGame").pressed.emit()
 	await wait_process_frames(2)
 	assert_eq(r.state, GameShell.State.COURT, "the loaded reign waits on the table")
-	assert_not_null(session.kernel.state.pending_event, "the event still waits")
+	assert_not_null(session.kernel.state.court.pending_event, "the event still waits")
 	r.audience_with(ConversationBeats.event_presenter(session.kernel))
 	await wait_process_frames(2)
 	assert_eq(r.state, GameShell.State.CONVERSATION)
@@ -642,7 +642,7 @@ func test_the_clock_runs_on_the_council_and_the_court_and_stops_paused() -> void
 	r._switch_to(GameShell.State.COURT)
 	r.current_screen.enter_court(null)
 	await wait_process_frames(1)
-	session.fixture(func(s: GameState) -> void: s.pending_event = null)
+	session.fixture(func(s: GameState) -> void: s.court.close_event())
 	var day_before: int = session.kernel.state.absolute_day()
 	await wait_process_frames(5)
 	assert_eq(session.kernel.state.absolute_day(), day_before, "paused: nothing moves")

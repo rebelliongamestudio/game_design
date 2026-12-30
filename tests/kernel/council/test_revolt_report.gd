@@ -15,7 +15,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 7)
 	s.tick = 33
 	s.day = 1
-	s.pending_event = null
+	s.court.close_event()
 	s.sight.sightings.clear()
 	FactionSystem.found(data, s, PARTY, "obstruction", 70, ["char_lady_corina", "char_lord_edgar"])
 	Faction.edit_of(s, PARTY).told = "obstruction"

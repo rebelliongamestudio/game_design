@@ -123,10 +123,8 @@ static func grain_works(repo: DataRepository, state: GameState) -> int:
 	return n
 
 ## The civil goods that one more such work on them adds to the crown's stores at the prologue's harvest
-## (the op harvest_works), 0 once that is counted and past its cap.
+## (the op harvest_works), 0 past its cap. Once that harvest is counted it adds nothing more: the caller knows it.
 static func harvest_share(repo: DataRepository, state: GameState) -> int:
-	if "c0_harvest_counted" in state.event_state.flags:
-		return 0
 	var left := repo.bal("harvest_works_cap") - grain_works(repo, state) * repo.bal("harvest_work_grain")
 	return int(clampf(left, 0.0, repo.bal("harvest_work_grain")))
 

@@ -20,7 +20,7 @@ func before_each() -> void:
 		__opened = SuiteData.campaign(data, 44)
 		engine.advance(__opened)
 	s = SuiteData.own_records(__opened.copy())
-	assert_eq(PendingEvent.id_of(s.pending_event), "c0_01")
+	assert_eq(PendingEvent.id_of(s.court.pending_event), "c0_01")
 
 
 func after_each() -> void:
@@ -52,7 +52,7 @@ func test_the_thin_ledger_opens_on_the_second_day_after_every_answer() -> void:
 		assert_string_contains(c.effects, "schedule_day:c0_01m:1", c.choice_id)
 	__answer("hear")
 	__days(1)
-	assert_eq(PendingEvent.id_of(s.pending_event), "c0_01m")
+	assert_eq(PendingEvent.id_of(s.court.pending_event), "c0_01m")
 	assert_eq(s.absolute_day(), 2)
 
 
@@ -67,12 +67,12 @@ func test_the_months_tax_opens_about_the_twentieth_day() -> void:
 	__days(5)
 	__answer("send_grain")
 	__days(12)
-	assert_null(s.pending_event)
-	EventState.edit_of(s).last_day_beat = 19
+	assert_null(s.court.pending_event)
+	s.court.event_state_to_write().last_day_beat = 19
 	__days(1)
-	assert_null(s.pending_event, "another scene opened yesterday")
+	assert_null(s.court.pending_event, "another scene opened yesterday")
 	__days(1)
-	assert_eq(PendingEvent.id_of(s.pending_event), "c0_01t")
+	assert_eq(PendingEvent.id_of(s.court.pending_event), "c0_01t")
 	assert_eq(s.absolute_day(), 21)
 	var told := EventSystem.new(data).apply_choice("show_me", s)
 	assert_true(told.effects.any(func(e: Effect) -> bool: return e is Effect.Deed and (e as Effect.Deed).kind == "show_law"))
@@ -89,14 +89,14 @@ func test_a_king_who_has_changed_the_tax_is_not_told_of_it() -> void:
 	__days(5)
 	__answer("send_grain")
 	__days(18)
-	assert_null(s.pending_event)
+	assert_null(s.court.pending_event)
 
 
 func test_it_is_left_out_for_a_king_who_has_built() -> void:
 	__answer("hear")
 	ManorBuildings.start_work(data, s, ManorBuildings.grain_manors(data, s)[0], "mill", "test")
 	__days(3)
-	assert_null(s.pending_event)
+	assert_null(s.court.pending_event)
 
 
 func test_the_steward_builds_a_granary_where_the_most_people_are() -> void:
@@ -166,7 +166,7 @@ func test_a_king_who_ordered_nothing_reads_a_shorter_account() -> void:
 	var facts := __letters(MissiveLog.FIRST_ACCOUNT)[0].facts.map(func(f: Missive.Fact) -> String: return f.key)
 	assert_false("works" in facts)
 	assert_true("next" in facts)
-	assert_eq(PendingEvent.id_of(s.pending_event), "c0_02", "the story goes on in its month")
+	assert_eq(PendingEvent.id_of(s.court.pending_event), "c0_02", "the story goes on in its month")
 
 
 func test_the_council_leaves_the_short_stores_to_the_ledger_for_a_month() -> void:
@@ -183,34 +183,34 @@ func __at_the_road(build: bool) -> void:
 	__days(1)
 	__answer("see_to_it" if build else "later")
 	__days(5)
-	assert_eq(PendingEvent.id_of(s.pending_event), "c0_01r" if build else "c0_01re")
+	assert_eq(PendingEvent.id_of(s.court.pending_event), "c0_01r" if build else "c0_01re")
 	assert_eq(s.absolute_day(), 7)
 
 
 ## Plays on until `event_id` waits, at the most `most` days.
 func __until(event_id: String, most: int) -> void:
 	for i in most:
-		if PendingEvent.id_of(s.pending_event) == event_id:
+		if PendingEvent.id_of(s.court.pending_event) == event_id:
 			return
 		__days(1)
-	assert_eq(PendingEvent.id_of(s.pending_event), event_id)
+	assert_eq(PendingEvent.id_of(s.court.pending_event), event_id)
 
 
 ## As `__until`, each other scene on the way answered with the first answer it offers.
 func __until_answering(event_id: String, most: int) -> void:
 	for i in most:
-		if PendingEvent.id_of(s.pending_event) == event_id:
+		if PendingEvent.id_of(s.court.pending_event) == event_id:
 			return
 		__answer_first()
 		__days(1)
-	assert_eq(PendingEvent.id_of(s.pending_event), event_id)
+	assert_eq(PendingEvent.id_of(s.court.pending_event), event_id)
 
 
 ## Answers each scene that waits, one behind another, with the first answer it offers.
 func __answer_first() -> void:
 	for i in 5:
-		if s.pending_event != null:
-			__answer(s.pending_event.choices[0].choice_id)
+		if s.court.pending_event != null:
+			__answer(s.court.pending_event.choices[0].choice_id)
 
 
 func test_the_foot_the_marshal_sends_arrive_fed_and_camp() -> void:
@@ -224,8 +224,8 @@ func test_the_foot_the_marshal_sends_arrive_fed_and_camp() -> void:
 	__until("c0_01n", 12)
 	assert_eq(StoryWorks.men_there(data, s), [code])
 	assert_eq(SupplyLines.town_of(s, code), CapitalGuard.capital(data))
-	assert_true(s.pending_event.offers("camp"))
-	assert_false(s.pending_event.offers("stay"), "the works still go up")
+	assert_true(s.court.pending_event.offers("camp"))
+	assert_false(s.court.pending_event.offers("stay"), "the works still go up")
 	__answer("camp")
 	__days(2)
 	assert_true(CampSystem.lives_in(s.regiments[code]))
@@ -235,8 +235,8 @@ func test_men_called_back_march_to_the_capital() -> void:
 	__at_the_road(false)
 	__answer("send_foot")
 	__until("c0_01n", 12)
-	assert_true(s.pending_event.offers("stay"))
-	assert_false(s.pending_event.offers("camp"), "nothing goes up there")
+	assert_true(s.court.pending_event.offers("stay"))
+	assert_false(s.court.pending_event.offers("camp"), "nothing goes up there")
 	var code := StoryWorks.first_there(data, s)
 	__answer("call_back")
 	__days(2)
@@ -298,7 +298,7 @@ func test_nobody_asks_about_men_who_have_left() -> void:
 	for request in StoryWorks.orders_home(data, s):
 		engine.actions.execute(request, s)
 	__play_to(60, StoryWorks.nearest(data, s, "infantry"))
-	assert_false("c0_01h" in s.event_state.once or "c0_01hs" in s.event_state.once)
+	assert_false("c0_01h" in s.court.event_state.once or "c0_01hs" in s.court.event_state.once)
 
 
 func test_horse_find_the_doors_shut() -> void:
@@ -314,13 +314,13 @@ func test_the_marshal_asks_after_the_order_that_never_came() -> void:
 	__at_the_road(true)
 	__answer("show_me")
 	__days(5)
-	assert_eq(PendingEvent.id_of(s.pending_event), "c0_01a")
+	assert_eq(PendingEvent.id_of(s.court.pending_event), "c0_01a")
 	var works := StoryWorks.site(data, s)
 	var left := ManorBuildings.work_days_left(data, s, works.cell, works.building)
 	__answer("let_be")
 	assert_gte(ManorBuildings.work_days_left(data, s, works.cell, works.building), left + 4)
 	__days(19)
-	assert_false("c0_01n" in s.event_state.once, "nobody went, and nobody writes")
+	assert_false("c0_01n" in s.court.event_state.once, "nobody went, and nobody writes")
 
 
 func test_he_does_not_ask_while_the_men_are_on_their_way() -> void:
@@ -330,7 +330,7 @@ func test_he_does_not_ask_while_the_men_are_on_their_way() -> void:
 	for request in StoryWorks.orders_to_go(data, s, "infantry"):
 		engine.actions.execute(request, s)
 	__days(1)
-	assert_null(s.pending_event)
+	assert_null(s.court.pending_event)
 	__until("c0_01n", 10)
 
 
@@ -341,7 +341,7 @@ func test_the_key_is_asked_for_once_the_granary_stands() -> void:
 	__answer("leave_be")
 	var works := StoryWorks.site(data, s)
 	__days(ManorBuildings.work_days_left(data, s, works.cell, works.building) - 1)
-	assert_null(s.pending_event)
+	assert_null(s.court.pending_event)
 	__until("c0_01k", 3)
 	assert_gte(s.absolute_day(), 20 + int(data.bal("beat_gap_days")), "not on the heels of the month's tax")
 	assert_true(StoryWorks.site(data, s).stands)
@@ -350,10 +350,10 @@ func test_the_key_is_asked_for_once_the_granary_stands() -> void:
 func test_the_key_is_not_offered_once_the_valleys_are_settled() -> void:
 	__at_the_road(false)
 	__answer("send_grain")
-	EventState.edit_of(s).flags.append("c0_warden_crown")
+	s.court.event_state_to_write().flags.append("c0_warden_crown")
 	ManorBuildings.build(data, s, ManorBuildings.grain_manors(data, s)[0], "granary", "test")
 	__days(4)
-	assert_null(s.pending_event)
+	assert_null(s.court.pending_event)
 
 
 func test_the_marshal_writes_of_the_horse_fairs() -> void:

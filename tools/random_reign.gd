@@ -112,8 +112,8 @@ func __one_answer(save: Dictionary, id: String, trigger: String, row: EventChoic
 	__ask(kernel, &"adopt_state", [GameState.from_dict(save)])
 	var opened := [false]
 	__ask(kernel, &"fixture", [func(state: GameState) -> void:
-		state.pending_event = null
-		EventState.edit_of(state).scheduled.clear()
+		state.court.close_event()
+		state.court.event_state_to_write().scheduled.clear()
 		EventRounds.stand(__repo, state, id)
 		opened[0] = EventRounds.meet(__repo, state, trigger) and EventRounds.meet(__repo, state, row.requires)])
 	if not opened[0]:
@@ -121,10 +121,10 @@ func __one_answer(save: Dictionary, id: String, trigger: String, row: EventChoic
 	var twin := Kernel.new(__repo)
 	__ask(twin, &"adopt_state", [GameState.from_dict(kernel.state.to_dict())])
 	__ask(kernel, &"fixture", [func(state: GameState) -> void:
-		EventState.edit_of(state).scheduled.clear()
-		EventState.edit_of(state).schedule(id, state.tick)
+		state.court.event_state_to_write().scheduled.clear()
+		state.court.event_state_to_write().schedule(id, state.tick)
 		kernel.engine.events.roll(state)])
-	if kernel.state.pending_event == null or not kernel.state.pending_event.offers(row.choice_id):
+	if kernel.state.court.pending_event == null or not kernel.state.court.pending_event.offers(row.choice_id):
 		__fault("%s is not offered" % what)
 		return
 	var brings := ConversationBeats.event_presenter(kernel)
@@ -137,7 +137,7 @@ func __one_answer(save: Dictionary, id: String, trigger: String, row: EventChoic
 	__look(kernel, what, false)
 	for op: String in EventRounds.unsaid(row.effects, done.effects):
 		__fault("%s: nothing came of %s" % [what, op])
-	var next: Array = [PendingEvent.id_of(kernel.state.pending_event)] + kernel.state.event_state.scheduled.map(func(beat: EventState.Beat) -> String: return "%s in %d" % [beat.event_id, beat.due_tick - kernel.state.tick])
+	var next: Array = [PendingEvent.id_of(kernel.state.court.pending_event)] + kernel.state.court.event_state.scheduled.map(func(beat: EventState.Beat) -> String: return "%s in %d" % [beat.event_id, beat.due_tick - kernel.state.tick])
 	var random := RandomOrders.new(__repo, 11)
 	for day in 3:
 		var said := __day(kernel, random, [])
@@ -246,8 +246,8 @@ func __ask(kernel: Kernel, kind: StringName, args: Array = []) -> Variant:
 
 ## Answers what waits in the council, and what each answer opens behind it.
 func __answer(kernel: Kernel, random: RandomOrders) -> void:
-	while kernel.state.pending_event != null:
-		var event := kernel.state.pending_event
+	while kernel.state.court.pending_event != null:
+		var event := kernel.state.court.pending_event
 		var choice: String = (random.of(event.choices) as PendingEvent.Choice).choice_id
 		__events.append("%s>%s(%d)" % [event.event_id, choice, kernel.state.tick])
 		__ask(kernel, &"apply_event_choice", [choice])

@@ -258,19 +258,12 @@ static func decree(repo: DataRepository, state: GameState, law: String, val: Str
 	var resend := __resend(repo, state, law, val)
 	var to := recipients(repo, state, law, resend)
 	if not resend:
-		var raised := LawSystem.as_number(repo, law, val) > LawSystem.as_number(repo, law, LawSystem.decreed(repo, state, law))
 		state.law_decree[law] = LawDecree.new(val, LawDecree.id_of(state, law) + 1, state.absolute_day())
 		var d := LawRule.def(repo, law)
 		var cd := d.cooldown_ticks if d != null else 0
 		if cd > 0:
 			state.law_cooldown[law] = state.tick + cd
 		LawSystem.mirror(state, law, val)
-		# what TriggerDsl's action_since=LAW_<law> and LAW_<law>_raised read (an
-		# event that follows a decree, data/story/events.csv)
-		var story := EventState.edit_of(state)
-		story.note_action("LAW_" + law, state.tick)
-		if raised:
-			story.note_action("LAW_%s_raised" % law, state.tick)
 	var id := LawDecree.id_of(state, law)
 	var places: Array[String] = []
 	for r: Dictionary in to:

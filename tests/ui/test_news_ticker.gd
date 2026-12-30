@@ -45,8 +45,8 @@ func test_published_news_joins_the_crawl_and_moves_leftward() -> void:
 	session.run(&"start_campaign", [42])
 	session.run(&"next_tick")
 	# an event of the main story opens the talk, and an ambient one speaks on the news
-	if session.kernel.state.pending_event != null:
-		session.run(&"apply_event_choice", [session.kernel.state.pending_event.choices[0].choice_id])
+	if session.kernel.state.court.pending_event != null:
+		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
 	var r := _root()
 	await wait_process_frames(2)
 	r._switch_to(GameShell.State.COURT)
@@ -110,7 +110,7 @@ func test_works_are_announced_at_their_milestones() -> void:
 	session.clock.set_speed(1)
 	for i in 30:
 		await wait_process_frames(1)
-		session.fixture(func(s: GameState) -> void: s.pending_event = null)
+		session.fixture(func(s: GameState) -> void: s.court.close_event())
 		if not ManorBuildings.is_building(session.kernel.state, cell, "chapel"):
 			break
 	session.clock.set_speed(0)
@@ -156,7 +156,7 @@ func test_a_newly_idle_building_is_announced() -> void:
 	session.clock.set_speed(1)
 	for i in 30:
 		await wait_process_frames(1)
-		session.fixture(func(s: GameState) -> void: s.pending_event = null)
+		session.fixture(func(s: GameState) -> void: s.court.close_event())
 		if session.kernel.state.tick > tick:
 			break
 	session.clock.set_speed(0)

@@ -328,7 +328,7 @@ static func __tell(repo: DataRepository, state: GameState, faction: String, news
 ## ending, which closes the faction's story, not while the faction keeps a secret at
 ## its own. None is brought while an earlier one still waits for its council.
 static func __bring(repo: DataRepository, state: GameState, faction: String) -> void:
-	if FactionSystem.scene_waits(repo, state, not repo.factions[faction].forms_by_itself()):
+	if scene_waits(repo, state, not repo.factions[faction].forms_by_itself()):
 		return
 	var f := state.factions[faction]
 	var stands_at := repo.faction_stages[f.stage].rank
@@ -396,3 +396,12 @@ static func known_log(repo: DataRepository, state: GameState, faction: String) -
 			continue
 		out.push_front(line)
 	return out
+
+
+## Whether a beat that a faction brought has yet to be answered; `of_the_story` asks only for those
+## of the factions the story founds.
+static func scene_waits(repo: DataRepository, state: GameState, of_the_story := false) -> bool:
+	var waits := func(event_id: String) -> bool: return FactionSystem.is_beat(repo, event_id) \
+		and not (of_the_story and FactionBeat.brought_by(repo, event_id) != "")
+	return waits.call(PendingEvent.id_of(state.court.pending_event)) \
+		or state.court.event_state.scheduled.any(func(beat: EventState.Beat) -> bool: return waits.call(beat.event_id))

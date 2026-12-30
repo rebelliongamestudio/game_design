@@ -33,8 +33,8 @@ var events: EventSystem
 func before_each() -> void:
 	data = SuiteData.repo()
 	s = SuiteData.campaign(data, 40)
-	EventState.edit_of(s).scheduled.clear()
-	s.pending_event = null
+	s.court.event_state_to_write().scheduled.clear()
+	s.court.close_event()
 	events = EventSystem.new(data)
 
 
@@ -42,7 +42,7 @@ func before_each() -> void:
 func __reign(act_one: String, brother: String, valley: String, west: String, north: String) -> GameState:
 	var one := s.copy()
 	one.tick = 35
-	var flags := EventState.edit_of(one).flags
+	var flags := one.court.event_state_to_write().flags
 	flags.append_array([act_one, north])
 	if brother.get_slice("|", 1) != "":
 		flags.append(brother.get_slice("|", 1))
@@ -65,10 +65,10 @@ func __read(state: GameState, most := 9) -> Array[String]:
 	var out: Array[String] = []
 	ChapterArcs.settle_month(data, state)
 	events.roll(state)
-	while state.pending_event != null and out.size() < most:
-		var id := state.pending_event.event_id
+	while state.court.pending_event != null and out.size() < most:
+		var id := state.court.pending_event.event_id
 		out.append(id)
-		events.apply_choice(state.pending_event.choices[0].choice_id, state)
+		events.apply_choice(state.court.pending_event.choices[0].choice_id, state)
 	return out
 
 
@@ -87,7 +87,7 @@ func test_every_outcome_has_its_page() -> void:
 func test_one_council_reads_the_five_pages_in_order() -> void:
 	var one := __reign("c0_end_just", "reconciled|arc1_reconciled", "fed", "spears_turned|", "emperor_answered")
 	assert_eq(__read(one), ["c0_40j", "c0_40tr", "c0_40vf", "c0_40wt", "c0_40ne"] as Array[String])
-	assert_has(one.event_state.flags, CLOSED)
+	assert_has(one.court.event_state.flags, CLOSED)
 
 
 ## Pages that can stand in one close share no sentence, in either language; nor does a page
@@ -111,16 +111,16 @@ func test_no_sentence_is_said_twice() -> void:
 ## It waits for the last story to end, and for the chain's own beats, and comes once.
 func test_it_comes_once_when_all_is_told() -> void:
 	var open := __reign("c0_end_just", "reconciled|arc1_reconciled", "fed", "spears_turned|", "emperor_answered")
-	open.court.arcs.erase("half_brother")
-	EventState.edit_of(open).drop_flag("arc1_reconciled")
+	open.court.forget_story("half_brother")
+	open.court.event_state_to_write().drop_flag("arc1_reconciled")
 	ChapterArcs.settle_month(data, open)
 	assert_eq(__waiting(open), [], "a story is still open")
 
 	var one := __reign("c0_end_just", "reconciled|arc1_reconciled", "fed", "spears_turned|", "emperor_answered")
-	EventState.edit_of(one).schedule(LETTER, 36)
+	one.court.event_state_to_write().schedule(LETTER, 36)
 	ChapterArcs.settle_month(data, one)
 	assert_eq(__waiting(one), [LETTER], "the letter is still to come")
-	EventState.edit_of(one).scheduled.clear()
+	one.court.event_state_to_write().scheduled.clear()
 	one.tick = 28
 	ChapterArcs.settle_month(data, one)
 	assert_eq(__waiting(one), [], "not before its month")
@@ -139,7 +139,7 @@ func test_it_comes_once_when_all_is_told() -> void:
 ## Where the last month ends a story, that story's scene and the close share its council.
 func test_the_last_month_still_closes_the_chapter() -> void:
 	var one := __reign("c0_end_winter", "unsettled|", "suppressed", "border_lost|", "letter_unanswered")
-	one.court.arcs.erase("hungry_crowd")
+	one.court.forget_story("hungry_crowd")
 	one.tick = LAST_MONTH
 	one.metrics.merge({"grain": 0.0, "unrest": 80.0}, true)
 	assert_eq(__read(one), ["c0_38w", "c0_40w", "c0_40tu", "c0_40vs", "c0_40wr", "c0_40ns"] as Array[String])
@@ -155,10 +155,10 @@ func test_the_cards_of_the_close_and_of_the_lost_game() -> void:
 	var lost: TitleCard = row_of.call("lost")
 	assert_false(TriggerDsl.evaluate(close.requires, s, data))
 	assert_false(TriggerDsl.evaluate(lost.requires, s, data))
-	EventState.edit_of(s).raise_flag(CLOSED)
+	s.court.event_state_to_write().raise_flag(CLOSED)
 	assert_true(TriggerDsl.evaluate(close.requires, s, data))
 	assert_false(TriggerDsl.evaluate(lost.requires, s, data))
 
 
 func __waiting(state: GameState) -> Array:
-	return state.event_state.scheduled.map(func(beat: EventState.Beat) -> String: return beat.event_id)
+	return state.court.event_state.scheduled.map(func(beat: EventState.Beat) -> String: return beat.event_id)

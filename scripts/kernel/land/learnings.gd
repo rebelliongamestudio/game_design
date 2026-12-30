@@ -8,8 +8,6 @@ extends RefCounted
 const ORDER := "REALM_LEARN"
 ## The story flag of a thing mastered: this and its code.
 const FLAG := "learned_"
-## The story flag of a choice the king has been told of: this, its axis and its tier.
-const TOLD := "learning_told_"
 
 
 ## What may be chosen today, its gold aside, in the table's order.
@@ -60,12 +58,11 @@ static func begin(repo: DataRepository, state: GameState, code: String) -> Chang
 		Msg.make("development.reason.learning_chosen", {"thing": rule.named()}))
 
 
-## The day's end of learning: what is mastered from today on, each with its story flag raised.
+## The day's end of learning: what is mastered from today on. The caller has the story know of each (FLAG).
 static func settle_day(repo: DataRepository, state: GameState) -> Array[LearningRule]:
 	var out: Array[LearningRule] = []
 	for made in state.learning:
 		if made.ready_day() == state.absolute_day() and repo.learnings.has(made.code):
-			EventState.edit_of(state).raise_flag(FLAG + made.code)
 			out.append(repo.learnings[made.code])
 	return out
 
@@ -75,9 +72,9 @@ static func settle_day(repo: DataRepository, state: GameState) -> Array[Learning
 static func newly_open(repo: DataRepository, state: GameState) -> Array[LearningRule]:
 	var out: Array[LearningRule] = []
 	for rule in choices(repo, state):
-		var flag := "%s%s_%d" % [TOLD, rule.axis, rule.tier]
-		if not flag in state.event_state.flags:
-			EventState.edit_of(state).raise_flag(flag)
+		var choice := "%s_%d" % [rule.axis, rule.tier]
+		if not choice in state.learning_told:
+			state.learning_told.append(choice)
 			out.append(rule)
 	return out
 

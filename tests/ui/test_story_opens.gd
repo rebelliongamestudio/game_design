@@ -15,9 +15,9 @@ func __month_end(due := STORY) -> void:
 	session.run(&"start_campaign", [42])
 	session.run(&"next_tick")
 	session.fixture(func(s: GameState) -> void:
-		s.pending_event = null
+		s.court.close_event()
 		s.day = Calendar.DAYS_PER_TICK
-		EventState.edit_of(s).scheduled.assign([EventState.Beat.new(due, 1)] if due != "" else []))
+		s.court.event_state_to_write().scheduled.assign([EventState.Beat.new(due, 1)] if due != "" else []))
 	await _open_game()
 	root._switch_to(GameShell.State.COURT)
 	(root.current_screen as CourtScreen).enter_court(null)
@@ -42,7 +42,7 @@ func __wait_for(event_id: String) -> bool:
 
 
 func __month_closed() -> bool:
-	return await wait_until(func() -> bool: return session.kernel.state.pending_event != null, 10.0)
+	return await wait_until(func() -> bool: return session.kernel.state.court.pending_event != null, 10.0)
 
 
 func test_it_opens_by_itself_and_the_clock_stands_until_the_answer() -> void:
@@ -58,7 +58,7 @@ func test_it_opens_by_itself_and_the_clock_stands_until_the_answer() -> void:
 	await wait_process_frames(20)
 	assert_eq([session.clock.speed, session.kernel.state.absolute_day()], [0, day], "nothing starts it")
 	await _answer()
-	assert_null(session.kernel.state.pending_event)
+	assert_null(session.kernel.state.court.pending_event)
 	assert_eq(session.clock.speed, 4, "it goes on as it was")
 	assert_true(await wait_until(func() -> bool: return session.kernel.state.absolute_day() > day, 10.0))
 
@@ -110,7 +110,7 @@ func test_a_save_made_while_one_waits_opens_to_it_again() -> void:
 	await root.load_saved_reign()
 	assert_true(await __wait_for(STORY))
 	await _answer()
-	assert_null(session.kernel.state.pending_event)
+	assert_null(session.kernel.state.court.pending_event)
 	assert_eq(session.clock.speed, 0, "a loaded reign stands until the player starts it")
 
 
@@ -139,7 +139,7 @@ func test_it_waits_for_what_covers_the_screen() -> void:
 func test_it_waits_for_a_report_and_leaves_the_clock_as_the_report_did() -> void:
 	await __month_end()
 	session.fixture(func(s: GameState) -> void:
-		s.pending_event = session.kernel.engine.events._fire(STORY, s)
+		session.kernel.engine.events._fire(STORY, s)
 		MissiveLog.add(session.kernel.data, s, Missive.new("spy", "credible", 1, MapTarget.point(Vector2(500, 300)),
 			"Spy report", [Missive.Span.new("people", "People", 2800, 3200)])))
 	root.reports.on_new_missives([session.kernel.state.next_missive_id])
@@ -217,7 +217,7 @@ func test_the_next_of_the_same_council_opens_behind_the_answer() -> void:
 	assert_true(await __wait_for("c0_06"))
 	var stage := _stage()
 	await _answer()
-	assert_eq(PendingEvent.id_of(session.kernel.state.pending_event), "c0_06m")
+	assert_eq(PendingEvent.id_of(session.kernel.state.court.pending_event), "c0_06m")
 	await wait_process_frames(20)
 	assert_eq([_stage(), _on_sheet()], [stage, "c0_06"], "what came of the answer is read first")
 	assert_eq(session.clock.speed, 0, "the clock stands between the two")
@@ -241,9 +241,9 @@ func test_the_land_he_is_sent_to_is_looked_at_before_the_next_matter() -> void:
 	await __month_end("c0_06m")
 	await __run()
 	assert_true(await __wait_for("c0_06m"))
-	session.fixture(func(s: GameState) -> void: EventState.edit_of(s).scheduled.append(EventState.Beat.new("war_02t", s.tick)))
+	session.fixture(func(s: GameState) -> void: s.court.event_state_to_write().scheduled.append(EventState.Beat.new("war_02t", s.tick)))
 	await _answer()   # Show me the land
-	assert_eq(PendingEvent.id_of(session.kernel.state.pending_event), "war_02t", "the war's matter is next")
+	assert_eq(PendingEvent.id_of(session.kernel.state.court.pending_event), "war_02t", "the war's matter is next")
 	await _click(_stage().continue_button())
 	await wait_process_frames(30)
 	var court := root.current_screen as CourtScreen
@@ -272,7 +272,7 @@ func test_the_portrait_of_who_waits_opens_the_matter_from_the_land() -> void:
 	await __month_end("c0_06m")
 	await __run()
 	assert_true(await __wait_for("c0_06m"))
-	session.fixture(func(s: GameState) -> void: EventState.edit_of(s).scheduled.append(EventState.Beat.new("war_02t", s.tick)))
+	session.fixture(func(s: GameState) -> void: s.court.event_state_to_write().scheduled.append(EventState.Beat.new("war_02t", s.tick)))
 	await _answer()
 	await _click(_stage().continue_button())
 	await wait_process_frames(30)
@@ -309,7 +309,7 @@ func __answer_that(effects: String) -> void:
 	row.effects = effects
 	await __run()
 	assert_true(await __wait_for("c0_06m"))
-	session.fixture(func(s: GameState) -> void: EventState.edit_of(s).scheduled.append(EventState.Beat.new("war_02t", s.tick)))
+	session.fixture(func(s: GameState) -> void: s.court.event_state_to_write().scheduled.append(EventState.Beat.new("war_02t", s.tick)))
 	await _answer()
 	row.effects = authored
 	await _click(_stage().continue_button())
@@ -356,7 +356,7 @@ func test_it_is_taken_up_in_an_open_talk() -> void:
 	assert_true(await __wait_for(STORY))
 	assert_eq(_stage(), stage)
 	await _answer()
-	assert_null(session.kernel.state.pending_event)
+	assert_null(session.kernel.state.court.pending_event)
 	assert_eq(stage._beats.filter(func(b: ConversationBeats.Beat) -> bool: return b is ConversationBeats.OfEvent).size(), 1)
 
 
@@ -384,17 +384,17 @@ func test_it_takes_the_place_of_an_ambient_one_left_open_on_the_sheet() -> void:
 	session.clock.set_speed(4)
 	assert_true(await __wait_for(STORY))
 	await _answer()
-	assert_true(session.kernel.state.event_state.scheduled.any(func(b: EventState.Beat) -> bool: return b.event_id == AMBIENT))
+	assert_true(session.kernel.state.court.event_state.scheduled.any(func(b: EventState.Beat) -> bool: return b.event_id == AMBIENT))
 
 
 func test_one_that_nobody_can_bring_still_opens() -> void:
 	await __month_end()
 	session.fixture(func(s: GameState) -> void: s.council.clear())
-	session.fixture(func(s: GameState) -> void: s.pending_event = session.kernel.engine.events._fire(STORY, s))
+	session.fixture(func(s: GameState) -> void: session.kernel.engine.events._fire(STORY, s))
 	assert_eq(ConversationBeats.event_presenter(session.kernel), "")
 	assert_true(await __wait_for(STORY))
 	await _answer()
-	assert_null(session.kernel.state.pending_event)
+	assert_null(session.kernel.state.court.pending_event)
 
 
 ## A king whose brother has just risen has a war to order: the clock waits for him.
@@ -403,14 +403,14 @@ func test_the_clock_stands_after_the_scene_of_a_rising() -> void:
 	await __run()
 	assert_true(await __wait_for("c0_34o"))
 	await _answer()
-	assert_eq(PendingEvent.id_of(session.kernel.state.pending_event), "c0_34n", "her place in it is the same council's")
+	assert_eq(PendingEvent.id_of(session.kernel.state.court.pending_event), "c0_34n", "her place in it is the same council's")
 	for i in 3:
 		if _on_sheet() != "c0_34n":
 			await _click(_stage().continue_button())   # what came of the answer, and a quarrel over it
 			await wait_process_frames(20)
 	assert_true(await __wait_for("c0_34n"))
 	await _answer()
-	assert_null(session.kernel.state.pending_event)
+	assert_null(session.kernel.state.court.pending_event)
 	await wait_process_frames(5)
 	assert_false(session.clock.is_holding(ShellDay.STORY))
 	assert_eq(session.clock.speed, 0)

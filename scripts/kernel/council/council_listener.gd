@@ -1,12 +1,21 @@
 class_name CouncilListener
 extends NewsListener
-## What the council and its story hear of (NewsRegister): the war's beats turn on the battles the hosts fought (WarBeats).
+## What the council and its story hear of (NewsRegister): the war's beats turn on the battles the hosts fought
+## (WarBeats), and events of the story on a realm's development (DevelopmentFlags).
 
 const NAME := "council"
 
 
 func subject() -> String:
 	return NAME
+
+
+## At once: what the king orders next may ask the story's flags already.
+func wake(repo: DataRepository, state: GameState, news: News) -> void:
+	if news is DevelopmentTierMoved:
+		DevelopmentFlags.raise(repo, state, news as DevelopmentTierMoved)
+	else:
+		super(repo, state, news)
 
 
 ## What came of the day's battles, read as the raids' day is over.

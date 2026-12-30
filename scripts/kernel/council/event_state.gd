@@ -1,7 +1,7 @@
 class_name EventState
 extends StateRecord
 ## What the story remembers of itself: the beats that wait for their month, the facts it has set
-## down, and what keeps an event from coming back. GameState.event_state, one record. A
+## down, and what keeps an event from coming back. CourtData.event_state, one record. A
 ## StateRecord (docs/architecture/KERNEL_INTERNALS.md §4).
 
 const NEVER := -99999  ## the month of an order that was never given
@@ -66,7 +66,7 @@ func _new_part(_field: String) -> StateRecord:
 ## Whether the king has answered the scene of the `once` event `event_id`; one that waits before him, or with
 ## the councillor who brings it, he has not.
 static func has_heard(state: GameState, event_id: String) -> bool:
-	return event_id in state.event_state.once and event_id != PendingEvent.id_of(state.pending_event)
+	return event_id in state.court.event_state.once and event_id != PendingEvent.id_of(state.court.pending_event)
 
 
 ## The day the beat of `host` was laid, -1 while there has been none.
@@ -129,9 +129,3 @@ func note_action(code: String, tick: int) -> void:
 	touch()
 	last_action_tick[code] = tick
 
-
-## The record to write.
-static func edit_of(state: GameState) -> EventState:
-	state.event_state = state.event_state.to_write() as EventState
-	state.event_state.touch()
-	return state.event_state

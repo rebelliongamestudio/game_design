@@ -126,8 +126,8 @@ static func _council(repo: DataRepository, state: GameState, town: String, host_
 static func _schedule(state: GameState, host_code: String) -> String:
 	if HostMind.is_rebels(state, host_code):
 		return ""
-	for beat in state.event_state.scheduled:
+	for beat in state.court.event_state.scheduled:
 		if beat.event_id == EVENT_ID:
 			return ""
-	EventState.edit_of(state).schedule(EVENT_ID, state.tick)
+	state.court.event_state_to_write().schedule(EVENT_ID, state.tick)
 	return EVENT_ID

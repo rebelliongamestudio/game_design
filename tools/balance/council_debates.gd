@@ -41,8 +41,8 @@ func __play(reign: int, months: int, orders: int) -> void:
 	for month in months:
 		if kernel.state.court.debate != null and random.chance(0.5):
 			__ask(kernel, &"try_execute", [ActionRequest.make(CouncilDebates.RULE, random.params_of(CouncilDebates.RULE, kernel.state))])
-		while kernel.state.pending_event != null:
-			var choice: PendingEvent.Choice = random.of(kernel.state.pending_event.choices)
+		while kernel.state.court.pending_event != null:
+			var choice: PendingEvent.Choice = random.of(kernel.state.court.pending_event.choices)
 			__ask(kernel, &"apply_event_choice", [choice.choice_id])
 			__note(kernel.state, seen)
 		for i in orders:

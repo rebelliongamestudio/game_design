@@ -40,9 +40,9 @@ static func settle_day(repo: DataRepository, state: GameState) -> void:
 	__note_what_they_did(state, heard.over)
 	__note_lost_fields(repo, state, heard)
 	for h: String in HostMind.hosts_in(repo, state, RaidHost.ROLE_RAIDER):
-		if state.event_state.told_of(h) >= 0 or not gone(repo, state, h):
+		if state.court.event_state.told_of(h) >= 0 or not gone(repo, state, h):
 			continue
-		EventState.edit_of(state).tell_of(h, state.absolute_day())
+		state.court.event_state_to_write().tell_of(h, state.absolute_day())
 		EventEffects.apply("branch:" + FORAY_BRANCH, state, repo)
 	__settle_invasion(repo, state)
 
@@ -60,17 +60,17 @@ static func __settle_invasion(repo: DataRepository, state: GameState) -> void:
 		return
 	var today := state.absolute_day()
 	var first := crossed[0]
-	var told := state.event_state.told_of(first)
+	var told := state.court.event_state.told_of(first)
 	if told < 0:
-		EventState.edit_of(state).tell_of(first, today)
+		state.court.event_state_to_write().tell_of(first, today)
 		EventEffects.apply("branch:" + SPEARS_BRANCH, state, repo)
 		return
 	# the council hears that they have come before it hears how it ended
-	if state.event_state.told_the_end_of(first) >= 0 or Calendar.absolute_day(state.tick, 1) <= told:
+	if state.court.event_state.told_the_end_of(first) >= 0 or Calendar.absolute_day(state.tick, 1) <= told:
 		return
 	if today >= told + int(repo.bal("war_aftermath_days")) \
 			or crossed.all(func(h: String) -> bool: return gone(repo, state, h)):
-		EventState.edit_of(state).tell_the_end_of(first, today)
+		state.court.event_state_to_write().tell_the_end_of(first, today)
 		EventEffects.apply("branch:" + AFTER_BRANCH, state, repo)
 
 

@@ -66,13 +66,13 @@ func test_once_fires_at_most_once() -> void:
 	assert_lte(seen, 1)
 
 func test_apply_choice_runs_effects_and_signature_drift() -> void:
-	s.pending_event = null
+	s.court.close_event()
 	es._fire("ev_a", s)
 	var pc0: float = s.metrics["peasant_contentment"]
 	var out := es.apply_choice("accept", s)
 	assert_eq(s.metrics["peasant_contentment"], pc0 + 2.0)
 	assert_eq(out.choice_id, "accept")
-	assert_null(s.pending_event)
+	assert_null(s.court.pending_event)
 	# tax_incidence +20 signature drifts seated ministers (e.g. Mirella -40 axis)
 	assert_gt(out.drift.size(), 0)
 
@@ -80,7 +80,7 @@ func test_apply_choice_runs_effects_and_signature_drift() -> void:
 ## (the choice's own label) so the UI layer can narrate them — see
 ## conversation_scene._on_event_choice / court_screen's EVENT_CHOICE log line.
 func test_apply_choice_metric_effect_carries_choice_label_as_reason() -> void:
-	s.pending_event = null
+	s.court.close_event()
 	es._fire("ev_a", s)
 	var out := es.apply_choice("accept", s)
 	assert_eq(out.reasons_under("peasant_contentment"), ["Accept the geese"])
@@ -90,7 +90,7 @@ func test_apply_choice_metric_effect_carries_choice_label_as_reason() -> void:
 ## a choice with none carries "".
 func test_apply_choice_carries_the_authored_pose() -> void:
 	data.event_choices[1].pose = "afraid"
-	s.pending_event = null
+	s.court.close_event()
 	es._fire("ev_a", s)
 	assert_eq(es.apply_choice("refuse", s).pose, "afraid")
 	es._fire("ev_a", s)
@@ -102,7 +102,7 @@ func test_apply_choice_carries_the_authored_pose() -> void:
 	answer.actions = [ActionRequest.make("EVENT_CHOICE", {"choice_id": "refuse"})]
 	answer.event_id = "ev_once"
 	assert_eq(OrderPipeline.apply_order(data, s, engine, answer, "test").rejected.size(), 1, "an answer to another event is none to this")
-	assert_eq(PendingEvent.id_of(s.pending_event), "ev_a")
+	assert_eq(PendingEvent.id_of(s.court.pending_event), "ev_a")
 	answer.event_id = "ev_a"
 	var out := OrderPipeline.apply_order(data, s, engine, answer, "test")
 	assert_eq(out.executed[0].pose, "afraid")
@@ -111,7 +111,7 @@ func test_scheduled_event_fires_regardless_of_roll() -> void:
 	EventEffects.apply("schedule:ev_once:2", s, data)
 	s.tick += 1
 	es.roll(s)  # a tick on, the random roll may fire anything (ev_once included)
-	s.pending_event = null
+	s.court.close_event()
 	s.tick += 2
 	var ev := es.roll(s)
 	assert_eq(PendingEvent.id_of(ev), "ev_once")
@@ -129,7 +129,7 @@ func test_reload_with_pending_event_is_bit_identical() -> void:
 	assert_eq(SaveLoad.state_hash(loaded), s_hash_before_save)
 
 	# (ii) pending_event matches exactly
-	assert_eq(loaded.pending_event.to_dict(), s.pending_event.to_dict())
+	assert_eq(loaded.court.pending_event.to_dict(), s.court.pending_event.to_dict())
 
 	# (iii) Resolve independently on both; hashes diverge by the same effects
 	var s_es := EventSystem.new(data)
@@ -154,19 +154,19 @@ func test_no_eligible_choices_returns_empty() -> void:
 	data.event_choices.append(SuiteData.filled(EventChoice.new(), {"event_id": "ev_no_choice", "choice_id": "gated_choice", "label": "Gated", "effects": "", "requires": "seat_filled=admiral"}))
 
 	# Try to fire this event; should return null and leave state unchanged
-	var pity_before := int(s.event_state.pity)
-	var cooldowns_before: Dictionary = s.event_state.cooldowns.duplicate()
-	var once_before: Array = s.event_state.once.duplicate()
-	var pending_before := s.pending_event
+	var pity_before := int(s.court.event_state.pity)
+	var cooldowns_before: Dictionary = s.court.event_state.cooldowns.duplicate()
+	var once_before: Array = s.court.event_state.once.duplicate()
+	var pending_before := s.court.pending_event
 
 	var result := es._fire("ev_no_choice", s)
 
 	assert_null(result)
 	# State should be unchanged
-	assert_eq(int(s.event_state.pity), pity_before)
-	assert_eq(s.event_state.cooldowns, cooldowns_before)
-	assert_eq(s.event_state.once, once_before)
-	assert_eq(s.pending_event, pending_before)
+	assert_eq(int(s.court.event_state.pity), pity_before)
+	assert_eq(s.court.event_state.cooldowns, cooldowns_before)
+	assert_eq(s.court.event_state.once, once_before)
+	assert_eq(s.court.pending_event, pending_before)
 
 
 ## A beat of the main story and an ambient event in the pool, and nothing drawn by chance.
@@ -178,8 +178,8 @@ func _with_a_story() -> void:
 	data.chapter_event_choices = [SuiteData.filled(EventChoice.new(), {"event_id": "c_beat", "choice_id": "on", "label": "On", "effects": "", "requires": ""})]
 	data.balance["event_base_chance"] = 0.0
 	data.balance["event_pity_ticks"] = 1000.0
-	s.pending_event = null
-	EventState.edit_of(s).scheduled.clear()
+	s.court.close_event()
+	s.court.event_state_to_write().scheduled.clear()
 
 
 ## An ambient event nobody has heard never keeps the main story back: the beat takes its place, and
@@ -189,22 +189,22 @@ func test_the_main_story_passes_an_unheard_ambient_event() -> void:
 	es._fire("ev_once", s)
 	s.tick += 1
 	assert_eq(es.roll(s).event_id, "ev_once", "it waits on while no beat is due")
-	EventState.edit_of(s).schedule("c_beat", s.tick + 1)
+	s.court.event_state_to_write().schedule("c_beat", s.tick + 1)
 	s.tick += 1
 	assert_eq(es.roll(s).event_id, "c_beat")
 	s.tick += 1
 	assert_eq(es.roll(s).event_id, "c_beat", "a beat is never passed")
 	es.apply_choice("on", s)
-	assert_null(s.pending_event, "the ambient one is not of this council")
+	assert_null(s.court.pending_event, "the ambient one is not of this council")
 	assert_eq(es.roll(s).event_id, "ev_once")
-	assert_eq(s.event_state.once.count("ev_once"), 1)
-	assert_eq(s.event_state.scheduled.size(), 0)
+	assert_eq(s.court.event_state.once.count("ev_once"), 1)
+	assert_eq(s.court.event_state.scheduled.size(), 0)
 
 
 func test_an_ambient_event_put_off_yields_to_every_beat_that_is_due() -> void:
 	_with_a_story()
-	EventState.edit_of(s).schedule("ev_a", s.tick)
-	EventState.edit_of(s).schedule("c_beat", s.tick)
+	s.court.event_state_to_write().schedule("ev_a", s.tick)
+	s.court.event_state_to_write().schedule("c_beat", s.tick)
 	assert_eq(es.roll(s).event_id, "c_beat", "though it stood first in the queue")
 	es.apply_choice("on", s)
 	s.tick += 1
@@ -226,7 +226,7 @@ func __beat(event_id: String, awaits := "") -> void:
 func __on_day(day: int) -> String:
 	s.day = day
 	es.open_day(s)
-	var opened := PendingEvent.id_of(s.pending_event)
+	var opened := PendingEvent.id_of(s.court.pending_event)
 	if opened != "":
 		es.apply_choice("ok", s)
 	return opened
@@ -246,7 +246,7 @@ func test_the_month_does_not_open_a_beat_that_has_its_day() -> void:
 	EventEffects.apply("schedule_day:day_a:5; schedule:by_month:0", s, data)
 	assert_eq(es.roll(s).event_id, "by_month")
 	es.apply_choice("ok", s)
-	assert_null(s.pending_event, "nor does the answer to another matter")
+	assert_null(s.court.pending_event, "nor does the answer to another matter")
 	assert_eq(__on_day(6), "day_a")
 
 
@@ -256,7 +256,7 @@ func test_a_beat_that_waits_opens_as_soon_as_it_holds_or_on_its_last_day() -> vo
 	s.day = 1
 	EventEffects.apply("schedule_day:soon:20; schedule_day:late:9", s, data)
 	assert_eq(__on_day(4), "")
-	EventState.edit_of(s).raise_flag("come")
+	s.court.event_state_to_write().raise_flag("come")
 	assert_eq([__on_day(5), __on_day(9), __on_day(10)], ["soon", "", "late"])
 
 
@@ -265,7 +265,7 @@ func test_a_beat_without_a_last_day_waits_across_months() -> void:
 	EventEffects.apply("await:key", s, data)
 	s.tick += 3
 	assert_eq(__on_day(12), "")
-	EventState.edit_of(s).raise_flag("come")
+	s.court.event_state_to_write().raise_flag("come")
 	assert_eq(__on_day(13), "key")
 
 
@@ -285,13 +285,13 @@ func test_a_beat_of_the_day_waits_behind_a_scene_and_goes_before_an_ambient_even
 	es._fire("by_month", s)
 	s.day = 2
 	es.open_day(s)
-	assert_eq(PendingEvent.id_of(s.pending_event), "by_month")
+	assert_eq(PendingEvent.id_of(s.court.pending_event), "by_month")
 	es.apply_choice("ok", s)
 	es._fire("ev_a", s)
 	s.day = 3
 	es.open_day(s)
-	assert_eq(PendingEvent.id_of(s.pending_event), "day_a")
-	assert_true(s.event_state.scheduled.any(func(b: EventState.Beat) -> bool: return b.event_id == "ev_a"), "put off, not lost")
+	assert_eq(PendingEvent.id_of(s.court.pending_event), "day_a")
+	assert_true(s.court.event_state.scheduled.any(func(b: EventState.Beat) -> bool: return b.event_id == "ev_a"), "put off, not lost")
 
 
 func test_a_waiting_beat_and_the_last_ones_day_are_saved() -> void:
@@ -303,8 +303,8 @@ func test_a_waiting_beat_and_the_last_ones_day_are_saved() -> void:
 	var path := RunDir.dir("event_system").path_join("days.json")
 	SaveLoad.save_game(s, path)
 	assert_eq(SaveLoad.state_hash(SaveLoad.load_game(path)), SaveLoad.state_hash(s))
-	assert_eq(s.event_state.last_day_beat, s.absolute_day())
-	var by_month := s.event_state.scheduled.filter(func(b: EventState.Beat) -> bool: return b.event_id == "ev_once")
+	assert_eq(s.court.event_state.last_day_beat, s.absolute_day())
+	var by_month := s.court.event_state.scheduled.filter(func(b: EventState.Beat) -> bool: return b.event_id == "ev_once")
 	assert_false(by_month[0].to_dict().has("due_day"), "a beat of a month is saved as before")
 
 
@@ -315,8 +315,8 @@ func test_the_day_opens_the_scene_of_a_finished_building() -> void:
 	s = SuiteData.campaign(data, 42)
 	s.tick = 1
 	s.day = 3
-	EventState.edit_of(s).scheduled.clear()
-	s.pending_event = null
+	s.court.event_state_to_write().scheduled.clear()
+	s.court.close_event()
 	EventEffects.apply("await:key; manor_work:granary", s, data)
 	assert_eq(s.land.works_under_way().size(), 1)
 	s.land.work_to_write(s.land.works_under_way()[0].cell, "granary").days = 2
@@ -324,5 +324,5 @@ func test_the_day_opens_the_scene_of_a_finished_building() -> void:
 	var opened: Array[String] = []
 	for i in 3:
 		assert_eq(engine.resolve_day(s).status, Progress.COMPLETE)
-		opened.append(PendingEvent.id_of(s.pending_event))
+		opened.append(PendingEvent.id_of(s.court.pending_event))
 	assert_eq(opened.filter(func(id: String) -> bool: return id == "key").size(), 2, "it opens on the day the granary stands: %s" % [opened])

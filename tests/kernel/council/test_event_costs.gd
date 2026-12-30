@@ -16,9 +16,9 @@ func before_each() -> void:
 ## A campaign with the choices `rows` of one event waiting.
 func __waiting(base: GameState, rows: Array[EventChoice]) -> GameState:
 	var s := base.copy()
-	s.pending_event = PendingEvent.of(rows[0].event_id)
+	s.court.open_event(PendingEvent.of(rows[0].event_id))
 	for row in rows:
-		s.pending_event.offer(row.choice_id)
+		s.court.pending_event.offer(row.choice_id)
 	return s
 
 
@@ -78,9 +78,9 @@ func test_every_choice_costs_what_it_says() -> void:
 func test_a_choice_beyond_the_treasury_says_how_far_it_falls() -> void:
 	var s := SuiteData.campaign(data, 42)
 	s.metrics["treasury"] = 100.0
-	s.pending_event = PendingEvent.of("c0_06")
-	s.pending_event.offer("revoke")
-	s.pending_event.offer("accept")
+	s.court.open_event(PendingEvent.of("c0_06"))
+	s.court.pending_event.offer("revoke")
+	s.court.pending_event.offer("accept")
 	var costs := events.costs(s)
 	var revoke: EventSystem.Cost = costs["revoke"]
 	var accept: EventSystem.Cost = costs["accept"]
@@ -96,5 +96,5 @@ func test_a_choice_beyond_the_treasury_says_how_far_it_falls() -> void:
 
 func test_no_event_costs_nothing() -> void:
 	var s := SuiteData.campaign(data, 42)
-	s.pending_event = null
+	s.court.close_event()
 	assert_true(events.costs(s).is_empty())

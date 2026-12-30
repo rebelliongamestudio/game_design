@@ -125,7 +125,6 @@ func test_it_is_mastered_on_its_day_for_good() -> void:
 		__next_day()
 	assert_eq(Learning.mastered(s), ["bombard"] as Array[String])
 	assert_eq(Learnings.settle_day(repo, s), [repo.learnings["bombard"]] as Array[LearningRule])
-	assert_true("learned_bombard" in s.event_state.flags)
 	DevelopmentSystem.move(repo, s, player, "renaissance", -1000, Msg.make("test"))
 	assert_true("bombard" in DevelopmentSystem.unlocked(repo, s, player))
 	__next_day()
@@ -141,6 +140,7 @@ func test_the_day_brings_the_letter() -> void:
 		assert_true(engine.advance_day(s) != null)
 	var letters := s.missives.filter(func(m: Missive) -> bool: return m.kind == "learned")
 	assert_eq(letters.size(), 1)
+	assert_true("learned_knights_oath" in s.court.event_state.flags, "and the story knows of it")
 	assert_eq(Words.text(NameAnswers.of(repo, s), letters[0].title), "Mastered: The Knights' Oath")
 
 

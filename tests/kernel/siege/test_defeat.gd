@@ -91,7 +91,7 @@ func _log_of(s: GameState, path: String, source: String) -> Array:
 
 
 func _scheduled(s: GameState, id: String) -> Array:
-	return s.event_state.scheduled.filter(func(e: EventState.Beat) -> bool:
+	return s.court.event_state.scheduled.filter(func(e: EventState.Beat) -> bool:
 		return e.event_id == id)
 
 
@@ -223,8 +223,8 @@ func test_every_councillor_opinion_change_has_a_reason() -> void:
 
 func test_loss_event_is_scheduled_and_text_names_no_realm() -> void:
 	var s := SuiteData.campaign(repo, 7)
-	EventState.edit_of(s).scheduled.clear()
-	s.pending_event = null
+	s.court.event_state_to_write().scheduled.clear()
+	s.court.close_event()
 	DefeatSystem.on_town_lost(repo, s, String(_town_and_garrison(s)[0]), _host("main"))
 	var due := _scheduled(s, DefeatSystem.EVENT_ID)
 	assert_eq(due.size(), 1, "the beat is scheduled once")
@@ -265,20 +265,20 @@ func test_a_town_after_a_town_is_not_told_in_the_same_words() -> void:
 	var sys := EventSystem.new(repo)
 	var told: Array[String] = []
 	for loss in 3:
-		EventState.edit_of(s).scheduled.clear()
-		s.pending_event = null
+		s.court.event_state_to_write().scheduled.clear()
+		s.court.close_event()
 		s.tick += 1
 		DefeatSystem.on_town_lost(repo, s, String(_town_and_garrison(s)[0]), _host("main"))
 		var ev := __war_beat(sys, s)
 		told.append(ev)
 		if ev != "":
-			sys.apply_choice(s.pending_event.choices[loss].choice_id, s)
+			sys.apply_choice(s.court.pending_event.choices[loss].choice_id, s)
 	assert_eq(told, ["war_01", "war_01b", ""] as Array[String])
 
 	s = SuiteData.campaign(repo, 7)
-	EventState.edit_of(s).scheduled.clear()
+	s.court.event_state_to_write().scheduled.clear()
 	s.council.erase("marshal")
-	EventState.edit_of(s).flags.append("town_lost_once")
+	s.court.event_state_to_write().flags.append("town_lost_once")
 	DefeatSystem.on_town_lost(repo, s, String(_town_and_garrison(s)[0]), _host("main"))
 	assert_eq(__war_beat(sys, s), "", "no Marshal to answer for the second")
 
@@ -316,14 +316,14 @@ func test_every_war_beat_is_one_the_engine_schedules() -> void:
 func test_a_lost_town_never_delays_the_chain() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var sys := EventSystem.new(repo)
-	EventState.edit_of(s).scheduled = [EventState.Beat.new("c0_12", s.tick)]
-	s.pending_event = null
+	s.court.event_state_to_write().scheduled = [EventState.Beat.new("c0_12", s.tick)]
+	s.court.close_event()
 	assert_eq(PendingEvent.id_of(sys.roll(s)), "c0_12", "the last reckoning waits for its answer")
 	DefeatSystem.on_town_lost(repo, s, String(_town_and_garrison(s)[0]), _host("main"))
 	assert_not_null(sys.apply_choice("nothing", s), "answered: the ending is scheduled for next month")
-	assert_eq(PendingEvent.id_of(s.pending_event), DefeatSystem.EVENT_ID, "the lost town's beat, the same council")
+	assert_eq(PendingEvent.id_of(s.court.pending_event), DefeatSystem.EVENT_ID, "the lost town's beat, the same council")
 	assert_not_null(sys.apply_choice("rally", s))
-	assert_null(s.pending_event, "nothing more is due")
+	assert_null(s.court.pending_event, "nothing more is due")
 	s.tick += 1
 	var ending := PendingEvent.id_of(sys.roll(s))
 	assert_true(ending in ["c0_13", "c0_14", "c0_14l", "c0_15", "c0_15p", "c0_16", "c0_16p"], "the chain's ending on its own tick, not " + ending)
@@ -333,7 +333,7 @@ func test_a_lost_town_never_delays_the_chain() -> void:
 
 func test_triggers_once_per_loss() -> void:
 	var s := SuiteData.campaign(repo, 7)
-	EventState.edit_of(s).scheduled.clear()
+	s.court.event_state_to_write().scheduled.clear()
 	s.metrics["treasury"] = 10000.0
 	var town := String(_town_and_garrison(s)[0])
 	var host := _host("main")
@@ -356,7 +356,7 @@ func test_capture_pays_the_cost_of_the_loss() -> void:
 	var main := _host("main")
 	var s := SuiteData.campaign(repo, 7)
 	s.metrics["treasury"] = 10000.0
-	EventState.edit_of(s).scheduled.clear()
+	s.court.event_state_to_write().scheduled.clear()
 	var town := _besiege(s, main)
 	var ev := HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.ai_hosts[main].target_id)))
 	assert_eq(String(s.ai_hosts[main].mode), "HOLD", "the town fell")
@@ -422,8 +422,8 @@ func test_campaign_continues_after_losing_a_town() -> void:
 	if s.tick == 0:
 		engine.advance(s)               # the reign's opening tick, as a new reign plays it
 	# the prologue's own queue cleared, so the loss's beat is the next due
-	EventState.edit_of(s).scheduled.clear()
-	s.pending_event = null
+	s.court.event_state_to_write().scheduled.clear()
+	s.court.close_event()
 	_besiege(s, main)
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.ai_hosts[main].target_id)))
 	assert_eq(s.town_losses.size(), 1, "a town is lost")

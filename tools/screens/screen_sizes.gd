@@ -182,8 +182,8 @@ func __age() -> void:
 
 
 func __answer(orders: RandomOrders) -> void:
-	while __session.kernel.state.pending_event != null:
-		__session.run(&"apply_event_choice", [(orders.of(__session.kernel.state.pending_event.choices) as PendingEvent.Choice).choice_id])
+	while __session.kernel.state.court.pending_event != null:
+		__session.run(&"apply_event_choice", [(orders.of(__session.kernel.state.court.pending_event.choices) as PendingEvent.Choice).choice_id])
 
 
 func __court() -> void:
@@ -279,7 +279,7 @@ func __tour() -> void:
 	(__root.find_child("NewsTicker", true, false) as NewsTicker).show_history(false)
 	await __open("PAUSE", __root.toggle_pause_menu)
 	__root.toggle_pause_menu()
-	if state.pending_event != null:
+	if state.court.pending_event != null:
 		await __open("EVENT", __root.audience_with.bind(ConversationBeats.event_presenter(__session.kernel)))
 	var stage := __root.current_screen as ConversationScene
 	if stage != null:
@@ -306,9 +306,9 @@ func __events() -> void:
 		if event.choices.is_empty():
 			continue
 		await __court()
-		__session.fixture(func(st: GameState) -> void: st.pending_event = event)
+		__session.fixture(func(st: GameState) -> void: st.court.open_event(event))
 		await __open("EVENT " + id, __root.audience_with.bind(ConversationBeats.event_presenter(__session.kernel)))
-	__session.fixture(func(st: GameState) -> void: st.pending_event = null)
+	__session.fixture(func(st: GameState) -> void: st.court.close_event())
 
 
 ## The order menus and the march's confirm over the map, near each corner of it.

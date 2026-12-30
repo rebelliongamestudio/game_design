@@ -21,8 +21,8 @@ func __in_arms(event_id: String) -> void:
 	session.fixture(func(s: GameState) -> void:
 		FactionSystem.found(session.kernel.data, s, PARTY, "conspiracy", 70, ["char_lady_corina"])
 		Revolts.open(session.kernel.data, s, PARTY)
-		EventState.edit_of(s).scheduled.assign([])
-		s.pending_event = session.kernel.engine.events._fire(event_id, s))
+		s.court.event_state_to_write().scheduled.assign([])
+		session.kernel.engine.events._fire(event_id, s))
 	await _open_game()
 	root._switch_to(GameShell.State.COURT)
 	(root.current_screen as CourtScreen).enter_court(null)
@@ -35,7 +35,7 @@ func test_the_end_of_the_revolt_is_read_after_the_talk_that_made_it() -> void:
 		await __in_arms(answer[0])
 		assert_true(await wait_until(func() -> bool: return _on_sheet() == answer[0], 10.0), str(answer))
 		var before := session.kernel.state.next_missive_id
-		var offered := session.kernel.state.pending_event.choices.map(func(choice: Variant) -> String: return choice.choice_id)
+		var offered := session.kernel.state.court.pending_event.choices.map(func(choice: Variant) -> String: return choice.choice_id)
 		assert_has(offered, answer[1])
 		await _answer(offered.find(answer[1]))
 		assert_eq(session.kernel.state.revolt.verdict != "", true, "%s ends it" % [answer])

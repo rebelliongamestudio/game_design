@@ -201,7 +201,7 @@ func _run(engine: TickEngine, s: GameState, last: int, garrison: Array, seen: Di
 							seen["gate_at_fall"] = true
 				"defeat_town_lost":
 					seen["defeat"] = e
-					seen["beat_scheduled"] = s.event_state.scheduled.any(
+					seen["beat_scheduled"] = s.court.event_state.scheduled.any(
 						func(beat: EventState.Beat) -> bool: return beat.event_id == DefeatSystem.EVENT_ID)
 				"siege_lifted":
 					seen["lifted"] = today
@@ -390,9 +390,9 @@ func test_weak_defence_loses_the_town_and_the_campaign_plays_on() -> void:
 	var presented: Array = []
 	while s.absolute_day() <= 3 * Calendar.DAYS_PER_TICK:
 		Play.day(engine, s, true)
-		if s.pending_event != null:
-			presented.append(s.pending_event.event_id)
-			assert_not_null(events.apply_choice(s.pending_event.choices[0].choice_id, s), "answered")
+		if s.court.pending_event != null:
+			presented.append(s.court.pending_event.event_id)
+			assert_not_null(events.apply_choice(s.court.pending_event.choices[0].choice_id, s), "answered")
 	assert_eq(s.tick, 4, "into the fourth month")
 	assert_eq(_war_floats(s), [], "still no float")
 	gut.p("weak: rumour d%d, cross %s, siege d%d, first contact d%d, fell d%d (%d manors), gold -%d, content -%d, %d opinions; then events %s" % [
