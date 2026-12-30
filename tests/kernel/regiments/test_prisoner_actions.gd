@@ -106,7 +106,7 @@ func test_invalid_typed_response_and_outsider_settlement_are_atomic() -> void:
 	var before := state.to_dict()
 	assert_false(_act("PRISONER_RESPOND", {"proposal_id": proposal.id, "accepted": 1}).ok)
 	assert_eq(state.to_dict(), before)
-	PrisonerProposal.edit_of(state, proposal.id).frozen.required_parties = [buyer]
+	state.army.proposal_to_write(proposal.id).frozen.required_parties = [buyer]
 	before = state.to_dict()
 	assert_false(_act("PRISONER_SETTLE", {"proposal_id": proposal.id, "party": buyer}).ok)
 	assert_eq(state.to_dict(), before)

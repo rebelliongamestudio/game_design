@@ -57,11 +57,11 @@ func test_save_load_mid_run_changes_nothing() -> void:
 func test_a_save_keeps_the_order_of_every_table() -> void:
 	var s := CampaignFactory.new_campaign(data, 1234)
 	for unit: String in ["u_98", "u_99", "u_100"]:
-		s.unit_prize_gold[unit] = 1
+		s.army.unit_prize_gold[unit] = 1
 	var path := RunDir.dir("determinism").path_join("order.json")
 	SaveLoad.save_game(s, path)
 	var back := SaveLoad.load_game(path)
-	assert_eq(back.unit_prize_gold.keys(), ["u_98", "u_99", "u_100"])
+	assert_eq(back.army.unit_prize_gold.keys(), ["u_98", "u_99", "u_100"])
 	var was := s.to_dict()
 	var is_now := back.to_dict()
 	for table: String in was:

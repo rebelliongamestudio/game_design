@@ -40,7 +40,7 @@ static func form_refusal(state: GameState, request: Request) -> Dictionary:
 ## equipment, so what was paid for must account for every one of them.
 static func pending_new_units(repo: DataRepository, state: GameState) -> Pending:
 	var pending := Pending.new()
-	for project in state.recruitment_projects:
+	for project in state.army.recruitment_projects:
 		if not project.is_open(): continue
 		var request := project.request
 		if not request.is_new(): continue
@@ -140,7 +140,7 @@ static func __quote_anew(repo: DataRepository, state: GameState, request: Reques
 			return Quote.refused(Msg.make("order.refused.recruit_replaces_commander"))
 	var cap_refusal := MilitaryRoster.capacity_error(repo, state, code, request.total)
 	if not Msg.is_ok(cap_refusal): return Quote.refused(cap_refusal)
-	for project in state.recruitment_projects:
+	for project in state.army.recruitment_projects:
 		if project.is_open() and code in project.units():
 			return Quote.refused(Msg.make("order.refused.recruit_already_assembling"))
 	var rule: ArmRule = repo.arm_rules.get(arm)
@@ -267,7 +267,7 @@ static func recruit(repo: DataRepository, state: GameState, request: Request) ->
 	var paid := WorldLedger.apply(repo, candidate, "metrics.treasury", -offer.gold, why, "recruit:" + id, true)
 	if not paid.moved() or int(paid.delta) != -offer.gold:
 		return Answer.refused(Msg.make("order.refused.recruit_treasury_failed"))
-	candidate.recruitment_projects.append(RecruitmentProject.of(request, offer,
+	candidate.army.add_project(RecruitmentProject.of(request, offer,
 		recruits.map(func(cohort: MilitaryCohort) -> String: return cohort.id), state.absolute_day(),
 		Change.OfMetric.new("treasury", -offer.gold, paid.reason, true)))
 	_commit(tx)
@@ -276,7 +276,7 @@ static func recruit(repo: DataRepository, state: GameState, request: Request) ->
 ## The day's end for every levy: one more day of mustering, or why it waits.
 static func step_day(repo: DataRepository, state: GameState) -> void:
 	var today := state.absolute_day()
-	for project in state.recruitment_projects:
+	for project in state.army.recruitment_projects:
 		var id := project.request.request_id
 		if not project.is_open() or project.last_processed_day >= today:
 			continue
@@ -293,7 +293,7 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 				_commit(tx)
 				continue
 			tx.rollback()
-		var levy := RecruitmentProject.edit_of(state, id)
+		var levy := state.army.project_to_write(id)
 		if Msg.is_ok(refusal):
 			levy.work_a_day()
 		levy.close_day(today, refusal)
@@ -391,7 +391,7 @@ static func __end(repo: DataRepository, state: GameState, id: String, why: Dicti
 	if kept and gear > 0:
 		TownStores.add(state, town, "crown", gear * TownStores.units_per_gold(repo))
 		WorldLedger.apply(repo, state, "metrics.strategic", gear, Msg.make("world.reason.levy_gear", {"town": town}), "recruit:ended:" + id)
-	var ended := RecruitmentProject.edit_of(state, id)
+	var ended := state.army.project_to_write(id)
 	ended.end(state.absolute_day(), why)
 	MissiveLog.add(repo, state, RegimentLetters.levy_ended(repo, state, ended, home, gear, kept))
 	return true
@@ -464,7 +464,7 @@ static func __complete(repo: DataRepository, state: GameState, id: String) -> An
 		var nobles := _nobles(state, target)
 		var commander := 1 if state.military_rosters[target].commander_id != "" else 0
 		there[target] = People.of(MilitaryRoster.living(state, target) - nobles, nobles - commander, commander)
-	var levy := RecruitmentProject.edit_of(state, id)
+	var levy := state.army.project_to_write(id)
 	levy.work_a_day()
 	levy.complete(state.absolute_day(), there)
 	return Answer.new()
@@ -500,5 +500,5 @@ static func _nobles(state: GameState, code: String) -> int:
 	return total
 
 static func _commit(tx: StateTx) -> void:
-	tx.commit(["military_rosters", "military_cohorts", "military_events", "recruitment_projects", "metrics", "purse_month", "world", "world_log", "army_roster", "regiments", "town_seat"])
+	tx.commit(["military_rosters", "military_cohorts", "military_events", "metrics", "purse_month", "world", "world_log", "army_roster", "regiments", "town_seat"])
 	LawSystem.commit_scopes(tx.live, tx.work)

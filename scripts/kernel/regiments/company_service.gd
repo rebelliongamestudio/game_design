@@ -1,6 +1,6 @@
 class_name CompanyService
 extends StateRecord
-## A hired company's service with the crown: GameState.companies, by the company's code, from the day
+## A hired company's service with the crown: ArmyData.companies, by the company's code, from the day
 ## it is paid for. One hired again has a new record. Companies is the one that writes it.
 
 const DISMISSED := "dismissed"
@@ -19,10 +19,6 @@ static func of(today: int, days: int) -> CompanyService:
 	out.hired_day = today
 	out.comes_day = today + days
 	return out
-
-
-static func edit_of(state: GameState, company: String) -> CompanyService:
-	return edit(state.companies, company) as CompanyService
 
 
 func lasts() -> bool:

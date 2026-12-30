@@ -27,7 +27,7 @@ func before_each() -> void:
 	state.military_cohorts.clear()
 	state.military_events.clear()
 	state.military_migration = null
-	state.recruitment_projects.clear()
+	state.army.recruitment_projects.clear()
 	state.battles.clear()
 	var ids := repo.commissions.keys()
 	ids.sort()
@@ -63,7 +63,7 @@ func test_quote_and_paid_reservation_include_commander_without_free_supplies() -
 	assert_eq(int(WorldFigures.value_of(repo, state, WorldField.people_path(province, "rural_population"))), 1000)
 	assert_eq(state.army_roster.size(), 0, "assembling people cannot be commanded or drawn as ready")
 	assert_eq(MilitaryRoster.fit(state, quote.unit_code), 0)
-	assert_eq(state.recruitment_projects.size(), 1)
+	assert_eq(state.army.recruitment_projects.size(), 1)
 
 func test_insufficient_gold_or_population_changes_nothing() -> void:
 	state.metrics["treasury"] = 1439
@@ -648,7 +648,7 @@ func _named(id: String, total: int) -> String:
 	var form: RecruitmentProject.Request = request.clone()
 	form.request_id = id
 	form.total = total
-	var busy: Array = state.recruitment_projects.map(func(p: RecruitmentProject) -> String: return p.request.commander_id)
+	var busy: Array = state.army.recruitment_projects.map(func(p: RecruitmentProject) -> String: return p.request.commander_id)
 	var ids := repo.commissions.keys()
 	ids.sort()
 	for other: String in ids:

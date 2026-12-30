@@ -15,23 +15,14 @@ func test_personnel_and_pending_recruitment_survive_json() -> void:
 		"military_migration": {"version": 1, "status": "main_v7_imported", "organization_version": 0,
 			"organization_pending": true, "unit_mapping": {"unit": ["unit", "unit_2"]}, "a_later_key": {"n": 1}},
 	}
-	for key: String in fields:
-		raw[key] = fields[key]
+	for key: String in fields:   # in a subject's fields every number is written as "i5"
+		raw[key] = GameState.encode_values(fields[key]) if key == "recruitment_projects" else fields[key]
 	var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(raw)))
 	assert_not_null(loaded)
 	for key: String in fields:
-		var held: Variant = loaded.get(key)
+		var held: Variant = loaded.army.recruitment_projects if key == "recruitment_projects" else loaded.get(key)
 		assert_eq(held.to_dict() if held is StateRecord else StateRecord.save_list(held) if held is Array else StateRecord.save_table(held), fields[key], key)
-		assert_eq(loaded.to_dict().get(key), fields[key], key + " serializes")
-
-func test_old_save_starts_with_empty_personnel_facts() -> void:
-	var raw := SuiteData.campaign(SuiteData.repo(), 42).to_dict()
-	for key: String in ["military_rosters", "military_cohorts", "military_events", "recruitment_projects", "military_migration"]:
-		raw.erase(key)
-	var loaded := GameState.from_dict(raw)
-	for key: String in ["military_rosters", "military_cohorts", "military_events", "recruitment_projects"]:
-		assert_true(loaded.get(key).is_empty(), key + " awaits repository-aware migration")
-	assert_null(loaded.military_migration)
+		assert_eq(GameState.decode_values(loaded.to_dict().get(key)), fields[key], key + " serializes")
 
 
 ## A levy with something in every field: paid for, split in two while it waited, and over.

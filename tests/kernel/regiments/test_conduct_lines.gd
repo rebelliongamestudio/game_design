@@ -26,7 +26,7 @@ func before_each() -> void:
 			break
 	state.day = 1
 	state.forage_stripped.clear()
-	state.grievance.clear()
+	state.army.grievance.clear()
 	H.set_food(repo, foreign, 100)
 	H.set_food(repo, home, 100)
 
@@ -198,9 +198,9 @@ func test_kingdom_card_grievance_only_when_above_nothing() -> void:
 	var kingdom := MapOwnership.owner_of(repo, state, foreign)
 	var is_grievance := func(l: Variant) -> bool: return Msg.key_of(l) == "conduct.grievance_line"
 	assert_false(_kingdom_lines(kingdom).any(is_grievance))
-	state.grievance[kingdom] = 0
+	state.army.grievance[kingdom] = 0
 	assert_false(_kingdom_lines(kingdom).any(is_grievance))
-	state.grievance[kingdom] = 9
+	state.army.grievance[kingdom] = 9
 	assert_has(_kingdom_lines(kingdom), Msg.make("conduct.grievance_line", {"grievance": 9}))
 
 

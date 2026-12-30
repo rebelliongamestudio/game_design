@@ -115,7 +115,7 @@ func test_remote_fulfillment_moves_money_once_and_its_receipt_rides_home() -> vo
 	assert_eq(int(state.metrics.treasury), funds - 1 - CourierKind.fee_of(repo, CourierKind.ORDINARY))
 	_day()
 	assert_eq(int(PrisonerBatch.find(state, batch_id).nobles), 50)
-	assert_eq(int(state.unit_prize_gold.holder), 30)
+	assert_eq(int(state.army.unit_prize_gold.holder), 30)
 	assert_eq(int(state.world[_treasury(buyer)]), 400)
 	assert_eq(_view().status, "fulfilling")
 	assert_null(_view().result, "Execution must not reveal an undelivered receipt")

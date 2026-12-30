@@ -259,13 +259,13 @@ func test_remote_fulfillment_is_hidden_until_its_receipt_arrives() -> void:
 		"parties":{"proposer":player,"payer":""},"terms":{},"reason":"Agreed civilian release"}
 	assert_true(PrisonerDisposition.propose(repo, state, request).is_ok())
 	assert_true(PrisonerDisposition.settle(repo, state, request.id).is_ok())
-	PrisonerProposal.edit_of(state, request.id).letters().visible_status = "fulfilling"
+	state.army.proposal_to_write(request.id).letters().visible_status = "fulfilling"
 	var view := BattlePresentation.snapshot(repo, state, player)
 	assert_eq(view.prisoners.current_count, 60, "Remote execution has not yet been reported")
 	assert_eq(view.prisoners.proposals[0].status, "fulfilling")
 	assert_null(view.prisoners.proposals[0].result)
 	assert_eq(view.detailed_reports[0].settlements.size(), 0)
-	PrisonerProposal.edit_of(state, request.id).communications.visible_status = "fulfilled"
+	state.army.proposal_to_write(request.id).communications.visible_status = "fulfilled"
 	view = BattlePresentation.snapshot(repo, state, player)
 	assert_eq(view.prisoners.current_count, 50)
 	assert_eq(view.detailed_reports[0].settlements.size(), 1)

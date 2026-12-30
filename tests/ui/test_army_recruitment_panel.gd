@@ -55,8 +55,8 @@ func test_confirmation_pays_once_and_reserves_assembling_people() -> void:
 	assert_false(panel.visible)
 	panel.confirm()
 	assert_eq(int(session.kernel.state.metrics["treasury"]), before - quote.gold)
-	assert_gt(session.kernel.state.recruitment_projects.size(), 0)
-	var project: RecruitmentProject = session.kernel.state.recruitment_projects.back()
+	assert_gt(session.kernel.state.army.recruitment_projects.size(), 0)
+	var project: RecruitmentProject = session.kernel.state.army.recruitment_projects.back()
 	assert_eq(project.status, "assembling")
 
 func test_close_releases_only_its_own_hold() -> void:
@@ -70,13 +70,13 @@ func test_close_releases_only_its_own_hold() -> void:
 
 func test_project_pause_reason_is_visible() -> void:
 	var panel := _panel()
-	session.fixture(func(s: GameState) -> void: s.recruitment_projects.append(_levy("paused", "The town is lost.")))
+	session.fixture(func(s: GameState) -> void: s.army.add_project(_levy("paused", "The town is lost.")))
 	panel.refresh_quote()
 	assert_string_contains((panel.get_node("%Projects") as Label).text, "The town is lost.")
 
 func test_a_projects_status_is_said_in_the_players_words() -> void:
 	var panel := _panel()
-	session.fixture(func(s: GameState) -> void: s.recruitment_projects.append(_levy("ended", Msg.make("order.refused.regiment_surrendered"))))
+	session.fixture(func(s: GameState) -> void: s.army.add_project(_levy("ended", Msg.make("order.refused.regiment_surrendered"))))
 	TranslationServer.set_locale("zh")
 	panel.refresh_quote()
 	var said := (panel.get_node("%Projects") as Label).text
@@ -206,7 +206,7 @@ func test_completed_assembly_displays_actual_survivors_instead_of_quoted_share()
 	var panel := _panel()
 	var levy := _levy("complete")
 	levy.completion_composition["test"] = RecruitmentProject.People.of(270, 59, 1)
-	session.fixture(func(st: GameState) -> void: st.recruitment_projects.append(levy))
+	session.fixture(func(st: GameState) -> void: st.army.add_project(levy))
 	panel.refresh_quote()
 	var text := (panel.get_node("%Projects") as Label).text
 	assert_string_contains(text, "Actual survivors: 330 people")

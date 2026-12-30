@@ -114,9 +114,9 @@ static func settle_month(repo: DataRepository, state: GameState) -> Paid:
 ## reaches army_unpaid_leave_months. Then the houses take theirs home
 ## (unpaid_leave).
 static func settle_arrears(repo: DataRepository, state: GameState) -> void:
-	if int(state.conduct_marks.get("pay_missed", -1)) == state.tick:
+	if state.army.is_marked("pay_missed", state.tick):
 		return
-	state.conduct_marks["pay_missed"] = state.tick
+	state.army.mark("pay_missed", state.tick)
 	var leave := int(repo.bal("army_unpaid_leave_months"))
 	var crown := MapManors.crown(state)
 	var owed := 0
