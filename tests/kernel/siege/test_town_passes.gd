@@ -29,9 +29,9 @@ func __take(town: String, occupier: String, days: int) -> void:
 	for cell: int in SiegeSystem.taken_cells(repo, s, town):
 		cells[str(cell)] = MapManors.owner_of(repo, s, cell)
 		MapManors.set_owner(repo, s, cell, house, "test")
-	s.occupations[town] = Occupation.make(town, occupier, from, house, "", "a test", s.absolute_day(), cells)
+	s.land.occupy(Occupation.make(town, occupier, from, house, "", "a test", s.absolute_day(), cells))
 	for i in days:
-		s.occupations[town].count_day()
+		s.land.occupation_of(town).count_day()
 
 
 ## The first town of `realm` in code order whose land touches `other`'s (`touches`), or does not.
@@ -74,7 +74,7 @@ func test_a_full_town_and_its_country_are_the_takers() -> void:
 		assert_eq(events.map(func(e: SiegeNews) -> String: return e.kind), [SiegeNews.PASSED])
 		assert_eq(s.land.realm_of_town(town), side[1])
 		assert_eq(MapOwnership.town_holder(repo, s, town), side[1])
-		assert_false(s.occupations.has(town), "it is held by arms no longer")
+		assert_false(s.land.occupation_of(town) != null, "it is held by arms no longer")
 		for cell in land:
 			assert_eq(s.land.realm_of(s.land.province_of(cell)), side[1])
 		for other: String in others:
@@ -98,9 +98,9 @@ func test_the_last_day_counts_and_a_day_under_siege_does_not() -> void:
 	assert_eq(TownPasses.days_left(repo, s, town), 1, "a day under siege")
 	s.sieges.clear()
 	__day()
-	assert_true(s.occupations.has(town), "the day is over first")
+	assert_true(s.land.occupation_of(town) != null, "the day is over first")
 	__day()
-	assert_false(s.occupations.has(town))
+	assert_false(s.land.occupation_of(town) != null)
 
 
 func test_land_that_borders_none_of_his_waits_until_some_does() -> void:
@@ -153,7 +153,7 @@ func test_a_town_won_back_goes_home() -> void:
 
 func test_a_save_from_the_middle_of_the_count_goes_on() -> void:
 	__take(__town(ours, raider), raider, 100)
-	var town: String = s.occupations.keys()[0]
+	var town: String = s.land.occupied_towns()[0]
 	var back := SuiteData.reloaded(s)
 	assert_eq(TownPasses.days_left(repo, back, town), term - 100)
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))

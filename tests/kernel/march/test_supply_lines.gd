@@ -310,7 +310,7 @@ func _harrow_at_home() -> String:
 	return code
 
 func _set_stock(town: String, pool: String, units: int) -> void:
-	TownStock.edit_of(s, town).put(pool, units)
+	s.land.stock_to_fill(town).put(pool, units)
 
 func test_a_house_regiment_at_home_eats_its_houses_stock_first_and_free() -> void:
 	var code := _harrow_at_home()
@@ -335,7 +335,7 @@ func test_with_its_houses_stock_empty_it_draws_as_a_summoned_one_does() -> void:
 	SupplyLines.day_step(repo, twin, twin.post.couriers)
 	assert_gt(int(s.regiments[code].supplies), 0)
 	assert_eq(int(s.regiments[code].supplies), int(twin.regiments[code].supplies))
-	assert_eq(StateRecord.save_table(s.town_stock), StateRecord.save_table(twin.town_stock))
+	assert_eq(s.land.tables()["town_stock"], twin.land.tables()["town_stock"])
 	assert_eq(float(s.metrics["treasury"]), float(twin.metrics["treasury"]))
 
 func test_a_summoned_house_regiment_buys_the_houses_stock_as_today() -> void:
@@ -378,5 +378,5 @@ func test_a_house_regiment_in_another_houses_town_draws_as_today() -> void:
 	SupplyLines.day_step(repo, s, s.post.couriers)
 	SupplyLines.day_step(repo, twin, twin.post.couriers)
 	assert_gt(int(s.regiments[code].supplies), 0)
-	assert_eq(StateRecord.save_table(s.town_stock), StateRecord.save_table(twin.town_stock))
+	assert_eq(s.land.tables()["town_stock"], twin.land.tables()["town_stock"])
 	assert_eq(float(s.metrics["treasury"]), float(twin.metrics["treasury"]))

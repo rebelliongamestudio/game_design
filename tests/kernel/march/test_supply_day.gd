@@ -106,7 +106,7 @@ func _sent(rate: int, day: int) -> int:
 ## A town's stock set by hand, the two metrics synced to it so the day's
 ## reconcile has nothing to absorb.
 func _stock(t: String, crown: int, lord: int, house: int) -> void:
-	s.town_stock[t] = TownStock.new(crown, lord, house)
+	SuiteData.store_in(s, t, crown, lord, house)
 	TownStores.sync_metrics(repo, s)
 
 func _has(ev: Array, type: String, reg: String) -> bool:
@@ -662,8 +662,8 @@ func test_a_regiment_whose_town_is_dry_is_fed_from_the_depot() -> void:
 		return
 	var held := SupplyLines.home_town(repo, s, c)
 	var dep := TownStores.depot(repo, s)
-	s.town_stock[held] = TownStock.new(0, 0, 0)
-	s.town_stock[dep] = TownStock.new(3, 100000, 100000)
+	SuiteData.store_in(s, held, 0, 0, 0)
+	SuiteData.store_in(s, dep, 3, 100000, 100000)
 	TownStores.sync_metrics(repo, s)
 	Regiment.edit_of(s, c).supplies = 0
 	var gold := float(s.metrics["treasury"])
@@ -728,8 +728,8 @@ func test_a_dry_town_and_depot_draw_the_crowns_stores_nearest_first() -> void:
 	assert_lt(at.distance_to(repo.burgs[near].at),
 		at.distance_to(repo.burgs[far].at), "the near town is nearer")
 	for t: String in TownStores.realm_towns(repo, s):
-		s.town_stock[t] = TownStock.new(0, 0, 0)
-	s.town_stock[near] = TownStock.new(1, 100000, 100000)
+		SuiteData.store_in(s, t, 0, 0, 0)
+	SuiteData.store_in(s, near, 1, 100000, 100000)
 	_stock(far, 100000, 100000, 100000)
 	Regiment.edit_of(s, c).supplies = 0
 	var gold := float(s.metrics["treasury"])

@@ -9,7 +9,7 @@ const Personnel := preload("res://tests/kernel/personnel_helpers.gd")
 func _fixture(flip: bool) -> Dictionary:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := SuiteData.summoned(repo, SuiteData.campaign(repo, 9448))
-	state.town_seat.clear()  # Four mobile columns in the field.
+	SuiteData.no_seats(state)  # Four mobile columns in the field.
 	var mine := state.regiments.keys()
 	mine.sort()
 	var foes := state.foes.keys()

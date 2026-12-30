@@ -83,8 +83,8 @@ static func __standing(row: Unit, entry: Regiment) -> Array:
 
 static func __grounds(repo: DataRepository, state: GameState) -> Array:
 	var occupiers := {}
-	for town in state.occupations:
-		occupiers[town] = state.occupations[town].occupier
+	for town in state.land.occupied_towns():
+		occupiers[town] = state.land.occupation_of(town).occupier
 	var minds := {}
 	for host in state.ai_hosts:
 		var mind := HostMind.of(state, host)

@@ -3,7 +3,7 @@ extends RefCounted
 ## What a town is defended by, and the walls the crown pays for (GAME_RULES.md, "Sieges and raids").
 ##
 ## works_of() is the one way to ask for a town's works: the pack says what each begins with
-## (Burg.works, Burg.has_walls, which nothing else asks), GameState.town_walls what the crown has
+## (Burg.works, Burg.has_walls, which nothing else asks), Town.wall what the crown has
 ## added. A wall in building is no wall yet.
 ##
 ## Only an open town the player's realm holds can be walled (`TOWN_WALL`), one wall for good: it
@@ -37,7 +37,8 @@ static func has_walls(repo: DataRepository, state: GameState, town: String) -> b
 
 ## The wall the crown is building round it, null for none. Read only.
 static func in_building(state: GameState, town: String) -> TownWall:
-	var wall := TownWall.find(state, town) if state != null else null
+	var here := state.land.town(town) if state != null else null
+	var wall := here.wall if here != null else null
 	return wall if wall != null and not wall.stands() else null
 
 
@@ -52,7 +53,7 @@ static func features_of(repo: DataRepository, state: GameState, town: String) ->
 ## The towns where a wall the crown paid for stands, in code order: what a drawing of the towns turns with.
 static func standing(state: GameState) -> Array[String]:
 	var out: Array[String] = []
-	for wall in state.town_walls:
+	for wall in state.land.walls():
 		if wall.stands():
 			out.append(wall.town)
 	out.sort()
@@ -118,21 +119,22 @@ static func __development(repo: DataRepository, state: GameState, channel: Strin
 
 ## Begins a wall round `town`, which refusal() lets be walled.
 static func begin(repo: DataRepository, state: GameState, town: String) -> void:
-	state.town_walls.append(TownWall.new(town, state.absolute_day(), days_of_work(repo, state)))
+	state.land.begin_wall(TownWall.new(town, state.absolute_day(), days_of_work(repo, state)))
 
 
 ## One day's work on every wall in building. Returns the towns whose wall stands with it, in code order.
 static func work_day(repo: DataRepository, state: GameState) -> Array[String]:
 	var towns: Array[String] = []
-	for wall in state.town_walls:
+	for wall in state.land.walls():
 		if not wall.stands() and __is_ours(repo, state, wall.town) and Siege.at_town(state, wall.town) == null:
 			towns.append(wall.town)
 	towns.sort()
-	return towns.filter(func(town: String) -> bool: return TownWall.edit_of(state, town).work(state.absolute_day()))
+	return towns.filter(func(town: String) -> bool: return state.land.wall_to_write(town).work(state.absolute_day()))
 
 
 static func __stands(state: GameState, town: String) -> bool:
-	var wall := TownWall.find(state, town) if state != null else null
+	var here := state.land.town(town) if state != null else null
+	var wall := here.wall if here != null else null
 	return wall != null and wall.stands()
 
 

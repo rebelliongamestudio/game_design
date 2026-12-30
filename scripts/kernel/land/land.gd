@@ -22,6 +22,13 @@ var tree_revision := 0        ## a province changed its realm, or a manor its pr
 var manors_revision := 0      ## a manor changed its province: what goes by the manors of each and not by whose it is; a conquest leaves it
 var houses_revision := 0      ## a manor changed its house
 var yields_revision := 0      ## a building, a focus or an idle mark moved: what the manors bring
+var held_revision := 0        ## a town was taken by arms or is free again, or its occupation was written
+## The towns taken by arms, by id, the first taken first. Two may have taken the same manor.
+var occupied: Array[int] = []
+# What a day asks hundreds of times of all towns at once, kept as the towns are written: the towns with stores, by id, and
+# each town with a regiment in the seat -> the regiment, by code (Town.stock and Town.seat say the same).
+var stocked: Array[int] = []
+var seated: Dictionary[String, String] = {}
 ## The places this reign has written since it began, by id.
 var changed: Dictionary[int, bool] = {}
 ## What a save says of the land (KEYS), until the map is there to read it by.
@@ -30,11 +37,14 @@ var waiting: Dictionary[String, Dictionary] = {}
 ## What a save has of the land, each a table by name: the provinces that ever changed realm -> their realm's code; and of
 ## the manors, by cell, those that joined another province -> its code, those given to a house -> its name, the buildings
 ## that stand -> their codes, the works, the focus set -> {focus, since}, a workshop's rate where it is not in full, the
-## idle buildings -> their codes.
+## idle buildings -> their codes; and of the towns, by code, the regiment in the seat, the stores, the crown's wall, the
+## occupation.
 const KEYS: Array[String] = ["province_owner", "manor_province", "manor_owner", "manor_buildings", "manor_works", "manor_focus",
-	"workshop_rate", "idle_buildings"]
-const ENCODED: Array[String] = ["manor_works", "workshop_rate"]   ## a whole number of these is a word in the save
-const REVISIONS: Array[StringName] = [&"revision", &"tree_revision", &"manors_revision", &"houses_revision", &"yields_revision"]
+	"workshop_rate", "idle_buildings", "town_seat", "town_stock", "town_walls", "occupations"]
+const OF_TOWNS: Array[String] = ["town_seat", "town_stock", "town_walls", "occupations"]
+const ENCODED: Array[String] = ["manor_works", "workshop_rate", "town_stock", "town_walls", "occupations"]   ## a whole number of these is a word in the save
+const REVISIONS: Array[StringName] = [&"revision", &"tree_revision", &"manors_revision", &"houses_revision", &"yields_revision",
+	&"held_revision"]
 
 
 # --- As a reign begins ---------------------------------------------------------------
@@ -66,10 +76,16 @@ func lay(under: LandMap) -> void:
 	for code: String in owners:
 		if under.province_ids.has(code) and (owners[code] == "" or under.realm_ids.has(owners[code])):
 			move_province(code, owners[code])
+	occupied = []
+	stocked = []
+	seated = {}
 	for key in KEYS.slice(2):
-		for cell: String in said[key]:
-			if under.manor_ids.has(int(cell)):
-				__take_in(__manor(int(cell)), key, said[key][cell])
+		for code: String in said[key]:
+			if key in OF_TOWNS:
+				if under.town_ids.has(code):
+					__take_in_town(code, key, said[key][code])
+			elif under.manor_ids.has(int(code)):
+				__take_in(__manor(int(code)), key, said[key][code])
 	for i in REVISIONS.size():
 		set(REVISIONS[i], was[i])
 
@@ -93,6 +109,20 @@ func __take_in(here: Manor, key: String, what: Variant) -> void:
 			here.rate = int(what)
 		"idle_buildings":
 			here.idle.assign(what)
+
+
+func __take_in_town(code: String, key: String, what: Variant) -> void:
+	match key:
+		"town_seat":
+			seat_unit(code, what)
+		"town_stock":
+			stock_to_fill(code).read(what)
+		"town_walls":
+			var wall := TownWall.new()
+			wall.read(what)
+			begin_wall(wall)
+		"occupations":
+			occupy(Occupation.from_dict(what))
 
 
 ## Whether the map is under it.
@@ -382,6 +412,134 @@ func works_under_way() -> Array[ManorWork]:
 	return out
 
 
+# --- The towns' own --------------------------------------------------------------------------
+# By code. The rules stand in ArmyGround, TownStores, TownWalls and SiegeSystem.
+
+func __town(code: String) -> Town:
+	return __write(__id(map.town_ids, code)) as Town
+
+
+## The towns this reign has written for which `is_so` holds, in the map's order.
+func towns_where(is_so: Callable) -> Array[String]:
+	var ids: Array[int] = []
+	for id in changed:
+		if id >= Place.TOWN and id < Place.MANOR and is_so.call(towns[id - Place.TOWN]):
+			ids.append(id)
+	ids.sort()
+	var out: Array[String] = []
+	for id in ids:
+		out.append(towns[id - Place.TOWN].code)
+	return out
+
+
+## Puts the regiment `unit` in the seat of the town, "" to empty it.
+func seat_unit(code: String, unit: String) -> void:
+	if town(code).seat == unit:
+		return
+	__town(code).seat = unit
+	if unit == "":
+		seated.erase(code)
+	else:
+		seated[code] = unit
+
+
+## The towns with stores, in the map's order.
+func stocked_towns() -> Array[String]:
+	var out: Array[String] = []
+	for id in stocked:
+		out.append(towns[id - Place.TOWN].code)
+	return out
+
+
+## What all towns together hold of `pool` (TownStock.POOLS).
+func stores_of(pool: StringName) -> int:
+	var sum := 0
+	for id in stocked:
+		sum += towns[id - Place.TOWN].stock.get(pool)
+	return sum
+
+
+## The stores of the town, to write, begun empty when it has none.
+func stock_to_fill(code: String) -> TownStock:
+	var here := __town(code)
+	if here.stock == null:
+		here.stock = TownStock.new()
+		stocked.insert(stocked.bsearch(here.id), here.id)
+	here.stock.touch()
+	return here.stock
+
+
+func drop_stock(code: String) -> void:
+	if town(code).stock != null:
+		var here := __town(code)
+		here.stock = null
+		stocked.erase(here.id)
+
+
+func begin_wall(wall: TownWall) -> void:
+	__town(wall.town).wall = wall
+
+
+## The crown's wall round the town, to write; null for none.
+func wall_to_write(code: String) -> TownWall:
+	if towns.is_empty() or town(code) == null or town(code).wall == null:
+		return null
+	var here := __town(code)
+	here.wall.touch()
+	return here.wall
+
+
+## The crown's walls, in building or standing, the first begun first, of one day by the towns' codes.
+func walls() -> Array[TownWall]:
+	var out: Array[TownWall] = []
+	for code in towns_where(func(here: Town) -> bool: return here.wall != null):
+		out.append(town(code).wall)
+	out.sort_custom(func(a: TownWall, b: TownWall) -> bool: return a.begun < b.begun or (a.begun == b.begun and a.town < b.town))
+	return out
+
+
+## The towns taken by arms, the first taken first.
+func occupied_towns() -> Array[String]:
+	var out: Array[String] = []
+	for id in occupied:
+		out.append(towns[id - Place.TOWN].code)
+	return out
+
+
+## Who took the town by arms and holds it now; null while its realm has it, and for no such town. Read it.
+func occupation_of(code: String) -> Occupation:
+	var here := town(code) if not occupied.is_empty() else null
+	return here.occupation if here != null else null
+
+
+## The occupation `held` begins, in place of one that stands in its town.
+func occupy(held: Occupation) -> void:
+	var here := __town(held.town)
+	here.occupation = held
+	if not here.id in occupied:
+		occupied.append(here.id)
+	held_revision = revision
+
+
+## The occupation of the town, to write; null for none.
+func occupation_to_write(code: String) -> Occupation:
+	if occupation_of(code) == null:
+		return null
+	var here := __town(code)
+	here.occupation.touch()
+	held_revision = revision
+	return here.occupation
+
+
+func end_occupation(code: String) -> void:
+	if occupation_of(code) == null:
+		return
+	var here := __town(code)
+	here.occupation = null
+	occupied.erase(here.id)
+	held_revision = revision
+
+
 ## The one function that changes who lies in whom: both ways at once.
 func __hang(id: int, to: int) -> void:
 	var was := at(id).parent
@@ -420,6 +578,21 @@ func __write(id: int) -> Place:
 
 ## What a save says of the land, by KEYS: names, and of the manors only what is not as the map has it. By cell.
 func tables() -> Dictionary[String, Dictionary]:
+	var out := __of_the_manors()
+	if map == null:
+		return out
+	out["town_seat"].assign(seated)
+	for code in stocked_towns():
+		out["town_stock"][code] = town(code).stock.to_dict()
+	for wall in walls():
+		out["town_walls"][wall.town] = wall.to_dict()
+	for code in occupied_towns():
+		out["occupations"][code] = town(code).occupation.to_dict()
+	return out
+
+
+## The same but for what the towns have.
+func __of_the_manors() -> Dictionary[String, Dictionary]:
 	var out: Dictionary[String, Dictionary] = {}
 	for key in KEYS:
 		out[key] = waiting.get(key, {})
@@ -454,11 +627,17 @@ func save_into(saved: Dictionary) -> void:
 	var said := tables()
 	for key in KEYS:
 		saved[key] = GameState.encode_values(said[key].duplicate(true)) if key in ENCODED else said[key].duplicate(true)
+	saved["town_walls"] = (saved["town_walls"] as Dictionary).values()   # a list in the save: each names its town
 
 
 ## Kept as the save has it until the map is laid under it.
 func load_from(saved: Dictionary) -> void:
 	for key in KEYS:
+		if key == "town_walls":
+			waiting[key] = {}
+			for wall: Dictionary in GameState.decode_values(saved.get(key, [])):
+				waiting[key][wall["town"]] = wall
+			continue
 		var said: Dictionary = saved.get(key, {})
 		waiting[key] = GameState.decode_values(said) if key in ENCODED else GameState.whole(said)
 	touch()
@@ -475,6 +654,9 @@ func copy() -> SubjectData:
 	out.manors = manors.duplicate()
 	out.moved = moved.duplicate()
 	out.changed = changed.duplicate()
+	out.occupied = occupied.duplicate()
+	out.stocked = stocked.duplicate()
+	out.seated = seated.duplicate()
 	out.waiting = waiting
 	for key in REVISIONS:
 		out.set(key, get(key))
@@ -488,7 +670,28 @@ func held_records() -> Array:
 
 func fingerprints(_known := false, _remember := true) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
-	var said := tables()
+	var said := __of_the_manors()
 	for key in KEYS:
 		out[key] = said[key].hash()
+	if map == null:   # the records it will be read into, so that laying the map changes no hash
+		out["town_stock"] = __hash_of(said["town_stock"].keys(), said["town_stock"].values().map(__read_into.bind(TownStock)))
+		out["town_walls"] = __hash_of(said["town_walls"].keys(), said["town_walls"].values().map(__read_into.bind(TownWall)))
+		out["occupations"] = __hash_of(said["occupations"].keys(), said["occupations"].values().map(__read_into.bind(Occupation)))
+		return out
+	out["town_seat"] = seated.hash()
+	var of := func(id: int) -> Town: return towns[id - Place.TOWN]
+	out["town_stock"] = __hash_of(stocked_towns(), stocked.map(func(id: int) -> StateRecord: return of.call(id).stock))
+	var up := walls()
+	out["town_walls"] = __hash_of(up.map(func(wall: TownWall) -> String: return wall.town), up)
+	out["occupations"] = __hash_of(occupied_towns(), occupied.map(func(id: int) -> StateRecord: return of.call(id).occupation))
 	return out
+
+
+static func __read_into(row: Dictionary, record: Script) -> StateRecord:
+	var out: StateRecord = record.new()
+	out.read(row)
+	return out
+
+
+static func __hash_of(codes: Array, records: Array) -> int:
+	return hash([codes, records.map(func(record: StateRecord) -> int: return record.fingerprint())])

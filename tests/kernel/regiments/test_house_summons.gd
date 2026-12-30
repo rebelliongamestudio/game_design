@@ -110,7 +110,7 @@ func test_by_default_a_regiment_on_a_towns_seat_stays() -> void:
 	_regard(25)
 	var code := String(_four()[0])
 	var town := data.provinces[String(HouseContract.provinces_of(data, s, "Harrow")[0])].capital_burg
-	s.town_seat[town] = code
+	s.land.seat_unit(town, code)
 	assert_eq(ArmySeats.seated_in(data, s, code), town)
 	var sent: Array = HouseSummons.answer(data, s, "Harrow", []).sent
 	assert_false(code in sent)

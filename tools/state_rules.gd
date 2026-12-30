@@ -210,8 +210,8 @@ static func __orders(_repo: DataRepository, state: GameState, out: Array[String]
 ## A unit may keep the seat of a town that fell this day: the next march clears it (ArmyGround.reconcile).
 static func __seats(repo: DataRepository, state: GameState, out: Array[String]) -> void:
 	var sits := {}
-	for town: String in state.town_seat:
-		var code: String = state.town_seat[town]
+	for town: String in state.land.seated:
+		var code: String = state.land.town(town).seat
 		var row := Units.row(repo, code, state)
 		__want(out, repo.burgs.has(town) and row != null, "%s has the seat of %s" % [code, town])
 		__want(out, not sits.has(code), "%s has the seats of %s and %s" % [code, sits.get(code), town])
@@ -269,9 +269,9 @@ static func __groups(repo: DataRepository, state: GameState, out: Array[String])
 
 
 static func __supplies(repo: DataRepository, state: GameState, out: Array[String]) -> void:
-	for town: String in state.town_stock:
+	for town: String in state.land.stocked_towns():
 		for pool: String in TownStock.POOLS:
-			var units := state.town_stock[town].held(pool)
+			var units := state.land.town(town).stock.held(pool)
 			__want(out, units >= 0, "%s has %d units of the %s's" % [town, units, pool])
 	for code: String in state.march.supply_lines:
 		var line: SupplyLine = state.march.supply_lines[code]

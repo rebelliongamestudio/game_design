@@ -150,7 +150,7 @@ static func __camp(repo: DataRepository, state: GameState, code: String, town: S
 	# the seat is the town's point: taken only while no other unit stands within clearance of it
 	if town != "" and ArmySeats.seat_of(repo, state, town) == "" \
 			and (not CampSlots.clearance_on(repo) or CampSlots.is_clear(repo, taken, centre, CampSlots.unit_radius(repo, reg))):
-		state.town_seat[town] = code
+		state.land.seat_unit(town, code)
 		put(Regiment.edit_of(state, code), centre)
 		return
 	var slot := CampSlots.free_slot(repo, centre, arm, taken, town, false, near_m)
@@ -175,9 +175,9 @@ static func leave(repo: DataRepository, state: GameState, code: String) -> void:
 
 ## No town's seat is `code`'s any more.
 static func __give_up_seat(state: GameState, code: String) -> void:
-	for town: String in state.town_seat.keys():
-		if String(state.town_seat[town]) == code:
-			state.town_seat.erase(town)
+	for town: String in state.land.seated.keys():
+		if state.land.seated[town] == code:
+			state.land.seat_unit(town, "")
 
 
 ## Fill `town`'s empty seat from the units camped round it that are not on
@@ -204,7 +204,7 @@ static func refill(repo: DataRepository, state: GameState, town: String) -> Stri
 			break
 	if pick == "":
 		return ""
-	state.town_seat[town] = pick
+	state.land.seat_unit(town, pick)
 	if state.regiments.has(pick):
 		put(Regiment.edit_of(state, pick), MapManors.town_point_m(repo, town))
 	return pick
@@ -222,7 +222,7 @@ static func take_seat(repo: DataRepository, state: GameState, code: String) -> b
 		return true
 	var entry := Regiment.edit_of(state, code)
 	var mine := entry.at()
-	state.town_seat[town] = code
+	state.land.seat_unit(town, code)
 	put(entry, MapManors.town_point_m(repo, town))
 	if held != "" and state.regiments.has(held):
 		var other := Regiment.edit_of(state, held)
@@ -235,12 +235,12 @@ static func take_seat(repo: DataRepository, state: GameState, code: String) -> b
 ## A seat whose town its holder's kingdom no longer holds is cleared. An empty
 ## seat is never refilled from the camp.
 static func reconcile(repo: DataRepository, state: GameState) -> void:
-	var towns := state.town_seat.keys()
+	var towns := state.land.seated.keys()
 	towns.sort()
 	for town: String in towns:
-		var reg := Units.row(repo, String(state.town_seat[town]), state)
+		var reg := Units.row(repo, state.land.seated[town], state)
 		if reg == null or not ArmySeats.holds(repo, state, reg.kingdom_code, town):
-			state.town_seat.erase(town)
+			state.land.seat_unit(town, "")
 
 
 ## The player's regiments that GARRISON a town (garrison_town), in

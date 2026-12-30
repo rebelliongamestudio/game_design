@@ -11,7 +11,7 @@ func before_each() -> void:
 
 func _battle(attack := true) -> GameState:
 	var state := Scenario.contact(repo, 10)
-	state.town_seat.clear()
+	SuiteData.no_seats(state)
 	var player := String(Play.land_regiments(repo, 400)[0])
 	var at := Units.at_m(repo, state, player)
 	# 1 + 1 m radii + 100 m edge reach: the initial bodies already touch.
@@ -388,7 +388,7 @@ func test_a_blocked_withdrawal_replans_without_charging_its_cost_again() -> void
 ## it: no new battle starts until its march has ended, and then the mark goes.
 func test_a_column_let_go_from_a_quiet_battle_is_not_drawn_into_a_new_one_on_its_march() -> void:
 	var state := SuiteData.summoned(repo, Scenario.contact(repo, 10))
-	state.town_seat.clear()
+	SuiteData.no_seats(state)
 	var code := String(Play.land_regiments(repo, 400)[0])
 	var foe := String(state.foes.keys()[0])
 	Regiment.edit_of(state, foe).extra["battle_plan"] = "hold"
@@ -416,7 +416,7 @@ func test_a_column_let_go_from_a_quiet_battle_is_not_drawn_into_a_new_one_on_its
 ## its march draws it into a battle.
 func test_a_column_let_go_and_apart_from_its_old_battle_meets_a_fresh_enemy() -> void:
 	var state := SuiteData.summoned(repo, Scenario.contact(repo, 10))
-	state.town_seat.clear()
+	SuiteData.no_seats(state)
 	var code := String(Play.land_regiments(repo, 400)[0])
 	var old := String(state.foes.keys()[0])
 	var entry := Regiment.edit_of(state, code)

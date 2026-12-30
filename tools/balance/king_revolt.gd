@@ -36,8 +36,8 @@ static func rise(repo: DataRepository, state: GameState, nudge: int) -> Dictiona
 static func lost(repo: DataRepository, state: GameState) -> Dictionary:
 	var player := repo.resolve_realm("player_realm")
 	var towns := {}
-	for town: String in state.occupations:
-		if state.occupations[town].from == player:
+	for town: String in state.land.occupied_towns():
+		if state.land.occupation_of(town).from == player:
 			towns[town] = SiegeSystem.garrison_fit(repo, state, town)
 	return {"day": state.absolute_day(), "gold": int(state.metrics["treasury"]), "towns": towns}
 

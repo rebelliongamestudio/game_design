@@ -33,7 +33,7 @@ const Personnel := preload("res://tests/kernel/personnel_helpers.gd")
 func _crowded() -> Dictionary:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := SuiteData.campaign(repo, 9445)
-	state.town_seat.clear()
+	SuiteData.no_seats(state)
 	var codes := state.regiments.keys()
 	codes.sort()
 	var own := String(codes[0])
@@ -179,7 +179,7 @@ func test_what_a_scan_reads_of_all_makes_it_look_again() -> void:
 	var f := _standing()
 	var state: GameState = f.state
 	var changes: Dictionary[String, Callable] = {
-		"a seat": func() -> void: state.town_seat["nowhere"] = f.own,
+		"a seat": func() -> void: state.land.seat_unit(f.repo.burgs.keys()[-1], f.own),
 		"a province": func() -> void: state.land.move_province(f.repo.provinces.keys()[0], ""),
 		"a manor": func() -> void: state.land.join([f.repo.manors.keys()[0]], f.repo.provinces.keys()[-1]),
 		"a host's aim": func() -> void:

@@ -306,7 +306,7 @@ static func shift(s: GameState, code: String, by: Vector2i) -> void:
 
 ## Stands a unit (the player's or a foe) at `at` under `order`, as an order
 ## already carried out. A unit of the player's leaves its camp and any seat it
-## held (state.town_seat); under a garrison order within the reach of a town
+## held (Town.seat); under a garrison order within the reach of a town
 ## the crown holds whose seat is empty, it takes the seat (ArmyGround: one
 ## unit per town holds it), as an arrival there does.
 static func place(repo: DataRepository, s: GameState, code: String, at: Vector2i, order: String) -> void:
@@ -321,15 +321,15 @@ static func place(repo: DataRepository, s: GameState, code: String, at: Vector2i
 	if Units.is_foe(s, code) or not s.regiments.has(code):
 		return
 	e.camp_town = ""
-	for t: Variant in s.town_seat.keys():
-		if String(s.town_seat[t]) == code:
-			s.town_seat.erase(t)
+	for t: Variant in s.land.seated.keys():
+		if s.land.town(t).seat == code:
+			s.land.seat_unit(t, "")
 	if order != ArmySystem.ORDER_GARRISON:
 		return
 	var town := ArmyTerrain.town_at(repo, MapCoords.metres_to_pack(repo, at))
 	var k := Units.realm_of(repo, code, s)
 	if town != "" and ArmySeats.holds(repo, s, k, town) and ArmySeats.seat_of(repo, s, town) == "":
-		s.town_seat[town] = code
+		s.land.seat_unit(town, code)
 		e.camp_town = town
 
 

@@ -66,9 +66,9 @@ func _alone(keep: Array) -> GameState:
 			s.army_roster.erase(c)
 			s.regiments.erase(c)
 			s.foes.erase(c)
-	for t: String in s.town_seat.keys():
-		if not String(s.town_seat[t]) in keep:
-			s.town_seat.erase(t)
+	for t: String in s.land.seated.keys():
+		if not s.land.town(t).seat in keep:
+			s.land.seat_unit(t, "")
 	return s
 
 
@@ -775,10 +775,10 @@ func test_a_besieging_host_stands_at_the_town_within_days_of_sitting_down() -> v
 			return
 		var town := String(towns[0])
 		var centre := Play.town_m(repo, town)
-		state.town_seat.clear()
+		SuiteData.no_seats(state)
 		_stand(state, garrison, centre)
 		Regiment.edit_of(state, garrison).order = ArmySystem.ORDER_GARRISON
-		state.town_seat[town] = garrison
+		state.land.seat_unit(town, garrison)
 		state.ai_hosts = {host: HostMind.from_dict({"mode": HostMind.MODE_SIEGE,
 			"target_kind": HostMind.KIND_TOWN, "target_id": town})}
 		for i in cavalry.size():
@@ -822,7 +822,7 @@ func test_a_column_halted_by_its_own_side_camps_round_the_town_it_was_bound_for(
 	var state := _alone(codes)
 	var town := String(TownStores.realm_towns(repo, state)[0])
 	var centre := Play.town_m(repo, town)
-	state.town_seat.clear()
+	SuiteData.no_seats(state)
 	state.ai_hosts = {host: HostMind.make(HostMind.MODE_ADVANCE, HostMind.KIND_TOWN, town, state.absolute_day())}
 	_foe(state, codes[0], centre)
 	_foe(state, codes[1], centre + Vector2i(30000, 0))

@@ -61,11 +61,11 @@ func test_roster_and_seats_round_trip() -> void:
 	var s := SuiteData.campaign(repo, 11)
 	var path := RunDir.dir("save_load").path_join("test_roster_round_trip.json")
 	assert_true(SaveLoad.save_game(s, path))
-	var back := SaveLoad.load_game(path)
+	var back := SuiteData.load_file(repo, path)
 	assert_not_null(back)
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
 	assert_eq(StateRecord.save_table(back.army_roster), StateRecord.save_table(s.army_roster))
-	assert_eq(back.town_seat, s.town_seat)
+	assert_eq(back.land.seated, s.land.seated)
 
 
 ## A save is read only by the version that wrote it.

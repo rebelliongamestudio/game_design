@@ -170,6 +170,25 @@ static func stand_idle(state: GameState, cell: int, codes: Array) -> void:
 	state.land.set_idle(idle)
 
 
+## Has the town `town` hold so much of each pool, in place of what it held.
+static func store_in(state: GameState, town: String, crown := 0, lord := 0, house := 0) -> void:
+	var stock := state.land.stock_to_fill(town)
+	for pool: Array in [["crown", crown], ["lord", lord], ["house", house]]:
+		stock.put(pool[0], pool[1])
+
+
+## Has no regiment sit in any town.
+static func no_seats(state: GameState) -> void:
+	for town: String in state.land.seated.keys():
+		state.land.seat_unit(town, "")
+
+
+## Takes every town's stores away.
+static func no_stores(state: GameState) -> void:
+	for town in state.land.stocked_towns():
+		state.land.drop_stock(town)
+
+
 ## `state` saved and loaded again, through JSON as a save file goes, on the same map.
 static func reloaded(state: GameState) -> GameState:
 	var out := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))

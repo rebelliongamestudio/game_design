@@ -155,7 +155,7 @@ func test_a_brigand_on_a_regiments_road_shows_in_its_line_and_robs_its_day() -> 
 	# one day's delivery is thinned by the whole loss, the brigands' share included
 	state.day = 5
 	Regiment.edit_of(state, target).supplies = 0
-	state.town_stock[town] = TownStock.new(100000, 0, 0)
+	SuiteData.store_in(state, town, 100000, 0, 0)
 	TownStores.sync_metrics(repo, state)
 	var send := ArmyStores.day_bite(ArmyStores.supply_use(repo, Units.row(repo, target), state), 5)
 	SupplyLines.day_step(repo, state, state.post.couriers)

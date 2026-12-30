@@ -172,7 +172,7 @@ func test_a_town_still_held_is_the_border_lost() -> void:
 	_crossed()
 	var town := String(TownStores.realm_towns(repo, s)[0])
 	s.town_losses.append(TownTake.Loss.lost(town, main, s.absolute_day()))
-	s.occupations[town] = Occupation.from_dict({"town": town, "host": main, "occupier": repo.resolve_realm("raider_realm"), "cells": {}})
+	s.land.occupy(Occupation.from_dict({"town": town, "host": main, "occupier": repo.resolve_realm("raider_realm"), "cells": {}}))
 	_all_home()
 	assert_eq(_beat(), "war_04l")
 
@@ -187,7 +187,7 @@ func _left_to_a_garrison(town: String, also := "") -> String:
 	for c: String in HostMind.regiments_of(s, main):
 		Play.place(repo, s, c, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	EnemyAi.think_day(repo, s)
-	var garrison: String = s.occupations[town].host
+	var garrison: String = s.land.occupation_of(town).host
 	assert_ne(garrison, main, "the town is left to a garrison")
 	if also != "":
 		__taken(also, s.absolute_day())
@@ -197,8 +197,8 @@ func _left_to_a_garrison(town: String, also := "") -> String:
 
 func __taken(town: String, day: int) -> void:
 	s.town_losses.append(TownTake.Loss.lost(town, main, day))
-	s.occupations[town] = Occupation.from_dict({"town": town, "host": main, "occupier": repo.resolve_realm("raider_realm"), "day": day,
-		"cells": {}})
+	s.land.occupy(Occupation.from_dict({"town": town, "host": main, "occupier": repo.resolve_realm("raider_realm"), "day": day,
+		"cells": {}}))
 
 
 ## The council does not hear that the war is over while a garrison sits in a town of the crown's.
@@ -216,12 +216,12 @@ func test_a_garrisons_town_won_back_is_the_border_burned_once_no_other_is_held()
 		_crossed()
 		var towns := TownStores.realm_towns(repo, s)
 		var garrison := _left_to_a_garrison(String(towns[0]), String(towns[1]))
-		s.occupations.erase(towns[0])
+		s.land.end_occupation(towns[0])
 		HostIntent.turn(repo, s, garrison, HostMind.MODE_RETREAT, "test")
 		for c: String in HostMind.regiments_of(s, garrison):
 			Play.place(repo, s, c, HostMind.home_m(repo, s, garrison), ArmySystem.ORDER_STANDBY)
 		if not held_still:
-			s.occupations.erase(towns[1])
+			s.land.end_occupation(towns[1])
 		assert_eq(_beat(), "war_04l" if held_still else "war_04b", "the second town held: %s" % held_still)
 
 

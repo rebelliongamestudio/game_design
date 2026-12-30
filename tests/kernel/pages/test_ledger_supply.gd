@@ -87,7 +87,7 @@ func test_a_garrison_stands_in_its_town() -> void:
 	if holder != "" and holder != code and s.regiments.has(holder):
 		Regiment.edit_of(s, holder).x_m = int(s.regiments[holder].x_m) + 40000
 		Regiment.edit_of(s, holder).dest_x_m = int(s.regiments[holder].x_m)
-	s.town_seat.erase(town)
+	s.land.seat_unit(town, "")
 	var m := MapCoords.pack_to_metres(data, at)
 	Regiment.edit_of(s, code).x_m = m.x
 	Regiment.edit_of(s, code).y_m = m.y

@@ -181,7 +181,7 @@ static func steward(repo: DataRepository, state: GameState, tick: int) -> Missiv
 static func held_land(repo: DataRepository, state: GameState, town: String) -> Dictionary:
 	if HeldLand.cells_of(repo, state, town).is_empty():
 		return Msg.ok()
-	var ours := state.occupations[town].occupier == repo.resolve_realm("player_realm")
+	var ours := state.land.occupation_of(town).occupier == repo.resolve_realm("player_realm")
 	var shares := repo.held_shares
 	var said := __goods_of(HeldLand.makes(repo, state, town))
 	said.merge({"town": town, "share": __percent(shares[0].share_permille), "last": __percent(shares[-1].share_permille),

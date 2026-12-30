@@ -13,7 +13,7 @@ const TERM_THEIRS: Array[String] = ["card.taken.term_theirs", "card.taken.term_t
 ## The occupation of `town`, null for none. One whose land has come to the occupier is over, though its record
 ## stands till the day is settled (SiegeSystem).
 static func __held(repo: DataRepository, state: GameState, town: String) -> Occupation:
-	var held: Occupation = state.occupations.get(town) if state != null else null
+	var held: Occupation = state.land.occupation_of(town) if state != null else null
 	return held if held != null and LandMap.land(repo, state).realm_of_town(town) != held.occupier else null
 
 

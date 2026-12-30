@@ -83,7 +83,7 @@ func test_a_card_stands_while_a_button_is_held_down() -> void:
 	var wall := __order("TOWN_WALL")
 	assert_not_null(wall)
 	__mouse(true)
-	session.fixture(func(s: GameState) -> void: s.town_walls.append(TownWall.new(town, 3, 90)))
+	session.fixture(func(s: GameState) -> void: s.land.begin_wall(TownWall.new(town, 3, 90)))
 	await wait_process_frames(3)
 	assert_eq(__order("TOWN_WALL"), wall)
 	__mouse(false)

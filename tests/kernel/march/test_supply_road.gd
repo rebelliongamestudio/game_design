@@ -57,7 +57,7 @@ func _arrive_at_home(code: String, seated: bool) -> MapProvince:
 		if holder != "" and holder != code and s.regiments.has(holder):
 			Regiment.edit_of(s, holder).x_m = int(s.regiments[holder].x_m) + 40000
 			Regiment.edit_of(s, holder).dest_x_m = int(s.regiments[holder].x_m)
-		s.town_seat.erase(town)
+		s.land.seat_unit(town, "")
 	assert_true(seated or ArmySeats.seat_of(data, s, town) != "", "another holds the seat")
 	_place(code, at)
 	assert_eq(ArmyMarch.march_day(data, s), [code], "it arrives")
@@ -138,7 +138,7 @@ func test_a_month_in_a_stocked_town_leaves_the_ranks_well_fed() -> void:
 	var code: String = _land_codes()[0]
 	var p := _arrive_at_home(code, true)
 	Regiment.edit_of(s, code).supplies = 0
-	s.town_stock[p.capital_burg] = TownStock.new(1000000, 0, 0)
+	SuiteData.store_in(s, p.capital_burg, 1000000, 0, 0)
 	TownStores.sync_metrics(data, s)
 	var engine := TickEngine.new(data)
 	for d in Calendar.DAYS_PER_TICK - 1:

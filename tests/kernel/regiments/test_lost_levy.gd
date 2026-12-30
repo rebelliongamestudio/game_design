@@ -30,7 +30,7 @@ func before_each() -> void:
 	state.army_roster.clear()
 	state.regiments.clear()
 	state.foes.clear()
-	state.town_seat.clear()
+	SuiteData.no_seats(state)
 	state.military_rosters.clear()
 	state.military_cohorts.clear()
 	state.military_events.clear()
