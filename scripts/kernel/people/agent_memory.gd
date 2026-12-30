@@ -1,11 +1,10 @@
 class_name AgentMemory
 extends StateRecord
-## What one character remembers being told: a row of GameState.agent_memory by their id. Distinct
+## What one character remembers being told: a row of PeopleData.agent_memory by their id. Distinct
 ## from KnowledgeBase: remembering that the king said a thing is not the same as believing it,
 ## and belief is ClaimLedger's business. This unit only records that words
 ## were spoken, to whom, and in whose company. A StateRecord
-## (docs/architecture/KERNEL_INTERNALS.md §4); its row in the save is the list of its exchanges
-## (save_all, load_all). Deterministic, no RNG, no Nodes.
+## (docs/architecture/KERNEL_INTERNALS.md §4). Deterministic, no RNG, no Nodes.
 
 
 ## Oldest first, capped at council/balance.csv's memory_exchanges_kept.
@@ -43,9 +42,7 @@ static func remember(data: DataRepository, state: GameState, char_id: String,
 	heard.speaker = speaker
 	heard.text = text.strip_edges()
 	heard.audience.assign(audience)
-	if not state.agent_memory.has(char_id):
-		state.agent_memory[char_id] = AgentMemory.new()
-	(StateRecord.edit(state.agent_memory, char_id) as AgentMemory).keep_newest(heard, int(data.bal("memory_exchanges_kept")))
+	state.people.memory_or_new(char_id).keep_newest(heard, int(data.bal("memory_exchanges_kept")))
 
 
 func keep_newest(heard: Exchange, cap: int) -> void:
@@ -58,7 +55,7 @@ func keep_newest(heard: Exchange, cap: int) -> void:
 ## This character's remembered exchanges, oldest first. Empty when they have
 ## never been spoken to.
 static func exchanges_for(state: GameState, char_id: String) -> Array[Exchange]:
-	return state.agent_memory[char_id].exchanges if state.agent_memory.has(char_id) else ([] as Array[Exchange])
+	return state.people.agent_memory[char_id].exchanges if state.people.agent_memory.has(char_id) else ([] as Array[Exchange])
 
 
 ## Prompt-ready recap for this character's LLM context: what was said in
@@ -78,16 +75,3 @@ static func describe_for(state: GameState, char_id: String) -> String:
 				who = state.characters[who].display_name
 			lines.append('%s said, %s: "%s"' % [who, company, heard.text])
 	return "\n".join(lines)
-
-
-static func save_all(table: Dictionary[String, AgentMemory]) -> Dictionary:
-	var out := {}
-	for id in table:
-		out[id] = StateRecord.save_list(table[id].exchanges)
-	return out
-
-
-static func load_all(saved: Dictionary, table: Dictionary[String, AgentMemory]) -> void:
-	for id: String in saved:
-		table[id] = AgentMemory.new()
-		StateRecord.load_list(saved[id], table[id].exchanges)

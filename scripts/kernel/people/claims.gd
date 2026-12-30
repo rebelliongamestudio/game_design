@@ -1,6 +1,6 @@
 class_name ClaimLedger
 extends RefCounted
-## Every assertion made to a character (Claim, in GameState.claims), with the kernel's ground
+## Every assertion made to a character (Claim, in PeopleData.claims), with the kernel's ground
 ## truth attached. A believed claim becomes a fact the listener knows, so a swallowed lie behaves
 ## exactly like knowledge until reality contradicts it, at which point resolve_due collects the debt.
 
@@ -19,25 +19,25 @@ static func record(data: DataRepository, state: GameState, claimant: String, lis
 	claim.belief = Belief.score(data, state, listener, claimant, said, plausibility).belief
 	claim.status = Claim.OPEN if claim.belief >= data.bal("belief_threshold") else Claim.DISBELIEVED
 	if claim.is_open():
-		claim.fact_code = "%s%d" % [FACT_PREFIX, state.claims.size()]
+		claim.fact_code = "%s%d" % [FACT_PREFIX, state.people.claims.size()]
 		KnowledgeBase.add_fact(state, claim.fact_code, KnownFact.new(KnownFact.RUMOUR, said.clone() as Statement, claimant))
 		KnowledgeBase.learn(state, listener, claim.fact_code, claim.belief)
-	state.claims.append(claim)
+	state.people.add_claim(claim)
 	return claim
 
 
 ## Believed claims still awaiting their reckoning, in record order.
 static func open_claims(state: GameState) -> Array[Claim]:
-	return state.claims.filter(func(claim: Claim) -> bool: return claim.is_open())
+	return state.people.claims.filter(func(claim: Claim) -> bool: return claim.is_open())
 
 
 ## Resolves every open claim whose listener has since learned a true fact about the same thing
 ## ("The reckoning"). Deterministic, and once each: a resolved claim is open no more.
 static func resolve_due(data: DataRepository, state: GameState, tick: int) -> Array[Claim.Reckoning]:
 	var out: Array[Claim.Reckoning] = []
-	for at in state.claims.size():
-		if state.claims[at].is_open() and _reality_known(state, state.claims[at]):
-			var claim := StateRecord.edit_at(state.claims, at) as Claim
+	for at in state.people.claims.size():
+		if state.people.claims[at].is_open() and _reality_known(state, state.people.claims[at]):
+			var claim := state.people.claim_at_to_write(at)
 			claim.settle()
 			out.append(_reckon(data, state, claim, tick))
 	return out
@@ -71,7 +71,7 @@ static func _reckon(data: DataRepository, state: GameState, claim: Claim, tick: 
 	SourceTrust.adjust(data, state, claim.claimant, claim.listener, out.trust_delta, reason, tick)
 	RelationshipGraph.adjust(state, claim.listener, claim.claimant, -data.bal("lie_relationship_penalty"), reason, tick)
 	KnowledgeBase.unlearn(state, claim.listener, claim.fact_code)
-	out.betrayal = "%s%d" % [BETRAYAL_PREFIX, state.claims.size() + state.knowledge.size()]
+	out.betrayal = "%s%d" % [BETRAYAL_PREFIX, state.people.claims.size() + state.people.knowledge.size()]
 	KnowledgeBase.add_fact(state, out.betrayal, KnownFact.new(KnownFact.SECRET, Statement.new("loyalty", claim.claimant,
 		"%s lied about %s." % [_display_name(state, claim.claimant), claim.said.subject])))
 	# The wronged character knows it firsthand; propagation spreads it.

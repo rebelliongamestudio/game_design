@@ -79,19 +79,3 @@ func strike_every_draft() -> void:
 func plans_to_write() -> WarPlans:
 	war_plans = _to_edit(war_plans) as WarPlans
 	return war_plans
-
-
-# --- Saving ------------------------------------------------------------------------
-
-## The plans hold whole numbers and the player's own words: they are written plain, so that a name shaped like the
-## save's own "i5" stays a name.
-func save_into(saved: Dictionary) -> void:
-	super(saved)
-	saved["war_plans"] = war_plans.to_dict()
-
-
-func load_from(saved: Dictionary) -> void:
-	var own := saved.duplicate()
-	own.erase("war_plans")
-	super(own)
-	war_plans.read(GameState.whole(saved.get("war_plans", {})))

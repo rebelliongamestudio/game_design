@@ -5,7 +5,7 @@ extends StateRecord
 ## speaker at campaign start, then moved only by the reckoning
 ## (ClaimLedger), so every change carries a reason.
 ##
-## A row of GameState.source_trust by "speaker>listener": a StateRecord
+## A row of PeopleData.source_trust by "speaker>listener": a StateRecord
 ## (docs/architecture/KERNEL_INTERNALS.md §4). An absent key is not an error: get_trust derives it on demand, which keeps
 ## the save small and lets pre-feature saves work untouched.
 
@@ -39,18 +39,16 @@ static func derive(data: DataRepository, state: GameState, speaker: String,
 
 ## Seeds every derived pair. Optional — get_trust derives on demand — but a
 ## campaign calls it so the opening values are visible in the save.
-static func init_from_relationships(data: DataRepository, state: GameState) -> Dictionary[String, SourceTrust]:
-	var out: Dictionary[String, SourceTrust] = {}
-	for tie in state.relationships:
-		out[key(tie.to, tie.from)] = SourceTrust.new(derive(data, state, tie.to, tie.from))
-	return out
+static func init_from_relationships(data: DataRepository, state: GameState) -> void:
+	for tie in state.people.relationships:
+		state.people.set_trust(key(tie.to, tie.from), SourceTrust.new(derive(data, state, tie.to, tie.from)))
 
 
 static func get_trust(data: DataRepository, state: GameState, speaker: String,
 		listener: String) -> float:
 	var k := key(speaker, listener)
-	if state.source_trust.has(k):
-		return state.source_trust[k].value
+	if state.people.source_trust.has(k):
+		return state.people.source_trust[k].value
 	return derive(data, state, speaker, listener)
 
 
@@ -59,9 +57,9 @@ static func get_trust(data: DataRepository, state: GameState, speaker: String,
 static func adjust(data: DataRepository, state: GameState, speaker: String,
 		listener: String, delta: float, reason: Variant, tick: int) -> void:
 	var k := key(speaker, listener)
-	if not state.source_trust.has(k):
+	if not state.people.source_trust.has(k):
 		# Seed from the same derivation get_trust would have returned for this
 		# pair, so the two can never disagree — including after a designer
 		# retunes source_trust_default in intel/balance.csv.
-		state.source_trust[k] = SourceTrust.new(derive(data, state, speaker, listener))
-	(StateRecord.edit(state.source_trust, k) as SourceTrust).move(delta, reason, tick)
+		state.people.set_trust(k, SourceTrust.new(derive(data, state, speaker, listener)))
+	state.people.trust_to_write(k).move(delta, reason, tick)

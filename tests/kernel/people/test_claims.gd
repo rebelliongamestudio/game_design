@@ -23,7 +23,7 @@ func test_believed_claim_is_recorded_open_and_becomes_a_known_fact() -> void:
 	var rec := ClaimLedger.record(data, state, "you", "char_lord_malvern", c, 90.0, 4)
 	assert_true(rec.was_believed())
 	assert_eq(rec.status, "open")
-	assert_eq(state.claims.size(), 1)
+	assert_eq(state.people.claims.size(), 1)
 	assert_ne(rec.fact_code, "", "a believed claim creates a fact")
 	assert_true(KnowledgeBase.knows(state, "char_lord_malvern", rec.fact_code),
 		"the listener now knows the thing he was told")
@@ -65,16 +65,16 @@ func test_claims_survive_save_round_trip() -> void:
 	var c := _claim("grain", "eastmarch", "The granaries are full", 400.0, false)
 	ClaimLedger.record(data, state, "you", "char_lord_malvern", c, 90.0, 4)
 	var restored := SuiteData.reloaded(state)
-	assert_eq(restored.claims.size(), 1)
-	assert_eq(restored.claims[0].listener, "char_lord_malvern")
-	assert_false(restored.claims[0].said.truth)
+	assert_eq(restored.people.claims.size(), 1)
+	assert_eq(restored.people.claims[0].listener, "char_lord_malvern")
+	assert_false(restored.people.claims[0].said.truth)
 
 func test_pre_feature_save_loads_with_no_claims() -> void:
 	var d := state.to_dict()
 	d.erase("claims")
 	var restored := SuiteData.load_save(data, d)
 	assert_not_null(restored)
-	assert_eq(restored.claims.size(), 0)
+	assert_eq(restored.people.claims.size(), 0)
 
 ## --- the reckoning ---
 
@@ -118,10 +118,10 @@ func test_caught_lie_mints_a_betrayal_fact_the_wronged_character_knows() -> void
 	var resolved := ClaimLedger.resolve_due(data, state, 9)
 	var betrayal := resolved[0].betrayal
 	assert_ne(betrayal, "")
-	assert_eq(state.knowledge[betrayal].kind, "secret")
-	assert_eq(state.knowledge[betrayal].said.subject, "you",
+	assert_eq(state.people.knowledge[betrayal].kind, "secret")
+	assert_eq(state.people.knowledge[betrayal].said.subject, "you",
 		"the liar is the subject, so it spreads as news about the king")
-	assert_true(state.knowledge[betrayal].said.truth, "the betrayal itself is true")
+	assert_true(state.people.knowledge[betrayal].said.truth, "the betrayal itself is true")
 	assert_true(KnowledgeBase.knows(state, "char_lord_malvern", betrayal))
 	assert_false(KnowledgeBase.knows(state, "char_chaplain", betrayal),
 		"it starts with the wronged character alone and spreads later")

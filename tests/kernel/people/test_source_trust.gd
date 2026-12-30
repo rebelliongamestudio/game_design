@@ -33,7 +33,7 @@ func test_adjust_clamps_and_logs_a_reason() -> void:
 	SourceTrust.adjust(data, state, "you", "char_lord_malvern", -25.0, "caught in a lie", 7)
 	assert_almost_eq(SourceTrust.get_trust(data, state, "you", "char_lord_malvern"),
 		62.5, 0.001)
-	var last: Change.Entry = state.source_trust[SourceTrust.key("you", "char_lord_malvern")].log.back()
+	var last: Change.Entry = state.people.source_trust[SourceTrust.key("you", "char_lord_malvern")].log.back()
 	assert_eq(String(last.reason), "caught in a lie")
 	assert_eq(last.tick, 7)
 	SourceTrust.adjust(data, state, "you", "char_lord_malvern", -999.0, "utter ruin", 8)

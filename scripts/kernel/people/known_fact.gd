@@ -1,6 +1,6 @@
 class_name KnownFact
 extends StateRecord
-## One fact and who knows it: a row of GameState.knowledge by its code (KnowledgeBase finds, adds
+## One fact and who knows it: a row of PeopleData.knowledge by its code (KnowledgeBase finds, adds
 ## and teaches them). A secret is one fact with few who know it, never a copy per person. A
 ## StateRecord (docs/architecture/KERNEL_INTERNALS.md §4).
 ##

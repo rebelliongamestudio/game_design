@@ -240,11 +240,11 @@ static func describes(state: GameState, id: String, link_id: String) -> Array[Le
 
 ## Adjacency retains stored edge order and expires with the picture's memo.
 static func relations(state: GameState, id: String, rel_type: String) -> Array[LedgerLink.Reading]:
-	var ties: Array = state.relationships
+	var ties: Array = state.people.relationships
 	if LedgerResolvers.memo_active():
 		var touching := LedgerResolvers.memo_bucket("character_relations")
 		if touching.is_empty():
-			for tie in state.relationships:
+			for tie in state.people.relationships:
 				var from := "character:" + tie.from
 				var to := "character:" + tie.to
 				(touching.get_or_add(from, []) as Array).append(tie)

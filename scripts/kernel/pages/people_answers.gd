@@ -29,13 +29,13 @@ func everybody() -> Array[String]:
 
 ## The place the king stands in, "" with no reign.
 func king_is_at() -> String:
-	return _state().current_location if _state() != null else ""
+	return _state().people.current_location if _state() != null else ""
 
 
 ## The ids of those at `place`, "" for where the king stands.
 func present(place := "") -> Array[String]:
 	var state := _state()
-	return __ids(LocationSystem.occupants(_repo, state, place if place != "" else state.current_location))
+	return __ids(LocationSystem.occupants(_repo, state, place if place != "" else state.people.current_location))
 
 
 ## The places the king can go to from where he stands, in the table's order.

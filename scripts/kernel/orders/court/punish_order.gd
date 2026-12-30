@@ -93,7 +93,7 @@ func __leave_feud(who: String, reason: Dictionary) -> void:
 		return
 	note("council", Msg.make("outcome.council.feud", {"character": who}))
 	for id in kin:
-		var tie := Tie.edit_of(state, id, __KING)
+		var tie := state.people.tie_or_new(id, __KING)
 		tie.move(minf(0.0, data.bal("feud_tie") - tie.sentiment), reason, state.tick)
 		tie.become(Tie.FEUD, tie.sentiment)
 		var line := OpinionDrift.move(state, id, int(data.bal("feud_opinion")), reason)

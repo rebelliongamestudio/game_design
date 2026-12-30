@@ -296,7 +296,7 @@ func test_opinion_and_relationship_targets_resolve() -> void:
 				continue
 			var targets: Array = []
 			if parts[0] == "learn":
-				assert_true(s.knowledge.has(parts[2]), "%s/%s teaches %s" % [c.event_id, c.choice_id, raw])
+				assert_true(s.people.knowledge.has(parts[2]), "%s/%s teaches %s" % [c.event_id, c.choice_id, raw])
 			if parts[0] in ["opinion", "promise", "leave_court", "return_court", "hold", "free", "go_over", "die", "learn", "seat"]:
 				targets = [String(parts[1])]
 			elif parts[0] == "rel":
@@ -1051,7 +1051,7 @@ func test_an_old_reign_hears_the_confession_as_a_new_one_does() -> void:
 		for old: bool in [false, true]:
 			var saved := __council_of(DEATH, 24)
 			if old:
-				saved.knowledge.erase(SECRET)
+				saved.people.knowledge.erase(SECRET)
 			var path := dir.path_join("reign.json")
 			assert_true(SaveLoad.save_game(saved, path))
 			var kernel := Kernel.new(SuiteData.repo())

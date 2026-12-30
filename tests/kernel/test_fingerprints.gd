@@ -79,7 +79,7 @@ func test_a_write_to_any_field_of_a_held_object_shows() -> void:
 
 
 func test_a_write_to_any_field_of_a_tie_shows() -> void:
-	_assert_every_write_shows("relationships", state.relationships[-1])
+	_assert_every_write_shows("relationships", state.people.relationships[-1])
 
 
 func test_a_write_to_any_field_of_the_war_plans_shows() -> void:
