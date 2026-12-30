@@ -10,6 +10,8 @@ const SuiteData := preload("res://tests/suite_data.gd")
 ## How many files still read the data of a peer (test_rule_subjects.gd) from outside its folder, by the state's field that
 ## holds it. It only falls: a reader goes as he asks the subject's public functions, and the last takes the line with him.
 const STILL_READ: Dictionary[String, int] = {}
+## What to write instead, where the class alone does not say it.
+const INSTEAD: Dictionary[String, String] = {"realm": " (a figure such as the treasury: Purses.move with its reason, or WorldLedger.apply)"}
 
 var state: GameState
 
@@ -92,7 +94,7 @@ func test_only_its_own_methods_write_what_a_subject_keeps() -> void:
 		for name in there:
 			var fields: Array[String] = there[name].row_keys() + there[name]._by_hand()
 			assert_eq(writes_in(SourceCode.of(path), name, fields), [] as Array[String],
-				"%s writes the data of %s: call a method of its class" % [path, name])
+				"%s writes the data of %s, and a commit would lose it: call a method of its class%s" % [path, name, INSTEAD.get(name, "")])
 
 
 func test_the_scan_sees_each_way_to_write() -> void:
@@ -101,6 +103,8 @@ func test_the_scan_sees_each_way_to_write() -> void:
 			"StateRecord.edit(state.sight.seen, k)", "_state().sight.log.append(x)",
 			"func f() -> void:\n\tvar t := s.sight.seen\n\tt.erase(k)\n", "func f() -> void:\n\tvar d := s.sight\n\td.seen[k] = g\n"]:
 		assert_eq(writes_in(line, "sight", fields).size(), 1, line)
+	for line: String in ["state.realm.treasury -= 5.0", "tx.work.realm.treasury = 0.0", "func f() -> void:\n\tvar r := tx.work.realm\n\tr.treasury += 1.0\n"]:
+		assert_eq(writes_in(line, "realm", RealmData.FIGURES).size(), 1, line)
 	for line: String in ["if s.sight.seen[k] == g:", "s.sight.seen.get(k)", "for k in s.sight.seen.keys():", "s.sight.forget(k)",
 			"func f() -> void:\n\tvar t := s.sight.seen\n\tprint(t.get(k), t.size())\n", "func f() -> void:\n\tvar t := s.sight.seen.keys()\n\tt.sort()\n",
 			"func f() -> void:\n\tvar t := s.sight.seen\n\tt = other\n",
