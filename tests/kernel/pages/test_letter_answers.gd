@@ -103,3 +103,9 @@ func test_the_headlines_of_a_day() -> void:
 	assert_eq(said[0]["key"], "news.manor.built")
 	assert_eq(said[1], ArmyMarch.arrival_headline(repo, state, code))
 	assert_eq(said.size(), 3, "and the spy who leaves")
+
+
+func test_the_letters_that_came_after_one() -> void:
+	state.next_missive_id = 7
+	assert_eq(letters.ids_after(4), [5, 6, 7] as Array[int])
+	assert_eq(letters.ids_after(7), [] as Array[int])

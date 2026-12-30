@@ -17,10 +17,10 @@ func _enter_tree() -> void:
 
 
 ## `against`: who spoke against the decree of this law just given, null for none; `said` what they said.
-func show_law(repo: DataRepository, state: GameState, ahead: LawAhead, against: LawJudgement.Objection, said: String) -> void:
+func show_law(repo: DataRepository, names: NameAnswers, ahead: LawAhead, against: LawJudgement.Objection, said: String) -> void:
 	var stands := session.kernel.laws.decreed(ahead.law)
 	var chosen := ahead.value != stands
-	%Name.text = Words.law_label(repo, ahead.law)
+	%Name.text = Words.law_label(names, ahead.law)
 	BookTerm.mark(%Name, session, "law:" + ahead.law)   # here, not on its row: a press on the row takes the law in hand
 	%Change.text = "%s  →  %s" % [Words.value_word(stands), Words.value_word(ahead.value)] if chosen else Words.value_word(stands)
 	%Does.text = LawWords.does(ahead.law)
@@ -40,8 +40,8 @@ func show_law(repo: DataRepository, state: GameState, ahead: LawAhead, against: 
 	__fill(%OnceFigures, ahead.once, false)
 	%Untouched.text = LawWords.untouched(ahead) if chosen else ""
 	%Untouched.visible = %Untouched.text != ""
-	__write_table(repo, state, ahead, chosen)
-	__write_objection(repo, state, against, said)
+	__write_table(names, ahead, chosen)
+	__write_objection(names, against, said)
 
 
 ## The law's name, which leads to its entry in THE BOOKS.
@@ -60,7 +60,7 @@ static func __fill(into: Container, figures: Array[LawAhead.Figure], beside: boo
 
 
 ## Whom the decree would move, the one who minds most first.
-func __write_table(repo: DataRepository, state: GameState, ahead: LawAhead, chosen: bool) -> void:
+func __write_table(names: NameAnswers, ahead: LawAhead, chosen: bool) -> void:
 	%Table.visible = chosen
 	var moved := LawJudgement.in_order(ahead.judged)
 	var sums := ahead.judged.judged()
@@ -74,15 +74,15 @@ func __write_table(repo: DataRepository, state: GameState, ahead: LawAhead, chos
 		if face.visible:
 			var id := moved[at]
 			var lines := ahead.judged.opinions().filter(func(line: Change.OfOpinion) -> bool: return line.character_id == id)
-			face.show_person(repo, state, id, roundi(sums[id]), LawWords.reasons(repo, state, lines))
+			face.show_person(names, id, roundi(sums[id]), LawWords.reasons(names, lines))
 
 
-func __write_objection(repo: DataRepository, state: GameState, against: LawJudgement.Objection, said: String) -> void:
+func __write_objection(names: NameAnswers, against: LawJudgement.Objection, said: String) -> void:
 	%Objection.visible = against != null
 	if against == null:
 		return
 	%Speaker.texture = CharacterPortrait.texture_for(against.speaker)
-	%SpeakerName.text = "%s  %s" % [Words.person_name(repo, state, against.speaker), LawWords.points(-against.points)]
+	%SpeakerName.text = "%s  %s" % [Words.person_name(names, against.speaker), LawWords.points(-against.points)]
 	%Said.text = said
 
 

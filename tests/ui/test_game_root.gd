@@ -253,7 +253,7 @@ func test_blocked_day_keeps_notifications_across_json_load() -> void:
 	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
 	root.load_saved_reign()
 	var got: Array[String] = []
-	var handler := func(m: Dictionary) -> void: got.append(Words.text(session.kernel.data, session.kernel.state, m))
+	var handler := func(m: Dictionary) -> void: got.append(Words.text(session.kernel.names, m))
 	session.news_published.connect(handler)
 	_confirm_encounter()
 	root._process(0.0)
@@ -549,6 +549,7 @@ func test_pause_menu_save_then_load_resumes_at_court() -> void:
 	r.current_screen.start_requested.emit()
 	await wait_process_frames(2)
 	session.menu_requested.emit()
+	_menu_btn(r, "LoadGame").pressed.emit()   # the new reign is unsaved: this asks
 	_menu_btn(r, "LoadGame").pressed.emit()
 	await wait_process_frames(2)
 	assert_eq(r.state, GameShell.State.COURT, "a clean save resumes at court")
@@ -923,13 +924,13 @@ func test_the_status_lines_follow_a_change_of_language() -> void:
 	var english := title.text
 	TranslationServer.set_locale("zh")
 	var title_said := title.text
-	var no_save := Words.say(null, null, "ui.menu.no_save")
+	var no_save := Words.say(null, "ui.menu.no_save")
 	TranslationServer.set_locale("en")
 	r._on_menu_save()   # no reign to save
 	var pause := r.pause_menu().find_child("Status", true, false) as Label
 	TranslationServer.set_locale("zh")
 	var pause_said := pause.text
-	var nothing := Words.say(null, null, "ui.menu.nothing_to_save")
+	var nothing := Words.say(null, "ui.menu.nothing_to_save")
 	TranslationServer.set_locale("en")
 	assert_eq(english, "No saved realm found.")
 	assert_eq(title_said, no_save)

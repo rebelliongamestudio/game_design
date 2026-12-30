@@ -59,7 +59,7 @@ func _ready() -> void:
 		b.pressed.connect(func() -> void: session.clock.set_speed(speed))
 	%MenuButton.pressed.connect(func() -> void: session.menu_requested.emit())
 	%Purses.get_node("CrownNameBox").gui_input.connect(_on_crown_input)
-	(_clock_buttons[1] as Button).tooltip_text = Words.say(session.kernel.data, session.kernel.state, "ui.top.play", {"seconds": "%.1f" % session.kernel.data.bal("time_day_seconds")})
+	(_clock_buttons[1] as Button).tooltip_text = Words.say(session.kernel.names, "ui.top.play", {"seconds": "%.1f" % session.kernel.data.bal("time_day_seconds")})
 	session.clock.speed_changed.connect(func(_s: int) -> void: _refresh_clock())
 	session.clock.held_changed.connect(func(_h: bool) -> void: _refresh_clock())
 	_refresh_clock()
@@ -86,7 +86,7 @@ func _notification(what: int) -> void:
 ## The bar's own lines in the current language: the play button's tooltip and
 ## every figure's (again on a language change).
 func reword() -> void:
-	(_clock_buttons[1] as Button).tooltip_text = Words.say(session.kernel.data, session.kernel.state, "ui.top.play", {"seconds": "%.1f" % session.kernel.data.bal("time_day_seconds")})
+	(_clock_buttons[1] as Button).tooltip_text = Words.say(session.kernel.names, "ui.top.play", {"seconds": "%.1f" % session.kernel.data.bal("time_day_seconds")})
 	refresh()
 
 func refresh() -> void:
@@ -96,9 +96,9 @@ func refresh() -> void:
 	# the hint has it whole, and the day the month closes
 	var time := session.kernel.time
 	%DateDial.set_day(time.day_of_season(),
-		Words.say(session.kernel.data, session.kernel.state, "ui.top.date_tip",
+		Words.say(session.kernel.names, "ui.top.date_tip",
 			{"date": time.date(), "closes": time.month_ends()}))
-	%DateLabel.text = Words.say(session.kernel.data, session.kernel.state, "calendar.season_year",
+	%DateLabel.text = Words.say(session.kernel.names, "calendar.season_year",
 		{"season": time.season(), "year": time.year()})
 	# The crown's arms mark the lord's purse; without art the purse keeps the realm's colour and the
 	# house's initial.
@@ -108,12 +108,12 @@ func refresh() -> void:
 		family.substr(0, 1).to_upper())
 	%LordCrest.set_texture(arms)
 	# "House Valorin", not a bare surname that could be anyone's.
-	%HouseName.text = Words.say(session.kernel.data, session.kernel.state, "card.house", {"house": family})
+	%HouseName.text = Words.say(session.kernel.names, "card.house", {"house": family})
 	var deltas := __deltas()
 	__ahead_due = true
 	# The change is a month's ("+1597" alone says nothing of when).
 	for m: String in _value_labels:
-		_value_labels[m].text = UiPalette.format_int(int(session.kernel.state.metrics.get(m, 0.0)))
+		_value_labels[m].text = UiPalette.format_int(int(session.kernel.realm.figure(m)))
 		var delta := int(deltas.get(m, 0.0))
 		var dl: Label = _delta_labels[m]
 		# ONE change a pool: the month just closed when
@@ -180,7 +180,7 @@ func __deltas() -> Dictionary:
 
 ## A month's change in words: "+1,597/mo".
 func __a_month(amount: int) -> String:
-	return Words.say(session.kernel.data, session.kernel.state, "card.per_month", {"count": UiPalette.format_delta(amount)})
+	return Words.say(session.kernel.names, "card.per_month", {"count": UiPalette.format_delta(amount)})
 
 
 ## The month's figures beside each pool, and the tooltips naming both months (before a month has been
@@ -201,10 +201,10 @@ func _fill_monthly() -> void:
 		var key := "ui.top.first_tip"
 		if lived:
 			key = "ui.top.short_tip" if short else "ui.top.metric_tip"
-		var tip := Words.say(session.kernel.data, session.kernel.state, key, {"name": Words.icon_label(session.kernel.data, m, m),
+		var tip := Words.say(session.kernel.names, key, {"name": Words.icon_label(session.kernel.names, m, m),
 			"last": "%+d" % int(deltas.get(m, 0.0)), "brings_signed": brings})
 		if short and __ahead.unpaid > 0:
-			tip += "\n" + Words.say(session.kernel.data, session.kernel.state, "ui.top.short_unpaid", {"gold": Msg.grouped(__ahead.unpaid)})
+			tip += "\n" + Words.say(session.kernel.names, "ui.top.short_unpaid", {"gold": Msg.grouped(__ahead.unpaid)})
 		elif lived and not short and session.kernel.current_report.purses.has(m):
 			tip += __lines_of(session.kernel.current_report.purses[m])
 		_value_labels[m].tooltip_text = tip
@@ -216,7 +216,7 @@ func _fill_monthly() -> void:
 func __lines_of(month: PurseMonth) -> String:
 	var out := __listed(month.lines)
 	if not month.ordered.is_empty():
-		out += "\n" + Words.say(session.kernel.data, session.kernel.state, "ui.top.purse_ordered") + __listed(month.ordered)
+		out += "\n" + Words.say(session.kernel.names, "ui.top.purse_ordered") + __listed(month.ordered)
 	return out
 
 
@@ -226,13 +226,13 @@ func __listed(of: Array[Change.OfMetric]) -> String:
 	var shown := int(session.kernel.data.bal("top_purse_lines"))
 	var out := ""
 	for line: Change.OfMetric in lines.slice(0, shown):
-		out += "\n" + Words.say(session.kernel.data, session.kernel.state, "ui.top.purse_line",
+		out += "\n" + Words.say(session.kernel.names, "ui.top.purse_line",
 			{"amount_signed": roundi(line.delta), "reason": line.reason})
 	var rest := 0.0
 	for line: Change.OfMetric in lines.slice(shown):
 		rest += line.delta
 	if lines.size() > shown:
-		out += "\n" + Words.say(session.kernel.data, session.kernel.state, "ui.top.purse_rest",
+		out += "\n" + Words.say(session.kernel.names, "ui.top.purse_rest",
 			{"amount_signed": roundi(rest), "count": lines.size() - shown})
 	return out
 

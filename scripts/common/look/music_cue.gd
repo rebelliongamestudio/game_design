@@ -7,6 +7,8 @@ const ON_TITLE := "title"
 const ON_RESULT := "result"
 const ON_DECISION := "decision"
 const ON_EVENT := "event"
+const ON_ANSWERED := "answered"
+const ON_CARD := "card"
 const ON_TALK := "talk"
 const ON_BATTLE := "battle"
 const ON_HAZARD := "hazard"
@@ -14,19 +16,19 @@ const ON_SEASON := "season"
 const ON_YEAR := "year"
 const ON_HEARD := "heard"
 const ALWAYS := "always"
-const WHENS: Array[String] = [ON_TITLE, ON_RESULT, ON_DECISION, ON_EVENT, ON_TALK, ON_BATTLE, ON_HAZARD,
+const WHENS: Array[String] = [ON_TITLE, ON_RESULT, ON_DECISION, ON_EVENT, ON_ANSWERED, ON_CARD, ON_TALK, ON_BATTLE, ON_HAZARD,
 	ON_SEASON, ON_YEAR, ON_HEARD, ALWAYS]
 
 var code := ""
 var when := ""             ## one of WHENS
-var of_which: Array[String] = []  ## the results, the decisions' kinds, the events, the hazards, the seasons, the years or the scenes it means
+var of_which: Array[String] = []  ## the results, the decisions' kinds, the events, the hazards, the seasons, the years, the scenes or the cards it means
 var rank := 0              ## its row: the lower goes before the higher
 var fade_in_s := 0.0
 var fade_out_s := 0.0
 var hush_s := -1.0         ## how fast what was heard before makes room; -1: by its own fade_out_s
 var linger_s := 0.0
 var plays_out := false
-var pieces: Array[MusicPiece] = []  ## music_pieces.csv, in its order
+var pieces: Array[MusicPiece] = []  ## music_pieces.csv, in its order; none: a silence
 
 
 static func of(line: CsvLine) -> MusicCue:

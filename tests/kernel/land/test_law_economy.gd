@@ -173,7 +173,7 @@ func test_the_unrest_pressure_reads_the_weighted_rate() -> void:
 	TickEngine.new(data)._drift(s, r)
 	var found := false
 	for d in r.metric_deltas:
-		if Words.text(data, null, d.reason) == "tax pressure and the mood of the villages":
+		if Words.text(NameAnswers.of_the_tables(data), d.reason) == "tax pressure and the mood of the villages":
 			assert_almost_eq(d.delta, expected, 0.00001)
 			found = true
 	assert_true(found, "the pressure line is written")

@@ -40,9 +40,9 @@ func show(on: bool) -> void:
 
 ## The flowing supply roads on the laid sheet, found again (the state moved).
 func read() -> void:
-	routes = WarSupplyFlow.routes(host.st.repo, host.state(), host.st.rect) if host.st.sheet >= 0 else []
-	broken_routes = WarSupplyFlow.routes(host.st.repo, host.state(), host.st.rect, SupplyLines.FRONT) if host.st.sheet >= 0 else []
-	cut_routes = WarSupplyFlow.cut_routes(host.st.repo, host.state(), host.st.rect) if host.st.sheet >= 0 else []
+	routes = WarSupplyFlow.routes(host.st.supply, host.st.rect) if host.st.sheet >= 0 else []
+	broken_routes = WarSupplyFlow.routes(host.st.supply, host.st.rect, SupplyLines.FRONT) if host.st.sheet >= 0 else []
+	cut_routes = WarSupplyFlow.cut_routes(host.st.supply, host.st.rect) if host.st.sheet >= 0 else []
 	__read_enemy()
 	lay()
 

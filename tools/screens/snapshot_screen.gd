@@ -864,8 +864,8 @@ func _ready() -> void:
 		_frozen_raw_hash = SaveLoad.state_hash(raw)
 		var loaded: Kernel.Result = session.run(&"load_campaign", [_battle_save])
 		if loaded != Kernel.Result.OK:
-			_frozen_fail("%s (%s)" % [CampaignMessages.text(session.kernel.data, session.kernel.state, loaded, session.kernel.last_error_detail),
-				Words.text(session.kernel.data, session.kernel.state, session.kernel.last_error_detail)])
+			_frozen_fail("%s (%s)" % [CampaignMessages.text(session.kernel.names, loaded, session.kernel.last_error_detail),
+				Words.text(session.kernel.names, session.kernel.last_error_detail)])
 			return
 		_frozen_loaded_hash = SaveLoad.state_hash(session.kernel.state)
 		var source_ctx := Map3DContext.new(session.kernel.data, {})
@@ -908,7 +908,7 @@ func _ready() -> void:
 				s.learning.append(Learning.of(rule, s.absolute_day() + 1 - rule.days)))
 	# the news bar's lines, so a run shows what the player was told
 	session.news_published.connect(func(said: Dictionary) -> void:
-		print("news [%s]: %s" % [Words.text(null, null, Calendar.date_of_day(NewsDate.day(session.kernel.state))) if session.kernel.state != null else "", Words.text(session.kernel.data, session.kernel.state, said)]))
+		print("news [%s]: %s" % [Words.text(null, Calendar.date_of_day(NewsDate.day(session.kernel.time.today()))) if session.kernel.state != null else "", Words.text(session.kernel.names, said)]))
 	for key: String in _bal:
 		session.kernel.data.balance[key] = _bal[key]
 	if _duel_fate != "":
@@ -1814,7 +1814,7 @@ func __tell_supply_cut(unit: String) -> void:
 	var st := session.kernel.state
 	var cut := RoadCut.of(session.kernel.data, st, unit)
 	if cut != null:
-		print("supply-cut: %s, cut at %s: %s" % [unit, cut.at, Words.text(session.kernel.data, st, RoadCut.broken_words(session.kernel.data, st, unit))])
+		print("supply-cut: %s, cut at %s: %s" % [unit, cut.at, Words.text(session.kernel.names, RoadCut.broken_words(session.kernel.data, st, unit))])
 
 
 ## One --trace-couriers line: the frame, day, share, and every courier's

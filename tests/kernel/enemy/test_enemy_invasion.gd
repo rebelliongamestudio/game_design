@@ -50,9 +50,9 @@ func _letters(s: GameState, kind: String) -> Array:
 
 
 func _texts(m: Missive) -> Array:
-	var out: Array = [Words.text(repo, null, m.title)]
+	var out: Array = [Words.text(NameAnswers.of_the_tables(repo), m.title)]
 	for f: Missive.Fact in m.facts:
-		out.append(Words.text(repo, null, f.told()))
+		out.append(Words.text(NameAnswers.of_the_tables(repo), f.told()))
 	return out
 
 
@@ -89,7 +89,7 @@ func test_rumour_arrives_before_the_invasion() -> void:
 	for h: RaidHost in repo.raid_hosts:
 		if first == "" and h.appear_day == _first_appear():
 			first = h.host_code
-	var place := Words.text(repo, s, MapManors.place_label(repo, s, MapCoords.metres_to_pack(repo, HostMind.home_m(repo, s, first))))
+	var place := Words.text(NameAnswers.of(repo, s), MapManors.place_label(repo, s, MapCoords.metres_to_pack(repo, HostMind.home_m(repo, s, first))))
 	assert_true(" ".join(_texts(m)).contains(place), "it says where they gather: " + place)
 	for t: String in _texts(m):
 		assert_false(_has_digit(t.replace(place, "")), "a rumour gives no figure: " + t)
@@ -172,7 +172,7 @@ func test_scout_report_names_a_credible_estimate() -> void:
 		assert_true((facts["foe_troops"] as Missive.Span).lo <= men and men <= (facts["foe_troops"] as Missive.Span).hi,
 			"men %d within the estimate" % men)
 		assert_lt((facts["foe_troops"] as Missive.Span).lo, (facts["foe_troops"] as Missive.Span).hi, "an estimate, never the exact roll")
-		assert_eq(Words.text(repo, s, facts["foe_troops"].label),
+		assert_eq(Words.text(NameAnswers.of(repo, s), facts["foe_troops"].label),
 			repo.intel_facts["foe_troops"].label, "labelled by intel_facts.csv")
 	# a spy far from every foe reports none
 	var home := MapManors.home_province(repo, s)
@@ -304,13 +304,6 @@ func test_invasion_runs_headless_for_thirty_five_days() -> void:
 	assert_eq(floats, [], "no float in the foes, the minds or the battles")
 	gut.p("invasion: modes %s, targets %s, battles %d, moved %d" % [modes.keys(), seen["targets"],
 		_letters(s, "battle").size(), moved])
-
-
-func test_two_runs_from_one_save_are_identical() -> void:
-	var a := _straight()
-	var b := GameState.from_dict(a.opened)
-	_invade(TickEngine.new(repo), b, Straight.DAYS)
-	assert_eq(SaveLoad.state_hash(a.state), SaveLoad.state_hash(b), "same save, same days, same state")
 
 
 func test_save_and_load_mid_invasion_changes_nothing() -> void:

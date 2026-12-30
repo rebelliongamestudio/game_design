@@ -4722,7 +4722,8 @@ above, cold slate blue with the comet in pale ochre [C-SCENE]
 > - `V-65` 高街上的挽歌：人群只站着听，唱与不唱各变体不同。
 > - `V-66` 长矛来了：画边境上的来军，不画议会里的 Nora 和缎带。
 > - `V-67` 边境失陷：只画边境上的敌军哨兵和回不去的人，不画失守的城（有一个变体里一座城也没丢），旗上不画纹章。`V-68` 边境焚毁：只画空谷仓。
-> - `V-69` 长矛折返：不画任何一位指挥者。
+> - `V-69` 长矛折返：不画任何一位指挥者，也不画打赢的战场（有一个变体里谁也没有打赢一场仗），只画守着的人和远去的敌军。
+> - `V-70` 他们没有动手：对岸空无一人；面包是闲着的士兵吃掉的，不是没人吃。
 > - `V-72` 北方来信：封蜡朝下，不画钱箱。
 > - `V-73` 正式请愿：纸上的字看不清。`V-74` 公开阻挠：不画敌军。
 > - `V-75` 王后的账房：账本上的字看不清，炉火不入画。
@@ -5122,35 +5123,39 @@ finished
 
 #### `V-68` 边境焚毁 · The Border Burned
 ```
-[S] the inside of a great timber tithe barn after a raid, the threshing floor swept bare but
-for a little spilled grain, half of the thatch gone so that pale winter daylight falls
-through the blackened rafters, an old farmer in a patched brown wool tunic and a linen
-coif sitting on an upturned bushel measure with his hands between his knees, a woman in a
-grey wool gown and a white kerchief sweeping the last grain into a heap, through the open
-doors a rutted yard and empty cart tracks leading away, no bodies, no fire, quiet loss
+[S] the inside of a great old timber barn after a raid, seen across the whole width of the
+threshing floor, quite empty, bare trodden earth and bare plank walls, at the left the
+thatch gone so that pale winter daylight falls through blackened rafters, a woman in a
+long grey wool gown and a white kerchief sweeping the last small handful of grain together
+with a birch broom, an old farmer in a brown wool tunic and hood and close-fitting hose
+sitting on a barrel with his empty hands on his knees, between them the tall open doors
+and a frozen road with the ruts of carts leading away to low hills, no bodies, no fire,
+quiet loss
 [C-EVENT]
 ```
 
 #### `V-69` 长矛折返 · The Spears Turned
 ```
-[S] a trampled field in the first cold light after a battle, abandoned ash spears lying and
-leaning all across it, in the middle distance a loose line of fifteenth century soldiers
-in padded jacks and steel sallets seen from behind, resting on their bills and looking
-away towards a far low ridge, beyond the ridge the small dark shapes of an army going home
-under a clearing sky, one tall banner of a red field with a gold armillary sphere standing
-upright among the resting men, a boy going from man to man with a leather water bottle, no
-bodies, no blood, no commander, tired relief
+[S] five foot soldiers of very different age and build seen close from the waist up at a
+fence of sharpened stakes in early winter, an old grey-bearded man with his forehead laid
+against the shaft of his spear and his eyes shut, a red-bearded man in a brown hood
+laughing, a boy in an iron kettle hat looking round and not yet believing it, a man with a
+bandaged head drinking from a round leather bottle, one in a kettle hat with his back to
+the viewer looking out over a half-frozen river, where far off a long dark column of men
+and covered carts goes away over the low hills, quilted linen jacks and wool hoods, no
+battlefield, no banner, no commander, no blood, tired relief
 [C-EVENT]
 ```
 
 #### `V-70` 他们没有动手 · They Never Came On
 ```
-[S] an empty army camp in a river meadow in early winter, neat rows of pale squares of dead
-grass where tents have stood, cold ash circles, a few soldiers in padded jacks and wool
-hoods loading folded canvas on a cart, long tables with nobody at them and a great stack
-of round loaves nobody has eaten, an elderly clerk in a long dark wool gown walking down
-the rows counting on his fingers, far off across the river an empty hillside under a flat
-white sky, no weapons raised, anticlimax and stillness
+[S] three bored foot soldiers sitting on the ground against an unused fence of sharpened
+stakes in early winter, a bearded man in an iron kettle hat, a thin lad in a brown wool
+hood eating, a man in a hood half asleep on his hand, dark rye bread in their hands, clean
+spears leaning beside them, a grey goose walking past, at the right one last soldier seen
+from behind leaning on the stakes and looking across a half-frozen river at a wide bare
+hill where there is nobody at all, quilted linen jacks, close-fitting wool hose, no enemy
+in sight, no weapons raised, anticlimax and stillness
 [C-EVENT]
 ```
 

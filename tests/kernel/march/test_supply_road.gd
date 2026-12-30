@@ -102,8 +102,8 @@ func test_a_garrison_reads_in_garrison_at_its_town() -> void:
 	var p := _arrive_at_home(code, true)
 	var town := data.burgs[p.capital_burg].label
 	assert_ne(ArmySeats.seated_in(data, s, code), "")
-	assert_eq(Words.text(data, s, _card_stat(code, "army_supply_line").text), "Own stores", "no line ordered")
-	assert_string_contains(Words.text(data, s, _card_stat(code, "army_supply_line").tooltip).to_lower(),
+	assert_eq(Words.text(NameAnswers.of(data, s), _card_stat(code, "army_supply_line").text), "Own stores", "no line ordered")
+	assert_string_contains(Words.text(NameAnswers.of(data, s), _card_stat(code, "army_supply_line").tooltip).to_lower(),
 		(town + " tops it up").to_lower())
 
 ## A unit CAMPED round its realm town (not on its seat) is
@@ -113,7 +113,7 @@ func test_a_standing_regiment_reads_that_its_town_tops_it_up() -> void:
 	var p := _arrive_at_home(code, false)
 	var town := data.burgs[p.capital_burg].label
 	assert_eq(ArmySeats.seated_in(data, s, code), "", "not on the seat")
-	var tip := Words.text(data, s, _card_stat(code, "army_supply_line").tooltip)
+	var tip := Words.text(NameAnswers.of(data, s), _card_stat(code, "army_supply_line").tooltip)
 	assert_string_contains(tip.to_lower(), (town + " tops it up").to_lower())
 
 ## A regiment whose own town has run dry reads the depot
@@ -125,7 +125,7 @@ func test_a_regiment_whose_town_is_dry_reads_the_depot_that_feeds_it() -> void:
 		if held == "" or held == dep:
 			continue
 		Regiment.edit_of(s, code).provisions.supply_dry = held
-		var tip := Words.text(data, s, _card_stat(code, "army_supply_line").tooltip)
+		var tip := Words.text(NameAnswers.of(data, s), _card_stat(code, "army_supply_line").tooltip)
 		assert_string_contains(tip, "%s's stores are empty" % data.burgs[held].label)
 		assert_string_contains(tip, "fed from %s" % data.burgs[dep].label)
 		return
@@ -183,7 +183,7 @@ func test_a_regiment_on_the_mountains_uses_more_than_at_home() -> void:
 	var up_there := ArmyStores.supply_use(data, reg, s)
 	assert_gt(up_there, at_home)
 	assert_eq(ArmyStores.supply_use(data, reg), pack_preview, "no state: commoner-capacity preview at the pack's own quarters")
-	assert_string_contains(Words.text(data, s, MapRegiments.army_card(data, code, s).stat("army_height").tooltip), there.tier)
+	assert_string_contains(Words.text(NameAnswers.of(data, s), MapRegiments.army_card(data, code, s).stat("army_height").tooltip), there.tier)
 
 ## Only the seat earns the garrison's morale; a unit camped round the town is
 ## fed, not behind its walls.

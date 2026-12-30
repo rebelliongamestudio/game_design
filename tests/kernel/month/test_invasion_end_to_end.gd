@@ -329,11 +329,11 @@ func test_weak_defence_loses_the_town_and_the_campaign_plays_on() -> void:
 	var cells: Array = seen["occupied_at_fall"]
 	assert_gt(cells.size(), 0, "manors taken")
 	var capture_log: Array = s.manor_log.filter(func(l: Change.Entry) -> bool:
-		return Words.text(repo, s, l.reason) == Words.text(repo, s, seen["fallen"].get("reason", "")))
+		return Words.text(NameAnswers.of(repo, s), l.reason) == Words.text(NameAnswers.of(repo, s), seen["fallen"].get("reason", "")))
 	assert_eq(capture_log.size(), cells.size(), "each target manor moved once")
 	for l: Change.Entry in capture_log:
 		assert_true(str(int(l.about)) in cells, "a taken manor")
-		var said := Words.text(repo, s, l.reason)
+		var said := Words.text(NameAnswers.of(repo, s), l.reason)
 		assert_true(said.begins_with("taken by ") and said.contains("siege of " + label), "with its reason: " + said)
 	if int(seen["liberated"]) < 0:
 		assert_eq(String(s.ai_hosts[main].mode), "HOLD", "the host holds the town")
@@ -344,8 +344,8 @@ func test_weak_defence_loses_the_town_and_the_campaign_plays_on() -> void:
 		assert_eq(String(seen["liberation"]["why"]), "retreat")
 		assert_eq(String(s.ai_hosts[main].mode), "RETREAT")
 		assert_true(SiegeSystem.target_held(repo, s, "town", town), "retreat restores the crown's town")
-		var reason := "liberated: %s left %s" % [Words.text(repo, s, SiegeSystem.host_label(repo, s, main)), label]
-		var liberation_log: Array = s.manor_log.filter(func(line: Change.Entry) -> bool: return Words.text(repo, s, line.reason) == reason)
+		var reason := "liberated: %s left %s" % [Words.text(NameAnswers.of(repo, s), SiegeSystem.host_label(repo, s, main)), label]
+		var liberation_log: Array = s.manor_log.filter(func(line: Change.Entry) -> bool: return Words.text(NameAnswers.of(repo, s), line.reason) == reason)
 		assert_eq(liberation_log.size(), cells.size(), "each occupied manor is restored exactly once")
 		for cell: Variant in cells:
 			assert_eq(liberation_log.filter(func(line: Change.Entry) -> bool: return int(line.about) == int(cell)).size(), 1)
@@ -363,11 +363,11 @@ func test_weak_defence_loses_the_town_and_the_campaign_plays_on() -> void:
 	var morale := mini(int(repo.bal("battle_defeat_morale")), int(before["content"]))
 	assert_eq(int(d["morale"]), morale, "battle_defeat_morale points of contentment")
 	var lines: Array = s.world_log.filter(func(l: Change.Entry) -> bool:
-		return String(l.source) == "defeat" and Words.text(repo, s, l.reason).contains("lost " + label + " to "))
+		return String(l.source) == "defeat" and Words.text(NameAnswers.of(repo, s), l.reason).contains("lost " + label + " to "))
 	var paths: Array = lines.map(func(l: Change.Entry) -> String: return String(l.about))
 	assert_eq(paths, ["metrics.treasury", "metrics.peasant_contentment"], "one ledger line each")
 	for l: Change.Entry in lines:
-		assert_true(Words.text(repo, s, l.reason).contains("lost " + label), "with its reason: " + Words.text(repo, s, l.reason))
+		assert_true(Words.text(NameAnswers.of(repo, s), l.reason).contains("lost " + label), "with its reason: " + Words.text(NameAnswers.of(repo, s), l.reason))
 	if lines.size() == 2:
 		assert_eq(int(float(lines[0].delta)), -gold, "the treasury line")
 		assert_eq(roundi(float(lines[1].delta)), -morale, "the contentment line")
@@ -379,7 +379,7 @@ func test_weak_defence_loses_the_town_and_the_campaign_plays_on() -> void:
 		var logged: Array = c.opinion_log.filter(func(l: Change.Entry) -> bool:
 			return l.reason == o["reason"] and int(l.delta) == int(o["delta"]))
 		assert_eq(logged.size(), 1, "%s's opinion moved once with its reason: %s" % [o["character_id"], str(o["reason"])])
-		var said := Words.text(repo, s, o["reason"])
+		var said := Words.text(NameAnswers.of(repo, s), o["reason"])
 		assert_true(said.contains("lost %s to the raiders" % label), said)
 	assert_eq(String(d["event_id"]), DefeatSystem.EVENT_ID, "the war beat")
 	assert_true(bool(seen["beat_scheduled"]), "scheduled for the roll")
@@ -417,10 +417,10 @@ func test_strong_walled_defence_holds_and_forces_supply_retreat() -> void:
 	assert_true(SiegeSystem.target_held(repo, s, "town", town), "still the crown's")
 	var label := repo.burgs[town].label
 	assert_true(s.manor_log.filter(func(l: Change.Entry) -> bool:
-		return Words.text(repo, s, l.reason).ends_with(": siege of " + label)).is_empty(), "no target manor captured")
+		return Words.text(NameAnswers.of(repo, s), l.reason).ends_with(": siege of " + label)).is_empty(), "no target manor captured")
 	assert_true(s.town_losses.filter(func(l: TownTake.Loss) -> bool: return l.town == town).is_empty(), "no target loss paid")
 	assert_true((s.world_log as Array).filter(func(l: Change.Entry) -> bool:
-		return String(l.source) == "defeat" and Words.text(repo, s, l.reason).contains("lost " + label + " to ")).is_empty(), "no target defeat line")
+		return String(l.source) == "defeat" and Words.text(NameAnswers.of(repo, s), l.reason).contains("lost " + label + " to ")).is_empty(), "no target defeat line")
 	assert_eq(int(seen["hungry"]), 0, "the garrison never starved")
 	assert_gt(int(seen["lifted"]), 0, "the siege is lifted")
 	assert_gt(int(seen["home"]), int(seen["siege_begin"]), "the host goes home")
@@ -517,8 +517,9 @@ func test_a_storm_lost_costs_both_sides_men() -> void:
 
 ## --- determinism ------------------------------------------------------------------
 
-## `scenario` played to DAYS from an opened save, saved to disk on SAVE_DAY on its way, and that
-## save loaded and played on: both the same state as its scenario's own run (_played_hash).
+## `scenario` played from an opened save, saved to disk on SAVE_DAY on its way, and that save loaded and
+## played on to DAYS: the same state as its scenario's own run (_played_hash), so the days before the save
+## and those after it both repeat.
 func _deterministic(scenario: String) -> void:
 	_prepare(scenario)
 	var garrison := _garrison(scenario)
@@ -530,10 +531,8 @@ func _deterministic(scenario: String) -> void:
 	assert_gt(int(mid["siege_begin"]), 0, scenario + ": saved mid-siege")
 	var path := RunDir.dir("invasion_e2e").path_join("%s_day_%d.json" % [scenario, SAVE_DAY])
 	assert_true(SaveLoad.save_game(b, path), "saved")
-	var seen := _run(engine, b, DAYS, garrison, mid.duplicate(true))
-	assert_eq(SaveLoad.state_hash(b), straight, scenario + ": the same save twice, the same state")
 	var loaded := SaveLoad.load_game(path)
-	_run(TickEngine.new(repo), loaded, DAYS, garrison, mid)
+	var seen := _run(TickEngine.new(repo), loaded, DAYS, garrison, mid)
 	assert_eq(SaveLoad.state_hash(loaded), straight, scenario + ": a save on day %d plays on the same" % SAVE_DAY)
 	assert_eq(_war_floats(loaded), [], scenario + ": no float after the load")
 	gut.p("%s: fell %d, home %d, hash %s" % [scenario, int(seen["fell"]), int(seen["home"]), straight.left(12)])

@@ -86,7 +86,7 @@ func test_a_field_lost_under_the_banner_is_told_with_what_it_cost() -> void:
 	assert_true(String(keys[0]).begins_with("letter.battle.duel_"))
 	for language: String in ["en", "zh"]:
 		TranslationServer.set_locale(language)
-		var words := Words.text(f.repo, s, letter.facts[2].told())
+		var words := Words.text(NameAnswers.of(f.repo, s), letter.facts[2].told())
 		TranslationServer.set_locale("en")
 		assert_string_contains(words, "−6")
 		assert_false("{" in words or "battle." in words, words)

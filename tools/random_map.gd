@@ -32,7 +32,7 @@ func _init(root: GameRoot, session: Session, rng: RandomNumberGenerator, note: C
 	__note = note
 	__fault = fault
 	session.news_published.connect(func(said: Dictionary) -> void:
-		__news.append(Words.text(session.kernel.data, session.kernel.state, said)))
+		__news.append(Words.text(session.kernel.names, said)))
 
 
 ## The map a player can point at now, null when none stands open.

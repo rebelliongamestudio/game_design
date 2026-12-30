@@ -4,7 +4,7 @@ extends RefCounted
 ## Steward's report and the Marshal's. Each opens with sentences that say what happened, whether
 ## anything needs the king, and what; the figures follow. What needs him is decided by the
 ## kernel's own lines in data/: the council's concerns (ConcernScanner) for the Steward, the
-## days in hand and the state of the lines for the Marshal.
+## days in hand, the state of the lines and the stores of their towns for the Marshal.
 ## A sentence is a fact with no label: the screens print it alone. MissiveLog files the letters.
 
 ## The concerns the Steward writes of, by what each is told as (data/council/concerns.csv).
@@ -214,7 +214,7 @@ static func steward_judges(state: GameState, letter: Missive, concerns: Array) -
 
 
 ## The Marshal's month, of SupplyLines.settle_month's `rows`: what he says of the regiments'
-## food, what the lines cost, and a line for each land regiment in trouble, in the field or on a
+## food and of the towns that run low, what the lines cost, and a line for each land regiment in trouble, in the field or on a
 ## supply line — his CLAIM of what arrived, beside days in hand, load, point, rate, road and
 ## cartage. The regiments their own town feeds well are one line a town.
 static func marshal(repo: DataRepository, state: GameState, tick: int, rows: Array) -> Missive:
@@ -234,6 +234,7 @@ static func marshal(repo: DataRepository, state: GameState, tick: int, rows: Arr
 		matters.append(Msg.make(String(MARSHAL_MATTERS[matter]), {
 			"regiments": MissiveWriter.names_of(of_it.map(func(row: Dictionary) -> String: return row["code"])),
 			"days": int(repo.bal("army_supply_low_days")) if matter == HUNGRY else __fewest_days(of_it)}))
+	matters.append_array(__towns_run_low(state, rows))
 	sorted.append_array(others.filter(func(row: Dictionary) -> bool: return __fed_well_at(repo, state, row) == ""))
 	var fewest := __fewest_days(rows)
 	var facts := __opening(matters, "letter.report.needs", Msg.make("letter.marshal.no_mouths") if fewest == ArmyStores.NO_ONE_EATS \
@@ -245,6 +246,21 @@ static func marshal(repo: DataRepository, state: GameState, tick: int, rows: Arr
 	facts.append_array(__towns_that_feed(repo, state, others))
 	return Missive.new("supply_month", "truth", state.absolute_day(), __home(repo, state),
 		__title("letter.title.supply_month", tick), facts)
+
+
+## One of the Marshal's matters for each town that runs low under the regiments of `rows` it feeds by wagon, those
+## already ordered to another town left out. A town counts from its warning until its stores have recovered
+## (SupplyLine.warned): the month's goods, just come in, do not hide that they ran out.
+static func __towns_run_low(state: GameState, rows: Array) -> Array[Dictionary]:
+	var fed: Dictionary[String, Array] = {}
+	for row: Dictionary in rows:
+		var line := SupplyLines.line(state, String(row["code"]))
+		if line != null and line.state == SupplyLines.FLOWING and line.warned == "town_low" and line.pending == null:
+			(fed.get_or_add(line.town, []) as Array).append(row["code"])
+	var out: Array[Dictionary] = []
+	for town in fed:
+		out.append(Msg.make("letter.marshal.town_low", {"town": town, "regiments": MissiveWriter.names_of(fed[town])}))
+	return out
 
 
 ## The town of ours that feeds a regiment in quarters, no wagon sent to it this month; "" for one

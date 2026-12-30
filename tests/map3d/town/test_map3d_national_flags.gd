@@ -65,6 +65,59 @@ func test_a_town_the_rebels_take_changes_its_flag_for_theirs() -> void:
 	assert_true((flags._flags[town] as Node3D).visible, "it still flies a flag")
 	assert_same(flown.call(), Map3DNationalFlag.texture_for(repo, flags.realm_flags, rebels))
 
+## A state, and `flags` standing over `town`'s one house: [flags, a call that returns the cloth it flies now].
+func _flags_over(repo: DataRepository, town: String, state_fn: Callable) -> Array:
+	var context := Map3DContext.new(repo, {})
+	context.game.state_fn = state_fn
+	var houses := Map3DLayerHouses.new()
+	add_child_autofree(houses)
+	houses.bind(context, context.cam, context.game)
+	var flags := Map3DCityFlags.new()
+	add_child_autofree(flags)
+	flags.flag_scene = load("res://scenes/models/flags/national_standard.tscn")
+	flags.realm_flags = load("res://assets/2D/flags/realms/national_flags.tres")
+	flags.bind(context, context.cam, context.game, houses)
+	var h := Map3DHouse.new("cottage_a")
+	h.seat = Vector2.ZERO
+	flags.sync([town], {town: [h]})
+	var flown := func() -> Texture2D:
+		flags._process(0.0)
+		return ((flags._flags[town] as Map3DNationalFlag).cloth.material_override as ShaderMaterial).get_shader_parameter("flag_texture")
+	return [flags, flown]
+
+func _cloth_of(flags: Map3DCityFlags, slot: String) -> Texture2D:
+	var repo := SuiteData.repo()
+	return Map3DNationalFlag.texture_for(repo, flags.realm_flags, repo.resolve_realm(slot))
+
+func _town_of(repo: DataRepository, state: GameState, slot: String) -> String:
+	for code: String in repo.burgs:
+		if MapOwnership.town_holder(repo, state, code) == repo.resolve_realm(slot):
+			return code
+	return ""
+
+func test_a_fallen_town_flies_its_occupiers_flag_until_it_is_won_back() -> void:
+	var repo := SuiteData.repo()
+	for pair: Array in [["player_realm", "raider_realm"], ["player_realm", "rebel_realm"],
+			["raider_realm", "player_realm"]]:
+		var state := SuiteData.campaign(repo, 7)
+		var town := _town_of(repo, state, pair[0])
+		var made := _flags_over(repo, town, func() -> GameState: return state)
+		var flags: Map3DCityFlags = made[0]
+		var flown: Callable = made[1]
+		assert_same(flown.call(), _cloth_of(flags, pair[0]), "%s's own" % pair[0])
+		var owner := repo.resolve_realm(pair[0])
+		var taker := repo.resolve_realm(pair[1])
+		state.occupations[town] = Occupation.make(town, taker, owner, "", "", "a test", state.absolute_day(), {})
+		assert_same(flown.call(), _cloth_of(flags, pair[1]), "%s took it from %s" % [pair[1], pair[0]])
+		assert_eq(TownLand.realm_of(repo, state, town), owner, "the land has not changed hands")
+
+		var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+		var again := _flags_over(repo, town, func() -> GameState: return loaded)
+		assert_same((again[1] as Callable).call(), _cloth_of(flags, pair[1]), "a loaded save flies it too")
+
+		state.occupations.erase(town)
+		assert_same(flown.call(), _cloth_of(flags, pair[0]), "won back")
+
 func test_city_flag_follows_current_province_owner() -> void:
 	var repo := SuiteData.repo()
 	var state := GameState.new()

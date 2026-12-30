@@ -41,7 +41,7 @@ static func stop_withdrawal(state: GameState, code: String) -> void:
 	entry.tie.unset("battle_retreat")
 	entry.tie.unset("disengaging")
 	entry.march.departure = null
-	BattleContacts.halt(state, code)
+	ArmyRoute.halt(state, code)
 
 
 static func separated(repo: DataRepository, state: GameState, code: String, enemies: Array) -> bool:

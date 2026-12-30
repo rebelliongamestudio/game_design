@@ -45,7 +45,7 @@ func refresh() -> void:
 		var codes := session.kernel.data.events_by_id.keys()
 		codes.sort_custom(func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0)
 		for code: String in codes:
-			__event.add_item("%s  %s" % [code, Words.story_title(session.kernel.data, code)])
+			__event.add_item("%s  %s" % [code, Words.story_title(session.kernel.names, code)])
 			__event.set_item_metadata(-1, code)
 
 
@@ -81,7 +81,7 @@ func __turn(free: bool) -> void:
 
 func __give_gold() -> void:
 	var answer: Answer = await session.ask(&"dev_gold", [int(__gold.value)])
-	__said.text = Words.say(null, null, "dev.panel.treasury", {"gold": Msg.grouped(int(session.kernel.state.metrics["treasury"]))}) \
+	__said.text = Words.say(null, "dev.panel.treasury", {"gold": Msg.grouped(int(session.kernel.realm.figure("treasury")))}) \
 		if answer.is_ok() else __words(answer.error)
 
 
@@ -93,4 +93,4 @@ func __open_event() -> void:
 
 
 func __words(said: Dictionary) -> String:
-	return Words.text(session.kernel.data, session.kernel.state, said)
+	return Words.text(session.kernel.names, said)

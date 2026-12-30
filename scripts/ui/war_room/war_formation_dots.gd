@@ -35,7 +35,7 @@ func _draw() -> void:
 		top = minf(top, at.y)
 	var font := UiPalette.role_font("header")
 	var px := int(session.kernel.data.bal("war_formation_label_px"))
-	var word := Words.say(session.kernel.data, session.kernel.state, "ui.war.folio.front")
+	var word := Words.say(session.kernel.names, "ui.war.folio.front")
 	var w := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	DrawText.line(self, font, Vector2((size.x - w) * 0.5, top - session.kernel.data.bal("war_formation_label_gap_px")),
 		word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, rubric)

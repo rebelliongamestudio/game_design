@@ -61,7 +61,7 @@ func test_the_marshal_says_it_once() -> void:
 func test_its_words_name_the_party_and_the_town() -> void:
 	var c: Dictionary = __month()[0]
 	var vars: Dictionary = {"faction": data.factions[String(c["faction"])].named()}.merged(c["said"])
-	assert_eq(Words.text(data, s, TemplateVoicer.line(data, "concern_empty_capital", [], s.tick, vars)),
+	assert_eq(Words.text(NameAnswers.of(data, s), TemplateVoicer.line(data, "concern_empty_capital", [], s.tick, vars)),
 		"My lord, there is not a man in %s who can fight. If the Duke's party takes up arms and the capital falls, the crown falls with it. Let us keep a regiment there." % data.burg_label(capital))
 
 

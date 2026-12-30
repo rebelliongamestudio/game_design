@@ -36,11 +36,11 @@ func _ready() -> void:
 
 
 func __say(key: String, params := {}) -> String:
-	return Words.say(session.kernel.data, session.kernel.state, key, params)
+	return Words.say(session.kernel.names, key, params)
 
 
 func __words(message: Variant) -> String:
-	return Words.text(session.kernel.data, session.kernel.state, message)
+	return Words.text(session.kernel.names, message)
 
 
 ## Forgets what was picked: another siege is to be shown.

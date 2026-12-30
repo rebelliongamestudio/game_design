@@ -20,10 +20,7 @@ func __lie_before_it() -> void:
 	town = siege.town
 	siege.besiege([siege.near, siege.far])
 	siege.until_open()
-	for _i: int in 6:
-		if SiegeGround.stationed(repo, siege.state, Siege.of_town(siege.state, town)).size() == 2:
-			return
-		siege.day()
+	siege.until_stationed(2)
 
 
 func _plan(alloc: Dictionary) -> ActionRequest:

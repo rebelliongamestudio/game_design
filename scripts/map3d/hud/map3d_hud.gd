@@ -142,7 +142,7 @@ func _notification(what: int) -> void:
 ## The legend and its tab in the current language; the pieces word themselves as they draw.
 func reword() -> void:
 	var tab := get_node_or_null("LegendTab") as Button
-	if tab != null: tab.text = Words.say(ctx.repo, src.game.state(), "ui.map.legend")
+	if tab != null: tab.text = Words.say(src.game.names, "ui.map.legend")
 	if __legend() != null: __legend().queue_redraw()
 
 

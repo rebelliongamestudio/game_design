@@ -62,7 +62,7 @@ func test_a_line_the_chest_cannot_pay_reads_its_reason() -> void:
 	var last := scroll.line_labels()[1] as Label
 	var refusal: Dictionary = session.kernel.query(&"review_drafts").lines[1].refusal
 	assert_ne(refusal, Msg.ok())
-	var why := Words.text(session.kernel.data, session.kernel.state, refusal)
+	var why := Words.text(session.kernel.names, refusal)
 	assert_ne(why, "")
 	assert_string_contains(last.text, why, "the line reads the reason it would be refused")
 	assert_false(last.text.contains(" 0 gold"), "and no price for an order that cannot run")
@@ -169,7 +169,7 @@ func test_a_draft_with_a_supply_town_counts_its_courier_and_sends_it_first() -> 
 	session.run(&"plant_draft", [code, supplied])
 	var line: WarDrafts.Line = session.kernel.query(&"review_drafts").lines[0]
 	assert_eq(line.draft.supply_town, town)
-	assert_string_contains(WarDeployScroll.line_words(session.kernel.data, session.kernel.state, session.kernel.units, session.kernel.land, line), session.kernel.data.burgs[town].label)
+	assert_string_contains(WarDeployScroll.line_words(session.kernel.data, session.kernel.names, session.kernel.units, session.kernel.land, line), session.kernel.data.burgs[town].label)
 	assert_gt(line.gold, plain, "the supply point's own order is counted")
 	var couriers := session.kernel.state.couriers.size()
 	session.run(&"deploy_drafts")

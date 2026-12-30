@@ -83,7 +83,7 @@ func test_a_double_clicked_person_opens_their_card_and_is_selected() -> void:
 	screen.view().drill_requested.emit("character:you")
 	await wait_process_frames(1)
 	var detail := screen.card()
-	assert_eq(detail.title_label().text, Words.text(session.kernel.data, session.kernel.state, LedgerResolvers.label_of(session.kernel.data, session.kernel.state, "character:you")))
+	assert_eq(detail.title_label().text, Words.text(session.kernel.names, LedgerResolvers.label_of(session.kernel.data, session.kernel.state, "character:you")))
 	assert_eq(screen.view().selected(), "character:you")
 
 
@@ -247,7 +247,7 @@ func test_a_strand_opens_its_links_card() -> void:
 	screen.view().thread_selected.emit(link.id + "#1")
 	await wait_process_frames(1)
 	var detail := screen.card()
-	assert_eq(detail.title_label().text, Words.text(session.kernel.data, session.kernel.state,
+	assert_eq(detail.title_label().text, Words.text(session.kernel.names,
 		LedgerCards.thread_entry(session.kernel.data, session.kernel.state, link).title))
 
 
@@ -340,7 +340,7 @@ func test_a_thing_not_yet_built_is_nowhere() -> void:
 	for locale: String in ["en", "zh"]:
 		TranslationServer.set_locale(locale)
 		await wait_process_frames(3)
-		var names := planned.map(func(t: LedgerType) -> String: return Words.text(data, null, t.named()))
+		var names := planned.map(func(t: LedgerType) -> String: return Words.text(NameAnswers.of_the_tables(data), t.named()))
 		var stood: Array = screen.picture().stars.filter(func(n: LedgerPicture.Star) -> bool:
 			return LedgerType.find(data, n.type).planned())
 		assert_eq(stood, [], "no star (%s)" % locale)

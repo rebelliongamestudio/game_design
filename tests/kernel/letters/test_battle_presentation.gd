@@ -64,7 +64,7 @@ func test_reports_only_become_visible_on_receipt_and_never_expose_payload_state(
 		"facts":[Missive.Said.new("round", "Result", "Our line held.").to_dict()]})]
 	var view := _view()
 	assert_eq(view.reports.size(), 1)
-	assert_string_contains("\n".join(Words.each(repo, state, view.reports[0].lines)), "Our line held")
+	assert_string_contains("\n".join(Words.each(NameAnswers.of(repo, state), view.reports[0].lines)), "Our line held")
 
 func test_map_projection_obeys_our_delivered_law_and_omits_hidden_armies() -> void:
 	var battle: Battle = state.battles[0]
@@ -256,14 +256,14 @@ func test_a_duel_reaches_the_kings_report() -> void:
 	assert_has(keys, "letter.battle.duel_fought")
 	var missive := ""
 	for fact in MissiveWriter.king_report_payload(repo, state, BattleNews.of_rows([line])).facts:
-		missive += Words.text(repo, state, fact.told())
+		missive += Words.text(NameAnswers.of(repo, state), fact.told())
 	assert_string_contains(missive, "killed", "the missive has no ledger beside it, so it states the fate")
 	line["refused_by"] = "def"
 	keys.clear()
 	for fact in MissiveWriter.king_report_payload(repo, state, BattleNews.of_rows([line])).facts:
 		keys.append(Msg.key_of(fact.told()))
 	assert_has(keys, "letter.battle.duel_refused_crown")
-	var words := Words.text(repo, state, Msg.make("battle.reason.duel_fate", {"character": mine, "fate": "killed"}))
+	var words := Words.text(NameAnswers.of(repo, state), Msg.make("battle.reason.duel_fate", {"character": mine, "fate": "killed"}))
 	assert_string_contains(words, "killed")
 	assert_string_contains(words, state.characters[mine].display_name)
 

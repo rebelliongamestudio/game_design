@@ -430,7 +430,7 @@ func test_an_ordered_line_whose_courier_is_lost_says_the_orders_never_came() -> 
 	assert_false(_has(ev, "cancelled", code), "the town is still ours")
 	var m := MissiveWriter.supply_dispatch(repo, s, ev.filter(func(e: Dictionary) -> bool:
 		return String(e["type"]) == "order_lost"))
-	assert_eq(Words.text(repo, s, m.facts[0].told()), "The supply orders for %s never reached %s." % [
+	assert_eq(Words.text(NameAnswers.of(repo, s), m.facts[0].told()), "The supply orders for %s never reached %s." % [
 		Units.label_of(repo, code, s), repo.burgs[town].label])
 
 ## The ORDERED line's own courier lost while a newer point still rides: that
@@ -746,7 +746,7 @@ func test_a_dry_town_and_depot_draw_the_crowns_stores_nearest_first() -> void:
 	assert_eq(dry.size(), 1)
 	assert_true(bool(dry[0]["realm"]), "the realm's other towns fed it")
 	assert_eq(SupplyLines.refill_of(repo, s, c), {"town": held, "from": ""})
-	assert_string_contains(Words.text(repo, s, SupplyLines.refill_words(repo, s, c)), "fed from the realm's stores")
+	assert_string_contains(Words.text(NameAnswers.of(repo, s), SupplyLines.refill_words(repo, s, c)), "fed from the realm's stores")
 	# the nearer town restocked, it alone feeds the next day's top-up
 	_stock(near, 100000, 0, 0)
 	ArmyStores.eat_day(repo, s)

@@ -13,7 +13,7 @@ static func cache_key(room: WarRoomAnswers, sheet: Variant) -> int:
 
 
 ## The state only words what is said.
-static func strokes(repo: DataRepository, state: GameState, room: WarRoomAnswers, land: LandAnswers, letters: LetterAnswers, sheet: Dictionary,
+static func strokes(repo: DataRepository, names: NameAnswers, room: WarRoomAnswers, land: LandAnswers, letters: LetterAnswers, sheet: Dictionary,
 		tex_px: int) -> Dictionary:
 	var r: Rect2 = sheet["rect"]
 	var k := float(tex_px) / r.size.x
@@ -68,29 +68,29 @@ static func strokes(repo: DataRepository, state: GameState, room: WarRoomAnswers
 		(out["hazards"] as Array).append({"ink": ink, "lines": hatch_lines(polys, ink, gap),
 			"dots": hatch_dots(polys, ink, gap * repo.bal("war_hazard_dot_ratio")), "edges": outline(polys),
 			"at": name_at(centres, centre, tex_rect, repo.bal("war_intel_hazard_label_px")),
-			"text": Words.hazard_name(repo, state, h.label) if left < 0 \
-				else Words.say(repo, state, "ui.war.hazard_left",
-					{"name": Words.hazard_name(repo, state, h.label), "count": left})})
+			"text": Words.hazard_name(names, h.label) if left < 0 \
+				else Words.say(names, "ui.war.hazard_left",
+					{"name": Words.hazard_name(names, h.label), "count": left})})
 	for m in letters.spy_reports():
 		var at := Vector2(m.subject.at)
 		if not r.has_point(at):
 			continue
 		var spread := 0.0
-		var text := Words.text(repo, state, m.title)
+		var text := Words.text(names, m.title)
 		for f in m.facts:
 			var span := f as Missive.Span
 			if span != null:
 				spread = float(span.hi - span.lo) / maxf(float(span.hi), 1.0)
-				text = "%s ≈ %s–%s" % [Words.text(repo, state, span.label), WarRoom.group(span.lo), WarRoom.group(span.hi)]
+				text = "%s ≈ %s–%s" % [Words.text(names, span.label), WarRoom.group(span.lo), WarRoom.group(span.hi)]
 				break
-		text += " · " + Words.word("ui.missive.column", m.column) + " · " + Words.text(repo, state, Calendar.date_of_day(m.day))
+		text += " · " + Words.word("ui.missive.column", m.column) + " · " + Words.text(names, Calendar.date_of_day(m.day))
 		(out["spies"] as Array).append({"at": (at - r.position) * k,
 			"radius": repo.bal("war_intel_spy_ring_px") * (1.0 + spread * repo.bal("war_intel_spy_spread_k")), "text": text})
 	for army in room.armies_of_others():
 		var at := MapCoords.metres_to_pack(repo, army.at)
 		if r.has_point(at):
 			(out["armies"] as Array).append({"at": (at - r.position) * k, "radius": repo.bal("war_intel_spy_ring_px"),
-				"text": Words.text(repo, state, army.said)})
+				"text": Words.text(names, army.said)})
 	return out
 
 

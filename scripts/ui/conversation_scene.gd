@@ -429,7 +429,7 @@ func _say(speaker: String, said: Variant) -> void:
 
 ## What was said, in the current language; words already written stay as they are.
 func __worded(said: Variant) -> String:
-	return " ".join(Words.each(session.kernel.data, session.kernel.state, said if said is Array else [said]))
+	return " ".join(Words.each(session.kernel.names, said if said is Array else [said]))
 
 
 ## What a speaker's colour is picked by: a person's saved name, else the code itself.
@@ -483,7 +483,7 @@ func _render_history() -> void:
 	# An empty record says why, in the game's voice (the first beat is still
 	# on the stage).
 	_text_label.text = "\n".join(shown) if not shown.is_empty() else \
-		"[i][color=#%s]%s[/color][/i]" % [UiPalette.TEXT_DIM.to_html(false), Words.say(session.kernel.data, session.kernel.state, "ui.talk.nothing_yet")]
+		"[i][color=#%s]%s[/color][/i]" % [UiPalette.TEXT_DIM.to_html(false), Words.say(session.kernel.names, "ui.talk.nothing_yet")]
 	_speech_label.text = "\n\n".join(speech)
 	%TalkPage.written()
 	_scroll.set_deferred("scroll_vertical", 1000000)
@@ -554,8 +554,8 @@ const SPEAKER_CODES := ["herald", "council", "You", "Ledger"]
 ## (ui.speaker.<code in lower case>), anything else as it stands.
 static func speaker_name(kernel: Kernel, speaker: String) -> String:
 	if speaker in SPEAKER_CODES:
-		return Words.say(kernel.data, kernel.state, "ui.speaker." + speaker.to_lower())
-	return Words.person_name(kernel.data, kernel.state, speaker) if kernel.people.has(speaker) else speaker
+		return Words.say(kernel.names, "ui.speaker." + speaker.to_lower())
+	return Words.person_name(kernel.names, speaker) if kernel.people.has(speaker) else speaker
 
 
 static func speaker_color(speaker: String) -> Color:
@@ -672,7 +672,7 @@ func _refresh_location() -> void:
 		# 40px keeps a full council on ONE row of the right column.
 		btn.custom_minimum_size = Vector2(40, 40)
 		btn.focus_mode = Control.FOCUS_NONE
-		btn.tooltip_text = Words.person_name(session.kernel.data, session.kernel.state, id)
+		btn.tooltip_text = Words.person_name(session.kernel.names, id)
 		btn.toggle_mode = true
 		btn.button_pressed = String(id) in _selected_ids
 		btn.add_theme_stylebox_override("pressed",
@@ -694,7 +694,6 @@ func _refresh_location() -> void:
 func _refresh_heading() -> void:
 	var b := current_beat()
 	var data := session.kernel.data
-	var state := session.kernel.state
 	var heading := ""
 	var seat := ""
 	var who := _sheet_person()
@@ -704,14 +703,14 @@ func _refresh_heading() -> void:
 		# event_<id> row — a scene and its title must not be able to
 		# drift from the document the game reads them out of.
 		var event := (b as ConversationBeats.OfEvent).event
-		heading = Words.story_title(data, event.event_id)
+		heading = Words.story_title(session.kernel.names, event.event_id)
 		if heading == "":
 			heading = TemplateVoicer.line_for(data, event.title_key, [], session.kernel.time.tick())
 		if who != null:
 			seat = _presenter_line(who)
 		who = null
 	elif b != null and not b is OpeningNarration.Page:
-		heading = Words.person_name(data, state, who.id) if who != null else speaker_name(session.kernel, b.speaker)
+		heading = Words.person_name(session.kernel.names, who.id) if who != null else speaker_name(session.kernel, b.speaker)
 		if who != null:
 			seat = _seat_and_house(who)
 	%NameRow.visible = heading != ""
@@ -732,14 +731,13 @@ func _refresh_opinion_line(who: Character) -> void:
 		line.tooltip_text = ""
 		return
 	var data := session.kernel.data
-	var state := session.kernel.state
 	var band := opinion_band(data, who.opinion)
-	line.text = Words.say(data, state, "ui.talk.opinion_line", {"opinion_signed": who.opinion,
-		"word": Words.say(data, state, "ui.talk.opinion_word." + band)})
+	line.text = Words.say(session.kernel.names, "ui.talk.opinion_line", {"opinion_signed": who.opinion,
+		"word": Words.say(session.kernel.names, "ui.talk.opinion_word." + band)})
 	line.theme_type_variation = &"TalkOpinionLow" if band in ["cold", "hostile"] else &"TalkOpinion"
-	var reasons := CharacterPortrait.opinion_summary(who, data, state)
-	line.tooltip_text = Words.say(data, state, "ui.talk.opinion", {"opinion_signed": who.opinion}) + \
-		(reasons if reasons != "" else "\n" + Words.say(data, state, "ui.talk.opinion_still"))
+	var reasons := CharacterPortrait.opinion_summary(who, session.kernel.names)
+	line.tooltip_text = Words.say(session.kernel.names, "ui.talk.opinion", {"opinion_signed": who.opinion}) + \
+		(reasons if reasons != "" else "\n" + Words.say(session.kernel.names, "ui.talk.opinion_still"))
 
 ## Who brings the event on the sheet, and the seat they brought it from, as its beat
 ## opened ("" for none). They stand there until the player waves them on: the answer
@@ -772,9 +770,9 @@ func _sheet_person() -> Character:
 ## "Mirella of the Weighhouse · Steward": an event's presenter, under its title.
 func _presenter_line(c: Character) -> String:
 	var data := session.kernel.data
-	var parts: Array = [Words.person_name(data, session.kernel.state, c.id)]
+	var parts: Array = [Words.person_name(session.kernel.names, c.id)]
 	if data.seats.has(_presenter_seat):
-		parts.append(Words.text(data, session.kernel.state, data.seats[_presenter_seat].named()))
+		parts.append(Words.text(session.kernel.names, data.seats[_presenter_seat].named()))
 	return " · ".join(parts)
 
 ## "Chancellor · House Reeve": the seat they hold and their house.
@@ -782,9 +780,9 @@ func _seat_and_house(c: Character) -> String:
 	var data := session.kernel.data
 	var parts: Array = []
 	if data.seats.has(c.seat):
-		parts.append(Words.text(data, session.kernel.state, data.seats[c.seat].named()))
+		parts.append(Words.text(session.kernel.names, data.seats[c.seat].named()))
 	if c.family_name != "":
-		parts.append(Words.say(data, session.kernel.state, "card.house", {"house": c.family_name}))
+		parts.append(Words.say(session.kernel.names, "card.house", {"house": c.family_name}))
 	return " · ".join(parts)
 
 ## The opinion bands the sheet names, coldest first (ui.talk.opinion_word.<band>).
@@ -1019,7 +1017,7 @@ func __drop_the_answer() -> void:
 
 func __word_continue() -> void:
 	var leaves := current_beat() is ConversationBeats.OfDebate and matter_open()
-	_continue_btn.text = Words.say(session.kernel.data, session.kernel.state, "ui.talk.debate_later" if leaves else "ui.talk.wave_on")
+	_continue_btn.text = Words.say(session.kernel.names, "ui.talk.debate_later" if leaves else "ui.talk.wave_on")
 
 ## Whether the event or the debate on the stage still waits for its answer.
 func matter_open() -> bool:
@@ -1065,12 +1063,12 @@ func selected_ids() -> Array:
 func _refresh_target_hint() -> void:
 	var who := audience()
 	if _selected_ids.is_empty():
-		_free_text.placeholder_text = Words.say(session.kernel.data, session.kernel.state, "ui.talk.to_everyone")
+		_free_text.placeholder_text = Words.say(session.kernel.names, "ui.talk.to_everyone")
 	elif who.size() == 1:
-		_free_text.placeholder_text = Words.say(session.kernel.data, session.kernel.state, "ui.talk.to_one", {"name":
+		_free_text.placeholder_text = Words.say(session.kernel.names, "ui.talk.to_one", {"name":
 			Msg.person(String(who[0]))})
 	else:
-		_free_text.placeholder_text = Words.say(session.kernel.data, session.kernel.state, "ui.talk.to_many", {"n": who.size()})
+		_free_text.placeholder_text = Words.say(session.kernel.names, "ui.talk.to_many", {"n": who.size()})
 
 func _open_move_popup() -> void:
 	%EventPopup.visible = true
@@ -1106,19 +1104,18 @@ func _open_move_popup() -> void:
 ## there, and the way out of it.
 func __word_move_list() -> void:
 	var data := session.kernel.data
-	var state := session.kernel.state
 	var region: Region = data.regions.get(LocationSystem.region_of(data, session.kernel.people.king_is_at()))
-	%PopupTitle.text = Words.say(data, state, "ui.talk.move_title") + (Words.text(data, null, region.named()) if region != null else "")
-	%PopupText.text = Words.say(data, state, "ui.talk.move_free")
+	%PopupTitle.text = Words.say(session.kernel.names, "ui.talk.move_title") + (Words.text(session.kernel.names, region.named()) if region != null else "")
+	%PopupText.text = Words.say(session.kernel.names, "ui.talk.move_free")
 	for btn: Button in %PopupChoices.get_children():
 		if not btn.has_meta("place"):
-			btn.text = Words.say(data, state, "ui.talk.stay")
+			btn.text = Words.say(session.kernel.names, "ui.talk.stay")
 			continue
 		var code := String(btn.get_meta("place"))
-		btn.text = Words.say(data, state, "ui.talk.place", {"name": Words.text(data, null, LocationSystem.location(data, code).named()),
+		btn.text = Words.say(session.kernel.names, "ui.talk.place", {"name": Words.text(session.kernel.names, LocationSystem.location(data, code).named()),
 			"count": session.kernel.people.present(code).size()})
 		if code == session.kernel.people.king_is_at():
-			btn.text += Words.say(data, state, "ui.talk.you_are_here")
+			btn.text += Words.say(session.kernel.names, "ui.talk.you_are_here")
 
 ## Test seam: who the dossier is focused on, or "" when it follows the beat.
 func focused_id() -> String:
@@ -1332,7 +1329,7 @@ func _refresh_event_costs() -> void:
 		return
 	var purses := {}
 	for pool: String in EventSystem.POOLS:
-		purses[pool] = state.metrics.get(pool, 0.0)
+		purses[pool] = session.kernel.realm.figure(pool)
 	var options := _replies_box.get_children().filter(func(o: Node) -> bool:
 		return o.has_meta("choice") and not o.is_queued_for_deletion())
 	if options.is_empty() or (purses == _costed_purses and options[0].has_meta("costed")):
@@ -1431,7 +1428,7 @@ func __word_option(option: Node) -> void:
 	btn.text = __worded(btn.get_meta("said"))
 	var under := option.get_node_or_null("Cost") as Label
 	if under != null:
-		under.text = " · ".join(Words.each(session.kernel.data, session.kernel.state, under.get_meta("said")))
+		under.text = " · ".join(Words.each(session.kernel.names, under.get_meta("said")))
 
 ## Whether an answer (one of reply_buttons) has surfaced.
 static func surfaced(answer: Button) -> bool:

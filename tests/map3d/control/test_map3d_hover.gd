@@ -93,7 +93,7 @@ func test_a_landmark_shows_its_name_and_its_lines_in_words() -> void:
 	var m: Dictionary = Elevation.landmarks(data)[0]
 	v._picker.hover_pick(MapTarget.landmark(int(m["cell"])), Vector2(200, 150))
 	var want := PackedStringArray([String(m["name"])])
-	want.append_array(Words.each(data, session.kernel.state, MapObjects.landmark_lines(data, session.kernel.state, int(m["cell"]))))
+	want.append_array(Words.each(session.kernel.names, MapObjects.landmark_lines(data, session.kernel.state, int(m["cell"]))))
 	assert_eq(v._picker.hover_tooltip(), "\n".join(want))
 	assert_false(v._picker.hover_tooltip().contains("\"key\""), "no raw message")
 

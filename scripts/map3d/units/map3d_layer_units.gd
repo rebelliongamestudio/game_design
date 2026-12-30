@@ -239,7 +239,7 @@ func __recut_step() -> bool:
 		for code: String in _build.live:
 			if _build.pieces[code].in_battle():
 				_place(code, _build.pieces[code])
-		BattleGroupsView.set_off_together(ctx.repo, game.state(), _build.pieces)
+		BattleGroupsView.set_off_together(ctx.repo, game.battles.fought(), _build.pieces)
 	return true
 
 
@@ -284,7 +284,7 @@ func refresh() -> void:
 	_rects.clear()
 	_unboxed.clear()
 	for code: String in _build.live: _place(code, _build.pieces[code])
-	BattleGroupsView.set_off_together(ctx.repo, game.state(), _build.pieces)
+	BattleGroupsView.set_off_together(ctx.repo, game.battles.fought(), _build.pieces)
 
 
 ## The pieces to draw cut anew when the state they read moved; true when it did.
@@ -402,7 +402,7 @@ func step(delta: float) -> bool:
 			if not _walk.owes(code):   # one that waits for its day stands on until `_place` gives it
 				_resting.erase(code)
 	# with nobody in a battle, and nobody afoot, the parts below that have nothing to follow are not asked
-	var war := game.state() != null and not game.state().battles.is_empty()
+	var war := game.battles.has_any()
 	if war or __fought:
 		Map3DBattleRides.step(ctx, cam, game, pieces)  # who of the horse rides out today, before their blocks are placed
 	__fought = false

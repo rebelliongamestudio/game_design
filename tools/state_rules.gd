@@ -57,15 +57,19 @@ static func __cohorts(repo: DataRepository, state: GameState, out: Array[String]
 	var rostered := {}
 	for code: String in state.military_rosters:
 		for id: String in state.military_rosters[code].cohort_ids:
-			__want(out, not rostered.has(id), "cohort %s is in the rosters of %s and %s" % [id, rostered.get(id), code])
-			__want(out, state.military_cohorts.has(id), "the roster of %s names no cohort %s" % [code, id])
+			if rostered.has(id):   # thousands of them: what is wrong is worded where something is
+				out.append("cohort %s is in the rosters of %s and %s" % [id, rostered[id], code])
+			if not state.military_cohorts.has(id):
+				out.append("the roster of %s names no cohort %s" % [code, id])
 			rostered[id] = code
 	var serves := {}
 	for id: String in state.military_cohorts:
 		var c := state.military_cohorts[id]
 		var why: Variant = MilitaryRoster.cohort_error(repo, c)
-		__want(out, c.id == id and Msg.is_blank(why), "cohort %s: %s %s" % [id, why, c.to_dict()])
-		__want(out, rostered.get(id, "") == c.unit_code, "cohort %s says it is of %s, the rosters say %s" % [id, c.unit_code, rostered.get(id, "nobody")])
+		if c.id != id or not Msg.is_blank(why):
+			out.append("cohort %s: %s %s" % [id, why, c.to_dict()])
+		if rostered.get(id, "") != c.unit_code:
+			out.append("cohort %s says it is of %s, the rosters say %s" % [id, c.unit_code, rostered.get(id, "nobody")])
 		if c.has_person() and c.held() > 0:
 			__want(out, not serves.has(c.person_id), "%s serves in two cohorts, %s and %s" % [c.person_id, serves.get(c.person_id), id])
 			__want(out, state.characters.has(c.person_id), "cohort %s is of nobody known, %s" % [id, c.person_id])

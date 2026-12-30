@@ -76,14 +76,13 @@ func reword() -> void:
 ## The menus' entries in words; the towns' names are the same in every language.
 func __word_menus() -> void:
 	var repo := session.kernel.data
-	var state := session.kernel.state
-	%Origin.set_item_text(0, Words.say(repo, state, "ui.recruit.rural"))
-	%Origin.set_item_text(1, Words.say(repo, state, "ui.recruit.urban"))
-	%Target.set_item_text(0, Words.say(repo, state, "ui.recruit.new_unit"))
+	%Origin.set_item_text(0, Words.say(session.kernel.names, "ui.recruit.rural"))
+	%Origin.set_item_text(1, Words.say(session.kernel.names, "ui.recruit.urban"))
+	%Target.set_item_text(0, Words.say(session.kernel.names, "ui.recruit.new_unit"))
 	for i in range(1, %Target.item_count):
-		%Target.set_item_text(i, Words.say(repo, state, "ui.recruit.reinforce", {"regiment": String(%Target.get_item_metadata(i))}))
+		%Target.set_item_text(i, Words.say(session.kernel.names, "ui.recruit.reinforce", {"regiment": String(%Target.get_item_metadata(i))}))
 	for i in %Arm.item_count:
-		%Arm.set_item_text(i, Words.text(repo, state, repo.arms[String(%Arm.get_item_metadata(i))].named()))
+		%Arm.set_item_text(i, Words.text(session.kernel.names, repo.arms[String(%Arm.get_item_metadata(i))].named()))
 
 
 func close() -> void:
@@ -107,7 +106,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _next_id() -> String:
 	var id := ""
 	while id == "" or not session.kernel.muster.is_free(id):
-		id = "ui:%d:%d:%d" % [session.kernel.time.today(), session.kernel.state.recruitment_projects.size(), _serial]
+		id = "ui:%d:%d:%d" % [session.kernel.time.today(), session.kernel.muster.projects().size(), _serial]
 		_serial += 1
 	return id
 
@@ -126,7 +125,7 @@ func _selection_changed(_index: int) -> void:
 	%Commander.clear()
 	for id in session.kernel.muster.commanders(_chosen(%Arm), code):
 		var person := session.kernel.people.person(id)
-		_add(%Commander, "%s · %s" % [Words.person_name(session.kernel.data, session.kernel.state, id), person.family_name], id)
+		_add(%Commander, "%s · %s" % [Words.person_name(session.kernel.names, id), person.family_name], id)
 		if id == previous:
 			%Commander.select(%Commander.item_count - 1)
 	var serving := session.kernel.units.commander_of(code)
@@ -162,15 +161,13 @@ func request() -> RecruitmentProject.Request:
 func refresh_quote() -> void:
 	if _filling or session.kernel.state == null:
 		return
-	var repo := session.kernel.data
-	var state := session.kernel.state
 	var form := request()
 	_quote = session.kernel.muster.quote(form)
 	var refused := not Msg.is_ok(_quote.error)
-	%Share.text = Words.say(repo, state, "ui.recruit.share", {"share": str(%Nobles.value / 10.0)})
+	%Share.text = Words.say(session.kernel.names, "ui.recruit.share", {"share": str(%Nobles.value / 10.0)})
 	%Confirm.disabled = refused
 	%Refusal.visible = refused
-	%Refusal.text = Words.say(repo, state, "ui.recruit.cannot", {"why": _quote.error}) if refused else ""
+	%Refusal.text = Words.say(session.kernel.names, "ui.recruit.cannot", {"why": _quote.error}) if refused else ""
 	if not _quote.is_priced():
 		%Quote.text = ""
 	else:
@@ -181,25 +178,25 @@ func refresh_quote() -> void:
 		var food_high := ceili(food / float(Calendar.DAYS_PER_TICK))
 		var daily_food := str(food_low) if food_low == food_high else "%d–%d" % [food_low, food_high]
 		var final := _quote.final_composition
-		%Share.text = Words.say(repo, state, "ui.recruit.share_final", {"share": str(%Nobles.value / 10.0), "final": "%.2f" % (100.0 * final.nobles() / final.total())})
-		%Quote.text = Words.say(repo, state, "ui.recruit.quote", {"gold": UiPalette.format_int(_quote.gold), "people": int(%People.value), "commoners": c.commoners, "nobles": c.noble_troops, "commander": c.commander, "food": food, "daily": daily_food, "wages": UiPalette.format_int(int(quality["monthly_wages"])), "power_tenths": int(quality["power_permille"]) - 1000, "discipline_tenths": int(quality["discipline_permille"]) - 1000, "days": _quote.build_days, "date": Calendar.date_of_day(_quote.earliest_completion_day)})
+		%Share.text = Words.say(session.kernel.names, "ui.recruit.share_final", {"share": str(%Nobles.value / 10.0), "final": "%.2f" % (100.0 * final.nobles() / final.total())})
+		%Quote.text = Words.say(session.kernel.names, "ui.recruit.quote", {"gold": UiPalette.format_int(_quote.gold), "people": int(%People.value), "commoners": c.commoners, "nobles": c.noble_troops, "commander": c.commander, "food": food, "daily": daily_food, "wages": UiPalette.format_int(int(quality["monthly_wages"])), "power_tenths": int(quality["power_permille"]) - 1000, "discipline_tenths": int(quality["discipline_permille"]) - 1000, "days": _quote.build_days, "date": Calendar.date_of_day(_quote.earliest_completion_day)})
 		if not form.is_new():
-			%Quote.text += "\n" + Words.say(repo, state, "ui.recruit.final_unit", {"commoners": final.commoners, "nobles": final.noble_troops, "commander": final.commander})
+			%Quote.text += "\n" + Words.say(session.kernel.names, "ui.recruit.final_unit", {"commoners": final.commoners, "nobles": final.noble_troops, "commander": final.commander})
 	__show_companies()
 	var lines: Array[String] = []
-	for project in state.recruitment_projects:
-		lines.append(Words.say(repo, state, "ui.recruit.project", {"name": _project_name(project), "status": Words.word("ui.recruit.status", project.status), "worked": project.worked_days, "days": project.quote.build_days}))
+	for project in session.kernel.muster.projects():
+		lines.append(Words.say(session.kernel.names, "ui.recruit.project", {"name": _project_name(project), "status": Words.word("ui.recruit.status", project.status), "worked": project.worked_days, "days": project.quote.build_days}))
 		if not Msg.is_ok(project.pause_reason):
-			lines.append(Words.text(repo, state, project.pause_reason))
+			lines.append(Words.text(session.kernel.names, project.pause_reason))
 		if not project.completion_composition.is_empty():
 			var people := 0
 			var nobles := 0
 			for there: RecruitmentProject.People in project.completion_composition.values():
 				people += there.total()
 				nobles += there.nobles()
-			lines.append(Words.say(repo, state, "ui.recruit.survivors", {"people": UiPalette.format_int(people),
+			lines.append(Words.say(session.kernel.names, "ui.recruit.survivors", {"people": UiPalette.format_int(people),
 				"nobles": UiPalette.format_int(nobles), "share": "%.2f" % (100.0 * nobles / people if people > 0 else 0.0)}))
-	%Projects.text = Words.say(session.kernel.data, session.kernel.state, "ui.recruit.no_projects") if lines.is_empty() else "\n".join(lines)
+	%Projects.text = Words.say(session.kernel.names, "ui.recruit.no_projects") if lines.is_empty() else "\n".join(lines)
 
 ## The companies as the crown could hire them now.
 func __show_companies() -> void:
@@ -210,7 +207,7 @@ func __show_companies() -> void:
 			var made := COMPANY.instantiate() as CompanyOffer
 			made.chosen.connect(__hire)
 			%Companies.add_child(made)
-		(%Companies.get_child(i) as CompanyOffer).show_offer(offers[i], session.kernel.data, session.kernel.state)
+		(%Companies.get_child(i) as CompanyOffer).show_offer(offers[i], session.kernel.names)
 
 
 func __hire(request: ActionRequest) -> void:
@@ -235,7 +232,7 @@ func confirm() -> void:
 		recruited.emit(outcome)
 		close()
 	else:
-		%Refusal.text = Words.text(session.kernel.data, session.kernel.state, outcome.error)
+		%Refusal.text = Words.text(session.kernel.names, outcome.error)
 		%Refusal.visible = true
 		%Confirm.disabled = true
 
@@ -248,11 +245,10 @@ func quote_text() -> String:
 
 func _project_name(project: RecruitmentProject) -> String:
 	var repo := session.kernel.data
-	var state := session.kernel.state
-	var code := project.quote.unit_code
-	if state.army_roster.has(code):
-		return state.army_roster[code].label
+	var filled := session.kernel.muster.unit_filled_by(project)
+	if filled != "":
+		return filled
 	var town := project.request.assembly_town
-	var where := repo.burgs[town].label if repo.burgs.has(town) else Words.say(repo, state, "ui.recruit.assembly")
+	var where := repo.burgs[town].label if repo.burgs.has(town) else Words.say(session.kernel.names, "ui.recruit.assembly")
 	var arm: Arm = repo.arms.get(project.request.arm)
-	return "%s · %s" % [where, arm.label if arm != null else Words.say(repo, state, "ui.recruit.new_unit_short")]
+	return "%s · %s" % [where, arm.label if arm != null else Words.say(session.kernel.names, "ui.recruit.new_unit_short")]

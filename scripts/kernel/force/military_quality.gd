@@ -70,3 +70,9 @@ static func from_counts(repo: DataRepository, commoner_fit: int, noble_fit: int,
 		"living": int(living["commoner"]) + int(living["noble"]), "power_permille": power_permille,
 		"discipline_permille": discipline_permille, "supply_milli": supply_milli,
 		"wage_milli": wage_milli, "monthly_wages": monthly_wages, "breakdown": breakdown}
+
+
+## Whether `code`'s morale is too low to stand in a battle: it breaks on the day it is in one.
+static func worn(repo: DataRepository, state: GameState, code: String) -> bool:
+	var r := Units.record(state, code)
+	return (r.morale if r != null else 0) <= break_morale(repo, state, code)

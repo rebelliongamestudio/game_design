@@ -88,6 +88,7 @@ func _ready() -> void:
 
 func bind(repo: DataRepository) -> void:
 	st.repo = repo
+	st.names = NameAnswers.of_the_tables(repo)
 	st.pal = repo.ledger_palette
 	for c in repo.ledger_clusters:
 		# a colour not in the palette (validate names it) draws in the grey for an unknown one

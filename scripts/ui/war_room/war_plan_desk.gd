@@ -87,7 +87,7 @@ func bind(screen: Control, view: WarRoomView, menu: PopupMenu, form: WarPlanForm
 ## was sent are kept for undo only when the write landed (Kernel.landed), so a
 ## refusal leaves no step. `then` gets the reply.
 func _write(kind: StringName, args: Array, then := Callable()) -> void:
-	_input.tool.own(session.kernel.state.get_instance_id())
+	_input.tool.own(session.kernel.time.reign())
 	var before := session.kernel.plans.paper().clone()
 	session.send(kind, args, func(done: Variant) -> void:
 		if Kernel.landed(done):
@@ -105,7 +105,7 @@ func _on_drafts_planting(codes: Array) -> void:
 ## It is pencilled: the step keeps the drafts before and as left, so an undo
 ## after a seal, a strike or a map order (the drafts since changed) does nothing.
 func _on_drafts_planted(codes: Array) -> void:
-	_input.tool.own(session.kernel.state.get_instance_id())
+	_input.tool.own(session.kernel.time.reign())
 	var before: Dictionary[String, WarDraft] = {}
 	for c: String in codes:
 		before[c] = _drafts_before.get(c)
@@ -150,14 +150,14 @@ func _open_ground_menu(pack: Vector2, at: Vector2) -> void:
 	var sheet := String(_view.laid_sheet().get("id", ""))
 	_for = {"what": "ground", "pack": pack, "at": at}
 	_menu.clear()
-	_menu.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.war.plan.place_enemy"), PLACE)
+	_menu.add_item(Words.say(session.kernel.names, "ui.war.plan.place_enemy"), PLACE)
 	var why: Variant = session.kernel.plans.paper().refusal(session.kernel.data, String(WarPlans.arms(session.kernel.data)[0]), WarPlans.UNKNOWN, WarGround.on_land(session.kernel.data, pack))
 	_menu.set_item_disabled(_menu.get_item_index(PLACE), not Msg.is_blank(why))
-	_menu.set_item_tooltip(_menu.get_item_index(PLACE), Words.text(session.kernel.data, session.kernel.state, why))
+	_menu.set_item_tooltip(_menu.get_item_index(PLACE), Words.text(session.kernel.names, why))
 	_menu.add_separator()
-	_menu.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.war.plan.clear_pieces_on", {"sheet": sheet}), CLEAR_PIECES)
+	_menu.add_item(Words.say(session.kernel.names, "ui.war.plan.clear_pieces_on", {"sheet": sheet}), CLEAR_PIECES)
 	_menu.set_item_disabled(_menu.get_item_index(CLEAR_PIECES), session.kernel.plans.paper().pieces_in(session.kernel.data, _view.sheet_rect()).is_empty())
-	_menu.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.war.plan.clear_drawings_on", {"sheet": sheet}), CLEAR_STROKES)
+	_menu.add_item(Words.say(session.kernel.names, "ui.war.plan.clear_drawings_on", {"sheet": sheet}), CLEAR_STROKES)
 	_menu.set_item_disabled(_menu.get_item_index(CLEAR_STROKES), session.kernel.plans.paper().strokes_in(session.kernel.data, _view.sheet_rect()).is_empty())
 	_pop(at)
 
@@ -166,8 +166,8 @@ func _open_plan_menu(id: String, at: Vector2) -> void:
 	_for = {"what": "plan", "id": id, "at": at}
 	_menu.clear()
 	if id.begins_with("p"):
-		_menu.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.war.plan.edit"), EDIT)
-		_menu.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.war.plan.remove"), REMOVE)
+		_menu.add_item(Words.say(session.kernel.names, "ui.war.plan.edit"), EDIT)
+		_menu.add_item(Words.say(session.kernel.names, "ui.war.plan.remove"), REMOVE)
 		_pop(at)
 		return
 	var s: WarPlans.Stroke = session.kernel.plans.paper().strokes.get(id)
@@ -175,18 +175,18 @@ func _open_plan_menu(id: String, at: Vector2) -> void:
 		return
 	var kind := session.kernel.data.war_plan_kinds[s.kind]
 	if kind.name_default != "":
-		_menu.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.war.plan.name"), NAME)
+		_menu.add_item(Words.say(session.kernel.names, "ui.war.plan.name"), NAME)
 	var keys := COLOURS
 	for i in keys.size():
-		_menu.add_radio_check_item(Words.say(session.kernel.data, session.kernel.state, "ui.war.plan.colour." + String(keys[i])), COLOUR + i)
+		_menu.add_radio_check_item(Words.say(session.kernel.names, "ui.war.plan.colour." + String(keys[i])), COLOUR + i)
 		_menu.set_item_checked(_menu.get_item_index(COLOUR + i), s.colour == String(keys[i]))
-	_menu.add_check_item(Words.say(session.kernel.data, session.kernel.state, "ui.war.plan.dashed"), DASHED)
+	_menu.add_check_item(Words.say(session.kernel.names, "ui.war.plan.dashed"), DASHED)
 	_menu.set_item_checked(_menu.get_item_index(DASHED), s.dashed)
 	if kind.teeth:
-		_menu.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.war.plan.flip_teeth"), FLIP)
-		_menu.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.war.plan.face_enemy"), FACE)
+		_menu.add_item(Words.say(session.kernel.names, "ui.war.plan.flip_teeth"), FLIP)
+		_menu.add_item(Words.say(session.kernel.names, "ui.war.plan.face_enemy"), FACE)
 	_menu.add_separator()
-	_menu.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.war.plan.remove"), REMOVE)
+	_menu.add_item(Words.say(session.kernel.names, "ui.war.plan.remove"), REMOVE)
 	_input.choose(id)
 	_pop(at)
 
@@ -196,7 +196,7 @@ func _confirm(text: String, clear: String) -> void:
 	_for = {"what": "confirm", "clear": clear, "at": at}
 	_menu.clear()
 	_menu.add_item(text, CONFIRM)
-	_menu.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.war.plan.keep_them"), KEEP)
+	_menu.add_item(Words.say(session.kernel.names, "ui.war.plan.keep_them"), KEEP)
 	_pop.call_deferred(at)   # the chosen row's menu hides first
 
 
@@ -209,9 +209,9 @@ func _on_row(id: int) -> void:
 		PLACE:
 			_open_form(f["pack"], f["at"])
 		CLEAR_PIECES:
-			_confirm(Words.say(session.kernel.data, session.kernel.state, "ui.war.plan.clear_pieces", {"n": session.kernel.plans.paper().pieces_in(session.kernel.data, _view.sheet_rect()).size()}), WarPlans.PIECES)
+			_confirm(Words.say(session.kernel.names, "ui.war.plan.clear_pieces", {"n": session.kernel.plans.paper().pieces_in(session.kernel.data, _view.sheet_rect()).size()}), WarPlans.PIECES)
 		CLEAR_STROKES:
-			_confirm(Words.say(session.kernel.data, session.kernel.state, "ui.war.plan.clear_drawings", {"n": session.kernel.plans.paper().strokes_in(session.kernel.data, _view.sheet_rect()).size()}), WarPlans.STROKES)
+			_confirm(Words.say(session.kernel.names, "ui.war.plan.clear_drawings", {"n": session.kernel.plans.paper().strokes_in(session.kernel.data, _view.sheet_rect()).size()}), WarPlans.STROKES)
 		CONFIRM:
 			_write(&"clear_plans", [String(f["clear"]), _view.sheet_rect()])
 		EDIT:
@@ -262,7 +262,7 @@ func _form_lines(arm: String, heads: int, side: String) -> Array:
 	if _form_at.x < 0.0 or arm == "":
 		return []
 	var lines := session.kernel.war_room.supposed_lines(arm, heads, side, _form_at)
-	return lines.slice(3, lines.size() - 1).map(func(l: Dictionary) -> String: return Words.text(session.kernel.data, session.kernel.state, l["text"]))
+	return lines.slice(3, lines.size() - 1).map(func(l: Dictionary) -> String: return Words.text(session.kernel.names, l["text"]))
 
 
 func _on_placed(arm: String, heads: int, side: String) -> void:
@@ -392,7 +392,7 @@ func key(event: InputEventKey) -> bool:
 		_input.switch_side()
 		return true
 	if command and event.keycode == KEY_Z:
-		_input.tool.own(session.kernel.state.get_instance_id())
+		_input.tool.own(session.kernel.time.reign())
 		var now_of := func(e: WarPlanTool.Step) -> WarPlanTool.Step:
 			if e.plans != null:
 				return WarPlanTool.Step.of_plans(session.kernel.plans.paper().clone())

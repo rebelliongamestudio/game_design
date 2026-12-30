@@ -69,8 +69,8 @@ func draw(ci: CanvasItem, shown: Dictionary[String, Rect2], roads: Array[RoadLab
 
 ## What a road's label says for news `age` days old.
 static func words_of(age: int) -> String:
-	return Words.say(null, null, "ui.map.enemy_road") if age <= 0 \
-		else Words.say(null, null, "ui.map.enemy_road_news", {"ago": Msg.make("sighting.ago", {"n": age})})
+	return Words.say(null, "ui.map.enemy_road") if age <= 0 \
+		else Words.say(null, "ui.map.enemy_road_news", {"ago": Msg.make("sighting.ago", {"n": age})})
 
 
 static func __free(slip: Rect2, shown: Dictionary[String, Rect2]) -> bool:
@@ -78,7 +78,7 @@ static func __free(slip: Rect2, shown: Dictionary[String, Rect2]) -> bool:
 
 
 func __name() -> String:
-	return Words.say(null, null, "ui.map.enemy_camp")
+	return Words.say(null, "ui.map.enemy_camp")
 
 
 ## The slip of paper for `words` to the right of `box`.

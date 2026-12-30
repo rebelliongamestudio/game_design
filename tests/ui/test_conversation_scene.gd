@@ -632,7 +632,7 @@ func test_opinion_tooltip_gives_the_reasons() -> void:
 		assert_string_contains(value.tooltip_text, "-8", name)
 	var line: Label = c.get_node("%OpinionLine")
 	assert_string_contains(line.text, "%+d" % m.opinion, "the sheet's line gives the value")
-	assert_string_contains(line.text, Words.say(session.kernel.data, session.kernel.state,
+	assert_string_contains(line.text, Words.say(session.kernel.names,
 		"ui.talk.opinion_word." + ConversationScene.opinion_band(session.kernel.data, m.opinion)),
 		"and its word, so nothing needs a hover to be understood")
 	var badges: Control = c.find_child("SkillBadges", true, false)
@@ -857,8 +857,8 @@ func test_the_stage_follows_a_change_of_language() -> void:
 	await wait_process_frames(2)
 	c._say("You", "How stand the borders?")
 	c._say("char_marshal", "The border holds, as the model wrote it.")
-	var heard := Words.text(data, session.kernel.state, greeting)
-	var english := Words.text(data, session.kernel.state, pitch)
+	var heard := Words.text(session.kernel.names, greeting)
+	var english := Words.text(session.kernel.names, pitch)
 	assert_string_contains(c.dialogue_text(), heard)
 	assert_string_contains(c.speech_text(), english)
 	TranslationServer.set_locale("zh")
@@ -868,10 +868,10 @@ func test_the_stage_follows_a_change_of_language() -> void:
 	var option := c.reply_buttons()[0] as Button
 	var shown := {"option": option.text, "cost": c.option_cost(option), "wave": c.continue_button().text,
 		"hint": c.text_box().placeholder_text}
-	var want := {"option": Words.text(data, session.kernel.state, TemplateVoicer.line(data, "reply_raise_levies", [], 0)),
-		"wave": Words.say(data, session.kernel.state, "ui.talk.wave_on"), "hint": Words.say(data, session.kernel.state, "ui.talk.to_everyone")}
-	var chinese := Words.text(data, session.kernel.state, pitch)
-	var tradeoff := Words.say(data, session.kernel.state, "order.tradeoff.raise_levies")
+	var want := {"option": Words.text(session.kernel.names, TemplateVoicer.line(data, "reply_raise_levies", [], 0)),
+		"wave": Words.say(session.kernel.names, "ui.talk.wave_on"), "hint": Words.say(session.kernel.names, "ui.talk.to_everyone")}
+	var chinese := Words.text(session.kernel.names, pitch)
+	var tradeoff := Words.say(session.kernel.names, "order.tradeoff.raise_levies")
 	TranslationServer.set_locale("en")
 	assert_ne(chinese, english)
 	assert_string_contains(speech, chinese)
@@ -895,13 +895,13 @@ func test_the_story_on_the_sheet_follows_a_change_of_language() -> void:
 		EventSystem.new(data)._fire("ev_01", s))
 	var c := _scene_with([ConversationBeats.OfEvent.of(session.kernel.state.pending_event)], TickReport.new())
 	await wait_process_frames(2)
-	assert_string_contains(c.speech_text(), Words.story_scene(data, "ev_01").left(30))
+	assert_string_contains(c.speech_text(), Words.story_scene(session.kernel.names, "ev_01").left(30))
 	var english_choice := (c.reply_buttons()[0] as Button).text
 	TranslationServer.set_locale("zh")
 	await wait_process_frames(2)
 	var event := [c.sheet_name(), c.speech_text(), (c.reply_buttons()[0] as Button).text]
-	var title := Words.story_title(data, "ev_01")
-	var scene := Words.story_scene(data, "ev_01").left(12)
+	var title := Words.story_title(session.kernel.names, "ev_01")
+	var scene := Words.story_scene(session.kernel.names, "ev_01").left(12)
 	TranslationServer.set_locale("en")
 	c.start(OpeningNarration.beats(data), TickReport.new())
 	await wait_process_frames(2)

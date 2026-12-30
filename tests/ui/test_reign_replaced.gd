@@ -33,7 +33,10 @@ func __save() -> void:
 
 func __load(root: GameRoot) -> void:
 	session.menu_requested.emit()
-	(root.pause_menu().get_node("Panel/Col/LoadGame") as Button).pressed.emit()
+	var row := root.pause_menu().get_node("Panel/Col/LoadGame") as Button
+	if session.kernel.unsaved:
+		row.pressed.emit()   # an unsaved reign: the first press only asks
+	row.pressed.emit()
 	await wait_process_frames(3)
 
 

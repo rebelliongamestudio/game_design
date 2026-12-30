@@ -27,7 +27,7 @@ func test_the_news_that_a_flood_is_over_names_it_in_chinese() -> void:
 			session.run(&"apply_event_choice", [pending.choices[0].choice_id])
 		var reply: DayReply = session.run(&"advance_day")
 		for line: Dictionary in reply.hazards:
-			said.append(Words.text(session.kernel.data, session.kernel.state, line))
+			said.append(Words.text(session.kernel.names, line))
 		if said.has("Virange洪水已经过去。"):
 			break
 	assert_has(said, "Virange洪水已经过去。")
@@ -38,11 +38,11 @@ func test_every_zone_of_the_pack_has_a_chinese_name() -> void:
 	assert_false(data.zones.is_empty(), "the pack has zones")
 	for zone: HazardZone in data.zones.values():
 		var label := zone.label
-		assert_ne(Words.hazard_name(data, null, label), label, label + " has a Chinese line")
+		assert_ne(Words.hazard_name(NameAnswers.of_the_tables(data), label), label, label + " has a Chinese line")
 
 
 func test_a_name_the_pack_does_not_hold_stands_as_it_is() -> void:
-	assert_eq(Words.hazard_name(session.kernel.data, null, "Some Flood"), "Some Flood")
+	assert_eq(Words.hazard_name(NameAnswers.of_the_tables(session.kernel.data), "Some Flood"), "Some Flood")
 
 
 ## Take the Throne: the strip tells what lies on the crown's own land, the worst first. What lies
@@ -57,7 +57,7 @@ func test_a_new_reign_tells_what_lies_on_the_crowns_land() -> void:
 	await wait_until(func() -> bool: return root.current_screen is ConversationScene, 5.0)
 	await wait_process_frames(2)
 	var expected: Array = ["dearth", "wighamnian_revolters", "botfordan_avalanche"].map(func(id: String) -> String:
-		return Words.text(session.kernel.data, session.kernel.state,
+		return Words.text(session.kernel.names,
 			Msg.make("hazard.news.began", {"hazard": session.kernel.state.hazards[id].label})))
 	var told: Array = root.news_ticker().items().filter(func(line: String) -> bool: return "不太平" in line)
 	assert_eq(told.size(), expected.size(), str(told))
@@ -70,6 +70,6 @@ func test_the_marshals_list_of_robbers_names_a_pack_hazard_in_chinese() -> void:
 	session.run(&"start_campaign", [42])
 	var flood: Array = session.kernel.state.hazards.values().filter(func(h: Hazard) -> bool: return h.kind == "Flood")
 	assert_false(flood.is_empty())
-	var line := Words.text(session.kernel.data, session.kernel.state,
+	var line := Words.text(session.kernel.names,
 		Msg.make("letter.marshal.loss_robbed", {"lost": 3, "items": [flood[0].label]}))
 	assert_true("洪水" in line, line)

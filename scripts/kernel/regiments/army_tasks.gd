@@ -410,7 +410,7 @@ static func stop_travel(state: GameState, code: String) -> bool:
 		return false
 	entry.march.departure = null
 	ArmyRoute.clear_route(entry)
-	BattleContacts.halt(state, code)
+	ArmyRoute.halt(state, code)
 	return true
 
 

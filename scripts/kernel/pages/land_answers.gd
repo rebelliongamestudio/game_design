@@ -101,6 +101,11 @@ func realm_of_town(town: String) -> String:
 	return TownLand.realm_of(_repo, _state(), town)
 
 
+## The realm that holds a town now: its occupier, else the realm whose land it stands on; "" for no such town.
+func holder_of_town(town: String) -> String:
+	return MapOwnership.town_holder(_repo, _state(), town)
+
+
 # --- What the map draws ----------------------------------------------------------------
 
 ## The land each realm's name is written on, for those that hold any, in the pack's order.
@@ -121,6 +126,12 @@ func border_key() -> int:
 	return hash([state.get_instance_id(), state.province_owner.hash(), state.manor_province.hash()]) if state != null else 0
 
 
+## Moves with anything `holdings` tells and with the crown's house, whose land has a colour of its own: a change key.
+func holdings_key() -> int:
+	var state := _state()
+	return hash([border_key(), state.manor_owner.hash(), MapManors.crown(state), state.house_was]) if state != null else 0
+
+
 ## The borders as they are now, the caller's own: it holds no state and may go to a thread.
 func borders() -> RealmBorders:
 	return RealmBorders.now(_repo, _state())
@@ -136,6 +147,13 @@ func outline_of(province: String) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
 	out.assign(RealmBorders.of(_repo, _state()).province_loops(province))
 	return out
+
+
+## Moves when the weather of any day would be another: with the reign's dice, and with a manor that goes to another
+## province. A change key (KERNEL_INTERFACE.md §6.3).
+func weather_key() -> int:
+	var state := _state()
+	return hash([state.rng.seed_value() if state.rng != null else 0, state.manor_province.hash()]) if state != null else 0
 
 
 ## The weather over `province` on an absolute day (weather_odds.csv's kinds).
@@ -168,6 +186,24 @@ func has_walls(town: String) -> bool:
 ## Its best works: "citadel", "walls", or "town" for neither.
 func works_of(town: String) -> String:
 	return TownWalls.works_of(_repo, _state(), town)
+
+
+## The walls the crown has paid for, in building or standing, copies.
+func paid_walls() -> Array[TownWall]:
+	var out: Array[TownWall] = []
+	if _state() != null:
+		for wall in _state().town_walls:
+			out.append(wall.clone() as TownWall)
+	return out
+
+
+## The works in building on the crown's manors, copies.
+func works_under_way() -> Array[ManorWork]:
+	var out: Array[ManorWork] = []
+	if _state() != null:
+		for work in _state().manor_works:
+			out.append(work.clone() as ManorWork)
+	return out
 
 
 ## The towns whose wall the crown has built: what a drawing of the towns turns with.

@@ -176,7 +176,7 @@ func test_the_tick_buys_after_the_economy_and_idles_the_unpaid() -> void:
 	s.metrics["lord_strategic"] = 1000000.0
 	var r := tick.advance(s)
 	assert_false(ManorBuildings.is_idle(s, cell, "smithy"), "paid: it works again")
-	var reasons: Array = r.metric_deltas.map(func(d: Change.OfMetric) -> String: return Words.text(data, null, d.reason))
+	var reasons: Array = r.metric_deltas.map(func(d: Change.OfMetric) -> String: return Words.text(NameAnswers.of_the_tables(data), d.reason))
 	var bought := reasons.find("the lord's workshops buy their inputs")
 	assert_ne(bought, -1, "the purchase is a ledger line")
 	assert_eq(r.metric_deltas[bought].delta, -12.0, "an idle forge buys its whole 3 iron")
@@ -237,15 +237,15 @@ func test_what_an_idle_building_lacks() -> void:
 	_smithy()
 	assert_eq(IndustrySystem.missing_of(data, s, cell, "smithy"), ["iron"], "no iron of its own")
 	assert_eq(IndustrySystem.missing_of(data, s, cell, "mill"), [], "a mill eats nothing")
-	assert_eq(Words.text(data, s, IndustrySystem.idle_text(data, s, cell, "smithy")), "idle: no iron")
+	assert_eq(Words.text(NameAnswers.of(data, s), IndustrySystem.idle_text(data, s, cell, "smithy")), "idle: no iron")
 
 func test_the_card_says_a_building_is_idle() -> void:
 	_smithy()
 	assert_true(Msg.is_blank(MapCards.manor_card(data, s, cell).slot("smithy").idle), "a working forge is not idle")
 	s.idle_buildings[str(cell)] = ["smithy"]
 	var card := MapCards.manor_card(data, s, cell)
-	assert_eq(Words.text(data, s, card.slot("smithy").idle), "idle: no iron")
-	assert_string_contains(Words.text(data, s, card.fact("buildings").text), "Smithy (idle: no iron)")
+	assert_eq(Words.text(NameAnswers.of(data, s), card.slot("smithy").idle), "idle: no iron")
+	assert_string_contains(Words.text(NameAnswers.of(data, s), card.fact("buildings").text), "Smithy (idle: no iron)")
 
 ## The forge's iron need in this test's own repository: a need past any
 ## purse idles it whatever the lord's pools hold (a negative pool would not
@@ -348,6 +348,6 @@ func test_only_the_crowns_manors_buy_through_the_lord() -> void:
 	assert_gt(int((line["units"] as Dictionary).get("tools", 0)), 0, "it keeps working as the pack counts it")
 
 func test_the_idle_words() -> void:
-	assert_eq(Words.text(data, null, IndustrySystem.idle_words([])), "idle")
-	assert_eq(Words.text(data, null, IndustrySystem.idle_words(["iron"])), "idle: no iron")
-	assert_eq(Words.text(data, null, IndustrySystem.idle_words(["tools", "iron"])), "idle: no tools, iron")
+	assert_eq(Words.text(NameAnswers.of_the_tables(data), IndustrySystem.idle_words([])), "idle")
+	assert_eq(Words.text(NameAnswers.of_the_tables(data), IndustrySystem.idle_words(["iron"])), "idle: no iron")
+	assert_eq(Words.text(NameAnswers.of_the_tables(data), IndustrySystem.idle_words(["tools", "iron"])), "idle: no tools, iron")

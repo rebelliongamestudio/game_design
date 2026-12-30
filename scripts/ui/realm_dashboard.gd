@@ -61,7 +61,7 @@ func _ready() -> void:
 		# Each figure names itself under it; on the report in
 		# the paper's lower case
 		cap.visible = named_figures
-		var word := Words.icon_label(session.kernel.data, key, key)
+		var word := Words.icon_label(session.kernel.names, key, key)
 		cap.text = word.to_lower()
 	_temper = _body.get_node("Temper")
 	_people_line = _body.get_node("PeopleLine")
@@ -91,14 +91,12 @@ func refresh() -> void:
 	if session.kernel.state == null:
 		return
 	var data := session.kernel.data
-	var state := session.kernel.state
 	var mine := data.resolve_realm("player_realm")
-	_title.text = data.kingdoms[mine].label if data.kingdoms.has(mine) else Words.say(session.kernel.data, session.kernel.state, "ui.dashboard.the_realm")
-	_sub.text = Words.say(session.kernel.data, session.kernel.state, "ui.dashboard.account", {"date": session.kernel.time.date()})
-	var m := state.metrics
+	_title.text = data.kingdoms[mine].label if data.kingdoms.has(mine) else Words.say(session.kernel.names, "ui.dashboard.the_realm")
+	_sub.text = Words.say(session.kernel.names, "ui.dashboard.account", {"date": session.kernel.time.date()})
 	var pop := _people_of_crown()
-	_resource_values["treasury"].text = UiPalette.format_int(int(m["treasury"]))
-	_resource_values["grain"].text = UiPalette.format_int(int(m["grain"]))
+	_resource_values["treasury"].text = UiPalette.format_int(int(session.kernel.realm.figure("treasury")))
+	_resource_values["grain"].text = UiPalette.format_int(int(session.kernel.realm.figure("grain")))
 	_resource_values["population"].text = compact(pop["urban"] + pop["rural"])
 	var host := _host_of()
 	var troops := 0.0
@@ -108,7 +106,7 @@ func refresh() -> void:
 	# Temper: 0-100 gauges in one hue; unrest reads red as it climbs.
 	var temper: Array[BarChart.Row] = []
 	for key in TEMPER:
-		var label := Words.icon_label(data, key, key)
+		var label := Words.icon_label(session.kernel.names, key, key)
 		var value := session.kernel.realm.figure(key)
 		var color := UiPalette.ink("soft")
 		if key == "unrest" and session.kernel.court.worries(key):
@@ -122,7 +120,7 @@ func refresh() -> void:
 	_people_line.text = _people_sentence(pop)
 	var parts: Array[String] = []
 	for u in host:
-		parts.append("%s\u00a0%s" % [Words.icon_label(data, u, u), compact(float(host[u]))])
+		parts.append("%s\u00a0%s" % [Words.icon_label(session.kernel.names, u, u), compact(float(host[u]))])
 	_host_line.text = " · ".join(parts)
 	var provs: Array[BarChart.Row] = []
 	var crown_people := session.kernel.land.crown_people()
@@ -140,9 +138,9 @@ func refresh() -> void:
 static func _people_sentence(pop: Dictionary) -> String:
 	var total := float(pop["urban"]) + float(pop["rural"])
 	if total <= 0.0:
-		return Words.say(null, null, "ui.dashboard.no_souls")
+		return Words.say(null, "ui.dashboard.no_souls")
 	var towns := roundi(100.0 * float(pop["urban"]) / total)
-	return Words.say(null, null, "ui.dashboard.souls", {"towns": towns, "rural": 100 - towns})
+	return Words.say(null, "ui.dashboard.souls", {"towns": towns, "rural": 100 - towns})
 
 ## Urban and rural population of the provinces the crown controls 
 ## (the crown's economy is its own land, not the kingdom's),

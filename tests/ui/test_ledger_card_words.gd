@@ -37,7 +37,7 @@ func test_every_link_type_has_its_chinese_words() -> void:
 
 func test_the_name_stands_where_the_language_puts_it() -> void:
 	var said := func(type: String) -> String:
-		return Words.text(data, s, Ledger.link_row(data, type).does_to("Odo"))
+		return Words.text(NameAnswers.of(data, s), Ledger.link_row(data, type).does_to("Odo"))
 	assert_eq(said.call("rations"), "供养Odo")
 	assert_eq(said.call("kin"), "是Odo的亲属")
 	TranslationServer.set_locale("en")
@@ -50,7 +50,7 @@ func test_the_name_stands_where_the_language_puts_it() -> void:
 func test_a_tie_is_said_from_the_right_end() -> void:
 	var said := func(from: String, to: String) -> String:
 		var kinds := data.relationships.filter(func(t: AuthoredTie) -> bool: return t.from_id == from and t.to_id == to)
-		return Words.text(data, s, Ledger.link_row(data, kinds[0].rel_type).does_to("Odo"))
+		return Words.text(NameAnswers.of(data, s), Ledger.link_row(data, kinds[0].rel_type).does_to("Odo"))
 	assert_eq(said.call("char_captain_hale", "you"), "效忠于Odo")
 	assert_eq(said.call("char_queen_isabeau", "char_emperor"), "在幕后操纵Odo")
 	TranslationServer.set_locale("en")
@@ -101,6 +101,6 @@ func _card_lines() -> Array:
 		cards.append(LedgerCards.thread_entry(data, s, link))
 	var lines := {}
 	for card in cards:
-		for line: String in [Words.text(data, s, card.title)] + Array(Words.each(data, s, card.lines)):
+		for line: String in [Words.text(NameAnswers.of(data, s), card.title)] + Array(Words.each(NameAnswers.of(data, s), card.lines)):
 			lines[line] = true
 	return lines.keys()

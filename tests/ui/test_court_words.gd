@@ -14,7 +14,7 @@ func test_the_reply_is_named_from_the_speaker_id() -> void:
 	var absent := CourtWords.nobody_here(kernel)
 	assert_eq(absent.speaker, "herald", "only the absent were named: the herald answers")
 	assert_true(Msg.is_message(absent.text), "in a line of the table, worded again in another language")
-	assert_ne(Words.text(repo, state, absent.text), "")
+	assert_ne(Words.text(NameAnswers.of(repo, state), absent.text), "")
 
 
 ## The model writes in the language the player reads: the typed

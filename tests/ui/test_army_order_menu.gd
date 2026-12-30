@@ -290,9 +290,9 @@ func test_the_destination_click_only_ASKS() -> void:
 	assert_eq(_map.aim.dest, there, "the route is drawn to where it was clicked")
 	var panel := _menu.shown_confirm()
 	assert_not_null(panel, "the confirm panel asks")
-	assert_eq(panel.confirm_button().text, Words.say(session.kernel.data, session.kernel.state, "order.route.commit.label"))
-	assert_eq(panel.add_button().text, Words.say(session.kernel.data, session.kernel.state, "order.route.add_waypoint.label"))
-	assert_eq(panel.cancel_button().text, Words.say(session.kernel.data, session.kernel.state, "order.route.cancel.label"))
+	assert_eq(panel.confirm_button().text, Words.say(session.kernel.names, "order.route.commit.label"))
+	assert_eq(panel.add_button().text, Words.say(session.kernel.names, "order.route.add_waypoint.label"))
+	assert_eq(panel.cancel_button().text, Words.say(session.kernel.names, "order.route.cancel.label"))
 	assert_eq(panel.shown_rows().size(), session.kernel.data.army_carry_loads.size(), "a row for every load")
 
 
@@ -342,7 +342,7 @@ func test_march_is_greyed_out_while_time_runs() -> void:
 	session.clock.set_speed(1)
 	_map.army_menu_requested.emit(_marcher(), Vector2(10.0, 10.0))
 	assert_true(_menu.is_item_disabled(march), "MARCH")
-	assert_eq(_menu.get_item_tooltip(march), Words.say(session.kernel.data, session.kernel.state, "order.route.paused_only.hint"))
+	assert_eq(_menu.get_item_tooltip(march), Words.say(session.kernel.names, "order.route.paused_only.hint"))
 	# a halt is the route menu's Cancel march, greyed too (test_the_route_menu_is_paused_only)
 	session.clock.set_speed(0)
 
@@ -366,7 +366,7 @@ func test_the_end_ring_edits_or_halts_the_march() -> void:
 	session.fixture(func(st: GameState) -> void: ArmyRoute.set_march(session.kernel.data, st, code, here + Vector2(30.0, 0.0)))
 	_map.route_clicked.emit(code, Vector2(10.0, 10.0))
 	assert_eq(_menu.item_count, 2)
-	assert_eq(_menu.get_item_text(0), Words.say(session.kernel.data, session.kernel.state, "order.route.edit.label"))
+	assert_eq(_menu.get_item_text(0), Words.say(session.kernel.names, "order.route.edit.label"))
 	_menu.hide()
 	_menu.id_pressed.emit(ArmyOrderMenu.EDIT)
 	assert_eq(_menu.aiming(), code, "Edit takes the march up")
@@ -376,7 +376,7 @@ func test_the_end_ring_edits_or_halts_the_march() -> void:
 	_menu.shown_confirm().cancel_button().pressed.emit()
 	_map.route_clicked.emit(code, Vector2(10.0, 10.0))
 	assert_eq(_menu.get_item_text(_menu.get_item_index(ArmyOrderMenu.HALT)),
-		Words.say(session.kernel.data, session.kernel.state, "order.route.halt.label"), "and Cancel march halts it (see above)")
+		Words.say(session.kernel.names, "order.route.halt.label"), "and Cancel march halts it (see above)")
 
 
 ## The row confirms the order; it does not say "send courier".
@@ -414,7 +414,7 @@ func test_a_fleets_route_menus_promise_no_courier() -> void:
 	_menu.id_pressed.emit(0)
 	_map.ground_clicked.emit(here + Vector2(20.0, 0.0), Vector2(-1, -1))
 	var commit := _menu.shown_confirm().confirm_button()
-	assert_eq(commit.text, Words.say(session.kernel.data, session.kernel.state, "order.route.commit_fleet.label"))
+	assert_eq(commit.text, Words.say(session.kernel.names, "order.route.commit_fleet.label"))
 	assert_false(commit.tooltip_text.to_lower().contains("courier"), "no courier for a fleet")
 	assert_false(commit.tooltip_text.contains("Fee"), "and no fee")
 	assert_eq(_menu.shown_confirm().shown_rows(), [], "a fleet carries no train: no loads")
@@ -422,7 +422,7 @@ func test_a_fleets_route_menus_promise_no_courier() -> void:
 	session.fixture(func(st: GameState) -> void: ArmyRoute.set_march(session.kernel.data, st, fleet, here + Vector2(30.0, 0.0)))
 	_map.route_clicked.emit(fleet, Vector2(10.0, 10.0))
 	var halt := _menu.get_item_index(ArmyOrderMenu.HALT)
-	assert_eq(_menu.get_item_tooltip(halt), Words.say(session.kernel.data, session.kernel.state, "order.route.halt_fleet.hint"))
+	assert_eq(_menu.get_item_tooltip(halt), Words.say(session.kernel.names, "order.route.halt_fleet.hint"))
 	# a land regiment's rows still send a courier
 	var code := _marcher()
 	var there := Units.position_of(session.kernel.data, session.kernel.state, Units.row(session.kernel.data, code, session.kernel.state))
@@ -724,7 +724,7 @@ func test_a_town_ahead_is_not_offered_and_the_nearest_rear_town_is_pressed() -> 
 	var rows := panel.shown_supply()
 	assert_false(rows.any(func(r: Dictionary) -> bool: return String(r["town"]) == ahead), "the town ahead is not listed")
 	assert_false(rows.any(func(r: Dictionary) -> bool: return bool(r["disabled"])), "nor is any other that cannot serve")
-	assert_string_contains(Words.text(session.kernel.data, session.kernel.state, _map.aim.supply_towns[ahead]), "frontier side of the column")
+	assert_string_contains(Words.text(session.kernel.names, _map.aim.supply_towns[ahead]), "frontier side of the column")
 	assert_ne(_menu.supply_choice(), ahead)
 	var ok := SupplyLines.march_eligibility(session.kernel.data, session.kernel.state, code, to)
 	var first := ""
@@ -814,7 +814,7 @@ func test_a_march_no_unit_could_make_is_not_offered() -> void:
 	_map.ground_clicked.emit(inland, Vector2(-1, -1))
 	var confirm := _menu.shown_confirm().confirm_button()
 	assert_true(confirm.disabled)
-	assert_eq(confirm.tooltip_text, Words.text(session.kernel.data, session.kernel.state,
+	assert_eq(confirm.tooltip_text, Words.text(session.kernel.names,
 		Msg.make("order.refused.fleet_inland", {"regiment": fleet})))
 
 
@@ -872,16 +872,16 @@ func test_the_confirm_says_who_stays_and_what_a_siege_wants_first() -> void:
 	_menu.id_pressed.emit(0)
 	_map.ground_clicked.emit(data.burgs[town].at, Vector2(20, 20))
 	var panel := _menu.shown_confirm()
-	assert_eq(panel.get_node("%Title").text, Words.say(data, state, "ui.map.army.march_title",
-		{"who": Words.say(data, state, "ui.map.army.units", {"n": 2}), "place": data.burg_label(town)}))
+	assert_eq(panel.get_node("%Title").text, Words.say(session.kernel.names, "ui.map.army.march_title",
+		{"who": Words.say(session.kernel.names, "ui.map.army.units", {"n": 2}), "place": data.burg_label(town)}))
 	var staying: String = panel.get_node("%Staying").text
 	for r: Unit in theirs:
 		assert_string_contains(staying, Units.label_of(data, r.regiment_code, state))
 	assert_true(panel.siege_button().disabled)
-	assert_eq(panel.get_node("%SiegeWhy").text, Words.say(data, state, "order.refused.task_siege_unknown", {"town": town}))
+	assert_eq(panel.get_node("%SiegeWhy").text, Words.say(session.kernel.names, "order.refused.task_siege_unknown", {"town": town}))
 	assert_true(panel.spy_button().visible)
 	var shown: Dictionary = panel.shown_rows().filter(func(row: Dictionary) -> bool: return row["pressed"])[0]
-	assert_eq(shown["arrive"], Words.say(data, state, "words.days", {"n": _map.aim.days}), "the ruler reads the confirm's days")
+	assert_eq(shown["arrive"], Words.say(session.kernel.names, "words.days", {"n": _map.aim.days}), "the ruler reads the confirm's days")
 	panel.spy_button().pressed.emit()
 	assert_eq(state.couriers.size(), 1)
 	assert_false(panel.spy_button().visible, "one is on his road")
@@ -911,4 +911,4 @@ func test_the_confirm_warns_a_small_force_of_an_enemy_it_could_not_retreat_from(
 		var danger: Label = _menu.shown_confirm().get_node("%Danger")
 		assert_eq(danger.visible, men < 200)
 		if men < 200:
-			assert_eq(danger.text, Words.say(data, state, "battle.small_force.march_warning", {"men": 150, "foes": "1,000"}))
+			assert_eq(danger.text, Words.say(session.kernel.names, "battle.small_force.march_warning", {"men": 150, "foes": "1,000"}))

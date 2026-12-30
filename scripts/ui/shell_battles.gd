@@ -280,7 +280,7 @@ func __on_tactics_weighed(weighed: Dictionary, pointed: Dictionary) -> void:
 func __on_tactics_selected(token: String, choice: String) -> void:
 	var result := await __on_decision_selected(token, choice)
 	if result.status == DecisionReply.INVALID:
-		tactics.show_status(Words.text(host.session.kernel.data, host.session.kernel.state, result.error))
+		tactics.show_status(Words.text(host.session.kernel.names, result.error))
 	elif result.is_ok():
 		tactics.hide()
 		host.session.clock.set_speed(host.session.clock.resume_speed)
@@ -293,7 +293,7 @@ func __on_parley_selected(token: String, choice: String) -> void:
 	var battle_id := parley.battle_id()
 	var result := await __on_decision_selected(token, choice)
 	if result.status == DecisionReply.INVALID:
-		parley.show_status(Words.text(host.session.kernel.data, host.session.kernel.state, result.error))
+		parley.show_status(Words.text(host.session.kernel.names, result.error))
 		return
 	if not result.is_ok():
 		return
@@ -537,7 +537,7 @@ func __on_prisoner_action(code: String, params: Dictionary) -> void:
 
 
 func on_order(code: String, id: int, kind: String) -> void:
-	var request_id := "battle-ui:%d:%d:%s" % [id, host.session.kernel.state.next_courier_id + 1, kind]
+	var request_id := "battle-ui:%d:%d:%s" % [id, host.session.kernel.couriers.sent() + 1, kind]
 	var outcome: OrderOutcome = await host.session.ask(&"try_execute", [ActionRequest.make("BATTLE_ORDER", {"regiment": code, "battle_id": id, "kind": kind, "request_id": request_id})])
 	refresh_panel()
 	orders.show_result(outcome)

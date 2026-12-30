@@ -308,7 +308,7 @@ func test_the_selected_note_stands_out_and_its_date_never_breaks() -> void:
 	assert_true(ps is ScaledNineSlice and os is ScaledNineSlice, "both are slips")
 	assert_ne((ps as ScaledNineSlice).texture, (os as ScaledNineSlice).texture,
 		"the note on the desk is ruled in gold")
-	var date := Words.text(null, null, Calendar.date_of_day(3))
+	var date := Words.text(null, Calendar.date_of_day(3))
 	assert_string_contains(picked.text, date.replace(" ", "\u00a0"), "the date is one unbreakable unit")
 	# ...and a long one still fits a column's note (at the body's 18 px the
 	# date would overflow and be clipped)
@@ -551,10 +551,10 @@ func test_a_letters_orders_go_through_the_session() -> void:
 	var press := ms.find_child("LetterOrder_1", true, false) as Button
 	assert_not_null(summon)
 	assert_not_null(press)
-	assert_eq(summon.text, UiPalette.command_label(Words.say(data, null, "letter.order.summon", {"house": "Harrow"})))
+	assert_eq(summon.text, UiPalette.command_label(Words.say(NameAnswers.of_the_tables(data), "letter.order.summon", {"house": "Harrow"})))
 	assert_false(summon.disabled)
 	assert_true(press.disabled, "Harrow owes nothing")
-	assert_eq(press.tooltip_text, Words.say(data, null, "order.refused.nothing_owed", {"house": "Harrow"}))
+	assert_eq(press.tooltip_text, Words.say(NameAnswers.of_the_tables(data), "order.refused.nothing_owed", {"house": "Harrow"}))
 	summon.pressed.emit()
 	await wait_process_frames(3)
 	assert_not_null(session.kernel.state.houses["Harrow"].summons, "the kernel sent the summons")
@@ -595,7 +595,7 @@ func test_a_letters_refused_order_says_why() -> void:
 	press.pressed.emit()
 	await wait_process_frames(3)
 	assert_true(hint.visible)
-	assert_eq(hint.text, Words.say(data, null, "order.refused.nothing_owed", {"house": "Harrow"}))
+	assert_eq(hint.text, Words.say(NameAnswers.of_the_tables(data), "order.refused.nothing_owed", {"house": "Harrow"}))
 	assert_true((ms.find_child("LetterOrder_0", true, false) as Button).disabled, "and the desk is drawn again")
 	ms.select(int(ids[1]))
 	await wait_process_frames(1)

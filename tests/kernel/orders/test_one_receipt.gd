@@ -42,7 +42,7 @@ func __receipts() -> Array[Missive]:
 
 
 func __told(m: Missive) -> Array:
-	return MissiveBoard.facts_of(repo, s, m).map(func(f: Missive.Fact) -> String: return Words.fact_line(repo, s, f))
+	return MissiveBoard.facts_of(repo, s, m).map(func(f: Missive.Fact) -> String: return Words.fact_line(NameAnswers.of(repo, s), f))
 
 
 func __name(code: String) -> String:
@@ -56,10 +56,10 @@ func test_one_order_to_eight_brings_one_receipt() -> void:
 		__arrives(code)
 	assert_eq(__receipts().size(), 1)
 	var letter := __receipts()[0]
-	assert_eq(Words.text(repo, s, letter.title), "Receipt — %s, %s and 4 more" % [__name(army[0]), __name(army[1])])
+	assert_eq(Words.text(NameAnswers.of(repo, s), letter.title), "Receipt — %s, %s and 4 more" % [__name(army[0]), __name(army[1])])
 	var told := __told(letter)
 	assert_eq(told[0], "Orders: Stand")
-	assert_eq(told[1], "Ordered on: " + Words.text(repo, s, Calendar.date_of_day(s.absolute_day())))
+	assert_eq(told[1], "Ordered on: " + Words.text(NameAnswers.of(repo, s), Calendar.date_of_day(s.absolute_day())))
 	assert_string_starts_with(told[2], "Reached: " + __name(army[0]))
 	assert_eq(told.size(), 5, "the two who wait, a line each: %s" % [told])
 	for i in 2:
@@ -152,7 +152,7 @@ func test_the_news_says_it_once() -> void:
 		__order(code)
 	var leaving := CourierNews.news(repo, CourierSystem.setting_out(repo, s, 0))
 	assert_eq(leaving.size(), 1)
-	assert_eq(Words.text(repo, s, leaving[0]), "Couriers leave the capital for %s, %s and 6 more." % [__name(army[0]), __name(army[1])])
+	assert_eq(Words.text(NameAnswers.of(repo, s), leaving[0]), "Couriers leave the capital for %s, %s and 6 more." % [__name(army[0]), __name(army[1])])
 	var arrived := army.map(func(code: String) -> Dictionary: return __arrives(code))
 	assert_eq(CourierNews.news(repo, arrived).map(Msg.key_of), ["news.courier.many_delivered"])
 	assert_eq(CourierNews.news(repo, [arrived[0]]).map(Msg.key_of), ["news.courier.delivered"])

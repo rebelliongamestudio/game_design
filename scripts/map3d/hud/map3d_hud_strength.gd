@@ -64,7 +64,7 @@ func _process(_delta: float) -> void:
 ## The bars on the screen now, the farthest first.
 func bars() -> Array[Bar]:
 	var out: Array[Bar] = []
-	if not bound() or not src.mode.military or src.mode.symbols or src.game.state() == null or src.game.state().battles.is_empty():
+	if not bound() or not src.mode.military or src.mode.symbols or not src.game.battles.has_any():
 		return out
 	var known := readings()
 	var full := ctx.repo.bal("battle_unit_full_men")

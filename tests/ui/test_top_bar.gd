@@ -38,9 +38,9 @@ func test_the_monthly_figure_is_what_the_month_did_to_the_purse() -> void:
 	var month := float(session.kernel.state.metrics["treasury"]) - before + 80.0
 	assert_string_contains(t.delta_text("treasury"), UiPalette.format_delta(roundi(month)))
 	var tip := t.value_label("treasury").tooltip_text
-	assert_string_contains(tip, Words.say(session.kernel.data, null, "world.month.salaries"))
+	assert_string_contains(tip, Words.say(NameAnswers.of_the_tables(session.kernel.data), "world.month.salaries"))
 	assert_string_contains(tip, "a gift")
-	assert_gt(tip.find("a gift"), tip.find(Words.say(session.kernel.data, null, "ui.top.purse_ordered")))
+	assert_gt(tip.find("a gift"), tip.find(Words.say(NameAnswers.of_the_tables(session.kernel.data), "ui.top.purse_ordered")))
 
 ## A treasury under nothing has no gold to spend as last month's had: the figure is what this month will bring it,
 ## and the tooltip says how much pay it will still owe.
@@ -133,7 +133,7 @@ func test_the_clock_buttons_set_the_speed_and_the_date_reads_the_day() -> void:
 	var dial: BrassDial = t.find_child("DateDial", true, false)
 	assert_not_null(dial, "the date is a brass dial")
 	assert_eq(dial.day, 32)
-	assert_string_starts_with(dial.tooltip_text, Words.text(null, null, Calendar.date_of_day(session.kernel.state.absolute_day())))
+	assert_string_starts_with(dial.tooltip_text, Words.text(null, Calendar.date_of_day(session.kernel.state.absolute_day())))
 	assert_string_contains(dial.tooltip_text, "Spring 60, Year 1", "and the day the month closes")
 	assert_string_contains(t.find_child("DateLabel", true, false).text,
 		Calendar.season_name(session.kernel.state.tick))
@@ -200,7 +200,7 @@ func test_before_a_month_has_been_lived_the_bar_speaks_of_this_one_alone() -> vo
 	await wait_process_frames(2)
 	var ahead := MonthAhead.of(session.kernel.data, session.kernel.state)
 	for m in Purses.ALL:
-		assert_eq(bar.delta_text(m), Words.say(session.kernel.data, null, "card.per_month",
+		assert_eq(bar.delta_text(m), Words.say(NameAnswers.of_the_tables(session.kernel.data), "card.per_month",
 			{"count": UiPalette.format_delta(ahead.brings[m])}), m)
 		assert_does_not_have(bar.value_label(m).tooltip_text.split(" "), "last", m)
 	assert_lt(ahead.brings["grain"], int(RealmEconomy.purses(session.kernel.data, session.kernel.state).crown.civil),

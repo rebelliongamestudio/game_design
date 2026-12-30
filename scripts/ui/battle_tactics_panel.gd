@@ -164,16 +164,15 @@ func set_all(stance: String) -> void:
 
 func __word() -> void:
 	var d := session.kernel.data
-	var s := session.kernel.state
-	%Title.text = Words.say(d, s, "ui.battle.tactics.title", {"place": session.kernel.battles.name_of(__view.battle_id)})
+	%Title.text = Words.say(session.kernel.names, "ui.battle.tactics.title", {"place": session.kernel.battles.name_of(__view.battle_id)})
 	var hint := __view.hint
 	%Hint.visible = hint != null
 	if hint != null:
 		%Portrait.texture = CharacterPortrait.texture_for(hint.portrait_id)
-		%Said.text = Words.say(d, s, "ui.battle.tactics.hint_%d" % hint.sure,
+		%Said.text = Words.say(session.kernel.names, "ui.battle.tactics.hint_%d" % hint.sure,
 			{"name": hint.name, "what": Msg.make("battle.tactic.foe." + hint.tactic)})
 	%Small.visible = __view.small
-	%Small.text = Words.say(d, s, "ui.battle.tactics.force_note", {"men": __force_men()})
+	%Small.text = Words.say(session.kernel.names, "ui.battle.tactics.force_note", {"men": __force_men()})
 	(%AllAttack.get_parent() as Control).visible = not __view.small
 	for row: Node in %Rows.get_children():
 		%Rows.remove_child(row)
@@ -192,7 +191,7 @@ func __row(unit: DecisionView.TacticUnit) -> Control:
 	row.add_theme_constant_override("separation", 6)
 	var label := Label.new()
 	label.theme_type_variation = &"CardText"
-	label.text = Words.text(session.kernel.data, session.kernel.state, unit.label)
+	label.text = Words.text(session.kernel.names, unit.label)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -256,7 +255,7 @@ func __picture_button(option: DecisionView.TacticOption, group: ButtonGroup) -> 
 	button.button_group = group
 	button.custom_minimum_size = Vector2(48, CROWDED_HEIGHT if __all_rows().size() >= CROWDED_ROWS else PICTURE_HEIGHT)
 	button.disabled = not Msg.is_ok(option.reason)
-	button.accessibility_name = Words.say(session.kernel.data, session.kernel.state, "battle.tactic.name." + option.tactic)
+	button.accessibility_name = Words.say(session.kernel.names, "battle.tactic.name." + option.tactic)
 	var picture := TacticPicture.new()
 	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -313,33 +312,31 @@ func __mark() -> void:
 func __tell() -> void:
 	if __told.is_empty():
 		return
-	var d := session.kernel.data
-	var s := session.kernel.state
 	for unit in __all_rows():
 		for option in unit.options:
 			if unit.code != __told[0] or option.tactic != __told[1]:
 				continue
 			var tactic := option.tactic
-			%Name.text = Words.say(d, s, "battle.tactic.name." + tactic)
-			BookTerm.mark(%Name, session, "tactic:" + tactic, Words.say(d, s, "ui.battle.tactics.pick") if unit.pick == tactic else "")
-			%About.text = Words.say(d, s, "battle.tactic.about." + tactic)
+			%Name.text = Words.say(session.kernel.names, "battle.tactic.name." + tactic)
+			BookTerm.mark(%Name, session, "tactic:" + tactic, Words.say(session.kernel.names, "ui.battle.tactics.pick") if unit.pick == tactic else "")
+			%About.text = Words.say(session.kernel.names, "battle.tactic.about." + tactic)
 			var lines: PackedStringArray = []
 			if unit.code != FORCE or option.attack_permille != 1000 or option.defence_permille != 1000:
-				lines.append(Words.say(d, s, "ui.battle.tactics.numbers", {
+				lines.append(Words.say(session.kernel.names, "ui.battle.tactics.numbers", {
 					"attack_signed": __percent(option.attack_permille), "defence_signed": __percent(option.defence_permille)}))
 			if not Msg.is_ok(option.chance):
-				lines.append(Words.say(d, s, "ui.battle.tactics.force_chance", {"chance": option.chance}))
+				lines.append(Words.say(session.kernel.names, "ui.battle.tactics.force_chance", {"chance": option.chance}))
 			for side: String in ["strong", "weak"]:
 				var against := option.strong if side == "strong" else option.weak
 				if not against.is_empty():
 					var names := against.map(func(other: String) -> Dictionary: return Msg.make("battle.tactic.name." + other))
-					lines.append(Words.say(d, s, "ui.battle.tactics." + side, {"items": names}))
+					lines.append(Words.say(session.kernel.names, "ui.battle.tactics." + side, {"items": names}))
 			if not Msg.is_ok(option.warning):
-				lines.append(Words.text(d, s, option.warning))
+				lines.append(Words.text(session.kernel.names, option.warning))
 			%Figures.text = "\n".join(lines)
 			%Figures.visible = not lines.is_empty()
 			%Refused.visible = not Msg.is_ok(option.reason)
-			%Refused.text = Words.text(d, s, option.reason) if %Refused.visible else ""
+			%Refused.text = Words.text(session.kernel.names, option.reason) if %Refused.visible else ""
 
 
 static func __percent(permille: int) -> int:

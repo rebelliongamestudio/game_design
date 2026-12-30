@@ -68,15 +68,15 @@ func test_published_news_joins_the_crawl_and_moves_leftward() -> void:
 	assert_lt(ticker.crawl_label().position.x, x0, "time runs: the line crawls leftward")
 	# Every headline is kept, dated, and the LOG opens the history.
 	assert_eq(String(ticker.history()[0]["text"]), "Wolves were heard close to the north villages.")
-	assert_eq(String(ticker.history()[0]["date"]), Words.text(null, null, Calendar.date(session.kernel.state.tick, session.kernel.state.day)))
+	assert_eq(String(ticker.history()[0]["date"]), Words.text(null, Calendar.date(session.kernel.state.tick, session.kernel.state.day)))
 	# What a day's END brings is dated the day that ended, not the day begun;
 	# GameRoot dates it so as it tells it.
 	session.news_day = session.kernel.state.absolute_day() + 2   # any day other than today's
 	session.publish_news(Msg.model("The column reached the ford."))
 	session.news_day = -1
-	assert_eq(String(ticker.history()[0]["date"]), Words.text(null, null, Calendar.date_of_day(session.kernel.state.absolute_day() + 2)))
+	assert_eq(String(ticker.history()[0]["date"]), Words.text(null, Calendar.date_of_day(session.kernel.state.absolute_day() + 2)))
 	session.publish_news(Msg.model("A rider was seen on the road."))
-	assert_eq(String(ticker.history()[0]["date"]), Words.text(null, null, Calendar.date(session.kernel.state.tick, session.kernel.state.day)),
+	assert_eq(String(ticker.history()[0]["date"]), Words.text(null, Calendar.date(session.kernel.state.tick, session.kernel.state.day)),
 		"anything else is dated the day now running")
 	ticker.show_history(true)
 	await wait_process_frames(2)
@@ -104,7 +104,7 @@ func test_works_are_announced_at_their_milestones() -> void:
 	assert_true(session.fixture(func(st: GameState) -> Variant: return ManorBuildings.start_work(session.kernel.data, st, cell, "chapel", "test")))
 	session.fixture(func(st: GameState) -> void: ManorWork.edit_of(st, 0).days = 10)
 	var got: Array = []
-	var handler := func(m: Dictionary) -> void: got.append(Words.text(session.kernel.data, session.kernel.state, m))
+	var handler := func(m: Dictionary) -> void: got.append(Words.text(session.kernel.names, m))
 	session.news_published.connect(handler)
 	session.kernel.data.balance["time_day_seconds"] = 0.001
 	session.clock.set_speed(1)
@@ -150,7 +150,7 @@ func test_a_newly_idle_building_is_announced() -> void:
 	session.fixture(func(s: GameState) -> void: s.day = Calendar.DAYS_PER_TICK)
 	var tick := session.kernel.state.tick
 	var got: Array = []
-	var handler := func(m: Dictionary) -> void: got.append(Words.text(session.kernel.data, session.kernel.state, m))
+	var handler := func(m: Dictionary) -> void: got.append(Words.text(session.kernel.names, m))
 	session.news_published.connect(handler)
 	session.kernel.data.balance["time_day_seconds"] = 0.001
 	session.clock.set_speed(1)
@@ -186,13 +186,13 @@ func test_headlines_follow_a_change_of_language() -> void:
 	ticker.crawl_label().position.x = 40.0
 	TranslationServer.set_locale("zh")
 	await wait_process_frames(2)
-	var chinese := Words.say(session.kernel.data, session.kernel.state, "ui.shell.drafts_kept")
-	var today := Words.text(session.kernel.data, session.kernel.state, Calendar.date(session.kernel.state.tick, session.kernel.state.day))
+	var chinese := Words.say(session.kernel.names, "ui.shell.drafts_kept")
+	var today := Words.text(session.kernel.names, Calendar.date(session.kernel.state.tick, session.kernel.state.day))
 	var log_lines: Array = ticker.history_panel().find_child("Entries", true, false).get_children().map(func(l: Label) -> String: return l.text)
 	var crawl := ticker.crawl_label().text
 	var at := ticker.crawl_label().position.x
 	TranslationServer.set_locale("en")
-	assert_ne(chinese, Words.say(session.kernel.data, session.kernel.state, "ui.shell.drafts_kept"))
+	assert_ne(chinese, Words.say(session.kernel.names, "ui.shell.drafts_kept"))
 	assert_string_contains(crawl, chinese)
 	assert_string_contains(crawl, "As the model wrote it.")
 	assert_eq(at, 40.0, "the line does not jump")
@@ -350,7 +350,7 @@ func test_another_reign_begins_with_an_empty_strip() -> void:
 		assert_true((ticker.get_node("Row/Crawl/Quiet") as Control).visible)
 		assert_eq(ticker.history(), [])
 		var log_lines := ticker.get_node("History/Scroll/Entries").get_children().map(func(l: Label) -> String: return l.text)
-		assert_eq(log_lines, [Words.say(session.kernel.data, session.kernel.state, "ui.ticker.none")], "the open log too")
+		assert_eq(log_lines, [Words.say(session.kernel.names, "ui.ticker.none")], "the open log too")
 	session.publish_news(Msg.model("The first line of the new reign."))
 	assert_eq(ticker.items(), ["The first line of the new reign."])
 
