@@ -3,7 +3,7 @@ extends "res://tools/screens/snapshot_screen.gd"
 ## --resolution WxH --zoom3d 260 are needed): the king besieges the walled enemy town of the tests' siege
 ## (tests/crown_siege.gd), or the enemy town --siege-town names ("port": a walled one on the sea), with two
 ## regiments, --siege-engines built (3) and --siege-ladders per cent of their ladders made (0); --siege-way "breach" has the
-## wall down and "ladders" the storm at it. With --siege-host N or --siege-town the siege is staged instead: N regiments, nobody
+## wall down, "ladders" the storm at it and "after" the breach the state keeps once the siege is over, with nobody there. With --siege-host N or --siege-town the siege is staged instead: N regiments, nobody
 ## to fight. It shoots the town from three distances and then each engine that stands, near and from behind, into the folder --siege-out names.
 
 const CrownSiege := preload("res://tests/crown_siege.gd")
@@ -55,7 +55,7 @@ func _process(delta: float) -> void:
 		view._units.refresh()
 	var engines := view._units._engines.engines
 	if __shots.is_empty():
-		var due := mini(__built, int(LookTables.number("map3d_siege_engines_most"))) + int(__ladders > 0 and __way != "ladders")
+		var due := mini(__built, int(LookTables.number("map3d_siege_engines_most"))) + int(__ladders > 0 and __way in ["", "breach"])
 		if (engines.size() < due or __way != "" and view._units._ways.towns.is_empty()) and _frames < FIRST + PATIENCE:
 			return
 		__plan(view, engines.values())
@@ -76,6 +76,11 @@ func _process(delta: float) -> void:
 
 func __lay_siege(view: Map3DView) -> void:
 	__siege = CrownSiege.new("walls", session.kernel.data)
+	if __way == "after":
+		__built = 0
+		__siege.state.wall_damage.append(WallDamage.new(__siege.town, 0, true))
+		__show(view)
+		return
 	if __town != "" or __host > 0:
 		if __town != "":
 			__siege.before(__town if __town != "port" else __port())
