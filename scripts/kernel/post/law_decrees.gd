@@ -258,19 +258,12 @@ static func decree(repo: DataRepository, state: GameState, law: String, val: Str
 	var resend := __resend(repo, state, law, val)
 	var to := recipients(repo, state, law, resend)
 	if not resend:
-		var raised := LawSystem.as_number(repo, law, val) > LawSystem.as_number(repo, law, LawSystem.decreed(repo, state, law))
 		state.law_decree[law] = LawDecree.new(val, LawDecree.id_of(state, law) + 1, state.absolute_day())
 		var d := LawRule.def(repo, law)
 		var cd := d.cooldown_ticks if d != null else 0
 		if cd > 0:
 			state.law_cooldown[law] = state.tick + cd
 		LawSystem.mirror(state, law, val)
-		# what TriggerDsl's action_since=LAW_<law> and LAW_<law>_raised read (an
-		# event that follows a decree, data/story/events.csv)
-		var story := EventState.edit_of(state)
-		story.note_action("LAW_" + law, state.tick)
-		if raised:
-			story.note_action("LAW_%s_raised" % law, state.tick)
 	var id := LawDecree.id_of(state, law)
 	var places: Array[String] = []
 	for r: Dictionary in to:
@@ -424,7 +417,7 @@ static func delivery(repo: DataRepository, state: GameState, law: String) -> Rea
 ## The couriers of the standing decree of `law` still on the road.
 static func __riders(state: GameState, law: String) -> Array[Courier]:
 	var id := LawDecree.id_of(state, law)
-	return state.couriers.filter(func(c: Courier) -> bool:
+	return state.post.couriers.filter(func(c: Courier) -> bool:
 		var order := c.first() as CourierOrder.Decree
 		return order != null and order.law == law and order.decree_id == id)
 
@@ -461,7 +454,7 @@ static func __lays_aside(repo: DataRepository, state: GameState, key: String) ->
 
 
 ## The places a courier of the standing decree of `law` set out for (an
-## event's decree, or a save from before `sent` was kept: none).
+## event's decree: none).
 static func __sent(state: GameState, law: String) -> Array[String]:
 	var none: Array[String] = []
 	return state.law_decree[law].sent if state.law_decree.has(law) else none

@@ -69,7 +69,7 @@ func test_the_key_turns_with_land_and_letters_too() -> void:
 	state.land.give(repo.manors.keys()[0], "someone")
 	var b := WarIntelInk.cache_key(SuiteData.war_room(repo, state), 0)
 	assert_ne(b, a, "a manor changing hands can move a supply road")
-	state.next_missive_id += 1
+	state.post.next_missive_id += 1
 	assert_ne(WarIntelInk.cache_key(SuiteData.war_room(repo, state), 0), b, "a letter replaced at the column's cap")
 
 

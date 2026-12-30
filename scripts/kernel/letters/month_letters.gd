@@ -62,7 +62,7 @@ static func __home(repo: DataRepository, state: GameState) -> MapTarget:
 
 ## The houses whose unpaid dues became worth a letter this month (HouseContract.settle_month), one letter:
 ## for each, what it kept back and why, what it owes in all where that is more, whose house it is when it is the king's family's, what the king can do, and its
-## purse, exact (HouseContract.purse_known reads it). The orders are the king's two answers.
+## purse, exact (MapCards.purse_known reads it). The orders are the king's two answers.
 static func dues_withheld(repo: DataRepository, state: GameState, families: Array) -> Missive:
 	var facts: Array[Missive.Fact] = []
 	var orders: Array[OrderOffer] = []
@@ -358,3 +358,21 @@ static func __regiment_said(repo: DataRepository, state: GameState, row: Diction
 	said["arrived"] = int(row["claimed"])
 	said["fee"] = int(row["fee"])
 	return Msg.make("letter.marshal.row_unmanned" if unmanned else "letter.marshal.row", said)
+
+
+## The letter on the day the king may choose what his realm learns at the tier of `rule` (Learnings).
+static func learning_open(repo: DataRepository, state: GameState, rule: LearningRule) -> Missive:
+	var things := LearningRule.at_tier(repo, rule.axis, rule.tier)
+	var said := Msg.make("letter.text.learning_open", {"dev_axis": rule.axis, "score": DevelopmentTier.score_for(repo, rule.axis, rule.tier),
+		"things": Msg.list(things.map(func(thing: LearningRule) -> Dictionary: return thing.named()))})
+	return Missive.new(MissiveLog.LEARNING_OPEN, "truth", state.absolute_day(), MapManors.home_target(repo, state),
+		Msg.make("letter.title.learning_open", {"dev_axis": rule.axis}),
+		[Missive.Said.new("learning_open", Msg.make("letter.label.learning_open"), said)])
+
+
+## The letter on the day the realm has mastered `thing` (Learnings).
+static func mastered(repo: DataRepository, state: GameState, thing: LearningRule) -> Missive:
+	var facts: Array[Missive.Fact] = [
+		Missive.Said.new("learned", Msg.make("letter.label.learned"), Msg.make("letter.text.learned", {"thing": thing.named()}))]
+	return Missive.new(MissiveLog.LEARNED, "truth", state.absolute_day(), MapManors.home_target(repo, state),
+		Msg.make("letter.title.learned", {"thing": thing.named()}), facts)

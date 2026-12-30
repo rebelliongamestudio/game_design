@@ -41,8 +41,8 @@ func before_each() -> void:
 func _close_a_month() -> void:
 	session.run(&"next_tick")
 	assert_not_null(session.kernel.current_report, "the month closed")
-	if session.kernel.state.pending_event != null:
-		session.run(&"apply_event_choice", [session.kernel.state.pending_event.choices[0].choice_id])
+	if session.kernel.state.court.pending_event != null:
+		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
 
 
 func _court() -> CourtScreen:

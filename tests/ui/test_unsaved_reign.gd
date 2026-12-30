@@ -12,8 +12,8 @@ func _menu() -> GameRoot:
 	session.run(&"start_campaign", [44])
 	session.run(&"next_tick")
 	session.run(&"mark_card_seen", ["title"])
-	if session.kernel.state.pending_event != null:
-		session.run(&"apply_event_choice", [session.kernel.state.pending_event.choices[0].choice_id])
+	if session.kernel.state.court.pending_event != null:
+		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
 	var r: GameRoot = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(r)
 	__quits = 0

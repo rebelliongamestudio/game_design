@@ -1,0 +1,25 @@
+class_name PostListener
+extends NewsListener
+## What the king is written of as it happens, though who tells of it stands below the post and cannot file a letter
+## (NewsRegister): the crown's loans, and a house in a foreign pay. An order that is only tried tells it into the copy,
+## and the letter is written there alone.
+
+const NAME := "post"
+
+
+func subject() -> String:
+	return NAME
+
+
+func wake(repo: DataRepository, state: GameState, news: News) -> void:
+	if news is LoanComesDue:
+		var due := news as LoanComesDue
+		MissiveLog.add(repo, state, RealmLetters.loan_due(repo, state, due.loan, due.months))
+	elif news is LoanDefaulted:
+		var ended := news as LoanDefaulted
+		MissiveLog.add(repo, state, RealmLetters.loan_defaulted(repo, state, ended.loan, ended.paid, ended.taken))
+	elif news is PlotFound:
+		var plot := news as PlotFound
+		MissiveLog.add(repo, state, RealmLetters.plot_found(repo, state, plot.kingdom, plot.family, plot.gold))
+	else:
+		super(repo, state, news)

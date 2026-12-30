@@ -87,7 +87,7 @@ func test_the_real_pack_anchors() -> void:
 	var eng := TickEngine.new(repo)
 	for i in 6:
 		eng.advance(s)
-		s.pending_event = null
+		s.court.close_event()
 	var g := Ledger.galaxy(repo, s, {})
 	var reg := ""
 	for n in g.stars:

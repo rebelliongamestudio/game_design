@@ -40,8 +40,8 @@ func _courier(s: GameState, id: int, code: String, path: Array, order: CourierOr
 	var c := Courier.new(id, "ordinary", code, Vector2i.ZERO, Vector2i.ZERO, 1)
 	c.path = path
 	c.orders = [order]
-	s.couriers.append(c)
-	s.next_courier_id = maxi(s.next_courier_id, id)
+	s.post.couriers.append(c)
+	s.post.next_courier_id = maxi(s.post.next_courier_id, id)
 	return c
 
 
@@ -70,7 +70,7 @@ func test_a_days_ride_by_hand() -> void:
 	var ev := CourierArrivals.ride_day(repo, s)
 	assert_eq(ev.size(), 1)
 	assert_eq(ev[0].what, "delivered")
-	assert_true(s.couriers.is_empty(), "gone on delivery")
+	assert_true(s.post.couriers.is_empty(), "gone on delivery")
 
 
 func test_delivery_applies_the_order_on_that_day_and_not_before() -> void:
@@ -108,7 +108,7 @@ func test_a_vanished_regiment_leaves_the_orders_undelivered() -> void:
 	_courier(s, 1, "no_such_regiment", [[10000, 0, "road"]], CourierOrder.new("ARMY_GARRISON"))
 	var ev := CourierArrivals.ride_day(repo, s)
 	assert_eq(ev[0].what, "lost")
-	assert_eq(s.couriers, [])
+	assert_eq(s.post.couriers, [])
 
 
 func test_the_fuse() -> void:
@@ -118,7 +118,7 @@ func test_the_fuse() -> void:
 	assert_eq(CourierArrivals.ride_day(repo, s), [])
 	assert_eq(CourierArrivals.ride_day(repo, s), [])
 	assert_eq(CourierArrivals.ride_day(repo, s)[0].what, "fuse")
-	assert_eq(s.couriers, [])
+	assert_eq(s.post.couriers, [])
 
 
 func test_bad_weather_slows_him_and_is_announced_once_a_spell() -> void:
@@ -151,9 +151,9 @@ func test_a_courier_catches_a_column_on_the_march() -> void:
 	for day in int(repo.bal("courier_max_days")):  # advance_day's order: the march, then the ride
 		ArmyMarch.march_day(repo, s)
 		CourierArrivals.ride_day(repo, s)
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			break
-	assert_true(s.couriers.is_empty(), "he caught them")
+	assert_true(s.post.couriers.is_empty(), "he caught them")
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_GARRISON)
 	assert_lt(Units.position_of(repo, s, reg).distance_to(home), 300.0, "halted short of where they were going")
 
@@ -164,7 +164,7 @@ func test_a_ride_survives_a_save_mid_road() -> void:
 	CourierSystem.dispatch(repo, s, CourierKind.ORDINARY, code, CourierOrder.new("ARMY_GARRISON"))
 	CourierArrivals.ride_day(repo, s)
 	var copy := SuiteData.reloaded(s)
-	assert_eq(copy.next_courier_id, s.next_courier_id)
+	assert_eq(copy.post.next_courier_id, s.post.next_courier_id)
 	for i in 3:
 		CourierArrivals.ride_day(repo, s)
 		CourierArrivals.ride_day(repo, copy)
@@ -194,7 +194,7 @@ func test_he_is_seen_to_leave_the_capital_once() -> void:
 	var label := Units.label_of(repo, code)
 	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, ev[0])), "A courier leaves the capital for %s." % label)
 	assert_eq(CourierSystem.setting_out(repo, s, c.id), [], "said once")
-	assert_eq(c, s.couriers[0], "nothing written")
+	assert_eq(c, s.post.couriers[0], "nothing written")
 	assert_false(_types(CourierArrivals.ride_day(repo, s)).has("set_out"), "never at a day's end")
 	assert_eq(CourierSystem.setting_out(repo, s, 0), [], "on the road: no longer setting out")
 
@@ -248,7 +248,7 @@ func test_ride_ahead_previews_the_day_exactly_and_writes_nothing() -> void:
 	assert_eq(day.share, 1.0, "a whole day on the road")
 	assert_false(day.ends, "he rides on tomorrow")
 	assert_eq(c.to_dict(), before, "the courier is untouched")
-	assert_eq(s.couriers.size(), 1)
+	assert_eq(s.post.couriers.size(), 1)
 	CourierArrivals.ride_day(repo, s)
 	assert_eq(c.at(), ahead.back(), "the day ends where the preview did")
 
@@ -257,14 +257,14 @@ func test_ride_ahead_on_the_delivery_day_ends_on_the_column() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var code := _marcher()
 	_courier(s, 1, code, [[50000, 0, "road"]], CourierOrder.new("ARMY_GARRISON"))
-	var day := CourierArrivals.ride_ahead(repo, s, s.couriers[0])
+	var day := CourierArrivals.ride_ahead(repo, s, s.post.couriers[0])
 	assert_eq(day.points, [Vector2i(50000, 0), Vector2i(50000, 0)])
 	# 50 km of road costs 50,000 of the day's 160,000: one day, so he rides
 	# 50,000 that day, at an even pace to its end
 	assert_eq(day.share, 1.0, "the whole day, never a dash in part of it")
 	assert_true(day.ends, "the day delivers as it ends: the map fades him out then")
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_STANDBY)
-	assert_eq(s.couriers.size(), 1, "a preview delivers nothing")
+	assert_eq(s.post.couriers.size(), 1, "a preview delivers nothing")
 
 
 ## Where the day now running leaves a regiment, whole metres.
@@ -292,7 +292,7 @@ func test_an_order_delivered_today_is_marched_on_from_tomorrow() -> void:
 	s.day += 1  # advance_day's order: the calendar, the columns, the couriers
 	ArmyMarch.march_day(repo, s)
 	CourierArrivals.ride_day(repo, s)
-	assert_true(s.couriers.is_empty(), "delivered at the day's end")
+	assert_true(s.post.couriers.is_empty(), "delivered at the day's end")
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH)
 	assert_eq(MapCoords.pack_to_metres(repo, Units.position_of(repo, s, Units.row(repo, code))), at,
 		"it has not moved yet")
@@ -329,10 +329,10 @@ func test_the_shown_days_are_day_ends_through_the_tick_engine() -> void:
 		CourierOrder.March.new(Vector2i(int(MapCoords.pack_to_metres(repo, home).x) + 100000, int(MapCoords.pack_to_metres(repo, home).y))))
 	for day in eta - 1:
 		engine.advance_day(s)
-		assert_eq(s.couriers.size(), 1, "still riding at the end of day %d of %d" % [day + 1, eta])
-		assert_eq(CourierSystem.days_left(repo, s, s.couriers[0]), eta - day - 1, "one day fewer each day")
+		assert_eq(s.post.couriers.size(), 1, "still riding at the end of day %d of %d" % [day + 1, eta])
+		assert_eq(CourierSystem.days_left(repo, s, s.post.couriers[0]), eta - day - 1, "one day fewer each day")
 	engine.advance_day(s)
-	assert_true(s.couriers.is_empty(), "delivered as day %d ends" % eta)
+	assert_true(s.post.couriers.is_empty(), "delivered as day %d ends" % eta)
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH)
 	assert_eq(Units.position_of(repo, s, reg), home, "the column has not marched on its delivery day")
 	engine.advance_day(s)
@@ -353,15 +353,15 @@ func test_a_redirect_delivered_on_a_march_day_keeps_the_old_walk_for_today() -> 
 	var at := MapCoords.pack_to_metres(repo, home)
 	var new_dest := at + Vector2i(0, 500000)
 	repo.balance["courier_base_km_per_day"] = 100000.0
-	var courier := _courier(s, s.next_courier_id + 100, code, [[at.x, at.y, "road"]], CourierOrder.March.new(new_dest))
+	var courier := _courier(s, s.post.next_courier_id + 100, code, [[at.x, at.y, "road"]], CourierOrder.March.new(new_dest))
 	courier.x_m = at.x - 10000
 	courier.y_m = at.y
-	s.couriers = [courier]
+	s.post.couriers = [courier]
 	var report := engine.advance(s)
 	var control_engine := TickEngine.new(repo)
 	control_engine.advance(control)
 	assert_eq(report.status, "complete")
-	assert_true(s.couriers.is_empty(), "the one-day courier has delivered")
+	assert_true(s.post.couriers.is_empty(), "the one-day courier has delivered")
 	var entry: Regiment = s.regiments[code]
 	assert_eq(Vector2i(int(entry.x_m), int(entry.y_m)),
 		Vector2i(int(control.regiments[code].x_m), int(control.regiments[code].y_m)),
@@ -396,13 +396,13 @@ func test_a_redirect_rebuilds_tomorrows_waypoint_route_from_todays_final_positio
 		var today_end := start + Vector2i(moved, 0)
 		var waypoint := today_end + Vector2i(0, 3000)
 		var dest := today_end + Vector2i(0, 5000)
-		var courier := _courier(s, s.next_courier_id + 100, code, [[start.x, start.y, "road"]],
+		var courier := _courier(s, s.post.next_courier_id + 100, code, [[start.x, start.y, "road"]],
 			CourierOrder.March.new(dest, "", [waypoint]))
 		courier.x_m = start.x - 10
 		courier.y_m = start.y
-		s.couriers = [courier]
+		s.post.couriers = [courier]
 		assert_eq(TickEngine.new(repo).resolve_day(s).status, "complete")
-		assert_true(s.couriers.is_empty(), "the redirect was delivered")
+		assert_true(s.post.couriers.is_empty(), "the redirect was delivered")
 		entry = s.regiments[code]
 		assert_eq(Vector2i(int(entry.x_m), int(entry.y_m)), today_end,
 			"both an arrival and an unfinished old march keep today's old movement")

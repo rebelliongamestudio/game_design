@@ -26,7 +26,7 @@ func __assert_foretold(s: GameState, asked: Array[int]) -> void:
 	var said: Dictionary[int, MonthAhead] = {}
 	var report: TickReport = null
 	while report == null:
-		s.pending_event = null
+		s.court.close_event()
 		if s.day in asked:
 			said[s.day] = MonthAhead.of(repo, s)
 		var out := engine.resolve_day(s)
@@ -94,8 +94,8 @@ func test_on_the_fifteenth_the_forecast_has_the_sign_of_the_month() -> void:
 		var said: MonthAhead = null
 		var report: TickReport = null
 		while report == null:
-			while k.state.pending_event != null:
-				__run(k, &"apply_event_choice", [k.state.pending_event.choices[0].choice_id])
+			while k.state.court.pending_event != null:
+				__run(k, &"apply_event_choice", [k.state.court.pending_event.choices[0].choice_id])
 			if k.state.day == 15 and said == null:
 				said = MonthAhead.of(repo, k.state)
 			var out: DayReply = __run(k, &"advance_day")

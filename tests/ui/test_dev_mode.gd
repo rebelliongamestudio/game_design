@@ -128,7 +128,7 @@ func test_its_buttons_give_gold_run_on_and_open_an_event() -> void:
 	assert_eq(events.item_count, session.kernel.data.events_by_id.size())
 	(tools.get_node("%Open") as Button).pressed.emit()
 	await wait_process_frames(6)
-	assert_eq(PendingEvent.id_of(session.kernel.state.pending_event), events.get_item_metadata(0))
+	assert_eq(PendingEvent.id_of(session.kernel.state.court.pending_event), events.get_item_metadata(0))
 	assert_false(game.pause_menu().visible)
 	assert_true(game.current_screen is ConversationScene, "it is heard at once")
 	game.settings().set_dev_mode(was)

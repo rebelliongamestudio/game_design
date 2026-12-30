@@ -24,19 +24,19 @@ static func open_month(repo: DataRepository, state: GameState) -> void:
 	noted.tick = state.tick
 	for metric: String in LABELS:
 		noted.figures[metric] = float(state.metrics[metric])
-	EventState.edit_of(state).reckoning = noted
+	state.court.event_state_to_write().reckoning = noted
 
 
 ## Whether this is the month of the reckoning, its figures noted: nothing done now is in them.
 static func is_noted(state: GameState) -> bool:
-	return state.event_state.reckoning != null and state.event_state.reckoning.tick == state.tick
+	return state.court.event_state.reckoning != null and state.court.event_state.reckoning.tick == state.tick
 
 
 ## The figures `branch` is decided on: those of the reckoning's month when the bond that stands
 ## names the branch, {} (the realm's own, now) otherwise.
 static func figures_for(state: GameState, branch: String) -> Dictionary[String, float]:
 	var page := standing(state)
-	var noted := state.event_state.reckoning
+	var noted := state.court.event_state.reckoning
 	if noted == null or page == null or not branch in page.bond.branches:
 		return {}
 	return noted.figures
@@ -53,7 +53,7 @@ static func write(repo: DataRepository, state: GameState, branches: Array) -> vo
 
 ## The page of the bond that stands, null when none does.
 static func standing(state: GameState) -> Missive:
-	for m in state.missives:
+	for m in state.post.missives:
 		if m.bond != null:
 			return m
 	return null

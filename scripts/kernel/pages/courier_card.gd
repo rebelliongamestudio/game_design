@@ -64,22 +64,12 @@ static func __order_words(repo: DataRepository, state: GameState, c: Courier, or
 		return Msg.make("courier.order.siege_assault", {"town": order.town})
 	if order is CourierOrder.Terms:
 		return Msg.make("courier.order.siege_terms", {"town": order.town})
-	if order is CourierOrder.BattleWarrant:
-		var warrant := BattleOrder.find(state, order.battle_order_id)
-		return Msg.make("courier.order.warrant", {"kind": BattleOrderRule.word(repo, warrant.request.kind if warrant != null else "")})
-	if order is CourierOrder.UnitWarrant:
-		var task := BattleTaskSystem.task_by_id(state, order.unit_task_id)
-		var what := task.request.task if task != null else ""
-		return Msg.make("courier.order.unit_recall") if what == "cancel" \
-			else Msg.make("courier.order.unit_task", {"task": BattleOrderRule.word(repo, what)})
 	if order is CourierOrder.Carry:
 		return Msg.make("courier.order.carry", {"n": order.days})
 	if order is CourierOrder.Supply:
 		return Msg.make("courier.order.supply", {"regiment": c.target})
-	if order is CourierOrder.Report and order.letter != null:
-		return Msg.make("courier.order.siege_letter", {"town": order.letter.subject.code})
 	if order is CourierOrder.Report:
-		return Msg.make("courier.order.battle_report")
+		return Msg.make("courier.order.siege_letter", {"town": order.letter.subject.code})
 	if order is CourierOrder.Letter:
 		return Msg.make("courier.order.hand_over" if order.phase == "fulfill" else "courier.order.prisoner_letter")
 	if order is CourierOrder.Summons:

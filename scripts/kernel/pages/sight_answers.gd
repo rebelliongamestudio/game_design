@@ -135,7 +135,7 @@ func enemy_roads_key() -> int:
 		if state == null:
 			return 0
 		return hash([state.get_instance_id(), state.absolute_day(), StateRecord.revision_of_list(state.sight.enemy_food_news),
-			_table_key(state.ai_hosts), _table_key(state.sight.sightings), state.next_missive_id,
+			_table_key(state.ai_hosts), _table_key(state.sight.sightings), state.post.next_missive_id,
 			_table_key(state.regiments), _table_key(state.foes), _table_key(state.occupations)]))
 
 ## Where the enemy's camps lie that the crown knows of, pack px, by the host each feeds.
@@ -162,7 +162,7 @@ func manors_in_full() -> Array[int]:
 func manors_key() -> Array:
 	return _once(&"manors_key", func() -> Array:
 		var state := _state()
-		return [state.get_instance_id(), RealmEconomy.realm_signature(state), MapManors.crown(state), state.next_missive_id,
+		return [state.get_instance_id(), RealmEconomy.realm_signature(state), MapManors.crown(state), state.post.next_missive_id,
 			DevMode.on] if state != null else [])
 
 ## The bars of every manor that may show them, in cell order.

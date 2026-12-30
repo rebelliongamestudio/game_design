@@ -72,8 +72,8 @@ func test_an_answer_in_council_is_argued_over_too() -> void:
 	for row in data.event_choices_all():
 		if row.leaning["militarism"] >= data.bal("debate_weight") and absf(row.leaning["centralism"]) + absf(row.leaning["orthodoxy"]) \
 				+ absf(row.leaning["tax_incidence"]) == 0.0 and row.requires == "":
-			state.pending_event = PendingEvent.of(row.event_id)
-			state.pending_event.offer(row.choice_id)
+			state.court.open_event(PendingEvent.of(row.event_id))
+			state.court.pending_event.offer(row.choice_id)
 			var resting := state.copy()
 			resting.orders.rest(CouncilDebates.RULE, resting.tick + 1)
 			assert_not_null(AnswerOrders.answer(EventSystem.new(data), actions, state, row.choice_id))
@@ -148,7 +148,7 @@ func test_the_months_turn_has_the_council_rest_after_a_debate_it_settled() -> vo
 	engine.advance(state)
 	assert_eq(state.orders.cooldowns.has(CouncilDebates.RULE), state.court.debate == null)
 	while state.court.debate != null:
-		state.pending_event = null
+		state.court.close_event()
 		engine.advance(state)
 	assert_true(state.orders.is_resting(CouncilDebates.RULE, state.tick))
 
@@ -164,7 +164,7 @@ func test_a_ruling_is_refused_without_a_debate_or_for_a_third() -> void:
 
 func test_the_letter_offers_the_three_answers_while_the_debate_stands() -> void:
 	_order("LEVY_RAISE")
-	var letter := state.missives[-1]
+	var letter := state.post.missives[-1]
 	assert_eq(letter.kind, "debate")
 	var offers := MissiveBoard.orders_of(data, state, letter)
 	assert_eq(offers.map(func(o: OrderOffer) -> String: return o.request.params["side"]), [MARSHAL, STEWARD, CouncilDebates.NEITHER])

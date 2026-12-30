@@ -127,7 +127,7 @@ func test_a_nested_write_shows() -> void:
 func test_a_write_inside_a_letter_s_order_or_subject_shows() -> void:
 	var offer := OrderOffer.make("GOODS_BUY", {"pool": "civil", "gold": 500}, Msg.make("court.effect"))
 	var letter := Missive.new("test", "", 1, MapTarget.burg("a_town"), "", [], [offer])
-	state.missives.append(letter)
+	state.post.missives.append(letter)
 	_assert_shows("missives", {
 		"an order's params": func() -> void: offer.request.params["gold"] = 501,
 		"an order's code": func() -> void: offer.request.action_code = "GOODS_SELL",

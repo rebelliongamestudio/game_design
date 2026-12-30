@@ -16,8 +16,8 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 7)
 	s.tick = 34
 	s.day = 10
-	s.pending_event = null
-	EventState.edit_of(s).scheduled = [] as Array[EventState.Beat]
+	s.court.close_event()
+	s.court.event_state_to_write().scheduled = [] as Array[EventState.Beat]
 	FactionSystem.found(data, s, PARTY, "obstruction", 70, ["char_lady_corina", "char_lord_edgar"])
 	assert_true(Revolts.open(data, s, PARTY))
 	s.factions[PARTY].heard = {"petition": 20, "obstruction": 27, "open_revolt": 33}
@@ -37,7 +37,7 @@ func __day() -> void:
 
 
 func __waits() -> String:
-	return PendingEvent.id_of(s.pending_event)
+	return PendingEvent.id_of(s.court.pending_event)
 
 
 func test_the_scene_comes_the_day_the_war_is_lost() -> void:
@@ -48,7 +48,7 @@ func test_the_scene_comes_the_day_the_war_is_lost() -> void:
 	assert_eq([s.revolt.verdict, s.tick, __waits()], [Revolt.LOST, 34, "c0_35"])
 	__day()
 	assert_eq(__waits(), "c0_35", "it waits for its answer")
-	assert_false(s.event_state.scheduled.any(func(beat: EventState.Beat) -> bool: return beat.event_id.begins_with("c0_35")), "once")
+	assert_false(s.court.event_state.scheduled.any(func(beat: EventState.Beat) -> bool: return beat.event_id.begins_with("c0_35")), "once")
 
 
 func test_it_takes_the_place_of_an_ambient_matter() -> void:
@@ -56,12 +56,12 @@ func test_it_takes_the_place_of_an_ambient_matter() -> void:
 	__out_of_patience()
 	__day()
 	assert_eq(__waits(), "c0_35")
-	assert_true(s.event_state.scheduled.any(func(beat: EventState.Beat) -> bool: return beat.event_id == AMBIENT), "which is put off")
+	assert_true(s.court.event_state.scheduled.any(func(beat: EventState.Beat) -> bool: return beat.event_id == AMBIENT), "which is put off")
 
 
 func test_it_waits_behind_no_other_scene() -> void:
-	EventState.edit_of(s).schedule("c0_38w", s.tick)
-	EventState.edit_of(s).schedule("c0_34t", s.tick)
+	s.court.event_state_to_write().schedule("c0_38w", s.tick)
+	s.court.event_state_to_write().schedule("c0_34t", s.tick)
 	__out_of_patience()
 	__day()
 	assert_eq(__waits(), "c0_35")
@@ -72,7 +72,7 @@ func test_nothing_is_ordered_and_nothing_follows_after_it() -> void:
 	assert_ne(Msg.key_of(engine.actions.validate(order, s)), "order.refused.crown_lost")
 	__out_of_patience()
 	__day()
-	EventState.edit_of(s).schedule("c0_38w", s.tick)
+	s.court.event_state_to_write().schedule("c0_38w", s.tick)
 	assert_false(FactionCourse.crown_is_lost(s), "not before the answer")
 	assert_not_null(engine.events.apply_choice("door", s))
 	assert_true(FactionCourse.crown_is_lost(s))
@@ -82,7 +82,7 @@ func test_nothing_is_ordered_and_nothing_follows_after_it() -> void:
 
 
 func test_only_a_lost_war_opens_a_scene_within_the_month() -> void:
-	EventState.edit_of(s).schedule("c0_38w", s.tick)
+	s.court.event_state_to_write().schedule("c0_38w", s.tick)
 	__day()
 	assert_eq(__waits(), "")
 

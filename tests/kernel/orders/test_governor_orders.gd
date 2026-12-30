@@ -64,11 +64,11 @@ func test_an_audit_catches_a_skimmer() -> void:
 	WorkshopSystem.settle_month(data, s)
 	var skimmed := Governance.skimmed_on(s, st.id, "workshop")
 	assert_gt(skimmed, 0)
-	var n := s.missives.size()
+	var n := s.post.missives.size()
 	var op := st.opinion
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "workshop"}), s)
-	assert_eq(s.missives.size(), n + 1)
-	var m: Missive = s.missives[-1]
+	assert_eq(s.post.missives.size(), n + 1)
+	var m: Missive = s.post.missives[-1]
 	assert_eq(m.kind, "audit")
 	assert_eq(m.column, "truth", "the crown's own audit is ground truth (2026-10-10)")
 	assert_eq(__caught(st.id)[0][2], skimmed)

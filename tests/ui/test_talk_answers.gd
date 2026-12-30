@@ -41,9 +41,9 @@ func test_an_event_shows_every_choice() -> void:
 			TranslationServer.set_locale(locale)
 			session.run(&"start_campaign", [42])
 			session.fixture(func(s: GameState) -> void:
-				s.pending_event = null
+				s.court.close_event()
 				session.kernel.engine.events._fire(event, s))
-			var beats: Array[ConversationBeats.Beat] = [ConversationBeats.OfEvent.of(session.kernel.state.pending_event)]
+			var beats: Array[ConversationBeats.Beat] = [ConversationBeats.OfEvent.of(session.kernel.state.court.pending_event)]
 			var stage := await __answered(beats, 4)
 			__all_in_sight(stage, stage.reply_buttons(), "%s, %s" % [event, locale])
 			stage.queue_free()
@@ -72,10 +72,10 @@ func test_no_answer_moves_while_the_others_come() -> void:
 		for event: String in ["c0_21", "ev_17"]:
 			session.run(&"start_campaign", [42])
 			session.fixture(func(s: GameState) -> void:
-				s.pending_event = null
+				s.court.close_event()
 				session.kernel.engine.events._fire(event, s))
-			stage = __talk([ConversationBeats.OfEvent.of(session.kernel.state.pending_event)])
-			await __stand_still(stage, session.kernel.state.pending_event.choices.size(), "%s, %s" % [locale, event])
+			stage = __talk([ConversationBeats.OfEvent.of(session.kernel.state.court.pending_event)])
+			await __stand_still(stage, session.kernel.state.court.pending_event.choices.size(), "%s, %s" % [locale, event])
 			stage.queue_free()
 
 
@@ -111,7 +111,7 @@ class Model:
 ## `favours` and `opposes` sit in the council and have fallen out over a levy.
 func __fall_out(favours: String, opposes: String) -> void:
 	session.fixture(func(s: GameState) -> void:
-		s.pending_event = null
+		s.court.close_event()
 		s.council["chancellor"] = favours
 		s.council["steward"] = opposes
 		var quarrel := CouncilDebate.new()

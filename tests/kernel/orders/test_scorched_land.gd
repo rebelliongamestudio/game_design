@@ -52,14 +52,14 @@ func __refused(of := province) -> String:
 func __ride() -> Array[CourierRide]:
 	var events: Array[CourierRide] = []
 	for day in 60:
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			break
 		events.append_array(CourierArrivals.ride_day(repo, s))
 	return events
 
 
 func __letters() -> Array:
-	return s.missives.filter(func(m: Missive) -> bool: return m.kind == "waste")
+	return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "waste")
 
 
 func __month() -> void:
@@ -71,7 +71,7 @@ func __month() -> void:
 
 func test_nothing_burns_before_the_courier_arrives() -> void:
 	assert_true(actions.execute(__order(), s).ok)
-	assert_eq(s.couriers.size(), 1)
+	assert_eq(s.post.couriers.size(), 1)
 	assert_false(s.forage_stripped.has(province))
 	assert_false(Hazards.is_active(s, "wasted:" + province))
 	__ride()
@@ -167,7 +167,7 @@ func test_what_it_costs_is_what_the_sheet_said() -> void:
 	assert_eq(gold - float(s.metrics["treasury"]), float(CourierKind.fee_of(repo, CourierKind.ORDINARY)))
 	assert_eq((s.characters[priest] as Character).opinion - int(before[priest]), -6)
 	assert_eq((s.characters[marshal] as Character).opinion - int(before[marshal]), 3)
-	assert_eq(CourierSystem.days_left(repo, s, s.couriers[0]), ride)
+	assert_eq(CourierSystem.days_left(repo, s, s.post.couriers[0]), ride)
 	var mood := {"peasant_contentment": s.metrics["peasant_contentment"], "unrest": s.metrics["unrest"]}
 	for who: String in __kin():
 		before[who] = (s.characters[who] as Character).opinion
@@ -233,8 +233,8 @@ func test_a_province_lost_while_he_rode_is_not_burned_and_a_letter_says_so() -> 
 func test_the_courier_reads_back_from_a_save() -> void:
 	actions.execute(__order(), s)
 	var back := SuiteData.reloaded(s)
-	assert_eq(back.couriers[0].wastes(), province)
-	assert_eq(back.couriers[0].orders[0].to_dict(), {"action_code": "PROVINCE_WASTE"})
+	assert_eq(back.post.couriers[0].wastes(), province)
+	assert_eq(back.post.couriers[0].orders[0].to_dict(), {"action_code": "PROVINCE_WASTE"})
 	assert_eq(back.to_dict(), s.to_dict())
 
 

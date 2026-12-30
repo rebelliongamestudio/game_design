@@ -31,12 +31,12 @@ func test_season_year_seat_trait() -> void:
 	assert_false(TriggerDsl.evaluate("trait_at_court=maimed", s, data))
 
 func test_action_since_and_flags() -> void:
-	EventState.edit_of(s).last_action_tick["LAW_tariff_rate"] = 3
+	s.court.event_state_to_write().last_action_tick["LAW_tariff_rate"] = 3
 	assert_true(TriggerDsl.evaluate("action_since=LAW_tariff_rate:24", s, data))
 	s.tick = 40
 	assert_false(TriggerDsl.evaluate("action_since=LAW_tariff_rate:24", s, data))
 	assert_false(TriggerDsl.evaluate("flag=black_market", s, data))
-	EventState.edit_of(s).flags.append("black_market")
+	s.court.event_state_to_write().flags.append("black_market")
 	assert_true(TriggerDsl.evaluate("flag=black_market", s, data))
 
 ## EV-18's lender calls in a loan: with an empty purse and no loan there is nothing to call in.
@@ -152,7 +152,7 @@ func test_how_a_story_ended_is_read() -> void:
 func test_one_of_several_flags_and_who_is_at_court() -> void:
 	assert_false(TriggerDsl.evaluate("flag=petition_granted|petition_split", s, data))
 	assert_true(TriggerDsl.evaluate("!flag=petition_granted|petition_split", s, data))
-	EventState.edit_of(s).flags.append("petition_split")
+	s.court.event_state_to_write().flags.append("petition_split")
 	assert_true(TriggerDsl.evaluate("flag=petition_granted|petition_split", s, data))
 	assert_false(TriggerDsl.evaluate("!flag=petition_granted|petition_split", s, data))
 	assert_true(TriggerDsl.evaluate("at_court=char_lady_corina", s, data))
@@ -165,10 +165,10 @@ func test_one_of_several_flags_and_who_is_at_court() -> void:
 func test_a_scene_is_heard_once_it_is_answered() -> void:
 	const HEARD := "heard=c0_07|c0_08"
 	assert_false(TriggerDsl.evaluate(HEARD, s, data))
-	EventState.edit_of(s).once.append("c0_08")
-	s.pending_event = PendingEvent.of("c0_08", "event_c0_08", "template")
+	s.court.event_state_to_write().once.append("c0_08")
+	s.court.open_event(PendingEvent.of("c0_08", "event_c0_08", "template"))
 	assert_false(TriggerDsl.evaluate(HEARD, s, data))
-	s.pending_event = null
+	s.court.close_event()
 	assert_true(TriggerDsl.evaluate(HEARD, s, data))
 
 

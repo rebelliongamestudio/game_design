@@ -24,7 +24,7 @@ func __due() -> String:
 
 
 func __flag(name: String) -> void:
-	EventState.edit_of(s).flags.append(name)
+	s.court.event_state_to_write().flags.append(name)
 
 
 func test_the_title_is_due_as_the_reign_begins_and_once() -> void:
@@ -85,9 +85,9 @@ func test_a_card_without_a_picture_is_due_all_the_same() -> void:
 
 
 func test_a_card_the_table_lacks_is_not_marked() -> void:
-	var flags: Array = s.event_state.flags.duplicate()
+	var flags: Array = s.court.event_state.flags.duplicate()
 	assert_false(ChapterCards.mark_seen(data, s, "no_such_card"))
-	assert_eq(s.event_state.flags, flags)
+	assert_eq(s.court.event_state.flags, flags)
 
 
 func test_the_table_stands() -> void:

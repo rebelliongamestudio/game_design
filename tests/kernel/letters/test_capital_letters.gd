@@ -51,7 +51,7 @@ func __write(events: Array[WarNews]) -> void:
 
 
 func __letters() -> Array:
-	return s.missives.filter(func(m: Missive) -> bool: return m.kind == CapitalLetters.KIND)
+	return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == CapitalLetters.KIND)
 
 
 func __rebels_besiege() -> Missive:

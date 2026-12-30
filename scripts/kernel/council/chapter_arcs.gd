@@ -129,15 +129,15 @@ static func __tell(repo: DataRepository, state: GameState) -> void:
 
 ## Whether a beat of the chain is to come in a later month. The war's beats are not the chain's.
 static func __chain_goes_on(repo: DataRepository, state: GameState) -> bool:
-	return state.event_state.scheduled.any(func(beat: EventState.Beat) -> bool:
+	return state.court.event_state.scheduled.any(func(beat: EventState.Beat) -> bool:
 		var event: StoryEvent = repo.events_by_id.get(beat.event_id)
 		return beat.due_tick > state.tick and event != null and event.is_story() \
-			and not beat.event_id.begins_with(DefeatSystem.BEAT_PREFIX))
+			and not beat.event_id.begins_with(WarBeats.BEAT_PREFIX))
 
 
 ## Whether one of the branch's beats waits for its council or has come before one.
 static func __opened(repo: DataRepository, state: GameState, branch: String) -> bool:
-	var known: Array = state.event_state.once + state.event_state.scheduled.map(
+	var known: Array = state.court.event_state.once + state.court.event_state.scheduled.map(
 		func(beat: EventState.Beat) -> String: return beat.event_id)
 	return known.any(func(event_id: String) -> bool: return repo.branch_opens(branch, event_id))
 

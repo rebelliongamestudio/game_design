@@ -25,7 +25,7 @@ func before_all() -> void:
 func before_each() -> void:
 	s = SuiteData.campaign(data, 7)
 	s.tick = int(data.bal("faction_found_from_tick"))
-	EventState.edit_of(s).scheduled.clear()
+	s.court.event_state_to_write().scheduled.clear()
 
 
 func after_each() -> void:
@@ -185,12 +185,12 @@ func test_none_obstructs_without_the_letter_that_warned_of_it() -> void:
 		if season == 0 and s.factions[WEARY].heard.has("petition"):
 			season = s.tick
 			assert_eq(s.factions[WEARY].stage, "petition")
-			assert_eq(s.event_state.scheduled.map(func(beat: EventState.Beat) -> String: return beat.event_id), ["ev_37"])
-		EventState.edit_of(s).scheduled.clear()
+			assert_eq(s.court.event_state.scheduled.map(func(beat: EventState.Beat) -> String: return beat.event_id), ["ev_37"])
+		s.court.event_state_to_write().scheduled.clear()
 	assert_eq(season, 19)
 	assert_eq(told, ["petition", "obstruction"] as Array[String])
 	assert_eq(s.factions[WEARY].stage, "obstruction", "its cap")
-	assert_eq(s.missives.filter(func(m: Missive) -> bool: return m.kind == "faction").size(), 2)
+	assert_eq(s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "faction").size(), 2)
 	assert_true(FactionSystem.obstructing(data, s).has("Weighhouse"), "the Steward's house holds back its dues")
 
 
@@ -220,11 +220,11 @@ func test_every_faction_that_forms_by_itself_is_whole() -> void:
 		assert_not_null(asked, faction)
 		var one := s.copy()
 		assert_true(FactionSystem.found(data, one, faction, "petition", 60, [CHAPLAIN], STEWARD))
-		EventState.edit_of(one).scheduled = [EventState.Beat.new(event_id, one.tick)]
+		one.court.event_state_to_write().scheduled = [EventState.Beat.new(event_id, one.tick)]
 		var events := EventSystem.new(data)
 		events.roll(one)
 		var refused := one.copy()
-		assert_eq(ConversationBeats.presenter_of(one.pending_event, SuiteData.kernel(data, one)), STEWARD, "its leader brings it")
+		assert_eq(ConversationBeats.presenter_of(one.court.pending_event, SuiteData.kernel(data, one)), STEWARD, "its leader brings it")
 		events.apply_choice("grant", one)
 		assert_eq(LawSystem.decreed(data, one, asked.law), asked.value, faction)
 		assert_eq(one.factions[faction].members[STEWARD].commitment, 30, faction)
@@ -295,22 +295,22 @@ func test_nobody_founds_one_whom_the_duke_may_yet_draw_in() -> void:
 ## A petition is taken back once there is nothing left to ask, whether it waits in the queue or before the king.
 func test_a_petition_without_a_cause_is_not_heard() -> void:
 	FactionSystem.found(data, s, WEARY, "petition", 60, [CHAPLAIN], STEWARD)
-	EventState.edit_of(s).scheduled = [EventState.Beat.new("ev_37", s.tick)]
+	s.court.event_state_to_write().scheduled = [EventState.Beat.new("ev_37", s.tick)]
 	var met := s.copy()
 	LawDecrees.impose(data, met, "guild_charter", "granted")
 	var events := EventSystem.new(data)
 	events.roll(met)
-	assert_ne(PendingEvent.id_of(met.pending_event), "ev_37", "its demand was met while it lay in the queue")
+	assert_ne(PendingEvent.id_of(met.court.pending_event), "ev_37", "its demand was met while it lay in the queue")
 	events.roll(s)
 	events.withdraw_settled(s)
-	assert_eq(PendingEvent.id_of(s.pending_event), "ev_37", "it waits while its cause stands")
+	assert_eq(PendingEvent.id_of(s.court.pending_event), "ev_37", "it waits while its cause stands")
 	var over := s.copy()
 	FactionSystem.end(data, over, WEARY, "over")
 	events.withdraw_settled(over)
-	assert_null(over.pending_event, "nobody stands behind it any more")
+	assert_null(over.court.pending_event, "nobody stands behind it any more")
 	LawDecrees.impose(data, s, "guild_charter", "granted")
 	events.withdraw_settled(s)
-	assert_null(s.pending_event)
+	assert_null(s.court.pending_event)
 
 
 ## The same through the king's order, as he gives it with the petition before him.
@@ -318,7 +318,7 @@ func test_an_order_that_meets_the_demand_takes_the_petition_back() -> void:
 	FactionSystem.found(data, s, WEARY, "petition", 60, [CHAPLAIN], STEWARD)
 	Faction.edit_of(s, WEARY).heard["petition"] = s.tick
 	Faction.edit_of(s, WEARY).told = "petition"
-	EventState.edit_of(s).scheduled = [EventState.Beat.new("ev_37", s.tick)]
+	s.court.event_state_to_write().scheduled = [EventState.Beat.new("ev_37", s.tick)]
 	EventSystem.new(data).roll(s)
 	s.metrics["treasury"] = 50000.0
 	var kernel := Kernel.new(data)
@@ -328,16 +328,16 @@ func test_an_order_that_meets_the_demand_takes_the_petition_back() -> void:
 	var reply: OrderOutcome = kernel.drain_outbox().filter(func(m: Dictionary) -> bool: return int(m["id"]) == id)[0]["reply"]
 	assert_true(Msg.is_ok(reply.error), str(reply.error))
 	assert_eq(LawSystem.decreed(data, kernel.state, "guild_charter"), "granted")
-	assert_null(kernel.state.pending_event)
+	assert_null(kernel.state.court.pending_event)
 
 
 ## A petition that waits for its council holds up no scene of the Duke's party.
 func test_the_dukes_scenes_do_not_wait_for_a_petition() -> void:
 	FactionSystem.found(data, s, DUKES, "petition", 75, ["char_lady_corina", EDGAR])
-	EventState.edit_of(s).scheduled = [EventState.Beat.new("ev_37", s.tick)]
+	s.court.event_state_to_write().scheduled = [EventState.Beat.new("ev_37", s.tick)]
 	FactionCourse.settle_month(data, s)
 	assert_true(s.factions[DUKES].heard.has("petition"))
-	assert_true(FactionSystem.scene_waits(data, s))
+	assert_true(FactionCourse.scene_waits(data, s))
 
 
 func test_the_save_keeps_who_leads() -> void:

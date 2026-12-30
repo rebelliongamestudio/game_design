@@ -2,9 +2,11 @@ class_name WarBeats
 extends RefCounted
 ## The war beats the hosts leave behind them, each a branch of
 ## data/story/chapter_branches.csv that reads the war as it stands and puts one
-## variant on the event queue, due at once. A lost town's beat is
-## DefeatSystem's. No random number.
+## variant on the event queue, due at once. No random number.
 ##
+##  LOST_TOWN      as a town of the crown's falls to a host. The branch of its own name says as
+##                 it opens which text tells of it, or none. Its scene is about the raider realm,
+##                 so a town the rebels take brings none: the letters tell of it;
 ##  FORAY_BRANCH   once a raiding host has left the crown's land for good
 ##                 (docs/design/PROLOGUE_ACTS.md §3.5), once a host;
 ##  SPEARS_BRANCH  once every host of the invasion (RaidHost.INVASION) has
@@ -23,6 +25,13 @@ extends RefCounted
 ## `came_on_day` (the first day it fought, besieged or raided).
 ## The days on which the beats themselves were laid are the story's own: EventState.war_told.
 
+const LOST_TOWN := "war_01"
+## What every beat of the war begins with; EventSystem opens a due one after the council's chain beat is
+## answered.
+const BEAT_PREFIX := "war_"
+## The beats of a lost town, the second in the first's place (its branch) (a test holds chapter_events' war_*
+## rows to this list and the branches': no dead war beat).
+const BEATS := [LOST_TOWN, "war_01b"]
 const FORAY_BRANCH := "war_br_foray"
 const SPEARS_BRANCH := "war_br_spears"
 const AFTER_BRANCH := "war_br_after"
@@ -34,15 +43,25 @@ const BRANCHES := [FORAY_BRANCH, SPEARS_BRANCH, AFTER_BRANCH, CHEST_BRANCH]
 const __AT_WORK := [HostMind.MODE_SIEGE, HostMind.MODE_RAID, HostMind.MODE_HOLD]
 
 
+## A town of the crown's lost to a host has its scene in the next council, unless one waits already or the same
+## loss was paid for today (GameState.town_losses).
+static func hear_of_a_town(repo: DataRepository, state: GameState, news: TownFell) -> void:
+	if news.from != repo.resolve_realm("player_realm") or HostMind.is_rebels(state, news.host) \
+			or state.town_losses.any(func(paid: TownTake.Loss) -> bool: return paid.is_loss(news.town, news.host, news.day)) \
+			or state.court.event_state.scheduled.any(func(beat: EventState.Beat) -> bool: return beat.event_id == LOST_TOWN):
+		return
+	state.court.event_state_to_write().schedule(LOST_TOWN, state.tick)
+
+
 ## Once a day, after the day's battles and raids.
 static func settle_day(repo: DataRepository, state: GameState) -> void:
 	var heard := CouncilListener.of_battles(state)
 	__note_what_they_did(state, heard.over)
 	__note_lost_fields(repo, state, heard)
 	for h: String in HostMind.hosts_in(repo, state, RaidHost.ROLE_RAIDER):
-		if state.event_state.told_of(h) >= 0 or not gone(repo, state, h):
+		if state.court.event_state.told_of(h) >= 0 or not gone(repo, state, h):
 			continue
-		EventState.edit_of(state).tell_of(h, state.absolute_day())
+		state.court.event_state_to_write().tell_of(h, state.absolute_day())
 		EventEffects.apply("branch:" + FORAY_BRANCH, state, repo)
 	__settle_invasion(repo, state)
 
@@ -60,17 +79,17 @@ static func __settle_invasion(repo: DataRepository, state: GameState) -> void:
 		return
 	var today := state.absolute_day()
 	var first := crossed[0]
-	var told := state.event_state.told_of(first)
+	var told := state.court.event_state.told_of(first)
 	if told < 0:
-		EventState.edit_of(state).tell_of(first, today)
+		state.court.event_state_to_write().tell_of(first, today)
 		EventEffects.apply("branch:" + SPEARS_BRANCH, state, repo)
 		return
 	# the council hears that they have come before it hears how it ended
-	if state.event_state.told_the_end_of(first) >= 0 or Calendar.absolute_day(state.tick, 1) <= told:
+	if state.court.event_state.told_the_end_of(first) >= 0 or Calendar.absolute_day(state.tick, 1) <= told:
 		return
 	if today >= told + int(repo.bal("war_aftermath_days")) \
 			or crossed.all(func(h: String) -> bool: return gone(repo, state, h)):
-		EventState.edit_of(state).tell_the_end_of(first, today)
+		state.court.event_state_to_write().tell_the_end_of(first, today)
 		EventEffects.apply("branch:" + AFTER_BRANCH, state, repo)
 
 

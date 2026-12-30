@@ -23,20 +23,21 @@ class Ahead:
 
 ## One DAY on the road for every courier, in id order (TickEngine, after
 ## the day's marches are set up: an order delivered today is marched
-## on from tomorrow). Returns the day's events for the news bar; his setting
+## on from tomorrow). Returns what the day brought, and tells it (CourierTold); his setting
 ## out is said when the day he rides begins (setting_out), not here.
 static func ride_day(repo: DataRepository, state: GameState) -> Array[CourierRide]:
 	var events: Array[CourierRide] = []
 	var today := state.absolute_day()
-	for i in state.couriers.size():
-		StateRecord.edit_at(state.couriers, i).touch()
+	state.post.take_couriers_to_write()
 	var keep: Array[Courier] = []
 	for c in CourierSystem.in_order(state):
 		if ride_one(repo, state, c, today, events):
 			keep.append(c)
-	state.couriers = keep
+	state.post.keep_couriers(keep)
 	# a decree whose last courier is home files its reach letter
 	LawDecrees.close_rides(repo, state, events)
+	for ride in events:
+		NewsBus.post(repo, state, CourierTold.of(ride))
 	return events
 
 
@@ -46,17 +47,17 @@ static func ride_one(repo: DataRepository, state: GameState, c: Courier, today: 
 	if c.is_letter():
 		return PrisonerCommunications.ride(repo, state, c, today, events)
 	if not state.regiments.has(c.target) and c.orders.any(func(o: CourierOrder) -> bool: return o is CourierOrder.Warrant):
-		__lapse_warrants(repo, state, c, Msg.make("army.warrant.target_not_ours"))
+		__lapse_tasks(state, c, Msg.make("army.warrant.target_not_ours"))
 		events.append(CourierSystem.event_of(CourierRide.LOST, c))
 		return false
 	if CourierSystem.lost_his_unit(repo, state, c):
-		__lapse_warrants(repo, state, c, Msg.make("army.warrant.target_lost"))
+		__lapse_tasks(state, c, Msg.make("army.warrant.target_lost"))
 		OrderLetters.undelivered(state, c.target, c.issued, OrderLetters.asked_of(repo, state, c), Msg.make("letter.receipt.gone"))
 		events.append(CourierSystem.event_of(CourierRide.LOST, c))
 		return false
 	c.days += 1
 	if c.days > int(repo.bal("courier_max_days")):
-		__lapse_warrants(repo, state, c, Msg.make("army.warrant.deadline_passed"))
+		__lapse_tasks(state, c, Msg.make("army.warrant.deadline_passed"))
 		OrderLetters.undelivered(state, c.target, c.issued, OrderLetters.asked_of(repo, state, c), Msg.make("letter.receipt.never_found"))
 		events.append(CourierSystem.spy_placed(repo, state, c, CourierSystem.event_of(CourierRide.FUSE, c)))
 		return false
@@ -138,33 +139,18 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Couri
 
 
 static func __hand_over_report(repo: DataRepository, state: GameState, brought: CourierOrder.Report) -> void:
-	if brought.letter != null:
-		var written := brought.letter.clone()
-		written.day = state.absolute_day()
-		MissiveLog.add(repo, state, written)
-		return
-	var report := brought.report
-	BattleEvents.receive_report(state, report)
-	var facts: Array[Missive.Fact] = []
-	for fact in report.facts:
-		facts.append(fact.clone() as Missive.Fact)
-	if facts.is_empty():
-		facts.append(Missive.Said.new("battle_report", Msg.make("letter.label.report"), Msg.make("letter.battle_report_reached")))
-	var letter := Missive.new("king_report", "credible", state.absolute_day(),
-		MapTarget.point(RealmRear.of(repo, state)),
-		report.title if report.holds("title") else Msg.make("letter.title.king_report"), facts)
-	letter.battle = Missive.Fought.of_report(report)
-	MissiveLog.add(repo, state, letter)
+	var written := brought.letter.clone()
+	written.day = state.absolute_day()
+	MissiveLog.add(repo, state, written)
 
 
 ## An order the king gives himself, obeyed at once.
 static func deliver_local(repo: DataRepository, state: GameState, code: String, order: CourierOrder) -> Sent:
 	var entry: Regiment = state.regiments.get(code)
-	state.next_courier_id += 1
 	var stance := order as CourierOrder.Stance
 	if stance != null and stance.on_arrival:
 		stance.march_order_id = entry.order_given() if entry != null else 0
-	var by_hand := Courier.new(state.next_courier_id, "", code)
+	var by_hand := Courier.new(state.post.number_an_order(), "", code)
 	var supply := order as CourierOrder.Supply
 	if supply != null and supply.action_code == "SUPPLY_POINT_SET":
 		SupplyLines.order_set(state, code, supply.town, supply.rate, by_hand.id)
@@ -318,15 +304,12 @@ static func __deliver_stance(repo: DataRepository, state: GameState, c: Courier,
 	return done
 
 
-## Lapses the warrants a courier carries, for `reason`.
-static func __lapse_warrants(repo: DataRepository, state: GameState, c: Courier, reason: Variant) -> void:
+## Lapses the area tasks a courier carries, for `reason`. No other warrant rides: an order to a unit in a battle is there
+## at once (CourierSystem.needs_none).
+static func __lapse_tasks(state: GameState, c: Courier, reason: Variant) -> void:
 	for order in c.orders:
-		if order is CourierOrder.UnitWarrant:
-			BattleTaskSystem.invalidate_task(state, order.unit_task_id, reason)
-		elif order is CourierOrder.AreaWarrant:
+		if order is CourierOrder.AreaWarrant:
 			ArmyTasks.lapse(state, order.army_task_id, order.task_revision, c.target, reason)
-		elif order is CourierOrder.BattleWarrant:
-			BattleOrders.invalidate(repo, state, order.battle_order_id, reason)
 
 
 ## What a courier whose orders newer ones overtook says (a receipt's line), a message.

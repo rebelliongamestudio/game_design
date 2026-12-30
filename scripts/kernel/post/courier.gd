@@ -1,6 +1,6 @@
 class_name Courier
 extends StateRecord
-## One courier on the road, an entry of GameState.couriers: whom he rides to, by which road, how far
+## One courier on the road, an entry of PostData.couriers: whom he rides to, by which road, how far
 ## he is and what he carries. CourierSystem sends him and rides him, CourierArrivals delivers for him; he is gone
 ## once he has. His id is the number of his orders too: of two orders the higher id is the newer.
 ## A StateRecord (docs/architecture/KERNEL_INTERNALS.md §4): a writer takes him with edit_of.
@@ -9,9 +9,6 @@ extends StateRecord
 ## the kingdom's code.
 const TO_KING := "king"
 const TO_REALM := "realm:"
-
-## Keys of older saves that nothing reads.
-const __RETIRED: Array[String] = ["order", "tracking_king", "delivery_targets", "recipient_queue"]
 
 var id := 0
 var kind := ""  ## a row of courier_kinds: ordinary, secret, spy, king_report
@@ -46,41 +43,16 @@ static func from_dict(row: Dictionary) -> Courier:
 	return c
 
 
-## An older save holds one `order` in place of his `orders`.
 func read(row: Dictionary) -> void:
 	var plain := row.duplicate()
 	plain.erase("orders")
-	for key in __RETIRED:
-		plain.erase(key)
 	super(plain)
-	orders = CourierOrder.of_rows(row.get("orders", [row["order"]] if row.has("order") else []))
-
-
-## Fills the empty `couriers` from a save. A rider of an older save who still had others to visit
-## after his `target` becomes a rider to each of them from where he is, all with his id, which is the
-## number of their orders.
-static func load_all(rows: Array, couriers: Array[Courier]) -> void:
-	for row: Dictionary in rows:
-		couriers.append(from_dict(row))
-		var others: Array = row.get("recipient_queue", []).duplicate()
-		for code: String in row.get("delivery_targets", []):
-			if code != row["target"]:
-				others.append({"target": code, "orders": row["orders"]})
-		for other: Dictionary in others:
-			couriers.append(from_dict(row.merged(other, true)))
-
-
-## The courier `id` of `state`, to be written (StateRecord.edit).
-static func edit_of(state: GameState, id: int) -> Courier:
-	var i := state.couriers.find_custom(func(c: Courier) -> bool: return c.id == id)
-	var c := StateRecord.edit_at(state.couriers, i) as Courier
-	c.touch()
-	return c
+	orders = CourierOrder.of_rows(row.get("orders", []))
 
 
 ## The courier `id`, or null.
 static func find(state: GameState, id: int) -> Courier:
-	for c in state.couriers:
+	for c in state.post.couriers:
 		if c.id == id:
 			return c
 	return null
@@ -171,7 +143,6 @@ func fixed_point() -> bool:
 	return is_spy() or is_king_report() or place_bound() or house_bound() or to_town() != ""
 
 
-## Where the battle was whose report he carries, in words; "" for any other courier, and for one
-## that set out before his order named it.
+## Where the letter to the king that he carries was written, in words; "" for any other courier.
 func report_place() -> Variant:
 	return (first() as CourierOrder.Report).place if is_king_report() else ""

@@ -36,7 +36,7 @@ func before_each() -> void:
 	state.military_events.clear()
 	state.army.recruitment_projects.clear()
 	state.battles.clear()
-	state.missives.clear()
+	state.post.missives.clear()
 	state.metrics["treasury"] = 5000
 	repo.balance["recruitment_eligible_permille"] = 1000
 	repo.balance["recruit_house_min_regard"] = -100
@@ -104,7 +104,7 @@ func _books() -> Dictionary:
 
 
 func _letters() -> Array:
-	return state.missives.filter(func(m: Missive) -> bool: return m.kind == "levy")
+	return state.post.missives.filter(func(m: Missive) -> bool: return m.kind == "levy")
 
 
 func test_a_surrendered_regiments_levy_ends_and_the_books_balance() -> void:

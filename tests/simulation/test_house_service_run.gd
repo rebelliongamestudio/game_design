@@ -43,7 +43,7 @@ func test_summoned_and_kept_the_houses_go_home_unpaid() -> void:
 			owed_months = maxi(owed_months, s.regiments[code].house_service.owed_months)
 		if behind < 0 and owed_months >= 1:
 			behind = month
-		if left < 0 and s.missives.any(func(m: Missive) -> bool: return m.kind == "left_unpaid"):
+		if left < 0 and s.post.missives.any(func(m: Missive) -> bool: return m.kind == "left_unpaid"):
 			left = month
 		gut.p("month %d: treasury %d, longest owed %d months, serving %d" % [month, int(s.metrics["treasury"]),
 			owed_months, _serving(s)])
@@ -176,7 +176,7 @@ func _serving(s: GameState) -> int:
 func _month(k: Kernel) -> void:
 	for d in Calendar.DAYS_PER_TICK:
 		_day(k)
-	_run(k, &"fixture", [func(s: GameState) -> void: s.pending_event = null])
+	_run(k, &"fixture", [func(s: GameState) -> void: s.court.close_event()])
 
 
 ## One whole day: an encounter's notice is acknowledged, a parley and a battle's decision

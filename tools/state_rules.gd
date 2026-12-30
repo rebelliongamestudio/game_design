@@ -302,8 +302,8 @@ static func __sieges(repo: DataRepository, state: GameState, out: Array[String])
 
 static func __riders(repo: DataRepository, state: GameState, out: Array[String]) -> void:
 	var before := 0
-	for courier in state.couriers:
-		__want(out, courier.id > before and courier.id <= state.next_courier_id, "courier %s rides after %d" % [courier.id, before])
+	for courier in state.post.couriers:
+		__want(out, courier.id > before and courier.id <= state.post.next_courier_id, "courier %s rides after %d" % [courier.id, before])
 		before = courier.id
 		__want(out, __is_place(repo, state, courier.target),
 			"courier %s (%s) rides to %s" % [courier.id, courier.kind, courier.target])

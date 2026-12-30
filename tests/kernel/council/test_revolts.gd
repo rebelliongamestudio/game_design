@@ -240,7 +240,7 @@ func test_the_western_command_follows_nora() -> void:
 	for hers: bool in [false, true]:
 		s = SuiteData.campaign(data, 7)
 		if hers:
-			EventState.edit_of(s).flags.append("nora_west")
+			s.court.event_state_to_write().flags.append("nora_west")
 		__rise([CORINA, NORA])
 		assert_eq(raised.call(s).is_empty(), not hers)
 		assert_eq(s.land.realm_of(beyond[0]), ours)

@@ -130,7 +130,7 @@ static func issue(repo: DataRepository, state: GameState, request: BattleOrder.R
 	return Issued.new(order)
 
 
-## A warrant still on its way lapses for `reason`. The warrant `id` as it now stands, null for none.
+## A warrant given and not yet received lapses for `reason`. The warrant `id` as it now stands, null for none.
 static func invalidate(_repo: DataRepository, state: GameState, id: String, reason: Variant) -> BattleOrder:
 	var order := BattleOrder.find(state, id)
 	if order == null or order.status != BattleOrder.PENDING:

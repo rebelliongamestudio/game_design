@@ -240,7 +240,8 @@ func _offer_parley(state: GameState, id: int) -> Progress:
 ## buildings finished; a wall that stands and a thing mastered are told by letter.
 func __work_day(state: GameState) -> Array:
 	for thing in Learnings.settle_day(data, state):
-		MissiveLog.add(data, state, RealmLetters.mastered(data, state, thing))
+		state.court.event_state_to_write().raise_flag(Learnings.FLAG + thing.code)
+		MissiveLog.add(data, state, MonthLetters.mastered(data, state, thing))
 	for town in TownWalls.work_day(data, state):
 		MissiveLog.add(data, state, RealmLetters.wall_stands(state, town))
 	WallMending.work_day(data, state)
@@ -249,8 +250,6 @@ func __work_day(state: GameState) -> Array:
 
 ## The day's lists as its journal has them.
 func __restore_day(journal: DayJournal) -> void:
-	day_arrivals = journal.arrivals.duplicate(true)
-	day_couriers = CourierRide.copies_of(journal.couriers)
 	day_battles = BattleNews.copy_of(journal.battles)
 	day_siege = WarNews.copies_of(journal.sieges)
 
@@ -264,7 +263,6 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 		"MARCH_ORDERS_AND_ROUTE_SETUP":
 			ArmySystem.ensure(data, state)
 			for said: Dictionary in ArmyAttack.follow_day(data, state):
-				DayResolution.edit_of(state).journal.attacks_ended.append(said)
 				MissiveLog.add(data, state, OrderLetters.attack_ended(data, state, said))
 			BattleTaskSystem.track_day(data, state)
 			ArmyTasks.step_day(data, state)
@@ -286,8 +284,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 						columns[code] = column
 			DayResolution.edit_of(state).march_entries = columns
 		"COURIERS":
-			var rode := CourierArrivals.ride_day(data, state)
-			DayResolution.edit_of(state).journal.couriers = rode
+			CourierArrivals.ride_day(data, state)
 		"AI_AND_SCOUT":
 			return __run_pieces([
 				func() -> void:
@@ -325,13 +322,12 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			Sight.update(data, state)
 			TownMilitia.send_back(data, state, state.sight.sightings)
 			for said in CampBurning.day_step(data, state):
-				DayResolution.edit_of(state).journal.attacks_ended.append(said)
 				MissiveLog.add(data, state, OrderLetters.camp_burning(data, state, said))
 		"SUPPLY_AND_CONDUCT":
 			return __run_pieces([
 				func() -> void:
 					__supply = SupplyToday.new()
-					SupplyLines.day_step(data, state, __supply),
+					SupplyLines.day_step(data, state, state.post.couriers, __supply),
 				func() -> void:
 					ArmyStores.eat_day(data, state, __supply)
 					EnemyHostMarch.eat_day(data, state),
@@ -374,7 +370,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				func() -> void:
 					FirstMonthLetters.settle_horse_fair(data, state, __fair_horse, __fair_foot)
 					for rule in Learnings.newly_open(data, state):   # whatever moved the score today
-						MissiveLog.add(data, state, RealmLetters.learning_open(data, state, rule)),
+						MissiveLog.add(data, state, MonthLetters.learning_open(data, state, rule)),
 			], in_parts)
 	return Progress.new()
 
@@ -458,9 +454,8 @@ func __open_substep(state: GameState) -> void:
 	var today := DayResolution.edit_of(state)
 	var index := today.substep_index
 	WarDrafts.strike_idle_halts(state, __march.came_to_stand)
-	var arrivals := ArmyMarch.untold_arrivals(data, state, __march.arrived)
+	ArmyMarch.untold_arrivals(data, state, __march.arrived)
 	__march = null
-	DayResolution.edit_of(state).journal.arrivals.append_array(arrivals)
 	ArmyGround.reconcile(data, state)
 	CampLaws.reconcile(data, state)
 	EnemyAi.arrival_substep(data, state, DayResolution.edit_of(state).march_entries)
@@ -523,13 +518,6 @@ func __bring_defeat(state: GameState) -> void:
 	var scene := FactionCourse.bring_defeat(data, state)
 	if scene != "":
 		events.open_beat(state, scene)
-
-## The regiments that came to rest on the last day and were not told of before
-## (ArmyMarch.untold_arrivals), for the news bar.
-var day_arrivals: Array = []
-
-## The couriers' events of the last day (CourierArrivals.ride_day), for the news bar.
-var day_couriers: Array[CourierRide] = []
 
 ## The battles' events of the last day (BattleDay.settle_day), for the
 ## battle report.

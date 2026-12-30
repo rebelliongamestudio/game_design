@@ -169,15 +169,6 @@ static func is_beat(repo: DataRepository, event_id: String) -> bool:
 	return repo.faction_beats.any(func(beat: FactionBeat) -> bool: return repo.branch_opens(beat.branch, event_id))
 
 
-## Whether a beat that a faction brought has yet to be answered; `of_the_story` asks only for those
-## of the factions the story founds.
-static func scene_waits(repo: DataRepository, state: GameState, of_the_story := false) -> bool:
-	var waits := func(event_id: String) -> bool: return is_beat(repo, event_id) \
-		and not (of_the_story and FactionBeat.brought_by(repo, event_id) != "")
-	return waits.call(PendingEvent.id_of(state.pending_event)) \
-		or state.event_state.scheduled.any(func(beat: EventState.Beat) -> bool: return waits.call(beat.event_id))
-
-
 ## How far `who` would go against the king beside `leader`, 0..100: half way for
 ## one who has no feeling about either, more for a grievance against the king and
 ## for a tie to the leader. Commitment moves toward it. One who has a feud with the king thinks no

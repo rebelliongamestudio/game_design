@@ -140,8 +140,7 @@ these has `=` before it (`GameState.WORDS_MARK`), so the words a player types ar
 **A save is read only by the version that wrote it.** `SaveLoad.load_game` refuses one of any other `SAVE_VERSION`
 (`game_state.gd`); of an older one the title says that it is too old. Whoever changes what a save holds (a field more, fewer,
 renamed, or meaning something else) raises `SAVE_VERSION` in the same pull request and writes no conversion. A field
-that this version itself leaves out while it is empty keeps its default in `from_dict`. The conversions that stand
-there from before this rule are for no save that loads, and go (#2289).
+that this version itself leaves out while it is empty keeps its default in `from_dict`.
 
 `MilitaryBootstrap.check_loaded` refuses a save whose army does not hold together. What only the data tables can fill, `load_campaign` adds
 once the state has loaded: each system's `ensure(data, state)` seeds what the save lacks
@@ -254,7 +253,7 @@ into the state:
 
 1. The class extends `StateRecord`: typed fields, and the methods that read or change it. `static func from_dict` and a typed `clone` are two lines each
    (`unit_roster.gd`). A field is saved as what it is: a flag as true or false, a number
-   as a number. `read` also takes an old save's spelling of it (a flag as 0 or 1, or "0" or
+   as a number. `read` also takes another spelling of it (a flag as 0 or 1, or "0" or
    "1"; a number as text), as the type of the field. A saved form that is a different
    shape (`WarPlans.Stroke`'s points as pairs) is turned in `to_dict` and `read`, around
    `super`.

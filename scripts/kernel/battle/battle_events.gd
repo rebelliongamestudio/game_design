@@ -453,7 +453,7 @@ static func _consume_reinforcement(battle: Battle, unit: String) -> void:
 		battle.happenings.event_reinforcements_consumed.append(unit)
 
 
-## Called only at local observation or physical report arrival. Payload stays frozen.
+## Called as the king hears of the battle (BattleLetters). Payload stays frozen.
 static func receive_report(state: GameState, payload: KingReport) -> void:
 	var key := "%d:%d" % [payload.battle_id, payload.day]
 	for prior in state.battle_reports:

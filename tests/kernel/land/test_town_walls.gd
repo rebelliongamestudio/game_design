@@ -166,7 +166,7 @@ func test_the_day_works_on_it_and_the_letter_tells() -> void:
 	var engine := TickEngine.new(repo)
 	assert_true(engine.advance_day(s) != null)
 	assert_true(TownWall.find(s, town).stands())
-	assert_eq(s.missives.filter(func(m: Missive) -> bool: return m.kind == "wall").size(), 1)
+	assert_eq(s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "wall").size(), 1)
 
 
 func test_a_save_keeps_it() -> void:

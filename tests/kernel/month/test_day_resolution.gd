@@ -223,7 +223,7 @@ func test_a_camp_comes_down_over_a_blocked_day_and_its_save() -> void:
 func test_the_journal_keeps_where_the_day_began_across_a_pause() -> void:
 	var s := Scenario.contact(repo, 10)
 	var engine := TickEngine.new(repo)
-	var missive := s.next_missive_id
+	var missive := s.post.next_missive_id
 	var out := _resolve(engine, s)
 	assert_eq(out.status, "blocked")
 	var start := out.journal.start

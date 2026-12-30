@@ -15,7 +15,10 @@ class Heard:
 	extends RefCounted
 	var battles_over: Array[BattleNews] = []
 	var raids: Array[RaidTold] = []   ## begun, and spoils paid
-	var of_supply: Array[News] = []   ## FedOnTheWay, and what else the Marshal hears (RegimentTold)
+	var attacks_over: Array[Dictionary] = []   ## how each ended, a message (AttackOver)
+	var rides: Array[CourierRide] = []
+	var arrivals: Array[String] = []   ## the regiments that came to rest
+	var of_supply: Array[News] = []   ## FedOnTheWay, LineBarred and LineOpenAgain
 
 
 ## Reads the inbox of the day that is over, which is empty then.
@@ -26,7 +29,13 @@ static func of_the_day(state: GameState) -> Heard:
 			out.battles_over.append((news as BattleOver).end)
 		elif news is RaidTold:
 			out.raids.append(news)
-		elif news is FedOnTheWay or news is RegimentTold:
+		elif news is AttackOver:
+			out.attacks_over.append((news as AttackOver).said)
+		elif news is CourierTold:
+			out.rides.append((news as CourierTold).ride)
+		elif news is RegimentArrived:
+			out.arrivals.append((news as RegimentArrived).regiment)
+		elif news is FedOnTheWay or news is LineBarred or news is LineOpenAgain:
 			out.of_supply.append(news)
 		else:
 			NewsBus.not_expected(NAME, news)

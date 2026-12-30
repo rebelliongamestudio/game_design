@@ -284,7 +284,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 		OrderCosts.ensure(data, state, effects, drift, before, req.action_code, req.target, adviser)
 	if given != null:
 		given.conclude()
-	EventState.edit_of(state).note_action(req.action_code, state.tick)
+	state.court.event_state_to_write().note_action(req.action_code, state.tick)
 	var outcome := OrderOutcome.new(req.action_code, named, req.target, req.params.duplicate())
 	outcome.effects = effects
 	outcome.drift = drift

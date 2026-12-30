@@ -165,6 +165,6 @@ func test_the_land_is_laid_waste_from_its_own_sheet() -> void:
 	var before := int(session.kernel.state.metrics["treasury"])
 	var said: String = sheet.get_node("%Give").text
 	await __press(sheet.get_node("%Give"))
-	assert_eq(session.kernel.state.couriers.map(func(c: Courier) -> String: return c.wastes()), [mine])
+	assert_eq(session.kernel.state.post.couriers.map(func(c: Courier) -> String: return c.wastes()), [mine])
 	assert_string_contains(said, "%d gold" % (before - int(session.kernel.state.metrics["treasury"])))
 	assert_false(sheet.visible)

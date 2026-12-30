@@ -20,14 +20,14 @@ var s: GameState
 func before_each() -> void:
 	data = SuiteData.repo()
 	s = SuiteData.campaign(data, 42)
-	EventState.edit_of(s).scheduled.clear()
+	s.court.event_state_to_write().scheduled.clear()
 
 
 func __answer(event_id: String, choice_id: String) -> void:
-	EventState.edit_of(s).scheduled = [EventState.Beat.new(event_id, s.tick)]
+	s.court.event_state_to_write().scheduled = [EventState.Beat.new(event_id, s.tick)]
 	assert_eq(PendingEvent.id_of(EventSystem.new(data).roll(s)), event_id)
 	assert_not_null(EventSystem.new(data).apply_choice(choice_id, s), event_id + " " + choice_id)
-	s.pending_event = null
+	s.court.close_event()
 
 
 func __story(state: GameState, arc: String) -> Chronicle.Story:
@@ -108,7 +108,7 @@ func test_the_brothers_people_are_what_moved_his_story() -> void:
 ## A town the invasion takes moves the war's story while that story is open.
 func test_a_lost_town_moves_the_wars_story() -> void:
 	s.tick = 22
-	EventState.edit_of(s).once.append("war_02e")
+	s.court.event_state_to_write().once.append("war_02e")
 	ChapterArcs.settle_month(data, s)
 	var was := __story(s, SPEARS).moves.size()
 	s.tick = 23
@@ -165,7 +165,7 @@ func test_a_text_asks_only_what_the_king_knows() -> void:
 ## The figures a text names are its ending's own, and no slot is left open.
 func test_a_text_names_the_figures_its_ending_asks_for() -> void:
 	s.tick = 26
-	EventState.edit_of(s).flags.append("gap_shut")
+	s.court.event_state_to_write().flags.append("gap_shut")
 	var crowd := s.court.story(CROWD)
 	for stage: String in ["gap_again", "sermons"]:
 		crowd.stage = stage

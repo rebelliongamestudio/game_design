@@ -380,9 +380,9 @@ func test_the_days_out_are_the_days_it_takes() -> void:
 	for day in n:
 		engine.advance_day(s)
 		if day < n - 1:
-			assert_eq(engine.day_arrivals, [], "still on the road at the end of day %d" % (day + 1))
+			assert_eq(engine.outside.arrivals, [] as Array[String], "still on the road at the end of day %d" % (day + 1))
 			assert_eq(MarchForecast.days_out(repo, s, code), n - day - 1, "one day fewer each day")
-	assert_eq(engine.day_arrivals, [code], "it arrives as day %d ends" % n)
+	assert_eq(engine.outside.arrivals, [code] as Array[String], "it arrives as day %d ends" % n)
 	repo.balance["army_clearance_on"] = clearance
 
 # --- the pack's quarters ------------------------------------------------------

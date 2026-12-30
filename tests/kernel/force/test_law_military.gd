@@ -212,8 +212,8 @@ func test_pace_follows_truce_days() -> void:
 	for day in n:
 		engine.advance_day(s)
 		if day < n - 1:
-			assert_false(code in engine.day_arrivals, "on the road at the end of day %d" % (day + 1))
-	assert_true(code in engine.day_arrivals, "it arrives as day %d ends" % n)
+			assert_false(code in engine.outside.arrivals, "on the road at the end of day %d" % (day + 1))
+	assert_true(code in engine.outside.arrivals, "it arrives as day %d ends" % n)
 
 
 # --- realm channels -----------------------------------------------------------
@@ -318,7 +318,7 @@ func test_a_year_of_a_law_is_visible_against_the_drift() -> void:
 func test_the_flags_are_readable() -> void:
 	LawDecrees.decree(repo, s, "plunder", "allow")
 	for i in int(repo.bal("courier_max_days")) + 2:
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			break
 		CourierArrivals.ride_day(repo, s)
 	for code: String in _land_units():
@@ -484,7 +484,7 @@ func test_a_camp_whose_units_all_carry_the_decree_is_told() -> void:
 	var key := LawsHeld.TOWN_PREFIX + town
 	LawDecrees.decree(repo, s, "plunder", "allow")
 	var id := s.law_decree["plunder"].decree_id
-	s.couriers = []
+	s.post.couriers = []
 	assert_true(key in LawDecrees.delivery(repo, s, "plunder").missing, "no courier reached it")
 	var here: Array = []
 	for code: String in _land_units():

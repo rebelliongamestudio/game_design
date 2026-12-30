@@ -91,7 +91,7 @@ func _log_of(s: GameState, path: String, source: String) -> Array:
 
 
 func _scheduled(s: GameState, id: String) -> Array:
-	return s.event_state.scheduled.filter(func(e: EventState.Beat) -> bool:
+	return s.court.event_state.scheduled.filter(func(e: EventState.Beat) -> bool:
 		return e.event_id == id)
 
 
@@ -223,23 +223,23 @@ func test_every_councillor_opinion_change_has_a_reason() -> void:
 
 func test_loss_event_is_scheduled_and_text_names_no_realm() -> void:
 	var s := SuiteData.campaign(repo, 7)
-	EventState.edit_of(s).scheduled.clear()
-	s.pending_event = null
-	DefeatSystem.on_town_lost(repo, s, String(_town_and_garrison(s)[0]), _host("main"))
-	var due := _scheduled(s, DefeatSystem.EVENT_ID)
+	s.court.event_state_to_write().scheduled.clear()
+	s.court.close_event()
+	__lose(s, String(_town_and_garrison(s)[0]), _host("main"))
+	var due := _scheduled(s, WarBeats.LOST_TOWN)
 	assert_eq(due.size(), 1, "the beat is scheduled once")
 	assert_eq(due[0].due_tick, s.tick, "for the next roll")
 	# a chapter beat: chained only, never the random pool's
-	assert_true(repo.events_by_id.has(DefeatSystem.EVENT_ID), "findable by id")
+	assert_true(repo.events_by_id.has(WarBeats.LOST_TOWN), "findable by id")
 	for row in repo.events:
-		assert_ne(row.event_id, DefeatSystem.EVENT_ID, "not in the random pool")
-	var row := repo.events_by_id[DefeatSystem.EVENT_ID]
+		assert_ne(row.event_id, WarBeats.LOST_TOWN, "not in the random pool")
+	var row := repo.events_by_id[WarBeats.LOST_TOWN]
 	assert_eq(row.trigger, "never")
 	assert_eq(row.voice, "template", "fixed authored prose")
 	# authored prose, slots only
-	var authored := String(repo.event_scenes_authored.get(DefeatSystem.EVENT_ID, ""))
+	var authored := String(repo.event_scenes_authored.get(WarBeats.LOST_TOWN, ""))
 	assert_ne(authored.strip_edges(), "", "an authored scene")
-	assert_ne(String(repo.event_titles.get(DefeatSystem.EVENT_ID, "")).strip_edges(), "", "a title")
+	assert_ne(String(repo.event_titles.get(WarBeats.LOST_TOWN, "")).strip_edges(), "", "a title")
 	for slot: String in ["player_realm", "raider_realm", "neighbor_realm", "empire_realm"]:
 		var code := repo.resolve_realm(slot)
 		if code != "" and repo.kingdoms.has(code):
@@ -249,7 +249,7 @@ func test_loss_event_is_scheduled_and_text_names_no_realm() -> void:
 	# it fires off the queue, and its two choices carry signatures and reasons
 	var sys := EventSystem.new(repo)
 	var ev := sys.roll(s)
-	assert_eq(PendingEvent.id_of(ev), DefeatSystem.EVENT_ID)
+	assert_eq(PendingEvent.id_of(ev), WarBeats.LOST_TOWN)
 	assert_eq(ev.choices.size(), 2)
 	var out := sys.apply_choice(ev.choices[0].choice_id, s)
 	assert_not_null(out, "a choice resolves")
@@ -265,49 +265,54 @@ func test_a_town_after_a_town_is_not_told_in_the_same_words() -> void:
 	var sys := EventSystem.new(repo)
 	var told: Array[String] = []
 	for loss in 3:
-		EventState.edit_of(s).scheduled.clear()
-		s.pending_event = null
+		s.court.event_state_to_write().scheduled.clear()
+		s.court.close_event()
 		s.tick += 1
-		DefeatSystem.on_town_lost(repo, s, String(_town_and_garrison(s)[0]), _host("main"))
+		__lose(s, String(_town_and_garrison(s)[0]), _host("main"))
 		var ev := __war_beat(sys, s)
 		told.append(ev)
 		if ev != "":
-			sys.apply_choice(s.pending_event.choices[loss].choice_id, s)
+			sys.apply_choice(s.court.pending_event.choices[loss].choice_id, s)
 	assert_eq(told, ["war_01", "war_01b", ""] as Array[String])
 
 	s = SuiteData.campaign(repo, 7)
-	EventState.edit_of(s).scheduled.clear()
+	s.court.event_state_to_write().scheduled.clear()
 	s.council.erase("marshal")
-	EventState.edit_of(s).flags.append("town_lost_once")
-	DefeatSystem.on_town_lost(repo, s, String(_town_and_garrison(s)[0]), _host("main"))
+	s.court.event_state_to_write().flags.append("town_lost_once")
+	__lose(s, String(_town_and_garrison(s)[0]), _host("main"))
 	assert_eq(__war_beat(sys, s), "", "no Marshal to answer for the second")
+
+
+## The town falls to `host` as in SiegeSystem: the news of it, then what it costs.
+func __lose(s: GameState, town: String, host: String) -> SiegeNews.Cost:
+	NewsBus.post(repo, s, TownFell.of(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"), host, false))
+	return DefeatSystem.on_town_lost(repo, s, town, host)
 
 
 ## The war beat that the month's council opens on, "" for none.
 func __war_beat(sys: EventSystem, s: GameState) -> String:
 	var id := PendingEvent.id_of(sys.roll(s))
-	return id if id.begins_with(DefeatSystem.BEAT_PREFIX) else ""
+	return id if id.begins_with(WarBeats.BEAT_PREFIX) else ""
 
 
-## No dead war beat: every war_* row of the chapter table is one DefeatSystem
-## schedules or a variant a branch of WarBeats picks, and every beat
-## they schedule is a war_* row there.
+## No dead war beat: every war_* row of the chapter table is a lost town's or a variant a branch of WarBeats picks,
+## and every beat they schedule is a war_* row there.
 func test_every_war_beat_is_one_the_engine_schedules() -> void:
 	var war: Array = []
-	var scheduled: Array = DefeatSystem.BEATS.duplicate()
+	var scheduled: Array = WarBeats.BEATS.duplicate()
 	for branch: String in WarBeats.BRANCHES:
 		for rule: BranchRule in repo.chapter_branches[branch]:
 			if rule.event_id != "":
 				scheduled.append(rule.event_id)
 	for row in repo.chapter_events:
 		var id := row.event_id
-		if id.begins_with(DefeatSystem.BEAT_PREFIX):
+		if id.begins_with(WarBeats.BEAT_PREFIX):
 			war.append(id)
 			assert_has(scheduled, id, id + " is a war beat nothing schedules")
 	assert_gt(war.size(), 0, "the war's beats are in the chapter table")
 	for id: String in scheduled:
 		assert_has(war, id, id + " is scheduled but is no war_* chapter row")
-	assert_has(DefeatSystem.BEATS, DefeatSystem.EVENT_ID)
+	assert_has(WarBeats.BEATS, WarBeats.LOST_TOWN)
 
 
 ## The prologue is month-exact: a town that falls while a chain beat waits for
@@ -316,14 +321,14 @@ func test_every_war_beat_is_one_the_engine_schedules() -> void:
 func test_a_lost_town_never_delays_the_chain() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var sys := EventSystem.new(repo)
-	EventState.edit_of(s).scheduled = [EventState.Beat.new("c0_12", s.tick)]
-	s.pending_event = null
+	s.court.event_state_to_write().scheduled = [EventState.Beat.new("c0_12", s.tick)]
+	s.court.close_event()
 	assert_eq(PendingEvent.id_of(sys.roll(s)), "c0_12", "the last reckoning waits for its answer")
-	DefeatSystem.on_town_lost(repo, s, String(_town_and_garrison(s)[0]), _host("main"))
+	__lose(s, String(_town_and_garrison(s)[0]), _host("main"))
 	assert_not_null(sys.apply_choice("nothing", s), "answered: the ending is scheduled for next month")
-	assert_eq(PendingEvent.id_of(s.pending_event), DefeatSystem.EVENT_ID, "the lost town's beat, the same council")
+	assert_eq(PendingEvent.id_of(s.court.pending_event), WarBeats.LOST_TOWN, "the lost town's beat, the same council")
 	assert_not_null(sys.apply_choice("rally", s))
-	assert_null(s.pending_event, "nothing more is due")
+	assert_null(s.court.pending_event, "nothing more is due")
 	s.tick += 1
 	var ending := PendingEvent.id_of(sys.roll(s))
 	assert_true(ending in ["c0_13", "c0_14", "c0_14l", "c0_15", "c0_15p", "c0_16", "c0_16p"], "the chain's ending on its own tick, not " + ending)
@@ -333,21 +338,21 @@ func test_a_lost_town_never_delays_the_chain() -> void:
 
 func test_triggers_once_per_loss() -> void:
 	var s := SuiteData.campaign(repo, 7)
-	EventState.edit_of(s).scheduled.clear()
+	s.court.event_state_to_write().scheduled.clear()
 	s.metrics["treasury"] = 10000.0
 	var town := String(_town_and_garrison(s)[0])
 	var host := _host("main")
-	assert_not_null(DefeatSystem.on_town_lost(repo, s, town, host))
+	assert_not_null(__lose(s, town, host))
 	var after := [int(s.metrics["treasury"]), int(s.metrics["peasant_contentment"]), _opinions(s), s.world_log.size()]
-	assert_null(DefeatSystem.on_town_lost(repo, s, town, host), "the same loss again is nothing")
+	assert_null(__lose(s, town, host), "the same loss again is nothing")
 	assert_eq([int(s.metrics["treasury"]), int(s.metrics["peasant_contentment"]), _opinions(s), s.world_log.size()],
 		after, "nothing moves twice")
-	assert_eq(_scheduled(s, DefeatSystem.EVENT_ID).size(), 1, "one beat")
+	assert_eq(_scheduled(s, WarBeats.LOST_TOWN).size(), 1, "one beat")
 	assert_eq(s.town_losses.size(), 1)
 	assert_eq(s.town_losses[0].to_dict(), {"town": town, "host": host, "day": s.absolute_day()}, "the loss's key")
 	# the same town lost again another day is a new loss
 	s.day += 1
-	assert_not_null(DefeatSystem.on_town_lost(repo, s, town, host), "a second fall, another day")
+	assert_not_null(__lose(s, town, host), "a second fall, another day")
 	assert_eq(s.town_losses.size(), 2)
 
 
@@ -356,7 +361,7 @@ func test_capture_pays_the_cost_of_the_loss() -> void:
 	var main := _host("main")
 	var s := SuiteData.campaign(repo, 7)
 	s.metrics["treasury"] = 10000.0
-	EventState.edit_of(s).scheduled.clear()
+	s.court.event_state_to_write().scheduled.clear()
 	var town := _besiege(s, main)
 	var ev := HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.ai_hosts[main].target_id)))
 	assert_eq(String(s.ai_hosts[main].mode), "HOLD", "the town fell")
@@ -366,7 +371,7 @@ func test_capture_pays_the_cost_of_the_loss() -> void:
 	assert_lt(kinds.find("siege_fallen"), kinds.find("defeat_town_lost"), "the fall is told before its cost")
 	assert_eq(s.town_losses.size(), 1)
 	assert_eq(s.town_losses[0].town, town)
-	assert_eq(_scheduled(s, DefeatSystem.EVENT_ID).size(), 1, "the beat waits for the next roll")
+	assert_eq(_scheduled(s, WarBeats.LOST_TOWN).size(), 1, "the beat waits for the next roll")
 	# the battle letter gives the cost a line, with the event's own figure
 	var letter := MissiveWriter.battle_report(repo, s, [], LettersOfTheDay.told_in(repo, ev, LettersOfTheDay.Teller.BATTLE))
 	var text := "\n".join(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of_the_tables(repo), f.told())))
@@ -384,7 +389,7 @@ func test_letter_line_drops_a_zero_figure() -> void:
 	var town := String(_town_and_garrison(s)[0])
 	for case: Array in [[1500, 8, true, true], [0, 8, false, true], [1500, 0, true, false], [0, 0, false, false]]:
 		var e := {"kind": "defeat_town_lost", "town": town, "host": _host("main"), "day": s.absolute_day(),
-			"gold": case[0], "morale": case[1], "opinion": [], "event_id": ""}
+			"gold": case[0], "morale": case[1], "opinion": []}
 		var letter := MissiveWriter.battle_report(repo, s, [], SiegeNews.of_rows([e]))
 		var text := "\n".join(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of_the_tables(repo), f.told())))
 		assert_false(text.contains("[missing template"), text)
@@ -422,8 +427,8 @@ func test_campaign_continues_after_losing_a_town() -> void:
 	if s.tick == 0:
 		engine.advance(s)               # the reign's opening tick, as a new reign plays it
 	# the prologue's own queue cleared, so the loss's beat is the next due
-	EventState.edit_of(s).scheduled.clear()
-	s.pending_event = null
+	s.court.event_state_to_write().scheduled.clear()
+	s.court.close_event()
 	_besiege(s, main)
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.ai_hosts[main].target_id)))
 	assert_eq(s.town_losses.size(), 1, "a town is lost")
@@ -441,7 +446,7 @@ func test_campaign_continues_after_losing_a_town() -> void:
 			engine.events.apply_choice(r.event.choices[0].choice_id, s)
 	assert_eq(s.absolute_day(), day0 + 40, "the clock ran on, forty days")
 	assert_gt(s.tick, tick0, "the month turned")
-	assert_true(fired.has(DefeatSystem.EVENT_ID), "the beat was played at the month's roll: %s" % [fired])
+	assert_true(fired.has(WarBeats.LOST_TOWN), "the beat was played at the month's roll: %s" % [fired])
 	# the save holds, the loss with it
 	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_list(back.town_losses), StateRecord.save_list(s.town_losses), "the loss survives the save")

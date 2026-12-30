@@ -1,6 +1,6 @@
 class_name Missive
 extends StateRecord
-## One letter to the crown, an entry of GameState.missives: what it is about, its title and what it
+## One letter to the crown, an entry of PostData.missives: what it is about, its title and what it
 ## says, a fact a line. Each subject writes its own letters; MissiveLog files them and is the one that
 ## changes a filed letter. Whole numbers and strings only.
 ## A StateRecord (docs/architecture/KERNEL_INTERNALS.md §4): a writer takes one with edit_of.
@@ -115,13 +115,10 @@ class Terms:
 
 
 ## What a letter of the Marshal's on supplies, deserters or plunder is about (ArmyLetters.about).
-## `gathers` is only read and kept: letters of older saves have it.
 class SupplyNews:
 	extends StateRecord
 
 	var about: Array[String] = []
-	@export_group(UNLESS_AT_REST)
-	var gathers := false
 
 
 ## The battle a report tells of: its `details` (BattleReport.for_realm, null until it is over) and
@@ -164,7 +161,7 @@ var title: Variant = ""
 var facts: Array[Fact] = []
 var opened := false  ## the king has read it, on his desk or in its dialog
 @export_group(UNLESS_AT_REST)
-var seen := false    ## he knows of it from its dialog, not from the board (GameState.missives_seen_id)
+var seen := false    ## he knows of it from its dialog, not from the board (PostData.missives_seen_id)
 var bond: Terms = null         ## a bond's page while the bond stands
 @export_group(FLAT_PARTS)
 var supply: SupplyNews = null  ## a letter on supplies, deserters or plunder
@@ -204,11 +201,6 @@ static func from_dict(row: Dictionary) -> Missive:
 	return m
 
 
-## Fills the empty `missives` from a save.
-static func load_all(rows: Array, missives: Array[Missive]) -> void:
-	missives.assign(rows.map(from_dict))
-
-
 func to_dict() -> Dictionary:
 	var row := super()
 	row["subject"] = subject.to_dict()
@@ -236,14 +228,6 @@ func clone() -> Missive:
 
 func fingerprint() -> int:
 	return hash([super(), subject.key(), orders.map(func(offer: OrderOffer) -> int: return offer.fingerprint())])
-
-
-## The letter `id` of `state`, to be written (StateRecord.edit).
-static func edit_of(state: GameState, id_of_it: int) -> Missive:
-	var i := state.missives.find_custom(func(m: Missive) -> bool: return m.id == id_of_it)
-	var m := StateRecord.edit_at(state.missives, i) as Missive
-	m.touch()
-	return m
 
 
 ## Its line `key`, or null. Of two with one key the later stands.

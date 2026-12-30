@@ -48,7 +48,7 @@ func orders(state: GameState, able: Array) -> Array:
 	if __wants_guard and __guard == "":
 		for code: String in __soonest(state, able).slice(0, 1):
 			out.append(["guard", __march(code)])
-	for letter: Missive in state.missives.filter(func(m: Missive) -> bool: return m.day > __read_to):
+	for letter: Missive in state.post.missives.filter(func(m: Missive) -> bool: return m.day > __read_to):
 		if letter.kind == CapitalLetters.KIND:
 			for offer in MissiveBoard.orders_of(__repo, state, letter):
 				if Msg.is_ok(offer.error) and int(offer.label["params"]["days"]) <= IN_TIME:
@@ -57,7 +57,7 @@ func orders(state: GameState, able: Array) -> Array:
 			for code: String in __soonest(state, able).slice(0, NEAREST):
 				if __days(state, code) <= IN_TIME:
 					out.append(["way", __march(code)])
-	for letter in state.missives:
+	for letter in state.post.missives:
 		__read_to = maxi(__read_to, letter.day)
 	return out
 

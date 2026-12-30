@@ -51,7 +51,7 @@ func _way() -> String:
 ## An enemy's town says what a siege of it wants next: a spy, his report, then the army.
 func test_an_enemys_town_says_what_it_takes_to_besiege_it() -> void:
 	assert_eq(_way(), "card.siege.march_there", "the crown has its report")
-	siege.state.missives.clear()
+	siege.state.post.missives.clear()
 	assert_eq(_way(), "card.siege.spy_first")
 	CourierSystem.dispatch_spy(siege.repo, siege.state, siege.repo.burgs[siege.town].at)
 	assert_eq(_way(), "card.siege.spy_rides")

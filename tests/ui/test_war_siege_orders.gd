@@ -65,8 +65,8 @@ func test_the_cards_and_the_letter_lead_to_the_siege() -> void:
 	var board: MissiveScreen = load("res://scenes/screens/missive_screen.tscn").instantiate()
 	add_child_autofree(board)
 	watch_signals(board)
-	var letter: Missive = session.kernel.state.missives.filter(func(m: Missive) -> bool: return m.kind == SiegeLetters.KIND)[-1] \
-		if session.kernel.state.missives.any(func(m: Missive) -> bool: return m.kind == SiegeLetters.KIND) else null
+	var letter: Missive = session.kernel.state.post.missives.filter(func(m: Missive) -> bool: return m.kind == SiegeLetters.KIND)[-1] \
+		if session.kernel.state.post.missives.any(func(m: Missive) -> bool: return m.kind == SiegeLetters.KIND) else null
 	if letter == null:   # the king is away: the camp's letter still rides
 		var id: int = session.fixture(func(s: GameState) -> Variant: return MissiveLog.add(siege.repo, s, Missive.new(SiegeLetters.KIND,
 			"credible", s.absolute_day(), MapTargets.on_map(siege.repo, MapTarget.burg(siege.town)), "The camp", [])))
@@ -83,9 +83,9 @@ func test_the_cards_and_the_letter_lead_to_the_siege() -> void:
 func _comes() -> void:
 	await wait_process_frames(3)
 	session.fixture(func(s: GameState) -> void:
-		assert_false(s.couriers.is_empty(), "a courier has it")
-		while not s.couriers.is_empty():
-			CourierArrivals.deliver(session.kernel.data, s, s.couriers.pop_front()))
+		assert_false(s.post.couriers.is_empty(), "a courier has it")
+		while not s.post.couriers.is_empty():
+			CourierArrivals.deliver(session.kernel.data, s, s.post.couriers.pop_front()))
 	await wait_process_frames(3)
 
 

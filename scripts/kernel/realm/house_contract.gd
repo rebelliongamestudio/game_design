@@ -237,12 +237,6 @@ static func forgive_worth(repo: DataRepository, state: GameState, family: String
 		else mini(int(repo.bal("house_memory_forgive")) * gold / month_dues, most)
 
 
-## What the player knows of a house's purse: the newest Steward's letter that
-## states it; with none, null, and he has only its band (purse_band).
-static func purse_known(state: GameState, family: String) -> Missive.Found:
-	return MissiveLog.newest_with(state, "purse@" + family)
-
-
 ## What is commonly said of a purse, by itself against the month's tax:
 ## "poor", "sound" or "rich".
 static func purse_band(repo: DataRepository, state: GameState, family: String) -> String:

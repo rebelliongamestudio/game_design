@@ -3,7 +3,7 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const ViewTests := preload("res://tests/kernel/battle/test_task_view_intel.gd")
 const Rows := preload("res://tests/view_rows.gd")
-const WarrantRider := preload("res://tests/fixtures/warrant_rider.gd")
+const WarrantGiven := preload("res://tests/fixtures/warrant_given.gd")
 
 func _fixture() -> Dictionary:
 	var helper := ViewTests.new()
@@ -72,9 +72,9 @@ func test_received_law_and_delivery_revalidate_actual_condition() -> void:
 	f.state.law_in_force.clear()
 	var quote := _quote(f)
 	assert_eq(quote.reason, Msg.ok())
-	var courier := WarrantRider.send(f.repo, f.state, _request(quote))
+	var id: String = WarrantGiven.give(f.repo, f.state, _request(quote))
 	var paid := int(f.state.metrics.treasury)
 	_remove_fit(f)
-	assert_eq(CourierArrivals.deliver(f.repo, f.state, courier).what, "lapsed")
+	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, id).status, "invalid")
 	assert_eq(int(f.state.metrics.treasury), paid, "Delivery failure does not charge again")
 	assert_null(BattleTaskSystem.current(f.state, f.a))

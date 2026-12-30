@@ -97,8 +97,8 @@ func test_a_town_taken_or_lost_and_a_wars_end_open_the_dialog() -> void:
 		var data := session.kernel.data
 		var ids: Array[int] = []
 		SiegeLetters.route(data, st, SiegeNews.of_rows([{"kind": "siege_ours_taken", "town": town, "day": st.absolute_day(), "days": 12, "sack": 0}]))
-		CourierArrivals.deliver(data, st, st.couriers.pop_back())
-		ids.append(st.missives[-1].id)
+		CourierArrivals.deliver(data, st, st.post.couriers.pop_back())
+		ids.append(st.post.missives[-1].id)
 		ids.append(MissiveLog.add(data, st, MissiveWriter.battle_report(data, st, [], SiegeNews.of_rows([{"kind": "siege_fallen", "host": "main", "town": town,
 			"day": st.absolute_day(), "days": 9, "garrison_out": 1}]))))
 		st.revolt = Revolt.of("half_brother", data.resolve_realm("rebel_realm"), st.absolute_day(), [], town)
@@ -374,11 +374,11 @@ func test_two_battles_and_a_spy_open_one_after_the_other() -> void:
 	assert_false(r.reports.none_waiting(), "time waits for the last of them")
 
 
-## A battle's report that a rider of an older save brings flies in like any other letter, and opens the result.
-func test_a_riders_report_opens_the_result_from_its_letter() -> void:
+## The letter of a quiet battle flies in like any other, and opens the result.
+func test_a_quiet_battles_letter_opens_the_result() -> void:
 	var r: GameRoot = await _root()
 	session.clock.set_speed(1)
-	var id := _battle_letter("king_report", 9)
+	var id := _battle_letter("battle", 9, {"why": "rout_defender", "winner": "att"}, true)
 	r.reports.on_new_missives([id])
 	assert_eq(session.clock.speed, 1, "no interruption")
 	assert_true(r.battles.report_panel == null or not r.battles.report_panel.visible)
@@ -387,7 +387,7 @@ func test_a_riders_report_opens_the_result_from_its_letter() -> void:
 	r.missive_screen().result_requested.emit(9)
 	assert_true(r.battles.report_panel.visible)
 	assert_false(session.clock.is_holding("battle_result"), "a window the player opened holds nothing")
-	_battle_letter("king_report", 10)
+	_battle_letter("battle", 10, {"why": "rout_defender", "winner": "att"}, true)
 	r.battles.report_panel.get_node("%Account").button_pressed = true
 	r.battles.refresh_panel()
 	assert_eq(r.battles.report_panel.battle_id(), 9, "a refresh keeps the battle it was opened for")

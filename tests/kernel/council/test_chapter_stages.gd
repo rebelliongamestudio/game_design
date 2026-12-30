@@ -17,19 +17,19 @@ var s: GameState
 func before_each() -> void:
 	data = SuiteData.repo()
 	s = SuiteData.campaign(data, 42)
-	EventState.edit_of(s).scheduled.clear()
+	s.court.event_state_to_write().scheduled.clear()
 
 
 ## `event_id` before the king, unanswered.
 func __open(event_id: String) -> void:
-	EventState.edit_of(s).scheduled = [EventState.Beat.new(event_id, s.tick)]
+	s.court.event_state_to_write().scheduled = [EventState.Beat.new(event_id, s.tick)]
 	assert_eq(PendingEvent.id_of(EventSystem.new(data).roll(s)), event_id)
 
 
 func __answer(event_id: String, choice_id: String) -> void:
 	__open(event_id)
 	assert_not_null(EventSystem.new(data).apply_choice(choice_id, s), event_id + " " + choice_id)
-	s.pending_event = null
+	s.court.close_event()
 
 
 func __moves(arc: String) -> Array:
@@ -158,7 +158,7 @@ func test_an_answer_that_ends_a_story_closes_it_at_once() -> void:
 
 func test_an_answer_ends_no_story_before_its_first_month() -> void:
 	s.tick = 12
-	EventState.edit_of(s).flags.append("border_lost")
+	s.court.event_state_to_write().flags.append("border_lost")
 	__answer("c0_12", "nothing")
 	assert_eq(ChapterArcs.outcome_of(s, SPEARS), "")
 
@@ -179,7 +179,7 @@ func test_the_record_is_saved_as_it_stands() -> void:
 ## A save from before the stages were kept has each story at its stage from the next month on.
 func test_an_earlier_save_finds_its_stages() -> void:
 	s.tick = 15
-	EventState.edit_of(s).once.append_array(["c0_07", "war_02e", "c0_21"])
+	s.court.event_state_to_write().once.append_array(["c0_07", "war_02e", "c0_21"])
 	ChapterArcs.settle_month(data, s)
 	assert_eq(ChapterArcs.stage_of(s, CROWD), "hungry_gap")
 	assert_eq(__moves(SPEARS), [{"tick": 15, "stage": "muster", "reason": Msg.make("data.arc_stage.spears.2.reason")}])

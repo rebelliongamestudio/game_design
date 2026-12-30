@@ -66,9 +66,9 @@ func play(seed_value: int) -> Dictionary:
 			if player.state().tick == before:
 				spoke = not __hear(player, rng, out).is_empty() or spoke
 		var month := player.state().tick
-		if player.state().pending_event == null:
+		if player.state().court.pending_event == null:
 			out["eligible"][month] = events.eligible(player.state()).size()
-			if player.state().event_state.pity > int(repo.bal("event_pity_ticks")):
+			if player.state().court.event_state.pity > int(repo.bal("event_pity_ticks")):
 				(out["dry"] as Array).append(month)
 		var heard := __hear(player, rng, out)
 		if heard.all(func(id: String) -> bool: return id.begins_with(POOL)):
@@ -87,7 +87,7 @@ func play(seed_value: int) -> Dictionary:
 ## (`schedule_day:`) the days are played: a month at once opens one such scene at most, and the others
 ## would come a month each, in the months the story leaves to the pool. False when the kernel stopped.
 func __go_on(player: Policies) -> bool:
-	if by_day or player.state().event_state.scheduled.any(func(beat: EventState.Beat) -> bool: return beat.due_day > 0):
+	if by_day or player.state().court.event_state.scheduled.any(func(beat: EventState.Beat) -> bool: return beat.due_day > 0):
 		return player.play_day().status == Progress.COMPLETE
 	return player.play_month() != null
 
@@ -95,8 +95,8 @@ func __go_on(player: Policies) -> bool:
 ## Answers whatever waits for the king, those of the pool noted in `out`: the ids, in order.
 func __hear(player: Policies, rng: RandomNumberGenerator, out: Dictionary) -> Array[String]:
 	var heard: Array[String] = []
-	while player.state().pending_event != null:
-		var ev := player.state().pending_event
+	while player.state().court.pending_event != null:
+		var ev := player.state().court.pending_event
 		heard.append(ev.event_id)
 		if ev.event_id.begins_with(POOL):
 			(out["fired"] as Array).append([player.state().tick, ev.event_id])

@@ -24,8 +24,8 @@ func after_each() -> void:
 func __court(renaissance := 0, chivalry := 0) -> GameRoot:
 	session.run(&"start_campaign", [44])
 	session.run(&"next_tick")
-	if session.kernel.state.pending_event != null:
-		session.run(&"apply_event_choice", [session.kernel.state.pending_event.choices[0].choice_id])
+	if session.kernel.state.court.pending_event != null:
+		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
 	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 9000.0)
 	var r: GameRoot = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(r)
@@ -196,8 +196,8 @@ func test_its_letters_are_news_and_open_it() -> void:
 	var r: GameRoot = await __court(__bound("renaissance"))
 	var repo := session.kernel.data
 	var ids: Array = session.fixture(func(s: GameState) -> Variant: return [
-		MissiveLog.add(repo, s, RealmLetters.learning_open(repo, s, repo.learnings["bombard"])),
-		MissiveLog.add(repo, s, RealmLetters.mastered(repo, s, repo.learnings["bombard"]))])
+		MissiveLog.add(repo, s, MonthLetters.learning_open(repo, s, repo.learnings["bombard"])),
+		MissiveLog.add(repo, s, MonthLetters.mastered(repo, s, repo.learnings["bombard"]))])
 	watch_signals(session)
 	r.reports.on_new_missives(ids)
 	assert_eq([0, 1].map(func(i: int) -> String:

@@ -121,19 +121,19 @@ func test_a_storm_thrown_back_waits_for_another_order() -> void:
 func test_a_courier_carries_it_to_the_commander_there() -> void:
 	_set_out("town")
 	siege.rides = true
-	siege.state.couriers.clear()   # the letter that the siege is laid
+	siege.state.post.couriers.clear()   # the letter that the siege is laid
 	var lead := SiegeOrders.commander(repo, siege.state, town)
 	var before := float(siege.state.metrics["treasury"])
 	assert_eq(siege.give(_plan({"blockade": 100})), Msg.ok())
-	assert_eq(siege.state.couriers.size(), 1)
-	assert_eq(siege.state.couriers[0].target, lead)
+	assert_eq(siege.state.post.couriers.size(), 1)
+	assert_eq(siege.state.post.couriers[0].target, lead)
 	assert_almost_eq(float(siege.state.metrics["treasury"]),
 		before - OrderCost.gold_of(repo, "SIEGE_PLAN") - CourierKind.fee_of(repo, CourierKind.ORDINARY), 0.01)
 	assert_eq(siege.record().alloc, {}, "not before he arrives")
 	var saved := SuiteData.reloaded(siege.state)
 	assert_eq(saved.to_dict(), siege.state.to_dict(), "a save keeps what he carries")
 	for _i: int in 6:
-		if siege.state.couriers.is_empty():
+		if siege.state.post.couriers.is_empty():
 			break
 		siege.day()
 	assert_eq(siege.record().alloc.get("blockade"), 100)
@@ -143,14 +143,14 @@ func test_a_courier_carries_it_to_the_commander_there() -> void:
 func test_one_order_to_storm_rides_at_a_time() -> void:
 	_set_out("town")
 	siege.rides = true
-	siege.state.couriers.clear()   # the letter that the siege is laid
+	siege.state.post.couriers.clear()   # the letter that the siege is laid
 	repo.balance["courier_base_km_per_day"] = 80.0
 	assert_eq(siege.give(_storm()), Msg.ok())
-	var days := CourierSystem.days_left(repo, siege.state, siege.state.couriers[0])
+	var days := CourierSystem.days_left(repo, siege.state, siege.state.post.couriers[0])
 	var rides := Msg.make("order.refused.siege_storm_rides", {"town": town, "days": days})
 	var paid := float(siege.state.metrics["treasury"])
 	assert_eq(siege.give(_storm()), rides)
-	assert_eq([siege.state.couriers.size(), float(siege.state.metrics["treasury"])], [1, paid], "nobody else sent, nothing paid")
+	assert_eq([siege.state.post.couriers.size(), float(siege.state.metrics["treasury"])], [1, paid], "nobody else sent, nothing paid")
 	assert_eq(siege.give(_plan({"blockade": 100})), Msg.ok(), "another order rides all the same")
 	var letter := Missive.new(SiegeLetters.KIND, "credible", siege.state.absolute_day(), MapTargets.on_map(repo, MapTarget.burg(town)), "", [])
 	var offer := MissiveBoard.orders_of(repo, siege.state, letter)[0]

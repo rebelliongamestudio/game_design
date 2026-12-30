@@ -711,9 +711,15 @@ static func __reason_of(entry: Change.Entry) -> Variant:
 	return Msg.make("dev.unknown_to_the_king", {"said": entry.reason}) if DevMode.on else Msg.make("house.reason.unknown")
 
 
+## What the player knows of a house's purse: the newest Steward's letter that
+## states it; with none, null, and he has only its band (purse_band).
+static func purse_known(state: GameState, family: String) -> Missive.Found:
+	return MissiveLog.newest_with(state, "purse@" + family)
+
+
 ## A house's page (docs/design/ECONOMY_SYSTEM.md §9): who speaks for it, its
 ## regard of the crown and what makes it up, its purse as far as it is known
-## (HouseContract.purse_known), its dues a month and what it owes, both exact;
+## (`purse_known`), its dues a month and what it owes, both exact;
 ## its men, exact (__say_men); what the crown owes it on its loans and,
 ## while one stands, the oldest one's term; then the newest entries of its log
 ## (__told), each a row named by its reason; its orders press, forgive, summon,
@@ -730,7 +736,7 @@ static func house_card(repo: DataRepository, state: GameState, family: String) -
 	var book := HouseBook.of(state, family)
 	var voice := MapManors.house_voice(repo, state, family)
 	var month := RealmEconomy.purses(repo, state).houses[family]
-	var known := HouseContract.purse_known(state, family)
+	var known := purse_known(state, family)
 	var title := Msg.make("card.house", {"house": family})
 	var card := FactCard.new("house", family, title, repo.resolve_realm("player_realm"), family)
 	card.house = family

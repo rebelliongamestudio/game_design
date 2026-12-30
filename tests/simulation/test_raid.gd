@@ -25,7 +25,7 @@ func _foray() -> String:
 
 ## One day through the session: a parley and a battle's decision answered as the commander
 ## would, a face-off's notice acknowledged, every council beat answered with
-## its first choice. Noted in `seen`: the foray's beat (DefeatSystem.BEAT_PREFIX),
+## its first choice. Noted in `seen`: the foray's beat (WarBeats.BEAT_PREFIX),
 ## and each battle the foray fights, by id, as {codes: the player's regiments
 ## in it and their houses, last_day: the last day it stood}; and `lost_days`, each day it lost a field.
 func _day(seen: Dictionary) -> void:
@@ -50,11 +50,11 @@ func _day(seen: Dictionary) -> void:
 	var lost: int = _state().ai_hosts[_foray()].field_lost_day
 	if lost >= 0 and not lost in (seen["lost_days"] as Array):
 		(seen["lost_days"] as Array).append(lost)
-	while _state().pending_event != null:
-		var id := _state().pending_event.event_id
-		if id.begins_with(DefeatSystem.BEAT_PREFIX):
+	while _state().court.pending_event != null:
+		var id := _state().court.pending_event.event_id
+		if id.begins_with(WarBeats.BEAT_PREFIX):
 			seen["beat"] = id
-		session.run(&"apply_event_choice", [_state().pending_event.choices[0].choice_id])
+		session.run(&"apply_event_choice", [_state().court.pending_event.choices[0].choice_id])
 
 
 ## A run from the campaign's start until the foray's beat opens, `each_day`
@@ -110,7 +110,7 @@ func _idle(code: String) -> bool:
 	var entry: Regiment = _state().regiments[code]
 	return not HouseLevies.engaged(session.kernel.data, _state(), code) and ArmyAttack.foe_of(_state(), code) == "" \
 		and not entry.tie.battle_retreat \
-		and not _state().couriers.any(func(r: Courier) -> bool: return r.target == code)
+		and not _state().post.couriers.any(func(r: Courier) -> bool: return r.target == code)
 
 
 ## The border rumour's SUMMON pressed the day after it is filed (the first the
@@ -123,7 +123,7 @@ func test_the_rumours_summons_beats_the_foray_with_the_houses_men() -> void:
 	var seen := _played(func(_seen: Dictionary) -> void:
 		var data := session.kernel.data
 		if String(run["house"]) == "":
-			for m in _state().missives:
+			for m in _state().post.missives:
 				if m.kind != "rumour":
 					continue
 				for offer in MissiveBoard.orders_of(data, _state(), m):

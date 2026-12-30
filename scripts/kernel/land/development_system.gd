@@ -33,7 +33,7 @@ static func seed(repo: DataRepository, state: GameState) -> void:
 		state.development[realm] = entry
 
 
-## A save from before the axes (the kernel's load_campaign).
+## Seeds what a loaded reign lacks, once a table has gained a row (the kernel's load_campaign).
 static func ensure(repo: DataRepository, state: GameState) -> void:
 	DevelopmentSystem.seed(repo, state)
 
@@ -91,7 +91,7 @@ static func tier_for(repo: DataRepository, axis: String, score_value: int, confi
 
 ## Move a score by `delta` (clamped to 0..1000) for a reason. Returns the
 ## line it wrote in the log, between the tiers before and after; null when
-## nothing moved. A tier change sets its crossing flag.
+## nothing moved. A change of tier is told on the bus (DevelopmentTierMoved).
 ## `reason` is a message (Msg); a String is shown as written.
 static func move(repo: DataRepository, state: GameState, realm: String, axis: String,
 		delta: int, reason: Variant) -> Change.Entry:
@@ -107,36 +107,11 @@ static func move(repo: DataRepository, state: GameState, realm: String, axis: St
 	var to_tier := tier_for(repo, axis, after, from_tier)
 	state.development[realm][axis] = after
 	state.development[realm]["tier_" + axis] = to_tier
-	if to_tier != from_tier:
-		_flag(repo, state, realm, axis, from_tier, to_tier)
 	var entry := Change.Entry.of(state.tick, DevelopmentTier.path_of(realm, axis), "", reason).by(applied, true).between(str(from_tier), str(to_tier))
 	ChangeLog.add(state.development_log, entry, maxi(int(repo.bal("dev_log_keep")), 1))
+	if to_tier != from_tier:
+		NewsBus.post(repo, state, DevelopmentTierMoved.of(realm, axis, from_tier, to_tier))
 	return entry
-
-
-static func _flag(repo: DataRepository, state: GameState, realm: String, axis: String,
-		from_tier: int, to_tier: int) -> void:
-	var story := EventState.edit_of(state)
-	var up := to_tier > from_tier
-	var prefixes: Array = []
-	if realm == repo.resolve_realm("player_realm"):
-		prefixes.append("dev_%s" % axis)
-	else:
-		# A foreign crossing is named by the SLOT the realm fills (authored
-		# triggers name slots, never a pack's kingdom codes); a realm in two
-		# slots raises both flags.
-		for slot: String in SLOTS:
-			if slot != "player_realm" and repo.resolve_realm(slot) == realm:
-				prefixes.append("dev_foreign_%s_%s" % [slot, axis])
-		if prefixes.is_empty():
-			prefixes.append("dev_foreign_%s_%s" % [realm, axis])
-	# Every tier crossed gets its flag (a score may jump several tiers).
-	for prefix: String in prefixes:
-		var n := from_tier
-		while n != to_tier:
-			n += 1 if up else -1
-			var name := "%s_%s_%d" % [prefix, "up" if up else "down", n if up else n + 1]
-			story.raise_flag(name)
 
 
 ## The player realm's drift lines on `axis` from the laws: every law_effects row whose channel is

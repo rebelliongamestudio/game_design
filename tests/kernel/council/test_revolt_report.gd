@@ -15,7 +15,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 7)
 	s.tick = 33
 	s.day = 1
-	s.pending_event = null
+	s.court.close_event()
 	s.sight.sightings.clear()
 	FactionSystem.found(data, s, PARTY, "obstruction", 70, ["char_lady_corina", "char_lord_edgar"])
 	Faction.edit_of(s, PARTY).told = "obstruction"
@@ -71,7 +71,7 @@ func test_no_line_leaves_a_slot_or_a_key() -> void:
 		var said: Array = __lines().values().map(func(line: Array) -> String: return line[2])
 		for f in FactionCards.card(data, s, PARTY).facts:
 			said.append(__said(f.text))
-		for f in s.missives.back().facts:
+		for f in s.post.missives.back().facts:
 			said.append_array([__said(f.label), __said(f.told())])
 		for text: String in said:
 			assert_false("{" in text or "revolt." in text, text)
@@ -86,7 +86,7 @@ func test_only_what_was_seen_of_them_is_counted() -> void:
 
 
 func test_the_letter_of_the_rising_tells_it_too() -> void:
-	var letter: Missive = s.missives.back()
+	var letter: Missive = s.post.missives.back()
 	var codes := letter.facts.map(func(f: Missive.Fact) -> String: return f.key)
 	for code: String in ["houses", "land", "win", "lose", "until"]:
 		assert_has(codes, code)
