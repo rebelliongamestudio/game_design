@@ -452,6 +452,22 @@ func test_playing_a_clip_loops_a_copy_never_the_shared_animation() -> void:
 	again.free()
 
 
+## Only the clip that plays is copied: a drill chosen while another runs plays too, and so does the first, chosen again.
+func test_each_drill_plays_when_it_is_chosen_while_another_runs() -> void:
+	var fig: WarInkFigure = panel.get_node("%Figure")
+	var clips := fig.show_arm("cavalry")
+	assert_gt(clips.size(), 1)
+	var player := Map3DUnits.find_anim(fig)
+	for clip: String in [clips[0], clips[1], clips[0]]:
+		fig.play(clip)
+		player.advance(0.1)
+		assert_eq(player.current_animation, clip)
+		assert_true(player.is_playing())
+		assert_almost_eq(player.current_animation_position, 0.1, 0.01, "from its beginning")
+		assert_eq(fig.loop_of(clip), Animation.LOOP_LINEAR)
+	assert_eq(fig.clips(), clips, "and none is lost")
+
+
 func test_take_apart_shows_only_when_the_arms_parts_exist() -> void:
 	panel.open_for(code)
 	var arm := Units.arm_of(session.kernel.data, Units.row(session.kernel.data, code))
