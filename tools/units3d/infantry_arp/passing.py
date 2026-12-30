@@ -1,8 +1,8 @@
-"""The foot's charge and the blows given and taken as two lines run through each other, made on the infantry's rigged
-source.
+"""The foot's clips for foot against foot: the charge, the advance, the outer files' side-walk and the closed formation,
+with the blows given and taken as two lines go through each other; made on the infantry's rigged source.
 
 In the open Blender, on the clips' work file, with `__file__` set to this file's path: `exec()` this file, then
-`run_past(names)` for names of `RUNS`, then `falls["report"](names)`. 30 frames a second, a key a frame, from frame 1.
+`run_past(names)` for names of `CLIPS`, then `falls["report"](names)`. 30 frames a second, a key a frame, from frame 1.
 
 Nobody stops (issue #2259), so every clip here is ONE stride of the gait it is given in (`GAITS`): its legs are the
 capture's, its first frame and its last are the gait's own, and any clip of a gait follows any other of it. The crouched
