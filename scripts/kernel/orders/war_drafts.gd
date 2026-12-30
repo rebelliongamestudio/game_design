@@ -122,6 +122,15 @@ static func deploy(repo: DataRepository, state: GameState, actions: ActionSystem
 	return out
 
 
+## The regiments `standing` have come to stand: a halt pencilled for one has nothing left to stop. A new march still
+## stands, and a halt with a hold of its own still has its stance to give.
+static func strike_idle_halts(state: GameState, standing: Array[String]) -> void:
+	for code in standing:
+		var draft := WarDraft.of(state, code)
+		if draft != null and draft.only_halts():
+			state.orders.strike_draft(code)
+
+
 ## Every real order `draft` stands for, given to `code`, in the order they run: the supply
 ## point (SUPPLY_POINT_SET, only for a town its line does not draw on
 ## already), the load (SUPPLY_CARRY_SET, only when it changes the
