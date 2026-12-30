@@ -59,22 +59,17 @@ static func rouse(repo: DataRepository, state: GameState, code: String, town: St
 	state.foes[code] = entry
 
 
-## Wakes siege `id`'s standing garrison (standing_at of the record's
-## defender) when the defender is not the crown (its units always have
-## state). The record's `woken` lists them, and with them those of the town
-## that were met before and stand at their post. Returns their codes.
-static func wake(repo: DataRepository, state: GameState, id: String) -> Array:
-	var rec: Siege = state.sieges.get(id)
-	var town := rec.town if rec != null else ""
-	var defender := rec.defender if rec != null else ""
-	if town == "" or defender == "" or defender == repo.resolve_realm("player_realm"):
+## Wakes the standing garrison (standing_at) of `town`, which `defender` holds against a siege, when he is
+## not the crown (its units always have state). Returns the codes of those woken, and with them those of the town
+## that were met before and stand at their post.
+static func wake(repo: DataRepository, state: GameState, town: String, defender: String) -> Array:
+	if defender == "" or defender == repo.resolve_realm("player_realm"):
 		return []
 	for c: String in standing_at(repo, state, town, defender):
 		rouse(repo, state, c, town)
 	var codes := state.foes.keys().filter(func(c: String) -> bool:
 		return at_post(repo, state, c, town) and ArmySystem.realm_of(repo, c, state) == defender)
 	codes.sort()
-	Siege.edit_of(state, id).add_woken(codes)
 	return codes
 
 
@@ -87,10 +82,7 @@ static func wake(repo: DataRepository, state: GameState, id: String) -> Array:
 ## ordinary foe and loses the mark. Run right after the day's sight (Sight.update), which
 ## leaves in `known` (SightData.sightings) everybody seen or remembered.
 static func send_back(repo: DataRepository, state: GameState, known: Dictionary[String, Sighting]) -> Array:
-	var listed := {}
-	for id: String in state.sieges:
-		for c: String in state.sieges[id].woken:
-			listed[String(c)] = true
+	var listed := Siege.woken_units(state)
 	var codes: Array = []
 	for c: String in state.foes:
 		if state.foes[c].garrison_of != "" and not listed.has(c) \
@@ -170,17 +162,14 @@ static func size(repo: DataRepository, state: GameState, town: String) -> Dictio
 	return out
 
 
-## Raises the militia of siege `id`'s town when it has no defenders
+## Raises the militia of `town`, for siege `id`, when it has no defenders
 ## (ArmyGround.defenders_of) and no unit on its seat (a standing one
-## is woken instead): one unit "militia:<id>" of the size (size), for the record's
-## defender, its men one commoner cohort enlisted from the town's province
+## is woken instead): one unit "militia:<id>" of the size (size), for `defender`, its men one commoner cohort enlisted from the town's province
 ## (MilitaryRoster.mobilize, reason "militia of <town> raised"), an army_roster
 ## row with its equipment and its `figure` (FIGURE), standing on the town's
-## seat. The record's `militia` lists it. Returns the unit's code, "" when none is raised.
-static func raise(repo: DataRepository, state: GameState, id: String) -> String:
-	var rec: Siege = state.sieges.get(id)
-	var town := rec.town if rec != null else ""
-	if town == "" or not ArmyGround.defenders_of(repo, state, town).is_empty() \
+## seat. Returns the unit's code, "" when none is raised.
+static func raise(repo: DataRepository, state: GameState, id: String, town: String, defender: String) -> String:
+	if not ArmyGround.defenders_of(repo, state, town).is_empty() \
 			or ArmySeats.seat_of(repo, state, town) != "":
 		return ""
 	var arms := size(repo, state, town)
@@ -196,7 +185,6 @@ static func raise(repo: DataRepository, state: GameState, id: String) -> String:
 		MilitaryCohort.of(code + ":commoner", code, prov, FIELD, "commoner", total)], Msg.make("army.personnel.militia_raised", {"town": town}))
 	if not enlisted.is_ok():
 		return ""
-	var defender := rec.defender
 	var row := Unit.from_row({"regiment_code": code, "label": "%s militia" % burg.label, "kingdom_code": defender,
 		"province_code": prov, "organization_arm": String(arms.keys()[0]), "camp_town": town,
 		"figure": FIGURE, "source_parts": []})
@@ -226,7 +214,6 @@ static func raise(repo: DataRepository, state: GameState, id: String) -> String:
 	state.land.seat_unit(town, code)
 	if crown:
 		CampLaws.on_settle(repo, state, code)
-	Siege.edit_of(state, id).add_militia(code)
 	return code
 
 
@@ -315,15 +302,6 @@ static func __hand_over(repo: DataRepository, state: GameState, code: String, to
 	return PrisonerSystem.holder_defeated(repo, state, code, PrisonerSystem.nearest(repo, state, code, beside))
 
 
-## The militia units the siege records list, code -> true.
-static func listed(state: GameState) -> Dictionary:
-	var out := {}
-	for id: String in state.sieges:
-		for c: String in state.sieges[id].militia:
-			out[c] = true
-	return out
-
-
 ## Every militia unit no siege record lists (its siege is over) and in no
 ## battle stands down, in code order: its prisoners are handed over
 ## (__hand_over), its fit and wounded are released
@@ -337,7 +315,7 @@ static func listed(state: GameState) -> Dictionary:
 ## town the crown still holds or with prisoners it had; `prisoners` and `to`, how many it held and
 ## who took them from it, in its last fight or now (PrisonerSystem.given_up).
 static func stand_down(repo: DataRepository, state: GameState, besieged := {}) -> Array[SiegeNews]:
-	var still := listed(state)
+	var still := Siege.militia_units(state)
 	var codes: Array = []
 	for c: String in state.regiments.keys() + state.foes.keys():
 		if Regiment.militia_town_of(state, c) != "" and not still.has(c) and Battle.of(state, c) == null:

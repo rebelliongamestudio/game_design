@@ -15,8 +15,8 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   (`TickEngine`, `ActionSystem`, `EventSystem`, `StateTx`).
 - **One class per file**, `class_name` = the file name in PascalCase.
 - **A name says who may use it** (`test_no_private_reach.gd`). `__name`: its own file. `_name`: its own subject, the
-  files of one folder; the tests and the tools may too. No underscore: public, for everybody, with a line above it that
-  says what it answers or does.
+  files of one folder; the tests and the tools may too. Outside the kernel `_name` is its own file's alone. No underscore:
+  public, for everybody, with a line above it that says what it answers or does.
 - **Headless.** Nothing in the kernel touches a Node, a scene, the session or a view class
   (`tests/test_layers.gd`). Art, colours and terrain paint for kernel keys live in
   `scripts/common/art/`.
@@ -169,7 +169,7 @@ itself, and what follows is not for them.
 - **Only its own methods write its fields. Who reads them goes by the layer** (§1): the data of the ground everybody; a
   peer's its own subject alone, and the others ask its public functions, which may hand out a record to be read. The
   files that still read a peer's are counted in `STILL_READ` in `tests/kernel/test_subject_data.gd`, which only
-  shrinks. A record goes into a field, and is taken to be
+  shrinks. `siege` is the model: `Siege.at_town`, `Siege.ids`, `SiegeGround.besieged`. A record goes into a field, and is taken to be
   written, by the base's functions alone (listed at the top of `subject_data.gd`), which note it: a copy marks as shared what was
   written since the last one, and does not go through the rest. A method that hands out a record to write is called
   `…_to_write`: the record's own change key has moved already, and where there is none it gives null and writes nothing.

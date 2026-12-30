@@ -376,12 +376,12 @@ func test_a_crown_besieger_is_not_drawn_off_its_siege() -> void:
 	var f := _fixture()
 	_past_line(f, _reach(f))
 	Regiment.edit_of(f.state, f.b).order = ArmySystem.ORDER_GARRISON
-	var id := SiegeOpening.open(f.repo, f.state, _town_at(f, false, _at(f, f.b)),
+	var id := SiegeOpening._open(f.repo, f.state, _town_at(f, false, _at(f, f.b)),
 		f.repo.resolve_realm("player_realm"), false)
-	Siege.edit_of(f.state, id).add_units([f.b])
+	f.state.siege.siege_to_write(id)._add_units([f.b])
 	BattleContacts.detect_contacts(f.repo, f.state)
 	assert_false(f.b in f.battle.att.units, "it keeps the siege")
-	f.state.sieges.clear()
+	f.state.siege.sieges.clear()
 	BattleContacts.detect_contacts(f.repo, f.state)
 	assert_true(f.b in f.battle.att.units, "with no siege to keep, the same unit joins")
 

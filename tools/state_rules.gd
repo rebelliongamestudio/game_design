@@ -296,8 +296,8 @@ static func __filled(_repo: DataRepository, state: GameState, out: Array[String]
 
 static func __sieges(repo: DataRepository, state: GameState, out: Array[String]) -> void:
 	var besieged := {}
-	for id: String in state.sieges:
-		var siege: Siege = state.sieges[id]
+	for id: String in state.siege.sieges:
+		var siege: Siege = state.siege.sieges[id]
 		__want(out, repo.burgs.has(siege.town) and not besieged.has(siege.town), "sieges %s and %s are of %s" % [besieged.get(siege.town, "(none)"), id, siege.town])
 		besieged[siege.town] = id
 		for host: String in siege.hosts:

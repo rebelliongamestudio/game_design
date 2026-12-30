@@ -18,9 +18,9 @@ static func ensure_for(repo: DataRepository, state: GameState, host: String, lev
 		Siege.drop(state, host)
 	var id := Siege.of_town(state, target)
 	if id == "":
-		id = open(repo, state, target, SiegeSystem.kingdom_of(repo, state, host), levy)
-	var rec := Siege.edit_of(state, id)
-	rec.add_host(host)
+		id = _open(repo, state, target, SiegeSystem.kingdom_of(repo, state, host), levy)
+	var rec := state.siege.siege_to_write(id)
+	rec._add_host(host)
 	return rec
 
 
@@ -32,28 +32,28 @@ static func open_units(repo: DataRepository, state: GameState, town_code: String
 		task: String) -> String:
 	var id := Siege.of_town(state, town_code)
 	if id == "":
-		id = open(repo, state, town_code, side)
-		Siege.edit_of(state, id).set_task(task)
-	if state.sieges[id].attacker != side:
+		id = _open(repo, state, town_code, side)
+		state.siege.siege_to_write(id)._set_task(task)
+	if Siege.by_id(state, id).attacker != side:
 		return ""
-	Siege.edit_of(state, id).add_units(codes)
+	state.siege.siege_to_write(id)._add_units(codes)
 	return id
 
 
 ## Opens `town_code`'s record for `side`; with `levy`, a foreign town's standing garrison
 ## wakes (TownMilitia.wake, the record's `woken`), then a town with no defenders raises its
 ## militia (TownMilitia.raise, the record's `militia`). Returns its id.
-static func open(repo: DataRepository, state: GameState, town_code: String, side: String, levy := true) -> String:
-	state.siege_next_id += 1
-	var id := "s%d" % state.siege_next_id
-	state.sieges[id] = Siege.opened(town_code, side, MapOwnership.town_holder(repo, state, town_code), state.absolute_day(),
-		TownWalls.is_fortified(repo, state, town_code))
+static func _open(repo: DataRepository, state: GameState, town_code: String, side: String, levy := true) -> String:
+	var defender := MapOwnership.town_holder(repo, state, town_code)
+	var id := state.siege.open(Siege._opened(town_code, side, defender, state.absolute_day(), TownWalls.is_fortified(repo, state, town_code)))
 	var damage := state.land.town(town_code).damage
 	if damage != null:
-		Siege.edit_of(state, id).meet(damage)
+		state.siege.siege_to_write(id)._meet(damage)
 	if levy:
-		TownMilitia.wake(repo, state, id)
-		TownMilitia.raise(repo, state, id)
+		state.siege.siege_to_write(id)._add_woken(TownMilitia.wake(repo, state, town_code, defender))
+		var militia := TownMilitia.raise(repo, state, id, town_code, defender)
+		if militia != "":
+			state.siege.siege_to_write(id)._add_militia(militia)
 	# its entries and its food, once its defenders stand (SiegeBlockade)
-	SiegeBlockade.ensure(repo, state, id)
+	SiegeBlockade._ensure(repo, state, id)
 	return id

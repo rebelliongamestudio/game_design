@@ -25,12 +25,12 @@ func test_the_town_the_king_besieges_says_how_it_stands() -> void:
 	siege.until_open()
 	assert_eq(_said(), SAID.slice(0, 4), "no ladders begun")
 	var id := Siege.of_town(siege.state, siege.town)
-	Siege.edit_of(siege.state, id).set_ladders(750)
+	siege.state.siege.siege_to_write(id)._set_ladders(750)
 	var card := MapCards.burg_card(siege.repo, siege.state, siege.town)
 	assert_eq(card.fact("besieged_by").text, Msg.make("siege.royal_army"))
 	assert_eq(card.fact("siege_walls").text, Msg.make("siege.walls.whole"))
 	assert_eq(card.fact("siege_ladders").text, Msg.make("card.siege.ladders", {"percent": 50}))
-	Siege.edit_of(siege.state, id).set_ladders(1500)
+	siege.state.siege.siege_to_write(id)._set_ladders(1500)
 	assert_eq(MapCards.burg_card(siege.repo, siege.state, siege.town).fact("siege_ladders").text, Msg.make("card.siege.ladders_ready"))
 
 
@@ -39,7 +39,7 @@ func test_a_siege_between_other_realms_is_not_told() -> void:
 	siege.until_open()
 	var others := siege.repo.kingdoms.keys().filter(func(realm: String) -> bool:
 		return realm != siege.repo.resolve_realm("player_realm") and realm != siege.repo.resolve_realm("raider_realm"))
-	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).attacker = others[0]
+	siege.state.siege.siege_to_write(Siege.of_town(siege.state, siege.town)).attacker = others[0]
 	assert_eq(_said(), [])
 
 
@@ -96,5 +96,5 @@ func test_the_map_is_told_of_the_engines_and_the_besiegers_it_may_see() -> void:
 	var rings := BattlePresentation.map_snapshot(siege.repo, siege.state, realm).sieges
 	assert_eq([rings.size(), rings[0].town, rings[0].engines], [1, siege.town, 0])
 	assert_eq(rings[0].besiegers, [siege.near] as Array[String])
-	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).engines_built = 3
+	siege.state.siege.siege_to_write(Siege.of_town(siege.state, siege.town)).engines_built = 3
 	assert_eq(BattlePresentation.map_snapshot(siege.repo, siege.state, realm).sieges[0].engines, 3)

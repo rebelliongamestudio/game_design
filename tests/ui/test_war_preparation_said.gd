@@ -24,7 +24,7 @@ func before_each() -> void:
 		siege.town = town
 		siege.hosts = [main]
 		siege.opened_day = s.absolute_day()
-		s.sieges["s0"] = siege)
+		s.siege.put("s0", siege))
 
 
 func __open(event_id: String) -> ConversationScene:

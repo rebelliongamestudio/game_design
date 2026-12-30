@@ -124,8 +124,8 @@ static func __field(repo: DataRepository, state: GameState) -> Array:
 
 ## Whether the rebels besiege `town`.
 static func __besieged(state: GameState, town: String) -> bool:
-	return state.sieges.values().any(func(siege: Siege) -> bool:
-		return siege.town == town and siege.hosts.any(func(host: String) -> bool: return EnemyHost.is_rebels(state, host)))
+	var siege := Siege.at_town(state, town)
+	return siege != null and siege.hosts.any(func(host: String) -> bool: return EnemyHost.is_rebels(state, host))
 
 
 ## What was last seen of the rebels' regiments, in code order.

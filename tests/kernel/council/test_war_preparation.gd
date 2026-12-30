@@ -127,9 +127,9 @@ func test_a_wall_besieged_and_never_stormed_is_known_by_the_siege_or_its_letter(
 	siege.town = town
 	siege.hosts = [main]
 	siege.opened_day = came + 9
-	s.sieges["s0"] = siege
+	s.siege.put("s0", siege)
 	assert_eq(__named(), WarPreparation.WALL, "they sit there still")
-	s.sieges.clear()
+	s.siege.sieges.clear()
 	assert_eq(__named(), "")
 	for told: Array in [[came - 20, ""], [came + 20, main]]:
 		__at_day(told[0])

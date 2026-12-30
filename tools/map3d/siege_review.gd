@@ -91,7 +91,7 @@ func __lay_siege(view: Map3DView) -> void:
 	__siege.until_open()
 	for i in 8:  # the farther one comes
 		__siege.day()
-	Siege.edit_of(__siege.state, Siege.of_town(__siege.state, __siege.town)).engines_built = __built
+	__siege.state.siege.siege_to_write(Siege.of_town(__siege.state, __siege.town)).engines_built = __built
 	__show(view)
 
 
@@ -118,7 +118,7 @@ func __stage(view: Map3DView) -> void:
 	var state := __siege.state
 	state.foes.clear()
 	state.battles.clear()
-	state.sieges.clear()
+	state.siege.sieges.clear()
 	var at := MapManors.town_point_m(session.kernel.data, __siege.town)
 	var codes := __siege.host(__host)
 	for i in codes.size():

@@ -265,7 +265,7 @@ func test_a_storm_under_way_is_broken_off_when_nobody_in_it_has_food() -> void:
 	siege = CrownSiege.new()
 	siege.at_a_garrisoned_town()
 	__lie_before_it()
-	Siege.edit_of(siege.state, Siege.of_town(siege.state, town)).breach = true
+	siege.state.siege.siege_to_write(Siege.of_town(siege.state, town)).breach = true
 	for guard: String in ArmyGround.defenders_of(repo, siege.state, town):
 		Regiment.edit_of(siege.state, guard).stance = "hold"
 	SuiteData.only_tier(repo, "attacker_checked")

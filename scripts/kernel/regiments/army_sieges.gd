@@ -55,15 +55,15 @@ static func muster(repo: DataRepository, state: GameState) -> void:
 		if town != "":
 			ordered.get_or_add(town, []).append(code)
 	var player := repo.resolve_realm("player_realm")
-	for id: String in state.sieges.keys():
-		var rec: Siege = state.sieges[id]
+	for id in Siege.ids(state):
+		var rec := Siege.by_id(state, id)
 		if rec.attacker != player or ArmyTask.find(state, rec.task_id) == null:
 			continue
 		var told: Array = ordered.get(rec.town, [])
 		var gone := rec.units.filter(func(code: String) -> bool: return not code in told)
 		if not gone.is_empty():
 			CampSystem.siege_over(repo, state, gone)
-			Siege.edit_of(state, id).keep_units(told)
+			Siege.keep_units(state, id, told)
 	var towns := ordered.keys()
 	towns.sort()
 	for town: String in towns:

@@ -113,5 +113,5 @@ func test_a_party_that_never_rises_is_no_danger_to_it() -> void:
 func test_a_capital_besieged_or_lost_is_not_told_as_empty() -> void:
 	var siege := Siege.new()
 	siege.town = capital
-	s.sieges["siege:1"] = siege
+	s.siege.put("siege:1", siege)
 	assert_eq(__month(), [])

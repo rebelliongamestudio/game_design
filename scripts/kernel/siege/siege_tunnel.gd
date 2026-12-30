@@ -15,6 +15,7 @@ func clone() -> SiegeTunnel:
 	return super() as SiegeTunnel
 
 
+## The king was asked, and has not answered yet.
 func waits() -> bool:
 	return token != "" and choice == ""
 
@@ -22,18 +23,18 @@ func waits() -> bool:
 # --- Writing ---------------------------------------------------------------------
 
 
-func look(today: int) -> void:
+func _look(today: int) -> void:
 	touch()
 	checked = today
 
 
-func ask(p_token: String, today: int) -> void:
+func _ask(p_token: String, today: int) -> void:
 	touch()
 	token = p_token
 	day = today
 	choice = ""
 
 
-func answer(p_choice: String) -> void:
+func _answer(p_choice: String) -> void:
 	touch()
 	choice = p_choice

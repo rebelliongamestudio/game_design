@@ -26,7 +26,7 @@ func __take(town: String, occupier: String, days: int) -> void:
 	var house := MapManors.crown(s) if occupier == ours else MapProvince.house_name_of(repo, repo.province_of_burg(repo.capital_of(raider).code))
 	var from := MapOwnership.town_holder(repo, s, town)
 	var cells := {}
-	for cell: int in SiegeSystem.taken_cells(repo, s, town):
+	for cell: int in SiegeSystem._taken_cells(repo, s, town):
 		cells[str(cell)] = MapManors.owner_of(repo, s, cell)
 		MapManors.set_owner(repo, s, cell, house, "test")
 	s.land.occupy(Occupation.make(town, occupier, from, house, "", "a test", s.absolute_day(), cells))
@@ -92,11 +92,11 @@ func test_the_last_day_counts_and_a_day_under_siege_does_not() -> void:
 	siege.town = town
 	siege.attacker = ours
 	siege.units.assign([unit])
-	s.sieges["s"] = siege
+	s.siege.put("s", siege)
 	assert_true(TownPasses.is_besieged(repo, s, town))
 	__day()
 	assert_eq(TownPasses.days_left(repo, s, town), 1, "a day under siege")
-	s.sieges.clear()
+	s.siege.sieges.clear()
 	__day()
 	assert_true(s.land.occupation_of(town) != null, "the day is over first")
 	__day()
