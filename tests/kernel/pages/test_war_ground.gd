@@ -369,3 +369,22 @@ func test_the_open_sea_has_no_economy_lines() -> void:
 	var texts := _texts(WarGround.reading(repo, state, _sea_point(), ""))
 	for t: String in texts:
 		assert_false(t.begins_with("Trade: ") or t.begins_with("Works: ") or t.begins_with("Market of "), t)
+
+
+func test_an_occupied_town_is_read_as_its_occupiers() -> void:
+	var crown := repo.resolve_realm("player_realm")
+	var raider := repo.resolve_realm("raider_realm")
+	for pair: Array in [[crown, raider], [raider, crown]]:
+		var town := ""
+		for code: String in repo.burgs:
+			if MapOwnership.town_holder(repo, state, code) == pair[0]:
+				town = code
+				break
+		var at: Vector2 = repo.burgs[town].at
+		assert_eq(WarGround.reading(repo, state, at, "")["town_holder"], pair[0])
+		state.occupations[town] = Occupation.make(town, pair[1], pair[0], "", "", "a test", state.absolute_day(), {})
+		var r := WarGround.reading(repo, state, at, "")
+		assert_eq(r["town"], town)
+		assert_eq(r["town_holder"], pair[1], "the occupier's from the day it falls")
+		assert_eq(r["making_live"], -1, "a taken town stores nothing of its own")
+		state.occupations.erase(town)
