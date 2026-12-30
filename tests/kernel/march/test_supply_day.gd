@@ -505,6 +505,11 @@ func test_hand_to_mouth_is_said_once_until_it_recovers() -> void:
 	warnings.call(low + int(repo.bal("supply_recovered_days")))
 	assert_eq(warnings.call(low - 1).size(), 1, "it recovered, and runs low again")
 
+## Whether a letter of the Marshal's tells of `kind` at `of`, a regiment or a town.
+func _written(kind: String, of: String, state := s) -> bool:
+	return state.missives.any(func(m: Missive) -> bool: return m.supply != null and "%s@%s" % [kind, of] in m.supply.about)
+
+
 ## Said off what the host has left once it has eaten the day: a regiment
 ## eating its last day is empty that very day.
 func test_the_tick_warns_after_the_host_eats() -> void:
@@ -516,7 +521,7 @@ func test_the_tick_warns_after_the_host_eats() -> void:
 	var engine := TickEngine.new(repo)
 	engine.advance_day(s)
 	assert_eq(int(s.regiments[code].supplies), 0)
-	assert_true(_has(engine.day_supply, "empty", code))
+	assert_true(_written("empty", code))
 
 func test_a_town_running_short_is_said_once() -> void:
 	_stock(town, 1, 0, 0)
@@ -605,7 +610,7 @@ func test_the_tick_engine_runs_the_day_and_keeps_its_events() -> void:
 	s.march.line_to_write(code).state = SupplyLines.RIDING
 	s.march.line_to_write(code).ready_day = s.absolute_day()
 	engine.advance_day(s)
-	assert_true(_has(engine.day_supply, "opened", code))
+	assert_true(_written("opened", code))
 	assert_eq(String(SupplyLines.line(s, code).state), SupplyLines.FLOWING)
 
 ## What the roads lose is worked out in one part of the day and read by its warnings in another.
@@ -619,7 +624,6 @@ func test_a_marching_regiment_is_fed_in_parts_as_in_a_day_run_whole() -> void:
 	for parts: int in [0, 1]:
 		var state := s.copy()
 		var engine := TickEngine.new(repo)
-		var told: Array = []
 		for day in 4:
 			var out := engine.resolve_day(state, false, parts)
 			while out.status == Progress.RUNNING or out.status == Progress.BLOCKED:
@@ -627,13 +631,11 @@ func test_a_marching_regiment_is_fed_in_parts_as_in_a_day_run_whole() -> void:
 					engine.resolve_decision(state, String(out.decision["token"]), String(out.decision["choices"][0]))
 				out = engine.resolve_day(state, false, parts)
 			assert_eq(out.status, Progress.COMPLETE)
-			told.append(out.journal.supply)
 		assert_ne((state.regiments[code] as Regiment).at(), (s.regiments[code] as Regiment).at(), "it marched")
 		assert_gt(SupplyLines.line(state, code).m_arrived, 0, "its line fed it")
-		ends.append([SaveLoad.state_hash(state), told])
-	assert_true((ends[0][1] as Array).any(func(day: Array) -> bool: return _has(day, "town_low", code)), "the town runs low")
+		ends.append([SaveLoad.state_hash(state), state])
+	assert_true(_written("town_low", town, ends[0][1]), "the town runs low")
 	assert_eq(ends[1][0], ends[0][0])
-	assert_eq((ends[1][1] as Array).map(StateRecord.save_list), (ends[0][1] as Array).map(StateRecord.save_list))
 
 ## A land regiment of the realm standing in a realm town that is not the
 ## depot, other than the line's regiment, that eats at least a unit every

@@ -46,5 +46,5 @@ func test_each_takes_the_ends_that_concern_him() -> void:
 		_end_it(phase)
 		var letters := LettersListener.of_the_day(state).called_off
 		assert_eq([CouncilListener.of_battles(state).over.size(), letters.size(),
-			OutsideListener.battles_over(state).size()], want[phase], phase)
+			OutsideListener.of_the_day(state).battles_over.size()], want[phase], phase)
 		assert_does_not_have(state.to_dict(), "news_box", "read, and gone")

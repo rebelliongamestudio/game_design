@@ -92,6 +92,7 @@ func test_the_march_batch_is_one_courier_one_fee() -> void:
 	assert_eq(String(SupplyLines.line(s, code).state), SupplyLines.ORDERED)
 	assert_eq(CourierSystem.pending_for(s, code), c, "he is the march's courier")
 	var events := _ride_out()
+	var told := LettersListener.of_the_day(s).of_regiments
 	var day := s.absolute_day()
 	assert_true(s.couriers.is_empty())
 	var ev: CourierRide = events.back()
@@ -100,7 +101,7 @@ func test_the_march_batch_is_one_courier_one_fee() -> void:
 	assert_eq(String(ln.state), SupplyLines.RIDING, "the wagons leave the town on his delivery")
 	var days := SupplyLines.wagon_days(repo, SupplyLines.road_km(repo, SupplyLines.road_px(repo, s, code, town)))
 	assert_eq(int(ln.ready_day), day + days, "ready the wagon days after his delivery day")
-	assert_eq(StateRecord.save_list(SupplyLines.delivered_events(events)), [{"type": "set_out", "regiment": code, "town": town, "days": days}])
+	assert_eq(StateRecord.save_list(told), [{"type": "set_out", "regiment": code, "town": town, "days": days}])
 	assert_eq(ArmyStores.carry_of(repo, s.regiments[code]), 10)
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH)
 	assert_eq(int(s.regiments[code].order_id), c.id)
@@ -111,7 +112,7 @@ func test_the_march_batch_is_one_courier_one_fee() -> void:
 	var said: Array = r.facts.filter(func(f: Missive.Fact) -> bool: return Words.text(NameAnswers.of(repo, s), f.label) == "Orders") \
 		.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of(repo, s), f.told()))
 	assert_eq(said, ["Supply from %s at 1.0×" % repo.burgs[town].label, "Carry 10 days", "March"])
-	var letter := MissiveWriter.supply_dispatch(repo, s, SupplyLines.delivered_events(events))
+	var letter := MissiveWriter.supply_dispatch(repo, s, told)
 	assert_eq(letter.column, "truth")
 	assert_string_contains(Words.text(NameAnswers.of(repo, s), letter.facts[0].told()), "set out from %s" % repo.burgs[town].label)
 

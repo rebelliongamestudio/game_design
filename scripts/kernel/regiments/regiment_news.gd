@@ -1,7 +1,7 @@
 class_name RegimentNews
 extends StateRecord
 ## What the Marshal hears of a regiment in a day: its food (SupplyLines, TownsOnTheWay), its deserters and its
-## plunder (ArmyConduct). In the day's lists DayJournal.supply and conduct; ArmyLetters writes it to the king. By
+## plunder (ArmyConduct). It is told on the bus (RegimentTold); ArmyLetters writes it to the king. By
 ## itself: so many of its men are gone that it is news again. The save calls the kind `type`.
 
 const LOW := "low"
@@ -17,7 +17,6 @@ const SET_OUT := "set_out"
 const TOWN_LOW := "town_low"
 const TOWN_DRY := "town_dry"
 const CUT := "cut"
-const FED := "fed_on_way"  ## the map shows it, no letter tells it
 const UNLAWFUL := "forage_unlawful"
 const INCIDENT := "forage_incident"
 const HAVOC := "forage_havoc"
@@ -56,7 +55,6 @@ static func of_kind(p_kind: String) -> RegimentNews:
 		CUT: news = Cut.new()
 		ORDER_VOID: news = Void.new()
 		TOWN_DRY: news = Dry.new()
-		FED: news = Fed.new()
 		HAVOC, BARE: news = Conduct.new()
 		UNLAWFUL, INCIDENT: news = Plunder.new()
 		DESERTING: news = Deserted.new()
@@ -86,14 +84,6 @@ static func of_conduct(p_kind: String, p_regiment: String, p_province: String) -
 static func of_rows(rows: Array) -> Array[RegimentNews]:
 	var out: Array[RegimentNews] = []
 	StateRecord.load_list(rows, out)
-	return out
-
-
-## Copies of `news`: neither list sees what is written in the other.
-static func copies_of(news: Array[RegimentNews]) -> Array[RegimentNews]:
-	var out: Array[RegimentNews] = []
-	for one in news:
-		out.append(one.clone() as RegimentNews)
 	return out
 
 
@@ -135,11 +125,6 @@ class Dry:
 	var depot := ""
 	var realm := false
 
-
-## A town on its way gave it food.
-class Fed:
-	extends Supply
-	var units := 0
 
 
 ## What it did to a province it stood in.

@@ -4,9 +4,7 @@ extends RefCounted
 ## of it in a step of the day, and tells it as that step is done.
 
 
-## Tells each of `news` in `state`, in their order. What the towns on the way feed a column (FED) is no news: it
-## happens every day, and only the map shows it.
+## Tells each of `news` in `state`, in their order.
 static func tell(repo: DataRepository, state: GameState, news: Array[RegimentNews]) -> void:
 	for one in news:
-		if one.kind != RegimentNews.FED:
-			NewsBus.post(repo, state, RegimentTold.of(one))
+		NewsBus.post(repo, state, RegimentTold.of(one))

@@ -49,8 +49,7 @@ class Orders:
 	extends CourierRide
 	var town := ""   ## that is to feed it, where he takes a supply order; "" for none
 	@export_group(UNLESS_AT_REST)
-	var why: Variant = ""                  ## his order lapsed, a message; "" where nothing says it
-	var supply: Array[RegimentNews] = []   ## what came of the supply orders he brought
+	var why: Variant = ""   ## his order lapsed, a message; "" where nothing says it
 
 
 ## With the king's decree on a law, for one place.

@@ -134,7 +134,6 @@ func test_engine_files_the_days_plunder() -> void:
 	assert_eq(_reports().size(), 1, "one letter for the day")
 	assert_eq(_reports()[0].kind, "supply")
 	assert_eq(_reports()[0].subject.code, a)
-	assert_false(engine.day_conduct.is_empty())
 
 
 func test_old_save_plays_a_month() -> void:

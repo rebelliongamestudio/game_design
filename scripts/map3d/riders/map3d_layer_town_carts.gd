@@ -1,7 +1,7 @@
 class_name Map3DLayerTownCarts
 extends Node3D
 ## The carts a town sends to a column that marches past it, the day after the kernel has fed that column
-## (RegimentNews.FED): loaded out of the town, beside the column as it goes by, home empty (Map3DTownTrip).
+## (KernelEvent.ColumnFed): loaded out of the town, beside the column as it goes by, home empty (Map3DTownTrip).
 ## The kernel only says who was fed, by which town and how much; this derives the rest and saves nothing.
 ## A town sends one party a day, to the column that got most, however many it fed. They are drawn while the
 ## regiments are figures. The model: GameArt.COURIER_MODELS and courier_art.csv, `cart`. Never the session.

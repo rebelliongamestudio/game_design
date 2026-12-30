@@ -87,9 +87,9 @@ func _ln() -> SupplyLine:
 
 ## The news bar's lines of a day whose supply is `events`.
 func __news(events: Array) -> Array:
-	var journal := DayJournal.new()
-	journal.supply = events
-	return DayNews.lines(repo, s, DayEvents.of(journal, s.absolute_day(), [], []))
+	OutsideListener.of_the_day(s)   # what waited before
+	MarshalNews.tell(repo, s, events)
+	return DayNews.lines(repo, s, DayEvents.of(DayJournal.new(), s.absolute_day(), [], [], [], OutsideListener.of_the_day(s)))
 
 
 func test_a_town_ahead_breaks_the_line_once_and_it_delivers_nothing() -> void:

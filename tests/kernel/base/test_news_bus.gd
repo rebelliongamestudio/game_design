@@ -270,7 +270,7 @@ func test_the_games_subjects_report_a_kind_they_were_never_taught() -> void:
 	EnemyListener.units_left(state)
 	CouncilListener.of_battles(state)
 	LettersListener.of_the_day(state)
-	OutsideListener.battles_over(state)
+	OutsideListener.of_the_day(state)
 	assert_eq(faults, ["enemy", "council", "letters", "outside"].map(func(who: String) -> String:
 		return "%s is given LineCut and does nothing with it" % who))
 
