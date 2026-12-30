@@ -114,6 +114,34 @@ func test_the_menu_offers_exactly_the_rows_in_the_table() -> void:
 		assert_ne(row.action_code, "ARMY_GARRISON", "no Garrison row")
 
 
+## The menu stands at the pointer, unless another unit's mark lies under it: then it turns to a side
+## that covers none, the pointer still at its edge, so a click on that mark is the map's.
+func test_the_menu_keeps_off_another_units_mark() -> void:
+	var at := Vector2(700.0, 400.0)
+	var origin := _map.get_global_rect().position
+	_map.army_menu_requested.emit(_marcher(), at)
+	assert_eq(Vector2(_menu.position), origin + at, "with no mark near it opens at the pointer")
+	var mark := Rect2(at + Vector2(20.0, 20.0), Vector2(30.0, 20.0))
+	_menu.hide()
+	_map.marks = [mark]
+	_map.army_menu_requested.emit(_marcher(), at)
+	var laid := Rect2(Vector2(_menu.position), Vector2(_menu.size))
+	assert_false(laid.intersects(Rect2(origin + mark.position, mark.size)), "the mark below and right is clear")
+	assert_between(laid.end.x, origin.x + at.x - 1.0, origin.x + at.x + 1.0, "it turned left, its edge still at the pointer")
+
+
+func test_the_menu_takes_the_side_that_covers_least_when_every_side_is_taken() -> void:
+	var room := Rect2(0.0, 0.0, 1000.0, 800.0)
+	var size := Vector2(200.0, 100.0)
+	var at := Vector2(500.0, 400.0)
+	var everywhere: Array[Rect2] = [Rect2(500.0, 400.0, 300.0, 300.0), Rect2(200.0, 400.0, 300.0, 300.0),
+		Rect2(500.0, 100.0, 300.0, 300.0), Rect2(200.0, 100.0, 90.0, 300.0)]
+	var spot := MenuSpot.beside(at, size, room, everywhere)
+	assert_eq(spot, at - size, "left and above covers none of the fourth")
+	var cornered := MenuSpot.beside(Vector2(990.0, 790.0), size, room, [] as Array[Rect2])
+	assert_eq(cornered, Vector2(790.0, 700.0), "in the corner of the room it turns left of the pointer, not over it")
+
+
 ## A land unit of the realm camped by a town but not seated in it, "" for none.
 func _camper() -> String:
 	for r: Unit in Units.regiments_of(session.kernel.data, session.kernel.data.resolve_realm("player_realm"), session.kernel.state):

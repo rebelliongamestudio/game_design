@@ -189,7 +189,7 @@ func open_for(code: String, at: Vector2) -> void:
 		__add_drill_row(code)
 	if item_count == 0:
 		return
-	_pop(at)
+	_pop(at, code)
 
 
 ## With units selected, a click on a foe the crown sees offers their attack on him; false for
@@ -206,7 +206,7 @@ func __open_attack(foe: String, at: Vector2) -> bool:
 	_code = String(mine[0])
 	clear()
 	__add_order_rows([ArmyFoeOrders.attack(session, mine, foe)])
-	_pop(at)
+	_pop(at, foe)
 	return true
 
 
@@ -287,7 +287,7 @@ func _open_route(code: String, at: Vector2) -> void:
 	else:
 		_add_row("halt_draft" if drafting else ArmyOrderChecks.row_key(session, "halt", code), HALT,
 			ArmyOrderChecks.paused_reason(session) if not Msg.is_ok(ArmyOrderChecks.paused_reason(session)) else ArmyOrderChecks.refusal(session, drafting, "ARMY_GARRISON", code))
-	_pop(at)
+	_pop(at, "")
 
 
 ## The destination was clicked (or a route loaded for editing): the confirm
@@ -474,12 +474,22 @@ func _add_row(key: String, id: int, why: Dictionary) -> void:
 	set_item_tooltip(i, Words.text(session.kernel.data, session.kernel.state, Msg.make("order.route.%s.hint" % key) if Msg.is_ok(why) else why))
 
 
-## `at` in the map's own px.
-func _pop(at: Vector2) -> void:
+## `at` in the map's own px. The menu stands beside the pointer where it covers no other unit's
+## mark (MenuSpot). `code` is the unit clicked, whose own mark it may cover; "" keeps off them all.
+func _pop(at: Vector2, code: String) -> void:
 	var origin := Vector2.ZERO
 	if _map != null:
 		origin = _map.get_global_rect().position
 	popup_on_parent(Rect2i(Vector2i((origin + at).round()), Vector2i(1, 1)))
+	if _map == null:
+		return
+	var marks: Array[Rect2] = []
+	for mark in _map.other_mark_rects(code):
+		marks.append(Rect2(origin + mark.position, mark.size))
+	var room := _map.get_global_rect()
+	if room.size.x < size.x or room.size.y < size.y:
+		room = get_parent().get_viewport().get_visible_rect()
+	position = Vector2i(MenuSpot.beside(origin + at, Vector2(size), room, marks).round())
 
 
 func _on_chosen(id: int) -> void:
@@ -986,7 +996,7 @@ func _open_rates(way: SupplyAnswers.Quote, at: Vector2) -> void:
 			"wagon_days": way.wagon_days, "stock_days": supply.stock_days(_supply_for, rate, way),
 			"courier_days": session.kernel.couriers.days_to(session.kernel.data.burgs[way.town].at)}))
 	_add_row("cancel", CANCEL, Msg.ok())
-	_pop(at)
+	_pop(at, "")
 
 
 func _send_supply(rate: int) -> void:

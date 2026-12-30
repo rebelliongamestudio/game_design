@@ -449,6 +449,18 @@ func show_supply(events: Array) -> void: _town_carts.show_day(events)
 func screen_pos_of_px(pack_px: Vector2) -> Variant: return _input.route.screen_of(pack_px) if _loaded else null  # the march confirm keeps off the route
 func selected_army() -> String: return "" if _selection.armies().is_empty() else _selection.armies()[0]
 func selected_armies() -> Array: return _selection.armies() if _loaded else []
+func other_mark_rects(code: String) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if not _loaded:
+		return out
+	var rects: Dictionary = _hud.armies().unit_rects().duplicate()
+	for mark: ArmyMark in _hud.armies().markers():  # a fleet's counter is no piece's box
+		rects[mark.code] = mark.rect
+	var own: Rect2 = rects.get(code, Rect2())
+	for other: String in rects:
+		if rects[other] != own:
+			out.append(rects[other])
+	return out
 func clear_selection() -> void: _selection.clear()
 
 func look_at_pack(pack_px: Vector2, at_distance: float = -1.0, aside_px := Vector2.ZERO) -> void:
