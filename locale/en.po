@@ -3915,7 +3915,7 @@ msgid "council.template.event_c0_25u_open_cellars.any.0.text"
 msgstr "It takes one night. There are sacks in all eleven, and nobody in any of them. The sacks go up to the crown's stores, and a rider goes to every province to put its tables on the ration. Under the chapel trapdoor the sheaf had been planed off already, neatly, by somebody who knew that you were coming."
 
 msgid "council.template.event_c0_25u_open_stores.any.0.text"
-msgstr "Six hundred carts go down the river road, and the law rides ahead of them. It is taken in at every door, with thanks and some surprise. Nobody mentions the cellars. The sacks in them have stopped going down, Quill reports, and they have not started going up."
+msgstr "Six hundred carts go down the river road, and the law rides ahead of them. The grain is taken in at every door, with thanks and some surprise. Nobody mentions the cellars. The sacks in them have stopped going down, Quill reports, and they have not started going up."
 
 msgid "council.template.event_c0_26_answer_him.any.0.text"
 msgstr "You stand two steps below him, because he was there first. He asks his question and you answer it, and it takes the better part of an hour, and somebody lends you a cup of water. Nobody could say afterwards who had won. They could say that the king came."
@@ -13393,7 +13393,7 @@ msgid "data.chapter_choice.c0_38f.holiday.effects.2"
 msgstr "a holiday for the whole valley"
 
 msgid "data.chapter_choice.c0_38f.holiday.effects.3"
-msgstr "two thousand for a holiday"
+msgstr "a hundred carts for a holiday"
 
 msgid "data.chapter_choice.c0_38f.holiday.label"
 msgstr "Give the valley a day's holiday"
