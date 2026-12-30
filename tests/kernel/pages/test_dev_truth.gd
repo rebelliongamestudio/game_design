@@ -213,5 +213,5 @@ func __after(name: String, on: bool) -> String:
 	var state := Corpus.build(name)
 	var engine := TickEngine.new(repo)
 	for i in 32:   # over a month's close
-		engine.resolve_day(state)
+		assert_eq(Play.day(engine, state, true).status, Progress.COMPLETE, "%s: day %d was played" % [name, i])
 	return SaveLoad.state_hash(state)

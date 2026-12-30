@@ -417,6 +417,10 @@ A new order is written so. The orders that have no class yet are branches of `Ac
   (`tests/session_test.gd`, `KERNEL_INTERFACE.md` §3). A scene a test puts in the
   tree stays loaded, with its art, until the run ends (`tests/pre_run.gd`), so a test
   that changes a material or a style of a scene changes a copy of it.
+- **A day that waits for an answer is answered.** `resolve_day` gives such a day back as it stands, so
+  a run that only asks for the next one plays no day at all and compares nothing. The suite listens
+  (`TickEngine.on_waiting_day`) and fails the test that asks. An unattended run answers through
+  `Play.day` (`tests/invasion_play.gd`); a test that asks again on purpose uses `Play.ask_again`.
 - **State corpus.** `tests/state_corpus.gd` builds four states (`opening`, `day20`,
   `battle`, `paused_day`). Any change to how the state is held must keep their saves
   byte-identical: `test_state_corpus.gd`, and `tools/state_golden.gd -- --days N`

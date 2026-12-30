@@ -97,7 +97,7 @@ func test_answer_after_a_load_matches_answer_before() -> void:
 	var decision: Dictionary = out.decision
 	var loaded := Scenario.roundtrip(s)
 	var again := TickEngine.new(f.repo)
-	assert_eq(again.resolve_day(loaded).decision, decision, "the load waits on the same choice")
+	assert_eq(Play.ask_again(again.resolve_day.bind(loaded)).decision, decision, "the load waits on the same choice")
 	var choice := String(decision["choices"][0])
 	assert_eq(f.engine.resolve_decision(s, String(decision["token"]), choice).status, "accepted")
 	assert_eq(again.resolve_decision(loaded, String(decision["token"]), choice).status, "accepted")

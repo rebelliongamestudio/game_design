@@ -26,6 +26,10 @@ class Day:
 		return day
 
 
+## Set in the test suite, which fails the test that is running: told of every day asked for while
+## the day before it still waits for an answer. No time passes then, however often it is asked.
+static var on_waiting_day: Callable
+
 var data: DataRepository
 var actions: ActionSystem
 var suggestions: SuggestionGenerator
@@ -110,6 +114,8 @@ func resolve_decision(state: GameState, token: String, choice: String) -> Decisi
 ## replies RUNNING while the day has more; 0 runs it to its end.
 ## A day run in parts ends as the same day run whole.
 func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
+	if on_waiting_day.is_valid() and state.day_resolution != null and not state.day_resolution.pending_decision.is_empty():
+		on_waiting_day.call("day %d waits for an answer: %s" % [state.absolute_day(), state.day_resolution.pending_decision.get("kind", "")])
 	if __in_parts != null and is_same(__in_parts, state.day_resolution):
 		return __run_phases(state, parts)   # what opens a day is not run again between its parts
 	__in_parts = null

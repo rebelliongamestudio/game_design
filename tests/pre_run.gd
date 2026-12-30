@@ -16,6 +16,8 @@ func run() -> void:
 	FrameCap.forced = 0
 	# a write to a record that two states hold fails the test it happens in
 	StateRecord.on_shared_write = func(what: String) -> void: gut.logger.error(what)
+	# a test that asks for a day while the last one waits for an answer stands still and does not know it
+	TickEngine.on_waiting_day = func(what: String) -> void: gut.logger.error(what)
 	# The player's settings (music on/off) live in user://; the suite reads
 	# its own file so a developer's choice never reaches a test — in this
 	# run's own directory (tests/run_dir.gd), which no other suite running

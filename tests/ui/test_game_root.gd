@@ -1,6 +1,7 @@
 extends SessionTest
 
 const BattleScenario := preload("res://tests/fixtures/battle_scenario.gd")
+const Play := preload("res://tests/invasion_play.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const Rows := preload("res://tests/view_rows.gd")
 var _battle_original_data: DataRepository
@@ -160,7 +161,7 @@ func test_encounter_month_end_only_publishes_after_completion() -> void:
 	assert_eq(session.kernel.state.tick, 1)
 	assert_eq(session.kernel.state.day, 30)
 	assert_eq(tally.count(&"month_closed"), 0)
-	var blocked: DayReply = session.run(&"advance_day")
+	var blocked: DayReply = Play.ask_again(session.run.bind(&"advance_day"))
 	assert_eq(blocked.status, "blocked")
 	assert_false(bool(blocked.ticked), "no completed-day output while blocked")
 	_confirm_encounter()

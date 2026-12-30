@@ -75,19 +75,49 @@ static func no_terms(repo: DataRepository) -> void:
 
 ## One day, exactly as the kernel's advance_day plays it: the thirtieth is the tick.
 ## Unattended (`acknowledge_encounters`), each decision is answered by unattended_choice.
-static func day(engine: TickEngine, s: GameState, acknowledge_encounters := false) -> TickEngine.Day:
-	var out := engine.resolve_day(s)
-	while out.status == "blocked" and acknowledge_encounters:
-		var decision := out.decision
-		var choice := unattended_choice(engine.data, s, decision)
-		if choice == "":
-			break
-		var answer := engine.resolve_decision(s, String(decision["token"]), choice)
-		if answer.status != "accepted":
-			push_error("Play.day: %s answered %s: %s %s" % [decision["kind"], choice, answer.status, answer.error])
-			break
+static func day(engine: TickEngine, s: GameState, acknowledge_encounters := false, close_month := false) -> TickEngine.Day:
+	if acknowledge_encounters:
+		answer_waiting(engine, s)   # a state taken up in the middle of a day
+	var out := engine.resolve_day(s, close_month)
+	while out.status == "blocked" and acknowledge_encounters and answer_waiting(engine, s):
 		out = engine.resolve_day(s)
 	return out
+
+
+## Answers what the day waits for as a run with nobody giving orders does; false when nothing waits or no
+## answer is taken.
+static func answer_waiting(engine: TickEngine, s: GameState) -> bool:
+	if s.day_resolution == null or s.day_resolution.pending_decision.is_empty():
+		return false
+	var decision := s.day_resolution.pending_decision
+	var choice := unattended_choice(engine.data, s, decision)
+	if choice == "":
+		return false
+	var kind := String(decision["kind"])
+	var answer := engine.resolve_decision(s, String(decision["token"]), choice)
+	if answer.status != "accepted":
+		push_error("Play.day: %s answered %s: %s %s" % [kind, choice, answer.status, answer.error])
+		return false
+	return true
+
+
+## A day asked for on purpose while the last one waits for an answer. Asked for any other way, it fails the
+## test (TickEngine.on_waiting_day, tests/pre_run.gd): a run that goes on so stands still.
+static func ask_again(ask: Callable) -> Variant:
+	var ear := TickEngine.on_waiting_day
+	TickEngine.on_waiting_day = Callable()
+	var out: Variant = ask.call()
+	TickEngine.on_waiting_day = ear
+	return out
+
+
+## The day that closes the month, whichever it is, with what it asks answered; the first of a reign is its
+## opening month (TickEngine.advance).
+static func month_end(engine: TickEngine, s: GameState) -> void:
+	if s.tick == 0 and s.day_resolution == null:
+		engine.advance(s)
+	else:
+		day(engine, s, true, true)
 
 
 ## The answer a run with nobody giving orders gives `decision`, for the tools that play unattended too
