@@ -9,7 +9,7 @@ extends RefCounted
 
 ## Centripetal: the knots run on the square root of the chord, which never
 ## loops or cusps between close points.
-const ALPHA := 0.5
+const __ALPHA := 0.5
 
 
 ## The control points with each repeat of the one before it dropped.
@@ -60,9 +60,9 @@ static func curve(points: Array, step_m: int) -> Array:
 ## The WAR ROOM's staff strokes ride the same curve in floats (WarPlanGeometry).
 static func point(p0: Vector2, p1: Vector2, p2: Vector2, p3: Vector2, u: float) -> Vector2:
 	var t0 := 0.0
-	var t1 := t0 + _knot(p0, p1)
-	var t2 := t1 + _knot(p1, p2)
-	var t3 := t2 + _knot(p2, p3)
+	var t1 := t0 + __knot(p0, p1)
+	var t2 := t1 + __knot(p1, p2)
+	var t3 := t2 + __knot(p2, p3)
 	var t := lerpf(t1, t2, u)
 	var a1 := p0 * ((t1 - t) / (t1 - t0)) + p1 * ((t - t0) / (t1 - t0))
 	var a2 := p1 * ((t2 - t) / (t2 - t1)) + p2 * ((t - t1) / (t2 - t1))
@@ -72,13 +72,13 @@ static func point(p0: Vector2, p1: Vector2, p2: Vector2, p3: Vector2, u: float) 
 	return b1 * ((t2 - t) / (t2 - t1)) + b2 * ((t - t1) / (t2 - t1))
 
 
-## A knot gap: the chord to the power ALPHA, never zero.
-static func _knot(a: Vector2, b: Vector2) -> float:
-	return maxf(pow(a.distance_to(b), ALPHA), 0.0001)
+## A knot gap: the chord to the power __ALPHA, never zero.
+static func __knot(a: Vector2, b: Vector2) -> float:
+	return maxf(pow(a.distance_to(b), __ALPHA), 0.0001)
 
 
 ## Metres along a polyline of whole-metre points.
-static func length_m(path: Array) -> float:
+static func _length_m(path: Array) -> float:
 	var out := 0.0
 	for i in range(1, path.size()):
 		out += Vector2(path[i - 1]).distance_to(Vector2(path[i]))
@@ -89,7 +89,7 @@ static func length_m(path: Array) -> float:
 static func length_from(here: Vector2i, path: Array) -> float:
 	if path.is_empty():
 		return 0.0
-	return Vector2(here).distance_to(Vector2(path[0])) + length_m(path)
+	return Vector2(here).distance_to(Vector2(path[0])) + _length_m(path)
 
 
 ## `metres` walked from `here` along `path`. A stop exactly
@@ -129,21 +129,3 @@ static func along(pts: PackedVector2Array, f: float) -> Vector2:
 			return pts[i - 1].lerp(pts[i], left / seg)
 		left -= seg
 	return pts[pts.size() - 1] if not pts.is_empty() else Vector2.ZERO
-
-
-## The index of the leg whose samples pass nearest `at` (metres): where a
-## waypoint grabbed off the line is inserted among the waypoints.
-static func nearest_leg(points: Array, step_m: int, at: Vector2) -> int:
-	var best := 0
-	var best_d := INF
-	var pts := distinct(points)
-	var all := legs(pts, step_m)
-	for i in all.size():
-		var prev := Vector2(pts[i])
-		for q: Vector2i in all[i]:
-			var d := Geometry2D.get_closest_point_to_segment(at, prev, Vector2(q)).distance_to(at)
-			if d < best_d:
-				best_d = d
-				best = i
-			prev = Vector2(q)
-	return best

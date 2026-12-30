@@ -16,9 +16,9 @@ func __bay() -> MarchPath:
 	r.coasts.append({"kind": "land", "polyline": land, "bbox": MapGeometry.bounds(land)})
 	var bytes := PackedByteArray()
 	bytes.resize(45)
-	var grid := MarchPath.build(r, 9, 5, 1000, bytes)
+	var grid := MarchPath._build(r, 9, 5, 1000, bytes)
 	assert_eq(MapCoords.metres_per_pack_px(r), 1000, "premise: 1 km to the px")
-	grid.shore = MarchShore.of(r, 9, 5, 1000)
+	grid.shore = MarchShore._of(r, 9, 5, 1000)
 	return grid
 
 
@@ -27,7 +27,7 @@ func test_a_road_goes_round_a_bay_its_cells_hide() -> void:
 	var from := Vector2i(1500, 3500)
 	var to := Vector2i(7500, 3500)
 	assert_true(grid.clear(from, to), "premise: no closed cell on the way")
-	assert_false(grid.walkable(from, to), "but water")
+	assert_false(grid._walkable(from, to), "but water")
 	var road := grid.road(from, to)
 	assert_gt(road.size(), 1, "it bends")
 	assert_eq(road[-1], to)
@@ -50,7 +50,7 @@ func test_water_is_crossed_where_no_land_leads_round() -> void:
 
 func test_a_grid_with_no_coast_asks_no_shore() -> void:
 	var r := DataRepository.new()
-	assert_null(MarchShore.of(r, 9, 5, 1000))
+	assert_null(MarchShore._of(r, 9, 5, 1000))
 
 
 ## The 1st Heavy, sent 30 km west from Walborough: its road ran 8 km through the bay, more than

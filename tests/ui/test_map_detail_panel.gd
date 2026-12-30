@@ -176,7 +176,7 @@ func test_a_broken_supply_line_is_written_in_the_warning_ink() -> void:
 			code = r.regiment_code
 			break
 	var town := String(TownStores.realm_towns(session.kernel.data, session.kernel.state)[0])
-	var rec := SupplyLines.new_record(town, 1000, 1)
+	var rec := SupplyLines._new_record(town, 1000, 1)
 	rec.state = SupplyLines.FRONT
 	session.fixture(func(s: GameState) -> void: s.march.set_line(code, rec))
 	p.show_target(MapTarget.regiment(code))

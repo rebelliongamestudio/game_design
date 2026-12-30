@@ -26,9 +26,9 @@ func _draw_up(att: Array, def: Array, walls := {}) -> void:
 	var cells := PackedByteArray()
 	cells.resize(COLS * COLS)
 	for wall: Vector2i in walls:
-		cells[wall.y * COLS + wall.x] = MarchPath.WATER - 1
+		cells[wall.y * COLS + wall.x] = MarchPath._WATER - 1
 	repo.balance["army_march_grid_px"] = 4
-	MarchPath.use(repo, MarchPath.build(repo, COLS, COLS, CELL_M, cells))
+	MarchPath._use(repo, MarchPath._build(repo, COLS, COLS, CELL_M, cells))
 
 
 ## The road `f.att[0]` takes to a place `ahead_m` beyond the foe's side of the field, all of it.

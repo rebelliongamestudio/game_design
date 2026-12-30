@@ -25,13 +25,13 @@ func _routes() -> Dictionary:
 
 
 func test_the_snap_merges_a_mid_line_join() -> void:
-	var g := RoadGraph.build(repo, _routes())
+	var g := RoadGraph._build(repo, _routes())
 	# r1: 3 nodes; r2 adds only (10,10); r3: 2; the sea route adds nothing.
 	assert_eq(g.nodes.size(), 6)
 
 
 func test_the_fastest_route_and_its_cost_by_hand() -> void:
-	var g := RoadGraph.build(repo, _routes())
+	var g := RoadGraph._build(repo, _routes())
 	var a := g.nearest(Vector2i(0, 0))
 	var b := g.nearest(Vector2i(10000, 10000))
 	var tree := g.shortest(a)
@@ -42,7 +42,7 @@ func test_the_fastest_route_and_its_cost_by_hand() -> void:
 
 
 func test_a_separate_network_is_unreached() -> void:
-	var g := RoadGraph.build(repo, _routes())
+	var g := RoadGraph._build(repo, _routes())
 	var tree := g.shortest(g.nearest(Vector2i(0, 0)))
 	assert_eq(int(tree["dist"][g.nearest(Vector2i(110000, 100000))]), -1)
 	assert_ne(g.nearest(Vector2i(110000, 100000), tree["dist"]), g.nearest(Vector2i(110000, 100000)),
@@ -52,7 +52,7 @@ func test_a_separate_network_is_unreached() -> void:
 ## a graph never changes once built, so a start's tree is run once and kept
 ## — the same tree, asked again, with no second Dijkstra.
 func test_a_start_s_tree_is_run_once_and_kept() -> void:
-	var g := RoadGraph.build(repo, _routes())
+	var g := RoadGraph._build(repo, _routes())
 	var a := g.shortest(0)
 	var runs := g.dijkstra_runs
 	var b := g.shortest(0)
@@ -89,7 +89,7 @@ func _wall(wall: int) -> MarchPath:
 	bytes.fill(20)
 	for y in 4:
 		bytes[y * 9 + 4] = wall
-	return MarchPath.build(repo, 9, 5, 1000, bytes, true)
+	return MarchPath._build(repo, 9, 5, 1000, bytes, true)
 
 
 func _river_routes() -> Dictionary:
@@ -109,14 +109,14 @@ func _river() -> Dictionary:
 ## = 12,500,000 each, (10, 0) -> (10, 10) -> (20, 10) = 25,000,000 < the trail.
 func test_a_river_joins_at_a_snapped_vertex_and_is_a_route() -> void:
 	repo.road_speed["river"] = 800
-	var g := RoadGraph.build(repo, _river_routes(), _river())
+	var g := RoadGraph._build(repo, _river_routes(), _river())
 	assert_eq(g.nodes.size(), 4, "road ends, the trail's end, and the river's two new points")
 	var a := g.nearest(Vector2i(0, 0))
 	var b := g.nearest(Vector2i(20000, 10000))
 	var tree := g.shortest(a)
 	assert_eq(int(tree["dist"][b]), 10_000_000 + 25_000_000)
 	assert_eq(g.route(tree, b), [[10000, 0, "road"], [10000, 10000, "river"], [20000, 10000, "river"]])
-	assert_eq(RoadGraph.build(repo, _river_routes()).nodes.size(), 3, "without rivers")
+	assert_eq(RoadGraph._build(repo, _river_routes()).nodes.size(), 3, "without rivers")
 
 
 ## A road from (1.5, 2.5) to (7.5, 2.5) over a scarp (column 4, rows 0-3)
@@ -125,7 +125,7 @@ func test_a_river_joins_at_a_snapped_vertex_and_is_a_route() -> void:
 func test_a_road_over_a_scarp_goes_round() -> void:
 	repo.road_speed["offroad"] = 250
 	var routes := {"r": {"group": "roads", "polyline": PackedVector2Array([Vector2(1.5, 2.5), Vector2(7.5, 2.5)])}}
-	var g := RoadGraph.build(repo, routes, {}, _wall(150))
+	var g := RoadGraph._build(repo, routes, {}, _wall(150))
 	assert_eq(g.nodes.size(), 2)
 	var e: Array = g.edges[0][0]
 	assert_eq(int(e[1]), 7212)
@@ -142,9 +142,9 @@ func test_no_way_round_keeps_the_drawn_edge() -> void:
 	bytes.fill(20)
 	for y in 5:
 		bytes[y * 9 + 4] = 150
-	var grid := MarchPath.build(repo, 9, 5, 1000, bytes, true)
+	var grid := MarchPath._build(repo, 9, 5, 1000, bytes, true)
 	var routes := {"r": {"group": "roads", "polyline": PackedVector2Array([Vector2(1.5, 2.5), Vector2(7.5, 2.5)])}}
-	var g := RoadGraph.build(repo, routes, {}, grid)
+	var g := RoadGraph._build(repo, routes, {}, grid)
 	var tree := g.shortest(0)
 	assert_eq(int(g.edges[0][0][1]), 6000)
 	assert_eq(int(tree["dist"][1]), 6_000_000)
@@ -154,7 +154,7 @@ func test_no_way_round_keeps_the_drawn_edge() -> void:
 func test_a_route_is_a_copy() -> void:
 	repo.road_speed["offroad"] = 250
 	var routes := {"r": {"group": "roads", "polyline": PackedVector2Array([Vector2(1.5, 2.5), Vector2(7.5, 2.5)])}}
-	var g := RoadGraph.build(repo, routes, {}, _wall(150))
+	var g := RoadGraph._build(repo, routes, {}, _wall(150))
 	var tree := g.shortest(0)
 	var first := g.route(tree, 1)
 	(first[0] as Array)[0] = 1
@@ -203,7 +203,7 @@ func test_the_real_pack_courier_network() -> void:
 func test_installing_a_grid_rebuilds_the_courier_network() -> void:
 	var fresh := SuiteData.repo()
 	var g := RoadGraph.courier_of_pack(fresh)
-	MarchPath.use(fresh, MarchPath.load_pack(fresh, true), true)   # another one: on the pack's own the tests share a network
+	MarchPath._use(fresh, MarchPath._load_pack(fresh, true), true)   # another one: on the pack's own the tests share a network
 	assert_false(is_same(g, RoadGraph.courier_of_pack(fresh)))
 
 

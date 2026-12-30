@@ -425,7 +425,7 @@ func test_the_arrival_day_is_the_ride_and_then_the_march() -> void:
 	var here := Units.position_of(repo, s, reg)
 	var dest := here + Vector2(40.0, 0.0)
 	var ride := CourierSystem.eta_days(repo, s, CourierKind.ORDINARY, code)
-	var march := ArmyRoute.march_days(repo, s, code, 40.0 * float(MapCoords.metres_per_pack_px(repo)))
+	var march := ceili((40.0 * float(MapCoords.metres_per_pack_px(repo))) / float(ArmyRoute.day_march_m(repo, s, code)))
 	assert_gt(march, 0)
 	assert_eq(MarchForecast.arrival_days(repo, s, code, dest),
 		(ride if CourierSystem.carries_orders(reg) else 0) + march)

@@ -21,11 +21,11 @@ func before_each() -> void:
 	code = codes[0]
 	other = codes[1]
 	# a town with nobody camped by it, and no other within reach of the place beside it
-	var kept := TownsOnTheWay.kept_of(repo, s)
+	var kept := TownsOnTheWay._kept_of(repo, s)
 	var towns := TownStores.realm_towns(repo, s)
 	town = towns.filter(func(t: String) -> bool:
 		return not kept.has(t) and _dry_beside(t) != Vector2.ZERO \
-			and TownsOnTheWay.in_reach(repo, towns, _dry_beside(t)).size() == 1)[0]
+			and TownsOnTheWay._in_reach(repo, towns, _dry_beside(t)).size() == 1)[0]
 	_stock(1000)
 	_on_the_march(code)
 
@@ -35,7 +35,7 @@ func _dry_beside(t: String) -> Vector2:
 	for step: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
 		var at := repo.burgs[t].at + step * 3000.0 / float(MapCoords.metres_per_pack_px(repo))
 		if MapEconomy.cell_at(repo, at) >= 0 and not MapTerrain.is_water(repo.cells[MapEconomy.cell_at(repo, at)]) \
-				and TownsOnTheWay.on_home_land(repo, s, at):
+				and TownsOnTheWay._on_home_land(repo, s, at):
 			return at
 	return Vector2.ZERO
 
@@ -71,7 +71,7 @@ func _held(c := "") -> int:
 ## A day's draws, as [regiment, town, units].
 func _draw(today := SupplyToday.new()) -> Array:
 	today.day = s.absolute_day()
-	TownsOnTheWay.day_step(repo, s, today)
+	TownsOnTheWay._day_step(repo, s, today)
 	return _fed()
 
 
@@ -123,7 +123,7 @@ func test_a_town_a_foe_holds_gives_nothing() -> void:
 func test_a_town_under_siege_gives_nothing() -> void:
 	var nobody_near := SupplyLines.Foes.new()
 	var at := _dry_beside(town)
-	assert_true(TownsOnTheWay.gives(repo, s, nobody_near, town, at))
+	assert_true(TownsOnTheWay._gives(repo, s, nobody_near, town, at))
 	var host := Play.host(repo, "main")
 	for c: String in EnemyHost.regiments_of(s, host):
 		Play.place(repo, s, c, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
@@ -132,14 +132,14 @@ func test_a_town_under_siege_gives_nothing() -> void:
 	record.aim(EnemyHost.KIND_TOWN, town)
 	EnemyHostMarch._ensure_deployments(repo, s)
 	assert_true(SiegeGround.besieged(repo, s, town), "the host besieges the town")
-	assert_false(TownsOnTheWay.gives(repo, s, nobody_near, town, at))
+	assert_false(TownsOnTheWay._gives(repo, s, nobody_near, town, at))
 
 
 func test_an_enemy_by_the_way_stops_the_carts() -> void:
 	var foes := SupplyLines.Foes.new()
 	var at := _dry_beside(town)
 	foes.regiments = [[at, repo.resolve_realm("raider_realm"), "a foe"]]
-	assert_false(TownsOnTheWay.gives(repo, s, foes, town, at))
+	assert_false(TownsOnTheWay._gives(repo, s, foes, town, at))
 
 
 func test_a_town_keeps_what_its_garrison_needs() -> void:

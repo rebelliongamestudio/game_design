@@ -12,18 +12,18 @@ const ENEMY := "enemy"
 const GREY := "grey"
 const NONE := "none"
 ## The laws that thin a column's yield (balance forage_protect_cut_permille each).
-const PROTECT_LAWS: Array[String] = ["protect_church", "protect_women"]
+const __PROTECT_LAWS: Array[String] = ["protect_church", "protect_women"]
 
 
 ## Food units a province's burgs produce a month, whole.
-static func food_units(repo: DataRepository, province: String) -> int:
+static func _food_units(repo: DataRepository, province: String) -> int:
 	var kept := repo.derived_cache.bucket(&"forage")
 	if not kept.has("food"):
-		kept["food"] = _count(repo)
+		kept["food"] = __count(repo)
 	return int((kept["food"] as Dictionary).get(province, 0))
 
 
-static func _count(repo: DataRepository) -> Dictionary:
+static func __count(repo: DataRepository) -> Dictionary:
 	var food: Dictionary = {}
 	for good: GoodKind in repo.goods.values():
 		if good.is_food():
@@ -39,15 +39,15 @@ static func _count(repo: DataRepository) -> Dictionary:
 	return out
 
 
-static func season_permille(repo: DataRepository, state: GameState) -> int:
+static func _season_permille(repo: DataRepository, state: GameState) -> int:
 	return int(repo.bal("forage_%s_permille" % Calendar.season_of_day(state.absolute_day())))
 
 
 ## The month's yield in supply units, before any stripping.
-static func monthly_capacity(repo: DataRepository, state: GameState, province: String) -> int:
+static func _monthly_capacity(repo: DataRepository, state: GameState, province: String) -> int:
 	@warning_ignore("integer_division")  # whole supplies, one division
-	return food_units(repo, province) * int(repo.bal("forage_supply_per_food_unit")) \
-		* season_permille(repo, state) / 1000
+	return _food_units(repo, province) * int(repo.bal("forage_supply_per_food_unit")) \
+		* _season_permille(repo, state) / 1000
 
 
 ## Day `day` (1..30) of the month's yield after the stripping so far: the
@@ -63,7 +63,7 @@ static func day_capacity(repo: DataRepository, state: GameState, province: Strin
 ## The month's yield left once foragers have stripped the province.
 static func stripped_capacity(repo: DataRepository, state: GameState, province: String) -> int:
 	@warning_ignore("integer_division")  # whole supplies
-	return monthly_capacity(repo, state, province) \
+	return _monthly_capacity(repo, state, province) \
 		* (1000 - clampi(int(state.forage_stripped.get(province, 0)), 0, 1000)) / 1000
 
 
@@ -87,11 +87,11 @@ static func land_kind(repo: DataRepository, state: GameState, province: String) 
 
 
 ## What is left of a unit's yield after the protection laws it keeps, per mille. The crown's laws do not bind a foe.
-static func cut_permille(repo: DataRepository, state: GameState, code: String) -> int:
+static func _cut_permille(repo: DataRepository, state: GameState, code: String) -> int:
 	var out := 1000
 	if Units.is_foe(state, code):
 		return out
-	for law: String in PROTECT_LAWS:
+	for law: String in __PROTECT_LAWS:
 		if CampLaws.value(repo, state, law, code) == "on":
 			out -= int(repo.bal("forage_protect_cut_permille"))
 	return maxi(out, 0)
@@ -128,7 +128,7 @@ static func shares(repo: DataRepository, state: GameState, province: String, cod
 			@warning_ignore("integer_division")  # whole supplies
 			got = mini(n, cap * n / total)
 			@warning_ignore("integer_division")
-			got = got * cut_permille(repo, state, c) / 1000
+			got = got * _cut_permille(repo, state, c) / 1000
 		out[c] = got
 	return out
 
@@ -136,7 +136,7 @@ static func shares(repo: DataRepository, state: GameState, province: String, cod
 ## The province loses `taken` units' worth of its forage: taken × forage_strip_k
 ## over the month's capacity, per mille, floored; none where there is no capacity.
 static func strip(repo: DataRepository, state: GameState, province: String, taken: int) -> void:
-	var cap := monthly_capacity(repo, state, province)
+	var cap := _monthly_capacity(repo, state, province)
 	if cap <= 0 or taken <= 0:
 		return
 	@warning_ignore("integer_division")  # whole per mille
@@ -151,7 +151,7 @@ static func strip(repo: DataRepository, state: GameState, province: String, take
 ## (forage_word_fair_permille), "thin" (any), "stripped" (none).
 static func word_of(repo: DataRepository, state: GameState, province: String) -> String:
 	var today := day_capacity(repo, state, province, state.day)
-	var full := _full_day(repo, province, state.day)
+	var full := __full_day(repo, province, state.day)
 	if today <= 0 or full <= 0:
 		return "stripped"
 	@warning_ignore("integer_division")  # whole per mille
@@ -165,10 +165,10 @@ static func word_of(repo: DataRepository, state: GameState, province: String) ->
 
 ## What day `day` yields in high summer with nothing stripped (day_capacity's
 ## own split of the month).
-static func _full_day(repo: DataRepository, province: String, day: int) -> int:
+static func __full_day(repo: DataRepository, province: String, day: int) -> int:
 	var d := clampi(day, 1, Calendar.DAYS_PER_TICK)
 	@warning_ignore("integer_division")  # whole supplies
-	var c := food_units(repo, province) * int(repo.bal("forage_supply_per_food_unit")) \
+	var c := _food_units(repo, province) * int(repo.bal("forage_supply_per_food_unit")) \
 		* int(repo.bal("forage_summer_permille")) / 1000
 	@warning_ignore("integer_division")  # whole supplies
 	return (c * d / Calendar.DAYS_PER_TICK - c * (d - 1) / Calendar.DAYS_PER_TICK) \

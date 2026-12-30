@@ -37,7 +37,7 @@ func __put(steep: bool) -> void:
 		for step in 24:
 			var at := centre + Vector2i((Vector2.from_angle(TAU * step / 24.0) * ring * 5000.0).round())
 			var px := MapCoords.metres_to_pack(data, at)
-			if MapEconomy.contains_land(data, px) and CampSystem.too_steep(data, at) == steep \
+			if MapEconomy.contains_land(data, px) and CampSystem._too_steep(data, at) == steep \
 					and not data.burgs.values().any(func(b: Burg) -> bool: return b.at.distance_to(px) < 6.0):
 				session.fixture(func(s: GameState) -> void:
 					var e := Regiment.edit_of(s, _code)

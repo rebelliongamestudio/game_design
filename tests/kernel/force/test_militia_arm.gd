@@ -89,7 +89,7 @@ func test_the_pack_carries_a_militia_column() -> void:
 
 
 func test_militia_draws_the_militiaman_and_borrows_the_rest() -> void:
-	# The arm's piece is the installed figure a raised town militia also wears (TownMilitia.FIGURE).
+	# The arm's piece is the installed figure a raised town militia also wears (TownMilitia._FIGURE).
 	assert_eq(GameArt.path(GameArt.ARMY_MODELS, "militia"), "res://scenes/models/units/militia.tscn")
 	assert_eq(Units.piece_of(repo, Unit.from_row({"organization_arm": "militia", "is_royal": false, "is_naval": false})), "militia")
 	for table: String in [GameArt.ARMY_PAINTINGS, GameArt.WAR_PIECES, GameArt.UNIT_SOUNDS, GameArt.UNIT_SETTLE_SOUNDS]:

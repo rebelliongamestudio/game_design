@@ -23,7 +23,7 @@ func before_each() -> void:
 	var town: String = TownStores.realm_towns(repo, s)[0]
 	for c in s.regiments.keys():
 		if not Units.is_naval(repo, String(c), s):
-			s.march.set_line(c, SupplyLines.new_record(town, 1000, 1))
+			s.march.set_line(c, SupplyLines._new_record(town, 1000, 1))
 			s.march.line_to_write(c).state = SupplyLines.FLOWING
 	view = _new_view()
 

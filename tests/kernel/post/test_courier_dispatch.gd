@@ -161,8 +161,8 @@ func test_a_leg_off_the_land_is_a_sea_crossing_by_hand() -> void:
 	assert_ne(sea, Vector2(-1, -1), "the pack has open sea far from the roads")
 	var cap := MapCoords.pack_to_metres(repo, _capital_px())
 	var out := MapCoords.pack_to_metres(repo, sea)
-	assert_eq(RoadGraph.leg_kind(repo, cap, out), "sea", "a leg ending off the land grid")
-	assert_eq(RoadGraph.leg_kind(repo, out, cap), "sea", "and one starting there")
+	assert_eq(RoadGraph._leg_kind(repo, cap, out), "sea", "a leg ending off the land grid")
+	assert_eq(RoadGraph._leg_kind(repo, out, cap), "sea", "and one starting there")
 	# the tier is 1000 at sea, even from a point on the land (every tier forced to 300‰)
 	assert_eq(CourierSystem.stretch_factor(repo, "sea", cap, "clear"), 625 * 1000 * 1000)
 	assert_eq(CourierSystem.stretch_factor(repo, "offroad", cap, "clear"), 500 * 300 * 1000,

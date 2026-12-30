@@ -303,7 +303,7 @@ func _ordered_to_another_town(with_column := false) -> Array[String]:
 	var feeds: String = towns[0]
 	var other: String = towns.filter(func(t: String) -> bool:
 		return repo.burgs[t].province_code != repo.burgs[feeds].province_code).back()  # days away
-	s.march.set_line(code, SupplyLines.new_record(feeds, 1000, 1))
+	s.march.set_line(code, SupplyLines._new_record(feeds, 1000, 1))
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	actions.execute(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": other, "rate": 1200,
 		"with_column": with_column}), s)

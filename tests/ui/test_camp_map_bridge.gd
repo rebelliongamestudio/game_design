@@ -55,11 +55,11 @@ func test_the_snapshot_names_the_abandoned_camps_the_crown_knows_of() -> void:
 	var bridge := Bridge.new()
 	assert_eq(bridge.make(kernel).abandoned_camps, [] as Array[Vector2i])
 	var at: Vector2i = state.regiments[state.regiments.keys()[0]].at()
-	_edit(kernel, func(s: GameState) -> void: AbandonedCamps.leave(s, at), bridge)
+	_edit(kernel, func(s: GameState) -> void: AbandonedCamps._leave(s, at), bridge)
 	assert_eq(bridge.make(kernel).abandoned_camps, [at] as Array[Vector2i])
 	_edit(kernel, func(s: GameState) -> void:
 		s.tick = maxi(s.tick, 1) + ceili(repo.bal("army_camp_abandoned_days") / Calendar.DAYS_PER_TICK)
-		AbandonedCamps.fall(repo, s), bridge)
+		AbandonedCamps._fall(repo, s), bridge)
 	assert_eq(bridge.make(kernel).abandoned_camps, [] as Array[Vector2i])
 
 

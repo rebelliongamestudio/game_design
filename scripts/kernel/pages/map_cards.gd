@@ -157,8 +157,7 @@ static func __say_wall(card: FactCard.OfLand, repo: DataRepository, state: GameS
 ## feeds and how long the stores last them.
 static func __say_stores(card: FactCard.OfLand, repo: DataRepository, state: GameState) -> void:
 	var stock := TownStores.stock_of(state, card.code)
-	var lines := state.march.supply_lines.keys().filter(func(k: String) -> bool:
-		return state.march.supply_lines[k].town == card.code)
+	var lines := SupplyLines.drawing_on(state, card.code)
 	@warning_ignore("integer_division")
 	var markup := int(repo.bal("supply_buy_markup_permille")) / 10
 	# the whole, then only the purses that hold any (a "crown 0" says nothing)

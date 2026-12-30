@@ -26,7 +26,7 @@ func before_each() -> void:
 	var given := 0
 	for c in codes:
 		if given < 2 and not Units.is_naval(data, String(c)):
-			s.march.set_line(c, SupplyLines.new_record(TownStores.realm_towns(data, s)[0], 1000, 1))
+			s.march.set_line(c, SupplyLines._new_record(TownStores.realm_towns(data, s)[0], 1000, 1))
 			s.march.line_to_write(c).state = SupplyLines.FLOWING
 			given += 1
 
