@@ -33,7 +33,7 @@ func before_each() -> void:
 	for row in repo.raid_hosts:
 		if row.host_code == main:
 			EnemyAi.spawn(repo, s, row)
-	HostIntent.turn(repo, s, main, HostMind.MODE_ADVANCE, "test")
+	HostIntent.turn(repo, s, main, EnemyHost.MODE_ADVANCE, "test")
 	var ctx := Map3DContext.new(repo, WORLD)
 	var here := s
 	ctx.game.state_fn = func() -> GameState: return here

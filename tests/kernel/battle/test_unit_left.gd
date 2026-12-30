@@ -40,6 +40,6 @@ func test_each_is_told_of_once_as_the_battles_own_news_has_it() -> void:
 ## The raids' inbox holds one day's news, whether or not a host stands in the land.
 func test_a_day_without_hosts_empties_the_raids_inbox_too() -> void:
 	NewsBus.post(repo, state, UnitLeft.of(state.battles[0], BattleNews.Leaver.new("x", "att", "rout")))
-	state.ai_hosts.clear()
+	SuiteData.clear_hosts(state)
 	assert_eq(RaidSystem.settle_day(repo, state), [])
 	assert_eq(EnemyListener.units_left(state).size(), 0)

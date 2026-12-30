@@ -29,8 +29,8 @@ static func __asked(repo: DataRepository, state: GameState) -> Array:
 		PendingEvent.id_of(state.court.pending_event)]
 	if state.revolt != null:
 		key.append([state.revolt.faction, state.revolt.verdict])
-	for faction: String in state.factions:
-		var f := state.factions[faction]
+	for faction: String in state.realm.factions:
+		var f := state.realm.factions[faction]
 		key.append(faction)
 		key.append(f.stage if f.stands() else "")
 	for beat in state.court.event_state.scheduled:

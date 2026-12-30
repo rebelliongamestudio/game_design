@@ -32,10 +32,10 @@ func before_each() -> void:
 	s.tick = 20
 	s.day = 5
 	EnemyMuster.ensure_depots(repo, s)
-	camp = HostMind.home_m(repo, s, main)
+	camp = EnemyHost.home_m(repo, s, main)
 	EnemyMuster.set_out(repo, s, main)
-	HostIntent.turn(repo, s, main, HostMind.MODE_ADVANCE, "test")
-	for code: String in HostMind.regiments_of(s, main):
+	HostIntent.turn(repo, s, main, EnemyHost.MODE_ADVANCE, "test")
+	for code: String in EnemyHost.regiments_of(s, main):
 		Play.place(repo, s, code, Play.town_m(repo, TownStores.depot(repo, s)) + Vector2i(60000, 0), ArmySystem.ORDER_STANDBY)
 	s.sight.enemy_food_news.append(EnemyFoodNews.make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, camp, ""))
 	s.metrics["treasury"] = 1000
@@ -49,7 +49,7 @@ func __at_the_camp(metres := 0, code := ours) -> void:
 
 ## The guard is days away.
 func __no_guard() -> void:
-	for code: String in HostMind.regiments_of(s, guard):
+	for code: String in EnemyHost.regiments_of(s, guard):
 		Play.place(repo, s, code, s.foes[HostRoad.lead_of(repo, s, main)].at(), ArmySystem.ORDER_STANDBY)
 
 
@@ -61,18 +61,18 @@ func test_it_burns_the_depot_on_the_day_it_stands_there_alone() -> void:
 	__no_guard()
 	__at_the_camp(3000)
 	assert_eq(__keys(CampBurning.day_step(repo, s)), [CampBurning.BURNT])
-	assert_eq([s.ai_hosts[main].units, s.ai_hosts[main].burnt_day], [0, s.absolute_day()])
+	assert_eq([s.force.hosts[main].units, s.force.hosts[main].burnt_day], [0, s.absolute_day()])
 	assert_eq(s.regiments[ours].burn_camp, "")
 	assert_eq(CampBurning.day_step(repo, s), [] as Array[Dictionary])
 
 
 func test_not_while_the_guard_stands_there() -> void:
-	assert_eq(HostMind.regiments_of(s, guard).size(), 1)
+	assert_eq(EnemyHost.regiments_of(s, guard).size(), 1)
 	__at_the_camp()
 	assert_eq(CampBurning.day_step(repo, s), [] as Array[Dictionary])
 	assert_eq(s.regiments[ours].burn_camp, main, "it waits")
-	assert_gt(s.ai_hosts[main].units, 0)
-	Regiment.edit_of(s, HostMind.regiments_of(s, guard)[0]).tie.disengaging = 1
+	assert_gt(s.force.hosts[main].units, 0)
+	Regiment.edit_of(s, EnemyHost.regiments_of(s, guard)[0]).tie.disengaging = 1
 	assert_eq(__keys(CampBurning.day_step(repo, s)), [CampBurning.BURNT], "a guard who falls back keeps nobody off")
 
 
@@ -82,9 +82,9 @@ func test_nothing_comes_from_a_burnt_camp_to_the_host_in_the_field() -> void:
 	CampBurning.day_step(repo, s)
 	for code: String in s.regiments.keys():   # nobody stands on its road
 		Play.place(repo, s, code, Play.town_m(repo, TownStores.depot(repo, s)) - Vector2i(90000, 0), ArmySystem.ORDER_STANDBY)
-	var before := HostMind.regiments_of(s, main).map(func(c: String) -> int: return s.foes[c].supplies)
+	var before := EnemyHost.regiments_of(s, main).map(func(c: String) -> int: return s.foes[c].supplies)
 	assert_eq(EnemyHostMarch.bring_food(repo, s, main, HostRoad.blockers(repo, s)).size(), 0)
-	assert_eq(HostMind.regiments_of(s, main).map(func(c: String) -> int: return s.foes[c].supplies), before)
+	assert_eq(EnemyHost.regiments_of(s, main).map(func(c: String) -> int: return s.foes[c].supplies), before)
 
 
 func test_one_halted_short_of_it_is_sent_on() -> void:
@@ -114,7 +114,7 @@ func test_one_beaten_back_gives_up_no_march_that_a_letter_could_offer_again() ->
 
 
 func test_a_guard_left_far_from_the_depot_comes_to_it_and_stays() -> void:
-	var sentry: String = HostMind.regiments_of(s, guard)[0]
+	var sentry: String = EnemyHost.regiments_of(s, guard)[0]
 	var reach := int(repo.bal("camp_burn_reach_m"))
 	Play.place(repo, s, sentry, camp + Vector2i(0, 13000), ArmySystem.ORDER_STANDBY)
 	for i in 5:
@@ -189,8 +189,8 @@ func test_the_sheet_says_what_the_way_asks_and_what_the_fire_brings() -> void:
 	for code in ["burn_ride", "burn_march", "burn_food", "burn_guard", "burn_town", "burn_host", "burn_depot"]:
 		assert_not_null(sheet.fact(code), code)
 	assert_eq(sheet.fact("burn_guard").text, Msg.make("card.burn_camp.guard_unclear"))
-	Sighting.record(s, HostMind.regiments_of(s, guard)[0],
-		Sighting.unit_entry(s, HostMind.regiments_of(s, guard)[0], Sighting.SPY, 300))
+	Sighting.record(s, EnemyHost.regiments_of(s, guard)[0],
+		Sighting.unit_entry(s, EnemyHost.regiments_of(s, guard)[0], Sighting.SPY, 300))
 	assert_eq(Msg.key_of(CampBurning.terms(repo, s, ours, main).fact("burn_guard").text), "card.burn_camp.guard")
 	assert_null(CampBurning.terms(repo, s, "", main).fact("burn_march"), "no way there before somebody is chosen")
 

@@ -69,7 +69,7 @@ static func __facts(repo: DataRepository, state: GameState, e: SiegeNews.Day) ->
 	var out: Array[Missive.Fact] = [MissiveWriter.siege_fact(repo, state, e)]
 	out.append(__sentence("fall", "letter.capital.may_fall"))
 	out.append(__sentence("help", "letter.capital.help_coming" if SiegeTerms.relief_comes(repo, state, rec) else "letter.capital.help_none"))
-	if HostMind.is_rebels(state, e.host):
+	if EnemyHost.is_rebels(state, e.host):
 		out.append(__sentence("war", "letter.capital.still_to_win", {"town": rec.town}))
 		out.append(Missive.Said.new("win", Msg.make("letter.label.revolt_win"),
 			Msg.make("letter.text.revolt_ways", {"lines": RevoltReport.ways(repo, state, Revolt.WON)})))

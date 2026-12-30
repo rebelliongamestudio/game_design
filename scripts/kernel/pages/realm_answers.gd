@@ -75,7 +75,7 @@ func is_at_court(who: String) -> bool:
 
 ## Whether `faction` has ever been founded, over or not.
 func has_faction(faction: String) -> bool:
-	return _state().factions.has(faction)
+	return _state().realm.factions.has(faction)
 
 
 ## Who leads `faction`, a character's id.

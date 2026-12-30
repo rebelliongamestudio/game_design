@@ -433,6 +433,26 @@ static func meets(rider: Map3DPiece.Rider, xz: Vector2, nose_m: float, beside_m:
 	return INF
 
 
+## The way `rider`, who is on his way out, rides at the ride's second `t`.
+static func heading(rider: Map3DPiece.Rider, t: float) -> Vector2:
+	var along := __ridden(rider, t)
+	return (rider.out.sample_baked(minf(along + 1.0, rider.out_m)) - rider.out.sample_baked(maxf(along - 1.0, 0.0))).normalized()
+
+
+## The second of the ride after which `rider`'s horse, `half_m` long before and behind its middle, is no more within `beside_m` of
+## the ground from `a` to `b`, on his way out; -INF when he does not come by it.
+static func past(rider: Map3DPiece.Rider, a: Vector2, b: Vector2, beside_m: float, half_m: float) -> float:
+	var points := rider.out.get_baked_points()
+	var left := 0.0
+	for i in range(points.size() - 1, -1, -1):
+		if i < points.size() - 1:
+			left += points[i].distance_to(points[i + 1])
+		if points[i].distance_to(Geometry2D.get_closest_point_to_segment(points[i], a, b)) < beside_m:
+			var speed := rider.out_m / maxf(rider.arrives - rider.sets_off, 0.001)
+			return rider.arrives - (left - half_m) / speed
+	return -INF
+
+
 ## Stands `at` where `rider` is at the ride's second `t`, and says whether he gallops there.
 static func stand(rider: Map3DPiece.Rider, t: float, turn_s: float, at: Map3DPiece.Stand) -> bool:
 	if t < rider.sets_off:

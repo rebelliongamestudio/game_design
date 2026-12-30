@@ -318,7 +318,7 @@ static func host_units(repo: DataRepository, state: GameState, host: RaidHost) -
 ## (fit_count > 0), in code order.
 static func live_regiments(repo: DataRepository, state: GameState, host_code: String) -> Array:
 	var out: Array = []
-	for c: String in HostMind.regiments_of(state, host_code):
+	for c: String in EnemyHost.regiments_of(state, host_code):
 		var reg := Units.row(repo, c, state)
 		if reg == null or reg.is_naval:
 			continue

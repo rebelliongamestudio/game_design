@@ -86,9 +86,9 @@ static func __grounds(repo: DataRepository, state: GameState) -> Array:
 	for town in state.land.occupied_towns():
 		occupiers[town] = state.land.occupation_of(town).occupier
 	var minds := {}
-	for host in state.ai_hosts:
-		var mind := HostMind.of(state, host)
-		minds[host] = [mind.mode, mind.target_id]
+	for host in state.force.hosts:
+		var record := EnemyHost.of(state, host)
+		minds[host] = [record.mode, record.target_id]
 	var seats := ArmySeats.in_play(repo, state)
 	var roster := ArmySystem.roster(repo, state)
 	var seated: Array = []   # a seat's unit is touched at its arm's radius

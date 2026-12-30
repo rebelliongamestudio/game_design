@@ -104,7 +104,7 @@ static func __new_stage(repo: DataRepository, state: GameState, arc: String) -> 
 ## Why the story came to the stage of `row`: a faction's own reason, as far as the king knows
 ## its log, where the story is a faction's; the row's otherwise.
 static func __why(repo: DataRepository, state: GameState, row: ArcStage) -> Dictionary:
-	if repo.factions.has(row.arc_id) and state.factions.has(row.arc_id):
+	if repo.factions.has(row.arc_id) and state.realm.factions.has(row.arc_id):
 		var steps := FactionCourse.known_log(repo, state, row.arc_id).filter(
 			func(line: Faction.Line) -> bool: return line.kind == Faction.Line.STAGE)
 		if not steps.is_empty():

@@ -163,7 +163,7 @@ func test_whether_a_change_is_counted_in_whole_ones_shows() -> void:
 	var note := Effect.Note.new("army", "he rides")
 	var outcome := OrderOutcome.new("TAX_SET")
 	outcome.effects = [note]
-	state.world_log.append(entry)
+	state.realm.world_log.append(entry)
 	state.orders.file(outcome)
 	_assert_shows("world_log", {"an entry": func() -> void: entry.whole = true})
 	_assert_shows("recent_outcomes", {"a note": func() -> void: note.whole = true})

@@ -109,12 +109,12 @@ func _crown_town() -> Dictionary:
 	var town := _empty_town(s, repo.resolve_realm("player_realm"))
 	assert_ne(town, "", "an empty crown town")
 	var main := Play.host(repo, "main")
-	for c: String in HostMind.regiments_of(s, main):
+	for c: String in EnemyHost.regiments_of(s, main):
 		Play.place(repo, s, c, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
-	var mind: HostMind = s.ai_hosts[main]
+	var record: EnemyHost = s.force.hosts[main]
 	HostIntent.turn(repo, s, main, "SIEGE", "test")
-	mind.target_kind = "town"
-	mind.target_id = town
+	record.target_kind = "town"
+	record.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, s)
 	# the hand-set mind reads as an old save's (its `assault` key): forget that
 	# conversion, so the siege opens as a fresh one does
@@ -180,10 +180,10 @@ func test_a_garrison_raises_none() -> void:
 			break
 	assert_ne(town, "", "a garrisoned crown town")
 	var main := Play.host(repo, "main")
-	var mind: HostMind = s.ai_hosts[main]
+	var record: EnemyHost = s.force.hosts[main]
 	HostIntent.turn(repo, s, main, "SIEGE", "test")
-	mind.target_kind = "town"
-	mind.target_id = town
+	record.target_kind = "town"
+	record.target_id = town
 	var rec := SiegeOpening.ensure_for(repo, s, main)
 	assert_eq(rec.militia, [], "a garrison raises no militia")
 	assert_false(s.army_roster.keys().any(func(c: String) -> bool: return c.begins_with("militia:")))
@@ -290,7 +290,7 @@ func test_a_beaten_militia_breaks_up_instead_of_marching() -> void:
 	var f := _crown_town()
 	var s: GameState = f.s
 	var code := (f.rec as Siege).militia[0]
-	var foe := String(HostMind.regiments_of(s, f.main)[0])
+	var foe := String(EnemyHost.regiments_of(s, f.main)[0])
 	var fit := ArmySystem.fit_count(repo, s, code)
 	var battle := Battle.from_dict({"id": 999, "att": {"units": [foe]}, "def": {"units": [code]}, "town": "", "place_x_m": 0, "place_y_m": 0})
 	s.battles.append(battle)

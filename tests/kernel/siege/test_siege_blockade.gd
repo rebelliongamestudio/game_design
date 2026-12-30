@@ -321,16 +321,16 @@ func _crown_besieged() -> Dictionary:
 	for c: String in s.foes.keys():
 		if c != first:
 			s.foes.erase(c)
-	for h: String in s.ai_hosts.keys():
+	for h: String in s.force.hosts.keys():
 		if h != host:
-			s.ai_hosts.erase(h)
+			EnemyAi.dismiss(s, h)
 	Play.place(repo, s, guard, at, ArmySystem.ORDER_GARRISON)
 	Play.place(repo, s, first, at + Vector2i(3000, 0), ArmySystem.ORDER_STANDBY)
 	Regiment.edit_of(s, first).supplies = 100000
 	Regiment.edit_of(s, first).morale = 100
 	HostIntent.turn(repo, s, host, "ADVANCE", "test")
-	s.ai_hosts[host].target_kind = "town"
-	s.ai_hosts[host].target_id = town
+	s.force.hosts[host].target_kind = "town"
+	s.force.hosts[host].target_id = town
 	EnemyAi.step_day(repo, s)
 	s.day += 1
 	EnemyAi.step_day(repo, s)
@@ -429,9 +429,9 @@ func test_a_garrison_shut_in_reaches_a_road_only_by_a_way_out() -> void:
 	assert_eq(SupplyLines.cut_point(repo, s, _road_in(town)).get("by"), raider, "the way beside the road is open")
 	Siege.edit_of(s, f["id"]).close_entries({"zz_road": f["unit"]})
 	assert_eq(SupplyLines.cut_point(repo, s, _road_in(town)), {}, "the way is shut: they reach no road")
-	var relief := HostMind.new()
-	relief.aim(HostMind.KIND_RELIEF, town)
-	s.ai_hosts["relief"] = relief
+	var relief := EnemyHost.new()
+	relief.aim(EnemyHost.KIND_RELIEF, town)
+	EnemyAi.raise(s, "relief", relief)
 	var come := Regiment.edit_of(s, guards[0])
 	come.garrison_of = ""
 	come.host = "relief"

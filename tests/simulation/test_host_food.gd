@@ -44,7 +44,7 @@ func test_every_row_holds_the_kernels_own_figures() -> void:
 	var inflows := 0
 	var stocks := 0
 	for row: Dictionary in HostFood.rows(repo, state):
-		var host := HostMind.row_of(repo, state, row["host"])
+		var host := EnemyHost.row_of(repo, state, row["host"])
 		var town := String(row["town"])
 		var units := ArmySystem.host_units(repo, state, host)
 		var route := SupplyLines.road_between_px(repo, town, host.start_px)
@@ -69,7 +69,7 @@ func test_days_worth_and_reach_are_the_enemys_own() -> void:
 	var all := HostFood.rows(repo, state)
 	for host: String in [Play.host(repo, RaidHost.ROLE_MAIN), Play.host(repo, RaidHost.ROLE_RESERVE)]:
 		var open: Array = EnemyTargets.candidates(repo, state, host).filter(
-			func(c: Dictionary) -> bool: return c["kind"] == HostMind.KIND_TOWN).map(
+			func(c: Dictionary) -> bool: return c["kind"] == EnemyHost.KIND_TOWN).map(
 			func(c: Dictionary) -> String: return c["id"])
 		var reached: Array = []
 		for row: Dictionary in __rows_of(all, host):
@@ -116,7 +116,7 @@ func test_the_towns_out_of_reach_stand_last_and_each_group_the_most_wanted_first
 
 func test_a_regiment_beside_the_road_is_counted_and_the_towns_own_is_not() -> void:
 	var main := Play.host(repo, RaidHost.ROLE_MAIN)
-	var camp := HostMind.row_of(repo, state, main).start_px
+	var camp := EnemyHost.row_of(repo, state, main).start_px
 	var farthest: Dictionary = {}
 	for row: Dictionary in HostFood.rows(repo, state):
 		if row["host"] == main and (farthest.is_empty() or int(row["km"]) > int(farthest["km"])):
@@ -140,7 +140,7 @@ func test_a_host_not_yet_in_its_camp_is_measured_and_the_campaign_is_left_as_it_
 	var pack := SuiteData.loaded()
 	var opening := SuiteData.campaign(pack, SEED)
 	var main := Play.host(pack, RaidHost.ROLE_MAIN)
-	assert_false(opening.ai_hosts.has(main), "the pack's main host camps later")
+	assert_false(opening.force.hosts.has(main), "the pack's main host camps later")
 	var before := opening.to_dict()
 	var rows := HostFood.rows(pack, opening)
 	assert_false(__rows_of(rows, main).is_empty())
@@ -150,9 +150,9 @@ func test_a_host_not_yet_in_its_camp_is_measured_and_the_campaign_is_left_as_it_
 ## What the enemy makes of `town` from where `host` stands, no other host's claim on it.
 func __weighed(host: String, town: String) -> Dictionary:
 	var weighing := state.copy()
-	var mind := HostMind.edit_of(weighing, host)
-	mind.target_kind = HostMind.KIND_TOWN
-	mind.target_id = town
+	var record := weighing.force.host_to_write(host)
+	record.target_kind = EnemyHost.KIND_TOWN
+	record.target_id = town
 	return EnemyTargets.weigh_target(repo, weighing, host)
 
 

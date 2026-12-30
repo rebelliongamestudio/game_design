@@ -97,7 +97,7 @@ func test_the_brothers_people_are_what_moved_his_story() -> void:
 	Faction.edit_of(s, BROTHER).told = "petition"
 	ChapterArcs.settle_month(data, s)
 	s.tick = 15
-	FactionSystem.enter(s, s.factions[BROTHER], CORINA, 60, false, Msg.make("faction.reason.stronger"))
+	FactionSystem.enter(s, s.realm.factions[BROTHER], CORINA, 60, false, Msg.make("faction.reason.stronger"))
 	var story := __story(s, BROTHER)
 	assert_false(str(story.moves.map(func(m: Chronicle.Move) -> String: return __words(m.said))).contains("Tomas"), "he leads it")
 	var newest := story.moves[0]

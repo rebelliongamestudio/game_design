@@ -124,7 +124,7 @@ func test_he_is_gone_from_the_court_the_council_and_his_faction() -> void:
 	assert_true(sys.execute(__exile(CHANCELLOR), __settled(s)).ok)
 	assert_false(FactionSystem.at_court(s, CHANCELLOR))
 	assert_false(s.council.has("chancellor"))
-	assert_false(s.factions[PARTY].members.has(CHANCELLOR))
+	assert_false(s.realm.factions[PARTY].members.has(CHANCELLOR))
 	assert_has(CouncilSeats.to_fill(data, s), "chancellor", "somebody can be asked to his seat")
 	assert_eq(StateRules.broken(data, s), [] as Array[String])
 
@@ -174,10 +174,10 @@ func __besiege(one: GameState, code: String) -> void:
 	var at := Play.town_m(data, town)
 	var host := Play.host(data, "main")
 	Play.place(data, one, code, at, ArmySystem.ORDER_GARRISON)
-	for c: String in HostMind.regiments_of(one, host):
+	for c: String in EnemyHost.regiments_of(one, host):
 		Play.place(data, one, c, at, ArmySystem.ORDER_GARRISON)
-	HostIntent.turn(data, one, host, HostMind.MODE_SIEGE, "test")
-	HostMind.edit_of(one, host).aim(HostMind.KIND_TOWN, town)
+	HostIntent.turn(data, one, host, EnemyHost.MODE_SIEGE, "test")
+	one.force.host_to_write(host).aim(EnemyHost.KIND_TOWN, town)
 	EnemyHostMarch.ensure_deployments(data, one)
 	assert_true(SiegeGround.besieged(data, one, town), "besieged")
 	assert_eq(ArmyGround.garrison_town(data, one, code), town)

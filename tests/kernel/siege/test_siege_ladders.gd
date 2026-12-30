@@ -39,12 +39,12 @@ func _besiege(features: Array[String]) -> String:
 			Play.place(repo, s, c, Play.town_m(repo, depot), ArmySystem.ORDER_STANDBY)
 	Play.place(repo, s, guard, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	Regiment.edit_of(s, guard).stance = "hold"
-	for c: String in HostMind.regiments_of(s, host):
+	for c: String in EnemyHost.regiments_of(s, host):
 		Play.place(repo, s, c, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
-	var mind: HostMind = s.ai_hosts[host]
-	HostIntent.turn(repo, s, host, HostMind.MODE_SIEGE, "test")
-	mind.target_kind = HostMind.KIND_TOWN
-	mind.target_id = town
+	var record: EnemyHost = s.force.hosts[host]
+	HostIntent.turn(repo, s, host, EnemyHost.MODE_SIEGE, "test")
+	record.target_kind = EnemyHost.KIND_TOWN
+	record.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, s)
 	TownStores.add(s, town, "crown", 100000)
 	TownStores.sync_metrics(repo, s)
@@ -114,7 +114,7 @@ func test_a_host_waits_for_its_odds_and_its_rest() -> void:
 	var rec := Siege.edit_of(s, id)
 	rec.count_day()
 	rec.count_day()
-	var doctrine := HostMind.doctrine_of(repo, s, host)
+	var doctrine := EnemyHost.doctrine_of(repo, s, host)
 	doctrine.storm_odds_permille = odds
 	assert_true(SiegeStorm.wanted(repo, s, id), "rested, at just its odds")
 	doctrine.storm_odds_permille = odds + 1

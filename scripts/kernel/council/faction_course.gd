@@ -33,7 +33,7 @@ static func settle_month(repo: DataRepository, state: GameState) -> void:
 ## The factions of the state in the order they settle the month: those of the story first, so that one that
 ## formed by itself neither keeps anybody from them nor speaks before them.
 static func __in_order(repo: DataRepository, state: GameState) -> Array[String]:
-	var ids: Array[String] = state.factions.keys()
+	var ids: Array[String] = state.realm.factions.keys()
 	ids.sort()
 	ids = ids.filter(func(faction: String) -> bool: return repo.factions.has(faction))
 	var by_itself := func(faction: String) -> bool: return repo.factions[faction].forms_by_itself()
@@ -59,7 +59,7 @@ static func __move_members(repo: DataRepository, state: GameState, faction: Stri
 
 ## Draws in the one person of the realm with the most resolve, if it is enough.
 static func __draw_in(repo: DataRepository, state: GameState, faction: String, leader: String) -> void:
-	var f := state.factions[faction]
+	var f := state.realm.factions[faction]
 	var best := ""
 	var most := int(repo.bal("faction_join_resolve")) - 1
 	var ids: Array = state.characters.keys()
@@ -76,13 +76,13 @@ static func __draw_in(repo: DataRepository, state: GameState, faction: String, l
 
 
 static func __may_be_drawn_in(repo: DataRepository, state: GameState, faction: String, leader: String, who: String) -> bool:
-	var f := state.factions[faction]
+	var f := state.realm.factions[faction]
 	return not f.members.has(who) and not who in f.left and may_join(repo, state, faction, leader, who)
 
 
 ## Whether a faction of the story stands that may yet draw `who` in, however far from it he is today.
 static func story_calls(repo: DataRepository, state: GameState, who: String) -> bool:
-	return state.factions.keys().any(func(faction: String) -> bool:
+	return state.realm.factions.keys().any(func(faction: String) -> bool:
 		return repo.factions.has(faction) and FactionSystem.stands(state, faction) and not repo.factions[faction].forms_by_itself() \
 			and __may_be_drawn_in(repo, state, faction, FactionSystem.leader_of(repo, state, faction), who))
 
@@ -108,12 +108,12 @@ static func may_join(repo: DataRepository, state: GameState, faction: String, le
 ## bring, each as far as he will go, as well as they hold together, and what the state
 ## gives it.
 static func power_of(repo: DataRepository, state: GameState, faction: String) -> int:
-	return __power(repo, state, faction, state.factions[faction])
+	return __power(repo, state, faction, state.realm.factions[faction])
 
 
 ## The same without the members the king does not see: the strength he can know of.
 static func known_power(repo: DataRepository, state: GameState, faction: String) -> int:
-	var seen := state.factions[faction].clone() as Faction
+	var seen := state.realm.factions[faction].clone() as Faction
 	for who: String in seen.member_ids():
 		if seen.members[who].hidden:
 			seen.members.erase(who)
@@ -201,7 +201,7 @@ static func depose(repo: DataRepository, state: GameState, faction: String, reas
 ## Whether a faction has taken the crown: the reign is over. The king orders nothing any longer
 ## (ActionSystem.validate), and no council follows (EventSystem).
 static func crown_is_lost(state: GameState) -> bool:
-	return state.factions.values().any(func(f: Faction) -> bool: return f.stage == FactionStage.DEPOSITION)
+	return state.realm.factions.values().any(func(f: Faction) -> bool: return f.stage == FactionStage.DEPOSITION)
 
 
 ## The scene that the faction brings of a war the king has lost today, by its event; "" on any other day. It
@@ -211,7 +211,7 @@ static func bring_defeat(repo: DataRepository, state: GameState) -> String:
 	if revolt == null or revolt.verdict != Revolt.LOST or revolt.ended_day != state.absolute_day() \
 			or not FactionSystem.stands(state, revolt.faction):
 		return ""
-	var f := state.factions[revolt.faction]
+	var f := state.realm.factions[revolt.faction]
 	for beat in repo.faction_beats:
 		if beat.faction_id != revolt.faction or beat.stage != "" or f.heard.has(beat.key()) or not beat.in_season(state.tick):
 			continue
@@ -234,7 +234,7 @@ static func __set_stage(repo: DataRepository, state: GameState, faction: String,
 ## (Revolts.open), by its power or because the story waits no longer; one without a landed house stays
 ## where it stands.
 static func __settle_stage(repo: DataRepository, state: GameState, faction: String) -> void:
-	var f := state.factions[faction]
+	var f := state.realm.factions[faction]
 	if __is_forced(repo, state, faction) and Revolts.open(repo, state, faction):
 		return
 	var at := repo.faction_stages[f.stage]
@@ -264,8 +264,8 @@ static func __is_forced(repo: DataRepository, state: GameState, faction: String)
 	var rule := repo.factions[faction]
 	return rule.forced_tick > 0 and state.tick >= rule.forced_tick \
 		and (rule.forced_until == 0 or state.tick <= rule.forced_until) and not __has_risen(state, faction) \
-		and __months_past(repo, state.factions[faction], rule.forced_from, state.tick) >= rule.forced_after \
-		and not __waits(repo, state, faction, state.factions[faction].stage)
+		and __months_past(repo, state.realm.factions[faction], rule.forced_from, state.tick) >= rule.forced_after \
+		and not __waits(repo, state, faction, state.realm.factions[faction].stage)
 
 
 ## How many months `f` has stood at `stage` or past it without falling below, -1 where it stands below it now.
@@ -292,7 +292,7 @@ static func __has_risen(state: GameState, faction: String) -> bool:
 
 ## The stage `faction` stood at before the one it stands at now, "" where it has moved nowhere.
 static func stage_before(repo: DataRepository, state: GameState, faction: String) -> String:
-	var f: Faction = state.factions.get(faction)
+	var f: Faction = state.realm.factions.get(faction)
 	if f == null:
 		return ""
 	for i in range(f.log.size() - 1, -1, -1):
@@ -308,7 +308,7 @@ static func stage_before(repo: DataRepository, state: GameState, faction: String
 ## by anybody, or by a Spymaster; a stage with a secret beat, once the king has heard it. `news` is
 ## what it says besides.
 static func __tell(repo: DataRepository, state: GameState, faction: String, news: Array[Missive.Fact] = []) -> void:
-	var f := state.factions[faction]
+	var f := state.realm.factions[faction]
 	if f.told == f.stage \
 			or (not repo.faction_stages[f.stage].seen_by_all and not state.council.has("spymaster")) \
 			or __hidden(repo, state, faction, f.stage):
@@ -330,7 +330,7 @@ static func __tell(repo: DataRepository, state: GameState, faction: String, news
 static func __bring(repo: DataRepository, state: GameState, faction: String) -> void:
 	if scene_waits(repo, state, not repo.factions[faction].forms_by_itself()):
 		return
-	var f := state.factions[faction]
+	var f := state.realm.factions[faction]
 	var stands_at := repo.faction_stages[f.stage].rank
 	for beat in repo.faction_beats:
 		if beat.faction_id != faction or f.heard.has(beat.key()) or not beat.in_season(state.tick):
@@ -359,13 +359,13 @@ static func __hidden(repo: DataRepository, state: GameState, faction: String, st
 static func __unheard(repo: DataRepository, state: GameState, faction: String, stage: String, secret: bool) -> bool:
 	return repo.faction_beats.any(func(beat: FactionBeat) -> bool:
 		return beat.faction_id == faction and beat.stage == stage and beat.secret == secret \
-			and not state.factions[faction].heard.has(stage))
+			and not state.realm.factions[faction].heard.has(stage))
 
 
 ## The king learns that `who` stands in `faction`, and sees him there from now on. Of a faction
 ## he was never told of, he is told with it. Nothing for one who does not stand in it.
 static func find_out(repo: DataRepository, state: GameState, faction: String, who: String, reason: Variant) -> void:
-	if not FactionSystem.stands(state, faction) or not state.factions[faction].members.has(who):
+	if not FactionSystem.stands(state, faction) or not state.realm.factions[faction].members.has(who):
 		return
 	var f := Faction.edit_of(state, faction)
 	f.members[who].hidden = false
@@ -378,7 +378,7 @@ static func find_out(repo: DataRepository, state: GameState, faction: String, wh
 ## member he did not see, unless he sees him now, nor one to or from a stage whose secret
 ## nobody has found out.
 static func known_log(repo: DataRepository, state: GameState, faction: String) -> Array[Faction.Line]:
-	var f := state.factions[faction]
+	var f := state.realm.factions[faction]
 	var out: Array[Faction.Line] = []
 	var at := repo.faction_stages[f.stage].rank   # the stage after the line read, from the last one back
 	var secret: Array = repo.faction_stages.keys().filter(func(stage: String) -> bool:

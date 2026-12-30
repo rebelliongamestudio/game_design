@@ -24,7 +24,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 7)
 	s.court.event_state_to_write().scheduled.clear()
 	FactionSystem.found(data, s, PARTY, "petition", 60, [CORINA])
-	s.factions[PARTY].heard.merge({"petition": 16, "obstruction": 18})
+	s.realm.factions[PARTY].heard.merge({"petition": 16, "obstruction": 18})
 	s.characters[DUKE].opinion = -40
 	s.tick = 26
 
@@ -65,9 +65,9 @@ func test_the_text_is_the_one_of_how_she_learned_it() -> void:
 
 ## The duke sends his son out of a conspiracy the king has not found, for no ending is meant.
 func test_it_comes_out_of_a_secret_conspiracy_too() -> void:
-	s.factions.clear()
+	s.realm.factions.clear()
 	FactionSystem.found(data, s, PARTY, "conspiracy", 75, [CORINA, EDGAR])
-	s.factions[PARTY].heard.merge({"petition": 16, "obstruction": 18})
+	s.realm.factions[PARTY].heard.merge({"petition": 16, "obstruction": 18})
 	s.court.event_state_to_write().last_action_tick.erase("SPY_MISSION")
 	assert_eq(__settled(["nora_told"]), ["c0_33"])
 
@@ -103,12 +103,12 @@ func test_the_princess_who_goes_over_stands_in_the_faction() -> void:
 	assert_has(s.characters[NORA].flags, Character.LEFT_COURT)
 	assert_eq(s.characters[NORA].seat, "")
 	assert_false(NORA in s.council.values())
-	assert_eq(s.factions[PARTY].members[NORA].commitment, 70)
+	assert_eq(s.realm.factions[PARTY].members[NORA].commitment, 70)
 	s = SuiteData.reloaded(s)
 	s.court.event_state_to_write().scheduled.clear()
 	s.tick = 28
 	FactionCourse.settle_month(data, s)
-	assert_true(s.factions[PARTY].members.has(NORA), "a month does not take her from it")
+	assert_true(s.realm.factions[PARTY].members.has(NORA), "a month does not take her from it")
 	s.characters[DUKE].opinion = 100
 	assert_eq(__settled(["petition_refused"], 29), [], "no candle, and no empty table")
 
@@ -117,10 +117,10 @@ func test_the_princess_who_goes_over_stands_in_the_faction() -> void:
 func test_leaving_and_going_over_are_two_things() -> void:
 	EventEffects.apply("leave_court:char_princess:sent away", s, data)
 	EventEffects.apply("go_over:char_princess:half_brother:70:too late", s, data)
-	assert_false(s.factions[PARTY].members.has(NORA))
+	assert_false(s.realm.factions[PARTY].members.has(NORA))
 	EventEffects.apply("return_court:char_princess:called back", s, data)
 	assert_eq(EventEffects.apply("go_over:char_princess:half_brother:70:she rode to him", s, data).size(), 1)
-	assert_true(s.factions[PARTY].members.has(NORA))
+	assert_true(s.realm.factions[PARTY].members.has(NORA))
 	EventEffects.apply("return_court:char_princess:called back", s, data)
 	assert_does_not_have(s.characters[NORA].flags, Character.LEFT_COURT)
 	assert_does_not_have(s.characters[NORA].flags, Character.WENT_OVER)

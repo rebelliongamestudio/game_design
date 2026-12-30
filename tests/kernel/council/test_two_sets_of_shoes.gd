@@ -22,7 +22,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 7)
 	s.court.event_state_to_write().scheduled.clear()
 	FactionSystem.found(data, s, PARTY, "obstruction", 60, MEMBERS)
-	s.factions[PARTY].heard.merge({"petition": 16, "obstruction": 25})
+	s.realm.factions[PARTY].heard.merge({"petition": 16, "obstruction": 25})
 	Faction.edit_of(s, PARTY).stage_tick = 25
 	s.characters[DUKE].opinion = -40
 	s.court.event_state_to_write().once.append("c0_24")
@@ -76,6 +76,6 @@ func test_what_the_answers_do() -> void:
 		assert_not_null(events.apply_choice(case[0], one), case[0])
 		assert_eq(int(one.metrics["treasury"]) - 5000, case[1], case[0])
 		for who in MEMBERS:
-			assert_eq(one.factions[PARTY].members[who].commitment < s.factions[PARTY].members[who].commitment, case[2], case[0])
+			assert_eq(one.realm.factions[PARTY].members[who].commitment < s.realm.factions[PARTY].members[who].commitment, case[2], case[0])
 		assert_eq(ArmyTraining.quality(data, one) > trained, case[3], case[0])
 		assert_eq(one.characters[DUKE].opinion > s.characters[DUKE].opinion, case[4], case[0])

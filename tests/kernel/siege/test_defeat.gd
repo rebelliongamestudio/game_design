@@ -68,12 +68,12 @@ func _besiege(s: GameState, host: String) -> String:
 		if c != String(tg[1]):
 			_place(s, c, away, ArmySystem.ORDER_STANDBY)
 	_place(s, String(tg[1]), at, ArmySystem.ORDER_GARRISON)
-	for c: String in HostMind.regiments_of(s, host):
+	for c: String in EnemyHost.regiments_of(s, host):
 		_place(s, c, at, ArmySystem.ORDER_GARRISON)
-	var mind: HostMind = s.ai_hosts[host]
+	var record: EnemyHost = s.force.hosts[host]
 	HostIntent.turn(repo, s, host, "SIEGE", "test")
-	mind.target_kind = "town"
-	mind.target_id = town
+	record.target_kind = "town"
+	record.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, s)
 	return town
 
@@ -87,7 +87,7 @@ func _of(events: Array, kind: String) -> Array:
 
 
 func _log_of(s: GameState, path: String, source: String) -> Array:
-	return s.world_log.filter(func(e: Change.Entry) -> bool: return e.about == path and e.source == source)
+	return s.realm.world_log.filter(func(e: Change.Entry) -> bool: return e.about == path and e.source == source)
 
 
 func _scheduled(s: GameState, id: String) -> Array:
@@ -343,9 +343,9 @@ func test_triggers_once_per_loss() -> void:
 	var town := String(_town_and_garrison(s)[0])
 	var host := _host("main")
 	assert_not_null(__lose(s, town, host))
-	var after := [int(s.metrics["treasury"]), int(s.metrics["peasant_contentment"]), _opinions(s), s.world_log.size()]
+	var after := [int(s.metrics["treasury"]), int(s.metrics["peasant_contentment"]), _opinions(s), s.realm.world_log.size()]
 	assert_null(__lose(s, town, host), "the same loss again is nothing")
-	assert_eq([int(s.metrics["treasury"]), int(s.metrics["peasant_contentment"]), _opinions(s), s.world_log.size()],
+	assert_eq([int(s.metrics["treasury"]), int(s.metrics["peasant_contentment"]), _opinions(s), s.realm.world_log.size()],
 		after, "nothing moves twice")
 	assert_eq(_scheduled(s, WarBeats.LOST_TOWN).size(), 1, "one beat")
 	assert_eq(s.town_losses.size(), 1)
@@ -363,8 +363,8 @@ func test_capture_pays_the_cost_of_the_loss() -> void:
 	s.metrics["treasury"] = 10000.0
 	s.court.event_state_to_write().scheduled.clear()
 	var town := _besiege(s, main)
-	var ev := HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.ai_hosts[main].target_id)))
-	assert_eq(String(s.ai_hosts[main].mode), "HOLD", "the town fell")
+	var ev := HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.force.hosts[main].target_id)))
+	assert_eq(String(s.force.hosts[main].mode), "HOLD", "the town fell")
 	assert_eq(int(s.metrics["treasury"]), 8500, "and the crown paid for it")
 	var kinds: Array = ev.map(func(e: WarNews) -> String: return str(e.get("kind")))
 	assert_true(kinds.has("defeat_town_lost"), "the cost is among the day's events")
@@ -406,7 +406,7 @@ func test_recapture_refunds_nothing() -> void:
 	var town := _besiege(s, main)
 	var cell := MapManors.target_cell(repo, "town", town)
 	var was := MapManors.owner_of(repo, s, cell)
-	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.ai_hosts[main].target_id)))
+	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.force.hosts[main].target_id)))
 	var after := [int(s.metrics["treasury"]), int(s.metrics["peasant_contentment"]), _opinions(s),
 		_log_of(s, "metrics.treasury", "defeat").size(), s.town_losses.size()]
 	MapManors.set_owner(repo, s, cell, was, "test: retaken")
@@ -430,7 +430,7 @@ func test_campaign_continues_after_losing_a_town() -> void:
 	s.court.event_state_to_write().scheduled.clear()
 	s.court.close_event()
 	_besiege(s, main)
-	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.ai_hosts[main].target_id)))
+	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.force.hosts[main].target_id)))
 	assert_eq(s.town_losses.size(), 1, "a town is lost")
 	var tick0 := s.tick
 	var day0 := s.absolute_day()

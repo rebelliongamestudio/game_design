@@ -290,7 +290,7 @@ static func __serve_if_in_field(repo: DataRepository, state: GameState, code: St
 ## on their own (on_its_own), not holding the seat of their home town (one a regiment fell back
 ## or was sent to is not its to keep), not engaged and not falling back from a
 ## battle. When the realm sees foes in the house's provinces
-## (Sight.seen_foes) that are not turning for home (HostMind.homeward:
+## (Sight.seen_foes) that are not turning for home (EnemyHost.homeward:
 ## a house lets an enemy leaving its land go), its free regiments standing inside those provinces
 ## weigh them all as EnemyAnswer.engages does, and when their odds reach
 ## house_engage_odds_permille they all march on the nearest. Every other free
@@ -300,7 +300,7 @@ static func __serve_if_in_field(repo: DataRepository, state: GameState, code: St
 ## inside it: it marches home first, or waits where HouseWayHome says while its way home is shut.
 static func defend_day(repo: DataRepository, state: GameState) -> void:
 	var seen := Sight.seen_foes(repo, state).filter(func(c: String) -> bool:
-		return not HostMind.homeward(state, c))
+		return not EnemyHost.homeward(state, c))
 	var stance := func(c: String) -> String: return BattleSystem.stance_of(state, c)
 	var in_lands := func(c: String, lands: Array) -> bool:
 		return Units.province_of_code(repo, state, c) in lands

@@ -31,7 +31,7 @@ class KnownRoad:
 	var cut_by := ""
 
 
-## The word for a host on the rung `hunger` (HostMind.HUNGER).
+## The word for a host on the rung `hunger` (EnemyHost.HUNGER).
 static func word_of(hunger: String) -> String:
 	match hunger:
 		"":
@@ -52,7 +52,7 @@ static func news_of(state: GameState, host: String) -> EnemyFoodNews:
 static func note_day(repo: DataRepository, state: GameState) -> void:
 	state.sight.keep_food_news(func(news: EnemyFoodNews) -> bool: return __stands(repo, state, news))
 	var seen := Sight.seen_foes(repo, state)
-	for host: String in HostMind.host_codes(state):
+	for host: String in EnemyHost.host_codes(state):
 		__note(repo, state, host, Sighting.SEEN, seen)
 
 
@@ -60,7 +60,7 @@ static func note_day(repo: DataRepository, state: GameState) -> void:
 ## note_day tells them.
 static func on_spy(repo: DataRepository, state: GameState, at: Vector2) -> void:
 	var counted := SpySystem.foe_codes_near(repo, state, at)
-	for host: String in HostMind.host_codes(state):
+	for host: String in EnemyHost.host_codes(state):
 		__note(repo, state, host, Sighting.SPY, counted)
 
 
@@ -123,8 +123,8 @@ static func road_of(repo: DataRepository, state: GameState, news: EnemyFoodNews,
 ## spy's count of their depot, or because the king's men burned it.
 static func known_camps(repo: DataRepository, state: GameState) -> Array[String]:
 	var out: Array[String] = []
-	for host: String in HostMind.host_codes(state):
-		if HostMind.of(state, host).parent == "" and HostDepots.has_one(repo, state, host) and HostRoad.lead_of(repo, state, host) != "" \
+	for host: String in EnemyHost.host_codes(state):
+		if EnemyHost.of(state, host).parent == "" and HostDepots.has_one(repo, state, host) and HostRoad.lead_of(repo, state, host) != "" \
 				and (news_of(state, host) != null or state.sight.sightings.has(Sighting.HOST_KEY + host) or __count(repo, state, host) != null \
 					or HostDepots.is_burnt(repo, state, host)):
 			out.append(host)
@@ -135,8 +135,8 @@ static func known_camps(repo: DataRepository, state: GameState) -> Array[String]
 static func depot_facts(repo: DataRepository, state: GameState, at: Vector2, q: int, bias: int) -> Array[Missive.Fact]:
 	var out: Array[Missive.Fact] = []
 	var known := SpySystem.fact_of(repo, DAYS_FACT)
-	for host: String in HostMind.host_codes(state):
-		if HostMind.of(state, host).parent == "" and HostDepots.has_one(repo, state, host) and __near_camp(repo, state, host, at):
+	for host: String in EnemyHost.host_codes(state):
+		if EnemyHost.of(state, host).parent == "" and HostDepots.has_one(repo, state, host) and __near_camp(repo, state, host, at):
 			var days := SpySystem.estimate(repo, HostDepots.days_left(repo, state, host), q, bias, known.round_to)
 			out.append(Missive.Span.new("%s@%s" % [DAYS_FACT, host], known.named(), int(days[0]), int(days[1])))
 	return out
@@ -173,7 +173,7 @@ static func camp_card(repo: DataRepository, state: GameState, host: String) -> F
 	var card := FactCard.new("camp", host, Msg.make("card.camp.title"), realm, repo.realm_label(realm))
 	card.subtitle = Msg.make("card.camp.over_the_border")
 	if HostDepots.is_burnt(repo, state, host):
-		var day := HostMind.of(state, host).burnt_day
+		var day := EnemyHost.of(state, host).burnt_day
 		card.say("camp_days", Msg.make("card.camp.burnt"))
 		card.say("camp_refill", Msg.make("card.camp.refill_after", {"date": Calendar.date_of_day(day + int(repo.bal("host_depot_burnt_days")))}))
 		card.say("camp_news", Msg.make("card.camp.burnt_on", {"date": Calendar.date_of_day(day)}))
@@ -195,31 +195,31 @@ static func camp_card(repo: DataRepository, state: GameState, host: String) -> F
 
 ## Where the camp of `host` lies, PACK px.
 static func camp_px(repo: DataRepository, state: GameState, host: String) -> Vector2:
-	return HostMind.row_of(repo, state, host).start_px
+	return EnemyHost.row_of(repo, state, host).start_px
 
 
 # --- inside ----------------------------------------------------------------------
 
 ## Whether a row is still worth keeping: its host is in the field, with men left.
 static func __stands(repo: DataRepository, state: GameState, news: EnemyFoodNews) -> bool:
-	var mind := HostMind.of(state, news.host)
-	return mind != null and mind.mode != HostMind.MODE_ASSEMBLE and HostRoad.lead_of(repo, state, news.host) != "" \
+	var record := EnemyHost.of(state, news.host)
+	return record != null and record.mode != EnemyHost.MODE_ASSEMBLE and HostRoad.lead_of(repo, state, news.host) != "" \
 		and state.absolute_day() - news.day <= int(repo.bal("ghost_keep_days"))
 
 
 ## `host` is news today where one of its columns is among `seen`; the day's events of it.
 static func __note(repo: DataRepository, state: GameState, host: String, source: String, seen: Array) -> void:
-	var mind := HostMind.of(state, host)
-	if mind.parent != "" or mind.mode == HostMind.MODE_ASSEMBLE or not HostRoad.has_one(repo, state, host):
+	var record := EnemyHost.of(state, host)
+	if record.parent != "" or record.mode == EnemyHost.MODE_ASSEMBLE or not HostRoad.has_one(repo, state, host):
 		return
 	var column := HostRoad.lead_of(repo, state, host)
 	if not column in seen:
-		var others := HostMind.regiments_of(state, host).filter(func(code: String) -> bool: return code in seen)
+		var others := EnemyHost.regiments_of(state, host).filter(func(code: String) -> bool: return code in seen)
 		if others.is_empty():
 			return
 		column = others[0]
 	var taken := Occupation.behind(state, host)
-	var word := word_of(mind.hunger)
+	var word := word_of(record.hunger)
 	var news := EnemyFoodNews.make(host, state.absolute_day(), source, word, state.foes[column].at(), taken.town if taken != null else "")
 	var last := news_of(state, host)
 	state.sight.hear_of_food(news)
@@ -245,13 +245,13 @@ static func __count(repo: DataRepository, state: GameState, host: String) -> Mis
 	var key := "%s@%s" % [DAYS_FACT, host]
 	var found := MissiveLog.newest_with(state, key, func(_letter: Missive, _fact: Missive.Fact) -> bool: return true)
 	return found if found != null and state.absolute_day() - found.letter.day <= int(repo.bal("foe_count_keep_days")) \
-		and found.letter.day > HostMind.of(state, host).burnt_day else null
+		and found.letter.day > EnemyHost.of(state, host).burnt_day else null
 
 
 ## The days since `news` was noted. It is noted at a day's end, so that of a host still in sight is today's.
 static func __age(repo: DataRepository, state: GameState, news: EnemyFoodNews) -> int:
 	var seen := Sight.seen_foes(repo, state)
-	return 0 if HostMind.regiments_of(state, news.host).any(func(code: String) -> bool: return code in seen) \
+	return 0 if EnemyHost.regiments_of(state, news.host).any(func(code: String) -> bool: return code in seen) \
 		else maxi(0, state.absolute_day() - news.day)
 
 

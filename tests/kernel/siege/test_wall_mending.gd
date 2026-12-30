@@ -111,15 +111,15 @@ func test_a_wall_battered_again_is_mended_anew() -> void:
 	assert_eq(s.wall_damage.size(), 1)
 
 
-## A host's siege leaves its damage by the host's own way out (HostMind.set_mode).
+## A host's siege leaves its damage by the host's own way out (EnemyHost.set_mode).
 func test_a_host_that_leaves_and_the_day_that_mends() -> void:
 	var host := Play.host(repo, "main")
-	var mind := HostMind.edit_of(s, host)
-	HostIntent.turn(repo, s, host, HostMind.MODE_SIEGE, "test")
-	mind.target_kind = HostMind.KIND_TOWN
-	mind.target_id = town
+	var record := s.force.host_to_write(host)
+	HostIntent.turn(repo, s, host, EnemyHost.MODE_SIEGE, "test")
+	record.target_kind = EnemyHost.KIND_TOWN
+	record.target_id = town
 	SiegeOpening.ensure_for(repo, s, host).bombarded(0, 0, 0, 100, true)
-	HostIntent.turn(repo, s, host, HostMind.MODE_WITHDRAW, "test")
+	HostIntent.turn(repo, s, host, EnemyHost.MODE_WITHDRAW, "test")
 	assert_true(_damage().breach)
 	Siege.drop(s, host)
 	assert_eq(s.sieges.size(), 0)

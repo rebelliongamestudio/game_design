@@ -321,7 +321,7 @@ func __begin() -> void:
 
 ## Moves the main host's columns once they stand in its camp (`nudge`).
 func __nudge() -> void:
-	var hosts := HostMind.hosts_in(repo, __state(), RaidHost.ROLE_MAIN)
+	var hosts := EnemyHost.hosts_in(repo, __state(), RaidHost.ROLE_MAIN)
 	if hosts.is_empty() or ArmySystem.live_regiments(repo, __state(), hosts[0]).is_empty():
 		return
 	var host := hosts[0]
@@ -613,8 +613,8 @@ func __learn() -> void:
 
 ## Whether a main host stands in its camp or in the field, on no way home.
 func __main_host_stands() -> bool:
-	return HostMind.hosts_in(repo, __state(), RaidHost.ROLE_MAIN).any(func(host: String) -> bool:
-		return not __state().ai_hosts[host].mode in HostMind.HOMEWARD and not ArmySystem.live_regiments(repo, __state(), host).is_empty())
+	return EnemyHost.hosts_in(repo, __state(), RaidHost.ROLE_MAIN).any(func(host: String) -> bool:
+		return not __state().force.hosts[host].mode in EnemyHost.HOMEWARD and not ArmySystem.live_regiments(repo, __state(), host).is_empty())
 
 
 ## A company while a main host stands, none when it is over.
@@ -657,7 +657,7 @@ func __defend() -> void:
 		__go_home(true)
 		return
 	__summon()
-	var at := MapManors.target_point_m(repo, HostMind.KIND_TOWN, town)
+	var at := MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, town)
 	__close_in(__ready_men(), __foes_near(at), at)
 
 
@@ -671,10 +671,10 @@ func __besiege_the_seat() -> bool:
 
 ## The nearest to his capital of his towns that a foe holds, besieged; false when there is none he can take on.
 func __reclaim() -> bool:
-	var home := MapManors.target_point_m(repo, HostMind.KIND_TOWN, CapitalGuard.capital(repo))
+	var home := MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, CapitalGuard.capital(repo))
 	var towns: Array = KingRevolt.lost(repo, __state())["towns"].keys()
 	var ranked := towns.map(func(town: String) -> Array:
-		return [MapCoords.dist2(home, MapManors.target_point_m(repo, HostMind.KIND_TOWN, town)), town])
+		return [MapCoords.dist2(home, MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, town)), town])
 	ranked.sort()
 	return not ranked.is_empty() and __besiege(ranked[0][1])
 
@@ -690,7 +690,7 @@ func __besiege(seat: String) -> bool:
 		__press_the_siege(seat)
 	__summon()
 	var ours := __ready_men().filter(func(c: String) -> bool: return not c in before)
-	var at := MapManors.target_point_m(repo, HostMind.KIND_TOWN, seat)
+	var at := MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, seat)
 	if ours.is_empty() or before.is_empty() and __power(ours, "attack") <= __power(__foes_near(at), "defend"):
 		return not before.is_empty()
 	for code: String in ours:
@@ -763,10 +763,10 @@ func __larder(code: String) -> String:
 
 ## Walls for the open towns the main host would come to first, while the wages are safe.
 func __wall() -> void:
-	var hosts := HostMind.hosts_in(repo, __state(), RaidHost.ROLE_MAIN)
+	var hosts := EnemyHost.hosts_in(repo, __state(), RaidHost.ROLE_MAIN)
 	if hosts.is_empty():
 		return
-	var camp := Vector2(HostMind.home_m(repo, __state(), hosts[0]))
+	var camp := Vector2(EnemyHost.home_m(repo, __state(), hosts[0]))
 	var towns := TownStores.realm_towns(repo, __state())
 	towns.sort_custom(func(a: String, b: String) -> bool:
 		return __far(a, camp) < __far(b, camp) if __far(a, camp) != __far(b, camp) else a < b)
@@ -779,19 +779,19 @@ func __wall() -> void:
 
 
 func __far(town: String, from: Vector2) -> float:
-	return Vector2(MapManors.target_point_m(repo, HostMind.KIND_TOWN, town)).distance_to(from)
+	return Vector2(MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, town)).distance_to(from)
 
 
 ## The king's own regiments to the town nearest to the main host's camp, for as long as he reigns.
 func __watch() -> void:
-	var hosts := HostMind.hosts_in(repo, __state(), RaidHost.ROLE_MAIN)
+	var hosts := EnemyHost.hosts_in(repo, __state(), RaidHost.ROLE_MAIN)
 	if hosts.is_empty():
 		return
-	var camp := Vector2(HostMind.home_m(repo, __state(), hosts[0]))
+	var camp := Vector2(EnemyHost.home_m(repo, __state(), hosts[0]))
 	var post := Vector2i.ZERO
 	var best := INF
 	for town: String in TownStores.realm_towns(repo, __state()):
-		var there := MapManors.target_point_m(repo, HostMind.KIND_TOWN, town)
+		var there := MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, town)
 		if Vector2(there).distance_to(camp) < best:
 			best = Vector2(there).distance_to(camp)
 			post = there
@@ -803,7 +803,7 @@ func __watch() -> void:
 ## when together they are strong enough for the foes in the camps round it, the ones the order's sheet counts. Those on that errand, from the day it is ordered.
 func __burn() -> Array:
 	var s := __state()
-	var host := HostMind.main_host(repo, s)
+	var host := EnemyHost.main_host(repo, s)
 	if host == "" or not host in __hosts_afield() or not Msg.is_ok(CampBurning.unfit(repo, s, host)):
 		return []
 	var men := __ready_men()
@@ -814,7 +814,7 @@ func __burn() -> Array:
 		return party
 	men.sort_custom(func(a: String, b: String) -> bool:
 		return a < b if __power([a], "attack") == __power([b], "attack") else __power([a], "attack") > __power([b], "attack"))
-	var needed := __power(__foes_near(HostMind.home_m(repo, s, host), int(repo.bal("army_spread_reach_m"))), "defend") * BURN_ODDS / 1000.0
+	var needed := __power(__foes_near(EnemyHost.home_m(repo, s, host), int(repo.bal("army_spread_reach_m"))), "defend") * BURN_ODDS / 1000.0
 	for code: String in men.slice(0, ceili(men.size() / 2.0)):
 		party.append(code)
 		if __power(party, "attack") >= needed:
@@ -832,7 +832,7 @@ func __burn() -> Array:
 ## are until the road goes elsewhere or the host comes to them.
 func __starve(men: Array) -> void:
 	var s := __state()
-	var host := HostMind.main_host(repo, s)
+	var host := EnemyHost.main_host(repo, s)
 	if host == "" or not host in __hosts_afield():
 		__post = Vector2i.ZERO
 		__go_home(true)
@@ -840,7 +840,7 @@ func __starve(men: Array) -> void:
 	var columns := ArmySystem.live_regiments(repo, s, host)
 	var strongest: String = columns.reduce(func(best: String, code: String) -> String:
 		return code if ArmySystem.fit_count(repo, s, code) > ArmySystem.fit_count(repo, s, best) else best, columns[0])
-	var road := PackedVector2Array([MapCoords.metres_to_pack(repo, HostMind.home_m(repo, s, host))])
+	var road := PackedVector2Array([MapCoords.metres_to_pack(repo, EnemyHost.home_m(repo, s, host))])
 	for p: Array in RoadGraph.ride_between(repo, road[0], MapCoords.metres_to_pack(repo, s.foes[strongest].at())):
 		road.append(MapCoords.metres_to_pack(repo, Vector2i(int(p[0]), int(p[1]))))
 	var stands := MapGeometry.stopped_at(road, MapCoords.metres_to_pack(repo, __post)) if __post != Vector2i.ZERO else PackedVector2Array()
@@ -936,7 +936,7 @@ func __muster_place(at: Vector2i) -> Vector2i:
 	var best := at
 	var best_d := INF
 	for town: String in TownStores.realm_towns(repo, __state()):
-		var there := MapManors.target_point_m(repo, HostMind.KIND_TOWN, town)
+		var there := MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, town)
 		var far := Vector2(there).distance_to(Vector2(at))
 		if far < best_d and ArmySeats.holds(repo, __state(), __realm, town) and __foes_near(there).is_empty():
 			best = there
@@ -955,9 +955,9 @@ func __nearest(code: String, foes: Array) -> String:
 
 ## The hosts over the border that are not on their way home.
 func __hosts_afield() -> Array[String]:
-	return HostMind.host_codes(__state()).filter(func(host: String) -> bool:
-		var mind := __state().ai_hosts[host]
-		return not mind.mode in HostMind.HOMEWARD and mind.mode != HostMind.MODE_ASSEMBLE and mind.kept_home == "" \
+	return EnemyHost.host_codes(__state()).filter(func(host: String) -> bool:
+		var record := __state().force.hosts[host]
+		return not record.mode in EnemyHost.HOMEWARD and record.mode != EnemyHost.MODE_ASSEMBLE and record.kept_home == "" \
 			and not ArmySystem.live_regiments(repo, __state(), host).is_empty())
 
 
@@ -967,10 +967,10 @@ func __town_at_stake() -> String:
 	for town: String in s.land.occupied_towns():
 		if s.land.occupation_of(town).from == __realm:
 			return town
-	var mind := HostMind.of(s, HostMind.main_host(repo, s))
-	if mind == null or not mind.mode in HostMind.TARGETING or mind.target_kind != HostMind.KIND_TOWN:
+	var record := EnemyHost.of(s, EnemyHost.main_host(repo, s))
+	if record == null or not record.mode in EnemyHost.TARGETING or record.target_kind != EnemyHost.KIND_TOWN:
 		return ""
-	return mind.target_id
+	return record.target_id
 
 
 ## Calls the houses to arms; one he has asked not again before the summons's own rest is over, though a foe in
@@ -1016,7 +1016,7 @@ func __call_home(code: String) -> void:
 	if SupplyLines.home_town(repo, s, code) != "":
 		__afield.erase(code)
 	elif ArmySeats.holds(repo, s, __realm, home):
-		__send(code, MapManors.target_point_m(repo, HostMind.KIND_TOWN, home))
+		__send(code, MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, home))
 	else:
 		__send(code, __muster_place(s.regiments[code].at()))
 
@@ -1054,7 +1054,7 @@ func __send(code: String, at: Vector2i) -> void:
 	var reach := int(repo.bal("battle_contact_km") * 1000.0)
 	if MapCoords.within_m(unit.at(), at, reach) or unit.order == ArmySystem.ORDER_MARCH and MapCoords.within_m(Vector2i(unit.dest_x_m, unit.dest_y_m), at, reach):
 		return
-	if unit.camp_town != "" and MapCoords.within_m(MapManors.target_point_m(repo, HostMind.KIND_TOWN, unit.camp_town), at, reach):
+	if unit.camp_town != "" and MapCoords.within_m(MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, unit.camp_town), at, reach):
 		return   # camped round the town, however far out its place is
 	var pack := MapCoords.metres_to_pack(repo, at)
 	var march := ActionRequest.make("ARMY_MARCH", {"regiment": code, "x": pack.x, "y": pack.y})
@@ -1119,8 +1119,8 @@ func __full_row() -> Dictionary:
 	for family: String in HouseContract.houses(repo, s):
 		houses[family] = HouseContract.regard(repo, s, family)
 	var stages := {}
-	for faction: String in s.factions:
-		stages[faction] = s.factions[faction].stage if s.factions[faction].stands() else "over"
+	for faction: String in s.realm.factions:
+		stages[faction] = s.realm.factions[faction].stage if s.realm.factions[faction].stands() else "over"
 	var laws := {}
 	for law in LawRule.codes_on(repo, "economy") + LawRule.codes_on(repo, "politics"):
 		laws[law] = LawSystem.decreed(repo, s, law)
@@ -1167,15 +1167,15 @@ func __look() -> void:
 		var news := told.to_dict()
 		if news.get("type", "") == "host_mode":
 			said[news["host"]] = news["why"]
-	for host: String in s.ai_hosts:
-		var now := ("%s %s %s" % [s.ai_hosts[host].mode, s.ai_hosts[host].target_id, s.ai_hosts[host].kept_home]).strip_edges()
+	for host: String in s.force.hosts:
+		var now := ("%s %s %s" % [s.force.hosts[host].mode, s.force.hosts[host].target_id, s.force.hosts[host].kept_home]).strip_edges()
 		var before: Array = __hosts.get_or_add(host, [])
 		if before.is_empty() or before[-1]["now"] != now:
 			before.append({"day": s.absolute_day(), "now": now, "why": str(said.get(host, ""))})
-		if s.ai_hosts[host].burnt_day >= 0 and not [host, s.ai_hosts[host].burnt_day] in __burnt:
-			__burnt.append([host, s.ai_hosts[host].burnt_day])
-		for cell: String in s.ai_hosts[host].raided:
-			if s.ai_hosts[host].raided[cell].taken > 0:
+		if s.force.hosts[host].burnt_day >= 0 and not [host, s.force.hosts[host].burnt_day] in __burnt:
+			__burnt.append([host, s.force.hosts[host].burnt_day])
+		for cell: String in s.enemy.minds[host].raided:
+			if s.enemy.minds[host].raided[cell].taken > 0:
 				__plundered["%s %s" % [host, cell]] = true
 
 

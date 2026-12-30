@@ -54,7 +54,7 @@ static func apply(data: DataRepository, state: GameState, path: String, delta: f
 static func __log(state: GameState, path: String, delta: float, becomes: String, reason: Variant, source: String) -> void:
 	var entry := Change.Entry.of(state.tick, path, "", reason).between("", becomes).by(delta)
 	entry.source = source
-	ChangeLog.add(state.world_log, entry)
+	state.realm.log_world(entry)
 
 
 static func __told(path: String, delta: float, value: Variant, reason: Variant, source: String) -> Change.OfWorld:

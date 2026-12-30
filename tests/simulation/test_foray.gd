@@ -23,8 +23,8 @@ func test_the_foray_spares_the_towns_and_is_gone_before_the_hungry_gap() -> void
 		var beat_tick := 0
 		while s.tick < C0_07_TICK:
 			_day(repo, engine, s)
-			var mode := String(s.ai_hosts[foray].mode)
-			assert_false(mode in [HostMind.MODE_DEPLOYING, HostMind.MODE_SIEGE, HostMind.MODE_HOLD],
+			var mode := String(s.force.hosts[foray].mode)
+			assert_false(mode in [EnemyHost.MODE_DEPLOYING, EnemyHost.MODE_SIEGE, EnemyHost.MODE_HOLD],
 				"seed %d day %d: %s" % [seed_value, s.absolute_day(), mode])
 			while s.court.pending_event != null:
 				var id := s.court.pending_event.event_id

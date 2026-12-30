@@ -23,7 +23,7 @@ func before_each() -> void:
 	s = SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
 	s.tick = 1
 	s.day = 5
-	camp = HostMind.home_m(repo, s, main)
+	camp = EnemyHost.home_m(repo, s, main)
 	Play.park_army(repo, s, camp)
 	columns = ArmySystem.live_regiments(repo, s, main)
 	for code: String in s.foes:
@@ -56,7 +56,7 @@ func _besieging(mode: String) -> String:
 	var town := String(TownStores.realm_towns(repo, s)[0])
 	camp = Play.town_m(repo, town)
 	HostIntent.turn(repo, s, main, mode, "test")
-	s.ai_hosts[main].aim(HostMind.KIND_TOWN, town)
+	s.force.hosts[main].aim(EnemyHost.KIND_TOWN, town)
 	return town
 
 
@@ -69,7 +69,7 @@ func test_the_columns_within_two_days_come_as_many_as_there_is_room_for() -> voi
 	EnemyAi.step_day(repo, s)
 	assert_eq(_on_the_way().size(), int(repo.bal("battle_max_units")) - 1, "one stands there already")
 	assert_false(far in _on_the_way(), "too far off to come in time")
-	assert_eq(s.ai_hosts[main].mode, HostMind.MODE_ASSEMBLE, "the host keeps its mode")
+	assert_eq(s.force.hosts[main].mode, EnemyHost.MODE_ASSEMBLE, "the host keeps its mode")
 
 
 func test_nobody_far_off_is_counted_on() -> void:
@@ -200,10 +200,10 @@ func test_he_attacks_once_the_odds_are_his() -> void:
 
 func test_a_storm_a_truce_and_the_way_home_are_not_asked_about() -> void:
 	_attacked()
-	for mode: String in [HostMind.MODE_TRUCE, HostMind.MODE_RETREAT, HostMind.MODE_WITHDRAW]:
+	for mode: String in [EnemyHost.MODE_TRUCE, EnemyHost.MODE_RETREAT, EnemyHost.MODE_WITHDRAW]:
 		HostIntent.turn(repo, s, main, mode, "test")
 		assert_true(EnemyAnswer.called(repo, s, main).is_empty(), mode)
-	HostIntent.turn(repo, s, main, HostMind.MODE_SIEGE, "test")
+	HostIntent.turn(repo, s, main, EnemyHost.MODE_SIEGE, "test")
 	battle.town = String(TownStores.realm_towns(repo, s)[0])
 	assert_true(EnemyAnswer.called(repo, s, main).is_empty(), "a storm")
 
@@ -226,7 +226,7 @@ func test_a_storm_is_weighed_with_the_whole_host() -> void:
 # --- the town ---
 
 func test_a_siege_goes_on_with_those_who_stay() -> void:
-	var town := _besieging(HostMind.MODE_SIEGE)
+	var town := _besieging(EnemyHost.MODE_SIEGE)
 	_attacked()
 	for c: String in columns.slice(1):
 		Regiment.edit_of(s, c).order = ArmySystem.ORDER_GARRISON
@@ -238,7 +238,7 @@ func test_a_siege_goes_on_with_those_who_stay() -> void:
 	var stay: Array = columns.slice(1).filter(func(c: String) -> bool: return not c in gone)
 	assert_gt(gone.size(), 0)
 	assert_true(men.call(stay) * 1000 >= men.call(columns) * 250, "the garrison's share stays")
-	assert_eq(s.ai_hosts[main].mode, HostMind.MODE_SIEGE)
+	assert_eq(s.force.hosts[main].mode, EnemyHost.MODE_SIEGE)
 	EnemyAi.arrival_substep(repo, s)
 	assert_eq(_on_the_way(), gone, "nobody called is halted at the town he leaves")
 	for c: String in stay:
@@ -248,9 +248,9 @@ func test_a_siege_goes_on_with_those_who_stay() -> void:
 # --- afterwards ---
 
 func test_the_called_go_back_to_their_camp_or_town() -> void:
-	for mode: String in [HostMind.MODE_ASSEMBLE, HostMind.MODE_HOLD]:
+	for mode: String in [EnemyHost.MODE_ASSEMBLE, EnemyHost.MODE_HOLD]:
 		before_each()
-		if mode == HostMind.MODE_HOLD:
+		if mode == EnemyHost.MODE_HOLD:
 			_besieging(mode)
 		_attacked()
 		EnemyAi.step_day(repo, s)
@@ -278,7 +278,7 @@ func test_a_small_loss_does_not_send_the_host_home() -> void:
 	_lost(1)
 	assert_eq(EnemyAi.should_retreat(repo, s, main), "")
 	EnemyAi.step_day(repo, s)
-	assert_eq(s.ai_hosts[main].mode, HostMind.MODE_ASSEMBLE)
+	assert_eq(s.force.hosts[main].mode, EnemyHost.MODE_ASSEMBLE)
 
 
 ## A host that does not come again: the main one gathers there anew (test_host_comes_again.gd).
@@ -289,7 +289,7 @@ func test_a_third_of_its_men_beaten_sends_it_home_from_its_camp_at_once() -> voi
 	_lost(columns.size() / 2 + 1)
 	assert_eq(EnemyAi.should_retreat(repo, s, main), EnemyAi.BEATEN)
 	var events := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
-	assert_eq(s.ai_hosts[main].mode, HostMind.MODE_RETREAT)
+	assert_eq(s.force.hosts[main].mode, EnemyHost.MODE_RETREAT)
 	assert_eq((events.filter(func(e: HostNews) -> bool: return e.host == main)[0] as HostNews.Turn).why, EnemyAi.BEATEN)
 
 

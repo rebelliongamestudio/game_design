@@ -151,21 +151,27 @@ func glyph_shown() -> bool:
 	return _glyph.visible
 
 
-## This model's clips as the folio's OWN copies: the imported Animations are
-## shared with every 3D-map piece of the arm, so looping one in place would
-## loop it on the map too.
+## The model's clips in libraries of this figure's own. The clips themselves are still those that every piece of the arm
+## on the 3D map plays; one that is to play here is copied first (__loop).
 func _own_clips() -> void:
 	if _anim == null:
 		return
 	for lib_name: StringName in _anim.get_animation_library_list():
-		var mine := AnimationLibrary.new()
 		var shared := _anim.get_animation_library(lib_name)
-		for n: StringName in shared.get_animation_list():
-			var copy := shared.get_animation(n).duplicate() as Animation
-			copy.loop_mode = Animation.LOOP_LINEAR
-			mine.add_animation(n, copy)
 		_anim.remove_animation_library(lib_name)
-		_anim.add_animation_library(lib_name, mine)
+		_anim.add_animation_library(lib_name, shared.duplicate())
+
+
+## Puts a looping copy of `clip_name` in the clip's place: the imported one would loop on the map too. To copy them all
+## as the page opens took half its time.
+func __loop(clip_name: String) -> void:
+	var shared := _anim.get_animation(clip_name)
+	if shared.loop_mode == Animation.LOOP_LINEAR:
+		return
+	var copy := shared.duplicate() as Animation
+	copy.loop_mode = Animation.LOOP_LINEAR
+	_anim.stop(true)   # what plays now makes way for it
+	_anim.get_animation_library(_anim.find_animation_library(shared)).add_animation(clip_name.get_slice("/", clip_name.get_slice_count("/") - 1), copy)
 
 
 func clips() -> PackedStringArray:
@@ -175,6 +181,7 @@ func clips() -> PackedStringArray:
 func play(clip_name: String) -> void:
 	if _anim == null or not _anim.has_animation(clip_name):
 		return
+	__loop(clip_name)
 	_anim.play(clip_name)
 	_playing = clip_name
 

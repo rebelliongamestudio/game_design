@@ -578,6 +578,11 @@ static func seat_basis(normal: Vector3, yaw: float) -> Basis:
 static func target_yaw(piece: Map3DPiece, group: Map3DPiece.Group) -> float:
 	if not is_nan(group.figure.figure.look):
 		return group.figure.figure.look
+	return home_yaw(piece, group)
+
+
+## The yaw a group's figure has in its place, whoever comes at him.
+static func home_yaw(piece: Map3DPiece, group: Map3DPiece.Group) -> float:
 	return Map3DUnits.facing_yaw(MapCoords.facing_vector(piece.battle.facing_deg + group.place.turn_deg), group.figure.build.stand_deg)
 
 

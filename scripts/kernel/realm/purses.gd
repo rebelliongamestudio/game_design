@@ -2,7 +2,7 @@ class_name Purses
 extends RefCounted
 ## The crown's three purses and the king's house's three. This is the only writer of their
 ## figures in GameState.metrics, so that none moves without a line that says why: each move is
-## counted in GameState.purse_month until the month closes (KERNEL_INTERNALS.md §4). The founding
+## counted in RealmData.purse_month until the month closes (KERNEL_INTERNALS.md §4). The founding
 ## of a campaign (WorldLedger.seed_metrics) is no move.
 
 const ALL: Array[String] = ["treasury", "strategic", "grain", "lord_gold", "lord_strategic", "lord_civil"]
@@ -25,17 +25,13 @@ static func put(state: GameState, metric: String, value: float, reason: Variant,
 
 ## The month's lines, purse by purse; the count begins again.
 static func close_month(state: GameState) -> Dictionary[String, PurseMonth]:
-	var closed := state.purse_month
-	state.purse_month = {}
-	return closed
+	return state.realm.take_purse_months()
 
 
 static func __count(state: GameState, metric: String, delta: float, reason: Variant, by_king: bool) -> void:
 	if delta == 0.0 or not metric in ALL:
 		return
-	if not state.purse_month.has(metric):
-		state.purse_month[metric] = PurseMonth.new()
-	(StateRecord.edit(state.purse_month, metric) as PurseMonth).count(metric, delta, reason, by_king)
+	state.realm.month_of(metric).count(metric, delta, reason, by_king)
 
 
 ## The crown's gold less what its battle orders have set aside.

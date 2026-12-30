@@ -131,7 +131,7 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 	if c.begins_with("faction_left="):
 		# faction_left=<faction>:<character id> — that person was bought out of it, or left
 		# it by an answer of the king's, and is not back
-		var once_in: Faction = state.factions.get(c.substr(13).get_slice(":", 0))
+		var once_in: Faction = state.realm.factions.get(c.substr(13).get_slice(":", 0))
 		return once_in != null and c.get_slice(":", 1) in once_in.left
 	if c.begins_with("action_since="):
 		var parts2 := c.substr(13).split(":")
@@ -149,7 +149,7 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 	if c.begins_with("faction_told="):
 		# faction_told=<faction>:<stage> — the stage the king was last told of, whatever it
 		# has come to since
-		var heard_of: Faction = state.factions.get(c.substr(13).get_slice(":", 0))
+		var heard_of: Faction = state.realm.factions.get(c.substr(13).get_slice(":", 0))
 		return heard_of != null and heard_of.told == c.get_slice(":", 1)
 	if c.begins_with("faction>="):
 		# faction>=<faction>:<stage> — it stands, at that stage or past it
@@ -158,7 +158,7 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 			push_error("TriggerDsl: no such stage: " + c)
 			return false
 		return FactionSystem.stands(state, reached[0]) \
-			and data.faction_stages[state.factions[reached[0]].stage].rank >= data.faction_stages[reached[1]].rank
+			and data.faction_stages[state.realm.factions[reached[0]].stage].rank >= data.faction_stages[reached[1]].rank
 	if c.begins_with("arc="):
 		# arc=<arc>:<outcome> — how one of the chapter's stories ended
 		var ended := c.substr(4).split(":")
@@ -185,19 +185,19 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 		return want.size() == 2 and EnemyAi.plunder_of(data, state, want[0]) >= int(want[1])
 	if c.begins_with("host_came_on="):
 		# host_came_on=<host role>: one of them fought, besieged or raided
-		return HostMind.hosts_in(data, state, c.substr(13)).any(func(h: String) -> bool:
-			return state.ai_hosts[h].came_on_day >= 0)
+		return EnemyHost.hosts_in(data, state, c.substr(13)).any(func(h: String) -> bool:
+			return state.enemy.minds[h].came_on_day >= 0)
 	if c.begins_with("host_out="):
 		# host_out=<host role>: one of them crossed the border and is not gone
-		return HostMind.hosts_in(data, state, c.substr(9)).any(func(h: String) -> bool:
-			return state.ai_hosts[h].mode != HostMind.MODE_ASSEMBLE and not WarBeats.gone(data, state, h))
+		return EnemyHost.hosts_in(data, state, c.substr(9)).any(func(h: String) -> bool:
+			return state.force.hosts[h].mode != EnemyHost.MODE_ASSEMBLE and not WarBeats.gone(data, state, h))
 	if c.begins_with("town_lost="):
 		# town_lost=<host role>: one of them took a town of the crown's, held still or not
-		var takers := HostMind.hosts_in(data, state, c.substr(10))
+		var takers := EnemyHost.hosts_in(data, state, c.substr(10))
 		return state.town_losses.any(func(l: TownTake.Loss) -> bool: return l.host in takers)
 	if c.begins_with("town_held="):
 		# town_held=<host role>: a town one of them took is still the enemy's, held or his for good (TownPasses)
-		var holders := HostMind.hosts_in(data, state, c.substr(10))
+		var holders := EnemyHost.hosts_in(data, state, c.substr(10))
 		return state.land.occupied_towns().any(func(town: String) -> bool: return state.land.occupation_of(town).host in holders) \
 			or state.town_losses.any(func(l: TownTake.Loss) -> bool:
 				return l.host in holders and MapOwnership.town_holder(data, state, l.town) == SiegeSystem.kingdom_of(data, state, l.host))
@@ -205,8 +205,8 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 		# field_held_by=<character id>:<host role>: that person led the crown on a
 		# field one of them left
 		var led := c.substr(14).split(":")
-		return led.size() == 2 and HostMind.hosts_in(data, state, led[1]).any(func(h: String) -> bool:
-			return led[0] in state.ai_hosts[h].field_held_by)
+		return led.size() == 2 and EnemyHost.hosts_in(data, state, led[1]).any(func(h: String) -> bool:
+			return led[0] in state.enemy.minds[h].field_held_by)
 	if c.begins_with("faction_was="):
 		# faction_was=<faction>:<stage> — the stage it stood at before the one it stands at now
 		return FactionCourse.stage_before(data, state, c.substr(12).get_slice(":", 0)) == c.get_slice(":", 1)
@@ -275,7 +275,7 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 			return Revolts.chief_towns_are_taken(data, state, for_days)
 	if c.begins_with("faction_in="):
 		# faction_in=<faction>:<character id> — that person stands in it now, for all to see
-		var joined: Faction = state.factions.get(c.substr(11).get_slice(":", 0))
+		var joined: Faction = state.realm.factions.get(c.substr(11).get_slice(":", 0))
 		var person_in := c.get_slice(":", 1)
 		return joined != null and joined.stands() and joined.members.has(person_in) and not joined.members[person_in].hidden
 	var line := metric_line(c)

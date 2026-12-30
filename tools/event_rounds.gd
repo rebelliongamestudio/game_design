@@ -28,7 +28,7 @@ static func stand(repo: DataRepository, state: GameState, id: String) -> void:
 			continue
 		var nobles := state.characters.keys().filter(func(who: String) -> bool:
 			return state.characters[who].category == "noble" and not Character.LEFT_COURT in state.characters[who].flags)
-		state.factions.erase(faction)
+		state.realm.factions.erase(faction)
 		var ministers: Array = state.council.values()
 		ministers.sort()
 		FactionSystem.found(repo, state, faction, "petition", 60, nobles, ministers[0])   # who leads one that forms by itself
@@ -122,9 +122,9 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 		"men_at_works":
 			var code := StoryWorks.nearest(repo, state, value if "=" in clause else "infantry")
 			if wanted and code != "":
-				InvasionPlay.arrive(repo, state, code, MapManors.target_point_m(repo, HostMind.KIND_MANOR, str(StoryWorks.site(repo, state).cell)))
+				InvasionPlay.arrive(repo, state, code, MapManors.target_point_m(repo, EnemyHost.KIND_MANOR, str(StoryWorks.site(repo, state).cell)))
 		"faction_spent":
-			state.factions.erase(value)
+			state.realm.factions.erase(value)
 			FactionSystem.found(repo, state, value, "petition", 60, [])
 		"faction_seen":
 			if wanted: FactionCourse.find_out(repo, state, value.get_slice(":", 0), value.get_slice(":", 1), "seen")

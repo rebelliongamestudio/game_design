@@ -139,7 +139,7 @@ func test_tribute_is_paid_after_the_mens_pay() -> void:
 		var out: DayReply = _run(k, &"advance_day")
 		assert_eq(out.status, "complete", "the day %d plays through" % d)
 	var wages := 0
-	for line in k.state.world_log:
+	for line in k.state.realm.world_log:
 		if line.source.begins_with("military_wages:"):
 			wages -= int(line.delta)
 	assert_gt(wages, 0, "the crown paid its men this month")
@@ -193,21 +193,21 @@ func test_three_months_of_tribute_before_the_crossing_keep_the_reserve_home() ->
 	assert_eq(ForeignCourts.keeps_home(data, s, "raid_reserve"), "tribute")
 	assert_eq(ForeignCourts.keeps_home(data, s, "raid_main"), "", "the main host always comes")
 	_on_crossing_day("raid_reserve")
-	assert_eq(String(s.ai_hosts["raid_reserve"].mode), HostMind.MODE_ASSEMBLE)
-	assert_ne(String(s.ai_hosts["raid_main"].mode), HostMind.MODE_ASSEMBLE, "raid_main advances")
+	assert_eq(String(s.force.hosts["raid_reserve"].mode), EnemyHost.MODE_ASSEMBLE)
+	assert_ne(String(s.force.hosts["raid_main"].mode), EnemyHost.MODE_ASSEMBLE, "raid_main advances")
 	_paid_in_row(0)
 	s.day += 1
 	EnemyAi.step_day(data, s)
-	assert_eq(String(s.ai_hosts["raid_reserve"].mode), HostMind.MODE_ASSEMBLE,
+	assert_eq(String(s.force.hosts["raid_reserve"].mode), EnemyHost.MODE_ASSEMBLE,
 		"a host kept home on its day stays home for good")
-	for code: String in HostMind.regiments_of(s, "raid_reserve"):
+	for code: String in EnemyHost.regiments_of(s, "raid_reserve"):
 		assert_eq(String(s.foes[code].order), ArmySystem.ORDER_STANDBY, "%s never sets out" % code)
 
 func test_two_months_are_not_enough() -> void:
 	_paid_in_row(2)
 	assert_eq(ForeignCourts.keeps_home(data, s, "raid_reserve"), "")
 	_on_crossing_day("raid_reserve")
-	assert_ne(String(s.ai_hosts["raid_reserve"].mode), HostMind.MODE_ASSEMBLE)
+	assert_ne(String(s.force.hosts["raid_reserve"].mode), EnemyHost.MODE_ASSEMBLE)
 
 func test_the_closed_road_keeps_the_reserve_home_and_tribute_says_so() -> void:
 	assert_eq(Msg.key_of(ForeignCourts.tribute_buys(data, s, "corwyn")), "realm.tribute.keeps_reserve")
@@ -216,7 +216,7 @@ func test_the_closed_road_keeps_the_reserve_home_and_tribute_says_so() -> void:
 	assert_eq(ForeignCourts.keeps_home(data, s, "raid_reserve"), "road_closed")
 	assert_eq(Msg.key_of(ForeignCourts.tribute_buys(data, s, "corwyn")), "realm.tribute.road_already_closed")
 	_on_crossing_day("raid_reserve")
-	assert_eq(String(s.ai_hosts["raid_reserve"].mode), HostMind.MODE_ASSEMBLE)
+	assert_eq(String(s.force.hosts["raid_reserve"].mode), EnemyHost.MODE_ASSEMBLE)
 	var other := ""
 	for k: String in s.realms:
 		if k != "corwyn":
@@ -226,7 +226,7 @@ func test_the_closed_road_keeps_the_reserve_home_and_tribute_says_so() -> void:
 func test_the_reserve_is_promised_away_before_it_has_come_to_its_camp() -> void:
 	var pack := SuiteData.loaded()
 	var early := SuiteData.campaign(pack, 44)
-	assert_false(early.ai_hosts.has("raid_reserve"), "still in its quarters")
+	assert_false(early.force.hosts.has("raid_reserve"), "still in its quarters")
 	assert_eq(Msg.key_of(ForeignCourts.tribute_buys(pack, early, "corwyn")), "realm.tribute.keeps_reserve")
 
 func test_the_tribute_order_says_what_it_buys() -> void:
@@ -263,8 +263,8 @@ func test_a_three_month_tribute_that_ends_before_the_crossing_keeps_the_reserve_
 	assert_null(s.realms["corwyn"].tribute, "the term is over")
 	assert_eq(s.realms["corwyn"].tribute_row.paid, 3, "the row outlives the term")
 	_on_crossing_day("raid_reserve")
-	assert_eq(String(s.ai_hosts["raid_reserve"].mode), HostMind.MODE_ASSEMBLE)
-	assert_eq(String(s.ai_hosts["raid_reserve"].kept_home), "tribute")
+	assert_eq(String(s.force.hosts["raid_reserve"].mode), EnemyHost.MODE_ASSEMBLE)
+	assert_eq(String(s.force.hosts["raid_reserve"].kept_home), "tribute")
 
 func test_a_month_without_tribute_breaks_the_row() -> void:
 	_no_route_drift()
@@ -304,9 +304,9 @@ func test_a_row_already_running_counts_toward_the_months_left() -> void:
 	assert_eq(Msg.key_of(ForeignCourts.tribute_buys(data, s, "corwyn")), "realm.tribute.keeps_reserve")
 
 func test_a_reserve_kept_home_or_past_its_day_is_promised_nothing() -> void:
-	s.ai_hosts["raid_reserve"].kept_home = "tribute"
+	s.force.hosts["raid_reserve"].kept_home = "tribute"
 	assert_eq(ForeignCourts.tribute_buys(data, s, "corwyn"), Msg.ok(), "kept home already")
-	s.ai_hosts["raid_reserve"].kept_home = ""
+	s.force.hosts["raid_reserve"].kept_home = ""
 	_month_before_crossing("raid_reserve", -1)
 	assert_gt(s.absolute_day(), _host_row("raid_reserve").appear_day)
 	assert_eq(ForeignCourts.tribute_buys(data, s, "corwyn"), Msg.ok(), "its day has passed")

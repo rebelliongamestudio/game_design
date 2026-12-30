@@ -17,7 +17,7 @@ const __KING := "you"
 ## is unknown.
 static func found(repo: DataRepository, state: GameState, faction: String, stage: String,
 		commitment: int, members: Array, founder := "") -> bool:
-	if state.factions.has(faction):
+	if state.realm.factions.has(faction):
 		return false
 	var rule: FactionRule = repo.factions.get(faction)
 	var leader := rule.leader if rule != null and rule.leader != "" else founder
@@ -28,7 +28,7 @@ static func found(repo: DataRepository, state: GameState, faction: String, stage
 	f.stage = stage
 	f.stage_tick = state.tick
 	f.leader = leader
-	state.factions[faction] = f
+	state.realm.found(faction, f)
 	var why := Msg.make("faction.reason.founded")
 	enter(state, f, leader, commitment, false, why)
 	for named: String in members:
@@ -40,13 +40,13 @@ static func found(repo: DataRepository, state: GameState, faction: String, stage
 
 ## Who leads `faction`, whether it still stands or is over; one not founded yet, whom its row names.
 static func leader_of(repo: DataRepository, state: GameState, faction: String) -> String:
-	var f: Faction = state.factions.get(faction)
+	var f: Faction = state.realm.factions.get(faction)
 	return f.leader if f != null else repo.factions[faction].leader
 
 
 ## Whether `faction` stands: founded and not over.
 static func stands(state: GameState, faction: String) -> bool:
-	return state.factions.has(faction) and state.factions[faction].stands()
+	return state.realm.factions.has(faction) and state.realm.factions[faction].stands()
 
 
 ## `who` stands with `faction` openly, with at least `commitment`. False where the
@@ -85,7 +85,7 @@ static func commit(state: GameState, faction: String, who: String, delta: int, r
 ## still bring him back (`join`). False for its leader and for one who is no member.
 static func leave(repo: DataRepository, state: GameState, faction: String, who: String, reason: Variant) -> bool:
 	if not stands(state, faction) or who == leader_of(repo, state, faction) \
-			or not state.factions[faction].members.has(who):
+			or not state.realm.factions[faction].members.has(who):
 		return false
 	var f := Faction.edit_of(state, faction)
 	let_go(state, f, who, reason)
@@ -117,9 +117,9 @@ static func __push(state: GameState, f: Faction, who: String, delta: int, reason
 ## What the factions' stages take from the crown's administrative capacity (0 or less).
 static func admin_capacity(repo: DataRepository, state: GameState) -> float:
 	var taken := 0.0
-	for faction: String in state.factions:
+	for faction: String in state.realm.factions:
 		if stands(state, faction):
-			taken += repo.faction_stages[state.factions[faction].stage].admin_capacity
+			taken += repo.faction_stages[state.realm.factions[faction].stage].admin_capacity
 	return taken
 
 
@@ -129,10 +129,10 @@ static func admin_capacity(repo: DataRepository, state: GameState) -> float:
 ## pay their dues and read out the decrees, and are no readier to answer a summons.
 static func obstructing(repo: DataRepository, state: GameState) -> Dictionary[String, FactionStage.Obstruction]:
 	var out: Dictionary[String, FactionStage.Obstruction] = {}
-	for faction: String in state.factions:
+	for faction: String in state.realm.factions:
 		if not stands(state, faction) or not repo.factions.has(faction):
 			continue
-		var f := state.factions[faction]
+		var f := state.realm.factions[faction]
 		var how := repo.faction_stages[f.stage].obstruction
 		if how == null:
 			continue
@@ -160,8 +160,8 @@ static func lays_aside(repo: DataRepository, state: GameState, province: String)
 ## Whether `faction` stands in name only: nobody is in it beside its leader, seen or
 ## unseen, or it has the power for no more than grumbling, the first of the stages.
 static func spent(repo: DataRepository, state: GameState, faction: String) -> bool:
-	return stands(state, faction) and (state.factions[faction].members.size() == 1 \
-		or repo.faction_stages[state.factions[faction].stage].rank == 1)
+	return stands(state, faction) and (state.realm.factions[faction].members.size() == 1 \
+		or repo.faction_stages[state.realm.factions[faction].stage].rank == 1)
 
 
 ## Whether the event is one a faction brings before the council by itself.
@@ -209,7 +209,7 @@ static func may_stand(state: GameState, who: String) -> bool:
 ## and where he led that one, it is over.
 static func __leave_others(state: GameState, f: Faction, who: String) -> void:
 	for faction in all_of(state, who):
-		if state.factions[faction] == f:
+		if state.realm.factions[faction] == f:
 			continue
 		var other := Faction.edit_of(state, faction)
 		var why := Msg.make("faction.reason.went_over")
@@ -258,7 +258,7 @@ static func stage_after(repo: DataRepository, faction: String, stage: String) ->
 ## last one, and where he was told of none. Where it stands elsewhere by now, the date is
 ## the one a king would reckon who knows nothing of it.
 static func next_known(repo: DataRepository, state: GameState, faction: String) -> Dictionary:
-	var f := state.factions[faction]
+	var f := state.realm.factions[faction]
 	if f.told == "":
 		return {}
 	var next := stage_after(repo, faction, f.told)
@@ -271,8 +271,8 @@ static func next_known(repo: DataRepository, state: GameState, faction: String) 
 
 ## The factions the king knows `who` to stand in, sorted.
 static func known_of(repo: DataRepository, state: GameState, who: String) -> Array:
-	var ids: Array = state.factions.keys().filter(func(faction: String) -> bool:
-		var f := state.factions[faction]
+	var ids: Array = state.realm.factions.keys().filter(func(faction: String) -> bool:
+		var f := state.realm.factions[faction]
 		return repo.factions.has(faction) and f.stands() and f.told != "" and f.members.has(who) and not f.members[who].hidden)
 	ids.sort()
 	return ids
@@ -280,16 +280,16 @@ static func known_of(repo: DataRepository, state: GameState, who: String) -> Arr
 
 ## The factions `who` stands in, whether the king knows it or not, sorted.
 static func all_of(state: GameState, who: String) -> Array[String]:
-	var ids: Array[String] = state.factions.keys()
+	var ids: Array[String] = state.realm.factions.keys()
 	ids.sort()
 	return ids.filter(func(faction: String) -> bool:
-		return stands(state, faction) and state.factions[faction].members.has(who))
+		return stands(state, faction) and state.realm.factions[faction].members.has(who))
 
 
 ## Whether the king has seen `who` in `faction`, where he stands or has stood.
 static func was_seen(state: GameState, faction: String, who: String) -> bool:
-	if not state.factions.has(faction):
+	if not state.realm.factions.has(faction):
 		return false
-	var f := state.factions[faction]
+	var f := state.realm.factions[faction]
 	return (f.members.has(who) and not f.members[who].hidden) \
 		or f.log.any(func(line: Faction.Line) -> bool: return line.who == who and not line.hidden)

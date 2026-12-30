@@ -41,13 +41,13 @@ func _taken() -> GameState:
 	garrison = EnemyGarrison.key_of(main, town)
 	for c: String in s.regiments.keys():
 		Play.place(repo, s, c, Play.town_m(repo, depot), ArmySystem.ORDER_STANDBY)
-	for c: String in HostMind.regiments_of(s, main):
+	for c: String in EnemyHost.regiments_of(s, main):
 		Play.place(repo, s, c, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
-	HostIntent.turn(repo, s, main, HostMind.MODE_SIEGE, "test")
-	s.ai_hosts[main].aim(HostMind.KIND_TOWN, town)
+	HostIntent.turn(repo, s, main, EnemyHost.MODE_SIEGE, "test")
+	s.force.hosts[main].aim(EnemyHost.KIND_TOWN, town)
 	EnemyHostMarch.ensure_deployments(repo, s)
-	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.ai_hosts[main].target_id)))
-	assert_eq(s.ai_hosts[main].mode, HostMind.MODE_HOLD, "the town is taken")
+	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.force.hosts[main].target_id)))
+	assert_eq(s.force.hosts[main].mode, EnemyHost.MODE_HOLD, "the town is taken")
 	return s
 
 
@@ -71,24 +71,24 @@ func test_it_holds_on() -> void:
 		repo.ai_doctrines["main"].garrison_permille = case[2]
 		var s := _taken()
 		assert_eq(_think_after(s, case[0]), [], str(case))
-		assert_eq(s.ai_hosts[main].mode, HostMind.MODE_HOLD, str(case))
+		assert_eq(s.force.hosts[main].mode, EnemyHost.MODE_HOLD, str(case))
 
 
 func test_it_leaves_a_garrison_and_goes_for_the_next_target() -> void:
 	var s := _taken()
 	var men := _fit(s, main)
 	var events := _think_after(s, HOLD_DAYS)
-	assert_eq(s.ai_hosts[main].mode, HostMind.MODE_ADVANCE)
-	assert_ne(s.ai_hosts[main].target_id, "", "it has a target the same day")
-	assert_ne(s.ai_hosts[main].target_id, town)
-	assert_eq(s.ai_hosts[garrison].mode, HostMind.MODE_HOLD)
-	assert_eq(s.ai_hosts[garrison].target_id, town)
+	assert_eq(s.force.hosts[main].mode, EnemyHost.MODE_ADVANCE)
+	assert_ne(s.force.hosts[main].target_id, "", "it has a target the same day")
+	assert_ne(s.force.hosts[main].target_id, town)
+	assert_eq(s.force.hosts[garrison].mode, EnemyHost.MODE_HOLD)
+	assert_eq(s.force.hosts[garrison].target_id, town)
 	assert_eq(s.land.occupation_of(town).host, garrison, "the town is the garrison's to hold")
-	assert_eq(HostMind.role_of(repo, s, garrison), HostMind.role_of(repo, s, main))
+	assert_eq(EnemyHost.role_of(repo, s, garrison), EnemyHost.role_of(repo, s, main))
 	assert_true(_fit(s, garrison) * 1000 >= men * GARRISON_PERMILLE, "the garrison is as strong as the doctrine asks")
 	assert_gt(_fit(s, main), 0)
 	assert_eq(_fit(s, garrison) + _fit(s, main), men, "nobody is made or lost")
-	assert_eq(HostMind.main_host(repo, s), main, "a reserve follows the host, not its garrison")
+	assert_eq(EnemyHost.main_host(repo, s), main, "a reserve follows the host, not its garrison")
 	var left := events.filter(func(e: HostNews) -> bool: return e is HostNews.Turn and (e as HostNews.Turn).left != "")
 	assert_eq(left.size(), 1)
 	assert_eq((left[0] as HostNews.Turn).left, town)
@@ -96,14 +96,14 @@ func test_it_leaves_a_garrison_and_goes_for_the_next_target() -> void:
 
 func test_it_goes_on_with_what_it_carries_and_not_hungry() -> void:
 	var s := _taken()
-	var first: String = HostMind.regiments_of(s, main)[0]
+	var first: String = EnemyHost.regiments_of(s, main)[0]
 	Regiment.edit_of(s, first).supplies = 7
-	HostMind.edit_of(s, main).end_hungry("half")
+	s.force.host_to_write(main).go_hungry("half")
 	_think_after(s, HOLD_DAYS)
-	assert_eq(s.ai_hosts[main].mode, HostMind.MODE_HOLD, "on half rations it goes nowhere")
-	HostMind.edit_of(s, main).end_hungry("")
+	assert_eq(s.force.hosts[main].mode, EnemyHost.MODE_HOLD, "on half rations it goes nowhere")
+	s.force.host_to_write(main).go_hungry("")
 	_think_after(s, 0)
-	assert_eq(s.ai_hosts[main].mode, HostMind.MODE_ADVANCE)
+	assert_eq(s.force.hosts[main].mode, EnemyHost.MODE_ADVANCE)
 	assert_eq(s.foes[first].supplies, 7, "nobody fills its trains by magic")
 
 
@@ -112,19 +112,19 @@ func test_the_town_stays_taken_while_the_host_is_away() -> void:
 	_think_after(s, HOLD_DAYS)
 	assert_eq(HostSieges.settle_day(repo, s, []).filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_liberated"), [])
 	assert_true(s.land.occupation_of(town) != null)
-	assert_false(SiegeSystem.target_held(repo, s, HostMind.KIND_TOWN, town))
+	assert_false(SiegeSystem.target_held(repo, s, EnemyHost.KIND_TOWN, town))
 
 
 func test_a_beaten_garrison_gives_the_town_back_and_the_host_goes_on() -> void:
 	var s := _taken()
 	_think_after(s, HOLD_DAYS)
-	for c: String in HostMind.regiments_of(s, garrison):
+	for c: String in EnemyHost.regiments_of(s, garrison):
 		Regiment.edit_of(s, c).tie.disengaging = 1
 	EnemyAi.step_day(repo, s)
 	HostSieges.settle_day(repo, s, [])
-	assert_eq(s.ai_hosts[garrison].mode, HostMind.MODE_RETREAT)
+	assert_eq(s.force.hosts[garrison].mode, EnemyHost.MODE_RETREAT)
 	assert_false(s.land.occupation_of(town) != null, "the crown has its town again")
-	assert_eq(s.ai_hosts[main].mode, HostMind.MODE_ADVANCE)
+	assert_eq(s.force.hosts[main].mode, EnemyHost.MODE_ADVANCE)
 
 
 func test_a_loaded_garrison_is_still_its_hosts() -> void:
@@ -132,9 +132,9 @@ func test_a_loaded_garrison_is_still_its_hosts() -> void:
 	_think_after(before, HOLD_DAYS)
 	var s := SuiteData.reloaded(before)
 	assert_eq(s.to_dict(), before.to_dict())
-	assert_eq(s.ai_hosts[garrison].parent, main)
-	assert_eq(HostMind.role_of(repo, s, garrison), RaidHost.ROLE_MAIN)
-	for c: String in HostMind.regiments_of(s, garrison):
+	assert_eq(s.force.hosts[garrison].parent, main)
+	assert_eq(EnemyHost.role_of(repo, s, garrison), RaidHost.ROLE_MAIN)
+	for c: String in EnemyHost.regiments_of(s, garrison):
 		Regiment.edit_of(s, c).tie.disengaging = 1
 	EnemyAi.step_day(repo, s)
 	HostSieges.settle_day(repo, s, [])
@@ -145,8 +145,8 @@ func test_a_garrison_never_sets_out() -> void:
 	var s := _taken()
 	_think_after(s, HOLD_DAYS)
 	_think_after(s, HOLD_DAYS * 3)
-	assert_eq(s.ai_hosts[garrison].mode, HostMind.MODE_HOLD)
-	assert_eq(s.ai_hosts.keys().filter(func(h: String) -> bool: return EnemyGarrison.is_garrison(s, h)), [garrison])
+	assert_eq(s.force.hosts[garrison].mode, EnemyHost.MODE_HOLD)
+	assert_eq(s.force.hosts.keys().filter(func(h: String) -> bool: return EnemyGarrison.is_garrison(s, h)), [garrison])
 
 
 func test_the_crown_is_told_it_goes_on() -> void:

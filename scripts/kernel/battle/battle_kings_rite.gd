@@ -220,8 +220,8 @@ static func __strike(repo: DataRepository, state: GameState, battle: Battle, tok
 		effects.append(BattleRite.Moved.of(BattleRite.Moved.CHIVALRY, realm, int(chivalry.delta), reason))
 	for code: String in battle.side(BattleParley.other_side(crown)).units:
 		var row: Regiment = state.foes.get(code)
-		if row != null and state.ai_hosts.has(row.host):
-			HostMind.edit_of(state, row.host).hold_talks_until(HostMind.FOR_GOOD)
+		if row != null and state.force.hosts.has(row.host):
+			state.force.host_to_write(row.host).hold_talks_until(EnemyHost.FOR_GOOD)
 
 
 ## Each enemy unit on the field fights the first round at `permille` of its strength: that round is

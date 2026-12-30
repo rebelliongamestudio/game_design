@@ -102,7 +102,7 @@ func test_the_invaders_towns_are_not_counted() -> void:
 
 
 func test_won_when_they_have_no_regiment_left() -> void:
-	for code in HostMind.columns_of(s, s.revolt.host):
+	for code in EnemyHost.columns_of(s, s.revolt.host):
 		s.foes.erase(code)
 	assert_eq(__judged(), [Revolt.WON, "revolt.reason.no_army"])
 
@@ -110,7 +110,7 @@ func test_won_when_they_have_no_regiment_left() -> void:
 func test_won_with_a_field_and_their_seat() -> void:
 	__hold(s.revolt.seat, ours)
 	assert_eq(__judged()[0], "", "the seat alone is not the war")
-	HostMind.edit_of(s, s.revolt.host).lost_field(s.absolute_day())
+	s.enemy.mind_to_write(s.revolt.host).lost_field(s.absolute_day())
 	assert_eq(__judged(), [Revolt.WON, "revolt.reason.seat_taken"])
 
 
@@ -168,7 +168,7 @@ func test_a_town_taken_buys_time() -> void:
 func test_a_house_that_comes_home_buys_time() -> void:
 	__pass(100)
 	var family: String = s.revolt.houses[-1]
-	for who in s.factions[PARTY].member_ids():
+	for who in s.realm.factions[PARTY].member_ids():
 		if (s.characters[who] as Character).family_name == family:
 			Faction.edit_of(s, PARTY).members.erase(who)
 	assert_eq(__judged()[0], "")
@@ -181,7 +181,7 @@ func test_a_house_that_comes_home_buys_time() -> void:
 ## Each lord who rose goes less far for a field their host lost; the Duke, who has no house in arms, as before.
 ## A storm that a town threw back is no such field.
 func test_a_lost_field_costs_the_lords_heart() -> void:
-	var f := s.factions[PARTY]
+	var f := s.realm.factions[PARTY]
 	var before := {}
 	for who in f.member_ids():
 		before[who] = f.members[who].commitment
@@ -201,7 +201,7 @@ func test_a_lost_field_costs_the_lords_heart() -> void:
 func __lose_a_battle(town: String, side: String) -> void:
 	var other := "def" if side == "att" else "att"
 	var mine: String = s.regiments.keys().filter(func(c: String) -> bool: return Units.can_fight(repo, s, c))[0]
-	var left := HostMind.columns_of(s, s.revolt.host).map(func(c: String) -> Dictionary: return {"code": c, "side": side, "why": "rout"})
+	var left := EnemyHost.columns_of(s, s.revolt.host).map(func(c: String) -> Dictionary: return {"code": c, "side": side, "why": "rout"})
 	Play.tell(repo, s, BattleNews.of_rows([{"kind": "end", "battle_id": 1, "winner": other, "rounds": 3, "town": town,
 		side: [], other: [mine], "place_x_m": 0, "place_y_m": 0, "left": left}]))
 	WarBeats.settle_day(repo, s)
@@ -210,7 +210,7 @@ func __lose_a_battle(town: String, side: String) -> void:
 ## Who goes less far than `before`, and by how much.
 func __fallen(before: Dictionary) -> Array:
 	return before.keys().map(func(who: String) -> Array:
-		return [who, s.factions[PARTY].members[who].commitment - int(before[who])]).filter(func(e: Array) -> bool: return e[1] != 0)
+		return [who, s.realm.factions[PARTY].members[who].commitment - int(before[who])]).filter(func(e: Array) -> bool: return e[1] != 0)
 
 
 func test_a_letter_tells_of_the_end() -> void:
@@ -228,7 +228,7 @@ func test_a_letter_tells_of_the_end() -> void:
 func test_the_hosts_of_a_revolt_that_is_over_go_home_without_another_letter() -> void:
 	LettersListener.of_the_day(s)
 	Revolts.end(repo, s, Revolt.WON, Msg.make("revolt.reason.no_army"))
-	assert_eq(s.ai_hosts[s.revolt.host].mode, HostMind.MODE_WITHDRAW)
+	assert_eq(s.force.hosts[s.revolt.host].mode, EnemyHost.MODE_WITHDRAW)
 	assert_gt(NewsBus.waiting(s, LettersListener.NAME).size(), 0, "it is told")
 	assert_eq(LettersListener.of_the_day(s).of_hosts, [] as Array[HostNews])
 
@@ -238,7 +238,7 @@ func test_the_letter_of_the_end_offers_no_bargain() -> void:
 	Revolts.end(repo, s, Revolt.WON, Msg.make("revolt.reason.no_army"))
 	var letter: Missive = s.post.missives[-1]
 	Faction.edit_of(s, PARTY).stage = "conspiracy"
-	s.factions[PARTY].heard[repo.factions[PARTY].bargain_after] = 1
+	s.realm.factions[PARTY].heard[repo.factions[PARTY].bargain_after] = 1
 	assert_gt(FactionOrders.offers(repo, s, PARTY).size(), 0, "the faction's own page does")
 	assert_eq(MissiveBoard.orders_of(repo, s, letter).size(), 0)
 
@@ -261,7 +261,7 @@ func test_the_crowns_occupation_ends_with_the_war() -> void:
 ## Whom a regiment that comes home holds of the crown's, and whom the crown holds of it, go free; the war's end does
 ## not leave a man the prisoner of his own side.
 func test_prisoners_of_each_other_go_free() -> void:
-	var theirs_one := HostMind.columns_of(s, s.revolt.host)[0]
+	var theirs_one := EnemyHost.columns_of(s, s.revolt.host)[0]
 	var our_one: String = s.regiments.keys().filter(func(c: String) -> bool:
 		return Units.can_fight(repo, s, c) and not Units.is_naval(repo, c, s) and ArmySystem.fit_count(repo, s, c) > 100)[0]
 	__take(our_one, theirs_one)
@@ -306,20 +306,20 @@ func test_what_the_story_can_ask() -> void:
 
 func test_what_the_story_can_do() -> void:
 	var day := s.revolt.day
-	var muster := s.ai_hosts[s.revolt.host].think_day
+	var muster := s.force.hosts[s.revolt.host].think_day
 	assert_eq(EventEffects.apply("faction_depose:half_brother:he won", s, repo), [] as Array[Effect], "not while it is fought")
 	EventEffects.apply("revolt_start:3", s, repo)
-	assert_eq([s.revolt.day, s.ai_hosts[s.revolt.host].think_day], [day - 3, muster - 3])
+	assert_eq([s.revolt.day, s.force.hosts[s.revolt.host].think_day], [day - 3, muster - 3])
 	EventEffects.apply("revolt_end:lost:he signed", s, repo)
 	assert_eq([s.revolt.verdict, s.revolt.reason], [Revolt.LOST, "he signed"])
 	assert_eq(EventEffects.apply("revolt_end:won:too late", s, repo), [] as Array[Effect])
 	FactionCourse.settle_month(repo, s)
-	assert_eq(s.factions[PARTY].stage, FactionStage.OPEN_REVOLT, "it has won, and does not fall back")
+	assert_eq(s.realm.factions[PARTY].stage, FactionStage.OPEN_REVOLT, "it has won, and does not fall back")
 	EventEffects.apply("faction_depose:half_brother:he won", s, repo)
-	assert_eq(s.factions[PARTY].stage, "deposition")
+	assert_eq(s.realm.factions[PARTY].stage, "deposition")
 	assert_true(TriggerDsl.evaluate("faction>=half_brother:deposition", s, repo))
 	FactionCourse.settle_month(repo, s)
-	assert_eq(s.factions[PARTY].stage, "deposition")
+	assert_eq(s.realm.factions[PARTY].stage, "deposition")
 	assert_eq(StateRules.broken(repo, s, false), [] as Array[String])
 
 

@@ -83,7 +83,7 @@ func __true_of(repo: DataRepository, state: GameState, stage: String, story: Chr
 	var key := Msg.key_of(story.stands)
 	match story.arc:
 		"half_brother":
-			var f := state.factions["half_brother"]
+			var f := state.realm.factions["half_brother"]
 			assert_true(stage == f.told or stage == "conspiracy" and TriggerDsl.evaluate("heard=c0_32|c0_32c|c0_32q|c0_32g|c0_32cg", state, repo),
 				where + " is at a stage he was told of")
 			for who: String in f.members:
@@ -98,7 +98,7 @@ func __true_of(repo: DataRepository, state: GameState, stage: String, story: Chr
 				assert_true(__can_end(repo, state, story), where + ": no ending asks for these figures")
 		"spears":
 			if stage == "spears_come":
-				assert_false(HostMind.hosts_in(repo, state, RaidHost.INVASION).is_empty(), where + ": an army")
+				assert_false(EnemyHost.hosts_in(repo, state, RaidHost.INVASION).is_empty(), where + ": an army")
 
 
 ## Whether an ending still open to the story asks for the figures its help names: every clause of

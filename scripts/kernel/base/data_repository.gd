@@ -88,7 +88,7 @@ var battle_behaviors: Dictionary[String, BattleTaskKind] = {}
 var battle_tactics: Dictionary[String, TacticRule] = {}
 var battle_events: Dictionary[String, BattleEventRule] = {}
 var battle_event_choices: Array[BattleChoice] = []
-## By a host's role (HostMind.doctrine_of).
+## By a host's role (EnemyHost.doctrine_of).
 var ai_doctrines: Dictionary[String, AiDoctrine] = {}
 ## The companies for hire (Companies), by code, in the file's order.
 var companies: Dictionary[String, CompanyRule] = {}

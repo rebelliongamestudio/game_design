@@ -11,13 +11,13 @@ func refusal(_fee: float) -> Dictionary:
 	var word := HouseContract.aid_occasion_word(occasion)
 	if not occasion in HouseContract.AID_OCCASIONS:
 		return Msg.make("order.refused.bad_occasion", {"occasion": occasion})
-	if occasion in state.aids_asked:
+	if occasion in state.realm.aids_asked:
 		return Msg.make("order.refused.aid_asked", {"occasion": word})
 	if occasion == "ransom" or occasion == "marriage" \
 			or (occasion == "knight" and state.tick < int(data.bal("aid_knight_from_tick"))):
 		return Msg.make("order.refused.aid_not_yet", {"occasion": word})
-	if occasion == "other" and not state.aids_outside.is_empty():
-		var free := state.aids_outside[-1] + int(data.bal("aid_rest_months"))
+	if occasion == "other" and not state.realm.aids_outside.is_empty():
+		var free := state.realm.aids_outside[-1] + int(data.bal("aid_rest_months"))
 		if state.tick < free:
 			return Msg.make("order.refused.aid_too_soon", {"date": Calendar.date(free, 1)})
 	return Msg.ok()
@@ -34,9 +34,9 @@ func carry_out() -> void:
 		if occasion == "other":
 			HouseContract.remember(data, state, family, price, Msg.make("house.reason.aid_outside", {"occasion": word}))
 	if occasion == "other":
-		state.aids_outside.append(state.tick)
+		state.realm.ask_outside_custom(state.tick)
 	else:
-		state.aids_asked.append(occasion)
+		state.realm.ask_by_custom(occasion)
 	effects.append(Change.OfMetric.new("treasury", float(total), Msg.make("outcome.aid.asked", {"occasion": word, "gold": total})))
 
 

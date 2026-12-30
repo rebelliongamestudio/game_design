@@ -190,10 +190,10 @@ static func treasury_months(state: GameState, data: DataRepository, a_month: int
 ## Spymaster speak (RevoltReport.concerns).
 static func __factions(state: GameState, data: DataRepository) -> Array:
 	var out: Array = []
-	var ids: Array = state.factions.keys()
+	var ids: Array = state.realm.factions.keys()
 	ids.sort()
 	for faction: String in ids:
-		var f := state.factions[faction]
+		var f := state.realm.factions[faction]
 		if not f.stands() or f.told == "" or not data.factions.has(faction):
 			continue
 		var stage := data.faction_stages[f.told].rank

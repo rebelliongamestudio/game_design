@@ -134,7 +134,7 @@ func __unknown(foe: String) -> bool:
 ## `foe` stands `off_m` from the crown's unit `code`, which stands where no town of its own is near.
 func __park(foe: String, off_m: int) -> void:
 	k.post(&"fixture", [func(state: GameState) -> void:
-		var at := HostMind.home_m(k.data, state, state.foes[foe].host)
+		var at := EnemyHost.home_m(k.data, state, state.foes[foe].host)
 		Play.park_army(k.data, state, at)
 		Play.place(k.data, state, code, at, ArmySystem.ORDER_STANDBY)
 		Play.place(k.data, state, foe, at + Vector2i(off_m, 0), ArmySystem.ORDER_STANDBY)])

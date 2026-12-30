@@ -66,7 +66,7 @@ static func __of_towns(data: DataRepository, state: GameState, events: Array[Ker
 		var turn: KernelEvent.OfTown = event
 		var here: bool = capital != null and turn.town == capital.code
 		var key := "news.siege." + __TOWNS[turn.kind] + ("_capital" if here and turn.kind in __CAPITAL_HEADLINES else "")
-		(of_the_capital if here else out).append(Msg.make(MissiveLog.told_of(state, turn.host, key), {"town": turn.town}))
+		(of_the_capital if here else out).append(Msg.make(EnemyHost.told_of(state, turn.host, key), {"town": turn.town}))
 	return out + of_the_capital
 
 

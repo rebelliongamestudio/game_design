@@ -12,8 +12,8 @@ const __HEADLINES: Dictionary[String, String] = {Faction.Line.JOIN: "card.factio
 
 ## The page; null for a faction the king was never told of, but in DEV MODE. One that is over keeps its log.
 static func card(repo: DataRepository, state: GameState, faction: String) -> FactCard:
-	if not state.factions.has(faction) or not repo.factions.has(faction) \
-			or (state.factions[faction].told == "" and not DevMode.on):
+	if not state.realm.factions.has(faction) or not repo.factions.has(faction) \
+			or (state.realm.factions[faction].told == "" and not DevMode.on):
 		return null
 	var rule := repo.factions[faction]
 	var title := Msg.make("card.faction", {"faction": rule.named()})
@@ -21,7 +21,7 @@ static func card(repo: DataRepository, state: GameState, faction: String) -> Fac
 	var page := FactCard.new("faction", faction, title, repo.resolve_realm("player_realm"), leader.display_name)
 	page.house = leader.family_name
 	page.ask = Msg.make("card.ask.what_known", {"name": title})
-	if FactionSystem.stands(state, faction) and state.factions[faction].told == "":
+	if FactionSystem.stands(state, faction) and state.realm.factions[faction].told == "":
 		page.say("faction_stage", Msg.make("dev.faction.never_told"))
 	elif FactionSystem.stands(state, faction):
 		__say_standing(page, repo, state)
@@ -37,8 +37,8 @@ static func card(repo: DataRepository, state: GameState, faction: String) -> Fac
 ## Its stage; the war with it once it has taken up arms, before that what it may come to; and who stands in it.
 static func __say_standing(page: FactCard, repo: DataRepository, state: GameState) -> void:
 	var faction := page.code
-	page.say("faction_stage", repo.faction_stages[state.factions[faction].told].named())
-	if state.factions[faction].told == FactionStage.OPEN_REVOLT and (RevoltReport.is_open(state, faction) or RevoltReport.is_over(state, faction)):
+	page.say("faction_stage", repo.faction_stages[state.realm.factions[faction].told].named())
+	if state.realm.factions[faction].told == FactionStage.OPEN_REVOLT and (RevoltReport.is_open(state, faction) or RevoltReport.is_over(state, faction)):
 		__say_war(page, repo, state)
 	else:
 		__say_terms(page, repo, state)
@@ -85,16 +85,16 @@ static func __asks(repo: DataRepository, state: GameState, faction: String) -> D
 ## What the strength he can see is enough for, by the stage he was told of.
 static func __strength(repo: DataRepository, state: GameState, faction: String) -> Dictionary:
 	var power := FactionCourse.known_power(repo, state, faction)
-	if not repo.faction_stages[state.factions[faction].told].borne_by(power):
+	if not repo.faction_stages[state.realm.factions[faction].told].borne_by(power):
 		return Msg.make("card.faction.too_weak")
-	var next := FactionSystem.stage_after(repo, faction, state.factions[faction].told)
+	var next := FactionSystem.stage_after(repo, faction, state.realm.factions[faction].told)
 	return Msg.make("card.faction.may_go_further") if next != null and next.borne_by(power) \
 		else Msg.make("card.faction.holds")
 
 
 ## The members the king sees: the leader, then those who bring most as far as they will go.
 static func __by_weight(repo: DataRepository, state: GameState, faction: String) -> Array:
-	var f := state.factions[faction]
+	var f := state.realm.factions[faction]
 	var leader := FactionSystem.leader_of(repo, state, faction)
 	var ids: Array = f.member_ids().filter(func(who: String) -> bool: return not f.members[who].hidden)
 	var brings := {}
@@ -109,7 +109,7 @@ static func __by_weight(repo: DataRepository, state: GameState, faction: String)
 ## How far he will go, where that is heading, and the two feelings that move it.
 static func __member(repo: DataRepository, state: GameState, faction: String, who: String) -> Dictionary:
 	var leader := FactionSystem.leader_of(repo, state, faction)
-	var goes := state.factions[faction].members[who].commitment
+	var goes := state.realm.factions[faction].members[who].commitment
 	var resolve := FactionSystem.resolve_of(state, who, leader)
 	var said := {"character": who, "goes": Msg.make(__band(repo, goes)),
 		"heading": Msg.make("card.faction.rising" if resolve > goes else "card.faction.cooling" if resolve < goes else "card.faction.steady"),

@@ -179,7 +179,7 @@ The infantry and artillery policy rows are in `data/army/unit_locomotion.csv`.
 
 ## Knocked down and up again, and the kneeling guard
 
-`falls.py` makes fifteen clips on the infantry's source: the fall under a horse and the rise from it, from each of his three guards, and the guard on one knee (issue #2256). They are in `assets/3D/units/infantry/infantry.glb`; nothing on the map plays them yet. The rest of the foot have them too; what differs is under the table.
+`falls.py` makes fifteen clips on the infantry's source: the fall under a horse and the rise from it, from each of his three guards, and the guard on one knee (issue #2256). They are in `assets/3D/units/infantry/infantry.glb`; on the map a man horse ride down plays them (`Map3DBattleFall`). The rest of the foot have them too; what differs is under the table.
 
 | Clip | Frames | Seconds | From | To |
 | --- | --- | --- | --- | --- |

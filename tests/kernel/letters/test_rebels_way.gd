@@ -38,12 +38,12 @@ func test_our_men_who_see_them_say_which_way_they_march() -> void:
 	var m := __letter(2000.0)
 	assert_eq(__lines(m), ["letter.battle.host_news_advance_rebels", "letter.battle.host_way_seen"])
 	var way := Vector2.ZERO
-	for code in HostMind.regiments_of(s, host):
+	for code in EnemyHost.regiments_of(s, host):
 		if way == Vector2.ZERO:
 			way = ArmyRoute.heading_of(repo, s, code)
 	assert_ne(way, Vector2.ZERO)
 	assert_eq(m.facts[1].told()["params"]["compass"], MapCoords.compass_words(MapCoords.facing_deg(way)))
-	assert_false(Words.text(NameAnswers.of(repo, s), m.facts[1].told()).contains(repo.burg_label(s.ai_hosts[host].target_id)),
+	assert_false(Words.text(NameAnswers.of(repo, s), m.facts[1].told()).contains(repo.burg_label(s.force.hosts[host].target_id)),
 		"it does not read the rebels' mind")
 
 
@@ -55,6 +55,6 @@ func test_unseen_nobody_can_say() -> void:
 
 func test_men_seen_standing_are_not_told_as_marching() -> void:
 	repo.balance["player_sight_km"] = 2000.0
-	for code in HostMind.regiments_of(s, host):
+	for code in EnemyHost.regiments_of(s, host):
 		Regiment.edit_of(s, code).order = ArmySystem.ORDER_STANDBY
 	assert_eq(SightLetters.way_of(repo, s, host), Msg.ok())

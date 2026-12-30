@@ -36,7 +36,7 @@ func carry_out() -> void:
 ## member he does not see.
 func __concede(in_full: bool) -> void:
 	var faction := FactionOrders.find(data, state, str(params["faction"]))
-	var f := state.factions[faction]
+	var f := state.realm.factions[faction]
 	for who: String in f.member_ids():
 		var moderate := FactionOrders.is_moderate(data, f.members[who])
 		var by := int(data.bal("faction_concede_all_commitment"))
