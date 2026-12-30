@@ -27629,9 +27629,6 @@ msgstr "Manor"
 msgid "ui.manors.column.value"
 msgstr "Value"
 
-msgid "ui.manors.crown_short"
-msgstr "Crown"
-
 msgid "ui.manors.every_house"
 msgstr "Every house"
 
@@ -27654,10 +27651,7 @@ msgid "ui.manors.subsistence"
 msgstr "subsistence"
 
 msgid "ui.manors.summary"
-msgstr "{count} manors in {scope} — the crown holds {crown} of them, for {gold} gold a month in taxes"
-
-msgid "ui.manors.the_crown"
-msgstr "The crown"
+msgstr "{count} manors in {scope} — your house holds {crown} of them, for {gold} gold a month in taxes"
 
 msgid "ui.manors.the_realm"
 msgstr "THE REALM"

@@ -26853,9 +26853,6 @@ msgstr "庄园"
 msgid "ui.manors.column.value"
 msgstr "价值"
 
-msgid "ui.manors.crown_short"
-msgstr "王室"
-
 msgid "ui.manors.every_house"
 msgstr "所有家族"
 
@@ -26878,10 +26875,7 @@ msgid "ui.manors.subsistence"
 msgstr "自给"
 
 msgid "ui.manors.summary"
-msgstr "{scope}共有 {count} 座庄园 — 王室持有其中 {crown} 座，每月税收 {gold} 金"
-
-msgid "ui.manors.the_crown"
-msgstr "王室"
+msgstr "{scope}共有 {count} 座庄园 — 你的家族持有其中 {crown} 座，每月税收 {gold} 金"
 
 msgid "ui.manors.the_realm"
 msgstr "本王国"

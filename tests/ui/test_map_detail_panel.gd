@@ -267,7 +267,7 @@ func test_a_manor_card_buys_the_manor_from_its_button() -> void:
 	(p.actions_box().get_child(0) as Button).pressed.emit()   # much gold: the second press gives it
 	await wait_process_frames(2)
 	assert_true(MapManors.is_crowns(session.kernel.data, session.kernel.state, cell), "the order ran")
-	assert_eq(p.card_stats.text_of("manor_owner"), "The crown", "the card redrew from the new state")
+	assert_eq(p.card_stats.text_of("manor_owner"), MapManors.crown(session.kernel.state), "the card redrew from the new state")
 	# The purchase alone does not hand the crown the whole province (its
 	# house still holds the rest), so the card stays "general" — but its
 	# orders stand exactly as a full card's would: SELL is always the
