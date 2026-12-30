@@ -3,8 +3,8 @@ const SuiteData := preload("res://tests/suite_data.gd")
 ## Foraging and desertion, data layer.
 
 const KEYS: Array[String] = [
-	"forage_start_days", "forage_start_morale", "forage_start_training",
-	"forage_start_days_obey", "forage_start_morale_obey", "forage_start_training_obey",
+	"forage_start_days", "forage_start_morale",
+	"forage_start_days_obey", "forage_start_morale_obey",
 	"forage_stop_days", "forage_stop_morale", "forage_supply_per_food_unit",
 	"forage_spring_permille", "forage_summer_permille", "forage_autumn_permille", "forage_winter_permille",
 	"forage_share_permille", "forage_strip_k", "forage_recover_permille", "forage_bare_permille",
@@ -13,7 +13,7 @@ const KEYS: Array[String] = [
 	"forage_morale_month", "forage_training_month", "forage_training_floor", "forage_harass_permille",
 	"forage_protect_cut_permille", "forage_incident_legitimacy",
 	"forage_grievance_month", "forage_grievance_month_protected",
-	"desert_morale", "desert_training", "desert_supply_days", "desert_permille_per_day",
+	"desert_morale", "desert_supply_days", "desert_permille_per_day",
 	"desert_mult_fine", "desert_mult_lenient", "desert_mult_hanging",
 	"desert_news_cumulative_permille",
 ]

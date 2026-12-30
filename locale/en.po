@@ -821,6 +821,9 @@ msgstr "defender routed"
 msgid "battle.outcome.stalemate"
 msgstr "stalemate"
 
+msgid "battle.phase.braced"
+msgstr "a charge into spears"
+
 #. how a unit is fighting this day, inside a sentence
 msgid "battle.phase.melee"
 msgstr "close combat"
@@ -830,9 +833,6 @@ msgstr "a pursuit"
 
 msgid "battle.phase.ranged"
 msgstr "an exchange of shots"
-
-msgid "battle.phase.braced"
-msgstr "a charge into spears"
 
 msgid "battle.phase.shock"
 msgstr "a mounted charge"
@@ -2612,7 +2612,7 @@ msgid "card.tip.civil"
 msgstr "Civil goods — {gold} gold's worth a month"
 
 msgid "card.tip.defence"
-msgstr "Defence — how hard the manor is to take"
+msgstr "Defence — the manor's base figure and what its buildings add"
 
 msgid "card.tip.estate"
 msgstr "Estate — {what}"
@@ -16070,7 +16070,7 @@ msgid "data.icon.bld_armoury.label"
 msgstr "Armoury"
 
 msgid "data.icon.bld_armoury.tooltip"
-msgstr "a store of arms beside the smithy: weapons for the levy, and a harder yard"
+msgstr "a store of arms beside the smithy: weapons for the levy"
 
 msgid "data.icon.bld_brewery.label"
 msgstr "Brewery"
@@ -16082,7 +16082,7 @@ msgid "data.icon.bld_castle.label"
 msgstr "Castle"
 
 msgid "data.icon.bld_castle.tooltip"
-msgstr "a stone keep behind the palisade, the lord's hall within: very hard to take, and the land is quiet"
+msgstr "a stone keep behind the palisade, the lord's hall within, and the land is quiet"
 
 msgid "data.icon.bld_chapel.label"
 msgstr "Chapel"
@@ -16118,7 +16118,7 @@ msgid "data.icon.bld_manor_house.label"
 msgstr "Manor house"
 
 msgid "data.icon.bld_manor_house.tooltip"
-msgstr "A stone hall for the steward: rents in full, a yard that can be held, a lord in residence."
+msgstr "A stone hall for the steward: rents in full, a lord in residence."
 
 msgid "data.icon.bld_market.label"
 msgstr "Market"
@@ -16142,7 +16142,7 @@ msgid "data.icon.bld_palisade.label"
 msgstr "Palisade"
 
 msgid "data.icon.bld_palisade.tooltip"
-msgstr "A ditch and timber wall: a raid has to work for it, and the villages sleep easier."
+msgstr "A ditch and timber wall: the villages sleep easier."
 
 msgid "data.icon.bld_saltworks.label"
 msgstr "Saltworks"
@@ -16292,7 +16292,7 @@ msgid "data.icon.manor_defence.label"
 msgstr "Defence"
 
 msgid "data.icon.manor_defence.tooltip"
-msgstr "How hard the manor is to take."
+msgstr "The manor's base figure and what its buildings add."
 
 msgid "data.icon.manor_estate.label"
 msgstr "Estate"
@@ -22819,9 +22819,6 @@ msgstr "they have nothing to eat"
 
 msgid "letter.now.leaving_morale"
 msgstr "their morale is down to {morale}"
-
-msgid "letter.now.leaving_training"
-msgstr "they are hardly trained"
 
 msgid "letter.now.leaving_unpaid"
 msgstr "they have had no full pay for {months_as_months}"

@@ -44,11 +44,11 @@ town_treasury,Treasury,coin,Coin in the town's own chest.
 crown,The crown,crown,The crown's own — the realm's treasury and stores.
 menu,Menu,crown,"Save, load, restart or quit."
 towns,Towns,huts,The realm's townsfolk: everyone living inside a burg's walls or streets.
-bld_manor_house,Manor house,tower,"A stone hall for the steward: rents in full, a yard that can be held, a lord in residence."
+bld_manor_house,Manor house,tower,"A stone hall for the steward: rents in full, a lord in residence."
 bld_mill,Mill,grain,A mill: the manor grinds its own grain and sends flour to the royal granaries.
 bld_granary,Granary,huts,A stone granary: the harvest keeps.
 bld_chapel,Chapel,cross,A chapel with its own priest: the pulpit speaks well of the crown.
-bld_palisade,Palisade,wall,"A ditch and timber wall: a raid has to work for it, and the villages sleep easier."
+bld_palisade,Palisade,wall,"A ditch and timber wall: the villages sleep easier."
 bld_market,Market,market,"A weekly market by charter: tolls, stall rents, and cloth changing hands."
 manor_owner,Held by,crown,The house that holds the manor.
 manor_province,Province,tower,The province the manor lies in.
@@ -62,7 +62,7 @@ manor_strategic,Strategic goods,swords,What the manor's strategic goods are wort
 manor_civil,Civil goods,grain,What the manor's civil goods are worth a month.
 manor_focus,Chief good,pick,The good the manor works at.
 manor_estate,Estate,huts,The size of the estate for its industry.
-manor_defence,Defence,wall,How hard the manor is to take.
+manor_defence,Defence,wall,The manor's base figure and what its buildings add.
 manor_slots,Building slots,market,Room for buildings: taken of the whole.
 manor_value,Value,gem,What the manor is worth before anyone's feelings.
 manor_price,Price,coin,"What the manor would cost to buy, or bring to sell."
@@ -79,9 +79,9 @@ bld_smithy,Smithy,flame,a forge by the mine: iron into tools
 bld_brewery,Brewery,huts,malt from the mill into ale: the villages are merrier
 bld_shipwright,Shipwright,sail,a slipway beside the quay: boats and small ships
 bld_abbey,Abbey,cross,"monks and a scriptorium where the chapel stood: the church warms, and books are copied"
-bld_castle,Castle,tower,"a stone keep behind the palisade, the lord's hall within: very hard to take, and the land is quiet"
+bld_castle,Castle,tower,"a stone keep behind the palisade, the lord's hall within, and the land is quiet"
 bld_harbour,Harbour,anchor,a stone quay where the market meets the boats: harbour dues and a larger catch
-bld_armoury,Armoury,swords,"a store of arms beside the smithy: weapons for the levy, and a harder yard"
+bld_armoury,Armoury,swords,"a store of arms beside the smithy: weapons for the levy"
 army_terrain,Terrain,tower,"The ground the regiment is quartered on, and whether walls shelter it."
 army_height,Height,tower,The height the regiment stands at and how much faster it uses supplies there; in a fight the higher side gains.
 army_morale,Morale,flame,"The regiment's spirit, 0 to 100."

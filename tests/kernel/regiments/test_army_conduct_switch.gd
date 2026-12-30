@@ -72,8 +72,8 @@ func test_each_line_starts_a_forbid_unit() -> void:
 	assert_eq(ArmyConduct.wants(repo, state, code, Forage.ENEMY), "desperate")
 	_put(code, 20, 24, 50)
 	assert_eq(ArmyConduct.wants(repo, state, code, Forage.ENEMY), "desperate")
-	_put(code, 20, 50, 4)
-	assert_eq(ArmyConduct.wants(repo, state, code, Forage.ENEMY), "desperate")
+	_put(code, 20, 50, 0)
+	assert_eq(ArmyConduct.wants(repo, state, code, Forage.ENEMY), "", "no training, however little, sends it foraging")
 	_put(code, 20, 50, 50)
 	assert_eq(ArmyConduct.wants(repo, state, code, Forage.ENEMY), "")
 
@@ -104,10 +104,8 @@ func test_obey_command_lowers_the_lines() -> void:
 	assert_eq(ArmyConduct.wants(repo, state, code, Forage.ENEMY), "desperate")
 	_put(code, 20, 24, 50)
 	assert_eq(ArmyConduct.wants(repo, state, code, Forage.ENEMY), "desperate")
-	_put(code, 20, 50, 4)
-	assert_eq(ArmyConduct.wants(repo, state, code, Forage.ENEMY), "desperate")
 	_law(code, "obey_command", "on")
-	assert_eq(ArmyConduct.lines(repo, state, code), {"days": 2, "morale": 20, "training": 3})
+	assert_eq(ArmyConduct.lines(repo, state, code), {"days": 2, "morale": 20})
 	_put(code, 2, 50, 50)
 	assert_eq(ArmyConduct.wants(repo, state, code, Forage.ENEMY), "")
 	_put(code, 1, 50, 50)
@@ -115,10 +113,6 @@ func test_obey_command_lowers_the_lines() -> void:
 	_put(code, 20, 20, 50)
 	assert_eq(ArmyConduct.wants(repo, state, code, Forage.ENEMY), "")
 	_put(code, 20, 19, 50)
-	assert_eq(ArmyConduct.wants(repo, state, code, Forage.ENEMY), "desperate")
-	_put(code, 20, 50, 3)
-	assert_eq(ArmyConduct.wants(repo, state, code, Forage.ENEMY), "")
-	_put(code, 20, 50, 2)
 	assert_eq(ArmyConduct.wants(repo, state, code, Forage.ENEMY), "desperate")
 
 

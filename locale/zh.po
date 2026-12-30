@@ -2385,7 +2385,7 @@ msgid "card.tip.civil"
 msgstr "民用物资 — 每月价值 {gold} 金"
 
 msgid "card.tip.defence"
-msgstr "防御 — 攻取这座庄园的难度"
+msgstr "防御 — 庄园的基础值加上各建筑的加成"
 
 msgid "card.tip.estate"
 msgstr "产业 — {what}"
@@ -15767,7 +15767,7 @@ msgid "data.icon.bld_armoury.label"
 msgstr "军械库"
 
 msgid "data.icon.bld_armoury.tooltip"
-msgstr "铁匠铺旁的武器库：为征召兵备下武器，院落也更难攻破"
+msgstr "铁匠铺旁的武器库：为征召兵备下武器"
 
 msgid "data.icon.bld_brewery.label"
 msgstr "酿酒坊"
@@ -15779,7 +15779,7 @@ msgid "data.icon.bld_castle.label"
 msgstr "城堡"
 
 msgid "data.icon.bld_castle.tooltip"
-msgstr "木栅墙后的石砌主堡，领主大厅就在其中：极难攻取，领地安宁"
+msgstr "木栅墙后的石砌主堡，领主大厅就在其中，领地安宁"
 
 msgid "data.icon.bld_chapel.label"
 msgstr "礼拜堂"
@@ -15815,7 +15815,7 @@ msgid "data.icon.bld_manor_house.label"
 msgstr "庄园宅邸"
 
 msgid "data.icon.bld_manor_house.tooltip"
-msgstr "供管家使用的石砌大厅：地租足额，院落可守，领主常驻。"
+msgstr "供管家使用的石砌大厅：地租足额，领主常驻。"
 
 msgid "data.icon.bld_market.label"
 msgstr "市场"
@@ -15839,7 +15839,7 @@ msgid "data.icon.bld_palisade.label"
 msgstr "木栅墙"
 
 msgid "data.icon.bld_palisade.tooltip"
-msgstr "壕沟与木墙：劫掠者得费一番力气，村庄睡得更安稳。"
+msgstr "壕沟与木墙：村庄睡得更安稳。"
 
 msgid "data.icon.bld_saltworks.label"
 msgstr "制盐场"
@@ -15989,7 +15989,7 @@ msgid "data.icon.manor_defence.label"
 msgstr "防御"
 
 msgid "data.icon.manor_defence.tooltip"
-msgstr "攻取这座庄园的难度。"
+msgstr "庄园的基础值加上各建筑的加成。"
 
 msgid "data.icon.manor_estate.label"
 msgstr "产业"
@@ -22347,9 +22347,6 @@ msgstr "他们没有东西吃"
 
 msgid "letter.now.leaving_morale"
 msgstr "士气只剩 {morale}"
-
-msgid "letter.now.leaving_training"
-msgstr "几乎没有受过训练"
 
 msgid "letter.now.leaving_unpaid"
 msgstr "已有 {months_as_months}没有领足军饷"
