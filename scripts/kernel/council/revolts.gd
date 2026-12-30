@@ -348,9 +348,7 @@ static func __is_held(repo: DataRepository, state: GameState, code: String) -> b
 ## officer the story knows who is no rebel goes home from it.
 static func __go_over(repo: DataRepository, state: GameState, code: String) -> void:
 	var why := Msg.make("army.task.went_over")
-	ArmyTasks.release(state, code, why)
-	BattleTaskSystem.clear(state, code, why)
-	SupplyLines.retire(state, code)
+	NewsBus.post(repo, state, OrdersLapsed.of(code, why))
 	ArmyGroups.leave(repo, state, code, why)
 	ArmyGround.leave(repo, state, code)
 	__send_loyal_officers_home(repo, state, code)

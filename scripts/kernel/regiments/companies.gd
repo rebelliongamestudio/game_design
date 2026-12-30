@@ -176,9 +176,7 @@ static func __leave(repo: DataRepository, state: GameState, company: String, why
 	var gone := MilitaryRoster.send_home(repo, state, code + ":left", UnitRoster.cohort_ids_of(state, code), reason)
 	if not gone.is_ok():
 		return gone
-	ArmyTasks.release(state, code, reason)
-	BattleTaskSystem.clear(state, code, reason)
-	SupplyLines.retire(state, code)
+	NewsBus.post(repo, state, OrdersLapsed.of(code, reason))
 	ArmyGroups.leave(repo, state, code, reason)
 	for town: String in state.town_seat.keys():
 		if String(state.town_seat[town]) == code:
