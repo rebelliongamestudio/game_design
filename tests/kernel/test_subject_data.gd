@@ -7,13 +7,6 @@ const Subjects := preload("res://tests/kernel/test_rule_subjects.gd")
 const Layers := preload("res://tests/kernel/test_kernel_layers.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 
-## What still reads a later subject's data, sorted (reads_of_a_later). It only shrinks: nothing joins it, and what is mended
-## is taken out.
-const LEFT: Array[String] = [
-	# a regiment that has arrived strikes the halt pencilled for it: whoever moves the day on is to do it, or to be told
-	"ArmyMarch -> WarDraft.of", "ArmyMarch -> WarDraft.strike",
-]
-
 var state: GameState
 
 
@@ -135,15 +128,15 @@ func test_nothing_reads_what_a_later_subject_keeps() -> void:
 	var found: Array[String] = []
 	for name in there:
 		found.append_array(reads_of_a_later(code, name, __told_apart_by(there[name]), __place_of(there[name])))
-	found.sort()
-	assert_eq(found, LEFT, "a later subject's data is read: let the caller hand the value in; what is gone is taken out of LEFT")
+	assert_eq(found, [] as Array[String], "a later subject's data is read: let the caller hand the value in")
 
 
 ## What the scripts of `code` (path -> source) that stand before `place` read of the `fields` of `state.<subject>`:
 ## "<class>" by itself, "<class> -> <class>.<function>" through a function of one that may read it. Followed are a call of
 ## the script's own, of a class (`new` is its `_init`), and of an object's method where the line hands on `state` itself, which
 ## may be the method of that name of any class. A class inside another goes by the outer one's name, and what a class
-## inherits counts as its own. So functions of one name are one: it may tell too much and never too little.
+## inherits counts as its own. So functions of one name are one: it may tell too much.
+## Not followed is a function handed on as a value (`HostMind.of.bind(state)`), or a method that is handed the state by another name.
 static func reads_of_a_later(code: Dictionary, subject: String, fields: Array[String], place: int) -> Array[String]:
 	var direct := RegEx.create_from_string("[\\w)]\\.%s\\.(%s)\\b" % [subject, "|".join(fields)])
 	var place_of_class: Dictionary[String, int] = {}
