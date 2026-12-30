@@ -40,7 +40,8 @@ func carry_out() -> void:
 
 ## What stood before is decreed again, as an answer in council decrees (EventEffects, `decree:`):
 ## the order's price and couriers, and neither the law's cooldown nor a short treasury refuses it.
-## It is what the one against asks for, so its price never lowers their regard.
+## It is what the one against asks for, so its price never lowers their regard. The council has just judged this law and does
+## not judge it a second time, which is what sets it apart from the orders that send a decree (DecreeingOrder).
 func __withdraw(debate: CouncilDebate) -> void:
 	effects.append_array(OrderCosts.charge(data, state, CourierOrder.Decree.ACTION, "", debate.opposes))
 	var sent := EventEffects.send_decree(data, state, effects, debate.law,

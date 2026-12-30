@@ -319,22 +319,6 @@ static func validate_supply(data: DataRepository, req: ActionRequest, state: Gam
 	return Msg.ok()
 
 
-## LAW_SET: a law, one of its values,
-## not the decreed one (unless places still miss it), off
-## cooldown, somewhere to send it, and a chest that pays every courier —
-## LawDecrees.refusal, the screen's preview's own words.
-static func validate_law(data: DataRepository, req: ActionRequest, state: GameState) -> Dictionary:
-	# str(), not String(): a model may send a number or null for either
-	var law := str(req.params.get("law", ""))
-	var value := LawRule.canonical(data, law, req.params.get("value", ""))
-	var why := LawDecrees.refusal_of(data, state, law, value)
-	if not Msg.is_ok(why.error):
-		return why.error
-	if Purses.available_gold(state) < why.price:
-		return Purses.too_dear(state, why.price, Msg.make("order.refused.decree_reserved_rewards"))
-	return Msg.ok()
-
-
 ## The manor an order names: params.manor (a code, a label in any case, or
 ## a cell id) or params.cell. -1 for none.
 static func manor_of(data: DataRepository, req: ActionRequest) -> int:

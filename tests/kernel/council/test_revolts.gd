@@ -268,7 +268,7 @@ func test_the_party_stands_while_the_war_lasts() -> void:
 	assert_eq(s.factions[PARTY].stage, "open_revolt")
 	assert_eq(s.factions[PARTY].member_ids(), who)
 	var label := data.factions[PARTY].label
-	assert_eq(FactionOrders.negotiate_refusal(data, s, {"faction": label, "terms": "all"})["key"], "order.refused.faction_in_arms")
+	assert_eq(CrownOrders.of(data, s, ActionRequest.make(FactionOrders.NEGOTIATE, {"faction": label, "terms": "all"})).refusal(0.0)["key"], "order.refused.faction_in_arms")
 	assert_eq(FactionOrders.split_refusal(data, s, {"faction": label, "character": CORINA})["key"], "order.refused.faction_in_arms")
 
 
