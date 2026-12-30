@@ -23,16 +23,16 @@ static func candles(room: Node3D) -> Array[OmniLight3D]:
 
 
 ## The key candle's index into `candles` (war_candle_key counts from 1).
-static func key_index(repo: DataRepository, count: int) -> int:
+static func key_index(count: int) -> int:
 	return clampi(int(LookTables.number("war_candle_key")) - 1, 0, maxi(0, count - 1))
 
 
 ## The candles in shadow order: the key first, then the rest as the scene has them.
-static func shadow_order(repo: DataRepository, lights: Array[OmniLight3D]) -> Array[OmniLight3D]:
+static func shadow_order(lights: Array[OmniLight3D]) -> Array[OmniLight3D]:
 	var out: Array[OmniLight3D] = []
 	if lights.is_empty():
 		return out
-	var k := key_index(repo, lights.size())
+	var k := key_index(lights.size())
 	out.append(lights[k])
 	for i in lights.size():
 		if i != k:
@@ -44,8 +44,8 @@ static func shadow_order(repo: DataRepository, lights: Array[OmniLight3D]) -> Ar
 ## over its candlestick's foot and `war_candle_key_out_m` further out from the
 ## table's middle (a raking light from outside the corner), the accents at the
 ## candles' own flames.
-static func bind(repo: DataRepository, lights: Array[OmniLight3D]) -> void:
-	var k := key_index(repo, lights.size())
+static func bind(lights: Array[OmniLight3D]) -> void:
+	var k := key_index(lights.size())
 	for i in lights.size():
 		var l := lights[i]
 		var stick := l.get_parent() as Node3D
@@ -63,10 +63,10 @@ static func bind(repo: DataRepository, lights: Array[OmniLight3D]) -> void:
 ## The tier's shadows: the first `war_candle_shadows` candles in shadow order
 ## cast one, as cube maps when `war_candle_shadow_cube` is 1, else the cheaper
 ## dual paraboloid.
-static func apply_tier(repo: DataRepository, lights: Array[OmniLight3D], row: GraphicsTier) -> void:
+static func apply_tier(lights: Array[OmniLight3D], row: GraphicsTier) -> void:
 	var n := row.war_candle_shadows
 	var cube := row.war_candle_shadow_cube
-	var order := shadow_order(repo, lights)
+	var order := shadow_order(lights)
 	for i in order.size():
 		order[i].shadow_enabled = i < n
 		order[i].omni_shadow_mode = OmniLight3D.SHADOW_CUBE if cube else OmniLight3D.SHADOW_DUAL_PARABOLOID

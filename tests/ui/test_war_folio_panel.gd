@@ -302,7 +302,7 @@ func test_the_drill_tabs_are_the_arms_clips_and_the_current_order_plays() -> voi
 	panel.open_for(code)
 	var fig: WarInkFigure = panel.get_node("%Figure")
 	var arm := Units.arm_of(session.kernel.data, Units.row(session.kernel.data, code))
-	var clips := fig.show_arm(session.kernel.data, arm)
+	var clips := fig.show_arm(arm)
 	var drills := DrillKind.drills_for(arm, clips)
 	var tabs := panel.get_node("%Drills").get_children()
 	assert_gt(drills.size(), 0, "the arm's model has clips")
@@ -434,7 +434,7 @@ func test_artillery_has_no_model_so_it_draws_its_glyph_with_no_tabs() -> void:
 
 func test_playing_a_clip_loops_a_copy_never_the_shared_animation() -> void:
 	var fig: WarInkFigure = panel.get_node("%Figure")
-	var clips := fig.show_arm(session.kernel.data, "cavalry")
+	var clips := fig.show_arm("cavalry")
 	var attack := ""
 	for n in clips:
 		if n.to_upper().ends_with("ATTACK"):

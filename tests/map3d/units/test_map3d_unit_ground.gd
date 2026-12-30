@@ -31,8 +31,8 @@ func _piece(at: Vector2, figures := 2, k := 10.0) -> Map3DPiece:
 
 func test_every_figure_gets_one_shade_that_shows_round_him() -> void:
 	var piece := _piece(Vector2.ZERO)
-	Map3DUnitGround.shade(SuiteData.repo(), piece)
-	Map3DUnitGround.shade(SuiteData.repo(), piece)
+	Map3DUnitGround.shade(piece)
+	Map3DUnitGround.shade(piece)
 	for fig: Node3D in piece.build.figs:
 		var patches := fig.find_children("*", "Sprite3D", true, false)
 		assert_eq(patches.size(), 1, "one shade a figure, however often the piece is dressed")

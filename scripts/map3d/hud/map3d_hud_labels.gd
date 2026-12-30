@@ -37,7 +37,7 @@ func _ground_anchors() -> Dictionary[String, Vector3]:
 		var xz := Map3DGeometry.pack_to_world(ctx.meta, grounds[code].centre)
 		_anchors[code] = Vector3(xz.x, ctx.height_at(xz), xz.y)
 		_texts[code] = Words.realm_name(src.game.names, code)
-		_heights[code] = height_px(ctx.repo, font, _texts[code], grounds[code].px2) * float(ctx.meta.get("m_per_px", 0.0))
+		_heights[code] = height_px(font, _texts[code], grounds[code].px2) * float(ctx.meta.get("m_per_px", 0.0))
 	_anchors_key = key
 	return _anchors
 
@@ -56,11 +56,11 @@ func _same_pose() -> bool:
 ## How tall `text` is lettered on the ground, in the pack's px: map_label_scale_px, or as much less as it
 ## takes for the word to be no longer than map_label_fill of the side of a square of `ground` square px,
 ## the piece of land it stands on.
-static func height_px(repo: DataRepository, font: Font, text: String, ground: float) -> float:
+static func height_px(font: Font, text: String, ground: float) -> float:
 	var whole := LookTables.number("map_label_scale_px")
 	if font == null:
 		return whole
-	var length := MapLettering.box_centred(repo, font, text, Vector2.ZERO, whole).size.x
+	var length := MapLettering.box_centred(font, text, Vector2.ZERO, whole).size.x
 	return whole * minf(1.0, sqrt(ground) * LookTables.number("map_label_fill") / maxf(length, 1.0))
 
 
@@ -246,10 +246,10 @@ func _draw() -> void:
 		return
 	var frame := Rect2(Vector2.ZERO, cam.view_size)
 	for named in entries():
-		if MapLettering.draw_centred(self, ctx.repo, font, named.text, named.pos, named.px, frame, named.fade, named.cut):
+		if MapLettering.draw_centred(self, font, named.text, named.pos, named.px, frame, named.fade, named.cut):
 			_drawn.append(named.code)
 	# the capital in the names' small capitals, not the kingdoms' blackletter
 	var cap := capital_entry()
-	if cap != null and MapLettering.draw_centred(self, ctx.repo, UiPalette.header_font(),
+	if cap != null and MapLettering.draw_centred(self, UiPalette.header_font(),
 			cap.text, cap.pos, cap.px, frame, cap.fade):
 		_drawn.append(cap.code)

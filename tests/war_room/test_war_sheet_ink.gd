@@ -239,9 +239,9 @@ func test_no_manor_name_lies_over_a_towns_ring_or_name() -> void:
 	var s := _richest_sheet()
 	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, 4096)
 	for m: Dictionary in ink["manors"]:
-		var mb := WarSheetInk.manor_label_box(repo, m)
+		var mb := WarSheetInk.manor_label_box(m)
 		for t: Dictionary in ink["towns"]:
-			assert_false(mb.intersects(WarSheetInk.town_label_box(repo, t)), "%s over %s" % [m["label"], t["label"]])
+			assert_false(mb.intersects(WarSheetInk.town_label_box(t)), "%s over %s" % [m["label"], t["label"]])
 
 
 func test_crossings_outside_the_clip_are_not_looked_for() -> void:
@@ -273,8 +273,8 @@ func test_a_window_keeps_the_sheets_sizes_on_the_table() -> void:
 		assert_almost_eq(float(rv["w0"]), LookTables.number("war_ink_river_px") * mag, 0.001)
 	for g: Dictionary in part["graticule"]:
 		assert_eq(int(g["size"]), int(round(LookTables.number("war_grid_label_px") * mag)))
-	assert_almost_eq(WarSheetInk.town_label_box(repo, {"at": Vector2.ZERO, "tier": 0, "label": "Abc"}, mag).size.x,
-		WarSheetInk.town_label_box(repo, {"at": Vector2.ZERO, "tier": 0, "label": "Abc"}).size.x * mag, 0.01)
+	assert_almost_eq(WarSheetInk.town_label_box({"at": Vector2.ZERO, "tier": 0, "label": "Abc"}, mag).size.x,
+		WarSheetInk.town_label_box({"at": Vector2.ZERO, "tier": 0, "label": "Abc"}).size.x * mag, 0.01)
 
 
 func test_a_window_draws_the_sheets_own_woods() -> void:
@@ -418,8 +418,8 @@ func test_a_towns_glyphs_never_touch_its_ring_or_each_other() -> void:
 
 
 func test_a_town_box_grows_to_hold_its_glyphs() -> void:
-	var plain := WarSheetInk.town_label_box(repo, {"at": Vector2(500, 500), "tier": 1, "label": "Testford"})
-	var marked := WarSheetInk.town_label_box(repo, {"at": Vector2(500, 500), "tier": 1, "label": "Testford",
+	var plain := WarSheetInk.town_label_box({"at": Vector2(500, 500), "tier": 1, "label": "Testford"})
+	var marked := WarSheetInk.town_label_box({"at": Vector2(500, 500), "tier": 1, "label": "Testford",
 		"works": "anvil", "market": true})
 	assert_lt(marked.position.y, plain.position.y, "room above for the works")
 	assert_gt(marked.end.y, plain.end.y, "room below for the market")
@@ -513,10 +513,10 @@ func test_a_town_name_clears_its_seat_piece() -> void:
 	var s := _richest_sheet()
 	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, int(LookTables.number("war_sheet_texture_px")))
 	assert_gt((ink["towns"] as Array).size(), 0)
-	var plinth_r := WarSheetInk.plinth_radius_px(repo)
+	var plinth_r := WarSheetInk.plinth_radius_px()
 	assert_gt(plinth_r, 0.0)
 	for t: Dictionary in ink["towns"]:
-		var nb := WarSheetInk.town_name_box(repo, t)
+		var nb := WarSheetInk.town_name_box(t)
 		assert_false(_circle_meets_rect(t["at"], plinth_r, nb), "%s under its seat piece" % t["label"])
 		assert_gte(float(t["name_dx"]), plinth_r, "%s name ends inside the plinth" % t["label"])
 		assert_lt(nb.end.x, float(t["at"].x), "%s name stands west of its town" % t["label"])
@@ -524,8 +524,8 @@ func test_a_town_name_clears_its_seat_piece() -> void:
 
 func test_the_plinth_footprint_in_ink_px_follows_the_table() -> void:
 	var want := LookTables.number("war_piece_plinth_mm") / 1000.0 * 0.5 / LookTables.number("war_table_w_m") * LookTables.number("war_sheet_texture_px")
-	assert_almost_eq(WarSheetInk.plinth_radius_px(repo), want, 0.001)
-	assert_almost_eq(WarSheetInk.plinth_radius_px(repo, 2.0), want * 2.0, 0.001)
+	assert_almost_eq(WarSheetInk.plinth_radius_px(), want, 0.001)
+	assert_almost_eq(WarSheetInk.plinth_radius_px(2.0), want * 2.0, 0.001)
 
 
 func test_the_label_halo_and_graticule_alpha_are_data() -> void:

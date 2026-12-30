@@ -205,13 +205,12 @@ func test_a_realm_in_pieces_is_named_over_the_largest() -> void:
 
 
 func test_a_name_is_no_longer_than_its_land() -> void:
-	var repo := session.kernel.data
 	var font := UiPalette.map_label_font()
 	var whole := LookTables.number("map_label_scale_px")
-	assert_almost_eq(Map3DHudLabels.height_px(repo, font, "Rebel Lords", 1000000.0), whole, 0.001)
-	var small := Map3DHudLabels.height_px(repo, font, "Rebel Lords", 10000.0)
+	assert_almost_eq(Map3DHudLabels.height_px(font, "Rebel Lords", 1000000.0), whole, 0.001)
+	var small := Map3DHudLabels.height_px(font, "Rebel Lords", 10000.0)
 	assert_lt(small, whole)
-	var length := MapLettering.box_centred(repo, font, "Rebel Lords", Vector2.ZERO, whole).size.x * small / whole
+	var length := MapLettering.box_centred(font, "Rebel Lords", Vector2.ZERO, whole).size.x * small / whole
 	assert_almost_eq(length, 100.0 * LookTables.number("map_label_fill"), 0.1)
 
 

@@ -118,11 +118,11 @@ func bind(repo: DataRepository) -> void:
 		m.set_shader_parameter("matcap_mix", LookTables.number("ledger_star_matcap_mix"))
 		m.set_shader_parameter("matcap_gain", LookTables.number("ledger_star_matcap_gain"))
 		m.set_shader_parameter("matcap_white", LookTables.number("ledger_star_matcap_white"))
-		LedgerStarMotion.bind_wobble(m, repo)
+		LedgerStarMotion.bind_wobble(m)
 	_stars.material_override = _star_mat
 	_faint_stars.material_override = _faint_mat
 	_spark_mat = SPARK_MAT.duplicate() as ShaderMaterial
-	LedgerStarMotion.bind_spark(_spark_mat, repo)
+	LedgerStarMotion.bind_spark(_spark_mat)
 	_sparks.material_override = _spark_mat
 	_link_mat = LINK_MAT.duplicate() as ShaderMaterial
 	_link_mat.set_shader_parameter("pulses", LookTables.number("ledger_light_pulses"))
@@ -133,7 +133,7 @@ func bind(repo: DataRepository) -> void:
 		_link_mat.set_shader_parameter("strand_" + key, LookTables.number("ledger_link_strand_" + key))
 	_link_mat.set_shader_parameter("glow_virtuous", st.pal["loop_virtuous"])
 	_link_mat.set_shader_parameter("glow_vicious", st.pal["loop_vicious"])
-	LedgerStarMotion.bind_wobble(_link_mat, repo)   # a link's ends move with its stars
+	LedgerStarMotion.bind_wobble(_link_mat)   # a link's ends move with its stars
 	_links.material_override = _link_mat
 	_hud.style(UiPalette.role_font("body"), LookTables.number("ledger_label_px"), st.pal["label_ink"], st.pal["label_halo"],
 		int(LookTables.number("ledger_label_halo_px")))
@@ -437,9 +437,9 @@ func _fill_stars() -> void:
 	_faint_cols = faint_cols
 	_custom.clear()
 	for i in st.order.size():
-		_custom[st.order[i]] = LedgerStarMotion.custom_of(st.repo, st.order[i], _star_cols[i].a, st.order[i] == st.selected)
+		_custom[st.order[i]] = LedgerStarMotion.custom_of(st.order[i], _star_cols[i].a, st.order[i] == st.selected)
 	_spark_ids = []
-	if LedgerStarMotion.sparks_on(st.repo):
+	if LedgerStarMotion.sparks_on():
 		_spark_ids.append_array(_whole)
 		_spark_ids.append_array(_faint)
 	for pair: Array in [[_stars, _whole], [_faint_stars, _faint], [_sparks, _spark_ids]]:
@@ -564,8 +564,8 @@ func update_link_uniforms() -> void:
 	for m: ShaderMaterial in [_link_mat, _spark_mat]:
 		m.set_shader_parameter("px_per_dist", 2.0 * tan(deg_to_rad(_camera.fov) * 0.5) / h)
 	_link_mat.set_shader_parameter("star_cap_px", LookTables.number("ledger_star_max_px") * window_scale())
-	_spark_mat.set_shader_parameter("ring_out_px", LedgerStarMotion.ring_out_px(st.repo, RING_GAP_RINGS, window_scale()))
-	_spark_mat.set_shader_parameter("ring_band_px", LedgerStarMotion.ring_band_px(st.repo, window_scale()))
+	_spark_mat.set_shader_parameter("ring_out_px", LedgerStarMotion.ring_out_px(RING_GAP_RINGS, window_scale()))
+	_spark_mat.set_shader_parameter("ring_band_px", LedgerStarMotion.ring_band_px(window_scale()))
 
 
 func _build_haze() -> void:

@@ -133,7 +133,7 @@ func redraw() -> void:
 	else:   # under the pending crayon
 		var mm := input.px_per_mm(_view.sheet_rect().get_center())
 		_plan_hud.show_orders(_order_ink(groups, mm),
-			WarPlanDraw.at_scale(_repo, mm, _view.lettering(), _view.caps_font()))
+			WarPlanDraw.at_scale(mm, _view.lettering(), _view.caps_font()))
 	var steep: Color = pal["slope_bar"]
 	steep.a = LookTables.number("war_slope_bar_alpha")
 	_plan_hud.show_slope(_slope_bars(groups), steep, LookTables.number("war_slope_bar_px"),

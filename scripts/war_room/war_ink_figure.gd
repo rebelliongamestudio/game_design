@@ -86,12 +86,12 @@ func _sync_render() -> void:
 ## Show `arm`: its model under the ink, and the clip names it carries — or,
 ## for an arm with no figure of its own, its icon in ink, large, and no clips.
 ## A drill that was playing resumes on the new model when it has the clip.
-func show_arm(repo: DataRepository, arm: String) -> PackedStringArray:
+func show_arm(arm: String) -> PackedStringArray:
 	_drop_model()
 	var path := GameArt.path(GameArt.ARMY_MODELS, arm)
 	if not DrillKind.modelled(arm) or path == "" or not ResourceLoader.exists(path):
 		_playing = ""
-		_show_glyph(repo, arm)
+		_show_glyph(arm)
 		return PackedStringArray()
 	_glyph.visible = false
 	_loads += 1
@@ -99,7 +99,7 @@ func show_arm(repo: DataRepository, arm: String) -> PackedStringArray:
 	_viewport.add_child(_model)
 	_stroke_px = LookTables.number("war_figure_stroke_px")
 	var whole := Map3DUnits.model_size(_model).y
-	var height := Map3DUnitRig.head_m(repo, _model, whole)   # the body, not the lance's tip
+	var height := Map3DUnitRig.head_m(_model, whole)   # the body, not the lance's tip
 	_material = INK.duplicate(true) as ShaderMaterial
 	_material.set_shader_parameter("ink", LookTables.all().war_palette["ink"])
 	_material.set_shader_parameter("paper", LookTables.all().war_palette["paper"])
@@ -128,7 +128,7 @@ func _drop_model() -> void:
 		_anim = null
 
 
-func _show_glyph(repo: DataRepository, arm: String) -> void:
+func _show_glyph(arm: String) -> void:
 	var art := ResourceIconSet.texture_of(arm)
 	var tex: Texture2D = null
 	if art != null:
@@ -275,8 +275,8 @@ func show_parts_from(repo: DataRepository, arm: String, scene: PackedScene) -> b
 		line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_parts.add_child(line)
 		_leaders[part] = line
-	_frame_parts(repo, all, apart)
-	_lay_labels(repo, to_root, all.get_center())
+	_frame_parts(all, apart)
+	_lay_labels(to_root, all.get_center())
 	explode(0.0)
 	return true
 
@@ -285,7 +285,7 @@ func show_parts_from(repo: DataRepository, arm: String, scene: PackedScene) -> b
 ## sees it — a part flying to the camera's right is named on the right, its
 ## text running outward from the leader's end — each column stepped down so no
 ## name (with its note) lies over another or over the kit.
-func _lay_labels(repo: DataRepository, to_root: Transform3D, centre: Vector3) -> void:
+func _lay_labels(to_root: Transform3D, centre: Vector3) -> void:
 	var right := (to_root.basis * _camera.global_transform.basis.x).normalized()
 	var up := (to_root.basis * _camera.global_transform.basis.y).normalized()
 	var box := Rect2()   # the flown-apart kit, then its names too, in right / up coordinates
@@ -378,7 +378,7 @@ func _label3d(text: String, font_px: int, pixel_m: float, colour: Color) -> Labe
 
 
 ## The camera looks at the kit and the room it flies into.
-func _frame_parts(repo: DataRepository, all: AABB, apart: float) -> void:
+func _frame_parts(all: AABB, apart: float) -> void:
 	var height := all.size.y + 2.0 * apart
 	var centre := all.get_center()
 	var feet := Vector3(centre.x, all.position.y - apart, centre.z)

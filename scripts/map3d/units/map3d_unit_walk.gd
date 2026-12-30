@@ -169,7 +169,7 @@ func day_of(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: 
 		day.stands = day.to.distance_to(here) < 0.5
 		_days[code] = day
 		if piece.build.drawn_up != (day.stands and posts.besieges(code)) and not piece.in_battle():
-			Map3DMarchMen.fall_in(ctx.repo, piece, code, not piece.build.drawn_up)
+			Map3DMarchMen.fall_in(piece, code, not piece.build.drawn_up)
 		if day.stands:
 			day.stand_on(_stand(ctx, cam, game, code, piece, here))
 			if piece.build.drawn_up:  # it walks there from where it is drawn, in what is left of the day
@@ -200,15 +200,15 @@ func step_piece(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, co
 	var want := day.at(share)
 	var walks := day.walks(share) and game.clock_speed() > 0
 	if walks:
-		Map3DMarchMen.set_off(repo, piece, code)
+		Map3DMarchMen.set_off(piece, code)
 	if now != want:
 		_shown_xz[code] = want
 		if not _track.has(code):
 			_track[code] = Map3DTrack.new(now)
-		Map3DUnitTurn.follow(repo, piece, _track[code], want, day, share, walks)
+		Map3DUnitTurn.follow(piece, _track[code], want, day, share, walks)
 		place.call(code, piece)
 		moved = true
-	Map3DUnitRig.keep_pace(repo, piece, day, share, game.clock_speed(), code, delta)
+	Map3DUnitRig.keep_pace(piece, day, share, game.clock_speed(), code, delta)
 	return moved
 
 
@@ -229,11 +229,11 @@ func turn_piece(ctx: Map3DContext, game: Map3DGameView, code: String, piece: Map
 			_yaw[code] = Map3DUnitTurn.turn(repo, piece, from, to, delta, deg_to_rad(turn_deg_per_s), walks or piece.rally != null)
 		else:  # its men are on their feet: they turn themselves
 			Map3DUnitTurn.stop(piece)
-			_yaw[code] = Map3DMarchMen.turn_places(repo, piece, from, to,
+			_yaw[code] = Map3DMarchMen.turn_places(piece, from, to,
 				_days[code].speed(LookTables.number("time_day_seconds"), game.clock_speed()) if walks else 0.0, delta, game.clock_speed())
 		place.call(code, piece)  # re-seated: a long piece turned across a slope meets other ground
 	Map3DRally.step(repo, piece, code, delta, ctx.height_at)  # its men walking out of a battle
-	Map3DMarchMen.step(repo, piece, code, delta, game.clock_speed(), walks, ctx.height_at)
+	Map3DMarchMen.step(piece, code, delta, game.clock_speed(), walks, ctx.height_at)
 
 
 ## Keeps `k`, the camera's scale `piece` is drawn at, on its seat (`camp_scale`): a marching
@@ -298,7 +298,7 @@ func seat(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: St
 	if piece.seat.key != [xz, yaw, k]:  # a pan moves none of it: seated once per stand
 		piece.seat.key = [xz, yaw, k]
 		Map3DUnitRig.seat(repo, ctx.height_at, piece, xz, yaw, k)
-		Map3DRally.lay(repo, piece, ctx.height_at)
+		Map3DRally.lay(piece, ctx.height_at)
 
 
 ## Whether `code`'s piece stands with nothing left to do until the state moves: no march today, no
