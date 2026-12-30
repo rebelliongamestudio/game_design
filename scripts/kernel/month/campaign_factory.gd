@@ -53,13 +53,8 @@ static func new_campaign(data: DataRepository, seed_value: int) -> GameState:
 	for id in s.characters:
 		if s.characters[id].seat != "":
 			s.council[s.characters[id].seat] = id
-	# The prologue is a chain, not a pool: a chapter beat whose row names a
-	# start_tick is scheduled here, so a new reign opens on the first council
-	# rather than on whatever the random roll happens to pick
-	# (data/story/chapter_events.csv, game_story/chapter_0/chapter_0_events.md).
-	for beat in data.chapter_events:
-		if beat.start_tick >= 0:
-			s.court.event_state_to_write().schedule(beat.event_id, beat.start_tick)
+	# The prologue is a chain, not a pool (data/story/chapter_events.csv, game_story/chapter_0/chapter_0_events.md).
+	EventSystem.lay_prologue(data, s)
 	s.people.begin(RelationshipGraph.init_from_data(data), KnowledgeBase.init_from_data(data, s))
 	SourceTrust.init_from_relationships(data, s)
 	# The pack's zones are the reign's opening hazards.

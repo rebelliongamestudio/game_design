@@ -1,7 +1,8 @@
 class_name CourtData
 extends SubjectData
 ## What the council keeps of a reign: the event that waits for his answer and what the story remembers of itself, his
-## promises, the quarrel that waits for his ruling, the inquiry under way, whom he has heard this month, how the chapter's stories stand, and what is remembered of his deeds.
+## promises, the quarrel that waits for his ruling, the inquiry under way, whom he has heard this month, how the chapter's stories stand, what is
+## remembered of his deeds, and who was caught skimming.
 
 ## The orders the king has promised, in the order he promised them.
 var promises: Array[RoyalPromise] = []
@@ -23,6 +24,8 @@ var arcs: Dictionary[String, ChapterArc] = {}
 ## The phase of the council's help the king keeps whatever the month is (CouncilPhase), "" when it
 ## follows the months.
 var council_phase_kept := ""
+## Every time an audit caught a man skimming; their order says something for one man alone.
+var caught: Array[CaughtSkim] = []
 @export_group(UNLESS_AT_REST)
 ## What the king did that no record dates, an arrest, an exile or a fact of the story (Deeds).
 var deeds: Array[Change.Entry] = []
@@ -132,6 +135,10 @@ func note_remark(entry: Change.Entry) -> void:
 	_add(remarks, entry)
 
 
+func note_caught(once: CaughtSkim) -> void:
+	_add(caught, once)
+
+
 ## The last remark was not heard, so it was never made.
 func take_back_remark() -> void:
 	touch()
@@ -140,17 +147,20 @@ func take_back_remark() -> void:
 
 # --- Saving ------------------------------------------------------------------------
 
-## The save has `{}` for an event, a debate or an inquiry there is none of, and its stories plain.
+## The save has `{}` for an event, a debate or an inquiry there is none of, its stories plain, and who was caught by man.
 func save_into(saved: Dictionary) -> void:
 	super(saved)
 	for field: String in ["pending_event", "debate", "inquiry"]:
 		if get(field) == null:
 			saved[field] = {}
 	saved["arcs"] = save_table(arcs)
+	saved["caught"] = GameState.encode_values(CaughtSkim.save(caught))
 
 
 func load_from(saved: Dictionary) -> void:
 	var own := saved.duplicate()
 	own.erase("arcs")
+	own.erase("caught")
 	super(own)
 	load_table(GameState.whole(saved.get("arcs", {})), arcs)
+	CaughtSkim.load_saved(GameState.decode_values(saved.get("caught", {})), caught)

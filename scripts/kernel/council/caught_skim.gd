@@ -1,6 +1,6 @@
 class_name CaughtSkim
 extends StateRecord
-## Once that an audit caught a man skimming: an entry of GameState.caught (ActionSystem files it).
+## Once that an audit caught a man skimming: an entry of CourtData.caught.
 ## One man's stand in the order he was caught; across men their order means nothing, for the save
 ## keeps them by man. Made once and never written. A StateRecord
 ## (docs/architecture/KERNEL_INTERNALS.md §4).
@@ -17,6 +17,16 @@ func _init(p_who := "", p_flow := "", p_day := 0, p_amount := 0) -> void:
 	flow = p_flow
 	day = p_day
 	amount = p_amount
+
+
+## Every time a man was caught.
+static func all(state: GameState) -> Array[CaughtSkim]:
+	return state.court.caught
+
+
+## The man `p_who` is caught today: of `p_flow` he skimmed `p_amount`.
+static func note(state: GameState, p_who: String, p_flow: String, p_amount: int) -> void:
+	state.court.note_caught(CaughtSkim.new(p_who, p_flow, state.absolute_day(), p_amount))
 
 
 ## As the save keeps them: man -> [{flow, day, amount}].

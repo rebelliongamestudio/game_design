@@ -17,6 +17,11 @@ var stage := ""            # the stage it has come to as far as the king knows; 
 var moves: Array[ArcMove] = []   # oldest first, those from before it opened with them
 
 
+## How the story `arc` stands, null for one that nothing has moved yet.
+static func of(state: GameState, arc: String) -> ChapterArc:
+	return state.court.arcs.get(arc)
+
+
 ## The month it came to the stage it stands at; 0 before it opens.
 func stage_tick() -> int:
 	for at in range(moves.size() - 1, -1, -1):

@@ -76,7 +76,7 @@ func test_an_empty_seat_runs_at_the_floor() -> void:
 func test_the_new_state_survives_a_save() -> void:
 	s.governors["workshop"] = "char_x"
 	s.skims["char_x"] = {"workshop": 12, "supply_line": 3}
-	s.caught.append(CaughtSkim.new("char_x", "workshop", 40, 12))
+	s.court.caught.append(CaughtSkim.new("char_x", "workshop", 40, 12))
 	s.people.add_to_record("char_x", Msg.make("record.caught_skimming", {"flow": "workshop"}))
 	var back := SuiteData.reloaded(s)
 	assert_eq(back.governors, s.governors)

@@ -26,6 +26,11 @@ static func of(p_event_id: String, p_title_key := "", p_voice := "") -> PendingE
 	return event
 
 
+## The event that waits before the crown, null for none.
+static func waiting(state: GameState) -> PendingEvent:
+	return state.court.pending_event
+
+
 ## The id of `event`, "" when none waits.
 static func id_of(event: PendingEvent) -> String:
 	return event.event_id if event != null else ""

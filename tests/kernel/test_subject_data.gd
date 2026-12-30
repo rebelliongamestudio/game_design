@@ -9,7 +9,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 
 ## How many files still read the data of a peer (test_rule_subjects.gd) from outside its folder, by the state's field that
 ## holds it. It only falls: a reader goes as he asks the subject's public functions, and the last takes the line with him.
-const STILL_READ: Dictionary[String, int] = {"court": 19, "post": 30}
+const STILL_READ: Dictionary[String, int] = {"post": 30}
 
 var state: GameState
 
@@ -135,16 +135,17 @@ func test_only_its_own_subject_names_what_a_peer_keeps() -> void:
 
 
 ## Whether `code` reads or writes `state.<subject>`: the object itself, or one of its `members` off anything that has it.
+## `kernel.<subject>` is what the kernel answers about it, and no data.
 ## Not seen is the object taken off a state by another name than these, or handed on and read there.
 static func names_the_data(code: String, subject: String, members: Array[String]) -> bool:
 	var bare := RegEx.create_from_string("\"(?:[^\\\\\"\\n]|\\\\.)*\"").sub(code, "\"\"", true)
-	return RegEx.create_from_string("(?:(?<![\\w.])(?:state|s|live)|\\bwork|\\b_state\\(\\))\\.%s\\b|[\\w)]\\.%s\\.(%s)\\b" % [subject, subject, "|".join(members)]).search(bare) != null
+	return RegEx.create_from_string("(?:(?<![\\w.])(?:state|s|live)|\\bwork|\\b_state\\(\\))\\.%s\\b|(?<=[\\w)])(?<!\\bkernel)\\.%s\\.(%s)\\b" % [subject, subject, "|".join(members)]).search(bare) != null
 
 
 func test_the_scan_sees_the_data_named() -> void:
 	for line: String in ["state.siege.sieges[id]", "s.siege.sieges.size()", "_state().siege.siege_to_write(id)", "var d := state.siege\n", "var d := s.siege\n", "keep(tx.work.siege)"]:
 		assert_true(names_the_data(line, "siege", ["sieges", "siege_to_write"]), line)
-	for line: String in ["Siege.at_town(state, town)", "kernel.sieges.page_of(town)", "offer.siege.town", "Words.say(names, \"ui.siege.put\")"]:
+	for line: String in ["Siege.at_town(state, town)", "kernel.sieges.page_of(town)", "offer.siege.town", "kernel.siege.sieges()", "Words.say(names, \"ui.siege.put\")"]:
 		assert_false(names_the_data(line, "siege", ["sieges", "siege_to_write"]), line)
 
 

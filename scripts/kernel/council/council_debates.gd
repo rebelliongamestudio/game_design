@@ -103,6 +103,11 @@ static func offers(state: GameState, day: int) -> Array[OrderOffer]:
 	return out
 
 
+## The debate that stands is over: the king has ruled.
+static func close(state: GameState) -> void:
+	state.court.close_debate()
+
+
 ## Whether the debate that stands has gone a month without the king's ruling.
 static func is_unheard(state: GameState) -> bool:
 	var debate := standing(state)

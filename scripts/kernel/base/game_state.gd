@@ -217,8 +217,6 @@ var governors: Dictionary = {}
 ## audit of it last caught him} (the truth). Per FLOW: the audit of a flow
 ## reads that flow's books, whoever kept them.
 var skims: Dictionary[String, Dictionary] = {}
-## Every time an audit caught a man skimming; their order says something for one man alone.
-var caught: Array[CaughtSkim] = []
 ## One line per transfer, building, work or focus, about the cell; its `kind` is one of MapManors'
 ## (OWNER, BUILT, …): a manor that changed must say why.
 var manor_log: Array[Change.Entry] = []
@@ -371,7 +369,7 @@ func to_dict() -> Dictionary:
 		"factor_stock": encode_values(factor_stock.duplicate()),
 		"governors": governors.duplicate(true),
 		"skims": encode_values(skims.duplicate(true)),
-		"caught": encode_values(CaughtSkim.save(caught)),
+		"caught": null,
 		"records": null,
 		"manor_log": encode_values(StateRecord.save_list(manor_log)),
 		"houses": encode_values(StateRecord.save_table(houses)),
@@ -448,7 +446,7 @@ const RECORDS: Array[String] = ["characters", "military_cohorts", "military_rost
 	"learning",
 	"town_losses", "town_takes", "month_report", "story_hold",
 	"regiments", "foes",
-	"houses", "realms", "loans", "caught", "hazards",
+	"houses", "realms", "loans", "hazards",
 	"news_box", "law_decree", "law_in_force", "day_resolution",
 	"territory_log", "manor_log", "development_log", "army_roster"]
 
@@ -574,7 +572,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.world = decode_values(d.get("world", {}))
 	s.governors = d.get("governors", {}).duplicate(true)
 	s.skims.assign(decode_values(d.get("skims", {})))
-	CaughtSkim.load_saved(decode_values(d.get("caught", {})), s.caught)
 	s.closed_routes = (d.get("closed_routes", []) as Array).duplicate()
 	s.factor_stock.assign(decode_values(d.get("factor_stock", {})))
 	StateRecord.load_list(decode_values(d.get("manor_log", [])), s.manor_log)

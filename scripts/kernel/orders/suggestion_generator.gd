@@ -380,7 +380,7 @@ func __granary(state: GameState) -> Array:
 	var offer := RealmOrders.granary(data, state)
 	if not offer.request.params.has("manor"):
 		return []
-	var share := 0 if "c0_harvest_counted" in state.court.event_state.flags else ManorBuildings.harvest_share(data, state)
+	var share := 0 if EventState.has_flag(state, "c0_harvest_counted") else ManorBuildings.harvest_share(data, state)
 	return [_sug("steward", offer.request, "build_granary", offer.label["params"].merged({"harvest": Msg.grouped(share)}),
 		"granary_harvest" if share > 0 else "granary_works")]
 
