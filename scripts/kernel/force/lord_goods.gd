@@ -11,7 +11,7 @@ const TOWN := "town"
 
 ## Why the lord's own purse of goods, or the factor's barns, do not bear `gold` worth; Msg.ok() when they do.
 static func refused_amount(repo: DataRepository, state: GameState, metric: String, pool: String, gold: int) -> Dictionary:
-	var have := int(state.metrics[metric])
+	var have := int(state.realm.figure(metric))
 	if have < gold:
 		if metric.begins_with("lord_"):
 			return Msg.make("order.refused.lord_goods_low", {"house": MapManors.crown(state), "pool": pool, "have": have})

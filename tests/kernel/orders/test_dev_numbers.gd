@@ -124,7 +124,7 @@ func test_men_go_home_and_come_again() -> void:
 func test_a_law_stands_everywhere_at_once() -> void:
 	assert_eq(__set("law.tax_rate", "8"), Msg.ok())
 	assert_eq(LawSystem.decreed(k.data, k.state, "tax_rate"), "8")
-	assert_eq(float(k.state.metrics["tax_rate"]), 8.0)
+	assert_eq(RealmFigures.now(k.data, k.state, "tax_rate"), 8.0)
 	assert_eq(k.state.post.couriers.filter(func(c: Courier) -> bool: return c.first() is CourierOrder.Decree).size(), 0)
 	assert_eq(__set("law.tax_rate", "11")["key"], "dev.refused.no_number")
 

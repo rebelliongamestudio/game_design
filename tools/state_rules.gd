@@ -406,8 +406,8 @@ static func __court(repo: DataRepository, state: GameState, out: Array[String]) 
 
 ## Every figure is a number, and a pool is not below nothing.
 static func __numbers(repo: DataRepository, state: GameState, out: Array[String]) -> void:
-	for metric: String in state.metrics:
-		var value := float(state.metrics[metric])
+	for metric in RealmData.FIGURES:
+		var value := state.realm.figure(metric)
 		__want(out, is_finite(value), "%s is %s" % [metric, value])
 		if not metric in ["treasury", "lord_gold"] and not WorldLedger.in_points(repo, metric):
 			__in_bounds(repo, metric, value, out)
@@ -416,9 +416,9 @@ static func __numbers(repo: DataRepository, state: GameState, out: Array[String]
 ## What is counted in points is within 0 and 100 as a month begins: TickEngine cuts it at the month's end,
 ## not at each change, so an order or an answer of the new month's first day may carry it past them.
 static func __points(repo: DataRepository, state: GameState, out: Array[String]) -> void:
-	for metric: String in state.metrics:
+	for metric in RealmData.FIGURES:
 		if state.day == 1 and WorldLedger.in_points(repo, metric):
-			__in_bounds(repo, metric, float(state.metrics[metric]), out)
+			__in_bounds(repo, metric, state.realm.figure(metric), out)
 
 
 static func __in_bounds(repo: DataRepository, metric: String, value: float, out: Array[String]) -> void:

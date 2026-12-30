@@ -189,6 +189,17 @@ static func no_stores(state: GameState) -> void:
 		state.land.drop_stock(town)
 
 
+## Those figures of the realm's, by name.
+static func figures(state: GameState, to: Dictionary) -> void:
+	for name: String in to:
+		state.realm.set_figure(name, to[name])
+
+
+## The tax and the tariff that `province` follows.
+static func rates(state: GameState, province: String, tax: String, tariff: String) -> void:
+	state.country.hold(LawsHeld.PROVINCE_PREFIX + province, LawsHeld.new({"tax_rate": LawVersion.new(tax), "tariff_rate": LawVersion.new(tariff)}))
+
+
 ## The hazard `id` was never laid.
 static func no_hazard(state: GameState, id: String) -> void:
 	state.country.hazards.erase(id)

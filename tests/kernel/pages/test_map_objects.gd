@@ -270,7 +270,7 @@ func _fields(state: GameState, card: FactCard) -> Dictionary:
 
 func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 	var state := _campaign()
-	state.metrics["treasury"] = 100000.0
+	state.realm.treasury = 100000.0
 	var own := _manor_where(state, true)
 	var card := MapCards.manor_card(real, state, own)
 	assert_eq(card.kind, "manor")
@@ -351,8 +351,8 @@ func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 	assert_false(of.has("asking_price"), "the exact price is a full-card field; general land is fogged")
 	assert_false(other.estimates.is_empty(), "the fogged card carries what is known instead")
 	# Poor: the button stays but carries its reason.
-	state.metrics["treasury"] = 0.0
-	state.metrics["lord_gold"] = 0.0
+	state.realm.treasury = 0.0
+	state.realm.lord_gold = 0.0
 	var poor := MapCards.manor_card(real, state, theirs)
 	assert_eq(Msg.key_of(poor.actions[0].error), "order.refused.no_gold")
 	# A spy the treasury cannot afford is disabled too:
@@ -374,8 +374,8 @@ func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 ## work in progress gets a HURRY button that buys days with gold.
 func test_the_manor_card_prices_a_build_in_civil_goods_and_offers_to_hurry_it() -> void:
 	var state := _campaign()
-	state.metrics["treasury"] = 100000.0
-	state.metrics["grain"] = 100000.0
+	state.realm.treasury = 100000.0
+	state.realm.grain = 100000.0
 	var own := _manor_where(state, true)
 	var card := MapCards.manor_card(real, state, own)
 	var build: OrderOffer = null

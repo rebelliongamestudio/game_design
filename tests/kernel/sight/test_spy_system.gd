@@ -209,11 +209,11 @@ func test_send_ride_arrive_file() -> void:
 	var f := _foreign_manor(s)
 	var req := ActionRequest.make("SPY_SEND", {"x": _at(f).x, "y": _at(f).y})
 	assert_eq(actions.validate(req, s), Msg.ok())
-	var before: float = s.metrics["treasury"]
+	var before: float = s.realm.treasury
 	actions.execute(req, s)
 	assert_eq(s.post.couriers.size(), 1)
 	assert_eq(s.post.couriers[0].kind, "spy")
-	assert_lt(float(s.metrics["treasury"]), before)
+	assert_lt(s.realm.treasury, before)
 	var got: Array = []
 	for day in int(repo.bal("courier_max_days")):
 		got.append_array(CourierArrivals.ride_day(repo, s))
@@ -234,12 +234,12 @@ func test_a_second_spy_waits_till_the_first_has_come() -> void:
 	var at := _at(_foreign_manor(s))
 	var req := ActionRequest.make("SPY_SEND", {"x": at.x, "y": at.y})
 	actions.execute(req, s)
-	var paid := float(s.metrics["treasury"])
+	var paid := s.realm.treasury
 	var why := actions.validate(req, s)
 	assert_eq(Msg.key_of(why), "order.refused.spy_rides")
 	assert_eq(why["params"]["days"], CourierSystem.days_left(repo, s, s.post.couriers[0]))
 	assert_eq(MapCards.manor_card(repo, s, _foreign_manor(s)).fact("spy_rides").text, Msg.make("card.spy.days", {"days": why["params"]["days"]}))
-	assert_eq(float(s.metrics["treasury"]), paid, "no gold for a second")
+	assert_eq(s.realm.treasury, paid, "no gold for a second")
 	s.post.couriers.clear()
 	assert_eq(actions.validate(req, s), Msg.ok(), "another may follow him")
 
@@ -247,7 +247,7 @@ func test_a_second_spy_waits_till_the_first_has_come() -> void:
 func test_a_thin_chest_cannot_send_a_spy() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var f := _foreign_manor(s)
-	s.metrics["treasury"] = float(CourierKind.fee_of(repo, CourierKind.SPY)) - 0.5
+	s.realm.treasury = float(CourierKind.fee_of(repo, CourierKind.SPY)) - 0.5
 	assert_ne(ActionSystem.new(repo).validate(ActionRequest.make("SPY_SEND", {"x": _at(f).x, "y": _at(f).y}), s), Msg.ok())
 
 

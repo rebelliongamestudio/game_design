@@ -385,7 +385,7 @@ static func __pay_lender(repo: DataRepository, state: GameState, lender: String,
 			WorldLedger.apply(repo, state, __treasury_path(lender), float(gold), why, "loan:" + lender)
 
 static func __treasury(state: GameState) -> int:
-	return maxi(int(state.metrics.get("treasury", 0.0)), 0)
+	return maxi(int(state.realm.treasury), 0)
 
 static func __remember(repo: DataRepository, state: GameState, lender: String, memory: int, standing: int,
 		why: Dictionary) -> void:

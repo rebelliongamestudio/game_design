@@ -35,8 +35,8 @@ func test_the_order_prompt_asks_for_the_current_language() -> void:
 func test_the_order_prompt_states_goods_in_carts() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	state.metrics["grain"] = 1106.0
-	state.metrics["strategic"] = 1089.0
+	state.realm.grain = 1106.0
+	state.realm.strategic = 1089.0
 	TranslationServer.set_locale("en")
 	var system := String(PromptBuilder.order_prompts("Open the stores.", "", SuiteData.kernel(repo, state))["system"])
 	assert_string_contains(system, "grain 55.3 carts")
@@ -44,7 +44,7 @@ func test_the_order_prompt_states_goods_in_carts() -> void:
 		assert_string_contains(system, "- %s = 55.3 carts (cap 1.5 carts)" % path)
 	for path: String in ["metrics.strategic", "economy.kingdoms.player_realm.strategic"]:
 		assert_string_contains(system, "- %s = 13.6 carts (cap 0.3 carts)" % path)
-	assert_string_contains(system, "- metrics.unrest = %d (cap " % int(state.metrics["unrest"]))
+	assert_string_contains(system, "- metrics.unrest = %d (cap " % int(state.realm.unrest))
 	assert_string_contains(system, "A field whose value is shown in carts takes its delta in carts, decimals allowed (-0.5 is half a cart). Gold is counted in gold.")
 	assert_false(system.contains("1106") or system.contains("1,106"), "no store is told in units")
 
@@ -62,8 +62,8 @@ func test_the_order_prompt_states_what_a_cart_is_worth() -> void:
 func test_the_realm_facts_state_no_fraction_of_a_figure_that_is_no_goods() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	state.metrics["unrest"] = 12.15
-	state.metrics["legitimacy"] = 49.7
+	state.realm.unrest = 12.15
+	state.realm.legitimacy = 49.7
 	assert_string_contains(PromptBuilder.realm_facts(SuiteData.kernel(repo, state)), ", unrest 12, legitimacy 49, ")
 
 

@@ -44,15 +44,15 @@ func test_reads_fall_through_from_override_to_pack() -> void:
 	assert_eq(String(state.realm.world_log[0].source), "test")
 
 func test_alias_reads_and_writes_the_metric() -> void:
-	state.metrics["treasury"] = 300.0
+	state.realm.treasury = 300.0
 	assert_eq(float(WorldFigures.value_of(data, state, "economy.kingdoms.player_realm.treasury")), 300.0)
 	var out := WorldLedger.apply(data, state, "economy.kingdoms.player_realm.treasury", -40.0,
 		"surveyors", "test")
 	assert_eq(out.delta, -40.0)
-	assert_eq(state.metrics["treasury"], 260.0, "the metric moved")
+	assert_eq(state.realm.treasury, 260.0, "the metric moved")
 	assert_false(state.world.has("economy.kingdoms.%s.treasury" % _player()), "no shadow copy")
 	# Scaled alias: poll_tax is the tax rate divided by the balance factor.
-	state.metrics["tax_rate"] = 6.0
+	LawSystem.decree_anew(state, "tax_rate", "6")
 	assert_almost_eq(float(WorldFigures.value_of(data, state, "economy.kingdoms.player_realm.poll_tax")),
 		6.0 / data.bal("tax_rate_per_poll_tax"), 0.0001)
 
@@ -60,17 +60,17 @@ func test_alias_reads_and_writes_the_metric() -> void:
 ## settlement carries the chest far past 100 000, and a clamp
 ## there would turn a +10 world delta into a write-off of the difference.
 func test_the_treasury_has_room_for_the_new_scale() -> void:
-	state.metrics["treasury"] = 150000.0
+	state.realm.treasury = 150000.0
 	var out := WorldLedger.apply(data, state, "metrics.treasury", 10.0, "test", "test")
 	assert_true(out.moved(), str(out.refused))
 	assert_eq(out.delta, 10.0, "nothing clamped away")
-	assert_eq(state.metrics["treasury"], 150010.0)
+	assert_eq(state.realm.treasury, 150010.0)
 
 func test_writes_clamp_to_the_schema_range() -> void:
-	state.metrics["unrest"] = 98.0
+	state.realm.unrest = 98.0
 	var out := WorldLedger.apply(data, state, "metrics.unrest", 10.0, "riots", "test")
 	assert_eq(out.delta, 2.0, "clamped to the max")
-	assert_eq(state.metrics["unrest"], 100.0)
+	assert_eq(state.realm.unrest, 100.0)
 
 func test_unlisted_path_and_empty_reason_are_refused() -> void:
 	assert_false(WorldLedger.apply(data, state, "metrics.no_such", 1.0, "why", "test").moved())
@@ -155,8 +155,17 @@ func test_the_months_end_holds_every_metric_in_points_within_its_bounds() -> voi
 	var points := ["unrest", "legitimacy", "church_opinion", "peasant_contentment"]
 	for metric: String in points:
 		assert_true(WorldLedger.in_points(data, metric), metric)
-		state.metrics[metric] = 140.0
+		state.realm.set_figure(metric, 140.0)
 	TickEngine.new(data)._drift(state, TickReport.new())
 	for metric: String in points:
-		assert_eq(state.metrics[metric], 100.0, metric)
+		assert_eq(state.realm.figure(metric), 100.0, metric)
 	assert_false(WorldLedger.in_points(data, "treasury"), "the crown may owe")
+
+
+## The tax is read by its path as the others are, and moves with the law alone.
+func test_a_laws_figure_is_no_field_to_move() -> void:
+	for path: String in ["metrics.tax_rate", "metrics.army_quality", "economy.kingdoms.player_realm.poll_tax"]:
+		var was: Variant = WorldFigures.value_of(data, state, path)
+		assert_eq(Msg.key_of(WorldLedger.apply(data, state, path, 1.0, "a test", "test").refused), "world.refused.no_value", path)
+		assert_eq(WorldFigures.value_of(data, state, path), was, path)
+	assert_true(state.world.is_empty())

@@ -158,7 +158,7 @@ func test_the_tax_and_the_dues_add_up_to_the_months_income() -> void:
 		for due in LedgerResolvers.run(_row("pays_dues"), data, s, "house:" + family):
 			flows += due.flow
 	TickEngine.new(data)._settle_economy(s, TickReport.new())
-	assert_eq(flows, int(s.metrics["tax_income"]))
+	assert_eq(flows, int(s.realm.tax_income))
 
 func test_a_house_pays_one_link_of_its_own_dues() -> void:
 	var p := RealmEconomy.purses(data, s)

@@ -83,7 +83,6 @@ func _state(r: DataRepository) -> GameState:
 	var s := SuiteData.blank(r)
 	s.rng = Rng.new(1)
 	s.tick = 3
-	s.metrics = {"tax_rate": 5.0, "tariff_rate": 3.0}
 	s.family_name = "Rex"
 	var steward := Character.new()
 	steward.id = "steward"

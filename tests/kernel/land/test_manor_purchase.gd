@@ -47,17 +47,17 @@ func test_a_bordering_province_is_bought_from_the_lords_purse() -> void:
 	assert_gt(cell, -1, "the pack has a province bordering the crown's")
 	var req := ActionRequest.make("MANOR_BUY", {"manor": cell})
 	var price := ManorPrice.price_of(data, s, cell)
-	s.metrics["treasury"] = 1000000.0
-	s.metrics["lord_gold"] = price - 1.0
+	s.realm.treasury = 1000000.0
+	s.realm.lord_gold = price - 1.0
 	assert_eq(Msg.key_of(sys.validate(req, s)), "order.refused.manor_purse_short",
 		"a full treasury does not buy land inside the realm")
-	s.metrics["lord_gold"] = price + 100.0
-	var treasury: float = s.metrics["treasury"]
+	s.realm.lord_gold = price + 100.0
+	var treasury: float = s.realm.treasury
 	assert_eq(sys.validate(req, s), Msg.ok())
 	sys.execute(req, s)
 	assert_true(MapManors.is_crowns(data, s, cell), "the crown holds it")
-	assert_almost_eq(s.metrics["lord_gold"], 100.0, 0.001, "the lord's purse paid the price")
-	assert_almost_eq(s.metrics["treasury"], treasury - 2.0, 0.001, "only the notary's fee left the treasury")
+	assert_almost_eq(s.realm.lord_gold, 100.0, 0.001, "the lord's purse paid the price")
+	assert_almost_eq(s.realm.treasury, treasury - 2.0, 0.001, "only the notary's fee left the treasury")
 	assert_true(s.land.joined().is_empty(), "a manor inside the realm stays in its province")
 
 func test_your_own_province_is_bought_from_the_lords_purse_too() -> void:
@@ -66,26 +66,26 @@ func test_your_own_province_is_bought_from_the_lords_purse_too() -> void:
 		pass_test("the crown already holds every manor of its provinces")
 		return
 	var price := ManorPrice.price_of(data, s, cell)
-	s.metrics["lord_gold"] = price
+	s.realm.lord_gold = price
 	assert_eq(sys.validate(ActionRequest.make("MANOR_BUY", {"manor": cell}), s), Msg.ok())
 	sys.execute(ActionRequest.make("MANOR_BUY", {"manor": cell}), s)
-	assert_almost_eq(s.metrics["lord_gold"], 0.0, 0.001)
+	assert_almost_eq(s.realm.lord_gold, 0.0, 0.001)
 
 func test_a_province_that_borders_none_of_yours_is_refused() -> void:
 	var cell := _manor_of_kind("", 1)
 	if cell < 0:
 		pass_test("every province of the realm borders the crown's")
 		return
-	s.metrics["lord_gold"] = 1000000.0
-	s.metrics["treasury"] = 1000000.0
+	s.realm.lord_gold = 1000000.0
+	s.realm.treasury = 1000000.0
 	assert_eq(sys.validate(ActionRequest.make("MANOR_BUY", {"manor": cell}), s),
 		Msg.make("order.refused.manor_not_bordering", {"manor": cell}))
 
 func test_a_foreign_manor_off_the_border_is_refused() -> void:
 	var cell := _manor_of_kind("", 0)
 	assert_gt(cell, -1, "most of the world does not touch the realm")
-	s.metrics["lord_gold"] = 1000000.0
-	s.metrics["treasury"] = 1000000.0
+	s.realm.lord_gold = 1000000.0
+	s.realm.treasury = 1000000.0
 	assert_eq(sys.validate(ActionRequest.make("MANOR_BUY", {"manor": cell}), s),
 		Msg.make("order.refused.manor_abroad_not_touching", {"manor": cell}))
 
@@ -111,18 +111,18 @@ func test_buying_across_the_border_pays_from_the_treasury_and_annexes_the_manor(
 	var seller := MapManors.owner_of(data, s, cell)
 	var price := ManorPrice.price_of(data, s, cell)
 	var req := ActionRequest.make("MANOR_BUY", {"manor": cell})
-	s.metrics["lord_gold"] = 1000000.0
-	s.metrics["treasury"] = price - 1.0
+	s.realm.lord_gold = 1000000.0
+	s.realm.treasury = price - 1.0
 	var short := sys.validate(req, s)
 	assert_true(Purses.own_would_do(short), "he may give the treasury the gold")
 	assert_eq(Msg.key_of(short["params"]["refused"]), "order.refused.manor_treasury_short",
 		"the lord's purse does not buy land abroad")
-	s.metrics["treasury"] = price + 1000.0
+	s.realm.treasury = price + 1000.0
 	var outline_before := RealmBorders.of(data, s).outline_of(_realm()).duplicate(true)
 	assert_eq(sys.validate(req, s), Msg.ok())
 	sys.execute(req, s)
-	assert_almost_eq(s.metrics["treasury"], 1000.0 - 2.0, 0.001, "the price and the notary's fee")
-	assert_almost_eq(s.metrics["lord_gold"], 1000000.0, 0.001, "the lord's purse is untouched")
+	assert_almost_eq(s.realm.treasury, 1000.0 - 2.0, 0.001, "the price and the notary's fee")
+	assert_almost_eq(s.realm.lord_gold, 1000000.0, 0.001, "the lord's purse is untouched")
 	assert_eq(s.land.province_of(cell), target, "the manor joined the bordering province")
 	assert_true(s.land.manors_of(target).has(cell))
 	assert_false(s.land.manors_of(old_province).has(cell))
@@ -159,7 +159,7 @@ func test_a_bought_manor_pays_its_house() -> void:
 	var cell := _manor_of_kind("domestic")
 	var seller := MapManors.owner_of(data, s, cell)
 	var price := int(ManorPrice.price_of(data, s, cell))
-	s.metrics["lord_gold"] = price + 100.0
+	s.realm.lord_gold = price + 100.0
 	var before := s.realm.houses[seller].purse
 	sys.execute(ActionRequest.make("MANOR_BUY", {"manor": cell}), s)
 	assert_eq(s.realm.houses[seller].purse, before + price)
@@ -167,14 +167,14 @@ func test_a_bought_manor_pays_its_house() -> void:
 func test_a_manor_bought_across_the_border_moves_no_realm_purse() -> void:
 	var cell := _manor_of_kind("foreign", 0)
 	assert_gt(cell, -1)
-	s.metrics["treasury"] = 1000000.0
+	s.realm.treasury = 1000000.0
 	var before := StateRecord.save_table(s.realm.houses)
 	sys.execute(ActionRequest.make("MANOR_BUY", {"manor": cell}), s)
 	assert_eq(StateRecord.save_table(s.realm.houses), before)
 
 func test_a_house_buys_back_only_what_it_can_pay() -> void:
 	var cell := _manor_of_kind("domestic")
-	s.metrics["lord_gold"] = ManorPrice.price_of(data, s, cell) + 1000.0
+	s.realm.lord_gold = ManorPrice.price_of(data, s, cell) + 1000.0
 	sys.execute(ActionRequest.make("MANOR_BUY", {"manor": cell}), s)
 	var buyer := MapManors.default_owner(data, s, cell)
 	var price := int(ManorPrice.sell_price_of(data, s, cell))
@@ -214,8 +214,8 @@ func _set_regard(family: String, regard: int) -> void:
 	HouseBook.edit_of(s, family).memory = regard - HouseContract.regard(data, s, family)
 
 func _buy_refusal(cell: int) -> String:
-	s.metrics["lord_gold"] = 1000000.0
-	s.metrics["treasury"] = 1000000.0
+	s.realm.lord_gold = 1000000.0
+	s.realm.treasury = 1000000.0
 	return Msg.key_of(sys.validate(ActionRequest.make("MANOR_BUY", {"manor": cell}), s))
 
 func test_a_house_will_not_sell_the_manor_that_costs_it_its_province_below_regard_50() -> void:
@@ -257,5 +257,5 @@ func test_a_manor_nobody_holds_is_not_for_sale() -> void:
 		if MapManors.owner_of(data, s, cell) == "" and ManorPrice.annex_target(data, s, cell) != "":
 			beside = cell
 	assert_gt(beside, -1, "the pack has one beside the realm")
-	s.metrics["treasury"] = 1000000.0
+	s.realm.treasury = 1000000.0
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("MANOR_BUY", {"manor": beside}), s)), "order.refused.manor_unheld")

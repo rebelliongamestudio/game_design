@@ -191,7 +191,7 @@ static func deliver(repo: DataRepository, state: GameState, id: String) -> Battl
 		for code: String in order.targets:
 			heads += mini(MilitaryRoster.living(state, code), int(order.target_counts[code]))
 		var price := mini(_reward_gold(repo, heads), Purses.kept_for(state, BattleOrder._purse_of(id)))
-		if int(state.metrics["treasury"]) < price:
+		if int(state.realm.treasury) < price:
 			return _invalidate(repo, state, id, Msg.make("army.warrant.reward_gone"))
 		Purses.move(state, "treasury", -price, Msg.make("army.warrant.reward_paid"), true)
 		result.effects.append(Change.OfMetric.new("treasury", -price, Msg.make("army.warrant.reward_paid"), true))

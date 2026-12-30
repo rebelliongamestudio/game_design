@@ -53,7 +53,7 @@ func __learning(tab: Callable) -> void:
 		var repo := __session.kernel.data
 		var realm := repo.resolve_realm("player_realm")
 		s.country.learning.clear()
-		s.metrics["treasury"] = maxf(float(s.metrics["treasury"]), 10000.0)
+		s.realm.treasury = maxf(s.realm.treasury, 10000.0)
 		for axis: String in DevelopmentTier.AXES:
 			DevelopmentSystem.move(repo, s, realm, axis, int(to.call(repo, axis)) - DevelopmentSystem.score(s, realm, axis), Msg.make("development.reason.untended"))
 	__session.fixture(come.call(func(repo: DataRepository, axis: String) -> int: return DevelopmentTier.start_of(repo, axis)))

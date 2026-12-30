@@ -171,7 +171,7 @@ func test_an_answer_about_a_loan_says_what_became_of_it() -> void:
 	var report: TickReport = session.run(&"next_tick")
 	session.fixture(func(st: GameState) -> void:
 		var repo := session.kernel.data
-		st.metrics["treasury"] = 9000.0
+		st.realm.treasury = 9000.0
 		CrownLoans.borrow(repo, st, CrownLoans.GUILDS, 1000,
 			CrownLoans.default_security(repo, st, CrownLoans.GUILDS, 1000))
 		st.court.event_state_to_write().scheduled.clear()
@@ -692,10 +692,10 @@ func test_buying_grain_names_the_whole_price_once() -> void:
 			"what": Msg.make("order.tradeoff.stores_short", {"stores_line_as_civil_carts": 12000, "short_as_civil_cost": 8003})})}
 	var c := _scene_with([ConversationBeats.OfMinister.of("char_chancellor", "Grain?", [sug])], TickReport.new())
 	await wait_process_frames(2)
-	var had: float = session.kernel.state.metrics["treasury"]
+	var had: float = session.kernel.state.realm.treasury
 	var said := c.option_cost(c.reply_buttons()[0])
 	session.run(&"try_execute", [request])
-	var whole := roundi(had - session.kernel.state.metrics["treasury"])
+	var whole := roundi(had - session.kernel.state.realm.treasury)
 	assert_string_contains(said, "Costs %d gold" % whole)
 	assert_eq(said.count("gold"), 1, said)
 	assert_string_contains(said, "25 carts of civil goods")
@@ -706,7 +706,7 @@ func test_an_events_choice_tells_its_cost() -> void:
 	session.run(&"start_campaign", [42])
 	session.fixture(func(st: GameState) -> void:
 		st.court.close_event()
-		st.metrics["treasury"] = 6000.0
+		st.realm.treasury = 6000.0
 		session.kernel.engine.events._fire("c0_06", st))
 	var event := session.kernel.state.court.pending_event
 	var c := _scene_with([ConversationBeats.OfEvent.of(event)], TickReport.new())
@@ -718,16 +718,16 @@ func test_an_events_choice_tells_its_cost() -> void:
 	assert_true(line.visible)
 	assert_eq(line.text, "Costs 4500 gold · Duke Tomas Valorin, Aldwin Reeve will mind")
 	assert_eq(line.theme_type_variation, &"TalkCost")
-	session.fixture(func(st: GameState) -> void: st.metrics["treasury"] = 100.0)
+	session.fixture(func(st: GameState) -> void: st.realm.treasury = 100.0)
 	assert_eq(line.text, "Costs 4500 gold · Leaves the treasury 4400 short · Duke Tomas Valorin, Aldwin Reeve will mind")
 	assert_eq(line.theme_type_variation, &"TalkCostRubric")
 	revoke.pressed.emit()
 	await wait_process_frames(3)
-	assert_eq(session.kernel.state.metrics["treasury"], -4400.0, "and that is what it takes")
+	assert_eq(session.kernel.state.realm.treasury, -4400.0, "and that is what it takes")
 
 ## A road, which the Steward frets over, with the gold for it in the king's purse.
 func __road() -> ActionRequest:
-	session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] = 60000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.lord_gold = 60000.0)
 	return ActionRequest.make(RealmOrders.WORKS, {"project": ProvinceRoads.PROJECT,
 		"province": ProvinceRoads.sites(session.kernel.data, session.kernel.state)[0]})
 

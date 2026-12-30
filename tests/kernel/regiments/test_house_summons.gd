@@ -152,9 +152,9 @@ func test_the_summons_rides_and_is_answered_on_arrival() -> void:
 	var sys := ActionSystem.new(data)
 	var req := ActionRequest.make("HOUSE_SUMMON", {"house": "Harrow"})
 	assert_eq(sys.validate(req, s), Msg.ok())
-	var gold: float = s.metrics["treasury"]
+	var gold: float = s.realm.treasury
 	sys.execute(req, s)
-	assert_eq(s.metrics["treasury"], gold - float(CourierKind.fee_of(data, CourierKind.ORDINARY)))
+	assert_eq(s.realm.treasury, gold - float(CourierKind.fee_of(data, CourierKind.ORDINARY)))
 	assert_eq(s.post.couriers.size(), 1)
 	assert_eq(s.post.couriers[0].target, "")
 	assert_eq(s.realm.houses["Harrow"].summons.answer, "")
@@ -182,11 +182,11 @@ func test_a_late_answer_starts_service_on_its_day() -> void:
 func test_shield_money_moves_from_the_purse_to_the_treasury() -> void:
 	_regard(-40)
 	ActionSystem.new(data).execute(ActionRequest.make("HOUSE_SUMMON", {"house": "Harrow", "regiments": _four()}), s)
-	var gold: float = s.metrics["treasury"]
+	var gold: float = s.realm.treasury
 	var shield := HouseSummons._answer(data, s, "Harrow", _four()).shield_gold
 	_ride()
 	assert_eq(s.realm.houses["Harrow"].purse, 100000 - shield)
-	assert_eq(s.metrics["treasury"], gold + float(shield))
+	assert_eq(s.realm.treasury, gold + float(shield))
 
 func test_a_second_summons_within_ninety_days_is_refused_unless_an_enemy_is_in() -> void:
 	var sys := ActionSystem.new(data)
@@ -269,20 +269,20 @@ func test_gold_worth_a_tenth_of_the_yearly_tax_adds_ten_and_shows_the_answer_fir
 	assert_eq(shown.answer, "half", "still short of 0")
 	assert_eq(shown.sent, four.slice(2, 3), "half of the two not sent")
 	var memory := s.realm.houses["Harrow"].memory
-	var treasury: float = s.metrics["treasury"]
+	var treasury: float = s.realm.treasury
 	var sys := ActionSystem.new(data)
 	assert_eq(sys.validate(_counter(offer), s), Msg.ok())
 	sys.execute(_counter(offer), s)
 	assert_eq(s.realm.houses["Harrow"].memory, memory + 10)
 	assert_true(HouseMen.is_kings(data, s, String(four[2])), "sent on the new answer")
 	assert_false(HouseMen.is_kings(data, s, String(four[3])))
-	assert_lt(float(s.metrics["treasury"]), treasury - float(gold) + 1.0 + float(s.realm.houses["Harrow"].summons.shield_gold))
+	assert_lt(s.realm.treasury, treasury - float(gold) + 1.0 + float(s.realm.houses["Harrow"].summons.shield_gold))
 
 func test_a_counter_that_lifts_the_answer_to_all_late_sends_the_rest_and_returns_the_shield() -> void:
 	var four := _answered(-10)
 	var paid := s.realm.houses["Harrow"].summons.shield_gold
 	assert_gt(paid, 0)
-	var treasury: float = s.metrics["treasury"]
+	var treasury: float = s.realm.treasury
 	var purse := s.realm.houses["Harrow"].purse
 	HouseBook.edit_of(s, "Harrow").unpaid = 100000
 	ActionSystem.new(data).execute(_counter({"offer": "forgive"}), s)
@@ -292,7 +292,7 @@ func test_a_counter_that_lifts_the_answer_to_all_late_sends_the_rest_and_returns
 	for code: String in four.slice(2):
 		assert_eq(s.regiments[code].house_service.service.from_day, s.absolute_day() + 15, code)
 	assert_eq(s.realm.houses["Harrow"].summons.shield_gold, 0)
-	assert_eq(s.metrics["treasury"], treasury - float(paid))
+	assert_eq(s.realm.treasury, treasury - float(paid))
 	assert_eq(s.realm.houses["Harrow"].purse, purse + paid)
 
 func test_gold_counts_twenty_at_most_and_a_manor_thirty() -> void:

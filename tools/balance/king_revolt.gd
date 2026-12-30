@@ -39,7 +39,7 @@ static func lost(repo: DataRepository, state: GameState) -> Dictionary:
 	for town: String in state.land.occupied_towns():
 		if state.land.occupation_of(town).from == player:
 			towns[town] = SiegeSystem.garrison_fit(repo, state, town)
-	return {"day": state.absolute_day(), "gold": int(state.metrics["treasury"]), "towns": towns}
+	return {"day": state.absolute_day(), "gold": int(state.realm.treasury), "towns": towns}
 
 
 ## The reign's revolt, whoever began it: {day, seat, houses: in arms still, verdict ("" while it is fought), why: the code of

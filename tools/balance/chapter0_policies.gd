@@ -58,7 +58,7 @@ func play(policy: String, seed_value: int, held := "", months := 0) -> Dictionar
 		if day.status != Progress.COMPLETE:
 			out["error"] = "stopped on day %d: %s" % [state().absolute_day(), day.error]
 			break
-		var m: Dictionary = state().metrics
+		var m := state().realm.figures()
 		if int(out["told_07"]) < 0 and not (out["at_07"] as Dictionary).is_empty() \
 				and not LawDecrees.untold(repo, state(), "grain_ration").any(func(place: LawDecrees.Untold) -> bool:
 					return place.scope_key == LawsHeld.PROVINCE_PREFIX + VALLEY):

@@ -638,7 +638,7 @@ func test_the_ending_follows_the_four_figures() -> void:
 		var s := SuiteData.campaign(data, 9)
 		s.tick = 11
 		for k: String in (case[0] as Dictionary):
-			s.metrics[k] = float((case[0] as Dictionary)[k])
+			s.realm.set_figure(k, float((case[0] as Dictionary)[k]))
 		__set_facts(s, case[1])
 		s.court.event_state_to_write().scheduled.clear()
 		EventEffects.apply("branch:c0_br_ending", s, data, "test")
@@ -769,12 +769,12 @@ func test_a_harsh_law_makes_the_preachers_arrest_ordinary_and_dearer() -> void:
 			var offered := EventSystem.new(data).roll(s)
 			assert_eq(offered.offers(String(beat[2]) + "_by_law"), harsh, "%s at %s" % [beat[0], severity])
 			assert_eq(offered.offers(String(beat[2])), not harsh, "%s at %s" % [beat[0], severity])
-			s.metrics["unrest"] = 20.0
-			s.metrics["peasant_contentment"] = 60.0
-			s.metrics["legitimacy"] = 50.0
+			s.realm.unrest = 20.0
+			s.realm.peasant_contentment = 60.0
+			s.realm.legitimacy = 50.0
 			EventSystem.new(data).apply_choice(String(beat[2]) + ("_by_law" if harsh else ""), s)
-			after[harsh] = {"content": float(s.metrics["peasant_contentment"]), "unrest": -float(s.metrics["unrest"]),
-				"legitimacy": float(s.metrics["legitimacy"]), "flags": s.court.event_state.flags, "next": StateRecord.save_list(s.court.event_state.scheduled)}
+			after[harsh] = {"content": s.realm.peasant_contentment, "unrest": -s.realm.unrest,
+				"legitimacy": s.realm.legitimacy, "flags": s.court.event_state.flags, "next": StateRecord.save_list(s.court.event_state.scheduled)}
 		assert_lt(float(after[true]["content"]), float(after[false]["content"]), beat[0] + ": the people pay more")
 		assert_gt(float(after[true][beat[3]]), float(after[false][beat[3]]), beat[0] + ": the court is less surprised")
 		assert_eq(after[true]["flags"], after[false]["flags"])
@@ -785,12 +785,12 @@ func test_the_iron_crown_pays_for_the_mills() -> void:
 	for id: String in ["c0_15", "c0_15p"]:
 		var s := SuiteData.campaign(data, 9)
 		s.tick = 12
-		s.metrics["treasury"] = 13000.0
+		s.realm.treasury = 13000.0
 		s.court.event_state_to_write().scheduled = [EventState.Beat.new(id, 12)]
 		var sys := EventSystem.new(data)
 		assert_eq(sys.roll(s).event_id, id)
 		sys.apply_choice("on", s)
-		assert_eq(float(s.metrics["treasury"]), 11000.0, id)
+		assert_eq(s.realm.treasury, 11000.0, id)
 
 ## The Empty Winter is Tomas's gain, not his regard for the king: `coup_pending`
 ## carries it to Act II, and his opinion does not move.
@@ -826,7 +826,7 @@ func test_every_ending_opens_the_next_year() -> void:
 			var opened: Array = []
 			for tick: int in [12, 13, 14, 15, 17, 18, 20, 24, 25, 26, 31]:
 				s.tick = tick
-				s.metrics["treasury"] = 3000.0
+				s.realm.treasury = 3000.0
 				if tick > 12:
 					sys.roll(s)
 				while s.court.pending_event != null:
@@ -953,9 +953,9 @@ func test_the_sermons_come_to_a_realm_past_its_line() -> void:
 		for c: EventChoice in _choices_of(beat):
 			for realm: Array in [[0.0, 90.0, false], [90.0, 90.0, true], [0.0, 10.0, true]]:
 				var s := __council_of(beat, 18, GAP_FLAGS[beat])
-				s.metrics["unrest"] = realm[0]
-				s.metrics["peasant_contentment"] = realm[1]
-				s.metrics["treasury"] = 9000.0  # no call for the counting-house
+				s.realm.unrest = realm[0]
+				s.realm.peasant_contentment = realm[1]
+				s.realm.treasury = 9000.0  # no call for the counting-house
 				var answer := c.choice_id
 				if not s.court.pending_event.offers(answer):
 					continue
@@ -1102,11 +1102,11 @@ func __take(s: GameState, lost: Array[MenMove.OfCohort]) -> PrisonerSystem.Captu
 func test_each_answer_to_the_confession_has_its_price() -> void:
 	for answer: String in ["tell_nora", "bury_it", "read_it_out"]:
 		var s := __council_of(DEATH, 24)
-		var legitimacy: float = s.metrics["legitimacy"]
+		var legitimacy: float = s.realm.legitimacy
 		var nora: int = s.people.characters["char_princess"].opinion
 		var health := int(s.people.characters["you"].attributes["health"])
 		EventSystem.new(data).apply_choice(answer, s)
-		assert_eq(float(s.metrics["legitimacy"]) < legitimacy, answer == "read_it_out", answer)
+		assert_eq(s.realm.legitimacy < legitimacy, answer == "read_it_out", answer)
 		assert_eq(s.people.characters["char_princess"].opinion > nora, answer != "bury_it", answer)
 		assert_eq(int(s.people.characters["you"].attributes["health"]) < health, answer == "bury_it", answer)
 
@@ -1231,12 +1231,12 @@ func test_the_stewards_figures_are_the_maps_own() -> void:
 func test_the_steward_builds_a_mill_from_the_lords_stores() -> void:
 	var s := __at_the_accounts()
 	var site := ManorBuildings.first_site(data, s, "mill")
-	var stores := float(s.metrics["lord_civil"])
-	var purse := float(s.metrics["treasury"])
+	var stores := s.realm.lord_civil
+	var purse := s.realm.treasury
 	EventSystem.new(data).apply_choice("see_to_it", s)
 	assert_true(ManorBuildings.is_building(s, site, "mill"))
-	assert_eq(float(s.metrics["lord_civil"]), stores - float(data.manor_buildings["mill"].civil_cost))
-	assert_eq(float(s.metrics["treasury"]), purse, "the treasury pays nothing")
+	assert_eq(s.realm.lord_civil, stores - float(data.manor_buildings["mill"].civil_cost))
+	assert_eq(s.realm.treasury, purse, "the treasury pays nothing")
 
 
 ## A king who has begun a mill or a granary by then does not hear the accounts, and C0-07 keeps its month.
@@ -1256,13 +1256,13 @@ func test_the_accounts_are_left_out_once_the_king_has_built() -> void:
 ## changes nothing.
 func test_the_manor_shown_can_take_the_mill() -> void:
 	var s := __at_the_accounts()
-	var stores := float(s.metrics["lord_civil"])
+	var stores := s.realm.lord_civil
 	var out := EventSystem.new(data).apply_choice("show_me", s)
 	var shown := out.effects.filter(func(e: Effect) -> bool:
 		return e is Effect.Deed and (e as Effect.Deed).kind == "show_manor")
 	assert_eq(shown.size(), 1)
 	assert_true(s.land.works_under_way().is_empty())
-	assert_eq(float(s.metrics["lord_civil"]), stores)
+	assert_eq(s.realm.lord_civil, stores)
 	var req := ActionRequest.make("MANOR_BUILD", {"cell": (shown[0] as Effect.Deed).manor, "building": "mill"})
 	assert_eq(ActionSystem.new(data).validate(req, s), Msg.ok())
 
@@ -1281,10 +1281,10 @@ func test_the_harvest_counts_the_works_that_stand() -> void:
 			SuiteData.stand(s, cell, [])
 		for i in n:
 			s.land.raise_building(fields[i % 7], "mill" if i < 7 else "granary")
-		var had := float(s.metrics["grain"])
+		var had := s.realm.grain
 		var out := EventEffects.apply("harvest_works:the mills", s, data)
 		var want := minf(each * n, data.bal("harvest_works_cap"))
-		assert_eq(float(s.metrics["grain"]) - had, want, "%d works" % n)
+		assert_eq(s.realm.grain - had, want, "%d works" % n)
 		assert_eq(StateRecord.save_list(out), [{"kind": "world", "path": "metrics.grain", "delta": want, "reason": "the mills"}])
 
 
@@ -1867,7 +1867,7 @@ func test_a_known_thief_is_broken_only_if_the_king_breaks_him() -> void:
 			var s := SuiteData.campaign(data, 9)
 			s.tick = 10
 			for m: Array in [["treasury", 20000.0], ["grain", 60000.0], ["unrest", 0.0], ["peasant_contentment", 60.0]]:
-				s.metrics[m[0]] = m[1]
+				s.realm.set_figure(m[0], m[1])
 			s.court.event_state_to_write().flags.append_array([known, "c0_ledger_held", "c0_charter"])
 			s.court.event_state_to_write().scheduled = [EventState.Beat.new("c0_12p", 10)]
 			var sys := EventSystem.new(data)
@@ -1908,10 +1908,10 @@ func test_both_summons_beats_leave_the_knife() -> void:
 ## towns are the chapter's to tell (C0-26), and no word comes from an empty chair.
 func test_the_pool_respects_what_the_chapter_left() -> void:
 	var s := SuiteData.campaign(data, 9)
-	s.metrics["unrest"] = 60.0
+	s.realm.unrest = 60.0
 	var trigger := func(id: String) -> bool:
 		return TriggerDsl.evaluate(data.events_by_id[id].trigger, s, data)
-	s.metrics["peasant_contentment"] = 0.0
+	s.realm.peasant_contentment = 0.0
 	assert_false(trigger.call("ev_10"), "never drawn, however restless the realm is")
 	assert_true(trigger.call("ev_05"), "the Chancellor is in his seat")
 	EventEffects.apply("leave_court:char_chancellor:gone", s, data)

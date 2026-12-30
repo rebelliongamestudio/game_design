@@ -27,7 +27,7 @@ func test_a_law_decreed_and_followed_in_a_copy() -> void:
 	var was := LawsHeld.at(state, place, "tax_rate").value
 	var id := LawSystem.decree_anew(other, "tax_rate", "11")
 	LawsHeld.follow(other, place, "tax_rate", LawVersion.new("11", id))
-	assert_eq([LawDecree.id_of(other, "tax_rate"), LawsHeld.at(other, place, "tax_rate").value, other.metrics["tax_rate"]],
+	assert_eq([LawDecree.id_of(other, "tax_rate"), LawsHeld.at(other, place, "tax_rate").value, LawSystem.figure(SuiteData.repo(), other, "tax_rate")],
 		[LawDecree.id_of(state, "tax_rate") + 1, "11", 11.0])
 	assert_eq(LawsHeld.at(state, place, "tax_rate").value, was)
 	other.country.let_go_of_laws(place)

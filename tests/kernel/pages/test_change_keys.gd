@@ -78,7 +78,7 @@ func test_a_decrees_ride_and_price() -> void:
 		"a town taken": __take_a_town,
 		"a unit's row": func() -> void: __row(code).label = "Renamed",
 		"where one stands": func() -> void: Regiment.edit_of(state, code).x_m += 30,
-		"the purse": func() -> void: state.metrics["treasury"] = 3.0,
+		"the purse": func() -> void: state.realm.treasury = 3.0,
 	})
 
 

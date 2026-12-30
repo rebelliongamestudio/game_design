@@ -23,7 +23,7 @@ func before_each() -> void:
 	var province := repo.burgs[town].province_code
 	state.army.recruitment_projects.clear()
 	SuiteData.clear_hosts(state)
-	state.metrics["treasury"] = 5000
+	state.realm.treasury = 5000
 	repo.balance["recruitment_eligible_permille"] = 1000
 	state.land.set_people(province, "rural_population", 1000)
 	var officers := RecruitmentSystem.available_commanders(repo, state, arm)

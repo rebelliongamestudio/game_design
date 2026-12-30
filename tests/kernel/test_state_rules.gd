@@ -46,7 +46,7 @@ func test_a_state_with_one_thing_wrong_is_told_of_it() -> void:
 		"gold and": func() -> void: HouseBook.edit_of(s, s.realm.houses.keys()[0]).purse = -1,
 		"has [\"no such building\"]": func() -> void: SuiteData.stand(s, repo.manors.keys()[0], ["no such building"]),
 		"nobody known": func() -> void: s.people.fill_seat("marshal", "nobody"),
-		"outside": func() -> void: s.metrics["unrest"] = 101.0,
+		"outside": func() -> void: s.realm.unrest = 101.0,
 	}
 	for words: String in wrongs:
 		before_each()

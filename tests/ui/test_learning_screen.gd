@@ -26,7 +26,7 @@ func __court(renaissance := 0, chivalry := 0) -> GameRoot:
 	session.run(&"next_tick")
 	if session.kernel.state.court.pending_event != null:
 		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 9000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 9000.0)
 	var r: GameRoot = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(r)
 	await wait_process_frames(2)
@@ -218,7 +218,7 @@ func test_its_letters_are_news_and_open_it() -> void:
 
 func test_without_the_gold_it_says_so_and_takes_no_seal() -> void:
 	var r: GameRoot = await __court(__bound("renaissance"))
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 10.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 10.0)
 	var page := await __open(r)
 	await __click(r, page.sheets("renaissance")[0])
 	assert_true(page.seal_button().disabled)

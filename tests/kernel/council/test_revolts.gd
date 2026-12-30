@@ -32,7 +32,7 @@ func before_all() -> void:
 
 func before_each() -> void:
 	s = SuiteData.campaign(data, 7)
-	s.metrics["peasant_contentment"] = 50.0
+	s.realm.peasant_contentment = 50.0
 
 
 ## The party with `members` at 70 and the Duke, who has no land of his own.
@@ -139,12 +139,12 @@ func test_what_moves_the_share() -> void:
 	var code: String = HouseMen.regiments_of(data, s, ASHVALE)[0]
 	var plain := Revolts._share_permille(data, s, code, 60)
 	assert_eq(plain, 600)
-	s.metrics["peasant_contentment"] = 0.0
+	s.realm.peasant_contentment = 0.0
 	assert_eq(Revolts._share_permille(data, s, code, 60), 900)
 	assert_eq(Revolts._share_permille(data, s, code, 90), 1000, "never more than all")
-	s.metrics["peasant_contentment"] = 65.0
+	s.realm.peasant_contentment = 65.0
 	assert_eq(Revolts._share_permille(data, s, code, 60), 510)
-	s.metrics["peasant_contentment"] = 50.0
+	s.realm.peasant_contentment = 50.0
 	for law: Array in [["obey_command", "on", -150], ["no_feuds", "on", -75], ["desertion_penalty", "hanging", -75],
 			["desertion_penalty", "lenient", 75]]:
 		var one := s.copy()
@@ -157,7 +157,7 @@ func test_who_goes_first() -> void:
 	var codes := HouseMen.regiments_of(data, s, ASHVALE)
 	for code: String in codes.slice(0, 2):
 		Regiment.edit_of(s, code).house_service.service = Regiment.Service.new(1)
-	s.metrics["peasant_contentment"] = 100.0   # 700 less 300
+	s.realm.peasant_contentment = 100.0   # 700 less 300
 	__rise([CORINA])
 	var home := codes.slice(2)
 	assert_true(home.any(func(code: String) -> bool: return s.foes.has(code)))
@@ -169,7 +169,7 @@ func test_who_goes_first() -> void:
 func test_the_ground_knows_the_new_sides() -> void:
 	var codes := HouseMen.regiments_of(data, s, ASHVALE)
 	assert_eq(MarchGround.of(data, s).unit(codes[0]).realm, ours)
-	s.metrics["peasant_contentment"] = 0.0
+	s.realm.peasant_contentment = 0.0
 	__rise([CORINA])
 	var ground := MarchGround.of(data, s)
 	assert_eq(ground.unit(codes[0]).realm, theirs)
@@ -186,7 +186,7 @@ func test_it_lets_go_of_what_bound_it_to_the_crown() -> void:
 		entry.follow_foe = "nobody"
 	ArmyRoute.set_march(data, s, codes[0], Units.row(data, codes[1], s).at_px())
 	ArmyGroups.form(data, s, codes, "a test")
-	s.metrics["peasant_contentment"] = 0.0
+	s.realm.peasant_contentment = 0.0
 	__rise([CORINA])
 	for code: String in codes:
 		assert_true(s.foes.has(code) and not s.regiments.has(code), code)

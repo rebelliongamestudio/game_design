@@ -70,7 +70,7 @@ func test_thirty_six_months_of_a_king_who_does_nothing() -> void:
 				assert_lte(m.withheld * 10, m.dues,
 					"month %d: %s withholds over a tenth of its dues" % [month, family])
 		gut.p("month %d: treasury %d, purses %d, withholding %d, largest purse %.2f months of tax"
-			% [month, int(s.metrics["treasury"]), sum, withholding, most])
+			% [month, int(s.realm.treasury), sum, withholding, most])
 		if month == SAVED_AT:
 			saved = _save_of(s)
 	var left_alone := s.realm.houses.keys().filter(func(family: String) -> bool: return not disturbed.has(family))
@@ -158,7 +158,7 @@ func _check_settlement(s: GameState, month: int, crown: String) -> void:
 		assert_eq(t.realm.houses[family].unpaid, int(before[family]["unpaid"]) + m.withheld,
 			"month %d: what %s owes" % [month, family])
 		paid += m.paid
-	assert_eq(int(t.metrics["tax_income"]), int(by.get(crown, 0)) + paid, "month %d: what reached the crown" % month)
+	assert_eq(int(t.realm.tax_income), int(by.get(crown, 0)) + paid, "month %d: what reached the crown" % month)
 
 
 ## Whether `family` is the house of a province outside the player's realm.

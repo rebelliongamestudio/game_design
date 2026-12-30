@@ -66,7 +66,7 @@ func test_a_replaced_or_resized_table_is_read_afresh() -> void:
 	s = Corpus.build("opening")
 	s.force.cohorts_of(person)
 	for id: String in _scan(s, person):
-		s.force.military_cohorts.erase(id)   # past the methods: the size tells
+		s.force.drop_cohort(id)   # past the methods: the size tells
 	assert_eq(s.force.cohorts_of(person), [], "a table of another size")
 
 

@@ -54,7 +54,7 @@ func whole(commit: bool) -> OrderOutcome:
 
 
 func __commit(tx: StateTx, outcome: OrderOutcome) -> void:
-	tx.commit(["metrics", "world"])
+	tx.commit(["world"])
 	EventState.note_order(state, request.action_code)
 	state.orders.file(outcome)
 

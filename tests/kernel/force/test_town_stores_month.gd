@@ -22,16 +22,16 @@ func test_the_inflow_sums_to_the_purses() -> void:
 
 func test_a_new_campaign_seeds_the_towns_from_the_pools() -> void:
 	assert_false(s.land.stocked_towns().is_empty())
-	assert_eq(TownStores.gold_of_units(repo, TownStores.total(s, "crown")), int(s.metrics["strategic"]))
-	assert_eq(TownStores.gold_of_units(repo, TownStores.total(s, "lord")), int(s.metrics["lord_strategic"]))
+	assert_eq(TownStores.gold_of_units(repo, TownStores.total(s, "crown")), int(s.realm.strategic))
+	assert_eq(TownStores.gold_of_units(repo, TownStores.total(s, "lord")), int(s.realm.lord_strategic))
 
 func test_the_months_settlement_keeps_the_pools_equal_to_the_towns() -> void:
 	var engine := TickEngine.new(repo)
 	for i in Calendar.DAYS_PER_TICK - 1:
 		engine.advance_day(s)
 	engine.advance(s)
-	assert_eq(TownStores.gold_of_units(repo, TownStores.total(s, "crown")), int(s.metrics["strategic"]))
-	assert_eq(TownStores.gold_of_units(repo, TownStores.total(s, "lord")), int(s.metrics["lord_strategic"]))
+	assert_eq(TownStores.gold_of_units(repo, TownStores.total(s, "crown")), int(s.realm.strategic))
+	assert_eq(TownStores.gold_of_units(repo, TownStores.total(s, "lord")), int(s.realm.lord_strategic))
 
 func test_the_house_stock_is_capped_at_its_months() -> void:
 	var inflow := TownStores.month_inflow(repo, s)
@@ -72,7 +72,7 @@ func test_a_workshops_make_is_stored_in_its_own_town() -> void:
 			cell = c
 			break
 	assert_true(ManorBuildings.build(repo, s, cell, ManorBuildings.WORKSHOP, "a test workshop"))
-	s.metrics["lord_civil"] = float(int(repo.bal("workshop_capacity_gold")) * 3)
+	s.realm.lord_civil = float(int(repo.bal("workshop_capacity_gold")) * 3)
 	var town := TownStores.town_of_cell(repo, s, cell)
 	var made := 0
 	for row: Dictionary in WorkshopSystem.plan(repo, s):

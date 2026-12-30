@@ -516,4 +516,4 @@ static func _nobles(state: GameState, code: String) -> int:
 	return total
 
 static func _commit(tx: StateTx) -> void:
-	tx.commit(["metrics", "world", "regiments"])
+	tx.commit(["world", "regiments"])

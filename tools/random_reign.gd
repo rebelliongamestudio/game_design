@@ -150,7 +150,7 @@ func __one_answer(save: Dictionary, id: String, trigger: String, row: EventChoic
 	__look(kernel, what)
 	var promised := EventRounds.promised(row.effects)
 	for metric: String in promised:
-		var kept := float(kernel.state.metrics.get(metric, 0.0)) - float(twin.state.metrics.get(metric, 0.0))
+		var kept := kernel.state.realm.figure(metric) - twin.state.realm.figure(metric)
 		if absf(kept - promised[metric]) > maxf(0.5, absf(promised[metric]) * 0.3):
 			print("  EVENT %s: %s %+.1f, a month later %+.1f" % [what, metric, promised[metric], kept])
 	var chain := next.filter(func(e: String) -> bool: return e != "")
@@ -333,8 +333,8 @@ static func __first(at: String, a: Variant, b: Variant) -> String:
 
 ## Money, war workshops and, for `summoned`, the houses' regiments in the field.
 func __endow(state: GameState, summoned: bool) -> void:
-	state.metrics["treasury"] = TREASURY
-	state.metrics["lord_gold"] = TREASURY
+	state.realm.treasury = TREASURY
+	state.realm.lord_gold = TREASURY
 	var manors := __repo.cells.keys().filter(func(c: int) -> bool: return MapManors.is_manor(__repo, c) and MapManors.is_crowns(__repo, state, c))
 	for cell: int in manors.slice(0, WORKSHOPS):
 		SuiteData.stand(state, cell, [ManorBuildings.WORKSHOP])
@@ -345,9 +345,9 @@ func __endow(state: GameState, summoned: bool) -> void:
 ## The figures that the chapter's forks and the events' triggers read, anywhere they can be.
 func __mood(state: GameState, random: RandomOrders) -> void:
 	for metric: String in ["unrest", "peasant_contentment", "legitimacy"]:
-		state.metrics[metric] = float(random.rng.randi_range(5, 95) if random.chance(0.5) else random.rng.randi_range(20, 60))
-	state.metrics["treasury"] = float(random.of([100, 5000, 20000, TREASURY]))
-	state.metrics["grain"] = float(random.of([50, 20000, 60000]))
+		state.realm.set_figure(metric, float(random.rng.randi_range(5, 95) if random.chance(0.5) else random.rng.randi_range(20, 60)))
+	state.realm.treasury = float(random.of([100, 5000, 20000, TREASURY]))
+	state.realm.grain = float(random.of([50, 20000, 60000]))
 
 
 ## Two of the king's regiments that fight nowhere camp before an enemy town, his order to besiege it in
@@ -422,7 +422,7 @@ func __weigh_purses(kernel: Kernel) -> void:
 	__purse_month = kernel.state.tick
 	for purse in Purses.ALL:
 		var month: PurseMonth = kernel.state.realm.purse_month.get(purse)
-		__purses[purse] = float(kernel.state.metrics[purse]) - (month.moved() if month != null else 0.0)
+		__purses[purse] = kernel.state.realm.figure(purse) - (month.moved() if month != null else 0.0)
 
 
 ## Every purse when its month began, plus its lines, is the purse now.

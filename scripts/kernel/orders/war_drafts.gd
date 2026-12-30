@@ -74,7 +74,7 @@ static func review(repo: DataRepository, state: GameState, actions: ActionSystem
 		# each order weighed after the one before it has spent; a draft of two
 		# runs on its own copy, kept only when both pass (nothing half-spent)
 		var trial := sim if reqs.size() == 1 else StateTx.trial(sim)
-		var chest := float(trial.metrics.get("treasury", 0.0))
+		var chest := trial.realm.treasury
 		var refusal := Msg.ok()
 		trial.orders.strike_draft(code)
 		for r: ActionRequest in reqs:
@@ -86,7 +86,7 @@ static func review(repo: DataRepository, state: GameState, actions: ActionSystem
 		line.refusal = refusal
 		if Msg.is_ok(refusal):
 			sim = trial
-			line.gold = int(round(chest - float(sim.metrics.get("treasury", 0.0))))
+			line.gold = int(round(chest - sim.realm.treasury))
 			out.total += line.gold
 		if d.is_march():
 			line.days = MarchForecast.arrival_days(repo, state, code, d.dest_px(repo), Vector2(-1, -1), -1,

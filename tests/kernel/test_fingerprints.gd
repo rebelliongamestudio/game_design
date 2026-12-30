@@ -55,7 +55,9 @@ static func _holds_object(v: Variant) -> bool:
 func test_every_saved_field_is_covered() -> void:
 	var covered := state.fingerprints()
 	for field: String in state.to_dict():
-		if field != "version":
+		if field == "metrics":   # RealmData saves its figures together
+			assert_true(RealmData.FIGURES.all(func(name: String) -> bool: return covered.has(name)), field)
+		elif field != "version":
 			assert_true(covered.has(field), field)
 
 

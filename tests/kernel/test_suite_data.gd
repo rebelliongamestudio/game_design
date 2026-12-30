@@ -46,7 +46,7 @@ func test_eviction_preserves_live_state_and_deterministic_rebuild() -> void:
 	assert_eq(SaveLoad.state_hash(state), before, "Eviction leaves an already returned state intact")
 	var rebuilt := SuiteData.campaign(repo, 917)
 	assert_eq(SaveLoad.state_hash(rebuilt), before, "A cold rebuild of the same input stays identical")
-	rebuilt.metrics["treasury"] += 1
+	rebuilt.realm.treasury += 1
 	assert_eq(SaveLoad.state_hash(state), before, "Returned campaigns remain independent")
 	assert_eq(SaveLoad.state_hash(SuiteData.campaign(repo, 917)), before, "The cached snapshot remains pristine")
 

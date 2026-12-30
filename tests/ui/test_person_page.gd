@@ -13,7 +13,7 @@ const ANSEL := "char_player_ansel_harrow"
 func before_each() -> void:
 	super()
 	session.run(&"start_campaign", [44])
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 20000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 20000.0)
 
 
 func after_each() -> void:

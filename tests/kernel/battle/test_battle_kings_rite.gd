@@ -137,12 +137,12 @@ func test_a_man_of_less_prestige_does_not_mind() -> void:
 func test_a_prayer_lifts_the_men_and_gives_the_enemy_the_first_blow() -> void:
 	for church: float in [40.0, 60.0]:
 		var f := _field()
-		f.state.metrics["church_opinion"] = church
+		f.state.realm.church_opinion = church
 		var line := _do(f, "pray").rite
 		for code: String in f.battle.def.units:
 			assert_eq(_morale(f, code), 66 if church >= 60.0 else 65, "church %d" % church)
 			assert_eq(_permille(f, code), [])
-		assert_eq(float(f.state.metrics["church_opinion"]), church + 2.0)
+		assert_eq(f.state.realm.church_opinion, church + 2.0)
 		var foe := String(f.battle.att.units[0])
 		assert_eq(_morale(f, foe), 60)
 		assert_eq(_permille(f, foe), [1100])
@@ -158,7 +158,7 @@ func test_a_prayer_lifts_the_men_and_gives_the_enemy_the_first_blow() -> void:
 func test_a_prayer_is_worth_no_more_than_the_banner() -> void:
 	var f := _field()
 	for church: float in [0.0, 59.0, 60.0, 100.0]:
-		f.state.metrics["church_opinion"] = church
+		f.state.realm.church_opinion = church
 		assert_lte(BattleKingsRite.prayer_morale(f.repo, f.state), int(f.repo.bal("rite_banner_morale")), "church %d" % church)
 		var prayer: DecisionView.RiteAnswer = BattleRiteView.asked(f.repo, f.state, f.battle, {"choices": [BattleKingsRite.PRAY]}).options.filter(
 			func(o: DecisionView.RiteAnswer) -> bool: return o.choice == BattleKingsRite.PRAY)[0]
@@ -196,10 +196,10 @@ func test_a_field_lost_under_the_banner_costs_the_king_and_no_other_does() -> vo
 		_do(f, case[0])
 		var seated: Array = f.state.people.council.values().filter(func(id: String) -> bool: return f.state.people.characters.get(id) is Character)
 		var before := seated.map(func(id: String) -> int: return (f.state.people.characters[id] as Character).opinion)
-		var legitimacy := float(f.state.metrics["legitimacy"])
+		var legitimacy: float = f.state.realm.legitimacy
 		var events := _routed(f, case[1])
 		var paid := 1 if case[2] else 0
-		assert_eq(float(f.state.metrics["legitimacy"]), legitimacy - 6.0 * paid, str(case))
+		assert_eq(f.state.realm.legitimacy, legitimacy - 6.0 * paid, str(case))
 		assert_eq(seated.map(func(id: String) -> int: return (f.state.people.characters[id] as Character).opinion),
 			before.map(func(was: int) -> int: return was - 3 * paid), str(case))
 		var told := events.filter(func(e: BattleNews) -> bool: return e.kind == "rite")
@@ -233,12 +233,12 @@ func test_a_strike_finds_the_enemy_unready_and_costs_the_kings_honour() -> void:
 	var honest := Character.edit_of(f.state, seats["marshal"])
 	pious.attributes["piety"] = 60
 	honest.attributes["integrity"] = 60
-	var before := [pious.opinion, honest.opinion, float(f.state.metrics["legitimacy"])]
+	var before := [pious.opinion, honest.opinion, f.state.realm.legitimacy]
 	var realm := String(f.repo.resolve_realm("player_realm"))
 	DevelopmentSystem.seed(f.repo, f.state)
 	var chivalry := DevelopmentSystem.score(f.state, realm, "chivalry")
 	var line := _do(f, "strike").rite
-	assert_eq([pious.opinion, honest.opinion, float(f.state.metrics["legitimacy"])], [before[0] - 4, before[1] - 4, before[2] - 2.0])
+	assert_eq([pious.opinion, honest.opinion, f.state.realm.legitimacy], [before[0] - 4, before[1] - 4, before[2] - 2.0])
 	assert_eq(line.effects.filter(func(e: BattleRite.Moved) -> bool: return e.kind == "opinion").size(), 2, "nobody else at court minds")
 	assert_eq(DevelopmentSystem.score(f.state, realm, "chivalry"), chivalry - 20)
 	assert_eq(_permille(f, String(f.battle.att.units[0])), [800])

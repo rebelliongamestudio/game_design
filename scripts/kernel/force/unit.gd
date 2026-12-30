@@ -1,6 +1,6 @@
 class_name Unit
 extends StateRecord
-## One unit of a kingdom's army: a row of ForceData.army_roster, keyed by its code (the pack's
+## One unit of a kingdom's army: a row of ForceData.force.army_roster, keyed by its code (the pack's
 ## regiments split into units once, ArmySplit). What a unit IS: its realm, its home province, its
 ## name, where the pack places it, its men by arm, whether it is a fleet or the royal household,
 ## the regiment it was split from, the town it camps by, and the pack rows its men came from.

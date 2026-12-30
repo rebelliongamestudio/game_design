@@ -8,7 +8,7 @@ extends RefCounted
 ## with `by_tick`, what is weighed is not the figure today but where this month's income
 ## leaves it on that tick (__ahead).
 
-## The metrics of the table that are no figure of GameState.metrics: how many empty seats somebody can be
+## The metrics of the table that are no figure of the realm's: how many empty seats somebody can be
 ## asked to (CouncilSeats); 1 while the crown has a town to wall and has walled none yet (TownWalls); 1 in
 ## the month of the warning that nobody holds the capital (CapitalGuard); and 1 while the crown has the men to win back
 ## a town that the enemy took, or would have them if it called a house (WinBack).
@@ -123,7 +123,7 @@ class BondPurse extends RefCounted:
 static func __ahead(row: ConcernRule, state: GameState, a_month: int) -> float:
 	if Bond.is_noted(state):
 		return state.court.event_state.reckoning.figures[row.metric]
-	return float(state.metrics[row.metric]) + float(a_month) * float(maxi(row.by_tick - state.tick, 0))
+	return state.realm.figure(row.metric) + float(a_month) * float(maxi(row.by_tick - state.tick, 0))
 
 
 ## Whether `value` of `metric` would worry a minister today.
@@ -176,7 +176,7 @@ static func __treasury_months(state: GameState, data: DataRepository, a_month: i
 	if drain <= 0:
 		return []
 	var warn := int(data.bal("steward_treasury_warn_months"))
-	var months := maxi(1, (maxi(int(state.metrics["treasury"]), 0) + drain - 1) / drain)
+	var months := maxi(1, (maxi(int(state.realm.treasury), 0) + drain - 1) / drain)
 	if months > warn:
 		return []
 	return [{"seat": EmptySeats.speaker(data, state, "steward"), "metric": "treasury_months", "told": "treasury_months", "value": months,

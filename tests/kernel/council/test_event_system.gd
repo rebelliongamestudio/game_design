@@ -68,9 +68,9 @@ func test_once_fires_at_most_once() -> void:
 func test_apply_choice_runs_effects_and_signature_drift() -> void:
 	s.court.close_event()
 	es._fire("ev_a", s)
-	var pc0: float = s.metrics["peasant_contentment"]
+	var pc0: float = s.realm.peasant_contentment
 	var out := es.apply_choice("accept", s)
-	assert_eq(s.metrics["peasant_contentment"], pc0 + 2.0)
+	assert_eq(s.realm.peasant_contentment, pc0 + 2.0)
 	assert_eq(out.choice_id, "accept")
 	assert_null(s.court.pending_event)
 	# tax_incidence +20 signature drifts seated ministers (e.g. Mirella -40 axis)

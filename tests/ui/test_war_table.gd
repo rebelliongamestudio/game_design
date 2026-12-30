@@ -109,8 +109,8 @@ func test_the_seal_shows_who_waits_until_the_council_is_entered() -> void:
 	var seal := court.council_handle() as WaxSeal
 	# the opening months are calm: give two ministers a matter — the church
 	# and the crown's name below their lines in concerns.csv — and turn the month
-	session.fixture(func(s: GameState) -> void: s.metrics["church_opinion"] = 30.0)
-	session.fixture(func(s: GameState) -> void: s.metrics["legitimacy"] = 30.0)
+	session.fixture(func(s: GameState) -> void: s.realm.church_opinion = 30.0)
+	session.fixture(func(s: GameState) -> void: s.realm.legitimacy = 30.0)
 	session.run(&"next_tick")
 	if session.kernel.state.court.pending_event != null:
 		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])

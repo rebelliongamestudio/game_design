@@ -52,10 +52,10 @@ func test_revision_moves_with_a_change_and_not_with_a_refusal_or_a_plan() -> voi
 	k.post(&"move_to", ["nowhere"])
 	k.step()
 	assert_eq(k.revision, r, "a refused write changes nothing")
-	k.post(&"fixture", [func(s: GameState) -> void: s.metrics["treasury"] = 5.0])
+	k.post(&"fixture", [func(s: GameState) -> void: s.realm.treasury = 5.0])
 	k.step()
 	assert_eq(k.revision, r + 1)
-	assert_eq(float(k.state.metrics["treasury"]), 5.0, "a fixture writes inside the step")
+	assert_eq(k.state.realm.treasury, 5.0, "a fixture writes inside the step")
 
 
 func test_queries_change_nothing() -> void:
@@ -69,7 +69,7 @@ func test_queries_change_nothing() -> void:
 
 func test_a_write_from_outside_between_steps_breaks_the_seal() -> void:
 	_start()
-	k.state.metrics["treasury"] = 1.0   # the forbidden write, on purpose
+	k.state.realm.treasury = 1.0   # the forbidden write, on purpose
 	assert_true(Kernel.check_writes, "the seal is on in the test suite")
 	assert_true(k.seal_broken(), "the seal sees the write")
 

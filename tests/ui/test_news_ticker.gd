@@ -260,8 +260,8 @@ func test_a_refusal_for_gold_leads_to_his_own_purse() -> void:
 	var ticker: NewsTicker = await _strip()
 	var r := _root_of(ticker)
 	session.fixture(func(s: GameState) -> void:
-		s.metrics["treasury"] = -51.0
-		s.metrics["lord_gold"] = 12145.0)
+		s.realm.treasury = -51.0
+		s.realm.lord_gold = 12145.0)
 	assert_false(ticker.give_button().visible)
 	session.publish_news(Purses.too_dear(session.kernel.state, 1.0, Msg.make("order.refused.law_no_gold")))
 	assert_eq(ticker.items()[0], "The chancery cannot pay the couriers. Your own purse holds 12,145 gold")

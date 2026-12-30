@@ -20,7 +20,7 @@ func before_each() -> void:
 	foreign = H.foreign_province(repo, state)
 	state.tick = 5
 	state.day = 1
-	state.metrics["legitimacy"] = 50.0
+	state.realm.legitimacy = 50.0
 	state.army.conduct_marks.clear()
 	state.force.men_marks.clear()
 	state.army.grievance.clear()
@@ -131,7 +131,7 @@ func test_grey_land_only_at_zero_supply() -> void:
 	assert_eq(ev[0].regiment, code)
 	assert_eq(ev[0].province, foreign)
 	assert_eq(ev[0].kingdom, kingdom)
-	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001)
+	assert_almost_eq(state.realm.legitimacy, 47.0, 0.001)
 	assert_eq(int(state.army.grievance[kingdom]), 10)
 	assert_true(state.country.hazards.has("forage_" + foreign))
 
@@ -148,7 +148,7 @@ func test_enemy_start_files_unlawful_no_grievance_no_hazard() -> void:
 	_put(code, 2, 50, 50)
 	var ev := ArmyConduct._switch(repo, state, code, foreign, Forage.ENEMY)
 	assert_eq(_types(ev), ["forage_unlawful"])
-	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001)
+	assert_almost_eq(state.realm.legitimacy, 47.0, 0.001)
 	assert_true(state.army.grievance.is_empty())
 	assert_false(state.country.hazards.has("forage_" + foreign))
 
@@ -170,7 +170,7 @@ func test_incident_once_per_unit_per_month() -> void:
 	_put(code, 2, 50, 50)
 	var ev := ArmyConduct._switch(repo, state, code, foreign, Forage.ENEMY)
 	assert_eq(ev.size(), 1)
-	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001)
+	assert_almost_eq(state.realm.legitimacy, 47.0, 0.001)
 	# stops, then restarts the next day
 	_put(code, 20, 50, 50)
 	Regiment.edit_of(state, code).provisions.forage = "desperate"
@@ -181,7 +181,7 @@ func test_incident_once_per_unit_per_month() -> void:
 	ev = ArmyConduct._switch(repo, state, code, foreign, Forage.ENEMY)
 	assert_eq(_forage(code), "desperate")
 	assert_eq(ev.size(), 0)
-	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001)
+	assert_almost_eq(state.realm.legitimacy, 47.0, 0.001)
 	# a new month charges again
 	_put(code, 20, 50, 50)
 	Regiment.edit_of(state, code).provisions.forage = "desperate"
@@ -190,7 +190,7 @@ func test_incident_once_per_unit_per_month() -> void:
 	_put(code, 2, 50, 50)
 	ev = ArmyConduct._switch(repo, state, code, foreign, Forage.ENEMY)
 	assert_eq(ev.size(), 1)
-	assert_almost_eq(float(state.metrics["legitimacy"]), 44.0, 0.001)
+	assert_almost_eq(state.realm.legitimacy, 44.0, 0.001)
 
 
 func test_mark_once() -> void:
@@ -255,9 +255,9 @@ func test_havoc_spreads_unless_forbidden() -> void:
 	assert_eq(_types(ev), ["forage_unlawful", "forage_havoc"])
 	assert_eq(ev[1].province, here)
 	assert_eq(ev[1].regiment, code)
-	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001)
+	assert_almost_eq(state.realm.legitimacy, 47.0, 0.001)
 	# no_havoc on: only the first
-	state.metrics["legitimacy"] = 50.0
+	state.realm.legitimacy = 50.0
 	state.army.conduct_marks.clear()
 	state.force.men_marks.clear()
 	Regiment.edit_of(state, code).provisions.forage = ""
@@ -283,4 +283,4 @@ func test_follower_not_restarted() -> void:
 	assert_eq(_types(ev).count("forage_incident"), 0)
 	for e: RegimentNews in ev:
 		assert_eq(e.regiment, code)
-	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001)
+	assert_almost_eq(state.realm.legitimacy, 47.0, 0.001)

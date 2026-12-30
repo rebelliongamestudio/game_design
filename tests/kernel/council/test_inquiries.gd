@@ -25,7 +25,7 @@ func before_all() -> void:
 func before_each() -> void:
 	s = SuiteData.campaign(data, 7)
 	s.tick = 17
-	s.metrics["treasury"] = 20000.0
+	s.realm.treasury = 20000.0
 	FactionSystem.found(data, s, PARTY, "petition", 45, [EDGAR, "?" + QUEEN])
 	Faction.edit_of(s, PARTY).heard["petition"] = 16
 	Faction.edit_of(s, PARTY).told = "petition"
@@ -91,18 +91,18 @@ func test_it_needs_a_spymaster_and_takes_one_person_at_a_time() -> void:
 ## Whatever the state, the answer for one who hides in a faction is the answer for one who is in none.
 func test_a_refusal_does_not_give_a_hidden_member_away() -> void:
 	var other := "char_princess"
-	for change: Callable in [func() -> void: pass, func() -> void: s.metrics["treasury"] = 0.0,
-			func() -> void: s.metrics["treasury"] = 20000.0; s.people.empty_seat("spymaster")]:
+	for change: Callable in [func() -> void: pass, func() -> void: s.realm.treasury = 0.0,
+			func() -> void: s.realm.treasury = 20000.0; s.people.empty_seat("spymaster")]:
 		change.call()
 		assert_eq(sys.validate(__ask(QUEEN), s), sys.validate(__ask(other), s))
 	assert_eq(__why(QUEEN), "order.refused.inquiry_no_spymaster")
 
 
 func test_the_order_is_paid_and_saves_who_and_when_and_no_more() -> void:
-	var gold := float(s.metrics["treasury"])
+	var gold := s.realm.treasury
 	var out := sys.execute(__ask(QUEEN), s)
 	assert_true(out.ok)
-	assert_eq(gold - float(s.metrics["treasury"]), 15.0)
+	assert_eq(gold - s.realm.treasury, 15.0)
 	assert_eq(s.to_dict()["inquiry"], GameState.encode_values({"who": QUEEN,
 		"due_day": s.absolute_day() + int(data.bal("inquiry_days"))}))
 	assert_true(s.realm.factions[PARTY].members[QUEEN].hidden, "nothing is known before the letter")

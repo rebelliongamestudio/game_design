@@ -22,7 +22,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(repo, 7)
 	s.tick = 1
 	s.day = 1
-	s.metrics["peasant_contentment"] = 30.0
+	s.realm.peasant_contentment = 30.0
 	FactionSystem.found(repo, s, PARTY, "conspiracy", 70, [CORINA, "char_lord_edgar"])
 	assert_true(Revolts._open(repo, s, PARTY))
 

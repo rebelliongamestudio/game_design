@@ -1016,7 +1016,7 @@ func test_a_beaten_holding_host_still_pays_spoils_and_frees_the_town() -> void:
 	if battle == null:
 		return
 	var battle_id := battle.id
-	var strategic := float(s.metrics["strategic"])
+	var strategic := s.realm.strategic
 	var spoils: Array = []
 	assert_eq(Play.spoils_paid(repo, s).size(), 0, "spoils wait for a beaten column to leave")
 	# Each column that fights breaks; the host is beaten once half of it has.
@@ -1048,7 +1048,7 @@ func test_a_beaten_holding_host_still_pays_spoils_and_frees_the_town() -> void:
 	if not endings.is_empty():
 		assert_eq(String(endings[0]["why"]), "rout_attacker", "the saved rout cause survives until separation")
 	assert_eq(spoils.size(), 1, "the beaten host pays spoils exactly once")
-	assert_eq(float(s.metrics["strategic"]), strategic + 300.0, "600 x 500 / 1000")
+	assert_eq(s.realm.strategic, strategic + 300.0, "600 x 500 / 1000")
 	Play.tell(repo, s, fight)
 	assert_eq(Play.spoils_paid(repo, s).size(), 0, "replaying the terminal battle cannot pay spoils again")
 	assert_eq(liberated.size(), 1, "the town is freed once when the holding host withdraws")

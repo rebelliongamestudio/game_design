@@ -189,9 +189,9 @@ func test_legitimacy_pays_less_where_the_king_has_proof() -> void:
 			[func(one: GameState) -> void: one.court.event_state_to_write()._raise_flag("knife_traced"), "exile_legitimacy_proven"]]:
 		var one := s.copy()
 		(case[0] as Callable).call(one)
-		var before := float(one.metrics["legitimacy"])
+		var before := one.realm.legitimacy
 		assert_true(sys.execute(__exile(CHANCELLOR), __settled(one)).ok)
-		assert_eq(float(one.metrics["legitimacy"]) - before, data.bal(case[1]), case[1])
+		assert_eq(one.realm.legitimacy - before, data.bal(case[1]), case[1])
 
 
 ## His kin at court hold it against the king for good: years later the tie stands where it fell,
@@ -238,9 +238,9 @@ func test_the_ledger_says_it_in_both_languages() -> void:
 ## can let him go. Then he is at court with nothing, and the feud stands.
 func test_a_cell_and_the_way_out_of_it() -> void:
 	assert_eq(Msg.key_of(sys.validate(__free(ANSEL), __settled(s))), "order.refused.free_not_held")
-	var before := float(s.metrics["legitimacy"])
+	var before := s.realm.legitimacy
 	assert_true(sys.execute(__jail(ANSEL), __settled(s)).ok)
-	assert_eq(float(s.metrics["legitimacy"]) - before, data.bal("imprison_legitimacy"))
+	assert_eq(s.realm.legitimacy - before, data.bal("imprison_legitimacy"))
 	assert_true((s.people.characters[ANSEL] as Character).is_held())
 	assert_true(FactionSystem.in_a_cell(s, ANSEL))
 	assert_true(TriggerDsl.evaluate("held=" + ANSEL, s, data), "the story reads the same mark")
@@ -248,11 +248,11 @@ func test_a_cell_and_the_way_out_of_it() -> void:
 	s.orders.cooldowns.clear()
 	assert_eq(__why(ANSEL), "order.refused.punish_in_a_cell")
 	assert_eq(StateRules.broken(data, s), [] as Array[String])
-	before = float(s.metrics["legitimacy"])
+	before = s.realm.legitimacy
 	var opinion := (s.people.characters[ANSEL] as Character).opinion
 	var fell := Tie.feeling(s, EDGAR, KING)
 	assert_true(sys.execute(__free(ANSEL), __settled(s)).ok)
-	assert_eq(float(s.metrics["legitimacy"]) - before, data.bal("free_legitimacy"))
+	assert_eq(s.realm.legitimacy - before, data.bal("free_legitimacy"))
 	assert_eq((s.people.characters[ANSEL] as Character).opinion - opinion, int(data.bal("free_opinion")))
 	assert_false((s.people.characters[ANSEL] as Character).is_held())
 	assert_true(FactionSystem.at_court(s, ANSEL))

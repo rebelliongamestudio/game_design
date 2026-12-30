@@ -7,8 +7,6 @@ var tick: int = 0
 ## thirtieth day's end is the tick). Saved.
 var day: int = 1
 var rng: Rng
-## The realm's figures by name; `default_metrics` has every one. The purses move through Purses alone.
-var metrics: Dictionary = {}
 ## The family name of the royal house, set as the reign is founded (CampaignFactory), and what the house was called
 ## before, "" for no other name (MapManors, HouseArms).
 var family_name := ""
@@ -233,7 +231,7 @@ var land := Land.new()
 var country := CountryData.new()
 ## The people of the reign, and what they feel, know and remember.
 var people := PeopleData.new()
-## What the realm keeps of its own affairs. (`metrics` and `world` are its figures, `houses` the houses' books.)
+## What the realm keeps of its own affairs, its figures with them; `world` has those that were moved from the pack's.
 var realm := RealmData.new()
 ## The supply lines and the camps left standing.
 var march := MarchData.new()
@@ -268,7 +266,7 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 50
+const SAVE_VERSION := 51
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 
@@ -276,7 +274,7 @@ func to_dict() -> Dictionary:
 	var saved := {
 		"version": SAVE_VERSION, "map_id": map_id,
 		"tick": encode_values(tick), "day": encode_values(day), "rng": rng.to_dict(),
-		"metrics": encode_values(metrics.duplicate()),
+		"metrics": null,
 		"purse_month": null, "gold_set_aside": null,
 		"characters": null, "council": null,
 		"relationships": null,
@@ -447,10 +445,6 @@ func copy() -> GameState:
 			s.set(name, v)
 	s.rng = rng.clone() if rng != null else null
 	s.news_posts = 0
-	# every metric the template names is present, as from_dict guarantees
-	for key: String in default_metrics().keys():
-		if not s.metrics.has(key):
-			s.metrics[key] = 0.0
 	return s
 
 static func from_dict(d: Dictionary) -> GameState:
@@ -470,10 +464,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.tick = int(decode_values(d["tick"]))
 	s.day = clampi(int(decode_values(d.get("day", 1))), 1, Calendar.DAYS_PER_TICK)
 	s.rng = Rng.from_dict(d["rng"])
-	s.metrics = decode_values(d["metrics"])
-	for key: String in default_metrics().keys():
-		if not s.metrics.has(key):
-			s.metrics[key] = 0.0
 	s.family_name = String(d.get("family_name", ""))
 	s.house_was = String(d.get("house_was", ""))
 	s.story_hold.read(decode_values(d.get("story_hold", {})))
@@ -490,34 +480,3 @@ static func from_dict(d: Dictionary) -> GameState:
 		subject.load_from(d)
 	return s
 
-
-## Every metric a campaign starts with, in one place: new_campaign seeds a
-## fresh state from it and GameState.from_dict fills whatever a save is
-## missing, so nothing that reads `state.metrics` can meet an absent key.
-## Called without a repository (from_dict has none at hand) every figure is
-## 0 — the honest default for the pools, and the save carries the rest.
-static func default_metrics(data: DataRepository = null) -> Dictionary:
-	var b := func(key: String) -> float: return 0.0 if data == null else data.bal(key)
-	return {
-		# The CROWN's pools — the realm's treasury and stores 
-		# (marked with the crown).
-		"treasury": b.call("start_treasury"),
-		"strategic": 0.0,
-		"grain": 0.0,  # the CIVIL pool; the key stays for its readers
-		# The LORD's own purse — what the player's house holds as lord of its
-		# own provinces and may spend freely (marked with
-		# the family's arms). Its own manors pay into it; manors inside the
-		# realm are bought from it.
-		"lord_gold": 0.0,
-		"lord_strategic": 0.0,
-		"lord_civil": 0.0,
-		"tax_rate": b.call("start_tax_rate"),
-		"tariff_rate": b.call("start_tariff_rate"),
-		"tax_income": 0.0,
-		"admin_capacity": b.call("admin_base"),
-		"legitimacy": b.call("start_metric_default"),
-		"unrest": 0.0,
-		"church_opinion": b.call("start_metric_default"),
-		"peasant_contentment": b.call("start_metric_default"),
-		"grain_ration": 0.0,
-	}

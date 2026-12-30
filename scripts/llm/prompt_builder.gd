@@ -104,7 +104,7 @@ static func realm_facts(kernel: Kernel) -> String:
 			"church_opinion", "peasant_contentment", "tax_income", "tax_rate"]:
 		if kernel.realm.has_figure(m):
 			var pool := GoodsFigure.pool_of(m)
-			var v := float(kernel.realm.figure(m))
+			var v := kernel.realm.figure(m)
 			parts.append("%s %s" % [m, str(int(v)) if pool == "" else __figure(kernel.data, pool, v)])
 	return ", ".join(parts) + ". Season: %s, year %d." % [kernel.time.season().to_lower(), kernel.time.year()]
 

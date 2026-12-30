@@ -148,7 +148,7 @@ static func __pay_tribute(repo: DataRepository, state: GameState, kingdom: Strin
 		ForeignRealm.edit_of(state, kingdom).tribute_row.paid = 0
 		return
 	var gold := owed.gold
-	var paid := mini(gold, maxi(int(state.metrics.get("treasury", 0.0)), 0))
+	var paid := mini(gold, maxi(int(state.realm.treasury), 0))
 	var why := Msg.make("realm.reason.tribute", {"kingdom": kingdom})
 	if paid > 0:
 		var line := WorldLedger.apply(repo, state, "metrics.treasury", -float(paid), why, "realm:" + kingdom)

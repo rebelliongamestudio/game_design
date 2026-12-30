@@ -38,7 +38,7 @@ func before_each() -> void:
 	for code: String in EnemyHost.regiments_of(s, main):
 		Play.place(repo, s, code, Play.town_m(repo, TownStores.depot(repo, s)) + Vector2i(60000, 0), ArmySystem.ORDER_STANDBY)
 	s.sight.enemy_food_news.append(EnemyFoodNews._make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, camp, ""))
-	s.metrics["treasury"] = 1000
+	s.realm.treasury = 1000
 
 
 ## Our regiment stands `metres` from the camp with the errand on its record.

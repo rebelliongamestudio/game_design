@@ -135,7 +135,7 @@ static func _settle(repo: DataRepository, state: GameState, id: String) -> Done:
 	var written := tx.work.army.proposal_to_write(id)
 	written.status = "fulfilled"
 	written.result = result
-	tx.commit(["metrics", "world"])
+	tx.commit(["world"])
 	return done
 
 

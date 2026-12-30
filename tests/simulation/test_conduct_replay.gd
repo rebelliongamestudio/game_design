@@ -34,7 +34,7 @@ func before_each() -> void:
 	state.force.men_marks.clear()
 	SuiteData.no_hazards(state)
 	state.army.grievance.clear()
-	state.metrics["legitimacy"] = 50.0
+	state.realm.legitimacy = 50.0
 	for c: String in state.regiments:
 		var e := Regiment.edit_of(state, c)
 		e.provisions.forage = ""

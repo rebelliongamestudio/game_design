@@ -300,10 +300,10 @@ func test_the_order_runs_and_charges_its_cost() -> void:
 	req.action_code = "ARMY_MARCH"
 	req.params = {"regiment": code, "x": dest.x, "y": dest.y}
 	assert_eq(actions.validate(req, s), Msg.ok())
-	var before: float = s.metrics["treasury"]
+	var before: float = s.realm.treasury
 	actions.execute(req, s)
 	assert_eq(s.post.couriers.size(), 1, "the order rides by courier (2026-09-27)")
-	assert_lt(s.metrics["treasury"], before, "every order carries a cost (invariant 8)")
+	assert_lt(s.realm.treasury, before, "every order carries a cost (invariant 8)")
 
 
 func test_the_weather_where_it_stands_scales_its_day() -> void:

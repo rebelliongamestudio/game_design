@@ -37,7 +37,7 @@ func before_each() -> void:
 	state.force.men_marks.clear()
 	SuiteData.no_hazards(state)
 	state.army.grievance.clear()
-	state.metrics["legitimacy"] = 50.0
+	state.realm.legitimacy = 50.0
 	for c: String in state.regiments:
 		var e := Regiment.edit_of(state, c)
 		e.provisions.forage = ""
@@ -343,7 +343,7 @@ func _check_havoc(starter: String, follower: String) -> void:
 	assert_eq(state.regiments[follower].provisions.forage_days, 1)
 	assert_eq(state.regiments[starter].provisions.forage_days, 1)
 	assert_true("forage_havoc" in _types(ev))
-	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001, "charged once, for the starter")
+	assert_almost_eq(state.realm.legitimacy, 47.0, 0.001, "charged once, for the starter")
 
 
 ## Two regiments on an enemy's land with no bread, under a law that forbids plunder.
@@ -359,12 +359,12 @@ func _plunder(codes: Array) -> Array:
 
 func test_the_crowns_name_pays_once_a_month_however_many_plunder() -> void:
 	assert_eq(_plunder([a, b]).size(), 2, "each is reported")
-	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001)
+	assert_almost_eq(state.realm.legitimacy, 47.0, 0.001)
 	state.tick += 1
 	for c: String in [a, b]:
 		Regiment.edit_of(state, c).provisions.forage = ""
 	_plunder([a, b])
-	assert_almost_eq(float(state.metrics["legitimacy"]), 44.0, 0.001, "and again the next month")
+	assert_almost_eq(state.realm.legitimacy, 44.0, 0.001, "and again the next month")
 
 
 func test_the_crown_does_not_answer_for_a_regiment_it_cannot_order() -> void:
@@ -373,9 +373,9 @@ func test_the_crown_does_not_answer_for_a_regiment_it_cannot_order() -> void:
 		Regiment.edit_of(state, c).house_service.service = Regiment.Service.new(state.absolute_day())
 	Regiment.edit_of(state, a).house_service.going_home = true
 	assert_eq(_plunder([a]).size(), 1, "it plunders all the same")
-	assert_almost_eq(float(state.metrics["legitimacy"]), 50.0, 0.001)
+	assert_almost_eq(state.realm.legitimacy, 50.0, 0.001)
 	_plunder([b])
-	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001, "one that serves him is his to answer for")
+	assert_almost_eq(state.realm.legitimacy, 47.0, 0.001, "one that serves him is his to answer for")
 
 
 func test_havoc_follower_takes_the_same_day_starter_first() -> void:

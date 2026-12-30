@@ -11,7 +11,7 @@ func before_each() -> void:
 
 func test_always_and_metrics() -> void:
 	assert_true(TriggerDsl.evaluate("always", s, data))
-	s.metrics["grain"] = 10.0
+	s.realm.grain = 10.0
 	assert_true(TriggerDsl.evaluate("grain<30", s, data))
 	assert_false(TriggerDsl.evaluate("grain>30", s, data))
 	assert_true(TriggerDsl.evaluate("grain<30&unrest>-1", s, data))
@@ -42,7 +42,7 @@ func test_action_since_and_flags() -> void:
 ## EV-18's lender calls in a loan: with an empty purse and no loan there is nothing to call in.
 func test_the_debt_that_comes_due_is_a_loan_the_crown_has() -> void:
 	var trigger: String = data.events_by_id["ev_18"].trigger
-	s.metrics["treasury"] = 0.0
+	s.realm.treasury = 0.0
 	assert_false(TriggerDsl.evaluate(trigger, s, data))
 	CrownLoans.borrow(data, s, "Harrow", 400, {})
 	assert_true(TriggerDsl.evaluate("in_debt", s, data))
