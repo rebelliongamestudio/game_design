@@ -83,7 +83,7 @@ func test_it_leaves_a_garrison_and_goes_for_the_next_target() -> void:
 	assert_ne(s.ai_hosts[main].target_id, town)
 	assert_eq(s.ai_hosts[garrison].mode, HostMind.MODE_HOLD)
 	assert_eq(s.ai_hosts[garrison].target_id, town)
-	assert_eq(s.occupations[town].host, garrison, "the town is the garrison's to hold")
+	assert_eq(s.land.occupation_of(town).host, garrison, "the town is the garrison's to hold")
 	assert_eq(HostMind.role_of(repo, s, garrison), HostMind.role_of(repo, s, main))
 	assert_true(_fit(s, garrison) * 1000 >= men * GARRISON_PERMILLE, "the garrison is as strong as the doctrine asks")
 	assert_gt(_fit(s, main), 0)
@@ -111,7 +111,7 @@ func test_the_town_stays_taken_while_the_host_is_away() -> void:
 	var s := _taken()
 	_think_after(s, HOLD_DAYS)
 	assert_eq(HostSieges.settle_day(repo, s, []).filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_liberated"), [])
-	assert_true(s.occupations.has(town))
+	assert_true(s.land.occupation_of(town) != null)
 	assert_false(SiegeSystem.target_held(repo, s, HostMind.KIND_TOWN, town))
 
 
@@ -123,7 +123,7 @@ func test_a_beaten_garrison_gives_the_town_back_and_the_host_goes_on() -> void:
 	EnemyAi.step_day(repo, s)
 	HostSieges.settle_day(repo, s, [])
 	assert_eq(s.ai_hosts[garrison].mode, HostMind.MODE_RETREAT)
-	assert_false(s.occupations.has(town), "the crown has its town again")
+	assert_false(s.land.occupation_of(town) != null, "the crown has its town again")
 	assert_eq(s.ai_hosts[main].mode, HostMind.MODE_ADVANCE)
 
 
@@ -138,7 +138,7 @@ func test_a_loaded_garrison_is_still_its_hosts() -> void:
 		Regiment.edit_of(s, c).tie.disengaging = 1
 	EnemyAi.step_day(repo, s)
 	HostSieges.settle_day(repo, s, [])
-	assert_false(s.occupations.has(town), "beaten after the load, it gives the town back")
+	assert_false(s.land.occupation_of(town) != null, "beaten after the load, it gives the town back")
 
 
 func test_a_garrison_never_sets_out() -> void:

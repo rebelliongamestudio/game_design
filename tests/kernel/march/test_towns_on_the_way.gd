@@ -60,7 +60,7 @@ func _use(c: String) -> int:
 
 ## `units` of the crown's in `town`.
 func _stock(units: int) -> void:
-	s.town_stock[town] = TownStock.new(units, 0, 0)
+	SuiteData.store_in(s, town, units, 0, 0)
 	TownStores.sync_metrics(repo, s)
 
 

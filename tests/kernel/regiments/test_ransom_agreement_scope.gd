@@ -5,7 +5,7 @@ const Personnel := preload("res://tests/kernel/personnel_helpers.gd")
 func _fixture(survivor: int) -> Dictionary:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := SuiteData.campaign(repo, 9447)
-	state.town_seat.clear() # These encounters contain mobile field columns.
+	SuiteData.no_seats(state) # These encounters contain mobile field columns.
 	var mine := state.regiments.keys()
 	mine.sort()
 	var foes := state.foes.keys()

@@ -165,7 +165,7 @@ func test_what_a_map_of_the_land_shows() -> void:
 	__edit(func(s: GameState) -> void:
 		var wall := TownWall.new(town, 1, 100)
 		wall.built = wall.days
-		s.town_walls.append(wall)
+		s.land.begin_wall(wall)
 		s.forage_stripped[province] = 1000000)
 	assert_eq(k.land.new_walls(), TownWalls.standing(k.state))
 	assert_eq(k.land.has_walls(town), TownWalls.has_walls(k.data, k.state, town))
@@ -179,13 +179,14 @@ func test_what_a_map_of_the_land_shows() -> void:
 
 func test_what_is_being_built() -> void:
 	assert_eq(k.land.paid_walls(), [] as Array[TownWall])
+	var town: String = k.data.burgs.keys()[0]
 	__edit(func(s: GameState) -> void:
-		s.town_walls.append(TownWall.new("a_town", 3, 90))
+		s.land.begin_wall(TownWall.new(town, 3, 90))
 		s.land.begin_work(ManorWork.new(k.data.manors.keys()[0], "mill")))
 	var walls := k.land.paid_walls()
-	assert_eq([walls.size(), walls[0].town, walls[0].days], [1, "a_town", 90])
+	assert_eq([walls.size(), walls[0].town, walls[0].days], [1, town, 90])
 	walls[0].done = 50
-	assert_eq(k.state.town_walls[0].done, 0, "a copy")
+	assert_eq(k.state.land.walls()[0].done, 0, "a copy")
 	var works := k.land.works_under_way()
 	assert_eq(works.size(), k.state.land.works_under_way().size())
 	assert_eq(works[-1].to_dict(), k.state.land.works_under_way()[-1].to_dict())

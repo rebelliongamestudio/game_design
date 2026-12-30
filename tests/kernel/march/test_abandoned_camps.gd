@@ -52,9 +52,9 @@ func __put(unit: String, at: Vector2i) -> void:
 	e.order = ArmySystem.ORDER_GARRISON
 	e.camp_town = ""
 	e.camp_state = null
-	for town: String in s.town_seat.keys():
-		if s.town_seat[town] == unit:
-			s.town_seat.erase(town)
+	for town: String in s.land.seated.keys():
+		if s.land.town(town).seat == unit:
+			s.land.seat_unit(town, "")
 
 
 func __encamp(unit: String, phase := CampSystem.CAMPED, progress := CampSystem.WHOLE) -> void:

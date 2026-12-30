@@ -112,7 +112,7 @@ static func meet(repo: DataRepository, state: GameState) -> Array:
 	if met.is_empty():   # a place that shows somebody must show him again when he is back
 		kept.merge({"waiting": waiting, "reach_m": view.reach_m, "from": from})
 	for code: String in met:
-		var seat: Variant = state.town_seat.find_key(code)
+		var seat: Variant = ArmySeats.in_play(repo, state).find_key(code)
 		TownMilitia.rouse(repo, state, code, String(seat) if seat != null else state.army_roster[code].camp_town)
 	return met
 

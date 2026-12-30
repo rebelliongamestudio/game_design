@@ -168,7 +168,7 @@ func test_town_takes_once_per_occupation() -> void:
 	# freed, then taken again on a later day: a new occupation, paid again
 	Play.place(repo, s, String(f.unit), f.away, ArmySystem.ORDER_STANDBY)
 	HostSieges.settle_day(repo, s, [])
-	assert_false(s.occupations.has(town), "freed")
+	assert_false(s.land.occupation_of(town) != null, "freed")
 	s.day += 1
 	_take(f)
 	assert_eq(s.town_takes.size(), 2, "a second occupation")

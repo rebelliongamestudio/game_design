@@ -23,7 +23,7 @@ func _standing(s: GameState, town: String, k: String) -> Array:
 		var r: Unit = s.army_roster[c]
 		if r.kingdom_code != k or s.foes.has(c) or s.regiments.has(c) or r.is_naval:
 			continue
-		if String(s.town_seat.get(town, "")) == c or r.camp_town == town:
+		if s.land.town(town).seat == c or r.camp_town == town:
 			out.append(c)
 	out.sort()
 	return out
@@ -35,7 +35,7 @@ func _woken() -> Dictionary:
 	var s := SuiteData.campaign(repo, 7)
 	repo = SuiteData.no_clearance(repo)
 	var raider := repo.resolve_realm("raider_realm")
-	var towns: Array = s.town_seat.keys()
+	var towns: Array = s.land.seated.keys()
 	towns.sort()
 	var town := ""
 	for t: String in towns:
@@ -154,8 +154,8 @@ func test_a_woken_unit_in_battle_waits() -> void:
 func test_a_town_lost_leaves_its_woken_units_foes() -> void:
 	var f := _woken()
 	var s: GameState = f.s
-	s.occupations[f.town] = Occupation.from_dict({"town": f.town, "occupier": repo.resolve_realm("player_realm"),
-		"from": repo.resolve_realm("raider_realm"), "house": "", "host": "", "by": "test", "day": 1, "cells": {}})
+	s.land.occupy(Occupation.from_dict({"town": f.town, "occupier": repo.resolve_realm("player_realm"),
+		"from": repo.resolve_realm("raider_realm"), "house": "", "host": "", "by": "test", "day": 1, "cells": {}}))
 	s.sieges.erase(f.id)
 	assert_eq(TownMilitia.send_back(repo, s, s.sight.sightings), [], "no town of theirs to go back to")
 	for c: String in f.standing:
@@ -174,7 +174,7 @@ func test_an_old_saves_siege_wakes_none() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var raider := repo.resolve_realm("raider_realm")
 	var town := ""
-	for t: String in s.town_seat:
+	for t: String in s.land.seated:
 		if MapOwnership.town_holder(repo, s, t) == raider:
 			town = t
 	var before := _standing(s, town, raider)

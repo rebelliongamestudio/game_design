@@ -323,7 +323,7 @@ func test_garrison_memo_matches_scan_and_expires_between_reads() -> void:
 	var ids: Array = ["regiment:missing", "town:missing"]
 	for code: String in s.regiments:
 		ids.append("regiment:" + code)
-	for town: String in s.town_seat:
+	for town: String in s.land.seated:
 		ids.append("town:" + town)
 	var expected := {}
 	for id: String in ids:
@@ -332,7 +332,7 @@ func test_garrison_memo_matches_scan_and_expires_between_reads() -> void:
 	for id: String in ids:
 		assert_eq(str(LedgerFlows.garrisons(data, s, id)), expected[id], id)
 	LedgerResolvers.end_memo()
-	s.town_seat.clear()
+	SuiteData.no_seats(s)
 	LedgerResolvers.begin_memo()
 	for code: String in s.regiments:
 		assert_eq(LedgerFlows.garrisons(data, s, "regiment:" + code), [], "the next read sees emptied town seats")

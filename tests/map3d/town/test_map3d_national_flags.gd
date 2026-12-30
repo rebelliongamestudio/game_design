@@ -107,7 +107,7 @@ func test_a_fallen_town_flies_its_occupiers_flag_until_it_is_won_back() -> void:
 		assert_same(flown.call(), _cloth_of(flags, pair[0]), "%s's own" % pair[0])
 		var owner := repo.resolve_realm(pair[0])
 		var taker := repo.resolve_realm(pair[1])
-		state.occupations[town] = Occupation.make(town, taker, owner, "", "", "a test", state.absolute_day(), {})
+		state.land.occupy(Occupation.make(town, taker, owner, "", "", "a test", state.absolute_day(), {}))
 		assert_same(flown.call(), _cloth_of(flags, pair[1]), "%s took it from %s" % [pair[1], pair[0]])
 		assert_eq(state.land.realm_of_town(town), owner, "the land has not changed hands")
 
@@ -115,7 +115,7 @@ func test_a_fallen_town_flies_its_occupiers_flag_until_it_is_won_back() -> void:
 		var again := _flags_over(repo, town, func() -> GameState: return loaded)
 		assert_same((again[1] as Callable).call(), _cloth_of(flags, pair[1]), "a loaded save flies it too")
 
-		state.occupations.erase(town)
+		state.land.end_occupation(town)
 		assert_same(flown.call(), _cloth_of(flags, pair[0]), "won back")
 
 func test_city_flag_follows_current_province_owner() -> void:

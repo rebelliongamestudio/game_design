@@ -195,7 +195,7 @@ func test_it_lets_go_of_what_bound_it_to_the_crown() -> void:
 		assert_null(entry.house_service.service)
 		assert_eq(entry.march.route_m, [])
 		assert_eq(ArmyGroups.group_of(s, code), "")
-		assert_false(s.march.supply_lines.has(code) or code in s.town_seat.values())
+		assert_false(s.march.supply_lines.has(code) or code in s.land.seated.values())
 
 
 func test_the_rebels_leave_the_court_and_their_seats() -> void:

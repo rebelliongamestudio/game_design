@@ -67,8 +67,8 @@ func __fight(code: String, won := true, day := came + 10, at_town := "", dead :=
 
 
 func __wall(built: int) -> void:
-	s.town_walls.append(TownWall.new(town, 1, 100))
-	TownWall.find(s, town).built = built
+	s.land.begin_wall(TownWall.new(town, 1, 100))
+	s.land.wall_to_write(town).built = built
 
 
 func __raise(code: String, done := true) -> void:
@@ -115,9 +115,9 @@ func test_a_wall_counts_where_a_host_came_to_it() -> void:
 	__fight(codes[0], true, came + 10, town)
 	assert_eq(__named(), WarPreparation.WALL)
 	assert_eq(WarPreparation.of(repo, s).params, {"town": town})
-	TownWall.find(s, town).built = came + 11
+	s.land.wall_to_write(town).built = came + 11
 	assert_eq(__named(), "", "it stood only after they had been there")
-	TownWall.find(s, town).built = 0
+	s.land.wall_to_write(town).built = 0
 	assert_eq(__named(), "", "a wall in building is none")
 
 

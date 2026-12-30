@@ -3,6 +3,8 @@ extends SessionTest
 ## the LEFT column while the MANORS tab is lit; a row centres and rings the
 ## manor on the map, activating it opens the card.
 
+const SuiteData := preload("res://tests/suite_data.gd")
+
 func _root() -> GameRoot:
 	var r: GameRoot = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(r)
@@ -62,7 +64,7 @@ func test_a_quiet_day_leaves_the_table_alone() -> void:
 	# every realm town stocked, so no garrison's town runs dry and files a
 	# supply letter today (a letter is something the table watches)
 	for t: String in TownStores.realm_towns(session.kernel.data, session.kernel.state):
-		session.fixture(func(s: GameState) -> void: s.town_stock[t] = TownStock.new(100000, 0, 0))
+		session.fixture(func(s: GameState) -> void: SuiteData.store_in(s, t, 100000, 0, 0))
 	session.fixture(func(st: GameState) -> void: TownStores.sync_metrics(session.kernel.data, st))
 	r.bottom_bar().button("MANORS").pressed.emit()
 	await wait_process_frames(2)

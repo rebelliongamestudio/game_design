@@ -33,7 +33,7 @@ func _hosts(standoff: bool) -> Dictionary:
 	if standoff:
 		SuiteData.with_standoff(repo)
 	var state := SuiteData.campaign(repo, 9446)
-	state.town_seat.clear()
+	SuiteData.no_seats(state)
 	state.ai_hosts.clear()
 	state.tick = 1
 	state.day = 5
@@ -133,7 +133,8 @@ func test_a_seated_or_captured_unit_does_not_step() -> void:
 	var kingdom: String = f.state.army_roster[f.a].kingdom_code
 	for town: String in f.repo.burgs:
 		if ArmySeats.holds(f.repo, f.state, kingdom, town):
-			f.state.town_seat = {town: f.a}
+			SuiteData.no_seats(f.state)
+			f.state.land.seat_unit(town, f.a)
 			break
 	assert_ne(ArmySeats.seated_in(f.repo, f.state, f.a), "")
 	_day(f)

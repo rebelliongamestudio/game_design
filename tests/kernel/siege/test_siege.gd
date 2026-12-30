@@ -196,7 +196,7 @@ func test_a_town_starves_when_its_stores_and_its_garrisons_are_spent() -> void:
 	var main := _host("main")
 	var g := String(_town_and_garrison(s)[1])
 	var town := _besiege(s, main, [g])
-	s.town_stock.erase(town)
+	s.land.drop_stock(town)
 	var carried := SuiteData.reloaded(s)
 	assert_gt(int(carried.regiments[g].supplies), 0, "the garrison carries its own")
 	assert_false(SiegeSystem.starving(repo, carried, town),
@@ -217,7 +217,7 @@ func test_a_besieged_garrison_is_fed_only_by_its_town() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var g := String(_town_and_garrison(s)[1])
 	var town := _besiege(s, main, [g])
-	s.town_stock.erase(town)
+	s.land.drop_stock(town)
 	Regiment.edit_of(s, g).supplies = 0
 	var free := SuiteData.reloaded(s)
 	HostIntent.turn(repo, free, main, "ADVANCE", "test")
@@ -473,7 +473,7 @@ func test_liberation_restores_a_non_default_prior_holder() -> void:
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
 	assert_eq(String(s.ai_hosts[main].mode), "HOLD")
 	assert_ne(MapManors.owner_of(repo, s, cell), buyer, "taken")
-	assert_eq(String(s.occupations[town].cells.get(str(cell), "")), buyer, "its holder kept")
+	assert_eq(String(s.land.occupation_of(town).cells.get(str(cell), "")), buyer, "its holder kept")
 	for c: String in HostMind.regiments_of(s, main):
 		Regiment.edit_of(s, c).tie.disengaging = 1
 	EnemyAi.step_day(repo, s)
@@ -508,7 +508,7 @@ func test_save_and_load_mid_occupation_continues_identically() -> void:
 	assert_true(SaveLoad.save_game(s, path), "saved")
 	var c := SuiteData.load_file(repo, path)
 	assert_eq(SaveLoad.state_hash(c), SaveLoad.state_hash(s), "the same state loaded")
-	assert_eq(c.occupations[town].cells, s.occupations[town].cells, "the holders before, kept")
+	assert_eq(c.land.occupation_of(town).cells, s.land.occupation_of(town).cells, "the holders before, kept")
 	for st: GameState in [s, c]:
 		HostSieges.settle_day(repo, st, [])  # a day held
 		for code: String in HostMind.regiments_of(st, main):
@@ -998,7 +998,7 @@ func test_a_beaten_holding_host_still_pays_spoils_and_frees_the_town() -> void:
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
 	assert_eq(String(s.ai_hosts[main].mode), "HOLD", "the town taken")
 	# the town's stores would come back with it (TownStores.hand_back): the sum below is the spoils'
-	Occupation.edit_of(s, town).put_stores(0)
+	s.land.occupation_to_write(town).put_stores(0)
 	s.ai_hosts[main].plunder = 600
 	# a fresh regiment of the crown's stands at the town, whatever the odds; the foes attack it
 	# and the table routs them

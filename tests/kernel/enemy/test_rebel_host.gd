@@ -138,7 +138,7 @@ func test_its_own_land_feeds_it_and_no_other() -> void:
 ## A town it takes is its first house's; the garrison it leaves is its own, and is part of it again at home.
 func test_a_town_and_its_garrison() -> void:
 	var town := __take_a_town()
-	assert_eq([s.occupations[town].occupier, s.occupations[town].house], [host, s.revolt.houses[0]])
+	assert_eq([s.land.occupation_of(town).occupier, s.land.occupation_of(town).house], [host, s.revolt.houses[0]])
 	assert_eq(s.town_losses.size(), 1)
 	assert_false(s.court.event_state.scheduled.any(func(b: Variant) -> bool: return b.event_id == WarBeats.LOST_TOWN),
 		"no scene about the raider realm")
@@ -163,7 +163,7 @@ func test_the_end_takes_the_host_off_the_map() -> void:
 	var town := __take_a_town()
 	Revolts.end(repo, s, Revolt.WON, "a test")
 	HostSieges.settle_day(repo, s, [])
-	assert_false(s.occupations.has(town))
+	assert_false(s.land.occupation_of(town) != null)
 	Revolts.step_day(repo, s)
 	assert_eq(HostMind.columns_of(s, host), [] as Array[String])
 	assert_false(s.ai_hosts.has(host))

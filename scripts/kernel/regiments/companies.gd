@@ -178,9 +178,9 @@ static func __leave(repo: DataRepository, state: GameState, company: String, why
 		return gone
 	NewsBus.post(repo, state, OrdersLapsed.of(code, reason))
 	ArmyGroups.leave(repo, state, code, reason)
-	for town: String in state.town_seat.keys():
-		if String(state.town_seat[town]) == code:
-			state.town_seat.erase(town)
+	for town: String in state.land.seated.keys():
+		if state.land.seated[town] == code:
+			state.land.seat_unit(town, "")
 	ArmyRoute.set_garrison(repo, state, code)
 	__forget_pay(state, code)
 	state.army.service_to_write(company).end(state.absolute_day(), why)

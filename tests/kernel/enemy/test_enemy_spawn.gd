@@ -113,8 +113,8 @@ func test_new_campaign_spawns_every_host() -> void:
 			assert_eq(int(f.morale), shape.morale)
 	assert_eq(s.foes.size(), seen, "no foe but the hosts'")
 	# a raised unit left its camp and seat: no foe holds a town
-	for town: String in s.town_seat:
-		assert_false(Units.is_foe(s, String(s.town_seat[town])), town + "'s seat is no foe's")
+	for town: String in s.land.seated:
+		assert_false(Units.is_foe(s, s.land.town(town).seat), town + "'s seat is no foe's")
 	for rc: String in s.foes:
 		assert_eq(String(s.foes[rc].camp_town), "", rc + " camps by no town")
 		assert_eq(ArmySeats.seated_in(repo, s, rc), "")

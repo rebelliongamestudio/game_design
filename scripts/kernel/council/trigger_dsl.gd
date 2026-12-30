@@ -198,7 +198,7 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 	if c.begins_with("town_held="):
 		# town_held=<host role>: a town one of them took is still the enemy's, held or his for good (TownPasses)
 		var holders := HostMind.hosts_in(data, state, c.substr(10))
-		return state.occupations.values().any(func(o: Occupation) -> bool: return o.host in holders) \
+		return state.land.occupied_towns().any(func(town: String) -> bool: return state.land.occupation_of(town).host in holders) \
 			or state.town_losses.any(func(l: TownTake.Loss) -> bool:
 				return l.host in holders and MapOwnership.town_holder(data, state, l.town) == SiegeSystem.kingdom_of(data, state, l.host))
 	if c.begins_with("field_held_by="):

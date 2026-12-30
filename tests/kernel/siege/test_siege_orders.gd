@@ -77,7 +77,7 @@ func test_the_kings_storm_is_fought_and_takes_the_town() -> void:
 	var fought := siege.engine.day_battles.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.START and e.field.town == town)
 	assert_eq(fought.size(), 1, "one battle at the town")
 	for _i: int in 6:
-		if siege.state.occupations.has(town):
+		if siege.state.land.occupation_of(town) != null:
 			break
 		siege.day()
 	assert_eq(MapOwnership.town_holder(repo, siege.state, town), repo.resolve_realm("player_realm"))

@@ -32,9 +32,9 @@ func _alone(keep: Array) -> GameState:
 			s.army_roster.erase(c)
 			s.regiments.erase(c)
 			s.foes.erase(c)
-	for t: String in s.town_seat.keys():
-		if not String(s.town_seat[t]) in keep:
-			s.town_seat.erase(t)
+	for t: String in s.land.seated.keys():
+		if not s.land.town(t).seat in keep:
+			s.land.seat_unit(t, "")
 	return s
 
 

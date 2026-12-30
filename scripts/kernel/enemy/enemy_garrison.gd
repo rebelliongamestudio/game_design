@@ -78,7 +78,7 @@ static func move_on(repo: DataRepository, state: GameState, host: String) -> voi
 	for code: String in stay:
 		Regiment.edit_of(state, code).host = garrison
 	if held != null:
-		Occupation.edit_of(state, town).hand_to(garrison)
+		state.land.occupation_to_write(town).hand_to(garrison)
 	__set_out(repo, state, host, town)
 	mind.aim(String(pick["kind"]), String(pick["id"]))
 	EnemyAi.march_host(repo, state, host)

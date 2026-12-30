@@ -139,7 +139,7 @@ func test_nobody_writes_what_the_land_hands_out() -> void:
 	for path: String in SourceCode.scripts():
 		if not path.begins_with("res://scripts/kernel/land/land"):
 			assert_eq(__written(SourceCode.of(path)), [] as Array[String], "%s: Land.move_province and Land.join write the land" % path)
-	for line: String in ["state.land.province(p).parent = 3", "s.land.manors_of(f(q)).pop_back()", "s.land.town(t).near[0] = 1", "s.land.at(id).children.append(4)", "s.land.works_under_way()[0].done = 3", "s.land.manor(c).buildings.erase(b)",
+	for line: String in ["state.land.province(p).parent = 3", "s.land.manors_of(f(q)).pop_back()", "s.land.town(t).near[0] = 1", "s.land.at(id).children.append(4)", "s.land.works_under_way()[0].done = 3", "s.land.manor(c).buildings.erase(b)", "s.land.town(t).stock.crown = 3",
 			"func f() -> void:\n\tvar here := state.land.manor(c)\n\there.parent = 1\n", "func f() -> void:\n\tvar all := s.land.manors_of(p)\n\tall.sort()\n"]:
 		assert_eq(__written(line).size(), 1, line)
 	for line: String in ["if s.land.province(p).parent == 3:", "s.land.manors_of(p).size()", "var n := s.land.manors_of(p).duplicate()",
@@ -216,11 +216,29 @@ func __a_town_with_country() -> Town:
 func __move_something() -> void:
 	var codes := repo.provinces.keys()
 	__work_a_manor(repo.manors.keys().pick_random())
+	__work_a_town(repo.burgs.keys().pick_random())
 	if randi() % 3 == 0:
 		land.move_province(codes.pick_random(), repo.kingdoms.keys().pick_random())
 	else:
 		var from: String = codes.filter(func(code: String) -> bool: return not land.manors_of(code).is_empty()).pick_random()
 		land.join(Array(land.manors_of(from)).slice(0, 1 + randi() % 4), codes.pick_random())
+
+
+## The same to a town; what it was given goes again a third of the time.
+func __work_a_town(town: String) -> void:
+	if randi() % 2 == 0:
+		land.seat_unit(town, "u%d" % (randi() % 9))
+		land.stock_to_fill(town).put("lord", randi() % 500)
+	if randi() % 2 == 0:
+		land.begin_wall(TownWall.new(town, randi() % 9, 90))
+		land.wall_to_write(town).work(4)
+	if randi() % 2 == 0:
+		land.occupy(Occupation.make(town, "a", "b", "Harrow", "", "", randi() % 9, {"1": "Rex"}))
+		land.occupation_to_write(town).count_day()
+	if randi() % 3 == 0:
+		land.seat_unit(town, "")
+		land.drop_stock(town)
+		land.end_occupation(town)
 
 
 ## One write of each kind to a manor, each half the time.
@@ -239,6 +257,9 @@ func __work_a_manor(cell: int) -> void:
 
 
 func __check_both_ways() -> void:
+	for town in land.towns:   # what is kept of all towns at once says what each says
+		assert_eq([land.seated.get(town.code, ""), town.id in land.stocked, town.id in land.occupied],
+			[town.seat, town.stock != null, town.occupation != null], town.code)
 	for list: Array in [land.realms, land.provinces, land.towns, land.manors]:
 		for place: Place in list:
 			assert_same(land.at(place.id), place)

@@ -28,7 +28,7 @@ func _seat_at(s: GameState, town: String, kingdom: String) -> Unit:
 	var reg := _reg_at(_xy(town), kingdom)
 	reg.regiment_code = "t_" + kingdom
 	s.army_roster[reg.regiment_code] = reg
-	s.town_seat[town] = reg.regiment_code
+	s.land.seat_unit(town, reg.regiment_code)
 	return reg
 
 func _works(code: String) -> String:
@@ -169,7 +169,7 @@ func test_the_works_follow_the_regiment() -> void:
 		# march in and arrive on the town's point: the seat is emptied first,
 		# so the arrival takes it
 		ArmyRoute.set_march(repo, s, code, at)
-		s.town_seat.erase(ArmyTerrain.town_at(repo, at))
+		s.land.seat_unit(ArmyTerrain.town_at(repo, at), "")
 		var m := MapCoords.pack_to_metres(repo, at)
 		Regiment.edit_of(s, code).x_m = m.x
 		Regiment.edit_of(s, code).y_m = m.y
@@ -225,7 +225,7 @@ func test_a_garrison_is_the_held_town_it_stands_in() -> void:
 			town = b
 			break
 	ArmyRoute.set_march(repo, s, code, _xy(town))
-	s.town_seat.erase(town)
+	s.land.seat_unit(town, "")
 	var m := MapCoords.pack_to_metres(repo, _xy(town))
 	Regiment.edit_of(s, code).x_m = m.x
 	Regiment.edit_of(s, code).y_m = m.y

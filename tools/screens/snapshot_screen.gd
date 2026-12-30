@@ -1564,8 +1564,8 @@ func _process(delta: float) -> void:
 			if _wall >= 0:
 				session.fixture(func(s: GameState) -> void:
 					TownWalls.begin(session.kernel.data, s, _town)
-					for day in mini(_wall, TownWall.find(s, _town).days):
-						TownWall.edit_of(s, _town).work(s.absolute_day()))
+					for day in mini(_wall, s.land.town(_town).wall.days):
+						s.land.wall_to_write(_town).work(s.absolute_day()))
 			var v3: Map3DView = _root.current_screen.map3d_view()
 			if v3 != null:
 				v3.look_at_pack(burg.at)
@@ -1679,7 +1679,7 @@ func _lay_town_carts() -> void:
 		return not Units.is_naval(repo, c, session.kernel.state) and ArmySystem.fit_count(repo, session.kernel.state, c) > 0)
 	codes.sort()
 	session.fixture(func(st: GameState) -> void:
-		st.town_stock[town] = TownStock.new(5000, 0, 0)
+		SuiteData.store_in(st, town, 5000, 0, 0)
 		TownStores.sync_metrics(repo, st)
 		for i in int(_town_carts[1]):
 			var unit := Regiment.edit_of(st, codes[i])

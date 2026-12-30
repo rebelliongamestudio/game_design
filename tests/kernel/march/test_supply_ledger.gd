@@ -174,7 +174,7 @@ func test_sells_to_skips_a_regiment_in_the_open_with_no_line() -> void:
 
 func test_the_town_card_says_how_long_its_stores_last() -> void:
 	_flow()
-	s.town_stock[town] = TownStock.new(600, 300, 100)
+	SuiteData.store_in(s, town, 600, 300, 100)
 	var draw := 0
 	for month: SupplyRoad.Month in SupplyRoad.months(repo, s):
 		if month.road.town == town:

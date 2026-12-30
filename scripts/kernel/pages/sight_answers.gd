@@ -51,7 +51,7 @@ static func __sight_key(state: GameState) -> Array:
 				empty.append(code)
 	return [state.get_instance_id(), state.absolute_day(), empty, rows,
 		StateRecord.revision_of(state.regiments), StateRecord.revision_of(state.foes),
-		StateRecord.revision_of(state.occupations), state.land.tree_revision]
+		state.land.held_revision, state.land.tree_revision]
 
 ## Whether the crown sees the foe `code` now; false for any other unit.
 func sees(code: String) -> bool:
@@ -136,7 +136,7 @@ func enemy_roads_key() -> int:
 			return 0
 		return hash([state.get_instance_id(), state.absolute_day(), StateRecord.revision_of_list(state.sight.enemy_food_news),
 			_table_key(state.ai_hosts), _table_key(state.sight.sightings), state.post.next_missive_id,
-			_table_key(state.regiments), _table_key(state.foes), _table_key(state.occupations)]))
+			_table_key(state.regiments), _table_key(state.foes), state.land.held_revision]))
 
 ## Where the enemy's camps lie that the crown knows of, pack px, by the host each feeds.
 func enemy_camps() -> Dictionary[String, Vector2]:
