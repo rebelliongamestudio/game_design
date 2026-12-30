@@ -40,6 +40,12 @@ static func find(state: GameState, id: String) -> PrisonerProposal:
 	return null
 
 
+## Whether there is a proposal `id` that `realm` must agree to.
+static func has_party(state: GameState, id: String, realm: String) -> bool:
+	var proposal := find(state, id)
+	return proposal != null and realm in proposal.frozen.required_parties
+
+
 static func edit_of(state: GameState, id: String) -> PrisonerProposal:
 	var proposal: PrisonerProposal = edit_in(state.prisoner_proposals, find(state, id))
 	proposal.touch()
