@@ -30,9 +30,9 @@ static func _candidates(repo: DataRepository, state: GameState, host_code: Strin
 static func _besieged(repo: DataRepository, state: GameState, host_code: String) -> Array[String]:
 	var out: Array[String] = []
 	var realm := SiegeSystem.kingdom_of(repo, state, host_code)
-	for id: String in state.sieges:
-		if state.sieges[id].defender == realm and SiegeSystem.target_held(repo, state, EnemyHost.KIND_RELIEF, state.sieges[id].town):
-			out.append(state.sieges[id].town)
+	for town in Siege.towns(state):
+		if Siege.at_town(state, town).defender == realm and SiegeSystem.target_held(repo, state, EnemyHost.KIND_RELIEF, town):
+			out.append(town)
 	out.sort()
 	return out
 

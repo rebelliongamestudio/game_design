@@ -43,7 +43,7 @@ func __lines() -> Dictionary:
 ## The first regiment of the rebels, seen today with `men`.
 func __see(men: int) -> void:
 	var code: String = EnemyHost.columns_of(s, s.revolt.host)[0]
-	Sighting.record(s, code, Sighting.unit_entry(s, code, Sighting.SEEN, men))
+	Sighting._record(s, code, Sighting.unit_entry(s, code, Sighting.SEEN, men))
 
 
 func __town(code: String) -> String:
@@ -105,7 +105,7 @@ func test_the_marshal_speaks_of_what_presses_most() -> void:
 	var siege := Siege.new()
 	siege.town = data.capital_of(data.resolve_realm("player_realm")).code
 	siege.hosts = [s.revolt.host] as Array[String]
-	s.sieges["a siege"] = siege
+	s.siege.put("a siege", siege)
 	assert_eq(__lines()["revolt_field"][1], "revolt_capital")
 
 

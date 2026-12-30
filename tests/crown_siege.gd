@@ -28,7 +28,7 @@ func _init(works := "town", data: DataRepository = null) -> void:
 	far = kings[1]
 	__stand_before(__enemy_town(func(code: String) -> bool:
 		return TownWalls.works_of(repo, state, code) == works and __garrison(code).is_empty() \
-			and not SiegeSystem.taken_cells(repo, state, code).is_empty()))
+			and not SiegeSystem._taken_cells(repo, state, code).is_empty()))
 	state.metrics["treasury"] = 1000
 
 

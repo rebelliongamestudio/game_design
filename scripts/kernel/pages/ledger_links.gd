@@ -90,7 +90,7 @@ static func part_of(repo: DataRepository, state: GameState, id: String) -> Array
 
 
 ## A manor's yield of `key` (tax, civil, strategic). The tax thread asks
-## Intel by the fact key a spy files it under ("tax", SpySystem.report), so
+## Intel by the fact key a spy files it under ("tax", SpySystem._report), so
 ## a report's estimate reaches it; the goods keep "gold" (no report carries
 ## them yet). It is what the realm gets of it (HeldLand.gives_the_realm): a manor a foe holds has no thread. A house's dues have their own thread (LedgerFlows.dues).
 static func yields(repo: DataRepository, state: GameState, id: String, key: String,

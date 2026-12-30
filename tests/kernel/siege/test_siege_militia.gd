@@ -97,7 +97,7 @@ func _foreign() -> Dictionary:
 	var urban := _urban(s, prov)
 	var held := MilitaryCohort.held_from(s, prov, TownMilitia.FIELD)
 	var id := SiegeOpening.open_units(repo, s, town, repo.resolve_realm("player_realm"), [unit], "task_test")
-	var militia: Array = s.sieges[id].militia
+	var militia: Array = s.siege.sieges[id].militia
 	return {"s": s, "town": town, "id": id, "code": "" if militia.is_empty() else String(militia[0]),
 		"want": want, "urban": urban, "held": held, "unit": unit, "prov": prov}
 
@@ -118,7 +118,7 @@ func _crown_town() -> Dictionary:
 	EnemyHostMarch._ensure_deployments(repo, s)
 	# the hand-set mind reads as an old save's (its `assault` key): forget that
 	# conversion, so the siege opens as a fresh one does
-	s.sieges.clear()
+	s.siege.sieges.clear()
 	return {"s": s, "town": town, "main": main, "rec": SiegeOpening.ensure_for(repo, s, main)}
 
 
@@ -200,7 +200,7 @@ func test_people_conserved_raise_dead_stand_down() -> void:
 		[MenMove.OfUnit.new(code, "fit", "dead", 10)], "test: ten fall on the walls")
 	assert_true(died.is_ok(), str(died.error))
 	assert_eq(_urban(s, f.prov), int(f.urban) - 10, "a death is the only debit")
-	s.sieges.erase(f.id)
+	s.siege.end(f.id)
 	var events := TownMilitia.stand_down(repo, s)
 	assert_eq(events.size(), 1)
 	assert_eq(String(events[0]["kind"]), "militia_stood_down")
@@ -222,7 +222,7 @@ func test_stand_down_waits_for_the_battle() -> void:
 	var f := _foreign()
 	var s: GameState = f.s
 	s.battles.append(Battle.from_dict({"id": 999, "att": {"units": [f.unit]}, "def": {"units": [f.code]}, "town": f.town}))
-	s.sieges.erase(f.id)
+	s.siege.end(f.id)
 	assert_eq(TownMilitia.stand_down(repo, s), [], "not while it fights")
 	assert_true(s.foes.has(f.code))
 	s.battles.clear()
@@ -236,7 +236,7 @@ func test_captives_keep_the_unit_row() -> void:
 	var code: String = f.code
 	MilitaryRoster.transfer_units(repo, s, "test:taken",
 		[MenMove.OfUnit.new(code, "fit", "captured_current", 5)], "test: five taken")
-	s.sieges.erase(f.id)
+	s.siege.end(f.id)
 	TownMilitia.stand_down(repo, s)
 	assert_true(s.army_roster.has(code) and s.military_rosters.has(code), "kept for its captives")
 	assert_eq(ArmySystem.fit_count(repo, s, code), 0, "the rest released")
@@ -260,7 +260,7 @@ func test_militia_round_trips_the_save() -> void:
 	var f := _foreign()
 	var s2 := SuiteData.reloaded(f.s)
 	assert_eq(Regiment.militia_town_of(s2, f.code), f.town)
-	assert_eq(s2.sieges[f.id].militia, [f.code])
+	assert_eq(s2.siege.sieges[f.id].militia, [f.code])
 	assert_true(s2.army_roster.has(f.code) and s2.military_rosters.has(f.code))
 
 
@@ -334,7 +334,7 @@ func test_the_letter_knows_a_militia_that_has_stood_down() -> void:
 		else:
 			BattleReport.leave(s, battle, code)
 			battle.def.units.assign([])
-		s.sieges.erase(f.id)
+		s.siege.end(f.id)
 		assert_eq(TownMilitia.stand_down(repo, s).size(), 1)
 		assert_false(s.foes.has(code) or s.army_roster.has(code), "gone before the letter")
 		var by_key := {}
@@ -368,7 +368,7 @@ func test_the_letter_of_a_declined_contact_knows_the_militia() -> void:
 	assert_false(BattleContacts.start_battle(repo, s, f.unit, code, "", events))
 	repo.derived_cache.drop(&"march_path")
 	assert_eq(events[0].kind, BattleNews.DECLINED)
-	s.sieges.erase(f.id)
+	s.siege.end(f.id)
 	TownMilitia.stand_down(repo, s)
 	assert_false(s.army_roster.has(code), "gone before the letter")
 	var letter := MissiveWriter.battle_report(repo, s, events)
@@ -464,9 +464,9 @@ func test_prisoners_of_a_militia_pass_to_the_regiment_at_the_town() -> void:
 		var crown := repo.resolve_realm("player_realm")
 		var sent := KingReport.new()
 		sent.custody = BattlePresentation.custody_observations(repo, s, crown)
-		s.battle_reports = [sent]
+		s.letters.battle_reports = [sent]
 		assert_eq(BattlePresentation.prisoner_view(repo, s, crown).current_count, 40)
-		s.sieges.clear()
+		s.siege.sieges.clear()
 		var letter := MissiveWriter.battle_report(repo, s, [], TownMilitia.stand_down(repo, s))
 		assert_false(s.regiments.has(code), "the militia is gone")
 		var told := Words.text(NameAnswers.of(repo, s), letter.facts[0].told())

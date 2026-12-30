@@ -209,7 +209,7 @@ func test_the_letters_name_the_rebels() -> void:
 	var ghost := Sighting.new()
 	ghost.kind = Sighting.KIND_HOST
 	ghost.code = host
-	assert_eq(Sight.label_of(repo, s, ghost)["key"], "sighting.host_rebels")
+	assert_eq(Sight._label_of(repo, s, ghost)["key"], "sighting.host_rebels")
 	var events: Array = []
 	for mode: String in ["ADVANCE", "DEPLOYING", "SIEGE", "RETREAT", "WITHDRAW"]:
 		events.append({"type": "host_advance" if mode == "ADVANCE" else "host_mode", "host": host, "mode": mode})

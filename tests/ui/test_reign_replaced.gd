@@ -3,6 +3,7 @@ extends "res://tests/ui/battle_window_test.gd"
 ## old one stands over it, whichever were open, and none holds its clock.
 
 
+const SavesList := preload("res://tests/ui/saves_list.gd")
 func before_each() -> void:
 	super()
 	LookTables.numbers["map3d_default"] = 0.0   # one test alone needs the map open
@@ -33,15 +34,12 @@ func __saved_court() -> GameRoot:
 ## Saves a reign that is under way: its title card is behind it, so a load brings none.
 func __save() -> void:
 	session.run(&"mark_card_seen", ["title"])
-	assert_true(session.run(&"save_campaign", [session.save_path, 1]))
+	assert_true(session.run(&"save_campaign", [save_path(), 1]))
 
 
 func __load(root: GameRoot) -> void:
 	session.menu_requested.emit()
-	var row := root.pause_menu().get_node("Panel/Col/LoadGame") as Button
-	if session.kernel.unsaved:
-		row.pressed.emit()   # an unsaved reign: the first press only asks
-	row.pressed.emit()
+	await SavesList.go_on_with(root)
 	await wait_process_frames(3)
 
 

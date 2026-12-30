@@ -2,7 +2,7 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
 ## The cost of a lost town (not
-## a Game Over): DefeatSystem.on_town_lost takes battle_defeat_treasury_permille
+## a Game Over): DefeatSystem._on_town_lost takes battle_defeat_treasury_permille
 ## of the crown's treasury and battle_defeat_morale of the people's contentment
 ## (each a WorldLedger line with its reason), moves every councillor's opinion
 ## by battle_defeat_opinion scaled through OpinionDrift's ideology weight (the
@@ -112,7 +112,7 @@ func test_treasury_hit() -> void:
 	var town := String(_town_and_garrison(s)[0])
 	var host := _host("main")
 	s.metrics["treasury"] = 10000.0
-	var ev := DefeatSystem.on_town_lost(repo, s, town, host)
+	var ev := DefeatSystem._on_town_lost(repo, s, town, host)
 	assert_eq(int(s.metrics["treasury"]), 8500, "10000 - 10000 x 150 / 1000")
 	var lines := _log_of(s, "metrics.treasury", "defeat")
 	assert_eq(lines.size(), 1, "one ledger line")
@@ -128,7 +128,7 @@ func test_treasury_hit_is_whole_gold_rounded_down() -> void:
 	for case: Array in [[10001, 8501], [7, 6], [1, 1]]:
 		var s := SuiteData.campaign(repo, 7)
 		s.metrics["treasury"] = float(case[0])
-		DefeatSystem.on_town_lost(repo, s, String(_town_and_garrison(s)[0]), _host("main"))
+		DefeatSystem._on_town_lost(repo, s, String(_town_and_garrison(s)[0]), _host("main"))
 		assert_eq(int(s.metrics["treasury"]), int(case[1]), "treasury %d" % case[0])
 
 
@@ -139,13 +139,13 @@ func test_treasury_never_goes_negative_from_a_loss() -> void:
 	for start: int in [0, -500]:
 		var s := SuiteData.campaign(repo, 7)
 		s.metrics["treasury"] = float(start)
-		DefeatSystem.on_town_lost(repo, s, String(_town_and_garrison(s)[0]), _host("main"))
+		DefeatSystem._on_town_lost(repo, s, String(_town_and_garrison(s)[0]), _host("main"))
 		assert_eq(int(s.metrics["treasury"]), start, "nothing taken from %d" % start)
 		assert_eq(_log_of(s, "metrics.treasury", "defeat").size(), 0, "no empty ledger line")
 	var s2 := SuiteData.campaign(repo, 7)
 	s2.metrics["treasury"] = 3.0
 	repo.balance["battle_defeat_treasury_permille"] = 1000.0
-	DefeatSystem.on_town_lost(repo, s2, String(_town_and_garrison(s2)[0]), _host("main"))
+	DefeatSystem._on_town_lost(repo, s2, String(_town_and_garrison(s2)[0]), _host("main"))
 	assert_eq(int(s2.metrics["treasury"]), 0, "even the whole of it leaves 0, not less")
 
 
@@ -156,7 +156,7 @@ func test_morale_hit_has_a_reason() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var town := String(_town_and_garrison(s)[0])
 	s.metrics["peasant_contentment"] = 50.0
-	DefeatSystem.on_town_lost(repo, s, town, _host("main"))
+	DefeatSystem._on_town_lost(repo, s, town, _host("main"))
 	assert_eq(int(s.metrics["peasant_contentment"]), 42, "50 - 8")
 	var lines := _log_of(s, "metrics.peasant_contentment", "defeat")
 	assert_eq(lines.size(), 1)
@@ -165,7 +165,7 @@ func test_morale_hit_has_a_reason() -> void:
 	# clamped at the schema's floor: the reason names what fell
 	var s2 := SuiteData.campaign(repo, 7)
 	s2.metrics["peasant_contentment"] = 5.0
-	var ev2 := DefeatSystem.on_town_lost(repo, s2, town, _host("main"))
+	var ev2 := DefeatSystem._on_town_lost(repo, s2, town, _host("main"))
 	assert_eq(int(s2.metrics["peasant_contentment"]), 0, "5 - 8 clamps to the schema's 0")
 	var lines2 := _log_of(s2, "metrics.peasant_contentment", "defeat")
 	assert_eq(lines2.size(), 1)
@@ -174,7 +174,7 @@ func test_morale_hit_has_a_reason() -> void:
 	# nothing left to fall: no line at all
 	var s3 := SuiteData.campaign(repo, 7)
 	s3.metrics["peasant_contentment"] = 0.0
-	var ev3 := DefeatSystem.on_town_lost(repo, s3, town, _host("main"))
+	var ev3 := DefeatSystem._on_town_lost(repo, s3, town, _host("main"))
 	assert_eq(_log_of(s3, "metrics.peasant_contentment", "defeat").size(), 0, "no zero line")
 	assert_eq(ev3.morale, 0)
 
@@ -201,7 +201,7 @@ func test_every_councillor_opinion_change_has_a_reason() -> void:
 	assert_eq([int(ch.ideology["militarism"]), int(ch.ideology["expansionism"]),
 		int(ch.ideology["policy_sensitivity"]), int(ch.attributes["pragmatism"])], [-30, -20, 80, 30])
 	var before := _opinions(s)
-	var ev := DefeatSystem.on_town_lost(repo, s, town, _host("main"))
+	var ev := DefeatSystem._on_town_lost(repo, s, town, _host("main"))
 	var want := {"marshal": -6, "chaplain": -4, "chancellor": -5}
 	for seat: String in want:
 		var c: Character = s.characters[s.council[seat]]
@@ -286,7 +286,7 @@ func test_a_town_after_a_town_is_not_told_in_the_same_words() -> void:
 ## The town falls to `host` as in SiegeSystem: the news of it, then what it costs.
 func __lose(s: GameState, town: String, host: String) -> SiegeNews.Cost:
 	NewsBus.post(repo, s, TownFell.of(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"), host, false))
-	return DefeatSystem.on_town_lost(repo, s, town, host)
+	return DefeatSystem._on_town_lost(repo, s, town, host)
 
 
 ## The war beat that the month's council opens on, "" for none.

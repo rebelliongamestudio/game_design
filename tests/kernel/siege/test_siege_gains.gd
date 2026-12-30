@@ -40,7 +40,7 @@ func _ready_to_take() -> Dictionary:
 	codes.sort()
 	for t: String in codes:
 		if MapOwnership.town_holder(repo, s, t) == raider and ArmyGround.defenders_of(repo, s, t).is_empty() \
-				and not SiegeSystem.taken_cells(repo, s, t).is_empty():
+				and not SiegeSystem._taken_cells(repo, s, t).is_empty():
 			town = t
 			break
 	assert_ne(town, "", "an undefended town of the raider realm")
@@ -117,10 +117,10 @@ func test_council_gain_is_hand_computed() -> void:
 
 
 func test_opinion_gain_is_never_a_loss() -> void:
-	assert_eq(SiegeSystem.opinion_gain(5, -1.0), 0)
-	assert_eq(SiegeSystem.opinion_gain(5, -3.0), 0, "clamped")
-	assert_eq(SiegeSystem.opinion_gain(5, 1.0), 10)
-	assert_eq(SiegeSystem.opinion_gain(5, 0.2882), 6)
+	assert_eq(SiegeSystem._opinion_gain(5, -1.0), 0)
+	assert_eq(SiegeSystem._opinion_gain(5, -3.0), 0, "clamped")
+	assert_eq(SiegeSystem._opinion_gain(5, 1.0), 10)
+	assert_eq(SiegeSystem._opinion_gain(5, 0.2882), 6)
 
 
 ## --- the sack ---------------------------------------------------------------
@@ -160,7 +160,7 @@ func test_town_takes_once_per_occupation() -> void:
 	assert_eq(StateRecord.save_list(s.town_takes), [{"town": town, "day": s.absolute_day()}], "the key")
 	var marshal: Character = s.characters[s.council["marshal"]]
 	var mo := marshal.opinion
-	assert_eq(SiegeSystem.occupation_gains(repo, s, town, repo.resolve_realm("raider_realm"), [String(f.unit)], 100),
+	assert_eq(SiegeSystem._occupation_gains(repo, s, town, repo.resolve_realm("raider_realm"), [String(f.unit)], 100),
 		{"opinion": [], "sack": 0}, "the same occupation pays once")
 	assert_eq(marshal.opinion, mo)
 	var back := SuiteData.reloaded(s)

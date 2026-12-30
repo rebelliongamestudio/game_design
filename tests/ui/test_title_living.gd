@@ -33,14 +33,14 @@ func test_the_title_is_the_living_realm_layout() -> void:
 ## with no save it cannot be pressed; with one, the reign resumes and
 ## the title's frame is laid on the court's table like a new reign's.
 func test_continue_without_a_save_stays_on_the_title() -> void:
-	var path := session.save_path
-	session.save_path = "user://no_such_realm.json"
+	var kept := session.saves
+	session.saves = SavedReigns.new("user://no_such_folder")
 	var r := _root()
 	await wait_process_frames(2)
 	assert_true(r.current_screen.row("LoadGame").disabled, "nothing to go on with: it cannot be pressed")
 	r.current_screen.row("LoadGame").pressed.emit()   # a save lost since the title opened
 	await wait_process_frames(2)
-	session.save_path = path
+	session.saves = kept
 	assert_true(r.current_screen is MainMenu, "nothing to continue: the title stays")
 
 func test_continue_the_chronicle_lays_the_map_on_the_table() -> void:
@@ -50,7 +50,7 @@ func test_continue_the_chronicle_lays_the_map_on_the_table() -> void:
 	await wait_process_frames(2)
 	if session.kernel.state.court.pending_event != null:
 		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
-	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
+	assert_true(session.run(&"save_campaign", [save_path(), session.clock.resume_speed]))
 	session.menu_requested.emit()
 	r.pause_menu().find_child("Restart", true, false).pressed.emit()
 	await wait_process_frames(2)

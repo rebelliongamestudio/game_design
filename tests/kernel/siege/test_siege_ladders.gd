@@ -2,7 +2,7 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
 ## When a town can be stormed, and when a host storms it (SiegeStorm.possible, wanted): the men at
-## the ladders make them (SiegeTactics.make_ladders), walls are stormed by ladders or a breach and
+## the ladders make them (SiegeTactics._make_ladders), walls are stormed by ladders or a breach and
 ## an open town at any time, a storm thrown back loses the ladders, and a host waits for its days of
 ## rest and its odds, but not before a starving town.
 
@@ -62,7 +62,7 @@ func _doctrine(shares: Dictionary, odds: int, rest: int) -> void:
 
 
 func _kinds(id: String) -> Array:
-	return s.sieges[id].history.map(func(line: Siege.Line) -> String: return line.kind)
+	return s.siege.sieges[id].history.map(func(line: Siege.Line) -> String: return line.kind)
 
 
 func test_the_work_is_data() -> void:
@@ -74,27 +74,27 @@ func test_the_work_is_data() -> void:
 func test_the_men_at_the_ladders_make_them() -> void:
 	_doctrine({"ladders": 1000}, 1001, 0)
 	var id := _besiege(WALLS)
-	SiegeTactics.day(repo, s, id)
+	SiegeTactics._day(repo, s, id)
 	var men := SiegeTactics.men_for(repo, s, id, "ladders")
 	assert_gt(men, 0)
 	repo.siege_tactics["walls"].ladder_man_days = 2 * men + 1   # the third day finishes them
 	for day: int in 2:
-		SiegeTactics.make_ladders(repo, s, id)
-		assert_eq(s.sieges[id].ladders, men * (day + 1), "a day's work a man")
-		assert_false(SiegeStorm.possible(repo, s, s.sieges[id]), "not on day %d" % (day + 1))
-	SiegeTactics.make_ladders(repo, s, id)
-	assert_eq(s.sieges[id].ladders, 2 * men + 1, "and no more than they take")
-	assert_true(SiegeStorm.possible(repo, s, s.sieges[id]))
-	SiegeTactics.make_ladders(repo, s, id)
+		SiegeTactics._make_ladders(repo, s, id)
+		assert_eq(s.siege.sieges[id].ladders, men * (day + 1), "a day's work a man")
+		assert_false(SiegeStorm.possible(repo, s, s.siege.sieges[id]), "not on day %d" % (day + 1))
+	SiegeTactics._make_ladders(repo, s, id)
+	assert_eq(s.siege.sieges[id].ladders, 2 * men + 1, "and no more than they take")
+	assert_true(SiegeStorm.possible(repo, s, s.siege.sieges[id]))
+	SiegeTactics._make_ladders(repo, s, id)
 	assert_eq(_kinds(id), ["ladders_ready"], "told once")
 
 
 func test_what_can_be_stormed() -> void:
 	var id := _besiege(WALLS)
-	assert_false(SiegeStorm.possible(repo, s, s.sieges[id]), "whole walls and no ladders")
-	Siege.edit_of(s, id).bombarded(0, 0, 0, 100, true)
-	assert_true(SiegeStorm.possible(repo, s, s.sieges[id]), "a breach")
-	assert_true(SiegeStorm.possible(repo, s, s.sieges[_besiege(OPEN)]), "an open town at any time")
+	assert_false(SiegeStorm.possible(repo, s, s.siege.sieges[id]), "whole walls and no ladders")
+	s.siege.siege_to_write(id)._bombarded(0, 0, 0, 100, true)
+	assert_true(SiegeStorm.possible(repo, s, s.siege.sieges[id]), "a breach")
+	assert_true(SiegeStorm.possible(repo, s, s.siege.sieges[_besiege(OPEN)]), "an open town at any time")
 
 
 func test_a_host_without_ladders_never_storms_walls() -> void:
@@ -102,7 +102,7 @@ func test_a_host_without_ladders_never_storms_walls() -> void:
 	var id := _besiege(WALLS)
 	for _day: int in 4:
 		HostSieges.settle_day(repo, s, [])
-		assert_false(s.sieges[id].assault, "it waits before the walls")
+		assert_false(s.siege.sieges[id].assault, "it waits before the walls")
 
 
 func test_a_host_waits_for_its_odds_and_its_rest() -> void:
@@ -110,33 +110,33 @@ func test_a_host_waits_for_its_odds_and_its_rest() -> void:
 	var id := _besiege(OPEN)
 	var odds := SiegeStorm.odds(repo, s, id)
 	assert_between(odds, 1, 1000)
-	assert_false(SiegeStorm.wanted(repo, s, id), "it has only sat down")
-	var rec := Siege.edit_of(s, id)
-	rec.count_day()
-	rec.count_day()
+	assert_false(SiegeStorm._wanted(repo, s, id), "it has only sat down")
+	var rec := s.siege.siege_to_write(id)
+	rec._count_day()
+	rec._count_day()
 	var doctrine := EnemyHost.doctrine_of(repo, s, host)
 	doctrine.storm_odds_permille = odds
-	assert_true(SiegeStorm.wanted(repo, s, id), "rested, at just its odds")
+	assert_true(SiegeStorm._wanted(repo, s, id), "rested, at just its odds")
 	doctrine.storm_odds_permille = odds + 1
-	assert_false(SiegeStorm.wanted(repo, s, id), "not below them")
+	assert_false(SiegeStorm._wanted(repo, s, id), "not below them")
 
 
 func test_a_starving_town_is_stormed_at_any_odds() -> void:
 	_doctrine({"blockade": 1000}, 1001, 99)
 	var id := _besiege(OPEN)
-	assert_false(SiegeStorm.wanted(repo, s, id))
+	assert_false(SiegeStorm._wanted(repo, s, id))
 	s.land.drop_stock(town)
 	Regiment.edit_of(s, guard).supplies = 0
 	assert_true(SiegeSystem.starving(repo, s, town))
-	assert_true(SiegeStorm.wanted(repo, s, id))
+	assert_true(SiegeStorm._wanted(repo, s, id))
 
 
 func test_the_odds_count_the_works_as_they_stand() -> void:
 	var id := _besiege(WALLS)
 	var whole := SiegeStorm.odds(repo, s, id)
-	Siege.edit_of(s, id).bombarded(0, 0, 0, 500, false)
+	s.siege.siege_to_write(id)._bombarded(0, 0, 0, 500, false)
 	var worn := SiegeStorm.odds(repo, s, id)
-	Siege.edit_of(s, id).bombarded(0, 0, 0, 100, true)
+	s.siege.siege_to_write(id)._bombarded(0, 0, 0, 100, true)
 	assert_gt(worn, whole, "battered walls are worth less")
 	assert_gt(SiegeStorm.odds(repo, s, id), worn, "a breach leaves none")
 
@@ -145,15 +145,15 @@ func test_a_storm_thrown_back_loses_the_ladders() -> void:
 	SuiteData.only_tier(repo, "attacker_routed")
 	_doctrine({"blockade": 1000}, 1001, 99)
 	var id := _besiege(WALLS)
-	Siege.edit_of(s, id).set_ladders(repo.siege_tactics["walls"].ladder_man_days)
-	Siege.edit_of(s, id).bombarded(1, 0, 0, 600, false)
-	Siege.edit_of(s, id).arm_assault(true)
+	s.siege.siege_to_write(id)._set_ladders(repo.siege_tactics["walls"].ladder_man_days)
+	s.siege.siege_to_write(id)._bombarded(1, 0, 0, 600, false)
+	s.siege.siege_to_write(id)._arm_assault(true)
 	for _day: int in 10:
-		if s.sieges[id].ladders == 0:
+		if s.siege.sieges[id].ladders == 0:
 			break
 		HostSieges.settle_day(repo, s, BattleDay.settle_day(repo, s))
 		s.day += 1
-	var rec: Siege = s.sieges[id]
+	var rec: Siege = s.siege.sieges[id]
 	assert_eq(rec.ladders, 0, "thrown down")
 	assert_true("ladders_lost" in _kinds(id))
 	assert_lte(rec.quiet_days, 1, "and the host rests anew")
@@ -171,13 +171,13 @@ func test_the_map_is_told_of_the_ladders_the_breach_and_the_storm() -> void:
 	assert_eq([_ring().ladders, _ring().scaled, _ring().breached], [0, false, false])
 	var work: int = repo.siege_tactics["walls"].ladder_man_days
 	@warning_ignore("integer_division")
-	Siege.edit_of(s, id).set_ladders(work / 2)
+	s.siege.siege_to_write(id)._set_ladders(work / 2)
 	assert_eq(_ring().ladders, 50)
-	Siege.edit_of(s, id).set_ladders(work)
-	Siege.edit_of(s, id).arm_assault(true)
+	s.siege.siege_to_write(id)._set_ladders(work)
+	s.siege.siege_to_write(id)._arm_assault(true)
 	SiegeStorm.day(repo, s, [])
 	assert_eq([_ring().ladders, _ring().scaled], [100, true], "they storm over the walls")
-	Siege.edit_of(s, id).bombarded(0, 0, 0, 100, true)
+	s.siege.siege_to_write(id)._bombarded(0, 0, 0, 100, true)
 	assert_eq([_ring().scaled, _ring().breached], [false, true], "through the breach they need no ladders")
 
 
@@ -188,8 +188,8 @@ func test_before_an_open_town_the_map_is_told_of_no_ladders() -> void:
 
 func test_a_save_keeps_the_ladders() -> void:
 	var id := _besiege(WALLS)
-	Siege.edit_of(s, id).set_ladders(321)
-	Siege.edit_of(s, id).count_day()
+	s.siege.siege_to_write(id)._set_ladders(321)
+	s.siege.siege_to_write(id)._count_day()
 	var back := SuiteData.reloaded(s)
-	assert_eq([back.sieges[id].ladders, back.sieges[id].quiet_days], [321, 1])
+	assert_eq([back.siege.sieges[id].ladders, back.siege.sieges[id].quiet_days], [321, 1])
 	assert_eq(back.to_dict(), s.to_dict())

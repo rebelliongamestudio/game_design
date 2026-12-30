@@ -19,7 +19,7 @@ const BREAKING_GUN := "bombard"
 ## The men unit `code` gives a siege of `town` today: its fit men less its
 ## prisoners' guards (PrisonerBurden.guard_count); none while it fights a
 ## battle that is not at the town.
-static func men_of(repo: DataRepository, state: GameState, code: String, town: String) -> int:
+static func _men_of(repo: DataRepository, state: GameState, code: String, town: String) -> int:
 	var b := Battle.of(state, code)
 	if b != null and b.town != town:
 		return 0
@@ -28,10 +28,10 @@ static func men_of(repo: DataRepository, state: GameState, code: String, town: S
 
 ## Record `id`'s pool today: men_of over its stationed besiegers.
 static func pool(repo: DataRepository, state: GameState, id: String) -> int:
-	var town: String = state.sieges[id].town
+	var town: String = Siege.by_id(state, id).town
 	var total := 0
 	for c: String in SiegeGround.stationed(repo, state, id):
-		total += men_of(repo, state, c, town)
+		total += _men_of(repo, state, c, town)
 	return total
 
 
@@ -67,20 +67,20 @@ static func whole(alloc: Dictionary) -> Dictionary:
 
 ## The commander receives plan `alloc` for record `id`: {alloc} stored, or
 ## {error} (refusal) with the plan kept.
-static func allocate(repo: DataRepository, state: GameState, id: String, alloc: Dictionary) -> Dictionary:
-	if not state.sieges.has(id):
+static func _allocate(repo: DataRepository, state: GameState, id: String, alloc: Dictionary) -> Dictionary:
+	if Siege.by_id(state, id) == null:
 		return {"error": Msg.diag("siege_tactics.no_siege", {"id": id})}
 	var why: Variant = refusal(alloc, pool(repo, state, id))
 	if not Msg.is_blank(why):
 		return {"error": why}
-	var rec := Siege.edit_of(state, id)
-	rec.set_plan(whole(alloc))
+	var rec := state.siege.siege_to_write(id)
+	rec._set_plan(whole(alloc))
 	return {"alloc": rec.alloc.duplicate()}
 
 
 ## Cuts `alloc` (in place) to `men`, the excess taken in CUT_ORDER. One
 ## {tactic, from, to} a tactic cut; [] when it fits.
-static func cut(alloc: Dictionary, men: int) -> Array:
+static func _cut(alloc: Dictionary, men: int) -> Array:
 	var over := -maxi(0, men)
 	for t: String in AiDoctrine.SIEGE_TACTICS:
 		over += int(alloc.get(t, 0))
@@ -100,7 +100,7 @@ static func cut(alloc: Dictionary, men: int) -> Array:
 
 ## The plan a doctrine row makes of `men`: its siege_<tactic>_permille shares
 ## (TownStores.apportion, largest remainder), whole men summing to `men`.
-static func plan(doctrine: AiDoctrine, men: int) -> Dictionary:
+static func _plan(doctrine: AiDoctrine, men: int) -> Dictionary:
 	var weights := {}
 	for t: String in AiDoctrine.SIEGE_TACTICS:
 		weights[t] = int(doctrine.siege_shares.get(t, 0))
@@ -109,31 +109,31 @@ static func plan(doctrine: AiDoctrine, men: int) -> Dictionary:
 
 ## Record `id`'s plan for today (SiegeSystem.siege_day, before the blockade):
 ## an AI record plans its pool by its leading host's doctrine, those with nothing to dig at the
-## blockade (SiegeMine.spare); a standing plan
+## blockade (SiegeMine._spare); a standing plan
 ## (the crown's) is cut to the pool, each cut a line in `history`
 ## (a Siege.Line, alloc_cut).
-static func day(repo: DataRepository, state: GameState, id: String) -> void:
-	var rec: Siege = state.sieges[id]
+static func _day(repo: DataRepository, state: GameState, id: String) -> void:
+	var rec := Siege.by_id(state, id)
 	var men := pool(repo, state, id)
 	if rec.attacker != repo.resolve_realm("player_realm"):
 		var lead := SiegeGround.lead_of(repo, state, rec.town)
-		Siege.edit_of(state, id).set_plan(SiegeMine.spare(repo, state, rec, plan(EnemyHost.doctrine_of(repo, state, lead), men)))
+		state.siege.siege_to_write(id)._set_plan(SiegeMine._spare(repo, state, rec, _plan(EnemyHost.doctrine_of(repo, state, lead), men)))
 		return
 	if rec.alloc.is_empty():
 		return
 	var lines: Array[Siege.Line] = []
-	for c: Dictionary in cut(rec.alloc, men):
+	for c: Dictionary in _cut(rec.alloc, men):
 		lines.append(Siege.Line.cut(state.absolute_day(), String(c["tactic"]), int(c["from"]), int(c["to"]),
 			Msg.make("siege.history.alloc_cut", {"town": rec.town, "men": men, "tactic": word(String(c["tactic"])),
 				"from": int(c["from"]), "to": int(c["to"])})))
-	rec = Siege.edit_of(state, id)
-	rec.add_lines(lines)
+	rec = state.siege.siege_to_write(id)
+	rec._add_lines(lines)
 
 
 ## The men record `id` puts to `tactic` today: its plan's; with no plan
 ## received, the whole pool blockades.
 static func men_for(repo: DataRepository, state: GameState, id: String, tactic: String) -> int:
-	var alloc: Dictionary = state.sieges[id].alloc
+	var alloc: Dictionary = Siege.by_id(state, id).alloc
 	if alloc.is_empty():
 		return pool(repo, state, id) if tactic == "blockade" else 0
 	return int(alloc.get(tactic, 0))
@@ -175,26 +175,26 @@ static func walls_word(repo: DataRepository, state: GameState, rec: Siege) -> Di
 ## Record `id`'s ladders today (SiegeSystem.siege_day, after the bombardment): each man the plan puts
 ## to them does a day's work, until there is ladder_man_days (siege_tactics.csv) of it for the town's
 ## works. The day they are ready is a reasoned `history` line.
-static func make_ladders(repo: DataRepository, state: GameState, id: String) -> void:
-	var rec: Siege = state.sieges[id]
+static func _make_ladders(repo: DataRepository, state: GameState, id: String) -> void:
+	var rec := Siege.by_id(state, id)
 	var men := men_for(repo, state, id, "ladders")
 	if men <= 0 or ladders_ready(repo, state, rec):
 		return
-	rec = Siege.edit_of(state, id)
-	rec.set_ladders(mini(rec.ladders + men, TownMilitia.works_rule(repo, state, rec.town).ladder_man_days))
+	rec = state.siege.siege_to_write(id)
+	rec._set_ladders(mini(rec.ladders + men, TownMilitia.works_rule(repo, state, rec.town).ladder_man_days))
 	if ladders_ready(repo, state, rec):
-		rec.add_lines([Siege.Line.of_ladders(state.absolute_day(), "ladders_ready",
+		rec._add_lines([Siege.Line.of_ladders(state.absolute_day(), "ladders_ready",
 			Msg.make("siege.history.ladders_ready", {"town": rec.town}))])
 
 
 ## A storm of record `id`'s town is thrown back: its ladders are lost, with a `history` line. The
 ## walls, the breach and the engines stay as they are.
-static func lose_ladders(state: GameState, id: String) -> void:
-	var rec := Siege.edit_of(state, id)
+static func _lose_ladders(state: GameState, id: String) -> void:
+	var rec := state.siege.siege_to_write(id)
 	if rec.ladders <= 0:
 		return
-	rec.set_ladders(0)
-	rec.add_lines([Siege.Line.of_ladders(state.absolute_day(), "ladders_lost",
+	rec._set_ladders(0)
+	rec._add_lines([Siege.Line.of_ladders(state.absolute_day(), "ladders_lost",
 		Msg.make("siege.history.ladders_lost", {"town": rec.town}))])
 
 
@@ -202,7 +202,7 @@ static func lose_ladders(state: GameState, id: String) -> void:
 
 ## The guns unit `code` can fire: its `artillery` × fit / personnel capacity,
 ## whole (guns whose crews still stand).
-static func fit_guns(repo: DataRepository, state: GameState, code: String) -> int:
+static func _fit_guns(repo: DataRepository, state: GameState, code: String) -> int:
 	var reg := Units.row(repo, code, state)
 	if reg == null:
 		return 0
@@ -242,10 +242,10 @@ class Battery:
 static func battery(repo: DataRepository, state: GameState, rec: Siege, built: int) -> Battery:
 	var out := Battery.new()
 	out.crew = maxi(1, int(repo.bal("siege_engine_crew")))
-	out.gun_damage = gun_damage(repo, state, rec.attacker, rec.town)
+	out.gun_damage = _gun_damage(repo, state, rec.attacker, rec.town)
 	out.engine_damage = TownMilitia.works_rule(repo, state, rec.town).engine_damage
 	for code: String in SiegeGround.stationed(repo, state, Siege.of_town(state, rec.town)):
-		out.present += fit_guns(repo, state, code)
+		out.present += _fit_guns(repo, state, code)
 	out.guns = mini(out.present, int(repo.bal("siege_guns_at_once"))) if out.gun_damage > 0 else 0
 	out.engines = built if out.engine_damage > 0 else 0
 	return out
@@ -254,7 +254,7 @@ static func battery(repo: DataRepository, state: GameState, rec: Siege, built: i
 ## What one gun of `realm` knocks off the works of `town` in a day: nothing until the realm has the
 ## bombard (DevelopmentSystem.unlocked). Whether a realm's guns can break a town's works is asked here
 ## and nowhere else.
-static func gun_damage(repo: DataRepository, state: GameState, realm: String, town: String) -> int:
+static func _gun_damage(repo: DataRepository, state: GameState, realm: String, town: String) -> int:
 	if not BREAKING_GUN in DevelopmentSystem.unlocked(repo, state, realm):
 		return 0
 	return TownMilitia.works_rule(repo, state, town).gun_damage
@@ -262,7 +262,7 @@ static func gun_damage(repo: DataRepository, state: GameState, realm: String, to
 
 ## The works after a day: `harm` is knocked off `integrity` (never below 0), then
 ## the defenders mend `repair` while it stands above 0 (never above 1000).
-static func batter(integrity: int, harm: int, repair: int) -> int:
+static func _batter(integrity: int, harm: int, repair: int) -> int:
 	var left := maxi(0, integrity - maxi(0, harm))
 	return mini(1000, left + maxi(0, repair)) if left > 0 else 0
 
@@ -286,7 +286,7 @@ static func wall_day(repo: DataRepository, state: GameState, rec: Siege, ready: 
 	out.repair = SiegeSystem.garrison_fit(repo, state, rec.town) * int(repo.bal("siege_repair_per_100_men")) / 100
 	if out.harm > 0:
 		out.repair = mini(out.repair, out.harm - ceili(out.harm * repo.bal("siege_harm_stays_permille") / 1000.0))
-	out.left = batter(rec.integrity, out.harm, out.repair)
+	out.left = _batter(rec.integrity, out.harm, out.repair)
 	if out.harm > out.repair:
 		out.days = __days_to_breach(repo, rec.integrity, out.harm, out.repair)
 	return out
@@ -295,10 +295,10 @@ static func wall_day(repo: DataRepository, state: GameState, rec: Siege, ready: 
 ## The days, one at least, until `integrity` is down to siege_breach_integrity, each day `harm` against `repair`.
 static func __days_to_breach(repo: DataRepository, integrity: int, harm: int, repair: int) -> int:
 	var breached := int(repo.bal("siege_breach_integrity"))
-	var left := batter(integrity, harm, repair)
+	var left := _batter(integrity, harm, repair)
 	var days := 1
 	while left > breached:
-		left = batter(left, harm, repair)
+		left = _batter(left, harm, repair)
 		days += 1
 	return days
 
@@ -312,15 +312,15 @@ static func __days_to_breach(repo: DataRepository, integrity: int, harm: int, re
 ## guns that find room first, then the built engines (battery, siege_engine_crew each);
 ## the walls take what those do (Battery.harm) and the defenders mend
 ## garrison_fit × siege_repair_per_100_men / 100, never the whole of the day's harm (wall_day); a mine that is under the walls
-## (SiegeMine.ready) brings them down whatever the defenders have mended; every
+## (SiegeMine._ready) brings them down whatever the defenders have mended; every
 ## siege_engine_wear_days a built engine fired, one is lost; integrity at
 ## siege_breach_integrity or below sets breach 1 for good. Each built, worn
 ## engine and the breach is a reasoned `history` line.
-static func bombard(repo: DataRepository, state: GameState, id: String) -> void:
-	var rec: Siege = state.sieges[id]
+static func _bombard(repo: DataRepository, state: GameState, id: String) -> void:
+	var rec := Siege.by_id(state, id)
 	var town := rec.town
 	var by_engines := TownMilitia.works_rule(repo, state, town).engine_damage > 0
-	if not by_engines and gun_damage(repo, state, rec.attacker, town) <= 0 and SiegeMine.work_of(repo, state, town) <= 0:
+	if not by_engines and _gun_damage(repo, state, rec.attacker, town) <= 0 and SiegeMine.work_of(repo, state, town) <= 0:
 		return
 	var lines: Array[Siege.Line] = []
 	var today := state.absolute_day()
@@ -347,20 +347,20 @@ static func bombard(repo: DataRepository, state: GameState, id: String) -> void:
 			wear = 0
 			lines.append(Siege.Line.of_engines(today, "engine_worn", built,
 				Msg.make("siege.history.engine_worn", {"town": town, "left": built})))
-	var mined := SiegeMine.ready(repo, state, rec)
+	var mined := SiegeMine._ready(repo, state, rec)
 	var breached := not rec.breach and (mined or integrity <= int(repo.bal("siege_breach_integrity")))
 	if breached:
 		lines.append(Siege.Line.breached(today, integrity, Msg.make("siege.history.mined", {"town": town}) if mined \
 			else Msg.make("siege.history.breached", {"town": town, "integrity": integrity})))
-	rec = Siege.edit_of(state, id)
-	rec.bombarded(built, work, wear, integrity, breached)
-	rec.add_lines(lines)
+	rec = state.siege.siege_to_write(id)
+	rec._bombarded(built, work, wear, integrity, breached)
+	rec._add_lines(lines)
 
 
 ## The history's line on a day the crown's guns come to a siege whose men serve them, or are gone from it;
 ## none on any other. Guns that fight in the storm are not gone.
 static func __guns_lines(repo: DataRepository, state: GameState, rec: Siege, ready: Battery, gunners: int) -> Array[Siege.Line]:
-	var last := guns_line(rec)
+	var last := _guns_line(rec)
 	var here := last != null and last.kind == Siege.GUNS_HERE
 	var today := state.absolute_day()
 	if rec.attacker != repo.resolve_realm("player_realm") or gunners <= 0 or here == (ready.present > 0):
@@ -368,7 +368,7 @@ static func __guns_lines(repo: DataRepository, state: GameState, rec: Siege, rea
 	if ready.present > 0:
 		var most := ""
 		for code in rec.units:
-			if most == "" or fit_guns(repo, state, code) > fit_guns(repo, state, most):
+			if most == "" or _fit_guns(repo, state, code) > _fit_guns(repo, state, most):
 				most = code
 		return [Siege.Line.of_guns(today, Siege.GUNS_HERE, Msg.make("siege.history.guns_here", {"regiment": most, "town": rec.town}))]
 	var code: String = (last.reason as Dictionary)["params"]["regiment"]
@@ -378,7 +378,7 @@ static func __guns_lines(repo: DataRepository, state: GameState, rec: Siege, rea
 
 
 ## The last line of `rec`'s history that says whether the guns are there, null for none.
-static func guns_line(rec: Siege) -> Siege.Line:
+static func _guns_line(rec: Siege) -> Siege.Line:
 	for i in range(rec.history.size() - 1, -1, -1):
 		if rec.history[i].kind in [Siege.GUNS_HERE, Siege.GUNS_LEFT]:
 			return rec.history[i]
@@ -394,7 +394,7 @@ static func __why_guns_left(repo: DataRepository, state: GameState, code: String
 		key = "letter.siege.guns_hungry"
 	elif entry.tie.battle_retreat or entry.tie.disengaging != 0:
 		key = "letter.siege.guns_fell_back"
-	elif fit_guns(repo, state, code) == 0:
+	elif _fit_guns(repo, state, code) == 0:
 		key = "letter.siege.guns_unserved"
 	return Msg.make(key, {"regiment": code, "town": town})
 

@@ -1052,7 +1052,7 @@ func _march3d_step(o: int) -> void:
 			session.fixture(func(st: GameState) -> void:
 				var foe := String(st.foes.keys()[0])
 				Drawn.set_arm(session.kernel.data, st, own, "infantry", int(_battle_men[0]))
-				Sighting.record(st, foe, Sighting.make(Sighting.KIND_UNIT, foe, Units.at_m(session.kernel.data, st, own) + Vector2i(5000, 0),
+				Sighting._record(st, foe, Sighting._make(Sighting.KIND_UNIT, foe, Units.at_m(session.kernel.data, st, own) + Vector2i(5000, 0),
 					st.absolute_day(), Sighting.SPY, int(_battle_men[1]))))
 	elif o < _march_steps():
 		@warning_ignore("integer_division")
@@ -1762,7 +1762,7 @@ func _lay_supply_cut() -> void:
 				if Sight.View.of(repo, st).sees(at):
 					continue
 				if _supply_cut == "host":
-					Sighting.record(st, foes[0], Sighting.make(Sighting.KIND_UNIT, foes[0], at, st.absolute_day(), Sighting.SPY, 500))
+					Sighting._record(st, foes[0], Sighting._make(Sighting.KIND_UNIT, foes[0], at, st.absolute_day(), Sighting.SPY, 500))
 				if _cut_line(repo, st, unit, town):
 					return)
 

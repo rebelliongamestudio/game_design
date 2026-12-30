@@ -117,7 +117,7 @@ static func storm_rest(repo: DataRepository, days: int) -> void:
 		repo.ai_doctrines[role].storm_rest_days = days
 
 
-## No host offers a town terms before its storm (SiegeTerms.host_offers), for a test of the storm.
+## No host offers a town terms before its storm (SiegeTerms._host_offers), for a test of the storm.
 static func no_terms(repo: DataRepository) -> void:
 	for role: String in repo.ai_doctrines:
 		repo.ai_doctrines[role].terms_garrison = ""

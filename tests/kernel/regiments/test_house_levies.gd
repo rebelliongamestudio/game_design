@@ -701,7 +701,7 @@ func test_a_foe_in_the_crowns_province_does_not_draw_them() -> void:
 
 func test_an_unseen_foe_in_harrows_land_does_not_draw_them() -> void:
 	var free := _harrow_free()
-	var viewers := Sight.viewers_m(data, s)
+	var viewers := Sight._viewers_m(data, s)
 	var far := Vector2i.ZERO
 	var far_d := -1
 	for province: String in HouseContract.provinces_of(data, s, "Harrow"):

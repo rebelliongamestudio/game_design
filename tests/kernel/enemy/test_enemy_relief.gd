@@ -60,7 +60,7 @@ func test_a_raiding_host_leaves_its_raid_and_falls_on_the_besiegers() -> void:
 
 
 func test_a_town_of_another_realm_is_none_of_its_business() -> void:
-	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).defender = "nobody"
+	siege.state.siege.siege_to_write(Siege.of_town(siege.state, siege.town)).defender = "nobody"
 	assert_eq(EnemyRelief._besieged(siege.repo, siege.state, host), [])
 
 
@@ -80,5 +80,5 @@ func test_it_chooses_again_once_the_siege_is_over() -> void:
 	siege.repo.ai_doctrines[RaidHost.ROLE_MAIN].relief_bonus = 100000
 	EnemyAi._think(siege.repo, siege.state, host)
 	assert_eq(EnemyAi._arrival_mode(siege.repo, siege.state, host), "", "on its way")
-	siege.state.sieges.clear()
+	siege.state.siege.sieges.clear()
 	assert_eq(EnemyAi._arrival_mode(siege.repo, siege.state, host), EnemyAi._ARRIVAL_LOST)

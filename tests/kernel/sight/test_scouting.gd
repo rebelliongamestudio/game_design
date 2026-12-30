@@ -110,7 +110,7 @@ func test_a_standing_unit_sweeps_no_sector() -> void:
 	Play.place(repo, s, horse, far, ArmySystem.ORDER_GARRISON)
 	assert_eq(_shape(horse), [])
 	_put_foe(far + Vector2i(10000, 0))
-	assert_eq(Sight.scouted(repo, s, {}), {}, "a garrison sees no sector")
+	assert_eq(Sight._scouted(repo, s, {}), {}, "a garrison sees no sector")
 	assert_false(foe in Sight.seen_foes(repo, s), "and the circle is 1 km here")
 
 
@@ -153,7 +153,7 @@ func test_a_letter_names_a_unit_as_the_campaign_does() -> void:
 	Unit.edit_of(s, horse).label = "The Queen's Riders"
 	s.army_roster["raised_in_play"] = s.army_roster[foe].clone()
 	Unit.edit_of(s, "raised_in_play").label = "The New Levy"
-	var fact := SightLetters.scout_report(repo, s, [{"foe": "raised_in_play", "unit": horse}]).facts[0]
+	var fact := SightLetters._scout_report(repo, s, [{"foe": "raised_in_play", "unit": horse}]).facts[0]
 	var text := Words.text(NameAnswers.of(repo, s), fact.told())
 	assert_string_contains(text, "The Queen's Riders")
 	assert_string_contains(text, "The New Levy")

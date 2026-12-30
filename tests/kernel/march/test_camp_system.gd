@@ -193,7 +193,7 @@ func test_a_besieger_goes_into_camp_after_two_days_with_the_garrison_in_sight() 
 	var siege := Siege.new()
 	siege.units = [code]
 	siege.town = String(repo.burgs.keys()[0])
-	s.sieges["s1"] = siege
+	s.siege.put("s1", siege)
 	__foe_at(s.regiments[code].at() + Vector2i(500, 0))
 	__day()
 	CampSystem.stir(s, code, true)

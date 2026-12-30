@@ -43,11 +43,11 @@ func __find_a_pair() -> void:
 
 
 func __take(town: String, by: String, from := ours) -> void:
-	SiegeSystem.occupy(repo, s, town, by, from, "a test", "")
+	SiegeSystem._occupy(repo, s, town, by, from, "a test", "")
 
 
 func __leave(town: String) -> void:
-	SiegeSystem.give_back(repo, s, town, Msg.make("order.done"))
+	SiegeSystem._give_back(repo, s, town, Msg.make("order.done"))
 
 
 func __house_of(realm: String) -> String:

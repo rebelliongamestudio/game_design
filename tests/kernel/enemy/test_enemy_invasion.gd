@@ -156,7 +156,7 @@ func test_scout_report_names_a_credible_estimate() -> void:
 			cols += 1
 			men += ArmySystem.headcount(repo, Units.row(repo, String(c))) - int(e.dead)
 	assert_gt(men, 0)
-	var r := SpySystem.report(repo, s, at, 999, 0)
+	var r := SpySystem._report(repo, s, at, 999, 0)
 	assert_eq(r.column, "credible", "a good spy's report is credible")
 	var facts := {}
 	for f: Missive.Fact in r.facts:
@@ -181,7 +181,7 @@ func test_scout_report_names_a_credible_estimate() -> void:
 		var p := MapCoords.metres_to_pack(repo, Vector2i(int(e.x_m), int(e.y_m)))
 		near_any = near_any or p.distance_to(far) * float(MapCoords.metres_per_pack_px(repo)) <= float(reach)
 	if not near_any:
-		var keys: Array = SpySystem.report(repo, s, far, 999, 0).facts.map(
+		var keys: Array = SpySystem._report(repo, s, far, 999, 0).facts.map(
 			func(f: Missive.Fact) -> String: return f.key)
 		assert_false("foe_columns" in keys, "no foe in reach, no foe fact")
 

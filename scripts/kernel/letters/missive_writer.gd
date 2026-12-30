@@ -4,7 +4,7 @@ extends RefCounted
 ## battle report with its sieges and raids, and the hosts' news. Any other letter is written by its own
 ## subject (KERNEL_INTERNALS.md §1); MissiveLog files them all.
 
-## The event of a town of the crown's fallen (SiegeSystem.capture).
+## The event of a town of the crown's fallen (SiegeSystem._capture).
 const FALLEN := "siege_fallen"
 
 
@@ -447,7 +447,7 @@ static func __read_units(repo: DataRepository, state: GameState, id: int, payloa
 	payload.custody = BattlePresentation.custody_observations(repo, state, realm, id)
 
 
-## One line of a fall's cost (DefeatSystem.on_town_lost):
+## One line of a fall's cost (DefeatSystem._on_town_lost):
 ## `letter.battle.<kind>` (defeat_town_lost) with the town's name and the event's own
 ## figures: the gold the treasury lost and the contentment's points. A figure
 ## of 0 has no clause: `_gold` (only gold lost), `_people` (only contentment),

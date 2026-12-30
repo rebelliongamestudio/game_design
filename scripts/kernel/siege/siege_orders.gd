@@ -8,9 +8,9 @@ extends RefCounted
 ## The crown's siege of `town` with a unit of its own at the town, null for none.
 static func of(repo: DataRepository, state: GameState, town: String) -> Siege:
 	var id := Siege.of_town(state, town)
-	if id == "" or state.sieges[id].attacker != repo.resolve_realm("player_realm") or not SiegeSystem.record_active(repo, state, id):
+	if id == "" or Siege.by_id(state, id).attacker != repo.resolve_realm("player_realm") or not SiegeSystem.record_active(repo, state, id):
 		return null
-	return state.sieges[id]
+	return Siege.by_id(state, id)
 
 
 ## The town whose siege the crown can command from the card of `kind` and `code` (a town's, or a
@@ -36,7 +36,7 @@ static func commander(repo: DataRepository, state: GameState, town: String) -> S
 ## Why the king cannot send the order to storm `town` now: what keeps the town from being stormed, or
 ## the same order still on the road; Msg.ok() when he can.
 static func storm_refusal(repo: DataRepository, state: GameState, town: String) -> Dictionary:
-	var why := assault_refusal(repo, state, town)
+	var why := _assault_refusal(repo, state, town)
 	if not Msg.is_ok(why):
 		return why
 	for courier in state.post.couriers:
@@ -46,7 +46,7 @@ static func storm_refusal(repo: DataRepository, state: GameState, town: String) 
 
 
 ## Why the town cannot be stormed on an order that is there; Msg.ok() when it can.
-static func assault_refusal(repo: DataRepository, state: GameState, town: String) -> Dictionary:
+static func _assault_refusal(repo: DataRepository, state: GameState, town: String) -> Dictionary:
 	var rec := of(repo, state, town)
 	if rec == null:
 		return Msg.make("order.refused.siege_none", {"town": town})
@@ -69,11 +69,11 @@ static func offer_of(repo: DataRepository, params: Dictionary) -> SiegeOffer:
 	if not str(params.get("garrison", "")) in SiegeOffer.GARRISON or not spared is bool or not GameState.is_whole_count(gold) \
 			or not GameState.is_whole_count(respite) or not int(respite) in [0, int(repo.bal("siege_terms_respite_days"))]:
 		return null
-	return SiegeOffer.make(str(params["garrison"]), spared, int(respite), int(gold))
+	return SiegeOffer._make(str(params["garrison"]), spared, int(respite), int(gold))
 
 
 ## `offer` as it goes to the town: an army whose laws forbid plunder spares it anyhow, and says so.
-static func as_offered(repo: DataRepository, state: GameState, town: String, offer: SiegeOffer) -> SiegeOffer:
+static func __as_offered(repo: DataRepository, state: GameState, town: String, offer: SiegeOffer) -> SiegeOffer:
 	var out := offer.clone()
 	out.spared = offer.spared or not plunders(repo, state, town)
 	return out
@@ -103,7 +103,7 @@ static func terms_refusal(repo: DataRepository, state: GameState, town: String, 
 	if offer.gold > Purses.available_gold(state):
 		return Purses.too_dear(state, offer.gold, Msg.make("order.refused.siege_terms_unpaid", {"gold": offer.gold}))
 	var last := rec.terms
-	if last != null and last.answer == SiegeOffer.REFUSED and last.same_as(as_offered(repo, state, town, offer)):
+	if last != null and last.answer == SiegeOffer.REFUSED and last.same_as(__as_offered(repo, state, town, offer)):
 		var days := last.day + int(repo.bal("siege_terms_again_days")) - state.absolute_day()
 		if days > 0 and not rec.history.any(func(line: Siege.Line) -> bool: return line.kind == "breach" and line.day >= last.day):
 			return Msg.make("order.refused.siege_terms_same", {"town": town, "days": days})
@@ -118,22 +118,22 @@ static func take_plan(repo: DataRepository, state: GameState, town: String, code
 		return Msg.make("order.refused.siege_none", {"town": town})
 	var id := Siege.of_town(state, town)
 	var plan := SiegeTactics.whole(alloc)
-	SiegeTactics.cut(plan, SiegeTactics.pool(repo, state, id))
-	rec = Siege.edit_of(state, id)
-	rec.set_plan(plan)
-	rec.set_plan_order(courier)
+	SiegeTactics._cut(plan, SiegeTactics.pool(repo, state, id))
+	rec = state.siege.siege_to_write(id)
+	rec._set_plan(plan)
+	rec._set_plan_order(courier)
 	return Msg.ok()
 
 
 ## The order to storm reaches `code` before `town`: the storm is owed, and goes in with tomorrow's
 ## battles. Msg.ok(), or why it does not.
 static func take_assault(repo: DataRepository, state: GameState, town: String, code: String) -> Dictionary:
-	var why := assault_refusal(repo, state, town)
+	var why := _assault_refusal(repo, state, town)
 	if not Msg.is_ok(why):
 		return why
 	if not code in Siege.at_town(state, town).units:
 		return Msg.make("order.refused.siege_none", {"town": town})
-	Siege.edit_of(state, Siege.of_town(state, town)).owe_assault(true)
+	state.siege.siege_to_write(Siege.of_town(state, town))._owe_assault(true)
 	return Msg.ok()
 
 
@@ -145,6 +145,6 @@ static func take_terms(repo: DataRepository, state: GameState, town: String, cod
 		return why
 	if not code in Siege.at_town(state, town).units:
 		return Msg.make("order.refused.siege_none", {"town": town})
-	Siege.edit_of(state, Siege.of_town(state, town)).put_terms(as_offered(repo, state, town, offer), state.absolute_day(),
+	state.siege.siege_to_write(Siege.of_town(state, town))._put_terms(__as_offered(repo, state, town, offer), state.absolute_day(),
 		SiegeSystem.starving(repo, state, town))
 	return Msg.ok()

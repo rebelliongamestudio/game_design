@@ -191,7 +191,7 @@ func test_the_commander_reckons_the_odds_by_the_men_he_sees() -> void:
 	var id := Siege.of_town(siege.state, town)
 	var odds := SiegeStorm.odds(repo, siege.state, id)
 	assert_between(SiegeStorm.known_odds(repo, siege.state, id), 1, 999)
-	SpySystem.fact_of(repo, "foe_troops").round_to = 20000
+	SpySystem._fact_of(repo, "foe_troops").round_to = 20000
 	assert_lt(SiegeStorm.known_odds(repo, siege.state, id), odds, "he takes the few there for many")
 	assert_eq(SiegeStorm.odds(repo, siege.state, id), odds)
 	siege.state.foes.clear()
@@ -265,7 +265,7 @@ func test_a_storm_under_way_is_broken_off_when_nobody_in_it_has_food() -> void:
 	siege = CrownSiege.new()
 	siege.at_a_garrisoned_town()
 	__lie_before_it()
-	Siege.edit_of(siege.state, Siege.of_town(siege.state, town)).breach = true
+	siege.state.siege.siege_to_write(Siege.of_town(siege.state, town)).breach = true
 	for guard: String in ArmyGround.defenders_of(repo, siege.state, town):
 		Regiment.edit_of(siege.state, guard).stance = "hold"
 	SuiteData.only_tier(repo, "attacker_checked")

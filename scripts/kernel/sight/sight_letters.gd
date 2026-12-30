@@ -9,13 +9,13 @@ extends RefCounted
 ## of ours saw it, the foe's unit and arm, where, what it is doing, and ABOUT
 ## how many men (Sight.about). Kind `scout`, column `credible`: our own men's
 ## word from a distance. About the first foe's place.
-static func scout_report(repo: DataRepository, state: GameState, rows: Array) -> Missive:
+static func _scout_report(repo: DataRepository, state: GameState, rows: Array) -> Missive:
 	return __sighting_letter(repo, state, rows, "scout", "credible", Msg.make("letter.label.scouts"))
 
 
 ## A contact letter: the same facts for a foe within contact of one of ours, seen
 ## at close range with our own eyes — kind `contact`, column `truth`; the men still ABOUT.
-static func contact_report(repo: DataRepository, state: GameState, rows: Array) -> Missive:
+static func _contact_report(repo: DataRepository, state: GameState, rows: Array) -> Missive:
 	return __sighting_letter(repo, state, rows, "contact", "truth", Msg.make("letter.label.contact"))
 
 

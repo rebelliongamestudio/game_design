@@ -2,7 +2,7 @@ extends GutTest
 const People := preload("res://tests/fixtures/military_people.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
-## Spies. Rolls are forced through SpySystem.report's
+## Spies. Rolls are forced through SpySystem._report's
 ## q and bias; observe's own draw is checked for determinism only
 ## (test_observe_draws_the_same_report_from_the_same_state).
 
@@ -56,21 +56,21 @@ func _at(id: int) -> Vector2:
 
 func test_an_estimate_by_hand() -> void:
 	# q 1000 -> half-width 100‰; q 0 -> 450‰ (spy_width_best/worst).
-	assert_eq(SpySystem.estimate(repo, 3000, 1000, 0, 100), [2700, 3300])
-	assert_eq(SpySystem.estimate(repo, 3000, 0, 0, 100), [1600, 4400], "450‰ of 3000 = 1350, rounded out")
+	assert_eq(SpySystem._estimate(repo, 3000, 1000, 0, 100), [2700, 3300])
+	assert_eq(SpySystem._estimate(repo, 3000, 0, 0, 100), [1600, 4400], "450‰ of 3000 = 1350, rounded out")
 	# q 500 -> 100 + 350*500/1000 = 275‰ -> half 825; bias +200‰ -> centre 3600;
 	# 2775 floors to 2700, 4425 ceils to 4500.
-	assert_eq(SpySystem.estimate(repo, 3000, 500, 200, 100), [2700, 4500])
+	assert_eq(SpySystem._estimate(repo, 3000, 500, 200, 100), [2700, 4500])
 	# q 0 -> 450‰ of 100 = 45; bias −300‰ -> centre 70; 25 floors to 0, 115 ceils to 200.
-	assert_eq(SpySystem.estimate(repo, 100, 0, -300, 100), [0, 200], "never below zero")
+	assert_eq(SpySystem._estimate(repo, 100, 0, -300, 100), [0, 200], "never below zero")
 
 
 func test_quality_follows_the_place() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var f := _foreign_manor(s)
-	assert_eq(SpySystem.quality(repo, s, _at(f), 600), 600 + int(repo.spy_difficulty["foreign"]), "foreign, clear weather")
-	assert_eq(SpySystem.quality(repo, s, _at(_home_plain(s)), 600), 600 + int(repo.spy_difficulty["home"]), "home")
-	assert_eq(SpySystem.quality(repo, s, _at(f), 10), 0, "clamped at 0")
+	assert_eq(SpySystem._quality(repo, s, _at(f), 600), 600 + int(repo.spy_difficulty["foreign"]), "foreign, clear weather")
+	assert_eq(SpySystem._quality(repo, s, _at(_home_plain(s)), 600), 600 + int(repo.spy_difficulty["home"]), "home")
+	assert_eq(SpySystem._quality(repo, s, _at(f), 10), 0, "clamped at 0")
 
 
 ## A manor holding a walled/citadel town: quality picks up the extra
@@ -93,7 +93,7 @@ func test_quality_is_shifted_by_walls() -> void:
 		var shift := int(repo.spy_difficulty.get("home" if home else "foreign", 0))
 		var walled := int(repo.spy_difficulty.get("walled", 0))
 		var expected := clampi(600 + shift + walled, 0, 999)
-		assert_eq(SpySystem.quality(repo, s, _at(cell), 600), expected,
+		assert_eq(SpySystem._quality(repo, s, _at(cell), 600), expected,
 			"%s (%s, walled) at roll 600" % [code, "home" if home else "foreign"])
 		return
 	pass_test("no walled town on this pack")
@@ -103,13 +103,13 @@ func test_the_column_and_the_facts() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var f := _foreign_manor(s)
 	var line := RealmEconomy.line_of(repo, s, f)
-	var good := SpySystem.report(repo, s, _at(f), 800, 0)
+	var good := SpySystem._report(repo, s, _at(f), 800, 0)
 	assert_eq(good.column, "credible")
 	assert_eq(good.subject.kind, MapTarget.Kind.MANOR)
 	var p := good.fact("people") as Missive.Span
 	assert_true(p.lo <= int(line["people"]) and int(line["people"]) <= p.hi, "true value inside")
 	assert_eq(Words.text(NameAnswers.of(repo, s), good.fact("holder").told()), "House " + MapManors.owner_of(repo, s, f))
-	var bad := SpySystem.report(repo, s, _at(f), 200, 300)
+	var bad := SpySystem._report(repo, s, _at(f), 200, 300)
 	assert_eq(bad.column, "rumour")
 	for key in ["holder", "stance", "wealth"]:
 		assert_eq(bad.fact(key).told(), good.fact(key).told(), key + " is known to the whole country, however poor the spy")
@@ -122,12 +122,12 @@ func test_a_report_on_a_town_begins_with_its_works_and_agrees_with_its_card() ->
 	var told := {}
 	var cells := MapEconomy.burg_cells(repo)
 	for code: String in cells:
-		if SpySystem.town_at(repo, cells[code]) != code or s.land.province_of(cells[code]) in MapManors.controlled_provinces(repo, s):
+		if SpySystem._town_at(repo, cells[code]) != code or s.land.province_of(cells[code]) in MapManors.controlled_provinces(repo, s):
 			continue
 		var works := TownWalls.works_of(repo, s, code)
 		if told.has(works):
 			continue
-		var letter := SpySystem.report(repo, s, _at(cells[code]), 50, -300)
+		var letter := SpySystem._report(repo, s, _at(cells[code]), 50, -300)
 		assert_eq(letter.facts[0].key, "works", code)
 		told[works] = Words.fact_line(NameAnswers.of(repo, s), letter.facts[0])
 		var card := MapCards.burg_card(repo, s, code)
@@ -141,7 +141,7 @@ func test_troops_near_the_point_split_own_and_foreign() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var reg: Unit = Units.regiments_of(repo, repo.resolve_realm("player_realm"))[0]
 	var at := Units.position_of(repo, s, reg)
-	var m := SpySystem.report(repo, s, at, 1000, 0)
+	var m := SpySystem._report(repo, s, at, 1000, 0)
 	var own := m.fact("troops_own") as Missive.Span
 	assert_true(own.hi >= ArmySystem.headcount(repo, reg), "our own regiment is counted")
 
@@ -159,29 +159,29 @@ func test_troops_near_count_men_under_arms() -> void:
 	var at := MapCoords.metres_to_pack(repo, Vector2i(int(e.x_m), int(e.y_m)))
 	var heads := ArmySystem.headcount(repo, Units.row(repo, code))
 	assert_gt(heads, 300)
-	var t0: Dictionary = SpySystem.troops_near(repo, s, at)
-	var f0 := SpySystem.foes_near(repo, s, at)
+	var t0: Dictionary = SpySystem._troops_near(repo, s, at)
+	var f0 := SpySystem._foes_near(repo, s, at)
 	assert_gte(int(t0["troops_foreign"]), int(f0["foe_troops"]), "the foes are among the foreign troops")
 	assert_true(People.move(repo, s, code, "fit", "dead", 300, "spy_enemy_losses").is_ok())
-	var t1: Dictionary = SpySystem.troops_near(repo, s, at)
-	var f1 := SpySystem.foes_near(repo, s, at)
+	var t1: Dictionary = SpySystem._troops_near(repo, s, at)
+	var f1 := SpySystem._foes_near(repo, s, at)
 	assert_eq(int(f1["foe_troops"]), int(f0["foe_troops"]) - 300, "foe troops less the dead")
 	assert_eq(int(t1["troops_foreign"]), int(t0["troops_foreign"]) - 300, "foreign troops less the same dead")
 	assert_true(People.move(repo, s, code, "fit", "dead", heads - 300, "spy_enemy_destroyed").is_ok())
-	var t2: Dictionary = SpySystem.troops_near(repo, s, at)
+	var t2: Dictionary = SpySystem._troops_near(repo, s, at)
 	assert_eq(int(t2["troops_foreign"]), int(t0["troops_foreign"]) - heads, "a column slain to the last man counts 0")
 	# our own: a regiment of the crown's, 200 of it dead
 	var reg: Unit = Units.regiments_of(repo, repo.resolve_realm("player_realm"))[0]
 	var mine := reg.regiment_code
 	var here := Units.position_of(repo, s, reg)
-	var o0: Dictionary = SpySystem.troops_near(repo, s, here)
+	var o0: Dictionary = SpySystem._troops_near(repo, s, here)
 	assert_true(People.move(repo, s, mine, "fit", "dead", 200, "spy_own_losses").is_ok())
-	var o1: Dictionary = SpySystem.troops_near(repo, s, here)
+	var o1: Dictionary = SpySystem._troops_near(repo, s, here)
 	assert_eq(int(o1["troops_own"]), int(o0["troops_own"]) - 200, "our own less our dead")
 	# and the deserters have left the banner (hand: 200 dead + 40 deserted = 240 fewer, within its heads)
 	assert_gt(ArmySystem.headcount(repo, reg), 240)
 	assert_true(People.move(repo, s, mine, "fit", "released", 40, "spy_own_desertion").is_ok())
-	var o2: Dictionary = SpySystem.troops_near(repo, s, here)
+	var o2: Dictionary = SpySystem._troops_near(repo, s, here)
 	assert_eq(int(o2["troops_own"]), int(o0["troops_own"]) - 240, "our own less our dead and deserted")
 
 
@@ -190,7 +190,7 @@ func test_a_spy_at_sea_reports_troops_only() -> void:
 	var wet := Vector2(1.0, 1.0)
 	if MapEconomy.cell_at(repo, wet) >= 0:
 		return
-	var m := SpySystem.report(repo, s, wet, 700, 0)
+	var m := SpySystem._report(repo, s, wet, 700, 0)
 	assert_null(m.fact("people"))
 	assert_not_null(m.fact("troops_foreign"))
 	assert_string_contains(Words.text(NameAnswers.of(repo, s), m.title), "open sea")
@@ -199,8 +199,8 @@ func test_a_spy_at_sea_reports_troops_only() -> void:
 func test_two_spies_can_disagree() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var f := _foreign_manor(s)
-	assert_ne(StateRecord.save_list(SpySystem.report(repo, s, _at(f), 900, 0).facts),
-		StateRecord.save_list(SpySystem.report(repo, s, _at(f), 150, -250).facts))
+	assert_ne(StateRecord.save_list(SpySystem._report(repo, s, _at(f), 900, 0).facts),
+		StateRecord.save_list(SpySystem._report(repo, s, _at(f), 150, -250).facts))
 
 
 func test_send_ride_arrive_file() -> void:
@@ -278,7 +278,7 @@ func test_the_report_names_the_chief_good() -> void:
 	var chief := ManorEconomy.focus_units(repo, s, f, int(line["people"]), s.tick)
 	assert_ne(String(chief["good"]), "", "the manor works a good")
 	var good_label := repo.goods[String(chief["good"])].label
-	var out := SpySystem.report(repo, s, _at(f), 1000, 0).fact("output") as Missive.Span
+	var out := SpySystem._report(repo, s, _at(f), 1000, 0).fact("output") as Missive.Span
 	assert_eq(Words.text(NameAnswers.of(repo, s), out.label), "%s a month" % good_label)
 	assert_true(out.lo <= int(chief["units"]) and int(chief["units"]) <= out.hi,
 		"the chief good's own units inside the span")
@@ -403,7 +403,7 @@ func test_an_uncontrolled_province_of_the_realm_is_allowed() -> void:
 	var at := _at(id)
 	assert_false(SpySystem.is_controlled(repo, s, at))
 	assert_eq(_validate_at(s, at), Msg.ok())
-	assert_eq(SpySystem.quality(repo, s, at, 600), 600 + int(repo.spy_difficulty["foreign"]), "rolled as foreign ground")
+	assert_eq(SpySystem._quality(repo, s, at, 600), 600 + int(repo.spy_difficulty["foreign"]), "rolled as foreign ground")
 
 
 func test_a_foreign_province_is_allowed() -> void:
@@ -444,18 +444,18 @@ func test_the_key_at_zero_lifts_the_refusal() -> void:
 func test_a_spy_estimates_the_purse_of_the_house_whose_land_he_is_in() -> void:
 	var s := SuiteData.campaign(repo, 44)
 	var cell := int(MapManors.manors_of_house(repo, s, "Harrow", repo.resolve_realm("player_realm"))[0])
-	var m := SpySystem.report(repo, s, _at(cell), 1000, 0)
+	var m := SpySystem._report(repo, s, _at(cell), 1000, 0)
 	var f := m.fact("purse@Harrow") as Missive.Span
 	var purse := s.houses["Harrow"].purse
 	assert_true(f.lo <= purse and purse <= f.hi, "true value inside")
 	assert_eq(f.lo % 10, 0, "rounded to the purse row")
 	var far := _foreign_manor(s)
-	for fact: Missive.Fact in SpySystem.report(repo, s, _at(far), 1000, 0).facts:
+	for fact: Missive.Fact in SpySystem._report(repo, s, _at(far), 1000, 0).facts:
 		assert_false(fact.key.begins_with("purse@"), "no purse on foreign land")
 
 
 func test_a_manor_of_the_crowns_own_house_has_no_purse_fact() -> void:
 	var s := SuiteData.campaign(repo, 44)
 	var cell := int(MapManors.manors_of_house(repo, s, MapManors.crown(s), repo.resolve_realm("player_realm"))[0])
-	for fact: Missive.Fact in SpySystem.report(repo, s, _at(cell), 1000, 0).facts:
+	for fact: Missive.Fact in SpySystem._report(repo, s, _at(cell), 1000, 0).facts:
 		assert_false(fact.key.begins_with("purse@"))

@@ -72,7 +72,7 @@ static func scan(state: GameState, data: DataRepository, treasury_income: Varian
 static func __value_of(metric: String, state: GameState, data: DataRepository) -> float:
 	match metric:
 		EMPTY_SEATS: return CouncilSeats.to_fill(data, state).size()
-		OPEN_TOWNS: return float(state.land.walls().is_empty() and TownWalls.most_exposed(data, state) != "")
+		OPEN_TOWNS: return float(state.land.walls().is_empty() and TownWalls.most_exposed(data, state, Siege.towns(state)) != "")
 		EMPTY_CAPITAL: return float(CapitalGuard.warned_of(data, state) != "")
 	return RealmFigures.now(data, state, metric)
 

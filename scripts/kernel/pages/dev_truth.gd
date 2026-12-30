@@ -166,12 +166,12 @@ static func __waits_for(repo: DataRepository, state: GameState, host: String, re
 	return out
 
 
-## When it storms (SiegeStorm.wanted).
+## When it storms (SiegeStorm._wanted).
 static func __storm(repo: DataRepository, state: GameState, host: String, record: EnemyHost) -> Array[Dictionary]:
 	var id := Siege.of_town(state, record.target_id)
-	if id == "" or not state.sieges.has(id):
+	var rec := Siege.by_id(state, id)
+	if rec == null:
 		return []
-	var rec: Siege = state.sieges[id]
 	if not SiegeStorm.possible(repo, state, rec):
 		return [Msg.make("dev.host.no_way_in")]
 	if not SiegeStorm.has_food(repo, state, id):
@@ -239,7 +239,7 @@ static func armies_of_others(repo: DataRepository, state: GameState) -> Array[Ar
 
 ## Of a regiment of the crown's: that the king has yet to hear how its last battle went.
 static func of_regiment(repo: DataRepository, state: GameState, code: String) -> Array[Dictionary]:
-	if DevMode.on and state != null and state.regiments.has(code) and KnownStrength.word_is_on_its_way(repo, state, code):
+	if DevMode.on and state != null and state.regiments.has(code) and BattleReports.word_is_on_its_way(repo, state, code):
 		return [Msg.make("dev.regiment.no_word")]
 	return []
 

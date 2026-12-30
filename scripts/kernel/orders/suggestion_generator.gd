@@ -359,7 +359,7 @@ func __in_steps(gold: int) -> int:
 ## Steward worries at.
 func __wall_town(state: GameState) -> Array:
 	var gold := TownWalls.price(data, state)
-	var town := TownWalls.most_exposed(data, state)
+	var town := TownWalls.most_exposed(data, state, Siege.towns(state))
 	if town == "" or int(state.metrics["treasury"]) - gold < ConcernScanner.line_of(state, data, "treasury"):
 		return []
 	return [_sug("marshal", ActionRequest.make("TOWN_WALL", {"town": town}), "wall_town",

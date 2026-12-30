@@ -74,14 +74,14 @@ func test_allocate_keeps_the_plan_on_a_refusal() -> void:
 	var s: GameState = f["s"]
 	_trim(s, f["units"][0], 300)
 	assert_eq(SiegeTactics.pool(repo, s, f["id"]), 300)
-	var out := SiegeTactics.allocate(repo, s, f["id"], {"mine": 120, "engines": 100, "blockade": 80})
+	var out := SiegeTactics._allocate(repo, s, f["id"], {"mine": 120, "engines": 100, "blockade": 80})
 	assert_false(out.has("error"))
 	var kept := {"blockade": 80, "mine": 120, "bombard": 0, "ladders": 0, "engines": 100}
-	assert_eq(s.sieges[f["id"]].alloc, kept, "all five tactics, whole men")
-	var refused := SiegeTactics.allocate(repo, s, f["id"],
+	assert_eq(s.siege.sieges[f["id"]].alloc, kept, "all five tactics, whole men")
+	var refused := SiegeTactics._allocate(repo, s, f["id"],
 		{"mine": 120, "engines": 100, "blockade": 80, "ladders": 1})
 	assert_true(refused.has("error"), "ladders 1 more: refused")
-	assert_eq(s.sieges[f["id"]].alloc, kept, "the plan kept")
+	assert_eq(s.siege.sieges[f["id"]].alloc, kept, "the plan kept")
 
 
 ## --- the cut ----------------------------------------------------------------------
@@ -90,14 +90,14 @@ func test_cut_order_on_a_loss() -> void:
 	# 300 planned, 150 left: 150 to cut — engines 100 → 0, ladders none, mine
 	# 120 → 70; bombard none and the blockade's 80 kept
 	var plan := {"blockade": 80, "mine": 120, "bombard": 0, "ladders": 0, "engines": 100}
-	var cuts := SiegeTactics.cut(plan, 150)
+	var cuts := SiegeTactics._cut(plan, 150)
 	assert_eq(cuts, [{"tactic": "engines", "from": 100, "to": 0}, {"tactic": "mine", "from": 120, "to": 70}])
 	assert_eq(plan, {"blockade": 80, "mine": 70, "bombard": 0, "ladders": 0, "engines": 0})
 	# 60 left: then the bombard (none), then the blockade 80 → 60
 	plan = {"blockade": 80, "mine": 0, "bombard": 10, "ladders": 5, "engines": 0}
-	assert_eq(SiegeTactics.cut(plan, 60), [{"tactic": "ladders", "from": 5, "to": 0},
+	assert_eq(SiegeTactics._cut(plan, 60), [{"tactic": "ladders", "from": 5, "to": 0},
 		{"tactic": "bombard", "from": 10, "to": 0}, {"tactic": "blockade", "from": 80, "to": 60}])
-	assert_eq(SiegeTactics.cut(plan, 60), [], "a plan inside the pool is not cut")
+	assert_eq(SiegeTactics._cut(plan, 60), [], "a plan inside the pool is not cut")
 
 
 func test_a_loss_cuts_the_standing_plan_with_a_reason() -> void:
@@ -105,10 +105,10 @@ func test_a_loss_cuts_the_standing_plan_with_a_reason() -> void:
 	var s: GameState = f["s"]
 	var code: String = f["units"][0]
 	_trim(s, code, 300)
-	SiegeTactics.allocate(repo, s, f["id"], {"mine": 120, "engines": 100, "blockade": 80})
+	SiegeTactics._allocate(repo, s, f["id"], {"mine": 120, "engines": 100, "blockade": 80})
 	_trim(s, code, 150)
-	SiegeTactics.day(repo, s, f["id"])
-	var rec: Siege = s.sieges[f["id"]]
+	SiegeTactics._day(repo, s, f["id"])
+	var rec: Siege = s.siege.sieges[f["id"]]
 	assert_eq(rec.alloc, {"blockade": 80, "mine": 70, "bombard": 0, "ladders": 0, "engines": 0})
 	var lines: Array[Siege.Line] = rec.history
 	assert_eq(lines.size(), 2, "one line a cut")
@@ -117,8 +117,8 @@ func test_a_loss_cuts_the_standing_plan_with_a_reason() -> void:
 	assert_eq(lines[0].kind, "alloc_cut")
 	assert_eq(lines[0].day, s.absolute_day())
 	assert_string_contains(Words.text(NameAnswers.of(repo, s), lines[0].reason), "150 men")
-	SiegeTactics.day(repo, s, f["id"])
-	assert_eq((s.sieges[f["id"]] as Siege).history.size(), 2, "nothing more to cut")
+	SiegeTactics._day(repo, s, f["id"])
+	assert_eq((s.siege.sieges[f["id"]] as Siege).history.size(), 2, "nothing more to cut")
 
 
 ## --- the pool ------------------------------------------------------------------------
@@ -158,11 +158,11 @@ func test_doctrine_plan_in_whole_men() -> void:
 	doctrine.siege_shares = {"blockade": 500, "mine": 250, "bombard": 0, "ladders": 125, "engines": 125}
 	# 100: 50 / 25 / 0 / 12.5 / 12.5 → the largest remainders, ties by name:
 	# engines before ladders, so 13 / 12
-	assert_eq(SiegeTactics.plan(doctrine, 100),
+	assert_eq(SiegeTactics._plan(doctrine, 100),
 		{"blockade": 50, "mine": 25, "bombard": 0, "ladders": 12, "engines": 13})
-	assert_eq(SiegeTactics.plan(doctrine, 300),
+	assert_eq(SiegeTactics._plan(doctrine, 300),
 		{"blockade": 150, "mine": 75, "bombard": 0, "ladders": 37, "engines": 38})
-	assert_eq(SiegeTactics.plan(doctrine, 0),
+	assert_eq(SiegeTactics._plan(doctrine, 0),
 		{"blockade": 0, "mine": 0, "bombard": 0, "ladders": 0, "engines": 0})
 
 
@@ -192,15 +192,15 @@ func test_an_ai_siege_plans_by_its_doctrine_each_day() -> void:
 	repo.ai_doctrines["main"].siege_shares = {"blockade": 500, "mine": 250, "bombard": 0, "ladders": 125, "engines": 125}
 	var first := SiegeTactics.pool(repo, s, id)
 	assert_eq(first, ArmySystem.fit_count(repo, s, cols[0]), "the first column alone")
-	SiegeTactics.day(repo, s, id)
-	assert_eq((s.sieges[id] as Siege).alloc, SiegeMine.spare(repo, s, s.sieges[id], SiegeTactics.plan(repo.ai_doctrines["main"], first)))
+	SiegeTactics._day(repo, s, id)
+	assert_eq((s.siege.sieges[id] as Siege).alloc, SiegeMine._spare(repo, s, s.siege.sieges[id], SiegeTactics._plan(repo.ai_doctrines["main"], first)))
 	if cols.size() > 1:
 		Play.place(repo, s, cols[1], Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 		var both := SiegeTactics.pool(repo, s, id)
 		assert_eq(both, first + ArmySystem.fit_count(repo, s, cols[1]), "the arrival adds its men")
-		SiegeTactics.day(repo, s, id)
-		assert_eq((s.sieges[id] as Siege).alloc, SiegeMine.spare(repo, s, s.sieges[id], SiegeTactics.plan(repo.ai_doctrines["main"], both)), "planned afresh")
-	assert_eq((s.sieges[id] as Siege).history.size(), 0, "a fresh plan cuts nothing")
+		SiegeTactics._day(repo, s, id)
+		assert_eq((s.siege.sieges[id] as Siege).alloc, SiegeMine._spare(repo, s, s.siege.sieges[id], SiegeTactics._plan(repo.ai_doctrines["main"], both)), "planned afresh")
+	assert_eq((s.siege.sieges[id] as Siege).history.size(), 0, "a fresh plan cuts nothing")
 
 
 ## --- the blockade spends its men ---------------------------------------------------
@@ -210,13 +210,13 @@ func test_the_blockade_closes_with_its_men_only() -> void:
 	var s: GameState = f["s"]
 	_trim(s, f["units"][0], 300)
 	repo.balance["siege_blockade_men_per_entry"] = 100
-	SiegeTactics.allocate(repo, s, f["id"], {"mine": 300})
-	SiegeBlockade.close(repo, s, f["id"])
-	assert_eq(s.sieges[f["id"]].open_share(), 1000, "no blockade men: every entry open")
-	SiegeTactics.allocate(repo, s, f["id"], {"mine": 200, "blockade": 100})
-	SiegeBlockade.close(repo, s, f["id"])
+	SiegeTactics._allocate(repo, s, f["id"], {"mine": 300})
+	SiegeBlockade._close(repo, s, f["id"])
+	assert_eq(s.siege.sieges[f["id"]].open_share(), 1000, "no blockade men: every entry open")
+	SiegeTactics._allocate(repo, s, f["id"], {"mine": 200, "blockade": 100})
+	SiegeBlockade._close(repo, s, f["id"])
 	var closed := 0
-	for e: Siege.Entry in s.sieges[f["id"]].entries.values():
+	for e: Siege.Entry in s.siege.sieges[f["id"]].entries.values():
 		if e.closed_by != "":
 			closed += 1
 	assert_eq(closed, 1, "100 blockade men close one entry of 100")

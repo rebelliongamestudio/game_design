@@ -483,8 +483,9 @@ A screen saves and loads with the commands of section 2.2. Under them, for the k
 
 | Call | Contract |
 |---|---|
-| `SaveLoad.save_game(state, path)` | one JSON file; every table in the order its keys were added, and read back in it |
+| `SaveLoad.save_game(state, path)` | one JSON file; every table in the order its keys were added, and read back in it. It is written beside `path` and renamed once it is whole, so a write that fails leaves the save that was there |
 | `SaveLoad.load_game(path)` | a `GameState` or `null`; `SaveLoad.last_error` is `"missing"`, `"corrupt"`, `"outdated"` or `"newer"`, `""` after a good load |
+| `SaveLoad.peek(path)` | the save's version verdict and its date from its first lines, without reading it: for the list of saves (`SavedReigns`) |
 | `SaveLoad.state_hash(state)` | SHA-256 of the save with its keys sorted: the determinism check |
 | `GameState.to_dict()` / `GameState.from_dict(d)` | the save format; a save of another `SAVE_VERSION` is refused by `load_game` (`KERNEL_INTERNALS.md` §3.2) |
 

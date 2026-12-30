@@ -174,13 +174,13 @@ func test_a_seen_unit_is_refreshed_and_left_behind_as_a_ghost() -> void:
 	var g: Sighting = s.sight.sightings[foe]
 	assert_eq(g.to_dict(), {"kind": "unit", "code": foe, "x_m": far.x + r, "y_m": far.y, "day": s.absolute_day(),
 		"source": "seen", "men": Sight.about(repo, men, 1000, 0)})
-	assert_eq(Sight.ghosts(repo, s).size(), 0, "a unit seen now is its piece, no ghost")
+	assert_eq(Sight._ghosts(repo, s).size(), 0, "a unit seen now is its piece, no ghost")
 	# it marches off out of sight; two days later the crown remembers where it was
 	var day := s.absolute_day()
 	Play.place(repo, s, foe, far + Vector2i(3 * r, 0), ArmySystem.ORDER_STANDBY)
 	s.day += 2
 	Sight.update(repo, s)
-	var gs := Sight.ghosts(repo, s)
+	var gs := Sight._ghosts(repo, s)
 	assert_eq(gs.size(), 1)
 	assert_eq(gs[0].key, foe)
 	assert_eq([gs[0].at.x, gs[0].at.y, s.absolute_day() - gs[0].age, gs[0].age],
@@ -191,7 +191,7 @@ func test_a_seen_unit_is_refreshed_and_left_behind_as_a_ghost() -> void:
 func test_a_spy_leaves_a_ghost_with_his_estimate_and_day() -> void:
 	Play.place(repo, s, foe, far + Vector2i(1000, 0), ArmySystem.ORDER_STANDBY)
 	var at := MapCoords.metres_to_pack(repo, far)
-	Sight.on_spy(repo, s, at, 0, 200)
+	Sight._on_spy(repo, s, at, 0, 200)
 	var men := Sight.men_of(repo, s, foe)
 	var g: Sighting = s.sight.sightings[foe]
 	assert_eq(g.to_dict(), {"kind": "unit", "code": foe, "x_m": far.x + 1000, "y_m": far.y, "day": s.absolute_day(),
@@ -201,14 +201,14 @@ func test_a_spy_leaves_a_ghost_with_his_estimate_and_day() -> void:
 
 func test_a_sight_beats_a_spy_the_same_day_and_a_newer_spy_beats_an_old_sight() -> void:
 	_seen_now()
-	Sight.on_spy(repo, s, MapCoords.metres_to_pack(repo, far), 0, 200)
+	Sight._on_spy(repo, s, MapCoords.metres_to_pack(repo, far), 0, 200)
 	Sight.update(repo, s)
 	assert_eq(s.sight.sightings[foe].source, "seen", "seen wins the day")
-	Sight.on_spy(repo, s, MapCoords.metres_to_pack(repo, far), 0, 200)
+	Sight._on_spy(repo, s, MapCoords.metres_to_pack(repo, far), 0, 200)
 	assert_eq(s.sight.sightings[foe].source, "seen", "a spy the same day does not undo a sight")
 	s.day += 1
 	Play.place(repo, s, _land_unit(), far + Vector2i(-6 * r, 6 * r), ArmySystem.ORDER_STANDBY)
-	Sight.on_spy(repo, s, MapCoords.metres_to_pack(repo, far), 0, 200)
+	Sight._on_spy(repo, s, MapCoords.metres_to_pack(repo, far), 0, 200)
 	assert_eq(s.sight.sightings[foe].source, "spy", "the next day's report is newer")
 
 
@@ -235,7 +235,7 @@ func test_the_rumour_leaves_a_host_ghost_at_its_assembly_point() -> void:
 	var home := EnemyHost.home_m(repo, s, host)
 	assert_eq(s.sight.sightings[Sighting.HOST_KEY + host].to_dict(), {"kind": "host", "code": host, "x_m": home.x,
 		"y_m": home.y, "day": rumour_day, "source": "rumour", "men": 0})
-	var gs := Sight.ghosts(repo, s)
+	var gs := Sight._ghosts(repo, s)
 	assert_eq(gs.size(), 1)
 	assert_eq(gs[0].key, "host:" + host)
 	assert_eq(Words.text(NameAnswers.of(repo, s), gs[0].line), "Rumoured at the border, today")
@@ -244,7 +244,7 @@ func test_the_rumour_leaves_a_host_ghost_at_its_assembly_point() -> void:
 func test_a_units_ghost_takes_its_hosts_rumour_away() -> void:
 	var host := String(s.foes[foe].host)
 	var home := EnemyHost.home_m(repo, s, host)
-	Sighting.record(s, Sighting.HOST_KEY + host, Sighting.from_dict({"kind": "host", "code": host, "x_m": home.x, "y_m": home.y,
+	Sighting._record(s, Sighting.HOST_KEY + host, Sighting.from_dict({"kind": "host", "code": host, "x_m": home.x, "y_m": home.y,
 		"day": s.absolute_day(), "source": "rumour", "men": 0}))
 	_seen_now()
 	Sight.update(repo, s)
@@ -261,11 +261,11 @@ func test_a_ghost_is_kept_until_exactly_ghost_keep_days_old() -> void:
 	assert_eq(s.absolute_day(), seen_day + 20)
 	Sight.update(repo, s)
 	assert_true(s.sight.sightings.has(foe), "20 days old: kept")
-	assert_eq(Sight.ghosts(repo, s)[0].age, 20)
+	assert_eq(Sight._ghosts(repo, s)[0].age, 20)
 	s.day = seen_day + 21
 	Sight.update(repo, s)
 	assert_false(s.sight.sightings.has(foe), "21 days old: forgotten")
-	assert_eq(Sight.ghosts(repo, s).size(), 0)
+	assert_eq(Sight._ghosts(repo, s).size(), 0)
 
 
 func test_a_destroyed_unit_takes_its_ghost_with_it() -> void:
@@ -273,7 +273,7 @@ func test_a_destroyed_unit_takes_its_ghost_with_it() -> void:
 	Sight.update(repo, s)
 	Play.place(repo, s, foe, far + Vector2i(3 * r, 0), ArmySystem.ORDER_STANDBY)
 	assert_true(People.move(repo, s, foe, "fit", "dead", ArmySystem.fit_count(repo, s, foe), "ghost_destroyed").is_ok())
-	assert_eq(Sight.ghosts(repo, s).size(), 0, "not drawn the moment it is gone")
+	assert_eq(Sight._ghosts(repo, s).size(), 0, "not drawn the moment it is gone")
 	Sight.update(repo, s)
 	assert_false(s.sight.sightings.has(foe), "forgotten at the day's end")
 
@@ -281,7 +281,7 @@ func test_a_destroyed_unit_takes_its_ghost_with_it() -> void:
 func test_the_ghosts_survive_a_save() -> void:
 	_seen_now()
 	Sight.update(repo, s)
-	Sight.on_spy(repo, s, MapCoords.metres_to_pack(repo, nowhere), 0, 200)
+	Sight._on_spy(repo, s, MapCoords.metres_to_pack(repo, nowhere), 0, 200)
 	var d := s.to_dict()
 	var back := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(d)))
 	assert_eq(StateRecord.save_table(back.sight.sightings), StateRecord.save_table(s.sight.sightings), "the round trip")
@@ -300,12 +300,12 @@ func _g(source: String, age: int, men: int) -> Sighting:
 func test_each_sources_line() -> void:
 	s.tick = 2
 	s.day = 10
-	assert_eq(Words.text(NameAnswers.of(repo, s), Sight.line_of(repo, s, _g("seen", 0, 1300))), "Seen today — about 1,300 men")
-	assert_eq(Words.text(NameAnswers.of(repo, s), Sight.line_of(repo, s, _g("seen", 1, 1300))), "Last seen a day ago — about 1,300 men")
-	assert_eq(Words.text(NameAnswers.of(repo, s), Sight.line_of(repo, s, _g("seen", 3, 0))), "Last seen 3 days ago")
-	assert_eq(Words.text(NameAnswers.of(repo, s), Sight.line_of(repo, s, _g("spy", 2, 1500))), "Spy report, 2 days ago — about 1,500 men")
-	assert_eq(Words.text(NameAnswers.of(repo, s), Sight.line_of(repo, s, _g("spy", 0, 200))), "Spy report, today — about 200 men")
-	assert_eq(Words.text(NameAnswers.of(repo, s), Sight.line_of(repo, s, _g("rumour", 5, 0))), "Rumoured at the border, 5 days ago")
+	assert_eq(Words.text(NameAnswers.of(repo, s), Sight._line_of(repo, s, _g("seen", 0, 1300))), "Seen today — about 1,300 men")
+	assert_eq(Words.text(NameAnswers.of(repo, s), Sight._line_of(repo, s, _g("seen", 1, 1300))), "Last seen a day ago — about 1,300 men")
+	assert_eq(Words.text(NameAnswers.of(repo, s), Sight._line_of(repo, s, _g("seen", 3, 0))), "Last seen 3 days ago")
+	assert_eq(Words.text(NameAnswers.of(repo, s), Sight._line_of(repo, s, _g("spy", 2, 1500))), "Spy report, 2 days ago — about 1,500 men")
+	assert_eq(Words.text(NameAnswers.of(repo, s), Sight._line_of(repo, s, _g("spy", 0, 200))), "Spy report, today — about 200 men")
+	assert_eq(Words.text(NameAnswers.of(repo, s), Sight._line_of(repo, s, _g("rumour", 5, 0))), "Rumoured at the border, 5 days ago")
 
 
 func test_a_seen_foes_card_has_the_line_and_never_its_exact_men() -> void:

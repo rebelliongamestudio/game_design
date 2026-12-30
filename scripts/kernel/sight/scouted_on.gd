@@ -20,17 +20,17 @@ func _sometimes() -> Array[String]:
 
 
 ## A foe in contact is scouted too: no scout letter is owed after a contact one.
-func touched(day: int) -> void:
+func _touched(day: int) -> void:
 	touch()
 	contact = day
 	scout = day
 
 
-func sighted(day: int) -> void:
+func _sighted(day: int) -> void:
 	touch()
 	scout = day
 
 
 ## Whether more than `gap` days have gone by since `last`, or it never was.
-static func is_long_ago(last: int, today: int, gap: int) -> bool:
+static func _is_long_ago(last: int, today: int, gap: int) -> bool:
 	return last < 0 or today - last > gap

@@ -18,20 +18,20 @@ func _init(p_town := "", p_start := 0, p_breach := false) -> void:
 	breach = p_breach
 
 
-## The siege `rec` is over for its besiegers: what is left of the works stays with the town. A breach
+## A siege of `of_town` is over for its besiegers: what is left of the works stays with the town. A breach
 ## that was open before this siege, and that its fire has not battered further, keeps the work done on it.
-static func leave(state: GameState, rec: Siege) -> void:
-	if rec.integrity <= 0 and not rec.breach:
+static func leave(state: GameState, of_town: String, left: int, breached: bool) -> void:
+	if left <= 0 and not breached:
 		return  # an open town
-	var before := state.land.town(rec.town).damage
-	if rec.breach and before != null and before.breach and rec.integrity >= before.integrity:
+	var before := state.land.town(of_town).damage
+	if breached and before != null and before.breach and left >= before.integrity:
 		return
-	if rec.breach:
-		state.land.batter(WallDamage.new(rec.town, 0, true))
-	elif rec.integrity < 1000:
-		state.land.batter(WallDamage.new(rec.town, rec.integrity))
+	if breached:
+		state.land.batter(WallDamage.new(of_town, 0, true))
+	elif left < 1000:
+		state.land.batter(WallDamage.new(of_town, left))
 	else:
-		state.land.mend(rec.town)
+		state.land.mend(of_town)
 
 
 ## A day's work where a wall wholly down takes `days`; an open breach closes at `closes` of 1000.

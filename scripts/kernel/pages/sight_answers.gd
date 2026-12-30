@@ -98,17 +98,17 @@ func reckoned_men(code: String) -> int:
 		return men
 	return Sight.about(_repo, men, int(_repo.bal("player_sight_estimate_quality")), 0)
 
-## The people the map draws a unit with (KnownStrength.men_drawn).
+## The people the map draws a unit with (BattleReports.men_drawn).
 func men_drawn(code: String) -> int:
-	return KnownStrength.men_drawn(_repo, _state(), code)
+	return BattleReports.men_drawn(_repo, _state(), code)
 
 ## What the king knows of an own unit: how it stands, or the last he heard; null for nothing.
 func reading_of(code: String) -> KingReport.UnitReading:
-	return KnownStrength.known_unit(_repo, _state(), code)
+	return BattleReports.known_unit(_repo, _state(), code)
 
 ## Whether word of its last battle is still on the road.
 func awaits_report(code: String) -> bool:
-	return KnownStrength.awaits_report(_repo, _state(), code)
+	return BattleReports.awaits_report(_repo, _state(), code)
 
 ## Where the abandoned camps stand that the crown knows of, whole metres; in DEV MODE all of them.
 func abandoned_camps() -> Array[Vector2i]:
@@ -134,8 +134,8 @@ func enemy_roads_key() -> int:
 		var state := _state()
 		if state == null:
 			return 0
-		return hash([state.get_instance_id(), state.absolute_day(), StateRecord.revision_of_list(state.sight.enemy_food_news),
-			state.force.revision, _table_key(state.sight.sightings), state.post.next_missive_id,
+		return hash([state.get_instance_id(), state.absolute_day(), EnemyFood.news_key(state),
+			state.force.revision, Sight.sightings_key(state), state.post.next_missive_id,
 			_table_key(state.regiments), _table_key(state.foes), state.land.held_revision]))
 
 ## Where the enemy's camps lie that the crown knows of, pack px, by the host each feeds.

@@ -4,20 +4,20 @@ extends SessionTest
 const RunDir := preload("res://tests/run_dir.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 
-var _kept_path: String
+var _kept: SavedReigns
 var _kept_locale: String
 
 func before_each() -> void:
-	_kept_path = session.save_path
+	_kept = session.saves
 	_kept_locale = TranslationServer.get_locale()
-	session.save_path = RunDir.dir("save_reasons").path_join("save.json")
+	session.saves = SavedReigns.new(RunDir.dir("save_reasons"))
 
 func after_each() -> void:
-	session.save_path = _kept_path
+	session.saves = _kept
 	TranslationServer.set_locale(_kept_locale)
 
 func _write(bytes: String) -> void:
-	var f := FileAccess.open(session.save_path, FileAccess.WRITE)
+	var f := FileAccess.open(save_path(), FileAccess.WRITE)
 	f.store_string(bytes)
 	f.close()
 
@@ -29,11 +29,11 @@ func _save_with(key: String, value: Variant) -> String:
 ## The title's and the pause menu's doors refuse `bytes` with `result`, in `key`'s words.
 func _refused(bytes: String, result: int, key: String) -> void:
 	_write(bytes)
-	var before := FileAccess.get_file_as_bytes(session.save_path)
+	var before := FileAccess.get_file_as_bytes(save_path())
 	var root: GameRoot = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(root)
 	await wait_process_frames(2)
-	assert_eq(session.run(&"load_campaign", [session.save_path]), result)
+	assert_eq(session.run(&"load_campaign", [save_path()]), result)
 	for locale: String in ["en", "zh"]:
 		TranslationServer.set_locale(locale)
 		await root.continue_saved_reign()
@@ -42,10 +42,10 @@ func _refused(bytes: String, result: int, key: String) -> void:
 		assert_ne(said, key, locale + " has the sentence")
 		var title := root.current_screen.find_child("Status", true, false) as Label
 		assert_string_contains(title.text, said)
-		await root.load_saved_reign()
+		await root.load_saved_reign(save_path())
 		var pause := root.find_child("PauseMenu", true, false).get_node("Panel/Col/Status") as Label
 		assert_string_contains(pause.text, said)
-	assert_eq(FileAccess.get_file_as_bytes(session.save_path), before, "the save is as it was")
+	assert_eq(FileAccess.get_file_as_bytes(save_path()), before, "the save is as it was")
 
 func test_a_save_from_a_newer_game() -> void:
 	await _refused(_save_with("version", GameState.SAVE_VERSION + 1), Kernel.Result.NEWER_SAVE, "campaign.newer_save")

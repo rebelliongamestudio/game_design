@@ -360,7 +360,7 @@ func test_the_besieged_realm_is_an_enemy() -> void:
 	var told := siege.state.realms[raider].log.filter(func(e: Change.Entry) -> bool:
 		return e.reason == Msg.make("realm.reason.town_besieged", {"town": town}))
 	assert_eq(told.size(), 1, "told once, however long it lasts")
-	siege.state.sieges.clear()
+	siege.state.siege.sieges.clear()
 	assert_true(ForeignCourts.locked(repo, siege.state, raider), "not forgotten the day after")
 
 

@@ -22,7 +22,7 @@ static func men_of(repo: DataRepository, state: GameState, unit: String) -> int:
 ## The points the crown sees from, whole metres: each land unit of the
 ## player's realm with men under arms (code order; a fleet sees nothing), then
 ## each town the crown holds (TownStores.realm_towns, a taken one not).
-static func viewers_m(repo: DataRepository, state: GameState) -> Array:
+static func _viewers_m(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = []
 	var realm := repo.resolve_realm("player_realm")
 	var codes: Array = state.regiments.keys()
@@ -53,7 +53,7 @@ class View:
 	static func of(repo: DataRepository, state: GameState) -> View:
 		var out := View.new()
 		out.reach_m = Sight.sight_m(repo)
-		out.points = Sight.viewers_m(repo, state)
+		out.points = Sight._viewers_m(repo, state)
 		out.fans = Sight.sectors(repo, state)
 		return out
 
@@ -63,21 +63,31 @@ class View:
 			or fans.any(func(fan: Dictionary) -> bool: return Sight.in_sector(at, fan))
 
 
+## What the crown last knew of the enemy's men, by SightData.sightings' keys: a table of its own, the records to be read.
+static func sightings(state: GameState) -> Dictionary[String, Sighting]:
+	return state.sight.sightings.duplicate()
+
+
+## Turns when a sighting is made, written or forgotten: a change key (KERNEL_INTERFACE.md §6.3).
+static func sightings_key(state: GameState) -> int:
+	return hash([state.sight.sightings.hash(), StateRecord.revision_of(state.sight.sightings)])
+
+
 ## The enemy's units, in code order: the foes with men under arms. The one list the letters, the
 ## crown's sight and the contacts go by. A regiment of a realm at war with the crown that stands at
 ## its place enters it once the crown sees that place (meet).
-static func living_foes(repo: DataRepository, state: GameState) -> Array:
+static func _living_foes(repo: DataRepository, state: GameState) -> Array:
 	var out := state.foes.keys().filter(func(c: String) -> bool: return men_of(repo, state, c) > 0)
 	out.sort()
 	return out
 
 
-## The foe units the crown SEES now, in code order: the living_foes in its `View`.
+## The foe units the crown SEES now, in code order: the _living_foes in its `View`.
 static func seen_foes(repo: DataRepository, state: GameState) -> Array:
 	if state == null or state.foes.is_empty():
 		return []
 	var view := View.of(repo, state)
-	return living_foes(repo, state).filter(func(c: String) -> bool: return view.sees(state.foes[c].at()))
+	return _living_foes(repo, state).filter(func(c: String) -> bool: return view.sees(state.foes[c].at()))
 
 
 ## The land regiments standing at their places, of the realms at war with the crown (RealmFeuds),
@@ -221,11 +231,11 @@ static func crown_units(repo: DataRepository, state: GameState) -> Array:
 ## The foe units in CONTACT — within battle_contact_km of a land unit of the
 ## crown's with men, marching or standing — each with the first (code order)
 ## unit of ours that has it so: {foe code -> our unit's code}, foe code order.
-static func contacts(repo: DataRepository, state: GameState) -> Dictionary:
+static func __contacts(repo: DataRepository, state: GameState) -> Dictionary:
 	var out: Dictionary = {}
 	var reach := int(round(repo.bal("battle_contact_km") * 1000.0))
 	var mine := crown_units(repo, state)
-	for unit: String in living_foes(repo, state):
+	for unit: String in _living_foes(repo, state):
 		var at := state.foes[unit].at()
 		for u: Dictionary in mine:
 			var d: Vector2i = at - (u["at"] as Vector2i)
@@ -237,10 +247,10 @@ static func contacts(repo: DataRepository, state: GameState) -> Dictionary:
 
 ## The foe units inside a marching unit's sector, not in contact: {foe code -> the
 ## first (code order) unit whose sector holds it}.
-static func scouted(repo: DataRepository, state: GameState, in_contact: Dictionary) -> Dictionary:
+static func _scouted(repo: DataRepository, state: GameState, in_contact: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
 	var fans := sectors(repo, state)
-	for unit: String in living_foes(repo, state):
+	for unit: String in _living_foes(repo, state):
 		if in_contact.has(unit):
 			continue
 		var at := state.foes[unit].at()
@@ -267,12 +277,12 @@ static func scout_day(repo: DataRepository, state: GameState) -> void:
 		return
 	var today := state.absolute_day()
 	var gap := int(repo.bal("scout_report_gap_days"))
-	var foes := living_foes(repo, state)
+	var foes := _living_foes(repo, state)
 	for unit: String in state.sight.scout_log.keys():
 		if not unit in foes:
 			state.sight.forget_scouted(unit)
-	var touching := contacts(repo, state)
-	var sighted := scouted(repo, state, touching)
+	var touching := __contacts(repo, state)
+	var sighted := _scouted(repo, state, touching)
 	var contact_rows: Array = []
 	var scout_rows: Array = []
 	for unit: String in foes:
@@ -280,21 +290,21 @@ static func scout_day(repo: DataRepository, state: GameState) -> void:
 			var seen_on := state.sight.scouted(unit)
 			if Battle.of(state, unit) != null:
 				pass   # the battle's own letters tell of it
-			elif ScoutedOn.is_long_ago(seen_on.contact, today, gap):
+			elif ScoutedOn._is_long_ago(seen_on.contact, today, gap):
 				contact_rows.append({"foe": unit, "unit": String(touching[unit])})
-			seen_on.touched(today)      # kept fresh while it lasts: one letter an episode
+			seen_on._touched(today)      # kept fresh while it lasts: one letter an episode
 		elif sighted.has(unit):
 			var seen_on := state.sight.scouted(unit)
-			if ScoutedOn.is_long_ago(seen_on.scout, today, gap):
+			if ScoutedOn._is_long_ago(seen_on.scout, today, gap):
 				scout_rows.append({"foe": unit, "unit": String(sighted[unit])})
-			seen_on.sighted(today)
+			seen_on._sighted(today)
 	if not contact_rows.is_empty():
-		MissiveLog.add(repo, state, SightLetters.contact_report(repo, state, contact_rows))
+		MissiveLog.add(repo, state, SightLetters._contact_report(repo, state, contact_rows))
 	if not scout_rows.is_empty():
-		MissiveLog.add(repo, state, SightLetters.scout_report(repo, state, scout_rows))
+		MissiveLog.add(repo, state, SightLetters._scout_report(repo, state, scout_rows))
 
 
-## "About how many": the middle of SpySystem.estimate's span for `v` at
+## "About how many": the middle of SpySystem._estimate's span for `v` at
 ## quality `q` and `bias`, rounded to intel_facts.csv foe_troops (half up),
 ## never under one step for a unit with men; 0 for none. Never `v` itself
 ## unless the rounding happens to land on it.
@@ -302,8 +312,8 @@ static func scout_day(repo: DataRepository, state: GameState) -> void:
 static func about(repo: DataRepository, v: int, q: int, bias: int) -> int:
 	if v <= 0:
 		return 0
-	var r := SpySystem.fact_of(repo, "foe_troops").round_to
-	var lh := SpySystem.estimate(repo, v, q, bias, r)
+	var r := SpySystem._fact_of(repo, "foe_troops").round_to
+	var lh := SpySystem._estimate(repo, v, q, bias, r)
 	@warning_ignore("integer_division")
 	var mid := (int(lh[0]) + int(lh[1])) / 2
 	@warning_ignore("integer_division")
@@ -318,16 +328,16 @@ static func update(repo: DataRepository, state: GameState) -> void:
 	if state == null:
 		return
 	var host := rumoured_host(repo, state)
-	if host != "" and not _host_has_unit_ghost(state, host):
+	if host != "" and not __host_has_unit_ghost(state, host):
 		var at := EnemyHost.home_m(repo, state, host)
-		Sighting.record(state, Sighting.HOST_KEY + host, Sighting.make(Sighting.KIND_HOST, host, at, state.absolute_day(), Sighting.RUMOUR, 0))
+		Sighting._record(state, Sighting.HOST_KEY + host, Sighting._make(Sighting.KIND_HOST, host, at, state.absolute_day(), Sighting.RUMOUR, 0))
 	var q := int(repo.bal("player_sight_estimate_quality"))
 	for c: String in seen_foes(repo, state):
-		Sighting.record(state, c, Sighting.unit_entry(state, c, Sighting.SEEN, about(repo, men_of(repo, state, c), q, 0)))
-	forget(repo, state)
+		Sighting._record(state, c, Sighting.unit_entry(state, c, Sighting.SEEN, about(repo, men_of(repo, state, c), q, 0)))
+	__forget(repo, state)
 
 
-static func _host_has_unit_ghost(state: GameState, host: String) -> bool:
+static func __host_has_unit_ghost(state: GameState, host: String) -> bool:
 	for g: Sighting in state.sight.sightings.values():
 		if g.kind == Sighting.KIND_UNIT and state.foes.has(g.code) and state.foes[g.code].host == host:
 			return true
@@ -336,16 +346,16 @@ static func _host_has_unit_ghost(state: GameState, host: String) -> bool:
 
 ## A spy's report has come in from `at` (PACK px) at quality `q` and `bias`
 ## (SpySystem.observe): a ghost for each foe column he counted
-## (SpySystem.foe_codes_near) at its TRUE place now, with HIS estimate of its men.
-static func on_spy(repo: DataRepository, state: GameState, at: Vector2, q: int, bias: int) -> void:
-	for c: String in SpySystem.foe_codes_near(repo, state, at):
-		Sighting.record(state, c, Sighting.unit_entry(state, c, Sighting.SPY, about(repo, men_of(repo, state, c), q, bias)))
+## (SpySystem._foe_codes_near) at its TRUE place now, with HIS estimate of its men.
+static func _on_spy(repo: DataRepository, state: GameState, at: Vector2, q: int, bias: int) -> void:
+	for c: String in SpySystem._foe_codes_near(repo, state, at):
+		Sighting._record(state, c, Sighting.unit_entry(state, c, Sighting.SPY, about(repo, men_of(repo, state, c), q, bias)))
 
 
 ## Whether a ghost is forgotten: older than ghost_keep_days, a unit no longer in
 ## the field or with no man under arms (its battles destroyed it), a host the
 ## campaign no longer has.
-static func _gone(repo: DataRepository, state: GameState, g: Sighting) -> bool:
+static func __gone(repo: DataRepository, state: GameState, g: Sighting) -> bool:
 	if state.absolute_day() - g.day > int(repo.bal("ghost_keep_days")):
 		return true
 	if g.kind == Sighting.KIND_HOST:
@@ -354,11 +364,11 @@ static func _gone(repo: DataRepository, state: GameState, g: Sighting) -> bool:
 
 
 ## Drops every ghost `_gone` says is gone.
-static func forget(repo: DataRepository, state: GameState) -> void:
+static func __forget(repo: DataRepository, state: GameState) -> void:
 	var keys: Array = state.sight.sightings.keys()
 	keys.sort()
 	for k: Variant in keys:
-		if _gone(repo, state, state.sight.sightings[k]):
+		if __gone(repo, state, state.sight.sightings[k]):
 			state.sight.forget_sighting(k)
 
 
@@ -366,7 +376,7 @@ static func forget(repo: DataRepository, state: GameState) -> void:
 class Ghost:
 	extends RefCounted
 	var key := ""  ## its key in SightData.sightings
-	var sign: UnitSign = null  ## of the unit it is pictured by (model_unit); null for none
+	var sign: UnitSign = null  ## of the unit it is pictured by (__model_unit); null for none
 	var at := Vector2i.ZERO  ## where it was last known, whole metres
 	var age := 0  ## days
 	var source := ""  ## Sighting.SEEN, SPY or RUMOUR
@@ -377,7 +387,7 @@ class Ghost:
 
 ## The ghosts to draw, in key order: every one not gone, but none of a unit
 ## SEEN now (its piece stands there) or of a host one of whose units is seen.
-static func ghosts(repo: DataRepository, state: GameState) -> Array[Ghost]:
+static func _ghosts(repo: DataRepository, state: GameState) -> Array[Ghost]:
 	return ghosts_beside(repo, state, seen_foes(repo, state))
 
 
@@ -396,19 +406,19 @@ static func ghosts_beside(repo: DataRepository, state: GameState, seen_now: Arra
 	keys.sort()
 	for k: Variant in keys:
 		var g: Sighting = state.sight.sightings[k]
-		if _gone(repo, state, g) or (g.kind == Sighting.KIND_UNIT and seen.has(g.code)) \
+		if __gone(repo, state, g) or (g.kind == Sighting.KIND_UNIT and seen.has(g.code)) \
 				or (g.kind == Sighting.KIND_HOST and seen_hosts.has(g.code)):
 			continue
 		var ghost := Ghost.new()
 		ghost.key = String(k)
-		var pictured := Units.row(repo, model_unit(state, g.kind, g.code), state)
+		var pictured := Units.row(repo, __model_unit(state, g.kind, g.code), state)
 		ghost.sign = UnitSign.of(repo, pictured) if pictured != null else null
 		ghost.at = Vector2i(g.x_m, g.y_m)
 		ghost.age = state.absolute_day() - g.day
 		ghost.source = g.source
 		ghost.men = g.men
-		ghost.label = label_of(repo, state, g)
-		ghost.line = line_of(repo, state, g)
+		ghost.label = _label_of(repo, state, g)
+		ghost.line = _line_of(repo, state, g)
 		ghost.line.make_read_only()
 		out.append(ghost)
 	return out
@@ -416,7 +426,7 @@ static func ghosts_beside(repo: DataRepository, state: GameState, seen_now: Arra
 
 ## The unit a ghost is pictured by: its own, or a host's first column (code
 ## order); "" for a host with none.
-static func model_unit(state: GameState, of_kind: String, of_code: String) -> String:
+static func __model_unit(state: GameState, of_kind: String, of_code: String) -> String:
 	if of_kind != Sighting.KIND_HOST:
 		return of_code
 	var cols := EnemyHost.regiments_of(state, of_code)
@@ -424,7 +434,7 @@ static func model_unit(state: GameState, of_kind: String, of_code: String) -> St
 
 
 ## A ghost's name: its unit's roster label, or a message ("<raider realm>'s host", "the rebels' host").
-static func label_of(repo: DataRepository, state: GameState, g: Sighting) -> Variant:
+static func _label_of(repo: DataRepository, state: GameState, g: Sighting) -> Variant:
 	if g.kind == Sighting.KIND_HOST:
 		return Msg.make(EnemyHost.told_of(state, g.code, "sighting.host"))
 	return Units.label_of(repo, g.code, state, g.code)
@@ -433,7 +443,7 @@ static func label_of(repo: DataRepository, state: GameState, g: Sighting) -> Var
 ## The sighting line of a ghost, a message: "Seen today", "Last seen N days
 ## ago", "Spy report, N days ago", "Rumoured at the border, N days ago", with
 ## "— about N men" where the men are known (an estimate).
-static func line_of(_repo: DataRepository, state: GameState, g: Sighting) -> Dictionary:
+static func _line_of(_repo: DataRepository, state: GameState, g: Sighting) -> Dictionary:
 	var age := maxi(0, state.absolute_day() - g.day)
 	var ago := Msg.make("sighting.ago_today") if age == 0 else Msg.make("sighting.ago", {"n": age})
 	var line := Msg.make("sighting.rumour", {"ago": ago})
@@ -454,9 +464,9 @@ static func card_line(repo: DataRepository, state: GameState, unit: String) -> V
 		return ""
 	if unit in seen_foes(repo, state):
 		var q := int(repo.bal("player_sight_estimate_quality"))
-		return line_of(repo, state, Sighting.unit_entry(state, unit, Sighting.SEEN, about(repo, men_of(repo, state, unit), q, 0)))
+		return _line_of(repo, state, Sighting.unit_entry(state, unit, Sighting.SEEN, about(repo, men_of(repo, state, unit), q, 0)))
 	var g: Sighting = state.sight.sightings.get(unit)
-	return "" if g == null or _gone(repo, state, g) else line_of(repo, state, g)
+	return "" if g == null or __gone(repo, state, g) else _line_of(repo, state, g)
 
 
 ## A ghost's card (a pick of Sighting.GHOST_CODE + key): only what the crown knows — the
@@ -468,11 +478,11 @@ static func ghost_card(repo: DataRepository, state: GameState, key: String) -> F
 	if g == null:
 		return null
 	var at := MapCoords.metres_to_pack(repo, Vector2i(g.x_m, g.y_m))
-	var reg := Units.row(repo, model_unit(state, g.kind, g.code), state)
+	var reg := Units.row(repo, __model_unit(state, g.kind, g.code), state)
 	var kingdom := reg.kingdom_code if reg != null else repo.resolve_realm("raider_realm")
-	var label: Variant = label_of(repo, state, g)
+	var label: Variant = _label_of(repo, state, g)
 	var kingdom_label := repo.realm_label(kingdom)
-	var men_text: Variant = Msg.make("sighting.card.about", {"men": Msg.num(g.men)}) if g.men > 0 else Intel.unclear()
+	var men_text: Variant = Msg.make("sighting.card.about", {"men": Msg.num(g.men)}) if g.men > 0 else Intel._unclear()
 	# a host's name opens with its kingdom's: the initial is the kingdom's then
 	var card := FactCard.Army.new("army", Sighting.GHOST_CODE + key, label, kingdom, kingdom_label if label is Dictionary else String(label))
 	card.subtitle = Msg.make("sighting.card.host_of" if g.kind == Sighting.KIND_HOST else "sighting.card.regiment_of", {"kingdom_label": repo.realm_named(kingdom)})
@@ -480,7 +490,7 @@ static func ghost_card(repo: DataRepository, state: GameState, key: String) -> F
 	card.stats.append(FactCard.Stat.new("army_total", men_text, Msg.make("sighting.card.headcount", {"men_text": men_text}), "headcount"))
 	card.say("under_arms", men_text)
 	card.say("last_known_near", MapManors.place_label(repo, state, at))
-	card.say("sighted", line_of(repo, state, g))
+	card.say("sighted", _line_of(repo, state, g))
 	var column: Regiment = state.foes.get(g.code)
 	EnemyFood.say_on(card, repo, state, g.code if g.kind == Sighting.KIND_HOST else column.host if column != null else "")
 	return card
