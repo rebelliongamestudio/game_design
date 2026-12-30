@@ -1,6 +1,6 @@
 # 界面
 
-地图以外玩家看到的东西：顶栏，左边的事实、右边的人，信件，账簿（LEDGER），军议厅（WAR ROOM），典籍，菜单，以及它们的样子。地图本身见[地图](../map/README.md)；对话框里说什么，见[人物与对话](../people-and-talk/README.md)；打开哪一页时间会停，是[时间与操作](../time-and-controls/README.md#问题单)里的 **TIME-3**。
+地图以外玩家看到的东西：顶栏，左边的事实、右边的人，信件，账簿（LEDGER），军议厅（WAR ROOM），典籍，菜单，以及它们的样子。地图本身见[地图](../map/README.md)；对话框里说什么，见[人物与对话](../people-and-talk/README.md)；打开任何一页时间都停，写在[时间与操作](../time-and-controls/README.md)。
 
 **现在做成的样子：** [how_to_play.md](../../../how_to_play.md) 的 “The screen” 和 “The tabs”；[GAME_RULES.md](../../../GAME_RULES.md) 的 “The screens” 和 “Letters and the news bar”；[REFERENCE_BOOK.md](../../../REFERENCE_BOOK.md)。**什么样才好看：** [ART_DIRECTION.md](../../../ART_DIRECTION.md) 的 “The table and its objects” 和 “Words and information”。**数据：** `data/screens/`。
 

@@ -18,7 +18,7 @@
 
 ## 想要，和不想要
 
-- **玩家碰到什么，就听到什么**：部队、人物、按钮、卷轴。*你提的要求，转述在 [#2049](https://github.com/rebelliongamestudio/game_design/issues/2049)。还没做好。*
+- **玩家碰到什么，就听到什么**：部队、人物、按钮、卷轴。*你提的要求，转述在 [#2049](https://github.com/rebelliongamestudio/game_design/issues/2049)。[#2056](https://github.com/rebelliongamestudio/game_design/pull/2056) 起已经在游戏里，还等你听过。*
 - **一大群人打仗，听起来就要像一大群人。** *说过（早期），[#456](https://github.com/rebelliongamestudio/game_design/pull/456)：「为什么一堆兵人战斗我听到的声音就像两个人战斗」。*
 - **看到打中的那一刻，才听到打中的声音。** *说过，#456：「击中的音效要和人物动作配合」。*
 - **骑兵、步兵、攻击、射箭、被击中，各有各的声音。** *说过（早期），[#437](https://github.com/rebelliongamestudio/game_design/pull/437)：「包括骑兵，步兵，攻击，射箭，被击中等的声音，请应用到游戏中去」；[#438](https://github.com/rebelliongamestudio/game_design/pull/438)：「射箭和箭命中的声音也接进去」。*
@@ -30,7 +30,7 @@
 
 ## 这个模块最后该有哪几篇
 
-全部列在这里，按该先写哪篇的顺序排。先写 `touch.md`：这些声音现在正在做。
+全部列在这里，按该先写哪篇的顺序排。先写 `touch.md`：这些声音已经在游戏里，等着听过再判断。
 
 | 文档 | 回答什么问题 | 现在 |
 |---|---|---|

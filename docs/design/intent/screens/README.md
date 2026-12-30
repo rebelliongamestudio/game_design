@@ -1,6 +1,6 @@
 # Screens
 
-What the player looks at besides the map: the top bar, the facts on the left and the people on the right, the letters, the LEDGER, the WAR ROOM, the books, the menus, and how all of it looks. The map itself is [the map](../map/README.md); what is said on the talk sheet is [people and talk](../people-and-talk/README.md); which page holds the clock is **TIME-3** in [time and controls](../time-and-controls/README.md#questions).
+What the player looks at besides the map: the top bar, the facts on the left and the people on the right, the letters, the LEDGER, the WAR ROOM, the books, the menus, and how all of it looks. The map itself is [the map](../map/README.md); what is said on the talk sheet is [people and talk](../people-and-talk/README.md); that every page holds the clock is said in [time and controls](../time-and-controls/README.md).
 
 **As built:** [how_to_play.md](../../how_to_play.md), "The screen" and "The tabs"; [GAME_RULES.md](../../GAME_RULES.md), "The screens" and "Letters and the news bar"; [REFERENCE_BOOK.md](../../REFERENCE_BOOK.md). **What looks right:** [ART_DIRECTION.md](../../ART_DIRECTION.md), "The table and its objects" and "Words and information". **Data:** `data/screens/`.
 

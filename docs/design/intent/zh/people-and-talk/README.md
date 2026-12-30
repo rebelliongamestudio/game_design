@@ -29,7 +29,8 @@
 **说的话**
 
 - **英文用现代英语，一看就懂。** 时代感放在他们谈的事情里，不放在古词里。*说过，[#1601](https://github.com/rebelliongamestudio/game_design/pull/1601)。*
-- **没有语言模型的密钥，对话里也不要处处碰到“这个用不了”**：可以写字的那一行不出现，设置里说一次密钥是干什么用的。*同意过，[#1874](https://github.com/rebelliongamestudio/game_design/issues/1874#issuecomment-8140749171)：「都按建议」。* 没事要说的大臣，用一句陈述句收尾，不要用问句。*选过，[#1874](https://github.com/rebelliongamestudio/game_design/issues/1874#issuecomment-8173015927)：「改成陈述句」。*
+- **对话里暂时也不写字，有没有密钥都一样。赏赐、私下谈话、许诺做成对话里的按钮**，每个玩家都有。*选过，[#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071)，PEOP-2；[#2177](https://github.com/rebelliongamestudio/game_design/issues/2177)。还没做。*
+- 没事要说的大臣，用一句陈述句收尾，不要用问句。*选过，[#1874](https://github.com/rebelliongamestudio/game_design/issues/1874#issuecomment-8173015927)：「改成陈述句」。*
 - **会议简报、请愿、叛乱前后的场面，都不让模型来写。** 简报以后要不要，问过新玩家再说。*同意过，[#1771](https://github.com/rebelliongamestudio/game_design/issues/1771#issuecomment-8119685741)：「都按建议」。*
 
 **样子**
@@ -62,11 +63,8 @@
 1. **PEOP-1** 讲一场好的对话。它是什么样的？
    A：觐见：短，有分量，做一个决定。 B：和一个熟人说话，不是句句都有用处。 C：讨价还价：两边都有所图，谁也不直说。
    *这决定他们说多长、没事的时候来不来，以及接下来写什么。*
-2. **PEOP-2** 赏赐、私下谈话、许诺，现在都只能打字。没有密钥的国王也该有吗？
-   A：该有，在对话里做成按钮。 B：不用，打字就是干这个的。 C：前两样做成按钮，许诺只能用话说。
-   *按计划，失信是国王对一个人能做的最严重的事（[PRD.md](../../../PRD.md)，CS-2.3），可是没有密钥的玩家一次诺言也许不了。*
-3. **PEOP-3** 国王可以对人说谎，并且有可能被拆穿吗？
+2. **PEOP-3** 国王可以对人说谎，并且有可能被拆穿吗？
    A：可以，这本来就是治国的一部分。 B：不要，要记的东西太多。 C：以后再说，序章里不要。
    *规则已经做好、也测过，但游戏里还没有地方用到（[role_player.md](../../../role_player.md) 的 “What they know”）。*
-4. **PEOP-4** 过了一个星期，玩家还必须叫得出名字的五个人是谁？
+3. **PEOP-4** 过了一个星期，玩家还必须叫得出名字的五个人是谁？
    *一共二十多个人。选中的五个先写戏，表情最多，声音最鲜明。现在剧情最倚重的是公爵，而 Nora 公主要到第 15 个月才有第一场戏。*

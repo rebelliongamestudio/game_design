@@ -43,7 +43,8 @@ A town and the men round it: closing it, breaking it, storming it, starving it, 
 
 **On the map**
 
-- **All of it is to be seen**: the ring of camps, ladders and engines, the breach, the mouth of the mine. Pictures come first. *Said, [#1336](https://github.com/rebelliongamestudio/game_design/issues/1336#issuecomment-8173025700): 「全都做」. The ring is open where the sea is: said, [#1896](https://github.com/rebelliongamestudio/game_design/issues/1896). Not built yet.*
+- **All of it is to be seen**: the army round the town, ladders and engines, the breach, the mouth of the mine. Pictures come first. *Said, [#1336](https://github.com/rebelliongamestudio/game_design/issues/1336#issuecomment-8173025700): 「全都做」. In work.*
+- **The army stands before the town in separate blocks, on every side, at a distance, facing it; tents and engines behind. No palisade, and not too even.** Nobody stands where the sea is. *Said, [#1896](https://github.com/rebelliongamestudio/game_design/issues/1896): 「围城图不对，去掉木栅栏。军队排成一个个方阵集结在城堡下方，四面八方都有，且保持一定距离，面对城堡，军队后方是帐篷，攻城器械。」; of the first pictures 「不对，太整齐了」; the trial on the map 「就这样定」. In work.*
 
 ## How to tell it is done well
 

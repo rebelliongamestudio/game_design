@@ -29,6 +29,7 @@ People at court who band together against the king: how a party forms and grows,
 
 - **The revolt is fought on the map**, not settled by a sum. *Chosen, [#709](https://github.com/rebelliongamestudio/game_design/issues/709#issuecomment-7948231475).*
 - **Time works against the king.** *Said, [#1232](https://github.com/rebelliongamestudio/game_design/issues/1232): 「对国王不利」.* He has 180 days. *Said, [#1232](https://github.com/rebelliongamestudio/game_design/issues/1232#issuecomment-8173026640): 「保持 180 天」.*
+- **When the 180 days are over and the king still holds his capital and his army, the lords offer terms.** Taking them keeps the crown at a price; he may refuse once and fight on. *Chosen, [#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071), FAC-3. Not built yet: today he is deposed.*
 - **The Queen and Ser Brandt go with the party when they stand in it openly**, and each gets a scene. *Said, #1232: 「跟着走，各补一场」.* When the war is over each has a short scene again. *Chosen, [#1233](https://github.com/rebelliongamestudio/game_design/issues/1233).*
 - **The king is warned about his capital three times**: before the rising, on the first day of a siege, and when the rebels break camp. *Agreed, [#1232](https://github.com/rebelliongamestudio/game_design/issues/1232#issuecomment-8149883202): 「都按建议」.*
 - **The story waits for the war**: the chapter does not close while it is fought, to month 40 at the latest. *Agreed, [#1232](https://github.com/rebelliongamestudio/game_design/issues/1232#issuecomment-8115473651): 「都按建议」.*
@@ -48,7 +49,7 @@ All the pages this module should have in the end, in the order to write them. Fi
 | `ways-out.md` | What does it take to make peace with a party, to break it, or to crush it, and what is each worth? | not yet; begins with END-3 |
 | `signs.md` | What does the king learn, when and from whom, and what may take him by surprise? | not yet; begins with FAC-1 |
 | `revolt.md` | How should the war with the Duke go, from the rising to the last day? | not yet; what is said above is enough to begin |
-| `defeat.md` | How does a king lose this war, and does he feel that it was his doing? | not yet; begins with FAC-3 |
+| `defeat.md` | How does a king lose this war, and does he feel that it was his doing? | not yet; what is said above is enough to begin |
 | `small-parties.md` | What are the parties without the Duke for, and how far may they go? | not yet; begins with FAC-4 |
 
 ## Questions
@@ -61,9 +62,6 @@ Most important first. A letter is enough for an answer; so are "I don't mind" an
 2. **FAC-2** Of ten first reigns, how many should come to open revolt?
    A: eight or more, it is the climax of the prologue. B: about half. C: two or three, only for a king who let things slide.
    *From month 33 the story makes a stubborn party rise even if it is weak. That happened in four of ten trial reigns ([#1763](https://github.com/rebelliongamestudio/game_design/issues/1763#issuecomment-8141830749)).*
-3. **FAC-3** The 180 days run out, but the king still holds his capital and his army. What happens?
-   A: he is deposed, as today. B: the lords offer terms, and he may refuse once. C: he loses much, but not the crown.
-   *Of 32 trial wars a king who heeded every warning lost 16, all of them by the days running out and none by the capital ([#1232](https://github.com/rebelliongamestudio/game_design/issues/1232#issuecomment-8178379230)).*
-4. **FAC-4** Four smaller parties can form out of the king's own decisions. How far should they go?
+3. **FAC-4** Four smaller parties can form out of the king's own decisions. How far should they go?
    A: they write a petition and hold back what they owe, as today. B: in later chapters they may take up arms too. C: they should be fewer, so that the Duke's stands out.
    *The plan has all of them able to rise after the prologue ([PRD.md](../../PRD.md) §10). You have passed their four petitions ([#1697](https://github.com/rebelliongamestudio/game_design/pull/1697)), and nothing says what they are for.*

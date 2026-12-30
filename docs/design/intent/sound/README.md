@@ -18,7 +18,7 @@ Music, the sounds of the map and its battles, and the sounds of the interface. W
 
 ## Wanted, and not wanted
 
-- **The player hears what he touches**: a unit, a person, a button, a scroll. *Asked for by him, as reported in [#2049](https://github.com/rebelliongamestudio/game_design/issues/2049). Not built yet.*
+- **The player hears what he touches**: a unit, a person, a button, a scroll. *Asked for by him, as reported in [#2049](https://github.com/rebelliongamestudio/game_design/issues/2049). In the game since [#2056](https://github.com/rebelliongamestudio/game_design/pull/2056); he has not judged it by ear yet.*
 - **Many men fighting sound like many men.** *Said early, [#456](https://github.com/rebelliongamestudio/game_design/pull/456): 「为什么一堆兵人战斗我听到的声音就像两个人战斗」.*
 - **A blow is heard when it is seen to land.** *Said, #456: 「击中的音效要和人物动作配合」.*
 - **Horse, foot, strikes, bows and hits each have their sound.** *Said early, [#437](https://github.com/rebelliongamestudio/game_design/pull/437): 「包括骑兵，步兵，攻击，射箭，被击中等的声音，请应用到游戏中去」; [#438](https://github.com/rebelliongamestudio/game_design/pull/438): 「射箭和箭命中的声音也接进去」.*
@@ -30,7 +30,7 @@ Music, the sounds of the map and its battles, and the sounds of the interface. W
 
 ## Pages
 
-All the pages this module should have in the end, in the order to write them. First is `touch.md`: those sounds are being made now.
+All the pages this module should have in the end, in the order to write them. First is `touch.md`: those sounds are in the game and wait to be judged.
 
 | Page | The question it answers | Now |
 |---|---|---|

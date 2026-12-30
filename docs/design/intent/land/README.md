@@ -58,7 +58,7 @@ All the pages this module should have in the end, in the order to write them. Th
 | `buying-land.md` | Why does a king buy a manor, and why will a house not sell him one? | not yet; begins with LAND-4 |
 | `seizing-land.md` | May a king take a subject's land, and what happens to him if he does? | not yet; begins with LAND-5 |
 | `roads-and-walls.md` | What does the king spend on for good, and when is it too late to begin? | not yet; what is said above is enough to begin |
-| `waste.md` | When is it right to burn one's own land, and how long does one see it? | not yet; what is said above is enough to begin; the look is in work ([#2020](https://github.com/rebelliongamestudio/game_design/issues/2020)) |
+| `waste.md` | When is it right to burn one's own land, and how long does one see it? | not yet; what is said above is enough to begin; the look is in the game ([#2020](https://github.com/rebelliongamestudio/game_design/issues/2020)) |
 
 ## Questions
 

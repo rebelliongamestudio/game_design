@@ -8,24 +8,13 @@ The Chinese copy is in [zh/](zh/README.md), with the same files under the same n
 
 1. [GUIDE.md](GUIDE.md): five questions that turn "I want this" into a page.
 2. [battle/](battle/README.md): one module written out, only from what Samuel has said.
-3. The ten questions below.
+3. How the questions are asked, below.
 
-## The first ten questions
+## The questions
 
-Answer in Chinese or English, by number, on the [issue](https://github.com/rebelliongamestudio/game_design/issues/2066) or in a session. A letter is enough. The first two hold up work that is going on now; the others give the most modules their direction.
+Twenty-two questions have been put to Samuel, and twenty-one are answered ([#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8204916051), [#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071)); the answers stand in the modules. **BAT-3** (how many battles of a war should stop and ask) he answers after he has played a whole reign.
 
-| | Question | Why first |
-|---|---|---|
-| [STORY-3](story/README.md#questions) | Who chooses the pictures still to be painted? | three are waiting to go in |
-| [SUP-3](march-and-supply/README.md#questions) | Wagon trains on the map: how much is the player's hand? | the next thing to be built |
-| [GAME-1](whole-game/README.md#questions) | What does a player tell a friend about first? | decides which part wins when two want the same time |
-| [GAME-2](whole-game/README.md#questions) | Which parts of the earlier vision still hold? | much is built on them |
-| [COUN-1](council/README.md#questions) | After three years, what are the five ministers to the player? | better advice, motives, or talk |
-| [KING-2](king-and-orders/README.md#questions) | What is an order in the player's own words, in the finished game? | one answer costs money every month |
-| [END-2](difficulty-and-endings/README.md#questions) | Of ten new players, how many keep the crown? | every number of the war is tuned toward it |
-| [ENEMY-1](enemy/README.md#questions) | What is the enemy in this chapter: a storm, an opponent, a person? | the three ask for different work |
-| [BAT-1](battle/README.md#questions) | What should the player feel when a battle is over? | opens the next page of the model |
-| [ECO-1](economy/README.md#questions) | What should money be like for a king who rules well? | what gold is for |
+The others wait until their module is worked on. They are then put to him one at a time, each with its background, the choices and a recommendation. He may answer any of them earlier, by number, in Chinese or English, on the [issue](https://github.com/rebelliongamestudio/game_design/issues/2066) or in a session; a letter is enough.
 
 ## The modules
 
@@ -94,6 +83,6 @@ Every line about what is wanted says where it comes from, and how sure it is:
 
 His words were mostly passed on by the sessions that asked him, and stand in the issues. If one is wrong or has changed, the page changes. A thing nobody has said is a question, never a line.
 
-**"Early"** (*Said early*) marks words from the first months. The old documents and pull requests that hold them say only "the owner", and give no name. They were written on Samuel's account and are taken as his. If one is not, or no longer holds, say so and it goes.
+**"Early"** (*Said early*) marks words from the first months. The old documents and pull requests that hold them say only "the owner", and give no name. They were written on Samuel's account. On 30 December he kept them all: 「早期的都留着」 ([#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071)). If one no longer holds, say so and it goes.
 
 A question leaves its list when it is answered, and its number is not used again.

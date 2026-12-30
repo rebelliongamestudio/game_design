@@ -8,11 +8,11 @@ Where the crown's gold and goods come from, what they are spent on, and what the
 
 The purpose as built is in [ECONOMY_SYSTEM.md](../../ECONOMY_SYSTEM.md) §1: a king short of money or men must bargain with his houses.
 
-> *Whether that is what you want from it is not said yet: **ECO-1**.*
+> *Whether that is what Samuel wants from it he has not said.*
 
 ## What the player should feel
 
-> *Not said yet: **ECO-1**.*
+- **A king who rules well finds money hard at first and ample later, and then there are greater things to want. What he needs most cannot be bought.** *Chosen, 「B+C」, [#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8204916051), ECO-1. The game is the other way round today: a king who gives no order has about 25,700 gold after a year ([#1343](https://github.com/rebelliongamestudio/game_design/issues/1343#issuecomment-8127561132)).*
 
 ## Once, from beginning to end
 
@@ -45,7 +45,7 @@ The purpose as built is in [ECONOMY_SYSTEM.md](../../ECONOMY_SYSTEM.md) §1: a k
 
 ## How to tell it is done well
 
-> *Not said yet: **ECO-1**, **ECO-2**.*
+> *Not said yet: **ECO-2**.*
 
 ## Pages
 
@@ -53,7 +53,7 @@ All the pages this module should have in the end, in the order to write them. Th
 
 | Page | The question it answers | Now |
 |---|---|---|
-| `play.md` | What does the player look at and decide about money in one ordinary month, and in a bad one? | not yet; begins with ECO-1, ECO-2 |
+| `play.md` | What does the player look at and decide about money in one ordinary month, and in a bad one? | not yet; begins with ECO-2 |
 | `gold.md` | What is worth saving for, and what does a rich crown still not have? | not yet; what is said above is enough to begin |
 | `two-purses.md` | When does it matter to the player that the king and the crown are paid apart? | not yet; begins with ECO-3 |
 | `houses.md` | What do a house and the king owe each other, and how does he win a cold one back? | not yet; begins with ECO-4 |
@@ -66,24 +66,21 @@ All the pages this module should have in the end, in the order to write them. Th
 
 Most important first. A letter is enough for an answer; so are "I don't mind" and "choose for me and show me".
 
-1. **ECO-1** What should money be like for a king who rules well?
-   A: always short; every spending means going without another. B: hard at first, comfortable later, and then there are larger things to want. C: he can be rich, but what he needs most cannot be bought.
-   *A king who gives no order at all, played by the machine, has about 25,700 gold after a year and 32,700 after two ([#1343](https://github.com/rebelliongamestudio/game_design/issues/1343#issuecomment-8127561132)). It had to be asked once already what a rich crown should do with it ([#1170](https://github.com/rebelliongamestudio/game_design/issues/1170)).*
-2. **ECO-2** Tell one ordinary month: what does the player do about money?
+1. **ECO-2** Tell one ordinary month: what does the player do about money?
    A: he looks once, at the month's end, and mostly lets it run. B: one real decision a month. C: several small ones, every few days.
    *It decides how much settles by itself and how many letters come.*
-3. **ECO-3** The crown's purse and the king's own: what is the split for?
+2. **ECO-3** The crown's purse and the king's own: what is the split for?
    A: a real dilemma: my family's land, or the realm. B: true to the time, but moving gold should be easy and never stand in the way. C: one purse would do.
    *A king at −51 gold had every order refused while his own purse held 12,145; the refusal now shows him the way ([#1846](https://github.com/rebelliongamestudio/game_design/issues/1846)). Nothing says whether he should have been stuck.*
-4. **ECO-4** The enemy is in the land and a house sends nobody. What should the player think?
+3. **ECO-4** The enemy is in the land and a house sends nobody. What should the player think?
    A: "I neglected them, this is my doing." B: "They want something; what is the price?" C: "They are traitors, and I shall remember it."
    *Today it is A and B: the answer is a sum of how the house has been treated, and he may make one offer. C has nothing of its own.*
-5. **ECO-5** Can a king be ruined by money alone?
+4. **ECO-5** Can a king be ruined by money alone?
    A: no; it weakens him, and others finish him. B: yes, if he ignores every warning. C: only in debt, when a lender takes what was pledged.
    *Today A, by [ECONOMY_SYSTEM.md](../../ECONOMY_SYSTEM.md) §1. The words are not yours.*
-6. **ECO-6** When does a king borrow?
+5. **ECO-6** When does a king borrow?
    A: a king in need, as a last way out. B: a bold king, to do a large thing early. C: hardly anybody; it need not be in the prologue.
    *Loans from houses, guilds and foreign realms are built with pledges and defaults, but the council never proposes one, and most kings the machine plays end with gold to spare ([#1343](https://github.com/rebelliongamestudio/game_design/issues/1343#issuecomment-8101438508)).*
-7. **ECO-7** Trade: how much of it is the player's?
+6. **ECO-7** Trade: how much of it is the player's?
    A: it runs by itself, and he sees what it brings. B: he decides with whom the realm trades, and it costs him friends. C: more than that; it should be a way to rule.
    *Today he can only close a road of trade and open it again.*
