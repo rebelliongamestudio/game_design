@@ -120,6 +120,15 @@ func orders() -> ArmyOrderMenu:
 	return _orders
 
 
+## Begins what the first opening would wait for, on threads and while the room is shut (WarRoomView.make_ready).
+## The shell asks as it makes the room and again as a reign's screen is laid, for only a reign has a home.
+func make_ready() -> void:
+	if _bound:
+		return
+	_view.set_font(UiPalette.role_font("body_italic"))
+	_view.make_ready(session.kernel.data, session.frame_share, _home_sheet() if session.kernel.state != null else -1)
+
+
 ## Opens the room. `places`, in pack px, are what the player was busy with (his chosen army and where it is
 ## bound for): the table is laid with the sheets that hold them, as many as it takes.
 func open(places: Array[Vector2] = []) -> void:

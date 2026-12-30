@@ -43,18 +43,21 @@ func paint(mat: StandardMaterial3D, repo: DataRepository, key: Array, painter: C
 		mat.albedo_texture = _pictures[full]
 		return
 	LookTables.all()   # the painters ask for the palette on the thread: read here, where nobody else reads it
-	var job := FrameJob.new(FrameWork.For.NOW, __Painting.new(painter), __give.bind(mat, full), "war_picture", true)
+	var job := FrameJob.new(FrameWork.For.NOW, __Painting.new(painter), __give.bind(mat, full, __generation), "war_picture", true)
 	__jobs.append(job)
 	FrameShare.soon(__share, job)
 
 
 ## Waits for the pictures asked for that no frame has hung yet.
 func hang() -> void:
-	for job in __jobs:
+	for job in __jobs.duplicate():
 		job.finish()
 	__jobs.clear()
 
 
-func __give(image: Image, mat: StandardMaterial3D, key: Array) -> void:
-	_pictures[key] = ImageTexture.create_from_image(image)
-	mat.albedo_texture = _pictures[key]
+## `generation` is the one the picture was asked under: when it has moved since, nobody else is to have it.
+func __give(image: Image, mat: StandardMaterial3D, key: Array, generation: int) -> void:
+	mat.albedo_texture = ImageTexture.create_from_image(image)
+	__jobs.assign(__jobs.filter(func(job: FrameJob) -> bool: return job.pending))   # a painter done lets go of its bitmap
+	if generation == DataRepository.derived_generation:
+		_pictures[key] = mat.albedo_texture
