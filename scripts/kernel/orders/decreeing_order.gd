@@ -13,10 +13,10 @@ var decreed := {}
 var law_before := ""
 
 
-## Whether the council judges the decree beside the order. An order that is its decree makes it its `judged`, and is
-## judged once.
+## Whether the council judges the decree beside the order. An order that is its decree says no: its `judged` is the
+## decree, and is judged once.
 func is_judged_beside() -> bool:
-	return not decreed.is_empty() and not is_same(judged, decreed)
+	return true
 
 
 ## Sends the law's couriers (EventEffects.send_decree) and tells how many ride and how long the last takes. A law that
