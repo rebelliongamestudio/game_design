@@ -99,8 +99,15 @@ class Careless extends TickEngine:
 		return day
 
 
+## The reign's last cohort, its own to write: the suite's campaigns share theirs.
+func _own_cohort() -> void:
+	k.post(&"fixture", [func(s: GameState) -> void: StateRecord.edit(s.military_cohorts, s.military_cohorts.keys()[-1])])
+	k.step()
+
+
 func test_a_kernel_write_without_a_touch_breaks_the_seal() -> void:
 	_start()
+	_own_cohort()
 	k.post(&"advance_day")
 	k.step()
 	assert_false(k.seal_broken())
@@ -112,6 +119,7 @@ func test_a_kernel_write_without_a_touch_breaks_the_seal() -> void:
 
 func test_a_fixture_may_set_a_field_without_a_touch() -> void:
 	_start()
+	_own_cohort()
 	k.post(&"fixture", [func(s: GameState) -> void: (s.military_cohorts.values()[-1] as MilitaryCohort).dead += 1])
 	k.step()
 	assert_false(k.seal_broken())
