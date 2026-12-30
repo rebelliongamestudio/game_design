@@ -102,7 +102,7 @@ static func __came_to(state: GameState, hosts: Array, town: String, since: int, 
 ## Whether a letter that is still kept tells of a siege of `town` by a host of the raider realm on the day `since` or
 ## later: not of the crown's own siege of it, nor of one by the rebels (MissiveLog.told_of).
 static func __is_told_of(state: GameState, town: String, since: int) -> bool:
-	for letter in state.missives:
+	for letter in state.post.missives:
 		if letter.day < since:
 			continue
 		for fact in letter.facts:

@@ -12,7 +12,7 @@ var letters: LetterAnswers
 func before_each() -> void:
 	repo = SuiteData.repo()
 	state = SuiteData.campaign(repo, 7)
-	state.missives = []
+	state.post.missives = []
 	letters = LetterAnswers.new(repo, func() -> GameState: return state)
 
 
@@ -42,7 +42,7 @@ func test_a_letter_by_its_id_and_the_counts() -> void:
 ## The page of a bond that stands hangs first; the others come newest first, each column by itself.
 func test_a_bond_hangs_first_on_the_board() -> void:
 	var bond := _file("bond", "truth")
-	Missive.edit_of(state, bond).bond = Missive.Terms.new()
+	state.post.letter_to_write(bond).bond = Missive.Terms.new()
 	var old := _file("monthly", "truth")
 	var newest := _file("monthly", "truth")
 	_file("spy", "rumour")
@@ -95,10 +95,11 @@ func test_the_headlines_of_a_day() -> void:
 			break
 	CourierSystem.dispatch_spy(repo, state, repo.burgs.values()[0].at)
 	var journal := DayJournal.new()
-	journal.arrivals = [code]
-	journal.couriers = CourierSystem.setting_out(repo, state, 0)
+	var outside := OutsideListener.Heard.new()
+	outside.arrivals = [code]
+	outside.rides = CourierSystem.setting_out(repo, state, 0)
 	journal.works = [{"building": "granary", "cell": repo.manors.keys()[0]}]
-	var day := DayEvents.of(journal, state.absolute_day(), [], [])
+	var day := DayEvents.of(journal, state.absolute_day(), [], [], [], outside)
 	var said := letters.headlines_of(day)
 	assert_eq(said, DayNews.lines(repo, state, day))
 	assert_eq(said[0]["key"], "news.manor.built")

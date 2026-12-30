@@ -220,11 +220,11 @@ func test_a_click_on_a_riding_pennant_offers_edit_and_a_pencilled_cancel() -> vo
 	assert_gte(menu.get_item_index(ArmyOrderMenu.EDIT), 0, "Edit route is offered over a march whose courier still rides")
 	assert_gte(menu.get_item_index(ArmyOrderMenu.HALT), 0, "and Cancel march")
 	assert_false(menu.is_item_disabled(menu.get_item_index(ArmyOrderMenu.HALT)), "Cancel march can be chosen")
-	var riders := session.kernel.state.couriers.size()
+	var riders := session.kernel.state.post.couriers.size()
 	menu.id_pressed.emit(ArmyOrderMenu.HALT)
 	await wait_process_frames(2)
 	assert_eq(WarDraft.of(session.kernel.state, code).order, WarDraft.GARRISON, "in the room Cancel march is pencilled too")
-	assert_eq(session.kernel.state.couriers.size(), riders, "and sends no courier")
+	assert_eq(session.kernel.state.post.couriers.size(), riders, "and sends no courier")
 	assert_eq(((view.get_node("%Pennants") as WarPennants).pennant(code).get_node("Slip") as Label3D).text, "halt pencilled")
 
 

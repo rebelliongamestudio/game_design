@@ -193,7 +193,7 @@ func test_showing_the_board_sees_the_letters_and_selecting_reads_one() -> void:
 ## The desk opens on the newest letter that has not been read, and each unread one is under seal.
 func test_the_desk_opens_on_the_first_unread_letter() -> void:
 	session.run(&"start_campaign", [42])
-	session.fixture(func(st: GameState) -> void: st.missives.clear())
+	session.fixture(func(st: GameState) -> void: st.post.missives.clear())
 	var old := _letter("credible")
 	var warning := _letter("rumour")
 	var r := _root()
@@ -223,7 +223,7 @@ func test_the_desk_opens_on_the_first_unread_letter() -> void:
 ## was being read, though an unread one waits.
 func test_the_tab_uncovers_the_board_on_the_letter_being_read() -> void:
 	session.run(&"start_campaign", [42])
-	session.fixture(func(st: GameState) -> void: st.missives.clear())
+	session.fixture(func(st: GameState) -> void: st.post.missives.clear())
 	_letter("credible")
 	var reading := _letter("rumour")
 	var r := _root()
@@ -687,9 +687,9 @@ func test_a_letter_on_supplies_opens_before_the_next_town_is_found() -> void:
 			st.town_stock[other] = TownStock.new(0, 0, 0)
 		st.march.set_line(code, SupplyLines.new_record(town, 1000, 0))
 		st.march.line_to_write(code).state = SupplyLines.FLOWING
-		st.missives.clear()
+		st.post.missives.clear()
 		ArmyLetters.file(data, st, SupplyLines.warn_day(data, st).filter(func(e: RegimentNews) -> bool: return e.kind == "town_low"))
-		return st.missives[0].id)
+		return st.post.missives[0].id)
 	var r := _root()
 	await _enter(r)
 	var ms := r.missive_screen()

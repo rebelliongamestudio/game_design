@@ -143,7 +143,7 @@ func test_houses_asked_together_answer_as_each_would_alone() -> void:
 
 func _ride() -> void:
 	for i in 200:
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			return
 		CourierArrivals.ride_day(data, s)
 
@@ -155,18 +155,18 @@ func test_the_summons_rides_and_is_answered_on_arrival() -> void:
 	var gold: float = s.metrics["treasury"]
 	sys.execute(req, s)
 	assert_eq(s.metrics["treasury"], gold - float(CourierKind.fee_of(data, CourierKind.ORDINARY)))
-	assert_eq(s.couriers.size(), 1)
-	assert_eq(s.couriers[0].target, "")
+	assert_eq(s.post.couriers.size(), 1)
+	assert_eq(s.post.couriers[0].target, "")
 	assert_eq(s.houses["Harrow"].summons.answer, "")
 	_ride()
-	assert_true(s.couriers.is_empty(), "delivered")
+	assert_true(s.post.couriers.is_empty(), "delivered")
 	var summons := s.houses["Harrow"].summons
 	assert_eq(summons.answer, "all")
 	assert_eq(summons.answered_day, s.absolute_day())
 	for code: String in HouseMen.regiments_of(data, s, "Harrow"):
 		if ArmySeats.seated_in(data, s, code) == "":
 			assert_true(HouseMen.is_kings(data, s, code), code)
-	var letters := s.missives.filter(func(m: Missive) -> bool: return m.kind == "summons")
+	var letters := s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "summons")
 	assert_eq(letters.size(), 1)
 	var keys: Array = letters[0].facts.map(func(f: Missive.Fact) -> String: return f.key)
 	for k: String in ["summons_regard@Harrow", "summons_enemy_realm@Harrow", "summons_enemy_house@Harrow",
@@ -216,7 +216,7 @@ func test_a_house_that_lost_its_land_refuses_with_its_score() -> void:
 			MapManors.set_owner(data, s, cell, MapManors.crown(s), "a test conquest")
 	_ride()
 	assert_eq(s.houses["Harrow"].summons.answer, "refuse")
-	var letter: Missive = s.missives.filter(func(m: Missive) -> bool: return m.kind == "summons")[0]
+	var letter: Missive = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "summons")[0]
 	for f: Missive.Fact in letter.facts:
 		if f.key == "summons_regard@Harrow":
 			assert_eq((f as Missive.Exact).exact, HouseContract.regard(data, s, "Harrow"), "the score at its arrival")
@@ -245,7 +245,7 @@ func _answered(r: int) -> Array:
 	_regard(r)
 	var four := _four()
 	HouseSummons.send(data, s, "Harrow", four)
-	s.couriers.clear()
+	s.post.couriers.clear()
 	HouseSummons.arrive(data, s, "Harrow")
 	return four
 
@@ -357,7 +357,7 @@ func test_a_bad_offer_is_refused() -> void:
 ## --- the letters' orders ---
 
 func _summons_letters() -> Array:
-	return s.missives.filter(func(m: Missive) -> bool: return m.kind == "summons")
+	return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "summons")
 
 ## A short answer's letter carries the counter-offer, one order an offer, each
 ## worth the points to the next better answer as far as it goes, and the screen
@@ -410,7 +410,7 @@ func test_every_answer_reads_as_a_sentence() -> void:
 func test_a_counter_with_no_one_left_to_send_says_so() -> void:
 	_regard(-10)
 	HouseSummons.send(data, s, "Harrow", _four().slice(0, 1))
-	s.couriers.clear()
+	s.post.couriers.clear()
 	HouseSummons.arrive(data, s, "Harrow")
 	var offers: Array = _summons_letters().back().orders
 	assert_eq(Msg.key_of(offers[0].label["params"]["answer"]), "letter.summons.none_left")

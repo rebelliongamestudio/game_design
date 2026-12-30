@@ -25,7 +25,7 @@ func _setup() -> Dictionary:
 ## Ride every courier home: days until none is left on the road.
 func _ride_all(s: GameState) -> void:
 	for i in 200:
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			return
 		@warning_ignore("return_value_discarded")
 		CourierArrivals.ride_day(repo, s)
@@ -55,7 +55,7 @@ func test_the_courier_swaps_the_two() -> void:
 	var s: GameState = x["s"]
 	var camp_at := Units.position_of(repo, s, Units.row(repo, String(x["camper"]), s))
 	var out := ActionSystem.new(repo).execute(_seat_req(String(x["camper"])), s)
-	assert_eq(s.couriers.size(), 1, "one courier rides")
+	assert_eq(s.post.couriers.size(), 1, "one courier rides")
 	assert_eq(ArmySeats.seat_of(repo, s, String(x["town"])), String(x["seat"]), "nothing moves until he arrives")
 	assert_false(out.effects.is_empty())
 	_ride_all(s)
@@ -83,7 +83,7 @@ func test_it_lapses_when_the_unit_has_left() -> void:
 	Regiment.edit_of(s, String(x["camper"])).camp_town = ""
 	var events: Array = []
 	for i in 200:
-		if s.couriers.is_empty():
+		if s.post.couriers.is_empty():
 			break
 		events.append_array(CourierArrivals.ride_day(repo, s))
 	assert_true(events.any(func(e: CourierRide) -> bool: return e.what == "lapsed"))

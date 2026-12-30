@@ -74,7 +74,7 @@ func test_the_harvest_brings_what_the_steward_said() -> void:
 	var before := float(state.metrics["grain"])
 	EventEffects.apply("harvest_works:the works", state, data)
 	assert_eq(float(state.metrics["grain"]) - before, float(share))
-	EventState.edit_of(state).raise_flag("c0_harvest_counted")
+	state.court.event_state_to_write().raise_flag("c0_harvest_counted")
 	assert_eq(Msg.key_of(__advice()[0]["tradeoff"]), "order.tradeoff.granary_works", "once it is counted nothing is said of it")
 
 

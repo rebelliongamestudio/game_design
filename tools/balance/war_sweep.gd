@@ -95,8 +95,8 @@ func __day(engine: TickEngine, state: GameState) -> void:
 	if out.status != "complete":   # a day that does not end would be played for ever
 		push_error("war_sweep: day %d stopped: %s" % [state.absolute_day(), out.error])
 		__stopped = true
-	while state.pending_event != null:
-		engine.events.apply_choice(state.pending_event.choices[0].choice_id, state, state.orders.is_resting(CouncilDebates.RULE, state.tick))
+	while state.court.pending_event != null:
+		engine.events.apply_choice(state.court.pending_event.choices[0].choice_id, state, state.orders.is_resting(CouncilDebates.RULE, state.tick))
 
 
 func __war(state: GameState, days: int) -> String:

@@ -29,12 +29,12 @@ static func due(repo: DataRepository, state: GameState) -> TitleCard:
 
 ## Whether the player has gone on from the card.
 static func seen(state: GameState, card: String) -> bool:
-	return SEEN + card in state.event_state.flags
+	return SEEN + card in state.court.event_state.flags
 
 
 ## The player went on from the card. False for a card the table lacks, for one seen before, and for the end.
 static func mark_seen(repo: DataRepository, state: GameState, card: String) -> bool:
 	if seen(state, card) or not repo.chapter_cards.any(func(known: TitleCard) -> bool: return known.card_id == card and not known.ends):
 		return false
-	EventState.edit_of(state).raise_flag(SEEN + card)
+	state.court.event_state_to_write().raise_flag(SEEN + card)
 	return true

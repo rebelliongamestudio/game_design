@@ -608,7 +608,7 @@ func _give_marks(other: StateRecord) -> void:
 
 
 ## Set `field` from its saved value, as the type the field is. A flag is saved as what it is,
-## true or false; an old save's 0 and 1, or "0" and "1", read as the flag too.
+## true or false; 0 and 1, or "0" and "1", are read as the flag too.
 func __take(field: String, saved: Variant) -> void:
 	var now: Variant = get(field)
 	if field in _plan().parts:

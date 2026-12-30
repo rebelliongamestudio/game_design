@@ -39,24 +39,24 @@ func __decree() -> Array:
 
 
 func __since(id: int) -> Array:
-	return range(id + 1, k.state.next_missive_id + 1)
+	return range(id + 1, k.state.post.next_missive_id + 1)
 
 
 func test_a_letter_an_order_brings_is_told_before_its_reply() -> void:
-	var before := k.state.next_missive_id
+	var before := k.state.post.next_missive_id
 	var out := __out(&"try_execute", __decree())
 	assert_true((out.back()["reply"] as OrderOutcome).ok)
-	assert_gt(k.state.next_missive_id, before, "a decree is told by letter")
+	assert_gt(k.state.post.next_missive_id, before, "a decree is told by letter")
 	assert_eq(__told(out), __since(before))
 	assert_eq(int(out.back()["id"]) != 0, true, "the reply comes last")
 
 
 func test_a_day_in_parts_tells_its_letters_once_it_is_over() -> void:
 	var told: Array = []
-	var before := k.state.next_missive_id
+	var before := k.state.post.next_missive_id
 	for day in 12:
 		while true:
-			var from := k.state.next_missive_id
+			var from := k.state.post.next_missive_id
 			var out := __out(&"advance_day", [1])
 			var reply: DayReply = out.back()["reply"]
 			told.append_array(__told(out))
@@ -64,14 +64,14 @@ func test_a_day_in_parts_tells_its_letters_once_it_is_over() -> void:
 				assert_eq(__told(out), [], "a day under way tells nothing")
 				continue
 			assert_eq(reply.status, Progress.COMPLETE)
-			assert_gte(k.state.next_missive_id, from)
+			assert_gte(k.state.post.next_missive_id, from)
 			break
-	assert_gt(k.state.next_missive_id, before, "twelve days bring letters")
+	assert_gt(k.state.post.next_missive_id, before, "twelve days bring letters")
 	assert_eq(told, __since(before), "each once, in order")
 
 
 func test_a_day_another_command_ended_is_told_with_its_own_reply() -> void:
-	var before := k.state.next_missive_id
+	var before := k.state.post.next_missive_id
 	__out(&"advance_day", [1])
 	assert_eq(__told(__out(&"try_execute", __decree())), [], "the day's news has not been told yet")
 	var out := __out(&"advance_day", [1])

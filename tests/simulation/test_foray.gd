@@ -26,16 +26,16 @@ func test_the_foray_spares_the_towns_and_is_gone_before_the_hungry_gap() -> void
 			var mode := String(s.ai_hosts[foray].mode)
 			assert_false(mode in [HostMind.MODE_DEPLOYING, HostMind.MODE_SIEGE, HostMind.MODE_HOLD],
 				"seed %d day %d: %s" % [seed_value, s.absolute_day(), mode])
-			while s.pending_event != null:
-				var id := s.pending_event.event_id
-				if id.begins_with(DefeatSystem.BEAT_PREFIX):
+			while s.court.pending_event != null:
+				var id := s.court.pending_event.event_id
+				if id.begins_with(WarBeats.BEAT_PREFIX):
 					beat = id
 					beat_tick = s.tick
-				engine.events.apply_choice(s.pending_event.choices[0].choice_id, s)
+				engine.events.apply_choice(s.court.pending_event.choices[0].choice_id, s)
 		assert_true(s.town_losses.is_empty(), "seed %d: no town is lost" % seed_value)
 		assert_eq(Play.letters(s, "rumour").size(), 1, "seed %d: one rumour so far" % seed_value)
 		assert_true(WarBeats.gone(repo, s, foray), "seed %d: gone before C0-07" % seed_value)
-		var left := s.event_state.told_of(foray)
+		var left := s.court.event_state.told_of(foray)
 		assert_gt(left, 0, "seed %d: its end was noted" % seed_value)
 		@warning_ignore("integer_division")
 		assert_eq(beat_tick, 2 + (left - 1) / Calendar.DAYS_PER_TICK, "seed %d: %s in the next council" % [seed_value, beat])

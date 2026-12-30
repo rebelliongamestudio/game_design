@@ -46,21 +46,22 @@ func test_a_courier_to_no_regiment_is_named_on_his_card() -> void:
 	var of := func(kind: String, target: String, order: CourierOrder) -> Array:
 		var c := Courier.new(1, kind, target)
 		c.orders = [order]
-		s.couriers = [c]
+		s.post.couriers = [c]
 		return [Words.text(NameAnswers.of(repo, s), CourierCard.title(repo, s, c.id)), Words.text(NameAnswers.of(repo, s), CourierCard.carrying_words(repo, s, c))]
 	var foe := String(repo.kingdoms.keys().filter(func(k: String) -> bool: return k != repo.resolve_realm("player_realm"))[0])
-	assert_eq(of.call(CourierKind.KING_REPORT, "", CourierOrder.Report.new()),
-		["Courier to the king", "A battle report"])
+	var town := String(repo.burgs.keys()[0])
+	assert_eq(of.call(CourierKind.KING_REPORT, "", CourierOrder.Report.new(
+			Missive.new("siege", "credible", 1, MapTargets.on_map(repo, MapTarget.burg(town)), "A letter", []))),
+		["Courier to the king", "A letter from the camp before %s" % repo.burg_label(town)])
 	assert_eq(of.call("ordinary", Courier.TO_REALM + foe, CourierOrder.Letter.new("", "offer")),
 		["Courier to %s's court" % MarketSystem.label_of(repo, foe), "A letter about prisoners"])
 	assert_eq(of.call("ordinary", "", CourierOrder.Summons.new("Harrow")),
 		["Courier to House Harrow", "The summons"])
 
 
-## A warrant's courier says what it commands, never "Orders to stand".
-func test_a_warrants_courier_says_what_it_commands() -> void:
+## An area task's courier says what it commands, never "Orders to stand".
+func test_an_area_tasks_courier_says_what_it_commands() -> void:
 	var s := SuiteData.campaign(repo, 7)
-	s.battle_orders.append(BattleOrder.new(BattleOrder.Request.new("w1", 1, "att", "attack")))
 	var raid := ArmyTask.new("t1")
 	for recall: bool in [false, true]:
 		var given := ArmyTask.Revision.new()
@@ -72,7 +73,6 @@ func test_a_warrants_courier_says_what_it_commands() -> void:
 		var c := Courier.new(1, "ordinary", _code())
 		c.orders = [o]
 		return Words.text(NameAnswers.of(repo, s), CourierCard.carrying_words(repo, s, c))
-	assert_eq(said.call(CourierOrder.BattleWarrant.new("w1")), "Battlefield warrant: all-out attack")
 	assert_eq(said.call(CourierOrder.AreaWarrant.new("t1", 1)), "Area task: raid")
 	assert_eq(said.call(CourierOrder.AreaWarrant.new("t1", 2)), "Recall of the area task")
 

@@ -1,6 +1,6 @@
 class_name PendingEvent
 extends StateRecord
-## The event that waits before the crown (GameState.pending_event), with the answers it was
+## The event that waits before the crown (CourtData.pending_event), with the answers it was
 ## opened with. EventSystem opens it and takes it off the table; between the two it is not written.
 
 

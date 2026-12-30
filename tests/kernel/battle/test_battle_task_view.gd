@@ -1,7 +1,7 @@
 extends GutTest
 ## BattlePresentation.task_view / task_quote: the WAR ROOM task block's facts.
 const SuiteData := preload("res://tests/suite_data.gd")
-const WarrantRider := preload("res://tests/fixtures/warrant_rider.gd")
+const WarrantGiven := preload("res://tests/fixtures/warrant_given.gd")
 
 func _fixture() -> Dictionary:
 	var repo := SuiteData.repo()
@@ -39,18 +39,19 @@ func test_view_lists_tasks_and_opponents() -> void:
 	assert_null(view.current)
 	assert_eq(view.pending.size(), 0)
 
-## A task on the road in an older save is shown as waiting until its rider arrives.
-func test_a_task_on_the_road_shows_as_pending_until_it_is_received() -> void:
+## A task given is shown as waiting until it is received.
+func test_a_task_given_shows_as_pending_until_it_is_received() -> void:
 	var f := _fixture()
-	WarrantRider.send(f.repo, f.state, BattlePresentation.task_quote(f.repo, f.state, f.a, "flank", f.enemy).request)
+	WarrantGiven.give(f.repo, f.state, BattlePresentation.task_quote(f.repo, f.state, f.a, "flank", f.enemy).request)
 	var view := BattlePresentation.task_view(f.repo, f.state, f.a)
 	assert_eq(view.pending.size(), 1)
 	assert_eq([_words(f, view.pending[0].task), _words(f, view.pending[0].target), view.pending[0].status],
 		["Flank attack", Units.label_of(f.repo, f.enemy, f.state), "pending"])
 	var again := BattlePresentation.task_quote(f.repo, f.state, f.a, "defend").request
 	assert_ne(again.params.request_id, f.state.battle.unit_tasks[f.a].orders.keys()[0], "a fresh request id")
-	WarrantRider.send(f.repo, f.state, again)
-	assert_eq(CourierArrivals.deliver(f.repo, f.state, f.state.couriers[0]).what, "delivered")
+	WarrantGiven.give(f.repo, f.state, again)
+	for id: String in f.state.battle.unit_tasks[f.a].orders.keys():
+		assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, id).status, "received")
 	view = BattlePresentation.task_view(f.repo, f.state, f.a)
 	assert_eq([_words(f, view.current.task), view.current.status], ["Steady defence", "received"])
 	assert_eq(view.pending.size(), 0)
@@ -83,9 +84,9 @@ func test_quote_reason_is_action_system_validate_for_every_formation() -> void:
 
 func test_lapsed_task_shows_its_reason() -> void:
 	var f := _fixture()
-	WarrantRider.send(f.repo, f.state, BattlePresentation.task_quote(f.repo, f.state, f.a, "flank", f.enemy).request)
+	var id: String = WarrantGiven.give(f.repo, f.state, BattlePresentation.task_quote(f.repo, f.state, f.a, "flank", f.enemy).request)
 	f.state.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.state.battles[0]).to_dict()})
-	assert_eq(CourierArrivals.deliver(f.repo, f.state, f.state.couriers[0]).what, "lapsed")
+	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, id).status, "invalid")
 	var view := BattlePresentation.task_view(f.repo, f.state, f.a)
 	assert_eq(view.refused.status, "invalid")
 	assert_eq(_words(f, view.refused.reason), _words(f, Msg.make("order.refused.unit_task_forbidden")), "a ceasefire forbids the task at delivery")

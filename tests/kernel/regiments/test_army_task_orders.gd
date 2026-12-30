@@ -41,7 +41,7 @@ func _req(id: String, extra: Dictionary = {}) -> ActionRequest:
 
 func _ride_all() -> void:
 	var guard := 0
-	while not s.couriers.is_empty() and guard < 400:
+	while not s.post.couriers.is_empty() and guard < 400:
 		CourierArrivals.ride_day(repo, s)
 		guard += 1
 
@@ -58,7 +58,7 @@ func test_issue_pays_once_local_unit_receives_far_unit_waits_for_its_courier() -
 	var out := actions.execute(req, s)
 	assert_true(out.ok, str(out.to_dict()))
 	assert_eq(int(s.metrics["treasury"]), 100 - 1 - 2, "one filing gold plus one courier fee (only B rides)")
-	assert_eq(s.couriers.size(), 1)
+	assert_eq(s.post.couriers.size(), 1)
 	var id := s.army.army_tasks[0].id
 	assert_eq(_unit(id, a).status, "received")
 	assert_eq(_unit(id, a).received_revision, 1)
@@ -158,7 +158,7 @@ func test_json_roundtrip_mid_ride_keeps_the_task_and_the_courier() -> void:
 	var saved := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_list(saved.army.army_tasks), StateRecord.save_list(s.army.army_tasks))
 	assert_eq(saved.army.army_task_next_id, s.army.army_task_next_id)
-	assert_eq(saved.couriers.size(), 1)
+	assert_eq(saved.post.couriers.size(), 1)
 	s = saved
 	_ride_all()
 	assert_eq(_unit(id, b).status, "received")
@@ -167,9 +167,9 @@ func test_json_roundtrip_mid_ride_keeps_the_task_and_the_courier() -> void:
 func test_a_lost_courier_leaves_the_unit_pending_with_a_reason() -> void:
 	actions.execute(_req("r1"), s)
 	var id := s.army.army_tasks[0].id
-	s.couriers[0].days = int(repo.bal("courier_max_days"))
+	s.post.couriers[0].days = int(repo.bal("courier_max_days"))
 	CourierArrivals.ride_day(repo, s)
-	assert_true(s.couriers.is_empty())
+	assert_true(s.post.couriers.is_empty())
 	assert_eq(_unit(id, b).status, "pending")
 	assert_eq(_unit(id, b).received_revision, 0)
 	var last: ArmyTask.Entry = ArmyTask.find(s, id).history.back()
@@ -185,7 +185,7 @@ func test_two_remote_units_pay_a_courier_each_and_the_preview_agrees() -> void:
 	assert_true(quote.is_ok(), str(quote.error))
 	var before := int(s.metrics["treasury"])
 	assert_true(actions.execute(req, s).ok)
-	assert_eq(s.couriers.size(), 2)
+	assert_eq(s.post.couriers.size(), 2)
 	assert_eq(before - int(s.metrics["treasury"]), quote.gold)
 	assert_eq(before - int(s.metrics["treasury"]), 1 + 2 * 2)
 
@@ -209,7 +209,7 @@ func test_preview_still_says_courier_when_a_waiting_courier_saves_the_fee() -> v
 	var before := int(s.metrics["treasury"])
 	assert_true(actions.execute(_req("r2", {"task_id": id}), s).ok)
 	assert_eq(before - int(s.metrics["treasury"]), p.gold)
-	assert_eq(s.couriers.size(), 1, "the new revision joins the waiting courier")
+	assert_eq(s.post.couriers.size(), 1, "the new revision joins the waiting courier")
 	assert_eq(_unit(id, b).received_revision, 0, "no delivery before the courier arrives")
 	_ride_all()
 	assert_eq(_unit(id, b).received_revision, 2)

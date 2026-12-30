@@ -8,8 +8,8 @@ func _court() -> GameRoot:
 	session.run(&"next_tick")
 	# the opening event waits on the table and holds the clock:
 	# answer it, so these tests measure the LEDGER's own hold
-	if session.kernel.state.pending_event != null:
-		session.run(&"apply_event_choice", [session.kernel.state.pending_event.choices[0].choice_id])
+	if session.kernel.state.court.pending_event != null:
+		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
 	var r: GameRoot = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(r)
 	await wait_process_frames(2)
@@ -132,12 +132,12 @@ func test_refreshes_and_an_order_are_drawn_once_on_the_next_frame() -> void:
 func test_a_vanished_selection_takes_its_card() -> void:
 	var r: GameRoot = await _court()
 	session.fixture(func(st: GameState) -> void: MissiveLog.add(session.kernel.data, st, MonthLetters.steward(session.kernel.data, st, st.tick)))
-	var rid := session.kernel.state.missives[-1].id
+	var rid := session.kernel.state.post.missives[-1].id
 	var screen := await _open(r)
 	screen.drill("report:%d" % rid)
 	var detail := screen.card()
 	assert_true(detail.has_content(), "the report's card")
-	session.fixture(func(s: GameState) -> void: s.missives = session.kernel.state.missives.filter(func(m: Missive) -> bool: return m.id != rid))
+	session.fixture(func(s: GameState) -> void: s.post.missives = session.kernel.state.post.missives.filter(func(m: Missive) -> bool: return m.id != rid))
 	var before := screen._rebuilds
 	screen.refresh()
 	# drained in _process: wait for a process frame, not a count of physics

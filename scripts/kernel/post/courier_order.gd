@@ -131,14 +131,6 @@ class Supply:
 	func rides_alone() -> bool:
 		return to_town != ""
 
-	## An older save names the town only where the order rides to it, and no usual rate.
-	func read(row: Dictionary) -> void:
-		super(row)
-		if town == "":
-			town = to_town
-		if rate == 0 and action_code == "SUPPLY_POINT_SET":
-			rate = 1000
-
 
 ## SUPPLY_CARRY_SET: how many days of stores it carries.
 class Carry:
@@ -221,14 +213,6 @@ class AreaWarrant:
 		army_task_id = id
 		task_revision = p_revision
 
-	## An older save calls the task's revision `revision`.
-	func read(row: Dictionary) -> void:
-		var plain := row.duplicate()
-		if plain.has("revision"):
-			plain["task_revision"] = plain["revision"]
-			plain.erase("revision")
-		super(plain)
-
 
 ## LAW_SET: the value a law has now, for the place or unit `scope_key`.
 class Decree:
@@ -263,31 +247,22 @@ class Summons:
 	func rides_alone() -> bool:
 		return true
 
-	## An older save says here again which regiments the house's record names.
-	func read(row: Dictionary) -> void:
-		super(row)
-		extra.erase("regiments")
 
-
-## KING_REPORT: a `letter` of no battle (`battle_id` -1), whole, or a battle's letter to the king from
-## where it is fought: those of an older save ride on, and none sets out now (BattleLetters).
+## KING_REPORT: a letter to the king, written where it sets out (CourierSystem.dispatch_letter). A battle's rides with
+## nobody (BattleLetters).
 class Report:
 	extends CourierOrder
-	var battle_id := 0
-	var report := KingReport.new()   ## as BattleLetters wrote it
 	@export_group(UNLESS_AT_REST)
-	var place: Variant = ""   ## where the battle is, in words; "" in a report that set out before it was named
 	var letter: Missive = null
+	var place: Variant = ""   ## where it was written, in words
 
-	func _init(p_battle_id := 0, p_report: KingReport = null, p_place: Variant = "") -> void:
+	func _init(p_letter: Missive = null, p_place: Variant = "") -> void:
 		super("KING_REPORT")
-		battle_id = p_battle_id
-		if p_report != null:
-			report = p_report
+		letter = p_letter
 		place = p_place
 
-	func _new_part(field: String) -> StateRecord:
-		return Missive.new() if field == "letter" else super(field)
+	func _new_part(_field: String) -> StateRecord:
+		return Missive.new()
 
 
 ## A prisoner proposal's letter (PrisonerCommunications): which proposal, how far it is, and which

@@ -12,14 +12,14 @@ var raider: String
 func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 7)
-	s.missives.clear()
+	s.post.missives.clear()
 	ours = repo.resolve_realm("player_realm")
 	raider = repo.resolve_realm("raider_realm")
 
 
 func __told(event: Dictionary) -> Missive:
 	TownLetters.route(repo, s, SiegeNews.of_rows([event]))
-	return s.missives[-1] if not s.missives.is_empty() else null
+	return s.post.missives[-1] if not s.post.missives.is_empty() else null
 
 
 func __text(letter: Missive) -> String:

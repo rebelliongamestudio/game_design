@@ -189,10 +189,10 @@ func test_the_menu_greys_withdraw_while_time_runs() -> void:
 		assert_true(_menu.is_item_disabled(i), "row %d is greyed" % id)
 		assert_eq(_menu.get_item_tooltip(i), why)
 	# a click that slips through still orders nothing
-	var riding := session.kernel.state.couriers.size()
+	var riding := session.kernel.state.post.couriers.size()
 	_menu.hide()
 	_menu.id_pressed.emit(_row("withdraw"))
-	assert_eq(session.kernel.state.couriers.size(), riding, "nothing rides while time runs")
+	assert_eq(session.kernel.state.post.couriers.size(), riding, "nothing rides while time runs")
 	session.clock.set_speed(0)
 	_map.army_menu_requested.emit(code, Vector2(10, 10))
 	for id: int in ids:

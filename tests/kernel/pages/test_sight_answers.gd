@@ -142,7 +142,7 @@ func test_with_a_foe_lost_from_sight() -> void:
 func test_every_change_that_sight_rests_on_is_noticed() -> void:
 	var pair := __one_foe_near(1000)
 	assert_true(k.sight.sees(pair[1]))
-	__edit(func(s: GameState) -> void: s.pending_event = null)
+	__edit(func(s: GameState) -> void: s.court.close_event())
 	assert_true(k.sight.sees(pair[1]), "a step that moved nobody")
 	__edit(func(s: GameState) -> void: Play.place(k.data, s, pair[0], s.regiments[pair[0]].at() + Vector2i(60000, 0), ArmySystem.ORDER_STANDBY))
 	__agrees("our own unit went away")

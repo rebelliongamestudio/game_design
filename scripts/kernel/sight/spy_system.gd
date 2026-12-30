@@ -220,7 +220,7 @@ static func foe_codes_near(repo: DataRepository, state: GameState, at: Vector2) 
 ## place, of ground from which he would have counted the columns at `at`, in whole metres.
 static func reported_near(repo: DataRepository, state: GameState, at: Vector2i) -> bool:
 	var reach := int(round(repo.bal("spy_radius_km") * 1000.0))
-	return state.missives.any(func(letter: Missive) -> bool:
+	return state.post.missives.any(func(letter: Missive) -> bool:
 		return letter.kind == "spy" and state.absolute_day() - letter.day <= int(repo.bal("ghost_keep_days")) \
 			and MapCoords.within_m(at, MapCoords.pack_to_metres(repo, Vector2(letter.subject.at)), reach))
 

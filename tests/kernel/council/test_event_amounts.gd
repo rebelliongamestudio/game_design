@@ -19,7 +19,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 44)
 	ForeignCourts.ensure(data, s)
 	es = EventSystem.new(data)
-	EventState.edit_of(s).scheduled.clear()
+	s.court.event_state_to_write().scheduled.clear()
 
 
 func _choice(event_id: String, choice_id: String) -> EventChoice:
@@ -43,16 +43,16 @@ func _amounts(choice: EventChoice, pool: String) -> Array:
 
 ## Opens the event and answers it.
 func _answer(event_id: String, choice_id: String) -> OrderOutcome.OfEvent:
-	EventState.edit_of(s).scheduled = [EventState.Beat.new(event_id, s.tick)]
+	s.court.event_state_to_write().scheduled = [EventState.Beat.new(event_id, s.tick)]
 	es.roll(s)
-	assert_eq(PendingEvent.id_of(s.pending_event), event_id)
+	assert_eq(PendingEvent.id_of(s.court.pending_event), event_id)
 	return es.apply_choice(choice_id, s)
 
 
 func _offered(event_id: String) -> Array:
-	EventState.edit_of(s).scheduled = [EventState.Beat.new(event_id, s.tick)]
+	s.court.event_state_to_write().scheduled = [EventState.Beat.new(event_id, s.tick)]
 	es.roll(s)
-	return s.pending_event.choices.map(func(c: PendingEvent.Choice) -> String: return c.choice_id)
+	return s.court.pending_event.choices.map(func(c: PendingEvent.Choice) -> String: return c.choice_id)
 
 
 ## A guilds' loan on a town's revenue: `gold` borrowed. Returns the record.
@@ -104,16 +104,16 @@ func test_the_bread_riots_never_take_more_than_the_granary_holds() -> void:
 
 func test_saying_nothing_of_the_cloak_calls_in_no_loan() -> void:
 	_answer("ev_02", "ignore")
-	assert_eq(s.event_state.scheduled, [])
+	assert_eq(s.court.event_state.scheduled, [])
 
 
 func test_the_salt_road_follows_a_raised_tariff_and_not_a_cut() -> void:
 	var trigger := data.events_by_id["ev_07"].trigger
 	var now := int(LawSystem.decreed(data, s, "tariff_rate"))
 	assert_false(TriggerDsl.evaluate(trigger, s, data), "nothing decreed")
-	LawDecrees.decree(data, s, "tariff_rate", str(now - 1))
+	EventEffects.send_decree(data, s, [], "tariff_rate", str(now - 1))
 	assert_false(TriggerDsl.evaluate(trigger, s, data), "a cut")
-	LawDecrees.decree(data, s, "tariff_rate", str(now))
+	EventEffects.send_decree(data, s, [], "tariff_rate", str(now))
 	assert_true(TriggerDsl.evaluate(trigger, s, data), "raised")
 	s.tick += 13
 	assert_false(TriggerDsl.evaluate(trigger, s, data), "over a year ago")
@@ -149,7 +149,7 @@ func test_paying_is_offered_only_to_a_chest_that_holds_the_sum() -> void:
 	var loan := _loan(1000)
 	s.metrics["treasury"] = float(loan.repay) - 1.0
 	assert_eq(_offered("ev_18"), ["renegotiate", "default"])
-	s.pending_event = null
+	s.court.close_event()
 	s.metrics["treasury"] = float(loan.repay)
 	assert_eq(_offered("ev_18"), ["pay", "renegotiate", "default"])
 
@@ -186,7 +186,7 @@ func test_defaulting_keeps_the_gold_and_the_town_pays() -> void:
 	assert_true(loan.is_broken())
 	assert_eq(loan.left, loan.repay)
 	assert_lt(float(s.metrics["legitimacy"]), legitimacy)
-	assert_true(s.missives.any(func(letter: Missive) -> bool: return Msg.key_of(letter.title) == "letter.title.loan_defaulted"),
+	assert_true(s.post.missives.any(func(letter: Missive) -> bool: return Msg.key_of(letter.title) == "letter.title.loan_defaulted"),
 		"the lender writes, whoever else falls out over it")
 	CrownLoans.settle_month(data, s, 100000)
 	assert_lt(int(s.metrics["treasury"]), 5000, "the town's month goes to the lender")

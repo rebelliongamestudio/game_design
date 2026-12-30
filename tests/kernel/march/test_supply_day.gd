@@ -121,7 +121,7 @@ func test_a_flowing_line_sends_as_much_more_as_the_road_loses() -> void:
 	@warning_ignore("integer_division")
 	var send := ArmyStores.day_bite((_use() * 1000 + keep - 1) / keep, 5)
 	assert_lt(keep, 1000, "the road loses something")
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(TownStores.stock_of(s, town).crown, 100000 - send)
 	# in thousandths: send × keep arrive, the whole units now, the rest carried
 	@warning_ignore("integer_division")
@@ -136,7 +136,7 @@ func _a_fed_month(rate: int, skill: int, supplies: int) -> SupplyLine:
 	Regiment.edit_of(s, code).supplies = supplies
 	for d in range(1, Calendar.DAYS_PER_TICK + 1):
 		s.day = d
-		SupplyLines.day_step(repo, s)
+		SupplyLines.day_step(repo, s, s.post.couriers)
 		ArmyStores.eat_one(repo, s, Units.row(repo, code, s), Regiment.edit_of(s, code))
 	return SupplyLines.line(s, code)
 
@@ -156,7 +156,7 @@ func _whole_rations(rate: int) -> int:
 	for d in range(1, Calendar.DAYS_PER_TICK + 1):
 		s.day = d
 		var today := SupplyToday.new()
-		SupplyLines.day_step(repo, s, today)
+		SupplyLines.day_step(repo, s, s.post.couriers, today)
 		ArmyStores.eat_one(repo, s, Units.row(repo, code, s), Regiment.edit_of(s, code))
 		days += int(today.brought_ration(s, code))
 	return days
@@ -229,7 +229,7 @@ func test_camp_reduces_real_delivery_loss_without_creating_food() -> void:
 	var km := SupplyLines.road_km(repo, SupplyLines.road_px(repo, s, code, town))
 	assert_gt(km, 0)
 	assert_eq(RoadLoss.of_length(repo, km), 200)
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	ArmyStores.eat_one(repo, s, reg, Regiment.edit_of(s, code))
 	assert_eq(TownStores.stock_of(s, town).crown, 79, "eleven leave the town, so that ten arrive with a tenth lost")
 	assert_eq(int(s.regiments[code].supplies), 9, "nine whole units came through, the rest is carried")
@@ -241,7 +241,7 @@ func test_camp_never_creates_stores_without_a_supply_line() -> void:
 	var at := Vector2i(int(s.regiments[code].x_m), int(s.regiments[code].y_m))
 	Regiment.edit_of(s, code).camp_state = Regiment.from_dict({"camp_state": {"phase": CampSystem.CAMPED,
 		"site": {"x_m": at.x, "y_m": at.y}}}).camp_state
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	ArmyStores.eat_one(repo, s, Units.row(repo, code, s), Regiment.edit_of(s, code))
 	assert_eq(int(s.regiments[code].supplies), 0)
 
@@ -250,13 +250,13 @@ func test_the_rate_scales_the_draw() -> void:
 	Regiment.edit_of(s, code).supplies = 0
 	_stock(town, 100000, 0, 0)
 	s.march.line_to_write(code).rate = 1200
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(100000 - TownStores.stock_of(s, town).crown, _sent(1200, 5))
 
 func test_the_draw_stops_at_thirty_days() -> void:
 	Regiment.edit_of(s, code).supplies = ArmyStores.max_units(repo, _use())
 	_stock(town, 100000, 0, 0)
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_true(int(s.regiments[code].supplies) <= ArmyStores.max_units(repo, _use()) + ArmyStores.day_bite(_use(), s.day))
 
 func test_crown_then_lord_then_the_house_is_bought() -> void:
@@ -272,7 +272,7 @@ func test_crown_then_lord_then_the_house_is_bought() -> void:
 	assert_gt(send, 2)
 	_stock(town, 1, 1, 100)
 	var gold := float(s.metrics["treasury"])
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	var st := TownStores.stock_of(s, town)
 	assert_eq(st.crown, 0)
 	assert_eq(st.lord, 0)
@@ -284,7 +284,7 @@ func test_an_empty_treasury_buys_nothing_from_the_house() -> void:
 	Regiment.edit_of(s, code).supplies = 0
 	_stock(town, 0, 0, 100)
 	s.metrics["treasury"] = 0.0
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(TownStores.stock_of(s, town).house, 100)
 	assert_eq(float(s.metrics["treasury"]), 0.0, "never into debt")
 
@@ -296,7 +296,7 @@ func test_a_purchase_never_overdraws_the_treasury() -> void:
 	for d in range(1, 31):
 		s.day = d
 		Regiment.edit_of(s, code).supplies = 0
-		SupplyLines.day_step(repo, s)
+		SupplyLines.day_step(repo, s, s.post.couriers)
 		assert_gte(float(s.metrics["treasury"]), 0.0, "day %d" % d)
 
 func test_cartage_is_charged_in_whole_gold_and_the_rest_carried() -> void:
@@ -306,7 +306,7 @@ func test_cartage_is_charged_in_whole_gold_and_the_rest_carried() -> void:
 	var km := SupplyLines.road_km(repo, SupplyLines.road_px(repo, s, code, town))
 	var milli := _sent(1000, 5) * km * int(repo.bal("supply_cart_milligold_per_unit_km"))
 	var gold := float(s.metrics["treasury"])
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	@warning_ignore("integer_division")
 	assert_eq(int(gold - float(s.metrics["treasury"])), milli / 1000)
 	assert_eq(int(s.march.supply_lines[code].fee_milli), milli % 1000)
@@ -314,10 +314,10 @@ func test_cartage_is_charged_in_whole_gold_and_the_rest_carried() -> void:
 func test_a_riding_line_flows_on_its_ready_day() -> void:
 	s.march.line_to_write(code).state = SupplyLines.RIDING
 	s.march.line_to_write(code).ready_day = s.absolute_day() + 1
-	var ev := SupplyLines.day_step(repo, s)
+	var ev := SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(String(s.march.supply_lines[code].state), SupplyLines.RIDING)
 	s.day += 1
-	ev = SupplyLines.day_step(repo, s)
+	ev = SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(String(s.march.supply_lines[code].state), SupplyLines.FLOWING)
 	assert_true(_has(ev, "opened", code))
 
@@ -325,7 +325,7 @@ func test_a_line_whose_town_leaves_the_realm_is_cancelled() -> void:
 	var prov := repo.burgs[town].province_code
 	var other := repo.resolve_realm("raider_realm")
 	MapOwnership.set_owner(repo, s, prov, other, "a test conquest")
-	var ev := SupplyLines.day_step(repo, s)
+	var ev := SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_true(SupplyLines.line(s, code) == null)
 	assert_true(_has(ev, "cancelled", code))
 
@@ -364,7 +364,7 @@ func test_a_cut_line_draws_nothing_and_says_so() -> void:
 	Regiment.edit_of(s, code).supplies = 0
 	_stock(town, 100000, 0, 0)
 	assert_false(_cut_the_road().is_empty(), "the pack has a foreign regiment")
-	var ev := SupplyLines.day_step(repo, s)
+	var ev := SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(String(s.march.supply_lines[code].state), SupplyLines.CUT)
 	assert_eq(TownStores.stock_of(s, town).crown, 100000)
 	assert_true(_has(ev, "cut", code))
@@ -381,7 +381,7 @@ func test_a_regiment_in_a_realm_town_is_topped_up_free() -> void:
 		Regiment.edit_of(s, c).supplies = 0
 		_stock(held, 100000, 0, 0)
 		var gold := float(s.metrics["treasury"])
-		SupplyLines.day_step(repo, s)
+		SupplyLines.day_step(repo, s, s.post.couriers)
 		var use := ArmyStores.supply_use(repo, reg, s)
 		@warning_ignore("integer_division")
 		var want := (use * ArmyStores.carry_of(repo, s.regiments[c]) + 29) / 30 + ArmyStores.day_bite(use, s.day)
@@ -400,7 +400,7 @@ func test_a_line_follows_a_marching_column() -> void:
 	var m := MapCoords.pack_to_metres(repo, at)
 	Regiment.edit_of(s, code).x_m = m.x
 	Regiment.edit_of(s, code).y_m = m.y
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_false(SupplyLines.line(s, code) == null, "out of range, the line still runs")
 	assert_ne(SupplyLines.road_km(repo, SupplyLines.road_px(repo, s, code, town)), before)
 
@@ -416,15 +416,15 @@ func _order_point() -> void:
 
 func test_an_ordered_line_waits_while_its_courier_rides() -> void:
 	_order_point()
-	var ev := SupplyLines.day_step(repo, s)
+	var ev := SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(SupplyLines.state_of(s, code), SupplyLines.ORDERED)
 	assert_false(_has(ev, "cancelled", code))
 
 ## A lost courier is not a lost town — its own letter.
 func test_an_ordered_line_whose_courier_is_lost_says_the_orders_never_came() -> void:
 	_order_point()
-	s.couriers.clear()
-	var ev := SupplyLines.day_step(repo, s)
+	s.post.couriers.clear()
+	var ev := SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_true(SupplyLines.line(s, code) == null)
 	assert_true(_has(ev, "order_lost", code))
 	assert_false(_has(ev, "cancelled", code), "the town is still ours")
@@ -437,14 +437,14 @@ func test_an_ordered_line_whose_courier_is_lost_says_the_orders_never_came() -> 
 ## point is the order now waited on.
 func test_a_pending_point_still_riding_is_waited_on_when_the_first_is_lost() -> void:
 	_order_point()
-	var first := s.couriers[0].id
+	var first := s.post.couriers[0].id
 	var req := ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": town, "rate": 800})
 	var actions := ActionSystem.new(repo)
 	assert_eq(actions.validate(req, s), Msg.ok())
 	actions.execute(req, s)
 	var second := int(SupplyLines.line(s, code).pending.order_id)
-	s.couriers = s.couriers.filter(func(c: Courier) -> bool: return c.id != first)
-	var ev := SupplyLines.day_step(repo, s)
+	s.post.couriers = s.post.couriers.filter(func(c: Courier) -> bool: return c.id != first)
+	var ev := SupplyLines.day_step(repo, s, s.post.couriers)
 	var ln := SupplyLines.line(s, code)
 	assert_false(_has(ev, "cancelled", code))
 	assert_eq(String(ln.state), SupplyLines.ORDERED)
@@ -455,15 +455,15 @@ func test_a_pending_point_still_riding_is_waited_on_when_the_first_is_lost() -> 
 ## A CLEAR sent after the SET is lost: the SET still riding is waited on.
 func test_a_lost_clear_leaves_the_set_awaited() -> void:
 	_order_point()
-	var set_id := s.couriers[0].id
+	var set_id := s.post.couriers[0].id
 	var req := ActionRequest.make("SUPPLY_POINT_CLEAR", {"regiment": code})
 	var actions := ActionSystem.new(repo)
 	assert_eq(actions.validate(req, s), Msg.ok())
 	actions.execute(req, s)
 	var clear_id := int(SupplyLines.line(s, code).order_id)
 	assert_ne(clear_id, set_id)
-	s.couriers = s.couriers.filter(func(c: Courier) -> bool: return c.id != clear_id)
-	SupplyLines.day_step(repo, s)
+	s.post.couriers = s.post.couriers.filter(func(c: Courier) -> bool: return c.id != clear_id)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	var ln := SupplyLines.line(s, code)
 	assert_eq(String(ln.state), SupplyLines.ORDERED)
 	assert_eq(int(ln.order_id), set_id)
@@ -475,10 +475,10 @@ func test_a_pending_point_whose_courier_is_lost_is_dropped() -> void:
 	assert_eq(actions.validate(req, s), Msg.ok())
 	actions.execute(req, s)
 	assert_not_null(SupplyLines.line(s, code).pending)
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_not_null(SupplyLines.line(s, code).pending, "kept while its courier rides")
-	s.couriers.clear()
-	SupplyLines.day_step(repo, s)
+	s.post.couriers.clear()
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	var ln := SupplyLines.line(s, code)
 	assert_null(ln.pending)
 	assert_eq(String(ln.state), SupplyLines.FLOWING, "the running line runs on")
@@ -507,7 +507,7 @@ func test_hand_to_mouth_is_said_once_until_it_recovers() -> void:
 
 ## Whether a letter of the Marshal's tells of `kind` at `of`, a regiment or a town.
 func _written(kind: String, of: String, state := s) -> bool:
-	return state.missives.any(func(m: Missive) -> bool: return m.supply != null and "%s@%s" % [kind, of] in m.supply.about)
+	return state.post.missives.any(func(m: Missive) -> bool: return m.supply != null and "%s@%s" % [kind, of] in m.supply.about)
 
 
 ## Said off what the host has left once it has eaten the day: a regiment
@@ -538,20 +538,20 @@ func test_a_cleared_road_restores_the_line_once() -> void:
 	_stock(town, 100000, 0, 0)
 	var was := _cut_the_road()
 	assert_false(was.is_empty(), "the pack has a foreign regiment")
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(String(s.march.supply_lines[code].state), SupplyLines.CUT)
 	var r := Unit.edit_of(s, String(was[0]))
 	r.x = was[1]
 	r.y = was[2]
 	Regiment.edit_of(s, code).supplies = 0
-	var ev := SupplyLines.day_step(repo, s)
+	var ev := SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(String(s.march.supply_lines[code].state), SupplyLines.FLOWING)
 	assert_eq(ev.filter(func(e: RegimentNews) -> bool: return e.kind == "restored").size(), 1)
 	assert_eq(String(s.march.supply_lines[code].cut_by), "")
 	# a unit's day is a unit or two, under a unit once the road has thinned
 	# it (the rest carried): the draw is what shows the wagons rolling
 	assert_gt(int(s.march.supply_lines[code].m_drawn), 0, "the wagons roll again")
-	assert_false(_has(SupplyLines.day_step(repo, s), "restored", code), "said once")
+	assert_false(_has(SupplyLines.day_step(repo, s, s.post.couriers), "restored", code), "said once")
 
 ## The remainders are carried: a small regiment's month of
 ## draws, under a clumsy, skimming marshal, comes to what the plan projects.
@@ -572,7 +572,7 @@ func test_a_month_of_small_draws_comes_to_the_plan() -> void:
 	assert_eq(ArmyStores.day_bite(_use(), 1) * skim / 1000, 0, "a day's skim is under a unit")
 	for d in range(1, Calendar.DAYS_PER_TICK + 1):
 		s.day = d
-		SupplyLines.day_step(repo, s)
+		SupplyLines.day_step(repo, s, s.post.couriers)
 	var ln := SupplyLines.line(s, code)
 	assert_eq(int(ln.m_drawn), month.need)
 	assert_almost_eq(float(ln.m_arrived), float(month.delivered), 2.0)
@@ -594,7 +594,7 @@ func test_a_refill_that_buys_from_a_house_is_counted_on_the_regiment() -> void:
 		Regiment.edit_of(s, c).supplies = 0
 		_stock(held, 0, 0, 100000)
 		s.metrics["treasury"] = 100000.0
-		SupplyLines.day_step(repo, s)
+		SupplyLines.day_step(repo, s, s.post.couriers)
 		var e: Regiment = s.regiments[c]
 		assert_gt(int(e.provisions.month.m_buy), 0)
 		assert_eq(100000.0 - float(s.metrics["treasury"]), float(e.provisions.month.m_buy), "the gold paid")
@@ -667,7 +667,7 @@ func test_a_regiment_whose_town_is_dry_is_fed_from_the_depot() -> void:
 	TownStores.sync_metrics(repo, s)
 	Regiment.edit_of(s, c).supplies = 0
 	var gold := float(s.metrics["treasury"])
-	var ev := SupplyLines.day_step(repo, s)
+	var ev := SupplyLines.day_step(repo, s, s.post.couriers)
 	var use := ArmyStores.supply_use(repo, Units.row(repo, c), s)
 	var bite := ArmyStores.day_bite(use, s.day)
 	@warning_ignore("integer_division")
@@ -686,15 +686,15 @@ func test_a_regiment_whose_town_is_dry_is_fed_from_the_depot() -> void:
 	assert_eq(dry[0].depot, dep)
 	assert_eq(String(SupplyLines.refill_of(repo, s, c)["from"]), dep)
 	ArmyStores.eat_day(repo, s)
-	assert_false(_has(SupplyLines.day_step(repo, s), "town_dry", c), "said once while it lasts")
+	assert_false(_has(SupplyLines.day_step(repo, s, s.post.couriers), "town_dry", c), "said once while it lasts")
 	# the town restocked feeds it again; run dry once more, it is said again
 	_stock(held, 100000, 0, 0)
 	ArmyStores.eat_day(repo, s)
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(String(SupplyLines.refill_of(repo, s, c)["from"]), held)
 	_stock(held, 0, 0, 0)
 	ArmyStores.eat_day(repo, s)
-	assert_true(_has(SupplyLines.day_step(repo, s), "town_dry", c), "dry again: said again")
+	assert_true(_has(SupplyLines.day_step(repo, s, s.post.couriers), "town_dry", c), "dry again: said again")
 
 ## A regiment its own town fills reads that town as its feeder.
 func test_a_regiment_its_town_fills_is_fed_by_that_town() -> void:
@@ -706,7 +706,7 @@ func test_a_regiment_its_town_fills_is_fed_by_that_town() -> void:
 	var held := SupplyLines.home_town(repo, s, c)
 	_stock(held, 100000, 0, 0)
 	Regiment.edit_of(s, c).supplies = 0
-	assert_false(_has(SupplyLines.day_step(repo, s), "town_dry", c))
+	assert_false(_has(SupplyLines.day_step(repo, s, s.post.couriers), "town_dry", c))
 	assert_eq(SupplyLines.refill_of(repo, s, c), {"town": held, "from": held})
 
 ## Its own town and the depot both dry, a
@@ -733,7 +733,7 @@ func test_a_dry_town_and_depot_draw_the_crowns_stores_nearest_first() -> void:
 	_stock(far, 100000, 100000, 100000)
 	Regiment.edit_of(s, c).supplies = 0
 	var gold := float(s.metrics["treasury"])
-	var ev := SupplyLines.day_step(repo, s)
+	var ev := SupplyLines.day_step(repo, s, s.post.couriers)
 	var use := ArmyStores.supply_use(repo, Units.row(repo, c), s)
 	var bite := ArmyStores.day_bite(use, s.day)
 	@warning_ignore("integer_division")
@@ -753,7 +753,7 @@ func test_a_dry_town_and_depot_draw_the_crowns_stores_nearest_first() -> void:
 	# the nearer town restocked, it alone feeds the next day's top-up
 	_stock(near, 100000, 0, 0)
 	ArmyStores.eat_day(repo, s)
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(TownStores.stock_of(s, far).crown, 100000 - (want - 1), "the farther town untouched")
 	assert_lt(TownStores.stock_of(s, near).crown, 100000)
 
@@ -774,7 +774,7 @@ func test_the_army_pays_the_house_it_buys_from() -> void:
 	var purses := _purses()
 	var seller := MapManors.controller_of(repo, s, repo.burgs[town].province_code)
 	var held := _purse(seller)
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	var fall := treasury - int(s.metrics["treasury"])
 	assert_gt(fall, 0, "the army bought something")
 	assert_eq(_purses() - purses, fall, "every whole gold the treasury paid reached a house")

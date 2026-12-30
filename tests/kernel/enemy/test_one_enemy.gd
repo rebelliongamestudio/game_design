@@ -59,12 +59,12 @@ func _day() -> void:
 ## What came of `days` days beside `them`: {seen, fought, letters}, whether it was ever so.
 func _what_came(them: String, days: int) -> Dictionary:
 	var out := {"seen": false, "fought": false, "letters": false}
-	var before := s.missives.size()
+	var before := s.post.missives.size()
 	for i in days:
 		_day()
 		out["seen"] = out["seen"] or them in Sight.seen_foes(repo, s)
 		out["fought"] = out["fought"] or Battle.of(s, them) != null
-	out["letters"] = s.missives.slice(before).any(func(letter: Missive) -> bool: return letter.kind in ["contact", "scout", "battle"])
+	out["letters"] = s.post.missives.slice(before).any(func(letter: Missive) -> bool: return letter.kind in ["contact", "scout", "battle"])
 	return out
 
 

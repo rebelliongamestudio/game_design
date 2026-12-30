@@ -232,7 +232,7 @@ func test_a_courier_carries_the_terms() -> void:
 	assert_eq(siege.give(_request({"gold": 10})), Msg.ok())
 	assert_null(siege.record().terms, "not before he arrives")
 	var riding := []
-	for courier in state.couriers:
+	for courier in state.post.couriers:
 		riding.append_array(courier.orders.filter(func(o: CourierOrder) -> bool: return o is CourierOrder.Terms))
 	assert_eq(riding.size(), 1)
 	assert_has(SiegePage.of(repo, state, siege.near).riding, Msg.make("siege.page.riding_terms"))

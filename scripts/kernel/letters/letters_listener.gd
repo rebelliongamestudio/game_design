@@ -29,6 +29,10 @@ static func of_the_day(state: GameState) -> Heard:
 			out.raids.append(news)
 		elif news is RegimentTold:
 			out.of_regiments.append((news as RegimentTold).what)
+		elif news is LineBarred:
+			out.of_regiments.append(RegimentNews.of_supply(RegimentNews.FRONT, (news as LineBarred).regiment, (news as LineBarred).town))
+		elif news is LineOpenAgain:
+			out.of_regiments.append(RegimentNews.of_supply(RegimentNews.FRONT_CLEARED, (news as LineOpenAgain).regiment, (news as LineOpenAgain).town))
 		elif not news is BattleOver:
 			NewsBus.not_expected(NAME, news)
 		# one that ended in the fighting comes with the rest of its day's news (DayJournal.battles)

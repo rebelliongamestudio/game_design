@@ -38,8 +38,8 @@ func before_each() -> void:
 
 ## Nothing waits before the council or is to come before it.
 func __clear() -> void:
-	s.pending_event = null
-	EventState.edit_of(s).scheduled = [] as Array[EventState.Beat]
+	s.court.close_event()
+	s.court.event_state_to_write().scheduled = [] as Array[EventState.Beat]
 
 
 ## The party at `stage`, reached a step at a time, with `members` at 70.
@@ -66,9 +66,9 @@ func __month() -> String:
 
 
 func __council() -> String:
-	if s.pending_event == null:
+	if s.court.pending_event == null:
 		events.roll(s)
-	var id := PendingEvent.id_of(s.pending_event)
+	var id := PendingEvent.id_of(s.court.pending_event)
 	return id if id.begins_with("c0_3") else ""
 
 
@@ -76,7 +76,7 @@ func __council() -> String:
 func __answer(choice: String) -> String:
 	assert_not_null(events.apply_choice(choice, s), choice)
 	assert_eq(StateRules.broken(data, s, false), [] as Array[String])
-	var id := PendingEvent.id_of(s.pending_event)
+	var id := PendingEvent.id_of(s.court.pending_event)
 	return id if id.begins_with("c0_3") else ""
 
 
@@ -93,12 +93,12 @@ func __over(verdict: String) -> String:
 
 
 func __has(flag: String) -> bool:
-	return flag in s.event_state.flags
+	return flag in s.court.event_state.flags
 
 
 func __raise(flags: Array) -> void:
 	for flag: String in flags:
-		EventState.edit_of(s).raise_flag(flag)
+		s.court.event_state_to_write().raise_flag(flag)
 
 
 func test_the_party_rises_by_month_33_from_obstruction_on() -> void:
@@ -158,9 +158,9 @@ func test_a_beaten_party_moves_no_stage_before_its_scene() -> void:
 	for who: String in s.factions[PARTY].members:
 		Faction.edit_of(s, PARTY).members[who].commitment = 30
 	Revolts.end(data, s, Revolt.WON, Msg.make("faction.reason.stronger"))
-	var letters := s.missives.size()
+	var letters := s.post.missives.size()
 	assert_eq(__month(), "c0_34v")
-	assert_eq([s.factions[PARTY].stage, s.missives.size()], ["open_revolt", letters])
+	assert_eq([s.factions[PARTY].stage, s.post.missives.size()], ["open_revolt", letters])
 
 
 func test_a_party_without_land_never_rises() -> void:
@@ -176,7 +176,7 @@ func test_a_party_without_land_never_rises() -> void:
 func test_a_party_rises_once() -> void:
 	__rise()
 	__over(Revolt.WON)
-	s.pending_event = null
+	s.court.close_event()
 	Faction.edit_of(s, PARTY).stage = "conspiracy"
 	var day := s.revolt.day
 	__month()
@@ -186,7 +186,7 @@ func test_a_party_rises_once() -> void:
 func test_each_king_wakes_to_his_own_opening() -> void:
 	assert_eq(__rise(), "c0_34", "he was at court, and nobody had found it out")
 	before_each()
-	EventState.edit_of(s).flags.append("spears_rode")
+	s.court.event_state_to_write().flags.append("spears_rode")
 	assert_eq(__rise(), "c0_34a", "he had ridden to his army")
 	before_each()
 	__raise(["conspiracy_named"])
@@ -197,7 +197,7 @@ func test_each_king_wakes_to_his_own_opening() -> void:
 	(s.characters[CORINA] as Character).opinion = 100
 	assert_eq(__rise([EDGAR]), "c0_34o", "Lady Corina warmed no cup")
 	before_each()
-	EventState.edit_of(s).once.append("c0_32")
+	s.court.event_state_to_write().once.append("c0_32")
 	assert_eq(__rise(), "c0_34o", "he had been told of it")
 
 
@@ -206,7 +206,7 @@ func test_the_king_who_signs_loses_the_crown() -> void:
 	assert_eq(__answer("pen"), "c0_35s")
 	__answer("cloak")
 	assert_eq(s.factions[PARTY].stage, "deposition")
-	s.pending_event = null
+	s.court.close_event()
 	assert_eq(__month(), "", "he is deposed once")
 
 
@@ -220,11 +220,11 @@ func test_the_king_who_walks_out_gives_them_three_days() -> void:
 func test_the_duke_lets_go_only_a_brother_he_thinks_well_of() -> void:
 	(s.characters[DUKE] as Character).opinion = 9
 	__rise()
-	assert_false(s.pending_event.offers("ask"))
+	assert_false(s.court.pending_event.offers("ask"))
 	before_each()
 	(s.characters[DUKE] as Character).opinion = 10
 	__rise()
-	assert_true(s.pending_event.offers("ask"))
+	assert_true(s.court.pending_event.offers("ask"))
 
 
 func test_the_marshal_offers_his_baton_and_hale_can_take_it() -> void:
@@ -370,7 +370,7 @@ func test_those_who_had_gone_over_come_back() -> void:
 			CouncilSeats.put(s, "marshal", road[4])
 		assert_eq(__over(Revolt.WON), "c0_34v")
 		assert_eq(__answer("cell"), road[0])
-		assert_true(s.pending_event.offers("cost"))
+		assert_true(s.court.pending_event.offers("cost"))
 		assert_eq(__answer("stay"), road[2])
 		assert_true(FactionSystem.at_court(s, QUEEN))
 		assert_eq(__answer("watch"), "c0_34vn")
@@ -385,11 +385,11 @@ func test_after_terms_nobody_answers_for_it() -> void:
 	CouncilSeats.go_over(s, NORA)
 	assert_eq(__a_month_in([CORINA, EDGAR, BRANDT, QUEEN], false), "c0_34t")
 	assert_eq(__answer("home"), "c0_34qs")
-	assert_false(s.pending_event.offers("cost"))
+	assert_false(s.court.pending_event.offers("cost"))
 	assert_eq(__answer("away"), "c0_34bl")
-	assert_false(s.pending_event.offers("oath"))
+	assert_false(s.court.pending_event.offers("oath"))
 	assert_eq(__answer("harrow"), "c0_34vn")
-	assert_false(s.pending_event.offers("answer"))
+	assert_false(s.court.pending_event.offers("answer"))
 
 
 func test_the_dead_do_not_come_back() -> void:

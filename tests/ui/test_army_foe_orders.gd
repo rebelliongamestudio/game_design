@@ -146,7 +146,7 @@ func test_the_news_and_a_letter_say_why_an_attack_ended() -> void:
 		Units.label_of(data, _foe, session.kernel.state)]
 	var news := session.kernel.letters.headlines_of(brought).map(func(m: Dictionary) -> String: return Words.text(session.kernel.names, m))
 	assert_true(news.any(func(line: String) -> bool: return line.contains(why)), str(news))
-	var letters := session.kernel.state.missives.filter(func(m: Missive) -> bool: return Msg.key_of(m.title) == "letter.title.attack_ended")
+	var letters := session.kernel.state.post.missives.filter(func(m: Missive) -> bool: return Msg.key_of(m.title) == "letter.title.attack_ended")
 	assert_eq(letters.size(), 1)
 	assert_string_contains(Words.text(session.kernel.names, letters[0].facts[0].told()), why)
 

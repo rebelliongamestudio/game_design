@@ -245,6 +245,8 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 	# the town's month, read before its manors move (the sack's measure)
 	var month := ManorBars.month_of(repo, state, MapManors.target_cell(repo, HostMind.KIND_TOWN, town)) \
 		if attacker == player and (terms == null or not terms.spared) else 0
+	var held: Occupation = state.occupations.get(town)
+	var won_back := held != null and held.occupier == defender and held.from == attacker
 	var reason: Variant = _occupy(repo, state, town, attacker, defender, by, lead)
 	var gains := {"opinion": [], "sack": 0}
 	if attacker == player and state.occupations.has(town) and state.occupations[town].occupier == player:
@@ -272,6 +274,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 		CampSystem.siege_over(repo, state, state.sieges[id].units)
 		WallDamage.leave(state, state.sieges[id])
 		state.sieges.erase(id)
+	NewsBus.post(repo, state, TownFell.of(town, attacker, defender, lead, won_back))
 	if defender == player:
 		# what the fall costs the crown, once the manors have moved
 		var cost := DefeatSystem.on_town_lost(repo, state, town, lead)

@@ -16,10 +16,10 @@ func after_each() -> void:
 ## The stage on the scene of `event`, as long as its words are.
 func __stage(event: String) -> ConversationScene:
 	session.fixture(func(s: GameState) -> void:
-		EventState.edit_of(s).scheduled.clear()
-		s.pending_event = null
+		s.court.event_state_to_write().scheduled.clear()
+		s.court.close_event()
 		session.kernel.engine.events._fire(event, s))
-	return __talk([ConversationBeats.OfEvent.of(session.kernel.state.pending_event)])
+	return __talk([ConversationBeats.OfEvent.of(session.kernel.state.court.pending_event)])
 
 
 func __talk(beats: Array[ConversationBeats.Beat]) -> ConversationScene:

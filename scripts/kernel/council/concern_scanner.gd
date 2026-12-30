@@ -122,7 +122,7 @@ class BondPurse extends RefCounted:
 ## figures are noted (Bond.open_month), the one noted.
 static func __ahead(row: ConcernRule, state: GameState, a_month: int) -> float:
 	if Bond.is_noted(state):
-		return state.event_state.reckoning.figures[row.metric]
+		return state.court.event_state.reckoning.figures[row.metric]
 	return float(state.metrics[row.metric]) + float(a_month) * float(maxi(row.by_tick - state.tick, 0))
 
 

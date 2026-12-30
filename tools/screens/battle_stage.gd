@@ -292,7 +292,7 @@ static func lay_waste(session: Session, province: String, ago: int) -> void:
 	session.fixture(func(st: GameState) -> void:
 		var repo := session.kernel.data
 		var rider := ScorchedLand.send(repo, st, province)
-		st.couriers.erase(rider)
+		st.post.couriers.erase(rider)
 		ScorchedLand.arrive(repo, st, rider)
 		var fire := st.hazards[ScorchedLand.hazard_of(province)]
 		fire.start -= ago

@@ -49,7 +49,7 @@ func __month(treasury: float) -> void:
 
 
 func __letters() -> Array:
-	return s.missives.filter(func(m: Missive) -> bool: return m.kind == "company").map(
+	return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "company").map(
 		func(m: Missive) -> String: return m.title["key"])
 
 
@@ -156,7 +156,7 @@ func test_the_captain_names_the_day_it_goes() -> void:
 		s.metrics["treasury"] = -1000000.0
 		engine.advance(s)
 		if month == 0:
-			var warning: Missive = s.missives.filter(func(m: Missive) -> bool: return m.title["key"] == "letter.title.company_unpaid")[0]
+			var warning: Missive = s.post.missives.filter(func(m: Missive) -> bool: return m.title["key"] == "letter.title.company_unpaid")[0]
 			assert_eq((warning.facts[0] as Missive.Said).text["params"]["date"], Calendar.date(s.tick), "the end of the month that has begun")
 	assert_eq(s.regiments[code].house_service.owed_months, 2)
 	Companies.step_day(data, s)

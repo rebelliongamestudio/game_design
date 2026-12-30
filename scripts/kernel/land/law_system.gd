@@ -99,13 +99,6 @@ static func seed(repo: DataRepository, state: GameState) -> void:
 				entry[law] = LawVersion.new(state.law_decree[law].value)
 		state.law_in_force[LawsHeld.PROVINCE_PREFIX + code] = LawsHeld.new(entry)
 
-## Seed only a state that has no laws yet (the kernel's load_campaign: a save from
-## before the laws; its decreed values come from the metrics).
-static func ensure(repo: DataRepository, state: GameState) -> void:
-	if state.law_decree.is_empty():
-		LawSystem.seed(repo, state)
-
-
 ## Whether `text` is one of the law's values: a range's whole number inside
 ## its bounds, a toggle's or a choice's name.
 static func allowed(repo: DataRepository, law: String, text: String) -> bool:

@@ -25,7 +25,7 @@ func test_every_event_of_the_story_opens_by_itself_through_the_chapter() -> void
 		stands = now
 	var state := session.kernel.state
 	assert_gt(state.tick, LAST_MONTH, __where())
-	var came := state.event_state.once.filter(func(id: String) -> bool: return StoryEvent.is_beat(session.kernel.data, id))
+	var came := state.court.event_state.once.filter(func(id: String) -> bool: return StoryEvent.is_beat(session.kernel.data, id))
 	came.sort()
 	__opened.sort()
 	assert_eq(__opened, came, "each that came has opened, once")
@@ -87,7 +87,7 @@ func __talk() -> void:
 
 ## What this frame shows: a story's event that has just opened, or an ambient one that waits.
 func __look() -> void:
-	var waits := PendingEvent.id_of(session.kernel.state.pending_event)
+	var waits := PendingEvent.id_of(session.kernel.state.court.pending_event)
 	if waits != "" and not StoryEvent.is_beat(session.kernel.data, waits) and not waits in __waited:
 		__waited.append(waits)
 	var on_sheet := _on_sheet()
@@ -108,4 +108,4 @@ func __where() -> String:
 	var over := root._overlays_in_order().filter(func(o: Node) -> bool: return o != null and (o as CanvasItem).visible)
 	return "day %d, %s, on the sheet %s '%s', waiting '%s', the clock at %d held by %s, over it %s" % [session.kernel.state.absolute_day(),
 		GameShell.State.keys()[root.state], _stage().current_beat().get_script().get_global_name() if _stage() != null and _stage().current_beat() != null else "-",
-		_on_sheet(), PendingEvent.id_of(session.kernel.state.pending_event), session.clock.speed, session.clock.held, over.map(func(o: Node) -> String: return String(o.name))]
+		_on_sheet(), PendingEvent.id_of(session.kernel.state.court.pending_event), session.clock.speed, session.clock.held, over.map(func(o: Node) -> String: return String(o.name))]

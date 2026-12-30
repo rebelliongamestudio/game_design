@@ -984,7 +984,7 @@ func _send_decree() -> void:
 				break
 	var sent: Array = session.fixture(func(st: GameState) -> Variant: return LawDecrees.decree(session.kernel.data, st, _decree, to))
 	print("decree %s %s -> %s: %d couriers sent, %d on the road" % [_decree, was, to, sent.size(),
-		session.kernel.state.couriers.size()])
+		session.kernel.state.post.couriers.size()])
 
 
 ## --pan's per-frame work, through the view's own public seams: the rig's

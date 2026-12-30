@@ -173,7 +173,7 @@ static func walk_home(repo: DataRepository, state: GameState, code: String, town
 	NewsBus.post(repo, state, OrdersLapsed.of(code, why))
 	var entry := Regiment.edit_of(state, code)
 	entry.carry_days = int(repo.bal("army_carry_default_days"))
-	var mark := state.next_courier_id + 1   # PLACE_MARKS and the carry mark
+	var mark := state.post.next_courier_id + 1   # PLACE_MARKS and the carry mark
 	entry.order_id = mark
 	entry.stance_order_id = mark
 	entry.carry_order_id = mark

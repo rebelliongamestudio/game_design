@@ -15,11 +15,11 @@ func before_each() -> void:
 	session.run(&"start_campaign", [42])
 	session.fixture(func(s: GameState) -> void: s.metrics["peasant_contentment"] = 20.0)
 	session.run(&"next_tick")
-	if session.kernel.state.pending_event != null:
-		session.run(&"apply_event_choice", [session.kernel.state.pending_event.choices[0].choice_id])
+	if session.kernel.state.court.pending_event != null:
+		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
 	session.fixture(func(s: GameState) -> void:
 		s.court.close_debate()
-		s.pending_event = null)
+		s.court.close_event())
 	assert_true(_asks_for_the_stores(session.kernel.current_report.suggestions), "the month's offers have it")
 	root = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(root)
@@ -103,7 +103,7 @@ func test_a_matter_that_waits_behind_the_answer_drops_the_offer() -> void:
 	await _hear(_chaplain())
 	var stage := _stage()
 	_the_event_comes()
-	var beats: Array[ConversationBeats.Beat] = [ConversationBeats.OfEvent.of(session.kernel.state.pending_event), stage.current_beat()]
+	var beats: Array[ConversationBeats.Beat] = [ConversationBeats.OfEvent.of(session.kernel.state.court.pending_event), stage.current_beat()]
 	stage.start(beats, session.kernel.current_report)
 	await wait_process_frames(3)
 	await _open_the_stores()
@@ -139,7 +139,7 @@ func test_advice_just_taken_is_not_offered_again_that_day() -> void:
 	session.run(&"next_tick")
 	session.fixture(func(s: GameState) -> void:
 		s.court.close_debate()
-		s.pending_event = null)
+		s.court.close_event())
 	var chancellor := String(session.kernel.state.council["chancellor"])
 	await _hear(chancellor)
 	var buys := func(s: Dictionary) -> bool: return (s["request"] as ActionRequest).action_code == "GOODS_BUY"

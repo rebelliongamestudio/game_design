@@ -260,8 +260,8 @@ func _root() -> GameRoot:
 func _start(_r: GameRoot) -> void:
 	session.run(&"start_campaign", [42])
 	session.run(&"next_tick")
-	if session.kernel.state.pending_event != null:
-		session.run(&"apply_event_choice", [session.kernel.state.pending_event.choices[0].choice_id])
+	if session.kernel.state.court.pending_event != null:
+		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
 
 func test_prisoner_report_and_read_only_dossier_keep_their_scenes_look() -> void:
 	for name: String in ["prisoner_panel", "battle_report_panel", "character_dossier"]:

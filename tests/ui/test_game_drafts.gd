@@ -40,10 +40,10 @@ func test_review_lists_each_draft_with_its_cost_and_the_total() -> void:
 func test_the_review_spends_nothing() -> void:
 	session.run(&"plant_draft", [codes[0], WarDraft.march(session.kernel.data, _near(codes[0]))])
 	var chest: float = session.kernel.state.metrics["treasury"]
-	var riders := session.kernel.state.couriers.size()
+	var riders := session.kernel.state.post.couriers.size()
 	session.kernel.query(&"review_drafts")
 	assert_eq(session.kernel.state.metrics["treasury"], chest)
-	assert_eq(session.kernel.state.couriers.size(), riders)
+	assert_eq(session.kernel.state.post.couriers.size(), riders)
 
 
 func test_deploy_runs_every_draft_once_as_its_real_order() -> void:
@@ -51,10 +51,10 @@ func test_deploy_runs_every_draft_once_as_its_real_order() -> void:
 	session.run(&"plant_draft", [codes[1], WarDraft.halt()])
 	var total: int = session.kernel.query(&"review_drafts").total
 	var chest: float = session.kernel.state.metrics["treasury"]
-	var riders := session.kernel.state.couriers.size()
+	var riders := session.kernel.state.post.couriers.size()
 	var out: WarDrafts.Outcome = session.run(&"deploy_drafts")
 	assert_eq(out.done, [codes[0], codes[1]] as Array[String])
-	assert_eq(session.kernel.state.couriers.size(), riders + 2, "a courier each")
+	assert_eq(session.kernel.state.post.couriers.size(), riders + 2, "a courier each")
 	assert_almost_eq(chest - float(session.kernel.state.metrics["treasury"]), float(total), 0.5, "the seal costs what the review said")
 	assert_false(WarDrafts.any(session.kernel.state))
 	assert_eq(session.run(&"deploy_drafts").done, [] as Array[String], "nothing runs twice")
@@ -131,12 +131,12 @@ func test_a_draft_with_a_new_load_seals_the_load_then_the_march() -> void:
 	var line: WarDrafts.Line = session.kernel.query(&"review_drafts").lines[0]
 	assert_eq(line.refusal, Msg.ok())
 	assert_gt(line.gold, plain, "the load's own order is counted too")
-	var riders := session.kernel.state.couriers.size()
+	var riders := session.kernel.state.post.couriers.size()
 	var out: WarDrafts.Outcome = session.run(&"deploy_drafts")
 	assert_eq(out.done, [code] as Array[String])
-	assert_eq(session.kernel.state.couriers.size(), riders + 1, "one courier carries the load and the march (2026-10-10)")
-	var kinds: Array = session.kernel.state.couriers.back().orders.map(
+	assert_eq(session.kernel.state.post.couriers.size(), riders + 1, "one courier carries the load and the march (2026-10-10)")
+	var kinds: Array = session.kernel.state.post.couriers.back().orders.map(
 		func(o: CourierOrder) -> String: return o.action_code)
 	assert_eq(kinds, ["SUPPLY_CARRY_SET", "ARMY_MARCH"], "the load first")
-	assert_eq(session.kernel.state.couriers.back().march_order().waypoints_m.size(), 1,
+	assert_eq(session.kernel.state.post.couriers.back().march_order().waypoints_m.size(), 1,
 		"the march keeps its route")

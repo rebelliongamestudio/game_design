@@ -49,10 +49,10 @@ func __through_the_opening() -> void:
 func __answer_the_ending() -> void:
 	session.fixture(func(s: GameState) -> void:
 		s.tick = 12
-		s.pending_event = null
-		EventState.edit_of(s).scheduled = [EventState.Beat.new(ENDING, 12)]
+		s.court.close_event()
+		s.court.event_state_to_write().scheduled = [EventState.Beat.new(ENDING, 12)]
 		EventSystem.new(session.kernel.data).roll(s))
-	assert_eq(PendingEvent.id_of(session.kernel.state.pending_event), ENDING)
+	assert_eq(PendingEvent.id_of(session.kernel.state.court.pending_event), ENDING)
 	var stage := __talk()
 	assert_false(root.cards.stands(), "not before the answer")
 	await session.ask(&"apply_event_choice", ["on"])
@@ -150,8 +150,8 @@ func __lose_the_crown() -> void:
 		FactionSystem.found(session.kernel.data, s, "half_brother", "obstruction", 70, ["char_lady_corina"])
 		Revolts.open(session.kernel.data, s, "half_brother")
 		Revolts.end(session.kernel.data, s, Revolt.LOST, Msg.make("faction.reason.stronger"))
-		EventState.edit_of(s).scheduled = [EventState.Beat.new("c0_35", 34)]
-		s.pending_event = null
+		s.court.event_state_to_write().scheduled = [EventState.Beat.new("c0_35", 34)]
+		s.court.close_event()
 		EventSystem.new(session.kernel.data).roll(s))
 	session.clock.set_speed(4)
 	var stage := __talk()

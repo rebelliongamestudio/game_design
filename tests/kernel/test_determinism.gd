@@ -36,8 +36,8 @@ func _run_campaign(seed_value: int, reload_at: int = -1) -> GameState:
 			var path := RunDir.dir("determinism").path_join("det_test.json")
 			SaveLoad.save_game(s, path)
 			s = SuiteData.load_file(data, path)
-		if s.pending_event != null:
-			engine.events.apply_choice(s.pending_event.choices[0].choice_id, s)
+		if s.court.pending_event != null:
+			engine.events.apply_choice(s.court.pending_event.choices[0].choice_id, s)
 	assert_eq(s.tick, MONTHS, "a question nobody answers stops the reign, and then nothing is compared")
 	return s
 

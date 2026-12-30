@@ -64,7 +64,7 @@ func _put(e: Regiment, at: Vector2i) -> void:
 func _attack() -> void:
 	var out := engine.actions.execute(ActionRequest.make("ARMY_MARCH", {"regiment": code, "foe": foe}), s)
 	assert_true(out.ok, str(out.to_dict()))
-	CourierArrivals.deliver(repo, s, s.couriers.pop_back())
+	CourierArrivals.deliver(repo, s, s.post.couriers.pop_back())
 	assert_eq(ArmyAttack.foe_of(s, code), foe, "the regiment is after him")
 
 
@@ -72,7 +72,7 @@ func _attack() -> void:
 func _day() -> Array:
 	var out := engine.resolve_day(s)
 	assert_eq(String(out.status), "complete", str(out.error))
-	return out.journal.attacks_ended.map(func(said: Dictionary) -> String: return String(said["key"]))
+	return engine.outside.attacks_over.map(func(said: Dictionary) -> String: return String(said["key"]))
 
 
 func _dest() -> Vector2i:
@@ -151,7 +151,7 @@ func test_any_other_order_ends_it() -> void:
 		_attack()
 		var params: Dictionary = (order["params"] as Dictionary).merged({"regiment": code})
 		assert_true(bool(engine.actions.execute(ActionRequest.make(String(order["action"]), params), s).ok))
-		CourierArrivals.deliver(repo, s, s.couriers.pop_back())
+		CourierArrivals.deliver(repo, s, s.post.couriers.pop_back())
 		assert_eq(ArmyAttack.foe_of(s, code), "", String(order["action"]))
 
 

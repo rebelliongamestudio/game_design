@@ -186,7 +186,7 @@ func _row_paid(paid: int, last_tick: int) -> void:
 	ForeignRealm.edit_of(s, "corwyn").tribute_row = row
 
 func _flags() -> Array:
-	return s.event_state.flags
+	return s.court.event_state.flags
 
 func test_three_months_of_tribute_before_the_crossing_keep_the_reserve_home() -> void:
 	_paid_in_row(3)
@@ -212,6 +212,7 @@ func test_two_months_are_not_enough() -> void:
 func test_the_closed_road_keeps_the_reserve_home_and_tribute_says_so() -> void:
 	assert_eq(Msg.key_of(ForeignCourts.tribute_buys(data, s, "corwyn")), "realm.tribute.keeps_reserve")
 	_flags().append("c0_smuggling_cut")
+	StoryWatch.settle(data, s)
 	assert_eq(ForeignCourts.keeps_home(data, s, "raid_reserve"), "road_closed")
 	assert_eq(Msg.key_of(ForeignCourts.tribute_buys(data, s, "corwyn")), "realm.tribute.road_already_closed")
 	_on_crossing_day("raid_reserve")
@@ -230,6 +231,7 @@ func test_the_reserve_is_promised_away_before_it_has_come_to_its_camp() -> void:
 
 func test_the_tribute_order_says_what_it_buys() -> void:
 	_flags().append("c0_smuggling_cut")
+	StoryWatch.settle(data, s)
 	var out := sys.execute(ActionRequest.make("TRIBUTE_SET",
 		{"kingdom": "corwyn", "gold": 100, "months": 3}), s)
 	var keys: Array = []
@@ -242,6 +244,7 @@ func test_a_host_no_flag_holds_always_comes() -> void:
 	assert_eq(_host_row("raid_main").stays_if_flag, "")
 	_host_row("raid_reserve").stays_if_flag = ""
 	_flags().append("c0_smuggling_cut")
+	StoryWatch.settle(data, s)
 	assert_eq(ForeignCourts.keeps_home(data, s, "raid_reserve"), "", "no story keeps it home")
 
 ## Sets the clock to the last day of the month before the host's crossing.

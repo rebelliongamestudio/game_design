@@ -94,7 +94,7 @@ func _over() -> bool:
 
 func _letters(key: String) -> Array:
 	var out: Array = []
-	for letter: Missive in s.missives:
+	for letter: Missive in s.post.missives:
 		for fact in letter.facts:
 			if Msg.key_of(fact.told()) == key:
 				out.append(letter)

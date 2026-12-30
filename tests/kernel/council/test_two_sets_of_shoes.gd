@@ -20,12 +20,12 @@ func before_all() -> void:
 ## The Duke's party, at obstruction since month 25, and the king has answered for it.
 func before_each() -> void:
 	s = SuiteData.campaign(data, 7)
-	EventState.edit_of(s).scheduled.clear()
+	s.court.event_state_to_write().scheduled.clear()
 	FactionSystem.found(data, s, PARTY, "obstruction", 60, MEMBERS)
 	s.factions[PARTY].heard.merge({"petition": 16, "obstruction": 25})
 	Faction.edit_of(s, PARTY).stage_tick = 25
 	s.characters[DUKE].opinion = -40
-	EventState.edit_of(s).once.append("c0_24")
+	s.court.event_state_to_write().once.append("c0_24")
 
 
 ## What the party brings before the council of `month`.
@@ -33,7 +33,7 @@ func __brought(month: int) -> Array:
 	var one := s.copy()
 	one.tick = month
 	FactionCourse.settle_month(data, one)
-	return one.event_state.scheduled.map(func(beat: EventState.Beat) -> String: return beat.event_id)
+	return one.court.event_state.scheduled.map(func(beat: EventState.Beat) -> String: return beat.event_id)
 
 
 func test_it_comes_in_the_months_before_a_forced_rising() -> void:
@@ -47,9 +47,9 @@ func test_it_comes_once() -> void:
 
 
 func test_it_waits_for_the_obstruction_and_its_answer() -> void:
-	EventState.edit_of(s).once.erase("c0_24")
+	s.court.event_state_to_write().once.erase("c0_24")
 	assert_eq(__brought(28), [], "the king has not answered C0-24")
-	EventState.edit_of(s).once.append("c0_24w")
+	s.court.event_state_to_write().once.append("c0_24w")
 	assert_eq(__brought(28), [SCENE], "its text of the war will do")
 	Faction.edit_of(s, PARTY).stage = "petition"
 	Faction.edit_of(s, PARTY).stage_tick = 28
@@ -58,9 +58,9 @@ func test_it_waits_for_the_obstruction_and_its_answer() -> void:
 
 func test_a_king_who_knows_of_the_plot_needs_no_sign() -> void:
 	for found: String in ["c0_32", "c0_32c", "c0_32q", "c0_32g", "c0_32cg"]:
-		EventState.edit_of(s).once.append(found)
+		s.court.event_state_to_write().once.append(found)
 		assert_eq(__brought(28), [], found)
-		EventState.edit_of(s).once.erase(found)
+		s.court.event_state_to_write().once.erase(found)
 
 
 ## [answer, gold, whether the party's will falls, whether the regiments are the better for it, whether the Duke is]
@@ -69,7 +69,7 @@ func test_what_the_answers_do() -> void:
 		var one := s.copy()
 		one.tick = 28
 		one.metrics["treasury"] = 5000.0
-		EventState.edit_of(one).scheduled = [EventState.Beat.new(SCENE, 28)]
+		one.court.event_state_to_write().scheduled = [EventState.Beat.new(SCENE, 28)]
 		var events := EventSystem.new(data)
 		events.roll(one)
 		var trained := ArmyTraining.quality(data, one)

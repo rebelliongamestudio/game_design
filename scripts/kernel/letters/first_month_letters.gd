@@ -5,14 +5,10 @@ extends RefCounted
 ## (StoryWorks), the Marshal's of the horses bought in the west, and the Steward's account of the month. Each
 ## comes once.
 
-## Set once the reeve has written (EventState.flags).
-const TOLD := "c0_works_told"
-
-
 ## The reeve writes once the first work has gone on for `works_letter_days`, if there are
 ## still more days to run than the masons can be hurried by.
 static func settle_works(repo: DataRepository, state: GameState) -> void:
-	if TOLD in state.event_state.flags:
+	if state.works_told:
 		return
 	var works := StoryWorks.site(repo, state)
 	if works.building == "" or works.stands:
@@ -21,7 +17,7 @@ static func settle_works(repo: DataRepository, state: GameState) -> void:
 		func(w: ManorWork) -> bool: return w.building == works.building)[0] as ManorWork
 	if state.absolute_day() < begun.start + int(repo.bal("works_letter_days")):
 		return
-	EventState.edit_of(state).flags.append(TOLD)
+	state.works_told = true
 	if ManorBuildings.work_days_left(repo, state, works.cell, works.building) > int(repo.bal("manor_rush_days_per_click")):
 		MissiveLog.add(repo, state, __of_the_works(repo, state, works))
 

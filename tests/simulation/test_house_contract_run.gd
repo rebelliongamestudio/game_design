@@ -202,7 +202,7 @@ func _run(k: Kernel, kind: StringName, args: Array = []) -> Variant:
 
 ## The month's beat goes unanswered: nobody is at the table.
 func _leave_unheard(k: Kernel) -> void:
-	_run(k, &"fixture", [func(s: GameState) -> void: s.pending_event = null])
+	_run(k, &"fixture", [func(s: GameState) -> void: s.court.close_event()])
 
 
 ## One whole day: every encounter goes on, a battle's decision is the commander's own.

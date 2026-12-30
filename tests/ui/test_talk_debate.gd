@@ -30,7 +30,7 @@ func before_each() -> void:
 	session.run(&"start_campaign", [42])
 	session.run(&"next_tick")
 	session.fixture(func(s: GameState) -> void:
-		s.pending_event = null
+		s.court.close_event()
 		s.court.close_debate()
 		s.orders.cooldowns.clear()
 		s.metrics["treasury"] = 10000.0

@@ -70,7 +70,7 @@ func test_what_is_there_no_more_closes_its_card() -> void:
 	panel.show_target(MapTarget.courier(spy))
 	assert_true(panel.has_content())
 	watch_signals(panel)
-	session.fixture(func(s: GameState) -> void: s.couriers.clear())
+	session.fixture(func(s: GameState) -> void: s.post.couriers.clear())
 	await wait_process_frames(2)
 	assert_false(panel.has_content())
 	assert_signal_emitted(panel, "closed", "the map lets go of him")

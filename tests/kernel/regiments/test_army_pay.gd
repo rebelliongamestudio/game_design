@@ -263,7 +263,7 @@ func test_house_days_are_charged_to_the_house_that_kept_the_regiment() -> void:
 ## --- When the pay runs out (ECONOMY_SYSTEM.md §8 steps 2 and 4) ---------------
 
 func _letters(kind: String) -> Array:
-	return s.missives.filter(func(m: Missive) -> bool: return m.kind == kind)
+	return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == kind)
 
 ## The facts of a letter by key.
 func _facts(letter: Missive) -> Dictionary:

@@ -16,8 +16,8 @@ func _a_month_with_two_matters() -> Array[String]:
 		s.metrics["church_opinion"] = 30.0
 		s.metrics["legitimacy"] = 30.0)
 	session.run(&"next_tick")
-	if session.kernel.state.pending_event != null:
-		session.run(&"apply_event_choice", [session.kernel.state.pending_event.choices[0].choice_id])
+	if session.kernel.state.court.pending_event != null:
+		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
 	session.fixture(func(s: GameState) -> void: s.court.close_debate())
 	var waiting := _waiting()
 	assert_gt(waiting.size(), 1, "two ministers have a matter")

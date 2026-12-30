@@ -323,7 +323,7 @@ func test_a_pennant_stands_where_the_order_goes_and_its_click_asks_the_route() -
 	CourierSystem.dispatch(repo, state, CourierKind.ORDINARY, code, CourierOrder.new("ARMY_GARRISON"))
 	view.refresh()
 	assert_string_starts_with((pennants.pennant(code).get_node("Slip") as Label3D).text, "countermand riding · ")
-	state.couriers.clear()
+	state.post.couriers.clear()
 	ArmyRoute.set_march(repo, state, code, to)
 	view.refresh()
 	assert_eq((pennants.pennant(code).get_node("Slip") as Label3D).text, "order received")

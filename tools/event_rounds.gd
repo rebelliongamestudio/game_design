@@ -78,7 +78,7 @@ static func meet(repo: DataRepository, state: GameState, trigger: String) -> boo
 
 
 static func __set(repo: DataRepository, state: GameState, clause: String, wanted: bool) -> void:
-	var flags := EventState.edit_of(state).flags
+	var flags := state.court.event_state_to_write().flags
 	var name := clause.get_slice("=", 0)
 	var value := clause.get_slice("=", 1)
 	match name:
@@ -108,7 +108,7 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 			if wanted: CrownLoans.borrow(repo, state, CrownLoans.GUILDS, 1000,
 				CrownLoans.default_security(repo, state, CrownLoans.GUILDS, 1000))
 		"action_since":
-			EventState.edit_of(state).note_action(value.get_slice(":", 0), state.tick)
+			state.court.event_state_to_write().note_action(value.get_slice(":", 0), state.tick)
 		"opinion>":
 			var thinks := value.get_slice(":", 0)
 			thinks = String(state.council.get(thinks, thinks))

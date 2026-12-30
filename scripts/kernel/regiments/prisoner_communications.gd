@@ -128,10 +128,10 @@ static func __court(repo: DataRepository, state: GameState, realm: String) -> Co
 ## why there is no rider, goes into `done`.
 static func __send(repo: DataRepository, state: GameState, target: String, at: Vector2i, letter: CourierOrder.Letter,
 		done: PrisonerDisposition.Done) -> void:
-	for c in state.couriers:
+	for c in state.post.couriers:
 		if c.is_letter() and c.target == target and c.waits(state.absolute_day()) \
 				and (c.first() as CourierOrder.Letter).phase == letter.phase:
-			Courier.edit_of(state, c.id).orders.append(letter)
+			state.post.courier_to_write(c.id).orders.append(letter)
 			return
 	var fee := CourierKind.fee_of(repo, CourierKind.ORDINARY)
 	if Purses.available_gold(state) < fee:
@@ -144,11 +144,10 @@ static func __send(repo: DataRepository, state: GameState, target: String, at: V
 		return
 	done.effects.append(paid.in_order(true))
 	var from := RealmRear.at_m(repo, state)
-	state.next_courier_id += 1
-	var c := Courier.new(state.next_courier_id, CourierKind.ORDINARY, target, from, at, state.absolute_day())
+	var c := Courier.new(state.post.number_an_order(), CourierKind.ORDINARY, target, from, at, state.absolute_day())
 	c.orders = [letter]
 	route(repo, c, at)
-	state.couriers.append(c)
+	state.post.send_out(c)
 
 
 static func route(repo: DataRepository, c: Courier, at: Vector2i) -> void:

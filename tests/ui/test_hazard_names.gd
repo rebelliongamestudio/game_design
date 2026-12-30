@@ -24,7 +24,7 @@ func test_the_news_that_a_flood_is_over_names_it_in_chinese() -> void:
 		said.append(Words.text(session.kernel.names, news.said)))
 	# the flood is seeded with the reign and lasts three months
 	for day in 100:
-		var pending: Variant = session.kernel.state.pending_event
+		var pending: Variant = session.kernel.state.court.pending_event
 		if pending != null:
 			session.run(&"apply_event_choice", [pending.choices[0].choice_id])
 		session.run(&"advance_day")

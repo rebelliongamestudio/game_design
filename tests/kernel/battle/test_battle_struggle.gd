@@ -66,10 +66,10 @@ func test_a_battle_that_made_no_stop_is_told_the_same_day() -> void:
 	var crown := repo.resolve_realm("player_realm")
 	var sites: Array = BattlePresentation.map_snapshot(repo, state, crown).fields.map(func(s: BattleMapView.Site) -> int: return s.id)
 	assert_has(sites, silent.id)
-	var told := state.missives.filter(func(m: Missive) -> bool:
+	var told := state.post.missives.filter(func(m: Missive) -> bool:
 		return m.kind == "battle" and m.battle != null and m.battle.battle_id == silent.id)
 	assert_eq(told.size(), 1)
-	assert_false(state.couriers.any(func(c: Courier) -> bool: return c.kind == CourierKind.KING_REPORT), "no rider brings it")
+	assert_false(state.post.couriers.any(func(c: Courier) -> bool: return c.kind == CourierKind.KING_REPORT), "no rider brings it")
 
 
 func test_a_struggle_ends_with_time_and_with_another_foe() -> void:

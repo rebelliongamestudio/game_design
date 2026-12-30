@@ -6087,9 +6087,6 @@ msgstr "Area task: {kind_lower}"
 msgid "courier.order.attack"
 msgstr "Orders to attack {foe}"
 
-msgid "courier.order.battle_report"
-msgstr "A battle report"
-
 msgid "courier.order.burn"
 msgstr "Orders to burn the camp of {raider_realm}"
 
@@ -6139,15 +6136,6 @@ msgstr "The summons"
 
 msgid "courier.order.supply"
 msgstr "Supply orders for {regiment}"
-
-msgid "courier.order.unit_recall"
-msgstr "Cancellation of the unit task"
-
-msgid "courier.order.unit_task"
-msgstr "Unit task: {task_lower}"
-
-msgid "courier.order.warrant"
-msgstr "Battlefield warrant: {kind_lower}"
 
 msgid "courier.order.waste"
 msgstr "The order to lay the land waste"
@@ -22083,9 +22071,6 @@ msgstr "{text} {clauses}."
 msgid "letter.battle_event.metric"
 msgstr "{text} {metric}: {delta_signed}."
 
-msgid "letter.battle_report_reached"
-msgstr "A battle report reaches the king."
-
 msgid "letter.battle_spoils_at"
 msgstr "Battlefield spoils received at {place}"
 
@@ -24184,16 +24169,16 @@ msgid "news.courier.many_supply_ride"
 msgstr "Couriers ride for {town} with supply orders for {who}."
 
 msgid "news.courier.report_delivered"
-msgstr "The battle report from {place} has come."
+msgstr "A letter from the siege of {place} has come."
 
 msgid "news.courier.report_fuse"
-msgstr "The battle report from {place} never arrived."
+msgstr "A letter from the siege of {place} never arrived."
 
 msgid "news.courier.report_rides"
-msgstr "A courier rides from {place} with a battle report."
+msgstr "A courier sets out with a letter from the siege of {place}."
 
 msgid "news.courier.report_slow"
-msgstr "The courier with the battle report from {place} is held up by {weather_lower}."
+msgstr "The courier with a letter from the siege of {place} is held up by {weather_lower}."
 
 msgid "news.courier.rides"
 msgstr "A courier rides for {regiment}."

@@ -27,7 +27,7 @@ func __reign(seed_value: int) -> void:
 func __months(count: int, check: Callable) -> void:
 	for month in count:
 		__run(&"next_tick")
-		__run(&"fixture", [func(s: GameState) -> void: s.pending_event = null])
+		__run(&"fixture", [func(s: GameState) -> void: s.court.close_event()])
 		check.call("month %d" % month)
 
 
@@ -176,17 +176,17 @@ func test_who_holds_the_seats() -> void:
 
 
 func test_the_event_before_the_crown() -> void:
-	__run(&"fixture", [func(s: GameState) -> void: s.pending_event = null])
+	__run(&"fixture", [func(s: GameState) -> void: s.court.close_event()])
 	assert_eq(k.court.event_waiting(), "")
 	assert_null(k.court.event())
 	__run(&"fixture", [func(s: GameState) -> void:
-		s.pending_event = PendingEvent.of("ev_test", "a title")
-		s.pending_event.offer("yes", "Yes")])
+		s.court.open_event(PendingEvent.of("ev_test", "a title"))
+		s.court.pending_event.offer("yes", "Yes")])
 	assert_eq(k.court.event_waiting(), "ev_test")
 	var event := k.court.event()
-	assert_eq(event.to_dict(), k.state.pending_event.to_dict())
+	assert_eq(event.to_dict(), k.state.court.pending_event.to_dict())
 	event.offer("no", "No")
-	assert_false(k.state.pending_event.offers("no"), "a copy")
+	assert_false(k.state.court.pending_event.offers("no"), "a copy")
 
 
 func test_whom_the_king_has_heard() -> void:

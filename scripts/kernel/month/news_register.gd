@@ -4,9 +4,9 @@ extends RefCounted
 ## To add a thing that can happen: a class of News, and a row. To have a subject hear of it: a word in that row.
 ##
 ## A class is called by what has happened, never by who hears it, and tells of one thing, so that the row says who hears
-## of that. RegimentTold and HostTold are the exceptions: each has several kinds of news in one class, for the king's
-## letters alone. A kind of these on which a subject has to change its own data gets a class of its own, as UnitEmptied
-## has.
+## of that. RegimentTold, HostTold and CourierTold are the exceptions: each has several kinds of news in one class, for
+## one who hears them all alone, the king's letters or the screens. A kind of these that another hears too gets a class
+## of its own, as UnitEmptied and LineBarred have.
 
 
 ## The bus uses the game's table from now on. Asked by whoever begins or goes on with a reign.
@@ -21,16 +21,26 @@ static func open() -> void:
 static func table() -> NewsTable:
 	const ON_TURN := NewsTable.ON_TURN
 	const WAKE := NewsTable.WAKE
-	return NewsTable.new([MarchListener, BattleListener, RegimentsListener, EnemyListener, CouncilListener, LettersListener,
+	return NewsTable.new([MarchListener, PostListener, BattleListener, RegimentsListener, EnemyListener, CouncilListener, LettersListener,
 			OutsideListener], {
 		# Two of these write in the regiment too, which is not theirs, until it has data of its own (#2207, the last step):
 		# the line folds its month's figures into it, and the tasks halt it where it was travelling for one.
 		OrdersLapsed: {MarchListener: WAKE, BattleListener: WAKE, RegimentsListener: WAKE},
+		DevelopmentTierMoved: {CouncilListener: WAKE},
+		TownFell: {CouncilListener: WAKE},
+		LoanComesDue: {PostListener: WAKE},
+		LoanDefaulted: {PostListener: WAKE},
+		PlotFound: {PostListener: WAKE},
 		UnitEmptied: {RegimentsListener: ON_TURN},
 		UnitLeftService: {RegimentsListener: ON_TURN},
 		UnitLeft: {EnemyListener: ON_TURN, CouncilListener: ON_TURN},
-		RegimentTold: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
+		RegimentTold: {LettersListener: ON_TURN},
+		LineBarred: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
+		LineOpenAgain: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
 		FedOnTheWay: {OutsideListener: ON_TURN},
+		CourierTold: {OutsideListener: ON_TURN},
+		RegimentArrived: {OutsideListener: ON_TURN},
+		AttackOver: {OutsideListener: ON_TURN},
 		HostTold: {LettersListener: ON_TURN},
 		RaidBegun: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
 		SpoilsPaid: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
