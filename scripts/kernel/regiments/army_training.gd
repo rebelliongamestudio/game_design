@@ -14,7 +14,7 @@ const FIGURE := "army_quality"
 static func under_orders(repo: DataRepository, state: GameState) -> Array[String]:
 	var out: Array[String] = []
 	for code: String in state.regiments:
-		if not Units.is_naval(repo, code, state) and Regiment.militia_town_of(state, code) == "" \
+		if not Units.is_naval(repo, code, state) and not ServiceTerms.of(repo, state, code).stays_in_its_town() \
 				and not (state.regiments[code] as Regiment).tie.captured and HouseMen.is_kings(repo, state, code) \
 				and ArmySystem.living_count(repo, state, code) > 0:
 			out.append(code)

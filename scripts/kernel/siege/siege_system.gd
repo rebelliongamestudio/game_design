@@ -256,7 +256,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 	var out := 0
 	for p: String in garrison:
 		# a militia marches nowhere: it stands down once the record is gone
-		if ArmySystem.fit_count(repo, state, p) > 0 and Regiment.militia_town_of(state, p) == "":
+		if ArmySystem.fit_count(repo, state, p) > 0 and not ServiceTerms.of(repo, state, p).stays_in_its_town():
 			if terms != null:
 				SiegeTerms.march_out(repo, state, p, at, terms, besiegers)
 			elif state.regiments.has(p):

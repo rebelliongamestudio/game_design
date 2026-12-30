@@ -641,8 +641,7 @@ static func _refill_in_town(repo: DataRepository, state: GameState, code: String
 		return null
 	entry = Regiment.edit_of(state, code)
 	var family := HouseMen.house_of(repo, state, code)
-	var serving := entry.house_service.service != null
-	if not serving and family != MapManors.crown(state) \
+	if ServiceTerms.of(repo, state, code).eats_its_houses_stores() \
 			and MapManors.controller_of(repo, state, state.land.province_of_town(held)) == family:
 		var own := TownStores.take(state, held, "house", room)
 		entry.supplies += own
