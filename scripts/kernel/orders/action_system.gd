@@ -37,13 +37,9 @@ func validate(req: ActionRequest, state: GameState, made: CrownOrder = null) -> 
 	var tried := given.whole(false) if given != null else null
 	if tried != null:
 		return tried.error
-	var answered := given.answered_before() if given != null else __answered_before(req, state)
+	var answered := given.answered_before() if given != null else null
 	if answered != null:
 		return answered.error
-	if req.action_code in ARMY_TASK_CODES:
-		var kind := str(req.params.get("kind", ""))
-		if req.action_code == "ARMY_TASK" and kind in TaskKind.UNBUILT:
-			return Msg.make("order.refused.not_built", {"action": TaskKind.name_of(data, kind)})
 	var rule := data.actions[req.action_code]
 	var regiment := str(req.params.get("regiment", ""))
 	var named_regiment: Regiment = state.regiments.get(regiment)
@@ -85,16 +81,10 @@ func validate(req: ActionRequest, state: GameState, made: CrownOrder = null) -> 
 			return ProvinceRoads.refusal(data, state, str(req.params.get("province", "")))
 		"MANOR_SELL", "MANOR_SEIZE", "MANOR_FOCUS", "MANOR_DEMOLISH", "MANOR_RUSH", "WORKSHOP_RATE":
 			return ActionValidators.validate_manor(data, req, state)
-		"ARMY_SEAT", CampOrders.PITCH, CampOrders.STRIKE:
-			return ActionValidators.validate_army(data, req, state)
-		"ARMY_TASK", "ARMY_TASK_CANCEL":
-			return ActionValidators.validate_army_task(data, req, state)
 		"SIEGE_PLAN", "SIEGE_ASSAULT", "SIEGE_TERMS":
 			return ActionValidators.validate_siege(data, req, state)
 		"BATTLE_FORMATION":
 			return ActionValidators.validate_formation(data, req, state)
-		"ARMY_STANCE":
-			return ActionValidators.validate_stance(data, req, state)
 		"TOWN_WALL":
 			var why := TownWalls.refusal(data, state, String(req.params.get("town", "")))
 			if not Msg.is_ok(why):
@@ -120,9 +110,7 @@ func validate_place(req: ActionRequest, state: GameState) -> Dictionary:
 	if not Msg.is_ok(not_his):
 		return not_his
 	var given := CrownOrders.of(data, state, req)
-	return given.place_refusal() if given != null else ActionValidators.validate_army(data, req, state, false)
-
-const ARMY_TASK_CODES := ["ARMY_TASK", "ARMY_TASK_CANCEL"]
+	return given.place_refusal() if given != null else ActionValidators.regiment_refusal(data, state, req, false)
 
 
 ## What an order would take now, run on a copy of the state, so what is told is what
@@ -134,25 +122,17 @@ func cost_of(req: ActionRequest, state: GameState) -> EventSystem.Cost:
 	return EventSystem.Cost.between(state, after, execute(req, after).effects)
 
 
-## The answer to an army task's order that was given before under the same request id: what
-## it did then, or a refusal when the id stood for another order. Null for a new one.
-func __answered_before(req: ActionRequest, state: GameState) -> OrderOutcome:
-	if req.action_code in ARMY_TASK_CODES:
-		return ActionValidators.army_task_replay(req, state)
-	return null
-
-
 func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	var given := CrownOrders.of(data, state, req)
 	var whole := given.whole(true) if given != null else null
 	if whole != null:
 		return whole
 	# A repeated order moves no opinion and keeps no promise a second time, and is paid for once.
-	var answered := given.answered_before() if given != null else __answered_before(req, state)
+	var answered := given.answered_before() if given != null else null
 	if answered != null:
 		return answered
 	var err := validate(req, state)
-	if (req.action_code in ARMY_TASK_CODES or given != null and given.may_fail()) and not Msg.is_ok(err):
+	if given != null and given.may_fail() and not Msg.is_ok(err):
 		return OrderOutcome.refused(req.action_code, err)
 	assert(Msg.is_ok(err), "execute called with invalid request: " + str(err))
 	var rule := data.actions[req.action_code]
@@ -247,26 +227,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 				c.change_opinion(-int(data.bal("manor_seize_outrage")),
 					Msg.make("opinion.reason.manor_seized", {"manor": cell}), state.tick)
 			effects.append(Change.OfMetric.new("manor", 1.0, Msg.make("outcome.manor.seized", {"manor": cell, "family": victim})))
-		"ARMY_TASK", "ARMY_TASK_CANCEL":
-			var rid := String(req.params["request_id"])
-			var issued: ArmyTasks.Issued
-			if req.action_code == "ARMY_TASK":
-				var raw: Dictionary = req.params.duplicate(true)
-				raw["id"] = String(raw.get("task_id", ""))
-				issued = ArmyTasks.issue(data, state, raw, rid)
-				var center := Vector2i(int(raw["center_x_m"]), int(raw["center_y_m"]))
-				sig_params = {"kind": raw["kind"], "abroad": int(MarchAbroad.leads(data, state, [MapCoords.metres_to_pack(data, center)]))}
-			else:
-				issued = ArmyTasks.cancel(state, String(req.params["task_id"]), rid)
-			assert(issued.is_ok())
-			var task := state.army.task_to_write(issued.id)
-			task.requests[rid].params = req.params.duplicate(true)
-			var what := Msg.make("outcome.carry.area_recall") if req.action_code == "ARMY_TASK_CANCEL" \
-				else Msg.make("outcome.carry.area_task", {"kind": task.label(data)})
-			for code in issued.units:
-				if req.action_code == "ARMY_TASK" and state.orders.strike_draft(code):
-					effects.append(Effect.Note.new("war_draft", Msg.make("outcome.army.draft_set_aside", {"regiment": code})))
-				_send_courier(state, effects, code, CourierOrder.AreaWarrant.new(issued.id, issued.revision), what)
 		"SIEGE_PLAN":
 			var town := String(req.params["town"])
 			_send_courier(state, effects, SiegeOrders.commander(data, state, town),
@@ -279,22 +239,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			var town := String(req.params["town"])
 			_send_courier(state, effects, SiegeOrders.commander(data, state, town),
 				CourierOrder.Terms.new(town, SiegeOrders.offer_of(data, req.params)), Msg.make("outcome.carry.siege_terms", {"town": town}))
-		"ARMY_STANCE":
-			var code := String(req.params["regiment"])
-			var stance := String(req.params["stance"])
-			var order := CourierOrder.Stance.new(stance, int(req.params.get("facing", -1)), bool(req.params.get("on_arrival", false)))
-			var what := Msg.make("outcome.carry.stance", {"stance_label": BattleSystem.stance_label(data, stance)})
-			if req.params.has("facing"):   # a front's post
-				var facing := MapCoords.compass_words(order.facing)
-				what = Msg.make("outcome.carry.hold_on_arrival", {"facing": facing}) if order.on_arrival \
-					else Msg.make("outcome.carry.hold", {"facing": facing})
-			_send_courier(state, effects, code, order, what)
-		"ARMY_SEAT":
-			var code := String(req.params["regiment"])
-			_send_courier(state, effects, code, CourierOrder.new("ARMY_SEAT"), Msg.make("outcome.carry.seat"))
-		CampOrders.PITCH, CampOrders.STRIKE:
-			_send_courier(state, effects, String(req.params["regiment"]), CourierOrder.new(req.action_code),
-				Msg.make("outcome.carry.camp" if req.action_code == CampOrders.PITCH else "outcome.carry.camp_strike"))
 		"TOWN_WALL":
 			var town := String(req.params["town"])
 			_apply(state, effects, "treasury", -float(TownWalls.price(data, state)), Msg.make("outcome.wall.paid", {"town": town}))
@@ -349,14 +293,9 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	var outcome := OrderOutcome.new(req.action_code, named, req.target, req.params.duplicate())
 	outcome.effects = effects
 	outcome.drift = drift
-	if req.action_code in ARMY_TASK_CODES:
-		outcome = outcome.in_whole_numbers()
 	if given != null:
 		outcome = given.file(outcome)
 	state.orders.file(outcome)
-	if req.action_code in ARMY_TASK_CODES:
-		var rid := String(req.params["request_id"])
-		state.army.task_to_write(ArmyTasks.task_by_request(state, rid).id).requests[rid].outcome = outcome.to_dict()
 	StoryWatch.settle(data, state)
 	return outcome
 

@@ -1,8 +1,7 @@
 class_name ActionValidators
 extends RefCounted
 ## The per-kind checks behind ActionSystem.validate and the order classes (CrownOrder): a
-## regiment's orders and place, army tasks and their replays, sieges, formations and stances, manors, and a
-## courier's fee. Static and pure; each takes the repository first.
+## regiment's orders and place, sieges, formations, manors, and a courier's fee. Static and pure; each takes the repository first.
 
 ## What refuses any order to a regiment, whatever it asks of it: no such regiment, not the crown's, a militia
 ## that stays, and with `check_purse` a courier the chest cannot pay.
@@ -27,30 +26,6 @@ static func regiment_refusal(data: DataRepository, state: GameState, req: Action
 	return Msg.ok()
 
 
-## The orders to a regiment that name no place: to take its town's seat, to make or strike a camp.
-static func validate_army(data: DataRepository, req: ActionRequest, state: GameState, check_purse := true) -> Dictionary:
-	var why := regiment_refusal(data, state, req, check_purse)
-	if not Msg.is_ok(why):
-		return why
-	var code := String(req.params.get("regiment", ""))
-	var reg := Units.row(data, code, state)
-	if req.action_code == "ARMY_SEAT":
-		if not CourierSystem.carries_orders(reg):
-			return Msg.make("order.refused.seat_no_town", {"regiment": code})
-		var town := ArmySeats.camped_by(data, state, code)
-		if town == "":
-			return Msg.make("order.refused.seat_not_camped", {"regiment": code})
-		if ArmySeats.seat_of(data, state, town) == code:
-			return Msg.make("order.refused.seat_already_held", {"regiment": code, "town": town})
-		return Msg.ok()
-	if req.action_code == CampOrders.PITCH or req.action_code == CampOrders.STRIKE:
-		if not CourierSystem.carries_orders(reg):
-			return Msg.make("order.refused.fleet_no_camp", {"regiment": code})
-		return CampOrders.pitch_refusal(data, state, code) if req.action_code == CampOrders.PITCH \
-			else CampOrders.strike_refusal(state, code)
-	return Msg.ok()
-
-
 ## Why `reg` cannot be sent to `at` (pack px): off the map, or ground it
 ## cannot stand on — land for a column, the sea for a fleet. Msg.ok() when
 ## it can; `off_map` and `into_sea` are the refusal keys to use,
@@ -68,70 +43,6 @@ static func place_refusal(data: DataRepository, reg: Unit, at: Vector2, off_map:
 		return Msg.make("order.refused.fleet_inland", {"regiment": reg.regiment_code})
 	if not naval and not on_land:
 		return Msg.make(into_sea, {"regiment": reg.regiment_code})
-	return Msg.ok()
-
-
-static func army_task_replay(req: ActionRequest, state: GameState) -> OrderOutcome:
-	if not req.params.get("request_id", "") is String:
-		return OrderOutcome.refused(req.action_code, Msg.make("order.refused.task_bad_params"))
-	var rid := String(req.params.get("request_id", ""))
-	var task := ArmyTasks.task_by_request(state, rid)
-	if task == null:
-		return null
-	var outcome := task.requests[rid].outcome
-	if req.target != "" or task.requests[rid].params != req.params or outcome.is_empty() \
-			or outcome["action_code"] != req.action_code:
-		return OrderOutcome.refused(req.action_code, Msg.make("order.refused.request_id_reused_area_task"))
-	return OrderOutcome.of_row(outcome)
-
-
-## The area order: the free preview decides (its words), then the chancery must
-## afford filing plus a courier for every unit that needs a new one.
-static func validate_army_task(data: DataRepository, req: ActionRequest, state: GameState) -> Dictionary:
-	var bad := Msg.make("order.refused.task_bad_params")
-	if req.target != "" or not req.params.get("request_id", null) is String or String(req.params["request_id"]) == "":
-		return bad
-	var task_id := String(req.params.get("task_id", ""))
-	var codes: Array
-	if req.action_code == "ARMY_TASK_CANCEL":
-		for key: Variant in req.params:
-			if not key in ["request_id", "task_id"]:
-				return bad
-		var task := ArmyTask.find(state, task_id)
-		if task == null:
-			return Msg.make("order.refused.task_no_task")
-		codes = task.live_units()
-		if codes.is_empty():
-			return Msg.make("order.refused.task_task_over")
-	else:
-		for key: Variant in req.params:
-			if not key in ["request_id", "task_id", "kind", "unit_codes", "center_x_m", "center_y_m",
-					"radius_m", "known_target_id", "encounter_policy"]:
-				return bad
-		if not req.params.get("unit_codes", null) is Array or not req.params.get("kind", null) is String:
-			return bad
-		for field: String in ["center_x_m", "center_y_m", "radius_m"]:
-			if not req.params.get(field, null) is int:
-				return bad
-		var raw: Dictionary = req.params.duplicate(true)
-		raw["id"] = task_id
-		var shown := ArmyTasks.preview(data, state, data.resolve_realm("player_realm"), raw)
-		if not shown.is_ok():
-			return shown.error
-		codes = (raw["unit_codes"] as Array).duplicate()
-		if task_id != "":
-			var task := ArmyTask.find(state, task_id)
-			var sorted := codes.duplicate()
-			sorted.sort()
-			if task == null:
-				return Msg.make("order.refused.task_no_task")
-			if sorted != Array(task.held_units()):
-				return Msg.make("order.refused.task_task_units")
-			if task.live_units().is_empty():
-				return Msg.make("order.refused.task_task_over")
-	var needs := OrderCost.gold_of(data, req.action_code) + ArmyTasks.courier_fees(data, state, codes)
-	if Purses.available_gold(state) < needs:
-		return Purses.too_dear(state, needs, Msg.make("order.refused.task_cannot_pay"))
 	return Msg.ok()
 
 
@@ -168,29 +79,6 @@ static func validate_formation(data: DataRepository, req: ActionRequest, state: 
 	var id := int(req.params.get("battle_id", -1))
 	var battle := Battle.by_id(state, id)
 	return BattleFormation.refusal(data, state, id, Battle.side_of(battle, code), String(req.params.get("formation", "")))
-
-
-## ARMY_STANCE: a land regiment
-## of the realm (never a foe), a courier the chest can pay, and a stance of
-## data/battle/battle_stances.csv.
-static func validate_stance(data: DataRepository, req: ActionRequest, state: GameState) -> Dictionary:
-	var code := String(req.params.get("regiment", ""))
-	var reg := Units.row(data, code, state)
-	if reg == null:
-		return Msg.make("order.refused.no_regiment", {"code": code})
-	if Units.is_foe(state, code) or reg.kingdom_code != data.resolve_realm("player_realm"):
-		return Msg.make("order.refused.not_yours", {"regiment": code})
-	if not CourierSystem.carries_orders(reg):
-		return Msg.make("order.refused.fleet_no_stance", {"regiment": code})
-	var stance := String(req.params.get("stance", ""))
-	if not data.battle_stances.has(stance):
-		return Msg.make("order.refused.no_stance", {"stance": stance})
-	if req.params.has("facing") and (int(req.params["facing"]) < 0 or int(req.params["facing"]) > 359):
-		return Msg.make("order.refused.bad_facing", {"facing": str(req.params["facing"])})
-	var needs := OrderCost.gold_of(data, req.action_code) + float(fee_for(data, state, code))
-	if Purses.available_gold(state) < needs:
-		return Purses.too_dear(state, needs, Msg.make("order.refused.courier_fee", {"regiment": code}))
-	return Msg.ok()
 
 
 ## The manor an order names: params.manor (a code, a label in any case, or
