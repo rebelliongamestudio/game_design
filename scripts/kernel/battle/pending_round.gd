@@ -4,10 +4,6 @@ extends StateRecord
 ## keeps it on the battle until its losses are applied, and applies the same one on a retry.
 ## The save calls `number` "round". A StateRecord.
 
-const ALWAYS: Array[String] = ["day", "number", "att", "def", "tier", "att_power", "def_power",
-	"odds", "roll", "eff", "contexts", "costs", "reason"]
-## A round an older save planned may lack these; one planned now has them unless they are empty.
-const SOMETIMES: Array[String] = ["pairs", "charged", "unit_actions"]
 
 var day := 0
 var number := 0
@@ -19,11 +15,12 @@ var def_power := 0
 var odds := 0
 var roll := 0
 var eff := 0
-var pairs: Array[LinePair] = []
 var contexts: Dictionary[String, Context] = {}      ## by side
 var costs: Array[Cost] = []
-var charged: Array[String] = []
 var reason: Variant = ""                            ## what the personnel ledger writes of it
+@export_group(UNLESS_AT_REST)
+var pairs: Array[LinePair] = []
+var charged: Array[String] = []
 var unit_actions: Dictionary[String, UnitAction] = {}   ## by unit; empty only in an older save's round
 
 
@@ -32,9 +29,7 @@ var unit_actions: Dictionary[String, UnitAction] = {}   ## by unit; empty only i
 ## (`attacker_…`, `defender_…`).
 class Toll:
 	extends StateRecord
-	const SOMETIMES: Array[String] = ["tier", "wounded_share_permille", "unit_loss_permille",
-		"unit_morale", "unit_morale_permille", "attacker_loss_permille", "defender_loss_permille",
-		"attacker_morale", "defender_morale"]
+	@export_group(UNLESS_AT_REST)
 	var tier := ""
 	var wounded_share_permille := 0
 	var unit_loss_permille: Dictionary = {}     ## {unit: permille of its men}, over its side's
@@ -50,43 +45,21 @@ class Toll:
 		t.read(d)
 		return t
 
-	func _always() -> Array[String]:
-		return []
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
 
 ## How one side fares in it: the phase and the share of the losses it takes.
 class Context:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["kind", "loss_permille", "reason"]
 	var kind := ""
 	var loss_permille := 0
 	var reason: Variant = ""
-
-	func _always() -> Array[String]:
-		return ALWAYS
 
 
 ## The supplies an attack costs a unit.
 class Cost:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["code", "supplies", "reason"]
 	var code := ""
 	var supplies := 0
 	var reason: Variant = ""
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 func _new_part(_field: String) -> StateRecord:

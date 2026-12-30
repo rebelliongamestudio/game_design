@@ -48,7 +48,10 @@ func __fight(code: String, won := true, day := came + 10, at_town := "", dead :=
 	record.rounds = 2
 	record.town = at_town
 	record.place = "the ford"
-	record.outcome = BattleRecord.Outcome.new("rout_attacker" if won else "rout_defender", "def" if won else "att", at_town)
+	record.outcome = BattleRecord.Outcome.new()
+	record.outcome.why = "rout_attacker" if won else "rout_defender"
+	record.outcome.winner = "def" if won else "att"
+	record.outcome.town = at_town
 	record.personnel.att.dead = dead
 	for unit: Array in [[HostMind.regiments_of(s, main)[0], "att", "raider_realm"], [code, "def", "player_realm"]]:
 		var row := BattleRecord.Participant.new()

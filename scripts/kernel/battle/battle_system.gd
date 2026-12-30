@@ -483,7 +483,11 @@ static func close(repo: DataRepository, state: GameState, b: Battle, why: String
 	events.append_array(BattleKingsRite.settle_banner(repo, state, b, winner))
 	events.append_array(SmallForceFate.settle_end(repo, state, b, end))
 	BattleBreak.let_leavers_go(repo, state, b)
-	b.book.report_outcome = BattleRecord.Outcome.new(why, winner, b.town)
+	var outcome := BattleRecord.Outcome.new()
+	outcome.why = why
+	outcome.winner = winner
+	outcome.town = b.town
+	b.book.report_outcome = outcome
 	BattleReport.note(b, events)
 	BattleReport.snapshot(repo, state, b.id)
 
