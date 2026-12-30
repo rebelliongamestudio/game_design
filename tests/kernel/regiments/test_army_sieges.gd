@@ -118,6 +118,55 @@ func _lifted() -> Array:
 		func(e: SiegeNews.Ended) -> String: return e.why)
 
 
+## Everybody of the siege's in a finished camp of his own, for a day's rest is not what is tested.
+func _encamp(codes: Array) -> void:
+	for code: String in codes:
+		var entry := Regiment.edit_of(siege.state, code)
+		var camp := entry.camp_part()
+		camp.phase = CampSystem.CAMPED
+		camp.build_progress = CampSystem.WHOLE
+		camp.site = Regiment.Site.new(entry.at())
+		camp.last_updated_day = siege.state.absolute_day() - 1
+
+
+func test_the_camps_of_a_siege_are_gone_with_it() -> void:
+	var task := siege.besiege([near])
+	siege.until_open()
+	siege.day()
+	_encamp([near])
+	siege.day()
+	assert_true(CampSystem.lives_in(siege.state.regiments[near]), "premise: it stands while they besiege")
+	siege.give(ActionRequest.make("ARMY_TASK_CANCEL", {"request_id": "home", "task_id": task.id}))
+	siege.day()
+	assert_null(siege.record())
+	assert_eq(CampSystem.standing(siege.state.regiments[near]), 0)
+	assert_eq(siege.state.abandoned_camps.size(), 0, "nothing stays behind")
+
+
+func test_who_marches_off_leaves_no_camp_and_the_others_keep_theirs() -> void:
+	siege.besiege([near, far])
+	siege.until_open()
+	siege.until_stationed(2)
+	_encamp([near, far])
+	var away := MapCoords.metres_to_pack(repo, Play.town_m(repo, town) + Vector2i(90000, 0))
+	siege.give(ActionRequest.make("ARMY_MARCH", {"regiment": near, "x": away.x, "y": away.y}))
+	siege.day()
+	assert_eq(siege.state.abandoned_camps.size(), 0)
+	assert_eq(CampSystem.standing(siege.state.regiments[near]), 0)
+	assert_true(CampSystem.lives_in(siege.state.regiments[far]))
+
+
+func test_a_camp_far_from_the_town_stays_when_its_regiment_goes_to_the_siege() -> void:
+	siege.besiege([near])
+	siege.until_open()
+	siege.day()
+	_encamp([far])
+	var home: Vector2i = siege.state.regiments[far].at()
+	siege.besiege([far])
+	siege.day()
+	assert_eq(siege.state.abandoned_camps.map(func(camp: AbandonedCamp) -> Vector2i: return camp.at()), [home])
+
+
 func test_a_newer_order_takes_a_regiment_out_of_the_siege() -> void:
 	var task := siege.besiege([near, far])
 	siege.until_open()
