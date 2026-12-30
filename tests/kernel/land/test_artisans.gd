@@ -38,7 +38,7 @@ func test_a_master_of_works_never_slows_the_artisans_below_the_empty_seat() -> v
 	var empty_speed := ManorBuildings.work_speed_permille(data, s, home)
 	var steward_id := String(s.council["steward"])
 	s.governors["works"] = steward_id
-	var mw: Character = s.characters[steward_id]
+	var mw := Character.edit_of(s, steward_id)
 	for skill in [0, 4, 8, 16, 20]:
 		mw.skills["sk_steward"] = skill
 		for opinion in [-100, -50, 0, 50, 100]:

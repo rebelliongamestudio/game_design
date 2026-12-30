@@ -46,7 +46,7 @@ class __Fight:
 ## The preparation to name, null when nothing the king prepared told.
 static func of(repo: DataRepository, state: GameState) -> Named:
 	var hosts := EnemyHost.hosts_in(repo, state, RaidHost.INVASION).filter(func(host: String) -> bool:
-		return state.force.hosts[host].mode != EnemyHost.MODE_ASSEMBLE or state.enemy.minds[host].returns > 0)
+		return HostMemory.has_set_out(state, host))
 	if hosts.is_empty():
 		return null
 	var came := hosts.reduce(func(day: int, host: String) -> int:

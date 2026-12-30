@@ -58,7 +58,7 @@ class PatchVertex:
 		return out
 
 
-const _Pivot: GDScript = preload("res://scripts/map3d/figures/map3d_cavalry_pivot.gd")
+const Pivot: GDScript = preload("res://scripts/map3d/figures/map3d_cavalry_pivot.gd")
 const _Math: GDScript = preload("res://scripts/map3d/figures/map3d_cavalry_pivot_math.gd")
 const Provider = preload("res://scripts/map3d/figures/map3d_pivot_provider.gd")
 # The installed pivots' hoof order (left fore, left hind, right fore, right hind): diagonal steps.
@@ -84,7 +84,7 @@ static func solve(player: AnimationPlayer, skeleton: Skeleton3D, clip: String, t
 	var turn := prepared(player, skeleton, bound, turn_udeg)
 	if not turn.kernel.ok:
 		return Map3DPivotPose.refused(turn.kernel.reason)
-	return _Pivot.sample_prepared(turn.kernel, _blend(turn, bound, phase), turn.op.at(phase))
+	return Pivot.sample_prepared(turn.kernel, _blend(turn, bound, phase), turn.op.at(phase))
 
 
 ## The phase-independent part of a `turn_udeg` pivot for this model, built once and kept (at most
@@ -113,7 +113,7 @@ static func prepared(player: AnimationPlayer, skeleton: Skeleton3D, bound: Bound
 		made.horse_w = horse_w
 		made.rider_w = maxf(horse_w, float(profile.blend))
 		made.op = op
-		made.kernel = _Pivot.prepare(bound.rest, march, march, op, contacts)
+		made.kernel = Pivot.prepare(bound.rest, march, march, op, contacts)
 		turns[turn_udeg] = made
 	return turns[turn_udeg]
 

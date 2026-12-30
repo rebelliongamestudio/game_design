@@ -64,7 +64,7 @@ static func take_in(repo: DataRepository, state: GameState, host: String, units:
 
 ## The first day on which the depot of `host` holds enough for it to set out, its realm bringing its share meanwhile;
 ## 0 for one that does already, one that needs none, one nobody is left of, and one with no depot on record, which gets a
-## full one (EnemyMuster.ensure_depots).
+## full one (EnemyMuster._ensure_depots).
 static func __ready_on(repo: DataRepository, state: GameState, host: String) -> int:
 	var use := __month_use(repo, state, host)
 	var share := __need(use, int(repo.bal("host_depot_refill_days")))

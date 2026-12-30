@@ -72,8 +72,8 @@ func _join_fixture(martial: int, boldness: int) -> Dictionary:
 	var assigned := MilitaryCommanders.assign(f.repo, f.state, f.code, person, "Gait fixture appointment")
 	assert_true(assigned.is_ok(), str(assigned.error))
 	f.repo.balance["army_supply_per_head_permille"] = 2995 # floor((999 + 3) × 2995 / 1000) = 3000, including the officer.
-	f.state.characters[person].skills["sk_martial"] = martial
-	f.state.characters[person].attributes["boldness"] = boldness
+	Character.edit_of(f.state, person).skills["sk_martial"] = martial
+	Character.edit_of(f.state, person).attributes["boldness"] = boldness
 	f["person"] = person
 	f.repo.balance["army_run_martial_weight"] = 5
 	f.repo.balance["army_run_min_score"] = 100
@@ -183,8 +183,8 @@ func test_voluntary_run_rechecks_changed_commander_and_survives_json() -> void:
 	_begin(f)
 	_substeps(f.repo, f.state, 0, 3)
 	var restored := BattleScenario.roundtrip(f.state)
-	f.state.characters[f.person].attributes["boldness"] = 49
-	restored.characters[f.person].attributes["boldness"] = 49
+	Character.edit_of(f.state, f.person).attributes["boldness"] = 49
+	Character.edit_of(restored, f.person).attributes["boldness"] = 49
 	_substeps(f.repo, f.state, 3, 10)
 	_substeps(f.repo, restored, 3, 10)
 	assert_eq(_walked(f), 812, "92*3 + 77*4 + 76*3; the next substep walks")
@@ -196,7 +196,7 @@ func test_unavailable_commander_cannot_choose_a_voluntary_run() -> void:
 	var f := _join_fixture(20, 100)
 	_begin(f)
 	_substeps(f.repo, f.state, 0, 1)
-	f.state.characters[f.person].attributes["health"] = 0
+	Character.edit_of(f.state, f.person).attributes["health"] = 0
 	_substeps(f.repo, f.state, 1, 10)
 	assert_eq(_walked(f), 782)
 	assert_false(f.state.regiments[f.code].holds("gait"))
@@ -281,13 +281,13 @@ func test_context_choice_rechecks_after_json_and_stops_with_context() -> void:
 		_substeps(f.repo, f.state, 0, 3)
 		var restored := BattleScenario.roundtrip(f.state)
 		for state: GameState in [f.state, restored]:
-			state.characters[f.person].attributes["boldness"] = 49
+			Character.edit_of(state, f.person).attributes["boldness"] = 49
 			_substeps(f.repo, state, 3, 10)
 			assert_eq(_walked(f, state), 812)
 			assert_eq(int(state.regiments[f.code].supplies), 991)
 			assert_false(state.regiments[f.code].holds("gait"))
 		assert_eq(SaveLoad.state_hash(restored), SaveLoad.state_hash(f.state))
-		f.state.characters[f.person].attributes["boldness"] = 50
+		Character.edit_of(f.state, f.person).attributes["boldness"] = 50
 		var entry := Regiment.edit_of(f.state, f.code)
 		UnitGait.refresh(f.repo, f.state, f.code, entry)
 		assert_eq(String(entry.gait.reason), reason)
@@ -314,7 +314,7 @@ func test_context_eligibility_and_known_phase_exclude_hidden_truth() -> void:
 		var entry := Regiment.edit_of(f.state, f.code)
 		UnitGait.refresh(f.repo, f.state, f.code, entry)
 		assert_eq(String(entry.gait.reason), reason)
-		f.state.characters[f.person].attributes["health"] = 0
+		Character.edit_of(f.state, f.person).attributes["health"] = 0
 		UnitGait.refresh(f.repo, f.state, f.code, entry)
 		assert_false(entry.holds("gait"))
 	var f := _context_fixture("pursuit")

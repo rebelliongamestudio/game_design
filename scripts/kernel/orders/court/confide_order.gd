@@ -5,5 +5,5 @@ extends CrownOrder
 
 
 func carry_out() -> void:
-	(state.characters[request.target] as Character).change_opinion(int(data.bal("confide_opinion")),
+	Character.edit_of(state, request.target).change_opinion(int(data.bal("confide_opinion")),
 		Msg.make("opinion.reason.confided"), state.tick)

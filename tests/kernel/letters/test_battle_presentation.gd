@@ -273,8 +273,8 @@ func test_the_odds_word_follows_the_odds_against_the_enemys_best_fighter() -> vo
 	var pending: Dictionary = BattleParley.offer(repo, state, b.id).decision
 	var id := String(pending.choices[0]).trim_prefix("champion:")
 	var foe := BattleParley.best_fighter(state, BattleParley.champions(repo, state, b, "att"))
-	var me: Character = state.characters[id]
-	var them: Character = state.characters[foe]
+	var me := Character.edit_of(state, id)
+	var them := Character.edit_of(state, foe)
 	for c: Character in [me, them]:
 		c.attributes["boldness"] = 50
 		c.attributes["health"] = 50

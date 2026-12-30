@@ -5,7 +5,7 @@ extends RefCounted
 
 ## The record of the town a host in DEPLOYING or SIEGE besieges, opened if the town has none,
 ## to be written; the host joins its `hosts`. Null for any other host.
-## `levy` false opens it with no militia, for a siege that is already running (EnemyHostMarch.ensure_deployments).
+## `levy` false opens it with no militia, for a siege that is already running (EnemyHostMarch._ensure_deployments).
 static func ensure_for(repo: DataRepository, state: GameState, host: String, levy := true) -> Siege:
 	var record := EnemyHost.of(state, host)
 	if record == null or record.mode not in [EnemyHost.MODE_DEPLOYING, EnemyHost.MODE_SIEGE] \
@@ -48,7 +48,7 @@ static func open(repo: DataRepository, state: GameState, town_code: String, side
 	var id := "s%d" % state.siege_next_id
 	state.sieges[id] = Siege.opened(town_code, side, MapOwnership.town_holder(repo, state, town_code), state.absolute_day(),
 		TownWalls.is_fortified(repo, state, town_code))
-	var damage := WallDamage.find(state, town_code)
+	var damage := state.land.town(town_code).damage
 	if damage != null:
 		Siege.edit_of(state, id).meet(damage)
 	if levy:

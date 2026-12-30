@@ -85,7 +85,7 @@ func _unit_fixture() -> Array:
 	repo.army_terrain.clear()
 	repo.army_town_defence.clear()
 	var province := String(state.land.provinces_of(repo.resolve_realm("player_realm"))[0])
-	state.world["economy.provinces.%s.rural_population" % province] = 10000
+	state.land.set_people(province, "rural_population", 10000)
 	repo.balance["recruitment_eligible_permille"] = 1000
 	for pair: Array in [["commoner", 570], ["noble", 30]]:
 		var identity := String(pair[0])

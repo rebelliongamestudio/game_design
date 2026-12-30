@@ -138,7 +138,7 @@ static func trade_segments(repo: DataRepository, rect: Rect2) -> Array:
 		var b := MapCoords.metres_to_pack(repo, g.nodes[seg.y])
 		if rect.has_point(a) or rect.has_point(b):
 			# the edge's own kind: a trail keeps its dashes however busy it is
-			out.append({"poly": PackedVector2Array([a, b]), "tier": tier, "kind": g._kind_between(seg.x, seg.y)})
+			out.append({"poly": PackedVector2Array([a, b]), "tier": tier, "kind": g.kind_between(seg.x, seg.y)})
 	return out
 
 

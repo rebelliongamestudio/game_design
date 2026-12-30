@@ -7,6 +7,10 @@ const Subjects := preload("res://tests/kernel/test_rule_subjects.gd")
 const Layers := preload("res://tests/kernel/test_kernel_layers.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 
+## How many files still read the data of a peer (test_rule_subjects.gd) from outside its folder, by the state's field that
+## holds it. It only falls: a reader goes as he asks the subject's public functions, and the last takes the line with him.
+const STILL_READ: Dictionary[String, int] = {"army": 8, "battle": 1, "court": 19, "march": 9, "post": 30, "sight": 10}
+
 var state: GameState
 
 
@@ -114,8 +118,38 @@ static func __told_apart_by(subject: SubjectData) -> Array[String]:
 	return out
 
 
-## The order of the subjects holds for what they keep as for their rules (test_rule_subjects.gd): a rule or a record reads
-## its own subject's data and that of those before it; what a later one knows its caller hands in. Asked for through a
+## What a peer keeps is its own: any other subject, the top too, asks its functions. The state itself and what holds
+## and saves it may name it.
+func test_only_its_own_subject_names_what_a_peer_keeps() -> void:
+	var there := __subjects()
+	for name in there:
+		var home := Subjects.subject_of((there[name].get_script() as Script).resource_path)
+		if not home in Subjects.PEERS:
+			continue
+		var readers: Array[String] = []
+		for path: String in SourceCode.scripts():
+			if Subjects.subject_of(path) != home and not SourceCode.shown(path) in Layers.STATE_TOO \
+					and names_the_data(SourceCode.of(path), name, __told_apart_by(there[name])):
+				readers.append(SourceCode.shown(path))
+		assert_eq(readers.size(), STILL_READ.get(name, 0), "more: the data of %s is its own, ask a public function; fewer: write the number down. Its readers: %s" % [name, readers])
+
+
+## Whether `code` reads or writes `state.<subject>`: the object itself, or one of its `members` off anything that has it.
+## Not seen is the object taken off a state by another name than these, or handed on and read there.
+static func names_the_data(code: String, subject: String, members: Array[String]) -> bool:
+	var bare := RegEx.create_from_string("\"(?:[^\\\\\"\\n]|\\\\.)*\"").sub(code, "\"\"", true)
+	return RegEx.create_from_string("(?:(?<![\\w.])(?:state|s|live)|\\bwork|\\b_state\\(\\))\\.%s\\b|[\\w)]\\.%s\\.(%s)\\b" % [subject, subject, "|".join(members)]).search(bare) != null
+
+
+func test_the_scan_sees_the_data_named() -> void:
+	for line: String in ["state.siege.sieges[id]", "s.siege.sieges.size()", "_state().siege.siege_to_write(id)", "var d := state.siege\n", "var d := s.siege\n", "keep(tx.work.siege)"]:
+		assert_true(names_the_data(line, "siege", ["sieges", "siege_to_write"]), line)
+	for line: String in ["Siege.at_town(state, town)", "kernel.sieges.page_of(town)", "offer.siege.town", "Words.say(names, \"ui.siege.put\")"]:
+		assert_false(names_the_data(line, "siege", ["sieges", "siege_to_write"]), line)
+
+
+## The layers hold for what the subjects keep as for their rules (test_rule_subjects.gd): a rule or a record of the ground reads
+## its own subject's data and that of those before it, and no peer's; what a later one knows its caller hands in. Asked for through a
 ## function of a later record it is read all the same (`HostMind.of(state, host)`), however many calls lie between.
 ## The state and what holds and saves it (Layers.STATE_TOO) are of no subject, and the bus wakes whoever listens.
 func test_nothing_reads_what_a_later_subject_keeps() -> void:
@@ -128,6 +162,7 @@ func test_nothing_reads_what_a_later_subject_keeps() -> void:
 	var found: Array[String] = []
 	for name in there:
 		found.append_array(reads_of_a_later(code, name, __told_apart_by(there[name]), __place_of(there[name])))
+	found = found.filter(func(read: String) -> bool: return not read.get_slice(".", 0) in Subjects.LEFT)
 	assert_eq(found, [] as Array[String], "a later subject's data is read: let the caller hand the value in")
 
 

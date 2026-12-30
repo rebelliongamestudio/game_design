@@ -793,7 +793,7 @@ func test_a_besieging_host_stands_at_the_town_within_days_of_sitting_down() -> v
 		if disable_spread:
 			repo.balance["army_spread_reach_m"] = 0
 		for day in 3:
-			EnemyAi.march_host(repo, state, host)
+			EnemyAi._march_host(repo, state, host)
 			_day(state)
 		repo.balance["army_spread_reach_m"] = reach
 		var outside := 0
@@ -808,7 +808,7 @@ func test_a_besieging_host_stands_at_the_town_within_days_of_sitting_down() -> v
 		var settled: Dictionary = {}
 		for code: String in cavalry:
 			settled[code] = _at(state, code)
-		EnemyAi.march_host(repo, state, host)
+		EnemyAi._march_host(repo, state, host)
 		_day(state)
 		for code: String in cavalry:
 			assert_eq(_at(state, code), settled[code], "refreshed host orders preserve its camp")
@@ -834,7 +834,7 @@ func test_a_column_halted_by_its_own_side_camps_round_the_town_it_was_bound_for(
 	var slot := CampSlots.free_slot(repo, centre, arm, ArmyGround.held_taken(repo, state, codes[1]), "", false,
 		halt, 1, int(repo.bal("army_spread_reach_m")))
 	assert_ne(slot, halt)
-	EnemyAi.march_host(repo, state, host)
+	EnemyAi._march_host(repo, state, host)
 	Play.day(TickEngine.new(repo), state, true)
 	assert_eq(_entry(state, codes[1]).march.halted_by, codes[0], "its own side stopped it")
 	assert_eq(_at(state, codes[1]), slot, "it camps in the free slot round the town, not where it was stopped")

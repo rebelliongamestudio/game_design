@@ -1,6 +1,6 @@
 extends GutTest
 ## The columns a host sends about its food (HostErrands; GAME_RULES.md, "Supply, hunger and conduct"): the party that
-## opens its road again, the foragers, and what they take off the land (HostHunger.forage_day).
+## opens its road again, the foragers, and what they take off the land (HostHunger._forage_day).
 
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
@@ -32,7 +32,7 @@ func before_each() -> void:
 		return MapCoords.dist2(Play.town_m(repo, a), camp) < MapCoords.dist2(Play.town_m(repo, b), camp))
 	town = towns[1]
 	__date(20)
-	EnemyMuster.ensure_depots(repo, s)
+	EnemyMuster._ensure_depots(repo, s)
 	HostIntent.turn(repo, s, main, EnemyHost.MODE_ADVANCE, "test")
 	s.force.host_to_write(main).aim(EnemyHost.KIND_TOWN, town)
 	for code: String in EnemyHost.regiments_of(s, main):
@@ -51,7 +51,7 @@ func __cut_with(codes: Array) -> Vector2i:
 	var at := MapCoords.pack_to_metres(repo, leg[leg.size() / 2])
 	for code: String in codes:
 		Play.place(repo, s, code, at, ArmySystem.ORDER_STANDBY)
-	EnemyHostMarch.bring_food(repo, s, main, HostRoad.blockers(repo, s))
+	EnemyHostMarch._bring_food(repo, s, main, HostRoad.blockers(repo, s))
 	assert_not_null(s.enemy.minds[main].cut, "the road is cut")
 	return at
 
@@ -61,17 +61,17 @@ func __hungry(rung: String) -> void:
 
 
 func test_with_an_open_road_and_food_nobody_goes() -> void:
-	assert_eq(HostErrands.of_day(repo, s, main), {})
+	assert_eq(HostErrands._of_day(repo, s, main), {})
 
 
 func test_it_sends_as_few_as_would_take_the_fight_and_never_the_column_its_wagons_go_to() -> void:
 	var at := __cut_with([ours[0]])
-	var party := HostErrands.road_party(repo, s, main)
+	var party := HostErrands._road_party(repo, s, main)
 	assert_gt(party.size(), 0)
 	assert_true(EnemyAnswer.engages(repo, s, main, party, [ours[0]]))
 	assert_false(EnemyAnswer.engages(repo, s, main, party.slice(0, -1), [ours[0]]), "one fewer would not do")
 	assert_false(HostRoad.lead_of(repo, s, main) in party)
-	EnemyAi.march_host(repo, s, main)
+	EnemyAi._march_host(repo, s, main)
 	for code in party:
 		assert_eq([s.foes[code].order, Vector2i(s.foes[code].dest_x_m, s.foes[code].dest_y_m)], [ArmySystem.ORDER_MARCH, at], code)
 
@@ -84,42 +84,42 @@ func test_it_sends_nobody_against_an_army_it_would_not_fight() -> void:
 	for code: String in EnemyHost.regiments_of(s, main):
 		Regiment.edit_of(s, code).morale = 25
 	__cut_with(army)
-	assert_eq(HostErrands.road_party(repo, s, main), [] as Array[String])
+	assert_eq(HostErrands._road_party(repo, s, main), [] as Array[String])
 
 
 func test_nobody_goes_on_half_rations_nor_against_men_in_a_town() -> void:
 	__cut_with([ours[0]])
 	__hungry("half")
-	assert_eq(HostErrands.road_party(repo, s, main), [] as Array[String], "on half rations")
+	assert_eq(HostErrands._road_party(repo, s, main), [] as Array[String], "on half rations")
 	__hungry("")
-	assert_gt(HostErrands.road_party(repo, s, main).size(), 0)
+	assert_gt(HostErrands._road_party(repo, s, main).size(), 0)
 	Play.place(repo, s, ours[0], Play.town_m(repo, TownStores.depot(repo, s)), ArmySystem.ORDER_GARRISON)
 	assert_ne(ArmyGround.garrison_town(repo, s, ours[0]), "")
-	assert_eq(HostErrands.road_party(repo, s, main), [] as Array[String], "behind the walls")
+	assert_eq(HostErrands._road_party(repo, s, main), [] as Array[String], "behind the walls")
 
 
 func test_a_fight_comes_before_the_road() -> void:
 	repo.ai_doctrines["main"].engage_odds_permille = 1
 	__cut_with([ours[0]])
-	var gone: String = HostErrands.road_party(repo, s, main)[0]
+	var gone: String = HostErrands._road_party(repo, s, main)[0]
 	var field := Play.town_m(repo, town) + Vector2i(9000, 0)
 	var fighter := HostRoad.lead_of(repo, s, main)
 	Play.place(repo, s, fighter, field, ArmySystem.ORDER_STANDBY)
 	Play.place(repo, s, ours[1], field + Vector2i(4000, 0), ArmySystem.ORDER_MARCH)
 	assert_true(BattleContacts.start_battle(repo, s, ours[1], fighter, "", []))
 	assert_true(EnemyAnswer.called(repo, s, main).has(gone), "the fight has room for it")
-	EnemyAi.march_host(repo, s, main)
+	EnemyAi._march_host(repo, s, main)
 	assert_eq(Vector2i(s.foes[gone].dest_x_m, s.foes[gone].dest_y_m), s.battles[0].at())
 
 
 func test_no_second_party_goes_while_the_first_is_fighting_on_the_road() -> void:
 	repo.ai_doctrines["main"].engage_odds_permille = 1
 	var at := __cut_with([ours[0]])
-	var gone: String = HostErrands.road_party(repo, s, main)[0]
+	var gone: String = HostErrands._road_party(repo, s, main)[0]
 	Play.place(repo, s, gone, at + Vector2i(1000, 0), ArmySystem.ORDER_STANDBY)
-	assert_eq(HostErrands.road_party(repo, s, main), [gone] as Array[String])
+	assert_eq(HostErrands._road_party(repo, s, main), [gone] as Array[String])
 	assert_true(BattleContacts.start_battle(repo, s, gone, ours[0], "", []))
-	assert_eq(HostErrands.road_party(repo, s, main), [] as Array[String])
+	assert_eq(HostErrands._road_party(repo, s, main), [] as Array[String])
 
 
 func test_half_of_what_it_can_spare_forages_in_the_next_province_and_stays_at_it() -> void:
@@ -130,20 +130,20 @@ func test_half_of_what_it_can_spare_forages_in_the_next_province_and_stays_at_it
 	@warning_ignore("integer_division")
 	var half: Array = free.slice(0, free.size() / 2)
 	assert_gt(half.size(), 0)
-	assert_eq(HostErrands.foragers(repo, s, main) as Array, half)
-	var ground := HostErrands.foraging_ground(repo, s, main)
-	EnemyAi.march_host(repo, s, main)
+	assert_eq(HostErrands._foragers(repo, s, main) as Array, half)
+	var ground := HostErrands._foraging_ground(repo, s, main)
+	EnemyAi._march_host(repo, s, main)
 	for code: String in half:
 		assert_eq(Vector2i(s.foes[code].dest_x_m, s.foes[code].dest_y_m), ground, code)
 		Play.place(repo, s, code, ground, ArmySystem.ORDER_STANDBY)
 	var province := ArmyTerrain.province_of(repo, s, Units.row(repo, half[0], s))
 	assert_ne(province, ArmyTerrain.province_of(repo, s, Units.row(repo, HostRoad.lead_of(repo, s, main), s)))
 	assert_eq(Forage.land_kind(repo, s, province), Forage.HOME, "it is the crown's")
-	assert_eq(HostErrands.foragers(repo, s, main) as Array, half, "the same ones when they are there")
-	EnemyAi.march_host(repo, s, main)
+	assert_eq(HostErrands._foragers(repo, s, main) as Array, half, "the same ones when they are there")
+	EnemyAi._march_host(repo, s, main)
 	assert_ne(s.foes[half[0]].order, ArmySystem.ORDER_MARCH, "and they stay")
 	__hungry("")
-	EnemyAi.march_host(repo, s, main)
+	EnemyAi._march_host(repo, s, main)
 	assert_eq(s.foes[half[0]].order, ArmySystem.ORDER_MARCH, "fed again, they come back")
 
 
@@ -152,7 +152,7 @@ func test_the_besiegers_who_keep_the_town_do_not_forage() -> void:
 	s.force.host_to_write(main).aim(EnemyHost.KIND_TOWN, town)
 	__hungry("forage")
 	var keepers := EnemyAnswer.keepers(repo, s, main, town, ArmySystem.live_regiments(repo, s, main))
-	for code in HostErrands.foragers(repo, s, main):
+	for code in HostErrands._foragers(repo, s, main):
 		assert_false(code in keepers, code)
 
 
@@ -162,16 +162,16 @@ func __share_of_a_month(month: int) -> int:
 	s.day = 1
 	s.forage_stripped.clear()
 	__hungry("forage")
-	var ground := HostErrands.foraging_ground(repo, s, main)
-	for code in HostErrands.foragers(repo, s, main):
+	var ground := HostErrands._foraging_ground(repo, s, main)
+	for code in HostErrands._foragers(repo, s, main):
 		Play.place(repo, s, code, ground, ArmySystem.ORDER_STANDBY)
 	var got := 0
 	for day in range(1, 31):
 		s.day = day
 		for code: String in EnemyHost.regiments_of(s, main):
 			Regiment.edit_of(s, code).supplies = 0
-		s.enemy.mind_to_write(main).owe_meal(s.absolute_day())
-		HostHunger.forage_day(repo, s)
+		s.enemy.mind_to_write(main)._owe_meal(s.absolute_day())
+		HostHunger._forage_day(repo, s)
 		for code: String in EnemyHost.regiments_of(s, main):
 			got += s.foes[code].supplies
 	@warning_ignore("integer_division")
@@ -196,8 +196,8 @@ func test_what_they_take_leaves_the_land_the_poorer_and_its_manors_raided() -> v
 	s.forage_stripped[province] = int(repo.bal("forage_hazard_strip_permille")) - 1
 	for day in 10:
 		s.day += 1
-		s.enemy.mind_to_write(main).owe_meal(s.absolute_day())
-		HostHunger.forage_day(repo, s)
+		s.enemy.mind_to_write(main)._owe_meal(s.absolute_day())
+		HostHunger._forage_day(repo, s)
 	assert_gt(s.foes[lead].supplies, 0)
 	assert_gt(int(s.forage_stripped[province]), int(repo.bal("forage_hazard_strip_permille")) - 1)
 	assert_true(Hazards.is_active(s, ArmyConduct.HAZARD_PREFIX + province))
@@ -208,6 +208,6 @@ func test_wasted_land_feeds_nobody() -> void:
 	for province: String in repo.provinces:
 		s.forage_stripped[province] = 1000
 	var before := s.foes.values().map(func(column: Regiment) -> int: return column.supplies)
-	s.enemy.mind_to_write(main).owe_meal(s.absolute_day())
-	HostHunger.forage_day(repo, s)
+	s.enemy.mind_to_write(main)._owe_meal(s.absolute_day())
+	HostHunger._forage_day(repo, s)
 	assert_eq(s.foes.values().map(func(column: Regiment) -> int: return column.supplies), before)

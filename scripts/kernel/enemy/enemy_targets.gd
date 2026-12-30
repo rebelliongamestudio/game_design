@@ -10,7 +10,7 @@ extends RefCounted
 ## A target's worth to a host, in whole gold:
 ## value x greed_permille / 1000 - distance_days x dist_cost
 ## - defence x caution_permille / 1000 - overlap.
-static func score(value: int, distance_days: int, defence: int, overlap: int, doctrine: AiDoctrine) -> int:
+static func _score(value: int, distance_days: int, defence: int, overlap: int, doctrine: AiDoctrine) -> int:
 	@warning_ignore("integer_division")  # whole gold, per-mille doctrine
 	return value * doctrine.greed_permille / 1000 \
 		- distance_days * doctrine.dist_cost \
@@ -20,27 +20,27 @@ static func score(value: int, distance_days: int, defence: int, overlap: int, do
 ## The overlap a target already another host's costs: `permille`
 ## (ai_target_overlap_permille) of its score before it; never negative, so a
 ## losing target is never made better by sharing.
-static func overlap_of(score_base: int, permille: int) -> int:
+static func _overlap_of(score_base: int, permille: int) -> int:
 	@warning_ignore("integer_division")  # whole gold
 	return maxi(0, score_base) * permille / 1000
 
 
 ## A target's value to a doctrine: a manor's value, a town's plus the
 ## doctrine's town_bonus.
-static func target_value(base_value: int, kind: String, doctrine: AiDoctrine) -> int:
+static func _target_value(base_value: int, kind: String, doctrine: AiDoctrine) -> int:
 	return base_value + (doctrine.town_bonus if kind == EnemyHost.KIND_TOWN else 0)
 
 
-## The best of `cands` (candidates() rows, each with its distance_days) under
+## The best of `cands` (_candidates() rows, each with its distance_days) under
 ## `doctrine`: the highest score, ties to the earlier id (string order, then
 ## kind); a candidate whose "kind|id" is in `taken` pays the overlap. The row
 ## comes back with its "score"; {} when there is none or the best is not above 0.
-static func rank(cands: Array, doctrine: AiDoctrine, taken: Dictionary, overlap_permille: int) -> Dictionary:
+static func _rank(cands: Array, doctrine: AiDoctrine, taken: Dictionary, overlap_permille: int) -> Dictionary:
 	var best: Dictionary = {}
 	var best_score := 0
 	for c: Dictionary in cands:
-		var sc := _final(c, int(c["distance_days"]), doctrine, taken, overlap_permille)
-		if best.is_empty() or _better(sc, c, best_score, best):
+		var sc := __final(c, int(c["distance_days"]), doctrine, taken, overlap_permille)
+		if best.is_empty() or __better(sc, c, best_score, best):
 			best = c
 			best_score = sc
 	if best.is_empty() or best_score <= 0:
@@ -52,7 +52,7 @@ static func rank(cands: Array, doctrine: AiDoctrine, taken: Dictionary, overlap_
 
 ## The targets the OTHER hosts hold ("kind|id" -> true): each one in a
 ## EnemyHost.TARGETING mode with a target, but a reserve (it follows, it does not take).
-static func taken_by_others(repo: DataRepository, state: GameState, host_code: String) -> Dictionary:
+static func _taken_by_others(repo: DataRepository, state: GameState, host_code: String) -> Dictionary:
 	var out: Dictionary = {}
 	for h: String in EnemyHost.host_codes(state):
 		if h == host_code or EnemyHost.role_of(repo, state, h) == RaidHost.ROLE_RESERVE:
@@ -76,14 +76,14 @@ static func taken_by_others(repo: DataRepository, state: GameState, host_code: S
 ## for the anchor; defence = the summed ArmyPower.power in the defend stance (the
 ## town's works, data/army/army_town_defence.csv, in it) of the player's regiments
 ## the host SEES (seen_by) that stand at the target. A target more march days away
-## than the host's supply_reach_days is none, and so is a manor a raid has
-## stripped bare (RaidSystem.stripped). [] for a host with no live column.
-static func candidates(repo: DataRepository, state: GameState, host_code: String) -> Array[Dictionary]:
+## than the host's _supply_reach_days is none, and so is a manor a raid has
+## stripped bare (RaidSystem._stripped). [] for a host with no live column.
+static func _candidates(repo: DataRepository, state: GameState, host_code: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var anchor := anchor_of(repo, state, host_code)
-	var horizon := supply_reach_days(repo, state, host_code)
-	for c: Dictionary in gather(repo, state, host_code):
-		c["distance_days"] = _days(repo, state, anchor, c, horizon + 1)
+	var anchor := _anchor_of(repo, state, host_code)
+	var horizon := _supply_reach_days(repo, state, host_code)
+	for c: Dictionary in _gather(repo, state, host_code):
+		c["distance_days"] = __days(repo, state, anchor, c, horizon + 1)
 		if int(c["distance_days"]) <= horizon:
 			out.append(c)
 	return out
@@ -95,7 +95,7 @@ static func candidates(repo: DataRepository, state: GameState, host_code: String
 ## (should_retreat) before it arrived — less ai_supply_margin_days (the whole-
 ## unit meals can run a unit ahead of the even share). A host with a depot is fed on its way (HostRoad), so it reckons
 ## with what it set out with, whatever it holds today. No live column: -1.
-static func supply_reach_days(repo: DataRepository, state: GameState, host_code: String) -> int:
+static func _supply_reach_days(repo: DataRepository, state: GameState, host_code: String) -> int:
 	var least := ArmyStores.least_days(repo, state, host_code)
 	if least >= 0 and HostDepots.has_one(repo, state, EnemyHost.parent_of(state, host_code)):
 		least = int(repo.bal("army_start_supply_days"))
@@ -106,7 +106,7 @@ static func supply_reach_days(repo: DataRepository, state: GameState, host_code:
 ## The live column a host's distances are measured for: the slowest that can
 ## move (least ArmyRoute.day_step_m above 0, ties to the earlier code); "" for
 ## none.
-static func anchor_of(repo: DataRepository, state: GameState, host_code: String) -> String:
+static func _anchor_of(repo: DataRepository, state: GameState, host_code: String) -> String:
 	var best := ""
 	var best_step := 0
 	for c: String in ArmySystem.live_regiments(repo, state, host_code):
@@ -119,7 +119,7 @@ static func anchor_of(repo: DataRepository, state: GameState, host_code: String)
 
 ## Of `codes` (player regiments), those standing at the target: within
 ## battle_contact_km of its point, or — a town — in its reach (ArmyTerrain.town_of).
-static func defenders_of(repo: DataRepository, state: GameState, kind: String, id: String, codes: Array) -> Array:
+static func _defenders_of(repo: DataRepository, state: GameState, kind: String, id: String, codes: Array) -> Array:
 	var at := MapManors.target_point_m(repo, kind, id)
 	var reach := int(round(repo.bal("battle_contact_km") * 1000.0))
 	var out: Array = []
@@ -135,19 +135,19 @@ static func defenders_of(repo: DataRepository, state: GameState, kind: String, i
 ## a target that is none any longer. A weighing to look at: it changes no choice.
 static func weigh_target(repo: DataRepository, state: GameState, host: String) -> Dictionary:
 	var record := EnemyHost.of(state, host)
-	for c in gather(repo, state, host):
+	for c in _gather(repo, state, host):
 		if String(c["kind"]) == record.target_kind and String(c["id"]) == record.target_id:
-			c["distance_days"] = _days(repo, state, anchor_of(repo, state, host), c)
-			c["score"] = _final(c, int(c["distance_days"]), EnemyHost.doctrine_of(repo, state, host),
-				taken_by_others(repo, state, host), int(repo.bal("ai_target_overlap_permille")))
+			c["distance_days"] = __days(repo, state, _anchor_of(repo, state, host), c)
+			c["score"] = __final(c, int(c["distance_days"]), EnemyHost.doctrine_of(repo, state, host),
+				_taken_by_others(repo, state, host), int(repo.bal("ai_target_overlap_permille")))
 			return c
 	return {}
 
 
 ## The candidates without their distances (distance_days -1), in id order.
-static func gather(repo: DataRepository, state: GameState, host_code: String) -> Array[Dictionary]:
+static func _gather(repo: DataRepository, state: GameState, host_code: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var anchor := anchor_of(repo, state, host_code)
+	var anchor := _anchor_of(repo, state, host_code)
 	if anchor == "":
 		return out
 	var from := Units.at_m(repo, state, anchor)
@@ -166,28 +166,28 @@ static func gather(repo: DataRepository, state: GameState, host_code: String) ->
 			var id := town if town != "" else str(cell)
 			var at := MapManors.target_point_m(repo, kind, id)
 			if not MapCoords.within_m(from, at, reach) or not SiegeSystem.target_held(repo, state, kind, id) \
-					or RaidSystem.stripped(repo, state, cell):
+					or RaidSystem._stripped(repo, state, cell):
 				continue
 			if lines.is_empty():
 				lines = RealmEconomy.lines_of_province(repo, state, prov)
 			var base := int(round(ManorPrice.value_of_line(repo, state, cell, lines[cell])))
 			var defence := 0
-			var seen_here := defenders_of(repo, state, kind, id, seen)
+			var seen_here := _defenders_of(repo, state, kind, id, seen)
 			for p: String in seen_here:
 				defence += ArmyPower.power(repo, state, p, "defend")
 			if kind == EnemyHost.KIND_TOWN and seen_here.is_empty():
 				# no garrison in sight: the militia it would raise
 				defence = TownMilitia.defend_power(repo, state, id)
-			out.append({"kind": kind, "id": id, "cell": cell, "value": target_value(base, kind, doctrine),
+			out.append({"kind": kind, "id": id, "cell": cell, "value": _target_value(base, kind, doctrine),
 				"distance_days": -1, "defence": defence})
-	out.append_array(EnemyRelief.candidates(repo, state, host_code, from, reach, seen))
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _key(a) < _key(b))
+	out.append_array(EnemyRelief._candidates(repo, state, host_code, from, reach, seen))
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return __key(a) < __key(b))
 	return out
 
 
 ## Whole days for the anchor to march to a candidate's point, walked at most
 ## `max_days` (the supply reach + 1: further is no candidate, however far).
-static func _days(repo: DataRepository, state: GameState, anchor: String, c: Dictionary, max_days: int = -1) -> int:
+static func __days(repo: DataRepository, state: GameState, anchor: String, c: Dictionary, max_days: int = -1) -> int:
 	if anchor == "":
 		return 0
 	var to := MapManors.target_point_m(repo, String(c["kind"]), String(c["id"]))
@@ -197,48 +197,48 @@ static func _days(repo: DataRepository, state: GameState, anchor: String, c: Dic
 
 
 ## A candidate's score with the overlap when another host holds it.
-static func _final(c: Dictionary, days: int, doctrine: AiDoctrine, taken: Dictionary, permille: int) -> int:
-	var base := score(int(c["value"]), days, int(c["defence"]), 0, doctrine)
+static func __final(c: Dictionary, days: int, doctrine: AiDoctrine, taken: Dictionary, permille: int) -> int:
+	var base := _score(int(c["value"]), days, int(c["defence"]), 0, doctrine)
 	if not taken.has("%s|%s" % [c["kind"], c["id"]]):
 		return base
-	return score(int(c["value"]), days, int(c["defence"]), overlap_of(base, permille), doctrine)
+	return _score(int(c["value"]), days, int(c["defence"]), _overlap_of(base, permille), doctrine)
 
 
-static func _key(c: Dictionary) -> String:
+static func __key(c: Dictionary) -> String:
 	return "%s|%s" % [c["id"], c["kind"]]
 
 
-static func _better(sc: int, c: Dictionary, best_score: int, best: Dictionary) -> bool:
-	return sc > best_score or (sc == best_score and _key(c) < _key(best))
+static func __better(sc: int, c: Dictionary, best_score: int, best: Dictionary) -> bool:
+	return sc > best_score or (sc == best_score and __key(c) < __key(best))
 
 
 ## rank over the host's candidates, the march days walked only where they can
 ## matter: the candidates in order of their score at no distance (an upper
 ## bound, as distance only costs and the overlap only grows with the score),
 ## stopping at the first that cannot reach the best found. The same pick as
-## rank(candidates(...)), for a fraction of the walks.
-static func choose_target(repo: DataRepository, state: GameState, host_code: String) -> Dictionary:
-	var cands := gather(repo, state, host_code)
+## _rank(_candidates(...)), for a fraction of the walks.
+static func _choose_target(repo: DataRepository, state: GameState, host_code: String) -> Dictionary:
+	var cands := _gather(repo, state, host_code)
 	var doctrine := EnemyHost.doctrine_of(repo, state, host_code)
-	var taken := taken_by_others(repo, state, host_code)
+	var taken := _taken_by_others(repo, state, host_code)
 	var permille := int(repo.bal("ai_target_overlap_permille"))
-	var anchor := anchor_of(repo, state, host_code)
-	var horizon := supply_reach_days(repo, state, host_code)
+	var anchor := _anchor_of(repo, state, host_code)
+	var horizon := _supply_reach_days(repo, state, host_code)
 	var bound: Dictionary = {}
 	for c: Dictionary in cands:
-		bound[_key(c)] = _final(c, 0, doctrine, taken, permille)
+		bound[__key(c)] = __final(c, 0, doctrine, taken, permille)
 	cands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return _better(int(bound[_key(a)]), a, int(bound[_key(b)]), b))
+		return __better(int(bound[__key(a)]), a, int(bound[__key(b)]), b))
 	var best: Dictionary = {}
 	var best_score := 0
 	for c: Dictionary in cands:
-		if not best.is_empty() and int(bound[_key(c)]) < best_score:
+		if not best.is_empty() and int(bound[__key(c)]) < best_score:
 			break
-		c["distance_days"] = _days(repo, state, anchor, c, horizon + 1)
+		c["distance_days"] = __days(repo, state, anchor, c, horizon + 1)
 		if int(c["distance_days"]) > horizon:
 			continue                     # beyond its supplies: no candidate
-		var sc := _final(c, int(c["distance_days"]), doctrine, taken, permille)
-		if best.is_empty() or _better(sc, c, best_score, best):
+		var sc := __final(c, int(c["distance_days"]), doctrine, taken, permille)
+		if best.is_empty() or __better(sc, c, best_score, best):
 			best = c
 			best_score = sc
 	if best.is_empty() or best_score <= 0:

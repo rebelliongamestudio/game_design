@@ -40,7 +40,7 @@ func before_each() -> void:
 	state.metrics["treasury"] = 5000
 	repo.balance["recruitment_eligible_permille"] = 1000
 	repo.balance["recruit_house_min_regard"] = -100
-	state.world[WorldField.people_path(province, "rural_population")] = 1000
+	state.land.set_people(province, "rural_population", 1000)
 	repo.arm_rules["infantry"].hire = SuiteData.filled(ArmRule.Hire.new(), {"commoner_gold": 2, "noble_gold": 10, "equipment_gold": GEAR, "build_days": 2})
 	var officers := RecruitmentSystem.available_commanders(repo, state, "infantry")
 	officer = officers[0]

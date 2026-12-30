@@ -24,7 +24,7 @@ A manor is the smallest piece of land in the game: one land cell of the map. Lak
 - **A house holds it.** A house is a family, known by its name ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §4). The crown is the player's own family.
 - **At the start** every manor belongs to the house of its province (the pack's `house_bindings.csv`, else a house named after the province's capital town). Only a manor that has changed hands is written down, and each change with its reason.
 - **Kingdoms own provinces, houses own manors.** A manor that changes hands moves no border, and a province that changes kingdom keeps the houses that held its manors: houses outlive crowns.
-- **A town taken by siege takes land with it**: its own manor and those near it pass to the ruling house of the side that took it, and go back to the houses they had when the town is retaken ([GAME_RULES.md](GAME_RULES.md), "Sieges and raids"). While an enemy holds a manor, its tax goes to nobody in the realm, and its strategic goods to him. After six months the town and its country are the holder's for good ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §3).
+- **A town taken by siege takes land with it**: its own manor and those near it pass to the ruling house of the side that took it, and go back to the houses they had when the town is retaken. A manor near two towns that were both taken is the newest occupation's of those that stand; when none is left it goes to the house that had it before the first ([GAME_RULES.md](GAME_RULES.md), "Sieges and raids"). While an enemy holds a manor, its tax goes to nobody in the realm, and its strategic goods to him. After six months the town and its country are the holder's for good ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §3).
 
 ## 3. What a manor makes in a month
 

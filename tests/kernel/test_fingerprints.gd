@@ -179,6 +179,8 @@ func test_a_move_in_the_land_shows() -> void:
 		"another back": func() -> void: land.join([land.joined().keys()[0]], land.map.begins.province_of(land.joined().keys()[0]))})
 	var other := land.realms_with_land().filter(func(realm: String) -> bool: return realm != land.realm_of(from[0]))
 	_assert_shows("province_owner", {"a province": func() -> void: land.move_province(from[0], other[0])})
+	_assert_shows("province_rural", {"its people": func() -> void: land.set_people(from[0], "rural_population", 1)})
+	_assert_shows("province_urban", {"its people": func() -> void: land.set_people(from[0], "urban_population", 1)})
 
 
 ## A new field kept by hand needs a test above: nothing else sees that its insides are hashed.

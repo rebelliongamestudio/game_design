@@ -18,7 +18,7 @@ func refusal(_fee: float) -> Dictionary:
 
 func carry_out() -> void:
 	var flow := String(params["flow"])
-	(state.characters[Governance.governor_of(data, state, flow)] as Character).change_opinion(int(data.bal("gov_audited_opinion")),
+	Character.edit_of(state, Governance.governor_of(data, state, flow)).change_opinion(int(data.bal("gov_audited_opinion")),
 		Msg.make("opinion.reason.audited", {"flow_lower": flow}), state.tick)
 	var found := Governance.skimmers_of(state, flow)
 	for who: String in found:
@@ -49,6 +49,6 @@ func __catch(who: String, flow: String) -> void:
 	if his.is_empty():
 		state.skims.erase(who)
 	if state.characters.has(who):
-		(state.characters[who] as Character).change_opinion(int(data.bal("gov_caught_opinion")),
+		Character.edit_of(state, who).change_opinion(int(data.bal("gov_caught_opinion")),
 			Msg.make("opinion.reason.caught_skimming", {"flow_lower": flow}), state.tick)
 	note("council", Msg.make("outcome.council.caught_skimming", {"character": who, "flow_lower": flow, "gold": amount}))

@@ -341,7 +341,7 @@ func road(from: Vector2i, to: Vector2i) -> Array:
 	var g := nearest_open(tc)
 	if s.x < 0 or g.x < 0:
 		return [to]
-	var cells := _cells(s, g)
+	var cells := cells_between(s, g)
 	return [to] if cells.is_empty() else __legs(from, cells, to)
 
 
@@ -429,7 +429,7 @@ func joins(a: Vector2i, b: Vector2i) -> bool:
 
 
 ## The A* cells from `s` to `g`, both open; [] when none joins them.
-func _cells(s: Vector2i, g: Vector2i) -> Array:
+func cells_between(s: Vector2i, g: Vector2i) -> Array:
 	var key := "%d,%d" % [s.y * cols + s.x, g.y * cols + g.x]
 	if _found.has(key):
 		return _found[key]

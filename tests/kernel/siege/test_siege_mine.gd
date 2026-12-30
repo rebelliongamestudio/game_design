@@ -231,7 +231,7 @@ func test_a_host_digs_without_gold_and_the_king_is_told() -> void:
 	HostIntent.turn(repo, state, host, "SIEGE", "test")
 	record.target_kind = "town"
 	record.target_id = town
-	EnemyHostMarch.ensure_deployments(repo, state)
+	EnemyHostMarch._ensure_deployments(repo, state)
 	state.sieges.clear()
 	SiegeOpening.ensure_for(repo, state, host)
 	var events := HostSieges.settle_day(repo, state)

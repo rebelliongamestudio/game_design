@@ -33,7 +33,7 @@ func test_a_state_with_one_thing_wrong_is_told_of_it() -> void:
 		"serves in two cohorts": func() -> void: __twin(),
 		"commands": func() -> void: UnitRoster.edit_of(s, foe).appoint(1, UnitRoster.commander_of(s, unit), "", "wrong"),
 		"are captive": func() -> void: __move(cohort.call(), "captured_current"),
-		"was moved by": func() -> void: s.world["economy.provinces.%s.rural_population" % cohort.call().source_province] = 9000000.0,
+		"was moved by": func() -> void: s.land.set_people(cohort.call().source_province, "rural_population", 9000000),
 		"has supplies": func() -> void: Regiment.edit_of(s, unit).supplies = -1,
 		"is the crown's and a foe": func() -> void: s.foes[unit] = s.regiments[unit].clone(),
 		"and has no record": func() -> void: s.battles = [__battle([unit], ["nobody"])],

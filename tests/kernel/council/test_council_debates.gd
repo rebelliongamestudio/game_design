@@ -88,7 +88,7 @@ func test_a_trifle_or_a_calm_council_brings_no_debate() -> void:
 	var drift: Array[Change.OfOpinion] = [Change.OfOpinion.new(MARSHAL, 6, "x"), Change.OfOpinion.new(STEWARD, -2, "x")]
 	assert_not_null(CouncilDebates.clash(data, state, {"militarism": data.bal("debate_weight")}, drift))
 	assert_null(CouncilDebates.clash(data, state, {"militarism": data.bal("debate_weight") - 1.0}, drift))
-	state.characters[STEWARD].attributes["temper"] = int(data.bal("debate_temper")) - 1
+	Character.edit_of(state, STEWARD).attributes["temper"] = int(data.bal("debate_temper")) - 1
 	assert_null(CouncilDebates.clash(data, state, {"militarism": data.bal("debate_weight")}, drift))
 
 

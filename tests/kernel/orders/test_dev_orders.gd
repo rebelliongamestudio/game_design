@@ -1,5 +1,5 @@
 extends GutTest
-## What DEV MODE may do to a reign (DevOrders, #1696): three commands of the kernel, refused while it is
+## What DEV MODE may do to a reign (DevOrders, #1696): commands of the kernel, refused while it is
 ## off, and a reign run on by them is one that was played.
 
 const SuiteData := preload("res://tests/suite_data.gd")
@@ -34,7 +34,8 @@ func __begun() -> void:
 
 
 func test_none_is_taken_while_dev_mode_is_off_or_no_reign_runs() -> void:
-	var orders := {&"dev_run_on": [9], &"dev_gold": [1000], &"dev_event": [k.data.events_by_id.keys()[0]]}
+	var orders := {&"dev_run_on": [9], &"dev_gold": [1000], &"dev_event": [k.data.events_by_id.keys()[0]],
+		&"dev_set": ["metrics.treasury", 5.0]}
 	DevMode.on = true
 	for kind: StringName in orders:
 		assert_eq((__ask(kind, orders[kind]) as Answer).error["key"], "dev.refused.no_reign", kind)

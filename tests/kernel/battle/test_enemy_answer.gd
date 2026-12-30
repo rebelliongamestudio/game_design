@@ -231,7 +231,7 @@ func test_a_siege_goes_on_with_those_who_stay() -> void:
 	for c: String in columns.slice(1):
 		Regiment.edit_of(s, c).order = ArmySystem.ORDER_GARRISON
 	repo.balance["battle_max_units"] = 99
-	EnemyHostMarch.ensure_deployments(repo, s)
+	EnemyHostMarch._ensure_deployments(repo, s)
 	EnemyAi.step_day(repo, s)
 	var gone := _on_the_way()
 	var men := func(codes: Array) -> int: return codes.reduce(func(n: int, c: String) -> int: return n + MilitaryRoster.fit(s, c), 0)
@@ -276,7 +276,7 @@ func _lost(count: int) -> void:
 
 func test_a_small_loss_does_not_send_the_host_home() -> void:
 	_lost(1)
-	assert_eq(EnemyAi.should_retreat(repo, s, main), "")
+	assert_eq(EnemyAi._should_retreat(repo, s, main), "")
 	EnemyAi.step_day(repo, s)
 	assert_eq(s.force.hosts[main].mode, EnemyHost.MODE_ASSEMBLE)
 
@@ -287,10 +287,10 @@ func test_a_third_of_its_men_beaten_sends_it_home_from_its_camp_at_once() -> voi
 	repo.balance["battle_max_units"] = 99
 	@warning_ignore("integer_division")
 	_lost(columns.size() / 2 + 1)
-	assert_eq(EnemyAi.should_retreat(repo, s, main), EnemyAi.BEATEN)
+	assert_eq(EnemyAi._should_retreat(repo, s, main), EnemyAi._BEATEN)
 	var events := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 	assert_eq(s.force.hosts[main].mode, EnemyHost.MODE_RETREAT)
-	assert_eq((events.filter(func(e: HostNews) -> bool: return e.host == main)[0] as HostNews.Turn).why, EnemyAi.BEATEN)
+	assert_eq((events.filter(func(e: HostNews) -> bool: return e.host == main)[0] as HostNews.Turn).why, EnemyAi._BEATEN)
 
 
 ## They count as they came: men lost in the fight do not make the loss smaller.

@@ -24,7 +24,7 @@ func before_each() -> void:
 	FactionSystem.found(data, s, PARTY, "obstruction", 60, MEMBERS)
 	s.realm.factions[PARTY].heard.merge({"petition": 16, "obstruction": 25})
 	Faction.edit_of(s, PARTY).stage_tick = 25
-	s.characters[DUKE].opinion = -40
+	Character.edit_of(s, DUKE).opinion = -40
 	s.court.event_state_to_write().once.append("c0_24")
 
 

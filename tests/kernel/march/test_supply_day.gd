@@ -26,7 +26,7 @@ func _open_a_line() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.summoned(repo, SuiteData.campaign(repo, 42))
 	# an able, honest marshal: efficiency 1000, no skim, so the arithmetic is plain
-	var m: Character = s.characters[String(s.council["marshal"])]
+	var m := Character.edit_of(s, String(s.council["marshal"]))
 	m.skills["sk_admin"] = 16
 	m.opinion = 50
 	m.traits = []
@@ -130,7 +130,7 @@ func test_a_flowing_line_sends_as_much_more_as_the_road_loses() -> void:
 
 ## The month a line of rate `rate` brings under a marshal of `skill`, the regiment eating a day's food each day.
 func _a_fed_month(rate: int, skill: int, supplies: int) -> SupplyLine:
-	(s.characters[String(s.council["marshal"])] as Character).skills["sk_admin"] = skill
+	Character.edit_of(s, String(s.council["marshal"])).skills["sk_admin"] = skill
 	_stock(town, 100000, 0, 0)
 	s.march.line_to_write(code).rate = rate
 	Regiment.edit_of(s, code).supplies = supplies
@@ -186,7 +186,7 @@ func test_a_line_under_one_ration_never_does() -> void:
 
 func test_a_line_the_marshal_steals_from_does_not() -> void:
 	_stock(town, 100000, 0, 0)
-	(s.characters[String(s.council["marshal"])] as Character).attributes["integrity"] = 0
+	Character.edit_of(s, String(s.council["marshal"])).attributes["integrity"] = 0
 	assert_gt(int(Governance.factors(repo, s, "supply_line")["skim"]), 0, "this marshal steals")
 	assert_eq(_whole_rations(1000), 0)
 
@@ -556,7 +556,7 @@ func test_a_cleared_road_restores_the_line_once() -> void:
 ## The remainders are carried: a small regiment's month of
 ## draws, under a clumsy, skimming marshal, comes to what the plan projects.
 func test_a_month_of_small_draws_comes_to_the_plan() -> void:
-	var m: Character = s.characters[String(s.council["marshal"])]
+	var m := Character.edit_of(s, String(s.council["marshal"]))
 	m.traits = ["venal"]
 	m.skills["sk_admin"] = 4
 	_stock(town, 100000, 0, 0)

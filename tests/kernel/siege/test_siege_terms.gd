@@ -258,7 +258,7 @@ func _king_besieged() -> void:
 	HostIntent.turn(repo, state, main, "SIEGE", "test")
 	record.target_kind = "town"
 	record.target_id = town
-	EnemyHostMarch.ensure_deployments(repo, state)
+	EnemyHostMarch._ensure_deployments(repo, state)
 	state.sieges.clear()
 	SiegeOpening.ensure_for(repo, state, main)
 	_break_the_wall()

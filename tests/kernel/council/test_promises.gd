@@ -58,7 +58,7 @@ func test_broken_when_due_passes() -> void:
 	assert_eq(r2.promise_events[0].status, RoyalPromise.BROKEN)
 
 func test_flags_survive_round_trip() -> void:
-	s.characters["char_marshal"].flags.append("grudge")
+	Character.edit_of(s, "char_marshal").flags.append("grudge")
 	var s2 := SuiteData.reloaded(s)
 	assert_true("grudge" in s2.characters["char_marshal"].flags)
 	assert_eq(SaveLoad.state_hash(s2), SaveLoad.state_hash(s))

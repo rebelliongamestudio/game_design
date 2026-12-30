@@ -20,6 +20,7 @@ var start_px := Vector2.ZERO        ## its camp, in pack px
 var stays_if_flag := ""             ## the story's flag that keeps it home, "" for none
 
 
+## The host of one row of the pack's raid_hosts.csv.
 static func of(line: CsvLine) -> RaidHost:
 	var out := RaidHost.new()
 	out.host_code = line.text("host_code")

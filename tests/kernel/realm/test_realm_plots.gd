@@ -60,7 +60,7 @@ func test_an_enemy_with_money_pays_the_house_with_the_lowest_regard() -> void:
 
 func test_a_skilled_spymaster_finds_it_and_names_both() -> void:
 	var low := _enemy_with_money(1000)
-	s.characters[s.council["spymaster"]].skills["sk_intrigue"] = int(data.bal("plot_find_skill"))
+	Character.edit_of(s, s.council["spymaster"]).skills["sk_intrigue"] = int(data.bal("plot_find_skill"))
 	ForeignCourts.settle_month(data, s)
 	assert_eq(_plots()[0][1].kind, HouseBook.PLOT_FOUND)
 	var letters: Array = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "plot")
@@ -70,7 +70,7 @@ func test_a_skilled_spymaster_finds_it_and_names_both() -> void:
 
 func test_an_unfound_plot_hides_its_reason_on_the_house_page() -> void:
 	var low := _enemy_with_money(1000)
-	s.characters[s.council["spymaster"]].skills["sk_intrigue"] = int(data.bal("plot_find_skill")) - 1
+	Character.edit_of(s, s.council["spymaster"]).skills["sk_intrigue"] = int(data.bal("plot_find_skill")) - 1
 	ForeignCourts.settle_month(data, s)
 	assert_eq(_plots()[0][1].kind, HouseBook.PLOT)
 	assert_true(s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "plot").is_empty())

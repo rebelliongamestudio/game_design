@@ -143,7 +143,7 @@ static func move_opinion(data: DataRepository, state: GameState, debate: Council
 		figure: String, why: String) -> Change.OfOpinion:
 	var delta := int(data.bal(figure))
 	var reason := Msg.make(why, {"character": debate.other(who), "label": debate.label})
-	(state.characters[who] as Character).change_opinion(delta, reason, state.tick)
+	Character.edit_of(state, who).change_opinion(delta, reason, state.tick)
 	var change := Change.OfOpinion.new(who, delta, reason)
 	change.kind = "opinion"
 	return change

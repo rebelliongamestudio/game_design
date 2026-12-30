@@ -188,7 +188,7 @@ static func is_in_arms(repo: DataRepository, state: GameState) -> bool:
 
 ## Whether the rebels' host lost a field to the crown since it last set out.
 static func is_beaten(state: GameState) -> bool:
-	return state.revolt != null and state.force.hosts.has(state.revolt.host) and state.enemy.minds[state.revolt.host].field_lost_day >= 0
+	return state.revolt != null and state.force.hosts.has(state.revolt.host) and HostMemory.beaten_on(state, state.revolt.host) >= 0
 
 
 static func __judge(repo: DataRepository, state: GameState) -> void:
@@ -392,7 +392,7 @@ static func __beside_rebels(repo: DataRepository, state: GameState) -> Dictionar
 	var out: Dictionary[String, Array] = {}
 	for code: String in codes:
 		if state.regiments[code].tie.captured or not Units.can_fight(repo, state, code) or Units.is_naval(repo, code, state) \
-				or Regiment.militia_town_of(state, code) != "":
+				or ServiceTerms.of(repo, state, code).stays_in_its_town():
 			continue
 		var here := state.regiments[code].at()
 		var near := rebels.filter(func(r: String) -> bool: return MapCoords.within_m(here, state.foes[r].at(), reach))

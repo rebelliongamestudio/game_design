@@ -210,7 +210,7 @@ A letter on hunger, a cut road or deserters keeps the news of its day, and below
 
 - It is full when the host comes to the camp: its doctrine's `depot_days` of the whole host's food. At each month's end its realm brings `host_depot_refill_days` more, up to that.
 - The columns come to the camp with a campaign's supplies in their own trains. What a host needs to fill them again before it sets out is taken from its depot, and it does not set out before that holds `host_set_out_days`. At the camp itself its realm feeds it, and the depot is not touched.
-- **A guard stays at the camp** when the host sets out: of its columns the one with the fewest fit men (`EnemyGarrison.leave_guard`). It marches nowhere, its realm feeds it, and it fights whoever comes to the camp. When the host is home again it is the host's own once more. A host of one column leaves none.
+- **A guard stays at the camp** when the host sets out: of its columns the one with the fewest fit men (`EnemyGarrison._leave_guard`). It marches nowhere, its realm feeds it, and it fights whoever comes to the camp. When the host is home again it is the host's own once more. A host of one column leaves none.
 
 **The road** (`HostRoad`). Over the border a host of the invasion eats by a road, the mirror of the crown's supply lines.
 

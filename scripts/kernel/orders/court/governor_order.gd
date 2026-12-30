@@ -26,8 +26,8 @@ func carry_out() -> void:
 	else:
 		state.governors[flow] = who
 	if was != "" and state.characters.has(was):
-		(state.characters[was] as Character).change_opinion(int(data.bal("gov_passed_over_opinion")),
+		Character.edit_of(state, was).change_opinion(int(data.bal("gov_passed_over_opinion")),
 			Msg.make("opinion.reason.passed_over", {"flow_lower": flow}), state.tick)
-	(state.characters[who] as Character).change_opinion(int(data.bal("gov_new_governor_opinion")),
+	Character.edit_of(state, who).change_opinion(int(data.bal("gov_new_governor_opinion")),
 		Msg.make("opinion.reason.given_to_govern", {"flow_lower": flow}), state.tick)
 	note("council", Msg.make("outcome.council.now_governs", {"character": who, "flow_lower": flow}))

@@ -31,7 +31,7 @@ static func consume(repo: DataRepository, state: GameState, loss_id: String, mov
 		return charged
 	charged.rows = rows_for(repo, state, moves, context)
 	for row in charged.rows:
-		(state.characters[row.person] as Character).change_opinion(row.delta, row.reason, state.tick)
+		Character.edit_of(state, row.person).change_opinion(row.delta, row.reason, state.tick)
 	PersonnelReceipt.file(state, key, request)
 	return charged
 

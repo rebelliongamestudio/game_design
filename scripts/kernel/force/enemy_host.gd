@@ -126,7 +126,7 @@ static func columns_of(state: GameState, host_code: String) -> Array[String]:
 	return out
 
 
-## Whether `host` is the guard another left at its camp (EnemyGarrison.leave_guard): it stands there and goes nowhere.
+## Whether `host` is the guard another left at its camp (EnemyGarrison._leave_guard): it stands there and goes nowhere.
 static func guards_camp(state: GameState, host: String) -> bool:
 	var record := of(state, host)
 	return record != null and record.parent != "" and record.mode == MODE_ASSEMBLE

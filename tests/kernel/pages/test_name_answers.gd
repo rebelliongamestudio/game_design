@@ -24,15 +24,17 @@ func test_a_person_is_called_as_the_reign_has_them() -> void:
 		assert_eq(names.person(id), (state.characters[id] as Character).display_name, id)
 	assert_eq(names.person("nobody"), "")
 	assert_eq(Words.person_name(names, "nobody"), "nobody", "the id for one neither holds")
-	(state.characters["char_steward"] as Character).display_name = "Somebody Else"
+	Character.edit_of(state, "char_steward").display_name = "Somebody Else"
 	assert_eq(Words.person_name(names, "char_steward"), "Somebody Else", "a name the tables did not write stands")
 
 
 ## A company by its own name, any other by its label; a foe out of sight too, for a letter that names him.
 func test_a_unit_by_its_label_or_its_companys_name() -> void:
 	for code: String in ArmySystem.roster(data, state):
-		var company := Companies.of_unit(data, state, code)
-		assert_eq(names.unit(code), company.named() if company != null else Units.label_of(data, code, state, code), code)
+		assert_eq(names.unit(code), Units.label_of(data, code, state, code), code)
+	var hired: String = state.regiments.keys()[0]
+	Unit.edit_of(state, hired).company = "ravens"
+	assert_eq(names.unit(hired), data.companies["ravens"].named())
 	assert_eq(names.unit("nobody"), "nobody")
 	assert_string_contains(Words.say(names, "ui.war.deploy.halt", {"who": Msg.make("words.person", {"character": "char_steward"})}),
 		Words.person_name(names, "char_steward"))

@@ -78,7 +78,7 @@ func __lay_siege(view: Map3DView) -> void:
 	__siege = CrownSiege.new("walls", session.kernel.data)
 	if __way == "after":
 		__built = 0
-		__siege.state.wall_damage.append(WallDamage.new(__siege.town, 0, true))
+		__siege.state.land.batter(WallDamage.new(__siege.town, 0, true))
 		__show(view)
 		return
 	if __town != "" or __host > 0:

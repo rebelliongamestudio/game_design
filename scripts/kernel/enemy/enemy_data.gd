@@ -16,9 +16,11 @@ func add_mind(code: String, mind: HostMind) -> void:
 	_put(minds, code, mind)
 
 
+## The host `code` is no more, and its mind with it (EnemyAi.dismiss).
 func drop_mind(code: String) -> void:
 	_drop(minds, code)
 
 
+## The mind of `code`, to be written; null for none.
 func mind_to_write(code: String) -> HostMind:
 	return _edit(minds, code) as HostMind

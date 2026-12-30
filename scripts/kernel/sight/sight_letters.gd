@@ -92,7 +92,7 @@ static func raid_rumour(repo: DataRepository, state: GameState, at_m: Vector2i) 
 		actions)
 
 
-## The Marshal's word that `wave` (BorderWatch.WAVES) is in the realm, first seen at `at_m` (whole
+## The Marshal's word that `wave` (BorderWatch.__WAVES) is in the realm, first seen at `at_m` (whole
 ## metres): our own men saw it, so it stands among what is known. With no Marshal it is word from the
 ## border.
 static func border_crossed(repo: DataRepository, state: GameState, wave: String, at_m: Vector2i) -> Missive:

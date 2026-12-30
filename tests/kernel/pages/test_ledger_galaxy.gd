@@ -310,7 +310,7 @@ func test_character_graph_memos_match_scans_and_expire_between_reads() -> void:
 	assert_eq(LedgerLinks.relations(s, "character:you", "kin").size(), 2)
 	LedgerResolvers.end_memo()
 	s.people.relationships.clear()
-	(s.characters["you"] as Character).family_name = ""
+	Character.edit_of(s, "you").family_name = ""
 	var remaining := str(LedgerLinks.member(s, "house:" + family))
 	LedgerResolvers.begin_memo()
 	assert_eq(LedgerLinks.relations(s, "character:you", "kin"), [])

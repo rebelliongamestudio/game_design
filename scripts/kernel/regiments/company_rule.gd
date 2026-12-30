@@ -1,6 +1,6 @@
 class_name CompanyRule
 extends WordedRow
-## A company of soldiers the crown can hire: a row of data/army/companies.csv (Companies).
+## A company of soldiers the crown can hire: a row of data/army/companies.csv (Companies; ServiceTerms).
 
 var company := ""
 var label := ""

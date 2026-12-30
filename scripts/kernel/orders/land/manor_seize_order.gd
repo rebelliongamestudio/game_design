@@ -18,5 +18,5 @@ func carry_out() -> void:
 	pay("legitimacy", -data.bal("manor_seize_legitimacy"), Msg.make("outcome.manor.seized_paid", {"manor": at}))
 	pay("unrest", data.bal("manor_seize_unrest"), Msg.make("outcome.manor.seizure", {"manor": at}))
 	for c in family_members(state, victim):
-		c.change_opinion(-int(data.bal("manor_seize_outrage")), Msg.make("opinion.reason.manor_seized", {"manor": at}), state.tick)
+		Character.edit_of(state, c.id).change_opinion(-int(data.bal("manor_seize_outrage")), Msg.make("opinion.reason.manor_seized", {"manor": at}), state.tick)
 	effects.append(Change.OfMetric.new("manor", 1.0, Msg.make("outcome.manor.seized", {"manor": at, "family": victim})))

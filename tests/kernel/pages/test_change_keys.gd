@@ -61,7 +61,7 @@ func test_who_holds_the_land() -> void:
 		"a province": __give_a_province,
 		"a manor's province": __move_a_manor,
 		"a manor's house": func() -> void: state.land.give(repo.manors.keys()[0], "Another House"),
-		"the crown's house": func() -> void: (state.characters["you"] as Character).family_name = "Another",
+		"the crown's house": func() -> void: Character.edit_of(state, "you").family_name = "Another",
 	})
 
 
@@ -187,7 +187,7 @@ func __row(of: String) -> Unit:
 
 
 func __person(id: String) -> Character:
-	return state.characters[id]
+	return Character.edit_of(state, id)
 
 
 func __give_a_province() -> void:

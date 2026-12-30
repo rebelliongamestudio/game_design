@@ -13,7 +13,7 @@ func before_each() -> void:
 
 
 func _char_with(traits: Array) -> Character:
-	var c: Character = s.characters[String(s.council.values()[0])]
+	var c := Character.edit_of(s, String(s.council.values()[0]))
 	c.traits = traits
 	return c
 

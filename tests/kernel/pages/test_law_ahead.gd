@@ -147,7 +147,7 @@ func test_the_month_as_it_is_is_worked_out_once_and_follows_the_land() -> void:
 		return MapManors.is_manor(repo, c) and MapManors.is_crowns(repo, s, c) and MapManors.burg_of(repo, c) == "")[0]
 	var people := WorldField.people_path(province, "rural_population")
 	var moves: Dictionary[String, Callable] = {
-		"more people": func() -> void: s.world[people] = 2 * WorldFigures.whole(repo, s, people),
+		"more people": func() -> void: s.land.set_people(province, "rural_population", 2 * WorldFigures.whole(repo, s, people)),
 		"a building": func() -> void: s.land.raise_building(cell, "market"),
 		"it stands idle": func() -> void: s.land.set_idle({cell: ["market"]}),
 		"another crop": func() -> void: s.land.set_focus(cell, "iron", s.tick - 40),
