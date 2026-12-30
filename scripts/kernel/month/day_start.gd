@@ -15,7 +15,7 @@ static func of(state: GameState) -> DayStart:
 	var start := DayStart.new()
 	start.tick = state.tick
 	start.day = state.day
-	start.missive_id = state.post.next_missive_id
+	start.missive_id = MissiveLog.last_id(state)
 	for work in state.land.works_under_way():
 		start.works.append(work.clone() as ManorWork)
 	return start

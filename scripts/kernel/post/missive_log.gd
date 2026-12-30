@@ -44,7 +44,7 @@ const NEWS_KINDS := [BORDER, LEARNING_OPEN, LEARNED, FIRST_WORKS, FIRST_ACCOUNT,
 
 ## Which cap a kind of letter counts against: "supply", "battle", "law",
 ## "receipt", "scout", "bond", "border", or "" for the rest (missive_keep_per_column).
-static func keep_group(kind: String) -> String:
+static func _keep_group(kind: String) -> String:
 	if kind in SCOUT_KINDS:
 		return "scout"
 	if kind in BOND_KINDS:
@@ -62,7 +62,7 @@ static func keep_group(kind: String) -> String:
 	return ""
 
 
-static func _keep_key(group: String) -> String:
+static func __keep_key(group: String) -> String:
 	match group:
 		"supply":
 			return "missive_keep_supply"
@@ -86,12 +86,27 @@ static func add(repo: DataRepository, state: GameState, m: Missive) -> int:
 	var id := state.post.file(m)
 	# The cap counts the new letter's own sort (keep_group), each against its
 	# own balance row (_keep_key).
-	var group := keep_group(m.kind)
-	var keep := maxi(1, int(repo.bal(_keep_key(group))))
-	var mine := column(state, m.column).filter(func(one: Missive) -> bool: return keep_group(one.kind) == group)
+	var group := _keep_group(m.kind)
+	var keep := maxi(1, int(repo.bal(__keep_key(group))))
+	var mine := column(state, m.column).filter(func(one: Missive) -> bool: return _keep_group(one.kind) == group)
 	for i in range(keep, mine.size()):
 		state.post.drop_letter(mine[i])
 	return id
+
+
+## The letters the crown has received, the newest last: a list of its own, the records to be read.
+static func letters(state: GameState) -> Array[Missive]:
+	return state.post.missives.duplicate()
+
+
+## The number the newest letter got.
+static func last_id(state: GameState) -> int:
+	return state.post.next_missive_id
+
+
+## The letter numbered `id`, to be written; null for none.
+static func to_write(state: GameState, id: int) -> Missive:
+	return state.post.letter_to_write(id)
 
 
 ## A column's letters, newest first.
@@ -128,7 +143,7 @@ static func newest_with(state: GameState, key: String, answers := Callable()) ->
 	return best
 
 
-static func unread(state: GameState) -> int:
+static func _unread(state: GameState) -> int:
 	return state.post.missives.filter(func(m: Missive) -> bool: return not m.opened).size()
 
 
@@ -170,6 +185,7 @@ static func mark_seen(state: GameState, id := -1) -> bool:
 	return true
 
 
+## The player has opened the letter numbered `id`.
 static func mark_read(state: GameState, id: int) -> void:
 	var m := find(state, id)
 	if m != null and not m.opened:

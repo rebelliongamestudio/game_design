@@ -296,7 +296,7 @@ static func refusal(repo: DataRepository, state: GameState, family: String, want
 	var riding := not answered and today - summons.sent_day <= int(repo.bal("courier_max_days"))
 	var again := (summons.answered_day if answered else summons.sent_day) + int(repo.bal("summons_cooldown_days"))
 	if riding:
-		for c in state.post.couriers:
+		for c in CourierSystem.riders(state):
 			if c.house_bound() and (c.first() as CourierOrder.Summons).house == family:
 				again = today + CourierSystem.days_left(repo, state, c) - 1 + int(repo.bal("summons_cooldown_days"))
 	if riding or (answered and today < again and HouseMen.foe_provinces(repo, state).is_empty()):
@@ -322,7 +322,7 @@ static func __start(repo: DataRepository, state: GameState, result: Reply) -> vo
 		var service := entry.house_service
 		service.service = Regiment.Service.new(from_day)
 		service.unset("going_home")
-		if not state.post.couriers.any(func(c: Courier) -> bool: return c.target == code):
+		if not CourierSystem.riders(state).any(func(c: Courier) -> bool: return c.target == code):
 			for mark: String in HouseLevies.PLACE_MARKS:
 				entry.unset(mark)
 		if service.free_days < 0:

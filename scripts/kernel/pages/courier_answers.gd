@@ -32,12 +32,12 @@ func riding_march(code: String) -> CourierOrder.March:
 
 ## The couriers on the road at the last step, the kernel's own: read them, never write them.
 func riding() -> Array[Courier]:
-	return _once(&"riding", func() -> Array[Courier]: return _state().post.couriers.duplicate() if _state() != null else ([] as Array[Courier]))
+	return _once(&"riding", func() -> Array[Courier]: return CourierSystem.riders(_state()) if _state() != null else ([] as Array[Courier]))
 
 
 ## How many couriers have set out in this reign.
 func sent() -> int:
-	return _state().post.next_courier_id
+	return CourierSystem.last_number(_state())
 
 
 ## Where the next day on the road takes `courier`.
@@ -55,7 +55,7 @@ func decree_key() -> int:
 		var state := _state()
 		if state == null:
 			return 0
-		var riders := state.post.couriers.map(func(c: Courier) -> Array: return [c.id, c.at()])
+		var riders := CourierSystem.riders(state).map(func(c: Courier) -> Array: return [c.id, c.at()])
 		var asides: Array = []
 		var held_back := FactionSystem.obstructing(_repo, state)
 		for family in held_back:

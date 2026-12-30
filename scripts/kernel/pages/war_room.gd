@@ -134,7 +134,7 @@ static func pennant_of(repo: DataRepository, state: GameState, code: String) -> 
 	var halted := 0
 	var march_k := -1
 	var halt_k := -1
-	for c in state.post.couriers:
+	for c in CourierSystem.riders(state):
 		if c.target != code or c.id < delivered:
 			continue
 		for i in c.orders.size():

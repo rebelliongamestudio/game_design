@@ -1,7 +1,7 @@
 class_name LawDecree
 extends LawVersion
 ## What the crown has decreed about a law: a row of GameState.law_decree by the law's code
-## (LawDecrees.decree and impose write it). A StateRecord (docs/architecture/KERNEL_INTERNALS.md §4).
+## (LawDecrees._decree and impose write it). A StateRecord (docs/architecture/KERNEL_INTERNALS.md §4).
 
 
 var day := 0  ## the day it was decreed

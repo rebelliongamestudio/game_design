@@ -117,12 +117,12 @@ func test_trait_at_court_includes_king_and_tolerates_missing_records() -> void:
 func test_law_clauses_read_the_decree() -> void:
 	assert_true(TriggerDsl.evaluate("law=grain_ration:market", s, data))
 	assert_false(TriggerDsl.evaluate("law=grain_ration:release", s, data))
-	LawDecrees.decree(data, s, "grain_ration", "release")
+	LawDecrees._decree(data, s, "grain_ration", "release")
 	assert_true(TriggerDsl.evaluate("law=grain_ration:release", s, data))
 	assert_true(TriggerDsl.evaluate("law>=justice_severity:3", s, data))
 	assert_false(TriggerDsl.evaluate("law>=justice_severity:4", s, data))
 	assert_true(TriggerDsl.evaluate("!law>=justice_severity:4", s, data))
-	LawDecrees.decree(data, s, "justice_severity", "5")
+	LawDecrees._decree(data, s, "justice_severity", "5")
 	assert_true(TriggerDsl.evaluate("law>=justice_severity:4&law=grain_ration:release", s, data))
 
 

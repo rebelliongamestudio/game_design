@@ -53,7 +53,7 @@ static func write(repo: DataRepository, state: GameState, branches: Array) -> vo
 
 ## The page of the bond that stands, null when none does.
 static func standing(state: GameState) -> Missive:
-	for m in state.post.missives:
+	for m in MissiveLog.letters(state):
 		if m.bond != null:
 			return m
 	return null

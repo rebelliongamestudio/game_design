@@ -297,7 +297,7 @@ func test_a_house_that_obstructs_lays_a_decree_aside() -> void:
 	s.metrics["treasury"] = 50000.0
 	var hers: Array = HouseContract.provinces_of(data, s, "Ashvale")
 	assert_gt(hers.size(), 0)
-	LawDecrees.decree(data, s, "tax_rate", "3")
+	LawDecrees._decree(data, s, "tax_rate", "3")
 	var events := __ride_all()
 	for province: String in hers:
 		assert_eq(LawSystem.value(data, s, "tax_rate", province), "5", "the old tax stands in " + province)
@@ -311,7 +311,7 @@ func test_a_house_that_obstructs_lays_a_decree_aside() -> void:
 	assert_eq([told.laid_aside, told.lost], [hers.size(), 0], "counted as laid aside, not as lost")
 	s.court.event_state_to_write().flags.append("crown_officers")
 	StoryWatch.settle(data, s)
-	LawDecrees.decree(data, s, "tax_rate", "3")
+	LawDecrees._decree(data, s, "tax_rate", "3")
 	__ride_all()
 	for province: String in hers:
 		assert_eq(LawSystem.value(data, s, "tax_rate", province), "3", "read out by the crown's officers")

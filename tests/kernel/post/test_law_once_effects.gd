@@ -96,7 +96,7 @@ func _courier_for(sent: Array[Courier], code: String) -> Courier:
 ## Decree `value` of `law` with no cooldown in the way; the couriers sent.
 func _decree(law: String, value: String) -> Array:
 	s.law_cooldown.erase(law)
-	return LawDecrees.decree(repo, s, law, value)
+	return LawDecrees._decree(repo, s, law, value)
 
 
 func _m(metric: String) -> float:
@@ -312,7 +312,7 @@ func test_a_resend_pays_nothing_for_a_province_that_already_has_the_value() -> v
 	assert_true(LawDecrees.is_resend(repo, s, "church_policy", "endow"))
 	var gold := _m("treasury")
 	var church := _m("church_opinion")
-	var resent := LawDecrees.decree(repo, s, "church_policy", "endow")
+	var resent := LawDecrees._decree(repo, s, "church_policy", "endow")
 	assert_eq(resent.size(), 1, "a re-send rides only for the missing province")
 	assert_eq(resent[0].first().decree_id, mine.first().decree_id, "the same decree")
 	CourierArrivals.deliver(repo, s, resent[0])

@@ -24,13 +24,13 @@ static func carries_orders(reg: Unit) -> bool:
 
 
 ## Clear-road metres a courier of this kind rides in a day.
-static func day_budget(repo: DataRepository, kind: String) -> int:
-	return int(repo.bal("courier_base_km_per_day")) * CourierKind.find(repo, kind).speed_permille
+static func __day_budget(repo: DataRepository, kind: String) -> int:
+	return int(repo.bal("courier_base_km_per_day")) * CourierKind._find(repo, kind).speed_permille
 
 
 ## A stretch's pace as a product of per-milles out of 10^9: its kind x the
 ## height tier where it starts (none at sea) x the weather there.
-static func stretch_factor(repo: DataRepository, kind: String, at_m: Vector2i, weather: String) -> int:
+static func _stretch_factor(repo: DataRepository, kind: String, at_m: Vector2i, weather: String) -> int:
 	var tier := 1000 if kind == "sea" else RoadGraph.tier_permille(repo, Vector2(at_m))
 	return RoadGraph.factor_permille(repo, kind) * tier * Weather.speed_permille(repo, weather)
 
@@ -39,7 +39,7 @@ static func stretch_factor(repo: DataRepository, kind: String, at_m: Vector2i, w
 ## weather on `abs_day`. The sum of what each stretch asks at its stretch_factor. A decree asks this of a road to every place
 ## in the realm, some hundred stretches, so a province's weather is asked for once, and where a point of the road
 ## network lies is kept.
-static func need_along(repo: DataRepository, state: GameState, from_m: Vector2i, path: Array,
+static func _need_along(repo: DataRepository, state: GameState, from_m: Vector2i, path: Array,
 		abs_day: int) -> int:
 	var need := 0
 	var here := from_m
@@ -64,8 +64,8 @@ static func need_along(repo: DataRepository, state: GameState, from_m: Vector2i,
 
 
 ## Whole days to ride `need` clear-road metres, rounded up, at least one.
-static func days_for(repo: DataRepository, kind: String, need: int) -> int:
-	var b := maxi(1, day_budget(repo, kind))
+static func _days_for(repo: DataRepository, kind: String, need: int) -> int:
+	var b := maxi(1, __day_budget(repo, kind))
 	@warning_ignore("integer_division")  # whole days, rounded up
 	return maxi(1, (need + b - 1) / b)
 
@@ -147,7 +147,7 @@ static func __set_out(repo: DataRepository, state: GameState, kind: String, targ
 ## (CourierOrder.rides_alone; `order` null: an order like any other). The newest only, so the orders a
 ## column receives keep the order they were given in.
 static func joinable(state: GameState, kind: String, code: String, order: CourierOrder = null) -> Courier:
-	if kind == CourierKind.SPY or (order != null and order.rides_alone()):
+	if kind == CourierKind.SPY or (order != null and order._rides_alone()):
 		return null
 	var newest: Courier = null
 	for c in state.post.couriers:
@@ -155,7 +155,7 @@ static func joinable(state: GameState, kind: String, code: String, order: Courie
 			newest = c
 	if newest == null or newest.kind != kind or not newest.waits(state.absolute_day()) \
 			or newest.id < __newest_order(state, code) \
-			or newest.orders.any(func(o: CourierOrder) -> bool: return o.rides_alone()):
+			or newest.orders.any(func(o: CourierOrder) -> bool: return o._rides_alone()):
 		return null
 	return newest
 
@@ -175,7 +175,7 @@ static func __newest_order(state: GameState, code: String) -> int:
 ## Days a courier still has to ride — the day now running the first, his last
 ## ending as he delivers — the weather of his next day held.
 static func days_left(repo: DataRepository, state: GameState, c: Courier) -> int:
-	return days_for(repo, c.kind, need_along(repo, state, c.at(), c.path, state.absolute_day()))
+	return _days_for(repo, c.kind, _need_along(repo, state, c.at(), c.path, state.absolute_day()))
 
 
 ## Days a spy sent now would ride to reach `to_px`, the route and today's
@@ -183,7 +183,7 @@ static func days_left(repo: DataRepository, state: GameState, c: Courier) -> int
 static func spy_eta_days(repo: DataRepository, state: GameState, to_px: Vector2) -> int:
 	var from := RealmRear.of(repo, state)
 	var path := RoadGraph.ride_between(repo, from, to_px)
-	return days_for(repo, CourierKind.SPY, need_along(repo, state, MapCoords.pack_to_metres(repo, from),
+	return _days_for(repo, CourierKind.SPY, _need_along(repo, state, MapCoords.pack_to_metres(repo, from),
 		path, state.absolute_day()))
 
 
@@ -196,7 +196,7 @@ static func eta_days(repo: DataRepository, state: GameState, kind: String, code:
 		return 0
 	var from := RealmRear.of(repo, state)
 	var path := RoadGraph.ride_between(repo, from, Units.position_of(repo, state, reg))
-	return days_for(repo, kind, need_along(repo, state, MapCoords.pack_to_metres(repo, from),
+	return _days_for(repo, kind, _need_along(repo, state, MapCoords.pack_to_metres(repo, from),
 		path, state.absolute_day()))
 
 
@@ -205,10 +205,46 @@ static func eta_days(repo: DataRepository, state: GameState, kind: String, code:
 static func eta_days_to(repo: DataRepository, state: GameState, kind: String, to_px: Vector2) -> int:
 	var from := RealmRear.of(repo, state)
 	var path := RoadGraph.ride_between(repo, from, to_px)
-	return days_for(repo, kind, need_along(repo, state, MapCoords.pack_to_metres(repo, from),
+	return _days_for(repo, kind, _need_along(repo, state, MapCoords.pack_to_metres(repo, from),
 		path, state.absolute_day()))
 
 
+## The couriers on the road, by number: a list of its own, the records to be read.
+static func riders(state: GameState) -> Array[Courier]:
+	return state.post.couriers.duplicate()
+
+
+## The number the newest courier got, or the newest order the king gave himself.
+static func last_number(state: GameState) -> int:
+	return state.post.next_courier_id
+
+
+## A new number, for a courier or for an order that needs none.
+static func number_an_order(state: GameState) -> int:
+	return state.post.number_an_order()
+
+
+## `rider` sets out, with the number he was made with.
+static func send_out(state: GameState, rider: Courier) -> void:
+	state.post.send_out(rider)
+
+
+## The courier numbered `id`, to be written; null for none.
+static func to_write(state: GameState, id: int) -> Courier:
+	return state.post.courier_to_write(id)
+
+
+## Every courier is to be written: each rides a day.
+static func take_to_write(state: GameState) -> void:
+	state.post.take_couriers_to_write()
+
+
+## Those of `still` are on the road and nobody else, in that order.
+static func keep_riding(state: GameState, still: Array[Courier]) -> void:
+	state.post.keep_couriers(still)
+
+
+## The couriers on the road sorted by number, the order in which a day is ridden.
 static func in_order(state: GameState) -> Array[Courier]:
 	var list := state.post.couriers.duplicate()
 	list.sort_custom(func(a: Courier, b: Courier) -> bool: return a.id < b.id)
@@ -228,7 +264,7 @@ static func aim_anew(repo: DataRepository, state: GameState, c: Courier) -> void
 		if king != c.aim():
 			c.aim_at(king)
 			c.path = RoadGraph.ride_between(repo, MapCoords.metres_to_pack(repo, c.at()), MapCoords.metres_to_pack(repo, king))
-	elif not c.fixed_point():
+	elif not c._fixed_point():
 		reaim(repo, state, c)
 
 
@@ -242,7 +278,7 @@ static func setting_out(repo: DataRepository, state: GameState, after: int) -> A
 		if c.id <= after or c.days > 0:
 			continue
 		var ride := spy_placed(repo, state, c, event_of(CourierRide.SET_OUT, c))
-		ride.from_capital = _at_capital(repo, c)
+		ride.from_capital = __at_capital(repo, c)
 		out.append(ride)
 	return out
 
@@ -265,10 +301,10 @@ static func passed_points(old_path: Array, new_size: int, now: Vector2i) -> Arra
 ## day re-reckons, so the count only ever falls by one a day while the
 ## weather and the column hold.
 static func day_pace(repo: DataRepository, state: GameState, c: Courier, today: int) -> int:
-	var need := need_along(repo, state, c.at(), c.path, today)
-	var days := days_for(repo, c.kind, need)
+	var need := _need_along(repo, state, c.at(), c.path, today)
+	var days := _days_for(repo, c.kind, need)
 	@warning_ignore("integer_division")  # whole metres, rounded up
-	return mini(day_budget(repo, c.kind), (need + days - 1) / days)
+	return mini(__day_budget(repo, c.kind), (need + days - 1) / days)
 
 
 ## One day's ride along `c`'s road, which it writes: his spot, his road, day_m.
@@ -283,12 +319,12 @@ static func advance(repo: DataRepository, state: GameState, c: Courier, today: i
 	while not path.is_empty():
 		var to := Vector2i(int(path[0][0]), int(path[0][1]))
 		var wx := Weather.at(repo, state, MapCoords.metres_to_pack(repo, here), today)
-		var f := stretch_factor(repo, String(path[0][2]), here, wx)
+		var f := _stretch_factor(repo, String(path[0][2]), here, wx)
 		var length := int(round(Vector2(here).distance_to(Vector2(to))))
 		var need := RoadGraph.stretch_need(length, f)
 		if budget <= 0 and need > 0:
 			break  # the day's pace is ridden
-		_note_slow(repo, state, c, wx, today, events)
+		__note_slow(repo, state, c, wx, today, events)
 		if need <= budget:
 			budget -= need
 			here = to
@@ -326,7 +362,7 @@ static func reaim(repo: DataRepository, state: GameState, c: Courier) -> void:
 	path.append_array(RoadGraph.across(repo, MarchPath.of_pack(repo, true), from, at))
 
 
-static func _note_slow(repo: DataRepository, state: GameState, c: Courier, weather: String,
+static func __note_slow(repo: DataRepository, state: GameState, c: Courier, weather: String,
 		today: int, events: Array[CourierRide]) -> void:
 	if Weather.speed_permille(repo, weather) >= int(repo.bal("courier_slow_news_permille")):
 		return
@@ -347,7 +383,7 @@ static func spy_placed(repo: DataRepository, state: GameState, c: Courier, ride:
 
 ## Whether he stands on the capital's own spot — where dispatch puts him when
 ## the realm holds its capital (origin), and nowhere else it would.
-static func _at_capital(repo: DataRepository, c: Courier) -> bool:
+static func __at_capital(repo: DataRepository, c: Courier) -> bool:
 	var capital := repo.capital_of(repo.resolve_realm("player_realm"))
 	return capital != null and MapCoords.pack_to_metres(repo, capital.at) == c.at()
 

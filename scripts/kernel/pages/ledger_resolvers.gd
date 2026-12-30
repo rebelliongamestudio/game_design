@@ -303,10 +303,10 @@ static func instances(name: String, repo: DataRepository, state: GameState, type
 			for seat: String in repo.seats:
 				out.append({"id": "seat:" + seat, "strain": 0 if state.council.has(seat) else 1})
 		"reports":
-			for m in state.post.missives:
+			for m in MissiveLog.letters(state):
 				out.append({"id": "report:%d" % m.id, "strain": m.day})
 		"couriers":
-			for c in state.post.couriers:
+			for c in CourierSystem.riders(state):
 				out.append({"id": "courier:%d" % c.id, "strain": c.days})
 		"workshops":
 			for c: int in WorkshopSystem.cells(repo, state):
@@ -432,7 +432,7 @@ static func _label_of_raw(repo: DataRepository, state: GameState, id: String) ->
 			var from := state.march.supply_lines[rest].town
 			return Msg.make("ledger.label.supply_line", {"town": from, "regiment": rest})
 		"courier":
-			for c in state.post.couriers:
+			for c in CourierSystem.riders(state):
 				if str(c.id) == rest:
 					return Msg.make("ledger.label.spy", {"id": rest}) if c.is_spy() \
 						else Msg.make("ledger.label.courier", {"id": rest})

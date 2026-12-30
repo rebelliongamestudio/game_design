@@ -167,8 +167,8 @@ func arms_of(code: String) -> Array:
 ## Moves when anything the ink of the news shows has moved: a change key (KERNEL_INTERFACE.md §6.3).
 func told_key() -> int:
 	var state := _state()
-	var riders := state.post.couriers.map(func(c: Courier) -> Array: return [c.id, c.at()])
-	return hash([state.get_instance_id(), state.absolute_day(), riders, state.post.next_missive_id, StateRecord.revision_of(state.regiments),
+	var riders := CourierSystem.riders(state).map(func(c: Courier) -> Array: return [c.id, c.at()])
+	return hash([state.get_instance_id(), state.absolute_day(), riders, MissiveLog.last_id(state), StateRecord.revision_of(state.regiments),
 		state.land.houses_revision, state.land.manors_revision, state.hazards_rev, state.hazards.size(), state.forage_stripped.hash(),
 		DevMode.on, StateRecord.revision_of(state.foes) if DevMode.on else 0])
 
@@ -176,7 +176,7 @@ func told_key() -> int:
 ## The crown's riders on the road, spies among them.
 func rides() -> Array[Ride]:
 	var out: Array[Ride] = []
-	for courier in _state().post.couriers:
+	for courier in CourierSystem.riders(_state()):
 		var ride := Ride.new()
 		ride.road.append(MapCoords.metres_to_pack(_repo, courier.at()))
 		for point: Array in courier.path:

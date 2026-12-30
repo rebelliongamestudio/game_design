@@ -95,7 +95,7 @@ func test_the_cost_is_the_order_the_law_and_the_couriers() -> void:
 
 func test_the_preview_counts_a_military_laws_couriers() -> void:
 	var preview := LawDecrees.preview(repo, s, "plunder", "allow")
-	assert_eq(preview.couriers, LawDecrees.recipients(repo, s, "plunder").size())
+	assert_eq(preview.couriers, LawDecrees._recipients(repo, s, "plunder").size())
 	var before := float(s.metrics["treasury"])
 	actions.execute(_law("plunder", "allow"), s)
 	assert_eq(int(round(before - float(s.metrics["treasury"]))), preview.gold + preview.fee)
@@ -248,7 +248,7 @@ func test_a_range_value_is_stored_in_plain_digits() -> void:
 	assert_eq(actions.validate(_law("tax_rate", str(to)), s), Msg.make("order.refused.law_unchanged", {"law_label": "tax_rate", "value_word_lower": str(to)}),
 		"the plain digits are the same value")
 	assert_eq(actions.validate(_law("tax_rate", "+%d" % to), s), Msg.make("order.refused.law_unchanged", {"law_label": "tax_rate", "value_word_lower": str(to)}))
-	assert_eq(LawDecrees.decree(repo, s, "justice_severity", "04").size() > 0, true)
+	assert_eq(LawDecrees._decree(repo, s, "justice_severity", "04").size() > 0, true)
 	assert_eq(s.law_decree["justice_severity"].value, "4")
 
 

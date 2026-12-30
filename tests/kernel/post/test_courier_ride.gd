@@ -192,7 +192,7 @@ func test_he_is_seen_to_leave_the_capital_once() -> void:
 	assert_eq(ev[0].courier, c.id)
 	assert_true(ev[0].from_capital, "dispatch put him on the capital's spot")
 	var label := Units.label_of(repo, code)
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, ev[0])), "A courier leaves the capital for %s." % label)
+	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, ev[0])), "A courier leaves the capital for %s." % label)
 	assert_eq(CourierSystem.setting_out(repo, s, c.id), [], "said once")
 	assert_eq(c, s.post.couriers[0], "nothing written")
 	assert_false(_types(CourierArrivals.ride_day(repo, s)).has("set_out"), "never at a day's end")
@@ -206,7 +206,7 @@ func test_a_courier_not_from_the_capital_just_rides() -> void:
 	var ev := CourierSystem.setting_out(repo, s, 0)
 	assert_false(ev[0].from_capital)
 	var label := Units.label_of(repo, code)
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, ev[0])), "A courier rides for %s." % label)
+	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, ev[0])), "A courier rides for %s." % label)
 
 
 ## A turn of one who takes orders to the regiment `target`, or a letter elsewhere.
@@ -221,13 +221,13 @@ func _turn(what: String, target: String) -> CourierRide:
 func test_headlines() -> void:
 	var code := _marcher()
 	var label := Units.label_of(repo, code)
-	assert_eq(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, _turn("delivered", code))), "Orders delivered to %s." % label)
-	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, _turn("slow", code))), "snow")
-	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, _turn("stale", code))), "set aside")
-	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, _turn("lost", code))), "undelivered")
-	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, _turn("fuse", code))), "undelivered")
+	assert_eq(Words.text(NameAnswers.of_the_tables(repo), CourierNews._headline(repo, _turn("delivered", code))), "Orders delivered to %s." % label)
+	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews._headline(repo, _turn("slow", code))), "snow")
+	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews._headline(repo, _turn("stale", code))), "set aside")
+	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews._headline(repo, _turn("lost", code))), "undelivered")
+	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews._headline(repo, _turn("fuse", code))), "undelivered")
 	var line := func(type: String, target: String) -> String:
-		return Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, _turn(type, target)))
+		return Words.text(NameAnswers.of_the_tables(repo), CourierNews._headline(repo, _turn(type, target)))
 	assert_eq(line.call("set_out", ""), "A courier rides for the king.", "a battle report")
 	assert_string_contains(line.call("lapsed", code), "take the seat", "a seat that is gone is all that lapses without a reason")
 	assert_eq(line.call("delivered", Courier.TO_KING), "The letter reaches the king.")

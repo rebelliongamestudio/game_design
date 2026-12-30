@@ -37,17 +37,19 @@ func _init(p_id := 0, p_kind := "", p_target := "", from := Vector2i.ZERO, to :=
 	issued = day
 
 
+## A courier as a save writes him.
 static func from_dict(row: Dictionary) -> Courier:
 	var c := Courier.new()
 	c.read(row)
 	return c
 
 
+## Reads a saved row into him, his orders by their kinds.
 func read(row: Dictionary) -> void:
 	var plain := row.duplicate()
 	plain.erase("orders")
 	super(plain)
-	orders = CourierOrder.of_rows(row.get("orders", []))
+	orders = CourierOrder._of_rows(row.get("orders", []))
 
 
 ## The courier `id`, or null.
@@ -58,23 +60,28 @@ static func find(state: GameState, id: int) -> Courier:
 	return null
 
 
+## A copy of him.
 func clone() -> Courier:
 	return super() as Courier
 
 
+## Where he is, metres.
 func at() -> Vector2i:
 	return Vector2i(x_m, y_m)
 
 
+## Where he rides to, metres.
 func aim() -> Vector2i:
 	return Vector2i(aim_x_m, aim_y_m)
 
 
+## He is at `where`.
 func stand(where: Vector2i) -> void:
 	x_m = where.x
 	y_m = where.y
 
 
+## He rides to `where`.
 func aim_at(where: Vector2i) -> void:
 	aim_x_m = where.x
 	aim_y_m = where.y
@@ -98,14 +105,17 @@ func march_order() -> CourierOrder:
 	return null
 
 
+## Whether he is a spy.
 func is_spy() -> bool:
 	return kind == CourierKind.SPY
 
 
+## Whether he bears a report to the king.
 func is_king_report() -> bool:
 	return kind == CourierKind.KING_REPORT
 
 
+## Whether he carries a letter.
 func is_letter() -> bool:
 	return first() is CourierOrder.Letter
 
@@ -139,7 +149,7 @@ func chases() -> bool:
 
 
 ## Whether he rides for a fixed point and is never aimed anew at a column.
-func fixed_point() -> bool:
+func _fixed_point() -> bool:
 	return is_spy() or is_king_report() or place_bound() or house_bound() or to_town() != ""
 
 

@@ -85,7 +85,7 @@ static func __weakest(repo: DataRepository, state: GameState) -> Plan:
 
 ## Whether a regiment besieges a town, is on its way to, or has the order to riding after it.
 static func is_under_way(state: GameState) -> bool:
-	return not ArmyTasks.besiegers(state).is_empty() or state.post.couriers.any(func(rider: Courier) -> bool:
+	return not ArmyTasks.besiegers(state).is_empty() or CourierSystem.riders(state).any(func(rider: Courier) -> bool:
 		return rider.orders.any(func(order: CourierOrder) -> bool: return __is_to_besiege(state, order as CourierOrder.AreaWarrant)))
 
 

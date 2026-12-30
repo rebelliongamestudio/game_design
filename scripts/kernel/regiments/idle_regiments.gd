@@ -63,7 +63,7 @@ static func __is_free(repo: DataRepository, state: GameState, code: String) -> b
 
 static func __is_marching(state: GameState, code: String) -> bool:
 	var regiment := Regiment.of(state, code)
-	return regiment.order == ArmySystem.ORDER_MARCH or state.post.couriers.any(func(c: Courier) -> bool:
+	return regiment.order == ArmySystem.ORDER_MARCH or CourierSystem.riders(state).any(func(c: Courier) -> bool:
 		return c.target == code and c.id >= regiment.order_given() \
 			and c.orders.any(func(o: CourierOrder) -> bool: return o is CourierOrder.March))
 

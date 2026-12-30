@@ -168,7 +168,7 @@ func test_a_lapsed_order_says_why() -> void:
 	var rider := Courier.new(900, "", SiegeOrders.commander(repo, siege.state, town))
 	rider.orders.append(CourierOrder.Assault.new(town))
 	var told := CourierArrivals.deliver(repo, siege.state, rider)
-	assert_eq(CourierNews.headline(repo, told), Msg.make("news.courier.lapsed", {"regiment": rider.target,
+	assert_eq(CourierNews._headline(repo, told), Msg.make("news.courier.lapsed", {"regiment": rider.target,
 		"why": Msg.make("order.refused.siege_no_way_in", {"town": town})}))
 
 

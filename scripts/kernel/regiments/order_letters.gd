@@ -43,7 +43,7 @@ static func undelivered(state: GameState, code: String, given: int, asked: Array
 	if open == null:
 		return false
 	var had := __had(open)
-	var letter := state.post.letter_to_write(open.id)
+	var letter := MissiveLog.to_write(state, open.id)
 	__share(letter, had)
 	letter.facts.append(__without(code, why))
 	letter.opened = false
@@ -69,7 +69,7 @@ static func riding(repo: DataRepository, state: GameState, m: Missive) -> Array[
 
 
 static func __receipt_of(state: GameState, given: int, asked: Array) -> Missive:
-	for m in state.post.missives:
+	for m in MissiveLog.letters(state):
 		if __answers(m, given, asked):
 			return m
 	return null
@@ -107,7 +107,7 @@ static func __grow(state: GameState, open: Missive, code: String, lines: Array) 
 	var had := __had(open)
 	if not code in had:
 		had.append(code)
-	var letter := state.post.letter_to_write(open.id)
+	var letter := MissiveLog.to_write(state, open.id)
 	for line: Variant in lines:
 		if not line in letter.facts.map(func(fact: Missive.Fact) -> Variant: return fact.told()):
 			var orders := letter.facts.filter(func(fact: Missive.Fact) -> bool: return fact.key.begins_with("orders")).size()

@@ -236,7 +236,7 @@ func test_a_courier_carries_the_terms() -> void:
 		riding.append_array(courier.orders.filter(func(o: CourierOrder) -> bool: return o is CourierOrder.Terms))
 	assert_eq(riding.size(), 1)
 	assert_has(SiegePage.of(repo, state, siege.near).riding, Msg.make("siege.page.riding_terms"))
-	var order := CourierOrder.of_row(JSON.parse_string(JSON.stringify((riding[0] as CourierOrder).to_dict()))) as CourierOrder.Terms
+	var order := CourierOrder._of_row(JSON.parse_string(JSON.stringify((riding[0] as CourierOrder).to_dict()))) as CourierOrder.Terms
 	assert_eq([order.town, order.offer.garrison, order.offer.gold], [town, "armed", 10])
 
 
