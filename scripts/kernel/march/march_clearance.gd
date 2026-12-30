@@ -481,7 +481,8 @@ static func clearance(repo: DataRepository, state: GameState, code: String, entr
 	var way: Detour = null
 	if free_of >= 0:
 		# out of a battle it goes round by the side that keeps off its foes' cells, where one does
-		var foes: Dictionary = foes_about.call() if foes_about.is_valid() else {}
+		assert(foes_about.is_valid(), "a unit that withdraws is given the foes to keep off")
+		var foes: Dictionary = foes_about.call()
 		way = detour(here, path, round_centres, round_ds, func(a: Vector2i, b: Vector2i) -> bool:
 			return (not leg_ok.is_valid() or bool(leg_ok.call(a, b))) and keeps_off(repo, here, a, [b], foes), round_hull)
 	if way == null or not way.is_open():
