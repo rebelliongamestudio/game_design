@@ -1,0 +1,91 @@
+extends GutTest
+## What a day brought, as the kernel tells it (KernelEvent.OF_A_DAY, DayEvents): each thing once, in the order of
+## the day, with the reply that tells of the day.
+
+const SuiteData := preload("res://tests/suite_data.gd")
+
+var k: Kernel
+
+
+func before_each() -> void:
+	k = Kernel.new(SuiteData.repo())
+	k.campaign_maker = SuiteData.campaign
+	__out(&"start_campaign", [44])
+
+
+func __out(kind: StringName, args: Array = []) -> Array[Dictionary]:
+	k.post(kind, args)
+	k.step()
+	return k.drain_outbox()
+
+
+func __told(out: Array[Dictionary]) -> Array:
+	return out.filter(func(m: Dictionary) -> bool: return m["kind"] in KernelEvent.OF_A_DAY).map(
+		func(m: Dictionary) -> KernelEvent: return m["payload"])
+
+
+## A day that finishes a building.
+func __build_until_tomorrow() -> void:
+	__out(&"fixture", [func(s: GameState) -> void:
+		var cell: int = k.data.cells.keys().filter(func(c: int) -> bool:
+			return MapManors.is_manor(k.data, c) and MapManors.is_crowns(k.data, s, c))[0]
+		ManorBuildings.start_work(k.data, s, cell, "granary", "a test")
+		ManorWork.edit_of(s, s.manor_works.size() - 1).days = 0])
+
+
+func test_a_day_is_told_in_the_order_it_went() -> void:
+	var journal := DayJournal.new()
+	journal.works = [{"cell": 3, "building": "granary"}]
+	journal.attacks_ended = [Msg.make("news.army.attack_lost"), Msg.make(CampBurning.EMPTY)]
+	journal.couriers = [{"type": "delivered", "courier": 1, "regiment": "a"}]
+	journal.arrivals = ["a"]
+	var over := BattleNews.of_kind(BattleNews.END) as BattleNews.Over
+	over.battle_id = 7
+	over.winner = "att"
+	journal.battles = [over]
+	journal.sieges = WarNews.of_saved([{"kind": "siege_day", "host": "H1", "town": "t", "day": 5},
+		{"kind": "siege_fallen", "host": "H1", "town": "t", "day": 5},
+		{"kind": "siege_ours_taken", "host": "", "town": "u", "day": 5}])
+	journal.raids = [{"kind": "raid_day", "host": "H1"}, {"kind": "raid_begin", "host": "H1", "place": "P"}]
+	journal.supply = [{"type": "cut", "regiment": "a", "town": "t"}, {"type": "front", "regiment": "a", "town": "t"},
+		{"type": TownsOnTheWay.FED, "regiment": "a", "town": "t", "units": 5}]
+	var told := DayEvents.of(journal, 5, [{"cell": 3, "building": "smithy", "missing": ["iron"]}], [Msg.make("hazard.news.over")])
+	assert_eq(told.map(func(event: KernelEvent) -> StringName: return event.kind), [&"work_finished", &"attack_ended",
+		&"courier_news", &"column_arrived", &"battle_ended", &"town_lost", &"town_taken", &"raid_began", &"attack_ended",
+		&"supply_barred", &"column_fed", &"building_idle", &"hazard_news"])
+	assert_true(told.all(func(event: KernelEvent) -> bool: return event.day == 5))
+	assert_eq((told[4] as KernelEvent.BattleEnded).winner, "att")
+	assert_eq((told[5] as KernelEvent.TownLost).town, "t")
+
+
+func test_every_kind_is_listed() -> void:
+	for event: KernelEvent in [KernelEvent.WorkFinished.new(1, "x"), KernelEvent.ColumnArrived.new("a"), KernelEvent.AttackEnded.new({}),
+			KernelEvent.OfCourier.new({}), KernelEvent.BattleEnded.new(1, "", ""), KernelEvent.RaidBegan.new(""),
+			KernelEvent.RaidSpoils.new("", 1), KernelEvent.ColumnFed.new("a", "t", 1), KernelEvent.SupplyBarred.new("a", "t"),
+			KernelEvent.SupplyOpenAgain.new("a", "t"), KernelEvent.TownBesieged.new("t", ""), KernelEvent.StormRepulsed.new("t", ""),
+			KernelEvent.SiegeLifted.new("t", ""), KernelEvent.TownLost.new("t", ""), KernelEvent.TownFreed.new("t", ""),
+			KernelEvent.TownTaken.new("t", ""), KernelEvent.TownGivenUp.new("t", ""), KernelEvent.BuildingIdle.new(1, "x", []),
+			KernelEvent.HazardNews.new({})]:
+		assert_has(KernelEvent.OF_A_DAY, event.kind)
+
+
+func test_a_finished_work_is_told_with_the_days_own_reply() -> void:
+	__build_until_tomorrow()
+	var today := k.state.absolute_day()
+	var first := __out(&"advance_day", [1])
+	assert_eq((first.back()["reply"] as DayReply).status, Progress.RUNNING)
+	assert_eq(__told(first), [])
+	assert_eq(__told(__out(&"mark_missives_seen")), [], "another command ended the day: not told yet")
+	var out := __out(&"advance_day", [1])
+	var works := __told(out).filter(func(event: KernelEvent) -> bool: return event is KernelEvent.WorkFinished)
+	assert_eq(works.map(func(event: KernelEvent.WorkFinished) -> Array: return [event.building, event.day]), [["granary", today]])
+	assert_eq(int(out.back()["id"]) != 0, true, "before the reply")
+	assert_eq(__told(__out(&"mark_missives_seen")), [], "and once")
+
+
+func test_a_reign_that_is_over_tells_nothing_of_its_day() -> void:
+	__build_until_tomorrow()
+	k.post(&"advance_day")
+	k.post(&"restart")
+	k.step()
+	assert_eq(__told(k.drain_outbox()), [])

@@ -64,10 +64,10 @@ func sighting_in(realm: String) -> Missive.Found:
 		return province != "" and MapOwnership.owner_of(_repo, state, province) == realm)
 
 
-## The news bar's lines for a day that ended, messages in the order they are said (DayNews).
-func headlines_of(day: DayReply) -> Array[Dictionary]:
+## The news bar's lines for the `events` of a day that ended, messages in the order they are said (DayNews).
+func headlines_of(events: Array[KernelEvent]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	out.assign(DayNews.lines(_repo, _state(), day))
+	out.assign(DayNews.lines(_repo, _state(), events))
 	return out
 
 

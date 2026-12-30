@@ -20,14 +20,14 @@ func after_each() -> void:
 func test_the_news_that_a_flood_is_over_names_it_in_chinese() -> void:
 	session.run(&"start_campaign", [42])
 	var said: Array = []
+	session.on(&"hazard_news", func(news: KernelEvent.HazardNews) -> void:
+		said.append(Words.text(session.kernel.names, news.said)))
 	# the flood is seeded with the reign and lasts three months
 	for day in 100:
 		var pending: Variant = session.kernel.state.pending_event
 		if pending != null:
 			session.run(&"apply_event_choice", [pending.choices[0].choice_id])
-		var reply: DayReply = session.run(&"advance_day")
-		for line: Dictionary in reply.hazards:
-			said.append(Words.text(session.kernel.names, line))
+		session.run(&"advance_day")
 		if said.has("Virange洪水已经过去。"):
 			break
 	assert_has(said, "Virange洪水已经过去。")

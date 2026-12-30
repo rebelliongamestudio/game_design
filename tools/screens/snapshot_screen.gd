@@ -1713,7 +1713,7 @@ func _lay_supply_front() -> void:
 				session.fixture(func(s: GameState) -> void: s.supply_lines[code] = rec)
 				var ev: Array = [] if _supply_front_before else SupplyLines.day_step(repo, session.kernel.state)
 				print("supply-front: %s at %s fed from %s at %s -> %s; news %s" % [code, at, t, b.at,
-					SupplyLines.state_of(session.kernel.state, code), SupplyLines.news(repo, session.kernel.state, ev)])
+					SupplyLines.state_of(session.kernel.state, code), ev])
 				return
 	print("supply-front: no land regiment has a realm town ahead of it (%d towns); codes %s" % [towns.size(),
 		session.kernel.state.regiments.keys().filter(func(c: String) -> bool: return _supply_front_reg == "" or c.begins_with(_supply_front_reg.left(12)))])

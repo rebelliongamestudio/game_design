@@ -444,7 +444,7 @@ func pick_at(pos: Vector2) -> MapTarget: return _picker.pick_at(pos) if _loaded 
 func opens_stack(picked: MapTarget) -> bool: return _loaded and _hud.armies().opens_stack(picked)
 func close_stack() -> bool: return _loaded and _hud.armies().close_stack()
 ## A day has ended: what of its supply the map shows (Map3DLayerTownCarts).
-func show_supply(events: Array) -> void: _town_carts.show_day(events)
+func show_supply(events: Array[KernelEvent]) -> void: _town_carts.show_day(events)
 
 func screen_pos_of_px(pack_px: Vector2) -> Variant: return _input.route.screen_of(pack_px) if _loaded else null  # the march confirm keeps off the route
 func selected_army() -> String: return "" if _selection.armies().is_empty() else _selection.armies()[0]

@@ -1,36 +1,70 @@
 class_name DayNews
 extends RefCounted
-## The news bar's lines (messages) for one completed day, in the order they are said: works completed, the
-## columns that arrived (they march before the couriers ride, TickEngine), the attacks that ended,
-## the couriers, the supply lines, buildings newly idle, the month's hazards,
-## the raids, the sieges. The works' milestones are ShellDay's (announce_milestones).
+## The news bar's lines (messages) for the events of a day that is over, in the order they are said: works
+## completed, the columns that arrived, the attacks that ended, the couriers, the supply lines, buildings
+## newly idle, the month's hazards, the raids, the sieges. The works' milestones are ShellDay's
+## (announce_milestones).
 
-static func lines(data: DataRepository, state: GameState, out: DayReply) -> Array:
+const __CAPITAL_HEADLINES: Array[StringName] = [&"town_besieged", &"town_lost"]
+const __TOWNS: Dictionary[StringName, String] = {&"town_besieged": "begin", &"storm_repulsed": "repulsed",
+	&"siege_lifted": "lifted", &"town_lost": "fallen", &"town_freed": "liberated"}
+
+
+static func lines(data: DataRepository, state: GameState, events: Array[KernelEvent]) -> Array:
 	var said: Array = []
-	for w: Dictionary in out.finished:
-		said.append(Msg.make("news.manor.built", {"building": String(w["building"]), "manor": int(w["cell"])}))
-	for code: String in out.arrived:
-		if __stopped_by_our_own(data, state, code):
-			continue
-		var arrived: Variant = ArmyMarch.arrival_headline(data, state, code)
-		if not Msg.is_blank(arrived):
-			said.append(arrived)
-	said.append_array(out.attacks_ended)
-	said.append_array(CourierNews.news(data, out.couriers))
+	for event in events:
+		if event is KernelEvent.WorkFinished:
+			said.append(Msg.make("news.manor.built", {"building": event.building, "manor": event.cell}))
+	for event in events:
+		if event is KernelEvent.ColumnArrived and not __stopped_by_our_own(data, state, event.regiment):
+			var arrived: Variant = ArmyMarch.arrival_headline(data, state, event.regiment)
+			if not Msg.is_blank(arrived):
+				said.append(arrived)
+	for event in events:
+		if event is KernelEvent.AttackEnded:
+			said.append(event.said)
+	said.append_array(CourierNews.news(data, events.filter(func(event: KernelEvent) -> bool: return event is KernelEvent.OfCourier).map(
+		func(event: KernelEvent.OfCourier) -> Dictionary: return event.row)))
 	# a supply line broken because its town now lies ahead of the column,
 	# and flowing again (checked daily): said once each
-	said.append_array(SupplyLines.news(data, state, out.supply))
+	for event in events:
+		if event is KernelEvent.SupplyBarred:
+			said.append(SupplyLines.words("front_news", {"regiment": event.regiment, "town": event.town, "days": 0}))
+		elif event is KernelEvent.SupplyOpenAgain:
+			said.append(SupplyLines.words("front_cleared_news", {"regiment": event.regiment, "town": event.town, "days": 0}))
 	# A building that first stands idle for want of inputs, once.
-	for w: Dictionary in out.idled:
-		said.append(Msg.make("news.manor.stands_idle", {"building": String(w["building"]), "manor": int(w["cell"]),
-			"how": IndustrySystem.idle_words(w["missing"] as Array)}))
+	for event in events:
+		if event is KernelEvent.BuildingIdle:
+			said.append(Msg.make("news.manor.stands_idle", {"building": event.building, "manor": event.cell,
+				"how": IndustrySystem.idle_words(event.missing)}))
 	# a plague's toll, a flood's end
-	said.append_array(out.hazards)
+	for event in events:
+		if event is KernelEvent.HazardNews:
+			said.append(event.said)
 	# A raid begun or a beaten raider's spoils: the letter
 	# carries the whole story, the bar its one line.
-	said.append_array(RaidSystem.headlines(out.raids))
-	said.append_array(SiegeSystem.headlines(data, state, out.sieges))
-	return said
+	for event in events:
+		if event is KernelEvent.RaidBegan:
+			said.append(Msg.make("news.raid.begin", {"place": event.place, "spoils": 0}))
+		elif event is KernelEvent.RaidSpoils:
+			said.append(Msg.make("news.raid.spoils", {"place": event.place, "spoils": event.spoils}))
+	return said + __of_towns(data, state, events)
+
+
+## A town of the crown's besieged, a storm thrown back, a siege lifted, a town fallen, a town free again: in the
+## events' order, those of the capital last, for the bar shows the last one said first.
+static func __of_towns(data: DataRepository, state: GameState, events: Array[KernelEvent]) -> Array:
+	var capital := data.capital_of(data.resolve_realm("player_realm"))
+	var out: Array = []
+	var of_the_capital: Array = []
+	for event in events:
+		if not __TOWNS.has(event.kind):
+			continue
+		var turn: KernelEvent.OfTown = event
+		var here: bool = capital != null and turn.town == capital.code
+		var key := "news.siege." + __TOWNS[turn.kind] + ("_capital" if here and turn.kind in __CAPITAL_HEADLINES else "")
+		(of_the_capital if here else out).append(Msg.make(MissiveLog.told_of(state, turn.host, key), {"town": turn.town}))
+	return out + of_the_capital
 
 
 ## A column that came to rest only because another of the crown's stands in its way: our own
