@@ -263,7 +263,8 @@ func test_a_unit_stands_as_a_figure_for_each_hundred_of_its_men() -> void:
 	# a unit past that most is never made, so no block is drawn larger than its cell
 	var origin: MilitaryCohort = state.military_cohorts[state.military_rosters[code].cohort_ids[0]]
 	var path := WorldField.people_path(origin.source_province, origin.source_population_field)
-	state.world[path] = maxi(int(WorldFigures.value_of(repo, state, path)), MilitaryCohort.held_from(state, origin.source_province, origin.source_population_field) + 20000)
+	state.land.set_people(origin.source_province, origin.source_population_field,
+		maxi(int(WorldFigures.value_of(repo, state, path)), MilitaryCohort.held_from(state, origin.source_province, origin.source_population_field) + 20000))
 	var before := SaveLoad.state_hash(state)
 	var refused := MilitaryRoster.mobilize(repo, state, "oversized-model-input", [MilitaryCohort.of("oversized-model-input", code, origin.source_province, origin.source_population_field,
 			"commoner", 10000)], "Rejected oversized model fixture")

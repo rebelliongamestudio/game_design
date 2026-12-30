@@ -23,6 +23,7 @@ var manors_revision := 0      ## a manor changed its province: what goes by the 
 var houses_revision := 0      ## a manor changed its house
 var yields_revision := 0      ## a building, a focus or an idle mark moved: what the manors bring
 var held_revision := 0        ## a town was taken by arms or is free again, or its occupation was written
+var people_revision := 0      ## the people of a province moved
 ## The towns taken by arms, by id, the first taken first. Two may have taken the same manor.
 var occupied: Array[int] = []
 ## The towns whose walls a siege left damaged, by id, the first battered first.
@@ -42,12 +43,15 @@ var waiting: Dictionary[String, Dictionary] = {}
 ## idle buildings -> their codes; and of the towns, by code, the regiment in the seat, the stores, the crown's wall, the
 ## occupation.
 const KEYS: Array[String] = ["province_owner", "manor_province", "manor_owner", "manor_buildings", "manor_works", "manor_focus",
-	"workshop_rate", "idle_buildings", "town_seat", "town_stock", "town_walls", "wall_damage", "occupations"]
+	"workshop_rate", "idle_buildings", "town_seat", "town_stock", "town_walls", "wall_damage", "occupations", "province_rural", "province_urban"]
 const OF_TOWNS: Array[String] = ["town_seat", "town_stock", "town_walls", "wall_damage", "occupations"]
 const LISTS: Array[String] = ["town_walls", "wall_damage"]   ## a list in the save: each row names its town
-const ENCODED: Array[String] = ["manor_works", "workshop_rate", "town_stock", "town_walls", "wall_damage", "occupations"]   ## a whole number of these is a word in the save
+## Which figure of a province each of these tables has, by the name the world ledger has for it.
+const OF_PEOPLE: Dictionary[String, String] = {"province_rural": "rural_population", "province_urban": "urban_population"}
+const ENCODED: Array[String] = ["manor_works", "workshop_rate", "town_stock", "town_walls", "wall_damage", "occupations",
+	"province_rural", "province_urban"]   ## a whole number of these is a word in the save
 const REVISIONS: Array[StringName] = [&"revision", &"tree_revision", &"manors_revision", &"houses_revision", &"yields_revision",
-	&"held_revision"]
+	&"held_revision", &"people_revision"]
 
 
 # --- As a reign begins ---------------------------------------------------------------
@@ -85,7 +89,10 @@ func lay(under: LandMap) -> void:
 	seated = {}
 	for key in KEYS.slice(2):
 		for code: String in said[key]:
-			if key in OF_TOWNS:
+			if key in OF_PEOPLE:
+				if under.province_ids.has(code):
+					set_people(code, OF_PEOPLE[key], int(said[key][code]))
+			elif key in OF_TOWNS:
 				if under.town_ids.has(code):
 					__take_in_town(code, key, said[key][code])
 			elif under.manor_ids.has(int(code)):
@@ -290,6 +297,24 @@ func move_province(code: String, realm: String) -> void:
 	if here.parent == to:   # it came back, before this save was written
 		return
 	__hang(here.id, to)
+
+
+## The people of the province `code` from now on; `field` is "rural_population" or "urban_population".
+func set_people(code: String, field: String, people: int) -> void:
+	var here := __write(__id(map.province_ids, code)) as Province
+	if field == "rural_population":
+		here.rural = people
+	else:
+		here.urban = people
+	people_revision = revision
+
+
+## The same figure as it stands, -1 where nothing says.
+func people_of(code: String, field: String) -> int:
+	var here := province(code)
+	if here == null:
+		return -1
+	return here.rural if field == "rural_population" else here.urban
 
 
 ## Brings the manors `cells` into the province `code`. A town goes with the manor it stands in; a manor hangs under the
@@ -646,6 +671,16 @@ func __of_the_manors() -> Dictionary[String, Dictionary]:
 	var there := joined()
 	for cell in there:
 		out["manor_province"][str(cell)] = there[cell]
+	var written_provinces: Array[int] = []
+	written_provinces.assign(changed.keys().filter(func(id: int) -> bool: return id >= Place.PROVINCE and id < Place.TOWN))
+	written_provinces.sort()
+	for id in written_provinces:
+		var here := provinces[id - Place.PROVINCE]
+		var begun := map.begins.provinces[id - Place.PROVINCE]
+		if here.rural != begun.rural:
+			out["province_rural"][here.code] = here.rural
+		if here.urban != begun.urban:
+			out["province_urban"][here.code] = here.urban
 	var ids: Array[int] = []
 	ids.assign(changed.keys().filter(func(id: int) -> bool: return id >= Place.MANOR))
 	ids.sort()

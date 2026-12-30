@@ -145,6 +145,14 @@ static func __population(repo: DataRepository, state: GameState, out: Array[Stri
 			__want(out, absf(base + float(told.get(path, 0.0)) - float(state.world[path])) < 0.01,
 				"%s began at %s, was moved by %s and is %s" % [path, base, told.get(path, 0.0), state.world[path]])
 		__want(out, row != null, "%s is in no schema" % path)
+	for province: String in repo.provinces:
+		for field: String in WorldField.PEOPLE:
+			var path := WorldField.people_path(province, field)
+			var base := none.land.people_of(province, field)
+			var now := state.land.people_of(province, field)
+			if now != base:
+				__want(out, absf(base + float(told.get(path, 0.0)) - now) < 0.01,
+					"%s began at %s, was moved by %s and is %s" % [path, base, told.get(path, 0.0), now])
 
 
 static func __units(repo: DataRepository, state: GameState, out: Array[String]) -> void:

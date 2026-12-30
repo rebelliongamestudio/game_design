@@ -217,11 +217,25 @@ func __move_something() -> void:
 	var codes := repo.provinces.keys()
 	__work_a_manor(repo.manors.keys().pick_random())
 	__work_a_town(repo.burgs.keys().pick_random())
+	if randi() % 2 == 0:
+		land.set_people(codes.pick_random(), WorldField.PEOPLE.pick_random(), randi() % 9000)
 	if randi() % 3 == 0:
 		land.move_province(codes.pick_random(), repo.kingdoms.keys().pick_random())
 	else:
 		var from: String = codes.filter(func(code: String) -> bool: return not land.manors_of(code).is_empty()).pick_random()
 		land.join(Array(land.manors_of(from)).slice(0, 1 + randi() % 4), codes.pick_random())
+
+
+func test_a_save_names_the_people_that_are_not_as_the_map_has_them() -> void:
+	var code: String = repo.provinces.keys()[0]
+	var begun := land.people_of(code, "rural_population")
+	assert_eq(begun, repo.provinces[code].rural_population)
+	land.set_people(code, "rural_population", begun + 5)
+	assert_eq(land.tables()["province_rural"], {code: begun + 5})
+	assert_eq(land.tables()["province_urban"], {})
+	assert_eq(LandMap.of(repo).begins.province(code).rural, begun, "the map stays")
+	land.set_people(code, "rural_population", begun)
+	assert_eq(land.tables()["province_rural"], {}, "back as it began, nothing to save")
 
 
 ## The same to a town; what it was given goes again a third of the time.
