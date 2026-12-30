@@ -106,6 +106,8 @@ func __open(ctx: Map3DContext, at: Vector2, room: float) -> bool:
 				return false
 	if __ground.sea.has(at) or not __ground.clear_square(at, room):
 		return false
+	if not ctx.has_heights():
+		return true
 	var sea := float(ctx.meta.get("sea_y", 0.0))
 	for corner: Vector2 in [at + Vector2(-room, -room), at + Vector2(room, -room), at + Vector2(room, room), at + Vector2(-room, room)]:
 		if ctx.height_at(corner) <= sea:  # a shore's shallows

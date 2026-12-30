@@ -51,6 +51,11 @@ func _init(p_repo: DataRepository, p_meta: Dictionary, p_world: Node3D = null) -
 		terrain = world.get_node_or_null("Terrain3D")
 
 
+## Whether the world has ground whose heights are known; one without (the tests' empty world) has no shore either.
+func has_heights() -> bool:
+	return height_fn.is_valid() or (terrain != null and terrain.get("data") != null)
+
+
 ## Ground height at a world XZ: the terrain's where it has data, never below
 ## the sea plane.
 func height_at(xz: Vector2) -> float:

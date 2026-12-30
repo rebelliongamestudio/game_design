@@ -24,6 +24,15 @@ func test_on_open_ground_a_unit_stands_on_its_place() -> void:
 	assert_eq(__stands.of(__ctx, "a", Vector2(5, 7), 30.0), Vector2(5, 7))
 
 
+## Without a terrain every place would lie at the sea's height, and a search would try them all in vain.
+func test_a_world_without_terrain_has_no_shallows() -> void:
+	__town()
+	var on_land := __stands.of(__ctx, "a", Vector2(10, 0), 30.0)
+	__ctx.height_fn = Callable()
+	__stands.forget("a")
+	assert_eq(__stands.of(__ctx, "a", Vector2(10, 0), 30.0), on_land)
+
+
 func test_a_unit_in_a_town_stands_before_it() -> void:
 	__town()
 	var at := __stands.of(__ctx, "a", Vector2(10, 0), 30.0)
