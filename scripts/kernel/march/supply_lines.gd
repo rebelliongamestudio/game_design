@@ -217,17 +217,6 @@ static func slip_words(repo: DataRepository, state: GameState, code: String) -> 
 		"text": words("front_slip", {"town": town_of(state, code)})}
 
 
-## What a day's courier events made of the supply points they brought
-## (CourierArrivals.deliver's `supply`): wagons that set out, and orders that
-## came to nothing. For the day's supply dispatch.
-static func delivered_events(couriers: Array[CourierRide]) -> Array[RegimentNews]:
-	var out: Array[RegimentNews] = []
-	for ride in couriers:
-		if ride is CourierRide.Orders:
-			out.append_array((ride as CourierRide.Orders).supply)
-	return out
-
-
 ## A front / front_cleared / set_out event in words (`key`: front_news,
 ## front_cleared_news, set_out_news).
 static func event_words(news: RegimentNews.Supply, key: String) -> Dictionary:
@@ -861,7 +850,7 @@ static func day_step(repo: DataRepository, state: GameState, today := SupplyToda
 			today.fed[code] = true
 		if dry != null:
 			events.append(dry)
-	events.append_array(TownsOnTheWay.day_step(repo, state, today))
+	TownsOnTheWay.day_step(repo, state, today)
 	var riding := _riding_orders(state)
 	var lines: Array = state.march.supply_lines.keys()
 	lines.sort()

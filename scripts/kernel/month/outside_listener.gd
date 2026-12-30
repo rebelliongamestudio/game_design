@@ -10,12 +10,21 @@ func subject() -> String:
 	return NAME
 
 
-## The battles that ended in the day that is over, in the order they did.
-static func battles_over(state: GameState) -> Array[BattleNews]:
-	var out: Array[BattleNews] = []
+## What came in a day, by kind, each in the order it did.
+class Heard:
+	extends RefCounted
+	var battles_over: Array[BattleNews] = []
+	var of_supply: Array[News] = []   ## FedOnTheWay, and what else the Marshal hears (RegimentTold)
+
+
+## Reads the inbox of the day that is over, which is empty then.
+static func of_the_day(state: GameState) -> Heard:
+	var out := Heard.new()
 	for news in NewsBus.collect(state, NAME):
 		if news is BattleOver:
-			out.append((news as BattleOver).end)
+			out.battles_over.append((news as BattleOver).end)
+		elif news is FedOnTheWay or news is RegimentTold:
+			out.of_supply.append(news)
 		else:
 			NewsBus.not_expected(NAME, news)
 	return out

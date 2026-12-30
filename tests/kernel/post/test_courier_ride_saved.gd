@@ -7,7 +7,6 @@ func test_each_ride_is_read_back_in_its_class() -> void:
 	var orders := CourierRide.Orders.new()
 	orders.what = CourierRide.LAPSED
 	orders.why = Msg.make("letter.receipt.gone")
-	orders.supply = [RegimentNews.of_supply(RegimentNews.ORDER_VOID, "a", "t")]
 	var decree := CourierRide.Decree.new()
 	decree.law = "tax_rate"
 	decree.reach = CourierRide.Reach.new()

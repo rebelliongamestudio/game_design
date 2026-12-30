@@ -98,8 +98,8 @@ static func ride_ahead(repo: DataRepository, state: GameState, c: Courier) -> Ah
 ## all of them, and one with what the others answer who had the same order that
 ## day (OrderLetters.file); a supply order riding to its town files none
 ## (the supply dispatch tells of it). His event is "delivered" when any order
-## was; a supply point adds what came of it as `supply` (SupplyLines.deliver, for
-## the day's dispatch). When none could be obeyed any more it adds `why`, the
+## was; what came of a supply point goes to the Marshal's letter by the bus (SupplyLines.deliver,
+## MarshalNews). When none could be obeyed any more it adds `why`, the
 ## last one's reason ("" where nothing says it).
 static func deliver(repo: DataRepository, state: GameState, c: Courier) -> CourierRide:
 	if c.is_king_report():
@@ -122,19 +122,16 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Couri
 	var asked := OrderLetters.asked_of(repo, state, c)
 	var type := Delivery.STALE
 	var delivered := false
-	var supplies: Array[RegimentNews] = []
 	for order in c.orders:
 		var done := deliver_one(repo, state, c, order)
 		type = done.type
 		delivered = delivered or type == Delivery.DELIVERED
 		said.append(done.said)
 		if done.supply != null:
-			supplies.append(done.supply)
 			MarshalNews.tell(repo, state, [done.supply])
 	var ride: CourierRide.Orders = CourierSystem.event_of(Delivery.DELIVERED if delivered else type, c)
 	if ride.what == CourierRide.LAPSED:
 		ride.why = said.back()
-	ride.supply = supplies
 	if c.to_town() == "":
 		OrderLetters.file(repo, state, c.target, c.issued, asked, said, delivered)
 	return ride

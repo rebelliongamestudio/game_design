@@ -181,7 +181,7 @@ func __run_phases(state: GameState, parts: int) -> Day:
 
 ## The day is over: what it leaves to tell.
 func __end_day(state: GameState, ended: int, report: TickReport) -> Day:
-	battles_over = OutsideListener.battles_over(state)
+	outside = OutsideListener.of_the_day(state)
 	var over := state.day_resolution
 	state.day_resolution = null
 	ArmyGroups.let_go(data, state)
@@ -254,8 +254,6 @@ func __restore_day(journal: DayJournal) -> void:
 	day_battles = BattleNews.copy_of(journal.battles)
 	day_siege = WarNews.copies_of(journal.sieges)
 	day_raid = WarNews.copies_of(journal.raids)
-	day_supply = RegimentNews.copies_of(journal.supply)
-	day_conduct = RegimentNews.copies_of(journal.conduct)
 
 
 ## One phase; with `in_parts` the pieces of a long phase and of a tactical substep run one a call (RUNNING while more are left).
@@ -335,21 +333,16 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 		"SUPPLY_AND_CONDUCT":
 			return __run_pieces([
 				func() -> void:
-					day_supply = SupplyLines.delivered_events(day_couriers)
 					__supply = SupplyToday.new()
-					day_supply.append_array(SupplyLines.day_step(data, state, __supply)),
+					SupplyLines.day_step(data, state, __supply),
 				func() -> void:
 					ArmyStores.eat_day(data, state, __supply)
 					EnemyHostMarch.eat_day(data, state),
 				func() -> void: ArmyStores.hunger_day(data, state, __supply),
 				func() -> void:
-					day_conduct = ArmyConduct.day_step(data, state, __supply)
+					ArmyConduct.day_step(data, state, __supply)
 					RecruitmentSystem.step_day(data, state),
-				func() -> void:
-					day_supply.append_array(SupplyLines.warn_day(data, state, __supply))
-					var today := DayResolution.edit_of(state)
-					today.journal.supply = RegimentNews.copies_of(day_supply)
-					today.journal.conduct = RegimentNews.copies_of(day_conduct),
+				func() -> void: SupplyLines.warn_day(data, state, __supply),
 			], in_parts)
 		"DAILY_ECONOMY":
 			return __run_pieces([
@@ -544,20 +537,12 @@ var day_arrivals: Array = []
 ## The couriers' events of the last day (CourierArrivals.ride_day), for the news bar.
 var day_couriers: Array[CourierRide] = []
 
-## The supply lines' events of the last day (SupplyLines.day_step), for the
-## marshal's dispatches.
-var day_supply: Array[RegimentNews] = []
-
-## The foraging and desertion events of the last day (ArmyConduct.day_step),
-## for the marshal's report.
-var day_conduct: Array[RegimentNews] = []
-
 ## The battles' events of the last day (BattleDay.settle_day), for the
 ## battle report.
 var day_battles: Array[BattleNews] = []
 
-## The battles that ended in the last day, for whoever is told outside the kernel (OutsideListener). Never saved.
-var battles_over: Array[BattleNews] = []
+## What the bus brought in the last day for whoever is told outside the kernel (DayEvents). Never saved.
+var outside := OutsideListener.Heard.new()
 
 ## The sieges' events of the last day (HostSieges.settle_day), the quiet
 ## siege_day included; LettersOfTheDay says which letter tells of them.

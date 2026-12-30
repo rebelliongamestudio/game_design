@@ -29,7 +29,8 @@ static func table() -> NewsTable:
 		UnitEmptied: {RegimentsListener: ON_TURN},
 		UnitLeftService: {RegimentsListener: ON_TURN},
 		UnitLeft: {EnemyListener: ON_TURN, CouncilListener: ON_TURN},
-		RegimentTold: {LettersListener: ON_TURN},
+		RegimentTold: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
+		FedOnTheWay: {OutsideListener: ON_TURN},
 		HostTold: {LettersListener: ON_TURN},
 		BattleOver: {CouncilListener: ON_TURN, LettersListener: ON_TURN, OutsideListener: ON_TURN},
 	})

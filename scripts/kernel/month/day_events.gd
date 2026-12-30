@@ -5,9 +5,9 @@ extends RefCounted
 ## order its rules wrote them. The columns that arrived in the tactical steps come before the battles that ended in them.
 
 ## `works` are the works that came far enough to be news (advanced); `idled` and `hazards` are the month's, empty on any other day
-## (TickEngine.newly_idle, month_hazard_news); `battles_over` the battles that ended in it (TickEngine.battles_over).
+## (TickEngine.newly_idle, month_hazard_news); `outside` what the bus brought (OutsideListener).
 static func of(journal: DayJournal, day: int, idled: Array, hazards: Array, works: Array[KernelEvent] = [],
-		battles_over: Array[BattleNews] = []) -> Array[KernelEvent]:
+		outside := OutsideListener.Heard.new()) -> Array[KernelEvent]:
 	var out: Array[KernelEvent] = []
 	for work: Dictionary in journal.works:
 		out.append(KernelEvent.WorkFinished.new(int(work["cell"]), String(work["building"])))
@@ -19,7 +19,7 @@ static func of(journal: DayJournal, day: int, idled: Array, hazards: Array, work
 		out.append(KernelEvent.OfCourier.new(ride.clone() as CourierRide))
 	for code: String in journal.arrivals:
 		out.append(KernelEvent.ColumnArrived.new(code))
-	out.append_array(__battles_over(battles_over))
+	out.append_array(__battles_over(outside.battles_over))
 	for news in journal.sieges:
 		var turn := __of_town(news as SiegeNews.Before)
 		if turn != null:
@@ -32,7 +32,7 @@ static func of(journal: DayJournal, day: int, idled: Array, hazards: Array, work
 	for said: Dictionary in journal.attacks_ended:
 		if CampBurning.is_end(said):   # a camp is burnt once the day's fighting is over
 			out.append(KernelEvent.AttackEnded.new(said))
-	for news in journal.supply:
+	for news in outside.of_supply:
 		var turn := __of_supply(news)
 		if turn != null:
 			out.append(turn)
@@ -65,12 +65,15 @@ static func __of_town(news: SiegeNews.Before) -> KernelEvent:
 	return null
 
 
-## A turn of a supply line; null for what the Marshal's letters alone tell (ArmyLetters).
-static func __of_supply(news: RegimentNews.Supply) -> KernelEvent:
-	match news.kind:
-		RegimentNews.FED: return KernelEvent.ColumnFed.new(news.regiment, news.town, (news as RegimentNews.Fed).units)
-		RegimentNews.FRONT: return KernelEvent.SupplyBarred.new(news.regiment, news.town)
-		RegimentNews.FRONT_CLEARED: return KernelEvent.SupplyOpenAgain.new(news.regiment, news.town)
+## A turn of a supply line, or a column fed on its way; null for what the Marshal's letters alone tell (ArmyLetters).
+static func __of_supply(news: News) -> KernelEvent:
+	if news is FedOnTheWay:
+		var fed: FedOnTheWay = news
+		return KernelEvent.ColumnFed.new(fed.regiment, fed.town, fed.units)
+	var what := (news as RegimentTold).what
+	match what.kind:
+		RegimentNews.FRONT: return KernelEvent.SupplyBarred.new(what.regiment, (what as RegimentNews.Supply).town)
+		RegimentNews.FRONT_CLEARED: return KernelEvent.SupplyOpenAgain.new(what.regiment, (what as RegimentNews.Supply).town)
 	return null
 
 

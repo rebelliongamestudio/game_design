@@ -68,9 +68,16 @@ func _held(c := "") -> int:
 	return s.regiments[c if c != "" else code].supplies
 
 
+## A day's draws, as [regiment, town, units].
 func _draw(today := SupplyToday.new()) -> Array:
 	today.day = s.absolute_day()
-	return TownsOnTheWay.day_step(repo, s, today)
+	TownsOnTheWay.day_step(repo, s, today)
+	return _fed()
+
+
+func _fed() -> Array:
+	return OutsideListener.of_the_day(s).of_supply.filter(func(news: News) -> bool: return news is FedOnTheWay).map(
+		func(news: FedOnTheWay) -> Array: return [news.regiment, news.town, news.units])
 
 
 func test_a_column_fills_its_load_from_the_town_it_passes() -> void:
@@ -78,7 +85,7 @@ func test_a_column_fills_its_load_from_the_town_it_passes() -> void:
 	var need := Forage.need_of(repo, s, code)
 	var today := SupplyToday.new()
 	var ev := _draw(today)
-	assert_eq(StateRecord.save_list(ev), [{"type": RegimentNews.FED, "regiment": code, "town": town, "units": need}])
+	assert_eq(ev, [[code, town, need]])
 	assert_eq(_held(), held + need)
 	assert_eq(Forage.need_of(repo, s, code), 0, "its load is full")
 	assert_eq(TownStores.stock_of(s, town).total(), 1000 - need)
@@ -86,10 +93,9 @@ func test_a_column_fills_its_load_from_the_town_it_passes() -> void:
 
 
 func test_the_day_of_the_supply_lines_runs_it_and_no_letter_tells_it() -> void:
-	var ev := SupplyLines.day_step(repo, s)
-	var fed := ev.filter(func(e: RegimentNews) -> bool: return e.kind == RegimentNews.FED)
-	assert_eq(fed.size(), 1)
-	assert_eq(LettersListener.of_the_day(s).of_regiments.filter(func(e: RegimentNews) -> bool: return e.kind == RegimentNews.FED), [] as Array[RegimentNews])
+	SupplyLines.day_step(repo, s)
+	assert_eq(_fed().size(), 1)
+	assert_eq(LettersListener.of_the_day(s).of_regiments.filter(func(e: RegimentNews) -> bool: return e.regiment == code), [] as Array[RegimentNews])
 
 
 func test_a_load_that_lacks_little_sends_for_nothing() -> void:
@@ -143,7 +149,7 @@ func test_a_town_keeps_what_its_garrison_needs() -> void:
 	_stock(keeps + 5)
 	var ev := _draw()
 	assert_eq(ev.size(), 1)
-	assert_eq(ev[0].units, 5, "what it has beyond that")
+	assert_eq(ev[0][2], 5, "what it has beyond that")
 	assert_eq(_draw(), [], "and then no more")
 
 
@@ -154,8 +160,8 @@ func test_several_columns_share_what_a_town_can_spare() -> void:
 	var has: int = (needs[code] + needs[other]) / 2
 	_stock(has)
 	var got := {}
-	for e: RegimentNews in _draw():
-		got[e.regiment] = e.units
+	for fed: Array in _draw():
+		got[fed[0]] = fed[2]
 	assert_eq(got[code] + got[other], has)
 	for c: String in got:
 		assert_almost_eq(float(got[c]) / needs[c], 0.5, 0.1, "each its share of what it asked for")

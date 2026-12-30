@@ -341,7 +341,7 @@ func test_an_order_with_the_columns_courier_says_it_in_the_receipt() -> void:
 	_falls(of[2])
 	var ev := CourierArrivals.deliver(repo, s, s.couriers[0]) as CourierRide.Orders
 	assert_eq(ev.what, Delivery.LAPSED)
-	assert_true(ev.supply.is_empty(), "no dispatch beside the receipt")
+	assert_eq(LettersListener.of_the_day(s).of_regiments.size(), 0, "no dispatch beside the receipt")
 	assert_eq(SupplyLines.town_of(s, of[0]), of[1])
 	var letter: Missive = s.missives.back()
 	assert_eq(letter.kind, "receipt")
