@@ -43,7 +43,7 @@ func __lines() -> Dictionary:
 ## The first regiment of the rebels, seen today with `men`.
 func __see(men: int) -> void:
 	var code: String = EnemyHost.columns_of(s, s.revolt.host)[0]
-	Sighting.record(s, code, Sighting.unit_entry(s, code, Sighting.SEEN, men))
+	Sighting._record(s, code, Sighting.unit_entry(s, code, Sighting.SEEN, men))
 
 
 func __town(code: String) -> String:

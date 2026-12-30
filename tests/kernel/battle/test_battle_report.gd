@@ -280,7 +280,7 @@ func test_report_numbers_come_from_the_engine() -> void:
 	assert_string_contains(text, "%s: %d dead, %d wounded" % [p_label, pr.dead, pr.wounded])
 	# the enemy's as our men's count: the fog's estimate of its dead and wounded
 	var fr := results[f]
-	var span := SpySystem.estimate(repo, fr.dead + fr.wounded,
+	var span := SpySystem._estimate(repo, fr.dead + fr.wounded,
 		int(repo.bal("battle_foe_estimate_quality")), 0, repo.intel_facts["foe_losses"].round_to)
 	assert_string_contains(text, "%d–%d" % [int(span[0]), int(span[1])], "the enemy's losses as a span")
 	# and the state agrees with what the letter says (the dead are the state's dead)

@@ -37,7 +37,7 @@ func __lose(lost: String) -> void:
 
 func __see(men: int, about: String, off := Vector2i.ZERO) -> void:
 	var code := GHOST + about
-	Sighting.record(s, code, Sighting.make(Sighting.KIND_UNIT, code, Play.town_m(data, about) + off, s.absolute_day(), Sighting.SEEN, men))
+	Sighting._record(s, code, Sighting._make(Sighting.KIND_UNIT, code, Play.town_m(data, about) + off, s.absolute_day(), Sighting.SEEN, men))
 
 
 ## The men the king could send before anybody is called.

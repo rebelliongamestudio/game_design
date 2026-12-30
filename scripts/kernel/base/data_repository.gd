@@ -148,7 +148,7 @@ var ledger_static_nodes: Array[LedgerStaticNode] = []
 var ledger_static_links: Array[LedgerStaticLink] = []
 ## data/ledger/ledger_governance.csv by flow_type (Governance).
 var ledger_governance: Dictionary[String, GovernedFlow] = {}
-## By key (SpySystem.fact_of).
+## By key (SpySystem._fact_of).
 var intel_facts: Dictionary[String, IntelFact] = {}
 ## data/intel/spy_difficulty.csv: key -> per mille added to a spy's quality roll.
 var spy_difficulty: Dictionary = {}

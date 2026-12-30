@@ -32,13 +32,18 @@ class KnownRoad:
 
 
 ## The word for a host on the rung `hunger` (EnemyHost.HUNGER).
-static func word_of(hunger: String) -> String:
+static func __word_of(hunger: String) -> String:
 	match hunger:
 		"":
 			return AMPLE
 		"forage":
 			return TIGHT
 	return STARVING
+
+
+## Turns when the crown is told of a host's food, or forgets what it was told: a change key.
+static func news_key(state: GameState) -> int:
+	return StateRecord.revision_of_list(state.sight.enemy_food_news)
 
 
 ## What was last told of `host`, null for nothing.
@@ -58,8 +63,8 @@ static func note_day(repo: DataRepository, state: GameState) -> void:
 
 ## A spy's report has come in from `at` (PACK px): the hosts whose columns he counted there are news, told as
 ## note_day tells them.
-static func on_spy(repo: DataRepository, state: GameState, at: Vector2) -> void:
-	var counted := SpySystem.foe_codes_near(repo, state, at)
+static func _on_spy(repo: DataRepository, state: GameState, at: Vector2) -> void:
+	var counted := SpySystem._foe_codes_near(repo, state, at)
 	for host: String in EnemyHost.host_codes(state):
 		__note(repo, state, host, Sighting.SPY, counted)
 
@@ -72,7 +77,7 @@ static func is_known(repo: DataRepository, state: GameState, event: HostNews.Foo
 		return false
 	if not event.news in [CUT, OPEN]:
 		return true
-	return road_of(repo, state, news, HostRoad.blockers(repo, state)).cut_by == (event.by if event.news == CUT else "")
+	return __road_of(repo, state, news, HostRoad.blockers(repo, state)).cut_by == (event.by if event.news == CUT else "")
 
 
 ## The roads the crown knows of, in the order of the news.
@@ -82,13 +87,13 @@ static func roads(repo: DataRepository, state: GameState) -> Array[KnownRoad]:
 	for news in state.sight.enemy_food_news:
 		if ours == null:
 			ours = HostRoad.blockers(repo, state)
-		out.append(road_of(repo, state, news, ours))
+		out.append(__road_of(repo, state, news, ours))
 	return out
 
 
 ## The road of `news`: from the camp, through the town it had taken, to where the host stood that day. Nothing rolls on
 ## the part from a camp that is burned, and only a cut behind the town still stops anything.
-static func road_of(repo: DataRepository, state: GameState, news: EnemyFoodNews, ours: SupplyLines.Foes) -> KnownRoad:
+static func __road_of(repo: DataRepository, state: GameState, news: EnemyFoodNews, ours: SupplyLines.Foes) -> KnownRoad:
 	var out := KnownRoad.new()
 	out.host = news.host
 	out.age = __age(repo, state, news)
@@ -132,12 +137,12 @@ static func known_camps(repo: DataRepository, state: GameState) -> Array[String]
 
 
 ## The facts a spy at `at` (PACK px) reports of the depots he can see from there, an estimate as all his figures are.
-static func depot_facts(repo: DataRepository, state: GameState, at: Vector2, q: int, bias: int) -> Array[Missive.Fact]:
+static func _depot_facts(repo: DataRepository, state: GameState, at: Vector2, q: int, bias: int) -> Array[Missive.Fact]:
 	var out: Array[Missive.Fact] = []
-	var known := SpySystem.fact_of(repo, DAYS_FACT)
+	var known := SpySystem._fact_of(repo, DAYS_FACT)
 	for host: String in EnemyHost.host_codes(state):
 		if EnemyHost.of(state, host).parent == "" and HostDepots.has_one(repo, state, host) and __near_camp(repo, state, host, at):
-			var days := SpySystem.estimate(repo, HostDepots.days_left(repo, state, host), q, bias, known.round_to)
+			var days := SpySystem._estimate(repo, HostDepots.days_left(repo, state, host), q, bias, known.round_to)
 			out.append(Missive.Span.new("%s@%s" % [DAYS_FACT, host], known.named(), int(days[0]), int(days[1])))
 	return out
 
@@ -151,7 +156,7 @@ static func say_on(card: FactCard, repo: DataRepository, state: GameState, host:
 	if news.word == STARVING and __age(repo, state, news) == 0:
 		card.say("foe_doing", Msg.make("card.foe_food.stands"))
 	card.say("foe_food", Msg.make("card.foe_food." + news.word))
-	var road := road_of(repo, state, news, HostRoad.blockers(repo, state))
+	var road := __road_of(repo, state, news, HostRoad.blockers(repo, state))
 	if HostDepots.is_burnt(repo, state, host):   # whoever burned it was the king's: he knows
 		card.say("foe_road", Msg.make("card.foe_food.camp_burnt") if news.town == "" \
 			else Msg.make("card.foe_food.road_cut", {"regiment": road.cut_by}) if road.cut_by != "" \
@@ -179,7 +184,7 @@ static func camp_card(repo: DataRepository, state: GameState, host: String) -> F
 		card.say("camp_news", Msg.make("card.camp.burnt_on", {"date": Calendar.date_of_day(day)}))
 		return card
 	var count := __count(repo, state, host)
-	card.say("camp_days", (count.fact as Missive.Fact).told() if count != null else Intel.unclear())
+	card.say("camp_days", (count.fact as Missive.Fact).told() if count != null else Intel._unclear())
 	card.say("camp_refill", Msg.make("card.camp.refill"))
 	var news := news_of(state, host)
 	if count != null and (news == null or count.letter.day >= news.day):
@@ -219,8 +224,8 @@ static func __note(repo: DataRepository, state: GameState, host: String, source:
 			return
 		column = others[0]
 	var taken := Occupation.behind(state, host)
-	var word := word_of(record.hunger)
-	var news := EnemyFoodNews.make(host, state.absolute_day(), source, word, state.foes[column].at(), taken.town if taken != null else "")
+	var word := __word_of(record.hunger)
+	var news := EnemyFoodNews._make(host, state.absolute_day(), source, word, state.foes[column].at(), taken.town if taken != null else "")
 	var last := news_of(state, host)
 	state.sight.hear_of_food(news)
 	if last == null and HostDepots.has_one(repo, state, host):

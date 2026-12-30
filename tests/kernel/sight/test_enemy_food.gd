@@ -214,8 +214,8 @@ func test_the_card_of_a_host_says_what_is_known_of_its_food() -> void:
 func test_only_a_spy_at_the_camp_counts_the_depot() -> void:
 	__watch()
 	EnemyFood.note_day(repo, s)
-	assert_eq(EnemyFood.camp_card(repo, s, main).fact("camp_days").text, Intel.unclear())
-	var letter := SpySystem.report(repo, s, EnemyFood.camp_px(repo, s, main), 900, 0)
+	assert_eq(EnemyFood.camp_card(repo, s, main).fact("camp_days").text, Intel._unclear())
+	var letter := SpySystem._report(repo, s, EnemyFood.camp_px(repo, s, main), 900, 0)
 	var count := letter.fact("%s@%s" % [EnemyFood.DAYS_FACT, main]) as Missive.Span
 	assert_not_null(count)
 	assert_between(HostDepots.days_left(repo, s, main), count.lo, count.hi)
@@ -224,7 +224,7 @@ func test_only_a_spy_at_the_camp_counts_the_depot() -> void:
 	var told: Variant = EnemyFood.camp_card(repo, s, main).fact("camp_days").text
 	s.force.host_to_write(main).put_depot(0)
 	assert_eq(EnemyFood.camp_card(repo, s, main).fact("camp_days").text, told, "the card says what was told, not what is")
-	assert_null(SpySystem.report(repo, s, MapCoords.metres_to_pack(repo, Play.town_m(repo, TownStores.depot(repo, s))), 900, 0).fact(
+	assert_null(SpySystem._report(repo, s, MapCoords.metres_to_pack(repo, Play.town_m(repo, TownStores.depot(repo, s))), 900, 0).fact(
 		"%s@%s" % [EnemyFood.DAYS_FACT, main]), "from afar he counts nothing")
 
 

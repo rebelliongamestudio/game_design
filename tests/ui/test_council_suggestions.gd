@@ -131,7 +131,7 @@ func test_a_siege_ordered_stands_as_taken() -> void:
 		var town: String = TownStores.realm_towns(data, s)[0]
 		s.land.occupy(Occupation.make(town, data.resolve_realm("raider_realm"), data.resolve_realm("player_realm"), "",
 			EnemyHost.host_codes(s)[0], "", s.absolute_day(), {}))
-		Sighting.record(s, "seen", Sighting.make(Sighting.KIND_UNIT, "seen", MapManors.town_point_m(data, town), s.absolute_day(), Sighting.SEEN, 1)))
+		Sighting._record(s, "seen", Sighting._make(Sighting.KIND_UNIT, "seen", MapManors.town_point_m(data, town), s.absolute_day(), Sighting.SEEN, 1)))
 	var state := session.kernel.state
 	var report := session.kernel.current_report.clone()
 	report.suggestions = SuggestionGenerator.new(data, ActionSystem.new(data)).generate(state,

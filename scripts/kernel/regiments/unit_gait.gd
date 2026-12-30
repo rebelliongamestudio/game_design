@@ -82,7 +82,7 @@ static func key_point(repo: DataRepository, state: GameState, code: String, entr
 	var town := ArmyTerrain.town_at(repo, MapCoords.metres_to_pack(repo, dest))
 	if town == "" or not ArmyTasks.known_town(repo, state, town):
 		return ""
-	for sight: Sighting in state.sight.sightings.values():
+	for sight: Sighting in Sight.sightings(state).values():
 		var age := state.absolute_day() - sight.day
 		if sight.kind != Sighting.KIND_UNIT or not sight.source in [Sighting.SEEN, Sighting.SPY] \
 				or sight.men <= 0 or age < 0 or age > int(repo.bal("ghost_keep_days")):
