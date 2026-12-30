@@ -1412,7 +1412,7 @@ func _process(delta: float) -> void:
 			var cell := MapManors.find(session.kernel.data, _manor) if _manor != "first" else int(MapManors.manors_of_house(
 				session.kernel.data, session.kernel.state, MapManors.crown(session.kernel.state), session.kernel.data.resolve_realm("player_realm"))[0])
 			if _idle != "" and cell >= 0 and session.fixture(func(st: GameState) -> Variant: return ManorBuildings.build(session.kernel.data, st, cell, _idle, "snapshot: an idle building")):
-				session.fixture(func(s: GameState) -> void: s.idle_buildings[str(cell)] = [_idle])
+				session.fixture(func(s: GameState) -> void: SuiteData.stand_idle(s, cell, [_idle]))
 			if cell < 0:
 				push_error("no such manor: " + _manor)
 			else:

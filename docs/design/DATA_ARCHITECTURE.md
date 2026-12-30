@@ -152,10 +152,10 @@ flowchart TD
 flowchart LR
   subgraph IN["输入"]
     P1["provinces.csv 人口<br/>（可被 world 账本改写）"] -->|"MapManors.people_table<br/>分到各庄园，总和不变"| PPL["庄园人口（整数）"]
-    CELL["cells.csv 地形、biome"] -->|"manor_focus.csv default_on"| FOC["产业（或 state.manor_focus）"]
+    CELL["cells.csv 地形、biome"] -->|"manor_focus.csv default_on"| FOC["产业（或 Manor.focus）"]
     PROD["production.csv（城镇产出）"]
     GE["goods_economy.csv 价格、增长"]
-    BLD["state.manor_buildings + manor_buildings.csv 加成"]
+    BLD["Manor.buildings + manor_buildings.csv 加成"]
     RATE["该省在行的税率、关税<br/>（LawSystem.value）"]
     MORE["省里的路、停工的建筑、灾害"]
     BAL["balance.csv manor_tax_per_1000、tax_rate_base…"]
@@ -221,7 +221,7 @@ DEV MODE 把国王不知道的也显示出来，只改变显示什么，不改�
 
 ### 例 2：跨境买下一个庄园（运行时状态，牵动最广）
 
-- **改了什么**：`MANOR_BUY` 买下一个外国庄园，它的格子要挨着本国。`state.land` 里它改挂到新省份（存档记在 `manor_province`；并入接壤省份中月税最高的那个，`Annexation`）和 `manor_log`。庄园归那个省的家族；这本来就是没动过的庄园的默认主人，所以只有它以前易过主时才写 `manor_owner`。钱从**国库**付；本国境内的庄园从领主钱袋付。
+- **改了什么**：`MANOR_BUY` 买下一个外国庄园，它的格子要挨着本国。`state.land` 里它改挂到新省份（存档记在 `manor_province`；并入接壤省份中月税最高的那个，`Annexation`）和 `manor_log`。庄园归那个省的家族；这本来就是没动过的庄园的默认主人，所以只有它以前易过主时才写 `Manor.house`。钱从**国库**付；本国境内的庄园从领主钱袋付。
 - **怎么传导**：
   1. 它的人口从原省份移到新省份（`Annexation.join`）；格子上有城的，城也跟着走（`state.land.province_of_town`：问一座城归哪个省，都问它，不读地图包那一行）。
   2. `RealmBorders.province_loops` 把格子并进省界，国界、省界和王国的颜色都重画。
@@ -233,7 +233,7 @@ DEV MODE 把国王不知道的也显示出来，只改变显示什么，不改�
 
 ### 例 3：把一个庄园的产业从谷物改成铁矿（运行时状态）
 
-- **改了什么**：`MANOR_FOCUS` 写入 `manor_focus`。
+- **改了什么**：`MANOR_FOCUS` 写入那座庄园的 `focus`（`state.land.set_focus`，存档记在 `manor_focus`）。
 - **怎么传导**：新产业按 `manor_focus.csv` 的 `transition_ticks` 逐月爬升；产出从民用物资转到战略物资（`goods_economy.csv` 决定归哪一类）。月末战略物资存进各城镇的库存（`TownStores.deposit_month`）。部队从**指定的补给点**或所在的城镇取粮，所以多出来的物资只在那座城原本不够供时，才会一路变成存粮天数和士气；库存本来就够，多出来的只是存着。
 - **最后看到**：庄园卡的产出、账簿的物资流。地面的田地图案不变（§3.1）。
 

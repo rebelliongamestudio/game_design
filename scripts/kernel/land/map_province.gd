@@ -48,7 +48,7 @@ func figure(field: String) -> Variant:
 
 
 ## The house of a province by the pack, as a bare family name: what Character.family_name and
-## GameState.manor_owner carry.
+## Manor.house carry.
 static func house_name_of(repo: DataRepository, province_code: String) -> String:
 	var bound := String(repo.house_bindings.get(province_code, ""))
 	if bound != "":

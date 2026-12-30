@@ -337,7 +337,7 @@ func __endow(state: GameState, summoned: bool) -> void:
 	state.metrics["lord_gold"] = TREASURY
 	var manors := __repo.cells.keys().filter(func(c: int) -> bool: return MapManors.is_manor(__repo, c) and MapManors.is_crowns(__repo, state, c))
 	for cell: int in manors.slice(0, WORKSHOPS):
-		state.manor_buildings[str(cell)] = [ManorBuildings.WORKSHOP]
+		SuiteData.stand(state, cell, [ManorBuildings.WORKSHOP])
 	if summoned:
 		SuiteData.summoned(__repo, state)
 

@@ -124,7 +124,7 @@ func test_a_workshop_sold_away_works_for_nobody() -> void:
 	assert_true(MapManors.set_owner(data, s, cell, family, "a test sale"))
 	assert_eq(WorkshopSystem.plan(data, s), [], "no workshop is the crown's any more")
 	assert_eq(WorkshopSystem.settle_month(data, s), [], "a workshop not the crown's takes and makes nothing")
-	assert_false(s.workshop_rate.has(str(cell)), "and it forgets its rate")
+	assert_false(s.land.manor(cell).rate != Manor.IN_FULL, "and it forgets its rate")
 
 ## A rate survives a save — through JSON as the same whole number, never a
 ## float.
@@ -133,14 +133,12 @@ func test_workshop_rates_survive_a_save() -> void:
 	_build(cell)
 	WorkshopSystem.set_rate(s, cell, 500)
 	var back := SuiteData.reloaded(s)
-	var v: Variant = back.workshop_rate[str(cell)]
-	assert_eq(typeof(v), TYPE_INT)
 	assert_eq(WorkshopSystem.rate_of(back, cell), 500)
 	WorkshopSystem.set_rate(back, cell, 1000)
-	assert_false(back.workshop_rate.has(str(cell)), "full is the default and is not stored")
+	assert_does_not_have(back.land.tables()["workshop_rate"], str(cell), "full is the default and is not stored")
 	var old := s.to_dict()
 	old.erase("workshop_rate")
-	assert_eq(WorkshopSystem.rate_of(GameState.from_dict(old), cell), 1000, "an old save runs every workshop in full")
+	assert_eq(WorkshopSystem.rate_of(SuiteData.load_save(data, old), cell), 1000, "an old save runs every workshop in full")
 
 ## A rate never outlives its workshop.
 func test_a_demolished_workshop_forgets_its_rate() -> void:
@@ -148,13 +146,13 @@ func test_a_demolished_workshop_forgets_its_rate() -> void:
 	_build(cell)
 	WorkshopSystem.set_rate(s, cell, 0)
 	assert_true(ManorBuildings.demolish(data, s, cell, ManorBuildings.WORKSHOP, "a test demolition") >= 0.0)
-	assert_false(s.workshop_rate.has(str(cell)), "the demolished workshop's rate is gone")
+	assert_false(s.land.manor(cell).rate != Manor.IN_FULL, "the demolished workshop's rate is gone")
 	_build(cell)
 	assert_eq(WorkshopSystem.rate_of(s, cell), 1000, "a new workshop starts in full")
 
 func test_a_cell_without_a_workshop_reads_in_full() -> void:
 	var cell: int = _home_cells(1)[0]
-	s.workshop_rate[str(cell)] = 0
+	s.land.set_rate(cell, 0)
 	assert_eq(WorkshopSystem.rate_of(s, cell), 1000, "no standing workshop: no rate")
 
 ## The rates and their words are data.

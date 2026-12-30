@@ -238,7 +238,7 @@ func test_blocked_day_keeps_notifications_across_json_load() -> void:
 	var cell := int(cells[0])
 	assert_true(session.fixture(func(st: GameState) -> Variant: return ManorBuildings.start_work(session.kernel.data, st, cell, "chapel", "test")))
 	session.fixture(func(st: GameState) -> void:
-		var work := ManorWork.edit_of(st, 0)
+		var work := st.land.work_to_write(cell, "chapel")
 		work.days = 10
 		work.done = 2900)
 	var spy: Courier = session.fixture(func(st: GameState) -> Variant: return CourierSystem.dispatch_spy(session.kernel.data, st, Vector2(500, 300)))
@@ -250,7 +250,7 @@ func test_blocked_day_keeps_notifications_across_json_load() -> void:
 	root._process(8.0)
 	assert_false(root.report_popup().visible, "daily notices wait until completion")
 	assert_gt(session.kernel.state.next_missive_id, 0, "the spy reported before encounter interruption")
-	assert_gt(session.kernel.state.manor_works[0].progress(session.kernel.state.absolute_day()), 0.3)
+	assert_gt(session.kernel.state.land.works_under_way()[0].progress(session.kernel.state.absolute_day()), 0.3)
 	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
 	root.load_saved_reign()
 	var got: Array[String] = []

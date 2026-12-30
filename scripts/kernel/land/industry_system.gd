@@ -5,7 +5,7 @@ extends RefCounted
 ## ManorEconomy.line_of nets them, still the only rounding in the economy — and
 ## the rest it buys from the LORD's pool of each good (goods_economy.csv `pool`,
 ## at its `price_gold`) at the month's end; a building whose purchase the pool
-## cannot pay stands IDLE the next month (GameState.idle_buildings), making and
+## cannot pay stands IDLE the next month (Manor.idle), making and
 ## eating nothing. plan() is the one function the tick, the card and the LEDGER
 ## read.
 
@@ -19,15 +19,13 @@ const REASON := "world.reason.workshop_inputs"
 ## order the plan and the settlement walk.
 static func buildings(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = []
-	var keys: Array = state.manor_buildings.keys()
-	keys.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
-	for key: String in keys:
-		if not MapManors.is_crowns(repo, state, int(key)):
+	for cell in state.land.built():
+		if not MapManors.is_crowns(repo, state, cell):
 			continue
-		var codes: Array = (state.manor_buildings[key] as Array).duplicate()
+		var codes := state.land.manor(cell).buildings.duplicate()
 		codes.sort()
-		for code: String in codes:
-			out.append([int(key), code])
+		for code in codes:
+			out.append([cell, code])
 	return out
 
 ## The lord's metric a good's pool is bought from.
@@ -93,8 +91,8 @@ static func own_supply(repo: DataRepository, state: GameState, cell: int) -> Dic
 
 ## The month's purchase: building by building in the plan's order, each
 ## pays its whole bill out of the lord's pools or none of it; a building
-## its pools cannot pay for idles next month. Rewrites
-## state.idle_buildings whole and returns the tick's lines, one per pool
+## its pools cannot pay for idles next month. Says anew
+## which stand idle (Land.set_idle) and returns the tick's lines, one per pool
 ## spent from: [{metric, delta, reason}], whole gold.
 static func settle_month(repo: DataRepository, state: GameState) -> Array[Change.OfMetric]:
 	var left := {"lord_strategic": maxi(int(state.metrics.get("lord_strategic", 0.0)), 0),
@@ -109,7 +107,7 @@ static func settle_month(repo: DataRepository, state: GameState) -> Array[Change
 				"lord_strategic": 0, "lord_civil": 0}
 		var metric := pool_metric(String(row["pool"]))
 		bills[key][metric] = int(bills[key][metric]) + int(row["gold"])
-	var idle: Dictionary = {}
+	var idle: Dictionary[int, Array] = {}
 	for key: String in bills:
 		var b: Dictionary = bills[key]
 		if int(b["lord_strategic"]) <= int(left["lord_strategic"]) and int(b["lord_civil"]) <= int(left["lord_civil"]):
@@ -117,11 +115,8 @@ static func settle_month(repo: DataRepository, state: GameState) -> Array[Change
 				left[metric] = int(left[metric]) - int(b[metric])
 				spent[metric] = int(spent[metric]) + int(b[metric])
 		else:
-			var k := str(int(b["cell"]))
-			if not idle.has(k):
-				idle[k] = []
-			(idle[k] as Array).append(String(b["code"]))
-	state.idle_buildings = idle
+			(idle.get_or_add(int(b["cell"]), []) as Array).append(String(b["code"]))
+	state.land.set_idle(idle)
 	var lines: Array[Change.OfMetric] = []
 	for metric: String in ["lord_strategic", "lord_civil"]:
 		if int(spent[metric]) > 0:

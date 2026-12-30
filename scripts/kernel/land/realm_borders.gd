@@ -33,7 +33,7 @@ func _init(repo: DataRepository, land: Land) -> void:
 ## provinces without moving either). So a transfer or an annexation needs no call to drop them.
 static func of(repo: DataRepository, state: GameState) -> RealmBorders:
 	var kept := StateCache.of(state, &"realm_borders")
-	var version := hash([repo.get_instance_id(), 0 if state == null else state.land.revision])
+	var version := hash([repo.get_instance_id(), 0 if state == null else state.land.tree_revision])
 	if kept.get("version", null) != version:
 		kept["version"] = version
 		kept["borders"] = now(repo, state)

@@ -4,6 +4,8 @@ extends SessionTest
 ## preview of the map around the place — for towns and the player's own
 ## provinces; lines for everything else and only the basics abroad.
 
+const SuiteData := preload("res://tests/suite_data.gd")
+
 func _panel() -> MapDetailPanel:
 	var p := MapDetailPanel.create()
 	add_child_autofree(p)
@@ -738,7 +740,7 @@ func test_an_idle_building_says_so_in_its_slot() -> void:
 	var working: Control = p.card_slots.slots_node.find_child("Slot_smithy", true, false)
 	assert_not_null(working)
 	assert_null(p.card_slots.slots_node.find_child("Idle", true, false), "a working forge is not idle")
-	session.fixture(func(s: GameState) -> void: s.idle_buildings[str(cell)] = ["smithy"])
+	session.fixture(func(s: GameState) -> void: SuiteData.stand_idle(s, cell, ["smithy"]))
 	p.show_manor(cell)
 	await wait_process_frames(1)
 	var slot: Control = p.card_slots.slots_node.find_child("Slot_smithy", true, false)

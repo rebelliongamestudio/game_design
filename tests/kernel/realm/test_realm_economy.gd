@@ -59,7 +59,7 @@ func test_the_cache_recomputes_only_what_changed() -> void:
 	RealmEconomy.realm(data, s)
 	assert_eq(RealmEconomy.compute_count, n, "a day step is a hit")
 	var cell: int = MapManors.manors_of_house(data, s, MapManors.crown(s), data.resolve_realm("player_realm"))[0]
-	s.manor_buildings[str(cell)] = ["mill"]
+	SuiteData.stand(s, cell, ["mill"])
 	RealmEconomy.realm(data, s)
 	assert_eq(RealmEconomy.compute_count, n + 1, "a building recomputes exactly its province")
 	s.tick += 1
@@ -100,7 +100,7 @@ func test_the_day_buckets_spread_the_months_work() -> void:
 func test_the_full_recompute_agrees_with_the_cache() -> void:
 	RealmEconomy.realm(data, s)
 	var cell: int = MapManors.manors_of_house(data, s, MapManors.crown(s), data.resolve_realm("player_realm"))[0]
-	s.manor_buildings[str(cell)] = ["mill", "market"]
+	SuiteData.stand(s, cell, ["mill", "market"])
 	WorldLedger.apply(data, s, "economy.provinces.%s.rural_population" % data.manor(cell).province_code, 500, "test", "test")
 	RealmEconomy.realm(data, s)
 	assert_eq(RealmEconomy.check_full(data, s), [], "no province differs")

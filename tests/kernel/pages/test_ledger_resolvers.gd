@@ -111,7 +111,7 @@ func test_a_building_that_no_longer_stands_has_no_name() -> void:
 	assert_ne(code, "", "some building stands on the home manor")
 	var id := "building:%d:%s" % [cell, code]
 	assert_false(Msg.is_blank(LedgerResolvers.label_of(data, s, id)))
-	(s.manor_buildings[str(cell)] as Array).erase(code)
+	s.land.pull_down(cell, code)
 	assert_eq(LedgerResolvers.label_of(data, s, id), "", "demolished: it names nothing")
 
 ## An artisans node for a province the crown does not

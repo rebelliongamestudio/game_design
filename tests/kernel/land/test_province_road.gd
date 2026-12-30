@@ -111,7 +111,7 @@ func test_a_manor_sold_brings_him_nothing_from_the_road() -> void:
 	var gain := ProvinceRoads.gain_of(data, state, home)
 	for cell: int in state.land.manors_of(home):
 		if int(ManorEconomy.line_of(data, state, cell, state.tick)["road"]) > 0:
-			state.manor_owner[str(cell)] = "Somebody"
+			state.land.give(cell, "Somebody")
 			assert_eq(int(ManorEconomy.line_of(data, state, cell, state.tick)["road"]), 0)
 			break
 	assert_lt(ProvinceRoads.gain_of(data, state, home), gain)

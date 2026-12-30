@@ -89,8 +89,7 @@ static func __account(repo: DataRepository, state: GameState) -> Missive:
 	var works := StoryWorks.site(repo, state)
 	if works.stands:
 		var bare := StateTx.trial(state)
-		bare.manor_buildings[str(works.cell)] = ManorBuildings.buildings_of(bare, works.cell).filter(
-			func(code: String) -> bool: return code != works.building)
+		bare.land.pull_down(works.cell, works.building)
 		facts.append(__line("works", {"manor": works.cell, "building": works.building,
 			"goods": Msg.num(__goods_of(repo, state, works.cell)), "without": Msg.num(__goods_of(repo, bare, works.cell))}))
 	facts.append(__line("next", {}))

@@ -11,11 +11,9 @@ extends RefCounted
 ## its manor: sold or seized away, it stands idle.
 static func cells(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = []
-	for key: String in state.manor_buildings:
-		var cell := int(key)
-		if ManorBuildings.WORKSHOP in (state.manor_buildings[key] as Array) and MapManors.is_crowns(repo, state, cell):
+	for cell in state.land.built():
+		if ManorBuildings.WORKSHOP in state.land.manor(cell).buildings and MapManors.is_crowns(repo, state, cell):
 			out.append(cell)
-	out.sort()
 	return out
 
 
@@ -25,14 +23,11 @@ static func cells(repo: DataRepository, state: GameState) -> Array:
 static func rate_of(state: GameState, cell: int) -> int:
 	if not ManorBuildings.WORKSHOP in ManorBuildings.buildings_of(state, cell):
 		return 1000
-	return int(state.workshop_rate.get(str(cell), 1000))
+	return state.land.manor(cell).rate
 
 
 static func set_rate(state: GameState, cell: int, rate: int) -> void:
-	if rate == 1000:
-		state.workshop_rate.erase(str(cell))
-	else:
-		state.workshop_rate[str(cell)] = rate
+	state.land.set_rate(cell, rate)
 
 
 ## The rates WORKSHOP_RATE accepts (data/economy/workshop_rates.csv), lowest first.

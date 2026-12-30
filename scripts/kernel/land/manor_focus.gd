@@ -111,22 +111,23 @@ static func _claimed_focus(repo: DataRepository, allowed: Array, biome: String, 
 
 ## The focus a manor works at now: the one set, else the default.
 static func focus_of(repo: DataRepository, state: GameState, cell_id: int) -> String:
-	if state != null and state.manor_focus.has(str(cell_id)):
-		return String((state.manor_focus[str(cell_id)] as Dictionary).get("focus", ""))
+	var here := state.land.manor(cell_id) if state != null else null
+	if here != null and here.focus != "":
+		return here.focus
 	return default_focus(repo, cell_id)
 
 ## How far a set focus has settled in, 0..1: a switch yields nothing on
 ## the tick it is made and everything transition_ticks later, linearly
 ## between. A default (never switched) focus is 1.
 static func focus_ramp(repo: DataRepository, state: GameState, cell_id: int) -> float:
-	if state == null or not state.manor_focus.has(str(cell_id)):
+	var here := state.land.manor(cell_id) if state != null else null
+	if here == null or here.focus == "":
 		return 1.0
-	var entry: Dictionary = state.manor_focus[str(cell_id)]
-	var focus: FocusRule = repo.manor_focus.get(String(entry.get("focus", "")))
+	var focus: FocusRule = repo.manor_focus.get(here.focus)
 	var ticks := float(focus.transition_ticks) if focus != null else 0.0
 	if ticks <= 0.0:
 		return 1.0
-	return clampf(float(state.tick - int(entry.get("since", state.tick))) / ticks, 0.0, 1.0)
+	return clampf(float(state.tick - here.focus_since) / ticks, 0.0, 1.0)
 
 ## Set a manor's focus. Refuses an unknown manor or focus, one the land
 ## does not allow, the focus it already works, and an empty reason; logs
@@ -137,7 +138,7 @@ static func set_focus(repo: DataRepository, state: GameState, cell_id: int, focu
 		return false
 	if focus_of(repo, state, cell_id) == focus_code:
 		return false
-	state.manor_focus[str(cell_id)] = {"focus": focus_code, "since": state.tick}
+	state.land.set_focus(cell_id, focus_code, state.tick)
 	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.FOCUS, reason).between("", focus_code))
 	return true
 

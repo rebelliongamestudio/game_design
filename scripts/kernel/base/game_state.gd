@@ -238,30 +238,9 @@ var remarks: Array[Change.Entry] = []
 var world: Dictionary = {}
 ## One line per ledger write, about the path; `to` where the field holds a word.
 var world_log: Array[Change.Entry] = []
-## Manors (MANOR_SYSTEM.md): cell id (as a String, for JSON) -> the family
-## holding it, ONLY for manors that changed hands — an absent manor still
-## belongs to its province's house. Read through MapManors, never directly.
-var manor_owner: Dictionary = {}
-## cell id (String) -> [building codes] raised on it (data/economy/manor_buildings.csv).
-var manor_buildings: Dictionary = {}
 ## province code -> the tick its road was built, for the provinces that have one (ProvinceRoads). It
 ## stays with the province when that changes hands.
 var province_road: Dictionary[String, int] = {}
-## The buildings going up (building takes time): ManorBuildings.advance_works moves a finished
-## one into manor_buildings.
-var manor_works: Array[ManorWork] = []
-## cell id (String) -> {focus, since}: the chief good a manor was SET to
-## work at (data/economy/manor_focus.csv) and the tick it was set, ONLY for manors
-## whose focus was chosen — an absent manor works its terrain's default.
-var manor_focus: Dictionary = {}
-## cell id (String) -> permille (0 or 500) for each war workshop set away
-## from full; full is not stored.
-var workshop_rate: Dictionary = {}
-## cell id (String) -> [building codes] idle THIS month for want of
-## inputs: a building whose inputs the lord's stores could not pay for
-## makes and eats nothing. Rewritten whole by every settlement
-## (IndustrySystem.settle_month).
-var idle_buildings: Dictionary = {}
 ## Kingdom codes whose trade route the crown has closed: a
 ## closed route still carries its trade in the books, and pays no toll.
 var closed_routes: Array = []
@@ -495,19 +474,13 @@ func to_dict() -> Dictionary:
 		"territory_log": encode_values(StateRecord.save_list(territory_log)),
 		"world": encode_values(world.duplicate()),
 		"world_log": encode_values(StateRecord.save_list(world_log)),
-		"manor_owner": manor_owner.duplicate(),
-		"manor_buildings": manor_buildings.duplicate(true),
 		"province_road": province_road.duplicate(),
-		"manor_focus": manor_focus.duplicate(true),
-		"workshop_rate": encode_values(workshop_rate.duplicate(true)),
-		"idle_buildings": idle_buildings.duplicate(true),
 		"closed_routes": closed_routes.duplicate(),
 		"factor_stock": encode_values(factor_stock.duplicate()),
 		"governors": governors.duplicate(true),
 		"skims": encode_values(skims.duplicate(true)),
 		"caught": encode_values(CaughtSkim.save(caught)),
 		"records": null,
-		"manor_works": encode_values(ManorWork.save(manor_works)),
 		"manor_log": encode_values(StateRecord.save_list(manor_log)),
 		"houses": encode_values(StateRecord.save_table(houses)),
 		"realms": encode_values(StateRecord.save_table(realms)),
@@ -600,7 +573,7 @@ const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "militar
 	"town_losses", "town_takes", "ai_hosts", "pending_event", "debate", "inquiry", "month_report", "revolt", "story_hold",
 	"purse_month", "regiments", "foes", "battles",
 	"battle_orders", "unit_tasks", "battle_events", "battle_records", "battle_reports", "battle_untold",
-	"houses", "realms", "loans", "promises", "caught", "hazards", "town_stock", "manor_works", "couriers", "missives",
+	"houses", "realms", "loans", "promises", "caught", "hazards", "town_stock", "couriers", "missives",
 	"event_state", "news_box", "law_decree", "law_in_force", "day_resolution",
 	"territory_log", "deeds", "remarks", "world_log", "manor_log", "development_log", "army_roster"]
 
@@ -768,23 +741,13 @@ static func from_dict(d: Dictionary) -> GameState:
 	# Saves from before the ledger carry neither key: nothing has moved.
 	s.world = decode_values(d.get("world", {}))
 	StateRecord.load_list(decode_values(d.get("world_log", [])), s.world_log)
-	# Saves from before the manor system carry none of these: nothing moved.
-	s.manor_owner = d.get("manor_owner", {}).duplicate()
-	s.manor_buildings = d.get("manor_buildings", {}).duplicate(true)
 	for province: String in d.get("province_road", {}):
 		s.province_road[province] = int(d["province_road"][province])
-	s.manor_focus = whole(d.get("manor_focus", {}))
-	# Saves from before the war workshops carry no key: every workshop runs
-	# in full (WorkshopSystem.rate_of's own default).
-	s.workshop_rate = decode_values(d.get("workshop_rate", {}))
 	# Saves from before governors could be reassigned or skim carry none of
 	# these: every flow runs at its seat holder, honestly, with no record.
 	s.governors = d.get("governors", {}).duplicate(true)
 	s.skims.assign(decode_values(d.get("skims", {})))
 	CaughtSkim.load_saved(decode_values(d.get("caught", {})), s.caught)
-	ManorWork.load_saved(decode_values(d.get("manor_works", {})), s.manor_works)
-	# Saves from before buildings ate carry none: nothing stands idle.
-	s.idle_buildings = d.get("idle_buildings", {}).duplicate(true)
 	# Saves from before the trade routes carry none: every route is open.
 	s.closed_routes = (d.get("closed_routes", []) as Array).duplicate()
 	# Saves from before the factor's price moved carry none: his barns are empty.

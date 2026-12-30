@@ -116,7 +116,7 @@ func test_growth_and_buildings_raise_the_line() -> void:
 	var r := _repo()
 	var s := _state(r)
 	assert_eq(ManorEconomy.line_of(r, s, 1, 12)["units"], {"grain": 15})
-	s.manor_buildings["1"] = ["mill"]
+	SuiteData.stand(s, 1, ["mill"])
 	var line := ManorEconomy.line_of(r, s, 1, 0)
 	assert_eq(line["units"], {"grain": 17})
 	assert_eq(line["tax"], 32)
@@ -133,13 +133,13 @@ func test_growth_and_buildings_raise_the_line() -> void:
 func test_a_buildings_produce_grows_but_takes_no_output_bonus() -> void:
 	var r := _repo()
 	var s := _state(r)
-	s.manor_buildings["1"] = ["mill", "market"]
+	SuiteData.stand(s, 1, ["mill", "market"])
 	var line := ManorEconomy.line_of(r, s, 1, 0)
 	assert_eq(line["units"], {"grain": 17, "iron": 30})
 	assert_eq(line["strategic"], 120)
 	assert_eq(line["civil"], 17)
 	assert_eq(line["tax"], 32)
-	s.manor_buildings["1"] = ["market"]
+	SuiteData.stand(s, 1, ["market"])
 	var later := ManorEconomy.line_of(r, s, 1, 12)
 	assert_eq(later["units"], {"grain": 15, "iron": 31})
 	assert_eq(later["strategic"], 124)

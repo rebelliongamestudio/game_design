@@ -9,7 +9,7 @@ extends RefCounted
 ##   (GameState.family_name). A manor nobody has moved belongs
 ##   to its province's house (MapProvince.house_name_of), so the pack needs no
 ##   manor-owner table and a re-export changes nothing.
-## - GameState.manor_owner holds ONLY manors that moved;
+## - Manor.house is set ONLY for manors that moved;
 ##   set_owner needs a reason and writes manor_log.
 ## - Population is never stored, and is WHOLE: a
 ##   province's country folk are apportioned to its manors by area x land
@@ -149,8 +149,9 @@ static func province_house(repo: DataRepository, state: GameState, province: Str
 	return house
 
 static func owner_of(repo: DataRepository, state: GameState, cell_id: int) -> String:
-	if state != null and state.manor_owner.has(str(cell_id)):
-		return String(state.manor_owner[str(cell_id)])
+	var here := state.land.manor(cell_id) if state != null else null
+	if here != null and here.house != "":
+		return here.house
 	return default_owner(repo, state, cell_id)
 
 ## What one house holds in one province.
@@ -165,8 +166,8 @@ class Holding:
 static func holdings(repo: DataRepository, state: GameState) -> Array[Holding]:
 	var moved: Dictionary[int, bool] = {}
 	if state != null:
-		for key: String in state.manor_owner:
-			moved[int(key)] = true
+		for cell in state.land.cells_where(func(here: Manor) -> bool: return here.house != ""):
+			moved[cell] = true
 	var out: Array[Holding] = []
 	for province: String in repo.provinces.keys() + [""]:
 		var kept := province_house(repo, state, province)
@@ -252,7 +253,7 @@ static func set_owner(repo: DataRepository, state: GameState, cell_id: int, fami
 	var from := owner_of(repo, state, cell_id)
 	if from == family:
 		return false
-	state.manor_owner[str(cell_id)] = family
+	state.land.give(cell_id, family)
 	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.OWNER, reason).between(from, family))
 	# a war workshop's rate is the crown's order: it does not pass with the land
 	if family != crown(state):
@@ -268,7 +269,7 @@ static func set_owner(repo: DataRepository, state: GameState, cell_id: int, fami
 static func controller_of(repo: DataRepository, state: GameState, province_code: String) -> String:
 	if state == null:
 		return controller_among(repo, state, province_code, holdings_of_province(repo, state, province_code))
-	var sig := hash([repo.get_instance_id(), repo.manors.size(), state.manor_owner.hash(),
+	var sig := hash([repo.get_instance_id(), repo.manors.size(), state.land.houses_revision,
 		state.land.manors_revision, crown(state), state.house_was])
 	var kept := _state_cache(state, "controller")
 	if int(kept.get("sig", 0)) != sig or not kept.has("of"):
@@ -316,7 +317,7 @@ static func controlled_provinces(repo: DataRepository, state: GameState) -> Arra
 	if state == null:
 		return []
 	var c := StateCache.of(state, &"map_manors")
-	var sig := hash([repo.get_instance_id(), state.manor_owner.hash(), state.land.revision,
+	var sig := hash([repo.get_instance_id(), state.land.houses_revision, state.land.tree_revision,
 		crown(state), state.house_was])
 	if c.has("control") and int(c["control"]["sig"]) == sig:
 		return c["control"]["provinces"]
@@ -356,8 +357,8 @@ static func manors_of_house(repo: DataRepository, state: GameState, family: Stri
 	# moved manors and provinces, the conquered provinces, and what names the
 	# crown (owner_of's default falls to it, default_owner).
 	var key := [repo.get_instance_id(), repo.manors.size(), family, kingdom_code,
-		state.manor_owner.hash() if state != null else 0,
-		state.land.revision if state != null else 0,
+		state.land.houses_revision if state != null else 0,
+		state.land.tree_revision if state != null else 0,
 		[state.family_name, state.house_was].hash() if state != null else 0, crown(state)]
 	var cache := _state_cache(state, "house")
 	if cache.has(key):

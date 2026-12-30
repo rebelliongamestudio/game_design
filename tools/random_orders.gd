@@ -170,11 +170,10 @@ func params_of(code: String, state: GameState) -> Dictionary:
 		"MANOR_FOCUS": return {"cell": cell, "focus": of(repo.manor_focus.keys())}
 		"MANOR_BUILD": return {"cell": cell, "building": of(repo.manor_buildings.keys())}
 		"MANOR_DEMOLISH":
-			var stands: Dictionary = state.manor_buildings
-			var built := int(str(of(stands.keys(), cell)))
-			return {"cell": built, "building": of(stands.get(str(built), []))}
+			var built := int(str(of(state.land.built(), cell)))
+			return {"cell": built, "building": of(ManorBuildings.buildings_of(state, built))}
 		"MANOR_RUSH":
-			var work: ManorWork = of(state.manor_works, ManorWork.new(int(str(cell))))
+			var work: ManorWork = of(state.land.works_under_way(), ManorWork.new(int(str(cell))))
 			return {"cell": work.cell, "building": work.building, "days": rng.randi_range(1, 20)}
 		"MANOR_SELL":
 			var bought := crown_manors.filter(func(c: int) -> bool:

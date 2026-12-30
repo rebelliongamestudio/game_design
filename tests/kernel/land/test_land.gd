@@ -116,7 +116,7 @@ func test_two_copies_share_nothing_they_write() -> void:
 	next.save_into(saved)
 	again.load_from(JSON.parse_string(JSON.stringify(saved)))
 	again.lay(LandMap.of(repo))
-	assert_eq(again.joined_saved(), next.joined_saved())
+	assert_eq(again.tables(), next.tables())
 	for code: String in repo.provinces:
 		assert_eq([again.realm_of(code), again.manors_of(code), again.towns_of(code)], [next.realm_of(code), next.manors_of(code), next.towns_of(code)], code)
 
@@ -128,8 +128,8 @@ static func __whole(one: Land) -> int:
 
 
 ## What a call of the land hands out: a place, or the list of a province's manors.
-const HANDED := "\\.land\\.(?:province|town|manor|at|manors_of)\\((?:[^()\\n]|\\([^()\\n]*\\))*\\)"
-const WRITTEN := "(?:(?:\\.\\w+)+(?:\\[[^\\n]*?\\])?|\\[[^\\n]*?\\])\\s*(?:[-+*/|]?=)(?!=)"
+const HANDED := "\\.land\\.(?:province|town|manor|at|manors_of|works_under_way)\\((?:[^()\\n]|\\([^()\\n]*\\))*\\)"
+const WRITTEN := "(?:\\.\\w+|\\[[^\\]\\n]*\\])+\\s*(?:[-+*/|]?=)(?!=)"
 const CHANGED := "(?:\\.\\w+)*\\.(?:append|append_array|push_back|push_front|insert|erase|remove_at|clear|assign|sort|sort_custom|pop_\\w+|resize|fill|reverse|shuffle)\\("
 
 
@@ -139,7 +139,7 @@ func test_nobody_writes_what_the_land_hands_out() -> void:
 	for path: String in SourceCode.scripts():
 		if not path.begins_with("res://scripts/kernel/land/land"):
 			assert_eq(__written(SourceCode.of(path)), [] as Array[String], "%s: Land.move_province and Land.join write the land" % path)
-	for line: String in ["state.land.province(p).parent = 3", "s.land.manors_of(f(q)).pop_back()", "s.land.town(t).near[0] = 1", "s.land.at(id).children.append(4)",
+	for line: String in ["state.land.province(p).parent = 3", "s.land.manors_of(f(q)).pop_back()", "s.land.town(t).near[0] = 1", "s.land.at(id).children.append(4)", "s.land.works_under_way()[0].done = 3", "s.land.manor(c).buildings.erase(b)",
 			"func f() -> void:\n\tvar here := state.land.manor(c)\n\there.parent = 1\n", "func f() -> void:\n\tvar all := s.land.manors_of(p)\n\tall.sort()\n"]:
 		assert_eq(__written(line).size(), 1, line)
 	for line: String in ["if s.land.province(p).parent == 3:", "s.land.manors_of(p).size()", "var n := s.land.manors_of(p).duplicate()",
@@ -167,6 +167,8 @@ func test_what_the_map_says_cannot_be_written() -> void:
 		assert_true(list.all(func(place: Place) -> bool: return place.children.is_read_only()))
 	assert_true(map.begins.provinces.all(func(province: Province) -> bool: return province.manors.is_read_only()))
 	assert_true(map.begins.towns.all(func(town: Town) -> bool: return town.near.is_read_only()))
+	assert_true(map.begins.manors.all(func(manor: Manor) -> bool:
+		return manor.buildings.is_read_only() and manor.works.is_read_only() and manor.idle.is_read_only()))
 	for i in 5:
 		__move_something()
 	assert_true(land.held_records().all(func(place: Place) -> bool: return not place.children.is_read_only()))
@@ -179,7 +181,7 @@ func test_a_save_gives_it_back() -> void:
 		__move_something()
 	var saved := {}
 	land.save_into(saved)
-	assert_eq(saved.keys(), ["province_owner", "manor_province"])
+	assert_eq(saved.keys(), Land.KEYS)
 	var loaded := Land.new()
 	loaded.load_from(saved)
 	var again := {}
@@ -213,11 +215,27 @@ func __a_town_with_country() -> Town:
 
 func __move_something() -> void:
 	var codes := repo.provinces.keys()
+	__work_a_manor(repo.manors.keys().pick_random())
 	if randi() % 3 == 0:
 		land.move_province(codes.pick_random(), repo.kingdoms.keys().pick_random())
 	else:
 		var from: String = codes.filter(func(code: String) -> bool: return not land.manors_of(code).is_empty()).pick_random()
 		land.join(Array(land.manors_of(from)).slice(0, 1 + randi() % 4), codes.pick_random())
+
+
+## One write of each kind to a manor, each half the time.
+func __work_a_manor(cell: int) -> void:
+	if randi() % 2 == 0:
+		land.give(cell, "Harrow")
+	if randi() % 2 == 0:
+		land.raise_building(cell, "mill")
+		land.set_idle({cell: ["mill"]})
+	if randi() % 2 == 0:
+		land.begin_work(ManorWork.new(cell, "market", randi() % 50, 30))
+		land.work_to_write(cell, "market").done = randi() % 9000
+	if randi() % 2 == 0:
+		land.set_focus(cell, "fish", randi() % 40)
+		land.set_rate(cell, 500)
 
 
 func __check_both_ways() -> void:

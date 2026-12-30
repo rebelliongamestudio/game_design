@@ -201,6 +201,12 @@ itself, and what follows is not for them.
   price, who holds a town by arms) is a rule's, in `scripts/kernel/land/`.
 - **`move_province` and `join` alone change it**, both ways at once. The rules call them where they write the reason:
   `MapOwnership.set_owner`, `Annexation.join`.
+- **What a manor has stands on it** (`Manor`): the house it was given, what is built and what goes up, the focus set, its
+  workshop's rate, what stands idle. The land's own functions write it, by cell (`give`, `raise_building`, `begin_work`,
+  `set_focus`, …); who may, what it costs and why are the rules' (`MapManors`, `ManorBuildings`, `ManorFocus`). `built`,
+  `works_under_way` and `cells_where` give the manors that have some of it.
+- **Its change keys are four**: `tree_revision`, `manors_revision`, `houses_revision`, `yields_revision`. Not
+  `revision`, which moves with every day of a work.
 - **A manor hangs under the town whose country it is** while both lie in one province, else under its province; a town
   goes with the manor it stands in. What lies *near* a town (`Town.near`) is another thing: what falls with it on the
   day it is taken. It is of the map, never moves, and may reach into another town's country.
@@ -209,7 +215,7 @@ itself, and what follows is not for them.
 - **It answers once the map is laid under it** (`Land.lay`), as a campaign begins, is loaded or is adopted; asked before,
   it is an error, never "nobody's". A test takes its state from `SuiteData` (`campaign`, `blank`, `reloaded`,
   `load_save`). Where there may be no reign yet, `LandMap.land(repo, state)` gives the map's.
-- The save has the names of what moved, `province_owner` and `manor_province`, as it always had.
+- The save has of the land what is not as the map has it, by names (`Land.KEYS`).
 
 ## 4. Typed records and indexes
 

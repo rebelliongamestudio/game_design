@@ -26,7 +26,7 @@ func test_the_order_begins_the_building_at_its_own_price() -> void:
 	var before := state.metrics.duplicate()
 	assert_true(actions.execute(RealmOrders.granary(data, state).request, state).ok)
 	assert_true(ManorBuildings.is_building(state, site, GRANARY))
-	assert_eq(state.manor_works[-1].days, data.manor_buildings[GRANARY].build_days)
+	assert_eq(state.land.works_under_way()[-1].days, data.manor_buildings[GRANARY].build_days)
 	assert_eq(state.metrics["lord_civil"], before["lord_civil"] - data.manor_buildings[GRANARY].civil_cost)
 	assert_eq(state.metrics["grain"], before["grain"], "no goods at once")
 

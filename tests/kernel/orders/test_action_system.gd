@@ -277,7 +277,7 @@ func test_turning_a_manor_to_a_chief_good() -> void:
 		1000.0 - float(data.manor_focus[target].switch_cost_gold), 0.001,
 		"the switch cost from the lord's purse")
 	assert_almost_eq(s.metrics["treasury"], chest - 1.0, 0.001, "the reeve's fee (order_costs.csv)")
-	assert_eq(int(s.manor_focus[str(cell)]["since"]), s.tick)
+	assert_eq(s.land.manor(cell).focus_since, s.tick)
 	assert_string_contains(Words.text(NameAnswers.of(data, s), s.manor_log[0].reason), "turned from")
 	assert_eq(Msg.key_of(sys.validate(req, s)), "order.refused.focus_already")
 	# Elsewhere in the realm the crown holds nothing it controls.

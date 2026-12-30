@@ -44,7 +44,7 @@ static func is_realm_town(repo: DataRepository, state: GameState, burg: String) 
 ## The towns the realm holds (is_realm_town), by code; the caller's own list. Cached on what moves them.
 static func realm_towns(repo: DataRepository, state: GameState) -> Array:
 	var kept := _cache(state, "realm_towns")
-	var key := 0 if state == null else hash([repo.get_instance_id(), state.land.revision, Occupation.key_of(state)])
+	var key := 0 if state == null else hash([repo.get_instance_id(), state.land.tree_revision, Occupation.key_of(state)])
 	if kept.has(key):
 		return (kept[key] as Array).duplicate()
 	if kept.size() > 16:
@@ -107,7 +107,7 @@ static func country_of(repo: DataRepository, town: String) -> Array[int]:
 ## code) — where a dry town's garrison draws on the crown's stores. Cached
 ## on who holds what.
 static func nearest_first(repo: DataRepository, state: GameState, burg: String) -> Array:
-	var key := hash([repo.get_instance_id(), state.land.revision, Occupation.key_of(state)])
+	var key := hash([repo.get_instance_id(), state.land.tree_revision, Occupation.key_of(state)])
 	var near := _cache(state, "near")
 	if not near.has(key):
 		if near.size() > 16:
@@ -133,8 +133,8 @@ static func nearest_first(repo: DataRepository, state: GameState, burg: String) 
 ## the nearest realm town anywhere, and so does land the crown holds abroad (HeldLand). Cached on what moves it.
 static func catchment(repo: DataRepository, state: GameState) -> Dictionary:
 	# who owns a manor matters only while a town is occupied
-	var owners := 0 if state.occupations.is_empty() else state.manor_owner.hash()
-	var key := hash([repo.get_instance_id(), state.land.revision, Occupation.key_of(state), owners])
+	var owners := 0 if state.occupations.is_empty() else state.land.houses_revision
+	var key := hash([repo.get_instance_id(), state.land.tree_revision, Occupation.key_of(state), owners])
 	var caught := _cache(state, "catchment")
 	if caught.has(key):
 		return caught[key]

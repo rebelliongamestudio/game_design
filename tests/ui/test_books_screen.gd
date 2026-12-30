@@ -2,6 +2,8 @@ extends SessionTest
 ## THE BOOKS over the map: BOOKS in the bottom bar opens and shuts it, the list is sifted by what is
 ## typed, a "see also" goes to its entry, and Esc closes it. Driven through real input.
 
+const SuiteData := preload("res://tests/suite_data.gd")
+
 var _gut_layer: CanvasLayer
 
 
@@ -180,7 +182,7 @@ func test_a_cards_names_open_their_entries() -> void:
 	r.books_screen().close()
 	var cell: int = MapManors.manors_of_house(session.kernel.data, session.kernel.state,
 		MapManors.crown(session.kernel.state), session.kernel.data.resolve_realm("player_realm"))[0]
-	session.fixture(func(s: GameState) -> void: s.manor_buildings[str(cell)] = ["mill"])
+	session.fixture(func(s: GameState) -> void: SuiteData.stand(s, cell, ["mill"]))
 	card.show_target(MapTarget.manor(cell))
 	await wait_process_frames(2)
 	var slot: Control = card.find_child("Slot_mill", true, false)

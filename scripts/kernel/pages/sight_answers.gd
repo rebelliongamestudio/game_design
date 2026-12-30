@@ -51,7 +51,7 @@ static func __sight_key(state: GameState) -> Array:
 				empty.append(code)
 	return [state.get_instance_id(), state.absolute_day(), empty, rows,
 		StateRecord.revision_of(state.regiments), StateRecord.revision_of(state.foes),
-		StateRecord.revision_of(state.occupations), state.land.revision]
+		StateRecord.revision_of(state.occupations), state.land.tree_revision]
 
 ## Whether the crown sees the foe `code` now; false for any other unit.
 func sees(code: String) -> bool:

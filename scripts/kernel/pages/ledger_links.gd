@@ -108,7 +108,7 @@ static func stands_on(repo: DataRepository, state: GameState, id: String) -> Arr
 	if id.begins_with("manor:"):
 		var cell := int(rest(id))
 		var out: Array[LedgerLink.Reading] = []
-		for code: String in state.manor_buildings.get(str(cell), []):
+		for code in ManorBuildings.buildings_of(state, cell):
 			out.append(LedgerLink.Reading.tie("building:%d:%s" % [cell, code], id, manor_subj(repo, cell)))
 		return out
 	if id.begins_with("building:"):

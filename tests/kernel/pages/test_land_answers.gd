@@ -57,7 +57,7 @@ func test_a_manor_that_was_moved_is_in_its_new_holding() -> void:
 	assert_ne(other, home)
 	for row: Array in [["Buyer", home], [house, home], ["Buyer", other]]:
 		__edit(func(s: GameState) -> void:
-			s.manor_owner[str(cell)] = row[0]
+			s.land.give(cell, row[0])
 			s.land.join([cell], row[1]))
 		var holding := k.land.holdings().filter(func(h: MapManors.Holding) -> bool: return cell in h.cells)
 		assert_eq(holding.map(func(h: MapManors.Holding) -> Array: return [h.house, h.province]), [row])
@@ -181,12 +181,12 @@ func test_what_is_being_built() -> void:
 	assert_eq(k.land.paid_walls(), [] as Array[TownWall])
 	__edit(func(s: GameState) -> void:
 		s.town_walls.append(TownWall.new("a_town", 3, 90))
-		s.manor_works.append(ManorWork.new()))
+		s.land.begin_work(ManorWork.new(k.data.manors.keys()[0], "mill")))
 	var walls := k.land.paid_walls()
 	assert_eq([walls.size(), walls[0].town, walls[0].days], [1, "a_town", 90])
 	walls[0].done = 50
 	assert_eq(k.state.town_walls[0].done, 0, "a copy")
 	var works := k.land.works_under_way()
-	assert_eq(works.size(), k.state.manor_works.size())
-	assert_eq(works[-1].to_dict(), k.state.manor_works[-1].to_dict())
-	assert_not_same(works[-1], k.state.manor_works[-1])
+	assert_eq(works.size(), k.state.land.works_under_way().size())
+	assert_eq(works[-1].to_dict(), k.state.land.works_under_way()[-1].to_dict())
+	assert_not_same(works[-1], k.state.land.works_under_way()[-1])

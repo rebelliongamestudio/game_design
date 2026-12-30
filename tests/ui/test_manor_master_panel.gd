@@ -71,7 +71,7 @@ func test_a_quiet_day_leaves_the_table_alone() -> void:
 	await wait_process_frames(1)
 	assert_eq(panel.rebuilds, built, "a day that moved nothing it shows")
 	var cell := int(panel.rows()[0]["cell"])
-	session.fixture(func(s: GameState) -> void: s.manor_focus[str(cell)] = {"code": "x", "tick": session.kernel.state.tick})
+	session.fixture(func(s: GameState) -> void: s.land.set_focus(cell, "x", s.tick))
 	session.fixture()
 	await wait_process_frames(1)
 	assert_eq(panel.rebuilds, built + 1, "a manor's work changed: rebuilt")
