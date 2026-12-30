@@ -207,7 +207,8 @@ static func skims(repo: DataRepository, state: GameState, id: String, to_t: Stri
 		if once.flow == flow and id == "character:" + once.who:
 			total += once.amount
 	if total > 0:
-		out.append(LedgerLink.Reading.between(id, "type:" + to_t, total, "gold").of_goods("strategic" if flow == "workshop" else ""))
+		var taken := LedgerLink.Reading.between(id, "type:" + to_t, total, "gold")
+		out.append(taken.in_gold() if flow == "workshop" else taken)
 	return out
 
 
