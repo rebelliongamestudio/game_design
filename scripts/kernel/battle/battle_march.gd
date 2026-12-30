@@ -7,14 +7,14 @@ extends RefCounted
 ## says so and offers the march again (BattleLetters.offers).
 
 
-## A battle halts `code` where it stands (BattleContacts.halt), and its march waits.
+## A battle halts `code` where it stands (ArmyRoute.halt), and its march waits.
 static func halt(state: GameState, code: String, toward := Vector2i(-1, -1)) -> void:
 	var hold: Regiment.HoldAfter = null
 	if state.regiments.has(code):
 		var entry := Regiment.edit_of(state, code)
 		__keep(state, entry)
 		hold = entry.hold_after if entry.march.departure != null else null
-	BattleContacts.halt(state, code, toward)
+	ArmyRoute.halt(state, code, toward)
 	if hold != null:
 		Regiment.edit_of(state, code).hold_after = hold   # the front it takes where the march ends
 

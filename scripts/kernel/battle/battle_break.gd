@@ -14,12 +14,6 @@ static func bring(battle: Battle, side: String, code: String) -> void:
 		brought.append(code)
 
 
-## Whether `code`'s morale is too low to stand in a battle: it breaks on the day it is in one.
-static func worn(repo: DataRepository, state: GameState, code: String) -> bool:
-	var r := Units.record(state, code)
-	return (r.morale if r != null else 0) <= MilitaryQuality.break_morale(repo, state, code)
-
-
 ## Breaks every unit still standing whose morale has fallen to its MilitaryQuality.break_morale, or which has
 ## no fit man left, or which a fight of the day routed (`routed`): it leaves its cell and takes to
 ## the road. Returns them, sorted. One that already withdraws on an order does not break, and one
@@ -30,7 +24,7 @@ static func settle(repo: DataRepository, state: GameState, battle: Battle, route
 		if BattleEngagement.leaving(state, battle, code):
 			continue
 		if ArmySystem.fit_count(repo, state, code) <= 0 \
-				or ((code in routed or worn(repo, state, code)) and not SmallForce.sworn(battle, code)):
+				or ((code in routed or MilitaryQuality.worn(repo, state, code)) and not SmallForce.sworn(battle, code)):
 			out.append(code)
 	out.sort()
 	for code: String in out:

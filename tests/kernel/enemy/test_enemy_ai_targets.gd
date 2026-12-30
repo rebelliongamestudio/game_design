@@ -898,7 +898,7 @@ func test_reserve_follows_main_every_day() -> void:
 
 
 func test_a_halted_column_of_an_advancing_host_marches_on() -> void:
-	# a battle halts a column where it stands (BattleContacts.halt); once free,
+	# a battle halts a column where it stands (ArmyRoute.halt); once free,
 	# its host sends it on for the target the next day
 	var host := _host("main")
 	var s := _field(_appear(host))

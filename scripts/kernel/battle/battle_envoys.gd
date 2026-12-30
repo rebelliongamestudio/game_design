@@ -316,6 +316,6 @@ static func __keep_terms(repo: DataRepository, state: GameState, host_code: Stri
 			continue
 		BattleBreak.let_go(repo, state, c, foes, int(repo.bal("parley_truce_days")))
 		if not home:
-			BattleContacts.halt(state, c)
+			ArmyRoute.halt(state, c)
 	if home:
 		BattleRetreat.march_host_home(repo, state, host_code)

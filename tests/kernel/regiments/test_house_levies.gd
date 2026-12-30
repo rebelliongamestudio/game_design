@@ -497,7 +497,7 @@ func test_a_regiment_halted_on_its_way_home_is_the_houses_where_it_stands() -> v
 	var code := String(_serving(s.absolute_day(), 30)[0])
 	_away(code)
 	HouseLevies.send_home(data, s, "Harrow", [code], false)
-	BattleContacts.halt(s, code)   # caught on the road: a battle over, a road blocked
+	ArmyRoute.halt(s, code)   # caught on the road: a battle over, a road blocked
 	assert_false(HouseLevies.engaged(data, s, code))
 	HouseLevies.step_day(data, s)
 	assert_false(s.regiments[code].house_service.service != null)
@@ -516,7 +516,7 @@ func test_a_regiment_halted_in_a_battle_on_its_way_home_waits_for_it() -> void:
 	var code := String(_serving(s.absolute_day(), 30)[0])
 	_away(code)
 	HouseLevies.send_home(data, s, "Harrow", [code], false)
-	BattleContacts.halt(s, code)
+	ArmyRoute.halt(s, code)
 	s.battles.append(Battle.from_dict({"id": 901, "att": [code], "def": []}))
 	HouseLevies.step_day(data, s)
 	assert_true(bool(s.regiments[code].house_service.going_home), "still fighting")
