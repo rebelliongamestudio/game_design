@@ -545,4 +545,3 @@ func owe_old_assault() -> void:
 	if int(extra.get("assault", 0)) == 1:
 		extra["assault_due"] = 1
 	extra["assault"] = 0
-
