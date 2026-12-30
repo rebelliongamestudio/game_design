@@ -480,7 +480,7 @@ func test_the_state_names_the_fields_that_hold_records() -> void:
 			for held: Variant in StateRecord.records_in(value) if value is Dictionary or value is Array else [value]:
 				of_records = of_records or held is StateRecord
 			if of_records:
-				assert_has(GameState.RECORDS, p["name"])
+				assert_true(p["name"] in GameState.RECORDS or value is SubjectData, p["name"])
 	for field in GameState.RECORDS:
 		assert_true(StateRecord.holds_records(s.get(field)), field)
 

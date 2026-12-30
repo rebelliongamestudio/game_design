@@ -395,7 +395,7 @@ func test_a_march_near_a_strong_enemy_is_warned_of() -> void:
 	for code: String in f.state.foes.keys():
 		if code != f.def[0]:
 			f.state.foes.erase(code)
-	f.state.sightings.clear()
+	f.state.sight.sightings.clear()
 	var foe: Vector2i = f.state.foes[f.def[0]].at()
 	var away := foe + Vector2i(500000, 0)
 	var past: Array[Vector2i] = [foe + Vector2i(-60000, 9000), foe + Vector2i(60000, 9000)]

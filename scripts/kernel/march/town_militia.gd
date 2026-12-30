@@ -85,8 +85,8 @@ static func wake(repo: DataRepository, state: GameState, id: String) -> Array:
 ## remembers where it was and it holds no prisoners, event {kind
 ## "garrison_returned", unit, town, day}; until then it stands where it is. Otherwise it is an
 ## ordinary foe and loses the mark. Run right after the day's sight (Sight.update), which
-## leaves in `sightings` everybody seen or remembered.
-static func send_back(repo: DataRepository, state: GameState) -> Array:
+## leaves in `known` (SightData.sightings) everybody seen or remembered.
+static func send_back(repo: DataRepository, state: GameState, known: Dictionary[String, Sighting]) -> Array:
 	var listed := {}
 	for id: String in state.sieges:
 		for c: String in state.sieges[id].woken:
@@ -104,7 +104,7 @@ static func send_back(repo: DataRepository, state: GameState) -> Array:
 				or MapOwnership.town_holder(repo, state, town) != ArmySystem.realm_of(repo, code, state):
 			Regiment.edit_of(state, code).unset("garrison_of")
 			continue
-		if state.sightings.has(code) or PrisonerSystem.held_counts(state, code).total() > 0:
+		if known.has(code) or PrisonerSystem.held_counts(state, code).total() > 0:
 			continue
 		state.foes.erase(code)
 		events.append({"kind": "garrison_returned", "unit": code, "town": town, "day": state.absolute_day()})

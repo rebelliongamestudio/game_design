@@ -22,7 +22,7 @@ func before_each() -> void:
 				EnemyAi.spawn(data, s, row)
 		HostDepots.ensure(data, s)
 		HostMind.edit_of(s, __host).enter(HostMind.MODE_ADVANCE, true)
-		s.enemy_food_news.append(EnemyFoodNews.make(__host, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, HostMind.home_m(data, s, __host), "")))
+		s.sight.enemy_food_news.append(EnemyFoodNews.make(__host, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, HostMind.home_m(data, s, __host), "")))
 	session.clock.set_speed(0)
 	__panel = MapDetailPanel.create()
 	__panel.position = Vector2(10, 10)

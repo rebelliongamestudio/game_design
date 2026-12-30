@@ -180,7 +180,7 @@ func test_he_goes_back_when_he_is_out_of_sight_and_forgotten() -> void:
 	Play.place(repo, s, mine, home, ArmySystem.ORDER_GARRISON)
 	_day()
 	assert_true(s.foes.has(them), "the crown remembers him: he stays while his ghost does")
-	assert_true(s.sightings.has(them))
+	assert_true(s.sight.sightings.has(them))
 	for i in int(repo.bal("ghost_keep_days")) + 2:
 		_day()
 	assert_false(s.foes.has(them), "forgotten, he is at his place as before")
@@ -198,10 +198,10 @@ func test_one_who_holds_prisoners_stays() -> void:
 	batch.commoners = 5
 	batch.id = "t1"
 	s.prisoner_batches.append(batch)
-	TownMilitia.send_back(repo, s)
+	TownMilitia.send_back(repo, s, s.sight.sightings)
 	assert_true(s.foes.has(them), "his captives need him where they are")
 	s.prisoner_batches.clear()
-	TownMilitia.send_back(repo, s)
+	TownMilitia.send_back(repo, s, s.sight.sightings)
 	assert_false(s.foes.has(them))
 
 

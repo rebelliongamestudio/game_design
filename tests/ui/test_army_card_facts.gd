@@ -41,7 +41,7 @@ func _ghost_card() -> FactCard.Army:
 			break
 	assert_ne(foe, "", "a column of another realm")
 	session.fixture(func(st: GameState) -> void:
-		st.sightings[foe] = Sighting.from_dict({"kind": "unit", "code": foe, "x_m": 1000, "y_m": 1000,
+		st.sight.sightings[foe] = Sighting.from_dict({"kind": "unit", "code": foe, "x_m": 1000, "y_m": 1000,
 			"day": st.absolute_day() - 2, "source": "seen", "men": 500}))
 	return MapRegiments.army_card(data, Sighting.GHOST_CODE + foe, session.kernel.state)
 

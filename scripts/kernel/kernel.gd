@@ -127,6 +127,8 @@ var __day_ended: DayReply = null
 var __seal: Dictionary[String, int] = {}
 var __sealed := false
 var __sealed_at := 0
+## Each subject's `revision` then (SubjectData).
+var __sealed_revisions: Array[int] = []
 ## Whether the next seal reads every record: a reign began, or a fixture ran.
 var __seal_in_full := false
 
@@ -344,9 +346,26 @@ func __letters_before_the_day() -> int:
 func __seal_state() -> void:
 	__sealed = check_writes and state != null
 	if __sealed:
+		var was := __seal
 		__seal = state.fingerprints(not __seal_in_full)
+		if not __seal_in_full:
+			__check_subjects(was)
+		__sealed_revisions.assign(state.subjects().map(func(subject: SubjectData) -> int: return subject.revision))
 		__seal_in_full = false
 		__sealed_at = __steps
+
+## A subject whose data the step changed while its `revision` stood still was written past its own methods (SubjectData):
+## its table through a variable, or a record of it by the record's own method. A fixture may do that.
+func __check_subjects(was: Dictionary[String, int]) -> void:
+	var subjects := state.subjects()
+	for i in mini(subjects.size(), __sealed_revisions.size()):
+		if subjects[i].revision != __sealed_revisions[i]:
+			continue
+		for field in subjects[i].row_keys():
+			if was.has(field) and was[field] != __seal[field]:
+				StateRecord.report_shared_write("%s.%s was written in step %d by none of the subject's own methods" \
+					% [(subjects[i].get_script() as Script).get_global_name(), field, __steps])
+
 
 ## The fields written since the seal; empty when it holds or none was set.
 func __changed_fields() -> Array[String]:

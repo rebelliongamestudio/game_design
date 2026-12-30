@@ -31,7 +31,7 @@ static func warning(repo: DataRepository, state: GameState, codes: Array, way: A
 ## The enemy's units the crown knows of, by code: those it sees where they stand, the others by its last word of them.
 static func __known(repo: DataRepository, state: GameState) -> Dictionary[String, Sighting]:
 	var out: Dictionary[String, Sighting] = {}
-	for ghost: Sighting in state.sightings.values():
+	for ghost: Sighting in state.sight.sightings.values():
 		if ghost.kind == Sighting.KIND_UNIT and ghost.men > 0:
 			out[ghost.code] = ghost
 	for code: String in Sight.seen_foes(repo, state):

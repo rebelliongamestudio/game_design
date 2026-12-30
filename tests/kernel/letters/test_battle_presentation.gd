@@ -19,7 +19,7 @@ func _view() -> BattleView:
 
 func test_hidden_enemy_changes_leave_projection_identical() -> void:
 	var code := String(state.battles[0].att.units[0])
-	state.sightings[code] = Sighting.from_dict({"kind": "unit", "code": code, "x_m": 100, "y_m": 200, "day": 8, "source": "spy", "men": 500})
+	state.sight.sightings[code] = Sighting.from_dict({"kind": "unit", "code": code, "x_m": 100, "y_m": 200, "day": 8, "source": "spy", "men": 500})
 	var before: Variant = Rows.of(_view())
 	Regiment.edit_of(state, code).x_m = 900000
 	Regiment.edit_of(state, code).morale = 1
@@ -31,11 +31,11 @@ func test_hidden_enemy_changes_leave_projection_identical() -> void:
 	assert_eq(Rows.of(_view()), before, "A hidden disappearance must not erase received knowledge")
 
 func test_projection_has_estimates_only() -> void:
-	state.sightings["enemy"] = Sighting.from_dict({"kind": "unit", "code": "enemy", "x_m": 100, "y_m": 200, "day": 8, "source": "spy", "men": 500})
+	state.sight.sightings["enemy"] = Sighting.from_dict({"kind": "unit", "code": "enemy", "x_m": 100, "y_m": 200, "day": 8, "source": "spy", "men": 500})
 	var view := _view()
 	assert_eq([view.enemies[0].men, view.enemies[0].day], [500, 8])
 	view.enemies[0].men = 1
-	assert_eq(state.sightings["enemy"].men, 500, "the view's sighting is a copy")
+	assert_eq(state.sight.sightings["enemy"].men, 500, "the view's sighting is a copy")
 
 func test_projection_is_detached_and_does_not_mutate_state_or_rng() -> void:
 	var hash := SaveLoad.state_hash(state)
