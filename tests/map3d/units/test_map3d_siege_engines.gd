@@ -34,10 +34,11 @@ func _besieged(built: int, besiegers: Dictionary) -> void:
 	ring.at_pack = ctx.to_pack(TOWN)
 	ring.engines = built
 	ring.besiegers.assign(besiegers.keys())
-	for code: String in besiegers:
-		walk._shown_xz[code] = besiegers[code]
 	var rings: Array[BattleMapView.Ring] = [ring]
 	engines.apply_rings(rings)
+	walk.apply_rings(ctx, rings)
+	for code: String in besiegers:
+		walk.posts.stand(ctx, walk._stands, code, besiegers[code], besiegers[code], 60.0, 0.0, 0.0)
 
 
 func _steps(count := 4) -> void:
@@ -45,7 +46,7 @@ func _steps(count := 4) -> void:
 		engines.step(layer, ctx, walk, {}, K)
 
 
-func test_no_engine_stands_before_one_is_built_or_a_besieger_is_drawn() -> void:
+func test_no_engine_stands_before_one_is_built_or_a_besieger_has_his_post() -> void:
 	_besieged(0, {"a": TOWN + Vector2(500, 0)})
 	_steps()
 	assert_eq(engines.engines.size(), 0, "none is built")
