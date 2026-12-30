@@ -307,7 +307,7 @@ func test_a_house_that_obstructs_lays_a_decree_aside() -> void:
 	assert_eq(LawSystem.value(data, s, "tax_rate", MapManors.home_province(data, s)), "3")
 	var aside := events.filter(func(e: Dictionary) -> bool: return e["type"] == "laid_aside")
 	assert_eq(aside.size(), hers.size())
-	assert_string_contains(Words.text(NameAnswers.of(data, s), CourierNews.news(data, [aside[0]])[0]), "laid it aside")
+	assert_string_contains(Words.text(NameAnswers.of(data, s), CourierNews.news(data, KernelEvent.OfCourier.of_rows([aside[0]]))[0]), "laid it aside")
 	var untold := LawDecrees.untold(data, s, "tax_rate").filter(func(place: LawDecrees.Untold) -> bool: return place.laid_aside)
 	assert_eq(untold.size(), hers.size())
 	var told := LawDecrees.delivery(data, s, "tax_rate")

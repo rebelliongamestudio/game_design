@@ -5,7 +5,7 @@ extends RefCounted
 ## messages, never a record of the state: what more the listener wants he asks of the kernel's answers.
 
 ## The kinds a day brings, told once it is over (DayEvents).
-const OF_A_DAY: Array[StringName] = [&"work_finished", &"attack_ended", &"courier_news", &"column_arrived", &"battle_ended",
+const OF_A_DAY: Array[StringName] = [&"work_finished", &"work_advanced", &"attack_ended", &"courier_news", &"column_arrived", &"battle_ended",
 	&"town_besieged", &"storm_repulsed", &"siege_lifted", &"town_lost", &"town_freed", &"town_taken", &"town_given_up",
 	&"raid_began", &"raid_spoils", &"column_fed", &"supply_barred", &"supply_open_again", &"building_idle", &"hazard_news"]
 
@@ -39,6 +39,20 @@ class WorkFinished:
 		building = p_building
 
 
+## A building's work has passed a share that is news (`news_build_milestone_1` and `_2`).
+class WorkAdvanced:
+	extends KernelEvent
+	var cell := -1
+	var building := ""
+	var percent := 0
+
+	func _init(p_cell: int, p_building: String, p_percent: int) -> void:
+		super(&"work_advanced")
+		cell = p_cell
+		building = p_building
+		percent = p_percent
+
+
 ## A regiment has come to rest at its road's end, or before what bars it.
 class ColumnArrived:
 	extends KernelEvent
@@ -59,14 +73,56 @@ class AttackEnded:
 		said = p_said
 
 
-## A courier delivered, was held up, lost or set aside.
+## A turn of a courier's errand: `courier_set_out` as he leaves, `courier_news` for any other.
 class OfCourier:
 	extends KernelEvent
-	var row := {}  ## as CourierSystem.event_of makes it
+	var what := ""           ## "set_out", "slow", "delivered", "stale", "lapsed", "lost", "fuse", "laid_aside" or "spy_report"
+	var courier := 0         ## his id
+	var regiment := ""       ## whom he rides to (CourierNews.recipient)
+	var town := ""           ## where he takes a supply order, "" for none
+	var place: Variant = ""  ## where a spy is bound, a message
+	var from_capital := false
+	var weather := ""        ## what slows him
+	var why: Variant = ""    ## why his order could not be obeyed, a message
+	var law := ""            ## of the decree he carries
+	var decree_id := 0
+	var reached := 0         ## with the decree's last courier: the places it reached, of `places`, in `days`
+	var places := 0
+	var days := 0
+	var house := ""          ## the house he summons
+	var waste := ""          ## the province to be laid waste
+	var battle_place: Variant = ""  ## of the battle he reports, a message
 
-	func _init(p_row: Dictionary) -> void:
-		super(&"courier_news")
-		row = p_row
+	func _init(p_what: String) -> void:
+		super(&"courier_set_out" if p_what == "set_out" else &"courier_news")
+		what = p_what
+
+	## From a row of the couriers' day (CourierSystem.event_of).
+	static func of(row: Dictionary) -> OfCourier:
+		var out := OfCourier.new(String(row["type"]))
+		out.courier = int(row.get("courier", 0))
+		out.regiment = String(row.get("regiment", ""))
+		out.town = String(row.get("town", ""))
+		out.place = row.get("place", "")
+		out.from_capital = int(row.get("capital", 0)) == 1
+		out.weather = String(row.get("weather", ""))
+		out.why = row.get("why", "")
+		out.law = String(row.get("law", ""))
+		out.decree_id = int(row.get("decree_id", 0))
+		var reach: Dictionary = row.get("reach", {})
+		out.reached = int(reach.get("reached", 0))
+		out.places = int(reach.get("total", 0))
+		out.days = int(reach.get("days", 0))
+		out.house = String(row.get("house", ""))
+		out.waste = String(row.get("waste", ""))
+		out.battle_place = row.get("battle_place", "")
+		return out
+
+	static func of_rows(rows: Array) -> Array[OfCourier]:
+		var out: Array[OfCourier] = []
+		for row: Dictionary in rows:
+			out.append(of(row))
+		return out
 
 
 class BattleEnded:

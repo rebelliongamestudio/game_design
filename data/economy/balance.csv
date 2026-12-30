@@ -44,3 +44,5 @@ artisan_speed_cap_permille,500,LEDGER M5: the most the artisans can add
 trade_toll_permille,250,"LEDGER: the crown's toll on each open trade route's monthly value; calibrated so tolls are 5-25% of the crown's tax (test_markets): 250 pays 240 gold of the six routes' 965 a month, 12.2% of the 1961 of tax"
 trade_close_opinion,-6,LEDGER M6: the guildmaster's opinion when the crown closes a trade route
 town_house_stock_months,3,army supply: a house keeps at most this many months of its own strategic goods in a town (it sells the rest elsewhere)
+news_build_milestone_1,0.3,news bar: a work in progress is announced when it passes this share done
+news_build_milestone_2,0.7,news bar: and again when it passes this one; completion has its own line

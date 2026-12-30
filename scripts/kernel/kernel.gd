@@ -116,6 +116,8 @@ var __announced_decision: Dictionary = {}
 var __day_events: Array[KernelEvent] = []
 ## The last letter told by a `letter_came` event, or older than all that are to be told.
 var __letters_told := 0
+## The last courier told to have set out.
+var __couriers_told := 0
 ## Whether a day is part-way through (advance_day with `parts`).
 var __day_running := false
 ## The reply of a day another command ran to its end, for the next `advance_day`.
@@ -220,6 +222,7 @@ func step() -> void:
 		__announce_decision()
 		__announce_day(cmd["kind"])
 		__announce_letters(cmd["kind"])
+		__announce_couriers()
 		__outbound.append({"id": cmd["id"], "kind": cmd["kind"], "reply": reply})
 		if __changed:
 			__revision += 1
@@ -311,6 +314,15 @@ func __announce_letters(kind: StringName) -> void:
 			__letters_told += 1
 			__tell(KernelEvent.LetterCame.new(__letters_told))
 
+## The `courier_set_out` events of those whose first day on the road is still to come, each once: with the command
+## that sent them, or with the day that did; as a reign begins, of all who wait.
+func __announce_couriers() -> void:
+	if state == null or __day_running or __day_ended != null:
+		return
+	for row: Dictionary in CourierSystem.setting_out(data, state, __couriers_told):
+		__couriers_told = maxi(__couriers_told, int(row["courier"]))
+		__tell(KernelEvent.OfCourier.of(row))
+
 ## The last letter there was as the day under way began, or now when none is.
 func __letters_before_the_day() -> int:
 	var day := state.day_resolution
@@ -394,6 +406,7 @@ func __begin_reign(reign: GameState, how: String) -> void:
 	__day_running = false
 	__day_ended = null
 	__day_events = []
+	__couriers_told = 0
 	__last_error_detail = ""
 	__changed = true
 	__seal_in_full = true
@@ -501,9 +514,8 @@ func __advance_day(parts := 0) -> DayReply:
 	var start := journal.start if journal.start != null else now
 	reply.ticked = result.ticked
 	reply.ended = result.ended
-	reply.day_start = start
 	__day_events = DayEvents.of(journal, result.ended, engine.newly_idle if result.ticked else [],
-		engine.month_hazard_news if result.ticked else [])
+		engine.month_hazard_news if result.ticked else [], DayEvents.advanced(data, state, start))
 	return reply
 
 ## A whole month at once (tests, tools, the opening month): its report, or

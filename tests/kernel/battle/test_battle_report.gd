@@ -223,7 +223,7 @@ func test_the_news_of_a_reports_rider_names_the_battles_place() -> void:
 	var rider := ReportRider.send(repo, s, 7, KingReport.new(), Vector2i(200000, 90000))
 	var place := Words.text(NameAnswers.of(repo, s), MapManors.field_label(repo, s, "", Vector2i(200000, 90000)))
 	assert_ne(place, "")
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, CourierSystem.event_of("delivered", rider))),
+	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(CourierSystem.event_of("delivered", rider)))),
 		"The battle report from %s has come." % place)
 
 

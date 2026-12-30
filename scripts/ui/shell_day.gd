@@ -213,13 +213,15 @@ func time_may_run() -> bool:
 ## the one begun), its new letters, and on the month's end the report and the
 ## waiting matter.
 func on_day_ended(out: DayReply) -> void:
-	var before := __progress_of(out.day_start.works, Calendar.absolute_day(out.day_start.tick, out.day_start.day))
 	host.session.news_day = out.ended
 	# The news bar: a work's progress at each milestone,
 	# then the day's own lines.
-	announce_milestones(before, works_progress())
 	var events: Array[KernelEvent] = __brought.filter(func(event: KernelEvent) -> bool: return event.day == out.ended)
 	__brought = []
+	for event in events:
+		if event is KernelEvent.WorkAdvanced:
+			host.session.publish_news(Msg.make("ui.news.build_milestone",
+				{"building": event.building, "manor": event.cell, "pct": event.percent}))
 	for said: Dictionary in host.session.kernel.letters.headlines_of(events):
 		host.session.publish_news(said)
 	var map := host.reign_screen().map3d_view() if host.reign_screen() != null else null
@@ -244,36 +246,6 @@ func on_day_ended(out: DayReply) -> void:
 ## the clock until the player restarts or loads).
 func on_day_stopped(error: Variant) -> void:
 	host.session.publish_news(CampaignMessages.day_stopped(error))
-
-
-## Every work in progress's share done: "cell|building" -> 0..1.
-func works_progress() -> Dictionary:
-	return __progress_of(host.session.kernel.land.works_under_way(), host.session.kernel.time.today())
-
-
-static func __progress_of(works: Array[ManorWork], today: int) -> Dictionary:
-	var out: Dictionary = {}
-	for work in works:
-		out["%d|%s" % [work.cell, work.building]] = work.progress(today)
-	return out
-
-
-## A headline for every work that crossed a milestone (screens/ui/balance.csv
-## news_build_milestone_1 and _2, 30% and 70%) between two readings;
-## completion has its own line.
-func announce_milestones(before: Dictionary, now: Dictionary) -> void:
-	var marks := [host.session.kernel.data.bal("news_build_milestone_1"), host.session.kernel.data.bal("news_build_milestone_2")]
-	var keys: Array = now.keys()
-	keys.sort()
-	for key: String in keys:
-		var was := float(before.get(key, 0.0))
-		var is_now := float(now[key])
-		for mark: float in marks:
-			if was < mark and is_now >= mark and is_now < 1.0:
-				var cell := int(key.get_slice("|", 0))
-				var code := key.get_slice("|", 1)
-				host.session.publish_news(Msg.make("ui.news.build_milestone",
-					{"building": code, "manor": cell, "pct": roundi(mark * 100.0)}))
 
 
 ## The month's close as news: what the month brought the crown's treasury and the
