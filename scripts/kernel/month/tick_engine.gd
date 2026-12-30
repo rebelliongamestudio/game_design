@@ -885,8 +885,8 @@ func __month_costs(state: GameState, r: TickReport) -> void:
 func _drift(state: GameState, r: TickReport) -> void:
 	var m := state.metrics
 	var cap := data.bal("admin_base")
-	if state.council.has("chancellor"):
-		var ch: Character = state.characters[state.council["chancellor"]]
+	if state.people.council.has("chancellor"):
+		var ch: Character = state.characters[state.people.council["chancellor"]]
 		var capacity_bonus_per_skill: float = data.seats["chancellor"].capacity_per_skill
 		cap += ch.skills["sk_admin"] * capacity_bonus_per_skill
 	cap += EmptySeats.vacancy_cost(data, state, "admin_capacity")

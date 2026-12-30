@@ -53,7 +53,7 @@ func test_the_text_box_opens_again_in_a_loaded_reign() -> void:
 	var court := root.current_screen as CourtScreen
 	court.free_text.text_submitted.emit("Shut the gate.")
 	assert_true(court.free_text.editable, "at the court")
-	root.audience_with(String(session.kernel.state.council["marshal"]))
+	root.audience_with(String(session.kernel.state.people.council["marshal"]))
 	await wait_process_frames(2)
 	var stage := root.current_screen as ConversationScene
 	stage.text_box().text_submitted.emit("And bar it.")

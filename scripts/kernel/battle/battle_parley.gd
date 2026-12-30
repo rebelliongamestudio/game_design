@@ -400,10 +400,10 @@ static func _charge_court(repo: DataRepository, state: GameState, token: String,
 	var line := WorldLedger.apply(repo, state, "metrics.legitimacy", float(price.legitimacy), reason, token)
 	if line.moved():
 		effects.append(BattleRite.Moved.of(BattleRite.Moved.LEGITIMACY, realm, roundi(line.delta), reason))
-	var seats: Array = state.council.keys()
+	var seats: Array = state.people.council.keys()
 	seats.sort()
 	for seat: String in seats:
-		var id := String(state.council[seat])
+		var id := String(state.people.council[seat])
 		var c: Character = state.characters.get(id) as Character
 		if c == null:
 			continue

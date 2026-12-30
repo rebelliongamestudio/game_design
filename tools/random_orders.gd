@@ -128,7 +128,7 @@ func params_of(code: String, state: GameState) -> Dictionary:
 			var law: String = of(repo.laws.keys())
 			var rule := repo.laws[law]
 			return {"law": law, "value": str(rng.randi_range(rule.lowest, rule.highest) if rule.is_range() else of(rule.options))}
-		"GOVERNOR_SET", "LEDGER_AUDIT": return {"flow": of(repo.ledger_governance.keys()), "character": of(state.council.values())}
+		"GOVERNOR_SET", "LEDGER_AUDIT": return {"flow": of(repo.ledger_governance.keys()), "character": of(state.people.council.values())}
 		"TRADE_ROUTE_SET": return {"kingdom": of(repo.kingdoms.keys()), "open": rng.randi() % 2}
 		"REALM_GIFT": return {"kingdom": of(repo.kingdoms.keys()), "gold": rng.randi_range(10, 500)}
 		"TRIBUTE_SET": return {"kingdom": of(repo.kingdoms.keys()), "gold": rng.randi_range(0, 200), "months": rng.randi_range(1, 12)}

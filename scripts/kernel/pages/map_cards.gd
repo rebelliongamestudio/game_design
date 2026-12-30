@@ -743,7 +743,7 @@ static func house_card(repo: DataRepository, state: GameState, family: String) -
 	if not __has_record(repo, state, family):
 		return null
 	var book := HouseBook.of(state, family)
-	var voice := MapManors.house_voice(repo, state, family)
+	var voice := HouseVoices.house_voice(repo, state, family)
 	var month := RealmEconomy.purses(repo, state).houses[family]
 	var known := purse_known(state, family)
 	var title := Msg.make("card.house", {"house": family})
@@ -752,7 +752,7 @@ static func house_card(repo: DataRepository, state: GameState, family: String) -
 	card.ask = Msg.make("card.ask.what_known", {"name": title})
 	card.say("voice", Msg.person(voice) if voice != "" else Msg.make("card.no_voice"))
 	card.say("regard", signed(HouseContract.regard(repo, state, family)))
-	card.say("opinion", signed(MapManors.house_opinion(repo, state, family)))
+	card.say("opinion", signed(HouseVoices.house_opinion(repo, state, family)))
 	card.say("memory", signed(book.memory))
 	if HouseContract.standing_with_all(repo, state) != 0:
 		card.say("learned", signed(HouseContract.standing_with_all(repo, state)))

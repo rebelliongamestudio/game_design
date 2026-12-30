@@ -16,7 +16,7 @@ func before_each() -> void:
 ## figures stay the plain arithmetic they were written against.
 func _able_honest_governors() -> void:
 	for pair in [["steward", "sk_steward"], ["marshal", "sk_admin"]]:
-		var c := Character.edit_of(s, String(s.council[pair[0]]))
+		var c := Character.edit_of(s, String(s.people.council[pair[0]]))
 		c.skills[pair[1]] = 16
 		c.opinion = 50
 		c.traits = []
@@ -62,7 +62,7 @@ func test_one_workshop_at_full_takes_its_capacity() -> void:
 	var made := _made(_take(1000))
 	assert_lt(made, _take(1000), "at a loss")
 	assert_eq(WorkshopSystem.plan(data, s), [{"cell": cell, "rate": 1000, "take": _take(1000), "made": made, "skimmed": 0,
-		"make": made, "claimed": made, "efficiency": 1000, "skim": 0, "governor": String(s.council["steward"])}])
+		"make": made, "claimed": made, "efficiency": 1000, "skim": 0, "governor": String(s.people.council["steward"])}])
 
 func test_half_rate_halves_it() -> void:
 	var cell: int = _home_cells(1)[0]
@@ -73,7 +73,7 @@ func test_half_rate_halves_it() -> void:
 	@warning_ignore("integer_division")
 	assert_eq(_take(500), _take(1000) / 2, "half the take")
 	assert_eq(WorkshopSystem.plan(data, s)[0], {"cell": cell, "rate": 500, "take": _take(500), "made": made, "skimmed": 0,
-		"make": made, "claimed": made, "efficiency": 1000, "skim": 0, "governor": String(s.council["steward"])})
+		"make": made, "claimed": made, "efficiency": 1000, "skim": 0, "governor": String(s.people.council["steward"])})
 
 func test_the_lords_civil_goods_run_out_in_cell_order() -> void:
 	var cells := _home_cells(2)

@@ -194,7 +194,7 @@ func test_a_field_lost_under_the_banner_costs_the_king_and_no_other_does() -> vo
 	for case: Array in [["banner", "def", true], ["banner", "att", false], ["pray", "def", false]]:
 		var f := _field()
 		_do(f, case[0])
-		var seated: Array = f.state.council.values().filter(func(id: String) -> bool: return f.state.characters.get(id) is Character)
+		var seated: Array = f.state.people.council.values().filter(func(id: String) -> bool: return f.state.characters.get(id) is Character)
 		var before := seated.map(func(id: String) -> int: return (f.state.characters[id] as Character).opinion)
 		var legitimacy := float(f.state.metrics["legitimacy"])
 		var events := _routed(f, case[1])
@@ -226,7 +226,7 @@ func test_a_merged_line_keeps_the_banner() -> void:
 
 func test_a_strike_finds_the_enemy_unready_and_costs_the_kings_honour() -> void:
 	var f := _field()
-	var seats: Dictionary = f.state.council
+	var seats: Dictionary = f.state.people.council
 	for seat: String in seats:
 		Character.edit_of(f.state, seats[seat]).attributes.merge({"piety": 0, "integrity": 0}, true)
 	var pious := Character.edit_of(f.state, seats["chaplain"])

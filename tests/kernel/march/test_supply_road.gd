@@ -18,7 +18,7 @@ func before_each() -> void:
 ## the plain arithmetic they were written against.
 func _able_honest_governors() -> void:
 	for pair in [["steward", "sk_steward"], ["marshal", "sk_admin"]]:
-		var c := Character.edit_of(s, String(s.council[pair[0]]))
+		var c := Character.edit_of(s, String(s.people.council[pair[0]]))
 		c.skills[pair[1]] = 16
 		c.opinion = 50
 		c.traits = []

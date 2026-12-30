@@ -164,4 +164,4 @@ static func move_tie(data: DataRepository, state: GameState, debate: CouncilDeba
 
 
 static func __sits(state: GameState, who: String) -> bool:
-	return who in state.council.values() and FactionSystem.at_court(state, who)
+	return who in state.people.council.values() and FactionSystem.at_court(state, who)

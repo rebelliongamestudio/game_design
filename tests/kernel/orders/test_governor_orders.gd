@@ -21,7 +21,7 @@ func __caught(who: String) -> Array:
 
 
 func _steward() -> Character:
-	return Character.edit_of(s, String(s.council["steward"]))
+	return Character.edit_of(s, String(s.people.council["steward"]))
 
 ## A month of the supply lines banked as the marshal's month banks it: the
 ## first land regiment ran a line that
@@ -39,7 +39,7 @@ func _bank_a_supply_month() -> void:
 	SupplyLines.settle_month(data, s)
 
 func test_giving_a_flow_to_another_councillor() -> void:
-	var other := String(s.council["chancellor"])
+	var other := String(s.people.council["chancellor"])
 	var was := _steward()
 	var was_opinion := was.opinion
 	var req := ActionRequest.make("GOVERNOR_SET", {"flow": "workshop", "character": other})
@@ -51,11 +51,11 @@ func test_giving_a_flow_to_another_councillor() -> void:
 
 func test_giving_it_refusals() -> void:
 	assert_ne(sys.validate(ActionRequest.make("GOVERNOR_SET", {"flow": "workshop",
-		"character": String(s.council["steward"])}), s), Msg.ok(), "he already holds it")
+		"character": String(s.people.council["steward"])}), s), Msg.ok(), "he already holds it")
 	assert_ne(sys.validate(ActionRequest.make("GOVERNOR_SET", {"flow": "workshop",
 		"character": "you"}), s), Msg.ok(), "only a councillor")
 	assert_ne(sys.validate(ActionRequest.make("GOVERNOR_SET", {"flow": "moat",
-		"character": String(s.council["chancellor"])}), s), Msg.ok(), "no such flow")
+		"character": String(s.people.council["chancellor"])}), s), Msg.ok(), "no such flow")
 
 func test_an_audit_catches_a_skimmer() -> void:
 	var st := _steward()
@@ -91,7 +91,7 @@ func test_an_audit_of_an_honest_man_finds_nothing() -> void:
 	assert_has(reasons, "The books on the war workshops are in order", "M2: the audit says it found nothing")
 
 func test_no_governor_no_audit() -> void:
-	s.council.erase("steward")
+	s.people.empty_seat("steward")
 	assert_ne(sys.validate(ActionRequest.make("LEDGER_AUDIT", {"flow": "workshop"}), s), Msg.ok())
 
 func test_an_audit_letter_is_no_estimate_of_a_place() -> void:
@@ -110,9 +110,9 @@ func test_an_audit_letter_is_no_estimate_of_a_place() -> void:
 ## chancellor, and the audit of the supply lines still catches the marshal
 ## — the books are the lines', whoever kept them.
 func test_an_audit_catches_a_skimmer_the_flow_was_taken_from() -> void:
-	var ma := Character.edit_of(s, String(s.council["marshal"]))
+	var ma := Character.edit_of(s, String(s.people.council["marshal"]))
 	ma.traits = ["venal"]
-	var ch := Character.edit_of(s, String(s.council["chancellor"]))
+	var ch := Character.edit_of(s, String(s.people.council["chancellor"]))
 	ch.traits = ["honest"]
 	s.metrics["strategic"] = 1000000.0
 	for c in s.regiments.keys():
@@ -173,7 +173,7 @@ func test_a_man_holding_two_flows_is_caught_per_flow() -> void:
 ## Every skimmer on the flow is caught, in id order.
 func test_an_audit_catches_every_skimmer_of_the_flow() -> void:
 	var st := _steward()
-	var other := String(s.council["marshal"])
+	var other := String(s.people.council["marshal"])
 	s.realm.skims_of(st.id).by_flow.assign({"workshop": 4})
 	s.realm.skims_of(other).by_flow.assign({"workshop": 7, "supply_line": 3})
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "workshop"}), s)
@@ -183,9 +183,9 @@ func test_an_audit_catches_every_skimmer_of_the_flow() -> void:
 
 ## A governor id missing from the characters is refused.
 func test_a_missing_character_cannot_govern_or_be_audited() -> void:
-	s.council["chancellor"] = "ghost"
+	s.people.fill_seat("chancellor", "ghost")
 	assert_ne(sys.validate(ActionRequest.make("GOVERNOR_SET", {"flow": "workshop", "character": "ghost"}), s), Msg.ok(),
 		"a seat naming no living character")
-	s.council["steward"] = "ghost"
+	s.people.fill_seat("steward", "ghost")
 	assert_eq(Governance.governor_of(data, s, "workshop"), "", "no one governs through a ghost")
 	assert_ne(sys.validate(ActionRequest.make("LEDGER_AUDIT", {"flow": "workshop"}), s), Msg.ok())

@@ -312,7 +312,7 @@ static func settle_month(repo: DataRepository, state: GameState, income: int) ->
 			CrownLoan.edit_of(state, loan.id).warned = months
 			NewsBus.post(repo, state, LoanComesDue.of(loan, months))
 	var debt := owed_total(state)
-	var chaplain := String(state.council.get("chaplain", ""))
+	var chaplain := String(state.people.council.get("chaplain", ""))
 	if debt > 0 and debt > int(repo.bal("loan_church_months")) * income and state.characters.has(chaplain):
 		Character.edit_of(state, chaplain).change_opinion(int(repo.bal("loan_church_opinion")),
 			Msg.make("opinion.reason.crown_in_debt", {"gold": debt}), state.tick)

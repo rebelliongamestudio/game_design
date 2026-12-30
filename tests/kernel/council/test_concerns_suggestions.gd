@@ -76,9 +76,9 @@ func test_who_proposed_an_order_thinks_no_less_of_the_king_for_it() -> void:
 		var outcome := sys.execute(asked, s)
 		assert_eq(outcome.judged(), foretold)
 		moved[proposed] = {}
-		for id: String in s.council.values():
+		for id: String in s.people.council.values():
 			moved[proposed][id] = (s.characters[id] as Character).opinion - (before.characters[id] as Character).opinion
-	var steward := String(SuiteData.campaign(data, 42).council["steward"])
+	var steward := String(SuiteData.campaign(data, 42).people.council["steward"])
 	assert_lt(moved[false][steward], 0)
 	assert_gte(moved[true][steward], 0)
 	moved[false].erase(steward)
@@ -168,14 +168,14 @@ func test_unhappy_people_are_heard_and_answered() -> void:
 ## An empty chair keeps nothing quiet: the first filled seat speaks for it.
 func test_an_empty_seats_concern_is_spoken_by_another() -> void:
 	var s := __healthy()
-	s.council.erase("chancellor")
+	s.people.empty_seat("chancellor")
 	s.metrics["unrest"] = 37.0
 	var concerns := ConcernScanner._scan(s, data)
 	assert_eq(__metrics(concerns), ["unrest", "empty_seats"])
 	for concern: Dictionary in concerns:
 		assert_eq(String(concern["seat"]), "marshal")
 	for sug: Dictionary in gen.generate(s, concerns):
-		assert_true(s.council.has(String(sug["seat"])), "%s is spoken by someone at the table" % sug["pitch_key"])
+		assert_true(s.people.council.has(String(sug["seat"])), "%s is spoken by someone at the table" % sug["pitch_key"])
 
 
 ## While the bond stands, a store is weighed by where this month's income leaves it on
@@ -236,7 +236,7 @@ func test_every_concern_and_order_has_its_words() -> void:
 	var pitches: Array = gen._standing_menu(s)
 	for metric: String in ["grain", "treasury", "unrest", "peasant_contentment", "church_opinion", "army_quality", "legitimacy"]:
 		pitches += gen._candidates_for({"metric": metric, "value": 1000.0, "line": 5000.0}, s)
-	s.council.erase("chancellor")
+	s.people.empty_seat("chancellor")
 	pitches += gen._candidates_for({"metric": ConcernScanner.EMPTY_SEATS}, s)
 	pitches += gen._candidates_for({"metric": ConcernScanner.OPEN_TOWNS}, s)
 	for sug: Dictionary in pitches:
@@ -253,7 +253,7 @@ func test_every_proposal_costs_what_it_says() -> void:
 	var pitches: Array = gen._standing_menu(s)
 	for metric: String in ["grain", "treasury", "unrest", "peasant_contentment", "church_opinion", "army_quality", "legitimacy"]:
 		pitches += gen._candidates_for({"metric": metric, "value": 1000.0, "line": 5000.0}, s)
-	s.council.erase("chancellor")   # and those who can be asked to an empty seat, from month 14
+	s.people.empty_seat("chancellor")   # and those who can be asked to an empty seat, from month 14
 	s.tick = 14
 	pitches += gen._candidates_for({"metric": ConcernScanner.EMPTY_SEATS}, s)
 	pitches += gen._candidates_for({"metric": ConcernScanner.OPEN_TOWNS}, s)

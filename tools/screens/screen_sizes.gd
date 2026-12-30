@@ -295,8 +295,8 @@ func __tour() -> void:
 		await __open("PERSON CARD", stage.show_person_card.bind(true))
 		stage.show_person_card(false)
 		await __open("STAGE COUNCIL", stage.enter_council)
-	elif not state.council.is_empty():
-		await __open("AUDIENCE", __root.audience_with.bind(String(state.council.values()[0])))
+	elif not state.people.council.is_empty():
+		await __open("AUDIENCE", __root.audience_with.bind(String(state.people.council.values()[0])))
 		stage = __root.current_screen as ConversationScene
 		if stage != null:
 			await __open("PERSON CARD", stage.show_person_card.bind(true))

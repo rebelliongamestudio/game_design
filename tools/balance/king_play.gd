@@ -1080,8 +1080,8 @@ func __moved(before: Dictionary, why: String) -> void:
 ## A decision's own drift is told by the order it was given for.
 func __minds() -> Dictionary:
 	var out := {}
-	for seat: String in __state().council:
-		var who: Character = __state().characters.get(__state().council[seat])
+	for seat: String in __state().people.council:
+		var who: Character = __state().characters.get(__state().people.council[seat])
 		if who == null:
 			continue
 		var sums := {}
@@ -1113,8 +1113,8 @@ func __full_row() -> Dictionary:
 		men["crown" if HouseMen.house_of(repo, s, code) == MapManors.crown(s) else "houses"] += MilitaryRoster.living(s, code)
 		owed += unit.house_service.owed
 	var court := {}
-	for seat: String in s.council:
-		court[seat] = s.characters[s.council[seat]].opinion if s.characters.has(s.council[seat]) else null
+	for seat: String in s.people.council:
+		court[seat] = s.characters[s.people.council[seat]].opinion if s.characters.has(s.people.council[seat]) else null
 	var houses := {}
 	for family: String in HouseContract.houses(repo, s):
 		houses[family] = HouseContract.regard(repo, s, family)

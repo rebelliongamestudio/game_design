@@ -34,7 +34,7 @@ func __months(count: int, check: Callable) -> void:
 func __lose(seats: Array[String]) -> void:
 	__run(&"fixture", [func(s: GameState) -> void:
 		for seat in seats:
-			EventEffects.apply("leave_court:%s:gone" % s.council[seat], s, data)])
+			EventEffects.apply("leave_court:%s:gone" % s.people.council[seat], s, data)])
 
 
 static func __asked(offers: Array[OrderOffer]) -> Array:
@@ -58,7 +58,7 @@ func test_the_councils_matters_month_by_month() -> void:
 				assert_eq(matters.proposals[key]["seat"], proposals[key]["seat"], "%s, %s" % [when, key])
 				assert_eq(matters.proposals[key]["tradeoff"], proposals[key]["tradeoff"], "%s, %s" % [when, key])
 				assert_true(k.court.still_holds(proposals[key]), "%s, %s" % [when, key])
-			for who: String in k.state.council.values():
+			for who: String in k.state.people.council.values():
 				var remark: Variant = k.court.remark_of(report.tick, who)
 				assert_true(remark == Remarks.of(data, k.state, report.tick, who), "%s, %s" % [when, who])
 				heard["remarks"] += 0 if Msg.is_blank(remark) else 1
@@ -106,7 +106,7 @@ func test_empty_chairs() -> void:
 			assert_eq(__asked(k.court.seat_offers(seat)), __asked(by_rule), seat)
 			filled += by_rule.size()
 			assert_eq(k.court.spokesman_for(seat),
-				String(k.state.council.get(EmptySeats.speaker(data, k.state, seat), "")), seat)
+				String(k.state.people.council.get(EmptySeats.speaker(data, k.state, seat), "")), seat)
 		assert_eq(asked, CouncilSeats.to_fill(data, k.state), "the seats the model is told of")
 	assert_gt(filled, 0)
 
@@ -125,8 +125,8 @@ func test_a_debate_and_the_kings_answers() -> void:
 	__run(&"try_execute", [ActionRequest.make("LAW_SET", {"law": "tax_rate", "value": str(rate + 1)})])
 	__run(&"fixture", [func(s: GameState) -> void:
 		var over := CouncilDebate.new()
-		over.favours = String(s.council["steward"])
-		over.opposes = String(s.council["marshal"])
+		over.favours = String(s.people.council["steward"])
+		over.opposes = String(s.people.council["marshal"])
 		over.order = "LAW_SET"
 		over.law = "tax_rate"
 		over.was = rate
@@ -166,9 +166,9 @@ func test_the_story_before_the_crown() -> void:
 func test_who_holds_the_seats() -> void:
 	__lose(["steward"])
 	var seats := k.court.seats()
-	assert_eq(Dictionary(seats), Dictionary(k.state.council), "the empty ones too")
-	assert_eq(seats.keys(), k.state.council.keys(), "in the council's order")
-	assert_eq(k.court.holder_of("marshal"), k.state.council["marshal"])
+	assert_eq(Dictionary(seats), Dictionary(k.state.people.council), "the empty ones too")
+	assert_eq(seats.keys(), k.state.people.council.keys(), "in the council's order")
+	assert_eq(k.court.holder_of("marshal"), k.state.people.council["marshal"])
 	assert_eq(k.court.holder_of("steward"), "")
 	assert_eq(k.court.holder_of("no such seat"), "")
 	seats["marshal"] = "you"

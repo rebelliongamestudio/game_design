@@ -52,7 +52,7 @@ static func new_campaign(data: DataRepository, seed_value: int) -> GameState:
 	DevelopmentSystem.seed(data, s)
 	for id in s.characters:
 		if s.characters[id].seat != "":
-			s.council[s.characters[id].seat] = id
+			s.people.fill_seat(s.characters[id].seat, id)
 	# The prologue is a chain, not a pool (data/story/chapter_events.csv, game_story/chapter_0/chapter_0_events.md).
 	EventSystem.lay_prologue(data, s)
 	s.people.begin(RelationshipGraph.init_from_data(data), KnowledgeBase.init_from_data(data, s))

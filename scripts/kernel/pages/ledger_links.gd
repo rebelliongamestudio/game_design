@@ -161,12 +161,12 @@ static func member(state: GameState, id: String) -> Array[LedgerLink.Reading]:
 static func sits(state: GameState, id: String) -> Array[LedgerLink.Reading]:
 	if id.begins_with("character:"):
 		var out: Array[LedgerLink.Reading] = []
-		for seat: String in state.council:
-			if String(state.council[seat]) == rest(id):
+		for seat: String in state.people.council:
+			if String(state.people.council[seat]) == rest(id):
 				out.append(LedgerLink.Reading.tie(id, "seat:" + seat))
 		return out
 	if id.begins_with("seat:"):
-		var cid := String(state.council.get(rest(id), ""))
+		var cid := String(state.people.council.get(rest(id), ""))
 		if cid == "":
 			return []
 		return [LedgerLink.Reading.tie("character:" + cid, id)]

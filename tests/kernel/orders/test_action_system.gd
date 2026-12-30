@@ -41,7 +41,7 @@ func test_tax_adjust_moves_rate_with_reason() -> void:
 	assert_eq(said[0]["params"]["law_label"], "tax_rate")
 
 func test_reward_changes_opinion_with_reason() -> void:
-	var target: String = s.council["marshal"]
+	var target: String = s.people.council["marshal"]
 	var gold_before: float = s.metrics["treasury"]
 	sys.execute(ActionRequest.make("CHARACTER_REWARD", {"mode": "gold"}, target), s)
 	var c: Character = s.characters[target]

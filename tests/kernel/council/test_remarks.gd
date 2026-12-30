@@ -48,7 +48,7 @@ func test_a_deed_is_spoken_of_after_half_a_year_and_for_two() -> void:
 func test_the_words_name_the_place_and_the_dead() -> void:
 	TestDeeds.report(s, 1, false, 410)
 	var said := __month(10)
-	assert_eq(said.source, String(s.council["marshal"]))
+	assert_eq(said.source, String(s.people.council["marshal"]))
 	assert_eq(said.reason, Remarks.of(data, s, 10, said.source))
 	var words := Words.text(NameAnswers.of(data, s), said.reason)
 	assert_string_contains(words, TestDeeds.FIELD)
@@ -83,7 +83,7 @@ func test_only_one_who_has_a_matter_speaks() -> void:
 	TestDeeds.report(s, 1, false, 410)
 	assert_null(__month(10, []))
 	assert_null(__month(10, ["chaplain"]), "he has no line about a battle")
-	assert_eq(__month(10, ["steward"]).source, String(s.council["steward"]))
+	assert_eq(__month(10, ["steward"]).source, String(s.people.council["steward"]))
 
 
 ## The standing menu is no matter: the minister does not speak for it.
@@ -127,7 +127,7 @@ func test_who_sits_in_the_exiles_chair_speaks_of_their_work() -> void:
 	assert_null(__month(10, ["steward"]))
 	var said := __month(10, ["chancellor"])
 	assert_string_contains(Msg.key_of(said.reason), "deed_exiled_own_seat")
-	assert_eq(said.source, String(s.council["chancellor"]))
+	assert_eq(said.source, String(s.people.council["chancellor"]))
 
 
 func test_the_same_save_says_the_same() -> void:

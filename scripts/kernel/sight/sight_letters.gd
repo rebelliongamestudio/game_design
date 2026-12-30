@@ -96,7 +96,7 @@ static func raid_rumour(repo: DataRepository, state: GameState, at_m: Vector2i) 
 ## metres): our own men saw it, so it stands among what is known. With no Marshal it is word from the
 ## border.
 static func border_crossed(repo: DataRepository, state: GameState, wave: String, at_m: Vector2i) -> Missive:
-	var marshal := String(state.council.get("marshal", ""))
+	var marshal := String(state.people.council.get("marshal", ""))
 	return Missive.new(MissiveLog.BORDER, "truth", state.absolute_day(), MapTarget.point(MapCoords.metres_to_pack(repo, at_m)),
 		MissiveLog.letter_words("border_crossed_title", {}),
 		[Missive.Said.new(wave, Msg.person(marshal) if marshal != "" else Msg.make("letter.label.border_word"),

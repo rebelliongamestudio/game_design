@@ -20,7 +20,7 @@ func test_every_house_of_the_realm_but_the_crowns_has_a_purse() -> void:
 	assert_eq(s.realm.houses["Harrow"].unpaid, 0)
 
 func test_regard_is_opinion_plus_memory_clamped() -> void:
-	var was := MapManors.house_opinion(data, s, "Harrow")
+	var was := HouseVoices.house_opinion(data, s, "Harrow")
 	HouseContract.remember(data, s, "Harrow", -15, Msg.make("house.reason.pressed", {"gold": 40}))
 	assert_eq(HouseContract.regard(data, s, "Harrow"), was - 15)
 	assert_eq(s.realm.houses["Harrow"].log[-1].delta, -15.0)
@@ -390,10 +390,10 @@ func _loaded() -> GameState:
 func test_the_same_member_speaks_for_a_house_before_and_after_a_load() -> void:
 	var back := _loaded()
 	for family: String in s.realm.houses:
-		assert_eq(MapManors.house_voice(data, back, family), MapManors.house_voice(data, s, family), family)
-		assert_eq(MapManors.house_opinion(data, back, family), MapManors.house_opinion(data, s, family), family)
-	assert_eq(MapManors.house_voice(data, s, "O-kala"), "char_princess")
-	assert_eq(MapManors.house_opinion(data, s, "O-kala"), -5)
+		assert_eq(HouseVoices.house_voice(data, back, family), HouseVoices.house_voice(data, s, family), family)
+		assert_eq(HouseVoices.house_opinion(data, back, family), HouseVoices.house_opinion(data, s, family), family)
+	assert_eq(HouseVoices.house_voice(data, s, "O-kala"), "char_princess")
+	assert_eq(HouseVoices.house_opinion(data, s, "O-kala"), -5)
 
 func test_a_family_with_two_councillors_has_the_first_seat_speak_both_ways() -> void:
 	var seats: Array = data.seats.keys()
@@ -405,16 +405,16 @@ func test_a_family_with_two_councillors_has_the_first_seat_speak_both_ways() -> 
 	b.family_name = "Harrow"
 	s.characters["zz_a"] = a
 	s.characters["aa_b"] = b
-	s.council[seats[1]] = "aa_b"
-	s.council[seats[0]] = "zz_a"
-	assert_eq(MapManors.house_voice(data, s, "Harrow"), "zz_a", "the first seat of the table")
-	assert_eq(MapManors.house_voice(data, _loaded(), "Harrow"), "zz_a")
+	s.people.fill_seat(seats[1], "aa_b")
+	s.people.fill_seat(seats[0], "zz_a")
+	assert_eq(HouseVoices.house_voice(data, s, "Harrow"), "zz_a", "the first seat of the table")
+	assert_eq(HouseVoices.house_voice(data, _loaded(), "Harrow"), "zz_a")
 
 
 func test_a_councillor_appointed_later_speaks_for_his_house_at_once() -> void:
 	var silent := ""
 	for family: String in HouseContract.houses(data, s):
-		if MapManors.house_voice(data, s, family) == "":
+		if HouseVoices.house_voice(data, s, family) == "":
 			silent = family
 			break
 	assert_ne(silent, "", "a house with nobody at court")
@@ -424,7 +424,7 @@ func test_a_councillor_appointed_later_speaks_for_his_house_at_once() -> void:
 	c.family_name = silent
 	c.opinion = -100
 	s.characters["zz_new"] = c
-	s.council[data.seats.keys()[0]] = "zz_new"
+	s.people.fill_seat(data.seats.keys()[0], "zz_new")
 	assert_eq(HouseContract.regard(data, s, silent), -100)
 	var m := RealmEconomy.purses(data, s).houses[silent]
 	assert_gt(m.withheld, 0)
@@ -438,7 +438,7 @@ func test_the_houses_regards_are_each_houses_own() -> void:
 	var all := HouseContract.regards(data, s, families)
 	assert_eq(all.keys(), families)
 	for family: String in families:
-		assert_eq(all[family], clampi(MapManors.house_opinion(data, s, family) + s.realm.houses[family].memory, -100, 100), family)
+		assert_eq(all[family], clampi(HouseVoices.house_opinion(data, s, family) + s.realm.houses[family].memory, -100, 100), family)
 
 
 func test_the_dues_letter_stands_on_land_the_house_controls() -> void:

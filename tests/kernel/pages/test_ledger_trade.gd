@@ -24,7 +24,7 @@ func _links(g: LedgerPicture, type: String) -> Array:
 
 ## The steward runs the tolls in full and honestly (carry 7).
 func _able_honest_steward() -> Character:
-	var c := Character.edit_of(s, String(s.council["steward"]))
+	var c := Character.edit_of(s, String(s.people.council["steward"]))
 	c.skills["sk_steward"] = 16
 	c.opinion = 50
 	c.traits = []
@@ -106,7 +106,7 @@ func test_a_caught_steward_skims_the_trade_on_his_ego() -> void:
 	assert_eq(skims.flow(), 12)
 
 func test_the_steward_governs_every_route() -> void:
-	var st: Character = s.characters[String(s.council["steward"])]
+	var st: Character = s.characters[String(s.people.council["steward"])]
 	var g := Ledger.galaxy(data, s, {})
 	var ties := _links(g, "governs_trade")
 	assert_eq(ties.size(), MarketSystem.routes(data, s).size())
@@ -273,7 +273,7 @@ func test_a_work_in_hand_is_a_building_the_artisans_raise() -> void:
 ## flow); a fresh campaign seats none.
 func test_the_works_are_governed_once_given() -> void:
 	assert_eq(_links(Ledger.galaxy(data, s, {}), "governs_works"), [], "nobody has the works at the start")
-	var st := String(s.council["steward"])
+	var st := String(s.people.council["steward"])
 	sys.execute(ActionRequest.make("GOVERNOR_SET", {"flow": "works", "character": st}), s)
 	var home := MapManors.home_province(data, s)
 	ManorBuildings.build(data, s, int(s.land.manors_of(home)[0]), "smithy", "a test forge")
@@ -283,7 +283,7 @@ func test_the_works_are_governed_once_given() -> void:
 
 ## The `books` rule: the building works keep no books.
 func test_the_works_keep_no_books_to_audit() -> void:
-	var st := String(s.council["steward"])
+	var st := String(s.people.council["steward"])
 	sys.execute(ActionRequest.make("GOVERNOR_SET", {"flow": "works", "character": st}), s)
 	assert_eq(sys.validate(ActionRequest.make("LEDGER_AUDIT", {"flow": "works"}), s),
 		Msg.make("order.refused.audit_no_books", {"flow": "works"}))

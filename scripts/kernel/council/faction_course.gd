@@ -328,7 +328,7 @@ static func _stage_before(repo: DataRepository, state: GameState, faction: Strin
 static func __tell(repo: DataRepository, state: GameState, faction: String, news: Array[Missive.Fact] = []) -> void:
 	var f := state.realm.factions[faction]
 	if f.told == f.stage \
-			or (not repo.faction_stages[f.stage].seen_by_all and not state.council.has("spymaster")) \
+			or (not repo.faction_stages[f.stage].seen_by_all and not state.people.council.has("spymaster")) \
 			or __hidden(repo, state, faction, f.stage):
 		return
 	Faction.edit_of(state, faction).told = f.stage

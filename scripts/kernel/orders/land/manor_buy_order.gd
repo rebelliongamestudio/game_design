@@ -46,7 +46,7 @@ func carry_out() -> void:
 		var c := Character.edit_of(state, member.id)
 		c.change_opinion(int(data.bal("manor_trade_goodwill")),
 			Msg.make("opinion.reason.manor_bought", {"manor": at}), state.tick)
-		if state.council.values().has(c.id):
+		if state.people.council.values().has(c.id):
 			c.change_attribute("wealth", int(data.bal("manor_trade_wealth")),
 				Msg.make("attribute.reason.manor_sold", {"manor": at}), state.tick)
 

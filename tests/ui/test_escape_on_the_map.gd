@@ -89,7 +89,7 @@ func test_a_letter_that_opened_by_itself_is_sealed_first() -> void:
 
 func test_a_persons_page_goes_before_the_menu() -> void:
 	var root := await __court()
-	root.battles.open_character_record(String(session.kernel.state.council["marshal"]))
+	root.battles.open_character_record(String(session.kernel.state.people.council["marshal"]))
 	await __escape()
 	assert_false(root.battles.dossier.visible)
 	root.battles.open_prisoners()

@@ -131,9 +131,9 @@ func test_the_page_says_how_the_house_stands() -> void:
 	assert_eq(rows, ["voice", "regard", "opinion", "memory", "purse", "dues_month", "owes_you", "you_owe", "men", "serving", "free_days"])
 	assert_not_null(p.fields().get_node_or_null("Section_contract"))
 	assert_null(p.rows().get_node_or_null("Section_of_late"), "nothing of late, so no heading")
-	assert_eq(_value(p, "voice"), _state().characters[MapManors.house_voice(data, _state(), HOUSE)].display_name)
+	assert_eq(_value(p, "voice"), _state().characters[HouseVoices.house_voice(data, _state(), HOUSE)].display_name)
 	assert_eq(_value(p, "memory"), "−15")
-	assert_eq(_value(p, "opinion"), Words.say(NameAnswers.of_the_tables(data), "card.signed", {"figure_signed": MapManors.house_opinion(data, _state(), HOUSE)}))
+	assert_eq(_value(p, "opinion"), Words.say(NameAnswers.of_the_tables(data), "card.signed", {"figure_signed": HouseVoices.house_opinion(data, _state(), HOUSE)}))
 	assert_eq(_value(p, "regard"), Words.say(NameAnswers.of_the_tables(data), "card.signed", {"figure_signed": HouseContract.regard(data, _state(), HOUSE)}))
 	var month := RealmEconomy.purses(data, _state()).houses[HOUSE]
 	assert_eq(_value(p, "dues_month"), "%d gold" % month.dues)
@@ -261,7 +261,7 @@ func test_a_house_without_a_member_has_no_voice() -> void:
 	var p := await _panel()
 	var silent := ""
 	for family: String in HouseContract.houses(session.kernel.data, _state()):
-		if MapManors.house_voice(session.kernel.data, _state(), family) == "":
+		if HouseVoices.house_voice(session.kernel.data, _state(), family) == "":
 			silent = family
 			break
 	assert_ne(silent, "", "a house with nobody at court")

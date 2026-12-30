@@ -117,7 +117,7 @@ func test_a_house_with_a_councillor_can_be_heard_first_and_one_not_of_the_family
 	_withholds(HOUSE)
 	var seated := ""
 	for family: String in s.realm.houses:
-		if MapManors.house_voice(data, s, family) in s.council.values():
+		if HouseVoices.house_voice(data, s, family) in s.people.council.values():
 			seated = family
 	assert_ne(seated, "")
 	var letter := MonthLetters.dues_withheld(data, s, [seated, "Harrow"])

@@ -85,14 +85,14 @@ func __court_size(code: String) -> int:
 ## others, so it fits on the screen. A holder from the roster is named and counted once.
 func test_the_court_line_names_the_ruler_and_the_great_offices_and_counts_the_rest() -> void:
 	session.run(&"start_campaign", [42])
-	session.fixture(func(s: GameState) -> void: s.council["admiral"] = "char_captain_hale")
+	session.fixture(func(s: GameState) -> void: s.people.fill_seat("admiral", "char_captain_hale"))
 	var panel := CountryPanel.create()
 	add_child_autofree(panel)
 	var state := session.kernel.state
 	var mine := session.kernel.data.resolve_realm("player_realm")
 	var names: Array = [(state.characters["you"] as Character).display_name]
-	for seat: String in state.council:
-		names.append((state.characters[state.council[seat]] as Character).display_name)
+	for seat: String in state.people.council:
+		names.append((state.characters[state.people.council[seat]] as Character).display_name)
 	assert_has(names, "Captain Hale Fenwick")
 	# of the roster, the king and Hale are named; the founding ministers are not on it
 	assert_eq(__court_line(panel, mine), "Court: %s, and %d more" % [", ".join(names), __court_size(mine) - 2])

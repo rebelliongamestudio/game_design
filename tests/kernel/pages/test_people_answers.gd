@@ -29,7 +29,7 @@ func __situations() -> Dictionary[String, GameState]:
 	out["elsewhere"] = talked
 	var left := SuiteData.campaign(data, 42)
 	for seat: String in ["chancellor", "steward"]:
-		EventEffects.apply("leave_court:%s:gone" % left.council[seat], left, data)
+		EventEffects.apply("leave_court:%s:gone" % left.people.council[seat], left, data)
 	out["empty chairs"] = left
 	return out
 

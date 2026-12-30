@@ -156,7 +156,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	if decreeing != null and decreeing.is_judged_beside():
 		drift.append_array(__judge(state, CourierOrder.Decree.ACTION, decreed, decreed, adviser, law_before))
 	if not decreed.is_empty() and not decreed.has("resend"):
-		drift.append_array(DevelopmentSystem.decree_opinions(data, state,
+		drift.append_array(OpinionDrift.decree_opinions(data, state,
 			String(decreed["law"]), String(decreed["value"]), adviser))
 	for promise in RoyalPromise.keep_by_order(state, req.action_code, req.target):
 		var who := promise.to

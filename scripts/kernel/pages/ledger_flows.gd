@@ -139,17 +139,17 @@ static func _governor_source(repo: DataRepository, state: GameState, flow: Strin
 	var gid := Governance.governor_of(repo, state, flow)
 	if gid == "":
 		return Msg.make("ledger.source.no_account")
-	var seats: Array = state.council.keys()
+	var seats: Array = state.people.council.keys()
 	seats.sort()
 	var office := ""
 	for seat: String in seats:
-		if String(state.council[seat]) == gid:
+		if String(state.people.council[seat]) == gid:
 			office = seat
 			break
 	var out := Msg.make("ledger.source.governor", {"character": gid}) if office == "" \
 		else Msg.make("ledger.source.office", {"seat": office, "character": gid})
 	var seat_of_flow := repo.ledger_governance[flow].seat if repo.ledger_governance.has(flow) else ""
-	if gid != String(state.council.get(seat_of_flow, "")):
+	if gid != String(state.people.council.get(seat_of_flow, "")):
 		out = Msg.make("ledger.source.given", {"source": out, "flow": flow})
 	return out
 

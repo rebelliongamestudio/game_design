@@ -155,10 +155,10 @@ func test_what_it_costs_is_what_the_sheet_said() -> void:
 	var grudge: Dictionary = card.fact("waste_house").text["params"]
 	var court := card.facts.filter(func(f: FactCard.Fact) -> bool: return f.code == "waste_council").map(func(f: FactCard.Fact) -> Array:
 		return [f.label["params"]["character"], f.text["params"]["points"], f.warns])
-	assert_eq(court, [[s.council["chaplain"], 6, true], [s.council["marshal"], 3, false]])
+	assert_eq(court, [[s.people.council["chaplain"], 6, true], [s.people.council["marshal"], 3, false]])
 	var ride: int = card.fact("waste_ride").text["params"]["n"]
-	var priest: String = s.council["chaplain"]
-	var marshal: String = s.council["marshal"]
+	var priest: String = s.people.council["chaplain"]
+	var marshal: String = s.people.council["marshal"]
 	var before := {}
 	for who: String in [priest, marshal] + __kin():
 		before[who] = (s.characters[who] as Character).opinion

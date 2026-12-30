@@ -21,8 +21,8 @@ func _of(events: Array, kind: String) -> Array:
 
 func _opinions(s: GameState) -> Dictionary:
 	var out := {}
-	for seat: String in s.council:
-		var c: Character = s.characters[s.council[seat]]
+	for seat: String in s.people.council:
+		var c: Character = s.characters[s.people.council[seat]]
 		out[seat] = [c.opinion, c.opinion_log.size()]
 	return out
 
@@ -104,16 +104,16 @@ func test_council_gain_is_hand_computed() -> void:
 	var ev := _take(f)
 	var want := {"marshal": 6, "chaplain": 4, "chancellor": 5}
 	for seat: String in want:
-		var c: Character = s.characters[s.council[seat]]
+		var c: Character = s.characters[s.people.council[seat]]
 		assert_eq(c.opinion - int(before[seat][0]), int(want[seat]), seat)
 	var what := "took %s from %s (supports, " % [repo.burgs[f.town].label, repo.realm_label("raider_realm")]
-	for seat: String in s.council:
-		var c: Character = s.characters[s.council[seat]]
+	for seat: String in s.people.council:
+		var c: Character = s.characters[s.people.council[seat]]
 		var fresh: Array = c.opinion_log.slice(int(before[seat][1]))
 		assert_eq(fresh.size(), 1, seat + " has one change for the capture")
 		var said := Words.text(NameAnswers.of(repo, s), fresh[0].reason)
 		assert_true(said.begins_with(what), seat + ": " + said)
-	assert_eq((_of(ev, "siege_ours_taken")[0]["opinion"] as Array).size(), s.council.size(), "the event lists them")
+	assert_eq((_of(ev, "siege_ours_taken")[0]["opinion"] as Array).size(), s.people.council.size(), "the event lists them")
 
 
 func test_opinion_gain_is_never_a_loss() -> void:
@@ -158,7 +158,7 @@ func test_town_takes_once_per_occupation() -> void:
 	var town: String = f.town
 	_take(f)
 	assert_eq(StateRecord.save_list(s.siege.town_takes), [{"town": town, "day": s.absolute_day()}], "the key")
-	var marshal: Character = s.characters[s.council["marshal"]]
+	var marshal: Character = s.characters[s.people.council["marshal"]]
 	var mo := marshal.opinion
 	assert_eq(SiegeSystem._occupation_gains(repo, s, town, repo.resolve_realm("raider_realm"), [String(f.unit)], 100),
 		{"opinion": [], "sack": 0}, "the same occupation pays once")

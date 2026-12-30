@@ -33,7 +33,7 @@ func after_each() -> void:
 
 func __empty(seats: Array[String]) -> void:
 	for seat in seats:
-		EventEffects.apply("leave_court:%s:gone" % state.council[seat], state, data)
+		EventEffects.apply("leave_court:%s:gone" % state.people.council[seat], state, data)
 
 
 func __scene(event_id: String) -> String:

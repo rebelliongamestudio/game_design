@@ -93,10 +93,10 @@ static func _council(repo: DataRepository, state: GameState, town: String, host_
 	var out: Array[Change.OfOpinion] = []
 	var sig := OpinionDrift.signature_for(repo, SIGNATURE, {})
 	var base := int(repo.bal("battle_defeat_opinion"))
-	var seats: Array = state.council.keys()
+	var seats: Array = state.people.council.keys()
 	seats.sort()
 	for seat: String in seats:
-		var id := String(state.council[seat])
+		var id := String(state.people.council[seat])
 		var c: Character = state.characters.get(id)
 		if c == null:
 			continue

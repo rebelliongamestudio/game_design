@@ -62,7 +62,7 @@ func _answer(f: Dictionary, choice: String) -> Dictionary:
 
 
 func _seat(f: Dictionary, seat: String, boldness: int) -> Character:
-	var c := Character.edit_of(f.state, String(f.state.council[seat]))
+	var c := Character.edit_of(f.state, String(f.state.people.council[seat]))
 	c.attributes["boldness"] = boldness
 	return c
 

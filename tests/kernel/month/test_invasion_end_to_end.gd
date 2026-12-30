@@ -373,7 +373,7 @@ func test_weak_defence_loses_the_town_and_the_campaign_plays_on() -> void:
 		assert_eq(int(float(lines[0].delta)), -gold, "the treasury line")
 		assert_eq(roundi(float(lines[1].delta)), -morale, "the contentment line")
 	var ops: Array = d["opinion"]
-	assert_eq(ops.size(), s.council.size(), "every seat of the council feels it")
+	assert_eq(ops.size(), s.people.council.size(), "every seat of the council feels it")
 	for o: Dictionary in ops:
 		assert_lt(int(o["delta"]), 0, "a loss, never a gain")
 		var c: Character = s.characters[String(o["character_id"])]

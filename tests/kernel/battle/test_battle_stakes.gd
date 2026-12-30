@@ -75,7 +75,7 @@ func test_a_field_lost_under_the_banner_is_told_with_what_it_cost() -> void:
 	assert_string_starts_with(stakes[0].kind, "duel_")
 	assert_ne(stakes[0].man, "")
 	assert_eq(_moved(stakes[1]), [["morale_many", 2, int(f.repo.bal("rite_banner_morale"))]])
-	var councillors := s.council.values().filter(func(id: String) -> bool: return s.characters.has(id)).size()
+	var councillors := s.people.council.values().filter(func(id: String) -> bool: return s.characters.has(id)).size()
 	assert_eq(_moved(stakes[2]), [["legitimacy", "", roundi(float(s.metrics["legitimacy"]) - legitimacy)],
 		["councillors", councillors, -int(f.repo.bal("rite_banner_lost_opinion"))]], "what the realm paid")
 	var letter: Missive = s.post.missives[-1]

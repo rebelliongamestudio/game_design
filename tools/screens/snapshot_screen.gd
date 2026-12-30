@@ -1307,7 +1307,7 @@ func _minister_beat(id: String) -> ConversationBeats.OfMinister:
 		# shows its options and their costs even in a quiet month
 		var report: TickReport = session.kernel.current_report
 		for sug: Dictionary in (report.suggestions if report != null else []):
-			if String(st.council.get(String(sug["seat"]), "")) != id or sugs.size() >= 3:
+			if String(st.people.council.get(String(sug["seat"]), "")) != id or sugs.size() >= 3:
 				continue
 			sugs.append(sug)
 			texts.append(TemplateVoicer.line(session.kernel.data, "pitch_" + String(sug["pitch_key"]),

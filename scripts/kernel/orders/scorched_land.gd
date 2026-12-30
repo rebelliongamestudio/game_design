@@ -154,11 +154,11 @@ static func __say_the_fire(card: FactCard, repo: DataRepository, state: GameStat
 static func __say_the_council(card: FactCard, repo: DataRepository, state: GameState) -> void:
 	var moves := repo.order_costs[ORDER].opinion_moves
 	for seat in moves:
-		if String(state.council.get(seat, "")) == "":
+		if String(state.people.council.get(seat, "")) == "":
 			continue
 		var fact := FactCard.Fact.new("waste_council",
 			Msg.make("card.waste_land.falls" if moves[seat] < 0 else "card.waste_land.rises", {"points": absi(moves[seat])}))
-		fact.label = Msg.make("card.waste_land.who", {"character": state.council[seat]})
+		fact.label = Msg.make("card.waste_land.who", {"character": state.people.council[seat]})
 		fact.warns = moves[seat] < 0
 		card.facts.append(fact)
 

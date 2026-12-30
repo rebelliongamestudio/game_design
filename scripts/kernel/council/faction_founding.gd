@@ -47,7 +47,7 @@ static func __found(repo: DataRepository, state: GameState, faction: String) -> 
 ## loyal nor without ambition, and are nobody whom a faction of the story may yet draw in.
 static func __founders(repo: DataRepository, state: GameState, faction: String) -> Array[String]:
 	var out: Array[String] = []
-	for who: String in state.council.values():
+	for who: String in state.people.council.values():
 		var c: Character = state.characters[who]
 		if int(c.attributes.get("loyalty", 100)) <= int(repo.bal("faction_found_max_loyalty")) \
 				and int(c.attributes.get("ambition", 0)) >= int(repo.bal("faction_found_min_ambition")) \

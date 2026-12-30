@@ -97,5 +97,5 @@ func __leave_feud(who: String, reason: Dictionary) -> void:
 		tie.move(minf(0.0, data.bal("feud_tie") - tie.sentiment), reason, state.tick)
 		tie.become(Tie.FEUD, tie.sentiment)
 		var line := OpinionDrift.move(state, id, int(data.bal("feud_opinion")), reason)
-		if id in state.council.values():
+		if id in state.people.council.values():
 			effects.append(line)

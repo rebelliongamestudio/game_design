@@ -53,7 +53,7 @@ func test_the_spymaster_is_set_on_a_person_from_their_page() -> void:
 
 
 func test_a_refusal_is_read_under_the_button() -> void:
-	session.fixture(func(s: GameState) -> void: s.council.erase("spymaster"))
+	session.fixture(func(s: GameState) -> void: s.people.empty_seat("spymaster"))
 	var page := __page_of(QUEEN)
 	assert_true(__button(page).disabled)
 	assert_eq(__note(page), "There is no Spymaster to send. Fill the seat first")
@@ -82,7 +82,7 @@ func test_there_is_no_order_about_one_out_of_reach() -> void:
 func test_the_open_page_follows_the_state() -> void:
 	var page := __page_of(QUEEN)
 	assert_false(__button(page).disabled)
-	session.fixture(func(s: GameState) -> void: s.council.erase("spymaster"))
+	session.fixture(func(s: GameState) -> void: s.people.empty_seat("spymaster"))
 	await wait_process_frames(2)
 	assert_true(__button(page).disabled)
 

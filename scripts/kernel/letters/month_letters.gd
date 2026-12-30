@@ -77,8 +77,8 @@ static func dues_withheld(repo: DataRepository, state: GameState, families: Arra
 		if owed > __kept_back(state, family):
 			facts.append(__sentence("owed@" + family, Msg.make("letter.dues.owed", {"gold": Msg.num(owed)})))
 		facts.append(__sentence("choice@" + family, __choice_said(repo, state, family)))
-		var voice := MapManors.house_voice(repo, state, family)
-		if voice in state.council.values():
+		var voice := HouseVoices.house_voice(repo, state, family)
+		if voice in state.people.council.values():
 			facts.append(__sentence("talk@" + family, Msg.make("letter.dues.talk", {"character": voice})))
 		facts.append(Missive.Exact.new("purse@" + family, Msg.make("letter.label.house_purse", {"house": family}),
 			HouseContract.purse_of(state, family)))

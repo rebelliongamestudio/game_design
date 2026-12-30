@@ -3,6 +3,8 @@ extends SubjectData
 ## What the people of the reign feel for each other, know, believe and have been told, what stands against them, and
 ## the room the king is in. The people themselves are GameState.characters.
 
+## Seat -> who holds it, in the order the seats were last filled; an empty seat is not in it (CouncilSeats).
+var council: Dictionary[String, String] = {}
 ## What people feel for each other, found and changed through RelationshipGraph.
 var relationships: Array[Tie] = []
 ## Fact code -> the fact and who knows it (KnowledgeBase).
@@ -25,6 +27,18 @@ func begin(ties: Array[Tie], facts: Dictionary[String, KnownFact]) -> void:
 		_add(relationships, tie)
 	for code in facts:
 		_put(knowledge, code, facts[code])
+
+
+## `who` holds `seat` from now on.
+func fill_seat(seat: String, who: String) -> void:
+	touch()
+	council[seat] = who
+
+
+## Nobody holds `seat` any more.
+func empty_seat(seat: String) -> void:
+	touch()
+	council.erase(seat)
 
 
 func go_to(room: String) -> void:

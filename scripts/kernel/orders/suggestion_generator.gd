@@ -33,7 +33,7 @@ func generate(state: GameState, concerns: Array, treasury_income: Variant = null
 			if from in heard or not __may_propose(state, out, cand):
 				continue
 			heard.append(from)
-			if not state.council.has(from):
+			if not state.people.council.has(from):
 				cand["seat"] = concern["seat"]
 			cand["source"] = "concern"
 			out.append(cand)
@@ -121,7 +121,7 @@ static func order_key(req: ActionRequest) -> String:
 
 ## The id of the councillor who proposed such an order this month, "" for nobody.
 static func adviser(state: GameState, req: ActionRequest) -> String:
-	return String(state.council.get(adviser_seat(state.month_report, req), ""))
+	return String(state.people.council.get(adviser_seat(state.month_report, req), ""))
 
 
 ## The seat he holds in the month's `report`.

@@ -26,7 +26,7 @@ func test_a_pools_card_lists_its_threads_with_their_sources() -> void:
 	assert_false(joined.contains("%"), "no numeric credibility")
 
 func test_a_thread_card_names_its_governor() -> void:
-	var chancellor := String(s.council.get("chancellor", ""))
+	var chancellor := String(s.people.council.get("chancellor", ""))
 	assert_ne(chancellor, "", "a fresh reign fills the chancellor's seat")
 	var home := "province:" + MapManors.home_province(data, s)
 	var taxed: LedgerLink

@@ -90,7 +90,7 @@ func _state(r: DataRepository) -> GameState:
 	steward.family_name = "Valorin"
 	steward.opinion = 40
 	s.characters["steward"] = steward
-	s.council = {"steward": "steward"}
+	s.people.council = {"steward": "steward"}
 	var cousin := Character.new()
 	cousin.id = "cousin"
 	cousin.family_name = "Valorin"
@@ -132,17 +132,17 @@ func test_an_unmoved_manor_belongs_to_its_provinces_house() -> void:
 func test_a_houses_voice_is_its_councillor_then_any_member_then_nobody() -> void:
 	var r := _repo()
 	var s := _state(r)
-	assert_eq(MapManors.house_voice(r, s, "Valorin"), "steward", "the councillor first")
-	s.council.clear()
-	assert_eq(MapManors.house_voice(r, s, "Valorin"), "steward", "then the first member of the roles table")
-	assert_eq(MapManors.house_opinion(r, s, "Valorin"), 40)
+	assert_eq(HouseVoices.house_voice(r, s, "Valorin"), "steward", "the councillor first")
+	s.people.council.clear()
+	assert_eq(HouseVoices.house_voice(r, s, "Valorin"), "steward", "then the first member of the roles table")
+	assert_eq(HouseVoices.house_opinion(r, s, "Valorin"), 40)
 	s.characters.erase("steward")
-	assert_eq(MapManors.house_opinion(r, s, "Valorin"), -80, "then the next member of the table")
+	assert_eq(HouseVoices.house_opinion(r, s, "Valorin"), -80, "then the next member of the table")
 	r.roles = []
-	assert_eq(MapManors.house_voice(r, s, "Valorin"), "cousin", "then the first by id")
+	assert_eq(HouseVoices.house_voice(r, s, "Valorin"), "cousin", "then the first by id")
 	s.characters.erase("cousin")
-	assert_eq(MapManors.house_voice(r, s, "Valorin"), "")
-	assert_eq(MapManors.house_opinion(r, s, "Valorin"), 0, "no voice: neutral")
+	assert_eq(HouseVoices.house_voice(r, s, "Valorin"), "")
+	assert_eq(HouseVoices.house_opinion(r, s, "Valorin"), 0, "no voice: neutral")
 
 func test_set_owner_needs_a_manor_a_known_house_a_change_and_a_reason() -> void:
 	var r := _repo()
@@ -289,8 +289,8 @@ func test_buildings_rent_and_defence() -> void:
 func test_the_price_is_the_value_marked_up_by_the_houses_coolness() -> void:
 	var r := _repo()
 	var s := _state(r)
-	assert_eq(MapManors.house_opinion(r, s, "Valorin"), 40, "the councillor speaks for the house")
-	assert_eq(MapManors.house_opinion(r, s, "Wick"), 0, "a house with no voice is neutral")
+	assert_eq(HouseVoices.house_opinion(r, s, "Valorin"), 40, "the councillor speaks for the house")
+	assert_eq(HouseVoices.house_opinion(r, s, "Wick"), 0, "a house with no voice is neutral")
 	assert_almost_eq(ManorPrice.base_value_of(r, s, 1), 70.8, 0.001)
 	assert_almost_eq(ManorPrice.price_of(r, s, 1), 81.0, 0.001)
 	assert_almost_eq(ManorPrice.sell_price_of(r, s, 1), 50.0, 0.001)

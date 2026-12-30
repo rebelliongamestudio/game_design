@@ -54,7 +54,7 @@ func test_another_realms_strength_is_common_talk() -> void:
 
 
 func test_who_is_at_court() -> void:
-	var minister := String(k.state.council.values()[0])
+	var minister := String(k.state.people.council.values()[0])
 	assert_true(k.realm.is_at_court(minister))
 	assert_false(k.realm.is_at_court("you"), "the king himself")
 	assert_false(k.realm.is_at_court("nobody"))

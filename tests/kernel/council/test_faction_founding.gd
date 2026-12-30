@@ -169,7 +169,7 @@ func test_it_is_over_when_nobody_stands_with_its_leader() -> void:
 ## Its petition comes before the council in its season; it goes no further before that, and no further than
 ## obstruction ever. The king has a letter about each stage that he can see.
 func test_none_obstructs_without_the_letter_that_warned_of_it() -> void:
-	s.council.erase("spymaster")
+	s.people.empty_seat("spymaster")
 	__weary()
 	FactionSystem.join(s, WEARY, QUEEN, 90, "she signed too")
 	for who: String in [STEWARD, CHAPLAIN, QUEEN]:

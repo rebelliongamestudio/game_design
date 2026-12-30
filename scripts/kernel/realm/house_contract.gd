@@ -57,7 +57,7 @@ static func regard(repo: DataRepository, state: GameState, family: String, memor
 ## The regard of each of `families`, in their order, from one reading of who
 ## speaks for them, each memory moved by `memory_delta` within ±100: family -> -100..100.
 static func regards(repo: DataRepository, state: GameState, families: Array, memory_delta := 0) -> Dictionary:
-	var voices := MapManors.house_voices(repo, state, families)
+	var voices := HouseVoices.house_voices(repo, state, families)
 	var with_all := standing_with_all(repo, state)
 	var out := {}
 	for family: String in families:

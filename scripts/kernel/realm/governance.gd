@@ -37,10 +37,10 @@ static func governor_of(repo: DataRepository, state: GameState, flow: String) ->
 	# A governor given a flow who no longer sits on the council loses
 	# it: falls back to the seat holder, same as a governor who never
 	# existed.
-	if given != "" and state.characters.has(given) and given in state.council.values():
+	if given != "" and state.characters.has(given) and given in state.people.council.values():
 		return given
 	var seat := repo.ledger_governance[flow].seat if repo.ledger_governance.has(flow) else ""
-	var holder := String(state.council.get(seat, ""))
+	var holder := String(state.people.council.get(seat, ""))
 	# A seat naming no living character governs nothing:
 	# every reader of a governor then sees an ungoverned flow, never a
 	# missing Character.
@@ -117,7 +117,7 @@ static func skimmers_of(state: GameState, flow: String) -> Array:
 
 ## `who` is given `flow` to govern. The holder of the flow's own seat governs it by right, and needs no giving.
 static func appoint(repo: DataRepository, state: GameState, flow: String, who: String) -> void:
-	state.realm.give_flow(flow, "" if who == String(state.council.get(repo.ledger_governance[flow].seat, "")) else who)
+	state.realm.give_flow(flow, "" if who == String(state.people.council.get(repo.ledger_governance[flow].seat, "")) else who)
 
 
 ## `character` is caught at what he skimmed on `flow`: his count there starts again.

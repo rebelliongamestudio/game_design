@@ -231,7 +231,7 @@ func test_the_marshal_offers_his_baton_and_hale_can_take_it() -> void:
 	__rise([CORINA, EDGAR], "obstruction")
 	assert_eq(__answer("look"), "c0_34m")
 	assert_eq(__answer("hale"), "c0_34n", "nobody else has gone, and Nora is at court")
-	assert_eq(String(s.council["marshal"]), HALE)
+	assert_eq(String(s.people.council["marshal"]), HALE)
 	assert_eq([(s.characters[HALE] as Character).seat, (s.characters[BRANDT] as Character).seat], ["marshal", ""])
 	assert_eq(__answer("stay"), "")
 
@@ -271,9 +271,9 @@ func test_everybody_who_went_has_a_scene_behind_the_opening() -> void:
 	__raise(["nora_defected"])
 	assert_eq(__month(), "c0_34o")
 	assert_eq(__answer("look"), "c0_34b")
-	assert_false(s.council.has("marshal"))
+	assert_false(s.people.council.has("marshal"))
 	assert_eq(__answer("leave"), "c0_34q")
-	assert_false(s.council.has("marshal"), "the baton stays on the table")
+	assert_false(s.people.council.has("marshal"), "the baton stays on the table")
 	assert_eq(__answer("ask"), "c0_34d")
 	assert_eq(__answer("send"), "")
 
@@ -374,7 +374,7 @@ func test_those_who_had_gone_over_come_back() -> void:
 		assert_eq(__answer("stay"), road[2])
 		assert_true(FactionSystem.at_court(s, QUEEN))
 		assert_eq(__answer("watch"), "c0_34vn")
-		assert_eq(String(s.council.get("marshal", "")), road[4] if road[4] != "" else BRANDT)
+		assert_eq(String(s.people.council.get("marshal", "")), road[4] if road[4] != "" else BRANDT)
 		__answer("answer")
 		assert_true((s.characters[NORA] as Character).is_held())
 
