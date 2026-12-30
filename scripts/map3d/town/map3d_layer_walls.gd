@@ -5,9 +5,10 @@ extends Node3D
 ## mesh built in the background (Map3DWallMasonry, a FrameJob) and laid a surface at a time, the
 ## nearest settlement first: plain, and with all its carving for one within map3d_wall_detail_m of
 ## what the camera looks at. Reading and laying are works of the frame's share (FrameShare). The
-## plain ones are kept, the carved ones dropped again when the camera leaves. The look is the three
-## exported materials (scenes/map3d/materials/town_wall*.tres, all on town_wall.gdshader). Never
-## reaches for the session.
+## plain ones are kept, the carved ones dropped again when the camera leaves. The next view of the
+## same world finds the last ones built (Map3DAssetCache.wall), but for a wall the crown builds, which
+## goes on growing. The look is the three exported materials (scenes/map3d/materials/town_wall*.tres,
+## all on town_wall.gdshader). Never reaches for the session.
 ##
 ## A town the crown walls (GameState.town_walls) has the line the bake planned for it (Map3DContext.
 ## wall_line), as far as its work has come (Map3DTownWall.STAGES): each stage is built like any wall and
@@ -66,12 +67,15 @@ class Job:
 class Landing:
 	var job: Job
 	var built: Map3DWallMasonry.Built
-	var mesh := ArrayMesh.new()
+	var kept := Map3DAssetCache.KeptWall.new()
 	var laid := 0  ## how many of its surfaces are on the mesh
 
 	func _init(p_job: Job, p_built: Map3DWallMasonry.Built) -> void:
 		job = p_job
 		built = p_built
+		kept.mesh = ArrayMesh.new()
+		kept.origin = job.origin
+		kept.fires = built.fires
 
 
 class __Masonry extends FrameLabour:
@@ -264,6 +268,10 @@ func __next() -> bool:
 			job.code = code
 			job.carved = carved
 			job.stage = stage
+			var kept := Map3DAssetCache.wall(__of, code, carved) if __may_keep(code) else null
+			if kept != null:
+				__stand(job, kept)
+				return true
 			var works := Map3DTownWall.works(crown_line(code) if __crowned.has(code) else __of.get(code, []), Map3DTables.all().houses[Map3DTownWall.CURTAIN].footprint_m, ctx.height_at)
 			works = Map3DTownWall.in_building(works, stage)
 			if works.runs.is_empty():
@@ -293,23 +301,30 @@ func __lay_step() -> bool:
 	while landing.laid < surfaces.size() and surfaces[landing.laid].is_empty():
 		landing.laid += 1
 	if landing.laid < surfaces.size():
-		var mesh := landing.mesh
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surfaces[landing.laid], [], {}, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
-		mesh.surface_set_material(mesh.get_surface_count() - 1, __drawn()[landing.laid])
+		landing.kept.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surfaces[landing.laid], [], {}, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+		landing.kept.looks.append(landing.laid)
 		landing.laid += 1
 		if landing.laid < surfaces.size():
 			return false
 	__landings.pop_front()
 	__settled = false
-	__stand(landing)
+	if __may_keep(job.code):
+		Map3DAssetCache.keep_wall(__of, job.code, job.carved, landing.kept)
+	__stand(job, landing.kept)
 	return __landings.is_empty()
 
 
-func __stand(landing: Landing) -> void:
-	var job := landing.job
+## Whether `code`'s masonry is the same in every view: the bake's own line, on the ground of the world itself.
+func __may_keep(code: String) -> bool:
+	return not __crowned.has(code) and not ctx.height_fn.is_valid()
+
+
+func __stand(job: Job, built: Map3DAssetCache.KeptWall) -> void:
 	var node := MeshInstance3D.new()
-	node.mesh = landing.mesh
-	node.position = job.origin
+	node.mesh = built.mesh
+	for i in built.looks.size():
+		node.set_surface_override_material(i, __drawn()[built.looks[i]])
+	node.position = built.origin
 	add_child(node)
 	if not __walls.has(job.code):
 		__walls[job.code] = Wall.new()
@@ -323,7 +338,7 @@ func __stand(landing: Landing) -> void:
 				old.queue_free()
 		wall.carved = null
 		wall.plain = node
-		wall.fires = landing.built.fires
+		wall.fires = built.fires
 	__apply()
 	if not job.carved:
 		wall_built.emit(job.code)

@@ -21,6 +21,7 @@ static var _streets_key := ""
 static var _streets: Dictionary[String, Array] = {}
 static var _quays_key := ""
 static var _quays: Dictionary[String, Array] = {}
+static var _walls: Dictionary[bool, Dictionary] = {}  # carved -> settlement -> KeptWall, the longest unasked first
 static var _clear_ground: Map3DCampGround
 static var _clear_ground_of: Array = []  # what it was worked out of (__clear_ground_key)
 
@@ -74,6 +75,7 @@ static func houses(csv_path: String, world: Node3D) -> Dictionary:
 	if key != _houses_key or ground != _houses_ground:
 		_houses_key = key
 		_houses_ground = ground
+		_walls.clear()  # built of the old rows, on the old ground
 		var all := Map3DHouses.load_csv(csv_path)
 		_houses = Map3DHouses.only(all, false)
 		_farms = Map3DHouses.only(all, true)
@@ -138,6 +140,42 @@ static func __clear_ground_key(ctx: Map3DContext, road_step: float) -> Array:
 		ctx.repo.bal("map3d_river_split_rise_m"), ctx.repo.bal("map_route_smoothing_steps")]
 
 
+## How many settlements' masonry is kept, plain and carved: what the opening view of a reign shows, and no more,
+## since all of a map's would be half a gigabyte plain and three times that carved.
+const WALLS_KEPT := {false: 24, true: 2}
+
+
+## A settlement's masonry (Map3DLayerWalls) between views. The mesh is shared and only read: it wears no material,
+## each view lays its own on its node.
+class KeptWall:
+	var mesh: ArrayMesh
+	var looks := PackedInt32Array()  ## by surface, which of Map3DWallMasonry's it is
+	var origin := Vector3.ZERO
+	var fires: Array[Map3DTownFires.Fire] = []
+
+
+## The masonry of settlement `code`, null when none is kept or it is not of these `houses` (houses(), which are
+## other rows on another ground).
+static func wall(houses_of: Dictionary, code: String, carved: bool) -> KeptWall:
+	var kept: Dictionary = _walls.get(carved, {})
+	if not is_same(houses_of, _houses) or not kept.has(code):
+		return null
+	var out: KeptWall = kept[code]
+	kept.erase(code)
+	kept[code] = out   # the last asked for is the last to go
+	return out
+
+
+static func keep_wall(houses_of: Dictionary, code: String, carved: bool, built: KeptWall) -> void:
+	if not is_same(houses_of, _houses):
+		return
+	var kept: Dictionary = _walls.get_or_add(carved, {})
+	kept.erase(code)
+	kept[code] = built
+	while kept.size() > int(WALLS_KEPT[carved]):
+		kept.erase(kept.keys()[0])
+
+
 ## The next view works the clear ground out itself, as the first one does (a test of how it waits for it).
 static func forget_clear_ground() -> void:
 	_clear_ground = null
@@ -153,6 +191,7 @@ static func clear() -> void:
 	_houses_ground = ""
 	_houses = {}
 	_farms = {}
+	_walls.clear()
 	_streets_key = ""
 	_streets = {}
 	_quays_key = ""
