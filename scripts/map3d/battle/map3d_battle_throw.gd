@@ -61,7 +61,7 @@ static func step(ctx: Map3DContext, cam: Map3DCameraView, struck: Map3DPiece, ri
 			continue
 		var into := ride.t - throw.at_s
 		if fig.thrown == null:
-			ride.met.append(group.slot)
+			ride.contacts.append(Map3DPiece.Contact.new(ride.struck, group.slot, child))
 			Map3DBattleGroups.take_out(fig)
 			fig.thrown = throw
 			throw.down = false

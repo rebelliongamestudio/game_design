@@ -81,28 +81,34 @@ func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, pieces: 
 	volleys.step(ctx, cam, game, pieces, delta)
 
 
-## The men horse have just run into (Map3DBattleThrow): each contact shows its burst at his feet and is told,
-## some with a spark where the lance finds his shield; the first of a charge is the heaviest.
+## The blows of the horse's rides that have just landed. A man they ran into (Map3DBattleThrow) shows a burst at his feet,
+## and some a spark where the lance finds his shield; two riders who strike in passing (Map3DBattleMeet) show one spark
+## between them. The first of a ride is the heaviest.
 func __ridden_down(pieces: Dictionary) -> void:
 	for piece: Map3DPiece in pieces.values():
 		var ride := piece.battle.ride if piece.in_battle() else null
-		if ride == null or ride.met.is_empty():
+		if ride == null or ride.contacts.is_empty():
 			continue
-		var struck: Map3DPiece = pieces.get(ride.struck)
-		for group: Map3DPiece.Group in struck.battle.groups if struck != null and struck.in_battle() else []:
-			if group.slot in ride.met:
-				var first := not ride.struck_first
-				ride.struck_first = true
-				var f := Map3DDuellist.new(ride.struck, group.slot)
-				f.child = group.figure
-				var node := f.child.build.node
-				var h := f.child.build.height_m * node.global_basis.get_scale().y
-				_impacts.append(Map3DDuelBout.Blow.new("SHOCK" if first else "TRAMPLE", f, f, node.global_position))
-				if bursts != null:
-					bursts.burst("HIT", node.global_position + Vector3.UP * h * 0.15, h * __tune.trample_size)
-					if first or Map3DMarchLag.unit("%s|%d|%d|spark" % [ride.struck, group.slot, ride.day]) < __tune.charge_sparks:
-						bursts.burst("BLOCK", node.global_position + Vector3.UP * h * __tune.impact_at_h, h * (1.0 if first else __tune.charge_spark_size))
-		ride.met.clear()
+		for contact in ride.contacts:
+			if not is_instance_valid(contact.man.build.node):
+				continue
+			var first := not ride.struck_first
+			ride.struck_first = true
+			var f := Map3DDuellist.new(contact.code, contact.slot)
+			f.child = contact.man
+			var node := f.child.build.node
+			var h := f.child.build.height_m * node.global_basis.get_scale().y
+			var at := node.global_position
+			if contact.by != null:
+				at = (at + contact.by.build.node.global_position) / 2.0
+			_impacts.append(Map3DDuelBout.Blow.new("SHOCK" if first else "TRAMPLE", f, f, at))
+			if bursts == null:
+				continue
+			if contact.by == null:
+				bursts.burst("HIT", at + Vector3.UP * h * 0.15, h * __tune.trample_size)
+			if first or contact.by != null or Map3DMarchLag.unit("%s|%d|%d|spark" % [contact.code, contact.slot, ride.day]) < __tune.charge_sparks:
+				bursts.burst("BLOCK", at + Vector3.UP * h * __tune.impact_at_h, h * (1.0 if first else __tune.charge_spark_size))
+		ride.contacts.clear()
 
 
 ## The men a unit lost at once fall one after the other, `tune.fall.apart_s` seconds between them.

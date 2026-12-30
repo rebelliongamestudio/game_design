@@ -18,14 +18,16 @@ func after_each() -> void:
 
 
 ## A battle on the morning its lines close, the crown's last unit horse with `tactic`, and the layer that
-## draws it; each unit came a thousand strong, and the foe's first has `foes` men left.
-func _field(tactic: String, att := ["cavalry"], def := ["infantry"], foes := 1000, horse := 1000) -> Dictionary:
+## draws it; each unit came a thousand strong, and the foe's first has `foes` men left, and its horse rides by `theirs`.
+func _field(tactic: String, att := ["cavalry"], def := ["infantry"], foes := 1000, horse := 1000, theirs := "") -> Dictionary:
 	var f := Drawn.field(SuiteData.with_standoff(SuiteData.repo()), SEED, att, def, 1000)
 	f.horse = f.att[-1]
 	for i in def.size():
-		if def[i] in ["spearman", "halberdier"]:  # drawn as what they are, for their own clips
+		if def[i] in ["spearman", "halberdier"] or theirs != "":  # drawn as what they are, for their own clips
 			Unit.edit_of(f.state, f.def[i]).organization_arm = def[i]
 	f.battle.conduct.tactics = {f.horse: tactic}
+	if theirs != "":
+		f.battle.conduct.tactics[f.def[def.find("cavalry")]] = theirs
 	while not BattleDeployment.closes_today(f.repo, f.state, f.battle):
 		_settle(f)
 	if horse < 1000:
@@ -242,7 +244,9 @@ func test_a_raid_strikes_the_unit_behind_and_one_that_is_struck_stays() -> void:
 	assert_eq(_shown(battle, {"a": "x"}), {"a": ["x", "y"]})
 	battle.ground.cells.erase("y")
 	assert_eq(_shown(battle, {"a": "x"}), {"a": ["x", "x"]}, "nobody behind: his own back")
-	assert_eq(_shown(battle, {"a": "x", "x": "a"}), {"a": ["x", "x"]}, "he meets them where he stands")
+	assert_eq(_shown(battle, {"a": "x", "x": "a"}), {"a": ["x", "x"], "x": ["a", "a"]}, "they ride at each other: both are out")
+	assert_eq(_shown(battle, {"b": "x", "a": "x", "x": "a"}), {"a": ["x", "x"], "x": ["a", "a"]}, "and nobody rides at a cell they have left")
+	assert_eq(_shown(battle, {"a": "x", "x": "b"}), {"a": ["x", "x"]}, "he rides at a third: he stays to be struck")
 
 
 ## The rides drawn of `riding`, code -> foe: code -> [the foe, the unit they strike].
@@ -389,3 +393,119 @@ func test_a_lone_rider_throws_only_the_men_about_his_own_road() -> void:
 			thrown.assign(horse.battle.ride.throws.keys()))
 	var foes: int = (f.layer._build.pieces[f.def[0]] as Map3DPiece).battle.groups.size()
 	assert_between(thrown.size(), 1, foes - 2)
+
+
+const TACTICS := ["charge", "strike_flank", "raid_rear"]
+
+
+## Each unit's tactic against each of the other's: both ride out on one day and pass each other, nobody
+## into another, nobody stops, and all are home before the day ends.
+func _meet(ours: String, theirs: Array) -> void:
+	for tactic: String in theirs:
+		for left: Array in [[1000, 1000], [1000, 300], [300, 1000]]:
+			var told := "%s at %s, %s" % [ours, tactic, left]
+			var f := _field(ours, ["cavalry"], ["cavalry"], left[1], left[0], tactic)
+			var frozen := SaveLoad.state_hash(f.state)
+			var pieces: Array[Map3DPiece] = [f.layer._build.pieces[f.horse], f.layer._build.pieces[f.def[0]]]
+			var home := [_men(f, f.horse), _men(f, f.def[0])]
+			__share = 0.03
+			f.layer.step(0.05)
+			var rides: Array[Map3DPiece.Ride] = [pieces[0].battle.ride, pieces[1].battle.ride]
+			if rides[0] == null or rides[1] == null:
+				fail_test(told + ": both ride out")
+				continue
+			assert_true(rides.all(func(ride: Map3DPiece.Ride) -> bool: return ride.throws.is_empty()), told + ": nobody is thrown")
+			var apart := _apart(rides)
+			assert_gt(apart.x, 15.0, told + ": no horse of the one into a horse of the other")
+			assert_gt(apart.y, 12.5, told + ": nor into one of its own")
+			for ride in rides:
+				for rider in ride.riders:
+					assert_lt(rider.home, LookTables.number("time_day_seconds"), told + ": home the same day")
+					assert_eq(rider.turns_back, rider.arrives, told + ": he does not stop")
+					assert_eq(rider.slows, 0.0, told)
+			_day(f, func() -> void: pass)
+			assert_eq([_men(f, f.horse), _men(f, f.def[0])], home, told + ": each is back in his place")
+			assert_eq(SaveLoad.state_hash(f.state), frozen, told + ": the ride is the map's alone")
+
+
+## How near a rider of the first of `rides` ever comes to one of the second (x), and two of one unit to each other (y).
+func _apart(rides: Array[Map3DPiece.Ride]) -> Vector2:
+	var out := Vector2(INF, INF)
+	var at := Map3DPiece.Stand.new()
+	var t := 0.0
+	while t < rides[0].ends:
+		var men: Array[PackedVector2Array] = []
+		for ride in rides:
+			var here := PackedVector2Array()
+			for rider in ride.riders:
+				Map3DBattleRide.stand(rider, t, LookTables.number("map3d_ride_turn_s"), at)
+				here.append(at.xz)
+			men.append(here)
+		for i in men[0].size():
+			for foe in men[1]:
+				out.x = minf(out.x, men[0][i].distance_to(foe))
+		for unit in men:
+			for i in unit.size():
+				for j in i:
+					out.y = minf(out.y, unit[i].distance_to(unit[j]))
+		t += 0.03
+	return out
+
+
+func test_a_charge_meets_every_tactic() -> void:
+	_meet("charge", TACTICS)
+
+
+func test_a_flank_strike_meets_every_tactic() -> void:
+	_meet("strike_flank", TACTICS)
+
+
+func test_a_raid_meets_every_tactic() -> void:
+	_meet("raid_rear", TACTICS)
+
+
+## As two come by each other one strikes the other, once a man, with one spark and one blow between them, the first
+## of them all the heavy one, the lances down.
+func test_two_who_pass_strike_once() -> void:
+	var f := _field("charge", ["cavalry"], ["cavalry"], 1000, 1000, "charge")
+	var ours: Map3DPiece = f.layer._build.pieces[f.horse]
+	var theirs: Map3DPiece = f.layer._build.pieces[f.def[0]]
+	__share = 0.03
+	f.layer.step(0.05)
+	var passes: Array[Map3DPiece.Pass] = ours.battle.ride.passes + theirs.battle.ride.passes
+	var men := {}
+	for pass_by in passes:
+		assert_almost_eq(pass_by.apart, 21.0, 2.0, "half a lane")
+		for rider: Map3DPiece.Rider in [pass_by.by, pass_by.foe]:
+			men[rider] = men.get(rider, 0) + 1
+			var moment := Map3DBattleCharge.at(ours.battle.ride if rider in ours.battle.ride.riders else theirs.battle.ride, rider, pass_by.at_s)
+			var charge := ours.battle.ride.charge
+			assert_true(moment != null and (moment.situation == Map3DSituations.CHARGE_RUN or moment.into_s > charge.lower_s * 0.6), "his lance is down, or nearly")
+	assert_eq(men.size(), ours.battle.groups.size() + theirs.battle.groups.size(), "every man of both")
+	assert_false(ours.battle.ride.passes.is_empty() or theirs.battle.ride.passes.is_empty(), "both sides strike")
+	assert_true(ours.battle.ride.struck_first != theirs.battle.ride.struck_first, "one heavy blow for the two rides")
+	var told := [0]
+	_day(f, func() -> void:
+		told[0] = (ours.battle.ride.passes + theirs.battle.ride.passes).filter(func(p: Map3DPiece.Pass) -> bool: return p.told).size() \
+			if ours.battle.ride != null and theirs.battle.ride != null else told[0])
+	assert_eq(told[0], passes.size(), "each has landed")
+
+
+## In a line of battle, a friend's block beside each: the two that meet keep to the gaps and ride nobody through.
+func test_two_that_meet_in_a_line_keep_off_the_blocks_beside_them() -> void:
+	for tactic: String in TACTICS:
+		var f := _field(tactic, ["infantry", "cavalry"], ["infantry", "cavalry"], 1000, 1000, tactic)
+		var foe: String = f.def[1]
+		__share = 0.03
+		f.layer.step(0.05)
+		var rides: Array[Map3DPiece.Ride] = [(f.layer._build.pieces[f.horse] as Map3DPiece).battle.ride, (f.layer._build.pieces[foe] as Map3DPiece).battle.ride]
+		if rides[0] == null or rides[1] == null:
+			fail_test(tactic + ": both ride out")
+			continue
+		var apart := _apart(rides)
+		assert_gt(apart.x, 15.0, tactic + ": the two units pass")
+		assert_gt(apart.y, 12.5, tactic + ": and each its own men")
+		var seen := {"near": INF}
+		var foot: Array[Vector2] = _men(f, f.att[0]) + _men(f, f.def[0])
+		_day(f, func() -> void: seen.near = minf(seen.near, minf(_nearest(_men(f, f.horse), foot), _nearest(_men(f, foe), foot))))
+		assert_gt(seen.near, 12.5, tactic + ": they keep off the foot beside them")

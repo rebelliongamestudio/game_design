@@ -157,7 +157,9 @@ class Ride:
 	var riders: Array[Rider] = []
 	var throws: Dictionary[int, Throw] = {}  ## slot of the block ridden through -> how its man is thrown clear. Owner: Map3DBattleThrow
 	var struck_first := false  ## the first of them has been told: the blow of the charge
-	var met: Array[int] = []  ## the slots of those a horse has just run into, until the duels have told it
+	var meets := false  ## the unit they ride at rides at them as well (Map3DBattleMeet)
+	var passes: Array[Pass] = []  ## whom of it their riders strike in passing. Owner: Map3DBattleMeet
+	var contacts: Array[Contact] = []  ## whom they have just run into or struck, until the duels have told it
 	var charge: Charge = null  ## the clips they charge with (Map3DBattleCharge); null when they do not lower their lances
 
 
@@ -170,6 +172,32 @@ class Charge:
 	var slows_s := 0.0  ## how long before that it begins to slow
 	var couched := 0.0  ## the most strides he rides with it couched: before that it is up
 	var rate := 1.0  ## how many times their own pace they play, at the clock's first speed
+
+
+## Two riders of units that ride at each other, as they pass within a lance's reach (Map3DBattleMeet).
+class Pass:
+	var at_s := 0.0  ## the second of the ride at which they are nearest
+	var apart := 0.0  ## and how far apart they are then, world metres
+	var least := 0.0  ## and the nearest they ever come
+	var by: Rider  ## he who strikes, of the ride that holds this
+	var slot := 0  ## the foe's, and his ride
+	var foe: Rider
+	var told := false
+
+
+## A blow of a ride that has just landed: on `man`, slot `slot` of the unit `code`; `by` strikes him in passing, null
+## where a horse has run into him.
+class Contact:
+	var code := ""
+	var slot := 0
+	var man: Map3DPiece
+	var by: Map3DPiece
+
+	func _init(p_code: String, p_slot: int, p_man: Map3DPiece, p_by: Map3DPiece = null) -> void:
+		code = p_code
+		slot = p_slot
+		man = p_man
+		by = p_by
 
 
 ## A man thrown clear of horse that ride through his block (Map3DBattleThrow).
@@ -186,6 +214,7 @@ class Throw:
 ## One of them: his way out and back.
 class Rider:
 	var man: Map3DPiece  ## his figure
+	var slot := 0  ## and his place in the block
 	var out: Curve2D  ## world XZ, from where he stood until he is through them, or at their points
 	var back: Curve2D  ## and home to his place
 	var sets_off := 0.0  ## when he leaves his place
