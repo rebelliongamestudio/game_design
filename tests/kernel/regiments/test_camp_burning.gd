@@ -177,7 +177,8 @@ func test_the_order_rides_the_regiment_marches_and_the_letter_comes() -> void:
 	var ended: Array = []
 	for i in 6:
 		if ended.is_empty():
-			ended = Play.day(engine, s, true).journal.attacks_ended
+			Play.day(engine, s, true)
+			ended = engine.outside.attacks_over
 	assert_eq(ended.map(func(m: Dictionary) -> String: return m["key"]), [CampBurning.BURNT])
 	assert_true(HostDepots.is_burnt(repo, s, main))
 	assert_eq(s.missives.filter(func(m: Missive) -> bool: return Msg.key_of(m.title) == "letter.title.camp_burnt").size(), 1)

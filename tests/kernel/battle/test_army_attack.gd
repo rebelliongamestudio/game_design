@@ -72,7 +72,7 @@ func _attack() -> void:
 func _day() -> Array:
 	var out := engine.resolve_day(s)
 	assert_eq(String(out.status), "complete", str(out.error))
-	return out.journal.attacks_ended.map(func(said: Dictionary) -> String: return String(said["key"]))
+	return engine.outside.attacks_over.map(func(said: Dictionary) -> String: return String(said["key"]))
 
 
 func _dest() -> Vector2i:

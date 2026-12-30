@@ -162,7 +162,7 @@ static func spread_foe(repo: DataRepository, state: GameState, code: String, ent
 	entry.facing_deg = ArmyRoute.facing_to(slot, aim)
 
 
-## Those of `arrivals` the player has not been told of, each marked told on its regiment
+## Those of `arrivals` the player has not been told of, each told (RegimentArrived) and marked so on its regiment
 ## (`arrival_told`). A regiment that comes to rest again under the same order, before the same
 ## blocker and within `army_arrival_told_m` of where it was reported, has not arrived anew: one that
 ## falls back or shuffles forward day by day is reported once.
@@ -177,6 +177,7 @@ static func untold_arrivals(repo: DataRepository, state: GameState, arrivals: Ar
 				and MapCoords.within_m(Vector2i(told.x_m, told.y_m), entry.at(), reach):
 			return false
 		Regiment.edit_of(state, code).march.arrival_told = Regiment.ArrivalTold.new(entry.order_given(), before, entry.at())
+		NewsBus.post(repo, state, RegimentArrived.of(code))
 		return true)
 
 

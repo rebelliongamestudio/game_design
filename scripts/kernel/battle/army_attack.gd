@@ -70,6 +70,8 @@ static func follow_day(repo: DataRepository, state: GameState) -> Array:
 		if sees(repo, state, code, foe) and not __in_contact(repo, Units.at_m(repo, state, code), there):
 			BattleTaskSystem.aim(repo, state, code, Regiment.edit_of(state, code), there)
 			Regiment.edit_of(state, code).follow_foe = foe
+	for end: Dictionary in said:
+		NewsBus.post(repo, state, AttackOver.of(end))
 	return said
 
 

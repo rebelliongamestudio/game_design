@@ -4,9 +4,9 @@ extends RefCounted
 ## To add a thing that can happen: a class of News, and a row. To have a subject hear of it: a word in that row.
 ##
 ## A class is called by what has happened, never by who hears it, and tells of one thing, so that the row says who hears
-## of that. RegimentTold and HostTold are the exceptions: each has several kinds of news in one class, for the king's
-## letters alone. A kind of these on which a subject has to change its own data gets a class of its own, as UnitEmptied
-## has.
+## of that. RegimentTold, HostTold and CourierTold are the exceptions: each has several kinds of news in one class, for
+## one who hears them all alone, the king's letters or the screens. A kind of these that another hears too gets a class
+## of its own, as UnitEmptied and LineBarred have.
 
 
 ## The bus uses the game's table from now on. Asked by whoever begins or goes on with a reign.
@@ -29,8 +29,13 @@ static func table() -> NewsTable:
 		UnitEmptied: {RegimentsListener: ON_TURN},
 		UnitLeftService: {RegimentsListener: ON_TURN},
 		UnitLeft: {EnemyListener: ON_TURN, CouncilListener: ON_TURN},
-		RegimentTold: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
+		RegimentTold: {LettersListener: ON_TURN},
+		LineBarred: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
+		LineOpenAgain: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
 		FedOnTheWay: {OutsideListener: ON_TURN},
+		CourierTold: {OutsideListener: ON_TURN},
+		RegimentArrived: {OutsideListener: ON_TURN},
+		AttackOver: {OutsideListener: ON_TURN},
 		HostTold: {LettersListener: ON_TURN},
 		RaidBegun: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
 		SpoilsPaid: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
