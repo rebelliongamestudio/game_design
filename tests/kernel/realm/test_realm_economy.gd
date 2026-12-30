@@ -138,19 +138,19 @@ func test_a_provinces_lines_come_out_together() -> void:
 			"the bulk read agrees with the single read on %d" % cell)
 	assert_eq(RealmEconomy.lines_of_province(data, s, "no_such_province"), {})
 
-func test_the_tax_table_groups_its_cells_by_province() -> void:
+func test_the_table_of_lines_groups_its_cells_by_province() -> void:
 	var cells: Array = []
 	for code: String in MapManors.controlled_provinces(data, s):
 		cells.append_array(MapManors.manors_of_province(data, code))
 	cells.append(-1)  # a cell that is no manor
-	var table := RealmEconomy.tax_table(data, s, cells)
+	var table := RealmEconomy.lines_table(data, s, cells)
 	assert_eq(table.size(), cells.size() - 1, "the non-manor is left out")
 	RealmEconomy.realm(data, s)
 	var n := RealmEconomy.compute_count
 	for cell: int in table:
-		assert_eq(int(table[cell]), int(RealmEconomy.line_of(data, s, cell)["tax"]))
+		assert_eq(int(table[cell]["tax"]), int(RealmEconomy.line_of(data, s, cell)["tax"]))
 	assert_eq(RealmEconomy.compute_count, n, "the table left the cache warm")
-	assert_eq(RealmEconomy.tax_table(data, s, []), {})
+	assert_eq(RealmEconomy.lines_table(data, s, []), {})
 
 func test_every_manor_works_what_its_own_land_allows() -> void:
 	for cell: int in data.manors:

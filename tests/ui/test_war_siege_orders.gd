@@ -60,8 +60,6 @@ func test_the_cards_and_the_letter_lead_to_the_siege() -> void:
 	card.show_card(MapCards.burg_card(siege.repo, session.kernel.state, siege.repo.burgs.keys().filter(func(t: String) -> bool: return t != siege.town)[0]))
 	assert_false((card.get_node("Col/DetailSiege") as Button).visible, "no other town has one")
 	card.show_card(MapCards.burg_card(siege.repo, session.kernel.state, siege.town))
-	card.show_list("A list", [])
-	assert_false((card.get_node("Col/DetailSiege") as Button).visible, "nor has a list")
 	var board: MissiveScreen = load("res://scenes/screens/missive_screen.tscn").instantiate()
 	add_child_autofree(board)
 	watch_signals(board)

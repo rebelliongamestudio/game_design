@@ -118,14 +118,6 @@ static func __paths(living: int, cap: int, path: String) -> Array[String]:
 	return out
 
 
-## Whole equipment elements split below the personnel capacity.
-static func element_shares(elements: int, crew: int, cap_men: int) -> Array:
-	if crew <= 0 or crew > cap_men:
-		return []
-	@warning_ignore("integer_division")
-	return shares(elements, cap_men / crew)
-
-
 ## Unpartitioned sources are consumed once by the personnel bootstrap.
 static func opening_sources(repo: DataRepository) -> Muster:
 	return make(repo, true)

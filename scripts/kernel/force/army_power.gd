@@ -113,22 +113,6 @@ static func _power_of_counts(repo: DataRepository, arms: Dictionary, heads: int,
 	return total
 
 
-## The attacker's power in the attack stance over both sides' powers, each on
-## its own ground, as a float for a single pair. A battle's round is
-## BattleSystem, which sums whole sides and settles in per mille with the
-## same height factor: the higher side's power is scaled up and the lower
-## side's down by the same height_factor.
-static func battle_odds(repo: DataRepository, state: GameState, attacker_code: String, defender_code: String) -> float:
-	var delta := ArmyTerrain.elevation_of(repo, Units.row(repo, attacker_code, state), state) \
-		- ArmyTerrain.elevation_of(repo, Units.row(repo, defender_code, state), state)
-	@warning_ignore("integer_division")  # whole power, per-mille height factor
-	var a := power(repo, state, attacker_code, "attack") * ArmyTerrain.height_factor(repo, delta) / 1000
-	@warning_ignore("integer_division")  # whole power, per-mille height factor
-	var d := power(repo, state, defender_code, "defend") * ArmyTerrain.height_factor(repo, -delta) / 1000
-	if a + d <= 0:
-		return 0.5
-	return float(a) / float(a + d)
-
 ## Explicit hypothetical personnel preview; production power reads equipment.
 static func power_of_personnel(repo: DataRepository, people: Dictionary, fit: int, training: int,
 		morale: int, stance: String, terrain: String, works: String) -> int:

@@ -63,23 +63,6 @@ static func __told(path: String, delta: float, value: Variant, reason: Variant, 
 	change.source = source
 	return change
 
-## Set an enum field to one of its listed values.
-static func set_enum(data: DataRepository, state: GameState, path: String, value: String,
-		reason: Variant, source: String) -> Change.OfWorld:
-	var resolved := WorldField.resolve(data, path)
-	var row := WorldField.schema_for(data, resolved)
-	if row == null:
-		return Change.OfWorld.refusal(Msg.make("world.refused.no_field", {"path": path}))
-	if row.type != "enum":
-		return Change.OfWorld.refusal(Msg.make("world.refused.not_enum", {"path": path}))
-	if Msg.is_blank(reason):
-		return Change.OfWorld.refusal(Msg.make("world.refused.no_reason", {"path": path}))
-	if not row.enum_values.is_empty() and not value in row.enum_values:
-		return Change.OfWorld.refusal(Msg.make("world.refused.not_legal", {"value": value, "path": path}))
-	state.world[resolved] = value
-	__log(state, resolved, 0.0, value, reason, source)
-	return __told(resolved, 0.0, value, reason, source)
-
 ## Whether a metric is counted in points, 0 to 100 (unrest, legitimacy), and is no pool of gold or goods.
 static func in_points(data: DataRepository, metric: String) -> bool:
 	var row := WorldField.schema_for(data, "metrics." + metric)

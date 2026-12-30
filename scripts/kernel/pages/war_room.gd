@@ -101,11 +101,6 @@ static func on_sheet(repo: DataRepository, state: GameState, sheet: Variant,
 	return partition(repo, state, sheet, drawn)["on"]
 
 
-static func off_sheet(repo: DataRepository, state: GameState, sheet: Variant,
-		drawn: Dictionary = {}) -> Array:
-	return partition(repo, state, sheet, drawn)["off"]
-
-
 ## The clip a frozen piece is posed in.
 static func pose_action(order: String) -> String:
 	match order:

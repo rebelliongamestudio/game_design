@@ -177,7 +177,7 @@ func test_a_regiment_on_another_sheet_is_listed_and_its_row_lays_that_sheet() ->
 	r.bottom_bar().button("WAR ROOM").pressed.emit()
 	await wait_process_frames(2)
 	var screen := r.war_room_screen()
-	var off := WarRoom.off_sheet(session.kernel.data, session.kernel.state, screen.view().sheet_index())
+	var off := WarRoom.partition(session.kernel.data, session.kernel.state, screen.view().sheet_index())["off"] as Array
 	if off.is_empty():
 		pass_test("every regiment stands on the home sheet in this pack")
 		return

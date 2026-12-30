@@ -279,6 +279,3 @@ func value_label(metric: String) -> Label:
 
 func cell_of(metric: String) -> HBoxContainer:
 	return _cells.get(metric)
-
-func purse_grid() -> GridContainer:
-	return %Purses

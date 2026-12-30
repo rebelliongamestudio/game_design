@@ -30934,12 +30934,6 @@ msgstr "a change needs a reason: {path}"
 msgid "world.refused.no_value"
 msgstr "no value behind {path}"
 
-msgid "world.refused.not_enum"
-msgstr "{path} is not an enum"
-
-msgid "world.refused.not_legal"
-msgstr "{value} is not a legal {path}"
-
 msgid "world.refused.not_numeric"
 msgstr "{path} is not numeric"
 

@@ -511,9 +511,6 @@ func set_army_view(on: bool) -> void:
 	if reign_screen() != null:
 		reign_screen().set_military_view(on)
 
-func army_view() -> bool:
-	return _army_view
-
 ## The one rule for the map panel: the 3D map is shown on every screen with a map, handed the theme and the
 ## counters; without a built scene it shows its notice naming build_pack.sh.
 ## balance map3d_default 0 holds it unloaded — the test suite does, since a

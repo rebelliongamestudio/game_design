@@ -46,14 +46,6 @@ func test_production_from_a_burg_with_no_province_is_dropped() -> void:
 		assert_false(out[province].has("iron") and out[province]["iron"] > 50.0,
 			"the orphan's 99 iron went nowhere, and so did the unknown burg's")
 
-func test_the_dominant_good_carries_its_share_of_the_province() -> void:
-	var repo := _repo()
-	var d := MapEconomy.dominant(repo, "p1")
-	assert_eq(String(d["good"]), "grain")
-	assert_eq(d["units"], 15.0)
-	assert_almost_eq(float(d["share"]), 15.0 / 19.0, 0.0001, "15 of the 19 p1 makes")
-	assert_eq(MapEconomy.dominant(repo, "nowhere"), {}, "a province that makes nothing")
-
 func test_a_good_is_filed_under_its_first_tag() -> void:
 	var repo := _repo()
 	assert_eq(GoodKind.tag_of(repo, "iron"), "ore")

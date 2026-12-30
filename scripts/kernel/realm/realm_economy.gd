@@ -243,14 +243,6 @@ static func lines_table(repo: DataRepository, state: GameState, cells: Array) ->
 				out[cell] = lines[cell]
 	return out
 
-## The month's tax alone: cell -> whole gold.
-static func tax_table(repo: DataRepository, state: GameState, cells: Array) -> Dictionary:
-	var out: Dictionary = {}
-	var lines := lines_table(repo, state, cells)
-	for cell: int in lines:
-		out[cell] = int((lines[cell] as Dictionary)["tax"])
-	return out
-
 ## What the realm's answer depends on, cheaply: the dictionaries that hold
 ## only what moved hash in C++ — ownership included, so a conquest that
 ## moves no manor and touches no ledger figure still turns the signature;
@@ -394,10 +386,6 @@ static func check_full(repo: DataRepository, state: GameState) -> Array:
 		if not cached.same_as(fresh[code]):
 			out.append({"province": code, "cached": cached, "fresh": fresh[code]})
 	return out
-
-## The one number the military reads as the army's capacity and reach.
-static func strategic_stock(state: GameState) -> int:
-	return int(state.metrics.get("strategic", 0))
 
 
 ## A province's people: rural plus urban, the figures `RealmEconomy.court_people`

@@ -45,11 +45,9 @@ func test_every_crown_regiment_is_a_piece_on_exactly_one_side_of_each_sheet() ->
 		"every unit is its own piece")
 	for s: Dictionary in WarSheets.series(repo):
 		var on := WarRoom.on_sheet(repo, state, int(s["index"]))
-		var off := WarRoom.off_sheet(repo, state, int(s["index"]))
-		assert_eq(on.size() + off.size(), all.size())
 		var split := WarRoom.partition(repo, state, int(s["index"]))
 		assert_eq(split["on"].size(), on.size())
-		assert_eq(split["off"].size(), off.size())
+		assert_eq(on.size() + split["off"].size(), all.size())
 	for p: Dictionary in all:
 		var codes := WarRoom.on_sheet(repo, state, int(p["sheet"])).map(
 			func(q: Dictionary) -> String: return String(q["code"]))
@@ -175,7 +173,7 @@ func test_a_regiment_in_a_sheets_collar_is_on_that_sheet_and_off_no_other_twice(
 	var on: Array = WarRoom.on_sheet(repo, state, sheet).map(func(p: Dictionary) -> String: return String(p["code"]))
 	assert_true(code in on, "drawn on the sheet whose collar holds it")
 	var home := WarSheets.sheet_of(repo, pt)
-	var off: Array = WarRoom.off_sheet(repo, state, home).map(func(p: Dictionary) -> String: return String(p["code"]))
+	var off: Array = WarRoom.partition(repo, state, home)["off"].map(func(p: Dictionary) -> String: return String(p["code"]))
 	assert_false(code in off, "never listed as off its own home sheet")
 
 

@@ -387,7 +387,7 @@ static func cover_in(box: Rect2, others: Array[Rect2], grid: Dictionary) -> floa
 	return area
 
 
-## on_other_disc through the grid: only the discs in the cells `box` touches.
+## Whether `box` lies on any disc but `own`, by the grid: only the discs in the cells `box` touches are asked.
 static func on_other_disc_in(box: Rect2, discs: Array[Rect2], grid: Dictionary, own: Rect2) -> bool:
 	var lo := Vector2i((box.position / DISC_CELL_PX).floor())
 	var hi := Vector2i((box.end / DISC_CELL_PX).floor())
@@ -400,14 +400,6 @@ static func on_other_disc_in(box: Rect2, discs: Array[Rect2], grid: Dictionary, 
 				var d := discs[i]
 				if d.intersects(box) and not d.is_equal_approx(own):
 					return true
-	return false
-
-
-## Whether `box` lies on any disc but the entry's own.
-static func on_other_disc(box: Rect2, discs: Array[Rect2], own: Rect2) -> bool:
-	for d in discs:
-		if d.intersects(box) and not d.is_equal_approx(own):
-			return true
 	return false
 
 

@@ -312,6 +312,14 @@ func test_the_first_label_walls_off_dim_stays_near() -> void:
 	assert_almost_eq((slid[0]["at"] as Vector2).y, 200.0 - 4.0 - 14.0 * 0.35 - 14.0 * 0.6, 0.001, "still over its star")
 
 
+## Whether `box` lies on any disc but the entry's own: every disc asked, which the grid answers for.
+static func _on_other_disc(box: Rect2, discs: Array[Rect2], own: Rect2) -> bool:
+	for d in discs:
+		if d.intersects(box) and not d.is_equal_approx(own):
+			return true
+	return false
+
+
 ## The cull finds the discs near a box through a grid (624
 ## stars with every province open cost ~12 ms a camera move testing every
 ## disc against every place) — and answers exactly as the scan does.
@@ -327,7 +335,7 @@ func test_the_disc_grid_answers_as_the_scan() -> void:
 		var box := Rect2(Vector2(float(h & 1023) - 60.0, float((h >> 10) & 511) - 10.0),
 			Vector2(40.0 + float((h >> 20) & 127), 18.0 + float((h >> 27) & 15)))
 		var own: Rect2 = discs[i % discs.size()]
-		assert_eq(LedgerHud.on_other_disc_in(box, discs, grid, own), LedgerHud.on_other_disc(box, discs, own),
+		assert_eq(LedgerHud.on_other_disc_in(box, discs, grid, own), _on_other_disc(box, discs, own),
 			"box %d" % i)
 
 

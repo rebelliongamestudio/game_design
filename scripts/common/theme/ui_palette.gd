@@ -224,29 +224,6 @@ static func command_text(text: String) -> String:
 		words[i] = lw if inner and small.has(lw) else lw.substr(0, 1).to_upper() + lw.substr(1)
 	return " ".join(words)
 
-## An option as CK3 draws one: a full-width dark bar, text from the left,
-## a gold rule down its left edge that brightens and thickens under the
-## cursor.
-static func option_button(button: Button) -> void:
-	var rest := chip_style(Color("241d17"), EDGE)
-	var hover := chip_style(CHIP_HOVER, GOLD)
-	var pressed := chip_style(CHIP_PRESSED, GOLD)
-	for box: StyleBoxFlat in [rest, hover, pressed]:
-		box.content_margin_left = 14.0
-		box.content_margin_right = 12.0
-		box.content_margin_top = 7.0
-		box.content_margin_bottom = 7.0
-	rest.border_width_left = 3
-	rest.border_color = Color(BORDER_GOLD, 0.7)
-	hover.border_width_left = 5
-	pressed.border_width_left = 5
-	button.add_theme_stylebox_override("normal", rest)
-	button.add_theme_stylebox_override("hover", hover)
-	button.add_theme_stylebox_override("pressed", pressed)
-	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	button.add_theme_color_override("font_color", TEXT_SOFT)
-	button.add_theme_color_override("font_hover_color", GOLD)
-
 static func chip_style(bg: Color = CHIP_BG, border: Color = EDGE) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = bg
@@ -367,12 +344,6 @@ static func map_label_font() -> Font:
 ## Dialogue, options, long text — and the theme default.
 static func content_font() -> Font:
 	return role_font("body")
-
-static func content_bold_font() -> Font:
-	return role_font("body_bold")
-
-static func content_italic_font() -> Font:
-	return role_font("body_italic")
 
 ## What text drawn by hand uses: numbers on map counters and badges, chart
 ## labels. The content face, so they match the panels around them.

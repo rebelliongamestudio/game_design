@@ -155,7 +155,7 @@ func test_opinion_and_attribute_reasons_are_never_sentences() -> void:
 	var offences: Array = []
 	for f: String in _engine():
 		var code := SourceCode.of(_engine()[f])
-		for call: String in ["change_opinion(", "change_attribute(", "set_owner(", "annex(", "start_work(", "rush_work(", "demolish(", "set_focus(", "WorldLedger.apply(", "WorldLedger.set_enum(", "ArmyGroups.form(", "ArmyGroups.disband(", "ArmyGroups.leave(", "leave(repo, state, c,", "_log(repo, state, id,", "DevelopmentSystem.move(", "MilitaryRoster.mobilize(", "MilitaryRoster.transition(", "MilitaryRoster.transfer_units(", "MilitaryRoster.activate(", "assign_commander(", "Commanders.assign(", "clear_unfit(", ".vacate(", "_transition(state, record,", "_transition(state, previous,", "_note(state, task,", "_revise(state,"]:
+		for call: String in ["change_opinion(", "change_attribute(", "set_owner(", "annex(", "start_work(", "rush_work(", "demolish(", "set_focus(", "WorldLedger.apply(", "ArmyGroups.form(", "ArmyGroups.disband(", "ArmyGroups.leave(", "leave(repo, state, c,", "_log(repo, state, id,", "DevelopmentSystem.move(", "MilitaryRoster.mobilize(", "MilitaryRoster.transition(", "MilitaryRoster.transfer_units(", "MilitaryRoster.activate(", "assign_commander(", "Commanders.assign(", "clear_unfit(", ".vacate(", "_transition(state, record,", "_transition(state, previous,", "_note(state, task,", "_revise(state,"]:
 			var at := code.find(call)
 			while at >= 0:
 				var depth := 0

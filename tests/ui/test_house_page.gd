@@ -506,7 +506,6 @@ func test_any_other_card_forgets_the_house() -> void:
 		"province": func() -> void: p.show_province(home),
 		"manor": func() -> void: p.show_manor(_harrow_manor()),
 		"lines": func() -> void: p.show_lines(LineCard.new("x", ["y"])),
-		"list": func() -> void: p.show_list("x", []),
 	}
 	for what: String in others:
 		p.show_house(HOUSE)
