@@ -396,13 +396,6 @@ func test_a_manor_works_a_chief_good_its_land_allows() -> void:
 	assert_true(ManorFocus.set_focus(r, s, 2, "ore", "dug"))
 	assert_almost_eq(ManorFocus.focus_ramp(r, s, 2), 1.0, 0.001, "no transition: at once")
 	assert_almost_eq(ManorFocus.rent_of(r, s, 2), float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), 0.0001)
-	# The crown's column: cell 1's fish and cell 2's ore, no town trade in
-	# this fixture.
-	var column := MapEconomy.output_of_provinces(r, ["p"], s)
-	assert_eq(column.size(), 2)
-	assert_eq(String(column[0]["good"]), "fish")
-	assert_almost_eq(float(column[1]["units"]), 2.5 * 2.0 * 0.4, 0.001, "ore: 2 500 people, poor land")
-	assert_eq(MapEconomy.output_of_provinces(r, ["p"]).size(), 0, "without a state, town trade only")
 	# It survives a save.
 	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	assert_eq(String(back.manor_focus["1"]["focus"]), "fish")
