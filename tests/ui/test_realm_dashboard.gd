@@ -136,7 +136,7 @@ func test_the_host_counts_live_people() -> void:
 	for row in panel.arms_chart().rows:
 		if row.dimension == "fleet":
 			assert_eq(int(row.value), expected, "host panel and default realm card share the same people")
-	assert_string_contains(dashboard.host_line().text, "%s\u00a0%s" % [Words.icon_label(session.kernel.data, "fleet", "fleet"),
+	assert_string_contains(dashboard.host_line().text, "%s\u00a0%s" % [Words.icon_label(session.kernel.names, "fleet", "fleet"),
 		RealmDashboard.compact(expected)])
 	var total := 0
 	for regiment: Unit in Units.regiments_of(session.kernel.data, realm, session.kernel.state):

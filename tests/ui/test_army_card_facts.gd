@@ -66,9 +66,9 @@ func _assert_told(card: FactCard.Army) -> void:
 			continue
 		var key := f.code if f.code != "" else Msg.key_of(f.label)
 		assert_true(key in placed, key + " stands under a heading")
-		assert_has(texts, Words.text(data, state, f.text), key + " is on the card")
-		var name := Words.text(data, state, f.label) if not Msg.is_blank(f.label) \
-			else Words.say(data, state, "card.field." + f.code)
+		assert_has(texts, Words.text(session.kernel.names, f.text), key + " is on the card")
+		var name := Words.text(session.kernel.names, f.label) if not Msg.is_blank(f.label) \
+			else Words.say(session.kernel.names, "card.field." + f.code)
 		assert_has(texts, name, key + " is named")
 		told += 1
 	assert_gt(told, 0)

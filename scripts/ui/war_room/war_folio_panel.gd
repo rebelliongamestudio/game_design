@@ -250,12 +250,12 @@ func _fill_brief() -> bool:
 		c.queue_free()
 	for row: Dictionary in b["rows"]:
 		var l := Label.new()
-		l.text = Words.text(session.kernel.data, session.kernel.state, row["label"])
+		l.text = Words.text(session.kernel.names, row["label"])
 		l.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		l.theme_type_variation = &"FolioLabel"
 		BookTerm.mark(l, session, __term_of(row))
 		var v := Label.new()
-		v.text = Words.text(session.kernel.data, session.kernel.state, row["text"])
+		v.text = Words.text(session.kernel.names, row["text"])
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.theme_type_variation = &"FolioValue"
@@ -279,7 +279,7 @@ func _fill_task() -> bool:
 	if view == null:
 		return true
 	_fill_pick(%Task, shown[0], [])
-	_fill_pick(%Target, shown[1], [["", Words.say(session.kernel.data, session.kernel.state, "ui.war.folio.any_enemy")]])
+	_fill_pick(%Target, shown[1], [["", Words.say(session.kernel.names, "ui.war.folio.any_enemy")]])
 	(%TaskStatus as Label).text = shown[2]
 	(%CancelTask as Button).visible = shown[3]
 	_quote_task()
@@ -295,14 +295,14 @@ func _task_shown_by(view: TaskView) -> Array:
 		return picks.map(func(pick: TaskView.Pick) -> Array: return [pick.id, __words(pick.label)])
 	var lines: PackedStringArray = []
 	if view.current != null:
-		lines.append(Words.say(session.kernel.data, session.kernel.state, "ui.war.folio.task_received", {"task": _task_words(view.current)}))
+		lines.append(Words.say(session.kernel.names, "ui.war.folio.task_received", {"task": _task_words(view.current)}))
 	for row in view.pending:
-		lines.append(Words.say(session.kernel.data, session.kernel.state, "ui.war.folio.task_pending", {"task": _task_words(row)}))
+		lines.append(Words.say(session.kernel.names, "ui.war.folio.task_pending", {"task": _task_words(row)}))
 	if view.refused != null:
-		lines.append(Words.say(session.kernel.data, session.kernel.state, "ui.war.folio.task_failed", {"task": _task_words(view.refused),
+		lines.append(Words.say(session.kernel.names, "ui.war.folio.task_failed", {"task": _task_words(view.refused),
 			"why": view.refused.reason}))
 	if lines.is_empty():
-		lines.append(Words.say(session.kernel.data, session.kernel.state, "ui.war.folio.no_task"))
+		lines.append(Words.say(session.kernel.names, "ui.war.folio.no_task"))
 	return [pairs.call(view.tasks), pairs.call(view.targets), "\n".join(lines), view.current != null or not view.pending.is_empty()]
 
 
@@ -322,12 +322,12 @@ func _task_words(row: TaskView.Task) -> String:
 	var out := __words(row.task)
 	var target := __words(row.target)
 	if target != "":
-		out = Words.say(session.kernel.data, session.kernel.state, "ui.war.folio.task_against", {"task": out, "target": target})
+		out = Words.say(session.kernel.names, "ui.war.folio.task_against", {"task": out, "target": target})
 	return out
 
 
 func __words(message: Variant) -> String:
-	return Words.text(session.kernel.data, session.kernel.state, message)
+	return Words.text(session.kernel.names, message)
 
 
 ## The quote for the picks: ActionSystem's refusal, else what it costs and
@@ -351,14 +351,12 @@ func _quote_task() -> void:
 
 ## What an order costs and where it takes effect.
 static func cost_words(of_session: Session, q: OrderQuote) -> String:
-	var data := of_session.kernel.data
-	var state := of_session.kernel.state
-	var cost := Words.say(data, state, "ui.war.folio.cost_filing", {"gold": q.filing_gold})
+	var cost := Words.say(of_session.kernel.names, "ui.war.folio.cost_filing", {"gold": q.filing_gold})
 	if q.courier_gold > 0:
-		cost += Words.say(data, state, "ui.war.folio.cost_courier", {"gold": q.courier_gold})
+		cost += Words.say(of_session.kernel.names, "ui.war.folio.cost_courier", {"gold": q.courier_gold})
 	if q.local:
-		return cost + Words.say(data, state, "ui.war.folio.delivered_here")
-	return cost + Words.say(data, state, "ui.war.folio.rides_with_waiting" if q.courier_gold == 0 else "ui.war.folio.on_arrival")
+		return cost + Words.say(of_session.kernel.names, "ui.war.folio.delivered_here")
+	return cost + Words.say(of_session.kernel.names, "ui.war.folio.rides_with_waiting" if q.courier_gold == 0 else "ui.war.folio.on_arrival")
 
 
 ## Send the picked task (or cancel the unit's task) through the session; a refusal is
@@ -402,7 +400,7 @@ func _fill_right() -> bool:
 	var boxes: Array[Control] = []
 	for s: Dictionary in secs:
 		boxes.append(_section_box(s))
-	for group: Array in _split(session.kernel.data, session.kernel.state, secs, cols):
+	for group: Array in _split(session.kernel.names, secs, cols):
 		var col := VBoxContainer.new()
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		col.add_theme_constant_override("separation", section_sep)
@@ -414,13 +412,13 @@ func _fill_right() -> bool:
 
 ## The section indices in order, cut into `cols` runs of about equal weight
 ## (a section weighs its rows and a line for its header, longer texts a little more).
-static func _split(data: DataRepository, state: GameState, secs: Array, cols: int) -> Array:
+static func _split(names: NameAnswers, secs: Array, cols: int) -> Array:
 	var weights: Array[float] = []
 	var total := 0.0
 	for s: Dictionary in secs:
 		var w := 1.5
 		for row: Dictionary in s["rows"]:
-			w += 1.0 + float(Words.text(data, state, row["text"]).length()) / 30.0
+			w += 1.0 + float(Words.text(names, row["text"]).length()) / 30.0
 		weights.append(w)
 		total += w
 	var out: Array = []
@@ -445,7 +443,7 @@ func _section_box(s: Dictionary) -> VBoxContainer:
 	box.add_theme_constant_override("separation", 0)
 	var h := Label.new()
 	h.name = "Header"
-	h.text = Words.text(session.kernel.data, session.kernel.state, s["label"]).to_upper()
+	h.text = Words.text(session.kernel.names, s["label"]).to_upper()
 	h.theme_type_variation = &"FolioHeader"
 	h.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN   # a click beside its words is not on it
 	BookTerm.mark(h, session, "window:" + String(s["key"]))
@@ -459,7 +457,7 @@ func _section_box(s: Dictionary) -> VBoxContainer:
 		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL   # a grid column takes only what its expanders ask for
 		line.add_theme_constant_override("separation", label_gap)
 		var l := Label.new()
-		l.text = Words.text(session.kernel.data, session.kernel.state, row["label"])
+		l.text = Words.text(session.kernel.names, row["label"])
 		l.custom_minimum_size.x = label_w_px
 		l.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		l.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -468,7 +466,7 @@ func _section_box(s: Dictionary) -> VBoxContainer:
 		l.theme_type_variation = &"FolioLabel"
 		BookTerm.mark(l, session, __term_of(row))
 		var v := Label.new()
-		v.text = Words.text(session.kernel.data, session.kernel.state, row["text"])
+		v.text = Words.text(session.kernel.names, row["text"])
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		v.vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -526,7 +524,7 @@ func _fill_arms() -> void:
 		b.toggle_mode = true
 		b.set_pressed_no_signal(arm == _arm)
 		b.set_meta("arm", arm)
-		b.text = "%s %s" % [Words.icon_label(session.kernel.data, arm, arm.capitalize()), UiPalette.format_int(int(a["heads"]))]
+		b.text = "%s %s" % [Words.icon_label(session.kernel.names, arm, arm.capitalize()), UiPalette.format_int(int(a["heads"]))]
 		b.theme_type_variation = &"FolioTab"
 		b.icon = _ink_icon(arm)
 		b.pressed.connect(func() -> void:
@@ -557,7 +555,7 @@ func _show_arm(arm: String) -> void:
 		var clip := String(d["clip_name"])
 		var b := Button.new()
 		b.toggle_mode = true
-		b.text = Words.text(session.kernel.data, session.kernel.state, d["label"])
+		b.text = Words.text(session.kernel.names, d["label"])
 		b.set_meta("clip", clip)
 		b.theme_type_variation = &"FolioTab"
 		b.pressed.connect(func() -> void:
@@ -591,7 +589,7 @@ func _set_apart(on: bool, reset := true) -> void:
 		_fly = null
 	_apart = on
 	(%Drills as Control).visible = not on
-	(%TakeApart as Button).text = Words.say(session.kernel.data, session.kernel.state, "ui.war.folio.put_together") if on else Words.say(session.kernel.data, session.kernel.state, "ui.war.folio.take_apart")
+	(%TakeApart as Button).text = Words.say(session.kernel.names, "ui.war.folio.put_together") if on else Words.say(session.kernel.names, "ui.war.folio.take_apart")
 	if reset and not on:
 		(%Figure as WarInkFigure).show_drill()
 

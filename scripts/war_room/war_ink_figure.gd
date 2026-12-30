@@ -254,11 +254,11 @@ func show_parts_from(repo: DataRepository, arm: String, scene: PackedScene) -> b
 		var part := piece.part
 		if not centres.has(part):
 			continue
-		var tag := _label3d(Words.text(repo, null, piece.named()), int(repo.bal("war_explode_label_px")), px, ink)
+		var tag := _label3d(Words.text(NameAnswers.of_the_tables(repo), piece.named()), int(repo.bal("war_explode_label_px")), px, ink)
 		tag.name = "Label_" + part
 		tag.set_meta("part", part)
 		var note: Label3D = null
-		var note_text := Words.text(repo, null, piece.noted())
+		var note_text := Words.text(NameAnswers.of_the_tables(repo), piece.noted())
 		if note_text != "":
 			note = _label3d(note_text, int(repo.bal("war_explode_note_px")), px, Color(ink, repo.bal("war_folio_label_alpha")))
 			note.name = "Note_" + part

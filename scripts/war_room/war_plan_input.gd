@@ -145,7 +145,7 @@ func keep_on_sheet() -> void:
 
 ## Every slot that cannot be used now, in words: {side: {key: why}} (the roll greys them).
 func whys() -> Dictionary:
-	return Words.worded(_repo, _view.state(), {"red": {"arrow": why_of("red", "arrow")}, "blue": {"arrow": why_of("blue", "arrow")}})
+	return Words.worded(_view.st.names, {"red": {"arrow": why_of("red", "arrow")}, "blue": {"arrow": why_of("blue", "arrow")}})
 
 
 ## Kind `k` on `side` (the side chosen when ""): refused (and said) when it
@@ -782,7 +782,7 @@ func _exit_mark(town: String, town_px: Vector2, first: PackedVector2Array) -> Wa
 	var d := first[0] - first[1]
 	if d.length() < 0.001:
 		return null   # a zero-length first segment has no direction
-	return WarPlanHud.Arrow.new(first[0], d.normalized(), Words.say(_repo, null, "ui.war.supply_from", {"name": name, "sheet": sheet_id}))
+	return WarPlanHud.Arrow.new(first[0], d.normalized(), Words.say(_view.st.names, "ui.war.supply_from", {"name": name, "sheet": sheet_id}))
 
 
 ## The march pending on the confirm (the view's `aim.group`, set by the order

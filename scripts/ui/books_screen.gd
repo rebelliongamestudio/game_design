@@ -175,11 +175,11 @@ func __art(picture: String) -> Texture2D:
 
 
 func __said(entry: BookEntry, column: String) -> String:
-	return Words.text(session.kernel.data, session.kernel.state, entry.told(session.kernel.data, column))
+	return Words.text(session.kernel.names, entry.told(session.kernel.data, column))
 
 
 func __say(key: String, params: Dictionary) -> String:
-	return Words.say(session.kernel.data, session.kernel.state, key, params)
+	return Words.say(session.kernel.names, key, params)
 
 
 ## Test seams.

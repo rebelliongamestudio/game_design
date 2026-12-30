@@ -23,7 +23,7 @@ func before_each() -> void:
 
 
 func __said(text: Variant) -> String:
-	return Words.text(data, s, text)
+	return Words.text(NameAnswers.of(data, s), text)
 
 
 func __rows(code: String) -> Array:

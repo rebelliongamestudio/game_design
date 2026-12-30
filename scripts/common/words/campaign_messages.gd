@@ -5,8 +5,8 @@ extends RefCounted
 ## as `detail`, a message or a String); what the menus and the pause screen
 ## print is decided here, in the current language.
 
-static func text(data: DataRepository, state: GameState, result: int, detail: Variant) -> String:
-	return Words.text(data, state, message(result, detail))
+static func text(names: NameAnswers, result: int, detail: Variant) -> String:
+	return Words.text(names, message(result, detail))
 
 
 ## The same as a message, for a line that stays on screen: whoever shows it words

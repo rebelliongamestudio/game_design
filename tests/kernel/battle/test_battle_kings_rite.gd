@@ -205,7 +205,7 @@ func test_a_field_lost_under_the_banner_costs_the_king_and_no_other_does() -> vo
 		assert_eq(told.size(), paid, str(case))
 		if paid == 1:
 			assert_eq([told[0]["rite"], told[0]["crown_side"]], ["banner_lost", "def"])
-			assert_false(Words.text(f.repo, f.state, BattleRiteView.letter(told[0], "the ford")).contains("letter."))
+			assert_false(Words.text(NameAnswers.of(f.repo, f.state), BattleRiteView.letter(told[0], "the ford")).contains("letter."))
 
 
 func test_a_merged_line_keeps_the_banner() -> void:

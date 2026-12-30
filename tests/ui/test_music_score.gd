@@ -301,7 +301,7 @@ func test_the_end_of_an_act_has_the_titles_close() -> void:
 	assert_not_null(screen, "the prologue's title card is due")
 	var heard: Dictionary[String, String] = {}
 	for card: TitleCard in session.kernel.data.chapter_cards:
-		screen.open(session.kernel.data, card)
+		screen.open(session.kernel.names, card)
 		heard[card.card_id] = __step(root)
 		screen.close()
 		if heard[card.card_id] == "act_end":

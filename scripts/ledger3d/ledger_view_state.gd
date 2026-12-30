@@ -5,6 +5,8 @@ extends RefCounted
 ## the links drawn, the selection, hover and lineage, the cluster in view.
 
 var repo: DataRepository
+## What the tables call things.
+var names: NameAnswers
 var pal: Dictionary = {}
 var cluster_col: Dictionary = {}   # cluster -> Color
 var picture: LedgerPicture           # null until one is shown

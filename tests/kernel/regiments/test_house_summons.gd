@@ -375,7 +375,7 @@ func test_every_answer_reads_as_a_sentence() -> void:
 		reply.asked = asked
 		reply.sent.resize(sent)
 		reply.shield_gold = gold
-		return Words.text(data, s, RegimentLetters.summons_said(s, "Harrow", reply))
+		return Words.text(NameAnswers.of(data, s), RegimentLetters.summons_said(s, "Harrow", reply))
 	assert_eq(said.call("all", 1, 1, 0), "It sends its 1 regiment now")
 	assert_eq(said.call("half", 4, 2, 30), "It sends 2 regiments and 30 gold for the rest")
 	assert_eq(said.call("half", 1, 1, 0), "It sends 1 regiment and no gold")

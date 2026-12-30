@@ -206,6 +206,6 @@ func __longest_names() -> Array[String]:
 	var font := PAPER.get_font("font", "TalkOption")
 	var size := PAPER.get_font_size("font_size", "TalkOption")
 	var width := func(id: String) -> float:
-		return font.get_string_size(Words.text(data, session.kernel.state, Msg.person(id)), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		return font.get_string_size(Words.text(session.kernel.names, Msg.person(id)), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	who.sort_custom(func(a: String, b: String) -> bool: return width.call(a) > width.call(b))
 	return who.slice(0, 2)

@@ -24,7 +24,7 @@ func __event(kind: String, at: String, host := "H1") -> Dictionary:
 
 
 func __words(events: Array) -> Array:
-	return Words.each(repo, s, SiegeSystem.headlines(repo, s, WarNews.of_saved(events)))
+	return Words.each(NameAnswers.of(repo, s), SiegeSystem.headlines(repo, s, WarNews.of_saved(events)))
 
 
 func test_one_line_for_each_turn_of_a_siege() -> void:

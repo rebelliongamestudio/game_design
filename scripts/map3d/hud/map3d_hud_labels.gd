@@ -36,7 +36,7 @@ func _ground_anchors() -> Dictionary[String, Vector3]:
 	for code in grounds:
 		var xz := Map3DGeometry.pack_to_world(ctx.meta, grounds[code].centre)
 		_anchors[code] = Vector3(xz.x, ctx.height_at(xz), xz.y)
-		_texts[code] = Words.realm_name(ctx.repo, code)
+		_texts[code] = Words.realm_name(src.game.names, code)
 		_heights[code] = height_px(ctx.repo, font, _texts[code], grounds[code].px2) * float(ctx.meta.get("m_per_px", 0.0))
 	_anchors_key = key
 	return _anchors

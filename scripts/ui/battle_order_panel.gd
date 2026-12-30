@@ -64,7 +64,7 @@ func battle_id() -> int:
 
 ## Why the order given was not taken; one that was shows in what the men do now, or rides.
 func show_result(outcome: OrderOutcome) -> void:
-	__say_status("" if outcome.ok else Words.text(session.kernel.data, session.kernel.state, outcome.error))
+	__say_status("" if outcome.ok else Words.text(session.kernel.names, outcome.error))
 
 
 ## At the right edge of the map, in global coordinates, below the council and its seal.
@@ -83,17 +83,17 @@ func __close() -> void:
 
 
 func __say(key: String, params := {}) -> String:
-	return Words.say(session.kernel.data, session.kernel.state, key, params)
+	return Words.say(session.kernel.names, key, params)
 
 
 func __order_name(kind: String) -> String:
-	return Words.text(session.kernel.data, session.kernel.state, session.kernel.data.battle_orders[kind].named())
+	return Words.text(session.kernel.names, session.kernel.data.battle_orders[kind].named())
 
 
 func __fill() -> void:
-	%Title.text = Words.text(session.kernel.data, session.kernel.state, __battle.place)
+	%Title.text = Words.text(session.kernel.names, __battle.place)
 	%Terms.visible = not Msg.is_blank(__battle.agreements)
-	%Terms.tooltip_text = Words.text(session.kernel.data, session.kernel.state, __battle.agreements)
+	%Terms.tooltip_text = Words.text(session.kernel.names, __battle.agreements)
 	# an order this battle does not offer (its units' tactics say it) can neither stand chosen nor be pressed
 	var offered: Array = __battle.orders.map(func(row: BattleView.SideOrder) -> String: return row.id)
 	if not __chosen in offered:
@@ -105,7 +105,7 @@ func __fill() -> void:
 		made.visible = String(made.name) in offered
 	for row in __battle.orders:
 		var button := __button(row.id)
-		button.text = Words.text(session.kernel.data, session.kernel.state, row.label)
+		button.text = Words.text(session.kernel.names, row.label)
 		button.set_pressed_no_signal(row.id == __chosen)
 	var riding: PackedStringArray = []
 	for row in __riding():
@@ -140,7 +140,7 @@ func __button(kind: String) -> Button:
 ## The chosen order: what it does, what it costs, when the men take it up, and why it cannot be given.
 func __fill_chosen() -> void:
 	var row := __row()
-	%Effects.text = Words.text(session.kernel.data, session.kernel.state, row.effects_text)
+	%Effects.text = Words.text(session.kernel.names, row.effects_text)
 	var costs: Array = []
 	if row.filing_gold > 0:
 		costs.append(__say("ui.battle.cost_writ", {"gold": row.filing_gold}))
@@ -153,7 +153,7 @@ func __fill_chosen() -> void:
 	%Cost.visible = not stands
 	%Cost.text = __say("ui.battle.costs_nothing", {"when": when}) if costs.is_empty() \
 		else __say("ui.battle.costs", {"items": costs, "when": when})
-	var why := Words.text(session.kernel.data, session.kernel.state, row.reason)
+	var why := Words.text(session.kernel.names, row.reason)
 	if row.cooldown_days > 0:
 		why = __say("ui.battle.cooldown", {"n": row.cooldown_days})
 	%Refusal.text = why

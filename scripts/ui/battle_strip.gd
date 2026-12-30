@@ -54,7 +54,7 @@ func __fill() -> void:
 		var slip := %Entry.duplicate() as Button
 		slip.unique_name_in_owner = false
 		slip.name = "Battle%d" % site.id
-		slip.text = Words.say(session.kernel.data, session.kernel.state, "ui.battle.field_at", {"place": site.place})
+		slip.text = Words.say(session.kernel.names, "ui.battle.field_at", {"place": site.place})
 		slip.visible = true
 		slip.pressed.connect(func() -> void: battle_chosen.emit(site.id))
 		%Row.add_child(slip)

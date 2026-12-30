@@ -43,7 +43,7 @@ func _close_window(r: GameRoot) -> void:
 
 
 func _unsaved_line() -> String:
-	return Words.say(null, null, "ui.menu.unsaved")
+	return Words.say(null, "ui.menu.unsaved")
 
 
 func test_restart_asks_once_and_the_second_press_restarts() -> void:
@@ -96,7 +96,7 @@ func test_another_press_takes_the_asking_back() -> void:
 	_press(r, "Quit")
 	assert_eq(__quits, 0, "a menu opened again asks again")
 	_press(r, "SaveGame")
-	assert_eq(_status(r), Words.say(null, null, "ui.menu.saved"))
+	assert_eq(_status(r), Words.say(null, "ui.menu.saved"))
 
 
 func test_the_windows_close_asks_as_quit_does() -> void:
@@ -135,7 +135,7 @@ func test_load_asks_once_and_the_second_press_loads() -> void:
 	_press(r, "LoadGame")
 	await wait_process_frames(2)
 	assert_eq(session.kernel.state.day, played, "the first press only asks")
-	assert_eq(_status(r), Words.say(null, null, "ui.menu.unsaved_load"))
+	assert_eq(_status(r), Words.say(null, "ui.menu.unsaved_load"))
 	assert_ne(_label(r, "LoadGame"), plain, "the button says it waits for a second press")
 	_press(r, "LoadGame")
 	await wait_process_frames(2)
@@ -180,7 +180,7 @@ func test_a_load_that_fails_says_why_and_keeps_the_reign() -> void:
 	assert_eq(session.kernel.state.day, played)
 	assert_eq(_label(r, "LoadGame"), plain)
 	assert_ne(_status(r), "")
-	assert_ne(_status(r), Words.say(null, null, "ui.menu.unsaved_load"))
+	assert_ne(_status(r), Words.say(null, "ui.menu.unsaved_load"))
 
 
 func test_load_with_no_save_says_so_without_asking() -> void:
@@ -190,7 +190,7 @@ func test_load_with_no_save_says_so_without_asking() -> void:
 	_press(r, "LoadGame")
 	await wait_process_frames(2)
 	assert_eq(_label(r, "LoadGame"), plain)
-	assert_eq(_status(r), Words.text(session.kernel.data, session.kernel.state,
+	assert_eq(_status(r), Words.text(session.kernel.names,
 			CampaignMessages.message(Kernel.Result.NO_SAVE, "")))
 
 

@@ -9,6 +9,8 @@ extends RefCounted
 var repo: DataRepository
 ## The kernel's answers about the units, of the state fed here.
 var units: UnitAnswers
+## ... what a person and a unit are called.
+var names: NameAnswers
 ## ... and about its land.
 var land: LandAnswers
 ## And about the couriers.
@@ -51,6 +53,7 @@ func _init(p_repo: DataRepository) -> void:
 	repo = p_repo
 	sight = SightAnswers.new(repo, state, revision)
 	units = UnitAnswers.new(repo, state, revision, sight)
+	names = NameAnswers.new(repo, state)
 	land = LandAnswers.new(repo, state)
 	rides = CourierAnswers.new(repo, state, revision)
 	supply = SupplyAnswers.new(repo, state, revision)

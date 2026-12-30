@@ -72,8 +72,8 @@ func reword() -> void:
 	if label == null:
 		return
 	var row := data_row()
-	label.text = Words.text(session.kernel.data, null, row.named()) if row != null else location_code.capitalize()
-	tooltip_text = Words.text(session.kernel.data, null, row.explained()) if row != null else ""
+	label.text = Words.text(session.kernel.names, row.named()) if row != null else location_code.capitalize()
+	tooltip_text = Words.text(session.kernel.names, row.explained()) if row != null else ""
 
 func refresh() -> void:
 	for child in get_children():
