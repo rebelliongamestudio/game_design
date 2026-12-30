@@ -38,10 +38,10 @@ func _line(lines: Array[DevelopmentSystem.Step], axis: String) -> DevelopmentSys
 
 func test_ai_steps_toward_target() -> void:
 	_lean(80, 0)
-	s.development[realm]["renaissance"] = 100
+	s.country.development_to_write(realm).renaissance = 100
 	var l := _line(DevelopmentSystem.ai_lines(repo, s), "renaissance")
 	assert_eq(int(l.delta), 15, "target 1000 (clamped), step 15")
-	s.development[realm]["renaissance"] = 997
+	s.country.development_to_write(realm).renaissance = 997
 	l = _line(DevelopmentSystem.ai_lines(repo, s), "renaissance")
 	assert_eq(int(l.delta), 3, "997 -> 1000, not 1012")
 
@@ -57,7 +57,7 @@ func test_negative_preference_steps_down() -> void:
 	_lean(-20, 0)
 	var l := _line(DevelopmentSystem.ai_lines(repo, s), "renaissance")
 	assert_eq(int(l.delta), -15, "target 0, from 100 one step down")
-	s.development[realm]["renaissance"] = 2
+	s.country.development_to_write(realm).renaissance = 2
 	l = _line(DevelopmentSystem.ai_lines(repo, s), "renaissance")
 	assert_eq(int(l.delta), -2)
 
@@ -105,7 +105,7 @@ func test_the_three_rulers_differ() -> void:
 
 
 func _scores(g: GameState) -> Dictionary:
-	return g.development.duplicate(true)
+	return StateRecord.save_table(g.country.development)
 
 
 func test_same_seed_same_scores_after_twelve_months() -> void:

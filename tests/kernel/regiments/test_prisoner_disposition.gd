@@ -111,8 +111,8 @@ func test_unaffordable_stale_and_changed_terms_settle_nothing() -> void:
 			"funds": state.world[_treasury(buyer)] = 99
 			"holder": PrisonerBatch.edit_of(state, batch_id).holder_code = "source"
 			"released": PrisonerBatch.edit_of(state, batch_id).disposition = "released"
-			"share": state.law_in_force["unit:holder"] = LawsHeld.new({"ransom_captor_share": LawVersion.new("400", 5)})
-			"policy": state.law_in_force["unit:holder"] = LawsHeld.new({"ransom": LawVersion.new("execute", 5)})
+			"share": state.country.hold("unit:holder", LawsHeld.new({"ransom_captor_share": LawVersion.new("400", 5)}))
+			"policy": state.country.hold("unit:holder", LawsHeld.new({"ransom": LawVersion.new("execute", 5)}))
 		var before := state.to_dict()
 		assert_false(PrisonerDisposition._settle(repo, state, "ransom52").is_ok(), cause)
 		assert_eq(state.to_dict(), before, cause)

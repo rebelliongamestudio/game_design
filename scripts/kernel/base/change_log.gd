@@ -4,7 +4,7 @@ extends RefCounted
 ## state, on a person or in a record: StateRecord copies, saves and hashes it like any list of
 ## records, and an entry is never written again. This is what the logs share.
 
-## What a line of `state.manor_log` says happened to a manor. `from` and `to` are its holders, its
+## What a line of `CountryData.manor_log` says happened to a manor. `from` and `to` are its holders, its
 ## provinces, or the building or focus it got (`to`); its `delta` the days a work takes or was cut
 ## by, and the gold a building pulled down gave back.
 const OWNER := "owner"

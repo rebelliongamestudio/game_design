@@ -133,10 +133,10 @@ func test_a_decree_is_the_laws_screens_order() -> void:
 	ActionSystem.new(data).execute(ActionRequest.make("LAW_SET", {"law": "grain_ration", "value": "release"}), twin)
 	assert_eq(purse - float(s.metrics["treasury"]), float(quote.gold + quote.fee), "the quoted price")
 	assert_eq(s.metrics["treasury"], twin.metrics["treasury"])
-	assert_eq(StateRecord.save_table(s.law_decree), StateRecord.save_table(twin.law_decree))
-	assert_eq(s.law_cooldown, twin.law_cooldown)
+	assert_eq(StateRecord.save_table(s.country.law_decree), StateRecord.save_table(twin.country.law_decree))
+	assert_eq(s.country.law_cooldown, twin.country.law_cooldown)
 	assert_eq(StateRecord.save_list(s.post.couriers), StateRecord.save_list(twin.post.couriers))
-	assert_eq(StateRecord.save_table(s.law_in_force), StateRecord.save_table(twin.law_in_force), "nothing is in force before a courier arrives")
+	assert_eq(StateRecord.save_table(s.country.law_in_force), StateRecord.save_table(twin.country.law_in_force), "nothing is in force before a courier arrives")
 	for code: String in s.land.provinces_of(data.resolve_realm("player_realm")):
 		assert_eq(LawSystem.value(data, s, "grain_ration", code), "market", code)
 	var law: Effect.LawSet = res.filter(func(e: Effect) -> bool: return e is Effect.LawSet)[0]
@@ -165,7 +165,7 @@ func test_a_decree_is_not_refused_by_the_cooldown() -> void:
 	assert_ne(LawDecrees.refusal(data, s, "grain_ration", "release"), Msg.ok(), "an order would be refused")
 	EventEffects.apply("decree:grain_ration:release", s, data)
 	assert_eq(LawSystem.decreed(data, s, "grain_ration"), "release")
-	assert_eq(int(s.law_cooldown["grain_ration"]), s.tick + data.laws["grain_ration"].cooldown_ticks)
+	assert_eq(int(s.country.law_cooldown["grain_ration"]), s.tick + data.laws["grain_ration"].cooldown_ticks)
 
 
 func test_a_decree_of_no_law_or_no_value_changes_nothing() -> void:

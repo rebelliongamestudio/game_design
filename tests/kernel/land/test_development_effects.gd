@@ -23,7 +23,7 @@ func _row(axis: String, tier: int, channel: String, target: String, amount: Stri
 
 func _tier(axis: String, t: int) -> void:
 	DevelopmentSystem.seed(repo, s)
-	s.development[player]["tier_" + axis] = t
+	s.country.development_to_write(player).set("tier_" + axis, t)
 
 
 func _cavalry(heads: int) -> void:
@@ -136,7 +136,7 @@ func test_the_arms_together_are_the_arms_one_by_one() -> void:
 	for realm: String in [repo.resolve_realm("player_realm"), repo.resolve_realm("raider_realm")]:
 		for tier: int in [0, 1, 2, 3]:
 			for axis in repo.development_axes:
-				s.development[realm]["tier_" + axis.axis] = tier
+				s.country.development_to_write(realm).set("tier_" + axis.axis, tier)
 			var all := DevelopmentSystem.arm_permille(repo, s, realm)
 			assert_eq(all.keys(), repo.arms.keys())
 			for arm: String in repo.arms:

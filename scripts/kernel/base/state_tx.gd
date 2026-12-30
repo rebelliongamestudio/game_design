@@ -78,8 +78,6 @@ func commit(fields: Array, by_hand: Array = []) -> void:
 			live.set(field, work.get(field))
 			if field == "military_cohorts":
 				live.military_index = work.military_index   # built on the table that moved
-			elif field == "hazards":
-				live.hazards_rev += maxi(work.hazards_rev, 1)   # what is kept by cell was made of the table before
 	var into := live.subjects()
 	var of := work.subjects()
 	for i in into.size():

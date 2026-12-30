@@ -118,7 +118,7 @@ func test_a_law_on_yielding_changes_nothing_where_the_player_answers() -> void:
 	__rebels_rise()
 	var events := __besiege(s.realm.revolt.host)
 	for code: String in ArmyGround.defenders_of(repo, s, capital):
-		s.law_in_force["unit:" + code] = LawsHeld.new({"own_surrender": LawVersion.new("forbid", 1)})
+		s.country.hold("unit:" + code, LawsHeld.new({"own_surrender": LawVersion.new("forbid", 1)}))
 	__write(events)
 	assert_eq(__lines(__letters()[0]).slice(1, 3), ["letter.capital.may_fall", "letter.capital.help_none"])
 

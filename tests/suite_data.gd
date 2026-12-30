@@ -189,6 +189,18 @@ static func no_stores(state: GameState) -> void:
 		state.land.drop_stock(town)
 
 
+## The hazard `id` was never laid.
+static func no_hazard(state: GameState, id: String) -> void:
+	state.country.hazards.erase(id)
+	state.country.touch()
+	state.country.hazards_revision = state.country.revision
+
+
+static func no_hazards(state: GameState) -> void:
+	for id: String in state.country.hazards.keys():
+		no_hazard(state, id)
+
+
 ## No province's land is stripped.
 static func grow_again(state: GameState) -> void:
 	for province in state.land.stripped_provinces():
@@ -287,7 +299,7 @@ class CountingRepository extends DataRepository:
 ## The crown's realm has mastered `code` (LearningRule.code), from today on.
 static func master(data: DataRepository, state: GameState, code: String) -> void:
 	var rule := data.learnings[code]
-	state.learning.append(Learning.of(rule, state.absolute_day() - rule.days))
+	state.country.learn(Learning.of(rule, state.absolute_day() - rule.days))
 
 
 ## The battle stand-off on:

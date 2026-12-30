@@ -123,12 +123,12 @@ func test_a_typed_order_for_an_unknown_law_is_rejected() -> void:
 
 func test_the_tariff_event_moves_the_law() -> void:
 	var was := int(LawSystem.decreed(repo, s, "tariff_rate"))
-	var id_was := s.law_decree["tariff_rate"].decree_id
+	var id_was := s.country.law_decree["tariff_rate"].decree_id
 	engine.events._fire("ev_07", s)
 	var res := engine.events.apply_choice("tariff", s)
 	assert_not_null(res)
 	assert_eq(int(LawSystem.decreed(repo, s, "tariff_rate")), was + 1)
-	assert_eq(s.law_decree["tariff_rate"].decree_id, id_was + 1, "a new decree: older couriers arrive stale")
+	assert_eq(s.country.law_decree["tariff_rate"].decree_id, id_was + 1, "a new decree: older couriers arrive stale")
 	assert_eq(float(s.metrics["tariff_rate"]), float(was + 1), "the mirror follows the decree")
 	var provinces := s.land.provinces_of(realm)
 	assert_gt(provinces.size(), 0)

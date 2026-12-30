@@ -73,7 +73,7 @@ static func _clash(data: DataRepository, state: GameState, sig: Dictionary, drif
 static func withdrawable(state: GameState, debate: CouncilDebate) -> bool:
 	if debate.law == "":
 		return false
-	var now: LawDecree = state.law_decree.get(debate.law)
+	var now: LawDecree = state.country.law_decree.get(debate.law)
 	return now != null and now.day == debate.since_day and LawRule.phrase(debate.law, now.value) == debate.label
 
 

@@ -72,10 +72,10 @@ func test_it_is_the_later_ones_and_the_earlier_ones_again_when_he_leaves() -> vo
 func test_when_the_earlier_one_goes_first_it_comes_home_with_the_later() -> void:
 	__take(first, raider)
 	__take(second, neighbour)
-	var lines := s.manor_log.size()
+	var lines := s.country.manor_log.size()
 	__leave(first)
 	assert_eq(__owner(), __house_of(neighbour))
-	assert_false(s.manor_log.slice(lines).any(func(line: Change.Entry) -> bool: return int(line.about) == cell), "nothing befell it")
+	assert_false(s.country.manor_log.slice(lines).any(func(line: Change.Entry) -> bool: return int(line.about) == cell), "nothing befell it")
 	s = SuiteData.reloaded(s)
 	__leave(second)
 	assert_eq(__owner(), house, "not to him who was driven out before")

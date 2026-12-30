@@ -40,7 +40,7 @@ func test_thirty_six_months_of_a_king_who_does_nothing() -> void:
 		s = k.state
 		_note_foes(s, disturbed)
 		_check_credit(s)
-		for e in s.manor_log:
+		for e in s.country.manor_log:
 			if e.kind == ChangeLog.OWNER:
 				disturbed[e.from] = true
 				disturbed[e.to] = true

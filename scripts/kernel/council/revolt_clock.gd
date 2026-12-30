@@ -24,7 +24,7 @@ static func _days_left(repo: DataRepository, state: GameState) -> int:
 		if state.land.occupation_of(town).occupier == ours and province != "" and state.land.seat_of(province) == town \
 				and state.land.realm_of(province) == state.realm.revolt.realm:
 			last = maxi(last, state.land.occupation_of(town).day)
-	for moved in state.territory_log:   # it knows the month, not the day: the month's last counts
+	for moved in state.country.territory_log:   # it knows the month, not the day: the month's last counts
 		if moved.from == state.realm.revolt.realm and moved.to == ours and moved.tick >= Calendar.tick_of_day(state.realm.revolt.day):
 			last = maxi(last, mini(Calendar.absolute_day(moved.tick), state.absolute_day()))
 	return last + int(repo.bal("revolt_patience_days")) - state.absolute_day()

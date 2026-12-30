@@ -293,6 +293,6 @@ static func lay_waste(session: Session, province: String, ago: int) -> void:
 		var rider := ScorchedLand.send(repo, st, province)
 		st.post.couriers.erase(rider)
 		ScorchedLand.arrive(repo, st, rider)
-		var fire := st.hazards[ScorchedLand.hazard_of(province)]
+		var fire := st.country.hazards[ScorchedLand.hazard_of(province)]
 		fire.start -= ago
 		fire.end -= ago)

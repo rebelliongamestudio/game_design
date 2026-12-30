@@ -4,7 +4,7 @@ extends RefCounted
 ## realm has a Renaissance and a Chivalry score (whole numbers, 0..1000) and a
 ## confirmed tier per axis. Tiers are cut by data/realm/development_axes.csv
 ## with hysteresis, so a score hovering on a bound does not flicker. Every move
-## carries a reason and is logged in `GameState.development_log`.
+## carries a reason and is logged in `CountryData.development_log`.
 
 const SLOTS: Array = ["player_realm", "raider_realm", "neighbor_realm", "empire_realm"]
 
@@ -20,17 +20,15 @@ static func realms(repo: DataRepository, _state: GameState = null) -> Array:
 	return out
 
 
-## Fill every realm's missing axes with the start score and tier 0. Idempotent:
-## an entry already present is left alone.
+## Every realm that stands nowhere yet begins at the start scores and tier 0.
 static func seed(repo: DataRepository, state: GameState) -> void:
 	for realm: String in realms(repo, state):
-		var entry: Dictionary = state.development.get(realm, {})
+		if state.country.development.has(realm):
+			continue
+		var score_of := DevelopmentScore.new()
 		for axis: String in DevelopmentTier.AXES:
-			if not entry.has(axis):
-				entry[axis] = clampi(int(repo.bal("dev_start_" + axis)), 0, DevelopmentTier.SCORE_MAX)
-			if not entry.has("tier_" + axis):
-				entry["tier_" + axis] = 0
-		state.development[realm] = entry
+			score_of.set(axis, clampi(int(repo.bal("dev_start_" + axis)), 0, DevelopmentTier.SCORE_MAX))
+		state.country.develop(realm, score_of)
 
 
 ## Seeds what a loaded reign lacks, once a table has gained a row (the kernel's load_campaign).
@@ -39,12 +37,12 @@ static func ensure(repo: DataRepository, state: GameState) -> void:
 
 
 static func score(state: GameState, realm: String, axis: String) -> int:
-	return int(state.development.get(realm, {}).get(axis, 0))
+	return int(state.country.development[realm].get(axis)) if state.country.development.has(realm) else 0
 
 
 ## The confirmed tier.
 static func tier(state: GameState, realm: String, axis: String) -> int:
-	return int(state.development.get(realm, {}).get("tier_" + axis, 0))
+	return int(state.country.development[realm].get("tier_" + axis)) if state.country.development.has(realm) else 0
 
 
 static func _rows(repo: DataRepository, axis: String) -> Dictionary[int, DevelopmentTier]:
@@ -96,7 +94,7 @@ static func tier_for(repo: DataRepository, axis: String, score_value: int, confi
 static func move(repo: DataRepository, state: GameState, realm: String, axis: String,
 		delta: int, reason: Variant) -> Change.Entry:
 	DevelopmentSystem.seed(repo, state)
-	if not state.development.has(realm):
+	if not state.country.development.has(realm):
 		return null
 	var before := score(state, realm, axis)
 	var after := clampi(before + delta, 0, DevelopmentTier.SCORE_MAX)
@@ -105,10 +103,11 @@ static func move(repo: DataRepository, state: GameState, realm: String, axis: St
 		return null
 	var from_tier := tier(state, realm, axis)
 	var to_tier := tier_for(repo, axis, after, from_tier)
-	state.development[realm][axis] = after
-	state.development[realm]["tier_" + axis] = to_tier
+	var now := state.country.development_to_write(realm)
+	now.set(axis, after)
+	now.set("tier_" + axis, to_tier)
 	var entry := Change.Entry.of(state.tick, DevelopmentTier.path_of(realm, axis), "", reason).by(applied, true).between(str(from_tier), str(to_tier))
-	ChangeLog.add(state.development_log, entry, maxi(int(repo.bal("dev_log_keep")), 1))
+	state.country.log_development(entry, maxi(int(repo.bal("dev_log_keep")), 1))
 	if to_tier != from_tier:
 		NewsBus.post(repo, state, DevelopmentTierMoved.of(realm, axis, from_tier, to_tier))
 	return entry
@@ -334,7 +333,7 @@ static func __in_force(repo: DataRepository, state: GameState, realm: String, ch
 
 static func __mastered(repo: DataRepository, state: GameState, realm: String) -> Array[LearningEffect]:
 	var out: Array[LearningEffect] = []
-	if state.learning.is_empty() or realm != repo.resolve_realm("player_realm"):
+	if state.country.learning.is_empty() or realm != repo.resolve_realm("player_realm"):
 		return out
 	var codes := Learning.mastered(state)
 	for r in repo.learning_effects:

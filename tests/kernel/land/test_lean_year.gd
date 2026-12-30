@@ -31,8 +31,7 @@ func _manor_of(s: GameState, good: String) -> int:
 ## A campaign the lean year has not been laid over.
 func __before_it() -> GameState:
 	var s := SuiteData.campaign(repo, 44)
-	s.hazards.erase("dearth")
-	s.hazards_rev += 1
+	SuiteData.no_hazard(s, "dearth")
 	return s
 
 
@@ -41,7 +40,7 @@ func test_the_op_lays_the_lean_year_over_the_realms_food_land_for_its_months() -
 	s.tick = 1
 	var out := EventEffects.apply("hazard:Dearth", s, repo)
 	assert_eq(StateRecord.save_list(out), [{"kind": "hazard", "about": "dearth"}])
-	var h := s.hazards["dearth"]
+	var h := s.country.hazards["dearth"]
 	var k := HazardKind.find(repo, "Dearth")
 	assert_eq(h.start, 1)
 	assert_eq(h.end, 1 + k.months, "it ends with the harvest")
@@ -73,7 +72,7 @@ func test_the_lean_year_takes_the_yield_of_food_land_and_gives_it_back() -> void
 	assert_lt(RealmEconomy.realm(repo, s).whole.civil, before,
 		"the realm's month sees it at once, in the same tick")
 	assert_eq(Hazards.yield_permille(repo, s, field, "grain"), permille)
-	s.tick = s.hazards["dearth"].end
+	s.tick = s.country.hazards["dearth"].end
 	assert_eq(Hazards.yield_permille(repo, s, field, "grain"), 1000, "the harvest ends it")
 
 
@@ -126,14 +125,14 @@ func test_while_it_lasts_the_realm_pays_its_toll_each_month_with_its_reason() ->
 		if d.reason == why:
 			seen[d.metric] = d.delta
 	assert_eq(seen, {"unrest": k.unrest, "peasant_contentment": k.contentment})
-	s.tick = s.hazards["dearth"].end
+	s.tick = s.country.hazards["dearth"].end
 	assert_eq(Hazards.realm_toll(repo, s), [], "no toll after the harvest")
 
 
 ## The reign begins under it, whether or not the council is ever heard.
 func test_the_reign_begins_under_the_lean_year() -> void:
 	var s := CampaignFactory.new_campaign(repo, 44)
-	var h := s.hazards["dearth"]
+	var h := s.country.hazards["dearth"]
 	assert_eq([h.start, h.end], [0, HazardKind.find(repo, "Dearth").months])
 	var why := Msg.make("world.month.hazard", {"hazard": Msg.make("hazard.label.dearth")})
 	var r := TickEngine.new(repo).advance(s)

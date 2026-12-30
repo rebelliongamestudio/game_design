@@ -329,7 +329,7 @@ func test_weak_defence_loses_the_town_and_the_campaign_plays_on() -> void:
 	assert_false(bool(seen["crown_held_at_fall"]), "the town is not the crown's at capture")
 	var cells: Array = seen["occupied_at_fall"]
 	assert_gt(cells.size(), 0, "manors taken")
-	var capture_log: Array = s.manor_log.filter(func(l: Change.Entry) -> bool:
+	var capture_log: Array = s.country.manor_log.filter(func(l: Change.Entry) -> bool:
 		return Words.text(NameAnswers.of(repo, s), l.reason) == Words.text(NameAnswers.of(repo, s), seen["fallen"].get("reason", "")))
 	assert_eq(capture_log.size(), cells.size(), "each target manor moved once")
 	for l: Change.Entry in capture_log:
@@ -346,11 +346,11 @@ func test_weak_defence_loses_the_town_and_the_campaign_plays_on() -> void:
 		assert_eq(String(s.force.hosts[main].mode), "RETREAT")
 		assert_true(SiegeSystem.target_held(repo, s, "town", town), "retreat restores the crown's town")
 		var reason := "liberated: %s left %s" % [Words.text(NameAnswers.of(repo, s), SiegeSystem.host_label(repo, s, main)), label]
-		var liberation_log: Array = s.manor_log.filter(func(line: Change.Entry) -> bool: return Words.text(NameAnswers.of(repo, s), line.reason) == reason)
+		var liberation_log: Array = s.country.manor_log.filter(func(line: Change.Entry) -> bool: return Words.text(NameAnswers.of(repo, s), line.reason) == reason)
 		assert_eq(liberation_log.size(), cells.size(), "each occupied manor is restored exactly once")
 		for cell: Variant in cells:
 			assert_eq(liberation_log.filter(func(line: Change.Entry) -> bool: return int(line.about) == int(cell)).size(), 1)
-	assert_eq(s.territory_log.size(), 0, "no province, border or capital moved")
+	assert_eq(s.country.territory_log.size(), 0, "no province, border or capital moved")
 	# what the loss cost: the hand formulas on the figures before the fall's day
 	var d: Dictionary = seen["defeat"]
 	assert_false(d.is_empty(), "the loss is paid")
@@ -416,7 +416,7 @@ func test_strong_walled_defence_holds_and_forces_supply_retreat() -> void:
 	assert_eq(int(seen["fell"]), -1, "the town never falls")
 	assert_true(SiegeSystem.target_held(repo, s, "town", town), "still the crown's")
 	var label := repo.burgs[town].label
-	assert_true(s.manor_log.filter(func(l: Change.Entry) -> bool:
+	assert_true(s.country.manor_log.filter(func(l: Change.Entry) -> bool:
 		return Words.text(NameAnswers.of(repo, s), l.reason).ends_with(": siege of " + label)).is_empty(), "no target manor captured")
 	assert_true(s.town_losses.filter(func(l: TownTake.Loss) -> bool: return l.town == town).is_empty(), "no target loss paid")
 	assert_true((s.realm.world_log as Array).filter(func(l: Change.Entry) -> bool:

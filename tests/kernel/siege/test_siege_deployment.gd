@@ -265,7 +265,7 @@ func test_a_column_held_in_a_field_battle_cannot_remotely_occupy_the_empty_town(
 	assert_eq(Units.position_of(repo, s, Units.row(repo, first, s)), before)
 	assert_eq(s.force.hosts[host].mode, "SIEGE")
 	assert_eq(SiegeSystem._record_of(s, host).ladders, 300)
-	assert_true(s.manor_log.is_empty())
+	assert_true(s.country.manor_log.is_empty())
 
 func _arriving_day(late_distance: int) -> DayResolution:
 	repo.balance["army_clearance_on"] = 0

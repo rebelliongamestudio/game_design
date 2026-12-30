@@ -115,7 +115,7 @@ func test_zero_recovery_still_consumes_this_month_for_an_idle_unit() -> void:
 	assert_eq(SaveLoad.state_hash(state), before)
 
 func test_hazards_transfer_fit_people_once_and_preserve_legacy_counters() -> void:
-	state.hazards.clear()
+	SuiteData.no_hazards(state)
 	var reg := Units.row(repo, code, state)
 	var cell := MapEconomy.cell_at(repo, Units.position_of(repo, state, reg))
 	assert_gte(cell, 0)

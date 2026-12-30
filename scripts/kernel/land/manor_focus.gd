@@ -139,7 +139,7 @@ static func set_focus(repo: DataRepository, state: GameState, cell_id: int, focu
 	if focus_of(repo, state, cell_id) == focus_code:
 		return false
 	state.land.set_focus(cell_id, focus_code, state.tick)
-	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.FOCUS, reason).between("", focus_code))
+	state.country.log_manor(Change.Entry.of(state.tick, str(cell_id), ChangeLog.FOCUS, reason).between("", focus_code))
 	return true
 
 ## The manor's month of tax, for the card: whole

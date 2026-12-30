@@ -343,7 +343,7 @@ static func settle_hazards(repo: DataRepository, state: GameState) -> Array:
 			var marker := "hazard:" + code + ":" + id
 			if state.men_marks.get(marker, -1) == state.tick:
 				continue
-			var h := state.hazards[id]
+			var h := state.country.hazards[id]
 			var k := HazardKind.find(repo, h.kind)
 			var fit := fit_count(repo, state, code)
 			@warning_ignore("integer_division")  # whole heads

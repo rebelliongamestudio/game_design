@@ -169,7 +169,7 @@ func told_key() -> int:
 	var state := _state()
 	var riders := CourierSystem.riders(state).map(func(c: Courier) -> Array: return [c.id, c.at()])
 	return hash([state.get_instance_id(), state.absolute_day(), riders, MissiveLog.last_id(state), StateRecord.revision_of(state.regiments),
-		state.land.houses_revision, state.land.manors_revision, state.hazards_rev, state.hazards.size(), state.land.forage_revision,
+		state.land.houses_revision, state.land.manors_revision, state.country.hazards_revision, state.country.hazards.size(), state.land.forage_revision,
 		DevMode.on, StateRecord.revision_of(state.foes) if DevMode.on else 0])
 
 
@@ -194,10 +194,10 @@ func hazards() -> Array[KnownHazard]:
 		if not Hazards.shown(_repo, state, id):
 			continue
 		var hazard := KnownHazard.new()
-		hazard.kind = state.hazards[id].kind
-		hazard.label = state.hazards[id].label
-		hazard.cells = state.hazards[id].cells.duplicate()
-		hazard.months_left = state.hazards[id].months_left(state)
+		hazard.kind = state.country.hazards[id].kind
+		hazard.label = state.country.hazards[id].label
+		hazard.cells = state.country.hazards[id].cells.duplicate()
+		hazard.months_left = state.country.hazards[id].months_left(state)
 		out.append(hazard)
 	return out
 

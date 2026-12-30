@@ -133,7 +133,7 @@ static func __provinces(repo: DataRepository, state: GameState) -> Array[Deed]:
 	var ours := repo.resolve_realm("player_realm")
 	var out: Array[Deed] = []
 	for province in state.land.provinces_moved():
-		var moved := ChangeLog.last(state.territory_log, province)
+		var moved := ChangeLog.last(state.country.territory_log, province)
 		if moved != null and moved.from == ours and moved.to != ours:
 			out.append(__land(repo, _LAND_LOST, province, Calendar.absolute_day(moved.tick),
 				Msg.make("words.province", {"province": province})))

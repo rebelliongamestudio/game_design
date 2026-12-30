@@ -27,7 +27,7 @@ func _label(town: String) -> String:
 
 ## The last manor_log line of `cell`.
 func _last_reason(s: GameState, cell: int) -> String:
-	var lines: Array = s.manor_log.filter(func(m: Change.Entry) -> bool: return int(m.about) == cell)
+	var lines: Array = s.country.manor_log.filter(func(m: Change.Entry) -> bool: return int(m.about) == cell)
 	return "" if lines.is_empty() else Words.text(NameAnswers.of(repo, s), lines[-1].reason)
 
 

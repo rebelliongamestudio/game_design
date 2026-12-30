@@ -133,7 +133,7 @@ func test_buying_across_the_border_pays_from_the_treasury_and_annexes_the_manor(
 		"it lies in the realm now")
 	assert_ne(RealmBorders.of(data, s).outline_of(_realm()), outline_before, "the realm's border takes it in")
 	var annexed := false
-	for entry in s.manor_log:
+	for entry in s.country.manor_log:
 		if entry.kind == ChangeLog.ANNEXED and int(entry.about) == cell:
 			annexed = entry.to == target
 	assert_true(annexed, "the move is logged with its province")

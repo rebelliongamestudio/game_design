@@ -6,14 +6,10 @@ extends RefCounted
 ##
 ## A law's value is always a String ("on", a choice's name, a range's digits),
 ## stored that way in every state map; `number` gives a range's int.
-## State: `GameState.law_decree` (what the crown decreed), `law_in_force` (what
+## State, in `CountryData`: `law_decree` (what the crown decreed), `law_in_force` (what
 ## each place or unit follows), `law_cooldown`. A place with no entry follows
 ## the law's default.
 
-
-## Publish the law scopes prepared on an atomic military transaction.
-static func commit_scopes(state: GameState, candidate: GameState) -> void:
-	state.law_in_force = candidate.law_in_force
 
 ## The three laws that mirror a realm-wide metric: law -> metric key. The
 ## metric is the law's initial value and its display mirror.
@@ -35,9 +31,9 @@ static func decreed(repo: DataRepository, state: GameState, law: String) -> Stri
 	var d := LawRule.def(repo, law)
 	if d == null:
 		return ""
-	if state.law_decree.has(law):
-		return state.law_decree[law].value
-	if state.law_decree.is_empty():
+	if state.country.law_decree.has(law):
+		return state.country.law_decree[law].value
+	if state.country.law_decree.is_empty():
 		return metric_value(law, state, d.default_value)
 	return d.default_value
 
@@ -57,7 +53,7 @@ static func standing(repo: DataRepository, state: GameState, law: String, entry:
 	var d := LawRule.def(repo, law)
 	if d == null:
 		return metric_value(law, state, "")
-	return metric_value(law, state, d.default_value) if state.law_decree.is_empty() else d.default_value
+	return metric_value(law, state, d.default_value) if state.country.law_decree.is_empty() else d.default_value
 
 
 ## A value as a number: a range's own int; a toggle 0 or 1 (its second name is
@@ -81,11 +77,9 @@ static func number(repo: DataRepository, state: GameState, law: String, scope_co
 ## following the decree. Military laws start with no in-force entry; every
 ## unit reads the default.
 static func seed(repo: DataRepository, state: GameState) -> void:
-	state.law_decree.clear()
-	state.law_in_force.clear()
-	state.law_cooldown = {}
+	state.country.begin_laws()
 	for law in repo.laws:
-		state.law_decree[law] = LawDecree.new(metric_value(law, state, repo.laws[law].default_value))
+		state.country.decree(law, LawDecree.new(metric_value(law, state, repo.laws[law].default_value)))
 	for code: String in state.foes:
 		var received_laws: Dictionary[String, LawVersion] = {}
 		for law in repo.laws:
@@ -96,8 +90,24 @@ static func seed(repo: DataRepository, state: GameState) -> void:
 		var entry: Dictionary[String, LawVersion] = {}
 		for law in repo.laws:
 			if not repo.laws[law].for_camps:
-				entry[law] = LawVersion.new(state.law_decree[law].value)
-		state.law_in_force[LawsHeld.PROVINCE_PREFIX + code] = LawsHeld.new(entry)
+				entry[law] = LawVersion.new(state.country.law_decree[law].value)
+		state.country.hold(LawsHeld.PROVINCE_PREFIX + code, LawsHeld.new(entry))
+
+## The crown decrees `law` to `val` from today: a new decree in place of the one that stood, and the metric it mirrors.
+## Returns its number. Nobody follows it yet (LawsHeld.follow), and no courier rides (LawDecrees).
+static func decree_anew(state: GameState, law: String, val: String) -> int:
+	var id := LawDecree.id_of(state, law) + 1
+	state.country.decree(law, LawDecree.new(val, id, state.absolute_day()))
+	mirror(state, law, val)
+	return id
+
+
+## `law` cannot be decreed anew for its row's months.
+static func rest(repo: DataRepository, state: GameState, law: String) -> void:
+	var d := LawRule.def(repo, law)
+	if d != null and d.cooldown_ticks > 0:
+		state.country.rest_law(law, state.tick + d.cooldown_ticks)
+
 
 ## Whether `text` is one of the law's values: a range's whole number inside
 ## its bounds, a toggle's or a choice's name.

@@ -57,7 +57,7 @@ func test_cooldown_is_per_law() -> void:
 func test_an_unchanged_value_is_allowed_while_places_are_missing() -> void:
 	var value := _other_tax()
 	actions.execute(_law("tax_rate", value), s)
-	var id := s.law_decree["tax_rate"].decree_id
+	var id := s.country.law_decree["tax_rate"].decree_id
 	assert_eq(actions.validate(_law("tax_rate", value), s), Msg.make("order.refused.law_unchanged", {"law_label": "tax_rate", "value_word_lower": value}),
 		"every courier still rides: nothing is missing")
 	# one province's courier is lost on the road
@@ -72,7 +72,7 @@ func test_an_unchanged_value_is_allowed_while_places_are_missing() -> void:
 	var again: Courier = s.post.couriers[s.post.couriers.size() - 1]
 	assert_eq(again.first().scope_key, gone.first().scope_key)
 	assert_eq(again.first().decree_id, id, "the same decree, not a new one")
-	assert_eq(s.law_decree["tax_rate"].decree_id, id)
+	assert_eq(s.country.law_decree["tax_rate"].decree_id, id)
 
 
 func test_the_cost_is_the_order_the_law_and_the_couriers() -> void:
@@ -243,13 +243,13 @@ func test_a_range_value_is_stored_in_plain_digits() -> void:
 	var padded := "0%d" % to
 	assert_eq(actions.validate(_law("tax_rate", padded), s), Msg.ok())
 	actions.execute(_law("tax_rate", padded), s)
-	assert_eq(s.law_decree["tax_rate"].value, str(to), "stored as its digits")
+	assert_eq(s.country.law_decree["tax_rate"].value, str(to), "stored as its digits")
 	assert_eq(s.post.couriers[0].first().value, str(to), "and carried so")
 	assert_eq(actions.validate(_law("tax_rate", str(to)), s), Msg.make("order.refused.law_unchanged", {"law_label": "tax_rate", "value_word_lower": str(to)}),
 		"the plain digits are the same value")
 	assert_eq(actions.validate(_law("tax_rate", "+%d" % to), s), Msg.make("order.refused.law_unchanged", {"law_label": "tax_rate", "value_word_lower": str(to)}))
 	assert_eq(LawDecrees._decree(repo, s, "justice_severity", "04").size() > 0, true)
-	assert_eq(s.law_decree["justice_severity"].value, "4")
+	assert_eq(s.country.law_decree["justice_severity"].value, "4")
 
 
 ## The laws screen words a refusal by its key (locale law.refusal_<key>);
@@ -267,7 +267,7 @@ func test_each_refusal_has_its_key_and_a_cooldown_its_days() -> void:
 	s.metrics["treasury"] = 5000.0
 	var v := _other_tax()
 	actions.execute(_law("tax_rate", v), s)
-	var until := int(s.law_cooldown["tax_rate"])
+	var until := int(s.country.law_cooldown["tax_rate"])
 	var back := str(int(v) - 1) if int(v) > 1 else str(int(v) + 1)
 	# hand-computed: cooldown 2 ticks, decreed on day d of tick t → the law may
 	# change once tick t+2 begins: (t+2 − t − 1) × 30 + (30 − d + 1) days

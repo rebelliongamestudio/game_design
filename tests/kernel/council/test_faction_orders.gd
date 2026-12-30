@@ -133,7 +133,7 @@ func test_a_concession_the_chancery_cannot_send_is_refused() -> void:
 	s.metrics["lord_gold"] = 0.0
 	assert_eq(__why(__negotiate("all")), "order.refused.law_no_gold")
 	s.metrics["treasury"] = 20000.0
-	s.law_cooldown["tax_rate"] = 19
+	s.country.law_cooldown["tax_rate"] = 19
 	assert_eq(__why(__negotiate("all")), "order.refused.law_cooldown")
 
 

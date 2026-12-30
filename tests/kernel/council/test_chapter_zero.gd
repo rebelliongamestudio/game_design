@@ -731,13 +731,13 @@ func test_the_hungry_gaps_answer_rides_to_the_valley_before_the_harvest() -> voi
 			var s := __council_of("c0_07", 6)
 			if before != "" and before != "market":
 				LawDecrees.impose(data, s, "grain_ration", before)
-				s.law_cooldown["grain_ration"] = s.tick + 1   # decreed last month
+				s.country.law_cooldown["grain_ration"] = s.tick + 1   # decreed last month
 			var was := LawSystem.value(data, s, "grain_ration", VALLEY)
 			var said := "%s after %s" % [answer, before]
 			EventSystem.new(data).apply_choice(answer, s)
 			assert_eq(LawSystem.decreed(data, s, "grain_ration"), String(HUNGRY_GAP[answer]), said)
 			assert_eq(LawSystem.value(data, s, "grain_ration", VALLEY), was, said + ": not before the courier")
-			var id := s.law_decree["grain_ration"].decree_id
+			var id := s.country.law_decree["grain_ration"].decree_id
 			var harvest := s.absolute_day() + 3 * Calendar.DAYS_PER_TICK
 			while __told(s) < id and s.absolute_day() < harvest:
 				CourierArrivals.ride_day(data, s)

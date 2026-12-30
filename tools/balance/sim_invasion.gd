@@ -354,7 +354,7 @@ func _summary(repo: DataRepository, s: GameState, start: Dictionary, sums: Dicti
 			var e: Regiment = s.regiments[c]
 			print("  garrison %s: dead %d wounded %d morale %d" % [c, e.dead, e.wounded, e.morale])
 	print("  battles %d (crown won %d, lost %d, neither %d); manors moved %d; town losses %d" % [
-		int(sums["battles"]), int(sums["won"]), int(sums["lost"]), int(sums["drawn"]), s.manor_log.size(),
+		int(sums["battles"]), int(sums["won"]), int(sums["lost"]), int(sums["drawn"]), s.country.manor_log.size(),
 		s.town_losses.size()])
 	print("  raided %d gold; treasury %+d, strategic %+d, contentment %+.1f; war letters %d" % [
 		int(sums["taken"]), int(_metric(s, "treasury") - float(start["treasury"])),

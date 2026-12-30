@@ -115,7 +115,7 @@ func test_the_order_is_refused_with_its_reason() -> void:
 	assert_gt(most, 0)
 	assert_eq(siege.give(_request({"gold": most + 1})), Msg.make("order.refused.siege_terms_gold", {"gold": most}))
 	var lead := SiegeOrders.commander(repo, state, town)
-	state.law_in_force["unit:" + lead] = LawsHeld.new({"quarter": LawVersion.new("refuse", 1)})
+	state.country.hold("unit:" + lead, LawsHeld.new({"quarter": LawVersion.new("refuse", 1)}))
 	assert_eq(siege.give(_request({"garrison": "captive"})), Msg.make("order.refused.siege_terms_quarter"))
 
 
@@ -284,7 +284,7 @@ func _of(events: Array, kind: String) -> Array:
 func test_a_law_that_forbids_yielding_leaves_the_answer_to_the_player() -> void:
 	_king_besieged()
 	var defender: String = ArmyGround.defenders_of(repo, state, town)[0]
-	state.law_in_force["unit:" + defender] = LawsHeld.new({"own_surrender": LawVersion.new("forbid", 1)})
+	state.country.hold("unit:" + defender, LawsHeld.new({"own_surrender": LawVersion.new("forbid", 1)}))
 	assert_true(_of(HostSieges.settle_day(repo, state), "siege_terms_refused").is_empty())
 	assert_eq(SiegeTerms.question(repo, state)["choices"], [SiegeTerms.ACCEPT, SiegeTerms.REFUSE])
 

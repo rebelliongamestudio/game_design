@@ -72,7 +72,7 @@ func test_a_house_with_an_open_member_goes_over_with_its_land() -> void:
 		assert_false(lands[family].is_empty())
 		for province: String in lands[family]:
 			assert_eq(s.land.realm_of(province), theirs, province)
-			assert_eq(ChangeLog.last(s.territory_log, province).reason, Msg.make("territory.reason.rose", {"house": family}))
+			assert_eq(ChangeLog.last(s.country.territory_log, province).reason, Msg.make("territory.reason.rose", {"house": family}))
 	assert_eq(HouseContract.houses(data, s).filter(func(h: String) -> bool: return h in [ASHVALE, HARROW]), [])
 	assert_eq(s.realm.revolt.seat, data.provinces[lands[ASHVALE][0]].capital_burg)
 	assert_eq(s.realm.revolt.day, s.absolute_day())
@@ -297,7 +297,7 @@ func test_a_house_comes_home() -> void:
 	assert_true(s.realm.revolt.is_open())
 	for province: String in lands:
 		assert_eq(s.land.realm_of(province), ours)
-		assert_eq(ChangeLog.last(s.territory_log, province).reason["key"], "territory.reason.came_home")
+		assert_eq(ChangeLog.last(s.country.territory_log, province).reason["key"], "territory.reason.came_home")
 	for code: String in his:
 		assert_true(s.regiments.has(code) and not s.foes.has(code), code)
 		assert_eq(Units.realm_of(data, code, s), ours)

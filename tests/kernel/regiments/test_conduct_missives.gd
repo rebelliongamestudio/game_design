@@ -20,7 +20,7 @@ func before_each() -> void:
 	SuiteData.grow_again(state)
 	state.army.conduct_marks.clear()
 	state.men_marks.clear()
-	state.hazards.clear()
+	SuiteData.no_hazards(state)
 
 
 func _reports() -> Array:

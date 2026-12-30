@@ -32,7 +32,7 @@ func before_each() -> void:
 	SuiteData.grow_again(state)
 	state.army.conduct_marks.clear()
 	state.men_marks.clear()
-	state.hazards.clear()
+	SuiteData.no_hazards(state)
 	state.army.grievance.clear()
 	state.metrics["legitimacy"] = 50.0
 	for c: String in state.regiments:
