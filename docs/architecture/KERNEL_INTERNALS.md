@@ -523,7 +523,7 @@ What an order may be given stands in its row of the action tables, in the column
 refused in words. So a class reads its params as what they are. One that says in its own words what is wrong with a param has
 it down as `own`. `test_order_params.gd` gives every param of every order a value of every kind.
 
-A new order is written so. `TOWN_WALL` alone has no class yet and is a branch of `ActionSystem` (#2160).
+A new order is written so: every order that is carried out has its class (`test_crown_order.gd`).
 
 ## 8. Determinism
 
