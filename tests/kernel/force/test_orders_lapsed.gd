@@ -26,7 +26,7 @@ func before_each() -> void:
 	for unit: String in [code, other]:
 		task.units[unit].status = ArmyTask.Member.RECEIVED
 		task.units[unit].received_revision = 1
-		state.supply_lines[unit] = SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1)
+		state.march.set_line(unit, SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
 		var tasks := UnitTasks.new()
 		tasks.give(UnitTask.Request.of_row({"id": "bt:" + unit, "unit": unit}), Msg.make("army.task.awaits_delivery"), 1)
 		state.unit_tasks[unit] = tasks
@@ -34,11 +34,11 @@ func before_each() -> void:
 
 
 func test_all_three_are_ended_at_once_for_that_regiment_alone() -> void:
-	var line := SupplyLine.edit_of(state, code)
+	var line := state.march.line_to_write(code)
 	line.m_drawn = 7
 	var why := Msg.make("army.task.went_over")
 	NewsBus.post(repo, state, OrdersLapsed.of(code, why))
-	assert_eq(state.supply_lines.keys(), [other])
+	assert_eq(state.march.supply_lines.keys(), [other])
 	assert_eq(int(state.regiments[code].provisions.month.m_drawn), 7, "what the line cost this month is kept")
 	assert_null(ArmyTasks.current(state, code))
 	assert_not_null(ArmyTasks.current(state, other))
