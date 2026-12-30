@@ -1,7 +1,6 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
-const ReportRider := preload("res://tests/fixtures/report_rider.gd")
 
 func _fixture() -> Dictionary:
 	var repo := SuiteData.repo()
@@ -394,35 +393,6 @@ func test_a_day_whose_events_carry_no_place_is_reported_from_the_battle() -> voi
 		assert_eq(Words.text(NameAnswers.of(f.repo, state), letter.title), "Field report: " + place)
 		assert_string_ends_with(Words.text(NameAnswers.of(f.repo, state), letter.facts[0].told()), " joined the attackers at %s." % place)
 
-## A battle's report that is on the road in an older save goes on riding, and publishes nothing early.
-func test_report_rides_two_real_days_and_json_resume_does_not_publish_early() -> void:
-	var f := _fixture()
-	var state: GameState = f.state
-	state.day = 10
-	state.couriers.clear()
-	state.missives.clear()
-	for weather: WeatherKind in f.repo.weather_kinds.values():
-		weather.speed_permille = 1000
-	f.repo.balance.courier_base_km_per_day = 100
-	f.repo.road_speed.sea = 1000
-	var token := "two-day-report"
-	state.battle.add_event(BattleEvent.from_dict({"token": token, "received_day": -1, "selected": "organize", "event_id": "ev_32", "receipt": {"reason": "The commander held the nobles."}}))
-	var payload := {"battle_id": 430, "day": 10, "event_tokens": [token], "title": "Frozen report", "facts": [Missive.Said.new("decision", "Decision", "The commander held the nobles.").to_dict()]}
-	var courier := ReportRider.send(f.repo, state, 430, KingReport.from_dict(payload), Vector2i(200000, 0))
-	courier.path = [[0, 0, "sea"]]
-	assert_eq(CourierSystem.days_left(f.repo, state, courier), 2)
-	state.day = 11
-	CourierArrivals.ride_day(f.repo, state)
-	assert_eq(state.missives.size(), 0)
-	assert_eq(BattleEvent.find(state, token).received_day, -1)
-	state = SuiteData.reloaded(state)
-	state.battles.clear()
-	state.day = 12
-	CourierArrivals.ride_day(f.repo, state)
-	assert_eq(state.couriers.size(), 0)
-	assert_eq(state.missives.size(), 1)
-	assert_eq(BattleEvent.find(state, token).received_day, 12)
-	assert_eq(state.battle_reports[0].title, "Frozen report")
 
 func test_failed_round_retry_keeps_one_event_and_one_paid_receipt() -> void:
 	var f := _fixture()

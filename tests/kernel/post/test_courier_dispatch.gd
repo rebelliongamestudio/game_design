@@ -1,7 +1,6 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
-const ReportRider := preload("res://tests/fixtures/report_rider.gd")
 ## Dispatch: from the capital, along the
 ## road network, to the regiment where it stands.
 
@@ -199,24 +198,3 @@ func test_only_a_unit_in_a_battle_needs_no_courier() -> void:
 	assert_false(KnownStrength.awaits_report(repo, s, land[0]))
 	assert_false(CourierSystem.needs_none(s, land[1]), "another unit is not in it")
 	assert_false(KnownStrength.local_unit(s, foe), "a foe is seen no better for it")
-
-
-## A battle's report that is on the road in an older save comes to the capital, costs nothing and tells
-## what it was sent with.
-func test_an_older_saves_report_comes_to_the_capital() -> void:
-	var s := SuiteData.campaign(repo, 42)
-	var facts := [Missive.Exact.new("casualties", "Our losses", 3).to_dict()]
-	var place := Vector2i(120000, 85000)
-	var rider := ReportRider.send(repo, s, 77, KingReport.from_dict({"battle_id": 77, "title": "Battle of the Ford", "facts": facts}), place)
-	var treasury := float(s.metrics["treasury"])
-	CourierArrivals.ride_day(repo, s)
-	assert_ne(rider.at(), place, "it rides from the battle's place")
-	s = SuiteData.reloaded(s)
-	for _day: int in int(repo.bal("courier_max_days")):
-		CourierArrivals.ride_day(repo, s)
-	assert_true(s.couriers.is_empty())
-	assert_eq(float(s.metrics["treasury"]), treasury)
-	assert_eq(s.battle_reports.map(func(r: KingReport) -> int: return r.battle_id), [77])
-	var letter: Missive = s.missives.filter(func(m: Missive) -> bool: return m.kind == "king_report")[0]
-	assert_eq(letter.title, "Battle of the Ford")
-	assert_eq(StateRecord.save_list(letter.facts), facts)

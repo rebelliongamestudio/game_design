@@ -230,7 +230,7 @@ func _shown(chart: BarChart) -> Array:
 	return chart.rows.map(func(row: BarChart.Row) -> Array: return [row.label, row.text, row.value])
 
 
-## A battle of an older save whose report is still on the road: its unit's figures are the last word of it.
+## A battle whose report the king has not had: its unit's figures are the last word of it.
 func test_host_bars_and_summary_use_only_received_remote_readings() -> void:
 	var old_data: DataRepository = session.kernel.data
 	var old_state: GameState = session.kernel.state

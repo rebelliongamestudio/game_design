@@ -110,9 +110,8 @@ static func spy_bound_for(repo: DataRepository, state: GameState, to_px: Vector2
 ## A letter of no battle rides from `from_m` to the king in his capital, or in the realm's rear once that
 ## is lost (RealmRear): its road is made anew the day the rear moves (aim_anew).
 static func dispatch_letter(repo: DataRepository, state: GameState, letter: Missive, from_m: Vector2i) -> Courier:
-	var order := CourierOrder.Report.new(-1, null, MapManors.field_label(repo, state,
+	var order := CourierOrder.Report.new(letter, MapManors.field_label(repo, state,
 		letter.subject.code if letter.subject.kind == MapTarget.Kind.BURG else "", from_m))
-	order.letter = letter
 	return __set_out(repo, state, CourierKind.KING_REPORT, "", order,
 		MapCoords.metres_to_pack(repo, from_m), RealmRear.of(repo, state))
 

@@ -5843,9 +5843,6 @@ msgstr "区域任务：{kind_lower}"
 msgid "courier.order.attack"
 msgstr "进攻{foe}的命令"
 
-msgid "courier.order.battle_report"
-msgstr "战报"
-
 msgid "courier.order.burn"
 msgstr "烧毁{raider_realm}营地的命令"
 
@@ -21674,9 +21671,6 @@ msgstr "{text}{clauses}。"
 
 msgid "letter.battle_event.metric"
 msgstr "{text}{metric}：{delta_signed}。"
-
-msgid "letter.battle_report_reached"
-msgstr "一份战报送到国王手中。"
 
 msgid "letter.battle_spoils_at"
 msgstr "在{place}收缴战利品"

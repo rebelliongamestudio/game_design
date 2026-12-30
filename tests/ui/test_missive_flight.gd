@@ -374,11 +374,11 @@ func test_two_battles_and_a_spy_open_one_after_the_other() -> void:
 	assert_false(r.reports.none_waiting(), "time waits for the last of them")
 
 
-## A battle's report that a rider of an older save brings flies in like any other letter, and opens the result.
-func test_a_riders_report_opens_the_result_from_its_letter() -> void:
+## The letter of a quiet battle flies in like any other, and opens the result.
+func test_a_quiet_battles_letter_opens_the_result() -> void:
 	var r: GameRoot = await _root()
 	session.clock.set_speed(1)
-	var id := _battle_letter("king_report", 9)
+	var id := _battle_letter("battle", 9, {"why": "rout_defender", "winner": "att"}, true)
 	r.reports.on_new_missives([id])
 	assert_eq(session.clock.speed, 1, "no interruption")
 	assert_true(r.battles.report_panel == null or not r.battles.report_panel.visible)
@@ -387,7 +387,7 @@ func test_a_riders_report_opens_the_result_from_its_letter() -> void:
 	r.missive_screen().result_requested.emit(9)
 	assert_true(r.battles.report_panel.visible)
 	assert_false(session.clock.is_holding("battle_result"), "a window the player opened holds nothing")
-	_battle_letter("king_report", 10)
+	_battle_letter("battle", 10, {"why": "rout_defender", "winner": "att"}, true)
 	r.battles.report_panel.get_node("%Account").button_pressed = true
 	r.battles.refresh_panel()
 	assert_eq(r.battles.report_panel.battle_id(), 9, "a refresh keeps the battle it was opened for")

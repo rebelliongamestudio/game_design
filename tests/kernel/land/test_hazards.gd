@@ -37,7 +37,6 @@ func test_every_zone_type_has_a_kind() -> void:
 
 func test_a_new_reign_seeds_every_zone_with_its_end() -> void:
 	var state := SuiteData.campaign(repo, 42)
-	assert_true(state.hazards_seeded)
 	for code in repo.zones:
 		var k := HazardKind.find(repo, repo.zones[code].type)
 		assert_true(state.hazards.has(code), code)
@@ -51,7 +50,6 @@ func test_the_hazards_survive_the_save() -> void:
 	var state := SuiteData.campaign(repo, 42)
 	var back := SuiteData.reloaded(state)
 	assert_eq(StateRecord.save_table(back.hazards), StateRecord.save_table(state.hazards))
-	assert_true(back.hazards_seeded)
 
 
 func test_a_hazard_is_active_until_its_end_and_its_ending_is_news_once() -> void:

@@ -24,7 +24,6 @@ static func seed_pack(repo: DataRepository, state: GameState, start_tick: int) -
 			continue
 		add(state, code, k.kind, zone.named(), cells, start_tick,
 			k.end_from(start_tick), "pack")
-	state.hazards_seeded = true
 
 
 ## Lays a hazard (Hazard's fields say what each value is).

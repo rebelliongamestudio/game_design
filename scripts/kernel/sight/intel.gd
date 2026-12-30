@@ -11,7 +11,7 @@ extends RefCounted
 const PROVINCE_KEYS := ["stance", "wealth"]
 ## The word for the letter a report's fact came by, by its kind; any other is "a letter".
 const REPORT_WORDS := {"spy": "intel.source.spy", "audit": "intel.source.audit", "scout": "intel.source.scout",
-	"contact": "intel.source.scout", "battle": "intel.source.battle", "king_report": "intel.source.battle",
+	"contact": "intel.source.scout", "battle": "intel.source.battle",
 	"rumour": "intel.source.rumour"}
 
 

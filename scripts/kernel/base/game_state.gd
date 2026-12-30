@@ -365,8 +365,6 @@ var wealth_tiers: Dictionary = {}
 var town_stock: Dictionary[String, TownStock] = {}
 ## The hazards that come and go (Hazards), by id; an ended one stays (end <= tick).
 var hazards: Dictionary[String, Hazard] = {}
-## True once the pack's zones were seeded (a new reign).
-var hazards_seeded := false
 ## Bumped by every change to `hazards` (Hazards' cell index); not saved.
 var hazards_rev := 0
 ## MilitaryIndex's person -> cohort ids, derived from military_cohorts. A cache; not saved.
@@ -402,7 +400,7 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 38
+const SAVE_VERSION := 39
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 
@@ -498,7 +496,6 @@ func to_dict() -> Dictionary:
 		"town_stock": encode_values(StateRecord.save_table(town_stock)),
 		"supply_lines": null,
 		"hazards": encode_values(StateRecord.save_table(hazards)),
-		"hazards_seeded": hazards_seeded,
 		"law_decree": encode_values(StateRecord.save_table(law_decree)),
 		"development": encode_values(development.duplicate(true)),
 		"development_log": encode_values(StateRecord.save_list(development_log)),
@@ -716,7 +713,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.wealth_tiers = decode_values(d.get("wealth_tiers", {}))
 	StateRecord.load_table(decode_values(d.get("town_stock", {})), s.town_stock)
 	StateRecord.load_table(decode_values(d.get("hazards", {})), s.hazards)
-	s.hazards_seeded = bool(d.get("hazards_seeded", false))
 	StateRecord.load_table(decode_values(d.get("law_decree", {})), s.law_decree)
 	s.development = decode_values(d.get("development", {}))
 	StateRecord.load_list(decode_values(d.get("development_log", [])), s.development_log)

@@ -140,23 +140,9 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Couri
 
 
 static func __hand_over_report(repo: DataRepository, state: GameState, brought: CourierOrder.Report) -> void:
-	if brought.letter != null:
-		var written := brought.letter.clone()
-		written.day = state.absolute_day()
-		MissiveLog.add(repo, state, written)
-		return
-	var report := brought.report
-	BattleEvents.receive_report(state, report)
-	var facts: Array[Missive.Fact] = []
-	for fact in report.facts:
-		facts.append(fact.clone() as Missive.Fact)
-	if facts.is_empty():
-		facts.append(Missive.Said.new("battle_report", Msg.make("letter.label.report"), Msg.make("letter.battle_report_reached")))
-	var letter := Missive.new("king_report", "credible", state.absolute_day(),
-		MapTarget.point(RealmRear.of(repo, state)),
-		report.title if report.holds("title") else Msg.make("letter.title.king_report"), facts)
-	letter.battle = Missive.Fought.of_report(report)
-	MissiveLog.add(repo, state, letter)
+	var written := brought.letter.clone()
+	written.day = state.absolute_day()
+	MissiveLog.add(repo, state, written)
 
 
 ## An order the king gives himself, obeyed at once.

@@ -157,7 +157,6 @@ func fixed_point() -> bool:
 	return is_spy() or is_king_report() or place_bound() or house_bound() or to_town() != ""
 
 
-## Where the battle was whose report he carries, in words; "" for any other courier, and for one
-## that set out before his order named it.
+## Where the letter to the king that he carries was written, in words; "" for any other courier.
 func report_place() -> Variant:
 	return (first() as CourierOrder.Report).place if is_king_report() else ""

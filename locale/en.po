@@ -6087,9 +6087,6 @@ msgstr "Area task: {kind_lower}"
 msgid "courier.order.attack"
 msgstr "Orders to attack {foe}"
 
-msgid "courier.order.battle_report"
-msgstr "A battle report"
-
 msgid "courier.order.burn"
 msgstr "Orders to burn the camp of {raider_realm}"
 
@@ -22082,9 +22079,6 @@ msgstr "{text} {clauses}."
 
 msgid "letter.battle_event.metric"
 msgstr "{text} {metric}: {delta_signed}."
-
-msgid "letter.battle_report_reached"
-msgstr "A battle report reaches the king."
 
 msgid "letter.battle_spoils_at"
 msgstr "Battlefield spoils received at {place}"

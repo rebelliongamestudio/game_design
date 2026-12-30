@@ -49,8 +49,10 @@ func test_a_courier_to_no_regiment_is_named_on_his_card() -> void:
 		s.couriers = [c]
 		return [Words.text(NameAnswers.of(repo, s), CourierCard.title(repo, s, c.id)), Words.text(NameAnswers.of(repo, s), CourierCard.carrying_words(repo, s, c))]
 	var foe := String(repo.kingdoms.keys().filter(func(k: String) -> bool: return k != repo.resolve_realm("player_realm"))[0])
-	assert_eq(of.call(CourierKind.KING_REPORT, "", CourierOrder.Report.new()),
-		["Courier to the king", "A battle report"])
+	var town := String(repo.burgs.keys()[0])
+	assert_eq(of.call(CourierKind.KING_REPORT, "", CourierOrder.Report.new(
+			Missive.new("siege", "credible", 1, MapTargets.on_map(repo, MapTarget.burg(town)), "A letter", []))),
+		["Courier to the king", "A letter from the camp before %s" % repo.burg_label(town)])
 	assert_eq(of.call("ordinary", Courier.TO_REALM + foe, CourierOrder.Letter.new("", "offer")),
 		["Courier to %s's court" % MarketSystem.label_of(repo, foe), "A letter about prisoners"])
 	assert_eq(of.call("ordinary", "", CourierOrder.Summons.new("Harrow")),
