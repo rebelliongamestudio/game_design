@@ -60,7 +60,7 @@ func test_a_real_blue_arrow_drawn_for_a_selected_piece_pencils_its_march() -> vo
 	var p := _land_piece(screen)
 	var code := String(p["code"])
 	var from: Vector2 = p["press"]
-	var to: Vector2 = view.screen_pos_of_px(_land_near(screen, p["drawn"], session.kernel.data.bal("war_plan_min_len_px") + 16.0))
+	var to: Vector2 = view.screen_pos_of_px(_land_near(screen, p["drawn"], LookTables.number("war_plan_min_len_px") + 16.0))
 	_real_press(view, from, true)
 	_real_press(view, from, false)
 	assert_true(code in view.plan_input().sel, "the click selected it")

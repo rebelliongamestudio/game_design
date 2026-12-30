@@ -70,9 +70,8 @@ var __stopped_short := false
 ## next begins that much before its end, so it is done as the day is.
 var __settled_s := 0.0
 var __settle_takes_s := 0.0
-## The couriers already said to set out (by id), in the reign `__said_state`.
-var __said_set_out := 0
-var __said_state: GameState
+## The couriers who set out on the day now beginning, until the news has said so.
+var __leaving: Array[KernelEvent.OfCourier] = []
 
 ## Days run in one frame at most: a long frame catches up this far and no further.
 const MAX_DAYS_PER_FRAME := 8
@@ -103,7 +102,7 @@ func forget_banked() -> void:
 ## share it is run whole at once. A day that stops short (a decision, an error) forgets the bank
 ## and ends the frame.
 func step(delta: float, may_run: Callable, on_day: Callable) -> void:
-	var days_per_s := float(__speed) / maxf(__session.kernel.data.bal("time_day_seconds"), 0.001)
+	var days_per_s := float(__speed) / maxf(LookTables.number("time_day_seconds"), 0.001)
 	if settling:
 		__settled_s += delta
 	else:
@@ -150,25 +149,30 @@ func __run_part() -> bool:
 	__on_day.call(out)
 	return true
 
+## The kernel's `courier_set_out` event (through the session): said as the clock starts his day.
+func courier_set_out(news: KernelEvent.OfCourier) -> void:
+	__leaving.append(news)
+
 ## A courier sets out as the clock starts the day he rides,
 ## so the news says so now — not at the day's
 ## end, when a one-day courier is already delivering. A decree's couriers are
-## said as one line (CourierNews.news); a new reign counts afresh.
+## said as one line (CourierNews.news).
 func __say_couriers_setting_out() -> void:
-	if __said_state != __session.kernel.state:
-		__said_state = __session.kernel.state
-		__said_set_out = 0
-	var leaving := __session.kernel.couriers.setting_out(__said_set_out)
+	if __leaving.is_empty():
+		return
+	# one who has left meanwhile, over a month DEV MODE played at once, sets out no more
+	var here := __session.kernel.couriers.riding().filter(func(c: Courier) -> bool: return c.days == 0).map(
+		func(c: Courier) -> int: return c.id)
+	var leaving := __leaving.filter(func(news: KernelEvent.OfCourier) -> bool: return news.courier in here)
 	for said: Dictionary in CourierNews.news(__session.kernel.data, leaving):
 		__session.publish_news(said)
-	for e: Dictionary in leaving:
-		__said_set_out = maxi(__said_set_out, int(e["courier"]))
+	__leaving = []
 
 
 # --- Speed and holds -----------------------------------------------------------
 
 func __allowed() -> Array:
-	return [1, int(__session.kernel.data.bal("time_speed_fast")), int(__session.kernel.data.bal("time_speed_faster"))]
+	return [1, int(LookTables.number("time_speed_fast")), int(LookTables.number("time_speed_faster"))]
 
 ## Sets the speed. False when refused: a speed not in the table, or a start
 ## while the clock is held (nothing starts a held clock).
@@ -259,6 +263,7 @@ func watch_a_day() -> void:
 
 ## A new reign, a load or a restart: stopped, unheld, nothing banked.
 func reset() -> void:
+	__leaving = []
 	__settling = false
 	__after_watch = 0
 	__day.drop()

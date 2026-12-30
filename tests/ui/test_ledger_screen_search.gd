@@ -52,7 +52,7 @@ func test_typing_lists_matches_by_label_in_any_case() -> void:
 	assert_false(found.is_empty())
 	assert_eq(String(found[0]["id"]), home, "the province's own star first")
 	assert_true(screen.find_child("SearchList", true, false).visible, "the list shows")
-	assert_lte(found.size(), int(session.kernel.data.bal("ledger_search_max_matches")))
+	assert_lte(found.size(), int(LookTables.number("ledger_search_max_matches")))
 
 
 func test_enter_picks_the_first_match() -> void:

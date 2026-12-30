@@ -126,7 +126,8 @@ func host(count: int) -> Array[String]:
 	return out
 
 
-## Days until the siege has opened, ten at most.
+## Days until the siege has opened, ten at most. A record taken before is not the state's own any more: take it
+## from the state again.
 func until_open() -> void:
 	__until("open", func() -> bool: return record() != null, 10)
 

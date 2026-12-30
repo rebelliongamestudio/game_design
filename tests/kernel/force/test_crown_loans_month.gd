@@ -119,6 +119,10 @@ func test_a_loan_due_and_paid_is_closed_and_remembered() -> void:
 	assert_eq(s.loans, [])
 	assert_true(_letters("letter.title.loan_defaulted").is_empty())
 
+func __borrow_refused(lender: String, gold: int, security: Dictionary) -> Dictionary:
+	return CrownOrders.of(data, s, ActionRequest.make("LOAN_BORROW", {"lender": lender, "gold": gold, "security": security})).refusal(0.0)
+
+
 func test_a_house_that_lost_its_land_is_still_repaid() -> void:
 	_harrow_loan_due_and_landless()
 	s.metrics["treasury"] = 1000.0
@@ -131,7 +135,7 @@ func test_a_house_that_lost_its_land_is_still_repaid() -> void:
 	assert_eq(s.houses["Harrow"].memory, mini(memory + 10, 100), "it remembers")
 	assert_eq(s.loans, [])
 	var named := CrownLoans.default_security(data, s, "guilds", 1)
-	assert_eq(Msg.key_of(CrownLoans.refusal(data, s, "Harrow", 1, named)), "order.refused.no_such_lender",
+	assert_eq(Msg.key_of(__borrow_refused("Harrow", 1, named)), "order.refused.no_such_lender",
 		"a house without land lends nothing new")
 	assert_eq(CrownLoans.can_lend(data, s, "Harrow"), 0)
 

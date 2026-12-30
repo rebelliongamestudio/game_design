@@ -111,7 +111,7 @@ func test_the_hovered_kingdom_is_outlined_from_its_live_outline() -> void:
 	v._picker.hover_pick(MapTarget.province(_province_of("player_realm")), Vector2.ZERO)
 	var expected: PackedVector3Array = Map3DBorders.ribbon_arrays(
 		Map3DBorders.kingdom_lines(session.kernel.data, RealmBorders.of(session.kernel.data, session.kernel.state), WORLD, mine,
-			session.kernel.data.bal("map3d_line_step_m")),
+			LookTables.number("map3d_line_step_m")),
 		func(_xz: Vector2) -> float: return 5.0)[Mesh.ARRAY_VERTEX]
 	var hover := v._lines.line_mesh("Hover")
 	assert_not_null(hover)
@@ -168,7 +168,7 @@ func test_a_drag_clears_the_hover() -> void:
 # --- the screen's left column --------------------------------------------------
 
 func _court() -> GameRoot:
-	session.kernel.data.balance["map3d_default"] = 1.0
+	LookTables.numbers["map3d_default"] = 1.0
 	var r: GameRoot = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(r)
 	r.force_map3d_scene(true)
@@ -176,7 +176,7 @@ func _court() -> GameRoot:
 	r._switch_to(GameShell.State.COURT)
 	r.current_screen.enter_court(null)
 	await wait_process_frames(2)
-	session.kernel.data.balance["map3d_default"] = 0.0
+	LookTables.numbers["map3d_default"] = 0.0
 	return r
 
 

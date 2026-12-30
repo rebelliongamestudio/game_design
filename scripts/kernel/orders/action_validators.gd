@@ -346,41 +346,6 @@ static func no_manor(req: ActionRequest) -> Dictionary:
 	return Msg.make("order.refused.no_manor", {"name": str(req.params.get("manor", req.params.get("cell", "")))})
 
 
-## The treasury's side of a
-## GOODS_BUY (what it pays) or GOODS_SELL (what it gets), whole gold: at a
-## realm market (`market`) that market's price (MarketSystem.buy_price
-## / sell_price), else the factor's spread. What is sold brings less, the more
-## the factor still holds of what he was sold before (GoodsFactor).
-static func goods_trade_gold(data: DataRepository, req: ActionRequest, state: GameState) -> int:
-	var pool := String(req.params.get("pool", ""))
-	var gold := int(req.params.get("gold", 0))
-	var buying := req.action_code == "GOODS_BUY"
-	if req.params.has("market"):
-		var id := MarketSystem.market_key(req.params["market"])
-		return MarketSystem.buy_price(data, id, pool, gold) if buying \
-			else MarketSystem.sell_price(data, state, id, pool, gold)
-	if buying:
-		return int(roundf(float(gold) * (1.0 + data.bal("goods_trade_spread"))))
-	return GoodsFactor.pays(data, state, pool, gold, goods_full_permille(data, req, state))
-
-
-## The full price of what a GOODS_SELL sells, per mille of its worth: what the factor gives, or the market
-## it names, while nothing the crown sold lies with him.
-static func goods_full_permille(data: DataRepository, req: ActionRequest, state: GameState) -> int:
-	if req.params.has("market"):
-		return MarketSystem.sell_permille(data, state, MarketSystem.market_key(req.params["market"]), String(req.params["pool"]))
-	return GoodsFactor.full_permille(data)
-
-
-## " at <the market's town>" for a trade at a market (a message), else "".
-static func at_market(data: DataRepository, req: ActionRequest) -> Variant:
-	if not req.params.has("market"):
-		return ""
-	var id := MarketSystem.market_key(req.params["market"])
-	var burg := String(data.market_towns.get(id, ""))
-	return Msg.make("outcome.goods.at_market", {"town": burg})
-
-
 ## MANOR_SYSTEM.md §5: a manor must exist and lie in the crown's realm; the
 ## crown seizes what it does not hold and sells or works what it does; seizing is gated by manor_seize_enabled until the military
 ## system can resolve it.

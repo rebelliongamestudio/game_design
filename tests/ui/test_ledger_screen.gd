@@ -268,7 +268,7 @@ func _space() -> void:
 
 func test_opening_the_ledger_stops_the_clock_until_the_player_starts_it() -> void:
 	var r: GameRoot = await _court()
-	var fast := int(session.kernel.data.bal("time_speed_fast"))
+	var fast := int(LookTables.number("time_speed_fast"))
 	session.clock.set_speed(fast)
 	assert_eq(session.clock.speed, fast)
 	var screen := await _open(r)
@@ -277,7 +277,7 @@ func test_opening_the_ledger_stops_the_clock_until_the_player_starts_it() -> voi
 	await wait_process_frames(1)
 	assert_eq(session.clock.speed, 0, "Space does not start it while the LEDGER is open")
 	var bar: TopBar = r.current_screen.top_bar()
-	for speed: int in [1, fast, int(session.kernel.data.bal("time_speed_faster"))]:
+	for speed: int in [1, fast, int(LookTables.number("time_speed_faster"))]:
 		var b := bar.clock_button(speed)
 		assert_true(b.disabled, "the %d button is greyed" % speed)
 		b.pressed.emit()

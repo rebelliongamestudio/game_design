@@ -46,6 +46,7 @@ func _ready() -> void:
 	for key: String in REALM_METRICS:
 		_realm_values[key] = _realm_grid.get_node("Value_" + key)
 	_rows = $Rows
+	session.on(&"state_changed", func() -> void: __written = [])
 	session.on(&"revision", func() -> void:
 		if is_inside_tree() and visible:
 			_refresh_realm())
@@ -104,7 +105,7 @@ func __write() -> void:
 		return
 	var data := session.kernel.data
 	var state := session.kernel.state
-	var from := [_shown_code, session.kernel.revision, state, DevMode.on]
+	var from := [_shown_code, state, DevMode.on]
 	if from == __written:
 		return
 	__written = from
@@ -145,7 +146,7 @@ func __shortened(line: Variant) -> Variant:
 	var named: Array = principals.map(func(id: String) -> Dictionary: return Msg.person(id))
 	var others := court.size() - roles.filter(func(role: AuthoredPerson) -> bool: return role.id in principals).size()
 	if principals.is_empty():
-		named = court.slice(0, int(data.bal("country_card_court_names")))
+		named = court.slice(0, int(LookTables.number("country_card_court_names")))
 		others = court.size() - named.size()
 	if others <= 0:
 		return line

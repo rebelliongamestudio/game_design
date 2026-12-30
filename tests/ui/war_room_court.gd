@@ -45,7 +45,7 @@ func _land_piece(screen: WarRoomScreen) -> Dictionary:
 ## A land point of the sheet, at least war_rake_min_px + 4 design px from `at` on the screen.
 func _land_near(screen: WarRoomScreen, at: Vector2, min_px := -1.0) -> Vector2:
 	var from: Vector2 = screen.view().screen_pos_of_px(at)
-	var least := min_px if min_px > 0.0 else session.kernel.data.bal("war_rake_min_px") + 4.0
+	var least := min_px if min_px > 0.0 else LookTables.number("war_rake_min_px") + 4.0
 	for k: float in [6.0, 12.0, 24.0, 40.0, 60.0]:
 		for d: Vector2 in [Vector2(-k, 0), Vector2(0, -k), Vector2(k, 0), Vector2(0, k)]:
 			var scr: Variant = screen.view().screen_pos_of_px(at + d)

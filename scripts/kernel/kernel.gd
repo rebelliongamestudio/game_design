@@ -86,7 +86,8 @@ var last_error_detail: Variant:
 	get: return __last_error_detail
 var __last_error_detail: Variant = ""
 
-## Counts the steps that changed the state the views mirror. The war room's
+## Counts the commands that changed the state the views mirror, for the kernel's own answers (KernelAnswers): who is
+## outside hears `state_changed`. The war room's
 ## plans are kept apart: a plans write raises the `plans_changed` event and
 ## does not move `revision`, so a crayon stroke redraws nothing else.
 var revision: int:
@@ -112,8 +113,12 @@ var __queries: Dictionary = {}
 var __changed := false
 ## The pending decision as last announced (the `decision` event).
 var __announced_decision: Dictionary = {}
+## What the day that ended last brought, until the reply that tells of it goes out.
+var __day_events: Array[KernelEvent] = []
 ## The last letter told by a `letter_came` event, or older than all that are to be told.
 var __letters_told := 0
+## The last courier's number when it was last told who sets out.
+var __couriers_told := 0
 ## Whether a day is part-way through (advance_day with `parts`).
 var __day_running := false
 ## The reply of a day another command ran to its end, for the next `advance_day`.
@@ -122,9 +127,12 @@ var __day_ended: DayReply = null
 var __seal: Dictionary[String, int] = {}
 var __sealed := false
 var __sealed_at := 0
+## Whether the next seal reads every record: a reign began, or a fixture ran.
+var __seal_in_full := false
 
 
 func _init(repo: DataRepository) -> void:
+	NewsRegister.open()
 	data = repo
 	sight = SightAnswers.new(data, __state_now, __revision_now)
 	units = UnitAnswers.new(data, __state_now, __revision_now, sight)
@@ -213,8 +221,13 @@ func step() -> void:
 			StoryWatch.settle(data, state)
 		# A command's events go out before its reply, so whoever handles the
 		# reply already sees what the events changed (the clock's holds).
+		# That the state has changed goes first: whoever hears the others reads it as it is now.
+		if __changed:
+			__event(&"state_changed")
 		__announce_decision()
+		__announce_day(cmd["kind"])
 		__announce_letters(cmd["kind"])
+		__announce_couriers()
 		__outbound.append({"id": cmd["id"], "kind": cmd["kind"], "reply": reply})
 		if __changed:
 			__revision += 1
@@ -276,6 +289,19 @@ func __announce_decision() -> void:
 	__announced_decision = pending.duplicate(true)
 	__event(&"decision", pending.duplicate(true))
 
+## The events of a day that is over, with the reply that tells of it; none of the days played at once (dev_run_on).
+func __announce_day(kind: StringName) -> void:
+	if __day_ended != null:
+		return
+	if kind == &"advance_day":
+		for event in __day_events:
+			__tell(event)
+	__day_events = []
+
+func __tell(event: KernelEvent) -> void:
+	__event(event.kind, event)
+
+
 ## The commands whose letters are not told as new: they begin a reign, arrange one, or play many days at once.
 const __UNTOLD: Array[StringName] = [&"start_campaign", &"load_campaign", &"restart", &"adopt_state", &"fixture",
 	&"next_tick", &"dev_run_on"]
@@ -291,7 +317,16 @@ func __announce_letters(kind: StringName) -> void:
 	elif state.day_resolution == null:
 		while __letters_told < state.next_missive_id:
 			__letters_told += 1
-			__event(&"letter_came", KernelEvent.LetterCame.new(__letters_told))
+			__tell(KernelEvent.LetterCame.new(__letters_told))
+
+## The `courier_set_out` events of those whose first day on the road is still to come, each once: with the command
+## that sent them, or with the day that did; as a reign begins, of all who wait.
+func __announce_couriers() -> void:
+	if state == null or __day_running or __day_ended != null or __couriers_told == state.next_courier_id:
+		return
+	for row: Dictionary in CourierSystem.setting_out(data, state, __couriers_told):
+		__tell(KernelEvent.OfCourier.of(row))
+	__couriers_told = state.next_courier_id
 
 ## The last letter there was as the day under way began, or now when none is.
 func __letters_before_the_day() -> int:
@@ -301,24 +336,23 @@ func __letters_before_the_day() -> int:
 
 # --- The write seal -------------------------------------------------------------
 # Catches code outside the kernel writing the state without a command: the state
-# is hashed as a step ends and compared as the next begins.
+# is hashed as a step ends and compared as the next begins. The comparing pass reads every
+# record. The pass that ends a step reads again only the records the step took to write
+# (StateRecord), so a kernel write that called no touch() is also found as the next begins. A
+# fixture and whoever built a reign may have set any field: after them every record is read.
 
 func __seal_state() -> void:
 	__sealed = check_writes and state != null
 	if __sealed:
-		__seal = state.fingerprints()
+		__seal = state.fingerprints(not __seal_in_full)
+		__seal_in_full = false
 		__sealed_at = __steps
 
 ## The fields written since the seal; empty when it holds or none was set.
 func __changed_fields() -> Array[String]:
-	var out: Array[String] = []
 	if not __sealed or state == null:
-		return out
-	var now := state.fingerprints()
-	for field: String in now:
-		if now[field] != __seal.get(field):
-			out.append(field)
-	return out
+		return []
+	return state.changed_since(__seal)
 
 ## For tests: the check without the assertion.
 func seal_broken() -> bool:
@@ -328,8 +362,9 @@ func __check_seal() -> void:
 	var changed := __changed_fields()
 	if changed.is_empty():
 		return
-	assert(false, ("kernel state written from outside the kernel between step %d and step %d: "
-		+ "only kernel commands may write it (KERNEL_INTERFACE.md §1); changed: %s") % [__sealed_at, __steps + 1, changed])
+	assert(false, ("kernel state written from outside the kernel between step %d and step %d, "
+		+ "or in step %d to a record without touch() (StateRecord): "
+		+ "only kernel commands may write it (KERNEL_INTERFACE.md §1); changed: %s") % [__sealed_at, __steps + 1, __sealed_at, changed])
 	push_error("kernel state written from outside the kernel after step %d; changed: %s" % [__sealed_at, changed])
 	__seal_state()   # so one outside write is reported once
 
@@ -370,8 +405,11 @@ func __begin_reign(reign: GameState, how: String) -> void:
 	current_report = reign.month_report if reign != null else null
 	__day_running = false
 	__day_ended = null
+	__day_events = []
+	__couriers_told = 0
 	__last_error_detail = ""
 	__changed = true
+	__seal_in_full = true
 	__event(&"reign_began", how)
 
 ## Writes the campaign to `path`, with the speed the clock resumes at.
@@ -476,17 +514,8 @@ func __advance_day(parts := 0) -> DayReply:
 	var start := journal.start if journal.start != null else now
 	reply.ticked = result.ticked
 	reply.ended = result.ended
-	reply.day_start = start
-	reply.finished = journal.works
-	reply.arrived = journal.arrivals
-	reply.couriers = journal.couriers
-	reply.supply = journal.supply
-	reply.raids = journal.raids
-	reply.sieges = journal.sieges
-	reply.attacks_ended = journal.attacks_ended
-	if result.ticked:
-		reply.idled = engine.newly_idle
-		reply.hazards = engine.month_hazard_news
+	__day_events = DayEvents.of(journal, result.ended, engine.newly_idle if result.ticked else [],
+		engine.month_hazard_news if result.ticked else [], DayEvents.advanced(data, state, start), engine.battles_over)
 	return reply
 
 ## A whole month at once (tests, tools, the opening month): its report, or
@@ -597,6 +626,7 @@ func __hold_day_before_month_end(day_ceiling: int) -> bool:
 ## what `edit` returned.
 func __fixture(edit: Callable = Callable()) -> Variant:
 	__changed = true
+	__seal_in_full = true
 	return edit.call(state) if edit.is_valid() else null
 
 

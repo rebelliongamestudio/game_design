@@ -158,8 +158,8 @@ func test_a_wall_lands_a_surface_a_frame_and_then_nothing_is_sought() -> void:
 	add_child_autofree(layer)
 	layer.set_process(false)
 	layer.bind(ctx, null, null)
-	ctx.repo.balance["frame_share_ms"] = 6.0
-	ctx.share = add_child_autofree(FrameShare.new(ctx.repo))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	ctx.share = add_child_autofree(FrameShare.new())
 	ctx.share.set_process(false)
 	ctx.share.steps_a_frame = 5
 	layer.show_burgs(["A"], ["A"], {"A": __ring([0])}, Vector2.ZERO)
@@ -176,7 +176,7 @@ func test_a_wall_lands_a_surface_a_frame_and_then_nothing_is_sought() -> void:
 		if Time.get_ticks_msec() - waited > 20000:
 			fail_test("the wall never settles")
 			return
-	ctx.repo.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 	assert_gt(laid, 0)
 	assert_not_null(layer.__walls["A"].plain)
 	assert_not_null(layer.__walls["A"].carved)
@@ -186,11 +186,11 @@ func test_a_wall_lands_a_surface_a_frame_and_then_nothing_is_sought() -> void:
 func test_only_so_many_walls_are_built_at_once() -> void:
 	var ctx := Map3DContext.new(SuiteData.repo(), WORLD)
 	ctx.height_fn = __hill
-	ctx.repo.balance["frame_share_ms"] = 6.0
-	ctx.share = add_child_autofree(FrameShare.new(ctx.repo))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	ctx.share = add_child_autofree(FrameShare.new())
 	ctx.share.set_process(false)
 	ctx.share.steps_a_frame = Map3DLayerWalls.WORKERS
-	var uploads := ctx.repo.bal("frame_uploads")
+	var uploads := LookTables.number("frame_uploads")
 	var layer := Map3DLayerWalls.new()
 	add_child(layer)
 	layer.set_process(false)
@@ -202,7 +202,7 @@ func test_only_so_many_walls_are_built_at_once() -> void:
 	layer._process(0.0)
 	assert_eq(layer.__jobs.size(), 0, "nothing is read off the ground before the share's turn")
 	# the threads may be done at any time: what they made is not taken here
-	ctx.repo.balance["frame_uploads"] = 0.0
+	LookTables.numbers["frame_uploads"] = 0.0
 	for i in Map3DLayerWalls.WORKERS + 1:
 		layer._process(0.0)
 		ctx.share.share_out()
@@ -214,8 +214,8 @@ func test_only_so_many_walls_are_built_at_once() -> void:
 	layer.free()
 	for job: Map3DLayerWalls.Job in held:
 		assert_null(job.building)
-	ctx.repo.balance["frame_uploads"] = uploads
-	ctx.repo.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_uploads"] = uploads
+	LookTables.numbers["frame_share_ms"] = 0.0
 
 
 func test_a_layer_not_yet_bound_does_nothing() -> void:
@@ -357,8 +357,8 @@ func test_a_wall_that_lands_in_another_reign() -> void:
 	Map3DAssetCache.clear()
 	var repo := SuiteData.repo()
 	var ctx := Map3DContext.new(repo, WORLD)
-	repo.balance["frame_share_ms"] = 6.0
-	ctx.share = add_child_autofree(FrameShare.new(repo))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	ctx.share = add_child_autofree(FrameShare.new())
 	ctx.share.set_process(false)
 	var town := "redckingin"
 	var work := TownWall.new(town, 1, 90)
@@ -390,7 +390,7 @@ func test_a_wall_that_lands_in_another_reign() -> void:
 		layer.finish()
 		assert_eq(layer.node_of(town) != null, finds == walled, "as the reign it lands in has it")
 		assert_null(Map3DAssetCache.wall(ctx.houses(), town, false), "the crown's is not kept")
-	repo.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 	Map3DAssetCache.clear()
 
 

@@ -29,12 +29,13 @@ static func attach(panel: Control, detail: MapDetailPanel = null, country: Count
 	return view
 
 
-## `view` fed the session's reign, clock speed, day progress, kernel revision,
+## `view` fed the session's reign, clock speed, day progress, word that the state has changed,
 ## whether a day is part-way through and the frame's share.
 static func feed_from(view: Map3DView, session: Session) -> Map3DView:
+	session.on(&"state_changed", view.state_moved)
 	return view.feed(func() -> GameState: return session.kernel.state,
 		func() -> int: return session.clock.speed,
 		func() -> float: return session.clock.banked(),
-		func() -> int: return session.kernel.revision,
+		view.moves,
 		func() -> bool: return session.clock.settling,
 		session.frame_share)

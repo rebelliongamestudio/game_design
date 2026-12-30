@@ -172,38 +172,8 @@ static func news(events: Array[WarNews]) -> Array[SiegeNews]:
 	return out
 
 
-## The ends of the battles that a town's fall called off, out of the sieges' `events`.
-static func battles_called_off(events: Array[WarNews]) -> Array[BattleNews]:
-	var out: Array[BattleNews] = []
-	for one in events:
-		if one is BattleNews:
-			out.append(one)
-	return out
-
-
 ## Why the crown's occupation of a town ends (siege_ours_liberated) when it needs none any longer.
 const LAND_IS_OURS := "its province is the crown's again"
-
-const __HEADLINES: Array[String] = ["siege_begin", "siege_repulsed", "siege_lifted", "siege_fallen", "siege_liberated"]
-const __CAPITAL_HEADLINES: Array[String] = ["siege_begin", "siege_fallen"]
-
-
-## The day's siege headlines for the news bar, one a message each: a town of the crown's besieged, a
-## storm thrown back, a siege lifted, a town fallen, a town free again. In the events' order, those of
-## the capital last, for the bar shows the last one said first.
-static func headlines(repo: DataRepository, state: GameState, events: Array[WarNews]) -> Array:
-	var capital := repo.capital_of(repo.resolve_realm("player_realm"))
-	var out: Array = []
-	var of_the_capital: Array = []
-	for one in events:
-		var e := one as SiegeNews.Before
-		if e == null or not e.kind in __HEADLINES:
-			continue
-		var kind := e.kind
-		var here: bool = capital != null and e.town == capital.code
-		var key := "news.siege." + kind.trim_prefix("siege_") + ("_capital" if here and kind in __CAPITAL_HEADLINES else "")
-		(of_the_capital if here else out).append(Msg.make(MissiveLog.told_of(state, e.host, key), {"town": e.town}))
-	return out + of_the_capital
 
 
 ## The crown's sieges (records with `units` and the player's realm as
@@ -288,7 +258,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 			for side: String in Battle.SIDES:
 				for unit: String in bt.side(side).units:
 					if ArmySystem.realm_of(repo, unit, state) == attacker: winner = side
-			events.append(BattleRetreat.call_off(state, bt.id, repo, winner))
+			BattleRetreat.call_off(state, bt.id, repo, winner)
 	var garrison := ArmyGround.defenders_of(repo, state, town)
 	# the town's month, read before its manors move (the sack's measure)
 	var month := ManorBars.month_of(repo, state, MapManors.target_cell(repo, HostMind.KIND_TOWN, town)) \

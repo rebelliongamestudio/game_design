@@ -28,12 +28,12 @@ func render_scale() -> float:
 ## The borders', roads' and rivers' resampling steps in metres: balance.csv's
 ## times the tier's multiplier (graphics_quality *_step_mul).
 func line_step() -> float:
-	return repo.bal("map3d_line_step_m") * q().line_step_mul
+	return LookTables.number("map3d_line_step_m") * q().line_step_mul
 
 
 func road_step() -> float:
-	return repo.bal("map3d_road_step_m") * q().road_step_mul
+	return LookTables.number("map3d_road_step_m") * q().road_step_mul
 
 
 func river_step() -> float:
-	return repo.bal("map3d_river_mesh_step_m") * q().river_step_mul
+	return LookTables.number("map3d_river_mesh_step_m") * q().river_step_mul

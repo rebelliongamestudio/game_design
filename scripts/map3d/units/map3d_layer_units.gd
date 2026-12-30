@@ -366,7 +366,7 @@ func _box(code: String, piece: Map3DPiece) -> void:
 	var k := piece.seat.camp_scale
 	var box := Map3DUnits.screen_box(cam.camera, ground, piece.build.height_m * k,
 		piece.build.half_w_m * k, cam.viewport_px_scale())
-	show_piece(piece, true, Rect2(Vector2.ZERO, cam.view_size).grow(ctx.repo.bal("map_army_pick_px")).intersects(box))
+	show_piece(piece, true, Rect2(Vector2.ZERO, cam.view_size).grow(LookTables.number("map_army_pick_px")).intersects(box))
 	_rects[code] = box
 
 
@@ -381,7 +381,7 @@ func _inside(piece: Map3DPiece) -> bool:
 	var near := eye.distance_to(piece.seat.ground)
 	if rider != null:
 		near = minf(near, eye.distance_to(rider.global_position))
-	return near < high * ctx.repo.bal("map3d_piece_near")
+	return near < high * LookTables.number("map3d_piece_near")
 
 
 ## Per FRAME: draw every piece where the day's share has it on its march
@@ -393,7 +393,7 @@ func step(delta: float) -> bool:
 	var found := _walk.find_ground(ctx, cam, game, _build.pieces, qual.road_step())
 	if found != "" and _placeable(): _place(found, _build.pieces[found])
 	if not shown:
-		if soon and not game.settling():
+		if soon and not game.settling() and FrameShare.shares(ctx.share):  # else all at once, for nobody yet
 			__follow_state()
 		return false
 	if not game.settling():

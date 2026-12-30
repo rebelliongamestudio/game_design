@@ -26,7 +26,7 @@ static func gait_rate(world_speed: float, k: float, clip_s: float, stride_m: flo
 static func march_rate(repo: DataRepository, world_speed: float, k: float, clip_s: float,
 		stride_m: float) -> float:
 	return gait_rate(world_speed, k, clip_s, stride_m,
-		repo.bal("map3d_unit_anim_min"), repo.bal("map3d_unit_anim_max"))
+		LookTables.number("map3d_unit_anim_min"), LookTables.number("map3d_unit_anim_max"))
 
 
 ## How high a figure's HEAD stands in its own metres (where a click stops picking the
@@ -46,7 +46,7 @@ static func head_m(repo: DataRepository, node: Node3D, fallback: float) -> float
 	if bone < 0:
 		return fallback
 	var y := (local_to(node, skel) * skel.get_bone_global_rest(bone)).origin.y
-	return clampf(y * (1.0 + repo.bal("map3d_unit_head_top")), 0.0001, fallback)
+	return clampf(y * (1.0 + LookTables.number("map3d_unit_head_top")), 0.0001, fallback)
 
 
 static func _skeleton(node: Node) -> Skeleton3D:
@@ -97,8 +97,8 @@ static func plant_figs(repo: DataRepository, height_at: Callable, node: Node3D, 
 	var up := t.basis.y.y  # world metres per local metre of height
 	if up <= 0.0001:
 		return
-	var clear := height_m * t.basis.get_scale().x * repo.bal("map3d_unit_seat_clear") \
-		- repo.bal("map3d_unit_sink_m")
+	var clear := height_m * t.basis.get_scale().x * LookTables.number("map3d_unit_seat_clear") \
+		- LookTables.number("map3d_unit_sink_m")
 	for fig: Node3D in figs:
 		var p := Vector3(fig.position.x, 0.0, fig.position.z)
 		var flat := (t * p).y
@@ -126,8 +126,8 @@ static func seat(repo: DataRepository, height_at: Callable, piece: Map3DPiece, x
 		yaw: float, k: float) -> void:
 	var sit := Map3DUnits.seat_at(repo, height_at, xz, piece.build.extent, yaw, k)
 	var high := piece.build.height_m * k
-	var ground := Vector3(xz.x, sit.y + high * repo.bal("map3d_unit_seat_clear")
-		- repo.bal("map3d_unit_sink_m"), xz.y)
+	var ground := Vector3(xz.x, sit.y + high * LookTables.number("map3d_unit_seat_clear")
+		- LookTables.number("map3d_unit_sink_m"), xz.y)
 	var up := sit.up
 	piece.build.node.transform = Transform3D((Basis(Quaternion(Vector3.UP, up))
 		* Basis(Vector3.UP, yaw)).scaled(Vector3(k, k, k)), ground)
@@ -163,10 +163,10 @@ static func keep_pace(repo: DataRepository, piece: Map3DPiece, day: Map3DDayMarc
 		return  # halted, it walks its last step at its pace until it takes its guard (Map3DUnitSettle)
 	var knots: PackedFloat64Array = piece.build.phase_map
 	if not knots.is_empty():
-		_keep_phase(piece, knots, walking, day.speed(repo.bal("time_day_seconds"), clock) if walking else 0.0,
+		_keep_phase(piece, knots, walking, day.speed(LookTables.number("time_day_seconds"), clock) if walking else 0.0,
 			code, dt)
 		return
-	var pace := gait_rate(day.speed(repo.bal("time_day_seconds"), clock),
+	var pace := gait_rate(day.speed(LookTables.number("time_day_seconds"), clock),
 		piece.build.node.transform.basis.get_scale().x, piece.build.clip_s,
 		piece.build.stride_m, 0.0, INF) if walking else 1.0
 	var key := [pace, walking]
@@ -174,7 +174,7 @@ static func keep_pace(repo: DataRepository, piece: Map3DPiece, day: Map3DDayMarc
 		piece.lag.pace_key = key
 		var anims: Array = piece.build.anims
 		var statures: Array = piece.build.statures
-		var rest_spread := repo.bal("map3d_unit_rest_desync_pace")
+		var rest_spread := LookTables.number("map3d_unit_rest_desync_pace")
 		for i in anims.size():
 			var anim: AnimationPlayer = anims[i]
 			if walking:

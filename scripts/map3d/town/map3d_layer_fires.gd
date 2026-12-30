@@ -110,7 +110,7 @@ func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_qual: Map3DQualityView,
 	houses_layer = p_houses
 	walls = p_walls
 	__making.from_next = true
-	__making.distance = ctx.repo.bal("map3d_house_view_m")
+	__making.distance = LookTables.number("map3d_house_view_m")
 	if walls != null and not walls.wall_built.is_connected(__on_wall_built):
 		walls.wall_built.connect(__on_wall_built)
 
@@ -370,7 +370,7 @@ func __seat_lights(lamps: float) -> void:
 	for seat in __lit:
 		if seat.ground != "":
 			may[seat.ground] = seat.at
-	__shadows.choose(may, cam.target, cam.distance, qual.q().fire_shadows, ctx.repo.bal("map3d_fire_shadow_m"))
+	__shadows.choose(may, cam.target, cam.distance, qual.q().fire_shadows, LookTables.number("map3d_fire_shadow_m"))
 	if ctx.terrain != null and "render_layers" in ctx.terrain and __lights.is_empty():
 		ctx.terrain.set("render_layers", GROUND_LAYERS)
 	while __lights.size() < __lit.size():

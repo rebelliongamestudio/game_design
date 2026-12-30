@@ -7,25 +7,20 @@ extends StateRecord
 
 ## The ledger of people as this build keeps it.
 const VERSION := 1
-const ALWAYS: Array[String] = ["version", "status", "organization_version", "organization_pending"]
-const SOMETIMES: Array[String] = ["event_id", "living_cap_version", "living_unit_mapping",
-	"living_cohort_mapping", "living_reason", "recruitment_blocked", "conflicts", "unit_mapping",
-	"origin_rule", "origin_estimates", "reconstructed_provenance", "opening_population_fallback",
-	"historical_identity_rule", "historical_population_rule",
-	"import_main_v7", "import_evidence", "siege_record", "occupation"]
 
 var version := 0  ## VERSION once the people are there
 var status := ""
-var event_id := ""  ## the receipt they were enlisted under
 var organization_version := 0  ## 1 once every regiment was divided that had to be
 var organization_pending := false  ## some wait to be divided: for the day under way, or a round
+@export_group(UNLESS_AT_REST)
+var event_id := ""  ## the receipt they were enlisted under
 var living_cap_version := 0
 var living_unit_mapping: Dictionary = {}  ## a divided regiment -> the codes of its parts, itself the first
 var living_cohort_mapping: Dictionary = {}  ## the same for its cohorts
 var living_reason: Variant = {}
-var unit_mapping: Dictionary = {}  ## the parts an older save had divided already
 var recruitment_blocked := false  ## more men serve from somewhere than live there
 var conflicts: Array = []  ## where: {source, occupied, eligible, reason}
+var unit_mapping: Dictionary = {}  ## the parts an older save had divided already
 # Where the men of an older save were found to come from.
 var origin_rule := ""
 var origin_estimates: Array = []  ## a message for each estimate
@@ -37,14 +32,6 @@ var import_main_v7: OldLedger = null  ## the ledger of a version-7 save, not yet
 var import_evidence: OldLedger = null  ## and once it was
 var siege_record: Moved = null
 var occupation: Moved = null
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 func _new_part(field: String) -> StateRecord:
@@ -76,23 +63,13 @@ static func is_pending(state: GameState) -> bool:
 class OldLedger:
 	extends StateRecord
 
-	const OF_LEDGER: Array[String] = ["organization_version", "organization_pending", "unit_mapping", "conflicts"]
-	const OF_FAULT: Array[String] = ["sideless_battle"]
 
 	var organization_version := -1  ## -1 for a number that is none
 	var organization_pending := false
 	var unit_mapping: Dictionary = {}
 	var conflicts: Array = []
+	@export_group(UNLESS_AT_REST)
 	var sideless_battle := false  ## a battle still fought has no list for one side
-
-
-	func _always() -> Array[String]:
-		return OF_LEDGER
-
-
-	func _sometimes() -> Array[String]:
-		return OF_FAULT
-
 
 	func read(d: Dictionary) -> void:
 		var row: Dictionary = GameState.whole(d)   # JSON reads every number as a float
@@ -105,23 +82,13 @@ class OldLedger:
 class Moved:
 	extends StateRecord
 
-	const OF_MOVE: Array[String] = ["day", "reason"]
-	const COUNTS: Array[String] = ["minds", "towns"]
 
 	var day := 0
 	var reason: Variant = {}
+	@export_group(UNLESS_AT_REST)
 	var minds := 0  ## the hosts whose siege it was
 	var towns := 0  ## the towns they had taken
-
 
 	func _init(p_day := 0, p_reason: Variant = {}) -> void:
 		day = p_day
 		reason = p_reason
-
-
-	func _always() -> Array[String]:
-		return OF_MOVE
-
-
-	func _sometimes() -> Array[String]:
-		return COUNTS

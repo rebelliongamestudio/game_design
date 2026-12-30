@@ -26,6 +26,10 @@ class Day:
 		return day
 
 
+## Set in the test suite, which fails the test that is running: told of every day asked for while
+## the day before it still waits for an answer. No time passes then, however often it is asked.
+static var on_waiting_day: Callable
+
 var data: DataRepository
 var actions: ActionSystem
 var suggestions: SuggestionGenerator
@@ -58,6 +62,7 @@ var __fair_horse := 0
 var __fair_foot := 0
 
 func _init(d: DataRepository) -> void:
+	NewsRegister.open()
 	data = d
 	actions = ActionSystem.new(d)
 	suggestions = SuggestionGenerator.new(d, actions)
@@ -115,6 +120,8 @@ func resolve_decision(state: GameState, token: String, choice: String) -> Decisi
 ## replies RUNNING while the day has more; 0 runs it to its end.
 ## A day run in parts ends as the same day run whole.
 func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
+	if on_waiting_day.is_valid() and state.day_resolution != null and not state.day_resolution.pending_decision.is_empty():
+		on_waiting_day.call("day %d waits for an answer: %s" % [state.absolute_day(), state.day_resolution.pending_decision.get("kind", "")])
 	if __in_parts != null and is_same(__in_parts, state.day_resolution):
 		return __run_phases(state, parts)   # what opens a day is not run again between its parts
 	__in_parts = null
@@ -179,6 +186,7 @@ func __run_phases(state: GameState, parts: int) -> Day:
 
 ## The day is over: what it leaves to tell, and the regiments that must be divided.
 func __end_day(state: GameState, ended: int, report: TickReport) -> Day:
+	battles_over = OutsideNews.battles_over(state)
 	var over := state.day_resolution
 	state.day_resolution = null
 	var organization := MilitaryReorganization.reconcile(data, state)
@@ -374,7 +382,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				MissiveLog.add(data, state, host_news)
 			CapitalLetters.route(data, state, day_siege)
 			var sieges := SiegeSystem.news(day_siege).filter(func(e: SiegeNews) -> bool: return not CapitalLetters.tells(data, e))
-			BattleLetters.route(data, state, day_battles + SiegeSystem.battles_called_off(day_siege), sieges, RaidSystem.news(day_raid))
+			BattleLetters.route(data, state, day_battles + LettersNews.battles_called_off(state), sieges, RaidSystem.news(day_raid))
 			SiegeLetters.route(data, state, day_siege)
 			TownLetters.route(data, state, day_siege)
 			ArmyLetters.file(data, state, day_supply + day_conduct)
@@ -574,6 +582,9 @@ var day_conduct: Array = []
 ## The battles' events of the last day (BattleDay.settle_day), for the
 ## battle report.
 var day_battles: Array[BattleNews] = []
+
+## The battles that ended in the last day, for whoever is told outside the kernel (OutsideNews). Never saved.
+var battles_over: Array[BattleNews] = []
 
 ## The sieges' events of the last day (HostSieges.settle_day), the quiet
 ## siege_day included; the battle letter carries SiegeSystem.news of them.

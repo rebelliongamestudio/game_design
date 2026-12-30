@@ -74,6 +74,68 @@ func test_a_write_from_outside_between_steps_breaks_the_seal() -> void:
 	assert_true(k.seal_broken(), "the seal sees the write")
 
 
+## Each written in place past every rule: a record, a part inside one, and a line of a person's log.
+func test_a_write_deep_in_the_state_from_outside_breaks_the_seal() -> void:
+	_start()
+	k.post(&"advance_day")   # sealed after a day, when the seal has read only what the day wrote
+	k.step()
+	assert_false(k.seal_broken())
+	var regiment: Regiment = k.state.regiments.values()[-1]
+	var cohort: MilitaryCohort = k.state.military_cohorts.values()[-1]
+	var unit: Unit = k.state.army_roster.values().filter(func(u: Unit) -> bool: return not u.source_parts.is_empty())[-1]
+	for write: Array in [[cohort, "dead"], [unit.source_parts[-1], "equipment_count"], [regiment.march, "waited"]]:
+		var was: Variant = write[0].get(write[1])
+		write[0].set(write[1], was + 1)
+		assert_true(k.seal_broken(), write[1])
+		write[0].set(write[1], was)
+		assert_false(k.seal_broken(), "as it was")
+
+
+## A day whose rules set a field and call no touch().
+class Careless extends TickEngine:
+	func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
+		var day := super(state, close_month, parts)
+		(state.military_cohorts.values()[-1] as MilitaryCohort).dead += 1
+		return day
+
+
+## The reign's last cohort, its own to write: the suite's campaigns share theirs.
+func _own_cohort() -> void:
+	k.post(&"fixture", [func(s: GameState) -> void: StateRecord.edit(s.military_cohorts, s.military_cohorts.keys()[-1])])
+	k.step()
+
+
+func test_a_kernel_write_without_a_touch_breaks_the_seal() -> void:
+	_start()
+	_own_cohort()
+	k.post(&"advance_day")
+	k.step()
+	assert_false(k.seal_broken())
+	k.engine = Careless.new(k.data)
+	k.post(&"advance_day")
+	k.step()
+	assert_true(k.seal_broken())
+
+
+func test_a_fixture_may_set_a_field_without_a_touch() -> void:
+	_start()
+	_own_cohort()
+	k.post(&"fixture", [func(s: GameState) -> void: (s.military_cohorts.values()[-1] as MilitaryCohort).dead += 1])
+	k.step()
+	assert_false(k.seal_broken())
+
+
+## What the seal keeps after a day is what a full reading gives, field by field.
+func test_the_seal_reads_what_a_step_wrote() -> void:
+	_start()
+	for day in 12:
+		k.state.fingerprints()
+		k.post(&"advance_day")
+		k.step()
+		var kept := k.state.fingerprints(true)   # first: the full reading is remembered
+		assert_eq(kept, k.state.fingerprints(), "day %d" % day)
+
+
 func test_a_start_takes_the_campaign_already_shown() -> void:
 	var made := [0]
 	k.campaign_maker = func(data: DataRepository, seed_value: int) -> GameState:

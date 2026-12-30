@@ -5,7 +5,7 @@ extends GutTest
 const SourceCode := preload("res://tests/source_code.gd")
 const Corpus := preload("res://tests/state_corpus.gd")
 ## The variables of a record that are not fields of its save.
-const OF_THE_BASE: Array[String] = ["revision", "extra", "__held", "__shared", "__plan_kept"]
+const OF_THE_BASE: Array[String] = ["revision", "extra", "__held", "__shared", "__plan_kept", "__read", "__is_read"]
 
 
 class Tent:

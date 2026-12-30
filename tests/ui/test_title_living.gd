@@ -107,12 +107,12 @@ func _realm_of(r: GameRoot, whole: bool) -> TitleRealm:
 
 func _live_title(world: String) -> GameRoot:
 	Map3DView.world_override = world
-	session.kernel.data.balance["map3d_default"] = 1.0
+	LookTables.numbers["map3d_default"] = 1.0
 	session.run(&"start_campaign", [42])
 	return _root()
 
 func after_each() -> void:
-	session.kernel.data.balance["map3d_default"] = 0.0
+	LookTables.numbers["map3d_default"] = 0.0
 	FixtureWorld.close_in_views()
 
 ## However the title is left, the reign's first screen takes its map: opened whole, or

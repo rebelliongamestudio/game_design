@@ -5,8 +5,9 @@ extends RefCounted
 ## that opens or ends and with the scenes that wait, so it is settled wherever one of those may have moved: as
 ## a reign begins; after every command that changed the state (Kernel.step); as a day begins, after each of
 ## its phases, as the month turns and once that night's factions and stories are settled (TickEngine); and
-## inside a command, once an event is answered (EventSystem.apply_choice) and once an order is carried out
-## (ActionSystem.execute), since what follows in the same command may ask.
+## inside a command, before each further effect of one line (EventEffects.apply), once an event is answered
+## (EventSystem.apply_choice) and once an order is carried out (ActionSystem.execute), since what follows in the
+## same command may ask.
 
 
 ## Writes down who is needed, who may be taken and which factions are put down, where that has changed.

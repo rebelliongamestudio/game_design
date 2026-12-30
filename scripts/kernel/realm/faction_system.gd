@@ -197,6 +197,11 @@ static func at_court(state: GameState, who: String) -> bool:
 		and not MilitaryIndex.is_dead(state, who)
 
 
+## Whether `who` sits in the crown's cells: held, and gone from the court.
+static func in_a_cell(state: GameState, who: String) -> bool:
+	return (state.characters[who] as Character).is_held() and not at_court(state, who)
+
+
 ## Whether `who` is one of the king's own people within his reach: of his realm, at his court.
 static func at_kings_court(repo: DataRepository, state: GameState, who: String) -> bool:
 	return who != __KING and at_court(state, who) \

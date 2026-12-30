@@ -102,6 +102,19 @@ static func create(repo: DataRepository, scene_path: String = "") -> Map3DView:
 var __feed := Map3DFeed.new()
 
 
+## How often the state has changed since the view was made, as it was told (state_moved).
+var __moves := 0
+
+
+## The state has changed: whatever the map works out of it is worked out anew (Map3DGameView.per_revision).
+func state_moved() -> void:
+	__moves += 1
+
+
+func moves() -> int:
+	return __moves
+
+
 ## Feed the view (MapScreen.feed_from, the title) before its world loads; after,
 ## this sets the context's fields too.
 func feed(state_fn: Callable, clock_fn := Callable(), day_fn := Callable(), revision_fn := Callable(),
@@ -225,7 +238,7 @@ func _load_world() -> bool:
 	_built = got
 	_meta = _built.get_meta("map3d_world")
 	_ctx = Map3DContext.new(_repo, _meta, _built)
-	daylight = Map3DDaylight.new(_repo)
+	daylight = Map3DDaylight.new()
 	_ctx.cam.viewport = _viewport
 	_ctx.cam.view_size = size
 	__feed.apply(_ctx)  # fed by the screen (feed)
@@ -375,7 +388,7 @@ func _process(delta: float) -> void:
 	# each part already knows of it (Map3DGameView.settling), and the parts below `live` wait
 	var live := _loaded and not _ctx.game.settling()
 	_border_clock += delta
-	if live and (_border_clock >= _repo.bal("map3d_border_refresh_s") or _borders.drawn_anew()):
+	if live and (_border_clock >= LookTables.number("map3d_border_refresh_s") or _borders.drawn_anew()):
 		_border_clock = 0.0
 		refresh_borders()
 	if _loaded:
@@ -409,12 +422,12 @@ func _relight() -> void:
 ## Near the ground the regiments are figures, far out symbols (Map3DUnits.symbol_mode).
 func _sync_unit_mode(force: bool = false) -> void:
 	if _ctx == null: return
-	var enter := Map3DGeometry.distance_for_bar(_repo, _meta, _repo.bal("map3d_unit_symbol_enter_scale"), _ctx.cam.view_size.y)
-	var leave := Map3DGeometry.distance_for_bar(_repo, _meta, _repo.bal("map3d_unit_symbol_leave_scale"), _ctx.cam.view_size.y)
+	var enter := Map3DGeometry.distance_for_bar(_repo, _meta, LookTables.number("map3d_unit_symbol_enter_scale"), _ctx.cam.view_size.y)
+	var leave := Map3DGeometry.distance_for_bar(_repo, _meta, LookTables.number("map3d_unit_symbol_leave_scale"), _ctx.cam.view_size.y)
 	var next := Map3DUnits.symbol_mode(_mode.symbols, _ctx.cam.distance, enter, leave)
 	var changed := next != _mode.symbols
 	_mode.symbols = next
-	_units.soon = _mode.military and next and _ctx.cam.distance <= leave * _repo.bal("map3d_unit_ready_ahead")
+	_units.soon = _mode.military and next and _ctx.cam.distance <= leave * LookTables.number("map3d_unit_ready_ahead")
 	if _units.shown != (_mode.military and not next): _units.set_shown(_mode.military and not next)
 	_hud.apply_military_mode(next, _mode.military and _loaded, changed or force)
 
@@ -447,7 +460,7 @@ func pick_at(pos: Vector2) -> MapTarget: return _picker.pick_at(pos) if _loaded 
 func opens_stack(picked: MapTarget) -> bool: return _loaded and _hud.armies().opens_stack(picked)
 func close_stack() -> bool: return _loaded and _hud.armies().close_stack()
 ## A day has ended: what of its supply the map shows (Map3DLayerTownCarts).
-func show_supply(events: Array) -> void: _town_carts.show_day(events)
+func show_supply(events: Array[KernelEvent]) -> void: _town_carts.show_day(events)
 
 func screen_pos_of_px(pack_px: Vector2) -> Variant: return _input.route.screen_of(pack_px) if _loaded else null  # the march confirm keeps off the route
 func selected_army() -> String: return "" if _selection.armies().is_empty() else _selection.armies()[0]
@@ -485,7 +498,7 @@ func look_at_battle(id: int) -> void:
 			at.append(drawn[code])
 	var round_them := Map3DGeometry.circle_round(at)
 	_rig.place(Vector2(round_them.x, round_them.y), Map3DGeometry.distance_to_frame(round_them.z + Map3DBattleGroups.lane_m(_ctx),
-		_repo.bal("map3d_fov_deg"), _ctx.cam.view_size, _repo.bal("map3d_battle_frame_share")), _ctx.cam.yaw)
+		LookTables.number("map3d_fov_deg"), _ctx.cam.view_size, LookTables.number("map3d_battle_frame_share")), _ctx.cam.yaw)
 
 ## Whether the map acts out a duel or a rite whose outcome has not been seen yet (Map3DDuelShow, Map3DRiteShow).
 func is_showing_untold() -> bool:

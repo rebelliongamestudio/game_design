@@ -28,7 +28,7 @@ const SHADER_KEYS := {
 	"neat_gap_px": "war_neat_gap_px",
 	"parchment_mottle": "war_parchment_mottle", "parchment_blotch_m": "war_parchment_blotch_m",
 	"parchment_grain": "war_parchment_grain", "parchment_fox": "war_parchment_fox",
-	"parchment_rim": "war_parchment_rim", "sea_wash": "war_sea_wash", "grid_deg": "war_grid_deg",
+	"parchment_rim": "war_parchment_rim", "sea_wash": "war_sea_wash",
 	"neat_band_alpha": "war_neat_band_alpha", "fine_texels_per_px": "war_fine_texels_per_px",
 }
 
@@ -48,7 +48,8 @@ static func bind(mat: ShaderMaterial, repo: DataRepository, sheet: Dictionary, t
 	for key in ["ink", "sea_ink"]:
 		mat.set_shader_parameter(key, pal[key])
 	for uniform: String in SHADER_KEYS:
-		mat.set_shader_parameter(uniform, repo.bal(String(SHADER_KEYS[uniform])))
+		mat.set_shader_parameter(uniform, LookTables.number(SHADER_KEYS[uniform]))
+	mat.set_shader_parameter("grid_deg", repo.bal("war_grid_deg"))   # a rule's: the grid names places in orders
 	mat.set_shader_parameter("table_m", Vector2(table_w, depth))
 	var g := MapCoords.px_per_deg(repo) * repo.bal("war_grid_deg")
 	mat.set_shader_parameter("grid_cells", sheet_rect.size / g)
@@ -60,6 +61,6 @@ static func bind(mat: ShaderMaterial, repo: DataRepository, sheet: Dictionary, t
 static func tin(repo: DataRepository) -> ShaderMaterial:
 	var mat := TIN.duplicate() as ShaderMaterial
 	for uniform: String in TIN_KEYS:
-		mat.set_shader_parameter(uniform, repo.bal(String(TIN_KEYS[uniform])))
+		mat.set_shader_parameter(uniform, LookTables.number(TIN_KEYS[uniform]))
 	mat.set_shader_parameter("tin", LookTables.all().war_palette["tin"])
 	return mat

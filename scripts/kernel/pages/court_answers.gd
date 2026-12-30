@@ -34,7 +34,7 @@ func event() -> PendingEvent:
 
 ## Whether the king has answered the scene of `event_id`, one that comes once.
 func has_heard(event_id: String) -> bool:
-	return EventSystem.has_heard(_state(), event_id)
+	return EventState.has_heard(_state(), event_id)
 
 
 # --- Who sits at the council --------------------------------------------------------
@@ -102,7 +102,7 @@ func worries(metric: String) -> bool:
 
 ## Who speaks for `seat` at the council: its holder, else the first minister there is; "" for nobody.
 func spokesman_for(seat: String) -> String:
-	return String(_state().council.get(ConcernScanner.speaker(_state(), _repo, seat), ""))
+	return String(_state().council.get(EmptySeats.speaker(_repo, _state(), seat), ""))
 
 
 ## What the king prepared that told against the invasion, null for nothing.

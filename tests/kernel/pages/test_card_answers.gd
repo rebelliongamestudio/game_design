@@ -109,7 +109,7 @@ func test_a_rider_and_a_landmark() -> void:
 func test_the_stories_the_companies_and_the_law() -> void:
 	assert_eq(k.court.stories().size(), Chronicle.stories(k.data, k.state).size())
 	for company: String in k.data.companies:
-		assert_eq(k.muster.hire_refusal(company), Companies.hire_refusal(k.data, k.state, company), company)
+		assert_eq(k.muster.hire_refusal(company), k.orders.refusal_of(ActionRequest.make(Companies.HIRE, {"company": company})), company)
 	var value := str(int(k.laws.decreed("tax_rate")) + 1)
 	assert_eq(__held(k.laws.ahead("tax_rate", value)), __held(LawAhead.of(k.data, k.state, "tax_rate", value)))
 

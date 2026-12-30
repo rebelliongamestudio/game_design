@@ -12,8 +12,8 @@ var to := -1
 
 func start(index: int, repo: DataRepository) -> void:
 	to = index
-	total = maxf(repo.bal("war_sheet_swap_s"), 0.001)
-	floor_scale = repo.bal("war_roll_floor")
+	total = maxf(LookTables.number("war_sheet_swap_s"), 0.001)
+	floor_scale = LookTables.number("war_roll_floor")
 	left = total
 
 

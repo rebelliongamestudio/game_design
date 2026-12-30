@@ -124,7 +124,7 @@ func test_under_a_theme_a_click_on_land_opens_the_manor() -> void:
 	var v := _view()
 	v.set_manor_theme("manors")
 	var spot := _open_land()
-	v.look_at_pack(spot["px"], session.kernel.data.bal("map3d_zoom_min_m"))
+	v.look_at_pack(spot["px"], LookTables.number("map3d_zoom_min_m"))
 	watch_signals(v)
 	_click(v, v.size * 0.5)
 	var cell := int(spot["cell"])
@@ -135,7 +135,7 @@ func test_under_a_theme_a_click_on_land_opens_the_manor() -> void:
 func test_without_a_theme_the_same_click_names_the_province() -> void:
 	var v := _view()
 	var spot := _open_land()
-	v.look_at_pack(spot["px"], session.kernel.data.bal("map3d_zoom_min_m"))
+	v.look_at_pack(spot["px"], LookTables.number("map3d_zoom_min_m"))
 	watch_signals(v)
 	_click(v, v.size * 0.5)
 	assert_eq(str(get_signal_parameters(v, "object_selected")[0]), str(MapTarget.province(MapManors.province_of(session.kernel.data, int(spot["cell"]), session.kernel.state))))

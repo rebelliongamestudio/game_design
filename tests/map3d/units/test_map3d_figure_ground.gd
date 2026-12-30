@@ -59,7 +59,7 @@ func test_without_planting_the_low_figures_hover() -> void:
 
 
 func test_planted_every_foot_is_on_its_own_ground() -> void:
-	var clear := 1.8 * 2.0 * repo.bal("map3d_unit_seat_clear") - repo.bal("map3d_unit_sink_m")
+	var clear := 1.8 * 2.0 * LookTables.number("map3d_unit_seat_clear") - LookTables.number("map3d_unit_sink_m")
 	for yaw: float in [0.0, 0.7, 2.4]:
 		var piece := _piece(yaw)
 		Map3DUnitRig.plant(repo, _hill, piece)
@@ -71,7 +71,7 @@ func test_planted_every_foot_is_on_its_own_ground() -> void:
 func test_planted_after_a_lag_offset_still_on_the_ground() -> void:
 	# a figure trailing its slot (x, z in the tilted frame) is replanted where it IS
 	var piece := _piece(0.7)
-	var clear := 1.8 * 2.0 * repo.bal("map3d_unit_seat_clear") - repo.bal("map3d_unit_sink_m")
+	var clear := 1.8 * 2.0 * LookTables.number("map3d_unit_seat_clear") - LookTables.number("map3d_unit_sink_m")
 	var figs: Array = piece.build.figs
 	for i in figs.size():
 		(figs[i] as Node3D).position += Vector3(-0.4, 0.0, 0.25)
@@ -84,7 +84,7 @@ func test_planted_after_a_lag_offset_still_on_the_ground() -> void:
 func test_seat_plants_the_figures_of_a_piece_that_has_them() -> void:
 	var piece := _piece(0.7)
 	Map3DUnitRig.seat(repo, _hill, piece, Vector2(100.0, 50.0), 0.7, 2.0)
-	var clear := 1.8 * 2.0 * repo.bal("map3d_unit_seat_clear") - repo.bal("map3d_unit_sink_m")
+	var clear := 1.8 * 2.0 * LookTables.number("map3d_unit_seat_clear") - LookTables.number("map3d_unit_sink_m")
 	for gap: float in _feet_over_ground(piece):
 		assert_almost_eq(gap, clear, 0.002)
 	piece.build.node.free()

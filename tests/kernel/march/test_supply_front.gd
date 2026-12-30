@@ -85,6 +85,13 @@ func _ln() -> SupplyLine:
 	return s.supply_lines[code]
 
 
+## The news bar's lines of a day whose supply is `events`.
+func __news(events: Array) -> Array:
+	var journal := DayJournal.new()
+	journal.supply = events
+	return DayNews.lines(repo, s, DayEvents.of(journal, s.absolute_day(), [], []))
+
+
 func test_a_town_ahead_breaks_the_line_once_and_it_delivers_nothing() -> void:
 	_place(6.0)
 	_no_cut()
@@ -240,13 +247,13 @@ func test_the_cards_the_slip_and_the_news_say_it_plainly() -> void:
 		"%s lies ahead of the column — choose a supply town behind it" % label)
 	assert_eq(String(slip.back()["kind"]), "line")
 	var said := "The supply line of %s from %s is broken: the town now lies on the frontier side of the column — choose a supply town behind it" % [reg, label]
-	assert_eq(Array(Words.each(NameAnswers.of(repo, s), SupplyLines.news(repo, s, ev))), [said])
+	assert_eq(Array(Words.each(NameAnswers.of(repo, s), __news(ev))), [said])
 	var letter := MissiveWriter.supply_dispatch(repo, s, _of(ev, "front"))
 	assert_eq(Words.text(NameAnswers.of(repo, s), letter.facts[0].label), "Line broken")
 	assert_eq(Words.text(NameAnswers.of(repo, s), letter.facts[0].told()), said + ".")
 	_place(3.5)
 	ev = SupplyLines.day_step(repo, s)
-	assert_eq(Array(Words.each(NameAnswers.of(repo, s), SupplyLines.news(repo, s, ev))),
+	assert_eq(Array(Words.each(NameAnswers.of(repo, s), __news(ev))),
 		["The supply line of %s from %s flows again: the town lies behind the column once more" % [reg, label]])
 	assert_eq(SupplyLines.front_words(repo, s, code), "", "a flowing line has no broken words")
 	assert_false(WarPieceSlip.lines(repo, WarPieceSlip.reading(repo, s, [code])).any(

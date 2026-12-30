@@ -33,15 +33,15 @@ func __door(retry: Callable) -> bool:
 ## Puts every tool but `keep` (null for none) away, and the info screen. True when THE BOOKS lay over `keep`, opened
 ## from a name on it (open_book): its tab then brings it back instead of shutting it.
 func __step_aside_for(keep: Control) -> bool:
-	var uncovered := keep != null and keep != host.books_screen() and keep.visible and host.books_screen().visible
+	var uncovered := keep != null and not keep is BooksScreen and keep.visible and host.books_are_open()
 	if keep != host.missive_screen():
 		host.missive_screen().visible = false
 	shut_pages(keep)
 	host.info_screen().hide()
 	if keep != host.ledger_screen():
 		host.ledger_screen().close()
-	if keep != host.war_room_screen():
-		host.war_room_screen().close()
+	if not keep is WarRoomScreen:
+		host.shut_war_room()
 	return uncovered
 
 
@@ -87,7 +87,7 @@ func fit_ledger() -> void:
 ## with drafts on the table the room asks first (Deploy / Discard / Keep /
 ## Stay); `then` runs once it is left — never if the player stays.
 func leave_war_room(then: Callable) -> void:
-	if host.war_room_screen() == null or not host.war_room_screen().visible:
+	if not host.war_room_is_open():
 		if then.is_valid():
 			then.call()
 		return
@@ -107,8 +107,7 @@ func leave_war_room(then: Callable) -> void:
 ## True when leaving the room must ask first: every door checks it and goes
 ## round through leave_war_room.
 func room_must_ask() -> bool:
-	return host.war_room_screen() != null and host.war_room_screen().visible \
-		and host.session.kernel.orders.has_drafts()
+	return host.war_room_is_open() and host.session.kernel.orders.has_drafts()
 
 
 ## WAR ROOM: the plotting room, laid over the left column and
@@ -116,7 +115,7 @@ func room_must_ask() -> bool:
 func toggle_war_room() -> void:
 	if host.state == GameShell.State.MENU:
 		return
-	if host.war_room_screen().visible:
+	if host.war_room_is_open():
 		leave_war_room(Callable())
 		return
 	__step_aside_for(host.war_room_screen())
@@ -145,7 +144,7 @@ func toggle_war_room() -> void:
 	host.war_room_screen().size = wide.size
 	host.war_room_screen().open(places)
 	host.battles.refresh_encounter()
-	WarScrollReveal.play(host, wide, cover, true, host.session.kernel.data.bal("war_unroll_s"), host.session.kernel.data.bal("war_unroll_roller_px"))
+	WarScrollReveal.play(host, wide, cover, true, LookTables.number("war_unroll_s"), LookTables.number("war_unroll_roller_px"))
 
 
 ## Where the chosen `codes` stand and where each is bound for, pack px: the room opens on both.
@@ -165,7 +164,7 @@ func __places_of(codes: Array) -> Array[Vector2]:
 func open_siege(town: String) -> void:
 	if host.state == GameShell.State.MENU:
 		return
-	if not host.war_room_screen().visible:
+	if not host.war_room_is_open():
 		toggle_war_room()
 	else:
 		__step_aside_for(host.war_room_screen())
@@ -246,7 +245,7 @@ func refresh_missive_badge(and_board := true) -> void:
 		host.bottom_bar().set_badge("MISSIVE", host.session.kernel.letters.unseen())
 	if and_board and host.missive_screen() != null and host.missive_screen().visible and host.session.kernel.state != null:
 		host.missive_screen().refresh()
-	if and_board and host.war_room_screen() != null and host.war_room_screen().visible:
+	if and_board and host.war_room_is_open():
 		host.war_room_screen().refresh_board()
 
 
@@ -255,7 +254,7 @@ func refresh_missive_badge(and_board := true) -> void:
 func missive_board_shown() -> bool:
 	if host.missive_screen() != null and host.missive_screen().is_visible_in_tree():
 		return true
-	return host.war_room_screen() != null and host.war_room_screen().facing_board()
+	return host.war_room_is_open() and host.war_room_screen().facing_board()
 
 
 func mark_seen_if_shown() -> void:
@@ -274,14 +273,9 @@ func open_missive_over_war_room(id: int) -> void:
 	host.missive_screen().select(id)
 
 
-## The pages that a bookmark opens over the map: LAWS, LEARNING and THE BOOKS. They hold no clock.
-func pages() -> Array[MapPage]:
-	return [host.laws_screen(), host.learning_screen(), host.books_screen()]
-
-
 ## Shuts every page but `keep`.
 func shut_pages(keep: Node = null) -> void:
-	for page in pages():
+	for page in host.pages_made():
 		if page != keep:
 			page.close()
 
@@ -316,7 +310,7 @@ func open_learning() -> void:
 
 
 func toggle_books() -> void:
-	if host.books_screen().visible:   # what it was opened over (open_book) stays
+	if host.books_are_open():   # what it was opened over (open_book) stays
 		host.books_screen().close()
 		return
 	__toggle_page(host.books_screen())
@@ -363,7 +357,7 @@ func on_missive_show(subject: MapTarget) -> void:
 		host.missive_screen().visible = false   # the question is asked in the room, over nothing
 		leave_war_room(on_missive_show.bind(subject))
 		return
-	if host.war_room_screen() != null and host.war_room_screen().visible:
+	if host.war_room_is_open():
 		host.war_room_screen().close(false)   # the board opened over the room: the place is on the map, not under the room (and the last frame is the board, not the room: no scroll)
 		host.sync_map_view()
 	if subject.kind == MapTarget.Kind.FACTION:   # it lies nowhere: its page alone

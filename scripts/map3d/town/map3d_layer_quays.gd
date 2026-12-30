@@ -48,7 +48,7 @@ func bind(p_ctx: Map3DContext, p_houses: Map3DLayerHouses = null) -> void:
 ## Show the quays of `codes`, seen from `eye` (world XZ); those in `near` cast shadows.
 func show_burgs(codes: Array, near: Array, eye: Vector2) -> void:
 	var quays := ctx.quays()
-	var reach := ctx.repo.bal("map3d_wall_detail_m")
+	var reach := LookTables.number("map3d_wall_detail_m")
 	__shown.clear()
 	__close.clear()
 	__near.clear()
@@ -90,9 +90,9 @@ func _process(_delta: float) -> void:
 	var at := ctx.burg_xz(code)
 	var origin := Vector3(at.x, 0.0, at.y)
 	__job = FrameJob.new(FrameWork.For.NOW,
-		__Masonry.new(ctx.quays()[code], origin, ctx.repo.bal("map3d_pier_deck_m"), next != code),
+		__Masonry.new(ctx.quays()[code], origin, LookTables.number("map3d_pier_deck_m"), next != code),
 		__stand.bind(next, origin), "map3d quay", true)
-	__job.distance = ctx.repo.bal("map3d_house_view_m")  # after the houses behind it
+	__job.distance = LookTables.number("map3d_house_view_m")  # after the houses behind it
 	FrameShare.soon(ctx.share, __job)
 
 

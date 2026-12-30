@@ -21,7 +21,7 @@ static func sync(repo: DataRepository, piece: Map3DPiece, seen: UnitSign, realm_
 	paint(piece, cloth_of(repo, seen), GameArt.table(GameArt.UNIT_REALM_TINT))
 	Map3DCommanderRider.sync(repo, piece, seen, realm_flags)
 	if piece.build.node != null:
-		Map3DFigureFront.apply(piece.build.node, repo.bal("map3d_figure_nearest_m"))  # drawn over houses and woods
+		Map3DFigureFront.apply(piece.build.node, LookTables.number("map3d_figure_nearest_m"))  # drawn over houses and woods
 		Map3DUnitGround.shade(repo, piece)  # and seated on the ground by the shade at his feet
 
 
@@ -49,8 +49,8 @@ static func luminance(c: Color) -> float:
 
 
 static func tint_of(repo: DataRepository, kingdom_code: String) -> Color:
-	return tint(MapPalette.color_of(repo, kingdom_code), float(repo.bal("map3d_unit_tint_sat")),
-		float(repo.bal("map3d_unit_tint_lum")))
+	return tint(MapPalette.color_of(repo, kingdom_code), float(LookTables.number("map3d_unit_tint_sat")),
+		float(LookTables.number("map3d_unit_tint_lum")))
 
 
 ## What the men of a unit wear: their realm's colour, a hired company its own (company_<code> of the

@@ -140,7 +140,7 @@ static func distance_for_span(units: float, units_per_metre: float, bar_max_px: 
 static func distance_for_bar(repo: DataRepository, meta: Dictionary, units: float,
 		view_height_px: float) -> float:
 	return distance_for_span(units, map_units_per_metre(repo.map_info, meta),
-		repo.bal("map_scale_bar_max_px"), repo.bal("map3d_fov_deg"), view_height_px)
+		LookTables.number("map_scale_bar_max_px"), LookTables.number("map3d_fov_deg"), view_height_px)
 
 
 ## The smallest 1-2-5 rung strictly above `v` (150 -> 200, 200 -> 500).
@@ -185,11 +185,11 @@ static func threshold_from_share(ceiling: float, bottom: float, share: float) ->
 ## changes the ceiling) all call this, rather than each other.
 static func settlement_dot_min_view_m(repo: DataRepository, meta: Dictionary,
 		view_height_px: float) -> float:
-	var ceiling := zoom_ceiling_m(repo.bal("map3d_zoom_max_m"), repo.bal("map3d_zoom_max_scale"),
-		map_units_per_metre(repo.map_info, meta), repo.bal("map_scale_bar_max_px"),
-		repo.bal("map3d_fov_deg"), view_height_px)
-	return threshold_from_share(ceiling, repo.bal("map3d_zoom_min_m"),
-		repo.bal("map3d_dot_min_view_share"))
+	var ceiling := zoom_ceiling_m(LookTables.number("map3d_zoom_max_m"), LookTables.number("map3d_zoom_max_scale"),
+		map_units_per_metre(repo.map_info, meta), LookTables.number("map_scale_bar_max_px"),
+		LookTables.number("map3d_fov_deg"), view_height_px)
+	return threshold_from_share(ceiling, LookTables.number("map3d_zoom_min_m"),
+		LookTables.number("map3d_dot_min_view_share"))
 
 
 ## How far the target moves when the mouse drags the ground by `screen_delta`:

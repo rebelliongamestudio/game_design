@@ -88,7 +88,7 @@ func test_it_lapses_when_the_unit_has_left() -> void:
 		events.append_array(CourierArrivals.ride_day(repo, s))
 	assert_true(events.any(func(e: Dictionary) -> bool: return String(e["type"]) == "lapsed"))
 	assert_eq(ArmySeats.seat_of(repo, s, String(x["town"])), String(x["seat"]))
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, {"type": "lapsed", "regiment": String(x["camper"])})), "lapsed")
+	assert_string_contains(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of({"type": "lapsed", "regiment": String(x["camper"])}))), "lapsed")
 
 
 func test_a_seat_courier_never_moves_the_arrival() -> void:

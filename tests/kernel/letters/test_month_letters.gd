@@ -75,7 +75,9 @@ func test_the_dues_letters_figures_are_what_the_orders_bring() -> void:
 	var before := HouseBook.of(forgiving, HOUSE).memory
 	HouseContract.forgive(data, forgiving, HOUSE)
 	assert_eq(HouseBook.of(forgiving, HOUSE).memory - before, worth)
-	assert_eq(Msg.num(HouseContract.press(data, s, HOUSE)), String(press["gold"]))
+	var pressing := CrownOrders.of(data, s, ActionRequest.make("DUES_PRESS", {"house": HOUSE}))
+	pressing.carry_out()
+	assert_eq(Msg.num(int((pressing.effects[0] as Change.OfMetric).delta)), String(press["gold"]))
 	for offer in MissiveBoard.orders_of(data, s, letter):
 		assert_false(offer.allowed(), "nothing is owed any more")
 
@@ -299,7 +301,11 @@ func test_a_town_that_runs_low_under_a_line_is_named() -> void:
 	assert_string_contains(_said(letter, "needs_0"), "the stores of %s are running out, and nothing else feeds %s" % [
 		data.burgs[town].label, Words.say(NameAnswers.of(data, s), "words.regiment", {"regiment": codes[1]})])
 	_whole(letter)
-	line.pending = SupplyLine.Point.new(town, 1000, 1)
+	var point := SupplyLine.Point.new()
+	point.town = town
+	point.rate = 1000
+	point.order_id = 1
+	line.pending = point
 	assert_not_null(MonthLetters.marshal(data, s, 1, rows).fact("well"), "another town is ordered already")
 
 

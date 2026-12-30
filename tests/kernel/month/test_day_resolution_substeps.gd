@@ -265,7 +265,7 @@ func test_encounter_blocks_before_losses_and_resumes_after_roundtrip() -> void:
 	var p_before: Regiment = state.regiments[p].clone()
 	var f_before: Regiment = state.foes[f].clone()
 	var blocked_hash := SaveLoad.state_hash(state)
-	assert_eq(engine.resolve_day(state).status, "blocked")
+	assert_eq(Play.ask_again(engine.resolve_day.bind(state)).status, "blocked")
 	assert_eq(SaveLoad.state_hash(state), blocked_hash, "re-polling a blocked transaction has no effects")
 	assert_eq(int(p_before.dead) + int(p_before.wounded), 0)
 	assert_eq(int(f_before.dead) + int(f_before.wounded), 0)
@@ -370,7 +370,7 @@ func test_second_battle_does_not_replay_first() -> void:
 	var results: Array = []
 	for branch: GameState in [state, loaded]:
 		var pending_hash := SaveLoad.state_hash(branch)
-		assert_eq(TickEngine.new(repo).resolve_day(branch).status, "blocked")
+		assert_eq(Play.ask_again(TickEngine.new(repo).resolve_day.bind(branch)).status, "blocked")
 		assert_eq(SaveLoad.state_hash(branch), pending_hash, "polling the second pause changes nothing")
 		assert_eq(_paid_fixture_continue(branch, "stale-token").status, "stale")
 		assert_eq(branch.metrics["treasury"], 100.0)

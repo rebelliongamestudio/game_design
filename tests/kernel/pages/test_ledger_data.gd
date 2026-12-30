@@ -38,7 +38,7 @@ func test_the_palette_is_colours() -> void:
 func test_the_look_numbers_are_balance() -> void:
 	for key in ["ledger_galaxy_passes", "ledger_camera_distance",
 			"ledger_link_max_px", "ledger_star_max"]:
-		assert_true(data.balance.has(key), key)
+		assert_true(LookTables.numbers.has(key), key)
 
 ## An order that needs the map promises only what it does —
 ## it shows the place on the map; the order itself is given there.

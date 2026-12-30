@@ -217,24 +217,6 @@ static func slip_words(repo: DataRepository, state: GameState, code: String) -> 
 		"text": words("front_slip", {"town": town_of(state, code)})}
 
 
-## The news bar's lines for a day's supply events (DayNews, after the day):
-## a line turning FRONT and one flowing again, each said once (`front_news`,
-## `front_cleared_news`); the other events go only into the dispatch letter.
-static func news(repo: DataRepository, state: GameState, events: Array) -> Array:
-	var out: Array = []
-	for e: Dictionary in events:
-		var key := ""
-		match String(e.get("type", "")):
-			"front":
-				key = "front_news"
-			"front_cleared":
-				key = "front_cleared_news"
-			_:
-				continue
-		out.append(event_words(repo, state, e, key))
-	return out
-
-
 ## What a day's courier events made of the supply points they brought
 ## (CourierArrivals.deliver's `supply`): wagons that set out, and orders that
 ## came to nothing. For the day's supply dispatch.
@@ -436,7 +418,12 @@ static func __first_within(route: PackedVector2Array, places: Array, reach: floa
 
 
 static func new_record(town: String, rate: int, order_id: int) -> SupplyLine:
-	return SupplyLine.new(town, rate, ORDERED, order_id)
+	var out := SupplyLine.new()
+	out.town = town
+	out.rate = rate
+	out.state = ORDERED
+	out.order_id = order_id
+	return out
 
 
 const MONTH_KEYS := ["m_drawn", "m_arrived", "m_claimed", "m_skim", "m_fee", "m_buy"]
@@ -482,7 +469,11 @@ static func order_set(state: GameState, code: String, town: String, rate: int, o
 	if line(state, code) == null:
 		state.supply_lines[code] = new_record(town, rate, order_id)
 	else:
-		SupplyLine.edit_of(state, code).pending = SupplyLine.Point.new(town, rate, order_id)
+		var point := SupplyLine.Point.new()
+		point.town = town
+		point.rate = rate
+		point.order_id = order_id
+		SupplyLine.edit_of(state, code).pending = point
 
 
 ## A supply order delivered (CourierArrivals.deliver: `order`, one of the

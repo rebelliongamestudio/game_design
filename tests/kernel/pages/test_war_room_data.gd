@@ -24,7 +24,7 @@ func test_every_balance_key_the_room_reads_is_there() -> void:
 			"war_ink_town_px", "war_ink_label_px", "war_ink_dash_px", "war_ink_gap_px",
 			"war_draft_alpha", "war_deploy_wax_s", "war_deploy_press_s",
 			"war_deploy_roll_s", "war_deploy_rolled_share"]:
-		assert_true(repo.balance.has(key), key)
+		assert_true(repo.balance.has(key) != LookTables.numbers.has(key), key + ": on one side")
 
 
 func test_the_palette_has_every_ink_the_room_draws() -> void:

@@ -12,16 +12,13 @@ const AT_M := 20000.0
 ## Figures at AT_M: what is picked, boxed and lit here are the pieces; the far
 ## symbols have their own suite (test_map3d_unit_symbols.gd).
 const FIGURES := {"map3d_unit_symbol_enter_scale": 200.0, "map3d_unit_symbol_leave_scale": 160.0}
-var _shipped: Dictionary = {}
 
 
 func before_all() -> void:
-	for key: String in FIGURES: _shipped[key] = session.kernel.data.bal(key)
 	Map3DView.world_override = _fixture
 
 
 func after_all() -> void:
-	session.kernel.data.balance.merge(_shipped, true)
 	Map3DView.world_override = ""
 	Map3DWorldCache.clear()
 
@@ -29,7 +26,7 @@ func after_all() -> void:
 func before_each() -> void:
 	session.run(&"start_campaign", [42])
 	session.fixture(func(s: GameState) -> void: SuiteData.summoned(session.kernel.data, s))
-	session.kernel.data.balance.merge(FIGURES, true)
+	LookTables.numbers.merge(FIGURES, true)
 	session.clock.set_speed(0)
 
 
@@ -223,7 +220,7 @@ func _box_drag(v: Map3DView, box: Rect2, shift: bool, lit: Array = []) -> void:
 			if glow != null and glow.visible:
 				lit_glows += 1
 				assert_eq(float(glow.get_instance_shader_parameter("dim")), 1.0 if before.has(c)
-					else v._repo.bal("map3d_unit_glow_preview"), "the ones it would add glow fainter: " + c)
+					else LookTables.number("map3d_unit_glow_preview"), "the ones it would add glow fainter: " + c)
 		assert_gt(lit_glows, 0, "the preview glows under the pieces")
 	_mouse(v, MOUSE_BUTTON_LEFT, box.end, false, shift)
 	assert_false(v._selection.box_rect.has_area(), "the box goes on release")

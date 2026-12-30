@@ -234,13 +234,13 @@ func test_no_recipients_is_refused() -> void:
 func test_the_headline_words_a_law_courier() -> void:
 	var c: Courier = LawDecrees.decree(repo, s, "tax_rate", "7")[0]
 	for type: String in ["set_out", "delivered", "stale", "fuse", "lost"]:
-		var line := Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, CourierSystem.event_of(type, c)))
+		var line := Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(CourierSystem.event_of(type, c))))
 		assert_ne(line, "", type)
 		assert_string_contains(line, "Tax rate", type)
 		assert_false(line.contains("province:"), type + " names the place, not its key")
 	var leaving := CourierSystem.event_of("set_out", c)
 	leaving["capital"] = 1
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, leaving)), "Tax rate")
+	assert_string_contains(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(leaving))), "Tax rate")
 
 
 func test_the_card_says_decree_not_stand_and_no_receipt_is_filed() -> void:

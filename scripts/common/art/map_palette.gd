@@ -28,7 +28,7 @@ static var _color_cache: Dictionary = {}
 ## not come through here — it wears its realm's colour.
 static func house_color(data: DataRepository, family: String) -> Color:
 	var hue := float(absi(family.hash()) % 360) / 360.0
-	return Color.from_hsv(hue, data.bal("map_manor_house_sat"), data.bal("map_manor_house_val"))
+	return Color.from_hsv(hue, LookTables.number("map_manor_house_sat"), LookTables.number("map_manor_house_val"))
 
 static func forget_colors() -> void:
 	_color_cache.clear()

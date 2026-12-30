@@ -13,6 +13,7 @@ const QUEEN := "char_queen"
 
 var data: DataRepository
 var s: GameState
+var __twentieth: GameState = null
 
 
 func before_each() -> void:
@@ -59,8 +60,17 @@ func __invaded(days: int) -> void:
 		Play.day(engine, s, true)
 
 
+## The same twenty days in, played once with DEV MODE off: each test has a copy.
+func __on_the_twentieth_day() -> void:
+	if __twentieth == null:
+		__invaded(20)
+		__twentieth = s
+	data = Play.open_on_invasion(SuiteData.repo())
+	s = SuiteData.own_records(__twentieth.copy())
+
+
 func test_with_dev_mode_off_nothing_is_written() -> void:
-	__invaded(20)
+	__on_the_twentieth_day()
 	FactionSystem.found(data, s, BROTHER, "petition", 75, [CORINA, "?" + QUEEN])
 	s.factions[BROTHER].told = "petition"
 	s.skims["char_steward"] = {"workshop": 40}
@@ -116,7 +126,7 @@ func test_the_chronicle_tells_the_stories_whole() -> void:
 
 ## The mode, the target and why of every host in the field.
 func test_a_hosts_card_tells_its_mind() -> void:
-	__invaded(20)
+	__on_the_twentieth_day()
 	DevMode.on = true
 	var aims := 0
 	for code: String in s.foes:
@@ -134,7 +144,7 @@ func test_a_hosts_card_tells_its_mind() -> void:
 
 ## The score on the card is the one the host chose by.
 func test_a_target_is_weighed_as_the_host_weighs_it() -> void:
-	__invaded(20)
+	__on_the_twentieth_day()
 	var weighed := 0
 	for host: String in HostMind.host_codes(s):
 		var pick := EnemyTargets.choose_target(data, s, host)
@@ -164,7 +174,7 @@ func test_a_house_and_a_person_keep_nothing_back() -> void:
 
 
 func test_the_war_room_is_told_where_the_armies_of_others_stand() -> void:
-	__invaded(20)
+	__on_the_twentieth_day()
 	DevMode.on = true
 	var armies := DevTruth.armies_of_others(data, s)
 	var men := 0
@@ -213,5 +223,5 @@ func __after(name: String, on: bool) -> String:
 	var state := Corpus.build(name)
 	var engine := TickEngine.new(repo)
 	for i in 32:   # over a month's close
-		engine.resolve_day(state)
+		assert_eq(Play.day(engine, state, true).status, Progress.COMPLETE, "%s: day %d was played" % [name, i])
 	return SaveLoad.state_hash(state)

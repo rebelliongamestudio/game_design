@@ -15,9 +15,9 @@ static var _textures: Dictionary = {}
 ## `with_label`), its art or glyph, its ring and its box. A badge that would
 ## overlap a bigger producer's is left off.
 static func place(repo: DataRepository, manors: Array, with_label: bool) -> Array:
-	var px := repo.bal("map_manor_badge_px")
+	var px := LookTables.number("map_manor_badge_px")
 	var font := UiPalette.body_font()
-	var font_px := int(repo.bal("map_manor_label_font_px"))
+	var font_px := int(LookTables.number("map_manor_label_font_px"))
 	var placed: Array = []
 	var out: Array = []
 	for m: ManorBadge in manors:
@@ -27,7 +27,7 @@ static func place(repo: DataRepository, manors: Array, with_label: bool) -> Arra
 		var text := ScaleBar.trim_zeros(m.units)
 		var label := Rect2()
 		if with_label:
-			var w := text_width(font, text, font_px) + repo.bal("map_manor_label_pad_px") * 2.0
+			var w := text_width(font, text, font_px) + LookTables.number("map_manor_label_pad_px") * 2.0
 			var h := float(font_px) + 4.0
 			label = Rect2(center.x - w * 0.5, badge.end.y - h * 0.3, w, h)
 			whole = badge.merge(label)
@@ -74,10 +74,10 @@ static func draw(ci: CanvasItem, repo: DataRepository, badges: Array) -> void:
 	# A good with no art draws its category glyph on the disc: its own key, so a
 	# dark chip never takes the glyph dark with it.
 	var glyph_ink := MapPalette.named("manor_badge_glyph") if LookTables.all().palette.has("manor_badge_glyph") else chip
-	var ring_w := repo.bal("map_manor_ring_px")
-	var icon_frac := repo.bal("map_manor_icon_frac")
+	var ring_w := LookTables.number("map_manor_ring_px")
+	var icon_frac := LookTables.number("map_manor_icon_frac")
 	var font := UiPalette.body_font()
-	var font_px := int(repo.bal("map_manor_label_font_px"))
+	var font_px := int(LookTables.number("map_manor_label_font_px"))
 	for b: ManorBadge in badges:
 		var r := b.badge
 		var c := r.get_center()

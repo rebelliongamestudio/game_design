@@ -2,21 +2,12 @@ class_name PurseMonth
 extends StateRecord
 ## What one purse gained and paid since the month began: one line a reason, summed (Purses).
 
-const ALWAYS: Array[String] = ["lines"]
-const SOMETIMES: Array[String] = ["ordered"]
 
 ## What the month itself brought and took: dues, wages, the men's food, a raid.
 var lines: Array[Change.OfMetric] = []
+@export_group(UNLESS_AT_REST)
 ## What the king's own orders and answers moved: a gift, a loan he asked for.
 var ordered: Array[Change.OfMetric] = []
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 func count(purse: String, delta: float, reason: Variant, by_king: bool) -> void:

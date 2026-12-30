@@ -28,12 +28,14 @@ The game's UI is layer 4, the flow (`scripts/app/`), and layer 3, the game UI (`
 | The conversation stage | `ConversationScene` (`scenes/screens/conversation.tscn`) | The talk: a beat queue (`ConversationBeats`) played in the audience window, the speakers' figures, replies and their costs, events, free text through `CourtVoice`. A council debate's two pages are played by its part `TalkDebate`. The words lie on `TalkPage`: the sheet grows with a scene up to `event_sheet_height`, and what is longer shows whole lines only, over a mark that turns to the rest. |
 | The title | `MainMenu` (`scenes/screens/main_menu.tscn`) | Start, Load, the settings rows and Quit, over the live map. `TableLanding` carries the title's map down onto the table as the reign begins. |
 
-**The overlays** live above whichever screen shows. Most are made once at launch, one per frame (`GameShell.overlay_steps`), and kept across screen swaps:
+**The overlays** live above whichever screen shows. Most are made once at launch, one per frame (`GameShell.overlay_steps`), others when they are first opened (the recruitment window, the Graphics page; and, where the overlays are made all at once, as in the tests, the WAR ROOM, LAWS and THE BOOKS), and all are kept across screen swaps. The accessor of one made late makes it (`GameShell.laws_screen`), so what only asks whether it is open asks that (`war_room_is_open`, `books_are_open`, `pages_made`):
 
 - the LEDGER, the WAR ROOM, the MISSIVE board, and the pages of LAWS, LEARNING and THE BOOKS (what they say: `docs/design/REFERENCE_BOOK.md`), each laid over the map panel. A name on any screen asks for its entry by `Session.book_requested`, marked by `BookTerm`, and `ShellTools.open_book` lays THE BOOKS over what is open. A page that a bookmark opens over the map and that holds no clock is a `MapPage` (`LawsScreen`, `LearningScreen`, `BooksScreen`): opening, shutting, Esc and reading the state again are there. The LEDGER covers the screen's left column too, so its cards stand in a column of its own (`LedgerScreen.card`);
 - the report popup and the info screen (`InfoScreen`: the tables of FAMILIES and RELIGION, and the CHRONICLE, a `ChronicleStory` for each story that has opened);
 - the bottom bar, the news ticker, and the line that says over an open page who waits behind it (`WaitingLine`);
 - the pause menu, and the Graphics page (`GraphicsPage`) that it and the title open.
+
+The WAR ROOM's first opening waits for nothing that could be made before it. As it is made in play, and again as a reign's screen is laid, it has threads paint its wall's two pictures and work out the relief of the reign's home sheet (`WarRoomScreen.make_ready`); what any sheet's ink needs of the map pack is worked out behind the loading wheel (`WarSheetInk.pack_works`). None of it reads the campaign. Another pack or another home is made anew.
 
 Each is placed with its rule for a screen switch (`place_overlay`, or `set_switch_rule` for one made on first use), and `_overlays_in_order` is their stacking.
 
@@ -79,7 +81,7 @@ Work that need not be done in the frame that finds it goes through one class, `F
 
 The frame a day ends in also delivers `month_closed` and `revision` to every screen, so what their handlers do adds up in it:
 
-- **What only a hint tells is worked out when the hint is shown**, in `_get_tooltip`, and again only once `kernel.revision` has moved (`OfferButton`: the price of an offer runs the order on a copy of the state).
+- **What only a hint tells is worked out when the hint is shown**, in `_get_tooltip`, and again only once `state_changed` has come (`OfferButton`: the price of an offer runs the order on a copy of the state).
 - **What a view reads from the whole state on `revision` waits for a share of a frame**, however little of it moved: the realm's card, the open card of a place, a page or a person on the map (`MapDetailPanel`), who waits in the council (`WaxSeal`), the month's figures (`TopBar`).
 - **An open card is read again, never patched.** The card keeps what it is of (`MapDetailPanel.shown`), not the figures it was drawn with. Each revision it reads them again and draws itself only if it says anything new; while the player holds a button down or has its list open it waits. So an order given from it needs no line of its own to show.
 - **What opens, opens in its place.** Another card opens at its head, and the one that stands keeps where the player had scrolled to (`MapDetailPanel.__open`). A panel that opens over the map lies inside the map's frame and beside the open column, not over it (`MarchConfirmPanel.room_of`). An order that a letter or a window asks for stands outside what scrolls, or whole within it.

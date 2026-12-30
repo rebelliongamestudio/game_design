@@ -230,7 +230,7 @@ func turn_piece(ctx: Map3DContext, game: Map3DGameView, code: String, piece: Map
 		else:  # its men are on their feet: they turn themselves
 			Map3DUnitTurn.stop(piece)
 			_yaw[code] = Map3DMarchMen.turn_places(repo, piece, from, to,
-				_days[code].speed(repo.bal("time_day_seconds"), game.clock_speed()) if walks else 0.0, delta, game.clock_speed())
+				_days[code].speed(LookTables.number("time_day_seconds"), game.clock_speed()) if walks else 0.0, delta, game.clock_speed())
 		place.call(code, piece)  # re-seated: a long piece turned across a slope meets other ground
 	Map3DRally.step(repo, piece, code, delta, ctx.height_at)  # its men walking out of a battle
 	Map3DMarchMen.step(repo, piece, code, delta, game.clock_speed(), walks, ctx.height_at)
@@ -245,9 +245,9 @@ static func size_seat(piece: Map3DPiece, k: float) -> void:
 ## The scale a piece outside a battle is drawn at.
 static func scale_of(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece) -> float:
 	var repo := ctx.repo
-	var ref_m := Map3DGeometry.distance_for_bar(repo, ctx.meta, repo.bal("map3d_zoom_start_scale"), cam.view_size.y)
-	return Map3DUnits.scale_for(repo, repo.bal("map3d_fov_deg"), cam.view_size.y, ref_m,
-		piece.build.height_m, piece.build.size * repo.bal("map3d_piece_size"))
+	var ref_m := Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), cam.view_size.y)
+	return Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m,
+		piece.build.height_m, piece.build.size * LookTables.number("map3d_piece_size"))
 
 
 ## Where `code`, marching nowhere from its place `here`, is drawn (Map3DUnitStands). Off its place it

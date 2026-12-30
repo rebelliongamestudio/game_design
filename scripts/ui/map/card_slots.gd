@@ -49,7 +49,7 @@ func fill(card: FactCard.Manor) -> void:
 				# building's art faint inside it, until the days are up.
 				box.add_theme_stylebox_override("panel", SLOT_WORK_STYLE)
 				box.draw.connect(__draw_dashed_edge.bind(box))
-				icon.modulate.a = host.session.kernel.data.bal("ui_slot_work_alpha")
+				icon.modulate.a = LookTables.number("ui_slot_work_alpha")
 				var days := Label.new()
 				days.name = "Days"
 				days.text = Words.say(host.session.kernel.names, "ui.map.slot.days_short", {"days": slot.days_left})
@@ -63,7 +63,7 @@ func fill(card: FactCard.Manor) -> void:
 				# art dimmed with the word under it, like a work's days, and
 				# why in the tooltip ("idle: no iron").
 				var why := Words.text(host.session.kernel.names, slot.idle)
-				icon.modulate.a = host.session.kernel.data.bal("ui_slot_idle_alpha")
+				icon.modulate.a = LookTables.number("ui_slot_idle_alpha")
 				var word := Label.new()
 				word.name = "Idle"
 				word.text = Words.say(host.session.kernel.names, "ui.map.slot.idle")

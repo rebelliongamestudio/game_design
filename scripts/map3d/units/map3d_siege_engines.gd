@@ -23,7 +23,7 @@ func apply_rings(rings: Array[BattleMapView.Ring]) -> void:
 func step(layer: Node3D, ctx: Map3DContext, walk: Map3DUnitWalk, pieces: Dictionary, k: float) -> void:
 	var wanted: Dictionary[String, BattleMapView.Ring] = {}
 	for ring in __rings:
-		for i in mini(ring.engines, int(ctx.repo.bal("map3d_siege_engines_most"))):
+		for i in mini(ring.engines, int(LookTables.number("map3d_siege_engines_most"))):
 			wanted["engine:%s:%d" % [ring.town, i]] = ring
 	for key: String in engines.keys():
 		if not wanted.has(key):
@@ -45,7 +45,7 @@ func step(layer: Node3D, ctx: Map3DContext, walk: Map3DUnitWalk, pieces: Diction
 
 ## The world metres one metre of an engine's model takes: it has the measure of the figures it stands among.
 static func scale_of(ctx: Map3DContext, cam: Map3DCameraView) -> float:
-	return Map3DUnitCamps.scale_of(ctx, cam) * ctx.repo.bal("map3d_camp_figure_m") / ctx.repo.bal("map3d_siege_engine_figure_m")
+	return Map3DUnitCamps.scale_of(ctx, cam) * LookTables.number("map3d_camp_figure_m") / LookTables.number("map3d_siege_engine_figure_m")
 
 
 ## Sets the engine `key` before the town of `ring`; false while no besieger has his post, or on no side is there ground for it.

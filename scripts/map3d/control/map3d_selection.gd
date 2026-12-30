@@ -198,7 +198,7 @@ func light(units: Map3DLayerUnits) -> void:
 		var host := built.build.node if built != null else null
 		var glow := host.get_node_or_null(Map3DUnitGlow.NAME) as GeometryInstance3D if host != null else null
 		if glow != null:
-			glow.set_instance_shader_parameter("dim", 1.0 if chosen.has(code) else ctx.repo.bal("map3d_unit_glow_preview"))
+			glow.set_instance_shader_parameter("dim", 1.0 if chosen.has(code) else LookTables.number("map3d_unit_glow_preview"))
 
 
 ## A plain click on a member of an army selects the whole army, the clicked
@@ -262,7 +262,7 @@ func redraw() -> void:
 			pts.append(pts[0])
 			ls.append(Map3DGeometry.resample(pts, qual.line_step()))
 	elif target != null and target.kind == MapTarget.Kind.PROVINCE:
-		var steps := int(repo.bal("map_border_smoothing_steps"))
+		var steps := int(LookTables.number("map_border_smoothing_steps"))
 		for loop in game.land.outline_of(target.code):
 			if loop.size() < 3:
 				continue

@@ -48,7 +48,7 @@ func _look_at(code: String) -> void:
 	var repo := session.kernel.data
 	var row := Units.row(repo, code, session.kernel.state)
 	_view.look_at_pack(Vector2(float(row.x), float(row.y)), Map3DGeometry.distance_for_bar(repo, _view._ctx.meta,
-		repo.bal("map3d_unit_symbol_leave_scale") * 0.5, _view._ctx.cam.view_size.y))
+		LookTables.number("map3d_unit_symbol_leave_scale") * 0.5, _view._ctx.cam.view_size.y))
 
 
 ## `seconds` of play. Each frame what each man of `code` covered is held against what his legs walked:
@@ -88,7 +88,7 @@ func _watch(code: String, seconds: float) -> Dictionary:
 
 
 func test_no_foot_slides_from_the_order_to_the_day_after() -> void:
-	var day_s := session.kernel.data.bal("time_day_seconds")
+	var day_s := LookTables.number("time_day_seconds")
 	var codes := _regiments(["infantry", "archers", "cavalry"])
 	assert_eq(codes.size(), 3)
 	for speed: int in [1, 4]:
@@ -110,7 +110,7 @@ func test_halted_they_stand_in_their_places_and_face_as_one() -> void:
 	var piece := units.built_piece(code)
 	assert_eq(piece.lag.men.size(), piece.build.figs.size(), "each on his own feet")
 	for day in 6:
-		_watch(code, session.kernel.data.bal("time_day_seconds"))
+		_watch(code, LookTables.number("time_day_seconds"))
 		if Units.record(session.kernel.state, code).order != ArmySystem.ORDER_MARCH:
 			break
 	_watch(code, 3.0)
@@ -145,7 +145,7 @@ func test_a_besieger_walks_to_his_post_falls_in_and_faces_the_town() -> void:
 	units.step(DT)
 	assert_lt(units._walk.position_of(code).distance_to(stood), 1.0, "he is not there at once")
 	session.clock.set_speed(1)
-	var walked := _watch(code, session.kernel.data.bal("time_day_seconds") * 2.0)
+	var walked := _watch(code, LookTables.number("time_day_seconds") * 2.0)
 	assert_lt(walked.slid, 0.05, "no foot slides on the way")
 	var post := units._walk.posts.post_of(code)
 	assert_not_null(post)
@@ -155,7 +155,7 @@ func test_a_besieger_walks_to_his_post_falls_in_and_faces_the_town() -> void:
 	var ahead := -piece.build.node.global_transform.basis.z.normalized()
 	assert_gt(Vector2(ahead.x, ahead.z).dot((town - post.at).normalized()), 0.95, "and they face the town")
 	units.apply_battle_snapshot(BattleMapView.new())
-	_watch(code, session.kernel.data.bal("time_day_seconds") * 2.0)
+	_watch(code, LookTables.number("time_day_seconds") * 2.0)
 	assert_false(piece.build.drawn_up, "the siege over, they fall out")
 
 

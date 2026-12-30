@@ -92,13 +92,13 @@ static func rides_for(repo: DataRepository, flags: ArtTable, realm: String, pare
 	parent.add_child(out)  # no owner: never saved into the authored scene
 	set_flag(out, Map3DNationalFlag.texture_for(repo, flags, realm))
 	set_tint(out, repo, realm)
-	Map3DFigureFront.apply(out, repo.bal("map3d_figure_nearest_m"))  # drawn over houses and woods
+	Map3DFigureFront.apply(out, LookTables.number("map3d_figure_nearest_m"))  # drawn over houses and woods
 	return out
 
 
 ## The scale of `figure`, not yet placed, that makes it as large as a commander among his men in a battle.
 static func battle_scale(ctx: Map3DContext, cam: Map3DCameraView, figure: Node3D) -> float:
 	var repo := ctx.repo
-	return Map3DUnits.scale_for(repo, repo.bal("map3d_fov_deg"), cam.view_size.y,
-		Map3DGeometry.distance_for_bar(repo, ctx.meta, repo.bal("map3d_zoom_start_scale"), cam.view_size.y),
-		maxf(Map3DUnits.model_size(figure).y, 0.01), repo.bal("map3d_commander_size"))
+	return Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), cam.view_size.y,
+		Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), cam.view_size.y),
+		maxf(Map3DUnits.model_size(figure).y, 0.01), LookTables.number("map3d_commander_size"))

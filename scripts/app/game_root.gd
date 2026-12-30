@@ -63,7 +63,7 @@ func _enter_tree() -> void:
 		add_child(session)
 	Session.provide(self, session)
 	if session.frame_share == null:
-		session.frame_share = FrameShare.new(session.kernel.data)
+		session.frame_share = FrameShare.new()
 		add_child(session.frame_share)
 
 ## The tables did not load (a build without its files, a damaged install): nothing of the game
@@ -111,11 +111,13 @@ func __prepare() -> void:
 	get_window().min_size = MIN_WINDOW_SIZE
 	# One game-wide Theme, inherited by every screen (see UiPalette).
 	theme = UiPalette.build_theme()
-	add_child(InterfaceSounds.new(session.kernel.data.balance))
+	LookTables.all()   # read before its numbers are handed over whole
+	add_child(InterfaceSounds.new(LookTables.numbers))
 	session.menu_requested.connect(toggle_pause_menu)
 	session.on(&"decision", battles.on_decision_changed)
 	session.on(&"day_stopped", day.on_day_stopped)
-	game_settings.load_saved(session.kernel.data.balance)
+	day.listen()
+	game_settings.load_saved(LookTables.numbers)
 	game_settings.changed.connect(__on_setting_changed)
 	game_settings.graphics_asked.connect(open_graphics_page)
 	EffectsLoudness.apply(game_settings.effects_percent())
@@ -194,7 +196,7 @@ func begin_new_reign() -> void:
 	# The reign and its opening month go in one step: the month runs only on a
 	# reign that started (the kernel's next_tick does nothing without one).
 	var started := {}
-	session.send(&"start_campaign", [int(session.kernel.data.bal("ui_title_seed"))], func(r: Kernel.Result) -> void: started["result"] = r)
+	session.send(&"start_campaign", [int(LookTables.number("ui_title_seed"))], func(r: Kernel.Result) -> void: started["result"] = r)
 	await session.ask(&"next_tick")   # the opening month
 	if started["result"] != Kernel.Result.OK:
 		__entering = false

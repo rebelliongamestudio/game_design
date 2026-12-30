@@ -34,7 +34,7 @@ func setup(repo: DataRepository, view: WarRoomView) -> void:
 ## The tags are shown only while the camera stands within war_tag_view_m of the
 ## table, so the overview is not cluttered with slips.
 func set_camera_distance(metres: float) -> void:
-	var on := metres <= _repo.bal("war_tag_view_m")
+	var on := metres <= LookTables.number("war_tag_view_m")
 	if on == _tags_on:
 		return
 	_tags_on = on
@@ -81,7 +81,7 @@ func _glow(node: Node3D) -> void:
 		if not want:
 			return
 		var half: Vector2 = node.get_meta("half", Vector2.ZERO)
-		var ratio := maxf(_repo.bal("war_select_glow_ratio"), 1.0)
+		var ratio := maxf(LookTables.number("war_select_glow_ratio"), 1.0)
 		g = MeshInstance3D.new()
 		g.name = "Glow"
 		var quad := PlaneMesh.new()
@@ -89,12 +89,12 @@ func _glow(node: Node3D) -> void:
 		g.mesh = quad
 		g.material_override = GLOW
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		g.position.y = _repo.bal("war_select_glow_lift_mm") / 1000.0
+		g.position.y = LookTables.number("war_select_glow_lift_mm") / 1000.0
 		g.set_instance_shader_parameter("edge", 1.0 / ratio)
 		node.add_child(g)
 	g.visible = want
 	if want:
-		g.set_instance_shader_parameter("tint", _glow_c.lightened(_repo.bal("war_select_glow_lighten")))
+		g.set_instance_shader_parameter("tint", _glow_c.lightened(LookTables.number("war_select_glow_lighten")))
 
 
 func piece(code: String) -> Node3D:
@@ -135,7 +135,7 @@ func update(_state: GameState) -> void:
 		if _push.has(code) and (_push[code]["to"] as Vector3).distance_to(want) <= 0.00001:
 			pass   # already being pushed there: let the push finish
 		elif node.position.distance_to(want) > 0.00001:
-			_push[code] = {"from": node.position, "to": want, "left": _repo.bal("war_plot_push_s")}
+			_push[code] = {"from": node.position, "to": want, "left": LookTables.number("war_plot_push_s")}
 			_face(node, code, Vector2(want.x - node.position.x, want.z - node.position.z))
 		(node.get_node("Tag") as Label3D).text = Words.text(_view.st.names, _view.st.room.tag_of(code))
 	for c: Node in get_children():
@@ -160,7 +160,7 @@ func settle() -> void:
 func _process(delta: float) -> void:
 	if _push.is_empty():
 		return
-	var total := maxf(_repo.bal("war_plot_push_s"), 0.0001) if _repo != null else 0.0001
+	var total := maxf(LookTables.number("war_plot_push_s"), 0.0001) if _repo != null else 0.0001
 	for code: String in _push.keys():
 		var j: Dictionary = _push[code]
 		j["left"] = float(j["left"]) - delta
@@ -261,7 +261,7 @@ func _spread(entries: Array[WarRoomAnswers.Piece]) -> Dictionary:
 		var half: Vector2 = r["half"]
 		return Rect2(Vector2(at.x, at.z) - half, half * 2.0))
 	var offs := Map3DDeclutter.place(boxes, rows.map(func(_r: Dictionary) -> bool: return false), [],
-		_repo.bal("war_spread_step_m"), _repo.bal("war_spread_max_m"))
+		LookTables.number("war_spread_step_m"), LookTables.number("war_spread_max_m"))
 	var out: Dictionary = {}
 	for i in rows.size():
 		var at: Vector3 = rows[i]["at"]
@@ -284,9 +284,9 @@ func _seated(pack_px: Vector2, half: Vector2) -> Vector3:
 ## round it), else a base — a fleet's narrower front to back.
 func _half(code: String, naval: bool) -> Vector2:
 	if _wood_scene(code) != "":
-		return Vector2.ONE * _repo.bal("war_piece_plinth_mm") / 2000.0
-	var side := _repo.bal("war_piece_base_mm") / 1000.0
-	return Vector2(side, side * (_repo.bal("war_base_naval_depth") if naval else 1.0)) * 0.5
+		return Vector2.ONE * LookTables.number("war_piece_plinth_mm") / 2000.0
+	var side := LookTables.number("war_piece_base_mm") / 1000.0
+	return Vector2(side, side * (LookTables.number("war_base_naval_depth") if naval else 1.0)) * 0.5
 
 
 ## The wooden piece a regiment stands as (GameArt.WAR_PIECES by its art key),
@@ -353,34 +353,34 @@ func _build(code: String, naval: bool) -> Node3D:
 	root.set_meta("naval", naval)
 	root.set_meta("half", _half(code, naval))
 	var reg := _view.st.units.row(code)
-	var side := _repo.bal("war_piece_base_mm") / 1000.0
-	var base_h := _repo.bal("war_piece_base_h_mm") / 1000.0
+	var side := LookTables.number("war_piece_base_mm") / 1000.0
+	var base_h := LookTables.number("war_piece_base_h_mm") / 1000.0
 	var wood := _wood_scene(code)
 	if wood != "":
 		var top := _fill_wood(reg, wood, root)
 		root.set_meta("top_m", top)
-		root.add_child(_tag(code, side, top, _repo.bal("war_piece_plinth_mm") / 1000.0))
+		root.add_child(_tag(code, side, top, LookTables.number("war_piece_plinth_mm") / 1000.0))
 		_sig[code] = _signature(code)
 		return root
-	root.set_meta("top_m", base_h + (_repo.bal("war_token_h_mm") if naval else _repo.bal("war_piece_figure_mm")) / 1000.0)
-	var inset := _repo.bal("war_arms_inset_m")
-	var depth := side * (_repo.bal("war_base_naval_depth") if naval else 1.0)
+	root.set_meta("top_m", base_h + (LookTables.number("war_token_h_mm") if naval else LookTables.number("war_piece_figure_mm")) / 1000.0)
+	var inset := LookTables.number("war_arms_inset_m")
+	var depth := side * (LookTables.number("war_base_naval_depth") if naval else 1.0)
 	var base := MeshInstance3D.new()
 	base.name = "Base"
 	var box := BoxMesh.new()
 	box.size = Vector3(side, base_h, depth)
 	base.mesh = box
 	var paint := StandardMaterial3D.new()
-	paint.albedo_color = MapPalette.color_of(_repo, reg.kingdom_code).darkened(_repo.bal("war_base_darken"))
-	paint.roughness = _repo.bal("war_base_roughness")
+	paint.albedo_color = MapPalette.color_of(_repo, reg.kingdom_code).darkened(LookTables.number("war_base_darken"))
+	paint.roughness = LookTables.number("war_base_roughness")
 	base.material_override = paint
 	base.position.y = base_h * 0.5
 	root.add_child(base)
 	var plate := Label3D.new()
 	plate.name = "Plate"
 	plate.text = reg.label
-	plate.font_size = int(_repo.bal("war_plate_font_px"))
-	plate.pixel_size = side / _repo.bal("war_plate_width_px")
+	plate.font_size = int(LookTables.number("war_plate_font_px"))
+	plate.pixel_size = side / LookTables.number("war_plate_width_px")
 	plate.modulate = LookTables.all().war_palette["brass"]
 	plate.position = Vector3(0.0, base_h * 0.5, depth * 0.5 + inset)
 	root.add_child(plate)
@@ -401,7 +401,7 @@ func _build(code: String, naval: bool) -> Node3D:
 		_fill_token(reg, figures)
 	else:
 		_fill_figures(code, reg, figures)
-	root.add_child(_tag(code, side, _repo.bal("war_piece_figure_mm") / 1000.0 + base_h, side))
+	root.add_child(_tag(code, side, LookTables.number("war_piece_figure_mm") / 1000.0 + base_h, side))
 	_sig[code] = _signature(code)
 	return root
 
@@ -413,14 +413,14 @@ func _tag(code: String, side: float, top: float, across: float) -> Label3D:
 	var tag := Label3D.new()
 	tag.name = "Tag"
 	tag.text = Words.text(_view.st.names, _view.st.room.tag_of(code))
-	tag.font_size = int(_repo.bal("war_tag_font_px"))
-	tag.pixel_size = side / _repo.bal("war_tag_width_px")
+	tag.font_size = int(LookTables.number("war_tag_font_px"))
+	tag.pixel_size = side / LookTables.number("war_tag_width_px")
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.modulate = LookTables.all().war_palette["ink"]
 	tag.outline_modulate = LookTables.all().war_palette["paper"]
-	tag.outline_size = int(_repo.bal("war_tag_outline_px"))
+	tag.outline_size = int(LookTables.number("war_tag_outline_px"))
 	tag.visible = _tags_on
-	tag.position = Vector3(across * _repo.bal("war_tag_offset"), top, 0.0)
+	tag.position = Vector3(across * LookTables.number("war_tag_offset"), top, 0.0)
 	return tag
 
 
@@ -432,9 +432,9 @@ func _fill_wood(reg: Unit, path: String, into: Node3D) -> float:
 		_scenes[path] = load(path)
 	var wood := (_scenes[path] as PackedScene).instantiate() as Node3D
 	wood.name = "Piece"
-	var k := _repo.bal("war_piece_plinth_mm") / 1000.0
+	var k := LookTables.number("war_piece_plinth_mm") / 1000.0
 	wood.scale = Vector3.ONE * k
-	var lacquer := MapPalette.color_of(_repo, reg.kingdom_code).darkened(_repo.bal("war_base_darken"))
+	var lacquer := MapPalette.color_of(_repo, reg.kingdom_code).darkened(LookTables.number("war_base_darken"))
 	var top := 0.0
 	for m: MeshInstance3D in Map3DUnits.meshes(wood):
 		m.set_instance_shader_parameter("lacquer", lacquer)
@@ -455,13 +455,13 @@ func _fill_figures(code: String, reg: Unit, into: Node3D) -> void:
 	var scene: PackedScene = _scenes[model]
 	var first := scene.instantiate() as Node3D
 	var ext := Map3DUnits.stand_extent(first)
-	var k := (_repo.bal("war_piece_figure_mm") / 1000.0) / maxf(Map3DUnits.model_size(first).y, 0.001)
+	var k := (LookTables.number("war_piece_figure_mm") / 1000.0) / maxf(Map3DUnits.model_size(first).y, 0.001)
 	var n := _view.st.room.figures_of(code)
 	var formation := PieceFormation.with(_repo, n)
 	if formation == null:
 		push_error("WarPieces: no army_formations row for %d figures (%s)" % [n, code])
 		formation = PieceFormation.new()
-	var offs := Map3DFormation.offsets(formation.slots, ext, _repo.bal("war_piece_gap"), art.rank_depth)
+	var offs := Map3DFormation.offsets(formation.slots, ext, LookTables.number("war_piece_gap"), art.rank_depth)
 	# The slots run from the front rank at 0 to the rear, so the formation is
 	# CENTRED on its base and its half
 	# extent is about that centre.
@@ -472,7 +472,7 @@ func _fill_figures(code: String, reg: Unit, into: Node3D) -> void:
 		hi = Vector2(maxf(hi.x, o.x), maxf(hi.y, o.y))
 	var mid := (lo + hi) * 0.5
 	var half := (hi - lo) * 0.5 + ext
-	var fit := (_repo.bal("war_piece_base_mm") / 1000.0 * _repo.bal("war_figure_fill")) \
+	var fit := (LookTables.number("war_piece_base_mm") / 1000.0 * LookTables.number("war_figure_fill")) \
 		/ maxf(maxf(half.x, half.y) * k, 0.0001)
 	var form := Map3DFormation.build(scene, offs, first)
 	form.name = "Formation"
@@ -504,8 +504,8 @@ func _fill_token(reg: Unit, into: Node3D) -> void:
 	var token := MeshInstance3D.new()
 	token.name = "Token"
 	var cyl := CylinderMesh.new()
-	var h := _repo.bal("war_token_h_mm") / 1000.0
-	cyl.top_radius = _repo.bal("war_piece_base_mm") / 1000.0 * _repo.bal("war_token_radius_ratio")
+	var h := LookTables.number("war_token_h_mm") / 1000.0
+	cyl.top_radius = LookTables.number("war_piece_base_mm") / 1000.0 * LookTables.number("war_token_radius_ratio")
 	cyl.bottom_radius = cyl.top_radius
 	cyl.height = h
 	token.mesh = cyl
@@ -523,7 +523,7 @@ func _pose(code: String, node: Node3D) -> void:
 	if form == null:
 		return
 	var action := WarRoom.pose_action(_view.st.units.order_of(code))
-	var frame := _repo.bal("war_pose_frame_" + action.to_lower())
+	var frame := LookTables.number("war_pose_frame_" + action.to_lower())
 	for a: AnimationPlayer in Map3DFormation.anims_of(form):
 		var clip := Map3DAnimator.clip_named(a, action)
 		if clip != "":

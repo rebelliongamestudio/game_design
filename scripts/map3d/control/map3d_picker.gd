@@ -104,7 +104,7 @@ func pick_at(pos: Vector2) -> MapTarget:
 		return army
 	# A committed march's end ring opens its route.
 	for e: ArmyMark in hud.armies().route_ends():
-		if e.pos.distance_to(pos) <= ctx.repo.bal("map_army_pick_px"):
+		if e.pos.distance_to(pos) <= LookTables.number("map_army_pick_px"):
 			return MapTarget.route(e.code)
 	# A courier on the road ranks before the settlements; one not yet ridden
 	# stands in the capital, and the town under him wins.
@@ -152,7 +152,7 @@ func _army_at(pos: Vector2, armies: Array, on_badge: bool, town_d: float) -> Map
 		var box := (armies[i] as ArmyMark).rect
 		if box.has_point(pos) and box.get_center().distance_to(pos) < town_d:
 			return army_pick(armies[i])
-	var reach := ctx.repo.bal("map_army_pick_px")
+	var reach := LookTables.number("map_army_pick_px")
 	piece = nearest_piece(rects, pos, reach)
 	if piece != "" and (rects[piece] as Rect2).get_center().distance_to(pos) < town_d:
 		return army_pick(symbols[piece]) if symbols.has(piece) else MapTarget.regiment(piece)
@@ -179,7 +179,7 @@ func _courier_at(pos: Vector2, waiting: bool) -> int:
 ## before its grown one; -1 for none.
 func _landmark_at(pos: Vector2) -> int:
 	var marks := hud.landmarks().marks() if mode.heat_on() else []
-	for grow: float in [0.0, ctx.repo.bal("map3d_pick_px") * 0.5]:
+	for grow: float in [0.0, LookTables.number("map3d_pick_px") * 0.5]:
 		for mk: Map3DLandmarkMark in marks:
 			if mk.rect.grow(grow).has_point(pos):
 				return mk.cell

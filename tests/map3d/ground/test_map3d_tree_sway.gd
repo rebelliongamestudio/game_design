@@ -55,15 +55,15 @@ func test_every_species_has_a_sway_and_stones_stand_still() -> void:
 ## A repository whose near effects reach `m`, for this test alone.
 func __repo_with_close(m: float) -> DataRepository:
 	var repo: DataRepository = SuiteData.repo()
-	var was: float = repo.bal("map3d_close_effects_m")
-	repo.balance["map3d_close_effects_m"] = m
-	__restore = func() -> void: repo.balance["map3d_close_effects_m"] = was
+	var was: float = LookTables.number("map3d_close_effects_m")
+	LookTables.numbers["map3d_close_effects_m"] = m
+	__restore = func() -> void: LookTables.numbers["map3d_close_effects_m"] = was
 	return repo
 
 
 func test_the_tier_and_the_distance_decide_the_edge() -> void:
 	var repo := __repo_with_close(1000.0)
-	var close: float = repo.bal("map3d_close_effects_m")
+	var close: float = LookTables.number("map3d_close_effects_m")
 	for tier: String in ["high", "ultra"]:
 		var row := Map3DQuality.row(tier)
 		assert_true(Map3DLayerTrees.smooth_edge(repo, row, 200.0), tier + " near: smoothed through MSAA")
@@ -83,7 +83,7 @@ func test_the_cards_wear_the_shader_their_edge_wants() -> void:
 	trees.ctx.cam.distance = 300.0
 	trees._process(0.0)
 	assert_eq(trees.material.shader, Map3DLayerTrees.SMOOTH_SHADER)
-	trees.ctx.cam.distance = repo.bal("map3d_close_effects_m") + 100.0
+	trees.ctx.cam.distance = LookTables.number("map3d_close_effects_m") + 100.0
 	trees._process(0.0)
 	assert_eq(trees.material.shader, Map3DLayerTrees.CARD_SHADER)
 	assert_eq(trees.material.get_shader_parameter("alpha_cut"), Map3DLayerTrees.CARD_MAT.get_shader_parameter("alpha_cut"),

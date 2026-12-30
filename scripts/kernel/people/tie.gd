@@ -12,7 +12,6 @@ const FRIEND := "friend"
 const RIVAL := "rival"
 const FEUD := "blood_feud"    ## of the kin of one the king has punished (Punishments)
 
-const ALWAYS: Array[String] = ["from", "to", "type", "sentiment", "baseline", "log"]
 
 var from := ""
 var to := ""
@@ -29,10 +28,6 @@ var log: Array[Change.Entry] = []
 func _init(p_from := "", p_to := "") -> void:
 	from = p_from
 	to = p_to
-
-
-func _always() -> Array[String]:
-	return ALWAYS
 
 
 ## Moves the feeling by `delta`, within its bounds. A reason is mandatory, as for

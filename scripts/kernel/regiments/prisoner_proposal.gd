@@ -4,8 +4,6 @@ extends StateRecord
 ## PrisonerDisposition makes it, takes the answers and carries it out; PrisonerCommunications rides
 ## its letters, and `communications` is what the king knows of it.
 
-const ALWAYS: Array[String] = ["request", "frozen", "consents", "status"]
-const SOMETIMES: Array[String] = ["valuation", "result", "communications", "answered"]
 
 var request := Terms.new()
 ## The custody the terms were agreed on: they are carried out only while it stands.
@@ -14,6 +12,7 @@ var frozen := Custody.new()
 var consents: Dictionary[String, bool] = {}
 ## "proposed", "accepted", "rejected" or "fulfilled".
 var status := ""
+@export_group(UNLESS_AT_REST)
 ## Of a ransom; null for the rest.
 var valuation: Valuation = null
 ## What was done; null until it is.
@@ -22,14 +21,6 @@ var result: Settlement = null
 var communications: Letters = null
 ## The crown's paid orders about it, by their command: the same order again gets the same answer.
 var answered: Dictionary[String, Paid] = {}
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 func _new_part(field: String) -> StateRecord:
@@ -94,8 +85,6 @@ func read(row: Dictionary) -> void:
 class Terms:
 	extends StateRecord
 
-	const ALWAYS: Array[String] = ["id", "kind", "reason", "batches", "money", "proposer", "payer"]
-	const SOMETIMES: Array[String] = ["no_fighting_until_day"]
 	const NO_PROMISE := -1
 
 	var id := ""
@@ -108,16 +97,9 @@ class Terms:
 	var proposer := ""
 	## The realm that pays a ransom, else "".
 	var payer := ""
+	@export_group(UNLESS_AT_REST)
 	## The last day on which those who go home may not fight; 0 for ever.
 	var no_fighting_until_day := NO_PROMISE
-
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 
 	## Whether those who go home promise not to fight.
@@ -138,7 +120,6 @@ class Terms:
 class Custody:
 	extends StateRecord
 
-	const ALWAYS: Array[String] = ["batches", "holders", "required_parties"]
 
 	## Batch id -> the batch as it was.
 	var batches: Dictionary[String, PrisonerBatch] = {}
@@ -146,14 +127,8 @@ class Custody:
 	## The realms that must agree, in code order.
 	var required_parties: Array[String] = []
 
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
 	func same_as(other: Custody) -> bool:
 		return to_dict() == other.to_dict()
-
 
 	func holder_codes() -> Array[String]:
 		var codes := holders.keys()
@@ -165,7 +140,6 @@ class Custody:
 class Holder:
 	extends StateRecord
 
-	const ALWAYS: Array[String] = ["realm", "share", "count"]
 
 	var realm := ""
 	## Of its part of a ransom, what the regiment keeps, in thousandths.
@@ -174,29 +148,19 @@ class Holder:
 	var count := 0
 
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
 ## What the captives are worth, and how much of that the payer has.
 class Valuation:
 	extends StateRecord
 
-	const ALWAYS: Array[String] = ["asking_gold", "affordable_gold"]
 
 	var asking_gold := 0
 	var affordable_gold := 0
-
-
-	func _always() -> Array[String]:
-		return ALWAYS
 
 
 ## The terms carried out.
 class Settlement:
 	extends StateRecord
 
-	const ALWAYS: Array[String] = ["id", "day", "released", "payments", "civilians", "reason"]
 	const NOT_KEPT: Array[String] = ["status", "effects", "family_changes", "forgone_ransom"]
 
 	var id := ""
@@ -206,10 +170,6 @@ class Settlement:
 	var payments: Array[Payment] = []
 	var civilians: Array[Freed] = []
 	var reason := ""
-
-
-	func _always() -> Array[String]:
-		return ALWAYS
 
 
 	## An older save says here again what the proposal, the ledger and the opinions' logs have.
@@ -224,7 +184,6 @@ class Settlement:
 class Payment:
 	extends StateRecord
 
-	const ALWAYS: Array[String] = ["holder_code", "realm", "gross", "captor_gold", "crown_gold", "share_permille", "reason"]
 
 	var holder_code := ""
 	var realm := ""
@@ -235,24 +194,15 @@ class Payment:
 	var reason := ""
 
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
 ## Captives of one batch who went home, and what was left of the batch then.
 class Freed:
 	extends PrisonerBatch.Selection
 
-	const LEFT: Array[String] = ["released_total", "remaining_count", "remaining_wounded"]
 
 	## How many of the batch have gone home so far, these included.
 	var released_total := 0
 	var remaining_count := 0
 	var remaining_wounded := 0
-
-
-	func _always() -> Array[String]:
-		return super() + LEFT
 
 
 	## An older save says here again what the frozen batch has.
@@ -268,30 +218,19 @@ class Freed:
 class Letters:
 	extends StateRecord
 
-	const ALWAYS: Array[String] = ["offers", "visible_status", "received_reason"]
-	const SOMETIMES: Array[String] = ["fulfillment"]
 
 	## Realm -> the offer sent to its court.
 	var offers: Dictionary[String, Offer] = {}
-	## Null while no regiment has been told to let its captives go.
-	var fulfillment: Fulfillment = null
 	## The proposal's status, "fulfilling", "failed" or "unconfirmed" (a rider is lost).
 	var visible_status := ""
 	## A message, or the reason the crown wrote.
 	var received_reason: Variant = ""
-
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
+	@export_group(UNLESS_AT_REST)
+	## Null while no regiment has been told to let its captives go.
+	var fulfillment: Fulfillment = null
 
 	func _new_part(_field: String) -> StateRecord:
 		return Fulfillment.new()
-
 
 	func tell(status: String, reason: Variant) -> void:
 		touch()
@@ -312,7 +251,6 @@ class Letters:
 class Offer:
 	extends StateRecord
 
-	const ALWAYS: Array[String] = ["phase", "answer", "reason"]
 
 	## "riding", "returning", then "received", or "failed" when the court was not reached or its
 	## answer was lost.
@@ -320,11 +258,6 @@ class Offer:
 	## The court's answer, "accepted" or "rejected", from the day it is on its way back; "" before.
 	var answer := ""
 	var reason: Variant = ""
-
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 	func read(row: Dictionary) -> void:
 		var now := row.duplicate()
@@ -339,7 +272,6 @@ class Offer:
 class Fulfillment:
 	extends StateRecord
 
-	const ALWAYS: Array[String] = ["phase", "delivered", "reason"]
 
 	## "riding", then "executed" or "failed", and "received" when the king knows.
 	var phase := "riding"
@@ -347,17 +279,11 @@ class Fulfillment:
 	var delivered: Array[String] = []
 	var reason: Variant = ""
 
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
 	func reach(holder: String) -> void:
 		if not holder in delivered:
 			touch()
 			delivered.append(holder)
 			delivered.sort()
-
 
 	func read(row: Dictionary) -> void:
 		var now := row.duplicate()
@@ -370,23 +296,16 @@ class Fulfillment:
 class Paid:
 	extends StateRecord
 
-	const ALWAYS: Array[String] = ["request_digest", "outcome"]
 
 	## Of the order (PersonnelReceipt.digest_of).
 	var request_digest := ""
 	var outcome := OrderOutcome.new()
-
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 	static func of(order: ActionRequest, done: OrderOutcome) -> Paid:
 		var paid := Paid.new()
 		paid.request_digest = __digest(order.to_dict())
 		paid.outcome = done.clone()
 		return paid
-
 
 	func is_for(order: ActionRequest) -> bool:
 		return request_digest == __digest(order.to_dict())

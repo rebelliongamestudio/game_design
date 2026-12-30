@@ -147,8 +147,8 @@ func test_the_houses_follow_a_blend_without_being_handed_the_maps_again() -> voi
 
 ## Frames with something to share out: one step in each.
 func _shared() -> FrameShare:
-	repo.balance["frame_share_ms"] = 6.0
-	var out: FrameShare = add_child_autofree(FrameShare.new(repo))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	var out: FrameShare = add_child_autofree(FrameShare.new())
 	out.set_process(false)
 	out.steps_a_frame = 1
 	ctx.share = out
@@ -237,6 +237,6 @@ func test_land_laid_waste_is_on_the_ground_until_it_is_whole_again() -> void:
 
 
 func test_off_leaves_the_ground_alone() -> void:
-	repo.balance["map3d_weather_look"] = 0.0
+	LookTables.numbers["map3d_weather_look"] = 0.0
 	_layer().step()
 	assert_false(mat.params.has("weather_on"))

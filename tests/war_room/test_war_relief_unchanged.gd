@@ -25,7 +25,7 @@ func test_the_home_sheets_relief_is_unchanged() -> void:
 	var cell: Rect2 = union.get("cell", rect)
 	var table_w := WarRoomTable.width_for(repo, union)
 	var depth := WarRoomTable.depth_m(rect, table_w)
-	var nx := maxi(2, roundi(repo.bal("war_relief_grid") * minf(1.0, rect.size.x / rect.size.y)))
+	var nx := maxi(2, roundi(LookTables.number("war_relief_grid") * minf(1.0, rect.size.x / rect.size.y)))
 	var nz := WarRoomTable.rows_for(rect, nx)
 	var raw := bake.heights(rect, nx, nz)
 	assert_eq(raw, _plain_heights(bake, rect, nx, nz), "the bake's heights")
@@ -136,7 +136,7 @@ func _plain_taper(raw: PackedFloat32Array, nx: int, nz: int, rect: Rect2, cell: 
 
 ## WarRoomTable.shore_share, every vertex compared with every neighbour of its pass.
 func _plain_shore(raw: PackedFloat32Array, nx: int, nz: int, table_w: float, depth: float) -> PackedFloat32Array:
-	var reach := maxf(repo.bal("war_sea_hatch_reach_m"), 0.001)
+	var reach := maxf(LookTables.number("war_sea_hatch_reach_m"), 0.001)
 	var dx := table_w / float(nx - 1)
 	var dz := depth / float(nz - 1)
 	var d := PackedFloat32Array()

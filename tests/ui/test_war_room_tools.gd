@@ -245,7 +245,7 @@ func _blue_drag_from_piece(screen: WarRoomScreen) -> String:
 	var p := _land_piece(screen)
 	var code := String(p["code"])
 	var from: Vector2 = p["press"]
-	var to: Vector2 = view.screen_pos_of_px(_land_near(screen, p["drawn"], session.kernel.data.bal("war_plan_min_len_px") + 16.0))
+	var to: Vector2 = view.screen_pos_of_px(_land_near(screen, p["drawn"], LookTables.number("war_plan_min_len_px") + 16.0))
 	_click(view, from)
 	var roll := screen.get_node("%ToolRoll") as WarToolRoll
 	roll.slot("arrow", "blue").pressed.emit("arrow")
@@ -341,7 +341,7 @@ func test_a_shift_drawn_blue_arrow_marches_straight() -> void:
 	var view := screen.view()
 	var p := _land_piece(screen)
 	var from: Vector2 = p["press"]
-	var to: Vector2 = view.screen_pos_of_px(_land_near(screen, p["drawn"], session.kernel.data.bal("war_plan_min_len_px") + 90.0))
+	var to: Vector2 = view.screen_pos_of_px(_land_near(screen, p["drawn"], LookTables.number("war_plan_min_len_px") + 90.0))
 	var away := (to - from).orthogonal().normalized() * 90.0
 	_click(view, from)
 	var roll := screen.get_node("%ToolRoll") as WarToolRoll

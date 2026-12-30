@@ -59,7 +59,7 @@ func _ready() -> void:
 		b.pressed.connect(func() -> void: session.clock.set_speed(speed))
 	%MenuButton.pressed.connect(func() -> void: session.menu_requested.emit())
 	%Purses.get_node("CrownNameBox").gui_input.connect(_on_crown_input)
-	(_clock_buttons[1] as Button).tooltip_text = Words.say(session.kernel.names, "ui.top.play", {"seconds": "%.1f" % session.kernel.data.bal("time_day_seconds")})
+	(_clock_buttons[1] as Button).tooltip_text = Words.say(session.kernel.names, "ui.top.play", {"seconds": "%.1f" % LookTables.number("time_day_seconds")})
 	session.clock.speed_changed.connect(func(_s: int) -> void: _refresh_clock())
 	session.clock.held_changed.connect(func(_h: bool) -> void: _refresh_clock())
 	_refresh_clock()
@@ -86,7 +86,7 @@ func _notification(what: int) -> void:
 ## The bar's own lines in the current language: the play button's tooltip and
 ## every figure's (again on a language change).
 func reword() -> void:
-	(_clock_buttons[1] as Button).tooltip_text = Words.say(session.kernel.names, "ui.top.play", {"seconds": "%.1f" % session.kernel.data.bal("time_day_seconds")})
+	(_clock_buttons[1] as Button).tooltip_text = Words.say(session.kernel.names, "ui.top.play", {"seconds": "%.1f" % LookTables.number("time_day_seconds")})
 	refresh()
 
 func refresh() -> void:
@@ -223,7 +223,7 @@ func __lines_of(month: PurseMonth) -> String:
 func __listed(of: Array[Change.OfMetric]) -> String:
 	var lines := of.duplicate()
 	lines.sort_custom(func(a: Change.OfMetric, b: Change.OfMetric) -> bool: return absf(a.delta) > absf(b.delta))
-	var shown := int(session.kernel.data.bal("top_purse_lines"))
+	var shown := int(LookTables.number("top_purse_lines"))
 	var out := ""
 	for line: Change.OfMetric in lines.slice(0, shown):
 		out += "\n" + Words.say(session.kernel.names, "ui.top.purse_line",

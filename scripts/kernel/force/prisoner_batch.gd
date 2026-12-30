@@ -4,9 +4,6 @@ extends StateRecord
 ## The men themselves stay in their cohort, among its `captured_current`; the named and the wounded
 ## are some of the batch's people, not more of them. PrisonerSystem writes it, through edit_of.
 
-const ALWAYS: Array[String] = ["id", "source_cohort", "origin_realm", "holder_code", "captor_code", "commoners", "nobles",
-	"named_ids", "wounded_subset", "initial_count", "capture_id", "battle_id", "disposition", "ransom_protected", "reason"]
-const SOMETIMES: Array[String] = ["released_count"]
 
 var id := ""
 ## The cohort they are of, and the realm that cohort fought for.
@@ -30,6 +27,7 @@ var disposition := ""
 var ransom_protected := false
 ## The last change's, a message or an older save's sentence.
 var reason: Variant = ""
+@export_group(UNLESS_AT_REST)
 var released_count := 0
 
 
@@ -37,7 +35,6 @@ var released_count := 0
 class Selection:
 	extends StateRecord
 
-	const ALWAYS: Array[String] = ["batch_id", "count", "wounded_count", "named_ids"]
 
 	var batch_id := ""
 	var count := 0
@@ -45,10 +42,6 @@ class Selection:
 	var wounded_count := 0
 	## In code order.
 	var named_ids: Array[String] = []
-
-
-	func _always() -> Array[String]:
-		return ALWAYS
 
 
 ## `count` people of `cohort`, `wounds` of whom are wounded, in the hands of `holder` since the
@@ -88,14 +81,6 @@ static func edit_of(state: GameState, id: String) -> PrisonerBatch:
 	var batch: PrisonerBatch = edit_in(state.prisoner_batches, find(state, id))
 	batch.touch()
 	return batch
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 func is_held() -> bool:

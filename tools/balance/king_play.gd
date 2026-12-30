@@ -522,7 +522,7 @@ func __build(most: int) -> void:
 	var own := mini(int(__state().metrics["lord_civil"]), left)
 	if own > 0:
 		var gift := ActionRequest.make("GOODS_GIVE", {"gold": own, "to": LordGoods.PEOPLE})
-		var sale := ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": own, "from": ActionSystem.LORD})
+		var sale := ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": own, "from": GoodsSellOrder.LORD})
 		if __are_hungry() and __order(gift) or __order(sale):
 			left -= own
 	if __are_hungry():

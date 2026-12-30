@@ -229,14 +229,12 @@ static func province_card(repo: DataRepository, state: GameState, code: String) 
 	var towns: Array[Burg] = []
 	for town in TownLand.towns_in(repo, state, code):
 		towns.append(repo.burgs[town])
-	var names: Array[String] = []
 	var codes: Array = []
 	for t in towns:
+		card.towns.append(t.label)
 		codes.append(t.code)
 		card.wealth += t.product
 		card.treasury += t.treasury
-	for i in mini(towns.size(), int(repo.bal("province_card_max_towns"))):
-		names.append(towns[i].label)
 	# Who holds the province's manors (MANOR_SYSTEM.md §4) — the crown's
 	# own land is known in this detail; abroad it is not.
 	card.say("manors", holdings_text(repo, state, code))
@@ -253,7 +251,6 @@ static func province_card(repo: DataRepository, state: GameState, code: String) 
 	var biome: Biome = repo.biomes.get(prov.biome_id)
 	if biome != null:
 		card.say("terrain", biome.named())
-	card.say("towns", "%d%s" % [towns.size(), (": " + ", ".join(names)) if not names.is_empty() else ""])
 	var regs: Array[String] = []
 	var army := ArmySystem.roster(repo, state)
 	var army_codes := army.keys()
@@ -768,7 +765,7 @@ static func house_card(repo: DataRepository, state: GameState, family: String) -
 				"faction": repo.factions[faction].named()}), MapTarget.faction(faction))
 		if FactionSystem.at_kings_court(repo, state, who):
 			card.say("at_court", Msg.person(who), MapTarget.person(who))
-		elif Punishments.in_a_cell(state, who):
+		elif FactionSystem.in_a_cell(state, who):
 			card.say("in_cells", Msg.person(who), MapTarget.person(who))
 	__say_men(card, repo, state, family)
 	DevTruth.say_on(card, DevTruth.of_house(state, family))

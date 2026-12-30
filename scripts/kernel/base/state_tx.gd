@@ -46,14 +46,27 @@ static func trial(state: GameState) -> GameState:
 
 
 ## Put `fields` of `work`, and every record it wrote, into the live state. A transaction
-## commits once.
-func commit(fields: Array) -> void:
+## commits once. Where news was posted in `work`, whoever it woke may have written fields that
+## `fields` does not name: then everything that changed is brought (changed_fields).
+## `by_hand`: fields the caller carries over himself, and why. With StateRecord.on_shared_write set
+## (the test suite) any other that changed and is not named is reported: it would be lost.
+func commit(fields: Array, by_hand: Array = []) -> void:
 	assert(not __done, "StateTx: committed twice")
 	__end()
 	if live.commits != __at:
 		# its work was copied before the other's writes and would undo them
 		push_error("StateTx: another transaction on the same state was committed since this one began")
 	live.commits += 1
+	if work.news_posts > 0:
+		fields = fields + changed_fields().filter(func(field: String) -> bool: return not field in fields)
+		live.news_posts += work.news_posts   # it may be the work of another transaction itself
+		if not by_hand.is_empty() and StateRecord.on_shared_write.is_valid():
+			StateRecord.report_shared_write("StateTx: news was posted in a work whose %s the caller carries over by hand: " % ", ".join(by_hand)
+				+ "whoever is woken may write there too, so settle first who brings it back")
+	elif StateRecord.on_shared_write.is_valid():
+		for field in changed_fields():
+			if not field in fields and not field in by_hand:
+				StateRecord.report_shared_write("StateTx: %s was written in the work and is not named in the commit: it is lost" % field)
 	for field: String in fields:
 		live.set(field, work.get(field))
 	for field in GameState.RECORDS:
@@ -61,6 +74,34 @@ func commit(fields: Array) -> void:
 			live.set(field, work.get(field))
 			if field == "military_cohorts":
 				live.military_index = work.military_index   # built on the table that moved
+			elif field == "hazards":
+				live.hazards_rev += maxi(work.hazards_rev, 1)   # what is kept by cell was made of the table before
+
+
+## The saved fields, tables of records aside, that stand otherwise in `work` than in the live state, found by looking
+## and not by anybody's word. Compares the whole state, a few milliseconds: asked where news was posted.
+func changed_fields() -> Array[String]:
+	var out: Array[String] = []
+	for p: Dictionary in live.get_property_list():
+		var name: String = p["name"]
+		if not (p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE) or name in GameState.UNSAVED or name in GameState.RECORDS:
+			continue
+		if name in GameState.OBJECTS:
+			if __print_of(live.get(name)) != __print_of(work.get(name)):
+				out.append(name)
+		elif live.get(name) != work.get(name):
+			out.append(name)
+	return out
+
+
+## A field of objects that are no records (GameState.OBJECTS), as one value.
+static func __print_of(held: Variant) -> Variant:
+	if held is Dictionary:
+		var out := {}
+		for key: Variant in held:
+			out[key] = held[key].fingerprint()
+		return out
+	return held.fingerprint() if held != null else 0
 
 
 ## Let the work go. Dropping an uncommitted transaction does the same.

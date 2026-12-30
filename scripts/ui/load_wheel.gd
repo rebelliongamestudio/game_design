@@ -20,4 +20,4 @@ func _process(delta: float) -> void:
 	var repo := UiPalette.data()
 	if repo == null or not is_visible_in_tree():
 		return
-	rotation = fposmod(rotation + deg_to_rad(repo.bal("map_compass_turn_deg_per_s")) * delta, TAU)
+	rotation = fposmod(rotation + deg_to_rad(LookTables.number("map_compass_turn_deg_per_s")) * delta, TAU)

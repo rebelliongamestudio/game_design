@@ -131,7 +131,10 @@ static func __answer(repo: DataRepository, state: GameState, family: String, wan
 ## when it has no town. Returns the courier. The fee is the order's.
 static func send(repo: DataRepository, state: GameState, family: String, wanted: Array) -> Courier:
 	HouseContract.ensure(repo, state)
-	HouseBook.edit_of(state, family).summons = HouseBook.Summons.new(state.absolute_day(), wanted)
+	var summons := HouseBook.Summons.new()
+	summons.sent_day = state.absolute_day()
+	summons.regiments.assign(wanted)
+	HouseBook.edit_of(state, family).summons = summons
 	var to := MapManors.province_px(repo, state, RealmLetters.house_province(repo, state, family))
 	return CourierSystem.dispatch_to(repo, state, CourierKind.ORDINARY, "",
 		CourierOrder.Summons.new(family), to)

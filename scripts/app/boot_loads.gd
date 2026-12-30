@@ -47,7 +47,7 @@ static func start(repo: DataRepository, scenes: Array = []) -> void:
 
 
 static func lanes_of(repo: DataRepository, scenes: Array) -> Array[Array]:
-	if repo.bal("map3d_default") <= 0.0:  # no 3D map (the suite): its models are never drawn
+	if LookTables.number("map3d_default") <= 0.0:  # no 3D map (the suite): its models are never drawn
 		return [scenes]
 	_world = Map3DView.scene_path_for(repo.map_id)
 	return [[_world] + TABLES, scenes]

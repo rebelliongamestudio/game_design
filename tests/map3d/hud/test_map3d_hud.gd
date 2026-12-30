@@ -27,6 +27,21 @@ func test_the_needle_turns_with_the_view() -> void:
 	assert_eq(Map3DHud.needle_angle(0.0), 0.0)
 
 
+func test_the_nearer_the_map_the_smaller_the_towns_it_shows() -> void:
+	LookTables.numbers.merge({"map_lod_town_scale": 0.5, "map_lod_village_scale": 1.0, "map_lod_town_pop": 5000.0}, true)
+	var capital := Burg.new()
+	capital.is_capital = true
+	var town := Burg.new()
+	town.population = 5000
+	var village := Burg.new()
+	village.population = 4999
+	var shown := func(scale: float) -> Array:
+		return [capital, town, village].map(func(b: Burg) -> bool: return Map3DHudBadges.is_town_shown(b, scale))
+	assert_eq(shown.call(0.49), [true, false, false], "from afar the capitals")
+	assert_eq(shown.call(0.5), [true, true, false], "nearer the large towns")
+	assert_eq(shown.call(1.0), [true, true, true], "then every one")
+
+
 var _hud_fixture := FixtureWorld.empty()
 
 

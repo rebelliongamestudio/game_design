@@ -4,13 +4,10 @@ extends StateRecord
 ## (DayResolution), and the news of one that ended (TickEngine.Day). A StateRecord
 ## (docs/architecture/KERNEL_INTERNALS.md §4).
 
-const ALWAYS: Array[String] = ["works", "arrivals", "couriers", "battles", "sieges", "raids", "supply", "conduct"]
-const SOMETIMES: Array[String] = ["start", "host_events", "attacks_ended"]
 ## The kinds of the rows an older save keeps both lists in, under `reports`.
 const HOST_EVENTS := "host_events"
 const ATTACK_ENDED := "attack_ended"
 
-var start: DayStart = null  ## null in a day an older save began
 var works: Array = []  ## finished: {cell, building}
 var arrivals: Array = []  ## codes, as ArmyMarch.untold_arrivals tells them
 var couriers: Array = []  ## CourierArrivals.ride_day's
@@ -19,16 +16,10 @@ var sieges: Array[WarNews] = []  ## HostSieges.settle_day's
 var raids: Array = []  ## RaidSystem.settle_day's
 var supply: Array = []  ## SupplyLines' of the day
 var conduct: Array = []  ## ArmyConduct.day_step's
+@export_group(UNLESS_AT_REST)
+var start: DayStart = null  ## null in a day an older save began
 var host_events: Array[HostNews] = []  ## what the enemy's hosts did (EnemyAi)
 var attacks_ended: Array = []  ## why each march after a foe ended (ArmyAttack.follow_day), or to an enemy camp (CampBurning.day_step)
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 func _new_part(_field: String) -> StateRecord:

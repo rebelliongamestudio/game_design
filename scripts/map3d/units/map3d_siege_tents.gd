@@ -44,7 +44,7 @@ func step(layer: Node3D, ctx: Map3DContext, walk: Map3DUnitWalk, pieces: Diction
 
 ## The world metres one metre of a tent's model takes: it has the measure of the figures it stands among.
 static func scale_of(ctx: Map3DContext, cam: Map3DCameraView) -> float:
-	return Map3DUnitCamps.scale_of(ctx, cam) * ctx.repo.bal("map3d_camp_figure_m") / ctx.repo.bal("map3d_siege_tent_figure_m")
+	return Map3DUnitCamps.scale_of(ctx, cam) * LookTables.number("map3d_camp_figure_m") / LookTables.number("map3d_siege_tent_figure_m")
 
 
 ## Sets tent `n` of `code`; false where it finds no ground: the regiment has one fewer.

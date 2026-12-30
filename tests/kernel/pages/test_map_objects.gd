@@ -18,8 +18,6 @@ func before_all() -> void:
 ## marker "inn" exactly on the village.
 func _tiny() -> DataRepository:
 	var repo := DataRepository.new()
-	repo.balance = {"map_lod_town_scale": 0.5, "map_lod_village_scale": 1.0,
-		"map_lod_town_pop": 5000.0}
 	repo.map_info = {"distance_unit": "km", "distance_scale": "2", "width": "4", "height": "4"}
 	repo.kingdoms = {"k": SuiteData.filled(Kingdom.new(), {"code": "k", "id": 6, "label": "Kingdom", "capital_burg": "cap",
 		"population": 9000})}
@@ -51,19 +49,6 @@ func _tiny() -> DataRepository:
 	repo.biomes = {6: SuiteData.filled(Biome.new(), {"biome_id": 6, "label": "Forest", "color": "", "habitability": 50})}
 	repo.realm_bindings = {"player_realm": "k"}
 	return repo
-
-func test_lod_rule_from_balance() -> void:
-	var repo := _tiny()
-	assert_eq(Burg.least_people_at(repo, 0.3), Burg.CAPITALS_ONLY)
-	assert_eq(Burg.least_people_at(repo, 0.5), 5000)
-	assert_eq(Burg.least_people_at(repo, 1.0), 0)
-
-func test_burg_visible_respects_capitals_and_population() -> void:
-	var repo := _tiny()
-	assert_true(Burg.is_drawn(repo.burgs["cap"], Burg.CAPITALS_ONLY))
-	assert_false(Burg.is_drawn(repo.burgs["vil"], Burg.CAPITALS_ONLY))
-	assert_false(Burg.is_drawn(repo.burgs["vil"], 5000))
-	assert_true(Burg.is_drawn(repo.burgs["vil"], 0))
 
 func test_label_of_each_kind() -> void:
 	var repo := _tiny()
@@ -133,8 +118,9 @@ func test_province_card_is_full_at_home_and_basic_abroad() -> void:
 	session.run(&"start_campaign", [42])
 	var mine := MapCards.province_card(session.kernel.data, session.kernel.state, _own_province())
 	assert_eq(mine.known, "full")
-	for want: String in ["held_by", "seat", "population", "area", "terrain", "towns"]:
+	for want: String in ["held_by", "seat", "population", "area", "terrain"]:
 		assert_not_null(mine.fact(want), want)
+	assert_false(mine.towns.is_empty(), "and names its towns")
 	assert_true(mine.production.size() > 0, "the province's towns make goods")
 	var theirs := MapCards.province_card(session.kernel.data, session.kernel.state, _foreign_province())
 	assert_eq(theirs.known, "basic")

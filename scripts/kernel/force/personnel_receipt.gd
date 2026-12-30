@@ -8,11 +8,10 @@ extends StateRecord
 ## A request is a dictionary of plain values. The receipt keeps its digest: a mobilization names
 ## every cohort of the realm.
 
-const ALWAYS: Array[String] = ["request_digest"]
-const SOMETIMES: Array[String] = ["reason", "moves", "losses"]
 
 ## What was asked for (digest_of).
 var request_digest := ""
+@export_group(UNLESS_AT_REST)
 ## Why, a message; "" for a request that gives none.
 var reason: Variant = ""
 ## The men who went from one condition to another; empty for an event that moved none.
@@ -20,14 +19,6 @@ var moves: Array[MenMove.OfCohort] = []
 ## What a battle's round cost, unit code -> {dead, wounded, morale, reason} (BattleRounds.apply_round):
 ## a round whose day stopped after it is told of when the day goes on. Empty for any other event.
 var losses: Dictionary = {}
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 static func file(state: GameState, id: String, request: Dictionary, moved: Array[MenMove.OfCohort] = [],
@@ -58,6 +49,7 @@ static func digest_of(request: Dictionary) -> String:
 
 
 # --- Older saves -----------------------------------------------------------------
+
 
 ## An older save's receipt holds the request and the result whole.
 func read(row: Dictionary) -> void:

@@ -234,7 +234,7 @@ static func of_regiment(repo: DataRepository, seen: UnitSign, figures: int, gap:
 	b.footprint = seen.piece
 	__measure_step(b)
 	if b.exact_pace:  # each man his own height and cadence (Map3DMarchLag.stature)
-		var spread := repo.bal("map3d_march_stature_spread")
+		var spread := LookTables.number("map3d_march_stature_spread")
 		b.statures = range(b.figs.size()).map(func(i: int) -> float:
 			return Map3DMarchLag.stature(seen.code, i, spread))
 		for i in b.figs.size():

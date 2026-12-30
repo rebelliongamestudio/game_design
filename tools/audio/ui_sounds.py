@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Cuts the interface's sounds (assets/audio/ui/) from the downloaded originals.
 
-    python3 tools/audio/ui_sounds.py <rpg> <paper> <map> <flips> <wood_metal> <ovani> <out>
+    python3 tools/audio/ui_sounds.py <rpg> <paper> <map> <flips> <wood_metal> <out>
 
-Each argument but the last is a source's unpacked folder (assets/audio/ui/SOURCES.md);
-ovani is the pack's Medieval folder. Needs ffmpeg. Every take starts at its first sound,
+Each argument but the last is a source's unpacked folder (assets/audio/ui/SOURCES.md).
+Needs ffmpeg. Every take starts at its first sound,
 ends in a short fade and is levelled to the same loudness, so that the table
 (data/screens/ui/interface_sounds.csv) alone says how loud each kind is.
 """
@@ -37,7 +37,6 @@ CUTS = {
     "unit_2": [("rpg", "handleSmallLeather2.ogg", 0.24, 0, 0)],
     "unit_3": [("rpg", "clothBelt2.ogg", 0.45, 0, 0)],
     "unit_4": [("rpg", "clothBelt.ogg", 0.45, 0, 0)],
-    "order_1": [("ovani", "Equip.wav", 0.60, 0, 0)],
     "order_2": [("rpg", "clothBelt.ogg", 0.40, 0, 0), ("rpg", "metalLatch.ogg", 0.12, -4, 0.14)],
     "order_3": [("rpg", "drawKnife3.ogg", 0.30, 0, 0), ("rpg", "beltHandle1.ogg", 0.20, -3, 0.10)],
     "person_1": [("rpg", "cloth1.ogg", 0.45, 0, 0)],
@@ -62,7 +61,6 @@ CUTS = {
     "seal_3": [("rpg", "bookPlace1.ogg", 0.18, 0, 0), ("wm", "wood_close_01.ogg", 0.22, -3, 0.03)],
     "coin_1": [("rpg", "handleCoins.ogg", 0.60, 0, 0)],
     "coin_2": [("rpg", "handleCoins2.ogg", 0.30, 0, 0)],
-    "coin_3": [("ovani", "Loot Gold.wav", 0.45, 0, 0)],
 }
 
 
@@ -113,10 +111,10 @@ def levelled(samples):
 
 
 def main():
-    if len(sys.argv) != 8:
+    if len(sys.argv) != 7:
         sys.exit(__doc__)
-    folders = dict(zip(("rpg", "paper", "map", "flips", "wm", "ovani"), sys.argv[1:7]))
-    out_dir = sys.argv[7]
+    folders = dict(zip(("rpg", "paper", "map", "flips", "wm"), sys.argv[1:6]))
+    out_dir = sys.argv[6]
     for name, layers in CUTS.items():
         mix = []
         for source, file, seconds, db, delay in layers:

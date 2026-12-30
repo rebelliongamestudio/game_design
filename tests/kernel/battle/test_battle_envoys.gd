@@ -262,7 +262,7 @@ func test_a_talk_that_ends_in_no_terms_waits_for_the_battles_next_letter() -> vo
 	_mind(f, "truce", false)
 	assert_eq(_to_parley(f).status, "blocked")
 	var had := _battle_letters(f.state).size()
-	_answer(f, "refuse")
+	Play.ask_again(_answer.bind(f, "refuse"))
 	_finish_day(f)
 	assert_eq(_battle_letters(f.state).size(), had, "the parley window has told the king: no letter for it")
 	var told := func(m: Missive) -> bool:
@@ -279,7 +279,7 @@ func test_an_agreement_writes_one_letter_that_opens_no_result() -> void:
 	_mind(f, "truce", true)
 	assert_eq(_to_parley(f).status, "blocked")
 	var had := _battle_letters(f.state).size()
-	_answer(f, "accept")
+	Play.ask_again(_answer.bind(f, "accept"))
 	_finish_day(f)
 	var letters := _battle_letters(f.state)
 	assert_eq(letters.size(), had + 1)

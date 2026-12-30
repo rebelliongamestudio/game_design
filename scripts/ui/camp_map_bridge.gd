@@ -5,23 +5,28 @@ extends RefCounted
 var revision := 0
 var _key: Array = []
 var _snapshot := Map3DSnapshot.new()
-var _revised: Array = []  ## the [reign, kernel revision, DEV MODE] the snapshot was last checked at
+var _checked: Array = []  ## the [reign, DEV MODE] the snapshot was last checked at; [] once the state has changed
 
 ## The one made last.
 func snapshot() -> Map3DSnapshot:
 	return _snapshot
 
 
+## The state has changed (the kernel's `state_changed`).
+func state_moved() -> void:
+	_checked = []
+
+
 ## Whether `make` would look at the state again. That takes time, so who can wait asks first.
 func is_stale(kernel: Kernel) -> bool:
-	return _revised != [kernel.time.reign(), kernel.revision, DevMode.on]
+	return _checked != [kernel.time.reign(), DevMode.on]
 
 
 ## The camps' snapshot of the reign `kernel` holds, checked only when it moved (KERNEL_INTERFACE §6.3).
 func make(kernel: Kernel) -> Map3DSnapshot:
 	if not is_stale(kernel):
 		return _snapshot
-	_revised = [kernel.time.reign(), kernel.revision, DevMode.on]
+	_checked = [kernel.time.reign(), DevMode.on]
 	var committed := kernel.units.have_marched_today()
 	var key := [kernel.units.drawn_key(), committed]
 	if key == _key:

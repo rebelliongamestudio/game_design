@@ -14,15 +14,15 @@ extends RefCounted
 ## a lone one its `headline`, and one that a house lays aside is said by its place — so an event that overrides a riding decree is
 ## no flood. The regiments that couriers of one batch leave for, reach or are held up on the way to
 ## alike are ONE line too (TOGETHER). Every other courier is said by `headline`. The lines are messages.
-static func news(repo: DataRepository, events: Array) -> Array:
+static func news(repo: DataRepository, events: Array[KernelEvent.OfCourier]) -> Array:
 	var alike := __alike(repo, events)
 	var counts := {}
 	var missed := {}  # law#decree_id -> [set aside, lost or out of time]
-	for e: Dictionary in events:
-		if not e.has("law"):
+	for e in events:
+		if e.law == "":
 			continue
-		var k := "%s#%d" % [String(e["law"]), int(e.get("decree_id", 0))]
-		var type := String(e.get("type", ""))
+		var k := "%s#%d" % [e.law, e.decree_id]
+		var type := e.what
 		if type == "set_out":
 			counts[k] = int(counts.get(k, 0)) + 1
 		elif type in ["stale", "lost", "fuse"]:
@@ -31,8 +31,8 @@ static func news(repo: DataRepository, events: Array) -> Array:
 			missed[k] = m
 	var out: Array = []
 	var said := {}
-	for e: Dictionary in events:
-		if not e.has("law"):
+	for e in events:
+		if e.law == "":
 			var line: Variant = headline(repo, e)
 			if Msg.is_blank(line):
 				continue
@@ -42,9 +42,9 @@ static func news(repo: DataRepository, events: Array) -> Array:
 			elif names[0] == line["params"]["regiment"]:
 				out.append(__together(line, names))
 			continue
-		var law := String(e["law"])
-		var k := "%s#%d" % [String(e["law"]), int(e.get("decree_id", 0))]
-		match String(e.get("type", "")):
+		var law := e.law
+		var k := "%s#%d" % [e.law, e.decree_id]
+		match e.what:
 			"set_out":
 				if not said.has(k):
 					said[k] = true
@@ -62,10 +62,9 @@ static func news(repo: DataRepository, events: Array) -> Array:
 					out.append(Msg.make("news.decree.set_aside", p) if int(m[1]) == 0
 						else (Msg.make("news.decree.lost", p) if int(m[0]) == 0
 						else Msg.make("news.decree.set_aside_or_lost", p)))
-		if e.has("reach"):
-			var r: Dictionary = e["reach"]
-			var p := {"law_label": law, "reached": int(r["reached"]), "total": int(r["total"]), "n": int(r["days"])}
-			if int(r["reached"]) >= int(r["total"]):
+		if e.places > 0:
+			var p := {"law_label": law, "reached": e.reached, "total": e.places, "n": e.days}
+			if e.reached >= e.places:
 				out.append(Msg.make("news.decree.in_force_everywhere", p))
 			else:
 				out.append(Msg.make("news.decree.reached", p))
@@ -83,10 +82,10 @@ const TOGETHER: Dictionary[String, String] = {
 
 
 ## The regiments of the headlines of `events` that are alike but for the regiment (__but_for_whom), in order.
-static func __alike(repo: DataRepository, events: Array) -> Dictionary[Dictionary, Array]:
+static func __alike(repo: DataRepository, events: Array[KernelEvent.OfCourier]) -> Dictionary[Dictionary, Array]:
 	var out: Dictionary[Dictionary, Array] = {}
-	for e: Dictionary in events:
-		var line: Variant = headline(repo, e) if not e.has("law") else ""
+	for e in events:
+		var line: Variant = headline(repo, e) if e.law == "" else ""
 		if TOGETHER.has(Msg.key_of(line)):
 			var of: Array = out.get_or_add(__but_for_whom(line), [])
 			if not line["params"]["regiment"] in of:
@@ -109,81 +108,81 @@ static func __together(line: Dictionary, codes: Array) -> Dictionary:
 
 
 ## The news bar's line for a ride_day event, a message ("" for none).
-static func headline(repo: DataRepository, e: Dictionary) -> Variant:
-	if e.has("law"):
+static func headline(repo: DataRepository, e: KernelEvent.OfCourier) -> Variant:
+	if e.law != "":
 		return __law_headline(repo, e)
-	if e.has("house"):
-		match String(e.get("type", "")):
+	if e.house != "":
+		match e.what:
 			"set_out":
-				return Msg.make("news.courier.summons_rides", {"house": String(e["house"])})
+				return Msg.make("news.courier.summons_rides", {"house": e.house})
 			"delivered":
-				return Msg.make("news.courier.summons_delivered", {"house": String(e["house"])})
+				return Msg.make("news.courier.summons_delivered", {"house": e.house})
 			"fuse":
-				return Msg.make("news.courier.summons_fuse", {"house": String(e["house"])})
+				return Msg.make("news.courier.summons_fuse", {"house": e.house})
 		return ""
-	if e.has("waste"):
-		match String(e.get("type", "")):
+	if e.waste != "":
+		match e.what:
 			"set_out":
-				return Msg.make("news.courier.waste_rides", {"province": String(e["waste"])})
+				return Msg.make("news.courier.waste_rides", {"province": e.waste})
 			"delivered":
-				return Msg.make("news.courier.waste_delivered", {"province": String(e["waste"])})
+				return Msg.make("news.courier.waste_delivered", {"province": e.waste})
 			"lost":
-				return Msg.make("news.courier.waste_lost", {"province": String(e["waste"])})
+				return Msg.make("news.courier.waste_lost", {"province": e.waste})
 			"laid_aside":
-				return Msg.make("news.courier.waste_laid_aside", {"province": String(e["waste"])})
+				return Msg.make("news.courier.waste_laid_aside", {"province": e.waste})
 			"fuse":
-				return Msg.make("news.courier.waste_fuse", {"province": String(e["waste"])})
+				return Msg.make("news.courier.waste_fuse", {"province": e.waste})
 		return ""
-	if e.has("battle_place"):
+	if not Msg.is_blank(e.battle_place):
 		return __report_headline(repo, e)
-	var regiment: Variant = recipient(String(e.get("regiment", "")))
-	match String(e.get("type", "")):
+	var regiment: Variant = recipient(e.regiment)
+	match e.what:
 		"set_out":
-			if not Msg.is_blank(e.get("place", "")):
-				if int(e.get("capital", 0)) == 1:
-					return Msg.make("news.courier.spy_leaves_capital", {"place": e["place"]})
-				return Msg.make("news.courier.spy_rides", {"place": e["place"]})
-			if String(e.get("town", "")) != "":
-				if int(e.get("capital", 0)) == 1:
-					return Msg.make("news.courier.supply_leaves_capital", {"town": String(e["town"]), "regiment": regiment})
-				return Msg.make("news.courier.supply_rides", {"town": String(e["town"]), "regiment": regiment})
-			if int(e.get("capital", 0)) == 1:
+			if not Msg.is_blank(e.place):
+				if e.from_capital:
+					return Msg.make("news.courier.spy_leaves_capital", {"place": e.place})
+				return Msg.make("news.courier.spy_rides", {"place": e.place})
+			if e.town != "":
+				if e.from_capital:
+					return Msg.make("news.courier.supply_leaves_capital", {"town": e.town, "regiment": regiment})
+				return Msg.make("news.courier.supply_rides", {"town": e.town, "regiment": regiment})
+			if e.from_capital:
 				return Msg.make("news.courier.leaves_capital", {"regiment": regiment})
 			return Msg.make("news.courier.rides", {"regiment": regiment})
 		"spy_report":
-			return Msg.make("news.courier.spy_reports", {"place": e.get("place", "")})
+			return Msg.make("news.courier.spy_reports", {"place": e.place})
 		"delivered":
-			if String(e.get("town", "")) != "":
-				return Msg.make("news.courier.supply_delivered", {"regiment": regiment, "town": String(e["town"])})
+			if e.town != "":
+				return Msg.make("news.courier.supply_delivered", {"regiment": regiment, "town": e.town})
 			if Msg.is_message(regiment):
 				return Msg.make("news.courier.letter_delivered", {"recipient": regiment})
 			return Msg.make("news.courier.delivered", {"regiment": regiment})
 		"stale":
 			return Msg.make("news.courier.stale", {"regiment": regiment})
 		"lapsed":
-			if Msg.is_blank(e.get("why", "")):
+			if Msg.is_blank(e.why):
 				return Msg.make("news.courier.seat_lapsed", {"regiment": regiment})
-			return Msg.make("news.courier.lapsed", {"regiment": regiment, "why": e["why"]})
+			return Msg.make("news.courier.lapsed", {"regiment": regiment, "why": e.why})
 		"lost":
 			return Msg.make("news.courier.lost", {"regiment": regiment})
 		"fuse":
-			if not Msg.is_blank(e.get("place", "")):
-				return Msg.make("news.courier.spy_fuse", {"place": e["place"]})
+			if not Msg.is_blank(e.place):
+				return Msg.make("news.courier.spy_fuse", {"place": e.place})
 			if Msg.is_message(regiment):
 				return Msg.make("news.courier.letter_fuse", {"recipient": regiment})
 			return Msg.make("news.courier.fuse", {"regiment": regiment})
 		"slow":
-			var wx: Variant = WeatherKind.label_of(repo, String(e.get("weather", "")))
-			if not Msg.is_blank(e.get("place", "")):
-				return Msg.make("news.courier.spy_slow", {"place": e["place"], "weather_lower": wx})
+			var wx: Variant = WeatherKind.label_of(repo, e.weather)
+			if not Msg.is_blank(e.place):
+				return Msg.make("news.courier.spy_slow", {"place": e.place, "weather_lower": wx})
 			return Msg.make("news.courier.slow", {"regiment": regiment, "weather_lower": wx})
 	return ""
 
 
 ## The line for a battle report's courier: it names the battle's place.
-static func __report_headline(repo: DataRepository, e: Dictionary) -> Variant:
-	var words := {"place": e["battle_place"]}
-	match String(e["type"]):
+static func __report_headline(repo: DataRepository, e: KernelEvent.OfCourier) -> Variant:
+	var words := {"place": e.battle_place}
+	match e.what:
 		"set_out":
 			return Msg.make("news.courier.report_rides", words)
 		"delivered":
@@ -191,21 +190,21 @@ static func __report_headline(repo: DataRepository, e: Dictionary) -> Variant:
 		"fuse":
 			return Msg.make("news.courier.report_fuse", words)
 		"slow":
-			words["weather_lower"] = WeatherKind.label_of(repo, String(e["weather"]))
+			words["weather_lower"] = WeatherKind.label_of(repo, e.weather)
 			return Msg.make("news.courier.report_slow", words)
 	return ""
 
 
 ## A decree's courier in the news (headline): the law by its label, the
 ## place by its name.
-static func __law_headline(repo: DataRepository, e: Dictionary) -> Variant:
-	var law := String(e["law"])
-	var target := String(e.get("regiment", ""))
+static func __law_headline(repo: DataRepository, e: KernelEvent.OfCourier) -> Variant:
+	var law := e.law
+	var target := e.regiment
 	var place := LawDecrees.place_label(repo, null, target)
 	var to_place := target.begins_with(LawsHeld.PROVINCE_PREFIX) or target.begins_with(LawsHeld.TOWN_PREFIX)
-	match String(e.get("type", "")):
+	match e.what:
 		"set_out":
-			if int(e.get("capital", 0)) == 1:
+			if e.from_capital:
 				return Msg.make("news.decree.courier_leaves_capital", {"place": place, "law_label": law})
 			return Msg.make("news.decree.courier_rides", {"place": place, "law_label": law})
 		"delivered":
@@ -223,7 +222,7 @@ static func __law_headline(repo: DataRepository, e: Dictionary) -> Variant:
 		"fuse":
 			return Msg.make("news.decree.fuse", {"law_label": law, "place": place})
 		"slow":
-			var wx: Variant = WeatherKind.label_of(repo, String(e.get("weather", "")))
+			var wx: Variant = WeatherKind.label_of(repo, e.weather)
 			return Msg.make("news.decree.slow", {"law_label": law, "place": place, "weather_lower": wx})
 	return ""
 

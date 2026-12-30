@@ -6,22 +6,29 @@ extends RefCounted
 ## framed in rubric; a click on a land cell lays its
 ## sheet (after the war marker is tossed onto it). Pure: an Image and a pick
 ## (the letters and numbers are Label3Ds, WarRoomWall). The chart and the wall map
-## are painted when the room first opens, from the pack and its balance alone: they
+## are painted by the room's first opening, from the pack and its balance alone: they
 ## show no border and nothing of a campaign, so no conquest makes them stale. A
-## background thread may paint them (WarPictures): what lies in the kernel's caches
-## (`ruling_of`) and the relief bitmap (WarRoomTable.relief_of) are handed in.
+## background thread paints them (WarPictures), while a save may bring another pack: what
+## a pack has (`ruling_of`, `world_of`, the relief bitmap, WarRoomTable.relief_of) is handed in.
 
 
 ## The chart's lines, pack px: the graticule's columns and rows, and the cells
-## that have a sheet.
+## that have a sheet; and the size of the `world` they rule.
 class Ruling extends RefCounted:
 	var columns := PackedFloat32Array()
 	var rows := PackedFloat32Array()
 	var cells: Array[Rect2] = []
+	var world := Vector2.ONE
+
+
+## The pack's width and height, pack px.
+static func world_of(repo: DataRepository) -> Vector2:
+	return Vector2(float(repo.map_info.get("width", "1")), float(repo.map_info.get("height", "1")))
 
 
 static func ruling_of(repo: DataRepository) -> Ruling:
 	var out := Ruling.new()
+	out.world = world_of(repo)
 	var deg := repo.bal("war_sheet_deg")
 	var g := MapCoords.grid_size(repo, deg)
 	for col in g.x + 1:
@@ -34,8 +41,8 @@ static func ruling_of(repo: DataRepository) -> Ruling:
 
 
 static func image(repo: DataRepository, relief: Image, ruling: Ruling, px: int) -> Image:
-	var w := float(repo.map_info.get("width", "1"))
-	var h := float(repo.map_info.get("height", "1"))
+	var w := ruling.world.x
+	var h := ruling.world.y
 	var ih := int(round(float(px) * h / w))
 	var pal: Dictionary = LookTables.all().war_palette
 	var paper: Color = pal.get("parchment", pal["paper"])
@@ -47,7 +54,7 @@ static func image(repo: DataRepository, relief: Image, ruling: Ruling, px: int) 
 	for at in ruling.rows:
 		_blend_rect(img, Rect2i(0, clampi(int(at * k), 0, ih - 1), px, 1), faint)
 	var rubric: Color = pal["rubric"]
-	rubric.a = repo.bal("war_chart_frame_alpha")   # the cells stay second to the coast
+	rubric.a = LookTables.number("war_chart_frame_alpha")   # the cells stay second to the coast
 	for r in ruling.cells:
 		var a := Vector2i(r.position * k).clamp(Vector2i.ZERO, Vector2i(px - 1, ih - 1))
 		var b := (Vector2i(r.end * k) - Vector2i(1, 1)).clamp(Vector2i.ZERO, Vector2i(px - 1, ih - 1))
@@ -62,9 +69,9 @@ static func image(repo: DataRepository, relief: Image, ruling: Ruling, px: int) 
 ## The WALL MAP: the same continent
 ## on parchment with no cells, `px` across, filling a sheet of `aspect` (w / h)
 ## — a pack of another shape is centred on the parchment, never stretched.
-static func wall_image(repo: DataRepository, relief: Image, px: int, aspect: float) -> Image:
-	var w := float(repo.map_info.get("width", "1"))
-	var h := float(repo.map_info.get("height", "1"))
+static func wall_image(repo: DataRepository, relief: Image, world: Vector2, px: int, aspect: float) -> Image:
+	var w := world.x
+	var h := world.y
 	var pal: Dictionary = LookTables.all().war_palette
 	var paper: Color = pal.get("parchment", pal["paper"])
 	var age: Color = pal.get("parchment_age", pal["paper_age"])
@@ -82,7 +89,7 @@ static func wall_image(repo: DataRepository, relief: Image, px: int, aspect: flo
 		var sheet := _parchment(repo, relief, px, ch, paper, age, at.y, at.y + covered)
 		sheet.blit_rect(map, Rect2i(Vector2i.ZERO, map.get_size()), at)
 		map = sheet
-	_burn_rim(map, pal["ink"], int(repo.bal("war_wall_map_rim_px")), repo.bal("war_wall_map_rim_alpha"))
+	_burn_rim(map, pal["ink"], int(LookTables.number("war_wall_map_rim_px")), LookTables.number("war_wall_map_rim_alpha"))
 	map.generate_mipmaps()
 	return map
 
@@ -113,27 +120,27 @@ static func _parchment(repo: DataRepository, relief: Image, px: int, ih: int, pa
 	var pal: Dictionary = LookTables.all().war_palette
 	var sea_ink: Color = pal["sea_ink"]
 	var coast_ink := (pal["ink"] as Color).darkened(0.3)
-	var lit := paper.lightened(repo.bal("war_chart_land_lift"))
+	var lit := paper.lightened(LookTables.number("war_chart_land_lift"))
 	var noise := FastNoiseLite.new()
 	noise.seed = 1201
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	noise.fractal_octaves = 4
-	noise.frequency = repo.bal("war_chart_blotch_freq") / float(px)
+	noise.frequency = LookTables.number("war_chart_blotch_freq") / float(px)
 	var blotch := noise.get_image(px, ih).get_data()   # L8, normalised
 	# the land mask at the bitmap's own size, shrunk to the chart smoothly
 	# (an even, antialiased coast), then blurred at two reaches for the
 	# shore's two water lines; no bitmap is a sea with no wash
 	var mask := _land_mask(repo, relief)
-	var wash := repo.bal("war_chart_sea_wash") if mask != null else 0.0
+	var wash := LookTables.number("war_chart_sea_wash") if mask != null else 0.0
 	if mask == null:
 		mask = Image.create(px, ih, false, Image.FORMAT_L8)
 	mask.resize(px, ih, Image.INTERPOLATE_LANCZOS)
 	var land := mask.get_data()
-	var near := _blurred(mask, repo.bal("war_chart_water_near_px"))
-	var far := _blurred(mask, repo.bal("war_chart_water_far_px"))
-	var line_a := repo.bal("war_chart_water_line_alpha")
-	var coast_a := repo.bal("war_chart_coast_alpha")
-	var mottle := repo.bal("war_parchment_mottle")
+	var near := _blurred(mask, LookTables.number("war_chart_water_near_px"))
+	var far := _blurred(mask, LookTables.number("war_chart_water_far_px"))
+	var line_a := LookTables.number("war_chart_water_line_alpha")
+	var coast_a := LookTables.number("war_chart_coast_alpha")
+	var mottle := LookTables.number("war_parchment_mottle")
 	# by blotch step: the bare parchment, and the finished open sea and open land
 	var bare := PackedColorArray()
 	var open_sea := PackedInt32Array()
@@ -246,7 +253,7 @@ static func _blend_rect(img: Image, r: Rect2i, c: Color) -> void:
 static func sheet_at_uv(repo: DataRepository, uv: Vector2) -> int:
 	if uv.x < 0.0 or uv.y < 0.0 or uv.x >= 1.0 or uv.y >= 1.0:
 		return -1
-	var p := uv * Vector2(float(repo.map_info.get("width", "1")), float(repo.map_info.get("height", "1")))
+	var p := uv * world_of(repo)
 	var at := MapCoords.cell_of(repo, p, repo.bal("war_sheet_deg"))
 	for s: Dictionary in WarSheets.series(repo):
 		if int(s["col"]) == at.x and int(s["row"]) == at.y:
@@ -256,6 +263,6 @@ static func sheet_at_uv(repo: DataRepository, uv: Vector2) -> int:
 
 ## A sheet's cell over the map, in chart UV.
 static func uv_of_cell(repo: DataRepository, sheet: Dictionary) -> Rect2:
-	var size := Vector2(float(repo.map_info.get("width", "1")), float(repo.map_info.get("height", "1")))
+	var size := world_of(repo)
 	var c: Rect2 = sheet["cell"]
 	return Rect2(c.position / size, c.size / size)

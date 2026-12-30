@@ -37,7 +37,7 @@ const __AT_WORK := [HostMind.MODE_SIEGE, HostMind.MODE_RAID, HostMind.MODE_HOLD]
 
 ## Once a day, after the day's battles (`battle_events`) and raids.
 static func settle_day(repo: DataRepository, state: GameState, battle_events: Array[BattleNews] = []) -> void:
-	__note_what_they_did(state, battle_events)
+	__note_what_they_did(state, StoryNews.battles_over(state))
 	__note_lost_fields(repo, state, battle_events)
 	for h: String in HostMind.hosts_in(repo, state, RaidHost.ROLE_RAIDER):
 		if state.ai_hosts[h].beat_day >= 0 or not gone(repo, state, h):
@@ -75,13 +75,13 @@ static func __settle_invasion(repo: DataRepository, state: GameState) -> void:
 
 
 ## Marks the first day a host fought a battle ended today, besieged or raided.
-static func __note_what_they_did(state: GameState, battle_events: Array[BattleNews]) -> void:
+static func __note_what_they_did(state: GameState, over: Array[BattleNews]) -> void:
 	var busy := {}
 	for h: String in state.ai_hosts:
 		if state.ai_hosts[h].mode in __AT_WORK:
 			busy[h] = true
-	for e in battle_events:
-		if not e is BattleNews.Over or (e as BattleNews.Over).rounds == 0:
+	for e in over:
+		if (e as BattleNews.Over).rounds == 0:
 			continue
 		for side: String in Battle.SIDES:
 			for code in e.units_of(side):

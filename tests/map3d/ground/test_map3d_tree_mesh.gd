@@ -87,9 +87,9 @@ func test_a_species_has_map3d_tree_variants_layouts_that_differ() -> void:
 	var repo := SuiteData.repo()
 	var row := Map3DTables.all().tree_species[0]
 	var seen := {}
-	for v in int(repo.bal("map3d_tree_variants")):
+	for v in int(LookTables.number("map3d_tree_variants")):
 		seen[Map3DTreeCards.layout(row, v).centres] = true
-	assert_eq(seen.size(), int(repo.bal("map3d_tree_variants")))
+	assert_eq(seen.size(), int(LookTables.number("map3d_tree_variants")))
 	assert_eq(Map3DTreeCards.layout(row, 0).centres, Map3DTreeCards.layout(row, 0).centres, "the same every time")
 	assert_ne(Map3DTreeCards.layout(Map3DTables.all().tree_species[1], 0).centres, Map3DTreeCards.layout(row, 0).centres,
 		"two species never share a layout")
@@ -120,8 +120,8 @@ func test_clumps_of_as_many_crowns_share_a_multimesh() -> void:
 		for j in mm.instance_count:
 			var line := int(mm.buffer[j * Map3DLayerTrees.BUFFER_STRIDE + 15])
 			@warning_ignore("integer_division")
-			var species: TreeSpecies = drawn[line / int(repo.bal("map3d_tree_variants"))]
-			var layout := Map3DTreeCards.layout(species, line % int(repo.bal("map3d_tree_variants")))
+			var species: TreeSpecies = drawn[line / int(LookTables.number("map3d_tree_variants"))]
+			var layout := Map3DTreeCards.layout(species, line % int(LookTables.number("map3d_tree_variants")))
 			assert_eq(layout.centres.size() * 4, mm.mesh.surface_get_array_len(0), "a card for each of its crowns")
 			var last := layout.centres.size() - 1
 			var texel := book.get_pixel(last * Map3DTreeCards.TEXELS, line)
@@ -154,11 +154,11 @@ func test_a_gardens_tree_keeps_its_card_inside_the_walls() -> void:
 	assert_eq(own.size(), 1, "one species of habit garden")
 	var species: TreeSpecies = own[0]
 	var reach := 0.0  # how far a card of the species reaches from its foot, in its own metres
-	for v in int(repo.bal("map3d_tree_variants")):
+	for v in int(LookTables.number("map3d_tree_variants")):
 		var layout := Map3DTreeCards.layout(species, v)
 		assert_eq(layout.halves.size(), 1, "one crown")
 		reach = maxf(reach, Vector2(layout.centres[0].x, layout.centres[0].z).length() + layout.halves[0])
-	var largest := repo.bal("map3d_tree_scale") * (1.0 + repo.bal("map3d_tree_size_spread"))
+	var largest := LookTables.number("map3d_tree_scale") * (1.0 + LookTables.number("map3d_tree_size_spread"))
 	var garden := Map3DTables.all().houses["garden"]
 	var half := Vector2(garden.width_m, garden.depth_m) * 0.5  # across, and the way it faces
 	var gardens: Array = []

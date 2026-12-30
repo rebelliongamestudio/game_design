@@ -5,6 +5,7 @@ extends GutTest
 
 const SuiteData := preload("res://tests/suite_data.gd")
 const StateRules := preload("res://tools/state_rules.gd")
+const Play := preload("res://tests/invasion_play.gd")
 
 const ANSEL := "char_player_ansel_harrow"
 const EDGAR := "char_lord_edgar"
@@ -141,6 +142,49 @@ func test_an_officer_leaves_his_regiment() -> void:
 	assert_eq(TickEngine.new(data).resolve_day(s).status, "complete")
 
 
+## An officer whose regiment stands in a battle or holds a town under siege is not taken from it. A reprimand
+## reaches him there.
+func test_an_officer_in_a_battle_or_a_siege_is_not_taken() -> void:
+	var code := s.military_cohorts[MilitaryIndex.cohorts_of(s, ANSEL)[0]].unit_code
+	var refused := Msg.make("order.refused.punish_engaged", {"character": ANSEL, "regiment": code})
+	var fighting := s.copy()
+	Play.in_battle(fighting, [code])
+	var sieged := s.copy()
+	__besiege(sieged, code)
+	for one: GameState in [fighting, sieged]:
+		assert_eq(sys.validate(__exile(ANSEL), __settled(one)), refused)
+		assert_eq(sys.validate(__jail(ANSEL), __settled(one)), refused)
+		assert_eq(sys.validate(ActionRequest.make(Punishments.ORDER, {}, ANSEL), __settled(one)), Msg.ok())
+	assert_eq(__why(ANSEL), "")
+
+
+## One the enemy holds is not the king's to lock up or send away.
+func test_one_the_enemy_holds_is_not_punished() -> void:
+	var place := String(MilitaryIndex.cohorts_of(s, ANSEL)[0])
+	var foe := String(s.foes.keys()[0])
+	assert_true(PrisonerSystem.capture(data, s, PrisonerSystem.Capture.new("taken", 0, {foe: 1},
+		[MenMove.OfCohort.new(place, "fit", "captured_current", 1)], "taken", {ANSEL: foe})).is_ok())
+	assert_eq(sys.validate(__exile(ANSEL), __settled(s)), Msg.make("order.refused.punish_captive", {"character": ANSEL}))
+	assert_eq(sys.validate(__jail(ANSEL), __settled(s)), Msg.make("order.refused.punish_captive", {"character": ANSEL}))
+
+
+## The raiders' main host lies in siege before the town the regiment `code` holds.
+func __besiege(one: GameState, code: String) -> void:
+	var town := HouseLevies.home_town(data, one, code)
+	var at := Play.town_m(data, town)
+	var host := Play.host(data, "main")
+	Play.place(data, one, code, at, ArmySystem.ORDER_GARRISON)
+	for c: String in HostMind.regiments_of(one, host):
+		Play.place(data, one, c, at, ArmySystem.ORDER_GARRISON)
+	var mind: HostMind = one.ai_hosts[host]
+	mind.mode = HostMind.MODE_SIEGE
+	mind.target_kind = HostMind.KIND_TOWN
+	mind.target_id = town
+	EnemyHostMarch.ensure_deployments(data, one)
+	assert_true(SiegeGround.besieged(data, one, town), "besieged")
+	assert_eq(ArmyGround.garrison_town(data, one, code), town)
+
+
 func test_legitimacy_pays_less_where_the_king_has_proof() -> void:
 	for case: Array in [[func(_one: GameState) -> void: pass, "exile_legitimacy"],
 			[func(one: GameState) -> void: one.caught.append(CaughtSkim.new(CHANCELLOR, "taxes", 1, 50)), "exile_legitimacy_proven"],
@@ -200,7 +244,7 @@ func test_a_cell_and_the_way_out_of_it() -> void:
 	assert_true(sys.execute(__jail(ANSEL), __settled(s)).ok)
 	assert_eq(float(s.metrics["legitimacy"]) - before, data.bal("imprison_legitimacy"))
 	assert_true((s.characters[ANSEL] as Character).is_held())
-	assert_true(Punishments.in_a_cell(s, ANSEL))
+	assert_true(FactionSystem.in_a_cell(s, ANSEL))
 	assert_true(TriggerDsl.evaluate("held=" + ANSEL, s, data), "the story reads the same mark")
 	assert_eq(Tie.edge(s, EDGAR, KING).type, Tie.FEUD)
 	s.cooldowns.clear()
@@ -223,7 +267,7 @@ func test_a_cell_and_the_way_out_of_it() -> void:
 ## Whom the story put in a cell the king may let go once no scene counts on finding them there.
 func test_the_storys_prisoners_are_the_kings_too() -> void:
 	EventEffects.apply("hold:%s:taken; leave_court:%s:taken" % [CHANCELLOR, CHANCELLOR], s, data)
-	assert_true(Punishments.in_a_cell(s, CHANCELLOR))
+	assert_true(FactionSystem.in_a_cell(s, CHANCELLOR))
 	s.tick = 13
 	assert_eq(Msg.key_of(sys.validate(__free(CHANCELLOR), __settled(s))), "order.refused.punish_unsettled")
 	s.tick = 17
@@ -236,9 +280,9 @@ func test_the_storys_prisoners_are_the_kings_too() -> void:
 func test_a_hostage_at_court_can_go_to_a_cell() -> void:
 	FactionSystem.end(data, s, PARTY, "it broke up")
 	EventEffects.apply("hold:char_aymer:his father's sake", s, data)
-	assert_false(Punishments.in_a_cell(s, "char_aymer"))
+	assert_false(FactionSystem.in_a_cell(s, "char_aymer"))
 	assert_true(sys.execute(__jail("char_aymer"), __settled(s)).ok)
-	assert_true(Punishments.in_a_cell(s, "char_aymer"))
+	assert_true(FactionSystem.in_a_cell(s, "char_aymer"))
 
 
 ## What the person's page offers: the cell and the border, or for one he holds the way out.

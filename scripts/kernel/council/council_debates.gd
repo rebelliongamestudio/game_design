@@ -1,7 +1,7 @@
 class_name CouncilDebates
 extends RefCounted
 ## Council debates (COUNCIL_SYSTEM.md, "Council debates"): two ministers whom one decision of
-## the king's moved opposite ways fall out over it, and he rules by COUNCIL_DEBATE_RULE.
+## the king's moved opposite ways fall out over it, and he rules (DebateRuleOrder).
 ## One stands at a time (GameState.debate); after it the council rests for the order's own
 ## cooldown. No random number. The lines and what a ruling moves are the `debate_*` rows of
 ## data/council/balance.csv.
@@ -69,7 +69,7 @@ static func clash(data: DataRepository, state: GameState, sig: Dictionary, drift
 
 ## Whether the decree quarrelled over can still be taken back: it is the one that stands, the king
 ## has not decreed that law anew.
-static func __withdrawable(state: GameState, debate: CouncilDebate) -> bool:
+static func withdrawable(state: GameState, debate: CouncilDebate) -> bool:
 	if debate.law == "":
 		return false
 	var now: LawDecree = state.law_decree.get(debate.law)
@@ -86,19 +86,6 @@ static func can_withdraw(answers: Array[OrderOffer]) -> bool:
 	return answers.any(func(offer: OrderOffer) -> bool: return withdraws(offer.request.params))
 
 
-## Why COUNCIL_DEBATE_RULE is refused, Msg.ok() when it may be given.
-static func refusal(state: GameState, params: Dictionary) -> Dictionary:
-	var debate := standing(state)
-	if debate == null:
-		return Msg.make("order.refused.no_debate")
-	var side := str(params.get("side", ""))
-	if side != NEITHER and not debate.has(side):
-		return Msg.make("order.refused.debate_bad_side", {"character": debate.favours, "character_to": debate.opposes})
-	if withdraws(params) and (side != debate.opposes or not __withdrawable(state, debate)):
-		return Msg.make("order.refused.debate_nothing_to_withdraw")
-	return Msg.ok()
-
-
 ## The king's answers to the debate that broke out on `day`; none once it is over. Over a decree that
 ## still stands there is one more: for the one against it, and the decree taken back.
 static func offers(state: GameState, day: int) -> Array[OrderOffer]:
@@ -108,42 +95,10 @@ static func offers(state: GameState, day: int) -> Array[OrderOffer]:
 		return out
 	for who: String in [debate.favours, debate.opposes]:
 		out.append(OrderOffer.make(RULE, {"side": who}, Msg.make("letter.order.debate_side", {"character": who})))
-	if __withdrawable(state, debate):
+	if withdrawable(state, debate):
 		out.append(OrderOffer.make(RULE, {"side": debate.opposes, "withdraw": true},
 			Msg.make("letter.order.debate_withdraw", {"character": debate.opposes})))
 	out.append(OrderOffer.make(RULE, {"side": NEITHER}, Msg.make("letter.order.debate_neither")))
-	return out
-
-
-## The king's ruling for `side`, one of the two or NEITHER, with the decree taken back if
-## `withdraw` (the caller has asked `refusal`): what it moved.
-static func rule(data: DataRepository, state: GameState, side: String, withdraw := false) -> Array[Effect]:
-	var debate := standing(state)
-	state.debate = null
-	if side == NEITHER:
-		return __undecided(data, state, debate, "opinion.reason.debate_neither")
-	var beaten := debate.other(side)
-	var out: Array[Effect] = [
-		__opinion(data, state, debate, side, "debate_side_opinion", "opinion.reason.debate_upheld"),
-		__opinion(data, state, debate, beaten, "debate_against_opinion", "opinion.reason.debate_overruled"),
-		__tie(data, state, debate, beaten, "debate_against_tie", "opinion.reason.debate_beaten_by"),
-		__tie(data, state, debate, side, "debate_side_tie", "opinion.reason.debate_argued"),
-	]
-	if withdraw:
-		out.append_array(__withdraw(data, state, debate))
-	return out
-
-
-## What stood before is decreed again, as an answer in council decrees (EventEffects, `decree:`):
-## the order's price and couriers, and neither the law's cooldown nor a short treasury refuses it.
-## It is what the one against asks for, so its price never lowers their regard.
-static func __withdraw(data: DataRepository, state: GameState, debate: CouncilDebate) -> Array[Effect]:
-	var out: Array[Effect] = []
-	out.append_array(OrderCosts.charge(data, state, CourierOrder.Decree.ACTION, "", debate.opposes))
-	var sent := EventEffects.send_decree(data, state, out, debate.law,
-		LawRule.canonical(data, debate.law, debate.was), debate.opposes)
-	out.append(sent)
-	out.append(Effect.Note.new("law", sent.reason))
 	return out
 
 
@@ -161,23 +116,24 @@ static func settle_month(data: DataRepository, state: GameState) -> Array[Change
 	if debate == null:
 		return out
 	state.cooldowns[RULE] = state.tick + data.actions[RULE].cooldown_ticks
-	for effect in __undecided(data, state, debate, "opinion.reason.debate_unheard"):
+	for effect in undecided(data, state, debate, "opinion.reason.debate_unheard"):
 		if effect is Change.OfRelationship:
 			out.append(effect)
 	return out
 
 
 ## Neither has his way: a little lost with both, and between them.
-static func __undecided(data: DataRepository, state: GameState, debate: CouncilDebate, why: String) -> Array[Effect]:
+static func undecided(data: DataRepository, state: GameState, debate: CouncilDebate, why: String) -> Array[Effect]:
 	var out: Array[Effect] = []
 	for who: String in [debate.favours, debate.opposes]:
-		out.append(__opinion(data, state, debate, who, "debate_neither_opinion", why))
+		out.append(move_opinion(data, state, debate, who, "debate_neither_opinion", why))
 	for who: String in [debate.favours, debate.opposes]:
-		out.append(__tie(data, state, debate, who, "debate_neither_tie", "opinion.reason.debate_argued"))
+		out.append(move_tie(data, state, debate, who, "debate_neither_tie", "opinion.reason.debate_argued"))
 	return out
 
 
-static func __opinion(data: DataRepository, state: GameState, debate: CouncilDebate, who: String,
+## What `who`, one of the two, thinks of the king after it: `figure` of the balance, for `why`.
+static func move_opinion(data: DataRepository, state: GameState, debate: CouncilDebate, who: String,
 		figure: String, why: String) -> Change.OfOpinion:
 	var delta := int(data.bal(figure))
 	var reason := Msg.make(why, {"character": debate.other(who), "label": debate.label})
@@ -188,7 +144,7 @@ static func __opinion(data: DataRepository, state: GameState, debate: CouncilDeb
 
 
 ## What `who` feels for the one he argued with.
-static func __tie(data: DataRepository, state: GameState, debate: CouncilDebate, who: String,
+static func move_tie(data: DataRepository, state: GameState, debate: CouncilDebate, who: String,
 		figure: String, why: String) -> Change.OfRelationship:
 	var delta := data.bal(figure)
 	var reason := Msg.make(why, {"label": debate.label})

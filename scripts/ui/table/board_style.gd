@@ -19,9 +19,9 @@ static func make(margin_h: float, margin_v: float) -> BoardStyle:
 	if ResourceLoader.exists(WarTableBackdrop.ART_PATH):
 		s.texture = load(WarTableBackdrop.ART_PATH)
 	s.tint = UiPalette.table_color("board", s.tint)
-	s.shadow_offset = Vector2(WarTable.num("ui_table_shadow_dx", 6.0), WarTable.num("ui_table_shadow_dy", 10.0)) * 0.6
-	s.shadow_alpha = WarTable.num("ui_table_shadow_alpha", 0.34)
-	s.nail_px = WarTable.num("ui_board_nail_px", 7.0)
+	s.shadow_offset = Vector2(LookTables.number("ui_table_shadow_dx"), LookTables.number("ui_table_shadow_dy")) * 0.6
+	s.shadow_alpha = LookTables.number("ui_table_shadow_alpha")
+	s.nail_px = LookTables.number("ui_board_nail_px")
 	s.brass = [UiPalette.table_color("brass_light", s.brass[0]),
 		UiPalette.table_color("brass_mid", s.brass[1]),
 		UiPalette.table_color("brass_dark", s.brass[2])]

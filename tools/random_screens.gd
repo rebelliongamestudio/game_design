@@ -29,6 +29,7 @@ extends SceneTree
 ## The look and the frame times are never judged: nothing is drawn headless.
 
 const RandomOrders := preload("res://tools/random_orders.gd")
+const SetNumber := preload("res://tools/set_number.gd")
 const RandomMap := preload("res://tools/random_map.gd")
 const PackNames := preload("res://tests/pack_names.gd")
 
@@ -81,7 +82,7 @@ func __walk() -> void:
 	__session = Session.make_on(holder)
 	var with_map := __arg("--map", "0") == "1"
 	if not with_map:
-		__session.kernel.data.balance["map3d_default"] = 0.0   # the 3D map stays unloaded
+		SetNumber.to(__session.kernel.data, "map3d_default", 0.0)   # the 3D map stays unloaded
 	__session.save_path = dir.path_join("save.json")
 	__orders = RandomOrders.new(__session.kernel.data, seed_value * 7919)
 	__root = load("res://scenes/game_root.tscn").instantiate()
@@ -221,7 +222,7 @@ func __reach(b: BaseButton) -> bool:
 		if up is CanvasItem and not (up as CanvasItem).visible:
 			return false
 		if up is SubViewport:
-			return __root.war_room_screen().facing_board()
+			return __root.war_room_is_open() and __root.war_room_screen().facing_board()
 		if up is ScrollContainer:
 			(up as ScrollContainer).ensure_control_visible(b)
 		up = up.get_parent()
@@ -327,7 +328,7 @@ func __read_english() -> void:
 	var word := RegEx.create_from_string("[A-Za-z]{3,}")
 	for n: Node in __root.find_children("*", "Control", true, false):
 		var c := n as Control
-		if not c.is_visible_in_tree() or (c.get_viewport() is SubViewport and not __root.war_room_screen().visible):
+		if not c.is_visible_in_tree() or (c.get_viewport() is SubViewport and not __root.war_room_is_open()):
 			continue
 		var text := ""
 		if c is Label:

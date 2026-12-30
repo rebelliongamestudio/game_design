@@ -5,9 +5,6 @@ extends StateRecord
 ## `kind` is "line" for blocks hand to hand, else the blow that reaches them
 ## (BattlePairs.struck). A StateRecord.
 
-const ALWAYS: Array[String] = ["kind", "file", "att", "def", "att_flank", "def_flank", "att_shots",
-	"def_shots"]
-const FLAT: Array[String] = ["outcome"]
 
 var kind := "line"
 var file := 0
@@ -17,14 +14,13 @@ var att_flank: Array[String] = []
 var def_flank: Array[String] = []
 var att_shots: Array[String] = []
 var def_shots: Array[String] = []
+@export_group(FLAT_PARTS)
 var outcome: Outcome = null   ## null until it is resolved
 
 
 ## What a resolved fight came to: the powers, the draw, its tier and what each unit in it takes.
 class Outcome:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["att_power", "def_power", "odds", "roll", "eff", "tier",
-		"loss_permille", "morale", "wounded_share_permille"]
 	var att_power := 0
 	var def_power := 0
 	var odds := 0
@@ -34,17 +30,6 @@ class Outcome:
 	var loss_permille: Dictionary = {}   ## {unit: permille of its men}
 	var morale: Dictionary = {}          ## {unit: morale points}
 	var wounded_share_permille := 0
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _flat() -> Array[String]:
-	return FLAT
 
 
 func _new_part(_field: String) -> StateRecord:

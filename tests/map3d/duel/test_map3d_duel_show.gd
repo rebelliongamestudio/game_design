@@ -128,8 +128,8 @@ func test_every_arm_has_its_cheer() -> void:
 
 func test_the_phases_fit_the_show() -> void:
 	var repo := SuiteData.repo()
-	assert_lte(repo.bal("map3d_duel_ride_s") + 3.0 * repo.bal("map3d_duel_pass_s") + repo.bal("map3d_duel_fate_s")
-		+ repo.bal("map3d_duel_return_s"), repo.bal("map3d_duel_show_s"), "three passes and the fate fit in the show")
+	assert_lte(LookTables.number("map3d_duel_ride_s") + 3.0 * LookTables.number("map3d_duel_pass_s") + LookTables.number("map3d_duel_fate_s")
+		+ LookTables.number("map3d_duel_return_s"), LookTables.number("map3d_duel_show_s"), "three passes and the fate fit in the show")
 
 
 ## On wide ground, after three passes, a prisoner and his captor are still led all the way to
@@ -146,19 +146,19 @@ func test_a_prisoner_reaches_the_line_on_wide_ground() -> void:
 	var riders := show.riders()
 	var reach := 3.0 * 2.0 * _half((riders[0] as Node3D).global_basis.get_scale().x).y  # three horse lengths
 	var anim := Map3DUnits.find_anim(riders[0])
-	var walk := repo.bal("map3d_duel_walk_stride_m") / anim.get_animation(Map3DAnimator.clip_named(anim, "MARCH_WALK")).length \
+	var walk := LookTables.number("map3d_duel_walk_stride_m") / anim.get_animation(Map3DAnimator.clip_named(anim, "MARCH_WALK")).length \
 		* (riders[0] as Node3D).global_basis.get_scale().x
 	# from the middle to the line at a natural walk takes longer than all the show leaves after the passes
-	assert_gt(_xz(riders[0]).distance_to(line) / 2.0 / walk, repo.bal("map3d_duel_show_s") - repo.bal("map3d_duel_ride_s")
-		- 2.0 * repo.bal("map3d_duel_pass_s") - repo.bal("map3d_duel_return_s"), "the ground is wider than a natural walk fits")
+	assert_gt(_xz(riders[0]).distance_to(line) / 2.0 / walk, LookTables.number("map3d_duel_show_s") - LookTables.number("map3d_duel_ride_s")
+		- 2.0 * LookTables.number("map3d_duel_pass_s") - LookTables.number("map3d_duel_return_s"), "the ground is wider than a natural walk fits")
 	var t := [0.0]
 	var arrived := [INF]
 	var frames := _play_out(show, func(now: Array) -> void:
 		if arrived[0] == INF and maxf(_xz(now[0]).distance_to(line), _xz(now[1]).distance_to(line)) < reach:
 			arrived[0] = t[0]
 		t[0] += STEP)
-	assert_lte(frames, roundi(repo.bal("map3d_duel_show_s") / STEP) + 1, "within the show's seconds (and the frame that ends it)")
-	assert_lte(arrived[0], repo.bal("map3d_duel_show_s") - repo.bal("map3d_duel_return_s") + STEP,
+	assert_lte(frames, roundi(LookTables.number("map3d_duel_show_s") / STEP) + 1, "within the show's seconds (and the frame that ends it)")
+	assert_lte(arrived[0], LookTables.number("map3d_duel_show_s") - LookTables.number("map3d_duel_return_s") + STEP,
 		"both reach the winner's line, and stand there before the show ends")
 
 
@@ -209,8 +209,8 @@ func test_riders_meet_between_the_lines_and_never_leave_that_ground() -> void:
 			nearest[0] = minf(nearest[0], _xz(riders[0]).distance_to(_xz(riders[1]))))
 		assert_lt(nearest[0], span / 3.0, fate + ": the riders meet in the middle")
 		assert_gte(nearest[0], flank - 0.01, fate + ": flank to flank at the closest, never through each other")
-		assert_lte(frames, roundi(f["repo"].bal("map3d_duel_show_s") / STEP) + 1, fate + ": within the show's seconds (and the frame that ends it)")
-		assert_gt(frames * STEP, f["repo"].bal("map3d_duel_ride_s") + 2.0 * f["repo"].bal("map3d_duel_pass_s"), fate + ": all three passes")
+		assert_lte(frames, roundi(LookTables.number("map3d_duel_show_s") / STEP) + 1, fate + ": within the show's seconds (and the frame that ends it)")
+		assert_gt(frames * STEP, LookTables.number("map3d_duel_ride_s") + 2.0 * LookTables.number("map3d_duel_pass_s"), fate + ": all three passes")
 
 
 func test_the_fate_is_shown() -> void:
@@ -314,7 +314,7 @@ func test_the_end_is_untold_until_the_last_blow() -> void:
 	while show.is_untold() and seconds < 60.0:
 		show._process(STEP)
 		seconds += STEP
-	assert_gt(seconds, repo.bal("map3d_duel_ride_s") + 2.0 * repo.bal("map3d_duel_pass_s"), "the ride out and two passes, and the third to its blow")
+	assert_gt(seconds, LookTables.number("map3d_duel_ride_s") + 2.0 * LookTables.number("map3d_duel_pass_s"), "the ride out and two passes, and the third to its blow")
 	assert_true(show.playing(), "the fate is seen after it")
 
 
@@ -392,7 +392,7 @@ func test_the_horn_opens_and_the_crowns_line_cheers_or_groans() -> void:
 		_play_out(show, look)
 		assert_eq(at.keys().size(), 2, winner + ": the horn and one cry")
 		assert_eq(float(at.get(table.of("HORN"), -1.0)), 0.0, winner + ": the horn as the champions ride out")
-		assert_gt(float(at.get(table.of(cry), -1.0)), repo.bal("map3d_duel_ride_s") + repo.bal("map3d_duel_pass_s"),
+		assert_gt(float(at.get(table.of(cry), -1.0)), LookTables.number("map3d_duel_ride_s") + LookTables.number("map3d_duel_pass_s"),
 			winner + ": the " + cry + " at the fate, after the passes")
 		for player: Node in crown.find_children("*", "AudioStreamPlayer3D", false, false):
 			player.free()
@@ -430,8 +430,8 @@ func test_the_winners_line_cheers_at_the_fate() -> void:
 			continue
 		assert_eq(began.size(), won.build.anims.size(), winner + ": every figure of the winner's line cheers")
 		var times: Array = began.values()
-		assert_gt(float(times.min()), repo.bal("map3d_duel_ride_s") + repo.bal("map3d_duel_pass_s"), winner + ": at the fate, after the passes")
-		assert_lte(float(times.max()) - float(times.min()), repo.bal("map3d_duel_cheer_spread_s") + STEP, winner + ": within the spread")
+		assert_gt(float(times.min()), LookTables.number("map3d_duel_ride_s") + LookTables.number("map3d_duel_pass_s"), winner + ": at the fate, after the passes")
+		assert_lte(float(times.max()) - float(times.min()), LookTables.number("map3d_duel_cheer_spread_s") + STEP, winner + ": within the spread")
 		assert_gt(float(times.max()), float(times.min()), winner + ": never all in step")
 
 

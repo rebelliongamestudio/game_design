@@ -25,7 +25,7 @@ func test_the_turn_rate_is_the_compass_key() -> void:
 	await wait_process_frames(1)
 	var r0 := w.rotation
 	w._process(1.0)
-	assert_almost_eq(w.rotation - r0, deg_to_rad(session.kernel.data.bal("map_compass_turn_deg_per_s")), 0.0001)
+	assert_almost_eq(w.rotation - r0, deg_to_rad(LookTables.number("map_compass_turn_deg_per_s")), 0.0001)
 
 func test_overlays_exist_after_the_menu_shows() -> void:
 	GameShell.stepwise_overlays = true

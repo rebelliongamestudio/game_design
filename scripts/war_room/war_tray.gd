@@ -31,7 +31,7 @@ static func of(repo: DataRepository, slots: int) -> WarTray:
 	var cells: Dictionary = {}
 	for s: Dictionary in WarSheets.series(repo):
 		cells[int(s["index"])] = Vector2i(int(s["col"]), int(s["row"]))
-	var most := maxi(1, int(repo.bal("war_tray_max")))
+	var most := maxi(1, int(LookTables.number("war_tray_max")))
 	return WarTray.new(clampi(slots, 1, most), most, cells)
 
 

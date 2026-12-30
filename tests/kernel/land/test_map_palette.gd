@@ -45,7 +45,7 @@ func test_line_colours_are_named() -> void:
 ## name, the same colour; another name, almost surely another hue.
 func test_a_house_colour_is_fixed_by_its_name() -> void:
 	var r := DataRepository.new()
-	r.balance = {"map_manor_house_sat": 0.5, "map_manor_house_val": 0.9}
+	LookTables.numbers.merge({"map_manor_house_sat": 0.5, "map_manor_house_val": 0.9}, true)
 	var a := MapPalette.house_color(r, "Weighhouse")
 	assert_eq(a, MapPalette.house_color(r, "Weighhouse"))
 	assert_ne(a, MapPalette.house_color(r, "Valorin"))

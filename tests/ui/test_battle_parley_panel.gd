@@ -100,7 +100,7 @@ func test_the_duel_is_watched_before_it_is_told() -> void:
 	assert_false(window.visible, "nothing is told while they do")
 	assert_true(watching.visible, "but how to go straight to the outcome")
 	assert_true(session.clock.is_holding("parley_result"))
-	assert_almost_eq(view._ctx.cam.distance, session.kernel.data.bal("map3d_show_camera_m"), 1.0, "the camera is with the riders")
+	assert_almost_eq(view._ctx.cam.distance, LookTables.number("map3d_show_camera_m"), 1.0, "the camera is with the riders")
 	TranslationServer.set_locale("zh")
 	await wait_process_frames(2)
 	assert_false(window.visible, "a change of language tells nothing either")
@@ -206,7 +206,7 @@ func test_opening_frames_the_field() -> void:
 	assert_true(view.is_loaded(), "the fixture world loads")
 	var want := Map3DGeometry.pack_to_world(FixtureWorld.WORLD, (_pending() as DecisionView.Called).place_pack)
 	assert_almost_eq(view.context().cam.target, want, Vector2(1.0, 1.0), "the camera looks at the field between the lines")
-	assert_almost_eq(view.context().cam.distance, session.kernel.data.bal("map3d_parley_camera_m"), 1.0, "from the parley's distance")
+	assert_almost_eq(view.context().cam.distance, LookTables.number("map3d_parley_camera_m"), 1.0, "from the parley's distance")
 
 
 ## The window after its first champion's button was pressed and the result came back.
@@ -300,7 +300,7 @@ func test_showing_the_same_parley_again_leaves_the_camera_where_the_player_put_i
 	wheel.pressed = true
 	view._gui_input(wheel)
 	var moved := view.context().cam.distance
-	assert_ne(moved, session.kernel.data.bal("map3d_parley_camera_m"), "the player zoomed")
+	assert_ne(moved, LookTables.number("map3d_parley_camera_m"), "the player zoomed")
 	root.bottom_bar().button("WAR ROOM").pressed.emit()
 	await wait_process_frames(3)
 	assert_false(parley.visible, "the waiting choice steps aside for the room")

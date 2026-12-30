@@ -29,7 +29,7 @@ static func set_off(repo: DataRepository, piece: Map3DPiece, code: String) -> vo
 	trail.scale = piece.build.node.transform.basis.get_scale().x
 	for i in piece.build.figs.size():
 		trail.men.append(Map3DPiece.Walker.new(trail.places[__slot(piece, i)], float(piece.seat.key[1]),
-			Map3DMarchLag.tau(code, i, repo.bal("map3d_march_lag_min_s"), repo.bal("map3d_march_lag_max_s"))))
+			Map3DMarchLag.tau(code, i, LookTables.number("map3d_march_lag_min_s"), LookTables.number("map3d_march_lag_max_s"))))
 
 
 ## `code`'s men fall in, in the ranks of a regiment before a besieged town, or (not `on`) out into their crowd again: each
@@ -119,8 +119,8 @@ static func follow(repo: DataRepository, man: Map3DPiece.Walker, to: Vector2, v:
 		marching: bool, delta: float) -> void:
 	var steps := maxi(1, ceili(delta / LONGEST_S))
 	var dt := delta / steps
-	var turn := deg_to_rad(repo.bal("map3d_rally_turn_deg_per_s")) * dt
-	var speeds_up := 1.0 - exp(-dt / repo.bal("map3d_march_start_s"))
+	var turn := deg_to_rad(LookTables.number("map3d_rally_turn_deg_per_s")) * dt
+	var speeds_up := 1.0 - exp(-dt / LookTables.number("map3d_march_start_s"))
 	var stands := v.length() < STILL * own
 	var was := man.yaw
 	man.moved = 0.0
@@ -136,7 +136,7 @@ static func follow(repo: DataRepository, man: Map3DPiece.Walker, to: Vector2, v:
 					man.yaw = rotate_toward(man.yaw, yaw, turn)
 				continue
 			want = gap.normalized() * clampf(want.length(), own * TREAD, gap.length() / dt)
-		want = want.limit_length(maxf(v.length() * repo.bal("map3d_march_catch"), own))
+		want = want.limit_length(maxf(v.length() * LookTables.number("map3d_march_catch"), own))
 		man.yaw = rotate_toward(man.yaw, Map3DUnits.facing_yaw(want), turn)
 		var ahead := Vector2(-sin(man.yaw), -cos(man.yaw))
 		var goes := maxf(0.0, want.dot(ahead))
@@ -155,7 +155,7 @@ static func own_pace(piece: Map3DPiece, k: float) -> float:
 ## its middle goes at most `map3d_march_wheel_share` of that on top.
 static func wheel(repo: DataRepository, piece: Map3DPiece, speed: float) -> float:
 	var reach := piece.build.extent.length() * piece.build.node.transform.basis.get_scale().x
-	return repo.bal("map3d_march_wheel_share") * speed / maxf(reach, 0.001)
+	return LookTables.number("map3d_march_wheel_share") * speed / maxf(reach, 0.001)
 
 
 ## The place of man `i` in the crowd (`Lag.slot_of`; his own until the places were taken anew).

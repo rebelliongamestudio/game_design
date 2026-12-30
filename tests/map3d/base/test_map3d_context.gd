@@ -51,9 +51,9 @@ func test_the_scales_default_to_one() -> void:
 
 func test_the_steps_are_the_balance_values() -> void:
 	var q := Map3DQualityView.new(session.kernel.data)
-	assert_eq(q.line_step(), session.kernel.data.bal("map3d_line_step_m"))
-	assert_eq(q.road_step(), session.kernel.data.bal("map3d_road_step_m"))
-	assert_eq(q.river_step(), session.kernel.data.bal("map3d_river_mesh_step_m"))
+	assert_eq(q.line_step(), LookTables.number("map3d_line_step_m"))
+	assert_eq(q.road_step(), LookTables.number("map3d_road_step_m"))
+	assert_eq(q.river_step(), LookTables.number("map3d_river_mesh_step_m"))
 
 
 func test_the_view_hands_out_its_context() -> void:
@@ -69,13 +69,14 @@ func test_the_view_hands_out_its_context() -> void:
 	assert_eq(c.cam.ground_at(v.size * 0.5), v.context().cam.ground_at(v.size * 0.5))
 
 
-func test_the_view_is_fed_the_kernel_revision() -> void:
+func test_the_view_is_told_that_the_state_has_changed() -> void:
 	var c := _view().context()
-	var was := session.kernel.revision
-	assert_eq(int(c.game.revision_fn.call()), was)
+	var was := c.game.revision()
+	assert_gte(was, 0, "it is told, so it may keep what it works out")
+	session.run(&"mark_missives_seen")
+	assert_eq(c.game.revision(), was, "nothing has changed")
 	session.run(&"fixture", [func(st: GameState) -> void: st.metrics = st.metrics.duplicate()])
-	assert_eq(int(c.game.revision_fn.call()), session.kernel.revision)
-	assert_gt(session.kernel.revision, was, "a write moves the revision the map is fed")
+	assert_eq(c.game.revision(), was + 1)
 
 
 func test_an_answer_is_worked_out_once_a_kernel_revision() -> void:
@@ -209,7 +210,7 @@ func test_pick_reach_never_falls_below_the_pick_floor() -> void:
 	var village := _some_burg("village")
 	assert_ne(village, "", "the pack has a village")
 	var r := c.cam.pick_reach_px(Map3DTables.all().settlements["village"], 5000000.0)
-	assert_almost_eq(r, session.kernel.data.bal("map3d_pick_px"), 0.01,
+	assert_almost_eq(r, LookTables.number("map3d_pick_px"), 0.01,
 		"far enough that the footprint's screen size shrinks under the floor")
 
 
@@ -259,7 +260,7 @@ func test_settlement_rects_sizes_on_the_drawn_dot_not_the_footprint() -> void:
 	# map3d_pick_px floor the far view falls back to. 1.4x the floor leaves
 	# room: a capital's built ground is derived from its house COUNT
 	# (house_radius_m), and this is not pinned to one count.
-	assert_gt(reach, session.kernel.data.bal("map3d_pick_px") * 1.4,
+	assert_gt(reach, LookTables.number("map3d_pick_px") * 1.4,
 		"the ground footprint reach is real and large this close, well past the floor")
 	var p := v.size * 0.5  # look_at_pack centres the target on screen
 	for r: Rect2 in c.cam.settlement_rects():

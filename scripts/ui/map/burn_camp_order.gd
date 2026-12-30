@@ -9,7 +9,7 @@ var __near: Array[String] = []
 
 func _init(session: Session, p_host: String) -> void:
 	host = p_host
-	__near = __nearest(session, int(session.kernel.data.bal("ui_sheet_choices")))
+	__near = __nearest(session, int(LookTables.number("ui_sheet_choices")))
 	if not __near.is_empty():
 		chosen = __near[0]
 

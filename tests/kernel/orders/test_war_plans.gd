@@ -238,7 +238,7 @@ func test_no_engine_rule_reads_the_plans() -> void:
 func test_the_piece_nearest_a_point_within_reach() -> void:
 	var at := _land()
 	var id := WarPlans.edit_of(state).place(repo, "infantry", 1000, _foreign(), at, WarGround.on_land(repo, at))
-	var km := repo.bal("war_plan_contact_km")
+	var km := LookTables.number("war_plan_contact_km")
 	var px := km * MapCoords.px_per_unit(repo)
 	assert_same(state.war_plans.piece_near(repo, at + Vector2(px * 0.5, 0), km), state.war_plans.pieces[id])
 	assert_null(state.war_plans.piece_near(repo, at + Vector2(px * 1.5, 0), km), "beyond reach")

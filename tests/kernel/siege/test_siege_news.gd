@@ -60,7 +60,8 @@ func test_every_value_shows_in_the_save_the_copy_and_the_fingerprint() -> void:
 	assert_gt(seen, 90, "values changed")
 
 
-## A day of the sieges as a save has it: what a host did, the battle the fall called off, the fall and its cost.
+## A day of the sieges as a save has it: what a host did, the battle the fall called off (in an older save), the fall
+## and its cost.
 func test_the_sieges_day_keeps_its_news_in_order() -> void:
 	var saved: Array = [{"type": "host_mode", "host": "h", "mode": "HOLD", "why": "took t", "day": 12},
 		{"kind": "end", "battle_id": 7, "why": "called_off", "winner": "att", "rounds": 2, "left": [], "att": ["a"], "def": [],
@@ -73,7 +74,6 @@ func test_the_sieges_day_keeps_its_news_in_order() -> void:
 	assert_true(journal.sieges[2] is SiegeNews.Fall)
 	assert_true(journal.sieges[3] is SiegeNews.Cost)
 	assert_eq(SiegeSystem.news(journal.sieges).size(), 2, "the fall and its cost make the letter")
-	assert_eq(SiegeSystem.battles_called_off(journal.sieges).size(), 1)
 	assert_eq(StateRecord.save_list(HostNews.among(journal.sieges)), [saved[0]])
 	var before := journal.fingerprint()
 	var copy := journal.clone() as DayJournal

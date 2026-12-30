@@ -124,7 +124,9 @@ static func newest_with(state: GameState, key: String, answers := Callable()) ->
 			continue
 		var fact := m.fact(key)
 		if fact != null and (answers.is_null() or answers.call(m, fact)):
-			best = Missive.Found.new(m, fact)
+			best = Missive.Found.new()
+			best.letter = m
+			best.fact = fact
 	return best
 
 

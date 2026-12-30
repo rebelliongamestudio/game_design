@@ -264,12 +264,12 @@ func test_no_building_stands_on_a_drawn_road_or_in_a_river() -> void:
 	var repo := session.kernel.data
 	var ways := Map3DCampGround.new()
 	for group: String in ["roads", "trails"]:
-		var half := repo.bal("map3d_road_width_m" if group == "roads" else "map3d_trail_width_m") * 0.5
-		for line: PackedVector2Array in Map3DBorders.route_lines(repo, _meta, group, repo.bal("map3d_road_step_m")):
+		var half := LookTables.number("map3d_road_width_m" if group == "roads" else "map3d_trail_width_m") * 0.5
+		for line: PackedVector2Array in Map3DBorders.route_lines(repo, _meta, group, LookTables.number("map3d_road_step_m")):
 			for i: int in range(1, line.size()):
 				ways.keep_off(_stretch(line[i - 1], line[i], half))
 	for river in Map3DRivers.parse(FileAccess.get_file_as_string(repo.map3d_dir().path_join("rivers.json")),
-			repo.bal("map3d_river_split_rise_m")):
+			LookTables.number("map3d_river_split_rise_m")):
 		var points := river.pos
 		var widths := river.width
 		for i: int in range(1, points.size()):

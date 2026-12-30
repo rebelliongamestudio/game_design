@@ -71,7 +71,7 @@ func test_the_camp_s_card_opens_the_sheet_and_says_all_it_costs() -> void:
 	for fact in ["burn_ride", "burn_march", "burn_food", "burn_guard", "burn_town", "burn_host", "burn_depot"]:
 		assert_not_null(sheet.get_node("%Facts").get_node_or_null("Fact_" + fact), fact)
 	assert_eq(sheet.get_node("%Choices").get_children().filter(func(c: Control) -> bool: return c.visible).size(),
-		int(session.kernel.data.bal("ui_sheet_choices")))
+		int(LookTables.number("ui_sheet_choices")))
 	assert_string_contains(sheet.get_node("%Give").text, "gold")
 	assert_gt(sheet.global_position.x, __panel.get_global_rect().end.x, "beside the card, not over it")
 

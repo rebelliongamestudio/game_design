@@ -61,7 +61,7 @@ class Kept:
 ## and a rim round it, map3d_unit_shade_rim x its narrower side (a share of the LONG side
 ## ran a rank of horses' shades together into one black field). Added once a figure.
 static func shade(repo: DataRepository, piece: Map3DPiece) -> void:
-	var rim := repo.bal("map3d_unit_shade_rim")
+	var rim := LookTables.number("map3d_unit_shade_rim")
 	for fig: Node3D in figures(piece):
 		if fig.has_node(SHADE_NAME):
 			continue
@@ -104,7 +104,7 @@ func boxes(units: Map3DLayerUnits, repo: DataRepository, eye: Vector2, far_m: fl
 					or eye.distance_to(units.shown_positions()[code]) > far_m:
 				continue
 			var high := Map3DUnitGround.height_of(piece)
-			var pad := high * repo.bal("map3d_unit_clear_pad")
+			var pad := high * LookTables.number("map3d_unit_clear_pad")
 			var node_y := piece.build.node.global_position.y
 			var rider := Map3DCommanderRider.of_piece(piece)
 			var rests := units.rests(code)
@@ -120,7 +120,7 @@ func boxes(units: Map3DLayerUnits, repo: DataRepository, eye: Vector2, far_m: fl
 			if rider != null:
 				for at in rider.clear_at():
 					out.append(Box.new(at, Vector2.ZERO, 0.0, pad, node_y))
-		out.append_array(units.camp_clearings(repo.bal("map3d_camp_clear_pad")).filter(func(b: Box) -> bool:
+		out.append_array(units.camp_clearings(LookTables.number("map3d_camp_clear_pad")).filter(func(b: Box) -> bool:
 			return eye.distance_to(b.at) <= far_m))
 	__kept = seen
 	out = out.filter(func(b: Box) -> bool: return not b.outside(frame))
@@ -138,7 +138,7 @@ static func __ground_of(piece: Map3DPiece, rider: Map3DCommanderRider, was: Kept
 	var now := span(men.map(func(f: Node3D) -> Vector2: return Vector2(f.global_position.x, f.global_position.z)), angle)
 	# a march carries its box along whole; only a battle's men move inside theirs
 	if piece.in_battle() and was != null and is_equal_approx(was.angle, angle):
-		now = eased(was.ground, now, repo.bal("map3d_unit_clear_back_mps") * delta)
+		now = eased(was.ground, now, LookTables.number("map3d_unit_clear_back_mps") * delta)
 	return Kept.new(now, angle)
 
 
