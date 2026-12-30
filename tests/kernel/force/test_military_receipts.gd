@@ -1,6 +1,5 @@
 extends GutTest
-## PersonnelReceipt: a change met again is not made again, another one under its id is refused, and
-## an older save's receipts still stand for their events.
+## PersonnelReceipt: a change met again is not made again, and another one under its id is refused.
 
 const SuiteData := preload("res://tests/suite_data.gd")
 
@@ -38,32 +37,6 @@ func test_a_repeated_mobilization_enlists_nobody_and_a_different_one_is_refused(
 	assert_true(MilitaryRoster.mobilize(repo, state, "test:mobilize", _recruits("test:one"), "a test levy").is_ok(), "the same request")
 	assert_eq(state.military_cohorts.size(), cohorts, "nobody enlisted twice")
 	assert_false(MilitaryRoster.mobilize(repo, state, "test:mobilize", _recruits("test:two"), "a test levy").is_ok(), "another request")
-
-
-## The receipts as versions 7 and 8 saved them: the request whole, or its digest, beside the result.
-func test_an_older_saves_receipts_still_stand_for_their_events() -> void:
-	var cohort: MilitaryCohort = state.military_cohorts.values().filter(func(c: MilitaryCohort) -> bool: return c.fit > 1)[0]
-	var moves: Array[MenMove.OfCohort] = [MenMove.OfCohort.new(cohort.id, "fit", "wounded", 1)]
-	var levy := {"kind": "mobilize", "reason": "a test levy", "recruits": [{"id": "test:one", "unit_code": cohort.unit_code,
-		"source_province": cohort.source_province, "source_population_field": cohort.source_population_field,
-		"identity": "commoner", "family_name": "", "stage": "active", "person_id": "", "count": 1}]}
-	var enlisting: Array[MilitaryCohort] = [MilitaryCohort.of("test:one", cohort.unit_code, cohort.source_province,
-		cohort.source_population_field, "commoner", 1)]
-	var saved := state.to_dict()
-	saved["military_events"]["test:levy7"] = {"request": levy, "result": {"status": "mobilized", "cohort_ids": ["test:one"]}}
-	saved["military_events"]["test:levy8"] = {"request_digest": PersonnelReceipt.digest_of(levy), "result": {"status": "mobilized"}}
-	saved["military_events"]["test:wound"] = {
-		"request": {"kind": "transition", "reason": "a test wound", "changes": StateRecord.save_list(moves)},
-		"result": {"status": "applied", "population": [], "changes": StateRecord.save_list(moves)}}
-	var loaded := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
-	assert_eq(loaded.military_events["test:wound"].reason, "a test wound")
-	assert_eq(loaded.military_events["test:wound"].moves[0].cohort_id, cohort.id)
-	var before := SaveLoad.state_hash(loaded)
-	assert_true(MilitaryRoster.mobilize(repo, loaded, "test:levy7", enlisting, "a test levy").is_ok())
-	assert_true(MilitaryRoster.mobilize(repo, loaded, "test:levy8", enlisting, "a test levy").is_ok())
-	assert_true(MilitaryRoster.transition(repo, loaded, "test:wound", moves, "a test wound").is_ok())
-	assert_eq(SaveLoad.state_hash(loaded), before, "nothing is done again")
-	assert_false(MilitaryRoster.transition(repo, loaded, "test:wound", moves, "another wound").is_ok())
 
 
 ## What nothing can replay any more goes at a month's end; an order's receipt stays.

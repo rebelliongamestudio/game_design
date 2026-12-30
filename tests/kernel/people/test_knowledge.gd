@@ -109,13 +109,6 @@ func test_knowledge_survives_save_round_trip() -> void:
 	assert_eq(KnowledgeBase.credibility_of(restored, "char_marshal", "fact_chancellor_graft"), 42.0)
 	assert_eq(restored.knowledge["fact_chancellor_graft"].said.truth, true)
 
-func test_pre_feature_save_loads_with_empty_knowledge() -> void:
-	var d := state.to_dict()
-	d.erase("knowledge")
-	var restored := SuiteData.load_save(data, d)
-	assert_not_null(restored, "old saves are not refused")
-	assert_eq(restored.knowledge.size(), 0)
-
 ## A save from before a row of data/intel/facts.csv is given that fact as a new
 ## reign holds it, whichever row it is.
 func test_a_save_without_a_fact_is_given_it() -> void:
@@ -135,14 +128,3 @@ func test_the_facts_a_save_holds_are_left_alone() -> void:
 	var before := StateRecord.save_table(state.knowledge)
 	KnowledgeBase.ensure(data, state)
 	assert_eq(StateRecord.save_table(state.knowledge), before)
-
-## An older save lists who knows a fact beside how firmly each holds it. One it lists without a
-## firmness still knows it, and one it does not list does not.
-func test_an_older_save_keeps_who_knows_what() -> void:
-	var saved := state.to_dict()
-	var row: Dictionary = saved.knowledge["fact_chancellor_graft"]
-	row["knowers"] = ["char_steward", "char_marshal"]
-	row["credibility"] = {"char_steward": 80.0, "char_spymaster": 90.0}
-	var restored := SuiteData.load_save(data, saved)
-	assert_eq(restored.knowledge["fact_chancellor_graft"].credibility, {"char_steward": 80.0, "char_marshal": 0.0})
-	assert_does_not_have(restored.to_dict().knowledge["fact_chancellor_graft"], "knowers")

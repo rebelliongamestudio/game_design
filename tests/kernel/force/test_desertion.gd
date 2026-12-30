@@ -103,20 +103,6 @@ func test_small_unit_remainder() -> void:
 	assert_eq(Desertion.total(state, code), 1)
 
 
-## A save from before the count was kept has the receipts of every day instead.
-func test_an_older_save_counts_its_receipts_once() -> void:
-	_cond(10, 50, true)
-	_law("fine")
-	assert_eq(Desertion.daily_loss(repo, state, code), 3)
-	var receipt := {"kind": "transfer_units", "reason": "desertion", "orders": [{"unit_code": code, "from": "fit", "to": "released", "count": 3}]}
-	var saved := state.to_dict()
-	saved["military_events"]["desertion:1:" + code] = {"request": receipt, "result": {"status": "applied", "changes": []}}
-	assert_eq(Desertion.total(GameState.from_dict(saved), code), 3, "not counted twice")
-	Regiment.edit_of(state, code).desertion.unset("deserters")
-	saved["regiments"] = state.to_dict()["regiments"]
-	assert_eq(Desertion.total(GameState.from_dict(saved), code), 3)
-
-
 func test_no_fit_men() -> void:
 	_cond(10, 50, false)
 	assert_true(Personnel.move(repo, state, code, "fit", "wounded", 1000).is_ok())

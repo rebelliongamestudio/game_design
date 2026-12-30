@@ -285,23 +285,6 @@ func test_a_commander_who_fell_is_dead() -> void:
 		[{"kind": "leave_court", "character_id": who, "reason": "he fell"}])
 
 
-## A save written while a dead man was still held plays on: the load closes his batch.
-func test_a_save_that_still_holds_a_dead_man_plays_on() -> void:
-	var who := "char_lord_malvern"
-	__take_prisoner(who)
-	var place := MilitaryIndex.cohorts_of(s, who)[0] as String
-	MilitaryRoster.transition(data, s, "died", [MenMove.OfCohort.new(place, "captured_current", "dead", 1)], "he was old")
-	assert_eq(TickEngine.new(data).resolve_day(SuiteData.reloaded(s)).status, "error", "the state is stuck")
-	var path := RunDir.dir("event_effects_held_dead").path_join("reign.json")
-	assert_true(SaveLoad.save_game(s, path))
-	var kernel := Kernel.new(data)
-	kernel.post(&"load_campaign", [path])
-	kernel.step()
-	assert_eq(kernel.state.prisoner_batches[0].disposition, "dead")
-	assert_eq(TickEngine.new(data).resolve_day(SuiteData.reloaded(kernel.state)).status, "complete")
-	DirAccess.remove_absolute(path)
-
-
 ## Gives `who` as a prisoner to a raider regiment that stands on the map; its code.
 func __take_prisoner(who: String) -> String:
 	SuiteData.let_go_of(data, s, who)   # as in a reign from before the story kept its people (StoryPeople)

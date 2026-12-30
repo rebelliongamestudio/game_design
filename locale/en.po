@@ -24463,9 +24463,6 @@ msgid_plural "opinion.reason.family_loss_cadre"
 msgstr[0] "noble of its following"
 msgstr[1] "nobles of its following"
 
-msgid "opinion.reason.family_loss_captured"
-msgstr "taken prisoner"
-
 msgid "opinion.reason.family_loss_dead"
 msgstr "killed"
 

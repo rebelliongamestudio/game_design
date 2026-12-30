@@ -813,7 +813,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_list(decode_values(d.get("remarks", [])), s.remarks)
 	StateRecord.load_table(whole(d.get("arcs", {})), s.arcs)   # absent from an earlier save
 	StateRecord.load_table(decode_values(d.get("regiments", {})), s.regiments)
-	Regiment.count_deserters(s, whole(d.get("military_events", {})))
 	# Saves from before the raiders carry none of these: no foe in the field.
 	StateRecord.load_table(decode_values(d.get("foes", {})), s.foes)
 	StateRecord.load_table(decode_values(d.get("ai_hosts", {})), s.ai_hosts)
@@ -845,11 +844,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.next_missive_id = int(decode_values(d.get("next_missive_id", 0)))
 	# Saves from before the seen mark: every letter they hold counts as seen.
 	s.missives_seen_id = int(decode_values(d.get("missives_seen_id", s.next_missive_id)))
-	# Saves from before the tiers were state carry none: the kernel's load_campaign
-	# computes them once from the loaded state (Intel.ensure_wealth_tiers).
 	s.wealth_tiers = decode_values(d.get("wealth_tiers", {}))
-	# Saves from before the town stores carry none: TownStores.ensure seeds
-	# them from the pools on load (the kernel's load_campaign).
 	StateRecord.load_table(decode_values(d.get("town_stock", {})), s.town_stock)
 	# Saves from before the hazards were state carry neither key: the kernel's load_campaign
 	# seeds them once at the save's own tick (Hazards.ensure).
@@ -868,8 +863,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	for subject in s.subjects():
 		subject.load_from(d)
 	return s
-
-
 
 
 ## Every metric a campaign starts with, in one place: new_campaign seeds a

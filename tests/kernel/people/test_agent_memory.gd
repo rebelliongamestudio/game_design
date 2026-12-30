@@ -93,10 +93,3 @@ func test_memory_survives_save_round_trip() -> void:
 	assert_eq(entries.size(), 1)
 	assert_eq(entries[0].text, "The granaries are full.")
 	assert_eq(entries[0].location, "council_chamber")
-
-func test_pre_feature_save_loads_with_no_memory() -> void:
-	var d := state.to_dict()
-	d.erase("agent_memory")
-	var restored := SuiteData.load_save(data, d)
-	assert_not_null(restored, "old saves are not refused")
-	assert_eq(restored.agent_memory.size(), 0)

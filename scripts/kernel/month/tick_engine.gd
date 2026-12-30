@@ -137,10 +137,7 @@ func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
 		var refusal: Variant = state.day_resolution.refusal()
 		if not refusal.is_empty():
 			return Day.stopped(refusal)
-	var custody := PrisonerSystem.migrate_legacy(data, state)
-	if not custody.is_ok():
-		return Day.stopped(custody.error)
-	custody = PrisonerSystem.settle_unguarded(data, state)
+	var custody := PrisonerSystem.settle_unguarded(data, state)
 	if not custody.is_ok():
 		return Day.stopped(custody.error)
 	last_month_report = null

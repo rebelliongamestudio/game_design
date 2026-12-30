@@ -304,9 +304,9 @@ func test_an_unclear_word_never_overrides_what_is_always_given() -> void:
 	var cell := _foreign_manor_cell(s)
 	var m := _manor_subj(cell)
 	MissiveLog.add(repo, s, Missive.new("spy", "rumour", 4, m, "x", [
-		Missive.Said.new("holder", "Held by", "unclear"),
-		Missive.Said.new("stance", "Stance", "unclear"),
-		Missive.Said.new("wealth", "Wealth", "unclear")]))
+		Missive.Said.new("holder", "Held by", Intel.unclear()),
+		Missive.Said.new("stance", "Stance", Intel.unclear()),
+		Missive.Said.new("wealth", "Wealth", Intel.unclear())]))
 	assert_eq(Words.text(NameAnswers.of(repo, s), Intel.fact(repo, s, m, "holder", "House Vane")["text"]), "House Vane")
 	assert_eq(Words.text(NameAnswers.of(repo, s), Intel.fact(repo, s, m, "stance", "Neutral")["text"]), "Neutral")
 	var w := Intel.fact(repo, s, m, "wealth", 2)
@@ -317,7 +317,7 @@ func test_an_unclear_word_never_overrides_what_is_always_given() -> void:
 	MissiveLog.add(repo, s2, Missive.new("spy", "credible", 3, m, "old",
 		[Missive.Said.new("stance", "Stance", "Wary")]))
 	MissiveLog.add(repo, s2, Missive.new("spy", "rumour", 5, m, "new",
-		[Missive.Said.new("stance", "Stance", "unclear")]))
+		[Missive.Said.new("stance", "Stance", Intel.unclear())]))
 	assert_eq(Words.text(NameAnswers.of(repo, s), Intel.fact(repo, s2, m, "stance", "Neutral")["text"]), "Wary")
 
 
@@ -407,18 +407,6 @@ func test_the_tick_settles_the_wealth_tiers_into_the_state() -> void:
 	assert_eq(back.wealth_tiers, s.wealth_tiers, "the tiers are saved")
 	var home := MapManors.home_province(repo, s)
 	assert_eq(Intel.wealth_tier(repo, s, home), int(s.wealth_tiers.get(home, 1)), "readers read the state")
-
-
-## A save written before the tiers existed computes them once,
-## from the loaded state.
-func test_an_old_save_computes_its_wealth_tiers_once_on_load() -> void:
-	var s := SuiteData.campaign(repo, 7)
-	var d := s.to_dict()
-	d.erase("wealth_tiers")
-	var back := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(d)))
-	assert_eq(back.wealth_tiers, {}, "the old save carries none")
-	Intel.ensure_wealth_tiers(repo, back)
-	assert_eq(back.wealth_tiers, _tiers_by_hand(back))
 
 
 ## A manor with no province (the wildlands) is named without empty

@@ -138,22 +138,6 @@ static func go_over(state: GameState, code: String, realm: String, p_host: Strin
 	return r
 
 
-## A save from before `deserters` was kept has every desertion's receipt as it was
-## saved then, `rows` by event: each regiment's count is their sum (GameState.from_dict).
-static func count_deserters(state: GameState, rows: Dictionary) -> void:
-	var lost: Dictionary[String, int] = {}
-	for id: String in rows:
-		if not id.begins_with("desertion:"):
-			continue
-		for order: Dictionary in rows[id].get("request", {}).get("orders", []):
-			var code := String(order.get("unit_code", ""))
-			lost[code] = int(lost.get(code, 0)) + int(order.get("count", 0))
-	for code: String in lost:
-		var entry: Regiment = state.regiments.get(code)
-		if entry != null and entry.desertion.deserters == 0:
-			Regiment.edit_of(state, code).desertion.deserters = lost[code]
-
-
 func at() -> Vector2i:
 	return Vector2i(x_m, y_m)
 
@@ -264,8 +248,6 @@ class Site:
 ## The camp in the field (CampSystem): its phase, what stands of it and the days in it.
 class Camp:
 	extends StateRecord
-	## The keys of an older save, whose camp came down in whole days.
-	const __RETIRED: Array[String] = ["pack_start_day", "move_not_before_day"]
 	var phase := "none"
 	## The days it has rested; in a camp, the full days lived in it since its men last learned by it.
 	var idle_days := 0
@@ -279,12 +261,6 @@ class Camp:
 
 	func _new_part(_field: String) -> StateRecord:
 		return Site.new()
-
-	func read(d: Dictionary) -> void:
-		var known := d.duplicate()
-		for key in __RETIRED:
-			known.erase(key)
-		super(known)
 
 	## Whether it stands at `at`: a camp is no shelter to a regiment away from it.
 	func stands_at(at: Vector2i) -> bool:

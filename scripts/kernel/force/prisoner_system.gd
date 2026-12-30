@@ -391,9 +391,8 @@ static func make_peace(repo: DataRepository, state: GameState, code: String, rea
 
 ## Closes the batch of every named captive whose own place on the roster is dead:
 ## nobody holds him any more ("dead", with no holder). A death off the field asks
-## it in the step that kills him (MilitaryRoster.person_died), and a loaded save
-## once (Kernel.load_campaign), for one that still holds such a captive. `reason`:
-## of the death; null keeps the batch's own.
+## it in the step that kills him (MilitaryRoster.person_died). `reason`: of the
+## death; null keeps the batch's own.
 static func close_dead(state: GameState, reason: Variant = null) -> void:
 	for batch in state.prisoner_batches:
 		if not batch.is_held() or batch.named_ids.is_empty():
@@ -462,79 +461,3 @@ static func live_holder(repo: DataRepository, state: GameState, code: String) ->
 	var unit := Units.row(repo, code, state)
 	return unit != null and not unit.is_naval \
 		and (state.regiments.has(code) or state.foes.has(code)) and MilitaryRoster.fit(state, code) > 0
-
-
-# --- Older saves -----------------------------------------------------------------
-
-## An older save's surrender moved the men and put them in nobody's hands. Their batches are made
-## from its receipt, where that leaves no doubt; the men are not moved again.
-static func migrate_legacy(repo: DataRepository, state: GameState) -> Answer:
-	var held: Dictionary[String, int] = {}
-	for batch in state.prisoner_batches:
-		if batch.is_held():
-			held[batch.source_cohort] = held.get(batch.source_cohort, 0) + batch.held()
-	var missing: Dictionary[String, int] = {}
-	for id: String in state.military_cohorts:
-		var count := state.military_cohorts[id].captured_current
-		var accounted: int = held.get(id, 0)
-		if accounted > count:
-			return Answer.refused(Msg.diag("prisoner_system.prisoner_batches_exceed_current_captured", {"detail": id}))
-		if accounted < count:
-			if accounted != 0:
-				return Answer.refused(Msg.diag("prisoner_system.legacy_capture_ambiguous_partial_custody", {"detail": id}))
-			missing[id] = count
-	for id: String in held:
-		if not state.military_cohorts.has(id):
-			return Answer.refused(Msg.diag("prisoner_system.prisoner_custody_no_source_cohort", {"detail": id}))
-	if missing.is_empty():
-		return Answer.new()
-	var found: Dictionary[String, PrisonerBatch] = {}   # by their cohort
-	for order in state.battle_orders:
-		var taking := __legacy_capture(state, order)
-		if taking == null:
-			continue
-		var holder: String = taking.receivers.keys()[0]
-		var sources: Dictionary[String, __Source] = {}
-		for move in taking.gathered():
-			if not missing.has(move.cohort_id):
-				continue
-			if not sources.has(move.cohort_id):
-				sources[move.cohort_id] = __Source.new()
-			sources[move.cohort_id].count += move.count
-			if move.from == "wounded":
-				sources[move.cohort_id].wounded += move.count
-		for id: String in sources:
-			if found.has(id) or sources[id].count != missing[id]:
-				return Answer.refused(Msg.diag("prisoner_system.legacy_capture_ambiguous_surviving_custody", {"detail": id}))
-			if not live_holder(repo, state, holder):
-				return Answer.refused(Msg.diag("prisoner_system.legacy_capture_holder_no_longer"))
-			var cohort := state.military_cohorts[id]
-			var unit := Units.row(repo, cohort.unit_code, state)
-			if unit == null or cohort.stage != "active" or not cohort.identity in ["commoner", "noble"] \
-					or not __can_be_captive(state, cohort):
-				return Answer.refused(Msg.diag("prisoner_system.legacy_capture_invalid_source_provenance"))
-			var batch := PrisonerBatch.taken(taking.id, cohort, unit.kingdom_code, holder, sources[id].count,
-				sources[id].wounded, taking.battle_id, taking.reason)
-			if PrisonerBatch.find(state, batch.id) != null:
-				return Answer.refused(Msg.diag("prisoner_system.legacy_capture_batch_id_conflicts"))
-			found[id] = batch
-	for id: String in missing:
-		if not found.has(id):
-			return Answer.refused(Msg.diag("prisoner_system.current_captured_personnel_no_unambiguous", {"detail": id}))
-	state.prisoner_batches.append_array(found.values())
-	return Answer.new()
-
-
-## The capture that the surrender `order` was; null for an order that was none, or whose own
-## account of the men is not its receipt's.
-static func __legacy_capture(state: GameState, order: BattleOrder) -> Capture:
-	var handoff := order.result.capture_handoff
-	var id := "legacy_surrender:" + order.request.id
-	if order.status != BattleOrder.DELIVERED or handoff == null or not handoff.accepted or state.prisoner_events.has(id):
-		return null
-	var taking := Capture.new(id, handoff.battle_id, {handoff.captor_unit: 1}, handoff.personnel, handoff.reason)
-	var receipt: PersonnelReceipt = state.military_events.get("battle_surrender:" + order.request.id)
-	if not Msg.is_ok(taking.refusal()) or receipt == null or receipt.reason != taking.reason:
-		return null
-	var filed := Capture.new(id, taking.battle_id, taking.receivers, receipt.moves, taking.reason)
-	return taking if filed.request() == taking.request() else null

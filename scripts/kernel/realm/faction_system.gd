@@ -38,11 +38,10 @@ static func found(repo: DataRepository, state: GameState, faction: String, stage
 	return true
 
 
-## Who leads `faction`, whether it still stands or is over. A faction of a save from before it
-## held its leader is one whose row names him.
+## Who leads `faction`, whether it still stands or is over; one not founded yet, whom its row names.
 static func leader_of(repo: DataRepository, state: GameState, faction: String) -> String:
 	var f: Faction = state.factions.get(faction)
-	return f.leader if f != null and f.leader != "" else repo.factions[faction].leader
+	return f.leader if f != null else repo.factions[faction].leader
 
 
 ## Whether `faction` stands: founded and not over.

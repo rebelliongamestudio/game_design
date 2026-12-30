@@ -160,47 +160,6 @@ func test_save_round_trip_replays_custody_and_defaults_old_keys() -> void:
 	assert_true(restored.prisoner_events.is_empty())
 	assert_true(restored.battle_records.is_empty())
 
-func _legacy_capture(f: Dictionary) -> void:
-	var request := _request()
-	var s: GameState = f.state
-	var given_up := request.moves
-	assert_true(MilitaryRoster.transition(f.repo, s, "battle_surrender:old_order", given_up, request.reason).is_ok())
-	StateRecord.load_list([{"request": {"id": "old_order"}, "status": "delivered", "result": {"capture_handoff": {
-		"accepted": true, "captor_unit": "u_a", "battle_id": 1, "personnel": StateRecord.save_list(given_up),
-		"reason": request.reason}}}], s.battle_orders)
-
-func test_legacy_capture_migrates_without_recapturing_and_replays() -> void:
-	var f := _fixture()
-	_legacy_capture(f)
-	var s: GameState = f.state
-	var cohort_before := StateRecord.save_table(s.military_cohorts)
-	var result := Prisoners.migrate_legacy(f.repo, s)
-	assert_true(result.is_ok(), str(result.error))
-	var held := Prisoners.held_counts(s, "u_a")
-	assert_eq([held.commoners, held.nobles, held.wounded], [10, 0, 2])
-	assert_eq(StateRecord.save_table(s.military_cohorts), cohort_before)
-	var before := s.to_dict()
-	assert_true(Prisoners.migrate_legacy(f.repo, s).is_ok())
-	assert_eq(s.to_dict(), before)
-
-func test_legacy_capture_without_unique_receipt_is_atomic_error() -> void:
-	for invalid: String in ["missing", "conflicting", "partial", "gone_holder"]:
-		var f := _fixture()
-		_legacy_capture(f)
-		var s: GameState = f.state
-		if invalid == "missing":
-			s.battle_orders.clear()
-		elif invalid == "conflicting":
-			BattleOrder.find(s, "old_order").result.capture_handoff.reason = "Another receipt"
-		elif invalid == "partial":
-			s.military_cohorts.source_cohort.captured_current = 8
-			s.military_cohorts.source_cohort.released = 2
-		else:
-			s.regiments.erase("u_a")
-		var before := s.to_dict()
-		assert_false(Prisoners.migrate_legacy(f.repo, s).is_ok(), invalid)
-		assert_eq(s.to_dict(), before)
-
 func test_battle_receivers_need_actual_opposing_presence() -> void:
 	var f := _fixture()
 	var s: GameState = f.state

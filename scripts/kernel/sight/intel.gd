@@ -45,8 +45,6 @@ const STANCE_WORDS := {ForeignCourts.OUR_REALM: "diplomacy.stance.ours", ENEMY: 
 	"Rival": "diplomacy.stance.rival", "Friendly": "diplomacy.stance.friendly", "Ally": "diplomacy.stance.ally",
 	"Suzerain": "diplomacy.stance.suzerain", "Vassal": "diplomacy.stance.vassal",
 	"Unknown": "diplomacy.stance.unknown"}
-## An older save's letter may say "unclear" as a String.
-const UNCLEAR_LEGACY := "unclear"
 
 
 ## A stance code's words, a message.
@@ -59,10 +57,9 @@ static func unclear() -> Dictionary:
 	return Msg.make("intel.unclear")
 
 
-## Whether a fact's text says it could not be made out (a message, or an
-## older save's String).
+## Whether a fact's text says it could not be made out.
 static func is_unclear(text: Variant) -> bool:
-	return Msg.key_of(text) == "intel.unclear" or (text is String and String(text) == UNCLEAR_LEGACY)
+	return Msg.key_of(text) == "intel.unclear"
 
 
 ## 0 poor, 1 middling, 2 rich: the province's tier as the STATE holds it —
@@ -111,13 +108,6 @@ static func tiers_of(per: Dictionary) -> Dictionary:
 ## and a new campaign's first state).
 static func settle_wealth_tiers(repo: DataRepository, state: GameState) -> void:
 	state.wealth_tiers = compute_wealth_tiers(repo, state)
-
-
-## A save written before the tiers were state carries none: compute them
-## once, from the loaded state (the kernel's load_campaign).
-static func ensure_wealth_tiers(repo: DataRepository, state: GameState) -> void:
-	if state != null and state.wealth_tiers.is_empty():
-		settle_wealth_tiers(repo, state)
 
 
 ## A kingdom's tier: the mean of the settled tiers of

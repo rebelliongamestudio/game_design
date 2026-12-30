@@ -197,13 +197,6 @@ static func canonical(state: GameState, id: int) -> int:
 	return id
 
 
-## Whether a saved row has a list of units for each side.
-static func lists_sides(row: Dictionary) -> bool:
-	return ["att", "def"].all(func(which: String) -> bool:
-		var had: Variant = row.get(which)
-		return had is Dictionary and (had as Dictionary).get("units") is Array)
-
-
 ## One side of a battle: its units, what it was told and who leads it.
 class Side:
 	extends StateRecord

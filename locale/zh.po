@@ -23855,9 +23855,6 @@ msgid "opinion.reason.family_loss_cadre"
 msgid_plural "opinion.reason.family_loss_cadre"
 msgstr[0] "家族贵族"
 
-msgid "opinion.reason.family_loss_captured"
-msgstr "被俘"
-
 msgid "opinion.reason.family_loss_dead"
 msgstr "战死"
 

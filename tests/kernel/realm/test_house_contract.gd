@@ -142,15 +142,6 @@ func test_pay_in_seeds_a_house_with_no_record_and_the_crown_gets_lord_gold() -> 
 	assert_eq(HouseContract.pay_out(data, s, "Nowhere", 9), 0)
 	assert_eq(StateRecord.save_table(s.houses), houses_before, "a house outside the realm has no purse")
 
-func test_an_older_save_keeps_which_plots_were_found_out() -> void:
-	var d := s.to_dict()
-	var row: Dictionary = GameState.decode_values(d.houses)["Harrow"]
-	row["log"] = [{"tick": 1, "kind": "plot", "delta": 5, "reason": Msg.make("house.reason.undefended"), "found": true},
-		{"tick": 2, "kind": "plot", "delta": 6, "reason": Msg.make("house.reason.undefended"), "found": false}]
-	d.houses = GameState.encode_values({"Harrow": row})
-	var log := GameState.from_dict(d).houses["Harrow"].log
-	assert_eq(log.map(func(line: Change.Entry) -> String: return line.kind), [HouseBook.PLOT_FOUND, HouseBook.PLOT])
-	assert_eq([log[0].delta, log[1].delta], [5.0, 6.0])
 
 ## Every province that carries Harrow's name is the raider's now.
 func _harrow_loses_its_land() -> void:

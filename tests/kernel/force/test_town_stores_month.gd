@@ -42,12 +42,6 @@ func test_the_house_stock_is_capped_at_its_months() -> void:
 		var cap := inflow[b].house * months * TownStores.units_per_gold(repo)
 		assert_true(TownStores.stock_of(s, b).house <= cap, b)
 
-func test_an_old_save_seeds_on_ensure() -> void:
-	var lord := int(s.metrics["lord_strategic"])
-	s.town_stock = {}
-	TownStores.ensure(repo, s)
-	assert_eq(TownStores.gold_of_units(repo, TownStores.total(s, "lord")), lord)
-
 func test_a_months_deposit_lands_in_the_towns_that_earned_it() -> void:
 	var inflow := TownStores.month_inflow(repo, s)
 	var upg := TownStores.units_per_gold(repo)
@@ -92,10 +86,3 @@ func test_a_workshops_make_is_stored_in_its_own_town() -> void:
 	assert_eq(TownStores.stock_of(s, town).lord - before, made * upg)
 	if town != TownStores.depot(repo, s):
 		assert_eq(TownStores.stock_of(s, TownStores.depot(repo, s)).lord, depot_before, "not in the depot")
-
-func test_ensure_leaves_existing_stores_alone() -> void:
-	var towns: Array = TownStores.realm_towns(repo, s)
-	s.town_stock[towns[0]] = TownStock.new(7, 8, 9)
-	var snap := StateRecord.save_table(s.town_stock)
-	TownStores.ensure(repo, s)
-	assert_eq(StateRecord.save_table(s.town_stock), snap)

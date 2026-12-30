@@ -347,5 +347,3 @@ func test_the_save_keeps_who_leads() -> void:
 	var back := SuiteData.load_save(data, save)
 	assert_eq(FactionSystem.leader_of(data, back, WEARY), STEWARD)
 	assert_eq(back.fingerprints()["factions"], s.fingerprints()["factions"])
-	save["factions"][DUKES].erase("leader")
-	assert_eq(FactionSystem.leader_of(data, GameState.from_dict(save), DUKES), DUKE, "an earlier save: the row says so")

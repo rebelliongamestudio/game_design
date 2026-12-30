@@ -467,19 +467,14 @@ func __load_campaign(path: String) -> Result:
 		__last_error_detail = personnel.error
 		return Result.PERSONNEL
 	__begin_reign(loaded, "loaded")
-	# Older saves: what each system added since is computed once from the
-	# state that loaded.
-	Intel.ensure_wealth_tiers(data, state)  # the wealth tiers
-	ArmySystem.ensure(data, state)  # a save from before the carried load: its load and cap now
-	TownStores.ensure(data, state)  # a save from before the town stores
-	HouseContract.ensure(data, state)  # a save from before the house purses
-	ForeignCourts.ensure(data, state)  # a save from before the foreign standing
-	HouseLevies.ensure(data, state)  # a save from before the house regiments: their houses, the ones in the field serving
+	# Not for older saves: a table may have gained a row since a build of the same SAVE_VERSION saved this reign (a
+	# house's land, a kingdom, an axis, a fact). It is seeded as a new reign has it; what the save holds stays.
+	HouseContract.ensure(data, state)
+	ForeignCourts.ensure(data, state)
+	DevelopmentSystem.ensure(data, state)
+	KnowledgeBase.ensure(data, state)
 	Hazards.ensure(data, state)
 	LawSystem.ensure(data, state)  # a save from before the laws
-	DevelopmentSystem.ensure(data, state)  # a save from before the development axes
-	KnowledgeBase.ensure(data, state)  # a save from before some of the authored facts
-	PrisonerSystem.close_dead(state)  # a save in which a captive died and was still held
 	return Result.OK
 
 ## Ends the reign: no state, no engine, no report.

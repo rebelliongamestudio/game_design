@@ -545,7 +545,6 @@
   "tests/ui/test_slice3_data.gd": 0.3,
   "tests/ui/test_snapshot_startup.gd": 6.0,
   "tests/ui/test_spy_orders.gd": 1.1,
-  "tests/ui/test_supply_load.gd": 0.9,
   "tests/ui/test_supply_menu.gd": 4.0,
   "tests/ui/test_table_landing.gd": 6.6,
   "tests/ui/test_talk_pose.gd": 2.0,

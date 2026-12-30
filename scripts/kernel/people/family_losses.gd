@@ -5,8 +5,8 @@ extends RefCounted
 
 const CAUSES := {"dead": "dead", "captured_current": "captured"}
 ## The words of a loss's cause and of who was lost: a noble of the family's following, or one of its own named kin.
-## `captured` words the opinions of older saves; a capture now has its own line, which names no order.
-const CAUSE_WORDS := {"dead": "opinion.reason.family_loss_dead", "captured": "opinion.reason.family_loss_captured"}
+## A capture has a line of its own, which names no order.
+const CAUSE_WORDS := {"dead": "opinion.reason.family_loss_dead"}
 const PART_WORDS := {"cadre": "opinion.reason.family_loss_cadre", "named": "opinion.reason.family_loss_named"}
 
 ## The loss was charged, or why not.

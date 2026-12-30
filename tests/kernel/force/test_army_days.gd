@@ -56,15 +56,6 @@ func test_a_new_regiment_starts_with_twenty_days_and_the_default_load() -> void:
 	assert_eq(st.supplies, (use * 20 + 29) / 30)
 	assert_eq(st.carry_days, 20)
 
-func test_an_old_entry_gets_a_load_and_is_clamped_to_thirty_days() -> void:
-	var code := _land()
-	var use := ArmyStores.supply_use(repo, Units.row(repo, code), s)
-	Regiment.edit_of(s, code).unset("carry_days")
-	Regiment.edit_of(s, code).supplies = use * 4      # four months, the old refill
-	ArmySystem.ensure(repo, s)
-	assert_eq(s.regiments[code].carry_days, 20)
-	assert_eq(s.regiments[code].supplies, ArmyStores.max_units(repo, use))
-
 func test_hunger_costs_morale_every_day_under_five_days() -> void:
 	var code := _land()
 	var use := ArmyStores.supply_use(repo, Units.row(repo, code), s)
@@ -106,14 +97,3 @@ func test_a_regiment_that_eats_nothing_never_starves() -> void:
 	Regiment.edit_of(s, code).supplies = 0
 	ArmyStores.hunger_day(repo, s)
 	assert_eq(s.regiments[code].morale, 60)
-
-## The old save's migration is idempotent — a second ensure
-## (the load's, then the month's) changes nothing.
-func test_ensure_twice_is_ensure_once() -> void:
-	var code := _land()
-	Regiment.edit_of(s, code).unset("carry_days")
-	Regiment.edit_of(s, code).supplies = 1000000
-	ArmySystem.ensure(repo, s)
-	var once: Dictionary = StateRecord.save_table(s.regiments)
-	ArmySystem.ensure(repo, s)
-	assert_eq(StateRecord.save_table(s.regiments), once)

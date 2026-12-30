@@ -18,8 +18,8 @@ static func init_from_data(data: DataRepository, state: GameState) -> Dictionary
 	return out
 
 
-## A save from before some of data/intel/facts.csv: each fact it lacks, as a new
-## reign holds it. The facts it has stay as they are.
+## Each fact that data/intel/facts.csv has gained since the reign was saved by a build of the same SAVE_VERSION, as a
+## new reign holds it. The facts it has stay as they are.
 static func ensure(data: DataRepository, state: GameState) -> void:
 	state.knowledge.merge(init_from_data(data, state))
 
