@@ -55,32 +55,6 @@ static func offers(repo: DataRepository) -> Array[OrderOffer]:
 	return out
 
 
-## Msg.ok(), or why the crown cannot hire `company` now.
-static func hire_refusal(repo: DataRepository, state: GameState, company: String) -> Dictionary:
-	if not repo.companies.has(company):
-		return Msg.make("order.refused.no_such_company")
-	var rule := repo.companies[company]
-	var now := serving(state)
-	if now == company:
-		return Msg.make("order.refused.company_yours")
-	if now != "":
-		return Msg.make("order.refused.company_serving", {"company": repo.companies[now].named()})
-	if state.companies.has(company) and state.companies[company].left_why == CompanyService.UNPAID:
-		return Msg.make("order.refused.company_was_unpaid", {"company": rule.named()})
-	if not __is_open(repo, state):
-		return Msg.make("order.refused.company_no_way_in", {"town": __capital(repo)})
-	if __home_of(repo, state, rule) == "":
-		return Msg.make("order.refused.company_no_men", {"company": rule.named()})
-	if Purses.available_gold(state) < rule.gold:
-		return Purses.too_dear(state, rule.gold, Msg.make("order.refused.company_gold", {"company": rule.named(), "gold": Msg.grouped(rule.gold)}))
-	return Msg.ok()
-
-
-## `company` is hired today; the caller has taken the gold.
-static func hire(repo: DataRepository, state: GameState, company: String) -> void:
-	state.companies[company] = CompanyService.of(state.absolute_day(), repo.companies[company].days)
-
-
 ## The gold that sends the company away: what it is owed, and its pay for the days of this month.
 static func farewell_gold(repo: DataRepository, state: GameState) -> int:
 	return ArmyPay.due_now(repo, state, unit_of(state, serving(state)))
@@ -97,20 +71,7 @@ static func farewell(repo: DataRepository, state: GameState, code: String) -> Or
 	return out
 
 
-## Msg.ok(), or why the company cannot be sent away now.
-static func dismiss_refusal(repo: DataRepository, state: GameState) -> Dictionary:
-	var company := serving(state)
-	if company == "" or not state.regiments.has(unit_of(state, company)):
-		return Msg.make("order.refused.company_none")
-	if HouseLevies.engaged(repo, state, unit_of(state, company)):
-		return Msg.make("order.refused.company_engaged", {"company": repo.companies[company].named()})
-	var gold := farewell_gold(repo, state)
-	if Purses.available_gold(state) < gold:
-		return Purses.too_dear(state, gold, Msg.make("order.refused.company_gold", {"company": repo.companies[company].named(), "gold": Msg.grouped(gold)}))
-	return Msg.ok()
-
-
-## The company goes; the caller has paid it.
+## The company goes, or stays with everything as it was; what it is owed is the caller's to pay (farewell_gold).
 static func dismiss(repo: DataRepository, state: GameState) -> Answer:
 	return __leave(repo, state, serving(state), CompanyService.DISMISSED)
 
@@ -123,7 +84,7 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 		return
 	var code := unit_of(state, company)
 	if not state.army_roster.has(code):
-		if state.absolute_day() >= state.companies[company].comes_day and __is_open(repo, state):
+		if state.absolute_day() >= state.companies[company].comes_day and is_open(repo, state):
 			__arrive(repo, state, company)
 		return
 	var regiment := state.regiments[code]
@@ -145,19 +106,19 @@ static func settle_month(repo: DataRepository, state: GameState) -> void:
 		MissiveLog.add(repo, state, RegimentLetters.company_unpaid(repo, state, company, unit_of(state, company)))
 
 
-static func __capital(repo: DataRepository) -> String:
+static func capital(repo: DataRepository) -> String:
 	return repo.kingdoms[repo.resolve_realm("player_realm")].capital_burg
 
 
 ## Whether soldiers can reach the capital: the crown holds it and nobody besieges it.
-static func __is_open(repo: DataRepository, state: GameState) -> bool:
-	return ArmySeats.holds(repo, state, repo.resolve_realm("player_realm"), __capital(repo)) \
-		and not SiegeGround.besieged(repo, state, __capital(repo))
+static func is_open(repo: DataRepository, state: GameState) -> bool:
+	return ArmySeats.holds(repo, state, repo.resolve_realm("player_realm"), capital(repo)) \
+		and not SiegeGround.besieged(repo, state, capital(repo))
 
 
 ## The province the company's men come from: the one of its home realm with the most who can serve;
 ## "" where none has enough.
-static func __home_of(repo: DataRepository, state: GameState, rule: CompanyRule) -> String:
+static func home_of(repo: DataRepository, state: GameState, rule: CompanyRule) -> String:
 	var best := ""
 	var most := rule.men - 1
 	var provinces := repo.provinces.keys()
@@ -178,8 +139,8 @@ static func __home_of(repo: DataRepository, state: GameState, rule: CompanyRule)
 static func __arrive(repo: DataRepository, state: GameState, company: String) -> void:
 	var rule := repo.companies[company]
 	var code := unit_of(state, company)
-	var town := __capital(repo)
-	var home := __home_of(repo, state, rule)
+	var town := capital(repo)
+	var home := home_of(repo, state, rule)
 	var point := CampSlots.free_slot(repo, MapManors.town_point_m(repo, town), rule.arm, ArmyGround.held_taken(repo, state, code), town)
 	if home == "" or point == CampSlots.NONE:
 		return

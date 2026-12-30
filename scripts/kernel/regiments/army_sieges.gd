@@ -60,7 +60,9 @@ static func muster(repo: DataRepository, state: GameState) -> void:
 		if rec.attacker != player or ArmyTask.find(state, rec.task_id) == null:
 			continue
 		var told: Array = ordered.get(rec.town, [])
-		if rec.units.any(func(code: String) -> bool: return not code in told):
+		var gone := rec.units.filter(func(code: String) -> bool: return not code in told)
+		if not gone.is_empty():
+			CampSystem.siege_over(repo, state, gone)
 			Siege.edit_of(state, id).keep_units(told)
 	var towns := ordered.keys()
 	towns.sort()

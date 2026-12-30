@@ -346,7 +346,7 @@ func test_a_thing_not_yet_built_is_nowhere() -> void:
 		assert_eq(stood, [], "no star (%s)" % locale)
 		assert_true(screen.picture().links.all(func(l: LedgerLink) -> bool:
 			return Ledger.link_row(data, l.type).live()), "no thread (%s)" % locale)
-		for lens in data.ledger_lenses:
+		for lens in LookTables.all().ledger_lenses:
 			screen.set_lens(lens.lens)
 			screen.view().names.update_hud()
 			for e: Dictionary in screen.view()._hud._entries:

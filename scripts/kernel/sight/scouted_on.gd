@@ -1,6 +1,6 @@
 class_name ScoutedOn
 extends StateRecord
-## When a foe was last touched and last in the scouts' sight: a row of GameState.scout_log by the
+## When a foe was last touched and last in the scouts' sight: a row of SightData.scout_log by the
 ## foe's code (Sight.scout_day). It tells a foe in view all along, of whom one letter was
 ## written, from one met again. A StateRecord (docs/architecture/KERNEL_INTERNALS.md §4).
 
@@ -29,13 +29,6 @@ func touched(day: int) -> void:
 func sighted(day: int) -> void:
 	touch()
 	scout = day
-
-
-## The record of `foe`, to be written; made with the first.
-static func edit_of(state: GameState, foe: String) -> ScoutedOn:
-	if not state.scout_log.has(foe):
-		state.scout_log[foe] = ScoutedOn.new()
-	return StateRecord.edit(state.scout_log, foe) as ScoutedOn
 
 
 ## Whether more than `gap` days have gone by since `last`, or it never was.

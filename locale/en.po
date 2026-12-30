@@ -23402,9 +23402,6 @@ msgstr "The king has won. The land that rose is the crown's again, and what is l
 msgid "letter.text.wall_stands"
 msgstr "The last stone is laid and the gates are hung. Whoever comes for {town} now must bring ladders or guns."
 
-msgid "letter.the_field"
-msgstr "the field"
-
 msgid "letter.title.attack_ended"
 msgstr "Pursuit ended — {regiment}"
 

@@ -106,6 +106,12 @@ static func collect(state: GameState, subject: String) -> Array[News]:
 	return out
 
 
+## `subject` has read `news` and has no use for it: a row gives it a kind it was never taught. The inbox is empty by
+## now, so without a word the news would be lost.
+static func not_expected(subject: String, news: News) -> void:
+	__fault("%s is given %s and does nothing with it" % [subject, news.kind()])
+
+
 ## The inboxes of `state`, to be written.
 static func __box(state: GameState) -> NewsBox:
 	state.news_box = state.news_box.to_write() as NewsBox

@@ -1,7 +1,7 @@
 class_name EnemyFoodNews
 extends StateRecord
 ## What the crown was last told of an enemy host's food, never the truth (HostMind, HostRoad): a row of
-## GameState.enemy_food_news, one a host, in the order in which they were first heard of. A StateRecord
+## SightData.enemy_food_news, one a host, in the order in which they were first heard of. A StateRecord
 ## (docs/architecture/KERNEL_INTERNALS.md §4). A newer row takes an older one's place whole: EnemyFood writes them.
 
 const ALWAYS: Array[String] = ["host", "day", "source", "word", "x_m", "y_m"]

@@ -10,30 +10,21 @@ extends StateRecord
 const SECRET := "secret"
 const RUMOUR := "rumor"
 
-const ALWAYS: Array[String] = ["kind", "source", "credibility"]
-const FLAT: Array[String] = ["said"]
 
 var kind := SECRET  ## public, secret, rumor or common_sense
-var said := Statement.new()
 ## Who planted it by a claim; "" for an authored fact and for one that came by no speaker. It tells
 ## an independent way to the truth from a speaker who bears himself out.
 var source := ""
 ## Who knows it, and how firmly each holds it, 0..100.
 var credibility: Dictionary[String, float] = {}
+@export_group(FLAT_PARTS)
+var said := Statement.new()
 
 
 func _init(p_kind := SECRET, p_said := Statement.new(), p_source := "") -> void:
 	kind = p_kind
 	said = p_said
 	source = p_source
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _flat() -> Array[String]:
-	return FLAT
 
 
 func _new_part(_field: String) -> StateRecord:

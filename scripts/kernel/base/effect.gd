@@ -4,6 +4,9 @@ extends StateRecord
 ## Something an order, an event or a month did, and why: one line of its list, in the order it
 ## happened. A Change moved a number; the kinds here moved none. A saved row
 ## tells its kind by its keys: a new kind has its case in OrderOutcome.effects_of.
+##
+## The kinds name their saved fields in lists (`_always`, `_sometimes`): a kind's own field stands before the
+## `reason` it has from here, and the order in a save stays as it is.
 
 ## A message (Msg), or a text a table holds.
 var reason: Variant = ""
@@ -33,6 +36,7 @@ class Note:
 
 	## The word it stands under. A save holds it where a change has its metric.
 	var metric := ""
+	@export_group(SAVED_BY_HAND)
 	## The save writes a delta of 0 with a note, a whole number in an army's order.
 	var whole := false
 
@@ -44,10 +48,6 @@ class Note:
 
 	func _always() -> Array[String]:
 		return ALWAYS
-
-
-	func _by_hand() -> Array[String]:
-		return ["whole"]
 
 
 	func to_dict() -> Dictionary:
@@ -189,6 +189,7 @@ class Ordered:
 	const ALWAYS: Array[String] = ["action_code", "reason"]
 
 	var action_code := ""
+	@export_group(SAVED_BY_HAND)
 	## What is ordered. No save holds it: it is carried out before the answer's outcome is told, and
 	## null in one read back.
 	var request: ActionRequest
@@ -201,10 +202,6 @@ class Ordered:
 
 	func _always() -> Array[String]:
 		return ALWAYS
-
-
-	func _by_hand() -> Array[String]:
-		return ["request"]
 
 
 	## As a law's: an empty kind is no word of its own.

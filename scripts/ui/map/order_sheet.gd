@@ -129,7 +129,7 @@ func __choose(code: String) -> void:
 ## The facts under the headings of the card's kind (data/screens/ui/fact_card_sections.csv).
 func __draw_facts(card: FactCard) -> void:
 	__clear(%Facts, %FactProto)
-	for section in session.kernel.data.fact_card_sections:
+	for section in LookTables.all().fact_card_sections:
 		if not section.cards.has(card.kind):
 			continue
 		var mine := card.facts.filter(func(f: FactCard.Fact) -> bool: return f.code in section.fields)

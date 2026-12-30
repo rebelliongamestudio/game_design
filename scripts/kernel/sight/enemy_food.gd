@@ -43,8 +43,7 @@ static func word_of(hunger: String) -> String:
 
 ## What was last told of `host`, null for nothing.
 static func news_of(state: GameState, host: String) -> EnemyFoodNews:
-	var at := __index(state, host)
-	return state.enemy_food_news[at] if at >= 0 else null
+	return state.sight.food_of(host)
 
 
 ## The end of a day, once the hosts have eaten and Sight is up to date: every host over the border with a column in sight
@@ -52,7 +51,7 @@ static func news_of(state: GameState, host: String) -> EnemyFoodNews:
 ## The day's news (HostNews.Food), `news` FOUND for a host first heard of, or its food's new word.
 static func note_day(repo: DataRepository, state: GameState) -> Array[HostNews]:
 	var out: Array[HostNews] = []
-	state.enemy_food_news.assign(state.enemy_food_news.filter(func(news: EnemyFoodNews) -> bool: return __stands(repo, state, news)))
+	state.sight.keep_food_news(func(news: EnemyFoodNews) -> bool: return __stands(repo, state, news))
 	var seen := Sight.seen_foes(repo, state)
 	for host: String in HostMind.host_codes(state):
 		out.append_array(__note(repo, state, host, Sighting.SEEN, seen))
@@ -92,7 +91,7 @@ static func is_known(repo: DataRepository, state: GameState, event: HostNews.Foo
 static func roads(repo: DataRepository, state: GameState) -> Array[KnownRoad]:
 	var out: Array[KnownRoad] = []
 	var ours: SupplyLines.Foes = null
-	for news in state.enemy_food_news:
+	for news in state.sight.enemy_food_news:
 		if ours == null:
 			ours = HostRoad.blockers(repo, state)
 		out.append(road_of(repo, state, news, ours))
@@ -138,7 +137,7 @@ static func known_camps(repo: DataRepository, state: GameState) -> Array[String]
 	var out: Array[String] = []
 	for host: String in HostMind.host_codes(state):
 		if HostMind.of(state, host).parent == "" and HostDepots.has_one(repo, state, host) and HostRoad.lead_of(repo, state, host) != "" \
-				and (news_of(state, host) != null or state.sightings.has(Sighting.HOST_KEY + host) or __count(repo, state, host) != null \
+				and (news_of(state, host) != null or state.sight.sightings.has(Sighting.HOST_KEY + host) or __count(repo, state, host) != null \
 					or HostDepots.is_burnt(repo, state, host)):
 			out.append(host)
 	return out
@@ -200,7 +199,7 @@ static func camp_card(repo: DataRepository, state: GameState, host: String) -> F
 	elif news != null:
 		card.say("camp_news", __told(news.source, __age(repo, state, news)))
 	else:
-		var rumour: Sighting = state.sightings[Sighting.HOST_KEY + host]
+		var rumour: Sighting = state.sight.sightings[Sighting.HOST_KEY + host]
 		card.say("camp_news", __told(rumour.source, state.absolute_day() - rumour.day))
 	card.say("camp_help", Msg.make("card.camp.help"))
 	return card
@@ -212,10 +211,6 @@ static func camp_px(repo: DataRepository, state: GameState, host: String) -> Vec
 
 
 # --- inside ----------------------------------------------------------------------
-
-static func __index(state: GameState, host: String) -> int:
-	return state.enemy_food_news.find_custom(func(news: EnemyFoodNews) -> bool: return news.host == host)
-
 
 ## Whether a row is still worth keeping: its host is in the field, with men left.
 static func __stands(repo: DataRepository, state: GameState, news: EnemyFoodNews) -> bool:
@@ -238,17 +233,12 @@ static func __note(repo: DataRepository, state: GameState, host: String, source:
 	var taken := Occupation.behind(state, host)
 	var word := word_of(mind.hunger)
 	var news := EnemyFoodNews.make(host, state.absolute_day(), source, word, state.foes[column].at(), taken.town if taken != null else "")
-	var at := __index(state, host)
-	var before := AMPLE
+	var last := news_of(state, host)
+	state.sight.hear_of_food(news)
 	var out: Array[HostNews] = []
-	if at < 0:
-		state.enemy_food_news.append(news)
-		if HostDepots.has_one(repo, state, host):
-			out.append(__told_of(state, host, FOUND))
-	else:
-		before = state.enemy_food_news[at].word
-		state.enemy_food_news[at] = news
-	if word != before:
+	if last == null and HostDepots.has_one(repo, state, host):
+		out.append(__told_of(state, host, FOUND))
+	if word != (last.word if last != null else AMPLE):
 		out.append(__told_of(state, host, word))
 	return out
 

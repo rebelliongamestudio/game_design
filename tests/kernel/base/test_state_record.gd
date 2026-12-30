@@ -337,6 +337,51 @@ func test_every_field_of_a_record_is_in_its_lists() -> void:
 		assert_eq(named, fields, "%s %s" % [script.resource_path, script.get_global_name()])
 
 
+## A field is written once, as the class declares it (StateRecord). KEEP_LISTS name theirs a second time, for the
+## order in a save: a field of their own stands before one of the class they extend. LISTS_YET are being changed by
+## others, and leave this test with their lists.
+const KEEP_LISTS: Array[String] = ["Change.Entry", "Change.OfAttribute", "Change.OfCommitment", "Change.OfMetric",
+	"Change.OfOpinion", "Change.OfRelationship", "Change.OfWorld", "DevelopmentSystem.Step", "Effect.Deed", "Effect.LawSet",
+	"Effect.Note", "Effect.OfMen", "Effect.Ordered", "MenMove.OfCohort", "MenMove.OfUnit", "TownTake.Loss"]
+const LISTS_YET: Array[String] = ["EnemyFoodNews", "ManorWork", "Occupation", "ScoutedOn", "Sighting", "TownStock", "TownWall"]
+
+
+func test_a_class_writes_its_fields_once() -> void:
+	var with_lists: Array[String] = []
+	for path: String in SourceCode.scripts():
+		if path.begins_with("res://scripts/kernel/") and SourceCode.shown(path) != "StateRecord":
+			for found in _with_lists(SourceCode.shown(path), SourceCode.of(path)):
+				if not found in with_lists:
+					with_lists.append(found)
+	with_lists.sort()
+	var known := KEEP_LISTS + LISTS_YET
+	known.sort()
+	assert_eq(with_lists, known, "the classes with _always, _sometimes, _flat or _by_hand of their own. A new class writes "
+		+ "each field once, under a heading where it needs one; one that no longer has lists leaves LISTS_YET")
+
+
+## The classes of a script's `code` that override one of the four lists.
+func _with_lists(top: String, code: String) -> Array[String]:
+	var out: Array[String] = []
+	var inner := ""
+	for line in code.split("\n"):
+		if line.begins_with("class ") or line.begins_with("@abstract class "):
+			inner = "." + line.trim_prefix("@abstract ").trim_prefix("class ").get_slice(" ", 0).trim_suffix(":")
+		elif line != "" and not line.begins_with("\t"):
+			inner = ""
+		var said := line.strip_edges()
+		for list: String in ["_always", "_sometimes", "_flat", "_by_hand"]:
+			if said.begins_with("func %s(" % list) and not top + inner in out:
+				out.append(top + inner)
+	return out
+
+
+func test_what_the_scan_for_lists_finds() -> void:
+	var code := "func a():\n\tpass\nclass B:\n\tvar x := 0\n\n\tfunc _always():\n\t\treturn []\n\tfunc _flat():\n\t\treturn []\n" \
+		+ "class C extends B:\n\tvar y := 0\nfunc _sometimes():\n\treturn []\n"
+	assert_eq(_with_lists("A", code), ["A.B", "A"] as Array[String])
+
+
 ## The write seal and the transactions' check see a write by the fingerprint alone: a field missing
 ## from it could be written by anybody.
 func test_a_write_to_any_field_of_any_record_shows_in_its_fingerprint() -> void:
@@ -435,7 +480,7 @@ func test_the_state_names_the_fields_that_hold_records() -> void:
 			for held: Variant in StateRecord.records_in(value) if value is Dictionary or value is Array else [value]:
 				of_records = of_records or held is StateRecord
 			if of_records:
-				assert_has(GameState.RECORDS, p["name"])
+				assert_true(p["name"] in GameState.RECORDS or value is SubjectData, p["name"])
 	for field in GameState.RECORDS:
 		assert_true(StateRecord.holds_records(s.get(field)), field)
 

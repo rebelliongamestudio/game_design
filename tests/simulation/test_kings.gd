@@ -9,7 +9,7 @@ const SEED := 3
 const MONTHS := 1
 ## Orders each king gives in his first month whatever the seed.
 const HIS_OWN := {"quiet": [], "steward": [], "builder": ["MANOR_BUILD"], "soldier": ["ARMY_RECRUIT"],
-	"gentle": ["LAW_SET"], "hard": ["LAW_SET"], "random": [], "mended": [], "dumper": ["MANOR_BUILD"], "warden": [], "asker": ["AID_ASK"], "almoner": ["ROYAL_RELIEF"], "mason": [], "castellan": [], "captain": ["ARMY_RECRUIT"], "hirer": [], "raiser": [], "starver": [], "burner": []}
+	"gentle": ["LAW_SET"], "hard": ["LAW_SET"], "random": [], "mended": [], "dumper": ["MANOR_BUILD"], "warden": [], "asker": ["AID_ASK"], "almoner": ["ROYAL_RELIEF"], "mason": [], "castellan": [], "captain": ["ARMY_RECRUIT"], "hirer": [], "raiser": [], "starver": [], "burner": [], "reclaimer": ["ARMY_RECRUIT"]}
 
 
 ## The reign's treasury is empty every morning.

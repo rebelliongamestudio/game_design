@@ -29,24 +29,6 @@ static func strike_refusal(state: GameState, code: String) -> Dictionary:
 	return Msg.ok()
 
 
-static func drill_refusal(repo: DataRepository, state: GameState, code: String) -> Dictionary:
-	if not code in ArmyTraining.under_orders(repo, state):
-		return Msg.make("order.refused.not_yours", {"regiment": code}) if Units.row(repo, code, state) != null \
-			else Msg.make("order.refused.no_regiment", {"code": code})
-	if HouseLevies.engaged(repo, state, code):
-		return Msg.make("order.refused.camp_in_battle", {"regiment": code})
-	if not CampSystem.lives_in(state.regiments[code]):
-		return Msg.make("order.refused.drill_no_camp", {"regiment": code})
-	if state.regiments[code].training >= int(repo.bal("drill_training_most")):
-		return Msg.make("order.refused.drill_known", {"regiment": code})
-	return Msg.ok()
-
-
-## The gold the drill of `code` alone takes; 0 for one that is not there.
-static func drill_price(repo: DataRepository, state: GameState, code: String) -> int:
-	return ArmyTraining.price_of(repo, state, code) if state.regiments.has(code) else 0
-
-
 ## The order to make a camp has reached `code`: it halts, and begins. Msg.ok(), or why it cannot.
 ## `today_is_over` as in CampSystem.pitch.
 static func pitch(repo: DataRepository, state: GameState, code: String, today_is_over: bool) -> Dictionary:

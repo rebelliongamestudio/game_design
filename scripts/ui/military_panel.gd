@@ -189,7 +189,7 @@ func _label(unit: String) -> String:
 	return Words.icon_label(session.kernel.names, unit, unit.capitalize())
 
 func _glyph(unit: String) -> String:
-	var named: ResourceName = session.kernel.data.resource_icons.get(unit)
+	var named: ResourceName = LookTables.all().resource_icons.get(unit)
 	return named.icon if named != null else ""
 
 ## "3rd (Rudograd) Regiment" -> "3rd Rudograd".

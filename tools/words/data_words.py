@@ -2,13 +2,13 @@
 
 data/words/words.csv lists them: `table` (a data table, found through data/tables.csv, or a map
 pack's table as "<domain>/<area>", read from every pack under data/maps),
-`field` (the DataRepository member holding its rows; not read here),
+`field` (the member of DataRepository, or of LookTables, holding its rows; not read here),
 `key` (the key columns joined by "|"; `#` counts the rows before with the same
 values), `columns` (the mirrored columns, "|"-joined), `prefix` and `ops` (a column of
 effect ops, EventEffects: each op's reason is the line `<prefix>.<key parts>.<ops>.<n>`,
 n the op's place in the cell). A cell's line
 is `<prefix>.<key parts>.<column>`, each part lower case with other characters
-than a-z, 0-9 and _ as _, "any" when empty — DataRepository.key_words derives
+than a-z, 0-9 and _ as _, "any" when empty — MirroredTable.key_rows derives
 the same keys, and test_words checks the two agree. The CSV stays the English
 source; run this after changing a mirrored cell (I18N.md §4, "Data").
 

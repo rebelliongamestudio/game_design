@@ -2,7 +2,7 @@ class_name WordedRow
 extends RefCounted
 ## A row of a table whose player text the translation table mirrors (data/words/words.csv).
 
-## Its line's key, from DataRepository.key_words; "" for a row the manifest did not key.
+## Its line's key, from MirroredTable.key_rows; "" for a row the manifest did not key.
 var words_key := ""
 
 

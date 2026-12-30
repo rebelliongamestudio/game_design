@@ -11,7 +11,7 @@ const DOT_PX := 2.0
 ## Makes `control` lead where `term` ("<kind>:<code>") does. `tip` is its own tooltip. A control
 ## marked again (its words changed) leads where the new term does.
 static func mark(control: Control, session: Session, term: String, tip := "") -> void:
-	var entry: String = session.kernel.data.book_terms.get(term, "")
+	var entry: String = LookTables.all().book_terms.get(term, "")
 	control.tooltip_text = tip
 	if entry == "" and not control.has_meta(ENTRY):
 		return
@@ -27,7 +27,7 @@ static func mark(control: Control, session: Session, term: String, tip := "") ->
 	control.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if entry != "" else Control.CURSOR_ARROW
 	control.queue_redraw()
 	if entry != "":
-		var title: Variant = BookEntry.by_code(session.kernel.data, entry).told(session.kernel.data, "title")
+		var title: Variant = BookEntry.by_code(entry).told(session.kernel.data, "title")
 		var said := Words.say(session.kernel.names, "ui.book.open_tip", {"title": title})
 		control.tooltip_text = said if tip == "" else "%s\n%s" % [tip, said]
 

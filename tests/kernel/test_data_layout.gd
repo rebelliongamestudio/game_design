@@ -1,7 +1,7 @@
 extends GutTest
 ## The data folders: data/tables.csv
 ## and the disk agree, a balance key lives in one file, and the kernel reads no
-## screen's key. The paths that code, comments and documents name are checked by
+## screen's key and no screen's table. The paths that code, comments and documents name are checked by
 ## tools/check_doc_links.py.
 
 const SourceCode := preload("res://tests/source_code.gd")
@@ -84,3 +84,16 @@ func test_engine_reads_no_screen_key() -> void:
 				leaks.append("%s (%s/balance.csv)" % [key, folder])
 	assert_true(leaks.is_empty(),
 		"the kernel reads numbers of the screens; a rule's stands in its scene's folder:\n" + "\n".join(leaks))
+
+
+## A table under data/screens/ is read by the screens alone (LookTables, Map3DTables): the kernel's code names none.
+func test_engine_reads_no_table_of_the_screens() -> void:
+	var src := _engine_source()
+	var index := _index()
+	var leaks: Array[String] = []
+	for table: String in index:
+		if index[table].begins_with("screens/") and src.contains("\"%s\"" % table):
+			leaks.append(table)
+	assert_eq(leaks, [] as Array[String], "a table a rule reads stands in its scene's folder")
+	assert_false(src.contains("data/screens"), "nor a path into them")
+	assert_true(src.contains("\"war_marks\""), "the source is what is searched")

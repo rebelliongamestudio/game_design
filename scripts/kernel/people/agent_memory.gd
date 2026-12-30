@@ -7,21 +7,15 @@ extends StateRecord
 ## (docs/architecture/KERNEL_INTERNALS.md §4); its row in the save is the list of its exchanges
 ## (save_all, load_all). Deterministic, no RNG, no Nodes.
 
-const ALWAYS: Array[String] = ["exchanges"]
 
 ## Oldest first, capped at council/balance.csv's memory_exchanges_kept.
 var exchanges: Array[Exchange] = []
-
-
-func _always() -> Array[String]:
-	return ALWAYS
 
 
 ## Words spoken in a character's hearing.
 class Exchange:
 	extends StateRecord
 
-	const OF_WORDS: Array[String] = ["tick", "location", "speaker", "text", "audience"]
 
 	var tick := 0
 	var location := ""
@@ -30,11 +24,6 @@ class Exchange:
 	## The whole set addressed, so a character can tell a private word from one spoken in front of
 	## the room: the same sentence means different things depending on who else heard it.
 	var audience: Array[String] = []
-
-
-	func _always() -> Array[String]:
-		return OF_WORDS
-
 
 	func was_private() -> bool:
 		return audience.size() <= 1

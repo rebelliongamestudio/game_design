@@ -49,6 +49,8 @@ extends RefCounted
 ##   captain   the soldier; while lords are in arms against him he besieges the town they muster at, with every
 ##             regiment that is ready, once those are stronger together than the foes about it. Half of the men before it
 ##             make ladders, and he storms when his commander's odds are STORM_ODDS or better, or cannot be told
+##   reclaimer the captain, who also besieges, one at a time and the nearest to his capital first, each town of the
+##             crown's that a foe holds; lords in arms come first
 ##
 ## The kings who send regiments out (MARCHERS) feed them as a march's confirm lets a player: a supply line with the
 ## most wagons from the nearest town behind the regiment that has a month's food in store and an open road. They
@@ -79,10 +81,10 @@ const KingRevolt := preload("res://tools/balance/king_revolt.gd")
 const KingCapital := preload("res://tools/balance/king_capital.gd")
 
 const KINGS: Array[String] = ["quiet", "steward", "builder", "soldier", "gentle", "hard", "random", "mended"]
-const PROBES: Array[String] = ["dumper", "warden", "asker", "almoner", "mason", "castellan", "captain", "hirer", "raiser", "starver", "burner"]
-const ANSWERS := {"dumper": "cheapest", "warden": "cheapest", "asker": "cheapest", "almoner": "cheapest", "mason": "cheapest", "castellan": "cheapest", "captain": "aggressive", "hirer": "cheapest", "raiser": "cheapest", "starver": "cheapest", "burner": "cheapest", "quiet": "cheapest", "steward": "cheapest", "builder": "cheapest", "soldier": "aggressive",
+const PROBES: Array[String] = ["dumper", "warden", "asker", "almoner", "mason", "castellan", "captain", "hirer", "raiser", "starver", "burner", "reclaimer"]
+const ANSWERS := {"dumper": "cheapest", "warden": "cheapest", "asker": "cheapest", "almoner": "cheapest", "mason": "cheapest", "castellan": "cheapest", "captain": "aggressive", "reclaimer": "aggressive", "hirer": "cheapest", "raiser": "cheapest", "starver": "cheapest", "burner": "cheapest", "quiet": "cheapest", "steward": "cheapest", "builder": "cheapest", "soldier": "aggressive",
 	"gentle": "gentle", "hard": "aggressive"}
-const MARCHERS: Array[String] = ["steward", "soldier", "gentle", "hard", "warden", "castellan", "captain", "hirer", "raiser", "starver", "burner"]
+const MARCHERS: Array[String] = ["steward", "soldier", "gentle", "hard", "warden", "castellan", "captain", "hirer", "raiser", "starver", "burner", "reclaimer"]
 const FIGURES: Array[String] = ["treasury", "grain", "legitimacy", "unrest", "peasant_contentment"]
 const PURSES: Array[String] = ["lord_gold", "lord_civil", "strategic"]
 
@@ -134,6 +136,9 @@ var tax := 0
 var rising := 0
 ## Whether he heeds what he is told of his capital (KingCapital), whatever kind of king he is.
 var heeds := false
+## He gives no order before this month, whatever kind of king he is (PROLOGUE_ACTS.md §5.3 has one wake in month
+## 28); 0 for none. His matters he answers all the while.
+var idle := 0
 ## Called at the end of each day of a reign, for a trial that looks at the state or changes it (`player`); none by itself.
 var each_day := Callable()
 
@@ -170,6 +175,7 @@ var __learned: Array = []   ## what he chose to learn: [month, code]
 var __scores: Array = []    ## each month's end: [Renaissance, Chivalry]
 var __capital: KingCapital  ## null for a king who does not heed
 var __rose := {}   ## who stood where on the day of `rising`; {} without it
+var __woke := {}   ## his lost towns in the month `idle`; {} without it
 
 
 func _init(data: DataRepository) -> void:
@@ -188,12 +194,12 @@ func play(king: String, seed_value: int, months: int) -> Dictionary:
 		player.run(&"keep_council_phase", [CouncilPhase.GUIDED])
 	player.run(&"next_tick")   # the opening month, as GameRoot opens it
 	__random = RandomOrders.new(repo, seed_value * 7919)
-	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "policy": policy, "nudge": nudge, "rising": rising, "heeds": heeds, "learn": learn,
+	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "policy": policy, "nudge": nudge, "rising": rising, "heeds": heeds, "idle": idle, "learn": learn,
 		"drill_every": drill_every, "tax": tax, "start": __figures(),
 		"month": [], "year": {}, "gold": {}}
 	out["error"] = __reign(king, months, out)
 	out.merge({"nudged_on": __nudged_on, "orders": __orders, "battles": __tally(), "fights": __fights, "men_lost": __men_lost, "war": __war, "turns": __turns, "burnt": __burnt, "events": __events,
-		"why": __why, "minds": __minds(), "hosts": __hosts, "ending": __ending, "missed": __missed, "revolt": KingRevolt.record(repo, __state()), "rose": __rose,
+		"why": __why, "minds": __minds(), "hosts": __hosts, "ending": __ending, "missed": __missed, "revolt": KingRevolt.record(repo, __state()), "rose": __rose, "woke": __woke,
 		"capital": __capital.done if __capital != null else [], "remarks": __remarks(), "learned": __learned, "scores": __scores,
 		"state": JSON.stringify(__state().to_dict()).sha256_text().left(16)})
 	return out
@@ -309,6 +315,7 @@ func __begin() -> void:
 	__learned = []
 	__scores = []
 	__rose = {}
+	__woke = {}
 	__capital = KingCapital.new(repo) if heeds else null
 
 
@@ -362,6 +369,10 @@ func __rule(king: String) -> void:
 		for i in RANDOM_ORDERS:
 			__order(__random.order(s, player.kernel.engine.actions), false)
 		return
+	if s.tick < idle:
+		return
+	if idle > 0 and __woke.is_empty():
+		__woke = KingRevolt.lost(repo, s)
 	if s.day == 2:
 		if tax > 0 and s.tick == 1:
 			__decree("tax_rate", str(tax))
@@ -373,7 +384,7 @@ func __rule(king: String) -> void:
 			"steward", "hirer", "raiser": __take_advice()
 			"builder": __build(GoodsFactor.a_month(repo, __state()))
 			"dumper": __build(GoodsFactor.barns(repo, __state()))
-			"soldier", "captain": __raise()
+			"soldier", "captain", "reclaimer": __raise()
 			"gentle": __be_gentle()
 			"hard": __be_hard()
 			"asker": __order(ActionRequest.make("AID_ASK", {"occasion": "other"}))
@@ -392,7 +403,8 @@ func __rule(king: String) -> void:
 			__rest_the_broken()
 		if king in ["steward", "gentle", "hard", "hirer", "raiser"]:
 			__defend()
-		elif king == "soldier" or king == "captain" and not __besiege_the_seat():
+		elif king == "soldier" or king == "captain" and not __besiege_the_seat() \
+				or king == "reclaimer" and not __besiege_the_seat() and not __reclaim():
 			__attack()
 		elif king in ["warden", "castellan"]:
 			__watch()
@@ -652,9 +664,27 @@ func __defend() -> void:
 ## Whether he lies before the town the rebels muster at, or sends his men there today.
 func __besiege_the_seat() -> bool:
 	var s := __state()
-	if s.revolt == null or not s.revolt.is_open() or not ArmySieges.can_besiege(repo, s, __realm, s.revolt.seat):
+	if s.revolt == null or not s.revolt.is_open():
 		return false
-	var seat := s.revolt.seat
+	return __besiege(s.revolt.seat)
+
+
+## The nearest to his capital of his towns that a foe holds, besieged; false when there is none he can take on.
+func __reclaim() -> bool:
+	var home := MapManors.target_point_m(repo, HostMind.KIND_TOWN, CapitalGuard.capital(repo))
+	var towns: Array = KingRevolt.lost(repo, __state())["towns"].keys()
+	var ranked := towns.map(func(town: String) -> Array:
+		return [MapCoords.dist2(home, MapManors.target_point_m(repo, HostMind.KIND_TOWN, town)), town])
+	ranked.sort()
+	return not ranked.is_empty() and __besiege(ranked[0][1])
+
+
+## The siege of `seat` pressed, and every regiment that is ready sent to it once those are stronger together than
+## the foes about it; false when nobody is there and nobody goes.
+func __besiege(seat: String) -> bool:
+	var s := __state()
+	if not ArmySieges.can_besiege(repo, s, __realm, seat):
+		return false
 	var before := s.regiments.keys().filter(func(c: String) -> bool: return ArmyTasks.besieging(s, c) == seat)
 	if not before.is_empty():
 		__press_the_siege(seat)

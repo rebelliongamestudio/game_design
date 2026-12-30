@@ -10,17 +10,12 @@ const PROVINCE_PREFIX := "province:"
 const TOWN_PREFIX := "town:"
 const UNIT_PREFIX := "unit:"
 
-const ALWAYS: Array[String] = ["laws"]
 
 var laws: Dictionary[String, LawVersion] = {}
 
 
 func _init(p_laws: Dictionary[String, LawVersion] = {}) -> void:
 	laws = p_laws
-
-
-func _always() -> Array[String]:
-	return ALWAYS
 
 
 func to_dict() -> Dictionary:

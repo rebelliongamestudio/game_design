@@ -36,10 +36,10 @@ func test_the_no_orders_run_sees_the_invasion() -> void:
 	var rumour_day := first - int(repo.bal("raid_rumour_lead_days"))
 	var host := _rumour_host()
 	Play.play_through(engine, s, rumour_day - 1, true)
-	assert_true(s.sightings.is_empty(), "before the rumour the crown knows of no one")
+	assert_true(s.sight.sightings.is_empty(), "before the rumour the crown knows of no one")
 	Play.day(engine, s, true)   # the rumour's day ends
 	var home := HostMind.home_m(repo, s, host)
-	assert_eq(StateRecord.save_table(s.sightings).get(Sighting.HOST_KEY + host, {}), {"kind": "host", "code": host,
+	assert_eq(StateRecord.save_table(s.sight.sightings).get(Sighting.HOST_KEY + host, {}), {"kind": "host", "code": host,
 		"x_m": home.x, "y_m": home.y, "day": rumour_day, "source": "rumour", "men": 0},
 		"the rumour's ghost, where its host gathers")
 	assert_eq(Play.letters(s, "rumour").size(), 1, "the rumour's letter the same day")
@@ -64,26 +64,26 @@ func test_the_no_orders_run_sees_the_invasion() -> void:
 		var drawn: Array = ctx.game.regiments().map(func(seen_unit: UnitSign) -> String: return seen_unit.code)
 		for c: String in seen:
 			assert_true(c in drawn, c + " is drawn on the map")
-			assert_eq(s.sightings[c].source, "seen")
-			assert_eq(s.sightings[c].day, today, "refreshed as the day ended")
-			assert_eq(s.sightings[c].men % 100, 0, "an estimate, rounded")
+			assert_eq(s.sight.sightings[c].source, "seen")
+			assert_eq(s.sight.sightings[c].day, today, "refreshed as the day ended")
+			assert_eq(s.sight.sightings[c].men % 100, 0, "an estimate, rounded")
 		for c: String in s.foes:
 			if not c in Sight.seen_foes(repo, s):
 				assert_false(c in drawn, c + " is out of sight: not drawn")
-		assert_false(s.sightings.has(Sighting.HOST_KEY + main), "the main host is seen: its rumour is done")
+		assert_false(s.sight.sightings.has(Sighting.HOST_KEY + main), "the main host is seen: its rumour is done")
 	assert_gt(seen_on, first - 1, "the main host is seen after it crosses (day %d)" % seen_on)
 	# a spy sent to a column out of sight
 	var hidden := ""
 	var codes: Array = s.foes.keys()
 	codes.sort()
 	for c: String in codes:
-		if Sight.men_of(repo, s, c) > 0 and not c in Sight.seen_foes(repo, s) and not s.sightings.has(c):
+		if Sight.men_of(repo, s, c) > 0 and not c in Sight.seen_foes(repo, s) and not s.sight.sightings.has(c):
 			hidden = c
 			break
 	assert_ne(hidden, "", "a column the crown has not seen")
 	var e: Regiment = s.foes[hidden]
 	SpySystem.observe(repo, s, Courier.new(0, CourierKind.SPY, "", e.at()))
-	var g: Sighting = s.sightings.get(hidden)
+	var g: Sighting = s.sight.sightings.get(hidden)
 	assert_eq(g.source, "spy", "the spy's report leaves a ghost")
 	assert_eq([g.x_m, g.y_m, g.day], [e.x_m, e.y_m, s.absolute_day()],
 		"at the column's true place, today")
@@ -102,8 +102,8 @@ func test_the_sight_is_deterministic_across_a_save() -> void:
 	Play.play_through(engine, b, Play.first_appear(repo) + 2, true)
 	b = GameState.from_dict(JSON.parse_string(JSON.stringify(b.to_dict())))
 	Play.play_through(engine, b, last, true)
-	assert_false(a.sightings.is_empty(), "the crown knows something by day %d" % last)
-	assert_eq(StateRecord.save_table(b.sightings), StateRecord.save_table(a.sightings), "a run saved and loaded mid-way sees the same")
+	assert_false(a.sight.sightings.is_empty(), "the crown knows something by day %d" % last)
+	assert_eq(StateRecord.save_table(b.sight.sightings), StateRecord.save_table(a.sight.sightings), "a run saved and loaded mid-way sees the same")
 	var floats: Array = []
-	Play.floats_in(StateRecord.save_table(a.sightings), "sightings", floats)
+	Play.floats_in(StateRecord.save_table(a.sight.sightings), "sightings", floats)
 	assert_eq(floats, [], "whole numbers only")

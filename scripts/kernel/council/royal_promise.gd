@@ -4,7 +4,6 @@ extends Obligation
 ## order they were made. ActionSystem keeps it as he gives the order, the month (TickEngine) breaks
 ## it once its last month has passed. A StateRecord (docs/architecture/KERNEL_INTERNALS.md §4).
 
-const ALWAYS: Array[String] = ["order"]
 ## An older save's names for its fields.
 const OLD_NAMES: Dictionary[String, String] = {"character_id": "to", "promise_code": "order",
 	"made_tick": "from_tick", "tick_due": "due_tick"}
@@ -17,10 +16,6 @@ func _init(p_to := "", p_order := "", p_from_tick := 0, p_due_tick := 0) -> void
 	order = p_order
 	from_tick = p_from_tick
 	due_tick = p_due_tick
-
-
-func _always() -> Array[String]:
-	return super() + ALWAYS
 
 
 func read(d: Dictionary) -> void:

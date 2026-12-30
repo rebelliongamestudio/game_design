@@ -1,7 +1,7 @@
 class_name Inquiries
 extends RefCounted
-## The Spymaster set on one person (COUNCIL_SYSTEM.md, "The Spymaster's inquiry"): the order
-## CHARACTER_INVESTIGATE, and the letter that answers it some days later. One stands at a time
+## The Spymaster set on one person (COUNCIL_SYSTEM.md, "The Spymaster's inquiry"): what the
+## order CHARACTER_INVESTIGATE (InquiryOrder) began, and the letter that answers it some days later. One stands at a time
 ## (GameState.inquiry). Two rolls of state.rng, both on the day the letter is written: how much
 ## the Spymaster found out, and whether the person came to hear of it. Figures: the `inquiry_*`
 ## rows of data/council/balance.csv, and the lines a spy's report is held to
@@ -9,7 +9,6 @@ extends RefCounted
 
 const ORDER := "CHARACTER_INVESTIGATE"
 const SEAT := "spymaster"
-const __KING := "you"
 
 
 ## What the Spymaster found out, as his letter tells it.
@@ -21,32 +20,9 @@ class Findings extends RefCounted:
 	var heard := 0                   ## what the person's opinion lost by hearing of it, 0 or less
 
 
-## Why the order is refused, Msg.ok() when it may be given. It says nothing of what an inquiry
-## would find.
-static func refusal(repo: DataRepository, state: GameState, who: String) -> Dictionary:
-	var spymaster := __spymaster(state)
-	if spymaster == "":
-		return Msg.make("order.refused.inquiry_no_spymaster")
-	if state.inquiry != null:
-		return Msg.make("order.refused.inquiry_under_way", {"character": state.inquiry.who})
-	if who == __KING:
-		return Msg.make("order.refused.inquiry_king")
-	if who == spymaster:
-		return Msg.make("order.refused.inquiry_himself", {"character": who})
-	if not FactionSystem.at_kings_court(repo, state, who):
-		return Msg.make("order.refused.inquiry_out_of_reach", {"character": who})
-	return Msg.ok()
-
-
 ## The order to look into `who`, for their page.
 static func offer(who: String) -> OrderOffer:
 	return OrderOffer.new(ActionRequest.make(ORDER, {}, who), Msg.make("card.order.inquiry", {"character_upper": who}))
-
-
-## The Spymaster begins. The ledger line, with the day his letter comes.
-static func begin(repo: DataRepository, state: GameState, who: String) -> Effect:
-	state.inquiry = Inquiry.of(who, state.absolute_day() + int(repo.bal("inquiry_days")))
-	return Effect.Note.new("intel", begun(state))
 
 
 ## Whom the Spymaster looks into, and the day his letter comes: the inquiry that stands.
@@ -61,7 +37,7 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 		return
 	var who := state.inquiry.who
 	state.inquiry = null
-	var spymaster := __spymaster(state)
+	var spymaster := spymaster_of(state)
 	if spymaster == "":
 		__file(repo, state, InquiryLetter.ended(state, who, "letter.inquiry.no_spymaster"))
 	elif spymaster == who:
@@ -122,7 +98,8 @@ static func __skill_worth(repo: DataRepository, c: Character) -> int:
 	return (int(c.skills.get("sk_intrigue", 0)) - int(repo.bal("inquiry_middling_skill"))) * int(repo.bal("inquiry_skill_step"))
 
 
-static func __spymaster(state: GameState) -> String:
+## Who holds the Spymaster's seat, "" for nobody.
+static func spymaster_of(state: GameState) -> String:
 	return String(state.council.get(SEAT, ""))
 
 

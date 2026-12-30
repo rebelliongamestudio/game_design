@@ -2,7 +2,6 @@ class_name ArmyGroup
 extends StateRecord
 ## An army of the crown's, a selection group (ArmyGroups): in the list `state.army_groups`.
 
-const ALWAYS: Array[String] = ["id", "name", "members", "formed_tick", "formed_day"]
 
 var id := ""  ## a number, in words
 var name := ""
@@ -10,10 +9,6 @@ var name := ""
 var members: Array[String] = []
 var formed_tick := 0
 var formed_day := 0
-
-
-func _always() -> Array[String]:
-	return ALWAYS
 
 
 ## The group `of_id`, null for none.

@@ -112,10 +112,11 @@ func __event_told() -> String:
 	return told.event.event_id if told != null else ""
 
 
-## Whether the cue that is heard makes way for `due`: at once for one before it in the table, else
-## when it has been played out, with the silence after it, or has lingered.
+## Whether the cue that is heard makes way for `due`: at once for one before it in the table
+## or one its row gives way to, else when it has been played out, with the silence after it, or has
+## lingered.
 func __gives_way_to(due: MusicCue, delta: float) -> bool:
-	if __cue == null or due.rank < __cue.rank:
+	if __cue == null or due.rank < __cue.rank or due.code in __cue.gives_way_to:
 		return true
 	if __cue.plays_out:
 		return __played_out and __player == null and __silence <= 0.0

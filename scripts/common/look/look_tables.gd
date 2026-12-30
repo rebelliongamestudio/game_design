@@ -1,7 +1,7 @@
 class_name LookTables
 extends RefCounted
 ## The tables more than one screen or view draws by and no rule of the kernel reads: colours, letters,
-## poses, figures, graphics tiers. They are the same for every campaign and never written in play, so
+## poses, figures, graphics tiers, icons, the headings of cards and pages, THE BOOKS. They are the same for every campaign and never written in play, so
 ## they are read once, on first use, and asked for here (`LookTables.all()`), not handed about. What
 ## the 3D map alone draws by is Map3DTables; its numbers stand here with those of the other screens.
 ## A test may change a number of `numbers`: each test begins with the suite's (tests/pre_run.gd). One that
@@ -59,6 +59,24 @@ var army_art: Dictionary[String, FigureArt] = {}
 var courier_art: Dictionary[String, FigureArt] = {}
 ## tactic -> Array[BlockPlace], in the order of their slots (places_of).
 var tactic_places: Dictionary[String, Array] = {}
+## By key: every resource, stat and arm shown as a glyph with a tooltip (ResourceIcon).
+var resource_icons: Dictionary[String, ResourceName] = {}
+## The headings of the manor's card, and of a province's, a town's and a regiment's, in order.
+var manor_card_sections: Array[ManorCardSection] = []
+var fact_card_sections: Array[FactCardSection] = []
+## The entries of THE BOOKS in their order, each with its figures (book_figures.csv).
+var book_entries: Array[BookEntry] = []
+## data/screens/ui/book_terms.csv: a name the player sees, "<kind>:<code>" -> the entry it leads to.
+var book_terms: Dictionary[String, String] = {}
+## By the mark's type.
+var war_mark_looks: Dictionary[String, MarkLook] = {}
+## The folio's drills, kit and sections, each in the file's order.
+var war_drills: Array[DrillKind] = []
+var war_equipment: Array[KitPiece] = []
+var war_folio_sections: Array[FolioSection] = []
+## The LEDGER's lenses in their order, and its colours by key.
+var ledger_lenses: Array[LedgerLens] = []
+var ledger_palette: Dictionary[String, Color] = {}
 
 static var __all: LookTables = null
 ## The balance.csv of every folder under data/screens/: key -> value, read with the tables. Ask by
@@ -167,7 +185,41 @@ func __read() -> bool:
 		and __lines("tactic_places", func(line: CsvLine) -> void:
 			var places := places_of(line.text("tactic"))
 			places.append(BlockPlace.of(line))
-			tactic_places[line.text("tactic")] = places)
+			tactic_places[line.text("tactic")] = places) \
+		and __lines("resource_icons", func(line: CsvLine) -> void:
+			resource_icons[line.text("key")] = ResourceName.of(line)) \
+		and __lines("manor_card_sections", func(line: CsvLine) -> void:
+			manor_card_sections.append(ManorCardSection.of(line))) \
+		and __lines("fact_card_sections", func(line: CsvLine) -> void:
+			fact_card_sections.append(FactCardSection.of(line))) \
+		and __lines("book_entries", func(line: CsvLine) -> void:
+			book_entries.append(BookEntry.of(line))) \
+		and __lines("book_figures", func(line: CsvLine) -> void:
+			var figure := BookFigure.of(line)
+			for one in book_entries:
+				if one.code == figure.entry:
+					one.figures.append(figure)) \
+		and __lines("book_terms", func(line: CsvLine) -> void:
+			book_terms[line.text("term")] = line.text("entry")) \
+		and __lines("war_mark_looks", func(line: CsvLine) -> void:
+			war_mark_looks[line.text("type")] = MarkLook.of(line)) \
+		and __lines("war_drills", func(line: CsvLine) -> void:
+			war_drills.append(DrillKind.of(line))) \
+		and __lines("war_equipment", func(line: CsvLine) -> void:
+			war_equipment.append(KitPiece.of(line))) \
+		and __lines("war_folio_sections", func(line: CsvLine) -> void:
+			war_folio_sections.append(FolioSection.of(line))) \
+		and __lines("ledger_lenses", func(line: CsvLine) -> void:
+			ledger_lenses.append(LedgerLens.of(line))) \
+		and __lines("ledger_palette", func(line: CsvLine) -> void:
+			ledger_palette[line.text("key")] = Color(line.text("color"))) \
+		and __key_words()
+
+
+## Gives the rows with words their message keys (MirroredTable), as DataRepository does the rules'.
+func __key_words() -> bool:
+	var tables := MirroredTable.all("res://data")
+	return not tables.is_empty() and tables.all(func(m: MirroredTable) -> bool: return not m.of_the_screens() or m.key_rows(self))
 
 
 static func __lines(table: String, build: Callable) -> bool:

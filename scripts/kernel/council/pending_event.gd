@@ -3,32 +3,19 @@ extends StateRecord
 ## The event that waits before the crown (GameState.pending_event), with the answers it was
 ## opened with. EventSystem opens it and takes it off the table; between the two it is not written.
 
-const ALWAYS: Array[String] = ["event_id", "title_key", "voice", "choices"]
-const SOMETIMES: Array[String] = ["note"]
 
 var event_id := ""
 var title_key := ""
 var voice := ""
 var choices: Array[Choice] = []
+@export_group(UNLESS_AT_REST)
 var note := {}   ## a message said before its scene (what decided an ending); {} for none
 
 
 ## One answer the crown may give.
 class Choice extends StateRecord:
-	const ALWAYS: Array[String] = ["choice_id", "label"]
 	var choice_id := ""
 	var label: Variant = ""   ## the table's line, or a message (WordedRow.said)
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 static func of(p_event_id: String, p_title_key := "", p_voice := "") -> PendingEvent:

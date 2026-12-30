@@ -9,15 +9,9 @@ extends StateRecord
 ## be a real one (an order id of 0, a facing of 0 degrees, no free days left), its value at rest is
 ## one that never occurs: -1, or Provisions.UNFED.
 
-const ALWAYS: Array[String] = ["morale", "wounded", "dead", "supplies", "carry_days", "training",
-	"x_m", "y_m", "dest_x_m", "dest_y_m", "order", "stance", "camp_town"]
-const SOMETIMES: Array[String] = ["host", "garrison_of", "militia_town", "received_laws",
-	"organization_reason", "order_id", "stance_order_id", "carry_order_id", "facing_deg",
-	"stance_next", "follow_foe", "burn_camp", "hold_after", "camp_state", "gait", "event_march_after"]
 ## The fields that are the same on either side of the war (go_over).
 const __GOES_OVER: Array[String] = ["morale", "wounded", "dead", "supplies", "carry_days", "training",
 	"x_m", "y_m", "stance", "facing_deg"]
-const FLAT: Array[String] = ["march", "tie", "provisions", "desertion", "house_service"]
 
 var morale := 0
 var wounded := 0
@@ -33,6 +27,7 @@ var order := ""
 var stance := ""
 var camp_town := ""
 
+@export_group(UNLESS_AT_REST)
 ## The raid host a foe marches with; "" for a garrison or a militia.
 var host := ""
 ## The town a garrison was left to hold, or the militia's town.
@@ -56,28 +51,17 @@ var follow_foe := ""
 var burn_camp := ""
 ## What it does once its march is over, or null.
 var hold_after: HoldAfter = null
-## A battle event keeps it from marching before this day.
-var event_march_after := -1
 var camp_state: Camp = null
 var gait: Gait = null
+## A battle event keeps it from marching before this day.
+var event_march_after := -1
 
+@export_group(FLAT_PARTS)
 var march := March.new()
 var tie := BattleTie.new()
 var provisions := Provisions.new()
 var desertion := Deserters.new()
 var house_service := HouseService.new()
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
-
-
-func _flat() -> Array[String]:
-	return FLAT
 
 
 func _new_part(field: String) -> StateRecord:
@@ -193,7 +177,6 @@ func camp_part() -> Camp:
 ## A march ordered while the camp packs: where to, by which waypoints, on which day it came.
 class Departure:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["dest_x_m", "dest_y_m", "waypoints_m", "received_day"]
 	var dest_x_m := 0
 	var dest_y_m := 0
 	var waypoints_m: Array = []
@@ -208,14 +191,10 @@ class Departure:
 	func dest() -> Vector2i:
 		return Vector2i(dest_x_m, dest_y_m)
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 ## What a regiment does once its march ends (CourierArrivals): its stance, its facing, the order.
 class HoldAfter:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["stance", "facing", "id"]
 	var stance := ""
 	var facing := 0
 	var id := 0
@@ -225,14 +204,10 @@ class HoldAfter:
 		facing = facing_deg
 		id = order_id
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 ## The last arrival reported: under which order, before whom, where (ArmyMarch.untold_arrivals).
 class ArrivalTold:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["order_id", "before", "x_m", "y_m"]
 	var order_id := 0
 	var before := ""
 	var x_m := 0
@@ -244,58 +219,39 @@ class ArrivalTold:
 		x_m = at.x
 		y_m = at.y
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 ## A charge being readied: the day it can ride (BattleCharge).
 class Charge:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["ready_day"]
 	var ready_day := 0
 
 	func _init(day := 0) -> void:
 		ready_day = day
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 ## A house levy's term: the day its service began, and whether the house was warned of its end.
 class Service:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["from_day"]
-	const SOMETIMES: Array[String] = ["warned"]
 	var from_day := 0
+	@export_group(UNLESS_AT_REST)
 	var warned := false
 
 	func _init(day := 0) -> void:
 		from_day = day
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
 
 ## The days of the month a regiment was paid, by payer and by where it stood (ArmyPay).
 class PayDays:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["crown_home", "crown_field", "house_home", "house_field"]
 	var crown_home := 0
 	var crown_field := 0
 	var house_home := 0
 	var house_field := 0
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 ## Where a camp stands.
 class Site:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["x_m", "y_m"]
 	var x_m := 0
 	var y_m := 0
 
@@ -306,15 +262,10 @@ class Site:
 	func at() -> Vector2i:
 		return Vector2i(x_m, y_m)
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 ## The camp in the field (CampSystem): its phase, what stands of it and the days in it.
 class Camp:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["phase", "idle_days", "build_progress", "last_updated_day"]
-	const SOMETIMES: Array[String] = ["site"]
 	## The keys of an older save, whose camp came down in whole days.
 	const __RETIRED: Array[String] = ["pack_start_day", "move_not_before_day"]
 	var phase := "none"
@@ -324,14 +275,9 @@ class Camp:
 	var build_progress := 0
 	## The last day that is done with it: its work, and the count of its days, go on the day after.
 	var last_updated_day := -1
+	@export_group(UNLESS_AT_REST)
 	## Where it stands, or null before it has stood anywhere.
 	var site: Site = null
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 	func _new_part(_field: String) -> StateRecord:
 		return Site.new()
@@ -350,27 +296,18 @@ class Camp:
 ## The pace it keeps: walk, or a run with its reason and how long it lasts.
 class Gait:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["mode", "reason", "until"]
-	const SOMETIMES: Array[String] = ["battle_id", "town"]
 	var mode := ""
 	var reason := ""
 	var until := ""
+	@export_group(UNLESS_AT_REST)
 	var battle_id := 0
 	var town := ""
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 
 ## The march: its route, what halted or blocked it, the waiting, the day's walk.
 class March:
 	extends StateRecord
-	const SOMETIMES: Array[String] = ["route_m", "waypoints_m", "departure", "halted_by",
-		"road_blocked_by", "wait_on", "halt_day", "halt_aim_m", "waited", "waited_day",
-		"moved_day", "arrival_told", "travel_task_id", "run_supply_rem", "gone_round"]
+	@export_group(UNLESS_AT_REST)
 	var route_m: Array = []
 	var waypoints_m: Array = []
 	## The march that waits while its camp packs or a battle holds it (BattleMarch), or null.
@@ -392,12 +329,6 @@ class March:
 	## again it goes through (MarchClearance.clearance). Dropped with the road (ArmyRoute.clear_route).
 	var gone_round: Array = []
 
-	func _always() -> Array[String]:
-		return []
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
 	func _new_part(field: String) -> StateRecord:
 		return Departure.new() if field == "departure" else ArrivalTold.new()
 
@@ -406,9 +337,7 @@ class March:
 ## capture, the contacts it declined.
 class BattleTie:
 	extends StateRecord
-	const SOMETIMES: Array[String] = ["disengaging", "battle_retreat", "withdrawal_cause",
-		"withdrawal_reason", "let_go", "let_go_until", "charge", "captured", "living_hold_battle",
-		"contact_declined", "disengaged_until"]
+	@export_group(UNLESS_AT_REST)
 	## 1 while it breaks off.
 	var disengaging := 0
 	var battle_retreat := false
@@ -424,12 +353,6 @@ class BattleTie:
 	var contact_declined: Dictionary = {}
 	var disengaged_until := 0
 
-	func _always() -> Array[String]:
-		return []
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
 	func _new_part(_field: String) -> StateRecord:
 		return Charge.new()
 
@@ -438,8 +361,7 @@ class BattleTie:
 class Provisions:
 	extends StateRecord
 	const UNFED := "-"
-	const SOMETIMES: Array[String] = ["forage", "forage_days", "supply_fed", "supply_dry",
-		"supply_warn", "buy_milli"]
+	@export_group(UNLESS_AT_REST)
 	var forage := ""
 	var forage_days := 0
 	## Where it was fed from last: the depot, or "" for the realm's other towns; UNFED for nowhere.
@@ -447,16 +369,8 @@ class Provisions:
 	var supply_dry := ""
 	var supply_warn := ""
 	var buy_milli := 0
+	@export_group(FLAT_PARTS)
 	var month := Month.new()
-
-	func _always() -> Array[String]:
-		return []
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
-	func _flat() -> Array[String]:
-		return ["month"]
 
 	func _new_part(_field: String) -> StateRecord:
 		return Month.new()
@@ -465,8 +379,7 @@ class Provisions:
 ## The month's supply figures (SupplyLines.MONTH_KEYS) and what it bought from each house.
 class Month:
 	extends StateRecord
-	const SOMETIMES: Array[String] = ["m_drawn", "m_arrived", "m_claimed", "m_skim", "m_fee",
-		"m_buy", "m_bought"]
+	@export_group(UNLESS_AT_REST)
 	var m_drawn := 0
 	var m_arrived := 0
 	var m_claimed := 0
@@ -475,33 +388,20 @@ class Month:
 	var m_buy := 0
 	var m_bought: Dictionary = {}
 
-	func _always() -> Array[String]:
-		return []
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
 
 ## The men who left it: how many, the remainder carried, the day.
 class Deserters:
 	extends StateRecord
-	const SOMETIMES: Array[String] = ["deserters", "desert_rem", "desert_day"]
+	@export_group(UNLESS_AT_REST)
 	var deserters := 0
 	var desert_rem := 0
 	var desert_day := -1
-
-	func _always() -> Array[String]:
-		return []
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 
 ## A crown regiment's house: the house that pays it, its free days, the service and the pay.
 class HouseService:
 	extends StateRecord
-	const SOMETIMES: Array[String] = ["house", "free_days", "service", "going_home", "cut_off",
-		"crown_raised", "pay_days", "owed", "owed_months"]
+	@export_group(UNLESS_AT_REST)
 	var house := ""
 	## Its free days left this year; -1 before it was given any.
 	var free_days := -1
@@ -515,12 +415,6 @@ class HouseService:
 	var pay_days: PayDays = null
 	var owed := 0
 	var owed_months := 0
-
-	func _always() -> Array[String]:
-		return []
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 	func _new_part(field: String) -> StateRecord:
 		return Service.new() if field == "service" else PayDays.new()

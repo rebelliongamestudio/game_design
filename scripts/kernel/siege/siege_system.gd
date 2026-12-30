@@ -172,15 +172,6 @@ static func news(events: Array[WarNews]) -> Array[SiegeNews]:
 	return out
 
 
-## The ends of the battles that a town's fall called off, out of the sieges' `events`.
-static func battles_called_off(events: Array[WarNews]) -> Array[BattleNews]:
-	var out: Array[BattleNews] = []
-	for one in events:
-		if one is BattleNews:
-			out.append(one)
-	return out
-
-
 ## Why the crown's occupation of a town ends (siege_ours_liberated) when it needs none any longer.
 const LAND_IS_OURS := "its province is the crown's again"
 
@@ -267,7 +258,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 			for side: String in Battle.SIDES:
 				for unit: String in bt.side(side).units:
 					if ArmySystem.realm_of(repo, unit, state) == attacker: winner = side
-			events.append(BattleRetreat.call_off(state, bt.id, repo, winner))
+			BattleRetreat.call_off(state, bt.id, repo, winner)
 	var garrison := ArmyGround.defenders_of(repo, state, town)
 	# the town's month, read before its manors move (the sack's measure)
 	var month := ManorBars.month_of(repo, state, MapManors.target_cell(repo, HostMind.KIND_TOWN, town)) \
@@ -296,6 +287,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 		HostMind.set_mode(state, h, HostMind.MODE_HOLD, "took " + label, events)
 		Siege.drop(state, h)
 	if attacker == player and state.sieges.has(id):
+		CampSystem.siege_over(repo, state, state.sieges[id].units)
 		state.sieges.erase(id)
 	if defender == player:
 		# what the fall costs the crown, once the manors have moved
@@ -483,9 +475,11 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 			return []
 	elif mind.target_kind != HostMind.KIND_TOWN \
 			or not target_held(repo, state, HostMind.KIND_TOWN, town):
-		# the town is no longer the crown's: nothing to besiege, nothing to take
+		# the town is no longer the crown's (it rose with the rebels, say): nothing to besiege, nothing to
+		# take; each host looks for another tomorrow (EnemyAi.think)
 		for x: String in hosts:
-			BattleRetreat.send_host_home(repo, state, x, HostMind.MODE_WITHDRAW, "the town is no longer the enemy's to take", events)
+			HostMind.set_mode(state, x, HostMind.MODE_ADVANCE, "the town is no longer the enemy's to take", events)
+			HostMind.edit_of(state, x).choose_again()
 		lifted(repo, state, lead, "lost", events)
 		for x: String in hosts:
 			Siege.drop(state, x)
@@ -727,8 +721,9 @@ static func lifted(repo: DataRepository, state: GameState, h: String, why: Strin
 
 ## The crown's siege `id` ends without the town (lost to it, its units gone):
 ## the record closes, told once as siege_ours_lifted {why}.
-static func _crown_lifted(_repo: DataRepository, state: GameState, id: String, why: String, events: Array[WarNews]) -> void:
+static func _crown_lifted(repo: DataRepository, state: GameState, id: String, why: String, events: Array[WarNews]) -> void:
 	var town: String = state.sieges[id].town
+	CampSystem.siege_over(repo, state, state.sieges[id].units)
 	state.sieges.erase(id)
 	events.append(__ended(OURS + "lifted", "", town, state.absolute_day(), why))
 

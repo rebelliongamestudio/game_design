@@ -3,7 +3,7 @@ extends RefCounted
 ## A strategic good that makes the town that makes it a war works: a row of data/army/war_works.csv.
 
 var family := ""
-var glyph := ""   ## one of WarMarks.GLYPHS
+var glyph := ""   ## one of WarMarkGlyph.GLYPHS
 
 
 static func of(line: CsvLine) -> WorksGood:

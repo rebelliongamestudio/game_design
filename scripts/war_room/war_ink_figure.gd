@@ -89,7 +89,7 @@ func _sync_render() -> void:
 func show_arm(repo: DataRepository, arm: String) -> PackedStringArray:
 	_drop_model()
 	var path := GameArt.path(GameArt.ARMY_MODELS, arm)
-	if not DrillKind.modelled(repo, arm) or path == "" or not ResourceLoader.exists(path):
+	if not DrillKind.modelled(arm) or path == "" or not ResourceLoader.exists(path):
 		_playing = ""
 		_show_glyph(repo, arm)
 		return PackedStringArray()
@@ -250,7 +250,7 @@ func show_parts_from(repo: DataRepository, arm: String, scene: PackedScene) -> b
 	var px := LookTables.number("war_explode_label_pixel_m")
 	_label_h_m = LookTables.number("war_explode_label_px") * px
 	_note_drop = _label_h_m * LookTables.number("war_explode_note_drop")
-	for piece in KitPiece.kit_of(repo, arm):
+	for piece in KitPiece.kit_of(arm):
 		var part := piece.part
 		if not centres.has(part):
 			continue

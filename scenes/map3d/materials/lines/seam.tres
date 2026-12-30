@@ -5,9 +5,9 @@
 [resource]
 render_priority = 0
 shader = ExtResource("1_3git8")
-shader_parameter/colour_a = Color(0.078431375, 0.078431375, 0.078431375, 0.65)
+shader_parameter/colour_a = Color(0.078431375, 0.078431375, 0.078431375, 0.9)
 shader_parameter/colour_b = Color(0.078431375, 0.078431375, 0.078431375, 0)
-shader_parameter/width_px = 1.4
+shader_parameter/width_px = 2.4
 shader_parameter/lift_px = 2.5
 shader_parameter/dash_px = 6.0
 shader_parameter/gap_px = 5.0
@@ -16,4 +16,8 @@ shader_parameter/one_sided = 0.0
 shader_parameter/fade_across = 0.0
 shader_parameter/fade_power = 1.0
 shader_parameter/use_vertex_colour = 0.0
+shader_parameter/ease_from_m = 12000.0
+shader_parameter/ease_to_m = 22000.0
+shader_parameter/far_width_share = 0.583
+shader_parameter/far_alpha_share = 0.722
 shader_parameter/px_per_dist = 0.001

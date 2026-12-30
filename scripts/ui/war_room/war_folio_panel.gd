@@ -2,7 +2,7 @@ class_name WarFolioPanel
 extends Control
 ## The open folio in the war room: a two-page manuscript. The book is a
 ## dark-leather window (the war table's rule: windows stay leather); its PAGES
-## are vellum with ink text. The right page is WarFolio.sections laid dense in
+## are vellum with ink text. The right page is WarFolioPage laid dense in
 ## `columns` columns — rubric small-capital headers, the reading
 ## face beneath; the left page is the ink figure
 ## (WarInkFigure). It opens DOCKED: %Docket, a small book of ONE page in the
@@ -384,7 +384,7 @@ static func __term_of(row: Dictionary) -> String:
 
 ## Rebuild the right page; false when it would be the page already shown.
 func _fill_right() -> bool:
-	var secs := session.kernel.war_room.sections_of(_code)
+	var secs := WarFolioPage.of(session.kernel.war_room.sections_of(_code))
 	if secs == _shown:
 		return false
 	_shown = secs
@@ -539,10 +539,10 @@ func _fill_formation() -> void:
 func _show_arm(arm: String) -> void:
 	_arm = arm
 	_set_apart(false)
-	(%TakeApart as Button).visible = DrillKind.modelled(session.kernel.data, arm) \
+	(%TakeApart as Button).visible = DrillKind.modelled(arm) \
 		and ResourceLoader.exists(WarExplode.parts_path(arm))
 	var fig: WarInkFigure = %Figure
-	var drills := DrillKind.drills_for(session.kernel.data, arm, fig.show_arm(session.kernel.data, arm))
+	var drills := DrillKind.drills_for(arm, fig.show_arm(session.kernel.data, arm))
 	var tabs: Container = %Drills
 	for c in tabs.get_children():
 		tabs.remove_child(c)
@@ -593,10 +593,10 @@ func _set_apart(on: bool, reset := true) -> void:
 ## Play the drill the regiment's order calls for, and light its tab.
 func _play_current() -> void:
 	var fig: WarInkFigure = %Figure
-	var drills := DrillKind.drills_for(session.kernel.data, _arm, fig.clips())
+	var drills := DrillKind.drills_for(_arm, fig.clips())
 	if drills.is_empty():
 		return
-	var cur := WarFolio.current_drill(drills, session.kernel.units.order_of(_code))
+	var cur := DrillKind.current(drills, session.kernel.units.order_of(_code))
 	fig.play(String(drills[cur]["clip_name"]))
 	_light_tab(String(drills[cur]["clip_name"]))
 

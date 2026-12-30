@@ -48,7 +48,7 @@ func test_unknown_lenses_layers_and_seats_are_caught() -> void:
 		"governor_seat": "jester", "governor_kind": "seat", "milestone": "M9"}))
 	var errors := Ledger.validate(data)
 	assert_true(_has(errors, "q: unknown layer sky"))
-	assert_true(_has(errors, "q: unknown lens nowhere"))
+	assert_true(_has(LedgerLens.misnamed(data), "q: unknown lens nowhere"))
 	assert_true(_has(errors, "w: unknown seat jester"))
 
 func test_type_of_reads_every_id_shape() -> void:
@@ -88,7 +88,7 @@ func test_every_type_says_how_its_star_is_sized_and_every_link_how_it_is_drawn()
 
 func test_a_clusters_colour_is_in_the_palette() -> void:
 	var c := data.ledger_clusters[0]
-	assert_true(data.ledger_palette.has(c.colour), "its colour is a palette key")
+	assert_true(LookTables.all().ledger_palette.has(c.colour), "its colour is a palette key")
 
 
 func test_validate_names_an_unknown_cluster() -> void:

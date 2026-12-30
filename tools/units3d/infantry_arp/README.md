@@ -177,6 +177,33 @@ are admitted at MARCH 8/420 only.
 
 The infantry and artillery policy rows are in `data/army/unit_locomotion.csv`.
 
+## Knocked down and up again, and the kneeling guard
+
+`falls.py` makes fifteen clips on the infantry's source: the fall under a horse and the rise from it, from each of his three guards, and the guard on one knee (issue #2256). They are in `assets/3D/units/infantry/infantry.glb`; nothing on the map plays them yet. The other shield arms on this contract take the same script.
+
+| Clip | Frames | Seconds | From | To |
+| --- | --- | --- | --- | --- |
+| `CROUCH_IN` | 22 | 0.70 | `STANDBY`'s first pose | `BRACE`'s first pose |
+| `BRACE` (a loop) | 76 | 2.50 | the kneeling guard: the right knee down, the left foot on the guard's footprint, the shield's rim under his eyes, the sword low at his right | itself |
+| `CROUCH_OUT` | 26 | 0.83 | `BRACE`'s first pose | `STANDBY`'s first pose |
+| `STANDBY_FALL_BACK`, `DEFEND_FALL_BACK` | 27 | 0.87 | the guard's first pose | on his back |
+| `BRACE_FALL_BACK` | 22 | 0.70 | `BRACE`'s first pose | on his back |
+| `STANDBY_FALL_SIDE`, `DEFEND_FALL_SIDE` | 27 | 0.87 | the guard's first pose | on his face |
+| `BRACE_FALL_SIDE` | 22 | 0.70 | `BRACE`'s first pose | on his face |
+| `STANDBY_RISE_BACK`, `DEFEND_RISE_BACK` | 54 | 1.77 | on his back | the guard's first pose |
+| `BRACE_RISE_BACK` | 37 | 1.20 | on his back | `BRACE`'s first pose |
+| `STANDBY_RISE_SIDE`, `DEFEND_RISE_SIDE` | 52 | 1.70 | on his face | the guard's first pose |
+| `BRACE_RISE_SIDE` | 41 | 1.33 | on his face | `BRACE`'s first pose |
+
+- **On his back**: the head away from the front, the pelvis 0.55 model metres behind the place he stands (0.25 when he fell from the knee, so a `BRACE` fall is followed by a `BRACE` rise), the left knee up, the shield drawn over his belly, the sword arm out on the ground.
+- **On his face**: struck by the horse's shoulder and spun a quarter to his right, the pelvis 0.25 m to his right and 0.08 m behind, the head out to his right. The pose is the same for the three guards.
+- **The map may hold a lying pose** as long as it needs: a fall's last key is its rise's first. Every clip begins and ends on the place he stands, so what moves a man over the ground (a throw) is the map's own.
+- **The names** end so that no other action's lookup (`Map3DAnimator.clip_named`) takes one of them. `CROUCH_IN`, `BRACE` and `CROUCH_OUT` are the spearman's names for the same three steps.
+
+How they are made is at the head of `falls.py`. The blow of a fall on the face, and where it ends, are from the captured death `DEATH_2`; the rest of both falls is posed by hand, on the heights a body falls through in that time. The rises and the kneel are posed by hand, since no capture gets up: a foot, a knee or the sword's fist that bears him stays where it is until the next one is down. A pass over the frames keeps the body, the sword and the shield out of the ground. `report()` measures each clip: ground, wrists, forearms, elbows, the largest turn in a frame, gear standing in the body. In the clips' own poses a wrist bends at most 20 degrees and a forearm is turned at most 65 from the thumb up; the first and last frames of the `DEFEND` clips are the installed shield wall, whose sword wrist is bent 50.
+
+The work file is `assets/3D/model_wip/blender_output/infantry/infantry_shortsword_shield_falls_01.blend`, a copy of the source with these clips; the export runs on it. `game_export.py` ships the clips for any source that holds them all, loops `BRACE` and sets the kneel on the ground as the game skins it (`SETTLE`). With them the export's other clips, mesh and atlases come out as they were. `BRACE`'s loop is set in `infantry.glb.import`. `falls_review.gd` draws the installed man in them as the map dresses him; `tests/map3d/units/test_infantry_falls.gd` holds that each clip meets the next.
+
 ## Another body on the same contract: the heavy infantry (installed 2026-11-20)
 
 `game_export.py -- ROOT [OUT.json] ARM` installs any source that keeps the contract above (rig

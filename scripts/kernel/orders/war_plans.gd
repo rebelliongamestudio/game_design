@@ -10,16 +10,12 @@ extends StateRecord
 
 ## A supposed enemy host, standing where the player put it.
 class Piece extends StateRecord:
-	const ALWAYS: Array[String] = ["arm", "heads", "side", "x_m", "y_m", "facing_deg"]
 	var arm := ""
 	var heads := 0
 	var side := UNKNOWN      # a kingdom's code, or UNKNOWN
 	var x_m := 0
 	var y_m := 0
 	var facing_deg := 0      # 0 east, 90 south
-
-	func _always() -> Array[String]:
-		return ALWAYS
 
 	## Where it stands, in pack px.
 	func at_px(repo: DataRepository) -> Vector2:
@@ -28,8 +24,6 @@ class Piece extends StateRecord:
 
 ## A mark of the staff's crayon or pen.
 class Stroke extends StateRecord:
-	const ALWAYS: Array[String] = ["kind", "colour", "dashed", "flip", "name", "pts", "r_m"]
-	const SOMETIMES: Array[String] = ["of"]
 	var kind := ""                  # a row of war_plan_kinds
 	var colour := "ink"             # one of COLOURS
 	var dashed := false
@@ -37,13 +31,8 @@ class Stroke extends StateRecord:
 	var name := ""
 	var pts: Array[Vector2i] = []   # its control points, a ring's centre; saved as pairs
 	var r_m := 0                    # a ring's radius, 0 for any other
+	@export_group(UNLESS_AT_REST)
 	var of := ""                    # the supposed piece or intel hint a red arrow is drawn for, "" none
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 	func clone() -> Stroke:
 		return super() as Stroke
@@ -78,7 +67,6 @@ class Stroke extends StateRecord:
 		return box.grow(maxf(radius_px(repo), 0.5))
 
 
-const ALWAYS: Array[String] = ["pieces", "strokes", "next_id", "rev"]
 const UNKNOWN := "unknown"
 ## The two tables, as `clear` names them.
 const PIECES := "pieces"
@@ -90,10 +78,6 @@ var pieces: Dictionary[String, Piece] = {}     ## "p<n>" -> Piece
 var strokes: Dictionary[String, Stroke] = {}   ## "s<n>" -> Stroke
 var next_id := 0                               ## the last number given, to either
 var rev := 0
-
-
-func _always() -> Array[String]:
-	return ALWAYS
 
 
 func clone() -> WarPlans:
@@ -141,6 +125,7 @@ func __changed() -> void:
 
 
 # --- supposed pieces --------------------------------------------------------
+
 
 ## Why a supposed piece cannot be placed, a message; "" when it can. `on_land`: what the ground is
 ## where it would stand (WarGround.on_land).
@@ -225,6 +210,7 @@ func piece_near(repo: DataRepository, at: Vector2, km: float) -> Piece:
 
 # --- both -------------------------------------------------------------------
 
+
 ## Removes a piece or a stroke by id; a piece takes the red arrows drawn
 ## for it (`of`) with it.
 func remove(id: String) -> bool:
@@ -263,6 +249,7 @@ func restore(snapshot: WarPlans) -> void:
 
 
 # --- strokes ----------------------------------------------------------------
+
 
 ## Why a stroke cannot be drawn; "" when it can. A path needs two points to
 ## war_plan_points_max; a ring one point and a radius.

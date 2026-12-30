@@ -1,0 +1,10 @@
+The Soundza sounds in this repository are not under its own license.
+
+impact_hit_1..5.wav and march_earth/grass/mud/road/rock/snow.wav hold sounds
+from Soundza's Game SFX Starter (https://soundza.com), mixed (SOURCES.md).
+Those sounds are under the Soundza Standard License
+(https://soundza.com/license).
+
+Anyone who gets them from this repository may use them only as part of this
+game, including its builds, forks and mods. They may not be used on their own
+or in other projects.

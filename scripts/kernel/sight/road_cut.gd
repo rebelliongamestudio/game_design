@@ -71,7 +71,7 @@ static func of(repo: DataRepository, state: GameState, code: String, today: Toda
 ## sees the place.
 static func __is_known(repo: DataRepository, state: GameState, unit: String, today: Today) -> bool:
 	var stands := Units.at_m(repo, state, unit)
-	var last: Sighting = state.sightings.get(unit)
+	var last: Sighting = state.sight.sightings.get(unit)
 	return (last != null and Vector2i(last.x_m, last.y_m) == stands) or today.view(repo, state).sees(stands)
 
 

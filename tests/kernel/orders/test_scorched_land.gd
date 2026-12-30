@@ -38,7 +38,7 @@ func __know_an_enemy() -> void:
 		if row.host_code == main:
 			EnemyAi.spawn(repo, s, row)
 	HostDepots.ensure(repo, s)
-	s.enemy_food_news.append(EnemyFoodNews.make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, HostMind.home_m(repo, s, main), ""))
+	s.sight.enemy_food_news.append(EnemyFoodNews.make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, HostMind.home_m(repo, s, main), ""))
 
 
 func __order(of := province) -> ActionRequest:
@@ -248,7 +248,7 @@ func test_it_is_offered_and_taken_only_while_an_enemy_is_known() -> void:
 		return MapCards.province_card(repo, s, province).actions.filter(func(o: OrderOffer) -> bool: return o.request.action_code == "PROVINCE_WASTE")
 	assert_eq(offered.call().size(), 1)
 	assert_eq(offered.call()[0].sheet, ScorchedLand.SHEET)
-	s.enemy_food_news.clear()
+	s.sight.enemy_food_news.clear()
 	s.foes.clear()
 	assert_eq(offered.call(), [])
 	assert_eq(__refused(), "order.refused.waste_no_enemy", "a typed order is held to what the card offers")
