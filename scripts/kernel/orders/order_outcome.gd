@@ -75,7 +75,6 @@ static func effects_of(rows: Array) -> Array[Effect]:
 func read(row: Dictionary) -> void:
 	var plain := row.duplicate()
 	plain.erase("effects")
-	plain.erase("prisoner_result")   # an older save says here again what the proposal has
 	super(plain)
 	effects = effects_of(row.get("effects", []))
 

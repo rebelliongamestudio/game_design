@@ -381,8 +381,7 @@ fifth.
    (`phase_cursor`, `substep_index`, `battle_ids`, `battle_index`, `battle_step`,
    `pending_decision`, `consumed_tokens`) and its `journal`. A day that blocks
    on a decision is saved half-done and resumes exactly there, across a save. Phase
-   names and order are part of the save protocol (`protocol_version` 5; 4 is still
-   read, and a save in the middle of a day of an older kind is too old to load); `DayResolution.refusal`
+   names and order are part of the save protocol (`protocol_version` 5); `DayResolution.refusal`
    says why this build cannot go on with a saved day.
 3. **Receipts** (replay logs): an operation that spends or reserves saves its request
    (or the request's digest) and result under an id. A repeat returns the result; a

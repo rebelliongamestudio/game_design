@@ -193,11 +193,6 @@ func test_partial_wounds_and_multi_holder_rounding_preserve_captor_credit() -> v
 	assert_eq(result.payments[0].captor_gold, 30)
 	assert_eq(result.payments[0].crown_gold, 71)
 	assert_eq(state.military_cohorts.source.wounded, 0)
-	var older := PrisonerBatch.find(state, batch_id).to_dict()
-	older.erase("captor_code")   # An older save predates explicit captor credit.
-	var read_back := PrisonerBatch.new()
-	read_back.read(older)
-	state.prisoner_batches[state.prisoner_batches.find(PrisonerBatch.find(state, batch_id))] = read_back
 	_add_unit("next_holder", seller, 20, "commoner")
 	assert_true(PrisonerSystem.holder_defeated(repo, state, "holder", ["next_holder"], "transfer").is_ok())
 	proposal = _proposal("after_transfer", 1)

@@ -219,27 +219,3 @@ func test_preview_still_says_courier_when_a_waiting_courier_saves_the_fee() -> v
 	assert_eq(_unit(id, b).received_revision, 0, "no delivery before the courier arrives")
 	_ride_all()
 	assert_eq(_unit(id, b).received_revision, 2)
-
-
-## An older save numbers a task's revisions by key and keeps the newest of them again beside them.
-func test_an_older_saves_task_acts_as_before() -> void:
-	actions.execute(_req("r1"), s)
-	var id := s.army.army_tasks[0].id
-	actions.execute(_req("r2", {"task_id": id, "radius_m": 4000}), s)
-	var now := ArmyTask.find(s, id).to_dict()
-	var raw := s.to_dict()
-	var row: Dictionary = raw["army_tasks"][0]
-	var newest: Dictionary = row["revisions"][1]
-	row.merge({"unit_codes": [a, b], "revision": 2, "supply_floor": 0, "return_target": {}, "issued_day": newest["issued_day"]})
-	for field: String in ["kind", "center_x_m", "center_y_m", "radius_m", "known_target_id", "encounter_policy"]:
-		row[field] = newest[field]
-	row["revisions"] = {"1": row["revisions"][0], "2": newest}
-	for line: Dictionary in row["history"]:
-		line["revision"] = line["about"]
-		line.erase("about")
-	for request: Dictionary in row["requests"].values():
-		request["task_id"] = id
-	var old := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(raw)))
-	assert_eq(ArmyTask.find(old, id).to_dict(), now)
-	assert_true(ArmyTask.find(old, id).extra.is_empty())
-	assert_eq(ArmyTasks.acting(old, id, a).radius_m, 4000)
