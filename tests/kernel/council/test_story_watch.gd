@@ -72,3 +72,54 @@ func test_an_effect_finds_what_the_one_before_it_changed() -> void:
 	s.tick = 24
 	EventEffects.apply("flag:crown_officers;flag:something_else", s, data)
 	assert_eq(s.story_hold.put_down, [PARTY] as Array[String])
+
+
+## What the tables' conditions ask is what the table is written again for (StoryWatch.__asked). One that asks
+## something else would stand unnoticed until one of these moved: the key has to know of it first.
+func test_the_conditions_ask_only_what_the_key_knows() -> void:
+	var known := RegEx.create_from_string("^(always|never|flag=[a-z0-9_|]+|faction>=[a-z_]+:[a-z_]+|revolt=[a-z_]+:open|faction_scene_waits)$")
+	var asked: Array[String] = []
+	for rows: Array in data.story_needs.values():
+		for need: StoryNeed in rows:
+			asked.append_array([need.done_when, need.taken_when])
+	for faction: String in data.factions:
+		asked.append(data.factions[faction].enforced_by)
+	for expression in asked:
+		for clause in expression.split("&", false):
+			assert_not_null(known.search(clause.strip_edges().trim_prefix("!")), clause)
+
+
+## Each of them moved by itself, with nothing else: the table that stood is not taken for today's.
+func test_whatever_of_it_moves_the_table_is_written_again() -> void:
+	var s := session.kernel.state.copy()
+	var needed := func(who: String) -> bool:
+		StoryWatch.settle(data, s)
+		return who in s.story_hold.needed
+	s.tick = 24
+	assert_false(needed.call("char_lady_corina"), "no party")
+	FactionSystem.found(data, s, PARTY, "petition", 50, [])
+	assert_true(needed.call("char_lady_corina"), "a faction")
+	EventState.edit_of(s).raise_flag("petition_split")
+	assert_false(needed.call("char_lady_corina"), "a flag")
+	EventState.edit_of(s).schedule("c0_32", 25)
+	assert_true(needed.call("char_lady_corina"), "a scene that waits")
+	s.tick = 42
+	EventState.edit_of(s).raise_flag("chapter_closed")
+	assert_false(needed.call("char_duke_tomas"), "the month")
+	s.revolt = Revolt.of(PARTY, "rebels", 1, [], "")
+	assert_true(needed.call("char_duke_tomas"), "a revolt")
+	Revolt.edit_of(s).verdict = Revolt.WON
+	assert_false(needed.call("char_duke_tomas"), "its end")
+
+
+## A copy tried and thrown away leaves the live state's table to itself.
+func test_a_copy_that_went_another_way_does_not_answer_for_the_state() -> void:
+	var s := session.kernel.state.copy()
+	StoryWatch.settle(data, s)
+	var tried := StateTx.trial(s)
+	EventState.edit_of(tried).raise_flag("crown_officers")
+	StoryWatch.settle(data, tried)
+	assert_eq([tried.story_hold.put_down.size(), s.story_hold.put_down.size()], [1, 0])
+	EventState.edit_of(s).raise_flag("crown_officers")
+	StoryWatch.settle(data, s)
+	assert_eq(s.story_hold.put_down.size(), 1)
