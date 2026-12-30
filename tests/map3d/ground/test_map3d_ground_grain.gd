@@ -20,11 +20,11 @@ func test_the_pictures_are_calmed_wherever_they_are_read() -> void:
 
 
 ## Where the ground is still calmed, dense blades must cover it: without them it is a blur.
-func test_the_pictures_are_whole_where_the_dense_blades_end() -> void:
+func test_the_pictures_are_whole_before_the_dense_blades_end() -> void:
 	var look := Map3DGroundLook.shared()
 	var levels := Map3DTables.all().sward
-	assert_lte(look.grain_calm_far_m, levels[-1].to_m * (1.0 - Map3DLayerSward.TO_BAND), "the last blades still stand")
-	assert_almost_eq(look.grain_calm_far_m, levels[-2].to_m, 50.0, "and the dense ones end there")
+	assert_lte(look.grain_calm_far_m, levels[-2].to_m * (1.0 - Map3DLayerSward.TO_BAND),
+		"the last level but one, the dense blades of the middle distance, still stands at its full height")
 	assert_string_contains(Map3DGroundGrain.CALM_FUNCTION, "length(v_vertex - _camera_pos)",
 		"measured from the eye, as the blades are, not along the ground")
 

@@ -5,8 +5,8 @@ extends RefCounted
 ## and pebbles read as a carpet: so near the camera each picture is CALMED, blurred until only
 ## its colour is left, and what the ground is made of is drawn over it. Here that is the bare
 ## ground's relief, as normals and shade: plough ridges along a field's strips, clods, stones.
-## Grass and corn stand on it (Map3DLayerSward); where their dense levels end the pictures are
-## whole again, for ground that is neither is a blur. What each ground wears is
+## Grass and corn stand on it (Map3DLayerSward); before their dense levels end the pictures
+## are whole again, for ground that is neither is a blur. What each ground wears is
 ## data/screens/map3d/map3d_ground_kinds.csv, by terrain texture. Both fade out with distance
 ## and the far ground is the pictures' own. Runs after the fields and the woods and before the
 ## weather, so rain darkens the stones and snow covers them.
@@ -42,8 +42,8 @@ uniform float grain_ridge_m = 3.4;
 uniform float grain_depth = 1.3;
 uniform float grain_near_m = 500.0;
 uniform float grain_far_m = 1300.0;
-uniform float grain_calm_near_m = 200.0;
-uniform float grain_calm_far_m = 550.0;
+uniform float grain_calm_near_m = 120.0;
+uniform float grain_calm_far_m = 380.0;
 """
 
 const STAGE := """	if (grain > 0.0 && bilerp) {
