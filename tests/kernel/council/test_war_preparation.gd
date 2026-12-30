@@ -62,7 +62,7 @@ func __fight(code: String, won := true, day := came + 10, at_town := "", dead :=
 		if (row.side == "def") != won:
 			row.exit_supplies = 0
 		record.participants.append(row)
-	s.battle_records.append(record)
+	s.battle.add_record(record)
 	return record
 
 
@@ -233,7 +233,8 @@ func test_the_articles_count_where_men_who_follow_them_fought() -> void:
 	s.law_decree["obey_command"].day = came - 5
 	s.law_decree["obey_command"].sent = ["unit:" + codes[0]] as Array[String]
 	assert_eq(__named(), "", "a courier may not have been there yet")
-	s.battle_records.clear()
+	s.battle.battle_records.clear()
+	s.battle.touch()
 	s.law_decree["obey_command"].day = came - 100
 	assert_eq(__named(), "", "nobody fought")
 
@@ -253,7 +254,8 @@ func test_the_first_that_is_true_is_named() -> void:
 	s.army.hire(company, CompanyService.of(came - 40, 8))
 	__fight(Companies.unit_of(s, company))
 	assert_eq(__named(), WarPreparation.COMPANY)
-	s.battle_records.erase(BattleRecord.find(s, 2))
+	s.battle.battle_records.erase(BattleRecord.find(s, 2))
+	s.battle.touch()
 	__raise(code)
 	assert_eq(__named(), WarPreparation.REGIMENT)
 	__wall(came - 5)

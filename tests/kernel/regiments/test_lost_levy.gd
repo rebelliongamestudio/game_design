@@ -35,7 +35,7 @@ func before_each() -> void:
 	state.military_cohorts.clear()
 	state.military_events.clear()
 	state.army.recruitment_projects.clear()
-	state.battles.clear()
+	Battle.take_off(state, Battle.ids(state))
 	state.post.missives.clear()
 	state.metrics["treasury"] = 5000
 	repo.balance["recruitment_eligible_permille"] = 1000

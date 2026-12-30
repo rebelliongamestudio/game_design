@@ -39,7 +39,7 @@ static func take(repo: DataRepository, state: GameState, battle: Battle, choice:
 		__wipe_out(repo, state, battle, crown)
 	var there := battle.att.units + battle.def.units
 	BattleSystem.close(repo, state, battle, BROKE_OUT if won else WIPED_OUT, events, [], BattleParley.other_side(crown))
-	Battle.take_off(state, [battle.id])
+	state.battle.take_off([battle.id])
 	ArmyGround.open_out(repo, state, there)
 	return events
 
@@ -191,7 +191,7 @@ static func __take_prisoners(repo: DataRepository, state: GameState, battle: Bat
 			for from: String in ["fit", "wounded"]:
 				if cohort.stage == "active" and cohort.count_of(from) > 0:
 					moves.append(MenMove.OfCohort.new(cohort_id, from, "captured_current", cohort.count_of(from)))
-	return moves.is_empty() or PrisonerSystem.capture(repo, state,
+	return moves.is_empty() or BattleCaptives.take(repo, state,
 		PrisonerSystem.Capture.new(id + ":capture", battle.id, {captor: 1}, moves, reason)).is_ok()
 
 

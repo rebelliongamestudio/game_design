@@ -100,6 +100,11 @@ static func from_dict(d: Dictionary) -> BattleEvent:
 	return e
 
 
+## The offers made to the commanders in this reign, with their choices.
+static func all(state: GameState) -> Array[BattleEvent]:
+	return state.battle.battle_events
+
+
 ## The event of `of_token`, null for none.
 static func find(state: GameState, of_token: String) -> BattleEvent:
 	for event in state.battle.battle_events:

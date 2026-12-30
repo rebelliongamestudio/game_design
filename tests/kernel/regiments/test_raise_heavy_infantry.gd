@@ -35,7 +35,7 @@ func test_raise_a_heavy_regiment() -> void:
 	for table: Dictionary in [state.army_roster, state.regiments, state.foes, state.land.seated, state.military_rosters,
 			state.military_cohorts, state.military_events]:
 		table.clear()
-	state.battles.clear()
+	Battle.take_off(state, Battle.ids(state))
 	var actions := ActionSystem.new(repo)
 	var req := ActionRequest.make("ARMY_RECRUIT", request)
 	assert_eq(actions.validate(req, state), Msg.ok())

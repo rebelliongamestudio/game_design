@@ -10,8 +10,9 @@ func _fixture() -> Dictionary:
 	codes.sort()
 	var enemy := String(state.foes.keys()[0])
 	var at := MapCoords.pack_to_metres(repo, Units.position_of(repo, state, Units.row(repo, String(codes[0]), state)))
-	state.battles = [Battle.from_dict({"id": 944, "att": {"units": [codes[0], codes[1]]}, "def": {"units": [enemy]}, "rounds": 0,
-		"town": "", "place_x_m": at.x, "place_y_m": at.y})]
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(Battle.from_dict({"id": 944, "att": {"units": [codes[0], codes[1]]}, "def": {"units": [enemy]}, "rounds": 0,
+		"town": "", "place_x_m": at.x, "place_y_m": at.y}))
 	state.metrics.treasury = 100
 	return {"repo": repo, "state": state, "a": String(codes[0]), "b": String(codes[1]),
 		"spare": String(codes[2]), "enemy": enemy}
@@ -85,7 +86,7 @@ func test_quote_reason_is_action_system_validate_for_every_formation() -> void:
 func test_lapsed_task_shows_its_reason() -> void:
 	var f := _fixture()
 	var id: String = WarrantGiven.give(f.repo, f.state, BattlePresentation.task_quote(f.repo, f.state, f.a, "flank", f.enemy).request)
-	f.state.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.state.battles[0]).to_dict()})
+	f.state.battle.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.state.battle.battles[0]).to_dict()})
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, id).status, "invalid")
 	var view := BattlePresentation.task_view(f.repo, f.state, f.a)
 	assert_eq(view.refused.status, "invalid")

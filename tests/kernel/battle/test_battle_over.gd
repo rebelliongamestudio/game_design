@@ -14,7 +14,7 @@ func before_each() -> void:
 	repo = SuiteData.open_country(SuiteData.repo())
 	state = BattleScenario.contact(repo, 10)
 	BattleDay.prepare_day(repo, state)
-	assert_eq(state.battles.size(), 1)
+	assert_eq(state.battle.battles.size(), 1)
 
 
 ## `phase`: where the day stands.
@@ -23,7 +23,7 @@ func _end_it(phase: String) -> BattleNews.Over:
 	state.day_resolution.phase_cursor = DayResolution.PHASES.find(phase)
 	state.day_resolution.phase = phase
 	var events: Array[BattleNews] = []
-	var battle := Battle.edit_of(state, state.battles[0].id)
+	var battle := Battle.edit_of(state, state.battle.battles[0].id)
 	battle.rounds = 2
 	BattleSystem.close(repo, state, battle, "rounds", events)
 	return events[0] as BattleNews.Over

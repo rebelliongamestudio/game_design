@@ -41,7 +41,7 @@ func _attacked(away_m := 9000) -> void:
 	Play.place(repo, s, mine, field + Vector2i(APART_M, 0), ArmySystem.ORDER_MARCH)
 	Regiment.edit_of(s, mine).morale = 90
 	assert_true(BattleContacts.start_battle(repo, s, mine, columns[0], "", []))
-	battle = s.battles[0]
+	battle = s.battle.battles[0]
 
 
 func _on_the_way() -> Array:
@@ -100,7 +100,7 @@ func test_the_called_join_the_fight() -> void:
 	var most := 1
 	for i: int in 6:
 		Play.day(engine, s, true)
-		for held: Battle in s.battles:
+		for held: Battle in s.battle.battles:
 			most = maxi(most, (held.att.units + held.def.units).filter(func(c: String) -> bool: return c in columns).size())
 	assert_gt(most, 2, "they came")
 
@@ -116,7 +116,7 @@ func test_he_draws_off_from_a_fight_he_would_not_take() -> void:
 	assert_eq(battle.side(_foes_side()).order.kind, "hold", "the envoys come first")
 	battle.ground.joined_day = s.absolute_day()
 	EnemyAi.step_day(repo, s)
-	battle = s.battles[0]
+	battle = s.battle.battles[0]
 	assert_eq(battle.side(_foes_side()).order.kind, "retreat")
 	assert_eq(Msg.key_of(battle.side(_foes_side()).order.reason), "battle.reason.host_draws_off")
 
@@ -152,7 +152,7 @@ func _come_up(codes: Array) -> void:
 		Play.place(repo, s, codes[i], battle.at() + Vector2i(APART_M, 100 * (i + 1)), ArmySystem.ORDER_STANDBY)
 		Regiment.edit_of(s, codes[i]).morale = 90
 		assert_true(BattleContacts.join(repo, s, battle.id, codes[i], "def" if _foes_side() == "att" else "att"))
-	battle = s.battles[0]
+	battle = s.battle.battles[0]
 
 
 func test_he_does_not_give_up_a_fight_he_took_for_those_who_come_up_later() -> void:
@@ -162,7 +162,7 @@ func test_he_does_not_give_up_a_fight_he_took_for_those_who_come_up_later() -> v
 	battle.ground.joined_day = s.absolute_day()
 	assert_true(EnemyAnswer.takes_fight(repo, s, battle, _foes_side()))
 	EnemyAi.step_day(repo, s)
-	assert_ne(s.battles[0].side(_foes_side()).order.kind, "retreat")
+	assert_ne(s.battle.battles[0].side(_foes_side()).order.kind, "retreat")
 
 
 func test_once_a_round_is_fought_he_weighs_all_who_stand_there() -> void:
@@ -173,7 +173,7 @@ func test_once_a_round_is_fought_he_weighs_all_who_stand_there() -> void:
 	battle.rounds = 1
 	assert_false(EnemyAnswer.takes_fight(repo, s, battle, _foes_side()))
 	EnemyAi.step_day(repo, s)
-	assert_eq(s.battles[0].side(_foes_side()).order.kind, "retreat")
+	assert_eq(s.battle.battles[0].side(_foes_side()).order.kind, "retreat")
 
 
 func test_all_who_met_him_on_the_first_day_count() -> void:
@@ -195,7 +195,7 @@ func test_he_attacks_once_the_odds_are_his() -> void:
 	_attacked()
 	repo.ai_doctrines["main"].engage_odds_permille = 1
 	EnemyAi.step_day(repo, s)
-	assert_eq(s.battles[0].side(_foes_side()).order.kind, "attack")
+	assert_eq(s.battle.battles[0].side(_foes_side()).order.kind, "attack")
 
 
 func test_a_storm_a_truce_and_the_way_home_are_not_asked_about() -> void:
@@ -257,7 +257,7 @@ func test_the_called_go_back_to_their_camp_or_town() -> void:
 		var gone := _on_the_way()
 		assert_gt(gone.size(), 0, mode)
 		Play.place(repo, s, gone[0], camp + Vector2i(40000, 0), ArmySystem.ORDER_GARRISON)
-		s.battles.clear()
+		Battle.take_off(s, Battle.ids(s))
 		EnemyAi.step_day(repo, s)
 		for c: String in gone:
 			assert_eq(Vector2i(s.foes[c].dest_x_m, s.foes[c].dest_y_m), camp, "%s: %s" % [mode, c])

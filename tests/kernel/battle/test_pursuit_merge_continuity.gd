@@ -28,11 +28,13 @@ func _fixture(flip: bool) -> Dictionary:
 		"place_x_m": 0, "place_y_m": 0, "parley": {"battle_id": 1, "agreed": {}, "parties": {"att": [f1], "def": [p1]}}})
 	var b2 := Battle.from_dict({"id": 2, "att": {"units": [p2]}, "def": {"units": [f2]}, "rounds": 3, "start_day": 3,
 		"town": "", "place_x_m": 80, "place_y_m": 0, "parley": {"battle_id": 2, "agreed": {}, "parties": {"att": [p2], "def": [f2]}}})
-	state.battles.assign([b1, b2])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(b1)
+	state.battle.add_battle(b2)
 	state.tick = 1
 	state.day = 7
 	state.metrics.treasury = 100
-	for b: Battle in state.battles:
+	for b: Battle in state.battle.battles:
 		BattleFormation.ensure(b)
 		BattleReport.enroll(state, b, String(b.att.units[0]), "att")
 		BattleReport.enroll(state, b, String(b.def.units[0]), "def")
@@ -92,7 +94,7 @@ func _walk_to_bound(f: Dictionary) -> void:
 	entry.dest_y_m = 1000000
 	state.tick = 1
 	state.day = 10
-	state.battles.clear() # after disengagement, the received pursuit uses the ordinary march
+	Battle.take_off(state, Battle.ids(state)) # after disengagement, the received pursuit uses the ordinary march
 	ArmyRoute.set_march_m(repo, state, f.p2, Vector2i(1002300, 1000000))
 	var tx := DayResolution.begin(state.day, false, state.absolute_day(), int(repo.bal("battle_substeps")))
 	tx.march_entries[f.p2] = DayColumn.of_unit(state.regiments[f.p2], ArmyMarch.day_walk_budget(repo, state, f.p2))
@@ -134,7 +136,7 @@ func test_alias_reissue_canonical_region_keeps_progress_but_new_limits_or_target
 	assert_true(BattleTaskSystem.credit_pursuit(f.repo, f.state, f.p2, 0))
 	assert_eq(BattleTaskSystem.current(f.state, f.p2).status, "bounded")
 	assert_eq(f.state.regiments[f.p2].order, ArmySystem.ORDER_GARRISON)
-	assert_eq(BattleTaskSystem.combat_action(f.repo, f.state, f.state.battles[0], f.p2).kind, "hold")
+	assert_eq(BattleTaskSystem.combat_action(f.repo, f.state, f.state.battle.battles[0], f.p2).kind, "hold")
 	for patch: Dictionary in [{"max_route_m": 2000}, {"region": other}, {"target_unit": f.f1}]:
 		Unit.edit_of(f.state, f.p2).province_code = here
 		Regiment.edit_of(f.state, f.p2).x_m = 5000
@@ -150,7 +152,7 @@ func test_a_distinct_battle_starts_a_new_pursuit() -> void:
 	var f := _fixture(false)
 	_receive(f, "original")
 	assert_false(BattleTaskSystem.credit_pursuit(f.repo, f.state, f.p2, 400))
-	f.state.battles[1].id = 3 # another encounter, with no alias connecting the two
+	f.state.battle.battles[1].id = 3 # another encounter, with no alias connecting the two
 	Regiment.edit_of(f.state, f.p2).x_m = 6000
 	var fresh := _receive(f, "new_battle", {"battle_id": 3})
 	assert_eq(fresh.status, "received")

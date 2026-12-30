@@ -25,7 +25,7 @@ static func march_days_between(repo: DataRepository, state: GameState, code: Str
 	var b := MapCoords.pack_to_metres(repo, to)
 	if a == b and waypoints.is_empty():
 		return 0
-	if not Units.may_withdraw(state, code):
+	if not Battle.may_withdraw(state, code):
 		return __days_cap(repo, max_days)   # its battle keeps it: no day of the walk moves it
 	var entry := Regiment.from_dict({"x_m": a.x, "y_m": a.y, "dest_x_m": b.x, "dest_y_m": b.y,
 		"order": ArmySystem.ORDER_MARCH})

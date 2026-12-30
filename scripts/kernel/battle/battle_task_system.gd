@@ -21,6 +21,11 @@ class Issued:
 		return issued
 
 
+## What `unit` was told to do in its battles, to read; empty for one that was told nothing.
+static func told(state: GameState, unit: String) -> UnitTasks:
+	return state.battle.unit_tasks.get(unit, UnitTasks.new())
+
+
 ## The task `unit` acts on, null for none. To read; a writer takes it from BattleData.tasks_to_write.
 static func current(state: GameState, unit: String) -> UnitTask:
 	var tasks: UnitTasks = state.battle.unit_tasks.get(unit)

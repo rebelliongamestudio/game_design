@@ -137,7 +137,7 @@ func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
 		var refusal: Variant = state.day_resolution.refusal()
 		if not refusal.is_empty():
 			return Day.stopped(refusal)
-	var custody := PrisonerSystem.settle_unguarded(data, state)
+	var custody := PrisonerSystem.settle_unguarded(data, state, Battle.fighters(state))
 	if not custody.is_ok():
 		return Day.stopped(custody.error)
 	last_month_report = null
@@ -272,7 +272,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				codes.sort()
 				for code_value: Variant in codes:
 					var code := String(code_value)
-					if Units.may_withdraw(state, code):
+					if Battle.may_withdraw(state, code):
 						ArmyMarch.resume_departure(data, state, code, table[code])
 						BattleWayRound.look_ahead(data, state, code)
 					var unit: Regiment = table[code]
@@ -406,7 +406,7 @@ func _resolve_battles(state: GameState, in_parts := false) -> Progress:
 			__open_substep(state)
 		if state.day_resolution.battle_step != "fighting":
 			var ids: Array[int] = []
-			for battle: Battle in state.battles:
+			for battle: Battle in Battle.all(state):
 				if not battle.id in state.day_resolution.processed_battle_ids:
 					ids.append(battle.id)
 			ids.sort()
@@ -635,7 +635,7 @@ func __month_pieces(state: GameState) -> Array[Callable]:
 			ArmyPay.settle_month(data, state)
 			ArmyPay.settle_arrears(data, state)
 			Companies.settle_month(data, state)
-			ArmySystem.settle_month(data, state, __supply),   # wounded return, morale drifts toward what the stores just refilled allow
+			BattleReport.recovered(state, ArmySystem.settle_month(data, state, __supply, Battle.striking(state))),   # wounded return, morale drifts toward what the stores just refilled allow
 		func() -> void: __month_houses(state, last_month_report),
 		func() -> void: __month_laws(state, last_month_report),
 		func() -> void: __month_supply(state),
@@ -812,7 +812,7 @@ func __month_offers(state: GameState, r: TickReport) -> void:
 	SuggestionGenerator.remember(state, r.suggestions)
 	Remarks.settle_month(data, state, r)
 	r.event = events.roll(state)
-	MilitaryRoster.forget_spent(state)
+	MilitaryRoster.forget_spent(state, Battle.ids(state))
 	FirstMonthLetters.settle_month(data, state, state.tick - 1)
 	r.purses = Purses.close_month(state)
 

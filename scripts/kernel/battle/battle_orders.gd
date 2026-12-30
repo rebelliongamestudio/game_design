@@ -121,12 +121,12 @@ static func issue(repo: DataRepository, state: GameState, request: BattleOrder.R
 	if not quote.is_ok():
 		return Issued.refused(quote.error)
 	var order := BattleOrder.new(request)
-	order.reserved_gold = quote.reserved_gold
+	Purses.set_aside(state, BattleOrder.purse_of(request.id), quote.reserved_gold)
 	order.reason = Msg.make("army.warrant.reward_reserved")
 	order.targets = Battle.by_id(state, request.battle_id).side(request.side).codes()
 	for code: String in order.targets:
 		order.target_counts[code] = MilitaryRoster.living(state, code)
-	state.battle_orders.append(order)
+	state.battle.add_order(order)
 	return Issued.new(order)
 
 
@@ -135,13 +135,19 @@ static func invalidate(_repo: DataRepository, state: GameState, id: String, reas
 	var order := BattleOrder.find(state, id)
 	if order == null or order.status != BattleOrder.PENDING:
 		return order
-	order = BattleOrder.edit_of(state, id)
-	order.close(BattleOrder.INVALID, reason, BattleOrder.Result.new(state.absolute_day(), reason))
+	return __close(state, id, BattleOrder.INVALID, reason, BattleOrder.Result.new(state.absolute_day(), reason))
+
+
+## The warrant `id` is over: the reward kept for it is free again.
+static func __close(state: GameState, id: String, status: String, why: Variant, result: BattleOrder.Result) -> BattleOrder:
+	Purses.let_go(state, BattleOrder.purse_of(id))
+	var order := BattleOrder.edit_of(state, id)
+	order.close(status, why, result)
 	return order
 
 
 static func end_battle(repo: DataRepository, state: GameState, battle_id: int, reason: Variant) -> void:
-	for order in state.battle_orders:
+	for order in state.battle.battle_orders:
 		if order.is_of(state, battle_id):
 			invalidate(repo, state, order.request.id, reason)
 
@@ -171,9 +177,7 @@ static func deliver(repo: DataRepository, state: GameState, id: String) -> Battl
 		battle = Battle.edit_of(state, request.battle_id)   # the commit may have moved the record
 		result.capture_handoff = capture.handoff
 		if not capture.handoff.accepted:
-			order = BattleOrder.edit_of(state, id)
-			order.close(BattleOrder.REFUSED, Msg.make("army.warrant.surrender_refused"), result)
-			return order
+			return __close(state, id, BattleOrder.REFUSED, Msg.make("army.warrant.surrender_refused"), result)
 		var men := Effect.OfMen.new()
 		men.reason = capture.handoff.reason
 		men.units = StateRecord.save_list(capture.handoff.units)
@@ -183,7 +187,7 @@ static func deliver(repo: DataRepository, state: GameState, id: String) -> Battl
 		var heads := 0
 		for code: String in order.targets:
 			heads += mini(MilitaryRoster.living(state, code), int(order.target_counts[code]))
-		var price := mini(reward_gold(repo, heads), order.reserved_gold)
+		var price := mini(reward_gold(repo, heads), Purses.kept_for(state, BattleOrder.purse_of(id)))
 		if int(state.metrics["treasury"]) < price:
 			return invalidate(repo, state, id, Msg.make("army.warrant.reward_gone"))
 		Purses.move(state, "treasury", -price, Msg.make("army.warrant.reward_paid"), true)
@@ -209,9 +213,7 @@ static func deliver(repo: DataRepository, state: GameState, id: String) -> Battl
 				battle.ground.reserves.erase(code)
 		battle.side(side).order = Battle.Order.new(action,
 			Msg.make("army.warrant.orders", {"action": BattleOrderRule.word(repo, action)}), id, state.absolute_day())
-	order = BattleOrder.edit_of(state, id)
-	order.close(BattleOrder.DELIVERED, Msg.make("army.warrant.executed", {"action": BattleOrderRule.word(repo, action)}), result)
-	return order
+	return __close(state, id, BattleOrder.DELIVERED, Msg.make("army.warrant.executed", {"action": BattleOrderRule.word(repo, action)}), result)
 
 
 static func _equipment(repo: DataRepository, reg: Unit) -> Dictionary:
@@ -273,7 +275,7 @@ static func surrender(repo: DataRepository, state: GameState, battle: Battle, si
 	for entry_side: String in Battle.SIDES:
 		for member: String in battle.side(entry_side).units:
 			BattleReport.enroll(candidate, candidate_battle, member, entry_side)
-	var moved := PrisonerSystem.capture(repo, candidate, PrisonerSystem.Capture.new("battle_surrender:" + id,
+	var moved := BattleCaptives.take(repo, candidate, PrisonerSystem.Capture.new("battle_surrender:" + id,
 		battle.id, {captor: 1}, moves, reason))
 	if not moved.is_ok():
 		return Surrendered.refused(moved.error)

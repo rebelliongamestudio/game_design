@@ -6,7 +6,7 @@ func before_each() -> void:
 	repo.routes = {}
 	repo.rivers = {}
 	state.metrics.treasury = 100
-	state.battles.clear()  # the battle they were taken in is over
+	Battle.take_off(state, Battle.ids(state))  # the battle they were taken in is over
 	var cap := String(repo.kingdoms[buyer].capital_burg)
 	var at := MapCoords.metres_to_pack(repo, Vector2i(1000, 0))
 	SuiteData.own(repo.burgs, cap)
@@ -83,7 +83,7 @@ func test_foreign_policy_rejects_above_reference_and_current_funds() -> void:
 func _second_capture(holder_realm: String, origin: String, count: int) -> String:
 	_add_unit("source2", origin, count, "noble")
 	_add_unit("holder2", holder_realm, 20, "commoner")
-	var captured := PrisonerSystem.capture(repo, state, PrisonerSystem.Capture.new("second", 53, {"holder2": 1},
+	var captured := BattleCaptives.take(repo, state, PrisonerSystem.Capture.new("second", 53, {"holder2": 1},
 		[MenMove.OfCohort.new("source2", "fit", "captured_current", count)], "Reciprocal surrender accepted"))
 	assert_true(captured.is_ok(), str(captured.error))
 	return String(captured.batch_ids[0])

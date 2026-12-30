@@ -227,7 +227,7 @@ func test_the_regrouping_survives_the_save() -> void:
 	assert_eq(f.state.regiments[f.att[0]].tie.charge.ready_day, saved, "losses are no fresh charge")
 	var twin := f.duplicate()
 	twin.state = Drawn.roundtrip(f.state)
-	twin.battle = twin.state.battles[0]
+	twin.battle = twin.state.battle.battles[0]
 	for i: int in 2:
 		for branch: Dictionary in [f, twin]:
 			Drawn.next_day(branch)

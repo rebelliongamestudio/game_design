@@ -1,11 +1,13 @@
 class_name RealmData
 extends SubjectData
-## What the realm keeps of its own affairs: how its purses moved this month, why its figures changed, the aids the crown
-## has asked for, and the factions. The figures themselves are GameState.metrics and `world`, the houses' books
-## GameState.houses.
+## What the realm keeps of its own affairs: how its purses moved this month, what gold is kept for something, why its
+## figures changed, the aids the crown has asked for, and the factions. The figures themselves are GameState.metrics and
+## `world`, the houses' books GameState.houses.
 
 ## What moved each purse since the month began, by the purse (Purses).
 var purse_month: Dictionary[String, PurseMonth] = {}
+## The gold of the treasury that is kept for something, by what for (Purses.set_aside).
+var gold_set_aside: Dictionary[String, int] = {}
 ## One line per ledger write, about the path; `to` where the field holds a word (WorldLedger).
 var world_log: Array[Change.Entry] = []
 ## The occasions of custom on which the crown has asked the houses for an aid in this reign (AidAskOrder), each once.
@@ -31,6 +33,17 @@ func take_purse_months() -> Dictionary[String, PurseMonth]:
 	var closed := purse_month
 	purse_month = {}
 	return closed
+
+
+## `gold` is kept for `purpose` from now on, 0 for nothing any more.
+func set_gold_aside(purpose: String, gold: int) -> void:
+	if gold == gold_set_aside.get(purpose, 0):
+		return
+	touch()
+	if gold == 0:
+		gold_set_aside.erase(purpose)
+	else:
+		gold_set_aside[purpose] = gold
 
 
 func log_world(entry: Change.Entry) -> void:

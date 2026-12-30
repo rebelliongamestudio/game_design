@@ -9,7 +9,7 @@ const Corpus := preload("res://tests/state_corpus.gd")
 
 
 func test_the_corpus_has_what_it_names() -> void:
-	assert_false(Corpus.build("battle").battles.is_empty(), "battle: a battle is under way")
+	assert_false(Corpus.build("battle").battle.battles.is_empty(), "battle: a battle is under way")
 	assert_not_null(Corpus.build("paused_day").day_resolution, "paused_day: a day is open")
 
 

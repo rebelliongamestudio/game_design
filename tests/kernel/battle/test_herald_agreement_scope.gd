@@ -35,10 +35,10 @@ func _fixture(protected_source: int, reverse := false) -> Dictionary:
 			"parley": {"agreed": agreed, "parties": {"att": att.duplicate(), "def": def.duplicate()}}})
 		BattleFormation.ensure(battle)
 		BattleDeployment.lay_out(repo, state, battle)
-		state.battles.append(battle)
+		state.battle.add_battle(battle)
 	BattleMerge.day(repo, state)
 	for side: String in Battle.SIDES:
-		state.battles[0].side(side).units.sort()
+		state.battle.battles[0].side(side).units.sort()
 	return {"repo": repo, "state": state, "protected": protected}
 
 func _heralds(f: Dictionary) -> Array:
@@ -49,7 +49,7 @@ func test_merged_herald_uses_original_party_from_either_source_and_orientation()
 	for source: int in [1, 2]:
 		for reverse: bool in [false, true]:
 			var f := _fixture(source, reverse)
-			assert_eq(f.state.battles.size(), 1)
+			assert_eq(f.state.battle.battles.size(), 1)
 			var rows := _heralds(f)
 			assert_eq(rows.size(), 1, "An active carried agreement retains its herald")
 			if not rows.is_empty():
@@ -65,12 +65,12 @@ func test_expired_or_fighting_agreement_has_no_herald() -> void:
 	f.state.day += 1
 	assert_eq(_heralds(f).size(), 0)
 	f.state.day -= 1
-	f.state.battles[0].rounds = 1
+	f.state.battle.battles[0].rounds = 1
 	assert_eq(_heralds(f).size(), 0)
 
 func test_departed_party_does_not_protect_an_unrelated_ally_or_disclose_to_foreign_realm() -> void:
 	var f := _fixture(1)
-	var battle: Battle = f.state.battles[0]
+	var battle: Battle = f.state.battle.battles[0]
 	for side: String in Battle.SIDES:
 		battle.side(side).units.erase(f.protected)
 	assert_eq(_heralds(f).size(), 0)
@@ -79,7 +79,7 @@ func test_departed_party_does_not_protect_an_unrelated_ally_or_disclose_to_forei
 
 func test_departed_counterparty_cannot_be_replaced_by_an_unrelated_opponent() -> void:
 	var f := _fixture(2)
-	var battle: Battle = f.state.battles[0]
+	var battle: Battle = f.state.battle.battles[0]
 	var parties: ParleyTerms.Parties = battle.sources["2"].talk.parley.parties
 	for side: String in Battle.SIDES:
 		for code: String in parties.of(side):
