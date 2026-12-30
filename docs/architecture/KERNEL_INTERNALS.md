@@ -482,6 +482,16 @@ the towns' wealth and stores; the army's pay and recovery; the houses and the re
 laws and development; supply; then people, factions and the chapter's stories, and last what
 worries the council. Each change of a figure carries its reason in the `TickReport`.
 
+**When a thing may happen at court is a cell of a table.** `data/realm/happenings.csv` has a row for each: a tie at court, a
+faction that forms, moves or ends, a step of a story, a quarrel left alone, an event of the random pool. Its `when` says on
+which days of a month it is asked about (`HappeningRule.EVERY`): at the turn alone, twice a month or on any day.
+- The turn of the month asks about all of them, whatever the table says, for what is counted by months is counted there.
+  On the other days `CourtHappenings.of_the_day` asks, in one fixed order, as the day ends.
+- A chance is given for a month and shared out over the days on which it is drawn. What comes once a month at the most finds in the state
+  whether it has: nothing is kept of having asked, and a save inside a month goes on the same.
+- What needs the turn, such as the accounts that have just closed, is named with its reason in `HappeningRule.BOUND`, and its row can say nothing else.
+- A new happening is a row, a branch in `CourtHappenings` and its place in the month's turn.
+
 **What the story decides for the war stands in the state.** Whom the story still needs, whom of them the king may
 take all the same, and which factions are put down are written in `GameState.story_hold`. The battles, the prisoners,
 the rosters and the money read it there (`StoryPeople`, `FactionSystem.obstructing`), and none of them asks the

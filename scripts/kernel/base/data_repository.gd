@@ -207,6 +207,8 @@ var candidates: Array[SeatCandidate] = []
 ## The rows of data/council/council_phases.csv in file order: how much the council helps, by month
 ## (CouncilPhase).
 var council_phases: Array[PhaseRule] = []
+## When a thing may happen at court, by its name (data/realm/happenings.csv).
+var happenings: Dictionary[String, HappeningRule] = {}
 ## The rows of data/council/order_lessons.csv in file order: which orders a minister explains, and
 ## who (OrderLessons).
 var order_lessons: Array[OrderLesson] = []

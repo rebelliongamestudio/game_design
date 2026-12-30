@@ -8,6 +8,11 @@ extends RefCounted
 ## the `tie_*` rows of data/council/balance.csv.
 
 
+## Why such a tie formed, as its log says it.
+const REASONS: Array[String] = ["opinion.reason.fell_out", "opinion.reason.of_one_mind", "opinion.reason.wants_seat",
+	"opinion.reason.seat_wanted"]
+
+
 ## Two people who may become rivals or friends this month.
 class Pair:
 	extends RefCounted
@@ -98,6 +103,15 @@ static func settle_month(data: DataRepository, state: GameState) -> Array[Change
 		out.append(Change.OfRelationship.new(way[0], way[1], felt, way[2]))
 	MissiveLog.add(data, state, CouncilLetters.court_tie(state, pair))
 	return out
+
+
+## The same on a day inside the month, unless this month has brought one already.
+static func look_in(data: DataRepository, state: GameState) -> void:
+	var has_come := state.people.relationships.any(func(tie: Tie) -> bool:
+		return tie.log.any(func(line: Change.Entry) -> bool: return line.tick == state.tick and Msg.key_of(line.reason) in REASONS))
+	if not has_come:
+		@warning_ignore("return_value_discarded")  # what moved is for the month's report; the king has the letter
+		settle_month(data, state)
 
 
 ## The pairs a tie may form between now, the first to form first.
