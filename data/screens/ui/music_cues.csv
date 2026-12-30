@@ -4,10 +4,13 @@ won,result,won,0.05,2,0.6,0,1,"the result of a battle opens, not the battle's en
 won_dearly,result,dearly,0.05,2,0.6,0,1,
 lost,result,lost,0.05,2,0.6,0,1,
 drawn,result,drawn,0.05,2,0.6,0,1,neither side holds the field
-act_end,card,act1|close,0.1,3,1.5,0,1,"the end of the first act and of the chapter, whichever way it went: it does not judge the reign. The lost crown's card has nothing"
+act_end,card,act1|close,0.1,3,1.5,0,1,"the end of the first act and of the chapter, whichever way it went: it does not judge the reign"
 last_night,answered,c0_30,0.1,4,,0,1,"Malvern is dead (C0-30): the viol begins once the king has answered"
 confession,event,c0_30,0,0,2,0,0,"a silence, while he confesses and until the answer"
 lament,event,c0_31f|c0_31g|c0_31c,2,4,,0,1,"the song Corvin sings in the street (C0-31F, C0-31G, C0-31C)"
+brothers_part,event,c0_34|c0_34a|c0_34k|c0_34o|c0_35|c0_35n|c0_35s,0.1,4,2,0,1,"Duke Tomas in open revolt, whichever scene opens it, and the deposition; not the scenes between (C0-34M to C0-34VN)"
+crown_lost,card,lost,0,0,,0,0,"a silence on the lost crown's card, once the deposition's music has been heard out"
+one_candle,event,c0_36|c0_36k|c0_37|c0_37g|c0_37s|c0_37se|c0_37sc,0.1,4,2,0,1,"the brothers at one table: he makes his peace (C0-36), or has nobody left but the king to ask (C0-37)"
 council,talk,,4,6,,6,0,"under the ministers' words, an event's and a quarrel's; linger_s carries it from one audience to the next"
 battle,battle,,2,6,,8,0,"from the first blows, after the stand-off, until the last battle of the crown's is over; under the talk, so that words are heard"
 standoff,decision,encounter|parley|tactics,3,6,,20,0,"the lines face each other: the notice, the parley and the choice of tactics; linger_s carries it from one of them to the next, and over the day between the last and the first blows"

@@ -3,7 +3,7 @@ extends "res://tests/ui/battle_window_test.gd"
 ## driver of a headless run plays the pieces; a test ends one by its own signal.
 
 const LAMENT := "c0_31f"
-const SILENCE := "confession"  ## the one cue without a piece
+const SILENCES: Array[String] = ["confession", "crown_lost"]  ## the cues without a piece
 const Rows := preload("res://tests/view_rows.gd")
 
 
@@ -77,7 +77,7 @@ func test_the_tables_name_what_is_there() -> void:
 	for year: int in [1, 2, 3]:
 		seasons.append_array(GameState.SEASONS.map(func(season: String) -> String: return "%s_%d" % [season, year]))
 	for cue in cues:
-		assert_eq(cue.pieces.is_empty(), cue.code == SILENCE, cue.code + " has a piece")
+		assert_eq(cue.pieces.is_empty(), cue.code in SILENCES, cue.code + " has a piece")
 		for piece in cue.pieces:
 			assert_true(FileAccess.file_exists(piece.file), piece.file)
 			assert_true(not piece.loops or cue.pieces.size() == 1, "%s never makes room for a next" % piece.file)
@@ -279,8 +279,8 @@ func test_the_last_night_is_silent_until_the_answer() -> void:
 	var root := await __on_court()
 	__open("c0_30")
 	__tell(root, "c0_30")
-	assert_eq([__step(root), root.score().player()], [SILENCE, null])
-	assert_eq([__step(root, 100.0), root.score().player()], [SILENCE, null], "however long he reads")
+	assert_eq([__step(root), root.score().player()], ["confession", null])
+	assert_eq([__step(root, 100.0), root.score().player()], ["confession", null], "however long he reads")
 	session.run(&"apply_event_choice", ["bury_it"])
 	assert_eq(__step(root), "last_night")
 	var viol := root.score().player()
@@ -292,8 +292,8 @@ func test_the_last_night_is_silent_until_the_answer() -> void:
 	assert_eq(__step(root), "map")
 
 
-## The cards that end the first act and the chapter bring the title's close; the opening's and the lost
-## crown's have nothing.
+## The cards that end the first act and the chapter bring the title's close; the opening's has nothing
+## of its own, and the lost crown's is silent.
 func test_the_end_of_an_act_has_the_titles_close() -> void:
 	var root := await __on_court()
 	root.cards.show_due()
@@ -309,7 +309,49 @@ func test_the_end_of_an_act_has_the_titles_close() -> void:
 			root.score().player().finished.emit()
 			__step(root, 60.0)
 		assert_eq(__step(root), "map")
-	assert_eq(heard, {"title": "map", "act1": "act_end", "close": "act_end", "lost": "map"} as Dictionary[String, String])
+	assert_eq(heard, {"title": "map", "act1": "act_end", "close": "act_end", "lost": "crown_lost"} as Dictionary[String, String])
+
+
+## The two brothers: whichever scene opens the revolt or deposes the king has the one piece, and every
+## scene of the peace and of the Duke alone has the other. The scenes between them are talk.
+func test_the_brothers_have_a_piece_each() -> void:
+	var heard: Dictionary[String, String] = {}
+	var root := await __on_court()
+	for event: StoryEvent in session.kernel.data.chapter_events:
+		var part := event.event_id.left(5)
+		if not part in ["c0_34", "c0_35", "c0_36", "c0_37"]:
+			continue
+		__tell(root, event.event_id)
+		heard[event.event_id] = __step(root)
+		if part == "c0_34" and heard[event.event_id] == "council":
+			heard.erase(event.event_id)
+		if root.score().player() != null:
+			root.score().player().finished.emit()
+		root._switch_to(GameShell.State.COURT)
+		__step(root, 60.0)
+		assert_eq(__step(root), "map")
+	var due: Dictionary[String, String] = {}
+	for id: String in ["c0_34", "c0_34a", "c0_34k", "c0_34o", "c0_35", "c0_35n", "c0_35s"]:
+		due[id] = "brothers_part"
+	for id: String in ["c0_36", "c0_36k", "c0_37", "c0_37g", "c0_37s", "c0_37se", "c0_37sc"]:
+		due[id] = "one_candle"
+	assert_eq_deep(heard, due)
+
+
+## The deposition's music is heard out over the lost crown's card, which is silent after it.
+func test_the_lost_crown_is_silent_after_the_deposition() -> void:
+	var root := await __on_court()
+	__tell(root, "c0_35")
+	assert_eq(__step(root), "brothers_part")
+	root._switch_to(GameShell.State.COURT)
+	root.cards.show_due()
+	for card: TitleCard in session.kernel.data.chapter_cards:
+		if card.card_id == "lost":
+			root.cards.card().open(session.kernel.names, card)
+	assert_eq(__step(root, 5.0), "brothers_part", "it goes on under the card")
+	root.score().player().finished.emit()
+	__step(root, __cue_named("brothers_part").pieces[0].gap_s + 0.1)
+	assert_eq([__step(root), root.score().player()], ["crown_lost", null])
 
 
 func test_the_switch_stops_it_where_it_is() -> void:
