@@ -258,6 +258,11 @@ static func is_down(entry: Regiment) -> void:
 
 # --- May it march -----------------------------------------------------------------
 
+## The days `code` has lived in its camp count from none again: its men have learned by them (ArmyTraining.camp_day).
+static func count_days_anew(state: GameState, code: String) -> void:
+	Regiment.edit_of(state, code).camp_state.idle_days = 0
+
+
 ## Whether nothing keeps the regiment of `code` from marching on `day`: no order to stay, no camp to take down.
 static func can_march(state: GameState, code: String, day: int) -> bool:
 	var entry := Regiment.of(state, code)

@@ -76,16 +76,28 @@ static func camp_day(repo: DataRepository, state: GameState) -> void:
 			var seen: Regiment = table[code]
 			if not CampSystem.lives_in(seen) or seen.camp_state.idle_days < needs:
 				continue
-			var entry := Regiment.edit_of(state, code)
-			entry.camp_state.idle_days = 0
-			if entry.training < int(repo.bal("drill_training_most")):
-				entry.training += 1
+			CampSystem.count_days_anew(state, code)
+			if seen.training < int(repo.bal("drill_training_most")):
+				Regiment.edit_of(state, code).training += 1
 
 
 ## An answer of the king's that trains his men or lets them go slack: every regiment under his orders
 ## moves by `points`. None falls under forage_training_floor by it.
 static func shift(repo: DataRepository, state: GameState, points: int, why: Variant) -> Change.OfMetric:
 	return __move(repo, state, under_orders(repo, state), points, 100, why)
+
+
+## The men of `code` learn `points` by what they came through; what they gained, for nobody knows more than 100.
+static func learn(state: GameState, code: String, points: int) -> int:
+	var entry := Regiment.edit_of(state, code)
+	var before := entry.training
+	entry.training = clampi(before + points, 0, 100)
+	return entry.training - before
+
+
+## The training of `code` is `to` from now on (DEV MODE).
+static func set_to(state: GameState, code: String, to: int) -> void:
+	Regiment.edit_of(state, code).training = to
 
 
 ## The month's wear: every army_training_wear_months months (0: never) each regiment of the realm, a

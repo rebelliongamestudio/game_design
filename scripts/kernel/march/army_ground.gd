@@ -134,6 +134,11 @@ static func settle(repo: DataRepository, state: GameState, code: String, near_m 
 	__camp(repo, state, code, town, near_m)
 
 
+## `code` is of the camp by `town` from now on, "" for the open field. Where in it it stands is `put`'s.
+static func join_camp(state: GameState, code: String, town: String) -> void:
+	Regiment.edit_of(state, code).camp_town = town
+
+
 ## `code`, standing before `town`, which its kingdom has taken, camps by it as one that arrives there
 ## does: on its empty seat or in a camp round it.
 static func camp_by(repo: DataRepository, state: GameState, code: String, town: String) -> void:

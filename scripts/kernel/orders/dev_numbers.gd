@@ -245,7 +245,7 @@ static func __set_regiment(repo: DataRepository, state: GameState, code: String,
 		"morale":
 			entry.morale = to
 		"training":
-			entry.training = to
+			ArmyTraining.set_to(state, code, to)
 		"supplies":
 			entry.supplies = to
 	return Msg.ok()

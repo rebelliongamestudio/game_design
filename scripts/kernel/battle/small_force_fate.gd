@@ -80,10 +80,8 @@ static func _settle_end(repo: DataRepository, state: GameState, battle: Battle, 
 		line.effects.append(BattleRite.Moved.of(BattleRite.Moved.PRESTIGE, leader, prestige, reason))
 	if won_by == SmallForce._LAST_STAND:
 		for code in stood:
-			var entry := Regiment.edit_of(state, code)
-			var before := entry.training
-			entry.training = clampi(before + int(repo.bal("last_stand_training")), 0, 100)
-			line.effects.append(BattleRite.Moved.of(BattleRite.Moved.TRAINING, code, entry.training - before, reason))
+			line.effects.append(BattleRite.Moved.of(BattleRite.Moved.TRAINING, code,
+				ArmyTraining.learn(state, code, int(repo.bal("last_stand_training"))), reason))
 	return [line]
 
 
