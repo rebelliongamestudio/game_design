@@ -38,7 +38,7 @@ func _single_source(arm: String, equipment: int) -> DataRepository:
 
 func test_opening_all_arms_preserve_source_people_equipment_and_seed() -> void:
 	for example: Array in [["infantry", 2500, 1, [625, 625, 625, 625]],
-		["infantry", 1001, 1, [501, 500]], ["artillery", 313, 8, [626, 626, 626, 626]],
+		["infantry", 1201, 1, [601, 600]], ["artillery", 313, 8, [626, 626, 626, 626]],
 		["fleet", 25, 100, [625, 625, 625, 625]]]:
 		var repo := _single_source(example[0], example[1])
 		repo.arms[example[0]].crew = example[2]

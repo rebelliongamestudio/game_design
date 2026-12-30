@@ -158,10 +158,10 @@ A part gets the narrow views it reads, never the whole map. They are four:
 
 ## What the view offers
 
-- The signals: the five above, plus `object_selected` (a `MapTarget`, `null` when nothing is selected any more), `country_hovered`.
+- The signals: the five above, plus `object_selected` (a `MapTarget`, `null` when nothing is selected any more), `country_hovered`, `foe_clicked` (a unit ringed by `aim_foes` was clicked; that click does nothing else).
 - Creating and feeding: `create`, `scene_path_for`, `has_scene`, `feed`, `context`.
 - Life: `activate`, `deactivate`, `load_step`, `is_loaded`, `release_world`.
-- Commands: `set_quality` / `quality_tier`, `dev_mode_switched`, `set_manor_theme`, `set_military`, `refresh_borders`, `look_at_pack`, `look_from`, `weigh_tactics`, `look_at_battle`, `look_at_home`, `is_showing_untold`, `look_at_show`, `look_back` (the duel's and the rite's outcome waits until the map has shown it: `ShellBattles`), `select_object`, `select_armies`, `pick_at`, `opens_stack`, `show_supply`, `apply_snapshot`, `apply_battle_snapshot`.
+- Commands: `set_quality` / `quality_tier`, `dev_mode_switched`, `set_manor_theme`, `set_military`, `refresh_borders`, `look_at_pack`, `look_from`, `weigh_tactics`, `aim_foes`, `look_at_battle`, `look_at_home`, `is_showing_untold`, `look_at_show`, `look_back` (the duel's and the rite's outcome waits until the map has shown it: `ShellBattles`), `select_object`, `select_armies`, `pick_at`, `opens_stack`, `show_supply`, `apply_snapshot`, `apply_battle_snapshot`.
 - `unit_pack_positions`, read by the WAR ROOM.
 - `layer_names` / `set_layer_visible`, used by the bench.
 - The `Map3DOrderView` methods.

@@ -140,7 +140,7 @@ func test_completed_marker_cannot_hide_missing_cohort() -> void:
 func test_opening_partitions_personnel_before_capped_mobilization() -> void:
 	state.world[_path(province, "rural_population")] = 10000
 	state.world[_path(province, "urban_population")] = 10000
-	for count: int in [2500, 1001]:
+	for count: int in [2500, 1201]:
 		state.army_roster = {"u": _unit("u", "infantry", count, [_source(province, "infantry", count, 1)])}
 		var row := Unit.edit_of(state, "u")
 		row.put_px(repo.capital_of(repo.resolve_realm("player_realm")).at)
@@ -156,7 +156,7 @@ func test_opening_partitions_personnel_before_capped_mobilization() -> void:
 		for code: String in state.army_roster:
 			living.append(Roster.living(state, code))
 			if state.military_rosters[code].commander_id != "": officers += 1
-		assert_eq(living, [625, 625, 625, 625] if count == 2500 else [501, 500])
+		assert_eq(living, [625, 625, 625, 625] if count == 2500 else [601, 600])
 		assert_eq(_counts("source_province", province), count)
 		assert_eq(officers, 1, "partition never invents officers or extra people")
 
@@ -165,14 +165,14 @@ func test_opening_leaf_takes_the_second_officer_from_its_own_people() -> void:
 	state.world[_path(province, "urban_population")] = 10000
 	var second := Commanders.pick(SuiteData.repo(), state, repo.resolve_realm("player_realm"), "infantry", {"char_captain_hale": true})
 	repo.commissions[second] = SuiteData.repo().commissions[second]
-	state.army_roster = {"u": _unit("u", "infantry", 1001, [_source(province, "infantry", 1001, 1)])}
+	state.army_roster = {"u": _unit("u", "infantry", 1201, [_source(province, "infantry", 1201, 1)])}
 	var row := Unit.edit_of(state, "u")
 	row.put_px(repo.capital_of(repo.resolve_realm("player_realm")).at)
 	row.camp_town = ""
 	row.is_royal = true
 	var result := _initialize()
 	assert_true(result.is_ok(), str(result.error))
-	# 1,001 people halve to 501 and 500; each half has one officer among them, 1,001 in all
+	# 1,201 people halve to 601 and 600; each half has one officer among them, 1,201 in all
 	var officers: Array = []
 	for code: String in ["u", "u:living:v2:1"]:
 		officers.append(String(state.military_rosters[code].commander_id))
@@ -181,8 +181,8 @@ func test_opening_leaf_takes_the_second_officer_from_its_own_people() -> void:
 	var expected := ["char_captain_hale", second]
 	expected.sort()
 	assert_eq(officers, expected)
-	assert_eq([Roster.living(state, "u"), Roster.living(state, "u:living:v2:1")], [501, 500])
-	assert_eq(_counts("source_province", province), 1001)
+	assert_eq([Roster.living(state, "u"), Roster.living(state, "u:living:v2:1")], [601, 600])
+	assert_eq(_counts("source_province", province), 1201)
 
 func test_opening_bad_provenance_refuses_without_reservations() -> void:
 	for parts: Array in [[_source(province, "infantry", 99, 1)], [_source(province, "infantry", 100, 2)]]:

@@ -13,6 +13,8 @@ signal object_selected(target: MapTarget)
 ## country's card in the left column.
 ## A click opened a stack of far symbols: it chooses nothing, so object_selected says nothing of it.
 signal stack_opened
+## A click picked one of the foes ringed by `aim_foes`.
+signal foe_clicked(code: String)
 signal country_hovered(kingdom_code: String)
 
 ## The view's own authored scene (the tree, flags and anchors live there).
@@ -139,6 +141,7 @@ func _ready() -> void:
 	_selection.ground_clicked.connect(func(px: Vector2, at: Vector2) -> void: ground_clicked.emit(px, at))
 	_selection.ground_menu_requested.connect(func(px: Vector2, at: Vector2) -> void: ground_menu_requested.emit(px, at))
 	_selection.battle_clicked.connect(look_at_battle)
+	_selection.foe_clicked.connect(func(code: String) -> void: foe_clicked.emit(code))
 	_selection.lit_changed.connect(_relight)
 	_hud.armies().stack_toggled.connect(_relight)
 	_hud.armies().stack_opened.connect(func() -> void: stack_opened.emit())
@@ -289,6 +292,7 @@ func _load_lines() -> void:
 	if _houses.walls != null: _houses.walls.ground_worn.connect(($Viewport/World/Sward as Map3DLayerSward).tread_walls)
 	_picker.bind(_ctx, _ctx.cam, _ctx.game, _tooltip, _borders, _hud, _units, _couriers, _mode)
 	_selection.bind(_ctx, _ctx.cam, _ctx.game, _lines, _markers, aim, _picker, _hud, _qual)
+	_selection.foes = _units.foe_marks
 	_supply.bind(_ctx, _ctx.game, _lines, aim, _units, _qual, _mode)
 	__enemy_roads.bind(_ctx, _ctx.game, _lines, _qual, _mode, _hud.enemy_camps())
 
@@ -470,6 +474,9 @@ func dev_mode_switched() -> void:
 ## The tactics the player weighs in the stand-off, unit -> tactic: its men stand in it; `pointed`, {unit, tactic},
 ## lays its places on the ground instead.
 func weigh_tactics(weighed: Dictionary, pointed := {}) -> void: if _loaded: _units.weigh(weighed, pointed)
+## The foes a unit may be set to face, ringed on the ground, and the one chosen ("" none); [] ends it. A click on
+## one is `foe_clicked`.
+func aim_foes(foes: Array[String], chosen := "") -> void: if _loaded: _units.aim_foes(foes, chosen)
 func select_armies(codes: Array) -> void: if _loaded: _selection.select_armies(codes)  # an army's card
 func select_object(picked: MapTarget) -> void: if _loaded: _selection.select(picked)  # the Manor Master
 func pick_at(pos: Vector2) -> MapTarget: return _picker.pick_at(pos) if _loaded else null

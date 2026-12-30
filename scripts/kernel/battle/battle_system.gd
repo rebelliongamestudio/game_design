@@ -267,6 +267,9 @@ static func __plan_round(repo: DataRepository, state: GameState, b: Battle, pair
 			tier.unit_loss_permille[code] = SmallForce.standing_loss_permille(repo, b, pair, code, came.eff,
 				int(came.loss_permille[code]) * context.loss_permille / 1000)
 			tier.unit_morale[code] = int(came.morale[code])
+			if int(came.morale[code]) < 0 and BattleTacticUse.clash(repo, state, b, code, pair.faced(side)):
+				@warning_ignore("integer_division")
+				tier.unit_morale[code] = int(came.morale[code]) * int(repo.bal("battle_clash_morale_permille")) / 1000
 			if BattleCharge.charging(repo, state, b, code, pair.faced(side)):
 				out.charged.append(code)
 	var verdict := BattlePairs.verdict(repo, out.pairs, fit)
@@ -316,6 +319,7 @@ static func __finish_round(repo: DataRepository, state: GameState, b: Battle, le
 	b.last_resolved_day = state.absolute_day()
 	b.pending_round = null
 	b.quiet_since = -1
+	BattleTacticUse.settle(repo, state, b)
 	var broke: Array[BattleNews] = []
 	__settle_breaks(repo, state, b, broke, __routed(repo, pending))
 	left.append_array(BattleRetreat.exits(repo, state, b, __own_odds(pending)))

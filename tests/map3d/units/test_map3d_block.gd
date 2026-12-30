@@ -170,6 +170,31 @@ func test_the_men_walk_into_the_places_of_the_tactic_that_is_weighed() -> void:
 		assert_gt(seen.size(), 1, arms[i])
 
 
+## The foes a unit may be set to face are ringed where their blocks stand, the chosen one's ring the stronger, and
+## a point inside a ring is its foe's.
+func test_the_foes_to_pick_from_are_ringed() -> void:
+	var f := DrawnUp.field(SuiteData.with_standoff(SuiteData.repo()), 7, ["infantry"], ["infantry", "infantry"], 1000)
+	DrawnUp.draw_up(f)
+	var layer := _view(f)
+	_play(f, layer, 12.0)
+	var foes: Array[String] = []
+	foes.assign(f.def)
+	layer.aim_foes(foes, "")
+	var marks := layer.foe_marks
+	for code: String in foes:
+		assert_not_null(marks.mark_of(code), "%s is ringed" % code)
+		var middle := __middle(__stood(layer.built_piece(code)))
+		assert_eq(marks.foe_on(middle), code)
+	assert_eq(marks.foe_on(__middle(__stood(layer.built_piece(String(f.att[0]))))), "", "not on the ground of his own")
+	var faint: float = marks.mark_of(foes[1]).get_instance_shader_parameter("dim")
+	layer.aim_foes(foes, foes[1])
+	assert_gt(float(marks.mark_of(foes[1]).get_instance_shader_parameter("dim")), faint, "the chosen one is marked more strongly")
+	assert_eq(float(marks.mark_of(foes[0]).get_instance_shader_parameter("dim")), faint)
+	layer.aim_foes([] as Array[String], "")
+	assert_null(marks.mark_of(foes[0]))
+	assert_eq(marks.foe_on(__middle(__stood(layer.built_piece(foes[0])))), "")
+
+
 static func __mixed(a: Map3DPiece, b: Map3DPiece) -> bool:
 	for pair: Array in [[a, b], [b, a]]:
 		var hull := Geometry2D.convex_hull(__stood(pair[1]))

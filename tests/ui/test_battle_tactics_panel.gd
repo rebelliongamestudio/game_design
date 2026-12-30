@@ -102,12 +102,14 @@ func test_six_regiments_are_all_in_sight() -> void:
 	var panel: BattleTacticsPanel = await _to_tactics()
 	var view := _asked()
 	var first := view.units[0]
+	first.foes.assign([first.foes[0], first.foes[0]])   # every regiment has a foe to choose: the tallest rows
 	while view.units.size() < 6:
 		var more := DecisionView.TacticUnit.new()
 		more.code = "more_%d" % view.units.size()
 		more.label = "1st (Walborough) Heavy Foot"
 		more.pick = first.pick
 		more.options = first.options
+		more.foes = first.foes
 		view.units.append(more)
 	for locale: String in ["en", "zh"]:
 		TranslationServer.set_locale(locale)
@@ -139,3 +141,105 @@ func test_a_tactics_name_opens_its_entry_over_the_window() -> void:
 	assert_lt(books.get_index(), panel.get_index(), "in its place again")
 	assert_true(panel.visible)
 	assert_eq(panel.answer(), chosen)
+
+
+## A second foe unit of horse beside the first: the crown's regiment has two to pick from.
+func _two_foes() -> void:
+	var repo := session.kernel.data
+	var state := Scenario.contact(repo, 10)
+	var first := String(state.foes.keys()[0])
+	var codes: Array = []
+	for host: RaidHost in repo.raid_hosts:
+		codes.append_array(ArmySystem.host_units(repo, state, host))
+	codes.sort()
+	codes.erase(first)
+	var second := ""   # one that stands in the front beside him: not an archer, who stands behind
+	for code: String in codes:
+		if second == "" and code.ends_with("_horse"):
+			second = code
+	state.foes[second] = ArmySystem.starting_state(repo, Units.row(repo, second, state))
+	Regiment.edit_of(state, second).extra["battle_plan"] = "attack"
+	Play.place(repo, state, second, state.foes[first].at() + Vector2i(0, 300), ArmySystem.ORDER_STANDBY)
+	session.run(&"adopt_state", [state])
+	session.run(&"adopt_state", [session.kernel.state])
+
+
+func _faces(panel: BattleTacticsPanel, unit: DecisionView.TacticUnit) -> Label:
+	return panel.find_child("unit_" + unit.code.validate_node_name(), true, false).find_child("Faces", true, false)
+
+
+## With two foes to each of two regiments the battle waits for both choices; a choice replaces the one before,
+## and both may face the same foe.
+func test_each_regiment_is_given_one_foe_before_the_battle() -> void:
+	_two_foes()
+	var panel: BattleTacticsPanel = await _to_tactics()
+	var view := _asked()
+	var first := view.units[0]
+	assert_eq(first.foes.size(), 2, "two foes stand against him")
+	var more := DecisionView.TacticUnit.new()
+	more.code = "more"
+	more.label = "1st (Walborough) Heavy Foot"
+	more.pick = first.pick
+	more.options = first.options
+	more.foes = first.foes
+	view.units.append(more)
+	view.token = "tactics:two"
+	var ringed: Array = []
+	panel.aimed.connect(func(foes: Array[String], chosen: String) -> void: ringed.assign([foes, chosen]))
+	panel.show_choice(view)
+	var to_battle: Button = panel.find_child("ToBattle", true, false)
+	var said: Label = panel.find_child("Aim", true, false)
+	assert_true(to_battle.disabled)
+	assert_true(said.visible)
+	assert_string_contains(said.text, Words.text(session.kernel.names, first.label))
+	assert_eq(ringed, [first.foes, ""])
+	assert_false("@" in panel.answer(), "none is chosen for him")
+	panel.pick_foe(first.foes[0])
+	assert_eq(ringed, [more.foes, ""], "the aim goes on")
+	assert_true(to_battle.disabled)
+	panel.pick_foe(first.foes[1])
+	assert_false(to_battle.disabled)
+	panel.pick_foe(first.foes[0])   # the last one aimed, changed
+	assert_false(said.visible)
+	assert_eq(panel.answer().count("@" + first.foes[0]), 2, "both face the same one")
+	await wait_process_frames(3)
+	_click(_faces(panel, first))
+	assert_eq(ringed, [first.foes, first.foes[0]], "his name clicked, his foe is chosen anew")
+	panel.pick_foe(first.foes[1])
+	assert_eq(panel.answer().count("@" + first.foes[0]), 1)
+	assert_eq(panel.answer().count("@" + first.foes[1]), 1, "one only")
+	assert_eq(_faces(panel, first).text, Words.say(session.kernel.names, "ui.battle.tactics.faces",
+		{"foe": session.kernel.names.unit(first.foes[1])}))
+
+
+## The click on the map, through the window's own input: it sets the foe and selects nothing.
+func test_a_ringed_foe_clicked_on_the_map_is_the_one_faced() -> void:
+	_two_foes()
+	var panel: BattleTacticsPanel = await _to_tactics()
+	var root := panel.get_parent() as GameRoot
+	var map := root.reign_screen().map3d_view()
+	var unit := _asked().units[0]
+	assert_eq(unit.foes.size(), 2)
+	var marks := map._units.foe_marks
+	await wait_until(func() -> bool: return marks.oval_of(unit.foes[1]) != null, 10.0)
+	var oval := marks.oval_of(unit.foes[1])
+	assert_not_null(oval, "the foe is ringed on the map")
+	if oval == null:
+		return
+	var cam := map.context().cam
+	var at := Vector2(oval.lie.origin.x, oval.lie.origin.z)
+	var on_view: Vector2 = cam.project(Vector3(at.x, map.context().height_at(at), at.y))
+	var press_at := map.get_global_transform_with_canvas() * on_view
+	for down: bool in [true, false]:
+		var press := InputEventMouseButton.new()
+		press.button_index = MOUSE_BUTTON_LEFT
+		press.pressed = down
+		press.position = press_at
+		press.global_position = press_at
+		map.get_viewport().push_input(press, true)
+	assert_string_contains(panel.answer(), "%s=%s@%s" % [unit.code, unit.pick, unit.foes[1]])
+	assert_eq(map.selected_army(), "", "the click selects nothing")
+	_click(panel.find_child("ToBattle", true, false))
+	await wait_until(func() -> bool: return not panel.visible, 3.0)
+	assert_eq(session.kernel.state.battles[0].conduct.targets.get(unit.code), unit.foes[1])
+	assert_true(marks.foes().is_empty(), "the rings go with the panel")

@@ -114,7 +114,7 @@ func test_the_charge_warns_of_the_spears_before_it() -> void:
 		var f := _field(["cavalry"], [row[0]])
 		var units := (BattlePresentation.decision(f.repo, f.state, _offer(f).decision) as DecisionView.Tactics).units
 		for option in units[0].options:
-			var warned: bool = row[1] and option.tactic == "charge"
+			var warned: bool = row[1] and option.tactic in BattleCharge.CHARGES
 			assert_eq(Msg.key_of(option.warning), "battle.tactic.into_spears" if warned else "", "%s %s" % [row[0], option.tactic])
 
 
@@ -225,7 +225,7 @@ func test_the_report_tells_every_foes_tactic() -> void:
 			BattleReport.enroll(f.state, f.battle, code, side)
 	var met: String = f.def[0]
 	var unmet: String = f.def[1]
-	f.battle.conduct.hint = Battle.Hint.from_dict({"by": "", "unit": unmet, "tactic": "raid_rear", "sure": 0})
+	f.battle.conduct.hint = Battle.Hint.from_dict({"by": "", "unit": unmet, "tactic": "wave_charge", "sure": 0})
 	f.battle["rounds"] = 1
 	var fights := BattlePairs.plan(f.battle, [f.att[0], met] as Array[String], [f.att[0]] as Array[String], [] as Array[String])
 	BattleReport.note(f.battle, BattleNews.of_rows([{"kind": "round", "battle_id": Drawn.ID, "pairs": StateRecord.save_list(fights)}]))
@@ -235,3 +235,39 @@ func test_the_report_tells_every_foes_tactic() -> void:
 	var seen := MissiveWriter.king_report_payload(f.repo, f.state, [end]).details
 	assert_eq(seen.foe_tactics, ["turtle", "charge"] as Array[String])
 	assert_eq(seen.hint.did, "charge")
+
+
+## The options of a unit of horse of the crown's of `men`, its realm at `tier` of chivalry: tactic -> why not, "" where it can.
+func _horse_options(men: int, tier: int) -> Dictionary:
+	var f := Drawn.draw_up(Drawn.field(SuiteData.with_standoff(SuiteData.repo()), 9471, ["cavalry"], ["cavalry"], men))
+	(f.state.development.get_or_add(ArmySystem.realm_of(f.repo, f.att[0], f.state), {}) as Dictionary)["tier_chivalry"] = tier
+	f.battle.conduct.tactics = null
+	var out := {}
+	for option in BattleTacticChoice.options(f.repo, f.state, f.battle, f.att[0]):
+		out[option.tactic] = "" if Msg.is_ok(option.reason) else String(option.reason["key"]).get_slice(".", 3)
+	return out
+
+
+func test_waves_and_wings_need_their_men_and_the_wings_their_tier() -> void:
+	assert_eq(_horse_options(1200, 2), {"charge": "", "wave_charge": "", "strike_flank": ""})
+	assert_eq(_horse_options(700, 2), {"charge": "", "wave_charge": "", "strike_flank": "too_few"})
+	assert_eq(_horse_options(500, 2), {"charge": "", "wave_charge": "too_few", "strike_flank": "too_few"})
+	assert_eq(_horse_options(1200, 1)["strike_flank"], "not_learnt")
+	var was := DevMode.on
+	DevMode.on = true
+	assert_eq(_horse_options(1200, 0)["strike_flank"], "", "developer mode opens it")
+	DevMode.on = was
+
+
+func test_the_king_sets_each_unit_to_face_one_foe_of_the_front() -> void:
+	var f := Drawn.draw_up(Drawn.field(SuiteData.with_standoff(SuiteData.repo()), 9471, ["infantry", "infantry"], ["infantry", "infantry"], 400))
+	f.battle.conduct.tactics = {}
+	assert_eq(BattleTacticChoice.foes_to_face(f.battle, f.att[0]).size(), 2)
+	var token := "tactics:%d:%d" % [f.battle.id, f.state.absolute_day()]
+	var none := BattleTacticChoice.choose(f.repo, f.state, token, "%s=advance@nobody" % f.att[0])
+	assert_eq(none.status, DecisionReply.INVALID)
+	assert_eq(f.battle.conduct.targets, {}, "a refused answer writes nothing")
+	var both := BattleTacticChoice.choose(f.repo, f.state, token, "%s=advance@%s,%s=advance@%s" % [f.att[0], f.def[1], f.att[1], f.def[1]])
+	assert_true(both.is_ok())
+	assert_eq(f.battle.conduct.targets, {f.att[0]: f.def[1], f.att[1]: f.def[1]}, "two may beset one")
+	assert_eq(Battle.from_dict(f.battle.to_dict()).conduct.targets, f.battle.conduct.targets, "and the save keeps it")

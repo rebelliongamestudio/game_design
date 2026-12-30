@@ -77,6 +77,7 @@ func make_tactics() -> void:
 	tactics = host.new_overlay("res://scenes/panels/battle_tactics_panel.tscn", "BattleTacticsPanel")
 	tactics.decision_selected.connect(__on_tactics_selected)
 	tactics.weighed.connect(__on_tactics_weighed)
+	tactics.aimed.connect(__on_tactics_aimed)
 	host.place_overlay(tactics, func(new_state: GameShell.State) -> void: if new_state == GameShell.State.MENU: tactics.hide())
 
 
@@ -273,6 +274,15 @@ func __on_tactics_weighed(weighed: Dictionary, pointed: Dictionary) -> void:
 	var view := __map3d()
 	if view != null:
 		view.weigh_tactics(weighed, pointed)
+
+
+func __on_tactics_aimed(foes: Array[String], chosen: String) -> void:
+	var view := __map3d()
+	if view == null:
+		return
+	if not view.foe_clicked.is_connected(tactics.pick_foe):
+		view.foe_clicked.connect(tactics.pick_foe)
+	view.aim_foes(foes, chosen)
 
 
 ## "To battle": an accepted answer closes the window and the clock runs on at the speed the player

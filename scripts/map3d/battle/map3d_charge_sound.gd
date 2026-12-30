@@ -59,7 +59,8 @@ func step(camera: Camera3D, pieces: Dictionary, speed: int, delta: float) -> voi
 		var at := __middle(ride)
 		var near := Map3DUnitSound.gain_db(camera.global_position.distance_to(at))
 		var swell := swell_db(ride, LookTables.number("map3d_charge_far_db"))
-		if not __before.has(code) and __quiet_s <= 0.0 and speed > 0 and ride.t < sets_off(ride):
+		var calls: bool = __before.get(code, 0.0) < ride.horn_s and ride.t >= ride.horn_s if ride.clash else not __before.has(code)
+		if calls and __quiet_s <= 0.0 and speed > 0 and ride.t < sets_off(ride):
 			__quiet_s = LookTables.number("map3d_charge_horn_gap_s")
 			Map3DUnitSound.play_once(camera, piece.build.node, table.of(HORN) as AudioStream, LookTables.number("map3d_charge_horn_db"), "HornSound", at)
 		var roars := ride.first_blow - LookTables.number("map3d_charge_roar_lead_s") * maxi(speed, 1)

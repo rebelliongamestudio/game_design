@@ -207,6 +207,15 @@ static func snapshot(repo: DataRepository, state: GameState, battle_id: int) -> 
 	state.battle_records.append(record)
 	return record.clone() as BattleRecord
 
+## The fit men unit `code` brought to `battle`.
+static func brought(battle: Battle, code: String) -> int:
+	var out := 0
+	for id: String in battle.book.personnel_entries:
+		if battle.book.personnel_entries[id].unit_code == code:
+			out += int(battle.book.personnel_entries[id].counts.fit)
+	return out
+
+
 ## The fit men of unit `code` who fled, 0 when it did not break. They live to fight again, so they are
 ## among the side's `fit` too.
 static func __fled(state: GameState, battle: Battle, code: String) -> int:

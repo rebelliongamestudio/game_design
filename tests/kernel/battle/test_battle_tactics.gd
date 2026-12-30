@@ -34,14 +34,12 @@ func test_strength_is_attack_by_matchup_by_defence() -> void:
 	assert_eq(BattleTactics.strength_permille(repo, "charge", "turtle", false), 1000, "horse that do not ride stand at 1000")
 
 
-func test_a_ride_waits_for_its_side_and_its_rest() -> void:
-	assert_false(BattleTactics.acts(repo, "raid_rear", false, 0, 5), "no side open")
-	assert_true(BattleTactics.acts(repo, "raid_rear", true, 0, 5))
-	assert_true(BattleTactics.acts(repo, "charge", false, 0, 5), "a charge goes straight on")
+func test_a_ride_waits_for_its_rest() -> void:
+	assert_true(BattleTactics.acts(repo, "charge", 0, 5))
 	var rested := BattleTactics.ready_after(repo, "charge", 5)
-	assert_false(BattleTactics.acts(repo, "charge", false, rested, 6), "it regroups the day after")
-	assert_true(BattleTactics.acts(repo, "charge", false, rested, 7))
-	assert_true(BattleTactics.acts(repo, "advance", false, 9, 5), "foot wait for nothing")
+	assert_false(BattleTactics.acts(repo, "charge", rested, 6), "it regroups the day after")
+	assert_true(BattleTactics.acts(repo, "charge", rested, 7))
+	assert_true(BattleTactics.acts(repo, "advance", 9, 5), "foot wait for nothing")
 
 
 func test_flanked_a_turtle_suffers_most_and_no_tactic_as_before() -> void:
@@ -67,7 +65,7 @@ func test_a_commander_picks_by_his_boldness_and_his_orders() -> void:
 	assert_eq(BattleTactics.choose(repo, none, foot, 50, "attack"), "", "guns have nothing to pick from")
 	assert_eq(BattleTactics.choose(repo, offered, none, 100, "attack"), "advance", "a bold man told to attack")
 	assert_eq(BattleTactics.choose(repo, offered, none, 0, "hold"), "turtle", "a timid one told to hold")
-	assert_eq(BattleTactics.choose(repo, BattleTactics.of_arm(repo, BattleTactics.HORSE, false), foot, 50, "attack"), "charge", "with no side open")
+	assert_eq(BattleTactics.choose(repo, ["charge", "wave_charge"] as Array[String], foot, 50, "attack"), "charge", "of the two that ride straight at foot")
 
 
 func test_the_hint_is_right_between_half_and_most_of_the_time() -> void:
@@ -79,8 +77,20 @@ func test_the_hint_is_right_between_half_and_most_of_the_time() -> void:
 
 
 func test_a_wrong_hint_names_another_tactic_of_that_arm() -> void:
-	assert_eq(BattleTactics.hinted(repo, "charge", true, true, 7), "charge")
+	assert_eq(BattleTactics.hinted(repo, "charge", true, 7), "charge")
 	for pick: int in 6:
-		assert_has(["raid_rear", "strike_flank"], BattleTactics.hinted(repo, "charge", true, false, pick))
-	assert_eq(BattleTactics.hinted(repo, "charge", false, false, 3), "charge", "no other could be used")
+		assert_has(["wave_charge", "strike_flank"], BattleTactics.hinted(repo, "charge", false, pick))
+
+
+## What Samuel asked of the six pairs of horse, all else being equal.
+func test_the_three_tactics_of_horse_against_each_other() -> void:
+	var odds := func(own: String, foe: String, wide := false) -> int:
+		return BattleRounds.odds_permille(BattleTactics.strength_permille(repo, own, foe, true, wide), BattleTactics.strength_permille(repo, foe, own))
+	assert_eq(BattleTactics.of_arm(repo, BattleTactics.HORSE), ["charge", "wave_charge", "strike_flank"] as Array[String])
+	for tactic in BattleTactics.of_arm(repo, BattleTactics.HORSE):
+		assert_eq(odds.call(tactic, tactic), 500, tactic)
+	assert_between(odds.call("wave_charge", "charge"), 570, 620, "waves are clearly better than one charge")
+	assert_gt(odds.call("strike_flank", "charge"), 650, "enveloping is far better")
+	assert_between(odds.call("wave_charge", "strike_flank"), 510, 570, "waves are a little better than enveloping")
+	assert_gt(odds.call("strike_flank", "wave_charge", true), 600, "unless the wings go wide of them")
 

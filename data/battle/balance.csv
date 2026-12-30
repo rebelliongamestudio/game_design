@@ -60,10 +60,16 @@ battle_strength_factor_min_permille,0,Minimum combined strength category factor
 battle_strength_factor_max_permille,3000,Maximum combined strength category factor
 battle_break_morale,20,"battles: morale at or under which a unit breaks by itself and flees (BattleBreak.settle)"
 battle_shaken_margin,10,"battles on the map: a unit whose morale is within this many points over battle_break_morale is close to breaking, and its strength bar warns of it (KnownStrength; an own unit's only)"
-battle_unit_full_men,1000,"battles on the map: the men the whole length of a strength bar stands for, the most a unit may hold (KnownStrength, Map3DHudStrength)"
+battle_unit_full_men,1200,"battles on the map: the men the whole length of a strength bar stands for, the most a unit may hold (KnownStrength, Map3DHudStrength)"
 battle_foe_strength_steps,4,"battles on the map: in how many steps a full unit of the enemy's is reckoned: his strength bar and the men of his block go by the nearest step of the crown's estimate, never less than one while he stands (KnownStrength)"
 battle_context_ranged_permille,800,Ranged exchanges cause this share of tier casualties
 battle_context_shock_permille,1250,Mounted shock causes this share of tier casualties
+battle_context_clash_permille,400,"two units of horse that ride at each other (BattleTacticUse.clash) take this share of tier casualties: riders in armour who pass at the gallop are hard to kill *(tune)*"
+battle_clash_morale_permille,2000,"the same: what they lose of morale by the tier, per mille: horse break each other's spirit *(tune)*"
+battle_clash_days,2,"the same: whole days from one setting out to the next, the ride out, both meetings and the drawing up again"
+battle_clash_long_days,3,"the same where their tactics differ, or both envelop: the second and the third wave, and the wings, come one after the other"
+battle_wide_arc_permille,2000,"the same: what the attack of horse that envelop is worth, per mille, against waves whose wings they go wide of (BattleTacticUse.goes_wide), in place of tactic_matchups.csv *(tune)*"
+battle_wide_arc_martial,15,"the same: how much abler in war their commander has to be than the foe's to go wide, where no spy has written of the foe *(tune)*"
 battle_context_braced_permille,1500,"horse that charge a foe braced against them (army_matchups.csv, `braced`) take this share of tier casualties themselves *(tune)*"
 battle_context_pursuit_permille,1500,Lawful attack pursuit causes this share of tier casualties
 battle_context_arm_threshold_permille,500,Fit equipment share needed for ranged or shock context

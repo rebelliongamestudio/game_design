@@ -41,7 +41,21 @@ static func gap_m(repo: DataRepository, battle: Battle) -> int:
 
 ## The centre of `code`'s cell today; where it stands for a unit with none.
 static func cell_place(repo: DataRepository, state: GameState, battle: Battle, code: String) -> Vector2i:
-	return __cell_at(repo, state, battle, code, gap_m(repo, battle))
+	return __cell_at(repo, state, battle, code,
+		int(repo.bal("battle_standoff_gap_m")) if keeps_open_ground(repo, state, battle, code) else gap_m(repo, battle))
+
+
+## Whether `code` keeps the stand-off's open ground before it though the lines have closed: horse in the
+## front that ride at horse there, or are ridden at by horse, need the way to gather speed.
+static func keeps_open_ground(repo: DataRepository, state: GameState, battle: Battle, code: String) -> bool:
+	if not battle.ground.joined_day >= 0 or BattleLines.cell_of(battle, code).get("line", BattleCells.SECOND) != BattleCells.FRONT:
+		return false
+	var foes := [BattleTacticUse.aim(battle, code)]
+	if foes[0] == "":
+		foes = [BattleLines.opposite(battle, code)]
+	foes.append_array(battle.side("def" if code in battle.att.units else "att").units.filter(func(foe: String) -> bool:
+		return BattleTacticUse.aim(battle, foe) == code))
+	return foes.any(func(foe: String) -> bool: return foe != "" and BattleTacticUse.clash(repo, state, battle, code, foe))
 
 
 static func __cell_at(repo: DataRepository, state: GameState, battle: Battle, code: String, gap: int) -> Vector2i:

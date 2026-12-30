@@ -269,7 +269,7 @@ static func __tactics_view(repo: DataRepository, state: GameState, battle_id: in
 			option.strong.assign(edges["strong"])
 			option.weak.assign(edges["weak"])
 			var faced := BattleLines.opposite(battle, code)
-			if option.tactic == "charge" and faced != "" and BattleCharge.into_spears(repo, state, code, faced):
+			if option.tactic in BattleCharge.CHARGES and faced != "" and BattleCharge.into_spears(repo, state, code, faced):
 				option.warning = Msg.make("battle.tactic.into_spears",
 					{"percent": __change_percent(int(repo.bal("battle_context_braced_permille")))})
 		var cell := BattleLines.cell_of(battle, code)
@@ -279,6 +279,7 @@ static func __tactics_view(repo: DataRepository, state: GameState, battle_id: in
 		unit.line = int(cell.get("line", -1))
 		unit.file = int(cell.get("file", 0))
 		unit.pick = BattleTacticChoice.pick(repo, state, battle, code)
+		unit.foes = BattleTacticChoice.foes_to_face(battle, code)
 		out.units.append(unit)
 	out.small = SmallForce.asked(repo, state, battle)
 	out.force = SmallForce.options(repo, state, battle)

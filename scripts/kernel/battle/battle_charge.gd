@@ -4,6 +4,10 @@ extends RefCounted
 ## is the view's. A charge needs the stand-off's open ground before the first impact and a day to
 ## regroup after each; horse that relieve a front come into it without one.
 
+## The tactics that ride straight at a front, and "" for horse with none.
+const CHARGES: Array[String] = ["", "charge", "wave_charge"]
+
+
 static func mounted_share(repo: DataRepository, state: GameState, code: String) -> int:
 	var row := Units.row(repo, code, state)
 	if row == null:
@@ -20,12 +24,12 @@ static func mounted_share(repo: DataRepository, state: GameState, code: String) 
 
 
 ## Whether `code` charges `foe` today, the block it faces in the line. Where units have tactics, only
-## those whose tactic is the charge do.
+## those whose tactic is a charge do. Horse that meet horse are not among them (BattleTacticUse.clash).
 static func charging(repo: DataRepository, state: GameState, battle: Battle, code: String, foe: String) -> bool:
-	if not battle.ground.joined_day >= 0 or battle.town != "" \
+	if not battle.ground.joined_day >= 0 or battle.town != "" or BattleTacticUse.clash(repo, state, battle, code, foe) \
 			or mounted_share(repo, state, code) < int(repo.bal("battle_context_arm_threshold_permille")) \
 			or BattleLines.cell_of(battle, code).get("line", BattleCells.SECOND) != BattleCells.FRONT \
-			or state.absolute_day() < ready_day(state, battle, code) or not BattleTacticUse.of(battle, code) in ["", "charge"]:
+			or state.absolute_day() < ready_day(state, battle, code) or not BattleTacticUse.of(battle, code) in CHARGES:
 		return false
 	var action := BattleRounds.unit_action(repo, state, battle, code)
 	return action.kind == "attack" and action.pursuit == null \

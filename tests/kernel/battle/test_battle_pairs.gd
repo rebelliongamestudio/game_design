@@ -159,3 +159,34 @@ func test_verdict_weighs_by_men() -> void:
 		_pair({"eff": 200, "odds": 300}), _pair({"att": "b", "def": "e", "eff": 800, "odds": 700})]
 	var day := BattlePairs.verdict(SuiteData.repo(), resolved, {"a": 400, "d": 600, "b": 1000, "e": 2000})
 	assert_eq(day, {"eff": 650, "odds": 600, "tier": "defender_checked"})
+
+
+func test_a_unit_fights_the_foe_it_is_set_to_face() -> void:
+	var battle := _battle(["a1", "a2", ""], ["d1", "d2", ""])
+	battle.conduct.targets = {"a1": "d2", "a2": "d2"}
+	var pairs := _plan(battle, ["a1", "a2"])
+	assert_eq(pairs.size(), 1, "one foe is beset, and his friend comes to him")
+	assert_eq([pairs[0].att, pairs[0].def], ["a2", "d2"])
+	assert_eq(pairs[0].att_flank, _codes(["a1"]))
+	assert_eq(pairs[0].def_flank, _codes(["d1"]), "who goes for the one that struck past him")
+
+
+func test_two_that_cross_over_fight_two_fights() -> void:
+	var battle := _battle(["a1", "a2", ""], ["d1", "d2", ""])
+	battle.conduct.targets = {"a1": "d2", "a2": "d1"}
+	var pairs := _plan(battle, ["a1", "a2"])
+	assert_eq(pairs.map(func(p: LinePair) -> Array: return [p.att, p.def]), [["a1", "d2"], ["a2", "d1"]])
+
+
+func test_a_target_that_left_the_front_is_forgotten() -> void:
+	var battle := _battle(["a1", "a2", ""], ["d1", "d2", ""])
+	battle.conduct.targets = {"a1": "gone"}
+	var pairs := _plan(battle, ["a1", "a2"])
+	assert_eq(pairs.map(func(p: LinePair) -> Array: return [p.att, p.def]), [["a1", "d1"], ["a2", "d2"]])
+
+
+func test_shooters_shoot_into_the_fight_of_the_foe_they_are_set_to_face() -> void:
+	var battle := _battle(["a1", "a2", "a3"], ["d1", "d2", "d3"], ["bow", "", ""])
+	battle.conduct.targets = {"bow": "d3"}
+	var pairs := _plan(battle, ["a1", "a2", "a3"], ["bow"])
+	assert_eq(pairs.map(func(p: LinePair) -> Array: return p.att_shots), [_codes([]), _codes([]), _codes(["bow"])])

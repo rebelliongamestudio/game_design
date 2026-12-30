@@ -496,6 +496,11 @@ static func ride_on(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, 
 		var rider := ride.riders[i]
 		var child := rider.man
 		var fig := child.figure
+		if rider.track != null:
+			fig.walking = Map3DBattleClash.step(piece, rider, k, i, speed)
+			__seat_moving(ctx, child, k, i, not fig.walking and not rider.still)
+			rider.still = not fig.walking
+			continue
 		var gallops := Map3DBattleRide.stand(rider, ride.t, turn_s, fig.at)
 		fig.walking = gallops or not fig.at.turn.is_empty()
 		if not Map3DBattleCharge.step(piece, rider, speed):

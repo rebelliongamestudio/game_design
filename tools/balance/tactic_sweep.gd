@@ -67,7 +67,7 @@ func __fight(repo: DataRepository, att: String, def: String, number: int, arms: 
 		var acting := {}
 		var powers := {}
 		for side: String in Battle.SIDES:
-			acting[side] = BattleTactics.acts(repo, tactic[side], true, ready[side], day)
+			acting[side] = BattleTactics.acts(repo, tactic[side], ready[side], day)
 		for side: String in Battle.SIDES:
 			var other := "def" if side == "att" else "att"
 			powers[side] = men[side] * BattleTactics.strength_permille(repo, tactic[side], tactic[other], acting[side])
