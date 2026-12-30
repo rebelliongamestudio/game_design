@@ -1,6 +1,6 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
-const WarrantRider := preload("res://tests/fixtures/warrant_rider.gd")
+const WarrantGiven := preload("res://tests/fixtures/warrant_given.gd")
 
 func test_orders_reserve_and_execute_once() -> void:
 	var repo := SuiteData.repo()
@@ -124,15 +124,14 @@ func test_a_paid_order_given_again_changes_nothing() -> void:
 	req.params.kind = "hold"
 	assert_false(actions.execute(req, f.state).ok)
 
-## The rider of an older save brings his order once, and its reserved gold is spent then.
-func test_an_order_on_the_road_is_carried_out_once() -> void:
+## An order is carried out once, however often it is handed over, and its reserved gold is spent then.
+func test_an_order_given_is_carried_out_once() -> void:
 	var f := _fixture()
-	var rider := WarrantRider.send(f.repo, f.state, ActionRequest.make("BATTLE_ORDER", {"regiment": f.code, "battle_id": 993,
+	var id: String = WarrantGiven.give(f.repo, f.state, ActionRequest.make("BATTLE_ORDER", {"regiment": f.code, "battle_id": 993,
 		"kind": "inspire", "request_id": "riding"}))
 	assert_eq([int(f.state.metrics.treasury), Purses.available_gold(f.state)], [100, 93])
-	Regiment.edit_of(f.state, f.code).order_id = int(rider.id) + 99
 	for again: int in 2:
-		CourierArrivals.deliver(f.repo, f.state, rider)
+		BattleOrders.deliver(f.repo, f.state, id)
 		assert_eq([int(f.state.metrics.treasury), Purses.available_gold(f.state)], [93, 93])
 		assert_eq(f.state.regiments[f.code].morale, 58)
 
@@ -184,20 +183,6 @@ func test_surrender_refusal_preserves_action_acceptance_captures_wounded() -> vo
 	assert_eq(accepted.result.capture_handoff.captor_unit, enemy)
 	assert_false(accepted.result.capture_handoff.units[0].equipment.is_empty())
 	assert_eq(BattleOrders.deliver(f.repo, f.state, "accepted").to_dict(), accepted.to_dict())
-
-func test_lost_and_expired_couriers_release_reservations() -> void:
-	for lost: bool in [true, false]:
-		var f := _fixture()
-		var rider := WarrantRider.send(f.repo, f.state, ActionRequest.make("BATTLE_ORDER", {"regiment": f.code, "battle_id": 993,
-			"kind": "inspire", "request_id": "lost"}))
-		if lost:
-			f.state.regiments.erase(f.code)
-		else:
-			rider.days = int(f.repo.bal("courier_max_days"))
-		var events: Array[CourierRide] = []
-		CourierArrivals.ride_one(f.repo, f.state, rider, f.state.absolute_day(), events)
-		assert_eq(BattleOrder.find(f.state, "lost").status, "invalid")
-		assert_eq(Purses.available_gold(f.state), 100)
 
 func test_reward_scales_with_living_personnel_hand_values() -> void:
 	var repo := SuiteData.repo()

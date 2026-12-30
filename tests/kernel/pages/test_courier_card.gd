@@ -59,10 +59,9 @@ func test_a_courier_to_no_regiment_is_named_on_his_card() -> void:
 		["Courier to House Harrow", "The summons"])
 
 
-## A warrant's courier says what it commands, never "Orders to stand".
-func test_a_warrants_courier_says_what_it_commands() -> void:
+## An area task's courier says what it commands, never "Orders to stand".
+func test_an_area_tasks_courier_says_what_it_commands() -> void:
 	var s := SuiteData.campaign(repo, 7)
-	s.battle_orders.append(BattleOrder.new(BattleOrder.Request.new("w1", 1, "att", "attack")))
 	var raid := ArmyTask.new("t1")
 	for recall: bool in [false, true]:
 		var given := ArmyTask.Revision.new()
@@ -74,7 +73,6 @@ func test_a_warrants_courier_says_what_it_commands() -> void:
 		var c := Courier.new(1, "ordinary", _code())
 		c.orders = [o]
 		return Words.text(NameAnswers.of(repo, s), CourierCard.carrying_words(repo, s, c))
-	assert_eq(said.call(CourierOrder.BattleWarrant.new("w1")), "Battlefield warrant: all-out attack")
 	assert_eq(said.call(CourierOrder.AreaWarrant.new("t1", 1)), "Area task: raid")
 	assert_eq(said.call(CourierOrder.AreaWarrant.new("t1", 2)), "Recall of the area task")
 

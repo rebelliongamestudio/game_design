@@ -3,7 +3,7 @@ extends GutTest
 ## while the replacement courier is pending. 400 + 400 + 77 + 77 + 46 = 1000.
 const SuiteData := preload("res://tests/suite_data.gd")
 const Personnel := preload("res://tests/kernel/personnel_helpers.gd")
-const WarrantRider := preload("res://tests/fixtures/warrant_rider.gd")
+const WarrantGiven := preload("res://tests/fixtures/warrant_given.gd")
 
 ## p1 fights f1 and p2 fights f2, whose block (3000 m) touches p1's: the two battles merge.
 func _fixture(flip: bool) -> Dictionary:
@@ -56,11 +56,11 @@ func test_alias_reissue_keeps_pending_metres_and_stops_the_real_walk_after_json(
 		assert_eq(Battle.canonical(f.state, 2), 1)
 		var req := ActionRequest.make("BATTLE_TASK", {"request_id": "reissue", "regiment": f.p2,
 			"battle_id": 1, "task": "pursue", "target_unit": f.f2, "max_route_m": 1000})
-		assert_not_null(WarrantRider.send(f.repo, f.state, req))
+		assert_eq(WarrantGiven.give(f.repo, f.state, req), "reissue")
 		assert_eq(BattleTaskSystem.current(f.state, f.p2).request.id, "original")
 		assert_false(BattleTaskSystem.credit_pursuit(f.repo, f.state, f.p2, 400))
 		f.state = SuiteData.reloaded(f.state)
-		assert_eq(CourierArrivals.deliver(f.repo, f.state, f.state.post.couriers[0]).what, "delivered")
+		assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "reissue").status, "received")
 		var current := BattleTaskSystem.current(f.state, f.p2)
 		assert_eq(current.pursuit.route_m, 800)
 		assert_eq(current.pursuit.start_x_m, 5000)

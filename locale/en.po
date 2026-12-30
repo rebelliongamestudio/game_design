@@ -6137,15 +6137,6 @@ msgstr "The summons"
 msgid "courier.order.supply"
 msgstr "Supply orders for {regiment}"
 
-msgid "courier.order.unit_recall"
-msgstr "Cancellation of the unit task"
-
-msgid "courier.order.unit_task"
-msgstr "Unit task: {task_lower}"
-
-msgid "courier.order.warrant"
-msgstr "Battlefield warrant: {kind_lower}"
-
 msgid "courier.order.waste"
 msgstr "The order to lay the land waste"
 

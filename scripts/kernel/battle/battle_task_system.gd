@@ -297,14 +297,8 @@ static func refusal_of(repo: DataRepository, state: GameState, raw: Dictionary, 
 	return _refusal(repo, state, UnitTask.Request.of_row(raw), target_observed)
 
 
-static func invalidate_task(state: GameState, id: String, reason: Variant) -> void:
-	var task := task_by_id(state, id)
-	if task != null and task.status == UnitTask.PENDING:
-		edit_task(state, id).turn(UnitTask.INVALID, reason, state.absolute_day())
-
-
 ## The unit's battle tasks end (its house sent it home): its current task is
-## cancelled with `reason` and one still riding to it is invalid.
+## cancelled with `reason` and one it has not received is invalid.
 static func clear(state: GameState, unit: String, reason: Variant) -> void:
 	if not state.battle.unit_tasks.has(unit):
 		return
