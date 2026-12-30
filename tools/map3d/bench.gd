@@ -211,6 +211,7 @@ var _decree := ""
 ## --battle-arm's staged own unit ("" for none).
 var _battle := ""
 const BattleStage := preload("res://tools/screens/battle_stage.gd")
+const SetNumber := preload("res://tools/set_number.gd")
 ## --march's columns and --switch's layer ("" for none).
 var _march := 0
 var _camps := 0  ## --camps
@@ -298,7 +299,7 @@ func _ready() -> void:
 		if args[i] == "--bal":
 			var kv := args[i + 1].split("=")
 			if kv.size() == 2:
-				(LookTables.numbers if LookTables.numbers.has(kv[0]) else session.kernel.data.balance)[kv[0]] = float(kv[1])
+				SetNumber.to(session.kernel.data, kv[0], float(kv[1]))
 	GameShell.stepwise_overlays = false
 	var root := (load("res://scenes/game_root.tscn") as PackedScene).instantiate() as GameRoot
 	_root = root

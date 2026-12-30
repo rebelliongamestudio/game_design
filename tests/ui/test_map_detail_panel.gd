@@ -786,6 +786,20 @@ func test_a_province_card_reads_in_sections() -> void:
 		assert_string_contains((pop.get_child(1) as Label).text, ",", "grouped thousands")
 
 
+## A province's card counts all its towns and names as many as `province_card_max_towns` says.
+func test_a_province_card_counts_its_towns_and_names_the_first() -> void:
+	session.run(&"start_campaign", [42])
+	LookTables.numbers["province_card_max_towns"] = 1.0
+	var p := _panel()
+	await wait_process_frames(1)
+	var mine := session.kernel.land.home_province()
+	var towns := (session.kernel.cards.card_of(MapTarget.province(mine)) as FactCard.Land).towns
+	assert_gt(towns.size(), 1, "it has more than are named")
+	p.show_province(mine)
+	await wait_process_frames(1)
+	assert_has(_grid_texts(p), "%d: %s" % [towns.size(), towns[0]])
+
+
 ## An entry of the build menu names the building, in either language: the verb is the button's.
 func test_a_build_entry_does_not_say_the_verb() -> void:
 	session.run(&"start_campaign", [42])

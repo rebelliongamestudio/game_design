@@ -54,6 +54,7 @@ const SCENES := {
 ## on another; --tactic-go clicks "To battle" after them. --shot-on tactic|battle|result is the moment the
 ## choice is made, the battle is sent off, the result opens.
 const BattleStage := preload("res://tools/screens/battle_stage.gd")
+const SetNumber := preload("res://tools/set_number.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
 var _battle_men := PackedStringArray()
@@ -910,7 +911,7 @@ func _ready() -> void:
 	session.news_published.connect(func(said: Dictionary) -> void:
 		print("news [%s]: %s" % [Words.text(null, Calendar.date_of_day(NewsDate.day(session.kernel.time.today()))) if session.kernel.state != null else "", Words.text(session.kernel.names, said)]))
 	for key: String in _bal:
-		(LookTables.numbers if LookTables.numbers.has(key) else session.kernel.data.balance)[key] = _bal[key]
+		SetNumber.to(session.kernel.data, key, _bal[key])
 	if _duel_fate != "":
 		for some in session.kernel.data.duel_fates:
 			some.weight = 1 if some.fate == _duel_fate else 0
