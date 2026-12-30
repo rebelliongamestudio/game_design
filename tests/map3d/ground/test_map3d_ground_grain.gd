@@ -19,6 +19,16 @@ func test_the_pictures_are_calmed_wherever_they_are_read() -> void:
 	assert_eq(Map3DGroundTint.patch(out), out, "a kept world's shader is not patched twice")
 
 
+## Where the ground is still calmed, dense blades must cover it: without them it is a blur.
+func test_the_pictures_are_whole_where_the_dense_blades_end() -> void:
+	var look := Map3DGroundLook.shared()
+	var levels := Map3DTables.all().sward
+	assert_lte(look.grain_calm_far_m, levels[-1].to_m * (1.0 - Map3DLayerSward.TO_BAND), "the last blades still stand")
+	assert_almost_eq(look.grain_calm_far_m, levels[-2].to_m, 50.0, "and the dense ones end there")
+	assert_string_contains(Map3DGroundGrain.CALM_FUNCTION, "length(v_vertex - _camera_pos)",
+		"measured from the eye, as the blades are, not along the ground")
+
+
 func test_the_relief_lies_under_the_weather() -> void:
 	var out := Map3DGroundTint.patch(SAMPLE)
 	var at := out.find("textureGrad(grain_stones")
