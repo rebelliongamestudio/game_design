@@ -21,24 +21,34 @@ func _init(p_folder: String, p_first := "") -> void:
 
 ## Every save, the one written last on top.
 func all() -> Array[SaveHead]:
-	var heads := __heads()
-	for head in heads:
+	var saves := heads()
+	for head in saves:
 		__read_beside(head)
-	return heads
+	return saves
+
+
+## The same as their own first lines tell of them, without name, house or picture.
+func heads() -> Array[SaveHead]:
+	var saves: Array[SaveHead] = []
+	for path in __paths():
+		var peeked := SaveLoad.peek(path)
+		var head := SaveHead.new()
+		head.path = path
+		head.tick = peeked.tick
+		head.day = peeked.day
+		head.saved_at = FileAccess.get_modified_time(path)
+		match peeked.error:
+			"outdated": head.refused = Msg.make("ui.saves.older")
+			"newer": head.refused = Msg.make("ui.saves.newer")
+			"corrupt": head.refused = Msg.make("ui.saves.damaged")
+		saves.append(head)
+	saves.sort_custom(func(a: SaveHead, b: SaveHead) -> bool:
+		return a.path.naturalnocasecmp_to(b.path) > 0 if a.saved_at == b.saved_at else a.saved_at > b.saved_at)
+	return saves
 
 
 func is_empty() -> bool:
 	return __paths().is_empty()
-
-
-## The save to go on with: the last one written that can be read, or the last of all where none can; null where
-## there is none.
-func latest() -> SaveHead:
-	var heads := __heads()
-	for head in heads:
-		if head.is_readable():
-			return head
-	return heads[0] if not heads.is_empty() else null
 
 
 ## Where a new save goes. Its folder is there from here on.
@@ -78,26 +88,6 @@ func __paths() -> Array[String]:
 	if first != "" and FileAccess.file_exists(first):
 		paths.append(first)
 	return paths
-
-
-## The saves as their own first lines tell of them, the last one written on top.
-func __heads() -> Array[SaveHead]:
-	var heads: Array[SaveHead] = []
-	for path in __paths():
-		var peeked := SaveLoad.peek(path)
-		var head := SaveHead.new()
-		head.path = path
-		head.tick = peeked.tick
-		head.day = peeked.day
-		head.saved_at = FileAccess.get_modified_time(path)
-		match peeked.error:
-			"outdated": head.refused = Msg.make("ui.saves.older")
-			"newer": head.refused = Msg.make("ui.saves.newer")
-			"corrupt": head.refused = Msg.make("ui.saves.damaged")
-		heads.append(head)
-	heads.sort_custom(func(a: SaveHead, b: SaveHead) -> bool:
-		return a.path.naturalnocasecmp_to(b.path) > 0 if a.saved_at == b.saved_at else a.saved_at > b.saved_at)
-	return heads
 
 
 func __read_beside(head: SaveHead) -> void:

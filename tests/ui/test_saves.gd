@@ -159,7 +159,6 @@ func test_what_cannot_be_read_is_listed_and_says_so() -> void:
 		said[head.path.get_file().get_basename()] = Msg.key_of(head.refused)
 	assert_eq(said, {"reign_1": "", "reign_2": "ui.saves.older", "reign_3": "ui.saves.newer",
 		"reign_4": "ui.saves.damaged", "reign_5": "ui.saves.damaged", "reign_6": "ui.saves.damaged"})
-	assert_eq(session.saves.latest().path, save_path(), "Continue takes the last that can be read")
 	__pause("LoadGame")
 	var shut := 0
 	for row in SavesList.rows(root):
@@ -177,7 +176,7 @@ func test_the_one_save_from_before_the_folder_is_listed() -> void:
 	DirAccess.rename_absolute(save_path(), first)
 	session.saves = SavedReigns.new("user://no_such_folder", first)
 	assert_eq(session.saves.all().map(func(h: SaveHead) -> String: return h.path), [first])
-	assert_eq(session.saves.latest().day, 5)
+	assert_eq(session.saves.heads()[0].day, 5)
 
 
 func test_a_write_that_fails_leaves_the_save_that_was_there() -> void:
@@ -204,3 +203,78 @@ func test_the_picture_is_kept_beside_the_save() -> void:
 	assert_eq(session.saves.all()[0].picture.get_size(), Vector2(300, 168))
 	session.saves.describe(save_path(), "", "Valorin", null)
 	assert_null(session.saves.all()[0].picture, "an old picture does not stay with a new save")
+
+
+## The save of the reign that is played, deleted in the list: the reign is nowhere else.
+func test_a_reign_whose_save_is_deleted_counts_as_unsaved() -> void:
+	await __reign(5)
+	await SavesList.save(root)
+	await SavesList.save(root, "The one it stands in")
+	var quits := [0]
+	root.quit_now = func() -> void: quits[0] += 1
+	__pause("LoadGame")
+	await __press(1, "Delete")
+	await __press(1, "Yes")
+	assert_false(session.kernel.unsaved)
+	await __press(0, "Delete")
+	await __press(0, "Yes")
+	root.saves_page().close()
+	(root.pause_menu().find_child("Quit", true, false) as Button).pressed.emit()
+	assert_eq(quits[0], 0, "it asks")
+	assert_eq(__status(), Words.say(null, "ui.menu.unsaved"))
+	await SavesList.save(root)
+	(root.pause_menu().find_child("Quit", true, false) as Button).pressed.emit()
+	assert_eq(quits[0], 1)
+
+
+func test_another_save_asks_first_once_the_reigns_own_is_deleted() -> void:
+	await __reign(5)
+	await SavesList.save(root)
+	await SavesList.save(root)
+	__pause("LoadGame")
+	await __press(0, "Delete")
+	await __press(0, "Yes")
+	await __press(0, "Act")
+	assert_true(__part(0, "Asking").visible)
+
+
+## The title, over a folder in which the newest saves are what `spoil` makes of a good one.
+func __title_over(spoil: Array[Callable]) -> Array[Dictionary]:
+	await __reign(5)
+	await SavesList.save(root)
+	var whole := FileAccess.get_file_as_string(save_path())
+	for i in spoil.size():
+		var file := FileAccess.open(session.saves.folder.path_join("reign_%d.json" % (i + 2)), FileAccess.WRITE)
+		file.store_string(spoil[i].call(whole))
+		file.close()
+	root.restart_reign()
+	await wait_process_frames(2)
+	var news: Array[Dictionary] = []
+	session.news_published.connect(news.append)
+	await root.continue_saved_reign()
+	await wait_process_frames(2)
+	session.news_published.disconnect(news.append)
+	return news.filter(func(said: Dictionary) -> bool: return Msg.key_of(said) == "ui.saves.went_on_with_earlier")
+
+
+func test_continue_goes_past_a_save_it_cannot_read_and_says_so() -> void:
+	var cut := func(whole: String) -> String: return whole.left(whole.length() / 2)
+	var hurt := func(whole: String) -> String: return whole.left(2000) + "\u0001}{" + whole.substr(2003)
+	var news := await __title_over([cut, hurt, hurt])
+	assert_eq(root.state, GameShell.State.COURT)
+	assert_eq(session.kernel.state.day, 5)
+	assert_eq(news.size(), 1)
+
+
+func test_continue_says_nothing_where_the_last_save_opens() -> void:
+	var news := await __title_over([])
+	assert_eq(root.state, GameShell.State.COURT)
+	assert_eq(news.size(), 0)
+
+
+func test_a_name_is_shown_as_it_was_written() -> void:
+	await __reign(5)
+	await SavesList.save(root, "ui.saves.none")
+	__pause("LoadGame")
+	assert_eq(__part(0, "Headline").text, "ui.saves.none")
+	assert_eq(__part(0, "Headline").auto_translate_mode, Node.AUTO_TRANSLATE_MODE_DISABLED)

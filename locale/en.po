@@ -30981,3 +30981,6 @@ msgstr "From a newer version: update the game to read it."
 
 msgid "ui.saves.older"
 msgstr "From an earlier version: this one cannot read it."
+
+msgid "ui.saves.went_on_with_earlier"
+msgstr "The latest save cannot be read. The reign goes on from the one saved {when}."

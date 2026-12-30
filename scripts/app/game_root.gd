@@ -197,6 +197,7 @@ func begin_new_reign() -> void:
 	# The reign and its opening month go in one step: the month runs only on a
 	# reign that started (the kernel's next_tick does nothing without one).
 	var started := {}
+	__stands_in = ""
 	session.send(&"start_campaign", [int(LookTables.number("ui_title_seed"))], func(r: Kernel.Result) -> void: started["result"] = r)
 	await session.ask(&"next_tick")   # the opening month
 	if started["result"] != Kernel.Result.OK:
@@ -215,7 +216,8 @@ func begin_new_reign() -> void:
 
 ## Continue the Chronicle, with the save written last: it is read first (a missing one says so and
 ## the title stays), then the title leaves exactly as Take the Throne does —
-## the sweep to the loaded reign's home, the map laid on the table.
+## the sweep to the loaded reign's home, the map laid on the table. Where the last one cannot be read,
+## the one before it is tried, and the news say so.
 ## A save of another pack swaps the world under the title, so
 ## that one goes straight in. An event still pending opens or waits as it does in play.
 func continue_saved_reign() -> void:
@@ -224,15 +226,26 @@ func continue_saved_reign() -> void:
 		return
 	__entering = false
 	var pack := session.kernel.data.map_id
-	var latest := session.saves.latest()
-	var loaded: Kernel.Result = Kernel.Result.NO_SAVE
-	if latest != null:
-		loaded = await session.ask(&"load_campaign", [latest.path])
-	if loaded != Kernel.Result.OK:
+	var saves := session.saves.heads()
+	var to_try := saves.filter(func(head: SaveHead) -> bool: return head.is_readable())
+	if to_try.is_empty():
+		to_try = saves.slice(0, 1)   # it says why
+	var on: SaveHead = null
+	var why := CampaignMessages.message(Kernel.Result.NO_SAVE, "")
+	for head: SaveHead in to_try:
+		var refused: Dictionary = await __load(head.path)
+		if Msg.is_ok(refused):
+			on = head
+			break
+		if head == to_try[0]:
+			why = refused
+	if on == null:
 		if current_screen is MainMenu:
-			(current_screen as MainMenu).show_load_failed(CampaignMessages.message(loaded, session.kernel.last_error_detail))
+			(current_screen as MainMenu).show_load_failed(why)
 		return
 	__reign_replaced()
+	if on != saves[0]:
+		session.publish_news(Msg.make("ui.saves.went_on_with_earlier", {"when": on.written()}))
 	var menu := current_screen as MainMenu
 	if menu != null and session.kernel.data.map_id == pack and menu.leave(__lay_reign, session.kernel.state):
 		return
@@ -241,19 +254,26 @@ func continue_saved_reign() -> void:
 ## A save chosen in the list (open_saves_to_load): the court reconvenes on the loaded state,
 ## suggestions returning next tick; an event still pending opens or waits as it does in play.
 func load_saved_reign(path: String) -> void:
-	var loaded: Kernel.Result = await session.ask(&"load_campaign", [path])
-	if loaded != Kernel.Result.OK:
-		var why := CampaignMessages.message(loaded, session.kernel.last_error_detail)
+	var why: Dictionary = await __load(path)
+	if not Msg.is_ok(why):
 		__say_in_pause(why)
 		cards.say(why)
 		return
 	__reign_replaced()
 	__lay_reign()
 
+## Reads the save at `path` into the kernel; why it would not, Msg.ok() where it did.
+func __load(path: String) -> Dictionary:
+	var loaded: Kernel.Result = await session.ask(&"load_campaign", [path])
+	if loaded == Kernel.Result.OK:
+		__stands_in = path
+	return CampaignMessages.message(loaded, session.kernel.last_error_detail)
+
 ## Restart: back to the title with a clean campaign and LLM seam.
 func restart_reign() -> void:
 	reports.reset()
 	_pause_menu.visible = false
+	__stands_in = ""
 	session.send(&"restart")
 	_switch_to(State.MENU)
 
@@ -492,9 +512,11 @@ var __asked_line := Msg.ok()
 func __quit_game() -> void:
 	tools.leave_war_room(quit_now)
 
-## Whether leaving now would lose what can still be saved (a lost reign cannot).
+## Whether leaving now would lose what can still be saved (a lost reign cannot): it holds what its save does not, or
+## that save has been deleted since.
 func __would_lose() -> bool:
-	return state != State.MENU and session.kernel.unsaved and not session.kernel.court.is_crown_lost()
+	var deleted := __stands_in != "" and not FileAccess.file_exists(__stands_in)
+	return state != State.MENU and (session.kernel.unsaved or deleted) and not session.kernel.court.is_crown_lost()
 
 ## A press on `button`, which ends the reign by `leave`; the first press says what would be lost.
 func __press_to_leave(button: Button, leave: Callable) -> void:
@@ -571,6 +593,9 @@ func __offer_save() -> void:
 # One page (SavesPage) over the pause menu, whose window waits hidden meanwhile, or over the card that ends a reign.
 # The page signals; the files are SavedReigns' (session.saves), the reign in them the kernel's.
 
+## The save that the reign was written to or read from last; "" for a new one.
+var __stands_in := ""
+
 func open_saves_to_save() -> void:
 	if session.kernel.state == null:
 		__say_in_pause(Msg.make("ui.menu.nothing_to_save"))
@@ -605,6 +630,7 @@ func __save_reign(path: String, given_name: String) -> void:
 	_saves_page.close()
 	var written: bool = await session.ask(&"save_campaign", [path, session.clock.resume_speed])
 	if written:
+		__stands_in = path
 		var map := reign_screen().map3d_view() if reign_screen() != null else null
 		session.saves.describe(path, given_name, session.kernel.land.crown(),
 			map.picture(SavedReigns.PICTURE_SIZE) if map != null else null)
@@ -618,7 +644,7 @@ func __load_chosen(head: SaveHead) -> void:
 
 func __delete_save(head: SaveHead) -> void:
 	session.saves.delete(head)
-	_saves_page.show_saves(session.saves.all())
+	_saves_page.show_saves(session.saves.all(), __would_lose())
 
 
 ## The pause menu's status line: `said`, worded again when the language changes.

@@ -27,11 +27,14 @@ static func save_game(state: GameState, path: String) -> bool:
 		return false
 	var written := f.store_string(JSON.stringify(state.to_dict(), "\t", false, true))
 	f.close()
-	if not written or DirAccess.rename_absolute(part, path) != OK:
-		push_error("SaveLoad: cannot write " + path)
+	# the last of it is written as the file closes, which tells nobody that it failed: the end is looked at
+	var whole := written and peek(part).error == ""
+	if whole and DirAccess.rename_absolute(part, path) == OK:
+		return true
+	push_error("SaveLoad: cannot write " + path)
+	if not whole or FileAccess.file_exists(path):   # else the old save is gone, and this is all there is
 		DirAccess.remove_absolute(part)
-		return false
-	return true
+	return false
 
 ## The version and the date of the save at `path`, from its first lines (GameState.to_dict writes them first): for a
 ## list of saves, which reads none of them whole.

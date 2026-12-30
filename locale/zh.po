@@ -30628,3 +30628,6 @@ msgstr "来自更新的版本，更新游戏后才能读。"
 
 msgid "ui.saves.older"
 msgstr "来自更早的版本，现在的版本读不了。"
+
+msgid "ui.saves.went_on_with_earlier"
+msgstr "最近的一份存档读不了，这局接着 {when} 那份玩。"

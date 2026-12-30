@@ -24,19 +24,19 @@ func _ready() -> void:
 
 ## To go on with one of `saves`. `would_lose`: the reign that is played holds what no save does, and a load asks first.
 func open_to_load(saves: Array[SaveHead], would_lose: bool) -> void:
-	__asks_to_load = would_lose
-	__open(saves, false)
+	__open(saves, false, would_lose)
 
 
 ## To save the reign as a new one, or over one of `saves`.
 func open_to_save(saves: Array[SaveHead]) -> void:
-	__open(saves, true)
+	__open(saves, true, false)
 	%Name.text = ""
 	%Name.grab_focus()
 
 
-## The list anew, as after one was deleted.
-func show_saves(saves: Array[SaveHead]) -> void:
+## The list anew, as after one was deleted: with it the reign that is played may have lost its save.
+func show_saves(saves: Array[SaveHead], would_lose: bool) -> void:
+	__asks_to_load = would_lose
 	for row in %Rows.get_children():
 		%Rows.remove_child(row)
 		row.queue_free()
@@ -54,12 +54,12 @@ func close() -> void:
 		closed.emit()
 
 
-func __open(saves: Array[SaveHead], to_save: bool) -> void:
+func __open(saves: Array[SaveHead], to_save: bool, would_lose: bool) -> void:
 	__to_save = to_save
 	%NewLine.visible = to_save
 	__reword()
 	visible = true
-	show_saves(saves)
+	show_saves(saves, would_lose)
 
 
 func __add(head: SaveHead) -> void:

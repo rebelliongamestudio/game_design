@@ -167,7 +167,7 @@ func test_a_load_that_fails_says_why_and_keeps_the_reign() -> void:
 	await _save_and_play_on(r)
 	var played := session.kernel.state.day
 	SavesList.choose(r)
-	FileAccess.open(session.saves.latest().path, FileAccess.WRITE).store_string("not a save")   # after the list was drawn
+	FileAccess.open(session.saves.heads()[0].path, FileAccess.WRITE).store_string("not a save")   # after the list was drawn
 	SavesList.rows(r)[0].get_node("%Yes").pressed.emit()
 	await wait_process_frames(2)
 	assert_eq(session.kernel.state.day, played)
