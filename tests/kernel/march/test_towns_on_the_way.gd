@@ -89,7 +89,7 @@ func test_the_day_of_the_supply_lines_runs_it_and_no_letter_tells_it() -> void:
 	var ev := SupplyLines.day_step(repo, s)
 	var fed := ev.filter(func(e: RegimentNews) -> bool: return e.kind == RegimentNews.FED)
 	assert_eq(fed.size(), 1)
-	assert_eq(LettersNews.of_the_day(s).of_regiments.filter(func(e: RegimentNews) -> bool: return e.kind == RegimentNews.FED), [] as Array[RegimentNews])
+	assert_eq(LettersListener.of_the_day(s).of_regiments.filter(func(e: RegimentNews) -> bool: return e.kind == RegimentNews.FED), [] as Array[RegimentNews])
 
 
 func test_a_load_that_lacks_little_sends_for_nothing() -> void:

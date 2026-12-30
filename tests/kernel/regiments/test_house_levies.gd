@@ -146,7 +146,7 @@ func test_a_regiment_the_crown_gives_back_at_home_is_at_home() -> void:
 	assert_eq(HouseMen.house_of(data, s, code), "Harrow")
 	assert_false(s.regiments[code].house_service.service != null)
 	assert_false(HouseMen.is_kings(data, s, code))
-	assert_eq(GroupsNews.gone(s).count(code), 1, "it left the king's service as it went back, and that is told once")
+	assert_eq(RegimentsListener.gone(s).count(code), 1, "it left the king's service as it went back, and that is told once")
 
 func test_an_enemy_controlling_the_province_leaves_the_regiment_harrows() -> void:
 	var code := _harrow_regiment()

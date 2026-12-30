@@ -140,7 +140,7 @@ static func news(events: Array[WarNews]) -> Array[RaidNews]:
 ##     which tells it).
 static func settle_day(repo: DataRepository, state: GameState) -> Array[WarNews]:
 	var events: Array[WarNews] = []
-	var left := RaidListener.units_left(state)   # taken even when there is no host: the inbox is a day's
+	var left := EnemyListener.units_left(state)   # taken even when there is no host: the inbox is a day's
 	if state.ai_hosts.is_empty():
 		return events
 	var beaten := _beaten(repo, state, left)

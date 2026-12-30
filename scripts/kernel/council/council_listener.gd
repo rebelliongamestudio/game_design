@@ -1,8 +1,8 @@
-class_name StoryNews
+class_name CouncilListener
 extends NewsListener
-## What the story hears of (NewsRegister): the war's beats turn on the battles the hosts fought (WarBeats).
+## What the council and its story hear of (NewsRegister): the war's beats turn on the battles the hosts fought (WarBeats).
 
-const NAME := "story"
+const NAME := "council"
 
 
 func subject() -> String:

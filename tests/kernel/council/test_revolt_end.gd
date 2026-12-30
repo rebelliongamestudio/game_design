@@ -226,11 +226,11 @@ func test_a_letter_tells_of_the_end() -> void:
 
 ## His own letter tells of the end (above); the one of the enemy's hosts does not say besides that they go home.
 func test_the_hosts_of_a_revolt_that_is_over_go_home_without_another_letter() -> void:
-	LettersNews.of_the_day(s)
+	LettersListener.of_the_day(s)
 	Revolts.end(repo, s, Revolt.WON, Msg.make("revolt.reason.no_army"))
 	assert_eq(s.ai_hosts[s.revolt.host].mode, HostMind.MODE_WITHDRAW)
-	assert_gt(NewsBus.waiting(s, LettersNews.NAME).size(), 0, "it is told")
-	assert_eq(LettersNews.of_the_day(s).of_hosts, [] as Array[HostNews])
+	assert_gt(NewsBus.waiting(s, LettersListener.NAME).size(), 0, "it is told")
+	assert_eq(LettersListener.of_the_day(s).of_hosts, [] as Array[HostNews])
 
 
 ## Months later his party may be dealt with again, but not from the letter that tells how the war ended.

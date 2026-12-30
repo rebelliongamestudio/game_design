@@ -92,10 +92,10 @@ static func leave(repo: DataRepository, state: GameState, code: String, reason: 
 	_dissolve_if_small(repo, state, id)
 
 
-## As a day begins and as it is over: whoever was emptied or left the king's service since (GroupsNews) and may
+## As a day begins and as it is over: whoever was emptied or left the king's service since (RegimentsListener) and may
 ## stand in a group no longer leaves his, in id and member order; the groups left too small dissolve.
 static func let_go(repo: DataRepository, state: GameState) -> void:
-	var gone := GroupsNews.gone(state)
+	var gone := RegimentsListener.gone(state)
 	if not gone.is_empty():
 		__drop(repo, state, gone)
 

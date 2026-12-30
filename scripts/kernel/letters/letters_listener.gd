@@ -1,4 +1,4 @@
-class_name LettersNews
+class_name LettersListener
 extends NewsListener
 ## What those who write to the king hear of (NewsRegister).
 

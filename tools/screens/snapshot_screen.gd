@@ -1804,7 +1804,7 @@ func _cut_line(repo: DataRepository, st: GameState, unit: String, town: String) 
 	st.march.set_line(unit, SupplyLines.new_record(town, 1000, 1))
 	st.march.line_to_write(unit).state = SupplyLines.FLOWING
 	SupplyLines.day_step(repo, st)
-	var news := LettersNews.of_the_day(st).of_regiments.filter(func(e: RegimentNews) -> bool: return e.kind == "cut")
+	var news := LettersListener.of_the_day(st).of_regiments.filter(func(e: RegimentNews) -> bool: return e.kind == "cut")
 	if news.is_empty():
 		return false
 	st.missives.clear()
