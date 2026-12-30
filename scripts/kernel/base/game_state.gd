@@ -409,7 +409,7 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 33
+const SAVE_VERSION := 36
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 

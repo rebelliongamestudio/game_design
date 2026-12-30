@@ -132,15 +132,15 @@ func test_a_rout_told_by_a_withdrawal_event_pays_spoils_once() -> void:
 	var event := BattleNews.of_row({"kind": "withdrawal", "battle_id": 1, "town": "", "place_x_m": 0, "place_y_m": 0, "left": columns.map(func(c: String) -> Dictionary:
 		return {"code": c, "side": "att", "why": "withdrawn"})})
 	Play.tell(repo, state, [event])
-	assert_eq(RaidSystem.settle_day(repo, state).filter(func(e: WarNews) -> bool: return e is RaidNews.Spoils), [], "homeward is not beaten")
+	assert_eq(Play.spoils_paid(repo, state).size(), 0, "homeward is not beaten")
 	assert_eq(int(state.ai_hosts[host].plunder), 600)
 	for gone in event.leavers():
 		gone.why = "rout"
 	Play.tell(repo, state, [event])
-	assert_eq(RaidSystem.settle_day(repo, state).filter(func(e: WarNews) -> bool: return e is RaidNews.Spoils).size(), 1)
+	assert_eq(Play.spoils_paid(repo, state).size(), 1)
 	assert_eq(float(state.metrics["strategic"]), strategic + 300.0, "600 x 500 / 1000")
 	Play.tell(repo, state, [event])
-	assert_eq(RaidSystem.settle_day(repo, state).filter(func(e: WarNews) -> bool: return e is RaidNews.Spoils), [], "nothing left to pay")
+	assert_eq(Play.spoils_paid(repo, state).size(), 0, "nothing left to pay")
 
 
 ## In a battle a unit holds the ground of its block, half a cell round its centre. A column

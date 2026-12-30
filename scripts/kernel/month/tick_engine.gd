@@ -253,7 +253,6 @@ func __restore_day(journal: DayJournal) -> void:
 	day_couriers = CourierRide.copies_of(journal.couriers)
 	day_battles = BattleNews.copy_of(journal.battles)
 	day_siege = WarNews.copies_of(journal.sieges)
-	day_raid = WarNews.copies_of(journal.raids)
 
 
 ## One phase; with `in_parts` the pieces of a long phase and of a tactical substep run one a call (RUNNING while more are left).
@@ -317,9 +316,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			day_siege = HostSieges.settle_day(data, state, day_battles)
 			DayResolution.edit_of(state).journal.sieges = WarNews.copies_of(day_siege)
 		"RAIDS":
-			var raids := RaidSystem.settle_day(data, state)
-			DayResolution.edit_of(state).journal.raids = raids
-			day_raid = WarNews.copies_of(raids)
+			takings = RaidSystem.settle_day(data, state)
 			# a raiding host that has left the crown's land leaves its beat
 			WarBeats.settle_day(data, state)
 		"CAMPS_AND_SIGHTING":
@@ -358,7 +355,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			], in_parts)
 		"REPORTS":
 			EnemyFood.note_day(data, state)
-			host_news = LettersOfTheDay.write(data, state, day_battles, day_siege, day_raid).of_hosts
+			host_news = LettersOfTheDay.write(data, state, day_battles, day_siege).of_hosts
 			Inquiries.step_day(data, state)
 		"MONTH_END_IF_NEEDED":
 			if state.day_resolution.month_end:
@@ -545,10 +542,8 @@ var outside := OutsideListener.Heard.new()
 ## siege_day included; LettersOfTheDay says which letter tells of them.
 var day_siege: Array[WarNews] = []
 
-## The raids' events of the last day (RaidSystem.settle_day: raid_spoils,
-## raid_begin, the quiet raid_day); the battle letter carries
-## RaidSystem.news of them.
-var day_raid: Array[WarNews] = []
+## What the raiders took in the last day (RaidSystem.settle_day). Read by tools/balance and by tests; never saved.
+var takings: Array[RaidSystem.Taking] = []
 
 ## What the enemy's hosts did in the last day, as the letters heard it. Read by the tools that weigh a war
 ## (tools/balance) and by tests; never saved.
