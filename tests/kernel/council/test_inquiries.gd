@@ -81,7 +81,7 @@ func test_it_needs_a_spymaster_and_takes_one_person_at_a_time() -> void:
 	EventEffects.apply("leave_court:char_chancellor:gone", s, data)
 	assert_eq(__why("char_chancellor"), "order.refused.inquiry_out_of_reach")
 	sys.execute(__ask(QUEEN), s)
-	s.cooldowns.clear()
+	s.orders.cooldowns.clear()
 	assert_eq(__why(EDGAR), "order.refused.inquiry_under_way")
 	s.inquiry = null
 	s.council.erase("spymaster")
@@ -156,7 +156,7 @@ func test_a_loyal_member_reads_as_a_surprise() -> void:
 	var said := __says(__letter_on(QUEEN))
 	assert_does_not_have(said, "letter.inquiry.loyal")
 	assert_eq(said.find("letter.inquiry.loyal_even_so"), said.find("letter.inquiry.stands") + 1)
-	s.cooldowns.clear()
+	s.orders.cooldowns.clear()
 	s.characters["char_princess"].attributes["loyalty"] = 90
 	assert_has(__says(__letter_on("char_princess")), "letter.inquiry.loyal")
 
@@ -183,7 +183,7 @@ func test_a_poor_spymaster_cannot_say() -> void:
 	__quill(-60)
 	var told := []
 	for who: String in [QUEEN, "char_princess"]:
-		s.cooldowns.clear()
+		s.orders.cooldowns.clear()
 		var letter := __letter_on(who)
 		assert_eq(letter.column, "rumour")
 		told.append(__says(letter).filter(func(key: String) -> bool: return key != "letter.inquiry.heard"))

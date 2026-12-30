@@ -100,10 +100,10 @@ func test_why_an_order_is_refused() -> void:
 func test_what_came_of_this_months_orders() -> void:
 	assert_eq(k.orders.outcomes_this_month(), [] as Array[OrderOutcome])
 	__run(&"fixture", [func(s: GameState) -> void:
-		s.recent_outcomes.append(OrderOutcome.new("LAW_SET", Msg.make("order.law"), "", {"law": "tax_rate", "value": 4}))
-		s.recent_outcomes.append(OrderOutcome.new("ARMY_DRILL"))])
+		s.orders.file(OrderOutcome.new("LAW_SET", Msg.make("order.law"), "", {"law": "tax_rate", "value": 4}))
+		s.orders.file(OrderOutcome.new("ARMY_DRILL"))])
 	var told := k.orders.outcomes_this_month()
 	assert_eq(told.map(func(o: OrderOutcome) -> String: return o.action_code), ["LAW_SET", "ARMY_DRILL"], "the oldest first")
-	assert_eq(told[0].to_dict(), k.state.recent_outcomes[0].to_dict())
+	assert_eq(told[0].to_dict(), k.state.orders.recent_outcomes[0].to_dict())
 	told[0].params["value"] = 9
-	assert_eq(int(k.state.recent_outcomes[0].params["value"]), 4, "a copy")
+	assert_eq(int(k.state.orders.recent_outcomes[0].params["value"]), 4, "a copy")

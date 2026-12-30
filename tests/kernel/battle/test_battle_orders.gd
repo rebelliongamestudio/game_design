@@ -115,11 +115,11 @@ func test_a_paid_order_given_again_changes_nothing() -> void:
 	assert_true(first.ok)
 	assert_eq(int(f.state.metrics.treasury), 93, "the reward, and no courier's fee")
 	assert_eq(f.state.regiments[f.code].morale, 58)
-	var count: int = f.state.recent_outcomes.size()
+	var count: int = f.state.orders.recent_outcomes.size()
 	var saved := SuiteData.reloaded(f.state)
 	for state: GameState in [f.state, saved]:
 		assert_eq(actions.execute(req, state).to_dict(), first.to_dict())
-		assert_eq(state.recent_outcomes.size(), count)
+		assert_eq(state.orders.recent_outcomes.size(), count)
 		assert_eq([int(state.metrics.treasury), state.regiments[f.code].morale], [93, 58])
 	req.params.kind = "hold"
 	assert_false(actions.execute(req, f.state).ok)

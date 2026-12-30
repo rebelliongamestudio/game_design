@@ -78,6 +78,11 @@ func test_the_look_before_an_order_hides_nothing_from_the_seal() -> void:
 	place.fit += 1
 	assert_eq(s.changed_since(sealed, false), ["military_cohorts"] as Array[String], "a full look sees it")
 	assert_eq(s.fingerprints(true), sealed, "and does not remember it")
+	s.orders.file(OrderOutcome.new("TAX_SET"))
+	sealed = s.fingerprints()
+	s.orders.recent_outcomes[-1].target = "x"   # of what a subject keeps, the same
+	assert_eq(s.changed_since(sealed, false), ["recent_outcomes"] as Array[String])
+	assert_eq(s.fingerprints(true), sealed)
 
 
 ## The same of a record that a subject keeps (SubjectData).

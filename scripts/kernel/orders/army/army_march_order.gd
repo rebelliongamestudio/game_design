@@ -52,7 +52,7 @@ func __refusal(check_purse: bool) -> Dictionary:
 func carry_out() -> void:
 	var code := String(params["regiment"])
 	var reg := Units.row(data, code, state)
-	if state.war_drafts.erase(code):
+	if state.orders.strike_draft(code):
 		note("war_draft", Msg.make("outcome.army.draft_set_aside", {"regiment": code}))
 	var goal := __goal(reg)
 	var through := __waypoints().map(func(w: Vector2) -> Vector2: return ArmyRoute.march_end(data, reg, w))

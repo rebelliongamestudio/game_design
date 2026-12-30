@@ -24,7 +24,7 @@ func place_refusal_of(request: ActionRequest) -> Dictionary:
 ## stand among them.
 func outcomes_this_month() -> Array[OrderOutcome]:
 	var out: Array[OrderOutcome] = []
-	for outcome in _state().recent_outcomes:
+	for outcome in _state().orders.recent_outcomes:
 		out.append(outcome.clone() as OrderOutcome)
 	return out
 

@@ -10,7 +10,7 @@ func refusal(_fee: float) -> Dictionary:
 
 func carry_out() -> void:
 	var code := String(params["regiment"])
-	if state.war_drafts.erase(code):
+	if state.orders.strike_draft(code):
 		note("war_draft", Msg.make("outcome.army.draft_set_aside", {"regiment": code}))
 	if CourierSystem.carries_orders(Units.row(data, code, state)):
 		send(data, state, effects, code, CourierOrder.new("ARMY_GARRISON"), Msg.make("outcome.carry.stand"))

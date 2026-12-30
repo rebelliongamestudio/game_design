@@ -13,7 +13,7 @@ func test_action_release_charges_once_and_replays_after_json() -> void:
 	var settled := _act("PRISONER_SETTLE", {"proposal_id": proposal.id})
 	assert_true(settled.ok, str(settled.to_dict()))
 	assert_eq(int(state.metrics.treasury), 8)
-	assert_eq(state.recent_outcomes.size(), 2)
+	assert_eq(state.orders.recent_outcomes.size(), 2)
 	state = SuiteData.reloaded(state)
 	before = state.to_dict()
 	assert_eq(_act("PRISONER_PROPOSE", proposal).to_dict(), offered.to_dict())

@@ -321,7 +321,7 @@ func test_an_open_stage_and_news_log_follow_a_change_of_language() -> void:
 			break
 		session.fixture(func(s: GameState) -> void:   # the spymaster has a matter whichever month it is
 			s.metrics["legitimacy"] = 30.0
-			s.advice.clear())
+			s.orders.advice.clear())
 		session.run(&"next_tick")
 	var data := session.kernel.data
 	var state := session.kernel.state

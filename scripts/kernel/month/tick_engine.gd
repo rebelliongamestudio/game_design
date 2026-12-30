@@ -780,7 +780,9 @@ func __month_camp_laws(state: GameState, r: TickReport, only := "") -> void:
 func __month_development(state: GameState, r: TickReport) -> void:
 	# The development axes' month: the
 	# laws' drift and the untended decay, one DEVELOPMENT outcome.
-	DevelopmentSystem.settle_month(data, state)
+	var moved := DevelopmentSystem.lines_of(DevelopmentSystem.settle_month(data, state), data.resolve_realm("player_realm"))
+	if not moved.is_empty():
+		state.orders.file_lines(DevelopmentSystem.OUTCOME, Msg.make("law.development_moved"), moved)
 	# Their tier effects pay AFTER the settlement, so a tier reached this month
 	# pays this month.
 	for line in DevelopmentSystem.month_lines(data, state,
@@ -809,8 +811,7 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 	r.tick = state.tick
 	r.season = state.season()
 	r.year = state.year()
-	r.outcomes = state.recent_outcomes
-	state.recent_outcomes = []
+	r.outcomes = state.orders.take_outcomes()
 	_drift(state, r)
 	r.relationship_deltas = RelationshipGraph.drift(state, data)
 	r.claim_resolutions = ClaimLedger.resolve_due(data, state, state.tick)
@@ -825,6 +826,8 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 				if not "grudge" in c.flags:
 					c.flags.append("grudge")
 			r.promise_events.append(promise)
+	if CouncilDebates.is_unheard(state):
+		state.orders.rest(CouncilDebates.RULE, state.tick + data.actions[CouncilDebates.RULE].cooldown_ticks)
 	r.relationship_deltas.append_array(CouncilDebates.settle_month(data, state))
 	# After the month's opinions have moved, before the council's matter is chosen; the new
 	# tie first, since a faction holds together by its members' ties.

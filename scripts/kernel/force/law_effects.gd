@@ -16,7 +16,7 @@ extends RefCounted
 ## source.
 
 ## The pseudo order the deliveries' lines are gathered under in
-## `state.recent_outcomes` (one a month; templates.csv `outcome_LAW_EFFECTS`).
+## the month's outcomes (OrdersData.file_lines, one a month; templates.csv `outcome_LAW_EFFECTS`).
 const OUTCOME := "LAW_EFFECTS"
 
 
@@ -98,18 +98,10 @@ static func once_lines(repo: DataRepository, state: GameState, law: String, old_
 
 
 ## Apply effect lines to the realm's metrics (no clamp: a metric in points
-## is clamped at the month's end) and gather them, with their reasons, under the month's
-## one LAW_EFFECTS outcome in `state.recent_outcomes`, which the month's report voices.
+## is clamped at the month's end).
 static func apply_lines(repo: DataRepository, state: GameState, lines: Array[Change.OfMetric]) -> void:
-	if lines.is_empty():
-		return
 	for line in lines:
 		Purses.move(state, line.metric, line.delta, line.reason, true)
-	var at := state.recent_outcomes.rfind_custom(func(o: OrderOutcome) -> bool: return o.action_code == OUTCOME)
-	if at < 0:
-		at = state.recent_outcomes.size()
-		state.recent_outcomes.append(OrderOutcome.new(OUTCOME, Msg.make("law.effects_paid")))
-	(StateRecord.edit_at(state.recent_outcomes, at) as OrderOutcome).add(lines)
 
 
 ## --- The military laws ------------------------------

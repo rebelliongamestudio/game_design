@@ -32,9 +32,6 @@ var house_was := ""
 ## Where the player stands (data/story/locations.csv). Moving within a region is
 ## free (LocationSystem); saved with everything else.
 var current_location: String = Location.DEFAULT
-## Order code -> the tick from which it may be given again.
-var cooldowns: Dictionary = {}
-var recent_outcomes: Array[OrderOutcome] = []
 var promises: Array[RoyalPromise] = []
 var event_state := EventState.new()
 ## What has happened and each subject has still to read (NewsBus).
@@ -407,13 +404,8 @@ var town_seat: Dictionary = {}
 var couriers: Array[Courier] = []
 ## The last courier id handed out; a higher id is a NEWER order.
 var next_courier_id := 0
-## The WAR ROOM's pencilled orders
-## (WarDrafts): regiment code -> {order, dest_x_m, dest_y_m, tick, day, refused}.
-var war_drafts: Dictionary[String, WarDraft] = {}
-## The WAR ROOM's plans (WarPlans): the player's own paper — supposed enemy
-## pieces and the staff's strokes, in whole metres; no kernel rule reads
-## them.
-var war_plans := WarPlans.new()
+## What the orders leave behind them.
+var orders := OrdersData.new()
 ## The letters the crown has received (MissiveLog): an Array
 ## of Dictionaries, whole numbers and strings only.
 var missives: Array[Missive] = []
@@ -460,8 +452,6 @@ var development_log: Array[Change.Entry] = []
 var law_in_force: Dictionary[String, LawsHeld] = {}
 ## law_code -> the tick until which the law is on cooldown.
 var law_cooldown: Dictionary = {}
-## The orders the council proposed (SuggestionGenerator.order_key) -> the tick it last did.
-var advice: Dictionary = {}
 ## The phase of the council's help the king keeps whatever the month is (CouncilPhase), "" when it
 ## follows the months.
 var council_phase_kept := ""
@@ -506,8 +496,7 @@ func to_dict() -> Dictionary:
 		"agent_memory": encode_values(AgentMemory.save_all(agent_memory)),
 		"family_name": family_name, "house_was": house_was,
 		"current_location": current_location,
-		"cooldowns": encode_values(cooldowns.duplicate()),
-		"recent_outcomes": encode_values(StateRecord.save_list(recent_outcomes)),
+		"cooldowns": null, "recent_outcomes": null,   # a null keeps a key's place in the file; the subjects fill them below
 		"promises": encode_values(StateRecord.save_list(promises)),
 		"event_state": encode_values(event_state.to_dict()),
 		"story_hold": encode_values(story_hold.to_dict()),
@@ -548,7 +537,7 @@ func to_dict() -> Dictionary:
 		"sieges": encode_values(StateRecord.save_table(sieges)),
 		"siege_next_id": siege_next_id,
 		"occupations": encode_values(StateRecord.save_table(occupations)),
-		"abandoned_camps": null,   # a null keeps a key's place in the file; the subjects fill them below
+		"abandoned_camps": null,
 		"companies": null,
 		"town_walls": encode_values(StateRecord.save_list(town_walls)),
 		"learning": encode_values(StateRecord.save_list(learning)),
@@ -578,10 +567,7 @@ func to_dict() -> Dictionary:
 		"foe_next_id": encode_values(foe_next_id),
 		"army_roster": encode_values(StateRecord.save_table(army_roster)), "town_seat": town_seat.duplicate(true),
 		"couriers": encode_values(StateRecord.save_list(couriers)),
-		"war_drafts": encode_values(StateRecord.save_table(war_drafts)),
-		# whole numbers and the player's own words only: written plain, so a
-		# name shaped like the codec's "i5" stays a name (whole reads it back)
-		"war_plans": war_plans.to_dict(),
+		"war_drafts": null, "war_plans": null,
 		"army_groups": null, "army_group_next_id": null,
 		"army_group_log": null,
 		"next_courier_id": encode_values(next_courier_id),
@@ -598,7 +584,7 @@ func to_dict() -> Dictionary:
 		"development_log": encode_values(StateRecord.save_list(development_log)),
 		"law_in_force": encode_values(StateRecord.save_table(law_in_force)),
 		"law_cooldown": encode_values(law_cooldown.duplicate(true)),
-		"advice": encode_values(advice.duplicate()),
+		"advice": null,
 		"council_phase_kept": council_phase_kept,
 		"forage_stripped": encode_values(forage_stripped.duplicate(true)),
 		"grievance": null,
@@ -624,7 +610,7 @@ const UNSAVED: Array[String] = ["hazards_rev", "contact_refused", "military_inde
 ## holds the same records, never written again (StateRecord, "SHARING").
 const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
 	"relationships", "sieges", "occupations", "town_walls", "learning", "arcs",
-	"war_drafts", "war_plans", "recent_outcomes", "town_losses", "town_takes", "ai_hosts", "pending_event", "debate", "inquiry", "month_report", "revolt", "story_hold",
+	"town_losses", "town_takes", "ai_hosts", "pending_event", "debate", "inquiry", "month_report", "revolt", "story_hold",
 	"purse_month", "regiments", "foes", "battles",
 	"battle_orders", "unit_tasks", "battle_events", "battle_records", "battle_reports", "battle_untold",
 	"houses", "realms", "loans", "promises", "caught", "hazards", "town_stock", "manor_works", "couriers", "missives",
@@ -637,7 +623,7 @@ const OBJECTS: Array[String] = ["rng", "characters", "factions"]
 
 ## What each subject keeps, the lowest first. A copy, a commit, the save and the fingerprints go through this list.
 func subjects() -> Array[SubjectData]:
-	return [land, march, sight, army]
+	return [land, march, sight, army, orders]
 
 
 ## Every record this state holds.
@@ -796,11 +782,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_list(decode_values(heard.get("battle_reports", [])), s.battle_reports)
 	BattleNews.Untold.load_all(decode_values(heard.get("battle_untold", {})), s.battle_untold)
 	s.current_location = String(d.get("current_location", Location.DEFAULT))
-	var decoded_cooldowns = decode_values(d["cooldowns"])
-	for k in decoded_cooldowns:
-		s.cooldowns[k] = int(decoded_cooldowns[k])
-	StateRecord.load_list(decode_values(d["recent_outcomes"]), s.recent_outcomes)
-	s.recent_outcomes = s.recent_outcomes.filter(__is_told)
 	StateRecord.load_list(decode_values(d["promises"]), s.promises)
 	s.event_state.read(decode_values(d.get("event_state", {})))
 	s.story_hold.read(decode_values(d.get("story_hold", {})))   # an older save has none: StoryWatch writes it as it loads
@@ -906,9 +887,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.town_seat = (d.get("town_seat", {}) as Dictionary).duplicate(true)
 	# Saves from before the couriers carry neither key: no one is on the road.
 	Courier.load_all(decode_values(d.get("couriers", [])), s.couriers)
-	StateRecord.load_table(decode_values(d.get("war_drafts", {})), s.war_drafts)
-	# Saves from before the plans carry none.
-	s.war_plans.read(whole(d.get("war_plans", {})))
 	s.next_courier_id = int(decode_values(d.get("next_courier_id", 0)))
 	# Saves from before the Missive board carry neither key: an empty board.
 	Missive.load_all(decode_values(d.get("missives", [])), s.missives)
@@ -934,7 +912,6 @@ static func from_dict(d: Dictionary) -> GameState:
 		ChangeLog.keep_sentences(s.development_log)
 	StateRecord.load_table(decode_values(d.get("law_in_force", {})), s.law_in_force)
 	s.law_cooldown = decode_values(d.get("law_cooldown", {}))
-	s.advice = decode_values(d.get("advice", {}))
 	s.council_phase_kept = String(d.get("council_phase_kept", ""))
 	s.forage_stripped = decode_values(d.get("forage_stripped", {}))
 	s.men_marks.assign(decode_values(d.get("men_marks", {})))

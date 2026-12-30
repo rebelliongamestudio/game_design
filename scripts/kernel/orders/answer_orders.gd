@@ -2,7 +2,15 @@ class_name AnswerOrders
 extends RefCounted
 ## The army orders an answer to the council gives (Effect.Ordered): each is the king's own order,
 ## checked, paid for and carried as if he had given it on the map. Whoever answers an event for a reign
-## carries them out behind the answer (Kernel, OrderPipeline, DevOrders).
+## answers by `answer` (Kernel, OrderPipeline, DevOrders).
+
+
+## Answers the event that waits, and carries out what the answer orders. null when no such choice waits.
+static func answer(events: EventSystem, actions: ActionSystem, state: GameState, choice_id: String) -> OrderOutcome.OfEvent:
+	var out := events.apply_choice(choice_id, state, state.orders.is_resting(CouncilDebates.RULE, state.tick))
+	if out != null:
+		carry_out(actions, state, out)
+	return out
 
 
 ## Gives the orders of `out` in their order. What each did stands behind the answer's own effects; one that
