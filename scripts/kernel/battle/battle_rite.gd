@@ -72,8 +72,8 @@ class Duel:
 	var fate := ""
 	var passes := 0
 	var lapsed := false
-	## What it cost and gave: {kind, who, delta, reason}, as the battle's report takes them.
-	var effects: Array = []
+	## What it cost and gave, as the battle's report takes it.
+	var effects: Array[Moved] = []
 
 
 ## The king's rite done before the lines went forward (BattleKingsRite).
@@ -82,4 +82,38 @@ class KingsRite:
 	var kind := ""  ## "raise", "pray", "banner" or "strike"
 	var man := ""   ## the banneret, "" for another rite
 	## What it cost and gave, as a Duel's.
-	var effects: Array = []
+	var effects: Array[Moved] = []
+
+
+## Something a rite, a duel, a talk or a small force moved: whose, by how much, and why.
+class Moved:
+	extends StateRecord
+	const MORALE := "morale"          ## of a unit, `who` its code; as these two
+	const TRAINING := "training"
+	const SUPPLIES := "supplies"
+	const OPINION := "opinion"        ## of a person, `who` his id; as this one
+	const PRESTIGE := "prestige"
+	const LEGITIMACY := "legitimacy"  ## of a realm, `who` its code; as these three
+	const CHURCH := "church"
+	const CHIVALRY := "chivalry"
+	const GOLD := "gold"
+	## One of these, or the fate that befell a champion (DuelFate.ALL).
+	var kind := ""
+	var who := ""
+	var delta := 0
+	var reason: Variant = ""   ## a message
+
+	static func of(p_kind: String, p_who: String, p_delta: int, p_reason: Variant) -> Moved:
+		var out := Moved.new()
+		out.kind = p_kind
+		out.who = p_who
+		out.delta = p_delta
+		out.reason = p_reason
+		return out
+
+	## Copies of `all`: neither list sees what is written in the other.
+	static func copies_of(all: Array[Moved]) -> Array[Moved]:
+		var out: Array[Moved] = []
+		for one in all:
+			out.append(one.clone() as Moved)
+		return out

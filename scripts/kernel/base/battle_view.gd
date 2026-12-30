@@ -94,28 +94,9 @@ class Duel:
 	var crown: Man = null
 	var enemy: Man = null
 	var fate := ""
-	var effects: Array[Moved] = []
+	var effects: Array[BattleRite.Moved] = []
 	## The king's rite is still to be chosen before the lines go forward.
 	var rite_waits := false
-
-
-## What the envoys' talk or a duel moved, and why.
-class Moved:
-	extends RefCounted
-	var kind := ""
-	## A unit's code or a person's id, by the kind.
-	var who := ""
-	var delta := 0.0
-	var reason: Variant = ""
-
-
-	static func of(row: Dictionary) -> Moved:
-		var effect := Moved.new()
-		effect.kind = String(row["kind"])
-		effect.who = String(row.get("who", ""))
-		effect.delta = float(row.get("delta", 0))
-		effect.reason = row.get("reason", "")
-		return effect
 
 
 ## How the envoys' talk ended (BattleEnvoysView.result).
@@ -126,7 +107,7 @@ class Talk:
 	var crown: Man = null
 	var enemy: Man = null
 	var said: Array = []
-	var effects: Array[Moved] = []
+	var effects: Array[BattleRite.Moved] = []
 
 
 ## The king's rite as it was done (BattleRiteView.result).
@@ -137,7 +118,7 @@ class RiteDone:
 	## The banneret, null for another rite.
 	var man: Man = null
 	var said: Variant = ""
-	var effects: Array[Moved] = []
+	var effects: Array[BattleRite.Moved] = []
 
 
 ## A commander's word on the foe's tactic: the man, the arm he speaks of, the tactic he names and

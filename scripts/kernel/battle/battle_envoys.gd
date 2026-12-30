@@ -205,15 +205,18 @@ static func outcome_of(repo: DataRepository, state: GameState, hosts: Array[Stri
 	return PAID_HOME if may_go_home(repo, state, hosts) else PAID_TRUCE
 
 
-## What `outcome` costs the king at court: {legitimacy, bold, cautious}, each signed; {} for nothing.
-static func court_price(repo: DataRepository, outcome: String) -> Dictionary:
+## What `outcome` costs the king at court.
+static func court_price(repo: DataRepository, outcome: String) -> CourtPrice:
+	var price := CourtPrice.new()
 	match outcome:
 		PAID_HOME, PAID_TRUCE:
-			return {"legitimacy": -int(repo.bal("envoys_paid_legitimacy")), "bold": -int(repo.bal("envoys_paid_bold_opinion")), "cautious": 0}
+			price.legitimacy = -int(repo.bal("envoys_paid_legitimacy"))
+			price.bold = -int(repo.bal("envoys_paid_bold_opinion"))
 		CROWN_LEAVES:
-			return {"legitimacy": -int(repo.bal("envoys_left_legitimacy")), "bold": -int(repo.bal("envoys_left_bold_opinion")),
-				"cautious": int(repo.bal("envoys_left_cautious_opinion"))}
-	return {}
+			price.legitimacy = -int(repo.bal("envoys_left_legitimacy"))
+			price.bold = -int(repo.bal("envoys_left_bold_opinion"))
+			price.cautious = int(repo.bal("envoys_left_cautious_opinion"))
+	return price
 
 
 ## The envoys' step of a parley: the enemy's opening in `called`, and the king's answers.
@@ -230,9 +233,23 @@ static func decision(repo: DataRepository, state: GameState, battle: Battle) -> 
 	return out
 
 
-## The king's `choice` in `asked` (one of its choices), carried out. {talk: what was said and what
-## it cost, over: whether the battle ended by it, events: the day's news}.
-static func answer(repo: DataRepository, state: GameState, battle: Battle, asked: BattleRite.Choice, choice: String) -> Dictionary:
+## The king's answer to the envoys, carried out.
+class Answered:
+	extends RefCounted
+
+	var talk: BattleNews.Talk             ## what was said and what it cost
+	var over := false                     ## whether the battle ended by it
+	var events: Array[BattleNews] = []    ## the day's news
+
+
+	func _init(line: BattleNews.Talk, p_over: bool, p_events: Array[BattleNews]) -> void:
+		talk = line.clone() as BattleNews.Talk
+		over = p_over
+		events = p_events
+
+
+## The king's `choice` in `asked` (one of its choices), carried out.
+static func answer(repo: DataRepository, state: GameState, battle: Battle, asked: BattleRite.Choice, choice: String) -> Answered:
 	var hosts := bound_hosts(repo, state, battle)
 	var line := __line(repo, state, battle, asked, choice)
 	var by_crown := choice.begins_with(OFFER)
@@ -245,10 +262,10 @@ static func answer(repo: DataRepository, state: GameState, battle: Battle, asked
 		events.append(line)
 	if line.agreed == "":
 		BattleReport.note(battle, events)
-		return {"talk": line.clone(), "over": false, "events": events}
+		return Answered.new(line, false, events)
 	__charge(repo, state, line)
 	__carry_out(repo, state, battle, hosts, line, events)
-	return {"talk": line.clone(), "over": true, "events": events}
+	return Answered.new(line, true, events)
 
 
 ## Whether the talk is told in the day's letter: something was asked, by either side.
@@ -277,9 +294,9 @@ static func __charge(repo: DataRepository, state: GameState, line: BattleNews.Ta
 	var reason := Msg.make("battle.reason.envoys_left" if outcome == CROWN_LEAVES else "battle.reason.envoys_paid", {"character": line.enemy})
 	if gold > 0:
 		var paid := WorldLedger.apply(repo, state, "metrics.treasury", -float(gold), reason, token, true)
-		effects.append({"kind": "gold", "who": repo.resolve_realm("player_realm"), "delta": roundi(paid.delta), "reason": reason})
+		effects.append(BattleRite.Moved.of(BattleRite.Moved.GOLD, repo.resolve_realm("player_realm"), roundi(paid.delta), reason))
 	var court := court_price(repo, outcome)
-	if not court.is_empty():
+	if not court.is_nothing():
 		BattleParley.charge_court(repo, state, token, reason, court, effects)
 
 

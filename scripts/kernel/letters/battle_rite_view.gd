@@ -44,8 +44,7 @@ static func result(repo: DataRepository, state: GameState, done: BattleNews.Rite
 		out.leader = BattlePresentation.man_view(repo, state, BattleEnvoys.speaker(repo, state, battle, done.crown_side))
 	out.man = BattlePresentation.man_view(repo, state, done.man)
 	out.said = letter(done, MapManors.field_label(repo, state, done.field.town, done.field.at()))
-	for row: Dictionary in done.effects:
-		out.effects.append(BattleView.Moved.of(row))
+	out.effects = BattleRite.Moved.copies_of(done.effects)
 	return out
 
 

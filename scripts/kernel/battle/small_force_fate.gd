@@ -77,13 +77,13 @@ static func settle_end(repo: DataRepository, state: GameState, battle: Battle, e
 	if state.characters.get(leader) is Character:
 		var prestige := int(repo.bal(won_by + "_prestige"))
 		(state.characters[leader] as Character).change_attribute("prestige", prestige, reason, state.tick)
-		line.effects.append({"kind": "prestige", "who": leader, "delta": prestige, "reason": reason})
+		line.effects.append(BattleRite.Moved.of(BattleRite.Moved.PRESTIGE, leader, prestige, reason))
 	if won_by == SmallForce.LAST_STAND:
 		for code in stood:
 			var entry := Regiment.edit_of(state, code)
 			var before := entry.training
 			entry.training = clampi(before + int(repo.bal("last_stand_training")), 0, 100)
-			line.effects.append({"kind": "training", "who": code, "delta": entry.training - before, "reason": reason})
+			line.effects.append(BattleRite.Moved.of(BattleRite.Moved.TRAINING, code, entry.training - before, reason))
 	return [line]
 
 
@@ -106,7 +106,7 @@ static func __line(state: GameState, battle: Battle, choice: String, won: bool) 
 
 
 ## A raid that comes off costs the enemy heart and his first rounds; one that does not costs us ours.
-static func __raid(repo: DataRepository, state: GameState, battle: Battle, won: bool, effects: Array) -> void:
+static func __raid(repo: DataRepository, state: GameState, battle: Battle, won: bool, effects: Array[BattleRite.Moved]) -> void:
 	var crown := BattleParley.crown_side(state, battle)
 	var hurt := battle.side(BattleParley.other_side(crown) if won else crown).codes()
 	var way := "won" if won else "failed"
@@ -133,7 +133,7 @@ static func hold_raid(repo: DataRepository, state: GameState, battle: Battle) ->
 
 
 ## The force is through: it leaves men and stores behind and makes for its nearest town.
-static func __get_away(repo: DataRepository, state: GameState, battle: Battle, crown: String, effects: Array) -> void:
+static func __get_away(repo: DataRepository, state: GameState, battle: Battle, crown: String, effects: Array[BattleRite.Moved]) -> void:
 	var reason := Msg.make("battle.reason.broke_out")
 	var codes := __crown_units(state, battle, crown)
 	var fits := codes.map(func(code: String) -> int: return MilitaryRoster.fit(state, code))
@@ -150,7 +150,7 @@ static func __get_away(repo: DataRepository, state: GameState, battle: Battle, c
 		@warning_ignore("integer_division")
 		var left_behind := entry.supplies * int(repo.bal("break_out_supplies_lost_permille")) / 1000
 		entry.supplies -= left_behind
-		effects.append({"kind": "supplies", "who": code, "delta": -left_behind, "reason": reason})
+		effects.append(BattleRite.Moved.of(BattleRite.Moved.SUPPLIES, code, -left_behind, reason))
 		BattleRetreat.fall_back(repo, state, code, battle)
 		BattleBreak.let_go(repo, state, code, battle.side(BattleParley.other_side(crown)).codes())
 
