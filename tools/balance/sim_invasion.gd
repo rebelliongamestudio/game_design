@@ -185,8 +185,8 @@ func _init() -> void:
 				sums["fell"] = today
 				lines.append("  FALL   %s after %d days of siege: %s" % [e["town"], int(e["days"]), e["reason"]])
 			elif k == "defeat_town_lost":
-				lines.append("  LOSS   treasury -%d, contentment -%d, %d council opinions, beat %s" % [
-					int(e["gold"]), int(e["morale"]), (e["opinion"] as Array).size(), e["event_id"]])
+				lines.append("  LOSS   treasury -%d, contentment -%d, %d council opinions" % [
+					int(e["gold"]), int(e["morale"]), (e["opinion"] as Array).size()])
 			elif k != "siege_begin":
 				lines.append("  SIEGE  %s %s%s" % [k, e.get("town", ""), " (%s)" % e["why"] if e.has("why") else ""])
 		for took in engine.takings:

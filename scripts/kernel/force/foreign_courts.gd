@@ -176,7 +176,7 @@ static func keeps_home(repo: DataRepository, state: GameState, host_code: String
 	var row := HostMind.row_of(repo, state, host_code)
 	if row == null:
 		return ""
-	if host_code in state.story_hold.kept_home:
+	if row.host_code in state.story_hold.kept_home:
 		return "road_closed"
 	if row.role != RaidHost.ROLE_RESERVE:
 		return ""

@@ -111,9 +111,9 @@ func test_the_salt_road_follows_a_raised_tariff_and_not_a_cut() -> void:
 	var trigger := data.events_by_id["ev_07"].trigger
 	var now := int(LawSystem.decreed(data, s, "tariff_rate"))
 	assert_false(TriggerDsl.evaluate(trigger, s, data), "nothing decreed")
-	LawDecrees.decree(data, s, "tariff_rate", str(now - 1))
+	EventEffects.send_decree(data, s, [], "tariff_rate", str(now - 1))
 	assert_false(TriggerDsl.evaluate(trigger, s, data), "a cut")
-	LawDecrees.decree(data, s, "tariff_rate", str(now))
+	EventEffects.send_decree(data, s, [], "tariff_rate", str(now))
 	assert_true(TriggerDsl.evaluate(trigger, s, data), "raised")
 	s.tick += 13
 	assert_false(TriggerDsl.evaluate(trigger, s, data), "over a year ago")
