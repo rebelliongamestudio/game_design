@@ -1,23 +1,23 @@
-cue,when,of,fade_in_s,fade_out_s,hush_s,linger_s,plays_out,notes
-title,title,,1.5,2.5,,0,0,"What the score plays, and when: the first row from the top that holds is the one heard (MusicScore). when = title: the title stands; result: the result of one battle is open before the player and it went one of the ways in `of` (won, dearly, lost, drawn; battle_dear_permille); decision: a battle's decision of one of the kinds in `of` waits before the player; event: one of the events in `of` is on the stage; answered: the same, and the king has given his answer; card: one of the chapter's cards in `of` (chapter_cards.csv) stands; talk: somebody speaks in the audience window (not the opening narration); battle: men of the crown's are in a battle where a round has been fought; hazard: one of the hazards in `of` lies on the realm; season: the date stands in one of the seasons in `of` (spring, summer, autumn, winter; autumn_2 is the second year's alone); year: in one of the years of the reign in `of` (1, 2, …); heard: the king has answered one of the events in `of`, each of which comes once; always. fade_in_s / fade_out_s: how its music comes and goes. hush_s: how fast what was heard before goes when this one begins, blank for its own fade_out_s. linger_s: how long it stays once its row no longer holds and a lower one does (a higher one takes its place at once). plays_out 1: one piece, once, heard to its end, with the silence after it, even if the scene closes before it; 0: its pieces by turns for as long as the row holds. A cue without a piece in music_pieces.csv is a silence"
-won,result,won,0.05,2,0.6,0,1,"the result of a battle opens, not the battle's end: the music does not tell it before the king has it"
-won_dearly,result,dearly,0.05,2,0.6,0,1,
-lost,result,lost,0.05,2,0.6,0,1,
-drawn,result,drawn,0.05,2,0.6,0,1,neither side holds the field
-act_end,card,act1|close,0.1,3,1.5,0,1,"the end of the first act and of the chapter, whichever way it went: it does not judge the reign"
-last_night,answered,c0_30,0.1,4,,0,1,"Malvern is dead (C0-30): the viol begins once the king has answered"
-confession,event,c0_30,0,0,2,0,0,"a silence, while he confesses and until the answer"
-lament,event,c0_31f|c0_31g|c0_31c,2,4,,0,1,"the song Corvin sings in the street (C0-31F, C0-31G, C0-31C)"
-brothers_part,event,c0_34|c0_34a|c0_34k|c0_34o|c0_35|c0_35n|c0_35s,0.1,4,2,0,1,"Duke Tomas in open revolt, whichever scene opens it, and the deposition; not the scenes between (C0-34M to C0-34VN)"
-crown_lost,card,lost,0,0,,0,0,"a silence on the lost crown's card, once the deposition's music has been heard out"
-one_candle,event,c0_36|c0_36k|c0_37|c0_37g|c0_37s|c0_37se|c0_37sc,0.1,4,2,0,1,"the brothers at one table: he makes his peace (C0-36), or has nobody left but the king to ask (C0-37)"
-council,talk,,4,6,,6,0,"under the ministers' words, an event's and a quarrel's; linger_s carries it from one audience to the next"
-battle,battle,,2,6,,8,0,"from the first blows, after the stand-off, until the last battle of the crown's is over; under the talk, so that words are heard"
-standoff,decision,encounter|parley|tactics,3,6,,20,0,"the lines face each other: the notice, the parley and the choice of tactics; linger_s carries it from one of them to the next, and over the day between the last and the first blows"
-hungry_year,hazard,dearth,5,8,,0,0,"the lean year the reign begins in, until its harvest (hazard_kinds.csv Dearth)"
-long_winter,season,winter,6,8,,0,0,"every winter, whatever the year: before the year's own"
-later_autumns,season,autumn_2|autumn_3,6,8,,0,0,"the harvests after the first, which nobody reports: before the year's own. The first autumn's is good_harvest"
-wind_rising,year,2,6,8,,0,0,"the second year, apart from its autumn and winter"
-reckoning,year,3,6,8,,0,0,"the third year, apart from its autumn and winter"
-good_harvest,heard,c0_11h,6,8,,0,0,"the first harvest has filled the stores and the king has been told (C0-11H; a thin one, C0-11T, has nothing): what is left of the first autumn, for the winter and the later years stand above"
-map,always,,5,6,,0,0,governing the realm: everything that has no music of its own yet
+cue,when,of,fade_in_s,fade_out_s,hush_s,linger_s,plays_out,gives_way_to,notes
+title,title,,1.5,2.5,,0,0,,"What the score plays, and when: the first row from the top that holds is the one heard (MusicScore). when = title: the title stands; result: the result of one battle is open before the player and it went one of the ways in `of` (won, dearly, lost, drawn; battle_dear_permille); decision: a battle's decision of one of the kinds in `of` waits before the player; event: one of the events in `of` is on the stage; answered: the same, and the king has given his answer; card: one of the chapter's cards in `of` (chapter_cards.csv) stands; talk: somebody speaks in the audience window (not the opening narration); battle: men of the crown's are in a battle where a round has been fought; hazard: one of the hazards in `of` lies on the realm; season: the date stands in one of the seasons in `of` (spring, summer, autumn, winter; autumn_2 is the second year's alone); year: in one of the years of the reign in `of` (1, 2, …); heard: the king has answered one of the events in `of`, each of which comes once; always. fade_in_s / fade_out_s: how its music comes and goes. hush_s: how fast what was heard before goes when this one begins, blank for its own fade_out_s. linger_s: how long it stays once its row no longer holds and a lower one does (a higher one takes its place at once). plays_out 1: one piece, once, heard to its end, with the silence after it, even if the scene closes before it; 0: its pieces by turns for as long as the row holds. gives_way_to: the lower cues that cut a piece heard to its end short, once its scene has closed. A cue without a piece in music_pieces.csv is a silence"
+won,result,won,0.05,2,0.6,0,1,,"the result of a battle opens, not the battle's end: the music does not tell it before the king has it"
+won_dearly,result,dearly,0.05,2,0.6,0,1,,
+lost,result,lost,0.05,2,0.6,0,1,,
+drawn,result,drawn,0.05,2,0.6,0,1,,neither side holds the field
+act_end,card,act1|close,0.1,3,1.5,0,1,,"the end of the first act and of the chapter, whichever way it went: it does not judge the reign"
+last_night,answered,c0_30,0.1,4,,0,1,,"Malvern is dead (C0-30): the viol begins once the king has answered"
+confession,event,c0_30,0,0,2,0,0,,"a silence, while he confesses and until the answer"
+lament,event,c0_31f|c0_31g|c0_31c,2,4,,0,1,,"the song Corvin sings in the street (C0-31F, C0-31G, C0-31C)"
+brothers_part,event,c0_34|c0_34a|c0_34k|c0_34o|c0_35|c0_35n|c0_35s,0.1,4,2,0,1,battle,"Duke Tomas in open revolt, whichever scene opens it, and the deposition; not the scenes between (C0-34M to C0-34VN). A battle of the crown's cuts it short"
+crown_lost,card,lost,0,0,,0,0,,"a silence on the lost crown's card, once the deposition's music has been heard out"
+one_candle,event,c0_36|c0_36k|c0_37|c0_37g|c0_37s|c0_37se|c0_37sc,0.1,4,2,0,1,,"the brothers at one table: he makes his peace (C0-36), or has nobody left but the king to ask (C0-37)"
+council,talk,,4,6,,6,0,,"under the ministers' words, an event's and a quarrel's; linger_s carries it from one audience to the next"
+battle,battle,,2,6,,8,0,,"from the first blows, after the stand-off, until the last battle of the crown's is over; under the talk, so that words are heard"
+standoff,decision,encounter|parley|tactics,3,6,,20,0,,"the lines face each other: the notice, the parley and the choice of tactics; linger_s carries it from one of them to the next, and over the day between the last and the first blows"
+hungry_year,hazard,dearth,5,8,,0,0,,"the lean year the reign begins in, until its harvest (hazard_kinds.csv Dearth)"
+long_winter,season,winter,6,8,,0,0,,"every winter, whatever the year: before the year's own"
+later_autumns,season,autumn_2|autumn_3,6,8,,0,0,,"the harvests after the first, which nobody reports: before the year's own. The first autumn's is good_harvest"
+wind_rising,year,2,6,8,,0,0,,"the second year, apart from its autumn and winter"
+reckoning,year,3,6,8,,0,0,,"the third year, apart from its autumn and winter"
+good_harvest,heard,c0_11h,6,8,,0,0,,"the first harvest has filled the stores and the king has been told (C0-11H; a thin one, C0-11T, has nothing): what is left of the first autumn, for the winter and the later years stand above"
+map,always,,5,6,,0,0,,governing the realm: everything that has no music of its own yet
