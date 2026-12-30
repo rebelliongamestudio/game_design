@@ -67,6 +67,22 @@ func open_beat(state: GameState, event_id: String) -> void:
 			return
 
 
+## Opens the first beat laid since there were `waiting` of them (EventState.beats_waiting) that a council of this month may open.
+func open_laid_since(state: GameState, waiting: int) -> void:
+	for beat: EventState.Beat in state.court.event_state.scheduled.slice(waiting):
+		if beat.is_due(state.tick):
+			open_beat(state, beat.event_id)
+			break
+
+
+## Lays the prologue's beats, each for the month its row starts in: a new reign opens on the first council and not on
+## whatever the dice pick.
+static func lay_prologue(repo: DataRepository, state: GameState) -> void:
+	for beat in repo.chapter_events:
+		if beat.start_tick >= 0:
+			state.court.event_state_to_write().schedule(beat.event_id, beat.start_tick)
+
+
 ## Opens the beat that this day brings, as the day begins: the first laid of those whose day has come or
 ## whose awaited matter holds (StoryEvent.awaits). One a day, and `beat_gap_days` lie between two of them.
 ## A scene of the main story that lies before the king is answered first; an ambient event is put off.

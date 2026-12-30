@@ -377,7 +377,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 			"promise":
 				var id2 := _resolve(p[1], state)
 				if id2 != "":
-					state.court.promise(RoyalPromise.new(id2, p[2], state.tick, state.tick + int(p[3])))
+					RoyalPromise.give(state, id2, p[2], state.tick + int(p[3]))
 					results.append(Effect.Deed.new("promise", p[2], id2))
 			_:
 				push_error("EventEffects: unknown op: " + op)

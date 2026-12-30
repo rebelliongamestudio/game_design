@@ -9,6 +9,11 @@ var who := ""      ## a character id
 var due_day := 0   ## counted from the reign's first
 
 
+## The inquiry under way, null when the Spymaster looks into nobody.
+static func under_way(state: GameState) -> Inquiry:
+	return state.court.inquiry
+
+
 static func of(p_who: String, p_due_day: int) -> Inquiry:
 	var inquiry := Inquiry.new()
 	inquiry.who = p_who

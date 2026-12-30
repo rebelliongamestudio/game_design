@@ -85,9 +85,10 @@ static func of_members(repo: DataRepository, state: GameState, faction: String) 
 ## Of a story of the chapter: how its faction really stands, and the ends whose months are running.
 static func of_story(repo: DataRepository, state: GameState, arc: String) -> Array[Dictionary]:
 	var out := of_faction(repo, state, arc)
-	if not DevMode.on or not state.court.arcs.has(arc) or state.court.arcs[arc].outcome != "":
+	var story := ChapterArc.of(state, arc)
+	if not DevMode.on or story == null or story.outcome != "":
 		return out
-	var held := state.court.arcs[arc].months_held
+	var held := story.months_held
 	for rule in ChapterArcs.rules_of(repo, arc):
 		if held.has(rule.outcome):
 			out.append(Msg.make("dev.story.held", {"end_name": Msg.make("chronicle.end." + rule.outcome),

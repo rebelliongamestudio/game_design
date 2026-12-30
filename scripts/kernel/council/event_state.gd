@@ -69,6 +69,31 @@ static func has_heard(state: GameState, event_id: String) -> bool:
 	return event_id in state.court.event_state.once and event_id != PendingEvent.id_of(state.court.pending_event)
 
 
+## Whether the story has set down the fact `flag`.
+static func has_flag(state: GameState, flag: String) -> bool:
+	return flag in state.court.event_state.flags
+
+
+## The story sets down the fact `flag`.
+static func set_down(state: GameState, flag: String) -> void:
+	state.court.event_state_to_write().raise_flag(flag)
+
+
+## The order `code` was given this month.
+static func note_order(state: GameState, code: String) -> void:
+	state.court.event_state_to_write().note_action(code, state.tick)
+
+
+## When each order was last given: its code -> the month. A copy.
+static func orders_given(state: GameState) -> Dictionary[String, int]:
+	return state.court.event_state.last_action_tick.duplicate()
+
+
+## How many beats wait for their month or their day.
+static func beats_waiting(state: GameState) -> int:
+	return state.court.event_state.scheduled.size()
+
+
 ## The day the beat of `host` was laid, -1 while there has been none.
 func told_of(host: String) -> int:
 	return war_told[host].beat_day if war_told.has(host) else -1

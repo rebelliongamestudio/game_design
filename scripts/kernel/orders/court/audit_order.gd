@@ -37,11 +37,11 @@ func conclude() -> void:
 		Msg.make("letter.title.audit", {"flow": flow}), AuditWriter.facts(data, state, flow)))
 
 
-## One man caught skimming `flow`: his `caught` entry, his record line and the opinion it costs him; his count on
+## One man caught skimming `flow`: the note of it (CaughtSkim), his record line and the opinion it costs him; his count on
 ## that flow starts again.
 func __catch(who: String, flow: String) -> void:
 	var amount := Governance.skimmed_on(state, who, flow)
-	state.caught.append(CaughtSkim.new(who, flow, state.absolute_day(), amount))
+	CaughtSkim.note(state, who, flow, amount)
 	state.people.add_to_record(who, Msg.make("record.caught_skimming",
 		{"flow": flow, "season": state.season(), "year": state.year(), "gold": amount}))
 	var his: Dictionary = state.skims[who]
