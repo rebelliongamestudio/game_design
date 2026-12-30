@@ -1,11 +1,7 @@
 extends GutTest
 
 func test_clause_agreements_are_independent() -> void:
-	var rules: GDScript = load("res://scripts/kernel/battle/battle_rules.gd")
-	assert_not_null(rules, "battle rules exist")
-	if rules == null:
-		return
-	var result: ParleyTerms = rules.negotiate(
+	var result: ParleyTerms = BattleRules._negotiate(
 		_terms({"herald_safety": {"policy": "protect"}, "noble_ransom": {"policy": "allow"}, "surrender": {"policy": "accept"}}),
 		_terms({"herald_safety": {"policy": "protect"}, "noble_ransom": {"policy": "deny"}, "surrender": {"policy": "accept"}}))
 	assert_eq(result.agreed.keys(), ["herald_safety", "surrender"])
@@ -19,12 +15,9 @@ static func _terms(rows: Dictionary) -> Dictionary[String, ParleyTerms.Term]:
 	return out
 
 func test_conditions_must_match_in_full() -> void:
-	var rules: GDScript = load("res://scripts/kernel/battle/battle_rules.gd")
-	if rules == null:
-		return
 	var ours := {"wounded": {"policy": "protect", "until_day": 6, "scope": "wounded"}}
 	var theirs := {"wounded": {"policy": "protect", "until_day": 7, "scope": "wounded"}}
-	var result: ParleyTerms = rules.negotiate(_terms(ours), _terms(theirs))
+	var result: ParleyTerms = BattleRules._negotiate(_terms(ours), _terms(theirs))
 	assert_true(result.agreed.is_empty())
 	assert_eq(result.rejected["wounded"].ours.to_dict(), _terms(ours)["wounded"].to_dict())
 	assert_eq(result.rejected["wounded"].theirs.to_dict(), _terms(theirs)["wounded"].to_dict())

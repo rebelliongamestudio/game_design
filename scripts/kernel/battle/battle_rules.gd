@@ -3,7 +3,7 @@ extends RefCounted
 
 ## Conditions are normalized by the caller; every field must agree. The `agreed` and
 ## `rejected` of the terms it answers.
-static func __negotiate(ours: Dictionary[String, ParleyTerms.Term], theirs: Dictionary[String, ParleyTerms.Term]) -> ParleyTerms:
+static func _negotiate(ours: Dictionary[String, ParleyTerms.Term], theirs: Dictionary[String, ParleyTerms.Term]) -> ParleyTerms:
 	var out := ParleyTerms.new()
 	# both are saved though one is empty
 	out.keep("agreed")
@@ -43,7 +43,7 @@ static func freeze(repo: DataRepository, state: GameState, battle: Battle) -> vo
 			received.of(side)[id] = law.clone() as LawVersion
 			proposals.of(side)[id] = ParleyTerms.Term.from_dict({"policy": clause.policies.get(law.value, "unspecified"),
 				"scope": clause.scope, "until_day": 0, "end_condition": "battle_end", "conditions": {}})
-	var terms := __negotiate(proposals.att, proposals.def)
+	var terms := _negotiate(proposals.att, proposals.def)
 	terms.battle_id = battle.id
 	terms.received = received
 	terms.representatives = representatives

@@ -39,58 +39,48 @@ func _fighting_day(state: GameState) -> DayResolution:
 	return tx
 
 func test_event_is_saved_and_reward_is_once() -> void:
-	var api: GDScript = load("res://scripts/kernel/battle/battle_events.gd")
-	assert_not_null(api)
-	if api == null:
-		return
 	var f := _fixture()
 	_leave(f, "ev_31")
 	f.repo.battle_events.ev_31.chance_permille = 1000
 	f.repo.battle_events.ev_31.weight = 100
 	var expected_rng := Rng.from_dict(f.state.rng.to_dict())
 	var draw := expected_rng.randi_range(0, 99999)
-	var event: Dictionary = api.offer(f.repo, f.state, 430).decision
+	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
 	assert_eq(event.event_id, "ev_31")
 	assert_eq(int(event.draw), draw)
 	assert_eq(int(BattleEvent.find(f.state, event.token).draw), draw)
 	assert_eq(int(f.battle.happenings.event_checks[str(f.state.absolute_day())].draw), draw)
 	assert_eq(f.state.rng.to_dict(), expected_rng.to_dict(), "one opportunity consumes exactly one shared-stream draw")
 	var rng: Dictionary = f.state.rng.to_dict()
-	assert_eq(api.offer(f.repo, f.state, 430).decision, event)
+	assert_eq(BattleEvents.offer(f.repo, f.state, 430).decision, event)
 	assert_eq(f.state.rng.to_dict(), rng)
 	var restored := SuiteData.reloaded(f.state)
-	assert_eq(api.offer(f.repo, restored, 430).decision, event)
+	assert_eq(BattleEvents.offer(f.repo, restored, 430).decision, event)
 	assert_eq(restored.rng.to_dict(), rng, "JSON replay consumes no additional opportunity draw")
-	var result: BattleEvents.Reply = api.choose(f.repo, restored, event.token, "rally")
+	var result: BattleEvents.Reply = BattleEvents.choose(f.repo, restored, event.token, "rally")
 	assert_eq(result.status, "accepted")
 	assert_eq(restored.regiments[f.code].morale, 43)
 	assert_eq(int(restored.metrics.treasury), 93)
-	assert_eq(api.choose(f.repo, restored, event.token, "rally").status, "duplicate")
+	assert_eq(BattleEvents.choose(f.repo, restored, event.token, "rally").status, "duplicate")
 	assert_eq(int(restored.metrics.treasury), 93)
 	assert_eq(restored.rng.to_dict(), rng, "reward and duplicate receipt consume no extra draw")
 
 func test_invalid_choice_keeps_event_and_legal_fallback() -> void:
-	var api: GDScript = load("res://scripts/kernel/battle/battle_events.gd")
-	if api == null:
-		return
 	var f := _fixture()
 	_leave(f, "ev_31")
 	f.repo.battle_events.ev_31.chance_permille = 1000
-	var event: Dictionary = api.offer(f.repo, f.state, 430).decision
+	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
 	f.state.metrics.treasury = 0.0
-	assert_eq(api.choose(f.repo, f.state, event.token, "rally").status, "invalid")
+	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "rally").status, "invalid")
 	assert_eq(BattleEvent.find(f.state, event.token).selected, "")
-	assert_eq(api.choose(f.repo, f.state, event.token, "contract").status, "accepted")
+	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "contract").status, "accepted")
 
 func test_no_trigger_and_no_event_do_not_reroll() -> void:
-	var api: GDScript = load("res://scripts/kernel/battle/battle_events.gd")
-	if api == null:
-		return
 	var f := _fixture()
 	_leave(f, "ev_36")
-	assert_eq(api.offer(f.repo, f.state, 430).status, "none")
+	assert_eq(BattleEvents.offer(f.repo, f.state, 430).status, "none")
 	var rng: Dictionary = f.state.rng.to_dict()
-	assert_eq(api.offer(f.repo, f.state, 430).status, "none")
+	assert_eq(BattleEvents.offer(f.repo, f.state, 430).status, "none")
 	assert_eq(f.state.rng.to_dict(), rng)
 
 ## The table keeps `id` alone.

@@ -35,15 +35,7 @@ func _path(i: int) -> String:
 	return "economy.provinces.%s.rural_population" % origins[i]
 
 func _round(id: String = "battle:1:round:1") -> Dictionary:
-	var service := BattleRounds.new()
-	var arguments := 0
-	for method: Dictionary in service.get_method_list():
-		if method["name"] == "apply_round":
-			arguments = method["args"].size()
-	assert_eq(arguments, 8, "battle rounds must accept a stable transaction ID")
-	if arguments != 8:
-		return {"error": "missing atomic round interface"}
-	return service.call("apply_round", repo, state, ["a"], ["b"], PendingRound.Toll.from_dict(tier), "battle at the ford", Callable(), id)
+	return BattleRounds._apply_round(repo, state, ["a"], ["b"], PendingRound.Toll.from_dict(tier), "battle at the ford", Callable(), id)
 
 func test_both_sides_commit_personnel_and_origin_deaths_together() -> void:
 	assert_false(_round().has("error"))
