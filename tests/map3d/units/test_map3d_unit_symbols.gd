@@ -529,7 +529,8 @@ func test_new_pieces_are_made_ready_while_they_are_hidden() -> void:
 
 
 ## With the symbols showing and the camera at rest within map3d_unit_ready_ahead, the pieces get their
-## places, so that the zoom in finds them; farther out nothing is made.
+## places, so that the zoom in finds them; farther out nothing is made, nor where no frame's time is shared out,
+## as in the tests: it would all be made at once.
 func test_a_camera_at_rest_near_enough_has_the_figures_made_ready() -> void:
 	var view := _view()
 	var units := view._world.get_node("Units") as Map3DLayerUnits
@@ -540,16 +541,24 @@ func test_a_camera_at_rest_near_enough_has_the_figures_made_ready() -> void:
 	view._ctx.clear_ground.finish()
 	for i in units._build.pieces.size() + 1:
 		units.step(0.0)
-	for far: bool in [true, false]:
-		view.look_at_pack(target, 9000.0 if far else 2400.0)
+	var share: FrameShare = add_child_autofree(FrameShare.new(view._repo))
+	share.set_process(false)
+	share.steps_a_frame = 1000
+	view._ctx.share = share
+	for at: Array in [[9000.0, true], [2400.0, false], [2400.0, true]]:
+		view._repo.balance["frame_share_ms"] = 6.0 if at[1] else 0.0
+		view.look_at_pack(target, at[0])
 		assert_false(units.shown)
 		today.day += 1
 		for piece: Map3DPiece in units._build.pieces.values():
 			piece.seat.key = []
 		units.step(0.0)
+		share.share_out()
+		var readied: bool = at[0] < 9000.0 and at[1]
 		for code: String in units._build.live:
-			assert_eq(units._build.pieces[code].seat.key.is_empty(), far, code)
-			assert_eq(units._walk._days[code].day == today.absolute_day(), not far, code)
+			assert_eq(units._build.pieces[code].seat.key.is_empty(), not readied, "%s %s" % [code, at])
+			assert_eq(units._walk._days[code].day == today.absolute_day(), readied, "%s %s" % [code, at])
+	view._repo.balance["frame_share_ms"] = 0.0
 
 
 func test_offscreen_near_piece_stops_animation_and_returns_with_same_identity() -> void:

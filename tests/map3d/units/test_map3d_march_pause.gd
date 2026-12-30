@@ -79,8 +79,14 @@ func test_a_piece_has_its_day_before_the_camera_is_near_enough() -> void:
 	var leave := view._ctx.cam.distance * 2.0
 	view.look_at_pack(_stands_at(), leave * 1.4)
 	assert_false(units.shown, "counters")
+	var share: FrameShare = autofree(FrameShare.new(session.kernel.data))
+	share.steps_a_frame = 1000
+	session.kernel.data.balance["frame_share_ms"] = 6.0   # only frames with time to spare make it ready
+	units.ctx.share = share
 	_order_march()
 	units.step(0.0)
+	share.share_out()
+	session.kernel.data.balance["frame_share_ms"] = 0.0
 	var day: Map3DDayMarch = units._walk._days[_code]
 	assert_true(day.goes(), "the order's march")
 	view.look_at_pack(_stands_at(), leave * 0.9)
