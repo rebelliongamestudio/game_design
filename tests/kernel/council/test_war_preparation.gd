@@ -83,7 +83,8 @@ func __raise(code: String, done := true) -> void:
 func __summon(code: String, sent: int, from_day: int) -> String:
 	var family := HouseMen.house_of(repo, s, code)
 	HouseContract.ensure(repo, s)
-	var summons := HouseBook.Summons.new(sent)
+	var summons := HouseBook.Summons.new()
+	summons.sent_day = sent
 	summons.answer = "all"
 	summons.answered_day = sent + 5
 	HouseBook.edit_of(s, family).summons = summons

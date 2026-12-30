@@ -155,10 +155,6 @@ class Found:
 	var letter: Missive
 	var fact: Fact
 
-	func _init(p_letter: Missive, p_fact: Fact) -> void:
-		letter = p_letter
-		fact = p_fact
-
 
 var id := 0
 var kind := ""

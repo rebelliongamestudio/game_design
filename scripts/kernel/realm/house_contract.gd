@@ -43,7 +43,9 @@ static func ensure(repo: DataRepository, state: GameState) -> void:
 		for province: String in __provinces(repo, state):
 			if MapManors.province_house(repo, state, province) == family:
 				held.append(province)
-		state.houses[family] = HouseBook.new(int(roundf(WorldLedger.town_treasury(repo, state, held) * scale)))
+		var book := HouseBook.new()
+		book.purse = int(roundf(WorldLedger.town_treasury(repo, state, held) * scale))
+		state.houses[family] = book
 
 ## How the house feels about the crown, -100..100: its voice's opinion, plus
 ## what it remembers, with its memory moved by `memory_delta` (within ±100)

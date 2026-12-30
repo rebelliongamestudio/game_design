@@ -30,10 +30,6 @@ var log: Array[Change.Entry] = []
 var summons: Summons = null
 
 
-func _init(p_purse := 0) -> void:
-	purse = p_purse
-
-
 func _new_part(_field: String) -> StateRecord:
 	return Summons.new()
 
@@ -92,10 +88,6 @@ class Summons:
 	var countered := false
 	## Whether the house has been thanked for men sent home before their free days ended.
 	var sent_early := false
-
-	func _init(p_sent_day := -1, p_regiments: Array = []) -> void:
-		sent_day = p_sent_day
-		regiments.assign(p_regiments)
 
 	func is_answered() -> bool:
 		return answer != ""
