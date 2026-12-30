@@ -5,6 +5,8 @@ extends StateRecord
 ## wounded, healed, taken, dead, sent home. OfUnit says it of a unit, and the roster finds which
 ## of its cohorts they come from (MilitaryRoster.transfer_units); OfCohort says it of one cohort
 ## (MilitaryRoster.transition). A receipt keeps moves as their saved rows (StateRecord.save_list).
+## Both name their saved fields in a list (`_always`): whose men they are stands first in a save, before the
+## fields they have from here.
 
 var from := ""
 var to := ""
