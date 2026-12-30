@@ -3,6 +3,11 @@ extends "res://tests/ui/battle_window_test.gd"
 ## old one stands over it, whichever were open, and none holds its clock.
 
 
+func before_each() -> void:
+	super()
+	LookTables.numbers["map3d_default"] = 0.0   # one test alone needs the map open
+
+
 ## What lies beside the map on every screen of a reign: all that may stand once a save is loaded.
 func __beside(root: GameRoot) -> Array[Node]:
 	return [root.bottom_bar(), root.news_ticker(), root.battles.strip]
@@ -82,7 +87,9 @@ func test_every_window_of_the_shell_is_an_overlay_in_order() -> void:
 	assert_eq(others.map(func(o: Node) -> String: return String(o.name)), [], "give it its place in the order of the overlays")
 
 
+## With the map open, as a player loads: the old reign's goes with it.
 func test_a_parleys_result_goes_with_its_reign() -> void:
+	LookTables.numbers["map3d_default"] = 1.0
 	__save()
 	var root: GameRoot = await _to_parley(1)
 	var parley := _parley(root)
