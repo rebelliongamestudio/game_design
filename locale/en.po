@@ -29783,7 +29783,7 @@ msgid "ui.talk.continue"
 msgstr "Continue"
 
 msgid "ui.talk.costs"
-msgstr "Costs {gold} gold"
+msgstr "Costs {gold} gold from the treasury"
 
 #. what an event's choice takes from a purse other than the treasury, by the purse's metric (EventSystem.POOLS)
 msgid "ui.talk.costs_from.grain"
