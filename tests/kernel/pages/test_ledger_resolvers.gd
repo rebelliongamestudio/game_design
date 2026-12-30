@@ -92,13 +92,13 @@ func test_instances_come_most_strained_first() -> void:
 	assert_gt(rows.size(), 0)
 	for i in range(1, rows.size()):
 		assert_true(int(rows[i - 1]["strain"]) >= int(rows[i]["strain"]))
-	assert_ne(Words.text(data, s, rows[0]["label"]), "")
+	assert_ne(Words.text(NameAnswers.of(data, s), rows[0]["label"]), "")
 
 func test_what_is_gone_has_no_label() -> void:
 	assert_eq(LedgerResolvers.label_of(data, s, "manor:999999999"), "")
 	assert_eq(LedgerResolvers.label_of(data, s, "character:nobody"), "")
 	assert_eq(LedgerResolvers.label_of(data, s, "courier:424242"), "")
-	assert_eq(Words.text(data, s, LedgerResolvers.label_of(data, s, "type:regiment")), "Regiments")
+	assert_eq(Words.text(NameAnswers.of(data, s), LedgerResolvers.label_of(data, s, "type:regiment")), "Regiments")
 
 ## A demolished building's node names nothing.
 func test_a_building_that_no_longer_stands_has_no_name() -> void:

@@ -34,7 +34,7 @@ func reword() -> void:
 func show_view(view: BattleView) -> void:
 	_handed = view
 	_decision = view.decision as DecisionView.Event
-	%Title.text = Words.say(session.kernel.data, session.kernel.state, "ui.battle.decision") if _decision == null else __words(_decision.title)
+	%Title.text = Words.say(session.kernel.names, "ui.battle.decision") if _decision == null else __words(_decision.title)
 	%Summary.text = "" if _decision == null else __words(_decision.scene)
 	var path := GameArt.path(GameArt.BATTLE_EVENTS, "" if _decision == null else _decision.art_key)
 	%Illustration.texture = load(path) if path != "" else null
@@ -45,7 +45,7 @@ func show_view(view: BattleView) -> void:
 		if index >= options.size(): continue
 		var row := options[index]
 		button.text = __words(row.label) if row.gold == 0 \
-			else Words.say(session.kernel.data, session.kernel.state, "ui.battle.choice_gold", {"choice": row.label, "gold": row.gold})
+			else Words.say(session.kernel.names, "ui.battle.choice_gold", {"choice": row.label, "gold": row.gold})
 		var detail: Label = get_node("%%ChoiceDetails%d" % (index + 1))
 		detail.text = __words(row.effects_text)
 		var why := __words(row.reason)
@@ -59,7 +59,7 @@ func __options() -> Array[DecisionView.Option]:
 	return none if _decision == null else _decision.options
 
 func __words(message: Variant) -> String:
-	return Words.text(session.kernel.data, session.kernel.state, message)
+	return Words.text(session.kernel.names, message)
 
 func _choose(index: int) -> void:
 	var options := __options()
@@ -67,4 +67,4 @@ func _choose(index: int) -> void:
 		decision_selected.emit(_decision.token, options[index].id)
 
 func show_refusal(why: Variant) -> void:
-	%Status.text = Words.text(session.kernel.data, session.kernel.state, why)
+	%Status.text = Words.text(session.kernel.names, why)

@@ -353,7 +353,7 @@ func __say_way_towns(rows: Array[MarchLoad]) -> void:
 			towns = carried.fed_by.map(func(town: String) -> Dictionary: return Msg.make("words.town", {"town": town}))
 	_way_towns.visible = not towns.is_empty()
 	if _way_towns.visible:
-		_way_towns.text = Words.say(session.kernel.data, session.kernel.state, "ui.map.way_towns", {"who": Msg.short_list(towns)})
+		_way_towns.text = Words.say(session.kernel.names, "ui.map.way_towns", {"who": Msg.short_list(towns)})
 
 
 func _fill(rows: Array[MarchLoad]) -> void:
@@ -369,7 +369,7 @@ func _fill(rows: Array[MarchLoad]) -> void:
 		row.visible = true
 		row.set_meta("days", carried.days)
 		var pick_btn := row.get_node("Pick") as Button
-		pick_btn.text = Words.text(session.kernel.data, session.kernel.state, carried.label)
+		pick_btn.text = Words.text(session.kernel.names, carried.label)
 		pick_btn.button_group = _group
 		pick_btn.button_pressed = carried.days == _carry
 		var days := carried.days
@@ -378,10 +378,10 @@ func _fill(rows: Array[MarchLoad]) -> void:
 				_carry = days
 				__say_way_towns(rows)
 				carry_changed.emit(days))
-		(row.get_node("Arrive") as Label).text = Words.say(session.kernel.data, session.kernel.state, "ui.map.days", {"n": carried.arrive})
+		(row.get_node("Arrive") as Label).text = Words.say(session.kernel.names, "ui.map.days", {"n": carried.arrive})
 		# the load's days are its button; its supplies last them (MarchLoad.lasts)
-		(row.get_node("Stores") as Label).text = Words.say(session.kernel.data, session.kernel.state, "ui.map.supplies", {"units": UiPalette.format_int(carried.units)})
-		(row.get_node("Short") as Label).text = Words.say(session.kernel.data, session.kernel.state, "ui.map.runs_short", {"n": carried.short}) \
+		(row.get_node("Stores") as Label).text = Words.say(session.kernel.names, "ui.map.supplies", {"units": UiPalette.format_int(carried.units)})
+		(row.get_node("Short") as Label).text = Words.say(session.kernel.names, "ui.map.runs_short", {"n": carried.short}) \
 			if carried.short > 0 else ""
 		_rows.add_child(row)
 	reset_size()

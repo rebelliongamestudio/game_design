@@ -14,6 +14,7 @@ var table_w := 1.4
 var room: WarRoomAnswers
 var sight: SightAnswers
 var units: UnitAnswers
+var names: NameAnswers
 var orders: OrderAnswers
 var plans: PlanAnswers
 var couriers: CourierAnswers

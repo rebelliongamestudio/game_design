@@ -35,7 +35,7 @@ func tooltip_of(key: String) -> String:
 func fill_grid(stats: Array[FactCard.Stat]) -> void:
 	for st in stats:
 		var key := st.code
-		var tip := Words.text(host.session.kernel.data, host.session.kernel.state, st.tooltip)
+		var tip := Words.text(host.session.kernel.names, st.tooltip)
 		var icon := ResourceIcon.create(key)
 		icon.name = "StatIcon_" + key
 		icon.custom_minimum_size = Vector2(ICON_PX, ICON_PX)
@@ -45,12 +45,12 @@ func fill_grid(stats: Array[FactCard.Stat]) -> void:
 		icon.tooltip_text = tip
 		grid_node.add_child(icon)
 		if st.leads_to != null:
-			cells[key] = host.page_link(key, Words.text(host.session.kernel.data, host.session.kernel.state, st.text), st.leads_to, tip)
+			cells[key] = host.page_link(key, Words.text(host.session.kernel.names, st.text), st.leads_to, tip)
 			grid_node.add_child(cells[key])
 			continue
 		var value := Label.new()
 		value.name = "Stat_" + key
-		value.text = Words.text(host.session.kernel.data, host.session.kernel.state, st.text)
+		value.text = Words.text(host.session.kernel.names, st.text)
 		# a warning fact (a broken or cut supply line) in the card's warning ink
 		value.theme_type_variation = &"CardWarn" if st.warns else &"CardValue"
 		value.clip_text = true
@@ -107,7 +107,7 @@ func fill_rows(stats: Array[FactCard.Stat], rates: Array[FactCard.Output]) -> vo
 			continue
 		var head := Label.new()
 		head.name = "Section_" + sec.section
-		head.text = Words.text(host.session.kernel.data, host.session.kernel.state, sec.named())
+		head.text = Words.text(host.session.kernel.names, sec.named())
 		head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head.theme_type_variation = &"CardSection"
 		grid_node.add_child(head)
@@ -126,7 +126,7 @@ func fill_rows(stats: Array[FactCard.Stat], rates: Array[FactCard.Output]) -> vo
 ## heading that says it is a month's (`per_month`), the value drops its /mo.
 func __row(st: FactCard.Stat, per_month := false) -> HBoxContainer:
 	var key := st.code
-	var tip := Words.text(host.session.kernel.data, host.session.kernel.state, st.tooltip)
+	var tip := Words.text(host.session.kernel.names, st.tooltip)
 	var row := HBoxContainer.new()
 	row.name = "Row_" + key
 	# A one-column grid sizes its column to the widest child's MINIMUM: the
@@ -143,16 +143,16 @@ func __row(st: FactCard.Stat, per_month := false) -> HBoxContainer:
 	icon.custom_minimum_size = Vector2(ICON_PX - 2.0, ICON_PX - 2.0)
 	row.add_child(icon)
 	var name_l := Label.new()
-	name_l.text = Words.icon_label(host.session.kernel.data, key, key)
+	name_l.text = Words.icon_label(host.session.kernel.names, key, key)
 	if key.begins_with("weather_"):
-		name_l.text = Words.say(host.session.kernel.data, host.session.kernel.state, "card.field.weather")
+		name_l.text = Words.say(host.session.kernel.names, "card.field.weather")
 	name_l.theme_type_variation = &"CardStatName"
 	name_l.custom_minimum_size = Vector2(host.session.kernel.data.bal("ui_manor_row_label_px"), 0)
 	name_l.mouse_filter = Control.MOUSE_FILTER_PASS
 	BookTerm.mark(name_l, host.session, "fact:" + key, tip)
 	row.add_child(name_l)
 	if st.leads_to != null:
-		var link := host.page_link(key, Words.text(host.session.kernel.data, host.session.kernel.state, st.text), st.leads_to, tip)
+		var link := host.page_link(key, Words.text(host.session.kernel.names, st.text), st.leads_to, tip)
 		link.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(link)
 		cells[key] = link
@@ -160,7 +160,7 @@ func __row(st: FactCard.Stat, per_month := false) -> HBoxContainer:
 	var value := Label.new()
 	value.name = "Stat_" + key
 	value.text = st.bare if per_month and st.bare != "" \
-		else Words.text(host.session.kernel.data, host.session.kernel.state, st.text)
+		else Words.text(host.session.kernel.names, st.text)
 	value.theme_type_variation = &"CardWarn" if st.warns else &"CardFigure"
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	value.clip_text = true
@@ -184,11 +184,11 @@ func fill_rates(rates: Array[FactCard.Output], into: VBoxContainer = null, heade
 		return
 	var target := into if into != null else rates_node
 	if headed:
-		target.add_child(MapDetailPanel.card_line(Words.say(host.session.kernel.data, host.session.kernel.state, "ui.map.card.output_month"), &"CardLabel"))
+		target.add_child(MapDetailPanel.card_line(Words.say(host.session.kernel.names, "ui.map.card.output_month"), &"CardLabel"))
 	for r in rates:
 		var good := r.good
-		var good_name := Words.text(host.session.kernel.data, host.session.kernel.state, r.label)
-		var tip := Words.say(host.session.kernel.data, host.session.kernel.state, "ui.map.card.rate_tip", {"name": good_name,
+		var good_name := Words.text(host.session.kernel.names, r.label)
+		var tip := Words.say(host.session.kernel.names, "ui.map.card.rate_tip", {"name": good_name,
 			"units": int(r.units), "gold": r.gold, "pool_name": Words.word("goods.pool", r.pool)})
 		var row := HBoxContainer.new()
 		row.name = "Rate_" + good
@@ -235,7 +235,7 @@ func fill_rates(rates: Array[FactCard.Output], into: VBoxContainer = null, heade
 			rate_l.text = UiPalette.format_int(int(r.units))
 			rate_l.theme_type_variation = &"CardFigure"
 		else:
-			rate_l.text = Words.say(host.session.kernel.data, host.session.kernel.state, "ui.map.card.rate_short", {"units": int(r.units)})
+			rate_l.text = Words.say(host.session.kernel.names, "ui.map.card.rate_short", {"units": int(r.units)})
 			rate_l.theme_type_variation = &"CardGood"
 		rate_l.mouse_filter = Control.MOUSE_FILTER_PASS
 		rate_l.tooltip_text = tip

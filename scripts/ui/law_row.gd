@@ -59,7 +59,7 @@ func setup(law_id: String, titled: bool, gapped := false) -> void:
 	__gapped = gapped
 	var repo := session.kernel.data
 	var d := LawRule.def(repo, law_id)
-	%Label.text = Words.law_label(repo, law_id)
+	%Label.text = Words.law_label(session.kernel.names, law_id)
 	var group := d.group
 	%GroupTitle.visible = titled and group != ""
 	%GroupGap.visible = titled and gapped and group != ""

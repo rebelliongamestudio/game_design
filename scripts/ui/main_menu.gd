@@ -118,15 +118,15 @@ func _notification(what: int) -> void:
 ## the caption under the realm (again on a language change).
 func reword() -> void:
 	if _status != null:
-		_status.text = Words.text(session.kernel.data, session.kernel.state, _status_said)
+		_status.text = Words.text(session.kernel.names, _status_said)
 	if _preview == null:
 		return
 	_show_sound()
 	var n := session.kernel.data.seats.size()
-	(%Tagline as Label).text = Words.say(session.kernel.data, session.kernel.state, "ui.menu.tagline", {"count": Words.say(session.kernel.data, session.kernel.state, "ui.menu.number.%d" % n) if n <= 12 else str(n)})
+	(%Tagline as Label).text = Words.say(session.kernel.names, "ui.menu.tagline", {"count": Words.say(session.kernel.names, "ui.menu.number.%d" % n) if n <= 12 else str(n)})
 	var cap := TitleRealm.caption_of(session.kernel.data, _preview)
-	($Caption/Place as Label).text = Words.say(session.kernel.data, session.kernel.state, "ui.menu.caption_place", {"place": cap["place"], "house": cap["house"]})
-	($Caption/When as Label).text = Words.say(session.kernel.data, session.kernel.state, "ui.menu.caption_when", {"season": cap["season"]})
+	($Caption/Place as Label).text = Words.say(session.kernel.names, "ui.menu.caption_place", {"place": cap["place"], "house": cap["house"]})
+	($Caption/When as Label).text = Words.say(session.kernel.names, "ui.menu.caption_when", {"season": cap["season"]})
 
 
 ## THE LIVING REALM as a hero: the live capital turning full-bleed behind three layers of shade
@@ -148,14 +148,14 @@ func _fill_living_title() -> void:
 	var land := LandAnswers.new(session.kernel.data, func() -> GameState: return _preview)
 	var crown := land.crown()
 	(%TitleArms as HeraldicShield).set_texture(HouseArms.texture_of_house(session.kernel.data, land, crown))
-	(%House as Label).text = Words.say(session.kernel.data, session.kernel.state, "ui.manors.house", {"family": crown})
+	(%House as Label).text = Words.say(session.kernel.names, "ui.manors.house", {"family": crown})
 	_menu_col = %Nav
 	_status = %Status
 	(%StartGame as Button).pressed.connect(_start)
 	(%LoadGame as Button).pressed.connect(_on_load_pressed)
 	(%LoadGame as Button).disabled = not FileAccess.file_exists(session.save_path)   # nothing to go on with
 	if quit == null:
-		quit = _menu_button(Words.say(session.kernel.data, session.kernel.state, "ui.menu.quit"), func() -> void: get_tree().quit(), "QuittoDesktop")
+		quit = _menu_button(Words.say(session.kernel.names, "ui.menu.quit"), func() -> void: get_tree().quit(), "QuittoDesktop")
 		quit.name = "Quit"
 	for b: Button in settings + [quit]:
 		_title_word(b)

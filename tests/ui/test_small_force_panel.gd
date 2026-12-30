@@ -77,7 +77,7 @@ func test_a_choice_tells_its_chance_and_a_closed_one_its_reason() -> void:
 	assert_true("50" not in _said(panel, "Figures") and _said(panel, "Figures") != "", "the chance in words")
 	assert_eq(_said(panel, "Refused"), "")
 	_choice(panel, SmallForce.HARRY).mouse_entered.emit()
-	assert_eq(_said(panel, "Refused"), Words.text(session.kernel.data, session.kernel.state, Msg.make("battle.tactic.refused.force_outnumbered")))
+	assert_eq(_said(panel, "Refused"), Words.text(session.kernel.names, Msg.make("battle.tactic.refused.force_outnumbered")))
 	_choice(panel, SmallForce.HARRY).mouse_exited.emit()
 	assert_eq(_said(panel, "Refused"), "")
 	assert_eq(panel.answer(), SmallForce.BREAK_OUT)

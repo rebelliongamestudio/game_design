@@ -26,8 +26,8 @@ static func next_setting(current: int, balance: Dictionary) -> int:
 
 static func label(percent: int) -> String:
 	if percent <= 0:
-		return Words.say(null, null, "ui.settings.effects_off")
-	return Words.say(null, null, "ui.settings.effects", {"percent": str(percent)})
+		return Words.say(null, "ui.settings.effects_off")
+	return Words.say(null, "ui.settings.effects", {"percent": str(percent)})
 
 
 static func apply(percent: int) -> void:

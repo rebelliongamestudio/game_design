@@ -388,11 +388,11 @@ func test_a_day_whose_events_carry_no_place_is_reported_from_the_battle() -> voi
 		assert_eq(state.missives.size(), 1)
 		if state.missives.is_empty():
 			continue
-		var place := Words.text(f.repo, state, MapManors.field_label(f.repo, state, f.battle.town, f.battle.at()))
+		var place := Words.text(NameAnswers.of(f.repo, state), MapManors.field_label(f.repo, state, f.battle.town, f.battle.at()))
 		assert_ne(place, "")
 		var letter: Missive = state.missives[0]
-		assert_eq(Words.text(f.repo, state, letter.title), "Field report: " + place)
-		assert_string_ends_with(Words.text(f.repo, state, letter.facts[0].told()), " joined the attackers at %s." % place)
+		assert_eq(Words.text(NameAnswers.of(f.repo, state), letter.title), "Field report: " + place)
+		assert_string_ends_with(Words.text(NameAnswers.of(f.repo, state), letter.facts[0].told()), " joined the attackers at %s." % place)
 
 ## A battle's report that is on the road in an older save goes on riding, and publishes nothing early.
 func test_report_rides_two_real_days_and_json_resume_does_not_publish_early() -> void:

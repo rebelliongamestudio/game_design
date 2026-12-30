@@ -75,7 +75,7 @@ func test_a_foreign_regiment_gets_only_its_headcount_word() -> void:
 	assert_eq(secs.size(), 1)
 	assert_eq(String(secs[0]["key"]), "composition")
 	assert_eq(_said(secs[0]["rows"][0]["text"]),
-		Words.text(repo, state, Intel.magnitude(repo, ArmySystem.headcount(repo, Units.row(repo, foreign)))))
+		Words.text(NameAnswers.of(repo, state), Intel.magnitude(repo, ArmySystem.headcount(repo, Units.row(repo, foreign)))))
 
 
 func test_drills_are_only_the_clips_the_model_has() -> void:
@@ -262,7 +262,7 @@ func test_every_order_has_a_word() -> void:
 func test_the_line_row_names_its_supply_point() -> void:
 	state.supply_lines.erase(code)
 	var none := String(_rows("supply")["Line"])
-	var refill := Words.text(repo, state, SupplyLines.refill_words(repo, state, code))
+	var refill := Words.text(NameAnswers.of(repo, state), SupplyLines.refill_words(repo, state, code))
 	assert_eq(none, "no supply point" + ("" if refill == "" else "; " + refill))
 	var town: String = TownStores.realm_towns(repo, state)[0]
 	state.supply_lines[code] = SupplyLines.new_record(town, 1500, 1)
@@ -393,9 +393,9 @@ func test_a_foreign_regiments_brief_is_only_its_headcount_word() -> void:
 	var b := WarFolio.brief(repo, state, foreign)
 	assert_eq((b["rows"] as Array).size(), 1)
 	assert_eq(_said(b["rows"][0]["text"]),
-		Words.text(repo, state, Intel.magnitude(repo, ArmySystem.headcount(repo, Units.row(repo, foreign)))))
+		Words.text(NameAnswers.of(repo, state), Intel.magnitude(repo, ArmySystem.headcount(repo, Units.row(repo, foreign)))))
 
 
 ## A row's label or text as the folio shows it (a sentence or a message).
 func _said(x: Variant) -> String:
-	return Words.text(repo, state, x)
+	return Words.text(NameAnswers.of(repo, state), x)

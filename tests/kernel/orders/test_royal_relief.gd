@@ -51,12 +51,12 @@ func test_the_realms_page_says_its_terms() -> void:
 			func(o: OrderOffer) -> bool: return o.request.action_code == "ROYAL_RELIEF")[0]
 	var first: OrderOffer = offer.call()
 	assert_true(first.allowed())
-	var text := Words.text(data, s, first.label)
+	var text := Words.text(NameAnswers.of(data, s), first.label)
 	for part: String in [Msg.grouped(gold), "+%d" % int(points), "12 months"]:
 		assert_string_contains(text, part)
 	sys.execute(first.request, s)
 	var again: OrderOffer = offer.call()
-	assert_string_contains(Words.text(data, s, again.error), Words.text(data, s, Calendar.date(s.tick + 12, 1)))
+	assert_string_contains(Words.text(NameAnswers.of(data, s), again.error), Words.text(NameAnswers.of(data, s), Calendar.date(s.tick + 12, 1)))
 
 
 ## The Chaplain proposes it while the treasury stays over the Steward's line, and not beyond.

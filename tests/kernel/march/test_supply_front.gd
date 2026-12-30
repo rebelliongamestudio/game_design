@@ -223,30 +223,30 @@ func test_the_cards_the_slip_and_the_news_say_it_plainly() -> void:
 	var reg := Units.label_of(repo, code, s)
 	var broken := "Broken: %s lies ahead of the column, on the frontier side — choose a supply town behind it" % label
 	var stat := MapRegiments.army_card(repo, code, s).stat("army_supply_line")
-	assert_eq(Words.text(repo, s, stat.text), "Line broken: town ahead")
-	assert_eq(Words.text(repo, s, stat.tooltip), broken)
+	assert_eq(Words.text(NameAnswers.of(repo, s), stat.text), "Line broken: town ahead")
+	assert_eq(Words.text(NameAnswers.of(repo, s), stat.tooltip), broken)
 	assert_true(stat.warns, "the card writes a broken line in its warning ink")
-	var brief: Array = ((Words.worded(repo, s, WarFolio.brief(repo, s, code)) as Dictionary)["rows"] as Array).filter(
+	var brief: Array = ((Words.worded(NameAnswers.of(repo, s), WarFolio.brief(repo, s, code)) as Dictionary)["rows"] as Array).filter(
 		func(r: Dictionary) -> bool: return String(r["label"]) == "Line")
 	assert_eq(String(brief[0]["text"]), broken)
-	var supply: Dictionary = (Words.worded(repo, s, WarFolio.sections(repo, s, code)) as Array).filter(
+	var supply: Dictionary = (Words.worded(NameAnswers.of(repo, s), WarFolio.sections(repo, s, code)) as Array).filter(
 		func(x: Dictionary) -> bool: return String(x["key"]) == "supply")[0]
 	var row: Array = (supply["rows"] as Array).filter(func(r: Dictionary) -> bool: return String(r["label"]) == "Line")
 	assert_true(String(row[0]["text"]).begins_with(broken), String(row[0]["text"]))
-	var slip: Array = Words.worded(repo, s, WarPieceSlip.lines(repo, WarPieceSlip.reading(repo, s, [code])))
+	var slip: Array = Words.worded(NameAnswers.of(repo, s), WarPieceSlip.lines(repo, WarPieceSlip.reading(repo, s, [code])))
 	assert_eq(String(slip[slip.size() - 2]["text"]), "Line broken")
 	assert_eq(String(slip[slip.size() - 2]["kind"]), "rubric")
 	assert_eq(String(slip.back()["text"]),
 		"%s lies ahead of the column — choose a supply town behind it" % label)
 	assert_eq(String(slip.back()["kind"]), "line")
 	var said := "The supply line of %s from %s is broken: the town now lies on the frontier side of the column — choose a supply town behind it" % [reg, label]
-	assert_eq(Array(Words.each(repo, s, SupplyLines.news(repo, s, ev))), [said])
+	assert_eq(Array(Words.each(NameAnswers.of(repo, s), SupplyLines.news(repo, s, ev))), [said])
 	var letter := MissiveWriter.supply_dispatch(repo, s, _of(ev, "front"))
-	assert_eq(Words.text(repo, s, letter.facts[0].label), "Line broken")
-	assert_eq(Words.text(repo, s, letter.facts[0].told()), said + ".")
+	assert_eq(Words.text(NameAnswers.of(repo, s), letter.facts[0].label), "Line broken")
+	assert_eq(Words.text(NameAnswers.of(repo, s), letter.facts[0].told()), said + ".")
 	_place(3.5)
 	ev = SupplyLines.day_step(repo, s)
-	assert_eq(Array(Words.each(repo, s, SupplyLines.news(repo, s, ev))),
+	assert_eq(Array(Words.each(NameAnswers.of(repo, s), SupplyLines.news(repo, s, ev))),
 		["The supply line of %s from %s flows again: the town lies behind the column once more" % [reg, label]])
 	assert_eq(SupplyLines.front_words(repo, s, code), "", "a flowing line has no broken words")
 	assert_false(WarPieceSlip.lines(repo, WarPieceSlip.reading(repo, s, [code])).any(

@@ -144,6 +144,7 @@ func bind(repo: DataRepository, state_fn: Callable, paused_fn: Callable, drawn_f
 	st.sight = SightAnswers.new(repo, state_fn)
 	st.units = UnitAnswers.new(repo, state_fn, Callable(), st.sight)
 	st.orders = OrderAnswers.new(repo, state_fn)
+	st.names = NameAnswers.new(repo, state_fn)
 	st.plans = PlanAnswers.new(repo, state_fn)
 	st.couriers = CourierAnswers.new(repo, state_fn)
 	st.land = LandAnswers.new(repo, state_fn)
@@ -383,7 +384,7 @@ func lay_sheet(index: int) -> void:
 	_tray_nodes.sync(_tray)
 	_pieces.rebuild(state())
 	_plan_pieces.rebuild(state())
-	_pennants.rebuild(state(), true)
+	_pennants.rebuild(true)
 	supply_marks.read()
 	_pointer.redraw()
 	_plan_input.keep_on_sheet()
@@ -603,7 +604,7 @@ func _paint_intel(mat: ShaderMaterial) -> void:
 	_intel_busy = true
 	var laid := _union
 	var sheet := sheet_key()
-	var tex := await _inks.intel_for(st.repo, state(), st.room, st.land, st.letters, laid, _ink_viewport, _ink, lettering(),
+	var tex := await _inks.intel_for(st.repo, st.names, st.room, st.land, st.letters, laid, _ink_viewport, _ink, lettering(),
 		func() -> bool: return is_inside_tree() and sheet == sheet_key())
 	if tex != null and sheet == sheet_key():
 		mat.set_shader_parameter("intel_tex", tex)
@@ -797,7 +798,7 @@ func refresh() -> void:
 	if st.sheet >= 0:
 		_paint_intel(_table.get_active_material(0) as ShaderMaterial)
 	_pieces.update(state())
-	_pennants.rebuild(state())
+	_pennants.rebuild()
 	supply_marks.read()
 	_pointer.redraw()
 
@@ -947,7 +948,7 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		return
 	if event is InputEventMouseMotion:
-		tooltip_text = Words.say(st.repo, null, "ui.war.view.study_board") if board.uv((event as InputEventMouseMotion).position).x >= 0.0 else ""
+		tooltip_text = Words.say(st.names, "ui.war.view.study_board") if board.uv((event as InputEventMouseMotion).position).x >= 0.0 else ""
 		var hm := event as InputEventMouseMotion
 		if hm.button_mask != 0:
 			if _dwell.clear():

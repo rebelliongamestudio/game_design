@@ -48,14 +48,14 @@ func _open_at(pack_px: Vector2, at: Vector2) -> void:
 	var gold := ArmyOrderChecks.spy_gold(session.kernel.data)
 	# day-ends, the day now running the first, as the ride counts them
 	var days := session.kernel.couriers.spy_days_to(pack_px)
-	add_item(Words.say(session.kernel.data, session.kernel.state, "ui.map.spy.send", {"n": days, "gold": gold}), SEND)
+	add_item(Words.say(session.kernel.names, "ui.map.spy.send", {"n": days, "gold": gold}), SEND)
 	var row := get_item_index(SEND)
-	set_item_tooltip(row, Words.text(session.kernel.data, session.kernel.state, session.kernel.land.place_label(pack_px)))
+	set_item_tooltip(row, Words.text(session.kernel.names, session.kernel.land.place_label(pack_px)))
 	# The kernel decides (OrderAnswers.refusal_of): a refused spy shows greyed, with its reason.
 	var why := session.kernel.orders.refusal_of(ActionRequest.make("SPY_SEND", {"x": pack_px.x, "y": pack_px.y}))
 	if Words.refuses(why):
 		set_item_disabled(row, true)
-		set_item_tooltip(row, Words.text(session.kernel.data, session.kernel.state, why))
+		set_item_tooltip(row, Words.text(session.kernel.names, why))
 	_pop(at)
 
 

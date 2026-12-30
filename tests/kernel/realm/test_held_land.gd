@@ -178,7 +178,7 @@ func test_the_letter_of_the_fall_says_what_the_land_pays() -> void:
 	__taken(s, won, ours)
 	assert_eq(Msg.key_of(MonthLetters.held_land(repo, s, won)), "letter.held.ours")
 	for town in [lost, won]:
-		assert_ne(Words.text(repo, s, MonthLetters.held_land(repo, s, town)), "")
+		assert_ne(Words.text(NameAnswers.of(repo, s), MonthLetters.held_land(repo, s, town)), "")
 	var day := s.absolute_day()
 	var letter := MissiveWriter.battle_report(repo, s, [], SiegeNews.of_rows([
 		{"kind": "siege_fallen", "town": lost, "host": "main", "days": 4, "day": day, "garrison_out": 1},

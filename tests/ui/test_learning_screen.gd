@@ -145,8 +145,8 @@ func test_the_laws_it_names_move_the_score() -> void:
 	for axis: String in named:
 		for law: Array in named[axis]:
 			assert_gt(LawRule.decree_points(repo, law[0], law[1], axis), 0, "%s moves %s" % [law[0], axis])
-			assert_string_contains(Words.say(repo, null, "ui.learning.lawless." + axis).to_lower(),
-				Words.law_label(repo, law[0]).to_lower().trim_suffix("s"), law[0])
+			assert_string_contains(Words.say(NameAnswers.of_the_tables(repo), "ui.learning.lawless." + axis).to_lower(),
+				Words.law_label(session.kernel.names, law[0]).to_lower().trim_suffix("s"), law[0])
 
 
 func test_a_decree_shows_what_it_brings_and_when_the_choice_comes() -> void:
@@ -182,7 +182,7 @@ func test_the_choice_is_taken_in_hand_and_sealed() -> void:
 	watch_signals(session)
 	await __click(r, page.seal_button())
 	await wait_process_frames(3)
-	assert_eq(Words.text(session.kernel.data, session.kernel.state, get_signal_parameters(session, "news_published")[0]),
+	assert_eq(Words.text(session.kernel.names, get_signal_parameters(session, "news_published")[0]),
 		"The realm begins to learn the Masons' School: 3,000 gold paid, mastered in 4 months.")
 	assert_eq(Learnings.chosen(session.kernel.state, "renaissance", 1).code, "masons_school")
 	assert_eq(__stands(page, "renaissance"), [LearningAnswers.Stand.CLOSED, LearningAnswers.Stand.AT_WORK, LearningAnswers.Stand.CLOSED])
@@ -201,7 +201,7 @@ func test_its_letters_are_news_and_open_it() -> void:
 	watch_signals(session)
 	r.reports.on_new_missives(ids)
 	assert_eq([0, 1].map(func(i: int) -> String:
-		return Words.text(repo, session.kernel.state, get_signal_parameters(session, "news_published", i)[0])),
+		return Words.text(session.kernel.names, get_signal_parameters(session, "news_published", i)[0])),
 		["A choice for the realm to learn: the Renaissance", "Mastered: The Bombard"])
 	for id: int in ids:
 		r.tools.toggle_missives()

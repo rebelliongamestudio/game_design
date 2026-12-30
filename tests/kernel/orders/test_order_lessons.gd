@@ -35,7 +35,7 @@ func __order(code: String, params := {}) -> OrderOutcome:
 
 
 func __words(lesson: OrderLessons.Said) -> String:
-	return " ".join(Words.each(data, session.kernel.state,
+	return " ".join(Words.each(session.kernel.names,
 		ConversationBeats.lesson_lines(lesson, session.kernel)))
 
 
@@ -100,7 +100,7 @@ func test_what_moved_is_called_by_its_name() -> void:
 	var outcome := OrderOutcome.new("MANOR_BUILD")
 	outcome.effects = [Change.OfMetric.new("lord_civil", -125.0, Msg.legacy("built")),
 		Change.OfMetric.new("lord_strategic", -20.0, Msg.legacy("built")), Change.OfMetric.new("treasury", -1.0, Msg.legacy("filed"))]
-	assert_eq(Words.text(data, state, OrderLessons.of(data, state, null, {}, outcome).changes[0]),
+	assert_eq(Words.text(NameAnswers.of(data, state), OrderLessons.of(data, state, null, {}, outcome).changes[0]),
 		"So far this has moved: your civil goods down 125, your strategic goods down 20, treasury down 1.")
 
 

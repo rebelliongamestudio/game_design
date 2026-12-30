@@ -5,7 +5,7 @@ extends RefCounted
 ## realm names and `vars`: `line`, in words.
 static func line_for(data: DataRepository, key: String, speaker_traits: Array,
 		tick: int, vars: Dictionary = {}) -> String:
-	return Words.text(data, null, line(data, key, speaker_traits, tick, vars))
+	return Words.text(NameAnswers.of_the_tables(data), line(data, key, speaker_traits, tick, vars))
 
 
 ## A template line for `key` (data/council/templates.csv, mirrored into the
@@ -32,5 +32,5 @@ static func line(data: DataRepository, key: String, speaker_traits: Array,
 	# still override one.
 	var said: Variant = pool[tick % pool.size()].spoken()
 	if said is String:
-		return String(said).format(Words.args(data, null, vars)).format(data.realm_vars())
+		return String(said).format(Words.args(NameAnswers.of_the_tables(data), vars)).format(data.realm_vars())
 	return Msg.make(String(said["key"]), vars)

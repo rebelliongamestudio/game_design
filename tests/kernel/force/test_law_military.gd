@@ -110,7 +110,7 @@ func _folio_morale(code: String) -> Dictionary:
 
 ## A reason or a row in the words the player reads (they are messages).
 func _said(x: Variant) -> String:
-	return Words.text(repo, s, x)
+	return Words.text(NameAnswers.of(repo, s), x)
 
 
 func _lines_named(lines: Array, head: String) -> Array:

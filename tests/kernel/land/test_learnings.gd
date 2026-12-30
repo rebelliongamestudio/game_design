@@ -109,7 +109,7 @@ func test_the_outcome_says_what_was_paid_begun_and_lost() -> void:
 	__reach("renaissance")
 	sys.execute(__ask("masons_school"), s)
 	var effects: Array[Effect] = s.recent_outcomes[-1].effects
-	var said := effects.map(func(e: Effect) -> String: return Words.text(repo, s, e.reason))
+	var said := effects.map(func(e: Effect) -> String: return Words.text(NameAnswers.of(repo, s), e.reason))
 	assert_eq(said, ["The Masons' School: its price", "The Masons' School: mastered in 120 days", "the realm chose to learn: The Masons' School"])
 
 
@@ -141,7 +141,7 @@ func test_the_day_brings_the_letter() -> void:
 		assert_true(engine.advance_day(s) != null)
 	var letters := s.missives.filter(func(m: Missive) -> bool: return m.kind == "learned")
 	assert_eq(letters.size(), 1)
-	assert_eq(Words.text(repo, s, letters[0].title), "Mastered: The Knights' Oath")
+	assert_eq(Words.text(NameAnswers.of(repo, s), letters[0].title), "Mastered: The Knights' Oath")
 
 
 ## The day a choice opens has its letter, once, even if the score falls and comes back.
@@ -155,8 +155,8 @@ func test_the_day_a_choice_opens_brings_the_letter() -> void:
 	assert_eq(told.call().size(), 1)
 	var letter: Missive = told.call()[0]
 	assert_eq(letter.day, s.absolute_day(), "on the day the king has before him")
-	assert_eq(Words.text(repo, s, letter.title), "A choice for the realm to learn: the Renaissance")
-	assert_string_contains(Words.fact_line(repo, s, letter.facts[0]), "The Bombard, The Masons' School and The Printing House")
+	assert_eq(Words.text(NameAnswers.of(repo, s), letter.title), "A choice for the realm to learn: the Renaissance")
+	assert_string_contains(Words.fact_line(NameAnswers.of(repo, s), letter.facts[0]), "The Bombard, The Masons' School and The Printing House")
 	DevelopmentSystem.move(repo, s, player, "renaissance", -100, Msg.make("test"))
 	assert_true(engine.advance_day(s) != null)
 	__reach("renaissance")

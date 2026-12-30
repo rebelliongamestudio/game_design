@@ -81,8 +81,8 @@ func sealing() -> bool:
 
 func refresh() -> void:
 	button().disabled = not session.kernel.orders.has_drafts() or sealing()
-	button().tooltip_text = Words.say(session.kernel.data, session.kernel.state, "ui.war.deploy.resolutions") if not button().disabled \
-		else Words.say(session.kernel.data, session.kernel.state, "ui.war.deploy.nothing_pencilled")
+	button().tooltip_text = Words.say(session.kernel.names, "ui.war.deploy.resolutions") if not button().disabled \
+		else Words.say(session.kernel.names, "ui.war.deploy.nothing_pencilled")
 	button().queue_redraw()
 
 
@@ -104,21 +104,21 @@ func unroll() -> void:
 		lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var fig := Label.new()   # days and gold, right-aligned, never wrapped
 		fig.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		lab.text = line_words(session.kernel.data, session.kernel.state, session.kernel.units, session.kernel.land, l)
+		lab.text = line_words(session.kernel.data, session.kernel.names, session.kernel.units, session.kernel.land, l)
 		if Words.refuses(l.refusal):
-			lab.text += "\n" + Words.text(session.kernel.data, session.kernel.state, l.refusal)   # no price: it cannot run
+			lab.text += "\n" + Words.text(session.kernel.names, l.refusal)   # no price: it cannot run
 			lab.theme_type_variation = &"DeployBad"
 		else:
 			var price: Array = [Msg.make("ui.war.deploy.gold", {"gold": WarRoom.group(l.gold)})]
 			if l.days > 0:
 				price.push_front(Msg.make("words.days", {"n": l.days}))
-			fig.text = Words.say(session.kernel.data, session.kernel.state, "words.list", {"parts": price})
+			fig.text = Words.say(session.kernel.names, "words.list", {"parts": price})
 			lab.theme_type_variation = &"DeployText"
 		fig.theme_type_variation = &"DeployText"
 		row.add_child(lab)
 		row.add_child(fig)
 		lines.add_child(row)
-	(%Total as Label).text = Words.say(session.kernel.data, session.kernel.state, "ui.war.deploy.total", {"gold": WarRoom.group(r.total)})
+	(%Total as Label).text = Words.say(session.kernel.names, "ui.war.deploy.total", {"gold": WarRoom.group(r.total)})
 	var review: Control = %Review
 	review.scale = Vector2.ONE
 	review.modulate.a = 1.0
@@ -128,16 +128,16 @@ func unroll() -> void:
 
 ## A review line's words: who, where
 ## to, its supply point and a front's hold.
-static func line_words(data: DataRepository, state: GameState, units: UnitAnswers, land: LandAnswers, l: WarDrafts.Line) -> String:
+static func line_words(data: DataRepository, names: NameAnswers, units: UnitAnswers, land: LandAnswers, l: WarDrafts.Line) -> String:
 	var who := units.label_of(l.code, l.code)
-	var text := Words.say(data, state, "ui.war.deploy.march", {"who": who, "place": land.place_label(l.draft.dest_px(data))}) \
-		if l.draft.is_march() else Words.say(data, state, "ui.war.deploy.halt", {"who": who})
+	var text := Words.say(names, "ui.war.deploy.march", {"who": who, "place": land.place_label(l.draft.dest_px(data))}) \
+		if l.draft.is_march() else Words.say(names, "ui.war.deploy.halt", {"who": who})
 	if l.draft.besieged != "":
-		text = Words.say(data, state, "ui.war.deploy.besiege", {"who": who, "town": l.draft.besieged})
+		text = Words.say(names, "ui.war.deploy.besiege", {"who": who, "town": l.draft.besieged})
 	if l.draft.supply_town != "":
-		text += Words.say(data, state, "ui.war.deploy.supplied_from", {"town": l.draft.supply_town})
+		text += Words.say(names, "ui.war.deploy.supplied_from", {"town": l.draft.supply_town})
 	if l.draft.hold != null:
-		text += Words.say(data, state, "ui.war.deploy.then_hold", {"facing": MapCoords.compass_words(l.draft.hold.facing)})
+		text += Words.say(names, "ui.war.deploy.then_hold", {"facing": MapCoords.compass_words(l.draft.hold.facing)})
 	return text
 
 

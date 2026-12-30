@@ -182,27 +182,27 @@ func cycle_frame_cap() -> void:
 func label(kind: String) -> String:
 	match kind:
 		"music":
-			return Words.say(null, null, "ui.settings.music_on") if __music_on else Words.say(null, null, "ui.settings.music_off")
+			return Words.say(null, "ui.settings.music_on") if __music_on else Words.say(null, "ui.settings.music_off")
 		"effects":
 			return EffectsLoudness.label(__effects_percent)
 		PAGE:
-			return Words.say(null, null, "ui.settings.graphics")
+			return Words.say(null, "ui.settings.graphics")
 		"daylight":
-			return Words.say(null, null, "ui.settings.daylight", {"way": Words.word("ui.settings.daylight", __daylight)})
+			return Words.say(null, "ui.settings.daylight", {"way": Words.word("ui.settings.daylight", __daylight)})
 		"fire_shadows":
-			return Words.say(null, null, "ui.settings.fire_shadows_on") if __fire_shadows else Words.say(null, null, "ui.settings.fire_shadows_off")
+			return Words.say(null, "ui.settings.fire_shadows_on") if __fire_shadows else Words.say(null, "ui.settings.fire_shadows_off")
 		"quality":
 			var s := quality()
-			return Words.say(null, null, "ui.settings.quality", {"tier": Words.word("ui.settings.quality", s) if s != Map3DQuality.AUTO else Words.say(null, null, "ui.settings.auto")})
+			return Words.say(null, "ui.settings.quality", {"tier": Words.word("ui.settings.quality", s) if s != Map3DQuality.AUTO else Words.say(null, "ui.settings.auto")})
 		"language":
-			return Words.say(null, null, "ui.settings.language", {"name": Words.say(null, null, "ui.settings.language_name")})
+			return Words.say(null, "ui.settings.language", {"name": Words.say(null, "ui.settings.language_name")})
 		"frame_cap":
 			return FrameCap.label(frame_cap())
 		"fps":
-			return Words.say(null, null, "ui.settings.fps_on") if __show_fps else Words.say(null, null, "ui.settings.fps_off")
+			return Words.say(null, "ui.settings.fps_on") if __show_fps else Words.say(null, "ui.settings.fps_off")
 		QUIT:
-			return Words.say(null, null, "ui.menu.quit")
-	return Words.say(null, null, "ui.settings.dev_on") if __dev_mode else Words.say(null, null, "ui.settings.dev_off")
+			return Words.say(null, "ui.menu.quit")
+	return Words.say(null, "ui.settings.dev_on") if __dev_mode else Words.say(null, "ui.settings.dev_off")
 
 ## A row pressed: a switch turns, a choice moves to the next.
 func press(kind: String) -> void:

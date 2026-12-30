@@ -28,7 +28,7 @@ func test_the_right_page_lays_out_every_section_and_row() -> void:
 	var nodes := panel.section_nodes()
 	assert_eq(nodes.size(), secs.size())
 	var first: Node = nodes[0]
-	assert_eq((first.get_node("Header") as Label).text, Words.text(session.kernel.data, session.kernel.state, secs[0]["label"]).to_upper())
+	assert_eq((first.get_node("Header") as Label).text, Words.text(session.kernel.names, secs[0]["label"]).to_upper())
 	assert_eq(first.get_node("Rows").get_child_count(), (secs[0]["rows"] as Array).size())
 
 
@@ -98,7 +98,7 @@ func test_the_docked_page_reads_the_brief_and_follows_the_state() -> void:
 	assert_eq((panel.get_node("%DockTitle") as Label).text, String(b["title"]))
 	var want := {}
 	for row: Dictionary in b["rows"]:
-		want[Words.text(session.kernel.data, session.kernel.state, row["label"])] = Words.text(session.kernel.data, session.kernel.state, row["text"])
+		want[Words.text(session.kernel.names, row["label"])] = Words.text(session.kernel.names, row["text"])
 	assert_eq(panel.brief_rows(), want)
 	var st := Units.record_or_start(session.kernel.data, session.kernel.state, code).clone() as Regiment
 	st.morale -= 7
@@ -621,7 +621,7 @@ func test_a_refused_task_names_its_reason_and_cannot_be_sent() -> void:
 	panel.open_for(code)
 	var refusal: Dictionary = panel.task_quote().reason
 	assert_ne(refusal, Msg.ok())
-	var why := Words.text(session.kernel.data, session.kernel.state, refusal)
+	var why := Words.text(session.kernel.names, refusal)
 	assert_ne(why, "")
 	assert_eq((panel.get_node("%TaskQuote") as Label).text, why, "ActionSystem.validate's own words")
 	assert_true((panel.get_node("%SendTask") as Button).disabled)
@@ -634,4 +634,4 @@ func test_the_quote_follows_the_purse_without_a_new_task_view() -> void:
 	session.fixture(func(s: GameState) -> void: s.metrics.treasury = 0)
 	panel.refresh()
 	assert_true((panel.get_node("%SendTask") as Button).disabled)
-	assert_eq((panel.get_node("%TaskQuote") as Label).text, Words.text(session.kernel.data, session.kernel.state, panel.task_quote().reason))
+	assert_eq((panel.get_node("%TaskQuote") as Label).text, Words.text(session.kernel.names, panel.task_quote().reason))

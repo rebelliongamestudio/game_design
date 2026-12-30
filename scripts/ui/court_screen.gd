@@ -246,7 +246,7 @@ func enter_court(report: TickReport) -> void:
 		for child in suggestions_box.get_children():
 			child.queue_free()
 		_suggestion_buttons = []
-		_log("herald", Words.say(session.kernel.data, session.kernel.state, "ui.court.reconvenes"))
+		_log("herald", Words.say(session.kernel.names, "ui.court.reconvenes"))
 		return
 	_render_suggestions(report)
 
@@ -341,7 +341,7 @@ func __taken(request: ActionRequest) -> bool:
 func _on_suggestion(sug: Dictionary, btn: Button) -> void:
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [sug["request"]])
 	if not outcome.ok:
-		_log("herald", Words.text(session.kernel.data, session.kernel.state, outcome.error))
+		_log("herald", Words.text(session.kernel.names, outcome.error))
 		if session.kernel.current_report != null:   # one that no longer holds leaves the column
 			_render_suggestions(session.kernel.current_report)
 		return
@@ -364,11 +364,11 @@ func _on_free_text_submitted(text: String) -> void:
 		free_text.clear()
 		_told_ms = Time.get_ticks_msec()
 		if not res.is_ok():
-			_log("herald", Words.text(session.kernel.data, session.kernel.state, res.error))
+			_log("herald", Words.text(session.kernel.names, res.error))
 		else:
 			for done in res.done.executed:
 				if done is OrderOutcome.OfEvent:
-					_log("herald", Words.text(session.kernel.data, session.kernel.state, done.notes))
+					_log("herald", Words.text(session.kernel.names, done.notes))
 					continue
 				# The in-character reply IS the consult's voice — skip its
 				# canned outcome template.
@@ -378,21 +378,21 @@ func _on_free_text_submitted(text: String) -> void:
 					"outcome_" + done.action_code, [], session.kernel.time.tick())
 				_log("herald", line + _promise_kept_suffix(done))
 			for refused in res.done.rejected:
-				_log("herald", Words.say(session.kernel.data, session.kernel.state, "ui.court.cannot", {"why": refused.error}))
+				_log("herald", Words.say(session.kernel.names, "ui.court.cannot", {"why": refused.error}))
 			# The speaker's narrative, then the ledger lines that actually
 			# applied: what the court said and what the
 			# record shows sit together, so an overreaching narrative is
 			# visible as such.
 			if res.said != null:
-				_log(res.said.speaker, Words.text(session.kernel.data, session.kernel.state, res.said.text))
+				_log(res.said.speaker, Words.text(session.kernel.names, res.said.text))
 			for line: Variant in res.done.ledger:
-				_log("Ledger", Words.text(session.kernel.data, session.kernel.state, line))
+				_log("Ledger", Words.text(session.kernel.names, line))
 			__explain())
 
 ## The ministers explain what is new to the king in the orders he has given.
 func __explain() -> void:
 	for lesson in session.take_lessons(func(_id: String) -> bool: return true):
-		_log(lesson.speaker, " ".join(Words.each(session.kernel.data, session.kernel.state,
+		_log(lesson.speaker, " ".join(Words.each(session.kernel.names,
 			ConversationBeats.lesson_lines(lesson, session.kernel))))
 
 func text_box() -> LineEdit:
@@ -415,18 +415,17 @@ func ask_about(text: String) -> void:
 func _promise_kept_suffix(outcome: OrderOutcome) -> String:
 	var suffix := ""
 	for reason: Variant in outcome.reasons_under("promise"):
-		suffix += " " + Words.text(session.kernel.data, session.kernel.state, reason)
+		suffix += " " + Words.text(session.kernel.names, reason)
 	return suffix
 
 ## On the reign's first day the log opens with what was said at the first council.
 func __recall_first_council() -> void:
-	var state := session.kernel.state
 	if __recalled > 0 or not session.kernel.time.is_first_day():
 		return
 	for entry: Dictionary in session.first_council():
 		var said: Variant = entry["said"]
 		__recalled += 1
-		_log(String(entry["speaker"]), " ".join(Words.each(session.kernel.data, state, said if said is Array else [said])))
+		_log(String(entry["speaker"]), " ".join(Words.each(session.kernel.names, said if said is Array else [said])))
 
 ## Plain-Label log line, newest last, capped at LOG_CAP (no portraits, no
 ## per-speaker frames - just the order/result text). A line of nobody's (a scene's own) has no name.

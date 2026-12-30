@@ -9,7 +9,7 @@ extends RefCounted
 
 ## "city · citadel · 14,061 souls · 961 m"; `works` as LandAnswers.works_of says.
 static func town_note(b: Burg, works: String) -> String:
-	return Words.say(null, null, "ui.war.town_note", {"kind_lower": Msg.make("map.town_group." + b.group),
+	return Words.say(null, "ui.war.town_note", {"kind_lower": Msg.make("map.town_group." + b.group),
 		"works_name": TownWalls.word(works),
 		"people": Msg.num(b.population), "metres": str(b.elevation_m)})
 
@@ -20,7 +20,7 @@ static func works_note(repo: DataRepository, w: Dictionary) -> String:
 	var names: Array = []
 	for g: Dictionary in (w["goods"] as Array).slice(0, 3):
 		names.append(GoodKind.label_of(repo, String(g["good"])))
-	return Words.say(repo, null, "ui.war.works_note", {"items_lower": names})
+	return Words.say(NameAnswers.of_the_tables(repo), "ui.war.works_note", {"items_lower": names})
 
 static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, tex_px: int, bake: WarBake) -> Dictionary:
 	var r: Rect2 = sheet["rect"]

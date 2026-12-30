@@ -169,7 +169,6 @@ func _refresh() -> void:
 ## The sheet of the law in hand, and the foot under it.
 func __write_sheet(places := _places_signature()) -> void:
 	var repo := session.kernel.data
-	var state := session.kernel.state
 	var value := row(__held).chosen()
 	var asked := "%s|%s|%d|%s" % [__held, value, session.kernel.laws.decree_id(__held), places]
 	var month := [asked, session.kernel.laws.ahead_key(__held)]
@@ -180,13 +179,13 @@ func __write_sheet(places := _places_signature()) -> void:
 	if day != __quote_for:
 		__quote_for = day
 		__quote = session.kernel.couriers.decree_quote(__held, value)
-	%Sheet.show_law(repo, state, __ahead, __against, Words.text(repo, state, __said))
+	%Sheet.show_law(repo, session.kernel.names, __ahead, __against, Words.text(session.kernel.names, __said))
 	if __quote.key == "unchanged":
 		%Price.text = _word("choose")
 	else:
-		%Price.text = LawWords.price(__quote) if __quote.is_ok() else LawWords.refusal(repo, state, __quote)
+		%Price.text = LawWords.price(__quote) if __quote.is_ok() else LawWords.refusal(session.kernel.names, __quote)
 	%Decree.disabled = not __quote.is_ok()
-	%Decree.tooltip_text = LawWords.refusal(repo, state, __quote) if __quote.key == "unchanged" else ""
+	%Decree.tooltip_text = LawWords.refusal(session.kernel.names, __quote) if __quote.key == "unchanged" else ""
 
 
 ## Who a decree would be sent to, cheaply: the realm's provinces and land
@@ -241,7 +240,7 @@ func _show_places(law: String) -> void:
 ## one its house lays aside "Name — laid aside";
 ## Send again while a place is lost and the decree may ride again.
 func _fill_detail() -> void:
-	%DetailTitle.text = "%s — %s" % [_word("not_told"), Words.law_label(session.kernel.data, _detail_law)]
+	%DetailTitle.text = "%s — %s" % [_word("not_told"), Words.law_label(session.kernel.names, _detail_law)]
 	var lines: PackedStringArray = []
 	var any_lost := false
 	for place in session.kernel.couriers.decree_untold(_detail_law):

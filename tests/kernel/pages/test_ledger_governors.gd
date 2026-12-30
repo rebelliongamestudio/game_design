@@ -50,7 +50,7 @@ func test_an_honest_marshal_is_one_strand_with_both_sources() -> void:
 	var code := SupplyRoad.months(data, s)[0].code
 	var out := _link(Ledger.galaxy(data, s, {}), "supplies_out", "regiment:" + code)
 	assert_eq(out.accounts.size(), 1)
-	assert_string_contains(Words.text(data, s, out.accounts[0].source), "the regiment's own count")
+	assert_string_contains(Words.text(NameAnswers.of(data, s), out.accounts[0].source), "the regiment's own count")
 
 func test_a_venal_marshal_splits_the_thread() -> void:
 	var m := _marshal(["venal"])
@@ -58,7 +58,7 @@ func test_a_venal_marshal_splits_the_thread() -> void:
 	var out := _link(Ledger.galaxy(data, s, {}), "supplies_out", "regiment:" + month.code)
 	assert_eq(out.accounts.size(), 2)
 	assert_eq(out.accounts[0].value, month.claimed)
-	assert_string_contains(Words.text(data, s, out.accounts[0].source), m.display_name)
+	assert_string_contains(Words.text(NameAnswers.of(data, s), out.accounts[0].source), m.display_name)
 	assert_eq(out.accounts[1].value, month.delivered)
 	assert_eq(out.flow(), month.claimed, "the thread's flow is the first account's")
 
@@ -84,11 +84,11 @@ func test_a_same_day_audit_agrees_with_the_regiments_count() -> void:
 	var out := _link(Ledger.galaxy(data, s, {}), "supplies_out", "regiment:" + month.code)
 	assert_eq(out.accounts.size(), 2, "his word, and the count the audit confirms")
 	assert_eq(out.accounts[1].value, month.delivered)
-	assert_string_contains(Words.text(data, s, out.accounts[1].source), "the regiment's own count; the audit of ")
+	assert_string_contains(Words.text(NameAnswers.of(data, s), out.accounts[1].source), "the regiment's own count; the audit of ")
 	s.tick += 1
 	out = _link(Ledger.galaxy(data, s, {}), "supplies_out", "regiment:" + month.code)
 	assert_eq(out.accounts.size(), 2)
-	assert_false(Words.text(data, s, out.accounts[1].source).contains("audit"), "last month's audit is gone")
+	assert_false(Words.text(NameAnswers.of(data, s), out.accounts[1].source).contains("audit"), "last month's audit is gone")
 
 ## An honest successor's word and the regiment's count agree: one strand.
 func test_an_honest_successor_merges_the_thread() -> void:
@@ -100,7 +100,7 @@ func test_an_honest_successor_merges_the_thread() -> void:
 	var code := SupplyRoad.months(data, s)[0].code
 	var out := _link(Ledger.galaxy(data, s, {}), "supplies_out", "regiment:" + code)
 	assert_eq(out.accounts.size(), 1, "one strand")
-	assert_string_contains(Words.text(data, s, out.accounts[0].source), heir.display_name)
+	assert_string_contains(Words.text(NameAnswers.of(data, s), out.accounts[0].source), heir.display_name)
 
 ## An honest steward's word and the audit agree: one account naming both.
 func test_an_audit_that_agrees_merges_into_the_claim() -> void:
@@ -109,8 +109,8 @@ func test_an_audit_that_agrees_merges_into_the_claim() -> void:
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "workshop"}), s)
 	var out := _link(Ledger.galaxy(data, s, {}), "converts_out", "workshop:%d" % cell)
 	assert_eq(out.accounts.size(), 1)
-	assert_string_contains(Words.text(data, s, out.accounts[0].source), st.display_name)
-	assert_string_contains(Words.text(data, s, out.accounts[0].source), "; the audit of ")
+	assert_string_contains(Words.text(NameAnswers.of(data, s), out.accounts[0].source), st.display_name)
+	assert_string_contains(Words.text(NameAnswers.of(data, s), out.accounts[0].source), "; the audit of ")
 
 func test_skims_are_drawn_only_once_caught() -> void:
 	var st: Character = s.characters[String(s.council["steward"])]
@@ -155,9 +155,9 @@ func test_a_given_flows_thread_names_its_new_governor() -> void:
 	var code := SupplyRoad.months(data, s)[0].code
 	var out := _link(Ledger.galaxy(data, s, {}), "supplies_out", "regiment:" + code)
 	assert_eq(out.governor, odo.id)
-	assert_has(Array(Words.each(data, s, LedgerCards.thread_entry(data, s, out).lines)), "Governed by " + odo.display_name)
+	assert_has(Array(Words.each(NameAnswers.of(data, s), LedgerCards.thread_entry(data, s, out).lines)), "Governed by " + odo.display_name)
 	var chaplain := data.seats["chaplain"].label
-	assert_string_contains(Words.text(data, s, out.accounts[0].source),
+	assert_string_contains(Words.text(NameAnswers.of(data, s), out.accounts[0].source),
 		"%s: %s (given the supply lines)" % [chaplain, odo.display_name])
 
 func test_cards_say_the_accounts_differ() -> void:
@@ -165,9 +165,9 @@ func test_cards_say_the_accounts_differ() -> void:
 	var code := SupplyRoad.months(data, s)[0].code
 	var g := Ledger.galaxy(data, s, {})
 	var out := _link(g, "supplies_out", "regiment:" + code)
-	var lines: Array = Array(Words.each(data, s, LedgerCards.thread_entry(data, s, out).lines))
+	var lines: Array = Array(Words.each(NameAnswers.of(data, s), LedgerCards.thread_entry(data, s, out).lines))
 	assert_has(lines, "Accounts differ:")
-	var card: Array = Array(Words.each(data, s, LedgerCards.entry(data, s, "supply_line:" + code, g).lines))
+	var card: Array = Array(Words.each(NameAnswers.of(data, s), LedgerCards.entry(data, s, "supply_line:" + code, g).lines))
 	var line: String = card.filter(func(t: String) -> bool: return t.contains("accounts differ"))[0]
 	assert_string_contains(line, Msg.num(out.accounts[0].value))
 	assert_string_contains(line, Msg.num(out.accounts[1].value))
@@ -177,7 +177,7 @@ func test_the_governs_card_reads_a_percentage() -> void:
 	st.skills["sk_steward"] = 8
 	st.opinion = 50
 	var gov := _link(Ledger.galaxy(data, s, {}), "governs", "workshop:%d" % cell)
-	var lines: Array = Array(Words.each(data, s, LedgerCards.thread_entry(data, s, gov).lines))
+	var lines: Array = Array(Words.each(NameAnswers.of(data, s), LedgerCards.thread_entry(data, s, gov).lines))
 	assert_eq(lines.filter(func(t: String) -> bool: return t.begins_with("Runs it at 85%")).size(), 1)
 	for t: String in lines:
 		assert_false(t.contains("‰"), "no per-mille on the card: " + t)
@@ -198,7 +198,7 @@ func test_the_thread_offers_the_audit_and_every_other_councillor() -> void:
 	assert_has(codes, "LEDGER_AUDIT")
 	var gives: Array = rows.filter(func(a: LedgerOrder) -> bool: return a.action_code == "GOVERNOR_SET")
 	assert_eq(gives.size(), s.council.size() - 1, "every councillor but the steward")
-	assert_string_contains(Words.text(data, s, gives[0].line_on(data, "converts_out|workshop:%d|type:strategic_goods" % cell)), "Give it to ")
+	assert_string_contains(Words.text(NameAnswers.of(data, s), gives[0].line_on(data, "converts_out|workshop:%d|type:strategic_goods" % cell)), "Give it to ")
 
 func test_a_give_row_reads_and_runs() -> void:
 	var id := "converts_out|workshop:%d|type:strategic_goods" % cell
@@ -206,7 +206,7 @@ func test_a_give_row_reads_and_runs() -> void:
 		func(a: LedgerOrder) -> bool: return a.action_code == "GOVERNOR_SET")[0]
 	var params := give.params_on(id)
 	var who: Character = s.characters[String(params["character"])]
-	assert_eq(Words.text(data, s, give.line_on(data, id)), "Give it to %s  (2 gold)" % who.display_name)
+	assert_eq(Words.text(NameAnswers.of(data, s), give.line_on(data, id)), "Give it to %s  (2 gold)" % who.display_name)
 	assert_eq(String(params["flow"]), "workshop")
 	assert_true(bool(sys.execute(ActionRequest.make("GOVERNOR_SET", params), s).ok))
 	assert_eq(Governance.governor_of(data, s, "workshop"), who.id)
@@ -220,7 +220,7 @@ func test_a_characters_card_carries_his_record() -> void:
 	var st: Character = s.characters[String(s.council["steward"])]
 	s.records[st.id] = ["Caught skimming the war workshops, spring of year 1 (5 gold)"]
 	var e := LedgerCards.entry(data, s, "character:" + st.id, Ledger.galaxy(data, s, {}))
-	assert_has(Array(Words.each(data, s, e.lines)), "Caught skimming the war workshops, spring of year 1 (5 gold)")
+	assert_has(Array(Words.each(NameAnswers.of(data, s), e.lines)), "Caught skimming the war workshops, spring of year 1 (5 gold)")
 
 
 # --- audits and the lord's goods ---------------------------------------------
@@ -236,12 +236,12 @@ func test_an_audit_of_an_honest_man_drops_once_his_claim_moves() -> void:
 	var id := "workshop:%d" % cell
 	var out := _link(Ledger.galaxy(data, s, {}), "converts_out", id)
 	assert_eq(out.accounts.size(), 1)
-	assert_string_contains(Words.text(data, s, out.accounts[0].source), "; the audit of ")
+	assert_string_contains(Words.text(NameAnswers.of(data, s), out.accounts[0].source), "; the audit of ")
 	for civil: float in [500.0, 5.0]:
 		s.metrics["lord_civil"] = civil
 		out = _link(Ledger.galaxy(data, s, {}), "converts_out", id)
 		assert_eq(out.accounts.size(), 1, "one account at %d civil goods" % int(civil))
-		assert_false(Words.text(data, s, out.accounts[0].source).contains("audit"), "the audit is dropped")
+		assert_false(Words.text(NameAnswers.of(data, s), out.accounts[0].source).contains("audit"), "the audit is dropped")
 
 ## An honest marshal's audit, then the line's rate moves — one account.
 func test_an_audit_of_an_honest_marshal_drops_once_the_line_moves() -> void:
@@ -251,7 +251,7 @@ func test_an_audit_of_an_honest_marshal_drops_once_the_line_moves() -> void:
 	SupplyLine.edit_of(s, code).rate = 1200
 	var out := _link(Ledger.galaxy(data, s, {}), "supplies_out", "regiment:" + code)
 	assert_eq(out.accounts.size(), 1, "his word and the count, one account")
-	assert_false(Words.text(data, s, out.accounts[0].source).contains("audit"))
+	assert_false(Words.text(NameAnswers.of(data, s), out.accounts[0].source).contains("audit"))
 
 ## A venal steward's audit stands beside his word while his word stands.
 func test_an_audit_of_a_venal_man_stands_beside_his_word() -> void:
@@ -263,11 +263,11 @@ func test_an_audit_of_a_venal_man_stands_beside_his_word() -> void:
 	assert_eq(out.accounts.size(), 2, "the steward's word and the audit's figure")
 	assert_eq(out.accounts[0].value, int(row["claimed"]))
 	assert_eq(out.accounts[1].value, int(row["make"]))
-	assert_string_contains(Words.text(data, s, out.accounts[1].source), "audit")
+	assert_string_contains(Words.text(NameAnswers.of(data, s), out.accounts[1].source), "audit")
 	var m: Missive = s.missives[-1]
 	var fact := m.fact("workshop:%d" % cell) as Missive.Audited
 	assert_eq(fact.claimed, int(row["claimed"]), "the letter keeps his word beside the truth")
-	assert_eq(Words.text(data, s, fact.told()), "%s (he reported %s)" % [Msg.num(int(row["make"])), Msg.num(int(row["claimed"]))])
+	assert_eq(Words.text(NameAnswers.of(data, s), fact.told()), "%s (he reported %s)" % [Msg.num(int(row["make"])), Msg.num(int(row["claimed"]))])
 
 ## An audit of the other flow never lends its figures to this one.
 func test_an_audit_speaks_only_for_its_own_flow() -> void:
@@ -287,14 +287,14 @@ func test_a_governors_card_has_one_line_per_flow() -> void:
 	var n := g.links.filter(func(l: LedgerLink) -> bool:
 		return l.type == "governs_supply").size()
 	assert_gt(n, 1, "a tie per supply line")
-	var lines: Array = Array(Words.each(data, s, LedgerCards.entry(data, s, "character:" + st.id, g).lines))
+	var lines: Array = Array(Words.each(NameAnswers.of(data, s), LedgerCards.entry(data, s, "character:" + st.id, g).lines))
 	var gov: Array = lines.filter(func(t: String) -> bool: return t.begins_with("governs "))
 	# the steward governs the war workshops and the trade tolls too
 	assert_eq(gov.size(), 3, "one line per flow: " + str(gov))
 	assert_has(lines, "governs the trade tolls (%d) — %s" % [MarketSystem.routes(data, s).size(),
-		Words.text(data, s, LedgerCards.factors_text(data, s, "trade_route"))])
+		Words.text(NameAnswers.of(data, s), LedgerCards.factors_text(data, s, "trade_route"))])
 	assert_has(lines, "governs the supply lines (%d) — %s" % [n,
-		Words.text(data, s, LedgerCards.factors_text(data, s, "supply_line"))])
+		Words.text(NameAnswers.of(data, s), LedgerCards.factors_text(data, s, "supply_line"))])
 	assert_has(lines, "governs the war workshops (1) — runs it at 85% of what it could — skill 8")
 
 ## The governs tie carries the flow's audit and give orders.

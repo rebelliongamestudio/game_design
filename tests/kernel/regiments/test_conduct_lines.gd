@@ -128,12 +128,12 @@ func test_the_intel_ink_names_a_stripped_province() -> void:
 		if not sheet.is_empty():
 			break
 	assert_false(sheet.is_empty(), "a province on a sheet")
-	var ink := WarIntelInk.strokes(repo, state, SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), sheet, 1024)
+	var ink := WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), sheet, 1024)
 	assert_gte((ink["stripped"] as Array).size(), 1)
 	var names: Array = (ink["stripped"] as Array).map(func(x: Dictionary) -> String: return String(x["text"]))
 	assert_has(names, String(TranslationServer.translate("conduct.ink_stripped")))
 	state.forage_stripped.clear()
-	assert_eq((WarIntelInk.strokes(repo, state, SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), sheet, 1024)["stripped"] as Array).size(), 0)
+	assert_eq((WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), sheet, 1024)["stripped"] as Array).size(), 0)
 
 
 # --- the folio and the card

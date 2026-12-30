@@ -268,7 +268,7 @@ func test_an_order_on_the_map_sets_the_rooms_draft_aside_and_says_so() -> void:
 	r.war_room_screen().close(false)
 	await wait_process_frames(1)
 	var heard: Array = []
-	var listen := func(m: Dictionary) -> void: heard.append(Words.text(session.kernel.data, session.kernel.state, m))
+	var listen := func(m: Dictionary) -> void: heard.append(Words.text(session.kernel.names, m))
 	session.news_published.connect(listen)
 	var map_menu := r.current_screen.find_child("ArmyOrders", true, false) as ArmyOrderMenu
 	assert_false(map_menu.drafting, "the 3D map's orders are sent at once")
@@ -340,10 +340,10 @@ func test_an_arrow_drawn_to_an_enemy_town_pencils_its_siege() -> void:
 	screen.orders().withdraw_aim()
 	var button: Button = draw.call(data.burgs[town].at)
 	assert_true(button.visible)
-	assert_eq((screen.orders().shown_confirm().get_node("%Title") as Label).text, Words.say(data, session.kernel.state,
+	assert_eq((screen.orders().shown_confirm().get_node("%Title") as Label).text, Words.say(session.kernel.names,
 		"ui.map.army.march_title", {"who": ArmyOrderChecks.name_of(session, code), "place": data.burg_label(town)}), "the town's one name")
 	assert_true(button.disabled, "a town the crown knows nothing of")
-	assert_eq(button.tooltip_text, Words.say(data, session.kernel.state, "order.refused.task_siege_unknown", {"town": town}))
+	assert_eq(button.tooltip_text, Words.say(session.kernel.names, "order.refused.task_siege_unknown", {"town": town}))
 	screen.orders().withdraw_aim()
 	session.fixture(func(s: GameState) -> void:
 		var facts: Array[Missive.Fact] = [Missive.Span.new("town_people", Msg.make("letter.label.siege"), 5000, 9000)]
@@ -356,4 +356,4 @@ func test_an_arrow_drawn_to_an_enemy_town_pencils_its_siege() -> void:
 	assert_eq(WarDraft.of(session.kernel.state, code).besieged, town)
 	assert_eq(screen.orders().aiming(), "", "the route is put down")
 	var line: WarDrafts.Line = session.kernel.query(&"review_drafts").lines[0]
-	assert_string_contains(WarDeployScroll.line_words(data, session.kernel.state, session.kernel.units, session.kernel.land, line), data.burg_label(town))
+	assert_string_contains(WarDeployScroll.line_words(data, session.kernel.names, session.kernel.units, session.kernel.land, line), data.burg_label(town))

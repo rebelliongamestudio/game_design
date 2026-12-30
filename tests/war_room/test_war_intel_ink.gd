@@ -28,14 +28,14 @@ func test_supply_lines_are_not_inked_into_the_intel() -> void:
 		if not Units.is_naval(repo, String(c)):
 			state.supply_lines[c] = SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1)
 			SupplyLine.edit_of(state, c).state = SupplyLines.FLOWING
-	assert_false(WarIntelInk.strokes(repo, state, SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), _sheet_of_first_regiment(), 1024).has("supply"))
+	assert_false(WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), _sheet_of_first_regiment(), 1024).has("supply"))
 
 
 func test_a_spy_still_riding_is_a_courier_and_files_no_report_yet() -> void:
 	var s := _sheet_of_first_regiment()
 	var at: Vector2 = (s["cell"] as Rect2).get_center()
 	CourierSystem.dispatch_spy(repo, state, at)
-	var ink := WarIntelInk.strokes(repo, state, SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, 1024)
+	var ink := WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, 1024)
 	assert_eq((ink["spies"] as Array).size(), 0, "no report until it has come in")
 	var riding: Array = (ink["couriers"] as Array).filter(func(x: Dictionary) -> bool: return bool(x["spy"]))
 	assert_lte(riding.size(), 1, "the spy rides as a courier, once")
@@ -46,7 +46,7 @@ func test_an_arrived_spy_report_is_a_ring_with_its_estimate() -> void:
 	var at: Vector2 = (s["cell"] as Rect2).get_center()
 	MissiveLog.add(repo, state, Missive.new("spy", "credible", state.absolute_day(),
 		MapTarget.point(at), "A report", [Missive.Span.new("people", "People", 2800, 3200)]))
-	var ink := WarIntelInk.strokes(repo, state, SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, 1024)
+	var ink := WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, 1024)
 	assert_eq((ink["spies"] as Array).size(), 1)
 	assert_string_contains(String(ink["spies"][0]["text"]), "2,800")
 	assert_gt(float(ink["spies"][0]["radius"]), repo.bal("war_intel_spy_ring_px"), "a spread estimate rings wider")
@@ -54,7 +54,7 @@ func test_an_arrived_spy_report_is_a_ring_with_its_estimate() -> void:
 
 func test_fair_weather_is_not_news() -> void:
 	for s: Dictionary in WarSheets.series(repo):
-		for w: Dictionary in WarIntelInk.strokes(repo, state, SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, 1024)["weather"]:
+		for w: Dictionary in WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, 1024)["weather"]:
 			assert_true(float(w["rain"]) > 0.0 or float(w["snow"]) > 0.0 or float(w["overcast"]) >= 0.5)
 
 
@@ -78,7 +78,7 @@ func test_a_spy_ring_names_its_source() -> void:
 	var at: Vector2 = (s["cell"] as Rect2).get_center()
 	MissiveLog.add(repo, state, Missive.new("spy", "rumour", state.absolute_day(),
 		MapTarget.point(at), "A report", [Missive.Span.new("people", "People", 2800, 3200)]))
-	var ink := WarIntelInk.strokes(repo, state, SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, 1024)
+	var ink := WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, 1024)
 	assert_string_contains(String(ink["spies"][0]["text"]).to_lower(), "rumour")
 
 
@@ -95,7 +95,7 @@ func test_a_known_hazard_is_hatched_and_named_and_an_unknown_is_not() -> void:
 		if cells.size() >= 3:
 			break
 	Hazards.add(state, "hz", "Flood", "Sheet Flood", cells, state.tick, state.tick + 2, "test")
-	var ink := WarIntelInk.strokes(repo, state, SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, int(repo.bal("war_intel_texture_px")))
+	var ink := WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, int(repo.bal("war_intel_texture_px")))
 	var mine: Array = (ink["hazards"] as Array).filter(func(h: Dictionary) -> bool: return String(h["text"]).begins_with("Sheet Flood"))
 	assert_eq(mine.size(), 1)
 	assert_gt((mine[0]["lines"] as Array).size(), 0, "hatched")
@@ -125,7 +125,7 @@ func test_a_hazards_name_sits_inside_one_of_its_cells_and_on_the_sheet() -> void
 	Hazards.add(state, "hz", "Rebels", "Split Rebels", cells, state.tick, state.tick + 2, "test")
 	DevMode.on = true
 	var w := int(repo.bal("war_intel_texture_px"))
-	var ink := WarIntelInk.strokes(repo, state, SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, w)
+	var ink := WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, w)
 	DevMode.on = false
 	var mine: Array = (ink["hazards"] as Array).filter(func(h: Dictionary) -> bool: return String(h["text"]).begins_with("Split Rebels"))
 	var at: Vector2 = mine[0]["at"]
