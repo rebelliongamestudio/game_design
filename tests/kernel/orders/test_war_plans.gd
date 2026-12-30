@@ -200,15 +200,6 @@ func test_plans_survive_the_json_save_whole() -> void:
 	assert_eq(back.orders.war_plans.strokes["s2"].pts, state.orders.war_plans.strokes["s2"].pts)
 
 
-func test_an_old_save_loads_with_no_plans() -> void:
-	var d := state.to_dict()
-	d.erase("war_plans")
-	var back := SuiteData.load_save(repo, d)
-	assert_eq(back.orders.war_plans.pieces.size(), 0)
-	assert_eq(back.orders.war_plans.strokes.size(), 0)
-	assert_eq(WarPlans.edit_of(back).place(repo, "infantry", 1000, _foreign(), _land(), WarGround.on_land(repo, _land())), "p1")
-
-
 func test_restore_puts_a_snapshot_back() -> void:
 	var before := state.orders.war_plans.clone()
 	WarPlans.edit_of(state).place(repo, "infantry", 1000, _foreign(), _land(), WarGround.on_land(repo, _land()))

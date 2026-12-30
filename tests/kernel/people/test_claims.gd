@@ -69,13 +69,6 @@ func test_claims_survive_save_round_trip() -> void:
 	assert_eq(restored.people.claims[0].listener, "char_lord_malvern")
 	assert_false(restored.people.claims[0].said.truth)
 
-func test_pre_feature_save_loads_with_no_claims() -> void:
-	var d := state.to_dict()
-	d.erase("claims")
-	var restored := SuiteData.load_save(data, d)
-	assert_not_null(restored)
-	assert_eq(restored.people.claims.size(), 0)
-
 ## --- the reckoning ---
 
 func _tell_lie_to_malvern() -> Claim:

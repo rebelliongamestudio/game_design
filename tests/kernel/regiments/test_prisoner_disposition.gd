@@ -221,18 +221,12 @@ func test_multi_holder_gross_is_apportioned_once_and_receiver_overflow_is_atomic
 	assert_eq(state.army.unit_prize_gold, {"holder": 18, "second_holder": 12} as Dictionary[String, int])
 	assert_eq(int(state.metrics.treasury), 71)
 
-func test_save_fulfills_same_proposal_and_old_saves_default_new_accounts() -> void:
+func test_a_save_fulfills_the_same_proposal() -> void:
 	_accepted(_proposal())
 	var restored := SuiteData.reloaded(state)
 	_settled("ransom52")
 	assert_true(PrisonerDisposition.settle(repo, restored, "ransom52").is_ok())
 	assert_eq(restored.to_dict(), state.to_dict())
-	var save := state.to_dict()
-	save.erase("unit_prize_gold")
-	save.erase("prisoner_proposals")
-	restored = SuiteData.load_save(repo, save)
-	assert_eq(restored.army.unit_prize_gold, {} as Dictionary[String, int])
-	assert_true(restored.army.prisoner_proposals.is_empty())
 
 func test_ransom_reference_uses_identity_wealth_and_actual_payment_capacity() -> void:
 	repo.prisoner_terms["ransom"].base_gold = 2

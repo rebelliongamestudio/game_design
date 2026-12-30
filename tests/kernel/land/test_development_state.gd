@@ -76,7 +76,7 @@ func test_save_round_trip_keeps_development() -> void:
 	assert_eq(back.development, s.development)
 	assert_eq(StateRecord.save_list(back.development_log), StateRecord.save_list(s.development_log))
 
-func test_old_save_without_development_loads_seeded() -> void:
+func test_a_reign_without_development_gets_it() -> void:
 	var d: Dictionary = JSON.parse_string(JSON.stringify(s.to_dict()))
 	d.erase("development")
 	d.erase("development_log")

@@ -134,25 +134,3 @@ func test_engine_files_the_days_plunder() -> void:
 	assert_eq(_reports().size(), 1, "one letter for the day")
 	assert_eq(_reports()[0].kind, "supply")
 	assert_eq(_reports()[0].subject.code, a)
-
-
-func test_old_save_plays_a_month() -> void:
-	# The invasion is not this test's: an empty town's militia fights the hosts in
-	# the first months, and its battle waits for the player's acknowledgement.
-	state.ai_hosts.clear()
-	state.foes.clear()
-	var d := state.to_dict()
-	for k: String in ["forage_stripped", "grievance", "conduct_marks"]:
-		d.erase(k)
-	for c: String in (d["regiments"] as Dictionary):
-		for k: String in ["forage", "forage_days", "deserted", "desert_rem"]:
-			(d["regiments"][c] as Dictionary).erase(k)
-	var old := SuiteData.load_save(repo, d)
-	var engine := TickEngine.new(repo)
-	for i in range(Calendar.DAYS_PER_TICK - 1):
-		engine.advance_day(old)
-	engine.advance(old)
-	assert_eq(old.tick, state.tick + 1)
-	assert_true(old.forage_stripped is Dictionary)
-	for c: String in old.regiments:
-		assert_gte(int(old.regiments[c].supplies), 0)

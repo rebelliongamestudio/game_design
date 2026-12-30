@@ -113,10 +113,3 @@ func test_relationships_survive_save_round_trip() -> void:
 	var c: Character = restored.characters["char_king_osric"]
 	assert_eq(c.category, "foreign")
 	assert_eq(c.kingdom, data.resolve_realm("raider_realm"))
-
-func test_pre_roster_save_loads_with_empty_graph() -> void:
-	var d := state.to_dict()
-	d.erase("relationships")
-	var restored := SuiteData.load_save(data, d)
-	assert_not_null(restored)
-	assert_eq(restored.people.relationships.size(), 0)

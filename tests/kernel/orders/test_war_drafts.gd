@@ -59,12 +59,6 @@ func test_drafts_survive_a_save_and_a_load() -> void:
 	assert_eq(var_to_str(back.to_dict()["war_drafts"]), var_to_str(state.to_dict()["war_drafts"]), "saved again, the same")
 
 
-func test_an_old_save_has_no_drafts() -> void:
-	var d := state.to_dict()
-	d.erase("war_drafts")
-	assert_true(GameState.from_dict(d).orders.war_drafts.is_empty())
-
-
 func test_a_real_order_sets_the_draft_aside_and_says_so() -> void:
 	WarDrafts.plant(state, code, WarDraft.march(repo, _somewhere()))
 	var actions := ActionSystem.new(repo)

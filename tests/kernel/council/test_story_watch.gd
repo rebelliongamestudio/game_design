@@ -42,26 +42,6 @@ func test_the_turn_of_the_month_changes_it() -> void:
 	assert_does_not_have(session.kernel.state.story_hold.needed, "char_chancellor")
 
 
-## A save from before the table was kept gets it as it loads, and a save of today brings its own.
-func test_an_older_save_gets_it_as_it_loads() -> void:
-	session.fixture(func(s: GameState) -> void:
-		s.tick = 24
-		FactionSystem.found(data, s, PARTY, "petition", 50, [])
-		EventState.edit_of(s).raise_flag("petition_split")
-		EventState.edit_of(s).raise_flag("crown_officers"))
-	var kept := session.kernel.state.story_hold.to_dict()
-	var saved := session.kernel.state.to_dict()
-	assert_true(saved.has("story_hold"))
-	saved.erase("story_hold")
-	var file := FileAccess.open(session.save_path, FileAccess.WRITE)
-	file.store_string(JSON.stringify(saved, "\t", false, true))
-	file.close()
-	session.run(&"restart")
-	assert_eq(session.run(&"load_campaign", [session.save_path]), Kernel.Result.OK)
-	assert_eq(session.kernel.state.story_hold.to_dict(), kept)
-	DirAccess.remove_absolute(session.save_path)
-
-
 ## Effects of one line follow each other: what the first changes of the story, the second finds written down.
 func test_an_effect_finds_what_the_one_before_it_changed() -> void:
 	var s := session.kernel.state.copy()

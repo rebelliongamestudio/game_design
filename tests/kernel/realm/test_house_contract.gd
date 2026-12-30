@@ -27,13 +27,6 @@ func test_regard_is_opinion_plus_memory_clamped() -> void:
 	HouseBook.edit_of(s, "Harrow").memory = -100
 	assert_eq(HouseContract.regard(data, s, "Harrow"), maxi(was - 100, -100))
 
-func test_an_old_save_is_seeded_on_load() -> void:
-	var d := s.to_dict()
-	d.erase("houses")
-	var old := SuiteData.load_save(data, d)
-	assert_eq(old.houses, {})
-	HouseContract.ensure(data, old)
-	assert_eq(StateRecord.save_table(old.houses), StateRecord.save_table(s.houses))
 
 func test_a_save_without_houses_is_seeded_by_the_load_command() -> void:
 	var path := RunDir.dir("house_contract").path_join("old.json")

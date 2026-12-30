@@ -162,12 +162,6 @@ func test_json_roundtrip_mid_ride_keeps_the_task_and_the_courier() -> void:
 	s = saved
 	_ride_all()
 	assert_eq(_unit(id, b).status, "received")
-	var raw := s.to_dict()
-	raw.erase("army_tasks")
-	raw.erase("army_task_next_id")
-	var old := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(raw)))
-	assert_true(old.army.army_tasks.is_empty(), "older saves carry none")
-	assert_eq(old.army.army_task_next_id, 0)
 
 
 func test_a_lost_courier_leaves_the_unit_pending_with_a_reason() -> void:

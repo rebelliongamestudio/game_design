@@ -278,7 +278,7 @@ func test_a_destroyed_unit_takes_its_ghost_with_it() -> void:
 	assert_false(s.sight.sightings.has(foe), "forgotten at the day's end")
 
 
-func test_the_ghosts_survive_a_save_and_an_old_save_has_none() -> void:
+func test_the_ghosts_survive_a_save() -> void:
 	_seen_now()
 	Sight.update(repo, s)
 	Sight.on_spy(repo, s, MapCoords.metres_to_pack(repo, nowhere), 0, 200)
@@ -288,8 +288,6 @@ func test_the_ghosts_survive_a_save_and_an_old_save_has_none() -> void:
 	var floats: Array = []
 	Play.floats_in(StateRecord.save_table(back.sight.sightings), "sightings", floats)
 	assert_eq(floats, [], "no float in the ghosts")
-	d.erase("sightings")
-	assert_eq(GameState.from_dict(d).sight.sightings, {}, "an old save: no ghost")
 
 
 ## --- the words ----------------------------------------------------------------

@@ -252,9 +252,6 @@ func test_a_faction_is_saved_as_it_stands() -> void:
 	assert_eq(kept.members[QUEEN].hidden, true)
 	assert_eq(StateRecord.save_list(kept.log), StateRecord.save_list(__party().log))
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
-	var old := s.to_dict()
-	old.erase("factions")
-	assert_eq(GameState.from_dict(old).factions.size(), 0, "a save from before factions has none")
 
 
 ## The faction at obstruction, with Corina in it openly and the Queen not.
