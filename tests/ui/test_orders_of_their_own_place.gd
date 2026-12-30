@@ -94,8 +94,8 @@ func __place_of(req: ActionRequest) -> String:
 func test_whatever_a_minister_may_propose_has_another_place() -> void:
 	session.fixture(func(s: GameState) -> void:
 		FactionSystem.found(__data(), s, PARTY, "petition", 75, ["char_lady_corina", "char_lord_edgar"])
-		s.factions[PARTY].told = "petition"
-		s.factions[PARTY].heard["petition"] = 13)
+		Faction.edit_of(s, PARTY).told = "petition"
+		Faction.edit_of(s, PARTY).heard["petition"] = 13)
 	var data := __data()
 	var generator := SuggestionGenerator.new(data, ActionSystem.new(data))
 	var metrics := {}

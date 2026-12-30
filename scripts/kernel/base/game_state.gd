@@ -133,20 +133,6 @@ static func encode_values(value):
 const WORDS_MARK := "="
 
 
-static func factions_to_dict(from: Dictionary[String, Faction]) -> Dictionary:
-	var out := {}
-	for faction: String in from:
-		out[faction] = from[faction].to_dict()
-	return out
-
-
-static func factions_from_dict(d: Dictionary) -> Dictionary[String, Faction]:
-	var out: Dictionary[String, Faction] = {}
-	for faction: Variant in d:
-		out[String(faction)] = Faction.from_dict(d[faction])
-	return out
-
-
 ## A plain JSON value with every number made whole again (JSON reads them as
 ## floats); strings untouched.
 static func whole(value):
@@ -488,7 +474,7 @@ func to_dict() -> Dictionary:
 		"loan_next_id": loan_next_id,
 		"aids_asked": aids_asked.duplicate(),
 		"aids_outside": aids_outside.duplicate(),
-		"factions": factions_to_dict(factions),
+		"factions": encode_values(StateRecord.save_table(factions)),
 		"arcs": StateRecord.save_table(arcs),
 		"regiments": encode_values(StateRecord.save_table(regiments)),
 		"foes": encode_values(StateRecord.save_table(foes)),
@@ -573,12 +559,12 @@ const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "militar
 	"town_losses", "town_takes", "ai_hosts", "pending_event", "debate", "inquiry", "month_report", "revolt", "story_hold",
 	"purse_month", "regiments", "foes", "battles",
 	"battle_orders", "unit_tasks", "battle_events", "battle_records", "battle_reports", "battle_untold",
-	"houses", "realms", "loans", "promises", "caught", "hazards", "town_stock", "couriers", "missives",
+	"houses", "factions", "realms", "loans", "promises", "caught", "hazards", "town_stock", "couriers", "missives",
 	"event_state", "news_box", "law_decree", "law_in_force", "day_resolution",
 	"territory_log", "deeds", "remarks", "world_log", "manor_log", "development_log", "army_roster"]
 
 ## The fields that hold objects of other classes; `fingerprints` and `copy` take each by its name.
-const OBJECTS: Array[String] = ["rng", "characters", "factions"]
+const OBJECTS: Array[String] = ["rng", "characters"]
 
 ## What each subject keeps, the lowest first. A copy, a commit, the save and the fingerprints go through this list.
 func subjects() -> Array[SubjectData]:
@@ -615,11 +601,6 @@ func fingerprints(known := false, remember := true) -> Dictionary[String, int]:
 		parts.append(id)
 		parts.append((characters[id] as Character).fingerprint())
 	out["characters"] = hash(parts)
-	parts = []
-	for faction: String in factions:
-		parts.append(faction)
-		parts.append(factions[faction].fingerprint())
-	out["factions"] = hash(parts)
 	for subject in subjects():
 		out.merge(subject.fingerprints(known, remember))
 	return out
@@ -647,7 +628,7 @@ func copy() -> GameState:
 		if not (p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE):
 			continue
 		var name: String = p["name"]
-		if name in ["contact_refused", "military_index", "factions"]:   # caches; cloned below
+		if name in ["contact_refused", "military_index"]:   # caches
 			continue
 		if name in RECORDS:
 			s.set(name, StateRecord.hand_out(get(name)))
@@ -663,8 +644,6 @@ func copy() -> GameState:
 	for id: Variant in characters:
 		people[id] = (characters[id] as Character).clone()
 	s.characters = people
-	for faction: String in factions:
-		s.factions[faction] = factions[faction].clone()
 	s.rng = rng.clone() if rng != null else null
 	s.hazards_rev = 0
 	s.news_posts = 0
@@ -763,7 +742,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	# Saves from before the aids carry none: nothing has been asked.
 	s.aids_asked.assign(decode_values(d.get("aids_asked", [])))
 	s.aids_outside.assign(decode_values(d.get("aids_outside", [])))
-	s.factions = factions_from_dict(d.get("factions", {}))
+	StateRecord.load_table(decode_values(d.get("factions", {})), s.factions)
 	if d.has("revolt"):
 		s.revolt = Revolt.new()
 		s.revolt.read(decode_values(d["revolt"]))

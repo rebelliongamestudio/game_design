@@ -14,7 +14,7 @@ func before_each() -> void:
 	session.run(&"start_campaign", [44])
 	session.fixture(func(s: GameState) -> void:
 		FactionSystem.found(session.kernel.data, s, PARTY, "obstruction", 75, [EDGAR, "?" + QUEEN])
-		s.factions[PARTY].told = "petition")
+		Faction.edit_of(s, PARTY).told = "petition")
 
 
 func after_each() -> void:

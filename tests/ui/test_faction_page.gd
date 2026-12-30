@@ -14,9 +14,9 @@ func before_each() -> void:
 	session.fixture(func(s: GameState) -> void:
 		s.metrics["treasury"] = 20000.0
 		FactionSystem.found(session.kernel.data, s, PARTY, "petition", 75, [EDGAR, "?" + QUEEN])
-		s.factions[PARTY].told = "petition"
-		s.factions[PARTY].heard["petition"] = s.tick
-		s.factions[PARTY].members[EDGAR].commitment = 45)
+		Faction.edit_of(s, PARTY).told = "petition"
+		Faction.edit_of(s, PARTY).heard["petition"] = s.tick
+		Faction.edit_of(s, PARTY).members[EDGAR].commitment = 45)
 
 
 func _panel() -> MapDetailPanel:
@@ -58,7 +58,7 @@ func test_the_page_says_what_the_king_knows() -> void:
 
 
 func test_a_faction_the_king_was_not_told_of_shows_nothing() -> void:
-	session.fixture(func(s: GameState) -> void: s.factions[PARTY].told = "")
+	session.fixture(func(s: GameState) -> void: Faction.edit_of(s, PARTY).told = "")
 	var p := await _panel()
 	p.show_faction(PARTY)
 	assert_false(p.has_content())

@@ -27,8 +27,8 @@ func before_each() -> void:
 	s.tick = 17
 	s.metrics["treasury"] = 20000.0
 	FactionSystem.found(data, s, PARTY, "petition", 45, [EDGAR, "?" + QUEEN])
-	s.factions[PARTY].heard["petition"] = 16
-	s.factions[PARTY].told = "petition"
+	Faction.edit_of(s, PARTY).heard["petition"] = 16
+	Faction.edit_of(s, PARTY).told = "petition"
 
 
 func after_each() -> void:
@@ -146,7 +146,7 @@ func __split_why(who: String) -> String:
 func test_one_the_king_knew_of_is_told_as_known() -> void:
 	__quill(60)
 	assert_has(__says(__letter_on(EDGAR)), "letter.inquiry.stands_known")
-	assert_eq(s.factions[PARTY].history.filter(func(line: Faction.Line) -> bool: return line.kind == Faction.Line.FOUND).size(), 0)
+	assert_eq(s.factions[PARTY].log.filter(func(line: Faction.Line) -> bool: return line.kind == Faction.Line.FOUND).size(), 0)
 
 
 ## A loyal member is no contradiction: the letter tells the faction first, then says "even so".
@@ -171,8 +171,8 @@ func test_the_leader_is_told_of_and_not_for_sale() -> void:
 ## A faction the king was never told of is told of with its member.
 func test_a_member_of_an_unknown_faction_brings_word_of_it() -> void:
 	__quill(60)
-	s.factions[PARTY].told = ""
-	s.factions[PARTY].heard.clear()
+	Faction.edit_of(s, PARTY).told = ""
+	Faction.edit_of(s, PARTY).heard.clear()
 	assert_has(__says(__letter_on(EDGAR)), "letter.inquiry.stands")
 	assert_eq(s.factions[PARTY].told, "petition")
 	assert_eq(FactionSystem.known_of(data, s, EDGAR), [PARTY])
@@ -196,7 +196,7 @@ func test_a_poor_spymaster_cannot_say() -> void:
 func test_a_spymaster_of_the_same_faction_finds_nothing() -> void:
 	__quill(60)
 	FactionSystem.join(s, PARTY, QUILL, 45, "x")
-	s.factions[PARTY].members[QUILL].hidden = true
+	Faction.edit_of(s, PARTY).members[QUILL].hidden = true
 	var letter := __letter_on(QUEEN)
 	assert_has(__says(letter), "letter.inquiry.nothing")
 	assert_eq(letter.column, "credible")

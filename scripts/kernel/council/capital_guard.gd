@@ -17,10 +17,11 @@ static func settle_month(repo: DataRepository, state: GameState) -> void:
 	for faction: String in state.factions:
 		var f := state.factions[faction]
 		if not f.stands() or __told_rank(repo, f) < repo.faction_stages[WARNED_FROM].rank or __went_unheard(repo, state, f):
-			f.heard.erase(SAID)
+			if f.heard.has(SAID):
+				Faction.edit_of(state, faction).heard.erase(SAID)
 	var danger := __danger(repo, state)
 	if danger != "" and not state.factions[danger].heard.has(SAID) and stands_empty(repo, state):
-		state.factions[danger].heard[SAID] = state.tick
+		Faction.edit_of(state, danger).heard[SAID] = state.tick
 
 
 ## The party the warning of this month is about, "" for none: it was made in this month and is still true.

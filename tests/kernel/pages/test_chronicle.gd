@@ -77,7 +77,7 @@ func test_what_nobody_has_found_out_is_not_on_the_page() -> void:
 		var one := s.copy()
 		one.tick = 20
 		FactionSystem.found(data, one, BROTHER, "obstruction", 75, [CORINA, "?" + QUEEN] if plots else [CORINA])
-		var f := one.factions[BROTHER]
+		var f := Faction.edit_of(one, BROTHER)
 		f.told = "obstruction"
 		ChapterArcs.settle_month(data, one)
 		if plots:
@@ -94,7 +94,7 @@ func test_what_nobody_has_found_out_is_not_on_the_page() -> void:
 func test_the_brothers_people_are_what_moved_his_story() -> void:
 	s.tick = 13
 	FactionSystem.found(data, s, BROTHER, "petition", 60, [])
-	s.factions[BROTHER].told = "petition"
+	Faction.edit_of(s, BROTHER).told = "petition"
 	ChapterArcs.settle_month(data, s)
 	s.tick = 15
 	FactionSystem.enter(s, s.factions[BROTHER], CORINA, 60, false, Msg.make("faction.reason.stronger"))
@@ -122,7 +122,7 @@ func test_a_lost_town_moves_the_wars_story() -> void:
 func test_an_ended_story_says_why_and_asks_for_nothing() -> void:
 	s.tick = 26
 	FactionSystem.found(data, s, BROTHER, "conspiracy", 75, [CORINA])
-	s.factions[BROTHER].heard["conspiracy"] = 26
+	Faction.edit_of(s, BROTHER).heard["conspiracy"] = 26
 	__answer("c0_32", "arrest")
 	var story := __story(s, BROTHER)
 	assert_true(story.ended)

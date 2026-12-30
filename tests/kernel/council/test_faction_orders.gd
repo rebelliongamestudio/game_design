@@ -34,7 +34,7 @@ func before_each() -> void:
 
 
 func __party() -> Faction:
-	return s.factions[PARTY]
+	return Faction.edit_of(s, PARTY)
 
 
 func __goes(who: String) -> int:
@@ -153,7 +153,7 @@ func test_a_member_who_is_bought_leaves_and_his_house_has_the_gold() -> void:
 	assert_gt(int(s.characters[EDGAR].opinion), his)
 	assert_lt(int(s.characters[DUKE].opinion), duke)
 	assert_lt(Tie.feeling(s, DUKE, EDGAR), tie)
-	assert_eq(__party().history.back().kind, Faction.Line.LEAVE)
+	assert_eq(__party().log.back().kind, Faction.Line.LEAVE)
 	assert_string_contains(__ledger(out), "Edgar")
 
 
