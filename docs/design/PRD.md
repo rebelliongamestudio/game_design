@@ -87,7 +87,6 @@ The prologue can be played from the coronation to its close, or to the loss of t
 
 | Missing | Requirement | Issue |
 |---|---|---|
-| Whether a host looks for another town when its own goes over to the rebels | FS-3 | #1232 |
 | Ladders, the mine and the breach of a besieged town on the map | Step 8 | #1336 |
 | The pictures of Acts II and III, the revolt's among them | AR-2 | #1639 |
 | The pictures of the random events | AR-2 | #1768 |

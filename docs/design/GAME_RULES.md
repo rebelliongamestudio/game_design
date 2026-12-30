@@ -451,6 +451,7 @@ The raider realm makes war by hosts. A host is several columns under one command
 - **The garrison** holds the town as the host did: the crown retakes it by beating the garrison, and the host outside does not lose it by going on or going home.
 - **A host that leaves a town** of its own will takes what food its columns can carry from the stores and burns the rest. One that is beaten there leaves them to the crown.
 - **A host held in a battle** on the day it would choose again keeps its target, and chooses when the battle lets it go.
+- **A host whose town stops being the king's** while it lies before it (the town goes over to the rebels, with whom the raiders are at peace) lifts the siege and chooses again the next day; it goes home only when nothing within its reach is worth taking.
 
 ### A host that is attacked
 
