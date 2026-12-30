@@ -132,7 +132,7 @@ func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
 	# Where a fresh day starts, before anything moves: kept in the day's own
 	# journal, so the day's news (works crossing a milestone, the
 	# letters that came) is measured from it even across a pause and a save.
-	var start: DayStart = DayStart.of(state) if state.day_resolution == null else null
+	var start: DayStart = DayStart.of(state, MissiveLog.last_id(state)) if state.day_resolution == null else null
 	if state.day_resolution != null:
 		var refusal: Variant = state.day_resolution.refusal()
 		if not refusal.is_empty():

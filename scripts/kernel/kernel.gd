@@ -500,7 +500,7 @@ func __advance_day(parts := 0) -> DayReply:
 		__day_ended = null
 		return held
 	var ended := state.absolute_day()
-	var now := DayStart.of(state)
+	var now := DayStart.of(state, MissiveLog.last_id(state))
 	var result := engine.resolve_day(state, false, parts)
 	__day_running = result.status == Progress.RUNNING
 	var reply := DayReply.new(result.status)
