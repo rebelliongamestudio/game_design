@@ -109,17 +109,6 @@ func test_the_log_survives_a_save() -> void:
 	assert_eq(StateRecord.save_list(copy.missives), StateRecord.save_list(s.missives))
 
 
-func test_an_old_save_has_an_empty_board() -> void:
-	var s := SuiteData.campaign(repo, 7)
-	var d: Dictionary = s.to_dict()
-	d.erase("missives")
-	d.erase("next_missive_id")
-	var old := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(d)))
-	assert_eq(old.missives, [])
-	assert_eq(MissiveLog.unread(old), 0)
-	assert_eq(MissiveLog.unseen(old), 0)
-
-
 ## the tab counts the letters not yet SEEN. The board shown
 ## sees every letter so far; a spy's report opened alone sees itself only.
 func test_unseen_counts_letters_above_the_seen_mark() -> void:
@@ -142,18 +131,6 @@ func test_unseen_counts_letters_above_the_seen_mark() -> void:
 	var copy := SuiteData.reloaded(s)
 	assert_eq(copy.missives_seen_id, b, "the mark is saved")
 	assert_eq(MissiveLog.unseen(copy), 1)
-
-
-func test_an_old_save_counts_every_letter_seen() -> void:
-	var s := SuiteData.campaign(repo, 7)
-	MissiveLog.add(repo, s, _m("credible", 3))
-	MissiveLog.add(repo, s, _m("rumour", 4))
-	var d: Dictionary = s.to_dict()
-	d.erase("missives_seen_id")
-	var old := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(d)))
-	assert_eq(old.missives_seen_id, old.next_missive_id)
-	assert_eq(MissiveLog.unseen(old), 0)
-	assert_eq(MissiveLog.unread(old), MissiveLog.unread(s), "read flags untouched")
 
 
 func test_the_tables() -> void:

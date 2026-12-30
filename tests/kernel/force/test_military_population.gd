@@ -152,7 +152,7 @@ func _service_refusal_reference(state: GameState, person: String) -> Dictionary:
 			if not MilitaryPopulation.promise_active(state, promise):
 				continue
 			var until_day := int(promise["until_day"])
-			var said := Msg.legacy(String(promise["reason"]))
+			var said: Dictionary = promise["reason"]
 			return Msg.make("order.refused.commander_promised", {"reason": said}) if until_day == 0 \
 				else Msg.make("order.refused.commander_promised_until", {"reason": said, "day": Calendar.date_of_day(until_day)})
 	return Msg.ok()
@@ -168,7 +168,7 @@ func test_service_refusal_looks_the_person_up_and_answers_the_same() -> void:
 	for i: int in 3000:
 		ledger.military_cohorts["cohort_%05d" % ((i * 7919) % 3000)] = MilitaryCohort.from_dict({"person_id": "other_%d" % (i % 40), "civilian_promises": []})
 	var promise := func(reason: String, count: int, until: int) -> Dictionary:
-		return {"reason": reason, "count": count, "until_day": until}
+		return {"reason": Msg.make("prisoner.agreed_not_to_fight", {"reason": reason}), "count": count, "until_day": until}
 	ledger.military_cohorts["cohort_02000"] = MilitaryCohort.from_dict({"person_id": "ser", "civilian_promises": [promise.call("Late oath", 1, 0)]})
 	ledger.military_cohorts["cohort_00900"] = MilitaryCohort.from_dict({"person_id": "ser", "civilian_promises": [
 		promise.call("Spent oath", 0, 0), promise.call("Lapsed oath", 1, today - 1), promise.call("Harvest oath", 1, today + 3)]})
@@ -176,7 +176,7 @@ func test_service_refusal_looks_the_person_up_and_answers_the_same() -> void:
 	ledger.military_cohorts["cohort_01500"] = MilitaryCohort.from_dict({"person_id": "ser", "civilian_promises": [promise.call("Open oath", 3, 0)]})
 	ledger.military_cohorts["cohort_00050"] = MilitaryCohort.from_dict({"person_id": "dame", "civilian_promises": [promise.call("Open oath", 3, 0)]})
 	assert_eq(MilitaryPopulation.service_refusal(ledger, "ser"), Msg.make("order.refused.commander_promised_until",
-		{"reason": Msg.legacy("Harvest oath"), "day": Calendar.date_of_day(today + 3)}),
+		{"reason": Msg.make("prisoner.agreed_not_to_fight", {"reason": "Harvest oath"}), "day": Calendar.date_of_day(today + 3)}),
 		"the first cohort by id that still holds a promise (cohort_00900), and its first live promise")
 	for person: String in ["ser", "dame", "other_3", "nobody", ""]:
 		assert_eq(MilitaryPopulation.service_refusal(ledger, person), _service_refusal_reference(ledger, person), person)

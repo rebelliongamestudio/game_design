@@ -256,7 +256,7 @@ func test_the_couched_lance_makes_the_charge_strike_harder() -> void:
 	assert_true(crowns, "the fixture's horse are the crown's")
 
 
-func test_a_save_keeps_it_and_an_older_one_has_chosen_nothing() -> void:
+func test_a_save_keeps_it() -> void:
 	__reach("renaissance")
 	sys.execute(__ask("bombard"), s)
 	var saved := s.to_dict()
@@ -264,5 +264,3 @@ func test_a_save_keeps_it_and_an_older_one_has_chosen_nothing() -> void:
 	assert_eq(JSON.stringify(back.to_dict()), JSON.stringify(saved))
 	assert_eq([Learnings.chosen(back, "renaissance", 1).code, Learnings.chosen(back, "renaissance", 1).ready_day()],
 		["bombard", Learnings.chosen(s, "renaissance", 1).ready_day()])
-	saved.erase("learning")
-	assert_eq(GameState.from_dict(saved).learning.size(), 0)

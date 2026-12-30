@@ -38,8 +38,7 @@ func __one_stands() -> bool:
 
 
 ## The battle whose end letter `m` tells and which opens by itself; -1 for any other letter. The letter of a
-## quiet battle, or of a field left on the envoys' terms, is a letter like the rest, and so is a report that a
-## rider of an older save brings: its result opens from it.
+## quiet battle, or of a field left on the envoys' terms, is a letter like the rest: its result opens from it.
 static func __fought_end(m: Missive) -> int:
 	if m.kind != "battle" or m.battle == null:
 		return -1

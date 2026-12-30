@@ -45,8 +45,3 @@ func test_location_survives_save_round_trip() -> void:
 	state.people.current_location = "high_street"
 	var restored := SuiteData.reloaded(state)
 	assert_eq(restored.people.current_location, "high_street")
-
-func test_pre_location_save_defaults_to_council_chamber() -> void:
-	var d := state.to_dict()
-	d.erase("current_location")
-	assert_eq(GameState.from_dict(d).people.current_location, "council_chamber")

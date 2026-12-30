@@ -70,7 +70,7 @@ func test_a_rise_is_held_while_locked() -> void:
 	ForeignRealm.edit_of(s, "corwyn").host_day = s.absolute_day() - int(data.bal("standing_lock_days"))
 	assert_false(ForeignCourts.locked(data, s, "corwyn"), "no host in the realm and the months have passed")
 
-func test_an_old_save_seeds_the_realms() -> void:
+func test_a_reign_without_a_realm_gets_it() -> void:
 	var d := s.to_dict()
 	d.erase("realms")
 	var old := SuiteData.load_save(data, d)

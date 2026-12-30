@@ -258,8 +258,7 @@ func test_ensure_counts_a_captured_or_placeless_house_regiment_at_home() -> void
 ## check runs before each order's own checks, so the rest of its params do not matter.
 func _orders_to(code: String) -> Array:
 	var out: Array = []
-	for action: String in ["ARMY_MARCH", "ARMY_GARRISON", "ARMY_SEAT", "ARMY_STANCE",
-			"BATTLE_FORMATION", "SUPPLY_POINT_SET"]:
+	for action: String in ["ARMY_MARCH", "ARMY_GARRISON", "ARMY_SEAT", "ARMY_STANCE", "SUPPLY_POINT_SET"]:
 		out.append(ActionRequest.make(action, {"regiment": code}))
 	out.append(ActionRequest.make("BATTLE_ORDER", {"regiment": code, "request_id": "t1", "battle_id": 1, "kind": "hold"}))
 	out.append(ActionRequest.make("BATTLE_TASK", {"regiment": code, "request_id": "t2", "battle_id": 1, "task": "hold"}))

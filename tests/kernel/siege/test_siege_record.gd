@@ -130,16 +130,6 @@ func test_round_trip() -> void:
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
 
 
-func test_absent_keys_load_empty() -> void:
-	var s := SuiteData.campaign(repo, 7)
-	var d := s.to_dict()
-	d.erase("sieges")
-	d.erase("siege_next_id")
-	var back := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(d)))
-	assert_true(back.sieges.is_empty())
-	assert_eq(back.siege_next_id, 0)
-
-
 ## A record of a save from before had a figure by which the town gave way: it is read past.
 func test_an_older_records_progress_is_dropped() -> void:
 	var row := Siege.opened("t", "a", "d", 3, true).to_dict()

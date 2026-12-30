@@ -254,9 +254,6 @@ func test_tolls_are_a_modest_share_of_the_crowns_tax() -> void:
 func test_closed_routes_survive_a_save() -> void:
 	s.closed_routes = ["x"]
 	assert_eq(SuiteData.reloaded(s).closed_routes, ["x"])
-	var d := s.to_dict()
-	d.erase("closed_routes")
-	assert_eq(GameState.from_dict(d).closed_routes, [], "an old save has every route open")
 
 func test_routes_are_deterministic() -> void:
 	var a := MarketSystem.routes(data, s)

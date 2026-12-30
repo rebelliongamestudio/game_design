@@ -136,9 +136,6 @@ func test_workshop_rates_survive_a_save() -> void:
 	assert_eq(WorkshopSystem.rate_of(back, cell), 500)
 	WorkshopSystem.set_rate(back, cell, 1000)
 	assert_does_not_have(back.land.tables()["workshop_rate"], str(cell), "full is the default and is not stored")
-	var old := s.to_dict()
-	old.erase("workshop_rate")
-	assert_eq(WorkshopSystem.rate_of(SuiteData.load_save(data, old), cell), 1000, "an old save runs every workshop in full")
 
 ## A rate never outlives its workshop.
 func test_a_demolished_workshop_forgets_its_rate() -> void:

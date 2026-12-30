@@ -88,18 +88,6 @@ func test_ownership_survives_the_save() -> void:
 	assert_eq(restored.land.realm_of(mine[0]), _raider())
 	assert_eq(restored.territory_log.size(), 1, "and so does the reason")
 
-## Saves written before territory could move carry neither key.
-func test_a_pre_territory_save_loads_as_the_packs_map() -> void:
-	var d := state.to_dict()
-	d.erase("province_owner")
-	d.erase("territory_log")
-	var restored := SuiteData.load_save(data, d)
-	assert_not_null(restored, "the old save still loads")
-	assert_true(restored.land.provinces_moved().is_empty())
-	for code: String in data.provinces:
-		assert_eq(restored.land.realm_of(code),
-			data.provinces[code].kingdom_code)
-
 ## The label follows the territory, so a kingdom that loses its edge provinces
 ## has its name drawn over what it still holds.
 func test_the_label_anchor_moves_with_the_territory() -> void:
