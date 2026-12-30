@@ -14,7 +14,7 @@ const TERM_THEIRS: Array[String] = ["card.taken.term_theirs", "card.taken.term_t
 ## stands till the day is settled (SiegeSystem).
 static func __held(repo: DataRepository, state: GameState, town: String) -> Occupation:
 	var held: Occupation = state.occupations.get(town) if state != null else null
-	return held if held != null and TownLand.realm_of(repo, state, town) != held.occupier else null
+	return held if held != null and LandMap.land(repo, state).realm_of_town(town) != held.occupier else null
 
 
 ## The line under the town's name: where it lies, and that it is held by arms.
@@ -36,7 +36,7 @@ static func is_ours(repo: DataRepository, state: GameState, town: String) -> boo
 	return held != null and held.occupier == repo.resolve_realm("player_realm")
 
 
-static func say(card: FactCard.Land, repo: DataRepository, state: GameState) -> void:
+static func say(card: FactCard.OfLand, repo: DataRepository, state: GameState) -> void:
 	var held := __held(repo, state, card.code)
 	if held == null:
 		return
@@ -64,7 +64,7 @@ static func say(card: FactCard.Land, repo: DataRepository, state: GameState) -> 
 
 
 ## How long until the town is its holder's for good (TownPasses), or what keeps it from being so.
-static func __say_term(card: FactCard.Land, repo: DataRepository, state: GameState, ours: bool) -> void:
+static func __say_term(card: FactCard.OfLand, repo: DataRepository, state: GameState, ours: bool) -> void:
 	if not TownPasses.counts(repo, state, card.code):
 		return
 	var days := TownPasses.days_left(repo, state, card.code)

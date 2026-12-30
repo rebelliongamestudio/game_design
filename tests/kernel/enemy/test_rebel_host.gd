@@ -124,8 +124,7 @@ func test_a_beaten_host_comes_again() -> void:
 func test_its_own_land_feeds_it_and_no_other() -> void:
 	__clear_the_field()
 	var code := HostMind.columns_of(s, host)[0]
-	assert_true(EnemyMuster.fed_by_the_land(repo, s, host, code) == (MapOwnership.owner_of(repo, s,
-		ArmyTerrain.province_of(repo, s, Units.row(repo, code, s))) == host))
+	assert_true(EnemyMuster.fed_by_the_land(repo, s, host, code) == (s.land.realm_of(ArmyTerrain.province_of(repo, s, Units.row(repo, code, s))) == host))
 	for at: Array in [[HostMind.home_m(repo, s, host), true], [Play.town_m(repo, TownStores.depot(repo, s)), false]]:
 		Play.place(repo, s, code, at[0], ArmySystem.ORDER_STANDBY)
 		var before := s.foes[code].supplies

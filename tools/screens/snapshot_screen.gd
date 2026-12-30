@@ -239,10 +239,6 @@ var _hour := -1.0
 ## the 3D map — the look only, the kernel's
 ## weather is untouched.
 var _weather := ""
-
-## --waste PROVINCE[,MONTHS] (with --screen root): the crown has laid that province waste (ScorchedLand), so many
-## months ago (none without it).
-var _waste := PackedStringArray()
 ## --march3d fx,fy (with --screen root) plays the player's march:
 ## a left click on the first regiment's
 ## piece opens its orders (with --box3d a right click on the first one selected, so
@@ -633,8 +629,6 @@ func _ready() -> void:
 		elif args[i] == "--hover3d":
 			var hparts := args[i + 1].split(",")
 			_hover3d = Vector2(float(hparts[0]), float(hparts[1]))
-		elif args[i] == "--waste":
-			_waste = args[i + 1].split(",")
 		elif args[i] == "--weather":
 			_weather = args[i + 1]
 		elif args[i] == "--hour":
@@ -890,8 +884,6 @@ func _ready() -> void:
 			return
 	else:
 		session.run(&"start_campaign", [_seed])
-	if not _waste.is_empty():
-		BattleStage.lay_waste(session, _waste[0], int(_waste[1]) if _waste.size() > 1 else 0)
 	if _summoned:
 		session.fixture(func(s: GameState) -> void: SuiteData.summoned(session.kernel.data, s))
 	if _figure != "":
@@ -1429,7 +1421,7 @@ func _process(delta: float) -> void:
 					session.run(&"try_execute", [ActionRequest.make("MANOR_BUILD", {"manor": cell, "building": _build})])
 					session.fixture(func(s: GameState) -> void: s.day = mini(session.kernel.state.day + 5, Calendar.DAYS_PER_TICK))
 				_root.current_screen.map3d_view().look_at_pack(
-					MapTerrain.cell_center(session.kernel.data, session.kernel.data.cells[cell]))
+					MapCoords.cell_center(session.kernel.data, session.kernel.data.cells[cell]))
 				_root.current_screen.map3d_view().select_object(MapTarget.manor(cell))
 				_root.current_screen.detail_panel().show_manor(cell)
 		if _realm_page != "" and _root.current_screen is CourtScreen:

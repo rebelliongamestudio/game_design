@@ -236,7 +236,7 @@ func test_the_last_fit_man_frees_the_cell() -> void:
 
 func test_the_same_save_gives_the_same_round() -> void:
 	var f := _field(3, 3)
-	var twin := GameState.from_dict(JSON.parse_string(JSON.stringify(f["state"].to_dict())))
+	var twin := SuiteData.reloaded(f["state"])
 	assert_eq(StateRecord.save_list(BattleDay.settle_day(repo, twin)), StateRecord.save_list(BattleDay.settle_day(repo, f["state"])))
 	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f["state"]))
 

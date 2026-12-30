@@ -56,7 +56,7 @@ func test_a_double_clicked_province_opens_frames_and_closes() -> void:
 	await wait_process_frames(1)
 	var manors := screen.picture().stars.filter(func(n: LedgerPicture.Star) -> bool:
 		return n.type == "manor")
-	assert_eq(manors.size(), MapManors.manors_of_province(session.kernel.data, home, session.kernel.state).size(), "its manors stand")
+	assert_eq(manors.size(), session.kernel.state.land.manors_of(home).size(), "its manors stand")
 	assert_true(screen.opened().has(home))
 	var detail := screen.card()
 	assert_true(detail.has_content(), "the province's card")

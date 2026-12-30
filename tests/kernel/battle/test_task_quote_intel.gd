@@ -1,5 +1,6 @@
 extends GutTest
 ## A task quote can use current enemy condition only under royal observation.
+const SuiteData := preload("res://tests/suite_data.gd")
 const ViewTests := preload("res://tests/kernel/battle/test_task_view_intel.gd")
 const Rows := preload("res://tests/view_rows.gd")
 const WarrantRider := preload("res://tests/fixtures/warrant_rider.gd")
@@ -35,7 +36,7 @@ func test_hidden_personnel_capture_and_position_preserve_quote_and_json_replay()
 			"position": Regiment.edit_of(f.state, f.enemy).x_m -= 100000
 		assert_eq(Rows.of(_quote(f)), Rows.of(before), "Unobserved " + change + " cannot change a quote")
 		var hidden := JSON.stringify(f.state.to_dict())
-		f.state = GameState.from_dict(JSON.parse_string(hidden))
+		f.state = SuiteData.load_save(f.repo, JSON.parse_string(hidden))
 		assert_eq(Rows.of(_quote(f)), Rows.of(before), "Equal observer evidence survives JSON: " + change)
 		assert_eq(JSON.stringify(f.state.to_dict()), hidden, "Replay preview is read-only")
 		if change != "position":

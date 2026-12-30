@@ -133,7 +133,7 @@ func test_who_sits_in_the_exiles_chair_speaks_of_their_work() -> void:
 func test_the_same_save_says_the_same() -> void:
 	TestDeeds.report(s, 1, false, 410)
 	TestDeeds.report(s, 2, true, 80, 200)
-	var twin := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var twin := SuiteData.reloaded(s)
 	for month in range(10, 20):
 		__month(month)
 	var one := StateRecord.save_list(s.remarks)

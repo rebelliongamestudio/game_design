@@ -213,8 +213,8 @@ func test_fit_permille_and_power_count_the_dead() -> void:
 	reg.infantry = 1000
 	assert_true(Personnel.replace(repo, s, code, 1000).is_ok())
 	assert_eq(ArmySystem.personnel_capacity(repo, reg), 1000)
-	var other := GameState.from_dict(s.to_dict())
-	var dead := GameState.from_dict(s.to_dict())
+	var other := SuiteData.reloaded(s)
+	var dead := SuiteData.reloaded(s)
 	assert_true(Personnel.move(repo, s, code, "fit", "wounded", 100).is_ok())
 	assert_true(Personnel.move(repo, s, code, "fit", "dead", 50).is_ok())
 	assert_eq(ArmySystem.fit_permille(repo, s, code), 850)

@@ -52,7 +52,7 @@ static func action(repo: DataRepository, state: GameState, battle: Battle, code:
 ## attack closes with the other. Both keep to their tactics and lose heart as holders do.
 static func closes_in(repo: DataRepository, battle: Battle, code: String, action: UnitAction) -> bool:
 	var tactic := of(battle, code)
-	return tactic != "" and repo.battle_tactics[tactic].stance == "hold" and action.kind == "hold" and not action.living_hold \
+	return tactic != "" and repo.battle_tactics[tactic].stance == "hold" and action.kind == "hold" \
 		and code in battle.att.units and not battle.ground.reserves.has(code) \
 		and BattleLines.cell_of(battle, code).get("line", BattleCells.SECOND) == BattleCells.FRONT \
 		and BattleLines.opposite(battle, code) != ""

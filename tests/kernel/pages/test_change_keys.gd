@@ -191,11 +191,11 @@ func __person(id: String) -> Character:
 
 
 func __give_a_province() -> void:
-	MapOwnership.set_owner(repo, state, MapOwnership.provinces_of(repo, state, mine)[0], theirs, "a test")
+	MapOwnership.set_owner(repo, state, state.land.provinces_of(mine)[0], theirs, "a test")
 
 
 func __move_a_manor() -> void:
-	state.manor_province[str(repo.manors.keys()[0])] = "elsewhere"
+	state.land.join([repo.manors.keys()[0]], repo.provinces.keys()[-1])
 
 
 func __take_a_town() -> void:

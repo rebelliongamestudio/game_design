@@ -197,16 +197,16 @@ func test_the_home_town_refill_is_not_touched() -> void:
 func test_an_old_save_line_loads_and_breaks() -> void:
 	_place(3.5)
 	_no_cut()
-	var old := GameState.from_dict(s.to_dict())
+	var old := SuiteData.reloaded(s)
 	assert_eq(String(old.march.supply_lines[code].state), SupplyLines.FLOWING)
 	SupplyLines.day_step(repo, old)
 	assert_eq(String(old.march.supply_lines[code].state), SupplyLines.FLOWING)
 	assert_gt(int(old.march.supply_lines[code].m_drawn), 0)
 	_place(6.0)
-	var later := GameState.from_dict(s.to_dict())
+	var later := SuiteData.reloaded(s)
 	SupplyLines.day_step(repo, later)
 	assert_eq(String(later.march.supply_lines[code].state), SupplyLines.FRONT)
-	var back := GameState.from_dict(later.to_dict())
+	var back := SuiteData.reloaded(later)
 	assert_eq(String(back.march.supply_lines[code].state), "front")
 
 

@@ -34,7 +34,6 @@ func before_each() -> void:
 	state.military_rosters.clear()
 	state.military_cohorts.clear()
 	state.military_events.clear()
-	state.military_migration = null
 	state.army.recruitment_projects.clear()
 	state.battles.clear()
 	state.missives.clear()
@@ -134,13 +133,12 @@ func test_an_ended_levy_stays_ended_and_blocks_nothing() -> void:
 	var code := _regiment_with_levy()
 	Regiment.edit_of(state, code).tie.captured = true
 	_days(1)
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var saved := SuiteData.reloaded(state)
 	assert_eq(SaveLoad.state_hash(saved), SaveLoad.state_hash(state))
 	var books := _books()
 	_days(3)
 	assert_eq(_books(), books)
 	assert_eq(_letters().size(), 1)
-	assert_eq(MilitaryReorganization.reconcile(repo, state).status, Progress.COMPLETE)
 	assert_eq(RecruitmentSystem.recruit(repo, state, _order("levy", "reinforce", code, officer)).error, Msg.ok(), "the same order again is known")
 	assert_eq(_books(), books)
 
@@ -224,7 +222,6 @@ func test_recruits_join_a_regiment_that_lost_its_commander() -> void:
 		assert_eq(UnitRoster.commander_of(state, code), "", "nobody is appointed by it")
 		assert_eq(_books()["gold"], books["gold"], "nothing more is paid")
 		assert_eq(_letters(), [])
-		assert_eq(MilitaryReorganization.reconcile(repo, state).status, Progress.COMPLETE)
 		assert_eq(RecruitmentSystem.recruit(repo, state, _order("next", "reinforce", code, spare)).error, Msg.ok())
 		_days(2)
 		assert_eq(UnitRoster.commander_of(state, code), spare)
@@ -235,7 +232,7 @@ func test_an_old_save_waiting_for_a_commander_goes_on() -> void:
 	var code := _regiment_with_levy()
 	_lose_the_commander(code, "wounded")
 	state.army.project_to_write("levy").close_day(state.absolute_day(), Msg.make("order.refused.recruit_commander_gone"))
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	state.tick += 20
 	_days(2)
 	assert_eq(_levy().status, "complete")
@@ -308,7 +305,7 @@ func test_an_old_save_with_a_waiting_levy_resolves() -> void:
 	var code := _regiment_with_levy()
 	Regiment.edit_of(state, code).tie.captured = true
 	state.army.project_to_write("levy").close_day(state.absolute_day(), Msg.make("order.refused.regiment_surrendered"))
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	state.tick += 20
 	var free := int(_books()["free"])
 	_days(1)

@@ -194,7 +194,7 @@ func test_the_cards_write_no_english_of_their_own() -> void:
 		p.show_province(code)
 		await wait_process_frames(1)
 		found.append_array(_offences(p))
-		var cells := MapManors.manors_of_province(repo, code, state)
+		var cells := state.land.manors_of(code)
 		for cell: int in [cells[0], cells[cells.size() - 1]]:
 			p.show_manor(cell)
 			await wait_process_frames(1)
@@ -284,7 +284,7 @@ func test_an_open_screen_follows_a_change_of_language() -> void:
 	var tab := func(name: String) -> void: r.bottom_bar().button(name).pressed.emit()
 	var letter := _dues_letter()
 	var card := r.reign_screen().detail_panel()
-	var cell := int(MapManors.manors_of_province(session.kernel.data, MapManors.home_province(session.kernel.data, session.kernel.state), session.kernel.state)[0])
+	var cell := int(session.kernel.state.land.manors_of(MapManors.home_province(session.kernel.data, session.kernel.state))[0])
 	var opens := {"COURT": func() -> void: pass,
 		"PROVINCE": func() -> void: card.show_province(MapManors.home_province(session.kernel.data, session.kernel.state)),
 		"MANOR": func() -> void: card.show_manor(cell),
@@ -321,7 +321,7 @@ func test_an_open_stage_and_news_log_follow_a_change_of_language() -> void:
 			break
 		session.fixture(func(s: GameState) -> void:   # the spymaster has a matter whichever month it is
 			s.metrics["legitimacy"] = 30.0
-			s.advice.clear())
+			s.orders.advice.clear())
 		session.run(&"next_tick")
 	var data := session.kernel.data
 	var state := session.kernel.state

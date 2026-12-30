@@ -101,7 +101,7 @@ func test_a_lost_last_courier_files_the_reach_letter_with_the_short_count() -> v
 	# every courier but the first has delivered; the first's fuse runs out
 	var last: Courier = sent[0]
 	for c: Courier in sent.slice(1):
-		assert_eq(LawDecrees.deliver(repo, s, c).what, "delivered")
+		assert_eq(CourierArrivals.deliver(repo, s, c).what, "delivered")
 	s.couriers = [last]
 	last.days = int(repo.bal("courier_max_days"))
 	var events := CourierArrivals.ride_day(repo, s)
@@ -180,7 +180,7 @@ func test_a_stale_courier_of_an_older_decree_closes_nothing() -> void:
 	# the newer decree's couriers are delivered first, where they rode
 	var newer_id: int = newer[0].first().decree_id
 	for c: Courier in newer:
-		assert_eq(LawDecrees.deliver(repo, s, c).what, "delivered")
+		assert_eq(CourierArrivals.deliver(repo, s, c).what, "delivered")
 	s.couriers = s.couriers.filter(func(c: Courier) -> bool: return c.first().decree_id != newer_id)
 	assert_eq(s.couriers.size(), old.size(), "the older decree's couriers still ride")
 	# the ride's own events (a weather delay, "slow", is said by no one here)
@@ -190,7 +190,7 @@ func test_a_stale_courier_of_an_older_decree_closes_nothing() -> void:
 		assert_eq(e.what, "stale", "set aside: a newer decree stands there")
 		assert_null((e as CourierRide.Decree).reach, "a courier of an older decree closes nothing")
 	assert_true(_reach_letters().is_empty(), "and files no reach letter")
-	for code: String in MapOwnership.provinces_of(repo, s, realm):
+	for code: String in s.land.provinces_of(realm):
 		assert_eq(LawSystem.value(repo, s, "tax_rate", code), "4", code + " keeps the newer decree")
 	var lines := Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, events)))
 	assert_eq(lines, ["%d couriers of the decree on Tax rate were set aside." % old.size()],

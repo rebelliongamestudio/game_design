@@ -108,7 +108,7 @@ func test_a_choice_costs_its_gold_and_the_other_score_and_closes_the_tier() -> v
 func test_the_outcome_says_what_was_paid_begun_and_lost() -> void:
 	__reach("renaissance")
 	sys.execute(__ask("masons_school"), s)
-	var effects: Array[Effect] = s.recent_outcomes[-1].effects
+	var effects: Array[Effect] = s.orders.recent_outcomes[-1].effects
 	var said := effects.map(func(e: Effect) -> String: return Words.text(NameAnswers.of(repo, s), e.reason))
 	assert_eq(said, ["The Masons' School: its price", "The Masons' School: mastered in 120 days", "the realm chose to learn: The Masons' School"])
 
@@ -260,7 +260,7 @@ func test_a_save_keeps_it_and_an_older_one_has_chosen_nothing() -> void:
 	__reach("renaissance")
 	sys.execute(__ask("bombard"), s)
 	var saved := s.to_dict()
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	var back := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 	assert_eq(JSON.stringify(back.to_dict()), JSON.stringify(saved))
 	assert_eq([Learnings.chosen(back, "renaissance", 1).code, Learnings.chosen(back, "renaissance", 1).ready_day()],
 		["bombard", Learnings.chosen(s, "renaissance", 1).ready_day()])

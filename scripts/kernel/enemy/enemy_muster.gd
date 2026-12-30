@@ -105,7 +105,7 @@ static func fed_by_the_land(repo: DataRepository, state: GameState, host: String
 	if not HostMind.is_rebels(state, host):
 		return HostRoad.has_one(repo, state, host) and (__is_home(repo, state, host, code) or __is_in_town_of_ours(repo, state, host, code))
 	var column := Units.row(repo, code, state)
-	return MapOwnership.owner_of(repo, state, ArmyTerrain.province_of(repo, state, column)) == column.kingdom_code
+	return state.land.realm_of(ArmyTerrain.province_of(repo, state, column)) == column.kingdom_code
 
 
 ## Each of the host's columns at its camp has at least the supplies it would start a campaign with: as far as its
@@ -125,7 +125,7 @@ static func __all_home(repo: DataRepository, state: GameState, host: String) -> 
 static func __is_in_town_of_ours(repo: DataRepository, state: GameState, host: String, code: String) -> bool:
 	var mind := HostMind.of(state, host)
 	return mind.mode == HostMind.MODE_HOLD and mind.target_kind == HostMind.KIND_TOWN \
-		and TownLand.realm_of(repo, state, mind.target_id) == Units.row(repo, code, state).kingdom_code \
+		and state.land.realm_of_town(mind.target_id) == Units.row(repo, code, state).kingdom_code \
 		and MapCoords.within_m(state.foes[code].at(), MapManors.target_point_m(repo, HostMind.KIND_TOWN, mind.target_id), SiegeGround.reach_m(repo, mind.target_id))
 
 

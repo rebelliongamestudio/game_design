@@ -186,5 +186,5 @@ func test_beaten_there_it_leaves_the_crown_the_stores() -> void:
 func test_the_save_keeps_its_hunger_and_says_nothing_of_a_fed_one() -> void:
 	assert_false(__mind().to_dict().has("hunger"))
 	HostMind.edit_of(s, main).end_hungry("none", true)
-	var back := GameState.from_dict(s.to_dict()).ai_hosts[main]
+	var back := SuiteData.reloaded(s).ai_hosts[main]
 	assert_eq([back.hunger, back.empty_days], ["none", 1])

@@ -102,10 +102,10 @@ static func _land_centres(repo: DataRepository) -> Array:
 		if MapTerrain.is_water(cell) or (cell["vertex_ids"] as PackedInt32Array).size() < 3:
 			continue
 		var prov := repo.manor(id).province_code
-		var kd := MapOwnership.owner_of(repo, null, prov)
+		var kd := LandMap.of(repo).begins.realm_of(prov)
 		# unclaimed land is land too (a sheet for every cell with land); it
 		# names no kingdom, so it only counts toward having a sheet
-		out.append({"at": MapTerrain.cell_center(repo, cell), "kingdom": kd})
+		out.append({"at": MapCoords.cell_center(repo, cell), "kingdom": kd})
 	return out
 
 

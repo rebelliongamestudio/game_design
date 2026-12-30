@@ -443,7 +443,7 @@ func test_campaign_continues_after_losing_a_town() -> void:
 	assert_gt(s.tick, tick0, "the month turned")
 	assert_true(fired.has(DefeatSystem.EVENT_ID), "the beat was played at the month's roll: %s" % [fired])
 	# the save holds, the loss with it
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_list(back.town_losses), StateRecord.save_list(s.town_losses), "the loss survives the save")
 	assert_eq(back.absolute_day(), s.absolute_day())
 	_day(engine, back)

@@ -67,7 +67,7 @@ func test_a_deployed_draft_does_not_say_it_was_set_aside() -> void:
 	session.news_published.connect(listen)
 	session.run(&"deploy_drafts")
 	session.news_published.disconnect(listen)
-	var outcome: OrderOutcome = session.kernel.state.recent_outcomes.back()
+	var outcome: OrderOutcome = session.kernel.state.orders.recent_outcomes.back()
 	assert_eq(outcome.reasons_under("war_draft"), [])
 
 

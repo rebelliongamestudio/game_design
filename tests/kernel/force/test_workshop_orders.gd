@@ -11,7 +11,7 @@ func before_each() -> void:
 	data = SuiteData.repo()
 	s = SuiteData.campaign(data, 42)
 	sys = ActionSystem.new(data)
-	cell = int(MapManors.manors_of_province(data, MapManors.home_province(data, s), s)[0])
+	cell = int(s.land.manors_of(MapManors.home_province(data, s))[0])
 	ManorBuildings.build(data, s, cell, ManorBuildings.WORKSHOP, "a test workshop")
 
 func test_the_rate_is_set_and_costs_the_stewards_goodwill() -> void:
@@ -25,7 +25,7 @@ func test_the_rate_is_set_and_costs_the_stewards_goodwill() -> void:
 func test_refusals() -> void:
 	assert_ne(sys.validate(ActionRequest.make("WORKSHOP_RATE", {"cell": cell, "rate": 700}), s), Msg.ok(), "no such rate")
 	assert_ne(sys.validate(ActionRequest.make("WORKSHOP_RATE", {"cell": cell, "rate": 1000}), s), Msg.ok(), "already in full")
-	var bare := int(MapManors.manors_of_province(data, MapManors.home_province(data, s), s)[1])
+	var bare := int(s.land.manors_of(MapManors.home_province(data, s))[1])
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("WORKSHOP_RATE", {"cell": bare, "rate": 0}), s)), "order.refused.no_workshop")
 
 ## A war workshop works for the LORD only while the crown holds its manor:
@@ -33,8 +33,8 @@ func test_refusals() -> void:
 func test_refused_on_a_manor_the_crown_does_not_hold() -> void:
 	var realm := data.resolve_realm("player_realm")
 	var family := ""
-	for province: String in MapOwnership.provinces_of(data, s, realm):
-		for c: int in MapManors.manors_of_province(data, province):
+	for province: String in s.land.provinces_of(realm):
+		for c: int in LandMap.of(data).begins.manors_of(province):
 			if not MapManors.is_crowns(data, s, c):
 				family = MapManors.owner_of(data, s, c)
 	assert_ne(family, "", "the realm has another house to sell to")

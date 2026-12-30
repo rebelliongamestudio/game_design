@@ -71,7 +71,7 @@ static func is_room(repo: DataRepository, need: int, use: int) -> bool:
 
 static func on_home_land(repo: DataRepository, state: GameState, at: Vector2) -> bool:
 	var cell := MapEconomy.cell_at(repo, at)
-	return cell >= 0 and Forage.land_kind(repo, state, MapManors.province_of(repo, cell, state)) == Forage.HOME
+	return cell >= 0 and Forage.land_kind(repo, state, state.land.province_of(cell)) == Forage.HOME
 
 
 ## Those of `towns` within `way_feed_reach_km` of `at` (pack px, straight line), the nearest first, a tie by code.

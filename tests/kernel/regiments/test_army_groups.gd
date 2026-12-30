@@ -102,29 +102,6 @@ func test_one_that_serves_the_king_again_by_then_stays() -> void:
 	assert_eq(ArmyGroup.find(state, id).members.size(), 2)
 
 
-## An earlier save has no news of a member lost since the day began: it is looked for as the save is loaded.
-func test_reconcile_finds_them_without_news() -> void:
-	var id := ArmyGroups.form(repo, state, [land[0], land[1], land[2]], "test").id
-	state.regiments.erase(land[2])
-	ArmyGroups.let_go(repo, state)
-	assert_eq(ArmyGroup.find(state, id).members.size(), 3)
-	ArmyGroups.reconcile(repo, state)
-	assert_eq(ArmyGroup.find(state, id).members, [land[0], land[1]] as Array[String])
-
-
-## A save made right after a regiment was sent home reads back as it was: it leaves its group in its turn, not at loading.
-func test_a_save_made_before_the_news_is_read_keeps_the_member_till_then() -> void:
-	var id := ArmyGroups.form(repo, state, [land[0], land[1], land[2]], "test").id
-	_kill(land[2], MilitaryRoster.living(state, land[2]))
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
-	ArmyGroups.reconcile(repo, back)
-	assert_eq(StateRecord.save_list(back.army.army_groups), StateRecord.save_list(state.army.army_groups))
-	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(state))
-	for one: GameState in [state, back]:
-		ArmyGroups.let_go(repo, one)
-		assert_eq(ArmyGroup.find(one, id).members, [land[0], land[1]] as Array[String])
-
-
 func _kill(code: String, men: int) -> void:
 	for from: String in ["fit", "wounded"]:
 		var some := mini(men, People.count(state, code, from))
@@ -144,7 +121,7 @@ func test_split_leaves() -> void:
 
 func test_save_round_trip() -> void:
 	var id := ArmyGroups.form(repo, state, [land[0], land[1]], "test").id
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var back := SuiteData.reloaded(state)
 	assert_eq(StateRecord.save_list(back.army.army_groups), StateRecord.save_list(state.army.army_groups))
 	assert_eq(back.army.army_group_next_id, 1)
 	assert_eq(StateRecord.save_list(back.army.army_group_log), StateRecord.save_list(state.army.army_group_log))

@@ -273,7 +273,7 @@ static func _take(repo: DataRepository, state: GameState, h: String) -> Dictiona
 ## (GameState.forage_stripped) has so much the less food to take.
 static func _feed(repo: DataRepository, state: GameState, h: String, cell: int, take: int) -> Dictionary:
 	var gp := int(repo.bal("army_supply_gold_permille"))
-	var stripped := clampi(int(state.forage_stripped.get(MapManors.province_of(repo, cell, state), 0)), 0, 1000)
+	var stripped := clampi(int(state.forage_stripped.get(state.land.province_of(cell), 0)), 0, 1000)
 	@warning_ignore("integer_division")  # whole units
 	var units := food_units(take, int(repo.bal("raid_supply_permille")), gp) * (1000 - stripped) / 1000
 	var live := ArmySystem.live_regiments(repo, state, h)

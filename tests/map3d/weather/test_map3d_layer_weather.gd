@@ -213,7 +213,7 @@ func test_a_blend_never_turns_toward_a_field_still_being_built() -> void:
 
 ## `province` lies waste since `ago` months.
 func _burn(province: String, ago := 0) -> void:
-	Hazards.add(state, ScorchedLand.hazard_of(province), ScorchedLand.HAZARD_KIND, "", Array(MapManors.manors_of_province(repo, province, state)),
+	Hazards.add(state, ScorchedLand.hazard_of(province), ScorchedLand.HAZARD_KIND, "", Array(state.land.manors_of(province)),
 		state.tick - ago, state.tick - ago + 10, "waste")
 
 

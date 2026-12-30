@@ -340,31 +340,6 @@ static func gold_of(repo: DataRepository, state: GameState, regiments: Array) ->
 	return gold
 
 
-## Why the order `req` cannot be given now, or Msg.ok().
-static func refusal(repo: DataRepository, state: GameState, req: ActionRequest) -> Dictionary:
-	var from := str(req.params.get("from", ""))
-	var town := str(req.params.get("town", ""))
-	var regiments: Variant = req.params.get("regiments", [])
-	if not regiments is Array or (regiments as Array).is_empty():
-		return Msg.make("order.refused.none_draw_on", {"town": from if from != UNFED else town})
-	if not TownStores.is_realm_town(repo, state, town):
-		return Msg.make("order.refused.not_realm_town", {"town": town})
-	var drawing := fed_by(repo, state, from)
-	for code: Variant in regiments:
-		if from == UNFED:
-			if not is_unfed(repo, state, str(code)):
-				return Msg.make("order.refused.is_fed", {"regiment": str(code)})
-		elif not str(code) in drawing:
-			return Msg.make("order.refused.not_drawing", {"regiment": str(code), "town": from})
-		var why := SupplyLines.may_supply(repo, state, str(code), town)
-		if not Msg.is_ok(why):
-			return why
-	var gold := gold_of(repo, state, regiments)
-	if Purses.available_gold(state) < gold:
-		return Purses.too_dear(state, gold, Msg.make("order.refused.no_gold", {"action": repo.action_named(ORDER), "gold": gold}))
-	return Msg.ok()
-
-
 ## What the lines take from each town but `from` in a month, one that is to change counted at its new town.
 static func pledged(repo: DataRepository, state: GameState, from: String) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}

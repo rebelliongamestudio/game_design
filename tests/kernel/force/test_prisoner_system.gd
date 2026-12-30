@@ -149,13 +149,13 @@ func test_save_round_trip_replays_custody_and_defaults_old_keys() -> void:
 	record.personnel.att.fit = 3
 	state.battle_records.append(record)
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(state.to_dict()))
-	var restored := GameState.from_dict(saved)
+	var restored := SuiteData.load_save(repo, saved)
 	assert_eq(StateRecord.save_list(restored.prisoner_batches), StateRecord.save_list(state.prisoner_batches))
 	assert_eq(StateRecord.save_table(restored.prisoner_events), StateRecord.save_table(state.prisoner_events))
 	assert_eq(StateRecord.save_list(restored.battle_records), StateRecord.save_list(state.battle_records))
 	for key: String in ["prisoner_batches", "prisoner_events", "battle_records"]:
 		saved.erase(key)
-	restored = GameState.from_dict(saved)
+	restored = SuiteData.load_save(repo, saved)
 	assert_true(restored.prisoner_batches.is_empty())
 	assert_true(restored.prisoner_events.is_empty())
 	assert_true(restored.battle_records.is_empty())
@@ -251,7 +251,7 @@ func test_saved_capture_replays_after_sources_and_holders_change() -> void:
 	request.receivers = {"u_a": 1}
 	var result := Prisoners.capture(f.repo, s, request)
 	assert_true(result.is_ok())
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var restored := SuiteData.reloaded(s)
 	restored.regiments.erase("u_a")
 	var before := restored.to_dict()
 	assert_eq(Prisoners.capture(f.repo, restored, request).batch_ids, result.batch_ids)
@@ -308,7 +308,7 @@ func test_an_older_saves_custody_is_read() -> void:
 	saved["prisoner_events"] = {
 		"capture_one": {"request": request.request().merged({"round": 2}), "result": {"status": "applied", "batch_ids": [batch.id], "personnel": 10}},
 		"defeat": {"request": defeat.merged({"after": []}), "result": {"status": "applied", "released": 4, "transferred": 6, "batch_ids": [batch.id]}}}
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	var restored := SuiteData.load_save(f.repo, JSON.parse_string(JSON.stringify(saved)))
 	var read := PrisonerBatch.find(restored, batch.id)
 	assert_eq([read.captor_code, read.initial_count, read.released_count, read.extra], ["u_a", 10, 10, {}])
 	assert_eq(Prisoners.capture(f.repo, restored, request).men, 10, "the same capture again")

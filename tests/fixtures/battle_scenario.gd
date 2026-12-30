@@ -55,7 +55,7 @@ static func formed(second := false) -> Dictionary:
 	return {"repo": repo, "state": s, "battle": b}
 
 static func roundtrip(state: GameState) -> GameState:
-	return GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	return SuiteData.reloaded(state)
 
 static func two_battles(repo: DataRepository, day: int) -> GameState:
 	var s := contact(repo, day)

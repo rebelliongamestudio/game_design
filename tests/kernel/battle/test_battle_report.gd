@@ -162,7 +162,7 @@ func test_the_next_letter_tells_the_days_between() -> void:
 		for figure: String in between:
 			between[figure] += int(_round_events(engine.day_battles)[0].results[m[1]].get(figure))
 	assert_gt(int(between["dead"]), 0, "the days between cost men")
-	s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	s = SuiteData.reloaded(s)
 	var battle: Battle = s.battles[0]
 	BattleLetters.route(repo, s, BattleNews.of_rows([{"kind": "break", "battle_id": battle.id, "codes": [m[1]]}]), [], [])
 	var letters := _battle_letters(s)

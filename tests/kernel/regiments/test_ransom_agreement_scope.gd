@@ -71,7 +71,7 @@ func test_unfrozen_disposition_checks_actual_holder_and_source_in_live_and_archi
 			if archived:
 				assert_not_null(BattleReport.snapshot(f.repo, f.state, survivor))
 				f.state.battles.clear()
-				f.state = GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+				f.state = SuiteData.reloaded(f.state)
 			for pair: Array in [["p1", "f1", true], ["f1", "p1", true], ["p1", "f2", false], ["p2", "f1", false], ["p2", "f2", false]]:
 				var batch := PrisonerBatch.new()
 				batch.holder_code = f[pair[0]]
@@ -97,7 +97,7 @@ func test_expiry_is_inclusive_and_capture_freezes_protection_through_json_and_re
 		assert_eq(PrisonerBatch.find(f.state, batch.id).holder_code, f.p2)
 		assert_false(PrisonerBatch.find(f.state, expired.id).ransom_protected, "transferring custody cannot create protection")
 		f.state.battles.clear()
-		f.state = GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+		f.state = SuiteData.reloaded(f.state)
 		var before: Dictionary = f.state.to_dict()
 		assert_eq(PrisonerSystem.capture(f.repo, f.state, request).batch_ids, [batch.id] as Array[String])
 		assert_eq(f.state.to_dict(), before, "saved receipt replays without another personnel move")
@@ -132,7 +132,7 @@ func test_frozen_original_pair_can_negotiate_and_settle_after_battle_removal() -
 	var unrelated := _capture(f, f.p2, f.f1, "unrelated")
 	f.state.battles.clear()
 	f.state.day += 1
-	f.state = GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	f.state = SuiteData.reloaded(f.state)
 	var payer := String(batch.origin_realm)
 	f.state.world["economy.kingdoms.%s.treasury" % payer] = 500
 	var proposal := {"id": "scope_ransom", "kind": "ransom", "batches": [{"batch_id": batch.id, "count": 1}],
@@ -152,7 +152,7 @@ func test_frozen_original_pair_can_negotiate_and_settle_after_battle_removal() -
 	assert_eq(PrisonerProposal.find(f.state, proposal.id).result.released, 1)
 	assert_eq(PrisonerBatch.find(f.state, batch.id).disposition, "released")
 	assert_eq(PrisonerBatch.find(f.state, unrelated.id).disposition, "held")
-	f.state = GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	f.state = SuiteData.reloaded(f.state)
 	before = f.state.to_dict()
 	assert_true(PrisonerDisposition.settle(f.repo, f.state, proposal.id).is_ok())
 	assert_eq(f.state.to_dict(), before)

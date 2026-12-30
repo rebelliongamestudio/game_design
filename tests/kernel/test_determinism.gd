@@ -35,7 +35,7 @@ func _run_campaign(seed_value: int, reload_at: int = -1) -> GameState:
 		if s.tick == reload_at:
 			var path := RunDir.dir("determinism").path_join("det_test.json")
 			SaveLoad.save_game(s, path)
-			s = SaveLoad.load_game(path)
+			s = SuiteData.load_file(data, path)
 		if s.pending_event != null:
 			engine.events.apply_choice(s.pending_event.choices[0].choice_id, s)
 	assert_eq(s.tick, MONTHS, "a question nobody answers stops the reign, and then nothing is compared")
@@ -60,7 +60,7 @@ func test_a_save_keeps_the_order_of_every_table() -> void:
 		s.army.unit_prize_gold[unit] = 1
 	var path := RunDir.dir("determinism").path_join("order.json")
 	SaveLoad.save_game(s, path)
-	var back := SaveLoad.load_game(path)
+	var back := SuiteData.load_file(data, path)
 	assert_eq(back.army.unit_prize_gold.keys(), ["u_98", "u_99", "u_100"])
 	var was := s.to_dict()
 	var is_now := back.to_dict()

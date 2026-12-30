@@ -35,8 +35,6 @@ var garrison_of := ""
 var militia_town := ""
 ## The crown's laws a foe has heard of, by the law's code.
 var received_laws: Dictionary[String, LawVersion] = {}
-## Why a split made this regiment: a message.
-var organization_reason: Variant = null
 ## The couriers' ids of the orders it was last given, -1 for none; 0 is an order placed on it
 ## with no courier (HouseLevies.on_its_own).
 var order_id := -1
@@ -348,7 +346,6 @@ class BattleTie:
 	## A charge being readied, or null.
 	var charge: Charge = null
 	var captured := false
-	var living_hold_battle := -1
 	## {foe_code: day}.
 	var contact_declined: Dictionary = {}
 	var disengaged_until := 0

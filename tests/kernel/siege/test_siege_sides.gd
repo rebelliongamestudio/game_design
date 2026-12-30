@@ -110,25 +110,6 @@ func test_capture_writes_one_occupation() -> void:
 	assert_false(s.ai_hosts[f.main].extra.has("occupied"), "nothing on the mind")
 
 
-func test_old_mind_occupation_migrates_once() -> void:
-	var f := _occupied()
-	var s: GameState = f.s
-	var town: String = f.town
-	var occ := s.occupations[town].to_dict()
-	occ.erase("stores")  # a mind kept none: TownStores.reconcile hands the town's entry over
-	occ.erase("days_held")  # nor a count: it begins anew
-	var mind: HostMind = s.ai_hosts[f.main]
-	mind.extra["occupied"] = (occ["cells"] as Dictionary).duplicate()
-	mind.extra["occupied_house"] = occ["house"]
-	s.occupations.clear()
-	SiegeOpening.migrate(repo, s)
-	assert_eq(StateRecord.save_table(s.occupations), {town: occ}, "the mind's occupation, as capture writes it")
-	assert_false(mind.extra.has("occupied") or mind.extra.has("occupied_house"), "the old keys go")
-	assert_not_null(s.military_migration.occupation, "logged")
-	SiegeOpening.migrate(repo, s)
-	assert_eq(StateRecord.save_table(s.occupations), {town: occ}, "a second run changes nothing")
-
-
 func test_reserve_leaving_does_not_free_the_town() -> void:
 	var f := _occupied()
 	var s: GameState = f.s
@@ -259,7 +240,7 @@ func test_crown_occupation_and_liberation_reasons() -> void:
 	assert_eq(MapOwnership.town_holder(repo, s, town), player, "the crown occupies it")
 	assert_eq(s.occupations[town].from, raider)
 	assert_eq(s.occupations[town].host, "")
-	assert_eq(MapOwnership.owner_of(repo, s, repo.burgs[town].province_code), raider, "no province moves")
+	assert_eq(s.land.realm_of(repo.burgs[town].province_code), raider, "no province moves")
 	assert_eq(_of(HostSieges.settle_day(repo, s, []), "siege_ours_liberated").size(), 0, "a quiet day held")
 	Play.place(repo, s, unit, away, ArmySystem.ORDER_STANDBY)
 	ev = HostSieges.settle_day(repo, s, [])

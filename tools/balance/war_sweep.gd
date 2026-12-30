@@ -47,7 +47,7 @@ func _initialize() -> void:
 		var path := "%s/%s_%s.json" % [__option("--saves", "."), wave, seed_text]
 		var state: GameState
 		if "--saves" in __args and not "--prepare" in __args:
-			state = SaveLoad.load_game(path)
+			state = SuiteData.load_file(__repo, path)
 		else:
 			state = __before_the_wave(int(seed_text))
 		if __stopped:
@@ -96,7 +96,7 @@ func __day(engine: TickEngine, state: GameState) -> void:
 		push_error("war_sweep: day %d stopped: %s" % [state.absolute_day(), out.error])
 		__stopped = true
 	while state.pending_event != null:
-		engine.events.apply_choice(state.pending_event.choices[0].choice_id, state)
+		engine.events.apply_choice(state.pending_event.choices[0].choice_id, state, state.orders.is_resting(CouncilDebates.RULE, state.tick))
 
 
 func __war(state: GameState, days: int) -> String:

@@ -123,5 +123,5 @@ func test_a_draft_keeps_its_waypoints_and_its_load() -> void:
 	straight.carry(carry)
 	assert_eq(WarDrafts.orders_of(repo, s, code, straight).size(), 1, "the load it already carries is no order")
 	assert_false(straight.to_dict().has("waypoints_m"), "a straight draft keeps none")
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(WarDraft.of(back, code).waypoints_m, [wm] as Array[Vector2i], "a draft's route survives the save")

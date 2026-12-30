@@ -12,14 +12,13 @@ func before_each() -> void:
 	state.military_cohorts.clear()
 	state.military_rosters.clear()
 	state.military_events.clear()
-	state.military_migration = null
 	state.army_roster.clear()
 	state.regiments.clear()
 	state.foes.clear()
 	repo.balance["recruitment_eligible_permille"] = 1000
 	repo.balance["army_noble_start_permille"] = 50
 	repo.balance["army_noble_cap_permille"] = 100
-	province = MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm"))[0]
+	province = state.land.provinces_of(repo.resolve_realm("player_realm"))[0]
 	state.world[_path(province, "rural_population")] = 1000
 	state.world[_path(province, "urban_population")] = 500
 	repo.commissions = {"char_captain_hale": repo.commissions["char_captain_hale"]}
@@ -92,7 +91,7 @@ func test_repeated_initialization_after_json_does_not_enlist_twice() -> void:
 	state.army_roster["u"] = _unit("u", "infantry", 100, [_source(province, "infantry", 100, 1)])
 	assert_true(_initialize().is_ok())
 	var before := SaveLoad.state_hash(state)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	assert_true(_initialize().is_ok())
 	assert_eq(SaveLoad.state_hash(state), before)
 	assert_eq(Roster.fit(state, "u"), 100)
@@ -150,7 +149,6 @@ func test_opening_partitions_personnel_before_capped_mobilization() -> void:
 		state.military_cohorts.clear()
 		state.military_rosters.clear()
 		state.military_events.clear()
-		state.military_migration = null
 		var result := _initialize()
 		assert_true(result.is_ok(), str(result.error))
 		var living: Array = []
@@ -201,3 +199,21 @@ func test_opening_never_consolidates_below_cap_sources() -> void:
 	assert_eq(state.army_roster.size(), 2)
 	assert_eq(Roster.living(state, "u"), 400)
 	assert_eq(Roster.living(state, "v"), 400)
+
+
+## A save whose people do not add up, or whose officer may not command, is refused as it is loaded.
+func test_an_army_that_does_not_hold_together_is_refused_at_loading() -> void:
+	state.army_roster["u"] = _unit("u", "infantry", 100, [_source(province, "infantry", 100, 1)])
+	assert_true(_initialize().is_ok())
+	assert_true(MilitaryBootstrap.check_loaded(repo, state).is_ok())
+	var saved := state.to_dict()
+	var id: String = state.military_cohorts.keys()[0]
+	for harm: Callable in [
+			func(s: GameState) -> void: s.military_cohorts[id].initial += 1,
+			func(s: GameState) -> void: s.military_cohorts[id].source_province = "unknown_province",
+			func(s: GameState) -> void: s.military_rosters["u"].commander_id = "you"]:
+		var broken := SuiteData.load_save(repo, saved)
+		harm.call(broken)
+		var before := SaveLoad.state_hash(broken)
+		assert_false(MilitaryBootstrap.check_loaded(repo, broken).is_ok())
+		assert_eq(SaveLoad.state_hash(broken), before)

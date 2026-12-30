@@ -214,7 +214,7 @@ func test_the_crown_knows_of_those_on_its_land_and_in_its_sight() -> void:
 	var abroad := Vector2i.ZERO
 	for town: String in repo.burgs:
 		var province := repo.province_of_burg(town)
-		if MapOwnership.owner_of(repo, s, province) != realm:
+		if s.land.realm_of(province) != realm:
 			abroad = MapCoords.pack_to_metres(repo, repo.burgs[town].at)
 			if not Sight.View.of(repo, s).sees(abroad):
 				break
@@ -227,7 +227,7 @@ func test_the_crown_knows_of_those_on_its_land_and_in_its_sight() -> void:
 func test_the_save_keeps_them_and_an_older_one_has_none() -> void:
 	AbandonedCamps.leave(s, field)
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(s.to_dict()))
-	var back := GameState.from_dict(saved)
+	var back := SuiteData.load_save(repo, saved)
 	assert_eq(StateRecord.save_list(back.march.abandoned_camps), StateRecord.save_list(s.march.abandoned_camps))
 	saved.erase("abandoned_camps")
 	assert_eq(GameState.from_dict(saved).march.abandoned_camps.size(), 0)

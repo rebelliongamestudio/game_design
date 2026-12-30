@@ -72,7 +72,7 @@ var __fires: Array[Map3DTownFires.Fire] = []  ## all that burn in the settlement
 var __flames: MultiMeshInstance3D
 var __piles: Dictionary[bool, MultiMeshInstance3D] = {}  ## the wood of the small fires and of the great
 var __lights: Array[OmniLight3D] = []
-var __towns: Array[Town] = []  ## the settlements shown that have fires
+var __towns: Array[BurningTown] = []  ## the settlements shown that have fires
 var __lit: Array[Seat] = []  ## where each light stands
 var __shadows := Map3DFireShadows.new()
 var __wait := 0.0
@@ -82,7 +82,7 @@ var __time := 0.0
 
 ## A settlement's fires taken together: their middle, and the farthest of them from it. Or a unit's
 ## one light, `carried` about.
-class Town:
+class BurningTown:
 	var carried: Map3DUnitFires.Light
 	var fires: Array[Map3DTownFires.Fire] = []
 	var middle := Vector3.ZERO
@@ -258,7 +258,7 @@ func __gather() -> void:
 	__fires.clear()
 	__towns.clear()
 	for code: String in __shown:
-		var town := Town.new()
+		var town := BurningTown.new()
 		town.fires.assign(__open.get(code, []))
 		if walls != null:
 			town.fires.append_array(walls.fires_of(code))
@@ -340,14 +340,14 @@ func __seat_lights(lamps: float) -> void:
 	if lamps > 0.0 and most > 0:
 		var eye := cam.target
 		var far := func(p: Vector3) -> float: return Vector2(p.x, p.z).distance_squared_to(eye)
-		var near: Array[Town] = __towns.filter(func(t: Town) -> bool: return far.call(t.middle) < light_view_m * light_view_m)
+		var near: Array[BurningTown] = __towns.filter(func(t: BurningTown) -> bool: return far.call(t.middle) < light_view_m * light_view_m)
 		for light: Map3DUnitFires.Light in armies.lights() if armies != null else []:
-			var unit := Town.new()
+			var unit := BurningTown.new()
 			unit.carried = light
 			unit.middle = light.node.global_position
 			if far.call(unit.middle) < light_view_m * light_view_m:
 				near.append(unit)
-		near.sort_custom(func(a: Town, b: Town) -> bool: return far.call(a.middle) < far.call(b.middle))
+		near.sort_custom(func(a: BurningTown, b: BurningTown) -> bool: return far.call(a.middle) < far.call(b.middle))
 		var glows := 0
 		for town in near:
 			if town.carried != null:

@@ -18,7 +18,7 @@ func before_each() -> void:
 
 ## `town` in the hands of `occupier` for `days` days, taken by hand: its manors his house's.
 func __taken(s: GameState, town: String, occupier: String, days := 0) -> void:
-	var house := MapManors.crown(s) if occupier == ours else Province.house_name_of(repo, repo.capital_of(raider).province_code)
+	var house := MapManors.crown(s) if occupier == ours else MapProvince.house_name_of(repo, repo.capital_of(raider).province_code)
 	var from := MapOwnership.town_holder(repo, s, town)
 	var cells := {}
 	for cell: int in SiegeSystem.taken_cells(repo, s, town):
@@ -32,7 +32,7 @@ func __town_of(s: GameState, realm: String) -> String:
 	var codes := repo.burgs.keys()
 	codes.sort()
 	for code: String in codes:
-		if MapOwnership.owner_of(repo, s, repo.province_of_burg(code)) != realm or code == repo.capital_of(realm).code:
+		if s.land.realm_of(repo.province_of_burg(code)) != realm or code == repo.capital_of(realm).code:
 			continue
 		var month := __all_of(s, code)
 		if month.tax > 9 and month.civil > 9 and month.strategic > 9:

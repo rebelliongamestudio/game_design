@@ -59,6 +59,7 @@ static func context(pack_id: String, with_terrain: bool = false) -> Map3DContext
 	var world: Node3D = world_of(scene) if with_terrain else null
 	var ctx := Map3DContext.new(r, meta, world)
 	var blank := GameState.new()
+	blank.land.lay(LandMap.of(r))
 	ctx.game.state_fn = func() -> GameState: return blank
 	ctx.qual.row = Map3DQuality.row("high")
 	ctx.cam.target = ctx.bounds.get_center()

@@ -246,7 +246,7 @@ func test_what_each_answer_to_the_petition_does() -> void:
 func test_a_faction_is_saved_as_it_stands() -> void:
 	FactionSystem.found(data, s, PARTY, "petition", 75, [CORINA, "?" + QUEEN])
 	__month()
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	var kept := back.factions[PARTY]
 	assert_eq(kept.to_dict(), __party().to_dict())
 	assert_eq(kept.members[QUEEN].hidden, true)
@@ -377,7 +377,7 @@ func test_the_queen_chooses() -> void:
 	assert_false(FactionSystem.leave(data, s, PARTY, QUEEN, "x"), "nor one who is no member")
 	FactionSystem.join(s, PARTY, QUEEN, 40, "x")
 	assert_true(FactionSystem.leave(data, s, PARTY, QUEEN, "x"))
-	assert_eq(GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict()))).factions[PARTY].left, [QUEEN] as Array[String])
+	assert_eq(SuiteData.reloaded(s).factions[PARTY].left, [QUEEN] as Array[String])
 	EventEffects.apply("faction_join:%s:%s:40:asked back" % [PARTY, QUEEN], s, data)
 	assert_true(__party().members.has(QUEEN))
 	assert_eq(__party().left.size(), 0, "one asked back is off the list")
@@ -499,7 +499,7 @@ func test_what_each_answer_to_the_conspiracy_does() -> void:
 		one.tick += 1
 		FactionCourse.settle_month(data, one)
 		assert_eq(FactionSystem.admin_capacity(data, one) < 0.0, choice in ["confront", "strike"], "what is over costs nothing: " + choice)
-		assert_eq(GameState.from_dict(JSON.parse_string(JSON.stringify(one.to_dict()))).factions[PARTY].over_tick, f.over_tick)
+		assert_eq(SuiteData.reloaded(one).factions[PARTY].over_tick, f.over_tick)
 
 
 ## The answers on offer in C0-32.
@@ -772,6 +772,6 @@ func test_a_brother_sent_away_does_not_come_again() -> void:
 	__answer(s, "c0_36", "refuse")
 	assert_eq(__party().members[DUKE].commitment, 73, "what he had left, and 15")
 	s.characters[DUKE].opinion = 100
-	s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	s = SuiteData.reloaded(s)
 	__month()
 	assert_eq(__due(s), [])

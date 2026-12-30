@@ -90,7 +90,7 @@ func test_a_known_hazard_is_hatched_and_named_and_an_unknown_is_not() -> void:
 	var r: Rect2 = s["rect"]
 	var cells: Array = []
 	for c: int in repo.cells:
-		if not MapTerrain.is_water(repo.cells[c]) and r.has_point(MapTerrain.cell_center(repo, repo.cells[c])):
+		if not MapTerrain.is_water(repo.cells[c]) and r.has_point(MapCoords.cell_center(repo, repo.cells[c])):
 			cells.append(c)
 		if cells.size() >= 3:
 			break
@@ -115,11 +115,11 @@ func test_a_hazards_name_sits_inside_one_of_its_cells_and_on_the_sheet() -> void
 	# two land cells at opposite corners of the sheet: their mean lies between them, in neither
 	var land: Array = []
 	for c: int in repo.cells:
-		if not MapTerrain.is_water(repo.cells[c]) and r.has_point(MapTerrain.cell_center(repo, repo.cells[c])):
+		if not MapTerrain.is_water(repo.cells[c]) and r.has_point(MapCoords.cell_center(repo, repo.cells[c])):
 			land.append(c)
 	land.sort_custom(func(a: int, b: int) -> bool:
-		var pa := MapTerrain.cell_center(repo, repo.cells[a])
-		var pb := MapTerrain.cell_center(repo, repo.cells[b])
+		var pa := MapCoords.cell_center(repo, repo.cells[a])
+		var pb := MapCoords.cell_center(repo, repo.cells[b])
 		return pa.x + pa.y < pb.x + pb.y)
 	var cells: Array = [land[0], land[land.size() - 1]]
 	Hazards.add(state, "hz", "Rebels", "Split Rebels", cells, state.tick, state.tick + 2, "test")

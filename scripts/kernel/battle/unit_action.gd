@@ -9,7 +9,6 @@ var kind := ""               ## hold, attack or retreat
 var reason: Variant = ""     ## why, a message
 var task_id := ""            ## the task it carries out, "" for its side's action
 @export_group(UNLESS_AT_REST)
-var living_hold := false     ## left behind to hold the living
 var standoff := false        ## the lines stand off: nobody strikes yet
 var close_defence := false   ## a shooter that defends itself instead of attacking
 @export_group(FLAT_PARTS)

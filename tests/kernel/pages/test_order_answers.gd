@@ -41,7 +41,7 @@ func test_offers_say_why_they_are_refused() -> void:
 
 
 func test_the_terms_of_waste_land() -> void:
-	var province: String = MapOwnership.provinces_of(k.data, k.state, k.data.resolve_realm("player_realm"))[0]
+	var province: String = k.state.land.provinces_of(k.data.resolve_realm("player_realm"))[0]
 	var by_rule := ScorchedLand.terms(k.data, k.state, province)
 	var card := k.orders.waste_terms(province)
 	var row := func(fact: FactCard.Fact) -> Array: return [fact.code, fact.label, fact.text, fact.warns]
@@ -100,10 +100,10 @@ func test_why_an_order_is_refused() -> void:
 func test_what_came_of_this_months_orders() -> void:
 	assert_eq(k.orders.outcomes_this_month(), [] as Array[OrderOutcome])
 	__run(&"fixture", [func(s: GameState) -> void:
-		s.recent_outcomes.append(OrderOutcome.new("LAW_SET", Msg.make("order.law"), "", {"law": "tax_rate", "value": 4}))
-		s.recent_outcomes.append(OrderOutcome.new("ARMY_DRILL"))])
+		s.orders.file(OrderOutcome.new("LAW_SET", Msg.make("order.law"), "", {"law": "tax_rate", "value": 4}))
+		s.orders.file(OrderOutcome.new("ARMY_DRILL"))])
 	var told := k.orders.outcomes_this_month()
 	assert_eq(told.map(func(o: OrderOutcome) -> String: return o.action_code), ["LAW_SET", "ARMY_DRILL"], "the oldest first")
-	assert_eq(told[0].to_dict(), k.state.recent_outcomes[0].to_dict())
+	assert_eq(told[0].to_dict(), k.state.orders.recent_outcomes[0].to_dict())
 	told[0].params["value"] = 9
-	assert_eq(int(k.state.recent_outcomes[0].params["value"]), 4, "a copy")
+	assert_eq(int(k.state.orders.recent_outcomes[0].params["value"]), 4, "a copy")

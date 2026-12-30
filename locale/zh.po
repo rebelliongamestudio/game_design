@@ -133,9 +133,6 @@ msgstr "并入{army}"
 msgid "army.group.reason.not_under_arms"
 msgstr "已不在役"
 
-msgid "army.group.reason.split_by_cap"
-msgstr "因在编人数上限而拆分"
-
 msgid "army.group.reason.too_few"
 msgstr "剩余军团过少"
 
@@ -184,9 +181,6 @@ msgstr "{town}的征召终止，众人返乡"
 msgid "army.personnel.assembly_enlisted"
 msgstr "在{town}有偿集结入伍"
 
-msgid "army.personnel.awaiting_noble"
-msgstr "整编后等待合格的现有贵族接任"
-
 msgid "army.personnel.battle_round"
 msgstr "{place}之战第 {day} 天：{outcome}；攻方{attacker_lower}，守方{defender_lower}"
 
@@ -216,9 +210,6 @@ msgstr "灾患致伤：{hazard}"
 
 msgid "army.personnel.imprisoned"
 msgstr "国王下令将其关入牢房"
-
-msgid "army.personnel.migration_appointed"
-msgstr "存档迁移时任命统领幸存人员"
 
 msgid "army.personnel.militia_broke"
 msgstr "{town}的民兵溃散"
@@ -252,9 +243,6 @@ msgstr "{town}依约开城"
 
 msgid "army.personnel.siege_yield"
 msgstr "{town}因饥馑而降"
-
-msgid "army.personnel.split_appointed"
-msgstr "任命统领因在编人数上限而拆出的部队"
 
 msgid "army.personnel.surrender_captured"
 msgstr "敌军统领接受投降；余下将士无论伤健，尽数被俘。"
@@ -877,12 +865,6 @@ msgstr "两处战斗合为一处：由{character}统领，{by}。"
 msgid "battle.reason.commander_chose"
 msgstr "{character}下了命令。{reason}"
 
-msgid "battle.reason.defend_engagement"
-msgstr "抵御当面之敌"
-
-msgid "battle.reason.detachment_holds"
-msgstr "新分出的部队坚守待命"
-
 msgid "battle.reason.discipline"
 msgstr "将士的纪律"
 
@@ -1002,9 +984,6 @@ msgstr "敌军已近身，只能贴身自卫"
 
 msgid "battle.reason.rear_guard"
 msgstr "后卫让出战场，丢下存粮，士气受挫"
-
-msgid "battle.reason.resume_engagement"
-msgstr "重返先前的战斗"
 
 msgid "battle.reason.rite_banner"
 msgstr "统兵之将以国王之名在军前升起王旗。"
@@ -1375,9 +1354,6 @@ msgstr "这个王国是用更新版本的游戏保存的，请更新游戏后继
 
 msgid "campaign.no_save"
 msgstr "没有找到存档。"
-
-msgid "campaign.organization"
-msgstr "无法恢复军队编制：{why}"
 
 msgid "campaign.outdated"
 msgstr "自该王国保存以来，军队编制规则已经改变；请开始新的统治。"
@@ -24811,9 +24787,6 @@ msgstr "募兵没有单独的目标人物。"
 
 msgid "order.refused.recruit_identity_in_use"
 msgstr "新部队的番号已被占用。"
-
-msgid "order.refused.recruit_migration_pending"
-msgstr "必须先理清军事迁移，才能募兵。"
 
 msgid "order.refused.recruit_needs_port"
 msgstr "该兵种必须在己方港口集结。"

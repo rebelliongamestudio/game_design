@@ -399,7 +399,7 @@ func _another_kingdom() -> String:
 
 
 func test_reconcile_forgets_a_lost_province_and_a_campless_town() -> void:
-	var held := MapOwnership.provinces_of(repo, s, realm)
+	var held := s.land.provinces_of(realm)
 	var camp := _a_camp()
 	var town := String(camp["town"])
 	var c := String(camp["unit"])
@@ -502,7 +502,7 @@ func test_a_camp_whose_units_all_carry_the_decree_is_told() -> void:
 
 
 func test_a_day_reconciles_the_laws() -> void:
-	var held := MapOwnership.provinces_of(repo, s, realm)
+	var held := s.land.provinces_of(realm)
 	var p := String(held[held.size() - 1])
 	MapOwnership.set_owner(repo, s, p, _another_kingdom(), "test: lost")
 	TickEngine.new(repo).advance_day(s)

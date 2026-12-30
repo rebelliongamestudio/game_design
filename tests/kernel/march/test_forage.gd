@@ -84,12 +84,13 @@ func test_land_kind() -> void:
 	assert_eq(Forage.land_kind(repo, state, prov), "home")
 	assert_eq(Forage.land_kind(repo, state, ""), "none")
 	var unheld := H.foreign_province(repo, state)
-	state.province_owner[unheld] = ""
+	var before := state.land.realm_of(unheld)
+	state.land.move_province(unheld, "")
 	assert_eq(Forage.land_kind(repo, state, unheld), "none", "a province nobody holds (spec §3.1)")
-	state.province_owner.erase(unheld)
+	state.land.move_province(unheld, before)
 	var foreign := H.foreign_province(repo, state)
 	assert_ne(foreign, "")
-	var holder := MapOwnership.owner_of(repo, state, foreign)
+	var holder := state.land.realm_of(foreign)
 	var cases := {"Enemy": "enemy", "Neutral": "grey", "Suspicion": "grey",
 		"Unknown": "grey", "Suzerain": "none", "Vassal": "none"}
 	for stance: String in cases:

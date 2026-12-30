@@ -260,9 +260,9 @@ func test_hazard_drags_the_march_too() -> void:
 	ArmyConduct.lay_hazard(repo, state, prov)
 	var kind_pace := HazardKind.find(repo, "Raided").pace_permille
 	assert_eq(kind_pace, 800)
-	var cells: Array = MapManors.manors_of_province(repo, prov, state)
+	var cells: Array = state.land.manors_of(prov)
 	assert_false(cells.is_empty())
-	var at := MapTerrain.cell_center(repo, repo.cells[int(cells[0])])
+	var at := MapCoords.cell_center(repo, repo.cells[int(cells[0])])
 	assert_eq(Hazards.at_cell(state, int(cells[0])).size(), 1)
 	assert_eq(Hazards.pace_permille(repo, state, at), 800)
 

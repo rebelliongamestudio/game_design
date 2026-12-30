@@ -218,7 +218,7 @@ func __tour() -> void:
 	court.toggle_realm_card()
 	for code: String in [home, foreign]:
 		await __open("PROVINCE", card.show_province.bind(code))
-		await __open("MANOR", card.show_manor.bind(int(MapManors.manors_of_province(repo, code, state)[0])))
+		await __open("MANOR", card.show_manor.bind(int(state.land.manors_of(code)[0])))
 	for realm: String in [mine, repo.provinces[foreign].kingdom_code]:
 		await __open("REALM", card.show_realm.bind(realm))
 		await __open("TOWN", card.show_card.bind(MapCards.burg_card(repo, state, repo.kingdoms[realm].capital_burg)))

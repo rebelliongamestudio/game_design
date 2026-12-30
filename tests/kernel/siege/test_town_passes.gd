@@ -23,7 +23,7 @@ func before_each() -> void:
 
 ## `town` in the hands of `occupier` for `days` that count, its manors his house's.
 func __take(town: String, occupier: String, days: int) -> void:
-	var house := MapManors.crown(s) if occupier == ours else Province.house_name_of(repo, repo.province_of_burg(repo.capital_of(raider).code))
+	var house := MapManors.crown(s) if occupier == ours else MapProvince.house_name_of(repo, repo.province_of_burg(repo.capital_of(raider).code))
 	var from := MapOwnership.town_holder(repo, s, town)
 	var cells := {}
 	for cell: int in SiegeSystem.taken_cells(repo, s, town):
@@ -39,8 +39,8 @@ func __town(realm: String, other: String, touches := true) -> String:
 	var codes := repo.burgs.keys()
 	codes.sort()
 	for code: String in codes:
-		var province := TownLand.province_of(repo, s, code)
-		if MapOwnership.owner_of(repo, s, province) == realm and TownLand.towns_in(repo, s, province).size() > 1 \
+		var province := s.land.province_of_town(code)
+		if s.land.realm_of(province) == realm and s.land.towns_of(province).size() > 1 \
 				and code != repo.capital_of(realm).code \
 				and Annexation.provinces_beside(repo, s, TownPasses.land_of(repo, s, code), other).is_empty() != touches:
 			return code
@@ -49,7 +49,7 @@ func __town(realm: String, other: String, touches := true) -> String:
 
 func __people(realm: String) -> int:
 	var sum := 0
-	for province: String in MapOwnership.provinces_of(repo, s, realm):
+	for province: String in s.land.provinces_of(realm):
 		sum += RealmEconomy.people_of(repo, s, province)
 	return sum
 
@@ -64,21 +64,21 @@ func test_a_full_town_and_its_country_are_the_takers() -> void:
 	for side: Array in [[ours, raider], [raider, ours]]:
 		before_each()
 		var town := __town(side[0], side[1])
-		var home := TownLand.province_of(repo, s, town)
-		var others := TownLand.towns_in(repo, s, home).filter(func(t: String) -> bool: return t != town)
+		var home := s.land.province_of_town(town)
+		var others := s.land.towns_of(home).filter(func(t: String) -> bool: return t != town)
 		__take(town, side[1], term)
 		var land := TownPasses.land_of(repo, s, town)
 		var lost := __people(side[0])
 		var all := lost + __people(side[1])
 		var events := __day()
 		assert_eq(events.map(func(e: SiegeNews) -> String: return e.kind), [SiegeNews.PASSED])
-		assert_eq(TownLand.realm_of(repo, s, town), side[1])
+		assert_eq(s.land.realm_of_town(town), side[1])
 		assert_eq(MapOwnership.town_holder(repo, s, town), side[1])
 		assert_false(s.occupations.has(town), "it is held by arms no longer")
 		for cell in land:
-			assert_eq(MapOwnership.owner_of(repo, s, MapManors.province_of(repo, cell, s)), side[1])
+			assert_eq(s.land.realm_of(s.land.province_of(cell)), side[1])
 		for other: String in others:
-			assert_eq(TownLand.realm_of(repo, s, other), side[0], "nobody took " + other)
+			assert_eq(s.land.realm_of_town(other), side[0], "nobody took " + other)
 		assert_lt(__people(side[0]), lost, "the people go with their land")
 		assert_eq(__people(side[0]) + __people(side[1]), all, "and nobody is lost on the way")
 
@@ -107,26 +107,26 @@ func test_land_that_borders_none_of_his_waits_until_some_does() -> void:
 	var town := __town(ours, raider, false)
 	__take(town, raider, term)
 	assert_eq(__day(), [])
-	assert_eq(TownLand.realm_of(repo, s, town), ours)
+	assert_eq(s.land.realm_of_town(town), ours)
 	assert_eq(HeldLand.share_of(repo, s, town), 300, "he has what the months give him, as before")
-	for province: String in MapOwnership.provinces_of(repo, s, ours):
-		if province != TownLand.province_of(repo, s, town):
-			s.province_owner[province] = raider
+	for province: String in s.land.provinces_of(ours):
+		if province != s.land.province_of_town(town):
+			s.land.move_province(province, raider)
 	__day()
-	assert_eq(TownLand.realm_of(repo, s, town), raider)
+	assert_eq(s.land.realm_of_town(town), raider)
 
 
 func test_a_province_goes_whole_with_its_last_town() -> void:
-	for province: String in MapOwnership.provinces_of(repo, s, raider):
-		var towns := TownLand.towns_in(repo, s, province)
+	for province: String in s.land.provinces_of(raider):
+		var towns := s.land.towns_of(province)
 		if towns.size() == 1 and towns[0] != repo.capital_of(raider).code:
 			for beside: String in MapManors.province_neighbours(repo)[province]:
-				s.province_owner[beside] = ours
+				s.land.move_province(beside, ours)
 			__take(towns[0], ours, term)
 			var event: SiegeNews.Passed = __day()[0]
 			assert_true(event.whole)
-			assert_eq(MapOwnership.owner_of(repo, s, province), ours)
-			assert_eq(TownLand.province_of(repo, s, towns[0]), province, "it keeps its name and its bounds")
+			assert_eq(s.land.realm_of(province), ours)
+			assert_eq(s.land.province_of_town(towns[0]), province, "it keeps its name and its bounds")
 			return
 	fail_test("the pack has no province of one town")
 
@@ -140,27 +140,27 @@ func test_the_rebels_towns_have_their_own_rules() -> void:
 
 func test_a_town_won_back_goes_home() -> void:
 	var town := __town(ours, raider)
-	var home := TownLand.province_of(repo, s, town)
+	var home := s.land.province_of_town(town)
 	__take(town, raider, term)
 	__day()
 	__take(town, ours, term)
 	assert_eq(TownPasses.goes_to(repo, s, town), home)
 	__day()
-	assert_eq(TownLand.province_of(repo, s, town), home)
+	assert_eq(s.land.province_of_town(town), home)
 	for cell in TownStores.country_of(repo, town):
-		assert_eq(MapManors.province_of(repo, cell, s), home, "its whole country is home again")
+		assert_eq(s.land.province_of(cell), home, "its whole country is home again")
 
 
 func test_a_save_from_the_middle_of_the_count_goes_on() -> void:
 	__take(__town(ours, raider), raider, 100)
 	var town: String = s.occupations.keys()[0]
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(TownPasses.days_left(repo, back, town), term - 100)
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
 	for i in term - 100 + 1:
 		TownPasses.settle_day(repo, back, [])
 		__day()
-	assert_eq(TownLand.realm_of(repo, back, town), raider)
+	assert_eq(back.land.realm_of_town(town), raider)
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s), "and plays on alike")
 
 
@@ -174,10 +174,10 @@ func test_a_regiment_whose_home_is_gone_goes_home_to_the_seat() -> void:
 	for code: String in s.regiments:
 		var row := Units.row(repo, code, s)
 		var town := row.camp_town
-		if town == "" or TownLand.province_of(repo, s, town) != row.province_code or town == TownLand.seat_of(repo, s, row.province_code):
+		if town == "" or s.land.province_of_town(town) != row.province_code or town == s.land.seat_of(row.province_code):
 			continue
 		assert_eq(HouseLevies.home_town(repo, s, code), town)
-		Annexation.join(repo, s, TownStores.country_of(repo, town), MapOwnership.provinces_of(repo, s, raider)[0], "a test")
-		assert_eq(HouseLevies.home_town(repo, s, code), TownLand.seat_of(repo, s, row.province_code))
+		Annexation.join(repo, s, TownStores.country_of(repo, town), s.land.provinces_of(raider)[0], "a test")
+		assert_eq(HouseLevies.home_town(repo, s, code), s.land.seat_of(row.province_code))
 		return
 	fail_test("no regiment has its camp in a town that is not its province's seat")

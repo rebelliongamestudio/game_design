@@ -91,7 +91,7 @@ static func road_tax(repo: DataRepository, state: GameState, cell: int, people: 
 static func line_of(repo: DataRepository, state: GameState, cell: int, tick: int,
 		rates := Vector2i(-1, -1), people := -1, works := "", settled := 1.0) -> Dictionary:
 	if rates.x < 0:
-		rates = rates_of(repo, state, MapManors.province_of(repo, cell, state))
+		rates = rates_of(repo, state, LandMap.land(repo, state).province_of(cell))
 	if people < 0:
 		people = MapManors.people_of(repo, state, cell)
 	# asked once: a month walks every manor, and most have no building
@@ -100,7 +100,7 @@ static func line_of(repo: DataRepository, state: GameState, cell: int, tick: int
 	var tax := __tax(repo, yields, people, rates, 0.0)
 	var road := 0
 	if state != null and not state.province_road.is_empty() \
-			and state.province_road.has(MapManors.province_of(repo, cell, state)) and MapManors.is_crowns(repo, state, cell):
+			and state.province_road.has(LandMap.land(repo, state).province_of(cell)) and MapManors.is_crowns(repo, state, cell):
 		road = road_tax(repo, state, cell, people, rates)
 	var units: Dictionary = {}
 	var f := focus_units(repo, state, cell, people, tick, works, settled, yields)

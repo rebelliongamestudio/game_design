@@ -223,7 +223,7 @@ func test_a_market_offers_buying_and_not_selling_there() -> void:
 
 func test_a_forge_eats_on_the_ledger() -> void:
 	var home := MapManors.home_province(data, s)
-	var cell := int(MapManors.manors_of_province(data, home, s)[0])
+	var cell := int(s.land.manors_of(home)[0])
 	ManorBuildings.build(data, s, cell, "smithy", "a test forge")
 	var g := Ledger.galaxy(data, s, {home: true})
 	var forge := "building:%d:smithy" % cell
@@ -237,7 +237,7 @@ func test_a_forge_eats_on_the_ledger() -> void:
 
 func test_the_artisans_build_their_provinces_buildings() -> void:
 	var home := MapManors.home_province(data, s)
-	var cell := int(MapManors.manors_of_province(data, home, s)[0])
+	var cell := int(s.land.manors_of(home)[0])
 	ManorBuildings.build(data, s, cell, "smithy", "a test forge")
 	var b := _link(Ledger.galaxy(data, s, {home: true}), "builds", "building:%d:smithy" % cell)
 	assert_eq(b.from, "artisans:" + home)
@@ -263,7 +263,7 @@ func test_an_uncontrolled_provinces_artisans_have_no_card_head() -> void:
 
 func test_a_work_in_hand_is_a_building_the_artisans_raise() -> void:
 	var home := MapManors.home_province(data, s)
-	var cell := int(MapManors.manors_of_province(data, home, s)[0])
+	var cell := int(s.land.manors_of(home)[0])
 	assert_true(ManorBuildings.start_work(data, s, cell, "chapel", "a test work"))
 	var id := "building:%d:chapel" % cell
 	assert_false(Msg.is_blank(LedgerResolvers.label_of(data, s, id)), "a work in hand is named")
@@ -276,7 +276,7 @@ func test_the_works_are_governed_once_given() -> void:
 	var st := String(s.council["steward"])
 	sys.execute(ActionRequest.make("GOVERNOR_SET", {"flow": "works", "character": st}), s)
 	var home := MapManors.home_province(data, s)
-	ManorBuildings.build(data, s, int(MapManors.manors_of_province(data, home, s)[0]), "smithy", "a test forge")
+	ManorBuildings.build(data, s, int(s.land.manors_of(home)[0]), "smithy", "a test forge")
 	var g := Ledger.galaxy(data, s, {})
 	assert_eq(_links(g, "governs_works").size(), MapManors.controlled_provinces(data, s).size())
 	assert_eq(_link(g, "builds", "artisans:" + home).governor, st, "the builds thread names the man given the works")

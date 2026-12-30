@@ -24,8 +24,6 @@ static func message(result: int, detail: Variant) -> Dictionary:
 		return Msg.make("campaign.map_missing", {"map": detail})
 	if result == Kernel.Result.PERSONNEL:
 		return Msg.make("campaign.personnel", {"why": detail})
-	if result == Kernel.Result.ORGANIZATION:
-		return Msg.make("campaign.organization", {"why": detail})
 	if result == Kernel.Result.CAMPAIGN_INVALID:
 		return Msg.make("campaign.invalid", {"why": detail})
 	return Msg.make("campaign.no_save")  # NO_SAVE

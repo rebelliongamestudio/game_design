@@ -14,7 +14,6 @@ func before_each() -> void:
 	state.military_rosters.clear()
 	state.military_cohorts.clear()
 	state.military_events.clear()
-	state.military_migration = null
 	repo.balance["recruitment_eligible_permille"] = 1000
 	for unit: String in state.army_roster:
 		var row: Unit = state.army_roster[unit]
@@ -108,6 +107,6 @@ func test_captured_commander_loses_appointment_and_release_needs_new_enlistment(
 	assert_true(_assign(code, officer).is_ok())
 	assert_eq(Roster.fit(state, code), 1)
 	var saved := SaveLoad.state_hash(state)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	assert_eq(SaveLoad.state_hash(state), saved)
 	assert_eq(state.military_rosters[code]["commander_cohort_id"], "new")

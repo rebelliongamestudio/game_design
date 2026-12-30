@@ -245,7 +245,7 @@ var facts: Array[AuthoredFact] = []
 var kingdoms: Dictionary[String, Kingdom] = {}
 ## Of those, the ones no state of the export is (political/landless_realms.csv).
 var landless: Dictionary[String, Kingdom] = {}
-var provinces: Dictionary[String, Province] = {}
+var provinces: Dictionary[String, MapProvince] = {}
 var burgs: Dictionary[String, Burg] = {}
 ## The arms the pack has soldiers of, in its order.
 var arms: Dictionary[String, Arm] = {}
@@ -256,10 +256,10 @@ var borders: Dictionary = {}
 ## A kingdom's CURRENT border is the merge of the ones it holds — see
 ## MapOwnership. `borders` above stays the pack's starting kingdom outlines.
 var province_borders: Dictionary = {}
-## Province.id -> the same objects as `provinces`. Hit-testing reads
+## MapProvince.id -> the same objects as `provinces`. Hit-testing reads
 ## a province id out of the index bitmap on every mouse move, so this saves
 ## a linear scan there.
-var provinces_by_id: Dictionary[int, Province] = {}
+var provinces_by_id: Dictionary[int, MapProvince] = {}
 ## Map objects, keyed by *_code. Route and river rows carry
 ## two derived fields set at load: polyline (PackedVector2Array) and bbox
 ## (Rect2), so hit-testing never re-parses text.
@@ -416,14 +416,14 @@ func pack() -> MapPack:
 func manor(cell: int) -> ManorPlace:
 	return manors[cell] if manors.has(cell) else ManorPlace.new()
 
-## The province with this Province.id, or null. Rebuilds the
+## The province with this MapProvince.id, or null. Rebuilds the
 ## index when it has fallen out of step with `provinces` — a repo assembled
 ## by hand (test fixtures, a future mod loader) sets `provinces` wholesale
 ## and would otherwise silently look empty here.
-func province_by_id(pid: int) -> Province:
+func province_by_id(pid: int) -> MapProvince:
 	if provinces_by_id.size() != provinces.size():
 		provinces_by_id.clear()
-		for one: Province in provinces.values():
+		for one: MapProvince in provinces.values():
 			provinces_by_id[one.id] = one
 	return provinces_by_id.get(pid)
 

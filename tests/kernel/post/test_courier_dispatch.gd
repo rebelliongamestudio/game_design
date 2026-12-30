@@ -85,7 +85,7 @@ func test_with_the_capital_lost_a_courier_sets_out_from_the_realms_rear() -> voi
 	assert_ne(from, _capital_px(), "the capital is the foe's")
 	var there := repo.burgs.values().filter(func(b: Burg) -> bool: return b.at == from)
 	assert_eq(there.size(), 1, "a town")
-	assert_eq(MapOwnership.owner_of(repo, s, (there[0] as Burg).province_code), realm, "of the realm's own")
+	assert_eq(s.land.realm_of((there[0] as Burg).province_code), realm, "of the realm's own")
 	var rider := CourierSystem.dispatch(repo, s, CourierKind.ORDINARY, _marcher(), CourierOrder.new("ARMY_GARRISON"))
 	assert_eq(rider.at(), MapCoords.pack_to_metres(repo, from))
 
@@ -211,7 +211,7 @@ func test_an_older_saves_report_comes_to_the_capital() -> void:
 	var treasury := float(s.metrics["treasury"])
 	CourierArrivals.ride_day(repo, s)
 	assert_ne(rider.at(), place, "it rides from the battle's place")
-	s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	s = SuiteData.reloaded(s)
 	for _day: int in int(repo.bal("courier_max_days")):
 		CourierArrivals.ride_day(repo, s)
 	assert_true(s.couriers.is_empty())

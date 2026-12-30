@@ -137,6 +137,7 @@ static func __population(repo: DataRepository, state: GameState, out: Array[Stri
 	for line in state.world_log:
 		told[line.about] = float(told.get(line.about, 0.0)) + line.delta
 	var none := GameState.new()
+	none.land.lay(LandMap.of(repo))
 	for path: String in state.world:
 		var row := WorldField.schema_for(repo, path)
 		if not state.world[path] is String:
@@ -237,7 +238,7 @@ static func __factions(repo: DataRepository, state: GameState, out: Array[String
 ## in arms, its regiments are foes of its host or a militia of its towns, and the rebels are not at court.
 static func __revolt(repo: DataRepository, state: GameState, out: Array[String]) -> void:
 	var realm := repo.resolve_realm("rebel_realm")
-	var land := repo.provinces.keys().filter(func(p: String) -> bool: return MapOwnership.owner_of(repo, state, p) == realm)
+	var land := repo.provinces.keys().filter(func(p: String) -> bool: return state.land.realm_of(p) == realm)
 	var units := state.army_roster.keys().filter(func(c: String) -> bool: return (state.army_roster[c] as Unit).kingdom_code == realm)
 	var revolt := state.revolt
 	if revolt == null:
@@ -343,7 +344,7 @@ static func __loans(repo: DataRepository, state: GameState, out: Array[String]) 
 
 
 static func __manors(repo: DataRepository, state: GameState, out: Array[String]) -> void:
-	for table: Dictionary in [state.manor_owner, state.manor_buildings, state.manor_focus, state.workshop_rate, state.idle_buildings, state.manor_province]:
+	for table: Dictionary in [state.manor_owner, state.manor_buildings, state.manor_focus, state.workshop_rate, state.idle_buildings]:
 		for cell: String in table:
 			__want(out, MapManors.is_manor(repo, int(cell)), "%s is no manor" % cell)
 	for work in state.manor_works:

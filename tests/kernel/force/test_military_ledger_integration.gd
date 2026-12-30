@@ -3,11 +3,11 @@ const SuiteData := preload("res://tests/suite_data.gd")
 
 func test_realm_people_are_province_sum_and_have_no_write_bypass() -> void:
 	var repo := SuiteData.repo()
-	var state := GameState.new()
+	var state := SuiteData.blank(repo)
 	var realm := repo.resolve_realm("player_realm")
 	var path := "economy.kingdoms.%s.rural_population" % realm
 	var total := 0
-	for code: String in MapOwnership.provinces_of(repo, state, realm):
+	for code: String in state.land.provinces_of(realm):
 		total += int(WorldFigures.value_of(repo, state, "economy.provinces.%s.rural_population" % code))
 	state.world[path] = 1
 	assert_eq(int(WorldFigures.value_of(repo, state, path)), total)
@@ -127,7 +127,7 @@ func test_realm_personnel_by_arm_counts_mixed_crews_and_live_states() -> void:
 	var repo := SuiteData.repo()
 	for arm: String in {"infantry": 1, "cavalry": 2, "artillery": 8, "fleet": 100}:
 		repo.arms[arm].crew = {"infantry": 1, "cavalry": 2, "artillery": 8, "fleet": 100}[arm]
-	var state := GameState.new()
+	var state := SuiteData.blank(repo)
 	state.rng = Rng.new(7)
 	var realm := repo.resolve_realm("player_realm")
 	state.army_roster = {

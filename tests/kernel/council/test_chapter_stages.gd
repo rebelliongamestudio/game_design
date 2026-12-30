@@ -170,7 +170,7 @@ func test_the_record_is_saved_as_it_stands() -> void:
 	FactionSystem.found(data, s, BROTHER, "petition", 60, [])
 	s.factions[BROTHER].told = "petition"
 	ChapterArcs.settle_month(data, s)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_table(back.arcs), StateRecord.save_table(s.arcs))
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
 	assert_eq(back.arcs[CROWD].moves[0].choice_id, "lend")

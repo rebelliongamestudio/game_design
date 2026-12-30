@@ -9,7 +9,7 @@ var batch_id: String
 
 func before_each() -> void:
 	repo = SuiteData.repo()
-	state = GameState.new()
+	state = SuiteData.blank(repo)
 	state.rng = Rng.new(52)
 	buyer = repo.resolve_realm("raider_realm")
 	seller = repo.resolve_realm("player_realm")

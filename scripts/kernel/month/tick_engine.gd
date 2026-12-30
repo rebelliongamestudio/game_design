@@ -146,9 +146,6 @@ func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
 	last_month_report = null
 	if state.day_resolution == null:
 		ArmyGroups.let_go(data, state)
-		var reorg := MilitaryReorganization.reconcile(data, state)
-		if not reorg.is_ok():
-			return Day.stopped(reorg.error)
 		state.day_resolution = DayResolution.begin(state.day,
 			close_month or state.day >= Calendar.DAYS_PER_TICK, state.absolute_day(), int(data.bal("battle_substeps")))
 		state.day_resolution.journal.start = start
@@ -185,15 +182,12 @@ func __run_phases(state: GameState, parts: int) -> Day:
 	return __end_day(state, state.day_resolution.absolute_day, last_month_report)
 
 
-## The day is over: what it leaves to tell, and the regiments that must be divided.
+## The day is over: what it leaves to tell.
 func __end_day(state: GameState, ended: int, report: TickReport) -> Day:
 	battles_over = OutsideNews.battles_over(state)
 	var over := state.day_resolution
 	state.day_resolution = null
 	ArmyGroups.let_go(data, state)
-	var organization := MilitaryReorganization.reconcile(data, state)
-	if not organization.is_ok():
-		return Day.stopped(organization.error)
 	var out := Day.new()
 	out.journal = over.journal
 	out.ended = ended
@@ -531,7 +525,7 @@ func __fight_next(state: GameState) -> Progress:
 	var offer := _offer_battle_event(state, battle_id)
 	if offer.status == Progress.BLOCKED:
 		return offer
-	var result := BattleDay.step(data, state, battle_id)
+	var result := BattleSystem.step_battle(data, state, battle_id)
 	if not result.is_ok():
 		return result
 	today = DayResolution.edit_of(state)
@@ -786,7 +780,9 @@ func __month_camp_laws(state: GameState, r: TickReport, only := "") -> void:
 func __month_development(state: GameState, r: TickReport) -> void:
 	# The development axes' month: the
 	# laws' drift and the untended decay, one DEVELOPMENT outcome.
-	DevelopmentSystem.settle_month(data, state)
+	var moved := DevelopmentSystem.lines_of(DevelopmentSystem.settle_month(data, state), data.resolve_realm("player_realm"))
+	if not moved.is_empty():
+		state.orders.file_lines(DevelopmentSystem.OUTCOME, Msg.make("law.development_moved"), moved)
 	# Their tier effects pay AFTER the settlement, so a tier reached this month
 	# pays this month.
 	for line in DevelopmentSystem.month_lines(data, state,
@@ -815,8 +811,7 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 	r.tick = state.tick
 	r.season = state.season()
 	r.year = state.year()
-	r.outcomes = state.recent_outcomes
-	state.recent_outcomes = []
+	r.outcomes = state.orders.take_outcomes()
 	_drift(state, r)
 	r.relationship_deltas = RelationshipGraph.drift(state, data)
 	r.claim_resolutions = ClaimLedger.resolve_due(data, state, state.tick)
@@ -831,6 +826,8 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 				if not "grudge" in c.flags:
 					c.flags.append("grudge")
 			r.promise_events.append(promise)
+	if CouncilDebates.is_unheard(state):
+		state.orders.rest(CouncilDebates.RULE, state.tick + data.actions[CouncilDebates.RULE].cooldown_ticks)
 	r.relationship_deltas.append_array(CouncilDebates.settle_month(data, state))
 	# After the month's opinions have moved, before the council's matter is chosen; the new
 	# tie first, since a faction holds together by its members' ties.

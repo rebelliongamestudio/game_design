@@ -102,7 +102,7 @@ func test_province_and_manor_cards_carry_the_weather() -> void:
 	codes.sort()
 	var p := String(codes[0])
 	assert_not_null(MapCards.province_card(repo, s, p).fact("weather"), "even a foreign province: the sky is no secret")
-	var cell := int(MapManors.manors_of_province(repo, p)[0])
+	var cell := int(LandMap.of(repo).begins.manors_of(p)[0])
 	assert_not_null(MapCards.manor_card(repo, s, cell).stat("weather_" + Weather.of(repo, s, p, s.absolute_day())))
 
 

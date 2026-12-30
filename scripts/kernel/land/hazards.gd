@@ -126,7 +126,7 @@ static func known(repo: DataRepository, state: GameState, id: String) -> bool:
 
 static func touches_province(repo: DataRepository, state: GameState, id: String, province: String) -> bool:
 	for c in state.hazards[id].cells:
-		if MapManors.province_of(repo, c, state) == province:
+		if state.land.province_of(c) == province:
 			return true
 	return false
 
@@ -158,7 +158,7 @@ static func opening_news(repo: DataRepository, state: GameState) -> Array[Dictio
 
 
 static func __on_crown_land(repo: DataRepository, state: GameState, cell: int) -> bool:
-	return MapOwnership.owner_of(repo, state, MapManors.province_of(repo, cell, state)) == repo.resolve_realm("player_realm")
+	return state.land.realm_of(state.land.province_of(cell)) == repo.resolve_realm("player_realm")
 
 
 ## After the tick turns: the hazards ending this tick, as news (messages), id order.
@@ -227,10 +227,10 @@ static func lay_over_goods(repo: DataRepository, state: GameState, kind: String)
 	if k == null or state.hazards.has(id):
 		return ""
 	var cells: Array = []
-	var provinces: Array = Array(MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm")))
+	var provinces: Array = Array(state.land.provinces_of(repo.resolve_realm("player_realm")))
 	provinces.sort()
 	for province: String in provinces:
-		for cell: int in MapManors.manors_of_province(repo, province, state):
+		for cell: int in state.land.manors_of(province):
 			var focus: FocusRule = repo.manor_focus.get(ManorFocus.focus_of(repo, state, cell))
 			if focus != null and focus.good_code in k.goods and not cells.has(cell):
 				cells.append(cell)

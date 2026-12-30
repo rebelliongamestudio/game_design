@@ -105,9 +105,9 @@ static func grain_manors(repo: DataRepository, state: GameState) -> Array:
 ## `building_code` can be begun today (MANOR_BUILD's own rules but its price), -1 when there is none.
 static func first_site(repo: DataRepository, state: GameState, building_code: String, province := "") -> int:
 	for cell: int in grain_manors(repo, state):
-		if province != "" and MapManors.province_of(repo, cell, state) != province:
+		if province != "" and state.land.province_of(cell) != province:
 			continue
-		if MapManors.crown_controls(repo, state, MapManors.province_of(repo, cell, state)) \
+		if MapManors.crown_controls(repo, state, state.land.province_of(cell)) \
 				and Msg.is_ok(building_blocked(repo, state, cell, building_code)) \
 				and not has_building(state, cell, building_code) \
 				and not is_building(state, cell, building_code) and free_slots(repo, state, cell) > 0:
@@ -181,7 +181,7 @@ static func start_work(repo: DataRepository, state: GameState, cell_id: int, bui
 ## Days a building not yet begun would take at its province's CURRENT artisan pace.
 static func days_to_build(repo: DataRepository, state: GameState, cell_id: int, building_code: String) -> int:
 	return ManorWork.new(cell_id, building_code, 0, repo.manor_buildings[building_code].build_days).days_left(0,
-		work_speed_permille(repo, state, MapManors.province_of(repo, cell_id, state)))
+		work_speed_permille(repo, state, state.land.province_of(cell_id)))
 
 ## Days a work still needs at its province's CURRENT artisan pace (ManorWork.days_left), 0 when it
 ## is done; -1 for no such work. MANOR_RUSH caps its cut by the same figure and prices it in gold,
@@ -189,7 +189,7 @@ static func days_to_build(repo: DataRepository, state: GameState, cell_id: int, 
 static func work_days_left(repo: DataRepository, state: GameState, cell_id: int, building_code: String) -> int:
 	var at := __work_at(state, cell_id, building_code)
 	return -1 if at < 0 else state.manor_works[at].days_left(state.absolute_day(),
-		work_speed_permille(repo, state, MapManors.province_of(repo, cell_id, state)))
+		work_speed_permille(repo, state, state.land.province_of(cell_id)))
 
 ## Cut `days` off a work in progress (gold hurries the masons), never past what work_days_left
 ## reports. The work gains the days at the artisans' pace, so a rush in a faster province ends it
@@ -205,7 +205,7 @@ static func rush_work(repo: DataRepository, state: GameState, cell_id: int, buil
 		return 0
 	var work := ManorWork.edit_of(state, at)
 	work.done = work.progress_on(state.absolute_day()) \
-		+ cut * maxi(work_speed_permille(repo, state, MapManors.province_of(repo, cell_id, state)), 1)
+		+ cut * maxi(work_speed_permille(repo, state, state.land.province_of(cell_id)), 1)
 	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.RUSHED, reason)
 		.between("", building_code).by(cut, true))
 	return cut
@@ -258,7 +258,7 @@ static func advance_works(repo: DataRepository, state: GameState) -> Array:
 			cells.append(work.cell)
 	cells.sort()
 	for cell in cells:
-		var speed := work_speed_permille(repo, state, MapManors.province_of(repo, cell, state))
+		var speed := work_speed_permille(repo, state, state.land.province_of(cell))
 		var over: Array[ManorWork] = []
 		for at in state.manor_works.size():
 			if state.manor_works[at].cell != cell:

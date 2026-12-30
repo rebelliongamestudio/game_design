@@ -229,7 +229,7 @@ func test_the_same_orders_from_the_same_save_give_the_same_march() -> void:
 	ArmyRoute.set_march(repo, a, code, dest)
 	for i in 3:
 		ArmyMarch.march_day(repo, a)
-	var b := GameState.from_dict(a.to_dict())
+	var b := SuiteData.reloaded(a)
 	for i in 4:
 		ArmyMarch.march_day(repo, a)
 		ArmyMarch.march_day(repo, b)

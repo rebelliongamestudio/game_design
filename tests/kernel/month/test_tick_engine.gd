@@ -146,7 +146,7 @@ func test_outcomes_drain_into_next_report() -> void:
 	# the decree, and what the capital paid for it as it arrived
 	assert_eq(r.outcomes.map(func(o: OrderOutcome) -> String: return o.action_code),
 		["LAW_SET", LawEffects.OUTCOME])
-	assert_eq(s.recent_outcomes.size(), 0)
+	assert_eq(s.orders.recent_outcomes.size(), 0)
 
 ## The crown's own provinces pay their taxes in full (the month's line
 ## itself is test_the_months_end_settles_the_three_pools): the manors the
@@ -159,13 +159,13 @@ func test_the_crowns_provinces_pay_their_taxes_each_month() -> void:
 	# crown's, and from the next month it pays in full too.
 	var realm := data.resolve_realm("player_realm")
 	var taken := ""
-	for province: String in MapOwnership.provinces_of(data, s, realm):
+	for province: String in s.land.provinces_of(realm):
 		if not MapManors.crown_controls(data, s, province) \
-				and not MapManors.manors_of_province(data, province).is_empty():
+				and not LandMap.of(data).begins.manors_of(province).is_empty():
 			taken = province
 			break
 	assert_ne(taken, "", "the realm holds a province the crown does not")
-	for cell: int in MapManors.manors_of_province(data, taken):
+	for cell: int in LandMap.of(data).begins.manors_of(taken):
 		MapManors.set_owner(data, s, cell, MapManors.crown(s), "bought")
 	assert_true(MapManors.crown_controls(data, s, taken))
 	var grown := RealmEconomy.realm(data, s).crown.tax
@@ -202,7 +202,7 @@ func test_days_step_works_and_the_thirtieth_is_a_tick() -> void:
 	# the province's artisans can speed a work along, so how many
 	# CALLS to advance_day it actually takes is work_speed_permille's, not
 	# build_days' own count — compute it the same way test_artisans.gd does.
-	var province := MapManors.province_of(data, cell, s)
+	var province := s.land.province_of(cell)
 	var speed := ManorBuildings.work_speed_permille(data, s, province)
 	var need := int(ceil(float(days) * 1000.0 / float(speed)))
 	for i in need - 1:
@@ -247,7 +247,7 @@ func test_a_work_longer_than_a_month_survives_the_tick() -> void:
 	var days := data.manor_buildings["manor_house"].build_days
 	assert_gt(days, Calendar.DAYS_PER_TICK, "a manor house outlasts a month")
 	assert_true(ManorBuildings.start_work(data, s, cell, "manor_house", "test"))
-	var province := MapManors.province_of(data, cell, s)
+	var province := s.land.province_of(cell)
 	var speed := ManorBuildings.work_speed_permille(data, s, province)
 	var need := int(ceil(float(days) * 1000.0 / float(speed)))
 	assert_eq(ManorBuildings.work_days_left(data, s, cell, "manor_house"), need, "at the artisans' pace from the first day")

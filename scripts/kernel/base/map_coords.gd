@@ -127,3 +127,15 @@ static func compass_words(deg: int) -> Dictionary:
 	var points := ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
 	var idx := int(round(float(bearing) / 45.0)) % 8
 	return Msg.make("army.facing", {"point": Msg.make("army.compass." + String(points[idx])), "bearing": bearing})
+
+
+## The middle of a cell of the map, in pack px: the mean of the cell's vertices (Voronoi cells are convex,
+## so it lies inside).
+static func cell_center(repo: DataRepository, cell: Dictionary) -> Vector2:
+	var ids: PackedInt32Array = cell["vertex_ids"]
+	if ids.is_empty():
+		return Vector2.ZERO
+	var sum := Vector2.ZERO
+	for id in ids:
+		sum += repo.vertices[id] as Vector2
+	return sum / float(ids.size())
