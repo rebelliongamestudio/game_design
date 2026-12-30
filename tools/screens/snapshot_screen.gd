@@ -2749,7 +2749,7 @@ func __set_men(st: GameState, own: String) -> void:
 		if code == own or not MapCoords.within_m(Units.at_m(data, st, code), Units.at_m(data, st, own), 30000) \
 				or ArmyRoute.is_naval(data, st, code) or ArmySystem.living_count(data, st, code) <= 0:
 			continue
-		var arm: String = {BattleTactics.HORSE: "cavalry", BattleTactics.ARCHERS: "archers"}.get(BattleTacticUse.arm_of(data, st, code), "infantry")
+		var arm: String = {BattleTactics._HORSE: "cavalry", BattleTactics._ARCHERS: "archers"}.get(BattleTacticUse.arm_of(data, st, code), "infantry")
 		Drawn.set_arm(data, st, code, arm, 1)
 		left -= 1
 	Drawn.set_arm(data, st, own, "infantry", left)
@@ -2758,7 +2758,7 @@ func __set_men(st: GameState, own: String) -> void:
 	fight.book.unit_entries.clear()
 	for side: String in Battle.SIDES:
 		for code: String in fight.side(side).units:
-			BattleReport.enroll(st, fight, code, side)
+			BattleReport._enroll(st, fight, code, side)
 
 
 ## The next real click or move in the tactics window (--tactic, --tactic-point, --tactic-go), or the parley

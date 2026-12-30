@@ -110,7 +110,7 @@ func test_answer_after_a_load_matches_answer_before() -> void:
 func test_merged_battle_keeps_its_duel_and_offers_no_second() -> void:
 	var repo := SuiteData.with_standoff(SuiteData.flat_ground(SuiteData.loaded()))
 	var s := Scenario.two_battles(repo, 10)
-	BattleContacts.detect_contacts(repo, s)
+	BattleContacts._detect_contacts(repo, s)
 	assert_eq(s.battle.battles.size(), 2, "two battles")
 	if s.battle.battles.size() != 2:
 		return
@@ -131,7 +131,7 @@ func test_merged_battle_keeps_its_duel_and_offers_no_second() -> void:
 	assert_eq(answer.status, "accepted")
 	assert_eq(BattleParley.choose(repo, s, gone.talk.rites.pending.token, "pass").status, "accepted")
 	var rites := gone.talk.rites.clone() as BattleRite
-	BattleMerge.fold_battles(repo, s, survivor, gone)
+	BattleMerge._fold_battles(repo, s, survivor, gone)
 	assert_eq(s.battle.battles.size(), 1)
 	assert_eq(Rows.of(survivor.talk.rites), Rows.of(rites), "the merged battle keeps the duel")
 	var lines: Array = (survivor.book.report_events as Array).filter(func(e: BattleNews) -> bool: return e.kind == "duel")
@@ -142,7 +142,7 @@ func test_merged_battle_keeps_its_duel_and_offers_no_second() -> void:
 		formed_all[code] = s.absolute_day()
 	survivor.ground.formed_day = formed_all
 	s.day += 1
-	assert_false(BattleParley.due(repo, s, survivor), "no second parley")
+	assert_false(BattleParley._due(repo, s, survivor), "no second parley")
 	assert_eq(BattleParley.offer(repo, s, survivor.id).status, "none")
 
 

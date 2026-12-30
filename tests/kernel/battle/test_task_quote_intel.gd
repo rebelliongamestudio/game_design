@@ -50,7 +50,7 @@ func test_unknown_target_own_condition_law_and_affordability_still_refuse() -> v
 	assert_ne(_quote(f, "not-a-battle-member").reason, Msg.ok())
 	assert_ne(_quote(f, f.b).reason, Msg.ok(), "A friendly unit is not an enemy target")
 	Regiment.edit_of(f.state, f.enemy).tie.captured = true
-	f.state.battle.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.state.battle.battles[0]).to_dict()})
+	f.state.battle.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle._members_of(f.state.battle.battles[0]).to_dict()})
 	assert_eq(_quote(f).reason, Msg.make("order.refused.unit_task_forbidden"))
 	f.state.battle.battles[0].talk.parley = null
 	f.state.metrics.treasury = 0
@@ -76,4 +76,4 @@ func test_received_law_and_delivery_revalidate_actual_condition() -> void:
 	_remove_fit(f)
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, id).status, "invalid")
 	assert_eq(int(f.state.metrics.treasury), paid, "Delivery failure does not charge again")
-	assert_null(BattleTaskSystem.current(f.state, f.a))
+	assert_null(BattleTaskSystem._current(f.state, f.a))

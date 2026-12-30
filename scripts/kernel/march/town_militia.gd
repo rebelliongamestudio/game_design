@@ -248,7 +248,7 @@ static func _camp_point(repo: DataRepository, state: GameState, code: String, to
 
 
 ## A militia beaten in battle breaks up into its town instead of withdrawing
-## (it never marches; BattleRetreat.start_retreat asks this first): its fit
+## (it never marches; BattleRetreat._start_retreat asks this first): its fit
 ## and wounded are released at once (event "<code>:broke", reason "militia of
 ## <town> broke"), so the battle reads it broken and it leaves; its husk
 ## stands down with its siege (stand_down). Returns the men released.

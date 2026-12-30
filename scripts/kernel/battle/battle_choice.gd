@@ -26,6 +26,7 @@ var risk_permille := 0
 var risk_text := ""
 
 
+## A row of data/battle/battle_event_choices.csv.
 static func of(line: CsvLine) -> BattleChoice:
 	var out := BattleChoice.new()
 	out.event_id = line.text("event_id")
@@ -60,5 +61,5 @@ func explained() -> Variant:
 	return said("effects_text", effects_text)
 
 
-func because() -> Variant:
+func _because() -> Variant:
 	return said("reason", reason)

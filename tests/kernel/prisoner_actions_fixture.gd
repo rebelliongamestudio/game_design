@@ -22,12 +22,12 @@ func before_each() -> void:
 	_add_unit("holder", seller, 20, "commoner")
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(Battle.from_dict({"id": 52, "att": {"units": ["source"]}, "def": {"units": ["holder"]}}))
-	BattleReport.enroll(state, state.battle.battles[0], "source", "att")
-	var result := BattleCaptives.take(repo, state, PrisonerSystem.Capture.new("capture52", 52, {"holder": 1},
+	BattleReport._enroll(state, state.battle.battles[0], "source", "att")
+	var result := BattleCaptives._take(repo, state, PrisonerSystem.Capture.new("capture52", 52, {"holder": 1},
 		[MenMove.OfCohort.new("source", "fit", "captured_current", 60)], "Surrender accepted"))
 	assert_true(result.is_ok(), str(result.error))
 	batch_id = String(result.batch_ids[0])
-	BattleReport.snapshot(repo, state, 52)
+	BattleReport._close_book(repo, state, 52)
 
 func _treasury(realm: String) -> String:
 	return "metrics.treasury" if realm == seller else "economy.kingdoms.%s.treasury" % realm

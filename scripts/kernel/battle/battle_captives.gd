@@ -5,7 +5,7 @@ extends RefCounted
 
 
 ## The capture of `taking`, out of the battle it names.
-static func take(repo: DataRepository, state: GameState, taking: PrisonerSystem.Capture) -> PrisonerSystem.Captured:
+static func _take(repo: DataRepository, state: GameState, taking: PrisonerSystem.Capture) -> PrisonerSystem.Captured:
 	var taken := PrisonerSystem.capture(repo, state, taking, Battle.by_id(state, taking.battle_id))
 	if taken.mourned == "":
 		return taken

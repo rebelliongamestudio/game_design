@@ -53,12 +53,12 @@ func test_route_bound_ends_the_task_and_halts_the_march() -> void:
 	e.dest_y_m = 7000
 	assert_false(BattleTaskSystem.credit_pursuit(f.repo, f.state, f.a, 400))
 	assert_false(BattleTaskSystem.credit_pursuit(f.repo, f.state, f.a, 400))
-	assert_eq(BattleTaskSystem.current(f.state, f.a).status, "received")
-	assert_eq(BattleTaskSystem.current(f.state, f.a).pursuit.route_m, 800)
+	assert_eq(BattleTaskSystem._current(f.state, f.a).status, "received")
+	assert_eq(BattleTaskSystem._current(f.state, f.a).pursuit.route_m, 800)
 	e = Regiment.edit_of(f.state, f.a)
 	e.x_m = 5800
 	assert_true(BattleTaskSystem.credit_pursuit(f.repo, f.state, f.a, 300))
-	var cur := BattleTaskSystem.current(f.state, f.a)
+	var cur := BattleTaskSystem._current(f.state, f.a)
 	assert_eq(cur.status, "bounded")
 	assert_eq(cur.pursuit.route_m, 1100)
 	assert_string_contains(Words.text(NameAnswers.of(f.repo, f.state), cur.reason), "1100 m")
@@ -66,8 +66,8 @@ func test_route_bound_ends_the_task_and_halts_the_march() -> void:
 	assert_eq(e.order, ArmySystem.ORDER_GARRISON)
 	assert_eq(int(e.dest_x_m), 5800)
 	var back := SuiteData.reloaded(f.state)
-	assert_eq(BattleTaskSystem.current(back, f.a).status, "bounded")
-	assert_eq(BattleTaskSystem.current(back, f.a).pursuit.route_m, 1100)
+	assert_eq(BattleTaskSystem._current(back, f.a).status, "bounded")
+	assert_eq(BattleTaskSystem._current(back, f.a).pursuit.route_m, 1100)
 
 func test_region_bound_holds_at_zero_metres() -> void:
 	var f := _fixture()
@@ -79,14 +79,14 @@ func test_region_bound_holds_at_zero_metres() -> void:
 			break
 	_receive(f, "p", {"region": other})
 	assert_true(BattleTaskSystem.credit_pursuit(f.repo, f.state, f.a, 0))
-	assert_eq(BattleTaskSystem.current(f.state, f.a).status, "bounded")
+	assert_eq(BattleTaskSystem._current(f.state, f.a).status, "bounded")
 
 func test_region_containing_the_unit_does_not_bound() -> void:
 	var f := _fixture()
 	var here := ArmyTerrain.province_of(f.repo, f.state, Units.row(f.repo, f.a, f.state))
 	_receive(f, "p", {"region": here})
 	assert_false(BattleTaskSystem.credit_pursuit(f.repo, f.state, f.a, 10))
-	assert_eq(BattleTaskSystem.current(f.state, f.a).status, "received")
+	assert_eq(BattleTaskSystem._current(f.state, f.a).status, "received")
 
 func test_reissue_keeps_metres_only_when_the_meaning_is_the_same() -> void:
 	var f := _fixture()
@@ -101,9 +101,9 @@ func test_bounded_pursuit_holds_in_battle() -> void:
 	var f := _fixture()
 	_receive(f, "p", {"max_route_m": 100})
 	f.state.battle.battles[0].att.order.kind = "attack"
-	assert_eq(BattleTaskSystem.combat_action(f.repo, f.state, f.battle, f.a).kind, "attack")
+	assert_eq(BattleTaskSystem._combat_action(f.repo, f.state, f.battle, f.a).kind, "attack")
 	BattleTaskSystem.credit_pursuit(f.repo, f.state, f.a, 100)
-	var act := BattleTaskSystem.combat_action(f.repo, f.state, f.battle, f.a)
+	var act := BattleTaskSystem._combat_action(f.repo, f.state, f.battle, f.a)
 	assert_eq(act.kind, "hold")
 	assert_string_contains(Words.text(NameAnswers.of(f.repo, f.state), act.reason), "holds here. The pursuit has gone as far as it was allowed: 100 m")
 
@@ -142,7 +142,7 @@ func test_march_day_saved_stops_the_walk_at_the_bound() -> void:
 	for i in range(10):
 		ArmyMarch._march_day_saved(repo, state, 10, i, tx.march_entries)
 	assert_eq(int(state.regiments[code].x_m) - start.x, 300)
-	assert_eq(BattleTaskSystem.current(state, code).status, "bounded")
+	assert_eq(BattleTaskSystem._current(state, code).status, "bounded")
 	assert_eq(state.regiments[code].order, ArmySystem.ORDER_GARRISON)
 
 ## The crown's unit `a` face to face with `enemy`, whose side leaves, under an order to pursue inside
@@ -204,23 +204,23 @@ func test_a_pursuit_in_battle_stops_at_the_edge_of_its_region() -> void:
 	var at := Units.at_m(f.repo, f.state, f.a)
 	for code: String in f.def:
 		Regiment.edit_of(f.state, code).x_m = int(f.state.foes[code].x_m) - 5000
-	assert_true(BattleDeployment.pursue(f.repo, f.state, f.battle), "3500 m a day would carry it past the edge")
+	assert_true(BattleDeployment._pursue(f.repo, f.state, f.battle), "3500 m a day would carry it past the edge")
 	var stood := Units.at_m(f.repo, f.state, f.a)
 	assert_between(at.x - stood.x, 990, 1000)
-	assert_eq(BattleTaskSystem.current(f.state, f.a).status, "bounded")
+	assert_eq(BattleTaskSystem._current(f.state, f.a).status, "bounded")
 	assert_eq(BattleRounds.unit_action(f.repo, f.state, f.battle, f.a).kind, "hold")
-	assert_false(BattleDeployment.pursue(f.repo, f.state, f.battle))
+	assert_false(BattleDeployment._pursue(f.repo, f.state, f.battle))
 	assert_eq(Units.at_m(f.repo, f.state, f.a), stood)
 
 func test_region_does_not_block_self_defence_or_change_the_receipt() -> void:
 	var f := _region_fixture(-10)
 	f.battle.def.order.kind = "attack"
-	var receipt := BattleTaskSystem.current(f.state, f.a).to_dict()
+	var receipt := BattleTaskSystem._current(f.state, f.a).to_dict()
 	assert_eq(BattleRounds.unit_action(f.repo, f.state, f.battle, f.a).kind, "hold")
 	var pair := Drawn.pair_of(f, f.a)
 	assert_eq([pair.kind, pair.def], ["line", f.enemy])
-	assert_gt(int(BattleEngagement.powers(f.repo, f.state, f.battle, pair)[f.a]), 0)
-	assert_eq(BattleTaskSystem.current(f.state, f.a).to_dict(), receipt)
+	assert_gt(int(BattleEngagement._powers(f.repo, f.state, f.battle, pair)[f.a]), 0)
+	assert_eq(BattleTaskSystem._current(f.state, f.a).to_dict(), receipt)
 
 func test_region_contact_json_replay_preserves_positions_and_receipts() -> void:
 	var f := _region_fixture(10)
@@ -229,7 +229,7 @@ func test_region_contact_json_replay_preserves_positions_and_receipts() -> void:
 	var pairs := Drawn.pairs(f)
 	assert_eq(pairs.size(), 1)
 	assert_eq(StateRecord.save_list(BattleEngagement.pairs(f.repo, back, back.battle.battles[0])), StateRecord.save_list(pairs))
-	assert_eq(BattleTaskSystem.current(back, f.a).to_dict(), BattleTaskSystem.current(f.state, f.a).to_dict())
+	assert_eq(BattleTaskSystem._current(back, f.a).to_dict(), BattleTaskSystem._current(f.state, f.a).to_dict())
 	assert_eq(Units.at_m(f.repo, back, f.a), Units.at_m(f.repo, f.state, f.a))
 	assert_eq(JSON.stringify(f.state.to_dict()), before, "eligibility queries are read-only, including the RNG")
 
@@ -248,6 +248,6 @@ func test_pending_action_keeps_its_received_region_through_replacement_and_json(
 	var back := SuiteData.reloaded(f.state)
 	var battle: Battle = back.battle.battles[0]
 	assert_eq(BattleRounds.unit_action(f.repo, back, battle, f.a).pursuit.pursuit_region, f.inside)
-	assert_eq(BattleEngagement.pair_of(BattleEngagement.pairs(f.repo, back, battle), f.a).def, f.enemy)
+	assert_eq(BattleEngagement._pair_of(BattleEngagement.pairs(f.repo, back, battle), f.a).def, f.enemy)
 	battle.pending_round = null
-	assert_null(BattleEngagement.pair_of(BattleEngagement.pairs(f.repo, back, battle), f.a), "the new order's region lies beyond it")
+	assert_null(BattleEngagement._pair_of(BattleEngagement.pairs(f.repo, back, battle), f.a), "the new order's region lies beyond it")

@@ -5,7 +5,7 @@ extends RefCounted
 
 
 ## `code` came to the battle on `side`. It counts there for good, whatever becomes of it.
-static func bring(battle: Battle, side: String, code: String) -> void:
+static func _bring(battle: Battle, side: String, code: String) -> void:
 	if battle.att.brought == null and battle.def.brought == null:
 		battle.att.brought = []
 		battle.def.brought = []
@@ -18,33 +18,33 @@ static func bring(battle: Battle, side: String, code: String) -> void:
 ## no fit man left, or which a fight of the day routed (`routed`): it leaves its cell and takes to
 ## the road. Returns them, sorted. One that already withdraws on an order does not break, and one
 ## sworn to stand (SmallForce) only when its last man has fallen.
-static func settle(repo: DataRepository, state: GameState, battle: Battle, routed: Array[String] = []) -> Array[String]:
+static func _settle(repo: DataRepository, state: GameState, battle: Battle, routed: Array[String] = []) -> Array[String]:
 	var out: Array[String] = []
 	for code: String in battle.att.units + battle.def.units:
 		if BattleEngagement.leaving(state, battle, code):
 			continue
 		if ArmySystem.fit_count(repo, state, code) <= 0 \
-				or ((code in routed or MilitaryQuality.worn(repo, state, code)) and not SmallForce.sworn(battle, code)):
+				or ((code in routed or MilitaryQuality.worn(repo, state, code)) and not SmallForce._sworn(battle, code)):
 			out.append(code)
 	out.sort()
 	for code: String in out:
-		if SmallForce.sworn(battle, code):
-			SmallForceFate.fall(repo, state, battle, code)
+		if SmallForce._sworn(battle, code):
+			SmallForceFate._fall(repo, state, battle, code)
 		battle.flight.broken[code] = state.absolute_day()
-		BattleLines.release(battle, code)
+		BattleLines._release(battle, code)
 		var r := Regiment.edit_of(state, code)
 		if r != null:
 			r.tie.withdrawal_cause = "rout"
 		if ArmySystem.fit_count(repo, state, code) > 0:
-			BattleRetreat.start_retreat(repo, state, code, battle)
+			BattleRetreat._start_retreat(repo, state, code, battle)
 	return out
 
 
 ## A side is beaten when half the units it brought have broken, or one of its units has and none is
 ## left standing. One that met the foe already worn is not among those it brought
 ## (BattleContacts.start_battle). While somebody on it stands sworn (SmallForce) it is not beaten.
-static func beaten(repo: DataRepository, state: GameState, battle: Battle, side: String) -> bool:
-	if SmallForce.stands_sworn(repo, state, battle, side):
+static func _beaten(repo: DataRepository, state: GameState, battle: Battle, side: String) -> bool:
+	if SmallForce._stands_sworn(repo, state, battle, side):
 		return false
 	var brought := battle.side(side).counted()
 	var gone := func(code: String) -> bool: return battle.flight.broken.has(code)
@@ -57,9 +57,9 @@ static func beaten(repo: DataRepository, state: GameState, battle: Battle, side:
 
 ## The side that leaves the field beaten today, "" for none. Of two beaten on one day the one with
 ## more fit men still standing holds the field; of two equal ones the defender does.
-static func loser(repo: DataRepository, state: GameState, battle: Battle) -> String:
-	var att := beaten(repo, state, battle, "att")
-	var def := beaten(repo, state, battle, "def")
+static func _loser(repo: DataRepository, state: GameState, battle: Battle) -> String:
+	var att := _beaten(repo, state, battle, "att")
+	var def := _beaten(repo, state, battle, "def")
 	if att and def:
 		return "def" if __standing(repo, state, battle, "att") > __standing(repo, state, battle, "def") else "att"
 	return "att" if att else ("def" if def else "")
@@ -75,26 +75,26 @@ static func __standing(repo: DataRepository, state: GameState, battle: Battle, s
 
 ## Whether a field battle has fought its `battle_max_rounds` with both sides still on the field.
 ## A storm of a town, a pursuit under way and a last stand (SmallForce) are not capped.
-static func draw_due(repo: DataRepository, state: GameState, battle: Battle) -> bool:
+static func _draw_due(repo: DataRepository, state: GameState, battle: Battle) -> bool:
 	return battle.rounds >= int(repo.bal("battle_max_rounds")) and battle.town == "" \
 		and not battle.flight.routed_side != "" and not Battle.SIDES.any(func(side: String) -> bool:
-			return (battle.side(side).units as Array).is_empty() or BattleEngagement.side_leaves(state, battle, side) \
-				or SmallForce.stands_sworn(repo, state, battle, side))
+			return (battle.side(side).units as Array).is_empty() or BattleEngagement._side_leaves(state, battle, side) \
+				or SmallForce._stands_sworn(repo, state, battle, side))
 
 
 ## A draw: the attackers march off, let go by the defenders for `battle_disengage_days`; the
 ## defenders hold the field. The caller closes the battle.
-static func draw(repo: DataRepository, state: GameState, battle: Battle) -> void:
+static func _draw(repo: DataRepository, state: GameState, battle: Battle) -> void:
 	for code: String in battle.att.units:
 		var entry := Units.record(state, code)
 		if entry == null or entry.order != ArmySystem.ORDER_MARCH:
-			BattleRetreat.fall_back(repo, state, code, battle)
+			BattleRetreat._fall_back(repo, state, code, battle)
 		let_go(repo, state, code, battle.def.units)
 
 
 ## A battle that ends lets go of everybody still on his way out of it: nobody carries a withdrawal
 ## out of the battle he withdrew from.
-static func let_leavers_go(repo: DataRepository, state: GameState, battle: Battle) -> void:
+static func _let_leavers_go(repo: DataRepository, state: GameState, battle: Battle) -> void:
 	for side: String in Battle.SIDES:
 		for code: String in battle.side(side).units:
 			var entry := Units.record(state, code)

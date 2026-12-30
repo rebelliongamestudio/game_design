@@ -19,8 +19,8 @@ func test_foes_far_off_on_either_side_do_not_flank() -> void:
 	Regiment.edit_of(state, foes[1]).x_m = 2000
 	Regiment.edit_of(state, foes[1]).y_m = 0
 	var battle := Battle.from_dict({"att": {"units": [code]}, "def": {"units": [foes[0], foes[1]]}, "place_x_m": 0, "place_y_m": 0, "town": ""})
-	BattleDeployment.lay_out(repo, state, battle)
-	assert_false(BattleFormation.context(repo, state, battle, "att")["flanked"], "nobody has closed yet")
+	BattleDeployment._lay_out(repo, state, battle)
+	assert_false(BattleFormation._context(repo, state, battle, "att")["flanked"], "nobody has closed yet")
 
 func _unit_fixture() -> Dictionary:
 	var repo := SuiteData.repo()
@@ -38,16 +38,16 @@ func test_every_formation_is_refused_without_mutation() -> void:
 	var f := _unit_fixture()
 	var before := SaveLoad.state_hash(f.state)
 	for formation: String in f.repo.battle_formations:
-		assert_eq(BattleFormation.refusal(f.repo, f.state, 981, "att", formation, f.a), Msg.make(BattleFormation.RETIRED))
+		assert_eq(BattleFormation._refusal(f.repo, f.state, 981, "att", formation, f.a), Msg.make(BattleFormation._RETIRED))
 	assert_eq(SaveLoad.state_hash(f.state), before)
-	assert_eq(BattleFormation.refusal(f.repo, f.state, 12345, "att", "line"), Msg.make("order.refused.formation_army_left"),
+	assert_eq(BattleFormation._refusal(f.repo, f.state, 12345, "att", "line"), Msg.make("order.refused.formation_army_left"),
 		"a missing battlefield keeps its own reason")
 
 func test_saved_deployments_add_no_combat_factor_and_round_trip() -> void:
 	var f := _unit_fixture()
 	f.battle.att.formation = null
 	f.battle.def.formation = null
-	var plain := BattleRounds.unit_strength(f.repo, f.state, f.a, Callable(), false)
+	var plain := BattleRounds._unit_strength(f.repo, f.state, f.a, Callable(), false)
 	BattleFormation.ensure(f.battle)
 	f.battle.att.formation.current = "wedge"
 	f.battle.att.formation.target = "line"
@@ -55,10 +55,10 @@ func test_saved_deployments_add_no_combat_factor_and_round_trip() -> void:
 	f.battle.conduct.unit_formations[f.a] = f.battle.att.formation.clone() as Battle.Formation
 	f.battle.conduct.unit_formations[f.a].current = "line"
 	for attacking: bool in [false, true]:
-		var strength := BattleRounds.unit_strength(f.repo, f.state, f.a, Callable(), attacking)
+		var strength := BattleRounds._unit_strength(f.repo, f.state, f.a, Callable(), attacking)
 		assert_false(strength.factors.any(func(factor: Dictionary) -> bool:
 			return String(factor.source).begins_with("formation:")), "no formation factor")
-	assert_eq(BattleRounds.unit_strength(f.repo, f.state, f.a, Callable(), false), plain,
+	assert_eq(BattleRounds._unit_strength(f.repo, f.state, f.a, Callable(), false), plain,
 		"an old saved line and its disorder change nothing")
 	var restored := SuiteData.reloaded(f.state)
 	assert_eq(Rows.of(restored.battle.battles[0].conduct.unit_formations), Rows.of(f.battle.conduct.unit_formations), "old records load unchanged")

@@ -202,7 +202,7 @@ static func __battles(repo: DataRepository, state: GameState, out: Array[String]
 static func __orders(_repo: DataRepository, state: GameState, out: Array[String]) -> void:
 	for order in state.battle.battle_orders:
 		var id := order.request.id
-		var kept := Purses.kept_for(state, BattleOrder.purse_of(id))
+		var kept := Purses.kept_for(state, BattleOrder._purse_of(id))
 		__want(out, kept >= 0 and (order.status == BattleOrder.PENDING or kept == 0),
 			"warrant %s is %s and keeps %d gold" % [id, order.status, kept])
 		if order.status == BattleOrder.PENDING:
@@ -210,7 +210,7 @@ static func __orders(_repo: DataRepository, state: GameState, out: Array[String]
 	var waiting := {}
 	for order in state.battle.battle_orders:
 		if order.status == BattleOrder.PENDING:
-			waiting[BattleOrder.purse_of(order.request.id)] = true
+			waiting[BattleOrder._purse_of(order.request.id)] = true
 	for purse: String in state.realm.gold_set_aside:
 		__want(out, waiting.has(purse), "gold is set aside for %s, which is no waiting warrant" % purse)
 	for unit: String in state.battle.unit_tasks:

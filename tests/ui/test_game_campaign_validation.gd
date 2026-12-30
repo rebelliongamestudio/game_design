@@ -33,7 +33,7 @@ func test_loading_a_day_half_done_replays_none_of_it() -> void:
 	state.day_resolution = DayResolution.begin(state.day, false, state.absolute_day())
 	state.day_resolution.phase = "SIEGES"
 	state.day_resolution.phase_cursor = DayResolution.PHASES.find("SIEGES")
-	state.day_resolution.journal.battles = BattleNews.of_rows([{"kind": "round", "battle_id": 99}])
+	state.day_resolution.journal.battles = BattleNews._of_rows([{"kind": "round", "battle_id": 99}])
 	var path := "user://half_day_load_test.json"
 	assert_true(SaveLoad.save_game(state, path))
 	assert_eq(session.run(&"load_campaign", [path]), Kernel.Result.OK, session.kernel.last_error_detail)
@@ -69,7 +69,7 @@ func test_failed_personnel_round_pauses_clock_and_preserves_transaction() -> voi
 	session.fixture(func(st: GameState) -> void:
 		for code: String in st.foes:
 			preload("res://tests/invasion_play.gd").place(session.kernel.data, st, code, at + Vector2i(140, 0), ArmySystem.ORDER_STANDBY))
-	session.fixture(func(st: GameState) -> void: BattleContacts.detect_contacts(session.kernel.data, st))
+	session.fixture(func(st: GameState) -> void: BattleContacts._detect_contacts(session.kernel.data, st))
 	session.fixture(func(st: GameState) -> void:
 		st.battle.battles[0].att.order = Battle.Order.new("attack")
 		st.battle.battles[0].def.order = Battle.Order.new("hold")

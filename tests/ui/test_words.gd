@@ -486,7 +486,7 @@ func test_every_code_word_is_in_the_table() -> void:
 		want.append("battle.outcome." + row.tier)
 	for tactic: String in repo.battle_tactics:
 		# only the crown's side makes a small force's choices: nobody says them of a foe
-		for part: String in ["name", "about"] + ([] if repo.battle_tactics[tactic].arm == SmallForce.ARM else ["foe"]):
+		for part: String in ["name", "about"] + ([] if repo.battle_tactics[tactic].arm == SmallForce._ARM else ["foe"]):
 			want.append("battle.tactic.%s.%s" % [part, tactic])
 	for sure: int in 3:
 		want.append("ui.battle.tactics.hint_%d" % sure)
@@ -508,7 +508,7 @@ func test_every_code_word_is_in_the_table() -> void:
 		want.append("ui.report.stake." + stake)
 	for moved: String in ["morale", "morale_many", "opinion", "opinion_many", "councillors", "prestige", "legitimacy", "church", "chivalry"]:
 		want.append("battle.moved." + moved)
-	for phase: String in BattleOrderRule.PHASES:
+	for phase: String in BattleOrderRule._PHASES:
 		want.append("battle.phase." + phase)
 	for line_state: String in [SupplyLines.ORDERED, SupplyLines.RIDING, SupplyLines.FLOWING, SupplyLines.CUT, SupplyLines.FRONT]:
 		want.append("supply.line." + line_state)

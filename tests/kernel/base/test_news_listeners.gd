@@ -76,7 +76,7 @@ func __every_news() -> Array[News]:
 					CourierRide.Spy]:
 				out.append(CourierTold.of(__filled(ride.new(), []) as CourierRide))
 		elif script == BattleOver:
-			out.append(BattleOver.of(__filled(BattleNews.of_kind(BattleNews.END), ["kind"]) as BattleNews.Over))
+			out.append(BattleOver._of(__filled(BattleNews.of_kind(BattleNews.END), ["kind"]) as BattleNews.Over))
 		elif script in [LoanComesDue, LoanDefaulted]:
 			var loan := __filled(CrownLoan.new(), ["_plan"]) as CrownLoan
 			loan.security = CrownLoan.Security.of_tariff("i5")

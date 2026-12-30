@@ -29,7 +29,7 @@ static func asked(repo: DataRepository, state: GameState, battle: Battle, pendin
 	return out
 
 
-## The talk's result for the window (BattleEnvoys.answer's `talk`).
+## The talk's result for the window (BattleEnvoys._answer's `talk`).
 static func result(repo: DataRepository, state: GameState, talk: BattleNews.Talk) -> BattleView.Talk:
 	var out := BattleView.Talk.new()
 	out.over = talk.agreed != ""

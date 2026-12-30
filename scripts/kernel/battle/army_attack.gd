@@ -30,7 +30,7 @@ static func name_of(repo: DataRepository, state: GameState, foe: String) -> Vari
 
 ## Whether the regiment knows where `foe` stands today: it sees him itself or scouts him on its
 ## march, or a unit of the crown's near enough to report to it the same day (player_sight_km) does.
-static func sees(repo: DataRepository, state: GameState, code: String, foe: String) -> bool:
+static func __sees(repo: DataRepository, state: GameState, code: String, foe: String) -> bool:
 	var sight := Sight.sight_m(repo)
 	var here := Units.at_m(repo, state, code)
 	var there := Units.at_m(repo, state, foe)
@@ -67,7 +67,7 @@ static func follow_day(repo: DataRepository, state: GameState) -> Array:
 				"place": MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, Units.at_m(repo, state, code)))}))
 			continue
 		var there := Units.at_m(repo, state, foe)
-		if sees(repo, state, code, foe) and not __in_contact(repo, Units.at_m(repo, state, code), there):
+		if __sees(repo, state, code, foe) and not __in_contact(repo, Units.at_m(repo, state, code), there):
 			BattleTaskSystem.aim(repo, state, code, Regiment.edit_of(state, code), there)
 			Regiment.edit_of(state, code).follow_foe = foe
 	for end: Dictionary in said:
@@ -86,7 +86,7 @@ static func __end_of(repo: DataRepository, state: GameState, code: String, foe: 
 	if state.foes[foe].order != ArmySystem.ORDER_MARCH and EnemyHost.homeward(state, foe) and MapCoords.within_m(Units.at_m(repo, state, foe),
 			EnemyHost.home_m(repo, state, state.foes[foe].host), int(repo.bal("army_spread_reach_m"))):
 		return "news.army.attack_foe_home"
-	if entry.order != ArmySystem.ORDER_MARCH and not sees(repo, state, code, foe):
+	if entry.order != ArmySystem.ORDER_MARCH and not __sees(repo, state, code, foe):
 		return "news.army.attack_lost"
 	return ""
 

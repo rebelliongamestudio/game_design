@@ -326,7 +326,7 @@ Derived indexes are never saved and are rebuilt when stale:
   changes; a commit takes the work's along with its table. `cohorts_of` re-checks each id, so it
   never returns a cohort that no longer holds the person.
 - `Hazards` cell index, keyed by the state object and `state.hazards_rev`.
-- `BattleContacts.contact_scan`: per-scan bounds and distances for contact detection.
+- `BattleContacts._contact_scan`: per-scan bounds and distances for contact detection.
 - `QuietPairs` (in `state.cache`): the pairs of foes the last contact scan passed over, with what it
   read of each unit and of them all; the next scan looks only at pairs with a unit that has stirred.
   What the scan newly reads to pass a pair over is added to what `QuietPairs` keeps.

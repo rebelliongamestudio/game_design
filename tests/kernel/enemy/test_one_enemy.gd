@@ -155,7 +155,7 @@ func test_the_crowns_side_is_always_the_one_that_came() -> void:
 	var them := _a_regiment(raider, 500)
 	_stand_beside(them, 1500)   # it stands: nobody marched today
 	Sight.meet(repo, s)
-	var battle := BattleContacts.contact_skeleton_candidate(repo, s, mine, them)
+	var battle := BattleContacts._contact_skeleton_candidate(repo, s, mine, them)
 	assert_eq(battle.att.units, [mine])
 	assert_eq(battle.def.units, [them])
 
@@ -236,7 +236,7 @@ func test_a_host_takes_one_who_was_met_but_none_out_of_a_battle() -> void:
 	Sight.meet(repo, s)
 	_stand_beside(codes[1], 1500)
 	Sight.meet(repo, s)
-	BattleContacts.detect_contacts(repo, s)
+	BattleContacts._detect_contacts(repo, s)
 	assert_not_null(Battle.of(s, codes[1]))
 	EnemyAi.spawn(repo, s, host)
 	assert_eq(s.foes[codes[0]].host, host.host_code)

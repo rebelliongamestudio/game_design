@@ -175,7 +175,7 @@ func test_killed_noble_costs_his_house() -> void:
 	for id: String in f.state.characters:
 		before[id] = _opinion(f, id)
 	var token := String(BattleParley.offer(f.repo, f.state, int(f.battle["id"])).decision.token)
-	var shown := BattleParley.fall_price(f.repo, f.state, f.battle, String(f.crown[0]))
+	var shown := BattleParley._fall_price(f.repo, f.state, f.battle, String(f.crown[0]))
 	assert_eq(shown.size(), 1, "the window says what his house will feel")
 	var duel := BattleParley.choose(f.repo, f.state, token, "champion:" + String(f.crown[0])).duel
 	assert_eq(duel.fate, "killed")
@@ -371,14 +371,14 @@ func test_the_price_shown_is_the_price_charged() -> void:
 	Character.edit_of(f.state, strong).traits = ["wrathful"]
 	var pending: Dictionary = BattleParley.offer(f.repo, f.state, int(f.battle["id"])).decision
 	assert_eq(String(pending.called), f.foe)
-	var charges := BattleParley.passed_over(f.repo, f.state, f.battle, f.foe, weak) \
-		+ BattleParley.chosen_regard(f.repo, f.state, f.battle, weak, f.foe)
+	var charges := BattleParley._passed_over(f.repo, f.state, f.battle, f.foe, weak) \
+		+ BattleParley._chosen_regard(f.repo, f.state, f.battle, weak, f.foe)
 	var keys := ["battle.reason.duel_passed_over", "battle.reason.duel_sent_to_lose", "battle.reason.duel_chosen"]
 	assert_eq(charges.map(func(e: BattleParley.Charge) -> String: return Msg.key_of(e.reason)), keys)
 	var view := BattlePresentation.decision(f.repo, f.state, pending) as DecisionView.Parley
 	assert_eq(view.options[0].choice, "champion:" + weak)
 	assert_eq(view.options[0].price, charges.map(func(e: BattleParley.Charge) -> Dictionary: return e.price)
-		+ BattleParley.fall_price(f.repo, f.state, f.battle, weak), "every charge is shown, then the house's grief")
+		+ BattleParley._fall_price(f.repo, f.state, f.battle, weak), "every charge is shown, then the house's grief")
 	var duel := BattleParley.choose(f.repo, f.state, String(pending.token), "champion:" + weak).duel
 	var charged: Array = duel.effects.filter(func(e: BattleRite.Moved) -> bool: return e.kind == "opinion" and Msg.key_of(e.reason) in keys)
 	assert_eq(StateRecord.save_list(charged), charges.map(func(e: BattleParley.Charge) -> Dictionary:
@@ -393,7 +393,7 @@ func test_champion_gone_is_invalid_refuse_still_legal() -> void:
 	var gone := BattleParley.choose(f.repo, f.state, token, "champion:" + String(f.crown[0]))
 	assert_eq(gone.status, "invalid")
 	assert_eq(gone.error, Msg.make("battle.duel.champion_gone"))
-	assert_eq(BattleParley.fall_price(f.repo, f.state, f.battle, String(f.crown[0])), [], "a man gone from his unit is priced no fall")
+	assert_eq(BattleParley._fall_price(f.repo, f.state, f.battle, String(f.crown[0])), [], "a man gone from his unit is priced no fall")
 	assert_not_null(f.battle.talk.rites.pending, "the choice still waits")
 	assert_eq(BattleParley.choose(f.repo, f.state, token, "nonsense").status, "invalid")
 	assert_eq(BattleParley.choose(f.repo, f.state, token, "refuse").status, "accepted")

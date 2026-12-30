@@ -26,7 +26,7 @@ func _field(tactic: String, att := ["cavalry"], def := ["infantry"], foes := 100
 		if def[i] != "cavalry":  # drawn as what they are, for their own clips
 			Unit.edit_of(f.state, f.def[i]).organization_arm = def[i]
 	f.battle.conduct.tactics = {f.horse: tactic}
-	while not BattleDeployment.closes_today(f.repo, f.state, f.battle):
+	while not BattleDeployment._closes_today(f.repo, f.state, f.battle):
 		_settle(f)
 	if horse < 1000:
 		assert_true(Personnel.move(f.repo, f.state, f.horse, "fit", "dead", ArmySystem.fit_count(f.repo, f.state, f.horse) - horse).is_ok())

@@ -36,7 +36,7 @@ extends RefCounted
 const __RAID := "RAID"
 const __ADVANCE := "ADVANCE"
 const __KIND := "Raided"
-## How a column leaves a battle beaten (BattleRetreat.exit_why).
+## How a column leaves a battle beaten (BattleRetreat._exit_why).
 const __BEATEN := ["rout", "retreat", "broken"]
 
 

@@ -27,5 +27,6 @@ func is_ok() -> bool:
 	return status in [ACCEPTED, DUPLICATE]
 
 
+## Whether it answers an encounter.
 func is_encounter() -> bool:
 	return kind == "encounter"

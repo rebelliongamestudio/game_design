@@ -158,6 +158,7 @@ static func take_off(state: GameState, over: Array[int]) -> void:
 	state.battle.take_off(over)
 
 
+## The side `code` fights on, "att" or "def"; "" when it is not in `battle`.
 static func side_of(battle: Battle, code: String) -> String:
 	if battle == null:
 		return ""
@@ -211,7 +212,7 @@ static func __policy(parley: ParleyTerms, clause: String, today: int) -> String:
 	return term.policy
 
 
-static func members_of(battle: Battle) -> ParleyTerms.Parties:
+static func _members_of(battle: Battle) -> ParleyTerms.Parties:
 	var parties := ParleyTerms.Parties.new()
 	for side: String in SIDES:
 		var codes: Array = battle.side(side).codes()
@@ -282,7 +283,7 @@ class Order:
 		day = p_day
 
 
-## A side's or a unit's deployment. No order changes one (BattleFormation.RETIRED): a save's
+## A side's or a unit's deployment. No order changes one (BattleFormation._RETIRED): a save's
 ## stays as it is.
 class Formation:
 	extends StateRecord

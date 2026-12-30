@@ -8,19 +8,19 @@ extends RefCounted
 
 ## The day's fights in file order.
 ## `ready`: the units standing in their cells and free to fight. `attacking`: those of them on the
-## attack, or who bring on the fight of their file (BattleTacticUse.closes_in); a fight with none of
+## attack, or who bring on the fight of their file (BattleTacticUse._closes_in); a fight with none of
 ## them in it is not fought. `shooting`: those that can shoot from
 ## the second line. `flanking`: code -> the foe it is ordered to strike on the flank, which waits
 ## while a foe stands opposite it or the target's sides are covered. `held`: those kept in reserve,
 ## who fight only a foe opposite, or one who finds nobody else before him.
-static func plan(battle: Battle, ready: Array[String], attacking: Array[String],
+static func _plan(battle: Battle, ready: Array[String], attacking: Array[String],
 		shooting: Array[String], flanking := {}, held: Array[String] = []) -> Array[LinePair]:
 	var att := __front(battle, "att", ready)
 	var def := __front(battle, "def", ready)
 	var pairs: Array[LinePair] = []
 	for file: int in __files():
 		if att.has(file) and def.has(file):
-			pairs.append(LinePair.make(file, att[file], def[file]))
+			pairs.append(LinePair._make(file, att[file], def[file]))
 	if pairs.is_empty():
 		var met := __nearest_two(__but(att, held), __but(def, held))
 		if met == null:
@@ -40,7 +40,7 @@ static func plan(battle: Battle, ready: Array[String], attacking: Array[String],
 			var on_flank := true
 			if flanking.has(code) and BattleLines.opposite(battle, code) == "":
 				joined = __pair_of(pairs, side, String(flanking[code]))
-				if joined != null and not BattleLines.open_side(battle, String(flanking[code])):
+				if joined != null and not BattleLines._open_side(battle, String(flanking[code])):
 					joined = null
 			elif int(cell["line"]) == BattleCells.FRONT:
 				joined = __nearest(pairs, file)
@@ -48,7 +48,7 @@ static func plan(battle: Battle, ready: Array[String], attacking: Array[String],
 				joined = __nearest(pairs, file)
 				on_flank = false
 			if joined != null:
-				(joined.flank(side) if on_flank else joined.shots(side)).append(code)
+				(joined._flank(side) if on_flank else joined.shots(side)).append(code)
 				used[code] = true
 	return pairs.filter(func(pair: LinePair) -> bool:
 		return pair.members().any(func(code: String) -> bool: return code in attacking))
@@ -57,7 +57,7 @@ static func plan(battle: Battle, ready: Array[String], attacking: Array[String],
 ## The fights outside a line: each unit of `target_side` that is struck, by code, against all who
 ## strike it. `kind`: "storm" or "pursuit". `strikes`: `{by, on}`, nearest first; the first who is no
 ## shooter is the main foe, the others stand beside him, the shooters behind. `file` only numbers them.
-static func struck(kind: String, target_side: String, strikes: Array[Dictionary], shooters: Array[String]) -> Array[LinePair]:
+static func _struck(kind: String, target_side: String, strikes: Array[Dictionary], shooters: Array[String]) -> Array[LinePair]:
 	var side := "def" if target_side == "att" else "att"
 	var by := {}
 	for strike: Dictionary in strikes:
@@ -69,11 +69,11 @@ static func struck(kind: String, target_side: String, strikes: Array[Dictionary]
 		var foes: Array = by[target]
 		var hand: Array = foes.filter(func(code: String) -> bool: return not code in shooters)
 		var main: String = foes[0] if hand.is_empty() else hand[0]
-		var pair := LinePair.make(out.size(), main, target) if side == "att" else LinePair.make(out.size(), target, main)
+		var pair := LinePair._make(out.size(), main, target) if side == "att" else LinePair._make(out.size(), target, main)
 		pair.kind = kind
 		for code: String in foes:
 			if code != main:
-				(pair.shots(side) if code in shooters else pair.flank(side)).append(code)
+				(pair.shots(side) if code in shooters else pair._flank(side)).append(code)
 		out.append(pair)
 	return out
 
@@ -83,15 +83,15 @@ static func struck(kind: String, target_side: String, strikes: Array[Dictionary]
 ## A unit of a line struck on the flank fights at its share in `flanked` (code -> per mille), or at
 ## `battle_flanked_permille` with none there; a shooter counts at
 ## `battle_reserve_permille`; everyone but the shooters loses at his side's rate of the tier.
-static func resolve(repo: DataRepository, pair: LinePair, powers: Dictionary, roll: int, flanked := {}) -> LinePair:
+static func _resolve(repo: DataRepository, pair: LinePair, powers: Dictionary, roll: int, flanked := {}) -> LinePair:
 	var out := pair.clone() as LinePair
 	var came := LinePair.Outcome.new()
 	came.att_power = __power(repo, pair, "att", powers, flanked)
 	came.def_power = __power(repo, pair, "def", powers, flanked)
 	came.odds = BattleRounds.odds_permille(came.att_power, came.def_power)
 	came.roll = roll
-	came.eff = BattleRounds.eff_permille(came.odds, roll, int(repo.bal("battle_variance_permille")))
-	var tier := BattleRounds.tier_of(repo, came.eff)
+	came.eff = BattleRounds._eff_permille(came.odds, roll, int(repo.bal("battle_variance_permille")))
+	var tier := BattleRounds._tier_of(repo, came.eff)
 	for side: String in Battle.SIDES:
 		for code: String in pair.fighters(side):
 			came.loss_permille[code] = tier.loss_permille(side)
@@ -105,10 +105,10 @@ static func resolve(repo: DataRepository, pair: LinePair, powers: Dictionary, ro
 static func __power(repo: DataRepository, pair: LinePair, side: String, powers: Dictionary, flanked: Dictionary) -> int:
 	var other := "def" if side == "att" else "att"
 	var total := int(powers.get(pair.main(side), 0))
-	if pair.kind == "line" and not pair.flank(other).is_empty():
+	if pair.kind == "line" and not pair._flank(other).is_empty():
 		@warning_ignore("integer_division")
 		total = total * int(flanked.get(pair.main(side), int(repo.bal("battle_flanked_permille")))) / 1000
-	for code in pair.flank(side):
+	for code in pair._flank(side):
 		total += int(powers.get(code, 0))
 	for code in pair.shots(side):
 		@warning_ignore("integer_division")
@@ -118,7 +118,7 @@ static func __power(repo: DataRepository, pair: LinePair, side: String, powers: 
 
 ## The day's one outcome for the reports and the siege: the fights' `eff` and `odds`, each weighed
 ## by the fit men hand to hand in it (`fit`: code -> men), and the tier of that `eff`. {} with none.
-static func verdict(repo: DataRepository, resolved: Array[LinePair], fit: Dictionary) -> Dictionary:
+static func _verdict(repo: DataRepository, resolved: Array[LinePair], fit: Dictionary) -> Dictionary:
 	if resolved.is_empty():
 		return {}
 	var eff := 0
@@ -138,12 +138,12 @@ static func verdict(repo: DataRepository, resolved: Array[LinePair], fit: Dictio
 	eff /= men
 	@warning_ignore("integer_division")
 	odds /= men
-	return {"eff": eff, "odds": odds, "tier": BattleRounds.tier_of(repo, eff).tier}
+	return {"eff": eff, "odds": odds, "tier": BattleRounds._tier_of(repo, eff).tier}
 
 
 ## The files from one end of the line to the other: the order fights are drawn in.
 static func __files() -> Array[int]:
-	var out := BattleCells.FILES.duplicate()
+	var out := BattleCells._FILES.duplicate()
 	out.sort()
 	return out
 
@@ -178,7 +178,7 @@ static func __nearest_two(att: Dictionary, def: Dictionary) -> LinePair:
 		for d: int in def:
 			if best == null or absi(a - d) < least:
 				least = absi(a - d)
-				best = LinePair.make(a, att[a], def[d])
+				best = LinePair._make(a, att[a], def[d])
 	return best
 
 
@@ -203,6 +203,6 @@ static func __nearest(pairs: Array[LinePair], file: int) -> LinePair:
 ## The fight whose block opposite `side` is `target`, null when it stands in none.
 static func __pair_of(pairs: Array[LinePair], side: String, target: String) -> LinePair:
 	for pair in pairs:
-		if pair.faced(side) == target:
+		if pair._faced(side) == target:
 			return pair
 	return null

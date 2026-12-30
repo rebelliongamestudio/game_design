@@ -7,14 +7,14 @@ extends RefCounted
 
 ## Whether a unit's place is the second line: bows, crossbows and guns, by share of its people.
 static func is_shooter(repo: DataRepository, state: GameState, code: String) -> bool:
-	return BattleRanged.share(repo, state, code) >= int(repo.bal("battle_context_arm_threshold_permille"))
+	return BattleRanged._share(repo, state, code) >= int(repo.bal("battle_context_arm_threshold_permille"))
 
 
 ## Gives `side`'s empty cells to its units. `able` are those that may hold one, nearest the front
 ## first; a holder not among them loses its cell, every other holder keeps his. `files` are the front
 ## files the ground leaves open; the second line always has all three. Foot and horse take the front
 ## and relieve it, from the second line before off the field; shooters only when there is no other.
-static func fill(battle: Battle, side: String, files: Array[int], able: Array[String],
+static func _fill(battle: Battle, side: String, files: Array[int], able: Array[String],
 		shooters: Array[String]) -> void:
 	var cells: Dictionary = battle.ground.cells
 	var foes := battle.side("def" if side == "att" else "att").units
@@ -27,7 +27,7 @@ static func fill(battle: Battle, side: String, files: Array[int], able: Array[St
 			var next := __relief(battle, foot if not foot.is_empty() else able, file)
 			if next != "":
 				cells[next] = {"line": BattleCells.FRONT, "file": file}
-	for file: int in BattleCells.FILES:
+	for file: int in BattleCells._FILES:
 		if holder(battle, side, BattleCells.SECOND, file) == "":
 			var next := __unplaced(battle, able)
 			if next != "":
@@ -37,7 +37,7 @@ static func fill(battle: Battle, side: String, files: Array[int], able: Array[St
 ## The units of `side` still on their way to a line take the files that line gave them in the order in
 ## which they come, so nobody crosses a friend: `across` tells how far each stands along the front, the
 ## way the files run. Two at the same place keep their files, and so does a unit that stands in its cell.
-static func in_order(battle: Battle, side: String, across: Dictionary) -> void:
+static func _in_order(battle: Battle, side: String, across: Dictionary) -> void:
 	for line: int in [BattleCells.FRONT, BattleCells.SECOND]:
 		var coming: Array = []
 		var files: Array[int] = []
@@ -100,7 +100,7 @@ static func opposite(battle: Battle, code: String) -> String:
 
 ## Whether a front unit can be struck on the flank: it stands at an end of its line or beside an
 ## empty cell.
-static func open_side(battle: Battle, code: String) -> bool:
+static func _open_side(battle: Battle, code: String) -> bool:
 	var cell := cell_of(battle, code)
 	if cell.is_empty() or int(cell["line"]) != BattleCells.FRONT:
 		return false
@@ -109,5 +109,5 @@ static func open_side(battle: Battle, code: String) -> bool:
 		return holder(battle, side, BattleCells.FRONT, int(cell["file"]) + beside) == "")
 
 
-static func release(battle: Battle, code: String) -> void:
+static func _release(battle: Battle, code: String) -> void:
 	battle.ground.cells.erase(code)
