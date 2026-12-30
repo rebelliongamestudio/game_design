@@ -25,10 +25,10 @@ func before_each() -> void:
 
 ## The first land regiment of `realm` in code order with `men` or more that no host has raised.
 func _a_regiment(realm: String, men: int) -> String:
-	var codes := s.army_roster.keys()
+	var codes := s.force.army_roster.keys()
 	codes.sort()
 	for code: String in codes:
-		var row: Unit = s.army_roster[code]
+		var row: Unit = s.force.army_roster[code]
 		if row.kingdom_code == realm and not row.is_naval and not s.foes.has(code) \
 				and ArmySystem.living_count(repo, s, code) >= men and Regiment.militia_town_of(s, code) == "":
 			return code
@@ -45,8 +45,8 @@ func _stand_beside(them: String, metres: int) -> void:
 func _stand_in_sight(them: String) -> void:
 	var at := Units.at_m(repo, s, them)
 	for way: Vector2i in [Vector2i(9000, 0), Vector2i(-9000, 0), Vector2i(0, 9000), Vector2i(0, -9000)]:
-		if s.army_roster.keys().all(func(code: String) -> bool:
-				return s.army_roster[code].kingdom_code != raider or not MapCoords.within_m(Units.at_m(repo, s, code), at + way, 6000)):
+		if s.force.army_roster.keys().all(func(code: String) -> bool:
+				return s.force.army_roster[code].kingdom_code != raider or not MapCoords.within_m(Units.at_m(repo, s, code), at + way, 6000)):
 			Play.place(repo, s, mine, at + way, ArmySystem.ORDER_GARRISON)
 			return
 	fail_test("no place in sight of %s and out of contact" % them)
@@ -80,7 +80,7 @@ func test_a_regiment_beside_a_realm_at_peace_does_none_of_it() -> void:
 	var feuds := RealmFeuds.new(repo)
 	var player := repo.resolve_realm("player_realm")
 	var tried := 0
-	for realm in MapOwnership.realms_in_play(repo, s):
+	for realm in ArmySystem.realms_in_play(repo, s):
 		if realm == player or feuds.at_war(player, realm):
 			continue
 		var them := _a_regiment(realm, 500)
@@ -197,10 +197,10 @@ func test_one_who_holds_prisoners_stays() -> void:
 	batch.disposition = "held"
 	batch.commoners = 5
 	batch.id = "t1"
-	s.prisoner_batches.append(batch)
+	s.force.add_batch(batch)
 	TownMilitia.send_back(repo, s, s.sight.sightings)
 	assert_true(s.foes.has(them), "his captives need him where they are")
-	s.prisoner_batches.clear()
+	s.force.prisoner_batches.clear()
 	TownMilitia.send_back(repo, s, s.sight.sightings)
 	assert_false(s.foes.has(them))
 
@@ -228,8 +228,8 @@ func test_a_siege_has_the_same_defenders_whether_he_was_met_or_not() -> void:
 ## --- a host that musters -----------------------------------------------------------------
 
 func test_a_host_takes_one_who_was_met_but_none_out_of_a_battle() -> void:
-	var codes := s.army_roster.keys().filter(func(c: String) -> bool:
-		return s.army_roster[c].kingdom_code == raider and not s.army_roster[c].is_naval and not s.foes.has(c))
+	var codes := s.force.army_roster.keys().filter(func(c: String) -> bool:
+		return s.force.army_roster[c].kingdom_code == raider and not s.force.army_roster[c].is_naval and not s.foes.has(c))
 	codes.sort()
 	var host := _host_of([codes[0], codes[1]])
 	_stand_in_sight(codes[0])
@@ -284,9 +284,9 @@ func test_one_not_seen_is_met_as_soon_as_a_column_comes_near_or_he_does() -> voi
 func test_one_who_was_not_there_before_is_looked_for_from_everywhere() -> void:
 	var them := _a_regiment(raider, 500)
 	_stand_in_sight(them)
-	var row := s.army_roster[them]
-	s.army_roster.erase(them)
+	var row := s.force.army_roster[them]
+	s.force.drop_unit(them)
 	for i in 3:
 		Sight.meet(repo, s)
-	s.army_roster[them] = row
+	s.force.put_unit(them, row)
 	assert_true(them in Sight.meet(repo, s), "nobody has moved, but he is new")

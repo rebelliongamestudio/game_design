@@ -51,7 +51,7 @@ static var _galaxies := {}
 
 ## Ledger.galaxy of the test's campaign, read once for each start.
 func _galaxy(opened: Dictionary) -> LedgerPicture:
-	var start := hash([SuiteData.content_hash(repo), s.army_roster, StateRecord.save_table(s.regiments), s.march.supply_lines, opened])
+	var start := hash([SuiteData.content_hash(repo), s.force.army_roster, StateRecord.save_table(s.regiments), s.march.supply_lines, opened])
 	if not _galaxies.has(start):
 		_galaxies[start] = Ledger.galaxy(repo, s, opened)
 	return _galaxies[start]
@@ -96,10 +96,10 @@ func _one_unit_a_regiment() -> void:
 	for rule: Dictionary in ArmyStarts.rules("res://data").get("rules", []):
 		opening[String(rule["arm"])] = true
 	var seen := {}
-	var codes: Array = s.army_roster.keys()
+	var codes: Array = s.force.army_roster.keys()
 	codes.sort()
 	for c: String in codes:
-		var reg: Unit = s.army_roster[c]
+		var reg: Unit = s.force.army_roster[c]
 		if reg.kingdom_code != repo.resolve_realm("player_realm"):
 			continue
 		var parent := reg.parent_code
@@ -108,7 +108,7 @@ func _one_unit_a_regiment() -> void:
 		elif parent == "" or not seen.has(parent):
 			seen[parent] = true
 			continue
-		s.army_roster.erase(c)
+		s.force.drop_unit(c)
 		s.regiments.erase(c)
 		s.march.drop_line(c)
 

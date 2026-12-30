@@ -45,7 +45,7 @@ func test_partial_withdrawal_without_an_attack_has_one_public_receipt() -> void:
 	assert_eq(f.battle.rounds, 0, "no artificial combat round")
 	assert_eq(f.state.to_dict()["rng"], before["rng"], "no draw without an attack")
 	assert_eq(f.state.regiments[f.unit].supplies, supplies)
-	assert_eq(StateRecord.save_table(f.state.military_cohorts), before["military_cohorts"], "a quiet departure causes no casualties")
+	assert_eq(StateRecord.save_table(f.state.force.military_cohorts), GameState.decode_values(before["military_cohorts"]), "a quiet departure causes no casualties")
 	var events := out.events
 	assert_eq(events.size(), 1, "a real departure cannot disappear on a quiet day")
 	if events.is_empty():
@@ -170,9 +170,9 @@ func test_only_a_withdrawing_column_goes_round_an_enemy_on_its_road() -> void:
 	var host := Play.host(repo, "main")
 	var column := String(EnemyHost.regiments_of(state, host)[0])
 	var enemy := String(Play.land_regiments(repo, 400)[0])
-	for code: String in state.army_roster.keys():
+	for code: String in state.force.army_roster.keys():
 		if code != column and code != enemy:
-			state.army_roster.erase(code)
+			state.force.drop_unit(code)
 			state.regiments.erase(code)
 			state.foes.erase(code)
 	var entry: Regiment = state.foes[column]

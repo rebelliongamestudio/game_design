@@ -65,9 +65,9 @@ func _unit_fixture() -> Array:
 	var state := SuiteData.campaign(repo, 7)
 	repo.balance["battle_strength_factor_min_permille"] = 0
 	repo.balance["battle_strength_factor_max_permille"] = 3000
-	state.military_rosters.clear()
-	state.military_cohorts.clear()
-	state.military_events.clear()
+	state.force.military_rosters.clear()
+	state.force.military_cohorts.clear()
+	state.force.military_events.clear()
 	var codes := state.regiments.keys()
 	codes.sort()
 	var code := ""
@@ -75,7 +75,7 @@ func _unit_fixture() -> Array:
 		if not Units.is_naval(repo, candidate, state):
 			code = candidate
 			break
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	for arm: String in repo.arms:
 		row.set_men(arm, 0)
 	row.infantry = 600
@@ -100,7 +100,7 @@ func test_unit_applies_identity_training_morale_discipline_supply_and_action_onc
 	var repo: DataRepository = fixture[0]
 	var state: GameState = fixture[1]
 	var code: String = fixture[2]
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	var extra: Array[Dictionary] = [{"category": "action", "source": "action:attack", "permille": 800,
 		"reason": "Attack exposes the line"}]
 	var result := BattleStrength.unit(repo, state, code, true, extra)
@@ -128,7 +128,7 @@ func test_unit_storming_weights_attack_permille_for_the_attacker_only() -> void:
 	var repo: DataRepository = fixture[0]
 	var state: GameState = fixture[1]
 	var code: String = fixture[2]
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	var towns := repo.burgs.keys()
 	towns.sort()
 	var town := String(towns[0])

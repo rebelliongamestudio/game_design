@@ -51,13 +51,13 @@ func _ready_unit(repo: DataRepository, state: GameState, code: String, at: Vecto
 	drawn.morale = 100
 	drawn.order = ArmySystem.ORDER_GARRISON
 	for arm: String in repo.arms:
-		Unit.edit_of(state, code).set_men(arm, 0)
-	Unit.edit_of(state, code).infantry = 40
+		state.force.unit_to_write(code).set_men(arm, 0)
+	state.force.unit_to_write(code).infantry = 40
 	Personnel.replace(repo, state, code, 40)
 
 
 func _people(state: GameState) -> String:
-	return JSON.stringify(StateRecord.save_table(state.military_cohorts)).sha256_text()
+	return JSON.stringify(StateRecord.save_table(state.force.military_cohorts)).sha256_text()
 
 
 func test_contact_inside_reach_merges_by_allegiance() -> void:

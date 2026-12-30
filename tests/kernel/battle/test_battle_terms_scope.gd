@@ -24,8 +24,8 @@ func _fixture(merge := true) -> Dictionary:
 		e.y_m = at[code].y
 		# Isolate agreement/power-share arithmetic from ranged fire.
 		for arm: String in repo.arms:
-			Unit.edit_of(state, code).set_men(arm, 0)
-		Unit.edit_of(state, code).infantry = 40
+			state.force.unit_to_write(code).set_men(arm, 0)
+		state.force.unit_to_write(code).infantry = 40
 		Personnel.replace(repo, state, code, 40)
 	var term := {"policy": "protect", "scope": "battle", "until_day": 0, "end_condition": "battle_end", "conditions": {}}
 	var b1 := Battle.from_dict({"id": 1, "att": {"units": [f1]}, "def": {"units": [p1]}, "rounds": 1, "start_day": 5, "town": "",
@@ -240,7 +240,7 @@ func test_surrender_obligation_does_not_spread_to_allies_or_new_opponents() -> v
 			var before := SaveLoad.state_hash(f.state)
 			assert_eq(BattleOrders.deliver(f.repo, f.state, "unbound").status, "refused")
 			assert_eq(MilitaryRoster.living(f.state, f.p1), 40, "whole-side surrender cannot partially capture")
-			assert_eq(f.state.prisoner_batches.size(), 0)
+			assert_eq(f.state.force.prisoner_batches.size(), 0)
 			assert_eq(BattleOrders.kind(b, Battle.side_of(b, f.p1)), "hold")
 			assert_ne(SaveLoad.state_hash(f.state), before, "only the refusal receipt is recorded")
 
@@ -263,26 +263,26 @@ func test_absorbed_surrender_saves_atomic_failure_and_replays_once() -> void:
 	var b: Battle = f.state.battle.battles[0]
 	b.side(Battle.side_of(b, f.p2)).units.erase(f.p2)
 	_quarter(f, f.f1, "refuse")
-	var cohort := String(f.state.military_rosters[f.p1].cohort_ids.back())
+	var cohort := String(f.state.force.military_rosters[f.p1].cohort_ids.back())
 	assert_true(MilitaryRoster.transition(f.repo, f.state, "wound", [
 		MenMove.OfCohort.new(cohort, "fit", "wounded", 7)], "Wounded before surrender.").is_ok())
 	assert_true(_offer(f, f.p1, "saved").is_ok())
 	var twin := preload("res://tests/fixtures/battle_scenario.gd").roundtrip(f.state)
-	var original := String(f.state.military_cohorts[cohort].source_population_field)
-	(StateRecord.edit(f.state.military_cohorts, cohort) as MilitaryCohort).source_population_field = "invalid"
-	var rosters: Dictionary = StateRecord.save_table(f.state.military_rosters)
-	var cohorts: Dictionary = StateRecord.save_table(f.state.military_cohorts)
+	var original := String(f.state.force.military_cohorts[cohort].source_population_field)
+	f.state.force.cohort_to_write(cohort).source_population_field = "invalid"
+	var rosters: Dictionary = StateRecord.save_table(f.state.force.military_rosters)
+	var cohorts: Dictionary = StateRecord.save_table(f.state.force.military_cohorts)
 	assert_eq(BattleOrders.deliver(f.repo, f.state, "saved").status, "invalid")
-	assert_eq(StateRecord.save_table(f.state.military_rosters), rosters)
-	assert_eq(StateRecord.save_table(f.state.military_cohorts), cohorts)
-	assert_eq(f.state.prisoner_batches.size(), 0)
+	assert_eq(StateRecord.save_table(f.state.force.military_rosters), rosters)
+	assert_eq(StateRecord.save_table(f.state.force.military_cohorts), cohorts)
+	assert_eq(f.state.force.prisoner_batches.size(), 0)
 	assert_true(f.p1 in b.side(Battle.side_of(b, f.p1)).units)
-	(StateRecord.edit(f.state.military_cohorts, cohort) as MilitaryCohort).source_population_field = original
+	f.state.force.cohort_to_write(cohort).source_population_field = original
 	assert_true(_offer(f, f.p1, "retry").is_ok())
 	var result := BattleOrders.deliver(f.repo, f.state, "retry")
 	assert_eq(result.status, "delivered")
 	assert_eq(MilitaryRoster.living(f.state, f.p1), 0)
-	assert_eq(int(f.state.military_cohorts[cohort].captured_current), 40)
+	assert_eq(int(f.state.force.military_cohorts[cohort].captured_current), 40)
 	assert_eq(BattleOrders.deliver(f.repo, twin, "saved").status, "delivered", "saved source agreement still accepts")
 	var saved := preload("res://tests/fixtures/battle_scenario.gd").roundtrip(f.state)
 	var after := SaveLoad.state_hash(saved)

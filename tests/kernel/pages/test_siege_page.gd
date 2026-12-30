@@ -80,7 +80,7 @@ func __besiege(works: String, guns: int, mastered := true) -> void:
 	siege.repo.balance["siege_engine_crew"] = 1.0
 	var row := Units.row(siege.repo, siege.near, siege.state).clone()
 	row.artillery = guns
-	siege.state.army_roster[siege.near] = row
+	siege.state.force.put_unit(siege.near, row)
 
 
 func __told() -> Array:
@@ -173,7 +173,7 @@ func test_more_guns_would_be_quicker() -> void:
 	__besiege("walls", 24)
 	var row := Units.row(siege.repo, siege.near, siege.state).clone()
 	row.artillery = 3
-	siege.state.army_roster[siege.near] = row
+	siege.state.force.put_unit(siege.near, row)
 	siege.state.siege.siege_to_write(Siege.of_town(siege.state, siege.town)).alloc = {"bombard": 20}
 	__wants("letter.siege.fire_wants_guns", {"guns": 10}, 10, 10)
 

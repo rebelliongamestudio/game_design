@@ -23,8 +23,8 @@ func _nobles_in_line() -> Dictionary:
 	var f := Drawn.draw_up(Drawn.field(SuiteData.repo(), 4302, ["infantry", "cavalry"], ["infantry", "infantry"], 600))
 	f["code"] = f.att[1]
 	for code: String in f.att:
-		for id: String in f.state.military_rosters[code].cohort_ids:
-			(StateRecord.edit(f.state.military_cohorts, id) as MilitaryCohort).identity = "noble"
+		for id: String in f.state.force.military_rosters[code].cohort_ids:
+			f.state.force.cohort_to_write(id).identity = "noble"
 	f.battle.rounds = 1
 	_only(f, "ev_32")
 	return f
@@ -144,7 +144,7 @@ func test_a_battle_has_two_events_at_most_three_rounds_apart() -> void:
 func test_bold_commander_obeys_law_and_hidden_enemy_changes_are_inert() -> void:
 	var f := _nobles_in_line()
 	var commander := String(f.state.people.characters.keys()[0])
-	UnitRoster.edit_of(f.state, f.code).commander_id = commander
+	f.state.force.roster_to_write(f.code).commander_id = commander
 	var person: Character = f.state.people.characters[commander]
 	person.attributes.boldness = 100
 	var battle: Battle = f.battle
@@ -264,7 +264,7 @@ func test_event_factor_hand_calculation_and_expiry() -> void:
 func test_wounded_delay_uses_real_march_gate() -> void:
 	var f := _fixture()
 	_only(f, "ev_34")
-	var cohort := StateRecord.edit(f.state.military_cohorts, f.state.military_rosters[f.code].cohort_ids[0]) as MilitaryCohort
+	var cohort: MilitaryCohort = f.state.force.cohort_to_write(f.state.force.military_rosters[f.code].cohort_ids[0])
 	cohort.fit -= 1
 	cohort.wounded += 1
 	f.battle.att.order = Battle.Order.new("retreat")
@@ -430,7 +430,7 @@ func test_newly_affordable_choice_revalidates_without_partial_consumption() -> v
 
 func test_commander_score_hand_values_and_stable_choice_tie() -> void:
 	var f := _fixture()
-	var commander := String(f.state.military_rosters[f.code].commander_id)
+	var commander := String(f.state.force.military_rosters[f.code].commander_id)
 	var person: Character = f.state.people.characters[commander]
 	person.attributes.boldness = 10
 	person.attributes.compassion = 0

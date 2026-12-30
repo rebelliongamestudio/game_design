@@ -1,7 +1,7 @@
 class_name UnitRoster
 extends StateRecord
 ## One unit's personnel roster: which cohorts serve in it and who commands it.
-## `state.military_rosters` holds unit code -> UnitRoster; the save holds
+## `state.force.military_rosters` holds unit code -> UnitRoster; the save holds
 ## `to_dict()`. Fields are read directly and written only through
 ## the methods below (test_unit_roster.gd guards it), which the owners call:
 ## MilitaryRoster, MilitaryCommanders, MilitaryBootstrap.
@@ -22,19 +22,14 @@ var appointments: Array = []
 
 ## The commander of unit `code`, "" for none or no roster.
 static func commander_of(state: GameState, code: String) -> String:
-	var roster: UnitRoster = state.military_rosters.get(code)
+	var roster: UnitRoster = state.force.military_rosters.get(code)
 	return roster.commander_id if roster != null else ""
 
 
 ## The cohort ids of unit `code`, [] for no roster. Read only.
 static func cohort_ids_of(state: GameState, code: String) -> Array:
-	var roster: UnitRoster = state.military_rosters.get(code)
+	var roster: UnitRoster = state.force.military_rosters.get(code)
 	return roster.cohort_ids if roster != null else []
-
-
-## The roster of unit `code`, to be written (StateRecord.edit).
-static func edit_of(state: GameState, code: String) -> UnitRoster:
-	return edit(state.military_rosters, code) as UnitRoster
 
 
 func add_cohort(id: String) -> void:

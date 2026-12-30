@@ -19,8 +19,8 @@ func before_each() -> void:
 ## it, in code order (the town's standing roster units).
 func _standing(s: GameState, town: String, k: String) -> Array:
 	var out: Array = []
-	for c: String in s.army_roster:
-		var r: Unit = s.army_roster[c]
+	for c: String in s.force.army_roster:
+		var r: Unit = s.force.army_roster[c]
 		if r.kingdom_code != k or s.foes.has(c) or s.regiments.has(c) or r.is_naval:
 			continue
 		if s.land.town(town).seat == c or r.camp_town == town:
@@ -103,7 +103,7 @@ func test_a_garrison_away_from_its_post_defends_the_town_no_more() -> void:
 	var town: String = f["town"]
 	var code: String = f["standing"][0]
 	repo.balance["army_clearance_on"] = 1.0   # the ring counts only with it
-	var camp := MapCoords.pack_to_metres(repo, s.army_roster[code].at_px())
+	var camp := MapCoords.pack_to_metres(repo, s.force.army_roster[code].at_px())
 	for at: Vector2i in [Play.town_m(repo, town), camp, camp + Vector2i(4000, 0)]:
 		Play.place(repo, s, code, at, ArmySystem.ORDER_GARRISON)
 		assert_true(code in ArmyGround.defenders_of(repo, s, town), "at its post, %s from the town" % (at - Play.town_m(repo, town)))
@@ -131,7 +131,7 @@ func test_the_woken_unit_returns_with_its_losses() -> void:
 	assert_eq(String(events[0]["kind"]), "garrison_returned")
 	for c: String in f.standing:
 		assert_false(s.foes.has(c), "%s is a roster unit again" % c)
-		assert_true(s.army_roster.has(c), "its row kept")
+		assert_true(s.force.army_roster.has(c), "its row kept")
 	assert_eq(MilitaryRoster.living(s, code), living - 10, "the roster row's men less the dead")
 	assert_eq(ArmySeats.seat_of(repo, s, f.town), code, "back on its seat")
 	assert_eq(TownMilitia._standing_at(repo, s, f.town, repo.resolve_realm("raider_realm")), f.standing,

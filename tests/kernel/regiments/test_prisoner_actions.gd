@@ -59,9 +59,9 @@ func test_action_errors_never_spend_or_mutate() -> void:
 func test_response_uses_player_authority_and_is_paid_once() -> void:
 	state.realm.treasury = 10
 	# A foreign holder proposes a release requiring the recipient's promise.
-	Unit.edit_of(state, "holder").kingdom_code = buyer
-	state.military_cohorts.source.extra["origin_realm"] = seller
-	PrisonerBatch.edit_of(state, batch_id).origin_realm = seller
+	state.force.unit_to_write("holder").kingdom_code = buyer
+	state.force.military_cohorts.source.extra["origin_realm"] = seller
+	state.force.batch_to_write(batch_id).origin_realm = seller
 	var proposal := _release()
 	proposal.parties.proposer = buyer
 	proposal.terms = {"no_fighting_until_day": state.absolute_day() + 30}
@@ -91,8 +91,8 @@ func test_settlement_requires_fee_before_ransom_income() -> void:
 	assert_eq(int(state.realm.treasury), 70)
 
 func test_player_payer_needs_ransom_plus_fee_and_unreserved_gold() -> void:
-	Unit.edit_of(state, "holder").kingdom_code = buyer
-	PrisonerBatch.edit_of(state, batch_id).origin_realm = seller
+	state.force.unit_to_write("holder").kingdom_code = buyer
+	state.force.batch_to_write(batch_id).origin_realm = seller
 	var proposal := _proposal()
 	proposal.parties = {"proposer": buyer, "payer": seller}
 	assert_true(PrisonerDisposition._propose(repo, state, proposal).is_ok())
@@ -127,7 +127,7 @@ func test_invalid_typed_response_and_outsider_settlement_are_atomic() -> void:
 ## Settled at once, for the king can speak to their guards: what the captives' house thinks of him moves.
 func test_a_house_thinks_of_the_terms() -> void:
 	state.realm.treasury = 10
-	(StateRecord.edit(state.military_cohorts, "source") as MilitaryCohort).family_name = "Ardmoor"
+	state.force.cohort_to_write("source").family_name = "Ardmoor"
 	var kin := Character.new()
 	kin.id = "kin"
 	kin.family_name = "Ardmoor"

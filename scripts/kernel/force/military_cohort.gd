@@ -1,7 +1,7 @@
 class_name MilitaryCohort
 extends StateRecord
 ## People enlisted together: one origin (province and population field), one
-## identity, in one unit. `state.military_cohorts` holds id -> MilitaryCohort;
+## identity, in one unit. `state.force.military_cohorts` holds id -> MilitaryCohort;
 ## the save holds `to_dict()`. Fields are read directly; writes go
 ## through MilitaryRoster, MilitaryBootstrap,
 ## PrisonerDisposition and TownMilitia (test_military_cohort.gd guards it).
@@ -97,13 +97,27 @@ func set_count(status: String, value: int) -> void:
 ## How many of a province's people its cohorts hold, of one `field` of them or of all.
 static func held_from(state: GameState, province: String, field := "") -> int:
 	var total := 0
-	for cohort: MilitaryCohort in state.military_cohorts.values():
+	for cohort: MilitaryCohort in state.force.military_cohorts.values():
 		if cohort.source_province != province:
 			continue
 		if field != "" and cohort.source_population_field != field:
 			continue
 		total += cohort.held()
 	return total
+
+
+## The same of the people a world path is of (WorldLedger.apply); 0 for any other path.
+static func held_at(repo: DataRepository, state: GameState, path: String) -> int:
+	var parts := WorldField.resolve(repo, path).split(WorldField.SEP)
+	return held_from(state, parts[2], parts[3]) if parts.size() == 4 and parts[1] == "provinces" and parts[3] in WorldField.PEOPLE else 0
+
+
+## The same of all of `province`, by field (Annexation.join).
+static func held_by_field(state: GameState, province: String) -> Dictionary[String, int]:
+	var out: Dictionary[String, int] = {}
+	for field in WorldField.PEOPLE:
+		out[field] = held_from(state, province, field)
+	return out
 
 
 static func from_dict(d: Dictionary) -> MilitaryCohort:

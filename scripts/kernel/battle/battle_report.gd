@@ -9,13 +9,13 @@ static func _enroll(state: GameState, battle: Battle, code: String, side: String
 			if not previous.exit_counts.is_empty():
 				var outside := previous.outside_delta
 				for status: String in ["dead", "captured_current", "released"]:
-					outside[status] = int(previous.exit_counts[status]) - state.military_cohorts[id].count_of(status)
+					outside[status] = int(previous.exit_counts[status]) - state.force.military_cohorts[id].count_of(status)
 				# Off-field losses stay survivors of their earlier visit; healing can change live status.
 				previous.away_survivors = maxi(0, int(previous.exit_counts.fit) + int(previous.exit_counts.wounded)
-					- state.military_cohorts[id].fit - state.military_cohorts[id].wounded)
+					- state.force.military_cohorts[id].fit - state.force.military_cohorts[id].wounded)
 				previous.unset("exit_counts")
 			continue
-		var cohort: MilitaryCohort = state.military_cohorts[id]
+		var cohort: MilitaryCohort = state.force.military_cohorts[id]
 		if cohort.stage != "active":
 			continue
 		var entry := BattleRecord.PersonnelEntry.new()
@@ -43,7 +43,7 @@ static func _enroll(state: GameState, battle: Battle, code: String, side: String
 ## The wounded of `moves` are fit again (ArmySystem.recover_month): so says the book of the battle each stands in.
 static func recovered(state: GameState, moves: Array[MenMove.OfCohort]) -> void:
 	for move in moves:
-		var battle := Battle.of(state, state.military_cohorts[move.cohort_id].unit_code)
+		var battle := Battle.of(state, state.force.military_cohorts[move.cohort_id].unit_code)
 		if battle != null and battle.book.personnel_entries.has(move.cohort_id):
 			Battle.edit_of(state, battle.id).book.personnel_entries[move.cohort_id].healed(move.count)
 
@@ -67,7 +67,7 @@ static func __counts(state: GameState, id: String, entry: BattleRecord.Personnel
 		return entry.exit_counts
 	var counts := {}
 	for status: String in MilitaryRoster.PERSONNEL_STATES:
-		counts[status] = state.military_cohorts[id].count_of(status) + int(entry.outside_delta.get(status, 0))
+		counts[status] = state.force.military_cohorts[id].count_of(status) + int(entry.outside_delta.get(status, 0))
 	counts["fit"] += entry.away_survivors
 	return counts
 
@@ -89,7 +89,7 @@ static func _tally(state: GameState, battle: Battle, identity := "") -> BattleRe
 		var captured_here := 0
 		var released_captives := 0
 		var wounded_taken := 0
-		for batch in state.prisoner_batches:
+		for batch in state.force.prisoner_batches:
 			if batch.source_cohort == id and Battle.canonical(state, batch.battle_id) == battle.id:
 				captured_here += batch.initial_count
 				released_captives += batch.released_count
@@ -102,7 +102,7 @@ static func _tally(state: GameState, battle: Battle, identity := "") -> BattleRe
 
 ## Who a unit on the roster is, {label, realm}, for what outlives it there.
 static func _identity(state: GameState, code: String) -> Dictionary:
-	var row: Unit = state.army_roster.get(code)
+	var row: Unit = state.force.army_roster.get(code)
 	if row == null:
 		return {"label": code, "realm": ""}
 	return {"label": row.label, "realm": row.kingdom_code}
@@ -151,7 +151,7 @@ static func _close_book(repo: DataRepository, state: GameState, battle_id: int) 
 		record.reinforcements.append(arrival.clone() as Battle.Arrival)
 	record.custody = custody_batches(repo, state, battle_id)
 	record.keep("custody")
-	for batch in state.prisoner_batches:
+	for batch in state.force.prisoner_batches:
 		if Battle.canonical(state, batch.battle_id) == battle_id:
 			var captured := BattleRecord.Captive.new()
 			captured.read(batch.to_dict())
@@ -229,15 +229,15 @@ static func __fled(state: GameState, battle: Battle, code: String) -> int:
 ## holds them, not the battle they were taken in.
 static func custody_batches(repo: DataRepository, state: GameState, battle_id: int) -> Array[BattleRecord.Custody]:
 	var changed: Dictionary[String, Array] = {}   # batch -> the realms that lost it
-	for event_id: String in state.prisoner_events:
+	for event_id: String in state.force.prisoner_events:
 		if not event_id.begins_with("battle_holder:%d:" % battle_id): continue
-		var event := state.prisoner_events[event_id]
+		var event := state.force.prisoner_events[event_id]
 		var realm := ArmySystem.realm_of(repo, event.handover.holder, state) if repo != null else ""
 		for id in event.batch_ids:
 			if not changed.has(id): changed[id] = []
 			if not realm in changed[id]: changed[id].append(realm)
 	var out: Array[BattleRecord.Custody] = []
-	for batch in state.prisoner_batches:
+	for batch in state.force.prisoner_batches:
 		if Battle.canonical(state, batch.battle_id) != battle_id and not changed.has(batch.id):
 			continue
 		var custody := BattleRecord.Custody.new()

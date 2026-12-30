@@ -485,7 +485,7 @@ func test_a_lost_town_loses_its_seat() -> void:
 ## its opening seats too (one way in).
 func test_a_state_with_no_roster_reads_the_packs_seats() -> void:
 	var s := SuiteData.blank(repo)
-	assert_true(s.army_roster.is_empty(), "premise: no roster")
+	assert_true(s.force.army_roster.is_empty(), "premise: no roster")
 	var seats := ArmySplit.seats_of(repo)
 	var towns := seats.keys()
 	towns.sort()

@@ -1748,8 +1748,8 @@ func _lay_supply_cut() -> void:
 	session.fixture(func(st: GameState) -> void:
 		var raider := repo.resolve_realm("raider_realm")
 		ForeignRealm.edit_of(st, raider).band = "Enemy"
-		var foes := st.army_roster.keys().filter(func(unit: String) -> bool:
-			return st.army_roster[unit].kingdom_code == raider and not st.army_roster[unit].is_naval and ArmySeats.camped_by(repo, st, unit) != "")
+		var foes := st.force.army_roster.keys().filter(func(unit: String) -> bool:
+			return st.force.army_roster[unit].kingdom_code == raider and not st.force.army_roster[unit].is_naval and ArmySeats.camped_by(repo, st, unit) != "")
 		foes.sort()
 		if _supply_cut == "garrison":
 			for foe: String in foes:
@@ -1757,7 +1757,7 @@ func _lay_supply_cut() -> void:
 					if _cut_behind(repo, st, foe, Vector2i(Vector2.from_angle(way * PI / 4.0) * 14000.0)):
 						return
 			return
-		var entry := ArmySystem.starting_state(repo, st.army_roster[foes[0]], st)
+		var entry := ArmySystem.starting_state(repo, st.force.army_roster[foes[0]], st)
 		entry.host = "raid_main"
 		st.foes[foes[0]] = entry
 		for unit: String in st.regiments:
@@ -2363,9 +2363,9 @@ func _wear_figure(state: GameState) -> void:
 	var repo := session.kernel.data
 	ArmySystem.ensure(repo, state)
 	var worn: Array = []
-	for code: String in state.army_roster.keys():
+	for code: String in state.force.army_roster.keys():
 		if Units.piece_of(repo, Units.row(repo, code, state)) == _figure_piece:
-			Unit.edit_of(state, code).figure = _figure
+			state.force.unit_to_write(code).figure = _figure
 			worn.append(code)
 	print("figure: %s worn by %d regiments (%s)" % [_figure, worn.size(), ", ".join(worn.slice(0, 6))])
 

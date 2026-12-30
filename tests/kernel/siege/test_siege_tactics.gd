@@ -47,8 +47,8 @@ func _trim(s: GameState, code: String, men: int) -> void:
 	var extra := ArmySystem.fit_count(repo, s, code) - men
 	assert_true(extra >= 0, "%s has %d men" % [code, men])
 	var changes: Array[MenMove.OfCohort] = []
-	for cid: String in s.military_rosters[code]["cohort_ids"]:
-		var take := mini(extra, int(s.military_cohorts[cid]["fit"]))
+	for cid: String in s.force.military_rosters[code]["cohort_ids"]:
+		var take := mini(extra, int(s.force.military_cohorts[cid]["fit"]))
 		if take > 0:
 			changes.append(MenMove.OfCohort.new(cid, "fit", "wounded", take))
 			extra -= take

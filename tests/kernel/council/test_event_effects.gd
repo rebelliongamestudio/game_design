@@ -213,7 +213,7 @@ func test_die_takes_a_person_from_court_and_command() -> void:
 	var who := "char_lord_malvern"
 	var code := __command_of(who)
 	assert_ne(code, "", "he commands at the start")
-	var cohort: MilitaryCohort = s.military_cohorts[(s.military_rosters[code] as UnitRoster).commander_cohort_id]
+	var cohort: MilitaryCohort = s.force.military_cohorts[(s.force.military_rosters[code] as UnitRoster).commander_cohort_id]
 	var id := cohort.id
 	var people := __people_of(cohort)
 	assert_eq(HouseVoices.house_voice(data, s, "Malvern"), who)
@@ -223,9 +223,9 @@ func test_die_takes_a_person_from_court_and_command() -> void:
 	assert_true(c.is_dead())
 	assert_has(c.flags, Character.LEFT_COURT)
 	assert_eq(c.attribute_log[-1].reason, "he was old")
-	assert_eq((s.military_rosters[code] as UnitRoster).commander_id, "", "the regiment has no commander")
-	assert_eq(s.military_cohorts[id].dead, 1)
-	assert_eq(__people_of(s.military_cohorts[id]), people - 1, "his province counts him")
+	assert_eq((s.force.military_rosters[code] as UnitRoster).commander_id, "", "the regiment has no commander")
+	assert_eq(s.force.military_cohorts[id].dead, 1)
+	assert_eq(__people_of(s.force.military_cohorts[id]), people - 1, "his province counts him")
 	assert_false(Msg.is_ok(MilitaryCommanders.candidate_error(data, s, who)), "nobody appoints him")
 	var heir := HouseVoices.house_voice(data, s, "Malvern")
 	assert_true(heir != "" and heir != who, "another of the house speaks for it")
@@ -236,7 +236,7 @@ func test_die_takes_a_person_from_court_and_command() -> void:
 func test_a_captive_who_dies_leaves_no_prisoner_behind() -> void:
 	var who := "char_lord_malvern"
 	var foe := __take_prisoner(who)
-	var batch: PrisonerBatch = s.prisoner_batches[0]
+	var batch: PrisonerBatch = s.force.prisoner_batches[0]
 	EventEffects.apply("die:%s:he was old" % who, s, data)
 	assert_eq(PrisonerSystem.held_counts(s, foe).total(), 0, "nobody holds a dead man")
 	batch = PrisonerBatch.find(s, batch.id)
@@ -252,7 +252,7 @@ func test_a_ransom_for_a_captive_who_died_is_refused() -> void:
 	var realm := ArmySystem.realm_of(data, foe, s)
 	var ours := data.resolve_realm("player_realm")
 	var asked := PrisonerDisposition._propose(data, s, {"id": "ransom", "kind": "ransom", "reason": "agreed", "money": 1,
-		"batches": [{"batch_id": s.prisoner_batches[0].id, "count": 1, "named_ids": [who]}],
+		"batches": [{"batch_id": s.force.prisoner_batches[0].id, "count": 1, "named_ids": [who]}],
 		"parties": {"proposer": realm, "payer": ours}})
 	assert_true(asked.is_ok(), str(asked.error))
 	PrisonerDisposition._respond(s, "ransom", ours, true)
@@ -277,7 +277,7 @@ func test_a_captive_who_leaves_the_court_stays_a_prisoner() -> void:
 ## his house, and neither a second death nor a way home does anything.
 func test_a_commander_who_fell_is_dead() -> void:
 	var who := "char_lord_malvern"
-	var place := (s.military_rosters[__command_of(who)] as UnitRoster).commander_cohort_id
+	var place := (s.force.military_rosters[__command_of(who)] as UnitRoster).commander_cohort_id
 	assert_true(MilitaryRoster.transition(data, s, "battle", [MenMove.OfCohort.new(place, "fit", "dead", 1)], "he fell").is_ok())
 	assert_true(MilitaryIndex.is_dead(s, who))
 	assert_ne(HouseVoices.house_voice(data, s, "Malvern"), who)
@@ -289,10 +289,10 @@ func test_a_commander_who_fell_is_dead() -> void:
 func __take_prisoner(who: String) -> String:
 	SuiteData.let_go_of(data, s, who)   # as in a reign from before the story kept its people (StoryPeople)
 	var raiders := data.resolve_realm("raider_realm")
-	var foe: String = s.army_roster.keys().filter(func(c: String) -> bool:
+	var foe: String = s.force.army_roster.keys().filter(func(c: String) -> bool:
 		return ArmySystem.realm_of(data, c, s) == raiders and MilitaryRoster.fit(s, c) > 100)[0]
-	s.foes[foe] = ArmySystem.starting_state(data, s.army_roster[foe], s)
-	var place := (s.military_rosters[__command_of(who)] as UnitRoster).commander_cohort_id
+	s.foes[foe] = ArmySystem.starting_state(data, s.force.army_roster[foe], s)
+	var place := (s.force.military_rosters[__command_of(who)] as UnitRoster).commander_cohort_id
 	var taken := BattleCaptives._take(data, s, PrisonerSystem.Capture.new("taken", 900001, {foe: 1},
 		[MenMove.OfCohort.new(place, "fit", "captured_current", 1)], "taken", {who: foe}))
 	assert_true(taken.is_ok(), str(taken.error))
@@ -306,8 +306,8 @@ func test_a_minister_who_dies_leaves_his_seat_empty() -> void:
 	assert_does_not_have(LocationSystem.occupants(data, s, "council_chamber"), "char_chaplain")
 
 func __command_of(who: String) -> String:
-	for code: String in s.military_rosters:
-		if (s.military_rosters[code] as UnitRoster).commander_id == who:
+	for code: String in s.force.military_rosters:
+		if (s.force.military_rosters[code] as UnitRoster).commander_id == who:
 			return code
 	return ""
 

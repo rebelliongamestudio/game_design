@@ -101,8 +101,8 @@ static func meet(repo: DataRepository, state: GameState) -> Array:
 	var crown := repo.resolve_realm("player_realm")
 	var feuds := RealmFeuds.new(repo)
 	var waiting: Dictionary[String, Vector2i] = {}   # who could be met -> where he stands
-	for code: String in state.army_roster:
-		var row: Unit = state.army_roster[code]
+	for code: String in state.force.army_roster:
+		var row: Unit = state.force.army_roster[code]
 		if row.is_naval or state.foes.has(code) or state.regiments.has(code) or not feuds.at_war(crown, row.kingdom_code) \
 				or men_of(repo, state, code) <= 0:
 			continue
@@ -123,7 +123,7 @@ static func meet(repo: DataRepository, state: GameState) -> Array:
 		kept.merge({"waiting": waiting, "reach_m": view.reach_m, "from": from})
 	for code: String in met:
 		var seat: Variant = ArmySeats.in_play(repo, state).find_key(code)
-		TownMilitia.rouse(repo, state, code, String(seat) if seat != null else state.army_roster[code].camp_town)
+		TownMilitia.rouse(repo, state, code, String(seat) if seat != null else state.force.army_roster[code].camp_town)
 	return met
 
 

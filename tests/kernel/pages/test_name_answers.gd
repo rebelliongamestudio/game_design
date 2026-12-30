@@ -33,7 +33,7 @@ func test_a_unit_by_its_label_or_its_companys_name() -> void:
 	for code: String in ArmySystem.roster(data, state):
 		assert_eq(names.unit(code), Units.label_of(data, code, state, code), code)
 	var hired: String = state.regiments.keys()[0]
-	Unit.edit_of(state, hired).company = "ravens"
+	state.force.unit_to_write(hired).company = "ravens"
 	assert_eq(names.unit(hired), data.companies["ravens"].named())
 	assert_eq(names.unit("nobody"), "nobody")
 	assert_string_contains(Words.say(names, "ui.war.deploy.halt", {"who": Msg.make("words.person", {"character": "char_steward"})}),

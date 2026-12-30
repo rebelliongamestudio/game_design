@@ -134,7 +134,7 @@ static func go_over(state: GameState, code: String, realm: String, p_host: Strin
 	state.foes.erase(code)
 	state.regiments.erase(code)
 	(state.regiments if ours else state.foes)[code] = r
-	Unit.edit_of(state, code).kingdom_code = realm
+	state.force.unit_to_write(code).kingdom_code = realm
 	return r
 
 

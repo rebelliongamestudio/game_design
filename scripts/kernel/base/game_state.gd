@@ -241,23 +241,8 @@ var siege := SiegeData.new()
 var battle := BattleData.new()
 ## What the regiments' days leave behind. (`regiments` is the table of the regiments themselves.)
 var army := ArmyData.new()
-## What the month has done to a regiment's men already, by its key -> the month (ArmySystem): the drift of their morale,
-## the wounds that heal, the hazard they stood in.
-var men_marks: Dictionary[String, int] = {}
 ## What the crown knows of the enemy.
 var sight := SightData.new()
-## Every kingdom's army as UNITS: unit code -> its Unit. Split from the pack once, as the
-## campaign starts (ArmySplit); read through Units.row / ArmySystem.roster, never directly.
-var army_roster: Dictionary[String, Unit] = {}
-## One personnel ledger: projects and prisoner batches reference these cohorts.
-## unit code -> UnitRoster; saved as each roster's to_dict().
-var military_rosters: Dictionary[String, UnitRoster] = {}
-## id -> MilitaryCohort; saved as each cohort's to_dict().
-var military_cohorts: Dictionary[String, MilitaryCohort] = {}
-## Event id -> its receipt, so that no change of the men is made twice.
-var military_events: Dictionary[String, PersonnelReceipt] = {}
-var prisoner_batches: Array[PrisonerBatch] = []
-var prisoner_events: Dictionary[String, CustodyEvent] = {}
 ## What the council keeps.
 var court := CourtData.new()
 ## What the orders leave behind them.
@@ -266,8 +251,6 @@ var orders := OrdersData.new()
 var post := PostData.new()
 ## What those who write to the king keep.
 var letters := LettersData.new()
-## MilitaryIndex's person -> cohort ids, derived from military_cohorts. A cache; not saved.
-var military_index: Dictionary = {}
 ## What the kernel derives from this state and keeps (StateCache): not saved,
 ## empty in a copy, shared with a transaction's `work` (StateTx.begin).
 var cache := StateCache.new()
@@ -283,7 +266,7 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 50
+const SAVE_VERSION := 51
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 
@@ -339,11 +322,11 @@ func to_dict() -> Dictionary:
 		"battle_events": null,
 		"day_resolution": encode_values(day_resolution.to_dict() if day_resolution != null else {}),
 		"resume_speed": resume_speed,
-		"military_rosters": StateRecord.save_table(military_rosters),
-		"military_cohorts": StateRecord.save_table(military_cohorts),
-		"military_events": StateRecord.save_table(military_events),
-		"prisoner_batches": StateRecord.save_list(prisoner_batches),
-		"prisoner_events": StateRecord.save_table(prisoner_events),
+		"military_rosters": null,
+		"military_cohorts": null,
+		"military_events": null,
+		"prisoner_batches": null,
+		"prisoner_events": null,
 		"prisoner_proposals": null,
 		"unit_prize_gold": null,
 		"battle_records": null,
@@ -353,7 +336,7 @@ func to_dict() -> Dictionary:
 		"town_takes": null,
 		"sightings": null, "scout_log": null,
 		"foe_next_id": null,
-		"army_roster": encode_values(StateRecord.save_table(army_roster)),
+		"army_roster": null,
 		"couriers": null,
 		"war_drafts": null, "war_plans": null,
 		"army_groups": null, "army_group_next_id": null,
@@ -370,7 +353,7 @@ func to_dict() -> Dictionary:
 		"advice": null,
 		"council_phase_kept": null,
 		"grievance": null,
-		"conduct_marks": null, "men_marks": encode_values(men_marks.duplicate()),
+		"conduct_marks": null, "men_marks": null,
 	}
 	if realm.holds("revolt"):   # a reign without one saves no key for it
 		saved["revolt"] = null
@@ -383,15 +366,12 @@ func to_dict() -> Dictionary:
 	return saved
 
 ## The fields the save leaves out: caches and change keys.
-const UNSAVED: Array[String] = ["military_index",
-	"cache", "commits", "news_posts"]
+const UNSAVED: Array[String] = ["cache", "commits", "news_posts"]
 
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
-const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
-	"month_report", "story_hold",
-	"regiments", "foes",
-	"news_box", "day_resolution", "army_roster"]
+const RECORDS: Array[String] = ["month_report", "story_hold", "regiments", "foes",
+	"news_box", "day_resolution"]
 
 ## The fields that hold objects of other classes; `fingerprints` and `copy` take each by its name.
 const OBJECTS: Array[String] = ["rng"]
@@ -453,8 +433,6 @@ func copy() -> GameState:
 		if not (p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE):
 			continue
 		var name: String = p["name"]
-		if name == "military_index":   # a cache
-			continue
 		if name in RECORDS:
 			s.set(name, StateRecord.hand_out(get(name)))
 			continue
@@ -480,11 +458,6 @@ static func from_dict(d: Dictionary) -> GameState:
 		return null
 	var s := GameState.new()
 	var under_way: Dictionary = decode_values(d.get("day_resolution", {}))
-	StateRecord.load_list(whole(d.get("prisoner_batches", [])), s.prisoner_batches)
-	StateRecord.load_table(whole(d.get("prisoner_events", {})), s.prisoner_events)
-	StateRecord.load_table(whole(d.get("military_cohorts", {})), s.military_cohorts)
-	StateRecord.load_table(whole(d.get("military_rosters", {})), s.military_rosters)
-	StateRecord.load_table(whole(d.get("military_events", {})), s.military_events)
 	s.resume_speed = int(decode_values(d.get("resume_speed", 0)))
 	s.day_resolution = DayResolution.of_saved(under_way)
 	s.map_id = String(d.get("map_id", ""))
@@ -503,8 +476,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.factor_stock.assign(decode_values(d.get("factor_stock", {})))
 	StateRecord.load_table(decode_values(d.get("regiments", {})), s.regiments)
 	StateRecord.load_table(decode_values(d.get("foes", {})), s.foes)
-	StateRecord.load_table(decode_values(d.get("army_roster", {})), s.army_roster)
-	s.men_marks.assign(decode_values(d.get("men_marks", {})))
 	for subject in s.subjects():
 		subject.load_from(d)
 	return s

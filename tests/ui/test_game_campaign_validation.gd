@@ -79,14 +79,14 @@ func test_failed_personnel_round_pauses_clock_and_preserves_transaction() -> voi
 			entry.supplies = 10000)
 	var battle: Battle = session.kernel.state.battle.battles[0]
 	var defender := String(battle.def.units[0])
-	var cohort := String(session.kernel.state.military_rosters[defender]["cohort_ids"][0])
-	session.fixture(func(s: GameState) -> void: (StateRecord.edit(s.military_cohorts, cohort) as MilitaryCohort).source_population_field = "invalid")
+	var cohort := String(session.kernel.state.force.military_rosters[defender]["cohort_ids"][0])
+	session.fixture(func(s: GameState) -> void: s.force.cohort_to_write(cohort).source_population_field = "invalid")
 	var attacker := String(battle.att.units[0])
 	# This injected write failure needs melee damage, independent of ranged reach.
 	var fit := ArmySystem.fit_count(session.kernel.data, session.kernel.state, attacker)
 	for arm: String in session.kernel.data.arms:
-		session.fixture(func(s: GameState) -> void: Unit.edit_of(s, attacker).set_men(arm, 0))
-	session.fixture(func(s: GameState) -> void: Unit.edit_of(s, attacker).infantry = fit)
+		session.fixture(func(s: GameState) -> void: s.force.unit_to_write(attacker).set_men(arm, 0))
+	session.fixture(func(s: GameState) -> void: s.force.unit_to_write(attacker).infantry = fit)
 	session.fixture(func(st: GameState) -> void: BattleDeployment.deploy_day(session.kernel.data, st, battle))
 	assert_false(BattleEngagement.pairs(session.kernel.data, session.kernel.state, battle).is_empty(), "the two fight today")
 	var food := Units.record(session.kernel.state, attacker).supplies
@@ -114,7 +114,7 @@ func test_a_save_whose_army_does_not_hold_together_does_not_replace_the_reign() 
 	session.run(&"adopt_state", [SuiteData.campaign(session.kernel.data, 42)])
 	var previous: GameState = session.kernel.state
 	var broken := SuiteData.campaign(session.kernel.data, 43)
-	broken.military_cohorts.erase(broken.military_cohorts.keys()[0])
+	broken.force.drop_cohort(broken.force.military_cohorts.keys()[0])
 	var path := "user://broken_army.json"
 	assert_true(SaveLoad.save_game(broken, path))
 	assert_ne(session.run(&"load_campaign", [path]), Kernel.Result.OK)

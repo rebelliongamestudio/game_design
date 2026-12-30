@@ -60,7 +60,7 @@ static func total(state: GameState, code: String) -> int:
 ## day consumes its cursor. Repeating it cannot build up another fraction.
 static func daily_loss(repo: DataRepository, state: GameState, code: String, fed := false, use := -1) -> int:
 	var entry := Units.record(state, code)
-	if _is_fleet(repo, state, code) or entry == null or not state.military_rosters.has(code):
+	if _is_fleet(repo, state, code) or entry == null or not state.force.military_rosters.has(code):
 		return 0
 	var today := state.absolute_day()
 	if entry.desertion.desert_day == today:

@@ -33,9 +33,9 @@ func _fixture(apart_m := 4000) -> Dictionary:
 ## `code` made 500 people of one arm, fed and in good heart.
 func _arm(f: Dictionary, code: String, arm: String) -> void:
 	for other: String in f.repo.arms:
-		Unit.edit_of(f.state, code).set_men(other, 0)
-	Unit.edit_of(f.state, code).is_royal = false
-	Unit.edit_of(f.state, code).set_men(arm, 500)
+		f.state.force.unit_to_write(code).set_men(other, 0)
+	f.state.force.unit_to_write(code).is_royal = false
+	f.state.force.unit_to_write(code).set_men(arm, 500)
 	assert_true(Personnel.replace(f.repo, f.state, code, 500).is_ok())
 	var unit := Regiment.edit_of(f.state, code)
 	unit.supplies = 100000
@@ -183,11 +183,11 @@ func test_formed_day_survives_json() -> void:
 func test_new_battle_does_not_fight_on_contact_day() -> void:
 	var f := _fixture()
 	var rng: Dictionary = f.state.rng.to_dict()
-	var people: Dictionary = StateRecord.save_table(f.state.military_cohorts)
+	var people: Dictionary = StateRecord.save_table(f.state.force.military_cohorts)
 	_fight(f)
 	assert_eq(f.battle.rounds, 0, "no unit is formed on the day of contact")
 	assert_eq(f.state.rng.to_dict(), rng, "no combat roll")
-	assert_eq(StateRecord.save_table(f.state.military_cohorts), people, "no casualty")
+	assert_eq(StateRecord.save_table(f.state.force.military_cohorts), people, "no casualty")
 
 
 func test_first_round_comes_on_formed_day_plus_one() -> void:

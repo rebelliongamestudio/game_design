@@ -19,7 +19,7 @@ func before_each() -> void:
 	state.day = 1
 	SuiteData.grow_again(state)
 	state.army.conduct_marks.clear()
-	state.men_marks.clear()
+	state.force.men_marks.clear()
 	SuiteData.no_hazards(state)
 
 
@@ -94,7 +94,7 @@ func test_stripped_bare_event_names_the_last_taker() -> void:
 	var first := String(units[0])
 	var last := String(units[1])
 	var prov := H.home_province(repo, state)
-	var row := Unit.edit_of(state, first)
+	var row := state.force.unit_to_write(first)
 	for arm: String in repo.arms:
 		row.set_men(arm, 0)
 	row.infantry = 1000

@@ -354,7 +354,7 @@ func _cut_the_road() -> Array:
 				record.band = band
 				continue
 			var was := [c, r.x, r.y]
-			var moved := Unit.edit_of(s, c)
+			var moved := s.force.unit_to_write(c)
 			moved.x = mid.x
 			moved.y = mid.y
 			return was
@@ -540,7 +540,7 @@ func test_a_cleared_road_restores_the_line_once() -> void:
 	assert_false(was.is_empty(), "the pack has a foreign regiment")
 	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(String(s.march.supply_lines[code].state), SupplyLines.CUT)
-	var r := Unit.edit_of(s, String(was[0]))
+	var r := s.force.unit_to_write(String(was[0]))
 	r.x = was[1]
 	r.y = was[2]
 	Regiment.edit_of(s, code).supplies = 0

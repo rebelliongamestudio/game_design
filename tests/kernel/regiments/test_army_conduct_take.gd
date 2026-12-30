@@ -27,7 +27,7 @@ func before_each() -> void:
 	state.day = 1
 	SuiteData.grow_again(state)
 	state.army.conduct_marks.clear()
-	state.men_marks.clear()
+	state.force.men_marks.clear()
 	SuiteData.no_hazards(state)
 	var entry := Regiment.edit_of(state, code)
 	entry.supplies = 0
@@ -52,7 +52,7 @@ func _biggest(codes: Array) -> String:
 
 ## The unit's roster row pinned to `n` infantry (so fit is exactly n).
 func _men(n: int) -> void:
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	for arm: String in repo.arms:
 		row.set_men(arm, 0)
 	row.infantry = n

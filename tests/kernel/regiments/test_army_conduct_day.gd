@@ -34,7 +34,7 @@ func before_each() -> void:
 	state.day = 1
 	SuiteData.grow_again(state)
 	state.army.conduct_marks.clear()
-	state.men_marks.clear()
+	state.force.men_marks.clear()
 	SuiteData.no_hazards(state)
 	state.army.grievance.clear()
 	state.realm.legitimacy = 50.0
@@ -58,7 +58,7 @@ func _place(c: String, province: String) -> void:
 
 
 func _men(c: String, n: int) -> void:
-	var row := Unit.edit_of(state, c)
+	var row := state.force.unit_to_write(c)
 	for arm: String in repo.arms:
 		row.set_men(arm, 0)
 	row.infantry = n
@@ -184,10 +184,10 @@ func test_desertion_clamp_end_to_end() -> void:
 	assert_eq(ArmySystem.fit_count(repo, state, a), 0)
 	assert_eq(state.regiments[a].desertion.desert_rem, 0)
 	var snap: Regiment = state.regiments[a].clone()
-	var people_before: Dictionary = StateRecord.save_table(state.military_cohorts)
+	var people_before: Dictionary = StateRecord.save_table(state.force.military_cohorts)
 	var ev := ArmyConduct.day_step(repo, state)
 	assert_eq(state.regiments[a].to_dict(), snap.to_dict())
-	assert_eq(StateRecord.save_table(state.military_cohorts), people_before)
+	assert_eq(StateRecord.save_table(state.force.military_cohorts), people_before)
 	assert_false("deserting" in _types(ev))
 
 

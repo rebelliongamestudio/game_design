@@ -82,8 +82,8 @@ func _place(s: GameState, code: String, at: Vector2i) -> void:
 func _foe(s: GameState, code: String, at: Vector2i, host := "") -> Regiment:
 	# These lifecycle tiers use a melee attacker, avoiding ranged close-defence conversion.
 	for arm: String in repo.arms:
-		Unit.edit_of(s, code).set_men(arm, 0)
-	Unit.edit_of(s, code).infantry = ArmySystem.fit_count(repo, s, code)
+		s.force.unit_to_write(code).set_men(arm, 0)
+	s.force.unit_to_write(code).infantry = ArmySystem.fit_count(repo, s, code)
 	var st := ArmySystem.starting_state(repo, Units.row(repo, code))
 	st.x_m = at.x
 	st.y_m = at.y

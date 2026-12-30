@@ -64,7 +64,7 @@ func test_roster_and_seats_round_trip() -> void:
 	var back := SuiteData.load_file(repo, path)
 	assert_not_null(back)
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
-	assert_eq(StateRecord.save_table(back.army_roster), StateRecord.save_table(s.army_roster))
+	assert_eq(StateRecord.save_table(back.force.army_roster), StateRecord.save_table(s.force.army_roster))
 	assert_eq(back.land.seated, s.land.seated)
 
 

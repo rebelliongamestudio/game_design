@@ -279,7 +279,7 @@ func test_prisoners_of_each_other_go_free() -> void:
 ## `holder` takes five commoners of `code`.
 func __take(code: String, holder: String) -> void:
 	var from: String = UnitRoster.cohort_ids_of(s, code).filter(func(id: String) -> bool:
-		return s.military_cohorts[id].fit > 5 and s.military_cohorts[id].identity != "noble")[0]
+		return s.force.military_cohorts[id].fit > 5 and s.force.military_cohorts[id].identity != "noble")[0]
 	assert_true(PrisonerSystem.capture(repo, s, PrisonerSystem.Capture.new("a test:" + code, 0, {holder: 1},
 		[MenMove.OfCohort.new(from, "fit", "captured_current", 5)], "a test")).is_ok())
 
