@@ -42,7 +42,7 @@ func _besiege(features: Array[String]) -> String:
 	for c: String in HostMind.regiments_of(s, host):
 		Play.place(repo, s, c, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	var mind: HostMind = s.ai_hosts[host]
-	mind.mode = HostMind.MODE_SIEGE
+	HostIntent.turn(repo, s, host, HostMind.MODE_SIEGE, "test")
 	mind.target_kind = HostMind.KIND_TOWN
 	mind.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, s)

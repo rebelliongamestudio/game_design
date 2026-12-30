@@ -112,7 +112,7 @@ func _crown_town() -> Dictionary:
 	for c: String in HostMind.regiments_of(s, main):
 		Play.place(repo, s, c, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	var mind: HostMind = s.ai_hosts[main]
-	mind.mode = "SIEGE"
+	HostIntent.turn(repo, s, main, "SIEGE", "test")
 	mind.target_kind = "town"
 	mind.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, s)
@@ -181,7 +181,7 @@ func test_a_garrison_raises_none() -> void:
 	assert_ne(town, "", "a garrisoned crown town")
 	var main := Play.host(repo, "main")
 	var mind: HostMind = s.ai_hosts[main]
-	mind.mode = "SIEGE"
+	HostIntent.turn(repo, s, main, "SIEGE", "test")
 	mind.target_kind = "town"
 	mind.target_id = town
 	var rec := SiegeOpening.ensure_for(repo, s, main)

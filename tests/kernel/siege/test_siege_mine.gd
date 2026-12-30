@@ -228,7 +228,7 @@ func test_a_host_digs_without_gold_and_the_king_is_told() -> void:
 	for code: String in HostMind.regiments_of(state, host):
 		Play.place(repo, state, code, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	var mind: HostMind = state.ai_hosts[host]
-	mind.mode = "SIEGE"
+	HostIntent.turn(repo, state, host, "SIEGE", "test")
 	mind.target_kind = "town"
 	mind.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, state)

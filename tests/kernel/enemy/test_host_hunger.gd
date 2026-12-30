@@ -28,7 +28,7 @@ func before_each() -> void:
 	s.tick = 20
 	s.day = 5
 	EnemyMuster.ensure_depots(repo, s)
-	HostMind.edit_of(s, main).enter(HostMind.MODE_ADVANCE, true)
+	HostIntent.turn(repo, s, main, HostMind.MODE_ADVANCE, "test")
 	HostMind.edit_of(s, main).aim(HostMind.KIND_TOWN, town)
 	for code: String in HostMind.regiments_of(s, main):
 		Play.place(repo, s, code, Play.town_m(repo, town) + Vector2i(15000, 0), ArmySystem.ORDER_STANDBY)
@@ -157,7 +157,7 @@ func test_a_hungry_host_still_reckons_with_a_road_when_it_chooses() -> void:
 func __hold_the_town(stores: int) -> void:
 	for code: String in HostMind.regiments_of(s, main):
 		Play.place(repo, s, code, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
-	HostMind.edit_of(s, main).enter(HostMind.MODE_HOLD, false)
+	HostIntent.turn(repo, s, main, HostMind.MODE_HOLD, "test")
 	var realm := Units.realm_of(repo, HostMind.regiments_of(s, main)[0], s)
 	s.occupations[town] = Occupation.make(town, realm, repo.resolve_realm("player_realm"), "", main, "", s.absolute_day(), {})
 	s.occupations[town].put_stores(stores)
@@ -167,7 +167,7 @@ func test_it_leaves_a_town_with_full_trains_and_burns_the_rest() -> void:
 	var ours := TownStores.stock_of(s, town).crown
 	__give(1)
 	__hold_the_town(100000)
-	HostMind.edit_of(s, main).enter(HostMind.MODE_RETREAT, true)
+	HostIntent.turn(repo, s, main, HostMind.MODE_RETREAT, "test")
 	HostSieges.settle_day(repo, s, [])
 	assert_true(ArmyStores.least_days(repo, s, main) >= int(repo.bal("army_supply_max_days")) - 1)
 	assert_false(s.occupations.has(town))
@@ -178,7 +178,7 @@ func test_beaten_there_it_leaves_the_crown_the_stores() -> void:
 	var ours := TownStores.stock_of(s, town).crown
 	__hold_the_town(700)
 	HostMind.edit_of(s, main).lost_field(s.absolute_day())
-	HostMind.edit_of(s, main).enter(HostMind.MODE_RETREAT, true)
+	HostIntent.turn(repo, s, main, HostMind.MODE_RETREAT, "test")
 	HostSieges.settle_day(repo, s, [])
 	assert_eq(TownStores.stock_of(s, town).crown, ours + 700)
 

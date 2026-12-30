@@ -64,7 +64,7 @@ func __take_a_town() -> String:
 			town = code
 			break
 	__place_all(Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
-	s.ai_hosts[host].mode = HostMind.MODE_SIEGE
+	HostIntent.turn(repo, s, host, HostMind.MODE_SIEGE, "test")
 	s.ai_hosts[host].aim(HostMind.KIND_TOWN, town)
 	EnemyHostMarch.ensure_deployments(repo, s)
 	SiegeOpening.ensure_for(repo, s, host)
@@ -96,7 +96,7 @@ func test_it_gathers_at_its_seat_and_sets_out() -> void:
 ## Beaten, it goes home, stays there until it has heart, and comes again with full stores and a clean slate.
 func test_a_beaten_host_comes_again() -> void:
 	__clear_the_field()
-	s.ai_hosts[host].enter(HostMind.MODE_ADVANCE, true)
+	HostIntent.turn(repo, s, host, HostMind.MODE_ADVANCE, "test")
 	s.ai_hosts[host].lost_field(s.absolute_day())
 	__set_heart(doctrine.muster_morale - 20)
 	for code in HostMind.columns_of(s, host):
@@ -150,7 +150,7 @@ func test_a_town_and_its_garrison() -> void:
 	assert_true(s.ai_hosts.has(garrison), "it goes on and leaves a garrison")
 	assert_eq(HostMind.columns_of(s, host), all)
 	assert_eq(StateRules.broken(repo, s, false), [] as Array[String])
-	HostMind.edit_of(s, garrison).enter(HostMind.MODE_RETREAT, true)
+	HostIntent.turn(repo, s, garrison, HostMind.MODE_RETREAT, "test")
 	for code: String in HostMind.regiments_of(s, garrison):
 		Play.place(repo, s, code, HostMind.home_m(repo, s, host), ArmySystem.ORDER_STANDBY)
 	EnemyAi.step_day(repo, s)

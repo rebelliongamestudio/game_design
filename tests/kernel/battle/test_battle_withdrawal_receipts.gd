@@ -194,5 +194,5 @@ func test_only_a_withdrawing_column_goes_round_an_enemy_on_its_road() -> void:
 	entry.tie.disengaging = 1
 	assert_eq(verdict.call(), MarchClearance.Verdict.Kind.ROUND, "a column falling back after its battle")
 	entry.tie.unset("disengaging")
-	state.ai_hosts[host].mode = "RETREAT"
+	HostIntent.turn(repo, state, host, "RETREAT", "test")
 	assert_eq(verdict.call(), MarchClearance.Verdict.Kind.ROUND, "a column of a host going home")

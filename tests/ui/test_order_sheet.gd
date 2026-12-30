@@ -21,7 +21,7 @@ func before_each() -> void:
 			if row.host_code == __host:
 				EnemyAi.spawn(data, s, row)
 		EnemyMuster.ensure_depots(data, s)
-		HostMind.edit_of(s, __host).enter(HostMind.MODE_ADVANCE, true)
+		HostIntent.turn(data, s, __host, HostMind.MODE_ADVANCE, "test")
 		s.sight.enemy_food_news.append(EnemyFoodNews.make(__host, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, HostMind.home_m(data, s, __host), "")))
 	session.clock.set_speed(0)
 	__panel = MapDetailPanel.create()

@@ -122,7 +122,7 @@ func test_a_town_under_siege_gives_nothing() -> void:
 	for c: String in HostMind.regiments_of(s, host):
 		Play.place(repo, s, c, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	var mind: HostMind = s.ai_hosts[host]
-	mind.mode = HostMind.MODE_SIEGE
+	HostIntent.turn(repo, s, host, HostMind.MODE_SIEGE, "test")
 	mind.aim(HostMind.KIND_TOWN, town)
 	EnemyHostMarch.ensure_deployments(repo, s)
 	assert_true(SiegeGround.besieged(repo, s, town), "the host besieges the town")
