@@ -527,3 +527,10 @@ static func _copy(src: DataRepository, out := DataRepository.new()) -> DataRepos
 		else:
 			out.set(name, v)
 	return out
+
+
+## `who` as somebody the story has no need of, in `state` from now on: the row goes from `repo` and the table
+## that follows from it (StoryWatch) with it.
+static func let_go_of(repo: DataRepository, state: GameState, who: String) -> void:
+	repo.story_needs.erase(who)
+	StoryWatch.settle(repo, state)

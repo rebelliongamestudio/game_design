@@ -318,5 +318,6 @@ func apply_choice(choice_id: String, state: GameState) -> OrderOutcome.OfEvent:
 			state.pending_event = null
 			ChapterArcs.answered(data, state, event_id, choice_id)
 			__open_next(state, answered.effects)
+			StoryWatch.settle(data, state)
 			return answered
 	return null

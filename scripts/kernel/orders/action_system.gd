@@ -1033,6 +1033,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 		ArmyTask.edit_of(state, ArmyTasks.task_by_request(state, rid).id).requests[rid].outcome = outcome.to_dict()
 	if req.action_code == "ARMY_RECRUIT":
 		RecruitmentProject.edit_of(state, String(req.params["request_id"])).file_receipt(outcome)
+	StoryWatch.settle(data, state)
 	return outcome
 
 ## An audit's letter, filed LAST, once every opinion the order moves has
