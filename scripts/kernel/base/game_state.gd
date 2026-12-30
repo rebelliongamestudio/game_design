@@ -9,8 +9,6 @@ var day: int = 1
 var rng: Rng
 ## The realm's figures by name; `default_metrics` has every one. The purses move through Purses alone.
 var metrics: Dictionary = {}
-## What moved each purse since the month began: purse -> PurseMonth (Purses).
-var purse_month: Dictionary[String, PurseMonth] = {}
 ## Id -> Character.
 var characters: Dictionary = {}
 ## Seat -> the id of who holds it; an empty seat is not in it.
@@ -207,8 +205,6 @@ var territory_log: Array[Change.Entry] = []
 ## reads the pack's starting value. Read and write it through WorldLedger,
 ## never directly.
 var world: Dictionary = {}
-## One line per ledger write, about the path; `to` where the field holds a word.
-var world_log: Array[Change.Entry] = []
 ## province code -> the tick its road was built, for the provinces that have one (ProvinceRoads). It
 ## stays with the province when that changes hands.
 var province_road: Dictionary[String, int] = {}
@@ -237,16 +233,6 @@ var realms: Dictionary[String, ForeignRealm] = {}
 ## The crown's open loans (CrownLoans), by id order; loan_next_id is the id the next one takes.
 var loans: Array[CrownLoan] = []
 var loan_next_id: int = 0
-## The custom occasions the crown has asked the houses for an aid on this
-## reign (AidAskOrder), once each.
-var aids_asked: Array[String] = []
-
-## The months (ticks) in which the crown has asked for an aid outside custom, oldest first
-## (HouseContract.aid_price).
-var aids_outside: Array[int] = []
-## The factions founded this reign: faction_id -> Faction, written by FactionSystem;
-## saved as each one's to_dict().
-var factions: Dictionary[String, Faction] = {}
 ## The faction in arms against the crown, or how its war ended (Revolts); null while there has been none.
 var revolt: Revolt = null
 ## Whom the story protects now and which factions are put down, written by StoryWatch alone.
@@ -301,6 +287,8 @@ var town_takes: Array[TownTake] = []
 var land := Land.new()
 ## What the people feel, know and remember. (`characters` are the people themselves.)
 var people := PeopleData.new()
+## What the realm keeps of its own affairs. (`metrics` and `world` are its figures, `houses` the houses' books.)
+var realm := RealmData.new()
 ## The supply lines and the camps left standing.
 var march := MarchData.new()
 ## What the battles keep beside themselves.
@@ -381,7 +369,7 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 40
+const SAVE_VERSION := 41
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 
@@ -393,7 +381,7 @@ func to_dict() -> Dictionary:
 		"version": SAVE_VERSION, "map_id": map_id,
 		"tick": encode_values(tick), "day": encode_values(day), "rng": rng.to_dict(),
 		"metrics": encode_values(metrics.duplicate()),
-		"purse_month": encode_values(StateRecord.save_table(purse_month)),
+		"purse_month": null,
 		"characters": chars, "council": council.duplicate(),
 		"relationships": null,
 		"knowledge": null,
@@ -411,7 +399,7 @@ func to_dict() -> Dictionary:
 		"heard_ids": null, "heard_all": null,
 		"territory_log": encode_values(StateRecord.save_list(territory_log)),
 		"world": encode_values(world.duplicate()),
-		"world_log": encode_values(StateRecord.save_list(world_log)),
+		"world_log": null,
 		"province_road": province_road.duplicate(),
 		"closed_routes": closed_routes.duplicate(),
 		"factor_stock": encode_values(factor_stock.duplicate()),
@@ -424,9 +412,7 @@ func to_dict() -> Dictionary:
 		"realms": encode_values(StateRecord.save_table(realms)),
 		"loans": encode_values(StateRecord.save_list(loans)),
 		"loan_next_id": loan_next_id,
-		"aids_asked": aids_asked.duplicate(),
-		"aids_outside": aids_outside.duplicate(),
-		"factions": encode_values(StateRecord.save_table(factions)),
+		"aids_asked": null, "aids_outside": null, "factions": null,
 		"arcs": null,
 		"regiments": encode_values(StateRecord.save_table(regiments)),
 		"foes": encode_values(StateRecord.save_table(foes)),
@@ -501,18 +487,18 @@ const UNSAVED: Array[String] = ["hazards_rev", "military_index",
 const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
 	"sieges", "wall_damage", "learning",
 	"town_losses", "town_takes", "ai_hosts", "month_report", "revolt", "story_hold",
-	"purse_month", "regiments", "foes", "battles",
+	"regiments", "foes", "battles",
 	"battle_orders", "battle_records", "battle_reports", "battle_untold",
-	"houses", "factions", "realms", "loans", "caught", "hazards",
+	"houses", "realms", "loans", "caught", "hazards",
 	"news_box", "law_decree", "law_in_force", "day_resolution",
-	"territory_log", "world_log", "manor_log", "development_log", "army_roster"]
+	"territory_log", "manor_log", "development_log", "army_roster"]
 
 ## The fields that hold objects of other classes; `fingerprints` and `copy` take each by its name.
 const OBJECTS: Array[String] = ["rng", "characters"]
 
 ## What each subject keeps, the lowest first. A copy, a commit, the save and the fingerprints go through this list.
 func subjects() -> Array[SubjectData]:
-	return [land, people, march, post, sight, battle, army, court, orders]
+	return [land, people, realm, march, post, sight, battle, army, court, orders]
 
 
 ## Every record this state holds.
@@ -624,7 +610,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	for key: String in default_metrics().keys():
 		if not s.metrics.has(key):
 			s.metrics[key] = 0.0
-	StateRecord.load_table(decode_values(d.get("purse_month", {})), s.purse_month)
 	for id in d["characters"]:
 		s.characters[id] = Character.from_dict(d["characters"][id])
 	s.council = d["council"].duplicate()
@@ -640,7 +625,6 @@ static func from_dict(d: Dictionary) -> GameState:
 		s.month_report.read(closed)
 	StateRecord.load_list(decode_values(d.get("territory_log", [])), s.territory_log)
 	s.world = decode_values(d.get("world", {}))
-	StateRecord.load_list(decode_values(d.get("world_log", [])), s.world_log)
 	for province: String in d.get("province_road", {}):
 		s.province_road[province] = int(d["province_road"][province])
 	s.governors = d.get("governors", {}).duplicate(true)
@@ -653,9 +637,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_table(decode_values(d.get("realms", {})), s.realms)
 	StateRecord.load_list(decode_values(d.get("loans", [])), s.loans)
 	s.loan_next_id = int(d.get("loan_next_id", 0))
-	s.aids_asked.assign(decode_values(d.get("aids_asked", [])))
-	s.aids_outside.assign(decode_values(d.get("aids_outside", [])))
-	StateRecord.load_table(decode_values(d.get("factions", {})), s.factions)
 	if d.has("revolt"):
 		s.revolt = Revolt.new()
 		s.revolt.read(decode_values(d["revolt"]))

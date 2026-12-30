@@ -28,8 +28,8 @@ class Demand extends RefCounted:
 ## The faction `named` by its id or its label; "" for none that stands and the king knows of.
 static func find(repo: DataRepository, state: GameState, named: String) -> String:
 	var want := named.strip_edges().to_lower()
-	for faction: String in state.factions:
-		if FactionSystem.stands(state, faction) and repo.factions.has(faction) and __known(state.factions[faction]) \
+	for faction: String in state.realm.factions:
+		if FactionSystem.stands(state, faction) and repo.factions.has(faction) and __known(state.realm.factions[faction]) \
 				and want in [faction, repo.factions[faction].label.to_lower()]:
 			return faction
 	return ""
@@ -40,7 +40,7 @@ static func find(repo: DataRepository, state: GameState, named: String) -> Strin
 ## taken up arms, nor after its war while it stands at that stage or has won the crown: the peace settles them, not an offer.
 static func is_open(repo: DataRepository, state: GameState, faction: String) -> bool:
 	return FactionSystem.stands(state, faction) and not __has_risen(state, faction) \
-		and state.factions[faction].heard.has(repo.factions[faction].bargain_after)
+		and state.realm.factions[faction].heard.has(repo.factions[faction].bargain_after)
 
 
 ## What the faction asks for: its first demand that is not met; null when it has them all.
@@ -69,7 +69,7 @@ static func split_refusal(repo: DataRepository, state: GameState, params: Dictio
 	if not Msg.is_ok(shut):
 		return shut
 	var who := str(params.get("character", ""))
-	var f := state.factions[faction]
+	var f := state.realm.factions[faction]
 	if not f.members.has(who) or f.members[who].hidden:
 		return Msg.make("order.refused.faction_not_member", {"character": who, "faction": repo.factions[faction].named()})
 	if who == FactionSystem.leader_of(repo, state, faction):
@@ -83,7 +83,7 @@ static func split_refusal(repo: DataRepository, state: GameState, params: Dictio
 ## brings the faction, as far as he will go for it. His house's men count where nobody else of
 ## the house stands in it: else they stay.
 static func price_of(repo: DataRepository, state: GameState, faction: String, who: String) -> int:
-	var f := state.factions[faction]
+	var f := state.realm.factions[faction]
 	var family := (state.characters[who] as Character).family_name
 	var points := FactionCourse.weight_of(repo, state, who)
 	if not f.member_ids().any(func(id: String) -> bool:
@@ -105,8 +105,8 @@ static func offers(repo: DataRepository, state: GameState, faction: String) -> A
 		out.append(__concession(faction, asked, ALL))
 		if asked.half != "":
 			out.append(__concession(faction, asked, PART))
-	for who: String in state.factions[faction].member_ids():
-		if who != FactionSystem.leader_of(repo, state, faction) and not state.factions[faction].members[who].hidden:
+	for who: String in state.realm.factions[faction].member_ids():
+		if who != FactionSystem.leader_of(repo, state, faction) and not state.realm.factions[faction].members[who].hidden:
 			out.append(split_offer(repo, state, faction, who))
 	return out
 
@@ -122,14 +122,14 @@ static func split_offer(repo: DataRepository, state: GameState, faction: String,
 ## [[faction, id]], by faction and id.
 static func of_house(repo: DataRepository, state: GameState, family: String) -> Array:
 	var out: Array = []
-	var ids: Array = state.factions.keys()
+	var ids: Array = state.realm.factions.keys()
 	ids.sort()
 	for faction: String in ids:
 		if not is_open(repo, state, faction):
 			continue
-		for who: String in state.factions[faction].member_ids():
+		for who: String in state.realm.factions[faction].member_ids():
 			if (state.characters[who] as Character).family_name == family and who != FactionSystem.leader_of(repo, state, faction) \
-					and not state.factions[faction].members[who].hidden:
+					and not state.realm.factions[faction].members[who].hidden:
 				out.append([faction, who])
 	return out
 
@@ -162,7 +162,7 @@ static func deal_refusal(repo: DataRepository, state: GameState, faction: String
 
 
 static func __has_risen(state: GameState, faction: String) -> bool:
-	return state.factions[faction].stage in [FactionStage.OPEN_REVOLT, FactionStage.DEPOSITION]
+	return state.realm.factions[faction].stage in [FactionStage.OPEN_REVOLT, FactionStage.DEPOSITION]
 
 
 static func __known(f: Faction) -> bool:

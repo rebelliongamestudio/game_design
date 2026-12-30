@@ -155,12 +155,12 @@ func __rises_in(stage: String, since: int) -> int:
 func test_a_beaten_party_moves_no_stage_before_its_scene() -> void:
 	__rise()
 	__clear()
-	for who: String in s.factions[PARTY].members:
+	for who: String in s.realm.factions[PARTY].members:
 		Faction.edit_of(s, PARTY).members[who].commitment = 30
 	Revolts.end(data, s, Revolt.WON, Msg.make("faction.reason.stronger"))
 	var letters := s.post.missives.size()
 	assert_eq(__month(), "c0_34v")
-	assert_eq([s.factions[PARTY].stage, s.post.missives.size()], ["open_revolt", letters])
+	assert_eq([s.realm.factions[PARTY].stage, s.post.missives.size()], ["open_revolt", letters])
 
 
 func test_a_party_without_land_never_rises() -> void:
@@ -170,7 +170,7 @@ func test_a_party_without_land_never_rises() -> void:
 			(s.characters[who] as Character).opinion = 100
 	__month()
 	assert_null(s.revolt)
-	assert_ne(s.factions[PARTY].stage, "open_revolt")
+	assert_ne(s.realm.factions[PARTY].stage, "open_revolt")
 
 
 func test_a_party_rises_once() -> void:
@@ -205,7 +205,7 @@ func test_the_king_who_signs_loses_the_crown() -> void:
 	__rise()
 	assert_eq(__answer("pen"), "c0_35s")
 	__answer("cloak")
-	assert_eq(s.factions[PARTY].stage, "deposition")
+	assert_eq(s.realm.factions[PARTY].stage, "deposition")
 	s.court.close_event()
 	assert_eq(__month(), "", "he is deposed once")
 
@@ -406,7 +406,7 @@ func test_a_war_lost_costs_the_crown() -> void:
 	__rise()
 	assert_eq(__over(Revolt.LOST), "c0_35")
 	__answer("door")
-	assert_eq(s.factions[PARTY].stage, "deposition")
+	assert_eq(s.realm.factions[PARTY].stage, "deposition")
 	before_each()
 	__party("obstruction")
 	CouncilSeats.go_over(s, NORA)

@@ -421,7 +421,7 @@ func __look(kernel: Kernel, after: String, settled := true) -> void:
 func __weigh_purses(kernel: Kernel) -> void:
 	__purse_month = kernel.state.tick
 	for purse in Purses.ALL:
-		var month: PurseMonth = kernel.state.purse_month.get(purse)
+		var month: PurseMonth = kernel.state.realm.purse_month.get(purse)
 		__purses[purse] = float(kernel.state.metrics[purse]) - (month.moved() if month != null else 0.0)
 
 

@@ -122,7 +122,7 @@ func test_a_taken_town_hands_its_stores_to_the_host_once() -> void:
 	assert_eq(s.land.occupation_of(town).stores, 1000, "the three pools as one")
 	assert_false(s.land.town(town).stock != null)
 	_assert_metrics_are_the_towns(s)
-	assert_true(s.purse_month["strategic"].lines.any(
+	assert_true(s.realm.purse_month["strategic"].lines.any(
 		func(line: Variant) -> bool: return Msg.key_of(line.reason) == "world.month.town_lost"), "told in the purse")
 	SupplyLines.day_step(repo, s, s.post.couriers)
 	TownStores.reconcile(repo, s)

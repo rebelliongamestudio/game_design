@@ -59,7 +59,7 @@ static func __unopened(repo: DataRepository, state: GameState, arc: String) -> S
 	out.opened = false
 	out.stands_at = Msg.make("dev.story.unopened")
 	out.truth = DevTruth.of_story(repo, state, arc)
-	if repo.factions.has(arc) and state.factions.has(arc):
+	if repo.factions.has(arc) and state.realm.factions.has(arc):
 		out.moves = __newest_first(__of_faction(repo, state, arc))
 	return out
 
@@ -124,7 +124,7 @@ static func __moves(repo: DataRepository, state: GameState, arc: String) -> Arra
 	var out: Array[Move] = []
 	if arc == __WAR:
 		out.append_array(__of_towns(repo, state))
-	if repo.factions.has(arc) and state.factions.has(arc):
+	if repo.factions.has(arc) and state.realm.factions.has(arc):
 		out.append_array(__of_faction(repo, state, arc))
 	for by in state.court.arcs[arc].moves:
 		out.append(Move.new(by.tick, __because(by.reason) if by.event_id == "" else __answer(repo, by),

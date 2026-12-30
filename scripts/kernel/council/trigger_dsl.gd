@@ -131,7 +131,7 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 	if c.begins_with("faction_left="):
 		# faction_left=<faction>:<character id> — that person was bought out of it, or left
 		# it by an answer of the king's, and is not back
-		var once_in: Faction = state.factions.get(c.substr(13).get_slice(":", 0))
+		var once_in: Faction = state.realm.factions.get(c.substr(13).get_slice(":", 0))
 		return once_in != null and c.get_slice(":", 1) in once_in.left
 	if c.begins_with("action_since="):
 		var parts2 := c.substr(13).split(":")
@@ -149,7 +149,7 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 	if c.begins_with("faction_told="):
 		# faction_told=<faction>:<stage> — the stage the king was last told of, whatever it
 		# has come to since
-		var heard_of: Faction = state.factions.get(c.substr(13).get_slice(":", 0))
+		var heard_of: Faction = state.realm.factions.get(c.substr(13).get_slice(":", 0))
 		return heard_of != null and heard_of.told == c.get_slice(":", 1)
 	if c.begins_with("faction>="):
 		# faction>=<faction>:<stage> — it stands, at that stage or past it
@@ -158,7 +158,7 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 			push_error("TriggerDsl: no such stage: " + c)
 			return false
 		return FactionSystem.stands(state, reached[0]) \
-			and data.faction_stages[state.factions[reached[0]].stage].rank >= data.faction_stages[reached[1]].rank
+			and data.faction_stages[state.realm.factions[reached[0]].stage].rank >= data.faction_stages[reached[1]].rank
 	if c.begins_with("arc="):
 		# arc=<arc>:<outcome> — how one of the chapter's stories ended
 		var ended := c.substr(4).split(":")
@@ -275,7 +275,7 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 			return Revolts.chief_towns_are_taken(data, state, for_days)
 	if c.begins_with("faction_in="):
 		# faction_in=<faction>:<character id> — that person stands in it now, for all to see
-		var joined: Faction = state.factions.get(c.substr(11).get_slice(":", 0))
+		var joined: Faction = state.realm.factions.get(c.substr(11).get_slice(":", 0))
 		var person_in := c.get_slice(":", 1)
 		return joined != null and joined.stands() and joined.members.has(person_in) and not joined.members[person_in].hidden
 	var line := metric_line(c)

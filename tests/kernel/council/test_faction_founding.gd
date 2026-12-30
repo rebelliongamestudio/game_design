@@ -55,11 +55,11 @@ func __weary() -> Faction:
 	__wrong(STEWARD, "militarism")
 	__wrong(CHAPLAIN, "militarism")
 	__found()
-	return s.factions.get(WEARY)
+	return s.realm.factions.get(WEARY)
 
 
 func __reason_over(faction: String) -> String:
-	return Msg.key_of(s.factions[faction].log.back().reason)
+	return Msg.key_of(s.realm.factions[faction].log.back().reason)
 
 
 func test_a_grievance_is_what_a_year_of_decisions_took_on_one_axis() -> void:
@@ -91,7 +91,7 @@ func test_two_who_share_a_grievance_found_a_faction() -> void:
 	assert_eq(FactionSystem.leader_of(data, s, WEARY), STEWARD, "the Chaplain is loyal, and founds nothing")
 	assert_eq(f.member_ids(), [CHAPLAIN, STEWARD] as Array[String])
 	assert_eq(f.stage, "grumbling")
-	assert_eq(s.factions.size(), 1)
+	assert_eq(s.realm.factions.size(), 1)
 
 
 func test_none_forms_in_the_months_of_the_dukes_petition() -> void:
@@ -102,10 +102,10 @@ func test_none_forms_in_the_months_of_the_dukes_petition() -> void:
 func test_one_alone_founds_nothing_unless_nothing_stops_him() -> void:
 	__wrong(STEWARD, "militarism")
 	__found()
-	assert_eq(s.factions.size(), 0)
+	assert_eq(s.realm.factions.size(), 0)
 	(s.characters[STEWARD] as Character).traits.append("amb_ruthless")
 	__found()
-	assert_eq(s.factions[WEARY].member_ids(), [STEWARD] as Array[String])
+	assert_eq(s.realm.factions[WEARY].member_ids(), [STEWARD] as Array[String])
 	__month()
 	assert_true(FactionSystem.stands(s, WEARY), "and needs nobody to go on")
 
@@ -115,14 +115,14 @@ func test_somebody_without_a_seat_stands_with_his_kin() -> void:
 	__wrong(MARSHAL, "tax_incidence")
 	s.characters[EDGAR].opinion = 5
 	__found()
-	assert_eq(s.factions.size(), 0, "he thinks well of the king")
+	assert_eq(s.realm.factions.size(), 0, "he thinks well of the king")
 	s.characters[EDGAR].opinion = -5
 	(s.characters[EDGAR] as Character).hold(true)
 	__found()
-	assert_eq(s.factions.size(), 0, "he is in a cell")
+	assert_eq(s.realm.factions.size(), 0, "he is in a cell")
 	(s.characters[EDGAR] as Character).hold(false)
 	__found()
-	assert_eq(s.factions["lords_burden"].member_ids(), [EDGAR, MARSHAL] as Array[String])
+	assert_eq(s.realm.factions["lords_burden"].member_ids(), [EDGAR, MARSHAL] as Array[String])
 
 
 func test_one_whose_demand_is_met_does_not_form() -> void:
@@ -135,7 +135,7 @@ func test_one_stands_at_a_time_and_each_forms_once() -> void:
 	__wrong(SPYMASTER, "centralism")
 	s.characters[SPYMASTER].traits.append("amb_ruthless")
 	__found()
-	assert_eq(s.factions.keys(), [WEARY])
+	assert_eq(s.realm.factions.keys(), [WEARY])
 	FactionSystem.end(data, s, WEARY, "over")
 	__found()
 	assert_true(FactionSystem.stands(s, "crown_rights"))
@@ -180,16 +180,16 @@ func test_none_obstructs_without_the_letter_that_warned_of_it() -> void:
 		__month()
 		for who: String in [STEWARD, CHAPLAIN, QUEEN]:
 			Faction.edit_of(s, WEARY).members[who].commitment = 100
-		if s.factions[WEARY].told != "" and (told.is_empty() or told.back() != s.factions[WEARY].told):
-			told.append(s.factions[WEARY].told)
-		if season == 0 and s.factions[WEARY].heard.has("petition"):
+		if s.realm.factions[WEARY].told != "" and (told.is_empty() or told.back() != s.realm.factions[WEARY].told):
+			told.append(s.realm.factions[WEARY].told)
+		if season == 0 and s.realm.factions[WEARY].heard.has("petition"):
 			season = s.tick
-			assert_eq(s.factions[WEARY].stage, "petition")
+			assert_eq(s.realm.factions[WEARY].stage, "petition")
 			assert_eq(s.court.event_state.scheduled.map(func(beat: EventState.Beat) -> String: return beat.event_id), ["ev_37"])
 		s.court.event_state_to_write().scheduled.clear()
 	assert_eq(season, 19)
 	assert_eq(told, ["petition", "obstruction"] as Array[String])
-	assert_eq(s.factions[WEARY].stage, "obstruction", "its cap")
+	assert_eq(s.realm.factions[WEARY].stage, "obstruction", "its cap")
 	assert_eq(s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "faction").size(), 2)
 	assert_true(FactionSystem.obstructing(data, s).has("Weighhouse"), "the Steward's house holds back its dues")
 
@@ -227,11 +227,11 @@ func test_every_faction_that_forms_by_itself_is_whole() -> void:
 		assert_eq(ConversationBeats.presenter_of(one.court.pending_event, SuiteData.kernel(data, one)), STEWARD, "its leader brings it")
 		events.apply_choice("grant", one)
 		assert_eq(LawSystem.decreed(data, one, asked.law), asked.value, faction)
-		assert_eq(one.factions[faction].members[STEWARD].commitment, 30, faction)
+		assert_eq(one.realm.factions[faction].members[STEWARD].commitment, 30, faction)
 		FactionFounding.end_spent(data, one)
 		assert_false(FactionSystem.stands(one, faction), faction)
 		events.apply_choice("refuse", refused)
-		assert_eq(refused.factions[faction].members[STEWARD].commitment, 72, faction)
+		assert_eq(refused.realm.factions[faction].members[STEWARD].commitment, 72, faction)
 	assert_eq(there, 4)
 
 
@@ -262,7 +262,7 @@ func test_whom_the_duke_draws_in_has_left_the_other() -> void:
 	FactionSystem.found(data, s, DUKES, "grumbling", 60, [])
 	__weary()
 	FactionSystem.join(s, DUKES, CHAPLAIN, 40, "asked to dinner")
-	assert_eq(s.factions[WEARY].member_ids(), [STEWARD] as Array[String])
+	assert_eq(s.realm.factions[WEARY].member_ids(), [STEWARD] as Array[String])
 	FactionSystem.join(s, DUKES, STEWARD, 40, "asked to dinner")
 	assert_false(FactionSystem.stands(s, WEARY), "its leader is gone")
 	assert_eq(__reason_over(WEARY), "faction.reason.went_over")
@@ -281,7 +281,7 @@ func test_nobody_founds_one_whom_the_duke_may_yet_draw_in() -> void:
 	__wrong(MARSHAL, "centralism")
 	(s.characters[MARSHAL] as Character).traits.append("amb_ruthless")
 	__found()
-	assert_false(s.factions.has("old_liberties"))
+	assert_false(s.realm.factions.has("old_liberties"))
 	var bought := s.copy()
 	FactionSystem.join(bought, DUKES, MARSHAL, 40, "asked to dinner")
 	FactionSystem.leave(data, bought, DUKES, MARSHAL, "bought")
@@ -336,7 +336,7 @@ func test_the_dukes_scenes_do_not_wait_for_a_petition() -> void:
 	FactionSystem.found(data, s, DUKES, "petition", 75, ["char_lady_corina", EDGAR])
 	s.court.event_state_to_write().scheduled = [EventState.Beat.new("ev_37", s.tick)]
 	FactionCourse.settle_month(data, s)
-	assert_true(s.factions[DUKES].heard.has("petition"))
+	assert_true(s.realm.factions[DUKES].heard.has("petition"))
 	assert_true(FactionCourse.scene_waits(data, s))
 
 

@@ -1,0 +1,59 @@
+class_name RealmData
+extends SubjectData
+## What the realm keeps of its own affairs: how its purses moved this month, why its figures changed, the aids the crown
+## has asked for, and the factions. The figures themselves are GameState.metrics and `world`, the houses' books
+## GameState.houses.
+
+## What moved each purse since the month began, by the purse (Purses).
+var purse_month: Dictionary[String, PurseMonth] = {}
+## One line per ledger write, about the path; `to` where the field holds a word (WorldLedger).
+var world_log: Array[Change.Entry] = []
+## The occasions of custom on which the crown has asked the houses for an aid in this reign (AidAskOrder), each once.
+var aids_asked: Array[String] = []
+## The months in which it has asked for one outside custom, the oldest first (HouseContract.aid_price).
+var aids_outside: Array[int] = []
+## The factions founded in this reign, by their id (FactionSystem). One that is over stays.
+var factions: Dictionary[String, Faction] = {}
+
+
+# --- The purses --------------------------------------------------------------------
+
+## The month of `purse`, to write; its first move begins it.
+func month_of(purse: String) -> PurseMonth:
+	if not purse_month.has(purse):
+		_put(purse_month, purse, PurseMonth.new())
+	return _edit(purse_month, purse) as PurseMonth
+
+
+## The months that end, purse by purse; the next begin with none.
+func take_purse_months() -> Dictionary[String, PurseMonth]:
+	touch()
+	var closed := purse_month
+	purse_month = {}
+	return closed
+
+
+func log_world(entry: Change.Entry) -> void:
+	ChangeLog.add(world_log, _noted(entry) as Change.Entry)
+
+
+# --- The aids ----------------------------------------------------------------------
+
+func ask_by_custom(occasion: String) -> void:
+	touch()
+	aids_asked.append(occasion)
+
+
+func ask_outside_custom(month: int) -> void:
+	touch()
+	aids_outside.append(month)
+
+
+# --- The factions ------------------------------------------------------------------
+
+func found(id: String, faction: Faction) -> void:
+	_put(factions, id, faction)
+
+
+func faction_to_write(id: String) -> Faction:
+	return _edit(factions, id) as Faction

@@ -36,7 +36,7 @@ static func days_left(repo: DataRepository, state: GameState) -> int:
 static func lose_heart(repo: DataRepository, state: GameState, host: String) -> void:
 	if state.revolt == null or not state.revolt.is_open() or state.revolt.host != host:
 		return
-	var f := state.factions[state.revolt.faction]
+	var f := state.realm.factions[state.revolt.faction]
 	for who in f.member_ids():
 		if not f.members[who].hidden and (state.characters[who] as Character).family_name in state.revolt.houses:
 			FactionSystem.commit(state, state.revolt.faction, who, int(repo.bal("revolt_defeat_commitment")),

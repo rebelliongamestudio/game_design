@@ -44,7 +44,7 @@ func test_each_ending_founds_the_faction_it_earned() -> void:
 		for c: EventChoice in data.chapter_event_choices.filter(func(r: EventChoice) -> bool: return r.event_id == ending[0]):
 			var one := s.copy()
 			EventEffects.apply(c.effects, one, data)
-			var f := one.factions[PARTY]
+			var f := one.realm.factions[PARTY]
 			assert_eq(f.stage, ending[1], ending[0])
 			assert_eq(f.members.size(), ending[2], ending[0])
 			assert_true(f.members.has(DUKE))
@@ -116,7 +116,7 @@ func test_a_house_brings_its_men_once() -> void:
 	var her := (FactionCourse.weight_of(data, kin, "char_adela_ashvale") + FactionCourse.weight_of(data, kin, CORINA) + FactionCourse.weight_of(data, kin, DUKE)
 		+ FactionCourse.men_of(data, kin, "Ashvale")) * 60
 	@warning_ignore("integer_division")
-	assert_eq(FactionCourse.power_of(data, kin, PARTY), her * FactionCourse.cohesion_of(data, kin, kin.factions[PARTY]) / 1000)
+	assert_eq(FactionCourse.power_of(data, kin, PARTY), her * FactionCourse.cohesion_of(data, kin, kin.realm.factions[PARTY]) / 1000)
 	assert_eq(FactionCourse.men_of(data, s, "Valorin"), 0, "the crown's own men are the king's")
 
 
@@ -131,7 +131,7 @@ func test_rivals_hold_together_badly() -> void:
 func test_the_keys_of_the_louthton_are_leverage() -> void:
 	FactionSystem.found(data, s, PARTY, "grumbling", 60, [])
 	var bare := FactionCourse.power_of(data, s, PARTY)
-	s.factions.clear()
+	s.realm.factions.clear()
 	s.court.event_state_to_write().flags.append("c0_warden_tomas")
 	FactionSystem.found(data, s, PARTY, "grumbling", 60, [])
 	assert_eq(FactionCourse.power_of(data, s, PARTY), bare + 500)
@@ -232,13 +232,13 @@ func test_what_each_answer_to_the_petition_does() -> void:
 		var events := EventSystem.new(data)
 		events.roll(one)
 		events.apply_choice(choice, one)
-		assert_eq(one.factions[PARTY].member_ids(), [DUKE, CORINA, EDGAR] as Array[String], "they signed it")
+		assert_eq(one.realm.factions[PARTY].member_ids(), [DUKE, CORINA, EDGAR] as Array[String], "they signed it")
 		assert_eq(LawSystem.decreed(data, one, "tax_rate"), "3" if choice == "grant" else "5", choice)
 		one.tick = 17
 		FactionCourse.settle_month(data, one)
 		power[choice] = FactionCourse.power_of(data, one, PARTY)
 		if choice == "meadow":
-			assert_does_not_have(one.factions[PARTY].member_ids(), EDGAR, "he has his meadow")
+			assert_does_not_have(one.realm.factions[PARTY].member_ids(), EDGAR, "he has his meadow")
 	assert_lt(int(power["grant"]), int(power["meadow"]))
 	assert_lt(int(power["meadow"]), int(power["refuse"]))
 
@@ -247,7 +247,7 @@ func test_a_faction_is_saved_as_it_stands() -> void:
 	FactionSystem.found(data, s, PARTY, "petition", 75, [CORINA, "?" + QUEEN])
 	__month()
 	var back := SuiteData.reloaded(s)
-	var kept := back.factions[PARTY]
+	var kept := back.realm.factions[PARTY]
 	assert_eq(kept.to_dict(), __party().to_dict())
 	assert_eq(kept.members[QUEEN].hidden, true)
 	assert_eq(StateRecord.save_list(kept.log), StateRecord.save_list(__party().log))
@@ -262,7 +262,7 @@ func __obstruct() -> void:
 func test_the_houses_of_open_members_obstruct() -> void:
 	FactionSystem.found(data, s, PARTY, "petition", 75, [CORINA])
 	assert_true(FactionSystem.obstructing(data, s).is_empty(), "a petition keeps nothing back")
-	s.factions.clear()
+	s.realm.factions.clear()
 	__obstruct()
 	assert_eq(FactionSystem.obstructing(data, s).keys(), ["Ashvale"] as Array[String], "neither the crown's own house nor a hidden member's")
 
@@ -360,7 +360,7 @@ func test_the_queen_chooses() -> void:
 		var events := EventSystem.new(data)
 		events.roll(one)
 		events.apply_choice(case[0], one)
-		var members := one.factions[PARTY].members
+		var members := one.realm.factions[PARTY].members
 		assert_eq(members.has(QUEEN), case[1], case[0])
 		one.characters[QUEEN].opinion = -100
 		one.characters[QUEEN].attributes.merge({"loyalty": 0, "ambition": 100}, true)
@@ -374,7 +374,7 @@ func test_the_queen_chooses() -> void:
 	assert_false(FactionSystem.leave(data, s, PARTY, QUEEN, "x"), "nor one who is no member")
 	FactionSystem.join(s, PARTY, QUEEN, 40, "x")
 	assert_true(FactionSystem.leave(data, s, PARTY, QUEEN, "x"))
-	assert_eq(SuiteData.reloaded(s).factions[PARTY].left, [QUEEN] as Array[String])
+	assert_eq(SuiteData.reloaded(s).realm.factions[PARTY].left, [QUEEN] as Array[String])
 	EventEffects.apply("faction_join:%s:%s:40:asked back" % [PARTY, QUEEN], s, data)
 	assert_true(__party().members.has(QUEEN))
 	assert_eq(__party().left.size(), 0, "one asked back is off the list")
@@ -395,7 +395,7 @@ func test_the_queens_scene_knows_what_the_king_knows() -> void:
 	Faction.edit_of(unseen, PARTY).members[QUEEN].commitment = 0
 	unseen.characters[QUEEN].opinion = 100
 	FactionCourse.settle_month(data, unseen)
-	assert_false(unseen.factions[PARTY].members.has(QUEEN))
+	assert_false(unseen.realm.factions[PARTY].members.has(QUEEN))
 	assert_eq(opens.call(unseen), "c0_27w", "she left it, and he never knew that she had stood in it")
 	FactionCourse.find_out(data, s, PARTY, QUEEN, "x")
 	assert_eq(opens.call(s.copy()), "c0_27k")
@@ -459,11 +459,11 @@ func test_a_conspiracy_is_heard_of_only_when_somebody_finds_it_out() -> void:
 		FactionCourse.settle_month(data, one)
 		var due: Array = one.court.event_state.scheduled.map(func(e: EventState.Beat) -> String: return e.event_id)
 		assert_eq(due, [] if case[3] == "" else [case[3]], str(case))
-		assert_eq(one.factions[PARTY].heard.has("conspiracy"), case[3] != "", str(case))
-		assert_ne(one.factions[PARTY].told, "conspiracy", "the scene comes before the letter")
+		assert_eq(one.realm.factions[PARTY].heard.has("conspiracy"), case[3] != "", str(case))
+		assert_ne(one.realm.factions[PARTY].told, "conspiracy", "the scene comes before the letter")
 		one.tick = 26
 		FactionCourse.settle_month(data, one)
-		assert_eq(one.factions[PARTY].told == "conspiracy", case[3] in ["c0_32", "c0_32c"], "a letter the month after, where a Spymaster writes it: " + str(case))
+		assert_eq(one.realm.factions[PARTY].told == "conspiracy", case[3] in ["c0_32", "c0_32c"], "a letter the month after, where a Spymaster writes it: " + str(case))
 
 
 ## Nobody looks in one month, and Quill's people do in a later one: it is asked again.
@@ -485,7 +485,7 @@ func test_what_each_answer_to_the_conspiracy_does() -> void:
 		var one := s.copy()
 		one.metrics["treasury"] = 5000.0
 		__answer(one, "c0_32", choice)
-		var f := one.factions[PARTY]
+		var f := one.realm.factions[PARTY]
 		assert_eq(f.stands(), choice in ["confront", "strike"], choice)
 		assert_eq(Character.LEFT_COURT in one.characters[DUKE].flags, choice == "arrest", choice)
 		assert_eq((one.characters[DUKE] as Character).is_held(), choice == "arrest", choice)
@@ -496,7 +496,7 @@ func test_what_each_answer_to_the_conspiracy_does() -> void:
 		one.tick += 1
 		FactionCourse.settle_month(data, one)
 		assert_eq(FactionSystem.admin_capacity(data, one) < 0.0, choice in ["confront", "strike"], "what is over costs nothing: " + choice)
-		assert_eq(SuiteData.reloaded(one).factions[PARTY].over_tick, f.over_tick)
+		assert_eq(SuiteData.reloaded(one).realm.factions[PARTY].over_tick, f.over_tick)
 
 
 ## The answers on offer in C0-32.
@@ -629,7 +629,7 @@ func test_no_scene_of_his_party_speaks_of_somebody_who_is_gone() -> void:
 		one.court.event_state_to_write().flags.assign(case[2])
 		one.court.event_state_to_write().last_action_tick["SPY_MISSION"] = 27
 		FactionSystem.found(data, one, PARTY, "conspiracy" if case[1] == "conspiracy" else "petition", 75, [])
-		one.factions[PARTY].heard.merge({"petition": 16, "obstruction": 18})
+		one.realm.factions[PARTY].heard.merge({"petition": 16, "obstruction": 18})
 		one.characters[DUKE].opinion = 60 if case[1] == "brothers" else -40
 		for who: String in case[0]:
 			EventEffects.apply("leave_court:%s:gone" % who, one, data)
@@ -730,7 +730,7 @@ func test_how_the_story_of_the_duke_ends() -> void:
 		var flags: Array = one.court.event_state.flags
 		for outcome: String in ["arc1_reconciled", "arc1_marginalized", "arc1_crushed"]:
 			assert_eq(outcome in flags, outcome == case[2], "%s: %s" % [case, outcome])
-		assert_eq(one.factions[PARTY].stands(), case[2] == "", str(case))
+		assert_eq(one.realm.factions[PARTY].stands(), case[2] == "", str(case))
 		assert_eq("knife_answered" in flags, case[0] == "c0_36k", str(case))
 		assert_eq(Character.LEFT_COURT in one.characters[DUKE].flags, case[3], str(case))
 
@@ -779,6 +779,6 @@ func test_a_line_of_the_log_saves_what_it_has() -> void:
 	FactionSystem.log_line(s, __party(), Faction.Line.STAGE, "", 1, Msg.make("faction.reason.stronger", {"n": 2}))
 	var line := __party().log.back() as Faction.Line
 	assert_eq(line.to_dict().keys(), ["tick", "kind", "reason", "delta"])
-	var back := SuiteData.reloaded(s).factions[PARTY].log.back() as Faction.Line
+	var back := SuiteData.reloaded(s).realm.factions[PARTY].log.back() as Faction.Line
 	assert_eq(back.to_dict(), line.to_dict())
 	assert_eq(typeof((back.reason as Dictionary)["params"]["n"]), TYPE_INT)

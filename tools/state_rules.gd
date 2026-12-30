@@ -134,7 +134,7 @@ static func __population(repo: DataRepository, state: GameState, out: Array[Stri
 		var people_there: Variant = WorldFigures.value_of(repo, state, path)
 		__want(out, people_there != null and int(people_there) >= int(serving[path]), "%s is %s, and %d serve" % [path, people_there, serving[path]])
 	var told := {}
-	for line in state.world_log:
+	for line in state.realm.world_log:
 		told[line.about] = float(told.get(line.about, 0.0)) + line.delta
 	var none := GameState.new()
 	none.land.lay(LandMap.of(repo))
@@ -223,8 +223,8 @@ static func __seats(repo: DataRepository, state: GameState, out: Array[String]) 
 
 ## A faction stands at a stage there is, no higher than its cap unless it is in arms, and its members are people of the realm.
 static func __factions(repo: DataRepository, state: GameState, out: Array[String]) -> void:
-	for id: String in state.factions:
-		var f := state.factions[id]
+	for id: String in state.realm.factions:
+		var f := state.realm.factions[id]
 		var stage: FactionStage = repo.faction_stages.get(f.stage)
 		__want(out, repo.factions.has(id) and stage != null, "faction %s stands at %s" % [id, f.stage])
 		if stage != null and repo.factions.has(id):
@@ -244,7 +244,7 @@ static func __revolt(repo: DataRepository, state: GameState, out: Array[String])
 	if revolt == null:
 		__want(out, land.is_empty() and units.is_empty(), "there is no revolt, and the rebels hold %s and %s" % [land, units])
 		return
-	__want(out, revolt.realm == realm and state.factions.has(revolt.faction), "the revolt of %s is under %s" % [revolt.faction, revolt.realm])
+	__want(out, revolt.realm == realm and state.realm.factions.has(revolt.faction), "the revolt of %s is under %s" % [revolt.faction, revolt.realm])
 	__want(out, revolt.is_open() == (revolt.ended_day == 0), "the revolt ended on day %d as '%s'" % [revolt.ended_day, revolt.verdict])
 	__want(out, revolt.is_open() or revolt.verdict == Revolt.LOST or land.is_empty(), "the revolt is over (%s), and the rebels hold %s" % [revolt.verdict, land])
 	for code: String in units:
@@ -253,8 +253,8 @@ static func __revolt(repo: DataRepository, state: GameState, out: Array[String])
 		return
 	__want(out, state.ai_hosts.has(revolt.host), "the rebels are in arms without a host")
 	__want(out, not revolt.houses.is_empty() and repo.burgs.has(revolt.seat), "a revolt of the houses %s, seated at '%s'" % [revolt.houses, revolt.seat])
-	for who: String in state.factions[revolt.faction].members:
-		__want(out, state.factions[revolt.faction].members[who].hidden or not FactionSystem.at_court(state, who), "%s is in arms, and at court" % who)
+	for who: String in state.realm.factions[revolt.faction].members:
+		__want(out, state.realm.factions[revolt.faction].members[who].hidden or not FactionSystem.at_court(state, who), "%s is in arms, and at court" % who)
 
 
 static func __groups(repo: DataRepository, state: GameState, out: Array[String]) -> void:

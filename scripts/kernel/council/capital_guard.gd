@@ -14,20 +14,20 @@ const SEAT := "marshal"
 
 ## The month that begins: whether the warning is made in it. Asked before the new month forgets who was heard.
 static func settle_month(repo: DataRepository, state: GameState) -> void:
-	for faction: String in state.factions:
-		var f := state.factions[faction]
+	for faction: String in state.realm.factions:
+		var f := state.realm.factions[faction]
 		if not f.stands() or __told_rank(repo, f) < repo.faction_stages[WARNED_FROM].rank or __went_unheard(repo, state, f):
 			if f.heard.has(SAID):
 				Faction.edit_of(state, faction).heard.erase(SAID)
 	var danger := __danger(repo, state)
-	if danger != "" and not state.factions[danger].heard.has(SAID) and stands_empty(repo, state):
+	if danger != "" and not state.realm.factions[danger].heard.has(SAID) and stands_empty(repo, state):
 		Faction.edit_of(state, danger).heard[SAID] = state.tick
 
 
 ## The party the warning of this month is about, "" for none: it was made in this month and is still true.
 static func warned_of(repo: DataRepository, state: GameState) -> String:
 	var danger := __danger(repo, state)
-	return danger if danger != "" and state.factions[danger].heard.get(SAID, -1) == state.tick \
+	return danger if danger != "" and state.realm.factions[danger].heard.get(SAID, -1) == state.tick \
 		and stands_empty(repo, state) else ""
 
 
@@ -52,11 +52,11 @@ static func capital(repo: DataRepository) -> String:
 ## The first party, in the order of their ids, that can rise in arms, has not yet, and stands at WARNED_FROM or
 ## past it as far as the king was told; "" for none.
 static func __danger(repo: DataRepository, state: GameState) -> String:
-	var ids := state.factions.keys()
+	var ids := state.realm.factions.keys()
 	ids.sort()
 	var arms := repo.faction_stages[FactionStage.OPEN_REVOLT].rank
 	for faction: String in ids:
-		var f := state.factions[faction]
+		var f := state.realm.factions[faction]
 		var rank := __told_rank(repo, f)
 		if f.stands() and repo.factions.has(faction) and repo.factions[faction].stage_cap >= arms \
 				and rank >= repo.faction_stages[WARNED_FROM].rank and rank < arms:

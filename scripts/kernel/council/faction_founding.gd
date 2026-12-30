@@ -27,7 +27,7 @@ static func settle_month(repo: DataRepository, state: GameState) -> void:
 			return repo.factions[faction].forms_by_itself() and FactionSystem.stands(state, faction)):
 		return
 	for faction: String in repo.factions:
-		if repo.factions[faction].forms_by_itself() and not state.factions.has(faction) \
+		if repo.factions[faction].forms_by_itself() and not state.realm.factions.has(faction) \
 				and FactionOrders.demand(repo, state, faction) != null and __found(repo, state, faction):
 			return
 
@@ -91,6 +91,6 @@ static func __why_over(repo: DataRepository, state: GameState, faction: String) 
 		return Msg.make("faction.reason.has_it")
 	if (state.characters[leader] as Character).opinion >= int(repo.bal("faction_found_peace_opinion")):
 		return Msg.make("faction.reason.made_peace")
-	if state.factions[faction].members.size() == 1 and not __goes_alone(state, leader):
+	if state.realm.factions[faction].members.size() == 1 and not __goes_alone(state, leader):
 		return Msg.make("faction.reason.alone")
 	return {}

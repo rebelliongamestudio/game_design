@@ -17,7 +17,7 @@ static func is_open(state: GameState, faction: String) -> bool:
 ## Whether `faction`'s war is over and nothing has followed it yet: it stands where it stood in arms.
 static func is_over(state: GameState, faction: String) -> bool:
 	return state.revolt != null and state.revolt.faction == faction and not state.revolt.is_open() \
-		and state.factions[faction].stage == FactionStage.OPEN_REVOLT
+		and state.realm.factions[faction].stage == FactionStage.OPEN_REVOLT
 
 
 static func houses(state: GameState) -> Dictionary:

@@ -43,7 +43,7 @@ static func say_on(card: FactCard, lines: Array[Dictionary]) -> void:
 static func log_of(repo: DataRepository, state: GameState, faction: String) -> Array[LogLine]:
 	var out: Array[LogLine] = []
 	var known := FactionCourse.known_log(repo, state, faction)
-	for row: Faction.Line in state.factions[faction].log if DevMode.on else known:
+	for row: Faction.Line in state.realm.factions[faction].log if DevMode.on else known:
 		out.append(LogLine.new(row, row in known))
 	return out
 
@@ -54,7 +54,7 @@ static func of_faction(repo: DataRepository, state: GameState, faction: String) 
 	var out: Array[Dictionary] = []
 	if not DevMode.on or not repo.factions.has(faction) or not FactionSystem.stands(state, faction):
 		return out
-	var f := state.factions[faction]
+	var f := state.realm.factions[faction]
 	var at := repo.faction_stages[f.stage]
 	out.append(Msg.make("dev.faction.stage", {"stage_name": at.named(), "date": Calendar.month(f.stage_tick),
 		"told_name": repo.faction_stages[f.told].named() if f.told != "" else Msg.make("dev.faction.untold")}))
@@ -74,7 +74,7 @@ static func of_members(repo: DataRepository, state: GameState, faction: String) 
 	var out: Array[Dictionary] = []
 	if not DevMode.on or not repo.factions.has(faction) or not FactionSystem.stands(state, faction):
 		return out
-	var f := state.factions[faction]
+	var f := state.realm.factions[faction]
 	for who in f.member_ids():
 		var said := Msg.make("dev.faction.member", {"character": who, "commitment": f.members[who].commitment,
 			"resolve": FactionSystem.resolve_of(state, who, FactionSystem.leader_of(repo, state, faction))})

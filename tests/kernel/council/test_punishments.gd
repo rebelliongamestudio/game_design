@@ -124,7 +124,7 @@ func test_he_is_gone_from_the_court_the_council_and_his_faction() -> void:
 	assert_true(sys.execute(__exile(CHANCELLOR), __settled(s)).ok)
 	assert_false(FactionSystem.at_court(s, CHANCELLOR))
 	assert_false(s.council.has("chancellor"))
-	assert_false(s.factions[PARTY].members.has(CHANCELLOR))
+	assert_false(s.realm.factions[PARTY].members.has(CHANCELLOR))
 	assert_has(CouncilSeats.to_fill(data, s), "chancellor", "somebody can be asked to his seat")
 	assert_eq(StateRules.broken(data, s), [] as Array[String])
 

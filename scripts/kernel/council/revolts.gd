@@ -34,7 +34,7 @@ static func open(repo: DataRepository, state: GameState, faction: String) -> boo
 			rising.append(family)
 	if rising.is_empty():
 		return false
-	var f := state.factions[faction]
+	var f := state.realm.factions[faction]
 	for who in f.member_ids():
 		if f.members[who].hidden and f.members[who].commitment >= far:
 			FactionCourse.find_out(repo, state, faction, who, Msg.make("faction.reason.rose_with_them"))
@@ -124,7 +124,7 @@ static func send_home(repo: DataRepository, state: GameState, who: String, reaso
 	if not house in state.revolt.houses:
 		house = __families(state, state.revolt.faction, 101).keys().filter(
 			func(family: String) -> bool: return family in state.revolt.houses).back()
-	for id in state.factions[state.revolt.faction].member_ids():
+	for id in state.realm.factions[state.revolt.faction].member_ids():
 		if (state.characters[id] as Character).family_name == house:
 			FactionSystem.leave(repo, state, state.revolt.faction, id, reason)
 	__lose_houses(repo, state)
@@ -211,7 +211,7 @@ static func due_end(repo: DataRepository, state: GameState) -> RevoltEnd:
 ## most committed first, then by name. A member the king does not see counts from `hidden_from` on.
 static func __families(state: GameState, faction: String, hidden_from: int) -> Dictionary[String, int]:
 	var goes: Dictionary[String, int] = {}
-	var f := state.factions[faction]
+	var f := state.realm.factions[faction]
 	for who in f.member_ids():
 		var member := f.members[who]
 		var family := (state.characters[who] as Character).family_name
@@ -228,7 +228,7 @@ static func __families(state: GameState, faction: String, hidden_from: int) -> D
 
 ## Whether `who` stands in the rebels' faction for all to see.
 static func __is_rebel(state: GameState, who: String) -> bool:
-	var f := state.factions[state.revolt.faction]
+	var f := state.realm.factions[state.revolt.faction]
 	return f.members.has(who) and not f.members[who].hidden
 
 
@@ -302,7 +302,7 @@ static func __commands(repo: DataRepository, state: GameState) -> Dictionary[Str
 			codes = state.army_roster.keys().filter(func(code: String) -> bool:
 				return Units.province_of(repo, code, state) in repo.commands.get(row.command, []))
 		for code: String in codes:
-			out[code] = maxi(out.get(code, 0), state.factions[row.faction_id].members[row.person].commitment)
+			out[code] = maxi(out.get(code, 0), state.realm.factions[row.faction_id].members[row.person].commitment)
 	return out
 
 
@@ -419,7 +419,7 @@ static func __part(repo: DataRepository, state: GameState, beside: Dictionary[St
 ## The rebels leave the court and their seats, and their kin with them; a command in a regiment that
 ## stayed with the crown falls vacant.
 static func __leave_the_court(repo: DataRepository, state: GameState) -> void:
-	for who in state.factions[state.revolt.faction].member_ids():
+	for who in state.realm.factions[state.revolt.faction].member_ids():
 		if not __is_rebel(state, who):
 			continue
 		if state.regiments.keys().any(func(code: String) -> bool: return UnitRoster.commander_of(state, code) == who):

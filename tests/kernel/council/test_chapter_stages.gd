@@ -123,7 +123,7 @@ func test_a_conspiracy_found_out_is_the_stage_from_that_answer_on() -> void:
 	EventSystem.new(data).apply_choice("confront", s)
 	assert_eq(ChapterArcs.stage_of(s, BROTHER), "conspiracy")
 	assert_eq(__moves(BROTHER).back(), {"tick": 26, "event_id": "c0_32q", "choice_id": "confront", "stage": "conspiracy"})
-	f = s.factions[BROTHER]
+	f = s.realm.factions[BROTHER]
 	f.stage = "obstruction"
 	ChapterArcs.settle_month(data, s)
 	assert_eq(ChapterArcs.stage_of(s, BROTHER), "obstruction")

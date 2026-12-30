@@ -100,14 +100,14 @@ static func __line(what: String, said: Dictionary) -> Missive.Fact:
 
 ## What the month itself brought the purse, the king's own orders apart.
 static func __brought(state: GameState, purse: String) -> Variant:
-	return Msg.num(roundi(state.purse_month[purse].gained()) if state.purse_month.has(purse) else 0)
+	return Msg.num(roundi(state.realm.purse_month[purse].gained()) if state.realm.purse_month.has(purse) else 0)
 
 
 ## The gold the king's own orders took from the purse, net.
 static func __ordered(state: GameState, purse: String) -> int:
-	if not state.purse_month.has(purse):
+	if not state.realm.purse_month.has(purse):
 		return 0
-	return -roundi(state.purse_month[purse].moved() - state.purse_month[purse].gained())
+	return -roundi(state.realm.purse_month[purse].moved() - state.realm.purse_month[purse].gained())
 
 
 static func __goods_of(repo: DataRepository, state: GameState, cell: int) -> int:

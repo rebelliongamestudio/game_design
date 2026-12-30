@@ -26,11 +26,11 @@ func test_the_last_line_about_a_thing() -> void:
 ## A copy has its own list; the line in both is the same one, never written again.
 func test_a_copy_of_the_state_has_its_own_logs() -> void:
 	var state := GameState.new()
-	ChangeLog.add(state.world_log, _line("a", ""))
+	ChangeLog.add(state.realm.world_log, _line("a", ""))
 	var copy := state.copy()
-	ChangeLog.add(copy.world_log, _line("b", ""))
-	assert_eq(state.world_log.size(), 1)
-	assert_same(copy.world_log[0], state.world_log[0])
+	ChangeLog.add(copy.realm.world_log, _line("b", ""))
+	assert_eq(state.realm.world_log.size(), 1)
+	assert_same(copy.realm.world_log[0], state.realm.world_log[0])
 	var one := Character.new()
 	one.change_opinion(5, "test", 1)
 	var other := one.clone()

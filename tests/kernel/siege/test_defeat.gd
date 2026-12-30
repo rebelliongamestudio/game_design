@@ -87,7 +87,7 @@ func _of(events: Array, kind: String) -> Array:
 
 
 func _log_of(s: GameState, path: String, source: String) -> Array:
-	return s.world_log.filter(func(e: Change.Entry) -> bool: return e.about == path and e.source == source)
+	return s.realm.world_log.filter(func(e: Change.Entry) -> bool: return e.about == path and e.source == source)
 
 
 func _scheduled(s: GameState, id: String) -> Array:
@@ -343,9 +343,9 @@ func test_triggers_once_per_loss() -> void:
 	var town := String(_town_and_garrison(s)[0])
 	var host := _host("main")
 	assert_not_null(__lose(s, town, host))
-	var after := [int(s.metrics["treasury"]), int(s.metrics["peasant_contentment"]), _opinions(s), s.world_log.size()]
+	var after := [int(s.metrics["treasury"]), int(s.metrics["peasant_contentment"]), _opinions(s), s.realm.world_log.size()]
 	assert_null(__lose(s, town, host), "the same loss again is nothing")
-	assert_eq([int(s.metrics["treasury"]), int(s.metrics["peasant_contentment"]), _opinions(s), s.world_log.size()],
+	assert_eq([int(s.metrics["treasury"]), int(s.metrics["peasant_contentment"]), _opinions(s), s.realm.world_log.size()],
 		after, "nothing moves twice")
 	assert_eq(_scheduled(s, WarBeats.LOST_TOWN).size(), 1, "one beat")
 	assert_eq(s.town_losses.size(), 1)
