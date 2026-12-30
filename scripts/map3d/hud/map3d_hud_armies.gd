@@ -80,11 +80,10 @@ func markers() -> Array:
 		return _cache
 	# Asked up to three times a frame — the HUD's draw, Map3DPicker.pick_at and
 	# Map3DHudLandmarks' clearance — so it is cut once per camera pose: the pose,
-	# the view's size, the render scale, the layer's switch, the date, the
+	# the view's size, the render scale, the layer's switch, what the units are drawn by, the
 	# pieces' moves (they are obstacles) and the selection (placed first).
-	var st := src.game.state()
 	var key := [cam.camera.global_transform, cam.view_size, cam.viewport_px_scale(),
-		src.mode.military, st.tick if st != null else 0, st.day if st != null else 0,
+		src.mode.military, src.game.units.drawn_key(),
 		unit_rects().size(), src.units.moves(), src.selection.lit().duplicate()]
 	if key == _key:
 		return _cache
@@ -95,12 +94,7 @@ func markers() -> Array:
 
 ## Admission changes with world state, never with the camera's projection.
 func _symbol_observations() -> Dictionary:
-	var st := src.game.state()
-	var key := [ctx.repo, src.game.dev, ctx.repo.bal("player_sight_km"), ctx.repo.bal("ghost_keep_days"), st]
-	if st != null:  # worked out once a kernel revision (Map3DGameView.per_revision)
-		key.append_array(src.game.per_revision(&"armies", func() -> Array: return [st.absolute_day(), StateRecord.revision_of(st.regiments), StateRecord.revision_of(st.foes),
-			st.sightings.hash(), StateRecord.revision_of(st.sightings), st.army_roster.hash(), st.military_rosters.hash(), StateRecord.revision_of(st.military_rosters),
-			st.military_cohorts.hash(), st.province_owner.hash(), st.manor_province.hash(), src.game.sight.taken_key(), st.ai_hosts.hash(), StateRecord.revision_of(st.ai_hosts)]))
+	var key := [ctx.repo, src.game.dev, ctx.repo.bal("player_sight_km"), ctx.repo.bal("ghost_keep_days"), src.game.units.drawn_key()]
 	if key != _observations_key:
 		_observations = {"regiments": src.game.regiments(), "ghosts": src.game.ghosts()}
 		_observations_key = key

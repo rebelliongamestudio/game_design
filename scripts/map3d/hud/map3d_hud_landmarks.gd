@@ -28,10 +28,9 @@ func marks() -> Array:
 	# ~1.5 ms a call (the settlement dots dominate) and asked up to three
 	# times a frame — HUD draw, hover, click — so it is cut once per camera
 	# pose: the pose, the view's size, whether the counters
-	# are shown and the date (regiments) key it.
-	var st := src.game.state()
+	# are shown and what they are drawn by key it.
 	var key := [cam.camera.global_transform, cam.view_size, cam.viewport_px_scale(),
-		src.mode.military, st.tick if st != null else 0, st.day if st != null else 0]
+		src.mode.military, src.game.units.drawn_key()]
 	if key == _key:
 		return _cache
 	_cache = _cut()

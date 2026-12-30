@@ -151,10 +151,7 @@ func refresh() -> void:
 		return
 	var manors := mode.theme == "manors"
 	if manors:
-		var st := game.state()
-		var sig := hash([mode.theme, 0 if st == null else st.province_owner.hash(),
-			0 if st == null else st.manor_owner.hash(),
-			0 if st == null else st.manor_province.hash()])
+		var sig := game.land.holdings_key()
 		if sig != _theme_sig or _cell_lut == null:
 			_theme_sig = sig
 			_build_lut()

@@ -144,7 +144,7 @@ func refresh_map() -> void:
 	if not view.has_meta("camp_snapshot_revision"):
 		__camp_step()
 	elif not host.session.clock.settling \
-			and __camp_bridge.is_stale(host.session.kernel.state, host.game_settings.dev_mode(), host.session.kernel.revision):
+			and __camp_bridge.is_stale(host.session.kernel):
 		FrameShare.soon(host.session.frame_share, __camp_work)
 	else:
 		__show_camps(view)
@@ -159,7 +159,7 @@ func __camp_step() -> bool:
 	var view: Map3DView = screen.map3d_view() if screen != null else null
 	if view == null or host.session.kernel.state == null:
 		return true
-	__camp_bridge.make(host.session.kernel.state, host.session.kernel.units, host.session.kernel.sight, host.session.kernel.battles, host.game_settings.dev_mode(), host.session.kernel.revision)
+	__camp_bridge.make(host.session.kernel)
 	__show_camps(view)
 	return true
 
