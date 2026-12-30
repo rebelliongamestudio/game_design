@@ -11,79 +11,85 @@ const FALLEN := "siege_fallen"
 ## A letter of supply news (ArmyLetters says which events go into one): a fact per event, or one for
 ## all the regiments that ran low, or out, on the same day at the same town, for a town that runs low or
 ## empty, and for the roads from one town that the same enemy cuts at one place.
-static func supply_dispatch(repo: DataRepository, state: GameState, events: Array) -> Missive:
+static func supply_dispatch(repo: DataRepository, state: GameState, events: Array[RegimentNews]) -> Missive:
 	var facts: Array[Missive.Fact] = []
-	var shared := __regiments_by(events.filter(func(e: Dictionary) -> bool: return e["type"] in ["low", "empty", "town_dry", "town_low"]))
+	var shared := __regiments_by(events.filter(func(e: RegimentNews) -> bool:
+		return e.kind in [RegimentNews.LOW, RegimentNews.EMPTY, RegimentNews.TOWN_DRY, RegimentNews.TOWN_LOW]))
 	var cuts := __cut_roads(repo, state, events)
 	for i in events.size():
-		var e: Dictionary = events[i]
+		var e := events[i] as RegimentNews.Supply
 		var with: Array = shared.get(__sort_of(e), [])
-		if with.size() > 1 and with[0] != e["regiment"]:
+		if with.size() > 1 and with[0] != e.regiment:
 			continue
-		if with.size() > 1 and e["type"] == "town_low":
+		if with.size() > 1 and e.kind == RegimentNews.TOWN_LOW:
 			facts.append(Missive.Said.new("supply_%d" % i, Msg.make("letter.label.supply_town_low"), __town_low(e, with)))
 			continue
-		if with.size() > 1 and e["type"] != "town_dry":
-			facts.append(Missive.Said.new("supply_%d" % i, Msg.make("letter.label.supply_" + String(e["type"])),
-				Msg.make("letter.supply.low_all" if e["type"] == "low" else "letter.supply.empty_all", {"regiments": names_of(with),
-					"days": int(repo.bal("army_supply_low_days")), "fed": _fed_from(String(e.get("town", "")))})))
+		if with.size() > 1 and e.kind != RegimentNews.TOWN_DRY:
+			facts.append(Missive.Said.new("supply_%d" % i, Msg.make("letter.label.supply_" + e.kind),
+				Msg.make("letter.supply.low_all" if e.kind == RegimentNews.LOW else "letter.supply.empty_all", {"regiments": names_of(with),
+					"days": int(repo.bal("army_supply_low_days")), "fed": _fed_from(e.town)})))
 			continue
-		var reg := String(e["regiment"])
-		if e["type"] == "cut" and cuts.has(reg) and Msg.is_blank(cuts[reg]):
+		var reg := e.regiment
+		if e is RegimentNews.Cut and cuts.has(reg) and Msg.is_blank(cuts[reg]):
 			continue
-		var town := String(e.get("town", ""))
-		var words := {"regiment": reg, "town": town}
+		var words := {"regiment": reg, "town": e.town}
 		var text: Variant = ""
-		var fact: Variant = Msg.make("letter.label.supply_" + String(e["type"]))
-		match String(e["type"]):
-			"front", "front_cleared":
+		var fact: Variant = Msg.make("letter.label.supply_" + e.kind)
+		match e.kind:
+			RegimentNews.FRONT, RegimentNews.FRONT_CLEARED:
 				# a line whose town lies ahead of its column:
 				# order.supply.front_news / front_cleared_news
-				var key := "front_news" if String(e["type"]) == "front" else "front_cleared_news"
-				text = Msg.make("letter.supply.sentence", {"line": SupplyLines.event_words(repo, state, e, key)})
+				var key := "front_news" if e.kind == RegimentNews.FRONT else "front_cleared_news"
+				text = Msg.make("letter.supply.sentence", {"line": SupplyLines.event_words(e, key)})
 				fact = _data_label(repo, key, fact)
-			"set_out":
+			RegimentNews.SET_OUT:
 				# a supply warrant delivered: the wagons leave the town
-				text = Msg.make("letter.supply.sentence", {"line": SupplyLines.event_words(repo, state, e, "set_out_news")})
+				text = Msg.make("letter.supply.sentence", {"line": SupplyLines.event_words(e, "set_out_news")})
 				fact = _data_label(repo, "set_out_news", fact)
-			"cut":
+			RegimentNews.CUT:
 				if cuts.has(reg):
 					text = cuts[reg]
 				else:   # the line itself is gone since the morning: only that it was cut can be told
-					words["kingdom"] = String(e["by"])
-					if e.has("at"):
-						words["place"] = MapManors.place_label(repo, state, e["at"])
-					text = Msg.make("letter.supply.cut_near" if e.has("at") else "letter.supply.cut", words)
-			"town_low", "low":
-				words["days"] = int(e["days"]) if String(e["type"]) == "town_low" else int(repo.bal("army_supply_low_days"))
-				words["fed"] = _fed_from(town)
-				text = Msg.make("letter.supply.town_low_today" if int(words["days"]) == 0 else "letter.supply." + String(e["type"]), words)
-			"empty":
-				words["fed"] = _fed_from(town)
+					var cut: RegimentNews.Cut = e
+					words["kingdom"] = cut.by
+					if cut.at != null:
+						words["place"] = MapManors.place_label(repo, state, cut.at)
+					text = Msg.make("letter.supply.cut_near" if cut.at != null else "letter.supply.cut", words)
+			RegimentNews.TOWN_LOW:
+				words["days"] = (e as RegimentNews.Lasts).days
+				words["fed"] = _fed_from(e.town)
+				text = Msg.make("letter.supply.town_low_today" if words["days"] == 0 else "letter.supply.town_low", words)
+			RegimentNews.LOW:
+				words["days"] = int(repo.bal("army_supply_low_days"))
+				words["fed"] = _fed_from(e.town)
+				text = Msg.make("letter.supply.low", words)
+			RegimentNews.EMPTY:
+				words["fed"] = _fed_from(e.town)
 				text = Msg.make("letter.supply.empty", words)
-			"town_dry":
-				words["from"] = SupplyLines.fed_from_words(repo, "" if bool(e.get("realm", false)) else String(e.get("depot", "")))
+			RegimentNews.TOWN_DRY:
+				var dry: RegimentNews.Dry = e
+				words["from"] = SupplyLines.fed_from_words(repo, "" if dry.realm else dry.depot)
 				text = Msg.make("letter.supply.town_dry", words)
-			"order_void":
-				words["town_from"] = String(e["from"])
+			RegimentNews.ORDER_VOID:
+				words["town_from"] = (e as RegimentNews.Void).from
 				text = Msg.make("letter.supply.order_void", words)
 			_:   # opened, restored, cancelled, order_lost
-				text = Msg.make("letter.supply." + String(e["type"]), words)
+				text = Msg.make("letter.supply." + e.kind, words)
 		facts.append(Missive.Said.new("supply_%d" % i, fact, text))
 	return __army_letter(repo, state, "truth", events, facts)
 
 
 ## That a town can feed the regiments `with` for only so many days more: by their names, or how many they
 ## are where that is a long list.
-static func __town_low(e: Dictionary, with: Array) -> Dictionary:
-	var today := "_today" if int(e["days"]) == 0 else ""
+static func __town_low(e: RegimentNews.Lasts, with: Array) -> Dictionary:
+	var today := "_today" if e.days == 0 else ""
 	if with.size() <= Msg.MOST_NAMES:
-		return Msg.make("letter.supply.town_low" + today, {"regiment": names_of(with), "town": e["town"], "days": int(e["days"])})
-	return Msg.make("letter.supply.town_low_many" + today, {"n": with.size(), "town": e["town"], "days": int(e["days"])})
+		return Msg.make("letter.supply.town_low" + today, {"regiment": names_of(with), "town": e.town, "days": e.days})
+	return Msg.make("letter.supply.town_low_many" + today, {"n": with.size(), "town": e.town, "days": e.days})
 
 
 ## The Marshal's letter of `facts` about `events`, as ArmyLetters titles it, places it and lets it grow.
-static func __army_letter(repo: DataRepository, state: GameState, column: String, events: Array,
+static func __army_letter(repo: DataRepository, state: GameState, column: String, events: Array[RegimentNews],
 		facts: Array[Missive.Fact]) -> Missive:
 	var about := ArmyLetters.about(events)
 	var letter := Missive.new("supply", column, state.absolute_day(),
@@ -94,38 +100,38 @@ static func __army_letter(repo: DataRepository, state: GameState, column: String
 
 
 ## What makes two of a day's events one line: the same kind at the same town.
-static func __sort_of(e: Dictionary) -> String:
-	return "%s@%s" % [e["type"], e.get("town", "")]
+static func __sort_of(e: RegimentNews) -> String:
+	return "%s@%s" % [e.kind, (e as RegimentNews.Supply).town if e is RegimentNews.Supply else ""]
 
 
 ## The regiments of `events`, by `__sort_of`, in the events' order.
 static func __regiments_by(events: Array) -> Dictionary:
 	var out: Dictionary = {}
-	for e: Dictionary in events:
-		(out.get_or_add(__sort_of(e), []) as Array).append(String(e["regiment"]))
+	for e: RegimentNews in events:
+		(out.get_or_add(__sort_of(e), []) as Array).append(e.regiment)
 	return out
 
 
 ## The line of each regiment whose road was cut (RoadCut). Of those told alike the first has the line, which
 ## names them all, and the others a blank one. A regiment whose supply line is gone since the morning is not in it.
-static func __cut_roads(repo: DataRepository, state: GameState, events: Array) -> Dictionary[String, Dictionary]:
+static func __cut_roads(repo: DataRepository, state: GameState, events: Array[RegimentNews]) -> Dictionary[String, Dictionary]:
 	var out: Dictionary[String, Dictionary] = {}
 	var alike: Dictionary[String, Array] = {}
 	var said: Dictionary[String, Dictionary] = {}
 	var today: RoadCut.Today = null
-	for e: Dictionary in events:
-		if e["type"] != "cut":
+	for e in events:
+		if not e is RegimentNews.Cut:
 			continue
 		if today == null:
 			today = RoadCut.Today.of(repo, state)
-		var cut := RoadCut.of(repo, state, e["regiment"], today)
+		var cut := RoadCut.of(repo, state, e.regiment, today)
 		if cut == null:
 			continue
-		var words := {"town": e["town"], "place": MapManors.place_label(repo, state, cut.at), "who": cut.who(state), "help": cut.help()}
+		var words := {"town": (e as RegimentNews.Cut).town, "place": MapManors.place_label(repo, state, cut.at), "who": cut.who(state), "help": cut.help()}
 		var key := JSON.stringify(words)
 		said[key] = words
-		(alike.get_or_add(key, []) as Array).append(e["regiment"])
-		out[e["regiment"]] = Msg.ok()
+		(alike.get_or_add(key, []) as Array).append(e.regiment)
+		out[e.regiment] = Msg.ok()
 	for key in said:
 		said[key]["regiments"] = names_of(alike[key])
 		out[alike[key][0]] = Msg.make("letter.supply.cut_by", said[key])
@@ -147,34 +153,31 @@ const CONDUCT_KEYS := {"forage_unlawful": "conduct.forage_unlawful", "forage_inc
 ## one; each carries its regiment); each fact a message
 ## (conduct.<type>), the regiments men slipped away from all in one, and after the plunder that
 ## cost the crown's name, by how much and why (conduct.crown_answers).
-static func conduct_dispatch(repo: DataRepository, state: GameState, events: Array) -> Missive:
+static func conduct_dispatch(repo: DataRepository, state: GameState, events: Array[RegimentNews]) -> Missive:
 	var facts: Array[Missive.Fact] = []
 	var deserted: Array = __regiments_by(events).get("deserting@", [])
 	for i in events.size():
-		var e: Dictionary = events[i]
-		var type := String(e["type"])
-		if type == "deserting" and deserted.size() > 1:
-			if deserted[0] == e["regiment"]:
+		var e := events[i]
+		if e is RegimentNews.Deserted and deserted.size() > 1:
+			if deserted[0] == e.regiment:
 				facts.append(Missive.Said.new("conduct_%d" % i, Msg.make("letter.label.conduct_deserting"),
 					Msg.make("conduct.deserting_all", {"regiments": names_of(deserted)})))
 			continue
-		var reg := String(e["regiment"])
-		var prov := String(e.get("province", ""))
+		var plunder := e as RegimentNews.Plunder
 		var params := {}
-		match type:
-			"forage_unlawful":
-				params = {"regiment": reg, "province": prov}
-			"forage_incident":
-				params = {"regiment": reg, "province": prov, "kingdom": String(e.get("kingdom", ""))}
-			"forage_havoc", "stripped_bare":
-				params = {"province": prov}
-			_:
-				params = {"regiment": reg}
-		facts.append(Missive.Said.new("conduct_%d" % i, Msg.make("letter.label.conduct_" + type),
-			Msg.make(CONDUCT_KEYS.get(type, "conduct.deserting"), params)))
-		if int(e.get("legitimacy", 0)) > 0:
+		if plunder != null:
+			params = {"regiment": plunder.regiment, "province": plunder.province}
+			if plunder.kind == RegimentNews.INCIDENT:
+				params["kingdom"] = plunder.kingdom
+		elif e is RegimentNews.Conduct:
+			params = {"province": (e as RegimentNews.Conduct).province}
+		else:
+			params = {"regiment": e.regiment}
+		facts.append(Missive.Said.new("conduct_%d" % i, Msg.make("letter.label.conduct_" + e.kind),
+			Msg.make(CONDUCT_KEYS.get(e.kind, "conduct.deserting"), params)))
+		if plunder != null and plunder.legitimacy > 0:
 			facts.append(Missive.Said.new("conduct_%d_crown" % i, Msg.make("letter.label.conduct_crown_answers"),
-				Msg.make("conduct.crown_answers", {"regiment": reg, "legitimacy": int(e["legitimacy"])})))
+				Msg.make("conduct.crown_answers", {"regiment": plunder.regiment, "legitimacy": plunder.legitimacy})))
 	return __army_letter(repo, state, "credible", events, facts)
 
 

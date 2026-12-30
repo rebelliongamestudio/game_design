@@ -95,7 +95,7 @@ func _help(cut: RoadCut) -> String:
 
 
 func _cut_day() -> Array:
-	var news := SupplyLines.day_step(repo, s).filter(func(e: Dictionary) -> bool: return e["type"] == "cut")
+	var news := SupplyLines.day_step(repo, s).filter(func(e: RegimentNews) -> bool: return e.kind == "cut")
 	assert_eq(SupplyLines.state_of(s, code), SupplyLines.CUT)
 	return news
 
@@ -208,8 +208,8 @@ func test_roads_cut_alike_share_a_line() -> void:
 	for unit: String in [code, beside]:
 		assert_string_contains(Words.text(NameAnswers.of(repo, s), letter.facts[0].told()), Units.label_of(repo, unit, s))
 	Regiment.edit_of(s, beside).x_m += 60000
-	assert_eq(MissiveWriter.supply_dispatch(repo, s, [{"type": "cut", "regiment": code, "town": town, "by": _raider()},
-		{"type": "low", "regiment": beside, "town": town, "days": 3}]).facts.size(), 2)
+	assert_eq(MissiveWriter.supply_dispatch(repo, s, RegimentNews.of_rows([{"type": "cut", "regiment": code, "town": town, "by": _raider()},
+		{"type": "low", "regiment": beside, "town": town, "days": 3}])).facts.size(), 2)
 
 
 func test_the_road_is_drawn_from_the_town_to_the_cut() -> void:

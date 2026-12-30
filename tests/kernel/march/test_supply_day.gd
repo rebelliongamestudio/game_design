@@ -110,7 +110,7 @@ func _stock(t: String, crown: int, lord: int, house: int) -> void:
 	TownStores.sync_metrics(repo, s)
 
 func _has(ev: Array, type: String, reg: String) -> bool:
-	return ev.any(func(e: Dictionary) -> bool: return String(e["type"]) == type and String(e["regiment"]) == reg)
+	return ev.any(func(e: RegimentNews) -> bool: return e.kind == type and e.regiment == reg)
 
 func test_a_flowing_line_sends_as_much_more_as_the_road_loses() -> void:
 	s.day = 5
@@ -428,8 +428,8 @@ func test_an_ordered_line_whose_courier_is_lost_says_the_orders_never_came() -> 
 	assert_true(SupplyLines.line(s, code) == null)
 	assert_true(_has(ev, "order_lost", code))
 	assert_false(_has(ev, "cancelled", code), "the town is still ours")
-	var m := MissiveWriter.supply_dispatch(repo, s, ev.filter(func(e: Dictionary) -> bool:
-		return String(e["type"]) == "order_lost"))
+	var m := MissiveWriter.supply_dispatch(repo, s, ev.filter(func(e: RegimentNews) -> bool:
+		return e.kind == "order_lost"))
 	assert_eq(Words.text(NameAnswers.of(repo, s), m.facts[0].told()), "The supply orders for %s never reached %s." % [
 		Units.label_of(repo, code, s), repo.burgs[town].label])
 
@@ -497,7 +497,7 @@ func test_hand_to_mouth_is_said_once_until_it_recovers() -> void:
 	s.supply_lines.clear()
 	var warnings := func(days: int) -> Array:
 		Regiment.edit_of(s, code).supplies = ceili(float(days * _use()) / Calendar.DAYS_PER_TICK)
-		return SupplyLines.warn_day(repo, s).filter(func(e: Dictionary) -> bool: return e["regiment"] == code)
+		return SupplyLines.warn_day(repo, s).filter(func(e: RegimentNews) -> bool: return e.regiment == code)
 	assert_eq(warnings.call(0).size(), 1)
 	var low := int(repo.bal("army_supply_low_days"))
 	for days: int in [1, 0, 2, 0, low, 0]:
@@ -541,7 +541,7 @@ func test_a_cleared_road_restores_the_line_once() -> void:
 	Regiment.edit_of(s, code).supplies = 0
 	var ev := SupplyLines.day_step(repo, s)
 	assert_eq(String(s.supply_lines[code].state), SupplyLines.FLOWING)
-	assert_eq(ev.filter(func(e: Dictionary) -> bool: return String(e["type"]) == "restored").size(), 1)
+	assert_eq(ev.filter(func(e: RegimentNews) -> bool: return e.kind == "restored").size(), 1)
 	assert_eq(String(s.supply_lines[code].cut_by), "")
 	# a unit's day is a unit or two, under a unit once the road has thinned
 	# it (the rest carried): the draw is what shows the wagons rolling
@@ -632,7 +632,8 @@ func test_a_marching_regiment_is_fed_in_parts_as_in_a_day_run_whole() -> void:
 		assert_gt(SupplyLines.line(state, code).m_arrived, 0, "its line fed it")
 		ends.append([SaveLoad.state_hash(state), told])
 	assert_true((ends[0][1] as Array).any(func(day: Array) -> bool: return _has(day, "town_low", code)), "the town runs low")
-	assert_eq(ends[1], ends[0])
+	assert_eq(ends[1][0], ends[0][0])
+	assert_eq((ends[1][1] as Array).map(StateRecord.save_list), (ends[0][1] as Array).map(StateRecord.save_list))
 
 ## A land regiment of the realm standing in a realm town that is not the
 ## depot, other than the line's regiment, that eats at least a unit every
@@ -676,11 +677,11 @@ func test_a_regiment_whose_town_is_dry_is_fed_from_the_depot() -> void:
 	assert_eq(st.lord, 100000 - (want - 3), "then the lord's")
 	assert_eq(st.house, 100000, "no house's stock is bought at the depot")
 	assert_eq(float(s.metrics["treasury"]), gold, "no cartage, no purchase")
-	var dry: Array = ev.filter(func(e: Dictionary) -> bool: return String(e["type"]) == "town_dry")
+	var dry: Array = ev.filter(func(e: RegimentNews) -> bool: return e.kind == "town_dry")
 	assert_eq(dry.size(), 1)
-	assert_eq(String(dry[0]["regiment"]), c)
-	assert_eq(String(dry[0]["town"]), held)
-	assert_eq(String(dry[0]["depot"]), dep)
+	assert_eq(dry[0].regiment, c)
+	assert_eq(dry[0].town, held)
+	assert_eq(dry[0].depot, dep)
 	assert_eq(String(SupplyLines.refill_of(repo, s, c)["from"]), dep)
 	ArmyStores.eat_day(repo, s)
 	assert_false(_has(SupplyLines.day_step(repo, s), "town_dry", c), "said once while it lasts")
@@ -742,9 +743,9 @@ func test_a_dry_town_and_depot_draw_the_crowns_stores_nearest_first() -> void:
 		"then the farther one's crown; no lord's, no house's")
 	assert_eq(float(s.metrics["treasury"]), gold, "no cartage, no purchase")
 	assert_eq(int(s.metrics["strategic"]), TownStores.gold_of_units(repo, TownStores.total(s, "crown")))
-	var dry: Array = ev.filter(func(e: Dictionary) -> bool: return String(e["type"]) == "town_dry")
+	var dry: Array = ev.filter(func(e: RegimentNews) -> bool: return e.kind == "town_dry")
 	assert_eq(dry.size(), 1)
-	assert_true(bool(dry[0]["realm"]), "the realm's other towns fed it")
+	assert_true(dry[0].realm, "the realm's other towns fed it")
 	assert_eq(SupplyLines.refill_of(repo, s, c), {"town": held, "from": ""})
 	assert_string_contains(Words.text(NameAnswers.of(repo, s), SupplyLines.refill_words(repo, s, c)), "fed from the realm's stores")
 	# the nearer town restocked, it alone feeds the next day's top-up

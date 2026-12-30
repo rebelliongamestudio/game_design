@@ -78,7 +78,7 @@ func test_a_column_fills_its_load_from_the_town_it_passes() -> void:
 	var need := Forage.need_of(repo, s, code)
 	var today := SupplyToday.new()
 	var ev := _draw(today)
-	assert_eq(ev, [{"type": TownsOnTheWay.FED, "regiment": code, "town": town, "units": need}])
+	assert_eq(StateRecord.save_list(ev), [{"type": RegimentNews.FED, "regiment": code, "town": town, "units": need}])
 	assert_eq(_held(), held + need)
 	assert_eq(Forage.need_of(repo, s, code), 0, "its load is full")
 	assert_eq(TownStores.stock_of(s, town).total(), 1000 - need)
@@ -87,7 +87,7 @@ func test_a_column_fills_its_load_from_the_town_it_passes() -> void:
 
 func test_the_day_of_the_supply_lines_runs_it_and_no_letter_tells_it() -> void:
 	var ev := SupplyLines.day_step(repo, s)
-	var fed := ev.filter(func(e: Dictionary) -> bool: return e["type"] == TownsOnTheWay.FED)
+	var fed := ev.filter(func(e: RegimentNews) -> bool: return e.kind == RegimentNews.FED)
 	assert_eq(fed.size(), 1)
 	var letters := s.missives.size()
 	ArmyLetters.file(repo, s, fed)
@@ -145,7 +145,7 @@ func test_a_town_keeps_what_its_garrison_needs() -> void:
 	_stock(keeps + 5)
 	var ev := _draw()
 	assert_eq(ev.size(), 1)
-	assert_eq(ev[0]["units"], 5, "what it has beyond that")
+	assert_eq(ev[0].units, 5, "what it has beyond that")
 	assert_eq(_draw(), [], "and then no more")
 
 
@@ -156,8 +156,8 @@ func test_several_columns_share_what_a_town_can_spare() -> void:
 	var has: int = (needs[code] + needs[other]) / 2
 	_stock(has)
 	var got := {}
-	for e: Dictionary in _draw():
-		got[e["regiment"]] = e["units"]
+	for e: RegimentNews in _draw():
+		got[e.regiment] = e.units
 	assert_eq(got[code] + got[other], has)
 	for c: String in got:
 		assert_almost_eq(float(got[c]) / needs[c], 0.5, 0.1, "each its share of what it asked for")

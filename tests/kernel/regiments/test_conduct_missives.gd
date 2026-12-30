@@ -58,7 +58,7 @@ func test_letter_for_each_event_type() -> void:
 		{"type": "stripped_bare", "regiment": c, "province": prov},
 		{"type": "deserting", "regiment": c, "lost": 3},
 		{"type": "deserting_big", "regiment": c}]
-	var m := MissiveWriter.conduct_dispatch(repo, state, events)
+	var m := MissiveWriter.conduct_dispatch(repo, state, RegimentNews.of_rows(events))
 	assert_eq(m.kind, "supply")
 	assert_eq(m.supply.about, ["forage_unlawful@" + c, "forage_incident@" + c, "forage_havoc@" + prov, "stripped_bare@" + prov,
 		"deserting@" + c, "deserting_big@" + c])
@@ -76,11 +76,11 @@ func test_the_letter_says_why_the_crowns_name_fell() -> void:
 	var units := H.land_units(repo, state).filter(func(c: String) -> bool: return HouseMen.is_kings(repo, state, c)).slice(0, 2)
 	var prov := H.foreign_province(repo, state)
 	var was := float(state.metrics["legitimacy"])
-	var events: Array = []
+	var events: Array[RegimentNews] = []
 	for c: String in units:
 		Regiment.edit_of(state, c).supplies = 0
 		events.append_array(ArmyConduct.switch(repo, state, c, prov, Forage.GREY)
-			.filter(func(e: Dictionary) -> bool: return e["type"] == "forage_incident"))
+			.filter(func(e: RegimentNews) -> bool: return e.kind == "forage_incident"))
 	assert_eq(events.size(), 2, "both plunder")
 	var said: Array = MissiveWriter.conduct_dispatch(repo, state, events).facts.filter(
 		func(f: Missive.Fact) -> bool: return f.told()["key"] == "conduct.crown_answers")
@@ -108,7 +108,7 @@ func test_stripped_bare_event_names_the_last_taker() -> void:
 	# 90 x 30 x 101 / 1000 = 272, day 1 = 9, 9 x 500 / 2700 = 1 -> 900
 	var ev := ArmyConduct.take_day(repo, state, prov, [last, first])
 	assert_eq(ev.size(), 1)
-	assert_eq(String(ev[0]["regiment"]), last, "the last taker in code order")
+	assert_eq(ev[0].regiment, last, "the last taker in code order")
 
 
 func test_engine_files_the_days_plunder() -> void:

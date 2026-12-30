@@ -81,7 +81,7 @@ func __stock(town: String, of: Array, days: int) -> void:
 
 
 func __letter() -> Missive:
-	ArmyLetters.file(repo, s, SupplyLines.warn_day(repo, s).filter(func(e: Dictionary) -> bool: return e["type"] == "town_low"))
+	ArmyLetters.file(repo, s, SupplyLines.warn_day(repo, s).filter(func(e: RegimentNews) -> bool: return e.kind == "town_low"))
 	return s.missives[0]
 
 
@@ -295,7 +295,7 @@ func test_the_price_is_told_and_is_what_is_paid() -> void:
 func test_a_hungry_regiment_of_a_low_town_is_offered_the_next_one() -> void:
 	var near := __near(s, codes[0])
 	__stock(near[1], codes, 40)
-	ArmyLetters.file(repo, s, [{"type": "low", "regiment": codes[0], "town": low}])
+	ArmyLetters.file(repo, s, [RegimentNews.of_supply(RegimentNews.LOW, codes[0], low)])
 	var offers := MissiveBoard.orders_of(repo, s, s.missives[0])
 	assert_eq(offers.map(func(o: OrderOffer) -> String: return o.request.action_code), [SupplyRelief.ORDER], "not more from the empty one")
 	__stock(low, codes, 90)

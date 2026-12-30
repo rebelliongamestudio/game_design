@@ -32,8 +32,8 @@ static func of(journal: DayJournal, day: int, idled: Array, hazards: Array, work
 	for said: Dictionary in journal.attacks_ended:
 		if CampBurning.is_end(said):   # a camp is burnt once the day's fighting is over
 			out.append(KernelEvent.AttackEnded.new(said))
-	for row: Dictionary in journal.supply:
-		var turn := __of_supply(row)
+	for news in journal.supply:
+		var turn := __of_supply(news)
 		if turn != null:
 			out.append(turn)
 	for idle: Dictionary in idled:
@@ -66,11 +66,11 @@ static func __of_town(news: SiegeNews.Before) -> KernelEvent:
 
 
 ## A turn of a supply line; null for what the Marshal's letters alone tell (ArmyLetters).
-static func __of_supply(row: Dictionary) -> KernelEvent:
-	match String(row["type"]):
-		TownsOnTheWay.FED: return KernelEvent.ColumnFed.new(row["regiment"], row["town"], int(row["units"]))
-		"front": return KernelEvent.SupplyBarred.new(row["regiment"], row["town"])
-		"front_cleared": return KernelEvent.SupplyOpenAgain.new(row["regiment"], row["town"])
+static func __of_supply(news: RegimentNews.Supply) -> KernelEvent:
+	match news.kind:
+		RegimentNews.FED: return KernelEvent.ColumnFed.new(news.regiment, news.town, (news as RegimentNews.Fed).units)
+		RegimentNews.FRONT: return KernelEvent.SupplyBarred.new(news.regiment, news.town)
+		RegimentNews.FRONT_CLEARED: return KernelEvent.SupplyOpenAgain.new(news.regiment, news.town)
 	return null
 
 

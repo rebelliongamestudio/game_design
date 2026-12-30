@@ -19,9 +19,17 @@ func before_each() -> void:
 	towns = TownStores.realm_towns(repo, s)
 
 
-func _event(type: String, regiment := 0, town := 0) -> Dictionary:
-	return {"type": type, "regiment": codes[regiment], "town": towns[town], "days": 3, "depot": towns[0],
-		"by": repo.kingdoms.keys()[0], "province": repo.provinces.keys()[0], "kingdom": repo.kingdoms.keys()[0]}
+func _event(type: String, regiment := 0, town := 0) -> RegimentNews:
+	return RegimentNews.of_rows([{"type": type, "regiment": codes[regiment], "town": towns[town], "days": 3, "depot": towns[0],
+		"by": repo.kingdoms.keys()[0], "province": repo.provinces.keys()[0], "kingdom": repo.kingdoms.keys()[0]}])[0]
+
+
+## `type` of each of the first `n` regiments.
+func _events(type: String, n: int) -> Array[RegimentNews]:
+	var out: Array[RegimentNews] = []
+	for i in n:
+		out.append(_event(type, i))
+	return out
 
 
 func _titles() -> Array:
@@ -119,7 +127,7 @@ func test_a_title_keeps_no_finished_name() -> void:
 
 
 func test_a_long_title_counts_the_rest() -> void:
-	ArmyLetters.file(repo, s, range(5).map(func(i: int) -> Dictionary: return _event("empty", i)))
+	ArmyLetters.file(repo, s, _events("empty", 5))
 	assert_eq(_titles(), ["Out of supplies: %s, %s and 3 more" % [_label(0), _label(1)]])
 
 
@@ -196,7 +204,7 @@ func test_each_hungry_regiment_has_a_line_and_one_order_feeds_them() -> void:
 	_stores(100)
 	for i in 5:
 		_in_field(i, 2 if i == 0 else 0)
-	ArmyLetters.file(repo, s, range(5).map(func(i: int) -> Dictionary: return _event("empty", i)))
+	ArmyLetters.file(repo, s, _events("empty", 5))
 	var said := _now(s.missives[0])
 	assert_eq(said.size(), 5)
 	for i in 5:
@@ -304,7 +312,7 @@ func test_what_is_true_of_all_is_said_once() -> void:
 	for i in 3:
 		_in_field(i)
 		Regiment.edit_of(s, codes[i]).morale = 60 + i
-	ArmyLetters.file(repo, s, range(3).map(func(i: int) -> Dictionary: return _event("deserting", i)))
+	ArmyLetters.file(repo, s, _events("deserting", 3))
 	assert_eq(_now(s.missives[0], "today_").size(), 1, "their morale differs, but it drives nobody away")
 	assert_eq(_now(s.missives[0]).size(), 3)
 

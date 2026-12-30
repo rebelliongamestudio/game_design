@@ -100,7 +100,7 @@ func test_the_march_batch_is_one_courier_one_fee() -> void:
 	assert_eq(String(ln.state), SupplyLines.RIDING, "the wagons leave the town on his delivery")
 	var days := SupplyLines.wagon_days(repo, SupplyLines.road_km(repo, SupplyLines.road_px(repo, s, code, town)))
 	assert_eq(int(ln.ready_day), day + days, "ready the wagon days after his delivery day")
-	assert_eq(SupplyLines.delivered_events(events), [{"type": "set_out", "regiment": code, "town": town, "days": days}])
+	assert_eq(StateRecord.save_list(SupplyLines.delivered_events(events)), [{"type": "set_out", "regiment": code, "town": town, "days": days}])
 	assert_eq(ArmyStores.carry_of(repo, s.regiments[code]), 10)
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH)
 	assert_eq(int(s.regiments[code].order_id), c.id)

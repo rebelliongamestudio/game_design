@@ -171,8 +171,8 @@ func test_a_line_from_a_taken_town_is_cancelled_that_day() -> void:
 	s.supply_lines[crown_unit] = line
 	_fall(s)
 	var said := SupplyLines.day_step(repo, s).filter(
-		func(e: Dictionary) -> bool: return String(e["regiment"]) == crown_unit)
-	assert_eq(said.map(func(e: Dictionary) -> String: return String(e["type"])), ["cancelled"])
+		func(e: RegimentNews) -> bool: return e.regiment == crown_unit)
+	assert_eq(said.map(func(e: RegimentNews) -> String: return e.kind), ["cancelled"])
 	assert_false(s.supply_lines.has(crown_unit))
 
 
