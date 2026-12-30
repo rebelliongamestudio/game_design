@@ -128,18 +128,6 @@ static func news(events: Array) -> Array:
 		return String(e.get("kind", "")) in ["raid_begin", "raid_spoils"])
 
 
-## The day's raid headlines for the news bar, one a message each — a raid
-## begun (the place) and a beaten raider's spoils (the place and the spoils) — in
-## the events' order; the quiet raid_day and the host_mode events make none.
-static func headlines(events: Array) -> Array:
-	var out: Array = []
-	for e: Dictionary in news(events):
-		var p := {"place": e.get("place", ""), "spoils": int(e.get("spoils", 0))}
-		out.append(Msg.make("news.raid.begin", p) if String(e["kind"]) == "raid_begin" \
-			else Msg.make("news.raid.spoils", p))
-	return out
-
-
 ## The raids' day, run once a day right after HostSieges.settle_day (given the
 ## day's battle events). Host code order:
 ##  1. a host beaten by the crown today pays its spoils (raid_spoils {host,

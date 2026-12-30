@@ -24382,7 +24382,7 @@ msgstr "The {building} at {manor} is complete."
 msgid "news.manor.stands_idle"
 msgstr "The {building} at {manor} stands {how}."
 
-#. a line of the news bar (RaidSystem.headlines, ArmySystem.arrival_headline; I18N step 21c2)
+#. a line of the news bar (DayNews.lines, ArmySystem.arrival_headline; I18N step 21c2)
 msgid "news.raid.begin"
 msgstr "{raider_realm}'s raiders are stripping {place}."
 

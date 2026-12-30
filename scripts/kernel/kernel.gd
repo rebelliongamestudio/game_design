@@ -112,6 +112,8 @@ var __queries: Dictionary = {}
 var __changed := false
 ## The pending decision as last announced (the `decision` event).
 var __announced_decision: Dictionary = {}
+## What the day that ended last brought, until the reply that tells of it goes out.
+var __day_events: Array[KernelEvent] = []
 ## The last letter told by a `letter_came` event, or older than all that are to be told.
 var __letters_told := 0
 ## Whether a day is part-way through (advance_day with `parts`).
@@ -216,6 +218,7 @@ func step() -> void:
 		# A command's events go out before its reply, so whoever handles the
 		# reply already sees what the events changed (the clock's holds).
 		__announce_decision()
+		__announce_day(cmd["kind"])
 		__announce_letters(cmd["kind"])
 		__outbound.append({"id": cmd["id"], "kind": cmd["kind"], "reply": reply})
 		if __changed:
@@ -278,6 +281,19 @@ func __announce_decision() -> void:
 	__announced_decision = pending.duplicate(true)
 	__event(&"decision", pending.duplicate(true))
 
+## The events of a day that is over, with the reply that tells of it; none of the days played at once (dev_run_on).
+func __announce_day(kind: StringName) -> void:
+	if __day_ended != null:
+		return
+	if kind == &"advance_day":
+		for event in __day_events:
+			__tell(event)
+	__day_events = []
+
+func __tell(event: KernelEvent) -> void:
+	__event(event.kind, event)
+
+
 ## The commands whose letters are not told as new: they begin a reign, arrange one, or play many days at once.
 const __UNTOLD: Array[StringName] = [&"start_campaign", &"load_campaign", &"restart", &"adopt_state", &"fixture",
 	&"next_tick", &"dev_run_on"]
@@ -293,7 +309,7 @@ func __announce_letters(kind: StringName) -> void:
 	elif state.day_resolution == null:
 		while __letters_told < state.next_missive_id:
 			__letters_told += 1
-			__event(&"letter_came", KernelEvent.LetterCame.new(__letters_told))
+			__tell(KernelEvent.LetterCame.new(__letters_told))
 
 ## The last letter there was as the day under way began, or now when none is.
 func __letters_before_the_day() -> int:
@@ -377,6 +393,7 @@ func __begin_reign(reign: GameState, how: String) -> void:
 	current_report = reign.month_report if reign != null else null
 	__day_running = false
 	__day_ended = null
+	__day_events = []
 	__last_error_detail = ""
 	__changed = true
 	__seal_in_full = true
@@ -485,16 +502,8 @@ func __advance_day(parts := 0) -> DayReply:
 	reply.ticked = result.ticked
 	reply.ended = result.ended
 	reply.day_start = start
-	reply.finished = journal.works
-	reply.arrived = journal.arrivals
-	reply.couriers = journal.couriers
-	reply.supply = journal.supply
-	reply.raids = journal.raids
-	reply.sieges = journal.sieges
-	reply.attacks_ended = journal.attacks_ended
-	if result.ticked:
-		reply.idled = engine.newly_idle
-		reply.hazards = engine.month_hazard_news
+	__day_events = DayEvents.of(journal, result.ended, engine.newly_idle if result.ticked else [],
+		engine.month_hazard_news if result.ticked else [])
 	return reply
 
 ## A whole month at once (tests, tools, the opening month): its report, or

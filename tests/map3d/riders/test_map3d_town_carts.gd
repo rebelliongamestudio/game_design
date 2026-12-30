@@ -83,9 +83,9 @@ func test_one_party_a_town_a_day_to_the_column_that_got_most() -> void:
 	towns.sort()
 	var layer := _layer(state)
 	layer.show_day([
-		{"type": TownsOnTheWay.FED, "regiment": "a", "town": towns[0], "units": 5},
-		{"type": TownsOnTheWay.FED, "regiment": "b", "town": towns[0], "units": 90},
-		{"type": "warn", "regiment": "c", "town": towns[1]},
+		KernelEvent.ColumnFed.new("a", towns[0], 5),
+		KernelEvent.ColumnFed.new("b", towns[0], 90),
+		KernelEvent.SupplyBarred.new("c", towns[1]),
 	])
 	assert_eq(layer.trips().size(), 1)
 	var trip := layer.trips()[0]
@@ -99,8 +99,10 @@ func test_the_map_holds_only_so_many_carts() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 42)
 	var layer := _layer(state)
-	layer.show_day(TownStores.realm_towns(repo, state).map(func(town: String) -> Dictionary:
-		return {"type": TownsOnTheWay.FED, "regiment": "a", "town": town, "units": 400}))
+	var fed: Array[KernelEvent] = []
+	for town: String in TownStores.realm_towns(repo, state):
+		fed.append(KernelEvent.ColumnFed.new("a", town, 400))
+	layer.show_day(fed)
 	var carts := 0
 	for trip in layer.trips():
 		carts += trip.carts

@@ -115,6 +115,7 @@ func __prepare() -> void:
 	session.menu_requested.connect(toggle_pause_menu)
 	session.on(&"decision", battles.on_decision_changed)
 	session.on(&"day_stopped", day.on_day_stopped)
+	day.listen()
 	game_settings.load_saved(session.kernel.data.balance)
 	game_settings.changed.connect(__on_setting_changed)
 	game_settings.graphics_asked.connect(open_graphics_page)

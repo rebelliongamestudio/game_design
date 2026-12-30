@@ -300,8 +300,7 @@ func test_our_own_regiments_making_way_are_no_news() -> void:
 			theirs = code
 	assert_gte(ours.size(), 2, "two regiments of the crown")
 	assert_ne(theirs, "", "and a foreign one")
-	var out := DayReply.new()
-	out.arrived = [ours[0]]
+	var out: Array[KernelEvent] = [KernelEvent.ColumnArrived.new(ours[0])]
 	for field: String in ["halted_by", "road_blocked_by"]:
 		session.fixture(func(st: GameState) -> void:
 			var march := Regiment.edit_of(st, ours[0]).march

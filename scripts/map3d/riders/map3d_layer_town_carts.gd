@@ -53,20 +53,21 @@ func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_game: Map3DGameView, p_
 		FrameShare.soon(ctx.share, __first)
 
 
-## A day has ended: `events` are its supply events, of which the FED ones are drawn through the day that begins.
-func show_day(events: Array) -> void:
+## A day has ended: `events` are what it brought, of which the towns that fed a column are drawn through the day
+## that begins.
+func show_day(events: Array[KernelEvent]) -> void:
 	_trips.clear()
 	if ctx == null or game.state() == null:
 		return
 	var sent: Dictionary[String, int] = {}
-	var most: Dictionary[String, Dictionary] = {}
-	for e: Dictionary in events:
-		if e["type"] != TownsOnTheWay.FED:
+	var most: Dictionary[String, KernelEvent.ColumnFed] = {}
+	for event in events:
+		var fed := event as KernelEvent.ColumnFed
+		if fed == null:
 			continue
-		var town: String = e["town"]
-		sent[town] = sent.get(town, 0) + int(e["units"])
-		if not most.has(town) or int(e["units"]) > int(most[town]["units"]):
-			most[town] = e
+		sent[fed.town] = sent.get(fed.town, 0) + fed.units
+		if not most.has(fed.town) or fed.units > most[fed.town].units:
+			most[fed.town] = fed
 	var towns: Array[String] = sent.keys()
 	var from := cam.target
 	towns.sort_custom(func(a: String, b: String) -> bool: return __town_xz(a).distance_squared_to(from) < __town_xz(b).distance_squared_to(from))
@@ -76,7 +77,7 @@ func show_day(events: Array) -> void:
 		if carts <= 0:
 			break
 		left -= carts
-		_trips.append(Map3DTownTrip.new(town, most[town]["regiment"], game.time.today(), carts))
+		_trips.append(Map3DTownTrip.new(town, most[town].regiment, game.time.today(), carts))
 
 
 ## The parties under way, for a tool or a test.

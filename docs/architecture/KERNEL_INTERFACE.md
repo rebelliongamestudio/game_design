@@ -94,7 +94,7 @@ The `kind` is the name; `args` the parameters in order. "—" is a command that 
 | | `load_campaign(path)` | `Kernel.Result`: `OK`, `NO_SAVE` (no file), `DAMAGED_SAVE` (a file that cannot be read), `NEWER_SAVE`, `OUTDATED`, `MAP_MISSING`, `PERSONNEL`, `ORGANIZATION`; a refused load leaves the running campaign as it was |
 | | `save_campaign(path, resume_speed := 1)` | `bool`; writes `GameState.to_dict()` as one JSON file |
 | | `restart()` | — ; drops the reign |
-| Day | `advance_day(parts := 0)` | a `DayReply`: the day's news, `ticked` on a month's last, its `status` (`Progress`); with `parts` > 0, `RUNNING` until the day's last part (section 5) |
+| Day | `advance_day(parts := 0)` | a `DayReply`: how the day went, `ticked` on a month's last, its `status` (`Progress`), and what happened in it as events (section 2.4); with `parts` > 0, `RUNNING` until the day's last part (section 5) |
 | | `next_tick()` | `TickReport`, or `null` when a decision blocks the month |
 | | `resolve_battle_decision(token, choice)` | a `DecisionReply`: `ACCEPTED`, `DUPLICATE`, `STALE`, `INVALID` (its `error` says why) or `FAILED`, and the decision's `kind`; for a parley a `BattleParley.Reply` (below) |
 | | `apply_event_choice(choice_id)` | an `OrderOutcome.OfEvent`: the event's `effects` (a `show_manor`, `show_regiment` or `show_law` deed names what the screen should open), the `drift` of opinions and the choice's authored `pose` (a `talk_poses.csv` code or `""`); `null` when no such choice waits |
@@ -169,6 +169,17 @@ not. One that brings something back is a small class that extends it, in its giv
 | `plans_changed` | — | a war-room plans write landed |
 | `missives_seen` | — | letters went from unseen to seen |
 | `letter_came` | `KernelEvent.LetterCame`: the letter's `id` | a letter was written, one event each, in order: at once for one an order brought, once the day is over for one the day brought. Not for the letters of a reign as it begins (`next_tick`, a load), nor of days played at once (`dev_run_on`) |
+| `work_finished`, `column_arrived` | `KernelEvent.WorkFinished`, `ColumnArrived` | a building is finished; a regiment has come to rest |
+| `attack_ended`, `courier_news` | `AttackEnded`, `OfCourier` | an attack on a foe or his camp is over; a courier's turn |
+| `column_fed`, `supply_barred`, `supply_open_again` | `ColumnFed`, `SupplyBarred`, `SupplyOpenAgain` | a town on its way fed a regiment; the town that supplies it lies ahead of it now; or no longer |
+| `battle_ended` | `BattleEnded` | a battle is over, one that a town's fall called off too |
+| `town_besieged`, `storm_repulsed`, `siege_lifted`, `town_lost`, `town_freed`, `town_taken`, `town_given_up` | the class of that name (`TownLost`, …): the `town`, and the enemy `host` | the war's turns at a town; the last two are of a town the crown took |
+| `raid_began`, `raid_spoils` | `RaidBegan`, `RaidSpoils` | a host begins to plunder; a beaten one's plunder comes in |
+| `building_idle`, `hazard_news` | `BuildingIdle`, `HazardNews` | with a month's end: a building stands idle; a hazard's toll, or its end |
+
+What a day brought (`KernelEvent.OF_A_DAY`) is told once the day is over, before the reply that tells of it, in the
+order of the day's phases (`DayEvents`), and before the day's letters; the days of `next_tick` and `dev_run_on` tell
+nothing. The news bar gathers it and says it in an order of its own (`DayNews`).
 
 What has happened in the reign is a value of a class of its own (`KernelEvent`), and no screen finds it out by
 comparing numbers. A command's events come before its reply. As a reign begins, whatever the one before

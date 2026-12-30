@@ -25,9 +25,23 @@ var __heard_out: ConversationBeats.Beat
 ## Whether the king, sent by an answer to a manor or a regiment of his, still has a card of the map open.
 var __at_the_land := false
 
+## What the kernel has told of the day that ends, until its news is said (on_day_ended).
+var __brought: Array[KernelEvent] = []
+
 
 func _init(shell: GameShell) -> void:
 	host = shell
+
+
+## Hears what each day brings.
+func listen() -> void:
+	for kind in KernelEvent.OF_A_DAY:
+		host.session.on(kind, __on_brought)
+	host.session.on(&"reign_began", func(_how: String) -> void: __brought = [])
+
+
+func __on_brought(event: KernelEvent) -> void:
+	__brought.append(event)
 
 
 ## The news bar names who waits with the ambient event on the table, once a month
@@ -204,11 +218,13 @@ func on_day_ended(out: DayReply) -> void:
 	# The news bar: a work's progress at each milestone,
 	# then the day's own lines.
 	announce_milestones(before, works_progress())
-	for said: Dictionary in host.session.kernel.letters.headlines_of(out):
+	var events: Array[KernelEvent] = __brought.filter(func(event: KernelEvent) -> bool: return event.day == out.ended)
+	__brought = []
+	for said: Dictionary in host.session.kernel.letters.headlines_of(events):
 		host.session.publish_news(said)
 	var map := host.reign_screen().map3d_view() if host.reign_screen() != null else null
 	if map != null:
-		map.show_supply(out.supply)
+		map.show_supply(events)
 	host.reports.show_new()
 	if out.ticked:
 		announce_month(host.session.kernel.current_report)

@@ -184,27 +184,6 @@ static func battles_called_off(events: Array[WarNews]) -> Array[BattleNews]:
 ## Why the crown's occupation of a town ends (siege_ours_liberated) when it needs none any longer.
 const LAND_IS_OURS := "its province is the crown's again"
 
-const __HEADLINES: Array[String] = ["siege_begin", "siege_repulsed", "siege_lifted", "siege_fallen", "siege_liberated"]
-const __CAPITAL_HEADLINES: Array[String] = ["siege_begin", "siege_fallen"]
-
-
-## The day's siege headlines for the news bar, one a message each: a town of the crown's besieged, a
-## storm thrown back, a siege lifted, a town fallen, a town free again. In the events' order, those of
-## the capital last, for the bar shows the last one said first.
-static func headlines(repo: DataRepository, state: GameState, events: Array[WarNews]) -> Array:
-	var capital := repo.capital_of(repo.resolve_realm("player_realm"))
-	var out: Array = []
-	var of_the_capital: Array = []
-	for one in events:
-		var e := one as SiegeNews.Before
-		if e == null or not e.kind in __HEADLINES:
-			continue
-		var kind := e.kind
-		var here: bool = capital != null and e.town == capital.code
-		var key := "news.siege." + kind.trim_prefix("siege_") + ("_capital" if here and kind in __CAPITAL_HEADLINES else "")
-		(of_the_capital if here else out).append(Msg.make(MissiveLog.told_of(state, e.host, key), {"town": e.town}))
-	return out + of_the_capital
-
 
 ## The crown's sieges (records with `units` and the player's realm as
 ## attacker, id order) after the hosts': each active one, and one whose units were driven

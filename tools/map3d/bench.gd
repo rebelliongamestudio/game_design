@@ -617,7 +617,7 @@ func __play_rite(on: bool) -> void:
 
 ## The towns nearest to the view send their carts to the columns of --march, as many as the map holds, or none are out.
 func __send_carts(on: bool) -> void:
-	var events: Array = []
+	var events: Array[KernelEvent] = []
 	var st := session.kernel.state
 	if on:
 		var at := _view.context().to_pack(_view.context().cam.target)
@@ -625,7 +625,7 @@ func __send_carts(on: bool) -> void:
 		towns.sort_custom(func(a: String, b: String) -> bool: return session.kernel.data.burgs[a].at.distance_to(at) < session.kernel.data.burgs[b].at.distance_to(at))
 		var codes := st.regiments.keys().filter(func(c: String) -> bool: return st.regiments[c].order == ArmySystem.ORDER_MARCH)
 		for i in mini(3, codes.size()):
-			events.append({"type": TownsOnTheWay.FED, "regiment": codes[i], "town": towns[i], "units": 1000})
+			events.append(KernelEvent.ColumnFed.new(codes[i], towns[i], 1000))
 		if events.is_empty():
 			push_error("no column marches: its row prices nothing (--march)")
 	_view.show_supply(events)
