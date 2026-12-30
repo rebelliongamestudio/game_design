@@ -20,7 +20,7 @@ static func new_campaign(data: DataRepository, seed_value: int) -> GameState:
 	s.map_id = data.map_id
 	s.land.lay(LandMap.of(data))
 	s.rng = Rng.new(seed_value)
-	s.metrics = GameState.default_metrics(data)
+	WorldLedger.open_figures(data, s)
 	s.people.bring(CharacterFactory.build_roster(data))
 	for person in data.founding:
 		s.people.fill_seat(person.seat, person.id)

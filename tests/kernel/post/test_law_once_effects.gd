@@ -100,7 +100,7 @@ func _decree(law: String, value: String) -> Array:
 
 
 func _m(metric: String) -> float:
-	return float(s.metrics[metric])
+	return s.realm.figure(metric)
 
 
 ## Every effect line the deliveries left in recent_outcomes.
@@ -338,17 +338,17 @@ func test_a_month_of_law_effects_survives_a_save() -> void:
 	var loaded := SuiteData.load_file(repo, path)
 	assert_not_null(loaded)
 	assert_eq(StateRecord.save_list(loaded.orders.recent_outcomes), StateRecord.save_list(s.orders.recent_outcomes), "the outcome and its lines come back as they were")
-	assert_eq(loaded.metrics["treasury"], s.metrics["treasury"])
+	assert_eq(loaded.realm.treasury, s.realm.treasury)
 	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(s))
 
 
 func test_a_law_with_no_once_row_pays_nothing() -> void:
-	var before := s.metrics.duplicate()
+	var before := s.realm.figures()
 	var now := int(LawSystem.decreed(repo, s, "tariff_rate"))
 	_deliver_all(_decree("tariff_rate", str(now + 1 if now < 10 else now - 1)))
 	assert_eq(_lines().size(), 0, "a tariff courier pays no one-shot")
 	assert_eq(LawEffects.once_lines(repo, s, "tariff_rate", "3", "4", _big()), [])
-	assert_eq(s.metrics["unrest"], before["unrest"])
+	assert_eq(s.realm.unrest, before["unrest"])
 
 
 ## A higher tax costs the people's contentment once, a point of rate at a time, and a cut gives back less than the

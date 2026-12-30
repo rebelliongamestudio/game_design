@@ -128,7 +128,7 @@ func test_a_rout_told_by_a_withdrawal_event_pays_spoils_once() -> void:
 	var host := Play.host(repo, "main")
 	var columns := EnemyHost.regiments_of(state, host)
 	state.force.hosts[host].plunder = 600
-	var strategic := float(state.metrics["strategic"])
+	var strategic := state.realm.strategic
 	var event := BattleNews._of_row({"kind": "withdrawal", "battle_id": 1, "town": "", "place_x_m": 0, "place_y_m": 0, "left": columns.map(func(c: String) -> Dictionary:
 		return {"code": c, "side": "att", "why": "withdrawn"})})
 	Play.tell(repo, state, [event])
@@ -138,7 +138,7 @@ func test_a_rout_told_by_a_withdrawal_event_pays_spoils_once() -> void:
 		gone.why = "rout"
 	Play.tell(repo, state, [event])
 	assert_eq(Play.spoils_paid(repo, state).size(), 1)
-	assert_eq(float(state.metrics["strategic"]), strategic + 300.0, "600 x 500 / 1000")
+	assert_eq(state.realm.strategic, strategic + 300.0, "600 x 500 / 1000")
 	Play.tell(repo, state, [event])
 	assert_eq(Play.spoils_paid(repo, state).size(), 0, "nothing left to pay")
 

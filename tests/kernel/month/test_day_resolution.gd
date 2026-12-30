@@ -96,12 +96,12 @@ func test_month_end_blocks_before_settlement() -> void:
 	var engine := TickEngine.new(repo)
 	if not _ready_engine(engine):
 		return
-	var treasury: float = s.metrics["treasury"]
+	var treasury: float = s.realm.treasury
 	var blocked := _resolve(engine, s)
 	assert_eq(blocked.status, "blocked")
 	assert_eq(s.tick, 1)
 	assert_eq(s.day, 30)
-	assert_eq(s.metrics["treasury"], treasury)
+	assert_eq(s.realm.treasury, treasury)
 	engine.call("resolve_decision", s, String(blocked.decision["token"]), "continue")
 	var out := _resolve(engine, s)
 	assert_eq(out.status, "complete")

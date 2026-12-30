@@ -17,7 +17,7 @@ func before_each() -> void:
 	repo.balance.recruitment_eligible_permille = 1000
 	state.land.set_people(province, "rural_population", 1000)
 	state.world[_treasury(buyer)] = 500
-	state.metrics.treasury = 0
+	state.realm.treasury = 0
 	_add_unit("source", buyer, 60, "noble")
 	_add_unit("holder", seller, 20, "commoner")
 	Battle.take_off(state, Battle.ids(state))
@@ -69,7 +69,7 @@ func test_settlement_releases_once_to_civilians() -> void:
 	_accepted(_proposal())
 	var result := _settled("ransom52")
 	assert_eq(result.released, 10)
-	assert_eq(int(state.metrics.treasury), 70)
+	assert_eq(int(state.realm.treasury), 70)
 	assert_eq(state.army.unit_prize_gold.get("holder"), 30)
 	assert_eq(int(WorldFigures.value_of(repo, state, _treasury(buyer))), 400)
 	assert_eq(PrisonerSystem.held_counts(state, "holder").total(), 50)
@@ -89,7 +89,7 @@ func test_proposal_freezes_without_payment_and_needs_actual_acceptance() -> void
 	var proposal := _proposal()
 	var result := PrisonerDisposition._propose(repo, state, proposal)
 	assert_true(result.is_ok(), str(result.error))
-	assert_eq(int(state.metrics.treasury), 0)
+	assert_eq(int(state.realm.treasury), 0)
 	assert_eq(PrisonerSystem.held_counts(state, "holder").total(), 60)
 	var before := state.to_dict()
 	assert_false(PrisonerDisposition._settle(repo, state, proposal.id).is_ok())
@@ -141,7 +141,7 @@ func test_exchange_is_bilateral_atomic_and_saved_replay_is_inert() -> void:
 	assert_eq(state.military_cohorts.source.captured_current, 50)
 	assert_eq(state.military_cohorts.reverse.captured_current, 0)
 	assert_eq(state.military_cohorts.reverse.released, 10)
-	assert_eq(int(state.metrics.treasury), 0)
+	assert_eq(int(state.realm.treasury), 0)
 	var restored := SuiteData.reloaded(state)
 	before = restored.to_dict()
 	assert_true(PrisonerDisposition._settle(repo, restored, "exchange").is_ok())
@@ -211,16 +211,16 @@ func test_multi_holder_gross_is_apportioned_once_and_receiver_overflow_is_atomic
 	proposal.money = 101
 	proposal.batches.append({"batch_id": captured.batch_ids[0], "count": 2})
 	_accepted(proposal)
-	state.metrics.treasury = 100000000
+	state.realm.treasury = 100000000
 	var before := state.to_dict()
 	assert_false(PrisonerDisposition._settle(repo, state, proposal.id).is_ok())
 	assert_eq(state.to_dict(), before)
-	state.metrics.treasury = 0
+	state.realm.treasury = 0
 	var result := _settled(proposal.id)
 	assert_eq(result.payments[0].gross, 61)
 	assert_eq(result.payments[1].gross, 40)
 	assert_eq(state.army.unit_prize_gold, {"holder": 18, "second_holder": 12} as Dictionary[String, int])
-	assert_eq(int(state.metrics.treasury), 71)
+	assert_eq(int(state.realm.treasury), 71)
 
 func test_a_save_fulfills_the_same_proposal() -> void:
 	_accepted(_proposal())

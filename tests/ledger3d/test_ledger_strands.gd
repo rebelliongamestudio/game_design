@@ -14,7 +14,7 @@ var code := ""
 func before_each() -> void:
 	repo = SuiteData.repo()
 	state = SuiteData.campaign(repo, 42)
-	state.metrics["strategic"] = 1000000.0
+	state.realm.strategic = 1000000.0
 	for c in state.regiments.keys():
 		Regiment.edit_of(state, c).supplies = 0
 	var m := Character.edit_of(state, String(state.people.council["marshal"]))

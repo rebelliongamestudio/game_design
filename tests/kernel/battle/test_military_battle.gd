@@ -11,7 +11,7 @@ func before_each() -> void:
 	repo.balance["recruitment_eligible_permille"] = 1000
 	state = SuiteData.blank(repo)
 	state.rng = Rng.new(42)
-	state.metrics = GameState.default_metrics(repo)
+	WorldLedger.open_figures(repo, state)
 	origins.assign(repo.provinces.keys().slice(0, 2))
 	var realms := [repo.resolve_realm("player_realm"), repo.resolve_realm("raider_realm")]
 	for i: int in 2:
@@ -109,7 +109,7 @@ func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 	assert_eq(state.day_resolution.to_dict(), before.day_resolution.to_dict(), "failed commit cannot advance the day cursor")
 	assert_eq(state.day, int(before.day))
 	assert_eq(StateRecord.save_table(state.military_cohorts), StateRecord.save_table(before.military_cohorts))
-	assert_eq(state.metrics, before.metrics)
+	assert_eq(state.realm.figures(), before.realm.figures())
 	assert_eq(state.world, before.world)
 	for origin: String in origins:
 		assert_eq(state.land.people_of(origin, "rural_population"), before.land.people_of(origin, "rural_population"))

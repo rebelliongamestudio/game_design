@@ -51,12 +51,12 @@ func test_none_is_taken_while_dev_mode_is_off_or_no_reign_runs() -> void:
 
 func test_gold_reaches_the_treasury_with_its_reason() -> void:
 	__begun()
-	var held := float(k.state.metrics["treasury"])
+	var held := k.state.realm.treasury
 	assert_true((__ask(&"dev_gold", [5000]) as Answer).is_ok())
-	assert_eq(float(k.state.metrics["treasury"]), held + 5000.0)
+	assert_eq(k.state.realm.treasury, held + 5000.0)
 	assert_string_contains(str(k.state.to_dict()["purse_month"]), "dev.reason.gold")
 	assert_false((__ask(&"dev_gold", [0]) as Answer).is_ok())
-	assert_eq(float(k.state.metrics["treasury"]), held + 5000.0)
+	assert_eq(k.state.realm.treasury, held + 5000.0)
 
 
 func test_an_event_opens_by_its_code_and_the_one_that_waited_comes_again() -> void:

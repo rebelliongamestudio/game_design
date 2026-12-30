@@ -510,10 +510,10 @@ func test_the_bonds_page_on_the_desk_follows_the_realm() -> void:
 	r.tools.toggle_missives()
 	var ms := r.missive_screen()
 	ms.select(Bond._standing(session.kernel.state).id)
-	session.fixture(func(st: GameState) -> void: st.metrics["treasury"] = 9200.0)
+	session.fixture(func(st: GameState) -> void: st.realm.treasury = 9200.0)
 	await wait_process_frames(1)
 	assert_string_contains(ms.desk_text(), "4,300 short")
-	session.fixture(func(st: GameState) -> void: st.metrics["treasury"] = 13400.0)
+	session.fixture(func(st: GameState) -> void: st.realm.treasury = 13400.0)
 	await wait_process_frames(1)
 	assert_string_contains(ms.desk_text(), "100 short")
 	for figure: String in ["Crown gold", "Civil goods", "Unrest", "Contentment"]:
@@ -609,7 +609,7 @@ func test_a_factions_letter_offers_the_orders_against_it() -> void:
 	session.run(&"start_campaign", [44])
 	var data := session.kernel.data
 	var id: int = session.fixture(func(st: GameState) -> Variant:
-		st.metrics["treasury"] = 20000.0
+		st.realm.treasury = 20000.0
 		FactionSystem.found(data, st, "half_brother", "petition", 75, ["char_lord_edgar"])
 		return MissiveLog.add(data, st, RealmLetters.faction_stage(data, st, "half_brother")))
 	var r := _root()

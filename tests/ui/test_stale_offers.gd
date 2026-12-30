@@ -13,7 +13,7 @@ var root: GameRoot
 func before_each() -> void:
 	super()
 	session.run(&"start_campaign", [42])
-	session.fixture(func(s: GameState) -> void: s.metrics["peasant_contentment"] = 20.0)
+	session.fixture(func(s: GameState) -> void: s.realm.peasant_contentment = 20.0)
 	session.run(&"next_tick")
 	if session.kernel.state.court.pending_event != null:
 		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
@@ -133,8 +133,8 @@ func test_advice_just_taken_is_not_offered_again_that_day() -> void:
 	session.fixture(func(s: GameState) -> void:
 		s.tick = 11   # the month that opens is a winter's: the stores do not fill by themselves in time
 		s.court.keep_phase(CouncilPhase.GUIDED)
-		s.metrics["grain"] = 2000.0
-		s.metrics["treasury"] = 8000.0
+		s.realm.grain = 2000.0
+		s.realm.treasury = 8000.0
 		s.orders.advice.clear())
 	session.run(&"next_tick")
 	session.fixture(func(s: GameState) -> void:

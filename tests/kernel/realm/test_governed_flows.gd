@@ -14,7 +14,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 42)
 	cell = int(s.land.manors_of(MapManors.home_province(data, s))[0])
 	ManorBuildings.build(data, s, cell, ManorBuildings.WORKSHOP, "a test workshop")
-	s.metrics["lord_civil"] = 100.0
+	s.realm.lord_civil = 100.0
 	# the supply lines are the regiments' own: the first land regiment
 	# runs one
 	var code := _first_land()
@@ -182,7 +182,7 @@ func test_a_clumsy_marshal_takes_more_from_the_towns_and_says_so() -> void:
 	_govern("marshal", "sk_admin", 16, [])
 	var able := SupplyRoad.months(data, s)[0]
 	_govern("marshal", "sk_admin", 4, [])
-	s.metrics["strategic"] = 1000000.0
+	s.realm.strategic = 1000000.0
 	for c in s.regiments.keys():
 		Regiment.edit_of(s, c).supplies = 0
 	var month := SupplyRoad.months(data, s)[0]

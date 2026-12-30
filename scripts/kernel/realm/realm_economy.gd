@@ -425,7 +425,7 @@ static func check_full(repo: DataRepository, state: GameState) -> Array:
 
 ## The one number the military reads as the army's capacity and reach.
 static func strategic_stock(state: GameState) -> int:
-	return int(state.metrics.get("strategic", 0))
+	return int(state.realm.strategic)
 
 
 ## A province's people: rural plus urban, the figures `RealmEconomy.court_people`

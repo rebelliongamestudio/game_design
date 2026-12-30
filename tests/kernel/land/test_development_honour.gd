@@ -15,7 +15,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(repo, 42)
 	actions = ActionSystem.new(repo)
 	realm = repo.resolve_realm("player_realm")
-	s.metrics["treasury"] = 5000.0
+	s.realm.treasury = 5000.0
 	DevelopmentSystem.seed(repo, s)
 
 

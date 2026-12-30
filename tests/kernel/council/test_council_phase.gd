@@ -13,9 +13,9 @@ var state: GameState
 func before_each() -> void:
 	data = SuiteData.repo()
 	state = SuiteData.campaign(data, 42)
-	state.metrics["treasury"] = 60000.0
-	state.metrics["unrest"] = 55.0
-	state.metrics["peasant_contentment"] = 19.0
+	state.realm.treasury = 60000.0
+	state.realm.unrest = 55.0
+	state.realm.peasant_contentment = 19.0
 	state.tick = LAST_GUIDED + 1
 
 

@@ -23,12 +23,12 @@ func __advice() -> Array:
 
 func test_the_order_begins_the_building_at_its_own_price() -> void:
 	var site := ManorBuildings.first_site(data, state, GRANARY)
-	var before := state.metrics.duplicate()
+	var before := state.realm.figures()
 	assert_true(actions.execute(RealmOrders.granary(data, state).request, state).ok)
 	assert_true(ManorBuildings.is_building(state, site, GRANARY))
 	assert_eq(state.land.works_under_way()[-1].days, data.manor_buildings[GRANARY].build_days)
-	assert_eq(state.metrics["lord_civil"], before["lord_civil"] - data.manor_buildings[GRANARY].civil_cost)
-	assert_eq(state.metrics["grain"], before["grain"], "no goods at once")
+	assert_eq(state.realm.lord_civil, before["lord_civil"] - data.manor_buildings[GRANARY].civil_cost)
+	assert_eq(state.realm.grain, before["grain"], "no goods at once")
 
 
 func test_it_stands_when_its_days_are_up() -> void:
@@ -71,9 +71,9 @@ func test_the_harvest_brings_what_the_steward_said() -> void:
 	assert_eq(Msg.key_of(offer["tradeoff"]), "order.tradeoff.granary_harvest")
 	var share := int(offer["tradeoff"]["params"]["harvest_as_civil_carts"])
 	ManorBuildings.build(data, state, ManorBuildings.first_site(data, state, GRANARY), GRANARY, "test")
-	var before := float(state.metrics["grain"])
+	var before := state.realm.grain
 	EventEffects.apply("harvest_works:the works", state, data)
-	assert_eq(float(state.metrics["grain"]) - before, float(share))
+	assert_eq(state.realm.grain - before, float(share))
 	state.court.event_state_to_write()._raise_flag("c0_harvest_counted")
 	assert_eq(Msg.key_of(__advice()[0]["tradeoff"]), "order.tradeoff.granary_works", "once it is counted nothing is said of it")
 

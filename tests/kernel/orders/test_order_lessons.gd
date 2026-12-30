@@ -10,8 +10,8 @@ var told: Array[OrderLessons.Said] = []
 func before_each() -> void:
 	data = SuiteData.repo()
 	state = SuiteData.campaign(data, 42)
-	state.metrics["treasury"] = 60000.0
-	state.metrics["lord_gold"] = 60000.0
+	state.realm.treasury = 60000.0
+	state.realm.lord_gold = 60000.0
 	session.use_data(data)
 	session.run(&"adopt_state", [state])
 	told = []

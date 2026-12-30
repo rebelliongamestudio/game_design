@@ -8,7 +8,7 @@ func refusal(_fee: float) -> Dictionary:
 	var gold := int(params.get("gold", 0))
 	if gold <= 0:
 		return Msg.make("order.refused.bad_gold_amount")
-	var have := int(state.metrics["lord_gold"])
+	var have := int(state.realm.lord_gold)
 	if have < gold:
 		return Msg.make("order.refused.own_gold_low", {"house": MapManors.crown(state), "have": Msg.grouped(have)})
 	return Msg.ok()

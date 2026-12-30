@@ -51,7 +51,7 @@ func _arrive(s: GameState, code: String) -> void:
 func test_the_draft_stands_for_a_march_and_a_hold_on_one_courier() -> void:
 	var s := SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
 	var code := _mine()
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	var d := _front_draft(s, code, 20.0)
 	assert_eq([d.hold.stance, d.hold.facing, d.front], ["hold", 90, "f1"])
 	var reqs := WarDrafts.orders_of(repo, s, code, d)
@@ -69,7 +69,7 @@ func test_the_draft_stands_for_a_march_and_a_hold_on_one_courier() -> void:
 	assert_true((orders[1] as CourierOrder.Stance).on_arrival)
 	assert_eq((orders[1] as CourierOrder.Stance).facing, 90)
 	var fee := float(CourierKind.fee_of(repo, CourierKind.ORDINARY))
-	assert_almost_eq(float(s.metrics["treasury"]), 1000.0 - 2.0 - 1.0 - fee, 0.001,
+	assert_almost_eq(s.realm.treasury, 1000.0 - 2.0 - 1.0 - fee, 0.001,
 		"the march's 2, the stance's 1 and ONE fee")
 
 
@@ -77,7 +77,7 @@ func test_in_a_battle_an_arrival_hold_keeps_its_march_link_and_new_stance_order_
 	var s := SuiteData.summoned(repo, SuiteData.campaign(repo, 71))
 	var code := _mine()
 	Play.in_battle(s, [code])
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	var actions := ActionSystem.new(repo)
 	for req: ActionRequest in WarDrafts.orders_of(repo, s, code, _front_draft(s, code, 20.0)):
 		assert_eq(actions.validate(req, s), Msg.ok())
@@ -119,7 +119,7 @@ func test_a_halt_with_a_hold_takes_it_at_once() -> void:
 func test_the_hold_waits_for_the_arrival() -> void:
 	var s := SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
 	var code := _mine()
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	var actions := ActionSystem.new(repo)
 	for r: ActionRequest in WarDrafts.orders_of(repo, s, code, _front_draft(s, code, 20.0)):
 		actions.execute(r, s)
@@ -141,7 +141,7 @@ func test_the_hold_waits_for_the_arrival() -> void:
 func test_a_newer_march_drops_the_hold_and_a_newer_stance_wins() -> void:
 	var s := SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
 	var code := _mine()
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	var actions := ActionSystem.new(repo)
 	for r: ActionRequest in WarDrafts.orders_of(repo, s, code, _front_draft(s, code, 20.0)):
 		actions.execute(r, s)
@@ -157,7 +157,7 @@ func test_a_newer_march_drops_the_hold_and_a_newer_stance_wins() -> void:
 	assert_false(s.regiments[code].holds("facing_deg"))
 	# (b) a newer stance (evade) mid-way: the arrival keeps evade, takes the facing
 	var t := SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
-	t.metrics["treasury"] = 1000.0
+	t.realm.treasury = 1000.0
 	for r: ActionRequest in WarDrafts.orders_of(repo, t, code, _front_draft(t, code, 20.0)):
 		actions.execute(r, t)
 	_deliver(t)
@@ -170,7 +170,7 @@ func test_a_newer_march_drops_the_hold_and_a_newer_stance_wins() -> void:
 	assert_eq(t.regiments[code].facing_deg, 90, "the facing is taken all the same")
 	# (d) a battle's halt drops a parked hold
 	var u := SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
-	u.metrics["treasury"] = 1000.0
+	u.realm.treasury = 1000.0
 	for r: ActionRequest in WarDrafts.orders_of(repo, u, code, _front_draft(u, code, 20.0)):
 		actions.execute(r, u)
 	_deliver(u)

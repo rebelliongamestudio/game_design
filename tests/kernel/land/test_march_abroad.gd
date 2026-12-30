@@ -17,7 +17,7 @@ var theirs: String
 func before_each() -> void:
 	data = SuiteData.repo()
 	state = SuiteData.campaign(data, 42)
-	state.metrics["treasury"] = 10000.0
+	state.realm.treasury = 10000.0
 	actions = ActionSystem.new(data)
 	ours = data.resolve_realm("player_realm")
 	theirs = data.resolve_realm("raider_realm")

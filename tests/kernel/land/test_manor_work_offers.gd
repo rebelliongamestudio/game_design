@@ -11,7 +11,7 @@ var field: int   ## the crown's grain manor with the most people
 func before_each() -> void:
 	repo = SuiteData.loaded()
 	state = CampaignFactory.new_campaign(repo, 42)
-	state.metrics["lord_gold"] = 100000.0
+	state.realm.lord_gold = 100000.0
 	field = ManorBuildings.first_site(repo, state, "mill")
 
 

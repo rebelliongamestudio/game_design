@@ -45,9 +45,9 @@ func test_only_a_known_town_of_a_realm_at_war_can_be_besieged() -> void:
 
 
 func test_the_order_is_paid_and_the_regiments_camp_before_the_town() -> void:
-	var before := float(siege.state.metrics["treasury"])
+	var before := siege.state.realm.treasury
 	var task := siege.besiege([near, far])
-	assert_almost_eq(float(siege.state.metrics["treasury"]), before - OrderCost.gold_of(repo, "ARMY_TASK") - 2 * CourierKind.fee_of(repo, CourierKind.ORDINARY), 0.01)
+	assert_almost_eq(siege.state.realm.treasury, before - OrderCost.gold_of(repo, "ARMY_TASK") - 2 * CourierKind.fee_of(repo, CourierKind.ORDINARY), 0.01)
 	siege.day()
 	assert_eq(siege.state.regiments[near].order, ArmySystem.ORDER_MARCH)
 	assert_eq(_phase(task, near), ArmyTask.Member.TRAVELLING)
@@ -224,10 +224,10 @@ func test_a_siege_pencilled_on_the_table_is_sealed_as_the_order() -> void:
 	var actions := ActionSystem.new(repo)
 	var review := WarDrafts.review(repo, siege.state, actions)
 	assert_eq(review.lines.map(func(l: WarDrafts.Line) -> Dictionary: return l.refusal), [Msg.ok(), Msg.ok()])
-	var chest := float(siege.state.metrics["treasury"])
+	var chest := siege.state.realm.treasury
 	var sealed := WarDrafts.deploy(repo, siege.state, actions)
 	assert_eq(sealed.refused, {} as Dictionary[String, Dictionary])
-	assert_almost_eq(chest - float(siege.state.metrics["treasury"]), float(review.total), 0.5, "at the price reviewed")
+	assert_almost_eq(chest - siege.state.realm.treasury, float(review.total), 0.5, "at the price reviewed")
 	siege.brought()
 	assert_eq([ArmyTasks._besieging(siege.state, near), ArmyTasks._besieging(siege.state, far)], [town, town])
 	siege.until_open()

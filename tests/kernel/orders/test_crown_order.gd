@@ -12,7 +12,7 @@ var s: GameState
 func before_each() -> void:
 	data = SuiteData.repo()
 	s = SuiteData.campaign(data, 44)
-	s.metrics["treasury"] = 100000.0
+	s.realm.treasury = 100000.0
 
 
 func test_an_order_that_may_fail_has_no_price_taken_before_it() -> void:
@@ -51,7 +51,7 @@ func test_the_place_is_asked_whatever_the_purse_holds() -> void:
 	var system := ActionSystem.new(data)
 	var poor := s.copy()
 	for purse: String in ["treasury", "lord_gold", "strategic", "grain", "lord_civil", "lord_strategic"]:
-		poor.metrics[purse] = 0.0
+		poor.realm.set_figure(purse, 0.0)
 	var mine: String = ArmyTraining.under_orders(data, s)[0]
 	for code: String in data.actions:
 		if CrownOrders.of(data, s, ActionRequest.make(code)) == null:
@@ -66,14 +66,14 @@ func test_the_place_is_asked_whatever_the_purse_holds() -> void:
 func test_a_levy_that_fails_leaves_the_state_as_it_was() -> void:
 	var order := CrownOrders.of(data, s, __levy())
 	assert_eq(order.refusal(0.0), Msg.ok())
-	s.metrics["treasury"] = 0.0
+	s.realm.treasury = 0.0
 	var before := s.fingerprints()
 	order.carry_out()
 	assert_false(Msg.is_ok(order.failed))
 	assert_eq(order.effects, [] as Array[Effect])
 	assert_eq(s.changed_since(before), [] as Array[String])
-	s.metrics["treasury"] = 1.0
-	assert_eq(s.changed_since(before), ["metrics"] as Array[String], "what a debug build stops at")
+	s.realm.treasury = 1.0
+	assert_eq(s.changed_since(before), ["treasury"] as Array[String], "what a debug build stops at")
 
 
 ## ActionSystem looks at the state before a levy, in the middle of a step: a record written without a mark before that

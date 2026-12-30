@@ -16,8 +16,8 @@ var actions: ActionSystem
 func before_each() -> void:
 	data = SuiteData.repo()
 	state = SuiteData.campaign(data, 42)
-	state.metrics["treasury"] = 10000.0
-	state.metrics["strategic"] = 10000.0
+	state.realm.treasury = 10000.0
+	state.realm.strategic = 10000.0
 	actions = ActionSystem.new(data)
 
 
@@ -247,14 +247,14 @@ func test_taking_the_decree_back_rules_the_quarrel_and_sends_a_new_decree_at_its
 	var before := LawSystem.decreed(data, state, "church_policy")
 	_quarrel_over_a_decree()
 	var chaplain := _opinion(CHAPLAIN)
-	var gold := float(state.metrics["treasury"])
+	var gold := state.realm.treasury
 	var decree := LawDecree.id_of(state, "church_policy")
 	var outcome := actions.execute(_withdraw(), state)
 	assert_true(outcome.ok, str(outcome.error))
 	assert_null(state.court.debate)
 	assert_eq(LawSystem.decreed(data, state, "church_policy"), before)
 	assert_eq(LawDecree.id_of(state, "church_policy"), decree + 1, "a new decree, not the old one unsaid")
-	assert_lt(float(state.metrics["treasury"]), gold, "the chancery and the couriers are paid")
+	assert_lt(state.realm.treasury, gold, "the chancery and the couriers are paid")
 	# the church dislikes being managed, but not by the decree its own chaplain asked for
 	assert_eq(_opinion(CHAPLAIN), chaplain + int(data.bal("debate_side_opinion")))
 

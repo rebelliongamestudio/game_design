@@ -63,7 +63,7 @@ func figure(metric: String) -> float:
 
 ## Whether there is a figure of that name.
 func has_figure(metric: String) -> bool:
-	return RealmFigures.has(_state(), metric)
+	return RealmFigures.has(metric)
 
 
 # --- Its people --------------------------------------------------------------------

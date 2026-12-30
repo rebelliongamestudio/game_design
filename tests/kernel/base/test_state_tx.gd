@@ -51,7 +51,7 @@ func test_a_copy_is_independent_of_its_original() -> void:
 	var s := Corpus.build("battle")
 	var before := SaveLoad.state_hash(s)
 	var c := s.copy()
-	c.metrics["treasury"] = float(c.metrics.get("treasury", 0.0)) + 1.0
+	c.realm.treasury = c.realm.treasury + 1.0
 	var code := String(c.regiments.keys()[0])
 	Regiment.edit_of(c, code).morale = 1
 	Character.edit_of(c, c.people.characters.keys()[0]).change_opinion(5, "test", c.tick)
@@ -92,7 +92,7 @@ func _write(work: GameState) -> void:
 	var code: String = work.military_rosters.keys()[0]
 	UnitRoster.edit_of(work, code).add_cohort("test:new")
 	UnitRoster.edit_of(work, code).appoint(1, "", "", "test")
-	work.metrics["treasury"] = 0.0
+	work.family_name = "Nobody"
 
 
 func test_an_uncommitted_transaction_changes_nothing() -> void:
@@ -142,9 +142,9 @@ func test_a_commit_keeps_the_records_and_the_fields_named() -> void:
 	var tx := StateTx.begin(s)
 	_write(tx.work)
 	var written := _military(tx.work)
-	tx.commit(["military_cohorts", "military_rosters"], ["metrics"])
+	tx.commit(["military_cohorts", "military_rosters"], ["family_name"])
 	assert_eq(_military(s), written)
-	assert_ne(float(s.metrics["treasury"]), 0.0, "metrics was not named")
+	assert_ne(s.family_name, "Nobody", "the name was not among them")
 
 
 ## What is kept of the hazards by cell knows them by a change key that is not saved: a commit brings it with the table.
@@ -170,9 +170,9 @@ func test_a_field_written_and_not_named_is_reported() -> void:
 	var heard: Array[String] = []
 	StateRecord.on_shared_write = func(what: String) -> void: heard.append(what)
 	var tx := StateTx.begin(s)
-	tx.work.metrics["treasury"] = 1.0
+	tx.work.family_name = "Nobody"
 	tx.work.world["somewhere"] = "corwyn"
-	tx.commit(["metrics"])
+	tx.commit(["family_name"])
 	StateRecord.on_shared_write = suite
 	assert_eq(heard.size(), 1)
 	assert_string_contains(heard[0], "world")
@@ -182,12 +182,12 @@ func test_a_transaction_nests_on_another_s_work() -> void:
 	var s := Corpus.build("opening")
 	var outer := StateTx.begin(s)
 	var inner := StateTx.begin(outer.work)
-	inner.work.metrics["treasury"] = 1.0
-	inner.commit(["metrics"])
-	assert_eq(float(outer.work.metrics["treasury"]), 1.0, "the inner commit reaches the outer work")
-	assert_ne(float(s.metrics["treasury"]), 1.0, "and not the live state")
-	outer.commit(["metrics"])
-	assert_eq(float(s.metrics["treasury"]), 1.0)
+	inner.work.family_name = "Nobody"
+	inner.commit(["family_name"])
+	assert_eq(outer.work.family_name, "Nobody", "the inner commit reaches the outer work")
+	assert_ne(s.family_name, "Nobody", "and not the live state")
+	outer.commit(["family_name"])
+	assert_eq(s.family_name, "Nobody")
 
 
 func test_an_outer_rollback_undoes_an_inner_commit() -> void:
@@ -196,7 +196,7 @@ func test_an_outer_rollback_undoes_an_inner_commit() -> void:
 	var outer := StateTx.begin(s)
 	var inner := StateTx.begin(outer.work)
 	_write(inner.work)
-	inner.commit(["military_cohorts", "military_rosters"], ["metrics"])
+	inner.commit(["military_cohorts", "military_rosters"], ["family_name"])
 	outer.rollback()
 	assert_eq(_military(s), before)
 

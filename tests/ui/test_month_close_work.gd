@@ -74,13 +74,13 @@ func test_a_hint_prices_the_offer_again_once_the_state_has_moved() -> void:
 	_close_a_month()
 	var offer := court.suggestion_buttons()[0] as OfferButton
 	offer.get_tooltip()
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] += 5000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury += 5000.0)
 	_kernel.priced = 0
 	var hint := offer.get_tooltip()
 	assert_eq(_kernel.priced, 1, "the state moved")
-	var had: float = session.kernel.state.metrics["treasury"]
+	var had: float = session.kernel.state.realm.treasury
 	assert_true((session.run(&"try_execute", [offer.offer["request"]]) as OrderOutcome).ok)
-	var took := roundi(had - session.kernel.state.metrics["treasury"])
+	var took := roundi(had - session.kernel.state.realm.treasury)
 	if took > 0:
 		assert_string_contains(hint, "Costs %d gold" % took)
 

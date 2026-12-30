@@ -54,7 +54,7 @@ func whole(commit: bool) -> OrderOutcome:
 
 
 func __commit(tx: StateTx, outcome: OrderOutcome) -> void:
-	tx.commit(["prisoner_batches", "prisoner_events", "military_cohorts", "military_rosters", "military_events", "metrics",
+	tx.commit(["prisoner_batches", "prisoner_events", "military_cohorts", "military_rosters", "military_events",
 		"world"])
 	EventState.note_order(state, request.action_code)
 	state.orders.file(outcome)

@@ -555,7 +555,7 @@ func test_the_page_shows_what_the_crown_owes_and_offers_borrow_and_repay() -> vo
 		{"date": Calendar.date(loan.due_tick)}))
 	var repay := _order(p, "LOAN_REPAY")
 	assert_not_null(repay)
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 1000000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 1000000.0)
 	await _give(p, "LOAN_REPAY")
 	assert_eq(_state().realm.loans, [])
 	assert_eq(_value(p, "you_owe"), "0 gold")
@@ -579,7 +579,7 @@ func test_a_house_in_a_faction_says_so_and_can_be_bought_away() -> void:
 	var p := await _panel()
 	var data := session.kernel.data
 	session.fixture(func(s: GameState) -> void:
-		s.metrics["treasury"] = 20000.0
+		s.realm.treasury = 20000.0
 		FactionSystem.found(data, s, "half_brother", "petition", 75, ["char_lord_edgar"])
 		Faction.edit_of(s, "half_brother").members["char_lord_edgar"].commitment = 40)
 	p.show_house(HOUSE)

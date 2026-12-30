@@ -14,8 +14,8 @@ func test_unknown_action_rejected() -> void:
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("FLY_TO_MOON"), s)), "order.refused.unknown_action")
 
 func test_unaffordable_rejected() -> void:
-	s.metrics["treasury"] = 5.0
-	s.metrics["lord_gold"] = 0.0
+	s.realm.treasury = 5.0
+	s.realm.lord_gold = 0.0
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("LEVY_RAISE"), s)), "order.refused.no_gold")
 
 ## A law's cooldown is its own (LawSystem): a second, different decree of
@@ -42,12 +42,12 @@ func test_tax_adjust_moves_rate_with_reason() -> void:
 
 func test_reward_changes_opinion_with_reason() -> void:
 	var target: String = s.people.council["marshal"]
-	var gold_before: float = s.metrics["treasury"]
+	var gold_before: float = s.realm.treasury
 	sys.execute(ActionRequest.make("CHARACTER_REWARD", {"mode": "gold"}, target), s)
 	var c: Character = s.people.characters[target]
 	assert_gt(c.opinion, 10)
 	assert_eq(c.opinion_log[-1].reason, Msg.make("opinion.reason.rewarded"))
-	assert_lt(s.metrics["treasury"], gold_before)
+	assert_lt(s.realm.treasury, gold_before)
 
 func test_bad_params_rejected() -> void:
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("LAW_SET", {"law": "tax_rate", "value": 99}), s)),
@@ -106,13 +106,13 @@ func test_buying_a_manor_needs_a_real_one_in_the_realm_and_the_gold() -> void:
 		"order.refused.manor_already_crowns")
 	var cell := _foreign_manor()
 	var price := ManorPrice.price_of(data, s, cell)
-	s.metrics["lord_gold"] = price - 1.0
+	s.realm.lord_gold = price - 1.0
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("MANOR_BUY", {"manor": cell}), s)),
 		"order.refused.manor_purse_short")
 	# Abroad, off the border: a manor of another kingdom touching nothing of the realm.
 	var realm := data.resolve_realm("player_realm")
-	s.metrics["treasury"] = 100000.0
-	s.metrics["lord_gold"] = 100000.0
+	s.realm.treasury = 100000.0
+	s.realm.lord_gold = 100000.0
 	var found := false
 	for province: String in data.provinces:
 		if s.land.realm_of(province) == realm:
@@ -131,9 +131,9 @@ func test_buying_moves_the_manor_pays_the_house_and_warms_it() -> void:
 	var cell := _foreign_manor()
 	var seller := MapManors.owner_of(data, s, cell)
 	var price := ManorPrice.price_of(data, s, cell)
-	s.metrics["lord_gold"] = price + 500.0
-	var before: float = s.metrics["lord_gold"]
-	var treasury_before: float = s.metrics["treasury"]
+	s.realm.lord_gold = price + 500.0
+	var before: float = s.realm.lord_gold
+	var treasury_before: float = s.realm.treasury
 	var opinions: Dictionary = {}
 	for id in s.people.characters:
 		if (s.people.characters[id] as Character).family_name == seller:
@@ -143,8 +143,8 @@ func test_buying_moves_the_manor_pays_the_house_and_warms_it() -> void:
 	assert_eq(sys.validate(req, s), Msg.ok())
 	var out := sys.execute(req, s)
 	assert_true(MapManors.is_crowns(data, s, cell), "the crown holds it now")
-	assert_almost_eq(s.metrics["lord_gold"], before - price, 0.001, "the lord's purse pays the price")
-	assert_almost_eq(s.metrics["treasury"], treasury_before - 2.0, 0.001,
+	assert_almost_eq(s.realm.lord_gold, before - price, 0.001, "the lord's purse pays the price")
+	assert_almost_eq(s.realm.treasury, treasury_before - 2.0, 0.001,
 		"the notary's fee (order_costs.csv) is the crown's")
 	assert_eq(s.country.manor_log.size(), 1)
 	assert_string_contains(Words.text(NameAnswers.of(data, s), s.country.manor_log[0].reason), "bought from House " + seller)
@@ -160,8 +160,8 @@ func test_selling_and_building_need_a_crown_manor() -> void:
 		"order.refused.manor_not_crowns")
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("MANOR_BUILD", {"manor": cell, "building": "mill"}), s)),
 		"order.refused.manor_not_crowns")
-	s.metrics["lord_gold"] = ManorPrice.price_of(data, s, cell) + 1000.0
-	s.metrics["lord_civil"] = 100000.0
+	s.realm.lord_gold = ManorPrice.price_of(data, s, cell) + 1000.0
+	s.realm.lord_civil = 100000.0
 	sys.execute(ActionRequest.make("MANOR_BUY", {"manor": cell}), s)
 	var house := MapManors.default_owner(data, s, cell)
 	# Building needs the province: take the rest of it first.
@@ -171,8 +171,8 @@ func test_selling_and_building_need_a_crown_manor() -> void:
 	# Build a mill: its cost and the surveyor's fee leave the chest.
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("MANOR_BUILD", {"manor": cell, "building": "moon_tower"}), s)),
 		"order.refused.no_building")
-	var before: float = s.metrics["treasury"]
-	var grain_before: float = s.metrics["lord_civil"]
+	var before: float = s.realm.treasury
+	var grain_before: float = s.realm.lord_civil
 	var build := ActionRequest.make("MANOR_BUILD", {"manor": cell, "building": "mill"})
 	assert_eq(sys.validate(build, s), Msg.ok())
 	sys.execute(build, s)
@@ -181,8 +181,8 @@ func test_selling_and_building_need_a_crown_manor() -> void:
 	assert_true(ManorBuildings.is_building(s, cell, "mill"))
 	# The lord's own civil goods pay for the work; only the
 	# surveyor's fee leaves the crown's chest.
-	assert_almost_eq(s.metrics["treasury"], before - 1.0, 0.001)
-	assert_almost_eq(s.metrics["lord_civil"], grain_before - float(data.manor_buildings["mill"].civil_cost), 0.001)
+	assert_almost_eq(s.realm.treasury, before - 1.0, 0.001)
+	assert_almost_eq(s.realm.lord_civil, grain_before - float(data.manor_buildings["mill"].civil_cost), 0.001)
 	assert_eq(Msg.key_of(sys.validate(build, s)), "order.refused.building_underway")
 	s.tick += int(ceili(float(data.manor_buildings["mill"].build_days) / float(Calendar.DAYS_PER_TICK))) + 1
 	assert_eq(Artisans.advance_works(data, s), [{"cell": cell, "building": "mill"}])
@@ -192,13 +192,13 @@ func test_selling_and_building_need_a_crown_manor() -> void:
 	# less the notary's fee.
 	var sell := ActionRequest.make("MANOR_SELL", {"manor": cell})
 	assert_eq(sys.validate(sell, s), Msg.ok())
-	before = s.metrics["treasury"]
-	var purse: float = s.metrics["lord_gold"]
+	before = s.realm.treasury
+	var purse: float = s.realm.lord_gold
 	var price := ManorPrice.sell_price_of(data, s, cell)
 	sys.execute(sell, s)
 	assert_eq(MapManors.owner_of(data, s, cell), house)
-	assert_almost_eq(s.metrics["lord_gold"], purse + price, 0.001, "the sale goes to the lord's purse")
-	assert_almost_eq(s.metrics["treasury"], before - 2.0, 0.001, "the notary's fee to the crown's")
+	assert_almost_eq(s.realm.lord_gold, purse + price, 0.001, "the sale goes to the lord's purse")
+	assert_almost_eq(s.realm.treasury, before - 2.0, 0.001, "the notary's fee to the crown's")
 	assert_eq(ManorBuildings.buildings_of(s, cell), ["mill"], "the mill goes with the land")
 
 func test_seizing_is_gated_and_costs_legitimacy_unrest_and_the_houses_regard() -> void:
@@ -208,18 +208,18 @@ func test_seizing_is_gated_and_costs_legitimacy_unrest_and_the_houses_regard() -
 	data.balance["manor_seize_enabled"] = 1.0
 	assert_eq(sys.validate(req, s), Msg.ok())
 	var victim := MapManors.owner_of(data, s, cell)
-	var legitimacy: float = s.metrics["legitimacy"]
-	var unrest: float = s.metrics["unrest"]
-	var treasury: float = s.metrics["treasury"]
+	var legitimacy: float = s.realm.legitimacy
+	var unrest: float = s.realm.unrest
+	var treasury: float = s.realm.treasury
 	var opinions: Dictionary = {}
 	for id in s.people.characters:
 		if (s.people.characters[id] as Character).family_name == victim:
 			opinions[id] = (s.people.characters[id] as Character).opinion
 	sys.execute(req, s)
 	assert_true(MapManors.is_crowns(data, s, cell))
-	assert_almost_eq(s.metrics["legitimacy"], legitimacy - data.bal("manor_seize_legitimacy"), 0.001)
-	assert_almost_eq(s.metrics["unrest"], unrest + data.bal("manor_seize_unrest"), 0.001)
-	assert_almost_eq(s.metrics["treasury"], treasury - 10.0, 0.001, "the men-at-arms are paid (always)")
+	assert_almost_eq(s.realm.legitimacy, legitimacy - data.bal("manor_seize_legitimacy"), 0.001)
+	assert_almost_eq(s.realm.unrest, unrest + data.bal("manor_seize_unrest"), 0.001)
+	assert_almost_eq(s.realm.treasury, treasury - 10.0, 0.001, "the men-at-arms are paid (always)")
 	for id in opinions:
 		assert_eq((s.people.characters[id] as Character).opinion,
 			clampi(int(opinions[id]) - int(data.bal("manor_seize_outrage")), -100, 100))
@@ -232,7 +232,7 @@ func test_seizing_is_gated_and_costs_legitimacy_unrest_and_the_houses_regard() -
 ## crown controls the province.
 func test_building_needs_a_province_the_crown_controls() -> void:
 	var cell := _foreign_manor()
-	s.metrics["lord_gold"] = 100000.0
+	s.realm.lord_gold = 100000.0
 	sys.execute(ActionRequest.make("MANOR_BUY", {"manor": cell}), s)
 	assert_true(MapManors.is_crowns(data, s, cell))
 	var province := data.manor(cell).province_code
@@ -265,24 +265,24 @@ func test_turning_a_manor_to_a_chief_good() -> void:
 		"order.refused.no_focus")
 	var target := String(allowed[1])
 	var req := ActionRequest.make("MANOR_FOCUS", {"manor": cell, "focus": target})
-	s.metrics["lord_gold"] = 0.0
+	s.realm.lord_gold = 0.0
 	assert_eq(Msg.key_of(sys.validate(req, s)), "order.refused.focus_purse_short")
-	s.metrics["lord_gold"] = 1000.0
-	var chest: float = s.metrics["treasury"]
+	s.realm.lord_gold = 1000.0
+	var chest: float = s.realm.treasury
 	assert_eq(sys.validate(req, s), Msg.ok())
 	var out := sys.execute(req, s)
 	assert_true(out.ok)
 	assert_eq(ManorFocus.focus_of(data, s, cell), target)
-	assert_almost_eq(s.metrics["lord_gold"],
+	assert_almost_eq(s.realm.lord_gold,
 		1000.0 - float(data.manor_focus[target].switch_cost_gold), 0.001,
 		"the switch cost from the lord's purse")
-	assert_almost_eq(s.metrics["treasury"], chest - 1.0, 0.001, "the reeve's fee (order_costs.csv)")
+	assert_almost_eq(s.realm.treasury, chest - 1.0, 0.001, "the reeve's fee (order_costs.csv)")
 	assert_eq(s.land.manor(cell).focus_since, s.tick)
 	assert_string_contains(Words.text(NameAnswers.of(data, s), s.country.manor_log[0].reason), "turned from")
 	assert_eq(Msg.key_of(sys.validate(req, s)), "order.refused.focus_already")
 	# Elsewhere in the realm the crown holds nothing it controls.
 	var foreign := _foreign_manor()
-	s.metrics["lord_gold"] = 100000.0
+	s.realm.lord_gold = 100000.0
 	sys.execute(ActionRequest.make("MANOR_BUY", {"manor": foreign}), s)
 	if not MapManors.crown_controls(data, s, data.manor(foreign).province_code):
 		var f_allowed := ManorFocus.focuses_for(data, foreign)
@@ -295,8 +295,8 @@ func test_turning_a_manor_to_a_chief_good() -> void:
 ## manor_demolish_refund of its cost, less the wreckers' fee.
 func test_building_needs_a_free_slot_and_can_be_pulled_down() -> void:
 	var cell := _crown_manor()
-	s.metrics["treasury"] = 100000.0
-	s.metrics["lord_civil"] = 100000.0
+	s.realm.treasury = 100000.0
+	s.realm.lord_civil = 100000.0
 	var slots := ManorBuildings.slots_of(data, cell)
 	# Only what this ground takes with nothing yet standing: a building
 	# whose prerequisite is missing (the abbey before its chapel) is refused,
@@ -317,8 +317,8 @@ func test_building_needs_a_free_slot_and_can_be_pulled_down() -> void:
 		"order.refused.no_building_there")
 	# A build is paid for in civil goods, so its timber and stone come back
 	# to the stores — never to the chest.
-	var before: float = s.metrics["treasury"]
-	var stores: float = s.metrics["lord_civil"]
+	var before: float = s.realm.treasury
+	var stores: float = s.realm.lord_civil
 	var stop := ActionRequest.make("MANOR_DEMOLISH", {"manor": cell, "building": codes[0]})
 	assert_eq(sys.validate(stop, s), Msg.ok())
 	var out := sys.execute(stop, s)
@@ -326,8 +326,8 @@ func test_building_needs_a_free_slot_and_can_be_pulled_down() -> void:
 	var refund := roundf(float(data.manor_buildings[codes[0]].civil_cost)
 		* data.bal("manor_demolish_refund"))
 	assert_gt(refund, 0.0, "the fixture's building is worth pulling down")
-	assert_almost_eq(s.metrics["lord_civil"], stores + refund, 0.001, "the lord's stores take it back")
-	assert_almost_eq(s.metrics["treasury"], before - 1.0, 0.001, "the chest pays the wreckers' ale")
+	assert_almost_eq(s.realm.lord_civil, stores + refund, 0.001, "the lord's stores take it back")
+	assert_almost_eq(s.realm.treasury, before - 1.0, 0.001, "the chest pays the wreckers' ale")
 	var said := ""
 	for reason: Variant in out.reasons_under("lord_civil"):
 		said = Words.text(NameAnswers.of(data, s), reason)
@@ -346,24 +346,24 @@ func test_building_needs_a_free_slot_and_can_be_pulled_down() -> void:
 ## spread and sells them under it, whole gold both ways.
 func test_buying_goods_costs_the_spread_and_selling_pays_under_it() -> void:
 	var spread := data.bal("goods_trade_spread")
-	s.metrics["treasury"] = 1000.0
-	s.metrics["strategic"] = 50.0
-	s.metrics["grain"] = 50.0
+	s.realm.treasury = 1000.0
+	s.realm.strategic = 50.0
+	s.realm.grain = 50.0
 	var out := sys.execute(ActionRequest.make("GOODS_BUY", {"pool": "strategic", "gold": 100}), s)
 	assert_true(out.ok)
-	assert_eq(int(s.metrics["strategic"]), 150)
+	assert_eq(int(s.realm.strategic), 150)
 	# The price at the spread, and the factor's fee (order_costs.csv), same as MANOR_BUY's notary.
-	assert_eq(int(s.metrics["treasury"]), 1000 - int(roundf(100.0 * (1.0 + spread))) - 1)
-	var t := int(s.metrics["treasury"])
+	assert_eq(int(s.realm.treasury), 1000 - int(roundf(100.0 * (1.0 + spread))) - 1)
+	var t := int(s.realm.treasury)
 	out = sys.execute(ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": 40}), s)
 	assert_true(out.ok)
-	assert_eq(int(s.metrics["grain"]), 10)
-	assert_eq(int(s.metrics["treasury"]), t + int(roundf(40.0 * (1.0 - spread))) - 1)
+	assert_eq(int(s.realm.grain), 10)
+	assert_eq(int(s.realm.treasury), t + int(roundf(40.0 * (1.0 - spread))) - 1)
 
 func test_goods_orders_are_validated() -> void:
-	s.metrics["treasury"] = 10.0
-	s.metrics["lord_gold"] = 0.0
-	s.metrics["grain"] = 5.0
+	s.realm.treasury = 10.0
+	s.realm.lord_gold = 0.0
+	s.realm.grain = 5.0
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("GOODS_BUY", {"pool": "wine", "gold": 10}), s)), "order.refused.bad_pool")
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("GOODS_BUY", {"pool": "civil", "gold": 0}), s)), "order.refused.bad_gold_amount")
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("GOODS_BUY", {"pool": "civil", "gold": 100}), s)), "order.refused.goods_no_gold")
@@ -377,35 +377,35 @@ func test_building_spends_civil_goods_and_rushing_spends_gold() -> void:
 	assert_gt(civil, 0)
 	# The lord's own stores and purse pay for his manors;
 	# the crown's treasury pays only the orders' fees.
-	s.metrics["lord_civil"] = float(civil - 1)
-	s.metrics["grain"] = 100000.0
-	s.metrics["treasury"] = 1000.0
-	s.metrics["lord_gold"] = 1000.0
+	s.realm.lord_civil = float(civil - 1)
+	s.realm.grain = 100000.0
+	s.realm.treasury = 1000.0
+	s.realm.lord_gold = 1000.0
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("MANOR_BUILD", {"manor": cell, "building": "palisade"}), s)), "order.refused.building_no_civil")
-	s.metrics["lord_civil"] = float(civil + 10)
-	var t := int(s.metrics["treasury"])
+	s.realm.lord_civil = float(civil + 10)
+	var t := int(s.realm.treasury)
 	assert_true(sys.execute(ActionRequest.make("MANOR_BUILD", {"manor": cell, "building": "palisade"}), s).ok)
-	assert_eq(int(s.metrics["lord_civil"]), 10)
-	assert_eq(int(s.metrics["grain"]), 100000, "the crown's stores are not touched")
-	assert_eq(int(s.metrics["treasury"]), t - int(OrderCost.gold_of(data, "MANOR_BUILD")), "only the surveyor")
+	assert_eq(int(s.realm.lord_civil), 10)
+	assert_eq(int(s.realm.grain), 100000, "the crown's stores are not touched")
+	assert_eq(int(s.realm.treasury), t - int(OrderCost.gold_of(data, "MANOR_BUILD")), "only the surveyor")
 	var per_day := int(data.bal("build_rush_gold_per_day"))
-	t = int(s.metrics["treasury"])
-	var purse := int(s.metrics["lord_gold"])
+	t = int(s.realm.treasury)
+	var purse := int(s.realm.lord_gold)
 	var left := Artisans.work_days_left(data, s, cell, "palisade")
 	assert_true(sys.execute(ActionRequest.make("MANOR_RUSH", {"manor": cell, "building": "palisade", "days": 5}), s).ok)
 	assert_eq(Artisans.work_days_left(data, s, cell, "palisade"), left - 5)
-	assert_eq(int(s.metrics["lord_gold"]), purse - 5 * per_day, "the lord pays the masons")
-	assert_eq(int(s.metrics["treasury"]), t - int(OrderCost.gold_of(data, "MANOR_RUSH")))
+	assert_eq(int(s.realm.lord_gold), purse - 5 * per_day, "the lord pays the masons")
+	assert_eq(int(s.realm.treasury), t - int(OrderCost.gold_of(data, "MANOR_RUSH")))
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("MANOR_RUSH", {"manor": cell, "building": "chapel", "days": 1}), s)), "order.refused.rush_no_work")
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("MANOR_RUSH", {"manor": cell, "days": 1}), s)), "order.refused.rush_no_building")
 
 ## The levy marches on strategic goods: its cost row charges them.
 func test_raising_levies_spends_strategic_goods() -> void:
-	s.metrics["treasury"] = 10000.0
-	s.metrics["strategic"] = 100.0
+	s.realm.treasury = 10000.0
+	s.realm.strategic = 100.0
 	var out := sys.execute(ActionRequest.make("LEVY_RAISE"), s)
 	assert_true(out.ok)
-	assert_eq(int(s.metrics["strategic"]), 80, "the baggage train took its twenty")
+	assert_eq(int(s.realm.strategic), 80, "the baggage train took its twenty")
 	var reasons := Words.each(NameAnswers.of(data, s), out.reasons_under("strategic"))
 	assert_true("supplies for training the standing ranks" in reasons,
 		"the charge names itself: %s" % str(reasons))
@@ -413,12 +413,12 @@ func test_raising_levies_spends_strategic_goods() -> void:
 ## A pool a cost row draws on cannot go below empty: the order is refused
 ## before it is charged, never settled into a negative stock.
 func test_a_levy_on_an_empty_strategic_stock_is_refused() -> void:
-	s.metrics["treasury"] = 10000.0
-	s.metrics["strategic"] = 10.0
+	s.realm.treasury = 10000.0
+	s.realm.strategic = 10.0
 	var why := sys.validate(ActionRequest.make("LEVY_RAISE"), s)
 	assert_eq(why, Msg.make("order.refused.no_goods", {"action": data.actions["LEVY_RAISE"].named(),
 		"need": GoodsFigure.cost("strategic", 20), "pool": "strategic", "have": GoodsFigure.stored("strategic", 10)}))
-	assert_eq(float(s.metrics["strategic"]), 10.0, "a refused order charges nothing")
+	assert_eq(s.realm.strategic, 10.0, "a refused order charges nothing")
 
 func test_metric_cost_of_reads_the_rows_pool_charge() -> void:
 	assert_eq(OrderCost.metric_cost_of(data, "LEVY_RAISE", "strategic"), 20.0)
@@ -430,8 +430,8 @@ func test_metric_cost_of_reads_the_rows_pool_charge() -> void:
 ## building yields something once it does.
 func test_buildings_need_their_land_and_their_prerequisites() -> void:
 	var cell := _crown_manor()
-	s.metrics["lord_civil"] = 100000.0
-	s.metrics["lord_gold"] = 100000.0
+	s.realm.lord_civil = 100000.0
+	s.realm.lord_gold = 100000.0
 	# A quay needs the coast: find the crown's inland manor, or skip the check.
 	var inland := -1
 	for c: int in MapManors.manors_of_house(data, s, MapManors.crown(s), data.resolve_realm("player_realm")):

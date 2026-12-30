@@ -11,11 +11,11 @@ func before_each() -> void:
 	s.tick = 3
 
 func test_metric_gold_and_opinion_ops() -> void:
-	var t0: float = s.metrics["treasury"]
+	var t0: float = s.realm.treasury
 	var o0: int = s.people.characters["char_chaplain"].opinion
 	var res := EventEffects.apply(
 		"gold:-30; metric:church_opinion:8; opinion:chaplain:4:blessed the gift", s, data)
-	assert_eq(s.metrics["treasury"], t0 - 30.0)
+	assert_eq(s.realm.treasury, t0 - 30.0)
 	assert_eq(s.people.characters["char_chaplain"].opinion, o0 + 4)
 	assert_string_contains(
 		s.people.characters["char_chaplain"].opinion_log[-1].reason, "blessed the gift")
@@ -25,11 +25,11 @@ func test_metric_gold_and_opinion_ops() -> void:
 ## schedule nor a line in the answer's results.
 func test_a_branch_may_open_nothing() -> void:
 	s.court.event_state_to_write().scheduled.clear()
-	s.metrics["unrest"] = 0.0
-	s.metrics["peasant_contentment"] = 90.0
+	s.realm.unrest = 0.0
+	s.realm.peasant_contentment = 90.0
 	assert_eq(StateRecord.save_list(EventEffects.apply("branch:c0_br_sermons", s, data)), [])
 	assert_eq(s.court.event_state.scheduled, [])
-	s.metrics["unrest"] = 90.0
+	s.realm.unrest = 90.0
 	assert_eq(EventEffects.apply("branch:c0_br_sermons", s, data).size(), 1)
 	assert_eq(StateRecord.save_list(s.court.event_state.scheduled), [{"event_id": "c0_26", "due_tick": 4}])
 
@@ -128,11 +128,11 @@ func test_gold_and_metric_ops_take_an_optional_reason() -> void:
 func test_a_decree_is_the_laws_screens_order() -> void:
 	var twin := SuiteData.reloaded(s)
 	var quote := LawDecrees.preview(data, s, "grain_ration", "release")
-	var purse := float(s.metrics["treasury"])
+	var purse := s.realm.treasury
 	var res := EventEffects.apply("decree:grain_ration:release", s, data)
 	ActionSystem.new(data).execute(ActionRequest.make("LAW_SET", {"law": "grain_ration", "value": "release"}), twin)
-	assert_eq(purse - float(s.metrics["treasury"]), float(quote.gold + quote.fee), "the quoted price")
-	assert_eq(s.metrics["treasury"], twin.metrics["treasury"])
+	assert_eq(purse - s.realm.treasury, float(quote.gold + quote.fee), "the quoted price")
+	assert_eq(s.realm.treasury, twin.realm.treasury)
 	assert_eq(StateRecord.save_table(s.country.law_decree), StateRecord.save_table(twin.country.law_decree))
 	assert_eq(s.country.law_cooldown, twin.country.law_cooldown)
 	assert_eq(StateRecord.save_list(s.post.couriers), StateRecord.save_list(twin.post.couriers))
@@ -148,11 +148,11 @@ func test_a_decree_is_the_laws_screens_order() -> void:
 ## The council proclaims the law that already stands: riders go out and are paid,
 ## and the law, which has not changed, is not paid for again.
 func test_a_decree_of_the_standing_law_is_proclaimed() -> void:
-	var purse := float(s.metrics["treasury"])
+	var purse := s.realm.treasury
 	var steward := (s.people.characters["char_steward"] as Character).opinion
 	EventEffects.apply("decree:grain_ration:market", s, data)
 	assert_eq(s.post.couriers.size(), LawDecrees._recipients(data, s, "grain_ration").size())
-	assert_eq(purse - float(s.metrics["treasury"]), OrderCost.gold_of(data, "LAW_SET")
+	assert_eq(purse - s.realm.treasury, OrderCost.gold_of(data, "LAW_SET")
 		+ s.post.couriers.size() * CourierKind.fee_of(data, CourierKind.ORDINARY))
 	assert_eq((s.people.characters["char_steward"] as Character).opinion, steward)
 

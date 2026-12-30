@@ -14,7 +14,7 @@ func _court() -> GameRoot:
 	session.run(&"next_tick")
 	if session.kernel.state.court.pending_event != null:
 		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 5000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 5000.0)
 	var r: GameRoot = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(r)
 	await wait_process_frames(2)
@@ -161,7 +161,7 @@ func test_choosing_a_value_shows_the_cost_from_the_preview() -> void:
 	assert_eq(screen.price_text(), "%d couriers · %d gold · %d days at most" % [p.couriers, p.fee + p.gold, p.max_days])
 	assert_false(screen.decree_button().disabled, "Decree may be pressed")
 	# a chest that cannot pay: Decree greys and the row says why
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 0.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 0.0)
 	session.fixture()
 	await wait_process_frames(2)
 	var refused := LawDecrees.preview(session.kernel.data, session.kernel.state, "tax_rate", v)

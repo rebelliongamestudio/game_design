@@ -62,7 +62,7 @@ static func settle_month(repo: DataRepository, state: GameState) -> Paid:
 	codes = ArmySystem.ordered(repo, state, codes)
 	var own: Array = codes.filter(func(c: String) -> bool: return HouseMen.house_of(repo, state, c) == crown)
 	var others: Array = codes.filter(func(c: String) -> bool: return not c in own)
-	var left := maxi(int(state.metrics.get("treasury", 0.0)), 0)
+	var left := maxi(int(state.realm.treasury), 0)
 	var run := 0
 	var dues: Dictionary = {}
 	var house_exact: Dictionary = {}
@@ -81,7 +81,7 @@ static func settle_month(repo: DataRepository, state: GameState) -> Paid:
 		if house_part > 0:
 			var family := HouseMen.house_of(repo, state, code)
 			house_exact[family] = int(house_exact.get(family, 0)) + house_part
-	paid.crown = maxi(int(state.metrics.get("treasury", 0.0)), 0) - left
+	paid.crown = maxi(int(state.realm.treasury), 0) - left
 	if paid.crown > 0:
 		var line := WorldLedger.apply(repo, state, "metrics.treasury", -paid.crown, Msg.make("world.reason.military_wages"), event_id)
 		if not line.moved():

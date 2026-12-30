@@ -45,7 +45,7 @@ func test_summoned_and_kept_the_houses_go_home_unpaid() -> void:
 			behind = month
 		if left < 0 and s.post.missives.any(func(m: Missive) -> bool: return m.kind == "left_unpaid"):
 			left = month
-		gut.p("month %d: treasury %d, longest owed %d months, serving %d" % [month, int(s.metrics["treasury"]),
+		gut.p("month %d: treasury %d, longest owed %d months, serving %d" % [month, int(s.realm.treasury),
 			owed_months, _serving(s)])
 		if month == SAVED_AT:
 			saved = JSON.stringify(s.to_dict(), "\t", true, true)

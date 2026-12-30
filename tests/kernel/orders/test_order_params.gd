@@ -19,7 +19,7 @@ func before_all() -> void:
 	data = SuiteData.repo()
 	s = SuiteData.summoned(data, SuiteData.campaign(data, 42))
 	for purse: String in ["treasury", "lord_gold"]:
-		s.metrics[purse] = 90000.0
+		s.realm.set_figure(purse, 90000.0)
 	system = ActionSystem.new(data)
 
 

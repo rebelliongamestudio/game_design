@@ -94,7 +94,7 @@ func test_a_halt_is_struck_as_its_regiment_arrives() -> void:
 
 func test_the_place_check_ignores_the_purse() -> void:
 	var actions := ActionSystem.new(repo)
-	state.metrics["treasury"] = 0.0
+	state.realm.treasury = 0.0
 	var ok := ActionRequest.make("ARMY_MARCH", {"regiment": code, "x": _somewhere().x, "y": _somewhere().y})
 	assert_ne(actions.validate(ok, state), Msg.ok(), "the chest is empty")
 	assert_eq(actions.validate_place(ok, state), Msg.ok(), "but the place is fine")
@@ -165,7 +165,7 @@ func test_restore_puts_back_and_erases() -> void:
 func test_review_is_raw_and_spends_nothing_then_deploy_sends_it() -> void:
 	var actions := TickEngine.new(repo).actions
 	WarDrafts.plant(state, code, WarDraft.march(repo, _somewhere()))
-	var chest: float = state.metrics["treasury"]
+	var chest: float = state.realm.treasury
 	var r := WarDrafts.review(repo, state, actions)
 	var line := r.lines[0]
 	assert_eq(line.code, code)
@@ -175,9 +175,9 @@ func test_review_is_raw_and_spends_nothing_then_deploy_sends_it() -> void:
 	assert_almost_eq(line.draft.dest_px(repo).distance_to(_somewhere()), 0.0, 1.0)
 	assert_null(line.draft.hold, "no front, no hold")
 	assert_eq(line.draft.supply_town, "")
-	assert_eq(float(state.metrics["treasury"]), chest, "the review spends nothing")
+	assert_eq(state.realm.treasury, chest, "the review spends nothing")
 	var out := WarDrafts.deploy(repo, state, actions)
 	assert_eq(out.done, [code] as Array[String])
 	assert_false(WarDrafts.any(state), "a sent draft is struck")
-	assert_almost_eq(chest - float(state.metrics["treasury"]), float(line.gold), 1.0,
+	assert_almost_eq(chest - state.realm.treasury, float(line.gold), 1.0,
 		"the seal spends what the review measured")

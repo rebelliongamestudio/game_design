@@ -15,8 +15,8 @@ func before_each() -> void:
 	session.fixture(func(s: GameState) -> void:
 		s.tick = 14
 		s.court.keep_phase(CouncilPhase.GUIDED)   # the council proposes orders for ever
-		s.metrics["treasury"] = 60000.0
-		s.metrics["grain"] = 60000.0
+		s.realm.treasury = 60000.0
+		s.realm.grain = 60000.0
 		EventEffects.apply("leave_court:%s:gone" % s.people.council[SEAT], s, session.kernel.data))
 	__close_the_month()
 	root = load("res://scenes/game_root.tscn").instantiate()
@@ -62,7 +62,7 @@ func test_a_click_seats_the_queen_and_she_is_heard_from_the_chair() -> void:
 	for sug: Dictionary in session.kernel.current_report.suggestions:
 		if (sug["request"] as ActionRequest).action_code == CouncilSeats.RECRUIT:
 			assert_false(SuggestionGenerator.holds(session.kernel.data, session.kernel.state, sug), "nobody else is offered the chair")
-	session.fixture(func(s: GameState) -> void: s.metrics["unrest"] = 90.0)
+	session.fixture(func(s: GameState) -> void: s.realm.unrest = 90.0)
 	__close_the_month()
 	await __to_the_court()
 	assert_true(await __hear(QUEEN), "the Queen speaks of the unrest")

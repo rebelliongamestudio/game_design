@@ -17,7 +17,7 @@ func before_each() -> void:
 	_able_honest_governors()
 	cell = int(s.land.manors_of(MapManors.home_province(data, s))[0])
 	ManorBuildings.build(data, s, cell, ManorBuildings.WORKSHOP, "a test workshop")
-	s.metrics["lord_civil"] = 100.0
+	s.realm.lord_civil = 100.0
 	# the supply lines are the regiments' own: the first land regiment
 	# runs one
 	var codes: Array = s.regiments.keys()
@@ -137,10 +137,10 @@ func test_a_regiment_carries_its_supplies_and_morale() -> void:
 	assert_eq(mor.most, 100)
 
 func test_a_pool_carries_its_stock_against_a_year_of_intake() -> void:
-	s.metrics["grain"] = 30.0
-	s.metrics["lord_civil"] = 70.0
-	s.metrics["strategic"] = 5.0
-	s.metrics["lord_strategic"] = 6.0
+	s.realm.grain = 30.0
+	s.realm.lord_civil = 70.0
+	s.realm.strategic = 5.0
+	s.realm.lord_strategic = 6.0
 	var g := Ledger.galaxy(data, s, {})
 	var months := int(data.bal("ledger_gauge_stock_months"))
 	var civ := _gauge(g.star("type:civil_goods"), "stock")

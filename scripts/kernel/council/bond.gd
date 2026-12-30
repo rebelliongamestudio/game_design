@@ -23,7 +23,7 @@ static func open_month(repo: DataRepository, state: GameState) -> void:
 	var noted := EventState.Reckoning.new()
 	noted.tick = state.tick
 	for metric: String in __LABELS:
-		noted.figures[metric] = float(state.metrics[metric])
+		noted.figures[metric] = state.realm.figure(metric)
 	state.court.event_state_to_write().reckoning = noted
 
 

@@ -271,33 +271,33 @@ func test_crown_then_lord_then_the_house_is_bought() -> void:
 	var send := _sent(1000, 5)
 	assert_gt(send, 2)
 	_stock(town, 1, 1, 100)
-	var gold := float(s.metrics["treasury"])
+	var gold := s.realm.treasury
 	SupplyLines.day_step(repo, s, s.post.couriers)
 	var st := TownStores.stock_of(s, town)
 	assert_eq(st.crown, 0)
 	assert_eq(st.lord, 0)
 	assert_eq(st.house, 100 - (send - 2))
-	assert_true(float(s.metrics["treasury"]) <= gold, "the house's goods are paid for")
+	assert_true(s.realm.treasury <= gold, "the house's goods are paid for")
 
 func test_an_empty_treasury_buys_nothing_from_the_house() -> void:
 	s.day = 5
 	Regiment.edit_of(s, code).supplies = 0
 	_stock(town, 0, 0, 100)
-	s.metrics["treasury"] = 0.0
+	s.realm.treasury = 0.0
 	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(TownStores.stock_of(s, town).house, 100)
-	assert_eq(float(s.metrics["treasury"]), 0.0, "never into debt")
+	assert_eq(s.realm.treasury, 0.0, "never into debt")
 
 ## The price owed but not yet charged in whole gold is part of what the
 ## treasury must cover: a purchase never takes it below nothing.
 func test_a_purchase_never_overdraws_the_treasury() -> void:
 	_stock(town, 0, 0, 100000)
-	s.metrics["treasury"] = 1.0
+	s.realm.treasury = 1.0
 	for d in range(1, 31):
 		s.day = d
 		Regiment.edit_of(s, code).supplies = 0
 		SupplyLines.day_step(repo, s, s.post.couriers)
-		assert_gte(float(s.metrics["treasury"]), 0.0, "day %d" % d)
+		assert_gte(s.realm.treasury, 0.0, "day %d" % d)
 
 func test_cartage_is_charged_in_whole_gold_and_the_rest_carried() -> void:
 	s.day = 5
@@ -305,10 +305,10 @@ func test_cartage_is_charged_in_whole_gold_and_the_rest_carried() -> void:
 	_stock(town, 100000, 0, 0)
 	var km := SupplyLines.road_km(repo, SupplyLines.road_px(repo, s, code, town))
 	var milli := _sent(1000, 5) * km * int(repo.bal("supply_cart_milligold_per_unit_km"))
-	var gold := float(s.metrics["treasury"])
+	var gold := s.realm.treasury
 	SupplyLines.day_step(repo, s, s.post.couriers)
 	@warning_ignore("integer_division")
-	assert_eq(int(gold - float(s.metrics["treasury"])), milli / 1000)
+	assert_eq(int(gold - s.realm.treasury), milli / 1000)
 	assert_eq(int(s.march.supply_lines[code].fee_milli), milli % 1000)
 
 func test_a_riding_line_flows_on_its_ready_day() -> void:
@@ -380,7 +380,7 @@ func test_a_regiment_in_a_realm_town_is_topped_up_free() -> void:
 			continue
 		Regiment.edit_of(s, c).supplies = 0
 		_stock(held, 100000, 0, 0)
-		var gold := float(s.metrics["treasury"])
+		var gold := s.realm.treasury
 		SupplyLines.day_step(repo, s, s.post.couriers)
 		var use := ArmyStores.supply_use(repo, reg, s)
 		@warning_ignore("integer_division")
@@ -390,7 +390,7 @@ func test_a_regiment_in_a_realm_town_is_topped_up_free() -> void:
 		ArmyStores.eat_day(repo, s)
 		if use >= 30:
 			assert_eq(ArmyStores.days_in_hand(int(s.regiments[c].supplies), use), ArmyStores.carry_of(repo, s.regiments[c]))
-		assert_eq(float(s.metrics["treasury"]), gold, "no cartage inside a town")
+		assert_eq(s.realm.treasury, gold, "no cartage inside a town")
 		return
 	pending("no regiment stands in a realm town on this pack")
 
@@ -408,7 +408,7 @@ func test_a_line_follows_a_marching_column() -> void:
 ## no longer riding at all) leaves nothing to wait for.
 func _order_point() -> void:
 	s.march.drop_line(code)
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	var req := ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": town, "rate": 1000})
 	var actions := ActionSystem.new(repo)
 	assert_eq(actions.validate(req, s), Msg.ok())
@@ -469,7 +469,7 @@ func test_a_lost_clear_leaves_the_set_awaited() -> void:
 	assert_eq(int(ln.order_id), set_id)
 
 func test_a_pending_point_whose_courier_is_lost_is_dropped() -> void:
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	var req := ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": town, "rate": 800})
 	var actions := ActionSystem.new(repo)
 	assert_eq(actions.validate(req, s), Msg.ok())
@@ -593,11 +593,11 @@ func test_a_refill_that_buys_from_a_house_is_counted_on_the_regiment() -> void:
 			continue
 		Regiment.edit_of(s, c).supplies = 0
 		_stock(held, 0, 0, 100000)
-		s.metrics["treasury"] = 100000.0
+		s.realm.treasury = 100000.0
 		SupplyLines.day_step(repo, s, s.post.couriers)
 		var e: Regiment = s.regiments[c]
 		assert_gt(int(e.provisions.month.m_buy), 0)
-		assert_eq(100000.0 - float(s.metrics["treasury"]), float(e.provisions.month.m_buy), "the gold paid")
+		assert_eq(100000.0 - s.realm.treasury, float(e.provisions.month.m_buy), "the gold paid")
 		var units := 0
 		for h: String in e.provisions.month.m_bought:
 			units += int(e.provisions.month.m_bought[h])
@@ -666,7 +666,7 @@ func test_a_regiment_whose_town_is_dry_is_fed_from_the_depot() -> void:
 	SuiteData.store_in(s, dep, 3, 100000, 100000)
 	TownStores.sync_metrics(repo, s)
 	Regiment.edit_of(s, c).supplies = 0
-	var gold := float(s.metrics["treasury"])
+	var gold := s.realm.treasury
 	var ev := SupplyLines.day_step(repo, s, s.post.couriers)
 	var use := ArmyStores.supply_use(repo, Units.row(repo, c), s)
 	var bite := ArmyStores.day_bite(use, s.day)
@@ -678,7 +678,7 @@ func test_a_regiment_whose_town_is_dry_is_fed_from_the_depot() -> void:
 	assert_eq(st.crown, 0, "the crown's first")
 	assert_eq(st.lord, 100000 - (want - 3), "then the lord's")
 	assert_eq(st.house, 100000, "no house's stock is bought at the depot")
-	assert_eq(float(s.metrics["treasury"]), gold, "no cartage, no purchase")
+	assert_eq(s.realm.treasury, gold, "no cartage, no purchase")
 	var dry: Array = ev.filter(func(e: RegimentNews) -> bool: return e.kind == "town_dry")
 	assert_eq(dry.size(), 1)
 	assert_eq(dry[0].regiment, c)
@@ -732,7 +732,7 @@ func test_a_dry_town_and_depot_draw_the_crowns_stores_nearest_first() -> void:
 	SuiteData.store_in(s, near, 1, 100000, 100000)
 	_stock(far, 100000, 100000, 100000)
 	Regiment.edit_of(s, c).supplies = 0
-	var gold := float(s.metrics["treasury"])
+	var gold := s.realm.treasury
 	var ev := SupplyLines.day_step(repo, s, s.post.couriers)
 	var use := ArmyStores.supply_use(repo, Units.row(repo, c), s)
 	var bite := ArmyStores.day_bite(use, s.day)
@@ -743,8 +743,8 @@ func test_a_dry_town_and_depot_draw_the_crowns_stores_nearest_first() -> void:
 	assert_eq(TownStores.stock_of(s, near).to_dict(), {"crown": 0, "lord": 100000, "house": 100000}, "the nearer town's crown first")
 	assert_eq(TownStores.stock_of(s, far).to_dict(), {"crown": 100000 - (want - 1), "lord": 100000, "house": 100000},
 		"then the farther one's crown; no lord's, no house's")
-	assert_eq(float(s.metrics["treasury"]), gold, "no cartage, no purchase")
-	assert_eq(int(s.metrics["strategic"]), TownStores.gold_of_units(repo, TownStores.total(s, "crown")))
+	assert_eq(s.realm.treasury, gold, "no cartage, no purchase")
+	assert_eq(int(s.realm.strategic), TownStores.gold_of_units(repo, TownStores.total(s, "crown")))
 	var dry: Array = ev.filter(func(e: RegimentNews) -> bool: return e.kind == "town_dry")
 	assert_eq(dry.size(), 1)
 	assert_true(dry[0].realm, "the realm's other towns fed it")
@@ -770,23 +770,23 @@ func test_the_army_pays_the_house_it_buys_from() -> void:
 	repo.balance["army_supply_gold_permille"] = 20000   # dear enough to cross whole gold today
 	HouseContract.ensure(repo, s)
 	_stock(town, 0, 0, 100000)
-	var treasury := int(s.metrics["treasury"])
+	var treasury := int(s.realm.treasury)
 	var purses := _purses()
 	var seller := MapManors.controller_of(repo, s, repo.burgs[town].province_code)
 	var held := _purse(seller)
 	SupplyLines.day_step(repo, s, s.post.couriers)
-	var fall := treasury - int(s.metrics["treasury"])
+	var fall := treasury - int(s.realm.treasury)
 	assert_gt(fall, 0, "the army bought something")
 	assert_eq(_purses() - purses, fall, "every whole gold the treasury paid reached a house")
 	assert_eq(_purse(seller) - held, fall, "and the house is the one that controls the town's province")
 
 ## What one house holds, the crown's own in the lord's purse.
 func _purse(family: String) -> int:
-	return int(s.metrics["lord_gold"]) if family == MapManors.crown(s) else HouseContract.purse_of(s, family)
+	return int(s.realm.lord_gold) if family == MapManors.crown(s) else HouseContract.purse_of(s, family)
 
 ## The gold every house holds, the crown's own included.
 func _purses() -> int:
-	var n := int(s.metrics["lord_gold"])   # the crown's own house is paid into the lord's purse
+	var n := int(s.realm.lord_gold)   # the crown's own house is paid into the lord's purse
 	for family: String in s.realm.houses:
 		n += s.realm.houses[family].purse
 	return n

@@ -25,16 +25,15 @@ func test_save_load_bit_exact_for_adversarial_metric_values() -> void:
 	rng.seed = 7
 	var s := SuiteData.campaign(data, 42)
 	# all the values in one save: a whole campaign written and read is most of a second
-	var values := {}
-	for i in 30:
-		values["treasury_%d" % i] = (rng.randf() - 0.5) * pow(10.0, rng.randi_range(-2, 5))
-		values["unrest_%d" % i] = rng.randf() * 100.0
-	s.metrics.merge(values)
-	s.metrics["treasury"] = values["treasury_0"]
-	s.metrics["unrest"] = values["unrest_0"]
+	for name in RealmData.FIGURES:
+		s.realm.set_figure(name, (rng.randf() - 0.5) * pow(10.0, rng.randi_range(-2, 5)))
+	for i in 60:
+		s.world["a_%d" % i] = (rng.randf() - 0.5) * pow(10.0, rng.randi_range(-2, 5))
 	var path := RunDir.dir("float_precision").path_join("float_test.json")
 	SaveLoad.save_game(s, path)
 	var loaded := SaveLoad.load_game(path)
 	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(s), "the hash diverged")
-	for key: String in values.keys() + ["treasury", "unrest"]:
-		assert_eq(var_to_bytes(loaded.metrics[key]), var_to_bytes(s.metrics[key]), "the bits of " + key)
+	for name in RealmData.FIGURES:
+		assert_eq(var_to_bytes(loaded.realm.figure(name)), var_to_bytes(s.realm.figure(name)), "the bits of " + name)
+	for name: String in s.world:
+		assert_eq(var_to_bytes(loaded.world[name]), var_to_bytes(s.world[name]), "the bits of " + name)

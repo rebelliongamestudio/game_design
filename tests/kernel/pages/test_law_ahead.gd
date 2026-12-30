@@ -13,7 +13,7 @@ func before_all() -> void:
 
 func before_each() -> void:
 	s = SuiteData.campaign(repo, 42)
-	s.metrics["treasury"] = 50000.0
+	s.realm.treasury = 50000.0
 
 
 ## A law's values but the one that stands; a range's lowest and highest alone.
@@ -55,15 +55,15 @@ func test_the_figures_are_those_of_the_law_once_it_has_arrived() -> void:
 		for value in __others(law):
 			before_each()
 			var said := LawAhead.of(repo, s, law, value)
-			var was: Dictionary = s.metrics.duplicate()
+			var was: Dictionary = s.realm.figures()
 			assert_true(__decree(law, value).ok, "%s %s" % [law, value])
-			var fees := float(s.metrics["treasury"]) - float(was["treasury"])
+			var fees := s.realm.treasury - float(was["treasury"])
 			__all_arrive()
 			var stands := LawAhead.of(repo, s, law, value)
 			assert_eq(__rows(stands.monthly, "now"), __rows(said.monthly, "then"), "%s %s: a month" % [law, value])
 			assert_true(stands.once.is_empty(), "%s %s: it is paid once" % [law, value])
 			for figure in said.once:
-				var moved: float = float(s.metrics[figure.what]) - float(was[figure.what]) - (fees if figure.what == "treasury" else 0.0)
+				var moved: float = s.realm.figure(figure.what) - float(was[figure.what]) - (fees if figure.what == "treasury" else 0.0)
 				assert_almost_eq(moved, figure.then, 0.001, "%s %s: %s at once" % [law, value, figure.what])
 
 

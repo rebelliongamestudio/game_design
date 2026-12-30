@@ -39,7 +39,7 @@ func test_the_months_end_settles_the_three_pools() -> void:
 	var ration := int(roundf(float(people) / 1000.0 * data.bal("ration_gold_per_1000")))
 	var before := {}
 	for m in ["treasury", "strategic", "grain", "lord_gold", "lord_strategic", "lord_civil"]:
-		before[m] = int(s.metrics[m])
+		before[m] = int(s.realm.figure(m))
 	var built := ManorBuildings.crown_building_effects(data, s)
 	# The trade tolls land in the treasury with the month.
 	var tolls := 0
@@ -55,18 +55,18 @@ func test_the_months_end_settles_the_three_pools() -> void:
 		assert_false(Msg.is_blank(d.reason), "every line has its reason")
 	# The crown: its share of the realm and its tolls, less the court's
 	# salaries, military wages and table.
-	assert_eq(int(s.metrics["treasury"]), before["treasury"] + p.crown.tax + tolls - salaries - military_wages)
+	assert_eq(int(s.realm.treasury), before["treasury"] + p.crown.tax + tolls - salaries - military_wages)
 	var wages: Array = s.realm.world_log.filter(func(line: Change.Entry) -> bool: return line.source == "military_wages:0")
 	assert_eq(wages.size(), 1, "one whole-realm military wage debit")
 	assert_eq(int(wages[0].delta), -military_wages)
 	assert_ne(Words.text(NameAnswers.of(data, s), wages[0].reason), "", "the wage debit explains its cause")
-	assert_eq(int(s.metrics["strategic"]), before["strategic"] + p.crown.strategic)
-	assert_eq(int(s.metrics["grain"]), before["grain"] + p.crown.civil - ration)
+	assert_eq(int(s.realm.strategic), before["strategic"] + p.crown.strategic)
+	assert_eq(int(s.realm.grain), before["grain"] + p.crown.civil - ration)
 	# The lord: his own provinces in full, and his buildings.
-	assert_eq(int(s.metrics["lord_gold"]), before["lord_gold"] + p.lord.tax + int(built["treasury"]))
-	assert_eq(int(s.metrics["lord_strategic"]), before["lord_strategic"] + p.lord.strategic)
-	assert_eq(int(s.metrics["lord_civil"]), before["lord_civil"] + p.lord.civil + int(built["grain"]))
-	assert_eq(int(s.metrics["tax_income"]), p.lord.tax + p.crown.tax)
+	assert_eq(int(s.realm.lord_gold), before["lord_gold"] + p.lord.tax + int(built["treasury"]))
+	assert_eq(int(s.realm.lord_strategic), before["lord_strategic"] + p.lord.strategic)
+	assert_eq(int(s.realm.lord_civil), before["lord_civil"] + p.lord.civil + int(built["grain"]))
+	assert_eq(int(s.realm.tax_income), p.lord.tax + p.crown.tax)
 	var reasons: Array = []
 	for d in r.metric_deltas:
 		reasons.append(_reason(d.reason))
@@ -74,19 +74,19 @@ func test_the_months_end_settles_the_three_pools() -> void:
 			"ministers' salaries", "the court's ration"]:
 		assert_true(want in reasons, want)
 	for m in ["treasury", "strategic", "grain", "lord_gold", "lord_strategic", "lord_civil"]:
-		assert_eq(s.metrics[m], float(int(s.metrics[m])), "%s stays whole" % m)
+		assert_eq(s.realm.figure(m), float(int(s.realm.figure(m))), "%s stays whole" % m)
 
 ## The pool stops at empty, and the stop is a ledger line like any other
 ## (CLAUDE.md invariant 4): a court that eats more than the realm makes
 ## leaves the stores at exactly 0, with the write-off given its reason.
 func test_the_civil_pool_cannot_fall_below_empty() -> void:
 	var s := SuiteData.campaign(data, 42)
-	s.metrics["grain"] = 0.0
+	s.realm.grain = 0.0
 	var was: float = data.bal("ration_gold_per_1000")
 	data.balance["ration_gold_per_1000"] = 1000000.0
 	var r := engine.advance(s)
 	data.balance["ration_gold_per_1000"] = was
-	assert_eq(s.metrics["grain"], 0.0, "the stores stand at empty, not below")
+	assert_eq(s.realm.grain, 0.0, "the stores stand at empty, not below")
 	var written_off := 0.0
 	for d in r.metric_deltas:
 		if _reason(d.reason) == "the stores cannot fall below empty":
@@ -96,14 +96,14 @@ func test_the_civil_pool_cannot_fall_below_empty() -> void:
 func test_the_harvest_is_civil_goods_in_autumn() -> void:
 	var s := SuiteData.campaign(data, 42)
 	s.tick = 6  # advance() settles month 6 and makes it 7: autumn
-	var before := int(s.metrics["lord_civil"])
+	var before := int(s.realm.lord_civil)
 	var r := engine.advance(s)
 	var harvest := 0
 	for d in r.metric_deltas:
 		if _reason(d.reason) == "the harvest comes in":
 			harvest = int(d.delta)
 	assert_gt(harvest, 0)
-	assert_gt(int(s.metrics["lord_civil"]), before, "the harvest fills the lord's own stores")
+	assert_gt(int(s.realm.lord_civil), before, "the harvest fills the lord's own stores")
 
 func test_the_day_step_warms_a_bucket() -> void:
 	var s := SuiteData.campaign(data, 42)   # its own cache, cold
@@ -119,18 +119,18 @@ func test_the_pools_start_with_months_of_the_crowns_own_production() -> void:
 	var p := RealmEconomy.purses(data, s)
 	var st := int(data.bal("start_strategic_months"))
 	var cv := int(data.bal("start_civil_months"))
-	assert_eq(int(s.metrics["lord_strategic"]), p.lord.strategic * st)
-	assert_eq(int(s.metrics["lord_civil"]), p.lord.civil * cv)
-	assert_eq(int(s.metrics["strategic"]), p.crown.strategic * st)
-	assert_eq(int(s.metrics["grain"]), int(roundf(float(p.crown.civil) * data.bal("start_crown_civil_months"))))
-	assert_gt(int(s.metrics["lord_gold"]), 0, "the lord starts with what his towns hold")
+	assert_eq(int(s.realm.lord_strategic), p.lord.strategic * st)
+	assert_eq(int(s.realm.lord_civil), p.lord.civil * cv)
+	assert_eq(int(s.realm.strategic), p.crown.strategic * st)
+	assert_eq(int(s.realm.grain), int(roundf(float(p.crown.civil) * data.bal("start_crown_civil_months"))))
+	assert_gt(int(s.realm.lord_gold), 0, "the lord starts with what his towns hold")
 
 ## A ruined king who rules better gets his name back in years; a good name is not lost as fast.
 func test_a_low_name_mends_faster_than_a_high_one_fades() -> void:
 	var moved := {}
 	for start: float in [10.0, 90.0]:
 		var s := SuiteData.campaign(data, 42)
-		s.metrics["legitimacy"] = start
+		s.realm.legitimacy = start
 		for d in engine.advance(s).metric_deltas:
 			if d.metric == "legitimacy" and _reason(d.reason) == _reason(Msg.make("world.month.memory_settles")):
 				moved[start] = d.delta

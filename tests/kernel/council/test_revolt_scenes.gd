@@ -31,7 +31,7 @@ func before_all() -> void:
 
 func before_each() -> void:
 	s = SuiteData.campaign(data, 7)
-	s.metrics["peasant_contentment"] = 50.0
+	s.realm.peasant_contentment = 50.0
 	s.tick = FORCED - 1
 	__clear()
 

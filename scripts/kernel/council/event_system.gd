@@ -288,10 +288,10 @@ class Cost extends RefCounted:
 	static func between(before: GameState, after: GameState, effects: Array[Effect]) -> Cost:
 		var cost := Cost.new()
 		for pool: String in POOLS:
-			var lost := roundi(float(before.metrics.get(pool, 0.0)) - float(after.metrics.get(pool, 0.0)))
+			var lost := roundi(before.realm.figure(pool) - after.realm.figure(pool))
 			if lost > 0:
 				cost.paid[pool] = lost
-		cost.treasury = roundi(float(after.metrics["treasury"]))
+		cost.treasury = roundi(after.realm.treasury)
 		for effect: Effect in effects:
 			var opinion := effect as Change.OfOpinion
 			if opinion != null and opinion.kind == "opinion" and opinion.delta < 0 \
