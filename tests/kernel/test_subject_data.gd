@@ -237,7 +237,7 @@ func test_the_scan_follows_a_function() -> void:
 			+ "static func twice(state: GameState) -> int:\n\treturn 2 * of(state)\n"}
 	for read: Array in [["state.mind.seen", ["HostDepots"]], ["HostMind.of(state)", ["HostDepots -> HostMind.of"]],
 			["HostMind.twice(state)", ["HostDepots -> HostMind.twice"]], ["HostMind.In.of_in(state)", ["HostDepots -> HostMind.of_in"]],
-			["HostMind.new(state)", ["HostDepots -> HostMind._init"]],
+			["HostMind.new(state)", ["HostDepots -> %s._init" % "HostMind"]],
 			["HostMind.handed_down(state)", ["HostDepots -> HostMind.handed_down"]],
 			["mind.day_of(state)", ["HostDepots -> HostMind.day_of"]],
 			["HostMind.at()", []], ["mind.at()", []], ["at(state)", []], ["mind.day_of(state.day)", []], ["mind.day_of(at(state))", []],
