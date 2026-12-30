@@ -16,7 +16,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(repo, 42)
 	_stands = repo.pack_stances.duplicate()
 	s.foes.clear()
-	s.sightings.clear()
+	s.sight.sightings.clear()
 	var realm := repo.resolve_realm("player_realm")
 	for kingdom: String in s.realms:
 		repo.pack_stances["%s>%s" % [realm, kingdom]] = "Neutral"

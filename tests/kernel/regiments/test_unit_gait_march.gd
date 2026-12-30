@@ -331,7 +331,7 @@ func test_context_eligibility_and_known_phase_exclude_hidden_truth() -> void:
 func _key_point_fixture() -> Dictionary:
 	var f := _join_fixture(10, 50)
 	f.state.battles.clear()
-	f.state.sightings.clear()
+	f.state.sight.sightings.clear()
 	var town := String(TownStores.realm_towns(f.repo, f.state)[0])
 	for weather: WeatherKind in f.repo.weather_kinds.values():
 		weather.speed_permille = 1000
@@ -342,7 +342,7 @@ func _key_point_fixture() -> Dictionary:
 	Regiment.edit_of(f.state, f.code).x_m = f.start.x
 	Regiment.edit_of(f.state, f.code).y_m = f.start.y
 	ArmyRoute.set_march_m(f.repo, f.state, f.code, dest)
-	f.state.sightings["known"] = Sighting.from_dict({"kind": "unit", "code": "known", "x_m": dest.x,
+	f.state.sight.sightings["known"] = Sighting.from_dict({"kind": "unit", "code": "known", "x_m": dest.x,
 		"y_m": dest.y, "day": f.state.absolute_day(), "source": "spy", "men": 100})
 	f["town"] = ArmyTerrain.town_at(f.repo, MapCoords.metres_to_pack(f.repo, dest))
 	return f
@@ -362,7 +362,7 @@ func test_known_key_point_stops_and_json_preserves_real_march() -> void:
 	_substeps(f.repo, f.state, 0, 3)
 	var restored := BattleScenario.roundtrip(f.state)
 	for state: GameState in [f.state, restored]:
-		state.sightings.clear()
+		state.sight.sightings.clear()
 		_substeps(f.repo, state, 3, 10)
 		assert_eq(_walked(f, state), 812)
 		assert_eq(int(state.regiments[f.code].supplies), 991)
@@ -373,14 +373,14 @@ func test_key_point_requires_known_evidence_and_live_willing_commander() -> void
 	for mode: String in ["safe", "rumour", "expired", "empty", "unwilling", "missing", "base_only", "elsewhere"]:
 		var f := _key_point_fixture()
 		match mode:
-			"safe": f.state.sightings.clear()
-			"rumour": f.state.sightings.known.source = "rumour"
-			"expired": f.state.sightings.known.day -= int(f.repo.bal("ghost_keep_days")) + 1
-			"empty": f.state.sightings.known.men = 0
+			"safe": f.state.sight.sightings.clear()
+			"rumour": f.state.sight.sightings.known.source = "rumour"
+			"expired": f.state.sight.sightings.known.day -= int(f.repo.bal("ghost_keep_days")) + 1
+			"empty": f.state.sight.sightings.known.men = 0
 			"unwilling": f.state.characters[f.person].attributes.boldness = 49
 			"missing": UnitRoster.edit_of(f.state, f.code).commander_id = ""
 			"base_only": Regiment.edit_of(f.state, f.code).supplies = 100
-			"elsewhere": f.state.sightings.known.x_m += 1000000
+			"elsewhere": f.state.sight.sightings.known.x_m += 1000000
 		_begin(f)
 		_substeps(f.repo, f.state, 0, 10)
 		assert_eq(_walked(f), 767, mode)
@@ -394,7 +394,7 @@ func test_key_point_never_uses_hidden_enemy_truth() -> void:
 	f.state.foes["known"] = Regiment.from_dict({"x_m": -999999, "y_m": -999999, "supplies": 0})
 	UnitGait.refresh(f.repo, f.state, f.code, Regiment.edit_of(f.state, f.code))
 	assert_eq(f.state.regiments[f.code].gait.to_dict(), gait)
-	f.state.sightings.clear()
+	f.state.sight.sightings.clear()
 	UnitGait.refresh(f.repo, f.state, f.code, Regiment.edit_of(f.state, f.code))
 	assert_false(f.state.regiments[f.code].holds("gait"))
 

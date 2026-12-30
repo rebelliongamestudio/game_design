@@ -1,7 +1,7 @@
 class_name Sighting
 extends StateRecord
 ## What the crown last knew of the enemy — a unit seen, a spy's count, the
-## border rumour of a host: a GHOST in GameState.sightings, kept
+## border rumour of a host: a GHOST in SightData.sightings, kept
 ## ghost_keep_days. A unit's ghost is keyed by its unit code (a sight and a spy
 ## name units); the rumour names no unit, so its ghost is the HOST's, keyed
 ## HOST_KEY + the host code, and gives way to the first ghost of one of its
@@ -58,20 +58,19 @@ static func from_dict(d: Dictionary) -> Sighting:
 	return g
 
 
-## Puts `entry` under `key` unless a ghost there is newer, or as new and of a
-## better source (seen > spy > rumour). A unit's ghost takes its host's rumour
-## ghost away.
+## Whether this ghost takes the place of `old`: it is newer, or as new and of as good a source
+## (seen > spy > rumour).
+func beats(old: Sighting) -> bool:
+	return day > old.day or (day == old.day and int(_RANK.get(source, 0)) >= int(_RANK.get(old.source, 0)))
+
+
+## Notes `ghost` under `key` (SightData.see). A unit's ghost takes its host's rumour ghost away.
 static func record(state: GameState, key: String, ghost: Sighting) -> void:
-	var old: Sighting = state.sightings.get(key)
-	if old != null and (ghost.day < old.day
-			or (ghost.day == old.day and int(_RANK.get(ghost.source, 0)) < int(_RANK.get(old.source, 0)))):
+	if not state.sight.see(key, ghost) or ghost.kind != KIND_UNIT:
 		return
-	state.sightings[key] = ghost
-	if ghost.kind == KIND_UNIT:
-		var foe: Regiment = state.foes.get(ghost.code)
-		var host := foe.host if foe != null else ""
-		if host != "":
-			state.sightings.erase(HOST_KEY + host)
+	var foe: Regiment = state.foes.get(ghost.code)
+	if foe != null and foe.host != "":
+		state.sight.forget_sighting(HOST_KEY + foe.host)
 
 
 ## A unit's ghost where it stands now, today.

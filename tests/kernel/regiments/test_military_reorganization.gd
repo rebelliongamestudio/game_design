@@ -115,8 +115,8 @@ func test_id_and_cohort_collision_and_bad_origin_are_atomic() -> void:
 		assert_eq(SaveLoad.state_hash(state), before, kind)
 
 func test_live_intent_and_sighting_stay_on_original_laws_and_host_expand() -> void:
-	ScoutedOn.edit_of(state, original).touched(7)
-	state.sightings = {"old": Sighting.from_dict({"unit": original, "x_m": 99})}
+	state.sight.scouted(original).touched(7)
+	state.sight.sightings = {"old": Sighting.from_dict({"unit": original, "x_m": 99})}
 	state.war_drafts = {original: WarDraft.march(repo, Vector2.ZERO)}
 	Regiment.edit_of(state, original).tie.charge = Regiment.Charge.new()
 	Regiment.edit_of(state, original).carry_order_id = 88
@@ -127,21 +127,21 @@ func test_live_intent_and_sighting_stay_on_original_laws_and_host_expand() -> vo
 	var courier := Courier.new(99, "ordinary", original)
 	courier.orders = [CourierOrder.March.new()]
 	state.couriers = [courier.clone()]
-	var sightings := StateRecord.save_table(state.sightings)
+	var sightings := StateRecord.save_table(state.sight.sightings)
 	assert_eq(_reconcile().status, Progress.COMPLETE)
 	var children := _children()
 	if children.size() != 2: return
 	var child: String = children[1]
 	assert_eq(state.ai_hosts.host.extra.unit_codes, children)
 	assert_true(LawsHeld.at(state, "unit:" + child, "test").same_as(LawsHeld.at(state, "unit:" + original, "test")))
-	assert_false(state.scout_log.has(child))
+	assert_false(state.sight.scout_log.has(child))
 	assert_false(state.war_drafts.has(child))
 	assert_false(state.regiments[child].tie.charge != null)
 	assert_eq(state.regiments[original].carry_order_id, 88)
 	assert_false(state.regiments[child].holds("carry_order_id"), "a received supply-load receipt stays singular")
 	assert_false(state.regiments[child].holds("dest_x_m"))
 	assert_eq(StateRecord.save_list(state.couriers), [courier.to_dict()])
-	assert_eq(StateRecord.save_table(state.sightings), sightings)
+	assert_eq(StateRecord.save_table(state.sight.sightings), sightings)
 
 func test_two_small_units_are_not_consolidated_and_wounded_only_is_valid() -> void:
 	state.military_cohorts.common.wounded = 399

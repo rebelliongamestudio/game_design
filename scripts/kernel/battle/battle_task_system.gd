@@ -499,7 +499,7 @@ static func pursuing(repo: DataRepository, state: GameState, unit: String) -> bo
 ## arms), else at the last point it saw; on that point it searches for
 ## battle_search_days, a sighting within battle_search_range_m of the point
 ## resuming the follow; a search past its days ends the task (search_failed)
-## and the unit halts. Never reads GameState.sightings or a hidden position.
+## and the unit halts. Never reads SightData.sightings or a hidden position.
 static func track_day(repo: DataRepository, state: GameState) -> void:
 	var today := state.absolute_day()
 	var sight := Sight.sight_m(repo)

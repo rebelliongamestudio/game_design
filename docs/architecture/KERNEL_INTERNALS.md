@@ -150,6 +150,39 @@ bit-exact. Some tables are typed (section 4); the rest are dictionaries and arra
 (`GameState.RECORDS`). A record two states hold is never written again: whoever writes takes
 a clone (`StateRecord`, section 4). Unsaved caches start empty, the `StateCache` included.
 
+### 3.4 What a subject keeps
+
+A subject keeps its data in one object on the state, of a class that extends `SubjectData`
+(`state.sight` is a `SightData`); the field has the name of the subject's folder, and
+`GameState.subjects()` lists them. The fields that are not yet with a subject stand in `GameState`
+itself, and what follows is not for them.
+
+- **The class declares its fields and no more**, as a record does (section 4). The save, the copy, the
+  commit and the fingerprints follow from that; no list in `GameState` names a field of it. In
+  the save its fields stay keys of the file's top level; `GameState.to_dict` keeps their places.
+- **A field has one of four shapes**: a value (a number, a text, a flag); a list or a table typed to hold values; a list or a table typed to
+  hold records; one record. Any other, such as a list inside a table, could hide a record that two states then
+  write, and is an error when the class is first used. It becomes a record, or stands under `SAVED_BY_HAND`
+  (section 4), where the class saves, reads, copies and fingerprints it, around `super`.
+- **Everybody reads its fields, and only its own methods write them.** A record goes into a field, and is taken to be
+  written, by the base's functions alone (listed at the top of `subject_data.gd`), which note it: a copy marks as shared what was
+  written since the last one, and does not go through the rest. A method that writes otherwise calls `touch()` first. It
+  changes this subject's fields and nothing else, and is handed what it needs to know of others.
+  Two guards hold this and make up for each other: a scan of the source (`tests/kernel/test_subject_data.gd`), and the
+  kernel's write seal, which reports a subject whose data a step changed while its `revision` stood still. The scan
+  does not follow a table that is handed on; the seal does not see such a write in a step that also wrote properly.
+- **It is data, so it names no rule** (§1). The rules stay static functions of `(repo, state)` in their
+  files: they look things up, decide, and call the methods. A rule reads the data of its own subject and of
+  those before it; what a later one keeps, the caller hands in.
+- **Each state has its own**, and the records in its tables are shared as ever (§3.3). A transaction
+  that wrote a subject commits it whole, without its being named.
+- **`revision` is a change key** for everything the subject keeps: no two writes ever have the same, not in
+  a copy that was let go either.
+- What only the map can fill is not made in `GameState.new()` or `from_dict`, which have no tables, but by a rule that
+  is handed the repository (`ensure`, §3.2). Until then and after, the subject saves the same and has the same
+  fingerprints, and making it is no write: no `touch()`. A subject whose saved keys are not its fields overrides `save_into`
+  and `load_from`.
+
 ## 4. Typed records and indexes
 
 **A struct is a class.** A value whose fields are known when the code is written is a class with typed

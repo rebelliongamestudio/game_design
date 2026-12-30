@@ -20,6 +20,9 @@ func _fields(s: GameState) -> Dictionary:
 			out[name] = StateRecord.records_in(s.get(name)).map(
 				func(r: StateRecord) -> PackedByteArray: return var_to_bytes(r.to_dict()))
 			continue
+		if s.get(name) is SubjectData:
+			out[name] = var_to_bytes((s.get(name) as SubjectData).to_dict())
+			continue
 		out[name] = var_to_bytes(s.get(name))
 	var people := {}
 	for id: Variant in s.characters:

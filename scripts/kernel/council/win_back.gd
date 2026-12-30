@@ -100,7 +100,7 @@ static func __seen_about(repo: DataRepository, state: GameState, town: String) -
 	var at := MapManors.town_point_m(repo, town)
 	var reach := int(repo.bal("win_back_reach_km")) * 1000
 	var men := 0
-	for ghost: Sighting in state.sightings.values():
+	for ghost: Sighting in state.sight.sightings.values():
 		if ghost.kind == Sighting.KIND_UNIT and MapCoords.within_m(Vector2i(ghost.x_m, ghost.y_m), at, reach):
 			men += ghost.men
 	return men

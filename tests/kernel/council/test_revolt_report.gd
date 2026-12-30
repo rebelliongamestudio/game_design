@@ -16,7 +16,7 @@ func before_each() -> void:
 	s.tick = 33
 	s.day = 1
 	s.pending_event = null
-	s.sightings.clear()
+	s.sight.sightings.clear()
 	FactionSystem.found(data, s, PARTY, "obstruction", 70, ["char_lady_corina", "char_lord_edgar"])
 	s.factions[PARTY].told = "obstruction"
 	assert_true(Revolts.open(data, s, PARTY))
@@ -81,7 +81,7 @@ func test_no_line_leaves_a_slot_or_a_key() -> void:
 func test_only_what_was_seen_of_them_is_counted() -> void:
 	__see(1200)
 	assert_eq(__rows("revolt_men"), ["about 1,200 when last seen"])
-	s.sightings.clear()
+	s.sight.sightings.clear()
 	assert_eq(__rows("revolt_men"), [UNSEEN])
 
 

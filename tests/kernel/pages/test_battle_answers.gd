@@ -88,7 +88,7 @@ func test_what_the_crown_cannot_know_changes_nothing() -> void:
 		var contact := battles.contact(battle.id)
 		return [stand.tactic, stand.men, stand.foes, contact.place, contact.agreements, contact.att, contact.def,
 			contact.ours_attack, Rows.of(battles.decision({"kind": "encounter", "battle_id": battle.id, "token": "t"}))]
-	state.sightings[foe] = Sighting.from_dict({"kind": "unit", "code": foe, "x_m": 100, "y_m": 200, "day": 8, "source": "spy", "men": 500})
+	state.sight.sightings[foe] = Sighting.from_dict({"kind": "unit", "code": foe, "x_m": 100, "y_m": 200, "day": 8, "source": "spy", "men": 500})
 	battle.ground.joined_day = -1
 	var before: Array = told.call()
 	var record := Regiment.edit_of(state, foe)

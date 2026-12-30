@@ -310,8 +310,6 @@ var houses: Dictionary[String, HouseBook] = {}
 var realms: Dictionary[String, ForeignRealm] = {}
 ## The crown's open loans (CrownLoans), by id order; loan_next_id is the id the next one takes.
 var loans: Array[CrownLoan] = []
-## What the crown was last told of each enemy host's food (EnemyFood), in the order in which they were first heard of.
-var enemy_food_news: Array[EnemyFoodNews] = []
 var loan_next_id: int = 0
 ## The custom occasions the crown has asked the houses for an aid on this
 ## reign (AidAskOrder), once each.
@@ -387,15 +385,8 @@ var battle_events: Array[BattleEvent] = []
 var town_losses: Array[TownTake.Loss] = []
 ## The towns the crown took (SiegeSystem.occupation_gains), one TownTake per occupation.
 var town_takes: Array[TownTake] = []
-## What the crown last knew of the enemy's men (Sighting): key (a foe unit's
-## code, or Sighting.HOST_KEY + a host code for the border rumour) -> {kind
-## ("unit" | "host"), code, x_m, y_m (whole metres), day (absolute), source
-## ("seen" | "spy" | "rumour"), men (an estimate, 0 unknown)}. Ints and
-## strings.
-var sightings: Dictionary[String, Sighting] = {}
-## A foe unit's code -> when it was last touched and last in the scouts' sight (Sight.scout_day).
-## An old save has none.
-var scout_log: Dictionary[String, ScoutedOn] = {}
+## What the crown knows of the enemy.
+var sight := SightData.new()
 ## The last id handed to a foe or a battle (a higher id is a newer one).
 var foe_next_id := 0
 ## Every kingdom's army as UNITS: unit code -> its Unit. Split from the pack once, as the
@@ -625,8 +616,7 @@ func to_dict() -> Dictionary:
 		"military_migration": military_migration.to_dict() if military_migration != null else {},
 		"town_losses": encode_values(StateRecord.save_list(town_losses)),
 		"town_takes": encode_values(StateRecord.save_list(town_takes)),
-		"sightings": encode_values(StateRecord.save_table(sightings)),
-		"scout_log": encode_values(StateRecord.save_table(scout_log)),
+		"sightings": null, "scout_log": null,   # their places in the file; the subjects fill them below
 		"foe_next_id": encode_values(foe_next_id),
 		"army_roster": encode_values(StateRecord.save_table(army_roster)), "town_seat": town_seat.duplicate(true),
 		"couriers": encode_values(StateRecord.save_list(couriers)),
@@ -660,8 +650,8 @@ func to_dict() -> Dictionary:
 		saved["revolt"] = encode_values(revolt.to_dict())
 	if not deeds.is_empty():   # nor for these while there is nothing in them
 		saved["deeds"] = encode_values(StateRecord.save_list(deeds))
-	if not enemy_food_news.is_empty():
-		saved["enemy_food_news"] = encode_values(StateRecord.save_list(enemy_food_news))
+	for subject in subjects():
+		subject.save_into(saved)
 	if not remarks.is_empty():
 		saved["remarks"] = encode_values(StateRecord.save_list(remarks))
 	if not news_box.rows.is_empty():
@@ -676,16 +666,31 @@ const UNSAVED: Array[String] = ["hazards_rev", "contact_refused", "military_inde
 ## holds the same records, never written again (StateRecord, "SHARING").
 const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
 	"prisoner_proposals", "relationships", "sieges", "occupations", "abandoned_camps", "town_walls", "companies", "learning", "arcs",
-	"war_drafts", "war_plans", "recent_outcomes", "town_losses", "town_takes", "ai_hosts", "sightings", "pending_event", "debate", "inquiry", "month_report", "revolt", "story_hold",
+	"war_drafts", "war_plans", "recent_outcomes", "town_losses", "town_takes", "ai_hosts", "pending_event", "debate", "inquiry", "month_report", "revolt", "story_hold",
 	"recruitment_projects", "purse_month", "regiments", "foes", "battles", "supply_lines", "army_groups",
 	"battle_orders", "unit_tasks", "army_tasks", "battle_events", "battle_records", "battle_reports", "battle_untold",
-	"houses", "realms", "loans", "enemy_food_news", "promises", "caught", "hazards", "town_stock", "manor_works", "couriers", "missives",
-	"knowledge", "source_trust", "claims", "agent_memory", "scout_log",
+	"houses", "realms", "loans", "promises", "caught", "hazards", "town_stock", "manor_works", "couriers", "missives",
+	"knowledge", "source_trust", "claims", "agent_memory",
 	"event_state", "news_box", "law_decree", "law_in_force", "day_resolution", "military_migration",
 	"territory_log", "deeds", "remarks", "world_log", "manor_log", "development_log", "army_group_log", "army_roster"]
 
 ## The fields that hold objects of other classes; `fingerprints` and `copy` take each by its name.
 const OBJECTS: Array[String] = ["rng", "characters", "factions"]
+
+## What each subject keeps, the lowest first. A copy, a commit, the save and the fingerprints go through this list.
+func subjects() -> Array[SubjectData]:
+	return [sight]
+
+
+## Every record this state holds.
+func held_records() -> Array:
+	var out: Array = []
+	for field in RECORDS:
+		out.append_array(StateRecord.records_in(get(field)))
+	for subject in subjects():
+		out.append_array(subject.held_records())
+	return out
+
 
 ## Field name -> a hash of its value, for every saved field (the kernel's write
 ## seal). Read from the live values, with nothing copied. An object hashes by
@@ -696,7 +701,7 @@ func fingerprints(known := false) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
 	for p: Dictionary in get_property_list():
 		var name: String = p["name"]
-		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not name in UNSAVED:
+		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not name in UNSAVED and not get(name) is SubjectData:
 			out[name] = 0 if name in OBJECTS \
 				else StateRecord.fingerprint_table(get(name), known) if name in RECORDS else hash(get(name))
 	out["rng"] = rng.fingerprint() if rng != null else 0
@@ -710,6 +715,8 @@ func fingerprints(known := false) -> Dictionary[String, int]:
 		parts.append(faction)
 		parts.append(factions[faction].fingerprint())
 	out["factions"] = hash(parts)
+	for subject in subjects():
+		out.merge(subject.fingerprints(known))
 	return out
 
 ## The saved fields that differ from what `fingerprints` said before, by name.
@@ -743,6 +750,8 @@ func copy() -> GameState:
 		var v: Variant = get(name)
 		if v is Dictionary or v is Array:
 			s.set(name, v.duplicate(true))
+		elif v is SubjectData:
+			s.set(name, v.copy())
 		elif not v is Object:
 			s.set(name, v)
 	var people := {}
@@ -931,7 +940,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	# Saves from before the crown's loans carry none: it owes nothing.
 	StateRecord.load_list(decode_values(d.get("loans", [])), s.loans)
 	s.loan_next_id = int(d.get("loan_next_id", 0))
-	StateRecord.load_list(decode_values(d.get("enemy_food_news", [])), s.enemy_food_news)
 	# Saves from before the aids carry none: nothing has been asked.
 	s.aids_asked.assign(decode_values(d.get("aids_asked", [])))
 	s.aids_outside.assign(decode_values(d.get("aids_outside", [])))
@@ -977,9 +985,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	# Saves from before defeat carry no losses.
 	StateRecord.load_list(decode_values(d.get("town_losses", [])), s.town_losses)
 	StateRecord.load_list(decode_values(d.get("town_takes", [])), s.town_takes)
-	# Saves from before the crown's sight carry no ghosts.
-	StateRecord.load_table(decode_values(d.get("sightings", {})), s.sightings)
-	StateRecord.load_table(decode_values(d.get("scout_log", {})), s.scout_log)
 	s.foe_next_id = int(decode_values(d.get("foe_next_id", 0)))
 	# An old save kept the rows as the pack's text; Unit reads it as the type of each field.
 	StateRecord.load_table(decode_values(d.get("army_roster", {})), s.army_roster)
@@ -1027,6 +1032,8 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.forage_stripped = decode_values(d.get("forage_stripped", {}))
 	s.grievance = decode_values(d.get("grievance", {}))
 	s.conduct_marks = decode_values(d.get("conduct_marks", {}))
+	for subject in s.subjects():
+		subject.load_from(d)
 	if s.loaded_save_version < 13:
 		s.__mark_the_held()
 	return s

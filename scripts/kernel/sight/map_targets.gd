@@ -33,7 +33,7 @@ static func label(repo: DataRepository, target: MapTarget, state: GameState = nu
 			return repo.burgs[target.code].label if repo.burgs.has(target.code) else ""
 		MapTarget.Kind.REGIMENT:
 			if target.code.begins_with(Sighting.GHOST_CODE) and state != null:
-				var g: Sighting = state.sightings.get(target.code.trim_prefix(Sighting.GHOST_CODE))
+				var g: Sighting = state.sight.sightings.get(target.code.trim_prefix(Sighting.GHOST_CODE))
 				return "" if g == null else Sight.label_of(repo, state, g)
 			return Units.label_of(repo, target.code, state)
 		MapTarget.Kind.MANOR:

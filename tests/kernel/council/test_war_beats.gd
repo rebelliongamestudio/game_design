@@ -108,7 +108,7 @@ func test_each_wave_has_one_rumour_and_one_ghost() -> void:
 		assert_eq(letters.size(), 1)
 		assert_eq(String(letters[0]["kind"]), "rumour")
 		Sight.update(repo, s)
-		assert_true(s.sightings.has(Sighting.HOST_KEY + String(heard[day])), "the rumour's ghost, day %d" % day)
+		assert_true(s.sight.sightings.has(Sighting.HOST_KEY + String(heard[day])), "the rumour's ghost, day %d" % day)
 
 
 ## --- the foray's beat -------------------------------------------------------------

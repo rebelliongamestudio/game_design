@@ -283,7 +283,7 @@ func test_a_piece_no_longer_drawn_is_freed() -> void:
 	units.refresh()
 	assert_true(units.has_piece(key), "the ghost stands as a piece")
 	var node: Node3D = (units._build.pieces[key] as Map3DPiece).build.node
-	session.fixture(func(s: GameState) -> void: s.sightings.clear())
+	session.fixture(func(s: GameState) -> void: s.sight.sightings.clear())
 	units.refresh()
 	assert_false(units.has_piece(key), "its ghost gone, the piece is let go")
 	assert_true(node.is_queued_for_deletion(), "freed, not merely hidden")

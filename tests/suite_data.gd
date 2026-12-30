@@ -360,6 +360,8 @@ static func own_records(state: GameState, shared: Array[String] = []) -> GameSta
 				StateRecord.edit_at(held, i)
 		elif held != null:
 			state.set(field, (held as StateRecord).to_write())
+	for subject in state.subjects():
+		subject.own_records()
 	return state
 
 
