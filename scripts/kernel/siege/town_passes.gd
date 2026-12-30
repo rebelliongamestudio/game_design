@@ -72,6 +72,18 @@ static func goes_to(repo: DataRepository, state: GameState, town: String) -> Str
 	return home if home in beside else "" if beside.is_empty() else beside[0]
 
 
+## The manors `held` took, which stands yet, are its house's for good: what took them before it gives none back any more,
+## and what took one since gives it to that house.
+static func keep_for_good(state: GameState, held: Occupation) -> void:
+	for key: String in held.cells:
+		if held.cells[key] == null:   # given to somebody else since: whoever took it from him gives it back to him
+			continue
+		for town in Occupation.over(state, int(key)):
+			if town == held.town:
+				break
+			state.land.occupation_to_write(town).let_go_of(int(key))
+
+
 static func __pass(repo: DataRepository, state: GameState, town: String, into: String) -> SiegeNews.Passed:
 	var held := state.land.occupation_of(town)
 	var province := state.land.province_of_town(town)
@@ -83,6 +95,7 @@ static func __pass(repo: DataRepository, state: GameState, town: String, into: S
 	else:
 		Annexation.join(repo, state, land, into, reason)
 	HostDepots.take_in(repo, state, held.host, held.stores)
+	keep_for_good(state, held)
 	state.land.end_occupation(town)
 	var news := SiegeNews.Passed.new()
 	news.kind = SiegeNews.PASSED
