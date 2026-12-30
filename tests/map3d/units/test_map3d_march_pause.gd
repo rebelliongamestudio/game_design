@@ -79,14 +79,14 @@ func test_a_piece_has_its_day_before_the_camera_is_near_enough() -> void:
 	var leave := view._ctx.cam.distance * 2.0
 	view.look_at_pack(_stands_at(), leave * 1.4)
 	assert_false(units.shown, "counters")
-	var share: FrameShare = autofree(FrameShare.new(session.kernel.data))
+	var share: FrameShare = autofree(FrameShare.new())
 	share.steps_a_frame = 1000
-	session.kernel.data.balance["frame_share_ms"] = 6.0   # only frames with time to spare make it ready
+	LookTables.numbers["frame_share_ms"] = 6.0   # only frames with time to spare make it ready
 	units.ctx.share = share
 	_order_march()
 	units.step(0.0)
 	share.share_out()
-	session.kernel.data.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 	var day: Map3DDayMarch = units._walk._days[_code]
 	assert_true(day.goes(), "the order's march")
 	view.look_at_pack(_stands_at(), leave * 0.9)
@@ -104,7 +104,7 @@ func test_a_marching_piece_walks_on_while_the_others_get_their_day() -> void:
 	session.clock.set_speed(1)
 	_run(0.97)
 	units.step(0.1)
-	var share: FrameShare = autofree(FrameShare.new(session.kernel.data))
+	var share: FrameShare = autofree(FrameShare.new())
 	share.steps_a_frame = 1
 	LookTables.numbers["frame_share_ms"] = 6.0
 	units.ctx.share = share
@@ -179,7 +179,7 @@ func test_a_battle_snapshot_stirs_only_the_pieces_it_is_about() -> void:
 func test_the_cut_is_not_kept_waiting_by_the_days_in_hand() -> void:
 	var units := _near_a_regiment()._units as Map3DLayerUnits
 	units.step(0.1)
-	var share: FrameShare = autofree(FrameShare.new(session.kernel.data))
+	var share: FrameShare = autofree(FrameShare.new())
 	share.steps_a_frame = 1
 	LookTables.numbers["frame_share_ms"] = 6.0
 	units.ctx.share = share
@@ -203,7 +203,7 @@ func test_a_piece_at_rest_rests_until_its_day_comes() -> void:
 	var units := _near_a_regiment()._units as Map3DLayerUnits
 	for i in 3:
 		units.step(0.1)
-	var share: FrameShare = autofree(FrameShare.new(session.kernel.data))
+	var share: FrameShare = autofree(FrameShare.new())
 	share.steps_a_frame = 1
 	LookTables.numbers["frame_share_ms"] = 6.0
 	units.ctx.share = share
@@ -247,7 +247,7 @@ func _assert_standing(units: Map3DLayerUnits, action: String) -> void:
 func test_a_turn_that_ends_before_the_new_day_comes_leaves_nobody_frozen() -> void:
 	var units := _turning_about()
 	var stood := units.built_piece(_code).clip.action
-	var share: FrameShare = autofree(FrameShare.new(session.kernel.data))
+	var share: FrameShare = autofree(FrameShare.new())
 	share.steps_a_frame = 1
 	LookTables.numbers["frame_share_ms"] = 6.0
 	units.ctx.share = share

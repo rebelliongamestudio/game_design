@@ -19,7 +19,6 @@ var pos: Dictionary = {}        # node id -> Vector3, where it stands now
 var pinned: Dictionary = {}     # node id -> true: held where the pointer put it (this viewing only)
 var passes_left := 0
 
-var _repo: DataRepository
 var _ids: Array[String] = []
 var _index: Dictionary = {}
 var _size := PackedFloat32Array()
@@ -65,7 +64,6 @@ static func jitter(id: String, r: float) -> Vector3:
 ## the first chart settles fully (ledger_galaxy_passes); the same stars as before run nothing
 ## more than they had left; other stars, ledger_galaxy_resettle_passes.
 func setup(repo: DataRepository, picture: LedgerPicture) -> void:
-	_repo = repo
 	var fresh := pos.is_empty()
 	var at := anchors(repo)
 	var degree := {}

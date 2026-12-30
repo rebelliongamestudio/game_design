@@ -322,7 +322,7 @@ func test_a_cut_line_waits_for_its_share_of_a_frame() -> void:
 	layer.redraw()
 	var repo := SuiteData.repo()
 	LookTables.numbers["frame_share_ms"] = 6.0
-	var share: FrameShare = autofree(FrameShare.new(repo))
+	var share: FrameShare = autofree(FrameShare.new())
 	share.steps_a_frame = 1
 	layer.ctx.share = share
 	var settles := [true]

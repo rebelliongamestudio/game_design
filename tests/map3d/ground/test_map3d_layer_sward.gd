@@ -142,7 +142,7 @@ func test_no_grass_stands_round_a_fire_found_after_the_square_was_drawn() -> voi
 	var repo := SuiteData.repo()
 	LookTables.numbers["frame_share_ms"] = 6.0
 	var ctx := Map3DContext.new(repo, WORLD)
-	ctx.share = add_child_autofree(FrameShare.new(repo))
+	ctx.share = add_child_autofree(FrameShare.new())
 	var bare := Map3DSwardBare.new(ctx)
 	var at := Vector2(-63000.0, -22000.0)  # open sea in this world: nothing is filed here
 	var px := func(p: Vector2) -> float:

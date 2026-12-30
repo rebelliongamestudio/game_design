@@ -695,7 +695,7 @@ func test_a_letter_on_supplies_opens_before_the_next_town_is_found() -> void:
 	var ms := r.missive_screen()
 	ms.visible = true
 	LookTables.numbers["frame_share_ms"] = 6.0
-	session.frame_share = autofree(FrameShare.new(data))
+	session.frame_share = autofree(FrameShare.new())
 	session.frame_share.steps_a_frame = 1
 	ms.select(id)
 	var written := ms.desk_text()

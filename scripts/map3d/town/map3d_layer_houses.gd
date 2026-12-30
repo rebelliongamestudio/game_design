@@ -580,7 +580,6 @@ func boxes() -> Dictionary:
 ## How it stands is its table's `seat` (Map3DHouses.seat_of).
 func _seat(h: Map3DHouse) -> Vector2:
 	if not h.seat.is_finite():
-		var r := ctx.repo
 		h.seat = Map3DHouses.seat_of(h, Map3DTables.all().house_kind(h.type), _aabbs[h.type],
 			float(ctx.meta.get("sea_y", 0.0)), LookTables.number("map3d_pier_deck_m"), LookTables.number("map3d_house_ground_inset"),
 			int(LookTables.number("map3d_house_ground_samples")), LookTables.number("map3d_house_seat_clear_m"), ctx.height_at,

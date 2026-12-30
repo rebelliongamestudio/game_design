@@ -4,16 +4,14 @@ extends GutTest
 
 const SuiteData := preload("res://tests/suite_data.gd")
 
-var _repo: DataRepository
 var _share: FrameShare
 var _did: Array[String] = []
 
 
 func before_each() -> void:
 	_did = []
-	_repo = SuiteData.loaded()
 	LookTables.numbers["frame_share_ms"] = 6.0
-	_share = FrameShare.new(_repo)
+	_share = FrameShare.new()
 	_share.set_process(false)
 	_share.steps_a_frame = 1
 	add_child_autofree(_share)

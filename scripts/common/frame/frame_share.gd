@@ -15,7 +15,6 @@ const LAST := 1000  ## its `process_priority`
 
 ## Tests: that many steps a frame instead of a time, so that nothing hangs on the machine's speed (0: by time).
 var steps_a_frame := 0
-var __repo: DataRepository
 var __works: Array[FrameWork] = []
 ## When this frame's `_process` began (usec).
 var __began := 0
@@ -27,8 +26,7 @@ var __between_ms := 0.0
 var __drawn: Array[int] = []
 
 
-func _init(repo: DataRepository) -> void:
-	__repo = repo
+func _init() -> void:
 	process_priority = LAST
 
 

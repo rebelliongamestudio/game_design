@@ -61,7 +61,7 @@ func test_the_sheet_asked_for_last_is_the_one_taken() -> void:
 
 func test_relief_let_go_unread_calls_its_thread_back() -> void:
 	LookTables.numbers["frame_share_ms"] = 6.0
-	var work := WarRelief.new(add_child_autofree(FrameShare.new(repo)))
+	var work := WarRelief.new(add_child_autofree(FrameShare.new()))
 	work.begin(repo, _sheet(0), null)
 	work = null
 	assert_null(work, "freed with its thread running: it waits for it, and nothing errors")

@@ -148,7 +148,7 @@ func test_the_houses_follow_a_blend_without_being_handed_the_maps_again() -> voi
 ## Frames with something to share out: one step in each.
 func _shared() -> FrameShare:
 	LookTables.numbers["frame_share_ms"] = 6.0
-	var out: FrameShare = add_child_autofree(FrameShare.new(repo))
+	var out: FrameShare = add_child_autofree(FrameShare.new())
 	out.set_process(false)
 	out.steps_a_frame = 1
 	ctx.share = out

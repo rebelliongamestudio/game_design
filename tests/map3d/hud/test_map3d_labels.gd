@@ -89,7 +89,7 @@ func test_the_names_are_cut_before_a_zoom_needs_them() -> void:
 func test_the_names_are_cut_one_a_frame() -> void:
 	var data := session.kernel.data
 	LookTables.numbers["frame_share_ms"] = 6.0
-	var share: FrameShare = add_child_autofree(FrameShare.new(data))
+	var share: FrameShare = add_child_autofree(FrameShare.new())
 	share.set_process(false)
 	share.steps_a_frame = 5
 	var cuts := Map3DNameCuts.new(data, share)

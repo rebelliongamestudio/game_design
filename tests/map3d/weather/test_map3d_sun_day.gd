@@ -72,7 +72,7 @@ func test_no_light_stands_lower_than_its_floor() -> void:
 func test_the_sky_turns_at_its_own_pace() -> void:
 	Map3DDaylight.mode = "own"
 	var repo := SuiteData.repo()
-	var day := Map3DDaylight.new(repo)
+	var day := Map3DDaylight.new()
 	var pace := 24.0 / LookTables.number("map3d_daylight_turn_s")
 	Map3DDaylight.set_hour(10.0)
 	day.step(1.0, 0, 3.0, sun)
@@ -87,7 +87,7 @@ func test_the_sky_turns_at_its_own_pace() -> void:
 ## By the month: morning on its first day, night in its last week, the same every month.
 func test_the_sky_turns_once_a_month() -> void:
 	var repo := SuiteData.repo()
-	var day := Map3DDaylight.new(repo)
+	var day := Map3DDaylight.new()
 	assert_eq(LookTables.number("map3d_daylight_days"), float(Calendar.DAYS_PER_TICK))
 	assert_almost_eq(day.hour_of(0.0, sun), LookTables.number("map3d_daylight_start_h"), 0.0001)
 	assert_almost_eq(day.hour_of(90.0, sun), LookTables.number("map3d_daylight_start_h"), 0.0001)
@@ -101,7 +101,7 @@ func test_the_sky_turns_once_a_month() -> void:
 ## does while a day settles, the sky never steps back nor leaps, and keeps with the date.
 func test_the_sky_glides_with_the_date() -> void:
 	var repo := SuiteData.repo()
-	var day := Map3DDaylight.new(repo)
+	var day := Map3DDaylight.new()
 	for speed: int in [1, 4]:
 		Map3DDaylight.set_hour(day.hour_of(0.0, sun))
 		var date := 0.0
@@ -123,7 +123,7 @@ func test_the_sky_glides_with_the_date() -> void:
 
 
 func test_the_sky_may_stay_day_or_night() -> void:
-	var day := Map3DDaylight.new(SuiteData.repo())
+	var day := Map3DDaylight.new()
 	Map3DDaylight.mode = "night"
 	day.step(0.1, 0, 3.0, sun)
 	assert_false(sun.is_sun(Map3DDaylight.hour()), "at once, the clock stopped or not")

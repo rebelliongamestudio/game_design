@@ -139,7 +139,7 @@ func test_ownership_change_invalidates_cached_hover_geometry() -> void:
 func test_the_old_borders_stay_until_a_thread_has_the_new_ones() -> void:
 	var lines := _lines()
 	LookTables.numbers["frame_share_ms"] = 6.0
-	lines.ctx.share = add_child_autofree(FrameShare.new(session.kernel.data))
+	lines.ctx.share = add_child_autofree(FrameShare.new())
 	lines.ctx.share.set_process(false)
 	lines.ctx.game.state_fn = func() -> GameState: return session.kernel.state
 	var borders := Map3DLayerBorders.new()

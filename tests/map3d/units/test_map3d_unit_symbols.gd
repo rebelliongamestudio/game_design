@@ -545,12 +545,12 @@ func test_a_camera_at_rest_near_enough_has_the_figures_made_ready() -> void:
 	view._ctx.clear_ground.finish()
 	for i in units._build.pieces.size() + 1:
 		units.step(0.0)
-	var share: FrameShare = add_child_autofree(FrameShare.new(view._repo))
+	var share: FrameShare = add_child_autofree(FrameShare.new())
 	share.set_process(false)
 	share.steps_a_frame = 1000
 	view._ctx.share = share
 	for at: Array in [[9000.0, true], [2400.0, false], [2400.0, true]]:
-		view._repo.balance["frame_share_ms"] = 6.0 if at[1] else 0.0
+		LookTables.numbers["frame_share_ms"] = 6.0 if at[1] else 0.0
 		view.look_at_pack(target, at[0])
 		assert_false(units.shown)
 		today.day += 1
@@ -562,7 +562,7 @@ func test_a_camera_at_rest_near_enough_has_the_figures_made_ready() -> void:
 		for code: String in units._build.live:
 			assert_eq(units._build.pieces[code].seat.key.is_empty(), not readied, "%s %s" % [code, at])
 			assert_eq(units._walk._days[code].day == today.absolute_day(), readied, "%s %s" % [code, at])
-	view._repo.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 
 
 func test_offscreen_near_piece_stops_animation_and_returns_with_same_identity() -> void:
@@ -686,10 +686,11 @@ func after_all() -> void:
 
 
 func test_default_symbol_entry_follows_the_scale_bar_at_each_window_size() -> void:
-	var view := _view()
-	var defaults := SuiteData.repo()
-	LookTables.numbers["map3d_unit_symbol_enter_scale"] = LookTables.number("map3d_unit_symbol_enter_scale")
-	LookTables.numbers["map3d_unit_symbol_leave_scale"] = LookTables.number("map3d_unit_symbol_leave_scale")
+	var enter := LookTables.number("map3d_unit_symbol_enter_scale")
+	var leave := LookTables.number("map3d_unit_symbol_leave_scale")
+	var view := _view()   # which sets its own
+	LookTables.numbers["map3d_unit_symbol_enter_scale"] = enter
+	LookTables.numbers["map3d_unit_symbol_leave_scale"] = leave
 	for height: float in [720.0, 1600.0]:
 		view._ctx.cam.view_size.y = height
 		for span: float in [15.0, 19.9, 20.0, 25.0, 19.9]:

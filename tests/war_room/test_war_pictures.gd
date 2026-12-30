@@ -68,7 +68,7 @@ func test_the_look_tables_are_read_before_the_thread_sets_out() -> void:
 
 func test_pictures_let_go_unhung_call_their_threads_back() -> void:
 	LookTables.numbers["frame_share_ms"] = 6.0
-	var pictures := WarPictures.new(add_child_autofree(FrameShare.new(repo)))
+	var pictures := WarPictures.new(add_child_autofree(FrameShare.new()))
 	pictures.paint(StandardMaterial3D.new(), repo, [&"test", 2], func() -> Image: return _slow())
 	pictures = null
 	assert_null(pictures, "freed with its thread running: it waits for it, and nothing errors")
@@ -78,7 +78,7 @@ func test_pictures_let_go_unhung_call_their_threads_back() -> void:
 ## A picture whose thread is done is hung in a frame that has an upload to give, before anybody waits for it.
 func test_a_picture_is_hung_by_the_frames_share() -> void:
 	LookTables.numbers["frame_share_ms"] = 6.0
-	var share: FrameShare = add_child_autofree(FrameShare.new(repo))
+	var share: FrameShare = add_child_autofree(FrameShare.new())
 	share.set_process(false)
 	share.steps_a_frame = 1
 	var pictures := WarPictures.new(share)

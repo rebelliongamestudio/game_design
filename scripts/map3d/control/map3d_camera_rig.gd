@@ -129,7 +129,6 @@ func place(target_xz: Vector2, distance_m: float, yaw_deg: float) -> void:
 ## The camera at the pose Map3DCameraView holds: as high over the wide ground as its
 ## distance and tilt make it, or higher where the land behind the target would swallow it.
 func apply() -> void:
-	var r := ctx.repo
 	var pitch := Map3DGeometry.pitch_for(cam.distance, LookTables.number("map3d_zoom_min_m"),
 		LookTables.number("map3d_zoom_max_m"), LookTables.number("map3d_pitch_near_deg"), LookTables.number("map3d_pitch_far_deg"))
 	var back := Map3DGeometry.pose(Vector3.ZERO, cam.distance, cam.yaw, pitch).origin

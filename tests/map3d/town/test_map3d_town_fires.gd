@@ -118,7 +118,7 @@ func test_the_layer_shows_the_fires_of_the_settlements_shown() -> void:
 func __layer_of(ctx: Map3DContext, count: int, steps: int) -> Map3DLayerFires:
 	ctx.height_fn = __ground
 	LookTables.numbers["frame_share_ms"] = 6.0
-	ctx.share = add_child_autofree(FrameShare.new(ctx.repo))
+	ctx.share = add_child_autofree(FrameShare.new())
 	ctx.share.set_process(false)
 	ctx.share.steps_a_frame = steps
 	var layer := Map3DLayerFires.new()

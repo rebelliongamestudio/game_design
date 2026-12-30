@@ -69,7 +69,7 @@ func after_each() -> void:
 ## The farms' work shared out over frames, `steps` of it in each (FrameShare).
 func _shared(steps: int) -> FrameShare:
 	LookTables.numbers["frame_share_ms"] = 6.0
-	_ctx.share = add_child_autofree(FrameShare.new(_repo))
+	_ctx.share = add_child_autofree(FrameShare.new())
 	_ctx.share.set_process(false)
 	_ctx.share.steps_a_frame = steps
 	return _ctx.share

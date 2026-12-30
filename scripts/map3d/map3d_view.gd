@@ -225,7 +225,7 @@ func _load_world() -> bool:
 	_built = got
 	_meta = _built.get_meta("map3d_world")
 	_ctx = Map3DContext.new(_repo, _meta, _built)
-	daylight = Map3DDaylight.new(_repo)
+	daylight = Map3DDaylight.new()
 	_ctx.cam.viewport = _viewport
 	_ctx.cam.view_size = size
 	__feed.apply(_ctx)  # fed by the screen (feed)

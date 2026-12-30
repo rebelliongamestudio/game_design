@@ -121,7 +121,7 @@ func test_a_town_built_in_the_background_goes_up_as_an_upload() -> void:
 	var ctx := Map3DContext.new(SuiteData.repo(), WORLD)
 	var data := ctx.repo
 	LookTables.numbers["frame_share_ms"] = 6.0
-	ctx.share = add_child_autofree(FrameShare.new(data))
+	ctx.share = add_child_autofree(FrameShare.new())
 	ctx.share.set_process(false)
 	ctx.share.steps_a_frame = 1
 	var code: String = data.burgs.keys()[0]

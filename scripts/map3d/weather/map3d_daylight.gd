@@ -30,11 +30,8 @@ static var __held := -1.0
 ## A picture of the map, no reign in play (the title): it has no date for the sky to follow.
 var picture := false
 
-var __repo: DataRepository
 
-
-func _init(p_repo: DataRepository) -> void:
-	__repo = p_repo
+func _init() -> void:
 	if _hour < 0.0:
 		_hour = LookTables.number("map3d_daylight_start_h")
 

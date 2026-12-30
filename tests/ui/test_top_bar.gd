@@ -89,7 +89,7 @@ func test_a_reading_under_way_is_told_though_days_go_on() -> void:
 	var t := _bar()
 	await wait_process_frames(2)
 	LookTables.numbers["frame_share_ms"] = 6.0
-	session.frame_share = autofree(FrameShare.new(session.kernel.data))
+	session.frame_share = autofree(FrameShare.new())
 	session.frame_share.steps_a_frame = 1
 	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = -51.0)
 	var before := t.value_label("treasury").tooltip_text
@@ -161,7 +161,7 @@ func test_the_clock_buttons_set_the_speed_and_the_date_reads_the_day() -> void:
 ## at once and leaves that read to what is left of a frame (FrameShare), off the tick's own.
 func test_the_months_figures_wait_for_a_share_of_a_frame_after_the_settlement() -> void:
 	LookTables.numbers["frame_share_ms"] = 6.0
-	session.frame_share = autofree(FrameShare.new(session.kernel.data))
+	session.frame_share = autofree(FrameShare.new())
 	session.run(&"start_campaign", [42])
 	var bar := _bar()
 	await wait_process_frames(2)

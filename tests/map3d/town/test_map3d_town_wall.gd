@@ -159,7 +159,7 @@ func test_a_wall_lands_a_surface_a_frame_and_then_nothing_is_sought() -> void:
 	layer.set_process(false)
 	layer.bind(ctx, null, null)
 	LookTables.numbers["frame_share_ms"] = 6.0
-	ctx.share = add_child_autofree(FrameShare.new(ctx.repo))
+	ctx.share = add_child_autofree(FrameShare.new())
 	ctx.share.set_process(false)
 	ctx.share.steps_a_frame = 5
 	layer.show_burgs(["A"], ["A"], {"A": __ring([0])}, Vector2.ZERO)
@@ -187,7 +187,7 @@ func test_only_so_many_walls_are_built_at_once() -> void:
 	var ctx := Map3DContext.new(SuiteData.repo(), WORLD)
 	ctx.height_fn = __hill
 	LookTables.numbers["frame_share_ms"] = 6.0
-	ctx.share = add_child_autofree(FrameShare.new(ctx.repo))
+	ctx.share = add_child_autofree(FrameShare.new())
 	ctx.share.set_process(false)
 	ctx.share.steps_a_frame = Map3DLayerWalls.WORKERS
 	var uploads := LookTables.number("frame_uploads")

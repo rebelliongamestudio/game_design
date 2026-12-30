@@ -8,7 +8,7 @@ func before_each() -> void:
 	_ended = []
 	session.run(&"start_campaign", [45])
 	LookTables.numbers["frame_share_ms"] = 6.0
-	session.frame_share = autofree(FrameShare.new(session.kernel.data))
+	session.frame_share = autofree(FrameShare.new())
 	session.frame_share.steps_a_frame = 1   # one part a frame, however fast the machine
 	session.clock.set_speed(1)
 

@@ -63,7 +63,7 @@ func _enter_tree() -> void:
 		add_child(session)
 	Session.provide(self, session)
 	if session.frame_share == null:
-		session.frame_share = FrameShare.new(session.kernel.data)
+		session.frame_share = FrameShare.new()
 		add_child(session.frame_share)
 
 ## The tables did not load (a build without its files, a damaged install): nothing of the game
