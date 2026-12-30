@@ -69,10 +69,11 @@ static func on_spy(repo: DataRepository, state: GameState, at: Vector2) -> Array
 
 
 ## What the spies who came in today told (SpySystem.observe), out of the day's events of the couriers.
-static func from_spies(couriers: Array) -> Array[HostNews]:
+static func from_spies(couriers: Array[CourierRide]) -> Array[HostNews]:
 	var out: Array[HostNews] = []
-	for e: Dictionary in couriers:
-		out.append_array(HostNews.of_rows(e.get("host_food", [])))
+	for ride in couriers:
+		if ride is CourierRide.Spy:
+			out.append_array((ride as CourierRide.Spy).host_food)
 	return out
 
 

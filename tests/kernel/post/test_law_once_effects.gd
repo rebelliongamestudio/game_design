@@ -278,7 +278,7 @@ func test_a_stale_courier_pays_nothing() -> void:
 		"3 → 5 here: two points")
 	unrest = _m("unrest")
 	var lines := _lines().size()
-	assert_eq(String(LawDecrees.deliver(repo, s, first)["type"]), "stale")
+	assert_eq(LawDecrees.deliver(repo, s, first).what, "stale")
 	assert_eq(_m("unrest"), unrest, "the older decree pays nothing")
 	assert_eq(_lines().size(), lines, "and writes no line")
 	# a lost province pays nothing
@@ -294,7 +294,7 @@ func test_a_stale_courier_pays_nothing() -> void:
 	assert_true(MapOwnership.set_owner(repo, s, lost, foe, "test: the province falls"))
 	unrest = _m("unrest")
 	var content := _m("peasant_contentment")
-	assert_eq(String(LawDecrees.deliver(repo, s, to_lost)["type"]), "lost")
+	assert_eq(LawDecrees.deliver(repo, s, to_lost).what, "lost")
 	assert_eq(_m("unrest"), unrest, "a lost province pays nothing")
 	assert_eq(_m("peasant_contentment"), content)
 

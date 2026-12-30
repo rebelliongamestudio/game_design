@@ -326,8 +326,8 @@ func __announce_letters(kind: StringName) -> void:
 func __announce_couriers() -> void:
 	if state == null or __day_running or __day_ended != null or __couriers_told == state.next_courier_id:
 		return
-	for row: Dictionary in CourierSystem.setting_out(data, state, __couriers_told):
-		__tell(KernelEvent.OfCourier.of(row))
+	for ride in CourierSystem.setting_out(data, state, __couriers_told):
+		__tell(KernelEvent.OfCourier.new(ride))
 	__couriers_told = state.next_courier_id
 
 ## The last letter there was as the day under way began, or now when none is.

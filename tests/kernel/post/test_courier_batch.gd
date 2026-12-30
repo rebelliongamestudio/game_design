@@ -57,8 +57,8 @@ func _march_batch(code: String, town: String, dest: Vector2) -> Array:
 	]
 
 
-func _ride_out() -> Array:
-	var events: Array = []
+func _ride_out() -> Array[CourierRide]:
+	var events: Array[CourierRide] = []
 	for i in int(repo.bal("courier_max_days")) + 1:
 		if s.couriers.is_empty():
 			break
@@ -94,8 +94,8 @@ func test_the_march_batch_is_one_courier_one_fee() -> void:
 	var events := _ride_out()
 	var day := s.absolute_day()
 	assert_true(s.couriers.is_empty())
-	var ev: Dictionary = events.back()
-	assert_eq(String(ev["type"]), "delivered")
+	var ev: CourierRide = events.back()
+	assert_eq(ev.what, "delivered")
 	var ln := SupplyLines.line(s, code)
 	assert_eq(String(ln.state), SupplyLines.RIDING, "the wagons leave the town on his delivery")
 	var days := SupplyLines.wagon_days(repo, SupplyLines.road_km(repo, SupplyLines.road_px(repo, s, code, town)))

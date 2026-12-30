@@ -15,7 +15,7 @@ const KERNEL := "res://scripts/kernel/"
 const HANDED_TO: Array[String] = ["Msg.make", "Msg.diag", "OrderOffer.make", "ActionRequest.make",
 	"MissiveLog.letter_words"]
 
-const MOST := 407
+const MOST := 405
 
 
 func test_the_kernel_writes_no_new_struct_as_a_dictionary() -> void:

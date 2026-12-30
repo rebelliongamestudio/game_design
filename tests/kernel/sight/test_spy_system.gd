@@ -219,12 +219,12 @@ func test_send_ride_arrive_file() -> void:
 		got.append_array(CourierArrivals.ride_day(repo, s))
 		if s.couriers.is_empty():
 			break
-	var reports := got.filter(func(e: Dictionary) -> bool: return String(e["type"]) == "spy_report")
+	var reports := got.filter(func(e: CourierRide) -> bool: return e.what == "spy_report")
 	assert_eq(reports.size(), 1)
-	var m := MissiveLog.find(s, int(reports[0]["missive"]))
+	var m := MissiveLog.find(s, reports[0].missive)
 	assert_eq(m.kind, "spy")
 	assert_true(m.column in ["credible", "rumour"])
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(reports[0]))), "spy")
+	assert_string_contains(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, reports[0])), "spy")
 
 
 ## One spy to a place at a time: a second order while he rides is refused, and says how far off he is.
@@ -264,7 +264,7 @@ func test_observe_draws_the_same_report_from_the_same_state() -> void:
 		c.x_m = aim.x
 		c.y_m = aim.y
 		var e := SpySystem.observe(repo, s, c)
-		out.append([JSON.stringify(MissiveLog.find(s, int(e["missive"])).to_dict()), s.rng.randi_range(0, 999999)])
+		out.append([JSON.stringify(MissiveLog.find(s, (e as CourierRide.Spy).missive).to_dict()), s.rng.randi_range(0, 999999)])
 	assert_eq(out[0][0], out[1][0], "the same report")
 	assert_eq(out[0][1], out[1][1], "the stream left at the same place")
 
@@ -293,13 +293,16 @@ func test_a_spys_news_lines_name_his_place() -> void:
 	var place := Words.text(NameAnswers.of(repo, s), MapManors.place_label(repo, s, _at(f)))
 	c.days = int(repo.bal("courier_max_days"))
 	var fuse: Array = CourierArrivals.ride_day(repo, s).filter(
-		func(e: Dictionary) -> bool: return String(e["type"]) == "fuse")
+		func(e: CourierRide) -> bool: return e.what == "fuse")
 	assert_eq(fuse.size(), 1)
-	var line := Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(fuse[0])))
+	var line := Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, fuse[0]))
 	assert_string_contains(line, place)
 	assert_false(line.contains("to  "), line)
-	var slow := Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of({"type": "slow", "courier": 1, "regiment": "",
-		"place": place, "weather": "blizzard"})))
+	var held_up := CourierRide.Spy.new()
+	held_up.what = CourierRide.SLOW
+	held_up.place = place
+	held_up.weather = "blizzard"
+	var slow := Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, held_up))
 	assert_string_contains(slow, place)
 	assert_false(slow.contains("to  "), slow)
 	# and the ride itself stamps the place on a slow day
@@ -308,10 +311,10 @@ func test_a_spys_news_lines_name_his_place() -> void:
 		repo.weather_odds[key] = {"clear": 0, "rain": 0, "mud": 0, "snow": 0, "blizzard": 1}
 	CourierSystem.dispatch_spy(repo, s2, _at(f))
 	var slows: Array = CourierArrivals.ride_day(repo, s2).filter(
-		func(e: Dictionary) -> bool: return String(e["type"]) == "slow")
+		func(e: CourierRide) -> bool: return e.what == "slow")
 	assert_eq(slows.size(), 1, "a blizzard holds him up")
 	if not slows.is_empty():
-		assert_eq(String(slows[0].get("place", "")), place)
+		assert_eq(slows[0].place, place)
 
 
 ## A spy who could not reach the place before the fuse
@@ -355,7 +358,7 @@ func test_a_spys_next_day_is_previewed_and_the_preview_files_nothing() -> void:
 	assert_eq(s.missives.size(), letters, "the preview files no letter")
 	assert_eq(s.couriers.size(), 1)
 	var reports: Array = CourierArrivals.ride_day(repo, s).filter(
-		func(e: Dictionary) -> bool: return String(e["type"]) == "spy_report")
+		func(e: CourierRide) -> bool: return e.what == "spy_report")
 	assert_eq(reports.size(), 1, "the real day files the report")
 
 
