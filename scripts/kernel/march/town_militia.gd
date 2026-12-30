@@ -210,7 +210,7 @@ static func raise(repo: DataRepository, state: GameState, id: String) -> String:
 			"equipment_count": elements, "crew_per_element": crew}))
 	state.army_roster[code] = row
 	var entry := ArmySystem.starting_state(repo, row, state)
-	ArmyGround.put(entry, _stand(repo, state, code, town, row.organization_arm))
+	ArmyGround.put(entry, camp_point(repo, state, code, town, row.organization_arm))
 	entry.camp_town = town
 	entry.militia_town = town
 	var crown := defender == repo.resolve_realm("player_realm")
@@ -233,7 +233,9 @@ static func raise(repo: DataRepository, state: GameState, id: String) -> String:
 ## Where the militia `code` stands: the town's point, or with the clearance
 ## rule on the nearest free slot round it (a host column may already stand on
 ## the point: the record opens as it arrives), as EnemyAi.spawn places a host.
-static func _stand(repo: DataRepository, state: GameState, code: String, town: String, arm: String) -> Vector2i:
+## A slot no column can march to from the town is left for the nearest free ground
+## that one can, outside the town's reach: a storm comes up beside them (SiegeStorm).
+static func camp_point(repo: DataRepository, state: GameState, code: String, town: String, arm: String) -> Vector2i:
 	var at := MapManors.town_point_m(repo, town)
 	if not CampSlots.clearance_on(repo):
 		return at
@@ -241,7 +243,21 @@ static func _stand(repo: DataRepository, state: GameState, code: String, town: S
 	var slot := CampSlots.free_slot(repo, at, arm, taken, "")
 	if slot == CampSlots.NONE:
 		slot = CampSlots.free_slot(repo, at, arm, taken, "", true)
-	return at if slot == CampSlots.NONE else slot
+	var stand := at if slot == CampSlots.NONE else slot
+	var grid := MarchPath.of_pack(repo)
+	if grid == null or grid.joins(at, stand):
+		return stand
+	# finer than the camps' lattice: the open ground about a town can be a small pocket
+	@warning_ignore("integer_division")
+	var step := int(repo.bal("army_slot_spacing_m")) / 6
+	@warning_ignore("integer_division")
+	var rings := int(repo.bal("army_slot_max_rings")) * 6
+	var radius := CampSlots.arm_radius(repo, arm)
+	var reached := func(p: Vector2i) -> bool: return grid.joins(at, p) and not CampSlots.in_reach(repo, town, p)
+	var open := CampSlots.nearest_free(repo, taken, at, radius, step, rings, false, reached)
+	if open == CampSlots.NONE:
+		open = CampSlots.nearest_free(repo, taken, at, radius, step, rings, true, reached)
+	return stand if open == CampSlots.NONE else open
 
 
 ## A militia beaten in battle breaks up into its town instead of withdrawing
