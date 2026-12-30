@@ -124,11 +124,11 @@ static func belongs_to_player(data: DataRepository, state: GameState, path: Stri
 			return MapManors.crown_controls(data, state, state.land.province_of_town(p[2]))
 	return false
 
-## The model-writable fields for the order prompt: one line per field with
-## its current value and cap, wildcard kingdom rows expanded for the player's
-## realm, plus the codes the model may put in a province or burg path.
-static func prompt_catalog(data: DataRepository, state: GameState) -> String:
-	var lines: Array[String] = []
+## The model-writable fields for the order prompt: each with its current value
+## and cap, wildcard kingdom rows expanded for the player's realm, plus the
+## codes the model may put in a province or burg path.
+static func offered_fields(data: DataRepository, state: GameState) -> WorldOffers:
+	var out := WorldOffers.new()
 	for row: WorldField in data.world_schema:
 		var cap := row.llm_cap
 		if cap <= 0.0:
@@ -139,29 +139,26 @@ static func prompt_catalog(data: DataRepository, state: GameState) -> String:
 			parts[2] = "player_realm"
 			pat = WorldField.SEP.join(parts)
 		if pat.contains(WorldField.WILDCARD):
-			lines.append("- %s (cap %s)" % [pat.replace(WorldField.WILDCARD, "<code>"), _fmt(cap)])
+			out.fields.append(WorldOffers.Field.new(pat.replace(WorldField.WILDCARD, "<code>"), null, cap))
 			continue
 		var v: Variant = WorldFigures.value_of(data, state, pat)
 		if v == null:
 			continue
-		lines.append("- %s = %s (cap %s)" % [pat, _fmt(float(v)), _fmt(cap)])
+		out.fields.append(WorldOffers.Field.new(pat, float(v), cap))
 	var mine := data.resolve_realm("player_realm")
 	# The crown's own provinces are the ones the model may write to; the
 	# rest of the realm is named so the model does not think them foreign.
-	lines.append("Your provinces: " + ", ".join(MapManors.controlled_provinces(data, state)))
-	lines.append("Other provinces of your realm (not yours to change): " + ", ".join(
-		state.land.provinces_of(mine).filter(
-			func(c: String) -> bool: return not MapManors.crown_controls(data, state, c))))
+	out.own_provinces.assign(MapManors.controlled_provinces(data, state))
+	out.other_provinces.assign(state.land.provinces_of(mine).filter(
+		func(c: String) -> bool: return not MapManors.crown_controls(data, state, c)))
 	var towns: Array[Burg] = []
 	for b: Burg in data.burgs.values():
 		if state.land.realm_of_town(b.code) == mine:
 			towns.append(b)
 	towns.sort_custom(func(a: Burg, b: Burg) -> bool: return a.population > b.population)
-	var names: Array[String] = []
 	for i in mini(towns.size(), int(data.bal("order_prompt_max_burgs"))):
-		names.append(towns[i].code)
-	lines.append("Your largest towns: " + ", ".join(names))
-	return "\n".join(lines)
+		out.towns.append(towns[i].code)
+	return out
 
 ## One truth: the player's realm starts with the
 ## pack's own town treasuries and tax rates, converted by balance factors. A pack
@@ -216,6 +213,3 @@ static func realm_share_town_treasury(data: DataRepository, state: GameState) ->
 			continue
 		total += data.burgs[code].treasury
 	return total * data.bal("crown_share_permille") / 1000.0
-
-static func _fmt(v: float) -> String:
-	return str(int(v)) if v == floorf(v) else String.num(v, 2)

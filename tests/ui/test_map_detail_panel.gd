@@ -458,7 +458,8 @@ func test_a_manor_card_shows_its_painting_its_facts_as_icons_and_its_output_rate
 		assert_not_null(row, "%s has its rate" % good)
 		if row != null:
 			# Under "Each Month" the figure alone (the heading says it).
-			assert_eq((row.find_child("Rate", true, false) as Label).text, UiPalette.format_int(int(units[good])))
+			assert_eq((row.find_child("Rate", true, false) as Label).text,
+				Words.text(session.kernel.names, GoodsFigure.of_good(session.kernel.data, good, int(units[good]))))
 			var icon_path := GameArt.path(GameArt.GOODS_ICONS, good)
 			if icon_path != "" and ResourceLoader.exists(icon_path):
 				var pic := row.get_child(0) as TextureRect

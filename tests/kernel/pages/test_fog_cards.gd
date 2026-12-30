@@ -49,10 +49,10 @@ func _texts(s: GameState, card: FactCard) -> String:
 		var land: FactCard.OfLand = card
 		facts.append_array(land.estimates)
 		said.append_array([str(land.wealth), str(land.treasury)])
-		said.append_array(land.production.map(func(g: FactCard.Good) -> String: return str(g.units)))
+		said.append_array(land.production.map(func(g: FactCard.Output) -> String: return str(g.units)))
 	if card is FactCard.OfManor:
 		facts.append_array((card as FactCard.OfManor).stats)
-		said.append_array((card as FactCard.OfManor).rates.map(func(g: FactCard.Good) -> String: return str(g.units)))
+		said.append_array((card as FactCard.OfManor).rates.map(func(g: FactCard.Output) -> String: return str(g.units)))
 	if card is FactCard.Army:
 		facts.append_array((card as FactCard.Army).stats)
 	for f: FactCard.Fact in facts:

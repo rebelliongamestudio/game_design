@@ -1,7 +1,7 @@
 key,label,icon,tooltip
 treasury,Crown gold,coin,"Gold in the CROWN's treasury — the realm's, not your house's. The dues of the realm's houses fill it; salaries, the court and your orders empty it; it alone buys land across the border."
-grain,Civil goods,grain,"Civil goods, in gold: food, timber, cloth and wares. The harvest and your provinces fill them each month; the court eats from them and building spends them."
-strategic,Strategic goods,swords,"Strategic goods, in gold: iron, horses, arms and ships. Your provinces fill them each month; the levy and the campaign spend them — the army goes as far as they stretch."
+grain,Civil goods,grain,"Civil goods, in carts: food, timber, cloth and wares. The harvest and your provinces fill them each month; the court eats from them and building spends them."
+strategic,Strategic goods,swords,"Strategic goods, in carts: iron, horses, arms and ships. Your provinces fill them each month; the levy and the campaign spend them — the army goes as far as they stretch."
 lord_gold,Your gold,coin,"Gold in your OWN house's purse, apart from the crown's treasury. The manors your house holds fill it each month; it buys and builds manors inside the realm."
 lord_strategic,Your strategic goods,swords,"Strategic goods your own provinces make, yours to spend as their lord."
 lord_civil,Your civil goods,grain,"Civil goods your own provinces make — timber, cloth and food. You build with them on your own manors, and in the LEDGER you can sell them or give them away."
@@ -58,8 +58,8 @@ manor_land,Land,grain,How kindly the ground is to farming.
 manor_area,Area,cloth,How much land the manor covers.
 manor_people,People,people,"Everyone living on the manor, its town included."
 manor_tax,Tax,coin,"The gold the manor pays a month, its town's tariff included."
-manor_strategic,Strategic goods,swords,What the manor's strategic goods are worth a month.
-manor_civil,Civil goods,grain,What the manor's civil goods are worth a month.
+manor_strategic,Strategic goods,swords,"The manor's strategic goods a month, in carts."
+manor_civil,Civil goods,grain,"The manor's civil goods a month, in carts."
 manor_focus,Chief good,pick,The good the manor works at.
 manor_estate,Estate,huts,The size of the estate for its industry.
 manor_defence,Defence,wall,The manor's base figure and what its buildings add.

@@ -46,7 +46,7 @@ func _met_in() -> Array[String]:
 	for list: String in lists:
 		if _rebels in lists[list]:
 			out.append(list)
-	var told := PromptBuilder.realm_facts(session.kernel) + WorldLedger.prompt_catalog(repo, state)
+	var told := PromptBuilder.realm_facts(session.kernel) + PromptBuilder.world_field_catalog(session.kernel)
 	if told.contains(_rebels) or told.contains(repo.realm_label(_rebels)):
 		out.append("the model")
 	return out

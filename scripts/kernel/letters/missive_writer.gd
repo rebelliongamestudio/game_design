@@ -292,7 +292,8 @@ static func __raid_fact(e: RaidTold) -> Missive.Fact:
 	var paid := e as SpoilsPaid
 	var key := "raid_begin" if paid == null else "raid_spoils"
 	return Missive.Said.new("%s@%s.%d" % [key, e.host, e.day], Msg.make("letter.label.raid"), MissiveLog.letter_words(key,
-		{"place": e.place, "spoils": 0 if paid == null else paid.spoils, "plunder": 0 if paid == null else paid.plunder}))
+		{"place": e.place, "spoils_as_strategic_carts": 0 if paid == null else paid.spoils,
+			"plunder": 0 if paid == null else paid.plunder}))
 
 
 static func __declined_fact(repo: DataRepository, state: GameState, news: BattleNews.Declined) -> Missive.Fact:

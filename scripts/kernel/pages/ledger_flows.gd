@@ -17,10 +17,10 @@ static func workshops(repo: DataRepository, state: GameState, id: String, inward
 		if id != wid:
 			continue
 		if inward:
-			out.append(LedgerLink.Reading.between("type:civil_goods", wid, int(row["take"]), "gold"))
+			out.append(LedgerLink.Reading.between("type:civil_goods", wid, int(row["take"]), "gold").of_goods("civil").as_cost())
 		else:
-			out.append(LedgerLink.Reading.between(wid, "type:strategic_goods", int(row["make"]), "gold") \
-				.claimed([_governor_says(repo, state, "workshop", int(row["claimed"]))]))
+			out.append(LedgerLink.Reading.between(wid, "type:strategic_goods", int(row["make"]), "gold").of_goods("strategic") \
+				.claimed([_governor_says(repo, state, "workshop", int(row["claimed"]), "strategic")]))
 	return out
 
 
@@ -44,11 +44,11 @@ static func stocks(repo: DataRepository, state: GameState, id: String) -> Array[
 		var town := String(TownStores.catchment(repo, state).get(cell, ""))
 		if town != "":
 			out.append(LedgerLink.Reading.between(id, "town:" + town, HeldLand.gives_the_realm(repo, state, cell).strategic, "gold",
-				LedgerLinks.manor_subj(repo, cell)))
+				LedgerLinks.manor_subj(repo, cell)).of_goods("strategic"))
 	elif id.begins_with("town:"):
 		for cell: int in _cells_of_town(repo, state).get(id.substr(5), []):
 			out.append(LedgerLink.Reading.between("manor:%d" % cell, id, HeldLand.gives_the_realm(repo, state, cell).strategic, "gold",
-				LedgerLinks.manor_subj(repo, cell)))
+				LedgerLinks.manor_subj(repo, cell)).of_goods("strategic"))
 	return out
 
 
@@ -119,8 +119,8 @@ static func sells_to(repo: DataRepository, state: GameState, id: String) -> Arra
 	return out
 
 
-static func _governor_says(repo: DataRepository, state: GameState, flow: String, said: int) -> LedgerLink.Account:
-	return LedgerLink.Account.figure(said, _governor_source(repo, state, flow), state.absolute_day())
+static func _governor_says(repo: DataRepository, state: GameState, flow: String, said: int, pool := "") -> LedgerLink.Account:
+	return LedgerLink.Account.figure(said, _governor_source(repo, state, flow), state.absolute_day(), pool)
 
 
 ## The two accounts of a flow somebody counts in at its end: what its governor
@@ -207,7 +207,8 @@ static func skims(repo: DataRepository, state: GameState, id: String, to_t: Stri
 		if once.flow == flow and id == "character:" + once.who:
 			total += once.amount
 	if total > 0:
-		out.append(LedgerLink.Reading.between(id, "type:" + to_t, total, "gold"))
+		var taken := LedgerLink.Reading.between(id, "type:" + to_t, total, "gold")
+		out.append(taken.in_gold() if flow == "workshop" else taken)
 	return out
 
 
@@ -293,7 +294,7 @@ static func consumes(repo: DataRepository, state: GameState, id: String, to_t: S
 		by[bid] = int(by.get(bid, 0)) + int(row["gold"])
 	if not by.has(id):
 		return []
-	return [LedgerLink.Reading.between(id, "type:" + to_t, int(by[id]), "gold")]
+	return [LedgerLink.Reading.between(id, "type:" + to_t, int(by[id]), "gold").of_goods(pool).as_cost()]
 
 
 ## market -> civil / strategic goods: a realm market's stock of the
@@ -302,7 +303,7 @@ static func trades(repo: DataRepository, state: GameState, id: String, to_t: Str
 	var pool := _pool_of_type(to_t)
 	var markets := MarketSystem.realm_markets(repo, state)
 	if id.begins_with("market:") and LedgerLinks.rest(id) in markets:
-		return [LedgerLink.Reading.between(id, "type:" + to_t, MarketSystem.market_value(repo, LedgerLinks.rest(id), pool), "gold")]
+		return [LedgerLink.Reading.between(id, "type:" + to_t, MarketSystem.market_value(repo, LedgerLinks.rest(id), pool), "gold").in_gold()]
 	return []
 
 
@@ -332,7 +333,7 @@ static func rations(repo: DataRepository, state: GameState, id: String) -> Array
 	var province := LedgerLinks.rest(id)
 	if not parts.has(province):
 		return []
-	return [LedgerLink.Reading.between("type:civil_goods", id, int(parts[province]), "gold")]
+	return [LedgerLink.Reading.between("type:civil_goods", id, int(parts[province]), "gold").of_goods("civil").as_cost()]
 
 
 ## house -> gold: the dues each house of the realm paid the crown this month

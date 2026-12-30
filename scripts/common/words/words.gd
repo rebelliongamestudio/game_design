@@ -33,6 +33,11 @@ extends RefCounted
 ##     (law.value_<v>, else the value capitalised); channel — a law effect
 ##     channel's word (law.channel_<c>, else the code spaced); law_phrase —
 ##     "<law>:<value>", a law at a value in words (Words.law_phrase);
+##   *_as_civil_carts, *_as_strategic_carts — units of that pool of goods (a
+##     store or an income) as carts, with the word: "1 cart", "13.6 carts" (Carts);
+##     *_as_civil_cost, *_as_strategic_cost — what something takes, rounded up;
+##     *_as_civil_carts_signed, *_as_strategic_carts_signed — a change, "+119 carts";
+##     *_as_civil_figure, *_as_strategic_figure — a store's figure without the word, a range's lower end;
 ##   *_signed — a signed whole number, "+2", "−21" (a real minus sign);
 ##   *_tenths — a signed figure in tenths, "+0.4" (a real minus sign);
 ##     *_figure_tenths drops a whole figure's ".0" ("−2");
@@ -363,6 +368,33 @@ const NAMED: Array[String] = ["regiment", "character", "manor", "works_manor", "
 	"seat", "trait", "story_title", "story_scene", "good", "hazard"]
 
 
+## The endings of a param that holds units of goods, each with its pool and how Carts writes it.
+const __CARTS: Dictionary = {
+	"_as_civil_carts_signed": ["civil", "signed"], "_as_strategic_carts_signed": ["strategic", "signed"],
+	"_as_civil_carts": ["civil", "stored"], "_as_strategic_carts": ["strategic", "stored"],
+	"_as_civil_cost": ["civil", "cost"], "_as_strategic_cost": ["strategic", "cost"],
+	"_as_civil_figure": ["civil", "figure"], "_as_strategic_figure": ["strategic", "figure"]}
+
+
+## `units` of goods in carts, with the word (words.carts, plural by the figure) but for a bare "figure".
+static func __carts(names: NameAnswers, ending: String, units: int) -> String:
+	if not __can_name(names, "cart", str(units)):
+		return str(units)
+	var pool: String = __CARTS[ending][0]
+	var figure := ""
+	match __CARTS[ending][1]:
+		"figure":
+			return Carts.stored(units, pool, names.tables())
+		"signed":
+			figure = Carts.signed(units, pool, names.tables())
+		"stored":
+			figure = Carts.stored(units, pool, names.tables())
+		"cost":
+			figure = Carts.cost(units, pool, names.tables())
+	var n := 1 if figure in ["1", "+1", "−1"] else 2
+	return String(TranslationServer.translate_plural("words.carts", "words.carts", n)).format({"figure": figure})
+
+
 static func __shown(names: NameAnswers, name: String, value: Variant) -> String:
 	# the case suffixes first, so a message under one is cased too
 	if name.ends_with("_lower"):
@@ -378,6 +410,9 @@ static func __shown(names: NameAnswers, name: String, value: Variant) -> String:
 	if name.ends_with("_from") or name.ends_with("_to"):
 		return __shown(names, name.trim_suffix("_from").trim_suffix("_to"), value)
 	var id := str(value)
+	for ending: String in __CARTS:
+		if name.ends_with(ending):   # ahead of _signed, which two of them end in too
+			return __carts(names, ending, int(value))
 	if name.ends_with("_signed"):
 		return ("+%d" % int(value)) if int(value) >= 0 else "−%d" % absi(int(value))
 	if name.ends_with("_figure_tenths"):

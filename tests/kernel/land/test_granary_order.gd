@@ -69,7 +69,7 @@ func test_it_is_refused_where_no_manor_can_take_one() -> void:
 func test_the_harvest_brings_what_the_steward_said() -> void:
 	var offer: Dictionary = __advice()[0]
 	assert_eq(Msg.key_of(offer["tradeoff"]), "order.tradeoff.granary_harvest")
-	var share := int(str(offer["tradeoff"]["params"]["harvest"]).replace(",", ""))
+	var share := int(offer["tradeoff"]["params"]["harvest_as_civil_carts"])
 	ManorBuildings.build(data, state, ManorBuildings.first_site(data, state, GRANARY), GRANARY, "test")
 	var before := float(state.metrics["grain"])
 	EventEffects.apply("harvest_works:the works", state, data)

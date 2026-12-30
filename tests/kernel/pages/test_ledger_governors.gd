@@ -257,6 +257,7 @@ func test_an_audit_of_an_honest_marshal_drops_once_the_line_moves() -> void:
 func test_an_audit_of_a_venal_man_stands_beside_his_word() -> void:
 	var st := Character.edit_of(s, String(s.council["steward"]))
 	st.traits = ["venal"]
+	s.metrics["lord_civil"] = 33.0   # a little enough take that both figures are 0.2 carts
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "workshop"}), s)
 	var row: Dictionary = WorkshopSystem.plan(data, s)[0]
 	var out := _link(Ledger.galaxy(data, s, {}), "converts_out", "workshop:%d" % cell)
@@ -267,7 +268,50 @@ func test_an_audit_of_a_venal_man_stands_beside_his_word() -> void:
 	var m: Missive = s.post.missives[-1]
 	var fact := m.fact("workshop:%d" % cell) as Missive.Audited
 	assert_eq(fact.claimed, int(row["claimed"]), "the letter keeps his word beside the truth")
-	assert_eq(Words.text(NameAnswers.of(data, s), fact.told()), "%s (he reported %s)" % [Msg.num(int(row["make"])), Msg.num(int(row["claimed"]))])
+	# 19 and 23 units are both 0.2 carts, so what was caught is told at its worth
+	var names := NameAnswers.of(data, s)
+	assert_eq(Words.text(names, fact.told()), "19 gold (he reported 23 gold)")
+	var total := m.fact("total") as Missive.Audited
+	assert_eq(Words.text(names, total.told()), "19 gold (he reported 23 gold)", "the total too")
+	assert_eq(Words.text(names, Missive.from_dict(m.to_dict()).fact("total").told()), "19 gold (he reported 23 gold)", "and in a save")
+	assert_eq(Words.text(names, out.accounts[0].text), "23 gold", "his word on the thread")
+	assert_eq(Words.text(names, out.accounts[1].text), "19 gold", "and the audit's figure beside it")
+
+
+## A flow with one account keeps its carts.
+func test_a_thread_that_is_not_split_keeps_its_carts() -> void:
+	var out := _link(Ledger.galaxy(data, s, {}), "converts_out", "workshop:%d" % cell)
+	assert_eq(out.accounts.size(), 1)
+	assert_eq(out.accounts[0].text, GoodsFigure.stored("strategic", out.flow()))
+
+
+## What a thing takes is rounded up, on the LEDGER as in LAWS: a workshop's civil goods and the court's ration.
+func test_what_is_taken_is_told_as_a_cost() -> void:
+	var g := Ledger.galaxy(data, s, {})
+	var row: Dictionary = WorkshopSystem.plan(data, s)[0]
+	var taken := g.links.filter(func(l: LedgerLink) -> bool:
+		return l.from == "type:civil_goods" and l.to == "workshop:%d" % cell)
+	assert_eq(taken.size(), 1)
+	assert_eq(taken[0].accounts[0].text, GoodsFigure.cost("civil", int(row["take"])), "the workshop's take")
+	var parts := LedgerResolvers.ration_parts(data, s)
+	var fed := g.links.filter(func(l: LedgerLink) -> bool:
+		return l.from == "type:civil_goods" and l.to.begins_with("peasants:"))
+	assert_gt(fed.size(), 0)
+	for l: LedgerLink in fed:
+		var part := int(parts[LedgerLinks.rest(l.to)])
+		assert_eq(l.accounts[0].text, GoodsFigure.cost("civil", part), "the court's ration")
+		assert_eq(Words.text(NameAnswers.of(data, s), l.accounts[0].text), LawWords.amount(NameAnswers.of(data, s), LawAhead.RATION, part))
+
+
+## A building's inputs bought from the stores are taken too, and two lines of a cost drawn as one stay one.
+func test_what_a_building_consumes_is_told_as_a_cost() -> void:
+	ManorBuildings.build(data, s, cell, "smithy", "a test smithy")
+	var rows := LedgerFlows.consumes(data, s, "building:%d:smithy" % cell, "strategic_goods")
+	assert_eq(rows.size(), 1)
+	assert_true(rows[0].cost)
+	var one := LedgerLink.Account.figure(12, "", 0, "strategic", true)
+	assert_eq(one.text, GoodsFigure.cost("strategic", 12))
+	assert_eq(one.plus(one).text, GoodsFigure.cost("strategic", 24))
 
 ## An audit of the other flow never lends its figures to this one.
 func test_an_audit_speaks_only_for_its_own_flow() -> void:

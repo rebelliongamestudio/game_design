@@ -56,8 +56,8 @@ func test_the_offer_of_rationing_says_what_it_saves_as_laws_does() -> void:
 	var concern: Dictionary = ConcernScanner._scan(s, data).filter(func(c: Dictionary) -> bool: return c["metric"] == "grain")[0]
 	var offer: Dictionary = gen._candidates_for(concern, s).filter(func(sug: Dictionary) -> bool: return sug["pitch_key"] == "grain_ration")[0]
 	var eaten := LawAhead.of(data, s, "grain_ration", "ration").monthly.filter(func(f: LawAhead.Figure) -> bool: return f.what == LawAhead.RATION)[0] as LawAhead.Figure
-	assert_eq(offer["tradeoff"]["params"], {"now": Msg.grouped(int(eaten.now)), "then": Msg.grouped(int(eaten.then)),
-		"saved": Msg.grouped(int(eaten.now - eaten.then))})
+	assert_eq(offer["tradeoff"]["params"], {"now_as_civil_cost": int(eaten.now), "then_as_civil_cost": int(eaten.then),
+		"saved_as_civil_cost": int(eaten.now - eaten.then)})
 	assert_gt(eaten.now, eaten.then)
 
 
@@ -276,7 +276,7 @@ func test_every_proposal_costs_what_it_says() -> void:
 			assert_eq(String(said["gold"]), Msg.grouped(absi(moved)), what)
 		if request.action_code == "GOODS_BUY":
 			bought = true
-			assert_eq(String(said["goods"]), Msg.grouped(roundi(after.metrics["grain"] - s.metrics["grain"])), what)
+			assert_eq(int(said["goods_as_civil_carts"]), roundi(after.metrics["grain"] - s.metrics["grain"]), what)
 	assert_true(bought, "grain was among them")
 
 

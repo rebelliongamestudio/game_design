@@ -147,7 +147,7 @@ func test_the_steward_accounts_for_the_month() -> void:
 	assert_eq(letters[0].facts.map(func(f: Missive.Fact) -> String: return f.key), ["own", "crown", "orders", "works", "next"])
 	var works: Dictionary = ((letters[0].facts[3] as Missive.Said).told() as Dictionary)["params"]
 	gut.p(__told(letters[0]))
-	assert_gt(int(String(Words.text(NameAnswers.of(data, s), works["goods"])).replace(",", "")), int(String(Words.text(NameAnswers.of(data, s), works["without"])).replace(",", "")))
+	assert_gt(int(works["goods_as_civil_carts"]), int(works["without_as_civil_carts"]))
 	assert_true(StoryWorks.site(data, s).stands, "the what-if left the realm as it was")
 	TranslationServer.set_locale("zh")
 	gut.p(__told(letters[0]))

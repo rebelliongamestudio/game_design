@@ -141,7 +141,7 @@ func test_an_answer_that_decrees_a_law_says_that_it_rides() -> void:
 	await wait_process_frames(3)
 	c.reply_buttons()[0].pressed.emit()
 	await wait_until(func() -> bool: return "Grain policy" in c.said_text(), 1.0)
-	assert_string_contains(c.said_text(), "Six thousand out of the stores")
+	assert_string_contains(c.said_text(), "Three hundred carts out of the stores")
 	assert_string_contains(c.said_text(), "Grain policy decreed release: %d couriers" % session.kernel.state.post.couriers.size())
 
 ## A long scene is read from its first word; what the answer brought is said
@@ -688,8 +688,8 @@ func test_buying_grain_names_the_whole_price_once() -> void:
 	session.run(&"start_campaign", [42])
 	var request := ActionRequest.make("GOODS_BUY", {"pool": "civil", "gold": 500})
 	var sug := {"seat": "chancellor", "request": request, "pitch_key": "buy_grain",
-		"tradeoff": Msg.make("order.tradeoff.dear_grain", {"goods": "500",
-			"what": Msg.make("order.tradeoff.stores_short", {"stores_line": "12,000", "short": "8,003"})})}
+		"tradeoff": Msg.make("order.tradeoff.dear_grain", {"goods_as_civil_carts": 500,
+			"what": Msg.make("order.tradeoff.stores_short", {"stores_line_as_civil_carts": 12000, "short_as_civil_cost": 8003})})}
 	var c := _scene_with([ConversationBeats.OfMinister.of("char_chancellor", "Grain?", [sug])], TickReport.new())
 	await wait_process_frames(2)
 	var had: float = session.kernel.state.metrics["treasury"]
@@ -698,7 +698,7 @@ func test_buying_grain_names_the_whole_price_once() -> void:
 	var whole := roundi(had - session.kernel.state.metrics["treasury"])
 	assert_string_contains(said, "Costs %d gold" % whole)
 	assert_eq(said.count("gold"), 1, said)
-	assert_string_contains(said, "500 civil goods")
+	assert_string_contains(said, "25 carts of civil goods")
 
 ## An event's choice says what it takes before it is taken, a debt in rubric, and
 ## says it anew when the treasury has changed under the open sheet.

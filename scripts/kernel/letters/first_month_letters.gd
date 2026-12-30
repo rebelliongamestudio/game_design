@@ -77,8 +77,8 @@ static func horse_fair_days(repo: DataRepository, state: GameState, arm: String)
 
 static func __account(repo: DataRepository, state: GameState) -> Missive:
 	var facts: Array[Missive.Fact] = [
-		__line("own", {"gold": __brought(state, "lord_gold"), "goods": __brought(state, "lord_civil")}),
-		__line("crown", {"gold": __brought(state, "treasury"), "goods": __brought(state, "grain")})]
+		__line("own", {"gold": Msg.num(__brought(state, "lord_gold")), "goods_as_civil_carts": __brought(state, "lord_civil")}),
+		__line("crown", {"gold": Msg.num(__brought(state, "treasury")), "goods_as_civil_carts": __brought(state, "grain")})]
 	var spent := __ordered(state, "treasury") + __ordered(state, "lord_gold")
 	if spent > 0:
 		facts.append(__line("orders", {"gold": Msg.num(spent)}))
@@ -87,7 +87,8 @@ static func __account(repo: DataRepository, state: GameState) -> Missive:
 		var bare := StateTx.trial(state)
 		bare.land.pull_down(works.cell, works.building)
 		facts.append(__line("works", {"manor": works.cell, "building": works.building,
-			"goods": Msg.num(__goods_of(repo, state, works.cell)), "without": Msg.num(__goods_of(repo, bare, works.cell))}))
+			"goods_as_civil_carts": __goods_of(repo, state, works.cell),
+			"without_as_civil_carts": __goods_of(repo, bare, works.cell)}))
 	facts.append(__line("next", {}))
 	return Missive.new(MissiveLog.FIRST_ACCOUNT, "truth", state.absolute_day(), MapManors.home_target(repo, state),
 		Msg.make("letter.title.first_account"), facts)
@@ -99,8 +100,8 @@ static func __line(what: String, said: Dictionary) -> Missive.Fact:
 
 
 ## What the month itself brought the purse, the king's own orders apart.
-static func __brought(state: GameState, purse: String) -> Variant:
-	return Msg.num(roundi(state.realm.purse_month[purse].gained()) if state.realm.purse_month.has(purse) else 0)
+static func __brought(state: GameState, purse: String) -> int:
+	return roundi(state.realm.purse_month[purse].gained()) if state.realm.purse_month.has(purse) else 0
 
 
 ## The gold the king's own orders took from the purse, net.

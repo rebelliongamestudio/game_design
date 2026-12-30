@@ -35,7 +35,7 @@ func test_minister_beats_group_concern_with_pitch() -> void:
 	assert_gt(beats.size(), 1)
 	var steward_beat := _beat_of("char_steward", beats)
 	assert_not_null(steward_beat, "steward speaks about grain")
-	assert_string_contains(_said(steward_beat.text, s), "Grain")
+	assert_string_contains(_said(steward_beat.text, s), "grain")
 	assert_gt(steward_beat.suggestions.size(), 0)
 	# no numeric metric values spoken beyond the template's own {value} fills:
 	assert_true(beats[-1] is ConversationBeats.OfSummary)

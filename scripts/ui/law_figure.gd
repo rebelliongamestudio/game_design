@@ -10,10 +10,10 @@ extends HBoxContainer
 
 
 ## `beside`: both sides are written, now and then; else only `then`.
-func show_figure(figure: LawAhead.Figure, beside: bool) -> void:
+func show_figure(names: NameAnswers, figure: LawAhead.Figure, beside: bool) -> void:
 	%What.text = LawWords.named(figure.what)
-	%Now.text = LawWords.amount(figure.what, figure.now) if beside else ""
-	%Then.text = LawWords.amount(figure.what, figure.then)
+	%Now.text = LawWords.amount(names, figure.what, figure.now) if beside else ""
+	%Then.text = LawWords.amount(names, figure.what, figure.then)
 	var way := signf(figure.then - figure.now) * figure.good if figure.moves() else 0.0
 	%Then.add_theme_color_override(&"font_color", better if way > 0.0 else worse if way < 0.0 else ink)
 

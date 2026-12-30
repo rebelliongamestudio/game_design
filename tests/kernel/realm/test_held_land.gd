@@ -141,13 +141,13 @@ func test_the_steward_the_card_and_the_ledger_say_what_the_purses_got() -> void:
 	var letter := MonthLetters.steward(repo, s, s.tick)
 	var params: Dictionary = letter.fact("province@" + home).text["params"]
 	var realm := RealmEconomy.realm_province(repo, s, home)
-	assert_eq([params["tax"], params["strategic"], params["civil"]], [Msg.num(realm.tax), Msg.num(realm.strategic), Msg.num(realm.civil)])
+	assert_eq([params["tax"], params["strategic_as_strategic_carts"], params["civil_as_civil_carts"]], [Msg.num(realm.tax), realm.strategic, realm.civil])
 	params = letter.fact("held@" + won).text["params"]
-	assert_eq([params["tax"], params["strategic"], params["civil"], params["share"]],
-		[Msg.num(share.tax), Msg.num(share.strategic), Msg.num(share.civil), 30])
+	assert_eq([params["tax"], params["strategic_as_strategic_carts"], params["civil_as_civil_carts"], params["share"]],
+		[Msg.num(share.tax), share.strategic, share.civil, 30])
 	params = MapCards.burg_card(repo, s, won).fact("taken_brings").text["params"]
-	assert_eq([params["tax"], params["strategic"], params["civil"], params["share"]],
-		[Msg.num(share.tax), Msg.num(share.strategic), Msg.num(share.civil), 30])
+	assert_eq([params["tax"], params["strategic_as_strategic_carts"], params["civil_as_civil_carts"], params["share"]],
+		[Msg.num(share.tax), share.strategic, share.civil, 30])
 	for pool: String in ["tax", "strategic", "civil"]:
 		var told := 0
 		for cell: int in HeldLand.cells_of(repo, s, won):
