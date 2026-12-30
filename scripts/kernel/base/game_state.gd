@@ -718,7 +718,7 @@ func fingerprints(known := false, remember := true) -> Dictionary[String, int]:
 		parts.append(factions[faction].fingerprint())
 	out["factions"] = hash(parts)
 	for subject in subjects():
-		out.merge(subject.fingerprints(known))
+		out.merge(subject.fingerprints(known, remember))
 	return out
 
 ## The saved fields that differ from what `fingerprints` said before, by name.
