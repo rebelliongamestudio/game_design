@@ -244,8 +244,10 @@ static func no_reason(reason: Variant) -> bool:
 ## Move a manor to a house. Refuses an unknown manor, an unknown house, a
 ## move to its present holder, and an empty reason — a manor that changed
 ## hands must be able to say why. Logs it as ChangeLog.OWNER.
+## `by_arms`: an occupation takes it or gives it back (SiegeSystem). Any other move is for good: no occupation that
+## had it gives it back.
 static func set_owner(repo: DataRepository, state: GameState, cell_id: int, family: String,
-		reason: Variant) -> bool:
+		reason: Variant, by_arms := false) -> bool:
 	if not is_manor(repo, cell_id) or no_reason(reason):
 		return false
 	if not is_known_house(repo, state, family):
@@ -254,6 +256,9 @@ static func set_owner(repo: DataRepository, state: GameState, cell_id: int, fami
 	if from == family:
 		return false
 	state.land.give(cell_id, family)
+	if not by_arms:
+		for town in Occupation.over(state, cell_id):
+			state.land.occupation_to_write(town).let_go_of(cell_id)
 	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.OWNER, reason).between(from, family))
 	# a war workshop's rate is the crown's order: it does not pass with the land
 	if family != crown(state):

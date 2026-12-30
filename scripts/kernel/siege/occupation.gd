@@ -19,7 +19,9 @@ var house := ""
 var host := ""
 var by: Variant = ""
 var day := 0
-## Manor cell (as a string) -> the house that held it before.
+## Manor cell (as a string) -> the house that held it before. Several towns may have taken the same manor: each has here
+## the house of the one before it, the first of them the house of old (SiegeSystem.__let_go). Null once the manor was given
+## to somebody else, or is another's for good: it goes nowhere as the occupation ends.
 var cells: Dictionary = {}
 @export_group(UNLESS_AT_REST)
 var stores := 0
@@ -90,6 +92,28 @@ func put_stores(units: int) -> void:
 func count_day() -> void:
 	touch()
 	days_held += 1
+
+
+## The house that held manor `cell` before is `house` from now on: who took it in between is gone.
+func now_before(cell: int, house: String) -> void:
+	touch()
+	cells[str(cell)] = house
+
+
+## Manor `cell` was given away since: the occupation's end does nothing to it.
+func let_go_of(cell: int) -> void:
+	touch()
+	cells[str(cell)] = null
+
+
+## The occupations that hold manor `cell` one over the other, as towns, the first to take it first. The last has it.
+static func over(state: GameState, cell: int) -> Array[String]:
+	var out: Array[String] = []
+	for id in state.land.occupied:
+		var occ := state.land.towns[id - Place.TOWN].occupation
+		if occ.cells.get(str(cell), null) != null:
+			out.append(occ.town)
+	return out
 
 
 ## Whether the occupation took manor `cell`.

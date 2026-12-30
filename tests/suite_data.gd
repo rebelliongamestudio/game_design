@@ -191,7 +191,7 @@ static func no_stores(state: GameState) -> void:
 
 ## `state` saved and loaded again, through JSON as a save file goes, on the same map.
 static func reloaded(state: GameState) -> GameState:
-	var out := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var out := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict(), "", false, true)))
 	if state.land.is_laid():
 		out.land.lay(state.land.map)
 	return out
