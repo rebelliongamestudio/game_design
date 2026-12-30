@@ -43,7 +43,7 @@ Each is placed with its rule for a screen switch (`place_overlay`, or `set_switc
 
 - the fact card (`MapDetailPanel`); a person's name on it opens their own page over the map (`CharacterDossier`, which `ShellBattles` holds). An order of a card that has a sheet (`OrderOffer.sheet`) opens it beside the column instead of being given at once (`OrderSheet`): what the order asks and brings, who could carry it out, and the button that gives it. A new kind of such an order is a class of its own, a `SheetOrder`, named in `OrderSheet.order_of`, and its facts come from the kernel as a card;
 - the hovered country (`CountryPanel`);
-- the regiments' order menu (`ArmyOrderMenu`).
+- the regiments' order menu (`ArmyOrderMenu`). It opens at the pointer, on whichever side covers no other unit's mark (`MenuSpot`, from `Map3DOrderView.other_mark_rects`): a menu takes every press inside it.
 
 The spies' order menu (`SpyOrderMenu`) follows the same view. The LEDGER has its own order menu (`LedgerOrderMenu`).
 
