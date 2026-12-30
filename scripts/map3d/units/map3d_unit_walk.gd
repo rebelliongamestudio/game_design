@@ -103,7 +103,9 @@ func find_ground(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, p
 func knows_ground() -> bool: return _stands.known()
 ## Where a camp known as `key`, whose site is `place` (world XZ), stands with `room` metres round it.
 func camp_stand(ctx: Map3DContext, key: String, place: Vector2, room: float) -> Vector2: return _stands.of(ctx, key, place, room)
-## The ground `key`, a unit or a camp, stood on is free again.
+## Takes the open ground `room` metres round `place` (world XZ) for `key`; false where it is not open.
+func claim_stand(ctx: Map3DContext, key: String, place: Vector2, room: float) -> bool: return _stands.claim(ctx, key, place, room)
+## The ground `key`, a unit, a camp or an engine, stood on is free again.
 func leave_stand(key: String) -> void: _stands.forget(key)
 
 

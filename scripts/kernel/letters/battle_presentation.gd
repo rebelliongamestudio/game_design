@@ -581,6 +581,10 @@ static func __rings(repo: DataRepository, state: GameState, realm: String) -> Ar
 		ring.at_pack = repo.burgs[rec.town].at
 		ring.ways = rec.entries.size()
 		ring.closed = rec.closed_ways()
+		ring.engines = rec.engines_built
+		var seen := Sight.seen_foes(repo, state)
+		ring.besiegers.assign(SiegeGround.stationed(repo, state, id).filter(func(code: String) -> bool:
+			return not Units.is_foe(state, code) or DevMode.on or code in seen))
 		out.append(ring)
 	out.sort_custom(func(a: BattleMapView.Ring, b: BattleMapView.Ring) -> bool: return a.town < b.town)
 	return out

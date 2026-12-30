@@ -503,6 +503,7 @@ A check at the border costs it time, not the war.
 - **A town the crown has taken** is held as long as a unit of the crown's own that can fight stands in it, and seen as the crown sees its own. What its land pays the king is in [ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §3, "Land taken by arms"; the town stores nothing for the crown while the province is the other side's.
 - **The town's card** says all this, whichever side has it (`OccupationCard`): since when, whose it was or who took it, and, in a rebel town, what holding it is worth in the war.
 - **A besieged town's card** says who besieges it, for how long, how many of the ways in are closed, how the walls look and how far the ladders are, for a town of the king's and for one he besieges. A siege between other realms is not told.
+- **The map shows the engines** of such a siege: while the besiegers have any standing, one or two trebuchets are drawn before the walls, on the side where the king sees besiegers.
 - **Far out the map marks the town** while a siege of the king's, or of a town of his, stands: a tower in a ring of as many pieces as it has ways in, those that are shut in ink.
 
 ### The king besieges a town

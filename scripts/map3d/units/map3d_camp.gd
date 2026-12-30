@@ -8,8 +8,7 @@ extends Node3D
 
 ## The camp's own render layer: the trodden earth is painted on everything else that lies in it.
 const LAYER := 1 << 10
-const TEXELS := 33  ## a side of the square of heights the shader reads
-const REACH := 1.25  ## half that square, over the ring: what leans on the stakes outside stands on it too
+const REACH := 1.25  ## half the square of heights the shader reads, over the ring: what leans on the stakes outside stands on it too
 const FIGURE := "infantry"  ## who lives in every camp, whatever its regiment's arm
 const MAN_M := 1.96  ## how high he stands in the model
 const TURN_S := 4.0  ## the two at sword practice change parts as often as this
@@ -69,10 +68,7 @@ static func of(p_size: String) -> Map3DCamp:
 func __find() -> void:
 	__mesh = find_children("camp_*", "MeshInstance3D", true, false)[0]
 	__mesh.layers = LAYER
-	for i in __mesh.mesh.get_surface_count():
-		var part := __mesh.mesh.surface_get_material(i).resource_name
-		__worn.append(materials[materials.find_custom(func(m: ShaderMaterial) -> bool: return m.resource_name == part)].duplicate())
-		__mesh.set_surface_override_material(i, __worn[i])
+	__worn = Map3DLaidGround.dress(__mesh, materials)
 	for spot: Node3D in find_children("Man_*", "Node3D", true, false):
 		var man := Man.new()
 		man.spot = spot
@@ -101,27 +97,10 @@ func lay(at: Vector2, k: float, height_at: Callable) -> void:
 	var level := float(height_at.call(at))
 	transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * k), Vector3(at.x, level, at.y))
 	var lift_at := func(p: Vector2) -> float: return (float(height_at.call(at + p * k)) - level) / k
-	var half := ring_m * REACH
-	var heights := PackedFloat32Array()
-	var low := 0.0
-	var high := 0.0
-	for z in TEXELS:
-		for x in TEXELS:
-			var lift: float = lift_at.call(Vector2(x, z) / (TEXELS - 1.0) * 2.0 * half - Vector2.ONE * half)
-			heights.append(lift)
-			low = minf(low, lift)
-			high = maxf(high, lift)
-	var image := Image.create_from_data(TEXELS, TEXELS, false, Image.FORMAT_RF, heights.to_byte_array())
-	image.convert(Image.FORMAT_RH)
-	var ground := ImageTexture.create_from_image(image)
-	for worn in __worn:
-		worn.set_shader_parameter("ground", ground)
-		worn.set_shader_parameter("ground_half", half)
-	var box := __mesh.mesh.get_aabb()
-	__mesh.custom_aabb = AABB(box.position + Vector3.UP * low, box.size + Vector3.UP * (high - low))
+	var lifts := Map3DLaidGround.lay(__worn, __mesh, ring_m * REACH, lift_at)
 	var earth: Decal = $Earth
-	earth.position.y = (low + high) * 0.5
-	earth.size.y = high - low + 2.0
+	earth.position.y = (lifts.x + lifts.y) * 0.5
+	earth.size.y = lifts.y - lifts.x + 2.0
 	for man in __men:
 		man.spot.position.y = man.up + float(lift_at.call(Vector2(man.spot.position.x, man.spot.position.z)))
 	if __hearth != null:

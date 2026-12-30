@@ -86,3 +86,15 @@ func test_the_map_is_told_of_the_siege() -> void:
 	var rings := BattlePresentation.map_snapshot(siege.repo, siege.state, realm).sieges
 	assert_eq(rings.size(), 1)
 	assert_eq([rings[0].town, rings[0].ways, rings[0].closed], [siege.town, siege.record().entries.size(), siege.record().closed_ways()])
+
+
+## The map's ring says how many engines stand there, and by whom of those the crown sees.
+func test_the_map_is_told_of_the_engines_and_the_besiegers_it_may_see() -> void:
+	siege.besiege([siege.near])
+	siege.until_open()
+	var realm := siege.repo.resolve_realm("player_realm")
+	var rings := BattlePresentation.map_snapshot(siege.repo, siege.state, realm).sieges
+	assert_eq([rings.size(), rings[0].town, rings[0].engines], [1, siege.town, 0])
+	assert_eq(rings[0].besiegers, [siege.near] as Array[String])
+	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).engines_built = 3
+	assert_eq(BattlePresentation.map_snapshot(siege.repo, siege.state, realm).sieges[0].engines, 3)
