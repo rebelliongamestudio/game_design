@@ -93,9 +93,9 @@ static func _write(state: GameState, resolved: String, target: float, applied: f
 		"metrics":
 			Purses.put(state, p[1], target, reason, by_king)
 		"opinion":
-			(state.characters[p[1]] as Character).change_opinion(roundi(applied), reason, state.tick)
+			Character.edit_of(state, p[1]).change_opinion(roundi(applied), reason, state.tick)
 		"attribute":
-			(state.characters[p[1]] as Character).change_attribute(p[2], roundi(applied), reason,
+			Character.edit_of(state, p[1]).change_attribute(p[2], roundi(applied), reason,
 				state.tick)
 		_:
 			state.world[resolved] = target

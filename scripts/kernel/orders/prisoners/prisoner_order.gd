@@ -55,10 +55,7 @@ func whole(commit: bool) -> OrderOutcome:
 
 func __commit(tx: StateTx, outcome: OrderOutcome) -> void:
 	tx.commit(["prisoner_batches", "prisoner_events", "military_cohorts", "military_rosters", "military_events", "metrics",
-		"world"], ["characters"])   # below: whoever holds one of them goes on holding the same
-	for person: String in state.characters:
-		(state.characters[person] as Character).opinion = (tx.work.characters[person] as Character).opinion
-		(state.characters[person] as Character).opinion_log = (tx.work.characters[person] as Character).opinion_log
+		"world"])
 	state.court.event_state_to_write().note_action(request.action_code, state.tick)
 	state.orders.file(outcome)
 

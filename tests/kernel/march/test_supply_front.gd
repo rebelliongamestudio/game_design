@@ -23,7 +23,7 @@ func before_each() -> void:
 	s = SuiteData.summoned(repo, SuiteData.campaign(repo, 42))
 	code = ""
 	town = ""
-	var m: Character = s.characters[String(s.council["marshal"])]
+	var m := Character.edit_of(s, String(s.council["marshal"]))
 	m.skills["sk_admin"] = 16
 	m.opinion = 50
 	m.traits = []

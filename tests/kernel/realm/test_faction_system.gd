@@ -60,10 +60,10 @@ func test_a_faction_is_founded_once() -> void:
 
 func test_commitment_follows_what_a_member_thinks_of_the_king() -> void:
 	FactionSystem.found(data, s, PARTY, "petition", 50, [CORINA])
-	s.characters[CORINA].opinion = -60
+	Character.edit_of(s, CORINA).opinion = -60
 	__month()
 	assert_eq(__party().members[CORINA].commitment, 52)
-	s.characters[CORINA].opinion = 100
+	Character.edit_of(s, CORINA).opinion = 100
 	__month()
 	assert_eq(__party().members[CORINA].commitment, 50)
 	for i in 20:
@@ -97,14 +97,14 @@ func test_it_draws_in_who_has_a_grievance_and_no_loyalty() -> void:
 	FactionSystem.found(data, s, PARTY, "grumbling", 60, [])
 	__month()
 	assert_eq(__party().member_ids(), [DUKE, CORINA] as Array[String])
-	s.characters[EDGAR].opinion = -60
-	s.characters[EDGAR].attributes.merge({"loyalty": 45, "ambition": 45}, true)
+	Character.edit_of(s, EDGAR).opinion = -60
+	Character.edit_of(s, EDGAR).attributes.merge({"loyalty": 45, "ambition": 45}, true)
 	__month()
 	assert_does_not_have(__party().member_ids(), EDGAR, "nobody has spoken to him")
 	RelationshipGraph.adjust(s, EDGAR, DUKE, 5.0, "a dinner", s.tick)
 	__month()
 	assert_has(__party().member_ids(), EDGAR)
-	s.characters["char_princess"].opinion = -100
+	Character.edit_of(s, "char_princess").opinion = -100
 	__month()
 	assert_does_not_have(__party().member_ids(), "char_princess", "Nora is loyal enough")
 
@@ -268,7 +268,7 @@ func test_the_houses_of_open_members_obstruct() -> void:
 
 
 func test_a_house_that_obstructs_holds_back_half_its_dues() -> void:
-	s.characters[CORINA].opinion = 50
+	Character.edit_of(s, CORINA).opinion = 50
 	var before := RealmEconomy.purses(data, s).houses
 	assert_eq(before["Ashvale"].withheld, 0)
 	__obstruct()
@@ -362,8 +362,8 @@ func test_the_queen_chooses() -> void:
 		events.apply_choice(case[0], one)
 		var members := one.realm.factions[PARTY].members
 		assert_eq(members.has(QUEEN), case[1], case[0])
-		one.characters[QUEEN].opinion = -100
-		one.characters[QUEEN].attributes.merge({"loyalty": 0, "ambition": 100}, true)
+		Character.edit_of(one, QUEEN).opinion = -100
+		Character.edit_of(one, QUEEN).attributes.merge({"loyalty": 0, "ambition": 100}, true)
 		one.tick = 21
 		FactionCourse.settle_month(data, one)
 		assert_eq(members.has(QUEEN), case[1], "and is not drawn in again: " + String(case[0]))
@@ -393,7 +393,7 @@ func test_the_queens_scene_knows_what_the_king_knows() -> void:
 	assert_eq(opens.call(s.copy()), "c0_27w")
 	var unseen := s.copy()
 	Faction.edit_of(unseen, PARTY).members[QUEEN].commitment = 0
-	unseen.characters[QUEEN].opinion = 100
+	Character.edit_of(unseen, QUEEN).opinion = 100
 	FactionCourse.settle_month(data, unseen)
 	assert_false(unseen.realm.factions[PARTY].members.has(QUEEN))
 	assert_eq(opens.call(unseen), "c0_27w", "she left it, and he never knew that she had stood in it")
@@ -401,7 +401,7 @@ func test_the_queens_scene_knows_what_the_king_knows() -> void:
 	assert_eq(opens.call(s.copy()), "c0_27k")
 	var cooled := s.copy()
 	Faction.edit_of(cooled, PARTY).members[QUEEN].commitment = 0
-	cooled.characters[QUEEN].opinion = 100
+	Character.edit_of(cooled, QUEEN).opinion = 100
 	FactionCourse.settle_month(data, cooled)
 	assert_eq(opens.call(cooled), "c0_27k")
 	FactionSystem.leave(data, s, PARTY, QUEEN, "bought")
@@ -515,7 +515,7 @@ func test_the_strongbox_and_the_knife_are_settled() -> void:
 		var one := s.copy()
 		one.metrics["treasury"] = 5000.0
 		one.court.event_state_to_write().flags.append_array(case[0])
-		one.characters["char_spymaster"].opinion = case[1]
+		Character.edit_of(one, "char_spymaster").opinion = case[1]
 		var offered := __c0_32(one)
 		assert_eq(offered, [case[2], case[3], "strike", "concede"], str(case))
 		if "c0_ledger_quill" in case[0]:
@@ -557,7 +557,7 @@ func __late(members: Array) -> void:
 	FactionSystem.found(data, s, PARTY, "petition", 60, members)
 	__party().heard.merge({"petition": 16, "obstruction": 18})
 	s.court.event_state_to_write().flags.append("petition_refused")
-	s.characters[DUKE].opinion = -40
+	Character.edit_of(s, DUKE).opinion = -40
 	s.tick = 26
 
 
@@ -577,7 +577,7 @@ func test_a_brother_who_was_kept_comes_with_a_candle() -> void:
 	for case: Array in [[0, "", [], "c0_36"], [-1, "", [], ""], [0, "open", [], "c0_36"], [0, "broken", [], ""],
 			[0, "kept", ["c0_attempt"], "c0_36k"], [0, "", ["c0_attempt", "knife_answered"], "c0_36"]]:
 		var one := s.copy()
-		one.characters[DUKE].opinion = __line() + int(case[0])
+		Character.edit_of(one, DUKE).opinion = __line() + int(case[0])
 		if case[1] != "":
 			one.court.promise(RoyalPromise.new(DUKE, "CHARACTER_REWARD", 20, 40))
 			one.court.settle_promise(one.court.promises.size() - 1, case[1])
@@ -597,7 +597,7 @@ func test_a_duke_nobody_stands_with_asks_what_becomes_of_him() -> void:
 			[["petition_refused", "struck_first"], [], "c0_37s"], [["petition_refused"], [CORINA, EDGAR], ""], [[], [], ""]]:
 		var one := s.copy()
 		one.court.event_state_to_write().flags.assign(case[0])
-		one.characters[CORINA].opinion = 60   # nobody is drawn in
+		Character.edit_of(one, CORINA).opinion = 60   # nobody is drawn in
 		for who: String in case[1]:
 			FactionSystem.join(one, PARTY, who, 60, "a friend still")
 		one.tick = 27
@@ -630,7 +630,7 @@ func test_no_scene_of_his_party_speaks_of_somebody_who_is_gone() -> void:
 		one.court.event_state_to_write().last_action_tick["SPY_MISSION"] = 27
 		FactionSystem.found(data, one, PARTY, "conspiracy" if case[1] == "conspiracy" else "petition", 75, [])
 		one.realm.factions[PARTY].heard.merge({"petition": 16, "obstruction": 18})
-		one.characters[DUKE].opinion = 60 if case[1] == "brothers" else -40
+		Character.edit_of(one, DUKE).opinion = 60 if case[1] == "brothers" else -40
 		for who: String in case[0]:
 			EventEffects.apply("leave_court:%s:gone" % who, one, data)
 		var due := EventEffects.apply("branch:c0_br_%s" % {"conspiracy": "conspiracy", "petition": "alone", "brothers": "brothers"}[case[1]], one, data)
@@ -685,7 +685,7 @@ func test_a_party_that_was_bought_off_is_spent() -> void:
 ## taken (StoryPeople).
 func test_an_ending_comes_before_the_chapter_is_over() -> void:
 	__late([])
-	s.characters[CORINA].opinion = 60   # nobody is drawn in
+	Character.edit_of(s, CORINA).opinion = 60   # nobody is drawn in
 	for month: int in [35, 36]:
 		var one := s.copy()
 		one.tick = month
@@ -701,7 +701,7 @@ func test_an_ending_comes_before_the_chapter_is_over() -> void:
 ## while the council has yet to answer what it brought before.
 func test_an_ending_waits_for_a_secret_and_for_the_council() -> void:
 	__conspire()
-	s.characters[DUKE].opinion = 100
+	Character.edit_of(s, DUKE).opinion = 100
 	s.tick = 27
 	FactionCourse.settle_month(data, s)
 	assert_eq(__due(s), [], "the king has not heard of the conspiracy")
@@ -763,12 +763,12 @@ func test_the_story_ends_as_the_king_answered() -> void:
 ## save remembers it.
 func test_a_brother_sent_away_does_not_come_again() -> void:
 	__late([CORINA])
-	s.characters[DUKE].opinion = 100
+	Character.edit_of(s, DUKE).opinion = 100
 	__month()
 	assert_eq(__due(s), ["c0_36"])
 	__answer(s, "c0_36", "refuse")
 	assert_eq(__party().members[DUKE].commitment, 73, "what he had left, and 15")
-	s.characters[DUKE].opinion = 100
+	Character.edit_of(s, DUKE).opinion = 100
 	s = SuiteData.reloaded(s)
 	__month()
 	assert_eq(__due(s), [])

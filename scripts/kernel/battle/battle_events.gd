@@ -410,7 +410,7 @@ static func _apply_special(repo: DataRepository, state: GameState, battle: Battl
 			if row.effect == "organize":
 				var person: Character = state.characters.get(event.commander_id) as Character
 				if person != null and int(person.attributes.get("vanity", 0)) > int(repo.bal("battle_event_vanity_threshold")):
-					person.change_opinion(int(repo.bal("battle_event_refused_charge_opinion")), reason, state.tick)
+					Character.edit_of(state, person.id).change_opinion(int(repo.bal("battle_event_refused_charge_opinion")), reason, state.tick)
 		"reserve":
 			battle.ground.reserves[unit] = {"since_day": state.absolute_day(), "reason": reason}
 			_consume_reinforcement(battle, unit)

@@ -256,11 +256,11 @@ func test_it_is_offered_and_taken_only_while_an_enemy_is_known() -> void:
 
 func test_only_those_still_at_court_remember_it() -> void:
 	var gone: String = __kin()[0]
-	(s.characters[gone] as Character).flags.append(Character.LEFT_COURT)
+	Character.edit_of(s, gone).flags.append(Character.LEFT_COURT)
 	var before := (s.characters[gone] as Character).opinion
 	actions.execute(__order(), s)
 	__ride()
 	assert_eq((s.characters[gone] as Character).opinion, before)
 	for who: String in __kin():
-		(s.characters[who] as Character).flags.append(Character.LEFT_COURT)
+		Character.edit_of(s, who).flags.append(Character.LEFT_COURT)
 	assert_null(ScorchedLand.terms(repo, s, province).fact("waste_house"), "nobody of the house is left to mind")

@@ -776,7 +776,7 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 			var promise := state.court.settle_promise(at, RoyalPromise.BROKEN)
 			var who := promise.to
 			if state.characters.has(who):
-				var c: Character = state.characters[who]
+				var c := Character.edit_of(state, who)
 				c.change_opinion(int(data.bal("promise_broken_opinion")),
 					Msg.make("opinion.reason.promise_broken", {"code": promise.order}), state.tick)
 				if not "grudge" in c.flags:

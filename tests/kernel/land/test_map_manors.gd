@@ -295,7 +295,7 @@ func test_the_price_is_the_value_marked_up_by_the_houses_coolness() -> void:
 	assert_almost_eq(ManorPrice.price_of(r, s, 1), 81.0, 0.001)
 	assert_almost_eq(ManorPrice.sell_price_of(r, s, 1), 50.0, 0.001)
 	# A hostile house asks the full markup: opinion -100 -> coolness 1 -> x 1.5.
-	(s.characters["steward"] as Character).opinion = -100
+	Character.edit_of(s, "steward").opinion = -100
 	assert_almost_eq(ManorPrice.price_of(r, s, 1), 106.0, 0.001, "70.8 x 1.5 = 106.2")
 	# Buildings raise the value by half what they cost to raise — the CIVIL
 	# cost: a mill (30) adds 15 to the base before the land factor.

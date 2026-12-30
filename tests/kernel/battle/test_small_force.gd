@@ -27,7 +27,7 @@ func _field(ours: int, theirs: int, arms: Array = ["infantry"]) -> Dictionary:
 func _soldier(f: Dictionary) -> String:
 	var ids: Array = f.state.characters.keys().filter(func(id: String) -> bool: return id != "you" and not f.repo.story_needs.has(id))
 	ids.sort()
-	var man: Character = f.state.characters[ids[0]]
+	var man := Character.edit_of(f.state, ids[0])
 	man.skills["sk_martial"] = 50
 	man.attributes["boldness"] = 50
 	man.attributes["prestige"] = 50
@@ -136,7 +136,7 @@ func test_a_chance_is_told_in_words() -> void:
 func test_the_commander_picks_of_himself() -> void:
 	var f := _field(150, 200)
 	assert_eq(SmallForce.pick(f.repo, f.state, f.battle), SmallForce.HARRY)
-	f.state.characters[f.battle.att.commander].skills["sk_martial"] = 80
+	Character.edit_of(f.state, f.battle.att.commander).skills["sk_martial"] = 80
 	assert_eq(SmallForce.pick(f.repo, f.state, f.battle), SmallForce.NIGHT_RAID)
 	f = _field(150, 400)
 	assert_eq(SmallForce.pick(f.repo, f.state, f.battle), SmallForce.BREAK_OUT)

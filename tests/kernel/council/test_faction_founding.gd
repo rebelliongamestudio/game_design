@@ -34,7 +34,7 @@ func after_each() -> void:
 
 ## The king's decision has cost him `points` with `who` on `axis`, and `who` thinks nothing of him.
 func __wrong(who: String, axis: String, points := 45) -> void:
-	var c: Character = s.characters[who]
+	var c := Character.edit_of(s, who)
 	c.opinion = -10 + points
 	c.change_opinion(-points, Msg.make(OpinionDrift.REASON, {"label": "the levy", "stance": "opposes", "axis": axis}), s.tick)
 
@@ -81,7 +81,7 @@ func test_a_grievance_is_what_a_year_of_decisions_took_on_one_axis() -> void:
 
 func test_nobody_who_thinks_well_of_the_king_has_one() -> void:
 	__wrong(STEWARD, "militarism")
-	s.characters[STEWARD].opinion = 1
+	Character.edit_of(s, STEWARD).opinion = 1
 	assert_false(Grievances.has(data, s, STEWARD, data.factions[WEARY]))
 
 
@@ -103,7 +103,7 @@ func test_one_alone_founds_nothing_unless_nothing_stops_him() -> void:
 	__wrong(STEWARD, "militarism")
 	__found()
 	assert_eq(s.realm.factions.size(), 0)
-	(s.characters[STEWARD] as Character).traits.append("amb_ruthless")
+	Character.edit_of(s, STEWARD).traits.append("amb_ruthless")
 	__found()
 	assert_eq(s.realm.factions[WEARY].member_ids(), [STEWARD] as Array[String])
 	__month()
@@ -113,14 +113,14 @@ func test_one_alone_founds_nothing_unless_nothing_stops_him() -> void:
 ## Lord Edgar has no seat, so no decision moves him; he is the Marshal's kinsman, and leans his way.
 func test_somebody_without_a_seat_stands_with_his_kin() -> void:
 	__wrong(MARSHAL, "tax_incidence")
-	s.characters[EDGAR].opinion = 5
+	Character.edit_of(s, EDGAR).opinion = 5
 	__found()
 	assert_eq(s.realm.factions.size(), 0, "he thinks well of the king")
-	s.characters[EDGAR].opinion = -5
-	(s.characters[EDGAR] as Character).hold(true)
+	Character.edit_of(s, EDGAR).opinion = -5
+	Character.edit_of(s, EDGAR).hold(true)
 	__found()
 	assert_eq(s.realm.factions.size(), 0, "he is in a cell")
-	(s.characters[EDGAR] as Character).hold(false)
+	Character.edit_of(s, EDGAR).hold(false)
 	__found()
 	assert_eq(s.realm.factions["lords_burden"].member_ids(), [EDGAR, MARSHAL] as Array[String])
 
@@ -133,7 +133,7 @@ func test_one_whose_demand_is_met_does_not_form() -> void:
 func test_one_stands_at_a_time_and_each_forms_once() -> void:
 	__weary()
 	__wrong(SPYMASTER, "centralism")
-	s.characters[SPYMASTER].traits.append("amb_ruthless")
+	Character.edit_of(s, SPYMASTER).traits.append("amb_ruthless")
 	__found()
 	assert_eq(s.realm.factions.keys(), [WEARY])
 	FactionSystem.end(data, s, WEARY, "over")
@@ -154,7 +154,7 @@ func test_it_is_over_when_it_has_what_it_asked_for() -> void:
 
 func test_it_is_over_when_its_leader_has_made_peace_with_the_king() -> void:
 	__weary()
-	s.characters[STEWARD].opinion = int(data.bal("faction_found_peace_opinion"))
+	Character.edit_of(s, STEWARD).opinion = int(data.bal("faction_found_peace_opinion"))
 	__month()
 	assert_eq(__reason_over(WEARY), "faction.reason.made_peace")
 
@@ -173,7 +173,7 @@ func test_none_obstructs_without_the_letter_that_warned_of_it() -> void:
 	__weary()
 	FactionSystem.join(s, WEARY, QUEEN, 90, "she signed too")
 	for who: String in [STEWARD, CHAPLAIN, QUEEN]:
-		s.characters[who].opinion = -80
+		Character.edit_of(s, who).opinion = -80
 	var told: Array[String] = []
 	var season := 0
 	for i in 20:
@@ -279,7 +279,7 @@ func test_nobody_of_the_dukes_party_founds_another() -> void:
 func test_nobody_founds_one_whom_the_duke_may_yet_draw_in() -> void:
 	FactionSystem.found(data, s, DUKES, "grumbling", 60, [])
 	__wrong(MARSHAL, "centralism")
-	(s.characters[MARSHAL] as Character).traits.append("amb_ruthless")
+	Character.edit_of(s, MARSHAL).traits.append("amb_ruthless")
 	__found()
 	assert_false(s.realm.factions.has("old_liberties"))
 	var bought := s.copy()

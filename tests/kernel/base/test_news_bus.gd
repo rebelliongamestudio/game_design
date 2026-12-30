@@ -255,11 +255,12 @@ func test_a_commit_brings_what_the_woken_wrote() -> void:
 	StateRecord.on_shared_write = suite
 	assert_eq(heard.size(), 1, "who carries a field by hand and has news posted must say who brings it")
 	var tx := StateTx.begin(state)
-	(tx.work.characters.values()[0] as Character).opinion += 1
+	Character.edit_of(tx.work, tx.work.characters.keys()[0]).opinion += 1
 	tx.work.day += 1
-	var found := tx.changed_fields()
-	found.sort()
-	assert_eq(found, ["characters", "day"] as Array[String], "people are looked into")
+	assert_eq(tx.changed_fields(), ["day"] as Array[String], "people are records: none of the fields looked into")
+	var id := String(tx.work.characters.keys()[0])
+	tx.commit(["day"])
+	assert_same(state.characters[id], tx.work.characters[id], "and the commit brings the one written")
 
 
 ## An inbox is empty once it is read, so a subject of the game's says when it was given news it has no use for.

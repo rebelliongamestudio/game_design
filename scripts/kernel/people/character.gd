@@ -86,8 +86,12 @@ func to_dict() -> Dictionary:
 
 static func from_dict(d: Dictionary) -> Character:
 	var c := Character.new()
-	c.read(GameState.decode_values(d))
+	c.read(d)
 	return c
+
+## Of a row as `to_dict` writes it, its numbers encoded.
+func read(d: Dictionary) -> void:
+	super(GameState.decode_values(d))
 
 
 func clone() -> Character:
@@ -96,4 +100,8 @@ func clone() -> Character:
 
 ## The person `id` of `state`, to be written; null for none (StateRecord, "SHARING").
 static func edit_of(state: GameState, id: String) -> Character:
-	return StateRecord.edit(state.characters, id) as Character
+	if not state.characters.has(id):
+		return null
+	var person := StateRecord.edit(state.characters, id) as Character
+	person.touch()
+	return person

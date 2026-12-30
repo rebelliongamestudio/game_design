@@ -20,7 +20,7 @@ func _field() -> Dictionary:
 	f["commander"] = BattleEnvoys.speaker(f.repo, s, f.battle, "def")
 	f["other"] = f.men[1] if f.men[0] == f.commander else f.men[0]
 	for id: String in f.men + BattleParley.champions(f.repo, s, f.battle, "att"):
-		var c: Character = s.characters[id]
+		var c := Character.edit_of(s, id)
 		c.traits = []
 		c.attributes.merge({"boldness": 0, "temper": 0, "prestige": 50}, true)
 	for code: String in f.battle.att.units + f.battle.def.units:
@@ -96,8 +96,8 @@ func test_a_banneret_is_raised_once_in_his_life() -> void:
 	var man := String(f.other)
 	var other := String(f.commander)
 	var c: Character = f.state.characters[man]
-	var envious: Character = f.state.characters[other]
-	var kinsman: Character = f.state.characters["char_marshal"]
+	var envious := Character.edit_of(f.state, other)
+	var kinsman := Character.edit_of(f.state, "char_marshal")
 	kinsman.family_name = c.family_name
 	envious.family_name = "Elsewhere"
 	var before := [c.opinion, kinsman.opinion, envious.opinion]
@@ -128,8 +128,8 @@ func test_the_commander_raises_others_never_himself() -> void:
 
 func test_a_man_of_less_prestige_does_not_mind() -> void:
 	var f := _field()
-	(f.state.characters[f.men[1]] as Character).attributes["prestige"] = 49
-	(f.state.characters[f.men[1]] as Character).family_name = "Elsewhere"
+	Character.edit_of(f.state, f.men[1]).attributes["prestige"] = 49
+	Character.edit_of(f.state, f.men[1]).family_name = "Elsewhere"
 	assert_eq(BattleKingsRite.slighted(f.repo, f.state, f.battle, f.men[0]), [])
 	assert_eq(BattleKingsRite.slighted(f.repo, f.state, f.battle, f.men[1]), [f.men[0]])
 
@@ -228,9 +228,9 @@ func test_a_strike_finds_the_enemy_unready_and_costs_the_kings_honour() -> void:
 	var f := _field()
 	var seats: Dictionary = f.state.council
 	for seat: String in seats:
-		(f.state.characters[seats[seat]] as Character).attributes.merge({"piety": 0, "integrity": 0}, true)
-	var pious: Character = f.state.characters[seats["chaplain"]]
-	var honest: Character = f.state.characters[seats["marshal"]]
+		Character.edit_of(f.state, seats[seat]).attributes.merge({"piety": 0, "integrity": 0}, true)
+	var pious := Character.edit_of(f.state, seats["chaplain"])
+	var honest := Character.edit_of(f.state, seats["marshal"])
 	pious.attributes["piety"] = 60
 	honest.attributes["integrity"] = 60
 	var before := [pious.opinion, honest.opinion, float(f.state.metrics["legitimacy"])]

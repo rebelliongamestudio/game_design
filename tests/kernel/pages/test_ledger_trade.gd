@@ -24,7 +24,7 @@ func _links(g: LedgerPicture, type: String) -> Array:
 
 ## The steward runs the tolls in full and honestly (carry 7).
 func _able_honest_steward() -> Character:
-	var c: Character = s.characters[String(s.council["steward"])]
+	var c := Character.edit_of(s, String(s.council["steward"]))
 	c.skills["sk_steward"] = 16
 	c.opinion = 50
 	c.traits = []

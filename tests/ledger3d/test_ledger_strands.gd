@@ -17,7 +17,7 @@ func before_each() -> void:
 	state.metrics["strategic"] = 1000000.0
 	for c in state.regiments.keys():
 		Regiment.edit_of(state, c).supplies = 0
-	var m: Character = state.characters[String(state.council["marshal"])]
+	var m := Character.edit_of(state, String(state.council["marshal"]))
 	m.skills["sk_admin"] = 16
 	m.opinion = 50
 	m.traits = ["venal"]

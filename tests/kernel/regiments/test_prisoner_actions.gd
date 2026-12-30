@@ -112,9 +112,8 @@ func test_invalid_typed_response_and_outsider_settlement_are_atomic() -> void:
 	assert_eq(state.to_dict(), before)
 
 
-## Settled at once, for the king can speak to their guards: what the captives' house thinks of him moves, and it is the
-## same person as before, whom others may hold.
-func test_a_house_thinks_of_the_terms_and_its_people_stay_the_same() -> void:
+## Settled at once, for the king can speak to their guards: what the captives' house thinks of him moves.
+func test_a_house_thinks_of_the_terms() -> void:
 	state.metrics.treasury = 10
 	(StateRecord.edit(state.military_cohorts, "source") as MilitaryCohort).family_name = "Ardmoor"
 	var kin := Character.new()
@@ -127,6 +126,6 @@ func test_a_house_thinks_of_the_terms_and_its_people_stay_the_same() -> void:
 	var before := kin.opinion
 	assert_true(_act("PRISONER_SETTLE", {"proposal_id": proposal.id}).ok)
 	assert_eq(PrisonerProposal.find(state, proposal.id).status, "fulfilled")
-	assert_eq(kin.opinion - before, repo.prisoner_terms["release"].family_opinion)
-	assert_ne(kin.opinion, before)
-	assert_same(state.characters["kin"], kin)
+	var after := state.characters["kin"].opinion   # read again: the settlement writes a record of its own
+	assert_eq(after - before, repo.prisoner_terms["release"].family_opinion)
+	assert_ne(after, before)

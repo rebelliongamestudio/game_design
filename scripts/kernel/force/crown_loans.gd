@@ -316,7 +316,7 @@ static func settle_month(repo: DataRepository, state: GameState, income: int) ->
 	var debt := owed_total(state)
 	var chaplain := String(state.council.get("chaplain", ""))
 	if debt > 0 and debt > int(repo.bal("loan_church_months")) * income and state.characters.has(chaplain):
-		(state.characters[chaplain] as Character).change_opinion(int(repo.bal("loan_church_opinion")),
+		Character.edit_of(state, chaplain).change_opinion(int(repo.bal("loan_church_opinion")),
 			Msg.make("opinion.reason.crown_in_debt", {"gold": debt}), state.tick)
 	return lines
 
@@ -397,7 +397,7 @@ static func __remember(repo: DataRepository, state: GameState, lender: String, m
 			HouseContract.remember(repo, state, lender, memory, why)
 		"guilds":
 			if state.characters.has(GUILDMASTER):
-				(state.characters[GUILDMASTER] as Character).change_opinion(memory, why, state.tick)
+				Character.edit_of(state, GUILDMASTER).change_opinion(memory, why, state.tick)
 		"realm":
 			ForeignCourts.move(repo, state, lender, standing, why)
 

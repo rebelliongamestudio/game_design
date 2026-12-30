@@ -50,7 +50,7 @@ func test_a_save_keeps_the_houses() -> void:
 func test_a_renamed_royal_house_owes_nothing() -> void:
 	var was := MapManors.crown(s)
 	s.house_was = was
-	(s.characters["you"] as Character).family_name = "Newname"
+	Character.edit_of(s, "you").family_name = "Newname"
 	var all := HouseContract.houses(data, s)
 	assert_false(was in all)
 	assert_false("Newname" in all)
@@ -429,7 +429,7 @@ func test_a_councillor_appointed_later_speaks_for_his_house_at_once() -> void:
 	var m := RealmEconomy.purses(data, s).houses[silent]
 	assert_gt(m.withheld, 0)
 	assert_eq(m.withheld, HouseContract.month(data, m.tax, HouseContract.purse_of(s, silent), -100).withheld)
-	s.characters["zz_new"].opinion = 0
+	Character.edit_of(s, "zz_new").opinion = 0
 	assert_eq(RealmEconomy.purses(data, s).houses[silent].withheld, 0, "and his opinion now")
 
 func test_the_houses_regards_are_each_houses_own() -> void:
