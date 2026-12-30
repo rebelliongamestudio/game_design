@@ -9,11 +9,21 @@ func subject() -> String:
 	return NAME
 
 
-## The ends of the day's battles, read as the raids' day is over.
-static func battles_over(state: GameState) -> Array[BattleNews]:
-	var out: Array[BattleNews] = []
+## What came of the day's battles, read as the raids' day is over.
+class Heard:
+	extends RefCounted
+	var over: Array[BattleNews.Over] = []
+	var left: Array[UnitLeft] = []
+
+
+static func of_battles(state: GameState) -> Heard:
+	var out := Heard.new()
 	for news in NewsBus.collect(state, NAME):
+		if news is UnitLeft:
+			out.left.append(news)
+		elif not news is BattleOver:
+			NewsBus.not_expected(NAME, news)
 		# one called off as its town fell never counted here
-		if (news as BattleOver).in_the_fighting():
-			out.append((news as BattleOver).end)
+		elif (news as BattleOver).in_the_fighting():
+			out.over.append((news as BattleOver).end)
 	return out

@@ -333,7 +333,7 @@ A subject that needs an answer calls one that stands below it. What has *happene
 
 | Class | What it is |
 |---|---|
-| `News` | one thing that has happened: a class with its fields, numbers and codes. It carries the day, and how far the day had come |
+| `News` | one thing that has happened: a class with its fields: numbers and codes, or a copy of a record. It carries the day, and how far the day had come |
 | `NewsListener` | a subject that hears: its name, and what it does when it is woken. It holds nothing |
 | `NewsTable` | who hears of what, and how. The game's own is `NewsRegister` (`month/`), which may name every subject |
 | `NewsBox` | the inboxes, `state.news_box`: saved rows, absent from a save while nothing waits |
@@ -361,7 +361,8 @@ is an error that says how it came about.
 **Copies.** The bus keeps nothing of a reign, so what is posted into a copy is told there alone, inboxes included,
 even while the state it was copied from is in the middle of telling something.
 
-To add a thing that can happen: a class of `News` and a row in `NewsRegister`. `tests/kernel/base/test_news_bus.gd`
+To add a thing that can happen: a class of `News` and a row in `NewsRegister`. A subject that is given a second kind must
+tell the kinds apart as it reads its inbox, and report one it has no use for (`NewsBus.not_expected`). `tests/kernel/base/test_news_bus.gd`
 fails for a class that stands in no row, and for a row nobody hears.
 
 ## 6. One day

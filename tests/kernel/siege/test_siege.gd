@@ -805,7 +805,7 @@ func test_relief_force_joins_battle_and_can_lift_siege() -> void:
 		s.day = 1 + (absolute - 1) % Calendar.DAYS_PER_TICK
 		ArmyMarch.march_day(repo, s)
 		var today := BattleDay.settle_day(repo, s)
-		WarBeats.settle_day(repo, s, today)
+		WarBeats.settle_day(repo, s)
 		ev.append_array(today)
 	assert_eq(_of(ev, "error"), [], "each observed battle day completes")
 	for e in ev:
@@ -986,12 +986,12 @@ func test_a_beaten_holding_host_still_pays_spoils_and_frees_the_town() -> void:
 	var battle_id := battle.id
 	var strategic := float(s.metrics["strategic"])
 	var spoils: Array = []
-	assert_eq(_of(RaidSystem.settle_day(repo, s, fight), "raid_spoils").size(), 0, "spoils wait for a beaten column to leave")
+	assert_eq(_of(RaidSystem.settle_day(repo, s), "raid_spoils").size(), 0, "spoils wait for a beaten column to leave")
 	# Each column that fights breaks; the host is beaten once half of it has.
 	while not battle.flight.routed_side != "" and s.day < Calendar.DAYS_PER_TICK:
 		s.day += 1
 		fight = BattleDay.settle_day(repo, s)
-		spoils.append_array(_of(RaidSystem.settle_day(repo, s, fight), "raid_spoils"))
+		spoils.append_array(_of(RaidSystem.settle_day(repo, s), "raid_spoils"))
 	assert_eq(battle.flight.routed_side, "att")
 	assert_eq(BattleOrders.kind(battle, "att"), "retreat")
 	var beaten_on := s.absolute_day()
@@ -1009,7 +1009,7 @@ func test_a_beaten_holding_host_still_pays_spoils_and_frees_the_town() -> void:
 		fight = BattleDay.settle_day(repo, s)
 		endings.append_array(_of(fight, "end").filter(func(event: BattleNews) -> bool: return event.battle_id == battle_id))
 		liberated.append_array(_of(HostSieges.settle_day(repo, s, fight), "siege_liberated"))
-		spoils.append_array(_of(RaidSystem.settle_day(repo, s, fight), "raid_spoils"))
+		spoils.append_array(_of(RaidSystem.settle_day(repo, s), "raid_spoils"))
 		if Battle.by_id(s, battle_id) == null:
 			break
 	assert_eq(endings.size(), 1, "the original battlefield ends after actual separation")
@@ -1017,7 +1017,8 @@ func test_a_beaten_holding_host_still_pays_spoils_and_frees_the_town() -> void:
 		assert_eq(String(endings[0]["why"]), "rout_attacker", "the saved rout cause survives until separation")
 	assert_eq(spoils.size(), 1, "the beaten host pays spoils exactly once")
 	assert_eq(float(s.metrics["strategic"]), strategic + 300.0, "600 x 500 / 1000")
-	assert_eq(_of(RaidSystem.settle_day(repo, s, fight), "raid_spoils").size(), 0, "replaying the terminal battle cannot pay spoils again")
+	Play.tell(repo, s, fight)
+	assert_eq(_of(RaidSystem.settle_day(repo, s), "raid_spoils").size(), 0, "replaying the terminal battle cannot pay spoils again")
 	assert_eq(liberated.size(), 1, "the town is freed once when the holding host withdraws")
 	for c: int in before:
 		assert_eq(MapManors.owner_of(repo, s, c), before[c], "manor %d back to its house" % c)

@@ -262,6 +262,19 @@ func test_a_commit_brings_what_the_woken_wrote() -> void:
 	assert_eq(found, ["characters", "day"] as Array[String], "people are looked into")
 
 
+## An inbox is empty once it is read, so a subject of the game's says when it was given news it has no use for.
+func test_the_games_subjects_report_a_kind_they_were_never_taught() -> void:
+	NewsBus.use(NewsTable.new([RaidListener, StoryNews, LettersNews, OutsideNews], {LineCut: {RaidListener: NewsTable.ON_TURN,
+		StoryNews: NewsTable.ON_TURN, LettersNews: NewsTable.ON_TURN, OutsideNews: NewsTable.ON_TURN}}))
+	_post(LineCut.new())
+	RaidListener.units_left(state)
+	StoryNews.of_battles(state)
+	LettersNews.battles_called_off(state)
+	OutsideNews.battles_over(state)
+	assert_eq(faults, ["raids", "story", "letters", "outside"].map(func(who: String) -> String:
+		return "%s is given LineCut and does nothing with it" % who))
+
+
 ## The game's own table: every class of news there is stands in a row, and each row has somebody who hears it.
 func test_the_games_table_is_sound() -> void:
 	var all: Array[Script] = []

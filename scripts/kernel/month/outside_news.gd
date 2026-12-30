@@ -13,5 +13,8 @@ func subject() -> String:
 static func battles_over(state: GameState) -> Array[BattleNews]:
 	var out: Array[BattleNews] = []
 	for news in NewsBus.collect(state, NAME):
-		out.append((news as BattleOver).end)
+		if news is BattleOver:
+			out.append((news as BattleOver).end)
+		else:
+			NewsBus.not_expected(NAME, news)
 	return out
