@@ -92,7 +92,7 @@ static func plan(fall: Map3DPiece.Fall, at_s: float, clear_s: float, ends: float
 	var ready := maxf(fall.down_s + LookTables.number("map3d_down_lies_s"), clear_s)
 	var left := maxf(ends - ready, 0.1)
 	var need := (rise_s + stand_s) / fall.pace + walk_s
-	fall.up_s = ready + late * minf(LookTables.number("map3d_down_apart_s"), maxf(left - need, left * 0.2))
+	fall.up_s = ready + late * minf(LookTables.number("map3d_down_apart_s"), maxf(left - need, left * 0.08))
 	fall.hurry = maxf(1.0, need / (ends - fall.up_s))
 	fall.risen_s = fall.up_s + rise_s / fall.pace / fall.hurry
 	fall.afoot_s = fall.risen_s + stand_s / fall.pace / fall.hurry
