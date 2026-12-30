@@ -3410,6 +3410,24 @@ msgstr "He puts his hat on and has the map open before you have crossed the room
 msgid "council.template.event_c0_01ae_send_foot.any.0.text"
 msgstr "They had their boots on, he says. They were through the gate within the hour, with the grain carts behind them."
 
+msgid "council.template.event_c0_01h_home.any.0.text"
+msgstr "The Marshal is folding the letter before you have finished. The order goes today, he says. They will be glad of a roof."
+
+msgid "council.template.event_c0_01h_show_me.any.0.text"
+msgstr "He moves the letter aside and puts his finger on the map where they stand. Where they go from there is for you to say."
+
+msgid "council.template.event_c0_01h_stay.any.0.text"
+msgstr "He nods. Then he will watch the stores that feed them, he says, and write when they run low. He asks you to read that letter the day it comes."
+
+msgid "council.template.event_c0_01hs_home.any.0.text"
+msgstr "The Marshal is folding the letter before you have finished. The order goes today, he says. They will be glad of a roof."
+
+msgid "council.template.event_c0_01hs_show_me.any.0.text"
+msgstr "He moves the letter aside and puts his finger on the map where they stand. Where they go from there is for you to say."
+
+msgid "council.template.event_c0_01hs_stay.any.0.text"
+msgstr "He nods. Then he will watch the stores that feed them, he says, and write when they run low. He asks you to read that letter the day it comes."
+
 msgid "council.template.event_c0_01k_brother.any.0.text"
 msgstr "He threads the new key onto the ring in front of everybody and shakes it, to hear it strike against the others. The Steward writes it in her book, and presses harder than she usually does."
 
@@ -7892,6 +7910,24 @@ msgstr "I will give the order now."
 
 msgid "data.chapter_choice.c0_01ae.send_foot.label"
 msgstr "You pick the foot, and they go today."
+
+msgid "data.chapter_choice.c0_01h.home.label"
+msgstr "Bring them home."
+
+msgid "data.chapter_choice.c0_01h.show_me.label"
+msgstr "Take me to them."
+
+msgid "data.chapter_choice.c0_01h.stay.label"
+msgstr "Let them stay where they are."
+
+msgid "data.chapter_choice.c0_01hs.home.label"
+msgstr "Bring them home."
+
+msgid "data.chapter_choice.c0_01hs.show_me.label"
+msgstr "Take me to them."
+
+msgid "data.chapter_choice.c0_01hs.stay.label"
+msgstr "Let them stay where they are."
 
 msgid "data.chapter_choice.c0_01k.brother.effects.1"
 msgstr "one more key on his ring"

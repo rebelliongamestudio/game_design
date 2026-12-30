@@ -3,6 +3,7 @@ extends GutTest
 ## ledger on the second day, the reeve's letter, and the Steward's account as the month closes.
 
 const SuiteData := preload("res://tests/suite_data.gd")
+const Play := preload("res://tests/invasion_play.gd")
 
 var data: DataRepository
 var engine: TickEngine
@@ -191,6 +192,23 @@ func __until(event_id: String, most: int) -> void:
 	assert_eq(PendingEvent.id_of(s.pending_event), event_id)
 
 
+## As `__until`, each other scene on the way answered with the first answer it offers.
+func __until_answering(event_id: String, most: int) -> void:
+	for i in most:
+		if PendingEvent.id_of(s.pending_event) == event_id:
+			return
+		__answer_first()
+		__days(1)
+	assert_eq(PendingEvent.id_of(s.pending_event), event_id)
+
+
+## Answers each scene that waits, one behind another, with the first answer it offers.
+func __answer_first() -> void:
+	for i in 5:
+		if s.pending_event != null:
+			__answer(s.pending_event.choices[0].choice_id)
+
+
 func test_the_foot_the_marshal_sends_arrive_fed_and_camp() -> void:
 	__at_the_road(true)
 	var code := StoryWorks.nearest(data, s, "infantry")
@@ -220,6 +238,63 @@ func test_men_called_back_march_to_the_capital() -> void:
 	__days(2)
 	assert_eq(s.regiments[code].order, ArmySystem.ORDER_MARCH)
 	assert_eq(StoryWorks.men_there(data, s), [] as Array[String])
+
+
+## The reign with the foot sent by the Marshal, and `choice` said once they stand there.
+func __with_the_foot_there(build: bool, choice: String) -> String:
+	__at_the_road(build)
+	__answer("send_foot")
+	__until("c0_01n", 12)
+	var code := StoryWorks.first_there(data, s)
+	__answer(choice)
+	return code
+
+
+## Plays the story on to `day`, each scene answered with the first answer it offers and each battle left to itself;
+## the fewest days of food that `code` had in hand.
+func __play_to(day: int, code: String) -> int:
+	var fewest := ArmyStores.NO_ONE_EATS
+	for i in day - s.absolute_day():
+		__answer_first()
+		Play.day(engine, s, true)
+		fewest = mini(fewest, __food(code))
+	assert_eq(s.absolute_day(), day)
+	return fewest
+
+
+func __food(code: String) -> int:
+	return ArmyStores.days_in_hand(s.regiments[code].supplies, ArmyStores.supply_use(data, Units.row(data, code, s), s))
+
+
+## The camp was to last until the works were done: then the Marshal asks, and the men who come home are fed.
+func test_the_camp_ends_with_the_works_and_the_men_eat() -> void:
+	var code := __with_the_foot_there(true, "camp")
+	__until_answering("c0_01h", 40)
+	assert_true(StoryWorks.site(data, s).stands)
+	assert_gt(__food(code), int(data.bal("supply_warn_town_days")), "asked long before their food is gone")
+	__answer("home")
+	assert_gte(__play_to(120, code), int(data.bal("army_supply_low_days")), "never hungry")
+	assert_ne(SupplyLines.home_town(data, s, code), "", "in quarters")
+
+
+## With nothing built he asks on the thirtieth day all the same.
+func test_a_camp_with_nothing_to_watch_is_asked_about_too() -> void:
+	var code := __with_the_foot_there(false, "stay")
+	var since := s.absolute_day()
+	__until_answering("c0_01hs", 40)
+	assert_lte(s.absolute_day() - since, 30 + int(data.bal("beat_gap_days")))
+	assert_gt(__food(code), int(data.bal("supply_warn_town_days")))
+	__answer("home")
+	__days(2)
+	assert_eq(s.regiments[code].order, ArmySystem.ORDER_MARCH)
+
+
+func test_nobody_asks_about_men_who_have_left() -> void:
+	__with_the_foot_there(true, "camp")
+	for request in StoryWorks.orders_home(data, s):
+		engine.actions.execute(request, s)
+	__play_to(60, StoryWorks.nearest(data, s, "infantry"))
+	assert_false("c0_01h" in s.event_state.once or "c0_01hs" in s.event_state.once)
 
 
 func test_horse_find_the_doors_shut() -> void:
