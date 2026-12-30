@@ -6,9 +6,9 @@ The gallop is one horse's seamless loop laid over itself at `HORSES` turns of it
 rumble below `RUMBLE_HZ`, which no small speaker gives back, is taken out of everything, and the hoofs' strike above
 `STRIKE_HZ` is lifted. A man ridden down (`TRAMPLES`) is a deep blow with a body's fall and armour
 after it; every layer's own attack stands `at` seconds in.
-The first blow (`SHOCK`) is made the same way, longer, with a shield struck in it. The horn's call (`CALL`) is short,
-short, long, cut from one blast of a real horn played faster, so higher; `BRASS` drives it for the overtones a low
-blast lacks. Mono 44.1 kHz 16-bit. Deterministic.
+The first blow (`SHOCK`) is made the same way, longer, with a shield struck in it. The horn's call is one long low note: a blast of a
+real horn played slower, so deeper; `BRASS`
+and `OVER_DB` bring out its overtones, which a small speaker needs. Mono 44.1 kHz 16-bit. Deterministic.
 """
 import argparse
 import os
@@ -34,9 +34,10 @@ TRAMPLES = {
 }
 SHOCK = [(H + "slam_1", 0.0, 0.7, 0.0), (H + "deep_punch_impact", 0.0, 0.7, 0.0), ("doors_switches/break_crack_door", 0.02, 1.0, 1.0), (H + "body_fall_impact", 0.2, 0.85, -3.0)]
 SHIELD_DB, SHOCK_S, SHOCK_FADE = -4.0, 1.3, 0.6
-CALL = [(0.0, 0.19, 1.6), (0.25, 0.19, 1.6), (0.5, 1.15, 2.13)]  # (begins at s, lasts s, times its own pitch)
-BLAST_AT_S, BRASS, CALL_PEAK_DB = 0.55, 2.2, -8.0
-FIELD = [(0.13, -13.0), (0.27, -18.0), (0.41, -23.0)]  # what the open field gives back: (s later, dB)
+CALL_PITCH, CALL_S, CALL_FADE_S = 0.68, 3.4, 1.3  # times its own pitch: a deep horn, one breath long
+BLAST_AT_S, SWELL_S = 0.6, 0.35  # past the blower's first wavering, into the held note
+BRASS, OVER_HZ, OVER_DB, CALL_PEAK_DB = 1.8, 240, 11.0, -5.0
+FIELD = [(0.17, -12.0), (0.36, -17.0), (0.55, -22.0)]  # what the open field gives back: (s later, dB)
 ROAR_S, ROAR_FADE_S, ROAR_PEAK_DB = 2.6, 1.2, -6.0
 
 
@@ -83,22 +84,19 @@ def __blow(pack: str, layers: list, seconds: float, fade_s: float, shield: np.nd
 
 
 def __call(blast: np.ndarray) -> np.ndarray:
-    held = blast[int(BLAST_AT_S * SR) :]
-    held = held / np.abs(held).max()
-    out = np.zeros(int((CALL[-1][0] + CALL[-1][1] + 0.5) * SR))
-    for at, lasts, pitch in CALL:
-        n = int(lasts * SR)
-        x = np.interp(np.arange(n) * pitch, np.arange(len(held)), held)
-        x = np.tanh((x + 0.3 * x * x) * BRASS)  # both even and odd overtones
-        rise, fall = int(0.018 * SR), int(min(lasts * 0.45, 0.4) * SR)
-        x *= np.interp(np.arange(n) / SR, [0.0, 0.05, 0.12, max(lasts * 0.7, 0.13)], [0.8, 1.0, 0.72, 1.0])  # tongued, then swelling
-        x[:rise] *= np.linspace(0.0, 1.0, rise)
-        x[-fall:] *= np.linspace(1.0, 0.0, fall) ** 1.5
-        out[int(at * SR) : int(at * SR) + n] += x
-    far = sosfilt(butter(1, 1500, "lowpass", fs=SR, output="sos"), out)
+    n, fall = int(CALL_S * SR), int(CALL_FADE_S * SR)
+    blast = blast[int(BLAST_AT_S * SR) :] / np.abs(blast).max()
+    x = np.interp(np.arange(n) * CALL_PITCH, np.arange(len(blast)), blast, right=0.0)
+    x = np.tanh((x + 0.25 * x * x) * BRASS)  # both even and odd overtones, or a small speaker loses it
+    x += sosfilt(butter(2, OVER_HZ, "highpass", fs=SR, output="sos"), x) * 10 ** (OVER_DB / 20)
+    rise = int(SWELL_S * SR)
+    x[:rise] *= np.sin(np.linspace(0.0, np.pi / 2, rise))
+    x[-fall:] *= np.linspace(1.0, 0.0, fall) ** 1.5
+    out = np.concatenate([x, np.zeros(int(0.7 * SR))])
+    far = sosfilt(butter(1, 1200, "lowpass", fs=SR, output="sos"), out)
     for later, db in FIELD:
         out[int(later * SR) :] += far[: -int(later * SR)] * 10 ** (db / 20)
-    return sosfilt(butter(1, 4500, "lowpass", fs=SR, output="sos"), __clear(out))
+    return __clear(out)
 
 
 def __clear(x: np.ndarray) -> np.ndarray:

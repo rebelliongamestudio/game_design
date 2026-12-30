@@ -53,6 +53,6 @@ The horn, the first blow, a man ridden down and the riders' roar are made by the
 | charge_trample_2.wav | slam_1, thud_fall, short_metallic_impact_hit |
 | charge_trample_3.wav | deep_punch_thud, body_fall_impact, break_crack_door |
 | charge_trample_4.wav | dull_thud_impact, thud_fall, metal_armor_clank |
-| charge_horn.wav | short, short, long: one blast of `assets/audio/battle/parley_horn.wav` (Artiom_Constantinov, `assets/audio/battle/SOURCES.md`) played faster, driven, with the field's echo |
+| charge_horn.wav | one long low note: a blast of `assets/audio/battle/parley_horn.wav` (Artiom_Constantinov, `assets/audio/battle/SOURCES.md`) played slower, driven a little, with the field's echo |
 | charge_shock.wav | slam_1, deep_punch_impact, break_crack_door, body_fall_impact, and `impact_clash_2.wav` (above) |
 | charge_roar.wav | the first 2.6 s of `assets/audio/battle/duel_cheer.wav` (WelvynZPorterSamples, `assets/audio/battle/SOURCES.md`), faded out |
