@@ -45,7 +45,7 @@ func _homeward(at: Vector2i) -> void:
 
 ## Settles a day on which a battle ended as `row` has it.
 func _settle_after(row: Dictionary) -> void:
-	Play.tell(repo, s, BattleNews.of_rows([row]))
+	Play.tell(repo, s, BattleNews._of_rows([row]))
 	WarBeats.settle_day(repo, s)
 
 

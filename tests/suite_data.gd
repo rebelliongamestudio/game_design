@@ -189,6 +189,12 @@ static func no_stores(state: GameState) -> void:
 		state.land.drop_stock(town)
 
 
+## No province's land is stripped.
+static func grow_again(state: GameState) -> void:
+	for province in state.land.stripped_provinces():
+		state.land.strip_to(province, 0)
+
+
 ## `state` saved and loaded again, through JSON as a save file goes, on the same map.
 static func reloaded(state: GameState) -> GameState:
 	var out := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict(), "", false, true)))
@@ -300,10 +306,10 @@ static func with_standoff(data: DataRepository) -> DataRepository:
 static func _install_grids(data: DataRepository) -> void:
 	for water_open in [false, true]:
 		if not _grids.has(water_open):
-			_grids[water_open] = MarchPath.load_pack(_pristine, water_open) \
+			_grids[water_open] = MarchPath._load_pack(_pristine, water_open) \
 				if int(_pristine.bal("army_march_grid_px")) > 0 else null
 		if _grids[water_open] != null:
-			MarchPath.use(data, _grids[water_open], water_open)
+			MarchPath._use(data, _grids[water_open], water_open)
 
 
 ## Every ground at the base pace (data/army/army_ground_speed.csv all 1000), for

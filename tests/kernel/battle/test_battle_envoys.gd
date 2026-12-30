@@ -252,13 +252,13 @@ func test_a_starving_weak_enemy_asks_a_truce_and_a_strong_bold_one_offers_nothin
 	theirs.supplies = 0
 	theirs.morale = 30
 	chief.attributes["boldness"] = 20
-	assert_eq(BattleEnvoys.opening(f.repo, f.state, battle), "truce")
+	assert_eq(BattleEnvoys._opening(f.repo, f.state, battle), "truce")
 	theirs.morale = 100
 	Regiment.edit_of(f.state, f.own).morale = 5
 	theirs.supplies = ArmyStores.supply_use(f.repo, Units.row(f.repo, f.foe, f.state), f.state) * 30
 	chief.attributes["boldness"] = 100
 	chief.attributes["temper"] = 100
-	assert_eq(BattleEnvoys.opening(f.repo, f.state, battle), "defiance")
+	assert_eq(BattleEnvoys._opening(f.repo, f.state, battle), "defiance")
 
 
 ## The letters about battles the king has had.

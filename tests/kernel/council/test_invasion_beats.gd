@@ -90,7 +90,7 @@ func _noras() -> String:
 
 ## As _beat, after the battles these rows tell of.
 func _beat_of(rows: Array) -> String:
-	return _beat(BattleNews.of_rows(rows))
+	return _beat(BattleNews._of_rows(rows))
 
 
 ## Settles the day and gives the one beat it scheduled, "" for none.

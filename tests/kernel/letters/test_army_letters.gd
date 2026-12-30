@@ -171,7 +171,7 @@ func test_a_hungry_regiment_in_the_field_is_offered_a_town_that_feeds_it() -> vo
 	var params := offered[0].request.params
 	ActionSystem.new(repo).execute(offered[0].request, s)
 	assert_eq(MissiveBoard.orders_of(repo, s, s.post.missives[0]), [], "the order is on its way")
-	s.march.set_line(code, SupplyLines.new_record(params["town"], 1000, 0))
+	s.march.set_line(code, SupplyLines._new_record(params["town"], 1000, 0))
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	offered = MissiveBoard.orders_of(repo, s, s.post.missives[0])
 	assert_eq(int(offered[0].request.params["rate"]), 1200, "more from the town that feeds it")
@@ -264,7 +264,7 @@ func test_deserters_whose_town_runs_dry_are_offered_another() -> void:
 	_in_field(0)
 	var dry := TownStores.nearest(repo, Units.position_of(repo, s, Units.row(repo, codes[0], s)), towns)
 	SuiteData.store_in(s, dry, 0, 0, 0)
-	s.march.set_line(codes[0], SupplyLines.new_record(dry, 1000, 0))
+	s.march.set_line(codes[0], SupplyLines._new_record(dry, 1000, 0))
 	s.march.line_to_write(codes[0]).state = SupplyLines.FLOWING
 	ArmyLetters.file(repo, s, [_event("deserting")])
 	assert_string_contains(_now(s.post.missives[0], "today_")[0], " can feed them for ")
@@ -360,6 +360,6 @@ func test_food_and_conduct_may_come_in_either_order() -> void:
 
 func test_the_order_for_the_unfed_refuses_one_that_is_fed() -> void:
 	_in_field(0)
-	s.march.set_line(codes[0], SupplyLines.new_record(towns[0], 1000, 0))
+	s.march.set_line(codes[0], SupplyLines._new_record(towns[0], 1000, 0))
 	var request := ActionRequest.make(SupplyRelief.ORDER, {"from": "", "town": towns[0], "regiments": [codes[0]]})
 	assert_eq(ActionSystem.new(repo).validate(request, s)["key"], "order.refused.is_fed")

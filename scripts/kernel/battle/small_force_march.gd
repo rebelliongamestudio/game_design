@@ -9,7 +9,7 @@ extends RefCounted
 ## Msg.ok() when they are no small force, or no enemy that strong is known within `battle_sight_km` of the way.
 static func warning(repo: DataRepository, state: GameState, codes: Array, way: Array[Vector2i]) -> Dictionary:
 	var ours: int = codes.reduce(func(sum: int, code: String) -> int: return sum + ArmySystem.fit_count(repo, state, code), 0)
-	if ours <= 0 or not SmallForce.is_small(repo, ours):
+	if ours <= 0 or not SmallForce._is_small(repo, ours):
 		return Msg.ok()
 	var known := __known(repo, state)
 	var near := roundi(repo.bal("battle_sight_km") * 1000.0)
@@ -23,7 +23,7 @@ static func warning(repo: DataRepository, state: GameState, codes: Array, way: A
 			if MapCoords.within_m(__at(known[code]), __at(known[other]), together):
 				there += known[other].men
 		most = maxi(most, there)
-	if not SmallForce.outnumbered(repo, ours, most):
+	if not SmallForce._outnumbered(repo, ours, most):
 		return Msg.ok()
 	return Msg.make("battle.small_force.march_warning", {"men": ours, "foes": Msg.grouped(most)})
 
@@ -35,7 +35,7 @@ static func __known(repo: DataRepository, state: GameState) -> Dictionary[String
 		if ghost.kind == Sighting.KIND_UNIT and ghost.men > 0:
 			out[ghost.code] = ghost
 	for code: String in Sight.seen_foes(repo, state):
-		out[code] = Sighting.unit_entry(state, code, Sighting.SEEN, SmallForce.about(repo, state, code))
+		out[code] = Sighting.unit_entry(state, code, Sighting.SEEN, SmallForce._about(repo, state, code))
 	return out
 
 

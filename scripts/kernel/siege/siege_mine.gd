@@ -7,7 +7,7 @@ extends RefCounted
 ## treasury, digs with its men alone. The defenders mend walls, not this. The breach itself is
 ## SiegeTactics._bombard's to write.
 ##
-## Once a part of the way is dug the timbers may begin to give (EV-36, the row of phase BattleEventRule.SIEGE in
+## Once a part of the way is dug the timbers may begin to give (EV-36, the row of phase BattleEventRule._SIEGE in
 ## data/battle/battle_events.csv): the player is asked for a mine of the crown's (`question`), and a host's
 ## commander answers for his by the same scores as in a battle. The day of the last look is kept
 ## (SiegeTunnel.checked), since the phase begins again after an answer.

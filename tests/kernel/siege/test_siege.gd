@@ -344,7 +344,7 @@ func test_a_storm_thrown_back_is_told_once() -> void:
 	assert_eq(_of(r[0], "end").size(), 0, "and goes on")
 	assert_eq(_of(r[1], "siege_repulsed").size(), 0, "so nobody is thrown back yet")
 	assert_true(SiegeSystem._record_of(s, main).assault, "tomorrow it is still fought")
-	var over := BattleNews.of_row({"kind": "end", "town": town, "winner": "def", "att": SiegeGround.stationed(repo, s, Siege.of_town(s, town)),
+	var over := BattleNews._of_row({"kind": "end", "town": town, "winner": "def", "att": SiegeGround.stationed(repo, s, Siege.of_town(s, town)),
 		"def": [g], "left": []})
 	BattleRetreat.call_off(s, Battle.of(s, g).id, repo, "def")
 	var ev := HostSieges.settle_day(repo, s, [over])
@@ -882,7 +882,7 @@ func test_a_supply_line_into_a_besieged_town_is_cut() -> void:
 	for k: String in ["crown", "lord", "house"]:
 		TownStores.take(s, town, k, 1000000)   # the town itself has nothing left to give
 	TownStores.sync_metrics(repo, s)
-	s.march.set_line(g, SupplyLines.new_record(dep, 1000, 1))
+	s.march.set_line(g, SupplyLines._new_record(dep, 1000, 1))
 	s.march.line_to_write(g).state = SupplyLines.FLOWING
 	Regiment.edit_of(s, g).supplies = 0
 	var rec := SiegeOpening.ensure_for(repo, s, main)
@@ -939,7 +939,7 @@ func test_a_homeward_host_remains_exposed_at_the_garrison() -> void:
 		assert_eq(BattleOrders.kind(battle, "att"), "retreat")
 		for code: String in battle.att.units:
 			assert_true(Units.can_fight(repo, s, code), "a homeward survivor is still contactable")
-			assert_false(BattleRetreat.separated(repo, s, code, battle.def.units), "retained until actual separation")
+			assert_false(BattleRetreat._separated(repo, s, code, battle.def.units), "retained until actual separation")
 
 
 ## Lifting a siege requests withdrawal without erasing a running field contact.
@@ -974,7 +974,7 @@ func test_a_running_assault_withdraws_without_immediate_contact_immunity() -> vo
 		return
 	assert_eq(BattleOrders.kind(battle, "att"), "retreat")
 	for code: String in battle.att.units:
-		assert_false(BattleRetreat.separated(repo, s, code, battle.def.units), "no withdrawing survivor teleports out")
+		assert_false(BattleRetreat._separated(repo, s, code, battle.def.units), "no withdrawing survivor teleports out")
 	assert_eq(_of(HostSieges.settle_day(repo, s, fight), "siege_lifted").size(), 1, "the siege is lifted")
 	assert_eq(_of(HostSieges.settle_day(repo, s, []), "siege_lifted").size(), 0, "the lift is reported once")
 	assert_gte(People.count(s, g, "dead"), dead, "lifting the siege does not roll back casualties")
@@ -1147,7 +1147,7 @@ func test_siege_news_is_a_battle_letter_in_fixed_words() -> void:
 	var town := _besiege(s, main, [g])
 	var ev := HostSieges.settle_day(repo, s, [])
 	SiegeSystem._record_of(s, main)._set_ladders(1)
-	ev.append_array(HostSieges.settle_day(repo, s, BattleNews.of_rows([{"kind": "end", "town": town, "winner": "def",
+	ev.append_array(HostSieges.settle_day(repo, s, BattleNews._of_rows([{"kind": "end", "town": town, "winner": "def",
 		"att": SiegeGround.stationed(repo, s, Siege.of_town(s, town)), "def": [g], "left": []}])))
 	for k: String in ["siege_breached", "siege_ladders"]:
 		ev.append(SiegeNews.of(k, main, town, s.absolute_day()))

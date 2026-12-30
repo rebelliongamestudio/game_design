@@ -283,7 +283,7 @@ static func __deliver_warrant(repo: DataRepository, state: GameState, c: Courier
 
 ## A standing battle order (ARMY_STANCE) has its own newest-wins count
 ## (`stance_order_id`), apart from the march's: it waits in `stance_next` and
-## BattleSystem.settle_stances makes it the stance at the end of the day's
+## BattleSystem._settle_stances makes it the stance at the end of the day's
 ## battles, so it fights from the next day. A front's `on_arrival` stance is
 ## parked as `hold_after` {stance, facing, id} while its march (the same
 ## courier's, delivered just before) runs, and ArmyMarch._march_day gives it

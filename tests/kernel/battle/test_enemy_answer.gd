@@ -80,13 +80,13 @@ func test_nobody_far_off_is_counted_on() -> void:
 	assert_eq(_on_the_way(), [])
 	var alone := BattleRounds.side_power(repo, s, [columns[0]], func(c: String) -> String: return BattleSystem.stance_of(s, c), true, battle.side("def" if _foes_side() == "att" else "att").units)
 	assert_gt(alone, 0)
-	assert_true(EnemyAnswer.takes_fight(repo, s, battle, _foes_side()), "the one column alone is weighed")
+	assert_true(EnemyAnswer._takes_fight(repo, s, battle, _foes_side()), "the one column alone is weighed")
 
 
 func test_a_column_that_breaks_is_replaced_the_next_day() -> void:
 	_attacked()
 	for c: String in columns.slice(1, 6):
-		assert_true(BattleContacts.join(repo, s, battle.id, c, _foes_side()))
+		assert_true(BattleContacts._join(repo, s, battle.id, c, _foes_side()))
 	EnemyAi.step_day(repo, s)
 	assert_eq(_on_the_way(), [], "the side is full")
 	Regiment.edit_of(s, columns[1]).tie.battle_retreat = true
@@ -131,27 +131,27 @@ func _taken_on(more: int) -> Array:
 		Play.place(repo, s, c, camp - Vector2i(200000, 0), ArmySystem.ORDER_STANDBY)
 	repo.ai_doctrines["main"].engage_odds_permille = BattleRounds.odds_permille(
 		BattleRounds.side_power(repo, s, [columns[0]], own, true, met), BattleRounds.side_power(repo, s, met, own, false, [columns[0]]))
-	assert_true(EnemyAnswer.takes_fight(repo, s, battle, side), "a fight he would just take")
+	assert_true(EnemyAnswer._takes_fight(repo, s, battle, side), "a fight he would just take")
 	return Play.land_regiments(repo, 400).filter(func(c: String) -> bool: return not c in met).slice(0, more)
 
 
 func test_he_stands_at_worse_odds_by_what_leaving_would_cost_him() -> void:
 	_taken_on(0)
 	var side := _foes_side()
-	var price := BattlePursuit.price_permille(repo, s, battle, side)
+	var price := BattlePursuit._price_permille(repo, s, battle, side)
 	assert_gt(price, 0)
 	var doctrine: AiDoctrine = repo.ai_doctrines["main"]
 	doctrine.engage_odds_permille += price
-	assert_true(EnemyAnswer.takes_fight(repo, s, battle, side))
+	assert_true(EnemyAnswer._takes_fight(repo, s, battle, side))
 	doctrine.engage_odds_permille += 1
-	assert_false(EnemyAnswer.takes_fight(repo, s, battle, side))
+	assert_false(EnemyAnswer._takes_fight(repo, s, battle, side))
 
 
 func _come_up(codes: Array) -> void:
 	for i: int in codes.size():
 		Play.place(repo, s, codes[i], battle.at() + Vector2i(APART_M, 100 * (i + 1)), ArmySystem.ORDER_STANDBY)
 		Regiment.edit_of(s, codes[i]).morale = 90
-		assert_true(BattleContacts.join(repo, s, battle.id, codes[i], "def" if _foes_side() == "att" else "att"))
+		assert_true(BattleContacts._join(repo, s, battle.id, codes[i], "def" if _foes_side() == "att" else "att"))
 	battle = s.battle.battles[0]
 
 
@@ -160,7 +160,7 @@ func test_he_does_not_give_up_a_fight_he_took_for_those_who_come_up_later() -> v
 	s.day += 1
 	_come_up(later)
 	battle.ground.joined_day = s.absolute_day()
-	assert_true(EnemyAnswer.takes_fight(repo, s, battle, _foes_side()))
+	assert_true(EnemyAnswer._takes_fight(repo, s, battle, _foes_side()))
 	EnemyAi.step_day(repo, s)
 	assert_ne(s.battle.battles[0].side(_foes_side()).order.kind, "retreat")
 
@@ -171,14 +171,14 @@ func test_once_a_round_is_fought_he_weighs_all_who_stand_there() -> void:
 	_come_up(later)
 	battle.ground.joined_day = s.absolute_day()
 	battle.rounds = 1
-	assert_false(EnemyAnswer.takes_fight(repo, s, battle, _foes_side()))
+	assert_false(EnemyAnswer._takes_fight(repo, s, battle, _foes_side()))
 	EnemyAi.step_day(repo, s)
 	assert_eq(s.battle.battles[0].side(_foes_side()).order.kind, "retreat")
 
 
 func test_all_who_met_him_on_the_first_day_count() -> void:
 	_come_up(_taken_on(3))
-	assert_false(EnemyAnswer.takes_fight(repo, s, battle, _foes_side()))
+	assert_false(EnemyAnswer._takes_fight(repo, s, battle, _foes_side()))
 
 
 func test_when_those_who_met_him_are_gone_he_weighs_those_who_came() -> void:
@@ -187,7 +187,7 @@ func test_when_those_who_met_him_are_gone_he_weighs_those_who_came() -> void:
 	s.day += 1
 	_come_up(later)
 	Regiment.edit_of(s, met).tie.battle_retreat = true
-	assert_false(EnemyAnswer.takes_fight(repo, s, battle, _foes_side()))
+	assert_false(EnemyAnswer._takes_fight(repo, s, battle, _foes_side()))
 
 
 func test_he_attacks_once_the_odds_are_his() -> void:
@@ -218,9 +218,9 @@ func test_a_storm_is_weighed_with_the_whole_host() -> void:
 		BattleRounds.side_power(repo, s, codes, stance, true, foes), BattleRounds.side_power(repo, s, foes, stance, false, codes))
 	assert_gt(odds.call(columns), odds.call([columns[0]]))
 	repo.ai_doctrines["main"].engage_odds_permille = odds.call(columns)
-	assert_false(EnemyAnswer.takes_fight(repo, s, battle, _foes_side()), "in the open the one column is too few")
+	assert_false(EnemyAnswer._takes_fight(repo, s, battle, _foes_side()), "in the open the one column is too few")
 	battle.town = String(TownStores.realm_towns(repo, s)[0])
-	assert_true(EnemyAnswer.takes_fight(repo, s, battle, _foes_side()))
+	assert_true(EnemyAnswer._takes_fight(repo, s, battle, _foes_side()))
 
 
 # --- the town ---
@@ -270,7 +270,7 @@ func test_the_called_go_back_to_their_camp_or_town() -> void:
 func _lost(count: int) -> void:
 	_attacked()
 	for c: String in columns.slice(1, count):
-		assert_true(BattleContacts.join(repo, s, battle.id, c, _foes_side()))
+		assert_true(BattleContacts._join(repo, s, battle.id, c, _foes_side()))
 	battle.flight.routed_side = _foes_side()
 
 

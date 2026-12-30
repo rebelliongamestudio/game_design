@@ -26,7 +26,7 @@ func __edit(edit: Callable) -> void:
 
 func __line(code: String, line_state: String, rate := 1200) -> void:
 	__edit(func(s: GameState) -> void:
-		s.march.set_line(code, SupplyLines.new_record(towns[0], rate, 1))
+		s.march.set_line(code, SupplyLines._new_record(towns[0], rate, 1))
 		s.march.line_to_write(code).state = line_state)
 
 

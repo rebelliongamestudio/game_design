@@ -269,7 +269,7 @@ static func _march_ahead(repo: DataRepository, state: GameState, code: String, e
 ## The whole metres a regiment on the march may walk today, 0 for one not marching.
 ## It marches EVENLY, as a courier rides: each day only its share of what is
 ## left — the metres ahead over the whole days they take at the day's pace
-## (march_days), rounded up — so an N-day march is covered at one pace over
+## (MarchForecast), rounded up — so an N-day march is covered at one pace over
 ## all N and ends exactly as the Nth day ends.
 static func day_walk_budget(repo: DataRepository, state: GameState, code: String) -> int:
 	var entry := Regiment.of(state, code)

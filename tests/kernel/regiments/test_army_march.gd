@@ -67,7 +67,7 @@ func test_a_day_of_marching_covers_the_regiments_own_pace() -> void:
 	assert_gt(step, 0, "a banner with arms marches")
 	# pace_tenths is TENTHS of a km a day, so the step is that times 100 m, under the carried load.
 	@warning_ignore("integer_division")
-	assert_eq(step, ArmyRoute.pace_tenths(repo, ArmyRoute.base_pace_km(repo, r),
+	assert_eq(step, ArmyRoute._pace_tenths(repo, ArmyRoute.base_pace_km(repo, r),
 		ArmyStores.supply_score(repo, s.regiments[code].supplies,
 			ArmyStores.supply_use(repo, r)),
 		s.regiments[code].morale, s.regiments[code].training) * 100
@@ -334,11 +334,10 @@ func test_in_rain_the_card_the_days_out_and_the_ruler_agree() -> void:
 	assert_lt(rain, 1000, "rain slows a march")
 	@warning_ignore("integer_division")
 	var wet_step := step * rain / 1000
-	assert_eq(ArmyRoute.march_days(repo, s, code, float(step * 5)), ceili(float(step * 5) / float(wet_step)))
 	var here := Units.position_of(repo, s, Units.row(repo, code))
 	ArmyRoute.set_march(repo, s, code, here + Vector2(37.0, 0.0))
 	var left := 37.0 * float(MapCoords.metres_per_pack_px(repo))
-	assert_eq(MarchForecast.days_out(repo, s, code), ArmyRoute.march_days(repo, s, code, left),
+	assert_eq(MarchForecast.days_out(repo, s, code), ceili(left / float(ArmyRoute.day_march_m(repo, s, code))),
 		"the card's days out is the ruler's figure")
 	var card := MapRegiments.army_card(repo, code, s)
 	var march := card.stat("army_march")

@@ -32,7 +32,7 @@ func _bank_a_supply_month() -> void:
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(data, String(c)):
-			s.march.set_line(c, SupplyLines.new_record(TownStores.realm_towns(data, s)[0], 1000, 1))
+			s.march.set_line(c, SupplyLines._new_record(TownStores.realm_towns(data, s)[0], 1000, 1))
 			s.march.line_to_write(c).state = SupplyLines.FLOWING
 			s.march.line_to_write(c).m_skim = 100000
 			break

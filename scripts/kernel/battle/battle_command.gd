@@ -3,7 +3,7 @@ extends RefCounted
 
 ## Eligibility (presence, rank and existing appointments) belongs to the caller.
 ## An explicit invalid nomination is refused, never silently replaced.
-static func select(state: GameState, ids: Array[String], nominee: String) -> String:
+static func _select(state: GameState, ids: Array[String], nominee: String) -> String:
 	if not nominee.is_empty():
 		if nominee in ids and state.characters.get(nominee) is Character:
 			return nominee
@@ -28,7 +28,7 @@ static func select(state: GameState, ids: Array[String], nominee: String) -> Str
 
 
 ## Reinforcements retain a fit incumbent; nominations validate both sides before publication.
-static func update_battle(repo: DataRepository, state: GameState, battle: Battle) -> Dictionary:
+static func _update_battle(repo: DataRepository, state: GameState, battle: Battle) -> Dictionary:
 	var selected := {}
 	for side: String in ["att", "def"]:
 		var ids: Array[String] = []
@@ -39,12 +39,12 @@ static func update_battle(repo: DataRepository, state: GameState, battle: Battle
 		var nominee := battle.side(side).nominee
 		var incumbent := battle.side(side).commander
 		if not nominee.is_empty():
-			var chosen := select(state, ids, nominee)
+			var chosen := _select(state, ids, nominee)
 			if chosen.is_empty():
 				return {"error": Msg.make("battle.refused.commander_unavailable")}
 			selected[side] = chosen
 		else:
-			selected[side] = incumbent if incumbent in ids else select(state, ids, "")
+			selected[side] = incumbent if incumbent in ids else _select(state, ids, "")
 	battle.att.commander = selected["att"]   # both sides are good before either changes
 	battle.def.commander = selected["def"]
 	return selected
@@ -54,7 +54,7 @@ static func update_battle(repo: DataRepository, state: GameState, battle: Battle
 ## source's commanders (mapped by allegiance) still eligible for a unit now on that side; a valid
 ## explicit nominee wins (both: the newer `commander_nominee_seq`, then the smaller id), else
 ## `select`. Each choice is journaled in `command_unions`.
-static func unify(repo: DataRepository, state: GameState, survivor: Battle, source: Battle.Absorbed, side_map: Dictionary) -> void:
+static func _unify(repo: DataRepository, state: GameState, survivor: Battle, source: Battle.Absorbed, side_map: Dictionary) -> void:
 	for gone_side: String in ["att", "def"]:
 		var side := String(side_map.get(gone_side, ""))
 		if side == "":
@@ -63,7 +63,7 @@ static func unify(repo: DataRepository, state: GameState, survivor: Battle, sour
 		var mine := survivor.side(side).commander
 		var ids: Array[String] = []
 		for id: String in [mine, theirs]:
-			if id != "" and not id in ids and _serves(repo, state, survivor, side, id):
+			if id != "" and not id in ids and __serves(repo, state, survivor, side, id):
 				ids.append(id)
 		var nominees: Array = []   # [person, seq] from the survivor, then the source
 		for named: Battle.Side in [survivor.side(side), source.side(gone_side)]:
@@ -78,7 +78,7 @@ static func unify(repo: DataRepository, state: GameState, survivor: Battle, sour
 				seq = int(n[1])
 		var by := Msg.make("battle.reason.by_appointment")
 		if chosen == "":
-			chosen = select(state, ids, "")
+			chosen = _select(state, ids, "")
 			by = Msg.make("battle.reason.by_ability")
 		if chosen == "":
 			continue
@@ -90,7 +90,7 @@ static func unify(repo: DataRepository, state: GameState, survivor: Battle, sour
 			"reason": Msg.make("battle.reason.command_union", {"character": chosen, "side": side, "by": by})})
 
 
-static func _serves(repo: DataRepository, state: GameState, battle: Battle, side: String, person: String) -> bool:
+static func __serves(repo: DataRepository, state: GameState, battle: Battle, side: String, person: String) -> bool:
 	for code: String in battle.side(side).units:
 		if UnitRoster.commander_of(state, code) == person \
 				and MilitaryCommanders.eligible_for_unit(repo, state, code, person):

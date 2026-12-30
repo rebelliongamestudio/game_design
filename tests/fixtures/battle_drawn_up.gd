@@ -30,10 +30,10 @@ static func field(repo: DataRepository, seed_value: int, att: Array, def: Array,
 	state.battle.add_battle(battle)
 	for side: String in Battle.SIDES:
 		for code: String in battle.side(side).units:
-			BattleBreak.bring(battle, side, code)
+			BattleBreak._bring(battle, side, code)
 	BattleFormation.ensure(battle)
 	BattleRules.freeze(repo, state, battle)
-	BattleDeployment.choose_ground(repo, state, battle)
+	BattleDeployment._choose_ground(repo, state, battle)
 	return {"repo": repo, "state": state, "battle": battle, "att": battle.att.units.duplicate(), "def": battle.def.units.duplicate()}
 
 
@@ -87,7 +87,7 @@ static func next_day(f: Dictionary) -> void:
 static func draw_up(f: Dictionary) -> Dictionary:
 	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
 	for i: int in 4:
-		if f.battle.ground.cells.keys().all(func(code: String) -> bool: return BattleDeployment.formed(f.battle, code)):
+		if f.battle.ground.cells.keys().all(func(code: String) -> bool: return BattleDeployment._formed(f.battle, code)):
 			return f
 		next_day(f)
 	push_error("battle_drawn_up: the lines never formed")
@@ -100,13 +100,13 @@ static func pairs(f: Dictionary) -> Array[LinePair]:
 
 ## The fight `code` is in today, null when it is in none.
 static func pair_of(f: Dictionary, code: String) -> LinePair:
-	return BattleEngagement.pair_of(pairs(f), code)
+	return BattleEngagement._pair_of(pairs(f), code)
 
 
 ## What scales `code`'s losses today, null when nobody strikes it.
 static func context(f: Dictionary, code: String) -> PendingRound.Context:
 	var pair := pair_of(f, code)
-	return null if pair == null else BattleEngagement.context(f.repo, f.state, f.battle, pair, code)
+	return null if pair == null else BattleEngagement._context(f.repo, f.state, f.battle, pair, code)
 
 
 ## The battle's day: its round, null when none was fought.

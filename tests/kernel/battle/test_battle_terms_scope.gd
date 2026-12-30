@@ -40,9 +40,9 @@ func _fixture(merge := true) -> Dictionary:
 	state.day = 7
 	for b: Battle in state.battle.battles:
 		BattleFormation.ensure(b)
-		BattleReport.enroll(state, b, String(b.att.units[0]), "att")
-		BattleReport.enroll(state, b, String(b.def.units[0]), "def")
-		BattleDeployment.lay_out(repo, state, b)
+		BattleReport._enroll(state, b, String(b.att.units[0]), "att")
+		BattleReport._enroll(state, b, String(b.def.units[0]), "def")
+		BattleDeployment._lay_out(repo, state, b)
 	if merge:
 		BattleMerge.day(repo, state)
 	return {"repo": repo, "state": state, "p1": p1, "p2": p2, "p3": p3, "f1": f1, "f2": f2}
@@ -84,7 +84,7 @@ func test_freeze_records_parties_and_join_appends() -> void:
 	var e := Regiment.edit_of(f.state, f.p3)
 	e.x_m = 0
 	e.y_m = 100
-	assert_true(BattleContacts.join(f.repo, f.state, 3, f.p3, "def"))
+	assert_true(BattleContacts._join(f.repo, f.state, 3, f.p3, "def"))
 	assert_eq(b.talk.parley.parties.def, [f.p1, f.p3])
 
 
@@ -174,8 +174,8 @@ func test_whom_an_agreement_binds_does_not_strike_the_other_and_the_blow_replays
 		"wounded_share_permille": 500, "attacker_morale": 0, "defender_morale": 0, "rout": "none"}))
 	var twin := preload("res://tests/fixtures/battle_scenario.gd").roundtrip(f.state)
 	var events: Array[BattleNews] = []
-	BattleSystem.fight(f.repo, f.state, b, events)
-	BattleSystem.fight(f.repo, twin, twin.battle.battles[0], [])
+	BattleSystem._fight(f.repo, f.state, b, events)
+	BattleSystem._fight(f.repo, twin, twin.battle.battles[0], [])
 	var blows := events.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.PURSUIT)
 	assert_eq(blows.size(), 1)
 	assert_has(blows[0].strikes, {"by": f.f2, "on": f.p1}, "f2 is no party of the agreement")
@@ -183,7 +183,7 @@ func test_whom_an_agreement_binds_does_not_strike_the_other_and_the_blow_replays
 	assert_eq(blows[0].strikes.size(), 2)
 	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state))
 	var after := SaveLoad.state_hash(f.state)
-	BattleSystem.fight(f.repo, f.state, b, events)
+	BattleSystem._fight(f.repo, f.state, b, events)
 	assert_eq(SaveLoad.state_hash(f.state), after, "same-day replay is inert")
 
 func _surrender_fixture(survivor: int) -> Dictionary:

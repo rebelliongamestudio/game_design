@@ -36,8 +36,8 @@ static func of(repo: DataRepository, state: GameState, code: String, route: Pack
 	var out := RoadLoss.new()
 	if Units.is_naval(repo, code, state):
 		return out
-	out.add_marks(repo, route)
-	out.add_hazards(repo, state, route)
+	out._add_marks(repo, route)
+	out._add_hazards(repo, state, route)
 	return out
 
 
@@ -50,7 +50,7 @@ func whole(repo: DataRepository, km: int) -> int:
 ## The brigands and pirates along a route: each hazard mark (data/army/war_mark_hazards.csv) whose
 ## reach the route passes through, in code order. Pirates need no water test: their marks stand at
 ## sea, so a road within their reach runs along the coast they raid.
-func add_marks(repo: DataRepository, route: PackedVector2Array) -> void:
+func _add_marks(repo: DataRepository, route: PackedVector2Array) -> void:
 	if route.size() < 2:
 		return
 	var per_px := WarMarks.km_per_px(repo)
@@ -69,7 +69,7 @@ func add_marks(repo: DataRepository, route: PackedVector2Array) -> void:
 ## the route every war_hazard_sample_km. Only the hazards that take from a supply line are looked
 ## for, and a cell is looked up only within reach of one not met yet: a lookup per sample of every
 ## road was most of what the month's plan cost.
-func add_hazards(repo: DataRepository, state: GameState, route: PackedVector2Array) -> void:
+func _add_hazards(repo: DataRepository, state: GameState, route: PackedVector2Array) -> void:
 	if state == null or route.size() < 2:
 		return
 	var ahead := {}   # the hazards not met yet: id -> where a point must be to meet it

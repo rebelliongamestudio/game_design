@@ -284,7 +284,7 @@ static func instances(name: String, repo: DataRepository, state: GameState, type
 					"strain": int(RealmEconomy.line_of(repo, state, cell)["people"])})
 		"provinces":
 			for code: String in state.land.provinces_of(realm):
-				out.append({"id": "province:" + code, "strain": 2 - int(state.wealth_tiers.get(code, 1))})
+				out.append({"id": "province:" + code, "strain": 2 - Intel.wealth_tier(repo, state, code)})
 		"regiments":
 			for reg: Unit in Units.regiments_of(repo, realm, state):
 				var code := reg.regiment_code
@@ -426,10 +426,10 @@ static func _label_of_raw(repo: DataRepository, state: GameState, id: String) ->
 		"supply_line":
 			var reg := Units.row(repo, rest, state)
 			# one per ordered line: a land regiment of the crown's with a supply point
-			if reg == null or not state.march.supply_lines.has(rest) \
+			if reg == null or SupplyLines.line(state, rest) == null \
 					or reg.is_naval:
 				return ""
-			var from := state.march.supply_lines[rest].town
+			var from := SupplyLines.town_of(state, rest)
 			return Msg.make("ledger.label.supply_line", {"town": from, "regiment": rest})
 		"courier":
 			for c in CourierSystem.riders(state):

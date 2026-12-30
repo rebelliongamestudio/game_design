@@ -171,7 +171,7 @@ static func province_key(repo: DataRepository, state: GameState, code: String) -
 	parts.append(str(rates.y))
 	parts.append(str(WorldFigures.whole(repo, state, "economy.provinces.%s.rural_population" % code)))
 	parts.append(str(WorldFigures.whole(repo, state, "economy.provinces.%s.urban_population" % code)))
-	if state.province_road.has(code):   # its crown manors pay more (ProvinceRoads)
+	if state.land.province(code).road != Place.NONE:   # its crown manors pay more (ProvinceRoads)
 		parts.append("road")
 	for id: int in state.land.manors_of(code):
 		var here := state.land.manor(id)
@@ -287,7 +287,7 @@ static func tax_table(repo: DataRepository, state: GameState, cells: Array) -> D
 ## stay for a state with no law state, which reads them).
 static func realm_signature(state: GameState) -> String:
 	return "%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d" % [state.tick, state.hazards_rev, state.land.houses_revision,
-		state.land.yields_revision, state.province_road.hash(),
+		state.land.yields_revision, state.land.roads_revision,
 		state.world.hash(), state.land.people_revision,
 		state.land.tree_revision, StateRecord.revision_of_list(state.law_in_force.values()),
 		int(state.metrics.get("tax_rate", 0)), int(state.metrics.get("tariff_rate", 0)), Occupation.key_of(state), HeldLand.key_of(state)]

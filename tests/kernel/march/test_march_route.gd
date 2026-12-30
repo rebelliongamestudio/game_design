@@ -58,9 +58,9 @@ func test_a_repeated_point_is_dropped_before_the_curve_is_drawn() -> void:
 
 
 func test_the_length_is_the_sum_of_the_chords() -> void:
-	assert_almost_eq(MarchRoute.length_m(_v([[0, 0], [3000, 4000], [3000, 5000]])), 6000.0, 0.001)
+	assert_almost_eq(MarchRoute._length_m(_v([[0, 0], [3000, 4000], [3000, 5000]])), 6000.0, 0.001)
 	assert_almost_eq(MarchRoute.length_from(Vector2i(0, 0), _v([[3000, 4000], [3000, 5000]])), 6000.0, 0.001)
-	assert_eq(MarchRoute.length_m([]), 0.0)
+	assert_eq(MarchRoute._length_m([]), 0.0)
 
 
 ## A walk of 4000 m from (0, 0) along (3000, 4000) → (3000, 9000): 5000 m to the
@@ -99,11 +99,3 @@ func test_the_saved_form_is_pairs_of_whole_metres() -> void:
 	assert_eq(saved, [[1, 2], [3, 4]])
 	assert_true(saved[0][0] is int)
 	assert_eq(StateRecord.from_pairs([[1.0, 2.0], [3, 4]]), pts, "a JSON float reads back whole")
-
-
-## The leg a point lies nearest, for a waypoint inserted where the line was
-## grabbed: (1600, 500) is nearest the second leg's samples.
-func test_the_nearest_leg_names_where_a_grabbed_waypoint_goes() -> void:
-	var pts := _v([[0, 0], [1000, 1000], [2000, 0]])
-	assert_eq(MarchRoute.nearest_leg(pts, 1000, Vector2(1600, 500)), 1)
-	assert_eq(MarchRoute.nearest_leg(pts, 1000, Vector2(300, 400)), 0)

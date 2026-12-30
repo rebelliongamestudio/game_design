@@ -94,8 +94,8 @@ func test_two_with_no_standoff_draw_up_on_the_day_of_contact() -> void:
 
 func test_targets_and_two_day_approach() -> void:
 	var f := _fixture()
-	assert_eq(BattleDeployment.cell_place(f.repo, f.state, f.battle, f.a), Vector2i(7550, 0))
-	assert_eq(BattleDeployment.cell_place(f.repo, f.state, f.battle, f.enemy), Vector2i(4450, 0))
+	assert_eq(BattleDeployment._cell_place(f.repo, f.state, f.battle, f.a), Vector2i(7550, 0))
+	assert_eq(BattleDeployment._cell_place(f.repo, f.state, f.battle, f.enemy), Vector2i(4450, 0))
 	assert_eq(_at(f, f.a), Vector2i(8500, 0), "a day's step on the day of contact")
 	assert_eq(_at(f, f.enemy), Vector2i(3500, 0))
 	assert_false(f.battle.ground.joined_day >= 0, "nobody has formed")
@@ -139,7 +139,7 @@ func test_a_seated_or_captured_unit_does_not_step() -> void:
 	assert_ne(ArmySeats.seated_in(f.repo, f.state, f.a), "")
 	_day(f)
 	assert_eq(_at(f, f.a), Vector2i(12000, 0), "it keeps the seat")
-	assert_true(BattleDeployment.formed(f.battle, f.a), "and has formed there")
+	assert_true(BattleDeployment._formed(f.battle, f.a), "and has formed there")
 	assert_eq(_at(f, f.enemy), Vector2i(4450, 0), "its foe takes his cell")
 	var g := _fixture()
 	_stand(g, g.enemy, Vector2i.ZERO)
@@ -168,7 +168,7 @@ func test_two_units_abreast_across_the_axis() -> void:
 	var b := String(f.ours[1])
 	_foot(f, b, 240)
 	_stand(f, b, Vector2i(9000, 0))
-	assert_true(BattleContacts.join(f.repo, f.state, f.battle.id, b, "att"))
+	assert_true(BattleContacts._join(f.repo, f.state, f.battle.id, b, "att"))
 	for i: int in 2:
 		_day(f)
 	assert_eq(_at(f, f.a), Vector2i(7550, 0))
@@ -224,7 +224,7 @@ func test_a_step_across_water_is_not_taken() -> void:
 	ground.resize(14)
 	ground[9] = 255
 	f.repo.balance["army_march_grid_px"] = 1.0
-	MarchPath.use(f.repo, MarchPath.build(f.repo, 14, 1, 1000, ground))
+	MarchPath._use(f.repo, MarchPath._build(f.repo, 14, 1, 1000, ground))
 	_day(f)
 	assert_eq(_at(f, f.a), Vector2i(12000, 0))
 	assert_eq(_at(f, f.enemy), Vector2i(3500, 0), "the defender's dry step is taken")
@@ -240,7 +240,7 @@ func test_friends_pass_through_each_other_a_foe_stops() -> void:
 		_stand(f, f.enemy, Vector2i(9000, 0) if foe else Vector2i(4000, 0))
 		if not foe:
 			_stand(f, b, Vector2i(11500, 0))
-			assert_true(BattleContacts.join(f.repo, f.state, f.battle.id, b, "att"))
+			assert_true(BattleContacts._join(f.repo, f.state, f.battle.id, b, "att"))
 		_day(f)
 		assert_eq(BattleLines.cell_of(f.battle, f.a), {"line": BattleCells.FRONT, "file": 0})
 		assert_eq(_at(f, f.a), Vector2i(12000, 0) if foe else Vector2i(10000, 0),
@@ -272,8 +272,8 @@ func test_six_a_side_all_reach_their_cells() -> void:
 	assert_eq([f.battle.att.units.size(), f.battle.def.units.size()], [6, 6])
 	assert_eq(f.battle.ground.cells.size(), 12, "every one holds a cell")
 	for code: String in twelve:
-		assert_true(BattleDeployment.formed(f.battle, code), code + " has formed")
-		assert_eq(_at(f, code), BattleDeployment.cell_place(f.repo, f.state, f.battle, code), code + " stands in its cell")
+		assert_true(BattleDeployment._formed(f.battle, code), code + " has formed")
+		assert_eq(_at(f, code), BattleDeployment._cell_place(f.repo, f.state, f.battle, code), code + " stands in its cell")
 
 
 ## Two hosts of three foot units abreast, their fronts 4000 m apart, 3000 m from unit to unit. The

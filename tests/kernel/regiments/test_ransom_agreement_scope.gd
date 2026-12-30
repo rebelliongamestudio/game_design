@@ -38,7 +38,7 @@ func _fixture(survivor: int) -> Dictionary:
 	state.battle.add_battle(b2)
 	for b: Battle in state.battle.battles:
 		BattleFormation.ensure(b)
-		BattleDeployment.lay_out(repo, state, b)
+		BattleDeployment._lay_out(repo, state, b)
 	BattleMerge.day(repo, state)
 	assert_eq(state.battle.battles.size(), 1)
 	assert_eq(state.battle.battles[0].id, survivor)
@@ -53,7 +53,7 @@ func _request(f: Dictionary, holder: String, source: String, id := "scope") -> P
 		[MenMove.OfCohort.new(_cohort(f, source), "fit", "captured_current", 1)], "Noble captured after merged contact")
 
 func _capture(f: Dictionary, holder: String, source: String, id := "scope") -> PrisonerBatch:
-	var result := BattleCaptives.take(f.repo, f.state, _request(f, holder, source, id))
+	var result := BattleCaptives._take(f.repo, f.state, _request(f, holder, source, id))
 	assert_true(result.is_ok(), str(result.error))
 	return PrisonerBatch.find(f.state, result.batch_ids[0])
 
@@ -71,7 +71,7 @@ func test_unfrozen_disposition_checks_actual_holder_and_source_in_live_and_archi
 		for archived: bool in [false, true]:
 			var f := _fixture(survivor)
 			if archived:
-				assert_not_null(BattleReport.snapshot(f.repo, f.state, survivor))
+				assert_not_null(BattleReport._close_book(f.repo, f.state, survivor))
 				Battle.take_off(f.state, Battle.ids(f.state))
 				f.state = SuiteData.reloaded(f.state)
 			for pair: Array in [["p1", "f1", true], ["f1", "p1", true], ["p1", "f2", false], ["p2", "f1", false], ["p2", "f2", false]]:
@@ -101,7 +101,7 @@ func test_expiry_is_inclusive_and_capture_freezes_protection_through_json_and_re
 		Battle.take_off(f.state, Battle.ids(f.state))
 		f.state = SuiteData.reloaded(f.state)
 		var before: Dictionary = f.state.to_dict()
-		assert_eq(BattleCaptives.take(f.repo, f.state, request).batch_ids, [batch.id] as Array[String])
+		assert_eq(BattleCaptives._take(f.repo, f.state, request).batch_ids, [batch.id] as Array[String])
 		assert_eq(f.state.to_dict(), before, "saved receipt replays without another personnel move")
 		assert_eq(PrisonerDisposition._prisoner_refusal(f.repo, f.state, PrisonerBatch.find(f.state, batch.id), "ransom"), Msg.ok(), "frozen protection outlives expiry and battle removal")
 
@@ -120,7 +120,7 @@ func test_named_custody_uses_its_assigned_holder_instead_of_another_receiver() -
 		var request := _request(f, f.p1, f.f1)
 		request.receivers[f.p2] = 1
 		request.named_holders = {person.id: f.p2}
-		var result := BattleCaptives.take(f.repo, f.state, request)
+		var result := BattleCaptives._take(f.repo, f.state, request)
 		assert_true(result.is_ok(), str(result.error))
 		var batch: PrisonerBatch = PrisonerBatch.find(f.state, result.batch_ids[0])
 		assert_eq(batch.named_ids, [person.id] as Array[String])

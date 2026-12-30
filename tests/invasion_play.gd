@@ -62,9 +62,9 @@ static func tell(repo: DataRepository, s: GameState, events: Array[BattleNews]) 
 		for gone in event.leavers():
 			if not told.has([event.battle_id, gone.code]):
 				told[[event.battle_id, gone.code]] = true
-				NewsBus.post(repo, s, UnitLeft.at(event.battle_id, event.field, gone))
+				NewsBus.post(repo, s, UnitLeft._at(event.battle_id, event.field, gone))
 		if event is BattleNews.Over:
-			NewsBus.post(repo, s, BattleOver.of(event))
+			NewsBus.post(repo, s, BattleOver._of(event))
 	s.day_resolution = before
 
 
@@ -107,7 +107,7 @@ static func storm_won(repo: DataRepository, s: GameState, town: String) -> Array
 	var guards := ArmyGround.defenders_of(repo, s, town)
 	for code: String in guards:
 		Regiment.edit_of(s, code).tie.battle_retreat = true
-	return BattleNews.of_rows([{"kind": "end", "town": town, "winner": "att", "att": SiegeGround.stationed(repo, s, Siege.of_town(s, town)),
+	return BattleNews._of_rows([{"kind": "end", "town": town, "winner": "att", "att": SiegeGround.stationed(repo, s, Siege.of_town(s, town)),
 		"def": guards, "left": []}])
 
 

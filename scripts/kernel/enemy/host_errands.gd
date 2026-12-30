@@ -83,7 +83,7 @@ static func _foraging_ground(repo: DataRepository, state: GameState, host: Strin
 	var here := state.foes[lead].at()
 	# the search goes over every manor of the realm, and a host is sent on several times a day
 	var kept := StateCache.of(state, &"host_errands")
-	var key := [repo.get_instance_id(), here, state.absolute_day(), hash(state.forage_stripped),
+	var key := [repo.get_instance_id(), here, state.absolute_day(), state.land.forage_revision,
 		state.land.tree_revision]
 	if kept.get("key") != key:
 		kept["key"] = key

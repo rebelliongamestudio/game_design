@@ -10,7 +10,7 @@ const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
 func _fixture() -> Dictionary:
 	var repo := SuiteData.no_clearance(SuiteData.open_country(SuiteData.repo()))
 	var state := Scenario.contact(repo, 10)
-	BattleContacts.detect_contacts(repo, state)
+	BattleContacts._detect_contacts(repo, state)
 	var battle: Battle = state.battle.battles[0]
 	var unit := String(battle.def.units[0])
 	var others := Play.land_regiments(repo, 400)
@@ -18,10 +18,10 @@ func _fixture() -> Dictionary:
 	var other := String(others[0])
 	var at := Units.at_m(repo, state, unit)
 	Play.place(repo, state, other, at + Vector2i(0, 1000), ArmySystem.ORDER_STANDBY)
-	assert_true(BattleContacts.join(repo, state, battle.id, other, "def"))
+	assert_true(BattleContacts._join(repo, state, battle.id, other, "def"))
 	battle.att.order = Battle.Order.new("hold")
 	battle.def.order = Battle.Order.new("hold")
-	assert_true(BattleRetreat.start_retreat(repo, state, unit, battle))
+	assert_true(BattleRetreat._start_retreat(repo, state, unit, battle))
 	Regiment.edit_of(state, unit).tie.withdrawal_cause = "withdrawn"
 	return {"repo": repo, "state": state, "battle": battle, "unit": unit, "other": other, "at": at}
 
@@ -129,7 +129,7 @@ func test_a_rout_told_by_a_withdrawal_event_pays_spoils_once() -> void:
 	var columns := EnemyHost.regiments_of(state, host)
 	state.force.hosts[host].plunder = 600
 	var strategic := float(state.metrics["strategic"])
-	var event := BattleNews.of_row({"kind": "withdrawal", "battle_id": 1, "town": "", "place_x_m": 0, "place_y_m": 0, "left": columns.map(func(c: String) -> Dictionary:
+	var event := BattleNews._of_row({"kind": "withdrawal", "battle_id": 1, "town": "", "place_x_m": 0, "place_y_m": 0, "left": columns.map(func(c: String) -> Dictionary:
 		return {"code": c, "side": "att", "why": "withdrawn"})})
 	Play.tell(repo, state, [event])
 	assert_eq(Play.spoils_paid(repo, state).size(), 0, "homeward is not beaten")

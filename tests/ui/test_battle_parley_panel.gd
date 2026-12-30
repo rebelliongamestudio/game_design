@@ -632,12 +632,12 @@ func test_every_answer_and_every_end_has_its_words() -> void:
 		said.append(BattleEnvoysView.opening_words("battle.envoys.opening.", opened, enemy))
 		for ended: Array in [["", ""], ["refuse", ""], ["offer:pay:50", ""], ["offer:truce", ""], ["offer:leave", ""],
 				["accept", "paid_home"], ["accept", "paid_truce"], ["accept", "truce"], ["offer:leave", "foe_leaves"], ["accept", "crown_leaves"]]:
-			var talk: BattleNews.Talk = BattleNews.of_row({"kind": BattleNews.ENVOYS, "crown": enemy, "enemy": enemy, "opening": opened, "choice": ended[0], "agreed": ended[1], "gold": 100, "effects": []})
+			var talk: BattleNews.Talk = BattleNews._of_row({"kind": BattleNews.ENVOYS, "crown": enemy, "enemy": enemy, "opening": opened, "choice": ended[0], "agreed": ended[1], "gold": 100, "effects": []})
 			said.append(BattleEnvoysView.letter(talk, "the ford"))
 			if ended[0] != "":
 				said.append_array(BattleEnvoysView.result(repo, s, talk)["said"])
 	for end: String in BattleEnvoys.ENDS.values():
-		said.append(Msg.make(BattleSystem.ENDS[end]))
+		said.append(Msg.make(BattleSystem._ENDS[end]))
 		said.append(MissiveLog.letter_words("battle_end_" + end, {"place": "the ford"}))
 	for locale: String in ["en", "zh"]:
 		TranslationServer.set_locale(locale)
@@ -718,7 +718,7 @@ func test_a_few_people_are_named_and_many_are_counted() -> void:
 		for many: int in [2, 5]:
 			var effects: Array = ids.slice(0, many).map(func(id: String) -> Dictionary:
 				return {"kind": "opinion", "who": id, "delta": 4, "reason": Msg.make("battle.reason.rite_prayed")})
-			_parley(root).show_rite(BattleNews.of_row({"kind": BattleNews.RITE, "battle_id": session.kernel.state.battle.battles[0].id, "crown_side": "def", "rite": "pray", "man": "", "effects": effects, "town": "", "place_x_m": 0, "place_y_m": 0}))
+			_parley(root).show_rite(BattleNews._of_row({"kind": BattleNews.RITE, "battle_id": session.kernel.state.battle.battles[0].id, "crown_side": "def", "rite": "pray", "man": "", "effects": effects, "town": "", "place_x_m": 0, "place_y_m": 0}))
 			var told := (_parley(root).find_child("Call", true, false) as Label).text
 			assert_false(told.contains("effect_opinion") or told.contains("{"), "%s: %s" % [locale, told])
 			var name := Words.text(session.kernel.names, Msg.person(ids[0]))

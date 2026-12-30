@@ -10,7 +10,7 @@ extends StateRecord
 ## cut (`cut_x_m`, `cut_y_m`, whole metres, -1 when not cut) and by whom (`cut_by`). The money
 ## and the stores carried as thousandths not yet whole: `fee_milli`, `buy_milli`,
 ## `arrive_milli`, `claim_milli`, `skim_milli`. `warned` is "town_low" while its town's stores
-## run short (SupplyLines.warn_day). The month's figures are SupplyLines.MONTH_KEYS and
+## run short (SupplyLines.warn_day). The month's figures are SupplyLines.__MONTH_KEYS and
 ## `m_bought` (house -> units). A new point ordered while the line runs waits as `pending`.
 
 
@@ -45,7 +45,7 @@ func _new_part(_field: String) -> StateRecord:
 
 
 ## Its road is no longer cut: no point, no foe.
-func clear_cut() -> void:
+func _clear_cut() -> void:
 	touch()
 	cut_x_m = -1
 	cut_y_m = -1

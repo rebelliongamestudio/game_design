@@ -72,10 +72,10 @@ func __month() -> void:
 func test_nothing_burns_before_the_courier_arrives() -> void:
 	assert_true(actions.execute(__order(), s).ok)
 	assert_eq(s.post.couriers.size(), 1)
-	assert_false(s.forage_stripped.has(province))
+	assert_eq(Forage.stripped(s, province), 0)
 	assert_false(Hazards.is_active(s, "wasted:" + province))
 	__ride()
-	assert_eq(int(s.forage_stripped[province]), 1000)
+	assert_eq(Forage.stripped(s, province), 1000)
 	assert_true(Hazards.is_active(s, "wasted:" + province))
 	assert_eq(__letters().size(), 1)
 
@@ -86,10 +86,10 @@ func test_a_hungry_host_finds_nothing_and_the_land_recovers_in_ten_months() -> v
 	assert_eq(Forage.day_capacity(repo, s, province, 5), 0)
 	for i in 9:
 		__month()
-	assert_eq(int(s.forage_stripped[province]), 100)
+	assert_eq(Forage.stripped(s, province), 100)
 	assert_true(Hazards.is_active(s, "wasted:" + province))
 	__month()
-	assert_false(s.forage_stripped.has(province))
+	assert_eq(Forage.stripped(s, province), 0)
 	assert_false(Hazards.is_active(s, "wasted:" + province))
 
 
@@ -185,9 +185,9 @@ func test_what_is_refused() -> void:
 	var abroad: String = repo.provinces.keys().filter(func(code: String) -> bool:
 		return s.land.realm_of(code) == repo.resolve_realm("raider_realm"))[0]
 	assert_eq(__refused(abroad), "order.refused.waste_not_ours")
-	s.forage_stripped[province] = 500
+	s.land.strip_to(province, 500)
 	assert_eq(__refused(), "order.refused.waste_bare")
-	s.forage_stripped[province] = 499
+	s.land.strip_to(province, 499)
 	assert_eq(__refused(), "")
 	s.metrics["treasury"] = 0.0
 	s.metrics["lord_gold"] = 0.0
@@ -211,7 +211,7 @@ func test_a_house_in_open_obstruction_lays_the_order_aside() -> void:
 	assert_true(actions.execute(__order(), s).ok)
 	var mind := (s.characters[__kin()[0]] as Character).opinion
 	var events := __ride()
-	assert_false(s.forage_stripped.has(province))
+	assert_eq(Forage.stripped(s, province), 0)
 	assert_false(Hazards.is_active(s, "wasted:" + province))
 	assert_eq({"unrest": s.metrics["unrest"], "peasant_contentment": s.metrics["peasant_contentment"]}, before)
 	assert_eq((s.characters[__kin()[0]] as Character).opinion, mind)
@@ -224,7 +224,7 @@ func test_a_province_lost_while_he_rode_is_not_burned_and_a_letter_says_so() -> 
 	actions.execute(__order(), s)
 	s.land.move_province(province, repo.resolve_realm("raider_realm"))
 	var events := __ride()
-	assert_false(s.forage_stripped.has(province))
+	assert_eq(Forage.stripped(s, province), 0)
 	assert_eq(Msg.key_of(__letters()[0].facts[0].text), "letter.waste.too_late")
 	assert_eq(CourierNews._headline(repo, events[-1]), Msg.make("news.courier.waste_lost", {"province": province}))
 

@@ -89,7 +89,7 @@ func test_a_host_whose_food_stops_goes_down_the_rungs_and_home() -> void:
 
 func test_on_half_rations_it_eats_half_and_attacks_nobody() -> void:
 	for province: String in repo.provinces:
-		s.forage_stripped[province] = 1000   # nothing from the land
+		s.land.strip_to(province, 1000)   # nothing from the land
 	__give(4)
 	__hungry_days(1)
 	assert_eq([__host().hunger, __host().is_weak()], ["half", true])

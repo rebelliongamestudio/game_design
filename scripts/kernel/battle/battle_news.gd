@@ -2,12 +2,12 @@ class_name BattleNews
 extends WarNews
 ## Something that happened in a battle: an event of the day (DayJournal.battles), of the battle's own book
 ## while it is fought (Battle.Book) and after (BattleRecord), and of what no letter has told yet
-## (LettersData.battle_untold). What a kind has beside its battle stands in a class of its own below; `of_row`
+## (LettersData.battle_untold). What a kind has beside its battle stands in a class of its own below; `_of_row`
 ## knows which by the kind. Never changed once it is written, but by who takes it with `edit`.
 
 const START := "start"
 const ERROR := "error"
-const DECLINED := "declined"
+const _DECLINED := "declined"
 const JOIN := "join"
 const MERGE := "merge"
 const BREAK := "break"
@@ -50,7 +50,7 @@ func _as_saved(row: Dictionary) -> StateRecord:
 
 
 ## The news a saved row holds.
-static func of_row(row: Dictionary) -> BattleNews:
+static func _of_row(row: Dictionary) -> BattleNews:
 	var news := of_kind(String(row.get("kind", "")))
 	news.read(row)
 	return news
@@ -60,7 +60,7 @@ static func of_row(row: Dictionary) -> BattleNews:
 static func of_kind(p_kind: String) -> BattleNews:
 	var news: BattleNews
 	match p_kind:
-		DECLINED: news = Declined.new()
+		_DECLINED: news = Declined.new()
 		JOIN: news = Joined.new()
 		MERGE: news = Merged.new()
 		BREAK: news = Broke.new()
@@ -78,10 +78,10 @@ static func of_kind(p_kind: String) -> BattleNews:
 	return news
 
 
-static func of_rows(rows: Array) -> Array[BattleNews]:
+static func _of_rows(rows: Array) -> Array[BattleNews]:
 	var out: Array[BattleNews] = []
 	for row: Dictionary in rows:
-		out.append(of_row(row))
+		out.append(_of_row(row))
 	return out
 
 
@@ -94,7 +94,7 @@ static func copy_of(news: Array[BattleNews]) -> Array[BattleNews]:
 
 
 ## Whether both say the same thing, as the save writes it.
-func says_the_same(other: BattleNews) -> bool:
+func _says_the_same(other: BattleNews) -> bool:
 	return kind == other.kind and battle_id == other.battle_id and to_dict() == other.to_dict()
 
 
@@ -208,7 +208,7 @@ class Toll:
 ## Two met and no battle came of it. It has no battle, so it says itself who they were.
 class Declined:
 	extends BattleNews
-	var fighters: Dictionary = {}   ## unit -> BattleReport.identity
+	var fighters: Dictionary = {}   ## unit -> BattleReport._identity
 
 
 ## A unit came into the battle.
@@ -272,7 +272,7 @@ class Round:
 	func leavers() -> Array[Leaver]:
 		return left
 
-	## The round `pending` of `battle` as it was fought: `tolls` as BattleRounds.apply_round has them.
+	## The round `pending` of `battle` as it was fought: `tolls` as BattleRounds._apply_round has them.
 	static func of(battle: Battle, pending: PendingRound, number: int, tolls: Dictionary, gone: Array[Leaver]) -> Round:
 		var news := Round.new(ROUND, battle.id, Field.of(battle))
 		news.field.att.assign(pending.att)

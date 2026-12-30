@@ -127,7 +127,7 @@ static func allocate(receivers: Dictionary[String, int], count: int) -> Dictiona
 	return out
 
 
-## Those of `taking` become prisoners. `battle`: the one they are taken in (BattleCaptives.take), null off any field.
+## Those of `taking` become prisoners. `battle`: the one they are taken in (BattleCaptives._take), null off any field.
 static func capture(repo: DataRepository, state: GameState, taking: Capture, battle: Battle = null) -> Captured:
 	var wrong := taking.refusal()
 	if not Msg.is_ok(wrong):

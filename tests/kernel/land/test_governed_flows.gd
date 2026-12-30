@@ -21,7 +21,7 @@ func before_each() -> void:
 	assert_ne(code, "", "a field unit has a reachable, unblocked rear supply town")
 	var town := _supply_town(code)
 	assert_ne(town, "")
-	s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
+	s.march.set_line(code, SupplyLines._new_record(town, 1000, 1))
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
 
 func _govern(seat: String, skill: String, value: int, traits: Array) -> Character:

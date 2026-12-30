@@ -36,7 +36,7 @@ extends RefCounted
 const __RAID := "RAID"
 const __ADVANCE := "ADVANCE"
 const __KIND := "Raided"
-## How a column leaves a battle beaten (BattleRetreat.exit_why).
+## How a column leaves a battle beaten (BattleRetreat._exit_why).
 const __BEATEN := ["rout", "retreat", "broken"]
 
 
@@ -260,10 +260,10 @@ static func __take(repo: DataRepository, state: GameState, h: String) -> Diction
 
 ## Loads the take's food into the host's live columns by their free room (never
 ## past army_supply_max_days, MilitaryRoster.apportion); {units, gold}. Land that foragers stripped
-## (GameState.forage_stripped) has so much the less food to take.
+## (Province.stripped) has so much the less food to take.
 static func __feed(repo: DataRepository, state: GameState, h: String, cell: int, take: int) -> Dictionary:
 	var gp := int(repo.bal("army_supply_gold_permille"))
-	var stripped := clampi(int(state.forage_stripped.get(state.land.province_of(cell), 0)), 0, 1000)
+	var stripped := Forage.stripped(state, state.land.province_of(cell))
 	@warning_ignore("integer_division")  # whole units
 	var units := _food_units(take, int(repo.bal("raid_supply_permille")), gp) * (1000 - stripped) / 1000
 	var live := ArmySystem.live_regiments(repo, state, h)

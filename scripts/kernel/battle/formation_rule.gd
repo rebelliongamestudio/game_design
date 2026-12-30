@@ -8,6 +8,7 @@ var label := ""
 var narrow_terrains: Array[String] = []   ## where a side counts as standing on narrow ground
 
 
+## A row of data/battle/formations.csv.
 static func of(line: CsvLine) -> FormationRule:
 	var out := FormationRule.new()
 	out.formation = line.text("formation")

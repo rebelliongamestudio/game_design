@@ -216,7 +216,7 @@ func _run(engine: TickEngine, s: GameState, last: int, garrison: Array, seen: Di
 					seen["main_withdrawals"].append({"code": code, "day": today,
 						# a quiet battle lets its withdrawing units go where they stand (GAME_RULES.md, "Battles")
 						"let_go": e is BattleNews.Over and (e as BattleNews.Over).why == "withdrawn",
-						"separated": BattleRetreat.separated(repo, s, code, e.units_of(enemy_side))})
+						"separated": BattleRetreat._separated(repo, s, code, e.units_of(enemy_side))})
 			var k := e.kind
 			var participants := e.units_of("att") + e.units_of("def")
 			var main_present := participants.any(func(c: String) -> bool:
@@ -266,7 +266,7 @@ func _main_in_contact(s: GameState, main: String) -> bool:
 			for code: String in battle.side(side).units:
 				if (String(s.foes[code].host) if s.foes.has(code) else "") == main \
 						and Units.can_fight(repo, s, code) \
-						and not BattleRetreat.separated(repo, s, code, opposition):
+						and not BattleRetreat._separated(repo, s, code, opposition):
 					return true
 	return false
 

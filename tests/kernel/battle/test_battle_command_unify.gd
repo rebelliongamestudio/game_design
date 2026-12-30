@@ -32,10 +32,10 @@ func _fixture(a_skill := 5, b_skill := 7) -> Dictionary:
 	state.day = 7
 	for b: Battle in state.battle.battles:
 		BattleFormation.ensure(b)
-		BattleReport.enroll(state, b, String(b.att.units[0]), "att")
-		BattleReport.enroll(state, b, String(b.def.units[0]), "def")
-		BattleDeployment.lay_out(repo, state, b)
-		BattleCommand.update_battle(repo, state, b)
+		BattleReport._enroll(state, b, String(b.att.units[0]), "att")
+		BattleReport._enroll(state, b, String(b.def.units[0]), "def")
+		BattleDeployment._lay_out(repo, state, b)
+		BattleCommand._update_battle(repo, state, b)
 	var a := String(state.military_rosters[p1].commander_id)
 	var b_id := String(state.military_rosters[p2].commander_id)
 	assert_ne(a, b_id)
@@ -44,7 +44,7 @@ func _fixture(a_skill := 5, b_skill := 7) -> Dictionary:
 	return {"repo": repo, "state": state, "p1": p1, "p2": p2, "a": a, "b": b_id, "b1": b1, "b2": b2}
 
 func _merge(f: Dictionary) -> Battle:
-	BattleMerge.fold_battles(f.repo, f.state, f.b1, f.b2)   # the commander rule, not the contact test, is under test
+	BattleMerge._fold_battles(f.repo, f.state, f.b1, f.b2)   # the commander rule, not the contact test, is under test
 	assert_eq(f.state.battle.battles.size(), 1)
 	return f.state.battle.battles[0]
 
@@ -92,7 +92,7 @@ func test_reinforcement_after_merge_keeps_the_unified_commander() -> void:
 	var spare: Array = f.state.regiments.keys().filter(func(c: String) -> bool: return not c in [f.p1, f.p2])
 	spare.sort()
 	s.def.units.append(spare[0])
-	BattleCommand.update_battle(f.repo, f.state, s)
+	BattleCommand._update_battle(f.repo, f.state, s)
 	assert_eq(s.def.commander, f.b)
 
 func test_pending_warrant_of_the_losing_commander_is_refused() -> void:

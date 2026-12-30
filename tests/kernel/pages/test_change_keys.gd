@@ -39,7 +39,7 @@ func test_what_the_units_are_drawn_by() -> void:
 		"a battle that is over": func() -> void: state.battle.add_record(BattleRecord.new()),
 		"word of it": func() -> void: state.letters.battle_reports.append(KingReport.new()),
 		"a camp": func() -> void: Regiment.edit_of(state, code).camp_state = Regiment.Camp.new(),
-		"a camp left behind": func() -> void: AbandonedCamps.leave(state, Vector2i(5, 5)),
+		"a camp left behind": func() -> void: AbandonedCamps._leave(state, Vector2i(5, 5)),
 		"a province": __give_a_province,
 		"a manor": __move_a_manor,
 		"a town taken": __take_a_town,
