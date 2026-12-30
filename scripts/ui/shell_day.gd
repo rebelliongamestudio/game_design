@@ -111,7 +111,7 @@ func __say_who_waits_behind() -> void:
 	if not __story_waits() or not host.is_page_open():
 		host.say_waiting(Msg.ok())
 		return
-	var p := ConversationBeats.event_presenter(host.session.kernel.state, host.session.kernel.data, host.session.kernel.realm)
+	var p := ConversationBeats.event_presenter(host.session.kernel)
 	host.say_waiting(Msg.make("ui.shell.waits_behind", {"character": p}) if p != "" else Msg.make("ui.shell.waits_behind_unnamed"))
 
 
