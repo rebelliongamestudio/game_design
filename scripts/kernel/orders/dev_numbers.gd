@@ -57,7 +57,7 @@ static func subjects(repo: DataRepository, state: GameState, kind: String) -> Ar
 	var out: Array[String] = []
 	match kind:
 		REALM:
-			out.assign(repo.kingdoms.keys())
+			out.assign(MapOwnership.realms_in_play(repo, state))
 		PROVINCE:
 			out.assign(repo.provinces.keys())
 		HOUSE:
