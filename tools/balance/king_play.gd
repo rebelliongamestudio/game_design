@@ -247,7 +247,7 @@ func follow(king: String, save: Dictionary, choice: String, last: int) -> Dictio
 	__begin()
 	player.run(&"apply_event_choice", [choice])
 	var why := __reign(king, last, {"month": [], "year": {}, "gold": {}})
-	return __figures().merged({"towns_lost": __state().town_losses.size(), "error": why})
+	return __figures().merged({"towns_lost": __state().siege.town_losses.size(), "error": why})
 
 
 ## Days on end until month `months` has closed, written into `out`; "" or why a day stopped.
@@ -1126,7 +1126,7 @@ func __full_row() -> Dictionary:
 		laws[law] = LawSystem.decreed(repo, s, law)
 	var out := __figures()
 	out.merge({"laws": laws, "men": men, "owed": owed, "wages": ArmyPay.month_bill(repo, s), "court": court, "houses": houses,
-		"factions": stages, "revolt": __revolt(), "battles": __tally(), "towns_lost": s.town_losses.size(), "towns_held_by_foes": __held.size(),
+		"factions": stages, "revolt": __revolt(), "battles": __tally(), "towns_lost": s.siege.town_losses.size(), "towns_held_by_foes": __held.size(),
 		"towns_back": __turns.filter(func(t: String) -> bool: return "given back" in t).size(),
 		"plundered": __plundered.size(), "men_lost": __men_lost.duplicate(), "food": __food.duplicate(true),
 		"deserted": __deserters.values().reduce(func(sum: int, men: int) -> int: return sum + men, 0)})

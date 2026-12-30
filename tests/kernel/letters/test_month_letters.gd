@@ -41,7 +41,7 @@ func _keys(letter: Missive) -> Array:
 # --- the withheld dues
 
 func _withholds(family: String, memory := -60) -> Missive:
-	for other: String in s.houses:
+	for other: String in s.realm.houses:
 		HouseContract.remember(data, s, other, 100, Msg.make("house.reason.forgiven", {"gold": 0}))
 	HouseBook.edit_of(s, family).memory = memory
 	TickEngine.new(data)._settle_month(s)
@@ -116,7 +116,7 @@ func test_a_sum_too_small_to_win_the_house_says_so() -> void:
 func test_a_house_with_a_councillor_can_be_heard_first_and_one_not_of_the_family_is_not_said_to_be() -> void:
 	_withholds(HOUSE)
 	var seated := ""
-	for family: String in s.houses:
+	for family: String in s.realm.houses:
 		if MapManors.house_voice(data, s, family) in s.council.values():
 			seated = family
 	assert_ne(seated, "")

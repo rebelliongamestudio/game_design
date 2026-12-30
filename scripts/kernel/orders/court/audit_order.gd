@@ -44,10 +44,7 @@ func __catch(who: String, flow: String) -> void:
 	CaughtSkim.note(state, who, flow, amount)
 	state.people.add_to_record(who, Msg.make("record.caught_skimming",
 		{"flow": flow, "season": state.season(), "year": state.year(), "gold": amount}))
-	var his: Dictionary = state.skims[who]
-	his.erase(flow)
-	if his.is_empty():
-		state.skims.erase(who)
+	Governance.start_again(state, who, flow)
 	if state.characters.has(who):
 		Character.edit_of(state, who).change_opinion(int(data.bal("gov_caught_opinion")),
 			Msg.make("opinion.reason.caught_skimming", {"flow_lower": flow}), state.tick)

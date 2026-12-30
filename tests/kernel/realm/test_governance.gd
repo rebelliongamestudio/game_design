@@ -23,7 +23,7 @@ func test_the_seat_holder_governs_by_default() -> void:
 	assert_eq(Governance.governor_of(data, s, "supply_line"), String(s.council["marshal"]))
 
 func test_a_gone_governor_falls_back_to_the_seat() -> void:
-	s.governors["workshop"] = "char_nobody"
+	s.realm.governors["workshop"] = "char_nobody"
 	assert_eq(Governance.governor_of(data, s, "workshop"), String(s.council["steward"]))
 
 func test_a_governor_who_leaves_the_council_loses_the_flow() -> void:
@@ -31,7 +31,7 @@ func test_a_governor_who_leaves_the_council_loses_the_flow() -> void:
 	# council loses it, falling back to the seat holder, same as a governor
 	# who never existed.
 	var former := String(s.council["chancellor"])
-	s.governors["workshop"] = former
+	s.realm.governors["workshop"] = former
 	assert_eq(Governance.governor_of(data, s, "workshop"), former, "still on the council")
 	s.council.erase("chancellor")
 	assert_eq(Governance.governor_of(data, s, "workshop"), String(s.council["steward"]),
@@ -74,12 +74,12 @@ func test_an_empty_seat_runs_at_the_floor() -> void:
 	assert_eq(int(f["skim"]), 0)
 
 func test_the_new_state_survives_a_save() -> void:
-	s.governors["workshop"] = "char_x"
-	s.skims["char_x"] = {"workshop": 12, "supply_line": 3}
+	s.realm.governors["workshop"] = "char_x"
+	s.realm.skims_of("char_x").by_flow.assign({"workshop": 12, "supply_line": 3})
 	s.court.caught.append(CaughtSkim.new("char_x", "workshop", 40, 12))
 	s.people.add_to_record("char_x", Msg.make("record.caught_skimming", {"flow": "workshop"}))
 	var back := SuiteData.reloaded(s)
-	assert_eq(back.governors, s.governors)
+	assert_eq(back.realm.governors, s.realm.governors)
 	assert_eq(Governance.skimmed_on(back, "char_x", "workshop"), 12)
 	assert_eq(Governance.skimmed_on(back, "char_x", "supply_line"), 3)
 	assert_eq(s.to_dict()["caught"], {"char_x": [{"flow": "workshop", "day": "i40", "amount": "i12"}]}, "the save keeps them by man")

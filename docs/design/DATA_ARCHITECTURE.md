@@ -163,7 +163,7 @@ flowchart LR
   PPL & FOC & PROD & GE & BLD & RATE & MORE & BAL --> LINE["ManorEconomy.line_of<br/>★ 唯一取整"]
   LINE --> PROV["RealmEconomy 省份合计<br/>（缓存，键 = province_key）"]
   PROV --> PURSE["RealmEconomy.purses<br/>税按庄园持有家族分，物资按谁控制省份分"]
-  PURSE --> HOUSES["state.houses：各家族的钱袋、欠税"]
+  PURSE --> HOUSES["state.realm.houses：各家族的钱袋、欠税"]
   PURSE --> MET["metrics：lord_* / treasury / strategic / grain"]
   MET --> DOWN["城镇库存 → 补给线 → 存粮天数 → 士气<br/>建筑、买地、命令费用"]
   MET --> UI2["顶栏钱袋、庄园卡、账簿星图"]

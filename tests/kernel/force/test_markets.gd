@@ -171,7 +171,7 @@ func test_the_toll_and_closing() -> void:
 	var lines := MarketSystem.settle_month(data, s)
 	assert_eq(lines[0].metric, "treasury")
 	assert_eq(int(lines[0].delta), int(r["toll"]))
-	s.closed_routes.append(String(r["kingdom"]))
+	s.realm.close_route(String(r["kingdom"]))
 	var closed: Dictionary = MarketSystem.routes(data, s)[0]
 	assert_eq(String(closed["kingdom"]), String(r["kingdom"]))
 	assert_false(closed["open"])
@@ -252,8 +252,8 @@ func test_tolls_are_a_modest_share_of_the_crowns_tax() -> void:
 	assert_between(float(tolls) / float(maxi(tax, 1)), 0.05, 0.25)
 
 func test_closed_routes_survive_a_save() -> void:
-	s.closed_routes = ["x"]
-	assert_eq(SuiteData.reloaded(s).closed_routes, ["x"])
+	s.realm.closed_routes = ["x"]
+	assert_eq(SuiteData.reloaded(s).realm.closed_routes, ["x"])
 
 func test_routes_are_deterministic() -> void:
 	var a := MarketSystem.routes(data, s)

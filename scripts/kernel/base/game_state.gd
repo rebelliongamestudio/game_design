@@ -205,29 +205,12 @@ var territory_log: Array[Change.Entry] = []
 ## reads the pack's starting value. Read and write it through WorldLedger,
 ## never directly.
 var world: Dictionary = {}
-## Kingdom codes whose trade route the crown has closed: a
-## closed route still carries its trade in the books, and pays no toll.
-var closed_routes: Array = []
 ## Pool of goods (strategic, civil) -> the gold's worth of it the crown has sold and the factor has not
 ## yet sold on: what his price falls by (GoodsFactor). A pool of which nothing lies with him is absent.
 var factor_stock: Dictionary[String, int] = {}
-## flow type -> character id, only flows given away from their seat.
-var governors: Dictionary = {}
-## character id -> {flow type -> whole gold skimmed on that flow since an
-## audit of it last caught him} (the truth). Per FLOW: the audit of a flow
-## reads that flow's books, whoever kept them.
-var skims: Dictionary[String, Dictionary] = {}
 ## One line per transfer, building, work or focus, about the cell; its `kind` is one of MapManors'
 ## (OWNER, BUILT, …): a manor that changed must say why.
 var manor_log: Array[Change.Entry] = []
-## What stands between the crown and each house of the player's realm, by family (HouseContract); the
-## crown's house has none.
-var houses: Dictionary[String, HouseBook] = {}
-## How each foreign realm stands toward the crown, by kingdom (ForeignCourts); the player's has none.
-var realms: Dictionary[String, ForeignRealm] = {}
-## The crown's open loans (CrownLoans), by id order; loan_next_id is the id the next one takes.
-var loans: Array[CrownLoan] = []
-var loan_next_id: int = 0
 ## Whom the story protects now and which factions are put down, written by StoryWatch alone.
 var story_hold := StoryHold.new()
 ## The player's regiments (ArmySystem): code ->
@@ -258,10 +241,6 @@ var enemy := EnemyData.new()
 var learning: Array[Learning] = []
 ## The choices of what to learn that he has been told stand open, "<axis>_<tier>" each (Learnings.newly_open).
 var learning_told: Array[String] = []
-## The towns lost to a siege (DefeatSystem), one TownTake.Loss per loss.
-var town_losses: Array[TownTake.Loss] = []
-## The towns the crown took (SiegeSystem._occupation_gains), one TownTake per occupation.
-var town_takes: Array[TownTake] = []
 ## The realms, provinces, towns and manors, a tree (Land).
 var land := Land.new()
 ## What the people feel, know and remember. (`characters` are the people themselves.)
@@ -365,17 +344,17 @@ func to_dict() -> Dictionary:
 		"territory_log": encode_values(StateRecord.save_list(territory_log)),
 		"world": encode_values(world.duplicate()),
 		"world_log": null,
-		"closed_routes": closed_routes.duplicate(),
+		"closed_routes": null,
 		"factor_stock": encode_values(factor_stock.duplicate()),
-		"governors": governors.duplicate(true),
-		"skims": encode_values(skims.duplicate(true)),
+		"governors": null,
+		"skims": null,
 		"caught": null,
 		"records": null,
 		"manor_log": encode_values(StateRecord.save_list(manor_log)),
-		"houses": encode_values(StateRecord.save_table(houses)),
-		"realms": encode_values(StateRecord.save_table(realms)),
-		"loans": encode_values(StateRecord.save_list(loans)),
-		"loan_next_id": loan_next_id,
+		"houses": null,
+		"realms": null,
+		"loans": null,
+		"loan_next_id": null,
 		"aids_asked": null, "aids_outside": null, "factions": null,
 		"arcs": null,
 		"regiments": encode_values(StateRecord.save_table(regiments)),
@@ -403,8 +382,8 @@ func to_dict() -> Dictionary:
 		"battle_records": null,
 		"battle_reports": null, "battle_untold": null,
 		"recruitment_projects": null,
-		"town_losses": encode_values(StateRecord.save_list(town_losses)),
-		"town_takes": encode_values(StateRecord.save_list(town_takes)),
+		"town_losses": null,
+		"town_takes": null,
 		"sightings": null, "scout_log": null,
 		"foe_next_id": null,
 		"army_roster": encode_values(StateRecord.save_table(army_roster)),
@@ -444,9 +423,9 @@ const UNSAVED: Array[String] = ["hazards_rev", "military_index",
 ## holds the same records, never written again (StateRecord, "SHARING").
 const RECORDS: Array[String] = ["characters", "military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
 	"learning",
-	"town_losses", "town_takes", "month_report", "story_hold",
+	"month_report", "story_hold",
 	"regiments", "foes",
-	"houses", "realms", "loans", "hazards",
+	"hazards",
 	"news_box", "law_decree", "law_in_force", "day_resolution",
 	"territory_log", "manor_log", "development_log", "army_roster"]
 
@@ -570,21 +549,12 @@ static func from_dict(d: Dictionary) -> GameState:
 		s.month_report.read(closed)
 	StateRecord.load_list(decode_values(d.get("territory_log", [])), s.territory_log)
 	s.world = decode_values(d.get("world", {}))
-	s.governors = d.get("governors", {}).duplicate(true)
-	s.skims.assign(decode_values(d.get("skims", {})))
-	s.closed_routes = (d.get("closed_routes", []) as Array).duplicate()
 	s.factor_stock.assign(decode_values(d.get("factor_stock", {})))
 	StateRecord.load_list(decode_values(d.get("manor_log", [])), s.manor_log)
-	StateRecord.load_table(decode_values(d.get("houses", {})), s.houses)
-	StateRecord.load_table(decode_values(d.get("realms", {})), s.realms)
-	StateRecord.load_list(decode_values(d.get("loans", [])), s.loans)
-	s.loan_next_id = int(d.get("loan_next_id", 0))
 	StateRecord.load_table(decode_values(d.get("regiments", {})), s.regiments)
 	StateRecord.load_table(decode_values(d.get("foes", {})), s.foes)
 	StateRecord.load_list(decode_values(d.get("learning", [])), s.learning)
 	s.learning_told.assign(d["learning_told"])
-	StateRecord.load_list(decode_values(d.get("town_losses", [])), s.town_losses)
-	StateRecord.load_list(decode_values(d.get("town_takes", [])), s.town_takes)
 	StateRecord.load_table(decode_values(d.get("army_roster", {})), s.army_roster)
 	StateRecord.load_table(decode_values(d.get("hazards", {})), s.hazards)
 	StateRecord.load_table(decode_values(d.get("law_decree", {})), s.law_decree)

@@ -139,7 +139,7 @@ func test_its_own_land_feeds_it_and_no_other() -> void:
 func test_a_town_and_its_garrison() -> void:
 	var town := __take_a_town()
 	assert_eq([s.land.occupation_of(town).occupier, s.land.occupation_of(town).house], [host, s.realm.revolt.houses[0]])
-	assert_eq(s.town_losses.size(), 1)
+	assert_eq(s.siege.town_losses.size(), 1)
 	assert_false(s.court.event_state.scheduled.any(func(b: Variant) -> bool: return b.event_id == WarBeats._LOST_TOWN),
 		"no scene about the raider realm")
 	var all := EnemyHost.columns_of(s, host)

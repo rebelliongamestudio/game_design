@@ -92,7 +92,7 @@ func test_two_reports_of_a_battle_are_one_deed() -> void:
 
 func test_a_town_lost_is_a_deed_until_it_is_won_back() -> void:
 	var town := __town("player_realm")
-	s.town_losses.append(TownTake.Loss.lost(town, "raid_main", s.absolute_day()))
+	s.siege.add_loss(TownTake.Loss.lost(town, "raid_main", s.absolute_day()))
 	assert_eq(__kinds(), [], "nobody holds it any more")
 	__occupy(town, "raider_realm", "player_realm")
 	assert_eq(__kinds(), [Deeds._LAND_LOST])
@@ -104,7 +104,7 @@ func test_a_town_lost_is_a_deed_until_it_is_won_back() -> void:
 func test_a_town_taken() -> void:
 	var town := __town("raider_realm")
 	__occupy(town, "player_realm", "raider_realm")
-	s.town_takes.append(TownTake._make(town, s.absolute_day()))
+	s.siege.add_take(TownTake._make(town, s.absolute_day()))
 	assert_eq(__kinds(), [Deeds._LAND_GAINED])
 
 

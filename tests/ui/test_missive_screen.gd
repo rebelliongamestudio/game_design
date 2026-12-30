@@ -559,7 +559,7 @@ func test_a_letters_orders_go_through_the_session() -> void:
 	assert_eq(press.tooltip_text, Words.say(NameAnswers.of_the_tables(data), "order.refused.nothing_owed", {"house": "Harrow"}))
 	summon.pressed.emit()
 	await wait_process_frames(3)
-	assert_not_null(session.kernel.state.houses["Harrow"].summons, "the kernel sent the summons")
+	assert_not_null(session.kernel.state.realm.houses["Harrow"].summons, "the kernel sent the summons")
 	summon = ms.find_child("LetterOrder_0", true, false) as Button
 	assert_true(summon.disabled, "drawn again: one summons at a time")
 	assert_ne(summon.tooltip_text, "")

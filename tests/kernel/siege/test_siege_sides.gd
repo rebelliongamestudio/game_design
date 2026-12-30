@@ -200,7 +200,7 @@ func test_foe_held_town_is_retaken_through_the_shared_path() -> void:
 		assert_eq(int(taken[0]["garrison_out"]), ArmySystem.live_regiments(repo, s, f.main).size())
 	assert_false(ev.any(func(e: WarNews) -> bool: return e is SiegeNews.Cost),
 		"the crown lost nothing")
-	assert_true(s.town_takes.is_empty(), "a retake is no capture: it pays nothing (step 3b)")
+	assert_true(s.siege.town_takes.is_empty(), "a retake is no capture: it pays nothing (step 3b)")
 	if taken.size() == 1:
 		assert_eq(taken[0].opinion, [], "no seat moves for a retake")
 	assert_eq(s.battle.battles.filter(func(b: Battle) -> bool: return b.town == town), [])

@@ -13,17 +13,17 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 44)
 
 func test_every_house_of_the_realm_but_the_crowns_has_a_purse() -> void:
-	assert_eq(s.houses.size(), 16)
-	assert_false(s.houses.has(MapManors.crown(s)))
-	assert_eq(s.houses["Harrow"].purse, 1507)
-	assert_eq(s.houses["Ashvale"].purse, 2274)
-	assert_eq(s.houses["Harrow"].unpaid, 0)
+	assert_eq(s.realm.houses.size(), 16)
+	assert_false(s.realm.houses.has(MapManors.crown(s)))
+	assert_eq(s.realm.houses["Harrow"].purse, 1507)
+	assert_eq(s.realm.houses["Ashvale"].purse, 2274)
+	assert_eq(s.realm.houses["Harrow"].unpaid, 0)
 
 func test_regard_is_opinion_plus_memory_clamped() -> void:
 	var was := MapManors.house_opinion(data, s, "Harrow")
 	HouseContract.remember(data, s, "Harrow", -15, Msg.make("house.reason.pressed", {"gold": 40}))
 	assert_eq(HouseContract.regard(data, s, "Harrow"), was - 15)
-	assert_eq(s.houses["Harrow"].log[-1].delta, -15.0)
+	assert_eq(s.realm.houses["Harrow"].log[-1].delta, -15.0)
 	HouseBook.edit_of(s, "Harrow").memory = -100
 	assert_eq(HouseContract.regard(data, s, "Harrow"), maxi(was - 100, -100))
 
@@ -38,14 +38,14 @@ func test_a_save_without_houses_is_seeded_by_the_load_command() -> void:
 	var kernel := Kernel.new(data)
 	kernel.post(&"load_campaign", [path])
 	kernel.step()
-	assert_eq(StateRecord.save_table(kernel.state.houses), StateRecord.save_table(s.houses))
-	assert_eq(kernel.state.houses.size(), 16)
+	assert_eq(StateRecord.save_table(kernel.state.realm.houses), StateRecord.save_table(s.realm.houses))
+	assert_eq(kernel.state.realm.houses.size(), 16)
 	DirAccess.remove_absolute(path)
 
 func test_a_save_keeps_the_houses() -> void:
 	HouseContract.remember(data, s, "Harrow", -5, Msg.make("house.reason.undefended"))
 	var back := SuiteData.reloaded(s)
-	assert_eq(StateRecord.save_table(back.houses), StateRecord.save_table(s.houses))
+	assert_eq(StateRecord.save_table(back.realm.houses), StateRecord.save_table(s.realm.houses))
 
 func test_a_renamed_royal_house_owes_nothing() -> void:
 	var was := MapManors.crown(s)
@@ -59,7 +59,7 @@ func test_the_log_keeps_the_newest() -> void:
 	var keep := int(data.bal("house_log_keep"))
 	for i in keep + 5:
 		HouseContract.remember(data, s, "Harrow", 1, Msg.make("house.reason.undefended"))
-	assert_eq(s.houses["Harrow"].log.size(), keep)
+	assert_eq(s.realm.houses["Harrow"].log.size(), keep)
 
 ## A month's figures in one line, to compare whole months.
 func _figures(m: HouseContract.Month) -> Array:
@@ -87,20 +87,20 @@ func test_the_month_is_conserved_to_the_coin() -> void:
 func test_settling_moves_the_purses_and_writes_the_debt_down() -> void:
 	HouseContract.remember(data, s, "Harrow", -60, Msg.make("house.reason.undefended"))
 	var m := RealmEconomy.purses(data, s).houses["Harrow"]
-	var purse := s.houses["Harrow"].purse
+	var purse := s.realm.houses["Harrow"].purse
 	var tick := TickEngine.new(data)
 	tick._settle_economy(s, TickReport.new())
 	assert_gt(m.withheld, 0)
-	assert_eq(s.houses["Harrow"].purse, purse + m.change)
-	assert_eq(s.houses["Harrow"].unpaid, m.withheld)
-	assert_eq(s.houses["Harrow"].log[-1].kind, "dues")
-	assert_eq(s.houses["Harrow"].memory, -59, "a month fades one point")
+	assert_eq(s.realm.houses["Harrow"].purse, purse + m.change)
+	assert_eq(s.realm.houses["Harrow"].unpaid, m.withheld)
+	assert_eq(s.realm.houses["Harrow"].log[-1].kind, "dues")
+	assert_eq(s.realm.houses["Harrow"].memory, -59, "a month fades one point")
 	assert_true("Harrow" in tick.began_withholding)
 
 func test_a_read_never_seeds_a_house() -> void:
-	s.houses.erase("Harrow")
+	s.realm.houses.erase("Harrow")
 	var m := RealmEconomy.purses(data, s).houses["Harrow"]
-	assert_false(s.houses.has("Harrow"))
+	assert_false(s.realm.houses.has("Harrow"))
 	assert_eq(_figures(m), _figures(HouseContract.month(data, m.tax, 0, HouseContract.regard(data, s, "Harrow"))))
 
 func test_land_an_enemy_holds_pays_nobody() -> void:
@@ -116,24 +116,24 @@ func test_land_an_enemy_holds_pays_nobody() -> void:
 
 
 func test_pay_in_and_pay_out_move_a_realm_purse_in_whole_gold() -> void:
-	var before := s.houses["Harrow"].purse
+	var before := s.realm.houses["Harrow"].purse
 	HouseContract.pay_in(data, s, "Harrow", 40)
-	assert_eq(s.houses["Harrow"].purse, before + 40)
+	assert_eq(s.realm.houses["Harrow"].purse, before + 40)
 	assert_eq(HouseContract.pay_out(data, s, "Harrow", 15), 15)
 	assert_eq(HouseContract.pay_out(data, s, "Harrow", before + 1000), before + 25, "takes at most what it holds")
-	assert_eq(s.houses["Harrow"].purse, 0)
+	assert_eq(s.realm.houses["Harrow"].purse, 0)
 
 func test_pay_in_seeds_a_house_with_no_record_and_the_crown_gets_lord_gold() -> void:
-	s.houses.erase("Harrow")
+	s.realm.houses.erase("Harrow")
 	HouseContract.pay_in(data, s, "Harrow", 5)
-	assert_eq(s.houses["Harrow"].purse, 1507 + 5)
+	assert_eq(s.realm.houses["Harrow"].purse, 1507 + 5)
 	var lord := float(s.metrics["lord_gold"])
 	HouseContract.pay_in(data, s, MapManors.crown(s), 7)
 	assert_eq(float(s.metrics["lord_gold"]), lord + 7.0)
-	var houses_before := StateRecord.save_table(s.houses)
+	var houses_before := StateRecord.save_table(s.realm.houses)
 	HouseContract.pay_in(data, s, "Nowhere", 9)
 	assert_eq(HouseContract.pay_out(data, s, "Nowhere", 9), 0)
-	assert_eq(StateRecord.save_table(s.houses), houses_before, "a house outside the realm has no purse")
+	assert_eq(StateRecord.save_table(s.realm.houses), houses_before, "a house outside the realm has no purse")
 
 
 ## Every province that carries Harrow's name is the raider's now.
@@ -166,7 +166,7 @@ func test_press_takes_what_the_purse_holds() -> void:
 	var req := ActionRequest.make("DUES_PRESS", {"house": "house harrow"})
 	assert_eq(sys.validate(req, s), Msg.ok())
 	sys.execute(req, s)
-	assert_eq([s.houses["Harrow"].purse, s.houses["Harrow"].unpaid, s.houses["Harrow"].memory], [0, 30, -10])
+	assert_eq([s.realm.houses["Harrow"].purse, s.realm.houses["Harrow"].unpaid, s.realm.houses["Harrow"].memory], [0, 30, -10])
 	assert_eq(s.metrics["treasury"], gold + 60.0 - 2.0)
 
 ## A few gold are no matter for the king: the letter waits until the debt is worth one, and comes once.
@@ -179,7 +179,7 @@ func test_the_letter_waits_for_a_debt_worth_one() -> void:
 	for at in 4:
 		told.append(HouseContract.settle_month(data, s, {"Harrow": month} as Dictionary[String, HouseContract.Month]))
 	assert_eq(told, [[], ["Harrow"], [], []])
-	assert_eq(s.houses["Harrow"].unpaid, least / 2 * 4)
+	assert_eq(s.realm.houses["Harrow"].unpaid, least / 2 * 4)
 
 
 func test_forgive_strikes_the_debt_out() -> void:
@@ -187,7 +187,7 @@ func test_forgive_strikes_the_debt_out() -> void:
 	HouseBook.edit_of(s, "Harrow").unpaid = 90
 	var dues := RealmEconomy.purses(data, s).houses["Harrow"].dues
 	sys.execute(ActionRequest.make("DUES_FORGIVE", {"house": "Harrow"}), s)
-	assert_eq([s.houses["Harrow"].unpaid, s.houses["Harrow"].memory], [0, 8 * 90 / dues])
+	assert_eq([s.realm.houses["Harrow"].unpaid, s.realm.houses["Harrow"].memory], [0, 8 * 90 / dues])
 
 func test_forgiveness_is_worth_what_was_owed() -> void:
 	var dues := RealmEconomy.purses(data, s).houses["Harrow"].dues
@@ -195,7 +195,7 @@ func test_forgiveness_is_worth_what_was_owed() -> void:
 		HouseBook.edit_of(s, "Harrow").unpaid = c[0]
 		HouseBook.edit_of(s, "Harrow").memory = 0
 		HouseContract.forgive(data, s, "Harrow")
-		assert_eq(s.houses["Harrow"].memory, c[1], "forgiving %d of %d a month" % [c[0], dues])
+		assert_eq(s.realm.houses["Harrow"].memory, c[1], "forgiving %d of %d a month" % [c[0], dues])
 
 func test_what_cannot_be_pressed() -> void:
 	var sys := ActionSystem.new(data)
@@ -253,27 +253,27 @@ func test_thirty_days_undefended_cost_five() -> void:
 	_foe_in(province)
 	for i in 29:
 		HouseMen.step_day(data, s)
-	assert_eq(s.houses["Harrow"].memory, 0)
-	assert_eq(s.houses["Harrow"].enemy_days, 29)
+	assert_eq(s.realm.houses["Harrow"].memory, 0)
+	assert_eq(s.realm.houses["Harrow"].enemy_days, 29)
 	HouseMen.step_day(data, s)
-	assert_eq(s.houses["Harrow"].memory, -5)
-	assert_eq(s.houses["Harrow"].enemy_days, 0)
-	assert_eq(Msg.key_of(s.houses["Harrow"].log[-1].reason), "house.reason.undefended")
+	assert_eq(s.realm.houses["Harrow"].memory, -5)
+	assert_eq(s.realm.houses["Harrow"].enemy_days, 0)
+	assert_eq(Msg.key_of(s.realm.houses["Harrow"].log[-1].reason), "house.reason.undefended")
 
 func test_the_day_itself_counts_the_enemy() -> void:
 	_foe_in(_harrow_province())
 	assert_eq(String(TickEngine.new(data).resolve_day(s).status), "complete")
-	assert_eq(s.houses["Harrow"].enemy_days, 1)
+	assert_eq(s.realm.houses["Harrow"].enemy_days, 1)
 
 func test_a_kings_regiment_there_starts_the_count_again() -> void:
 	var province := _harrow_province()
 	_foe_in(province)
 	for i in 20:
 		HouseMen.step_day(data, s)
-	assert_eq(s.houses["Harrow"].enemy_days, 20)
+	assert_eq(s.realm.houses["Harrow"].enemy_days, 20)
 	_crown_regiment_in(province)
 	HouseMen.step_day(data, s)
-	assert_eq(s.houses["Harrow"].enemy_days, 0)
+	assert_eq(s.realm.houses["Harrow"].enemy_days, 0)
 
 func test_a_regiment_without_living_men_defends_nothing() -> void:
 	var province := _harrow_province()
@@ -285,21 +285,21 @@ func test_a_regiment_without_living_men_defends_nothing() -> void:
 		cohort.wounded = 0
 	HouseMen.step_day(data, s)
 	assert_eq(String(LedgerLinks.regiment_provinces(data, s)[code]["province"]), province, "the roster keeps it there")
-	assert_eq(s.houses["Harrow"].enemy_days, 1)
+	assert_eq(s.realm.houses["Harrow"].enemy_days, 1)
 
 func test_a_captured_regiment_defends_nothing() -> void:
 	var province := _harrow_province()
 	_foe_in(province)
 	Regiment.edit_of(s, _crown_regiment_in(province)).tie.captured = true
 	HouseMen.step_day(data, s)
-	assert_eq(s.houses["Harrow"].enemy_days, 1)
+	assert_eq(s.realm.houses["Harrow"].enemy_days, 1)
 
 func test_a_towns_own_militia_is_not_the_kings_regiment() -> void:
 	var province := _harrow_province()
 	_foe_in(province)
 	Regiment.edit_of(s, _crown_regiment_in(province)).militia_town = data.provinces[province].capital_burg
 	HouseMen.step_day(data, s)
-	assert_eq(s.houses["Harrow"].enemy_days, 1)
+	assert_eq(s.realm.houses["Harrow"].enemy_days, 1)
 
 ## Every manor of `province` passes to the raider's house, as a capture passes them.
 func _raider_takes(province: String) -> String:
@@ -317,15 +317,15 @@ func test_a_province_the_enemy_takes_still_counts_for_its_own_house() -> void:
 	_foe_in(province)
 	for i in 29:
 		HouseMen.step_day(data, s)
-	assert_eq(s.houses["Harrow"].enemy_days, 29)
+	assert_eq(s.realm.houses["Harrow"].enemy_days, 29)
 	var taker := _raider_takes(province)
 	assert_eq(MapManors.controller_of(data, s, province), taker)
 	assert_false(taker in HouseContract.houses(data, s))
 	HouseMen.step_day(data, s)
-	assert_eq(s.houses["Harrow"].memory, -5)
-	assert_eq(s.houses["Harrow"].enemy_days, 0)
-	assert_eq(Msg.key_of(s.houses["Harrow"].log[-1].reason), "house.reason.undefended")
-	assert_false(s.houses.has(taker), "the taker owes the crown nothing")
+	assert_eq(s.realm.houses["Harrow"].memory, -5)
+	assert_eq(s.realm.houses["Harrow"].enemy_days, 0)
+	assert_eq(Msg.key_of(s.realm.houses["Harrow"].log[-1].reason), "house.reason.undefended")
+	assert_false(s.realm.houses.has(taker), "the taker owes the crown nothing")
 
 func test_the_crowns_own_province_taken_counts_for_no_house() -> void:
 	var province := ""
@@ -338,20 +338,20 @@ func test_the_crowns_own_province_taken_counts_for_no_house() -> void:
 	for code: String in s.regiments:
 		Regiment.edit_of(s, code).tie.captured = true
 	_raider_takes(province)
-	var before := StateRecord.save_table(s.houses)
+	var before := StateRecord.save_table(s.realm.houses)
 	HouseMen.step_day(data, s)
-	assert_eq(StateRecord.save_table(s.houses), before)
+	assert_eq(StateRecord.save_table(s.realm.houses), before)
 
 func test_a_quiet_realm_has_no_count() -> void:
 	HouseBook.edit_of(s, "Harrow").enemy_days = 7
 	HouseMen.step_day(data, s)
-	assert_eq(s.houses["Harrow"].enemy_days, 0)
+	assert_eq(s.realm.houses["Harrow"].enemy_days, 0)
 
 func _dues_letters() -> Array:
 	return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "dues")
 
 func test_the_first_withholding_sends_one_letter() -> void:
-	for family: String in s.houses:
+	for family: String in s.realm.houses:
 		HouseContract.remember(data, s, family, 100, Msg.make("house.reason.forgiven", {"gold": 0}))
 	for family: String in ["Harrow", "Haldock"]:
 		HouseBook.edit_of(s, family).memory = -60
@@ -379,7 +379,7 @@ func test_a_purse_is_a_word_until_reported() -> void:
 	var letter: Missive = _dues_letters()[0]
 	var known := MapCards.purse_known(s, "Harrow")
 	assert_eq(known.fact.key, "purse@Harrow")
-	assert_eq((known.fact as Missive.Exact).exact, s.houses["Harrow"].purse)
+	assert_eq((known.fact as Missive.Exact).exact, s.realm.houses["Harrow"].purse)
 	assert_same(known.letter, letter)
 	assert_eq(known.letter.column, "truth")
 
@@ -389,7 +389,7 @@ func _loaded() -> GameState:
 
 func test_the_same_member_speaks_for_a_house_before_and_after_a_load() -> void:
 	var back := _loaded()
-	for family: String in s.houses:
+	for family: String in s.realm.houses:
 		assert_eq(MapManors.house_voice(data, back, family), MapManors.house_voice(data, s, family), family)
 		assert_eq(MapManors.house_opinion(data, back, family), MapManors.house_opinion(data, s, family), family)
 	assert_eq(MapManors.house_voice(data, s, "O-kala"), "char_princess")
@@ -438,7 +438,7 @@ func test_the_houses_regards_are_each_houses_own() -> void:
 	var all := HouseContract.regards(data, s, families)
 	assert_eq(all.keys(), families)
 	for family: String in families:
-		assert_eq(all[family], clampi(MapManors.house_opinion(data, s, family) + s.houses[family].memory, -100, 100), family)
+		assert_eq(all[family], clampi(MapManors.house_opinion(data, s, family) + s.realm.houses[family].memory, -100, 100), family)
 
 
 func test_the_dues_letter_stands_on_land_the_house_controls() -> void:
@@ -470,8 +470,8 @@ func test_the_dues_letter_stands_on_land_the_house_controls() -> void:
 func test_only_the_house_with_a_foe_in_its_province_counts() -> void:
 	_foe_in(_harrow_province())
 	HouseMen.step_day(data, s)
-	for family: String in s.houses:
-		assert_eq(s.houses[family].enemy_days, 1 if family == "Harrow" else 0, family)
+	for family: String in s.realm.houses:
+		assert_eq(s.realm.houses[family].enemy_days, 1 if family == "Harrow" else 0, family)
 
 func test_a_foe_without_men_does_not_count() -> void:
 	_foe_in(_harrow_province())
@@ -481,7 +481,7 @@ func test_a_foe_without_men_does_not_count() -> void:
 			cohort.fit = 0
 			cohort.wounded = 0
 	HouseMen.step_day(data, s)
-	assert_eq(s.houses["Harrow"].enemy_days, 0)
+	assert_eq(s.realm.houses["Harrow"].enemy_days, 0)
 
 ## The province outside the realm is Harrow's by its manors, so only the realm
 ## keeps the foe in it from counting.
@@ -506,8 +506,8 @@ func test_a_foe_outside_the_realm_does_not_count() -> void:
 		Regiment.edit_of(s, code).y_m = m.y
 		assert_eq(Units.province_now(data, s, Unit.from_row({"regiment_code": code})), outside)
 	HouseMen.step_day(data, s)
-	for family: String in s.houses:
-		assert_eq(s.houses[family].enemy_days, 0, family)
+	for family: String in s.realm.houses:
+		assert_eq(s.realm.houses[family].enemy_days, 0, family)
 
 func test_the_newest_letter_states_the_purse_even_when_it_stands_first() -> void:
 	var old := Missive.new("dues", "truth", 10, MapTarget.point(Vector2.ZERO), Msg.make("letter.title.dues"),

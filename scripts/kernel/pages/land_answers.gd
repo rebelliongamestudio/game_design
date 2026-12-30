@@ -248,7 +248,7 @@ func crown_people() -> Dictionary[String, People]:
 
 ## The days `building` would take at a manor, at its province's pace now.
 func days_to_build(cell: int, building: String) -> int:
-	return ManorBuildings.days_to_build(_repo, _state(), cell, building)
+	return Artisans.days_to_build(_repo, _state(), cell, building)
 
 
 ## Where the king could build a road, the most gold first.

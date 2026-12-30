@@ -484,11 +484,11 @@ static func __fill_slots(card: FactCard.OfManor, repo: DataRepository, state: Ga
 		else:
 			names.append(Msg.make("card.building", {"building": b}))
 		card.slots.append(slot)
-	var artisan_pct := roundi(float(ManorBuildings.work_speed_permille(repo, state, province) - 1000) / 10.0)
+	var artisan_pct := roundi(float(Artisans.work_speed_permille(repo, state, province) - 1000) / 10.0)
 	for w in ManorBuildings.works_of(state, card.cell):
 		var slot := FactCard.Slot.new()
 		slot.building = w.building
-		slot.days_left = ManorBuildings.work_days_left(repo, state, card.cell, w.building)
+		slot.days_left = Artisans.work_days_left(repo, state, card.cell, w.building)
 		slot.artisan_pct = artisan_pct
 		names.append(Msg.make("card.work", {"building": w.building, "days": slot.days_left,
 			"artisans": Msg.make("card.artisans", {"province": province, "pct": artisan_pct}) if artisan_pct > 0 else ""}))
@@ -665,7 +665,7 @@ static func manor_actions(repo: DataRepository, state: GameState, cell: int) -> 
 			# button says so; gold only hurries it (HURRY below).
 			specs.append(OrderOffer.make("MANOR_BUILD", {"manor": code, "building": b},
 				Msg.make("card.order.build", {"building_upper": b,
-					"civil_as_civil_cost": rule.civil_cost, "days": ManorBuildings.days_to_build(repo, state, cell, b)})))
+					"civil_as_civil_cost": rule.civil_cost, "days": Artisans.days_to_build(repo, state, cell, b)})))
 		# One HURRY per work in progress: gold off the days still to run.
 		var per_click := int(repo.bal("manor_rush_days_per_click"))
 		var rush_gold := per_click * int(repo.bal("build_rush_gold_per_day"))
@@ -854,7 +854,7 @@ const PURSE_BANDS := {"poor": "card.purse.poor", "sound": "card.purse.sound", "r
 
 ## Whether a family has a page: a house of the realm with a record.
 static func __has_record(repo: DataRepository, state: GameState, family: String) -> bool:
-	return state != null and state.houses.has(family) and family in HouseContract.houses(repo, state)
+	return state != null and state.realm.houses.has(family) and family in HouseContract.houses(repo, state)
 
 
 ## The page of a family, for the value that names it; null for one without a page.

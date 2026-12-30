@@ -158,7 +158,7 @@ static func steward(repo: DataRepository, state: GameState, tick: int) -> Missiv
 		facts.append(Missive.Said.new("held@" + town, Msg.make("letter.label.held_town", {"town": town}),
 			Msg.make("letter.steward.held_town", __goods_of(month).merged({"share": __percent(HeldLand.share_of(repo, state, town))}))))
 	var owed := 0
-	for family: String in state.houses:
+	for family: String in state.realm.houses:
 		owed += HouseBook.of(state, family).unpaid
 	if owed > 0:
 		facts.push_front(Missive.Exact.new("dues_owed", Msg.make("letter.label.dues_owed"), owed))

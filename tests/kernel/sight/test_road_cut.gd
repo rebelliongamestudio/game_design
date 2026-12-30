@@ -18,7 +18,7 @@ func before_each() -> void:
 	s.foes.clear()
 	s.sight.sightings.clear()
 	var realm := repo.resolve_realm("player_realm")
-	for kingdom: String in s.realms:
+	for kingdom: String in s.realm.realms:
 		repo.pack_stances["%s>%s" % [realm, kingdom]] = "Neutral"
 		ForeignRealm.edit_of(s, kingdom).band = "Neutral"
 	repo.pack_stances["%s>%s" % [realm, _raider()]] = "Enemy"

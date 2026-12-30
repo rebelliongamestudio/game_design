@@ -54,7 +54,7 @@ func _tribute(kingdom: String, gold: int, months: int) -> void:
 	sys.execute(req, s)
 
 func _no_route_drift() -> void:
-	s.closed_routes = data.kingdoms.keys()
+	s.realm.closed_routes.assign(data.kingdoms.keys())
 
 func test_tribute_paid_raises_standing_three_and_costs_legitimacy() -> void:
 	_no_route_drift()
@@ -67,15 +67,15 @@ func test_tribute_paid_raises_standing_three_and_costs_legitimacy() -> void:
 	assert_eq(ForeignCourts.standing(s, "corwyn"), was + 3)
 	assert_almost_eq(float(s.metrics["legitimacy"]), legit - 1.0, 0.001)
 	assert_eq(int(s.metrics["treasury"]), treasury - 100)
-	assert_eq(s.realms["corwyn"].tribute.months_left, 2)
-	assert_eq(s.realms["corwyn"].tribute_row.to_dict(), {"paid": 1, "last_tick": s.tick})
+	assert_eq(s.realm.realms["corwyn"].tribute.months_left, 2)
+	assert_eq(s.realm.realms["corwyn"].tribute_row.to_dict(), {"paid": 1, "last_tick": s.tick})
 
 func test_tribute_ends_after_its_term() -> void:
 	s.metrics["treasury"] = 1000.0
 	_tribute("corwyn", 100, 3)
 	for i in 3:
 		ForeignCourts.settle_month(data, s)
-	assert_null(s.realms["corwyn"].tribute)
+	assert_null(s.realm.realms["corwyn"].tribute)
 
 func test_a_short_month_pays_what_it_can_and_breaks_the_row() -> void:
 	_no_route_drift()
@@ -87,8 +87,8 @@ func test_a_short_month_pays_what_it_can_and_breaks_the_row() -> void:
 	var was := ForeignCourts.standing(s, "corwyn")
 	ForeignCourts.settle_month(data, s)
 	assert_eq(int(s.metrics["treasury"]), 0)
-	assert_eq(s.realms["corwyn"].tribute_row.paid, 0)
-	assert_eq(s.realms["corwyn"].tribute.months_left, 1)
+	assert_eq(s.realm.realms["corwyn"].tribute_row.paid, 0)
+	assert_eq(s.realm.realms["corwyn"].tribute.months_left, 1)
 	assert_eq(ForeignCourts.standing(s, "corwyn"), was)
 	var refill := int((float(int(data.bal("foreign_treasury_months")) * ForeignCourts.month_income(data, s, "corwyn"))
 		- (theirs + 40.0)) * data.bal("foreign_treasury_refill_permille") / 1000.0)
@@ -97,7 +97,7 @@ func test_a_short_month_pays_what_it_can_and_breaks_the_row() -> void:
 func test_tribute_zero_ends_it() -> void:
 	_tribute("corwyn", 100, 3)
 	_tribute("corwyn", 0, 0)
-	assert_null(s.realms["corwyn"].tribute)
+	assert_null(s.realm.realms["corwyn"].tribute)
 
 func test_the_orders_are_refused_as_they_should_be() -> void:
 	s.metrics["treasury"] = 500.0
@@ -145,8 +145,8 @@ func test_tribute_is_paid_after_the_mens_pay() -> void:
 	assert_gt(wages, 0, "the crown paid its men this month")
 	for code: String in k.state.regiments:
 		assert_eq(int(k.state.regiments[code].house_service.owed), 0, "%s is paid" % code)
-	assert_eq(k.state.realms["corwyn"].tribute.months_left, 2)
-	assert_eq(k.state.realms["corwyn"].tribute_row.paid, 0, "the tribute month is short")
+	assert_eq(k.state.realm.realms["corwyn"].tribute.months_left, 2)
+	assert_eq(k.state.realm.realms["corwyn"].tribute_row.paid, 0, "the tribute month is short")
 
 func _run(k: Kernel, kind: StringName, args: Array = []) -> Variant:
 	var id := k.post(kind, args)
@@ -218,7 +218,7 @@ func test_the_closed_road_keeps_the_reserve_home_and_tribute_says_so() -> void:
 	_on_crossing_day("raid_reserve")
 	assert_eq(String(s.force.hosts["raid_reserve"].mode), EnemyHost.MODE_ASSEMBLE)
 	var other := ""
-	for k: String in s.realms:
+	for k: String in s.realm.realms:
 		if k != "corwyn":
 			other = k
 	assert_eq(ForeignCourts.tribute_buys(data, s, other), Msg.ok(), "no host of it to keep home")
@@ -260,8 +260,8 @@ func test_a_three_month_tribute_that_ends_before_the_crossing_keeps_the_reserve_
 	for back in [3, 2, 1]:
 		_month_before_crossing("raid_reserve", back)
 		ForeignCourts.settle_month(data, s)
-	assert_null(s.realms["corwyn"].tribute, "the term is over")
-	assert_eq(s.realms["corwyn"].tribute_row.paid, 3, "the row outlives the term")
+	assert_null(s.realm.realms["corwyn"].tribute, "the term is over")
+	assert_eq(s.realm.realms["corwyn"].tribute_row.paid, 3, "the row outlives the term")
 	_on_crossing_day("raid_reserve")
 	assert_eq(String(s.force.hosts["raid_reserve"].mode), EnemyHost.MODE_ASSEMBLE)
 	assert_eq(String(s.force.hosts["raid_reserve"].kept_home), "tribute")
@@ -275,7 +275,7 @@ func test_a_month_without_tribute_breaks_the_row() -> void:
 		ForeignCourts.settle_month(data, s)
 	_month_before_crossing("raid_reserve", 1)
 	ForeignCourts.settle_month(data, s)
-	assert_eq(s.realms["corwyn"].tribute_row.paid, 0)
+	assert_eq(s.realm.realms["corwyn"].tribute_row.paid, 0)
 	assert_eq(ForeignCourts.keeps_home(data, s, "raid_reserve"), "")
 
 func test_a_row_that_ended_months_before_the_crossing_does_not_count() -> void:
@@ -288,9 +288,9 @@ func test_changing_the_amount_keeps_the_row() -> void:
 	_tribute("corwyn", 100, 3)
 	ForeignCourts.settle_month(data, s)
 	_tribute("corwyn", 150, 3)
-	assert_eq(s.realms["corwyn"].tribute_row.paid, 1)
+	assert_eq(s.realm.realms["corwyn"].tribute_row.paid, 1)
 	_tribute("corwyn", 0, 0)
-	assert_eq(s.realms["corwyn"].tribute_row.paid, 1, "ending it keeps the row until the next month")
+	assert_eq(s.realm.realms["corwyn"].tribute_row.paid, 1, "ending it keeps the row until the next month")
 
 func test_too_few_months_left_before_the_crossing_buys_nothing() -> void:
 	_month_before_crossing("raid_reserve", 2)

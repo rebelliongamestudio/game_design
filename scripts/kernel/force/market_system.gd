@@ -177,7 +177,7 @@ static func routes(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = []
 	for k: String in codes:
 		var value := int(roundf(float(by[k]["value"])))
-		var open := not k in state.closed_routes
+		var open := not k in state.realm.closed_routes
 		# the toll floors ONCE, whole gold: one division over the toll, the
 		# steward's efficiency and the buyer realm's band (ForeignCourts)
 		var band := ForeignCourts.toll_permille(repo, state, k)

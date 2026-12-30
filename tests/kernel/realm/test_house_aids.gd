@@ -28,7 +28,7 @@ func _refused(occasion: String) -> String:
 	return String(sys.validate(_ask(occasion), s).get("key", ""))
 
 func _memory(family: String) -> int:
-	return s.houses[family].memory
+	return s.realm.houses[family].memory
 
 func test_a_knighting_aid_takes_a_tenth_of_each_houses_year_and_costs_no_memory() -> void:
 	_rich_houses()
@@ -126,7 +126,7 @@ func test_a_house_pays_only_what_its_purse_holds() -> void:
 	var gold := __given("other")
 	assert_eq(HouseContract.purse_of(s, family), 0)
 	assert_eq(int(s.metrics["treasury"]), treasury + gold)
-	var lines := s.houses[family].log.filter(func(e: Change.Entry) -> bool: return e.kind == HouseBook.AID)
+	var lines := s.realm.houses[family].log.filter(func(e: Change.Entry) -> bool: return e.kind == HouseBook.AID)
 	assert_eq(lines[0].delta, -7.0)
 
 ## What leaves a purse is what reaches the treasury: the ledger holds the chest
@@ -143,7 +143,7 @@ func test_an_aid_takes_from_the_purses_only_what_the_treasury_receives() -> void
 	var told := 0
 	for family: String in HouseContract.houses(data, s):
 		after += HouseContract.purse_of(s, family)
-		for e in s.houses[family].log:
+		for e in s.realm.houses[family].log:
 			told += int(e.delta) if e.kind == HouseBook.AID else 0
 	assert_eq(before - after, 10, "no gold vanishes on the way")
 	assert_eq(told, -10, "and the houses' logs say what they gave")

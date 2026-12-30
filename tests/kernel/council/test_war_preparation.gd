@@ -152,7 +152,7 @@ func test_a_letter_of_another_town_or_of_the_crowns_own_siege_is_none() -> void:
 func test_a_wall_that_did_not_save_its_town_is_not_named() -> void:
 	__wall(came - 5)
 	__fight(codes[0], false, came + 10, town)
-	s.town_losses.append(TownTake.Loss.lost(town, main, came + 11))
+	s.siege.add_loss(TownTake.Loss.lost(town, main, came + 11))
 	assert_eq(__named(), "")
 	__raise(codes[1])
 	__fight(codes[1])

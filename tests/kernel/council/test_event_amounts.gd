@@ -140,7 +140,7 @@ func test_paying_in_full_pays_the_loan_the_crown_has() -> void:
 	var opinion := (s.characters[CrownLoans.GUILDMASTER] as Character).opinion
 	var out := _answer("ev_18", "pay")
 	assert_eq(int(s.metrics["treasury"]), 5000 - loan.repay)
-	assert_eq(s.loans, [])
+	assert_eq(s.realm.loans, [])
 	assert_gt((s.characters[CrownLoans.GUILDMASTER] as Character).opinion, opinion, "a loan repaid is remembered")
 	assert_true(out.under("treasury").any(func(e: Change.OfMetric) -> bool: return int(e.delta) == -loan.repay))
 
@@ -167,7 +167,7 @@ func test_new_terms_are_a_new_year_and_the_lenders_gift_once_more() -> void:
 	assert_eq(loan.repay, owed * (1000 + gift) / 1000)
 	assert_eq(loan.due_tick, s.tick + int(data.bal("loan_term_months")))
 	assert_eq(loan.warned, 0, "the lender writes again before the new term")
-	assert_eq(s.loans.size(), 1)
+	assert_eq(s.realm.loans.size(), 1)
 
 
 func test_a_lender_who_would_not_lend_gives_no_new_terms() -> void:

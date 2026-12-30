@@ -33,7 +33,7 @@ static func keeps_books(repo: DataRepository, flow: String) -> bool:
 
 
 static func governor_of(repo: DataRepository, state: GameState, flow: String) -> String:
-	var given := String(state.governors.get(flow, ""))
+	var given := String(state.realm.governors.get(flow, ""))
 	# A governor given a flow who no longer sits on the council loses
 	# it: falls back to the seat holder, same as a governor who never
 	# existed.
@@ -86,7 +86,7 @@ static func factors(repo: DataRepository, state: GameState, flow: String) -> Dic
 
 
 ## A settled month's skim into each governor's own purse on THAT flow
-## (GameState.skims[character][flow], whole gold): every plan row
+## (RealmData.skims, whole gold): every plan row
 ## carrying `governor` and `skimmed` (the workshops', the supply lines').
 ## Nobody governs "", and a zero skim leaves no entry.
 static func add_skims(state: GameState, rows: Array, flow: String) -> void:
@@ -95,24 +95,31 @@ static func add_skims(state: GameState, rows: Array, flow: String) -> void:
 		var amount := int(row.get("skimmed", 0))
 		if gid == "" or amount <= 0:
 			continue
-		if not state.skims.has(gid):
-			state.skims[gid] = {}
-		var his: Dictionary = state.skims[gid]
-		his[flow] = int(his.get(flow, 0)) + amount
+		state.realm.skims_of(gid).by_flow[flow] = skimmed_on(state, gid, flow) + amount
 
 
 ## What `character` has skimmed on `flow` since an audit of that flow last
 ## caught him (0 when nothing).
 static func skimmed_on(state: GameState, character: String, flow: String) -> int:
-	return int((state.skims.get(character, {}) as Dictionary).get(flow, 0))
+	return state.realm.skims[character].by_flow.get(flow, 0) if state.realm.skims.has(character) else 0
 
 
 ## Every man with an uncaught skim on `flow`, sorted by id — the books are
 ## the FLOW's, so an audit of it finds all of them, governor now or not.
 static func skimmers_of(state: GameState, flow: String) -> Array:
 	var out: Array = []
-	for gid: String in state.skims:
+	for gid: String in state.realm.skims:
 		if skimmed_on(state, gid, flow) > 0:
 			out.append(gid)
 	out.sort()
 	return out
+
+
+## `who` is given `flow` to govern. The holder of the flow's own seat governs it by right, and needs no giving.
+static func appoint(repo: DataRepository, state: GameState, flow: String, who: String) -> void:
+	state.realm.give_flow(flow, "" if who == String(state.council.get(repo.ledger_governance[flow].seat, "")) else who)
+
+
+## `character` is caught at what he skimmed on `flow`: his count there starts again.
+static func start_again(state: GameState, character: String, flow: String) -> void:
+	state.realm.drop_skims(character, flow)

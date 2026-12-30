@@ -323,7 +323,7 @@ func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 	var begun := MapCards.manor_card(real, state, own)
 	assert_eq(begun.slots.size(), 1)
 	assert_true(begun.slot("mill").is_work())
-	assert_eq(begun.slot("mill").days_left, ManorBuildings.days_to_build(real, state, own, "mill"))
+	assert_eq(begun.slot("mill").days_left, Artisans.days_to_build(real, state, own, "mill"))
 	assert_eq(begun.slot("mill").pull_down.request.action_code, "MANOR_DEMOLISH")
 	assert_true(begun.slot("mill").pull_down.allowed())
 	var begun_fields := _fields(state, begun)
@@ -399,10 +399,10 @@ func test_the_manor_card_prices_a_build_in_civil_goods_and_offers_to_hurry_it() 
 	assert_eq(Words.text(NameAnswers.of(real, state), hurry.label), "HURRY MILL — %dg" % (per_click * int(real.bal("build_rush_gold_per_day"))))
 	assert_eq(hurry.error, Msg.ok(), "the order can be given: " + str(hurry.error))
 	# The order it carries is the one that runs.
-	var before := ManorBuildings.work_days_left(real, state, own, "mill")
+	var before := Artisans.work_days_left(real, state, own, "mill")
 	var outcome := ActionSystem.new(real).execute(hurry.request, state)
 	assert_true(outcome.ok, "the order the button carries runs")
-	assert_eq(ManorBuildings.work_days_left(real, state, own, "mill"), before - per_click, "the days came off")
+	assert_eq(Artisans.work_days_left(real, state, own, "mill"), before - per_click, "the days came off")
 
 func test_the_province_card_counts_its_manors_by_house() -> void:
 	var state := _campaign()

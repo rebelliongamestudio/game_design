@@ -119,7 +119,7 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 static func __warn_free_days(repo: DataRepository, state: GameState) -> void:
 	var today := state.absolute_day()
 	var warn := int(repo.bal("house_free_days_warn"))
-	var families: Array = state.houses.keys()
+	var families: Array = state.realm.houses.keys()
 	families.sort()
 	for family: String in families:
 		var came: Array = serving(repo, state, family).filter(func(c: String) -> bool:
