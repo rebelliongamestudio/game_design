@@ -321,7 +321,7 @@ static func _manors(repo: DataRepository, land: LandAnswers, r: Rect2, k: float,
 		var vids: PackedInt32Array = cell["vertex_ids"]
 		if vids.size() < 3:
 			continue
-		var centre := MapTerrain.cell_center(repo, cell)
+		var centre := MapCoords.cell_center(repo, cell)
 		if not reach.has_point(centre):
 			continue
 		var prov := land.province_of_manor(id)

@@ -20,9 +20,9 @@ static func days_left(repo: DataRepository, state: GameState) -> int:
 	var ours := repo.resolve_realm("player_realm")
 	var last := state.revolt.day
 	for town: String in state.occupations:
-		var province := TownLand.province_of(repo, state, town)
-		if state.occupations[town].occupier == ours and province != "" and TownLand.seat_of(repo, state, province) == town \
-				and MapOwnership.owner_of(repo, state, province) == state.revolt.realm:
+		var province := state.land.province_of_town(town)
+		if state.occupations[town].occupier == ours and province != "" and state.land.seat_of(province) == town \
+				and state.land.realm_of(province) == state.revolt.realm:
 			last = maxi(last, state.occupations[town].day)
 	for moved in state.territory_log:   # it knows the month, not the day: the month's last counts
 		if moved.from == state.revolt.realm and moved.to == ours and moved.tick >= Calendar.tick_of_day(state.revolt.day):

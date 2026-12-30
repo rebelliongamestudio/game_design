@@ -15,7 +15,7 @@ func before_each() -> void:
 	state.tick = 2
 	state.day = 1
 	var realm := repo.resolve_realm("player_realm")
-	province = MapOwnership.provinces_of(repo, state, realm)[0]
+	province = state.land.provinces_of(realm)[0]
 	var codes := state.regiments.keys()
 	codes.sort()
 	for unit: String in codes:
@@ -51,7 +51,7 @@ func test_partial_release_restricts_source_after_conquest_and_json() -> void:
 	_release("source", 10)
 	_promise("source", 10, 0)
 	MapOwnership.set_owner(repo, state, province, repo.resolve_realm("raider_realm"), "Test conquest")
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	assert_eq(MilitaryCohort.held_from(state, province, "rural_population"), 50)
 	assert_eq(MilitaryPopulation.available(repo, state, province, "rural_population"), 940, "1000 residents - 50 serving - 10 promised civilians")
 	assert_eq(int(WorldFigures.value_of(repo, state, WorldField.people_path(province, "rural_population"))), 1000)
@@ -75,7 +75,7 @@ func test_named_promise_blocks_reenlistment_pool_and_appointment() -> void:
 	assert_true(_recruit("old_officer", 1, officer).is_ok())
 	_release("old_officer", 1)
 	_promise("old_officer", 1, 0)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	var before := SaveLoad.state_hash(state)
 	assert_eq(MilitaryCommanders.candidate_error(repo, state, officer), Msg.make("order.refused.commander_promised", {"reason": Msg.legacy("Promised not to fight")}), "an open promise: indefinite")
 	assert_false(_recruit("new_officer", 1, officer).is_ok())

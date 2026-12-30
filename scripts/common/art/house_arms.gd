@@ -7,7 +7,7 @@ extends RefCounted
 ##   seat_<capital burg>   a house's: the arms of its seat town
 ##   province_<code>       a house seated in a province with no town
 ## A house's seat is its FIRST province by province_id among those
-## Province.house_name_of gives it. The crown resolves through
+## MapProvince.house_name_of gives it. The crown resolves through
 ## GameState.house_was, so renaming the royal family keeps its arms.
 ##
 ## A NEW MAP NEEDS NO NEW ARMS: which art a key wears is
@@ -15,7 +15,7 @@ extends RefCounted
 ##   2. the pack's own assets/2D/arms/<id>/<key>.png, when installed;
 ##   3. else BORROWED from every other pack's installed arms — kingdoms from
 ##      the kingdom_ art, houses from the seat_ / province_ art — handed out
-##      in the pack's own order (kingdoms by Kingdom.id, houses' seats by Province.id),
+##      in the pack's own order (kingdoms by Kingdom.id, houses' seats by MapProvince.id),
 ##      so the same map always wears the same arms and none twice while the
 ##      pool lasts. Only when a map needs more than the pool holds do arms
 ##      repeat; report() counts it, and that is when to generate new ones.
@@ -61,7 +61,7 @@ static func _seat_table(repo: DataRepository) -> Dictionary:
 	codes.sort_custom(func(a: String, b: String) -> bool: return repo.provinces[a].id < repo.provinces[b].id)
 	var table: Dictionary = {}
 	for code: String in codes:
-		var family := Province.house_name_of(repo, code)
+		var family := MapProvince.house_name_of(repo, code)
 		if not table.has(family):
 			table[family] = code
 	_seats[id] = table
@@ -71,7 +71,7 @@ static func _seat_table(repo: DataRepository) -> Dictionary:
 ## holds the player realm's capital (house_bindings.csv binds it).
 static func royal_family(repo: DataRepository) -> String:
 	var capital := repo.capital_of(repo.resolve_realm("player_realm"))
-	return Province.house_name_of(repo, capital.province_code) if capital != null else ""
+	return MapProvince.house_name_of(repo, capital.province_code) if capital != null else ""
 
 ## The province a family is seated in; "" when it holds none.
 static func seat_province(repo: DataRepository, land: LandAnswers, family: String) -> String:

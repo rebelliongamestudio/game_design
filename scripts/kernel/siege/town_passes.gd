@@ -36,7 +36,7 @@ static func settle_day(repo: DataRepository, state: GameState, events: Array[War
 ## Whether the days `town` is held count towards its change of realm.
 static func counts(repo: DataRepository, state: GameState, town: String) -> bool:
 	var held: Occupation = state.occupations.get(town)
-	if held == null or TownLand.realm_of(repo, state, town) == held.occupier:
+	if held == null or state.land.realm_of_town(town) == held.occupier:
 		return false
 	return state.revolt == null or not state.revolt.realm in [held.occupier, held.from]
 
@@ -55,10 +55,10 @@ static func is_besieged(repo: DataRepository, state: GameState, town: String) ->
 ## The manors that go with `town`: its country (TownStores.country_of) and those that fell with it, as far as they lie in
 ## its province now. In cell order.
 static func land_of(repo: DataRepository, state: GameState, town: String) -> Array[int]:
-	var province := TownLand.province_of(repo, state, town)
+	var province := state.land.province_of_town(town)
 	var held: Occupation = state.occupations.get(town)
 	var out: Array[int] = []
-	for cell: int in MapManors.manors_of_province(repo, province, state):
+	for cell: int in state.land.manors_of(province):
 		if cell in TownStores.country_of(repo, town) or (held != null and held.took_cell(cell)):
 			out.append(cell)
 	return out
@@ -74,10 +74,10 @@ static func goes_to(repo: DataRepository, state: GameState, town: String) -> Str
 
 static func __pass(repo: DataRepository, state: GameState, town: String, into: String) -> SiegeNews.Passed:
 	var held := state.occupations[town]
-	var province := TownLand.province_of(repo, state, town)
+	var province := state.land.province_of_town(town)
 	var reason := Msg.make("manor.reason.town_passed", {"town": town, "days": int(repo.bal("town_passes_days"))})
 	var land := land_of(repo, state, town)
-	var whole := TownLand.towns_in(repo, state, province).size() == 1
+	var whole := state.land.towns_of(province).size() == 1
 	if whole:
 		MapOwnership.set_owner(repo, state, province, held.occupier, reason)
 	else:

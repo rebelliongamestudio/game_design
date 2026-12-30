@@ -44,7 +44,7 @@ func test_it_stands_when_its_days_are_up() -> void:
 ## A typed order may leave the manor to the kernel, and may name the province.
 func test_an_order_that_names_no_manor_takes_the_best() -> void:
 	var site := ManorBuildings.first_site(data, state, GRANARY)
-	var province := MapManors.province_of(data, site, state)
+	var province := state.land.province_of(site)
 	for params: Dictionary in [{"building": GRANARY}, {"building": GRANARY, "province": data.provinces[province].label}]:
 		var live := state.copy()
 		var request := ActionRequest.make("MANOR_BUILD", params)

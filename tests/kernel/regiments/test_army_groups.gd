@@ -116,7 +116,7 @@ func test_reconcile_finds_them_without_news() -> void:
 func test_a_save_made_before_the_news_is_read_keeps_the_member_till_then() -> void:
 	var id := ArmyGroups.form(repo, state, [land[0], land[1], land[2]], "test").id
 	_kill(land[2], MilitaryRoster.living(state, land[2]))
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var back := SuiteData.reloaded(state)
 	ArmyGroups.reconcile(repo, back)
 	assert_eq(StateRecord.save_list(back.army.army_groups), StateRecord.save_list(state.army.army_groups))
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(state))
@@ -144,7 +144,7 @@ func test_split_leaves() -> void:
 
 func test_save_round_trip() -> void:
 	var id := ArmyGroups.form(repo, state, [land[0], land[1]], "test").id
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var back := SuiteData.reloaded(state)
 	assert_eq(StateRecord.save_list(back.army.army_groups), StateRecord.save_list(state.army.army_groups))
 	assert_eq(back.army.army_group_next_id, 1)
 	assert_eq(StateRecord.save_list(back.army.army_group_log), StateRecord.save_list(state.army.army_group_log))

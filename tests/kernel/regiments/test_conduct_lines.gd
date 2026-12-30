@@ -59,9 +59,9 @@ func _brief_rows() -> Dictionary:
 
 
 func _point_in(province: String) -> Vector2:
-	var cells: Array = MapManors.manors_of_province(repo, province, state)
+	var cells: Array = state.land.manors_of(province)
 	assert_false(cells.is_empty())
-	return MapTerrain.cell_center(repo, repo.cells[int(cells[0])])
+	return MapCoords.cell_center(repo, repo.cells[int(cells[0])])
 
 
 func _slip(province: String, unit: String) -> Array:
@@ -195,7 +195,7 @@ func _kingdom_lines(kingdom: String) -> Array:
 
 
 func test_kingdom_card_grievance_only_when_above_nothing() -> void:
-	var kingdom := MapOwnership.owner_of(repo, state, foreign)
+	var kingdom := state.land.realm_of(foreign)
 	var is_grievance := func(l: Variant) -> bool: return Msg.key_of(l) == "conduct.grievance_line"
 	assert_false(_kingdom_lines(kingdom).any(is_grievance))
 	state.army.grievance[kingdom] = 0
@@ -207,7 +207,7 @@ func test_kingdom_card_grievance_only_when_above_nothing() -> void:
 # --- the hover slip
 
 func test_slip_in_enemy_land() -> void:
-	H.set_stance(repo, state, MapOwnership.owner_of(repo, state, foreign), "Enemy")
+	H.set_stance(repo, state, state.land.realm_of(foreign), "Enemy")
 	assert_eq(Forage.land_kind(repo, state, foreign), Forage.ENEMY)
 	assert_has(_slip(foreign, ""), Msg.make("conduct.slip_forage", {"word": "rich", "day": 100}))
 	state.forage_stripped[foreign] = 500   # c = 1500, 50 a day, 500 per mille: fair
@@ -215,7 +215,7 @@ func test_slip_in_enemy_land() -> void:
 
 
 func test_slip_in_grey_land() -> void:
-	H.set_stance(repo, state, MapOwnership.owner_of(repo, state, foreign), "Neutral")
+	H.set_stance(repo, state, state.land.realm_of(foreign), "Neutral")
 	assert_eq(Forage.land_kind(repo, state, foreign), Forage.GREY)
 	assert_has(_slip(foreign, ""), Msg.make("conduct.slip_forage", {"word": "rich", "day": 100}))
 
@@ -227,7 +227,7 @@ func test_slip_at_home() -> void:
 
 
 func test_slip_with_a_unit_chosen() -> void:
-	H.set_stance(repo, state, MapOwnership.owner_of(repo, state, foreign), "Enemy")
+	H.set_stance(repo, state, state.land.realm_of(foreign), "Enemy")
 	for c: String in state.regiments:
 		Regiment.edit_of(state, c).supplies = 0
 	# a host whose need is far above the 100 a day: the whole day is its share

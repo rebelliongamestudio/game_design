@@ -124,7 +124,7 @@ static func home_of(repo: DataRepository, state: GameState, rule: CompanyRule) -
 	var provinces := repo.provinces.keys()
 	provinces.sort()
 	for province: String in provinces:
-		if MapOwnership.owner_of(repo, state, province) != repo.resolve_realm(rule.home_realm):
+		if state.land.realm_of(province) != repo.resolve_realm(rule.home_realm):
 			continue
 		var can_serve := MilitaryPopulation.available(repo, state, province, __FIELD)
 		if can_serve > most:

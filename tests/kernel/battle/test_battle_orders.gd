@@ -23,7 +23,7 @@ func test_orders_reserve_and_execute_once() -> void:
 	assert_gt(morale, 50)
 	assert_eq(BattleOrders.deliver(repo, state, "inspire-one").to_dict(), first)
 	assert_eq(state.regiments[code].morale, morale)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var restored := SuiteData.reloaded(state)
 	BattleOrders.deliver(repo, restored, "inspire-one")
 	assert_eq(int(restored.metrics["treasury"]), 91)
 	assert_eq(restored.regiments[code].morale, morale)
@@ -116,7 +116,7 @@ func test_a_paid_order_given_again_changes_nothing() -> void:
 	assert_eq(int(f.state.metrics.treasury), 93, "the reward, and no courier's fee")
 	assert_eq(f.state.regiments[f.code].morale, 58)
 	var count: int = f.state.recent_outcomes.size()
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var saved := SuiteData.reloaded(f.state)
 	for state: GameState in [f.state, saved]:
 		assert_eq(actions.execute(req, state).to_dict(), first.to_dict())
 		assert_eq(state.recent_outcomes.size(), count)

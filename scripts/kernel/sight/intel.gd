@@ -34,7 +34,7 @@ static func known_level(repo: DataRepository, state: GameState, about: MapTarget
 		return "basic"
 	if prov in MapManors.controlled_provinces(repo, state):
 		return "full"
-	return "general" if MapOwnership.owner_of(repo, state, prov) == realm else "basic"
+	return "general" if LandMap.land(repo, state).realm_of(prov) == realm else "basic"
 
 
 ## Each stance code's words: the code is what logic matches (Forage,
@@ -123,7 +123,7 @@ static func ensure_wealth_tiers(repo: DataRepository, state: GameState) -> void:
 ## A kingdom's tier: the mean of the settled tiers of
 ## the provinces it holds now, rounded half up; 1 for a kingdom with none.
 static func kingdom_wealth_tier(repo: DataRepository, state: GameState, kingdom: String) -> int:
-	var provs := MapOwnership.provinces_of(repo, state, kingdom)
+	var provs := state.land.provinces_of(kingdom)
 	if provs.is_empty():
 		return 1
 	var total := 0

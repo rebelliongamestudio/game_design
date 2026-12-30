@@ -61,7 +61,7 @@ func sighting_in(realm: String) -> Missive.Found:
 		if m.kind != "spy":
 			return false
 		var province := MapManors.province_at(_repo, m.subject, state)
-		return province != "" and MapOwnership.owner_of(_repo, state, province) == realm)
+		return province != "" and state.land.realm_of(province) == realm)
 
 
 ## The news bar's lines for the `events` of a day that ended, messages in the order they are said (DayNews).

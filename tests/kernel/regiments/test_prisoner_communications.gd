@@ -158,7 +158,7 @@ func test_last_holder_gate_is_atomic_and_failed_custody_keeps_fees() -> void:
 func test_save_retry_replays_riding_response_and_receipt_identically() -> void:
 	var offered := _act("PRISONER_PROPOSE", _proposal())
 	_day()
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	var before := state.to_dict()
 	assert_eq(_act("PRISONER_PROPOSE", _proposal()).to_dict(), offered.to_dict())
 	assert_eq(state.to_dict(), before)
@@ -169,7 +169,7 @@ func test_save_retry_replays_riding_response_and_receipt_identically() -> void:
 	var saved := state.to_dict()
 	_day()
 	var completed := state.to_dict()
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	state = SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 	_day()
 	assert_eq(state.to_dict(), completed)
 
@@ -190,11 +190,12 @@ func test_batching_pays_one_rider_and_ordinary_foe_orders_stay_forbidden() -> vo
 
 func test_invalid_capital_or_unaffordable_postage_publishes_nothing() -> void:
 	var cap := String(repo.kingdoms[buyer].capital_burg)
-	state.province_owner[String(repo.burgs[cap].province_code)] = seller
+	var home := repo.province_of_burg(cap)
+	state.land.move_province(home, seller)
 	var before := state.to_dict()
 	assert_false(_act("PRISONER_PROPOSE", _proposal()).ok)
 	assert_eq(state.to_dict(), before)
-	state.province_owner.clear()
+	state.land.move_province(home, buyer)
 	state.metrics.treasury = 1
 	before = state.to_dict()
 	assert_false(_act("PRISONER_PROPOSE", _proposal()).ok)
@@ -386,7 +387,7 @@ func test_an_older_saves_proposal_is_read_and_goes_on() -> void:
 	row.erase("answered")
 	saved.couriers[0].orders[0].decision = {"accepted": true, "reason": ""}
 	var now := state.to_dict()
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	state = SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 	assert_eq(state.to_dict().prisoner_proposals, now.prisoner_proposals)
 	assert_true(_act("PRISONER_PROPOSE", _proposal()).ok, "the same order again")
 	_day()
@@ -405,6 +406,6 @@ func test_an_older_saves_settlement_is_read() -> void:
 	row.result.civilians[0].merge({"source_cohort": "source", "owner_now": buyer, "civilian": true, "reason": "Agreed noble ransom"})
 	row.communications.received_result = row.result.duplicate(true)
 	var now := state.to_dict()
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	state = SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 	assert_eq(state.to_dict().prisoner_proposals, now.prisoner_proposals)
 	assert_eq([_view().status, _view().result.released], ["fulfilled", 10])

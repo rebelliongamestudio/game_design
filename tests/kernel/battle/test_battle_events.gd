@@ -58,7 +58,7 @@ func test_event_is_saved_and_reward_is_once() -> void:
 	var rng: Dictionary = f.state.rng.to_dict()
 	assert_eq(api.offer(f.repo, f.state, 430).decision, event)
 	assert_eq(f.state.rng.to_dict(), rng)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var restored := SuiteData.reloaded(f.state)
 	assert_eq(api.offer(f.repo, restored, 430).decision, event)
 	assert_eq(restored.rng.to_dict(), rng, "JSON replay consumes no additional opportunity draw")
 	var result: BattleEvents.Reply = api.choose(f.repo, restored, event.token, "rally")
@@ -179,7 +179,7 @@ func test_the_player_decides_wherever_the_king_is() -> void:
 	var first := BattleEvents.offer(f.repo, f.state, 430)
 	assert_eq(first.status, "blocked")
 	assert_eq(BattleEvents.offer(f.repo, f.state, 430).decision, first.decision)
-	var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var loaded := SuiteData.reloaded(f.state)
 	assert_eq(BattleEvents.offer(f.repo, loaded, 430).decision, first.decision)
 
 func test_a_battle_left_to_the_commander_asks_nothing_and_says_who_decided() -> void:
@@ -317,7 +317,7 @@ func test_abandoned_food_has_single_source_and_collection_conserves_it() -> void
 	assert_eq(int(caches[key].amount), 5)
 	assert_eq(source.supplies, 75)
 	assert_eq(source.supplies + int(caches[key].amount) + f.state.regiments[f.code].supplies, capacity + 80)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var restored := SuiteData.reloaded(f.state)
 	assert_eq(BattleEvents.choose(f.repo, restored, event.token, "collect").status, "duplicate")
 	assert_eq(restored.regiments[f.code].supplies, capacity)
 	f.state.day += 6
@@ -415,7 +415,7 @@ func test_report_rides_two_real_days_and_json_resume_does_not_publish_early() ->
 	CourierArrivals.ride_day(f.repo, state)
 	assert_eq(state.missives.size(), 0)
 	assert_eq(BattleEvent.find(state, token).received_day, -1)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	state.battles.clear()
 	state.day = 12
 	CourierArrivals.ride_day(f.repo, state)

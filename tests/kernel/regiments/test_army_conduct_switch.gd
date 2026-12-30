@@ -118,7 +118,7 @@ func test_obey_command_lowers_the_lines() -> void:
 
 
 func test_grey_land_only_at_zero_supply() -> void:
-	var kingdom := MapOwnership.owner_of(repo, state, foreign)
+	var kingdom := state.land.realm_of(foreign)
 	_put(code, 1, 50, 50)
 	assert_eq(ArmyConduct.wants(repo, state, code, Forage.GREY), "")
 	var ev := ArmyConduct.switch(repo, state, code, foreign, Forage.GREY)
@@ -137,7 +137,7 @@ func test_grey_land_only_at_zero_supply() -> void:
 
 
 func test_grey_grievance_halves_with_protect_women() -> void:
-	var kingdom := MapOwnership.owner_of(repo, state, foreign)
+	var kingdom := state.land.realm_of(foreign)
 	_law(code, "protect_women", "on")
 	_put(code, 0, 50, 50)
 	ArmyConduct.switch(repo, state, code, foreign, Forage.GREY)
@@ -208,7 +208,7 @@ func test_lay_hazard_is_idempotent() -> void:
 	assert_eq(h.source, "forage")
 	assert_eq(h.start, state.tick)
 	assert_eq(h.end, state.tick + HazardKind.find(repo, "Raided").months)
-	assert_eq(h.cells, MapManors.manors_of_province(repo, foreign, state))
+	assert_eq(h.cells, state.land.manors_of(foreign))
 	var plain := repo.provinces[foreign].label
 	assert_eq(Words.text(NameAnswers.of(repo, state), h.label), "foraging in " + plain)
 	var rev := state.hazards_rev

@@ -80,7 +80,7 @@ static func foreign_province(repo: DataRepository, state: GameState) -> String:
 	var codes: Array = repo.provinces.keys()
 	codes.sort()
 	for p: String in codes:
-		var holder := MapOwnership.owner_of(repo, state, p)
+		var holder := state.land.realm_of(p)
 		if holder != "" and holder != repo.resolve_realm("player_realm"):
 			return p
 	return ""
@@ -97,7 +97,7 @@ static func set_stance(repo: DataRepository, state: GameState, kingdom: String, 
 
 ## A province the crown holds that has a burg.
 static func home_province(repo: DataRepository, state: GameState) -> String:
-	var provs: Array = MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm"))
+	var provs: Array = state.land.provinces_of(repo.resolve_realm("player_realm"))
 	provs.sort()
 	for p: String in provs:
 		if burg_of(repo, p) != "":

@@ -23,8 +23,8 @@ func _land() -> Vector2:
 	var ids := session.kernel.data.manors.keys()
 	ids.sort()
 	for id: int in ids:
-		if not SpySystem.province_controlled(session.kernel.data, session.kernel.state, MapManors.province_of(session.kernel.data, id, session.kernel.state)):
-			var p := MapTerrain.cell_center(session.kernel.data, session.kernel.data.cells[id])
+		if not SpySystem.province_controlled(session.kernel.data, session.kernel.state, session.kernel.state.land.province_of(id)):
+			var p := MapCoords.cell_center(session.kernel.data, session.kernel.data.cells[id])
 			if CourierSystem.spy_eta_days(session.kernel.data, session.kernel.state, p) <= int(session.kernel.data.bal("courier_max_days")):
 				return p
 	assert_true(false, "no reachable foreign point")
@@ -49,11 +49,11 @@ func test_every_land_card_offers_a_spy() -> void:
 	# so the province_card branch is genuinely exercised.
 	var cell := -1
 	for c: int in session.kernel.data.manors.keys():
-		if MapManors.province_of(session.kernel.data, c, s) != "":
+		if s.land.province_of(c) != "":
 			cell = c
 			break
 	for card: FactCard in [MapCards.manor_card(session.kernel.data, s, cell),
-			MapCards.province_card(session.kernel.data, s, MapManors.province_of(session.kernel.data, cell, s))]:
+			MapCards.province_card(session.kernel.data, s, s.land.province_of(cell))]:
 		var codes: Array = card.actions.map(func(offer: OrderOffer) -> String: return offer.request.action_code)
 		assert_has(codes, "SPY_SEND", card.kind)
 

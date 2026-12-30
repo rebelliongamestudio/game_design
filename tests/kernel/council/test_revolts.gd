@@ -71,7 +71,7 @@ func test_a_house_with_an_open_member_goes_over_with_its_land() -> void:
 	for family: String in lands:
 		assert_false(lands[family].is_empty())
 		for province: String in lands[family]:
-			assert_eq(MapOwnership.owner_of(data, s, province), theirs, province)
+			assert_eq(s.land.realm_of(province), theirs, province)
 			assert_eq(ChangeLog.last(s.territory_log, province).reason, Msg.make("territory.reason.rose", {"house": family}))
 	assert_eq(HouseContract.houses(data, s).filter(func(h: String) -> bool: return h in [ASHVALE, HARROW]), [])
 	assert_eq(s.revolt.seat, data.provinces[lands[ASHVALE][0]].capital_burg)
@@ -243,7 +243,7 @@ func test_the_western_command_follows_nora() -> void:
 			EventState.edit_of(s).flags.append("nora_west")
 		__rise([CORINA, NORA])
 		assert_eq(raised.call(s).is_empty(), not hers)
-		assert_eq(MapOwnership.owner_of(data, s, beyond[0]), ours)
+		assert_eq(s.land.realm_of(beyond[0]), ours)
 
 
 func test_a_nora_without_the_west_brings_the_regiment_she_led() -> void:
@@ -296,7 +296,7 @@ func test_a_house_comes_home() -> void:
 	assert_eq(s.revolt.houses, [ASHVALE] as Array[String])
 	assert_true(s.revolt.is_open())
 	for province: String in lands:
-		assert_eq(MapOwnership.owner_of(data, s, province), ours)
+		assert_eq(s.land.realm_of(province), ours)
 		assert_eq(ChangeLog.last(s.territory_log, province).reason["key"], "territory.reason.came_home")
 	for code: String in his:
 		assert_true(s.regiments.has(code) and not s.foes.has(code), code)
@@ -326,7 +326,7 @@ func test_what_each_end_leaves() -> void:
 		__day()
 		var kept := verdict == Revolt.LOST
 		assert_eq(__rebels().size(), count if kept else 0, verdict)
-		assert_eq(data.provinces.keys().any(func(p: String) -> bool: return MapOwnership.owner_of(data, s, p) == theirs), kept)
+		assert_eq(data.provinces.keys().any(func(p: String) -> bool: return s.land.realm_of(p) == theirs), kept)
 		assert_eq(StateRules.broken(data, s, false), [] as Array[String])
 
 
@@ -344,7 +344,7 @@ func test_the_save() -> void:
 	assert_null(s.copy().revolt)
 	__rise()
 	var saved := s.to_dict()
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	var back := SuiteData.load_save(data, JSON.parse_string(JSON.stringify(saved)))
 	assert_eq(back.to_dict(), saved)
 	assert_eq(back.revolt.houses, s.revolt.houses)
 	var one := s.copy()

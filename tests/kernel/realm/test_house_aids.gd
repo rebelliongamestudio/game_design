@@ -172,7 +172,7 @@ func test_the_asked_aids_survive_a_save() -> void:
 	_rich_houses()
 	sys.execute(_ask("knight"), s)
 	sys.execute(_ask("other"), s)
-	var back := GameState.from_dict(s.to_dict())
+	var back := SuiteData.reloaded(s)
 	assert_eq(back.aids_asked, ["knight"])
 	assert_eq(back.aids_outside, [s.tick])
 

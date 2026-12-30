@@ -130,7 +130,7 @@ func test_a_beaten_garrison_gives_the_town_back_and_the_host_goes_on() -> void:
 func test_a_loaded_garrison_is_still_its_hosts() -> void:
 	var before := _taken()
 	_think_after(before, HOLD_DAYS)
-	var s := GameState.from_dict(JSON.parse_string(JSON.stringify(before.to_dict())))
+	var s := SuiteData.reloaded(before)
 	assert_eq(s.to_dict(), before.to_dict())
 	assert_eq(s.ai_hosts[garrison].parent, main)
 	assert_eq(HostMind.role_of(repo, s, garrison), RaidHost.ROLE_MAIN)

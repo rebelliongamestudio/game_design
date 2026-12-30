@@ -36,7 +36,7 @@ func test_json_retry_preserves_original_request_receipt_and_sequence() -> void:
 	var order := _order(f, "same")
 	var pending := BattleTaskSystem.issue_task(f.repo, f.state, order).task
 	assert_eq(BattleTaskSystem.issue_task(f.repo, f.state, order).task, pending)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var restored := SuiteData.reloaded(f.state)
 	var received := BattleTaskSystem.deliver_task(f.repo, restored, "same")
 	assert_eq(received.status, "received")
 	var before: Dictionary = restored.to_dict()
@@ -220,7 +220,7 @@ func test_generals_later_deployment_cannot_supersede_the_only_royal_warrant() ->
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "general-second").status, "received")
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "royal-first").status, "received")
 	assert_eq(BattleTaskSystem.current(f.state, f.a).request.id, "royal-first")
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	var restored := SuiteData.reloaded(f.state)
 	assert_eq(BattleTaskSystem.current(restored, f.a).to_dict(), BattleTaskSystem.current(f.state, f.a).to_dict())
 
 func test_general_cannot_authorize_pursuit_without_a_players_contact_plan() -> void:

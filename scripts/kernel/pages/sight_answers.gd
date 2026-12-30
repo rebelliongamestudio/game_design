@@ -38,7 +38,7 @@ func foes() -> Array[String]:
 		return __seen_foes)
 
 ## Everything Sight.seen_foes reads: where the units stand and go, their arms, which have nobody left under
-## arms, and whose the towns are: a town goes with its manor's province (TownLand). A day is worked out in many
+## arms, and whose the towns are: a town goes with its manor's province (Land). A day is worked out in many
 ## steps, and most of them move none of it.
 static func __sight_key(state: GameState) -> Array:
 	var empty: Array[String] = []
@@ -51,7 +51,7 @@ static func __sight_key(state: GameState) -> Array:
 				empty.append(code)
 	return [state.get_instance_id(), state.absolute_day(), empty, rows,
 		StateRecord.revision_of(state.regiments), StateRecord.revision_of(state.foes),
-		StateRecord.revision_of(state.occupations), state.province_owner.hash(), state.manor_province.hash()]
+		StateRecord.revision_of(state.occupations), state.land.revision]
 
 ## Whether the crown sees the foe `code` now; false for any other unit.
 func sees(code: String) -> bool:

@@ -23,7 +23,7 @@ func before_each() -> void:
 	repo.balance["recruitment_eligible_permille"] = 1000
 	repo.balance["army_noble_start_permille"] = 50
 	repo.balance["army_noble_cap_permille"] = 100
-	var provinces := MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm"))
+	var provinces := state.land.provinces_of(repo.resolve_realm("player_realm"))
 	province = provinces[0]
 	second = provinces[1]
 	for p: String in [province, second]:
@@ -112,7 +112,7 @@ func test_json_repeat_validates_without_reimporting_or_reappointing() -> void:
 	_legacy()
 	assert_true(_migrate().is_ok())
 	var before := SaveLoad.state_hash(state)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	assert_true(_migrate().is_ok())
 	assert_eq(SaveLoad.state_hash(state), before)
 
@@ -229,7 +229,7 @@ func test_completed_marker_checks_origin_and_commander_integrity() -> void:
 	var before := SaveLoad.state_hash(state)
 	assert_false(_migrate().is_ok())
 	assert_eq(SaveLoad.state_hash(state), before)
-	state = GameState.from_dict(saved)
+	state = SuiteData.load_save(repo, saved)
 	state.military_rosters["old_unit"]["commander_id"] = "you"
 	before = SaveLoad.state_hash(state)
 	assert_false(_migrate().is_ok())
@@ -297,7 +297,7 @@ func _compat_fixture(elements: int = 200, crew: int = 2) -> Dictionary:
 	var repo := SuiteData.repo()
 	var state := GameState.new()
 	state.rng = Rng.new(7)
-	state.metrics = GameState.from_dict(state.to_dict()).metrics
+	state.metrics = SuiteData.reloaded(state).metrics
 	var provinces := repo.provinces.keys()
 	provinces.sort()
 	var province: String = provinces[0]
@@ -340,7 +340,7 @@ func test_main_crew_and_old_losses_are_personnel_once() -> void:
 	var snapshot := s.to_dict()
 	assert_true(_compat_ensure(f.repo, s).is_ok())
 	assert_eq(s.to_dict(), snapshot)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(snapshot)))
+	var restored := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(snapshot)))
 	assert_true(_compat_ensure(f.repo, restored).is_ok())
 	var after := restored.to_dict()
 	for key: String in snapshot:
@@ -405,7 +405,7 @@ func test_main_transaction_preserves_cursor_then_reorganizes_once() -> void:
 	assert_eq(s.army_roster.keys(), ["saved"])
 	assert_eq(s.day_resolution.to_dict(), transaction)
 	assert_true(s.military_migration.organization_pending)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var restored := SuiteData.reloaded(s)
 	assert_true(_compat_ensure(f.repo, restored).is_ok())
 	assert_eq(restored.day_resolution.to_dict(), transaction)
 	s.day_resolution = null
@@ -478,7 +478,7 @@ func test_main_legacy_train_estimates_saved_garrison_once_and_records_it() -> vo
 		var event: PersonnelReceipt = s.military_events[s.military_migration.event_id]
 		var estimates: Array = event.reason["params"]["estimates"]
 		assert_eq(estimates, [Msg.diag("army_split.origin_estimated_from_garrison", {"province": f.province})])
-		var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+		var restored := SuiteData.reloaded(s)
 		assert_true(_compat_ensure(f.repo, restored).is_ok())
 		if pending:
 			s.day_resolution = null
@@ -639,7 +639,7 @@ func test_main_v7_conflicts_block_recruitment_and_keep_whole_counts() -> void:
 	var saved := _main_v7_save()
 	var conflict := {"source": "old_province.rural_population", "occupied": 5, "eligible": 4}
 	saved.military_conflicts = [conflict]
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	state = SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 	assert_true(_migrate().is_ok())
 	assert_true(MilitaryMigration.blocks_recruitment(state))
 	var row: Dictionary = state.to_dict()["military_migration"]
@@ -658,7 +658,7 @@ func test_main_v7_import_preserves_identity_receipts_and_completed_organization(
 	var changes: Array[MenMove.OfCohort] = [MenMove.OfCohort.new(cohort_id, "fit", "dead", 10)]
 	var receipt := {"kind": "transition", "payload": StateRecord.save_list(changes), "reason": "recorded battle loss", "tick": 1}
 	saved.military_events["saved-loss"] = GameState.encode_values(receipt)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	state = SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 	var equipment := StateRecord.save_table(state.army_roster)
 	var cohorts := StateRecord.save_table(state.military_cohorts)
 	var treasury: float = state.metrics.treasury
@@ -676,7 +676,7 @@ func test_main_v7_import_preserves_identity_receipts_and_completed_organization(
 	changes[0].count = 11
 	assert_false(Roster.transition(repo, state, "saved-loss", changes, "recorded battle loss").is_ok())
 	assert_eq(state.to_dict(), before)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	assert_true(_migrate().is_ok())
 	var after := state.to_dict()
 	for key: String in before:
@@ -685,7 +685,7 @@ func test_main_v7_import_preserves_identity_receipts_and_completed_organization(
 func test_main_v7_malformed_import_does_not_publish_partial_conversion() -> void:
 	var saved := _main_v7_save()
 	saved.military_cohorts.values()[0].initial = "i999999"
-	state = GameState.from_dict(saved)
+	state = SuiteData.load_save(repo, saved)
 	var before := state.to_dict()
 	assert_false(_migrate().is_ok())
 	assert_eq(state.to_dict(), before)
@@ -729,7 +729,7 @@ func test_main_v7_active_battle_import_resumes_engagement_without_replaying_roun
 	tx.substep_index = 6
 	tx.processed_battle_ids = [battle_id]
 	saved.day_resolution = GameState.encode_values(tx.to_dict())
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	state = SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 	var live := StateRecord.save_table(state.regiments)
 	var foes := StateRecord.save_table(state.foes)
 	var cursor := state.day_resolution.to_dict()
@@ -758,7 +758,7 @@ func test_main_v7_active_battle_import_resumes_engagement_without_replaying_roun
 	assert_eq(state.day_resolution.to_dict(), cursor, "processed battle and substep cursors remain authoritative")
 	assert_eq(state.rng.to_dict(), rng)
 	var canonical := state.to_dict()
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(canonical)))
+	state = SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(canonical)))
 	assert_true(_migrate().is_ok())
 	assert_eq(state.to_dict(), canonical)
 	var engine := TickEngine.new(repo)
@@ -779,14 +779,14 @@ func test_main_v7_active_battle_import_resumes_engagement_without_replaying_roun
 func test_main_v7_battle_is_refused_only_without_a_side_list() -> void:
 	var saved := _main_v7_save()
 	saved.battles = [{"id": 1, "att": [], "def": [], "start_day": 1, "rounds": 0, "town": ""}]
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	state = SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 	var result := _migrate()
 	assert_true(result.is_ok(), str(result.error))
 	for damage: Variant in [null, "nobody"]:
 		saved.battles = [{"id": 1, "att": [], "def": damage, "start_day": 1, "rounds": 0, "town": ""}]
 		if damage == null:
 			saved.battles[0].erase("def")
-		state = GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+		state = SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 		var before := state.to_dict()
 		assert_false(_migrate().is_ok())
 		assert_eq(state.to_dict(), before)
@@ -805,7 +805,7 @@ func test_main_v7_receipt_with_a_damaged_result_still_stands_for_its_event() -> 
 	var request := {"kind": "transition", "changes": StateRecord.save_list(changes), "reason": "saved loss"}
 	saved.military_events.damaged = GameState.encode_values({"request": request, "result": 42})
 	saved.military_events.empty = GameState.encode_values({"request": [], "result": 42})
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	state = SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 	assert_true(_migrate().is_ok())
 	var before := state.to_dict()
 	assert_true(Roster.transition(repo, state, "damaged", changes, "saved loss").is_ok())

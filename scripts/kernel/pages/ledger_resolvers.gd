@@ -283,7 +283,7 @@ static func instances(name: String, repo: DataRepository, state: GameState, type
 				out.append({"id": "manor:%d" % cell,
 					"strain": int(RealmEconomy.line_of(repo, state, cell)["people"])})
 		"provinces":
-			for code: String in MapOwnership.provinces_of(repo, state, realm):
+			for code: String in state.land.provinces_of(realm):
 				out.append({"id": "province:" + code, "strain": 2 - int(state.wealth_tiers.get(code, 1))})
 		"regiments":
 			for reg: Unit in Units.regiments_of(repo, realm, state):
@@ -294,8 +294,8 @@ static func instances(name: String, repo: DataRepository, state: GameState, type
 				out.append({"id": "character:" + cid, "strain": -(state.characters[cid] as Character).opinion})
 		"houses":
 			var seen := {}
-			for code: String in MapOwnership.provinces_of(repo, state, realm):
-				var fam := Province.house_name_of(repo, code)
+			for code: String in state.land.provinces_of(realm):
+				var fam := MapProvince.house_name_of(repo, code)
 				if fam != "" and not seen.has(fam):
 					seen[fam] = true
 					out.append({"id": "house:" + fam, "strain": 0})

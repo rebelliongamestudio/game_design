@@ -122,7 +122,7 @@ static func recipients(repo: DataRepository, state: GameState, law: String, only
 		return out
 	var realm := repo.resolve_realm("player_realm")
 	if not d.for_camps:
-		for code: String in MapOwnership.provinces_of(repo, state, realm):
+		for code: String in state.land.provinces_of(realm):
 			out.append({"scope_key": LawsHeld.PROVINCE_PREFIX + code, "kind": "province",
 				"target": LawsHeld.PROVINCE_PREFIX + code, "to_px": MapManors.province_px(repo, state, code)})
 	else:
@@ -363,7 +363,7 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Couri
 	var law := order.law
 	var ride := CourierSystem.event_of(CourierRide.DELIVERED, c)
 	if key.begins_with(LawsHeld.PROVINCE_PREFIX):
-		if MapOwnership.owner_of(repo, state, key.trim_prefix(LawsHeld.PROVINCE_PREFIX)) != repo.resolve_realm("player_realm"):
+		if state.land.realm_of(key.trim_prefix(LawsHeld.PROVINCE_PREFIX)) != repo.resolve_realm("player_realm"):
 			ride.what = CourierRide.LOST
 			return ride
 		if FactionSystem.lays_aside(repo, state, key.trim_prefix(LawsHeld.PROVINCE_PREFIX)):

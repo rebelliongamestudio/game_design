@@ -178,7 +178,7 @@ func test_an_old_save_regiment_is_steady() -> void:
 	var code := _mine()
 	Regiment.edit_of(s, code).unset("stance")
 	assert_eq(BattleSystem.stance_of(s, code), "steady", "read as steady")
-	var back := GameState.from_dict(s.to_dict())
+	var back := SuiteData.reloaded(s)
 	ArmySystem.ensure(repo, back)
 	assert_eq(back.regiments[code].stance, "steady", "and seeded steady")
 

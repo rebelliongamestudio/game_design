@@ -98,4 +98,4 @@ static func __grounds(repo: DataRepository, state: GameState) -> Array:
 		seated.append(row.revision if row != null else 0)
 	return [repo.get_instance_id(), repo.resolve_realm("player_realm"), BattleApproach.contact_m(repo),
 		BattleApproach.sight_m(repo), CampSlots.max_radius(repo), int(repo.bal("army_clearance_touch_m")),
-		state.province_owner, state.manor_province, occupiers, seats, seated, minds]
+		state.land.revision, occupiers, seats, seated, minds]

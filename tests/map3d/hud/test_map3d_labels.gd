@@ -164,7 +164,7 @@ func test_a_conquest_moves_the_label() -> void:
 	v.look_at_pack(MapOwnership.label_anchor(session.kernel.data, session.kernel.state, mine), 60000.0)
 	var before := _entry(v, mine)
 	var raider := session.kernel.data.resolve_realm("raider_realm")
-	for province: String in MapOwnership.provinces_of(session.kernel.data, session.kernel.state, raider):
+	for province: String in session.kernel.state.land.provinces_of(raider):
 		session.fixture(func(st: GameState) -> void: MapOwnership.set_owner(session.kernel.data, st, province, mine, "test: conquest"))
 	var after := _entry(v, mine)
 	assert_not_null(before)
@@ -176,7 +176,7 @@ func test_a_conquest_moves_the_label() -> void:
 func test_a_realm_in_pieces_is_named_over_the_largest() -> void:
 	var repo := session.kernel.data
 	var rebels := repo.resolve_realm("rebel_realm")
-	var mine := MapOwnership.provinces_of(repo, session.kernel.state, repo.resolve_realm("player_realm"))
+	var mine := session.kernel.state.land.provinces_of(repo.resolve_realm("player_realm"))
 	var touching := MapManors.province_neighbours(repo)
 	var pair: Array[String] = []
 	var alone := ""
@@ -220,7 +220,7 @@ func test_the_rebels_are_named_in_the_players_language() -> void:
 	var repo := session.kernel.data
 	var rebels := repo.resolve_realm("rebel_realm")
 	var mine := repo.resolve_realm("player_realm")
-	var province := MapOwnership.provinces_of(repo, session.kernel.state, mine)[0]
+	var province := session.kernel.state.land.provinces_of(mine)[0]
 	session.fixture(func(st: GameState) -> void: MapOwnership.set_owner(repo, st, province, rebels, "test: a revolt"))
 	var before := TranslationServer.get_locale()
 	var labels := _view()._hud.labels()

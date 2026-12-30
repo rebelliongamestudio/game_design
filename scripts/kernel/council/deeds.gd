@@ -119,11 +119,11 @@ static func __towns_that_moved(repo: DataRepository, state: GameState) -> Array[
 	var out: Array[String] = []
 	out.assign(state.occupations.keys())
 	for once: TownTake in state.town_takes:
-		if not once.town in out and TownLand.realm_of(repo, state, once.town) == ours and TownLand.realm_of(repo, null, once.town) != ours:
+		if not once.town in out and state.land.realm_of_town(once.town) == ours and LandMap.of(repo).begins.realm_of_town(once.town) != ours:
 			out.append(once.town)
 	for once: TownTake.Loss in state.town_losses:
-		if not once.town in out and TownLand.realm_of(repo, state, once.town) != ours \
-				and TownLand.province_of(repo, state, once.town) != repo.province_of_burg(once.town):
+		if not once.town in out and state.land.realm_of_town(once.town) != ours \
+				and state.land.province_of_town(once.town) != repo.province_of_burg(once.town):
 			out.append(once.town)
 	return out
 
@@ -132,7 +132,7 @@ static func __towns_that_moved(repo: DataRepository, state: GameState) -> Array[
 static func __provinces(repo: DataRepository, state: GameState) -> Array[Deed]:
 	var ours := repo.resolve_realm("player_realm")
 	var out: Array[Deed] = []
-	for province: String in state.province_owner:
+	for province in state.land.provinces_moved():
 		var moved := ChangeLog.last(state.territory_log, province)
 		if moved != null and moved.from == ours and moved.to != ours:
 			out.append(__land(repo, LAND_LOST, province, Calendar.absolute_day(moved.tick),

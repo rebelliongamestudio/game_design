@@ -81,7 +81,7 @@ func test_the_lines_survive_the_save() -> void:
 	var line := SupplyLines.new_record("t", 1000, 0)
 	line.state = SupplyLines.FLOWING
 	s.march.set_line("x", line)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(String(SupplyLines.line(back, "x").state), SupplyLines.FLOWING)
 
 func test_day_fee_milli_is_what_is_sent_over_the_road_a_day() -> void:

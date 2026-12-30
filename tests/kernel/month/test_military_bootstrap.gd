@@ -19,7 +19,7 @@ func before_each() -> void:
 	repo.balance["recruitment_eligible_permille"] = 1000
 	repo.balance["army_noble_start_permille"] = 50
 	repo.balance["army_noble_cap_permille"] = 100
-	province = MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm"))[0]
+	province = state.land.provinces_of(repo.resolve_realm("player_realm"))[0]
 	state.world[_path(province, "rural_population")] = 1000
 	state.world[_path(province, "urban_population")] = 500
 	repo.commissions = {"char_captain_hale": repo.commissions["char_captain_hale"]}
@@ -92,7 +92,7 @@ func test_repeated_initialization_after_json_does_not_enlist_twice() -> void:
 	state.army_roster["u"] = _unit("u", "infantry", 100, [_source(province, "infantry", 100, 1)])
 	assert_true(_initialize().is_ok())
 	var before := SaveLoad.state_hash(state)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	assert_true(_initialize().is_ok())
 	assert_eq(SaveLoad.state_hash(state), before)
 	assert_eq(Roster.fit(state, "u"), 100)

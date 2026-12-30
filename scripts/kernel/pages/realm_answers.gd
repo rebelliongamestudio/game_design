@@ -31,7 +31,7 @@ func reckon_a_part() -> bool:
 	var key := month_key()
 	if key != __owed_for:
 		__owed_for = key
-		__owed = MapOwnership.provinces_of(_repo, state, _repo.resolve_realm("player_realm"))
+		__owed = state.land.provinces_of(_repo.resolve_realm("player_realm"))
 	if __owed.is_empty():
 		RealmEconomy.realm(_repo, state)
 	else:

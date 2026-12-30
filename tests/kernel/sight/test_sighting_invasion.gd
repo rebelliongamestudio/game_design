@@ -100,7 +100,7 @@ func test_the_sight_is_deterministic_across_a_save() -> void:
 	Play.play_through(engine, a, last, true)
 	var b := Play.opened(repo, engine)
 	Play.play_through(engine, b, Play.first_appear(repo) + 2, true)
-	b = GameState.from_dict(JSON.parse_string(JSON.stringify(b.to_dict())))
+	b = SuiteData.reloaded(b)
 	Play.play_through(engine, b, last, true)
 	assert_false(a.sight.sightings.is_empty(), "the crown knows something by day %d" % last)
 	assert_eq(StateRecord.save_table(b.sight.sightings), StateRecord.save_table(a.sight.sightings), "a run saved and loaded mid-way sees the same")

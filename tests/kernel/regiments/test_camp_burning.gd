@@ -173,7 +173,7 @@ func test_the_order_rides_the_regiment_marches_and_the_letter_comes() -> void:
 	assert_eq(CampBurning.refusal(repo, s, ours, main), Msg.make("order.refused.camp_sent", {"regiment": ours}))
 	CourierArrivals.deliver(repo, s, s.couriers.pop_back())
 	assert_eq(s.regiments[ours].burn_camp, main)
-	assert_eq(GameState.from_dict(s.to_dict()).regiments[ours].burn_camp, main)
+	assert_eq(SuiteData.reloaded(s).regiments[ours].burn_camp, main)
 	var ended: Array = []
 	for i in 6:
 		if ended.is_empty():

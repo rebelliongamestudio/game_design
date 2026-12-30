@@ -34,7 +34,7 @@ func test_a_manor_card_wears_its_estates_painting() -> void:
 
 
 func test_a_card_of_another_kind_has_no_painting() -> void:
-	assert_eq(CardArt.painting(FactCard.Land.new("province", "x", "", "", "")), "")
+	assert_eq(CardArt.painting(FactCard.OfLand.new("province", "x", "", "", "")), "")
 
 
 func _army(piece: String) -> FactCard:
@@ -44,6 +44,6 @@ func _army(piece: String) -> FactCard:
 
 
 func _manor(estate: String) -> FactCard:
-	var card := FactCard.Manor.new("manor", "", "", "", "")
+	var card := FactCard.OfManor.new("manor", "", "", "", "")
 	card.estate = estate
 	return card

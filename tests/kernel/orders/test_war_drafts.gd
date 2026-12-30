@@ -53,7 +53,7 @@ func test_a_draft_stands_for_its_real_order() -> void:
 
 func test_drafts_survive_a_save_and_a_load() -> void:
 	WarDrafts.plant(state, code, WarDraft.march(repo, _somewhere()))
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var back := SuiteData.reloaded(state)
 	assert_eq(WarDrafts.codes(back), [code])
 	assert_true(WarDraft.same(WarDraft.of(back, code), WarDraft.of(state, code)))
 	assert_eq(var_to_str(back.to_dict()["war_drafts"]), var_to_str(state.to_dict()["war_drafts"]), "saved again, the same")
@@ -62,7 +62,7 @@ func test_drafts_survive_a_save_and_a_load() -> void:
 func test_an_older_saves_draft_keeps_its_refusal_as_written() -> void:
 	var d := state.to_dict()
 	d["war_drafts"] = {code: {"order": "garrison", "dest_x_m": 0, "dest_y_m": 0, "tick": 1, "day": 1, "refused": "No road."}}
-	var back := GameState.from_dict(d)
+	var back := SuiteData.load_save(repo, d)
 	assert_eq(WarDraft.of(back, code).refused, "No road.")
 
 
@@ -127,7 +127,7 @@ func test_a_quiet_copy_leaves_the_live_border_caches_alone() -> void:
 	RealmBorders.of(repo, state).outline_of(realm)
 	var live: Dictionary = state.cache.bucket(&"realm_borders")
 	var borders: RealmBorders = live["borders"]
-	var copy := GameState.from_dict(state.to_dict())
+	var copy := SuiteData.reloaded(state)
 	RealmBorders.of(repo, copy).outline_of(realm)
 	assert_false(is_same(copy.cache, state.cache), "a copy keeps its own cache")
 	assert_true(is_same(state.cache.bucket(&"realm_borders"), live), "the live one is untouched")

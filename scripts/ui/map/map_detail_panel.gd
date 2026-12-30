@@ -433,7 +433,7 @@ func __draw_facts(card: FactCard) -> void:
 	__show_head(card)
 	var painting := CardArt.painting(card)
 	card_painting.show(painting)
-	var land := card as FactCard.Land
+	var land := card as FactCard.OfLand
 	if card is FactCard.Army:
 		# A regiment's facts are named rows under the sections like a province's
 		# (an icon and a bare figure do not read), below its army.
@@ -444,7 +444,7 @@ func __draw_facts(card: FactCard) -> void:
 		facts.append_array(army.facts.filter(func(f: FactCard.Fact) -> bool: return not f.code in ARMY_FACTS_AN_ICON_SAYS))
 		_fill_fields(card, facts)
 		__add_host_button()
-	elif card is FactCard.Manor:
+	elif card is FactCard.OfManor:
 		# A manor's card reads as icons: its painting over the card, its facts as
 		# icon + short value with the whole in the tooltip, and what it makes a month.
 		__show_stats(card)
@@ -454,13 +454,13 @@ func __draw_facts(card: FactCard) -> void:
 	else:
 		_fill_fields(card, card.facts)
 	if land != null and land.is_full():
-		if card is FactCard.Manor:
+		if card is FactCard.OfManor:
 			_fill_boxes(land)
 		# A manor's painting is its picture; the map window
 		# is for cards without one.
 		if painting == "" or UiPalette.load_art(painting) == null:
 			_set_preview(land.center)
-		if card is FactCard.Manor:
+		if card is FactCard.OfManor:
 			card_slots.fill(card)
 	elif land != null:
 		# The estimates above stand in for the hint once there is something
@@ -494,7 +494,7 @@ func __show_head(card: FactCard) -> void:
 
 ## A manor's facts, as named rows or as an icon grid (CardStats.as_rows). The grid is
 ## reused across cards, so its columns and spacing are set again for each.
-func __show_stats(card: FactCard.Manor) -> void:
+func __show_stats(card: FactCard.OfManor) -> void:
 	_stats.columns = STAT_COLUMNS
 	_stats.add_theme_constant_override("v_separation", 4)
 	if card_stats.as_rows():
@@ -518,7 +518,7 @@ func __add_host_button() -> void:
 
 
 ## The manor card's features, goods and purses in their own boxes below its rows.
-func _fill_boxes(card: FactCard.Land) -> void:
+func _fill_boxes(card: FactCard.OfLand) -> void:
 	if not card.features.is_empty():
 		_features.add_child(card_line(Words.say(session.kernel.names, "card.field.features"), &"CardLabel"))
 		for key in card.features:
@@ -555,7 +555,7 @@ func __good_line(good: FactCard.Good) -> Label:
 
 ## A province's towns, a town's or province's features (named), goods (drawn by __goods_box) and purses as
 ## facts, for the rows of fact_card_sections.csv that name them.
-func __trade_facts(card: FactCard.Land) -> Array[FactCard.Fact]:
+func __trade_facts(card: FactCard.OfLand) -> Array[FactCard.Fact]:
 	var out: Array[FactCard.Fact] = []
 	if card.kind == "province":
 		var named := card.towns.slice(0, int(LookTables.number("province_card_max_towns")))
@@ -574,7 +574,7 @@ func __trade_facts(card: FactCard.Land) -> Array[FactCard.Fact]:
 
 
 ## The goods a town or a province makes: art, name and units, a row each.
-func __goods_box(card: FactCard.Land) -> VBoxContainer:
+func __goods_box(card: FactCard.OfLand) -> VBoxContainer:
 	var goods := VBoxContainer.new()
 	goods.add_theme_constant_override("separation", 2)
 	for i in mini(card.production.size(), int(LookTables.number("province_card_max_goods"))):
@@ -601,7 +601,7 @@ func _fill_orders(card: FactCard) -> void:
 	var data := session.kernel.data
 	for offer in card.actions:
 		var code := offer.request.action_code
-		if code == "MANOR_BUILD" and card is FactCard.Manor:
+		if code == "MANOR_BUILD" and card is FactCard.OfManor:
 			builds.append(offer)
 			continue
 		var button := Button.new()
@@ -637,7 +637,7 @@ func _fill_orders(card: FactCard) -> void:
 			button.text += "\n" + Words.text(session.kernel.names, offer.changes)
 		# Foreign land's facts read "—", and the way to learn them stands
 		# close by: the spy is its first order.
-		if card is FactCard.Land and (card as FactCard.Land).known == "basic" and code == "SPY_SEND" \
+		if card is FactCard.OfLand and (card as FactCard.OfLand).known == "basic" and code == "SPY_SEND" \
 				and card.kingdom_code != data.resolve_realm("player_realm"):
 			_actions.move_child(button, 0)
 	if not builds.is_empty():
@@ -679,8 +679,8 @@ func __offer_own_gold(card: FactCard) -> void:
 func _fill_fields(card: FactCard, facts: Array) -> void:
 	var data := session.kernel.data
 	var estimates: Array[FactCard.Estimate] = []
-	if card is FactCard.Land:
-		estimates = (card as FactCard.Land).estimates
+	if card is FactCard.OfLand:
+		estimates = (card as FactCard.OfLand).estimates
 	var placed := {}
 	var intel_done := false
 	var foot := {}

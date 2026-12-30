@@ -428,7 +428,7 @@ func test_camera_jitter_and_json_reload_preserve_the_campaign_and_its_battles() 
 		assert_eq(view._mode.symbols, sample[1])
 		assert_eq(SaveLoad.state_hash(st), before)
 		assert_eq(StateRecord.save_list(st.battles), battles)
-	var reloaded := GameState.from_dict(JSON.parse_string(JSON.stringify(st.to_dict())))
+	var reloaded := SuiteData.reloaded(st)
 	view._ctx.game.state_fn = func() -> GameState: return reloaded
 	view.look_at_pack(target, 2000)
 	assert_eq(SaveLoad.state_hash(reloaded), before)

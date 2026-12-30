@@ -79,9 +79,9 @@ func test_it_takes_nobody_from_the_realm() -> void:
 		before[province] = MilitaryPopulation.available(data, s, province)
 	var code := __come()
 	for id: String in UnitRoster.cohort_ids_of(s, code):
-		assert_ne(MapOwnership.owner_of(data, s, s.military_cohorts[id].source_province), realm)
+		assert_ne(s.land.realm_of(s.military_cohorts[id].source_province), realm)
 	for province: String in data.provinces:
-		if MapOwnership.owner_of(data, s, province) == realm:
+		if s.land.realm_of(province) == realm:
 			assert_eq(MilitaryPopulation.available(data, s, province), before[province], province)
 	assert_eq(MilitaryBootstrap.integrity_error(data, s), "", "a save with it is sound")
 
@@ -122,7 +122,7 @@ func test_what_refuses_a_hiring() -> void:
 func test_a_company_whose_home_has_too_few_men_is_not_hired() -> void:
 	assert_eq(__why(Companies.HIRE, {"company": FOOT}), "")
 	for province: String in data.provinces:
-		if MapOwnership.owner_of(data, s, province) == data.resolve_realm(data.companies[FOOT].home_realm):
+		if s.land.realm_of(province) == data.resolve_realm(data.companies[FOOT].home_realm):
 			s.world[WorldField.people_path(province, "rural_population")] = 1
 	assert_eq(__why(Companies.HIRE, {"company": FOOT}), "order.refused.company_no_men")
 
@@ -247,7 +247,7 @@ func test_it_takes_no_recruits_and_is_nobodys_levy() -> void:
 
 func test_a_save_keeps_it() -> void:
 	var code := __come()
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(back.army.companies[FOOT].to_dict(), s.army.companies[FOOT].to_dict())
 	assert_eq(back.army_roster[code].company, FOOT)
 	assert_eq(JSON.stringify(back.to_dict()), JSON.stringify(s.to_dict()))

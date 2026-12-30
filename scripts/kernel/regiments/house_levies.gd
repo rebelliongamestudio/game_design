@@ -70,10 +70,10 @@ static func home_town(repo: DataRepository, state: GameState, code: String) -> S
 	if r == null:
 		return ""
 	var town := r.camp_town
-	var is_abroad := repo.burgs.has(town) and TownLand.realm_of(repo, state, town) != r.kingdom_code \
-		and MapOwnership.owner_of(repo, state, r.province_code) == r.kingdom_code
+	var is_abroad := repo.burgs.has(town) and state.land.realm_of_town(town) != r.kingdom_code \
+		and state.land.realm_of(r.province_code) == r.kingdom_code
 	if (town == "" or is_abroad) and repo.provinces.has(r.province_code):
-		town = TownLand.seat_of(repo, state, r.province_code)
+		town = state.land.seat_of(r.province_code)
 	return town
 
 ## The day of the house regiments (ECONOMY_SYSTEM.md §5.4), after ArmyPay's

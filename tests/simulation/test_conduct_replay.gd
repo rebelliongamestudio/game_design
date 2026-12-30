@@ -22,7 +22,7 @@ func before_each() -> void:
 	b = String(two[1])
 	home = H.home_province(repo, state)
 	foreign = H.foreign_province(repo, state)
-	H.set_stance(repo, state, MapOwnership.owner_of(repo, state, foreign), "Enemy")
+	H.set_stance(repo, state, state.land.realm_of(foreign), "Enemy")
 	state.tick = 5
 	for t in range(0, 12):
 		state.tick = t
@@ -44,9 +44,9 @@ func before_each() -> void:
 
 ## Stand `c` in the first manor cell of `province`.
 func _place(c: String, province: String) -> void:
-	var cells: Array = MapManors.manors_of_province(repo, province, state)
+	var cells: Array = state.land.manors_of(province)
 	assert_false(cells.is_empty())
-	var at := MapTerrain.cell_center(repo, repo.cells[int(cells[0])])
+	var at := MapCoords.cell_center(repo, repo.cells[int(cells[0])])
 	var m := MapCoords.pack_to_metres(repo, at)
 	Regiment.edit_of(state, c).x_m = m.x
 	Regiment.edit_of(state, c).y_m = m.y

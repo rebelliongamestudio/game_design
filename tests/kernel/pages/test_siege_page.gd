@@ -211,7 +211,7 @@ func test_the_guns_that_march_off_are_told() -> void:
 	siege.state.day += 1
 	SiegeSystem.siege_day(siege.repo, siege.state, "", id, [], again)
 	assert_eq(again.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_guns_left").size(), 0)
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(siege.state.to_dict())))
+	var saved := SuiteData.reloaded(siege.state)
 	assert_eq(saved.to_dict(), siege.state.to_dict())
 
 

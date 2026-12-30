@@ -384,7 +384,7 @@ static func validate_manor(data: DataRepository, req: ActionRequest, state: Game
 		"MANOR_FOCUS":
 			if not crowns:
 				return Msg.make("order.refused.manor_not_crowns", {"manor": cell})
-			if not MapManors.crown_controls(data, state, MapManors.province_of(data, cell, state)):
+			if not MapManors.crown_controls(data, state, state.land.province_of(cell)):
 				return Msg.make("order.refused.manor_province_uncontrolled", {"manor": cell})
 			var focus := String(req.params.get("focus", ""))
 			if not data.manor_focus.has(focus):

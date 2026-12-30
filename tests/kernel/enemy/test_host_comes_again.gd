@@ -183,5 +183,5 @@ func test_a_garrison_that_comes_home_joins_the_host_only_at_the_camp() -> void:
 
 func test_the_count_is_saved() -> void:
 	_out_and_beaten(_appear(main))
-	assert_eq(GameState.from_dict(s.to_dict()).ai_hosts[main].returns, 1)
+	assert_eq(SuiteData.reloaded(s).ai_hosts[main].returns, 1)
 	assert_false(s.ai_hosts[reserve].to_dict().has("returns"), "left out while it is none")

@@ -274,7 +274,7 @@ func test_fall_stands_the_militia_down() -> void:
 
 func test_militia_round_trips_the_save() -> void:
 	var f := _foreign()
-	var s2 := GameState.from_dict((f.s as GameState).to_dict())
+	var s2 := SuiteData.reloaded(f.s)
 	assert_eq(Regiment.militia_town_of(s2, f.code), f.town)
 	assert_eq(s2.sieges[f.id].militia, [f.code])
 	assert_true(s2.army_roster.has(f.code) and s2.military_rosters.has(f.code))

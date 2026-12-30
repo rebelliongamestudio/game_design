@@ -110,7 +110,7 @@ func test_a_town_taken() -> void:
 
 func test_a_province_gone_over_is_a_deed_until_it_comes_home() -> void:
 	var ours := data.resolve_realm("player_realm")
-	var province := MapOwnership.provinces_of(data, s, ours)[0]
+	var province := s.land.provinces_of(ours)[0]
 	MapOwnership.set_owner(data, s, province, data.resolve_realm("rebel_realm"), "a test")
 	assert_eq(__kinds(), [Deeds.LAND_LOST])
 	assert_eq(Deeds.standing(data, s)[0].params["place"], Msg.make("words.province", {"province": province}))
@@ -173,7 +173,7 @@ func test_the_save() -> void:
 	var said := Change.Entry.of(10, "battle:1", Deeds.BATTLE_LOST, Msg.make("words.person", {"character": ANSEL}))
 	said.source = "char_marshal"
 	ChangeLog.add(s.remarks, said)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_list(back.deeds), StateRecord.save_list(s.deeds))
 	assert_eq(StateRecord.save_list(back.remarks), StateRecord.save_list(s.remarks))
 	assert_eq(back.to_dict(), s.to_dict())

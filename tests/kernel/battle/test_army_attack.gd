@@ -173,7 +173,7 @@ func test_a_foe_nobody_sees_cannot_be_attacked() -> void:
 
 func test_the_save_keeps_whom_it_is_after() -> void:
 	_attack()
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(ArmyAttack.foe_of(back, code), foe)
 
 

@@ -149,7 +149,7 @@ func test_spawn_is_deterministic_and_leaves_the_rng_alone() -> void:
 
 func test_foes_survive_the_save() -> void:
 	var s := SuiteData.campaign(repo, 11)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_table(back.foes), StateRecord.save_table(s.foes))
 	assert_eq(StateRecord.save_table(back.ai_hosts), StateRecord.save_table(s.ai_hosts))
 

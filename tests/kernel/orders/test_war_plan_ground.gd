@@ -21,7 +21,7 @@ func _open(terrain: String) -> Vector2:
 		var c: Dictionary = repo.cells[id]
 		if MapTerrain.is_water(c):
 			continue
-		var at := MapTerrain.cell_center(repo, c)
+		var at := MapCoords.cell_center(repo, c)
 		if MapEconomy.cell_at(repo, at) == id and ArmyTerrain.terrain_at(repo, at) == terrain \
 				and ArmyTerrain.town_at(repo, at) == "":
 			return at
@@ -72,7 +72,7 @@ func test_works_only_in_a_town_its_side_holds() -> void:
 	codes.sort()
 	for code: String in codes:
 		var b := repo.burgs[code]
-		var h := MapOwnership.owner_of(repo, state, b.province_code)
+		var h := state.land.realm_of(b.province_code)
 		if h != "" and h != mine and ("walls" in b.features or "citadel" in b.features):
 			town = code
 			holder = h

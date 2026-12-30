@@ -419,6 +419,7 @@ func __begin_reign(reign: GameState, how: String) -> void:
 			__announced_decision = {"dropped": true}   # nobody heard it: told anew
 	__outbound = __outbound.filter(func(waiting: Dictionary) -> bool: return waiting["id"] != 0)
 	if reign != null:   # a preview is of the reign to come; the title may have made it before a restart ran
+		reign.land.lay(LandMap.of(data))   # one built elsewhere, or under another repository
 		__preview = null
 	engine = TickEngine.new(data) if reign != null else null
 	current_report = reign.month_report if reign != null else null
@@ -458,6 +459,7 @@ func __load_campaign(path: String) -> Result:
 			push_error("load_campaign: save needs map '%s' which is not installed" % loaded.map_id)
 			__last_error_detail = loaded.map_id
 			return Result.MAP_MISSING
+	loaded.land.lay(LandMap.of(data))
 	var personnel := MilitaryBootstrap.migrate(data, loaded)
 	if not personnel.is_ok():
 		if data.map_id != previous_map:

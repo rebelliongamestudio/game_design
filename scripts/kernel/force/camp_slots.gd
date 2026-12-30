@@ -215,7 +215,7 @@ static func _ring_slot(repo: DataRepository, centre_m: Vector2i, arm: String, ta
 				continue
 			if town != "" and in_reach(repo, town, p):
 				continue
-			if province != "" and MapManors.province_of(repo, MapEconomy.cell_at(repo, MapCoords.metres_to_pack(repo, p))) != province:
+			if province != "" and repo.manor(MapEconomy.cell_at(repo, MapCoords.metres_to_pack(repo, p))).province_code != province:
 				continue
 			if is_free(repo, taken, p, any_terrain, radius):
 				if near_m == NONE:

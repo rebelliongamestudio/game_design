@@ -76,7 +76,7 @@ func _ready() -> void:
 	# opens the card, which then takes the column until it closes.
 	_manor_master = ManorMasterPanel.attach(%LogPanel.get_node("LVBox"))
 	_manor_master.manor_chosen.connect(func(cell: int) -> void:
-		_map3d.look_at_pack(MapTerrain.cell_center(session.kernel.data, session.kernel.data.cells[cell])))
+		_map3d.look_at_pack(MapCoords.cell_center(session.kernel.data, session.kernel.data.cells[cell])))
 	_manor_master.manor_activated.connect(__open_manor)
 	_detail = MapDetailPanel.create()
 	_detail.name = "DetailPanel"
@@ -180,7 +180,7 @@ func set_manor_view(on: bool) -> void:
 
 ## The map brought to a manor, ringed, with its card in the left column, open on `building`.
 func show_manor(cell: int, building := "") -> void:
-	_map3d.look_at_pack(MapTerrain.cell_center(session.kernel.data, session.kernel.data.cells[cell]))
+	_map3d.look_at_pack(MapCoords.cell_center(session.kernel.data, session.kernel.data.cells[cell]))
 	__open_manor(cell, building)
 
 

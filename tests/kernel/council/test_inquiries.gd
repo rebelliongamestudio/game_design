@@ -264,7 +264,7 @@ func test_a_save_in_the_middle_changes_nothing() -> void:
 	var engine := TickEngine.new(data)
 	for i in 3:
 		engine.resolve_day(s)
-	var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var loaded := SuiteData.reloaded(s)
 	assert_eq([loaded.inquiry.who, loaded.inquiry.due_day], [s.inquiry.who, s.inquiry.due_day])
 	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(s))
 	var again := TickEngine.new(data)

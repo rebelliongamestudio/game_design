@@ -19,7 +19,7 @@ func before_each() -> void:
 
 ## The first manor of the home province (cell order) that `ok` accepts.
 func _home_manor(ok: Callable, skip: int = -1) -> int:
-	var cells: Array = MapManors.manors_of_province(data, MapManors.home_province(data, s), s).duplicate()
+	var cells: Array = s.land.manors_of(MapManors.home_province(data, s)).duplicate()
 	cells.sort()
 	for c: int in cells:
 		if c != skip and bool(ok.call(c)):
@@ -190,7 +190,7 @@ func test_the_plan_is_deterministic() -> void:
 
 func test_idle_state_survives_a_save() -> void:
 	s.idle_buildings[str(cell)] = ["smithy"]
-	assert_eq(GameState.from_dict(s.to_dict()).idle_buildings, s.idle_buildings)
+	assert_eq(SuiteData.reloaded(s).idle_buildings, s.idle_buildings)
 	var json: Variant = JSON.parse_string(JSON.stringify(s.to_dict()))
 	assert_eq(GameState.from_dict(json).idle_buildings, s.idle_buildings, "through JSON too")
 	var old := s.to_dict()
@@ -328,7 +328,7 @@ func _other_house() -> String:
 	var codes: Array = data.provinces.keys()
 	codes.sort()
 	for code: String in codes:
-		var house := Province.house_name_of(data, code)
+		var house := MapProvince.house_name_of(data, code)
 		if code != home and house != "" and house != MapManors.crown(s):
 			return house
 	return ""

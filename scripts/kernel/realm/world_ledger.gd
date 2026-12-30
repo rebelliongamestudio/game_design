@@ -8,7 +8,7 @@ extends RefCounted
 ## which way is good for the crown, and how far the model may move it.
 ##
 ## The pack ships starting values; GameState.world holds only what has moved
-## (the province_owner pattern), and an aliased row (the player's treasury)
+## and an aliased row (the player's treasury)
 ## has no copy at all — it reads and writes the metric. Kernel-pure.
 
 ## Move a numeric field by delta, clamped to the schema range. Refuses an
@@ -119,7 +119,7 @@ static func belongs_to_player(data: DataRepository, state: GameState, path: Stri
 		"provinces":
 			return MapManors.crown_controls(data, state, p[2])
 		"burgs":
-			return MapManors.crown_controls(data, state, TownLand.province_of(data, state, p[2]))
+			return MapManors.crown_controls(data, state, state.land.province_of_town(p[2]))
 	return false
 
 ## The model-writable fields for the order prompt: one line per field with
@@ -148,11 +148,11 @@ static func prompt_catalog(data: DataRepository, state: GameState) -> String:
 	# rest of the realm is named so the model does not think them foreign.
 	lines.append("Your provinces: " + ", ".join(MapManors.controlled_provinces(data, state)))
 	lines.append("Other provinces of your realm (not yours to change): " + ", ".join(
-		MapOwnership.provinces_of(data, state, mine).filter(
+		state.land.provinces_of(mine).filter(
 			func(c: String) -> bool: return not MapManors.crown_controls(data, state, c))))
 	var towns: Array[Burg] = []
 	for b: Burg in data.burgs.values():
-		if TownLand.realm_of(data, state, b.code) == mine:
+		if state.land.realm_of_town(b.code) == mine:
 			towns.append(b)
 	towns.sort_custom(func(a: Burg, b: Burg) -> bool: return a.population > b.population)
 	var names: Array[String] = []
@@ -198,7 +198,7 @@ static func crown_town_treasury(data: DataRepository, state: GameState) -> float
 static func town_treasury(data: DataRepository, state: GameState, provinces: Array) -> float:
 	var total := 0.0
 	for code: String in data.burgs:
-		if TownLand.province_of(data, state, code) in provinces:
+		if state.land.province_of_town(code) in provinces:
 			total += data.burgs[code].treasury
 	return total
 
@@ -209,8 +209,8 @@ static func realm_share_town_treasury(data: DataRepository, state: GameState) ->
 	var mine := MapManors.controlled_provinces(data, state)
 	var realm := data.resolve_realm("player_realm")
 	for code: String in data.burgs:
-		var prov := TownLand.province_of(data, state, code)
-		if prov in mine or MapOwnership.owner_of(data, state, prov) != realm:
+		var prov := state.land.province_of_town(code)
+		if prov in mine or state.land.realm_of(prov) != realm:
 			continue
 		total += data.burgs[code].treasury
 	return total * data.bal("crown_share_permille") / 1000.0

@@ -43,7 +43,7 @@ func test_reachable_lists_whole_region() -> void:
 
 func test_location_survives_save_round_trip() -> void:
 	state.current_location = "high_street"
-	var restored := GameState.from_dict(state.to_dict())
+	var restored := SuiteData.reloaded(state)
 	assert_eq(restored.current_location, "high_street")
 
 func test_pre_location_save_defaults_to_council_chamber() -> void:

@@ -238,7 +238,7 @@ func test_a_settlement_is_lit_whole_or_lies_in_one_glow() -> void:
 	layer.set_process(false)
 	var near := __town(8, ctx.cam.target)
 	var far := __town(8, ctx.cam.target + Vector2(900, 0))
-	layer.__towns = [far, near] as Array[Map3DLayerFires.Town]
+	layer.__towns = [far, near] as Array[Map3DLayerFires.BurningTown]
 	layer.__seat_lights(1.0)
 	assert_eq(layer.__lit.size(), 9, "eight fires and one glow")
 	assert_gt(layer.__lit[8].at.x, ctx.cam.target.x + 800.0, "the glow is the farther one's")
@@ -246,8 +246,8 @@ func test_a_settlement_is_lit_whole_or_lies_in_one_glow() -> void:
 	assert_eq(layer.__lit.size(), 0, "none by day")
 
 
-func __town(count: int, at: Vector2) -> Map3DLayerFires.Town:
-	var town := Map3DLayerFires.Town.new()
+func __town(count: int, at: Vector2) -> Map3DLayerFires.BurningTown:
+	var town := Map3DLayerFires.BurningTown.new()
 	for k in count:
 		town.fires.append(Map3DTownFires.Fire.new(Vector3(at.x, 40.0, at.y), 2.8))
 	town.middle = Vector3(at.x, 40.0, at.y)

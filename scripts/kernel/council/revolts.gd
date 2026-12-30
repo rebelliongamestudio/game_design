@@ -170,7 +170,7 @@ static func chief_towns_are_taken(repo: DataRepository, state: GameState, days: 
 	if state.revolt == null:
 		return false
 	var sides := [state.revolt.realm, repo.resolve_realm(__OUR_REALM)]
-	var towns := rebel_lands(repo, state).map(func(province: String) -> String: return TownLand.seat_of(repo, state, province)) \
+	var towns := rebel_lands(repo, state).map(func(province: String) -> String: return state.land.seat_of(province)) \
 		.filter(func(town: String) -> bool: return repo.burgs.has(town) and MapOwnership.town_holder(repo, state, town) in sides)
 	return not towns.is_empty() and towns.all(func(town: String) -> bool: return __crown_has(repo, state, town, days))
 
@@ -238,7 +238,7 @@ static func __lands_of(repo: DataRepository, state: GameState, family: String) -
 	var realm := repo.resolve_realm(__OUR_REALM)
 	var lords := HouseContract.houses(repo, state) + [MapManors.crown(state)]
 	var out: Array = repo.provinces.keys().filter(func(province: String) -> bool:
-		if MapOwnership.owner_of(repo, state, province) != realm:
+		if state.land.realm_of(province) != realm:
 			return false
 		var holder := MapManors.controller_of(repo, state, province)
 		return holder == family or (not holder in lords and MapManors.province_house(repo, state, province) == family))
@@ -249,7 +249,7 @@ static func __lands_of(repo: DataRepository, state: GameState, family: String) -
 ## The provinces that are the rebels' now, sorted.
 static func rebel_lands(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = repo.provinces.keys().filter(func(province: String) -> bool:
-		return MapOwnership.owner_of(repo, state, province) == state.revolt.realm)
+		return state.land.realm_of(province) == state.revolt.realm)
 	out.sort()
 	return out
 
@@ -262,7 +262,7 @@ static func __lord_of(repo: DataRepository, state: GameState, province: String) 
 
 static func __chief_town(repo: DataRepository, state: GameState, provinces: Array) -> String:
 	for province: String in provinces:
-		var seat := TownLand.seat_of(repo, state, province)
+		var seat := state.land.seat_of(province)
 		if seat != "":
 			return seat
 	return ""

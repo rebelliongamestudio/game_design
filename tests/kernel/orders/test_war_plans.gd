@@ -22,7 +22,7 @@ func _land() -> Vector2:
 func _sea() -> Vector2:
 	for id: int in repo.cells:
 		if MapTerrain.is_sea(repo.cells[id]):
-			return MapTerrain.cell_center(repo, repo.cells[id])
+			return MapCoords.cell_center(repo, repo.cells[id])
 	return Vector2(-1, -1)
 
 
@@ -104,8 +104,8 @@ func test_clear_takes_only_what_lies_in_the_rect() -> void:
 	var far := Vector2(-1, -1)
 	for id: int in repo.cells:
 		var c: Dictionary = repo.cells[id]
-		if not MapTerrain.is_water(c) and MapTerrain.cell_center(repo, c).distance_to(_land()) > 200.0:
-			far = MapTerrain.cell_center(repo, c)
+		if not MapTerrain.is_water(c) and MapCoords.cell_center(repo, c).distance_to(_land()) > 200.0:
+			far = MapCoords.cell_center(repo, c)
 			break
 	var b := WarPlans.edit_of(state).place(repo, "infantry", 1000, _foreign(), far, WarGround.on_land(repo, far))
 	var rect := Rect2(_land() - Vector2(50, 50), Vector2(100, 100))
@@ -194,7 +194,7 @@ func test_strokes_in_reads_bounds_so_a_crossing_stroke_shows_on_both_rects() -> 
 func test_plans_survive_the_json_save_whole() -> void:
 	WarPlans.edit_of(state).place(repo, "infantry", 1500, _foreign(), _land(), WarGround.on_land(repo, _land()), 45)
 	WarPlans.edit_of(state).draw(repo, "phase", "ink", _path(), 0.0, "i5")   # a name shaped like the save's int code
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var back := SuiteData.reloaded(state)
 	assert_eq(var_to_str(back.war_plans.to_dict()), var_to_str(state.war_plans.to_dict()))
 	assert_eq(back.war_plans.strokes["s2"].name, "i5")
 	assert_eq(back.war_plans.strokes["s2"].pts, state.war_plans.strokes["s2"].pts)
@@ -203,7 +203,7 @@ func test_plans_survive_the_json_save_whole() -> void:
 func test_an_old_save_loads_with_no_plans() -> void:
 	var d := state.to_dict()
 	d.erase("war_plans")
-	var back := GameState.from_dict(d)
+	var back := SuiteData.load_save(repo, d)
 	assert_eq(back.war_plans.pieces.size(), 0)
 	assert_eq(back.war_plans.strokes.size(), 0)
 	assert_eq(WarPlans.edit_of(back).place(repo, "infantry", 1000, _foreign(), _land(), WarGround.on_land(repo, _land())), "p1")

@@ -30,7 +30,7 @@ func _manor_worth(gold: int, away_from := "") -> int:
 	for cell: int in data.manors:
 		if towns.has(cell) or not MapManors.is_crowns(data, s, cell):
 			continue
-		if away_from != "" and MapManors.province_house(data, s, MapManors.province_of(data, cell, s)) == away_from:
+		if away_from != "" and MapManors.province_house(data, s, s.land.province_of(cell)) == away_from:
 			continue
 		var worth := CrownLoans.security_worth(data, s, CrownLoan.Security.of_manor(cell))
 		if worth >= gold and (best < 0 or worth < CrownLoans.security_worth(data, s, CrownLoan.Security.of_manor(best))):

@@ -15,7 +15,7 @@ func before_each() -> void:
 	state.military_events.clear()
 	state.military_migration = null
 	repo.balance["recruitment_eligible_permille"] = 1000
-	province = MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm"))[0]
+	province = state.land.provinces_of(repo.resolve_realm("player_realm"))[0]
 	state.world[_path("rural_population")] = 1000
 	state.world[_path("urban_population")] = 500
 
@@ -74,7 +74,7 @@ func test_duplicate_after_json_does_not_repeat_and_changed_request_is_refused() 
 	var changes: Array[MenMove.OfCohort] = [_change("c", "fit", "dead", 10)]
 	Roster.transition(repo, state, "loss", changes, "battle loss")
 	var original_hash := SaveLoad.state_hash(state)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	assert_eq(SaveLoad.state_hash(state), original_hash, "integer event facts survive JSON exactly")
 	var before := SaveLoad.state_hash(state)
 	assert_true(Roster.transition(repo, state, "loss", changes, "battle loss").is_ok())
@@ -117,7 +117,7 @@ func test_inconsistent_origin_cannot_partially_apply_a_death() -> void:
 func test_an_enlistment_met_again_after_a_save_enlists_nobody() -> void:
 	assert_true(Roster.mobilize(repo, state, "raise", [_recruit("c", 100)], "levy raised").is_ok())
 	var before := SaveLoad.state_hash(state)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	assert_eq(SaveLoad.state_hash(state), before)
 	assert_true(Roster.mobilize(repo, state, "raise", [_recruit("c", 100)], "levy raised").is_ok())
 	assert_eq(SaveLoad.state_hash(state), before)

@@ -79,7 +79,7 @@ func test_the_cost_is_the_order_the_law_and_the_couriers() -> void:
 	var value := _other_tax()
 	var preview := LawDecrees.preview(repo, s, "tax_rate", value)
 	assert_true(preview.is_ok())
-	var n := MapOwnership.provinces_of(repo, s, realm).size()
+	var n := s.land.provinces_of(realm).size()
 	assert_eq(preview.couriers, n)
 	assert_eq(preview.fee, n * CourierKind.fee_of(repo, CourierKind.ORDINARY))
 	assert_eq(preview.gold, int(OrderCost.gold_of(repo, "LAW_SET"))

@@ -103,7 +103,7 @@ each column is in, and answers what its readers would work out from it (`Burg.wo
   `DataCsv.read_lines` hands it on to `DataRepository.last_error`.
 - The object is made once and never written again. It is not a `StateRecord`: it has no
   `edit_of` and no saved form, and a thread may read it. What changes in play is the state's
-  (`MapOwnership`, `WorldLedger`).
+  (`Land`, `WorldLedger`).
 - Fields only some of the things have are a member class, null for the rest
   (`ArmRule.hire`: an arm nobody can recruit has none).
 - What the pack says and what the game says of the same thing are two classes, because a
@@ -189,6 +189,24 @@ itself, and what follows is not for them.
   is handed the repository (`ensure`, §3.2). Until then and after, the subject saves the same and has the same
   fingerprints, and making it is no write: no `touch()`. A subject whose saved keys are not its fields overrides `save_into`
   and `load_from`.
+
+**The land is a tree.** `state.land` (`Land`) holds the realms, provinces, towns and manors of the reign; each is a
+`Place` with the ids of what it lies in (`parent`) and of what lies in it (`children`).
+
+- **What follows from the tree alone, the land answers**, by codes and cells: `realm_of`, `provinces_of`, `province_of`,
+  `manors_of`, `province_of_town`, `realm_of_town`, `towns_of`, `seat_of`. What needs the map's tables too (an area, a
+  price, who holds a town by arms) is a rule's, in `scripts/kernel/land/`.
+- **`move_province` and `join` alone change it**, both ways at once. The rules call them where they write the reason:
+  `MapOwnership.set_owner`, `Annexation.join`.
+- **A manor hangs under the town whose country it is** while both lie in one province, else under its province; a town
+  goes with the manor it stands in. What lies *near* a town (`Town.near`) is another thing: what falls with it on the
+  day it is taken. It is of the map, never moves, and may reach into another town's country.
+- **`LandMap` is what the map says**, made once for a repository and shared by all its reigns: a reign that has written nothing
+  holds the map's own places, and a write takes a clone. The map's lists are read-only.
+- **It answers once the map is laid under it** (`Land.lay`), as a campaign begins, is loaded or is adopted; asked before,
+  it is an error, never "nobody's". A test takes its state from `SuiteData` (`campaign`, `blank`, `reloaded`,
+  `load_save`). Where there may be no reign yet, `LandMap.land(repo, state)` gives the map's.
+- The save has the names of what moved, `province_owner` and `manor_province`, as it always had.
 
 ## 4. Typed records and indexes
 

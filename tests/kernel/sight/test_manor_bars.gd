@@ -20,7 +20,7 @@ func _foreign_manor(s: GameState) -> int:
 	for prov: String in repo.provinces:
 		if prov in mine:
 			continue
-		var cells := MapManors.manors_of_province(repo, prov, s)
+		var cells := s.land.manors_of(prov)
 		if not cells.is_empty():
 			return int(cells[0])
 	return -1
@@ -39,7 +39,7 @@ func test_every_manor_of_a_controlled_province_shows_exactly() -> void:
 	var rows := ManorBars.rows(repo, s)
 	var want: Array = []
 	for prov: String in MapManors.controlled_provinces(repo, s):
-		want.append_array(MapManors.manors_of_province(repo, prov, s))
+		want.append_array(s.land.manors_of(prov))
 	assert_eq(rows.size(), want.size(), "one row a manor of the crown's own land, no other")
 	for bar in rows:
 		assert_has(want, bar.cell)
@@ -102,7 +102,7 @@ func test_one_manors_row_is_the_row_the_bars_show() -> void:
 func test_a_spy_report_on_a_manor_carries_its_worth() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var cell := _foreign_manor(s)
-	var at := MapTerrain.cell_center(repo, repo.cells[cell])
+	var at := MapCoords.cell_center(repo, repo.cells[cell])
 	var rep := SpySystem.report(repo, s, at, 1000, 0)
 	var keys: Array = rep.facts.map(func(f: Missive.Fact) -> String: return f.key)
 	assert_has(keys, "worth")

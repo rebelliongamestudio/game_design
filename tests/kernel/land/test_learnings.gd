@@ -260,7 +260,7 @@ func test_a_save_keeps_it_and_an_older_one_has_chosen_nothing() -> void:
 	__reach("renaissance")
 	sys.execute(__ask("bombard"), s)
 	var saved := s.to_dict()
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	var back := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 	assert_eq(JSON.stringify(back.to_dict()), JSON.stringify(saved))
 	assert_eq([Learnings.chosen(back, "renaissance", 1).code, Learnings.chosen(back, "renaissance", 1).ready_day()],
 		["bombard", Learnings.chosen(s, "renaissance", 1).ready_day()])

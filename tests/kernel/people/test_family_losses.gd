@@ -53,7 +53,7 @@ func test_replay_and_roundtrip_apply_once() -> void:
 	assert_true(again.is_ok())
 	assert_eq(again.rows.size(), 0, "charged before")
 	assert_eq((state.characters["h1"] as Character).opinion, 8)
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var saved := SuiteData.reloaded(state)
 	var third := FamilyLosses.consume(repo, saved, "L1", _loss("noble_h"), CTX)
 	assert_true(third.is_ok())
 	assert_eq(third.rows.size(), 0)

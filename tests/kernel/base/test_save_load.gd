@@ -51,7 +51,7 @@ func test_a_record_message_round_trips_bit_exact() -> void:
 	var d := SuiteData.campaign(data, 42).to_dict()
 	d["records"] = {"char_x": [Msg.make("record.caught_skimming", {"flow": "workshop", "season": "spring", "year": 1, "gold": 5})]}
 	var s := GameState.from_dict(d)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
 	assert_eq(back.records["char_x"][0], s.records["char_x"][0])
 

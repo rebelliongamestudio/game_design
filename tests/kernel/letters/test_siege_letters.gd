@@ -1,4 +1,6 @@
 extends GutTest
+
+const SuiteData := preload("res://tests/suite_data.gd")
 const CrownSiege := preload("res://tests/crown_siege.gd")
 ## What the commander writes from the king's own siege (SiegeLetters): the days that make a letter, what
 ## it tells, how it reaches the king, and the order it offers.
@@ -155,7 +157,7 @@ func test_it_rides_to_the_capital() -> void:
 	var rider: Courier = siege.state.couriers.back()
 	assert_eq(CourierCard.carrying_words(siege.repo, siege.state, rider),
 		Msg.make("courier.carrying", {"orders": [Msg.make("courier.order.siege_letter", {"town": siege.town})]}))
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(siege.state.to_dict())))
+	var saved := SuiteData.reloaded(siege.state)
 	assert_eq(saved.to_dict(), siege.state.to_dict(), "a save keeps the letter on the road")
 	for _i: int in 20:
 		if not siege.state.couriers.any(func(c: Courier) -> bool: return c.id == rider.id):
