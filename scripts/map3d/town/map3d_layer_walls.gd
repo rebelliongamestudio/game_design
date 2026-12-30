@@ -105,7 +105,7 @@ func bind(p_ctx: Map3DContext, p_game: Map3DGameView, p_houses: Map3DLayerHouses
 	game = p_game
 	houses_layer = p_houses
 	for work: FrameWork in [__starting, __laying]:
-		work.distance = ctx.repo.bal("map3d_house_view_m")
+		work.distance = LookTables.number("map3d_house_view_m")
 
 
 ## Show the walls of `codes` from `houses` (burg code -> its rows), the nearest to `eye` (world
@@ -121,7 +121,7 @@ func show_burgs(codes: Array, near: Array, houses: Dictionary, eye: Vector2) -> 
 	__close.clear()
 	for code: String in near:
 		__near[code] = true
-	var reach := ctx.repo.bal("map3d_wall_detail_m")
+	var reach := LookTables.number("map3d_wall_detail_m")
 	for code in __shown:
 		var rows: Array = houses.get(code, [])
 		if not rows.is_empty() and (rows[0] as Map3DHouse).at.distance_to(eye) <= reach:

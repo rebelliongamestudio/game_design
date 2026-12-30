@@ -118,7 +118,7 @@ func test_under_heights_land_still_means_its_province() -> void:
 	var v := _view()
 	var spot := _open_land()
 	assert_false(spot.is_empty(), "the pack has open land")
-	v.look_at_pack(spot["px"], session.kernel.data.bal("map3d_zoom_min_m"))
+	v.look_at_pack(spot["px"], LookTables.number("map3d_zoom_min_m"))
 	v.set_manor_theme("manors")
 	assert_eq(str(v.pick_at(v.size * 0.5)), str(MapTarget.manor(int(spot["cell"]))))
 	v.set_manor_theme("heights")
@@ -129,7 +129,7 @@ func test_under_heights_land_still_means_its_province() -> void:
 func test_leaving_manors_forgets_the_selected_manor() -> void:
 	var v := _view()
 	var spot := _open_land()
-	v.look_at_pack(spot["px"], session.kernel.data.bal("map3d_zoom_min_m"))
+	v.look_at_pack(spot["px"], LookTables.number("map3d_zoom_min_m"))
 	v.set_manor_theme("manors")
 	_click(v, v.size * 0.5)
 	assert_not_null(v._lines.line_mesh("Selection"), "the manor is outlined in gold")
@@ -165,7 +165,7 @@ func test_close_in_smaller_ones_join() -> void:
 			small = m
 			break
 	assert_false(small.is_empty(), "the pack has near-only landmarks")
-	_frame_on(v, small, session.kernel.data.bal("map3d_zoom_min_m") * 2.0)
+	_frame_on(v, small, LookTables.number("map3d_zoom_min_m") * 2.0)
 	var cells: Array = v._hud.landmarks().marks().map(func(mk: Map3DLandmarkMark) -> int: return mk.cell)
 	assert_true(int(small["cell"]) in cells)
 
@@ -220,7 +220,7 @@ func test_the_legend_names_the_tier_lines_under_heights() -> void:
 	assert_eq(v._hud.heat_legend().rect(), Rect2())
 	v.set_manor_theme("heights")
 	var box := v._hud.heat_legend().rect()
-	var m := session.kernel.data.bal("map_compass_margin_px")
+	var m := LookTables.number("map_compass_margin_px")
 	var legend := v.get_node("Hud/HeatLegend") as Map3DHudHeatLegend
 	var h := legend.ramp_h_px
 	assert_eq(box, Rect2(Vector2(m, v.size.y - m - h), Vector2(legend.ramp_w_px, h)),

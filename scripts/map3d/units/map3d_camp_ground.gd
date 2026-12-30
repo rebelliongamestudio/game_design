@@ -89,13 +89,13 @@ static func of(repo: DataRepository, meta: Dictionary, houses: Dictionary, sea: 
 			for i in range(1, street.points.size()):
 				out._keep_off_stretch(street.points[i - 1], street.points[i], street.half)
 	for group: String in ["roads", "trails"]:
-		var half := repo.bal("map3d_road_width_m" if group == "roads" else "map3d_trail_width_m") * 0.5
+		var half := LookTables.number("map3d_road_width_m" if group == "roads" else "map3d_trail_width_m") * 0.5
 		for line: PackedVector2Array in Map3DBorders.route_lines(repo, meta, group, road_step):
 			for i: int in range(1, line.size()):
 				out._keep_off_stretch(line[i - 1], line[i], half)
 	var path := repo.map3d_dir().path_join("rivers.json")
 	if FileAccess.file_exists(path):
-		for river in Map3DRivers.parse(FileAccess.get_file_as_string(path), repo.bal("map3d_river_split_rise_m")):
+		for river in Map3DRivers.parse(FileAccess.get_file_as_string(path), LookTables.number("map3d_river_split_rise_m")):
 			var points := river.pos
 			var widths := river.width
 			for i: int in range(1, points.size()):

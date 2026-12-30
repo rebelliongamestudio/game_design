@@ -144,7 +144,7 @@ func maps() -> int:
 
 ## Whether the weather is drawn at all (balance map3d_weather_look).
 func on() -> bool:
-	return ctx != null and ctx.repo.bal("map3d_weather_look") > 0.0
+	return ctx != null and LookTables.number("map3d_weather_look") > 0.0
 
 
 ## Every province under `kind` ("" gives the real weather back) — for tools.

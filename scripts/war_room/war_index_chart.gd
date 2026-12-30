@@ -54,7 +54,7 @@ static func image(repo: DataRepository, relief: Image, ruling: Ruling, px: int) 
 	for at in ruling.rows:
 		_blend_rect(img, Rect2i(0, clampi(int(at * k), 0, ih - 1), px, 1), faint)
 	var rubric: Color = pal["rubric"]
-	rubric.a = repo.bal("war_chart_frame_alpha")   # the cells stay second to the coast
+	rubric.a = LookTables.number("war_chart_frame_alpha")   # the cells stay second to the coast
 	for r in ruling.cells:
 		var a := Vector2i(r.position * k).clamp(Vector2i.ZERO, Vector2i(px - 1, ih - 1))
 		var b := (Vector2i(r.end * k) - Vector2i(1, 1)).clamp(Vector2i.ZERO, Vector2i(px - 1, ih - 1))
@@ -89,7 +89,7 @@ static func wall_image(repo: DataRepository, relief: Image, world: Vector2, px: 
 		var sheet := _parchment(repo, relief, px, ch, paper, age, at.y, at.y + covered)
 		sheet.blit_rect(map, Rect2i(Vector2i.ZERO, map.get_size()), at)
 		map = sheet
-	_burn_rim(map, pal["ink"], int(repo.bal("war_wall_map_rim_px")), repo.bal("war_wall_map_rim_alpha"))
+	_burn_rim(map, pal["ink"], int(LookTables.number("war_wall_map_rim_px")), LookTables.number("war_wall_map_rim_alpha"))
 	map.generate_mipmaps()
 	return map
 
@@ -120,27 +120,27 @@ static func _parchment(repo: DataRepository, relief: Image, px: int, ih: int, pa
 	var pal: Dictionary = LookTables.all().war_palette
 	var sea_ink: Color = pal["sea_ink"]
 	var coast_ink := (pal["ink"] as Color).darkened(0.3)
-	var lit := paper.lightened(repo.bal("war_chart_land_lift"))
+	var lit := paper.lightened(LookTables.number("war_chart_land_lift"))
 	var noise := FastNoiseLite.new()
 	noise.seed = 1201
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	noise.fractal_octaves = 4
-	noise.frequency = repo.bal("war_chart_blotch_freq") / float(px)
+	noise.frequency = LookTables.number("war_chart_blotch_freq") / float(px)
 	var blotch := noise.get_image(px, ih).get_data()   # L8, normalised
 	# the land mask at the bitmap's own size, shrunk to the chart smoothly
 	# (an even, antialiased coast), then blurred at two reaches for the
 	# shore's two water lines; no bitmap is a sea with no wash
 	var mask := _land_mask(repo, relief)
-	var wash := repo.bal("war_chart_sea_wash") if mask != null else 0.0
+	var wash := LookTables.number("war_chart_sea_wash") if mask != null else 0.0
 	if mask == null:
 		mask = Image.create(px, ih, false, Image.FORMAT_L8)
 	mask.resize(px, ih, Image.INTERPOLATE_LANCZOS)
 	var land := mask.get_data()
-	var near := _blurred(mask, repo.bal("war_chart_water_near_px"))
-	var far := _blurred(mask, repo.bal("war_chart_water_far_px"))
-	var line_a := repo.bal("war_chart_water_line_alpha")
-	var coast_a := repo.bal("war_chart_coast_alpha")
-	var mottle := repo.bal("war_parchment_mottle")
+	var near := _blurred(mask, LookTables.number("war_chart_water_near_px"))
+	var far := _blurred(mask, LookTables.number("war_chart_water_far_px"))
+	var line_a := LookTables.number("war_chart_water_line_alpha")
+	var coast_a := LookTables.number("war_chart_coast_alpha")
+	var mottle := LookTables.number("war_parchment_mottle")
 	# by blotch step: the bare parchment, and the finished open sea and open land
 	var bare := PackedColorArray()
 	var open_sea := PackedInt32Array()

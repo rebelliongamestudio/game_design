@@ -64,7 +64,7 @@ func set_enemy(camps: Dictionary[String, Vector2], roads: Array[EnemySupplyPlate
 
 ## The ants' march: redrawn only while a hint shows.
 func set_phase(t: float) -> void:
-	_phase = t * _repo.bal("war_intel_hint_speed_px") if _repo != null else 0.0
+	_phase = t * LookTables.number("war_intel_hint_speed_px") if _repo != null else 0.0
 	if not _hints.is_empty():
 		queue_redraw()
 
@@ -95,23 +95,23 @@ func _draw() -> void:
 	PLATE.draw(self, PLATE.boxes(__camps, Rect2(Vector2.ZERO, size)), __roads)
 	for t: Dictionary in _towns:
 		var lit := bool(t["lit"])
-		var r := _repo.bal("war_supply_lit_px")
+		var r := LookTables.number("war_supply_lit_px")
 		draw_arc(t["at"], r, 0.0, TAU, 28, Color(_gold, 1.0 if lit else 0.35), 3.0 if lit else 1.5, true)
 	for h in _handles:
-		draw_circle(h, _repo.bal("war_route_handle_px"), Color(_chalk_c, 0.85))
-		draw_arc(h, _repo.bal("war_route_handle_px"), 0.0, TAU, 20, _handle_c, 2.0, true)
-	var hr := _repo.bal("war_intel_hint_px")
+		draw_circle(h, LookTables.number("war_route_handle_px"), Color(_chalk_c, 0.85))
+		draw_arc(h, LookTables.number("war_route_handle_px"), 0.0, TAU, 20, _handle_c, 2.0, true)
+	var hr := LookTables.number("war_intel_hint_px")
 	for h: Vector2 in _hints:
-		_ants(h, hr, _hint_c.darkened(0.15), _repo.bal("war_intel_hint_line_px"), _repo.bal("war_intel_hint_dash_px"), _phase)
+		_ants(h, hr, _hint_c.darkened(0.15), LookTables.number("war_intel_hint_line_px"), LookTables.number("war_intel_hint_dash_px"), _phase)
 		draw_circle(h, 2.5, _hint_c)
 	for ring: Dictionary in _rings:
-		draw_arc(ring["at"], float(ring["r"]), 0.0, TAU, 48, Color(_chalk_c, 0.85), _repo.bal("war_select_ring_px") + 2.0, true)
-		draw_arc(ring["at"], float(ring["r"]), 0.0, TAU, 48, ring["colour"], _repo.bal("war_select_ring_px"), true)
+		draw_arc(ring["at"], float(ring["r"]), 0.0, TAU, 48, Color(_chalk_c, 0.85), LookTables.number("war_select_ring_px") + 2.0, true)
+		draw_arc(ring["at"], float(ring["r"]), 0.0, TAU, 48, ring["colour"], LookTables.number("war_select_ring_px"), true)
 	if _marquee.has_area():
 		var m := _marquee
 		var corners := PackedVector2Array([m.position, Vector2(m.end.x, m.position.y), m.end, Vector2(m.position.x, m.end.y), m.position])
 		draw_rect(m, Color(_chalk_c, 0.08))
-		draw_multiline(MapRuler.dash_pieces(corners, _repo.bal("war_select_box_dash_px")), _chalk_c, 1.5, true)
+		draw_multiline(MapRuler.dash_pieces(corners, LookTables.number("war_select_box_dash_px")), _chalk_c, 1.5, true)
 
 
 ## A polyline cut into dashes `dash` long with `gap` between.

@@ -47,11 +47,11 @@ static func draw(ci: CanvasItem, data: DataRepository, a: Vector2, b: Vector2, t
 		path := PackedVector2Array()) -> void:
 	var ink := ink_over if ink_over.a > 0.0 else MapPalette.named("ruler_ink")
 	var halo := MapPalette.named("ruler_halo")
-	halo.a = data.bal("map_ruler_halo_alpha")
-	var w := data.bal("map_ruler_width_px") * px
-	var hw := w + 2.0 * data.bal("map_ruler_halo_px") * px
-	var anchor_r := data.bal("map_ruler_anchor_px") * px
-	var tick_len := data.bal("map_ruler_tick_px") * px
+	halo.a = LookTables.number("map_ruler_halo_alpha")
+	var w := LookTables.number("map_ruler_width_px") * px
+	var hw := w + 2.0 * LookTables.number("map_ruler_halo_px") * px
+	var anchor_r := LookTables.number("map_ruler_anchor_px") * px
+	var tick_len := LookTables.number("map_ruler_tick_px") * px
 	var line := path if path.size() >= 2 else PackedVector2Array([a, b])
 	var dir := (b - a).normalized() if a.distance_to(b) > 0.001 else Vector2.RIGHT
 	var side := Vector2(-dir.y, dir.x)
@@ -74,7 +74,7 @@ static func draw(ci: CanvasItem, data: DataRepository, a: Vector2, b: Vector2, t
 		caps.append([b - side_b * tick_len * 1.6, b + side_b * tick_len * 1.6])
 	var head := PackedVector2Array()
 	if arrow:
-		var hl := data.bal("map_ruler_arrow_px") * px
+		var hl := LookTables.number("map_ruler_arrow_px") * px
 		head = PackedVector2Array([b, b - dir_b * hl + side_b * hl * 0.55, b - dir_b * hl - side_b * hl * 0.55])
 	# Halo first — the line, every tick, both ends — so the ink above reads
 	# over snow, sea and grass alike.
@@ -88,7 +88,7 @@ static func draw(ci: CanvasItem, data: DataRepository, a: Vector2, b: Vector2, t
 	else:
 		ci.draw_circle(b, anchor_r + hw * 0.5, halo)
 	if a.distance_to(b) > 0.001:
-		dashed_path(ci, line, ink, w, data.bal("map_ruler_dash_px") * px)
+		dashed_path(ci, line, ink, w, LookTables.number("map_ruler_dash_px") * px)
 	for seg in tick_segs + caps:
 		ci.draw_line(seg[0], seg[1], ink, w, true)
 	ci.draw_circle(a, anchor_r, ink)
@@ -100,15 +100,15 @@ static func draw(ci: CanvasItem, data: DataRepository, a: Vector2, b: Vector2, t
 	var font := UiPalette.display_font()
 	if font == null or text == "":
 		return
-	var font_px := int(data.bal("map_ruler_font_px") * px)
+	var font_px := int(LookTables.number("map_ruler_font_px") * px)
 	var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px)
 	# The reading sits off the line's middle on the side that points up the
 	# screen, so it never lies across the dashes or the ticks.
 	var centre := line[int(line.size() * 0.5)] if line.size() > 2 else (a + b) * 0.5
-	centre += up * (data.bal("map_ruler_label_offset_px") * px + size.y * 0.5)
+	centre += up * (LookTables.number("map_ruler_label_offset_px") * px + size.y * 0.5)
 	var pos := centre + Vector2(-size.x * 0.5, size.y * 0.25)
 	DrawText.halo(ci, font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px,
-		int(data.bal("map_ruler_label_outline_px") * px), halo)
+		int(LookTables.number("map_ruler_label_outline_px") * px), halo)
 	DrawText.line(ci, font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px, ink)
 
 

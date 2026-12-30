@@ -36,10 +36,10 @@ func _land_code() -> String:
 ## The highest relief under a base's four corners (a plinth's square), from
 ## the view's own heights.
 func _corner_ys(xz: Vector2, naval: bool) -> Array:
-	var side := repo.bal("war_piece_base_mm") / 1000.0
-	var half := Vector2(side, side * repo.bal("war_base_naval_depth")) * 0.5
+	var side := LookTables.number("war_piece_base_mm") / 1000.0
+	var half := Vector2(side, side * LookTables.number("war_base_naval_depth")) * 0.5
 	if not naval:
-		half = Vector2.ONE * repo.bal("war_piece_plinth_mm") / 2000.0
+		half = Vector2.ONE * LookTables.number("war_piece_plinth_mm") / 2000.0
 	var out: Array = []
 	for dx in [-half.x, half.x]:
 		for dz in [-half.y, half.y]:
@@ -91,7 +91,7 @@ func test_every_regiment_on_the_sheet_stands_as_a_piece_where_we_know_it_is() ->
 		# where we know it is, or stepped aside from a neighbour on the table
 		var want := view.table_point(p["at"])
 		var off := Vector2(node.position.x - want.x, node.position.z - want.z)
-		assert_lte(maxf(absf(off.x), absf(off.y)), repo.bal("war_spread_max_m") + 0.0001, String(p["code"]))
+		assert_lte(maxf(absf(off.x), absf(off.y)), LookTables.number("war_spread_max_m") + 0.0001, String(p["code"]))
 	_assert_apart(pieces)
 
 
@@ -117,7 +117,7 @@ func test_two_units_within_a_plinth_stand_apart() -> void:
 			codes.append(String(p["code"]))
 	assert_gte(codes.size(), 2, "premise: the home sheet holds two land units")
 	var rect: Rect2 = WarSheets.series(repo)[_home_sheet()]["rect"]
-	var plinth_px := repo.bal("war_piece_plinth_mm") / 1000.0 * rect.size.x / repo.bal("war_table_w_m")
+	var plinth_px := LookTables.number("war_piece_plinth_mm") / 1000.0 * rect.size.x / LookTables.number("war_table_w_m")
 	var spot := rect.get_center()
 	_move_to(String(codes[0]), spot)
 	_move_to(String(codes[1]), spot + Vector2(plinth_px * 0.3, plinth_px * 0.2))
@@ -186,7 +186,7 @@ func test_the_plinth_wears_the_realms_colour_as_its_lacquer() -> void:
 	var pieces: WarPieces = view.get_node("%Pieces")
 	var code := _land_code()
 	var want := MapPalette.color_of(repo, Units.realm_of(repo, code)) \
-		.darkened(repo.bal("war_base_darken"))
+		.darkened(LookTables.number("war_base_darken"))
 	var checked := 0
 	for m: MeshInstance3D in Map3DUnits.meshes(pieces.piece(code).get_node("Piece")):
 		assert_eq(m.get_instance_shader_parameter("lacquer"), want)
@@ -203,12 +203,12 @@ func test_the_plinth_is_war_piece_plinth_mm_across_and_the_pick_reaches_its_top(
 	await wait_process_frames(2)
 	var node := (view.get_node("%Pieces") as WarPieces).piece(_land_code())
 	var piece := node.get_node("Piece") as Node3D
-	assert_almost_eq(piece.scale.x, repo.bal("war_piece_plinth_mm") / 1000.0, 0.00001, "the .glb's plinth is 1 across")
+	assert_almost_eq(piece.scale.x, LookTables.number("war_piece_plinth_mm") / 1000.0, 0.00001, "the .glb's plinth is 1 across")
 	var tall := 0.0
 	for m: MeshInstance3D in Map3DUnits.meshes(piece):
 		tall = maxf(tall, (m.transform * m.mesh.get_aabb()).end.y * piece.scale.y)
 	assert_almost_eq(float(node.get_meta("top_m")), tall, 0.0001)
-	assert_gt(tall, repo.bal("war_piece_plinth_mm") / 1000.0, "a piece stands taller than its plinth is wide")
+	assert_gt(tall, LookTables.number("war_piece_plinth_mm") / 1000.0, "a piece stands taller than its plinth is wide")
 
 
 func test_a_moved_regiment_is_pushed_to_its_new_place() -> void:
@@ -277,8 +277,8 @@ func test_a_click_on_a_piece_picks_it_and_a_right_click_asks_for_nothing() -> vo
 			hit = h
 	assert_false(hit.is_empty(), "the marching unit's piece is on the sheet")
 	var at: Vector2 = hit["at"]
-	assert_eq(pieces.pick(cam, view.window_scale(), at, repo.bal("war_pick_px")), String(hit["code"]))
-	assert_eq(pieces.pick(cam, view.window_scale(), at + Vector2(5000, 5000), repo.bal("war_pick_px")), "")
+	assert_eq(pieces.pick(cam, view.window_scale(), at, LookTables.number("war_pick_px")), String(hit["code"]))
+	assert_eq(pieces.pick(cam, view.window_scale(), at + Vector2(5000, 5000), LookTables.number("war_pick_px")), "")
 	watch_signals(view)
 	var down := InputEventMouseButton.new()
 	down.button_index = MOUSE_BUTTON_LEFT
@@ -319,7 +319,7 @@ func test_a_piece_sits_level_on_the_highest_relief_under_its_base() -> void:
 func test_a_piece_moved_onto_a_slope_rests_on_its_highest_corner() -> void:
 	# the sheet lies flat (war_relief_exaggeration 0): the
 	# seating rule still holds for any relief, so this test raises one
-	repo.balance["war_relief_exaggeration"] = 5.0
+	LookTables.numbers["war_relief_exaggeration"] = 5.0
 	view.lay_sheet(_home_sheet())
 	await wait_process_frames(2)
 	var pieces: WarPieces = view.get_node("%Pieces")
@@ -330,7 +330,7 @@ func test_a_piece_moved_onto_a_slope_rests_on_its_highest_corner() -> void:
 	for ix in 40:
 		for iy in 40:
 			var px := rect.position + rect.size * Vector2((ix + 0.5) / 40.0, (iy + 0.5) / 40.0)
-			var xz := WarRoomTable.to_table(rect, repo.bal("war_table_w_m"), px)
+			var xz := WarRoomTable.to_table(rect, LookTables.number("war_table_w_m"), px)
 			var cys := _corner_ys(xz, false)
 			if cys.max() - view.y_at(xz) > gain:
 				gain = cys.max() - view.y_at(xz)
@@ -366,7 +366,7 @@ func test_a_click_on_the_pieces_top_picks_it_and_the_nearer_one_wins() -> void:
 	near.set_meta("top_m", node.get_meta("top_m"))
 	pieces.add_child(near)
 	near.global_position = node.global_position + Vector3(0.0, 0.0, 0.002)
-	assert_eq(pieces.pick(cam, sc, centre, repo.bal("war_pick_px")), "zz_nearer", "the piece nearest the camera wins")
+	assert_eq(pieces.pick(cam, sc, centre, LookTables.number("war_pick_px")), "zz_nearer", "the piece nearest the camera wins")
 	pieces.remove_child(near)
 	near.free()
 
@@ -434,12 +434,12 @@ func test_a_push_in_flight_to_the_same_place_is_not_restarted() -> void:
 			at = p["at"]
 	_move_to(code, at + Vector2(5.0, 0.0))
 	view.refresh()
-	pieces._process(repo.bal("war_plot_push_s") * 0.5)
+	pieces._process(LookTables.number("war_plot_push_s") * 0.5)
 	var mid := pieces.piece(code).position
 	view.refresh()   # same believed place again: the push carries on
 	pieces._process(0.0)
 	assert_eq(pieces.piece(code).position.x, mid.x, "the running push was not restarted")
-	pieces._process(repo.bal("war_plot_push_s"))
+	pieces._process(LookTables.number("war_plot_push_s"))
 	assert_almost_eq(pieces.piece(code).position.x, view.table_point(at + Vector2(5.0, 0.0)).x, 0.0001)
 
 
@@ -450,16 +450,16 @@ func test_the_tags_show_only_near_the_table() -> void:
 	var code := _land_code()
 	var tag := pieces.piece(code).get_node("Tag") as Label3D
 	assert_false(tag.visible, "the opening view is beyond war_tag_view_m: no slips")
-	view.lean_to(repo.bal("war_tag_view_m") * 0.5)
+	view.lean_to(LookTables.number("war_tag_view_m") * 0.5)
 	assert_true(tag.visible, "leaning in shows the slip")
-	view.lean_to(repo.bal("war_cam_max_m"))
+	view.lean_to(LookTables.number("war_cam_max_m"))
 	assert_false(tag.visible)
-	view.lean_to(repo.bal("war_tag_view_m") * 0.5)
+	view.lean_to(LookTables.number("war_tag_view_m") * 0.5)
 	view.swap_to((_home_sheet() + 1) % WarSheets.series(repo).size())
 	view._process(10.0)
 	await wait_process_frames(2)
 	view.lay_sheet(_home_sheet())
-	view.lean_to(repo.bal("war_tag_view_m") * 0.5)
+	view.lean_to(LookTables.number("war_tag_view_m") * 0.5)
 	assert_true((pieces.piece(code).get_node("Tag") as Label3D).visible, "a rebuilt piece wears the current setting")
 
 
@@ -476,7 +476,7 @@ func test_the_selection_glow_lies_under_a_pushed_piece() -> void:
 	assert_eq((view.get_node("%Hud") as WarHud).marks()["rings"], [], "no HUD ring round it")
 	var glow := pieces.piece(code).get_node("Glow") as MeshInstance3D
 	var half: Vector2 = pieces.piece(code).get_meta("half")
-	assert_almost_eq((glow.mesh as PlaneMesh).size.x, maxf(half.x, half.y) * 2.0 * repo.bal("war_select_glow_ratio"),
+	assert_almost_eq((glow.mesh as PlaneMesh).size.x, maxf(half.x, half.y) * 2.0 * LookTables.number("war_select_glow_ratio"),
 		0.00001, "war_select_glow_ratio × the plinth across")
 	ArmySystem.ensure(repo, state)
 	var to: Vector2 = (p["at"] as Vector2) + Vector2(20.0, 0.0)
@@ -485,11 +485,11 @@ func test_the_selection_glow_lies_under_a_pushed_piece() -> void:
 	Regiment.edit_of(state, code).y_m = m.y
 	view.refresh()
 	assert_true(pieces.pushing())
-	await wait_seconds(repo.bal("war_plot_push_s") * 0.5)
+	await wait_seconds(LookTables.number("war_plot_push_s") * 0.5)
 	assert_true(pieces.pushing(), "half way")
 	assert_almost_eq(glow.global_position.x, pieces.piece(code).global_position.x, 0.00001,
 		"the glow stands under the piece mid-push")
-	await wait_until(func() -> bool: return not pieces.pushing(), repo.bal("war_plot_push_s") * 2.0)
+	await wait_until(func() -> bool: return not pieces.pushing(), LookTables.number("war_plot_push_s") * 2.0)
 	assert_false(pieces.pushing(), "the push is over and the redraws stop")
 	view.clear_selection()
 	assert_eq(pieces.glowing(), [], "let go, it glows no more")
@@ -506,7 +506,7 @@ func test_a_click_on_a_back_piece_picks_it_over_a_nearer_ones_reach() -> void:
 	var pieces: WarPieces = view.get_node("%Pieces")
 	var cam: Camera3D = view.get_node("%Camera")
 	var sc: float = view.window_scale()
-	var reach := repo.bal("war_pick_px")
+	var reach := LookTables.number("war_pick_px")
 	var node := pieces.piece(code)
 	var at := cam.unproject_position(node.global_position + Vector3(0.0, float(node.get_meta("top_m")) * 0.5, 0.0)) / sc
 	# a nearer piece whose own box stands a few px off, its reach over `at`

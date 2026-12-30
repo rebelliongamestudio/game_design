@@ -140,7 +140,7 @@ func test_a_market_is_bare_all_over_however_it_is_turned() -> void:
 ## A fire is found after the square was drawn: the old square stands until the new one is drawn.
 func test_no_grass_stands_round_a_fire_found_after_the_square_was_drawn() -> void:
 	var repo := SuiteData.repo()
-	repo.balance["frame_share_ms"] = 6.0
+	LookTables.numbers["frame_share_ms"] = 6.0
 	var ctx := Map3DContext.new(repo, WORLD)
 	ctx.share = add_child_autofree(FrameShare.new(repo))
 	var bare := Map3DSwardBare.new(ctx)
@@ -153,8 +153,8 @@ func test_no_grass_stands_round_a_fire_found_after_the_square_was_drawn() -> voi
 	var small := Map3DTownFires.Fire.new(Vector3(at.x, 0.0, at.y), Map3DTownFires.TALL_M, true)
 	var great := Map3DTownFires.Fire.new(Vector3(at.x + 200.0, 0.0, at.y), 9.0, true)
 	great.great = true
-	var small_m := repo.bal("map3d_sward_fire_m")
-	var great_m := repo.bal("map3d_sward_great_fire_m")
+	var small_m := LookTables.number("map3d_sward_fire_m")
+	var great_m := LookTables.number("map3d_sward_great_fire_m")
 	bare.add(Map3DLayerSward.trodden([small, great], small_m, great_m))
 	assert_false(bare.follow(at, 1000.0), "no frame waits for the new square")
 	var landed := false
@@ -170,7 +170,7 @@ func test_no_grass_stands_round_a_fire_found_after_the_square_was_drawn() -> voi
 	assert_eq(px.call(at + Vector2(200.0 + great_m - 2.0, 0.0)), 1.0, "a great fire has more room")
 	assert_gt(small_m, Map3DSwardBare.M_PER_PX, "more than a texel of the picture, or a fire could fall between two")
 	assert_false(bare.follow(at, 1000.0), "it is not drawn again while nothing new is found")
-	repo.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 
 
 ## The square moves by whole texels, so a road's edge never crawls under a pan.

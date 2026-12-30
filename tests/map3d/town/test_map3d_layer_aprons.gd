@@ -92,7 +92,7 @@ func test_a_settlement_is_built_once() -> void:
 
 func test_aprons_hide_past_lod() -> void:
 	_aprons.show_burgs([_village], {_village: [_cottage(0.0)]}, {"cottage_a": BOX})
-	_ctx.cam.distance = _repo.bal("map3d_lod_houses_m") + _repo.bal("map3d_lod_margin_m") + 1.0
+	_ctx.cam.distance = LookTables.number("map3d_lod_houses_m") + LookTables.number("map3d_lod_margin_m") + 1.0
 	_ctx.cam.camera_moved.emit()
 	assert_false(_aprons.node_of(_village).visible)
 	assert_true(_aprons.counts().is_empty())

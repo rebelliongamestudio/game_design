@@ -76,7 +76,7 @@ func test_it_opens_on_the_players_home_province() -> void:
 	assert_almost_eq(v.context().cam.target.y, xz.y, 0.01)
 	# by the scale bar: its full run spans map3d_zoom_start_scale
 	assert_almost_eq(v.context().cam.distance, Map3DGeometry.distance_for_bar(session.kernel.data, v.context().meta,
-		session.kernel.data.bal("map3d_zoom_start_scale"), v.context().cam.view_size.y), 0.01)
+		LookTables.number("map3d_zoom_start_scale"), v.context().cam.view_size.y), 0.01)
 	assert_true(v._rig.camera().current, "the rig's camera is the viewport's")
 	assert_false(v._notice.visible)
 
@@ -190,9 +190,9 @@ func test_a_far_village_carries_its_max_view_m_from_the_table() -> void:
 ## ceiling) and that must clear the near threshold, not just the raw far
 ## cutoff (a 40 km threshold against a 33 km ceiling draws nothing).
 func test_every_tier_has_a_nonempty_draw_window() -> void:
-	var ceiling := Map3DGeometry.zoom_ceiling_m(session.kernel.data.bal("map3d_zoom_max_m"),
-		session.kernel.data.bal("map3d_zoom_max_scale"), Map3DGeometry.map_units_per_metre(session.kernel.data.map_info, WORLD),
-		session.kernel.data.bal("map_scale_bar_max_px"), session.kernel.data.bal("map3d_fov_deg"), 450.0)
+	var ceiling := Map3DGeometry.zoom_ceiling_m(LookTables.number("map3d_zoom_max_m"),
+		LookTables.number("map3d_zoom_max_scale"), Map3DGeometry.map_units_per_metre(session.kernel.data.map_info, WORLD),
+		LookTables.number("map_scale_bar_max_px"), LookTables.number("map3d_fov_deg"), 450.0)
 	var min_m := Map3DGeometry.settlement_dot_min_view_m(session.kernel.data, WORLD, 450.0)
 	var fade_start: float = Map3DLayerSettlements.fade_start()
 	for group: String in Map3DTables.all().settlements:
@@ -225,7 +225,7 @@ func test_the_tier_materials_carry_the_computed_threshold_inside_the_reachable_r
 		var rig := v._rig
 		assert_lt(expected, rig.max_distance(),
 			"view height %d: the computed threshold must sit below the reachable ceiling" % h)
-		assert_gt(expected, session.kernel.data.bal("map3d_zoom_min_m"),
+		assert_gt(expected, LookTables.number("map3d_zoom_min_m"),
 			"view height %d: the computed threshold must sit above the closest zoom" % h)
 		for group: String in Map3DTables.all().settlements:
 			var mmi := v._world.get_node("Markers/%s" % group.capitalize()) as MultiMeshInstance3D
@@ -282,10 +282,10 @@ func test_the_wheel_zooms_within_the_clamp() -> void:
 	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
 	wheel.pressed = true
 	v._gui_input(wheel)
-	assert_almost_eq(v.context().cam.distance, d0 / session.kernel.data.bal("map3d_zoom_factor"), 0.01, "a notch in")
+	assert_almost_eq(v.context().cam.distance, d0 / LookTables.number("map3d_zoom_factor"), 0.01, "a notch in")
 	for i in 200:
 		v._gui_input(wheel)
-	assert_almost_eq(v.context().cam.distance, session.kernel.data.bal("map3d_zoom_min_m"), 0.01, "clamped")
+	assert_almost_eq(v.context().cam.distance, LookTables.number("map3d_zoom_min_m"), 0.01, "clamped")
 
 
 func test_a_right_drag_pans_and_a_middle_drag_turns() -> void:
@@ -297,7 +297,7 @@ func test_a_right_drag_pans_and_a_middle_drag_turns() -> void:
 	assert_lt(v.context().cam.target.x, t0.x, "the ground follows the mouse right, the target goes left")
 	assert_eq(v.context().cam.yaw, yaw0, "a right drag never turns")
 	_drag(v, MOUSE_BUTTON_MIDDLE, Vector2(40, 0))
-	assert_almost_eq(v.context().cam.yaw, yaw0 - 40.0 * session.kernel.data.bal("map3d_rotate_deg_per_px"), 0.001)
+	assert_almost_eq(v.context().cam.yaw, yaw0 - 40.0 * LookTables.number("map3d_rotate_deg_per_px"), 0.001)
 
 
 func test_a_left_drag_never_pans() -> void:
@@ -406,7 +406,7 @@ func test_a_click_on_open_land_names_its_province() -> void:
 	var v := _view()
 	v.activate()
 	var spot := _open_land()
-	v.look_at_pack(spot["px"], session.kernel.data.bal("map3d_zoom_min_m"))
+	v.look_at_pack(spot["px"], LookTables.number("map3d_zoom_min_m"))
 	watch_signals(v)
 	_click(v, v.size * 0.5)
 	assert_eq(str(get_signal_parameters(v, "object_selected")[0]), str(MapTarget.province(spot["province"])))
@@ -420,14 +420,14 @@ func test_a_click_on_open_land_names_its_province() -> void:
 func test_a_thinned_village_is_not_picked_at_a_far_zoom() -> void:
 	var v := _view()
 	v.activate()
-	var far := session.kernel.data.bal("map3d_zoom_max_m")
+	var far := LookTables.number("map3d_zoom_max_m")
 	var village := _lone_village(far)
 	assert_false(village.is_empty(), "the pack has a village away from shown rings")
 	v.look_at_pack(village["px"], far)
 	var picked := v.pick_at(v.size * 0.5)
 	assert_eq(str(picked), str(MapTarget.province(village["province"])), "the hidden ring is skipped")
 	# The same village is picked up close, where its ring shows.
-	v.look_at_pack(village["px"], session.kernel.data.bal("map3d_zoom_min_m"))
+	v.look_at_pack(village["px"], LookTables.number("map3d_zoom_min_m"))
 	assert_eq(str(v.pick_at(v.size * 0.5)), str(MapTarget.burg(village["code"])))
 
 
@@ -472,7 +472,7 @@ func test_closing_the_card_clears_the_selection() -> void:
 	var v := _view()
 	v.activate()
 	var spot := _open_land()
-	v.look_at_pack(spot["px"], session.kernel.data.bal("map3d_zoom_min_m"))
+	v.look_at_pack(spot["px"], LookTables.number("map3d_zoom_min_m"))
 	_click(v, v.size * 0.5)
 	watch_signals(v)
 	v.clear_selection()
@@ -487,7 +487,7 @@ func test_borders_and_seams_are_laid_from_the_live_outlines() -> void:
 	var rings: Array = []
 	for code: String in session.kernel.data.kingdoms:
 		rings.append_array(Map3DBorders.kingdom_lines(session.kernel.data, RealmBorders.of(session.kernel.data, session.kernel.state), WORLD, code,
-			session.kernel.data.bal("map3d_line_step_m")))
+			LookTables.number("map3d_line_step_m")))
 	var expected: PackedVector3Array = Map3DBorders.ribbon_arrays(rings,
 		func(_xz: Vector2) -> float: return 5.0)[Mesh.ARRAY_VERTEX]
 	var kingdoms := v._lines.line_mesh("Kingdoms")
@@ -617,9 +617,9 @@ func test_the_hud_is_over_the_view_and_the_compass_turns_it_north() -> void:
 	var hud := v.get_node("Hud") as Map3DHud
 	assert_not_null(hud)
 	# it sits inside the map's top-left
-	var m := session.kernel.data.bal("map_compass_margin_px")
-	assert_eq(hud.compass_rect(), Rect2(Vector2(m, m), Vector2.ONE * session.kernel.data.bal("map_compass_size_px")))
-	assert_eq(session.kernel.data.bal("map_compass_size_px"), 125.0)
+	var m := LookTables.number("map_compass_margin_px")
+	assert_eq(hud.compass_rect(), Rect2(Vector2(m, m), Vector2.ONE * LookTables.number("map_compass_size_px")))
+	assert_eq(LookTables.number("map_compass_size_px"), 125.0)
 	_drag(v, MOUSE_BUTTON_MIDDLE, Vector2(80, 0))
 	assert_ne(v.context().cam.yaw, 0.0)
 	var press := InputEventMouseButton.new()
@@ -627,7 +627,7 @@ func test_the_hud_is_over_the_view_and_the_compass_turns_it_north() -> void:
 	press.pressed = true
 	press.position = hud.compass_rect().get_center()
 	v._gui_input(press)
-	v._process(session.kernel.data.bal("map3d_compass_reset_s") + 0.01)
+	v._process(LookTables.number("map3d_compass_reset_s") + 0.01)
 	assert_almost_eq(v.context().cam.yaw, 0.0, 0.001)
 
 

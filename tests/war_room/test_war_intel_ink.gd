@@ -49,7 +49,7 @@ func test_an_arrived_spy_report_is_a_ring_with_its_estimate() -> void:
 	var ink := WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, 1024)
 	assert_eq((ink["spies"] as Array).size(), 1)
 	assert_string_contains(String(ink["spies"][0]["text"]), "2,800")
-	assert_gt(float(ink["spies"][0]["radius"]), repo.bal("war_intel_spy_ring_px"), "a spread estimate rings wider")
+	assert_gt(float(ink["spies"][0]["radius"]), LookTables.number("war_intel_spy_ring_px"), "a spread estimate rings wider")
 
 
 func test_fair_weather_is_not_news() -> void:
@@ -95,7 +95,7 @@ func test_a_known_hazard_is_hatched_and_named_and_an_unknown_is_not() -> void:
 		if cells.size() >= 3:
 			break
 	Hazards.add(state, "hz", "Flood", "Sheet Flood", cells, state.tick, state.tick + 2, "test")
-	var ink := WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, int(repo.bal("war_intel_texture_px")))
+	var ink := WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, int(LookTables.number("war_intel_texture_px")))
 	var mine: Array = (ink["hazards"] as Array).filter(func(h: Dictionary) -> bool: return String(h["text"]).begins_with("Sheet Flood"))
 	assert_eq(mine.size(), 1)
 	assert_gt((mine[0]["lines"] as Array).size(), 0, "hatched")
@@ -124,7 +124,7 @@ func test_a_hazards_name_sits_inside_one_of_its_cells_and_on_the_sheet() -> void
 	var cells: Array = [land[0], land[land.size() - 1]]
 	Hazards.add(state, "hz", "Rebels", "Split Rebels", cells, state.tick, state.tick + 2, "test")
 	DevMode.on = true
-	var w := int(repo.bal("war_intel_texture_px"))
+	var w := int(LookTables.number("war_intel_texture_px"))
 	var ink := WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, w)
 	DevMode.on = false
 	var mine: Array = (ink["hazards"] as Array).filter(func(h: Dictionary) -> bool: return String(h["text"]).begins_with("Split Rebels"))
@@ -137,7 +137,7 @@ func test_a_hazards_name_sits_inside_one_of_its_cells_and_on_the_sheet() -> void
 			poly.append(((repo.vertices[v] as Vector2) - r.position) * k)
 		inside = inside or Geometry2D.is_point_in_polygon(at, poly)
 	assert_true(inside, "the name sits in one of the hazard's own cells")
-	var px := repo.bal("war_intel_hazard_label_px")
+	var px := LookTables.number("war_intel_hazard_label_px")
 	assert_true(at.x >= px * 4.0 - 0.01 and at.x <= r.size.x * k - px * 4.0 + 0.01, "the name stays on the sheet across")
 	assert_true(at.y >= px * 1.5 - 0.01 and at.y <= r.size.y * k - px * 1.5 + 0.01, "and down")
 

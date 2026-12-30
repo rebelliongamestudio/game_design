@@ -29,7 +29,7 @@ func test_it_thins_out_with_the_camera_and_is_gone_far_out() -> void:
 
 
 func test_off_is_off() -> void:
-	repo.balance["map3d_weather_look"] = 0.0
+	LookTables.numbers["map3d_weather_look"] = 0.0
 	assert_eq(precip.strength_of(repo, true, 1000.0), 0.0)
 
 

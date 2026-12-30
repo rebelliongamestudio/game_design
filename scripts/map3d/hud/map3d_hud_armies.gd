@@ -48,7 +48,7 @@ var _roads: Dictionary = {}
 func bind(p_ctx: Map3DContext, p_src: Map3DHudSources) -> void:
 	super(p_ctx, p_src)
 	if ctx != null:  # as the map loads, not in the frame that first shows a counter
-		Map3DDeclutter.prepare(ctx.repo.bal("map3d_declutter_step_px"), ctx.repo.bal("map3d_declutter_max_px"))
+		Map3DDeclutter.prepare(LookTables.number("map3d_declutter_step_px"), LookTables.number("map3d_declutter_max_px"))
 
 
 ## A fleet counter's height in design px: map_army_badge_native_px of the map
@@ -58,7 +58,7 @@ func badge_height() -> float:
 	if ctx == null:
 		return 0.0
 	var seen := float(ctx.meta.get("m_per_px", 50.0)) / maxf(cam.metres_per_pixel(), 0.0001)
-	return clampf(ctx.repo.bal("map_army_badge_native_px") * seen,
+	return clampf(LookTables.number("map_army_badge_native_px") * seen,
 		badge_min_px, badge_max_px)
 
 
@@ -114,7 +114,7 @@ func _symbol_markers(observations: Dictionary = {}) -> Array:
 		points.append(point)
 	# grouped before the view's edge cuts any: a stack does not lose its cards one by one as it pans out
 	var cell := symbols.cell(ctx.repo)
-	var stacks := Map3DUnitStacks.group(points, _stacked, cell, cell * ctx.repo.bal("map3d_unit_stack_leave"))
+	var stacks := Map3DUnitStacks.group(points, _stacked, cell, cell * LookTables.number("map3d_unit_stack_leave"))
 	_stacked.clear()
 	for stack in stacks:
 		for code in stack.codes(): _stacked[code] = stack.lead.code
@@ -129,7 +129,7 @@ func _symbol_markers(observations: Dictionary = {}) -> Array:
 ## their look are. A cut writes `pos` anew in each, so a point is read within its cut only.
 func __standing(observations: Dictionary) -> Array[Map3DSymbolPoint]:
 	var key := [_observations_key, symbols, symbols.glyphs.hash(), symbols.ink,
-		ctx.repo.bal("map3d_unit_symbol_sat"), ctx.repo.bal("map3d_unit_symbol_lum")]
+		LookTables.number("map3d_unit_symbol_sat"), LookTables.number("map3d_unit_symbol_lum")]
 	if key == __stands_key: return __stands
 	var out: Array[Map3DSymbolPoint] = []
 	var hues: Dictionary = {}  # realm -> its frames' hue
@@ -163,7 +163,7 @@ func _opened(list: Array[Map3DSymbolMarker], stacks: Array[Map3DSymbolStack]) ->
 		if closed.codes.size() < 2: break
 		var stack: Map3DSymbolStack = stacks.filter(func(s: Map3DSymbolStack) -> bool: return s.lead.code == _stacked[_open])[0]
 		var members := stack.members
-		var places := Map3DUnitStacks.fan(members.size(), symbols.marker_size + Vector2.ONE * ctx.repo.bal("map_army_stack_gap_px"))
+		var places := Map3DUnitStacks.fan(members.size(), symbols.marker_size + Vector2.ONE * LookTables.number("map_army_stack_gap_px"))
 		list.remove_at(i)
 		for k: int in members.size(): list.append(symbols.marker(Map3DSymbolStack.new(members[k]), closed.anchor, places[k]))
 		return list

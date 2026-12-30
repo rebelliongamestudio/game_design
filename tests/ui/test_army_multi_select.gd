@@ -223,7 +223,7 @@ func _box_drag(v: Map3DView, box: Rect2, shift: bool, lit: Array = []) -> void:
 			if glow != null and glow.visible:
 				lit_glows += 1
 				assert_eq(float(glow.get_instance_shader_parameter("dim")), 1.0 if before.has(c)
-					else v._repo.bal("map3d_unit_glow_preview"), "the ones it would add glow fainter: " + c)
+					else LookTables.number("map3d_unit_glow_preview"), "the ones it would add glow fainter: " + c)
 		assert_gt(lit_glows, 0, "the preview glows under the pieces")
 	_mouse(v, MOUSE_BUTTON_LEFT, box.end, false, shift)
 	assert_false(v._selection.box_rect.has_area(), "the box goes on release")

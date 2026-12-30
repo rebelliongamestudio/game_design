@@ -8,7 +8,7 @@ var total: float
 
 func before_all() -> void:
 	repo = SuiteData.repo()
-	total = repo.bal("war_sheet_swap_s")
+	total = LookTables.number("war_sheet_swap_s")
 
 
 func test_it_is_idle_until_started_and_stands_at_full_depth() -> void:
@@ -21,7 +21,7 @@ func test_the_duration_and_floor_are_the_balance_keys() -> void:
 	var s := WarSheetSwap.new()
 	s.start(2, repo)
 	assert_eq(s.total, total)
-	assert_eq(s.floor_scale, repo.bal("war_roll_floor"))
+	assert_eq(s.floor_scale, LookTables.number("war_roll_floor"))
 	assert_eq(s.to, 2)
 
 
@@ -41,7 +41,7 @@ func test_the_depth_is_smallest_at_the_midpoint() -> void:
 	var s := WarSheetSwap.new()
 	s.start(1, repo)
 	s.step(total * 0.5)
-	assert_almost_eq(s.z_scale(), repo.bal("war_roll_floor"), 0.0001)
+	assert_almost_eq(s.z_scale(), LookTables.number("war_roll_floor"), 0.0001)
 	s.step(total * 0.25)
 	assert_almost_eq(s.z_scale(), 0.5, 0.0001)
 

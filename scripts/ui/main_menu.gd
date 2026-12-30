@@ -100,7 +100,7 @@ func leave(done: Callable, to: GameState = null) -> bool:
 	for node_name in ["TopBar", "Hero", "Caption", "Shade", "Curtain"]:
 		var n := get_node_or_null(node_name) as CanvasItem
 		if n != null and n.visible:
-			fade.tween_property(n, "modulate:a", 0.0, session.kernel.data.bal("ui_title_sweep_s") * 0.35)
+			fade.tween_property(n, "modulate:a", 0.0, LookTables.number("ui_title_sweep_s") * 0.35)
 	_realm.swept.connect(func() -> void:
 		# the map as it lies now becomes the sheet that is laid on the table
 		session.landing_frame = ImageTexture.create_from_image(get_viewport().get_texture().get_image())
@@ -137,7 +137,7 @@ func reword() -> void:
 ## word; bottom right the place, like a painting's label. Every look is the
 ## scene's; this fills the words and wires the rows.
 func _fill_living_title() -> void:
-	_preview = session.kernel.preview_campaign(int(session.kernel.data.bal("ui_title_seed")))
+	_preview = session.kernel.preview_campaign(int(LookTables.number("ui_title_seed")))
 	if _preview == null:
 		_status = %Status
 		_status_said = CampaignFactory.last_error
@@ -183,7 +183,7 @@ func _process(delta: float) -> void:
 		return
 	_frames_shown += 1
 	_waited += delta
-	var frames_ok := _frames_shown >= int(session.kernel.data.bal("ui_title_reveal_frames"))
+	var frames_ok := _frames_shown >= int(LookTables.number("ui_title_reveal_frames"))
 	if _realm_waiting and frames_ok and world_ready.call():
 		_realm_waiting = false
 		_realm = TitleRealm.new()
@@ -195,7 +195,7 @@ func _process(delta: float) -> void:
 		_realm_shown = true
 		_show_realm()
 	if not _entered and frames_ok and (not TitleRealm.available(session.kernel.data) or (_realm != null and _realm.is_open())
-			or _waited >= session.kernel.data.bal("ui_title_failsafe_s")):
+			or _waited >= LookTables.number("ui_title_failsafe_s")):
 		_enter()
 
 ## The live map is open: the bare table goes (at once under the black, else

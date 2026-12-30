@@ -375,7 +375,7 @@ func _process(delta: float) -> void:
 	# each part already knows of it (Map3DGameView.settling), and the parts below `live` wait
 	var live := _loaded and not _ctx.game.settling()
 	_border_clock += delta
-	if live and (_border_clock >= _repo.bal("map3d_border_refresh_s") or _borders.drawn_anew()):
+	if live and (_border_clock >= LookTables.number("map3d_border_refresh_s") or _borders.drawn_anew()):
 		_border_clock = 0.0
 		refresh_borders()
 	if _loaded:
@@ -409,12 +409,12 @@ func _relight() -> void:
 ## Near the ground the regiments are figures, far out symbols (Map3DUnits.symbol_mode).
 func _sync_unit_mode(force: bool = false) -> void:
 	if _ctx == null: return
-	var enter := Map3DGeometry.distance_for_bar(_repo, _meta, _repo.bal("map3d_unit_symbol_enter_scale"), _ctx.cam.view_size.y)
-	var leave := Map3DGeometry.distance_for_bar(_repo, _meta, _repo.bal("map3d_unit_symbol_leave_scale"), _ctx.cam.view_size.y)
+	var enter := Map3DGeometry.distance_for_bar(_repo, _meta, LookTables.number("map3d_unit_symbol_enter_scale"), _ctx.cam.view_size.y)
+	var leave := Map3DGeometry.distance_for_bar(_repo, _meta, LookTables.number("map3d_unit_symbol_leave_scale"), _ctx.cam.view_size.y)
 	var next := Map3DUnits.symbol_mode(_mode.symbols, _ctx.cam.distance, enter, leave)
 	var changed := next != _mode.symbols
 	_mode.symbols = next
-	_units.soon = _mode.military and next and _ctx.cam.distance <= leave * _repo.bal("map3d_unit_ready_ahead")
+	_units.soon = _mode.military and next and _ctx.cam.distance <= leave * LookTables.number("map3d_unit_ready_ahead")
 	if _units.shown != (_mode.military and not next): _units.set_shown(_mode.military and not next)
 	_hud.apply_military_mode(next, _mode.military and _loaded, changed or force)
 
@@ -485,7 +485,7 @@ func look_at_battle(id: int) -> void:
 			at.append(drawn[code])
 	var round_them := Map3DGeometry.circle_round(at)
 	_rig.place(Vector2(round_them.x, round_them.y), Map3DGeometry.distance_to_frame(round_them.z + Map3DBattleGroups.lane_m(_ctx),
-		_repo.bal("map3d_fov_deg"), _ctx.cam.view_size, _repo.bal("map3d_battle_frame_share")), _ctx.cam.yaw)
+		LookTables.number("map3d_fov_deg"), _ctx.cam.view_size, LookTables.number("map3d_battle_frame_share")), _ctx.cam.yaw)
 
 ## Whether the map acts out a duel or a rite whose outcome has not been seen yet (Map3DDuelShow, Map3DRiteShow).
 func is_showing_untold() -> bool:

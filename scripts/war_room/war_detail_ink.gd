@@ -6,7 +6,7 @@ extends RefCounted
 
 
 static func level(repo: DataRepository, distance_m: float) -> int:
-	var t := repo.bal("war_detail_level_m")
+	var t := LookTables.number("war_detail_level_m")
 	if distance_m >= t:
 		return 0
 	if distance_m >= t * 0.5:
@@ -20,8 +20,8 @@ static func level(repo: DataRepository, distance_m: float) -> int:
 ## times war_detail_cover, its corner snapped to a grid of view x
 ## war_detail_inner so a small pan keeps it; held inside the sheet's rect.
 static func patch_rect(repo: DataRepository, sheet_rect: Rect2, centre_px: Vector2, view_px: Vector2) -> Rect2:
-	var size := view_px * repo.bal("war_detail_cover")
-	var grid := view_px * repo.bal("war_detail_inner")
+	var size := view_px * LookTables.number("war_detail_cover")
+	var grid := view_px * LookTables.number("war_detail_inner")
 	var corner := centre_px - size * 0.5
 	corner = Vector2(floorf(corner.x / grid.x) * grid.x, floorf(corner.y / grid.y) * grid.y)
 	var r := Rect2(corner, size + grid)   # one grid step of slack so the centre stays inside after the snap

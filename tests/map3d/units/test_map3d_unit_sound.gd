@@ -7,13 +7,13 @@ const SuiteData := preload("res://tests/suite_data.gd")
 
 func _repo() -> DataRepository:
 	var repo := SuiteData.repo()
-	repo.balance["map3d_unit_sound_near_m"] = 1000.0
-	repo.balance["map3d_unit_sound_far_m"] = 11000.0
-	repo.balance["map3d_unit_sound_db"] = -4.0
-	repo.balance["map3d_unit_sound_floor_db"] = -24.0
-	repo.balance["map3d_unit_sound_voices"] = 2.0
-	repo.balance["map3d_unit_sound_fade_db_s"] = 1000.0
-	repo.balance["map3d_unit_tread_s"] = 1.0
+	LookTables.numbers["map3d_unit_sound_near_m"] = 1000.0
+	LookTables.numbers["map3d_unit_sound_far_m"] = 11000.0
+	LookTables.numbers["map3d_unit_sound_db"] = -4.0
+	LookTables.numbers["map3d_unit_sound_floor_db"] = -24.0
+	LookTables.numbers["map3d_unit_sound_voices"] = 2.0
+	LookTables.numbers["map3d_unit_sound_fade_db_s"] = 1000.0
+	LookTables.numbers["map3d_unit_tread_s"] = 1.0
 	return repo
 
 
@@ -63,7 +63,7 @@ class SaidGround extends Map3DDustGround:
 
 func test_a_column_sounds_the_ground_it_mostly_treads_and_crosses_over() -> void:
 	var repo := _repo()
-	repo.balance["map3d_unit_sound_fade_db_s"] = 40.0
+	LookTables.numbers["map3d_unit_sound_fade_db_s"] = 40.0
 	var root := Node3D.new()
 	add_child_autofree(root)
 	var cam := Camera3D.new()
@@ -188,8 +188,8 @@ func _blows(root: Node3D, kind: String, count: int, dist: float) -> Array[Map3DD
 
 func _impact_repo() -> DataRepository:
 	var repo := _repo()
-	repo.balance["map3d_impact_db"] = -3.0
-	repo.balance["map3d_impact_voices"] = 6.0
+	LookTables.numbers["map3d_impact_db"] = -3.0
+	LookTables.numbers["map3d_impact_voices"] = 6.0
 	return repo
 
 
@@ -234,8 +234,8 @@ func test_impacts_are_capped() -> void:
 ## sounded on the STRIKER under its own cap, so it never takes a blow's voice.
 func test_a_swing_whooshes_on_its_striker_under_its_own_cap() -> void:
 	var repo := _impact_repo()
-	repo.balance["map3d_swing_db"] = -5.0
-	repo.balance["map3d_swing_voices"] = 2.0
+	LookTables.numbers["map3d_swing_db"] = -5.0
+	LookTables.numbers["map3d_swing_voices"] = 2.0
 	var root := Node3D.new()
 	add_child_autofree(root)
 	var cam := Camera3D.new()
@@ -259,9 +259,9 @@ func test_a_swing_whooshes_on_its_striker_under_its_own_cap() -> void:
 ## at its own world point under the arrows' node, capped together.
 func test_volley_sounds_play_at_their_points() -> void:
 	var repo := _repo()
-	repo.balance["map3d_volley_shot_db"] = -2.0
-	repo.balance["map3d_volley_arrow_db"] = 1.0
-	repo.balance["map3d_volley_sound_voices"] = 3.0
+	LookTables.numbers["map3d_volley_shot_db"] = -2.0
+	LookTables.numbers["map3d_volley_arrow_db"] = 1.0
+	LookTables.numbers["map3d_volley_sound_voices"] = 3.0
 	var root := Node3D.new()
 	add_child_autofree(root)
 	var cam := Camera3D.new()

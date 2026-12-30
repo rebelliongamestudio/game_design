@@ -30,7 +30,7 @@ func test_the_manors_tab_lists_the_realms_manors_biggest_first() -> void:
 	var expected := 0
 	for province: String in MapOwnership.provinces_of(session.kernel.data, session.kernel.state, realm):
 		expected += MapManors.manors_of_province(session.kernel.data, province).size()
-	var cap := int(session.kernel.data.bal("manor_master_max_rows"))
+	var cap := int(LookTables.number("manor_master_max_rows"))
 	assert_eq(panel.rows().size(), mini(expected, cap), "the realm's manors, capped")
 	assert_eq(panel.left_out(), maxi(expected - cap, 0))
 	assert_string_contains(panel.summary_text(), "%d manors in the realm" % expected)
@@ -128,7 +128,7 @@ func test_scope_and_house_narrow_or_widen_the_table() -> void:
 	await wait_process_frames(1)
 	var realm_rows := panel.rows().size()
 	panel.set_scope(true)
-	var cap := int(session.kernel.data.bal("manor_master_max_rows"))
+	var cap := int(LookTables.number("manor_master_max_rows"))
 	assert_eq(panel.rows().size(), mini(session.kernel.data.manors.size(), cap), "every manor on the map, capped")
 	assert_eq(panel.left_out(), session.kernel.data.manors.size() - cap)
 	assert_string_contains(panel.summary_text(), "in the map")

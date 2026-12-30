@@ -20,7 +20,7 @@ func test_the_duel_data_loads() -> void:
 		"duel_passed_over_opinion": 2, "map3d_duel_show_s": 15}
 	for k: String in want:
 		assert_eq(int(repo.bal(k)), want[k], k)
-	assert_gt(repo.bal("map3d_parley_camera_m"), 0.0)
+	assert_gt(LookTables.number("map3d_parley_camera_m"), 0.0)
 
 const Scenario := preload("res://tests/fixtures/battle_scenario.gd")
 

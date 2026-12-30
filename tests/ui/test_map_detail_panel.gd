@@ -422,10 +422,10 @@ func test_a_manor_card_shows_its_painting_its_facts_as_icons_and_its_output_rate
 		# Cut to its scene: a band ui_manor_painting_aspect wide
 		# to 1 high, never over ui_manor_painting_max_share of the card.
 		var h := p.card_painting.box.custom_minimum_size.y
-		assert_lte(h, maxf(p.size.y * session.kernel.data.bal("ui_manor_painting_max_share"), 72.0) + 1.0,
+		assert_lte(h, maxf(p.size.y * LookTables.number("ui_manor_painting_max_share"), 72.0) + 1.0,
 			"at most its share of the card")
-		assert_almost_eq(h, maxf(minf(p.card_painting.box.size.x / session.kernel.data.bal("ui_manor_painting_aspect"),
-			p.size.y * session.kernel.data.bal("ui_manor_painting_max_share")), 72.0), 1.0, "its scene's band")
+		assert_almost_eq(h, maxf(minf(p.card_painting.box.size.x / LookTables.number("ui_manor_painting_aspect"),
+			p.size.y * LookTables.number("ui_manor_painting_max_share")), 72.0), 1.0, "its scene's band")
 	assert_eq(p.fields().get_child_count(), 0, "a manor has no text rows, only icons")
 	# Named rows in sections (ui_manor_card_rows): one column.
 	assert_eq(p.card_stats.grid_node.columns, 1, "a manor's facts are named rows")
@@ -751,7 +751,7 @@ func test_an_idle_building_says_so_in_its_slot() -> void:
 		if n is ResourceIcon:
 			icon = n
 	assert_not_null(icon)
-	assert_almost_eq(icon.modulate.a, session.kernel.data.bal("ui_slot_idle_alpha"), 0.001, "its art dimmed by the balance row")
+	assert_almost_eq(icon.modulate.a, LookTables.number("ui_slot_idle_alpha"), 0.001, "its art dimmed by the balance row")
 
 
 ## A province's facts

@@ -84,8 +84,8 @@ static func draw_centred(ci: CanvasItem, repo: DataRepository, font: Font, text:
 	ink_c.a *= fade
 	halo_c.a *= fade
 	ci.draw_set_transform(box.position + Vector2(0, px), 0.0, Vector2.ONE * shrunk)
-	draw_tracked(ci, font, text, Vector2.ZERO, font_px, px / shrunk * repo.bal("map_label_tracking"), ink_c, halo_c,
-		int(round(px / shrunk * repo.bal("map_label_halo_frac"))))
+	draw_tracked(ci, font, text, Vector2.ZERO, font_px, px / shrunk * LookTables.number("map_label_tracking"), ink_c, halo_c,
+		int(round(px / shrunk * LookTables.number("map_label_halo_frac"))))
 	ci.draw_set_transform(Vector2.ZERO)
 	return true
 
@@ -94,6 +94,6 @@ static func draw_centred(ci: CanvasItem, repo: DataRepository, font: Font, text:
 ## the baseline to below the descenders.
 static func box_centred(repo: DataRepository, font: Font, text: String, at: Vector2, px: float, cut := 0) -> Rect2:
 	var shrunk := px / cut if cut > 0 else 1.0
-	var width := tracked_width(font, text, cut if cut > 0 else int(px), px / shrunk * repo.bal("map_label_tracking")) * shrunk
+	var width := tracked_width(font, text, cut if cut > 0 else int(px), px / shrunk * LookTables.number("map_label_tracking")) * shrunk
 	var origin := at - Vector2(width * 0.5, -px * 0.35)
 	return Rect2(origin - Vector2(0, px), Vector2(width, px * 1.4))

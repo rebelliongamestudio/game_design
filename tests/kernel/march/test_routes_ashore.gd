@@ -59,7 +59,7 @@ func test_no_road_or_trail_of_the_map_runs_down_a_river() -> void:
 	var wet := PackedStringArray()
 	for code: String in repo.routes:
 		if String(repo.routes[code]["group"]) in RoutesAshore.GROUPS and \
-				RoutesAshore.in_river(repo.routes[code]["polyline"], drawn, int(repo.bal("map_route_smoothing_steps"))) > 0.0:
+				RoutesAshore.in_river(repo.routes[code]["polyline"], drawn, int(LookTables.number("map_route_smoothing_steps"))) > 0.0:
 			wet.append(code)
 	assert_eq(wet, PackedStringArray(), "run tools/map_import/routes_ashore.gd, then the map's bake")
 
@@ -73,7 +73,7 @@ func test_no_road_or_trail_of_the_map_runs_over_the_sea() -> void:
 	var wet := PackedStringArray()
 	for code: String in repo.routes:
 		if String(repo.routes[code]["group"]) in RoutesAshore.GROUPS and RoutesAshore.over_sea(repo.routes[code]["polyline"], sea,
-				int(repo.bal("map_route_smoothing_steps")), towns) > 0.0:
+				int(LookTables.number("map_route_smoothing_steps")), towns) > 0.0:
 			wet.append(code)
 	assert_eq(wet, PackedStringArray(), "run tools/map_import/routes_ashore.gd, then the map's bake")
 

@@ -217,7 +217,7 @@ func test_the_pack_builds_a_mesh_inside_the_canvas_that_covers_the_land() -> voi
 ## vertex 0 on A's fan is white (A), not the A/B grey blend.
 func test_blend_off_keeps_each_cell_flat() -> void:
 	var r := _shore()
-	r.balance["map_terrain_blend"] = 0.0
+	LookTables.numbers["map_terrain_blend"] = 0.0
 	var cols: PackedColorArray = TerrainPaint.build(r)["colors"]
 	assert_eq(cols[1], Color(1, 1, 1, 1), "A's ring vertex is A's own white")
 	assert_eq(cols[5], Color(0, 0, 0, 1), "B's ring vertex is B's own black")

@@ -412,7 +412,7 @@ func submit_free_text(text: String, cb: Callable, speaker_hint: String = "",
 	if __prompts_tick != kernel.time.tick():
 		__prompts_tick = kernel.time.tick()
 		__prompts_this_tick = 0
-	if __prompts_this_tick >= int(kernel.data.bal("prompt_calls_per_tick")):
+	if __prompts_this_tick >= int(LookTables.number("prompt_calls_per_tick")):
 		cb.call(OrderReply.none(Msg.make("ui.court.prompt_cap")))
 		return
 	__prompts_this_tick += 1

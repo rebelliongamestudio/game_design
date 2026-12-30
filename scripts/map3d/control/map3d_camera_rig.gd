@@ -59,9 +59,9 @@ func preview_build(p_ctx: Map3DContext) -> void:
 	cam = p_ctx.cam
 	var preview_cam := Camera3D.new()
 	preview_cam.name = "PreviewCamera"
-	preview_cam.fov = p_ctx.repo.bal("map3d_fov_deg")
-	preview_cam.near = p_ctx.repo.bal("map3d_near_m")
-	preview_cam.far = p_ctx.repo.bal("map3d_far_m")
+	preview_cam.fov = LookTables.number("map3d_fov_deg")
+	preview_cam.near = LookTables.number("map3d_near_m")
+	preview_cam.far = LookTables.number("map3d_far_m")
 	Map3DPreview.clear_generated(self)
 	add_child(preview_cam)  # no owner: never saved
 	preview_cam.make_current()
@@ -87,9 +87,9 @@ func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView) -> void:
 	ctx = p_ctx
 	__ground = Map3DWideGround.new(ctx)
 	cam = p_cam
-	_camera.fov = ctx.repo.bal("map3d_fov_deg")
-	_camera.near = ctx.repo.bal("map3d_near_m")
-	_camera.far = ctx.repo.bal("map3d_far_m")
+	_camera.fov = LookTables.number("map3d_fov_deg")
+	_camera.near = LookTables.number("map3d_near_m")
+	_camera.far = LookTables.number("map3d_far_m")
 	_camera.make_current()
 	cam.camera = _camera
 
@@ -102,7 +102,7 @@ func camera() -> Camera3D:
 ## pack's measure (25 km by the scale bar).
 func start_distance() -> float:
 	return Map3DGeometry.distance_for_bar(ctx.repo, ctx.meta,
-		ctx.repo.bal("map3d_zoom_start_scale"), cam.view_size.y)
+		LookTables.number("map3d_zoom_start_scale"), cam.view_size.y)
 
 
 ## The farthest the rig may sit: screens/map3d/balance.csv's ceiling, and never so far that
@@ -112,16 +112,16 @@ func start_distance() -> float:
 ## so only the ceiling applies.
 func max_distance() -> float:
 	var r := ctx.repo
-	return Map3DGeometry.zoom_ceiling_m(r.bal("map3d_zoom_max_m"), r.bal("map3d_zoom_max_scale"),
-		Map3DGeometry.map_units_per_metre(r.map_info, ctx.meta), r.bal("map_scale_bar_max_px"),
-		r.bal("map3d_fov_deg"), cam.view_size.y)
+	return Map3DGeometry.zoom_ceiling_m(LookTables.number("map3d_zoom_max_m"), LookTables.number("map3d_zoom_max_scale"),
+		Map3DGeometry.map_units_per_metre(r.map_info, ctx.meta), LookTables.number("map_scale_bar_max_px"),
+		LookTables.number("map3d_fov_deg"), cam.view_size.y)
 
 
 ## Put the rig at a world XZ (clamped to the world), a distance (clamped to
 ## the zoom range, max_distance included) and a yaw.
 func place(target_xz: Vector2, distance_m: float, yaw_deg: float) -> void:
 	cam.target = Map3DGeometry.clamp_target(target_xz, ctx.bounds)
-	cam.distance = clampf(distance_m, ctx.repo.bal("map3d_zoom_min_m"), max_distance())
+	cam.distance = clampf(distance_m, LookTables.number("map3d_zoom_min_m"), max_distance())
 	cam.yaw = yaw_deg
 	apply()
 
@@ -130,13 +130,13 @@ func place(target_xz: Vector2, distance_m: float, yaw_deg: float) -> void:
 ## distance and tilt make it, or higher where the land behind the target would swallow it.
 func apply() -> void:
 	var r := ctx.repo
-	var pitch := Map3DGeometry.pitch_for(cam.distance, r.bal("map3d_zoom_min_m"),
-		r.bal("map3d_zoom_max_m"), r.bal("map3d_pitch_near_deg"), r.bal("map3d_pitch_far_deg"))
+	var pitch := Map3DGeometry.pitch_for(cam.distance, LookTables.number("map3d_zoom_min_m"),
+		LookTables.number("map3d_zoom_max_m"), LookTables.number("map3d_pitch_near_deg"), LookTables.number("map3d_pitch_far_deg"))
 	var back := Map3DGeometry.pose(Vector3.ZERO, cam.distance, cam.yaw, pitch).origin
 	var under := cam.target + Vector2(back.x, back.z)
 	var height := Map3DGeometry.smooth_max(
-		__ground.mean(cam.target, cam.distance * r.bal("map3d_camera_ground_share")) + back.y,
-		__ground.top(under) + r.bal("map3d_camera_clear_m"), cam.distance * r.bal("map3d_camera_clear_band_share"))
+		__ground.mean(cam.target, cam.distance * LookTables.number("map3d_camera_ground_share")) + back.y,
+		__ground.top(under) + LookTables.number("map3d_camera_clear_m"), cam.distance * LookTables.number("map3d_camera_clear_band_share"))
 	height = maxf(height, ctx.height_at(under) + _camera.near)
 	_camera.transform = Map3DGeometry.pose(Vector3(cam.target.x, height - back.y, cam.target.y), cam.distance, cam.yaw, pitch)
 	if hold_moved:
@@ -169,7 +169,7 @@ func pan_by(screen_delta: Vector2) -> void:
 ## Zoom to `new_distance` (clamped) keeping the ground under `pos` under it.
 func zoom_at(pos: Vector2, new_distance: float) -> void:
 	var anchor: Variant = cam.ground_at(pos)
-	var d := Map3DGeometry.zoomed_by(new_distance, 1.0, ctx.repo.bal("map3d_zoom_min_m"),
+	var d := Map3DGeometry.zoomed_by(new_distance, 1.0, LookTables.number("map3d_zoom_min_m"),
 		max_distance())
 	if anchor != null:
 		var a := anchor as Vector3
@@ -182,7 +182,7 @@ func zoom_at(pos: Vector2, new_distance: float) -> void:
 ## A middle-drag turn of `dx_px` screen px; it cancels a north ease.
 func turn_by(dx_px: float) -> void:
 	_north_t = -1.0
-	cam.yaw -= dx_px * ctx.repo.bal("map3d_rotate_deg_per_px")
+	cam.yaw -= dx_px * LookTables.number("map3d_rotate_deg_per_px")
 	apply()
 
 
@@ -197,7 +197,7 @@ func step(delta: float) -> void:
 	flush()
 	if _north_t < 0.0:
 		return
-	_north_t += delta / maxf(ctx.repo.bal("map3d_compass_reset_s"), 0.01)
+	_north_t += delta / maxf(LookTables.number("map3d_compass_reset_s"), 0.01)
 	cam.yaw = Map3DGeometry.ease_yaw(_north_from, _north_t)
 	if _north_t >= 1.0:
 		_north_t = -1.0

@@ -80,7 +80,7 @@ static func make_session() -> Session:
 	const RunDir := preload("res://tests/run_dir.gd")
 	const SuiteData := preload("res://tests/suite_data.gd")
 	var data := SuiteData.loaded()
-	data.balance["map3d_default"] = 0.0
+	LookTables.numbers["map3d_default"] = 0.0
 	var s := Session.new(data)
 	s.kernel.campaign_maker = SuiteData.campaign
 	s.pump_on_send = true

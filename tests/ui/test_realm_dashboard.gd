@@ -39,7 +39,7 @@ func test_charts_carry_engine_truth() -> void:
 	assert_eq(d.host_line().text.split(" · ").size(), session.kernel.data.arms.size(),
 		"the host's line names every unit type")
 	var provs := d.provinces_chart().rows
-	assert_eq(provs.size(), mini(own.size(), int(session.kernel.data.bal("dashboard_max_provinces"))))
+	assert_eq(provs.size(), mini(own.size(), int(LookTables.number("dashboard_max_provinces"))))
 	for i in provs.size() - 1:
 		assert_gte(provs[i].value, provs[i + 1].value, "largest first")
 

@@ -76,10 +76,10 @@ static func arrays_for(p_ctx: Map3DContext, scene_dir: String, step: float) -> D
 			"Map3DView: %s is missing — the 3D map draws no rivers (rebuild: tools/map3d/build_pack.sh)" % path)
 		return out
 	var drawn := Map3DRivers.parse(FileAccess.get_file_as_string(path),
-		p_ctx.repo.bal("map3d_river_split_rise_m"))
-	out.courses = Map3DRivers.clear_terrain(drawn, p_ctx.height_at, p_ctx.repo.bal("map3d_river_terrain_clear_m"))
-	out.arrays = Map3DRivers.ribbon_arrays(out.courses, p_ctx.repo.bal("map3d_river_end_fade_m"),
-		step, p_ctx.repo.bal("map3d_river_mouth_extend_w"),
+		LookTables.number("map3d_river_split_rise_m"))
+	out.courses = Map3DRivers.clear_terrain(drawn, p_ctx.height_at, LookTables.number("map3d_river_terrain_clear_m"))
+	out.arrays = Map3DRivers.ribbon_arrays(out.courses, LookTables.number("map3d_river_end_fade_m"),
+		step, LookTables.number("map3d_river_mouth_extend_w"),
 		float(p_ctx.meta.get("sea_y", 0.0)))
 	return out
 

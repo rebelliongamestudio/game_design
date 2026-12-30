@@ -10,8 +10,8 @@ func before_each() -> void:
 	_kept = {}
 	for key in ["missive_seal_s", "missive_fly_s"]:
 		_kept[key] = session.kernel.data.balance[key]
-	session.kernel.data.balance["missive_seal_s"] = 0.05
-	session.kernel.data.balance["missive_fly_s"] = 0.05
+	LookTables.numbers["missive_seal_s"] = 0.05
+	LookTables.numbers["missive_fly_s"] = 0.05
 
 
 ## The flight timings are put back for every later file.
@@ -252,7 +252,7 @@ func test_no_days_bank_behind_a_waiting_report() -> void:
 	r.report_popup().seal_button().pressed.emit()   # a flies; b waits
 	assert_false(r.report_popup().visible)
 	session.clock.set_speed(1)                          # play, mid-flight
-	r._process(session.kernel.data.bal("time_day_seconds") * 20.0)   # a long frame
+	r._process(LookTables.number("time_day_seconds") * 20.0)   # a long frame
 	assert_eq(session.kernel.state.absolute_day(), day0, "no day runs past a waiting report")
 	assert_eq(r.play_clock().banked(), 0.0, "and no time banks behind it")
 	await wait_until(func() -> bool: return r.report_popup().visible, 2.0)

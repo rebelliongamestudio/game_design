@@ -89,8 +89,8 @@ func test_signal_stands_on_ground_at_its_own_offset() -> void:
 	var pieces := {"own": _piece(root)}
 	signals.apply_snapshot(_flags([{"key": "herald", "kind": "herald", "unit_code": "own"}]))
 	var repo := preload("res://tests/suite_data.gd").repo()
-	repo.balance["map3d_unit_seat_clear"] = 0.0
-	repo.balance["map3d_unit_sink_m"] = 0.0
+	LookTables.numbers["map3d_unit_seat_clear"] = 0.0
+	LookTables.numbers["map3d_unit_sink_m"] = 0.0
 	signals.sync(pieces, {"herald":scene}, 1.0, 1.5, repo, func(_xz: Vector2) -> float: return 20.0)
 	var herald: Node3D = root.get_child(0)
 	assert_almost_eq(herald.global_position.y, 20.0, 0.001, "The offset signal cannot inherit a regiment's higher seat")

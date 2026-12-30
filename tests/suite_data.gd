@@ -80,7 +80,7 @@ static func loaded() -> DataRepository:
 			_shared_hash[table] = hash(__cells(_pristine.get(table)))
 	_pristine.forget_derived()  # the colours and pictures of the last tests' copies, else the run holds them all
 	var out := _copy(_pristine)
-	out.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 	out.derived_cache = SharedDerived.new(out, _fill_derived)
 	_install_grids(out)
 	return out

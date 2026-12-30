@@ -15,11 +15,11 @@ var _rdragged := false
 
 
 func handle(event: InputEvent, rig: WarCamera, repo: DataRepository, ground_at: Callable, left_pans: bool) -> int:
-	var slop := repo.bal("war_click_slop_px")
+	var slop := LookTables.number("war_click_slop_px")
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			var step := repo.bal("war_cam_zoom_step")
+			var step := LookTables.number("war_cam_zoom_step")
 			rig.zoom_about(ground_at.call(mb.position), 1.0 / step if mb.button_index == MOUSE_BUTTON_WHEEL_UP else step)
 			return MOVED
 		if mb.button_index == MOUSE_BUTTON_RIGHT:
@@ -35,17 +35,17 @@ func handle(event: InputEvent, rig: WarCamera, repo: DataRepository, ground_at: 
 		rig.zoom_about(ground_at.call(gm.position), 1.0 / maxf(gm.factor, 0.01))
 		return MOVED
 	if event is InputEventPanGesture:
-		rig.pan_view((event as InputEventPanGesture).delta * rig.distance * repo.bal("war_pan_gesture_speed"))
+		rig.pan_view((event as InputEventPanGesture).delta * rig.distance * LookTables.number("war_pan_gesture_speed"))
 		return MOVED
 	if event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
 		if mm.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 			if mm.position.distance_to(_rpress) > slop:
 				_rdragged = true   # once a turn, never a click, even back at the press
-			rig.turn(-mm.relative.x * repo.bal("war_cam_turn_deg_per_px"))
+			rig.turn(-mm.relative.x * LookTables.number("war_cam_turn_deg_per_px"))
 			return MOVED
 		if (mm.button_mask & MOUSE_BUTTON_MASK_MIDDLE) or (left_pans and (mm.button_mask & MOUSE_BUTTON_MASK_LEFT)):
-			rig.pan_view(-mm.relative * rig.distance * repo.bal("war_pan_drag_speed"))
+			rig.pan_view(-mm.relative * rig.distance * LookTables.number("war_pan_drag_speed"))
 			return MOVED
 	return NONE
 

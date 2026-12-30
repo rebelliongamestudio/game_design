@@ -272,7 +272,7 @@ func __camp(layer: Map3DLayerUnits, code: String, piece: Map3DPiece, walk: Map3D
 		lit.light = Light.new()
 		lit.light.node = flame
 		lit.light.ground = true
-		lit.light.tall = CAMPFIRE_GLOW * k / ctx.repo.bal("map3d_piece_size")
+		lit.light.tall = CAMPFIRE_GLOW * k / LookTables.number("map3d_piece_size")
 		return
 
 

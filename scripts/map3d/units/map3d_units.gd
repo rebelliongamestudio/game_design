@@ -32,7 +32,7 @@ static func symbol_mode(previous: bool, distance_m: float, enter_m: float, leave
 ## px x metres-per-px: the window's height cancels, since ref_m
 ## grows with it.
 static func height_m(repo: DataRepository, fov_deg: float, view_h_px: float, ref_m: float) -> float:
-	return repo.bal("map3d_unit_ref_px") * Map3DGeometry.metres_per_pixel(maxf(ref_m, 1.0), fov_deg, view_h_px)
+	return LookTables.number("map3d_unit_ref_px") * Map3DGeometry.metres_per_pixel(maxf(ref_m, 1.0), fov_deg, view_h_px)
 
 
 ## A piece shown or hidden; its AnimationPlayers run only while
@@ -49,8 +49,8 @@ static func show_piece(piece: Map3DPiece, on: bool, animate: bool = true) -> voi
 ## at the camera's target. Its px there: ref_px x map3d_piece_size x ref_m / distance.
 static func as_counters(repo: DataRepository, meta: Dictionary, camera_distance_m: float,
 		view_h_px: float) -> bool:
-	var ref_m := Map3DGeometry.distance_for_bar(repo, meta, repo.bal("map3d_zoom_start_scale"), view_h_px)
-	return repo.bal("map3d_unit_ref_px") * repo.bal("map3d_piece_size") * ref_m < repo.bal("map3d_unit_mark_px") * maxf(camera_distance_m, 1.0)
+	var ref_m := Map3DGeometry.distance_for_bar(repo, meta, LookTables.number("map3d_zoom_start_scale"), view_h_px)
+	return LookTables.number("map3d_unit_ref_px") * LookTables.number("map3d_piece_size") * ref_m < LookTables.number("map3d_unit_mark_px") * maxf(camera_distance_m, 1.0)
 
 
 ## That height as a scale on the model's own metres, times `size`
@@ -103,7 +103,7 @@ static func day_world_m(repo: DataRepository, units: UnitAnswers, code: String,
 ## How far from the kernel's spot a drawn piece may stand when its day turns
 ## before it jumps there: map3d_unit_snap_days days' march.
 static func snap_m(repo: DataRepository, units: UnitAnswers, code: String, meta: Dictionary) -> float:
-	return day_world_m(repo, units, code, meta) * repo.bal("map3d_unit_snap_days")
+	return day_world_m(repo, units, code, meta) * LookTables.number("map3d_unit_snap_days")
 
 
 ## Where a piece samples the ground: its centre, an inner ring and its own
@@ -169,11 +169,11 @@ static func seat(offsets: PackedVector2Array, heights: PackedFloat32Array,
 ## piece's footprint at `xz`, sampled per balance map3d_unit_seat_ring.
 static func seat_at(repo: DataRepository, height_at: Callable, xz: Vector2,
 		extent: Vector2, yaw: float, k: float) -> Map3DFooting:
-	var offsets := footprint(extent, yaw, k, int(repo.bal("map3d_unit_seat_ring")))
+	var offsets := footprint(extent, yaw, k, int(LookTables.number("map3d_unit_seat_ring")))
 	var heights := PackedFloat32Array()
 	for o in offsets:
 		heights.append(float(height_at.call(xz + o)))
-	return seat(offsets, heights, repo.bal("map3d_unit_tilt_max_deg"))
+	return seat(offsets, heights, LookTables.number("map3d_unit_tilt_max_deg"))
 
 
 ## The half extents (x, z) a piece stands on, in its own metres — what its

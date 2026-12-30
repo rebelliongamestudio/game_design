@@ -35,7 +35,7 @@ func _sheet_at(cells: Dictionary, at: Vector2i) -> int:
 
 
 func test_the_tray_holds_the_balance_keys_count() -> void:
-	assert_eq(int(repo.bal("war_tray_max")), 4)
+	assert_eq(int(LookTables.number("war_tray_max")), 4)
 	assert_eq(WarTray.of(repo, 4).max_slots, 4)
 	assert_eq(WarTray.of(repo, 1).max_slots, 1, "as many slots as markers authored")
 	assert_eq(WarTray.of(repo, 9).max_slots, 4, "never more than war_tray_max")
@@ -161,38 +161,38 @@ func test_union_table_fits_the_oak() -> void:
 	var collar := repo.bal("war_sheet_collar_km") * MapCoords.px_per_unit(repo)
 	var one := MapCoords.cell_rect(repo, Vector2i(3, 2), deg).grow(collar)
 	var one_sheet := {"rect": one, "cols": 1, "rows": 1}
-	assert_almost_eq(WarRoomTable.width_for(repo, one_sheet), repo.bal("war_table_w_m"), 0.0001, "one cell: as wide as ever")
+	assert_almost_eq(WarRoomTable.width_for(repo, one_sheet), LookTables.number("war_table_w_m"), 0.0001, "one cell: as wide as ever")
 	# one cell is never narrowed, however deep its rect
-	assert_almost_eq(WarRoomTable.width_for(repo, {"rect": Rect2(0, 0, 100, 900), "cols": 1, "rows": 1}), repo.bal("war_table_w_m"), 0.0001)
-	assert_lte(WarRoomTable.depth_m(one, repo.bal("war_table_w_m")), repo.bal("war_table_max_depth_m"))
+	assert_almost_eq(WarRoomTable.width_for(repo, {"rect": Rect2(0, 0, 100, 900), "cols": 1, "rows": 1}), LookTables.number("war_table_w_m"), 0.0001)
+	assert_lte(WarRoomTable.depth_m(one, LookTables.number("war_table_w_m")), LookTables.number("war_table_max_depth_m"))
 	var column := MapCoords.cell_rect(repo, Vector2i(3, 2), deg).merge(MapCoords.cell_rect(repo, Vector2i(3, 5), deg)).grow(collar)
 	var column_sheet := {"rect": column, "cols": 1, "rows": 4}
 	var w := WarRoomTable.width_for(repo, column_sheet)
-	assert_lt(w, repo.bal("war_table_w_m"))
-	assert_almost_eq(WarRoomTable.depth_m(column, w), repo.bal("war_table_max_depth_m"), 0.0001)
+	assert_lt(w, LookTables.number("war_table_w_m"))
+	assert_almost_eq(WarRoomTable.depth_m(column, w), LookTables.number("war_table_max_depth_m"), 0.0001)
 	# the deepest sheet still leaves the index chart its north band of the oak
-	var chart_south := repo.bal("war_chart_z_m")   # the leaning chart's near edge
-	assert_lte(chart_south, -repo.bal("war_table_max_depth_m") * 0.5, "the chart's south edge north of the sheet")
+	var chart_south := LookTables.number("war_chart_z_m")   # the leaning chart's near edge
+	assert_lte(chart_south, -LookTables.number("war_table_max_depth_m") * 0.5, "the chart's south edge north of the sheet")
 	var row := MapCoords.cell_rect(repo, Vector2i(3, 2), deg).merge(MapCoords.cell_rect(repo, Vector2i(6, 2), deg)).grow(collar)
-	assert_almost_eq(WarRoomTable.width_for(repo, {"rect": row, "cols": 4, "rows": 1}), repo.bal("war_table_w_m"), 0.0001, "a 4 x 1 row is shallow")
+	assert_almost_eq(WarRoomTable.width_for(repo, {"rect": row, "cols": 4, "rows": 1}), LookTables.number("war_table_w_m"), 0.0001, "a 4 x 1 row is shallow")
 	# the plinth keeps its true size on the oak: a 1 x 4 union's ink px per metre is its own
 	var per_m := float(WarRoomInk.tex_size(repo, column).x) / w
-	assert_almost_eq(WarSheetInk.plinth_radius_px(repo, 1.0, column_sheet), repo.bal("war_piece_plinth_mm") / 1000.0 * 0.5 * per_m, 0.001)
+	assert_almost_eq(WarSheetInk.plinth_radius_px(repo, 1.0, column_sheet), LookTables.number("war_piece_plinth_mm") / 1000.0 * 0.5 * per_m, 0.001)
 	assert_gt(WarSheetInk.plinth_radius_px(repo, 1.0, column_sheet), WarSheetInk.plinth_radius_px(repo), "a deep union's ink is denser per metre")
 	assert_almost_eq(WarSheetInk.plinth_radius_px(repo, 1.0, one_sheet), WarSheetInk.plinth_radius_px(repo), 0.0001, "one cell: today's value")
 	assert_almost_eq(WarSheetInk.name_dx(repo, 0, 1.0, one_sheet), WarSheetInk.name_dx(repo, 0), 0.0001)
 	# the relief grid's budget stands on the longer side
-	var nx_one := maxi(2, roundi(repo.bal("war_relief_grid") * minf(1.0, one.size.x / one.size.y)))
-	assert_eq(nx_one, int(repo.bal("war_relief_grid")), "one cell keeps today's grid")
-	var nx_col := maxi(2, roundi(repo.bal("war_relief_grid") * minf(1.0, column.size.x / column.size.y)))
-	assert_lt(nx_col, int(repo.bal("war_relief_grid")))
-	assert_lte(WarRoomTable.rows_for(column, nx_col), int(repo.bal("war_relief_grid")) + 1)
+	var nx_one := maxi(2, roundi(LookTables.number("war_relief_grid") * minf(1.0, one.size.x / one.size.y)))
+	assert_eq(nx_one, int(LookTables.number("war_relief_grid")), "one cell keeps today's grid")
+	var nx_col := maxi(2, roundi(LookTables.number("war_relief_grid") * minf(1.0, column.size.x / column.size.y)))
+	assert_lt(nx_col, int(LookTables.number("war_relief_grid")))
+	assert_lte(WarRoomTable.rows_for(column, nx_col), int(LookTables.number("war_relief_grid")) + 1)
 
 
 ## The ink stays war_sheet_texture_px across the LONGER side: a deep union
 ## never asks for a taller texture than one cell's width.
 func test_a_deep_union_keeps_its_ink_texture_in_bounds() -> void:
-	var px := int(repo.bal("war_sheet_texture_px"))
+	var px := int(LookTables.number("war_sheet_texture_px"))
 	var deep := Rect2(0, 0, 100, 380)
 	var s := WarRoomInk.tex_size(repo, deep)
 	assert_eq(s.y, px)
@@ -212,7 +212,7 @@ func test_a_union_leaves_out_the_lower_towns_names() -> void:
 		if e < 0:
 			continue
 		var u := WarSheets.union(repo, [int(s["index"]), e])
-		var min_tier := int(repo.bal("war_union_label_min_tier"))
+		var min_tier := int(LookTables.number("war_union_label_min_tier"))
 		var towns: Array = WarSheetInk.strokes(repo, SuiteData.land(repo, state), u, WarRoomInk.tex_size(repo, u["rect"]).x)["towns"]
 		if towns.is_empty():
 			continue
@@ -255,19 +255,19 @@ func test_the_view_lays_the_held_cells_and_its_arrows_move_every_marker() -> voi
 	view.lay_sheet(a)
 	await wait_process_frames(2)
 	assert_eq(view.sheet_key(), str(a), "one marker, one sheet as before")
-	assert_almost_eq(view.table_width(), repo.bal("war_table_w_m"), 0.0001)
+	assert_almost_eq(view.table_width(), LookTables.number("war_table_w_m"), 0.0001)
 	var flight := float(WarToss.plan(Vector3.ZERO, Vector3.ONE, 1, WarToss.rules(repo))["duration"])
 	watch_signals(view)
 	var far := 0
 	for other: Dictionary in WarSheets.series(repo):
-		if WarSheets.union(repo, [a, int(other["index"])])["cols"] * WarSheets.union(repo, [a, int(other["index"])])["rows"] > int(repo.bal("war_tray_max")):
+		if WarSheets.union(repo, [a, int(other["index"])])["cols"] * WarSheets.union(repo, [a, int(other["index"])])["rows"] > int(LookTables.number("war_tray_max")):
 			far = int(other["index"])
 	view.toss_to(far)
 	assert_false(view.tossing())
 	assert_signal_emitted(view, "sheet_refused", "a cell too far off says so")
 	view.toss_to(b)
 	assert_true(view.tossing())
-	await wait_until(func() -> bool: return view.sheet_key() == "%d+%d" % [mini(a, b), maxi(a, b)] and not view.tossing() and not view.rolling(), flight + repo.bal("war_sheet_swap_s") + 2.0)
+	await wait_until(func() -> bool: return view.sheet_key() == "%d+%d" % [mini(a, b), maxi(a, b)] and not view.tossing() and not view.rolling(), flight + LookTables.number("war_sheet_swap_s") + 2.0)
 	assert_eq(view.tray_sheets(), [a, b])
 	assert_eq(view.sheet_key(), "%d+%d" % [mini(a, b), maxi(a, b)], "both cells laid as one")
 	assert_eq(view.sheet_rect(), WarSheets.union(repo, [a, b])["rect"])
@@ -276,7 +276,7 @@ func test_the_view_lays_the_held_cells_and_its_arrows_move_every_marker() -> voi
 	assert_gt(arrows.size(), 0, "a side both can move toward")
 	var to := int((arrows[0] as Node).get_meta("sheet"))
 	view.shift_toward(to)
-	await wait_until(func() -> bool: return view.sheet_index() == to, repo.bal("war_sheet_swap_s") + 2.0)
+	await wait_until(func() -> bool: return view.sheet_index() == to, LookTables.number("war_sheet_swap_s") + 2.0)
 	assert_eq(view.tray_sheets().size(), 2, "every marker moved, none added")
 	assert_eq(view.sheet_index(), to)
 	assert_eq(view.sheet_key(), String(WarSheets.union(repo, view.tray_sheets())["key"]))
@@ -301,8 +301,8 @@ func _grid(wall: int) -> MarchPath:
 
 
 func test_one_barrier_bar_lies_across_a_march_over_a_scarp() -> void:
-	var pad: float = repo.bal("war_slope_bar_pad_cells")
-	repo.balance["war_slope_bar_pad_cells"] = 0.75   # the hand-computed lengths below
+	var pad: float = LookTables.number("war_slope_bar_pad_cells")
+	LookTables.numbers["war_slope_bar_pad_cells"] = 0.75   # the hand-computed lengths below
 	repo.balance["army_march_grid_px"] = 4
 	MarchPath.use(repo, _grid(150))
 	var from := MapCoords.metres_to_pack(repo, Vector2i(1500, 2500))
@@ -324,12 +324,12 @@ func test_one_barrier_bar_lies_across_a_march_over_a_scarp() -> void:
 	assert_almost_eq(float(b.y), 4694.0, 3.0)
 	assert_almost_eq(bars[0].reach * MapCoords.metres_per_pack_px(repo), 1000.0, 0.1, "the steep run is one cell long")
 	repo.balance["army_march_grid_px"] = 0
-	repo.balance["war_slope_bar_pad_cells"] = pad
+	LookTables.numbers["war_slope_bar_pad_cells"] = pad
 
 
 func test_a_bar_at_a_grazed_corner_sits_on_the_crayon_by_the_graze() -> void:
-	var pad: float = repo.bal("war_slope_bar_pad_cells")
-	repo.balance["war_slope_bar_pad_cells"] = 0.75   # the hand-computed lengths below
+	var pad: float = LookTables.number("war_slope_bar_pad_cells")
+	LookTables.numbers["war_slope_bar_pad_cells"] = 0.75   # the hand-computed lengths below
 	repo.balance["army_march_grid_px"] = 4
 	var bytes := PackedByteArray()
 	bytes.resize(45)
@@ -352,7 +352,7 @@ func test_a_bar_at_a_grazed_corner_sits_on_the_crayon_by_the_graze() -> void:
 	assert_almost_eq(float(b.x), 4694.0, 3.0)
 	assert_almost_eq(float(b.y), 2463.0, 3.0)
 	repo.balance["army_march_grid_px"] = 0
-	repo.balance["war_slope_bar_pad_cells"] = pad
+	LookTables.numbers["war_slope_bar_pad_cells"] = pad
 
 
 func test_no_bar_on_open_ground_water_or_a_gentle_slope() -> void:

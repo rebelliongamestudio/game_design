@@ -65,7 +65,7 @@ func claim(ctx: Map3DContext, key: String, place: Vector2, room: float) -> bool:
 
 
 func __nearest(ctx: Map3DContext, place: Vector2, rooms: PackedFloat64Array, lead: float, ahead: Callable) -> PackedVector2Array:
-	var most := ctx.repo.bal("map3d_unit_stand_m")
+	var most := LookTables.number("map3d_unit_stand_m")
 	var out := 0.0
 	while out <= most:
 		for i in AROUND if out > 0.0 else 1:

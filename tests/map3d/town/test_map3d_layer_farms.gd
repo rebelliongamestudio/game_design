@@ -36,7 +36,7 @@ func before_each() -> void:
 	f.store_line("manor_8,0,-500,0,90,cottage_a,0.9,1")
 	f.store_line("manor_8,1,-500,30,0,barn_b,0.9,1")
 	f.store_line("manor_8,2,-530,0,0,cottage_a,0.8,1")
-	f.store_line("manor_9,0,%f,0,0,cottage_a,0.9,1" % (_repo.bal("map3d_farm_view_m") + 1000.0))
+	f.store_line("manor_9,0,%f,0,0,cottage_a,0.9,1" % (LookTables.number("map3d_farm_view_m") + 1000.0))
 	f.close()
 	_all = Map3DHouses.load_csv(path)
 	_ctx = Map3DContext.new(_repo, WORLD)
@@ -63,12 +63,12 @@ func _batches() -> Dictionary:
 
 
 func after_each() -> void:
-	_repo.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 
 
 ## The farms' work shared out over frames, `steps` of it in each (FrameShare).
 func _shared(steps: int) -> FrameShare:
-	_repo.balance["frame_share_ms"] = 6.0
+	LookTables.numbers["frame_share_ms"] = 6.0
 	_ctx.share = add_child_autofree(FrameShare.new(_repo))
 	_ctx.share.set_process(false)
 	_ctx.share.steps_a_frame = steps
@@ -97,13 +97,13 @@ func test_the_farms_in_reach_are_a_batch_a_type_and_square() -> void:
 	assert_eq(_farms.shown(), ["manor_7", "manor_8"] as Array[String])
 	assert_eq(_batches(), {"farm_cottage_a_0_0": 1, "farm_byre_0_0": 1, "farm_cottage_a_-1_0": 2, "farm_barn_b_-1_0": 1},
 		"the two farms are off the screen each by itself")
-	_show(Vector2(_repo.bal("map3d_farm_view_m") + 1000.0, 0.0))
+	_show(Vector2(LookTables.number("map3d_farm_view_m") + 1000.0, 0.0))
 	assert_eq(_batches().values(), [1], "the far one alone, and no batch left of the others")
 
 
 func test_a_farm_stands_on_the_ground_in_the_houses_meshes() -> void:
 	_show(Vector2.ZERO)
-	var clear := _repo.bal("map3d_house_seat_clear_m")
+	var clear := LookTables.number("map3d_house_seat_clear_m")
 	for type: String in _farms.transforms():
 		for t: Transform3D in _farms.transforms()[type]:
 			assert_almost_eq(t.origin.y, HEIGHT + clear, 0.001, type)
@@ -119,14 +119,14 @@ func test_the_farms_take_nothing_of_the_houses_budget() -> void:
 
 func test_a_small_move_cuts_nothing_again() -> void:
 	assert_true(_farms.refresh(Vector2.ZERO))
-	assert_false(_farms.refresh(Vector2(_repo.bal("map3d_house_rebuild_move_m") * 0.5, 0.0)))
+	assert_false(_farms.refresh(Vector2(LookTables.number("map3d_house_rebuild_move_m") * 0.5, 0.0)))
 
 
 func test_from_far_out_no_farm_is_drawn() -> void:
 	_ctx.cam.camera_moved.emit()
 	_farms.finish()
 	assert_false(_farms.shown().is_empty())
-	_ctx.cam.distance = _repo.bal("map3d_farm_lod_m") + 1.0
+	_ctx.cam.distance = LookTables.number("map3d_farm_lod_m") + 1.0
 	_ctx.cam.camera_moved.emit()
 	assert_true(_farms.shown().is_empty())
 	for node: MultiMeshInstance3D in _farms.get_children():
@@ -140,7 +140,7 @@ func test_from_far_out_no_farm_is_drawn() -> void:
 ## A zoom in finds the farms' batches filled, hidden: the frame that first shows them has only to show them.
 func test_farms_are_made_ready_before_the_camera_is_near() -> void:
 	_ctx.cam.target = Vector2.ZERO
-	_ctx.cam.distance = _repo.bal("map3d_farm_lod_m") + 1.0
+	_ctx.cam.distance = LookTables.number("map3d_farm_lod_m") + 1.0
 	_ctx.cam.camera_moved.emit()
 	_houses.build()
 	_houses.set_process(false)
@@ -166,7 +166,7 @@ func test_only_the_batches_with_other_farms_are_filled_again() -> void:
 	var stays := _farms.get_node("farm_cottage_a_0_0") as MultiMeshInstance3D
 	var filled := stays.multimesh.buffer
 	var share := _shared(1)
-	_farms.refresh(Vector2(_repo.bal("map3d_farm_view_m") - 100.0, 0.0))  # manor_8 is out of reach, manor_9 in
+	_farms.refresh(Vector2(LookTables.number("map3d_farm_view_m") - 100.0, 0.0))  # manor_8 is out of reach, manor_9 in
 	assert_eq(_batches().size(), 4, "the old ones stand until the new are drawn")
 	for i in 20:
 		share.share_out()
@@ -181,7 +181,7 @@ func test_farms_left_half_drawn_are_drawn_when_the_camera_is_back() -> void:
 	var share := _shared(1)
 	_ctx.cam.camera_moved.emit()
 	share.share_out()
-	_ctx.cam.distance = _repo.bal("map3d_farm_lod_m") + 1.0
+	_ctx.cam.distance = LookTables.number("map3d_farm_lod_m") + 1.0
 	_ctx.cam.camera_moved.emit()
 	_ctx.cam.distance = 1000.0
 	_ctx.cam.camera_moved.emit()

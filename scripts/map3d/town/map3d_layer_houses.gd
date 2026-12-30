@@ -108,7 +108,7 @@ func _process(_delta: float) -> void:
 	__distance_was = cam.distance
 	var ahead := FrameShare.shares(ctx.share) and not is_busy()
 	__make_ahead(__batching, ahead and may_go_near and not __unbatched.is_empty()
-		and cam.distance <= ctx.repo.bal("map3d_house_shadow_view_m") * BATCH_AHEAD)
+		and cam.distance <= LookTables.number("map3d_house_shadow_view_m") * BATCH_AHEAD)
 	__make_ahead(__seating, ahead and rests and not (_unseated.is_empty() and _to_seat.is_empty()))
 
 
@@ -131,7 +131,7 @@ func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_game: Map3DGameView, p_
 	game = p_game
 	qual = p_qual if p_qual != null else Map3DQualityView.new(p_ctx.repo)
 	__making.from_next = true  # the frame that finds them has made the nearest whole already
-	__seating.distance = ctx.repo.bal("map3d_house_view_m")  # what no view has asked for lies beyond it
+	__seating.distance = LookTables.number("map3d_house_view_m")  # what no view has asked for lies beyond it
 	if not cam.camera_moved.is_connected(_on_camera_moved):
 		cam.camera_moved.connect(_on_camera_moved)
 	if aprons: aprons.bind(ctx, cam, self)
@@ -146,7 +146,7 @@ func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_game: Map3DGameView, p_
 ## Cut once per camera pose, never per frame — the rig's own ground target,
 ## not the camera's eye, which swings with the pitch.
 func _on_camera_moved() -> void:
-	var shown := Map3DGeometry.lod_shown(_lod_shown, cam.distance, ctx.repo.bal("map3d_lod_houses_m"), ctx.repo.bal("map3d_lod_margin_m"))
+	var shown := Map3DGeometry.lod_shown(_lod_shown, cam.distance, LookTables.number("map3d_lod_houses_m"), LookTables.number("map3d_lod_margin_m"))
 	if shown != _lod_shown:
 		_lod_shown = shown
 		for node in __holders_drawn():
@@ -156,7 +156,7 @@ func _on_camera_moved() -> void:
 		if fires: fires.visible = _lod_shown
 	if not _lod_shown:
 		return
-	var shadows := cam.distance <= ctx.repo.bal("map3d_house_shadow_view_m")
+	var shadows := cam.distance <= LookTables.number("map3d_house_shadow_view_m")
 	if shadows != _shadows:  # zoomed across the shadows' reach: rebuild at once
 		_shadows = shadows
 		_built_at = Vector2.INF
@@ -249,7 +249,7 @@ func refresh(camera_xz: Vector2) -> bool:
 		build()  # a caller that never called build() itself still gets one, ONCE
 	var houses := houses_override if not houses_override.is_empty() else ctx.houses()
 	var source_changed := not is_same(_pos_of, houses)
-	var step := ctx.repo.bal("map3d_house_rebuild_move_m")
+	var step := LookTables.number("map3d_house_rebuild_move_m")
 	if not source_changed and _built_at.is_finite() and _built_at.distance_to(camera_xz) < step:
 		return false
 	_built_at = camera_xz
@@ -267,13 +267,13 @@ func refresh(camera_xz: Vector2) -> bool:
 			node.queue_free()
 		__forget()
 	__shown.assign(Map3DHouses.visible_burgs(houses, __round(camera_xz), camera_xz,
-		ctx.repo.bal("map3d_house_view_m"), _budget()))
+		LookTables.number("map3d_house_view_m"), _budget()))
 	# Only the settlements within map3d_house_shadow_m cast their shadows
 	# (every house drawn into every cascade would be half the
 	# geometry drawn), and of those only what is high enough on the screen
 	# (Map3DShadowCasters).
-	var casts := cam.distance <= ctx.repo.bal("map3d_house_shadow_view_m")
-	var reach := ctx.repo.bal("map3d_house_shadow_m")
+	var casts := cam.distance <= LookTables.number("map3d_house_shadow_view_m")
+	var reach := LookTables.number("map3d_house_shadow_m")
 	__near.clear()
 	for code in __shown:
 		if casts and (_burg_pos[code] as Vector2).distance_to(camera_xz) <= reach:
@@ -299,7 +299,7 @@ func refresh(camera_xz: Vector2) -> bool:
 
 func __file_cells() -> void:
 	__cells.clear()
-	var side := ctx.repo.bal("map3d_house_view_m")
+	var side := LookTables.number("map3d_house_view_m")
 	for code: String in _burg_pos:
 		var at: Vector2 = _burg_pos[code]
 		__cells.get_or_add(Vector2i((at / side).floor()), {})[code] = at
@@ -307,7 +307,7 @@ func __file_cells() -> void:
 
 ## The settlements within map3d_house_view_m of `xz`, and some beyond: code -> where it stands.
 func __round(xz: Vector2) -> Dictionary:
-	var home := Vector2i((xz / ctx.repo.bal("map3d_house_view_m")).floor())
+	var home := Vector2i((xz / LookTables.number("map3d_house_view_m")).floor())
 	var out := {}
 	for x in range(-1, 2):
 		for z in range(-1, 2):
@@ -582,9 +582,9 @@ func _seat(h: Map3DHouse) -> Vector2:
 	if not h.seat.is_finite():
 		var r := ctx.repo
 		h.seat = Map3DHouses.seat_of(h, Map3DTables.all().house_kind(h.type), _aabbs[h.type],
-			float(ctx.meta.get("sea_y", 0.0)), r.bal("map3d_pier_deck_m"), r.bal("map3d_house_ground_inset"),
-			int(r.bal("map3d_house_ground_samples")), r.bal("map3d_house_seat_clear_m"), ctx.height_at,
-			r.bal("map3d_house_door_step_m"), r.bal("map3d_house_bury_m"))
+			float(ctx.meta.get("sea_y", 0.0)), LookTables.number("map3d_pier_deck_m"), LookTables.number("map3d_house_ground_inset"),
+			int(LookTables.number("map3d_house_ground_samples")), LookTables.number("map3d_house_seat_clear_m"), ctx.height_at,
+			LookTables.number("map3d_house_door_step_m"), LookTables.number("map3d_house_bury_m"))
 	return h.seat
 
 

@@ -17,7 +17,7 @@ func rect() -> Rect2:
 		return Rect2()
 	var w := ramp_w_px
 	var h := ramp_h_px
-	var margin := ctx.repo.bal("map_compass_margin_px")
+	var margin := LookTables.number("map_compass_margin_px")
 	return Rect2(Vector2(margin, cam.view_size.y - margin - h), Vector2(w, h))
 
 

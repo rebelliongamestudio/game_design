@@ -27,9 +27,9 @@ static func at_scale(repo: DataRepository, mm: float, p_font: Font, p_caps: Font
 	d.edges = {"blue_draft": pal.get("pencil", Color.GRAY)}
 	d.tooth = GameArt.table(GameArt.WAR_PLAN_ART).of("wax_tooth") as Texture2D
 	var cells := float(d.tooth.get_width()) if d.tooth != null else 1.0
-	d.tooth_uv = repo.bal("war_plan_tooth_scale") / maxf(mm, 0.0001) / cells
-	d.edge_dark = repo.bal("war_plan_edge_dark")
-	d.edge_px = maxf(repo.bal("war_plan_edge_mm") * mm, 1.0)
+	d.tooth_uv = LookTables.number("war_plan_tooth_scale") / maxf(mm, 0.0001) / cells
+	d.edge_dark = LookTables.number("war_plan_edge_dark")
+	d.edge_px = maxf(LookTables.number("war_plan_edge_mm") * mm, 1.0)
 	d.font = p_font
 	d.caps = p_caps
 	d.halo = pal.get("parchment", Color.WHITE)

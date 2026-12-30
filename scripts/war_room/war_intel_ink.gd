@@ -43,7 +43,7 @@ static func strokes(repo: DataRepository, names: NameAnswers, room: WarRoomAnswe
 			(out["stripped"] as Array).append({"at": (at - r.position) * k,
 				"text": Words.word("conduct", "ink_stripped")})
 	# the known hazards in play: hatched by kind, outlined, named
-	var gap := repo.bal("war_hazard_hatch_km") / WarMarks.km_per_px(repo) * k
+	var gap := LookTables.number("war_hazard_hatch_km") / WarMarks.km_per_px(repo) * k
 	for h in room.hazards():
 		var ink := HazardKind.find(repo, h.kind).ink
 		if ink == "none":
@@ -66,8 +66,8 @@ static func strokes(repo: DataRepository, names: NameAnswers, room: WarRoomAnswe
 			continue
 		var left := h.months_left
 		(out["hazards"] as Array).append({"ink": ink, "lines": hatch_lines(polys, ink, gap),
-			"dots": hatch_dots(polys, ink, gap * repo.bal("war_hazard_dot_ratio")), "edges": outline(polys),
-			"at": name_at(centres, centre, tex_rect, repo.bal("war_intel_hazard_label_px")),
+			"dots": hatch_dots(polys, ink, gap * LookTables.number("war_hazard_dot_ratio")), "edges": outline(polys),
+			"at": name_at(centres, centre, tex_rect, LookTables.number("war_intel_hazard_label_px")),
 			"text": Words.hazard_name(names, h.label) if left < 0 \
 				else Words.say(names, "ui.war.hazard_left",
 					{"name": Words.hazard_name(names, h.label), "count": left})})
@@ -85,11 +85,11 @@ static func strokes(repo: DataRepository, names: NameAnswers, room: WarRoomAnswe
 				break
 		text += " · " + Words.word("ui.missive.column", m.column) + " · " + Words.text(names, Calendar.date_of_day(m.day))
 		(out["spies"] as Array).append({"at": (at - r.position) * k,
-			"radius": repo.bal("war_intel_spy_ring_px") * (1.0 + spread * repo.bal("war_intel_spy_spread_k")), "text": text})
+			"radius": LookTables.number("war_intel_spy_ring_px") * (1.0 + spread * LookTables.number("war_intel_spy_spread_k")), "text": text})
 	for army in room.armies_of_others():
 		var at := MapCoords.metres_to_pack(repo, army.at)
 		if r.has_point(at):
-			(out["armies"] as Array).append({"at": (at - r.position) * k, "radius": repo.bal("war_intel_spy_ring_px"),
+			(out["armies"] as Array).append({"at": (at - r.position) * k, "radius": LookTables.number("war_intel_spy_ring_px"),
 				"text": Words.text(names, army.said)})
 	return out
 

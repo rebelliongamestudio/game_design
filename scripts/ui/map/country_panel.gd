@@ -145,7 +145,7 @@ func __shortened(line: Variant) -> Variant:
 	var named: Array = principals.map(func(id: String) -> Dictionary: return Msg.person(id))
 	var others := court.size() - roles.filter(func(role: AuthoredPerson) -> bool: return role.id in principals).size()
 	if principals.is_empty():
-		named = court.slice(0, int(data.bal("country_card_court_names")))
+		named = court.slice(0, int(LookTables.number("country_card_court_names")))
 		others = court.size() - named.size()
 	if others <= 0:
 		return line

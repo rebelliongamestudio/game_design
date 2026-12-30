@@ -39,7 +39,7 @@ func _motion(mask: int, at: Vector2, rel: Vector2) -> InputEventMouseMotion:
 func test_a_right_drag_turns_and_its_release_is_not_a_click() -> void:
 	assert_eq(g.handle(_button(MOUSE_BUTTON_RIGHT, true, Vector2(100, 100)), rig, repo, _ground, false), WarRoomGestures.NONE)
 	assert_eq(g.handle(_motion(MOUSE_BUTTON_MASK_RIGHT, Vector2(140, 100), Vector2(40, 0)), rig, repo, _ground, false), WarRoomGestures.MOVED)
-	assert_almost_eq(rig.yaw_deg, -40.0 * repo.bal("war_cam_turn_deg_per_px"), 0.0001, "the 3D map's sign: yaw -= dx * rate")
+	assert_almost_eq(rig.yaw_deg, -40.0 * LookTables.number("war_cam_turn_deg_per_px"), 0.0001, "the 3D map's sign: yaw -= dx * rate")
 	assert_eq(g.handle(_button(MOUSE_BUTTON_RIGHT, false, Vector2(140, 100)), rig, repo, _ground, false), WarRoomGestures.NONE)
 
 
@@ -60,7 +60,7 @@ func test_a_left_drag_pans_only_when_allowed() -> void:
 	assert_eq(g.handle(_motion(MOUSE_BUTTON_MASK_LEFT, Vector2(110, 0), rel), rig, repo, _ground, false), WarRoomGestures.NONE)
 	assert_eq(rig.target, Vector3.ZERO)
 	assert_eq(g.handle(_motion(MOUSE_BUTTON_MASK_LEFT, Vector2(110, 0), rel), rig, repo, _ground, true), WarRoomGestures.MOVED)
-	assert_almost_eq(rig.target.x, -10.0 * rig.distance * repo.bal("war_pan_drag_speed"), 0.00001, "the table follows the pointer")
+	assert_almost_eq(rig.target.x, -10.0 * rig.distance * LookTables.number("war_pan_drag_speed"), 0.00001, "the table follows the pointer")
 
 
 func test_the_wheel_leans_in() -> void:

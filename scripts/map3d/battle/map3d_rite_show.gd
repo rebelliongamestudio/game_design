@@ -160,7 +160,7 @@ func _process(delta: float) -> void:
 		return
 	var block: Map3DPiece = __pieces.get(__row.lead_code)
 	__t += delta
-	if __t >= __ctx.repo.bal("map3d_rite_show_s") or not Map3DDuelShow.lined(block):
+	if __t >= LookTables.number("map3d_rite_show_s") or not Map3DDuelShow.lined(block):
 		finish()
 		return
 	__stand_in(true)  # each frame: his block may have been built anew

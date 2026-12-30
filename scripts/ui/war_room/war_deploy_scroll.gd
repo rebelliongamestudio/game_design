@@ -194,12 +194,12 @@ func _process(delta: float) -> void:
 	if _phase == "" or _phase == "fly":
 		return
 	_t += delta
-	var need := session.kernel.data.bal("war_deploy_%s_s" % _phase)
+	var need := LookTables.number("war_deploy_%s_s" % _phase)
 	var k := clampf(_t / maxf(need, 0.001), 0.0, 1.0)
 	var review: Control = %Review
 	if _phase == "roll":
 		review.pivot_offset = review.size * 0.5
-		review.scale = Vector2(1.0, lerpf(1.0, session.kernel.data.bal("war_deploy_rolled_share"), k))
+		review.scale = Vector2(1.0, lerpf(1.0, LookTables.number("war_deploy_rolled_share"), k))
 	(%SealLayer as Control).queue_redraw()
 	if k < 1.0:
 		return
@@ -325,7 +325,7 @@ func _draw_seal() -> void:
 	if _phase == "" or _phase == "fly":
 		return
 	var layer: Control = %SealLayer
-	var need := session.kernel.data.bal("war_deploy_%s_s" % _phase)
+	var need := LookTables.number("war_deploy_%s_s" % _phase)
 	var k := clampf(_t / maxf(need, 0.001), 0.0, 1.0) if _phase != "roll" else 1.0
 	var at := Vector2(layer.size.x * 0.5, layer.size.y - wax_y_px)
 	var r := wax_px * (k if _phase == "wax" else 1.0)

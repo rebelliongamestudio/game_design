@@ -12,13 +12,13 @@ extends RefCounted
 ## The tier's MSAA samples at `distance_m` (0: none): its msaa within map3d_close_effects_m,
 ## its far_msaa beyond. The woods smooth their cut-out edges only where it is on.
 static func msaa(repo: DataRepository, row: GraphicsTier, distance_m: float) -> int:
-	return row.msaa_at(distance_m > repo.bal("map3d_close_effects_m"))
+	return row.msaa_at(distance_m > LookTables.number("map3d_close_effects_m"))
 
 
 static func apply(repo: DataRepository, vp: SubViewport, sky: Map3DSky, row: GraphicsTier,
 		distance_m: float) -> void:
 	var env: Environment = sky.environment if sky != null else null
-	var far := distance_m > repo.bal("map3d_close_effects_m")
+	var far := distance_m > LookTables.number("map3d_close_effects_m")
 	if vp != null:
 		var samples: Viewport.MSAA = {2: Viewport.MSAA_2X, 4: Viewport.MSAA_4X, 8: Viewport.MSAA_8X}.get(
 			row.msaa_at(far), Viewport.MSAA_DISABLED)

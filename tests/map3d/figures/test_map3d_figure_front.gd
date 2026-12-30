@@ -72,9 +72,9 @@ func test_next_passes_kept_and_overrides_left_alone() -> void:
 
 
 func test_a_figure_right_before_the_camera_is_not_drawn_at_all() -> void:
-	var nearest := SuiteData.repo().bal("map3d_figure_nearest_m")
-	assert_gt(nearest, SuiteData.repo().bal("map3d_near_m"), "he is gone before the near plane cuts him open")
-	assert_lt(nearest, SuiteData.repo().bal("map3d_zoom_min_m"), "what the player looks at is always drawn")
+	var nearest := LookTables.number("map3d_figure_nearest_m")
+	assert_gt(nearest, LookTables.number("map3d_near_m"), "he is gone before the near plane cuts him open")
+	assert_lt(nearest, LookTables.number("map3d_zoom_min_m"), "what the player looks at is always drawn")
 	var fig := (load(SCENE) as PackedScene).instantiate()
 	add_child_autofree(fig)
 	Map3DFigureFront.apply(fig, nearest)
@@ -131,7 +131,7 @@ func _whole_from() -> float:
 
 
 func test_a_near_figure_keeps_its_own_order_in_front_of_the_near_plane() -> void:
-	var near := SuiteData.repo().bal("map3d_near_m")
+	var near := LookTables.number("map3d_near_m")
 	var pull := float(ProjectSettings.get_setting("shader_globals/figure_pull")["value"])
 	var last := near - 0.001
 	var d := near
@@ -149,7 +149,7 @@ func test_a_near_figure_keeps_its_own_order_in_front_of_the_near_plane() -> void
 ## vertices and runs straight between them (in one over the depth), so the pull must send a
 ## straight line to a straight line, or the sheets change places in the middle of a large triangle.
 func test_the_pull_keeps_a_large_triangle_flat() -> void:
-	var near := SuiteData.repo().bal("map3d_near_m")
+	var near := LookTables.number("map3d_near_m")
 	var pull := float(ProjectSettings.get_setting("shader_globals/figure_pull")["value"])
 	const DEEP := 14.0  # metres, what a pavise's board spans going away from the eye at the most
 	var d := 15.0

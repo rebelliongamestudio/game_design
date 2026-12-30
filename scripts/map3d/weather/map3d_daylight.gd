@@ -36,7 +36,7 @@ var __repo: DataRepository
 func _init(p_repo: DataRepository) -> void:
 	__repo = p_repo
 	if _hour < 0.0:
-		_hour = __repo.bal("map3d_daylight_start_h")
+		_hour = LookTables.number("map3d_daylight_start_h")
 
 
 static func hour() -> float: return _hour
@@ -61,17 +61,17 @@ func step(delta: float, speed: int, date: float, sun: Map3DSun) -> void:
 	if __held >= 0.0:
 		set_hour(__held)
 	elif mode == "day" or mode == "night":
-		set_hour(__repo.bal("map3d_daylight_day_h" if mode == "day" else "map3d_daylight_night_h"))
+		set_hour(LookTables.number("map3d_daylight_day_h" if mode == "day" else "map3d_daylight_night_h"))
 	elif mode == "own" or picture or __days() <= 0.0:
 		if speed > 0:
-			__turn(HOURS / maxf(__repo.bal("map3d_daylight_turn_s"), 1.0) * delta, sun)
+			__turn(HOURS / maxf(LookTables.number("map3d_daylight_turn_s"), 1.0) * delta, sun)
 	else:
 		__follow(delta, speed, date, sun)
 
 
 ## With the date: on at the clock's pace, and drawn to where the date has it, never back.
 func __follow(delta: float, speed: int, date: float, sun: Map3DSun) -> void:
-	var on := __whole(sun) * speed * delta / (__days() * maxf(__repo.bal("time_day_seconds"), 0.001))
+	var on := __whole(sun) * speed * delta / (__days() * maxf(LookTables.number("time_day_seconds"), 0.001))
 	if date >= 0.0:
 		var want := hour_of(date, sun)
 		var off := wrapf(want - _hour, -HOURS * 0.5, HOURS * 0.5)
@@ -87,23 +87,23 @@ func __follow(delta: float, speed: int, date: float, sun: Map3DSun) -> void:
 ## as a turn begins.
 func hour_of(date: float, sun: Map3DSun) -> float:
 	var gone := fposmod(date, __days()) / __days() * __whole(sun)
-	var at := fposmod(__repo.bal("map3d_daylight_start_h") - sun.rise_h + gone, __whole(sun))
+	var at := fposmod(LookTables.number("map3d_daylight_start_h") - sun.rise_h + gone, __whole(sun))
 	var day := sun.set_h - sun.rise_h
-	return fposmod(sun.rise_h + (at if at < day else day + (at - day) * __repo.bal("map3d_daylight_night_pace")), HOURS)
+	return fposmod(sun.rise_h + (at if at < day else day + (at - day) * LookTables.number("map3d_daylight_night_pace")), HOURS)
 
 
-func __days() -> float: return __repo.bal("map3d_daylight_days")
+func __days() -> float: return LookTables.number("map3d_daylight_days")
 
 
 ## A whole turn in hours of the day: the night's count for fewer, as they pass faster.
 func __whole(sun: Map3DSun) -> float:
 	var day := sun.set_h - sun.rise_h
-	return day + (HOURS - day) / __repo.bal("map3d_daylight_night_pace")
+	return day + (HOURS - day) / LookTables.number("map3d_daylight_night_pace")
 
 
 ## The sky on by `hours` of the day, or that much faster by night.
 func __turn(hours: float, sun: Map3DSun) -> void:
-	set_hour(_hour + hours * (1.0 if sun.is_sun(_hour) else __repo.bal("map3d_daylight_night_pace")))
+	set_hour(_hour + hours * (1.0 if sun.is_sun(_hour) else LookTables.number("map3d_daylight_night_pace")))
 
 
 ## Light the world as it is at this hour.

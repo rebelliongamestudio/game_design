@@ -72,7 +72,7 @@ class Draft extends FrameLabour:
 		__table_w = WarRoomTable.width_for(repo, sheet)
 		__depth = WarRoomTable.depth_m(__rect, __table_w)
 		# the grid budget stands on the sheet's longer side, as the ink's does
-		nx = maxi(2, roundi(repo.bal("war_relief_grid") * minf(1.0, __rect.size.x / __rect.size.y)))
+		nx = maxi(2, roundi(LookTables.number("war_relief_grid") * minf(1.0, __rect.size.x / __rect.size.y)))
 		nz = WarRoomTable.rows_for(__rect, nx)
 		y_scale = WarRoomTable.table_y(repo, __rect, __table_w, 1.0)
 

@@ -78,7 +78,7 @@ func apply_quality(row: GraphicsTier) -> void:
 ## How much falls now: 0 with the clock stopped, the look off or the camera
 ## past `fall_far_view_m`, 1 nearer than `fall_near_view_m`.
 func strength_of(repo: DataRepository, running: bool, distance: float) -> float:
-	if not running or repo.bal("map3d_weather_look") <= 0.0:
+	if not running or LookTables.number("map3d_weather_look") <= 0.0:
 		return 0.0
 	return 1.0 - smoothstep(fall_near_view_m, fall_far_view_m, distance)
 

@@ -23,7 +23,7 @@ func after_each() -> void:
 
 func test_a_figure_stands_for_a_hundred_men() -> void:
 	var repo := SuiteData.repo()
-	assert_eq(repo.bal("map3d_figure_men"), 100.0)
+	assert_eq(LookTables.number("map3d_figure_men"), 100.0)
 	var wants := {0: 0, 1: 1, 100: 1, 101: 2, 400: 4, 450: 5, 900: 9, 1000: 10}
 	for men: int in wants:
 		assert_eq(Map3DBlock.figures(repo, men), wants[men], "%d men" % men)
@@ -60,7 +60,7 @@ func test_a_unit_s_own_men_walk_into_its_block() -> void:
 	assert_true(piece.in_battle())
 	assert_eq(__stood(piece).size(), stood.size(), "as many men as before")
 	var figure := piece.battle.groups[0].figure.build
-	assert_almost_eq(figure.height_m * figure.node.scale.y, tall, tall * repo.bal("map3d_march_stature_spread"), "and as tall, each his own height")
+	assert_almost_eq(figure.height_m * figure.node.scale.y, tall, tall * LookTables.number("map3d_march_stature_spread"), "and as tall, each his own height")
 	var from := Array(stood)
 	for at in __stood(piece):
 		var own := from.filter(func(spot: Vector2) -> bool: return spot.distance_to(at) < 0.1)

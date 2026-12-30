@@ -36,12 +36,12 @@ var swings: Array[Map3DDuelBout.Blow] = []  ## the strikes told and not yet soun
 
 ## The loudness, dB, of a march heard from `dist_m`; SILENT_DB past far.
 static func gain_db(repo: DataRepository, dist_m: float) -> float:
-	var near := repo.bal("map3d_unit_sound_near_m")
-	var far := repo.bal("map3d_unit_sound_far_m")
+	var near := LookTables.number("map3d_unit_sound_near_m")
+	var far := LookTables.number("map3d_unit_sound_far_m")
 	if dist_m > far:
 		return SILENT_DB
 	var t := clampf((dist_m - near) / maxf(far - near, 0.001), 0.0, 1.0)
-	return lerpf(repo.bal("map3d_unit_sound_db"), repo.bal("map3d_unit_sound_floor_db"), t)
+	return lerpf(LookTables.number("map3d_unit_sound_db"), LookTables.number("map3d_unit_sound_floor_db"), t)
 
 
 ## The codes that sound: the `voices` nearest of `dists` ({code: metres}) within
@@ -67,8 +67,8 @@ func sync(repo: DataRepository, camera: Camera3D, pieces: Dictionary, delta: flo
 			if piece.clip.action == Map3DLayerUnits.MARCH and node.visible \
 					and node.is_inside_tree() and sound_of(piece) != null:
 				dists[code] = camera.global_position.distance_to(node.global_position)
-	var loud := voiced(dists, int(repo.bal("map3d_unit_sound_voices")), repo.bal("map3d_unit_sound_far_m"))
-	var step_db := repo.bal("map3d_unit_sound_fade_db_s") * delta
+	var loud := voiced(dists, int(LookTables.number("map3d_unit_sound_voices")), LookTables.number("map3d_unit_sound_far_m"))
+	var step_db := LookTables.number("map3d_unit_sound_fade_db_s") * delta
 	for code: String in loud:
 		var node := (pieces[code] as Map3DPiece).build.node
 		var here := ground.tread_at(Vector2(node.global_position.x, node.global_position.z)) if ground != null else Map3DDustGround.GRASS
@@ -82,14 +82,14 @@ func sync(repo: DataRepository, camera: Camera3D, pieces: Dictionary, delta: flo
 			continue
 		var player: AudioStreamPlayer3D = _players[code]
 		player.volume_db = move_toward(player.volume_db, SILENT_DB, step_db)
-		if player.volume_db <= repo.bal("map3d_unit_sound_floor_db") - 20.0 or not pieces.has(code):
+		if player.volume_db <= LookTables.number("map3d_unit_sound_floor_db") - 20.0 or not pieces.has(code):
 			player.queue_free()
 			_players.erase(code)
 			_trodden.erase(code)
 	_leaving = _leaving.filter(func(p: Variant) -> bool: return is_instance_valid(p))
 	for player: AudioStreamPlayer3D in _leaving:
 		player.volume_db = move_toward(player.volume_db, SILENT_DB, step_db)
-		if player.volume_db <= repo.bal("map3d_unit_sound_floor_db") - 20.0:
+		if player.volume_db <= LookTables.number("map3d_unit_sound_floor_db") - 20.0:
 			player.queue_free()
 
 
@@ -100,7 +100,7 @@ func _tread_of(repo: DataRepository, code: String, here: String, delta: float) -
 	if not _trodden.has(code):
 		_trodden[code] = {"now": here}
 	var held: Dictionary = _trodden[code]
-	var keep := exp(-delta / maxf(repo.bal("map3d_unit_tread_s"), 0.001))
+	var keep := exp(-delta / maxf(LookTables.number("map3d_unit_tread_s"), 0.001))
 	for tread: String in Map3DDustGround.TREADS:
 		held[tread] = float(held.get(tread, 0.0)) * keep + (1.0 - keep if tread == here else 0.0)
 	for tread: String in Map3DDustGround.TREADS:
@@ -145,7 +145,7 @@ static func settle_sound_of(piece: Map3DPiece) -> AudioStream:
 ## stream. The player frees itself when the sound ends.
 static func one_shot(repo: DataRepository, camera: Camera3D, piece: Map3DPiece, stream: AudioStream) -> void:
 	var node := piece.build.node
-	_play(repo, camera, node, stream, repo.bal("map3d_unit_settle_db"), "SettleSound")
+	_play(repo, camera, node, stream, LookTables.number("map3d_unit_settle_db"), "SettleSound")
 
 
 ## A duel blow's one-shot (a clash on a block, a thud on a hit) on the struck
@@ -154,9 +154,9 @@ static func one_shot(repo: DataRepository, camera: Camera3D, piece: Map3DPiece, 
 ## first sample, so the frame that tells the contact (its instant: there is no
 ## look-ahead) is the frame it sounds.
 static func impact(repo: DataRepository, camera: Camera3D, at_node: Node3D, stream: AudioStream, live: int) -> AudioStreamPlayer3D:
-	if live >= int(repo.bal("map3d_impact_voices")):
+	if live >= int(LookTables.number("map3d_impact_voices")):
 		return null
-	return _play(repo, camera, at_node, stream, repo.bal("map3d_impact_db"), "ImpactSound")
+	return _play(repo, camera, at_node, stream, LookTables.number("map3d_impact_db"), "ImpactSound")
 
 
 ## Each frame: the duels' contacts (Map3DDuelDriver.take_impacts) sounded, each
@@ -200,10 +200,10 @@ func play_points(repo: DataRepository, camera: Camera3D, parent: Node3D, events:
 	_points = _points.filter(func(p: Variant) -> bool: return is_instance_valid(p))
 	var table := GameArt.table(GameArt.VOLLEY_SOUNDS)
 	for e in events:
-		if table == null or _points.size() >= int(repo.bal("map3d_volley_sound_voices")):
+		if table == null or _points.size() >= int(LookTables.number("map3d_volley_sound_voices")):
 			return
 		var player := _play(repo, camera, parent, table.of(e.kind) as AudioStream,
-			repo.bal("map3d_volley_%s_db" % e.kind.to_lower()), "VolleySound", e.at)
+			LookTables.number("map3d_volley_%s_db" % e.kind.to_lower()), "VolleySound", e.at)
 		if player != null:
 			_points.append(player)
 
@@ -212,7 +212,7 @@ func play_points(repo: DataRepository, camera: Camera3D, parent: Node3D, events:
 ## map3d_parley_<kind>_db; null past far, hidden, or with no sound.
 static func parley_call(repo: DataRepository, camera: Camera3D, node: Node3D, kind: String) -> AudioStreamPlayer3D:
 	var stream := GameArt.table(GameArt.PARLEY_SOUNDS).of(kind) as AudioStream
-	return _play(repo, camera, node, stream, repo.bal("map3d_parley_%s_db" % kind.to_lower()), "ParleySound")
+	return _play(repo, camera, node, stream, LookTables.number("map3d_parley_%s_db" % kind.to_lower()), "ParleySound")
 
 
 ## `at` (a world point) places the sound there under `node`; null: at `node` itself.

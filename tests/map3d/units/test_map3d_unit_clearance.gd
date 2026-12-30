@@ -16,7 +16,7 @@ const WORLD := {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0],
 func _half_extents(repo: DataRepository, state: GameState) -> Dictionary:
 	var out: Dictionary = {}
 	var view_h := 1080.0
-	var ref_m := Map3DGeometry.distance_for_bar(repo, WORLD, repo.bal("map3d_zoom_start_scale"), view_h)
+	var ref_m := Map3DGeometry.distance_for_bar(repo, WORLD, LookTables.number("map3d_zoom_start_scale"), view_h)
 	var to_pack_m := float(MapCoords.metres_per_pack_px(repo)) / float(WORLD["m_per_px"])
 	for code: String in ArmySystem.roster(repo, state):
 		var reg := Units.row(repo, code, state)
@@ -27,7 +27,7 @@ func _half_extents(repo: DataRepository, state: GameState) -> Dictionary:
 			Map3DBlock.figures(repo, ArmySystem.fit_count(repo, state, code)), 1.6)
 		if built == null:
 			continue
-		var k := Map3DUnits.scale_for(repo, repo.bal("map3d_fov_deg"), view_h, ref_m,
+		var k := Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), view_h, ref_m,
 			float(built.build.height_m), built.build.size) * to_pack_m
 		var was: Array = out.get(arm, [0.0, 0.0])
 		out[arm] = [maxf(was[0], built.build.half_w_m * k), maxf(was[1], 2.0 * maxf(built.build.figure_extent.x, built.build.figure_extent.y) * k)]

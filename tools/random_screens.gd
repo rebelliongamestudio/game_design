@@ -81,7 +81,7 @@ func __walk() -> void:
 	__session = Session.make_on(holder)
 	var with_map := __arg("--map", "0") == "1"
 	if not with_map:
-		__session.kernel.data.balance["map3d_default"] = 0.0   # the 3D map stays unloaded
+		LookTables.numbers["map3d_default"] = 0.0   # the 3D map stays unloaded
 	__session.save_path = dir.path_join("save.json")
 	__orders = RandomOrders.new(__session.kernel.data, seed_value * 7919)
 	__root = load("res://scenes/game_root.tscn").instantiate()

@@ -49,7 +49,7 @@ func test_a_battle_looked_at_begins_slowly() -> void:
 	root.set_process(false)
 	root._switch_to(GameShell.State.COURT)
 	await wait_process_frames(2)
-	session.kernel.data.balance["time_day_seconds"] = 8.0
+	LookTables.numbers["time_day_seconds"] = 8.0
 	(root.current_screen as CourtScreen).enter_council()
 	session.clock.set_speed(4)
 	root._process(2.1)
@@ -96,7 +96,7 @@ func test_encounter_stops_catchup_and_resumes_without_a_second_day_fee() -> void
 	await wait_process_frames(2)
 	root.set_process(false)
 	root.state = GameShell.State.COURT
-	session.kernel.data.balance["time_day_seconds"] = 8.0
+	LookTables.numbers["time_day_seconds"] = 8.0
 	session.clock.set_speed(1)
 	root._process(40.0)
 	assert_eq(session.kernel.state.day, 10)
@@ -125,7 +125,7 @@ func test_world_day_uses_the_selected_speed() -> void:
 	root.set_process(false)
 	root.state = GameShell.State.COURT
 	session.fixture(func(s: GameState) -> void: s.foes.clear())
-	session.kernel.data.balance["time_day_seconds"] = 8.0
+	LookTables.numbers["time_day_seconds"] = 8.0
 	for speed: int in [1, 2, 4]:
 		root.play_clock().set_banked(0.0)
 		session.clock.set_speed(speed)

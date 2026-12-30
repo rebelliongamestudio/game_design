@@ -133,8 +133,8 @@ func __lay_broken(ends: Dictionary) -> void:
 	var px_per_m := host.st.rect.size.x / maxf(host.st.table_w, 0.0001)   # pack px a table metre
 	var lines: Array = []
 	var starts: Array = []
-	var gap := host.st.repo.bal("war_supply_broken_gap_mm") / 1000.0 * px_per_m
-	var tick := host.st.repo.bal("war_supply_broken_tick_mm") / 1000.0 * px_per_m
+	var gap := LookTables.number("war_supply_broken_gap_mm") / 1000.0 * px_per_m
+	var tick := LookTables.number("war_supply_broken_tick_mm") / 1000.0 * px_per_m
 	for l: Dictionary in WarSupplyFlow.broken_lines(broken_routes, ends, host.st.rect, gap, tick) \
 			+ WarSupplyFlow.broken_lines(cut_routes, {}, host.st.rect, 0.0, tick):
 		var pts := PackedVector3Array()

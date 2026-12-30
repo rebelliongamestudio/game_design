@@ -659,7 +659,7 @@ func _measure_wall_up() -> void:
 ## --zoom: ZOOM_PASSES zooms from the farthest to the closest, then the settled poses.
 func _measure_zoom() -> void:
 	__watch_the_draw()
-	var near := session.kernel.data.bal("map3d_zoom_min_m")
+	var near := LookTables.number("map3d_zoom_min_m")
 	var far := _rig.max_distance()
 	print("script: input to the draw; draw: submitting it and any wait for the GPU; tiles: grass tiles laid in the frame; day: game days that ended in it")
 	_print_zoom("wheel", _rig.start_distance(), await _open_as_a_player_does())
@@ -694,16 +694,16 @@ func _open_as_a_player_does() -> Array[Dictionary]:
 func _open_as_the_title_does() -> void:
 	var data := session.kernel.data
 	var sweep := PackedFloat64Array()
-	var frames := int(data.bal("ui_title_sweep_s") * OPENING_FPS)
+	var frames := int(LookTables.number("ui_title_sweep_s") * OPENING_FPS)
 	for i in frames:
-		sweep.append(lerpf(data.bal("ui_title_distance_m"), _rig.start_distance(), float(i + 1) / frames))
+		sweep.append(lerpf(LookTables.number("ui_title_distance_m"), _rig.start_distance(), float(i + 1) / frames))
 	var hud := _view.get_node("Hud") as Control
 	hud.visible = false
 	await _frames_at(sweep)
 	hud.visible = true
 	var landing := PackedFloat64Array()
-	landing.resize(int((data.bal("ui_landing_lift_s") + data.bal("ui_landing_carry_s")
-		+ data.bal("ui_landing_settle_s") + data.bal("ui_landing_cross_s")) * OPENING_FPS))
+	landing.resize(int((LookTables.number("ui_landing_lift_s") + LookTables.number("ui_landing_carry_s")
+		+ LookTables.number("ui_landing_settle_s") + LookTables.number("ui_landing_cross_s")) * OPENING_FPS))
 	landing.fill(_rig.start_distance())
 	await _frames_at(landing)
 

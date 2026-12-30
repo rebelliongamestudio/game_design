@@ -27,9 +27,9 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	UiPalette.style_header(_label, 14)
-	_label.offset_right = -_bal("ui_fps_right_px", 104.0)
+	_label.offset_right = -LookTables.number("ui_fps_right_px")
 	_label.offset_left = _label.offset_right - 120.0
-	_label.offset_bottom = _bal("ui_fps_bar_px", 44.0)
+	_label.offset_bottom = LookTables.number("ui_fps_bar_px")
 	__cost.offset_right = _label.offset_right
 	process_priority = FrameShare.LAST + 1   # after every script, so that it sees what they all took
 	visibility_changed.connect(_reread)
@@ -41,7 +41,7 @@ func _process(delta: float) -> void:
 	_since += delta
 	if DevMode.on:
 		__measure()
-	if _since >= _bal("ui_fps_refresh_s", 0.25):
+	if _since >= LookTables.number("ui_fps_refresh_s"):
 		_reread()
 
 ## This frame's scripts, which FrameShare has the start of.
@@ -61,9 +61,9 @@ func _reread() -> void:
 	var fps := Engine.get_frames_per_second()
 	_label.text = "%d FPS" % roundi(fps)
 	var color := UiPalette.GOLD
-	if fps >= _bal("ui_fps_good", 55.0):
+	if fps >= LookTables.number("ui_fps_good"):
 		color = UiPalette.good_color()
-	elif fps < _bal("ui_fps_poor", 30.0):
+	elif fps < LookTables.number("ui_fps_poor"):
 		color = UiPalette.bad_color()
 	_label.add_theme_color_override("font_color", color)
 

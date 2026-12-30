@@ -41,7 +41,7 @@ func arm_of(seen: UnitSign) -> String:
 
 ## A realm's hue on its units' frames: the tunics' family, at one lightness for every realm.
 func hue_of(repo: DataRepository, realm: String) -> Color:
-	return Map3DUnitDress.tint(MapPalette.color_of(repo, realm), repo.bal("map3d_unit_symbol_sat"), repo.bal("map3d_unit_symbol_lum"))
+	return Map3DUnitDress.tint(MapPalette.color_of(repo, realm), LookTables.number("map3d_unit_symbol_sat"), LookTables.number("map3d_unit_symbol_lum"))
 
 
 ## What a unit's symbol is grouped, drawn and picked by, its frame in `hue`; never its men.
@@ -73,7 +73,7 @@ func ghost_of(code: String, pos: Vector2) -> Map3DSymbolPoint:
 
 ## The ground one stack keeps to itself, design px: its cards and the gap round them.
 func cell(repo: DataRepository) -> Vector2:
-	return marker_size + (card_step * (MAX_CARDS - 1)).abs() + Vector2.ONE * repo.bal("map_army_stack_gap_px")
+	return marker_size + (card_step * (MAX_CARDS - 1)).abs() + Vector2.ONE * LookTables.number("map_army_stack_gap_px")
 
 
 ## One marker a stack, each on its lead's own ground. Only stacks of different
@@ -93,8 +93,8 @@ func layout(repo: DataRepository, stacks: Array[Map3DSymbolStack], on_land := Ca
 	var boxes := order.map(func(s: Map3DSymbolStack) -> Rect2: return Rect2(s.lead.pos - size * 0.5, size))
 	var afloat := order.map(func(s: Map3DSymbolStack) -> bool: return s.lead.naval)
 	var never := order.map(func(_s: Map3DSymbolStack) -> bool: return false)
-	var offsets := Map3DDeclutter.place(boxes, never, taken, repo.bal("map3d_declutter_step_px"),
-		repo.bal("map3d_unit_stack_nudge_px"), on_land, afloat)
+	var offsets := Map3DDeclutter.place(boxes, never, taken, LookTables.number("map3d_declutter_step_px"),
+		LookTables.number("map3d_unit_stack_nudge_px"), on_land, afloat)
 	var out: Array[Map3DSymbolMarker] = []
 	for i: int in order.size():
 		var stack: Map3DSymbolStack = order[i]

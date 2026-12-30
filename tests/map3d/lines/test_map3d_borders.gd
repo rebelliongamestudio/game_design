@@ -147,7 +147,7 @@ func test_kingdom_lines_do_not_curl() -> void:
 func test_shared_borders_draw_one_curve() -> void:
 	var repo := SuiteData.repo()
 	var st := SuiteData.campaign(repo, 7)
-	var steps := int(repo.bal("map_border_smoothing_steps"))
+	var steps := int(LookTables.number("map_border_smoothing_steps"))
 	# edge key (quantised endpoints, smaller first) -> Array of
 	# {code, seg}: that edge's `steps + 1` smoothed points, oriented so the
 	# edge's own smaller-endpoint-first direction always reads the same way

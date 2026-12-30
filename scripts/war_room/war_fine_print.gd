@@ -32,9 +32,9 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 	for m: Dictionary in ink.get("manors", []):
 		taken.append(WarSheetInk.manor_label_box(repo, m))
 	var out := {"notes": [], "routes": [], "marks": [], "figures": [], "places": []}
-	var note_px := repo.bal("war_fine_note_px")
-	var char_w := repo.bal("war_ink_char_w")
-	var name_tier := int(repo.bal("war_union_label_min_tier")) \
+	var note_px := LookTables.number("war_fine_note_px")
+	var char_w := LookTables.number("war_ink_char_w")
+	var name_tier := int(LookTables.number("war_union_label_min_tier")) \
 		if int(sheet.get("cols", 1)) * int(sheet.get("rows", 1)) > 1 else 0
 	var codes: Array = repo.burgs.keys()
 	codes.sort()
@@ -63,7 +63,7 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 				taken.append(nb)
 				(out["notes"] as Array).append({"at": pos, "text": text})
 			pos.y += note_px * 1.25
-	var route_px := repo.bal("war_fine_route_px")
+	var route_px := LookTables.number("war_fine_route_px")
 	var tex_rect := Rect2(Vector2.ZERO, r.size * k)
 	var rcodes: Array = repo.routes.keys()
 	rcodes.sort()
@@ -96,7 +96,7 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 		if _clear(rb, taken):
 			taken.append(rb)
 			(out["routes"] as Array).append({"at": mid, "angle": ang, "text": label})
-	var mark_px := repo.bal("war_fine_mark_px")
+	var mark_px := LookTables.number("war_fine_mark_px")
 	for m: Dictionary in Elevation.landmarks(repo):
 		if int(m["lod"]) == 0 or not r.has_point(m["pos"]):
 			continue
@@ -108,13 +108,13 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 	# the map's marks as fine print: the fine layer's glyph and name, and a
 	# sheet-layer mark's name beside its glyph
 	out["places"] = []
-	var place_px := repo.bal("war_fine_note_px")
+	var place_px := LookTables.number("war_fine_note_px")
 	for m: Dictionary in WarMarks.inked(repo, ""):
 		var at: Vector2 = m["at"]
 		if not r.has_point(at):
 			continue
 		var fine_layer := repo.war_marks[m["type"]].layer == "fine"
-		var pos := (at - r.position) * k + Vector2(repo.bal("war_mark_px") * 0.8, place_px * 0.35)
+		var pos := (at - r.position) * k + Vector2(LookTables.number("war_mark_px") * 0.8, place_px * 0.35)
 		var label := String(m["label"])
 		var pb := Rect2(pos - Vector2(0, place_px), Vector2(float(label.length()) * place_px * char_w, place_px * 1.2))
 		if _clear(pb, taken):
@@ -122,20 +122,20 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 			(out["places"] as Array).append({"at": (at - r.position) * k, "glyph": String(m["glyph"]) if fine_layer else "",
 				"label": label, "label_at": pos})
 	if bake != null:
-		var nx := int(repo.bal("war_fine_contour_grid"))
+		var nx := int(LookTables.number("war_fine_contour_grid"))
 		var nz := WarRoomTable.rows_for(r, nx)
 		var heights := bake.heights(r, nx, nz)
-		var spacing := repo.bal("war_fine_contour_label_km") * MapCoords.px_per_unit(repo) * k
+		var spacing := LookTables.number("war_fine_contour_label_km") * MapCoords.px_per_unit(repo) * k
 		# a figure keeps off the roads, trails and rivers it would sit on
 		# (a trail's dashes would run through a "1000"): half a
 		# four-figure height's length along its contour, and a little air
-		var fig_px := repo.bal("war_fine_figure_px")
+		var fig_px := LookTables.number("war_fine_figure_px")
 		var keep_off := fig_px * char_w * 2.0 + fig_px * 0.5
 		var lines: Array = (ink["roads"] as Array) + (ink["trails"] as Array)
 		for rv: Dictionary in ink["rivers"]:
 			lines.append(rv["poly"])
 		var off_lines := func(at: Vector2) -> bool: return not _near_line(at, lines, keep_off)
-		for f: Dictionary in contour_figures(heights, nx, nz, r.size * k, repo.bal("war_fine_contour_level_m"), spacing, off_lines):
+		for f: Dictionary in contour_figures(heights, nx, nz, r.size * k, LookTables.number("war_fine_contour_level_m"), spacing, off_lines):
 			var fb := Rect2((f["at"] as Vector2) - Vector2(note_px, note_px * 0.6), Vector2(note_px * 2.0, note_px * 1.2))
 			if _clear(fb, taken):
 				taken.append(fb)

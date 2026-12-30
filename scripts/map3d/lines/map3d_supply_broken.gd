@@ -95,7 +95,7 @@ func step(delta: float) -> void:
 	if cut_sig != _cut_sig:
 		_cut_sig = cut_sig
 		FrameShare.soon(ctx.share, __cut_search)
-	if fresh or on != _shown_on or (_sig() != _laid_sig and _since >= ctx.repo.bal("map3d_supply_follow_s")):
+	if fresh or on != _shown_on or (_sig() != _laid_sig and _since >= LookTables.number("map3d_supply_follow_s")):
 		_shown_on = on
 		_lay()
 
@@ -160,7 +160,7 @@ func _lay() -> void:
 		codes.sort()
 		for code: String in codes:
 			var road: PackedVector2Array = Map3DSupplyLines.to_piece(ctx, game, code, _roads[code], shown)
-			marked.append(marks(road, ctx.repo.bal("map3d_supply_broken_gap_m"), ctx.repo.bal("map3d_supply_broken_tick_m")))
+			marked.append(marks(road, LookTables.number("map3d_supply_broken_gap_m"), LookTables.number("map3d_supply_broken_tick_m")))
 	_laid_sig = _sig()
 	var dashes := __pieces(marked, 0)
 	lines.set_lines("SupplyBrokenHalo", dashes, Map3DLayerLines.SUPPLY_BROKEN_HALO, Map3DPriority.SUPPLY_LINES)
@@ -172,7 +172,7 @@ func _lay_cut() -> void:
 	var marked: Array = []
 	if _mode == null or _mode.military:
 		for road: PackedVector2Array in _cut_roads.values():
-			var cut := marks(road, 0.0, ctx.repo.bal("map3d_supply_cut_tick_m"))
+			var cut := marks(road, 0.0, LookTables.number("map3d_supply_cut_tick_m"))
 			# the dashes are counted in screen px from a line's first point and stretch far from it: from the cut
 			var from_cut: PackedVector2Array = cut[0].duplicate()
 			from_cut.reverse()

@@ -12,7 +12,7 @@ var _did: Array[String] = []
 func before_each() -> void:
 	_did = []
 	_repo = SuiteData.loaded()
-	_repo.balance["frame_share_ms"] = 6.0
+	LookTables.numbers["frame_share_ms"] = 6.0
 	_share = FrameShare.new(_repo)
 	_share.set_process(false)
 	_share.steps_a_frame = 1
@@ -59,7 +59,7 @@ func test_what_is_needed_now_comes_before_the_day_and_the_day_before_what_is_mad
 
 func test_a_late_frame_still_does_one_step_of_the_day_and_makes_nothing_ahead() -> void:
 	_share.steps_a_frame = 0
-	_repo.balance["frame_target_ms"] = 0.0  # every frame is late
+	LookTables.numbers["frame_target_ms"] = 0.0  # every frame is late
 	FrameShare.soon(_share, _work("ahead", FrameWork.For.AHEAD))
 	FrameShare.soon(_share, _work("day", FrameWork.For.DAY, 2))
 	_frames(1)
@@ -71,21 +71,21 @@ func test_a_late_frame_still_does_one_step_of_the_day_and_makes_nothing_ahead() 
 func test_what_the_engine_takes_after_the_scripts_is_taken_off_the_frame() -> void:
 	_share.steps_a_frame = 0
 	FrameShare.soon(_share, _work("ahead", FrameWork.For.AHEAD, 9))
-	_repo.balance["frame_target_ms"] = _share.scripts_ms() + 1000.0
+	LookTables.numbers["frame_target_ms"] = _share.scripts_ms() + 1000.0
 	_share._process(0.0)
 	assert_gt(_did.size(), 0, "there is time")
 	_did.clear()
 	OS.delay_msec(50)
 	RenderingServer.frame_pre_draw.emit()
-	_repo.balance["frame_target_ms"] = _share.scripts_ms() + 40.0
+	LookTables.numbers["frame_target_ms"] = _share.scripts_ms() + 40.0
 	_share._process(0.0)
 	assert_eq(_did, [] as Array[String], "what the last picture waited for leaves none")
 
 
 func test_a_step_that_would_not_fit_waits_for_the_next_frame() -> void:
 	_share.steps_a_frame = 0
-	_repo.balance["frame_target_ms"] = 1000000.0
-	_repo.balance["frame_share_ms"] = 1000.0
+	LookTables.numbers["frame_target_ms"] = 1000000.0
+	LookTables.numbers["frame_share_ms"] = 1000.0
 	FrameShare.soon(_share, _work("short", FrameWork.For.DAY))
 	var long := _work("long", FrameWork.For.DAY)
 	long.took(2000000)
@@ -123,7 +123,7 @@ func test_what_a_heavy_frame_finds_begins_in_the_next() -> void:
 func test_without_a_share_the_work_is_done_at_once() -> void:
 	FrameShare.soon(null, _work("alone", FrameWork.For.DAY, 3))
 	assert_eq(_did.size(), 3)
-	_repo.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 	FrameShare.soon(_share, _work("whole", FrameWork.For.AHEAD, 2))
 	assert_eq(_did.count("whole"), 2)
 

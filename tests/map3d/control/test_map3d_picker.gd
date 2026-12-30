@@ -131,7 +131,7 @@ func test_a_town_is_still_clickable_with_no_dot_shown_in_the_no_dot_gap() -> voi
 			break
 	assert_ne(code, "", "the pack has a town")
 	var burg := session.kernel.data.burgs[code]
-	var house_m: float = session.kernel.data.bal("map3d_house_view_m")
+	var house_m: float = LookTables.number("map3d_house_view_m")
 	var ctx := v.context()
 	var min_m := Map3DGeometry.settlement_dot_min_view_m(session.kernel.data, ctx.meta, ctx.cam.view_size.y)
 	assert_gt(min_m, house_m, "the fixture's no-dot gap must be non-empty")

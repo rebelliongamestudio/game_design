@@ -46,7 +46,7 @@ func holds(repo: DataRepository, code: String, piece: Map3DPiece, action: String
 	var clip_s := lead.current_animation_length
 	if clip_s <= 0.0:
 		return false
-	var hit := repo.bal("map3d_unit_settle_hit_s")
+	var hit := LookTables.number("map3d_unit_settle_hit_s")
 	# the very next footfall: the piece has stopped, so every step walked meanwhile slides
 	# on the spot; the clank lands up to `hit` late rather than wait
 	var left := 0.0 if is_zero_approx(lead.speed_scale) \

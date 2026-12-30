@@ -47,7 +47,7 @@ static func soon(share: FrameShare, work: FrameWork) -> void:
 ## Whether there is anything to share out. Without it soon() does all of a work at once, so what is
 ## only made ahead, for nobody yet, is better not handed over.
 static func shares(share: FrameShare) -> bool:
-	return share != null and share.__repo.bal("frame_share_ms") > 0.0
+	return share != null and LookTables.number("frame_share_ms") > 0.0
 
 
 ## Counts what drawing `view` takes against the frame, beside the window itself.
@@ -100,9 +100,9 @@ func share_out() -> void:
 
 
 func __give_steps() -> void:
-	var left_ms := __repo.bal("frame_target_ms") - scripts_ms() - __between_ms - __draw_ms()
-	var until := Time.get_ticks_usec() + int(minf(left_ms, __repo.bal("frame_share_ms")) * 1000.0)
-	var uploads := int(__repo.bal("frame_uploads"))
+	var left_ms := LookTables.number("frame_target_ms") - scripts_ms() - __between_ms - __draw_ms()
+	var until := Time.get_ticks_usec() + int(minf(left_ms, LookTables.number("frame_share_ms")) * 1000.0)
+	var uploads := int(LookTables.number("frame_uploads"))
 	var steps := 0
 	while true:
 		var work := __next(left_ms <= 0.0 and steps_a_frame == 0, uploads <= 0)

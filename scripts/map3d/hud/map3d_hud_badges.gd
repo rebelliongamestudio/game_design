@@ -32,10 +32,10 @@ func _cut() -> Array:
 	var camera := cam.camera
 	var s := cam.viewport_px_scale()
 	var m_per_pack := float(ctx.meta.get("m_per_px", 50.0))
-	var fov := repo.bal("map3d_fov_deg")
+	var fov := LookTables.number("map3d_fov_deg")
 	var h := maxf(cam.view_size.y, 1.0)
 	var eye := camera.global_position
-	var frame := Rect2(Vector2.ZERO, cam.view_size).grow(repo.bal("map_manor_badge_px") * 2.0)
+	var frame := Rect2(Vector2.ZERO, cam.view_size).grow(LookTables.number("map_manor_badge_px") * 2.0)
 	var all := MapEconomy.manors(repo)
 	var out: Array = []
 	for id: int in _open_manors():
@@ -67,7 +67,7 @@ func _cut() -> Array:
 			return a.cell < b.cell
 		return a.units > b.units)
 	var target_scale := m_per_pack / cam.metres_per_pixel()
-	return ManorBadges.place(repo, out, target_scale >= repo.bal("map_manor_label_min_scale"))
+	return ManorBadges.place(repo, out, target_scale >= LookTables.number("map_manor_label_min_scale"))
 
 
 ## The working manors that may wear a badge: a badge is a true output figure, so

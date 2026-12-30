@@ -125,7 +125,7 @@ func __raise(code: String, rows: Dictionary) -> void:
 func _process(_delta: float) -> void:
 	if ctx == null: return
 	if __holding() != _holding: sync(_shown, _rows)
-	visible = _houses.visible and cam.distance <= ctx.repo.bal("map3d_lod_houses_m")
+	visible = _houses.visible and cam.distance <= LookTables.number("map3d_lod_houses_m")
 	if visible:
 		_casters.step(cam)
 

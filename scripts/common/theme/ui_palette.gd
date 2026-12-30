@@ -179,7 +179,7 @@ static func flat_tab(button: Button, size: int, pad := 10.0) -> void:
 ## whatever case it was written in. `size` 0 keeps the button's size.
 ## ui_command_style 0 leaves every button as it was written.
 static func command_button(button: Button, size: int = 0) -> void:
-	if data() != null and data().bal("ui_command_style") <= 0.0:
+	if data() != null and LookTables.number("ui_command_style") <= 0.0:
 		return
 	if size > 0:
 		button.add_theme_font_size_override("font_size", size)
@@ -191,7 +191,7 @@ static func command_button(button: Button, size: int = 0) -> void:
 ## A command's words as the command style writes them (a scene's button
 ## already wears its face; this is only the text).
 static func command_label(text: String) -> String:
-	if data() != null and data().bal("ui_command_style") <= 0.0:
+	if data() != null and LookTables.number("ui_command_style") <= 0.0:
 		return text
 	return command_text(text)
 
@@ -295,7 +295,7 @@ static func _keep_art(path: String, tex: Texture2D) -> void:
 	_art_bytes[path] = bytes
 	_art_lru.erase(path)
 	_art_lru.append(path)
-	var cap := int(bal_or("ui_art_cache_mb", 160.0) * 1048576.0)
+	var cap := int(LookTables.number("ui_art_cache_mb") * 1048576.0)
 	while _art_total > cap and _art_lru.size() > 1:
 		var old: String = _art_lru.pop_front()
 		_art_total -= int(_art_bytes.get(old, 0))

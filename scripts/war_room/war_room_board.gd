@@ -65,7 +65,7 @@ func enter() -> void:
 	(host.get_node("%PlanHud") as CanvasItem).visible = false   # the drafts' pencils and the live strokes too
 	table_pose = host.camera().transform
 	fly_from = table_pose
-	dist = host.st.repo.bal("war_board_distance_m")
+	dist = LookTables.number("war_board_distance_m")
 	offset = Vector2.ZERO
 	fly_t = 0.0
 	mode = "to_board"
@@ -83,7 +83,7 @@ func leave() -> void:
 ## One frame of a flight; true while the camera belongs to the board.
 func step(delta: float) -> bool:
 	if mode == "to_board" or mode == "to_table":
-		fly_t += delta / maxf(host.st.repo.bal("war_board_fly_s"), 0.01)
+		fly_t += delta / maxf(LookTables.number("war_board_fly_s"), 0.01)
 		var to := __pose() if mode == "to_board" else table_pose
 		host.camera().transform = WarBoard.fly(fly_from, to, fly_t)
 		if fly_t >= 1.0:
@@ -113,16 +113,16 @@ func input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
 	var mm := event as InputEventMouseMotion
 	if mb != null and mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		var step := host.st.repo.bal("war_cam_zoom_step")
+		var step := LookTables.number("war_cam_zoom_step")
 		dist = clampf(dist * (1.0 / step if mb.button_index == MOUSE_BUTTON_WHEEL_UP else step),
-			host.st.repo.bal("war_board_min_m"), host.st.repo.bal("war_board_max_m"))
+			LookTables.number("war_board_min_m"), LookTables.number("war_board_max_m"))
 		host.camera().transform = __pose()
 	elif mm != null and (mm.button_mask & MOUSE_BUTTON_MASK_LEFT):
-		if mm.position.distance_to(press) > host.st.repo.bal("war_click_slop_px"):
+		if mm.position.distance_to(press) > LookTables.number("war_click_slop_px"):
 			dragged = true   # past the slop a press is a pan, not a click
 		if dragged:
 			offset = WarBoard.clamp_offset(offset + Vector2(-mm.relative.x, mm.relative.y)
-				* dist * host.st.repo.bal("war_pan_drag_speed"), __size())
+				* dist * LookTables.number("war_pan_drag_speed"), __size())
 			host.camera().transform = __pose()
 	elif mm != null:
 		var uv := uv(mm.position)

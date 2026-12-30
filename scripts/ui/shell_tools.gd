@@ -144,7 +144,7 @@ func toggle_war_room() -> void:
 	host.war_room_screen().size = wide.size
 	host.war_room_screen().open(places)
 	host.battles.refresh_encounter()
-	WarScrollReveal.play(host, wide, cover, true, host.session.kernel.data.bal("war_unroll_s"), host.session.kernel.data.bal("war_unroll_roller_px"))
+	WarScrollReveal.play(host, wide, cover, true, LookTables.number("war_unroll_s"), LookTables.number("war_unroll_roller_px"))
 
 
 ## Where the chosen `codes` stand and where each is bound for, pack px: the room opens on both.

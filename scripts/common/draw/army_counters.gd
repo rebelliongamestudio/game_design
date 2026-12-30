@@ -37,7 +37,7 @@ class Point:
 static func layout(repo: DataRepository, points: Array[Point], h: float, obstacles: Array,
 		first: Array = []) -> Array:
 	var mine := repo.resolve_realm("player_realm")
-	var pad := repo.bal("map_army_count_pad_px")
+	var pad := LookTables.number("map_army_count_pad_px")
 	var font := UiPalette.body_font()
 	var out: Array = []
 	var colors: Dictionary = {}  # kingdom -> count_color, once a layout
@@ -48,7 +48,7 @@ static func layout(repo: DataRepository, points: Array[Point], h: float, obstacl
 		var naval := seen.is_naval
 		var royal := seen.is_royal
 		var text := p.text
-		var font_px := maxi(int(round(h * repo.bal("map_army_font_frac"))), 1)
+		var font_px := maxi(int(round(h * LookTables.number("map_army_font_frac"))), 1)
 		var count_w := maxf(h, ManorBadges.text_width(font, text, font_px) + pad * 2.0)
 		var w := h + count_w
 		var kingdom := seen.realm if seen.realm != "" else mine
@@ -76,11 +76,11 @@ static func layout(repo: DataRepository, points: Array[Point], h: float, obstacl
 		if a.royal != b.royal:
 			return a.royal
 		return a.place < b.place)
-	var room := outline_px(repo) + repo.bal("map_army_stack_gap_px") * 0.5
+	var room := outline_px(repo) + LookTables.number("map_army_stack_gap_px") * 0.5
 	var boxes: Array = out.map(func(m: ArmyCounter) -> Rect2: return m.rect.grow(room))
 	var hide: Array = out.map(func(_m: ArmyCounter) -> bool: return false)
-	var offs := Map3DDeclutter.place(boxes, hide, obstacles, repo.bal("map3d_declutter_step_px"),
-		repo.bal("map3d_declutter_max_px"))
+	var offs := Map3DDeclutter.place(boxes, hide, obstacles, LookTables.number("map3d_declutter_step_px"),
+		LookTables.number("map3d_declutter_max_px"))
 	var kept: Array = []
 	for i in out.size():
 		if offs[i] == null:
@@ -102,15 +102,15 @@ static func layout(repo: DataRepository, points: Array[Point], h: float, obstacl
 ## (an uncapped cyan box reads as a web badge).
 static func count_color(repo: DataRepository, kingdom_code: String) -> Color:
 	var c := MapPalette.color_of(repo, kingdom_code)
-	var top := repo.bal("map_army_count_sat_max") if repo.balance.has("map_army_count_sat_max") else 1.0
-	return Color.from_hsv(c.h, clampf(c.s, repo.bal("map_army_count_sat"), top),
-		repo.bal("map_army_count_val"))
+	var top := LookTables.number("map_army_count_sat_max") if LookTables.numbers.has("map_army_count_sat_max") else 1.0
+	return Color.from_hsv(c.h, clampf(c.s, LookTables.number("map_army_count_sat"), top),
+		LookTables.number("map_army_count_val"))
 
 
 ## How far a counter's drawn rim (the ring in its realm's hue) stands outside
 ## its rect, design px.
 static func outline_px(repo: DataRepository) -> float:
-	return repo.bal("map_army_outline_px")
+	return LookTables.number("map_army_outline_px")
 
 
 ## Draw `markers` (ArmyCounters from layout) on `ci`; each counter whose code is in
@@ -126,7 +126,7 @@ static func draw(ci: CanvasItem, repo: DataRepository, markers: Array, selected:
 	# still tells the counters apart)
 	var token := MapPalette.named("army_count_box")
 	var line := outline_px(repo)
-	var glyph_frac := repo.bal("map_army_glyph_frac")
+	var glyph_frac := LookTables.number("map_army_glyph_frac")
 	var font := UiPalette.body_font()
 	for m: ArmyCounter in markers:
 		ci.draw_rect(m.icon.merge(m.count).grow(line), m.color)

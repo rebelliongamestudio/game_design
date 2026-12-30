@@ -61,7 +61,7 @@ static func bind_spark(m: ShaderMaterial, repo: DataRepository) -> void:
 
 ## Whether the current is drawn at all (ledger_spark_strength 0: no instance).
 static func sparks_on(repo: DataRepository) -> bool:
-	return repo.bal("ledger_spark_strength") > 0.0
+	return LookTables.number("ledger_spark_strength") > 0.0
 
 
 ## A star's seed from its id's hash — the same every run and every redraw,
@@ -89,10 +89,10 @@ static func link_star(id: String, drawn_r: float, selected: bool) -> Color:
 static func custom_of(repo: DataRepository, id: String, alpha: float, selected: bool) -> Color:
 	var c := seed_of(id)
 	if selected:
-		c.b = repo.bal("ledger_spark_selected")
+		c.b = LookTables.number("ledger_spark_selected")
 		c.a = 1.0
 	elif alpha < 1.0:
-		c.b = repo.bal("ledger_spark_dimmed") * pow(clampf(alpha, 0.0, 1.0), 2.2)
+		c.b = LookTables.number("ledger_spark_dimmed") * pow(clampf(alpha, 0.0, 1.0), 2.2)
 	else:
 		c.b = 1.0
 	return c
@@ -102,14 +102,14 @@ static func custom_of(repo: DataRepository, id: String, alpha: float, selected: 
 ## (LedgerHud draws the ring ledger_ring_px wide, `gap_rings` ring widths off
 ## the disc, in design px): the selected star's current starts there.
 static func ring_out_px(repo: DataRepository, gap_rings: float, window_scale: float) -> float:
-	return repo.bal("ledger_ring_px") * (gap_rings + 1.0) * window_scale
+	return LookTables.number("ledger_ring_px") * (gap_rings + 1.0) * window_scale
 
 
 ## The band, in SubViewport px, the selected star's sparks keep to past its
 ## ring: one ring width (at the star's own width they
 ## reached twice its radius out, across its threads and near its name).
 static func ring_band_px(repo: DataRepository, window_scale: float) -> float:
-	return repo.bal("ledger_ring_px") * window_scale
+	return LookTables.number("ledger_ring_px") * window_scale
 
 
 ## The instance buffer of a star MultiMesh: for each id, in order, its laid

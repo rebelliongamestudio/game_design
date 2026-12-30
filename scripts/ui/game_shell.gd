@@ -577,7 +577,7 @@ func army_view() -> bool:
 ## headless run cannot render Terrain3D (tests/session_test.gd). Runs on every
 ## layer change and every screen swap.
 func sync_map_view() -> void:
-	var on := session.kernel.data.bal("map3d_default") > 0.0
+	var on := LookTables.number("map3d_default") > 0.0
 	_map3d_view = on and map3d_available()
 	var screen := reign_screen()
 	if screen != null:

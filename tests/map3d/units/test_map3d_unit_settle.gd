@@ -31,7 +31,7 @@ func test_the_infantry_settles_on_its_steps_with_a_sound_that_does_not_loop() ->
 	assert_not_null(stream)
 	if stream != null:
 		assert_eq(stream.loop_mode, AudioStreamWAV.LOOP_DISABLED)
-		assert_gt(stream.get_length(), repo.bal("map3d_unit_settle_hit_s"), "the clank is inside the file")
+		assert_gt(stream.get_length(), LookTables.number("map3d_unit_settle_hit_s"), "the clank is inside the file")
 
 
 func test_the_horsed_arms_march_to_the_gallop() -> void:
@@ -59,7 +59,7 @@ func _marching_piece(at_s: float) -> Map3DPiece:
 
 func test_a_halt_into_garrison_is_held_once_and_dropped_on_a_new_march() -> void:
 	var repo := SuiteData.repo()
-	repo.balance["map3d_unit_settle_hit_s"] = 0.25
+	LookTables.numbers["map3d_unit_settle_hit_s"] = 0.25
 	var settle := Map3DUnitSettle.new()
 	var piece := _marching_piece(1.0)
 	assert_true(settle.holds(repo, "r", piece, Map3DLayerUnits.GARRISON), "held for the footfall")
@@ -107,7 +107,7 @@ func test_a_halt_drops_on_the_very_next_footfall() -> void:
 	# clip the next footfall (0.64) is 0.08 s off; waiting for a footfall a whole 0.25 s lead away
 	# would hold it to 0.90 (0.6 s of walking in place). The clank, nearer than its lead, starts at once.
 	var repo := SuiteData.repo()
-	repo.balance["map3d_unit_settle_hit_s"] = 0.25
+	LookTables.numbers["map3d_unit_settle_hit_s"] = 0.25
 	var settle := Map3DUnitSettle.new()
 	var piece := _marching_piece(1.2)
 	assert_true(settle.holds(repo, "r", piece, Map3DLayerUnits.GARRISON))

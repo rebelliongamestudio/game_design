@@ -117,7 +117,7 @@ func test_the_layer_shows_the_fires_of_the_settlements_shown() -> void:
 ## each (FrameShare).
 func __layer_of(ctx: Map3DContext, count: int, steps: int) -> Map3DLayerFires:
 	ctx.height_fn = __ground
-	ctx.repo.balance["frame_share_ms"] = 6.0
+	LookTables.numbers["frame_share_ms"] = 6.0
 	ctx.share = add_child_autofree(FrameShare.new(ctx.repo))
 	ctx.share.set_process(false)
 	ctx.share.steps_a_frame = steps
@@ -140,7 +140,7 @@ func __frame(layer: Map3DLayerFires) -> void:
 
 
 func after_each() -> void:
-	SuiteData.repo().balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 
 
 ## Looking for the open ground of many settlements is spread over frames, a settlement a step, and

@@ -106,11 +106,11 @@ static func _shadow(sz: int, offset: Vector2) -> StyleBoxFlat:
 ## height it stops at ui_missive_desk_painting_share of the desk's, shown whole in the middle, so
 ## that the letter under it keeps its room.
 func _fit_desk_painting() -> void:
-	var aspect := session.kernel.data.bal("ui_missive_desk_painting_aspect")
+	var aspect := LookTables.number("ui_missive_desk_painting_aspect")
 	if aspect <= 0.0:
 		return
 	var h: float = %DeskPainting.size.x / aspect
-	var most: float = %Letter.size.y * session.kernel.data.bal("ui_missive_desk_painting_share")
+	var most: float = %Letter.size.y * LookTables.number("ui_missive_desk_painting_share")
 	%DeskPainting.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if h > most else TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	h = minf(h, most)
 	if not is_equal_approx(%DeskPainting.custom_minimum_size.y, h):
@@ -125,7 +125,7 @@ func __fit_orders() -> void:
 	var free: float = %Letter.size.y + %OrdersScroll.custom_minimum_size.y - %Letter.get_combined_minimum_size().y \
 		- %LetterFacts.get_combined_minimum_size().y
 	var h := minf(%LetterOrders.get_combined_minimum_size().y,
-		maxf(free, %Letter.size.y * session.kernel.data.bal("ui_missive_orders_share")))
+		maxf(free, %Letter.size.y * LookTables.number("ui_missive_orders_share")))
 	if not is_equal_approx(%OrdersScroll.custom_minimum_size.y, h):
 		%OrdersScroll.custom_minimum_size.y = h
 

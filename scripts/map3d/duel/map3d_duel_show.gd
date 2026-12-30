@@ -163,13 +163,13 @@ func __begin(row: BattleMapView.DuelShow, crown: Map3DPiece, enemy: Map3DPiece) 
 		u = MapCoords.facing_vector(crown.battle.facing_deg)
 	var mid := (fronts[0] + fronts[1]) / 2.0
 	__riders = champions
-	var spacing := Map3DDuel.pair_spacing(__riders[0].duellist, __riders[1].duellist, repo.bal("map3d_duel_close_h"),
-		repo.bal("map3d_melee_press_h"), repo.bal("map3d_melee_skin_m"))
+	var spacing := Map3DDuel.pair_spacing(__riders[0].duellist, __riders[1].duellist, LookTables.number("map3d_duel_close_h"),
+		LookTables.number("map3d_melee_press_h"), LookTables.number("map3d_melee_skin_m"))
 	var clear := __riders[0].length  # a horse's length off each front
 	var width := __riders[0].width
-	var ride := repo.bal("map3d_duel_ride_s")
-	var turn := repo.bal("map3d_duel_turn_s")
-	var run := maxf(repo.bal("map3d_duel_pass_s") - turn - __exchange(__riders[0], "BLOCK").end, 0.0) / 2.0
+	var ride := LookTables.number("map3d_duel_ride_s")
+	var turn := LookTables.number("map3d_duel_turn_s")
+	var run := maxf(LookTables.number("map3d_duel_pass_s") - turn - __exchange(__riders[0], "BLOCK").end, 0.0) / 2.0
 	# the lists' half length: what a natural gallop covers in a pass's run, at most the ground between the lines
 	var half := clampf(__riders[0].gallop * run, 0.0, maxf(fronts[0].distance_to(fronts[1]) / 2.0 - clear - spacing / 2.0, 0.0))
 	var passes := maxi(row.passes, 1)
@@ -212,7 +212,7 @@ func __begin(row: BattleMapView.DuelShow, crown: Map3DPiece, enemy: Map3DPiece) 
 	__calls = [Call.new(0.0, "HORN"), Call.new(t, "CHEER" if won == 0 else "GROAN")]  # at the fate: his man won, or fell
 	__cheer.clear()
 	__cheer.add(repo, crown if won == 0 else enemy, row.crown_code if won == 0 else row.enemy_code, t)
-	__end = minf(__end, repo.bal("map3d_duel_show_s"))
+	__end = minf(__end, LookTables.number("map3d_duel_show_s"))
 	__pose()
 
 
@@ -249,8 +249,8 @@ func __exchange(rider: Map3DDuelRider, reply: String) -> Map3DDuel.Timing:
 func __fate(fate: String, won: int, t: float, fronts: Array[Vector2], u: Vector2, clear: float) -> void:
 	var repo := __ctx.repo
 	var lost := 1 - won
-	var turn := repo.bal("map3d_duel_turn_s")
-	var after := t + repo.bal("map3d_duel_fate_s")
+	var turn := LookTables.number("map3d_duel_turn_s")
+	var after := t + LookTables.number("map3d_duel_fate_s")
 	var across := Vector2(-u.y, u.x)
 	var lane := func(i: int) -> Vector2: return across * (__riders[i].last_xz() - (fronts[0] + fronts[1]) / 2.0).dot(across)
 	var home: Array[Vector2] = [fronts[0] + u * clear + lane.call(0), fronts[1] - u * clear + lane.call(1)]
@@ -276,7 +276,7 @@ func __fate(fate: String, won: int, t: float, fronts: Array[Vector2], u: Vector2
 					var who := lost if i == 0 else won
 					var walk_s := __riders[who].last_xz().distance_to(to[i] + lane.call(who)) / maxf(__riders[who].walk, 0.0001)
 					after = maxf(after, t + turn + walk_s)
-				after = minf(after, maxf(repo.bal("map3d_duel_show_s") - repo.bal("map3d_duel_return_s"), t + repo.bal("map3d_duel_fate_s")))
+				after = minf(after, maxf(LookTables.number("map3d_duel_show_s") - LookTables.number("map3d_duel_return_s"), t + LookTables.number("map3d_duel_fate_s")))
 			for i in 2:
 				var who := lost if i == 0 else won
 				__riders[who].ride_to(t + turn, __riders[who].last_xz())
@@ -284,7 +284,7 @@ func __fate(fate: String, won: int, t: float, fronts: Array[Vector2], u: Vector2
 				if fate == "captured":  # led away at a walk, his captor beside him
 					__riders[who].walks_at = t + turn
 			back = [] if fate == "captured" else [won]
-	var end := after + repo.bal("map3d_duel_return_s")
+	var end := after + LookTables.number("map3d_duel_return_s")
 	for i: int in back:
 		__riders[i].ride_to(after + (turn if fate == "wounded" else 0.0), __riders[i].last_xz())
 		__riders[i].ride_to(end, home[i])
@@ -301,7 +301,7 @@ func __pose() -> void:
 		else:
 			rider.play(repo, __t, speed)
 		if __t >= rider.fades_at:
-			Map3DCourierRide.apply(rider.look, Map3DFall.alpha(__t - rider.fades_at, repo.bal("map3d_fall_hold_s"), repo.bal("map3d_fall_fade_s")))
+			Map3DCourierRide.apply(rider.look, Map3DFall.alpha(__t - rider.fades_at, LookTables.number("map3d_fall_hold_s"), LookTables.number("map3d_fall_fade_s")))
 	while not __blows.is_empty() and __blows[0].at <= __t:
 		var blow: Landing = __blows.pop_front()
 		__land(__riders[blow.striker].duellist, __riders[1 - blow.striker].duellist, blow.kind)

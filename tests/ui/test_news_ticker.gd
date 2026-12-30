@@ -38,7 +38,7 @@ func test_ticker_hidden_on_menu_and_a_paper_slip_between_the_bookmarks_in_game()
 		if b != null and b.visible:
 			assert_false(rect.intersects(b.get_global_rect()), "clear of the " + tab + " bookmark")
 	assert_true(bg.get_theme_stylebox("panel") is PaperStyle, "the slip is paper")
-	assert_almost_eq(ticker.speed(), session.kernel.data.bal("news_ticker_speed"), 0.001,
+	assert_almost_eq(ticker.speed(), LookTables.number("news_ticker_speed"), 0.001,
 		"crawl speed is balance data, not a hardcoded constant")
 
 func test_published_news_joins_the_crawl_and_moves_leftward() -> void:
@@ -106,7 +106,7 @@ func test_works_are_announced_at_their_milestones() -> void:
 	var got: Array = []
 	var handler := func(m: Dictionary) -> void: got.append(Words.text(session.kernel.names, m))
 	session.news_published.connect(handler)
-	session.kernel.data.balance["time_day_seconds"] = 0.001
+	LookTables.numbers["time_day_seconds"] = 0.001
 	session.clock.set_speed(1)
 	for i in 30:
 		await wait_process_frames(1)
@@ -114,7 +114,7 @@ func test_works_are_announced_at_their_milestones() -> void:
 		if not ManorBuildings.is_building(session.kernel.state, cell, "chapel"):
 			break
 	session.clock.set_speed(0)
-	session.kernel.data.balance["time_day_seconds"] = 1.0
+	LookTables.numbers["time_day_seconds"] = 1.0
 	session.news_published.disconnect(handler)
 	var joined := "\n".join(got)
 	assert_string_contains(joined, "is 30% done")
@@ -152,7 +152,7 @@ func test_a_newly_idle_building_is_announced() -> void:
 	var got: Array = []
 	var handler := func(m: Dictionary) -> void: got.append(Words.text(session.kernel.names, m))
 	session.news_published.connect(handler)
-	session.kernel.data.balance["time_day_seconds"] = 0.001
+	LookTables.numbers["time_day_seconds"] = 0.001
 	session.clock.set_speed(1)
 	for i in 30:
 		await wait_process_frames(1)
@@ -160,7 +160,7 @@ func test_a_newly_idle_building_is_announced() -> void:
 		if session.kernel.state.tick > tick:
 			break
 	session.clock.set_speed(0)
-	session.kernel.data.balance["time_day_seconds"] = 1.0
+	LookTables.numbers["time_day_seconds"] = 1.0
 	session.news_published.disconnect(handler)
 	for i in need.size():
 		session.kernel.data.manor_buildings["smithy"].inputs[i].units = int(need[i])

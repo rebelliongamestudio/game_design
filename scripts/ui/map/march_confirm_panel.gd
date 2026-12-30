@@ -302,7 +302,7 @@ func place_near(global_px: Vector2, route := Rect2(), map := Rect2(), blocked: A
 			Vector2(inner.end.x - box.x, inner.get_center().y - box.y * 0.5)])
 	var room := map.grow(-gap).intersection(view) if map.has_area() else view
 	var keep := route.grow(gap * 2.0)
-	var route_weight := session.kernel.data.bal("war_confirm_route_weight")
+	var route_weight := LookTables.number("war_confirm_route_weight")
 	var best := Vector2.ZERO
 	var best_cost := INF
 	for spot: Vector2 in spots:

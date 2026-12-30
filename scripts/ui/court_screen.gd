@@ -110,7 +110,7 @@ func _ready() -> void:
 	log_box = %LogBox
 	suggestions_box = %SuggestionsBox
 	free_text = %FreeText
-	free_text.max_length = int(session.kernel.data.bal("prompt_max_chars"))
+	free_text.max_length = int(LookTables.number("prompt_max_chars"))
 	free_text.text_submitted.connect(_on_free_text_submitted)
 	free_text.visible = session.has_model()   # without one nobody can read the line in the king's hand
 	_map_right = %MapPanel.offset_right

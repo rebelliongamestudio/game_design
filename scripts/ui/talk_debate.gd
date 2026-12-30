@@ -80,7 +80,7 @@ func play(beat: ConversationBeats.OfDebate) -> void:
 	if not settled[0]:
 		__waited = beat
 		__stage._fit_sheet()
-		__stage.get_tree().create_timer(__stage.session.kernel.data.bal("ui_debate_wait_s")).timeout.connect(settle.bind(null))
+		__stage.get_tree().create_timer(LookTables.number("ui_debate_wait_s")).timeout.connect(settle.bind(null))
 
 
 func __speak(beat: ConversationBeats.OfDebate) -> void:

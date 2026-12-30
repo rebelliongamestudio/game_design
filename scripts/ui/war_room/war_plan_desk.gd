@@ -254,7 +254,7 @@ func _open_form(pack: Vector2, at: Vector2) -> void:
 	_form_at = pack
 	var side := session.kernel.war_room.side_at(pack, _last_side)
 	_form.open_at(_origin() + at, _bounds(), String(WarPlans.arms(session.kernel.data)[0]),
-		int(session.kernel.data.bal("war_plan_heads_default")), side)
+		int(LookTables.number("war_plan_heads_default")), side)
 
 
 ## The form's live figure lines for a would-be piece at the form's point.
@@ -361,7 +361,7 @@ func _on_chosen(id: String) -> void:
 
 ## A rake's tip near a supposed piece: its lines after the ground's.
 func contact_lines(code: String, pack: Vector2) -> Array:
-	var p := session.kernel.plans.paper().piece_near(session.kernel.data, pack, session.kernel.data.bal("war_plan_contact_km"))
+	var p := session.kernel.plans.paper().piece_near(session.kernel.data, pack, LookTables.number("war_plan_contact_km"))
 	if p == null:
 		return []
 	var out: Array = [{"text": "", "kind": "rule"}]

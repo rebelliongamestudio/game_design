@@ -108,7 +108,7 @@ func _num(key: String, fallback: float) -> float:
 ## the window that speaks comes last. The map sheet waits under the flying one
 ## for the crossfade.
 func _hide_pieces() -> void:
-	var slide := _num("ui_landing_ui_slide_px", 48.0)
+	var slide := LookTables.number("ui_landing_ui_slide_px")
 	var view := get_viewport_rect().size
 	var nodes: Array[Control] = []
 	for c in screen.get_children():
@@ -126,8 +126,8 @@ func _hide_pieces() -> void:
 		sides[n] = _side_of(n.get_global_rect(), view)
 	nodes.sort_custom(func(a: Control, b: Control) -> bool:
 		return int(order[sides[a]]) < int(order[sides[b]]))
-	var at := _num("ui_landing_ui_start_s", 0.8)
-	var step := _num("ui_landing_ui_stagger_s", 0.09)
+	var at := LookTables.number("ui_landing_ui_start_s")
+	var step := LookTables.number("ui_landing_ui_stagger_s")
 	var from := {"top": Vector2(0, -slide), "left": Vector2(-slide, 0),
 		"bottom": Vector2(0, slide), "right": Vector2(slide, 0)}
 	var i := 0
@@ -135,7 +135,7 @@ func _hide_pieces() -> void:
 		var when := at + step * float(i)
 		var off: Vector2 = from[sides[n]]
 		if n.name == "AudienceLayer":
-			when = _total() + _num("ui_landing_voice_after_s", 0.3)  # the voice last, the sheet seen down
+			when = _total() + LookTables.number("ui_landing_voice_after_s")  # the voice last, the sheet seen down
 			off = Vector2(0, slide * 0.4)
 		else:
 			i += 1
@@ -166,15 +166,15 @@ func _rest_pieces() -> void:
 		piece.place = piece.node.position
 
 func _total() -> float:
-	return _num("ui_landing_lift_s", 0.35) + _num("ui_landing_carry_s", 0.85) \
-		+ _num("ui_landing_settle_s", 0.25) + _num("ui_landing_cross_s", 0.3)
+	return LookTables.number("ui_landing_lift_s") + LookTables.number("ui_landing_carry_s") \
+		+ LookTables.number("ui_landing_settle_s") + LookTables.number("ui_landing_cross_s")
 
 func _process(delta: float) -> void:
 	_t += minf(delta, 0.05)  # a hitch slows the sheet, never skips it
-	var arriving_s := maxf(_num("ui_landing_ui_s", 0.45), 0.01)
+	var arriving_s := maxf(LookTables.number("ui_landing_ui_s"), 0.01)
 	for piece in _pieces:
 		piece.show_at(clampf((_t - piece.at) / arriving_s, 0.0, 1.0))
-	var cross_at := _total() - _num("ui_landing_cross_s", 0.3)
+	var cross_at := _total() - LookTables.number("ui_landing_cross_s")
 	if _map_panel != null and is_instance_valid(_map_panel):
 		# the real sheet is whole under the laid one, which then fades off it
 		# (two half-faded sheets let the table through)
@@ -193,12 +193,12 @@ func _finish() -> void:
 
 ## How the sheet is held at `t`.
 func pose(t: float) -> Pose:
-	var lift_s := _num("ui_landing_lift_s", 0.35)
-	var carry_s := _num("ui_landing_carry_s", 0.85)
-	var settle_s := _num("ui_landing_settle_s", 0.25)
+	var lift_s := LookTables.number("ui_landing_lift_s")
+	var carry_s := LookTables.number("ui_landing_carry_s")
+	var settle_s := LookTables.number("ui_landing_settle_s")
 	var full := Rect2(Vector2.ZERO, size)
-	var held := _scaled(full, _num("ui_landing_lift_scale", 0.92))
-	var tilt := deg_to_rad(_num("ui_landing_tilt_deg", -2.5))
+	var held := _scaled(full, LookTables.number("ui_landing_lift_scale"))
+	var tilt := deg_to_rad(LookTables.number("ui_landing_tilt_deg"))
 	if t < lift_s:
 		var k_lift := _smooth(t / lift_s)
 		return Pose.new(_lerp_rect(full, held, k_lift), tilt * k_lift, k_lift, k_lift)
@@ -209,7 +209,7 @@ func pose(t: float) -> Pose:
 	t -= carry_s
 	var k := clampf(t / maxf(settle_s, 0.01), 0.0, 1.0)
 	# the moment it meets the wood: a touch past its place, then home
-	var give := sin(k * PI) * _num("ui_landing_give", 0.012)
+	var give := sin(k * PI) * LookTables.number("ui_landing_give")
 	return Pose.new(_scaled(_target, 1.0 + give), 0.0, 0.0, 1.0)
 
 func _draw() -> void:
@@ -220,8 +220,8 @@ func _draw() -> void:
 		return
 	var held := pose(_t)
 	var r := held.rect
-	var cross_at := _total() - _num("ui_landing_cross_s", 0.3)
-	var alpha := 1.0 - clampf((_t - cross_at) / maxf(_num("ui_landing_cross_s", 0.3), 0.01), 0.0, 1.0)
+	var cross_at := _total() - LookTables.number("ui_landing_cross_s")
+	var alpha := 1.0 - clampf((_t - cross_at) / maxf(LookTables.number("ui_landing_cross_s"), 0.01), 0.0, 1.0)
 	if alpha <= 0.0:
 		return
 	var lift := held.lift
@@ -231,7 +231,7 @@ func _draw() -> void:
 	var fading := alpha < 1.0  # down on the real sheet: only the print fades off it
 	# the shadow: farther, wider and fainter while it is held up, close and
 	# dark once down — many faint layers, never one hard band
-	var off := Vector2(WarTable.num("ui_table_shadow_dx", 6.0), WarTable.num("ui_table_shadow_dy", 10.0)) * (0.5 + 2.5 * lift)
+	var off := Vector2(LookTables.number("ui_table_shadow_dx"), LookTables.number("ui_table_shadow_dy")) * (0.5 + 2.5 * lift)
 	var soft := 5.0 + 30.0 * lift
 	var layers := 0 if fading else 8
 	var core := alpha * (0.34 - 0.14 * lift) / 4.0
@@ -250,10 +250,10 @@ func _draw() -> void:
 	# the map printed on it: the title's last frame, then the map itself
 	# (live, as it is carried down), cut to the sheet's shape
 	var inner := local.grow(-m)
-	var lift_s := _num("ui_landing_lift_s", 0.35)
+	var lift_s := LookTables.number("ui_landing_lift_s")
 	var live_k := 0.0
 	if _live != null:
-		live_k = _smooth((_t - lift_s) / maxf(_num("ui_landing_carry_s", 0.85) * 0.4, 0.01))
+		live_k = _smooth((_t - lift_s) / maxf(LookTables.number("ui_landing_carry_s") * 0.4, 0.01))
 	if live_k < 1.0:
 		_print_map(frame, inner, alpha)
 	if live_k > 0.0:
@@ -286,4 +286,4 @@ static func _lerp_rect(a: Rect2, b: Rect2, k: float) -> Rect2:
 
 ## Test seam.
 func finished_at() -> float:
-	return _total() + _num("ui_landing_voice_after_s", 0.3) + _num("ui_landing_ui_s", 0.45)
+	return _total() + LookTables.number("ui_landing_voice_after_s") + LookTables.number("ui_landing_ui_s")

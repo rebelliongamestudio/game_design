@@ -67,7 +67,7 @@ func test_a_new_star_starts_round_its_home() -> void:
 	picture.stars.append(_star("manor:2", "economy", 0, "province:p"))
 	lay.setup(repo, picture)
 	var d := (lay.pos["manor:2"] as Vector3).distance_to(lay.pos["province:p"])
-	assert_lt(d, 3.0 * repo.bal("ledger_galaxy_rest_m"), "a newly opened manor appears by its province")
+	assert_lt(d, 3.0 * LookTables.number("ledger_galaxy_rest_m"), "a newly opened manor appears by its province")
 
 
 func test_a_pinned_star_stays_where_it_is_held() -> void:
@@ -109,7 +109,7 @@ func test_the_clusters_settle_apart() -> void:
 ## the clusters settle nearer (they still read apart, above), and a hub's
 ## springs lengthen with its links so no two stars' drawn discs touch.
 func test_other_clusters_push_less_and_no_court_discs_touch() -> void:
-	assert_lt(repo.bal("ledger_galaxy_cross_repel"), 1.0, "another cluster's stars push less")
+	assert_lt(LookTables.number("ledger_galaxy_cross_repel"), 1.0, "another cluster's stars push less")
 	var s := SuiteData.campaign(repo, 42)
 	var g := Ledger.galaxy(repo, s, {})
 	var lay := LedgerGalaxyLayout.new()
@@ -125,7 +125,7 @@ func test_other_clusters_push_less_and_no_court_discs_touch() -> void:
 		by[n.id] = n
 		if n.cluster == "court":
 			court.append(n.id)
-	var draw := repo.bal("ledger_star_draw_scale")
+	var draw := LookTables.number("ledger_star_draw_scale")
 	for a in court.size():
 		for b in range(a + 1, court.size()):
 			var ra := LedgerGalaxyLayout.size_of(repo, by[court[a]], int(deg.get(court[a], 0))) * draw
@@ -136,14 +136,14 @@ func test_other_clusters_push_less_and_no_court_discs_touch() -> void:
 
 func test_a_star_is_sized_by_its_kind() -> void:
 	var pool := LedgerGalaxyLayout.size_of(repo, _star("gold"), 30)
-	assert_eq(pool, repo.bal("ledger_star_pool"), "a pool is one fixed size")
+	assert_eq(pool, LookTables.number("ledger_star_pool"), "a pool is one fixed size")
 	var small := LedgerGalaxyLayout.size_of(repo, _star("character"), 1)
 	var big := LedgerGalaxyLayout.size_of(repo, _star("character"), 16)
 	assert_lt(small, big, "more links, a bigger star")
 	var prov := LedgerGalaxyLayout.size_of(repo, _star("province", "", 36), 1)
 	assert_gt(prov, small, "a province grows with what it folds")
 	assert_lte(LedgerGalaxyLayout.size_of(repo, _star("province", "", 9999), 999),
-		repo.bal("ledger_star_max"))
+		LookTables.number("ledger_star_max"))
 
 
 ## The budget: a frame's share of the settle runs at least one pass
@@ -171,15 +171,15 @@ func test_a_changed_redraw_keeps_the_survivors_and_settles_briefly() -> void:
 	var lay := LedgerGalaxyLayout.new()
 	var picture := _picture()
 	lay.setup(repo, picture)
-	assert_eq(lay.passes_left, int(repo.bal("ledger_galaxy_passes")), "the first draw settles fully")
+	assert_eq(lay.passes_left, int(LookTables.number("ledger_galaxy_passes")), "the first draw settles fully")
 	lay.step(lay.passes_left)
 	var before: Dictionary = lay.pos.duplicate()
 	picture.stars.append(_star("manor:2", "economy", 0, "province:p"))
 	lay.setup(repo, picture)
 	for id: String in before:
 		assert_eq(lay.pos[id], before[id], "a survivor keeps its place: " + id)
-	assert_eq(lay.passes_left, int(repo.bal("ledger_galaxy_resettle_passes")), "a short settle")
-	assert_lt(repo.bal("ledger_galaxy_resettle_passes"), repo.bal("ledger_galaxy_passes"))
+	assert_eq(lay.passes_left, int(LookTables.number("ledger_galaxy_resettle_passes")), "a short settle")
+	assert_lt(LookTables.number("ledger_galaxy_resettle_passes"), LookTables.number("ledger_galaxy_passes"))
 	lay.step(5)
 	var left := lay.passes_left
 	lay.setup(repo, picture)
@@ -191,7 +191,7 @@ func test_a_pin_on_a_settled_chart_runs_a_share_of_the_settle() -> void:
 	lay.setup(repo, _picture())
 	lay.step(lay.passes_left)
 	lay.pin("character:c0", Vector3(1, 2, 3))
-	assert_eq(lay.passes_left, int(repo.bal("ledger_galaxy_passes") * repo.bal("ledger_galaxy_pin_share")))
+	assert_eq(lay.passes_left, int(LookTables.number("ledger_galaxy_passes") * LookTables.number("ledger_galaxy_pin_share")))
 
 
 ## Past ledger_galaxy_grid_min_stars a pass repels only
@@ -201,12 +201,12 @@ func test_a_pin_on_a_settled_chart_runs_a_share_of_the_settle() -> void:
 func test_the_grid_pass_is_the_all_pairs_pass_within_its_reach() -> void:
 	var s := SuiteData.campaign(repo, 42)
 	var g := Ledger.galaxy(repo, s, {})
-	repo.balance["ledger_galaxy_grid_min_stars"] = float(g.stars.size() + 1)
+	LookTables.numbers["ledger_galaxy_grid_min_stars"] = float(g.stars.size() + 1)
 	var a := LedgerGalaxyLayout.new()
 	a.setup(repo, g)
 	a.step(20)
-	repo.balance["ledger_galaxy_grid_min_stars"] = 0.0
-	repo.balance["ledger_galaxy_repel_cutoff_m"] = 100000.0
+	LookTables.numbers["ledger_galaxy_grid_min_stars"] = 0.0
+	LookTables.numbers["ledger_galaxy_repel_cutoff_m"] = 100000.0
 	var b := LedgerGalaxyLayout.new()
 	b.setup(repo, g)
 	b.step(20)
@@ -215,7 +215,7 @@ func test_the_grid_pass_is_the_all_pairs_pass_within_its_reach() -> void:
 
 
 func test_the_grid_layout_is_deterministic() -> void:
-	repo.balance["ledger_galaxy_grid_min_stars"] = 0.0
+	LookTables.numbers["ledger_galaxy_grid_min_stars"] = 0.0
 	var s := SuiteData.campaign(repo, 42)
 	var g := Ledger.galaxy(repo, s, {})
 	var a := LedgerGalaxyLayout.new()
@@ -229,7 +229,7 @@ func test_the_grid_layout_is_deterministic() -> void:
 
 
 func test_the_grid_layout_still_separates_the_clusters() -> void:
-	repo.balance["ledger_galaxy_grid_min_stars"] = 0.0
+	LookTables.numbers["ledger_galaxy_grid_min_stars"] = 0.0
 	var s := SuiteData.campaign(repo, 42)
 	var all := {}
 	for code: String in MapOwnership.provinces_of(repo, s, repo.resolve_realm("player_realm")):
@@ -261,7 +261,7 @@ func test_the_grid_layout_still_separates_the_clusters() -> void:
 	var close := 0
 	for i in ids.size():
 		for j in range(i + 1, ids.size()):
-			if (lay.pos[ids[i]] as Vector3).distance_to(lay.pos[ids[j]]) < repo.bal("ledger_star_min"):
+			if (lay.pos[ids[i]] as Vector3).distance_to(lay.pos[ids[j]]) < LookTables.number("ledger_star_min"):
 				close += 1
 	@warning_ignore("integer_division")
 	assert_lt(close, ids.size() / 20, "hardly any two stars on top of each other")

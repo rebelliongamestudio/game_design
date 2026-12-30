@@ -141,7 +141,7 @@ func test_roof_mount_is_a_real_mesh_vertex() -> void:
 func test_distant_conquest_does_not_hide_city_flag_after_zooming_back() -> void:
 	var repo := SuiteData.repo()
 	var context := Map3DContext.new(repo, {})
-	context.cam.distance = repo.bal("map3d_lod_houses_m") * 2.0
+	context.cam.distance = LookTables.number("map3d_lod_houses_m") * 2.0
 	var houses := Map3DLayerHouses.new()
 	add_child_autofree(houses)
 	houses.bind(context, context.cam, context.game)
