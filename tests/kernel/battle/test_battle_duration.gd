@@ -376,7 +376,7 @@ func test_a_blocked_withdrawal_replans_without_charging_its_cost_again() -> void
 	assert_true(BattleRetreat.start_retreat(repo, state, code, b))
 	var food := entry.supplies
 	var morale := entry.morale
-	BattleContacts.halt(state, code)
+	ArmyRoute.halt(state, code)
 	assert_true(BattleRetreat.start_retreat(repo, state, code, b))
 	assert_eq(entry.order, ArmySystem.ORDER_MARCH, "a clearance halt must not permanently strand a withdrawal")
 	assert_eq(entry.supplies, food)

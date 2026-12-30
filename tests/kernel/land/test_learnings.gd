@@ -237,11 +237,11 @@ func test_the_knights_oath_lets_the_crowns_men_stand_longer() -> void:
 	var at := int(f.repo.bal("battle_break_morale"))
 	Regiment.edit_of(f.state, ours).morale = at
 	Regiment.edit_of(f.state, theirs).morale = at
-	assert_true(BattleBreak.worn(f.repo, f.state, ours))
+	assert_true(MilitaryQuality.worn(f.repo, f.state, ours))
 	SuiteData.master(repo, f.state, "knights_oath")
 	assert_eq([MilitaryQuality.break_morale(f.repo, f.state, ours), MilitaryQuality.break_morale(f.repo, f.state, theirs)], [14, 20])
-	assert_false(BattleBreak.worn(f.repo, f.state, ours))
-	assert_true(BattleBreak.worn(f.repo, f.state, theirs))
+	assert_false(MilitaryQuality.worn(f.repo, f.state, ours))
+	assert_true(MilitaryQuality.worn(f.repo, f.state, theirs))
 
 
 ## A charge of the crown's horse costs the block it meets 15% more; a foe's costs what it did.
