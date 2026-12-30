@@ -260,7 +260,6 @@ func _king_besieged() -> void:
 	mind.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, state)
 	state.sieges.clear()
-	mind.siege_id = ""
 	SiegeOpening.ensure_for(repo, state, main)
 	_break_the_wall()
 	Play.storm_rest(repo, 0)

@@ -349,7 +349,7 @@ var regiments: Dictionary[String, Regiment] = {}
 ## reads both.
 var foes: Dictionary[String, Regiment] = {}
 ## The enemy hosts' minds (EnemyAi), each from its host's camp_day: host code -> {mode, target_kind,
-## target_id, think_day, plunder, siege_id (the record in `sieges` it is in),
+## target_id, think_day, plunder,
 ## kept_home (why it stayed home on its appear_day: "tribute" / "road_closed",
 ## ForeignCourts.keeps_home), returns (how often it came home to set out again, EnemyMuster), and what the war beats read of it (WarBeats)},
 ## ints, strings and an array of ids.
@@ -501,7 +501,7 @@ var resume_speed := 0
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion. What
 ## `from_dict` still converts of versions before 16 is for no save that loads, and goes.
-const SAVE_VERSION := 16
+const SAVE_VERSION := 17
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 ## The flag by which the story said, before version 13, that somebody was held -> whom.
