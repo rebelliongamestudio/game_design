@@ -4,20 +4,8 @@ extends SessionTest
 ## land picks the manor. The fixture world has no Terrain3D — the shader patch is skipped there — so these
 ## tests hold the LUT, the edges and the picking.
 
-const RunDir := preload("res://tests/run_dir.gd")
-var _fixture := RunDir.dir("map3d_manor_themes").path_join("test_map3d_themes_world.tscn")
-const WORLD := {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0],
-	"pack_px": [2560, 929], "sea_y": 5.0}
-
-
-func before_all() -> void:
-	var root := Node3D.new()
-	root.name = "Fixture"
-	root.set_meta("map3d_world", WORLD)
-	var packed := PackedScene.new()
-	packed.pack(root)
-	ResourceSaver.save(packed, _fixture)
-	root.free()
+const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
+var _fixture := FixtureWorld.empty()
 
 
 func before_each() -> void:
@@ -158,7 +146,7 @@ func test_hovering_a_manor_names_it_and_its_holder() -> void:
 	v.set_manor_theme("manors")
 	var cell := _crown_cell()
 	v._picker.hover_pick(MapTarget.manor(cell), Vector2(100, 100))
-	assert_eq(v._picker.hover_tooltip(), MapManors.label_of(session.kernel.data, cell))
+	assert_eq(v._picker.hover_tooltip(), ManorPlace.label_of(session.kernel.data, cell))
 	assert_eq(v._picker.hovered_kingdom(), session.kernel.data.resolve_realm("player_realm"))
 	assert_eq(MapTargets.realm_in(session.kernel.data, MapTarget.manor(cell), session.kernel.state),
 		session.kernel.data.resolve_realm("player_realm"))

@@ -290,7 +290,7 @@ func test_a_third_of_its_men_beaten_sends_it_home_from_its_camp_at_once() -> voi
 	assert_eq(EnemyAi.should_retreat(repo, s, main), EnemyAi.BEATEN)
 	var events := EnemyAi.step_day(repo, s)
 	assert_eq(s.ai_hosts[main].mode, HostMind.MODE_RETREAT)
-	assert_eq(events.filter(func(e: Dictionary) -> bool: return e.get("host", "") == main)[0]["why"], EnemyAi.BEATEN)
+	assert_eq((events.filter(func(e: HostNews) -> bool: return e.host == main)[0] as HostNews.Turn).why, EnemyAi.BEATEN)
 
 
 ## They count as they came: men lost in the fight do not make the loss smaller.

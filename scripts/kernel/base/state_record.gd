@@ -78,6 +78,10 @@ class Plan:
 	var scalars: Array[StringName] = []   ## numbers, texts, flags: a value is its own copy
 	var plain: Array[StringName] = []     ## arrays, dictionaries, and what may be either
 	var nested: Array[StringName] = []    ## parts and flat
+	## The names of `always` again, for the same reason, and beside each the type of a number, a text
+	## or a flag (scalars), -1 for any other.
+	var always_names: Array[StringName] = []
+	var always_types: PackedInt32Array = []
 	var flat_keys: Dictionary[String, Array] = {}   ## a flat part's row keys
 
 
@@ -236,10 +240,16 @@ func to_dict() -> Dictionary:
 func read(d: Dictionary) -> void:
 	var plan := __plan()
 	var known := 0
-	for field in plan.always:
-		if d.has(field):
-			known += 1
-			__take(field, d[field])
+	for i in plan.always.size():
+		var field := plan.always[i]
+		if not d.has(field):
+			continue
+		known += 1
+		var saved: Variant = d[field]
+		if typeof(saved) == plan.always_types[i]:   # most are: a text, or a number the state has made whole
+			set(plan.always_names[i], saved)
+		else:
+			__take(field, saved)
 	for field in plan.sometimes:
 		if d.has(field):
 			known += 1
@@ -435,6 +445,9 @@ func __plan_of_class() -> Plan:
 				plan.scalars.append(field)
 		plan.flat = _flat()
 		plan.nested.assign(plan.parts + plan.flat)
+		plan.always_names.assign(plan.always)
+		for field in plan.always_names:
+			plan.always_types.append(types[String(field)] if field in plan.scalars else -1)
 		for field in plan.flat:
 			var part: StateRecord = _new_part(field)
 			plan.flat_keys[field] = part.row_keys()

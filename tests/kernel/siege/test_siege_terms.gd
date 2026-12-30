@@ -52,7 +52,7 @@ func _request(more := {}) -> ActionRequest:
 
 
 func _told(kind: String) -> Array:
-	return siege.engine.day_siege.filter(func(e: Dictionary) -> bool: return e.get("kind", "") == "siege_ours_" + kind)
+	return siege.engine.day_siege.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_" + kind)
 
 
 # --- What the town answers ---------------------------------------------------------
@@ -139,7 +139,7 @@ func test_the_gates_open_the_same_day_and_the_garrison_leaves() -> void:
 	siege.day()
 	assert_eq(_told("taken").size(), 1)
 	assert_eq(_told("taken")[0]["terms"], "armed")
-	assert_false(_told("taken")[0].has("yielded"))
+	assert_eq(_told("taken")[0].yielded, 0)
 	assert_eq(int(_told("taken")[0]["sack"]), 0, "the town was promised it")
 	assert_eq(MapOwnership.town_holder(repo, state, town), repo.resolve_realm("player_realm"))
 	assert_true(state.prisoner_batches.is_empty(), "nobody is taken")
@@ -173,9 +173,9 @@ func test_without_the_gold_the_agreement_is_off() -> void:
 	Siege.edit_of(state, _id()).put_terms(_offer("armed", 0, 10), state.absolute_day(), false)
 	Siege.edit_of(state, _id()).write_terms().agree(state.absolute_day(), ArmyGround.defenders_of(repo, state, town))
 	state.metrics["treasury"] = 5
-	var events := []
+	var events: Array[WarNews] = []
 	assert_false(SiegeTerms.day(repo, state, _id(), "siege_ours_", "", events))
-	assert_eq(Msg.key_of(events[0]["reason"]), "siege.terms.off.gold")
+	assert_eq(Msg.key_of((events[0] as SiegeNews.Terms).reason), "siege.terms.off.gold")
 	assert_false(siege.record().has_agreed())
 
 
@@ -261,7 +261,7 @@ func _own_town() -> String:
 
 
 func _of(events: Array, kind: String) -> Array:
-	return events.filter(func(e: Dictionary) -> bool: return e.get("kind", "") == kind)
+	return events.filter(func(e: WarNews) -> bool: return e.get("kind") == kind)
 
 
 ## The law on yielding binds his commanders, not the crown: the terms are put to the player all the same.
@@ -376,9 +376,9 @@ func test_help_from_outside_undoes_what_was_agreed() -> void:
 	var help: String = Play.land_regiments(repo, 200)[0]
 	Play.place(repo, state, help, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	assert_eq(SiegeTerms.help_at(repo, state, state.sieges[_id()]), [help])
-	var events := []
+	var events: Array[WarNews] = []
 	assert_false(SiegeTerms.day(repo, state, _id(), "siege_", main, events))
-	assert_eq(Msg.key_of(events[0]["reason"]), "siege.terms.off.relieved")
+	assert_eq(Msg.key_of((events[0] as SiegeNews.Terms).reason), "siege.terms.off.relieved")
 	assert_false(state.sieges[_id()].has_agreed())
 
 

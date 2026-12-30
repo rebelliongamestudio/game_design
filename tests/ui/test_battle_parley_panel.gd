@@ -204,7 +204,7 @@ func test_opening_frames_the_field() -> void:
 		return
 	var view: Map3DView = root.current_screen.map3d_view()
 	assert_true(view.is_loaded(), "the fixture world loads")
-	var want := Map3DGeometry.pack_to_world(WORLD, (_pending() as DecisionView.Called).place_pack)
+	var want := Map3DGeometry.pack_to_world(FixtureWorld.WORLD, (_pending() as DecisionView.Called).place_pack)
 	assert_almost_eq(view.context().cam.target, want, Vector2(1.0, 1.0), "the camera looks at the field between the lines")
 	assert_almost_eq(view.context().cam.distance, session.kernel.data.bal("map3d_parley_camera_m"), 1.0, "from the parley's distance")
 

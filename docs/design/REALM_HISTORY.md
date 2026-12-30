@@ -1,10 +1,20 @@
 # The realm's history
 
-What happened before the reign, and what it left behind. The opening, the names of people and places, the chronicle and the ministers' voices take their past from here. Issue #1595.
+This document holds what happened before the reign, what it left behind, who knows it, and how much of it the prologue may show. The opening, the names of people and places, the chronicle and the ministers' voices take their past from here. Open it before you write a line about the years before the first day.
+
+| Section | Open it for |
+|---|---|
+| §1 The rules of the past | what a line about the past has to keep to |
+| §2 Timeline | what happened, and what of it stands today |
+| §3 The resignation | the official account (§3.1), what the street says (§3.2), the truth (§3.3) |
+| §4 Malvern and his half | what the old man knew, and what becomes of it |
+| §5 Who knows what | what each person can have known |
+| §6 What the prologue may show | the four things, and what waits for later chapters |
+| §7 Not decided | the open points |
 
 **In one sentence: the crown was lent, it was not given back, and the king does not know.**
 
-Years are counted back from the first day of the reign: "42 years before" is 42 years before the game opens. What the game already told before this document is marked *(told)*, with its place; the rest is history that no scene has used yet.
+Years are counted back from the first day of the reign: "42 years before" is 42 years before the game opens. What a scene or a table of the game tells is marked *(told)*, with its place. The rest no scene has used, but for the four things of §6.
 
 ## 1. The rules of the past
 
@@ -95,10 +105,10 @@ Malvern knew all of it, and the father's half of the promise is in his hands.
 
 Four things, each of them small, and none explained:
 
-1. **The opening** *(built)*: that the king's father was captain of the guard, and that a king without an heir resigned the crown to him.
-2. **The wax** *(built: C0-22W)*: reading accounts, the Steward comes to a monastery, wax, forty pounds, as always, and asks whether it is still to be paid. The answer changes little and is remembered. The line does not say which monastery, and the oldest book, thirty years old, already says "as always".
-3. **The empty place** *(built: C0-22E)*: the deed comes up with the old books, and Nora sees that the seal of her mother's house is missing from it. O-kala, asked, answers with a civil letter that does not mention it.
-4. **A line of a ballad** *(built: C0-31F, C0-31G, C0-31C)*: in the lament for Malvern Corvin sings an old verse, "with his own two hands he laid it down, and forty swords to hold the light", and the street falls quiet. It is what the street says (§3.2).
+1. **The opening** (`game_start.md`): that the king's father was captain of the guard, and that a king without an heir resigned the crown to him.
+2. **The wax** (C0-22W): reading accounts, the Steward comes to a monastery, wax, forty pounds, as always, and asks whether it is still to be paid. The answer changes little and is remembered. The line does not say which monastery, and the oldest book, thirty years old, already says "as always".
+3. **The empty place** (C0-22E): the deed comes up with the old books, and Nora sees that the seal of her mother's house is missing from it. O-kala, asked, answers with a civil letter that does not mention it.
+4. **A line of a ballad** (C0-31F, C0-31G, C0-31C): in the lament for Malvern Corvin sings an old verse, "with his own two hands he laid it down, and forty swords to hold the light", and the street falls quiet. It is what the street says (§3.2).
 
 The promise, the boy and Isabeau's use of either belong to later chapters. The event "The Orphan of the Old Line" (EV-19, `game_story/RANDOM_EVENTS.md`) comes after the prologue, and its grandson of "the king your line replaced" is the first proof that Godfrey had a child.
 

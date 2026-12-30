@@ -164,9 +164,10 @@ func caption() -> Dictionary:
 	return caption_of(session.kernel.data, preview)
 
 static func caption_of(data: DataRepository, reign: GameState) -> Dictionary:
-	var land := LandAnswers.new(data, func() -> GameState: return reign)
+	var reign_now := func() -> GameState: return reign
+	var land := LandAnswers.new(data, reign_now)
 	var code := land.home_province()
 	var seat: Burg = data.burgs.get(data.provinces[code].capital_burg) if data.provinces.has(code) else null
 	var town := seat.label if seat != null else data.province_label(code)
 	return {"place": town, "house": land.crown(),
-		"season": Calendar.season_name(reign.tick if reign != null else 0)}
+		"season": TimeAnswers.new(data, reign_now).season()}

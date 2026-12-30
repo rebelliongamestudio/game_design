@@ -139,7 +139,7 @@ func step() -> void:
 	if not dust_on or not visible or st == null or not _units.shown:
 		clear()
 		return
-	var now := float(st.absolute_day()) + game.day_share()
+	var now := float(game.time.today()) + game.day_share()
 	if absf(now - _last_now) > 1.5:
 		clear()  # another day than the one this dust rose on: a load
 		_last_now = now

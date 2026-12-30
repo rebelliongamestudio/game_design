@@ -210,7 +210,7 @@ func test_place_label_names_the_manor_and_its_province() -> void:
 		return
 	var cell: int = int(cells[0])
 	var px := MapTerrain.cell_center(repo, repo.cells[cell])
-	var want := "%s (%s)" % [MapManors.label_of(repo, cell), repo.provinces[home].label]
+	var want := "%s (%s)" % [ManorPlace.label_of(repo, cell), repo.provinces[home].label]
 	assert_eq(MapManors.place_label(repo, s, px), want)
 
 
@@ -432,7 +432,7 @@ func test_place_label_drops_empty_parentheses() -> void:
 			continue
 		var got := Words.text(repo, s, MapManors.place_label(repo, s, MapTerrain.cell_center(repo, repo.cells[id])))
 		assert_false(got.contains("()"), got)
-		assert_eq(got, MapManors.label_of(repo, id))
+		assert_eq(got, ManorPlace.label_of(repo, id))
 		return
 	pending("no manor outside every province on this pack")
 

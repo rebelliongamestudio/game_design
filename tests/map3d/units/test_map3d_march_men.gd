@@ -9,7 +9,7 @@ var _view: Map3DView
 
 
 func before_all() -> void:
-	FixtureWorld.open_in_views("map3d_march_men")
+	FixtureWorld.open_in_views()
 
 
 func after_all() -> void:

@@ -362,7 +362,7 @@ static func settle_hazards(repo: DataRepository, state: GameState) -> Array:
 			if int(state.conduct_marks.get(marker, -1)) == state.tick:
 				continue
 			var h := state.hazards[id]
-			var k := Hazards.kind_of(repo, h.kind)
+			var k := HazardKind.find(repo, h.kind)
 			var fit := fit_count(repo, state, code)
 			@warning_ignore("integer_division")  # whole heads
 			var lost := fit * k.wounds_permille / 1000

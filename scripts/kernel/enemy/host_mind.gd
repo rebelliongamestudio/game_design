@@ -309,8 +309,10 @@ static func set_mode(state: GameState, host_code: String, mode: String, why: Str
 	if leaves:
 		Siege.leave(state, host_code)
 	mind.enter(mode, not leaves)
-	events.append({"type": "host_mode", "host": host_code, "mode": mode, "why": why,
-		"day": state.absolute_day()})
+	var turn: HostNews.Turn = HostNews.of(HostNews.TURN, host_code, state.absolute_day())
+	turn.mode = mode
+	turn.why = why
+	events.append(turn)
 
 
 ## The new mode (set_mode); one that leaves a town drops the deployment.

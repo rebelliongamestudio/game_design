@@ -107,7 +107,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _next_id() -> String:
 	var id := ""
 	while id == "" or not session.kernel.muster.is_free(id):
-		id = "ui:%d:%d:%d" % [session.kernel.state.absolute_day(), session.kernel.state.recruitment_projects.size(), _serial]
+		id = "ui:%d:%d:%d" % [session.kernel.time.today(), session.kernel.state.recruitment_projects.size(), _serial]
 		_serial += 1
 	return id
 

@@ -342,7 +342,7 @@ func test_a_thing_not_yet_built_is_nowhere() -> void:
 		await wait_process_frames(3)
 		var names := planned.map(func(t: LedgerType) -> String: return Words.text(data, null, t.named()))
 		var stood: Array = screen.picture().stars.filter(func(n: LedgerPicture.Star) -> bool:
-			return Ledger.type_row(data, n.type).planned())
+			return LedgerType.find(data, n.type).planned())
 		assert_eq(stood, [], "no star (%s)" % locale)
 		assert_true(screen.picture().links.all(func(l: LedgerLink) -> bool:
 			return Ledger.link_row(data, l.type).live()), "no thread (%s)" % locale)
@@ -360,7 +360,7 @@ func test_a_thing_not_yet_built_is_nowhere() -> void:
 				assert_lte(int(String(e["text"]).get_slice("·", 1)), int(built.values().max()), "%s: %s" % [locale, e["text"]])
 		for name: String in names:
 			assert_true(screen.search(name).all(func(e: Dictionary) -> bool:
-				return not Ledger.type_row(data, Ledger.type_of(String(e["id"]))).planned()), "the search for %s" % name)
+				return not LedgerType.find(data, LedgerType.id_of(String(e["id"]))).planned()), "the search for %s" % name)
 	TranslationServer.set_locale(before)
 
 

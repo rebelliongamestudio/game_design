@@ -162,7 +162,8 @@ static func province_key(repo: DataRepository, state: GameState, code: String) -
 			parts.append("h%s=%s" % [k, ",".join(hazards)])
 	return "|".join(parts)
 
-static func recompute_province(repo: DataRepository, state: GameState, code: String) -> void:
+## `key`: the province's, from a caller that has just worked it out.
+static func recompute_province(repo: DataRepository, state: GameState, code: String, key := "") -> void:
 	var c := layout(repo, state)
 	compute_count += 1
 	var r: Array = c.province_range[code]
@@ -180,15 +181,16 @@ static func recompute_province(repo: DataRepository, state: GameState, code: Str
 			c.units[i] += int((line["units"] as Dictionary)[good])
 		sum.add(MonthYield.new(c.tax[i], c.strategic[i], c.civil[i]))
 	c.sums[code] = sum
-	c.keys[code] = province_key(repo, state, code)
+	c.keys[code] = key if key != "" else province_key(repo, state, code)
 
 ## A province's month, current: recomputed when its key moved.
 static func province(repo: DataRepository, state: GameState, code: String) -> MonthYield:
 	var c := layout(repo, state)
 	if not c.province_range.has(code):
 		return MonthYield.new()
-	if String(c.keys.get(code, "")) != province_key(repo, state, code):
-		recompute_province(repo, state, code)
+	var key := province_key(repo, state, code)
+	if String(c.keys.get(code, "")) != key:
+		recompute_province(repo, state, code, key)
 	return c.sums[code]
 
 ## A manor's cached line, current.
@@ -361,8 +363,9 @@ static func step_day(repo: DataRepository, state: GameState) -> int:
 		if c.bucket_of[pi] != bucket:
 			continue
 		var code := c.province_codes[pi]
-		if String(c.keys.get(code, "")) != province_key(repo, state, code):
-			recompute_province(repo, state, code)
+		var key := province_key(repo, state, code)
+		if String(c.keys.get(code, "")) != key:
+			recompute_province(repo, state, code, key)
 			n += 1
 	return n
 

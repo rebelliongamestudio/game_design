@@ -133,7 +133,7 @@ func test_fine_marks_and_the_names_of_sheet_marks_are_fine_print() -> void:
 
 
 func test_a_works_town_says_what_it_makes_under_its_note() -> void:
-	var works := WarEconomy.works(repo)
+	var works := TownOutput.works(repo)
 	var code := ""
 	var keys: Array = works.keys()
 	keys.sort()
@@ -141,7 +141,7 @@ func test_a_works_town_says_what_it_makes_under_its_note() -> void:
 	var w: Dictionary = works[code]
 	var names: Array[String] = []
 	for g: Dictionary in (w["goods"] as Array).slice(0, 3):
-		names.append(Words.text(repo, null, MapEconomy.good_label(repo, String(g["good"]))).to_lower())
+		names.append(Words.text(repo, null, GoodKind.label_of(repo, String(g["good"]))).to_lower())
 	var expected := "works: " + ", ".join(names)   # the slip's own list
 	assert_eq(WarFinePrint.works_note(repo, w), expected)
 	var b := repo.burgs[code]

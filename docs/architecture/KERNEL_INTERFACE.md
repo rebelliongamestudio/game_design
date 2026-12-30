@@ -91,7 +91,7 @@ The `kind` is the name; `args` the parameters in order. "—" is a command that 
 | Area | Command (args) | Reply |
 |---|---|---|
 | Campaign | `start_campaign(seed := 42)` | `Kernel.Result`: `OK`, or `CAMPAIGN_INVALID` with `last_error_detail` |
-| | `load_campaign(path)` | `Kernel.Result`: `OK`, `NO_SAVE` (no file, or one that cannot be read), `OUTDATED`, `MAP_MISSING`, `PERSONNEL`, `ORGANIZATION`; a refused load leaves the running campaign as it was |
+| | `load_campaign(path)` | `Kernel.Result`: `OK`, `NO_SAVE` (no file), `DAMAGED_SAVE` (a file that cannot be read), `NEWER_SAVE`, `OUTDATED`, `MAP_MISSING`, `PERSONNEL`, `ORGANIZATION`; a refused load leaves the running campaign as it was |
 | | `save_campaign(path, resume_speed := 1)` | `bool`; writes `GameState.to_dict()` as one JSON file |
 | | `restart()` | — ; drops the reign |
 | Day | `advance_day(parts := 0)` | a `DayReply`: the day's news, `ticked` on a month's last, its `status` (`Progress`); with `parts` > 0, `RUNNING` until the day's last part (section 5) |
@@ -413,7 +413,7 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 | Places and roads | `MapCoords.metres_to_pack`, `MapCoords.pack_to_metres`, `MapCoords.metres_per_pack_px`, `ArmyRoute.curve_px` |
 | Counts of men | The crown's own: `kernel.units.fit` of a unit, `people_by_arm` of them all. Any unit's as the crown reckons it: `kernel.sight.reckoned_men` |
 | Battles | `kernel.battles` (`BattleAnswers`), by a unit's code or a battle's id: how a unit stands in its battle, `stand_of`; `fights`, `is_on`, `crown_is_fighting`, `battle_of`, `name_of`; for the windows and the map `contact`, `decision`, `talk_result`, `rite_result`, `map_view`; for an order `task_view`, `task_quote`, `retreat_text`, `march_warning`. The 3D map asks its own, `Map3DGameView.battles`. A unit's strength as the crown knows it: `kernel.sight.strengths`, and of a foe in a battle that is over: `KnownStrength.of_record(repo, record, side)` |
-| Land and towns | `kernel.land` (`LandAnswers`): who holds a province, a manor or a town (`realm_of`, `provinces_of`, `holdings` of the whole map, `realm_of_town`, `province_of_town`, `realm_at` a target), the crown (`crown`, `home_province`, `crown_people`), what the map draws (`name_grounds`, `borders`, `outline_of`, `borders_drawn`, `weather_of`, `burnt_cells` of land laid waste; `border_key` is the change key), a town's works (`has_walls`, `works_of`), `place_label`, and every manor at once with what the king knows of it, `manors`. The 3D map asks its own, `Map3DGameView.land`; for a state no kernel steps (the title's preview) a view makes its own `LandAnswers`. From the tables alone: `MapManors.label_of`, `MapTerrain.is_water`, `MapTerrain.cell_center` |
+| Land and towns | `kernel.land` (`LandAnswers`): who holds a province, a manor or a town (`realm_of`, `provinces_of`, `holdings` of the whole map, `realm_of_town`, `province_of_town`, `realm_at` a target), the crown (`crown`, `home_province`, `crown_people`), what the map draws (`name_grounds`, `borders`, `outline_of`, `borders_drawn`, `weather_of`, `burnt_cells` of land laid waste; `border_key` is the change key), a town's works (`has_walls`, `works_of`), `place_label`, and every manor at once with what the king knows of it, `manors` (`manors_told_key` is the change key of what letters say there). The 3D map asks its own, `Map3DGameView.land`; for a state no kernel steps (the title's preview) a view makes its own `LandAnswers`. From the tables alone: `ManorPlace.label_of`, `MapTerrain.is_water`, `MapTerrain.cell_center` |
 | The realm | `kernel.realm` (`RealmAnswers`): the month's change key `month_key`, `is_reckoned`, and `reckon_a_part` to spread the reckoning over frames; a `figure` by its metric's name (`has_figure`), its `strength`, `told_strength_of` another realm, `is_at_court`, `faction_leader`, `is_hazard_active`, and what the model may move: `world_fields`, `is_own_field` |
 | Sieges of the crown's | `kernel.sieges` (`SiegeAnswers`), by the town's code: `is_ours`, `commander_of`, `town_on_card`; one to be ordered: `can_besiege`, `refusal`, `order_for`; its commander's page, `page_of`, `buys`, and `plan_quote`, `storm_quote`, `terms_quote`, `lift_quote` |
 | What the realm learns | `kernel.learning` (`LearningAnswers`): an axis's `score`, `months_to`, `points_by_law`, what is `chosen`, how a thing stands (`stand_of`), `waiting` |
@@ -422,6 +422,7 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 | Letters | `kernel.letters` (`LetterAnswers`): `letter` by its id, a column `on_board`, `first_unread`, `unseen`, `spy_reports`, `sighting_in` a realm; a letter's page as he opens it, `page_of` and `read_on`; the news bar's lines of a day, `headlines_of`; a letter's date, `Calendar.date_of_day` |
 | World ledger | A figure of the realm by its metric's name, `kernel.realm.figure(metric)`: the army's quality is no key of `state.metrics` but the mean of the regiments' training (`ArmyTraining`) |
 | Laws | `kernel.laws` (`LawAnswers`): `decreed`, `decree_id`; `LawRule.def`; what one would do at another value, `ahead` (it settles a copy: keep the answer until its change key `ahead_key` moves); who minds a decree that was given, `objection` |
+| The time of the reign | `kernel.time` (`TimeAnswers`), the map's `Map3DGameView.time`: `tick`, `today` counted from the reign's first day, `day_of_month`, `day_of_season`, `season`, `year`; the messages `date`, `month`, `month_ends`; `is_first_day`, `is_day_under_way`, and the `saved_speed` of the clock |
 | The month under way | `kernel.month` (`MonthAnswers`): `has_lived_one`, whether the treasury `is_short`, and what it will do to each purse, `ahead`, worked out a `step` at a time |
 | A card | `kernel.cards` (`CardAnswers`): `card_of` any `MapTarget`, null for what the king does not know of; the `country` under the pointer |
 | The LEDGER | `kernel.ledger` (`LedgerAnswers`), by a node's id: the whole `galaxy`, `label_of`, its card (`carded` where the map has one, else `entry`), a `thread`'s, `place_of`; the `orders_on` it, each with its `line_of` and `hint_of` |
@@ -460,7 +461,7 @@ A screen saves and loads with the commands of section 2.2. Under them, for the k
 | Call | Contract |
 |---|---|
 | `SaveLoad.save_game(state, path)` | one JSON file; every table in the order its keys were added, and read back in it |
-| `SaveLoad.load_game(path)` | a `GameState` or `null`; `SaveLoad.last_error` is `"missing"`, `"corrupt"` or `"outdated"`, `""` after a good load |
+| `SaveLoad.load_game(path)` | a `GameState` or `null`; `SaveLoad.last_error` is `"missing"`, `"corrupt"`, `"outdated"` or `"newer"`, `""` after a good load |
 | `SaveLoad.state_hash(state)` | SHA-256 of the save with its keys sorted: the determinism check |
 | `GameState.to_dict()` / `GameState.from_dict(d)` | the save format; `from_dict` returns `null` for a save newer than `SAVE_VERSION` |
 

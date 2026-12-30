@@ -56,7 +56,7 @@ var war_marks: Dictionary[String, MarkKind] = {}
 var war_mark_hazards: Dictionary[String, MarkHazard] = {}
 ## By the good.
 var war_works: Dictionary[String, WorksGood] = {}
-## By kind (Hazards.kind_of).
+## By kind (HazardKind.find).
 var hazard_kinds: Dictionary[String, HazardKind] = {}
 var army_town_defence: Dictionary[String, FightFactor] = {}
 ## data/army/army_ground_speed.csv: key -> per mille of a march's pace (road, trail,
@@ -166,7 +166,7 @@ var intel_facts: Dictionary[String, IntelFact] = {}
 var spy_difficulty: Dictionary = {}
 ## data/economy/road_speed.csv: key -> per mille (road, trail, offroad, river, sea, tier_<tier>).
 var road_speed: Dictionary = {}
-## By kind, in the file's order (Weather.kind_of).
+## By kind, in the file's order (WeatherKind.find).
 var weather_kinds: Dictionary[String, WeatherKind] = {}
 ## data/world/weather_odds.csv: "season|tier" -> {kind: weight}, kinds in weather_kinds' order.
 var weather_odds: Dictionary = {}

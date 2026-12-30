@@ -6,24 +6,18 @@ extends SessionTest
 ## fixture scene carrying the same `map3d_world` metadata.
 
 const RunDir := preload("res://tests/run_dir.gd")
+const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
 const WORLD := {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0],
 	"pack_px": [2560, 929], "sea_y": 5.0}
 ## In this run's own directory (tests/run_dir.gd): user:// is shared by every
 ## checkout, and a suite running at the same time would delete rivers.json here.
 var _dir := RunDir.dir("map3d_view")
-var _fixture := _dir.path_join("world.tscn")
+var _fixture := FixtureWorld.empty()
 var _rivers_json := _dir.path_join("rivers.json")
 
 
 func before_all() -> void:
 	session.run(&"start_campaign", [42])
-	var root := Node3D.new()
-	root.name = "Fixture"
-	root.set_meta("map3d_world", WORLD)
-	var packed := PackedScene.new()
-	packed.pack(root)
-	ResourceSaver.save(packed, _fixture)
-	root.free()
 
 
 ## Tests that write rivers.json beside the fixture scene leave nothing
@@ -697,7 +691,7 @@ func test_the_rivers_wear_their_water() -> void:
 	var f := FileAccess.open(_rivers_json, FileAccess.WRITE)
 	f.store_string('{"rivers": [{"code": "a", "points": [[0, 0, 10, 6, 0], [500, 0, 9, 40, 1]]}]}')
 	f.close()
-	var v := _view()
+	var v := _view(FixtureWorld.own("map3d_view"))
 	v.activate()
 	assert_not_null(v._rivers.material())
 

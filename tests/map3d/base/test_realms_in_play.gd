@@ -3,9 +3,8 @@ extends SessionTest
 ## meets them before a revolt gives them a province or a host (MapOwnership.realms_in_play). One test
 ## goes over every list of realms, and one over the source, so that a new list is seen.
 
-const RunDir := preload("res://tests/run_dir.gd")
+const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
 const SourceCode := preload("res://tests/source_code.gd")
-const WORLD := {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0], "pack_px": [2560, 929], "sea_y": 5.0}
 
 ## The scripts that go over the pack's kingdoms themselves, and why each may.
 const OVER_ALL: Dictionary[String, String] = {
@@ -18,18 +17,8 @@ const OVER_ALL: Dictionary[String, String] = {
 	"res://scripts/map3d/hud/map3d_name_cuts.gd": "cuts the letters ahead, shown to nobody",
 }
 
-var _fixture := RunDir.dir("realms_in_play").path_join("realms_in_play_world.tscn")
+var _fixture := FixtureWorld.empty()
 var _rebels := ""
-
-
-func before_all() -> void:
-	var root := Node3D.new()
-	root.name = "Fixture"
-	root.set_meta("map3d_world", WORLD)
-	var packed := PackedScene.new()
-	packed.pack(root)
-	ResourceSaver.save(packed, _fixture)
-	root.free()
 
 
 func before_each() -> void:

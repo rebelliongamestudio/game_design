@@ -361,7 +361,7 @@ func test_in_rain_the_card_the_days_out_and_the_ruler_agree() -> void:
 	assert_string_contains(tip, "over the ground and the weather on the way")
 	assert_true(tip.ends_with("clear weather"), "a whole sentence: " + tip)
 	var weather := card.stat("army_weather")
-	assert_eq(Words.text(repo, s, weather.text), Words.text(repo, s, Weather.label_of(repo, "rain")), "the weather is its own line, in a word")
+	assert_eq(Words.text(repo, s, weather.text), Words.text(repo, s, WeatherKind.label_of(repo, "rain")), "the weather is its own line, in a word")
 	assert_string_contains(Words.text(repo, s, weather.tooltip), Words.text(repo, s, Weather.describe_kind(repo, "rain")), "what it does, in its tooltip")
 	assert_true(repo.resource_icons.has("army_weather"), "with its icon row")
 	repo.weather_odds = saved

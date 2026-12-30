@@ -130,7 +130,7 @@ static func __lay_hazard(repo: DataRepository, state: GameState, province: Strin
 	var cells := Array(MapManors.manors_of_province(repo, province, state)).filter(func(cell: int) -> bool:
 		return MapManors.foe_town_of(repo, state, cell) == "")
 	Hazards.add(state, hazard_of(province), HAZARD_KIND, Msg.make("hazard.label.wasted", {"province": province}), cells,
-		state.tick, Hazards.kind_of(repo, HAZARD_KIND).end_from(state.tick), "waste")
+		state.tick, HazardKind.find(repo, HAZARD_KIND).end_from(state.tick), "waste")
 
 
 static func __toll(repo: DataRepository) -> Dictionary:
@@ -139,7 +139,7 @@ static func __toll(repo: DataRepository) -> Dictionary:
 
 ## What the fire takes from the enemy and from the realm.
 static func __say_the_fire(card: FactCard, repo: DataRepository, state: GameState, province: String) -> void:
-	var kind := Hazards.kind_of(repo, HAZARD_KIND)
+	var kind := HazardKind.find(repo, HAZARD_KIND)
 	card.say("waste_forage", Msg.make("card.waste_land.forage"))
 	card.say("waste_back", Msg.make("card.waste_land.back", {"n": __months_back(repo, 1000)}))
 	@warning_ignore("integer_division")  # whole per cent

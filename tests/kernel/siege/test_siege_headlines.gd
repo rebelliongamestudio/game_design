@@ -24,7 +24,7 @@ func __event(kind: String, at: String, host := "H1") -> Dictionary:
 
 
 func __words(events: Array) -> Array:
-	return Words.each(repo, s, SiegeSystem.headlines(repo, s, events))
+	return Words.each(repo, s, SiegeSystem.headlines(repo, s, WarNews.of_saved(events)))
 
 
 func test_one_line_for_each_turn_of_a_siege() -> void:
@@ -43,7 +43,7 @@ func test_the_quiet_day_and_the_crowns_own_sieges_make_none() -> void:
 
 
 func test_the_capital_is_read_first() -> void:
-	var lines := SiegeSystem.headlines(repo, s, [__event("siege_begin", capital), __event("siege_fallen", town)])
+	var lines := SiegeSystem.headlines(repo, s, WarNews.of_saved([__event("siege_begin", capital), __event("siege_fallen", town)]))
 	assert_eq(lines.map(func(m: Dictionary) -> String: return m["key"]), ["news.siege.fallen", "news.siege.begin_capital"])
 
 
@@ -59,5 +59,5 @@ func test_the_rebels_are_called_so() -> void:
 ## From the kernel's day to the bar's lines.
 func test_a_days_sieges_reach_the_bar() -> void:
 	var out := DayReply.new()
-	out.sieges = [__event("siege_begin", capital)]
+	out.sieges = WarNews.of_saved([__event("siege_begin", capital)])
 	assert_eq(DayNews.lines(repo, s, out)[-1]["key"], "news.siege.begin_capital")

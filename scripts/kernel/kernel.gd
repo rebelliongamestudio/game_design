@@ -21,7 +21,8 @@ extends RefCounted
 ## What start_campaign / load_campaign reply. OK is 0: test a reply with
 ## `== Kernel.Result.OK`, never as a bool.
 enum Result { OK = 0, NO_SAVE = -1, MAP_MISSING = -2, PERSONNEL = -3, ORGANIZATION = -4,
-	OUTDATED = -5, CAMPAIGN_INVALID = -6 }
+	OUTDATED = -5, CAMPAIGN_INVALID = -6,
+	NEWER_SAVE = -7, DAMAGED_SAVE = -8 }
 
 ## The static design data (the tables under data/ and the map pack).
 var data: DataRepository
@@ -59,6 +60,8 @@ var muster: MusterAnswers
 var war_room: WarRoomAnswers
 ## The cards of the LEFT column.
 var cards: CardAnswers
+## What the views ask about the time of the reign.
+var time: TimeAnswers
 ## What the views ask about the month under way.
 var month: MonthAnswers
 ## What the LEDGER asks.
@@ -134,6 +137,7 @@ func _init(repo: DataRepository) -> void:
 	muster = MusterAnswers.new(data, __state_now)
 	war_room = WarRoomAnswers.new(data, __state_now)
 	cards = CardAnswers.new(data, __state_now)
+	time = TimeAnswers.new(data, __state_now)
 	month = MonthAnswers.new(data, __state_now)
 	ledger = LedgerAnswers.new(data, __state_now)
 	__commands = {
@@ -346,7 +350,11 @@ func __load_campaign(path: String) -> Result:
 	var loaded := SaveLoad.load_game(path)
 	if loaded == null:
 		__last_error_detail = SaveLoad.last_error
-		return Result.OUTDATED if SaveLoad.last_error == "outdated" else Result.NO_SAVE
+		match SaveLoad.last_error:
+			"outdated": return Result.OUTDATED
+			"newer": return Result.NEWER_SAVE
+			"corrupt": return Result.DAMAGED_SAVE
+		return Result.NO_SAVE
 	# The save names its world. Swap the pack in before the state goes live,
 	# and refuse rather than silently drop the player into a different map
 	# than the one they saved in. Pre-map_id saves ("") keep the default.

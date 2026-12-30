@@ -641,7 +641,7 @@ func audience_with(id: String) -> void:
 		beats.append(ConversationBeats.OfMinister.of(id,
 			# without a model nothing can be answered, so he ends on a statement
 			TemplateVoicer.line(session.kernel.data, "audience_open" if session.has_model() else "audience_attend",
-				c.traits, session.kernel.state.tick)))
+				c.traits, session.kernel.time.tick())))
 	if stage != null and not stage.authored_scene_on():
 		stage.take_up(id, beats)
 		return
@@ -672,8 +672,7 @@ func __open_stage(id: String, beats: Array[ConversationBeats.Beat]) -> void:
 func _on_conversation_finished() -> void:
 	tools.refresh_missive_badge()   # an answer may have left a letter (the bond's page)
 	var stage := current_screen as ConversationScene
-	var state := session.kernel.state
-	if stage != null and state.tick == 1 and state.day == 1 and stage.held_the_story():
+	if stage != null and session.kernel.time.is_first_day() and stage.held_the_story():
 		session.keep_first_council(stage.record())   # for the court's column
 	_switch_to(State.COURT)
 	(current_screen as CourtScreen).enter_court(session.kernel.current_report)

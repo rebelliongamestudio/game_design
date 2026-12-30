@@ -86,9 +86,11 @@ func __holds(one: MusicCue) -> bool:
 		MusicCue.ON_HAZARD:
 			return one.of_which.any(func(id: String) -> bool: return __host.session.kernel.realm.is_hazard_active(id))
 		MusicCue.ON_SEASON:
-			return game.season() in one.of_which or "%s_%d" % [game.season(), game.year()] in one.of_which
+			var time := __host.session.kernel.time
+			var season := time.season().to_lower()
+			return season in one.of_which or "%s_%d" % [season, time.year()] in one.of_which
 		MusicCue.ON_YEAR:
-			return str(game.year()) in one.of_which
+			return str(__host.session.kernel.time.year()) in one.of_which
 		MusicCue.ON_HEARD:
 			return one.of_which.any(func(id: String) -> bool: return __host.session.kernel.court.has_heard(id))
 	return false

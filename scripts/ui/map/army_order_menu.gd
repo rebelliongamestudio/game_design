@@ -980,7 +980,7 @@ func _open_rates(way: SupplyAnswers.Quote, at: Vector2) -> void:
 	var loss_pct := way.loss_permille / 10
 	for i in SupplyLines.RATES.size():
 		var rate := int(SupplyLines.RATES[i])
-		var fee := SupplyLines.gold_words(supply.day_fee_milli(_supply_for, rate, way))
+		var fee := Msg.milligold(supply.day_fee_milli(_supply_for, rate, way))
 		add_item(Words.say(session.kernel.data, session.kernel.state, "order.supply.confirm.label", {"times": "%.1f" % (float(rate) / 1000.0), "fee": fee}), RATE_BASE + i)
 		set_item_tooltip(get_item_index(RATE_BASE + i), Words.say(session.kernel.data, session.kernel.state, "order.supply.confirm.hint", {
 			"town": way.town, "km": way.km, "loss": loss_pct,
@@ -1257,7 +1257,7 @@ func _supply_words(town: String) -> String:
 	for c: String in many:
 		fee += supply.day_fee_milli(c, supply.rate_of(c), way)
 	return Words.say(session.kernel.data, session.kernel.state, "order.supply.march_figures.label", {
-		"km": way.km, "wagon_days": Words.say(session.kernel.data, session.kernel.state, "ui.map.days", {"n": way.wagon_days}), "loss": loss, "fee": SupplyLines.gold_words(fee)})
+		"km": way.km, "wagon_days": Words.say(session.kernel.data, session.kernel.state, "ui.map.days", {"n": way.wagon_days}), "loss": loss, "fee": Msg.milligold(fee)})
 
 
 ## Test seam: the supply town chosen on the confirm, "" none.

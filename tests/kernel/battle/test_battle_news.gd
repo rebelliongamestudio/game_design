@@ -2,6 +2,7 @@ extends GutTest
 ## BattleNews: every kind is saved with the keys it has always had, reads back as its class, and is copied
 ## whole. A hash of the whole state did not notice a field that a copy lost (#2057), so each field is looked at.
 
+const EveryValue := preload("res://tests/fixtures/every_value.gd")
 const KINDS: Array[String] = ["start", "error", "declined", "join", "merge", "break", "withdrawal", "round", "end",
 	"pursuit", "duel", "envoys", "rite", "small_force", "battle_event"]
 
@@ -73,11 +74,11 @@ func test_every_value_shows_in_the_save_the_copy_and_the_fingerprint() -> void:
 	var seen := 0
 	for kind in rows():
 		var news := BattleNews.of_row(rows()[kind])
-		for way in __ways(rows()[kind]):
+		for way in EveryValue.ways(rows()[kind]):
 			if way == ["kind"] or way.has("outcome"):
 				continue
 			var row := rows()[kind].duplicate(true)
-			__spoil(row, way)
+			EveryValue.spoil(row, way)
 			var other := BattleNews.of_row(row)
 			var said := "%s: %s" % [kind, "/".join(way.map(func(step: Variant) -> String: return str(step)))]
 			assert_ne(other.to_dict(), news.to_dict(), said + " in the save")
@@ -178,25 +179,3 @@ func test_the_book_notes_the_same_news_once() -> void:
 	(again as BattleNews.Round).round += 1
 	BattleReport.note(battle, [again] as Array[BattleNews])
 	assert_eq(battle.book.report_events.size(), 2)
-
-
-## The way to every single value of a row.
-static func __ways(at: Variant, way: Array = []) -> Array[Array]:
-	var out: Array[Array] = []
-	if at is Dictionary and not at.is_empty():
-		for key: Variant in at:
-			out.append_array(__ways(at[key], way + [key]))
-	elif at is Array and not at.is_empty():
-		for i in at.size():
-			out.append_array(__ways(at[i], way + [i]))
-	elif not (at is Dictionary or at is Array):
-		out.append(way)
-	return out
-
-
-static func __spoil(row: Dictionary, way: Array) -> void:
-	var at: Variant = row
-	for step: Variant in way.slice(0, -1):
-		at = at[step]
-	var was: Variant = at[way[-1]]
-	at[way[-1]] = not was if was is bool else was + "x" if was is String else was + 1

@@ -85,8 +85,8 @@ func test_the_foray_turns_home_when_its_days_are_done() -> void:
 	_at_day(_appear(main))
 	EnemyAi.step_day(repo, s)
 	_at_day(_appear(main) + leaves)
-	assert_false(EnemyAi.step_day(repo, s).any(func(e: Dictionary) -> bool:
-		return String(e["host"]) == main and String(e.get("why", "")).contains("days over the border")),
+	assert_false(EnemyAi.step_day(repo, s).any(func(e: HostNews) -> bool:
+		return e.host == main and e is HostNews.Turn and (e as HostNews.Turn).why.contains("days over the border")),
 		"a doctrine with 0 days never leaves on that account")
 
 
