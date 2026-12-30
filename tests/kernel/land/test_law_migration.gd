@@ -134,9 +134,9 @@ func test_the_tariff_event_moves_the_law() -> void:
 	assert_gt(provinces.size(), 0)
 	for code: String in provinces:
 		assert_eq(LawSystem.number(repo, s, "tariff_rate", code), was + 1, code + " follows at once")
-	var line: EventEffects.LawSet = null
+	var line: Effect.LawSet = null
 	for e in res.effects:
-		if e is EventEffects.LawSet:
+		if e is Effect.LawSet:
 			line = e
 	assert_eq(line.law, "tariff_rate")
 	assert_false(Msg.is_blank(line.reason), "an event's law change carries its reason")

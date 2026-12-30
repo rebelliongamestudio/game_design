@@ -172,7 +172,7 @@ func test_whether_a_change_is_counted_in_whole_ones_shows() -> void:
 ## A new field kept by hand needs a test above: nothing else sees that its insides are hashed.
 func test_the_fields_kept_by_hand_are_known_ones() -> void:
 	var known: Array[String] = ["whole", "subject", "orders", "suggestions", "claim_resolutions",
-		"request"]   # EventEffects.Ordered's: no save holds it
+		"request"]   # Effect.Ordered's: no save holds it
 	for c: Dictionary in ProjectSettings.get_global_class_list():
 		if String(c["path"]).begins_with("res://scripts/kernel/"):
 			var script: Script = load(c["path"])
