@@ -47,4 +47,12 @@ static func __new_one(code: String) -> CrownOrder:
 		"PRISONER_PROPOSE": return PrisonerProposeOrder.new()
 		"PRISONER_RESPOND": return PrisonerRespondOrder.new()
 		"PRISONER_SETTLE": return PrisonerSettleOrder.new()
+		"LAW_SET": return LawSetOrder.new()
+		Learnings.ORDER: return LearnOrder.new()
+		FactionOrders.NEGOTIATE: return NegotiateOrder.new()
+		FactionOrders.SPLIT: return SplitOrder.new()
+		"HOUSE_SUMMON": return HouseSummonOrder.new()
+		"HOUSE_COUNTER": return HouseCounterOrder.new()
+		"HOUSE_SEND_HOME": return HouseSendHomeOrder.new()
+		IdleRegiments.CROWN_HOME: return CrownSendHomeOrder.new()
 	return null

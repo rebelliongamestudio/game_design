@@ -465,7 +465,7 @@ king, `*_card` and `*_cards` what a page shows of it.
 
 An order the king gives is one class that extends `CrownOrder`, in the folder of its group
 (`scripts/kernel/orders/court/`, `land/`, `army/`, `treasury/`, `muster/`, `spies/`,
-`prisoners/`); what all orders share stands in
+`prisoners/`, `realm/`, `houses/`); what all orders share stands in
 `orders/` itself. It holds why the order is refused now (`refusal`), what it takes and does
 (`carry_out`), what the council judges it by (`judged`), and what is left once it has been judged and paid
 for (`conclude`), and `CrownOrders` names it in one line. What every order shares is `ActionSystem`'s,
@@ -478,7 +478,8 @@ came before (`answered_before`, `file`). An order that may find out as it is car
 done says so (`may_fail`). It fails before it has changed anything, or with all it did in a `StateTx` that it does not
 commit (§5); a debug build stops at one that has changed the state. The orders about captives alone answer from first
 to last by themselves (`whole`), for their fee, their letters and their deed are one transaction; the common way is the
-rule, and `test_crown_order.gd` names those that leave it.
+rule, and `test_crown_order.gd` names those that leave it. The two that send a decree
+share a class of their own, `DecreeingOrder`, for the council judges the decree beside the order.
 
 A new order is written so. The orders that have no class yet are branches of `ActionSystem` and
 `ActionValidators`, and move out of them group by group (#2160).

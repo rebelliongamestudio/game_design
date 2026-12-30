@@ -14,7 +14,7 @@ static func of(repo: DataRepository, state: GameState) -> Array[ArmyPay.Upkeep]:
 	var pay := ArmyPay.month_of_each(repo, state)
 	for code: String in pay:
 		var saved := pay[code].here - pay[code].at_home
-		if saved > 0 and __is_free(repo, state, code) and __home_of(repo, state, code) != "":
+		if saved > 0 and __is_free(repo, state, code) and home_of(repo, state, code) != "":
 			out.append(pay[code])
 	out.sort_custom(func(a: ArmyPay.Upkeep, b: ArmyPay.Upkeep) -> bool:
 		return a.here - a.at_home > b.here - b.at_home if a.here - a.at_home != b.here - b.at_home else a.code < b.code)
@@ -37,21 +37,8 @@ static func offers(repo: DataRepository, state: GameState) -> Array[OrderOffer]:
 	return out
 
 
-## Why the crown's men cannot be sent home now, or Msg.ok(): none of them stands idle.
-static func crown_refusal(repo: DataRepository, state: GameState) -> Dictionary:
-	return Msg.ok() if not __crowns(repo, state).is_empty() else Msg.make("order.refused.none_idle")
-
-
-## CROWN_SEND_HOME: each of the crown's own marches to the crown's land by itself, as a house's men do.
-## Returns the codes sent.
-static func send_crown_home(repo: DataRepository, state: GameState) -> Array[String]:
-	var sent := __crowns(repo, state)
-	for code in sent:
-		HouseLevies.walk_home(repo, state, code, __home_of(repo, state, code), Msg.make("army.task.sent_to_quarters"))
-	return sent
-
-
-static func __crowns(repo: DataRepository, state: GameState) -> Array[String]:
+## The crown's own among them, which CROWN_SEND_HOME sends home (CrownSendHomeOrder).
+static func of_crown(repo: DataRepository, state: GameState) -> Array[String]:
 	var out: Array[String] = []
 	for idle in of(repo, state):
 		if HouseMen.house_of(repo, state, idle.code) == MapManors.crown(state):
@@ -83,7 +70,7 @@ static func __is_marching(state: GameState, code: String) -> bool:
 
 ## The town it goes home to, "" for none: a house's its own (HouseLevies.home_town); the crown's the town
 ## it camps by when that is the crown's land, else the nearest town that is.
-static func __home_of(repo: DataRepository, state: GameState, code: String) -> String:
+static func home_of(repo: DataRepository, state: GameState, code: String) -> String:
 	var own := HouseLevies.home_town(repo, state, code)
 	if HouseMen.house_of(repo, state, code) != MapManors.crown(state) or own != "" and __is_crowns(repo, state, own):
 		return own
