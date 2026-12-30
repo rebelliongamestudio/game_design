@@ -51,6 +51,23 @@ static func open_on_invasion(repo: DataRepository) -> DataRepository:
 	return repo
 
 
+## Tells on the bus what `events` say of units that left a battle and of battles that are over, as the fighting of
+## a day does it: each unit once, and before the end of its battle.
+static func tell(repo: DataRepository, s: GameState, events: Array[BattleNews]) -> void:
+	var before := s.day_resolution
+	s.day_resolution = DayResolution.begin(s.day, false, s.absolute_day())
+	s.day_resolution.phase_cursor = DayResolution.PHASES.find("FIXED_TACTICAL_SUBSTEPS")
+	var told := {}
+	for event in events:
+		for gone in event.leavers():
+			if not told.has([event.battle_id, gone.code]):
+				told[[event.battle_id, gone.code]] = true
+				NewsBus.post(repo, s, UnitLeft.at(event.battle_id, event.field, gone))
+		if event is BattleNews.Over:
+			NewsBus.post(repo, s, BattleOver.of(event))
+	s.day_resolution = before
+
+
 ## The day's battle events of a storm that took `town`: its defenders have broken and leave, and
 ## its besiegers kept the field. The sieges' day run on them takes the town.
 static func storm_won(repo: DataRepository, s: GameState, town: String) -> Array[BattleNews]:

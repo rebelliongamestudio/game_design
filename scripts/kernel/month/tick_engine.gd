@@ -327,14 +327,14 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			day_siege = HostSieges.settle_day(data, state, day_battles)
 			DayResolution.edit_of(state).journal.sieges = WarNews.copies_of(day_siege)
 		"RAIDS":
-			var raids := RaidSystem.settle_day(data, state, day_battles)
+			var raids := RaidSystem.settle_day(data, state)
 			DayResolution.edit_of(state).journal.raids = raids
 			day_raid = WarNews.copies_of(raids)
 			day_ai.append_array(HostNews.among(day_siege))
 			day_ai.append_array(HostNews.among(day_raid))
 			__keep_host_events(state)
 			# a raiding host that has left the crown's land leaves its beat
-			WarBeats.settle_day(data, state, day_battles)
+			WarBeats.settle_day(data, state)
 		"CAMPS_AND_SIGHTING":
 			CampSystem.finish_day(data, state, state.absolute_day())
 			ArmyTraining.camp_day(data, state)

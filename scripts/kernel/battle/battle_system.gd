@@ -451,6 +451,7 @@ static func __quiet_day_ends(repo: DataRepository, state: GameState, b: Battle, 
 				entry.tie.let_go = b.side("def" if side == "att" else "att").codes()
 			BattleReport.leave(state, b, code)
 			left.append(BattleNews.Leaver.new(code, side, "withdrawn"))
+			NewsBus.post(repo, state, UnitLeft.of(b, left.back()))
 	close(repo, state, b, "withdrawn", events, left)
 	return true
 
