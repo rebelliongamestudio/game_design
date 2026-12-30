@@ -508,3 +508,13 @@ func test_prisoners_of_a_militia_pass_to_the_regiment_at_the_town() -> void:
 		assert_eq(PrisonerSystem.held_counts(s, keeper).total(), 40 if beside else 0)
 		assert_eq(int(s.military_cohorts[cohort].captured_current), 40 if beside else 0, "nobody is held by a unit that is gone")
 		assert_eq(BattlePresentation.prisoner_view(repo, s, crown).current_count, 40 if beside else 0, "and the crown's list says so")
+
+
+func test_the_militia_of_every_town_stands_where_a_column_can_march_to_it() -> void:
+	var s := SuiteData.campaign(repo, 7)
+	var grid := MarchPath.of_pack(repo)
+	var walled_in: Array[String] = []
+	for town: String in repo.burgs:
+		if not grid.joins(MapManors.town_point_m(repo, town), TownMilitia._stand(repo, s, "militia:test", town, "infantry")):
+			walled_in.append(town)
+	assert_eq(walled_in, [] as Array[String])
