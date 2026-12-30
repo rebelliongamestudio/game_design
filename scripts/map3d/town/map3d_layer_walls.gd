@@ -60,6 +60,7 @@ class Job:
 	var code := ""
 	var carved := false
 	var stage := Map3DTownWall.STAGES
+	var crowned := false  ## the crown's own wall, along its own line: a finished one is of the stage of the baked
 	var origin := Vector3.ZERO
 	var building: FrameJob  ## null once it is taken or dropped: it holds the job as well
 
@@ -223,6 +224,10 @@ func __stages() -> Dictionary[String, int]:
 func __due(code: String) -> int: return __crowned.get(code, Map3DTownWall.STAGES)
 
 
+## Whether `job` builds what its settlement is not to have any more: another stage, or the wall of another reign.
+func __is_past(job: Job) -> bool: return job.stage != __due(job.code) or job.crowned != __crowned.has(job.code)
+
+
 func __raze(code: String) -> void:
 	var wall: Wall = __walls.get(code)
 	if wall == null:
@@ -262,12 +267,13 @@ func __next() -> bool:
 				continue  # the plain one of that stage comes first
 			if wall != null and wall.stage == stage and (wall.bare or (wall.carved if carved else wall.plain) != null):
 				continue
-			if in_hand.any(func(j: Job) -> bool: return j.code == code and j.carved == carved and j.stage == stage):
+			if in_hand.any(func(j: Job) -> bool: return j.code == code and j.carved == carved and not __is_past(j)):
 				continue
 			var job := Job.new()
 			job.code = code
 			job.carved = carved
 			job.stage = stage
+			job.crowned = __crowned.has(code)
 			var kept := Map3DAssetCache.wall(__of, code, carved) if __may_keep(code) else null
 			if kept != null:
 				__stand(job, kept)
@@ -294,8 +300,8 @@ func __lay_step() -> bool:
 		return true
 	var landing: Landing = __landings[0]
 	var job := landing.job
-	if job.carved and not __close.has(job.code) or job.stage != __due(job.code):
-		__landings.pop_front()  # the camera has left, or the masons have gone on
+	if job.carved and not __close.has(job.code) or __is_past(job):
+		__landings.pop_front()  # the camera has left, the masons have gone on, or another reign has come
 		return __landings.is_empty()
 	var surfaces := landing.built.surfaces
 	while landing.laid < surfaces.size() and surfaces[landing.laid].is_empty():

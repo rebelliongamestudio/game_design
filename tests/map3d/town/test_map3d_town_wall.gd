@@ -351,6 +351,49 @@ func test_only_a_wall_that_is_the_same_everywhere_is_kept() -> void:
 	Map3DAssetCache.clear()
 
 
+## Another reign may come while a finished wall is being built, and there the town is open: the wall is neither
+## stood nor kept for the maps that follow. The other way about, the crown's own wall is built.
+func test_a_wall_that_lands_in_another_reign() -> void:
+	Map3DAssetCache.clear()
+	var repo := SuiteData.repo()
+	var ctx := Map3DContext.new(repo, WORLD)
+	repo.balance["frame_share_ms"] = 6.0
+	ctx.share = add_child_autofree(FrameShare.new(repo))
+	ctx.share.set_process(false)
+	var town := "redckingin"
+	var work := TownWall.new(town, 1, 90)
+	work.done = 90
+	var walled: Array[TownWall] = [work]
+	var open: Array[TownWall] = []
+	for finds: Array[TownWall] in [open, walled]:
+		var state := GameState.new()
+		state.town_walls = walled.duplicate()
+		var game := Map3DGameView.new(repo)
+		game.state_fn = func() -> GameState: return state
+		var layer: Map3DLayerWalls = autofree(Map3DLayerWalls.new())
+		layer.stone = load("res://scenes/map3d/materials/town_wall.tres")
+		layer.slate = load("res://scenes/map3d/materials/town_wall_slate.tres")
+		layer.ashlar = load("res://scenes/map3d/materials/town_wall_ashlar.tres")
+		add_child(layer)
+		layer.set_process(false)
+		layer.bind(ctx, game, null)
+		layer.show_burgs([town], [], ctx.houses(), Vector2(INF, INF))
+		layer._process(0.0)
+		layer.call("__next")
+		assert_eq(layer.__jobs.size() + layer.__landings.size(), 1, "the finished wall is being built")
+		state.town_walls.clear()
+		layer.call("__follow")
+		layer.call("__next")
+		if finds == walled:   # and back again, before anything has landed
+			state.town_walls.assign(walled)
+			layer.call("__follow")
+		layer.finish()
+		assert_eq(layer.node_of(town) != null, finds == walled, "as the reign it lands in has it")
+		assert_null(Map3DAssetCache.wall(ctx.houses(), town, false), "the crown's is not kept")
+	repo.balance["frame_share_ms"] = 0.0
+	Map3DAssetCache.clear()
+
+
 ## No more is kept than a reign's first view shows; the one longest unasked goes first.
 func test_only_so_many_walls_are_kept() -> void:
 	Map3DAssetCache.clear()
