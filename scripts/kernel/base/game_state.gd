@@ -198,20 +198,33 @@ static func is_whole_count(value: Variant) -> bool:
 ## float and encoded ints back to int, leaving everything else (plain
 ## strings, bools, already-nested structures) untouched.
 static func decode_values(value):
-	if value is Dictionary:
-		var out := {}
-		for k in value:
-			out[k] = decode_values(value[k])
-		return out
-	elif value is Array:
-		var out := []
-		for v in value:
-			out.append(decode_values(v))
-		return out
-	elif value is String and is_encoded_float(value):
-		return hex_to_float(value.substr(1))
-	elif value is String and _is_encoded_int(value):
-		return value.substr(1).to_int()
+	return __decoded(value, {})
+
+## `known`: what the texts met so far stand for. A save has fifty thousand texts and a tenth of them differ,
+## and to look one up takes less than to read it anew.
+static func __decoded(value, known: Dictionary):
+	match typeof(value):
+		TYPE_DICTIONARY:
+			var out := {}
+			for k in value:
+				var v = value[k]
+				if typeof(v) == TYPE_STRING:
+					if not known.has(v):
+						known[v] = __decoded(v, known)
+					out[k] = known[v]
+				else:
+					out[k] = __decoded(v, known)
+			return out
+		TYPE_ARRAY:
+			var out := []
+			for v in value:
+				out.append(__decoded(v, known))
+			return out
+		TYPE_STRING:
+			if is_encoded_float(value):
+				return hex_to_float(value.substr(1))
+			if _is_encoded_int(value):
+				return value.substr(1).to_int()
 	return value
 
 ## The map pack this campaign is played on (data/world/maps.csv). Part of the
