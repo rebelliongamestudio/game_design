@@ -128,7 +128,7 @@ func add_menu(builds: Array[OrderOffer], into: Container) -> void:
 		var code := String(offer.request.params["building"])
 		var rule := host.session.kernel.data.manor_buildings[code]
 		var text := Words.say(host.session.kernel.names, "ui.map.build_entry",
-			{"building_upper": code, "civil": rule.civil_cost, "days": host.session.kernel.land.days_to_build(ManorOrder.cell_of(host.session.kernel.data, offer.request.params), code), "brings": brings(host.session.kernel.data, code)})
+			{"building_upper": code, "civil_as_civil_cost": rule.civil_cost, "days": host.session.kernel.land.days_to_build(ManorOrder.cell_of(host.session.kernel.data, offer.request.params), code), "brings": brings(host.session.kernel.data, code)})
 		var tex := ResourceIcon.texture_of("bld_" + code)
 		if tex != null:
 			menu.add_icon_item(tex, text, i)
@@ -185,7 +185,7 @@ static func brings(data: DataRepository, code: String) -> Array:
 	var yields := rule.yields
 	var parts: Array = []
 	if int(rule.produce_units) > 0 and rule.produce_good != "":
-		parts.append(Msg.make("ui.map.yield.produce", {"units": int(rule.produce_units), "good": rule.produce_good}))
+		parts.append(Msg.make("ui.map.yield.produce", {"carts": GoodsFigure.of_good(data, rule.produce_good, int(rule.produce_units)), "good": rule.produce_good}))
 	if roundi(yields.tax * 100.0) != 0:
 		parts.append(Msg.make("ui.map.yield.tax", {"pct_signed": roundi(yields.tax * 100.0)}))
 	if roundi(yields.output * 100.0) != 0:
@@ -197,7 +197,7 @@ static func brings(data: DataRepository, code: String) -> Array:
 	if yields.gold != 0.0:
 		parts.append(Msg.make("ui.map.yield.gold", {"gold_signed": int(yields.gold)}))
 	if yields.grain != 0.0:
-		parts.append(Msg.make("ui.map.yield.civil", {"units_signed": int(yields.grain)}))
+		parts.append(Msg.make("ui.map.yield.civil", {"units_as_civil_carts_signed": int(yields.grain)}))
 	if yields.church != 0.0:
 		parts.append(Msg.make("ui.map.yield.church", {"value_tenths": roundi(yields.church * 10.0)}))
 	if yields.contentment != 0.0:
@@ -209,7 +209,7 @@ static func brings(data: DataRepository, code: String) -> Array:
 	if code == ManorBuildings.WORKSHOP:
 		parts.append(Msg.make("ui.map.yield.workshop"))
 	for need in rule.inputs:
-		parts.append(Msg.make("ui.map.yield.eats", {"units": need.units, "good": need.good}))
+		parts.append(Msg.make("ui.map.yield.eats", {"carts": GoodsFigure.cost_of_good(data, need.good, need.units), "good": need.good}))
 	return parts
 
 

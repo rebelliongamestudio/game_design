@@ -90,11 +90,11 @@ static func today(state: GameState, data: DataRepository, report: TickReport) ->
 ## no month was counted): in how many months they reach it at this pace, and whether that is before the winter.
 static func __stores_ahead(state: GameState, short: float, line: int, gain: Variant) -> Dictionary:
 	if gain == null:
-		return {"said": {"pace": Msg.make("court.stores.line", {"line": Msg.grouped(line)})}, "in_time": false}
+		return {"said": {"pace": Msg.make("court.stores.line", {"line_as_civil_carts": line})}, "in_time": false}
 	if int(gain) <= 0:
-		return {"said": {"pace": Msg.make("court.stores.never", {"line": Msg.grouped(line)})}, "in_time": false}
+		return {"said": {"pace": Msg.make("court.stores.never", {"line_as_civil_carts": line})}, "in_time": false}
 	var months := ceili(short / float(int(gain)))
-	return {"said": {"pace": Msg.make("court.stores.reached", {"gain": Msg.grouped(int(gain)), "line": Msg.grouped(line), "n": months})},
+	return {"said": {"pace": Msg.make("court.stores.reached", {"gain_as_civil_carts": int(gain), "line_as_civil_carts": line, "n": months})},
 		"in_time": months <= Calendar.months_to_winter(state.tick)}
 
 

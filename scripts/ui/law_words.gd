@@ -2,8 +2,8 @@ class_name LawWords
 extends RefCounted
 ## What the LAWS page writes about a figure of a law's (LawAhead.Figure). Every number is the kernel's.
 
-## What is counted in whole gold or grain and stands as an amount, not as a gain or a loss.
-const __AMOUNTS: Array[String] = [LawAhead.DUES, LawAhead.OWN_TAX, LawAhead.HOUSES, LawAhead.RATION]
+## What is counted in whole gold and stands as an amount, not as a gain or a loss.
+const __AMOUNTS: Array[String] = [LawAhead.DUES, LawAhead.OWN_TAX, LawAhead.HOUSES]
 
 
 ## What a figure is of: "Dues to the treasury", "Unrest".
@@ -11,7 +11,12 @@ static func named(what: String) -> String:
 	return Words.say(null, "law.figure." + what)
 
 
-static func amount(what: String, worth: float) -> String:
+static func amount(names: NameAnswers, what: String, worth: float) -> String:
+	# goods are told in carts: what the court eats is a cost, the stores' change carries its sign
+	if what == LawAhead.RATION:
+		return Words.text(names, GoodsFigure.cost("civil", roundi(worth)))
+	if GoodsFigure.pool_of(what) != "":
+		return Words.text(names, GoodsFigure.change(what, roundi(worth)))
 	if what in __AMOUNTS:
 		return Msg.grouped(roundi(worth))
 	if what == LawAhead.DESERTERS:

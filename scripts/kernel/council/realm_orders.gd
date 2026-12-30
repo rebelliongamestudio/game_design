@@ -16,7 +16,7 @@ const WHISPERS := "SPY_MISSION"
 static func drill(repo: DataRepository, state: GameState) -> OrderOffer:
 	return OrderOffer.make(DRILL, {}, Msg.make("order.army.drill.label", {
 		"gold": Msg.grouped(ArmyTraining.price(repo, state) + int(OrderCost.gold_of(repo, DRILL))),
-		"goods": int(OrderCost.metric_cost_of(repo, DRILL, "strategic"))}))
+		"goods_as_strategic_cost": int(OrderCost.metric_cost_of(repo, DRILL, "strategic"))}))
 
 
 ## What the drill does, in words.
@@ -43,13 +43,13 @@ static func works(repo: DataRepository, state: GameState, province: String) -> A
 ## building's own price and days. Where no manor can take one the request names none, and is refused with the reason.
 static func granary(repo: DataRepository, state: GameState, province := "") -> OrderOffer:
 	var rule := repo.manor_buildings[_GRANARY]
-	var short := Msg.make("card.order.granary", {"civil": rule.civil_cost})
+	var short := Msg.make("card.order.granary", {"civil_as_civil_cost": rule.civil_cost})
 	var site := ManorBuildings.first_site(repo, state, _GRANARY, province)
 	if site < 0:
 		return OrderOffer.make("MANOR_BUILD", {"building": _GRANARY, "province": province}, short)
 	var offer := OrderOffer.make("MANOR_BUILD", {"building": _GRANARY, "manor": MapManors.code_of(repo, site)},
-		Msg.make("card.order.granary_full", {"manor": site, "civil": rule.civil_cost, "days": rule.build_days,
-			"pct": roundi(rule.yields.output * 100.0), "share": roundi(rule.yields.lean / 10.0), "goods": int(rule.yields.grain)}))
+		Msg.make("card.order.granary_full", {"manor": site, "civil_as_civil_cost": rule.civil_cost, "days": rule.build_days,
+			"pct": roundi(rule.yields.output * 100.0), "share": roundi(rule.yields.lean / 10.0), "goods_as_civil_carts": int(rule.yields.grain)}))
 	offer.short = short
 	return offer
 

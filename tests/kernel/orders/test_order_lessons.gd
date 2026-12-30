@@ -101,7 +101,7 @@ func test_what_moved_is_called_by_its_name() -> void:
 	outcome.effects = [Change.OfMetric.new("lord_civil", -125.0, Msg.make("world.month.lord_civil")),
 		Change.OfMetric.new("lord_strategic", -20.0, Msg.make("world.month.lord_civil")), Change.OfMetric.new("treasury", -1.0, Msg.make("world.month.crown_tax"))]
 	assert_eq(Words.text(NameAnswers.of(data, state), OrderLessons.of(data, state, null, {}, outcome).changes[0]),
-		"So far this has moved: your civil goods down 125, your strategic goods down 20, treasury down 1.")
+		"So far this has moved: your civil goods down 6.3 carts, your strategic goods down 0.3 carts, treasury down 1.")
 
 
 func test_it_names_whom_the_order_pleased_and_displeased() -> void:

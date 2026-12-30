@@ -140,13 +140,15 @@ func test_overrides_survive_a_save_round_trip() -> void:
 		int(WorldFigures.value_of(data, state, "military.kingdoms.player_realm.cavalry")))
 	assert_eq(back.realm.world_log.size(), 1)
 
-func test_prompt_catalog_lists_writable_fields_with_caps() -> void:
-	var cat := WorldLedger.prompt_catalog(data, state)
-	assert_string_contains(cat, "metrics.grain")
-	assert_false(cat.contains("economy.kingdoms.player_realm.rural_population"), "derived population cannot be written by the model")
-	assert_string_contains(cat, "cap")
-	assert_false(cat.contains("metrics.tax_rate"), "engine-only fields are not offered")
-	assert_string_contains(cat, "Your provinces:")
+func test_the_offered_fields_are_the_writable_ones_with_their_caps() -> void:
+	var offers := WorldLedger.offered_fields(data, state)
+	var caps := {}
+	for field in offers.fields:
+		caps[field.path] = field.cap
+	assert_eq(caps.get("metrics.grain"), WorldField.llm_cap_of(data, "metrics.grain"))
+	assert_false(caps.has("economy.kingdoms.player_realm.rural_population"), "derived population cannot be written by the model")
+	assert_false(caps.has("metrics.tax_rate"), "engine-only fields are not offered")
+	assert_false(offers.own_provinces.is_empty())
 
 
 func test_the_months_end_holds_every_metric_in_points_within_its_bounds() -> void:

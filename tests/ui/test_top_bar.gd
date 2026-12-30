@@ -201,10 +201,22 @@ func test_before_a_month_has_been_lived_the_bar_speaks_of_this_one_alone() -> vo
 	var ahead := MonthAhead.of(session.kernel.data, session.kernel.state)
 	for m in Purses.ALL:
 		assert_eq(bar.delta_text(m), Words.say(NameAnswers.of_the_tables(session.kernel.data), "card.per_month",
-			{"count": UiPalette.format_delta(ahead.brings[m])}), m)
+			{"count": _change(m, ahead.brings[m], UiPalette.format_delta(ahead.brings[m]))}), m)
 		assert_does_not_have(bar.value_label(m).tooltip_text.split(" "), "last", m)
 	assert_lt(ahead.brings["grain"], int(RealmEconomy.purses(session.kernel.data, session.kernel.state).crown.civil),
 		"the court's ration comes off what comes in")
+
+## What the bar writes for a purse's stock: goods in carts.
+func _stored(purse: String, units: int) -> String:
+	var pool := GoodsFigure.pool_of(purse)
+	return UiPalette.format_int(units) if pool == "" else Carts.stored(units, pool, session.kernel.data)
+
+
+## A purse's change as the bar writes it: goods in carts with their sign, gold as `gold` says.
+func _change(purse: String, units: int, gold: String) -> String:
+	var pool := GoodsFigure.pool_of(purse)
+	return gold if pool == "" else Carts.signed(units, pool, session.kernel.data)
+
 
 ## Two purses: the crown's row — treasury, strategic and
 ## civil goods under a crown — and the lord's own purse under the house's
@@ -216,8 +228,8 @@ func test_the_bar_shows_the_crowns_pools_and_the_lords_purse() -> void:
 	await wait_process_frames(2)
 	var ahead := MonthAhead.of(session.kernel.data, session.kernel.state)
 	for m in Purses.ALL:
-		assert_eq(bar.metric_text(m), UiPalette.format_int(int(session.kernel.state.metrics[m])), m)
-		assert_eq(bar.monthly_text(m), "%+d" % ahead.brings[m], m)
+		assert_eq(bar.metric_text(m), _stored(m, int(session.kernel.state.metrics[m])), m)
+		assert_eq(bar.monthly_text(m), _change(m, ahead.brings[m], "%+d" % ahead.brings[m]), m)
 	assert_gt(int(session.kernel.state.metrics["lord_gold"]), 0, "the lord starts with what his towns hold")
 	assert_not_null(bar.crown_mark(), "a crown marks the realm's pools")
 	assert_not_null(bar.lord_crest(), "the house's arms mark the lord's purse")

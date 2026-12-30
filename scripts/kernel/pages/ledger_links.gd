@@ -100,7 +100,8 @@ static func yields(repo: DataRepository, state: GameState, id: String, key: Stri
 		var cell := int(rest(id))
 		if MapManors.foe_town_of(repo, state, cell) != "":
 			return []
-		return [LedgerLink.Reading.between(id, "type:" + to_t, HeldLand.gives_the_realm(repo, state, cell).of(key), fact, manor_subj(repo, cell))]
+		return [LedgerLink.Reading.between(id, "type:" + to_t, HeldLand.gives_the_realm(repo, state, cell).of(key), fact, manor_subj(repo, cell)) \
+			.of_goods(GoodsFigure.pool_of(key))]
 	return []
 
 
