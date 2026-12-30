@@ -179,7 +179,7 @@ func test_a_lost_courier_leaves_the_unit_pending_with_a_reason() -> void:
 
 
 func test_two_remote_units_pay_a_courier_each_and_the_preview_agrees() -> void:
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	var req := _req("r1")
 	var quote := ArmyTasks.preview(repo, s, repo.resolve_realm("player_realm"), req.params)
 	assert_true(quote.is_ok(), str(quote.error))

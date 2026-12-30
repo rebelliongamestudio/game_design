@@ -266,7 +266,7 @@ func test_in_a_stand_off_he_stands_close_behind_the_middle_of_his_rear_rank() ->
 	assert_ne(own, "")
 	var ctx := _ctx(repo, state)
 	assert_false(BattleContacts.discover_contacts(repo, state).is_empty())
-	assert_eq(state.battles[0].rounds, 0, "contact made, no round fought")
+	assert_eq(state.battle.battles[0].rounds, 0, "contact made, no round fought")
 	var layer := _layer(ctx)  # a view opened on the battle: its figures stand on their points, nobody walks in
 	# behind the middle of his own rear rank, on the day of contact and drawn up alike
 	var ends := {}
@@ -460,7 +460,7 @@ func test_a_frame_of_his_ride_turns_into_his_way_and_rides_as_far_as_he_faces_it
 ## The day after the fixture's contact: both units stand in their cells on the stand-off's lines.
 func _draw_up(repo: DataRepository, state: GameState) -> void:
 	state.day += 1
-	var battle: Battle = state.battles[0]
+	var battle: Battle = state.battle.battles[0]
 	BattleDeployment.deploy_day(repo, state, battle)
 	assert_eq((battle.ground.formed_day as Dictionary).size(), 2, "both are drawn up")
 	assert_eq(battle.rounds, 0, "and stand off")
@@ -468,7 +468,7 @@ func _draw_up(repo: DataRepository, state: GameState) -> void:
 
 ## The lines have closed and `rounds` rounds are fought, the units still where they stood off.
 func _fought(state: GameState, rounds := 1) -> void:
-	var battle: Battle = state.battles[0]
+	var battle: Battle = state.battle.battles[0]
 	battle.ground.joined_day = state.absolute_day()
 	__count_rounds(battle, rounds)
 
@@ -609,7 +609,7 @@ func test_his_phase_is_his_units_own_not_the_battles() -> void:
 	# a battle fought, but its rounds took only the foe (a reinforcement still out of them): the
 	# crown's commander stands off, the foe's commands (BattlePresentation.unit_phase)
 	var f := _field()
-	var battle: Battle = (f["state"] as GameState).battles[0]
+	var battle: Battle = (f["state"] as GameState).battle.battles[0]
 	_fought(f["state"])
 	battle.book.report_events = BattleNews.of_rows([{"kind": "round", "battle_id": battle.id, "att": [f["foe"]], "def": []}])
 	var layer: Map3DLayerUnits = f["layer"]
@@ -630,7 +630,7 @@ func test_in_the_fight_he_stands_behind_his_men_where_they_have_stepped_up() -> 
 	var f := _field()
 	var repo: DataRepository = f["repo"]
 	var state: GameState = f["state"]
-	var battle: Battle = state.battles[0]
+	var battle: Battle = state.battle.battles[0]
 	var own := String(f["own"])
 	state.day += 1
 	BattleDeployment.deploy_day(repo, state, battle)
@@ -1052,7 +1052,7 @@ func test_out_of_the_battle_he_rides_back_to_the_front_of_the_new_block() -> voi
 	var stood := old.global_position
 	var facing := int(layer.built_piece(own).battle.facing_deg)
 	# the battle over: the unit stands as an ordinary block again, facing the way it fought
-	state.battles.clear()
+	Battle.take_off(state, Battle.ids(state))
 	Regiment.edit_of(state, own).facing_deg = facing
 	var frozen := SaveLoad.state_hash(state)
 	layer.refresh()
@@ -1097,7 +1097,7 @@ func test_out_of_the_battle_he_rides_back_to_the_front_of_the_new_block() -> voi
 	_fought(state)
 	Map3DCommanderRider.of_piece(layer.built_piece(own)).stand(0.1)
 	var loaded := Scenario.roundtrip(state)
-	loaded.battles.clear()
+	Battle.take_off(loaded, Battle.ids(loaded))
 	(f["ctx"] as Map3DContext).game.state_fn = func() -> GameState: return loaded
 	layer.refresh()
 	rider = Map3DCommanderRider.of_piece(layer.built_piece(own))

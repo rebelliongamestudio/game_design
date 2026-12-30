@@ -51,7 +51,7 @@ func test_a_day_in_parts_ends_as_the_day_run_whole() -> void:
 func test_a_part_fights_one_battle_at_most_and_none_beside_the_march() -> void:
 	var repo := Corpus.repo_for("battle")
 	var s := Corpus.build("battle")
-	assert_false(s.battles.is_empty())
+	assert_false(s.battle.battles.is_empty())
 	var engine := TickEngine.new(repo)
 	Play.answer_waiting(engine, s)
 	var fought := 0

@@ -82,7 +82,7 @@ func __armies_agree(said: String) -> void:
 	assert_eq(k.sight.enemy_roads().map(__values), EnemyFood.roads(repo, s).map(__values), said + ": the enemy's roads")
 	assert_eq(k.sight.enemy_camps().keys(), Array(EnemyFood.known_camps(repo, s)), said + ": his camps")
 	var fighting := 0
-	for battle: Battle in s.battles:
+	for battle: Battle in s.battle.battles:
 		for code: String in battle.att.units + battle.def.units:
 			fighting += 1
 			assert_eq(__values(k.sight.strengths()[code]), __values(KnownStrength.of(repo, s, battle, code)), said)

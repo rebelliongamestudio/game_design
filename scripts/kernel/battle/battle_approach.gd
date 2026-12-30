@@ -110,7 +110,7 @@ static func battle_in_sight(repo: DataRepository, state: GameState, own: String,
 	var reach := sight_m(repo)
 	var here: Array[Vector2i] = [Units.at_m(repo, state, own), Units.at_m(repo, state, foe)]
 	var out: Battle = null
-	for battle: Battle in state.battles:
+	for battle: Battle in state.battle.battles:
 		if battle.town != "" or (out != null and battle.id > out.id):
 			continue
 		if (battle.att.units + battle.def.units).any(func(code: String) -> bool:

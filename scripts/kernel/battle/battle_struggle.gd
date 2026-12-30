@@ -79,7 +79,7 @@ static func __before(repo: DataRepository, state: GameState, battle: Battle) -> 
 ## Every battle that has a place, those merged into another among them.
 static func __fights(state: GameState) -> Array[__Fight]:
 	var out: Array[__Fight] = []
-	for battle: Battle in state.battles:
+	for battle: Battle in state.battle.battles:
 		if battle.spot == null:
 			continue
 		out.append(__under_way(state, battle.id, battle.at(), battle.town, battle.start_day, battle))
@@ -87,7 +87,7 @@ static func __fights(state: GameState) -> Array[__Fight]:
 			var source := battle.sources[key]
 			if source.spot != null:
 				out.append(__under_way(state, int(key), source.spot.at(), "", source.start_day, battle))
-	for record in state.battle_records:
+	for record in state.battle.battle_records:
 		if record.place_x_m == null:
 			continue
 		var fight := __Fight.new()

@@ -182,7 +182,7 @@ static func __units(repo: DataRepository, state: GameState, out: Array[String]) 
 static func __battles(repo: DataRepository, state: GameState, out: Array[String]) -> void:
 	var fights := {}
 	var ids := {}
-	for battle: Battle in state.battles:
+	for battle: Battle in state.battle.battles:
 		var id := battle.id
 		__want(out, not ids.has(id) and id <= state.battle.foe_next_id, "battle %d is there twice or was never numbered" % id)
 		ids[id] = true
@@ -195,17 +195,24 @@ static func __battles(repo: DataRepository, state: GameState, out: Array[String]
 				__want(out, Units.is_foe(state, code) == Units.is_foe(state, battle.side(side).units[0]), "battle %d has friend and foe on the side %s" % [id, side])
 		if not (battle.att.units as Array).is_empty() and not (battle.def.units as Array).is_empty():
 			__want(out, Units.is_foe(state, battle.att.units[0]) != Units.is_foe(state, battle.def.units[0]), "battle %d is between friends" % id)
-	for old: String in state.battle_aliases:
+	for old: String in state.battle.battle_aliases:
 		__want(out, not ids.has(int(old)), "battle %s was merged away and is there" % old)
 
 
 static func __orders(_repo: DataRepository, state: GameState, out: Array[String]) -> void:
-	for order in state.battle_orders:
+	for order in state.battle.battle_orders:
 		var id := order.request.id
-		__want(out, order.reserved_gold >= 0 and (order.status == BattleOrder.PENDING or order.reserved_gold == 0),
-			"warrant %s is %s and keeps %d gold" % [id, order.status, order.reserved_gold])
+		var kept := Purses.kept_for(state, BattleOrder.purse_of(id))
+		__want(out, kept >= 0 and (order.status == BattleOrder.PENDING or kept == 0),
+			"warrant %s is %s and keeps %d gold" % [id, order.status, kept])
 		if order.status == BattleOrder.PENDING:
 			__want(out, Battle.by_id(state, order.request.battle_id) != null, "warrant %s waits for a battle that is over" % id)
+	var waiting := {}
+	for order in state.battle.battle_orders:
+		if order.status == BattleOrder.PENDING:
+			waiting[BattleOrder.purse_of(order.request.id)] = true
+	for purse: String in state.realm.gold_set_aside:
+		__want(out, waiting.has(purse), "gold is set aside for %s, which is no waiting warrant" % purse)
 	for unit: String in state.battle.unit_tasks:
 		var tasks: UnitTasks = state.battle.unit_tasks[unit]
 		__want(out, tasks.current_id == "" or tasks.current() != null, "%s has the unknown task %s" % [unit, tasks.current_id])
@@ -289,7 +296,7 @@ static func __supplies(repo: DataRepository, state: GameState, out: Array[String
 
 ## A battle that a day left has somebody on both sides.
 static func __filled(_repo: DataRepository, state: GameState, out: Array[String]) -> void:
-	for battle: Battle in state.battles:
+	for battle: Battle in state.battle.battles:
 		for side: String in Battle.SIDES:
 			__want(out, not (battle.side(side).units as Array).is_empty(), "battle %s has nobody on the side %s" % [battle.id, side])
 

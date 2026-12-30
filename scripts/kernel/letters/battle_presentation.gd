@@ -6,7 +6,7 @@ static func snapshot(repo: DataRepository, state: GameState, realm: String) -> B
 	var out := BattleView.new()
 	if state == null or realm != repo.resolve_realm("player_realm"):
 		return out
-	for battle: Battle in state.battles:
+	for battle: Battle in Battle.all(state):
 		var field := __field(repo, state, battle, realm)
 		if field != null:
 			out.battles.append(field)
@@ -29,7 +29,7 @@ static func snapshot(repo: DataRepository, state: GameState, realm: String) -> B
 		out.reports.append(line)
 	out.detailed_reports = detailed_reports(state, realm)
 	out.prisoners = prisoner_view(repo, state, realm)
-	for record in state.battle.battle_events:
+	for record in BattleEvent.all(state):
 		if record.received_day < 0 or record.selected == "": continue
 		var line := BattleView.Line.new()
 		line.token = record.token
@@ -370,7 +370,7 @@ static func man_view(repo: DataRepository, state: GameState, id: String) -> Batt
 
 static func warrants(state: GameState, id: int) -> Array[BattleOrder]:
 	var out: Array[BattleOrder] = []
-	for order in state.battle_orders:
+	for order in BattleOrder.all(state):
 		if order.is_of(state, id):
 			out.append(order.clone() as BattleOrder)
 	return out
@@ -406,7 +406,7 @@ static func task_view(repo: DataRepository, state: GameState, code: String) -> T
 	if state == null or not state.regiments.has(code) or Units.is_foe(state, code) \
 			or ArmySystem.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
 		return null
-	for battle: Battle in state.battles:
+	for battle: Battle in Battle.all(state):
 		var side := Battle.side_of(battle, code)
 		if side == "":
 			continue
@@ -418,7 +418,7 @@ static func task_view(repo: DataRepository, state: GameState, code: String) -> T
 		for enemy: String in battle.side("def" if side == "att" else "att").units:
 			# Who stands in the battle is known; what condition he is in is not, and is not told by leaving him out.
 			out.targets.append(TaskView.Pick.new(enemy, Units.label_of(repo, enemy, state, enemy)))
-		var given: UnitTasks = state.battle.unit_tasks.get(code, UnitTasks.new())
+		var given := BattleTaskSystem.told(state, code)
 		var newest := -1
 		for id in given.orders:
 			var task := given.orders[id]
@@ -459,7 +459,7 @@ static func task_quote(repo: DataRepository, state: GameState, code: String, tas
 	if view == null:
 		quote.reason = Msg.make("order.refused.unit_task_not_on_battlefield")
 		return quote
-	var given: UnitTasks = state.battle.unit_tasks.get(code, UnitTasks.new())
+	var given := BattleTaskSystem.told(state, code)
 	var params := {"request_id": "task-ui:%d:%s:%d" % [view.battle_id, code, given.issued_sequence + 1],
 		"regiment": code, "battle_id": view.battle_id}
 	var action := "BATTLE_TASK_CANCEL" if task == "cancel" else "BATTLE_TASK"
@@ -506,9 +506,9 @@ static func map_snapshot(repo: DataRepository, state: GameState, realm: String) 
 	out.sieges.assign(__rings(repo, state, realm))
 	for town in WallMending.breached(state, Siege.towns(state)):
 		out.breached[town] = repo.burgs[town].at
-	if state.battles.is_empty(): return out
+	if Battle.all(state).is_empty(): return out
 	var seen := Sight.seen_foes(repo, state)
-	for battle: Battle in state.battles:
+	for battle: Battle in Battle.all(state):
 		var meeting := BattleEnvoysView.meeting(repo, state, battle)
 		if meeting != null:
 			out.envoy_shows.append(meeting)
@@ -555,7 +555,7 @@ static func map_snapshot(repo: DataRepository, state: GameState, realm: String) 
 
 ## Whether men of `realm` stand in a battle where a round has been fought: they know it, whatever they see.
 static func is_fighting(repo: DataRepository, state: GameState, realm: String) -> bool:
-	for battle: Battle in state.battles:
+	for battle: Battle in Battle.all(state):
 		if battle.rounds <= 0:
 			continue
 		for side: String in Battle.SIDES:

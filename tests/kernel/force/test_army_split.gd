@@ -236,7 +236,7 @@ func test_lists_put_the_crown_first_then_group_by_regiment() -> void:
 	codes.reverse()
 	var out := ArmySystem.ordered(repo, s, codes)
 	assert_eq(out.size(), codes.size())
-	assert_true(Units.row(repo, String(out[0]), s).is_royal, "the household first")
+	assert_true(Units.is_royal(repo, String(out[0]), s), "the household first")
 	var trains: Array = out.filter(func(c: String) -> bool:
 		return Units.row(repo, c, s).parent_code == "" \
 			and not Units.is_naval(repo, c, s))
@@ -247,7 +247,7 @@ func test_lists_put_the_crown_first_then_group_by_regiment() -> void:
 	var seen: Dictionary = {}
 	var last := ""
 	for c: String in out:
-		if Units.row(repo, c, s).is_royal:
+		if Units.is_royal(repo, c, s):
 			continue
 		var p := Units.row(repo, c, s).parent_code
 		if p != last and p != "":

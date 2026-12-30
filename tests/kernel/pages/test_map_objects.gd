@@ -437,4 +437,4 @@ func test_the_crown_is_the_household() -> void:
 		if Units.piece_of(data, r) == "royal":
 			crowned.append(r.regiment_code)
 	assert_eq(crowned.size(), 1)
-	assert_true(Units.row(data, String(crowned[0]), s).is_royal)
+	assert_true(Units.is_royal(data, String(crowned[0]), s))

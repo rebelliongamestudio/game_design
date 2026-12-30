@@ -446,7 +446,7 @@ func test_only_the_household_wears_the_crown() -> void:
 		else:
 			assert_ne(String(m.glyph), "crown", "%s wears no crown" % m.code)
 	assert_eq(crowned.size(), 1, "one household")
-	assert_true(Units.row(session.kernel.data, String(crowned[0]), session.kernel.state).is_royal)
+	assert_true(Units.is_royal(session.kernel.data, String(crowned[0]), session.kernel.state))
 
 
 func test_the_seated_unit_stands_as_its_own_piece() -> void:

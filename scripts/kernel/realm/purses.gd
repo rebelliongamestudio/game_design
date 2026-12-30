@@ -34,11 +34,26 @@ static func __count(state: GameState, metric: String, delta: float, reason: Vari
 	state.realm.month_of(metric).count(metric, delta, reason, by_king)
 
 
-## The crown's gold less what its battle orders have set aside.
+## Keeps `gold` of the treasury for `purpose`: nobody else may spend it until it is let go.
+static func set_aside(state: GameState, purpose: String, gold: int) -> void:
+	state.realm.set_gold_aside(purpose, gold)
+
+
+## What is kept for `purpose`.
+static func kept_for(state: GameState, purpose: String) -> int:
+	return state.realm.gold_set_aside.get(purpose, 0)
+
+
+## What was kept for `purpose` is free again.
+static func let_go(state: GameState, purpose: String) -> void:
+	state.realm.set_gold_aside(purpose, 0)
+
+
+## The crown's gold less what is set aside.
 static func available_gold(state: GameState) -> int:
 	var gold := int(state.metrics.get("treasury", 0))
-	for order in state.battle_orders:
-		gold -= order.reserved_gold
+	for purpose in state.realm.gold_set_aside:
+		gold -= state.realm.gold_set_aside[purpose]
 	return gold
 
 

@@ -109,7 +109,7 @@ func test_a_fight_comes_before_the_road() -> void:
 	assert_true(BattleContacts.start_battle(repo, s, ours[1], fighter, "", []))
 	assert_true(EnemyAnswer.called(repo, s, main).has(gone), "the fight has room for it")
 	EnemyAi._march_host(repo, s, main)
-	assert_eq(Vector2i(s.foes[gone].dest_x_m, s.foes[gone].dest_y_m), s.battles[0].at())
+	assert_eq(Vector2i(s.foes[gone].dest_x_m, s.foes[gone].dest_y_m), s.battle.battles[0].at())
 
 
 func test_no_second_party_goes_while_the_first_is_fighting_on_the_road() -> void:

@@ -162,7 +162,7 @@ func test_the_next_letter_tells_the_days_between() -> void:
 			between[figure] += int(_round_events(engine.day_battles)[0].results[m[1]].get(figure))
 	assert_gt(int(between["dead"]), 0, "the days between cost men")
 	s = SuiteData.reloaded(s)
-	var battle: Battle = s.battles[0]
+	var battle: Battle = s.battle.battles[0]
 	BattleLetters.route(repo, s, BattleNews.of_rows([{"kind": "break", "battle_id": battle.id, "codes": [m[1]]}]), [], [])
 	var letters := _battle_letters(s)
 	assert_eq(letters.size(), 2)
@@ -179,7 +179,7 @@ func test_a_militia_gone_home_is_told_in_the_letter_of_the_battle_that_ended() -
 	var s: GameState = m[0]
 	_day(TickEngine.new(repo), s)
 	var had := _battle_letters(s).size()
-	var b: Battle = s.battles[0]
+	var b: Battle = s.battle.battles[0]
 	BattleLetters.route(repo, s, BattleNews.of_rows([
 		{"kind": "end", "battle_id": b.id, "why": "routed", "winner": "def", "att": [], "def": b.def.units, "rounds": 2,
 			"town": "altnesbury", "place_x_m": int(b.spot.place_x_m), "place_y_m": int(b.spot.place_y_m), "left": []}]),
@@ -204,10 +204,10 @@ func test_two_battles_far_from_the_king_write_each_its_own_letter_at_once() -> v
 	_foe(s, theirs[1], at + far + Vector2i(1000, 0))
 	var engine := TickEngine.new(repo)
 	assert_eq(String(_day(engine, s).status), "complete")
-	assert_eq(s.battles.size(), 2, "two battles")
+	assert_eq(s.battle.battles.size(), 2, "two battles")
 	assert_eq(_round_events(engine.day_battles).size(), 2)
 	assert_false(s.post.couriers.any(func(c: Courier) -> bool: return c.kind == CourierKind.KING_REPORT), "nobody rides with a report")
-	var fought: Array = s.battles.map(func(b: Battle) -> int: return b.id)
+	var fought: Array = s.battle.battles.map(func(b: Battle) -> int: return b.id)
 	var letters: Array = _battle_letters(s).map(func(m: Missive) -> int: return m.battle.battle_id)
 	var reports: Array = s.letters.battle_reports.map(func(report: KingReport) -> int: return report.battle_id)
 	for ids: Array in [fought, letters, reports]:
@@ -406,11 +406,11 @@ func test_report_text_uses_templates_and_no_realm_names() -> void:
 
 ## Finish the route by placing the real routed unit beyond contact with every opponent.
 func _separate_routed_side(s: GameState, engine: TickEngine, meeting: Array, rout: String) -> void:
-	assert_eq(s.battles.size(), 1, "rout starts withdrawal; the battle persists while in contact")
+	assert_eq(s.battle.battles.size(), 1, "rout starts withdrawal; the battle persists while in contact")
 	var code := String(meeting[2] if rout == "attacker" else meeting[1])
 	var entry := Regiment.edit_of(s, code)
 	var reach := int(repo.bal("battle_contact_km")) * 1000
-	var battle: Battle = s.battles[0]
+	var battle: Battle = s.battle.battles[0]
 	var from := Units.at_m(repo, s, code)
 	var away := Vector2.ZERO
 	var side := Battle.side_of(battle, code)

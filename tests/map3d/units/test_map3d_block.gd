@@ -84,9 +84,10 @@ func test_no_arm_walks_into_its_block_much_slower_than_the_foot() -> void:
 	for arm: String in ["infantry", "archers", "artillery"]:
 		var f := DrawnUp.field(SuiteData.with_standoff(SuiteData.repo()), 7, ["infantry", arm], ["infantry"], 400)
 		var battle: Battle = f.battle
-		f.state.battles.clear()
+		Battle.take_off(f.state, Battle.ids(f.state))
 		var layer := _view(f)  # a crowd, as it marches
-		f.state.battles.assign([battle])
+		Battle.take_off(f.state, Battle.ids(f.state))
+		f.state.battle.add_battle(battle)
 		DrawnUp.draw_up(f)
 		layer.refresh()
 		_hold_state(layer, true)
@@ -113,11 +114,11 @@ func test_two_blocks_forming_up_never_pass_through_each_other() -> void:
 			Regiment.edit_of(state, foe).x_m = state.foes[foe].x_m + apart_m - 1000
 			var layer := _layer(repo, state, Units.at_m(repo, state, foe))
 			assert_false(BattleContacts.discover_contacts(repo, state).is_empty())
-			for code: String in state.battles[0].att.units + state.battles[0].def.units:  # the day's steps to their lines
+			for code: String in state.battle.battles[0].att.units + state.battle.battles[0].def.units:  # the day's steps to their lines
 				Regiment.edit_of(state, code).x_m += aside_m
 			layer.refresh()
 			var blocks: Array[Map3DPiece] = []
-			for code: String in state.battles[0].att.units + state.battles[0].def.units:
+			for code: String in state.battle.battles[0].att.units + state.battle.battles[0].def.units:
 				blocks.append(layer.built_piece(code))
 			var what := "%d m apart, %d m to their lines" % [apart_m, aside_m]
 			var frames := 0

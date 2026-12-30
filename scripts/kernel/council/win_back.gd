@@ -113,7 +113,7 @@ static func __ready(repo: DataRepository, state: GameState) -> Array[String]:
 	for code: String in state.regiments:
 		if Units.can_fight(repo, state, code) and HouseMen.is_kings(repo, state, code) \
 				and Units.row(repo, code, state).kingdom_code == repo.resolve_realm("player_realm") \
-				and not ServiceTerms.of(repo, state, code).stays_in_its_town() and not state.regiments[code].tie.captured \
+				and Regiment.militia_town_of(state, code) == "" and not state.regiments[code].tie.captured \
 				and ArmySeats.seated_in(repo, state, code) == "" and not HouseLevies.engaged(repo, state, code) \
 				and state.regiments[code].morale > MilitaryQuality.break_morale(repo, state, code):
 			out.append(code)

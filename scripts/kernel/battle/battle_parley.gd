@@ -81,14 +81,16 @@ static func crown_side(state: GameState, battle: Battle) -> String:
 
 
 ## The people who may ride for `side`, sorted by id: each unit's commander when he is a
-## character, may command that unit, is not the king and the unit may send one (ServiceTerms).
+## character, may command that unit, is not the king and the unit is not royal.
 static func champions(repo: DataRepository, state: GameState, battle: Battle, side: String) -> Array[String]:
 	var out: Array[String] = []
 	for code: String in battle.side(side).units:
 		var person := UnitRoster.commander_of(state, code)
 		if person == "" or person == "you" or out.has(person) or not state.characters.get(person) is Character:
 			continue
-		if ServiceTerms.of(repo, state, code).may_send_a_champion() and MilitaryCommanders.eligible_for_unit(repo, state, code, person):
+		if Units.is_royal(repo, code, state):
+			continue
+		if MilitaryCommanders.eligible_for_unit(repo, state, code, person):
 			out.append(person)
 	out.sort()
 	return out
@@ -185,7 +187,7 @@ static func stands_ready(repo: DataRepository, state: GameState, battle: Battle)
 	for side: String in Battle.SIDES:
 		var fit := 0
 		for code: String in battle.side(side).units:
-			if Units.record(state, code).tie.battle_retreat or ServiceTerms.of(repo, state, code).stays_in_its_town():
+			if Units.record(state, code).tie.battle_retreat or Regiment.militia_town_of(state, code) != "":
 				return false
 			fit += ArmySystem.fit_count(repo, state, code)
 		if fit < int(repo.bal("parley_min_fit_men")):
@@ -273,7 +275,7 @@ static func commander_choice(repo: DataRepository, state: GameState, battle: Bat
 ## commands in the battle. Envoys who part with no terms bring the champions' step at once, and the
 ## champions' step the king's rite.
 static func choose(repo: DataRepository, state: GameState, token: String, choice: String) -> Reply:
-	for held: Battle in state.battles:
+	for held: Battle in state.battle.battles:
 		var rites := held.talk.rites
 		if rites == null:
 			continue
@@ -573,8 +575,8 @@ static func __fate(repo: DataRepository, state: GameState, battle: Battle, token
 	var changes := __fall_changes(state, loser_code, to)
 	var houses := battle.book.family_changes.size()
 	if fate == "captured":
-		# the capture charges the house itself (PrisonerSystem.capture → FamilyLosses.consume)
-		var taken := PrisonerSystem.capture(repo, state, PrisonerSystem.Capture.new(token + ":capture", battle.id,
+		# the capture charges the house itself (BattleCaptives.take → FamilyLosses.consume)
+		var taken := BattleCaptives.take(repo, state, PrisonerSystem.Capture.new(token + ":capture", battle.id,
 			{winner_code: 1}, changes, reason, {loser: winner_code}))
 		if not taken.is_ok():
 			return "unhorsed"  # the custody refused him: he rode off unhurt

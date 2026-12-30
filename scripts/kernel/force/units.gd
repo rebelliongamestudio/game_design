@@ -42,6 +42,11 @@ static func is_naval(repo: DataRepository, code: String, state: GameState = null
 	var u := row(repo, code, state)
 	return u != null and u.is_naval
 
+## Whether the unit is the royal household; false when it has no row.
+static func is_royal(repo: DataRepository, code: String, state: GameState = null) -> bool:
+	var u := row(repo, code, state)
+	return u != null and u.is_royal
+
 ## A foe's stored record, else the crown's; null when it has none. Never seeds. To write it:
 ## Regiment.edit_of.
 static func record(state: GameState, code: String) -> Regiment:
@@ -158,12 +163,6 @@ static func cavalry_heads(repo: DataRepository, kingdom_code: String, state: Gam
 ## True for a regiment of the raider realm in the field (GameState.foes).
 static func is_foe(state: GameState, code: String) -> bool:
 	return state != null and state.foes.has(code)
-
-
-## Whether the unit is free to march: in no battle, or withdrawing from one.
-static func may_withdraw(state: GameState, code: String) -> bool:
-	var battle := Battle.of(state, code)
-	return battle == null or record(state, code).tie.battle_retreat
 
 
 ## The province a regiment has REACHED (position_of), not the one

@@ -237,7 +237,7 @@ func test_the_battle_is_heard_from_the_first_blows() -> void:
 	assert_eq(__step(root), "council", "words are heard over it")
 	root._switch_to(GameShell.State.COURT)
 	assert_eq(__step(root, __cue_named("council").linger_s), "battle")
-	session.fixture(func(s: GameState) -> void: s.battles.clear())
+	session.fixture(func(s: GameState) -> void: Battle.take_off(s, Battle.ids(s)))
 	assert_eq(__step(root, 1.0), "battle", "it does not stop with the last blow")
 	assert_eq(__step(root, __cue_named("battle").linger_s), "map")
 

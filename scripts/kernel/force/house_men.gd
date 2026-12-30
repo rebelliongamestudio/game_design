@@ -106,7 +106,7 @@ static func __guarded_provinces(repo: DataRepository, state: GameState) -> Dicti
 	var out: Dictionary = {}
 	var at := Units.provinces_now(repo, state)
 	for code: String in at:
-		if ArmySystem.living_count(repo, state, code) > 0 and not ServiceTerms.of(repo, state, code).stays_in_its_town() \
+		if ArmySystem.living_count(repo, state, code) > 0 and Regiment.militia_town_of(state, code) == "" \
 				and not (state.regiments.has(code) and (state.regiments[code] as Regiment).tie.captured):
 			out[at[code]] = true
 	return out

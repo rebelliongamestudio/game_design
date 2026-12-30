@@ -298,7 +298,7 @@ func test_invasion_runs_headless_for_thirty_five_days() -> void:
 	_floats_in(StateRecord.save_table(s.foes), "foes", floats)
 	_floats_in(StateRecord.save_table(s.force.hosts), "hosts", floats)
 	_floats_in(StateRecord.save_table(s.enemy.minds), "minds", floats)
-	_floats_in(s.battles, "battles", floats)
+	_floats_in(s.battle.battles, "battles", floats)
 	assert_eq(floats, [], "no float in the foes, the minds or the battles")
 	gut.p("invasion: modes %s, targets %s, battles %d, moved %d" % [modes.keys(), seen["targets"],
 		_letters(s, "battle").size(), moved])
@@ -403,7 +403,7 @@ func test_a_garrisoned_target_is_besieged_on_arrival_without_a_battle() -> void:
 		if not siege.is_empty():
 			arrived = today
 			assert_eq(engine.day_battles, [] as Array[BattleNews], "no battle the day deployment begins")
-			assert_eq(s.battles, [], "no assault before SiegeSystem (Task 9)")
+			assert_eq(s.battle.battles, [], "no assault before SiegeSystem (Task 9)")
 			break
 		assert_eq(engine.day_battles, [] as Array[BattleNews], "no battle on the road, day %d" % today)
 	assert_gt(arrived, 0, "the leading columns reached the town and began deployment")

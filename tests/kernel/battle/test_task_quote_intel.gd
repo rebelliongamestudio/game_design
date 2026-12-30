@@ -50,17 +50,16 @@ func test_unknown_target_own_condition_law_and_affordability_still_refuse() -> v
 	assert_ne(_quote(f, "not-a-battle-member").reason, Msg.ok())
 	assert_ne(_quote(f, f.b).reason, Msg.ok(), "A friendly unit is not an enemy target")
 	Regiment.edit_of(f.state, f.enemy).tie.captured = true
-	f.state.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.state.battles[0]).to_dict()})
+	f.state.battle.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.state.battle.battles[0]).to_dict()})
 	assert_eq(_quote(f).reason, Msg.make("order.refused.unit_task_forbidden"))
-	f.state.battles[0].talk.parley = null
+	f.state.battle.battles[0].talk.parley = null
 	f.state.metrics.treasury = 0
 	f.state.metrics["lord_gold"] = 0.0
 	assert_eq(_quote(f).reason["key"], "order.refused.no_gold")
 	f.state.metrics.treasury = 1
-	f.state.battle_orders.append(BattleOrder.new(BattleOrder.Request.new("reserved")))
-	BattleOrder.find(f.state, "reserved").reserved_gold = 1
+	Purses.set_aside(f.state, "a promise", 1)
 	assert_eq(_quote(f).reason["key"], "order.refused.no_gold", "Reserved rewards cannot fund a quote")
-	f.state.battle_orders.clear()
+	Purses.let_go(f.state, "a promise")
 	f.state.metrics.treasury = 100
 	Regiment.edit_of(f.state, f.a).tie.captured = true
 	assert_ne(_quote(f).reason, Msg.ok(), "Own capture cannot be hidden by the preview boundary")

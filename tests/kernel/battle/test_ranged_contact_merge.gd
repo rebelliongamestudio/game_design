@@ -39,8 +39,10 @@ func _fixture(gap := 3300) -> Dictionary:
 		"town": "", "place_x_m": 1000, "place_y_m": 1000})
 	var b := Battle.from_dict({"id": 2, "att": {"units": [p2]}, "def": {"units": [f2]}, "rounds": 3, "start_day": 0,
 		"town": "", "place_x_m": 1300, "place_y_m": 1000})
-	state.battles.assign([a, b])
-	for battle: Battle in state.battles:
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(a)
+	state.battle.add_battle(b)
+	for battle: Battle in state.battle.battles:
 		BattleFormation.ensure(battle)
 		BattleRules.freeze(repo, state, battle)
 		BattleDeployment.choose_ground(repo, state, battle)
@@ -54,9 +56,9 @@ func test_prepare_day_merges_real_cross_battle_fire_without_moving_units() -> vo
 	for code: String in [f.p1, f.p2, f.f1, f.f2]:
 		positions[code] = Units.at_m(f.repo, f.state, code)
 	var events := BattleDay.prepare_day(f.repo, f.state)
-	assert_eq(f.state.battles.size(), 1)
+	assert_eq(f.state.battle.battles.size(), 1)
 	assert_true(events.any(func(e: BattleNews) -> bool: return e.kind == "merge"))
-	assert_eq(f.state.battle_aliases, {"2": 1})
+	assert_eq(f.state.battle.battle_aliases, {"2": 1})
 	for code: String in positions:
 		assert_eq(Units.at_m(f.repo, f.state, code), positions[code])
 
@@ -82,7 +84,7 @@ func test_json_and_retry_preserve_once_only_daily_receipt() -> void:
 	var f := _fixture()
 	f.b["last_resolved_day"] = f.state.absolute_day()
 	BattleMerge.day(f.repo, f.state)
-	assert_eq(f.state.battles.size(), 1)
+	assert_eq(f.state.battle.battles.size(), 1)
 	var loaded := BattleScenario.roundtrip(f.state)
 	var before := JSON.stringify(loaded.to_dict())
 	assert_eq(BattleMerge.day(f.repo, loaded), [])
@@ -90,7 +92,7 @@ func test_json_and_retry_preserve_once_only_daily_receipt() -> void:
 	var personnel := JSON.stringify(StateRecord.save_table(loaded.military_cohorts)).sha256_text()
 	var supplies := int(loaded.regiments[f.p1].supplies)
 	BattleSystem.step_battle(f.repo, loaded, 2)
-	assert_eq(loaded.battles[0].rounds, 3)
+	assert_eq(loaded.battle.battles[0].rounds, 3)
 	assert_eq(JSON.stringify(StateRecord.save_table(loaded.military_cohorts)).sha256_text(), personnel)
 	assert_eq(int(loaded.regiments[f.p1].supplies), supplies)
 
@@ -145,10 +147,10 @@ func test_protected_withdrawal_reserve_and_captured_cannot_trigger_fire() -> voi
 func test_json_before_merge_and_reversed_battle_order_choose_same_survivor() -> void:
 	var f := _fixture()
 	var loaded := BattleScenario.roundtrip(f.state)
-	loaded.battles.reverse()
+	loaded.battle.battles.reverse()
 	assert_eq(StateRecord.save_list(BattleMerge.day(f.repo, f.state)), StateRecord.save_list(BattleMerge.day(f.repo, loaded)))
-	assert_eq(loaded.battle_aliases, f.state.battle_aliases)
-	assert_eq(StateRecord.save_list(loaded.battles), StateRecord.save_list(f.state.battles))
+	assert_eq(loaded.battle.battle_aliases, f.state.battle.battle_aliases)
+	assert_eq(StateRecord.save_list(loaded.battle.battles), StateRecord.save_list(f.state.battle.battles))
 
 
 func test_actual_merged_round_settles_once_through_either_alias() -> void:

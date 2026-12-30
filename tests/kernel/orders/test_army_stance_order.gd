@@ -159,7 +159,7 @@ func test_stance_order_lands_after_day_end_and_applies_next_day() -> void:
 		assert_ne(d_steady, d_hold, "the stance changes the defence")
 		landed = s.post.couriers.is_empty()
 		var rounds: Array = BattleDay.settle_day(repo, s).filter(func(x: BattleNews) -> bool: return x is BattleNews.Round)
-		assert_eq((s.battles[0].def.units as Array), [p], "the column defends")
+		assert_eq((s.battle.battles[0].def.units as Array), [p], "the column defends")
 		assert_eq(rounds[0].drawn.def_power, d_steady,
 			"day %d (courier %s): the old stance fights" % [n + 1, "lands" if landed else "rides"])
 		s.day = mini(s.day + 1, Calendar.DAYS_PER_TICK)

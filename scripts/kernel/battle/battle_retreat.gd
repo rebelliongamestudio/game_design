@@ -52,7 +52,7 @@ static func separated(repo: DataRepository, state: GameState, code: String, enem
 
 static func start_retreat(repo: DataRepository, state: GameState, code: String, battle: Battle) -> bool:
 	var entry := Units.record(state, code)
-	if ServiceTerms.of(repo, state, code).breaks_up_when_beaten():
+	if Regiment.militia_town_of(state, code) != "":
 		# a militia never marches: beaten, it breaks up into its town
 		TownMilitia.disperse(repo, state, code)
 		var broken_up := Regiment.edit_of(state, code)
@@ -140,7 +140,7 @@ static func exits(repo: DataRepository, state: GameState, b: Battle, odds := {})
 				continue
 			var why := exit_why(repo, state, code, int(odds.get(code, 1000)))
 			var ordered_off: bool = broken or BattleRounds.unit_action(repo, state, b, code).kind == "retreat"
-			if ServiceTerms.of(repo, state, code).breaks_up_when_beaten() and (why != "" or ordered_off):
+			if Regiment.militia_town_of(state, code) != "" and (why != "" or ordered_off):
 				# a militia leaves no other way: it breaks up where it stands
 				TownMilitia.disperse(repo, state, code)
 				why = "broken"
@@ -254,7 +254,7 @@ static func call_off(state: GameState, id: int, repo: DataRepository = null, vic
 		return
 	var events: Array[BattleNews] = []
 	BattleSystem.close(repo, state, battle, "town_fallen" if victorious_side != "" else "called_off", events, [], victorious_side)
-	Battle.take_off(state, [id])
+	state.battle.take_off([id])
 
 
 ## A host turns for home (`mode`, RETREAT or WITHDRAW) and its columns set out there at once.

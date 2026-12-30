@@ -94,7 +94,7 @@ static func blockers(repo: DataRepository, state: GameState) -> SupplyLines.Foes
 	var codes: Array = state.regiments.keys()
 	codes.sort()
 	for code: String in codes:
-		if not shut.has(code) and not state.regiments[code].tie.captured and not ServiceTerms.of(repo, state, code).stays_in_its_town() \
+		if not shut.has(code) and not state.regiments[code].tie.captured and Regiment.militia_town_of(state, code) == "" \
 				and Units.can_fight(repo, state, code):
 			out.regiments.append([MapCoords.metres_to_pack(repo, state.regiments[code].at()), realm, code])
 	return out

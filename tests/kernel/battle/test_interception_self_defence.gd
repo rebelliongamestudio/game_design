@@ -81,12 +81,13 @@ func test_search_exhaustion_cancellation_and_withdrawal_never_resume_old_flank()
 	assert_eq(_action(f).kind, "hold")
 	Drawn.next_day(f)
 	assert_eq(Units.at_m(f.repo, f.state, f.a), at)
-	f.state.battles.clear()
+	Battle.take_off(f.state, Battle.ids(f.state))
 	f.state.day += 1
 	BattleTaskSystem.track_day(f.repo, f.state)
 	assert_ne(f.state.regiments[f.a].order, ArmySystem.ORDER_MARCH)
 	assert_eq(BattleTaskSystem.current(f.state, f.a).status, "search_failed")
-	f.state.battles.assign([f.battle])
+	Battle.take_off(f.state, Battle.ids(f.state))
+	f.state.battle.add_battle(f.battle)
 	f.state.battle.unit_tasks[f.a].orders.flank.status = "received"
 	Regiment.edit_of(f.state, f.a).tie.battle_retreat = true
 	assert_eq(_action(f).kind, "retreat")
@@ -94,7 +95,7 @@ func test_search_exhaustion_cancellation_and_withdrawal_never_resume_old_flank()
 	assert_true(BattleTaskSystem.issue_task(f.repo, f.state, {"id": "cancel", "unit": f.a,
 		"battle_id": Drawn.ID, "task": "cancel"}).is_ok())
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "cancel").status, "received")
-	f.state.battles.clear()
+	Battle.take_off(f.state, Battle.ids(f.state))
 	f.state.day += 1
 	BattleTaskSystem.track_day(f.repo, f.state)
 	assert_null(BattleTaskSystem.current(f.state, f.a))
@@ -159,7 +160,7 @@ func test_real_field_encounter_pauses_task_and_keeps_known_target_geometry() -> 
 	var at := Units.at_m(f.repo, f.state, f.a)
 	Drawn.stand(f.state, f.target, at + Vector2i(-10000, 0))
 	Drawn.stand(f.state, f.def[2], at + Vector2i(-60000, 0))
-	f.state.battles.clear()
+	Battle.take_off(f.state, Battle.ids(f.state))
 	BattleTaskSystem.track_day(f.repo, f.state)
 	var known := BattleTaskSystem.current(f.state, f.a).flank.known.to_dict()
 	BattleContacts.detect_contacts(f.repo, f.state)
@@ -198,7 +199,7 @@ func test_delivered_replacement_owns_the_unit_after_interception_clears() -> voi
 		"battle_id": Drawn.ID, "task": "defend"}).is_ok())
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "defend").status, "received")
 	Regiment.edit_of(f.state, f.interceptor).y_m -= 5000
-	f.state.battles.clear()
+	Battle.take_off(f.state, Battle.ids(f.state))
 	f.state.day += 1
 	BattleTaskSystem.track_day(f.repo, f.state)
 	assert_eq(BattleTaskSystem.current(f.state, f.a).request.id, "defend")

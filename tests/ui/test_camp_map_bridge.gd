@@ -37,7 +37,8 @@ func test_camps_hide_unseen_enemies_and_keep_attacked_packing_progress() -> void
 	Regiment.edit_of(state, code).camp_state = camp
 	camp.phase = "packing"
 	camp.build_progress = 1
-	state.battles.assign([Battle.from_dict({"id": 33, "att": {"units": [code]}, "def": {"units": []}, "status": "active"})])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(Battle.from_dict({"id": 33, "att": {"units": [code]}, "def": {"units": []}, "status": "active"}))
 	var bridge := Bridge.new()
 	var snapshot := bridge.make(kernel)
 	assert_true(snapshot.camps.has(code))

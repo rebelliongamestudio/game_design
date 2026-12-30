@@ -291,7 +291,7 @@ func test_a_surrender_reports_only_the_taken() -> void:
 	var who := __into_battle(true)
 	var place := __place_of(who)
 	var men := MilitaryRoster.living(s, __command_of(who))
-	var battle: Battle = s.battles[0]
+	var battle: Battle = s.battle.battles[0]
 	battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}, "parties": Battle.members_of(battle).to_dict()})
 	var side := "att" if __command_of(who) in battle.att.units else "def"
 	var out := BattleOrders.surrender(data, s, battle, side, "yield")
@@ -350,7 +350,7 @@ func __into_battle(needed: bool, done_when := "never") -> String:
 	data = SuiteData.repo()
 	s = Scenario.contact(data, 10)
 	BattleContacts.detect_contacts(data, s)
-	var crown: String = (s.battles[0].att.units + s.battles[0].def.units).filter(func(c: String) -> bool: return s.regiments.has(c))[0]
+	var crown: String = (s.battle.battles[0].att.units + s.battle.battles[0].def.units).filter(func(c: String) -> bool: return s.regiments.has(c))[0]
 	var who := UnitRoster.commander_of(s, crown)
 	data.story_needs.erase(who)
 	if needed:
@@ -372,7 +372,7 @@ func __cost_everybody() -> void:
 
 ## One day's fight of `kind` between `code` and its foe in the battle of `s`: its round.
 func __fight(kind: String, code: String) -> BattleNews:
-	var battle: Battle = s.battles[0]
+	var battle: Battle = s.battle.battles[0]
 	var f := {"repo": data, "state": s, "battle": battle}
 	var foe: String = (battle.att.units + battle.def.units).filter(func(c: String) -> bool: return c != code)[0]
 	battle.att.order = Battle.Order.new("attack")

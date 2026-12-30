@@ -51,7 +51,7 @@ func test_an_action_keeps_a_chase_in_no_region() -> void:
 
 
 static func __first_round(repo: DataRepository, state: GameState) -> BattleNews.Round:
-	var f := {"repo": repo, "state": state, "battle": state.battles[0]}
+	var f := {"repo": repo, "state": state, "battle": state.battle.battles[0]}
 	for day in DAYS:
 		var event := DrawnUp.fight(f)
 		if event != null:

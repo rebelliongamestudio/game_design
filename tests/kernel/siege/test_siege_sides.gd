@@ -203,7 +203,7 @@ func test_foe_held_town_is_retaken_through_the_shared_path() -> void:
 	assert_true(s.town_takes.is_empty(), "a retake is no capture: it pays nothing (step 3b)")
 	if taken.size() == 1:
 		assert_eq(taken[0].opinion, [], "no seat moves for a retake")
-	assert_eq(s.battles.filter(func(b: Battle) -> bool: return b.town == town), [])
+	assert_eq(s.battle.battles.filter(func(b: Battle) -> bool: return b.town == town), [])
 
 
 func test_crown_occupation_and_liberation_reasons() -> void:
@@ -261,13 +261,13 @@ func test_crown_besieger_does_not_fight_the_defenders_before_the_assault() -> vo
 	var town: String = f.town
 	_crown_besieges(s, town, f.crown)
 	BattleContacts.detect_contacts(repo, s)
-	assert_eq(s.battles, [], "the besiegers wait for the order to storm")
+	assert_eq(s.battle.battles, [], "the besiegers wait for the order to storm")
 	var relief := _other_unit(s, [f.g, f.crown])
 	Play.place(repo, s, relief, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	BattleContacts.detect_contacts(repo, s)
-	assert_eq(s.battles.size(), 1, "a unit outside the record fights them")
-	if s.battles.size() == 1:
-		var b: Battle = s.battles[0]
+	assert_eq(s.battle.battles.size(), 1, "a unit outside the record fights them")
+	if s.battle.battles.size() == 1:
+		var b: Battle = s.battle.battles[0]
 		assert_eq(b.town, "", "in the field")
 		assert_false(f.crown in (b.att.units as Array) or f.crown in (b.def.units as Array), "the besieger stays out")
 
@@ -281,9 +281,9 @@ func test_raised_flag_gives_the_town_battle_with_the_crown_attacking() -> void:
 	s.siege.siege_to_write(id)._arm_assault(true)
 	SiegeStorm.day(repo, s, [])
 	BattleContacts.detect_contacts(repo, s)
-	assert_eq(s.battles.size(), 1, "one battle a town")
-	if s.battles.size() == 1:
-		var b: Battle = s.battles[0]
+	assert_eq(s.battle.battles.size(), 1, "one battle a town")
+	if s.battle.battles.size() == 1:
+		var b: Battle = s.battle.battles[0]
 		assert_eq(b.town, town, "the town battle")
 		assert_eq(b.att.units, [f.crown], "the crown storms")
 		assert_false((b.def.units as Array).is_empty())

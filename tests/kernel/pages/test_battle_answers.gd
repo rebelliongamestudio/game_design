@@ -20,7 +20,7 @@ func before_each() -> void:
 	repo = SuiteData.no_clearance(SuiteData.open_country(SuiteData.with_standoff(SuiteData.repo())))
 	state = SuiteData.summoned(repo, Scenario.contact(repo, 10))
 	BattleContacts.detect_contacts(repo, state)
-	battle = state.battles[0]
+	battle = state.battle.battles[0]
 	foe = (battle.att.units + battle.def.units).filter(func(code: String) -> bool: return Units.is_foe(state, code))[0]
 	own = (battle.att.units + battle.def.units).filter(func(code: String) -> bool: return not Units.is_foe(state, code))[0]
 	battles = BattleAnswers.new(repo, func() -> GameState: return state, func() -> int: return revision)
@@ -139,7 +139,7 @@ func test_the_answers_of_every_frame_last_until_the_next_step() -> void:
 	revision += 1
 	assert_false(is_same(battles.stand_of(own), stand))
 	assert_true(battles.crown_is_fighting())
-	state.battles.assign([])
+	Battle.take_off(state, Battle.ids(state))
 	revision += 1
 	assert_null(battles.stand_of(own))
 	assert_false(battles.is_on(battle.id))
@@ -149,7 +149,7 @@ func test_the_answers_of_every_frame_last_until_the_next_step() -> void:
 
 ## A battle that joined another goes on under its own id.
 func test_a_battle_that_joined_another_is_still_on() -> void:
-	state.battle_aliases = {"77": battle.id}
+	state.battle.merge_into(77, battle.id)
 	assert_true(battles.is_on(77))
 	assert_eq(battles.name_of(77), battles.name_of(battle.id))
 
@@ -189,7 +189,8 @@ func test_the_kernel_answers_for_its_reign() -> void:
 	var code: String = k.state.regiments.keys()[0]
 	assert_eq(k.battles.battle_of(code), -1)
 	k.post(&"fixture", [func(s: GameState) -> void:
-		s.battles.assign([Battle.from_dict({"id": 5, "att": {"units": [code]}, "def": {"units": []}})])])
+		Battle.take_off(s, Battle.ids(s))
+		s.battle.add_battle(Battle.from_dict({"id": 5, "att": {"units": [code]}, "def": {"units": []}}))])
 	k.step()
 	assert_eq(k.battles.battle_of(code), 5)
 	assert_true(k.battles.is_on(5))

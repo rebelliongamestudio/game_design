@@ -128,7 +128,7 @@ static func preview(repo: DataRepository, state: GameState, realm: String, task:
 	for c: Variant in codes:
 		if not _own_land_unit(repo, state, realm, str(c)):
 			return Preview.refused(Msg.make("order.refused.task_bad_unit"))
-		if ServiceTerms.of(repo, state, str(c)).stays_in_its_town():
+		if Regiment.militia_town_of(state, str(c)) != "":
 			return Preview.refused(Msg.make("order.refused.militia_stays"))
 	if not repo.task_kinds.has(kind):
 		return Preview.refused(Msg.make("order.refused.task_bad_kind"))
@@ -414,7 +414,7 @@ static func stop_travel(state: GameState, code: String) -> bool:
 ## Freeze at contact, before a same-day battle can end or replace its route.
 static func pause_battles(state: GameState) -> Array:
 	var stopped: Array = []
-	if state.army.army_tasks.is_empty() or state.battles.is_empty():
+	if state.army.army_tasks.is_empty() or Battle.all(state).is_empty():
 		return stopped
 	var codes: Array = state.regiments.keys()
 	codes.sort()
