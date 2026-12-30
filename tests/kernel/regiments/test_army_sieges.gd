@@ -143,20 +143,6 @@ func test_the_camps_of_a_siege_are_gone_with_it() -> void:
 	assert_eq(siege.state.abandoned_camps.size(), 0, "nothing stays behind")
 
 
-func test_the_town_taken_the_camps_are_gone() -> void:
-	siege.besiege([near])
-	siege.until_open()
-	siege.day()
-	_encamp([near])
-	Siege.edit_of(siege.state, Siege.of_town(siege.state, town)).write_terms().agree(siege.state.absolute_day(),
-		ArmyGround.defenders_of(repo, siege.state, town))
-	siege.day()
-	assert_true(siege.state.occupations.has(town), "premise: its gates are opened")
-	assert_null(siege.record())
-	assert_eq(CampSystem.standing(siege.state.regiments[near]), 0)
-	assert_eq(siege.state.abandoned_camps.size(), 0)
-
-
 func test_who_marches_off_leaves_no_camp_and_the_others_keep_theirs() -> void:
 	siege.besiege([near, far])
 	siege.until_open()

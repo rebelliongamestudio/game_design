@@ -147,6 +147,23 @@ func test_the_gates_open_the_same_day_and_the_garrison_leaves() -> void:
 	assert_true(state.battles.is_empty(), "nobody falls on those who leave")
 
 
+func test_the_town_taken_the_besiegers_camp_is_gone_and_leaves_nothing() -> void:
+	_before_walls()
+	_feed(400)
+	var entry := Regiment.edit_of(state, siege.near)
+	var camp := entry.camp_part()
+	camp.phase = CampSystem.CAMPED
+	camp.build_progress = CampSystem.WHOLE
+	camp.site = Regiment.Site.new(entry.at())
+	camp.last_updated_day = state.absolute_day()
+	assert_true(CampSystem.lives_in(state.regiments[siege.near]), "premise")
+	siege.give(_request())
+	siege.day()
+	assert_eq(_told("taken").size(), 1, "premise")
+	assert_eq(CampSystem.standing(state.regiments[siege.near]), 0)
+	assert_eq(state.abandoned_camps.size(), 0)
+
+
 func test_captives_are_the_besiegers() -> void:
 	_before_walls()
 	_feed(50)
