@@ -2,27 +2,22 @@ extends GutTest
 const SourceCode := preload("res://tests/source_code.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 ## The laws have one way in: `LawSystem.value` for a province,
-## `CampLaws.value` for a unit. The rate metrics (`tax_rate`, `tariff_rate`,
-## `grain_ration`) only mirror the decree, so no script reads them as the
-## rate in force; and no script reads `law_in_force`, by its name
-## or through `LawsHeld.at`, but the law layer and the save. A source scan of scripts/ and tools/.
+## `CampLaws.value` for a unit. What the crown decreed is a figure of the realm's (`LawSystem.figure`), and no
+## script but the one that answers for the figures reads it as the rate in force; and no script reads `law_in_force`,
+## by its name or through `LawsHeld.at`, but the law layer and the save. A source scan of scripts/ and tools/.
 
-## Files that may name the rate metrics: the law layer (it writes the
-## mirror and falls back on it for a state with no law state), the
-## state (it seeds them) and the pack's seeding (WorldLedger.seed_metrics).
-const RATE_FILES := ["res://scripts/kernel/land/law_system.gd", "res://scripts/kernel/force/law_effects.gd",
-	"res://scripts/kernel/base/game_state.gd", "res://scripts/kernel/realm/world_ledger.gd"]
+## The one file that asks what a decree stands for as a figure.
+const FIGURE_FILES := ["res://scripts/kernel/realm/world_figures.gd"]
 ## Files that may read law_in_force: the law layer and the save.
 const FORCE_FILES := ["res://scripts/kernel/land/country_data.gd", "res://scripts/kernel/land/law_system.gd", "res://scripts/kernel/force/law_effects.gd",
 	"res://scripts/kernel/force/camp_laws.gd", "res://scripts/kernel/post/law_decrees.gd",
 	"res://scripts/kernel/land/laws_held.gd", "res://scripts/kernel/base/game_state.gd"]
 ## Functions elsewhere that may: path -> function names. The realm
 ## economy's cache signature hashes the laws in force (a courier's arrival
-## turns it) and the rate metrics (a state with no law state reads them);
-## it reads no rate.
+## turns it); it reads no rate.
 const FUNCTIONS := {"res://scripts/kernel/realm/realm_economy.gd": ["realm_signature"]}
 
-const RATE_RX := '(metrics|\\bm)(\\.get\\(|\\[)"(tax_rate|tariff_rate|grain_ration)"|metrics\\.(tax_rate|tariff_rate|grain_ration)\\b'
+const FIGURE_RX := '\\bLawSystem\\.figure\\b'
 const FORCE_RX := '\\blaw_in_force\\b|\\bLawsHeld\\.at\\b'
 
 
@@ -74,17 +69,17 @@ func _scan_text(path: String, text: String, rx: RegEx, exempt: Array) -> Array:
 
 func test_the_scan_reads_the_scripts() -> void:
 	var n: Array = []
-	_scan(RATE_RX, RATE_FILES, n)
+	_scan(FIGURE_RX, FIGURE_FILES, n)
 	assert_gt(int(n[0]), 100, "the scan found the scripts")
 	assert_true(FileAccess.file_exists("res://scripts/kernel/realm/realm_economy.gd"), "the exempt file exists")
 	assert_true(SourceCode.of("res://scripts/kernel/realm/realm_economy.gd").contains("func realm_signature"),
 		"and its exempt function")
 
 
-func test_no_script_reads_the_rate_mirrors_as_the_rate_in_force() -> void:
+func test_no_script_reads_the_decreed_figure_as_the_rate_in_force() -> void:
 	var n: Array = []
-	var found := _scan(RATE_RX, RATE_FILES, n)
-	assert_eq(found, [], "read the law in force (LawSystem.value), not the metric: %s" % [found])
+	var found := _scan(FIGURE_RX, FIGURE_FILES, n)
+	assert_eq(found, [], "read the law in force (LawSystem.value), not what was decreed: %s" % [found])
 
 
 func test_no_script_reads_law_in_force_but_the_law_layer() -> void:
@@ -96,46 +91,39 @@ func test_no_script_reads_law_in_force_but_the_law_layer() -> void:
 ## The exemption is the function alone: the same read anywhere else in the
 ## file is caught.
 func test_the_exemption_is_one_function() -> void:
-	var rx := RegEx.create_from_string(RATE_RX)
-	assert_not_null(rx.search('	var t := state.metrics.get("tax_rate", 0)'))
-	assert_not_null(rx.search('	var t: float = m["tariff_rate"]'))
-	assert_not_null(rx.search('	var t := state.metrics.grain_ration'))
-	assert_null(rx.search('	var t := LawSystem.value(repo, state, "tax_rate", code)'))
+	var rx := RegEx.create_from_string(FORCE_RX)
 	var text := "\n".join([
 		"static func realm_signature(state: GameState) -> String:",
-		"\treturn str(state.metrics.get(\"tax_rate\", 0))",
+		"\treturn str(state.country.law_in_force.hash())",
 		"",
 		"",
 		"const X := 1",
 		"static func income(state: GameState) -> int:",
-		"\treturn int(state.metrics.get(\"tax_rate\", 0))",
+		"\treturn state.country.law_in_force.size()",
 	])
 	assert_eq(_scan_text("f", text, rx, ["realm_signature"]), ["f:7"], "only the other function's read")
 	assert_eq(_scan_text("f", text, rx, []), ["f:2", "f:7"], "both, with no exemption")
 
 
-## A rate metric moves only with a decree: an effect op
-## `metric:tax_rate:…` would move the display mirror and no province's rate,
-## so EventEffects refuses it — nothing applied, no result line (it pushes an
-## error) — while any other metric still moves.
-func test_a_metric_op_on_a_law_mirror_is_refused() -> void:
+## A law's figure moves only with a decree: EventEffects refuses the op `metric:tax_rate:…`, nothing applied, no result
+## line (it pushes an error), while any other metric still moves.
+func test_a_metric_op_on_a_laws_figure_is_refused() -> void:
 	var repo := SuiteData.repo()
 	var s := SuiteData.campaign(repo, 42)
-	for law: String in LawSystem.METRIC_OF:
-		var metric := String(LawSystem.METRIC_OF[law])
-		var before := float(s.metrics.get(metric, 0.0))
+	for metric in LawSystem.FIGURES:
+		var before := RealmFigures.now(repo, s, metric)
 		var out := EventEffects.apply("metric:%s:1:a test" % metric, s, repo)
-		assert_eq(float(s.metrics.get(metric, 0.0)), before, metric + " unmoved")
+		assert_eq(RealmFigures.now(repo, s, metric), before, metric + " unmoved")
 		assert_true(out.is_empty(), metric + ": no result line")
 	var unrest := float(s.metrics.get("unrest", 0.0))
 	assert_eq(EventEffects.apply("metric:unrest:1:a test", s, repo).size(), 1)
 	assert_eq(float(s.metrics["unrest"]), unrest + 1.0, "another metric still moves")
 
 
-## No data row's op names a rate mirror as a metric: the event choices (the
+## No data row's op names a law's figure as a metric: the event choices (the
 ## chapter's too), the laws' cost ops and the order costs all speak the
 ## EventEffects grammar; a law changes by `law:<code>:<value>`.
-func test_no_data_op_moves_a_law_mirror() -> void:
+func test_no_data_op_moves_a_laws_figure() -> void:
 	var repo := SuiteData.repo()
 	var sources: Array = []
 	for c in repo.event_choices_all():
@@ -149,5 +137,5 @@ func test_no_data_op_moves_a_law_mirror() -> void:
 		for raw: String in String(src[1]).split(";", false):
 			var p := raw.strip_edges().split(":")
 			if p.size() > 1 and p[0] == "metric":
-				assert_false(p[1] in LawSystem.METRIC_OF.values(),
-					"%s moves the rate mirror %s: use law:<code>:<value>" % [src[0], p[1]])
+				assert_false(p[1] in LawSystem.FIGURES,
+					"%s moves the law's figure %s: use law:<code>:<value>" % [src[0], p[1]])

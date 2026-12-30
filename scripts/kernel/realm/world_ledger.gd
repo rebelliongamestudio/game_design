@@ -183,14 +183,9 @@ static func seed_metrics(data: DataRepository, state: GameState) -> void:
 	# Two purses, scaled by pack_treasury_scale: the LORD's holds what the towns of the
 	# player's own provinces hold; the CROWN's treasury its share of the rest
 	# of the realm's towns (crown_share_permille, the rate of the houses' dues).
-	# The tax and tariff rates are the realm's.
 	var scale := data.bal("pack_treasury_scale")
 	state.metrics["lord_gold"] = roundf(crown_town_treasury(data, state) * scale * data.bal("start_lord_gold_scale"))
 	state.metrics["treasury"] = roundf(realm_share_town_treasury(data, state) * scale)
-	state.metrics["tax_rate"] = clampf(
-		roundf(kingdom.purse.poll_tax * data.bal("tax_rate_per_poll_tax")), 1.0, 10.0)
-	state.metrics["tariff_rate"] = clampf(
-		roundf(kingdom.purse.sales_tax * data.bal("tariff_rate_per_sales_tax")), 0.0, 10.0)
 	# The pools start with months of their own month: the lord's of his
 	# provinces' goods, the crown's of its share of the realm's.
 	var p := RealmEconomy.purses(data, state)
@@ -201,6 +196,16 @@ static func seed_metrics(data: DataRepository, state: GameState) -> void:
 	state.metrics["strategic"] = float(p.crown.strategic * st_months)
 	# The crown's granary opens short (PROLOGUE_ACTS.md §3.4): its own months, a fraction allowed.
 	state.metrics["grain"] = roundf(float(p.crown.civil) * data.bal("start_crown_civil_months"))
+
+## The tax and the tariff a reign opens with, as laws (LawSystem.begin): the pack's own, else balance.csv's.
+static func opening_rates(data: DataRepository) -> Dictionary[String, String]:
+	var kingdom: Kingdom = data.kingdoms.get(data.resolve_realm("player_realm"))
+	if kingdom == null or kingdom.purse == null:
+		return {"tax_rate": str(int(data.bal("start_tax_rate"))), "tariff_rate": str(int(data.bal("start_tariff_rate")))}
+	return {
+		"tax_rate": str(int(clampf(roundf(kingdom.purse.poll_tax * data.bal("tax_rate_per_poll_tax")), 1.0, 10.0))),
+		"tariff_rate": str(int(clampf(roundf(kingdom.purse.sales_tax * data.bal("tariff_rate_per_sales_tax")), 0.0, 10.0))),
+	}
 
 ## The pack's treasuries of every town in a province the crown controls.
 static func crown_town_treasury(data: DataRepository, state: GameState) -> float:

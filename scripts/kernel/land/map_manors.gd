@@ -401,10 +401,6 @@ static func weight_of(repo: DataRepository, cell_id: int) -> float:
 		c["weight"][cell_id] = area_of(repo, cell_id) * maxf(land_value_of(repo, cell_id), 0.01)
 	return c["weight"][cell_id]
 
-static func _ledger(repo: DataRepository, state: GameState, path: String) -> float:
-	var v: Variant = WorldFigures.value_of(repo, state, path)
-	return float(v) if v != null else 0.0
-
 ## --- Integer people -----------------------------------
 ## People are whole and sum exactly to their province — people_of and
 ## people_table are the only reading.
@@ -445,8 +441,8 @@ static func apportion(ids: Array, weights: PackedFloat64Array, total: int) -> Di
 	return out
 
 static func people_table(repo: DataRepository, state: GameState, province_code: String) -> Dictionary:
-	var rural := int(roundf(_ledger(repo, state, "economy.provinces.%s.rural_population" % province_code)))
-	var urban := int(roundf(_ledger(repo, state, "economy.provinces.%s.urban_population" % province_code)))
+	var rural := __folk_of(repo, state, province_code, "rural_population")
+	var urban := __folk_of(repo, state, province_code, "urban_population")
 	var key := "%d|%s|%d|%d|%d" % [repo.get_instance_id(), province_code, rural, urban,
 		0 if state == null else state.land.manors_revision]
 	var cache := _state_cache(state, "people")
@@ -474,8 +470,13 @@ static func people_by_field(repo: DataRepository, state: GameState, province_cod
 		if burg != "":
 			burg_cells.append(id)
 			burg_weights.append(float(repo.burgs[burg].population))
-	return {"rural_population": apportion(cells, weights, WorldFigures.whole(repo, state, WorldField.people_path(province_code, "rural_population"))),
-		"urban_population": apportion(burg_cells, burg_weights, WorldFigures.whole(repo, state, WorldField.people_path(province_code, "urban_population")))}
+	return {"rural_population": apportion(cells, weights, __folk_of(repo, state, province_code, "rural_population")),
+		"urban_population": apportion(burg_cells, burg_weights, __folk_of(repo, state, province_code, "urban_population"))}
+
+## The province's people of one kind (WorldField.PEOPLE), 0 where nothing says.
+static func __folk_of(repo: DataRepository, state: GameState, province_code: String, field: String) -> int:
+	return maxi(LandMap.land(repo, state).people_of(province_code, field), 0)
+
 
 ## A manor's people, whole. 0 for a cell that is no manor.
 static func people_of(repo: DataRepository, state: GameState, cell_id: int) -> int:

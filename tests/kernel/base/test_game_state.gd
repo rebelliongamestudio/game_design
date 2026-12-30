@@ -24,9 +24,9 @@ func test_new_campaign_seeds_from_the_pack_and_balance() -> void:
 			* data.bal("start_lord_gold_scale")))
 	assert_eq(s.metrics["treasury"],
 		roundf(WorldLedger.realm_share_town_treasury(data, s) * data.bal("pack_treasury_scale")))
-	assert_eq(s.metrics["tax_rate"],
+	assert_eq(LawSystem.figure(data, s, "tax_rate"),
 		clampf(roundf(purse.poll_tax * data.bal("tax_rate_per_poll_tax")), 1.0, 10.0))
-	assert_eq(s.metrics["tariff_rate"],
+	assert_eq(LawSystem.figure(data, s, "tariff_rate"),
 		clampf(roundf(purse.sales_tax * data.bal("tariff_rate_per_sales_tax")), 0.0, 10.0))
 	# the stores are months of a full year's yield; the lean year comes after (Hazards.open_reign)
 	SuiteData.no_hazard(s, "dearth")
@@ -45,7 +45,7 @@ func test_a_pack_without_an_economy_row_falls_back_to_balance() -> void:
 	stripped.kingdoms[stripped.resolve_realm("player_realm")].purse = null
 	var s := CampaignFactory.new_campaign(stripped, 42)
 	assert_eq(s.metrics["treasury"], stripped.bal("start_treasury"))
-	assert_eq(s.metrics["tax_rate"], stripped.bal("start_tax_rate"))
+	assert_eq(LawSystem.decreed(stripped, s, "tax_rate"), str(int(stripped.bal("start_tax_rate"))))
 
 func test_seasons_and_years() -> void:
 	var s := CampaignFactory.new_campaign(data, 1)

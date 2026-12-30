@@ -52,7 +52,7 @@ func test_alias_reads_and_writes_the_metric() -> void:
 	assert_eq(state.metrics["treasury"], 260.0, "the metric moved")
 	assert_false(state.world.has("economy.kingdoms.%s.treasury" % _player()), "no shadow copy")
 	# Scaled alias: poll_tax is the tax rate divided by the balance factor.
-	state.metrics["tax_rate"] = 6.0
+	LawSystem.decree_anew(state, "tax_rate", "6")
 	assert_almost_eq(float(WorldFigures.value_of(data, state, "economy.kingdoms.player_realm.poll_tax")),
 		6.0 / data.bal("tax_rate_per_poll_tax"), 0.0001)
 

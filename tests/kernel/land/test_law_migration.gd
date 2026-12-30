@@ -129,7 +129,7 @@ func test_the_tariff_event_moves_the_law() -> void:
 	assert_not_null(res)
 	assert_eq(int(LawSystem.decreed(repo, s, "tariff_rate")), was + 1)
 	assert_eq(s.country.law_decree["tariff_rate"].decree_id, id_was + 1, "a new decree: older couriers arrive stale")
-	assert_eq(float(s.metrics["tariff_rate"]), float(was + 1), "the mirror follows the decree")
+	assert_eq(LawSystem.figure(repo, s, "tariff_rate"), float(was + 1), "the realm's figure is the decree's")
 	var provinces := s.land.provinces_of(realm)
 	assert_gt(provinces.size(), 0)
 	for code: String in provinces:
