@@ -1,6 +1,6 @@
 extends GutTest
 ## A list may hold several classes, and a saved row tells its class only by its keys or by a word in it
-## (OrderOutcome.effects_of, Missive.Fact.from_dict, CourierOrder.of_row). Every class such a list can hold
+## (OrderOutcome.effects_of, Missive.Fact.from_dict, CourierOrder._of_row). Every class such a list can hold
 ## is written, read back and written again, at rest and with every field set: it is the same class, and the
 ## same row to the last key. A new kind without a case of its own fails here (#2191). The kinds of the war's
 ## news have the same in their own tests (test_battle_news.gd and the three like it).
@@ -25,7 +25,7 @@ func test_every_line_of_a_letter_reads_back_as_itself() -> void:
 
 
 func test_every_order_a_courier_carries_reads_back_as_itself() -> void:
-	__each_reads_back(CourierOrder, CourierOrder.of_row, 10)
+	__each_reads_back(CourierOrder, CourierOrder._of_row, 10)
 
 
 ## What an answer decreed, and the army order it gave, as a save has them from a game that read them back as

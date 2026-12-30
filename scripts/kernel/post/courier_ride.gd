@@ -23,11 +23,11 @@ var from_capital := false  ## he sets out from there
 
 
 func _as_saved(row: Dictionary) -> StateRecord:
-	return for_row(row)
+	return _for_row(row)
 
 
 ## A new one of the class that the saved `row` is of.
-static func for_row(row: Dictionary) -> CourierRide:
+static func _for_row(row: Dictionary) -> CourierRide:
 	if row.has("law"):
 		return Decree.new()
 	if row.has("house"):

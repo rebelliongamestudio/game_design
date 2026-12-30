@@ -39,7 +39,7 @@ static func storm_refusal(repo: DataRepository, state: GameState, town: String) 
 	var why := _assault_refusal(repo, state, town)
 	if not Msg.is_ok(why):
 		return why
-	for courier in state.post.couriers:
+	for courier in CourierSystem.riders(state):
 		if courier.orders.any(func(order: CourierOrder) -> bool: return order is CourierOrder.Assault and order.town == town):
 			return Msg.make("order.refused.siege_storm_rides", {"town": town, "days": maxi(CourierSystem.days_left(repo, state, courier), 1)})
 	return Msg.ok()

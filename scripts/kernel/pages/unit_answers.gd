@@ -74,7 +74,7 @@ func march_key(code: String) -> Array:
 		return []
 	var held := Regiment.of(state, code)
 	return [state.get_instance_id(), state.absolute_day(), held.get_instance_id() if held != null else 0,
-		held.revision if held != null else 0, state.post.next_courier_id, state.post.couriers.size()]
+		held.revision if held != null else 0, CourierSystem.last_number(state), CourierSystem.riders(state).size()]
 
 
 # --- Who it is ------------------------------------------------------------------

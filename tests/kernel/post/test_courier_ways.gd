@@ -42,7 +42,7 @@ func test_a_leg_over_water_rides_at_the_water_s_pace() -> void:
 	var way := RoadGraph.across(repo, g, Vector2i(500, 1500), Vector2i(7500, 1500))
 	assert_eq(way, [[3000, 1500, "offroad"], [5000, 1500, "sea"], [7500, 1500, "offroad"]])
 	var s := SuiteData.campaign(repo, 7)
-	assert_eq(CourierSystem.need_along(repo, s, Vector2i(500, 1500), way, 10), 5000 + 2500 + 5000)
+	assert_eq(CourierSystem._need_along(repo, s, Vector2i(500, 1500), way, 10), 5000 + 2500 + 5000)
 
 
 ## A road along a river: the drawn road (0, 0) -> (10, 0), then the river

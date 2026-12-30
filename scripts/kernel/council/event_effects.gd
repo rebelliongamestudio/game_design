@@ -436,7 +436,7 @@ static func __resolve(key: String, state: GameState) -> String:
 
 
 ## Decree `law` to `value` (one of its values) and pay for it: the law's own gold
-## and cost ops, the decree and its couriers (LawDecrees.decree), and one ordinary
+## and cost ops, the decree and its couriers (LawDecrees._decree), and one ordinary
 ## fee a courier as one ledger line. The one way a decree is sent, for LAW_SET and
 ## for an event's `decree` op; the order's own row (order_costs.csv) is its
 ## caller's to charge. Where the value already stands the law does not change, so

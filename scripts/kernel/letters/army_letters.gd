@@ -90,7 +90,7 @@ static func subject(repo: DataRepository, state: GameState, of: Array) -> MapTar
 ## are empty again days later, while the realm feeds its regiments all the time.
 static func __told(repo: DataRepository, state: GameState, e: RegimentNews) -> bool:
 	var since := state.absolute_day() - int(repo.bal("supply_told_days"))
-	return e is RegimentNews.Dry and state.post.missives.any(func(m: Missive) -> bool:
+	return e is RegimentNews.Dry and MissiveLog.letters(state).any(func(m: Missive) -> bool:
 		return m.supply != null and m.day > since and "town_dry@%s" % (e as RegimentNews.Dry).town in m.supply.about)
 
 
@@ -98,7 +98,7 @@ static func __told(repo: DataRepository, state: GameState, e: RegimentNews) -> b
 ## letter that is `urgent`, by its key alone for one that gathers.
 static func __open_letter(repo: DataRepository, state: GameState, news: Missive, urgent: bool) -> Missive:
 	var since := state.absolute_day() - int(repo.bal("army_letter_days"))
-	for m in state.post.missives:
+	for m in MissiveLog.letters(state):
 		if m.day > since and m.supply != null \
 				and (m.title == news.title if urgent else m.title["key"] == news.title["key"]):
 			return m
@@ -107,7 +107,7 @@ static func __open_letter(repo: DataRepository, state: GameState, news: Missive,
 
 ## Adds a later day's news to the open letter, each line with its date, and marks it unread.
 static func __grow(state: GameState, open: Missive, news: Missive) -> void:
-	var letter := state.post.letter_to_write(open.id)
+	var letter := MissiveLog.to_write(state, open.id)
 	for fact in news.facts:
 		var line := fact.clone() as Missive.Fact
 		line.key = "%s_%d" % [fact.key.get_slice("_", 0), letter.facts.size()]

@@ -119,7 +119,7 @@ var war_plan_kinds: Dictionary[String, StrokeKind] = {}
 ## data/economy/workshop_rates.csv, the lowest rate first: the rates WORKSHOP_RATE accepts
 ## and how each is said (WorkshopSystem).
 var workshop_rates: Array[WorkshopRate] = []
-## By kind (CourierKind.find).
+## By kind (CourierKind._find).
 var courier_kinds: Dictionary[String, CourierKind] = {}
 ## data/realm/laws.csv by law_code, in file order: the order the pages and the couriers go by.
 var laws: Dictionary[String, LawRule] = {}

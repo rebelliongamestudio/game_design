@@ -249,8 +249,8 @@ func test_the_contact_letter_comes_before_the_battle_it_leads_to() -> void:
 
 
 func test_a_scout_letter_is_kept_apart_from_the_columns_cap() -> void:
-	assert_eq(MissiveLog.keep_group("scout"), "scout")
-	assert_eq(MissiveLog.keep_group("contact"), "scout")
+	assert_eq(MissiveLog._keep_group("scout"), "scout")
+	assert_eq(MissiveLog._keep_group("contact"), "scout")
 	assert_eq(MissiveLog.SCOUT_KINDS, ["scout", "contact"])
 	repo.balance["missive_keep_scout"] = 2.0
 	for i in 4:

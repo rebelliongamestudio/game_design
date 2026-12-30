@@ -132,7 +132,7 @@ func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
 	# Where a fresh day starts, before anything moves: kept in the day's own
 	# journal, so the day's news (works crossing a milestone, the
 	# letters that came) is measured from it even across a pause and a save.
-	var start: DayStart = DayStart.of(state) if state.day_resolution == null else null
+	var start: DayStart = DayStart.of(state, MissiveLog.last_id(state)) if state.day_resolution == null else null
 	if state.day_resolution != null:
 		var refusal: Variant = state.day_resolution.refusal()
 		if not refusal.is_empty():
@@ -327,7 +327,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			return __run_pieces([
 				func() -> void:
 					__supply = SupplyToday.new()
-					SupplyLines.day_step(data, state, state.post.couriers, __supply),
+					SupplyLines.day_step(data, state, CourierSystem.riders(state), __supply),
 				func() -> void:
 					ArmyStores.eat_day(data, state, __supply)
 					EnemyHostMarch.eat_day(data, state),

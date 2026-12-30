@@ -84,7 +84,7 @@ static func __known(repo: DataRepository, state: GameState, cell: int) -> ManorB
 ## The newest credible report on each manor that has one: cell -> letter.
 static func __reports(state: GameState) -> Dictionary[int, Missive]:
 	var out: Dictionary[int, Missive] = {}
-	for m in state.post.missives:
+	for m in MissiveLog.letters(state):
 		if m.column != "credible" or m.subject.kind != MapTarget.Kind.MANOR or m.subject.cell < 0:
 			continue
 		if not out.has(m.subject.cell) or m.id > out[m.subject.cell].id:

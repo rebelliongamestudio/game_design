@@ -295,7 +295,7 @@ func manors(whole_map := false, house := "") -> ManorList:
 ## its tax by the newest letter about them, and by none once that letter is gone.
 func manors_told_key() -> Array[int]:
 	var out: Array[int] = []
-	for letter in _state().post.missives:
+	for letter in MissiveLog.letters(_state()):
 		if letter.fact("people") != null or letter.fact("tax") != null:
 			out.append(letter.id)
 	return out

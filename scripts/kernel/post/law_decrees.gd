@@ -115,7 +115,7 @@ class Untold:
 ## each land unit camped by no held town (target its code, chased as it
 ## moves). Fleets never. Each {scope_key, kind: province|town|unit, target,
 ## to_px}. `only_missing`: only the places `delivery` counts as missing.
-static func recipients(repo: DataRepository, state: GameState, law: String, only_missing := false) -> Array:
+static func _recipients(repo: DataRepository, state: GameState, law: String, only_missing := false) -> Array:
 	var d := LawRule.def(repo, law)
 	var out: Array = []
 	if d == null:
@@ -166,7 +166,7 @@ static func __ops_gold(ops: String) -> int:
 ## The gold a decree of `law` costs besides its couriers: the order's own row
 ## (order_costs.csv), the law's gold_cost and its cost ops' gold. A re-send
 ## changes no law, so it pays the order's row alone.
-static func order_gold(repo: DataRepository, law: String, resend := false) -> int:
+static func __order_gold(repo: DataRepository, law: String, resend := false) -> int:
 	var d := LawRule.def(repo, law)
 	if resend:
 		return int(OrderCost.gold_of(repo, CourierOrder.Decree.ACTION))
@@ -202,11 +202,11 @@ static func refusal_of(repo: DataRepository, state: GameState, law: String, val:
 	if not resend and until > state.tick:
 		var days := (until - state.tick - 1) * Calendar.DAYS_PER_TICK + Calendar.DAYS_PER_TICK - state.day + 1
 		return Refusal.make(Msg.make("order.refused.law_cooldown", {"law_label": law, "date": Calendar.date(until, 1)}), "cooldown", days)
-	var n := recipients(repo, state, law, resend).size()
+	var n := _recipients(repo, state, law, resend).size()
 	if n == 0:
 		return Refusal.make(Msg.make("order.refused.law_no_recipient"), "no_recipient")
 	var none := Refusal.new()
-	none.price = order_gold(repo, law, resend) + n * CourierKind.fee_of(repo, CourierKind.ORDINARY)
+	none.price = __order_gold(repo, law, resend) + n * CourierKind.fee_of(repo, CourierKind.ORDINARY)
 	if float(state.metrics.get("treasury", 0.0)) < float(none.price):
 		return Refusal.make(Purses.too_dear(state, none.price, Msg.make("order.refused.law_no_gold")), "gold")
 	return none
@@ -228,10 +228,10 @@ static func preview(repo: DataRepository, state: GameState, law: String, val: St
 	if quote.key in ["invalid", "unchanged"]:
 		return quote
 	var resend := __resend(repo, state, law, val)
-	var to := recipients(repo, state, law, resend)
+	var to := _recipients(repo, state, law, resend)
 	quote.couriers = to.size()
 	quote.fee = to.size() * CourierKind.fee_of(repo, CourierKind.ORDINARY)
-	quote.gold = order_gold(repo, law, resend)
+	quote.gold = __order_gold(repo, law, resend)
 	for r: Dictionary in to:
 		quote.max_days = maxi(quote.max_days, CourierSystem.eta_days_to(repo, state, CourierKind.ORDINARY, r["to_px"]))
 	return quote
@@ -253,7 +253,7 @@ static func judged_by(repo: DataRepository, law: String, was: String, value: Str
 ## set out for (so a missing place is told apart: its courier lost, or none
 ## sent — a place gained since). Returns the couriers sent, in scope-key
 ## order. Charges nothing: the fees are ActionSystem's ledger lines.
-static func decree(repo: DataRepository, state: GameState, law: String, val: String) -> Array[Courier]:
+static func _decree(repo: DataRepository, state: GameState, law: String, val: String) -> Array[Courier]:
 	var sent := send(repo, state, law, val)
 	tell_sent(repo, state, law, sent)
 	return sent
@@ -263,7 +263,7 @@ static func decree(repo: DataRepository, state: GameState, law: String, val: Str
 static func send(repo: DataRepository, state: GameState, law: String, val: String) -> Array[Courier]:
 	val = LawRule.canonical(repo, law, val)
 	var resend := __resend(repo, state, law, val)
-	var to := recipients(repo, state, law, resend)
+	var to := _recipients(repo, state, law, resend)
 	if not resend:
 		state.law_decree[law] = LawDecree.new(val, LawDecree.id_of(state, law) + 1, state.absolute_day())
 		var d := LawRule.def(repo, law)
@@ -348,7 +348,7 @@ static func impose(repo: DataRepository, state: GameState, law: String, raw: Str
 	text = LawRule.canonical(repo, law, text)
 	if not LawSystem.allowed(repo, law, text):
 		return Imposed.refused(Msg.diag("law_system.not_a_value", {"value": text, "law_code": law}))
-	var to := recipients(repo, state, law)
+	var to := _recipients(repo, state, law)
 	var id := LawDecree.id_of(state, law) + 1
 	state.law_decree[law] = LawDecree.new(text, id, state.absolute_day())
 	LawSystem.mirror(state, law, text)
@@ -409,7 +409,7 @@ static func __take_up(repo: DataRepository, state: GameState, key: String, law: 
 ## the provinces would pay, not applied.
 static func arrive_everywhere(repo: DataRepository, state: GameState, law: String, value: String) -> Array[Change.OfMetric]:
 	var lines: Array[Change.OfMetric] = []
-	var to := recipients(repo, state, law)
+	var to := _recipients(repo, state, law)
 	var id := LawDecree.id_of(state, law) + 1
 	state.law_decree[law] = LawDecree.new(value, id, state.absolute_day())
 	LawSystem.mirror(state, law, value)
@@ -512,7 +512,7 @@ static func __tally(repo: DataRepository, state: GameState, law: String) -> Reac
 		riding[(c.first() as CourierOrder.Decree).scope_key] = true
 	var out := Reach.new()
 	var campers := __campers(repo, state) if repo.laws.has(law) and repo.laws[law].for_camps else {}
-	for r: Dictionary in recipients(repo, state, law):
+	for r: Dictionary in _recipients(repo, state, law):
 		var key := String(r["scope_key"])
 		var kind := String(r["kind"])
 		var entry := LawsHeld.at(state, key, law)

@@ -316,7 +316,7 @@ func test_a_year_of_a_law_is_visible_against_the_drift() -> void:
 # --- flags --------------------------------------------------------------------
 
 func test_the_flags_are_readable() -> void:
-	LawDecrees.decree(repo, s, "plunder", "allow")
+	LawDecrees._decree(repo, s, "plunder", "allow")
 	for i in int(repo.bal("courier_max_days")) + 2:
 		if s.post.couriers.is_empty():
 			break
@@ -482,7 +482,7 @@ func test_a_camp_whose_units_all_carry_the_decree_is_told() -> void:
 	var camp := _a_camp()
 	var town := String(camp["town"])
 	var key := LawsHeld.TOWN_PREFIX + town
-	LawDecrees.decree(repo, s, "plunder", "allow")
+	LawDecrees._decree(repo, s, "plunder", "allow")
 	var id := s.law_decree["plunder"].decree_id
 	s.post.couriers = []
 	assert_true(key in LawDecrees.delivery(repo, s, "plunder").missing, "no courier reached it")

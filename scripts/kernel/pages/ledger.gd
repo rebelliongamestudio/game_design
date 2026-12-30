@@ -376,8 +376,9 @@ static func governed_flow(repo: DataRepository, r: LedgerLinkType) -> String:
 ## regiment marched — the audit no longer speaks to it and is dropped, so an
 ## honest governor's thread never splits against a stale audit.
 static func _audit_figure(state: GameState, flow: String, node: String, claim: int, pool: String) -> LedgerLink.Account:
-	for i in range(state.post.missives.size() - 1, -1, -1):
-		var m := state.post.missives[i]
+	var letters := MissiveLog.letters(state)
+	for i in range(letters.size() - 1, -1, -1):
+		var m := letters[i]
 		if m.kind != "audit" or Calendar.tick_of_day(m.day) != state.tick or m.subject.code != flow:
 			continue
 		var found := m.fact(node) as Missive.Audited

@@ -169,7 +169,7 @@ func test_the_order_rides_the_regiment_marches_and_the_letter_comes() -> void:
 	var courier: Courier = s.post.couriers.back()
 	var order: CourierOrder.March = courier.orders.back()
 	assert_eq([order.burn, order.dest()], [main, camp])
-	assert_eq((CourierOrder.of_row(order.to_dict()) as CourierOrder.March).burn, main)
+	assert_eq((CourierOrder._of_row(order.to_dict()) as CourierOrder.March).burn, main)
 	assert_eq(CampBurning.refusal(repo, s, ours, main), Msg.make("order.refused.camp_sent", {"regiment": ours}))
 	CourierArrivals.deliver(repo, s, s.post.couriers.pop_back())
 	assert_eq(s.regiments[ours].burn_camp, main)

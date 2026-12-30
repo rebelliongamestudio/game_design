@@ -151,7 +151,7 @@ func test_a_decree_of_the_standing_law_is_proclaimed() -> void:
 	var purse := float(s.metrics["treasury"])
 	var steward := (s.characters["char_steward"] as Character).opinion
 	EventEffects.apply("decree:grain_ration:market", s, data)
-	assert_eq(s.post.couriers.size(), LawDecrees.recipients(data, s, "grain_ration").size())
+	assert_eq(s.post.couriers.size(), LawDecrees._recipients(data, s, "grain_ration").size())
 	assert_eq(purse - float(s.metrics["treasury"]), OrderCost.gold_of(data, "LAW_SET")
 		+ s.post.couriers.size() * CourierKind.fee_of(data, CourierKind.ORDINARY))
 	assert_eq((s.characters["char_steward"] as Character).opinion, steward)

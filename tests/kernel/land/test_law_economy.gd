@@ -86,7 +86,7 @@ func test_the_first_month_after_a_change_mixes_rates() -> void:
 	var old := int(LawSystem.decreed(data, s, "tax_rate"))
 	var new_rate := 8 if old != 8 else 2
 	RealmEconomy.realm(data, s)
-	var sent := LawDecrees.decree(data, s, "tax_rate", str(new_rate))
+	var sent := LawDecrees._decree(data, s, "tax_rate", str(new_rate))
 	assert_eq(sent.size(), s.land.provinces_of(realm).size(), "a courier to each province")
 	# Only two couriers ride home before the month closes: the crown's own
 	# province's and one other.

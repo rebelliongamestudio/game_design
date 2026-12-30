@@ -212,7 +212,7 @@ static func _aim_province(repo: DataRepository, state: GameState, c: Courier) ->
 
 static func couriers(repo: DataRepository, state: GameState, id: String, spy: bool) -> Array[LedgerLink.Reading]:
 	var out: Array[LedgerLink.Reading] = []
-	for c in state.post.couriers:
+	for c in CourierSystem.riders(state):
 		# a decree riding to a province or a camp carries no orders to a regiment
 		if c.is_spy() != spy or c.place_bound():
 			continue
@@ -228,8 +228,9 @@ static func couriers(repo: DataRepository, state: GameState, id: String, spy: bo
 static func describes(state: GameState, id: String, link_id: String) -> Array[LedgerLink.Reading]:
 	var kind: int = LedgerResolvers.REPORT_KINDS.get(link_id, -1)
 	var out: Array[LedgerLink.Reading] = []
-	for i in range(state.post.missives.size() - 1, -1, -1):  # newest first
-		var m := state.post.missives[i]
+	var letters := MissiveLog.letters(state)
+	for i in range(letters.size() - 1, -1, -1):  # newest first
+		var m := letters[i]
 		if m.subject.kind != kind:
 			continue
 		var rid := "report:%d" % m.id

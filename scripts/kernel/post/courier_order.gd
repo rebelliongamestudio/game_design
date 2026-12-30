@@ -16,12 +16,12 @@ func _init(p_action_code := "") -> void:
 
 
 ## Whether it needs a courier of its own: no other order rides with it.
-func rides_alone() -> bool:
+func _rides_alone() -> bool:
 	return action_code == WASTE
 
 
 ## The order a saved row tells, its own kind.
-static func of_row(row: Dictionary) -> CourierOrder:
+static func _of_row(row: Dictionary) -> CourierOrder:
 	var order: CourierOrder
 	match String(row.get("action_code", "")):
 		"ARMY_MARCH":
@@ -58,10 +58,10 @@ static func of_row(row: Dictionary) -> CourierOrder:
 	return order
 
 
-static func of_rows(rows: Array) -> Array[CourierOrder]:
+static func _of_rows(rows: Array) -> Array[CourierOrder]:
 	var orders: Array[CourierOrder] = []
 	for row: Dictionary in rows:
-		orders.append(of_row(row))
+		orders.append(_of_row(row))
 	return orders
 
 
@@ -128,7 +128,7 @@ class Supply:
 		town = p_town
 		rate = p_rate
 
-	func rides_alone() -> bool:
+	func _rides_alone() -> bool:
 		return to_town != ""
 
 
@@ -230,7 +230,7 @@ class Decree:
 		decree_id = p_decree_id
 		scope_key = p_scope_key
 
-	func rides_alone() -> bool:
+	func _rides_alone() -> bool:
 		return true
 
 
@@ -244,7 +244,7 @@ class Summons:
 		super(ACTION)
 		house = p_house
 
-	func rides_alone() -> bool:
+	func _rides_alone() -> bool:
 		return true
 
 
@@ -283,7 +283,7 @@ class Letter:
 		phase = p_phase
 		realm = p_realm
 
-	func rides_alone() -> bool:
+	func _rides_alone() -> bool:
 		return true
 
 	## Whether it rides to the king.

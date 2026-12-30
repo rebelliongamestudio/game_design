@@ -320,23 +320,23 @@ func __announce_letters(kind: StringName) -> void:
 	if kind in __UNTOLD:
 		__letters_told = __letters_before_the_day()
 	elif state.day_resolution == null:
-		while __letters_told < state.post.next_missive_id:
+		while __letters_told < MissiveLog.last_id(state):
 			__letters_told += 1
 			__tell(KernelEvent.LetterCame.new(__letters_told))
 
 ## The `courier_set_out` events of those whose first day on the road is still to come, each once: with the command
 ## that sent them, or with the day that did; as a reign begins, of all who wait.
 func __announce_couriers() -> void:
-	if state == null or __day_running or __day_ended != null or __couriers_told == state.post.next_courier_id:
+	if state == null or __day_running or __day_ended != null or __couriers_told == CourierSystem.last_number(state):
 		return
 	for ride in CourierSystem.setting_out(data, state, __couriers_told):
 		__tell(KernelEvent.OfCourier.new(ride))
-	__couriers_told = state.post.next_courier_id
+	__couriers_told = CourierSystem.last_number(state)
 
 ## The last letter there was as the day under way began, or now when none is.
 func __letters_before_the_day() -> int:
 	var day := state.day_resolution
-	return day.journal.start.missive_id if day != null and day.journal.start != null else state.post.next_missive_id
+	return day.journal.start.missive_id if day != null and day.journal.start != null else MissiveLog.last_id(state)
 
 
 # --- The write seal -------------------------------------------------------------
@@ -500,7 +500,7 @@ func __advance_day(parts := 0) -> DayReply:
 		__day_ended = null
 		return held
 	var ended := state.absolute_day()
-	var now := DayStart.of(state)
+	var now := DayStart.of(state, MissiveLog.last_id(state))
 	var result := engine.resolve_day(state, false, parts)
 	__day_running = result.status == Progress.RUNNING
 	var reply := DayReply.new(result.status)

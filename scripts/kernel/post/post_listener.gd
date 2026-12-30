@@ -7,10 +7,12 @@ extends NewsListener
 const NAME := "post"
 
 
+## The subject whose news it hears.
 func subject() -> String:
 	return NAME
 
 
+## Hands post one piece of news.
 func wake(repo: DataRepository, state: GameState, news: News) -> void:
 	if news is LoanComesDue:
 		var due := news as LoanComesDue
