@@ -44,15 +44,15 @@ The pack stays git-ignored in `addons/soundza_game_sfx_starter/`; only mixes are
 
 The loops play through their `.import` (`edit/loop_mode=2`, QOA); the settle sound does not loop. `unit_sounds.tres` maps each arm to its march loop: every arm on foot and the gun crews to `foot_sounds.tres`, a table of loops by the ground trodden (`Map3DDustGround.tread_at`), cavalry and the royal piece to the gallop. `settle_sounds.tres` maps an arm to the sound it settles into GARRISON with: the infantry's Equip. The chainmail single step (384890) is kept in `source/` unused. `impact_sounds.tres` maps a duel blow's kind to an `AudioStreamRandomizer` over its cuts (pitch ×1.08, ±1.5 dB): `BLOCK` the two clashes, `HIT` the five hits (Map3DUnitSound.play_impacts). `SWING` is the one whoosh (same spread), sounded on the striker before the blow (Map3DUnitSound.play_swings). `volley_sounds.tres` maps the arrow rain's `SHOT` (a release) and `ARROW` (a landing) to a randomizer over its cut (Map3DUnitSound.play_points).
 
-The sounds of a charge are made by `python3 tools/audio/charge_mix.py assets/audio/units/march_gallop.wav SOUNDZA_DIR assets/audio/battle/duel_cheer.wav assets/audio/battle/parley_horn.wav assets/audio/units/impact_clash_2.wav assets/audio/units`; `impact_sounds.tres` (`SHOCK`, `TRAMPLE`) and `charge_sounds.tres` hold them.
+The sounds of a charge are made by `python3 tools/audio/charge_mix.py assets/audio/units/march_gallop.wav SOUNDZA_DIR assets/audio/battle/duel_cheer.wav assets/audio/battle/parley_horn.wav assets/audio/units/impact_clash_2.wav assets/audio/units`: mono 44.1 kHz. Remake them when `march_gallop.wav` changes; `impact_sounds.tres` (`SHOCK`, `TRAMPLE`) and `charge_sounds.tres` hold them.
 
 | File | Cut from |
 |---|---|
+| charge_gallop.wav | `march_gallop.wav` (above, craigsmith) laid over itself seven times round its own circle: a herd, 12.7 s, seamless, -18.3 LUFS |
 | charge_trample_1.wav | deep_punch_impact, body_fall_impact, metal_armor_clank |
 | charge_trample_2.wav | slam_1, thud_fall, short_metallic_impact_hit |
 | charge_trample_3.wav | deep_punch_thud, body_fall_impact, break_crack_door |
 | charge_trample_4.wav | dull_thud_impact, thud_fall, metal_armor_clank |
-| charge_gallop.wav | `march_gallop.wav` (above) laid over itself seven times round its own circle: a herd |
 | charge_horn.wav | one long low note: a blast of `assets/audio/battle/parley_horn.wav` (Artiom_Constantinov, `assets/audio/battle/SOURCES.md`) played slower, driven a little, with the field's echo |
 | charge_shock.wav | slam_1, deep_punch_impact, break_crack_door, body_fall_impact, and `impact_clash_2.wav` (above) |
 | charge_roar.wav | the first 2.6 s of `assets/audio/battle/duel_cheer.wav` (WelvynZPorterSamples, `assets/audio/battle/SOURCES.md`), faded out |
