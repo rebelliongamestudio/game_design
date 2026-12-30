@@ -5279,22 +5279,22 @@ timber houses and bare trees, nobody speaking, still and undecided
 
 #### `V-80` 章终 · The Chapter's Close
 ```
-[S] a heavy oak council table seen from its end in low grey morning light from a tall
-narrow window, a long parchment roll lying open on it with its loose sheets laid side by
-side and face down, a bone needle and a hank of waxed thread and a coil of red linen tape
-beside them, an ink pot and two quills, one high-backed chair pushed a little way out from
-the table and nobody in it, plain stone walls, orderly and quiet, the end of a long piece
-of work
+[S] a long heavy dark oak table in a bare stone room in low grey morning light from one
+tall narrow window, five sheets of old parchment laid side by side on it, blank sides
+up, a bone needle and a ball of waxed thread and a coil of dark red linen tape beside
+them, a candle end and an ink pot with two quills, one high-backed oak chair behind the
+table, empty, nobody in the room, orderly and quiet, the end of a long piece of work
 [C-EVENT]
 ```
 
 #### `V-81` 堂姐弟 · Cousins
 ```
-[S] a council chamber in grey morning light with a long bare table, a slight pale young man of
-eighteen in a neat dark russet gown standing alone before it, very straight, with his cap
-held in both hands, looking at nobody, an empty high-backed chair pushed against the far
-wall behind him, the tall door standing open on a passage, seen from the side and a little
-behind, no guards, nobody else in the room, tense and quiet
+[S] a big bare stone council chamber in cold grey morning light, seen across the end of
+a long bare oak table with empty chairs, a slight pale young man of eighteen in a plain
+dark russet wool gown standing alone in the middle of the floor, very straight, his
+hands clasped hard before his belt, frightened and trying not to show it, a tall heavy
+door standing open on a passage behind him, no guards, nobody else in the room, tense
+and quiet
 [C-EVENT]
 ```
 
@@ -5315,10 +5315,12 @@ parchment in it. No writing. The background loose brown shadow. Quiet and intent
 
 #### `V-83` 公开叛乱 · Open Revolt
 ```
-[S] a plain bedchamber in a great house at first light, a bed with the covers thrown back and
-nobody in it, a low table beside it with one candle burning, a sheet of parchment covered in
-close writing and a cut quill that has not been dipped, a chair drawn up close to the bed and
-empty, summer clouds painted on the plaster of the ceiling, still and uneasy
+[S] a plain bedchamber of a great house at first light, close to us a dark oak table
+with one candle burning in an iron holder, a sheet of parchment covered in close writing
+and a clean white quill laid across it, behind it an oak bed with the covers thrown back
+and a dark blanket half fallen to the floor, nobody in it, an empty oak chair with a
+rush seat drawn up close to the pillow, pale summer clouds painted on the ceiling and
+the upper wall, nothing legible on the sheet, still and uneasy
 [C-EVENT]
 ```
 
