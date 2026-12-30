@@ -2,7 +2,8 @@
 class_name Effect
 extends StateRecord
 ## Something an order, an event or a month did, and why: one line of its list, in the order it
-## happened. A Change moved a number; the kinds here moved none, and EventEffects has one more.
+## happened. A Change moved a number; the kinds here moved none. A saved row
+## tells its kind by its keys: a new kind has its case in OrderOutcome.effects_of.
 
 ## A message (Msg), or a text a table holds.
 var reason: Variant = ""
@@ -132,3 +133,87 @@ class Deed:
 		if kind == "revolt_go_home":
 			return Msg.make("court.effect_house_home", {"house": about})
 		return reason if kind in ["loan", "departure", "seated", "exiled", "imprisoned", "freed"] else ""
+
+
+## A law that an operation changed for the whole realm at once, or that the council decreed: then
+## couriers ride with it.
+class LawSet:
+	extends Effect
+	const ALWAYS: Array[String] = ["law", "was", "value", "reason"]
+	const SOMETIMES: Array[String] = ["decreed", "couriers", "days"]
+
+	var law := ""
+	var was := ""
+	var value := ""
+	## The council decreed it: so many couriers ride, the last for so many days.
+	var decreed := false
+	var couriers := 0
+	var days := 0
+
+
+	func _init(p_law := "", p_was := "", p_value := "", p_reason: Variant = "") -> void:
+		law = p_law
+		was = p_was
+		value = p_value
+		reason = p_reason
+
+
+	func _always() -> Array[String]:
+		return ALWAYS
+
+
+	func _sometimes() -> Array[String]:
+		return SOMETIMES
+
+
+	## A decree is told by the scene, not by the ledger.
+	func line(_data: DataRepository) -> Variant:
+		if decreed:
+			return ""
+		var p := {"law_label": law, "was": was, "value": value, "reason": reason}
+		return Msg.make("court.effect_law", p) if Msg.is_blank(reason) else Msg.make("court.effect_law_reason", p)
+
+
+	## A game before #2191 read it back as a Deed and saved it so, with an empty kind. One before #1291 said
+	## by its kind that the council decreed it.
+	func read(row: Dictionary) -> void:
+		super(row)
+		if row.get("kind") == "decree":
+			decreed = true
+		extra.erase("kind")
+
+
+## An army order the king gives by his answer: whoever takes the answer carries it out (AnswerOrders).
+class Ordered:
+	extends Effect
+	const ALWAYS: Array[String] = ["action_code", "reason"]
+
+	var action_code := ""
+	## What is ordered. No save holds it: it is carried out before the answer's outcome is told, and
+	## null in one read back.
+	var request: ActionRequest
+
+
+	func _init(p_request: ActionRequest = null) -> void:
+		request = p_request
+		action_code = p_request.action_code if p_request != null else ""
+
+
+	func _always() -> Array[String]:
+		return ALWAYS
+
+
+	func _by_hand() -> Array[String]:
+		return ["request"]
+
+
+	## As a law's: an empty kind is no word of its own.
+	func read(row: Dictionary) -> void:
+		super(row)
+		extra.erase("kind")
+
+
+	func clone() -> StateRecord:
+		var ordered: Ordered = super()
+		ordered.request = request
+		return ordered

@@ -2,74 +2,6 @@ class_name EventEffects
 extends RefCounted
 ## Executes an event choice's effect ops. Deterministic, no RNG.
 
-## A law that an operation changed for the whole realm at once, or that the council decreed: then
-## couriers ride with it.
-class LawSet:
-	extends Effect
-	const ALWAYS: Array[String] = ["law", "was", "value", "reason"]
-	const SOMETIMES: Array[String] = ["decreed", "couriers", "days"]
-
-	var law := ""
-	var was := ""
-	var value := ""
-	## The council decreed it: so many couriers ride, the last for so many days.
-	var decreed := false
-	var couriers := 0
-	var days := 0
-
-
-	func _init(p_law := "", p_was := "", p_value := "", p_reason: Variant = "") -> void:
-		law = p_law
-		was = p_was
-		value = p_value
-		reason = p_reason
-
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
-
-
-	## A decree is told by the scene, not by the ledger.
-	func line(_data: DataRepository) -> Variant:
-		if decreed:
-			return ""
-		var p := {"law_label": law, "was": was, "value": value, "reason": reason}
-		return Msg.make("court.effect_law", p) if Msg.is_blank(reason) else Msg.make("court.effect_law_reason", p)
-
-
-## An army order the king gives by his answer: whoever takes the answer carries it out (AnswerOrders).
-class Ordered:
-	extends Effect
-	const ALWAYS: Array[String] = ["action_code", "reason"]
-
-	var action_code := ""
-	## What is ordered. No save holds it: it is carried out before the answer's outcome is told.
-	var request: ActionRequest
-
-
-	func _init(p_request: ActionRequest = null) -> void:
-		request = p_request
-		action_code = p_request.action_code if p_request != null else ""
-
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
-	func _by_hand() -> Array[String]:
-		return ["request"]
-
-
-	func clone() -> StateRecord:
-		var ordered: Ordered = super()
-		ordered.request = request
-		return ordered
-
-
 ## `reason_label`: the reason of a metric or gold line whose own op names none
 ## (EventSystem.apply_choice passes the choice's label), so that the screens can
 ## narrate it as an order's; "" for callers that narrate nothing.
@@ -116,7 +48,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				if not l.is_ok():
 					push_error("EventEffects: %s" % [l.error])
 				else:
-					results.append(LawSet.new(p[1], l.was, l.value, why if not Msg.is_blank(why) \
+					results.append(Effect.LawSet.new(p[1], l.was, l.value, why if not Msg.is_blank(why) \
 						else (reason_label if not Msg.is_blank(reason_label) else Msg.make("outcome.event_changed_law"))))
 			"decree":
 				# decree:<law>:<value> — the council decrees a law, as the LAWS
@@ -509,7 +441,7 @@ static func _resolve(key: String, state: GameState) -> String:
 ## neither its gold nor its cost ops are paid. The ledger lines go to `effects`; returns the law
 ## as it was set, and who rides with it.
 static func send_decree(repo: DataRepository, state: GameState, effects: Array[Effect], law: String,
-		value: String, adviser := "") -> LawSet:
+		value: String, adviser := "") -> Effect.LawSet:
 	var d := LawRule.def(repo, law)
 	var was := LawSystem.decreed(repo, state, law)
 	var again := LawDecrees.is_resend(repo, state, law, value)
@@ -525,7 +457,7 @@ static func send_decree(repo: DataRepository, state: GameState, effects: Array[E
 	var last := 0
 	for c in sent:
 		last = maxi(last, CourierSystem.days_left(repo, state, c))
-	var decree := LawSet.new(law, was, value,
+	var decree := Effect.LawSet.new(law, was, value,
 		Msg.make("law.reason.sent_again" if again else "law.reason.decreed", {"law_label": law,
 			"value_word_lower": value, "n": n, "days": Msg.make("words.days", {"n": last})}))
 	decree.decreed = true
@@ -542,5 +474,5 @@ static func __pay(state: GameState, effects: Array[Effect], delta: float, reason
 static func __ordered(requests: Array[ActionRequest]) -> Array[Effect]:
 	var out: Array[Effect] = []
 	for request in requests:
-		out.append(Ordered.new(request))
+		out.append(Effect.Ordered.new(request))
 	return out

@@ -1528,7 +1528,7 @@ func _resolve_event(out: OrderOutcome.OfEvent, since: int) -> void:
 	# A loan it answered: what was paid, or the new terms.
 	# The bond he gave: where its page lies.
 	for effect in out.effects:
-		var law := effect as EventEffects.LawSet
+		var law := effect as Effect.LawSet
 		var deed := effect as Effect.Deed
 		if (law != null and law.decreed) or (deed != null and deed.kind in ["loan", "bond"]):
 			_say("herald", effect.reason)
