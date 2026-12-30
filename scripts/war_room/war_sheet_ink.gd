@@ -36,6 +36,13 @@ static func touches(r: Rect2, poly: PackedVector2Array) -> bool:
 	return false
 
 
+## What the ink of any sheet needs of the pack and is worked out once for it, a tenth of a second or so each: the
+## launch does them behind its loading wheel (GameShell.overlay_steps), so the first sheet does not.
+static func pack_works(repo: DataRepository) -> Array[Callable]:
+	return [RoadGraph.of_pack.bind(repo), WarEconomy.trade_flows.bind(repo), Elevation.landmarks.bind(repo),
+		TownOutput.works.bind(repo)]
+
+
 ## `window` (pack px, empty for the whole sheet): only the strokes touching it,
 ## in ITS texture's px, every px size scaled with it so a near-zoom patch keeps
 ## the sheet's sizes on the table.

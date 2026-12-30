@@ -35,6 +35,8 @@ The game's UI is layer 4, the flow (`scripts/app/`), and layer 3, the game UI (`
 - the bottom bar, the news ticker, and the line that says over an open page who waits behind it (`WaitingLine`);
 - the pause menu, and the Graphics page (`GraphicsPage`) that it and the title open.
 
+The WAR ROOM's first opening waits for nothing that could be made before it. As it is made in play, and again as a reign's screen is laid, it has threads paint its wall's two pictures and work out the relief of the reign's home sheet (`WarRoomScreen.make_ready`); what any sheet's ink needs of the map pack is worked out behind the loading wheel (`WarSheetInk.pack_works`). None of it reads the campaign. Another pack or another home is made anew.
+
 Each is placed with its rule for a screen switch (`place_overlay`, or `set_switch_rule` for one made on first use), and `_overlays_in_order` is their stacking.
 
 **A window closes with its reign.** Every overlay's switch rule shuts it on the title (`State.MENU`), and what it holds of the clock goes with it, however it is hidden. When another reign takes the place of the one that is played (`GameShell.put_reign_away`: a new one, a load), the shell settles every overlay by that rule and then lays the new reign's screen, which brings back the bar, the news and the slips, and opens the question that waits in the new reign. So a new window needs its place in `_overlays_in_order` and its rule, and no word where a reign begins. What a part of the shell remembers of a reign besides, it forgets in the same call.

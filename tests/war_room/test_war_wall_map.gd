@@ -117,4 +117,4 @@ func _line(v: int) -> float:
 
 
 func _wall(repo: DataRepository, aspect: float) -> Image:
-	return WarIndexChart.wall_image(repo, WarRoomTable.relief_of(repo), 256, aspect)
+	return WarIndexChart.wall_image(repo, WarRoomTable.relief_of(repo), WarIndexChart.world_of(repo), 256, aspect)

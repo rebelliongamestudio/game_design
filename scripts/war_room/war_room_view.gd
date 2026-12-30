@@ -80,7 +80,7 @@ var _nz := 2
 var _y_scale := 0.0
 var _relief: Image
 var __relief_work: WarRelief   # the relief being worked out for the next lay
-var __pictures: WarPictures   # the wall map and the chart, painted at the first lay
+var __pictures: WarPictures   # the wall map and the chart, painted by the first lay (make_ready)
 var _inks := WarRoomInk.new()
 var _dwell := WarHoverDwell.new()
 var _detail_state: Dictionary = {}   # the near-zoom patch drawn now: {level, rect, key}
@@ -89,6 +89,8 @@ var _selected := ""
 var _font: Font
 var _caps: Font
 var _chart_built := false
+var __ready_for: Array = []   ## [repository, its derived_generation, share] the works on hand are for
+var __dressed_for: Array = []   ## the same, for the wall's pictures
 var _swap := WarSheetSwap.new()
 var _plan_input := WarPlanInput.new()
 var _pointer := WarRoomPointer.new()
@@ -136,8 +138,7 @@ func _ready() -> void:
 ## regiment it does not name stands at WarRoomAnswers.place_of. `share`
 ## is the frame's (Session.frame_share), null for a room whose work is done at once.
 func bind(repo: DataRepository, state_fn: Callable, paused_fn: Callable, drawn_fn := Callable(), share: FrameShare = null) -> void:
-	__relief_work = WarRelief.new(share)
-	__pictures = WarPictures.new(share)
+	__take_works(repo, share)
 	st.repo = repo
 	_state_fn = state_fn
 	st.room = WarRoomAnswers.new(repo, state_fn)
@@ -175,7 +176,36 @@ func bind(repo: DataRepository, state_fn: Callable, paused_fn: Callable, drawn_f
 	set_tier(Map3DQuality.resolve_here(GameSettings.path))
 	var env: WorldEnvironment = %Env
 	env.environment.background_color = LookTables.all().war_palette["background"]
+
+
+## Begins on threads what the first lay would wait for, while the room is shut: the wall's two pictures and,
+## with a reign, the relief of its home sheet `index` (-1: none yet). They read the pack's tables alone. Asked
+## again it begins only what is new: another home, another pack.
+func make_ready(repo: DataRepository, share: FrameShare, index := -1) -> void:
+	__take_works(repo, share)
+	__dress_wall(repo)
+	if index >= 0 and st.sheet < 0:
+		__relief_work.begin(repo, WarSheets.union(repo, [index]), _relief)
+
+
+func __take_works(repo: DataRepository, share: FrameShare) -> void:
+	var key := [repo, DataRepository.derived_generation, share]
+	if key == __ready_for:
+		return
+	__ready_for = key
+	__relief_work = WarRelief.new(share)
+	__pictures = WarPictures.new(share)
 	_relief = WarRoomTable.relief_of(repo)
+
+
+func __dress_wall(repo: DataRepository) -> void:
+	if __ready_for == __dressed_for:
+		return
+	__dressed_for = __ready_for
+	WarRoomWall.build_chart(_chart, repo, lettering(), _relief, __pictures)
+	var wall_map := get_node_or_null(^"%WallMap") as MeshInstance3D
+	if wall_map != null:
+		WarRoomWall.build_wall_map(wall_map, repo, _relief, __pictures)
 
 
 ## The graphics tier: the view renders at window px x its render scale, with
@@ -355,10 +385,7 @@ func lay_sheet(index: int) -> void:
 	__relief_work.begin(st.repo, _union, _relief)   # begun already when the sheet was rolled
 	if not _chart_built:
 		_chart_built = true
-		WarRoomWall.build_chart(_chart, st.repo, lettering(), _relief, __pictures)
-		var wall_map := get_node_or_null(^"%WallMap") as MeshInstance3D
-		if wall_map != null:
-			WarRoomWall.build_wall_map(wall_map, st.repo, _relief, __pictures)
+		__dress_wall(st.repo)
 	st.rect = _union["rect"]
 	st.table_w = WarRoomTable.width_for(st.repo, _union)
 	_depth = WarRoomTable.depth_m(st.rect, st.table_w)

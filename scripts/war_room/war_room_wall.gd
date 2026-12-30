@@ -19,8 +19,9 @@ static func build_wall_map(node: MeshInstance3D, repo: DataRepository, relief: I
 	var mat := node.material_override.duplicate() as StandardMaterial3D
 	var px := int(repo.bal("war_wall_map_px"))
 	var aspect := quad.size.x / maxf(quad.size.y, 0.001)
+	var world := WarIndexChart.world_of(repo)
 	pictures.paint(mat, repo, [&"wall", px, aspect],
-		func() -> Image: return WarIndexChart.wall_image(repo, relief, px, aspect))
+		func() -> Image: return WarIndexChart.wall_image(repo, relief, world, px, aspect))
 	node.material_override = mat
 
 

@@ -10,7 +10,7 @@ func _hung(node_name: NodePath) -> Texture2D:
 
 func _wall_image() -> Image:
 	var quad := (view.get_node("%WallMap") as MeshInstance3D).mesh as QuadMesh
-	return WarIndexChart.wall_image(repo, WarRoomTable.relief_of(repo), int(repo.bal("war_wall_map_px")), quad.size.x / quad.size.y)
+	return WarIndexChart.wall_image(repo, WarRoomTable.relief_of(repo), WarIndexChart.world_of(repo), int(repo.bal("war_wall_map_px")), quad.size.x / quad.size.y)
 
 
 func _chart_image() -> Image:

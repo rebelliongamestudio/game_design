@@ -95,6 +95,7 @@ func overlay_steps() -> Array[Callable]:
 		_make_bottom_bar, _make_news_ticker, _make_waiting_line, _make_fps_counter, _build_pause_menu]
 	if stepwise_overlays:
 		out.append_array([war_room_screen, laws_screen, books_screen])
+		out.append_array(WarSheetInk.pack_works(session.kernel.data))   # which the WAR ROOM would wait for
 	out.append(_finish_overlays)
 	return out
 
@@ -269,6 +270,13 @@ func _make_war_room() -> void:
 	place_overlay(_war_room_screen, tools.war_room_on_switch)
 	get_viewport().size_changed.connect(tools.fit_war_room)
 	raise_from(_war_room_screen)
+	__ready_war_room()
+
+## In play the room's first opening finds what it needs made; where frames share nothing out (the tests) it waits
+## until somebody opens the room.
+func __ready_war_room() -> void:
+	if _war_room_screen != null and FrameShare.shares(session.frame_share):
+		_war_room_screen.make_ready()
 
 
 func _make_missive() -> void:
@@ -671,6 +679,8 @@ func _switch_to(new_state: State) -> void:
 	for o: Node in _overlays_in_order():
 		_settle_overlay(o, new_state)
 	battles.refresh_encounter()
+	if screen != null:
+		__ready_war_room()   # its table is the home the reign has
 
 ## An audience with councillor `id` (a click on their miniature by the seal):
 ## they are heard — their own matter from this month's report if they have one,
