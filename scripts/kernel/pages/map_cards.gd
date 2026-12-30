@@ -512,8 +512,10 @@ static func __fill_stats(card: FactCard.OfManor, repo: DataRepository, state: Ga
 	card.stats.append(FactCard.Stat.month("manor_tax", int(line["tax"]), Msg.make("card.tip.tax", {"gold": int(line["tax"]),
 		"tariff": Msg.make("card.tip.tariff", {"gold": tariff}) if tariff > 0 else "",
 		"road": Msg.make("card.tip.road", {"gold": int(line["road"])}) if int(line["road"]) > 0 else ""})))
-	card.stats.append(FactCard.Stat.month("manor_strategic", int(line["strategic"]), Msg.make("card.tip.strategic", {"gold": int(line["strategic"])})))
-	card.stats.append(FactCard.Stat.month("manor_civil", int(line["civil"]), Msg.make("card.tip.civil", {"gold": int(line["civil"])})))
+	card.stats.append(FactCard.Stat.month("manor_strategic", int(line["strategic"]), Msg.make("card.tip.strategic", {"gold": int(line["strategic"])}),
+		"strategic"))
+	card.stats.append(FactCard.Stat.month("manor_civil", int(line["civil"]), Msg.make("card.tip.civil", {"gold": int(line["civil"])}),
+		"civil"))
 	var focus := ManorFocus.focus_of(repo, state, cell)
 	card.stats.append(FactCard.Stat.new("manor_focus", Msg.make("card.focus", {"focus": focus}) if repo.manor_focus.has(focus) else Msg.make("card.focus_none"),
 		Msg.make("card.tip.chief_good", {"what": card.fact("chief_good").text})))
@@ -621,7 +623,7 @@ static func __pull_down_offers(repo: DataRepository, state: GameState, cell: int
 		var paid := repo.manor_buildings[b].civil_cost if repo.manor_buildings.has(b) else 0
 		var refund := roundf(float(paid) * repo.bal("manor_demolish_refund"))
 		specs.append(OrderOffer.make("MANOR_DEMOLISH", {"manor": code, "building": b},
-			Msg.make("card.order.demolish", {"building": b, "civil": int(refund)})))
+			Msg.make("card.order.demolish", {"building": b, "civil_as_civil_carts": int(refund)})))
 	ActionSystem.check_offers(specs, repo, state)
 	return specs
 
@@ -656,7 +658,7 @@ static func manor_actions(repo: DataRepository, state: GameState, cell: int) -> 
 			# button says so; gold only hurries it (HURRY below).
 			specs.append(OrderOffer.make("MANOR_BUILD", {"manor": code, "building": b},
 				Msg.make("card.order.build", {"building_upper": b,
-					"civil": rule.civil_cost, "days": ManorBuildings.days_to_build(repo, state, cell, b)})))
+					"civil_as_civil_cost": rule.civil_cost, "days": ManorBuildings.days_to_build(repo, state, cell, b)})))
 		# One HURRY per work in progress: gold off the days still to run.
 		var per_click := int(repo.bal("manor_rush_days_per_click"))
 		var rush_gold := per_click * int(repo.bal("build_rush_gold_per_day"))

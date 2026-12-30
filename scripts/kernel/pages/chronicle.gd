@@ -113,7 +113,8 @@ static func __figures(repo: DataRepository, state: GameState, arc: String, outco
 		for clause in rule.requires.split("&"):
 			var line := TriggerDsl.metric_line(clause)
 			if line != null:
-				out[line.metric] = Msg.num(int(line.bound))
+				out[GoodsFigure.param(line.metric, line.metric)] = Msg.num(int(line.bound)) \
+					if GoodsFigure.pool_of(line.metric) == "" else int(line.bound)
 		return out
 	return {}
 

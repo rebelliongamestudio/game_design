@@ -96,7 +96,7 @@ func refresh() -> void:
 	_sub.text = Words.say(session.kernel.names, "ui.dashboard.account", {"date": session.kernel.time.date()})
 	var pop := _people_of_crown()
 	_resource_values["treasury"].text = UiPalette.format_int(int(session.kernel.realm.figure("treasury")))
-	_resource_values["grain"].text = UiPalette.format_int(int(session.kernel.realm.figure("grain")))
+	_resource_values["grain"].text = Carts.stored(int(session.kernel.realm.figure("grain")), "civil", data)
 	_resource_values["population"].text = compact(pop["urban"] + pop["rural"])
 	var host := _host_of()
 	var troops := 0.0

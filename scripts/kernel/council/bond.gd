@@ -115,7 +115,8 @@ static func __figures(repo: DataRepository, state: GameState, branch: String) ->
 	for metric: String in LABELS:
 		if not asked.any(func(l: TriggerDsl.MetricLine) -> bool: return l.metric == metric):
 			out.append(Missive.Said.new(metric, Msg.make(LABELS[metric]),
-				Msg.make("letter.text.bond_unasked", {"now": Msg.num(int(figures.get(metric, RealmFigures.now(repo, state, metric))))})))
+				Msg.make("letter.text.bond_unasked",
+					{"now": GoodsFigure.stored(metric, int(figures.get(metric, RealmFigures.now(repo, state, metric))))})))
 	return out
 
 
@@ -127,4 +128,5 @@ static func __missed(repo: DataRepository, state: GameState, l: TriggerDsl.Metri
 ## A figure, its line and how far it is from it: at least 1, where it misses by a fraction.
 static func __against(repo: DataRepository, state: GameState, l: TriggerDsl.MetricLine, figures: Dictionary[String, float]) -> Dictionary:
 	var now := int(l.now(state, repo, figures))
-	return {"line": Msg.num(int(l.bound)), "now": Msg.num(now), "by": Msg.num(maxi(1, absi(now - int(l.bound))))}
+	return {"line": GoodsFigure.stored(l.metric, int(l.bound)), "now": GoodsFigure.stored(l.metric, now),
+		"by": GoodsFigure.cost(l.metric, maxi(1, absi(now - int(l.bound))))}

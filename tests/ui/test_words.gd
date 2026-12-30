@@ -291,8 +291,8 @@ func test_a_template_line_reads_its_table_line() -> void:
 	var row: TemplateLine = repo.templates.filter(func(r: TemplateLine) -> bool:
 		return r.key == "concern_grain" and r.trait_code == "")[0]
 	assert_eq(row.words_key, "council.template.concern_grain.any.0")
-	assert_eq(TemplateVoicer.line_for(repo, "concern_grain", [], 0, {"value": 12, "pace": "We need 40."}),
-		"Grain stores stand at 12 — thinner than I would like with winter ahead. We need 40.")
+	assert_eq(TemplateVoicer.line_for(repo, "concern_grain", [], 0, {"value_as_civil_carts": 240, "pace": "We need 40."}),
+		"Grain stores stand at 12 carts — thinner than I would like with winter ahead. We need 40.")
 
 
 ## A language's table holds no line the English one lacks, and each of its
@@ -395,6 +395,58 @@ func test_a_screens_line_names_no_reserved_param() -> void:
 			if name in Words.RESERVED and not CODE_PARAMS.has(key + "|" + name):
 				offences.append("%s {%s}" % [key, m.get_string(1)])
 	assert_eq(offences, [], "a screen's line hands a plain value under its own name")
+
+
+## Amounts of goods are read in carts (Carts), so a line that shows one takes it under a cart ending. These are
+## the lines that show an amount of civil or strategic goods; a line somebody else's figure may be in, one
+## worded for any pool, is handed it as a message (GoodsFigure) and is not listed.
+const GOODS_LINES := [
+	"card.order.build", "card.order.demolish", "card.order.granary", "card.order.granary_full", "card.taken.brings_us",
+	"court.stores.line", "court.stores.never", "court.stores.reached",
+	"council.template.concern_grain.any.0.text", "council.template.concern_grain.cynical.0.text",
+	"council.template.concern_grain_bond.any.0.text", "council.template.concern_grain_bond_counted.any.0.text",
+	"data.arc_text.hungry_crowd.gap_again.help.1.text", "data.arc_text.hungry_crowd.gap_again.help.4.text",
+	"data.arc_text.hungry_crowd.sermons.help.1.text", "data.arc_text.hungry_crowd.sermons.help.2.text",
+	"data.arc_text.hungry_crowd.sermons.help.7.text",
+	"data.book.grain_policy.lines", "data.book.granary.lines", "data.book.mill.lines",
+	"letter.battle.raid_spoils", "letter.first_account.crown", "letter.first_account.own", "letter.first_account.works",
+	"letter.held.ours", "letter.held.theirs", "letter.siege.sacked",
+	"letter.steward.grain", "letter.steward.grain_bond", "letter.steward.grain_bond_counted",
+	"letter.steward.held_town", "letter.steward.province", "letter.steward.well",
+	"news.raid.spoils", "order.army.drill.label", "order.refused.building_no_civil",
+	"order.tradeoff.buy_grain", "order.tradeoff.buy_grain_bond", "order.tradeoff.dear_grain",
+	"order.tradeoff.dear_grain_bond", "order.tradeoff.grain_ration", "order.tradeoff.granary_harvest",
+	"order.tradeoff.granary_once", "order.tradeoff.granary_works", "order.tradeoff.stores_enough",
+	"order.tradeoff.stores_short", "order.tradeoff.stores_short_bond",
+	"ui.map.build_entry", "ui.map.yield.civil", "ui.report.spoils",
+	"ui.talk.costs_from.grain", "ui.talk.costs_from.lord_civil", "ui.talk.costs_from.strategic",
+	"ui.talk.costs_from.lord_strategic", "war.ground.works_live",
+]
+## Params named for goods that hold something else, each with its reason.
+const NOT_GOODS := {
+	"order.tradeoff.give_to_people|goods": "gold's worth, told in gold",
+	"data.book.chief_good.lines|grain_gold": "gold",
+	"data.book.chief_good.lines|grain_wait_as_months": "months",
+}
+
+
+func test_no_line_shows_goods_uncounted_in_carts() -> void:
+	var slot := RegEx.create_from_string("\\{(\\w+)\\}")
+	var cart := RegEx.create_from_string("_as_(civil|strategic)_(cost|carts|carts_signed)$")
+	var goods := RegEx.create_from_string("goods|civil|strategic|grain|spoils")
+	var table := _table()
+	var offences: Array = []
+	for key: String in GOODS_LINES:
+		assert_true(table.has(key), key + " is a line of the table")
+		if not slot.search_all(String(table.get(key, ""))).any(func(m: RegExMatch) -> bool:
+				return cart.search(m.get_string(1)) != null):
+			offences.append(key + " shows no cart ending")
+	for key: String in table:
+		for m: RegExMatch in slot.search_all(String(table[key])):
+			var name := m.get_string(1)
+			if goods.search(name) != null and cart.search(name) == null and not NOT_GOODS.has(key + "|" + name):
+				offences.append("%s {%s}" % [key, name])
+	assert_eq(offences, [], "a goods figure is named for its cart ending")
 
 
 ## Words.RESERVED is exactly the names its formatter matches, so the list the

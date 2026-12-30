@@ -40,5 +40,6 @@ static func facts(repo: DataRepository, state: GameState, flow: String) -> Array
 			# refuses it (data/ledger/ledger_governance.csv `books`).
 			push_error("AuditWriter: no books for flow '%s'" % flow)
 			return []
-	out.append(Missive.Audited.new("total", Msg.make("letter.label.audit_total"), total, said))
+	out.append(Missive.Audited.new("total", Msg.make("letter.label.audit_total_goods" if flow == "workshop" else "letter.label.audit_total"),
+		total, said))
 	return out

@@ -150,8 +150,8 @@ static func steward(repo: DataRepository, state: GameState, tick: int) -> Missiv
 			+ WorldFigures.whole(repo, state, "economy.provinces.%s.urban_population" % code)
 		total += p.tax
 		facts.append(Missive.Said.new("province@" + code, Msg.make("letter.label.province", {"province": code}),
-			Msg.make("letter.steward.province", {"tax": Msg.num(p.tax), "strategic": Msg.num(p.strategic),
-				"civil": Msg.num(p.civil), "people": Msg.num(people)})))
+			Msg.make("letter.steward.province", {"tax": Msg.num(p.tax), "strategic_as_strategic_carts": p.strategic,
+				"civil_as_civil_carts": p.civil, "people": Msg.num(people)})))
 	for town in HeldLand.crowns_towns(repo, state):
 		var month := HeldLand.month_of(repo, state, town)
 		total += month.tax
@@ -190,12 +190,22 @@ static func held_land(repo: DataRepository, state: GameState, town: String) -> D
 
 
 static func __goods_of(month: MonthYield) -> Dictionary:
-	return {"tax": Msg.num(month.tax), "strategic": Msg.num(month.strategic), "civil": Msg.num(month.civil)}
+	return {"tax": Msg.num(month.tax), "strategic_as_strategic_carts": month.strategic, "civil_as_civil_carts": month.civil}
 
 
 static func __percent(permille: int) -> int:
 	@warning_ignore("integer_division")  # the shares are whole per cents
 	return permille / 10
+
+
+## A concern's figure and its line as its matter takes them: goods under their pool's cart ending, any other grouped.
+static func __against(concern: Dictionary) -> Dictionary:
+	var metric := String(concern["metric"])
+	var out := {}
+	for name: String in ["value", "line"]:
+		var units := int(concern[name])
+		out[GoodsFigure.param(metric, name)] = Msg.num(units) if GoodsFigure.pool_of(metric) == "" else units
+	return out
 
 
 ## Opens the Steward's report, not yet filed, with what he says: the matters of his among the
@@ -206,9 +216,9 @@ static func steward_judges(state: GameState, letter: Missive, concerns: Array) -
 	for concern: Dictionary in concerns:
 		if STEWARD_MATTERS.has(concern["told"]):
 			matters.append(Msg.make(String(STEWARD_MATTERS[concern["told"]]), {"day": concern["day"]} if concern.has("day") \
-				else {"value": Msg.num(int(concern["value"])), "line": Msg.num(int(concern["line"]))}))
+				else __against(concern)))
 	var facts := __opening(matters, "letter.report.mind", Msg.make("letter.steward.well",
-		{"gold": Msg.num(int(state.metrics["treasury"])), "grain": Msg.num(int(state.metrics["grain"]))}))
+		{"gold": Msg.num(int(state.metrics["treasury"])), "grain_as_civil_carts": int(state.metrics["grain"])}))
 	facts.append_array(letter.facts)
 	letter.facts = facts
 

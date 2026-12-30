@@ -267,7 +267,8 @@ func test_an_audit_of_a_venal_man_stands_beside_his_word() -> void:
 	var m: Missive = s.post.missives[-1]
 	var fact := m.fact("workshop:%d" % cell) as Missive.Audited
 	assert_eq(fact.claimed, int(row["claimed"]), "the letter keeps his word beside the truth")
-	assert_eq(Words.text(NameAnswers.of(data, s), fact.told()), "%s (he reported %s)" % [Msg.num(int(row["make"])), Msg.num(int(row["claimed"]))])
+	assert_eq(Words.text(NameAnswers.of(data, s), fact.told()), "%s carts (he reported %s carts)" % [Carts.stored(int(row["make"]), "strategic", data),
+		Carts.stored(int(row["claimed"]), "strategic", data)])
 
 ## An audit of the other flow never lends its figures to this one.
 func test_an_audit_speaks_only_for_its_own_flow() -> void:

@@ -48,6 +48,7 @@ class Account:
 	var source: Variant = ""   ## who says so, a String or a message
 	var day := 0               ## GameState.absolute_day of the telling
 	var level := "full"
+	var pool := ""             ## the pool of goods the figure counts, "" for none (GoodsFigure)
 
 	func _init(p_value: int, p_text: Variant, p_source: Variant, p_day: int, p_level := "full") -> void:
 		value = p_value
@@ -57,8 +58,10 @@ class Account:
 		level = p_level
 
 	## A figure somebody of the crown's own gives.
-	static func figure(p_value: int, p_source: Variant, p_day: int) -> Account:
-		return Account.new(p_value, Msg.num(p_value), p_source, p_day)
+	static func figure(p_value: int, p_source: Variant, p_day: int, p_pool := "") -> Account:
+		var account := Account.new(p_value, GoodsFigure.stored(p_pool, p_value), p_source, p_day)
+		account.pool = p_pool
+		return account
 
 	## The same figure told by `other` too.
 	func and_by(other: Account) -> void:
@@ -78,7 +81,9 @@ class Account:
 		if words:
 			return Account.new(IN_WORDS, worse.text, worse.source, since, worse.level)
 		var sum := TIE if value < 0 and other.value < 0 else maxi(value, 0) + maxi(other.value, 0)
-		return Account.new(sum, Msg.num(sum) if sum >= 0 else "", source, since, level)
+		var out := Account.new(sum, GoodsFigure.stored(pool, sum) if sum >= 0 else "", source, since, level)
+		out.pool = pool
+		return out
 
 
 ## A line as its reader found it (LedgerResolvers.run): the truth, never shown.
@@ -88,6 +93,7 @@ class Reading:
 	var flow := Account.TIE   ## the true figure, Account.TIE for a tie
 	var subject: MapTarget    ## whom Intel is asked about; null: the crown's own books
 	var key := ""             ## the fact Intel is asked for
+	var pool := ""            ## the pool of goods the flow counts, "" for gold, supplies and ties
 	## What each of those who keep a governed flow's books says it is, the governor
 	## first. Empty for any other flow.
 	var claims: Array[Account] = []
@@ -105,6 +111,11 @@ class Reading:
 	## A line that is only there or not, with no figure of its own.
 	static func tie(from_id: String, to_id: String, p_subject: MapTarget = null) -> Reading:
 		return between(from_id, to_id, Account.TIE, "count", p_subject)
+
+	## The same reading, of goods of `p_pool`, which its accounts tell in carts.
+	func of_goods(p_pool: String) -> Reading:
+		pool = p_pool
+		return self
 
 	func claimed(p_claims: Array[Account]) -> Reading:
 		claims = p_claims

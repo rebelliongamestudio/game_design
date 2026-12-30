@@ -67,7 +67,7 @@ class Fact extends RefCounted:
 ## short value, and the whole of it in the tooltip.
 class Stat extends Fact:
 	var tooltip: Variant = ""
-	var bare := ""                ## a month's figure alone, for under a heading that says it is a month's
+	var bare: Variant = ""        ## a month's figure alone, for under a heading that says it is a month's
 
 	func _init(p_code: String, p_text: Variant, p_tooltip: Variant, p_named := "") -> void:
 		super(p_code, p_text)
@@ -75,10 +75,11 @@ class Stat extends Fact:
 		if p_named != "":
 			label = Msg.make("card.field." + p_named)
 
-	## Whole units a month ("217/mo").
-	static func month(p_code: String, amount: int, p_tooltip: Variant) -> Stat:
-		var s := Stat.new(p_code, Msg.make("card.per_month", {"count": amount}), p_tooltip)
-		s.bare = str(amount)
+	## Whole units a month ("217/mo"); goods of `pool` in carts ("10.8 carts/mo").
+	static func month(p_code: String, amount: int, p_tooltip: Variant, pool := "") -> Stat:
+		var figure: Variant = amount if pool == "" else GoodsFigure.stored(pool, amount)
+		var s := Stat.new(p_code, Msg.make("card.per_month", {"count": figure}), p_tooltip)
+		s.bare = str(amount) if pool == "" else figure
 		return s
 
 

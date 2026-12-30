@@ -91,11 +91,13 @@ static func once_lines(repo: DataRepository, state: GameState, law: String, old_
 			continue
 		if place == "":
 			place = repo.province_label(province)
-		var whole := metric in WHOLE_POOLS
+		var goods: Variant = GoodsFigure.change(metric, roundi(delta))   # told in carts, whole
+		var whole := metric in WHOLE_POOLS or goods != null
 		out.append(Change.OfMetric.new(metric, delta, Msg.make(
 			"law.reason.once" if whole else "law.reason.once_tenths", {
 				"law": law, "value_word_from": old_value, "value_word_to": new_value, "place": place,
-				"channel": metric, "amount_signed": roundi(delta), "amount_tenths": roundi(delta * 10.0),
+				"channel": metric, "amount_signed": roundi(delta) if goods == null else goods,
+				"amount_tenths": roundi(delta * 10.0),
 				"why": row.explained()})))
 	return out
 

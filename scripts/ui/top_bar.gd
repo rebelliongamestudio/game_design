@@ -113,13 +113,13 @@ func refresh() -> void:
 	__ahead_due = true
 	# The change is a month's ("+1597" alone says nothing of when).
 	for m: String in _value_labels:
-		_value_labels[m].text = UiPalette.format_int(int(session.kernel.realm.figure(m)))
+		_value_labels[m].text = __stored(m, int(session.kernel.realm.figure(m)))
 		var delta := int(deltas.get(m, 0.0))
 		var dl: Label = _delta_labels[m]
 		# ONE change a pool: the month just closed when
 		# there is one; before that, what this month should bring, in grey.
 		if not __shows_ahead(m):
-			dl.text = __a_month(delta) if delta != 0 else ""
+			dl.text = __a_month(m, delta) if delta != 0 else ""
 			dl.add_theme_color_override("font_color",
 				UiPalette.good_color() if delta > 0 else UiPalette.bad_color())
 	if __ahead == null:   # until the first is told, nothing: the scene's stand-ins are no figures of this reign
@@ -178,9 +178,21 @@ func __deltas() -> Dictionary:
 	return deltas
 
 
+## A purse's stock as the bar writes it: gold as it is, goods in carts.
+func __stored(purse: String, amount: int) -> String:
+	var pool := GoodsFigure.pool_of(purse)
+	return UiPalette.format_int(amount) if pool == "" else Carts.stored(amount, pool, session.kernel.data)
+
+
+## A change of a purse with its sign, goods in carts.
+func __change(purse: String, amount: int) -> String:
+	var pool := GoodsFigure.pool_of(purse)
+	return UiPalette.format_delta(amount) if pool == "" else Carts.signed(amount, pool, session.kernel.data)
+
+
 ## A month's change in words: "+1,597/mo".
-func __a_month(amount: int) -> String:
-	return Words.say(session.kernel.names, "card.per_month", {"count": UiPalette.format_delta(amount)})
+func __a_month(purse: String, amount: int) -> String:
+	return Words.say(session.kernel.names, "card.per_month", {"count": __change(purse, amount)})
 
 
 ## The month's figures beside each pool, and the tooltips naming both months (before a month has been
@@ -193,7 +205,7 @@ func _fill_monthly() -> void:
 		var short := m == "treasury" and session.kernel.month.is_short()
 		var dl: Label = _delta_labels[m]
 		if __shows_ahead(m):
-			dl.text = __a_month(brings)
+			dl.text = __a_month(m, brings)
 			var color := UiPalette.TEXT_MUTED
 			if short:
 				color = UiPalette.good_color() if brings > 0 and __ahead.unpaid == 0 else UiPalette.bad_color()
@@ -202,13 +214,19 @@ func _fill_monthly() -> void:
 		if lived:
 			key = "ui.top.short_tip" if short else "ui.top.metric_tip"
 		var tip := Words.say(session.kernel.names, key, {"name": Words.icon_label(session.kernel.names, m, m),
-			"last": "%+d" % int(deltas.get(m, 0.0)), "brings_signed": brings})
+			"last": __told(m, int(deltas.get(m, 0.0)), "%+d" % int(deltas.get(m, 0.0))), "brings_signed": __told(m, brings, brings)})
 		if short and __ahead.unpaid > 0:
 			tip += "\n" + Words.say(session.kernel.names, "ui.top.short_unpaid", {"gold": Msg.grouped(__ahead.unpaid)})
 		elif lived and not short and session.kernel.current_report.purses.has(m):
 			tip += __lines_of(session.kernel.current_report.purses[m])
 		_value_labels[m].tooltip_text = tip
 		dl.tooltip_text = tip
+
+
+## A change of a purse as a line's param takes it: goods as carts, with the word; `plain` for gold.
+func __told(purse: String, amount: int, plain: Variant) -> Variant:
+	var goods: Variant = GoodsFigure.change(purse, amount)
+	return plain if goods == null else goods
 
 
 ## What moved a purse last month, a line each, the largest first; what the king's own orders and
@@ -227,13 +245,13 @@ func __listed(of: Array[Change.OfMetric]) -> String:
 	var out := ""
 	for line: Change.OfMetric in lines.slice(0, shown):
 		out += "\n" + Words.say(session.kernel.names, "ui.top.purse_line",
-			{"amount_signed": roundi(line.delta), "reason": line.reason})
+			{"amount_signed": __told(line.metric, roundi(line.delta), roundi(line.delta)), "reason": line.reason})
 	var rest := 0.0
 	for line: Change.OfMetric in lines.slice(shown):
 		rest += line.delta
 	if lines.size() > shown:
 		out += "\n" + Words.say(session.kernel.names, "ui.top.purse_rest",
-			{"amount_signed": roundi(rest), "count": lines.size() - shown})
+			{"amount_signed": __told(lines[shown].metric, roundi(rest), roundi(rest)), "count": lines.size() - shown})
 	return out
 
 
@@ -260,7 +278,9 @@ func delta_text(metric: String) -> String:
 ## Test seam: what this month brings a pool, as last told (in the tooltip, and shown in
 ## grey before the first month is lived).
 func monthly_text(metric: String) -> String:
-	return "%+d" % __ahead.brings[metric] if __ahead != null else ""
+	if __ahead == null:
+		return ""
+	return "%+d" % __ahead.brings[metric] if GoodsFigure.pool_of(metric) == "" else __change(metric, __ahead.brings[metric])
 
 ## Test seam: the icon standing in for a pool's name.
 func icon_for(metric: String) -> ResourceIcon:

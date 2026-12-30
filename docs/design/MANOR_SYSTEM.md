@@ -126,7 +126,7 @@ The crown builds on its own manors, in the provinces it controls (§4). A buildi
 - **The ground takes it** (`land`). The column lists what will do, and one of them is enough: the coast, high ground, a peak, a town, a chief good the manor works, or a kind of land. A fishing quay needs the sea, a sawmill a forest or a manor that works timber, a loom house sheep or a town.
 - **What it builds on stands** (`prereq`), all of it, on the same manor: a market needs a manor house, an armoury a smithy.
 - **There is room.** A manor has `manor_slots_base` slots, and `manor_slots_burg_bonus` more with a town. A finished building and one being built each take one. A building stands once on a manor.
-- **The king's own civil goods pay for it** (`civil_cost`). Buildings cost goods, not gold.
+- **The king's own civil goods pay for it** (`civil_cost`, in units; the player reads carts, [ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §10). Buildings cost goods, not gold.
 
 The card lists every building the ground takes; one that waits for another is shown with the reason.
 

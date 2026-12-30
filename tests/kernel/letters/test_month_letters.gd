@@ -173,7 +173,7 @@ func test_a_bad_month_of_the_stewards_opens_with_what_needs_the_king() -> void:
 	assert_string_contains(_said(letter, "needs_1"), "And this:")
 	var both := _said(letter, "needs_0") + _said(letter, "needs_1")
 	assert_string_contains(both, "the treasury is empty by")
-	assert_string_contains(both, "the crown's stores hold 10 grain")
+	assert_string_contains(both, "the crown's stores hold 0.5 carts of grain")
 	TranslationServer.set_locale("zh")
 	assert_string_contains(_said(letter, "needs_0"), "请您留意")
 	_whole(letter)
@@ -190,7 +190,9 @@ func test_every_concern_of_the_stewards_has_its_sentence() -> void:
 	worded.sort()
 	assert_eq(worded, told)
 	for matter: String in told:
-		var concern := {"told": matter, "value": 1200, "line": 3400}
+		var metric := "treasury" if matter == "treasury_months" else String(data.concerns.filter(
+			func(row: ConcernRule) -> bool: return row.told == matter)[0].metric)
+		var concern := {"told": matter, "metric": metric, "value": 1200, "line": 3400}
 		if matter == "treasury_months":
 			concern["day"] = Calendar.date(4)
 		_whole(_steward([concern]))

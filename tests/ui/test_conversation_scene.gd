@@ -688,8 +688,8 @@ func test_buying_grain_names_the_whole_price_once() -> void:
 	session.run(&"start_campaign", [42])
 	var request := ActionRequest.make("GOODS_BUY", {"pool": "civil", "gold": 500})
 	var sug := {"seat": "chancellor", "request": request, "pitch_key": "buy_grain",
-		"tradeoff": Msg.make("order.tradeoff.dear_grain", {"goods": "500",
-			"what": Msg.make("order.tradeoff.stores_short", {"stores_line": "12,000", "short": "8,003"})})}
+		"tradeoff": Msg.make("order.tradeoff.dear_grain", {"goods_as_civil_carts": 500,
+			"what": Msg.make("order.tradeoff.stores_short", {"stores_line_as_civil_carts": 12000, "short_as_civil_cost": 8003})})}
 	var c := _scene_with([ConversationBeats.OfMinister.of("char_chancellor", "Grain?", [sug])], TickReport.new())
 	await wait_process_frames(2)
 	var had: float = session.kernel.state.metrics["treasury"]
@@ -698,7 +698,7 @@ func test_buying_grain_names_the_whole_price_once() -> void:
 	var whole := roundi(had - session.kernel.state.metrics["treasury"])
 	assert_string_contains(said, "Costs %d gold" % whole)
 	assert_eq(said.count("gold"), 1, said)
-	assert_string_contains(said, "500 civil goods")
+	assert_string_contains(said, "25 carts of civil goods")
 
 ## An event's choice says what it takes before it is taken, a debt in rubric, and
 ## says it anew when the treasury has changed under the open sheet.

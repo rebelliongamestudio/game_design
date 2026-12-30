@@ -64,11 +64,13 @@ class Audited:
 		super(p_key, p_label, truth)
 		claimed = his_word
 
-	## His word is named when the truth is not what he said.
+	## His word is named when the truth is not what he said. A war workshop's books count strategic goods,
+	## which are told in carts.
 	func told() -> Variant:
+		var metric := "strategic" if Msg.key_of(label) in ["letter.label.audit_workshop", "letter.label.audit_total_goods"] else ""
 		if claimed == exact:
-			return super()
-		return Msg.make("intel.reported", {"exact": Msg.num(exact), "claimed": Msg.num(claimed)})
+			return super() if metric == "" else GoodsFigure.stored(metric, exact)
+		return Msg.make("intel.reported", {"exact": GoodsFigure.stored(metric, exact), "claimed": GoodsFigure.stored(metric, claimed)})
 
 
 ## A number known only to lie between two.

@@ -159,8 +159,7 @@ func __row(st: FactCard.Stat, per_month := false) -> HBoxContainer:
 		return row
 	var value := Label.new()
 	value.name = "Stat_" + key
-	value.text = st.bare if per_month and st.bare != "" \
-		else Words.text(host.session.kernel.names, st.text)
+	value.text = Words.text(host.session.kernel.names, st.bare if per_month and not Msg.is_blank(st.bare) else st.text)
 	value.theme_type_variation = &"CardWarn" if st.warns else &"CardFigure"
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	value.clip_text = true

@@ -246,7 +246,7 @@ func __ration(state: GameState) -> Array:
 		var now := RealmEconomy.ration_of(data, state)
 		var then := RealmEconomy.ration_under(data, state, "ration")
 		offers[0]["tradeoff"] = Msg.make("order.tradeoff.grain_ration",
-			{"now": Msg.grouped(now), "then": Msg.grouped(then), "saved": Msg.grouped(now - then)})
+			{"now_as_civil_cost": int(now), "then_as_civil_cost": int(then), "saved_as_civil_carts": int(now - then)})
 	return offers
 
 
@@ -265,7 +265,7 @@ func __buy_grain(state: GameState, concern: Dictionary, treasury_income: Variant
 	var purse: ConcernScanner.BondPurse = null
 	if treasury_income != null:
 		purse = ConcernScanner.bond_purse(state, data, int(treasury_income))
-	var said := {"goods": Msg.grouped(gold), "what": __stores_after(concern, gold, purse != null)}
+	var said := {"goods_as_civil_carts": gold, "what": __stores_after(concern, gold, purse != null)}
 	if purse != null:
 		var left := purse.gold - GoodsBuyOrder.price_of(data, req.params) - int(OrderCost.gold_of(data, req.action_code))
 		if left < purse.line:
@@ -278,10 +278,10 @@ func __buy_grain(state: GameState, concern: Dictionary, treasury_income: Variant
 ## due, which is what its row weighs while the bond stands.
 func __stores_after(concern: Dictionary, goods: int, for_the_bond: bool) -> Dictionary:
 	var short := ceili(float(concern["line"]) - float(concern["value"])) - goods
-	var said := {"stores_line": Msg.grouped(int(concern["line"]))}
+	var said := {"stores_line_as_civil_carts": int(concern["line"])}
 	if short <= 0:
 		return Msg.make("order.tradeoff.stores_enough", said)
-	said["short"] = Msg.grouped(short)
+	said["short_as_civil_cost"] = short
 	return Msg.make("order.tradeoff.stores_short_bond" if for_the_bond else "order.tradeoff.stores_short", said)
 
 
@@ -381,7 +381,7 @@ func __granary(state: GameState) -> Array:
 	if not offer.request.params.has("manor"):
 		return []
 	var share := 0 if "c0_harvest_counted" in state.court.event_state.flags else ManorBuildings.harvest_share(data, state)
-	return [_sug("steward", offer.request, "build_granary", offer.label["params"].merged({"harvest": Msg.grouped(share)}),
+	return [_sug("steward", offer.request, "build_granary", offer.label["params"].merged({"harvest_as_civil_carts": int(share)}),
 		"granary_harvest" if share > 0 else "granary_works")]
 
 

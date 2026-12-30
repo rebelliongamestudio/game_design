@@ -18,8 +18,13 @@ func what(_data: DataRepository) -> Variant:
 	return ""
 
 
+## The pool of goods the number counts, "" for none (GoodsFigure): such a number is told in carts.
+func pool() -> String:
+	return ""
+
+
 func line(data: DataRepository) -> Variant:
-	return numbered(what(data), delta, reason)
+	return numbered(what(data), delta, reason, pool())
 
 
 func to_dict() -> Dictionary:
@@ -135,6 +140,10 @@ class OfMetric:
 
 	func what(data: DataRepository) -> Variant:
 		return Msg.make("court.effect_what.field", {"field_lower": WorldField.label_of(data, "metrics." + metric)})
+
+
+	func pool() -> String:
+		return GoodsFigure.pool_of(metric)
 
 
 	## A kept promise has a voice of its own (the screens).
@@ -320,3 +329,7 @@ class OfWorld:
 
 	func what(data: DataRepository) -> Variant:
 		return Msg.make("court.effect_what.field", {"field_lower": WorldField.label_of(data, path)})
+
+
+	func pool() -> String:
+		return GoodsFigure.pool_of(path.get_slice(WorldField.SEP, path.get_slice_count(WorldField.SEP) - 1))

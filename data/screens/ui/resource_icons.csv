@@ -1,7 +1,7 @@
 key,label,icon,tooltip
 treasury,Crown gold,coin,"Gold in the CROWN's treasury — the realm's, not your house's. The dues of the realm's houses fill it; salaries, the court and your orders empty it; it alone buys land across the border."
-grain,Civil goods,grain,"Civil goods, in gold: food, timber, cloth and wares. The harvest and your provinces fill them each month; the court eats from them and building spends them."
-strategic,Strategic goods,swords,"Strategic goods, in gold: iron, horses, arms and ships. Your provinces fill them each month; the levy and the campaign spend them — the army goes as far as they stretch."
+grain,Civil goods,grain,"Civil goods, in carts: food, timber, cloth and wares. The harvest and your provinces fill them each month; the court eats from them and building spends them."
+strategic,Strategic goods,swords,"Strategic goods, in carts: iron, horses, arms and ships. Your provinces fill them each month; the levy and the campaign spend them — the army goes as far as they stretch."
 lord_gold,Your gold,coin,"Gold in your OWN house's purse, apart from the crown's treasury. The manors your house holds fill it each month; it buys and builds manors inside the realm."
 lord_strategic,Your strategic goods,swords,"Strategic goods your own provinces make, yours to spend as their lord."
 lord_civil,Your civil goods,grain,"Civil goods your own provinces make — timber, cloth and food. You build with them on your own manors, and in the LEDGER you can sell them or give them away."

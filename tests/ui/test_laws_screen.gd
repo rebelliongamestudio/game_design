@@ -463,7 +463,7 @@ func test_the_sheet_says_what_the_value_would_bring() -> void:
 	var said := LawAhead.of(session.kernel.data, session.kernel.state, "tax_rate", "7")
 	var month := screen.sheet().month_text()
 	for figure in said.monthly:
-		assert_string_contains(month, "%s %s %s" % [LawWords.named(figure.what), LawWords.amount(figure.what, figure.now), LawWords.amount(figure.what, figure.then)])
+		assert_string_contains(month, "%s %s %s" % [LawWords.named(figure.what), LawWords.amount(session.kernel.names, figure.what, figure.now), LawWords.amount(session.kernel.names, figure.what, figure.then)])
 	assert_string_contains(month, "Dues to the treasury")
 	assert_eq(screen.sheet().untouched_text(), "Legitimacy stays as it is.")
 	assert_string_contains(screen.sheet().once_text(), "Contentment  −4", "what the higher tax costs, once")
@@ -490,7 +490,7 @@ func test_the_sheet_follows_a_house_that_turned_from_the_crown() -> void:
 	assert_ne(screen.sheet().month_text(), before, "they hold their dues back")
 	for figure in said.monthly:
 		assert_string_contains(screen.sheet().month_text(), "%s %s %s" % [LawWords.named(figure.what),
-			LawWords.amount(figure.what, figure.now), LawWords.amount(figure.what, figure.then)])
+			LawWords.amount(session.kernel.names, figure.what, figure.now), LawWords.amount(session.kernel.names, figure.what, figure.then)])
 
 
 ## The councillor whom the decree cost most speaks once it is given, and no more once the king turns to another matter.

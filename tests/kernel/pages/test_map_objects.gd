@@ -383,7 +383,7 @@ func test_the_manor_card_prices_a_build_in_civil_goods_and_offers_to_hurry_it() 
 		if a.request.action_code == "MANOR_BUILD" and String(a.request.params["building"]) == "mill":
 			build = a
 	assert_not_null(build, "a mill is offered")
-	assert_string_contains(Words.text(NameAnswers.of(real, state), build.label), "%d civil" % real.manor_buildings["mill"].civil_cost,
+	assert_string_contains(Words.text(NameAnswers.of(real, state), build.label), "%s carts of civil goods" % Carts.cost(real.manor_buildings["mill"].civil_cost, "civil", real),
 		"the BUILD button prices the work in civil goods")
 	assert_does_not_have(card.actions.map(func(a: OrderOffer) -> String: return a.request.action_code),
 		"MANOR_RUSH", "nothing to hurry before a work is begun")
