@@ -109,7 +109,7 @@ func test_pursue_and_retreat_are_offered_only_in_a_battle_and_are_sent() -> void
 		_map.army_menu_requested.emit(code, Vector2(10, 10))
 		assert_false(_menu.is_item_disabled(_row(ArmyOrderMenu.ROW_BASE + i)))
 		await _pays_what_it_names(ArmyOrderMenu.ROW_BASE + i, Msg.make(ArmyFoeOrders.TASKS.values()[i][0]))
-	var orders := session.kernel.state.unit_tasks[code].orders
+	var orders := session.kernel.state.battle.unit_tasks[code].orders
 	assert_eq(orders.values().map(func(task: UnitTask) -> String: return task.request.task), ["pursue", "retreat"])
 
 

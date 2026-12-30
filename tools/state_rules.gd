@@ -176,7 +176,7 @@ static func __battles(repo: DataRepository, state: GameState, out: Array[String]
 	var ids := {}
 	for battle: Battle in state.battles:
 		var id := battle.id
-		__want(out, not ids.has(id) and id <= state.foe_next_id, "battle %d is there twice or was never numbered" % id)
+		__want(out, not ids.has(id) and id <= state.battle.foe_next_id, "battle %d is there twice or was never numbered" % id)
 		ids[id] = true
 		__want(out, battle.town == "" or repo.burgs.has(battle.town), "battle %d is at %s" % [id, battle.town])
 		for side: String in Battle.SIDES:
@@ -198,8 +198,8 @@ static func __orders(_repo: DataRepository, state: GameState, out: Array[String]
 			"warrant %s is %s and keeps %d gold" % [id, order.status, order.reserved_gold])
 		if order.status == BattleOrder.PENDING:
 			__want(out, Battle.by_id(state, order.request.battle_id) != null, "warrant %s waits for a battle that is over" % id)
-	for unit: String in state.unit_tasks:
-		var tasks: UnitTasks = state.unit_tasks[unit]
+	for unit: String in state.battle.unit_tasks:
+		var tasks: UnitTasks = state.battle.unit_tasks[unit]
 		__want(out, tasks.current_id == "" or tasks.current() != null, "%s has the unknown task %s" % [unit, tasks.current_id])
 		__want(out, state.army_roster.has(unit) or __is_militia(unit), "a task of %s, which is no unit" % unit)   # the receipts outlive a militia
 	for task in state.army.army_tasks:

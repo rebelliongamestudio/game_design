@@ -164,11 +164,11 @@ func test_actual_merged_round_settles_once_through_either_alias() -> void:
 		"task": "advance", "target_unit": "", "source": "player"}
 	assert_true(BattleTaskSystem.issue_task(f.repo, f.state, request).is_ok())
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "merge-advance").status, "received")
-	var tasks: Dictionary = StateRecord.save_table(f.state.unit_tasks)
+	var tasks: Dictionary = StateRecord.save_table(f.state.battle.unit_tasks)
 	var gold := int(f.state.metrics.treasury)
 	var supplies := int(f.state.regiments[f.p1].supplies)
 	assert_eq(BattleMerge.day(f.repo, f.state).size(), 1)
-	assert_eq(StateRecord.save_table(f.state.unit_tasks), tasks)
+	assert_eq(StateRecord.save_table(f.state.battle.unit_tasks), tasks)
 	assert_eq(int(f.state.metrics.treasury), gold)
 	assert_eq(int(f.state.regiments[f.p1].supplies), supplies)
 	# The absorbed walk to their new cells first; the merged lines then fight as one.

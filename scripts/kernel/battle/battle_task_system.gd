@@ -21,9 +21,9 @@ class Issued:
 		return issued
 
 
-## The task `unit` acts on, null for none. To read; a writer takes it from UnitTasks.edit_of.
+## The task `unit` acts on, null for none. To read; a writer takes it from BattleData.tasks_to_write.
 static func current(state: GameState, unit: String) -> UnitTask:
-	var tasks: UnitTasks = state.unit_tasks.get(unit)
+	var tasks: UnitTasks = state.battle.unit_tasks.get(unit)
 	return tasks.current() if tasks != null else null
 
 
@@ -142,7 +142,7 @@ static func note_flank(state: GameState, pair: LinePair) -> void:
 			if task == null or task.status != UnitTask.RECEIVED or not task.is_flank() \
 					or task.request.target_unit != pair.faced(side):
 				continue
-			task = UnitTasks.edit_of(state, unit).current()
+			task = state.battle.tasks_to_write(unit).current()
 			if task.flank == null:
 				task.flank = UnitTask.Flank.new()
 			task.flank.phase = "contact"
@@ -160,7 +160,7 @@ static func note_interception(repo: DataRepository, state: GameState, battle: Ba
 		return
 	var reason := Msg.make("army.task.flank_obstructed", {"items": enemies.map(
 		func(code: String) -> Dictionary: return Msg.make("words.regiment", {"regiment": code}))}) if not enemies.is_empty() else Msg.make("army.task.interception_cleared")
-	task = UnitTasks.edit_of(state, unit).current()
+	task = state.battle.tasks_to_write(unit).current()
 	task.obstruction = UnitTask.Obstruction.new()
 	task.obstruction.active = not enemies.is_empty()
 	task.obstruction.units = enemies
@@ -172,8 +172,8 @@ static func note_interception(repo: DataRepository, state: GameState, battle: Ba
 
 ## The unit whose task `id` is; "" for none.
 static func __unit_of(state: GameState, id: String) -> String:
-	for unit: String in state.unit_tasks:
-		if (state.unit_tasks[unit] as UnitTasks).orders.has(id):
+	for unit: String in state.battle.unit_tasks:
+		if (state.battle.unit_tasks[unit] as UnitTasks).orders.has(id):
 			return unit
 	return ""
 
@@ -181,12 +181,12 @@ static func __unit_of(state: GameState, id: String) -> String:
 ## The task `id` of any unit, null for none. To read, as `current`.
 static func task_by_id(state: GameState, id: String) -> UnitTask:
 	var unit := __unit_of(state, id)
-	return (state.unit_tasks[unit] as UnitTasks).orders[id] if unit != "" else null
+	return (state.battle.unit_tasks[unit] as UnitTasks).orders[id] if unit != "" else null
 
 
 ## The task `id`, which there is, for the one who writes it.
 static func edit_task(state: GameState, id: String) -> UnitTask:
-	return UnitTasks.edit_of(state, __unit_of(state, id)).orders[id]
+	return state.battle.tasks_to_write(__unit_of(state, id)).orders[id]
 
 
 ## Whether `unit` stands in one of the provinces `region` names ("a|b"); "" names them all.
@@ -306,9 +306,9 @@ static func invalidate_task(state: GameState, id: String, reason: Variant) -> vo
 ## The unit's battle tasks end (its house sent it home): its current task is
 ## cancelled with `reason` and one still riding to it is invalid.
 static func clear(state: GameState, unit: String, reason: Variant) -> void:
-	if not state.unit_tasks.has(unit):
+	if not state.battle.unit_tasks.has(unit):
 		return
-	var tasks := UnitTasks.edit_of(state, unit)
+	var tasks := state.battle.tasks_to_write(unit)
 	var ids := tasks.orders.keys()
 	ids.sort()
 	for id: String in ids:
@@ -333,9 +333,7 @@ static func issue_task(repo: DataRepository, state: GameState, raw: Dictionary) 
 	why = _refusal(repo, state, request)
 	if not Msg.is_ok(why):
 		return Issued.refused(why)
-	if not state.unit_tasks.has(request.unit):
-		state.unit_tasks[request.unit] = UnitTasks.new()
-	return Issued.new(UnitTasks.edit_of(state, request.unit).give(request, Msg.make("army.task.awaits_delivery"), state.absolute_day()))
+	return Issued.new(state.battle.tasks_or_new(request.unit).give(request, Msg.make("army.task.awaits_delivery"), state.absolute_day()))
 
 
 ## The task `id` reaches its unit: it takes the place of the one before, or is set aside or found
@@ -346,7 +344,7 @@ static func deliver_task(repo: DataRepository, state: GameState, id: String) -> 
 		return task
 	var request := task.request
 	var today := state.absolute_day()
-	var tasks := UnitTasks.edit_of(state, request.unit)
+	var tasks := state.battle.tasks_to_write(request.unit)
 	task = tasks.orders[id]
 	if task.sequence <= (tasks.player_received_sequence if request.source == "player" else tasks.received_sequence):
 		task.turn(UnitTask.SUPERSEDED, Msg.make("army.task.newer_arrived"), today)
@@ -447,7 +445,7 @@ static func credit_pursuit(repo: DataRepository, state: GameState, unit: String,
 	if task == null or task.status != UnitTask.RECEIVED or task.pursuit == null:
 		return false
 	if metres > 0:
-		task = UnitTasks.edit_of(state, unit).current()
+		task = state.battle.tasks_to_write(unit).current()
 		task.pursuit.route_m += metres
 	var why: Variant = boundary_reason
 	var limit := task.request.max_route_m
@@ -457,7 +455,7 @@ static func credit_pursuit(repo: DataRepository, state: GameState, unit: String,
 		why = Msg.make("army.task.pursuit_region_edge_at", {"at": ArmyTerrain.province_of(repo, state, Units.row(repo, unit, state))})
 	if Msg.is_blank(why):
 		return false
-	UnitTasks.edit_of(state, unit).current().turn(UnitTask.BOUNDED, why, state.absolute_day())
+	state.battle.tasks_to_write(unit).current().turn(UnitTask.BOUNDED, why, state.absolute_day())
 	var marching := Units.record(state, unit)
 	if marching != null and marching.order == ArmySystem.ORDER_MARCH:
 		ArmyRoute.halt(state, unit)
@@ -499,7 +497,7 @@ static func pursuing(repo: DataRepository, state: GameState, unit: String) -> bo
 static func track_day(repo: DataRepository, state: GameState) -> void:
 	var today := state.absolute_day()
 	var sight := Sight.sight_m(repo)
-	var codes: Array = state.unit_tasks.keys()
+	var codes: Array = state.battle.unit_tasks.keys()
 	codes.sort()
 	for unit: String in codes:
 		if not _tracks(repo, current(state, unit)) or not state.regiments.has(unit) or Units.is_foe(state, unit) \
@@ -513,7 +511,7 @@ static func track_day(repo: DataRepository, state: GameState) -> void:
 		var track := current(state, unit).track
 		if track != null and track.done_day == today:
 			continue
-		var task := UnitTasks.edit_of(state, unit).current()
+		var task := state.battle.tasks_to_write(unit).current()
 		track = task.track
 		var here := entry.at()
 		var target_code := task.request.target_unit

@@ -297,10 +297,6 @@ var battles: Array[Battle] = []
 var battle_aliases: Dictionary = {}
 ## The warrants of battle in the order they were given, kept with what came of them after their battle is over (BattleOrders).
 var battle_orders: Array[BattleOrder] = []
-## What each regiment and foe was told to do in its battles, by its code (BattleTaskSystem).
-var unit_tasks: Dictionary[String, UnitTasks] = {}
-## Saved daily offers (including no-event), decisions and durable report receipts.
-var battle_events: Array[BattleEvent] = []
 ## The towns lost to a siege (DefeatSystem), one TownTake.Loss per loss.
 var town_losses: Array[TownTake.Loss] = []
 ## The towns the crown took (SiegeSystem.occupation_gains), one TownTake per occupation.
@@ -311,6 +307,8 @@ var land := Land.new()
 var people := PeopleData.new()
 ## The supply lines and the camps left standing.
 var march := MarchData.new()
+## What the battles keep beside themselves.
+var battle := BattleData.new()
 ## What the regiments' days leave behind. (`regiments` is the table of the regiments themselves.)
 var army := ArmyData.new()
 ## What the month has done to a regiment's men already, by its key -> the month (ArmySystem): the drift of their morale,
@@ -318,8 +316,6 @@ var army := ArmyData.new()
 var men_marks: Dictionary[String, int] = {}
 ## What the crown knows of the enemy.
 var sight := SightData.new()
-## The last id handed to a foe or a battle (a higher id is a newer one).
-var foe_next_id := 0
 ## Every kingdom's army as UNITS: unit code -> its Unit. Split from the pack once, as the
 ## campaign starts (ArmySplit); read through Units.row / ArmySystem.roster, never directly.
 var army_roster: Dictionary[String, Unit] = {}
@@ -373,9 +369,6 @@ var hazards: Dictionary[String, Hazard] = {}
 var hazards_seeded := false
 ## Bumped by every change to `hazards` (Hazards' cell index); not saved.
 var hazards_rev := 0
-## The contacts the last scan refused (BattleContacts.detect): "crown unit|foe" -> what the
-## refusal read, so it is not drawn up again until that changes. A cache; not saved.
-var contact_refused: Dictionary = {}
 ## MilitaryIndex's person -> cohort ids, derived from military_cohorts. A cache; not saved.
 var military_index: Dictionary = {}
 ## What the kernel derives from this state and keeps (StateCache): not saved,
@@ -409,7 +402,7 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 36
+const SAVE_VERSION := 37
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 
@@ -471,10 +464,10 @@ func to_dict() -> Dictionary:
 		"battles": encode_values(StateRecord.save_list(battles)),
 		"battle_aliases": battle_aliases.duplicate(true),
 		"battle_orders": StateRecord.save_list(battle_orders),
-		"unit_tasks": StateRecord.save_table(unit_tasks),
+		"unit_tasks": null,
 		"army_tasks": null,
 		"army_task_next_id": null,
-		"battle_events": encode_values(StateRecord.save_list(battle_events)),
+		"battle_events": null,
 		"day_resolution": encode_values(day_resolution.to_dict() if day_resolution != null else {}),
 		"resume_speed": resume_speed,
 		"military_rosters": StateRecord.save_table(military_rosters),
@@ -491,7 +484,7 @@ func to_dict() -> Dictionary:
 		"town_losses": encode_values(StateRecord.save_list(town_losses)),
 		"town_takes": encode_values(StateRecord.save_list(town_takes)),
 		"sightings": null, "scout_log": null,
-		"foe_next_id": encode_values(foe_next_id),
+		"foe_next_id": null,
 		"army_roster": encode_values(StateRecord.save_table(army_roster)), "town_seat": town_seat.duplicate(true),
 		"couriers": encode_values(StateRecord.save_list(couriers)),
 		"war_drafts": null, "war_plans": null,
@@ -528,7 +521,7 @@ func to_dict() -> Dictionary:
 	return saved
 
 ## The fields the save leaves out: caches and change keys.
-const UNSAVED: Array[String] = ["hazards_rev", "contact_refused", "military_index",
+const UNSAVED: Array[String] = ["hazards_rev", "military_index",
 	"cache", "commits", "news_posts"]
 
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
@@ -537,7 +530,7 @@ const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "militar
 	"sieges", "occupations", "town_walls", "wall_damage", "learning",
 	"town_losses", "town_takes", "ai_hosts", "pending_event", "month_report", "revolt", "story_hold",
 	"purse_month", "regiments", "foes", "battles",
-	"battle_orders", "unit_tasks", "battle_events", "battle_records", "battle_reports", "battle_untold",
+	"battle_orders", "battle_records", "battle_reports", "battle_untold",
 	"houses", "factions", "realms", "loans", "caught", "hazards", "town_stock", "couriers", "missives",
 	"event_state", "news_box", "law_decree", "law_in_force", "day_resolution",
 	"territory_log", "world_log", "manor_log", "development_log", "army_roster"]
@@ -547,7 +540,7 @@ const OBJECTS: Array[String] = ["rng", "characters"]
 
 ## What each subject keeps, the lowest first. A copy, a commit, the save and the fingerprints go through this list.
 func subjects() -> Array[SubjectData]:
-	return [land, people, march, sight, army, court, orders]
+	return [land, people, march, sight, battle, army, court, orders]
 
 
 ## Every record this state holds.
@@ -607,7 +600,7 @@ func copy() -> GameState:
 		if not (p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE):
 			continue
 		var name: String = p["name"]
-		if name in ["contact_refused", "military_index"]:   # caches
+		if name == "military_index":   # a cache
 			continue
 		if name in RECORDS:
 			s.set(name, StateRecord.hand_out(get(name)))
@@ -729,12 +722,9 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_list(decode_values(d.get("battles", [])), s.battles)
 	s.battle_aliases = whole(d.get("battle_aliases", {}))   # older saves: none merged
 	StateRecord.load_list(whole(d.get("battle_orders", [])), s.battle_orders)
-	StateRecord.load_table(whole(d.get("unit_tasks", {})), s.unit_tasks)
-	StateRecord.load_list(decode_values(d.get("battle_events", [])), s.battle_events)
 	# Saves from before defeat carry no losses.
 	StateRecord.load_list(decode_values(d.get("town_losses", [])), s.town_losses)
 	StateRecord.load_list(decode_values(d.get("town_takes", [])), s.town_takes)
-	s.foe_next_id = int(decode_values(d.get("foe_next_id", 0)))
 	# An old save kept the rows as the pack's text; Unit reads it as the type of each field.
 	StateRecord.load_table(decode_values(d.get("army_roster", {})), s.army_roster)
 	s.town_seat = (d.get("town_seat", {}) as Dictionary).duplicate(true)
