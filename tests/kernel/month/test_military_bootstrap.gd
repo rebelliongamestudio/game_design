@@ -19,8 +19,8 @@ func before_each() -> void:
 	repo.balance["army_noble_start_permille"] = 50
 	repo.balance["army_noble_cap_permille"] = 100
 	province = state.land.provinces_of(repo.resolve_realm("player_realm"))[0]
-	state.world[_path(province, "rural_population")] = 1000
-	state.world[_path(province, "urban_population")] = 500
+	state.land.set_people(province, "rural_population", 1000)
+	state.land.set_people(province, "urban_population", 500)
 	repo.commissions = {"char_captain_hale": repo.commissions["char_captain_hale"]}
 
 func _path(origin: String, field: String) -> String:
@@ -67,7 +67,7 @@ func test_pooled_train_retains_each_contributing_province() -> void:
 		if p != province:
 			second = p
 			break
-	state.world[_path(second, "urban_population")] = 1000
+	state.land.set_people(second, "urban_population", 1000)
 	var arms := repo.arms
 	arms["artillery"].crew = 8
 	arms["artillery"].rural_rate = 0.0
@@ -138,8 +138,8 @@ func test_completed_marker_cannot_hide_missing_cohort() -> void:
 	assert_eq(SaveLoad.state_hash(state), before)
 
 func test_opening_partitions_personnel_before_capped_mobilization() -> void:
-	state.world[_path(province, "rural_population")] = 10000
-	state.world[_path(province, "urban_population")] = 10000
+	state.land.set_people(province, "rural_population", 10000)
+	state.land.set_people(province, "urban_population", 10000)
 	for count: int in [2500, 1001]:
 		state.army_roster = {"u": _unit("u", "infantry", count, [_source(province, "infantry", count, 1)])}
 		var row := Unit.edit_of(state, "u")
@@ -161,8 +161,8 @@ func test_opening_partitions_personnel_before_capped_mobilization() -> void:
 		assert_eq(officers, 1, "partition never invents officers or extra people")
 
 func test_opening_leaf_takes_the_second_officer_from_its_own_people() -> void:
-	state.world[_path(province, "rural_population")] = 10000
-	state.world[_path(province, "urban_population")] = 10000
+	state.land.set_people(province, "rural_population", 10000)
+	state.land.set_people(province, "urban_population", 10000)
 	var second := Commanders.pick(SuiteData.repo(), state, repo.resolve_realm("player_realm"), "infantry", {"char_captain_hale": true})
 	repo.commissions[second] = SuiteData.repo().commissions[second]
 	state.army_roster = {"u": _unit("u", "infantry", 1001, [_source(province, "infantry", 1001, 1)])}

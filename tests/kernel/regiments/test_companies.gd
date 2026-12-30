@@ -123,7 +123,7 @@ func test_a_company_whose_home_has_too_few_men_is_not_hired() -> void:
 	assert_eq(__why(Companies.HIRE, {"company": FOOT}), "")
 	for province: String in data.provinces:
 		if s.land.realm_of(province) == data.resolve_realm(data.companies[FOOT].home_realm):
-			s.world[WorldField.people_path(province, "rural_population")] = 1
+			s.land.set_people(province, "rural_population", 1)
 	assert_eq(__why(Companies.HIRE, {"company": FOOT}), "order.refused.company_no_men")
 
 

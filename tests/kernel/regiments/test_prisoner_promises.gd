@@ -30,7 +30,7 @@ func before_each() -> void:
 			break
 	assert_ne(officer, "")
 	repo.balance["recruitment_eligible_permille"] = 1000
-	state.world[WorldField.people_path(province, "rural_population")] = 1000
+	state.land.set_people(province, "rural_population", 1000)
 
 func _recruit(id: String, count: int, person := "") -> Answer:
 	return MilitaryRoster.mobilize(repo, state, "raise:" + id, [MilitaryCohort.of(id, code, province, "rural_population",
