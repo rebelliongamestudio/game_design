@@ -346,14 +346,9 @@ func __seal_state() -> void:
 
 ## The fields written since the seal; empty when it holds or none was set.
 func __changed_fields() -> Array[String]:
-	var out: Array[String] = []
 	if not __sealed or state == null:
-		return out
-	var now := state.fingerprints()
-	for field: String in now:
-		if now[field] != __seal.get(field):
-			out.append(field)
-	return out
+		return []
+	return state.changed_since(__seal)
 
 ## For tests: the check without the assertion.
 func seal_broken() -> bool:

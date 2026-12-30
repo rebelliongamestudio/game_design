@@ -36,4 +36,9 @@ static func __new_one(code: String) -> CrownOrder:
 		"REALM_GIFT": return RealmGiftOrder.new()
 		"TRIBUTE_SET": return TributeOrder.new()
 		"TRADE_ROUTE_SET": return TradeRouteOrder.new()
+		"ARMY_RECRUIT": return RecruitOrder.new()
+		Companies.HIRE: return CompanyHireOrder.new()
+		Companies.DISMISS: return CompanyDismissOrder.new()
+		RealmOrders.DRILL: return ArmyDrillOrder.new()
+		CampOrders.DRILL: return CampDrillOrder.new()
 	return null

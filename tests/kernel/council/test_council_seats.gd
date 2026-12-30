@@ -27,7 +27,8 @@ func __ask(who: String, seat := SEAT) -> ActionRequest:
 
 
 func __price(request: ActionRequest) -> int:
-	return (CrownOrders.of(data, state, request) as SeatFillOrder).price()
+	return data.candidates.filter(func(row: SeatCandidate) -> bool:
+		return row.candidate == request.params["candidate"] and row.seat == request.params["seat"])[0].gold
 
 
 func __why(who: String, seat := SEAT) -> String:

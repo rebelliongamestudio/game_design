@@ -333,7 +333,7 @@ func people_by_arm() -> Dictionary:
 
 ## The gold its drill takes.
 func drill_price(code: String) -> int:
-	return CampOrders.drill_price(_repo, _state(), code)
+	return CampDrillOrder.price_of(_repo, _state(), code)
 
 ## The mean training of the units under the king's orders.
 func training() -> float:
