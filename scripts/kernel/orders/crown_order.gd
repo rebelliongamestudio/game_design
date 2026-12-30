@@ -57,9 +57,10 @@ func refusal(_fee: float) -> Dictionary:
 	return Msg.ok()
 
 
-## Why the place it names cannot be chosen, whatever the purse holds: a pencil on the war map costs nothing.
+## Why the place it names cannot be chosen, whatever the purse holds: a pencil on the war map costs nothing. That is
+## only whose regiment it is, for an order that names no place; one that names one says more (ArmyMarchOrder).
 func place_refusal() -> Dictionary:
-	return refusal(0.0)
+	return ActionValidators.regiment_refusal(data, state, request, false)
 
 
 ## Whether it answers for its own rest and its own gold: `refusal` is asked before those that every order shares.

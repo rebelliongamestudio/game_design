@@ -30,10 +30,10 @@ func carry_out() -> void:
 	var town := String(params["town"])
 	var regiments: Array = params["regiments"]
 	var gold := SupplyRelief.gold_of(data, state, regiments)
-	var said := {"n": regiments.size(), "town": town}
+	var paid := Msg.make("outcome.supply.town_change_paid", {"n": regiments.size(), "town": town})
 	var each: Array[Effect] = []   # what each would tell by itself
-	move(state, each, "treasury", -OrderCost.gold_of(data, "SUPPLY_POINT_SET") * regiments.size(), Msg.make("outcome.supply.town_change_paid", said))
+	move(state, each, "treasury", -OrderCost.gold_of(data, "SUPPLY_POINT_SET") * regiments.size(), paid)
 	for code: String in regiments:
 		SupplyOrder.feed(data, state, each, code, town, SupplyRelief.rate_of(state, code), false)
-	effects.append(Change.OfMetric.new("treasury", -float(gold), Msg.make("outcome.supply.town_change_paid", said)))
-	note("army", Msg.make("outcome.supply.town_change", said))
+	effects.append(Change.OfMetric.new("treasury", -float(gold), paid))
+	note("army", Msg.make("outcome.supply.town_change", {"n": regiments.size(), "town": town}))

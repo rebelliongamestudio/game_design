@@ -8,11 +8,6 @@ func refusal(_fee: float) -> Dictionary:
 	return ActionValidators.regiment_refusal(data, state, request)
 
 
-## Whose regiment: never the purse.
-func place_refusal() -> Dictionary:
-	return ActionValidators.regiment_refusal(data, state, request, false)
-
-
 func carry_out() -> void:
 	var code := String(params["regiment"])
 	if state.war_drafts.erase(code):

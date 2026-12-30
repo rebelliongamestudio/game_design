@@ -40,6 +40,22 @@ func test_only_the_orders_about_captives_answer_whole() -> void:
 	assert_eq(written, ["CrownOrder", "PrisonerOrder"], "nor does one answer whole for some of its params alone")
 
 
+## Asked for the place alone, no order looks at the purse: a pencil on the war map costs nothing.
+func test_the_place_is_asked_whatever_the_purse_holds() -> void:
+	var system := ActionSystem.new(data)
+	var poor := s.copy()
+	for purse: String in ["treasury", "lord_gold", "strategic", "grain", "lord_civil", "lord_strategic"]:
+		poor.metrics[purse] = 0.0
+	var mine: String = ArmyTraining.under_orders(data, s)[0]
+	for code: String in data.actions:
+		if CrownOrders.of(data, s, ActionRequest.make(code)) == null:
+			continue
+		for params: Dictionary in [{}, {"regiment": mine}, {"regiment": s.foes.keys()[0] if not s.foes.is_empty() else ""}]:
+			var order := ActionRequest.make(code, params)
+			assert_eq(system.validate_place(order, poor), system.validate_place(order, s), "%s %s" % [code, params])
+	assert_eq(system.validate_place(ActionRequest.make("SUPPLY_POINT_CLEAR", {"regiment": mine}), poor), Msg.ok())
+
+
 ## The levy's price is gone between the question and the deed.
 func test_a_levy_that_fails_leaves_the_state_as_it_was() -> void:
 	var order := CrownOrders.of(data, s, __levy())

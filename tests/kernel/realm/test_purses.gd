@@ -140,5 +140,5 @@ func test_every_refusal_for_gold_goes_one_way() -> void:
 					if not line.contains("Purses.too_dear("):
 						offences.append("%s:%d" % [path, n + 1])
 					break
-	assert_gt(found, 10, "the scan finds them")
+	assert_gt(found, 20, "the scan finds them")
 	assert_eq(offences, [])
