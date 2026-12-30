@@ -452,7 +452,7 @@ func __load_campaign(path: String) -> Result:
 		return Result.NO_SAVE
 	# The save names its world. Swap the pack in before the state goes live,
 	# and refuse rather than silently drop the player into a different map
-	# than the one they saved in. Pre-map_id saves ("") keep the default.
+	# than the one they saved in. A reign with no map named ("") keeps the default.
 	var previous_map := data.map_id
 	if loaded.map_id != "" and loaded.map_id != data.map_id:
 		if not MapPackLoader.load_map(data, loaded.map_id):
@@ -473,8 +473,6 @@ func __load_campaign(path: String) -> Result:
 	ForeignCourts.ensure(data, state)
 	DevelopmentSystem.ensure(data, state)
 	KnowledgeBase.ensure(data, state)
-	Hazards.ensure(data, state)
-	LawSystem.ensure(data, state)  # a save from before the laws
 	return Result.OK
 
 ## Ends the reign: no state, no engine, no report.

@@ -2,7 +2,6 @@ extends GutTest
 const People := preload("res://tests/fixtures/military_people.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
-const ReportRider := preload("res://tests/fixtures/report_rider.gd")
 ## The battle report and the day hook: each battlefield files its own
 ## letter after the round, wherever the king is. Numbers are the kernel's and words are locale/en.po `letter.battle.*`; a
 ## calm day files nothing.
@@ -217,14 +216,15 @@ func test_two_battles_far_from_the_king_write_each_its_own_letter_at_once() -> v
 	assert_eq(reports, fought)
 
 
-## A battle's report still on the road in an older save: the news names its place as it comes.
-func test_the_news_of_a_reports_rider_names_the_battles_place() -> void:
+## A letter that rides to the king: the news names where it was written as it comes.
+func test_the_news_of_a_letters_rider_names_its_place() -> void:
 	var s := _campaign(7)
-	var rider := ReportRider.send(repo, s, 7, KingReport.new(), Vector2i(200000, 90000))
+	var rider := CourierSystem.dispatch_letter(repo, s, Missive.new("siege", "credible", s.absolute_day(), MapTarget.point(Vector2.ZERO), "A letter", []),
+		Vector2i(200000, 90000))
 	var place := Words.text(NameAnswers.of(repo, s), MapManors.field_label(repo, s, "", Vector2i(200000, 90000)))
 	assert_ne(place, "")
 	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, CourierSystem.event_of("delivered", rider))),
-		"The battle report from %s has come." % place)
+		"A letter from the siege of %s has come." % place)
 
 
 func test_calm_day_writes_nothing() -> void:
@@ -501,34 +501,23 @@ func test_under_arms_does_not_count_the_dead() -> void:
 	assert_eq(rows["Under arms"], WarRoom.group(heads - 123))
 	assert_eq(rows["Fit"], WarRoom.group(heads - 123 - 45))
 
-func test_delivered_battle_reports_share_battle_cap_and_preserve_general_letters() -> void:
+func test_battle_letters_have_a_cap_of_their_own() -> void:
 	repo.balance["missive_keep_battle"] = 3
 	repo.balance["missive_keep_per_column"] = 2
 	var s := SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
 	s.missives.clear()
-	s.couriers.clear()
-	var spy := MissiveLog.add(repo, s, Missive.new("spy", "credible", s.absolute_day(), MapTarget.point(Vector2.ZERO), "Spy report", []))
-	var general := MissiveLog.add(repo, s, Missive.new("council", "credible", s.absolute_day(), MapTarget.point(Vector2.ZERO), "Council note", []))
-	MissiveLog.add(repo, s, Missive.new("battle", "credible", s.absolute_day(), MapTarget.point(Vector2.ZERO), "Local battle", []))
-	var at := RealmRear.at_m(repo, s)
+	var file := func(kind: String, title: String) -> int:
+		return MissiveLog.add(repo, s, Missive.new(kind, "credible", s.absolute_day(), MapTarget.point(Vector2.ZERO), title, []))
+	var spy: int = file.call("spy", "Spy report")
+	var general: int = file.call("council", "Council note")
+	for i: int in 5:
+		file.call("battle", "Battle %d" % i)
+	assert_not_null(MissiveLog.find(s, spy), "battles' letters push off no spy's")
+	assert_not_null(MissiveLog.find(s, general), "nor a general one")
 	for i: int in 4:
-		var payload := {"battle_id": 700 + i, "day": s.absolute_day(), "event_tokens": [],
-			"title": "Remote battle %d" % i, "facts": [Missive.Said.new("report", "Report", "The commander's battlefield report.").to_dict()]}
-		ReportRider.send(repo, s, 700 + i, KingReport.from_dict(payload), at)
-		CourierArrivals.ride_day(repo, s)
-	assert_true(s.couriers.is_empty(), "the reports have come")
-	assert_not_null(MissiveLog.find(s, spy), "Remote battle reports cannot evict spy intelligence")
-	assert_not_null(MissiveLog.find(s, general), "Remote battle reports cannot evict general correspondence")
-	var battles: Array = s.missives.filter(func(letter: Missive) -> bool: return letter.kind in ["battle", "king_report"])
-	assert_eq(battles.size(), 3, "Local and delivered reports share missive_keep_battle")
-	assert_eq(battles.map(func(letter: Missive) -> String: return letter.title), ["Remote battle 1", "Remote battle 2", "Remote battle 3"])
-	for i: int in 4:
-		MissiveLog.add(repo, s, Missive.new("spy", "credible", s.absolute_day(), MapTarget.point(Vector2.ZERO), "Spy %d" % i, []))
-	assert_eq(Play.letters(s, "spy").size(), 2, "General column cap still applies to spy letters")
-	assert_eq(Play.letters(s, "king_report").size(), 3, "General letters cannot evict delivered battle reports")
-	MissiveLog.add(repo, s, Missive.new("battle", "credible", s.absolute_day(), MapTarget.point(Vector2.ZERO), "Newest local battle", []))
-	battles = s.missives.filter(func(letter: Missive) -> bool: return letter.kind in ["battle", "king_report"])
-	assert_eq(battles.map(func(letter: Missive) -> String: return letter.title), ["Remote battle 2", "Remote battle 3", "Newest local battle"])
+		file.call("spy", "Spy %d" % i)
+	assert_eq(Play.letters(s, "spy").size(), 2, "the column's cap holds for the spies' letters")
+	assert_eq(Play.letters(s, "battle").map(func(letter: Missive) -> String: return letter.title), ["Battle 2", "Battle 3", "Battle 4"])
 
 ## The English table's letter.battle.* lines: {key without the prefix: text}.
 static func _battle_lines() -> Dictionary:

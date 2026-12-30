@@ -5843,9 +5843,6 @@ msgstr "区域任务：{kind_lower}"
 msgid "courier.order.attack"
 msgstr "进攻{foe}的命令"
 
-msgid "courier.order.battle_report"
-msgstr "战报"
-
 msgid "courier.order.burn"
 msgstr "烧毁{raider_realm}营地的命令"
 
@@ -21675,9 +21672,6 @@ msgstr "{text}{clauses}。"
 msgid "letter.battle_event.metric"
 msgstr "{text}{metric}：{delta_signed}。"
 
-msgid "letter.battle_report_reached"
-msgstr "一份战报送到国王手中。"
-
 msgid "letter.battle_spoils_at"
 msgstr "在{place}收缴战利品"
 
@@ -23603,16 +23597,16 @@ msgid "news.courier.many_supply_ride"
 msgstr "信使们携{who}的补给命令前往{town}。"
 
 msgid "news.courier.report_delivered"
-msgstr "{place}的战报已送达。"
+msgstr "围攻{place}的营中来信了。"
 
 msgid "news.courier.report_fuse"
-msgstr "{place}的战报始终没有送到。"
+msgstr "围攻{place}的营中来信始终没有送到。"
 
 msgid "news.courier.report_rides"
-msgstr "一名信使带着战报从{place}出发。"
+msgstr "一名信使从围攻{place}的营中带信出发。"
 
 msgid "news.courier.report_slow"
-msgstr "从{place}送战报的信使因{weather_lower}受阻。"
+msgstr "从围攻{place}的营中送信的信使因{weather_lower}受阻。"
 
 msgid "news.courier.rides"
 msgstr "一名信使前往{regiment}。"

@@ -2,8 +2,7 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
 ## The siege record: one saved record per besieged town in GameState.sieges,
-## with the hosts in it and those still to be told of, and an old save's mind figures
-## converted once.
+## with the hosts in it and those still to be told of.
 
 var repo: DataRepository
 
@@ -128,11 +127,3 @@ func test_round_trip() -> void:
 	assert_eq(back.siege_next_id, s.siege_next_id)
 	assert_eq(typeof(GameState.decode_values(back.to_dict()["sieges"])["s1"]["days"]), TYPE_INT)
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
-
-
-## A record of a save from before had a figure by which the town gave way: it is read past.
-func test_an_older_records_progress_is_dropped() -> void:
-	var row := Siege.opened("t", "a", "d", 3, true).to_dict()
-	var older := row.duplicate()
-	older["progress"] = 412
-	assert_eq(Siege.from_dict(older).to_dict(), row)

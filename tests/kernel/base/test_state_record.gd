@@ -124,7 +124,7 @@ func test_a_record_reads_back_as_saved_parts_and_all() -> void:
 	assert_eq(c.spare.men, 5)
 
 
-## An old save may have nothing where a class now has a part, a list or a number.
+## A row may have nothing where the class has a part, a list or a number.
 func test_a_field_saved_as_nothing_stays_as_a_new_record_has_it() -> void:
 	var saved := _saved()
 	saved["first"] = null
@@ -185,7 +185,7 @@ func test_numbers_take_the_type_of_their_field() -> void:
 	assert_typeof(c.limit, TYPE_INT)
 
 
-func test_an_old_save_s_spelling_reads_as_the_field_and_saves_as_what_it_is() -> void:
+func test_another_spelling_reads_as_the_field_and_saves_as_what_it_is() -> void:
 	for saved: Variant in [1, "1", true]:
 		var c := _camp({"name": "a", "open": saved, "share": "0.5", "limit": "7"})
 		assert_true(c.open, "%s reads as true" % [saved])

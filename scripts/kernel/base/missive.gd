@@ -115,13 +115,10 @@ class Terms:
 
 
 ## What a letter of the Marshal's on supplies, deserters or plunder is about (ArmyLetters.about).
-## `gathers` is only read and kept: letters of older saves have it.
 class SupplyNews:
 	extends StateRecord
 
 	var about: Array[String] = []
-	@export_group(UNLESS_AT_REST)
-	var gathers := false
 
 
 ## The battle a report tells of: its `details` (BattleReport.for_realm, null until it is over) and

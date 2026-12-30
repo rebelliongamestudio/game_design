@@ -135,22 +135,6 @@ func test_the_law_state_round_trips_the_save() -> void:
 	assert_eq(back.law_cooldown["tax_rate"], 9)
 	assert_eq(LawSystem.value(repo, back, "tax_rate", code), "8")
 
-func test_an_older_save_is_seeded_from_the_metrics() -> void:
-	var d := s.to_dict()
-	d.erase("law_decree")
-	d.erase("law_in_force")
-	d.erase("law_cooldown")
-	var back := SuiteData.load_save(repo, d)
-	assert_true(back.law_decree.is_empty())
-	LawSystem.ensure(repo, back)
-	assert_eq(LawSystem.decreed(repo, back, "tax_rate"), str(int(back.metrics["tax_rate"])))
-	var code: String = back.land.provinces_of(realm)[0]
-	assert_eq(LawSystem.value(repo, back, "tax_rate", code), str(int(back.metrics["tax_rate"])))
-	# ensure leaves a state that already has laws alone
-	back.law_decree["tax_rate"].value = "9"
-	LawSystem.ensure(repo, back)
-	assert_eq(LawSystem.decreed(repo, back, "tax_rate"), "9")
-
 func test_weighted_number_is_the_people_weighted_mean() -> void:
 	var held := s.land.provinces_of(realm)
 	var weighted := 0

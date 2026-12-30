@@ -9,7 +9,7 @@ const COLUMNS := ["truth", "credible", "consult", "rumour"]
 const SUPPLY_KINDS := ["supply", "supply_month"]
 ## The battle reports, several a battle
 ## (BattleLetters): capped apart too (missive_keep_battle).
-const BATTLE_KINDS := ["battle", "king_report"]
+const BATTLE_KINDS := ["battle"]
 ## A decree's letters (its sending and its reach): capped apart
 ## too (missive_keep_law), so a decree to every camp never pushes a spy's
 ## report or a receipt off a column.

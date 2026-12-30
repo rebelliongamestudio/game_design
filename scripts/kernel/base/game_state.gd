@@ -4,7 +4,7 @@ extends RefCounted
 var tick: int = 0
 ## The day within the tick, 1..Calendar.DAYS_PER_TICK
 ## (the smallest unit of time is a day; the clock advances it, and the
-## thirtieth day's end is the tick). Saved; an old save loads at day 1.
+## thirtieth day's end is the tick). Saved.
 var day: int = 1
 var rng: Rng
 ## The realm's figures by name; `default_metrics` has every one. The purses move through Purses alone.
@@ -365,8 +365,6 @@ var wealth_tiers: Dictionary = {}
 var town_stock: Dictionary[String, TownStock] = {}
 ## The hazards that come and go (Hazards), by id; an ended one stays (end <= tick).
 var hazards: Dictionary[String, Hazard] = {}
-## True once the pack's zones were seeded (a new reign, or once for an old save).
-var hazards_seeded := false
 ## Bumped by every change to `hazards` (Hazards' cell index); not saved.
 var hazards_rev := 0
 ## MilitaryIndex's person -> cohort ids, derived from military_cohorts. A cache; not saved.
@@ -402,7 +400,7 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 38
+const SAVE_VERSION := 39
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 
@@ -498,7 +496,6 @@ func to_dict() -> Dictionary:
 		"town_stock": encode_values(StateRecord.save_table(town_stock)),
 		"supply_lines": null,
 		"hazards": encode_values(StateRecord.save_table(hazards)),
-		"hazards_seeded": hazards_seeded,
 		"law_decree": encode_values(StateRecord.save_table(law_decree)),
 		"development": encode_values(development.duplicate(true)),
 		"development_log": encode_values(StateRecord.save_list(development_log)),
@@ -649,13 +646,9 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.day = clampi(int(decode_values(d.get("day", 1))), 1, Calendar.DAYS_PER_TICK)
 	s.rng = Rng.from_dict(d["rng"])
 	s.metrics = decode_values(d["metrics"])
-	# A save written before a metric existed carries no key for it.
-	# The template fills it in,
-	# so no reader (the top bar's strip, the tick's settlement) has to guard.
 	for key: String in default_metrics().keys():
 		if not s.metrics.has(key):
 			s.metrics[key] = 0.0
-	# A save from before the count carries none: its first month is short.
 	StateRecord.load_table(decode_values(d.get("purse_month", {})), s.purse_month)
 	for id in d["characters"]:
 		s.characters[id] = Character.from_dict(d["characters"][id])
@@ -665,42 +658,31 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_list(decode_values(d.get("battle_reports", [])), s.battle_reports)
 	BattleNews.Untold.load_all(decode_values(d.get("battle_untold", {})), s.battle_untold)
 	s.event_state.read(decode_values(d.get("event_state", {})))
-	s.story_hold.read(decode_values(d.get("story_hold", {})))   # an older save has none: StoryWatch writes it as it loads
-	s.news_box.read(decode_values(d.get("news_box", {})))   # absent where nothing waits, and from an earlier save
+	s.story_hold.read(decode_values(d.get("story_hold", {})))
+	s.news_box.read(decode_values(d.get("news_box", {})))   # absent where nothing waits
 	var waiting: Dictionary = decode_values(d.get("pending_event", {}))
 	if not waiting.is_empty():
 		s.pending_event = PendingEvent.new()
 		s.pending_event.read(waiting)
-	var closed: Dictionary = decode_values(d.get("month_report", {}))   # absent from an earlier save
+	var closed: Dictionary = decode_values(d.get("month_report", {}))
 	if not closed.is_empty():
 		s.month_report = TickReport.new()
 		s.month_report.read(closed)
-	# Saves written before territory could move carry neither key; an empty
-	# override dict is exactly "everything still belongs to the pack".
 	StateRecord.load_list(decode_values(d.get("territory_log", [])), s.territory_log)
-	# Saves from before the ledger carry neither key: nothing has moved.
 	s.world = decode_values(d.get("world", {}))
 	StateRecord.load_list(decode_values(d.get("world_log", [])), s.world_log)
 	for province: String in d.get("province_road", {}):
 		s.province_road[province] = int(d["province_road"][province])
-	# Saves from before governors could be reassigned or skim carry none of
-	# these: every flow runs at its seat holder, honestly, with no record.
 	s.governors = d.get("governors", {}).duplicate(true)
 	s.skims.assign(decode_values(d.get("skims", {})))
 	CaughtSkim.load_saved(decode_values(d.get("caught", {})), s.caught)
-	# Saves from before the trade routes carry none: every route is open.
 	s.closed_routes = (d.get("closed_routes", []) as Array).duplicate()
-	# Saves from before the factor's price moved carry none: his barns are empty.
 	s.factor_stock.assign(decode_values(d.get("factor_stock", {})))
 	StateRecord.load_list(decode_values(d.get("manor_log", [])), s.manor_log)
-	# Saves from before the house purses carry none: HouseContract.ensure seeds them on load.
 	StateRecord.load_table(decode_values(d.get("houses", {})), s.houses)
-	# Saves from before the foreign standing carry none: ForeignCourts.ensure seeds them on load.
 	StateRecord.load_table(decode_values(d.get("realms", {})), s.realms)
-	# Saves from before the crown's loans carry none: it owes nothing.
 	StateRecord.load_list(decode_values(d.get("loans", [])), s.loans)
 	s.loan_next_id = int(d.get("loan_next_id", 0))
-	# Saves from before the aids carry none: nothing has been asked.
 	s.aids_asked.assign(decode_values(d.get("aids_asked", [])))
 	s.aids_outside.assign(decode_values(d.get("aids_outside", [])))
 	StateRecord.load_table(decode_values(d.get("factions", {})), s.factions)
@@ -708,42 +690,29 @@ static func from_dict(d: Dictionary) -> GameState:
 		s.revolt = Revolt.new()
 		s.revolt.read(decode_values(d["revolt"]))
 	StateRecord.load_table(decode_values(d.get("regiments", {})), s.regiments)
-	# Saves from before the raiders carry none of these: no foe in the field.
 	StateRecord.load_table(decode_values(d.get("foes", {})), s.foes)
 	StateRecord.load_table(decode_values(d.get("ai_hosts", {})), s.ai_hosts)
 	StateRecord.load_table(decode_values(d.get("sieges", {})), s.sieges)
 	s.siege_next_id = int(d.get("siege_next_id", 0))
 	StateRecord.load_table(decode_values(d.get("occupations", {})), s.occupations)
-	# Saves from before the crown could wall a town carry none: every town has the pack's works.
 	StateRecord.load_list(decode_values(d.get("town_walls", [])), s.town_walls)
 	StateRecord.load_list(decode_values(d.get("wall_damage", [])), s.wall_damage)
-	# Nor a choice of what to learn: the king has chosen nothing yet.
 	StateRecord.load_list(decode_values(d.get("learning", [])), s.learning)
 	StateRecord.load_list(decode_values(d.get("battles", [])), s.battles)
-	s.battle_aliases = whole(d.get("battle_aliases", {}))   # older saves: none merged
+	s.battle_aliases = whole(d.get("battle_aliases", {}))
 	StateRecord.load_list(whole(d.get("battle_orders", [])), s.battle_orders)
-	# Saves from before defeat carry no losses.
 	StateRecord.load_list(decode_values(d.get("town_losses", [])), s.town_losses)
 	StateRecord.load_list(decode_values(d.get("town_takes", [])), s.town_takes)
-	# An old save kept the rows as the pack's text; Unit reads it as the type of each field.
 	StateRecord.load_table(decode_values(d.get("army_roster", {})), s.army_roster)
 	s.town_seat = (d.get("town_seat", {}) as Dictionary).duplicate(true)
-	# Saves from before the couriers carry neither key: no one is on the road.
 	Courier.load_all(decode_values(d.get("couriers", [])), s.couriers)
 	s.next_courier_id = int(decode_values(d.get("next_courier_id", 0)))
-	# Saves from before the Missive board carry neither key: an empty board.
 	Missive.load_all(decode_values(d.get("missives", [])), s.missives)
 	s.next_missive_id = int(decode_values(d.get("next_missive_id", 0)))
-	# Saves from before the seen mark: every letter they hold counts as seen.
 	s.missives_seen_id = int(decode_values(d.get("missives_seen_id", s.next_missive_id)))
 	s.wealth_tiers = decode_values(d.get("wealth_tiers", {}))
 	StateRecord.load_table(decode_values(d.get("town_stock", {})), s.town_stock)
-	# Saves from before the hazards were state carry neither key: the kernel's load_campaign
-	# seeds them once at the save's own tick (Hazards.ensure).
 	StateRecord.load_table(decode_values(d.get("hazards", {})), s.hazards)
-	s.hazards_seeded = bool(d.get("hazards_seeded", false))
-	# Saves from before the laws carry none: the kernel's load_campaign seeds them from
-	# the metrics (LawSystem.ensure).
 	StateRecord.load_table(decode_values(d.get("law_decree", {})), s.law_decree)
 	s.development = decode_values(d.get("development", {}))
 	StateRecord.load_list(decode_values(d.get("development_log", [])), s.development_log)
@@ -757,10 +726,10 @@ static func from_dict(d: Dictionary) -> GameState:
 
 
 ## Every metric a campaign starts with, in one place: new_campaign seeds a
-## fresh state from it and GameState.from_dict fills whatever an older save is
+## fresh state from it and GameState.from_dict fills whatever a save is
 ## missing, so nothing that reads `state.metrics` can meet an absent key.
 ## Called without a repository (from_dict has none at hand) every figure is
-## 0 — the honest default for the pools, and an older save carries the rest.
+## 0 — the honest default for the pools, and the save carries the rest.
 static func default_metrics(data: DataRepository = null) -> Dictionary:
 	var b := func(key: String) -> float: return 0.0 if data == null else data.bal(key)
 	return {

@@ -24,13 +24,6 @@ static func seed_pack(repo: DataRepository, state: GameState, start_tick: int) -
 			continue
 		add(state, code, k.kind, zone.named(), cells, start_tick,
 			k.end_from(start_tick), "pack")
-	state.hazards_seeded = true
-
-
-## A save written before the hazards were state: seeded once, at its own tick.
-static func ensure(repo: DataRepository, state: GameState) -> void:
-	if state != null and not state.hazards_seeded:
-		seed_pack(repo, state, state.tick)
 
 
 ## Lays a hazard (Hazard's fields say what each value is).

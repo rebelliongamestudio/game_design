@@ -81,7 +81,7 @@ class Waste:
 	var province := ""
 
 
-## He brings the king the report of a battle.
+## He brings the king a letter (CourierOrder.Report).
 class Report:
 	extends CourierRide
 	var battle_place: Variant = ""   ## a message

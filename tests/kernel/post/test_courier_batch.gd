@@ -3,7 +3,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 ## One courier per target batch: the march's supply point, load and march ride
 ## as ONE courier to the regiment, for one fee, run in sequence on delivery
 ## under one id, with one receipt (ground truth); a courier record holds
-## `orders`, and an old save's single `order` loads as `orders` of one.
+## `orders`.
 
 var repo: DataRepository
 var s: GameState
@@ -160,18 +160,3 @@ func test_a_multi_order_courier_survives_the_save() -> void:
 	var back := SuiteData.reloaded(s)
 	assert_eq(back.couriers.size(), 1)
 	assert_eq(back.couriers[0].to_dict(), s.couriers[0].to_dict())
-
-
-func test_an_old_save_courier_loads_with_orders_of_one() -> void:
-	var code := _land()
-	actions.execute(ActionRequest.make("ARMY_GARRISON", {"regiment": code}), s)
-	var d: Dictionary = s.to_dict()
-	var raw: Dictionary = JSON.parse_string(JSON.stringify(d))
-	for c: Dictionary in raw["couriers"]:
-		c["order"] = (c.orders as Array)[0]
-		c.erase("orders")
-	var old := SuiteData.load_save(repo, raw)
-	assert_eq(old.couriers.size(), 1)
-	assert_false(old.couriers[0].to_dict().has("order"))
-	assert_eq(old.couriers[0].first().action_code, "ARMY_GARRISON")
-	assert_eq(CourierSystem.pending_for(old, code), old.couriers[0], "read as a halt")

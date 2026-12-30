@@ -76,10 +76,8 @@ static func __order_words(repo: DataRepository, state: GameState, c: Courier, or
 		return Msg.make("courier.order.carry", {"n": order.days})
 	if order is CourierOrder.Supply:
 		return Msg.make("courier.order.supply", {"regiment": c.target})
-	if order is CourierOrder.Report and order.letter != null:
-		return Msg.make("courier.order.siege_letter", {"town": order.letter.subject.code})
 	if order is CourierOrder.Report:
-		return Msg.make("courier.order.battle_report")
+		return Msg.make("courier.order.siege_letter", {"town": order.letter.subject.code})
 	if order is CourierOrder.Letter:
 		return Msg.make("courier.order.hand_over" if order.phase == "fulfill" else "courier.order.prisoner_letter")
 	if order is CourierOrder.Summons:
