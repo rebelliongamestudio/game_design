@@ -181,9 +181,10 @@ what changed itself with a cheap change key (section 6.3).
 
 In debug builds and in the test suite (`Kernel.check_writes`), the kernel hashes
 every saved field of its state (`GameState.fingerprints()`) at the end of every step and
-checks the hashes at the start of the next. A day run in parts is checked before its
-first part and sealed after its last. A write between two steps, by any route, fails an
-assertion that names the two steps and the fields written.
+checks the hashes at the start of the next. The check reads every field anew; at the end of a
+step a record that nothing took to write keeps the hash it had (`KERNEL_INTERNALS.md` §4). A day
+run in parts is checked before its first part and sealed after its last. A write between two
+steps, by any route, fails an assertion that names the two steps and the fields written.
 Release builds skip the check, and so does the map's bench (`tools/map3d/bench.gd`), which
 times what a player's build runs.
 

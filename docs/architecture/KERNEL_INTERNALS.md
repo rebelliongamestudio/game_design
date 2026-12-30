@@ -223,6 +223,12 @@ it extends do it the same way. To put a record into the state:
 it fails the test. There a transaction that ends also compares every record it shared with how
 it began, which finds a field set from outside or without a `touch()`.
 
+The kernel's write seal (`KERNEL_INTERFACE.md` §2.5) leans on the same rule. As a step begins it
+reads every record. As a step ends it reads again only the records taken to write since
+(`to_write`, `touch()`) and keeps the hash of the others
+(`GameState.fingerprints(true)`), so a kernel write without a `touch()` fails as the next step
+begins. After a `fixture` and at the start of a reign it reads them all.
+
 **A battle is written down twice.** While it is fought it is a `Battle`; once over it is a
 `BattleRecord`, the truth, never changed after. What a realm is told is a filtered copy
 (`BattleReport.for_realm`), which the king has the day it is written. The screens read the reports he
