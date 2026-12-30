@@ -239,7 +239,7 @@ static func armies_of_others(repo: DataRepository, state: GameState) -> Array[Ar
 
 ## Of a regiment of the crown's: that the king has yet to hear how its last battle went.
 static func of_regiment(repo: DataRepository, state: GameState, code: String) -> Array[Dictionary]:
-	if DevMode.on and state != null and state.regiments.has(code) and KnownStrength.word_is_on_its_way(repo, state, code):
+	if DevMode.on and state != null and state.regiments.has(code) and BattleReports.word_is_on_its_way(repo, state, code):
 		return [Msg.make("dev.regiment.no_word")]
 	return []
 

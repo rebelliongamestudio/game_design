@@ -36,7 +36,7 @@ static func report(state: GameState, id: int, won: bool, own_dead: int, foes_dea
 	var sent := KingReport.new()
 	sent.battle_id = id
 	sent.details = told
-	state.battle_reports.append(sent)
+	state.letters.battle_reports.append(sent)
 
 
 func __kinds() -> Array:

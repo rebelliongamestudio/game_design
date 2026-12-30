@@ -64,7 +64,7 @@ func test_result_is_visible_on_delivery() -> void:
 	var before := BattlePresentation.snapshot(repo, state, player)
 	assert_eq(before.detailed_reports.size(), 0)
 	assert_eq(before.prisoners.current_count, 0, "Remote custody must not reveal the result")
-	BattleEvents.receive_report(state, payload)
+	BattleReports.receive(state, payload)
 	var after := BattlePresentation.snapshot(repo, state, player)
 	assert_eq(after.detailed_reports.size(), 1)
 	if after.detailed_reports.is_empty(): return
@@ -86,7 +86,7 @@ func test_received_custody_tracks_actual_fulfilled_release_once() -> void:
 	sent.battle_id = 53
 	sent.day = state.absolute_day()
 	sent.custody = BattlePresentation.custody_observations(repo, state, player, 53)
-	BattleEvents.receive_report(state, sent)
+	BattleReports.receive(state, sent)
 	var batch: PrisonerBatch = state.prisoner_batches[0]
 	var proposal := {"id": "p53-release", "kind": "release", "money": 0, "batches": [{"batch_id": batch.id, "count": 10, "wounded_count": 0}],
 		"parties": {"proposer": player, "payer": ""}, "terms": {}, "reason": "Ten return to civilian life"}
@@ -150,7 +150,7 @@ func test_a_record_without_the_fled_tells_only_what_it_holds() -> void:
 
 func test_a_unit_in_a_battle_is_seen_as_it_stands_and_prisoners_have_no_map_models() -> void:
 	_capture()
-	assert_false(KnownStrength.awaits_report(repo, state, "home"))
+	assert_false(BattleReports.awaits_report(repo, state, "home"))
 	assert_true(BattlePresentation.map_snapshot(repo, state, player).map_units.home in ["ATTACK", "DEFEND", "GARRISON"])
 	assert_eq(BattlePresentation.prisoner_view(repo, state, player).current_count, 60)
 
@@ -185,7 +185,7 @@ func _later_holder_defeat(controller_realm: String) -> KingReport:
 	_capture()
 	BattleReport.snapshot(repo, state, 53)
 	var first := _terminal_payload(53)
-	BattleEvents.receive_report(state, first)
+	BattleReports.receive(state, first)
 	var original: String = JSON.stringify(BattleRecord.find(state, 53).to_dict())
 	assert_eq(BattlePresentation.prisoner_view(repo, state, player).current_count, 60)
 	state.day += 1
@@ -206,7 +206,7 @@ func _later_holder_defeat(controller_realm: String) -> KingReport:
 	if payload.custody.is_empty(): return null
 	assert_eq(payload.custody[0].battle_id, 53, "Capture attribution stays with A")
 	assert_eq(payload.custody[0].origin_label, repo.realm_label(enemy))
-	BattleEvents.receive_report(state, payload)
+	BattleReports.receive(state, payload)
 	assert_eq(JSON.stringify(BattleRecord.find(state, 53).to_dict()), original)
 	return payload
 
@@ -252,7 +252,7 @@ func test_remote_fulfillment_is_hidden_until_its_receipt_arrives() -> void:
 	payload.custody = BattlePresentation.custody_observations(repo, state, player, 53)
 	payload.battle_id = 53
 	payload.day = state.absolute_day()
-	BattleEvents.receive_report(state, payload)
+	BattleReports.receive(state, payload)
 	var batch: PrisonerBatch = state.prisoner_batches[0]
 	var request := {"id":"receipt-gate","kind":"release","money":0,
 		"batches":[{"batch_id":batch.id,"count":10,"wounded_count":0}],
