@@ -21,3 +21,21 @@ func stock(pool: String) -> int:
 ## What `pool` fetches, per mille of its base price.
 func price(pool: String) -> int:
 	return civil_price if pool == "civil" else strategic_price
+
+
+## Has `units` of `pool` lie there.
+func set_stock(pool: String, units: int) -> void:
+	touch()
+	if pool == "civil":
+		civil_stock = units
+	else:
+		strategic_stock = units
+
+
+## Has `pool` fetch `permille` of its base price.
+func set_price(pool: String, permille: int) -> void:
+	touch()
+	if pool == "civil":
+		civil_price = permille
+	else:
+		strategic_price = permille

@@ -55,3 +55,6 @@ market_price_ceiling,2000,"ECONOMY (tune): per mille of the base price; what an 
 market_price_floor,600,"ECONOMY (tune): per mille of the base price; what a market asks with twice the normal cover or more"
 market_price_step,100,"ECONOMY (tune): per mille of the base price; the most a market's price moves in a month"
 market_demand_answer,300,"ECONOMY (tune): per mille of the need that is not eaten at twice the base price; below the base price more is eaten, by the same line"
+market_share_civil,3425,"ECONOMY (tune): per mille of a province's rent of civil goods; what its residents keep and bring on its market in a month (ProvinceMarkets)"
+market_share_strategic,1000,"ECONOMY (tune): per mille of a province's rent of strategic goods; what comes on the shelf of its market in a month"
+market_open_cover,4000,"ECONOMY (tune): per mille of a month; the months of need, of both pools, that a market holds as a reign begins"

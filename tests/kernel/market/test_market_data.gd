@@ -33,6 +33,16 @@ func test_each_pool_has_its_own_stock_and_price() -> void:
 	assert_eq([market.price("civil"), market.price("strategic")], [1100, 900])
 
 
+func test_a_pool_is_written_by_its_name() -> void:
+	var market := __market(840, 20)
+	market.set_stock("civil", 800)
+	market.set_stock("strategic", 30)
+	market.set_price("civil", 1100)
+	market.set_price("strategic", 900)
+	assert_eq([market.civil_stock, market.strategic_stock, market.civil_price, market.strategic_price],
+		[800, 30, 1100, 900])
+
+
 func test_a_market_is_opened_written_and_closed() -> void:
 	state.market.open("p", __market(840, 20))
 	assert_eq(state.market.provinces["p"].civil_stock, 840)
