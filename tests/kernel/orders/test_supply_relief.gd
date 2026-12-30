@@ -52,8 +52,8 @@ func __draw_lines() -> void:
 		for town: String in TownStores.realm_towns(repo, trial):
 			trial.town_stock[town] = TownStock.new(0, 0, 0)
 		for code in codes:
-			trial.supply_lines[code] = SupplyLines.new_record(low, 1000, 0)
-			SupplyLine.edit_of(trial, code).state = SupplyLines.FLOWING
+			trial.march.set_line(code, SupplyLines.new_record(low, 1000, 0))
+			trial.march.line_to_write(code).state = SupplyLines.FLOWING
 		TownStores.sync_metrics(repo, trial)
 		_drawn = trial
 		return
@@ -128,7 +128,7 @@ func test_what_a_town_has_promised_others_counts() -> void:
 	point.town = near[1]
 	point.rate = 1000
 	point.order_id = 1
-	SupplyLine.edit_of(s, codes[3]).pending = point
+	s.march.line_to_write(codes[3]).pending = point
 	var plan := SupplyRelief.plan(repo, s, low)
 	assert_eq(plan.shares[0].regiments, codes.slice(0, 3), "one is on its way to another town already")
 	assert_eq(plan.shares[0].town, near[1])
@@ -241,7 +241,7 @@ func test_one_letter_and_one_order_for_all_of_them() -> void:
 	assert_eq(Words.text(NameAnswers.of(repo, s), offers[0].label), "Supply all 4 from %s" % __town(near[1]))
 	assert_true(offers[0].allowed(), Words.text(NameAnswers.of(repo, s), offers[0].error))
 	for code in codes:
-		SupplyLine.edit_of(s, code).rate = 1200
+		s.march.line_to_write(code).rate = 1200
 	__stock(near[1], codes, 80)
 	var single := s.copy()
 	var actions := ActionSystem.new(repo)
@@ -274,8 +274,8 @@ func test_the_page_says_and_offers_what_asking_for_each_does() -> void:
 
 
 func test_a_few_regiments_are_named() -> void:
-	s.supply_lines.erase(codes[2])
-	s.supply_lines.erase(codes[3])
+	s.march.drop_line(codes[2])
+	s.march.drop_line(codes[3])
 	__stock(__near(s, codes[0])[1], codes, 40)
 	assert_eq(__said(__letter())[0], "Town stores low: %s cannot feed %s and %s for another whole day." % [__town(low),
 		Units.label_of(repo, codes[0], s), Units.label_of(repo, codes[1], s)])
@@ -312,7 +312,7 @@ func test_an_order_that_has_grown_old_is_refused() -> void:
 	s.metrics["lord_gold"] = 0.0
 	assert_eq(actions.validate(request, s)["key"], "order.refused.no_gold")
 	s.metrics["treasury"] = 1000.0
-	SupplyLine.edit_of(s, codes[1]).town = near[2]
+	s.march.line_to_write(codes[1]).town = near[2]
 	assert_eq(actions.validate(request, s), Msg.make("order.refused.not_drawing", {"regiment": codes[1], "town": low}))
 	assert_eq(actions.validate(ActionRequest.make(SupplyRelief.ORDER, {"from": low, "town": near[1], "regiments": []}), s)["key"],
 		"order.refused.none_draw_on")

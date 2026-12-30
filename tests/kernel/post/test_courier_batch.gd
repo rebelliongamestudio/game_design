@@ -137,7 +137,7 @@ func test_a_lone_supply_point_rides_to_the_town_unless_a_courier_waits() -> void
 	actions.execute(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": town, "rate": 1000}), s)
 	assert_eq(s.couriers[0].to_town(), town, "to the town")
 	s.couriers.clear()
-	s.supply_lines.clear()
+	s.march.supply_lines.clear()
 	actions.execute(ActionRequest.make("ARMY_STANCE", {"regiment": code, "stance": "hold"}), s)
 	var before := float(s.metrics["treasury"])
 	actions.execute(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": town, "rate": 1000}), s)

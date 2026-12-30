@@ -59,7 +59,7 @@ static func months(repo: DataRepository, p_state: GameState) -> Array[Month]:
 	var g := Governance.factors(repo, p_state, "supply_line")
 	var eff := int(g["efficiency"])
 	var skim := int(g["skim"])
-	var codes: Array = p_state.supply_lines.keys()
+	var codes: Array = p_state.march.supply_lines.keys()
 	codes.sort()
 	for unit: String in codes:
 		if Units.row(repo, unit, p_state) == null:

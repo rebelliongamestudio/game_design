@@ -211,7 +211,7 @@ func _stage(shot: Dictionary) -> void:
 		e.dest_y_m = stands.y
 		e.camp_town = ""
 		e.camp_state = Regiment.Camp.new()
-		st.abandoned_camps = [] as Array[AbandonedCamp]
+		st.march.abandoned_camps = [] as Array[AbandonedCamp]
 		if shot.doing == "empty":
 			AbandonedCamps.leave(st, site)
 			return

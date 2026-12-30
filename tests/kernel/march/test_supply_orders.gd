@@ -179,7 +179,7 @@ func test_a_replacing_point_keeps_the_months_counters() -> void:
 	var town := _eligible(code)
 	_order_set(code, town, 1000)
 	_run_until_no_couriers()
-	var ln := SupplyLine.edit_of(s, code)
+	var ln := s.march.line_to_write(code)
 	ln.m_drawn = 7
 	ln.m_fee = 3
 	ln.fee_milli = 450
@@ -237,11 +237,11 @@ func test_a_new_rate_from_the_same_town_keeps_the_line_flowing() -> void:
 	var code := _land()
 	var town := _eligible(code)
 	for st: String in [SupplyLines.FLOWING, SupplyLines.CUT]:
-		s.supply_lines.erase(code)
+		s.march.drop_line(code)
 		s.couriers.clear()
 		_order_set(code, town, 1000)
 		_run_until_no_couriers()
-		var ln := SupplyLine.edit_of(s, code)
+		var ln := s.march.line_to_write(code)
 		ln.state = st
 		ln.ready_day = 3
 		ln.cut_by = "x" if st == SupplyLines.CUT else ""
@@ -273,7 +273,7 @@ func test_a_new_town_rides_afresh() -> void:
 		return
 	_order_set(code, String(towns[0]), 1000)
 	_run_until_no_couriers()
-	SupplyLine.edit_of(s, code).state = SupplyLines.FLOWING
+	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	var c := _order_set(code, String(towns[1]), 1000)
 	SupplyLines.deliver(repo, s, c, c.first())
 	assert_eq(String(SupplyLines.line(s, code).state), SupplyLines.RIDING)
@@ -303,8 +303,8 @@ func _ordered_to_another_town(with_column := false) -> Array[String]:
 	var feeds: String = towns[0]
 	var other: String = towns.filter(func(t: String) -> bool:
 		return repo.burgs[t].province_code != repo.burgs[feeds].province_code).back()  # days away
-	s.supply_lines[code] = SupplyLines.new_record(feeds, 1000, 1)
-	SupplyLine.edit_of(s, code).state = SupplyLines.FLOWING
+	s.march.set_line(code, SupplyLines.new_record(feeds, 1000, 1))
+	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	actions.execute(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": other, "rate": 1200,
 		"with_column": with_column}), s)
 	return [code, feeds, other]

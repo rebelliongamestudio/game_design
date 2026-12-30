@@ -14,7 +14,7 @@ var town := ""
 func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.summoned(repo, SuiteData.campaign(repo, 42))
-	s.supply_lines.clear()
+	s.march.supply_lines.clear()
 	var codes: Array = s.regiments.keys().filter(func(c: String) -> bool:
 		return not Units.is_naval(repo, c, s) and ArmyStores.supply_use(repo, Units.row(repo, c, s), s) >= Calendar.DAYS_PER_TICK)
 	codes.sort()
