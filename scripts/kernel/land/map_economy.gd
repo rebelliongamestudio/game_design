@@ -60,7 +60,7 @@ static func land_grid(repo: DataRepository) -> Dictionary:
 			box = box.expand(q)
 		polys[id] = poly
 		boxes[id] = box.grow(0.001)
-		centres[id] = MapTerrain.cell_center(repo, repo.cells[id])
+		centres[id] = MapCoords.cell_center(repo, repo.cells[id])
 		var g := Vector2i(((centres[id] as Vector2) / bucket).floor())
 		if not grid.has(g):
 			grid[g] = []

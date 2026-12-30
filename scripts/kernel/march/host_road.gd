@@ -110,12 +110,10 @@ func route() -> PackedVector2Array:
 	return out
 
 
-## Today's wagons for `host`: the town's stores first, then the depot, each as far as its road is open. A cut begun or
-## ended is noted on its mind. The columns that were brought their day's whole ration, code -> true.
-static func deliver_day(repo: DataRepository, state: GameState, host: String, foes: SupplyLines.Foes) -> Dictionary[String, bool]:
+## Today's wagons for `host` by its `road` (of), null for none: the town's stores first, then the depot, each as far as the
+## road is open. The columns that were brought their day's whole ration, code -> true.
+static func deliver_day(repo: DataRepository, state: GameState, host: String, road: HostRoad) -> Dictionary[String, bool]:
 	var fed: Dictionary[String, bool] = {}
-	var road := of(repo, state, host, foes)
-	__note_cut(repo, state, host, road)
 	if road == null:
 		return fed
 	var columns := __within_reach(repo, state, host, road.lead)
@@ -131,7 +129,7 @@ static func deliver_day(repo: DataRepository, state: GameState, host: String, fo
 			came = mini(need, __through(sent, loss))
 	if came < need and not road.camp_leg.is_empty() and road.cut == null:
 		var loss := __loss(repo, state, road.lead, road.route())
-		var sent := HostDepots.draw(state, HostMind.parent_of(state, host), __to_send(need - came, loss))
+		var sent := HostMind.edit_of(state, HostMind.parent_of(state, host)).take_from_depot(__to_send(need - came, loss))
 		came += mini(need - came, __through(sent, loss))
 	var shares := MilitaryRoster.apportion(wants, came)
 	for i in columns.size():
@@ -166,17 +164,6 @@ func __find_cut(repo: DataRepository, foes: SupplyLines.Foes, in_its_town: bool)
 			cut = on[0]
 			cut_leg = leg[0]
 			return
-
-
-static func __note_cut(repo: DataRepository, state: GameState, host: String, road: HostRoad) -> void:
-	var was := HostMind.of(state, host).cut
-	if road == null or road.cut == null:
-		if was != null:
-			HostMind.edit_of(state, host).road_open()
-		return
-	var at := MapCoords.pack_to_metres(repo, road.cut.at)
-	if was == null or was.at() != at or was.by != road.cut.unit:
-		HostMind.edit_of(state, host).road_cut(at, road.cut.unit)
 
 
 ## The crown's garrisons a host has come before, unit -> true: from the day its first column stands there, not from the

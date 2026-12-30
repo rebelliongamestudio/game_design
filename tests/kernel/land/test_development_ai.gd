@@ -138,10 +138,10 @@ func test_ai_lines_carry_reasons() -> void:
 
 func test_foreign_lines_are_not_the_players_outcome() -> void:
 	_lean(80, 0)
-	var before := s.recent_outcomes.size()
+	var before := s.orders.recent_outcomes.size()
 	var out := DevelopmentSystem.settle_month(repo, s)
 	var foreign := out.filter(func(l: DevelopmentSystem.Step) -> bool: return l.realm == realm)
 	assert_false(foreign.is_empty())
-	for o: OrderOutcome in s.recent_outcomes.slice(before):
+	for o: OrderOutcome in s.orders.recent_outcomes.slice(before):
 		for e in o.effects:
 			assert_ne(str(e.reason), str(foreign[0].reason))

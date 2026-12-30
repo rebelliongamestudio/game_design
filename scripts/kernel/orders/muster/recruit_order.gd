@@ -40,4 +40,4 @@ func carry_out() -> void:
 
 
 func file(outcome: OrderOutcome) -> void:
-	RecruitmentProject.edit_of(state, String(params["request_id"])).file_receipt(outcome)
+	state.army.project_to_write(String(params["request_id"])).file_receipt(outcome)

@@ -18,6 +18,7 @@ static func new_campaign(data: DataRepository, seed_value: int) -> GameState:
 		return null
 	var s := GameState.new()
 	s.map_id = data.map_id
+	s.land.lay(LandMap.of(data))
 	s.rng = Rng.new(seed_value)
 	s.metrics = GameState.default_metrics(data)
 	s.characters = CharacterFactory.build_roster(data)

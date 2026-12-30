@@ -53,7 +53,7 @@ static func settle_day(repo: DataRepository, state: GameState, battle_events: Ar
 			if SiegeSystem.occupation_of_host(state, h) != null:
 				EnemyHostMarch.empty_town(repo, state, h)
 				SiegeSystem.liberate(repo, state, h, mode.to_lower(), events)
-			if HostMind.of(state, h).siege_id != "":
+			if Siege.of_host(state, h) != null:
 				SiegeSystem.lifted(repo, state, h, mode.to_lower(), events)
 	SiegeSystem.crown_sieges(repo, state, battle_events, events)
 	TownPasses.settle_day(repo, state, events)

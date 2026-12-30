@@ -23,7 +23,7 @@ func test_a_resolved_round_keeps_these_keys() -> void:
 	var state: GameState = f.state
 	var event := {}   # as it is saved
 	for day in DAYS:
-		var result := BattleDay.step(repo, state, DrawnUp.ID)
+		var result := BattleSystem.step_battle(repo, state, DrawnUp.ID)
 		for news in result.events:
 			if event.is_empty() and news is BattleNews.Round:
 				event = news.to_dict()

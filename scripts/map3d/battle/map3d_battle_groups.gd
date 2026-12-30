@@ -79,9 +79,14 @@ static func build(repo: DataRepository, seen: UnitSign, sampled: Sample,
 	var piece := Map3DPiece.new(b)
 	piece.battle = Map3DPiece.InBattle.new()
 	sync(repo, seen, piece, sampled)
+	walk_in(piece, starts)
+	return piece
+
+
+## `piece` is yet to be placed: its figures walk in from `starts`, none for where they are to stand.
+static func walk_in(piece: Map3DPiece, starts: Array[Map3DPiece.Stand]) -> void:
 	if not starts.is_empty():
 		piece.battle.starts = starts   # paired to the groups at their first placing (Map3DBattleWalk.lanes)
-	return piece
 
 
 ## Where an ordinary piece's figures stand as drawn, in figure order; [] for one never seated.

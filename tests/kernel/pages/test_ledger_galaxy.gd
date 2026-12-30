@@ -53,7 +53,7 @@ func test_no_manor_town_or_building_stands_unless_its_province_is_opened() -> vo
 		assert_false(n.type in ["manor", "town", "building"], n.id)
 	var home := MapManors.home_province(data, s)
 	var folds := g.star("province:" + home).folds
-	assert_eq(int(folds.get("manor", 0)), MapManors.manors_of_province(data, home, s).size(),
+	assert_eq(int(folds.get("manor", 0)), s.land.manors_of(home).size(),
 		"the home province folds every one of its manors")
 
 
@@ -62,10 +62,10 @@ func test_opening_a_province_shows_exactly_its_manors() -> void:
 	var g := Ledger.galaxy(data, s, {home: true})
 	var manors := g.stars.filter(func(n: LedgerPicture.Star) -> bool:
 		return n.type == "manor")
-	assert_eq(manors.size(), MapManors.manors_of_province(data, home, s).size())
+	assert_eq(manors.size(), s.land.manors_of(home).size())
 	for n in manors:
 		var cell := int(n.id.get_slice(":", 1))
-		assert_eq(MapManors.province_of(data, cell, s), home)
+		assert_eq(s.land.province_of(cell), home)
 		assert_eq(n.home_id, "province:" + home, "it settles round its province")
 
 
@@ -78,7 +78,7 @@ func test_a_merged_link_counts_what_it_stands_for() -> void:
 		var province := l.to.substr(9)
 		var want := 0
 		for cell: int in MapManors.manors_of_house(data, s, family):
-			if MapManors.province_of(data, cell, s) == province:
+			if s.land.province_of(cell) == province:
 				want += 1
 		assert_eq(l.count, want, l.id)
 
@@ -96,7 +96,7 @@ func test_flows_merge_only_within_one_level() -> void:
 		var code := l.from.substr(9)
 		if code == home:
 			var want := 0
-			for cell: int in MapManors.manors_of_province(data, home, s):
+			for cell: int in s.land.manors_of(home):
 				want += int(RealmEconomy.line_of(data, s, cell)["civil"])
 			assert_eq(l.flow(), want, "the controlled province's civil yield is the sum of its manors'")
 			assert_eq(l.accounts[0].level, "full")
@@ -109,7 +109,7 @@ func test_an_annexed_manor_folds_into_its_new_province() -> void:
 	var to := ""
 	for c: int in data.manors.keys():
 		var t := ManorPrice.annex_target(data, s, c)
-		if t != "" and MapManors.province_of(data, c, s) != t:
+		if t != "" and s.land.province_of(c) != t:
 			cell = c
 			to = t
 			break
@@ -143,7 +143,7 @@ func test_every_link_a_star_reads_of_itself_is_in_the_galaxy() -> void:
 func test_the_house_index_gives_the_scans_manors() -> void:
 	LedgerResolvers.begin_memo()
 	for fam: String in [(s.characters["you"] as Character).family_name,
-			Province.house_name_of(data, MapManors.home_province(data, s))]:
+			MapProvince.house_name_of(data, MapManors.home_province(data, s))]:
 		assert_eq(LedgerResolvers.manors_of_house(data, s, fam), MapManors.manors_of_house(data, s, fam), fam)
 	LedgerResolvers.end_memo()
 
@@ -163,7 +163,7 @@ func test_the_regiment_province_index_matches_the_scan() -> void:
 ## matches the same build made outside one.
 func test_the_manor_subject_cache_matches_the_build() -> void:
 	var home := MapManors.home_province(data, s)
-	var cell: int = MapManors.manors_of_province(data, home, s)[0]
+	var cell: int = s.land.manors_of(home)[0]
 	LedgerResolvers.begin_memo()
 	var cached := LedgerLinks.manor_subj(data, cell)
 	LedgerResolvers.end_memo()
@@ -174,7 +174,7 @@ func test_the_manor_subject_cache_matches_the_build() -> void:
 ## call made outside one.
 func test_the_intel_level_cache_matches_the_call() -> void:
 	var home := MapManors.home_province(data, s)
-	var cell: int = MapManors.manors_of_province(data, home, s)[0]
+	var cell: int = s.land.manors_of(home)[0]
 	var subj := LedgerLinks.manor_subj(data, cell)
 	LedgerResolvers.begin_memo()
 	var cached := LedgerResolvers.intel_level(data, s, subj)

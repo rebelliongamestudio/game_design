@@ -71,7 +71,7 @@ func sync(pieces: Dictionary, scenes: Dictionary, height_ratio: float, gap: floa
 					Map3DSituations.SIGNAL_HERALD if kind == "herald" else Map3DSituations.SIGNAL_STANDARD)
 				Map3DAnimator.act([anim], row.action, row.blend_s)
 			_nodes[key] = node
-		Map3DUnitRig.plant_figs(repo, height_at, root, piece.height_m(), [_nodes[key]])
+		Map3DUnitRig.plant_figs(height_at, root, piece.height_m(), [_nodes[key]])
 		live[key] = true
 	for key: String in _nodes.keys():
 		if not live.has(key):

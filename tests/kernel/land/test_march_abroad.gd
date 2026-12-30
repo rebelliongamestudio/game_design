@@ -88,5 +88,5 @@ func test_a_town_taken_from_the_realm_is_still_its_own_to_win_back() -> void:
 func test_the_month_holds_through_a_save() -> void:
 	var columns := _columns()
 	_march(columns[0], _capital(theirs))
-	state = GameState.from_dict(state.to_dict())
+	state = SuiteData.reloaded(state)
 	assert_eq(_march(columns[1], _capital(theirs)), [])

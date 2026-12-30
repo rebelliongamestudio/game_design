@@ -151,7 +151,7 @@ static func anims_of(root: Node) -> Array:
 ## `art`, `figures` strong with `gap` (Map3DLayerUnits' formation_gap): one
 ## figure measured, then the crowd built round it (its node not yet in the
 ## tree, no owner); null when the scene makes no Node3D.
-static func piece(repo: DataRepository, scene: PackedScene, art: FigureArt, code: String, figures: int,
+static func piece(scene: PackedScene, art: FigureArt, code: String, figures: int,
 		gap: float) -> Map3DPiece:
 	var one := scene.instantiate() as Node3D
 	if one == null:
@@ -172,7 +172,7 @@ static func piece(repo: DataRepository, scene: PackedScene, art: FigureArt, code
 	b.figures = offs.size()
 	b.crowd_pitch = crowd_pitch
 	b.height_m = span.y
-	b.head_m = Map3DUnitRig.head_m(repo, one, span.y)
+	b.head_m = Map3DUnitRig.head_m(one, span.y)
 	b.figure_extent = ext
 	b.pitch = pitch
 	b.stand_deg = art.stand_deg
@@ -226,7 +226,7 @@ static func of_regiment(repo: DataRepository, seen: UnitSign, figures: int, gap:
 		Map3DWorldLoader.warn_once("units:" + path, "map3d units: no model at " + path)
 	if scene == null:
 		return null
-	var built := piece(repo, scene, LookTables.all().figure_art(model), seen.code, figures, gap)
+	var built := piece(scene, LookTables.all().figure_art(model), seen.code, figures, gap)
 	if built == null:
 		return null
 	var b := built.build

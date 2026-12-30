@@ -35,7 +35,7 @@ func _foreign_manor(s: GameState) -> int:
 	var ids := repo.manors.keys()
 	ids.sort()
 	for id: int in ids:
-		if MapOwnership.owner_of(repo, s, MapManors.province_of(repo, id, s)) != realm \
+		if s.land.realm_of(s.land.province_of(id)) != realm \
 				and not towns.has(id) and int(RealmEconomy.line_of(repo, s, id)["people"]) >= 500:
 			return id
 	return -1
@@ -44,14 +44,14 @@ func _foreign_manor(s: GameState) -> int:
 ## A manor of the crown's home province with no town in it.
 func _home_plain(s: GameState) -> int:
 	var towns := _town_cells()
-	for id in MapManors.manors_of_province(repo, MapManors.home_province(repo, s)):
+	for id in LandMap.of(repo).begins.manors_of(MapManors.home_province(repo, s)):
 		if not towns.has(int(id)):
 			return int(id)
 	return -1
 
 
 func _at(id: int) -> Vector2:
-	return MapTerrain.cell_center(repo, repo.cells[id])
+	return MapCoords.cell_center(repo, repo.cells[id])
 
 
 func test_an_estimate_by_hand() -> void:
@@ -88,8 +88,8 @@ func test_quality_is_shifted_by_walls() -> void:
 		if not cells.has(code):
 			continue
 		var cell := int(cells[code])
-		var prov := MapManors.province_of(repo, cell, s)
-		var home := MapOwnership.owner_of(repo, s, prov) == realm
+		var prov := s.land.province_of(cell)
+		var home := s.land.realm_of(prov) == realm
 		var shift := int(repo.spy_difficulty.get("home" if home else "foreign", 0))
 		var walled := int(repo.spy_difficulty.get("walled", 0))
 		var expected := clampi(600 + shift + walled, 0, 999)
@@ -122,7 +122,7 @@ func test_a_report_on_a_town_begins_with_its_works_and_agrees_with_its_card() ->
 	var told := {}
 	var cells := MapEconomy.burg_cells(repo)
 	for code: String in cells:
-		if SpySystem.town_at(repo, cells[code]) != code or MapManors.province_of(repo, cells[code], s) in MapManors.controlled_provinces(repo, s):
+		if SpySystem.town_at(repo, cells[code]) != code or s.land.province_of(cells[code]) in MapManors.controlled_provinces(repo, s):
 			continue
 		var works := TownWalls.works_of(repo, s, code)
 		if told.has(works):
@@ -219,12 +219,12 @@ func test_send_ride_arrive_file() -> void:
 		got.append_array(CourierArrivals.ride_day(repo, s))
 		if s.couriers.is_empty():
 			break
-	var reports := got.filter(func(e: Dictionary) -> bool: return String(e["type"]) == "spy_report")
+	var reports := got.filter(func(e: CourierRide) -> bool: return e.what == "spy_report")
 	assert_eq(reports.size(), 1)
-	var m := MissiveLog.find(s, int(reports[0]["missive"]))
+	var m := MissiveLog.find(s, reports[0].missive)
 	assert_eq(m.kind, "spy")
 	assert_true(m.column in ["credible", "rumour"])
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(reports[0]))), "spy")
+	assert_string_contains(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, reports[0])), "spy")
 
 
 ## One spy to a place at a time: a second order while he rides is refused, and says how far off he is.
@@ -264,7 +264,7 @@ func test_observe_draws_the_same_report_from_the_same_state() -> void:
 		c.x_m = aim.x
 		c.y_m = aim.y
 		var e := SpySystem.observe(repo, s, c)
-		out.append([JSON.stringify(MissiveLog.find(s, int(e["missive"])).to_dict()), s.rng.randi_range(0, 999999)])
+		out.append([JSON.stringify(MissiveLog.find(s, (e as CourierRide.Spy).missive).to_dict()), s.rng.randi_range(0, 999999)])
 	assert_eq(out[0][0], out[1][0], "the same report")
 	assert_eq(out[0][1], out[1][1], "the stream left at the same place")
 
@@ -293,13 +293,16 @@ func test_a_spys_news_lines_name_his_place() -> void:
 	var place := Words.text(NameAnswers.of(repo, s), MapManors.place_label(repo, s, _at(f)))
 	c.days = int(repo.bal("courier_max_days"))
 	var fuse: Array = CourierArrivals.ride_day(repo, s).filter(
-		func(e: Dictionary) -> bool: return String(e["type"]) == "fuse")
+		func(e: CourierRide) -> bool: return e.what == "fuse")
 	assert_eq(fuse.size(), 1)
-	var line := Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(fuse[0])))
+	var line := Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, fuse[0]))
 	assert_string_contains(line, place)
 	assert_false(line.contains("to  "), line)
-	var slow := Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of({"type": "slow", "courier": 1, "regiment": "",
-		"place": place, "weather": "blizzard"})))
+	var held_up := CourierRide.Spy.new()
+	held_up.what = CourierRide.SLOW
+	held_up.place = place
+	held_up.weather = "blizzard"
+	var slow := Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, held_up))
 	assert_string_contains(slow, place)
 	assert_false(slow.contains("to  "), slow)
 	# and the ride itself stamps the place on a slow day
@@ -308,10 +311,10 @@ func test_a_spys_news_lines_name_his_place() -> void:
 		repo.weather_odds[key] = {"clear": 0, "rain": 0, "mud": 0, "snow": 0, "blizzard": 1}
 	CourierSystem.dispatch_spy(repo, s2, _at(f))
 	var slows: Array = CourierArrivals.ride_day(repo, s2).filter(
-		func(e: Dictionary) -> bool: return String(e["type"]) == "slow")
+		func(e: CourierRide) -> bool: return e.what == "slow")
 	assert_eq(slows.size(), 1, "a blizzard holds him up")
 	if not slows.is_empty():
-		assert_eq(String(slows[0].get("place", "")), place)
+		assert_eq(slows[0].place, place)
 
 
 ## A spy who could not reach the place before the fuse
@@ -355,7 +358,7 @@ func test_a_spys_next_day_is_previewed_and_the_preview_files_nothing() -> void:
 	assert_eq(s.missives.size(), letters, "the preview files no letter")
 	assert_eq(s.couriers.size(), 1)
 	var reports: Array = CourierArrivals.ride_day(repo, s).filter(
-		func(e: Dictionary) -> bool: return String(e["type"]) == "spy_report")
+		func(e: CourierRide) -> bool: return e.what == "spy_report")
 	assert_eq(reports.size(), 1, "the real day files the report")
 
 
@@ -377,7 +380,7 @@ func _uncontrolled_realm_cell(s: GameState) -> int:
 	assert_ne(rival, "", "a rival house exists")
 	var towns := _town_cells()
 	var pick := -1
-	for id in MapManors.manors_of_province(repo, home):
+	for id in LandMap.of(repo).begins.manors_of(home):
 		MapManors.set_owner(repo, s, int(id), rival, "test: the province slips from the crown")
 		if pick < 0 and not towns.has(int(id)):
 			pick = int(id)
@@ -416,7 +419,7 @@ func test_wildlands_are_allowed() -> void:
 	var ids := repo.manors.keys()
 	ids.sort()
 	for id: int in ids:
-		if MapManors.province_of(repo, id, s) == "" and MapEconomy.cell_at(repo, _at(id)) == id:
+		if s.land.province_of(id) == "" and MapEconomy.cell_at(repo, _at(id)) == id:
 			found = id
 			break
 	assert_gt(found, -1, "a wildlands manor")

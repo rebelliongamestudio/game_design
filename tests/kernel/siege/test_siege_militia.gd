@@ -119,7 +119,6 @@ func _crown_town() -> Dictionary:
 	# the hand-set mind reads as an old save's (its `assault` key): forget that
 	# conversion, so the siege opens as a fresh one does
 	s.sieges.clear()
-	mind.siege_id = ""
 	return {"s": s, "town": town, "main": main, "rec": SiegeOpening.ensure_for(repo, s, main)}
 
 
@@ -188,22 +187,6 @@ func test_a_garrison_raises_none() -> void:
 	var rec := SiegeOpening.ensure_for(repo, s, main)
 	assert_eq(rec.militia, [], "a garrison raises no militia")
 	assert_false(s.army_roster.keys().any(func(c: String) -> bool: return c.begins_with("militia:")))
-
-
-func test_running_siege_from_an_old_save_raises_none() -> void:
-	var s := SuiteData.campaign(repo, 7)
-	var town := _empty_town(s, repo.resolve_realm("player_realm"))
-	var main := Play.host(repo, "main")
-	var mind: HostMind = s.ai_hosts[main]
-	mind.mode = "SIEGE"
-	mind.target_kind = "town"
-	mind.target_id = town
-	mind.extra["siege_progress"] = 300
-	mind.extra["siege_days"] = 4
-	SiegeOpening.migrate(repo, s)
-	var rec := Siege.of_host(s, main)
-	assert_eq(rec.days, 4, "the old siege carries on")
-	assert_eq(rec.militia, [], "no militia for a siege already running")
 
 
 ## --- the people, conserved ----------------------------------------------------
@@ -275,7 +258,7 @@ func test_fall_stands_the_militia_down() -> void:
 
 func test_militia_round_trips_the_save() -> void:
 	var f := _foreign()
-	var s2 := GameState.from_dict((f.s as GameState).to_dict())
+	var s2 := SuiteData.reloaded(f.s)
 	assert_eq(Regiment.militia_town_of(s2, f.code), f.town)
 	assert_eq(s2.sieges[f.id].militia, [f.code])
 	assert_true(s2.army_roster.has(f.code) and s2.military_rosters.has(f.code))
@@ -428,7 +411,7 @@ func _crown_town_with_prisoners() -> Dictionary:
 
 ## The lines a day of the sieges tells the king, as their message keys, and the words of them all.
 func _told(s: GameState, events: Array) -> Dictionary:
-	var facts: Array = MissiveWriter.battle_report(repo, s, [], SiegeSystem.news(events)).facts
+	var facts: Array = MissiveWriter.battle_report(repo, s, [], LettersOfTheDay.told_in(repo, events, LettersOfTheDay.Teller.BATTLE)).facts
 	return {"keys": facts.map(func(fact: Missive.Fact) -> String: return Msg.key_of(fact.told()).trim_prefix("letter.battle.")),
 		"text": "\n".join(facts.map(func(fact: Missive.Fact) -> String: return Words.text(NameAnswers.of(repo, s), fact.told())))}
 

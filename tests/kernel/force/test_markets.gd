@@ -68,15 +68,14 @@ func test_a_market_party_is_its_centre_towns_kingdom() -> void:
 	assert_eq(MarketSystem.kingdom_of_party(data, s, "market", "no such market"), "")
 	assert_eq(MarketSystem.kingdom_of_party(data, s, "burg", "no such town"), "")
 
-## A town the crown annexed across the border (Annexation.join writes
-## GameState.manor_province) trades as the realm's.
+## A town the crown annexed across the border (Annexation.join) trades as the realm's.
 func test_an_annexed_town_trades_as_the_realms() -> void:
 	var home := MapManors.home_province(data, s)
 	for cell: int in data.manors:
 		var burg := MapManors.burg_of(data, cell)
 		if burg == "" or MarketSystem.kingdom_of_party(data, s, "burg", burg) == realm:
 			continue
-		s.manor_province[str(cell)] = home
+		s.land.join([cell], home)
 		assert_eq(MarketSystem.kingdom_of_party(data, s, "burg", burg), realm)
 		return
 	fail_test("no foreign town to annex")
@@ -107,7 +106,7 @@ func test_routes_follow_a_conquest() -> void:
 	var r: Dictionary = before[0]
 	# The buyer's kingdom loses every province to the realm: its trade is
 	# no longer foreign, so the route is gone (the cache must see it).
-	for prov: String in MapOwnership.provinces_of(data, s, String(r["kingdom"])):
+	for prov: String in s.land.provinces_of(String(r["kingdom"])):
 		MapOwnership.set_owner(data, s, prov, realm, "a test conquest")
 	for after: Dictionary in MarketSystem.routes(data, s):
 		assert_ne(String(after["kingdom"]), String(r["kingdom"]))
@@ -126,9 +125,9 @@ func test_losing_a_province_and_its_market_never_raises_the_tolls() -> void:
 	var home := MapManors.home_province(data, s)
 	# a kingdom bordering the realm (the home province itself lies inland)
 	var neighbour := ""
-	for mine: String in MapOwnership.provinces_of(data, s, realm):
+	for mine: String in s.land.provinces_of(realm):
 		for p: String in MapManors.province_neighbours(data).get(mine, []):
-			var k := MapOwnership.owner_of(data, s, p)
+			var k := s.land.realm_of(p)
 			if neighbour == "" and k != realm:
 				neighbour = k
 	assert_ne(neighbour, "", "the realm borders a foreign kingdom")
@@ -254,7 +253,7 @@ func test_tolls_are_a_modest_share_of_the_crowns_tax() -> void:
 
 func test_closed_routes_survive_a_save() -> void:
 	s.closed_routes = ["x"]
-	assert_eq(GameState.from_dict(s.to_dict()).closed_routes, ["x"])
+	assert_eq(SuiteData.reloaded(s).closed_routes, ["x"])
 	var d := s.to_dict()
 	d.erase("closed_routes")
 	assert_eq(GameState.from_dict(d).closed_routes, [], "an old save has every route open")

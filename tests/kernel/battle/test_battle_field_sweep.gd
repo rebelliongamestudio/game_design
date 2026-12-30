@@ -44,7 +44,7 @@ func test_nobody_brings_the_walls_of_his_town_into_the_field() -> void:
 
 func test_the_same_save_fights_the_same_battle() -> void:
 	var scene: Dictionary = Field.meet(repo, 1, 3, 3)
-	var twin := {"state": GameState.from_dict(JSON.parse_string(JSON.stringify(scene["state"].to_dict()))),
+	var twin := {"state": SuiteData.reloaded(scene["state"]),
 		"ours": scene["ours"], "theirs": scene["theirs"]}
 	assert_eq(Field.play(repo, twin), Field.play(repo, scene))
 	assert_eq(SaveLoad.state_hash(twin["state"]), SaveLoad.state_hash(scene["state"]))

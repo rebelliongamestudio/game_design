@@ -66,10 +66,10 @@ func test_act_one_does_not_close_once_act_two_is_under_way() -> void:
 
 
 func test_a_save_keeps_what_was_seen() -> void:
-	s = GameState.from_dict(s.to_dict())
+	s = SuiteData.reloaded(s)
 	assert_eq(__due(), "title", "saved under the card")
 	ChapterCards.mark_seen(data, s, "title")
-	s = GameState.from_dict(s.to_dict())
+	s = SuiteData.reloaded(s)
 	assert_eq(__due(), "", "saved after it")
 
 

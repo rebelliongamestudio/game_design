@@ -160,20 +160,19 @@ func test_a_besieger_walks_to_his_post_falls_in_and_faces_the_town() -> void:
 
 
 func test_a_man_goes_only_the_way_he_faces_and_keeps_his_place() -> void:
-	var repo := session.kernel.data
 	var man := Map3DPiece.Walker.new(Vector2.ZERO, 0.0, 0.3)  # he faces -z
 	var place := Vector2.ZERO
 	var v := Vector2(10.0, 0.0)
 	for i in 120:
 		place += v * DT
 		var was := man.xz
-		Map3DMarchMen.follow(repo, man, place, v, 0.0, 8.0, true, DT)
+		Map3DMarchMen.follow(man, place, v, 0.0, 8.0, true, DT)
 		var ahead := Vector2(-sin(man.yaw), -cos(man.yaw))
 		assert_almost_eq((man.xz - was).normalized().dot(ahead) if man.xz != was else 1.0, 1.0, 0.0001)
 	assert_lt(man.xz.distance_to(place), 0.05, "in his place again two seconds after a turn of a quarter")
 	var stood := man.xz
 	for i in 60:
-		Map3DMarchMen.follow(repo, man, place, Vector2.ZERO, 0.0, 8.0, false, DT)
+		Map3DMarchMen.follow(man, place, Vector2.ZERO, 0.0, 8.0, false, DT)
 	assert_true(man.there)
 	assert_almost_eq(man.yaw, 0.0, 0.001, "halted, he turns to face with the rest")
 	assert_lt(man.xz.distance_to(stood), 0.05, "and does not run past his place and back")

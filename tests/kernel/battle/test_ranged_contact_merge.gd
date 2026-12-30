@@ -90,7 +90,7 @@ func test_json_and_retry_preserve_once_only_daily_receipt() -> void:
 	assert_eq(JSON.stringify(loaded.to_dict()).sha256_text(), before.sha256_text())
 	var personnel := JSON.stringify(StateRecord.save_table(loaded.military_cohorts)).sha256_text()
 	var supplies := int(loaded.regiments[f.p1].supplies)
-	BattleDay.step(f.repo, loaded, 2)
+	BattleSystem.step_battle(f.repo, loaded, 2)
 	assert_eq(loaded.battles[0].rounds, 3)
 	assert_eq(JSON.stringify(StateRecord.save_table(loaded.military_cohorts)).sha256_text(), personnel)
 	assert_eq(int(loaded.regiments[f.p1].supplies), supplies)
@@ -178,10 +178,10 @@ func test_actual_merged_round_settles_once_through_either_alias() -> void:
 			break
 		f.state.day += 1
 		BattleDay.prepare_day(f.repo, f.state)
-		assert_eq(BattleDay.step(f.repo, f.state, 2).status, "complete")
+		assert_eq(BattleSystem.step_battle(f.repo, f.state, 2).status, "complete")
 	assert_gt(Personnel.count(f.state, f.f2, "dead"), 0, "the merged battle's round reaches actual personnel settlement")
 	var after := JSON.stringify(f.state.to_dict()).sha256_text()
-	BattleDay.step(f.repo, f.state, 1)
+	BattleSystem.step_battle(f.repo, f.state, 1)
 	assert_eq(JSON.stringify(f.state.to_dict()).sha256_text(), after)
 
 

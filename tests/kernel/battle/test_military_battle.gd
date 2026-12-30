@@ -69,7 +69,7 @@ func test_same_round_after_json_does_not_replan_losses_or_repeat_morale() -> voi
 	var first := _round()
 	assert_false(first.has("error"))
 	var before := SaveLoad.state_hash(state)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	assert_eq(_round(), first)
 	assert_eq(SaveLoad.state_hash(state), before)
 	tier["attacker_loss_permille"] = 200
@@ -110,7 +110,7 @@ func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 	state.day_resolution.battle_ids = [1]
 	state.day_resolution.acknowledged_encounters = [1]
 	assert_eq(state.day_resolution.refusal(), "")
-	var before := GameState.from_dict(state.to_dict())
+	var before := SuiteData.reloaded(state)
 	var result := TickEngine.new(repo).resolve_day(state)
 	assert_eq(result.status, "error")
 	assert_eq(state.battles[0].rounds, 0)

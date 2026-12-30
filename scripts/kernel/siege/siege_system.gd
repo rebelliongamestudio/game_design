@@ -11,8 +11,8 @@ extends RefCounted
 ## (capture): the province, its border and its capital never move. Whole numbers, host code order, no random number.
 ##
 ## The figures live on the town's record (Siege, GameState.sieges:
-## days, assault, assault_due, starved); a besieger's mind keeps
-## only siege_id, until the siege's end is told. The record's SIDES drive
+## days, assault, assault_due, starved), with the hosts in it and those
+## that have left and are still to be told of. The record's SIDES drive
 ## it: its attacker besieges with the hosts' stationed columns and the
 ## record's own `units` (a crown besieger), its defender holds the town with
 ## ArmyGround.defenders_of. A town taken is OCCUPIED (GameState.occupations[town],
@@ -26,7 +26,7 @@ const OURS := "siege_ours_"
 const TIER_BREACH := "breach"
 
 
-## The record the host's mind names, null for none. Read only.
+## The record `host` is in, null for none (Siege.of_host). Read only.
 static func record_of(state: GameState, host: String) -> Siege:
 	return Siege.of_host(state, host)
 
@@ -40,7 +40,7 @@ static func assault_armed(state: GameState, host: String) -> bool:
 
 ## True while the player's realm holds the target: a town it besieges, to relieve; a town's holder
 ## (MapOwnership.town_holder: its occupier while occupied, else its province's
-## owner), a manor's province as it stands now (MapManors.province_of) — and no
+## owner), a manor's province as it stands now (Land.province_of) — and no
 ## one OCCUPIES that manor (Occupation.occupier_of: a town taken by a siege
 ## and its manors around it are no target while the occupier holds them).
 static func target_held(repo: DataRepository, state: GameState, kind: String, id: String) -> bool:
@@ -53,7 +53,7 @@ static func target_held(repo: DataRepository, state: GameState, kind: String, id
 	var cell := int(id)
 	if not repo.manors.has(cell):
 		return false
-	return MapOwnership.owner_of(repo, state, MapManors.province_of(repo, cell, state)) == player \
+	return state.land.realm_of(state.land.province_of(cell)) == player \
 		and Occupation.occupier_of(state, cell) == ""
 
 
@@ -152,24 +152,6 @@ static func starving(repo: DataRepository, state: GameState, town: String) -> bo
 			ArmyStores.supply_use(repo, Units.row(repo, p, state), state))
 		least = days if least < 0 else mini(least, days)
 	return least <= 0
-
-
-## The events HostSieges.settle_day returns that make a letter's line: the siege_* kinds
-## but the quiet day's wearing down and the crown's own sieges (siege_ours_*:
-## their letters are SiegeLetters'), the crown's own militia gone
-## home or lost with its town and prisoners (militia_stood_down with `ours`, TownMilitia), and a
-## fall's cost (defeat_*, DefeatSystem); host_mode events are EnemyAi's.
-static func news(events: Array[WarNews]) -> Array[SiegeNews]:
-	var out: Array[SiegeNews] = []
-	for one in events:
-		var e := one as SiegeNews
-		if e == null or e.kind == "siege_day" or e.kind.begins_with(OURS):
-			continue
-		if e.kind == "siege_terms_agreed" and (e as SiegeNews.Terms).days == 0:
-			continue   # its fall is told the same day
-		if e is SiegeNews.Before or (e is SiegeNews.MilitiaHome and (e as SiegeNews.MilitiaHome).ours):
-			out.append(e)
-	return out
 
 
 ## Why the crown's occupation of a town ends (siege_ours_liberated) when it needs none any longer.
@@ -288,6 +270,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 		Siege.drop(state, h)
 	if attacker == player and state.sieges.has(id):
 		CampSystem.siege_over(repo, state, state.sieges[id].units)
+		WallDamage.leave(state, state.sieges[id])
 		state.sieges.erase(id)
 	if defender == player:
 		# what the fall costs the crown, once the manors have moved
@@ -431,8 +414,8 @@ static func taken_cells(repo: DataRepository, state: GameState, town: String) ->
 		if other != town:
 			other_towns[MapManors.target_cell(repo, HostMind.KIND_TOWN, other)] = true
 	var out: Array = []
-	for cell: int in MapManors.manors_of_province(repo, TownLand.province_of(repo, state, town), state):
-		var m := MapCoords.pack_to_metres(repo, MapTerrain.cell_center(repo, repo.cells[cell]))
+	for cell: int in state.land.manors_of(state.land.province_of_town(town)):
+		var m := MapCoords.pack_to_metres(repo, MapCoords.cell_center(repo, repo.cells[cell]))
 		var dx := m.x - at.x
 		var dy := m.y - at.y
 		if cell == own or (not other_towns.has(cell) and dx * dx + dy * dy <= r * r):
@@ -674,7 +657,7 @@ static func _crown_hold_day(repo: DataRepository, state: GameState, town: String
 	var why := ""
 	if cell >= 0 and occ.took_cell(cell) and MapManors.owner_of(repo, state, cell) != occ.house:
 		why = "the town was taken back"
-	elif TownLand.realm_of(repo, state, town) == occ.occupier:
+	elif state.land.realm_of_town(town) == occ.occupier:
 		why = LAND_IS_OURS
 	elif holders_of(repo, state, town).is_empty():
 		why = "no unit left in the town"
@@ -724,6 +707,7 @@ static func lifted(repo: DataRepository, state: GameState, h: String, why: Strin
 static func _crown_lifted(repo: DataRepository, state: GameState, id: String, why: String, events: Array[WarNews]) -> void:
 	var town: String = state.sieges[id].town
 	CampSystem.siege_over(repo, state, state.sieges[id].units)
+	WallDamage.leave(state, state.sieges[id])
 	state.sieges.erase(id)
 	events.append(__ended(OURS + "lifted", "", town, state.absolute_day(), why))
 
@@ -808,9 +792,9 @@ static func kingdom_of(repo: DataRepository, state: GameState, host_code: String
 
 
 ## A kingdom's ruling house: the house of the province its capital stands in
-## (Province.house_name_of), the rebels' their first house in arms; "" with none.
+## (MapProvince.house_name_of), the rebels' their first house in arms; "" with none.
 static func _house_of(repo: DataRepository, state: GameState, kingdom: String) -> String:
 	if state.revolt != null and state.revolt.realm == kingdom:
 		return "" if state.revolt.houses.is_empty() else state.revolt.houses[0]
 	var capital := repo.capital_of(kingdom)
-	return Province.house_name_of(repo, capital.province_code) if capital != null else ""
+	return MapProvince.house_name_of(repo, capital.province_code) if capital != null else ""

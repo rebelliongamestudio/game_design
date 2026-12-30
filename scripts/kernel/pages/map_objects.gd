@@ -49,7 +49,7 @@ static func kingdom_card(repo: DataRepository, code: String, state: GameState = 
 ## A province with what it is ("Rudograd County"), a message that holds its name; its code for
 ## one the pack lacks.
 static func province_title(repo: DataRepository, code: String) -> Variant:
-	var province: Province = repo.provinces.get(code)
+	var province: MapProvince = repo.provinces.get(code)
 	return __title(province.label, province.full_name, "map.province_form.") if province != null else code
 
 ## A realm with what it is ("Kingdom of Corwyn"), a message that holds its name; the name alone of a
@@ -85,7 +85,7 @@ static func landmark_lines(repo: DataRepository, state: GameState, cell: int) ->
 	var tier := Elevation.tier_of(repo, float(c["height"]))
 	var ground: Biome = repo.biomes.get(int(c["biome_id"]))
 	var biome: Variant = ground.named() if ground != null else ""
-	var province := MapManors.province_of(repo, cell, state)
+	var province := state.land.province_of(cell)
 	var where := repo.province_label(province) if province != "" else ""
 	var holder := MapManors.owner_of(repo, state, cell)
 	var mult := float(tier.supply_permille) / 1000.0
@@ -110,14 +110,14 @@ static func kingdom_lines(repo: DataRepository, kingdom: Kingdom,
 	var code := kingdom.code
 	# Counted from who holds what NOW, not from the pack's starting map, so a
 	# conquered province leaves one card and appears on the other's.
-	var held := MapOwnership.provinces_of(repo, state, code)
+	var held := LandMap.land(repo, state).provinces_of(code)
 	var province_count := held.size()
 	var held_set: Dictionary = {}
 	for pc in held:
 		held_set[pc] = true
 	var town_count := 0
 	for b: Burg in repo.burgs.values():
-		if held_set.has(TownLand.province_of(repo, state, b.code)):
+		if held_set.has(LandMap.land(repo, state).province_of_town(b.code)):
 			town_count += 1
 	var neighbors: Array[String] = []
 	for n in kingdom.neighbor_codes:
@@ -144,11 +144,11 @@ static func kingdom_lines(repo: DataRepository, kingdom: Kingdom,
 		if state != null:
 			lines.append(Msg.make("card.kingdom.wealth", {"what": Intel.wealth_word(repo, Intel.kingdom_wealth_tier(repo, state, code))}))
 	# the grievance the crown's foraging has stored there
-	if state != null and int(state.grievance.get(code, 0)) > 0:
-		lines.append(Msg.make("conduct.grievance_line", {"grievance": int(state.grievance[code])}))
+	if state != null and int(state.army.grievance.get(code, 0)) > 0:
+		lines.append(Msg.make("conduct.grievance_line", {"grievance": int(state.army.grievance[code])}))
 	if not court.is_empty():
 		lines.append(Msg.make("card.kingdom.court", {"items": court}))
 	return lines
 
 static func house_of(repo: DataRepository, province_code: String) -> Dictionary:
-	return Msg.make("card.house", {"house": Province.house_name_of(repo, province_code)})
+	return Msg.make("card.house", {"house": MapProvince.house_name_of(repo, province_code)})

@@ -76,7 +76,7 @@ func test_fine_boxes_never_touch_a_town_name() -> void:
 		var k := float(int(LookTables.number("war_sheet_texture_px"))) / (s["rect"] as Rect2).size.x
 		var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, int(LookTables.number("war_sheet_texture_px")))
 		var fine := WarFinePrint.strokes(repo, SuiteData.land(repo, state), s, int(LookTables.number("war_sheet_texture_px")), null)
-		var towns: Array = (ink["towns"] as Array).map(func(t: Dictionary) -> Rect2: return WarSheetInk.town_label_box(repo, t))
+		var towns: Array = (ink["towns"] as Array).map(func(t: Dictionary) -> Rect2: return WarSheetInk.town_label_box(t))
 		for m: Dictionary in fine["marks"]:
 			for box: Rect2 in towns:
 				assert_false(box.has_point(m["at"]), "a mark sits in a town's name box")

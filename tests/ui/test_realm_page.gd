@@ -28,7 +28,7 @@ func _own() -> String:
 	return _data().resolve_realm("player_realm")
 
 func _province_of(kingdom: String) -> String:
-	return String(MapOwnership.provinces_of(_data(), _state(), kingdom)[0])
+	return String(_state().land.provinces_of(kingdom)[0])
 
 func _title_of(kingdom: String) -> String:
 	var k := _data().kingdoms[kingdom]

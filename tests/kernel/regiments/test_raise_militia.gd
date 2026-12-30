@@ -1,8 +1,7 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 ## Raising a militia regiment through the same order the recruitment panel sends
-## (ARMY_RECRUIT), with the shipped recruitment row (build_days 3, equipment 1 gold an element), and
-## loading a save from before the arm.
+## (ARMY_RECRUIT), with the shipped recruitment row (build_days 3, equipment 1 gold an element).
 var repo: DataRepository
 var state: GameState
 var request: Dictionary
@@ -20,7 +19,7 @@ func before_each() -> void:
 			town = code
 			break
 	var province := repo.burgs[town].province_code
-	state.recruitment_projects.clear()
+	state.army.recruitment_projects.clear()
 	state.ai_hosts.clear()
 	state.metrics["treasury"] = 5000
 	repo.balance["recruitment_eligible_permille"] = 1000
@@ -36,7 +35,6 @@ func test_raise_a_militia_regiment() -> void:
 	for table: Dictionary in [state.army_roster, state.regiments, state.foes, state.town_seat, state.military_rosters,
 			state.military_cohorts, state.military_events]:
 		table.clear()
-	state.military_migration = null
 	state.battles.clear()
 	var actions := ActionSystem.new(repo)
 	var req := ActionRequest.make("ARMY_RECRUIT", request)
@@ -56,27 +54,3 @@ func test_raise_a_militia_regiment() -> void:
 	var reg := Units.row(repo, code, state)
 	assert_eq(Units.arm_of(repo, reg), "militia")
 	assert_gt(reg.militia, 0)
-
-func test_old_save_without_the_militia_arm_loads() -> void:
-	var data: Dictionary = JSON.parse_string(JSON.stringify(state.to_dict()))
-	_strip(data)
-	var loaded := GameState.from_dict(data)
-	assert_gt(loaded.army_roster.size(), 0)
-	# The steps the kernel's load_campaign runs after parsing a save.
-	var personnel := MilitaryBootstrap.migrate(repo, loaded)
-	assert_true(personnel.is_ok(), str(personnel.error))
-	var organization := MilitaryReorganization.reconcile(repo, loaded)
-	assert_true(organization.is_ok(), str(organization.error))
-	for code: String in loaded.army_roster:
-		var reg := Units.row(repo, code, loaded)
-		assert_eq(reg.militia, 0, code)
-		assert_ne(Units.arm_of(repo, reg), "militia", code)
-
-func _strip(value: Variant) -> void:
-	if value is Dictionary:
-		(value as Dictionary).erase("militia")
-		for key: Variant in value:
-			_strip(value[key])
-	elif value is Array:
-		for item: Variant in value:
-			_strip(item)

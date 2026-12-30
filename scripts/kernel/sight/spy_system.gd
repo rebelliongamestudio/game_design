@@ -11,7 +11,7 @@ extends RefCounted
 ## ONE predicate for ActionSystem.validate and quality().
 static func is_controlled(repo: DataRepository, state: GameState, at: Vector2) -> bool:
 	var cell := MapEconomy.cell_at(repo, at)
-	return cell >= 0 and province_controlled(repo, state, MapManors.province_of(repo, cell, state))
+	return cell >= 0 and province_controlled(repo, state, state.land.province_of(cell))
 
 
 static func province_controlled(repo: DataRepository, state: GameState, province: String) -> bool:
@@ -131,7 +131,7 @@ static func report(repo: DataRepository, state: GameState, at: Vector2, q: int, 
 		var made := chief_output(repo, state, cell, int(line["people"]), int(line.get("units", 0)))
 		var units := estimate(repo, int(made["units"]), q, bias, _round_to(repo, "output"))
 		facts.append(Missive.Span.new("output", made["label"], int(units[0]), int(units[1])))
-		var prov := MapManors.province_of(repo, cell, state)
+		var prov := state.land.province_of(cell)
 		var holder := MapManors.owner_of(repo, state, cell)
 		# The purse of the house of the realm whose manor it is, an estimate.
 		if holder in HouseContract.houses(repo, state):
@@ -140,7 +140,7 @@ static func report(repo: DataRepository, state: GameState, at: Vector2, q: int, 
 		facts.append(Missive.Said.new("holder", _label(repo, "holder"),
 			Msg.make("letter.house", {"house": holder}) if holder != "" else Intel.unclear()))
 		facts.append(Missive.Said.new("stance", _label(repo, "stance"),
-			Intel.stance_word(ForeignCourts.stance_of(repo, state, MapOwnership.owner_of(repo, state, prov)))))
+			Intel.stance_word(ForeignCourts.stance_of(repo, state, state.land.realm_of(prov)))))
 		facts.append(Missive.Said.new("wealth", _label(repo, "wealth"),
 			Intel.wealth_word(repo, Intel.wealth_tier(repo, state, prov))))
 	var troops := troops_near(repo, state, at)
@@ -227,7 +227,7 @@ static func reported_near(repo: DataRepository, state: GameState, at: Vector2i) 
 
 ## A spy has arrived: draw his rolls (quality, then — for a rumour — the
 ## bias), file the report, and say so for the news bar and GameRoot.
-static func observe(repo: DataRepository, state: GameState, c: Courier) -> Dictionary:
+static func observe(repo: DataRepository, state: GameState, c: Courier) -> CourierRide:
 	var at := MapCoords.metres_to_pack(repo, c.at())
 	var q := quality(repo, state, at, state.rng.randi_range(0, 999))
 	var bias := 0
@@ -238,5 +238,8 @@ static func observe(repo: DataRepository, state: GameState, c: Courier) -> Dicti
 	# what he saw of the enemy's columns stays on the map as their ghosts
 	# His own estimate, no new roll
 	Sight.on_spy(repo, state, at, q, bias)
-	return {"type": "spy_report", "host_food": StateRecord.save_list(EnemyFood.on_spy(repo, state, at)), "courier": c.id, "missive": id, "regiment": "",
-		"place": MapManors.place_label(repo, state, at), "weather": ""}
+	var ride: CourierRide.Spy = CourierSystem.event_of(CourierRide.SPY_REPORT, c)
+	ride.place = MapManors.place_label(repo, state, at)
+	ride.missive = id
+	ride.host_food = EnemyFood.on_spy(repo, state, at)
+	return ride

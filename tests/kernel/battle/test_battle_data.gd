@@ -106,7 +106,7 @@ func test_foe_fields_survive_the_save() -> void:
 	s.ai_hosts["h"] = HostMind.from_dict({"mode": "ADVANCE", "plunder": 3})
 	s.battles.append(Battle.from_dict({"id": 1, "rounds": 2}))
 	s.foe_next_id = 4
-	var back := GameState.from_dict(s.to_dict())
+	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_table(back.foes), StateRecord.save_table(s.foes))
 	assert_eq(StateRecord.save_table(back.ai_hosts), StateRecord.save_table(s.ai_hosts))
 	assert_eq(StateRecord.save_list(back.battles), StateRecord.save_list(s.battles))
@@ -115,7 +115,7 @@ func test_foe_fields_survive_the_save() -> void:
 	var d := s.to_dict()
 	for k: String in ["foes", "ai_hosts", "battles", "foe_next_id"]:
 		d.erase(k)
-	var old := GameState.from_dict(d)
+	var old := SuiteData.load_save(repo, d)
 	assert_true(old.foes.is_empty())
 	assert_eq(old.ai_hosts, {})
 	assert_eq(old.battles, [])

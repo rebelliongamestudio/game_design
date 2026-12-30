@@ -9,7 +9,7 @@ var batch_id: String
 
 func before_each() -> void:
 	repo = SuiteData.repo()
-	state = GameState.new()
+	state = SuiteData.blank(repo)
 	state.rng = Rng.new(52)
 	buyer = repo.resolve_realm("raider_realm")
 	seller = repo.resolve_realm("player_realm")
@@ -69,7 +69,7 @@ func test_settlement_releases_once_to_civilians() -> void:
 	var result := _settled("ransom52")
 	assert_eq(result.released, 10)
 	assert_eq(int(state.metrics.treasury), 70)
-	assert_eq(state.get("unit_prize_gold").get("holder"), 30)
+	assert_eq(state.army.unit_prize_gold.get("holder"), 30)
 	assert_eq(int(WorldFigures.value_of(repo, state, _treasury(buyer))), 400)
 	assert_eq(PrisonerSystem.held_counts(state, "holder").total(), 50)
 	assert_eq(state.military_cohorts.source.captured_current, 50)
@@ -129,7 +129,7 @@ func test_exchange_is_bilateral_atomic_and_saved_replay_is_inert() -> void:
 	proposal.parties.payer = ""
 	proposal.batches.append({"batch_id": reverse, "count": 10, "wounded_count": 0})
 	_accepted(proposal)
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var saved := SuiteData.reloaded(state)
 	PrisonerBatch.edit_of(state, reverse).holder_code = "holder"
 	var before := state.to_dict()
 	assert_false(PrisonerDisposition.settle(repo, state, "exchange").is_ok())
@@ -141,7 +141,7 @@ func test_exchange_is_bilateral_atomic_and_saved_replay_is_inert() -> void:
 	assert_eq(state.military_cohorts.reverse.captured_current, 0)
 	assert_eq(state.military_cohorts.reverse.released, 10)
 	assert_eq(int(state.metrics.treasury), 0)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var restored := SuiteData.reloaded(state)
 	before = restored.to_dict()
 	assert_true(PrisonerDisposition.settle(repo, restored, "exchange").is_ok())
 	assert_eq(restored.to_dict(), before)
@@ -223,21 +223,21 @@ func test_multi_holder_gross_is_apportioned_once_and_receiver_overflow_is_atomic
 	var result := _settled(proposal.id)
 	assert_eq(result.payments[0].gross, 61)
 	assert_eq(result.payments[1].gross, 40)
-	assert_eq(state.get("unit_prize_gold"), {"holder": 18, "second_holder": 12})
+	assert_eq(state.army.unit_prize_gold, {"holder": 18, "second_holder": 12} as Dictionary[String, int])
 	assert_eq(int(state.metrics.treasury), 71)
 
 func test_save_fulfills_same_proposal_and_old_saves_default_new_accounts() -> void:
 	_accepted(_proposal())
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var restored := SuiteData.reloaded(state)
 	_settled("ransom52")
 	assert_true(PrisonerDisposition.settle(repo, restored, "ransom52").is_ok())
 	assert_eq(restored.to_dict(), state.to_dict())
 	var save := state.to_dict()
 	save.erase("unit_prize_gold")
 	save.erase("prisoner_proposals")
-	restored = GameState.from_dict(save)
-	assert_eq(restored.get("unit_prize_gold"), {})
-	assert_true(restored.prisoner_proposals.is_empty())
+	restored = SuiteData.load_save(repo, save)
+	assert_eq(restored.army.unit_prize_gold, {} as Dictionary[String, int])
+	assert_true(restored.army.prisoner_proposals.is_empty())
 
 func test_ransom_reference_uses_identity_wealth_and_actual_payment_capacity() -> void:
 	repo.prisoner_terms["ransom"].base_gold = 2

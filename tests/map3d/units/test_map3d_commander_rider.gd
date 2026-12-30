@@ -196,7 +196,7 @@ func test_he_stands_alone_ahead_of_the_first_rank_and_takes_no_place() -> void:
 		assert_eq(Map3DPicker.ray_depth(piece, rider.global_position + Vector3(0.0, 500.0, -100000.0), Vector3.DOWN), INF)
 		# by his horse and body, not by the air round his banner: a level ray across him at half his
 		# head's height meets him, one over his head (under the banner's tip) meets nothing
-		var head := Map3DUnitRig.head_m(repo, rider._figure, rider._height) * k
+		var head := Map3DUnitRig.head_m(rider._figure, rider._height) * k
 		assert_between(head, 0.4 * rider._height * k, 0.8 * rider._height * k, "his head stands well under the banner's tip")
 		var across := root.global_basis.x.normalized()  # along the rank: the ray passes ahead of every man
 		var side := rider.global_position - across * 1000.0

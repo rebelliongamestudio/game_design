@@ -347,7 +347,7 @@ static func __settle(repo: DataRepository, state: GameState, battle: Battle, dec
 		var row: Regiment = state.foes.get(code)
 		var host := row.host if row != null else ""
 		if state.ai_hosts.has(host):
-			HostMind.edit_of(state, host).hold_talks_until(state.absolute_day() + int(repo.bal("parley_cooldown_days")))
+			HostMind.talked(repo, state, host)
 	battle.talk.rites.pending = BattleKingsRite.decision(repo, state, battle)
 	return duel.clone() as BattleRite.Duel
 

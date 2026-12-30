@@ -22,10 +22,11 @@ static func standing(state: GameState) -> CouncilDebate:
 
 ## After a decision of the king's: `sig` its signature and `drift` what it moved in the council.
 ## Opens a debate where two ministers clash over it and the council is not at rest, with a
-## letter to the king. A decree is told by its `law` and the value it had before (`law_before`).
-static func open(data: DataRepository, state: GameState, order: String, label: Variant,
+## letter to the king. `at_rest`: it is, from the last one (the rest of RULE, OrdersData.is_resting).
+## A decree is told by its `law` and the value it had before (`law_before`).
+static func open(data: DataRepository, state: GameState, at_rest: bool, order: String, label: Variant,
 		sig: Dictionary, drift: Array[Change.OfOpinion], law := "", law_before := "") -> void:
-	if standing(state) != null or int(state.cooldowns.get(RULE, 0)) > state.tick:
+	if at_rest or standing(state) != null:
 		return
 	var debate := clash(data, state, sig, drift)
 	if debate == null:
@@ -102,20 +103,25 @@ static func offers(state: GameState, day: int) -> Array[OrderOffer]:
 	return out
 
 
-## At a month's turn: a debate the king left alone for a month settles itself, as if he had
+## Whether the debate that stands has gone a month without the king's ruling.
+static func is_unheard(state: GameState) -> bool:
+	var debate := standing(state)
+	return debate != null and state.absolute_day() - debate.since_day >= Calendar.DAYS_PER_TICK
+
+
+## At a month's turn: a debate the king left alone for a month (`is_unheard`) settles itself, as if he had
 ## taken neither side, and one whose minister has gone is forgotten. The ties it moved, for
-## the month's report.
+## the month's report. The council then rests as after a ruling, which the caller sees to.
 static func settle_month(data: DataRepository, state: GameState) -> Array[Change.OfRelationship]:
 	var out: Array[Change.OfRelationship] = []
 	if state.debate == null:
 		return out
 	var debate := standing(state)
-	if debate != null and state.absolute_day() - debate.since_day < Calendar.DAYS_PER_TICK:
+	if debate != null and not is_unheard(state):
 		return out
 	state.debate = null
 	if debate == null:
 		return out
-	state.cooldowns[RULE] = state.tick + data.actions[RULE].cooldown_ticks
 	for effect in undecided(data, state, debate, "opinion.reason.debate_unheard"):
 		if effect is Change.OfRelationship:
 			out.append(effect)

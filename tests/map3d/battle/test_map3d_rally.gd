@@ -89,13 +89,13 @@ func test_a_unit_gone_out_of_sight_walks_off_the_field() -> void:
 	layer._build.part(layer.ctx, layer.ctx.game, foe)
 	assert_null(layer.built_piece(foe), "the unit itself is drawn no more")
 	for i in 60:
-		Map3DRally.step_leaving(b["repo"], layer._build.leaving, {}, 0.033, func(_xz: Vector2) -> float: return 0.0)
+		Map3DRally.step_leaving(layer._build.leaving, {}, 0.033, func(_xz: Vector2) -> float: return 0.0)
 	await get_tree().process_frame
 	assert_true(men.all(func(m: Variant) -> bool: return is_instance_valid(m)), "its men are still on the field")
 	var gone: Vector3 = men[0].global_position - from
 	assert_lt(Vector2(gone.x, gone.z).normalized().dot(front), -0.7, "away from the foe")
 	for i in 200:
-		Map3DRally.step_leaving(b["repo"], layer._build.leaving, {}, 0.033, func(_xz: Vector2) -> float: return 0.0)
+		Map3DRally.step_leaving(layer._build.leaving, {}, 0.033, func(_xz: Vector2) -> float: return 0.0)
 	await get_tree().process_frame
 	assert_false(men.any(func(m: Variant) -> bool: return is_instance_valid(m)), "and then gone")
 

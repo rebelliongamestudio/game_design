@@ -139,7 +139,7 @@ func test_two_runs_of_one_save_are_the_same() -> void:
 			saved = JSON.stringify(k.state.to_dict(), "\t", true, true)
 		_day(k)
 	assert_false(saved == "", "the save was taken")
-	var again := _kernel(GameState.from_dict(JSON.parse_string(saved)))
+	var again := _kernel(SuiteData.load_save(repo, JSON.parse_string(saved)))
 	while again.state.tick < LAST:
 		_day(again)
 	assert_eq(again.state.absolute_day(), k.state.absolute_day())

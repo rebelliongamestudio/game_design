@@ -213,7 +213,7 @@ func test_the_road_round_survives_the_save() -> void:
 	var g := _pack_grid(s, code)
 	ArmyRoute.set_march(repo, s, code, MapCoords.metres_to_pack(repo, _here_m(s, code) + Vector2i(6 * g.cell_m, 0)))
 	ArmyMarch.march_day(repo, s)
-	var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var loaded := SuiteData.reloaded(s)
 	assert_eq(StateRecord.from_pairs(loaded.regiments[code].march.route_m), StateRecord.from_pairs(s.regiments[code].march.route_m))
 	ArmyMarch.march_day(repo, s)
 	ArmyMarch.march_day(repo, loaded)

@@ -27,7 +27,7 @@ static func tier_of_province(repo: DataRepository, province: String) -> String:
 	if seat != null:
 		cell = MapEconomy.cell_at(repo, seat.at)
 	if not repo.cells.has(cell):
-		var ids := MapManors.manors_of_province(repo, province)
+		var ids := LandMap.of(repo).begins.manors_of(province)
 		cell = int(ids[0]) if not ids.is_empty() else -1
 	var tier := "plains"
 	if repo.cells.has(cell):
@@ -70,7 +70,7 @@ static func at(repo: DataRepository, state: GameState, pack_px: Vector2, abs_day
 	var cell := MapEconomy.cell_at(repo, pack_px)
 	if cell < 0:
 		return CLEAR
-	return of(repo, state, MapManors.province_of(repo, cell, state), abs_day)
+	return of(repo, state, state.land.province_of(cell), abs_day)
 
 
 static func speed_permille(repo: DataRepository, kind: String) -> int:

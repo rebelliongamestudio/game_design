@@ -66,11 +66,11 @@ func test_the_layer_gives_shadows_to_open_fires_alone_and_none_when_off() -> voi
 	layer.bind(ctx, ctx.cam, Map3DQualityView.new(ctx.repo,
 		SuiteData.filled(GraphicsTier.new(), {"tier": "low", "fire_lights": 10, "fire_shadows": 4}) as GraphicsTier), null, null)
 	layer.set_process(false)
-	var town := Map3DLayerFires.Town.new()
+	var town := Map3DLayerFires.BurningTown.new()
 	for k in 3:
 		town.fires.append(Map3DTownFires.Fire.new(Vector3(ctx.cam.target.x + 20.0 * k, 40.0, ctx.cam.target.y), 2.0, k == 1))
 	town.middle = town.fires[0].at
-	layer.__towns = [town] as Array[Map3DLayerFires.Town]
+	layer.__towns = [town] as Array[Map3DLayerFires.BurningTown]
 	layer.__seat_lights(1.0)
 	layer.__wait = 100.0
 	layer._process(10.0)

@@ -11,7 +11,7 @@ func before_each() -> void:
 	data = SuiteData.repo()
 	s = SuiteData.campaign(data, 42)
 	sys = ActionSystem.new(data)
-	cell = int(MapManors.manors_of_province(data, MapManors.home_province(data, s), s)[0])
+	cell = int(s.land.manors_of(MapManors.home_province(data, s))[0])
 	ManorBuildings.build(data, s, cell, ManorBuildings.WORKSHOP, "a test workshop")
 
 ## What audits have caught him at, in order: each a flow, a day and an amount.
@@ -32,9 +32,9 @@ func _bank_a_supply_month() -> void:
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(data, String(c)):
-			s.supply_lines[c] = SupplyLines.new_record(TownStores.realm_towns(data, s)[0], 1000, 1)
-			SupplyLine.edit_of(s, c).state = SupplyLines.FLOWING
-			SupplyLine.edit_of(s, c).m_skim = 100000
+			s.march.set_line(c, SupplyLines.new_record(TownStores.realm_towns(data, s)[0], 1000, 1))
+			s.march.line_to_write(c).state = SupplyLines.FLOWING
+			s.march.line_to_write(c).m_skim = 100000
 			break
 	SupplyLines.settle_month(data, s)
 

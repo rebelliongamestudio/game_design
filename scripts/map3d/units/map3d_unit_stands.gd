@@ -63,8 +63,11 @@ func claim_all(ctx: Map3DContext, key: String, spots: PackedVector2Array, rooms:
 	stand.place = spots[0]
 	stand.spots = spots
 	stand.rooms = rooms
-	if __ground == null or not __open(ctx, stand.spots, stand.rooms):
+	if __ground == null:
 		return false
+	for i in spots.size():
+		if not __open(ctx, spots[i], rooms[i]):
+			return false
 	__stands[key] = stand
 	return true
 
@@ -80,8 +83,11 @@ func __nearest(ctx: Map3DContext, place: Vector2, rooms: PackedFloat64Array, lea
 	var out := 0.0
 	while out <= most:
 		for i in AROUND if out > 0.0 else 1:
-			var spots := __spots(place + Vector2.from_angle(TAU * i / AROUND) * out, lead, ahead)
-			if __open(ctx, spots, rooms):
+			var at := place + Vector2.from_angle(TAU * i / AROUND) * out
+			if not __open(ctx, at, rooms[0]):
+				continue
+			var spots := __spots(at, lead, ahead)
+			if spots.size() == 1 or __open(ctx, spots[1], rooms[1]):
 				return spots
 		out += rooms[0] * 0.5
 	return __spots(place, lead, ahead)
@@ -91,22 +97,17 @@ static func __spots(at: Vector2, lead: float, ahead: Callable) -> PackedVector2A
 	return PackedVector2Array([at, at + (ahead.call(at) as Vector2) * lead]) if lead > 0.0 else PackedVector2Array([at])
 
 
-func __open(ctx: Map3DContext, spots: PackedVector2Array, rooms: PackedFloat64Array) -> bool:
+## Whether nothing lies within `room` metres of `at`, nor another unit's stand or commander.
+func __open(ctx: Map3DContext, at: Vector2, room: float) -> bool:
 	for code in __stands:
 		var other := __stands[code]
 		for i in other.spots.size():
-			for j in spots.size():
-				if other.spots[i].distance_to(spots[j]) < other.rooms[i] + rooms[j]:
-					return false
-	var sea := float(ctx.meta.get("sea_y", 0.0))
-	for j in spots.size():
-		var at := spots[j]
-		var room := rooms[j]
-		var corners := PackedVector2Array([at + Vector2(-room, -room), at + Vector2(room, -room),
-			at + Vector2(room, room), at + Vector2(-room, room)])
-		if __ground.sea.has(at) or not __ground.clear(corners):
-			return false
-		for corner in corners:
-			if ctx.height_at(corner) <= sea:  # a shore's shallows
+			if other.spots[i].distance_to(at) < other.rooms[i] + room:
 				return false
+	if __ground.sea.has(at) or not __ground.clear_square(at, room):
+		return false
+	var sea := float(ctx.meta.get("sea_y", 0.0))
+	for corner: Vector2 in [at + Vector2(-room, -room), at + Vector2(room, -room), at + Vector2(room, room), at + Vector2(-room, room)]:
+		if ctx.height_at(corner) <= sea:  # a shore's shallows
+			return false
 	return true

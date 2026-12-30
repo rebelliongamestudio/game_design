@@ -122,7 +122,7 @@ static func recipients(repo: DataRepository, state: GameState, law: String, only
 		return out
 	var realm := repo.resolve_realm("player_realm")
 	if not d.for_camps:
-		for code: String in MapOwnership.provinces_of(repo, state, realm):
+		for code: String in state.land.provinces_of(realm):
 			out.append({"scope_key": LawsHeld.PROVINCE_PREFIX + code, "kind": "province",
 				"target": LawsHeld.PROVINCE_PREFIX + code, "to_px": MapManors.province_px(repo, state, code)})
 	else:
@@ -298,24 +298,27 @@ static func decree(repo: DataRepository, state: GameState, law: String, val: Str
 ## rides for it any more files its reach letter (`RealmLetters.law_reach`:
 ## reached of its recipients now, days since it was decreed, the decree's
 ## day counted) and marks that day's LAST event of it with `reach`
-## ({reached, total, days}), which the news bar says once
+## (CourierRide.Reach), which the news bar says once
 ## (`CourierNews.news`). A courier of an older decree closes nothing; a
 ## re-send closes again when its own couriers are home.
-static func close_rides(repo: DataRepository, state: GameState, events: Array) -> void:
+static func close_rides(repo: DataRepository, state: GameState, events: Array[CourierRide]) -> void:
 	var seen := {}
 	for i in range(events.size() - 1, -1, -1):
-		var e: Dictionary = events[i]
-		if not e.has("law") or String(e["type"]) == "slow":
+		var ride := events[i] as CourierRide.Decree
+		if ride == null or ride.what == CourierRide.SLOW:
 			continue
-		var law := String(e["law"])
-		if seen.has(law) or int(e.get("decree_id", -1)) != LawDecree.id_of(state, law):
+		var law := ride.law
+		if seen.has(law) or ride.decree_id != LawDecree.id_of(state, law):
 			continue
 		seen[law] = true
 		if not __riders(state, law).is_empty():
 			continue
 		var t := __tally(repo, state, law)
 		var days := state.absolute_day() - state.law_decree[law].day + 1
-		e["reach"] = {"reached": t.reached, "total": t.total, "days": days}
+		ride.reach = CourierRide.Reach.new()
+		ride.reach.reached = t.reached
+		ride.reach.total = t.total
+		ride.reach.days = days
 		var not_reached: Array[String] = []
 		for place in untold(repo, state, law):
 			not_reached.append(place.label)
@@ -354,29 +357,32 @@ static func impose(repo: DataRepository, state: GameState, law: String, raw: Str
 ## longer holds, or a town with no camp now, is "lost", and one held by a house
 ## that obstructs (FactionSystem.lays_aside) is "laid_aside": nothing is written.
 ## A unit's courier was already lost (CourierArrivals.ride_one) if the unit is gone.
-static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Dictionary:
+## `paid` takes what the realm pays for the change, applied already, for the caller to tell.
+static func deliver(repo: DataRepository, state: GameState, c: Courier, paid: Array[Change.OfMetric]) -> CourierRide:
 	var order := c.first() as CourierOrder.Decree   # a decree's courier carries it alone
 	var key := order.scope_key
 	var law := order.law
-	var ev := CourierSystem.event_of("delivered", c)
+	var ride := CourierSystem.event_of(CourierRide.DELIVERED, c)
 	if key.begins_with(LawsHeld.PROVINCE_PREFIX):
-		if MapOwnership.owner_of(repo, state, key.trim_prefix(LawsHeld.PROVINCE_PREFIX)) != repo.resolve_realm("player_realm"):
-			ev["type"] = "lost"
-			return ev
+		if state.land.realm_of(key.trim_prefix(LawsHeld.PROVINCE_PREFIX)) != repo.resolve_realm("player_realm"):
+			ride.what = CourierRide.LOST
+			return ride
 		if FactionSystem.lays_aside(repo, state, key.trim_prefix(LawsHeld.PROVINCE_PREFIX)):
-			ev["type"] = "laid_aside"
-			return ev
+			ride.what = CourierRide.LAID_ASIDE
+			return ride
 	elif key.begins_with(LawsHeld.TOWN_PREFIX):
 		if not CampLaws.has_camp(repo, state, key.trim_prefix(LawsHeld.TOWN_PREFIX)):
-			ev["type"] = "lost"
-			return ev
+			ride.what = CourierRide.LOST
+			return ride
 	var version := LawVersion.new(order.value, order.decree_id)
 	var was := LawsHeld.at(state, key, law)
 	if was != null and (was.decree_id > version.decree_id or was.same_as(version)):
-		ev["type"] = "stale"
-		return ev
-	LawEffects.apply_lines(repo, state, __take_up(repo, state, key, law, version))
-	return ev
+		ride.what = CourierRide.STALE
+		return ride
+	var lines := __take_up(repo, state, key, law, version)
+	LawEffects.apply_lines(repo, state, lines)
+	paid.append_array(lines)
+	return ride
 
 
 ## The place `key` follows `version` from now on. Its one-shots, once, only on a real change of value; the

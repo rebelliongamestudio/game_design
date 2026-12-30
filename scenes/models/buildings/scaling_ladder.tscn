@@ -1,0 +1,5 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/3D/buildings/siege_ladders/scaling_ladder.glb" id="1"]
+
+[node name="ScalingLadder" instance=ExtResource("1")]

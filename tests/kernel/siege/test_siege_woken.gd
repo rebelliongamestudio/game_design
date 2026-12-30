@@ -165,7 +165,7 @@ func test_a_town_lost_leaves_its_woken_units_foes() -> void:
 
 func test_woken_units_round_trip_the_save() -> void:
 	var f := _woken()
-	var s2 := GameState.from_dict((f.s as GameState).to_dict())
+	var s2 := SuiteData.reloaded(f.s)
 	assert_eq(s2.sieges[f.id].woken, f.standing)
 	assert_eq(String(s2.foes[f.seat].garrison_of), f.town)
 
@@ -242,8 +242,8 @@ func test_a_plain_manor_is_still_raided() -> void:
 	repo = SuiteData.no_clearance(repo)
 	var player := repo.resolve_realm("player_realm")
 	var cell := -1
-	for prov: String in MapOwnership.provinces_of(repo, s, player):
-		for c: int in MapManors.manors_of_province(repo, prov, s):
+	for prov: String in s.land.provinces_of(player):
+		for c: int in s.land.manors_of(prov):
 			if MapManors.burg_of(repo, c) == "" and SiegeSystem.target_held(repo, s, HostMind.KIND_MANOR, str(c)) \
 					and EnemyTargets.defenders_of(repo, s, HostMind.KIND_MANOR, str(c), s.regiments.keys()).is_empty():
 				cell = c

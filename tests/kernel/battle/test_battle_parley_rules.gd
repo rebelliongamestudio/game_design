@@ -65,7 +65,7 @@ func test_no_champion_no_call() -> void:
 	var crown := BattleParley.crown_side(f.state, f.battle)
 	var foe := "def" if crown == "att" else "att"
 	for code: String in f.battle.side(foe).units:
-		UnitRoster.edit_of(f.state, code).vacate(Msg.make("test"))
+		UnitRoster.edit_of(f.state, code).appoint(1, "", "", Msg.make("test"))
 	f.repo.balance["parley_min_fit_men"] = 0
 	assert_eq(BattleParley.champions(f.repo, f.state, f.battle, foe), [])
 	assert_eq(BattleParley.calls(f.repo, f.state, f.battle, crown), "")

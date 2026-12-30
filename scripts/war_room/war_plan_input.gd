@@ -732,7 +732,7 @@ func redraw_live() -> void:
 		if laid != null:
 			handles = laid.handles(_repo)
 	var facing := _facing_handle()
-	var look := WarPlanDraw.at_scale(_repo, mm, _view.lettering(), _view.caps_font())
+	var look := WarPlanDraw.at_scale(mm, _view.lettering(), _view.caps_font())
 	var runs: Array = []   # the supply road under the pending march, screen px
 	var exit_mark: WarPlanHud.Arrow = null
 	if _view.aim.aiming and not _view.rolling():

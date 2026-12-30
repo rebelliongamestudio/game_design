@@ -15,15 +15,6 @@ extends RefCounted
 static func commit_scopes(state: GameState, candidate: GameState) -> void:
 	state.law_in_force = candidate.law_in_force
 
-## Organization changes inherit delivered law versions without issuing a
-## new decree or replaying its effects. Every child's entry is independent.
-static func inherit_unit_scopes(state: GameState, source: String, children: Array) -> void:
-	var key := LawsHeld.UNIT_PREFIX + source
-	if not state.law_in_force.has(key):
-		return
-	for child: String in children:
-		state.law_in_force[LawsHeld.UNIT_PREFIX + child] = state.law_in_force[key].clone()
-
 ## The three laws that mirror a realm-wide metric: law -> metric key. The
 ## metric is the law's initial value and its display mirror.
 const METRIC_OF := {"tax_rate": "tax_rate", "tariff_rate": "tariff_rate", "grain_ration": "grain_ration"}
@@ -101,7 +92,7 @@ static func seed(repo: DataRepository, state: GameState) -> void:
 			if repo.laws[law].for_camps:
 				received_laws[law] = LawVersion.new(repo.laws[law].default_value)
 		Regiment.edit_of(state, code).received_laws = received_laws
-	for code: String in MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm")):
+	for code: String in state.land.provinces_of(repo.resolve_realm("player_realm")):
 		var entry: Dictionary[String, LawVersion] = {}
 		for law in repo.laws:
 			if not repo.laws[law].for_camps:

@@ -116,7 +116,7 @@ static func fight(f: Dictionary) -> BattleNews.Round:
 
 ## The battle's day: its news of `kind`, null when there was none.
 static func news_of_day(f: Dictionary, kind: String) -> BattleNews:
-	var out := BattleDay.step(f.repo, f.state, int(f.battle["id"]))
+	var out := BattleSystem.step_battle(f.repo, f.state, int(f.battle["id"]))
 	if out.status != "complete":
 		push_error("battle_drawn_up: %s" % out.error)
 	for news in out.events:
@@ -172,4 +172,4 @@ static func mend(state: GameState, spoilt: Dictionary) -> void:
 
 
 static func roundtrip(state: GameState) -> GameState:
-	return GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	return SuiteData.reloaded(state)

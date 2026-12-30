@@ -48,7 +48,7 @@ static func house_color(repo: DataRepository, land: LandAnswers, family: String,
 		c = MapPalette.color_of(repo, mine).lerp(MapPalette.named("manor_rich"),
 			LookTables.number("map_manor_crown_deep"))
 	else:
-		c = MapPalette.house_color(repo, family)
+		c = MapPalette.house_color(family)
 	if province == "" or land.realm_of(province) != mine:
 		c = c.lerp(MapPalette.named("manor_pale"), LookTables.number("map_manor_foreign_pale"))
 	c = _shaded(repo, province, c)

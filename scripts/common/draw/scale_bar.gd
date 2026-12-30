@@ -19,7 +19,7 @@ class Bar:
 ## laid first 2 px wider in this colour and the label gets a matching
 ## draw_string_outline, so the bar reads over bright ground (snow, sea). The
 ## war room's paper needs none.
-static func draw(ci: CanvasItem, data: DataRepository, bar: Bar, area: Vector2,
+static func draw(ci: CanvasItem, bar: Bar, area: Vector2,
 		halo: Color = Color(0, 0, 0, 0)) -> void:
 	if bar == null:
 		return

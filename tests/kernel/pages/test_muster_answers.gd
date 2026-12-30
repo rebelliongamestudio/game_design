@@ -32,7 +32,7 @@ func test_an_id_is_free_until_a_levy_or_a_unit_has_it() -> void:
 	k.post(&"fixture", [func(s: GameState) -> void:
 		var levy := RecruitmentProject.new()
 		levy.request.request_id = "ui:1"
-		s.recruitment_projects.append(levy)
+		s.army.add_project(levy)
 		s.army_roster["recruited:ui:2"] = s.army_roster[land[0]]])
 	k.step()
 	assert_false(k.muster.is_free("ui:1"), "a levy was paid for by it")
@@ -49,7 +49,7 @@ func test_a_quote_is_the_rules_own() -> void:
 
 func test_a_units_army_its_drill_and_the_camp_it_could_burn() -> void:
 	assert_eq(k.units.members_of("nobody's"), [] as Array[String])
-	for group in k.state.army_groups:
+	for group in k.state.army.army_groups:
 		assert_eq(Array(k.units.members_of(group.id)), Array(group.members), group.id)
 	assert_eq(k.units.drill_price(land[0]), CampDrillOrder.price_of(k.data, k.state, land[0]))
 	var host: String = k.state.foes[k.state.foes.keys()[0]].host
@@ -70,10 +70,10 @@ func test_the_levies_that_were_paid_for() -> void:
 			var project := RecruitmentProject.new()
 			project.quote = RecruitmentProject.Quote.new()
 			project.quote.unit_code = code
-			s.recruitment_projects.append(project)])
+			s.army.add_project(project)])
 	k.step()
 	var projects := k.muster.projects()
 	assert_eq(projects.map(func(p: RecruitmentProject) -> String: return p.quote.unit_code), [filled, "recruited:x"], "the oldest first")
-	assert_not_same(projects[0], k.state.recruitment_projects[0], "copies")
+	assert_not_same(projects[0], k.state.army.recruitment_projects[0], "copies")
 	assert_eq(k.muster.unit_filled_by(projects[0]), k.state.army_roster[filled].label)
 	assert_eq(k.muster.unit_filled_by(projects[1]), "", "still to be raised")

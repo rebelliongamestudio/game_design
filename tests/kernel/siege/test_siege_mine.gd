@@ -84,7 +84,7 @@ func test_the_player_is_asked_and_the_day_waits() -> void:
 	var view := BattlePresentation.decision(repo, state, day.decision) as DecisionView.Event
 	assert_eq(view.event_id, "ev_36")
 	assert_eq(view.options.size(), 4)
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var saved := SuiteData.reloaded(state)
 	assert_true(saved.day_resolution.refusal().is_empty(), "a save made while it waits is read")
 	var token := String(day.decision["token"])
 	for s: GameState in [state, saved]:
@@ -233,7 +233,6 @@ func test_a_host_digs_without_gold_and_the_king_is_told() -> void:
 	mind.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, state)
 	state.sieges.clear()
-	mind.siege_id = ""
 	SiegeOpening.ensure_for(repo, state, host)
 	var events := HostSieges.settle_day(repo, state)
 	assert_eq(Siege.at_town(state, town).mine, 200)

@@ -29,7 +29,7 @@ func _run(closed: bool) -> Dictionary:
 	s.day = START_DAY
 	var foray: HostMind = s.ai_hosts[Play.host(repo, RaidHost.ROLE_RAIDER)]
 	foray.mode = HostMind.MODE_WITHDRAW
-	foray.beat_day = 1
+	EventState.edit_of(s).tell_of(Play.host(repo, RaidHost.ROLE_RAIDER), 1)
 	for c: String in HostMind.regiments_of(s, Play.host(repo, RaidHost.ROLE_RAIDER)):
 		Play.place(repo, s, c, HostMind.home_m(repo, s, Play.host(repo, RaidHost.ROLE_RAIDER)), ArmySystem.ORDER_STANDBY)
 	if closed:

@@ -12,11 +12,11 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 42)
 
 func test_a_province_is_the_sum_of_its_manors_lines() -> void:
-	var codes: Array = Array(MapOwnership.provinces_of(data, s, data.resolve_realm("player_realm")))
+	var codes: Array = Array(s.land.provinces_of(data.resolve_realm("player_realm")))
 	codes.sort()
 	for code: String in codes.slice(0, 3):
 		var sum := MonthYield.new()
-		for cell: int in MapManors.manors_of_province(data, code):
+		for cell: int in LandMap.of(data).begins.manors_of(code):
 			var line := ManorEconomy.line_of(data, s, cell, s.tick)
 			sum.add(MonthYield.new(int(line["tax"]), int(line["strategic"]), int(line["civil"])))
 			var cached := RealmEconomy.line_of(data, s, cell)
@@ -37,7 +37,7 @@ func test_the_realm_is_the_sum_of_its_provinces_and_the_crown_of_its_own() -> vo
 	var crown := MonthYield.new()
 	var mine := MapManors.controlled_provinces(data, s)
 	assert_gt(mine.size(), 0, "the crown controls a province")
-	for code: String in MapOwnership.provinces_of(data, s, data.resolve_realm("player_realm")):
+	for code: String in s.land.provinces_of(data.resolve_realm("player_realm")):
 		var p := RealmEconomy.province(data, s, code)
 		realm.add(p)
 		if code in mine:
@@ -50,7 +50,7 @@ func test_the_cache_recomputes_only_what_changed() -> void:
 	var base := RealmEconomy.compute_count   # a process-wide counter: s's cache starts cold
 	RealmEconomy.realm(data, s)
 	var n := RealmEconomy.compute_count
-	var realm_size: int = Array(MapOwnership.provinces_of(data, s, data.resolve_realm("player_realm"))).size()
+	var realm_size: int = Array(s.land.provinces_of(data.resolve_realm("player_realm"))).size()
 	assert_gt(n - base, 0, "every province of the realm was computed once")
 	assert_eq(n - base, realm_size, "exactly the realm's provinces were computed")
 	RealmEconomy.realm(data, s)
@@ -101,7 +101,7 @@ func test_the_full_recompute_agrees_with_the_cache() -> void:
 	RealmEconomy.realm(data, s)
 	var cell: int = MapManors.manors_of_house(data, s, MapManors.crown(s), data.resolve_realm("player_realm"))[0]
 	s.manor_buildings[str(cell)] = ["mill", "market"]
-	WorldLedger.apply(data, s, "economy.provinces.%s.rural_population" % MapManors.province_of(data, cell), 500, "test", "test")
+	WorldLedger.apply(data, s, "economy.provinces.%s.rural_population" % data.manor(cell).province_code, 500, "test", "test")
 	RealmEconomy.realm(data, s)
 	assert_eq(RealmEconomy.check_full(data, s), [], "no province differs")
 
@@ -112,8 +112,8 @@ func test_a_conquest_moves_a_province_into_the_realms_sum() -> void:
 	codes.sort()
 	var target := ""
 	for code: String in codes:
-		if MapOwnership.owner_of(data, s, code) != realm_code \
-				and not MapManors.manors_of_province(data, code).is_empty():
+		if s.land.realm_of(code) != realm_code \
+				and not LandMap.of(data).begins.manors_of(code).is_empty():
 			target = code
 			break
 	assert_ne(target, "", "a foreign province with manors exists")
@@ -131,7 +131,7 @@ func test_a_conquest_moves_a_province_into_the_realms_sum() -> void:
 func test_a_provinces_lines_come_out_together() -> void:
 	var code: String = MapManors.controlled_provinces(data, s)[0]
 	var lines := RealmEconomy.lines_of_province(data, s, code)
-	var cells: Array = MapManors.manors_of_province(data, code)
+	var cells: Array = LandMap.of(data).begins.manors_of(code)
 	assert_eq(lines.size(), cells.size(), "one line per manor of %s" % code)
 	for cell: int in cells:
 		assert_eq(lines[cell], RealmEconomy.line_of(data, s, cell),
@@ -141,7 +141,7 @@ func test_a_provinces_lines_come_out_together() -> void:
 func test_the_tax_table_groups_its_cells_by_province() -> void:
 	var cells: Array = []
 	for code: String in MapManors.controlled_provinces(data, s):
-		cells.append_array(MapManors.manors_of_province(data, code))
+		cells.append_array(LandMap.of(data).begins.manors_of(code))
 	cells.append(-1)  # a cell that is no manor
 	var table := RealmEconomy.tax_table(data, s, cells)
 	assert_eq(table.size(), cells.size() - 1, "the non-manor is left out")

@@ -104,7 +104,7 @@ func test_event_rel_op_applies_shock() -> void:
 
 func test_relationships_survive_save_round_trip() -> void:
 	RelationshipGraph.adjust(state, "you", "char_queen", -25.0, "quarrel", 5)
-	var restored := GameState.from_dict(state.to_dict())
+	var restored := SuiteData.reloaded(state)
 	assert_eq(restored.relationships.size(), state.relationships.size())
 	var e := Tie.edge(restored, "you", "char_queen")
 	# 55 - 25 = 30
@@ -117,6 +117,6 @@ func test_relationships_survive_save_round_trip() -> void:
 func test_pre_roster_save_loads_with_empty_graph() -> void:
 	var d := state.to_dict()
 	d.erase("relationships")
-	var restored := GameState.from_dict(d)
+	var restored := SuiteData.load_save(data, d)
 	assert_not_null(restored)
 	assert_eq(restored.relationships.size(), 0)

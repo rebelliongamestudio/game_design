@@ -193,7 +193,7 @@ func test_the_borders_rebuild_only_when_ownership_moves() -> void:
 	assert_false(borders.refresh(), "same owners: nothing rebuilt")
 	var mine := session.kernel.data.resolve_realm("player_realm")
 	var raider := session.kernel.data.resolve_realm("raider_realm")
-	var province: String = MapOwnership.provinces_of(session.kernel.data, session.kernel.state, raider)[0]
+	var province: String = session.kernel.state.land.provinces_of(raider)[0]
 	session.fixture(func(st: GameState) -> void: MapOwnership.set_owner(session.kernel.data, st, province, mine, "test: conquest"))
 	var before := v._lines.line_mesh("Kingdoms")
 	borders.refresh()
@@ -214,7 +214,7 @@ func test_the_borders_rebuild_only_when_ownership_moves() -> void:
 	# conquest left standing would run every later test on a map whose borders
 	# have moved.
 	session.fixture(func(st: GameState) -> void: MapOwnership.set_owner(session.kernel.data, st, province, raider, "test: conquest undone"))
-	assert_eq(MapOwnership.owner_of(session.kernel.data, session.kernel.state, province), raider)
+	assert_eq(session.kernel.state.land.realm_of(province), raider)
 
 
 func test_the_themes_are_one_layer_that_works_before_load() -> void:

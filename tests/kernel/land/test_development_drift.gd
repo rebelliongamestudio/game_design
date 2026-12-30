@@ -58,7 +58,7 @@ func test_decay_never_overshoots_start() -> void:
 func test_untouched_realm_at_start_logs_nothing() -> void:
 	_undefault()
 	assert_eq(_settle().size(), 0)
-	assert_eq(s.recent_outcomes.size(), 0)
+	assert_eq(s.orders.recent_outcomes.size(), 0)
 
 
 func test_pinned_at_bounds_logs_no_zero_line() -> void:

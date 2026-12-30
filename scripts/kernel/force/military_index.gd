@@ -7,7 +7,7 @@ extends RefCounted
 ##
 ## The index is rebuilt when the cohorts table is another object or another
 ## size than it was built from. The writers of cohort ids (MilitaryRoster,
-## MilitaryReorganization, MilitaryBootstrap, TownMilitia) report each write:
+## MilitaryBootstrap, TownMilitia) report each write:
 ## `added` and `removed` keep it current, `invalidate` drops it. Every answer is checked against the cohort
 ## itself, so an entry that no longer holds the person is never returned.
 

@@ -260,7 +260,7 @@ static func town_boxes(repo: DataRepository, land: LandAnswers, sheet: Dictionar
 	if sheet.is_empty():
 		return out
 	var r: Rect2 = sheet["rect"]
-	var k := float(WarRoomInk.tex_size(repo, r).x) / r.size.x   # ink px per pack px
+	var k := float(WarRoomInk.tex_size(r).x) / r.size.x   # ink px per pack px
 	# a name runs a dozen letters past its ring (WarSheetInk.strokes' window)
 	var reach := around.grow(LookTables.number("war_ink_label_px") * 16.0 * LookTables.number("war_ink_char_w") / k)
 	var name_tier := int(LookTables.number("war_union_label_min_tier")) \
@@ -274,8 +274,8 @@ static func town_boxes(repo: DataRepository, land: LandAnswers, sheet: Dictionar
 			continue
 		var tier := WarSheetInk.tier_of(b)
 		var t := {"at": (at - r.position) * k, "tier": tier, "label": b.label if tier >= name_tier else "",
-			"name_dx": WarSheetInk.name_dx(repo, tier, 1.0, sheet), "walls": land.has_walls(code)}
+			"name_dx": WarSheetInk.name_dx(tier, 1.0, sheet), "walls": land.has_walls(code)}
 		t.merge(WarSheetInk.town_marks(repo, code))
-		var box := WarSheetInk.town_label_box(repo, t)
+		var box := WarSheetInk.town_label_box(t)
 		out.append(Rect2(box.position / k + r.position, box.size / k))
 	return out

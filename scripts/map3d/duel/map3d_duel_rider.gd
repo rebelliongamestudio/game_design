@@ -20,7 +20,7 @@ class Act:
 
 
 ## Where he is at a moment.
-class Place:
+class Stand:
 	var xz := Vector2.ZERO
 	var velocity := Vector2.ZERO  ## world metres a second
 
@@ -71,7 +71,7 @@ static func champion(ctx: Map3DContext, cam: Map3DCameraView, block: Map3DPiece,
 	if block.looks.has_tint:
 		Map3DUnitDress.paint(knight, block.looks.tint, GameArt.table(GameArt.UNIT_REALM_TINT))
 	Map3DFigureFront.apply(node, LookTables.number("map3d_figure_nearest_m"))  # drawn over houses and woods
-	Map3DUnitGround.shade(repo, knight)
+	Map3DUnitGround.shade(knight)
 	var crest := node.find_child(Map3DDuelShow.CREST, true, false) as Node3D
 	if crest != null:
 		crest.visible = true  # its dye is the tunic mask's, so the dress above paints it in his realm's colour
@@ -137,16 +137,16 @@ func act_at(t: float) -> Act:
 
 
 ## Where he is at `t`: along his stops, halted before the first and after the last.
-func place(t: float) -> Place:
+func place(t: float) -> Stand:
 	for i in range(1, stops.size()):
 		var to := stops[i]
 		if t < to.at:
 			var from := stops[i - 1]
 			var dt := to.at - from.at
 			if dt <= 0.0:
-				return Place.new(to.xz)
-			return Place.new(from.xz.lerp(to.xz, clampf((t - from.at) / dt, 0.0, 1.0)), (to.xz - from.xz) / dt)
-	return Place.new(last_xz())
+				return Stand.new(to.xz)
+			return Stand.new(from.xz.lerp(to.xz, clampf((t - from.at) / dt, 0.0, 1.0)), (to.xz - from.xz) / dt)
+	return Stand.new(last_xz())
 
 
 ## The yaw he stands at at `t`: riding, his way; halted (or wheeling about), the way he last rode,
@@ -182,7 +182,7 @@ func stand(ctx: Map3DContext, t: float) -> float:
 	piece.build.node.transform = Transform3D(
 		Basis(Vector3.UP, yaw(minf(t, still_at), LookTables.number("map3d_duel_turn_s"))).scaled(Vector3.ONE * scale),
 		Vector3(where.xz.x, ctx.height_at(where.xz), where.xz.y))
-	Map3DUnitRig.plant(ctx.repo, ctx.height_at, piece)
+	Map3DUnitRig.plant(ctx.height_at, piece)
 	return where.velocity.length()
 
 

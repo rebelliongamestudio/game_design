@@ -92,4 +92,4 @@ func _draw() -> void:
 		return
 	var list := badges()
 	_drawn = list.size()
-	ManorBadges.draw(self, ctx.repo, list)
+	ManorBadges.draw(self, list)

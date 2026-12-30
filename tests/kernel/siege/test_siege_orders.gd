@@ -130,7 +130,7 @@ func test_a_courier_carries_it_to_the_commander_there() -> void:
 	assert_almost_eq(float(siege.state.metrics["treasury"]),
 		before - OrderCost.gold_of(repo, "SIEGE_PLAN") - CourierKind.fee_of(repo, CourierKind.ORDINARY), 0.01)
 	assert_eq(siege.record().alloc, {}, "not before he arrives")
-	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(siege.state.to_dict())))
+	var saved := SuiteData.reloaded(siege.state)
 	assert_eq(saved.to_dict(), siege.state.to_dict(), "a save keeps what he carries")
 	for _i: int in 6:
 		if siege.state.couriers.is_empty():
@@ -168,7 +168,7 @@ func test_a_lapsed_order_says_why() -> void:
 	var rider := Courier.new(900, "", SiegeOrders.commander(repo, siege.state, town))
 	rider.orders.append(CourierOrder.Assault.new(town))
 	var told := CourierArrivals.deliver(repo, siege.state, rider)
-	assert_eq(CourierNews.headline(repo, KernelEvent.OfCourier.of(told)), Msg.make("news.courier.lapsed", {"regiment": rider.target,
+	assert_eq(CourierNews.headline(repo, told), Msg.make("news.courier.lapsed", {"regiment": rider.target,
 		"why": Msg.make("order.refused.siege_no_way_in", {"town": town})}))
 
 

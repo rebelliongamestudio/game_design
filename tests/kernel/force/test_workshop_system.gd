@@ -23,7 +23,7 @@ func _able_honest_governors() -> void:
 		c.attributes["integrity"] = 50
 
 func _home_cells(n: int) -> Array:
-	var cells: Array = MapManors.manors_of_province(data, MapManors.home_province(data, s), s)
+	var cells: Array = s.land.manors_of(MapManors.home_province(data, s))
 	return cells.slice(0, n)
 
 func _build(cell: int) -> void:
@@ -33,8 +33,8 @@ func _build(cell: int) -> void:
 ## from the crown's hold.
 func _another_family() -> String:
 	var realm := data.resolve_realm("player_realm")
-	for province: String in MapOwnership.provinces_of(data, s, realm):
-		for cell: int in MapManors.manors_of_province(data, province):
+	for province: String in s.land.provinces_of(realm):
+		for cell: int in LandMap.of(data).begins.manors_of(province):
 			if not MapManors.is_crowns(data, s, cell):
 				return MapManors.owner_of(data, s, cell)
 	return ""
@@ -102,7 +102,7 @@ func test_settlement_moves_the_goods_with_reasons() -> void:
 	assert_eq(WorkshopSystem.settle_month(data, s), [], "a cold workshop moves nothing")
 
 func test_the_tick_runs_the_workshops() -> void:
-	var twin := GameState.from_dict(s.to_dict())
+	var twin := SuiteData.reloaded(s)
 	var cell: int = _home_cells(1)[0]
 	_build(cell)
 	for st: GameState in [s, twin]:
@@ -132,7 +132,7 @@ func test_workshop_rates_survive_a_save() -> void:
 	var cell: int = _home_cells(1)[0]
 	_build(cell)
 	WorkshopSystem.set_rate(s, cell, 500)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	var v: Variant = back.workshop_rate[str(cell)]
 	assert_eq(typeof(v), TYPE_INT)
 	assert_eq(WorkshopSystem.rate_of(back, cell), 500)

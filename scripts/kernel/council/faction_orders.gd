@@ -2,8 +2,8 @@ class_name FactionOrders
 extends RefCounted
 ## The king's orders against a faction (COUNCIL_SYSTEM.md, "Factions"): FACTION_NEGOTIATE gives
 ## it what it demands, all or half of the way, and FACTION_SPLIT buys one of its members.
-## Validated and executed through ActionSystem. No random number: the price or the refusal says
-## why. Rows: data/council/faction_demands.csv; figures: the `faction_concede_*`,
+## What the pages, the letters and the council ask of them stands here, the orders themselves in NegotiateOrder and
+## SplitOrder. No random number: the price or the refusal says why. Rows: data/council/faction_demands.csv; figures: the `faction_concede_*`,
 ## `faction_split_*` and `faction_moderate_commitment` rows of data/council/balance.csv.
 
 const NEGOTIATE := "FACTION_NEGOTIATE"
@@ -19,6 +19,10 @@ class Demand extends RefCounted:
 	var law := ""
 	var value := ""
 	var half := ""
+
+	## The value the king gives on `terms`, ALL or PART.
+	func granted(terms: String) -> String:
+		return value if terms == ALL else half
 
 
 ## The faction `named` by its id or its label; "" for none that stands and the king knows of.
@@ -51,69 +55,26 @@ static func demand(repo: DataRepository, state: GameState, faction: String) -> D
 	return null
 
 
-## Why FACTION_NEGOTIATE is refused, Msg.ok() when it may be given.
-static func negotiate_refusal(repo: DataRepository, state: GameState, params: Dictionary) -> Dictionary:
-	var faction := find(repo, state, str(params.get("faction", "")))
-	var shut := __shut(repo, state, faction, params)
-	if not Msg.is_ok(shut):
-		return shut
-	var terms := str(params.get("terms", ""))
-	if not terms in [ALL, PART]:
-		return Msg.make("order.refused.faction_bad_terms")
-	var asked := demand(repo, state, faction)
-	if asked == null:
-		return Msg.make("order.refused.faction_asks_nothing", {"faction": __label(repo, faction)})
-	if terms == PART and asked.half == "":
-		return Msg.make("order.refused.faction_no_half", {"faction": __label(repo, faction)})
-	return LawDecrees.refusal(repo, state, asked.law, __conceded(asked, terms))
-
-
 ## The decree that `params` of a valid FACTION_NEGOTIATE sends: {law, value}, LAW_SET's params.
 static func decree_of(repo: DataRepository, state: GameState, params: Dictionary) -> Dictionary:
 	var asked := demand(repo, state, find(repo, state, str(params["faction"])))
-	return {"law": asked.law, "value": __conceded(asked, String(params["terms"]))}
-
-
-## What a concession does to the faction, beside its decree; the ledger lines. All of it cools
-## every member; half of it cools the moderate ones and hardens the others. The king reads
-## nothing of a member he does not see.
-static func concede(repo: DataRepository, state: GameState, params: Dictionary) -> Array[Effect]:
-	var faction := find(repo, state, str(params["faction"]))
-	var f := state.factions[faction]
-	var all := String(params["terms"]) == ALL
-	var out: Array[Effect] = []
-	for who: String in f.member_ids():
-		var moderate := __is_moderate(repo, f.members[who])
-		var by := int(repo.bal("faction_concede_all_commitment"))
-		var why := Msg.make("faction.reason.conceded")
-		if not all:
-			by = int(repo.bal("faction_concede_part_commitment" if moderate else "faction_concede_part_hardens"))
-			why = Msg.make("faction.reason.conceded_half" if moderate else "faction.reason.half_is_nothing")
-		var moved := FactionSystem.commit(state, faction, who, by, why)
-		if f.members[who].hidden:
-			continue
-		if moved.has(who):
-			out.append(Change.OfCommitment.new(who, int(moved[who]), why))
-		if who != FactionSystem.leader_of(repo, state, faction) and (all or moderate):
-			out.append(OpinionDrift.move(state, who, int(repo.bal("faction_concede_all_opinion" if all else "faction_concede_part_opinion")),
-				Msg.make("opinion.reason.faction_conceded" if all else "opinion.reason.faction_conceded_half")))
-	return out
+	return {"law": asked.law, "value": asked.granted(String(params["terms"]))}
 
 
 ## Why FACTION_SPLIT is refused, Msg.ok() when it may be given. A member the king does not see
 ## is refused in the words for one who is none.
 static func split_refusal(repo: DataRepository, state: GameState, params: Dictionary) -> Dictionary:
 	var faction := find(repo, state, str(params.get("faction", "")))
-	var shut := __shut(repo, state, faction, params)
+	var shut := deal_refusal(repo, state, faction, str(params.get("faction", "")))
 	if not Msg.is_ok(shut):
 		return shut
 	var who := str(params.get("character", ""))
 	var f := state.factions[faction]
 	if not f.members.has(who) or f.members[who].hidden:
-		return Msg.make("order.refused.faction_not_member", {"character": who, "faction": __label(repo, faction)})
+		return Msg.make("order.refused.faction_not_member", {"character": who, "faction": repo.factions[faction].named()})
 	if who == FactionSystem.leader_of(repo, state, faction):
-		return Msg.make("order.refused.faction_leader", {"character": who, "faction": __label(repo, faction)})
-	if not __is_moderate(repo, f.members[who]):
+		return Msg.make("order.refused.faction_leader", {"character": who, "faction": repo.factions[faction].named()})
+	if not is_moderate(repo, f.members[who]):
 		return Msg.make("order.refused.faction_not_for_sale", {"character": who})
 	return Msg.ok()
 
@@ -131,26 +92,6 @@ static func price_of(repo: DataRepository, state: GameState, faction: String, wh
 	var gold := repo.bal("faction_split_base_gold") \
 		+ points * f.members[who].commitment * repo.bal("faction_split_gold_per_point") / 100.0
 	return ceili(gold / __PRICE_STEP) * __PRICE_STEP
-
-
-## The bought member leaves and his house has the gold; his leader takes it ill, of the king
-## and of him. The treasury is charged by the caller. The ledger lines.
-static func buy(repo: DataRepository, state: GameState, params: Dictionary, gold: int) -> Array[Effect]:
-	var faction := find(repo, state, str(params["faction"]))
-	var who := String(params["character"])
-	var leader := FactionSystem.leader_of(repo, state, faction)
-	var family := (state.characters[who] as Character).family_name
-	if family != MapManors.crown(state):   # the crown's own purse does not pay itself
-		HouseContract.pay_in(repo, state, family, gold)
-	FactionSystem.leave(repo, state, faction, who, Msg.make("faction.reason.bought", {"gold": gold}))
-	var tie := int(repo.bal("faction_split_leader_tie"))
-	var why := Msg.make("opinion.reason.left_for_gold", {"character": who})
-	RelationshipGraph.adjust(state, leader, who, tie, why, state.tick)
-	return [Effect.Deed.new("departure", "", who,
-			Msg.make("outcome.faction.bought", {"character": who, "faction": __label(repo, faction)})),
-		OpinionDrift.move(state, who, int(repo.bal("faction_split_opinion")), Msg.make("opinion.reason.bought")),
-		OpinionDrift.move(state, leader, int(repo.bal("faction_split_leader_opinion")), Msg.make("opinion.reason.friend_bought", {"character": who})),
-		Change.OfRelationship.new(leader, who, tie, why, true)]
 
 
 ## The orders the king has against the faction now, refused ones too, unchecked.
@@ -196,11 +137,7 @@ static func of_house(repo: DataRepository, state: GameState, family: String) -> 
 static func __concession(faction: String, asked: Demand, terms: String) -> OrderOffer:
 	return OrderOffer.make(NEGOTIATE, {"faction": faction, "terms": terms},
 		Msg.make("card.order.faction_all" if terms == ALL else "card.order.faction_part",
-			{"law_label_upper": asked.law, "value_word_upper": __conceded(asked, terms)}))
-
-
-static func __conceded(asked: Demand, terms: String) -> String:
-	return asked.value if terms == ALL else asked.half
+			{"law_label_upper": asked.law, "value_word_upper": asked.granted(terms)}))
 
 
 ## Half of the way to a range law's value, never more than half; a choice and a last step have none.
@@ -213,14 +150,14 @@ static func __half(repo: DataRepository, state: GameState, asked: Demand) -> Str
 	return str(now + step) if step != 0 else ""
 
 
-## Why the king cannot deal with the faction at all, Msg.ok() when he can.
-static func __shut(repo: DataRepository, state: GameState, faction: String, params: Dictionary) -> Dictionary:
+## Why the king cannot deal with the faction at all, Msg.ok() when he can; `named` is what he called it.
+static func deal_refusal(repo: DataRepository, state: GameState, faction: String, named: String) -> Dictionary:
 	if faction == "":
-		return Msg.make("order.refused.no_such_faction", {"named": str(params.get("faction", ""))})
+		return Msg.make("order.refused.no_such_faction", {"named": named})
 	if __has_risen(state, faction):
-		return Msg.make("order.refused.faction_in_arms", {"faction": __label(repo, faction)})
+		return Msg.make("order.refused.faction_in_arms", {"faction": repo.factions[faction].named()})
 	if not is_open(repo, state, faction):
-		return Msg.make("order.refused.faction_unheard", {"faction": __label(repo, faction)})
+		return Msg.make("order.refused.faction_unheard", {"faction": repo.factions[faction].named()})
 	return Msg.ok()
 
 
@@ -232,9 +169,6 @@ static func __known(f: Faction) -> bool:
 	return f.told != "" or not f.heard.is_empty()
 
 
-static func __is_moderate(repo: DataRepository, member: Faction.Member) -> bool:
+## Whether the member is not so far gone that he cannot be bought or won by half.
+static func is_moderate(repo: DataRepository, member: Faction.Member) -> bool:
 	return member.commitment < int(repo.bal("faction_moderate_commitment"))
-
-
-static func __label(repo: DataRepository, faction: String) -> Variant:
-	return repo.factions[faction].named()

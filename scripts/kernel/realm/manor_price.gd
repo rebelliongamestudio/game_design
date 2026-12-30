@@ -44,8 +44,8 @@ static func annex_target(repo: DataRepository, state: GameState, cell_id: int) -
 ## `province` (annex_target). Refused with the reason for anything else,
 ## the wildlands among it: no house holds a manor there, so nobody can sell it.
 static func purchase_of(repo: DataRepository, state: GameState, cell_id: int) -> Purchase:
-	var prov := MapManors.province_of(repo, cell_id, state)
-	if MapOwnership.owner_of(repo, state, prov) == repo.resolve_realm("player_realm"):
+	var prov := state.land.province_of(cell_id)
+	if state.land.realm_of(prov) == repo.resolve_realm("player_realm"):
 		var mine := MapManors.controlled_provinces(repo, state)
 		if prov in mine:
 			return Purchase.of("own", prov)

@@ -11,7 +11,7 @@ static func on_map(repo: DataRepository, target: MapTarget, state: GameState = n
 		MapTarget.Kind.MANOR:
 			target.code = MapManors.code_of(repo, target.cell)
 			if repo.cells.has(target.cell):
-				target.placed(MapTerrain.cell_center(repo, repo.cells[target.cell]))
+				target.placed(MapCoords.cell_center(repo, repo.cells[target.cell]))
 		MapTarget.Kind.PROVINCE:
 			if repo.provinces.has(target.code):
 				target.placed(repo.provinces[target.code].at)
@@ -54,5 +54,5 @@ static func realm_in(repo: DataRepository, target: MapTarget, state: GameState) 
 			realm = Units.realm_of(repo, target.code, state)
 		MapTarget.Kind.BURG, MapTarget.Kind.PROVINCE, MapTarget.Kind.MANOR, MapTarget.Kind.LANDMARK:
 			var prov := MapManors.province_at(repo, target, state)
-			realm = MapOwnership.owner_of(repo, state, prov) if prov != "" else ""
+			realm = state.land.realm_of(prov) if prov != "" else ""
 	return realm if repo.kingdoms.has(realm) else ""

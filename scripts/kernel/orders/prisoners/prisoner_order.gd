@@ -47,21 +47,20 @@ func whole(commit: bool) -> OrderOutcome:
 	outcome.effects.append(paid.in_order())
 	outcome.effects.append_array(done.effects)
 	outcome = outcome.in_whole_numbers()
-	PrisonerProposal.edit_of(tx.work, id).answered[__receipt()] = PrisonerProposal.Paid.of(request, outcome)
+	tx.work.army.proposal_to_write(id).answered[__receipt()] = PrisonerProposal.Paid.of(request, outcome)
 	if commit:
 		__commit(tx, outcome)
 	return outcome
 
 
 func __commit(tx: StateTx, outcome: OrderOutcome) -> void:
-	tx.commit(["prisoner_batches", "prisoner_events", "prisoner_proposals", "unit_prize_gold",
-		"military_cohorts", "military_rosters", "military_events", "metrics", "purse_month", "world", "world_log", "relationships",
+	tx.commit(["prisoner_batches", "prisoner_events", "military_cohorts", "military_rosters", "military_events", "metrics", "purse_month", "world", "world_log", "relationships",
 		"couriers", "next_courier_id"], ["characters"])   # below: whoever holds one of them goes on holding the same
 	for person: String in state.characters:
 		(state.characters[person] as Character).opinion = (tx.work.characters[person] as Character).opinion
 		(state.characters[person] as Character).opinion_log = (tx.work.characters[person] as Character).opinion_log
 	EventState.edit_of(state).note_action(request.action_code, state.tick)
-	state.recent_outcomes.append(outcome)
+	state.orders.file(outcome)
 
 
 ## What the proposal keeps the receipt under (PrisonerProposal.answered): "propose", "respond" or "settle".

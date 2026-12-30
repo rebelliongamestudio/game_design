@@ -1,7 +1,7 @@
 class_name AbandonedCamp
 extends StateRecord
 ## A finished camp that nobody lives in, where its regiment left it standing: an entry of
-## GameState.abandoned_camps, in the order they were left (AbandonedCamps). A StateRecord
+## MarchData.abandoned_camps, in the order they were left (AbandonedCamps). A StateRecord
 ## (docs/architecture/KERNEL_INTERNALS.md §4). Its place tells it from every other: two never stand
 ## on one spot. It names no regiment and no side, for any army may live in it.
 

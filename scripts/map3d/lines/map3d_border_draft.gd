@@ -46,7 +46,7 @@ func work() -> Map3DBorderDraft:
 	var colours: Array = []
 	for code in __borders.realms():
 		# turned inward for the band and the rim, which reach one way; the ink reaches both
-		var lines := Map3DBorders.inward_rings(Map3DBorders.kingdom_lines(_repo, __borders, _meta, code, _step_m))
+		var lines := Map3DBorders.inward_rings(Map3DBorders.kingdom_lines(__borders, _meta, code, _step_m))
 		if _coast_m > 0.0:
 			lines = Map3DBorders.land_runs(lines, _wet, _coast_m)
 		outlines[code] = Map3DBorders.ribbon_arrays(lines, _height)

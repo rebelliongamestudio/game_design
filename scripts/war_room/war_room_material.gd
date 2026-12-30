@@ -54,11 +54,11 @@ static func bind(mat: ShaderMaterial, repo: DataRepository, sheet: Dictionary, t
 	var g := MapCoords.px_per_deg(repo) * repo.bal("war_grid_deg")
 	mat.set_shader_parameter("grid_cells", sheet_rect.size / g)
 	mat.set_shader_parameter("grid_phase", Vector2(fposmod(sheet_rect.position.x, g.x), fposmod(sheet_rect.position.y, g.y)) / g)
-	mat.set_shader_parameter("tex_aspect", WarRoomInk.used_share(repo, sheet_rect))
+	mat.set_shader_parameter("tex_aspect", WarRoomInk.used_share(sheet_rect))
 
 
 ## A fresh tin paint, every number bound from data (each caller sets its albedo).
-static func tin(repo: DataRepository) -> ShaderMaterial:
+static func tin() -> ShaderMaterial:
 	var mat := TIN.duplicate() as ShaderMaterial
 	for uniform: String in TIN_KEYS:
 		mat.set_shader_parameter(uniform, LookTables.number(TIN_KEYS[uniform]))

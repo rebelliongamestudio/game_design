@@ -221,8 +221,8 @@ func test_no_advice_stands_two_months_running() -> void:
 		before = __keys(sugs)
 		SuggestionGenerator.remember(s, sugs)
 		s.tick += 1
-	var back := GameState.from_dict(s.to_dict())
-	assert_eq(back.advice, s.advice, "a save keeps what was proposed")
+	var back := SuiteData.reloaded(s)
+	assert_eq(back.orders.advice, s.orders.advice, "a save keeps what was proposed")
 
 
 ## Every line a concern or an order is spoken with is in the templates, with its reply.

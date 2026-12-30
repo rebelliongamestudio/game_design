@@ -283,11 +283,11 @@ static func _province_code(repo: DataRepository, state: GameState, id: String) -
 	var rest := id.substr(id.get_slice(":", 0).length() + 1)
 	match LedgerType.id_of(id):
 		"manor":
-			return MapManors.province_of(repo, int(rest), state)
+			return state.land.province_of(int(rest))
 		"building":
-			return MapManors.province_of(repo, int(rest.get_slice(":", 0)), state)
+			return state.land.province_of(int(rest.get_slice(":", 0)))
 		"town":
-			return TownLand.province_of(repo, state, rest)
+			return state.land.province_of_town(rest)
 	return ""
 
 
@@ -510,7 +510,7 @@ static func _spy_needless(repo: DataRepository, state: GameState, node_id: Strin
 	var cells := MapEconomy.burg_cells(repo)
 	if not cells.has(own):
 		return false
-	return SpySystem.province_controlled(repo, state, MapManors.province_of(repo, int(cells[own]), state))
+	return SpySystem.province_controlled(repo, state, state.land.province_of(int(cells[own])))
 
 
 static func _per_councillor(repo: DataRepository, state: GameState, order: LedgerOrder) -> Array[LedgerOrder]:

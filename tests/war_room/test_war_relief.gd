@@ -16,10 +16,10 @@ func _assert_is_the_relief_of(draft: WarRelief.Draft, sheet: Dictionary) -> void
 	assert_eq(draft.nz, WarRoomTable.rows_for(rect, draft.nx))
 	# compared whole: a failure must not print a hundred thousand vertices
 	assert_true(draft.heights == WarRoomTable.clamp_sea(WarRoomTable.taper_collar(raw, draft.nx, draft.nz, rect, sheet.get("cell", rect))), "the heights")
-	var w := WarRoomTable.width_for(repo, sheet)
+	var w := WarRoomTable.width_for(sheet)
 	var depth := WarRoomTable.depth_m(rect, w)
 	var want := WarRoomTable.build_mesh(WarRoomTable.clamp_sea(raw), draft.nx, draft.nz, w, depth, draft.y_scale, raw,
-		WarRoomTable.shore_share(repo, raw, draft.nx, draft.nz, w, depth), draft.heights)
+		WarRoomTable.shore_share(raw, draft.nx, draft.nz, w, depth), draft.heights)
 	assert_true(_same(draft.mesh(), want), "the mesh")
 
 

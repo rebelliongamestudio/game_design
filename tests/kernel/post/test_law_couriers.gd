@@ -19,8 +19,8 @@ func before_each() -> void:
 
 
 ## Ride every courier home; the events of every day.
-func _ride_all() -> Array:
-	var events: Array = []
+func _ride_all() -> Array[CourierRide]:
+	var events: Array[CourierRide] = []
 	for i in int(repo.bal("courier_max_days")) + 2:
 		if s.couriers.is_empty():
 			break
@@ -62,7 +62,7 @@ func _march_one() -> String:
 
 
 func test_a_province_law_sends_one_courier_to_each_held_province() -> void:
-	var held := MapOwnership.provinces_of(repo, s, realm)
+	var held := s.land.provinces_of(realm)
 	var sent := LawDecrees.decree(repo, s, "tax_rate", "7")
 	assert_eq(sent.size(), held.size(), "one courier a province")
 	var keys: Array = []
@@ -77,9 +77,9 @@ func test_a_province_law_sends_one_courier_to_each_held_province() -> void:
 	want.sort()
 	assert_eq(keys, want)
 	var events := CourierArrivals.ride_day(repo, s)
-	for e: Dictionary in events:
-		assert_ne(String(e["type"]), "lost", "a place courier is not lost on his first day")
-	var delivered := events.filter(func(e: Dictionary) -> bool: return String(e["type"]) == "delivered").size()
+	for e: CourierRide in events:
+		assert_ne(e.what, "lost", "a place courier is not lost on his first day")
+	var delivered := events.filter(func(e: CourierRide) -> bool: return e.what == "delivered").size()
 	assert_eq(s.couriers.size(), sent.size() - delivered, "every courier not home yet still rides")
 
 
@@ -144,9 +144,9 @@ func test_delivery_writes_the_place_and_not_the_others() -> void:
 	var place := one.target.trim_prefix("province:")
 	s.couriers = [one]
 	var events := _ride_all()
-	assert_eq(String(events[events.size() - 1]["type"]), "delivered")
+	assert_eq(events[events.size() - 1].what, "delivered")
 	assert_eq(LawSystem.value(repo, s, "tax_rate", place), "7", "his place follows the decree")
-	for code: String in MapOwnership.provinces_of(repo, s, realm):
+	for code: String in s.land.provinces_of(realm):
 		if code != place:
 			assert_eq(LawSystem.value(repo, s, "tax_rate", code), was, code + " still follows the old rate")
 	var d := LawDecrees.delivery(repo, s, "tax_rate")
@@ -183,9 +183,9 @@ func test_a_newer_decree_beats_an_older_courier() -> void:
 	_ride_all()
 	s.couriers = older.duplicate()
 	var events := _ride_all()
-	assert_eq(events.filter(func(e: Dictionary) -> bool: return String(e["type"]) == "stale").size(),
+	assert_eq(events.filter(func(e: CourierRide) -> bool: return e.what == "stale").size(),
 		older.size(), "every older courier is set aside")
-	for code: String in MapOwnership.provinces_of(repo, s, realm):
+	for code: String in s.land.provinces_of(realm):
 		assert_eq(LawSystem.value(repo, s, "tax_rate", code), "7", code)
 
 
@@ -197,7 +197,7 @@ func test_a_courier_to_a_lost_province_is_dropped() -> void:
 	assert_true(MapOwnership.set_owner(repo, s, place, _another_kingdom(), "test: the province falls"))
 	s.couriers = [one]
 	var events := _ride_all()
-	assert_eq(String(events[events.size() - 1]["type"]), "lost")
+	assert_eq(events[events.size() - 1].what, "lost")
 	assert_eq(s.law_in_force["province:" + place].laws["tax_rate"].value, was, "nothing written")
 	assert_eq(s.law_in_force["province:" + place].laws["tax_rate"].decree_id, 0)
 
@@ -218,7 +218,7 @@ func test_a_law_courier_never_moves_a_columns_arrival() -> void:
 
 func test_no_recipients_is_refused() -> void:
 	var other := _another_kingdom()
-	for code: String in MapOwnership.provinces_of(repo, s, realm):
+	for code: String in s.land.provinces_of(realm):
 		MapOwnership.set_owner(repo, s, code, other, "test: the realm is lost")
 	for code: String in s.army_roster:
 		if s.army_roster[code].kingdom_code == realm:
@@ -234,13 +234,13 @@ func test_no_recipients_is_refused() -> void:
 func test_the_headline_words_a_law_courier() -> void:
 	var c: Courier = LawDecrees.decree(repo, s, "tax_rate", "7")[0]
 	for type: String in ["set_out", "delivered", "stale", "fuse", "lost"]:
-		var line := Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(CourierSystem.event_of(type, c))))
+		var line := Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, CourierSystem.event_of(type, c)))
 		assert_ne(line, "", type)
 		assert_string_contains(line, "Tax rate", type)
 		assert_false(line.contains("province:"), type + " names the place, not its key")
 	var leaving := CourierSystem.event_of("set_out", c)
-	leaving["capital"] = 1
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(leaving))), "Tax rate")
+	leaving.from_capital = true
+	assert_string_contains(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, leaving)), "Tax rate")
 
 
 func test_the_card_says_decree_not_stand_and_no_receipt_is_filed() -> void:
@@ -255,8 +255,8 @@ func test_the_card_says_decree_not_stand_and_no_receipt_is_filed() -> void:
 	# a decree's courier files no receipt: the reach letter speaks for the
 	# decree (LawDecrees.close_rides), delivered or set aside
 	s.missives = []
-	assert_eq(String(CourierArrivals.deliver(repo, s, c)["type"]), "delivered")
-	assert_eq(String(CourierArrivals.deliver(repo, s, c)["type"]), "stale")
+	assert_eq(CourierArrivals.deliver(repo, s, c).what, "delivered")
+	assert_eq(CourierArrivals.deliver(repo, s, c).what, "stale")
 	assert_true(s.missives.filter(func(m: Missive) -> bool: return m.kind == "receipt").is_empty(),
 		"no receipt for a decree's courier")
 	var u_sent := LawDecrees.decree(repo, s, "plunder", "allow")
@@ -270,7 +270,7 @@ func test_law_couriers_round_trip_the_save() -> void:
 	LawDecrees.decree(repo, s, "plunder", "allow")
 	var before := SaveLoad.state_hash(s)
 	var d: Dictionary = JSON.parse_string(JSON.stringify(s.to_dict()))
-	var back := GameState.from_dict(d)
+	var back := SuiteData.load_save(repo, d)
 	assert_eq(SaveLoad.state_hash(back), before)
 	assert_eq(back.couriers.size(), s.couriers.size())
 	var o: CourierOrder.Decree = back.couriers[0].first()
@@ -315,7 +315,7 @@ func test_the_delivery_counts_each_kind_of_place_apart() -> void:
 	kinds = LawDecrees.delivery(repo, s, "plunder").kinds
 	assert_eq(kinds["town"], [towns, towns], "every camp told")
 	assert_eq(kinds["unit"], [field, field], "every unit in the field told")
-	var n := MapOwnership.provinces_of(repo, s, realm).size()
+	var n := s.land.provinces_of(realm).size()
 	assert_eq(LawDecrees.delivery(repo, s, "tax_rate").kinds, {"province": [n, n]},
 		"undecreed: every province follows the seeded value")
 
@@ -363,7 +363,7 @@ func test_a_place_gained_since_is_not_sent_not_lost() -> void:
 	var codes: Array = repo.provinces.keys()
 	codes.sort()
 	for code: String in codes:
-		if MapOwnership.owner_of(repo, s, code) == other:
+		if s.land.realm_of(code) == other:
 			gained = code
 			break
 	assert_ne(gained, "")
@@ -382,5 +382,5 @@ func test_a_place_gained_since_is_not_sent_not_lost() -> void:
 	# the re-send rides for both, and both are then sent for
 	LawDecrees.decree(repo, s, "tax_rate", "7")
 	assert_true("province:" + gained in s.law_decree["tax_rate"].sent)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(back.law_decree["tax_rate"].sent, s.law_decree["tax_rate"].sent, "the save keeps them")

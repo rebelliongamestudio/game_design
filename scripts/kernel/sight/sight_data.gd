@@ -22,8 +22,7 @@ func see(key: String, ghost: Sighting) -> bool:
 
 
 func forget_sighting(key: String) -> void:
-	touch()
-	sightings.erase(key)
+	_drop(sightings, key)
 
 
 ## The entry of `foe` in the scouts' log, to be written; made with the first.
@@ -34,8 +33,7 @@ func scouted(foe: String) -> ScoutedOn:
 
 
 func forget_scouted(foe: String) -> void:
-	touch()
-	scout_log.erase(foe)
+	_drop(scout_log, foe)
 
 
 ## What was last told of the food of `host`, null for nothing.

@@ -537,7 +537,7 @@ func test_a_kernel_made_hazard_is_labelled_by_a_message() -> void:
 ## `"error": "…"` holding words; it returns Msg.diag("<file>.<what>", params).
 const DIAG_FILES := ["day_resolution.gd", "military_bootstrap.gd", "campaign_factory.gd", "battle_deployment.gd",
 	"battle_strength.gd", "battle_system.gd", "battle_rounds.gd", "battle_contacts.gd", "battle_retreat.gd",
-	"military_reorganization.gd", "army_split.gd", "military_roster.gd", "prisoner_system.gd", "recruitment_system.gd",
+	"opening_division.gd", "army_split.gd", "military_roster.gd", "prisoner_system.gd", "recruitment_system.gd",
 	"siege_tactics.gd", "siege_blockade.gd", "tick_engine.gd", "world_ledger.gd", "world_figures.gd", "battle_day.gd",
 	"law_system.gd", "law_decrees.gd", "camp_laws.gd", "prisoner_disposition.gd", "military_commanders.gd",
 	"governance.gd", "workshop_system.gd", "market_system.gd", "industry_system.gd"]

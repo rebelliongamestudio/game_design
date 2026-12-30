@@ -137,7 +137,7 @@ static func detailed_reports(state: GameState, realm: String) -> Array[BattleVie
 ## The proposals of `realm` that were carried out, and it knows it.
 static func __known_settlements(state: GameState, realm: String) -> Array[PrisonerProposal]:
 	var out: Array[PrisonerProposal] = []
-	for proposal in state.prisoner_proposals:
+	for proposal in state.army.prisoner_proposals:
 		if realm in proposal.frozen.required_parties and PrisonerCommunications.projection(state, proposal.request.id).result != null:
 			out.append(proposal)
 	return out
@@ -510,6 +510,8 @@ static func map_snapshot(repo: DataRepository, state: GameState, realm: String) 
 	var out := BattleMapView.new()
 	if state == null or realm != repo.resolve_realm("player_realm"): return out
 	out.sieges.assign(__rings(repo, state, realm))
+	for town in WallMending.breached(state):
+		out.breached[town] = repo.burgs[town].at
 	if state.battles.is_empty(): return out
 	var seen := Sight.seen_foes(repo, state)
 	for battle: Battle in state.battles:
@@ -582,6 +584,10 @@ static func __rings(repo: DataRepository, state: GameState, realm: String) -> Ar
 		ring.ways = rec.entries.size()
 		ring.closed = rec.closed_ways()
 		ring.engines = rec.engines_built
+		ring.breached = rec.breach
+		if TownWalls.is_fortified(repo, state, rec.town):
+			ring.ladders = SiegeTactics.ladders_percent(repo, state, rec)
+			ring.scaled = not rec.breach and SiegeStorm.is_under_way(repo, state, id)
 		var seen := Sight.seen_foes(repo, state)
 		ring.besiegers.assign(SiegeGround.stationed(repo, state, id).filter(func(code: String) -> bool:
 			return not Units.is_foe(state, code) or DevMode.on or code in seen))
@@ -713,10 +719,10 @@ static func prisoner_view(repo: DataRepository, state: GameState, realm: String)
 		out.current_count += row.count
 		out.historical_captured += row.historical_count
 		if row.count > 0: out.batches.append(row)
-	for proposal in state.prisoner_proposals:
+	for proposal in state.army.prisoner_proposals:
 		if realm in proposal.frozen.required_parties:
 			out.proposals.append(__proposal_view(repo, state, proposal, proposal.request.id))
-	var next := state.prisoner_proposals.size() + 1
+	var next := state.army.prisoner_proposals.size() + 1
 	while PrisonerProposal.find(state, "prisoner-ui:%d" % next) != null: next += 1
 	out.next_proposal_id = "prisoner-ui:%d" % next
 	for code: String in repo.kingdoms:

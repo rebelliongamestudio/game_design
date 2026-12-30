@@ -246,7 +246,7 @@ func test_what_each_answer_to_the_petition_does() -> void:
 func test_a_faction_is_saved_as_it_stands() -> void:
 	FactionSystem.found(data, s, PARTY, "petition", 75, [CORINA, "?" + QUEEN])
 	__month()
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	var kept := back.factions[PARTY]
 	assert_eq(kept.to_dict(), __party().to_dict())
 	assert_eq(kept.members[QUEEN].hidden, true)
@@ -305,9 +305,9 @@ func test_a_house_that_obstructs_lays_a_decree_aside() -> void:
 	for province: String in hers:
 		assert_eq(LawSystem.value(data, s, "tax_rate", province), "5", "the old tax stands in " + province)
 	assert_eq(LawSystem.value(data, s, "tax_rate", MapManors.home_province(data, s)), "3")
-	var aside := events.filter(func(e: Dictionary) -> bool: return e["type"] == "laid_aside")
+	var aside := events.filter(func(e: CourierRide) -> bool: return e.what == "laid_aside")
 	assert_eq(aside.size(), hers.size())
-	assert_string_contains(Words.text(NameAnswers.of(data, s), CourierNews.news(data, KernelEvent.OfCourier.of_rows([aside[0]]))[0]), "laid it aside")
+	assert_string_contains(Words.text(NameAnswers.of(data, s), CourierNews.news(data, [aside[0]])[0]), "laid it aside")
 	var untold := LawDecrees.untold(data, s, "tax_rate").filter(func(place: LawDecrees.Untold) -> bool: return place.laid_aside)
 	assert_eq(untold.size(), hers.size())
 	var told := LawDecrees.delivery(data, s, "tax_rate")
@@ -320,8 +320,8 @@ func test_a_house_that_obstructs_lays_a_decree_aside() -> void:
 		assert_eq(LawSystem.value(data, s, "tax_rate", province), "3", "read out by the crown's officers")
 
 
-func __ride_all() -> Array:
-	var events: Array = []
+func __ride_all() -> Array[CourierRide]:
+	var events: Array[CourierRide] = []
 	for i in int(data.bal("courier_max_days")) + 2:
 		if s.couriers.is_empty():
 			break
@@ -377,7 +377,7 @@ func test_the_queen_chooses() -> void:
 	assert_false(FactionSystem.leave(data, s, PARTY, QUEEN, "x"), "nor one who is no member")
 	FactionSystem.join(s, PARTY, QUEEN, 40, "x")
 	assert_true(FactionSystem.leave(data, s, PARTY, QUEEN, "x"))
-	assert_eq(GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict()))).factions[PARTY].left, [QUEEN] as Array[String])
+	assert_eq(SuiteData.reloaded(s).factions[PARTY].left, [QUEEN] as Array[String])
 	EventEffects.apply("faction_join:%s:%s:40:asked back" % [PARTY, QUEEN], s, data)
 	assert_true(__party().members.has(QUEEN))
 	assert_eq(__party().left.size(), 0, "one asked back is off the list")
@@ -499,7 +499,7 @@ func test_what_each_answer_to_the_conspiracy_does() -> void:
 		one.tick += 1
 		FactionCourse.settle_month(data, one)
 		assert_eq(FactionSystem.admin_capacity(data, one) < 0.0, choice in ["confront", "strike"], "what is over costs nothing: " + choice)
-		assert_eq(GameState.from_dict(JSON.parse_string(JSON.stringify(one.to_dict()))).factions[PARTY].over_tick, f.over_tick)
+		assert_eq(SuiteData.reloaded(one).factions[PARTY].over_tick, f.over_tick)
 
 
 ## The answers on offer in C0-32.
@@ -772,6 +772,6 @@ func test_a_brother_sent_away_does_not_come_again() -> void:
 	__answer(s, "c0_36", "refuse")
 	assert_eq(__party().members[DUKE].commitment, 73, "what he had left, and 15")
 	s.characters[DUKE].opinion = 100
-	s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	s = SuiteData.reloaded(s)
 	__month()
 	assert_eq(__due(s), [])

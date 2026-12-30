@@ -61,7 +61,7 @@ static func place(repo: DataRepository, manors: Array, with_label: bool) -> Arra
 
 
 ## Draw `badges` (ManorBadges from place) on `ci`.
-static func draw(ci: CanvasItem, repo: DataRepository, badges: Array) -> void:
+static func draw(ci: CanvasItem, badges: Array) -> void:
 	if badges.is_empty():
 		return
 	var disc := MapPalette.named("manor_badge")

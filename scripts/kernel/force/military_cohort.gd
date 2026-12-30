@@ -3,7 +3,7 @@ extends StateRecord
 ## People enlisted together: one origin (province and population field), one
 ## identity, in one unit. `state.military_cohorts` holds id -> MilitaryCohort;
 ## the save holds `to_dict()`. Fields are read directly; writes go
-## through MilitaryRoster, MilitaryReorganization, MilitaryBootstrap,
+## through MilitaryRoster, MilitaryBootstrap,
 ## PrisonerDisposition and TownMilitia (test_military_cohort.gd guards it).
 ##
 ## A cohort in the table is replaced, never edited in place: an owner edits a
@@ -66,12 +66,6 @@ func enlistment() -> Dictionary:
 
 func add_promise(promise: Dictionary) -> void:
 	civilian_promises.append(promise)
-
-
-## Drop the promises (a split's other pieces carry none).
-func clear_promises() -> void:
-	civilian_promises = []
-	_let_go("civilian_promises")
 
 
 ## Fit plus wounded plus captive: the people the cohort still holds in service.

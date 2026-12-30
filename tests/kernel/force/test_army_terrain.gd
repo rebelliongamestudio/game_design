@@ -12,7 +12,7 @@ func before_all() -> void:
 ## A regiment dict standing at a cell's centre (the pack is generated, so the
 ## test finds its cells by what they are, never by id).
 func _at_cell(id: int, naval: bool = false) -> Unit:
-	var c := MapTerrain.cell_center(repo, repo.cells[id])
+	var c := MapCoords.cell_center(repo, repo.cells[id])
 	return Unit.from_row({"regiment_code": "t", "kingdom_code": "t", "x": c.x, "y": c.y,
 		"is_naval": naval})
 
@@ -29,7 +29,7 @@ func _land_cell(pred: Callable) -> int:
 
 func test_cell_at_finds_the_cell_it_stands_in() -> void:
 	var id := _land_cell(func(_c: Dictionary) -> bool: return true)
-	assert_eq(MapEconomy.cell_at(repo, MapTerrain.cell_center(repo, repo.cells[id])), id)
+	assert_eq(MapEconomy.cell_at(repo, MapCoords.cell_center(repo, repo.cells[id])), id)
 
 ## The cached search (land cells' polygons and centres kept per repository)
 ## answers exactly what a search building them afresh does: the cell whose
@@ -62,7 +62,7 @@ func test_cell_at_agrees_with_an_uncached_search_everywhere() -> void:
 							want = id
 							found = true
 							continue
-						var d := p.distance_squared_to(MapTerrain.cell_center(repo, cell))
+						var d := p.distance_squared_to(MapCoords.cell_center(repo, cell))
 						if d < want_d:
 							want_d = d
 							want = id
@@ -123,11 +123,11 @@ func test_a_regiment_is_in_the_province_it_marched_into() -> void:
 	var home := reg.province_code
 	assert_eq(ArmyTerrain.province_of(repo, s, reg), home, "at its quarters, the pack's province")
 	var cell := _land_cell(func(c: Dictionary) -> bool:
-		var p := MapManors.province_of(repo, int(c["cell_id"]), s)
+		var p := s.land.province_of(int(c["cell_id"]))
 		return p != "" and p != home)
 	assert_ne(cell, -1)
-	var there := MapManors.province_of(repo, cell, s)
-	var m := MapCoords.pack_to_metres(repo, MapTerrain.cell_center(repo, repo.cells[cell]))
+	var there := s.land.province_of(cell)
+	var m := MapCoords.pack_to_metres(repo, MapCoords.cell_center(repo, repo.cells[cell]))
 	var entry := Regiment.edit_of(s, code)
 	entry.x_m = m.x
 	entry.y_m = m.y

@@ -13,8 +13,8 @@ func test_action_release_charges_once_and_replays_after_json() -> void:
 	var settled := _act("PRISONER_SETTLE", {"proposal_id": proposal.id})
 	assert_true(settled.ok, str(settled.to_dict()))
 	assert_eq(int(state.metrics.treasury), 8)
-	assert_eq(state.recent_outcomes.size(), 2)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	assert_eq(state.orders.recent_outcomes.size(), 2)
+	state = SuiteData.reloaded(state)
 	before = state.to_dict()
 	assert_eq(_act("PRISONER_PROPOSE", proposal).to_dict(), offered.to_dict())
 	assert_eq(_act("PRISONER_SETTLE", {"proposal_id": proposal.id}).to_dict(), settled.to_dict())
@@ -58,7 +58,7 @@ func test_response_uses_player_authority_and_is_paid_once() -> void:
 	var response := _act("PRISONER_RESPOND", params)
 	assert_true(response.ok, str(response.to_dict()))
 	assert_eq(int(state.metrics.treasury), 9)
-	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	state = SuiteData.reloaded(state)
 	var before := state.to_dict()
 	assert_eq(_act("PRISONER_RESPOND", params).to_dict(), response.to_dict())
 	params.accepted = false
@@ -106,7 +106,7 @@ func test_invalid_typed_response_and_outsider_settlement_are_atomic() -> void:
 	var before := state.to_dict()
 	assert_false(_act("PRISONER_RESPOND", {"proposal_id": proposal.id, "accepted": 1}).ok)
 	assert_eq(state.to_dict(), before)
-	PrisonerProposal.edit_of(state, proposal.id).frozen.required_parties = [buyer]
+	state.army.proposal_to_write(proposal.id).frozen.required_parties = [buyer]
 	before = state.to_dict()
 	assert_false(_act("PRISONER_SETTLE", {"proposal_id": proposal.id, "party": buyer}).ok)
 	assert_eq(state.to_dict(), before)
