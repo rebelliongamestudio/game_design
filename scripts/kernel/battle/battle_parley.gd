@@ -613,9 +613,9 @@ static func __after(repo: DataRepository, state: GameState, battle: Battle, duel
 	move_morale(state, battle.side(String(duel.winner)).codes(), morale, won, effects)
 	move_morale(state, battle.side(other_side(String(duel.winner))).codes(), -morale, lost, effects)
 	var prestige := int(repo.bal("duel_win_prestige"))
-	(state.characters[winner] as Character).change_attribute("prestige", prestige, won, state.tick)
+	Character.edit_of(state, winner).change_attribute("prestige", prestige, won, state.tick)
 	effects.append(BattleRite.Moved.of(BattleRite.Moved.PRESTIGE, winner, prestige, won))
-	(state.characters[loser] as Character).change_attribute("prestige", -prestige, lost, state.tick)
+	Character.edit_of(state, loser).change_attribute("prestige", -prestige, lost, state.tick)
 	effects.append(BattleRite.Moved.of(BattleRite.Moved.PRESTIGE, loser, -prestige, lost))
 	__charge(state, chosen_regard(repo, state, battle, String(duel.crown), String(duel.enemy)), effects)
 
@@ -633,7 +633,7 @@ static func move_morale(state: GameState, codes: Array, delta: int, reason: Dict
 
 
 static func move_opinion(state: GameState, id: String, delta: int, reason: Dictionary, effects: Array[BattleRite.Moved]) -> void:
-	(state.characters[id] as Character).change_opinion(delta, reason, state.tick)
+	Character.edit_of(state, id).change_opinion(delta, reason, state.tick)
 	effects.append(BattleRite.Moved.of(BattleRite.Moved.OPINION, id, delta, reason))
 
 

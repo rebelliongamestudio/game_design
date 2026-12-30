@@ -3,6 +3,7 @@ extends GutTest
 ## changed, brings it on a day inside the month (CourtHappenings).
 
 const SuiteData := preload("res://tests/suite_data.gd")
+const PoolMonths := preload("res://tests/kernel/pool_months.gd")
 
 const STEWARD := "char_steward"
 const CHAPLAIN := "char_chaplain"
@@ -79,32 +80,52 @@ func test_a_changed_cell_brings_it_on_a_day_of_the_engine() -> void:
 		var one := s.copy()
 		one.day = 15
 		__may_come("chance_event", when)
-		data.balance["event_pity_ticks"] = -1.0   # for certain, whatever its share
 		assert_not_null(TickEngine.new(data).resolve_day(one))
 		assert_eq(one.court.pending_event != null, when != HappeningRule.MONTH_END, when)
 
 
-## Drawn thirty times a month it comes as often in a month as drawn once.
-func test_a_months_chance_is_shared_out() -> void:
-	data.balance["event_pity_ticks"] = 1000.0
-	__may_come("chance_event", HappeningRule.ANY_DAY)
-	var months := 400
+## All its draws together bring a month an event with `event_base_chance`: a draw brings one just when the dice lie below
+## the share that adds up to it. How many come over whole reigns: tests/simulation/test_pool_months.gd.
+func test_the_draws_of_a_month_add_up_to_its_chance() -> void:
+	data.balance["event_base_chance"] = 0.2
+	for when: String in HappeningRule.EVERY:
+		__may_come("chance_event", when)
+		var draws := range(1, Calendar.DAYS_PER_TICK + 1).filter(data.happenings["chance_event"].comes_on).size()
+		var one := s.copy()
+		var came := 0
+		for i in 25 * draws:
+			one.rng = Rng.new(i)
+			var dice := Rng.new(i).randf()
+			events.draw_in(one)
+			var drawn := one.court.pending_event != null
+			if drawn != (1.0 - pow(1.0 - dice, draws) < 0.2):
+				fail_test("%s: dice %f, an event %s" % [when, dice, drawn])
+			if drawn:
+				came += 1
+				one = s.copy()
+		assert_gt(came, 0, when)
+
+
+## Whole reigns of the story: one a month at the most, and none on the days of a month whose turn opened an event.
+func test_a_month_has_one_event_and_none_beside_a_scene() -> void:
+	var plain := SuiteData.repo()   # as before_each has it: its campaign is built already
 	var came := 0
-	for i in months * Calendar.DAYS_PER_TICK:
-		came += int(events.draw(s) != null)
-		s.court.close_event()
-		var story := s.court.event_state_to_write()
-		story.once.clear()
-		story.cooldowns.clear()
-	assert_almost_eq(float(came) / months, data.bal("event_base_chance"), 0.09)
+	for when: String in [HappeningRule.TWICE, HappeningRule.ANY_DAY]:
+		var reign := SuiteData.campaign(plain, 42)
+		__may_come("chance_event", when)
+		for month in PoolMonths.of_a_reign(data, reign):
+			assert_lte(month.at_the_turn + month.on_the_days, 1, when)
+			assert_true(month.on_the_days == 0 or not month.opened_by_the_turn, when)
+			came += month.on_the_days
+	assert_gt(came, 0, "the days brought some")
 
 
 func test_no_event_is_drawn_while_one_waits() -> void:
-	data.balance["event_pity_ticks"] = -1.0
+	data.balance["event_base_chance"] = 1.0
 	s.court.open_event(PendingEvent.of("ev_test"))
 	var dice := s.rng.to_dict()
-	assert_null(events.draw(s))
-	assert_eq(s.rng.to_dict(), dice)
+	events.draw_in(s)
+	assert_eq([PendingEvent.id_of(s.court.pending_event), s.rng.to_dict()], ["ev_test", dice])
 
 
 func test_a_tie_comes_on_a_day_and_one_a_month() -> void:
@@ -112,7 +133,7 @@ func test_a_tie_comes_on_a_day_and_one_a_month() -> void:
 		for i in 9:
 			for who: String in pair:
 				var delta := 3 if who == CHANCELLOR else -3
-				s.characters[who].change_opinion(delta, Msg.make(OpinionDrift.REASON, {"label": "the salt duty %s" % pair[0],
+				Character.edit_of(s, who).change_opinion(delta, Msg.make(OpinionDrift.REASON, {"label": "the salt duty %s" % pair[0],
 					"stance": "approves" if delta > 0 else "opposes", "axis": "militarism"}), s.tick)
 	var formed := func() -> int: return s.people.relationships.filter(func(tie: Tie) -> bool:
 		return tie.log.any(func(line: Change.Entry) -> bool: return Msg.key_of(line.reason) in CourtTies.REASONS)).size()
@@ -131,12 +152,12 @@ func test_a_tie_comes_on_a_day_and_one_a_month() -> void:
 func test_a_faction_forms_and_ends_on_a_day() -> void:
 	s.tick = int(data.bal("faction_found_from_tick"))
 	for who: String in [STEWARD, CHAPLAIN]:
-		var c: Character = s.characters[who]
+		var c := Character.edit_of(s, who)
 		c.opinion = 35
 		c.change_opinion(-45, Msg.make(OpinionDrift.REASON, {"label": "the levy", "stance": "opposes", "axis": "militarism"}), s.tick)
 	__ask("faction_forms")
 	assert_true(FactionSystem.stands(s, "war_weary"))
-	s.characters[STEWARD].opinion = 100
+	Character.edit_of(s, STEWARD).opinion = 100
 	__ask("faction_ends", 13)
 	assert_false(FactionSystem.stands(s, "war_weary"), "its leader has made his peace")
 
@@ -156,6 +177,16 @@ func test_a_faction_moves_on_a_day_one_stage_a_month() -> void:
 	s.tick += 1
 	__ask("faction_moves", 1)
 	assert_eq(rank.call(), was - 2)
+
+
+## Another scene that is due waits for its council: what the day has laid is what opens.
+func test_a_scene_laid_on_a_day_opens_before_one_that_was_due() -> void:
+	FactionSystem.found(data, s, DUKES, "petition", 75, ["char_lady_corina"])
+	s.tick = 16
+	s.court.event_state_to_write().scheduled = [EventState.Beat.new("c0_22", 16)]
+	__ask("faction_moves")
+	assert_string_starts_with(PendingEvent.id_of(s.court.pending_event), "c0_23", "the petition")
+	assert_eq(s.court.event_state.scheduled.map(func(beat: EventState.Beat) -> String: return beat.event_id), ["c0_22"])
 
 
 func test_a_story_ends_on_a_day_and_its_scene_opens() -> void:

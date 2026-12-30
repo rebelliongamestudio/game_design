@@ -538,7 +538,7 @@ func test_a_regiment_defending_a_besieged_town_is_refused_and_not_sent() -> void
 	HostIntent.turn(repo, st, host, "SIEGE", "test")
 	record.target_kind = "town"
 	record.target_id = town
-	EnemyHostMarch.ensure_deployments(repo, st)
+	EnemyHostMarch._ensure_deployments(repo, st)
 	assert_true(SiegeGround.besieged(repo, st, town), "besieged")
 	assert_eq(ArmyGround.garrison_town(repo, st, code), town)
 	var req := ActionRequest.make("HOUSE_SEND_HOME", {"house": "Harrow", "regiments": [code]})
@@ -781,7 +781,7 @@ func test_sending_home_one_at_a_time_gives_five_once() -> void:
 func test_sending_the_houses_men_home_is_one_decision_a_month_to_the_marshal() -> void:
 	var two := _serving(s.absolute_day() - 10, 30)
 	_summoned(10)
-	var marshal: Character = s.characters[s.council["marshal"]]
+	var marshal := Character.edit_of(s, s.council["marshal"])
 	marshal.opinion = 0
 	var sys := ActionSystem.new(data)
 	assert_true(sys.execute(ActionRequest.make("HOUSE_SEND_HOME", {"house": "Harrow", "regiments": [two[0]]}), s).ok)

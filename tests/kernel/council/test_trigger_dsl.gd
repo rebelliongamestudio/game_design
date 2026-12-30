@@ -81,8 +81,8 @@ func test_host_hungry_is_under_the_low_days() -> void:
 func _give_unique_trait(person_id: String, trait_code: String) -> void:
 	assert_true(data.traits.has(trait_code), "fixture uses an authored trait")
 	assert_true(s.characters.has(person_id), "fixture uses a campaign person")
-	for person: Character in s.characters.values(): person.traits.erase(trait_code)
-	s.characters[person_id].traits.append(trait_code)
+	for id: String in s.characters.keys(): Character.edit_of(s, id).traits.erase(trait_code)
+	Character.edit_of(s, person_id).traits.append(trait_code)
 
 func test_trait_at_court_excludes_unappointed_people_even_of_the_royal_family() -> void:
 	for person_id: String in ["char_king_osric", "char_captain_hale", "char_princess"]:

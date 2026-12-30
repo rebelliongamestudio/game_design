@@ -77,7 +77,7 @@ static func key_of(state: GameState) -> int:
 	return hash(held)
 
 
-## The host that holds the town now: a garrison left behind (EnemyGarrison.move_on).
+## The host that holds the town now: a garrison left behind (EnemyGarrison._move_on).
 func hand_to(holder: String) -> void:
 	touch()
 	host = holder

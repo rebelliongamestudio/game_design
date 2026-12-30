@@ -336,7 +336,7 @@ static func _council_gain(repo: DataRepository, state: GameState, town: String, 
 			continue
 		var axis := OpinionDrift.dominant_axis(sig, c.ideology) if not sig.is_empty() else "realm"
 		var reason := Msg.make("opinion.reason.town_taken", {"town": town, "kingdom": kingdom, "stance": "supports", "axis": axis})
-		c.change_opinion(delta, reason, state.tick)
+		Character.edit_of(state, id).change_opinion(delta, reason, state.tick)
 		out.append(Change.OfOpinion.new(id, delta, reason))
 	return out
 
@@ -493,7 +493,7 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 	elif record.target_kind != EnemyHost.KIND_TOWN \
 			or not target_held(repo, state, EnemyHost.KIND_TOWN, town):
 		# the town is no longer the crown's (it rose with the rebels, say): nothing to besiege, nothing to
-		# take; each host looks for another tomorrow (EnemyAi.think)
+		# take; each host looks for another tomorrow (EnemyAi._think)
 		for x: String in hosts:
 			HostIntent.turn(repo, state, x, EnemyHost.MODE_ADVANCE, "the town is no longer the enemy's to take")
 			state.force.host_to_write(x).choose_again()

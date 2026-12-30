@@ -302,7 +302,7 @@ func __seal() -> WaxSeal:
 
 
 func test_somebody_is_asked_to_the_empty_chair_by_the_seal() -> void:
-	session.fixture(func(s: GameState) -> void: (s.characters["char_guildmaster_tessa"] as Character).opinion = -20)
+	session.fixture(func(s: GameState) -> void: Character.edit_of(s, "char_guildmaster_tessa").opinion = -20)
 	var seal := __seal()
 	assert_eq(seal.chairs(), ["chancellor"] as Array[String])
 	var at: Vector2 = seal.mini_centres()[seal.council_ids().size()]
@@ -335,7 +335,7 @@ func test_somebody_is_asked_to_the_empty_chair_by_the_seal() -> void:
 func test_a_chair_with_nobody_to_ask_says_so() -> void:
 	session.fixture(func(s: GameState) -> void:
 		for row in session.kernel.data.candidates:
-			(s.characters[row.candidate] as Character).seat = "chaplain")
+			Character.edit_of(s, row.candidate).seat = "chaplain")
 	var seal := __seal()
 	assert_eq(seal.chairs(), ["chancellor"] as Array[String])
 	var at: Vector2 = seal.mini_centres()[seal.council_ids().size()]

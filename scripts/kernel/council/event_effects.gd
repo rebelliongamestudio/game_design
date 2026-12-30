@@ -85,12 +85,12 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				# attribute:<who>:<name>:<delta>:<reason> — a role-level metric.
 				var who := _resolve(p[1], state)
 				if who != "":
-					state.characters[who].change_attribute(p[2], int(p[3]), why, state.tick)
+					Character.edit_of(state, who).change_attribute(p[2], int(p[3]), why, state.tick)
 					results.append(Change.OfAttribute.new(who, p[2], int(p[3]), why))
 			"opinion":
 				var id := _resolve(p[1], state)
 				if id != "" and not (id == adviser and int(p[2]) < 0):
-					state.characters[id].change_opinion(int(p[2]), why, state.tick)
+					Character.edit_of(state, id).change_opinion(int(p[2]), why, state.tick)
 					var opinion := Change.OfOpinion.new(id, int(p[2]), why)
 					opinion.kind = "opinion"
 					results.append(opinion)
@@ -274,7 +274,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				# under the king's eye. One who is held already gives no result.
 				var taken := _resolve(p[1], state)
 				if taken != "" and not state.characters[taken].is_held() and not MilitaryIndex.is_dead(state, taken):
-					state.characters[taken].hold(true)
+					Character.edit_of(state, taken).hold(true)
 					Deeds.note(state, Deeds.IMPRISONED, taken)
 					results.append(Effect.Deed.new("hold", "", taken, why))
 			"free":
@@ -282,7 +282,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				# finds them again is `return_court`'s to say.
 				var freed := _resolve(p[1], state)
 				if freed != "" and state.characters[freed].is_held():
-					state.characters[freed].hold(false)
+					Character.edit_of(state, freed).hold(false)
 					results.append(Effect.Deed.new("free", "", freed, why))
 			"go_over":
 				# go_over:<who>:<faction>:<commitment>:<reason> — a person leaves the
@@ -310,7 +310,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				# holds it against the crown. It happens once.
 				var late := _resolve(p[1], state)
 				if late != "" and not MilitaryIndex.is_dead(state, late):
-					var d: Character = state.characters[late]
+					var d := Character.edit_of(state, late)
 					d.hold(false)
 					d.change_attribute("health", -int(d.attributes.get("health", 0)), why, state.tick)
 					var post := MilitaryRoster.person_died(data, state, late, why)

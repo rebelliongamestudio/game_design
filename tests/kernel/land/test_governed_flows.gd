@@ -25,7 +25,7 @@ func before_each() -> void:
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
 
 func _govern(seat: String, skill: String, value: int, traits: Array) -> Character:
-	var c: Character = s.characters[String(s.council[seat])]
+	var c := Character.edit_of(s, String(s.council[seat]))
 	c.skills[skill] = value
 	c.opinion = 50
 	c.traits = traits

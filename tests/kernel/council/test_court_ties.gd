@@ -17,7 +17,7 @@ var state: GameState
 func before_each() -> void:
 	data = SuiteData.repo()
 	state = SuiteData.campaign(data, 42)
-	state.characters[CORINA].skills["sk_intrigue"] = 0   # her eye on a seat has a test of its own
+	Character.edit_of(state, CORINA).skills["sk_intrigue"] = 0   # her eye on a seat has a test of its own
 
 
 ## The king decides `times` times this month: a decision both `one` and `other` care about, on
@@ -26,7 +26,7 @@ func _decide(one: String, other: String, alike: bool, times := 1, what := "the s
 	for i in times:
 		for who: String in [one, other]:
 			var delta := 3 if who == one or alike else -3
-			state.characters[who].change_opinion(delta, Msg.make(OpinionDrift.REASON, {"label": what,
+			Character.edit_of(state, who).change_opinion(delta, Msg.make(OpinionDrift.REASON, {"label": what,
 				"stance": "approves" if delta > 0 else "opposes", "axis": "militarism"}), state.tick)
 
 
@@ -88,7 +88,7 @@ func test_two_ministers_of_one_mind_become_friends_after_months_together() -> vo
 
 
 func test_tempers_that_do_not_go_together_make_no_friends() -> void:
-	state.characters[CHAPLAIN].attributes["temper"] = 90
+	Character.edit_of(state, CHAPLAIN).attributes["temper"] = 90
 	state.tick = 1
 	_decide(CHANCELLOR, CHAPLAIN, true, 9)
 	state.tick = 6
@@ -98,9 +98,9 @@ func test_tempers_that_do_not_go_together_make_no_friends() -> void:
 func test_a_courtier_with_the_skill_for_a_seat_is_a_rival_of_the_one_who_sits() -> void:
 	var skill: int = state.characters[QUILL].skills["sk_intrigue"]
 	state.tick = 5
-	state.characters[CORINA].skills["sk_intrigue"] = skill - 4
+	Character.edit_of(state, CORINA).skills["sk_intrigue"] = skill - 4
 	assert_eq(CourtTies.settle_month(data, state).size(), 0, "too far below him")
-	state.characters[CORINA].skills["sk_intrigue"] = skill - 3
+	Character.edit_of(state, CORINA).skills["sk_intrigue"] = skill - 3
 	CourtTies.settle_month(data, state)
 	assert_eq([_tie(CORINA, QUILL), _tie(QUILL, CORINA)], [Tie.RIVAL, Tie.RIVAL])
 	assert_ne(Tie.edge(state, CORINA, QUILL).why(), Tie.edge(state, QUILL, CORINA).why(), "each has a reason of their own")
@@ -134,8 +134,8 @@ func test_an_older_tie_stands_and_an_acquaintance_becomes_more() -> void:
 
 
 func test_who_has_gone_from_the_court_makes_no_ties() -> void:
-	state.characters[CORINA].skills["sk_intrigue"] = 20
-	state.characters[CORINA].flags.append(Character.LEFT_COURT)
+	Character.edit_of(state, CORINA).skills["sk_intrigue"] = 20
+	Character.edit_of(state, CORINA).flags.append(Character.LEFT_COURT)
 	state.tick = 5
 	assert_eq(CourtTies.settle_month(data, state).size(), 0)
 

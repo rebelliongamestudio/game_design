@@ -5,12 +5,13 @@ extends NewsListener
 const NAME := "enemy"
 
 
+## The name the bus keeps its inbox under.
 func subject() -> String:
 	return NAME
 
 
 ## The units that left a battle since the raids' last day.
-static func units_left(state: GameState) -> Array[UnitLeft]:
+static func _units_left(state: GameState) -> Array[UnitLeft]:
 	var out: Array[UnitLeft] = []
 	for news in NewsBus.collect(state, NAME):
 		if news is UnitLeft:

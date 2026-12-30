@@ -196,7 +196,7 @@ static func decree_opinions(repo: DataRepository, state: GameState, law: String,
 			if delta == 0 or (delta < 0 and id == adviser):
 				continue
 			var reason := Msg.make("opinion.reason.decreed_development", {"law": law, "stance": "favours" if delta > 0 else "opposes", "dev_axis": axis})
-			c.change_opinion(delta, reason, state.tick)
+			Character.edit_of(state, id).change_opinion(delta, reason, state.tick)
 			out.append(Change.OfOpinion.new(id, delta, reason))
 	return out
 

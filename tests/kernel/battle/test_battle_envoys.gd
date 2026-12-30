@@ -62,7 +62,7 @@ func _answer(f: Dictionary, choice: String) -> Dictionary:
 
 
 func _seat(f: Dictionary, seat: String, boldness: int) -> Character:
-	var c: Character = f.state.characters[String(f.state.council[seat])]
+	var c := Character.edit_of(f.state, String(f.state.council[seat]))
 	c.attributes["boldness"] = boldness
 	return c
 
@@ -165,7 +165,7 @@ func test_a_main_host_paid_keeps_a_truce_and_does_not_go_home() -> void:
 func test_the_guard_of_a_camp_keeps_a_truce_where_it_stands() -> void:
 	var f := _field(RaidHost.ROLE_MAIN)
 	_mind(f, "truce", true)
-	var guard := EnemyGarrison.key_of(f.host, EnemyGarrison.CAMP)
+	var guard := EnemyGarrison._key_of(f.host, EnemyGarrison._CAMP)
 	EnemyHost.row_of(f.repo, f.state, f.host).start_px = MapCoords.metres_to_pack(f.repo, f.state.foes[f.foe].at())
 	EnemyAi.raise(f.state, guard, EnemyHost.make(EnemyHost.MODE_ASSEMBLE, "", "", f.state.absolute_day(), f.host))
 	Regiment.edit_of(f.state, f.foe).host = guard
@@ -246,7 +246,7 @@ func test_a_starving_weak_enemy_asks_a_truce_and_a_strong_bold_one_offers_nothin
 	var f := _field(RaidHost.ROLE_MAIN)
 	_to_parley(f)
 	var battle: Battle = f.state.battles[0]
-	var chief: Character = f.state.characters[BattleEnvoys.speaker(f.repo, f.state, battle, BattleParley.other_side(BattleParley.crown_side(f.state, battle)))]
+	var chief := Character.edit_of(f.state, BattleEnvoys.speaker(f.repo, f.state, battle, BattleParley.other_side(BattleParley.crown_side(f.state, battle))))
 	battle.talk.rites = null
 	var theirs := Regiment.edit_of(f.state, f.foe)
 	theirs.supplies = 0

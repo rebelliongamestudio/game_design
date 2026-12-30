@@ -67,7 +67,7 @@ static func __answer(repo: DataRepository, state: GameState, who: String, spymas
 	findings.who = who
 	if overheard:
 		findings.heard = int(repo.bal("inquiry_heard_opinion"))
-		(state.characters[who] as Character).change_opinion(findings.heard, Msg.make("opinion.reason.inquired"), state.tick)
+		Character.edit_of(state, who).change_opinion(findings.heard, Msg.make("opinion.reason.inquired"), state.tick)
 	if quality < int(repo.bal("spy_text_threshold")):
 		__file(repo, state, InquiryLetter.unclear(repo, state, findings))
 		return

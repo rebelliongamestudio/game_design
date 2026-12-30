@@ -90,9 +90,9 @@ func test_each_member_the_king_sees_with_what_moves_him() -> void:
 	assert_string_contains(rows[1], "determined")
 	assert_string_contains(rows[2], "could be won back")
 	assert_string_contains(rows[2], Words.say(NameAnswers.of(data, s), "card.signed", {"figure_signed": int(s.characters[EDGAR].opinion)}))
-	s.characters[EDGAR].opinion = -60
+	Character.edit_of(s, EDGAR).opinion = -60
 	assert_string_contains(__rows("faction_member")[2], "going further each month")
-	s.characters[EDGAR].opinion = 60
+	Character.edit_of(s, EDGAR).opinion = 60
 	assert_string_contains(__rows("faction_member")[2], "cooling")
 
 
@@ -100,7 +100,7 @@ func test_a_hidden_member_leaves_no_trace_on_the_page() -> void:
 	assert_false(__all_words().contains("Victoria"))
 	var strength := __rows("faction_strength")
 	__party().members[QUEEN].commitment = 100
-	s.characters[QUEEN].skills["sk_intrigue"] = 60
+	Character.edit_of(s, QUEEN).skills["sk_intrigue"] = 60
 	assert_eq(__rows("faction_strength"), strength, "her weight does not show either")
 	FactionSystem.commit(s, PARTY, QUEEN, -90, "she thought better of it")
 	FactionCourse.settle_month(data, s)

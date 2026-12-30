@@ -96,13 +96,13 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 			if wanted: state.council[value.get_slice(":", 0)] = value.get_slice(":", 1)
 			else: state.council.erase(value.get_slice(":", 0))
 		"held":   # in a cell, as every scene that asks has it: gone from the court as well
-			(state.characters[value] as Character).hold(wanted)
+			Character.edit_of(state, value).hold(wanted)
 			if wanted: CouncilSeats.vacate(state, value)
 			else: CouncilSeats.come_back(state, value)
 		"trait_at_court", "trait_of":
 			var who := String(state.council.get(value.get_slice(":", 0), value.get_slice(":", 0))) if name == "trait_of" else String(state.council.values()[0])
-			if who != "" and wanted: state.characters[who].traits.append(value.get_slice(":", 1) if name == "trait_of" else value)
-			elif who != "": state.characters[who].traits.erase(value.get_slice(":", 1))
+			if who != "" and wanted: Character.edit_of(state, who).traits.append(value.get_slice(":", 1) if name == "trait_of" else value)
+			elif who != "": Character.edit_of(state, who).traits.erase(value.get_slice(":", 1))
 		"in_debt":
 			state.loans = []
 			if wanted: CrownLoans.borrow(repo, state, CrownLoans.GUILDS, 1000,
@@ -112,7 +112,7 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 		"opinion>":
 			var thinks := value.get_slice(":", 0)
 			thinks = String(state.council.get(thinks, thinks))
-			if state.characters.has(thinks): state.characters[thinks].opinion = int(value.get_slice(":", 1)) - (0 if wanted else 1)
+			if state.characters.has(thinks): Character.edit_of(state, thinks).opinion = int(value.get_slice(":", 1)) - (0 if wanted else 1)
 		"arc":
 			state.court.story(value.get_slice(":", 0)).end(value.get_slice(":", 1) if wanted else "", state.tick, {})
 		"works_begun", "works_going_up":
@@ -143,7 +143,7 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 
 static func __seat(state: GameState, seat: String) -> void:
 	for id: String in state.characters:
-		var c: Character = state.characters[id]
+		var c := Character.edit_of(state, id)
 		if c.seat == "" and c.category in ["minister", "noble"] and not Character.LEFT_COURT in c.flags:
 			c.seat = seat
 			state.council[seat] = id

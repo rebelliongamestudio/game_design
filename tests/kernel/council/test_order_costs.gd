@@ -41,7 +41,7 @@ func test_cost_detection_reads_polarity() -> void:
 
 func test_direct_opinion_losses_count_through_the_snapshot() -> void:
 	var before := OrderCosts.snapshot_opinions(state)
-	state.characters["char_marshal"].change_opinion(-4, "test", 0)
+	Character.edit_of(state, "char_marshal").change_opinion(-4, "test", 0)
 	assert_true(OrderCosts.has_cost(data, state, [], [], before))
 
 func test_charge_applies_the_row_with_its_reason() -> void:

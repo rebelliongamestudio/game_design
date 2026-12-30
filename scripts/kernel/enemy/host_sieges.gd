@@ -26,7 +26,7 @@ extends RefCounted
 ##  3. a HOLD host whose town's manor another house holds again (taken back),
 ##     or with no live column left, RETREATs; a host that took a town and
 ##     holds it no more gives the manors back (liberated), and burns what it cannot carry of the
-##     town's stores unless it was beaten there (EnemyHostMarch.empty_town);
+##     town's stores unless it was beaten there (EnemyHostMarch._empty_town);
 ##  4. a host that left its siege any other way (beaten, hungry: EnemyAi) has
 ##     it told once as lifted.
 ## Every change of mode is HostIntent's, which tells it itself. Returned is the sieges' own news; after a siege_fallen comes its
@@ -34,8 +34,8 @@ extends RefCounted
 static func settle_day(repo: DataRepository, state: GameState, battle_events: Array[BattleNews] = []) -> Array[WarNews]:
 	var events: Array[WarNews] = []
 	var besieged := TownMilitia.listed(state)
-	EnemyHostMarch.ensure_deployments(repo, state)
-	follow_main(repo, state)
+	EnemyHostMarch._ensure_deployments(repo, state)
+	_follow_main(repo, state)
 	for h: String in EnemyHost.host_codes(state):
 		var record := EnemyHost.of(state, h)
 		var mode := record.mode
@@ -43,14 +43,14 @@ static func settle_day(repo: DataRepository, state: GameState, battle_events: Ar
 			var town := record.target_id
 			if SiegeGround.lead_of(repo, state, town) == h or record.target_kind != EnemyHost.KIND_TOWN:
 				for x: String in SiegeSystem.siege_day(repo, state, h, "", battle_events, events):
-					EnemyAi.march_host(repo, state, x)
+					EnemyAi._march_host(repo, state, x)
 		elif mode == EnemyHost.MODE_DEPLOYING:
 			continue
 		elif mode == EnemyHost.MODE_HOLD:
 			__hold_day(repo, state, h, events)
 		else:
 			if SiegeSystem.occupation_of_host(state, h) != null:
-				EnemyHostMarch.empty_town(repo, state, h)
+				EnemyHostMarch._empty_town(repo, state, h)
 				SiegeSystem.liberate(repo, state, h, mode.to_lower(), events)
 			if Siege.of_host(state, h) != null:
 				SiegeSystem.lifted(repo, state, h, mode.to_lower(), events)
@@ -66,7 +66,7 @@ static func settle_day(repo: DataRepository, state: GameState, battle_events: Ar
 ## when the main host goes home. Run by settle_day and again at the end of
 ## EnemyAi.step_day, so a reserve follows its main host home the SAME day,
 ## before the day's battles (a host going home strikes no more blows).
-static func follow_main(repo: DataRepository, state: GameState) -> void:
+static func _follow_main(repo: DataRepository, state: GameState) -> void:
 	var lead := EnemyHost.main_host(repo, state)
 	if lead == "":
 		return

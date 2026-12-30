@@ -9,7 +9,7 @@ var tier: Dictionary
 func before_each() -> void:
 	repo = SuiteData.repo()
 	repo.balance["recruitment_eligible_permille"] = 1000
-	state = GameState.new()
+	state = SuiteData.blank(repo)
 	state.rng = Rng.new(42)
 	state.metrics = GameState.default_metrics(repo)
 	origins.assign(repo.provinces.keys().slice(0, 2))
@@ -26,7 +26,7 @@ func before_each() -> void:
 			state.regiments[code] = entry
 		else:
 			state.foes[code] = entry
-		state.world[_path(i)] = 2000
+		state.land.set_people(origins[i], "rural_population", 2000)
 		assert_true(Roster.mobilize(repo, state, "raise:" + code, [MilitaryCohort.of(code, code, origins[i], "rural_population", "commoner", count)], "test enlistment").is_ok())
 	tier = {"attacker_loss_permille": 100, "defender_loss_permille": 250,
 		"wounded_share_permille": 600, "attacker_morale": -8, "defender_morale": -12}
@@ -60,7 +60,7 @@ func test_both_sides_commit_personnel_and_origin_deaths_together() -> void:
 	assert_eq(int(state.regiments["a"].dead), 0, "legacy state is not a second writable casualty ledger")
 
 func test_defender_population_failure_changes_neither_side() -> void:
-	state.world[_path(1)] = 399
+	state.land.set_people(origins[1], "rural_population", 399)
 	var before := SaveLoad.state_hash(state)
 	assert_true(_round().has("error"))
 	assert_eq(SaveLoad.state_hash(state), before)
@@ -87,7 +87,7 @@ func test_zero_loss_round_records_morale_once() -> void:
 	assert_eq(SaveLoad.state_hash(state), before)
 
 func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
-	state.world[_path(1)] = 399
+	state.land.set_people(origins[1], "rural_population", 399)
 	repo.battle_outcomes = [SuiteData.filled(RoundTier.new(), tier)]
 	SuiteData.filled(repo.battle_outcomes[0], {"tier": "draw", "eff_max": 1000})
 	state.battles = [Battle.from_dict({"id": 1, "att": {"units": ["a"], "order": {"kind": "attack"}}, "def": {"units": ["b"], "order": {"kind": "hold"}}, "rounds": 0,
@@ -118,6 +118,8 @@ func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 	assert_eq(StateRecord.save_table(state.military_cohorts), StateRecord.save_table(before.military_cohorts))
 	assert_eq(state.metrics, before.metrics)
 	assert_eq(state.world, before.world)
+	for origin: String in origins:
+		assert_eq(state.land.people_of(origin, "rural_population"), before.land.people_of(origin, "rural_population"))
 	assert_not_null(state.battles[0].pending_round, "the failed round retains its one saved RNG draw")
 	var held := SaveLoad.state_hash(state)
 	assert_eq(TickEngine.new(repo).resolve_day(state).status, "error")

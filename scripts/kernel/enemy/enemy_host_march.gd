@@ -9,33 +9,33 @@ extends RefCounted
 ## and what its road brings a host (HostRoad) come first, so that it eats today's bread today; then the day's hunger.
 ## A road cut today or open again is told (HostNews.Food), of a host that is at war still: one beaten to the last man or on its way home has no more use for it.
 static func eat_day(repo: DataRepository, state: GameState) -> void:
-	HostHunger.forage_day(repo, state)
+	HostHunger._forage_day(repo, state)
 	var foes: SupplyLines.Foes = null
 	for code: String in EnemyHost.host_codes(state):
 		var host := EnemyHost.of(state, code)
 		var mind := state.enemy.mind_of(code)
-		if not mind.eats_today(state.absolute_day()):
+		if not mind._eats_today(state.absolute_day()):
 			continue
 		if HostRoad.has_one(repo, state, code):
 			if foes == null:
 				foes = HostRoad.blockers(repo, state)   # nobody moves while the hosts eat
 			var was := mind.cut
-			var fed := bring_food(repo, state, code, foes)
+			var fed := _bring_food(repo, state, code, foes)
 			var cut := state.enemy.mind_of(code).cut
 			if (was == null) != (cut == null) and host.mode in EnemyHost.TARGETING and HostRoad.lead_of(repo, state, code) != "":
 				var road: HostNews.Food = HostNews.of(HostNews.FOOD, code, state.absolute_day())
 				road.news = EnemyFood.OPEN if cut == null else EnemyFood.CUT
 				road.by = was.by if cut == null else cut.by
 				NewsBus.post(repo, state, HostTold.of(road))
-			_eat(repo, state, code, int(repo.bal("host_half_ration_permille")) if host.is_weak() else 1000)
-			HostHunger.settle_day(repo, state, code, fed)
+			__eat(repo, state, code, int(repo.bal("host_half_ration_permille")) if host.is_weak() else 1000)
+			HostHunger._settle_day(repo, state, code, fed)
 		else:
-			_eat(repo, state, code)
-		state.enemy.mind_to_write(code).ate(state.absolute_day())
+			__eat(repo, state, code)
+		state.enemy.mind_to_write(code)._ate(state.absolute_day())
 
 ## Today's wagons come to `host` (HostRoad), past what of the crown's stands on its road (`foes`, HostRoad.blockers); a cut
 ## begun or ended is noted on its mind. The columns that were brought their day's whole ration, code -> true.
-static func bring_food(repo: DataRepository, state: GameState, host: String, foes: SupplyLines.Foes) -> Dictionary[String, bool]:
+static func _bring_food(repo: DataRepository, state: GameState, host: String, foes: SupplyLines.Foes) -> Dictionary[String, bool]:
 	var road := HostRoad.of(repo, state, host, foes)
 	__note_cut(repo, state, host, road)
 	return HostRoad.deliver_day(repo, state, host, road)
@@ -45,23 +45,23 @@ static func __note_cut(repo: DataRepository, state: GameState, host: String, roa
 	var was := state.enemy.mind_of(host).cut
 	if road == null or road.cut == null:
 		if was != null:
-			state.enemy.mind_to_write(host).road_open()
+			state.enemy.mind_to_write(host)._road_open()
 		return
 	var at := MapCoords.pack_to_metres(repo, road.cut.at)
 	if was == null or was.at() != at or was.by != road.cut.unit:
-		state.enemy.mind_to_write(host).road_cut(at, road.cut.unit)
+		state.enemy.mind_to_write(host)._road_cut(at, road.cut.unit)
 
 
 ## A day's meal for every foe of the host (ArmyStores.eat_one), `permille` of a whole one.
-static func _eat(repo: DataRepository, state: GameState, host_code: String, permille := 1000) -> void:
+static func __eat(repo: DataRepository, state: GameState, host_code: String, permille := 1000) -> void:
 	for c: String in EnemyHost.regiments_of(state, host_code):
 		var reg := Units.row(repo, c, state)
-		if reg != null and not EnemyMuster.fed_by_the_land(repo, state, host_code, c):
+		if reg != null and not EnemyMuster._fed_by_the_land(repo, state, host_code, c):
 			ArmyStores.eat_one(repo, state, reg, Regiment.edit_of(state, c), permille)
 
 ## `host` leaves the town it holds of its own will: its columns there fill their trains from the town's stores, and burn
 ## what they cannot carry. A host beaten there has no time for it, and the crown finds the stores as they are.
-static func empty_town(repo: DataRepository, state: GameState, host: String) -> void:
+static func _empty_town(repo: DataRepository, state: GameState, host: String) -> void:
 	var held := SiegeSystem.occupation_of_host(state, host)
 	if held == null or held.stores <= 0 or state.enemy.mind_of(host).field_lost_day >= 0:
 		return
@@ -80,7 +80,7 @@ static func empty_town(repo: DataRepository, state: GameState, host: String) -> 
 
 
 ## Each of the host's columns has at least the supplies it would start a campaign with, off the land: the rebels'.
-static func fill_stores(repo: DataRepository, state: GameState, host: String) -> void:
+static func _fill_stores(repo: DataRepository, state: GameState, host: String) -> void:
 	for code: String in ArmySystem.live_regiments(repo, state, host):
 		var full := ArmySystem.starting_state(repo, Units.row(repo, code, state), state)
 		var entry := Regiment.edit_of(state, code)
@@ -88,14 +88,14 @@ static func fill_stores(repo: DataRepository, state: GameState, host: String) ->
 
 
 ## Whether `code` marches for a place outside `town`: it is on an errand (HostErrands), and does not stop there.
-static func bound_elsewhere(repo: DataRepository, state: GameState, code: String, town: String) -> bool:
+static func _bound_elsewhere(repo: DataRepository, state: GameState, code: String, town: String) -> bool:
 	var column := state.foes[code]
 	return column.order == ArmySystem.ORDER_MARCH and not MapCoords.within_m(Vector2i(column.dest_x_m, column.dest_y_m),
 		MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, town), int(round(CampSlots.town_reach_m(repo, town))))
 
 
 ## Stop only arrived columns; distant frozen routes keep their daily budget.
-static func station_at_town(repo: DataRepository, state: GameState, code: String,
+static func _station_at_town(repo: DataRepository, state: GameState, code: String,
 		town: String, occupation: String) -> bool:
 	if Battle.of(state, code) != null or state.foes[code].tie.disengaging != 0:
 		return false
@@ -114,7 +114,7 @@ static func station_at_town(repo: DataRepository, state: GameState, code: String
 
 ## One nearest available column takes possession of an abandoned siege target.
 ## Other camps hold; equal distances use stable code order.
-static func occupation_column(repo: DataRepository, state: GameState, host: String, to: Vector2i) -> String:
+static func _occupation_column(repo: DataRepository, state: GameState, host: String, to: Vector2i) -> String:
 	var chosen := ""
 	var best := 0
 	for c: String in ArmySystem.live_regiments(repo, state, host):
@@ -133,28 +133,28 @@ static func occupation_column(repo: DataRepository, state: GameState, host: Stri
 ## A host that is at a siege and has no deployment yet gets one, from where its columns really stand, and the town's
 ## record is opened when it has none (SiegeOpening), as for a siege already running. No time passes and no day's cursor
 ## is touched. Called before the day's battles; in a reign that is played every such host has its deployment already.
-static func ensure_deployments(repo: DataRepository, state: GameState) -> void:
+static func _ensure_deployments(repo: DataRepository, state: GameState) -> void:
 	var begun: Array[String] = []
 	for h: String in EnemyHost.host_codes(state):
 		var found := EnemyHost.of(state, h)
 		if found.mode not in [EnemyHost.MODE_DEPLOYING, EnemyHost.MODE_SIEGE] or found.deployment != null:
 			continue
 		begun.append(h)
-		start_deployment(repo, state, h)
+		_start_deployment(repo, state, h)
 		if EnemyHost.of(state, h).mode == EnemyHost.MODE_SIEGE:
 			HostIntent.turn(repo, state, h, EnemyHost.MODE_DEPLOYING, "restoring deployment from actual column positions")
-		update_deployment(repo, state, h)
+		_update_deployment(repo, state, h)
 	for h in begun:
 		SiegeOpening.ensure_for(repo, state, h, false)
 
 
-static func start_deployment(_repo: DataRepository, state: GameState, host: String) -> void:
+static func _start_deployment(_repo: DataRepository, state: GameState, host: String) -> void:
 	state.force.host_to_write(host).start_deployment(state.absolute_day())
 
 
 ## Establishing a siege is a physical deployment, not a roll call of every
 ## original column. Late columns keep marching and contribute only on arrival.
-static func update_deployment(repo: DataRepository, state: GameState, host: String) -> void:
+static func _update_deployment(repo: DataRepository, state: GameState, host: String) -> void:
 	var town := EnemyHost.of(state, host).deployment.town
 	for c: String in ArmySystem.live_regiments(repo, state, host):
 		if not SiegeGround.deployed_at(repo, state, c, town):

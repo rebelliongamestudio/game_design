@@ -2,7 +2,7 @@ extends SceneTree
 ## What the enemy's supply rules are weighed by: a host living off a camp depot over a road that the
 ## crown's regiments within supply_cut_reach_m of it cut, and off the stores of a town it takes.
 ## A row for each camp of a main or reserve host and each of the crown's towns the enemy could take
-## from there (EnemyTargets.gather: within ai_target_reach_km, held by the crown, not stripped bare):
+## from there (EnemyTargets._gather: within ai_target_reach_km, held by the crown, not stripped bare):
 ##   need       supply units the host's whole army eats in a month where it stands now
 ##   inflow     units the manors a capture takes (SiegeSystem.taken_cells) make in a month
 ##   km, loss   the road from the camp to the town, and what is lost on it, per mille
@@ -10,7 +10,7 @@ extends SceneTree
 ##   days       the march from the camp to the town, as the enemy counts it
 ##   worth      the enemy's score of the town weighed from the camp, with no other host's claim on it
 ##   reachable  whether the enemy could choose it: days within the host's supply horizon, which is
-##              EnemyTargets.supply_reach_days of the host fresh in its camp (the days in hand of its
+##              EnemyTargets._supply_reach_days of the host fresh in its camp (the days in hand of its
 ##              hungriest column less ai_retreat_supply_days and ai_supply_margin_days)
 ##   stock      units in the town's stores now, all pools
 ## days and worth are EnemyTargets.weigh_target's. A host's rows stand with the towns in reach first and
@@ -70,9 +70,9 @@ static func rows(repo: DataRepository, state: GameState) -> Array[Dictionary]:
 		if need <= 0:
 			continue
 		var camp := __at_camp(repo, state, host)
-		var horizon := EnemyTargets.supply_reach_days(repo, camp, host.host_code)
+		var horizon := EnemyTargets._supply_reach_days(repo, camp, host.host_code)
 		var found: Array[Dictionary] = []
-		for target: Dictionary in EnemyTargets.gather(repo, camp, host.host_code):
+		for target: Dictionary in EnemyTargets._gather(repo, camp, host.host_code):
 			if String(target["kind"]) != EnemyHost.KIND_TOWN:
 				continue
 			var town := String(target["id"])

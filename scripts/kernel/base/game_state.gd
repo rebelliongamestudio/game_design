@@ -10,7 +10,7 @@ var rng: Rng
 ## The realm's figures by name; `default_metrics` has every one. The purses move through Purses alone.
 var metrics: Dictionary = {}
 ## Id -> Character.
-var characters: Dictionary = {}
+var characters: Dictionary[String, Character] = {}
 ## Seat -> the id of who holds it; an empty seat is not in it.
 var council: Dictionary = {}
 ## The family name the player once gave the royal house, and what the house was called before: only a
@@ -365,7 +365,7 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 42
+const SAVE_VERSION := 43
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 
@@ -480,7 +480,7 @@ const UNSAVED: Array[String] = ["hazards_rev", "military_index",
 
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
-const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
+const RECORDS: Array[String] = ["characters", "military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
 	"sieges", "learning",
 	"town_losses", "town_takes", "month_report", "revolt", "story_hold",
 	"regiments", "foes", "battles",
@@ -490,7 +490,7 @@ const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "militar
 	"territory_log", "manor_log", "development_log", "army_roster"]
 
 ## The fields that hold objects of other classes; `fingerprints` and `copy` take each by its name.
-const OBJECTS: Array[String] = ["rng", "characters"]
+const OBJECTS: Array[String] = ["rng"]
 
 ## What each subject keeps, the lowest first. A copy, a commit, the save and the fingerprints go through this list.
 func subjects() -> Array[SubjectData]:
@@ -522,11 +522,6 @@ func fingerprints(known := false, remember := true) -> Dictionary[String, int]:
 				else hash(get(name)) if not name in RECORDS \
 				else StateRecord.fingerprint_table(get(name), known) if remember else StateRecord.fingerprint_of(get(name))
 	out["rng"] = rng.fingerprint() if rng != null else 0
-	var parts: Array = []
-	for id: Variant in characters:
-		parts.append(id)
-		parts.append((characters[id] as Character).fingerprint())
-	out["characters"] = hash(parts)
 	for subject in subjects():
 		out.merge(subject.fingerprints(known, remember))
 	return out
@@ -566,10 +561,6 @@ func copy() -> GameState:
 			s.set(name, v.copy())
 		elif not v is Object:
 			s.set(name, v)
-	var people := {}
-	for id: Variant in characters:
-		people[id] = (characters[id] as Character).clone()
-	s.characters = people
 	s.rng = rng.clone() if rng != null else null
 	s.hazards_rev = 0
 	s.news_posts = 0
@@ -606,7 +597,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	for key: String in default_metrics().keys():
 		if not s.metrics.has(key):
 			s.metrics[key] = 0.0
-	for id in d["characters"]:
+	for id: String in d["characters"]:
 		s.characters[id] = Character.from_dict(d["characters"][id])
 	s.council = d["council"].duplicate()
 	s.family_name = String(d.get("family_name", ""))

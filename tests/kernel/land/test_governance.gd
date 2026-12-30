@@ -90,7 +90,7 @@ func test_the_new_state_survives_a_save() -> void:
 ## A man whose skill runs past the ceiling can sulk and still run the flow
 ## in full: his opinion holds nothing back (the card only says so when it does).
 func test_held_back_only_when_his_opinion_costs_something() -> void:
-	var c: Character = s.characters[String(s.council["steward"])]
+	var c := Character.edit_of(s, String(s.council["steward"]))
 	c.skills["sk_steward"] = 20  # 850 + 12 × 20 = 1090, over the 1000 ceiling
 	c.opinion = -1               # −5‰: 1085, still clamped to 1000
 	var f := Governance.factors(data, s, "workshop")

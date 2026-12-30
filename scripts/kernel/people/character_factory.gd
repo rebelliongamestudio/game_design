@@ -1,15 +1,15 @@
 class_name CharacterFactory
 extends RefCounted
 
-static func build_founding(data: DataRepository) -> Dictionary:
-	var out := {}
+static func build_founding(data: DataRepository) -> Dictionary[String, Character]:
+	var out: Dictionary[String, Character] = {}
 	for person in data.founding:
 		out[person.id] = build(person, data)
 	return out
 
 ## Founding council plus every extended role (data/council/roles.csv): player family,
 ## relatives, officers, nobles, enemies, foreign courts, celebrities.
-static func build_roster(data: DataRepository) -> Dictionary:
+static func build_roster(data: DataRepository) -> Dictionary[String, Character]:
 	var out := build_founding(data)
 	for person in data.roles:
 		out[person.id] = build(person, data)

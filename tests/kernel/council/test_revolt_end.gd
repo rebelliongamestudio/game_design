@@ -110,7 +110,7 @@ func test_won_when_they_have_no_regiment_left() -> void:
 func test_won_with_a_field_and_their_seat() -> void:
 	__hold(s.revolt.seat, ours)
 	assert_eq(__judged()[0], "", "the seat alone is not the war")
-	s.enemy.mind_to_write(s.revolt.host).lost_field(s.absolute_day())
+	s.enemy.mind_to_write(s.revolt.host)._lost_field(s.absolute_day())
 	assert_eq(__judged(), [Revolt.WON, "revolt.reason.seat_taken"])
 
 

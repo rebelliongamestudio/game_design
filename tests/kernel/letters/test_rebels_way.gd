@@ -26,7 +26,7 @@ func __letter(km: float) -> Missive:
 	repo.balance["player_sight_km"] = km
 	s.day += repo.ai_doctrines[RaidHost.ROLE_REBEL].muster_days
 	var events := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
-	events.append_array(Play.hosts_tell(s, EnemyAi.think_day.bind(repo, s)))
+	events.append_array(Play.hosts_tell(s, EnemyAi._think_day.bind(repo, s)))
 	return MissiveWriter.host_news(repo, s, events)
 
 

@@ -167,7 +167,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			continue
 		state.court.settle_promise(at, RoyalPromise.KEPT)
 		if state.characters.has(who):
-			state.characters[who].change_opinion(int(data.bal("promise_kept_opinion")),
+			Character.edit_of(state, who).change_opinion(int(data.bal("promise_kept_opinion")),
 				Msg.make("opinion.reason.promise_kept", {"label": named}), state.tick)
 			# This pseudo-effect
 			# isn't a real metric mutation (nothing named "promise" lives in
@@ -215,7 +215,7 @@ func apply_court_reaction(answer: CourtAnswer, state: GameState) -> void:
 	var delta: int = clampi(TONE_DELTAS.get(answer.tone, 0), -cap, cap)
 	for id in answer.addressed:
 		if state.characters.has(id) and delta != 0:
-			state.characters[id].change_opinion(delta, Msg.make(TONE_REASON, {"tone": answer.tone}), state.tick)
+			Character.edit_of(state, id).change_opinion(delta, Msg.make(TONE_REASON, {"tone": answer.tone}), state.tick)
 	for promise in answer.promises:
 		if not ActionRule.executes(data, promise.code):
 			continue   # nothing could ever keep it

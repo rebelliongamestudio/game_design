@@ -68,7 +68,7 @@ func test_every_row_holds_the_kernels_own_figures() -> void:
 func test_days_worth_and_reach_are_the_enemys_own() -> void:
 	var all := HostFood.rows(repo, state)
 	for host: String in [Play.host(repo, RaidHost.ROLE_MAIN), Play.host(repo, RaidHost.ROLE_RESERVE)]:
-		var open: Array = EnemyTargets.candidates(repo, state, host).filter(
+		var open: Array = EnemyTargets._candidates(repo, state, host).filter(
 			func(c: Dictionary) -> bool: return c["kind"] == EnemyHost.KIND_TOWN).map(
 			func(c: Dictionary) -> String: return c["id"])
 		var reached: Array = []
@@ -92,7 +92,7 @@ func test_the_towns_out_of_reach_stand_last_and_each_group_the_most_wanted_first
 	days.sort()
 	@warning_ignore("integer_division")  # the middle town's march
 	var horizon := int(days[days.size() / 2])
-	tight.balance["ai_supply_margin_days"] += EnemyTargets.supply_reach_days(tight, opening, main) - horizon
+	tight.balance["ai_supply_margin_days"] += EnemyTargets._supply_reach_days(tight, opening, main) - horizon
 	var told: Array[String] = []
 	var last: Dictionary = {}
 	var in_reach := 0

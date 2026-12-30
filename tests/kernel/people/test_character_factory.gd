@@ -54,7 +54,7 @@ func test_opinion_change_logs_reason_and_clamps() -> void:
 
 func test_character_round_trip() -> void:
 	var s := SuiteData.campaign(data, 42)
-	var c: Character = s.characters[s.council["chaplain"]]
+	var c := Character.edit_of(s, s.council["chaplain"])
 	c.change_opinion(-5, "rt", 1)
 	var c2 := Character.from_dict(c.to_dict())
 	assert_eq(c2.display_name, "Father Odo")

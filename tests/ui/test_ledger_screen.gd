@@ -223,7 +223,7 @@ func test_a_regiments_card_opens_the_host_behind_the_ledger() -> void:
 
 func test_a_strand_opens_its_links_card() -> void:
 	var r: GameRoot = await _court()
-	var m: Character = session.kernel.state.characters[String(session.kernel.state.council["marshal"])]
+	var m := Character.edit_of(session.kernel.state, String(session.kernel.state.council["marshal"]))
 	session.fixture(func(_st: GameState) -> void:
 		m.traits = ["venal"]
 		m.skills["sk_admin"] = 16

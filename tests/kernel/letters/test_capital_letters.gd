@@ -40,7 +40,7 @@ func __besiege(of: String) -> Array:
 		Play.place(repo, s, code, Play.town_m(repo, capital), ArmySystem.ORDER_GARRISON)
 	HostIntent.turn(repo, s, host, EnemyHost.MODE_SIEGE, "test")
 	s.force.hosts[host].aim(EnemyHost.KIND_TOWN, capital)
-	EnemyHostMarch.ensure_deployments(repo, s)
+	EnemyHostMarch._ensure_deployments(repo, s)
 	SiegeOpening.ensure_for(repo, s, host)
 	return HostSieges.settle_day(repo, s, [])
 

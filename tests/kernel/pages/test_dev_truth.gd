@@ -147,14 +147,14 @@ func test_a_target_is_weighed_as_the_host_weighs_it() -> void:
 	__on_the_twentieth_day()
 	var weighed := 0
 	for host: String in EnemyHost.host_codes(s):
-		var pick := EnemyTargets.choose_target(data, s, host)
+		var pick := EnemyTargets._choose_target(data, s, host)
 		if pick.is_empty():
 			continue
 		s.force.host_to_write(host).aim(String(pick["kind"]), String(pick["id"]))
 		var worth := EnemyTargets.weigh_target(data, s, host)
 		assert_eq(worth["distance_days"], pick["distance_days"], host)
-		assert_eq(worth["score"], EnemyTargets.rank([pick], EnemyHost.doctrine_of(data, s, host),
-			EnemyTargets.taken_by_others(data, s, host), int(data.bal("ai_target_overlap_permille"))).get("score", 0), host)
+		assert_eq(worth["score"], EnemyTargets._rank([pick], EnemyHost.doctrine_of(data, s, host),
+			EnemyTargets._taken_by_others(data, s, host), int(data.bal("ai_target_overlap_permille"))).get("score", 0), host)
 		weighed += 1
 	assert_gt(weighed, 0)
 

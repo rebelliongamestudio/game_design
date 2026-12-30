@@ -173,7 +173,7 @@ func test_new_terms_are_a_new_year_and_the_lenders_gift_once_more() -> void:
 func test_a_lender_who_would_not_lend_gives_no_new_terms() -> void:
 	_loan(1000)
 	s.metrics["treasury"] = 0.0
-	(s.characters[CrownLoans.GUILDMASTER] as Character).opinion = int(data.bal("loan_min_regard")) - 1
+	Character.edit_of(s, CrownLoans.GUILDMASTER).opinion = int(data.bal("loan_min_regard")) - 1
 	assert_eq(_offered("ev_18"), ["default"])
 
 

@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ## The land joins the province of his that it borders (Annexation); a province with no other town left goes over whole.
 ## Land that borders none of his waits, held, until some does: no realm gets an island. The manors keep the houses that
-## have them that day, and the garrison stays, at home now (EnemyMuster.fed_by_the_land). No RNG.
+## have them that day, and the garrison stays, at home now (EnemyMuster._fed_by_the_land). No RNG.
 
 
 ## The end of a siege day: every held town that is full changes realm, the first to be full first; the others count the day.

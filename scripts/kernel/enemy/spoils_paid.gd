@@ -7,6 +7,7 @@ var spoils := 0
 var plunder := 0   ## what it carried
 
 
+## `p_host`, beaten in the battle `p_battle_id`, gave up `p_spoils` gold of the `p_plunder` it had.
 static func of(p_host: String, p_battle_id: int, p_spoils: int, p_plunder: int, p_place: Variant, p_at: Vector2i) -> SpoilsPaid:
 	var out := SpoilsPaid.new()
 	out._stand(p_host, p_place, p_at)

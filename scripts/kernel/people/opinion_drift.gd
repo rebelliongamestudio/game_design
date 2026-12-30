@@ -49,7 +49,7 @@ static func distance(one: Dictionary, other: Dictionary) -> float:
 
 ## Moves what `who` thinks of the king by an order's own effect; the ledger line.
 static func move(state: GameState, who: String, delta: int, reason: Dictionary) -> Change.OfOpinion:
-	(state.characters[who] as Character).change_opinion(delta, reason, state.tick)
+	Character.edit_of(state, who).change_opinion(delta, reason, state.tick)
 	var change := Change.OfOpinion.new(who, delta, reason)
 	change.kind = "opinion"
 	return change
@@ -81,7 +81,7 @@ static func apply(data: DataRepository, state: GameState, sig: Dictionary, label
 		if delta == 0 or (delta < 0 and char_id == adviser) or (monthly and __moved_this_month(state, c, label)):
 			continue
 		var reason := Msg.make(REASON, {"label": label, "stance": "approves" if delta > 0 else "opposes", "axis": dominant_axis(sig, c.ideology)})
-		c.change_opinion(delta, reason, state.tick)
+		Character.edit_of(state, char_id).change_opinion(delta, reason, state.tick)
 		out.append(Change.OfOpinion.new(char_id, delta, reason))
 	return out
 
