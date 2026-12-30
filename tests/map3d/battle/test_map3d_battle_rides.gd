@@ -357,3 +357,16 @@ func test_a_raid_rides_round_the_foes_right() -> void:
 				beside.append(p.x - middle.x))
 	assert_false(beside.is_empty(), "they ride past him")
 	assert_true(beside.all(func(x: float) -> bool: return x < 0.0), "by the riders' left hand, out and home")
+
+
+func test_both_wings_of_a_flank_strike_are_there_at_one_time() -> void:
+	var f := _field("strike_flank")
+	__share = 0.03
+	f.layer.step(0.05)
+	var ride: Map3DPiece.Ride = f.layer._build.pieces[f.horse].battle.ride
+	var last := {}  # the way they strike -> when the last of them is there
+	for rider in ride.riders:
+		var way := snappedf(rider.strike_yaw, 0.01)
+		last[way] = maxf(last.get(way, 0.0), rider.arrives)
+	assert_eq(last.size(), 2, "two wings")
+	assert_almost_eq(float(last.values()[0]), float(last.values()[1]), 0.05)

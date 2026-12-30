@@ -296,9 +296,13 @@ static func time(ride: Map3DPiece.Ride, riders: Dictionary[int, Map3DPiece.Rider
 			gate += way.out[i].distance_to(way.out[i + 1])
 		held[slot] = way.row * spacing - gate
 		gates[way.column] = minf(gates.get(way.column, INF), held[slot])
+	var wings: Dictionary[Vector2, float] = {}  # the way they strike -> how far the last of that wing has to ride
 	for slot in ways_:
 		held[slot] -= gates[ways_[slot].column]
-		longest = maxf(longest, held[slot] + riders[slot].out_m + lost)
+		wings[ways_[slot].face] = maxf(wings.get(ways_[slot].face, 0.0), held[slot] + riders[slot].out_m + lost)
+	longest = wings.values().max()
+	for slot in ways_:  # both wings are there at one time: the shorter way waits
+		held[slot] += longest - wings[ways_[slot].face]
 	var last := 0.0
 	for slot in ways_:
 		last = maxf(last, longest - held[slot] - riders[slot].out_m - lost + riders[slot].back_m)
