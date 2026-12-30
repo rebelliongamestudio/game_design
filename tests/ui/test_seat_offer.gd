@@ -29,7 +29,7 @@ func __close_the_month() -> void:
 	session.run(&"next_tick")
 	session.fixture(func(s: GameState) -> void:
 		s.court.close_debate()
-		s.pending_event = null)
+		s.court.close_event())
 
 
 func __to_the_court() -> void:

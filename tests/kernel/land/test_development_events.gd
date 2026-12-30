@@ -23,19 +23,19 @@ func before_each() -> void:
 	# exactly which of these events the flags make eligible.
 	repo.events = repo.events.filter(func(r: StoryEvent) -> bool: return IDS.has(r.event_id))
 	repo.balance["event_base_chance"] = 1.0
-	s.pending_event = null
-	EventState.edit_of(s).scheduled.clear()
-	EventState.edit_of(s).flags.clear()
+	s.court.close_event()
+	s.court.event_state_to_write().scheduled.clear()
+	s.court.event_state_to_write().flags.clear()
 	es = EventSystem.new(repo)
 
 
 func _flags() -> Array:
-	return s.event_state.flags
+	return s.court.event_state.flags
 
 
 func _roll() -> String:
-	s.pending_event = null
-	EventState.edit_of(s).pity = 99
+	s.court.close_event()
+	s.court.event_state_to_write().pity = 99
 	return PendingEvent.id_of(es.roll(s))
 
 
@@ -77,7 +77,7 @@ func test_each_event_has_a_reachable_trigger_flag() -> void:
 	var made := {}
 	for realm: String in [player, neighbor, repo.resolve_realm("raider_realm")]:
 		for axis: String in DevelopmentTier.AXES:
-			EventState.edit_of(s).flags.clear()
+			s.court.event_state_to_write().flags.clear()
 			DevelopmentSystem.move(repo, s, realm, axis, 1000, "up")
 			DevelopmentSystem.move(repo, s, realm, axis, -1000, "down")
 			for f: String in _flags():
@@ -93,15 +93,15 @@ func test_crossing_makes_the_event_eligible_once() -> void:
 	s.development[player]["chivalry"] = 190
 	DevelopmentSystem.move(repo, s, player, "chivalry", 20, "a tourney")
 	assert_eq(_roll(), "ev_25")
-	assert_true("ev_25" in s.event_state.once)
+	assert_true("ev_25" in s.court.event_state.once)
 	assert_eq(_roll(), "", "spent")
 
 
 func test_each_tier_up_event_follows_its_own_flag() -> void:
 	var want := {"renaissance": ["ev_22", "ev_23"], "chivalry": ["ev_25", "ev_26", "ev_27"]}
 	for axis: String in want:
-		EventState.edit_of(s).flags.clear()
-		EventState.edit_of(s).once.clear()
+		s.court.event_state_to_write().flags.clear()
+		s.court.event_state_to_write().once.clear()
 		DevelopmentSystem.move(repo, s, player, axis, 1000, "to the top")
 		var fired: Array = []
 		for i in want[axis].size():
@@ -123,7 +123,7 @@ func test_oscillation_inside_hysteresis_does_not_refire() -> void:
 	assert_false(_flags().has("dev_chivalry_down_1"))
 	assert_eq(_roll(), "ev_25")
 	assert_eq(_roll(), "")
-	assert_eq(s.event_state.once.count("ev_25"), 1)
+	assert_eq(s.court.event_state.once.count("ev_25"), 1)
 
 
 ## The bombard's event waits for the bombard, not for the tier that lets the king choose it.
@@ -134,7 +134,7 @@ func test_the_bombards_event_waits_until_it_is_mastered() -> void:
 	Learnings.begin(repo, s, "bombard")
 	assert_eq(_roll(), "")
 	Learnings.chosen(s, "renaissance", 1).begun -= repo.learnings["bombard"].days
-	Learnings.settle_day(repo, s)
+	TickEngine.new(repo).resolve_day(s)
 	assert_eq(_roll(), "ev_21")
 
 
@@ -235,3 +235,18 @@ func test_shipped_roster_reaches_tier_one_in_a_year() -> void:
 	assert_gte(DevelopmentSystem.score(s, raider, "chivalry"), 200)
 	assert_true(_flags().has("dev_foreign_neighbor_realm_renaissance_up_1"))
 	assert_true(_flags().has("dev_foreign_raider_realm_chivalry_up_1"))
+
+
+## An order that is only tried on a copy moves the score there, and the story's flag is raised there alone.
+func test_a_trial_raises_no_flag_in_the_reign() -> void:
+	var first := repo.development_axes.filter(func(t: DevelopmentTier) -> bool: return t.axis == "chivalry" and t.tier == 1)[0] as DevelopmentTier
+	s.development[player].merge({"renaissance": 210, "tier_renaissance": 1,
+		"chivalry": first.min_score - first.hysteresis, "tier_chivalry": 1}, true)   # as low as the tier still holds
+	var ask := ActionRequest.make(Learnings.ORDER, {"learning": "bombard"})
+	s.metrics["treasury"] = 100000.0
+	var orders := ActionSystem.new(repo)
+	assert_eq(orders.validate(ask, s), Msg.ok())
+	assert_not_null(orders.cost_of(ask, s))
+	assert_eq([_flags().size(), s.news_posts], [0, 0], "nothing is known of it here")
+	orders.execute(ask, s)
+	assert_eq(_flags(), ["dev_chivalry_down_1"])

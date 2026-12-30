@@ -924,7 +924,7 @@ func _ready() -> void:
 				_held.append(r)
 				print("set %s:%s = %s" % [st[0], st[1], r.get(String(st[1]))])
 	if _quiet:
-		session.fixture(func(s: GameState) -> void: EventState.edit_of(s).scheduled.clear())
+		session.fixture(func(s: GameState) -> void: s.court.event_state_to_write().scheduled.clear())
 		for beat in session.kernel.data.chapter_events:   # one the war brings later waits like an ambient one
 			beat.category = "quiet"
 		session.kernel.data.balance["event_base_chance"] = 0.0
@@ -1245,9 +1245,9 @@ func _stage_talk(screen: Node) -> void:
 		var sys := EventSystem.new(session.kernel.data)
 		# the event waits on the table, as its presenter brings it
 		session.fixture(func(s: GameState) -> void:
-			s.pending_event = null
+			s.court.close_event()
 			sys._fire(_event, s))
-		var ev := session.kernel.state.pending_event
+		var ev := session.kernel.state.court.pending_event
 		if ev == null:
 			push_error("snapshot_screen: no such event, or every choice gated off: " + _event)
 			return
@@ -1255,7 +1255,7 @@ func _stage_talk(screen: Node) -> void:
 		screen.call("start", beats, TickReport.new())
 	elif _debate > 0:
 		session.fixture(func(s: GameState) -> void:
-			s.pending_event = null
+			s.court.close_event()
 			s.metrics["treasury"] = 10000.0)
 		session.run(&"try_execute", [ActionRequest.make("LEVY_RAISE")])
 		screen.call("start", ConversationBeats.of_debate(session.kernel.state.court.debate).slice(_debate - 1), TickReport.new())
@@ -1626,7 +1626,7 @@ func _process(delta: float) -> void:
 	if (_shot_on == "" and _frames == _shot_frame) or (_shot_at >= 0 and _frames == _shot_at):
 		if session.kernel.state != null:
 			print("state at shot: day=%d clock=%d pending_event=%s couriers=%d" % [session.kernel.state.absolute_day(),
-				session.clock.speed, session.kernel.state.pending_event != null, session.kernel.state.couriers.size()])
+				session.clock.speed, session.kernel.state.court.pending_event != null, session.kernel.state.couriers.size()])
 			_print_phases()
 			if _supply_front and _root != null and _root.current_screen != null and _root.current_screen.has_method("map3d_view"):
 				var mv: Map3DView = _root.current_screen.map3d_view()

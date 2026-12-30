@@ -40,7 +40,7 @@ static func note(state: GameState, kind: String, about: String, seat := "") -> v
 
 ## A fact the story sets down is a deed when somebody has a line about it.
 static func note_flag(repo: DataRepository, state: GameState, flag: String) -> void:
-	if not flag in state.event_state.flags \
+	if not flag in state.court.event_state.flags \
 			and repo.templates.any(func(row: TemplateLine) -> bool: return row.key.begins_with(LINE % flag)):
 		note(state, flag, flag)
 
@@ -164,4 +164,4 @@ static func __holds(state: GameState, entry: Change.Entry) -> bool:
 			return FactionSystem.in_a_cell(state, entry.about)
 		EXILED:
 			return not FactionSystem.at_court(state, entry.about) and not MilitaryIndex.is_dead(state, entry.about)
-	return entry.kind in state.event_state.flags
+	return entry.kind in state.court.event_state.flags

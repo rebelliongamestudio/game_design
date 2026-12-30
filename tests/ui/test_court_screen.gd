@@ -8,8 +8,8 @@ func _report_after_resolving_pending_event() -> TickReport:
 	# directly on state (the court has no event panel) so each test
 	# below starts from a clean, deterministic no-event-waits baseline,
 	# same convention test_conversation_scene.gd already uses.
-	if session.kernel.state.pending_event != null:
-		session.run(&"apply_event_choice", [session.kernel.state.pending_event.choices[0].choice_id])
+	if session.kernel.state.court.pending_event != null:
+		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
 	return report
 
 func _screen() -> CourtScreen:

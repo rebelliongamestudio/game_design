@@ -29,11 +29,11 @@ func before_each() -> void:
 
 func __open(event_id: String) -> ConversationScene:
 	session.fixture(func(s: GameState) -> void:
-		s.pending_event = null
+		s.court.close_event()
 		session.kernel.engine.events._fire(event_id, s))
 	var c: ConversationScene = load("res://scenes/screens/conversation.tscn").instantiate()
 	add_child_autofree(c)
-	c.start([ConversationBeats.OfEvent.of(session.kernel.state.pending_event)] as Array[ConversationBeats.Beat], TickReport.new())
+	c.start([ConversationBeats.OfEvent.of(session.kernel.state.court.pending_event)] as Array[ConversationBeats.Beat], TickReport.new())
 	return c
 
 

@@ -646,7 +646,7 @@ func __try_execute(req: ActionRequest) -> OrderOutcome:
 	var err := engine.actions.validate(req, state)
 	if not Msg.is_ok(err):
 		return OrderOutcome.refused(req.action_code, err)
-	var known := state.event_state.last_action_tick.duplicate()
+	var known := state.court.event_state.last_action_tick.duplicate()
 	var outcome := engine.actions.execute(req, state)
 	engine.events.withdraw_settled(state)
 	__changed = true
@@ -695,7 +695,7 @@ func __hear(speaker: String, text: String, heard_by: Array) -> bool:
 ## ResponseValidator read it): the kernel applies its actions, world deltas and court
 ## reaction through OrderPipeline. Replies OrderPipeline.apply_order's result.
 func __apply_order(answer: CourtAnswer) -> OrderPipeline.Done:
-	var known := state.event_state.last_action_tick.duplicate()
+	var known := state.court.event_state.last_action_tick.duplicate()
 	var out := OrderPipeline.apply_order(data, state, engine, answer, "order")
 	engine.events.withdraw_settled(state)
 	__changed = true

@@ -22,7 +22,7 @@ func before_all() -> void:
 func before_each() -> void:
 	s = SuiteData.campaign(data, 7)
 	s.tick = 13
-	EventState.edit_of(s).scheduled.clear()
+	s.court.event_state_to_write().scheduled.clear()
 
 
 func __party() -> Faction:
@@ -132,7 +132,7 @@ func test_the_keys_of_the_louthton_are_leverage() -> void:
 	FactionSystem.found(data, s, PARTY, "grumbling", 60, [])
 	var bare := FactionCourse.power_of(data, s, PARTY)
 	s.factions.clear()
-	EventState.edit_of(s).flags.append("c0_warden_tomas")
+	s.court.event_state_to_write().flags.append("c0_warden_tomas")
 	FactionSystem.found(data, s, PARTY, "grumbling", 60, [])
 	assert_eq(FactionCourse.power_of(data, s, PARTY), bare + 500)
 
@@ -154,7 +154,7 @@ func test_a_faction_waits_until_the_king_has_heard_it() -> void:
 	__party().heard.clear()
 	FactionCourse.settle_month(data, s)
 	assert_eq(__party().stage, "petition", "the demand is only now put to him")
-	EventState.edit_of(s).scheduled.clear()   # and answered
+	s.court.event_state_to_write().scheduled.clear()   # and answered
 	__month()
 	assert_eq(__party().stage, "obstruction")
 	assert_eq(__party().heard, {"petition": 30, "obstruction": 31} as Dictionary[String, int])
@@ -200,26 +200,26 @@ func test_the_demand_is_the_law_that_can_still_be_asked_for() -> void:
 		for tick in [14, 15]:
 			one.tick = tick
 			FactionCourse.settle_month(data, one)
-			assert_eq(one.event_state.scheduled, [], "not before month 16")
+			assert_eq(one.court.event_state.scheduled, [], "not before month 16")
 		one.tick = 16
 		FactionCourse.settle_month(data, one)
-		assert_eq(StateRecord.save_list(one.event_state.scheduled), [{"event_id": case[2], "due_tick": 16}])
-		EventState.edit_of(one).scheduled.clear()
+		assert_eq(StateRecord.save_list(one.court.event_state.scheduled), [{"event_id": case[2], "due_tick": 16}])
+		one.court.event_state_to_write().scheduled.clear()
 		one.tick = 17
 		FactionCourse.settle_month(data, one)
-		assert_eq(one.event_state.scheduled, [], "once")
+		assert_eq(one.court.event_state.scheduled, [], "once")
 
 
 func test_the_demand_waits_behind_the_story() -> void:
-	EventState.edit_of(s).scheduled = [EventState.Beat.new("c0_23", 13), EventState.Beat.new("c0_22", 13)]
+	s.court.event_state_to_write().scheduled = [EventState.Beat.new("c0_23", 13), EventState.Beat.new("c0_22", 13)]
 	var events := EventSystem.new(data)
 	assert_eq(events.roll(s).event_id, "c0_22")
-	events.apply_choice("ranks" if __offers("ranks") else s.pending_event.choices[0].choice_id, s)
-	assert_eq(PendingEvent.id_of(s.pending_event), "c0_23", "and opens in the same council")
+	events.apply_choice("ranks" if __offers("ranks") else s.court.pending_event.choices[0].choice_id, s)
+	assert_eq(PendingEvent.id_of(s.court.pending_event), "c0_23", "and opens in the same council")
 
 
 func __offers(choice: String) -> bool:
-	return s.pending_event.offers(choice)
+	return s.court.pending_event.offers(choice)
 
 
 func test_what_each_answer_to_the_petition_does() -> void:
@@ -228,7 +228,7 @@ func test_what_each_answer_to_the_petition_does() -> void:
 		var one := s.copy()
 		one.tick = 16
 		FactionSystem.found(data, one, PARTY, "petition", 60, [])
-		EventState.edit_of(one).scheduled = [EventState.Beat.new("c0_23", 16)]
+		one.court.event_state_to_write().scheduled = [EventState.Beat.new("c0_23", 16)]
 		var events := EventSystem.new(data)
 		events.roll(one)
 		events.apply_choice(choice, one)
@@ -287,7 +287,7 @@ func test_a_house_that_obstructs_answers_a_summons_worse() -> void:
 	var before := HouseSummons.total_of(HouseSummons.score(data, s, "Ashvale"))
 	__obstruct()
 	assert_eq(HouseSummons.total_of(HouseSummons.score(data, s, "Ashvale")), before - 40)
-	EventState.edit_of(s).flags.append("crown_officers")
+	s.court.event_state_to_write().flags.append("crown_officers")
 	StoryWatch.settle(data, s)
 	assert_eq(HouseSummons.total_of(HouseSummons.score(data, s, "Ashvale")), before - 40, "an officer raises no levy")
 
@@ -309,7 +309,7 @@ func test_a_house_that_obstructs_lays_a_decree_aside() -> void:
 	assert_eq(untold.size(), hers.size())
 	var told := LawDecrees.delivery(data, s, "tax_rate")
 	assert_eq([told.laid_aside, told.lost], [hers.size(), 0], "counted as laid aside, not as lost")
-	EventState.edit_of(s).flags.append("crown_officers")
+	s.court.event_state_to_write().flags.append("crown_officers")
 	StoryWatch.settle(data, s)
 	LawDecrees.decree(data, s, "tax_rate", "3")
 	__ride_all()
@@ -328,7 +328,7 @@ func __ride_all() -> Array[CourierRide]:
 
 func test_obstruction_is_told_in_the_text_the_war_has_earned() -> void:
 	EventEffects.apply("branch:c0_br_obstruction", s, data)
-	assert_eq(s.event_state.scheduled.back().event_id, "c0_24")
+	assert_eq(s.court.event_state.scheduled.back().event_id, "c0_24")
 
 
 func test_what_each_answer_to_the_obstruction_does() -> void:
@@ -338,7 +338,7 @@ func test_what_each_answer_to_the_obstruction_does() -> void:
 		one.tick = 20
 		one.metrics["treasury"] = 5000.0
 		FactionSystem.found(data, one, PARTY, "obstruction", 60, [CORINA, EDGAR])
-		EventState.edit_of(one).scheduled = [EventState.Beat.new("c0_24", 20)]
+		one.court.event_state_to_write().scheduled = [EventState.Beat.new("c0_24", 20)]
 		var events := EventSystem.new(data)
 		events.roll(one)
 		events.apply_choice(choice, one)
@@ -356,7 +356,7 @@ func test_the_queen_chooses() -> void:
 		var one := s.copy()
 		one.tick = 20
 		FactionSystem.found(data, one, PARTY, "petition", 75, [CORINA, EDGAR, "?" + QUEEN])
-		EventState.edit_of(one).scheduled = [EventState.Beat.new("c0_27w", 20)]
+		one.court.event_state_to_write().scheduled = [EventState.Beat.new("c0_27w", 20)]
 		var events := EventSystem.new(data)
 		events.roll(one)
 		events.apply_choice(case[0], one)
@@ -387,7 +387,7 @@ func test_the_queen_chooses() -> void:
 func test_the_queens_scene_knows_what_the_king_knows() -> void:
 	var opens := func(one: GameState) -> String:
 		one.tick = 20
-		EventState.edit_of(one).scheduled = [EventState.Beat.new("c0_27w", 20)]
+		one.court.event_state_to_write().scheduled = [EventState.Beat.new("c0_27w", 20)]
 		return PendingEvent.id_of(EventSystem.new(data).roll(one))
 	FactionSystem.found(data, s, PARTY, "petition", 75, [CORINA, EDGAR, "?" + QUEEN])
 	assert_eq(opens.call(s.copy()), "c0_27w")
@@ -409,9 +409,9 @@ func test_the_queens_scene_knows_what_the_king_knows() -> void:
 	assert_eq(opens.call(s.copy()), "c0_27")
 	s.metrics["treasury"] = 4000.0
 	s.tick = 20
-	EventState.edit_of(s).scheduled = [EventState.Beat.new("c0_27w", 20), EventState.Beat.new("c0_30", 20)]
+	s.court.event_state_to_write().scheduled = [EventState.Beat.new("c0_27w", 20), EventState.Beat.new("c0_30", 20)]
 	assert_eq(EventSystem.new(data).roll(s).event_id, "c0_30")
-	assert_eq(s.event_state.scheduled.size(), 0, "the settled matter does not wait for another month")
+	assert_eq(s.court.event_state.scheduled.size(), 0, "the settled matter does not wait for another month")
 
 
 ## Her answers do the same in the variant.
@@ -428,10 +428,10 @@ func test_the_counting_house_opens_where_it_should() -> void:
 	for case: Array in [[["coup_pending"], 9000.0, "c0_27w"], [[], 3999.0, "c0_27"], [[], 4000.0, ""]]:
 		var one := s.copy()
 		one.tick = 18
-		EventState.edit_of(one).flags.append_array(case[0])
+		one.court.event_state_to_write().flags.append_array(case[0])
 		one.metrics["treasury"] = case[1]
 		EventEffects.apply("branch:c0_br_counting", one, data)
-		var due := StateRecord.save_list(one.event_state.scheduled)
+		var due := StateRecord.save_list(one.court.event_state.scheduled)
 		assert_eq(due, [] if case[2] == "" else [{"event_id": case[2], "due_tick": 20}])
 
 
@@ -441,7 +441,7 @@ func __conspire() -> void:
 	__party().heard.merge({"petition": 16, "obstruction": 18})
 	s.tick = 24
 	s.council["spymaster"] = "char_spymaster"
-	EventState.edit_of(s).last_action_tick.erase("SPY_MISSION")
+	s.court.event_state_to_write().last_action_tick.erase("SPY_MISSION")
 
 
 ## C0-32: each finder has a text of his own, and nobody hears of it where nobody looks.
@@ -450,14 +450,14 @@ func test_a_conspiracy_is_heard_of_only_when_somebody_finds_it_out() -> void:
 	for case: Array in [[["war_chest_kept", "queen_secret"], true, -1, "c0_32c"], [["war_chest_kept"], false, -1, ""],
 			[["queen_secret"], false, -1, "c0_32q"], [[], true, 20, "c0_32"], [[], true, 18, ""], [[], false, 24, ""]]:
 		var one := s.copy()
-		EventState.edit_of(one).flags.append_array(case[0])
+		one.court.event_state_to_write().flags.append_array(case[0])
 		if not case[1]:
 			one.council.erase("spymaster")
 		if int(case[2]) >= 0:
-			EventState.edit_of(one).last_action_tick["SPY_MISSION"] = case[2]
+			one.court.event_state_to_write().last_action_tick["SPY_MISSION"] = case[2]
 		one.tick = 25
 		FactionCourse.settle_month(data, one)
-		var due: Array = one.event_state.scheduled.map(func(e: EventState.Beat) -> String: return e.event_id)
+		var due: Array = one.court.event_state.scheduled.map(func(e: EventState.Beat) -> String: return e.event_id)
 		assert_eq(due, [] if case[3] == "" else [case[3]], str(case))
 		assert_eq(one.factions[PARTY].heard.has("conspiracy"), case[3] != "", str(case))
 		assert_ne(one.factions[PARTY].told, "conspiracy", "the scene comes before the letter")
@@ -470,13 +470,13 @@ func test_a_conspiracy_is_heard_of_only_when_somebody_finds_it_out() -> void:
 func test_a_secret_is_looked_for_every_month() -> void:
 	__conspire()
 	__month()
-	assert_eq(s.event_state.scheduled, [])
+	assert_eq(s.court.event_state.scheduled, [])
 	assert_eq(__letters().size(), 0, "the king is told of nothing")
-	EventState.edit_of(s).last_action_tick["SPY_MISSION"] = s.tick
+	s.court.event_state_to_write().last_action_tick["SPY_MISSION"] = s.tick
 	__month()
-	assert_eq(StateRecord.save_list(s.event_state.scheduled), [{"event_id": "c0_32", "due_tick": 26}])
+	assert_eq(StateRecord.save_list(s.court.event_state.scheduled), [{"event_id": "c0_32", "due_tick": 26}])
 	__month()
-	assert_eq(s.event_state.scheduled.size(), 1, "and it comes once")
+	assert_eq(s.court.event_state.scheduled.size(), 1, "and it comes once")
 
 
 func test_what_each_answer_to_the_conspiracy_does() -> void:
@@ -489,7 +489,7 @@ func test_what_each_answer_to_the_conspiracy_does() -> void:
 		assert_eq(f.stands(), choice in ["confront", "strike"], choice)
 		assert_eq(Character.LEFT_COURT in one.characters[DUKE].flags, choice == "arrest", choice)
 		assert_eq((one.characters[DUKE] as Character).is_held(), choice == "arrest", choice)
-		assert_eq("arc1_crushed" in one.event_state.flags, choice == "arrest", choice)
+		assert_eq("arc1_crushed" in one.court.event_state.flags, choice == "arrest", choice)
 		if choice == "strike":
 			assert_eq(f.member_ids(), [DUKE] as Array[String])
 			assert_eq(f.left, [CORINA, EDGAR] as Array[String])
@@ -514,7 +514,7 @@ func test_the_strongbox_and_the_knife_are_settled() -> void:
 			[["c0_ledger_quill", "c0_attempt"], 19, "arrest_book_dear", "confront_knife"]]:
 		var one := s.copy()
 		one.metrics["treasury"] = 5000.0
-		EventState.edit_of(one).flags.append_array(case[0])
+		one.court.event_state_to_write().flags.append_array(case[0])
 		one.characters["char_spymaster"].opinion = case[1]
 		var offered := __c0_32(one)
 		assert_eq(offered, [case[2], case[3], "strike", "concede"], str(case))
@@ -538,7 +538,7 @@ func test_who_leaves_the_court_leaves_his_command() -> void:
 
 
 func __answer(one: GameState, event_id: String, choice: String) -> void:
-	EventState.edit_of(one).scheduled = [EventState.Beat.new(event_id, one.tick)]
+	one.court.event_state_to_write().scheduled = [EventState.Beat.new(event_id, one.tick)]
 	var events := EventSystem.new(data)
 	events.roll(one)
 	events.apply_choice(choice, one)
@@ -556,13 +556,13 @@ func test_the_crown_never_has_less_than_no_capacity() -> void:
 func __late(members: Array) -> void:
 	FactionSystem.found(data, s, PARTY, "petition", 60, members)
 	__party().heard.merge({"petition": 16, "obstruction": 18})
-	EventState.edit_of(s).flags.append("petition_refused")
+	s.court.event_state_to_write().flags.append("petition_refused")
 	s.characters[DUKE].opinion = -40
 	s.tick = 26
 
 
 func __due(one: GameState) -> Array:
-	return one.event_state.scheduled.map(func(e: EventState.Beat) -> String: return e.event_id)
+	return one.court.event_state.scheduled.map(func(e: EventState.Beat) -> String: return e.event_id)
 
 
 ## The opinion the first scene of C0-36's branch asks of him.
@@ -581,7 +581,7 @@ func test_a_brother_who_was_kept_comes_with_a_candle() -> void:
 		if case[1] != "":
 			one.court.promise(RoyalPromise.new(DUKE, "CHARACTER_REWARD", 20, 40))
 			one.court.settle_promise(one.court.promises.size() - 1, case[1])
-		EventState.edit_of(one).flags.append_array(case[2])
+		one.court.event_state_to_write().flags.append_array(case[2])
 		FactionCourse.settle_month(data, one)
 		assert_eq(__due(one), [], "not before month 27: " + str(case))
 		one.tick = 27
@@ -596,7 +596,7 @@ func test_a_duke_nobody_stands_with_asks_what_becomes_of_him() -> void:
 	for case: Array in [[["petition_refused"], [], "c0_37"], [["petition_granted"], [], "c0_37"], [["petition_split"], [], "c0_37"],
 			[["petition_refused", "struck_first"], [], "c0_37s"], [["petition_refused"], [CORINA, EDGAR], ""], [[], [], ""]]:
 		var one := s.copy()
-		EventState.edit_of(one).flags.assign(case[0])
+		one.court.event_state_to_write().flags.assign(case[0])
 		one.characters[CORINA].opinion = 60   # nobody is drawn in
 		for who: String in case[1]:
 			FactionSystem.join(one, PARTY, who, 60, "a friend still")
@@ -626,8 +626,8 @@ func test_no_scene_of_his_party_speaks_of_somebody_who_is_gone() -> void:
 		var one := s.copy()
 		one.tick = 27
 		one.council["spymaster"] = "char_spymaster"
-		EventState.edit_of(one).flags.assign(case[2])
-		EventState.edit_of(one).last_action_tick["SPY_MISSION"] = 27
+		one.court.event_state_to_write().flags.assign(case[2])
+		one.court.event_state_to_write().last_action_tick["SPY_MISSION"] = 27
 		FactionSystem.found(data, one, PARTY, "conspiracy" if case[1] == "conspiracy" else "petition", 75, [])
 		one.factions[PARTY].heard.merge({"petition": 16, "obstruction": 18})
 		one.characters[DUKE].opinion = 60 if case[1] == "brothers" else -40
@@ -664,14 +664,14 @@ func test_one_house_is_taken_where_the_other_has_nobody() -> void:
 	__answer(s, "c0_32g", "strike_harrow")
 	assert_eq(s.metrics["treasury"], 4250.0)
 	assert_eq(__party().member_ids(), [DUKE] as Array[String])
-	assert_has(s.event_state.flags, "struck_first")
-	assert_has(s.event_state.flags, "struck_harrow_only")
+	assert_has(s.court.event_state.flags, "struck_first")
+	assert_has(s.court.event_state.flags, "struck_harrow_only")
 
 
 func test_a_party_that_was_bought_off_is_spent() -> void:
 	__late([CORINA, EDGAR])
 	assert_false(FactionSystem.spent(data, s, PARTY))
-	EventState.edit_of(s).flags.append_array(["petition_granted", "obstruction_bought"])
+	s.court.event_state_to_write().flags.append_array(["petition_granted", "obstruction_bought"])
 	FactionSystem.commit(s, PARTY, FactionSystem.ALL, -30, "bought")
 	__month()
 	assert_eq(__party().stage, "grumbling")
@@ -691,7 +691,7 @@ func test_an_ending_comes_before_the_chapter_is_over() -> void:
 		one.tick = month
 		FactionCourse.settle_month(data, one)
 		assert_eq(__due(one), ["c0_37"] if month == 35 else [], "month %d" % month)
-		EventState.edit_of(one).flags.append("spears_turned")
+		one.court.event_state_to_write().flags.append("spears_turned")
 		for lord: String in [CORINA, EDGAR]:
 			StoryWatch.settle(data, one)
 			assert_eq(StoryPeople.needed(one, lord), month == 35, "%s in month %d" % [lord, month])
@@ -705,7 +705,7 @@ func test_an_ending_waits_for_a_secret_and_for_the_council() -> void:
 	s.tick = 27
 	FactionCourse.settle_month(data, s)
 	assert_eq(__due(s), [], "the king has not heard of the conspiracy")
-	EventState.edit_of(s).last_action_tick["SPY_MISSION"] = 27
+	s.court.event_state_to_write().last_action_tick["SPY_MISSION"] = 27
 	__month()
 	assert_eq(__due(s), ["c0_32"])
 	__month()
@@ -727,7 +727,7 @@ func test_how_the_story_of_the_duke_ends() -> void:
 		one.tick = 27
 		one.metrics["treasury"] = 5000.0
 		__answer(one, case[0], case[1])
-		var flags: Array = one.event_state.flags
+		var flags: Array = one.court.event_state.flags
 		for outcome: String in ["arc1_reconciled", "arc1_marginalized", "arc1_crushed"]:
 			assert_eq(outcome in flags, outcome == case[2], "%s: %s" % [case, outcome])
 		assert_eq(one.factions[PARTY].stands(), case[2] == "", str(case))

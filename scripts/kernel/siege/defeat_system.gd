@@ -17,30 +17,18 @@ extends RefCounted
 ##     (1 − pragmatism)) of the BATTLE_LOST signature (data/realm/action_signatures.csv),
 ##     so a seat that prizes arms and reach takes it harder; never a gain;
 ##     reason in OpinionDrift's form "lost <town> to the raiders (opposes, <axis>)";
-##  4. the beat: the fixed-prose chapter beat EVENT_ID is scheduled for the
-##     next roll (event_state.scheduled, as a chain's `schedule:` op does),
-##     unless one already waits there. The branch of its own name (chapter_branches.csv) says as
-##     it opens which text tells of it, or none. Its scene is about the raider realm, so a
-##     town the rebels take brings none: the letters tell of it.
 ##
+## The scene the council has of it is the story's: WarBeats hears of the town (TownFell).
 ## Once per loss: GameState.town_losses keeps a TownTake.Loss; the same key
 ## again does nothing. Taking the town back (liberation) calls nothing here, so
 ## nothing is refunded. Whole numbers but the drift weight, no random number.
 
-const EVENT_ID := "war_01"
-## Every beat the kernel fires off the war (WarBeats' too); EventSystem opens a
-## due one after the council's chain beat is answered.
-const BEAT_PREFIX := "war_"
-## The war beats this system schedules, the second in the first's place (its branch) (a test holds chapter_events' war_*
-## rows to this list: no dead war beat).
-const BEATS := [EVENT_ID, "war_01b"]
 const SIGNATURE := "BATTLE_LOST"
 const SOURCE := "defeat"
 
 
-## The loss of `town_code` to `host_code` today: the four costs above. Returns
-## null for a loss already paid, else what it cost; its event_id is the beat scheduled, "" if one
-## already waited or the rebels took the town.
+## The loss of `town_code` to `host_code` today: the three costs above. Returns
+## null for a loss already paid, else what it cost.
 static func on_town_lost(repo: DataRepository, state: GameState, town_code: String, host_code: String) -> SiegeNews.Cost:
 	var day := state.absolute_day()
 	for l: TownTake.Loss in state.town_losses:
@@ -51,7 +39,6 @@ static func on_town_lost(repo: DataRepository, state: GameState, town_code: Stri
 	cost.gold = _treasury(repo, state, town_code, host_code)
 	cost.morale = _morale(repo, state, town_code, host_code)
 	cost.opinion = StateRecord.save_list(_council(repo, state, town_code, host_code))
-	cost.event_id = _schedule(state, host_code)
 	return cost
 
 
@@ -121,13 +108,3 @@ static func _council(repo: DataRepository, state: GameState, town: String, host_
 		c.change_opinion(delta, reason, state.tick)
 		out.append(Change.OfOpinion.new(id, delta, reason))
 	return out
-
-
-static func _schedule(state: GameState, host_code: String) -> String:
-	if HostMind.is_rebels(state, host_code):
-		return ""
-	for beat in state.event_state.scheduled:
-		if beat.event_id == EVENT_ID:
-			return ""
-	EventState.edit_of(state).schedule(EVENT_ID, state.tick)
-	return EVENT_ID

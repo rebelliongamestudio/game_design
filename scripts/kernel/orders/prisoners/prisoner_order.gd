@@ -59,7 +59,7 @@ func __commit(tx: StateTx, outcome: OrderOutcome) -> void:
 	for person: String in state.characters:
 		(state.characters[person] as Character).opinion = (tx.work.characters[person] as Character).opinion
 		(state.characters[person] as Character).opinion_log = (tx.work.characters[person] as Character).opinion_log
-	EventState.edit_of(state).note_action(request.action_code, state.tick)
+	state.court.event_state_to_write().note_action(request.action_code, state.tick)
 	state.orders.file(outcome)
 
 

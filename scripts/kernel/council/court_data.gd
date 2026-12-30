@@ -1,10 +1,14 @@
 class_name CourtData
 extends SubjectData
-## What the council keeps of a reign: the king's promises, the quarrel that waits for his ruling, the inquiry under
-## way, whom he has heard this month, how the chapter's stories stand, and what is remembered of his deeds.
+## What the council keeps of a reign: the event that waits for his answer and what the story remembers of itself, his
+## promises, the quarrel that waits for his ruling, the inquiry under way, whom he has heard this month, how the chapter's stories stand, and what is remembered of his deeds.
 
 ## The orders the king has promised, in the order he promised them.
 var promises: Array[RoyalPromise] = []
+## What the story remembers of itself. Never null.
+var event_state := EventState.new()
+## The event that waits before the king (EventSystem); null for none.
+var pending_event: PendingEvent = null
 ## Two ministers fallen out over what the king did, until he rules (CouncilDebates); null for none.
 var debate: CouncilDebate = null
 ## The one person the Spymaster is looking into (Inquiries); null for nobody.
@@ -28,6 +32,11 @@ var remarks: Array[Change.Entry] = []
 
 
 func _new_part(field: String) -> StateRecord:
+	match field:
+		"event_state":
+			return EventState.new()
+		"pending_event":
+			return PendingEvent.new()
 	return CouncilDebate.new() if field == "debate" else Inquiry.new()
 
 
@@ -45,6 +54,15 @@ func settle_promise(at: int, how: String) -> RoyalPromise:
 
 
 # --- What waits for an answer ------------------------------------------------------
+
+func open_event(event: PendingEvent) -> void:
+	pending_event = _noted(event) as PendingEvent
+
+
+func close_event() -> void:
+	touch()
+	pending_event = null
+
 
 func open_debate(quarrel: CouncilDebate) -> void:
 	debate = _noted(quarrel) as CouncilDebate
@@ -89,11 +107,21 @@ func keep_phase(phase: String) -> void:
 
 # --- What is remembered ------------------------------------------------------------
 
+func event_state_to_write() -> EventState:
+	event_state = _to_edit(event_state) as EventState
+	return event_state
+
+
 ## The record of the story `arc`, to be written; made with the first.
 func story(arc: String) -> ChapterArc:
 	if not arcs.has(arc):
 		_put(arcs, arc, ChapterArc.new())
 	return _edit(arcs, arc) as ChapterArc
+
+
+## The story `arc` has no record any more: nobody has told of it, and no ending of it has begun.
+func forget_story(arc: String) -> void:
+	_drop(arcs, arc)
 
 
 func note_deed(entry: Change.Entry) -> void:
@@ -112,10 +140,10 @@ func take_back_remark() -> void:
 
 # --- Saving ------------------------------------------------------------------------
 
-## The save has `{}` for a debate or an inquiry there is none of, and its stories plain.
+## The save has `{}` for an event, a debate or an inquiry there is none of, and its stories plain.
 func save_into(saved: Dictionary) -> void:
 	super(saved)
-	for field: String in ["debate", "inquiry"]:
+	for field: String in ["pending_event", "debate", "inquiry"]:
 		if get(field) == null:
 			saved[field] = {}
 	saved["arcs"] = save_table(arcs)

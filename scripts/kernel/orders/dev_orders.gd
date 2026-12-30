@@ -43,16 +43,16 @@ static func open_event(events: EventSystem, state: GameState, id: String) -> Dic
 		return refused
 	if not events.data.events_by_id.has(id):
 		return Msg.make("dev.refused.no_event", {"code": id})
-	if PendingEvent.id_of(state.pending_event) != id and events.open(id, state) == null:
+	if PendingEvent.id_of(state.court.pending_event) != id and events.open(id, state) == null:
 		return Msg.make("dev.refused.no_answers", {"code": id})
 	return Msg.ok()
 
 
 ## Answers every event that waits with the first of its answers, so that the reign goes on.
 static func answer_events(events: EventSystem, actions: ActionSystem, state: GameState) -> void:
-	while state.pending_event != null:
-		if AnswerOrders.answer(events, actions, state, state.pending_event.choices[0].choice_id) == null:
-			push_error("DevOrders: event %s takes none of its answers" % state.pending_event.event_id)
+	while state.court.pending_event != null:
+		if AnswerOrders.answer(events, actions, state, state.court.pending_event.choices[0].choice_id) == null:
+			push_error("DevOrders: event %s takes none of its answers" % state.court.pending_event.event_id)
 			return
 
 

@@ -23,7 +23,7 @@ static func rows() -> Dictionary[String, Dictionary]:
 		"siege_fallen": {"days": 8, "reason": why, "garrison_out": 2, "opinion": OPINION, "sack": 30, "terms": "armed"},
 		"siege_ours_taken": {"days": 8, "reason": why, "garrison_out": 0, "opinion": [], "sack": 30, "yielded": 1},
 		"siege_lifted": {"why": "hungry"}, "siege_ours_liberated": {"why": "no unit left"},
-		SiegeNews.COST: {"gold": 100, "morale": 5, "opinion": OPINION, "event_id": "ev"},
+		SiegeNews.COST: {"gold": 100, "morale": 5, "opinion": OPINION},
 		SiegeNews.MILITIA_HOME: {"unit": "u", "released": 40, "ours": true, "prisoners": 3, "to": "v"},
 		SiegeNews.NEAR: {"from": "a"},
 		SiegeNews.PASSED: {"from": "a", "to": "b", "province": "p", "into": "q", "whole": true, "manors": 6},

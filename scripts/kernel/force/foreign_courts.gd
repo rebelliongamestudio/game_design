@@ -167,7 +167,7 @@ static func __pay_tribute(repo: DataRepository, state: GameState, kingdom: Strin
 		r.tribute = null
 
 ## Why the host stays home on its appear_day, "" when it comes:
-## "road_closed" when its row's stays_if_flag is a story flag that is set;
+## "road_closed" when the story keeps it there (StoryHold.kept_home);
 ## "tribute" when it is a reserve and its realm's tribute_row reaches
 ## tribute_keeps_reserve_months with its last full payment in the month
 ## settled last before the host's appear_day (no month boundary between
@@ -176,7 +176,7 @@ static func keeps_home(repo: DataRepository, state: GameState, host_code: String
 	var row := HostMind.row_of(repo, state, host_code)
 	if row == null:
 		return ""
-	if row.stays_if_flag != "" and row.stays_if_flag in state.event_state.flags:
+	if row.host_code in state.story_hold.kept_home:
 		return "road_closed"
 	if row.role != RaidHost.ROLE_RESERVE:
 		return ""

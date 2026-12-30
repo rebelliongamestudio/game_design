@@ -24,8 +24,8 @@ func after_each() -> void:
 func __court(renaissance := 0, chivalry := 0) -> GameRoot:
 	session.run(&"start_campaign", [44])
 	session.run(&"next_tick")
-	if session.kernel.state.pending_event != null:
-		session.run(&"apply_event_choice", [session.kernel.state.pending_event.choices[0].choice_id])
+	if session.kernel.state.court.pending_event != null:
+		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
 	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 9000.0)
 	var r: GameRoot = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(r)

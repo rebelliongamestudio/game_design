@@ -144,7 +144,7 @@ func test_its_strength_is_said_by_what_it_is_enough_for() -> void:
 
 
 func test_what_the_king_did_for_or_against_it_is_named() -> void:
-	EventState.edit_of(s).flags = ["c0_warden_tomas", "petition_granted"]
+	s.court.event_state_to_write().flags = ["c0_warden_tomas", "petition_granted"]
 	assert_eq(__rows("faction_helped").size(), 1)
 	assert_string_contains(__rows("faction_helped")[0], "keys")
 	assert_string_contains(__rows("faction_hurt")[0], "asked for")

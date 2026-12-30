@@ -240,6 +240,7 @@ func _offer_parley(state: GameState, id: int) -> Progress:
 ## buildings finished; a wall that stands and a thing mastered are told by letter.
 func __work_day(state: GameState) -> Array:
 	for thing in Learnings.settle_day(data, state):
+		state.court.event_state_to_write().raise_flag(Learnings.FLAG + thing.code)
 		MissiveLog.add(data, state, RealmLetters.mastered(data, state, thing))
 	for town in TownWalls.work_day(data, state):
 		MissiveLog.add(data, state, RealmLetters.wall_stands(state, town))

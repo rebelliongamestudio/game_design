@@ -69,8 +69,8 @@ func play(policy: String, seed_value: int, held := "", months := 0) -> Dictionar
 				for change in kernel.current_report.metric_deltas:
 					if change.metric == "unrest" and change.reason == hunger:
 						out["hunger_unrest"] = float(out["hunger_unrest"]) + change.delta
-		while state().pending_event != null:
-			var ev := state().pending_event
+		while state().court.pending_event != null:
+			var ev := state().court.pending_event
 			var id := ev.event_id
 			if held != "" and id.begins_with(held) and wait_until < 0:
 				wait_until = state().absolute_day() + months * DAYS
@@ -82,7 +82,7 @@ func play(policy: String, seed_value: int, held := "", months := 0) -> Dictionar
 			if id in ["c0_11h", "c0_11t", "c0_11hk", "c0_11tk"]:
 				out["harvest"] = state().absolute_day()
 			if id in ["c0_12", "c0_12p"]:
-				var read := state().event_state.reckoning.figures
+				var read := state().court.event_state.reckoning.figures
 				out["at_12"] = {"treasury": read["treasury"], "grain": read["grain"],
 					"unrest": read["unrest"], "content": read["peasant_contentment"]}
 			if id in ENDINGS:
@@ -99,8 +99,8 @@ func play(policy: String, seed_value: int, held := "", months := 0) -> Dictionar
 ## A random policy's pick depends on its name and the beat alone.
 func answer_council(policy: String) -> Array:
 	var out: Array = []
-	while state().pending_event != null:
-		var ev := state().pending_event
+	while state().court.pending_event != null:
+		var ev := state().court.pending_event
 		var id := ev.event_id
 		var pick := pick_of(policy, rows_of(id, ev.choices), posmod(hash(policy + id), 100)).choice_id
 		out.append([id, pick])

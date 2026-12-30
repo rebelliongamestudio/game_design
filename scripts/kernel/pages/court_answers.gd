@@ -23,12 +23,12 @@ func is_crown_lost() -> bool:
 
 ## The id of the event that waits before the crown, "" when none does.
 func event_waiting() -> String:
-	return PendingEvent.id_of(_state().pending_event) if _state() != null else ""
+	return PendingEvent.id_of(_state().court.pending_event) if _state() != null else ""
 
 
 ## That event with its answers, a copy; null for none.
 func event() -> PendingEvent:
-	var waits := _state().pending_event if _state() != null else null
+	var waits := _state().court.pending_event if _state() != null else null
 	return waits.clone() as PendingEvent if waits != null else null
 
 

@@ -25,7 +25,7 @@ func _foray() -> String:
 
 ## One day through the session: a parley and a battle's decision answered as the commander
 ## would, a face-off's notice acknowledged, every council beat answered with
-## its first choice. Noted in `seen`: the foray's beat (DefeatSystem.BEAT_PREFIX),
+## its first choice. Noted in `seen`: the foray's beat (WarBeats.BEAT_PREFIX),
 ## and each battle the foray fights, by id, as {codes: the player's regiments
 ## in it and their houses, last_day: the last day it stood}; and `lost_days`, each day it lost a field.
 func _day(seen: Dictionary) -> void:
@@ -50,11 +50,11 @@ func _day(seen: Dictionary) -> void:
 	var lost: int = _state().ai_hosts[_foray()].field_lost_day
 	if lost >= 0 and not lost in (seen["lost_days"] as Array):
 		(seen["lost_days"] as Array).append(lost)
-	while _state().pending_event != null:
-		var id := _state().pending_event.event_id
-		if id.begins_with(DefeatSystem.BEAT_PREFIX):
+	while _state().court.pending_event != null:
+		var id := _state().court.pending_event.event_id
+		if id.begins_with(WarBeats.BEAT_PREFIX):
 			seen["beat"] = id
-		session.run(&"apply_event_choice", [_state().pending_event.choices[0].choice_id])
+		session.run(&"apply_event_choice", [_state().court.pending_event.choices[0].choice_id])
 
 
 ## A run from the campaign's start until the foray's beat opens, `each_day`

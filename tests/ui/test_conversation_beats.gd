@@ -28,8 +28,8 @@ func test_minister_beats_group_concern_with_pitch() -> void:
 	s.tick = 2   # the first month leaves the stores to the thin ledger (PROLOGUE_ACTS.md §3.8)
 	r.concerns = ConcernScanner.scan(s, data)
 	r.suggestions = engine.suggestions.generate(s, r.concerns)
-	if s.pending_event != null:
-		engine.events.apply_choice(s.pending_event.choices[0].choice_id, s)
+	if s.court.pending_event != null:
+		engine.events.apply_choice(s.court.pending_event.choices[0].choice_id, s)
 		r.event = null
 	var beats := ConversationBeats.build(r, SuiteData.kernel(data, s))
 	assert_gt(beats.size(), 1)
@@ -64,7 +64,7 @@ func test_event_beat_first_when_pending() -> void:
 	var engine := TickEngine.new(data)
 	var r := engine.advance(s)
 	engine.events._fire("ev_01", s)
-	r.event = s.pending_event
+	r.event = s.court.pending_event
 	var beats := ConversationBeats.build(r, SuiteData.kernel(data, s))
 	assert_true(beats[0] is ConversationBeats.OfEvent)
 
@@ -82,7 +82,7 @@ func test_summary_reflects_outcomes_without_numbers() -> void:
 	engine.advance(s)
 	engine.actions.execute(ActionRequest.make("LEVY_RAISE"), s)
 	var r2 := engine.advance(s)
-	if s.pending_event != null:
+	if s.court.pending_event != null:
 		r2.event = null
 	var beats := ConversationBeats.build(r2, SuiteData.kernel(data, s))
 	assert_true(beats[-1] is ConversationBeats.OfSummary)
@@ -99,8 +99,8 @@ func test_broken_promise_becomes_minister_beat_before_concerns() -> void:
 	var s := SuiteData.campaign(data, 42)
 	var engine := TickEngine.new(data)
 	var r := engine.advance(s)
-	if s.pending_event != null:
-		engine.events.apply_choice(s.pending_event.choices[0].choice_id, s)
+	if s.court.pending_event != null:
+		engine.events.apply_choice(s.court.pending_event.choices[0].choice_id, s)
 		r.event = null
 	var broken := RoyalPromise.new("char_marshal", "LEVY_RAISE")
 	broken.status = RoyalPromise.BROKEN

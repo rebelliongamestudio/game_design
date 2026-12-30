@@ -13,7 +13,7 @@ func _init(d: DataRepository) -> void:
 ## ambient one opens again in the first month that no beat is due.
 func roll(state: GameState) -> PendingEvent:
 	withdraw_settled(state)
-	var unheard := state.pending_event
+	var unheard := state.court.pending_event
 	if unheard != null and StoryEvent.is_beat(data, unheard.event_id):
 		return unheard
 	# chains first: due scheduled events fire regardless of the random roll.
@@ -21,10 +21,10 @@ func roll(state: GameState) -> PendingEvent:
 	if due != null:
 		if __fire_due(due, state) != null:
 			__put_off(unheard, state)
-		return state.pending_event
+		return state.court.pending_event
 	if unheard != null:
 		return unheard
-	var story := EventState.edit_of(state)
+	var story := state.court.event_state_to_write()
 	story.pity += 1
 	var forced: bool = story.pity > int(data.bal("event_pity_ticks"))
 	if not forced and not state.rng.chance(data.bal("event_base_chance")):
@@ -38,10 +38,10 @@ func roll(state: GameState) -> PendingEvent:
 ## Opens the scheduled `event_id` today, before any other that is due and in the place of an ambient event
 ## that waits, which is put off. A scene of the main story that lies before the king is answered first.
 func open_beat(state: GameState, event_id: String) -> void:
-	var unheard := state.pending_event
+	var unheard := state.court.pending_event
 	if unheard != null and StoryEvent.is_beat(data, unheard.event_id):
 		return
-	var scheduled := EventState.edit_of(state).scheduled
+	var scheduled := state.court.event_state_to_write().scheduled
 	for i in scheduled.size():
 		if scheduled[i].event_id == event_id:
 			if __fire_due(scheduled.pop_at(i), state) != null:
@@ -53,19 +53,19 @@ func open_beat(state: GameState, event_id: String) -> void:
 ## whose awaited matter holds (StoryEvent.awaits). One a day, and `beat_gap_days` lie between two of them.
 ## A scene of the main story that lies before the king is answered first; an ambient event is put off.
 func open_day(state: GameState) -> void:
-	var unheard := state.pending_event
+	var unheard := state.court.pending_event
 	if unheard != null and StoryEvent.is_beat(data, unheard.event_id) or FactionCourse.crown_is_lost(state):
 		return
 	var today := state.absolute_day()
-	var last := state.event_state.last_day_beat
+	var last := state.court.event_state.last_day_beat
 	if last > 0 and today - last < int(data.bal("beat_gap_days")):
 		return
-	var waiting := state.event_state.scheduled
+	var waiting := state.court.event_state.scheduled
 	for i in waiting.size():
 		if not __opens_on(waiting[i], today, state):
 			continue
-		if __fire_due(EventState.edit_of(state).scheduled.pop_at(i), state) != null:
-			EventState.edit_of(state).last_day_beat = today
+		if __fire_due(state.court.event_state_to_write().scheduled.pop_at(i), state) != null:
+			state.court.event_state_to_write().last_day_beat = today
 			__put_off(unheard, state)
 		return
 
@@ -82,15 +82,15 @@ func __opens_on(beat: EventState.Beat, today: int, state: GameState) -> bool:
 ## Takes back the ambient event that waits where its matter was settled before the king answered it, as a
 ## petition's is once its demand is met or its faction over (__scene_of). Asked each month and after every order.
 func withdraw_settled(state: GameState) -> void:
-	var waits := PendingEvent.id_of(state.pending_event)
+	var waits := PendingEvent.id_of(state.court.pending_event)
 	if waits != "" and not StoryEvent.is_beat(data, waits) and __scene_of(waits, state) == "":
-		state.pending_event = null
+		state.court.close_event()
 
 
 ## Opens `event_id` now, whatever its month and its trigger (DevOrders); null when none of its answers
 ## can be given. An event that waited opens again in its turn.
 func open(event_id: String, state: GameState) -> PendingEvent:
-	var unheard := state.pending_event
+	var unheard := state.court.pending_event
 	var opened := _fire(event_id, state)
 	if opened != null:
 		__put_off(unheard, state)
@@ -100,7 +100,7 @@ func open(event_id: String, state: GameState) -> PendingEvent:
 ## An event that another took the place of, on the queue again; null for none.
 func __put_off(unheard: PendingEvent, state: GameState) -> void:
 	if unheard != null:
-		EventState.edit_of(state).schedule(unheard.event_id, state.tick, unheard.note)
+		state.court.event_state_to_write().schedule(unheard.event_id, state.tick, unheard.note)
 
 
 ## Takes the beat to open this month off the queue, null when none is due; `only_story` leaves an
@@ -108,7 +108,7 @@ func __put_off(unheard: PendingEvent, state: GameState) -> void:
 ## settled since it was scheduled leaves the queue.
 func __take_due(state: GameState, only_story: bool) -> EventState.Beat:
 	var remaining: Array[EventState.Beat] = []
-	for beat in state.event_state.scheduled:
+	for beat in state.court.event_state.scheduled:
 		if not data.events_by_id.has(beat.event_id):
 			printerr("EventSystem: scheduled event %s not in events_by_id — dropped" % beat.event_id)
 			continue
@@ -125,7 +125,7 @@ func __take_due(state: GameState, only_story: bool) -> EventState.Beat:
 	var due: EventState.Beat = null
 	if pick >= 0:
 		due = remaining.pop_at(pick)
-	EventState.edit_of(state).scheduled = remaining
+	state.court.event_state_to_write().scheduled = remaining
 	return due
 
 
@@ -144,9 +144,9 @@ func eligible(state: GameState) -> Array[StoryEvent]:
 	var out: Array[StoryEvent] = []
 	for event in data.events:
 		var id := event.event_id
-		if id in state.event_state.once:
+		if id in state.court.event_state.once:
 			continue
-		if state.event_state.cooldowns.get(id, EventState.NEVER) > state.tick:
+		if state.court.event_state.cooldowns.get(id, EventState.NEVER) > state.tick:
 			continue
 		if TriggerDsl.evaluate(event.trigger, state, data):
 			out.append(event)
@@ -156,7 +156,7 @@ func eligible(state: GameState) -> Array[StoryEvent]:
 ## due beat: a war beat, a faction's demand (FactionSystem.is_beat), or the scene of an
 ## ended story (ChapterArcs.is_beat).
 func _yields(event_id: String) -> bool:
-	return event_id.begins_with(DefeatSystem.BEAT_PREFIX) or FactionSystem.is_beat(data, event_id) \
+	return event_id.begins_with(WarBeats.BEAT_PREFIX) or FactionSystem.is_beat(data, event_id) \
 		or ChapterArcs.is_beat(data, event_id)
 
 ## Opens the next matter of the council that has just answered one: the beat its
@@ -165,7 +165,7 @@ func _yields(event_id: String) -> bool:
 func __open_next(state: GameState, effects: Array[Effect]) -> void:
 	if FactionCourse.crown_is_lost(state):
 		return
-	var scheduled := EventState.edit_of(state).scheduled
+	var scheduled := state.court.event_state_to_write().scheduled
 	for effect in effects:
 		var deed := effect as Effect.Deed
 		if deed == null or deed.kind not in ["schedule", "branch"]:
@@ -173,7 +173,7 @@ func __open_next(state: GameState, effects: Array[Effect]) -> void:
 		for i in scheduled.size():
 			if scheduled[i].event_id == deed.about and scheduled[i].is_due(state.tick):
 				__fire_due(scheduled.pop_at(i), state)
-				if state.pending_event != null:
+				if state.court.pending_event != null:
 					return
 				break
 	__open_waiting_beat(state)
@@ -182,7 +182,7 @@ func __open_next(state: GameState, effects: Array[Effect]) -> void:
 ## Opens the first due beat that yielded (_yields) in the council that has just answered its
 ## matter, so its news never waits for a month the chain leaves empty.
 func __open_waiting_beat(state: GameState) -> void:
-	var scheduled := EventState.edit_of(state).scheduled
+	var scheduled := state.court.event_state_to_write().scheduled
 	for i in scheduled.size():
 		var event_id := scheduled[i].event_id
 		if _yields(event_id) and scheduled[i].is_due(state.tick) and data.events_by_id.has(event_id):
@@ -220,12 +220,12 @@ func _fire(event_id: String, state: GameState, note := {}) -> PendingEvent:
 		printerr("EventSystem: event %s fired with no eligible choices — skipped" % event_id)
 		return null
 	# Now mutate state
-	var story := EventState.edit_of(state)
+	var story := state.court.event_state_to_write()
 	story.pity = 0
 	story.cooldowns[event_id] = state.tick + opened.cooldown_ticks
 	if opened.once and not event_id in story.once:   # one put off for the main story opens twice
 		story.once.append(event_id)
-	state.pending_event = event
+	state.court.open_event(event)
 	return event
 
 func _requires_met(requires: String, state: GameState) -> bool:
@@ -272,9 +272,9 @@ class Cost extends RefCounted:
 ## and the answer.
 func costs(state: GameState, orders := Callable()) -> Dictionary[String, Cost]:
 	var out: Dictionary[String, Cost] = {}
-	if state.pending_event == null:
+	if state.court.pending_event == null:
 		return out
-	for choice in state.pending_event.choices:
+	for choice in state.court.pending_event.choices:
 		var id := choice.choice_id
 		var after := StateTx.trial(state)
 		var answer := apply_choice(id, after)
@@ -290,10 +290,10 @@ func costs(state: GameState, orders := Callable()) -> Dictionary[String, Cost]:
 ## such choice waits. `council_rests`: from its last debate, so that no other breaks out over this
 ## (CouncilDebates.open); whoever answers for a reign knows it (AnswerOrders.answer).
 func apply_choice(choice_id: String, state: GameState, council_rests := false) -> OrderOutcome.OfEvent:
-	if state.pending_event == null:
+	if state.court.pending_event == null:
 		return null
-	var event_id := state.pending_event.event_id
-	if not state.pending_event.offers(choice_id):
+	var event_id := state.court.pending_event.event_id
+	if not state.court.pending_event.offers(choice_id):
 		return null
 	for c in data.event_choices_all():
 		if c.event_id == event_id and c.choice_id == choice_id:
@@ -310,7 +310,7 @@ func apply_choice(choice_id: String, state: GameState, council_rests := false) -
 			if c.leans():
 				answered.drift = OpinionDrift.apply(data, state, c.leaning, c.named())
 				CouncilDebates.open(data, state, council_rests, answered.action_code, c.named(), c.leaning, answered.drift)
-			state.pending_event = null
+			state.court.close_event()
 			ChapterArcs.answered(data, state, event_id, choice_id)
 			__open_next(state, answered.effects)
 			StoryWatch.settle(data, state)

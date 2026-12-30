@@ -317,7 +317,7 @@ func test_an_open_screen_follows_a_change_of_language() -> void:
 func test_an_open_stage_and_news_log_follow_a_change_of_language() -> void:
 	TranslationServer.set_locale("en")
 	for i in 60:
-		if session.kernel.state.pending_event != null:
+		if session.kernel.state.court.pending_event != null:
 			break
 		session.fixture(func(s: GameState) -> void:   # the spymaster has a matter whichever month it is
 			s.metrics["legitimacy"] = 30.0
@@ -325,7 +325,7 @@ func test_an_open_stage_and_news_log_follow_a_change_of_language() -> void:
 		session.run(&"next_tick")
 	var data := session.kernel.data
 	var state := session.kernel.state
-	assert_not_null(state.pending_event, "an event waits within two months")
+	assert_not_null(state.court.pending_event, "an event waits within two months")
 	var report := session.kernel.current_report
 	var matters := ConversationBeats.build(report, SuiteData.kernel(data, state)).filter(func(b: ConversationBeats.Beat) -> bool:
 		return b is ConversationBeats.OfMinister and b.portrait_id == String(state.council["spymaster"]) and not b.suggestions.is_empty())
@@ -340,11 +340,11 @@ func test_an_open_stage_and_news_log_follow_a_change_of_language() -> void:
 		queue.assign(beats)
 		stage.start(queue, report)
 	session.fixture(func(s: GameState) -> void:   # an ambient one: the main story's would come over the other beats
-		s.pending_event = null
+		s.court.close_event()
 		session.kernel.engine.events._fire("ev_01", s))
 	var headlines := [Msg.make("ui.shell.drafts_kept"), Msg.make("ui.shell.month_closes", {"crown_signed": 12, "lord_signed": -3}),
 		Msg.make("ui.map.army.awaits_orders", {"regiment": _land_regiment()})]
-	var opens := {"EVENT": play.bind([ConversationBeats.OfEvent.of(state.pending_event)]), "RECORD AND PLACE": stage.enter_council,
+	var opens := {"EVENT": play.bind([ConversationBeats.OfEvent.of(state.court.pending_event)]), "RECORD AND PLACE": stage.enter_council,
 		"NARRATION": play.bind(OpeningNarration.beats(data)), "MINISTER": play.bind([matters[0]]),
 		"MOVE LIST": stage._open_move_popup, "PERSON": stage.show_person_card.bind(true),
 		"SUMMARY": play.bind([ConversationBeats.OfSummary.new()]),
@@ -399,10 +399,10 @@ func test_the_folio_writes_no_english_of_its_own() -> void:
 ## the missive board over the war room and a battle's panel.
 func test_the_windows_write_no_english_of_their_own() -> void:
 	for i in 60:
-		if session.kernel.state.pending_event != null and not session.kernel.state.missives.is_empty():
+		if session.kernel.state.court.pending_event != null and not session.kernel.state.missives.is_empty():
 			break
 		session.run(&"next_tick")
-	assert_not_null(session.kernel.state.pending_event, "an event waits within two months")
+	assert_not_null(session.kernel.state.court.pending_event, "an event waits within two months")
 	var r: GameRoot = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(r)
 	await wait_process_frames(2)

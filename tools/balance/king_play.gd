@@ -222,7 +222,7 @@ func answers(king: String, seed_value: int, from: int, to: int, after: int) -> A
 
 ## Every answer of the event that waits, each on a copy of its own.
 func __fork(king: String, taken: String) -> void:
-	var event := __state().pending_event
+	var event := __state().court.pending_event
 	var save := __state().to_dict()
 	var row := {"event": event.event_id, "month": __state().tick, "taken": taken, "answers": {}}
 	for choice in event.choices:
@@ -427,8 +427,8 @@ func __guard_the_capital() -> void:
 
 ## Every matter before the council, answered on the day it comes.
 func __answer(king: String) -> void:
-	while __state().pending_event != null:
-		var event := __state().pending_event
+	while __state().court.pending_event != null:
+		var event := __state().court.pending_event
 		var choice := ""
 		if king == "random":
 			choice = (__random.of(event.choices) as PendingEvent.Choice).choice_id
@@ -508,7 +508,7 @@ func __heed_the_pay() -> void:
 
 ## The whole army at drill, when his habit has it so and the order is his to give.
 func __drill() -> void:
-	var last := __state().event_state.last_action(RealmOrders.DRILL)
+	var last := __state().court.event_state.last_action(RealmOrders.DRILL)
 	var order := ActionRequest.make(RealmOrders.DRILL)
 	if drill_every > 0 and (last < 0 or __state().tick - last >= drill_every) and __may(order):
 		__order(order)

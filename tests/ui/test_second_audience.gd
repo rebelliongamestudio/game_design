@@ -32,9 +32,9 @@ func _court() -> GameRoot:
 		s.metrics["unrest"] = 60.0)   # the Chancellor's
 	for i in 24:
 		session.run(&"next_tick")
-		if session.kernel.state.pending_event != null:
-			session.run(&"apply_event_choice", [session.kernel.state.pending_event.choices[0].choice_id])
-		if session.kernel.state.pending_event == null and _waiting().size() >= 2:
+		if session.kernel.state.court.pending_event != null:
+			session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
+		if session.kernel.state.court.pending_event == null and _waiting().size() >= 2:
 			break
 	assert_gte(_waiting().size(), 2, "a month with two matters")
 	var r: GameRoot = load("res://scenes/game_root.tscn").instantiate()

@@ -13,13 +13,13 @@ func before_each() -> void:
 	data = SuiteData.repo()
 	events = EventSystem.new(data)
 	s = SuiteData.campaign(data, 7)
-	s.pending_event = null
-	EventState.edit_of(s).scheduled = [] as Array[EventState.Beat]
+	s.court.close_event()
+	s.court.event_state_to_write().scheduled = [] as Array[EventState.Beat]
 	FactionSystem.found(data, s, PARTY, "petition", 70, ["char_lady_corina", "char_lord_edgar"])
 	Faction.edit_of(s, PARTY).stage = "obstruction"
 	for heard in ["petition", "obstruction"]:
 		Faction.edit_of(s, PARTY).heard[heard] = 20
-	EventState.edit_of(s).flags.append_array(["c0_end_just", "north_acknowledged", "spears_turned"])
+	s.court.event_state_to_write().flags.append_array(["c0_end_just", "north_acknowledged", "spears_turned"])
 	s.metrics.merge({"grain": 0.0, "unrest": 80.0, "peasant_contentment": 20.0}, true)
 	s.court.story("spears").end("spears_turned", 23, Msg.make("ui.close"))
 	Revolts.open(data, s, PARTY)
@@ -37,12 +37,12 @@ func __play(from: int, to: int, at: Dictionary, answers := {}) -> Dictionary:
 		FactionCourse.settle_month(data, s)
 		ChapterArcs.settle_month(data, s)
 		var read: Array[String] = []
-		if s.pending_event == null:
+		if s.court.pending_event == null:
 			events.roll(s)
-		while s.pending_event != null and read.size() < 12:
-			var scene := s.pending_event.event_id
+		while s.court.pending_event != null and read.size() < 12:
+			var scene := s.court.pending_event.event_id
 			read.append(scene)
-			assert_not_null(events.apply_choice(answers.get(scene, s.pending_event.choices[-1].choice_id), s), scene)
+			assert_not_null(events.apply_choice(answers.get(scene, s.court.pending_event.choices[-1].choice_id), s), scene)
 		out[month] = read
 	return out
 
@@ -80,7 +80,7 @@ func test_nothing_of_the_chapter_follows_a_deposition() -> void:
 ## The king who wakes at Ashvale and signs has lost the crown in the council of the rising.
 func test_nor_does_anything_follow_the_king_who_signs() -> void:
 	Faction.edit_of(s, PARTY).heard["open_revolt"] = 33
-	EventState.edit_of(s).schedule("c0_34", 33)
+	s.court.event_state_to_write().schedule("c0_34", 33)
 	__ends_with(__play(33, 42, {}, {"c0_34": "pen"}), 33, "c0_35s")
 
 

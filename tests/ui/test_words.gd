@@ -73,9 +73,9 @@ func test_an_answered_event_is_named_in_the_players_language() -> void:
 	for row in repo.event_choices_all():
 		if row.requires != "" or row.label.contains("{"):
 			continue
-		state.pending_event = null
+		state.court.close_event()
 		events._fire(row.event_id, state)
-		if state.pending_event == null or not state.pending_event.offers(row.choice_id):
+		if state.court.pending_event == null or not state.court.pending_event.offers(row.choice_id):
 			continue
 		var notes: Variant = events.apply_choice(row.choice_id, state).notes
 		assert_eq(Words.text(NameAnswers.of(repo, state), notes), row.label)
