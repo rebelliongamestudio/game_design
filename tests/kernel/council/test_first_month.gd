@@ -7,14 +7,18 @@ const SuiteData := preload("res://tests/suite_data.gd")
 var data: DataRepository
 var engine: TickEngine
 var s: GameState
+## The reign after its opening month, played once: each test has a copy.
+var __opened: GameState = null
 
 
 func before_each() -> void:
 	data = SuiteData.repo()
 	data.balance["event_base_chance"] = 0.0
 	engine = TickEngine.new(data)
-	s = SuiteData.campaign(data, 44)
-	engine.advance(s)
+	if __opened == null:
+		__opened = SuiteData.campaign(data, 44)
+		engine.advance(__opened)
+	s = SuiteData.own_records(__opened.copy())
 	assert_eq(PendingEvent.id_of(s.pending_event), "c0_01")
 
 

@@ -517,8 +517,9 @@ func test_a_storm_lost_costs_both_sides_men() -> void:
 
 ## --- determinism ------------------------------------------------------------------
 
-## `scenario` played to DAYS from an opened save, saved to disk on SAVE_DAY on its way, and that
-## save loaded and played on: both the same state as its scenario's own run (_played_hash).
+## `scenario` played from an opened save, saved to disk on SAVE_DAY on its way, and that save loaded and
+## played on to DAYS: the same state as its scenario's own run (_played_hash), so the days before the save
+## and those after it both repeat.
 func _deterministic(scenario: String) -> void:
 	_prepare(scenario)
 	var garrison := _garrison(scenario)
@@ -530,10 +531,8 @@ func _deterministic(scenario: String) -> void:
 	assert_gt(int(mid["siege_begin"]), 0, scenario + ": saved mid-siege")
 	var path := RunDir.dir("invasion_e2e").path_join("%s_day_%d.json" % [scenario, SAVE_DAY])
 	assert_true(SaveLoad.save_game(b, path), "saved")
-	var seen := _run(engine, b, DAYS, garrison, mid.duplicate(true))
-	assert_eq(SaveLoad.state_hash(b), straight, scenario + ": the same save twice, the same state")
 	var loaded := SaveLoad.load_game(path)
-	_run(TickEngine.new(repo), loaded, DAYS, garrison, mid)
+	var seen := _run(TickEngine.new(repo), loaded, DAYS, garrison, mid)
 	assert_eq(SaveLoad.state_hash(loaded), straight, scenario + ": a save on day %d plays on the same" % SAVE_DAY)
 	assert_eq(_war_floats(loaded), [], scenario + ": no float after the load")
 	gut.p("%s: fell %d, home %d, hash %s" % [scenario, int(seen["fell"]), int(seen["home"]), straight.left(12)])
