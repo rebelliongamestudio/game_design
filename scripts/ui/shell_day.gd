@@ -123,8 +123,11 @@ func bring_story() -> void:
 
 ## A page over the screen keeps the scene and the clock standing, so it is said on the page who waits.
 func __say_who_waits_behind() -> void:
-	if not __story_waits() or not host.is_page_open():
+	if not host.is_page_open():
 		host.say_waiting(Msg.ok())
+		return
+	if not __story_waits():
+		host.say_waiting(host.battles.waits_behind())
 		return
 	var p := ConversationBeats.event_presenter(host.session.kernel)
 	host.say_waiting(Msg.make("ui.shell.waits_behind", {"character": p}) if p != "" else Msg.make("ui.shell.waits_behind_unnamed"))
