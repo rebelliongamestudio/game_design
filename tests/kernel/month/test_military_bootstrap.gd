@@ -141,7 +141,8 @@ func test_opening_partitions_personnel_before_capped_mobilization() -> void:
 	state.land.set_people(province, "rural_population", 10000)
 	state.land.set_people(province, "urban_population", 10000)
 	for count: int in [2500, 1001]:
-		state.force.army_roster = {"u": _unit("u", "infantry", count, [_source(province, "infantry", count, 1)])}
+		state.force.army_roster.clear()
+		state.force.put_unit("u", _unit("u", "infantry", count, [_source(province, "infantry", count, 1)]))
 		var row := state.force.unit_to_write("u")
 		row.put_px(repo.capital_of(repo.resolve_realm("player_realm")).at)
 		row.camp_town = ""
