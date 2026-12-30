@@ -28,3 +28,42 @@ func test_the_order_prompt_asks_for_the_current_language() -> void:
 	assert_string_contains(PromptBuilder.language_line(), "in English")
 	var prompts := PromptBuilder.order_prompts("How is the army?", id, SuiteData.kernel(repo, state))
 	assert_string_contains(String(prompts["system"]), PromptBuilder.language_line())
+
+
+## The screens count both pools of goods in carts, so the model is told them in carts too: the stores, each
+## goods field's value and its cap (rounded down to what it may move), and what a delta on one counts.
+func test_the_order_prompt_states_goods_in_carts() -> void:
+	var repo := SuiteData.repo()
+	var state := SuiteData.campaign(repo, 7)
+	state.metrics["grain"] = 1106.0
+	state.metrics["strategic"] = 1089.0
+	TranslationServer.set_locale("en")
+	var system := String(PromptBuilder.order_prompts("Open the stores.", "", SuiteData.kernel(repo, state))["system"])
+	assert_string_contains(system, "grain 55.3 carts")
+	for path: String in ["metrics.grain", "metrics.civil", "economy.kingdoms.player_realm.civil"]:
+		assert_string_contains(system, "- %s = 55.3 carts (cap 1.5 carts)" % path)
+	for path: String in ["metrics.strategic", "economy.kingdoms.player_realm.strategic"]:
+		assert_string_contains(system, "- %s = 13.6 carts (cap 0.3 carts)" % path)
+	assert_string_contains(system, "- metrics.unrest = %d (cap " % int(state.metrics["unrest"]))
+	assert_string_contains(system, "a delta on a goods field counts carts")
+	assert_false(system.contains("1106") or system.contains("1,106"), "no store is told in units")
+
+
+## What the model answers in carts is read back into the kernel's units before the cap cuts it.
+func test_a_reply_in_carts_is_read_in_units() -> void:
+	for path: String in ["metrics.grain", "metrics.civil"]:
+		assert_eq(__read_delta(path, -1.0), -20.0, path + ": a cart, converted once")
+	assert_eq(__read_delta("metrics.grain", -5.0), -30.0, "cut to the cap, which stays in units")
+	assert_eq(__read_delta("metrics.strategic", 0.25), 20.0)
+	assert_eq(__read_delta("metrics.strategic", 0.26), 21.0, "to whole units")
+	assert_eq(__read_delta("metrics.unrest", 2.0), 2.0, "no goods: as it was said")
+
+
+func __read_delta(path: String, delta: float) -> float:
+	var repo := SuiteData.repo()
+	var kernel := SuiteData.kernel(repo, SuiteData.campaign(repo, 7))
+	var reply := JSON.stringify({"narrative": "So be it.",
+		"impacts": {"actions": [], "world": [{"path": path, "delta": delta, "reason": "the carts"}]}})
+	var answer := ResponseValidator.parse_order(reply, repo, kernel.realm)
+	assert_eq(answer.world.size(), 1, path)
+	return answer.world[0].delta if answer.world.size() == 1 else NAN

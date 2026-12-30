@@ -15,6 +15,11 @@ static func pool_of(metric: String) -> String:
 	return __POOL_OF.get(metric, "")
 
 
+## The pool a world field's path counts, by its last part ("metrics.civil"), or "".
+static func pool_of_path(path: String) -> String:
+	return pool_of(path.get_slice(".", path.get_slice_count(".") - 1))
+
+
 ## The param `name` of a line about `metric`: with its pool's cart ending, or as it stands for a figure
 ## that is no goods. `kind` is "carts" (a store or an income), "cost" (rounded up) or "carts_signed".
 static func param(metric: String, name: String, kind := "carts") -> String:

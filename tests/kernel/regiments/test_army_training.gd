@@ -155,7 +155,8 @@ func test_nobody_writes_the_figure() -> void:
 	var before := ArmyTraining.quality(data, s)
 	assert_eq(Msg.key_of(WorldLedger.apply(data, s, FIELD, 5.0, "a wish", "test").refused), "world.refused.no_value")
 	assert_eq(ArmyTraining.quality(data, s), before)
-	assert_false(WorldLedger.prompt_catalog(data, s).contains(FIELD), "nor is it offered to the model")
+	assert_false(WorldLedger.offered_fields(data, s).fields.any(func(f: WorldOffers.Field) -> bool: return f.path == FIELD),
+		"nor is it offered to the model")
 
 
 func test_a_trigger_and_the_marshal_read_the_regiments() -> void:
