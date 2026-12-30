@@ -81,7 +81,7 @@ func test_a_waypoint_over_the_border_counts() -> void:
 func test_a_town_taken_from_the_realm_is_still_its_own_to_win_back() -> void:
 	var town := data.capital_of(theirs).code
 	assert_true(MarchAbroad.leads(data, state, [_capital(theirs)]))
-	state.occupations[town] = Occupation.make(town, theirs, ours, "", "raid_main", "", state.absolute_day(), {})
+	state.land.occupy(Occupation.make(town, theirs, ours, "", "raid_main", "", state.absolute_day(), {}))
 	assert_false(MarchAbroad.leads(data, state, [_capital(theirs)]))
 
 

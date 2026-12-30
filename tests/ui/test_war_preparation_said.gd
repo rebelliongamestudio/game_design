@@ -18,8 +18,8 @@ func before_each() -> void:
 		s.tick = Calendar.tick_of_day(HostMind.row_of(data, s, main).appear_day) + 1
 		HostMind.edit_of(s, main).mode = HostMind.MODE_WITHDRAW
 		town = TownStores.realm_towns(data, s)[0]
-		s.town_walls.append(TownWall.new(town, 1, 100))
-		TownWall.find(s, town).built = 200
+		s.land.begin_wall(TownWall.new(town, 1, 100))
+		s.land.wall_to_write(town).built = 200
 		var siege := Siege.new()
 		siege.town = town
 		siege.hosts = [main]
@@ -58,7 +58,7 @@ func test_no_other_event_has_it() -> void:
 
 
 func test_a_king_who_prepared_nothing_hears_the_scene_alone() -> void:
-	session.fixture(func(s: GameState) -> void: s.town_walls.clear())
+	session.fixture(func(s: GameState) -> void: s.land.wall_to_write(town).built = 0)
 	assert_null(__prepared("war_04t"))
 
 

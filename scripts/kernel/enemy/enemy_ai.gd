@@ -67,11 +67,11 @@ static func spawn(repo: DataRepository, state: GameState, host: RaidHost) -> voi
 		st.camp_town = ""
 		st.host = code
 		state.foes[unit] = st
-	var towns := state.town_seat.keys()
+	var towns := state.land.seated.keys()
 	towns.sort()
 	for town: String in towns:
-		if String(state.town_seat[town]) in units:
-			state.town_seat.erase(town)
+		if state.land.seated[town] in units:
+			state.land.seat_unit(town, "")
 			ArmyGround.refill(repo, state, town)
 	state.ai_hosts[code] = HostMind.make(HostMind.MODE_ASSEMBLE)
 

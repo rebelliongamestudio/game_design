@@ -168,10 +168,10 @@ func test_power_reads_the_ground_the_regiment_stands_on_now() -> void:
 
 ## `code` holds `town`'s seat in `s`, and no other.
 func _seat(s: GameState, code: String, town: String) -> void:
-	for t: String in s.town_seat.keys():
-		if String(s.town_seat[t]) == code:
-			s.town_seat.erase(t)
-	s.town_seat[town] = code
+	for t: String in s.land.seated.keys():
+		if s.land.town(t).seat == code:
+			s.land.seat_unit(t, "")
+	s.land.seat_unit(town, code)
 
 func test_power_is_power_on_its_own_ground() -> void:
 	var s := SuiteData.campaign(repo, 7)

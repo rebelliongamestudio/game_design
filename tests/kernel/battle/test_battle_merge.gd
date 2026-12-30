@@ -11,7 +11,7 @@ const BattleScenario := preload("res://tests/fixtures/battle_scenario.gd")
 func _fixture(f2_at := Vector2i(3000, 0), p2_at := Vector2i.MAX) -> Dictionary:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := SuiteData.campaign(repo, 9447)
-	state.town_seat.clear()  # These field fixtures place mobile columns away from their town seats.
+	SuiteData.no_seats(state)  # These field fixtures place mobile columns away from their town seats.
 	var mine := state.regiments.keys()
 	mine.sort()
 	var foes := state.foes.keys()

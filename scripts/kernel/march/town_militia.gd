@@ -223,7 +223,7 @@ static func raise(repo: DataRepository, state: GameState, id: String) -> String:
 	else:
 		entry.host = ""
 		state.foes[code] = entry
-	state.town_seat[town] = code
+	state.land.seat_unit(town, code)
 	if crown:
 		CampLaws.on_settle(repo, state, code)
 	Siege.edit_of(state, id).add_militia(code)
@@ -365,8 +365,8 @@ static func stand_down(repo: DataRepository, state: GameState, besieged := {}) -
 			state.army_roster.erase(code)
 			state.regiments.erase(code)
 			state.foes.erase(code)
-			if String(state.town_seat.get(town, "")) == code:
-				state.town_seat.erase(town)
+			if state.land.town(town).seat == code:
+				state.land.seat_unit(town, "")
 		elif gone.men == 0 and not besieged.has(code):
 			continue   # ponytail: a husk kept for its captives is swept daily; cheap while militia are few
 		var news := SiegeNews.MilitiaHome.new()

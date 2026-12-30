@@ -193,7 +193,7 @@ func works_of(town: String) -> String:
 func paid_walls() -> Array[TownWall]:
 	var out: Array[TownWall] = []
 	if _state() != null:
-		for wall in _state().town_walls:
+		for wall in _state().land.walls():
 			out.append(wall.clone() as TownWall)
 	return out
 

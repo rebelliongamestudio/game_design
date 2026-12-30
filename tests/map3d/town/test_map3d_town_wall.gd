@@ -313,7 +313,7 @@ func test_the_layer_follows_the_crowns_masons() -> void:
 	ctx.height_fn = func(_p: Vector2) -> float: return 20.0
 	var town := "redckingin"
 	assert_false(ctx.wall_line(town).is_empty(), "the bake planned its line")
-	var state := GameState.new()
+	var state := SuiteData.blank(repo)
 	var game := Map3DGameView.new(repo)
 	game.state_fn = func() -> GameState: return state
 	var layer := Map3DLayerWalls.new()
@@ -331,7 +331,7 @@ func test_the_layer_follows_the_crowns_masons() -> void:
 	for done: int in [0, 25, 50, 75, 90]:
 		var wall := TownWall.new(town, 1, 90)
 		wall.done = done
-		state.town_walls = [wall] as Array[TownWall]
+		state.land.begin_wall(wall)
 		layer.finish()
 		var node := layer.node_of(town)
 		if done == 0:
@@ -341,7 +341,7 @@ func test_the_layer_follows_the_crowns_masons() -> void:
 		assert_gt(faces, size, "more of it after %d days" % done)
 		size = faces
 	assert_false(layer.fires_of(town).is_empty(), "its torches burn")
-	state.town_walls.clear()
+	state.land.take_over(SuiteData.blank(repo).land)
 	layer.finish()
 	assert_null(layer.node_of(town), "another campaign's town is open")
 
@@ -406,10 +406,10 @@ func test_only_a_wall_that_is_the_same_everywhere_is_kept() -> void:
 	var elsewhere := Map3DContext.new(SuiteData.repo(), WORLD, autofree(Node3D.new()))
 	assert_null(Map3DAssetCache.wall(elsewhere.houses(), code, false), "another world's ground")
 	var town := "redckingin"
-	var state := GameState.new()
+	var state := SuiteData.blank(SuiteData.repo())
 	var work := TownWall.new(town, 1, 90)
 	work.done = 50
-	state.town_walls = [work] as Array[TownWall]
+	state.land.begin_wall(work)
 	var game := Map3DGameView.new(SuiteData.repo())
 	game.state_fn = func() -> GameState: return state
 	assert_not_null(__layer_of(elsewhere, [town], elsewhere.houses(), game).node_of(town), "half a wall")
@@ -432,8 +432,8 @@ func test_a_wall_that_lands_in_another_reign() -> void:
 	var walled: Array[TownWall] = [work]
 	var open: Array[TownWall] = []
 	for finds: Array[TownWall] in [open, walled]:
-		var state := GameState.new()
-		state.town_walls = walled.duplicate()
+		var state := SuiteData.blank(repo)
+		state.land.begin_wall(work)
 		var game := Map3DGameView.new(repo)
 		game.state_fn = func() -> GameState: return state
 		var layer: Map3DLayerWalls = autofree(Map3DLayerWalls.new())
@@ -447,11 +447,11 @@ func test_a_wall_that_lands_in_another_reign() -> void:
 		layer._process(0.0)
 		layer.call("__next")
 		assert_eq(layer.__jobs.size() + layer.__landings.size(), 1, "the finished wall is being built")
-		state.town_walls.clear()
+		state.land.take_over(SuiteData.blank(repo).land)
 		layer.call("__follow")
 		layer.call("__next")
 		if finds == walled:   # and back again, before anything has landed
-			state.town_walls.assign(walled)
+			state.land.begin_wall(work)
 			layer.call("__follow")
 		layer.finish()
 		assert_eq(layer.node_of(town) != null, finds == walled, "as the reign it lands in has it")

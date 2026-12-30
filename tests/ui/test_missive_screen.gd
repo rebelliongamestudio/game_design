@@ -2,6 +2,8 @@ extends SessionTest
 ## The Missive board screen: four credibility columns, a reading
 ## desk, Show on map.
 
+const SuiteData := preload("res://tests/suite_data.gd")
+
 var _keep_before: Variant
 ## The window's size before a test: the later suites of the run get it back.
 var _size_before: Vector2i
@@ -684,7 +686,7 @@ func test_a_letter_on_supplies_opens_before_the_next_town_is_found() -> void:
 			return not Units.is_naval(data, c, st) and HouseMen.is_kings(data, st, c))[0]
 		var town := TownStores.nearest(data, Units.position_of(data, st, Units.row(data, code, st)), TownStores.realm_towns(data, st))
 		for other: String in TownStores.realm_towns(data, st):
-			st.town_stock[other] = TownStock.new(0, 0, 0)
+			SuiteData.store_in(st, other, 0, 0, 0)
 		st.march.set_line(code, SupplyLines.new_record(town, 1000, 0))
 		st.march.line_to_write(code).state = SupplyLines.FLOWING
 		st.post.missives.clear()

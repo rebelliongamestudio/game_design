@@ -42,7 +42,7 @@ func test_a_town_lost_for_good_stops_the_king_and_one_won_does_not() -> void:
 
 
 func test_he_is_warned_of_his_own_towns_alone() -> void:
-	s.occupations["maldock_2"] = Occupation.make("maldock_2", raider, ours, "", "", "a test", s.absolute_day(), {})
+	s.land.occupy(Occupation.make("maldock_2", raider, ours, "", "", "a test", s.absolute_day(), {}))
 	assert_null(__told({"kind": SiegeNews.NEAR, "town": "maldock_2", "from": raider}))
 	var letter := __told({"kind": SiegeNews.NEAR, "town": "maldock_2", "from": ours})
 	assert_true(MissiveBoard.opens_itself(letter))
@@ -50,12 +50,12 @@ func test_he_is_warned_of_his_own_towns_alone() -> void:
 
 
 func test_a_town_no_land_of_his_reaches_is_told_so() -> void:
-	s.occupations["castleton"] = Occupation.make("castleton", raider, ours, "", "", "a test", s.absolute_day(), {})
+	s.land.occupy(Occupation.make("castleton", raider, ours, "", "", "a test", s.absolute_day(), {}))
 	assert_string_contains(__text(__told({"kind": SiegeNews.NEAR, "town": "castleton", "from": ours})), "the land between")
 
 
 func test_the_letter_of_the_fall_names_the_term_but_for_the_rebels() -> void:
-	s.occupations["maldock_2"] = Occupation.make("maldock_2", raider, ours, "", "", "a test", s.absolute_day(), {})
+	s.land.occupy(Occupation.make("maldock_2", raider, ours, "", "", "a test", s.absolute_day(), {}))
 	assert_string_contains(Words.text(NameAnswers.of(repo, s), TownLetters.term(repo, s, "maldock_2")), "180 days")
 	s.revolt = Revolt.of("", raider, 1, [] as Array[String], "maldock_2")
 	assert_true(Msg.is_ok(TownLetters.term(repo, s, "maldock_2")))

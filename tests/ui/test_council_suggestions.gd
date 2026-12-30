@@ -129,8 +129,8 @@ func test_a_siege_ordered_stands_as_taken() -> void:
 	var data := session.kernel.data
 	session.fixture(func(s: GameState) -> void:
 		var town: String = TownStores.realm_towns(data, s)[0]
-		s.occupations[town] = Occupation.make(town, data.resolve_realm("raider_realm"), data.resolve_realm("player_realm"), "",
-			HostMind.host_codes(s)[0], "", s.absolute_day(), {})
+		s.land.occupy(Occupation.make(town, data.resolve_realm("raider_realm"), data.resolve_realm("player_realm"), "",
+			HostMind.host_codes(s)[0], "", s.absolute_day(), {}))
 		Sighting.record(s, "seen", Sighting.make(Sighting.KIND_UNIT, "seen", MapManors.town_point_m(data, town), s.absolute_day(), Sighting.SEEN, 1)))
 	var state := session.kernel.state
 	var report := session.kernel.current_report.clone()

@@ -50,7 +50,7 @@ func __draw_lines() -> void:
 		codes.assign(land.slice(0, 4))
 		low = near[0]
 		for town: String in TownStores.realm_towns(repo, trial):
-			trial.town_stock[town] = TownStock.new(0, 0, 0)
+			SuiteData.store_in(trial, town, 0, 0, 0)
 		for code in codes:
 			trial.march.set_line(code, SupplyLines.new_record(low, 1000, 0))
 			trial.march.line_to_write(code).state = SupplyLines.FLOWING
@@ -76,7 +76,7 @@ func __sent(town: String, of: Array) -> int:
 ## Stores for `days` of what `town` sends the regiments `of`.
 func __stock(town: String, of: Array, days: int) -> void:
 	@warning_ignore("integer_division")
-	s.town_stock[town] = TownStock.new(__sent(town, of) * days / Calendar.DAYS_PER_TICK + 1, 0, 0)
+	SuiteData.store_in(s, town, __sent(town, of) * days / Calendar.DAYS_PER_TICK + 1, 0, 0)
 	TownStores.sync_metrics(repo, s)
 
 
@@ -112,7 +112,7 @@ func test_a_town_s_days_count_what_the_road_and_the_marshal_take() -> void:
 	var eaten: int = codes.reduce(func(sum: int, code: String) -> int:
 		return sum + ArmyStores.supply_use(repo, Units.row(repo, code, s), s), 0)
 	assert_gt(__sent(near[1], codes), eaten, "more leaves the town than arrives")
-	s.town_stock[near[1]] = TownStock.new(eaten * 2, 0, 0)
+	SuiteData.store_in(s, near[1], eaten * 2, 0, 0)
 	TownStores.sync_metrics(repo, s)
 	var share := SupplyRelief.plan(repo, s, low).shares[0]
 	@warning_ignore("integer_division")

@@ -132,7 +132,7 @@ func test_a_regiment_cut_off_goes_round_the_enemy_in_its_road_and_gets_home() ->
 func test_with_no_town_in_reach_it_stands_where_it_was_stopped() -> void:
 	for town: String in TownStores.realm_towns(data, s):
 		if town != HouseLevies.home_town(data, s, code):
-			s.occupations[town] = Occupation.from_dict({"town": town, "occupier": data.resolve_realm("raider_realm"), "cells": {}, "host": ""})
+			s.land.occupy(Occupation.from_dict({"town": town, "occupier": data.resolve_realm("raider_realm"), "cells": {}, "host": ""}))
 	_days_until(func() -> bool: return s.regiments[code].house_service.holds("cut_off"), 5)
 	assert_eq(Msg.key_of(_letters()[0].facts[0].told()), "letter.cut_off.waits_here")
 	var here := Units.at_m(data, s, code)
@@ -145,7 +145,7 @@ func test_a_regiment_that_fell_back_into_another_town_does_not_stay_as_its_garri
 	var capital := data.kingdoms[data.resolve_realm("player_realm")].capital_burg
 	Play.place(data, s, code, Play.town_m(data, capital), ArmySystem.ORDER_GARRISON)
 	Regiment.edit_of(s, code).camp_town = capital
-	s.town_seat[capital] = code
+	s.land.seat_unit(capital, code)
 	for mark: String in ["service", "going_home"]:
 		Regiment.edit_of(s, code).house_service.unset(mark)
 	assert_eq(ArmySeats.seated_in(data, s, code), capital)

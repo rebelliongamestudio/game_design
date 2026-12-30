@@ -70,8 +70,8 @@ func test_an_unbuilt_order_says_it_cannot_be_done_yet() -> void:
 func _area_task(state: GameState, kind: String) -> ActionRequest:
 	var town: String = TownStores.realm_towns(data, state)[0]
 	var at := MapManors.town_point_m(data, town)
-	state.occupations[town] = Occupation.make(town, data.resolve_realm("raider_realm"), data.resolve_realm("player_realm"),
-		"", "", "", state.absolute_day(), {})
+	state.land.occupy(Occupation.make(town, data.resolve_realm("raider_realm"), data.resolve_realm("player_realm"),
+		"", "", "", state.absolute_day(), {}))
 	var kings := Play.land_regiments(data).filter(func(c: String) -> bool: return HouseMen.is_kings(data, state, c))
 	return ActionRequest.make("ARMY_TASK", {"request_id": "r_" + kind, "kind": kind,
 		"unit_codes": [kings[0]], "center_x_m": at.x, "center_y_m": at.y,

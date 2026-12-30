@@ -8,7 +8,7 @@ const Rows := preload("res://tests/view_rows.gd")
 func _fixture(protected_source: int, reverse := false) -> Dictionary:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := SuiteData.campaign(repo, 9447)
-	state.town_seat.clear() # These encounters contain mobile field columns.
+	SuiteData.no_seats(state) # These encounters contain mobile field columns.
 	state.tick = 1
 	state.day = 7
 	var mine := state.regiments.keys()

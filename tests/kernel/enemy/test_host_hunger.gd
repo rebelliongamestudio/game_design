@@ -159,8 +159,8 @@ func __hold_the_town(stores: int) -> void:
 		Play.place(repo, s, code, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	HostIntent.turn(repo, s, main, HostMind.MODE_HOLD, "test")
 	var realm := Units.realm_of(repo, HostMind.regiments_of(s, main)[0], s)
-	s.occupations[town] = Occupation.make(town, realm, repo.resolve_realm("player_realm"), "", main, "", s.absolute_day(), {})
-	s.occupations[town].put_stores(stores)
+	s.land.occupy(Occupation.make(town, realm, repo.resolve_realm("player_realm"), "", main, "", s.absolute_day(), {}))
+	s.land.occupation_of(town).put_stores(stores)
 
 
 func test_it_leaves_a_town_with_full_trains_and_burns_the_rest() -> void:
@@ -170,7 +170,7 @@ func test_it_leaves_a_town_with_full_trains_and_burns_the_rest() -> void:
 	HostIntent.turn(repo, s, main, HostMind.MODE_RETREAT, "test")
 	HostSieges.settle_day(repo, s, [])
 	assert_true(ArmyStores.least_days(repo, s, main) >= int(repo.bal("army_supply_max_days")) - 1)
-	assert_false(s.occupations.has(town))
+	assert_false(s.land.occupation_of(town) != null)
 	assert_eq(TownStores.stock_of(s, town).crown, ours, "nothing of theirs is left there")
 
 

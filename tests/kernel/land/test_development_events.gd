@@ -183,9 +183,9 @@ func test_the_challenge_waits_until_the_raiders_are_out_of_the_realm() -> void:
 	assert_eq(_roll(), "", "its riders are over the border")
 	HostIntent.turn(repo, s, host, HostMind.MODE_ASSEMBLE, "test")
 	var town: String = TownStores.realm_towns(repo, s)[0]
-	s.occupations[town] = Occupation.make(town, raider, player, "", host, "", s.absolute_day(), {})
+	s.land.occupy(Occupation.make(town, raider, player, "", host, "", s.absolute_day(), {}))
 	assert_eq(_roll(), "", "it holds a town of the crown's")
-	s.occupations.erase(town)
+	s.land.end_occupation(town)
 	assert_eq(_roll(), "ev_30")
 
 

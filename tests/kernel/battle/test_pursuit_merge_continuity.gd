@@ -9,7 +9,7 @@ const WarrantRider := preload("res://tests/fixtures/warrant_rider.gd")
 func _fixture(flip: bool) -> Dictionary:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := SuiteData.summoned(repo, SuiteData.campaign(repo, 9448))
-	state.town_seat.clear() # These encounters contain mobile field columns.
+	SuiteData.no_seats(state) # These encounters contain mobile field columns.
 	var mine := state.regiments.keys()
 	mine.sort()
 	var foes := state.foes.keys()

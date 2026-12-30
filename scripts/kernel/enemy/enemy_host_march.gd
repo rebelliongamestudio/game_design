@@ -75,7 +75,7 @@ static func empty_town(repo: DataRepository, state: GameState, host: String) -> 
 	for i in there.size():
 		if int(shares[i]) > 0:
 			Regiment.edit_of(state, there[i]).supplies += int(shares[i])
-	Occupation.edit_of(state, held.town).put_stores(0)
+	state.land.occupation_to_write(held.town).put_stores(0)
 
 
 ## Each of the host's columns has at least the supplies it would start a campaign with, off the land: the rebels'.

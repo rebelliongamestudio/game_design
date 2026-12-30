@@ -87,7 +87,7 @@ extends Node
 ##                       banner's rite before the staged battle, the dearest of them: the
 ##                       commander and a bearer riding out; the clock stands, as it does in play. TownCarts
 ##                       (with --march) is the carts of the three nearest towns going out to columns.
-##   --wall TOWN         the crown has walled that town (GameState.town_walls): frames it as --at does,
+##   --wall TOWN         the crown has walled that town (Town.wall): frames it as --at does,
 ##                       so that --switch Walls prices the wall as it stands.
 ##   --waste PROVINCE    the crown has just laid that province waste (ScorchedLand); --at frames it.
 ##                       With --switch Scorch it is burned and whole in turn.
@@ -635,9 +635,9 @@ func __send_carts(on: bool) -> void:
 ## The wall of --wall's town with this share of its days done.
 func __work_on_wall(share: float) -> void:
 	session.fixture(func(s: GameState) -> void:
-		if TownWall.find(s, _wall) == null:
+		if s.land.town(_wall).wall == null:
 			TownWalls.begin(session.kernel.data, s, _wall)
-		var wall := TownWall.edit_of(s, _wall)
+		var wall := s.land.wall_to_write(_wall)
 		while wall.done < wall.days * share:
 			wall.work(s.absolute_day()))
 
@@ -654,7 +654,7 @@ func _measure_wall_up() -> void:
 				stay.call(i)
 				if i == 5:
 					__work_on_wall(share)))
-		session.fixture(func(s: GameState) -> void: s.town_walls.clear())
+		session.fixture(func(s: GameState) -> void: s.land.begin_wall(TownWall.new(_wall, s.absolute_day(), s.land.town(_wall).wall.days)))
 
 
 ## --zoom: ZOOM_PASSES zooms from the farthest to the closest, then the settled poses.

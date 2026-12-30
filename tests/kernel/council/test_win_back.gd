@@ -31,8 +31,8 @@ func __town(n: int) -> String:
 
 
 func __lose(lost: String) -> void:
-	s.occupations[lost] = Occupation.make(lost, data.resolve_realm("raider_realm"), data.resolve_realm("player_realm"), "",
-		Play.host(data, RaidHost.ROLE_MAIN), "", s.absolute_day(), {})
+	s.land.occupy(Occupation.make(lost, data.resolve_realm("raider_realm"), data.resolve_realm("player_realm"), "",
+		Play.host(data, RaidHost.ROLE_MAIN), "", s.absolute_day(), {}))
 
 
 func __see(men: int, about: String, off := Vector2i.ZERO) -> void:

@@ -1,7 +1,7 @@
 class_name HeldLand
 extends RefCounted
 ## What land taken by arms pays, either side's (docs/design/ECONOMY_SYSTEM.md §3): the manors that fell
-## with a town (GameState.occupations) give the holder of the town a share of their month that grows with
+## with a town (Town.occupation) give the holder of the town a share of their month that grows with
 ## the months he has held it (repo.held_shares), and the realm that lost them nothing. What the holder does not get
 ## is nobody's. Each manor's share is rounded down once, by itself. Pure but for pay_foes; no RNG.
 
@@ -9,7 +9,7 @@ extends RefCounted
 ## The month of its hold the town is in, counted from 1.
 static func month_of_hold(state: GameState, town: String) -> int:
 	@warning_ignore("integer_division")  # whole months
-	return maxi(state.absolute_day() - state.occupations[town].day, 0) / Calendar.DAYS_PER_TICK + 1
+	return maxi(state.absolute_day() - state.land.occupation_of(town).day, 0) / Calendar.DAYS_PER_TICK + 1
 
 
 ## What the holder of the taken `town` gets now, per mille of what its land makes.
@@ -33,31 +33,31 @@ static func next_share(repo: DataRepository, state: GameState, town: String) -> 
 
 ## The absolute day on which `row` begins for the holder of `town`.
 static func day_of(state: GameState, town: String, row: HeldShare) -> int:
-	return state.occupations[town].day + (row.from_month - 1) * Calendar.DAYS_PER_TICK
+	return state.land.occupation_of(town).day + (row.from_month - 1) * Calendar.DAYS_PER_TICK
 
 
 ## The taken town abroad with which the crown holds manor `cell`: an occupation of the crown's took it, the
 ## crown's house still owns it, and its province is another realm's. "" for none; the first in code order
 ## where two list it. The crown's side of MapManors.foe_town_of.
 static func crown_town_of(repo: DataRepository, state: GameState, cell: int) -> String:
-	if state.occupations.is_empty():
+	if state.land.occupied.is_empty():
 		return ""
 	var realm := repo.resolve_realm("player_realm")
 	var key := str(cell)
 	var found := ""
-	for town: String in state.occupations:
-		var occ: Occupation = state.occupations[town]
-		if occ.occupier == realm and occ.cells.has(key) and (found == "" or town < found) \
+	for id in state.land.occupied:   # by id: it is asked manor by manor
+		var occ := state.land.towns[id - Place.TOWN].occupation
+		if occ.occupier == realm and occ.cells.has(key) and (found == "" or occ.town < found) \
 				and MapManors.owner_of(repo, state, cell) == occ.house \
 				and state.land.realm_of(state.land.province_of(cell)) != realm:
-			found = town
+			found = occ.town
 	return found
 
 
 ## The manors that pay the holder of the taken `town`, in cell order.
 static func cells_of(repo: DataRepository, state: GameState, town: String) -> Array[int]:
 	var out: Array[int] = []
-	var occ: Occupation = state.occupations.get(town)
+	var occ: Occupation = state.land.occupation_of(town)
 	if occ == null:
 		return out
 	var ours := occ.occupier == repo.resolve_realm("player_realm")
@@ -76,7 +76,7 @@ static func makes(repo: DataRepository, state: GameState, town: String) -> Month
 
 ## What they give the holder of `town` this month.
 static func month_of(repo: DataRepository, state: GameState, town: String) -> MonthYield:
-	return __sum(repo, state, cells_of(repo, state, town), share_of(repo, state, town)) if state.occupations.has(town) else MonthYield.new()
+	return __sum(repo, state, cells_of(repo, state, town), share_of(repo, state, town)) if state.land.occupation_of(town) != null else MonthYield.new()
 
 
 ## What manor `cell` gives the player's realm this month: nothing while a foe holds it, the crown's share of
@@ -91,8 +91,8 @@ static func gives_the_realm(repo: DataRepository, state: GameState, cell: int) -
 ## The towns abroad the crown has taken, sorted.
 static func crowns_towns(repo: DataRepository, state: GameState) -> Array[String]:
 	var out: Array[String] = []
-	for town: String in state.occupations:
-		if not cells_of(repo, state, town).is_empty() and state.occupations[town].occupier == repo.resolve_realm("player_realm"):
+	for town: String in state.land.occupied_towns():
+		if not cells_of(repo, state, town).is_empty() and state.land.occupation_of(town).occupier == repo.resolve_realm("player_realm"):
 			out.append(town)
 	out.sort()
 	return out
@@ -101,8 +101,8 @@ static func crowns_towns(repo: DataRepository, state: GameState) -> Array[String
 ## The people on the manors of `kingdom` that another realm holds.
 static func people_lost(repo: DataRepository, state: GameState, kingdom: String) -> int:
 	var out := 0
-	for town: String in state.occupations:
-		if state.occupations[town].from == kingdom:
+	for town: String in state.land.occupied_towns():
+		if state.land.occupation_of(town).from == kingdom:
 			for cell in cells_of(repo, state, town):
 				out += int(RealmEconomy.line_of(repo, state, cell)["people"])
 	return out
@@ -111,10 +111,10 @@ static func people_lost(repo: DataRepository, state: GameState, kingdom: String)
 ## The month's tax and civil goods of the land foes hold go to their realms' treasuries, a town at a time
 ## in code order. Their strategic goods stay in the town, for the host there (TownStores).
 static func pay_foes(repo: DataRepository, state: GameState) -> void:
-	var towns: Array = state.occupations.keys()
+	var towns: Array = state.land.occupied_towns()
 	towns.sort()
 	for town: String in towns:
-		var kingdom := state.occupations[town].occupier
+		var kingdom := state.land.occupation_of(town).occupier
 		if kingdom == repo.resolve_realm("player_realm"):
 			continue
 		var month := month_of(repo, state, town)
@@ -125,7 +125,7 @@ static func pay_foes(repo: DataRepository, state: GameState) -> void:
 
 ## Which month of its hold every taken town is in, as part of a cache's key.
 static func key_of(state: GameState) -> int:
-	return hash(state.occupations.keys().map(func(town: String) -> Array: return [town, month_of_hold(state, town)]))
+	return hash(state.land.occupied_towns().map(func(town: String) -> Array: return [town, month_of_hold(state, town)]))
 
 
 static func __sum(repo: DataRepository, state: GameState, cells: Array[int], permille: int) -> MonthYield:

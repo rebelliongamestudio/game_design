@@ -12,7 +12,7 @@ const Play := preload("res://tests/invasion_play.gd")
 func _fixture(apart_m := 4000) -> Dictionary:
 	var repo := SuiteData.with_standoff(SuiteData.open_country(SuiteData.repo()))
 	var state := SuiteData.campaign(repo, 9446)
-	state.town_seat.clear()
+	SuiteData.no_seats(state)
 	var codes := state.regiments.keys()
 	codes.sort()
 	codes = codes.filter(func(c: String) -> bool: return Units.can_fight(repo, state, c))
@@ -388,7 +388,7 @@ func test_merge_of_two_battles_without_the_flag_adds_nothing() -> void:
 func test_field_battle_forms_stands_off_closes_then_fights() -> void:
 	var repo := SuiteData.with_standoff(SuiteData.no_clearance(SuiteData.open_country(SuiteData.repo())))
 	var state := Scenario.contact(repo, 10)
-	state.town_seat.clear()
+	SuiteData.no_seats(state)
 	BattleContacts.detect_contacts(repo, state)
 	var battle: Battle = state.battles[0]
 	battle.att.order = Battle.Order.new("attack")

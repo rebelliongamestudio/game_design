@@ -227,7 +227,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			var town := String(req.params["town"])
 			_apply(state, effects, "treasury", -float(TownWalls.price(data, state)), Msg.make("outcome.wall.paid", {"town": town}))
 			TownWalls.begin(data, state, town)
-			effects.append(Effect.Note.new("town", Msg.make("outcome.wall.begun", {"town": town, "days": TownWall.find(state, town).days})))
+			effects.append(Effect.Note.new("town", Msg.make("outcome.wall.begun", {"town": town, "days": state.land.town(town).wall.days})))
 		ScorchedLand.ORDER:
 			var province := String(req.params["province"])
 			var c := ScorchedLand.send(data, state, province)

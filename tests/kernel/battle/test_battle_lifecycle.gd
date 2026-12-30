@@ -74,9 +74,9 @@ func _place(s: GameState, code: String, at: Vector2i) -> void:
 	e.dest_y_m = at.y
 	e.order = ArmySystem.ORDER_STANDBY
 	e.camp_town = ""
-	for t: Variant in s.town_seat.keys():
-		if String(s.town_seat[t]) == code:
-			s.town_seat.erase(t)
+	for t: Variant in s.land.seated.keys():
+		if s.land.town(t).seat == code:
+			s.land.seat_unit(t, "")
 
 
 func _foe(s: GameState, code: String, at: Vector2i, host := "") -> Regiment:
@@ -207,7 +207,7 @@ func test_town_contact_needs_a_garrison() -> void:
 	# the unit on the town's seat garrisons it standing by (ArmySeats.seated_in)
 	var s2 := _campaign(7)
 	_place(s2, p, town_m)
-	s2.town_seat[town] = p
+	s2.land.seat_unit(town, p)
 	@warning_ignore("integer_division")
 	_foe(s2, f, town_m + Vector2i(reach_m / 2, 0))
 	assert_eq(ArmyGround.garrison_town(repo, s2, p), town, "the seat is the garrison")
@@ -238,7 +238,7 @@ func test_a_sieging_host_fights_only_on_its_assault_day() -> void:
 	_place(s, p, town_m)
 	Regiment.edit_of(s, p).order = ArmySystem.ORDER_GARRISON
 	assert_eq(ArmyGround.garrison_town(repo, s, p), town, "the town's garrison")
-	s.town_seat[town] = p
+	s.land.seat_unit(town, p)
 	var gate_distance := CampSlots.unit_radius(repo, Units.row(repo, p, s)) + CampSlots.unit_radius(repo, Units.row(repo, f, s))
 	var besieger := _foe(s, f, town_m + Vector2i(gate_distance, 0), "raid_main")
 	besieger.order = ArmySystem.ORDER_GARRISON

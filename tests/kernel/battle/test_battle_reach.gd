@@ -12,7 +12,7 @@ func _fixture(apart_m := 4000, standoff := false) -> Dictionary:
 	if standoff:
 		SuiteData.with_standoff(repo)
 	var state := SuiteData.campaign(repo, 896)
-	state.town_seat.clear()
+	SuiteData.no_seats(state)
 	var codes := state.regiments.keys()
 	codes.sort()
 	var a := String(codes[0])

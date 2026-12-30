@@ -117,7 +117,7 @@ static func __towns(repo: DataRepository, state: GameState) -> Array[Deed]:
 static func __towns_that_moved(repo: DataRepository, state: GameState) -> Array[String]:
 	var ours := repo.resolve_realm("player_realm")
 	var out: Array[String] = []
-	out.assign(state.occupations.keys())
+	out.assign(state.land.occupied_towns())
 	for once: TownTake in state.town_takes:
 		if not once.town in out and state.land.realm_of_town(once.town) == ours and LandMap.of(repo).begins.realm_of_town(once.town) != ours:
 			out.append(once.town)

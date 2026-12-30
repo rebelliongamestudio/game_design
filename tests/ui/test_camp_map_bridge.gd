@@ -139,8 +139,8 @@ func test_a_town_that_falls_makes_the_snapshot_anew() -> void:
 	var made := bridge.revision
 	var town: String = TownStores.realm_towns(repo, state)[0]
 	_edit(kernel, func(s: GameState) -> void:
-		s.occupations[town] = Occupation.make(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"), "", "", "a test",
-			s.absolute_day(), {}), bridge)
+		s.land.occupy(Occupation.make(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"), "", "", "a test",
+			s.absolute_day(), {})), bridge)
 	bridge.make(kernel)
 	assert_gt(bridge.revision, made)
 

@@ -196,16 +196,16 @@ static func holdings(repo: DataRepository, state: GameState) -> Array[Holding]:
 ## took it and its house still owns it; the month's strategic goods are then his (TownStores), not the
 ## realm's. "" for none. The first in code order where two list it, so one town holds it.
 static func foe_town_of(repo: DataRepository, state: GameState, cell_id: int) -> String:
-	if state.occupations.is_empty():
+	if state.land.occupied.is_empty():
 		return ""
 	var realm := repo.resolve_realm("player_realm")
 	var key := str(cell_id)
 	var found := ""
-	for town: String in state.occupations:
-		var occ: Occupation = state.occupations[town]
-		if occ.occupier != realm and occ.cells.has(key) and (found == "" or town < found) \
+	for id in state.land.occupied:   # by id: it is asked manor by manor
+		var occ := state.land.towns[id - Place.TOWN].occupation
+		if occ.occupier != realm and occ.cells.has(key) and (found == "" or occ.town < found) \
 				and owner_of(repo, state, cell_id) == occ.house:
-			found = town
+			found = occ.town
 	return found
 
 static func is_crowns(repo: DataRepository, state: GameState, cell_id: int) -> bool:

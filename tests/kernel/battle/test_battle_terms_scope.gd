@@ -7,7 +7,7 @@ const Personnel := preload("res://tests/kernel/personnel_helpers.gd")
 func _fixture(merge := true) -> Dictionary:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := SuiteData.campaign(repo, 9447)
-	state.town_seat.clear()
+	SuiteData.no_seats(state)
 	var mine := state.regiments.keys()
 	mine.sort()
 	var foes := state.foes.keys()

@@ -46,9 +46,9 @@ func __put(steep: bool) -> void:
 					e.order = ArmySystem.ORDER_GARRISON
 					e.camp_town = ""
 					e.camp_state = null
-					for town: String in s.town_seat.keys():
-						if s.town_seat[town] == _code:
-							s.town_seat.erase(town))
+					for town: String in s.land.seated.keys():
+						if s.land.town(town).seat == _code:
+							s.land.seat_unit(town, ""))
 				return
 	fail_test("no such place")
 

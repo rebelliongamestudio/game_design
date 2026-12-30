@@ -343,7 +343,7 @@ func test_every_field_of_a_record_is_in_its_lists() -> void:
 const KEEP_LISTS: Array[String] = ["Change.Entry", "Change.OfAttribute", "Change.OfCommitment", "Change.OfMetric",
 	"Change.OfOpinion", "Change.OfRelationship", "Change.OfWorld", "DevelopmentSystem.Step", "Effect.Deed", "Effect.LawSet",
 	"Effect.Note", "Effect.OfMen", "Effect.Ordered", "MenMove.OfCohort", "MenMove.OfUnit", "TownTake.Loss"]
-const LISTS_YET: Array[String] = ["EnemyFoodNews", "Occupation", "ScoutedOn", "Sighting", "TownStock", "TownWall"]
+const LISTS_YET: Array[String] = ["EnemyFoodNews", "ScoutedOn", "Sighting"]
 
 
 func test_a_class_writes_its_fields_once() -> void:
