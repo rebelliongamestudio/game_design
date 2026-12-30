@@ -10,8 +10,35 @@ extends RefCounted
 ## same command may ask.
 
 
-## Writes down who is needed, who may be taken and which factions are put down, where that has changed.
+## Writes down who is needed, who may be taken and which factions are put down, where that has changed. While nothing
+## the conditions ask has moved since the table that stands was written, there is nothing to do.
 static func settle(repo: DataRepository, state: GameState) -> void:
+	var kept := StateCache.of(state, &"story_watch")
+	var key := __asked(repo, state)
+	if is_same(kept.get("hold"), state.story_hold) and kept["key"] == key:
+		return
+	__write(repo, state)
+	kept["hold"] = state.story_hold
+	kept["key"] = key
+
+
+## All that the conditions of the two tables ask (test_story_watch.gd holds the tables to it): the month, the flags, each
+## faction's stage and whether it stands, the revolt, and the events that wait.
+static func __asked(repo: DataRepository, state: GameState) -> Array:
+	var key: Array = [repo.get_instance_id(), repo.story_needs.hash(), state.tick, state.event_state.flags.hash(),
+		PendingEvent.id_of(state.pending_event)]
+	if state.revolt != null:
+		key.append([state.revolt.faction, state.revolt.verdict])
+	for faction: String in state.factions:
+		var f := state.factions[faction]
+		key.append(faction)
+		key.append(f.stage if f.stands() else "")
+	for beat in state.event_state.scheduled:
+		key.append(beat.event_id)
+	return key
+
+
+static func __write(repo: DataRepository, state: GameState) -> void:
 	var needed := __people(repo, func(need: Array[StoryNeed]) -> bool: return __is_needed(repo, state, need))
 	var may_be_taken := __people(repo, func(need: Array[StoryNeed]) -> bool: return __may_be_taken(repo, state, need))
 	var put_down: Array[String] = []
