@@ -17,7 +17,7 @@ func unfit(at: int) -> Dictionary:
 	if days <= 0:
 		return Msg.make("order.refused.bad_rush_days")
 	var gold := days * __gold_a_day()
-	if float(state.metrics.get("lord_gold", 0.0)) < gold:
+	if state.realm.lord_gold < gold:
 		return Msg.make("order.refused.rush_purse_short", {"manor": at, "days": days, "price": gold})
 	return Msg.ok()
 

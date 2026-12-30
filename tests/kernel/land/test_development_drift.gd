@@ -123,14 +123,11 @@ func test_settle_month_runs_in_tick() -> void:
 	assert_true(found, "a DEVELOPMENT outcome rides the report")
 
 
-func test_dev_channel_does_not_touch_metrics() -> void:
+func test_dev_channel_asks_for_no_figure_of_the_realms() -> void:
 	_decree("knightly_orders", "on")
 	_decree("tolerance", "edict")
-	var keys_before := s.metrics.keys()
-	LawEffects.apply_lines(repo, s, LawEffects.month_lines(repo, s))
-	for k: String in s.metrics:
-		assert_false(String(k).begins_with("dev_"))
-	assert_eq(s.metrics.keys().size(), keys_before.size())
+	for line in LawEffects.month_lines(repo, s):
+		assert_true(line.metric in RealmData.FIGURES, line.metric)
 	# tolerance's church row IS a metric line
 	var church := LawEffects.month_lines(repo, s).filter(
 		func(l: Change.OfMetric) -> bool: return l.metric == "church_opinion" and l.delta < 0.0)

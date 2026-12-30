@@ -257,7 +257,7 @@ func __ration(state: GameState) -> Array:
 func __buy_grain(state: GameState, concern: Dictionary, treasury_income: Variant) -> Array:
 	if Bond.is_noted(state) or bool(concern.get("in_time", false)):
 		return []
-	var most := int(state.metrics["treasury"] * data.bal("advice_trade_permille") / 1000.0 / (1.0 + data.bal("goods_trade_spread")))
+	var most := int(state.realm.treasury * data.bal("advice_trade_permille") / 1000.0 / (1.0 + data.bal("goods_trade_spread")))
 	var gold := __in_steps(mini(most, ceili(float(concern["line"]) - float(concern["value"]))))
 	if gold == 0:
 		return []
@@ -292,8 +292,8 @@ func __own_gold(state: GameState, concern: Dictionary, treasury_income: Variant)
 	if concern["metric"] != "treasury_months" or treasury_income == null:
 		return []
 	var drain := ArmyPay.month_bill(data, state) - int(treasury_income)
-	var short := drain * int(data.bal("steward_treasury_warn_months")) - int(state.metrics["treasury"])
-	var have := int(state.metrics["lord_gold"])
+	var short := drain * int(data.bal("steward_treasury_warn_months")) - int(state.realm.treasury)
+	var have := int(state.realm.lord_gold)
 	var gold := mini(__in_steps(have), __in_steps(short + int(data.bal("advice_trade_step")) - 1))
 	if gold == 0:
 		return []
@@ -334,7 +334,7 @@ func __feed_people(state: GameState) -> Array:
 ## A royal relief, while it leaves the treasury over the line the Steward worries at, the bond's among them.
 func __grant_relief(state: GameState) -> Array:
 	var gold := int(data.bal("relief_gold"))
-	if int(state.metrics["treasury"]) - gold < ConcernScanner.line_of(state, data, "treasury"):
+	if int(state.realm.treasury) - gold < ConcernScanner.line_of(state, data, "treasury"):
 		return []
 	return [_sug("chaplain", ActionRequest.make("ROYAL_RELIEF"), "royal_relief", {"gold": Msg.grouped(gold),
 		"points_signed": int(data.bal("relief_contentment")), "months": data.actions["ROYAL_RELIEF"].cooldown_ticks})]
@@ -343,7 +343,7 @@ func __grant_relief(state: GameState) -> Array:
 ## What a minister would put on the market of a purse of goods today, in whole steps: what stands over
 ## `line`, at most the share he advises and what the factor sells on in a month, and only what he takes.
 func __for_the_factor(state: GameState, metric: String, line: float) -> int:
-	var stock: float = state.metrics[metric]
+	var stock: float = state.realm.figure(metric)
 	var most := mini(int(stock * data.bal("advice_trade_permille") / 1000.0), GoodsFactor.a_month(data, state))
 	return __in_steps(mini(mini(int(stock - line), most), GoodsFactor.room(data, state, "civil")))
 
@@ -360,7 +360,7 @@ func __in_steps(gold: int) -> int:
 func __wall_town(state: GameState) -> Array:
 	var gold := TownWalls.price(data, state)
 	var town := TownWalls.most_exposed(data, state, Siege.towns(state))
-	if town == "" or int(state.metrics["treasury"]) - gold < ConcernScanner.line_of(state, data, "treasury"):
+	if town == "" or int(state.realm.treasury) - gold < ConcernScanner.line_of(state, data, "treasury"):
 		return []
 	return [_sug("marshal", ActionRequest.make("TOWN_WALL", {"town": town}), "wall_town",
 		{"town": town, "gold": Msg.grouped(gold), "days": TownWalls.days_of_work(data, state)})]
@@ -389,7 +389,7 @@ func __granary(state: GameState) -> Array:
 func __road(state: GameState) -> Array:
 	for province in ProvinceRoads.sites(data, state):
 		var price := ProvinceRoads.price_of(data, state, province)
-		if price <= float(state.metrics["lord_gold"]):
+		if price <= state.realm.lord_gold:
 			return [_sug("steward", ActionRequest.make("BUILD_ECONOMIC", {"project": ProvinceRoads.PROJECT, "province": province}),
 				"build_road", {"price": Msg.grouped(price), "gain": Msg.grouped(ProvinceRoads.gain_of(data, state, province)), "province": province})]
 	return []

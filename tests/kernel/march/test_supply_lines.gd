@@ -317,14 +317,14 @@ func test_a_house_regiment_at_home_eats_its_houses_stock_first_and_free() -> voi
 	var town := SupplyLines.home_town(repo, s, code)
 	_set_stock(town, "house", 100000)
 	var before := TownStores.stock_of(s, town).clone() as TownStock
-	var gold := float(s.metrics["treasury"])
+	var gold := s.realm.treasury
 	SupplyLines.day_step(repo, s, s.post.couriers)
 	var after := TownStores.stock_of(s, town)
 	var got := int(s.regiments[code].supplies)
 	assert_gt(got, 0)
 	assert_eq(before.house - after.house, got)
 	assert_eq([after.crown, after.lord], [before.crown, before.lord])
-	assert_eq(float(s.metrics["treasury"]), gold, "the treasury pays nothing")
+	assert_eq(s.realm.treasury, gold, "the treasury pays nothing")
 
 func test_with_its_houses_stock_empty_it_draws_as_a_summoned_one_does() -> void:
 	var code := _harrow_at_home()
@@ -336,7 +336,7 @@ func test_with_its_houses_stock_empty_it_draws_as_a_summoned_one_does() -> void:
 	assert_gt(int(s.regiments[code].supplies), 0)
 	assert_eq(int(s.regiments[code].supplies), int(twin.regiments[code].supplies))
 	assert_eq(s.land.tables()["town_stock"], twin.land.tables()["town_stock"])
-	assert_eq(float(s.metrics["treasury"]), float(twin.metrics["treasury"]))
+	assert_eq(s.realm.treasury, twin.realm.treasury)
 
 func test_a_summoned_house_regiment_buys_the_houses_stock_as_today() -> void:
 	var code := _harrow_at_home()
@@ -345,11 +345,11 @@ func test_a_summoned_house_regiment_buys_the_houses_stock_as_today() -> void:
 	_set_stock(town, "crown", 0)
 	_set_stock(town, "lord", 0)
 	_set_stock(town, "house", 100000)
-	var gold := float(s.metrics["treasury"])
+	var gold := s.realm.treasury
 	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_gt(int(s.regiments[code].supplies), 0)
 	assert_lt(TownStores.stock_of(s, town).house, 100000)
-	assert_lt(float(s.metrics["treasury"]), gold, "the crown buys it")
+	assert_lt(s.realm.treasury, gold, "the crown buys it")
 
 ## A house regiment whose march home was cut short is the house's where it
 ## stands (HouseLevies.step_day). In a town outside its house's provinces the
@@ -379,4 +379,4 @@ func test_a_house_regiment_in_another_houses_town_draws_as_today() -> void:
 	SupplyLines.day_step(repo, twin, twin.post.couriers)
 	assert_gt(int(s.regiments[code].supplies), 0)
 	assert_eq(s.land.tables()["town_stock"], twin.land.tables()["town_stock"])
-	assert_eq(float(s.metrics["treasury"]), float(twin.metrics["treasury"]))
+	assert_eq(s.realm.treasury, twin.realm.treasury)

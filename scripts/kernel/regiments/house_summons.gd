@@ -265,7 +265,7 @@ static func counter(repo: DataRepository, state: GameState, family: String, offe
 	if shield > paid:
 		shield = paid + HouseContract.pay_out(repo, state, family, shield - paid)
 	elif shield < paid:
-		var back := mini(paid - shield, maxi(int(state.metrics.get("treasury", 0.0)), 0))
+		var back := mini(paid - shield, maxi(int(state.realm.treasury), 0))
 		HouseContract.pay_in(repo, state, family, back)
 		shield = paid - back
 	if shield != paid:

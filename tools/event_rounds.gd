@@ -136,9 +136,9 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 			LawDecrees.impose(repo, state, law, held)
 		_:
 			for mark: String in ["<", ">"]:
-				if mark in clause:
+				if mark in clause and clause.get_slice(mark, 0) in RealmData.FIGURES:
 					var limit := float(clause.get_slice(mark, 1))
-					state.metrics[clause.get_slice(mark, 0)] = limit + (1.0 if (mark == ">") == wanted else -1.0)
+					state.realm.set_figure(clause.get_slice(mark, 0), limit + (1.0 if (mark == ">") == wanted else -1.0))
 
 
 static func __seat(state: GameState, seat: String) -> void:

@@ -17,7 +17,7 @@ func before_each() -> void:
 	repo.balance.recruitment_eligible_permille = 1000
 	state.land.set_people(province, "rural_population", 1000)
 	state.world[_treasury(buyer)] = 500
-	state.metrics.treasury = 0
+	state.realm.treasury = 0
 	_add_unit("source", buyer, 60, "noble")
 	_add_unit("holder", seller, 20, "commoner")
 	Battle.take_off(state, Battle.ids(state))

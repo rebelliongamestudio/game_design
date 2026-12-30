@@ -283,16 +283,16 @@ func test_the_decree_to_hang_costs_and_is_refused_as_any_other() -> void:
 	var quote := LawDecrees.preview(repo, s, ArmyPlight.LAW, ArmyPlight.HARSHEST)
 	var price := quote.gold + quote.fee
 	assert_gt(price, 0)
-	s.metrics["treasury"] = price - 1
+	s.realm.treasury = price - 1
 	var poor := _decree()
 	assert_false(poor.allowed(), "no gold for it")
 	assert_eq(poor.error, LawDecrees.refusal(repo, s, ArmyPlight.LAW, ArmyPlight.HARSHEST))
-	s.metrics["treasury"] = price + 100
+	s.realm.treasury = price + 100
 	var decree := _decree()
 	assert_true(decree.allowed(), Words.text(NameAnswers.of(repo, s), decree.error))
 	assert_string_contains(Words.text(NameAnswers.of(repo, s), decree.hint), "%d gold in all" % price)
 	assert_true(ActionSystem.new(repo).execute(decree.request, s).ok)
-	assert_eq(int(s.metrics["treasury"]), 100, "it pays what it said")
+	assert_eq(int(s.realm.treasury), 100, "it pays what it said")
 	assert_eq(LawSystem.decreed(repo, s, ArmyPlight.LAW), ArmyPlight.HARSHEST)
 	assert_null(_decree(), "it is the law already")
 	s.country.law_decree.erase(ArmyPlight.LAW)

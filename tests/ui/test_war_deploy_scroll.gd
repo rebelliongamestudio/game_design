@@ -57,7 +57,7 @@ func test_unrolled_it_lists_each_draft_and_the_total() -> void:
 func test_a_line_the_chest_cannot_pay_reads_its_reason() -> void:
 	_draft(0)
 	_draft(1)
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = float(session.kernel.query(&"review_drafts").lines[0].gold))
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = float(session.kernel.query(&"review_drafts").lines[0].gold))
 	scroll.unroll()
 	var last := scroll.line_labels()[1] as Label
 	var refusal: Dictionary = session.kernel.query(&"review_drafts").lines[1].refusal

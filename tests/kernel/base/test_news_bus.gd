@@ -234,7 +234,7 @@ func test_a_commit_brings_what_the_woken_wrote() -> void:
 		state.world.erase("somewhere")
 		var tx := StateTx.begin(state)
 		assert_eq(tx.changed_fields(), [] as Array[String])
-		tx.work.metrics["treasury"] = 1.0
+		tx.work.family_name = "Nobody"
 		var inner := StateTx.begin(tx.work)
 		if posted:
 			NewsBus.post(repo, inner.work, TownLost.of("ashford", "corwyn"))
@@ -242,8 +242,8 @@ func test_a_commit_brings_what_the_woken_wrote() -> void:
 			inner.work.world["somewhere"] = "corwyn"
 		assert_true("world" in inner.changed_fields())
 		inner.commit([], [] if posted else ["world"])
-		tx.commit(["metrics"])
-		assert_eq(state.metrics["treasury"], 1.0)
+		tx.commit(["family_name"])
+		assert_eq(state.family_name, "Nobody")
 		assert_eq(state.world.has("somewhere"), posted)
 		assert_eq(NewsBus.collect(state, "letters").size(), int(posted))
 	var heard: Array[String] = []

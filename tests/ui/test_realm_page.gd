@@ -49,7 +49,7 @@ func _order(p: MapDetailPanel, name: String) -> Button:
 	return null
 
 func _rich() -> void:
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 1000000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 1000000.0)
 
 ## Opens the realm's page the way the player does: its stance on the card of
 ## one of its provinces.

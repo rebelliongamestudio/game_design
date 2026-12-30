@@ -207,7 +207,7 @@ static func refusal_of(repo: DataRepository, state: GameState, law: String, val:
 		return Refusal.make(Msg.make("order.refused.law_no_recipient"), "no_recipient")
 	var none := Refusal.new()
 	none.price = __order_gold(repo, law, resend) + n * CourierKind.fee_of(repo, CourierKind.ORDINARY)
-	if float(state.metrics.get("treasury", 0.0)) < float(none.price):
+	if state.realm.treasury < float(none.price):
 		return Refusal.make(Purses.too_dear(state, none.price, Msg.make("order.refused.law_no_gold")), "gold")
 	return none
 

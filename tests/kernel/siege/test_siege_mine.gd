@@ -40,12 +40,12 @@ func _kinds() -> Array:
 func test_two_hundred_men_dig_at_most_and_pay_by_the_day() -> void:
 	_dig()
 	state.siege.siege_to_write(_id())._set_plan({"mine": 300})
-	var gold := float(state.metrics["treasury"])
+	var gold := state.realm.treasury
 	SiegeMine._dig(repo, state, _id())
 	assert_eq(siege.record().mine, 200, "no more find room")
-	assert_almost_eq(float(state.metrics["treasury"]), gold - 10.0, 0.01, "200 of 3,000 man-days of 150 gold")
+	assert_almost_eq(state.realm.treasury, gold - 10.0, 0.01, "200 of 3,000 man-days of 150 gold")
 	assert_eq(SiegeMine.days_left(repo, state, siege.record(), 300), 14)
-	state.metrics["treasury"] = 5
+	state.realm.treasury = 5
 	SiegeMine._dig(repo, state, _id())
 	assert_eq(siege.record().mine, 200, "a day that cannot be paid is not dug")
 
@@ -102,11 +102,11 @@ func test_a_commander_takes_the_steadiest_answer_he_can_pay_for() -> void:
 
 func test_shoring_is_paid_and_stops_the_work_two_days() -> void:
 	var asked := _alarm()
-	var gold := float(state.metrics["treasury"])
-	var goods := float(state.metrics["grain"])
+	var gold := state.realm.treasury
+	var goods := state.realm.grain
 	assert_true(SiegeMine.choose(repo, state, asked, "shore").is_ok())
-	assert_almost_eq(float(state.metrics["treasury"]), gold - 7.0, 0.01)
-	assert_almost_eq(float(state.metrics["grain"]), goods - 20.0, 0.01)
+	assert_almost_eq(state.realm.treasury, gold - 7.0, 0.01)
+	assert_almost_eq(state.realm.grain, goods - 20.0, 0.01)
 	SiegeMine._dig(repo, state, _id())
 	assert_eq(siege.record().mine, 1500, "nobody digs today")
 	assert_eq(SiegeMine.choose(repo, state, asked, "stop").status, DecisionReply.STALE, "it is answered")
@@ -114,7 +114,7 @@ func test_shoring_is_paid_and_stops_the_work_two_days() -> void:
 
 func test_without_timber_it_cannot_be_shored() -> void:
 	var asked := _alarm()
-	state.metrics["grain"] = 10
+	state.realm.grain = 10
 	assert_eq(SiegeMine.choose(repo, state, asked, "shore").error, Msg.make("siege.mine.no_timber"))
 	assert_false("shore" in SiegeMine.question(repo, state)["choices"])
 

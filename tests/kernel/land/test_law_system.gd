@@ -63,7 +63,7 @@ func test_every_effect_row_names_a_law_and_an_allowed_value() -> void:
 			"%s: %s is a number or a balance key" % [law, amount])
 		if row.once:
 			assert_eq(row.share, LawEffect.PEOPLE, "%s: a one-shot is shared by people" % law)
-			assert_true(s.metrics.has(row.channel), "%s: %s is a metric" % [law, row.channel])
+			assert_true(row.channel in RealmData.FIGURES, "%s: %s is a metric" % [law, row.channel])
 
 ## Every law's default, pinned (the default first: a law is a tool the crown imposes, so every
 ## toggle starts off) and the starting values of the tax, tariff, grain, justice and church laws — a slip in

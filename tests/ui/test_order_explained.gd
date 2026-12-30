@@ -5,7 +5,7 @@ extends SessionTest
 
 func before_each() -> void:
 	session.run(&"start_campaign", [42])
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 60000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 60000.0)
 
 
 func __relief() -> void:

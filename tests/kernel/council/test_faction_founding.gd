@@ -320,7 +320,7 @@ func test_an_order_that_meets_the_demand_takes_the_petition_back() -> void:
 	Faction.edit_of(s, WEARY).told = "petition"
 	s.court.event_state_to_write().scheduled = [EventState.Beat.new("ev_37", s.tick)]
 	EventSystem.new(data).roll(s)
-	s.metrics["treasury"] = 50000.0
+	s.realm.treasury = 50000.0
 	var kernel := Kernel.new(data)
 	kernel.post(&"adopt_state", [s])
 	var id := kernel.post(&"try_execute", [ActionRequest.make("FACTION_NEGOTIATE", {"faction": WEARY, "terms": "all"})])

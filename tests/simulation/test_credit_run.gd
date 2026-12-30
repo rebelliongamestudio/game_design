@@ -116,7 +116,7 @@ func test_a_loan_repaid_on_time_and_a_loan_defaulted() -> void:
 	# cannot cover the house's loan.
 	while k.state.tick < DUE_IN or k.state.day < Calendar.DAYS_PER_TICK:
 		_day(k)
-	_run(k, &"fixture", [func(st: GameState) -> void: st.metrics["treasury"] = -100000.0])
+	_run(k, &"fixture", [func(st: GameState) -> void: st.realm.treasury = -100000.0])
 	_day(k)
 	assert_eq(k.state.tick, DUE_IN + 1)
 	assert_eq(MapManors.owner_of(repo, k.state, int(manor["manor"])), house, "the manor passes")

@@ -110,10 +110,10 @@ func test_its_buttons_give_gold_run_on_and_open_an_event() -> void:
 	game.settings().set_dev_mode(true)
 	game.toggle_pause_menu()
 	var tools := game.dev_tools()
-	var held := float(session.kernel.state.metrics["treasury"])
+	var held := session.kernel.state.realm.treasury
 	(tools.get_node("%Give") as Button).pressed.emit()
 	await wait_process_frames(3)
-	assert_eq(float(session.kernel.state.metrics["treasury"]), held + (tools.get_node("%Gold") as SpinBox).value)
+	assert_eq(session.kernel.state.realm.treasury, held + (tools.get_node("%Gold") as SpinBox).value)
 	assert_string_contains((tools.get_node("%Said") as Label).text, "The treasury now holds")
 	var month := session.kernel.state.tick
 	session.pump_on_send = false   # a month a frame, as in the game
@@ -150,7 +150,7 @@ func test_a_number_is_found_written_and_set() -> void:
 	(row.get_node("%Value") as SpinBox).get_line_edit().text = "4321"
 	(row.get_node("%Set") as Button).pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(int(session.kernel.state.metrics["treasury"]), 4321, "what is still being typed counts")
+	assert_eq(int(session.kernel.state.realm.treasury), 4321, "what is still being typed counts")
 
 	var kind: OptionButton = panel.get_node("%Kind")
 	var subject: OptionButton = panel.get_node("%Subject")

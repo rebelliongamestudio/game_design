@@ -75,7 +75,7 @@ func test_the_view_is_told_that_the_state_has_changed() -> void:
 	assert_gte(was, 0, "it is told, so it may keep what it works out")
 	session.run(&"mark_missives_seen")
 	assert_eq(c.game.revision(), was, "nothing has changed")
-	session.run(&"fixture", [func(st: GameState) -> void: st.metrics = st.metrics.duplicate()])
+	session.run(&"fixture", [func(st: GameState) -> void: st.realm.set_figure("unrest", st.realm.unrest)])
 	assert_eq(c.game.revision(), was + 1)
 
 

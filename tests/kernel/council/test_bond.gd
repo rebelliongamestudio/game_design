@@ -19,7 +19,7 @@ func before_each() -> void:
 
 func __realm(figures: Dictionary) -> void:
 	for k: String in figures:
-		s.metrics[k] = figures[k]
+		s.realm.set_figure(k, figures[k])
 
 
 ## The answers to `event_id`, id -> its effects.

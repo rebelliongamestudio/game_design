@@ -19,7 +19,7 @@ func before_each() -> void:
 	s.tick = 1   # month 0 has the days of month 1 (Calendar.absolute_day)
 	sys = ActionSystem.new(repo)
 	player = repo.resolve_realm("player_realm")
-	s.metrics["treasury"] = 20000.0
+	s.realm.treasury = 20000.0
 
 
 ## The realm's score comes to the first tier of `axis`.
@@ -70,8 +70,8 @@ func test_nothing_is_open_below_the_tier() -> void:
 	__reach("renaissance")
 	assert_eq(Learnings.choices(repo, s).map(func(r: LearningRule) -> String: return r.code), ["bombard", "masons_school", "printing_house"])
 	assert_eq(__refusal("couched_lance"), "order.refused.learning_tier", "each side by its own score")
-	s.metrics["treasury"] = repo.learnings["bombard"].gold - 1.0
-	s.metrics["lord_gold"] = 0.0
+	s.realm.treasury = repo.learnings["bombard"].gold - 1.0
+	s.realm.lord_gold = 0.0
 	assert_eq(__refusal("bombard"), "order.refused.no_gold")
 
 
@@ -94,7 +94,7 @@ func test_a_choice_costs_its_gold_and_the_other_score_and_closes_the_tier() -> v
 	var chivalry := DevelopmentSystem.score(s, player, "chivalry")
 	var outcome := sys.execute(__ask("bombard"), s)
 	assert_true(outcome.ok)
-	assert_eq(int(s.metrics["treasury"]), 20000 - rule.gold, "its price and no fee")
+	assert_eq(int(s.realm.treasury), 20000 - rule.gold, "its price and no fee")
 	assert_eq(DevelopmentSystem.score(s, player, "chivalry"), chivalry + rule.other_score)
 	assert_eq(s.country.development_log[-1].reason["key"], "development.reason.learning_chosen")
 	assert_eq([s.country.learning.size(), s.country.learning[0].axis, s.country.learning[0].tier], [1, "renaissance", 1])
@@ -209,7 +209,7 @@ func test_the_masons_school_walls_a_town_cheaper_and_sooner() -> void:
 	assert_eq([TownWalls.price(repo, s), TownWalls.days_of_work(repo, s)], [2800, 60])
 	var town := TownWalls.most_exposed(repo, s, Siege.towns(s))
 	assert_true(sys.execute(ActionRequest.make("TOWN_WALL", {"town": town}), s).ok)
-	assert_eq([int(s.metrics["treasury"]), s.land.town(town).wall.days], [20000 - 2800, 60])
+	assert_eq([int(s.realm.treasury), s.land.town(town).wall.days], [20000 - 2800, 60])
 
 
 func test_the_college_of_arms_raises_every_houses_regard() -> void:

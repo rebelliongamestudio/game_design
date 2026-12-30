@@ -10,7 +10,7 @@ func _fixture() -> Dictionary:
 	var enemy := String(state.foes.keys()[0])
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(Battle.from_dict({"id": 944, "att": {"units": [codes[0], codes[1]]}, "def": {"units": [enemy]}, "rounds": 0}))
-	state.metrics.treasury = 100
+	state.realm.treasury = 100
 	return {"repo": repo, "state": state, "a": String(codes[0]), "b": String(codes[1]), "enemy": enemy}
 
 func _request(f: Dictionary, id: String, task := "flank", unit := "") -> ActionRequest:
@@ -27,12 +27,12 @@ func test_a_task_arrives_at_once_and_a_retry_is_inert() -> void:
 	var out := actions.execute(req, f.state)
 	assert_true(out.ok)
 	if not out.ok: return
-	assert_eq(int(f.state.metrics.treasury), 99)
+	assert_eq(int(f.state.realm.treasury), 99)
 	assert_eq(f.state.post.couriers.size(), 0)
 	assert_eq(BattleTaskSystem._current(f.state, f.a).request.task, "flank")
 	assert_null(BattleTaskSystem._current(f.state, f.b))
 	var saved := SuiteData.reloaded(f.state)
-	saved.metrics.treasury = 0
+	saved.realm.treasury = 0
 	var before: Dictionary = saved.to_dict()
 	assert_eq(actions.execute(req, saved).to_dict(), out.to_dict())
 	assert_eq(saved.to_dict(), before)
@@ -49,7 +49,7 @@ func test_a_unit_that_leaves_the_field_is_given_no_task() -> void:
 		var request := ActionRequest.make("BATTLE_TASK", {"request_id": task, "regiment": f.a, "battle_id": 944, "task": task, "target_unit": ""})
 		assert_eq(Msg.key_of(actions.validate(request, f.state)), "order.refused.unit_task_leaving")
 		assert_false(actions.execute(request, f.state).ok)
-	assert_eq(int(f.state.metrics.treasury), 100)
+	assert_eq(int(f.state.realm.treasury), 100)
 
 
 func test_invalid_authority_scope_and_unaffordable_requests_are_atomic() -> void:
@@ -63,7 +63,7 @@ func test_invalid_authority_scope_and_unaffordable_requests_are_atomic() -> void
 		var before: Dictionary = f.state.to_dict()
 		assert_ne(actions.validate(req, f.state), Msg.ok())
 		assert_eq(f.state.to_dict(), before)
-	f.state.metrics.treasury = 0
+	f.state.realm.treasury = 0
 	var before: Dictionary = f.state.to_dict()
 	assert_ne(actions.validate(_request(f, "poor"), f.state), Msg.ok())
 	assert_eq(f.state.to_dict(), before)
@@ -96,11 +96,11 @@ func test_receipt_rechecks_the_law_and_that_the_unit_is_there() -> void:
 func test_reserved_gold_and_foreign_realm_cannot_fund_or_receive_task() -> void:
 	var f := _fixture()
 	var actions := ActionSystem.new(f.repo)
-	f.state.metrics.treasury = 1
+	f.state.realm.treasury = 1
 	Purses.set_aside(f.state, "a promise", 1)
 	assert_ne(actions.validate(_request(f, "reserved"), f.state), Msg.ok())
 	Purses.let_go(f.state, "a promise")
-	f.state.metrics.treasury = 100
+	f.state.realm.treasury = 100
 	Unit.edit_of(f.state, f.a).kingdom_code = f.repo.resolve_realm("raider_realm")
 	assert_ne(actions.validate(_request(f, "foreign"), f.state), Msg.ok())
 
@@ -149,7 +149,7 @@ func test_a_cancellation_is_paid_for_and_a_later_task_arrives() -> void:
 	assert_eq(actions.validate(_cancel(f, "empty"), f.state), Msg.ok())
 	if not Msg.is_ok(actions.validate(_cancel(f, "empty"), f.state)): return
 	assert_true(actions.execute(_cancel(f, "empty"), f.state).ok)
-	assert_eq(int(f.state.metrics.treasury), 99)
+	assert_eq(int(f.state.realm.treasury), 99)
 	assert_eq(f.state.post.couriers.size(), 0)
 	assert_null(BattleTaskSystem._current(f.state, f.a))
 	var before: Dictionary = f.state.to_dict()
@@ -174,7 +174,7 @@ func test_cancellation_refusals_and_cross_action_reuse_are_atomic() -> void:
 	var before: Dictionary = f.state.to_dict()
 	assert_false(actions.execute(_cancel(f, "used"), f.state).ok)
 	assert_eq(f.state.to_dict(), before)
-	f.state.metrics.treasury = 0
+	f.state.realm.treasury = 0
 	before = f.state.to_dict()
 	assert_false(actions.execute(_cancel(f, "poor"), f.state).ok)
 	assert_eq(f.state.to_dict(), before)
@@ -203,7 +203,7 @@ func test_cancel_can_arrive_under_ceasefire_without_executing_old_attack() -> vo
 func test_cancel_respects_reserved_gold_and_rejects_assignment_alias() -> void:
 	var f := _fixture()
 	var actions := ActionSystem.new(f.repo)
-	f.state.metrics.treasury = 1
+	f.state.realm.treasury = 1
 	Purses.set_aside(f.state, "a promise", 1)
 	var before: Dictionary = f.state.to_dict()
 	assert_false(actions.execute(_cancel(f, "reserved"), f.state).ok)

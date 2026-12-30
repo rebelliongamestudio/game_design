@@ -94,9 +94,9 @@ func test_how_a_thing_stands_with_the_king() -> void:
 
 
 func test_a_figure_by_its_name() -> void:
-	for metric: String in k.state.metrics.keys() + [ArmyTraining.FIGURE, "no such figure"]:
+	for metric: String in RealmData.FIGURES + [ArmyTraining.FIGURE, "no such figure"]:
 		assert_eq([k.realm.figure(metric), k.realm.has_figure(metric)],
-			[RealmFigures.now(k.data, k.state, metric), RealmFigures.has(k.state, metric)], metric)
+			[RealmFigures.now(k.data, k.state, metric), RealmFigures.has(metric)], metric)
 
 
 func test_a_faction_is_there_once_it_is_founded() -> void:

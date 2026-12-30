@@ -50,11 +50,13 @@ static func whole(repo: DataRepository, state: GameState, path: String) -> int:
 	return int(roundf(float(v))) if v != null else 0
 
 
-## The realm's figure `name`: one it keeps (GameState.metrics), or what a law stands for (LawSystem.FIGURES); null for neither.
+## The realm's figure `name`: one it keeps (RealmData.FIGURES), or what a law stands for (LawSystem.FIGURES); null for neither.
 static func of_realm(repo: DataRepository, state: GameState, name: String) -> Variant:
 	if state == null:
 		return null
-	return LawSystem.figure(repo, state, name) if name in LawSystem.FIGURES else state.metrics.get(name)
+	if name in LawSystem.FIGURES:
+		return LawSystem.figure(repo, state, name)
+	return state.realm.figure(name) if name in RealmData.FIGURES else null
 
 
 static func __base_value(data: DataRepository, state: GameState, resolved: String,

@@ -335,7 +335,7 @@ func _date_of(d: int) -> String:
 
 
 func _metric(s: GameState, key: String) -> float:
-	return float(s.metrics.get(key, 0))
+	return s.realm.figure(key)
 
 
 func _summary(repo: DataRepository, s: GameState, start: Dictionary, sums: Dictionary) -> void:

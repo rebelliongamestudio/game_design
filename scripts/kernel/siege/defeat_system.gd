@@ -59,7 +59,7 @@ static func __opinion_loss(base: int, w: float) -> int:
 ## --- inside ------------------------------------------------------------------
 
 static func _treasury(repo: DataRepository, state: GameState, town: String, host_code: String) -> int:
-	var gold := __treasury_loss(int(state.metrics.get("treasury", 0)), int(repo.bal("battle_defeat_treasury_permille")))
+	var gold := __treasury_loss(int(state.realm.treasury), int(repo.bal("battle_defeat_treasury_permille")))
 	if gold <= 0:
 		return 0
 	var out := WorldLedger.apply(repo, state, "metrics.treasury", -float(gold),

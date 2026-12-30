@@ -17,7 +17,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 42)
 	s.tick = 22
 	s.court.keep_phase(CouncilPhase.GUIDED)
-	s.metrics["treasury"] = 60000.0
+	s.realm.treasury = 60000.0
 	sys = ActionSystem.new(data)
 	s.sight.sightings.clear()
 	town = __town(0)

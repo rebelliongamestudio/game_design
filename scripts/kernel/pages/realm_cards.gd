@@ -94,7 +94,7 @@ static func __fill_own(page: FactCard, repo: DataRepository, state: GameState) -
 ## The gifts of the king's own gold to the treasury: a step of own_gold_gift_step, and all he has. An
 ## empty purse still shows the step, and its validation says why.
 static func gift_actions(repo: DataRepository, state: GameState) -> Array[OrderOffer]:
-	var have := int(state.metrics["lord_gold"])
+	var have := int(state.realm.lord_gold)
 	var step := int(repo.bal("own_gold_gift_step"))
 	var gifts: Array[int] = [step]
 	if have > 0 and have < step:

@@ -23,7 +23,7 @@ func refusal(fee: float) -> Dictionary:
 	if how.kind == "foreign":
 		if Purses.available_gold(state) < price + fee:
 			return Purses.too_dear(state, price + fee, Msg.make("order.refused.manor_treasury_short", asks))
-	elif float(state.metrics.get("lord_gold", 0.0)) < price:
+	elif state.realm.lord_gold < price:
 		return Msg.make("order.refused.manor_purse_short", asks)
 	return Msg.ok()
 

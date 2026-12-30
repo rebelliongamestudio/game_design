@@ -1,7 +1,7 @@
 class_name Purses
 extends RefCounted
 ## The crown's three purses and the king's house's three. This is the only writer of their
-## figures in GameState.metrics, so that none moves without a line that says why: each move is
+## figures (RealmData), so that none moves without a line that says why: each move is
 ## counted in RealmData.purse_month until the month closes (KERNEL_INTERNALS.md §4). The founding
 ## of a campaign (WorldLedger.seed_metrics) is no move.
 
@@ -12,14 +12,14 @@ const OWN_WOULD_DO := "order.refused.own_purse_would_do"
 ## Moves a metric by `delta`; a purse's move is counted. `by_king`: his own order or answer moved
 ## it, and the month did not.
 static func move(state: GameState, metric: String, delta: float, reason: Variant, by_king := false) -> void:
-	state.metrics[metric] = float(state.metrics.get(metric, 0.0)) + delta
+	state.realm.set_figure(metric, state.realm.figure(metric) + delta)
 	__count(state, metric, delta, reason, by_king)
 
 
 ## Sets a metric to `value`; a purse's difference is counted.
 static func put(state: GameState, metric: String, value: float, reason: Variant, by_king := false) -> void:
-	var delta := value - float(state.metrics.get(metric, 0.0))
-	state.metrics[metric] = value
+	var delta := value - state.realm.figure(metric)
+	state.realm.set_figure(metric, value)
 	__count(state, metric, delta, reason, by_king)
 
 
@@ -51,7 +51,7 @@ static func let_go(state: GameState, purpose: String) -> void:
 
 ## The crown's gold less what is set aside.
 static func available_gold(state: GameState) -> int:
-	var gold := int(state.metrics.get("treasury", 0))
+	var gold := int(state.realm.treasury)
 	for purpose in state.realm.gold_set_aside:
 		gold -= state.realm.gold_set_aside[purpose]
 	return gold
@@ -60,7 +60,7 @@ static func available_gold(state: GameState) -> int:
 ## An order the treasury cannot pay is refused: `said`, and the king's own purse with it when giving the treasury
 ## some of that (TREASURY_GIFT) would pay the `needs`. Every such refusal goes through here.
 static func too_dear(state: GameState, needs: float, said: Dictionary) -> Dictionary:
-	var own := int(state.metrics.get("lord_gold", 0.0))
+	var own := int(state.realm.lord_gold)
 	if available_gold(state) + own < needs:
 		return said
 	return Msg.make(OWN_WOULD_DO, {"refused": said, "own_gold": Msg.grouped(own)})

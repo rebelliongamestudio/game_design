@@ -890,8 +890,8 @@ func _ready() -> void:
 		session.fixture(_wear_figure)
 	if not _purses.is_empty():
 		session.fixture(func(s: GameState) -> void:
-			s.metrics["treasury"] = float(_purses[0])
-			s.metrics["lord_gold"] = float(_purses[1])
+			s.realm.treasury = float(_purses[0])
+			s.realm.lord_gold = float(_purses[1])
 			for code: String in s.regiments if _purses.size() > 2 else {}:
 				Regiment.edit_of(s, code).house_service.owed = int(_purses[2]))
 	if _score != "" or _learnt != "":
@@ -1256,7 +1256,7 @@ func _stage_talk(screen: Node) -> void:
 	elif _debate > 0:
 		session.fixture(func(s: GameState) -> void:
 			s.court.close_event()
-			s.metrics["treasury"] = 10000.0)
+			s.realm.treasury = 10000.0)
 		session.run(&"try_execute", [ActionRequest.make("LEVY_RAISE")])
 		screen.call("start", ConversationBeats.of_debate(session.kernel.state.court.debate).slice(_debate - 1), TickReport.new())
 	elif _speaker != "":
@@ -1417,7 +1417,7 @@ func _process(delta: float) -> void:
 				push_error("no such manor: " + _manor)
 			else:
 				if _build != "":
-					session.fixture(func(s: GameState) -> void: s.metrics["treasury"] += 1000.0)
+					session.fixture(func(s: GameState) -> void: s.realm.treasury += 1000.0)
 					session.run(&"try_execute", [ActionRequest.make("MANOR_BUILD", {"manor": cell, "building": _build})])
 					session.fixture(func(s: GameState) -> void: s.day = mini(session.kernel.state.day + 5, Calendar.DAYS_PER_TICK))
 				_root.current_screen.map3d_view().look_at_pack(
@@ -1981,7 +1981,7 @@ func _spy_step() -> void:
 			menu.id_pressed.emit(SpyOrderMenu.SEND)
 			var riding := session.kernel.state.post.couriers
 			print("spy3d: sent kind=%s couriers=%d treasury=%d" % ["-" if riding.is_empty() else riding[-1].kind,
-				session.kernel.state.post.couriers.size(), int(session.kernel.state.metrics.get("treasury", 0))])
+				session.kernel.state.post.couriers.size(), int(session.kernel.state.realm.treasury)])
 
 
 ## --ledger LENS [--ledger-open CODE] [--ledger-select ID] [--ledger-search TEXT

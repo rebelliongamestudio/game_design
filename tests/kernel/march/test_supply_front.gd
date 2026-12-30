@@ -56,7 +56,7 @@ func before_each() -> void:
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	Regiment.edit_of(s, code).supplies = 0
 	s.day = 5
-	s.metrics["treasury"] = 100000.0
+	s.realm.treasury = 100000.0
 	_stock(town, 100000)
 
 func _px_km(px: float) -> float:
@@ -102,7 +102,7 @@ func test_a_town_ahead_breaks_the_line_once_and_it_delivers_nothing() -> void:
 	assert_eq(int(s.regiments[code].supplies), 0, "nothing arrives")
 	assert_eq(int(_ln().m_drawn), 0)
 	assert_eq(int(_ln().m_fee), 0, "no cartage, as a cut line")
-	assert_eq(float(s.metrics["treasury"]), 100000.0)
+	assert_eq(s.realm.treasury, 100000.0)
 	var again := SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(String(_ln().state), SupplyLines.FRONT)
 	assert_eq(_of(again, "front").size(), 0, "not said every day")

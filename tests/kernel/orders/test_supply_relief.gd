@@ -28,7 +28,7 @@ func after_all() -> void:
 func __draw_lines() -> void:
 	var state := SuiteData.summoned(repo, SuiteData.campaign(repo, 42))
 	state.post.missives.clear()
-	state.metrics["treasury"] = 1000.0
+	state.realm.treasury = 1000.0
 	var land: Array = state.regiments.keys().filter(func(c: String) -> bool:
 		return not Units.is_naval(repo, c, state) and HouseMen.is_kings(repo, state, c) and ArmySeats.seated_in(repo, state, c) == "")
 	land.sort()
@@ -245,12 +245,12 @@ func test_one_letter_and_one_order_for_all_of_them() -> void:
 	__stock(near[1], codes, 80)
 	var single := s.copy()
 	var actions := ActionSystem.new(repo)
-	var before := float(s.metrics["treasury"])
+	var before := s.realm.treasury
 	actions.execute(MissiveBoard.orders_of(repo, s, letter)[0].request, s)
 	for code in codes:
 		actions.execute(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": near[1], "rate": 1200}), single)
-	assert_lt(float(s.metrics["treasury"]), before)
-	assert_eq(s.metrics["treasury"], single.metrics["treasury"], "it costs what the four orders cost")
+	assert_lt(s.realm.treasury, before)
+	assert_eq(s.realm.treasury, single.realm.treasury, "it costs what the four orders cost")
 	assert_eq(s.post.couriers.size(), single.post.couriers.size(), "a courier each")
 	for code in codes:
 		var line := SupplyLines.line(s, code)
@@ -284,9 +284,9 @@ func test_a_few_regiments_are_named() -> void:
 func test_the_price_is_told_and_is_what_is_paid() -> void:
 	__stock(__near(s, codes[0])[1], codes, 40)
 	var offer := MissiveBoard.orders_of(repo, s, __letter())[0]
-	var before := float(s.metrics["treasury"])
+	var before := s.realm.treasury
 	var outcome := ActionSystem.new(repo).execute(offer.request, s)
-	assert_eq(int(before - float(s.metrics["treasury"])), int(offer.hint["params"]["gold"]))
+	assert_eq(int(before - s.realm.treasury), int(offer.hint["params"]["gold"]))
 	var paid := outcome.effects.filter(func(e: Effect) -> bool: return e is Change.OfMetric and (e as Change.OfMetric).metric == "treasury")
 	assert_eq(paid.size(), 1, "one line, not two a regiment")
 	assert_eq(int((paid[0] as Change.OfMetric).delta), -int(offer.hint["params"]["gold"]))
@@ -308,10 +308,10 @@ func test_an_order_that_has_grown_old_is_refused() -> void:
 	__stock(near[1], codes, 40)
 	var request := MissiveBoard.orders_of(repo, s, __letter())[0].request
 	var actions := ActionSystem.new(repo)
-	s.metrics["treasury"] = 1.0
-	s.metrics["lord_gold"] = 0.0
+	s.realm.treasury = 1.0
+	s.realm.lord_gold = 0.0
 	assert_eq(actions.validate(request, s)["key"], "order.refused.no_gold")
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	s.march.line_to_write(codes[1]).town = near[2]
 	assert_eq(actions.validate(request, s), Msg.make("order.refused.not_drawing", {"regiment": codes[1], "town": low}))
 	assert_eq(actions.validate(ActionRequest.make(SupplyRelief.ORDER, {"from": low, "town": near[1], "regiments": []}), s)["key"],

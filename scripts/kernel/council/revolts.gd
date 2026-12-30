@@ -60,7 +60,7 @@ static func _open(repo: DataRepository, state: GameState, faction: String) -> bo
 ## the ranks together.
 static func _share_permille(repo: DataRepository, state: GameState, code: String, commitment: int) -> int:
 	var share := commitment * int(repo.bal("revolt_share_commitment")) \
-		+ (int(repo.bal("revolt_middle_contentment")) - roundi(float(state.metrics["peasant_contentment"]))) \
+		+ (int(repo.bal("revolt_middle_contentment")) - roundi(state.realm.peasant_contentment)) \
 			* int(repo.bal("revolt_share_contentment"))
 	for law: String in __LAWS:
 		if CampLaws.value(repo, state, __LAWS[law][0], code) == __LAWS[law][1]:

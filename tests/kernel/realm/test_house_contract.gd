@@ -127,9 +127,9 @@ func test_pay_in_seeds_a_house_with_no_record_and_the_crown_gets_lord_gold() -> 
 	s.realm.houses.erase("Harrow")
 	HouseContract.pay_in(data, s, "Harrow", 5)
 	assert_eq(s.realm.houses["Harrow"].purse, 1507 + 5)
-	var lord := float(s.metrics["lord_gold"])
+	var lord := s.realm.lord_gold
 	HouseContract.pay_in(data, s, MapManors.crown(s), 7)
-	assert_eq(float(s.metrics["lord_gold"]), lord + 7.0)
+	assert_eq(s.realm.lord_gold, lord + 7.0)
 	var houses_before := StateRecord.save_table(s.realm.houses)
 	HouseContract.pay_in(data, s, "Nowhere", 9)
 	assert_eq(HouseContract.pay_out(data, s, "Nowhere", 9), 0)
@@ -162,12 +162,12 @@ func test_press_takes_what_the_purse_holds() -> void:
 	var sys := ActionSystem.new(data)
 	HouseBook.edit_of(s, "Harrow").unpaid = 90
 	HouseBook.edit_of(s, "Harrow").purse = 60
-	var gold: float = s.metrics["treasury"]
+	var gold: float = s.realm.treasury
 	var req := ActionRequest.make("DUES_PRESS", {"house": "house harrow"})
 	assert_eq(sys.validate(req, s), Msg.ok())
 	sys.execute(req, s)
 	assert_eq([s.realm.houses["Harrow"].purse, s.realm.houses["Harrow"].unpaid, s.realm.houses["Harrow"].memory], [0, 30, -10])
-	assert_eq(s.metrics["treasury"], gold + 60.0 - 2.0)
+	assert_eq(s.realm.treasury, gold + 60.0 - 2.0)
 
 ## A few gold are no matter for the king: the letter waits until the debt is worth one, and comes once.
 func test_the_letter_waits_for_a_debt_worth_one() -> void:

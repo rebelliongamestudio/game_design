@@ -197,11 +197,11 @@ func test_the_crown_starts_with_the_capitals_province_only() -> void:
 		"the realm itself is larger")
 	# Two purses: the lord's holds what the capital
 	# province's towns hold; the crown's treasury its share of the rest.
-	assert_gt(state.metrics["lord_gold"], 0.0, "seeded from the capital province's towns")
-	assert_almost_eq(state.metrics["lord_gold"],
+	assert_gt(state.realm.lord_gold, 0.0, "seeded from the capital province's towns")
+	assert_almost_eq(state.realm.lord_gold,
 		roundf(WorldLedger.crown_town_treasury(repo, state) * repo.bal("pack_treasury_scale")
 			* repo.bal("start_lord_gold_scale")), 0.001)
-	assert_almost_eq(state.metrics["treasury"],
+	assert_almost_eq(state.realm.treasury,
 		roundf(WorldLedger.realm_share_town_treasury(repo, state) * repo.bal("pack_treasury_scale")), 0.001)
 
 ## data/economy/manor_focus.csv: every focus names a good the

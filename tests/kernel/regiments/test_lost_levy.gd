@@ -37,7 +37,7 @@ func before_each() -> void:
 	state.army.recruitment_projects.clear()
 	Battle.take_off(state, Battle.ids(state))
 	state.post.missives.clear()
-	state.metrics["treasury"] = 5000
+	state.realm.treasury = 5000
 	repo.balance["recruitment_eligible_permille"] = 1000
 	repo.balance["recruit_house_min_regard"] = -100
 	state.land.set_people(province, "rural_population", 1000)
@@ -98,7 +98,7 @@ func _wipe_out(code: String) -> void:
 func _books() -> Dictionary:
 	return {"free": MilitaryPopulation.available(repo, state, province, "rural_population"),
 		"people": int(WorldFigures.value_of(repo, state, WorldField.people_path(province, "rural_population"))),
-		"gold": int(state.metrics["treasury"]), "strategic": int(state.metrics["strategic"]),
+		"gold": int(state.realm.treasury), "strategic": int(state.realm.strategic),
 		"in_town": TownStores.stock_of(state, town).crown,
 		"in_towns": TownStores.total(state, "crown")}
 
@@ -273,10 +273,10 @@ func test_gear_in_a_lost_town_does_not_come_back() -> void:
 	var code := _regiment_with_levy()
 	Regiment.edit_of(state, code).tie.captured = true
 	MapOwnership.set_owner(repo, state, province, raider, "fixture town lost")
-	var strategic := int(state.metrics["strategic"])
+	var strategic := int(state.realm.strategic)
 	_days(1)
 	assert_eq(_levy().status, "ended", "it does not wait for the town first")
-	assert_eq(int(state.metrics["strategic"]), strategic)
+	assert_eq(int(state.realm.strategic), strategic)
 	var letter: Missive = _letters()[0]
 	assert_eq((letter.fact("home") as Missive.Exact).exact, MEN)
 	assert_eq(Msg.key_of(letter.fact("gear").told()), "letter.levy.gear_lost")

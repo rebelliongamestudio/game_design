@@ -19,7 +19,7 @@ func before_each() -> void:
 	session.fixture(func(s: GameState) -> void:
 		s.tick = 14
 		for purse: String in ["treasury", "grain", "strategic", "lord_civil"]:
-			s.metrics[purse] = 60000.0
+			s.realm.set_figure(purse, 60000.0)
 		EventEffects.apply("leave_court:%s:gone" % s.people.council["chancellor"], s, session.kernel.data))
 	session.clock.set_speed(0)
 	__news.clear()
@@ -114,7 +114,7 @@ func test_whatever_a_minister_may_propose_has_another_place() -> void:
 			proposed.append_array(generator._candidates_for({"metric": metric, "seat": "chancellor", "faction": PARTY,
 				"value": 0.0, "line": 5000.0}, __state()))
 		proposed.append_array(generator._standing_menu(__state()))
-	session.fixture(func(s: GameState) -> void: s.metrics["grain"] = 0.0)   # then the king's own goods are sold
+	session.fixture(func(s: GameState) -> void: s.realm.grain = 0.0)   # then the king's own goods are sold
 	proposed.append_array(generator._candidates_for({"metric": "treasury", "value": 0.0, "line": 1.0}, __state()))
 	var codes := {}
 	var homeless := {}
@@ -157,13 +157,13 @@ func test_the_army_is_drilled_from_a_regiments_menu() -> void:
 	assert_false(menu.is_item_disabled(at))
 	assert_eq(menu.get_item_tooltip(at), Words.text(NameAnswers.of(__data(), __state()), RealmOrders.drill_hint(__data())))
 	var quality := ArmyTraining.quality(__data(), __state())
-	var before: Dictionary = __state().metrics.duplicate()
+	var before: Dictionary = __state().realm.figures()
 	menu.id_pressed.emit(ArmyOrderMenu.DRILL)
 	await wait_process_frames(2)
-	assert_eq(__state().metrics["treasury"], before["treasury"] - float(price), "it takes the gold it names")
-	assert_eq(__state().metrics["strategic"], before["strategic"] - 20.0)
+	assert_eq(__state().realm.treasury, before["treasury"] - float(price), "it takes the gold it names")
+	assert_eq(__state().realm.strategic, before["strategic"] - 20.0)
 	assert_almost_eq(ArmyTraining.quality(__data(), __state()), quality + __data().bal("drill_training"), 0.001)
-	assert_eq(__state().metrics["unrest"], before["unrest"] + 2.0)
+	assert_eq(__state().realm.unrest, before["unrest"] + 2.0)
 	assert_eq(__news.size(), 1, "and the news bar says so")
 	menu.open_for(__crowns_regiment(), Vector2.ZERO)
 	at = menu.get_item_index(ArmyOrderMenu.DRILL)
@@ -203,11 +203,11 @@ func test_a_granary_is_begun_from_the_provinces_card() -> void:
 	assert_string_contains(granary.text.to_upper(), "GRANARY — 5 CARTS OF YOUR CIVIL GOODS")
 	assert_string_contains(granary.tooltip_text, ManorPlace.label_of(__data(), site))
 	assert_false(granary.disabled)
-	var before: Dictionary = __state().metrics.duplicate()
+	var before: Dictionary = __state().realm.figures()
 	granary.pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(__state().metrics["lord_civil"], before["lord_civil"] - 100.0)
-	assert_eq(__state().metrics["grain"], before["grain"], "nothing is given at once")
+	assert_eq(__state().realm.lord_civil, before["lord_civil"] - 100.0)
+	assert_eq(__state().realm.grain, before["grain"], "nothing is given at once")
 	assert_eq(__news.size(), 1)
 	assert_true(ManorBuildings.is_building(__state(), site, RealmOrders._GRANARY))
 	var card := MapCards.manor_card(__data(), __state(), site)
@@ -229,7 +229,7 @@ func test_a_granary_that_no_manor_can_take_says_why() -> void:
 
 
 func test_a_road_is_built_from_the_card_of_its_province() -> void:
-	session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] = 60000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.lord_gold = 60000.0)
 	var province := ProvinceRoads.sites(__data(), __state())[0]
 	var price := ProvinceRoads.price_of(__data(), __state(), province)
 	var gain := ProvinceRoads.gain_of(__data(), __state(), province)
@@ -243,7 +243,7 @@ func test_a_road_is_built_from_the_card_of_its_province() -> void:
 	assert_string_contains(road.tooltip_text, "bring you %d gold more a month" % gain)
 	road.pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(__state().metrics["lord_gold"], 60000.0 - price)
+	assert_eq(__state().realm.lord_gold, 60000.0 - price)
 	assert_null(__works(panel, "road"), "a province has its road once")
 	assert_string_contains(says.call(), "%d gold a month, since Spring" % gain)
 
@@ -273,11 +273,11 @@ func test_the_spymaster_sends_out_his_whisperers_from_his_page() -> void:
 	assert_true(button.is_visible_in_tree())
 	assert_string_contains(button.text.to_upper(), "SEND OUT THE WHISPERERS")
 	assert_string_contains(note.text, "It costs 15 gold. The crown's legitimacy rises by 1")
-	var before: Dictionary = __state().metrics.duplicate()
+	var before: Dictionary = __state().realm.figures()
 	button.pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(__state().metrics["treasury"], before["treasury"] - 15.0)
-	assert_eq(__state().metrics["legitimacy"], before["legitimacy"] + 1.0)
+	assert_eq(__state().realm.treasury, before["treasury"] - 15.0)
+	assert_eq(__state().realm.legitimacy, before["legitimacy"] + 1.0)
 	assert_true(TriggerDsl.evaluate("action_since=%s:6" % RealmOrders.WHISPERS, __state(), __data()),
 		"what C0-32 asks of the king")
 	assert_true(button.disabled)
@@ -322,11 +322,11 @@ func test_somebody_is_asked_to_the_empty_chair_by_the_seal() -> void:
 	assert_true(menu.is_item_disabled(2), "one who thinks ill of the king")
 	assert_string_contains(menu.get_item_tooltip(2), "Tessa")
 	assert_false(__state().court.heard_all, "a click on the chair does not enter the council")
-	var gold: float = __state().metrics["treasury"]
+	var gold: float = __state().realm.treasury
 	menu.id_pressed.emit(0)
 	await wait_process_frames(2)
 	assert_eq(String(__state().people.council["chancellor"]), QUEEN)
-	assert_eq(__state().metrics["treasury"], gold - 340.0, "it takes the gold it names")
+	assert_eq(__state().realm.treasury, gold - 340.0, "it takes the gold it names")
 	seal.refresh()
 	assert_eq(seal.chairs(), [] as Array[String])
 	assert_true(QUEEN in seal.council_ids())

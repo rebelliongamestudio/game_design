@@ -115,9 +115,9 @@ func test_a_metric_op_on_a_laws_figure_is_refused() -> void:
 		var out := EventEffects.apply("metric:%s:1:a test" % metric, s, repo)
 		assert_eq(RealmFigures.now(repo, s, metric), before, metric + " unmoved")
 		assert_true(out.is_empty(), metric + ": no result line")
-	var unrest := float(s.metrics.get("unrest", 0.0))
+	var unrest := s.realm.unrest
 	assert_eq(EventEffects.apply("metric:unrest:1:a test", s, repo).size(), 1)
-	assert_eq(float(s.metrics["unrest"]), unrest + 1.0, "another metric still moves")
+	assert_eq(s.realm.unrest, unrest + 1.0, "another metric still moves")
 
 
 ## No data row's op names a law's figure as a metric: the event choices (the

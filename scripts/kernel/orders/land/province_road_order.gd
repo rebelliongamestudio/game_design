@@ -7,7 +7,7 @@ extends CrownOrder
 func refusal(_fee: float) -> Dictionary:
 	if params.get("project", "") != ProvinceRoads.PROJECT:
 		return Msg.make("order.refused.bad_project")
-	return ProvinceRoads.refusal(data, state, str(params.get("province", "")), state.metrics["lord_gold"])
+	return ProvinceRoads.refusal(data, state, str(params.get("province", "")), state.realm.lord_gold)
 
 
 func carry_out() -> void:

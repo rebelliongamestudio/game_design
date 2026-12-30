@@ -14,7 +14,7 @@ func before_all() -> void:
 func __figures(state: GameState) -> Dictionary:
 	var out := {}
 	for purse in Purses.ALL:
-		out[purse] = float(state.metrics[purse])
+		out[purse] = state.realm.figure(purse)
 	return out
 
 
@@ -22,7 +22,7 @@ func __figures(state: GameState) -> Dictionary:
 func __assert_told(before: Dictionary, months: Dictionary[String, PurseMonth], after: GameState, when: String) -> void:
 	for purse in Purses.ALL:
 		var moved := months[purse].moved() if months.has(purse) else 0.0
-		assert_almost_eq(float(before[purse]) + moved, float(after.metrics[purse]), 0.01, "%s, %s" % [purse, when])
+		assert_almost_eq(float(before[purse]) + moved, after.realm.figure(purse), 0.01, "%s, %s" % [purse, when])
 
 
 func test_a_move_is_counted_under_its_reason_and_the_kings_orders_apart() -> void:
@@ -81,7 +81,7 @@ func test_every_month_with_an_army_in_the_field_adds_up() -> void:
 				report = out.report
 		assert_not_null(report, "month %d closed" % month)
 		__assert_told(before, report.purses, s, "month %d" % month)
-		assert_almost_eq(report.purses["treasury"].gained(), float(s.metrics["treasury"]) - float(before["treasury"]) + 80.0, 0.01,
+		assert_almost_eq(report.purses["treasury"].gained(), s.realm.treasury - float(before["treasury"]) + 80.0, 0.01,
 			"the figure shown is the month's change without the king's own order")
 		for line in report.purses["treasury"].lines:
 			wages = wages or Msg.key_of(line.reason).contains("wages")
@@ -97,14 +97,14 @@ func test_every_month_with_an_army_in_the_field_adds_up() -> void:
 func test_the_refusal_names_his_own_purse_when_it_would_do() -> void:
 	var s := CampaignFactory.new_campaign(repo, 42)
 	var why := Msg.make("order.refused.law_no_gold")
-	s.metrics["treasury"] = -51.0
-	s.metrics["lord_gold"] = 12145.0
+	s.realm.treasury = -51.0
+	s.realm.lord_gold = 12145.0
 	var said := Purses.too_dear(s, 1.0, why)
 	assert_true(Purses.own_would_do(said))
 	assert_eq(said["params"], {"refused": why, "own_gold": "12,145"})
-	s.metrics["lord_gold"] = 51.0
+	s.realm.lord_gold = 51.0
 	assert_eq(Purses.too_dear(s, 1.0, why), why, "the gold under nothing is wanted too")
-	s.metrics["lord_gold"] = 52.0
+	s.realm.lord_gold = 52.0
 	assert_true(Purses.own_would_do(Purses.too_dear(s, 1.0, why)))
 	assert_false(Purses.own_would_do(why))
 	assert_false(Purses.own_would_do(Msg.ok()))
@@ -112,8 +112,8 @@ func test_the_refusal_names_his_own_purse_when_it_would_do() -> void:
 
 func test_a_king_with_an_empty_treasury_hears_it_of_his_order() -> void:
 	var s := CampaignFactory.new_campaign(repo, 42)
-	s.metrics["treasury"] = -51.0
-	s.metrics["lord_gold"] = 12145.0
+	s.realm.treasury = -51.0
+	s.realm.lord_gold = 12145.0
 	var code: String = s.regiments.keys().filter(func(c: String) -> bool: return HouseMen.is_kings(repo, s, c))[0]
 	var ride := ActionRequest.make("ARMY_GARRISON", {"regiment": code})
 	var said := ActionSystem.new(repo).validate(ride, s)
@@ -146,10 +146,10 @@ func test_every_refusal_for_gold_goes_one_way() -> void:
 
 func test_gold_set_aside_is_nobodys_to_spend_until_it_is_let_go() -> void:
 	var s := SuiteData.campaign(repo, 5)
-	s.metrics["treasury"] = 100.0
+	s.realm.treasury = 100.0
 	Purses.set_aside(s, "a", 7)
 	Purses.set_aside(s, "b", 5)
-	assert_eq([Purses.available_gold(s), Purses.kept_for(s, "a"), float(s.metrics["treasury"])], [88, 7, 100.0])
+	assert_eq([Purses.available_gold(s), Purses.kept_for(s, "a"), s.realm.treasury], [88, 7, 100.0])
 	var read := SuiteData.reloaded(s)
 	assert_eq([Purses.available_gold(read), Purses.kept_for(read, "b")], [88, 5])
 	Purses.let_go(s, "a")

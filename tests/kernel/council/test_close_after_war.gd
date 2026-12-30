@@ -20,7 +20,7 @@ func before_each() -> void:
 	for heard in ["petition", "obstruction"]:
 		Faction.edit_of(s, PARTY).heard[heard] = 20
 	s.court.event_state_to_write().flags.append_array(["c0_end_just", "north_acknowledged", "spears_turned"])
-	s.metrics.merge({"grain": 0.0, "unrest": 80.0, "peasant_contentment": 20.0}, true)
+	SuiteData.figures(s, {"grain": 0.0, "unrest": 80.0, "peasant_contentment": 20.0})
 	s.court.story("spears")._end("spears_turned", 23, Msg.make("ui.close"))
 	Revolts._open(data, s, PARTY)
 	s.realm.revolt_to_write().day = Calendar.absolute_day(35, 1)   # the realm waits beyond month 40

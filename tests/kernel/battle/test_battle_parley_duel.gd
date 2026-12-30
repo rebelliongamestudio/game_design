@@ -232,7 +232,7 @@ func test_refusing_a_caller_who_left_costs_nothing() -> void:
 	_foe_calls(f)
 	var token := String(BattleParley.offer(f.repo, f.state, int(f.battle["id"])).decision.token)
 	UnitRoster.edit_of(f.state, String(f.battle.att.units[0])).appoint(1, "", "", Msg.make("test"))
-	var legitimacy := float(f.state.metrics.legitimacy)
+	var legitimacy: float = f.state.realm.legitimacy
 	var code := String(f.battle.def.units[0])
 	var morale: int = f.state.regiments[code].morale
 	var marshal := _opinion(f, "char_marshal")
@@ -241,7 +241,7 @@ func test_refusing_a_caller_who_left_costs_nothing() -> void:
 	assert_true(result.duel.lapsed)
 	assert_eq(result.duel.refused_by, "")
 	assert_eq(result.duel.effects.size(), 0)
-	assert_eq(float(f.state.metrics.legitimacy), legitimacy)
+	assert_eq(f.state.realm.legitimacy, legitimacy)
 	assert_eq(f.state.regiments[code].morale, morale)
 	assert_eq(_opinion(f, "char_marshal"), marshal)
 
@@ -286,7 +286,7 @@ func test_refusal_costs_legitimacy_and_bold_councillors() -> void:
 		if not f.state.country.development.has(realm):
 			f.state.country.develop(realm, DevelopmentScore.new())
 		f.state.country.development_to_write(realm).tier_chivalry = tier
-		var before := float(f.state.metrics.legitimacy)
+		var before: float = f.state.realm.legitimacy
 		var opinions := {}
 		for seat: String in f.state.people.council:
 			opinions[f.state.people.council[seat]] = _opinion(f, f.state.people.council[seat])
@@ -298,7 +298,7 @@ func test_refusal_costs_legitimacy_and_bold_councillors() -> void:
 		assert_eq(duel.refused_by, "def")
 		assert_eq(duel.called_by, "att")
 		assert_eq(duel.winner, "")
-		assert_eq(float(f.state.metrics.legitimacy), before - 1 - tier, "tier %d" % tier)
+		assert_eq(f.state.realm.legitimacy, before - 1 - tier, "tier %d" % tier)
 		assert_eq(f.state.regiments[code].morale, morale - 5)
 		for id: String in opinions:
 			var bold := int((f.state.people.characters[id] as Character).attributes.get("boldness", 50)) >= 60

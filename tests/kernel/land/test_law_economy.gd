@@ -123,7 +123,7 @@ func test_the_first_month_after_a_change_mixes_rates() -> void:
 	var lord := int(by_holder.get(crown, 0))
 	var tick := TickEngine.new(data)
 	tick._settle_economy(s, TickReport.new())
-	assert_eq(int(s.metrics["tax_income"]), expected, "two provinces at %d, the rest at %d" % [new_rate, old])
+	assert_eq(int(s.realm.tax_income), expected, "two provinces at %d, the rest at %d" % [new_rate, old])
 	assert_ne(lord, all_old, "the crown's own province already pays the new rate")
 
 func test_the_cache_key_follows_a_provinces_law() -> void:
@@ -165,7 +165,7 @@ func test_the_unrest_pressure_reads_the_weighted_rate() -> void:
 		weighted += here * v
 		people += here
 	LawSystem.decree_anew(s, "tax_rate", "5")  # the crown decreed the pivot: it must not be read
-	s.metrics["grain"] = 100.0  # no famine line
+	s.realm.grain = 100.0  # no famine line
 	var mean := float(weighted) / float(people)
 	assert_true(mean > 2.0 and mean < 8.0, "a mixture: %s" % mean)
 	var expected := (mean - data.bal("unrest_tax_pivot")) * data.bal("unrest_tax_pressure") - data.bal("unrest_decay")

@@ -11,7 +11,7 @@ func before_each() -> void:
 
 func _setup() -> Dictionary:
 	var s := SuiteData.campaign(repo, 5)
-	s.metrics["treasury"] = 10000.0
+	s.realm.treasury = 10000.0
 	var town := repo.kingdoms[repo.resolve_realm("player_realm")].capital_burg
 	var camper := ""
 	for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), s):

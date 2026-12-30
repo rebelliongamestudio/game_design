@@ -572,7 +572,7 @@ static func _draw_from_town(repo: DataRepository, state: GameState, town: String
 		@warning_ignore("integer_division")  # whole milligold a unit
 		var milli_each := int(repo.bal("army_supply_gold_permille")) * (1000 + int(repo.bal("supply_buy_markup_permille"))) / 1000
 		var owed := int(acc.get("buy_milli"))
-		var purse := maxi(int(state.metrics.get("treasury", 0.0)) * 1000 - owed, 0)
+		var purse := maxi(int(state.realm.treasury) * 1000 - owed, 0)
 		@warning_ignore("integer_division")  # whole units the purse covers
 		var afford := purse / maxi(milli_each, 1)
 		bought = TownStores.take(state, town, "house", mini(want, afford))

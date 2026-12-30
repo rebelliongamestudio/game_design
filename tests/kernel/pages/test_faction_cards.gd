@@ -22,7 +22,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 7)
 	s.tick = 17
 	s.court.keep_phase(CouncilPhase.GUIDED)   # the council proposes orders for ever
-	s.metrics["treasury"] = 20000.0
+	s.realm.treasury = 20000.0
 	LawDecrees.impose(data, s, "tax_rate", "5")
 	FactionSystem.found(data, s, PARTY, "petition", 75, [CORINA, EDGAR, "?" + QUEEN])
 	__party().told = "petition"
@@ -189,7 +189,7 @@ func test_the_chancellor_raises_it_and_proposes_the_cheapest_order() -> void:
 	var concern: Dictionary = __concern()
 	assert_eq([concern["seat"], concern["faction"]], ["chancellor", PARTY])
 	assert_eq(__proposed(), {"faction": PARTY, "character": EDGAR})
-	s.metrics["treasury"] = 700.0
+	s.realm.treasury = 700.0
 	assert_eq(__proposed(), {"faction": PARTY, "terms": "part"}, "what the crown can pay")
 	LawDecrees.impose(data, s, "tax_rate", "4")
 	assert_eq(__proposed(), {"faction": PARTY, "terms": "all"})

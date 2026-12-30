@@ -38,7 +38,7 @@ func __settled(flags: Array, month := 27, from: GameState = s) -> Array:
 
 
 func __answer(one: GameState, event_id: String, choice: String) -> void:
-	one.metrics["treasury"] = 5000.0
+	one.realm.treasury = 5000.0
 	one.court.event_state_to_write().scheduled = [EventState.Beat.new(event_id, one.tick)]
 	var events := EventSystem.new(data)
 	events.roll(one)
