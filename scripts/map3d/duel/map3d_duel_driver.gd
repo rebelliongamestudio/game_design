@@ -81,7 +81,8 @@ func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, pieces: 
 	volleys.step(ctx, cam, game, pieces, delta)
 
 
-## The men horse have just run into (Map3DBattleThrow): each contact shows its burst at his feet and is told.
+## The men horse have just run into (Map3DBattleThrow): each contact shows its burst at his feet and is told,
+## some with a spark where the lance finds his shield; the first of a charge is the heaviest.
 func __ridden_down(pieces: Dictionary) -> void:
 	for piece: Map3DPiece in pieces.values():
 		var ride := piece.battle.ride if piece.in_battle() else null
@@ -90,13 +91,20 @@ func __ridden_down(pieces: Dictionary) -> void:
 		var struck: Map3DPiece = pieces.get(ride.struck)
 		for group: Map3DPiece.Group in struck.battle.groups if struck != null and struck.in_battle() else []:
 			if group.slot in ride.met:
+				var first := not ride.struck_first
+				ride.struck_first = true
 				var f := Map3DDuellist.new(ride.struck, group.slot)
 				f.child = group.figure
 				var node := f.child.build.node
 				var h := f.child.build.height_m * node.global_basis.get_scale().y
-				_impacts.append(Map3DDuelBout.Blow.new("TRAMPLE", f, f, node.global_position))
+				_impacts.append(Map3DDuelBout.Blow.new("SHOCK" if first else "TRAMPLE", f, f, node.global_position))
 				if bursts != null:
 					bursts.burst("HIT", node.global_position + Vector3.UP * h * 0.15, h * __tune.trample_size)
+					if first or Map3DMarchLag.unit("%s|%d|%d|spark" % [ride.struck, group.slot, ride.day]) < __tune.charge_sparks:
+						var shield := node.global_position + Vector3.UP * h * __tune.impact_at_h
+						if bursts.eye.is_finite():
+							shield += shield.direction_to(bursts.eye) * h * 0.5  # on his near side: the horse would hide it
+						bursts.burst("BLOCK", shield, h * __tune.charge_spark_size)
 		ride.met.clear()
 
 

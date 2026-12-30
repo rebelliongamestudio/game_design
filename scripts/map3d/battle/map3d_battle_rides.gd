@@ -150,7 +150,7 @@ static func __lay_out(ctx: Map3DContext, cam: Map3DCameraView, pieces: Dictionar
 		least = maxf(gallop, Map3DBattleCharge.fit(piece, ride, Map3DBattleGroups.scale_of(ctx, cam, figure.reference_height_m, figure.size)))
 		for slot in ways:  # at spears the rows behind stand close: they keep their lances up
 			riders[slot].lowers = not ride.balks or ways[slot].strikes or ways[slot].row == 0
-	var from_s := maxf(begins, t) if afresh else begins
+	var from_s := (maxf(begins, t) if afresh else begins) + LookTables.number("map3d_charge_horn_lead_s")
 	var spacing := LookTables.number("map3d_ride_spacing") * field.length
 	if ride.balks:
 		Map3DBattleRide.time(ride, riders, ways, from_s, ends, gallop, least, spacing,

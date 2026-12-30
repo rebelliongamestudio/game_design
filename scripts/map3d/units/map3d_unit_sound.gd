@@ -29,6 +29,7 @@ var _leaving: Array = []  ## loops of a ground left behind, easing out under the
 var _trodden: Dictionary = {}  ## code -> {tread: how much of it lately, "now": the one it sounds}
 var ground: Map3DDustGround  ## names what a column treads on; null (no map): grass
 var _hits: Array = []  ## the duel blows' live one-shots (play_impacts)
+var _shocks: Array = []  ## and of a charge's first blow
 var _tramples: Array = []  ## the live one-shots of men ridden down (play_impacts)
 var _points: Array = []  ## the arrow rain's live one-shots (play_points)
 var _swings: Array = []  ## the strikes' live whooshes (play_swings)
@@ -162,11 +163,12 @@ static func impact(repo: DataRepository, camera: Camera3D, at_node: Node3D, stre
 
 ## Each frame: the duels' contacts (Map3DDuelDriver.take_impacts) sounded, each
 ## while fewer than map3d_impact_voices are still ringing (the cap stops a din); a man ridden down
-## (TRAMPLE) under his own cap and level.
+## (TRAMPLE) and the first of them (SHOCK) under caps and levels of their own.
 func play_impacts(repo: DataRepository, camera: Camera3D, contacts: Array[Map3DDuelBout.Blow]) -> void:
+	_shocks = _ring(repo, camera, contacts.filter(func(b: Map3DDuelBout.Blow) -> bool: return b.kind == "SHOCK"), _shocks, "map3d_shock", "ShockSound")
 	var ridden := func(blow: Map3DDuelBout.Blow) -> bool: return blow.kind == "TRAMPLE"
 	_tramples = _ring(repo, camera, contacts.filter(ridden), _tramples, "map3d_trample", "TrampleSound")
-	_hits = _ring(repo, camera, contacts.filter(func(b: Map3DDuelBout.Blow) -> bool: return not ridden.call(b)), _hits, "map3d_impact", "ImpactSound")
+	_hits = _ring(repo, camera, contacts.filter(func(b: Map3DDuelBout.Blow) -> bool: return not b.kind in ["SHOCK", "TRAMPLE"]), _hits, "map3d_impact", "ImpactSound")
 
 
 ## Each frame: the strikes about to land (`swings`, drained) whoosh from their
@@ -190,7 +192,7 @@ static func _ring(repo: DataRepository, camera: Camera3D, blows: Array[Map3DDuel
 	return live
 
 
-## The one-shot a blow of `kind` (HIT | BLOCK; SWING the strike's whoosh; TRAMPLE a man ridden down) sounds, or null (GameArt.UNIT_IMPACT_SOUNDS:
+## The one-shot a blow of `kind` (HIT | BLOCK; SWING the strike's whoosh; TRAMPLE a man ridden down, SHOCK the first of a charge) sounds, or null (GameArt.UNIT_IMPACT_SOUNDS:
 ## each an AudioStreamRandomizer over its variants).
 static func impact_sound_of(kind: String) -> AudioStream:
 	var table := GameArt.table(GameArt.UNIT_IMPACT_SOUNDS)
