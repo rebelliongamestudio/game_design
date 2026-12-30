@@ -64,7 +64,9 @@ func carry_out() -> void:
 		send(data, state, effects, code, march, Msg.make("outcome.carry.march" if burn == "" else "outcome.carry.burn"))
 	else:
 		ArmyRoute.set_march(data, state, code, goal, through)
-		note("army", Msg.make("outcome.army.takes_the_road", {"regiment": code, "n": MarchForecast.days_out(data, state, code)}))
+		var days := MarchForecast.days_out(data, state, code)
+		note("army", MarchForecast.never_why(state, [code]) if days == MarchForecast.NEVER \
+			else Msg.make("outcome.army.takes_the_road", {"regiment": code, "n": days}))
 
 
 ## Where it is to go, in pack px: the camp it burns, the foe it attacks, or the ground nearest the named point.

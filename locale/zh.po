@@ -136,6 +136,18 @@ msgstr "已不在役"
 msgid "army.group.reason.too_few"
 msgstr "剩余军团过少"
 
+msgid "army.march.held"
+msgstr "战斗中，走不开"
+
+msgid "army.march.held_why"
+msgstr "战斗中，走不开：{regiments}。行军要等战斗结束；想早些脱身，就下令撤退。"
+
+msgid "army.march.never"
+msgstr "到不了"
+
+msgid "army.march.never_why"
+msgstr "这次行军到不了：换个终点，或换条路。"
+
 msgid "army.morale.short_rations"
 msgstr "口粮短缺"
 

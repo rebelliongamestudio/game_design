@@ -169,7 +169,8 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 			marching = true   # its march order is on the road: the arrival counts the courier too
 		if marching:
 			var days := MarchForecast.days_to_arrival(repo, state, code)
-			card.stats.append(FactCard.Stat.new("army_march", Msg.make("card.army.days_out", {"n": days}),
+			card.stats.append(FactCard.Stat.new("army_march", MarchForecast.never_word(state, [code]),
+				MarchForecast.never_why(state, [code])) if days == MarchForecast.NEVER else FactCard.Stat.new("army_march", Msg.make("card.army.days_out", {"n": days}),
 				Msg.make("card.tip.arrives", {"n": days, "km": "%.1f" % km, "ground_lower": ArmyTerrain.ground_word(repo, state, r)})))
 		else:
 			card.stats.append(FactCard.Stat.new("army_march", Msg.make("card.army.km_day", {"km": roundi(km)}),

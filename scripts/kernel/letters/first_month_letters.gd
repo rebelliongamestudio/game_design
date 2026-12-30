@@ -71,8 +71,8 @@ static func __horse_fair_town(repo: DataRepository, state: GameState) -> String:
 static func horse_fair_days(repo: DataRepository, state: GameState, arm: String) -> int:
 	var town := __horse_fair_town(repo, state)
 	var code := StoryWorks.nearest(repo, state, arm) if town != "" else ""
-	return 0 if code == "" else MarchForecast.arrival_days(repo, state, code,
-		MapCoords.metres_to_pack(repo, MapManors.town_point_m(repo, town)))
+	return 0 if code == "" else maxi(0, MarchForecast.arrival_days(repo, state, code,
+		MapCoords.metres_to_pack(repo, MapManors.town_point_m(repo, town))))
 
 
 static func __account(repo: DataRepository, state: GameState) -> Missive:
