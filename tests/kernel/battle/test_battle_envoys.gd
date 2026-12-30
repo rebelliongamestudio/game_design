@@ -83,7 +83,7 @@ func test_no_terms_bring_the_champions_the_same_day_across_a_save() -> void:
 	assert_eq(next.status, "blocked", "the day stops again")
 	assert_eq(next.decision["step"], "duel", "on the champions")
 	assert_eq(f.state.absolute_day(), day, "the same day")
-	assert_eq(f.state.battles.size(), 1, "and the battle stands")
+	assert_eq(f.state.battle.battles.size(), 1, "and the battle stands")
 
 
 func test_the_riders_are_shown_to_the_crown_and_to_no_other_realm() -> void:
@@ -107,7 +107,7 @@ func test_a_foray_paid_goes_home_loaded_and_the_court_remembers() -> void:
 	assert_eq(float(f.state.metrics["treasury"]), 1000.0 - PRICE)
 	assert_eq(int(f.state.force.hosts[f.host].plunder), PRICE, "the gold goes home with him")
 	assert_eq(String(f.state.force.hosts[f.host].mode), EnemyHost.MODE_WITHDRAW)
-	assert_eq(f.state.battles, [], "there is no battle")
+	assert_eq(f.state.battle.battles, [], "there is no battle")
 	assert_eq(bold.opinion, int(before[0]) - 2)
 	assert_eq(mild.opinion, int(before[1]))
 	assert_almost_eq(float(f.state.metrics["legitimacy"]), float(before[2]) - 2.0, 0.001)
@@ -118,7 +118,7 @@ func test_a_foray_paid_goes_home_loaded_and_the_court_remembers() -> void:
 	assert_has(kinds, "end")
 	assert_does_not_have(kinds, "round", "nobody fought")
 	assert_false(f.state.enemy.minds[f.host].holds("field_lost_day"), "terms are no lost field")
-	assert_eq(JSON.stringify(StateRecord.save_list(Scenario.roundtrip(f.state).battle_records)), JSON.stringify(StateRecord.save_list(f.state.battle_records)),
+	assert_eq(JSON.stringify(StateRecord.save_list(Scenario.roundtrip(f.state).battle.battle_records)), JSON.stringify(StateRecord.save_list(f.state.battle.battle_records)),
 		"the record reads back from a save as it was written")
 
 
@@ -135,7 +135,7 @@ func test_a_truce_holds_its_days_across_a_save_then_the_host_marches_again() -> 
 	assert_eq(Play.day(f.engine, f.state, true).status, "complete")
 	while f.state.absolute_day() <= last:
 		assert_eq(String(f.state.force.hosts[f.host].mode), EnemyHost.MODE_TRUCE, "day %d" % f.state.absolute_day())
-		assert_eq(f.state.battles, [], "the crown beside it meets nobody")
+		assert_eq(f.state.battle.battles, [], "the crown beside it meets nobody")
 		assert_eq(Units.at_m(f.repo, f.state, f.foe), camp, "it stays where it camped")
 		if f.state.absolute_day() == middle:
 			f.state = Scenario.roundtrip(f.state)
@@ -170,7 +170,7 @@ func test_the_guard_of_a_camp_keeps_a_truce_where_it_stands() -> void:
 	EnemyAi.raise(f.state, guard, EnemyHost.make(EnemyHost.MODE_ASSEMBLE, "", "", f.state.absolute_day(), f.host))
 	Regiment.edit_of(f.state, f.foe).host = guard
 	assert_eq(_answer(f, "accept").reply.talk.agreed, "truce")
-	assert_true(f.state.battles.is_empty())
+	assert_true(f.state.battle.battles.is_empty())
 	assert_true(EnemyHost.guards_camp(f.state, guard), "it is no host in the field for it")
 	assert_gt(f.state.foes[f.foe].tie.let_go_until, f.state.absolute_day())
 	for i in int(f.repo.bal("parley_truce_days")) + 1:
@@ -220,7 +220,7 @@ func test_the_crown_leaves_with_honour_whole_and_unpursued() -> void:
 	assert_eq(cautious.opinion, int(before[1]) + 2)
 	assert_eq(String(f.state.force.hosts[f.host].mode), EnemyHost.MODE_ADVANCE, "the enemy goes on")
 	assert_eq(Play.day(f.engine, f.state, true).status, "complete")
-	assert_eq(f.state.battles, [], "and does not fall on them")
+	assert_eq(f.state.battle.battles, [], "and does not fall on them")
 
 
 func test_a_poor_king_is_not_offered_what_he_cannot_pay() -> void:
@@ -245,7 +245,7 @@ func test_the_terms_are_the_players_wherever_the_king_is() -> void:
 func test_a_starving_weak_enemy_asks_a_truce_and_a_strong_bold_one_offers_nothing() -> void:
 	var f := _field(RaidHost.ROLE_MAIN)
 	_to_parley(f)
-	var battle: Battle = f.state.battles[0]
+	var battle: Battle = f.state.battle.battles[0]
 	var chief := Character.edit_of(f.state, BattleEnvoys.speaker(f.repo, f.state, battle, BattleParley.other_side(BattleParley.crown_side(f.state, battle))))
 	battle.talk.rites = null
 	var theirs := Regiment.edit_of(f.state, f.foe)

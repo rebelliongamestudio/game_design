@@ -65,7 +65,7 @@ func test_the_order_is_paid_and_the_regiments_camp_before_the_town() -> void:
 	assert_eq(_phase(task, far), ArmyTask.Member.BESIEGING)
 	assert_eq(SiegeGround.stationed(repo, siege.state, Siege.of_town(siege.state, town)).size(), 2)
 	assert_gt(siege.record().days, 1, "its days are counted with no host in the field")
-	assert_true(siege.state.battles.is_empty(), "nobody storms without an order")
+	assert_true(siege.state.battle.battles.is_empty(), "nobody storms without an order")
 
 
 func test_a_regiment_halted_behind_a_camp_on_the_road_camps_with_the_others() -> void:
@@ -262,7 +262,7 @@ func test_a_town_with_a_garrison_is_shut_in_without_a_battle() -> void:
 		if siege.record() != null:
 			break
 		siege.day()
-		assert_eq(siege.state.battles, [], "the garrison has seen them and is in the field: they pass it by")
+		assert_eq(siege.state.battle.battles, [], "the garrison has seen them and is in the field: they pass it by")
 	var rec := siege.record()
 	assert_not_null(rec, "the first of them reached a camp")
 	if rec == null:
@@ -271,7 +271,7 @@ func test_a_town_with_a_garrison_is_shut_in_without_a_battle() -> void:
 	for _i: int in 5:
 		siege.day()
 	assert_eq(SiegeGround.stationed(repo, siege.state, Siege.of_town(siege.state, siege.town)).size(), 2)
-	assert_eq(siege.state.battles, [])
+	assert_eq(siege.state.battle.battles, [])
 
 
 ## A broken host's way home leads through the camp before the town, day after day: it fights nobody there.

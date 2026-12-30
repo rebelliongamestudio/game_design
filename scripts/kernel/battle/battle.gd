@@ -1,6 +1,6 @@
 class_name Battle
 extends StateRecord
-## One field battle: a record of GameState.battles (BattleSystem). What one side has is a `Side`,
+## One field battle: a record of BattleData.battles (BattleSystem). What one side has is a `Side`,
 ## `att` and `def`. The rest of the row is flat: what belongs together is a flat part
 ## (StateRecord, FLAT PARTS) made with the battle: the ground, the conduct, the talk before blows,
 ## the flight, what happened and the book kept for the report. A field saved only sometimes is saved when it is not at rest; its
@@ -81,9 +81,45 @@ static func from_dict(d: Dictionary) -> Battle:
 	return b
 
 
+## The battles being fought, in the order they began. To read; a writer takes edit_all.
+static func all(state: GameState) -> Array[Battle]:
+	return state.battle.battles
+
+
+## The ids of the battles being fought, in the same order.
+static func ids(state: GameState) -> Array[int]:
+	var out: Array[int] = []
+	for b: Battle in state.battle.battles:
+		out.append(b.id)
+	return out
+
+
+## Every unit in a battle, code -> the battle's id.
+static func fighters(state: GameState) -> Dictionary[String, int]:
+	var out: Dictionary[String, int] = {}
+	for b: Battle in state.battle.battles:
+		for code: String in b.att.units + b.def.units:
+			out[code] = b.id
+	return out
+
+
+## The units of the battles whose round is planned and not yet counted.
+static func striking(state: GameState) -> Array[String]:
+	var out: Array[String] = []
+	for b: Battle in state.battle.battles:
+		if b.pending_round != null:
+			out.append_array(b.att.units + b.def.units)
+	return out
+
+
+## Whether the unit is free to march: in no battle, or withdrawing from one.
+static func may_withdraw(state: GameState, code: String) -> bool:
+	return of(state, code) == null or Regiment.of(state, code).tie.battle_retreat
+
+
 ## The battle `code` fights in, null when none.
 static func of(state: GameState, code: String) -> Battle:
-	for b: Battle in state.battles:
+	for b: Battle in state.battle.battles:
 		if code in b.att.units or code in b.def.units:
 			return b
 	return null
@@ -92,40 +128,34 @@ static func of(state: GameState, code: String) -> Battle:
 ## The battle with this id (an alias resolves to its survivor), null when none.
 static func by_id(state: GameState, id: int) -> Battle:
 	var i := __index_of(state, id)
-	return state.battles[i] if i >= 0 else null
+	return state.battle.battles[i] if i >= 0 else null
 
 
 ## The battle a caller is about to write, null when none. A writer takes it here or from edit_all;
 ## a reader takes of or by_id. Its change key has moved already.
 static func edit_of(state: GameState, id: int) -> Battle:
 	var i := __index_of(state, id)
-	return __edit_at(state, i) if i >= 0 else null
+	return state.battle.battle_at_to_write(i) if i >= 0 else null
 
 
 ## Every battle, in their order, for a caller that writes them.
 static func edit_all(state: GameState) -> Array[Battle]:
-	for i: int in state.battles.size():
-		__edit_at(state, i)
-	return state.battles
+	for i: int in state.battle.battles.size():
+		state.battle.battle_at_to_write(i)
+	return state.battle.battles
 
 
 static func __index_of(state: GameState, id: int) -> int:
 	id = canonical(state, id)
-	for i: int in state.battles.size():
-		if state.battles[i].id == id:
+	for i: int in state.battle.battles.size():
+		if state.battle.battles[i].id == id:
 			return i
 	return -1
 
 
-static func __edit_at(state: GameState, i: int) -> Battle:
-	var battle := edit_at(state.battles, i) as Battle
-	battle.touch()
-	return battle
-
-
 ## Takes the battles `ids` off the field: they are over, called off, or merged into another.
-static func take_off(state: GameState, ids: Array[int]) -> void:
-	state.battles = state.battles.filter(func(battle: Battle) -> bool: return not battle.id in ids)
+static func take_off(state: GameState, over: Array[int]) -> void:
+	state.battle.take_off(over)
 
 
 static func side_of(battle: Battle, code: String) -> String:
@@ -193,8 +223,8 @@ static func members_of(battle: Battle) -> ParleyTerms.Parties:
 ## The id a (possibly merged-away) battle id stands for (BattleMerge aliases, chains too).
 static func canonical(state: GameState, id: int) -> int:
 	var hops := 0
-	while state.battle_aliases.has(str(id)) and hops < 64:
-		id = int(state.battle_aliases[str(id)])
+	while state.battle.battle_aliases.has(str(id)) and hops < 64:
+		id = int(state.battle.battle_aliases[str(id)])
 		hops += 1
 	return id
 

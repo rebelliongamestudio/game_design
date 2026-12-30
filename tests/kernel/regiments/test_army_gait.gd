@@ -111,7 +111,7 @@ func _refresh_reference(state: GameState, code: String, entry: Regiment) -> void
 	if BattleTaskSystem.pursuing(repo, state, code):
 		entry.gait = _gait({"mode": "run", "reason": "pursuit", "until": "task_end"})
 		return
-	for battle: Battle in state.battles:
+	for battle: Battle in state.battle.battles:
 		if UnitGait._joins(repo, state, code, entry, battle):
 			entry.gait = _gait({"mode": "run", "reason": "join_battle", "until": "battle_over",
 				"battle_id": battle.id})
@@ -141,7 +141,8 @@ func test_refresh_asks_the_commander_only_with_a_reason_to_run() -> void:
 	for code: String in units:
 		var base: Regiment = ArmyMarch._entry_of(state, code)
 		var dest := Vector2i(base.x_m + 9000, base.y_m)
-		state.battles.assign([Battle.from_dict({"id": 7, "att": {"units": [String(foes[20])]}, "def": {"units": [friend]}, "place_x_m": dest.x, "place_y_m": dest.y})])
+		Battle.take_off(state, Battle.ids(state))
+		state.battle.add_battle(Battle.from_dict({"id": 7, "att": {"units": [String(foes[20])]}, "def": {"units": [friend]}, "place_x_m": dest.x, "place_y_m": dest.y}))
 		for setup: Dictionary in [{}, {"order": ArmySystem.ORDER_MARCH}, {"order": ArmySystem.ORDER_MARCH, "disengaging": 1},
 				{"order": ArmySystem.ORDER_MARCH, "dest_x_m": dest.x, "dest_y_m": dest.y},
 				{"order": ArmySystem.ORDER_MARCH, "gait": {"mode": "run", "reason": "withdrawal", "until": "march_end"}},
@@ -158,7 +159,7 @@ func test_refresh_asks_the_commander_only_with_a_reason_to_run() -> void:
 	assert_eq(cases, 96)
 	assert_gt(runs, 10, "the fixture has commanders who run, with reasons to")
 	assert_lt(runs, cases, "and marches with none")
-	state.battles.assign([])
+	Battle.take_off(state, Battle.ids(state))
 	# A plain march, no reason to run: the commander is not asked. Asking him looks him up in
 	# the index of the enlisted (MilitaryIndex), which is built at the first question.
 	var plain: Regiment = ArmyMarch._entry_of(state, String(foes[0])).clone()

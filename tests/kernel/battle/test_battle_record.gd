@@ -49,7 +49,7 @@ func test_a_battle_that_contact_begins_has_its_sides() -> void:
 	var repo := SuiteData.repo()
 	var state := Scenario.contact(repo, 10)
 	assert_false(BattleContacts.discover_contacts(repo, state).is_empty())
-	var b := state.battles[-1]
+	var b := state.battle.battles[-1]
 	assert_eq([b.att.units.size(), b.def.units.size()], [1, 1])
 	assert_ne(b.att.units, b.def.units)
 	var saved: Dictionary = GameState.encode_values(b.to_dict())

@@ -101,7 +101,7 @@ static func rows(repo: DataRepository, state: GameState) -> Array[Dictionary]:
 ## there yet or has long marched, and no other host claims a target: the enemy weighs a town from there.
 static func __at_camp(repo: DataRepository, state: GameState, host: RaidHost) -> GameState:
 	var camp := state.copy()
-	camp.battles.clear()
+	Battle.take_off(camp, Battle.ids(camp))
 	for code: String in ArmySystem.host_units(repo, state, host):
 		camp.foes.erase(code)
 	EnemyAi.spawn(repo, camp, host)

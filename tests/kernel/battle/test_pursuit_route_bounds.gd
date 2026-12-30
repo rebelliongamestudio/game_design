@@ -50,7 +50,8 @@ func _fixture(path: Array, extra: Dictionary) -> Dictionary:
 		repo.province_borders[outside if i == 3 else inside].append(MapEconomy.cell_polygon(repo, repo.cells[i + 1]))
 	repo.derived_cache.drop(&"map_economy")
 	SuiteData.lay_anew(repo, state)
-	state.battles = [Battle.from_dict({"id": 9460, "att": {"units": [code], "order": {"kind": "hold"}}, "def": {"units": [enemy], "order": {"kind": "retreat"}}, "rounds": 0, "town": ""})]
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(Battle.from_dict({"id": 9460, "att": {"units": [code], "order": {"kind": "hold"}}, "def": {"units": [enemy], "order": {"kind": "retreat"}}, "rounds": 0, "town": ""}))
 	var order := {"id": "route", "unit": code, "battle_id": 9460, "task": "pursue", "target_unit": enemy}
 	var bounds := extra.duplicate()
 	if bounds.get("region", "") == "inside":
@@ -58,7 +59,7 @@ func _fixture(path: Array, extra: Dictionary) -> Dictionary:
 	order.merge(bounds)
 	assert_true(BattleTaskSystem.issue_task(repo, state, order).is_ok())
 	assert_eq(BattleTaskSystem.deliver_task(repo, state, "route").status, "received")
-	state.battles.clear()
+	Battle.take_off(state, Battle.ids(state))
 	return {"repo": repo, "state": state, "code": code, "inside": inside, "outside": outside, "enemy": enemy}
 
 func _step(f: Dictionary, budget: int, index := 0, slices := 1) -> void:
@@ -127,14 +128,15 @@ func test_same_meaning_reissue_keeps_partial_and_completed_budget() -> void:
 	# Receipt still requires the original live battle; movement itself was out of it.
 	var battle := Battle.from_dict({"id": 9460, "att": {"units": [f.code]}, "def": {"units": [f.enemy]}, "rounds": 0, "town": ""})
 	for id: String in ["partial", "completed"]:
-		f.state.battles.assign([battle])
+		Battle.take_off(f.state, Battle.ids(f.state))
+		f.state.battle.add_battle(battle)
 		var order: Dictionary = BattleTaskSystem.current(f.state, f.code).request.to_dict()
 		order.id = id
 		assert_true(BattleTaskSystem.issue_task(f.repo, f.state, order).is_ok())
 		var received := BattleTaskSystem.deliver_task(f.repo, f.state, id)
 		assert_eq(int(received.pursuit.route_m), 200 if id == "partial" else 350)
 		assert_eq(received.status, "received" if id == "partial" else "bounded")
-		f.state.battles.clear()
+		Battle.take_off(f.state, Battle.ids(f.state))
 		if id == "partial":
 			_step(f, 800, 1, 4)
 	assert_eq(int(f.state.regiments[f.code].x_m), 450)
@@ -155,7 +157,8 @@ func test_target_return_does_not_restart_bounded_task_or_leave_contact() -> void
 	var battle := Battle.from_dict({"id": 9460, "att": {"units": [f.code], "order": {"kind": "attack"}}, "def": {"units": [f.enemy], "order": {"kind": "attack"}}, "rounds": 0, "town": "", "place_x_m": 355, "place_y_m": 100, "deployment_axis_deg": 180, "cells_version": 1,
 		"cells": {f.code: {"line": BattleCells.FRONT, "file": 0}, f.enemy: {"line": BattleCells.FRONT, "file": 0}},
 		"formed_day": {f.code: today, f.enemy: today}, "joined_day": today, "deployed_day": today})
-	f.state.battles.assign([battle])
+	Battle.take_off(f.state, Battle.ids(f.state))
+	f.state.battle.add_battle(battle)
 	assert_eq(BattleRounds.unit_action(f.repo, f.state, battle, f.code).kind, "hold")
 	var pair := BattleEngagement.pair_of(BattleEngagement.pairs(f.repo, f.state, battle), f.code)
 	assert_eq(pair.def, f.enemy, "it fights the foe who attacks it")

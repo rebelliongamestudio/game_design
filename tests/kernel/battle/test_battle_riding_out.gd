@@ -25,7 +25,7 @@ func test_every_charge_is_foreseen_on_its_morning_the_closing_day_included() -> 
 	var foreseen: Array[int] = []
 	var ridden: Array[int] = []
 	for i: int in 8:
-		if f.state.battles.is_empty():
+		if f.state.battle.battles.is_empty():
 			break
 		var today: int = f.state.absolute_day()
 		var frozen := SaveLoad.state_hash(f.state)

@@ -30,7 +30,7 @@ static func _march_day(repo: DataRepository, state: GameState, pace_divisor := 1
 		var code := String(c)
 		if restrict_to_codes and not code in allowed_codes:
 			continue
-		if Units.may_withdraw(state, code):
+		if Battle.may_withdraw(state, code):
 			resume_departure(repo, state, code, state.regiments[code])
 		var entry := Regiment.edit_of(state, code)
 		var origin := entry.at()
@@ -83,7 +83,7 @@ static func _march_day(repo: DataRepository, state: GameState, pace_divisor := 1
 		var code := String(c)
 		if restrict_to_codes and not code in allowed_codes:
 			continue
-		if Units.may_withdraw(state, code):
+		if Battle.may_withdraw(state, code):
 			resume_departure(repo, state, code, state.foes[code])
 			var fe := Regiment.edit_of(state, code)
 			var aim := Vector2i(fe.dest_x_m, fe.dest_y_m)
@@ -362,7 +362,7 @@ static func __march_column(repo: DataRepository, state: GameState, step: MarchSt
 			retire_column(saved, current)
 			ground.moved(code, current)
 			return
-	if not Units.may_withdraw(state, code) or current.tie.captured:
+	if not Battle.may_withdraw(state, code) or current.tie.captured:
 		saved.x_m = current.x_m
 		saved.y_m = current.y_m
 		saved.order = ArmySystem.ORDER_GARRISON
@@ -512,7 +512,7 @@ static func __walk_one(repo: DataRepository, state: GameState, code: String, ent
 		substep_index: int, daily_budget: int, step_budget: int) -> bool:
 	if entry.tie.captured:
 		return false
-	if not Units.may_withdraw(state, code) \
+	if not Battle.may_withdraw(state, code) \
 			or entry.order != ArmySystem.ORDER_MARCH \
 			or Units.row(repo, code, state) == null:
 		return false

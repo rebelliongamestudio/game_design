@@ -35,7 +35,8 @@ func _fixture() -> Dictionary:
 	Regiment.edit_of(state, enemy).facing_deg = 180
 	var battle := Battle.from_dict({"id": 9477, "att": {"units": [a], "order": {"kind": "hold"}}, "def": {"units": [enemy], "order": {"kind": "hold"}}, "rounds": 0, "town": "",
 		"place_x_m": BASE.x + 3000, "place_y_m": BASE.y})
-	state.battles.assign([battle])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(battle)
 	BattleFormation.ensure(battle)
 	var raw := {"id": "flank", "unit": a, "battle_id": 9477, "task": "flank", "target_unit": enemy}
 	assert_true(BattleTaskSystem.issue_task(repo, state, raw).is_ok())
@@ -139,7 +140,7 @@ func test_contact_made_is_kept_by_a_second_order_and_after_the_battle() -> void:
 	assert_eq(BattleTaskSystem.current(f.state, flanker).flank.phase, "contact")
 	Drawn.order(f, "again", flanker, "flank", f.def[0])
 	assert_eq(BattleTaskSystem.current(f.state, flanker).flank.phase, "contact")
-	f.state.battles.clear()
+	Battle.take_off(f.state, Battle.ids(f.state))
 	Regiment.edit_of(f.state, f.def[0]).y_m += 1000
 	f.state.day += 1
 	BattleTaskSystem.track_day(f.repo, f.state)
@@ -172,7 +173,7 @@ func test_hand_derived_route_chooses_reachable_side_and_rejects_severed_ground()
 func test_unseen_position_and_facing_cannot_change_known_route_or_search() -> void:
 	var f := _fixture()
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "flank").status, "received")
-	f.state.battles.clear()
+	Battle.take_off(f.state, Battle.ids(f.state))
 	BattleTaskSystem.track_day(f.repo, f.state)
 	var first := BattleTaskSystem.current(f.state, f.a).clone() as UnitTask
 	assert_eq(first.flank.known.facing_deg, 180)
@@ -261,7 +262,7 @@ func test_failed_round_keeps_its_flank_through_a_change_of_line_and_json_retry()
 func test_a_target_with_only_wounded_ends_the_flank() -> void:
 	var f := _fixture()
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "flank").status, "received")
-	f.state.battles.clear()
+	Battle.take_off(f.state, Battle.ids(f.state))
 	assert_true(Personnel.move(f.repo, f.state, f.enemy, "fit", "wounded", 50).is_ok())
 	BattleTaskSystem.track_day(f.repo, f.state)
 	assert_eq(BattleTaskSystem.current(f.state, f.a).status, "completed")
@@ -272,7 +273,7 @@ func test_a_target_with_only_wounded_ends_the_flank() -> void:
 func test_visible_moving_column_facing_comes_from_observed_displacement() -> void:
 	var f := _fixture()
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "flank").status, "received")
-	f.state.battles.clear()
+	Battle.take_off(f.state, Battle.ids(f.state))
 	Regiment.edit_of(f.state, f.enemy).unset("facing_deg")
 	BattleTaskSystem.track_day(f.repo, f.state)
 	Regiment.edit_of(f.state, f.enemy).y_m += 500
@@ -300,7 +301,7 @@ func test_field_side_route_uses_saved_substep_budget_and_json_continuity() -> vo
 	Regiment.edit_of(f.state, f.enemy).x_m = BASE.x + 8000
 	assert_eq(CourierArrivals.deliver_one(f.repo, f.state, Courier.new(0, "", f.a),
 		CourierOrder.UnitWarrant.new("flank")).type, "delivered")
-	f.state.battles.clear()
+	Battle.take_off(f.state, Battle.ids(f.state))
 	Regiment.edit_of(f.state, f.a).unset("camp_state")
 	Regiment.edit_of(f.state, f.a).march.unset("departure")
 	BattleTaskSystem.track_day(f.repo, f.state)

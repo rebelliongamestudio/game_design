@@ -80,7 +80,7 @@ func test_a_battle_without_a_report_is_not_known() -> void:
 	unit.side = "def"
 	unit.realm = data.resolve_realm("player_realm")
 	record.participants.append(unit)
-	s.battle_records.append(record)
+	s.battle.add_record(record)
 	assert_eq(__kinds(), [])
 
 

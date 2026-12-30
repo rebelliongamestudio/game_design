@@ -86,7 +86,7 @@ func test_in_a_battle_an_arrival_hold_keeps_its_march_link_and_new_stance_order_
 	actions.execute(ActionRequest.make("ARMY_STANCE", {"regiment": code, "stance": "hold",
 		"facing": 90, "on_arrival": true}), s)
 	assert_true(s.post.couriers.is_empty(), "all are taken at once")
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	assert_true(s.regiments[code].hold_after != null)
 	assert_gt(int(s.regiments[code].hold_after.id), s.regiments[code].stance_order_id)
 	assert_eq(int(s.regiments[code].hold_after.id), s.post.next_courier_id)

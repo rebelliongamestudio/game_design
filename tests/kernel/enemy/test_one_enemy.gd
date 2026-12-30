@@ -148,7 +148,7 @@ func test_a_garrison_met_never_marches_on_the_crown() -> void:
 		assert_true(s.foes.has(them))
 		assert_eq(s.foes[them].order == ArmySystem.ORDER_MARCH, false, "day %d" % i)
 	assert_eq(Units.at_m(repo, s, them), at)
-	assert_eq(s.battles.size(), 0)
+	assert_eq(s.battle.battles.size(), 0)
 
 
 func test_the_crowns_side_is_always_the_one_that_came() -> void:

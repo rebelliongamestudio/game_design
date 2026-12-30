@@ -100,7 +100,7 @@ func test_encounter_stops_catchup_and_resumes_without_a_second_day_fee() -> void
 	root._process(40.0)
 	assert_eq(session.kernel.state.day, 10)
 	assert_eq(session.clock.speed, 0)
-	assert_eq(session.kernel.state.battles[0].rounds, 0)
+	assert_eq(session.kernel.state.battle.battles[0].rounds, 0)
 	var panel := root.get_node_or_null("BattleEncounterPanel")
 	assert_not_null(panel, "encounter has an authored, actionable panel")
 	if panel == null:
@@ -177,7 +177,7 @@ func test_duplicate_old_confirmation_does_not_hide_the_next_encounter() -> void:
 
 func test_a_battle_order_can_be_reissued_after_a_different_order() -> void:
 	session.fixture(func(st: GameState) -> void: BattleContacts.detect_contacts(session.kernel.data, st))
-	var battle: Battle = session.kernel.state.battles[0]
+	var battle: Battle = session.kernel.state.battle.battles[0]
 	var code := String(battle.def.units[0])
 	var root: GameRoot = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(root)
@@ -186,7 +186,7 @@ func test_a_battle_order_can_be_reissued_after_a_different_order() -> void:
 	for kind: String in ["attack", "hold", "attack"]:
 		root.battles.on_order(code, battle.id, kind)
 		assert_eq(BattleOrders.kind(battle, "def"), kind)
-	assert_eq(session.kernel.state.battle_orders.size(), 3, "Three player commands need three durable warrant IDs")
+	assert_eq(session.kernel.state.battle.battle_orders.size(), 3, "Three player commands need three durable warrant IDs")
 
 ## A battle's window does not open over what the player is reading: it comes once that is closed, the clock held.
 func test_the_window_waits_until_the_reader_is_done() -> void:

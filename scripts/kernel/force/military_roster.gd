@@ -393,10 +393,9 @@ static func __repeated(state: GameState, event_id: String, request: Dictionary, 
 ## order may come again with its id. Spent are those the calendar names, older
 ## than last month (a day's desertion; a month's wages, foraging, hazards and
 ## recoveries), and the rounds of a battle that is over with their family losses.
-static func forget_spent(state: GameState) -> void:
-	var live := {}
-	for battle: Battle in state.battles:
-		live[str(battle.id)] = true
+## `battles`: the ids of those being fought.
+static func forget_spent(state: GameState, battles: Array[int]) -> void:
+	var live := battles.map(func(id: int) -> String: return str(id))
 	var since := state.tick - 1
 	var since_day := Calendar.absolute_day(since, 1)
 	for id: String in state.military_events.keys():
@@ -408,7 +407,7 @@ static func forget_spent(state: GameState) -> void:
 			"military_wages", "forage", "hazard", "recovery":
 				spent = int(part[1]) < since
 			"battle":
-				spent = not live.has(part[1])
+				spent = not part[1] in live
 		if spent:
 			state.military_events.erase(id)
 

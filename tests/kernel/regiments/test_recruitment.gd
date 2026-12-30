@@ -27,7 +27,7 @@ func before_each() -> void:
 	state.military_cohorts.clear()
 	state.military_events.clear()
 	state.army.recruitment_projects.clear()
-	state.battles.clear()
+	Battle.take_off(state, Battle.ids(state))
 	var ids := repo.commissions.keys()
 	ids.sort()
 	for id: String in ids:

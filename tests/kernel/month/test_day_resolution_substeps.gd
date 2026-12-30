@@ -248,8 +248,8 @@ func test_encounter_blocks_before_losses_and_resumes_after_roundtrip() -> void:
 		"the transaction saves the table-configured fixed substep count")
 	assert_eq(state.day_resolution.battle_step, "fighting",
 		"the saved cursor pauses after substep contact and before that battle's first round")
-	assert_eq(state.battles.size(), 1)
-	var battle: Battle = state.battles[0]
+	assert_eq(state.battle.battles.size(), 1)
+	var battle: Battle = state.battle.battles[0]
 	var p := String((battle.def.units as Array)[0])
 	var f := String((battle.att.units as Array)[0])
 	var blocked_p := int(state.regiments[p].x_m)
@@ -437,7 +437,7 @@ func test_later_substep_reinforcement_joins_after_round_and_fights_once_in_line(
 	state.day_resolution.acknowledge(token, "continue")
 	var first_day := engine.resolve_day(state)
 	assert_eq(first_day.status, "complete")
-	var battle_id := state.battles[0].id
+	var battle_id := state.battle.battles[0].id
 	var rounds_day_one: Array = first_day.journal.battles.filter(
 		func(event: BattleNews) -> bool: return event.battle_id == battle_id and event.kind == BattleNews.ROUND)
 	var joins_day_one: Array = first_day.journal.battles.filter(
@@ -573,7 +573,7 @@ func test_saved_battle_cursor_past_end_is_refused_atomically() -> void:
 	tx.phase_cursor = DayResolution.PHASES.find(tx.phase)
 	tx.substep_index = 9
 	tx.battle_step = "fighting"
-	tx.battle_ids = [state.battles[0].id]
+	tx.battle_ids = [state.battle.battles[0].id]
 	tx.battle_index = 2
 	state.day_resolution = DayResolution.of_saved(tx.to_dict())
 	var before := state.to_dict()

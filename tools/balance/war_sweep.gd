@@ -135,7 +135,7 @@ func __war(state: GameState, days: int) -> String:
 			tally["refused"] += 1 if event.get("kind", "") == "siege_terms_refused" else 0
 			tally["mines"] += 1 if event.get("kind", "") == "siege_mining" else 0
 			tally["mined"] += 1 if event.get("kind", "") == "siege_breached" and event["mined"] else 0
-		for battle in state.battles:
+		for battle in state.battle.battles:
 			for side: String in Battle.SIDES:
 				var order := battle.side(side).order
 				if order != null and order.kind == "retreat" and Msg.key_of(order.reason) == "battle.reason.host_draws_off" and not drew_off.has(battle.id):

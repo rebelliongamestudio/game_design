@@ -340,9 +340,8 @@ static func __progress_refusal(repo: DataRepository, state: GameState, project: 
 			var elsewhere := __place_refusal(repo, state, code, town)
 			if not Msg.is_ok(elsewhere):
 				return elsewhere
-			for battle: Battle in state.battles:
-				if code in battle.att.units or code in battle.def.units:
-					return Msg.make("order.refused.recruit_unit_in_battle")
+			if Battle.of(state, code) != null:
+				return Msg.make("order.refused.recruit_unit_in_battle")
 	return Msg.ok()
 
 ## Msg.ok() when the regiment stands where its recruits muster, in `town` or at

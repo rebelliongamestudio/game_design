@@ -71,13 +71,13 @@ func test_failed_personnel_round_pauses_clock_and_preserves_transaction() -> voi
 			preload("res://tests/invasion_play.gd").place(session.kernel.data, st, code, at + Vector2i(140, 0), ArmySystem.ORDER_STANDBY))
 	session.fixture(func(st: GameState) -> void: BattleContacts.detect_contacts(session.kernel.data, st))
 	session.fixture(func(st: GameState) -> void:
-		st.battles[0].att.order = Battle.Order.new("attack")
-		st.battles[0].def.order = Battle.Order.new("hold")
+		st.battle.battles[0].att.order = Battle.Order.new("attack")
+		st.battle.battles[0].def.order = Battle.Order.new("hold")
 		for code: String in st.regiments.keys() + st.foes.keys():
 			var entry := Regiment.edit_of(st, code)
 			entry.morale = 80
 			entry.supplies = 10000)
-	var battle: Battle = session.kernel.state.battles[0]
+	var battle: Battle = session.kernel.state.battle.battles[0]
 	var defender := String(battle.def.units[0])
 	var cohort := String(session.kernel.state.military_rosters[defender]["cohort_ids"][0])
 	session.fixture(func(s: GameState) -> void: (StateRecord.edit(s.military_cohorts, cohort) as MilitaryCohort).source_population_field = "invalid")

@@ -15,7 +15,7 @@ func _fixture(task := "pursue") -> Dictionary:
 	var state := SuiteData.campaign(repo, 9444)
 	state.tick = 1
 	state.day = 10
-	state.battles.clear()
+	Battle.take_off(state, Battle.ids(state))
 	SuiteData.clear_hosts(state)
 	var enemy := String(state.foes.keys()[0])
 	var codes: Array = state.regiments.keys()
@@ -23,7 +23,8 @@ func _fixture(task := "pursue") -> Dictionary:
 	var a := String(codes[0])
 	var battle := Battle.from_dict({"id": 9444, "att": {"units": [a], "order": {"kind": "hold"}}, "def": {"units": [enemy], "order": {"kind": "retreat"}}, "rounds": 0, "town": "",
 		"place_x_m": 0, "place_y_m": 0})
-	state.battles.assign([battle])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(battle)
 	var e := Regiment.edit_of(state, a)
 	e.x_m = BASE.x
 	e.y_m = BASE.y
@@ -35,7 +36,7 @@ func _fixture(task := "pursue") -> Dictionary:
 	var order := {"id": "t1", "unit": a, "battle_id": 9444, "task": task, "target_unit": enemy}
 	assert_true(BattleTaskSystem.issue_task(repo, state, order).is_ok())
 	assert_eq(BattleTaskSystem.deliver_task(repo, state, "t1").status, "received")
-	state.battles.clear()   # the unit stands in no battle now
+	Battle.take_off(state, Battle.ids(state))   # the unit stands in no battle now
 	return f
 
 func _place_foe(f: Dictionary, at: Vector2i) -> void:
@@ -158,8 +159,9 @@ func test_the_gait_runs_a_followed_pursuit_but_never_a_flank() -> void:
 
 func test_a_unit_in_a_battle_is_not_tracked() -> void:
 	var f := _fixture()
-	f.state.battles.assign([Battle.from_dict({"id": 9445, "att": {"units": [f.a]}, "def": {"units": []}, "rounds": 0, "town": "",
-		"place_x_m": 0, "place_y_m": 0})])
+	Battle.take_off(f.state, Battle.ids(f.state))
+	f.state.battle.add_battle(Battle.from_dict({"id": 9445, "att": {"units": [f.a]}, "def": {"units": []}, "rounds": 0, "town": "",
+		"place_x_m": 0, "place_y_m": 0}))
 	BattleTaskSystem.track_day(f.repo, f.state)
 	assert_null(_track(f))
 

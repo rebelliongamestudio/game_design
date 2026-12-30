@@ -11,7 +11,7 @@ func _fixture() -> Dictionary:
 	var repo := SuiteData.no_clearance(SuiteData.open_country(SuiteData.repo()))
 	var state := Scenario.contact(repo, 10)
 	BattleContacts.detect_contacts(repo, state)
-	var battle: Battle = state.battles[0]
+	var battle: Battle = state.battle.battles[0]
 	var unit := String(battle.def.units[0])
 	var others := Play.land_regiments(repo, 400)
 	others.erase(unit)
@@ -41,7 +41,7 @@ func test_partial_withdrawal_without_an_attack_has_one_public_receipt() -> void:
 	assert_eq(out.status, "complete")
 	assert_false(f.unit in f.battle.def.units, "the separated unit really leaves")
 	assert_true(f.other in f.battle.def.units, "contact still holds the other unit")
-	assert_eq(f.state.battles.size(), 1, "partial withdrawal does not end the battle")
+	assert_eq(f.state.battle.battles.size(), 1, "partial withdrawal does not end the battle")
 	assert_eq(f.battle.rounds, 0, "no artificial combat round")
 	assert_eq(f.state.to_dict()["rng"], before["rng"], "no draw without an attack")
 	assert_eq(f.state.regiments[f.unit].supplies, supplies)
@@ -78,7 +78,7 @@ func test_last_departure_uses_the_existing_end_receipt_only() -> void:
 	f.battle.def.units.erase(f.other)
 	_separate(f)
 	var out := BattleSystem.step_battle(f.repo, f.state, f.battle.id)
-	assert_eq(f.state.battles.size(), 0)
+	assert_eq(f.state.battle.battles.size(), 0)
 	assert_eq(out.events.size(), 1)
 	assert_eq(out.events[0].kind, "end")
 	assert_eq(out.events[0].leavers().map(func(gone: BattleNews.Leaver) -> Dictionary: return gone.to_dict()), [{"code": f.unit, "side": "def", "why": "withdrawn"}])
@@ -154,7 +154,8 @@ func test_a_retreating_column_gives_up_its_deployed_clearance() -> void:
 	var undeployed := MarchGround.of(repo, state).unit(column).radius
 	assert_lt(undeployed, 1500, "a small column")
 	var entry: Regiment = state.foes[column]
-	state.battles.assign([Battle.from_dict({"id": 1, "att": {"units": [column]}, "def": {"units": []}})])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(Battle.from_dict({"id": 1, "att": {"units": [column]}, "def": {"units": []}}))
 	assert_eq(MarchGround.of(repo, state).unit(column).radius, 1500, "the ground it holds")
 	entry = Regiment.edit_of(state, column)
 	entry.tie.battle_retreat = true

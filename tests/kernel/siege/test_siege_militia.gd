@@ -221,11 +221,11 @@ func test_people_conserved_raise_dead_stand_down() -> void:
 func test_stand_down_waits_for_the_battle() -> void:
 	var f := _foreign()
 	var s: GameState = f.s
-	s.battles.append(Battle.from_dict({"id": 999, "att": {"units": [f.unit]}, "def": {"units": [f.code]}, "town": f.town}))
+	s.battle.add_battle(Battle.from_dict({"id": 999, "att": {"units": [f.unit]}, "def": {"units": [f.code]}, "town": f.town}))
 	s.siege.end(f.id)
 	assert_eq(TownMilitia.stand_down(repo, s), [], "not while it fights")
 	assert_true(s.foes.has(f.code))
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	assert_eq(TownMilitia.stand_down(repo, s).size(), 1, "once the battle is over")
 	assert_false(s.foes.has(f.code))
 
@@ -293,7 +293,7 @@ func test_a_beaten_militia_breaks_up_instead_of_marching() -> void:
 	var foe := String(EnemyHost.regiments_of(s, f.main)[0])
 	var fit := ArmySystem.fit_count(repo, s, code)
 	var battle := Battle.from_dict({"id": 999, "att": {"units": [foe]}, "def": {"units": [code]}, "town": "", "place_x_m": 0, "place_y_m": 0})
-	s.battles.append(battle)
+	s.battle.add_battle(battle)
 	assert_false(BattleRetreat.start_retreat(repo, s, code, battle), "it withdraws nowhere")
 	assert_ne(String(s.regiments[code].order), ArmySystem.ORDER_MARCH, "and never marches")
 	assert_eq(ArmySystem.fit_count(repo, s, code), 0, "its men go home")
@@ -320,7 +320,7 @@ func test_the_letter_knows_a_militia_that_has_stood_down() -> void:
 		var battle := Battle.from_dict({"id": 999, "att": {"units": [f.unit]}, "def": {"units": [code]}, "town": f.town, "place_x_m": 0, "place_y_m": 0, "rounds": 1})
 		BattleReport.enroll(s, battle, f.unit, "att")
 		BattleReport.enroll(s, battle, code, "def")
-		s.battles.append(battle)
+		s.battle.add_battle(battle)
 		var left := [{"code": code, "why": "broken"}]
 		var row := {"dead": 7, "wounded": 0, "morale": 0, "reason": ""}
 		var events := [{"kind": "round", "battle_id": 999, "round": 1, "tier": "", "att": [f.unit], "def": [code],
@@ -330,7 +330,7 @@ func test_the_letter_knows_a_militia_that_has_stood_down() -> void:
 			events.append({"kind": "end", "battle_id": 999, "why": "withdrawn", "winner": "", "rounds": 1, "att": [f.unit], "def": [],
 				"left": left, "town": f.town, "place_x_m": 0, "place_y_m": 0})
 			BattleReport.snapshot(repo, s, 999)
-			s.battles.clear()
+			Battle.take_off(s, Battle.ids(s))
 		else:
 			BattleReport.leave(s, battle, code)
 			battle.def.units.assign([])
@@ -472,7 +472,7 @@ func test_prisoners_of_a_militia_pass_to_the_regiment_at_the_town() -> void:
 		var told := Words.text(NameAnswers.of(repo, s), letter.facts[0].told())
 		assert_string_contains(told, "40", "the crown is told of its prisoners")
 		assert_string_contains(told, Units.label_of(repo, keeper, s) if beside else "let go")
-		PrisonerSystem.settle_unguarded(repo, s)
+		PrisonerSystem.settle_unguarded(repo, s, Battle.fighters(s))
 		assert_eq(PrisonerSystem.held_counts(s, keeper).total(), 40 if beside else 0)
 		assert_eq(int(s.military_cohorts[cohort].captured_current), 40 if beside else 0, "nobody is held by a unit that is gone")
 		assert_eq(BattlePresentation.prisoner_view(repo, s, crown).current_count, 40 if beside else 0, "and the crown's list says so")

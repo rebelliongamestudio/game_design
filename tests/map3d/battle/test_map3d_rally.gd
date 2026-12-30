@@ -56,7 +56,7 @@ func test_a_battle_over_walks_the_unit_out() -> void:
 	var battle: Map3DPiece = layer.built_piece(foe)
 	var stood: Array = Map3DRally.starts_of(battle)
 	var fought: Vector2 = layer.shown_positions()[foe]
-	state.battles.clear()
+	Battle.take_off(state, Battle.ids(state))
 	Regiment.edit_of(state, foe).x_m = state.foes[foe].x_m + 2000
 	var kept := SaveLoad.state_hash(state)
 	layer.refresh()

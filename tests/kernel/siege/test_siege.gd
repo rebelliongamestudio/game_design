@@ -742,7 +742,7 @@ func test_capture_mid_assault_ends_the_assault() -> void:
 	var assault_id := Battle.of(s, g).id
 	HostSieges.settle_day(repo, s, fight + Play.storm_won(repo, s, town))
 	assert_eq(String(s.force.hosts[main].mode), "HOLD")
-	for b: Battle in s.battles:
+	for b: Battle in s.battle.battles:
 		assert_ne(b.town, town, "no assault goes on in a fallen town")
 	assert_true(Battle.of(s, g) == null, "the garrison is out of it")
 	assert_true(_of(BattleDay._settle_day(repo, s), "round").filter(func(event: BattleNews) -> bool:
@@ -956,8 +956,8 @@ func test_a_running_assault_withdraws_without_immediate_contact_immunity() -> vo
 	rec.days = 3
 	var first := _storm(s, main, g)
 	assert_eq(_of(first[0], "round").size(), 1, "the assault fought its first round")
-	assert_eq(s.battles.size(), 1, "and runs on")
-	var battle_id := s.battles[0].id
+	assert_eq(s.battle.battles.size(), 1, "and runs on")
+	var battle_id := s.battle.battles[0].id
 	var dead := People.count(s, g, "dead")
 	assert_gt(dead, 0, "the first round cost the garrison")
 	for code: String in EnemyHost.regiments_of(s, main):

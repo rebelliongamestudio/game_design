@@ -133,9 +133,9 @@ static func wound_recovery(repo: DataRepository, wounded: int) -> int:
 ## The month's end for every regiment of the player's realm, in code order:
 ## wounded return, morale drifts toward its month_mark. The
 ## supplies are not spent here: eat_day eats the month a day at a
-## time, so the stores fall under the player's eyes.
-static func settle_month(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> void:
-	recover_month(repo, state)
+## time, so the stores fall under the player's eyes. `striking`, and what it gives back: recover_month.
+static func settle_month(repo: DataRepository, state: GameState, today := SupplyToday.new(), striking: Array[String] = []) -> Array[MenMove.OfCohort]:
+	var recovered := recover_month(repo, state, striking)
 	ensure(repo, state)
 	var codes := state.regiments.keys()
 	codes.sort()
@@ -152,6 +152,7 @@ static func settle_month(repo: DataRepository, state: GameState, today := Supply
 		var entry := Regiment.edit_of(state, code)
 		if not reg.is_naval:
 			entry.morale = ArmyStores.drift_morale(entry.morale, mark, int(repo.bal("army_morale_drift_per_month")))
+	return recovered
 
 ## The morale a land regiment drifts toward this month, 0..100. It reads the
 ## stores in hand as the month turns, after the supply lines refilled them and
@@ -169,8 +170,10 @@ static func month_mark(repo: DataRepository, state: GameState, code: String, fed
 		ArmySeats.seated_in(repo, state, code) != "") + LawEffects.unit_mark(repo, state, code) + unpaid, 0, 100)
 
 ## Recovery includes personnel not deployed into regiments/foes. A zero-wound
-## month is consumed too, so later wounds cannot be healed by replaying it.
-static func recover_month(repo: DataRepository, state: GameState) -> void:
+## month is consumed too, so later wounds cannot be healed by replaying it. A unit of `striking` waits: its round
+## counts its wounded still. The men who are fit again, for a battle's book (BattleReport.recovered).
+static func recover_month(repo: DataRepository, state: GameState, striking: Array[String]) -> Array[MenMove.OfCohort]:
+	var out: Array[MenMove.OfCohort] = []
 	var codes := state.military_rosters.keys()
 	codes.sort()
 	for code: String in codes:
@@ -179,18 +182,14 @@ static func recover_month(repo: DataRepository, state: GameState) -> void:
 			continue
 		var restored := wound_recovery(repo, wounded_count(repo, state, code))
 		if restored > 0:
-			var battle := Battle.of(state, code)
-			if battle != null and battle.pending_round != null: continue
+			if code in striking: continue
 			var event := "recovery:%d:%s" % [state.tick, code]
 			var result := MilitaryRoster.transfer_units(repo, state, event,
 				[MenMove.OfUnit.new(code, "wounded", "fit", restored)], Msg.make("army.personnel.wound_recovery", {"regiment": code}))
 			if not result.is_ok(): continue
-			if battle != null:
-				var entries := Battle.edit_of(state, battle.id).book.personnel_entries
-				for move in state.military_events[event].moves:
-					if entries.has(move.cohort_id):
-						entries[move.cohort_id].healed(move.count)
+			out.append_array(state.military_events[event].moves)
 		state.men_marks[marker] = state.tick
+	return out
 
 
 ## Drops the marks of the months before this one, on its last day (ArmyConduct._settle_provinces).

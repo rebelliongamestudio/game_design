@@ -33,25 +33,27 @@ func _fixture(survivor: int) -> Dictionary:
 			"parties": {"att": [f1], "def": [p1]}}})
 	var b2 := Battle.from_dict({"id": 2, "att": {"units": [p2]}, "def": {"units": [f2]}, "town": "T" if survivor == 2 else "", "rounds": 3, "start_day": 3, "place_x_m": 80, "place_y_m": 0,
 		"parley": {"agreed": {}, "parties": {"att": [p2], "def": [f2]}}})
-	state.battles.assign([b1, b2])
-	for b: Battle in state.battles:
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(b1)
+	state.battle.add_battle(b2)
+	for b: Battle in state.battle.battles:
 		BattleFormation.ensure(b)
 		BattleDeployment.lay_out(repo, state, b)
 	BattleMerge.day(repo, state)
-	assert_eq(state.battles.size(), 1)
-	assert_eq(state.battles[0].id, survivor)
-	state.battles[0].town = ""
+	assert_eq(state.battle.battles.size(), 1)
+	assert_eq(state.battle.battles[0].id, survivor)
+	state.battle.battles[0].town = ""
 	return {"repo": repo, "state": state, "p1": p1, "p2": p2, "f1": f1, "f2": f2}
 
 func _cohort(f: Dictionary, source: String) -> String:
 	return String(f.state.military_rosters[source].cohort_ids.back())
 
 func _request(f: Dictionary, holder: String, source: String, id := "scope") -> PrisonerSystem.Capture:
-	return PrisonerSystem.Capture.new(id, f.state.battles[0].id, {holder: 1},
+	return PrisonerSystem.Capture.new(id, f.state.battle.battles[0].id, {holder: 1},
 		[MenMove.OfCohort.new(_cohort(f, source), "fit", "captured_current", 1)], "Noble captured after merged contact")
 
 func _capture(f: Dictionary, holder: String, source: String, id := "scope") -> PrisonerBatch:
-	var result := PrisonerSystem.capture(f.repo, f.state, _request(f, holder, source, id))
+	var result := BattleCaptives.take(f.repo, f.state, _request(f, holder, source, id))
 	assert_true(result.is_ok(), str(result.error))
 	return PrisonerBatch.find(f.state, result.batch_ids[0])
 
@@ -70,7 +72,7 @@ func test_unfrozen_disposition_checks_actual_holder_and_source_in_live_and_archi
 			var f := _fixture(survivor)
 			if archived:
 				assert_not_null(BattleReport.snapshot(f.repo, f.state, survivor))
-				f.state.battles.clear()
+				Battle.take_off(f.state, Battle.ids(f.state))
 				f.state = SuiteData.reloaded(f.state)
 			for pair: Array in [["p1", "f1", true], ["f1", "p1", true], ["p1", "f2", false], ["p2", "f1", false], ["p2", "f2", false]]:
 				var batch := PrisonerBatch.new()
@@ -96,10 +98,10 @@ func test_expiry_is_inclusive_and_capture_freezes_protection_through_json_and_re
 		assert_true(PrisonerSystem.holder_defeated(f.repo, f.state, f.p1, [f.p2], "scope_transfer").is_ok())
 		assert_eq(PrisonerBatch.find(f.state, batch.id).holder_code, f.p2)
 		assert_false(PrisonerBatch.find(f.state, expired.id).ransom_protected, "transferring custody cannot create protection")
-		f.state.battles.clear()
+		Battle.take_off(f.state, Battle.ids(f.state))
 		f.state = SuiteData.reloaded(f.state)
 		var before: Dictionary = f.state.to_dict()
-		assert_eq(PrisonerSystem.capture(f.repo, f.state, request).batch_ids, [batch.id] as Array[String])
+		assert_eq(BattleCaptives.take(f.repo, f.state, request).batch_ids, [batch.id] as Array[String])
 		assert_eq(f.state.to_dict(), before, "saved receipt replays without another personnel move")
 		assert_eq(PrisonerDisposition._prisoner_refusal(f.repo, f.state, PrisonerBatch.find(f.state, batch.id), "ransom"), Msg.ok(), "frozen protection outlives expiry and battle removal")
 
@@ -118,7 +120,7 @@ func test_named_custody_uses_its_assigned_holder_instead_of_another_receiver() -
 		var request := _request(f, f.p1, f.f1)
 		request.receivers[f.p2] = 1
 		request.named_holders = {person.id: f.p2}
-		var result := PrisonerSystem.capture(f.repo, f.state, request)
+		var result := BattleCaptives.take(f.repo, f.state, request)
 		assert_true(result.is_ok(), str(result.error))
 		var batch: PrisonerBatch = PrisonerBatch.find(f.state, result.batch_ids[0])
 		assert_eq(batch.named_ids, [person.id] as Array[String])
@@ -130,7 +132,7 @@ func test_frozen_original_pair_can_negotiate_and_settle_after_battle_removal() -
 	var f := _fixture(2)
 	var batch := _capture(f, f.p1, f.f1)
 	var unrelated := _capture(f, f.p2, f.f1, "unrelated")
-	f.state.battles.clear()
+	Battle.take_off(f.state, Battle.ids(f.state))
 	f.state.day += 1
 	f.state = SuiteData.reloaded(f.state)
 	var payer := String(batch.origin_realm)

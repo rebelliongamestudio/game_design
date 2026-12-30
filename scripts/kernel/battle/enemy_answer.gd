@@ -19,7 +19,7 @@ const TOWN_MODES := [EnemyHost.MODE_DEPLOYING, EnemyHost.MODE_SIEGE, EnemyHost.M
 ## held till now. Nobody is ordered off before the envoys have had their day (BattleParley), nor one
 ## the king struck at once before the first round.
 static func look(repo: DataRepository, state: GameState) -> void:
-	for battle: Battle in state.battles:
+	for battle: Battle in state.battle.battles:
 		var side := __side_asking(repo, state, battle)
 		if side == "":
 			continue
@@ -64,7 +64,7 @@ static func engages(repo: DataRepository, state: GameState, host_code: String, c
 ## The columns of `host` called to a fight today, each with the place it marches for.
 static func called(repo: DataRepository, state: GameState, host: String) -> Dictionary[String, Vector2i]:
 	var all: Dictionary[String, Vector2i] = {}
-	for battle: Battle in state.battles:
+	for battle: Battle in state.battle.battles:
 		var side := __side_asking(repo, state, battle)
 		if side == "" or not takes_fight(repo, state, battle, side):
 			continue
@@ -80,7 +80,7 @@ static func called(repo: DataRepository, state: GameState, host: String) -> Dict
 ## Whether `code` is on its way to a field battle: it marches for the place of one.
 static func on_its_way(state: GameState, code: String) -> bool:
 	var column: Regiment = state.foes[code]
-	return column.order == ArmySystem.ORDER_MARCH and state.battles.any(func(battle: Battle) -> bool:
+	return column.order == ArmySystem.ORDER_MARCH and state.battle.battles.any(func(battle: Battle) -> bool:
 		return battle.town == "" and battle.at() == Vector2i(column.dest_x_m, column.dest_y_m))
 
 

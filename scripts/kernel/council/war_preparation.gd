@@ -63,7 +63,7 @@ static func of(repo: DataRepository, state: GameState) -> Named:
 static func __fights(repo: DataRepository, state: GameState, hosts: Array, came: int) -> Array[__Fight]:
 	var crown := repo.resolve_realm("player_realm")
 	var out: Array[__Fight] = []
-	for record in state.battle_records:
+	for record in BattleRecord.all(state):
 		if record.rounds == 0 or record.start_day < came:
 			continue
 		var theirs := record.participants.filter(func(unit: BattleRecord.Participant) -> bool:

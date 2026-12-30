@@ -23,12 +23,12 @@ func before_each() -> void:
 	state.foes["away"] = state.regiments["away"]
 	state.regiments.erase("away")
 	battle = Battle.from_dict({"id": 53, "att": {"units": ["home"]}, "def": {"units": ["away"]}, "start_day": 0, "rounds": 2, "town": "", "place_x_m": 1000000, "place_y_m": 1000000})
-	state.battles.append(battle)
+	state.battle.add_battle(battle)
 	BattleReport.enroll(state, battle, "home", "att")
 	BattleReport.enroll(state, battle, "away", "def")
 
 func _capture() -> void:
-	assert_true(PrisonerSystem.capture(repo, state, PrisonerSystem.Capture.new("p53", 53, {"home": 1},
+	assert_true(BattleCaptives.take(repo, state, PrisonerSystem.Capture.new("p53", 53, {"home": 1},
 		[MenMove.OfCohort.new("away", "fit", "captured_current", 60)], "Accepted surrender")).is_ok())
 
 func test_details_freeze_and_preserve_600_accounting() -> void:
@@ -37,7 +37,7 @@ func test_details_freeze_and_preserve_600_accounting() -> void:
 	state.military_cohorts.home.wounded = 70
 	state.military_cohorts.home.dead = 40
 	# The other sixty are captured by the enemy.
-	assert_true(PrisonerSystem.capture(repo, state, PrisonerSystem.Capture.new("p53-home", 53, {"away": 1},
+	assert_true(BattleCaptives.take(repo, state, PrisonerSystem.Capture.new("p53-home", 53, {"away": 1},
 		[MenMove.OfCohort.new("home", "fit", "captured_current", 60)], "Intercepted survivors")).is_ok())
 	assert_eq(int(state.military_cohorts.home.fit), 430, "capture transfers the remaining sixty from fit personnel")
 	var record := BattleReport.snapshot(repo, state, 53)
@@ -57,7 +57,7 @@ func test_details_freeze_and_preserve_600_accounting() -> void:
 func test_result_is_visible_on_delivery() -> void:
 	_capture()
 	BattleReport.snapshot(repo, state, 53)
-	state.battles.clear()
+	Battle.take_off(state, Battle.ids(state))
 	var payload := MissiveWriter.king_report_payload(repo, state, BattleNews.of_rows([{"kind": "end", "rounds": 2, "battle_id": 53, "why": "emptied", "winner": "att", "att": ["home"], "def": [], "town": "", "place_x_m": 1000000, "place_y_m": 1000000}]))
 	payload.battle_id = 53
 	payload.day = state.absolute_day()
@@ -156,7 +156,7 @@ func test_a_unit_in_a_battle_is_seen_as_it_stands_and_prisoners_have_no_map_mode
 
 func test_called_off_battle_freezes_and_can_be_delivered() -> void:
 	BattleRetreat.call_off(state, 53, repo)
-	assert_eq(state.battles.size(), 0)
+	assert_eq(state.battle.battles.size(), 0)
 	assert_eq(BattleRecord.find(state, 53).outcome.why, "called_off")
 	var told := LettersListener.of_the_day(state).called_off
 	assert_eq(told.size(), 1, "the letters hear of it")
@@ -192,14 +192,15 @@ func _later_holder_defeat(controller_realm: String) -> KingReport:
 	Unit.edit_of(state, "away").kingdom_code = controller_realm
 	var later := Battle.from_dict({"id": 54, "att": {"units": ["home"]}, "def": {"units": ["away"]}, "start_day": state.absolute_day(), "rounds": 0,
 		"town": "", "place_x_m": 1000000, "place_y_m": 1000000})
-	state.battles.assign([later])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(later)
 	BattleReport.enroll(state, later, "home", "att")
 	BattleReport.enroll(state, later, "away", "def")
 	state.military_cohorts.home.dead = 600
 	state.military_cohorts.home.fit = 0
 	assert_false(BattleSystem.settle_defeated_holders(repo, state, later).has("error"))
 	BattleReport.snapshot(repo, state, 54)
-	state.battles.clear()
+	Battle.take_off(state, Battle.ids(state))
 	var payload := _terminal_payload(54)
 	assert_eq(BattlePresentation.prisoner_view(repo, state, player).batches[0].holder_code, "home", "Remote defeat remains unknown until delivery")
 	assert_eq(payload.custody.size(), 1, "B must report its change to A's captive batch")
@@ -246,7 +247,7 @@ func test_later_remote_holder_defeat_delivers_transfer_and_freezes_its_observati
 func test_remote_fulfillment_is_hidden_until_its_receipt_arrives() -> void:
 	_capture()
 	BattleReport.snapshot(repo, state, 53)
-	state.battles.clear()
+	Battle.take_off(state, Battle.ids(state))
 	var payload := KingReport.new()
 	payload.details = BattleReport.for_realm(repo, BattleRecord.find(state, 53), player)
 	payload.custody = BattlePresentation.custody_observations(repo, state, player, 53)

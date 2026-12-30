@@ -43,7 +43,8 @@ func _field(ours: int, theirs: int, town := "") -> Dictionary:
 	for side: String in Battle.SIDES:
 		for code: String in battle.side(side).units:
 			BattleBreak.bring(battle, side, code)
-	s.battles.assign([battle])
+	Battle.take_off(s, Battle.ids(s))
+	s.battle.add_battle(battle)
 	BattleRules.freeze(repo, s, battle)
 	BattleFormation.ensure(battle)
 	BattleDeployment.choose_ground(repo, s, battle)
@@ -205,7 +206,7 @@ func test_ten_rounds_is_a_draw() -> void:
 			break
 	assert_eq(rounds, 10)
 	assert_eq([end.why, end.winner], ["rounds", ""])
-	assert_eq(f["state"].battles, [])
+	assert_eq(f["state"].battle.battles, [])
 	var marcher: Regiment = Units.record(f["state"], f["theirs"][0])
 	assert_eq(marcher.order, ArmySystem.ORDER_MARCH, "the attackers go")
 	assert_eq(marcher.tie.let_go, f["ours"])
@@ -231,7 +232,7 @@ func test_the_last_fit_man_frees_the_cell() -> void:
 	assert_eq(_rounds(events)[0].left.map(func(gone: BattleNews.Leaver) -> Array: return [gone.code, gone.why]), [[f["ours"][0], "broken"]])
 	var ends := events.filter(func(event: BattleNews) -> bool: return event.kind == "end")
 	assert_eq(ends.map(func(event: BattleNews.Over) -> String: return event.why), ["rout_defender"])
-	assert_eq(f["state"].battles, [])
+	assert_eq(f["state"].battle.battles, [])
 
 
 func test_the_same_save_gives_the_same_round() -> void:
@@ -302,7 +303,7 @@ func test_no_order_turns_back_a_unit_that_broke() -> void:
 	var s: GameState = f["state"]
 	var entry: Regiment = Units.record(s, f["ours"][0])
 	var before := entry.clone()
-	s.battle_orders.append(BattleOrder.new(BattleOrder.Request.new("w", 1, "def", "hold", 0, {"regiment": f["ours"][1]})))
+	s.battle.add_order(BattleOrder.new(BattleOrder.Request.new("w", 1, "def", "hold", 0, {"regiment": f["ours"][1]})))
 	assert_eq(BattleOrders.deliver(repo, s, "w").status, "delivered")
 	assert_eq(Units.record(s, f["ours"][0]).to_dict(), before.to_dict(), "it runs on")
 	assert_true(entry.tie.battle_retreat)

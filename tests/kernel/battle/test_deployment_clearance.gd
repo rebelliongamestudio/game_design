@@ -50,7 +50,8 @@ func _stand(s: GameState, code: String, at: Vector2i) -> void:
 
 
 func _in_battle(s: GameState, code: String) -> void:
-	s.battles.assign([Battle.from_dict({"id": 1, "att": {"units": [code]}, "def": {"units": []}, "rounds": 0, "town": ""})])
+	Battle.take_off(s, Battle.ids(s))
+	s.battle.add_battle(Battle.from_dict({"id": 1, "att": {"units": [code]}, "def": {"units": []}, "rounds": 0, "town": ""}))
 
 
 func _radius(s: GameState, code: String) -> int:
@@ -89,7 +90,7 @@ func test_the_block_ends_with_the_battle_or_the_retreat() -> void:
 	assert_eq(_radius(s, q), 1140, "a unit on its way out leaves its block")
 	Regiment.edit_of(s, q).tie.unset("battle_retreat")
 	assert_eq(_radius(s, q), 1500)
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	assert_eq(_radius(s, q), 1140)
 
 

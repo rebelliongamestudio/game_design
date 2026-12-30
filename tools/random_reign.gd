@@ -227,7 +227,7 @@ func __play(reign: int, days: int, orders: int) -> String:
 		__look(kernel, "the day")
 		if said != "":
 			break
-		for battle: Battle in kernel.state.battles:
+		for battle: Battle in kernel.state.battle.battles:
 			battles[battle.id] = true
 	if said == "" and __broken > 0:
 		said = "%d times a rule was broken, told above" % __broken
@@ -394,7 +394,7 @@ func __capture(state: GameState, random: RandomOrders, day: int) -> void:
 		var named: Dictionary[String, String] = {}
 		if taken.has_person():
 			named[taken.person_id] = holder
-		PrisonerSystem.capture(__repo, state, PrisonerSystem.Capture.new(id, 900000 + day, {holder: 1},
+		BattleCaptives.take(__repo, state, PrisonerSystem.Capture.new(id, 900000 + day, {holder: 1},
 			[MenMove.OfCohort.new(taken.id, "fit", "captured_current", 1 if taken.has_person() else random.rng.randi_range(5, 40))], id, named))
 
 

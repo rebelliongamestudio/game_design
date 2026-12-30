@@ -9,7 +9,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 
 ## How many files still read the data of a peer (test_rule_subjects.gd) from outside its folder, by the state's field that
 ## holds it. It only falls: a reader goes as he asks the subject's public functions, and the last takes the line with him.
-const STILL_READ: Dictionary[String, int] = {"battle": 1, "court": 19, "march": 9, "post": 30}
+const STILL_READ: Dictionary[String, int] = {"court": 19, "march": 9, "post": 30}
 
 var state: GameState
 
