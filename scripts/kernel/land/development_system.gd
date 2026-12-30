@@ -174,32 +174,6 @@ static func decree_sign(repo: DataRepository, law: String, value: String, axis: 
 	return signi(LawRule.decree_points(repo, law, value, axis))
 
 
-## The opinion every council minister takes from a decree that shifts an axis:
-## roundi(preference x sign x dev_decree_opinion_per_100 / 100), one reasoned
-## line per axis, applied now.
-static func decree_opinions(repo: DataRepository, state: GameState, law: String, value: String, adviser := "") -> Array[Change.OfOpinion]:
-	var out: Array[Change.OfOpinion] = []
-	var per_100 := repo.bal("dev_decree_opinion_per_100")
-	for axis: String in DevelopmentTier.AXES:
-		var s := decree_sign(repo, law, value, axis)
-		if s == 0:
-			continue
-		var seats: Array = state.council.keys()
-		seats.sort()   # the same order before and after a load: `out` is saved
-		for seat: String in seats:
-			var id := String(state.council[seat])
-			if not state.characters.has(id):
-				continue
-			var c: Character = state.characters[id]
-			var delta := roundi(preference(repo, c, axis) * s * per_100 / 100.0)
-			if delta == 0 or (delta < 0 and id == adviser):
-				continue
-			var reason := Msg.make("opinion.reason.decreed_development", {"law": law, "stance": "favours" if delta > 0 else "opposes", "dev_axis": axis})
-			Character.edit_of(state, id).change_opinion(delta, reason, state.tick)
-			out.append(Change.OfOpinion.new(id, delta, reason))
-	return out
-
-
 ## The untended line: `score` moves toward `dev_start_<axis>` by
 ## min(dev_decay_per_month, distance). null when it does not move.
 static func decay_line(repo: DataRepository, state: GameState, realm: String, axis: String) -> Step:

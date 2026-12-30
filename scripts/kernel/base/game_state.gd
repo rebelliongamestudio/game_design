@@ -11,8 +11,6 @@ var rng: Rng
 var metrics: Dictionary = {}
 ## Id -> Character.
 var characters: Dictionary[String, Character] = {}
-## Seat -> the id of who holds it; an empty seat is not in it.
-var council: Dictionary = {}
 ## The family name the player once gave the royal house, and what the house was called before: only a
 ## save from the days of character creation has them, "" in every other (MapManors, HouseArms).
 var family_name := ""
@@ -302,7 +300,7 @@ func to_dict() -> Dictionary:
 		"tick": encode_values(tick), "day": encode_values(day), "rng": rng.to_dict(),
 		"metrics": encode_values(metrics.duplicate()),
 		"purse_month": null, "gold_set_aside": null,
-		"characters": chars, "council": council.duplicate(),
+		"characters": chars, "council": null,
 		"relationships": null,
 		"knowledge": null,
 		"source_trust": null,
@@ -510,7 +508,6 @@ static func from_dict(d: Dictionary) -> GameState:
 			s.metrics[key] = 0.0
 	for id: String in d["characters"]:
 		s.characters[id] = Character.from_dict(d["characters"][id])
-	s.council = d["council"].duplicate()
 	s.family_name = String(d.get("family_name", ""))
 	s.house_was = String(d.get("house_was", ""))
 	s.story_hold.read(decode_values(d.get("story_hold", {})))

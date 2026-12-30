@@ -14,7 +14,7 @@ func before_each() -> void:
 	HouseBook.edit_of(s, "Harrow").purse = 100000
 
 func _regard(r: int) -> void:
-	HouseBook.edit_of(s, "Harrow").memory = r - MapManors.house_opinion(data, s, "Harrow")
+	HouseBook.edit_of(s, "Harrow").memory = r - HouseVoices.house_opinion(data, s, "Harrow")
 	assert_eq(HouseContract.regard(data, s, "Harrow"), r)
 
 func _four() -> Array:

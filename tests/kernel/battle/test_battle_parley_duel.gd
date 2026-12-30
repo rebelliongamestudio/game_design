@@ -288,8 +288,8 @@ func test_refusal_costs_legitimacy_and_bold_councillors() -> void:
 		f.state.country.development_to_write(realm).tier_chivalry = tier
 		var before := float(f.state.metrics.legitimacy)
 		var opinions := {}
-		for seat: String in f.state.council:
-			opinions[f.state.council[seat]] = _opinion(f, f.state.council[seat])
+		for seat: String in f.state.people.council:
+			opinions[f.state.people.council[seat]] = _opinion(f, f.state.people.council[seat])
 		var code := String(f.battle.def.units[0])
 		var morale: int = f.state.regiments[code].morale
 		var rng: Dictionary = f.state.rng.to_dict()

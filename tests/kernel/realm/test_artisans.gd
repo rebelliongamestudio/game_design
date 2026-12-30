@@ -8,7 +8,7 @@ var s: GameState
 func before_each() -> void:
 	data = SuiteData.repo()
 	s = SuiteData.campaign(data, 42)
-	var mw: Character = s.characters.get(String(s.council.get("master_of_works", "")))
+	var mw: Character = s.characters.get(String(s.people.council.get("master_of_works", "")))
 	if mw != null:
 		mw.skills["sk_steward"] = 16
 		mw.opinion = 50
@@ -36,7 +36,7 @@ func test_the_speed_grows_with_the_townsfolk_and_is_capped() -> void:
 func test_a_master_of_works_never_slows_the_artisans_below_the_empty_seat() -> void:
 	var home := MapManors.home_province(data, s)
 	var empty_speed := Artisans.work_speed_permille(data, s, home)
-	var steward_id := String(s.council["steward"])
+	var steward_id := String(s.people.council["steward"])
 	s.realm.governors["works"] = steward_id
 	var mw := Character.edit_of(s, steward_id)
 	for skill in [0, 4, 8, 16, 20]:

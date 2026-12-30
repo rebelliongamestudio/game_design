@@ -382,8 +382,8 @@ static func __manors(repo: DataRepository, state: GameState, out: Array[String])
 
 
 static func __court(repo: DataRepository, state: GameState, out: Array[String]) -> void:
-	for seat: String in state.council:
-		var who := String(state.council[seat])
+	for seat: String in state.people.council:
+		var who := String(state.people.council[seat])
 		__want(out, who == "" or state.characters.has(who), "%s is %s, nobody known" % [seat, who])
 	for flow: String in state.realm.governors:
 		__want(out, state.characters.has(state.realm.governors[flow]) and repo.ledger_governance.has(flow), "%s is governed by %s" % [flow, state.realm.governors[flow]])

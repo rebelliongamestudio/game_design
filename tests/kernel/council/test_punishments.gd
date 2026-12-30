@@ -123,7 +123,7 @@ func test_he_is_gone_from_the_court_the_council_and_his_faction() -> void:
 	FactionSystem.found(data, s, PARTY, "petition", 45, [CHANCELLOR])
 	assert_true(sys.execute(__exile(CHANCELLOR), __settled(s)).ok)
 	assert_false(FactionSystem.at_court(s, CHANCELLOR))
-	assert_false(s.council.has("chancellor"))
+	assert_false(s.people.council.has("chancellor"))
 	assert_false(s.realm.factions[PARTY].members.has(CHANCELLOR))
 	assert_has(CouncilSeats.to_fill(data, s), "chancellor", "somebody can be asked to his seat")
 	assert_eq(StateRules.broken(data, s), [] as Array[String])
@@ -271,7 +271,7 @@ func test_the_storys_prisoners_are_the_kings_too() -> void:
 	s.tick = 17
 	assert_true(sys.execute(__free(CHANCELLOR), __settled(s)).ok)
 	assert_true(FactionSystem.at_court(s, CHANCELLOR))
-	assert_false(s.council.has("chancellor"), "his seat does not come back with him")
+	assert_false(s.people.council.has("chancellor"), "his seat does not come back with him")
 
 
 ## One held at court under the king's eye is not in a cell, and can be put in one.

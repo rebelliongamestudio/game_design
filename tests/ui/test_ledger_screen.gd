@@ -200,7 +200,7 @@ func test_a_stars_card_asks_the_council() -> void:
 ## In an audience the box is on the sheet the LEDGER covers: the LEDGER closes on the question.
 func test_a_stars_card_asked_in_an_audience_shows_the_question() -> void:
 	var r: GameRoot = await _court()
-	r.audience_with(String(session.kernel.state.council["marshal"]))
+	r.audience_with(String(session.kernel.state.people.council["marshal"]))
 	await wait_process_frames(2)
 	var screen := await _open(r)
 	assert_true(screen.visible)
@@ -223,7 +223,7 @@ func test_a_regiments_card_opens_the_host_behind_the_ledger() -> void:
 
 func test_a_strand_opens_its_links_card() -> void:
 	var r: GameRoot = await _court()
-	var m := Character.edit_of(session.kernel.state, String(session.kernel.state.council["marshal"]))
+	var m := Character.edit_of(session.kernel.state, String(session.kernel.state.people.council["marshal"]))
 	session.fixture(func(_st: GameState) -> void:
 		m.traits = ["venal"]
 		m.skills["sk_admin"] = 16

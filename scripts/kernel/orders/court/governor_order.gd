@@ -10,7 +10,7 @@ func refusal(_fee: float) -> Dictionary:
 	if not data.ledger_governance.has(flow):
 		return Msg.make("order.refused.no_flow", {"flow": flow})
 	var who := String(params.get("character", ""))
-	if not who in state.council.values() or not state.characters.has(who):
+	if not who in state.people.council.values() or not state.characters.has(who):
 		return Msg.make("order.refused.governor_not_councillor", {"flow": flow})
 	if who == Governance.governor_of(data, state, flow):
 		return Msg.make("order.refused.already_governs", {"flow": flow})

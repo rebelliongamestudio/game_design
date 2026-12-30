@@ -38,7 +38,7 @@ func _harvest(event: String) -> void:
 
 func _beat_of(seat: String) -> ConversationBeats.OfMinister:
 	for beat in ConversationBeats.build(session.kernel.current_report, session.kernel):
-		if beat is ConversationBeats.OfMinister and beat.portrait_id == String(session.kernel.state.council[seat]):
+		if beat is ConversationBeats.OfMinister and beat.portrait_id == String(session.kernel.state.people.council[seat]):
 			return beat
 	return null
 
@@ -173,7 +173,7 @@ func test_a_loaded_reign_is_told_the_same() -> void:
 	var said: Variant = _beat_of("steward").text
 	var state := SuiteData.reloaded(session.kernel.state)
 	for beat in ConversationBeats.build(state.month_report, session.kernel):
-		if beat is ConversationBeats.OfMinister and beat.portrait_id == String(state.council["steward"]):
+		if beat is ConversationBeats.OfMinister and beat.portrait_id == String(state.people.council["steward"]):
 			assert_eq(beat.text, said)
 			return
 	fail_test("the Steward still speaks")

@@ -34,7 +34,7 @@ func _asks_for_the_stores(suggestions: Array) -> bool:
 
 
 func _chaplain() -> String:
-	return String(session.kernel.state.council["chaplain"])
+	return String(session.kernel.state.people.council["chaplain"])
 
 
 func _stage() -> ConversationScene:
@@ -140,7 +140,7 @@ func test_advice_just_taken_is_not_offered_again_that_day() -> void:
 	session.fixture(func(s: GameState) -> void:
 		s.court.close_debate()
 		s.court.close_event())
-	var chancellor := String(session.kernel.state.council["chancellor"])
+	var chancellor := String(session.kernel.state.people.council["chancellor"])
 	await _hear(chancellor)
 	var buys := func(s: Dictionary) -> bool: return (s["request"] as ActionRequest).action_code == "GOODS_BUY"
 	var at := _matter_of(chancellor).suggestions.find_custom(buys)

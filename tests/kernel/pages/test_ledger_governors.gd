@@ -38,7 +38,7 @@ func _link(g: LedgerPicture, type: String, id: String = "") -> LedgerLink:
 	return null
 
 func _marshal(traits: Array) -> Character:
-	var m := Character.edit_of(s, String(s.council["marshal"]))
+	var m := Character.edit_of(s, String(s.people.council["marshal"]))
 	m.skills["sk_admin"] = 16
 	m.opinion = 50
 	m.traits = traits
@@ -66,7 +66,7 @@ func test_a_venal_marshal_splits_the_thread() -> void:
 ## An audit is a snapshot of ITS month: the next month
 ## it no longer stands as an account.
 func test_an_audit_stands_only_for_its_own_month() -> void:
-	var st := Character.edit_of(s, String(s.council["steward"]))
+	var st := Character.edit_of(s, String(s.people.council["steward"]))
 	st.traits = ["venal"]
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "workshop"}), s)
 	s.tick += 1
@@ -93,7 +93,7 @@ func test_a_same_day_audit_agrees_with_the_regiments_count() -> void:
 ## An honest successor's word and the regiment's count agree: one strand.
 func test_an_honest_successor_merges_the_thread() -> void:
 	_marshal(["venal"])
-	var heir := Character.edit_of(s, String(s.council["chaplain"]))
+	var heir := Character.edit_of(s, String(s.people.council["chaplain"]))
 	heir.traits = ["honest"]
 	sys.execute(ActionRequest.make("GOVERNOR_SET", {"flow": "supply_line", "character": heir.id}), s)
 	s.tick += 1
@@ -104,7 +104,7 @@ func test_an_honest_successor_merges_the_thread() -> void:
 
 ## An honest steward's word and the audit agree: one account naming both.
 func test_an_audit_that_agrees_merges_into_the_claim() -> void:
-	var st := Character.edit_of(s, String(s.council["steward"]))
+	var st := Character.edit_of(s, String(s.people.council["steward"]))
 	st.traits = ["honest"]
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "workshop"}), s)
 	var out := _link(Ledger.galaxy(data, s, {}), "converts_out", "workshop:%d" % cell)
@@ -113,7 +113,7 @@ func test_an_audit_that_agrees_merges_into_the_claim() -> void:
 	assert_string_contains(Words.text(NameAnswers.of(data, s), out.accounts[0].source), "; the audit of ")
 
 func test_skims_are_drawn_only_once_caught() -> void:
-	var st := Character.edit_of(s, String(s.council["steward"]))
+	var st := Character.edit_of(s, String(s.people.council["steward"]))
 	st.traits = ["venal"]
 	WorkshopSystem.settle_month(data, s)
 	assert_null(_link(Ledger.galaxy(data, s, {}), "skims"))
@@ -127,22 +127,22 @@ func test_skims_are_drawn_only_once_caught() -> void:
 
 ## A skim caught stays his after the flow is given away.
 func test_a_caught_skim_survives_a_handover() -> void:
-	var st := Character.edit_of(s, String(s.council["steward"]))
+	var st := Character.edit_of(s, String(s.people.council["steward"]))
 	st.traits = ["venal"]
 	WorkshopSystem.settle_month(data, s)
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "workshop"}), s)
-	sys.execute(ActionRequest.make("GOVERNOR_SET", {"flow": "workshop", "character": String(s.council["marshal"])}), s)
+	sys.execute(ActionRequest.make("GOVERNOR_SET", {"flow": "workshop", "character": String(s.people.council["marshal"])}), s)
 	var skims := _link(Ledger.galaxy(data, s, {}), "skims", "character:" + st.id)
 	assert_eq(skims.from, "character:" + st.id)
 	assert_eq(skims.flow(), s.court.caught[0].amount)
 
 func test_the_governor_is_drawn() -> void:
-	var st := String(s.council["steward"])
+	var st := String(s.people.council["steward"])
 	var gov := _link(Ledger.galaxy(data, s, {}), "governs", "workshop:%d" % cell)
 	assert_eq(gov.from, "character:" + st)
 
 func test_a_given_flow_draws_its_new_governor() -> void:
-	var m := String(s.council["marshal"])
+	var m := String(s.people.council["marshal"])
 	sys.execute(ActionRequest.make("GOVERNOR_SET", {"flow": "workshop", "character": m}), s)
 	var gov := _link(Ledger.galaxy(data, s, {}), "governs", "workshop:%d" % cell)
 	assert_eq(gov.from, "character:" + m)
@@ -150,7 +150,7 @@ func test_a_given_flow_draws_its_new_governor() -> void:
 ## A governed flow's thread names the man who governs it now,
 ## not the seat holder; his word is under HIS OWN seat, "(given …)".
 func test_a_given_flows_thread_names_its_new_governor() -> void:
-	var odo: Character = s.characters[String(s.council["chaplain"])]
+	var odo: Character = s.characters[String(s.people.council["chaplain"])]
 	sys.execute(ActionRequest.make("GOVERNOR_SET", {"flow": "supply_line", "character": odo.id}), s)
 	var code := SupplyRoad.months(data, s)[0].code
 	var out := _link(Ledger.galaxy(data, s, {}), "supplies_out", "regiment:" + code)
@@ -173,7 +173,7 @@ func test_cards_say_the_accounts_differ() -> void:
 	assert_string_contains(line, Msg.num(out.accounts[1].value))
 
 func test_the_governs_card_reads_a_percentage() -> void:
-	var st := Character.edit_of(s, String(s.council["steward"]))
+	var st := Character.edit_of(s, String(s.people.council["steward"]))
 	st.skills["sk_steward"] = 8
 	st.opinion = 50
 	var gov := _link(Ledger.galaxy(data, s, {}), "governs", "workshop:%d" % cell)
@@ -197,7 +197,7 @@ func test_the_thread_offers_the_audit_and_every_other_councillor() -> void:
 	var codes: Array = rows.map(func(a: LedgerOrder) -> String: return a.action_code)
 	assert_has(codes, "LEDGER_AUDIT")
 	var gives: Array = rows.filter(func(a: LedgerOrder) -> bool: return a.action_code == "GOVERNOR_SET")
-	assert_eq(gives.size(), s.council.size() - 1, "every councillor but the steward")
+	assert_eq(gives.size(), s.people.council.size() - 1, "every councillor but the steward")
 	assert_string_contains(Words.text(NameAnswers.of(data, s), gives[0].line_on(data, "converts_out|workshop:%d|type:strategic_goods" % cell)), "Give it to ")
 
 func test_a_give_row_reads_and_runs() -> void:
@@ -217,7 +217,7 @@ func test_without_a_state_no_give_row_is_offered() -> void:
 		assert_ne(a.action_code, "GOVERNOR_SET")
 
 func test_a_characters_card_carries_his_record() -> void:
-	var st: Character = s.characters[String(s.council["steward"])]
+	var st: Character = s.characters[String(s.people.council["steward"])]
 	s.people.add_to_record(st.id, Msg.make("record.caught_skimming", {"flow": "workshop", "season": "spring", "year": 1, "gold": 5}))
 	var e := LedgerCards.entry(data, s, "character:" + st.id, Ledger.galaxy(data, s, {}))
 	assert_has(Array(Words.each(NameAnswers.of(data, s), e.lines)), "Caught skimming the war workshops, spring of year 1 (5 gold)")
@@ -229,7 +229,7 @@ func test_a_characters_card_carries_his_record() -> void:
 ## month — his claim moves with them, the audit no longer speaks to it and
 ## is dropped: one account, never a false split.
 func test_an_audit_of_an_honest_man_drops_once_his_claim_moves() -> void:
-	var st := Character.edit_of(s, String(s.council["steward"]))
+	var st := Character.edit_of(s, String(s.people.council["steward"]))
 	st.traits = ["honest"]
 	s.metrics["lord_civil"] = 20.0
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "workshop"}), s)
@@ -255,7 +255,7 @@ func test_an_audit_of_an_honest_marshal_drops_once_the_line_moves() -> void:
 
 ## A venal steward's audit stands beside his word while his word stands.
 func test_an_audit_of_a_venal_man_stands_beside_his_word() -> void:
-	var st := Character.edit_of(s, String(s.council["steward"]))
+	var st := Character.edit_of(s, String(s.people.council["steward"]))
 	st.traits = ["venal"]
 	s.metrics["lord_civil"] = 33.0   # a little enough take that both figures are 0.2 carts
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "workshop"}), s)
@@ -315,7 +315,7 @@ func test_what_a_building_consumes_is_told_as_a_cost() -> void:
 
 ## An audit of the other flow never lends its figures to this one.
 func test_an_audit_speaks_only_for_its_own_flow() -> void:
-	var st := Character.edit_of(s, String(s.council["steward"]))
+	var st := Character.edit_of(s, String(s.people.council["steward"]))
 	st.traits = ["venal"]
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "supply_line"}), s)
 	var out := _link(Ledger.galaxy(data, s, {}), "converts_out", "workshop:%d" % cell)
@@ -323,7 +323,7 @@ func test_an_audit_speaks_only_for_its_own_flow() -> void:
 
 ## A governor's card folds his ties into one line per flow, with his factors.
 func test_a_governors_card_has_one_line_per_flow() -> void:
-	var st := Character.edit_of(s, String(s.council["steward"]))
+	var st := Character.edit_of(s, String(s.people.council["steward"]))
 	st.skills["sk_steward"] = 8
 	st.opinion = 50
 	sys.execute(ActionRequest.make("GOVERNOR_SET", {"flow": "supply_line", "character": st.id}), s)
@@ -344,7 +344,7 @@ func test_a_governors_card_has_one_line_per_flow() -> void:
 ## The governs tie carries the flow's audit and give orders.
 func test_the_governs_tie_offers_audit_and_give() -> void:
 	for pair: Array in [["governs", "workshop:%d" % cell, "workshop"], ["governs_supply", "", "supply_line"]]:
-		var rows := Ledger.actions_for(data, "%s|character:%s|%s" % [pair[0], String(s.council["steward"]), pair[1]], s)
+		var rows := Ledger.actions_for(data, "%s|character:%s|%s" % [pair[0], String(s.people.council["steward"]), pair[1]], s)
 		var audit: Array = rows.filter(func(a: LedgerOrder) -> bool: return a.action_code == "LEDGER_AUDIT")
 		assert_eq(audit.size(), 1)
 		assert_eq(String(audit[0].params_on("x")["flow"]), String(pair[2]))
@@ -354,7 +354,7 @@ func test_the_governs_tie_offers_audit_and_give() -> void:
 func test_an_empty_seat_ties_its_flow_to_nobody() -> void:
 	var workshop := "workshop:%d" % cell
 	assert_not_null(_link(Ledger.galaxy(data, s, {}), "governs", workshop))
-	s.council["steward"] = ""
+	s.people.fill_seat("steward", "")
 	assert_null(_link(Ledger.galaxy(data, s, {}), "governs", workshop))
 
 ## An unknown flow has no instances and no books, and says so.

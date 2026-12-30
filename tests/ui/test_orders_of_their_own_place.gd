@@ -20,7 +20,7 @@ func before_each() -> void:
 		s.tick = 14
 		for purse: String in ["treasury", "grain", "strategic", "lord_civil"]:
 			s.metrics[purse] = 60000.0
-		EventEffects.apply("leave_court:%s:gone" % s.council["chancellor"], s, session.kernel.data))
+		EventEffects.apply("leave_court:%s:gone" % s.people.council["chancellor"], s, session.kernel.data))
 	session.clock.set_speed(0)
 	__news.clear()
 	if not session.news_published.is_connected(__heard):
@@ -325,7 +325,7 @@ func test_somebody_is_asked_to_the_empty_chair_by_the_seal() -> void:
 	var gold: float = __state().metrics["treasury"]
 	menu.id_pressed.emit(0)
 	await wait_process_frames(2)
-	assert_eq(String(__state().council["chancellor"]), QUEEN)
+	assert_eq(String(__state().people.council["chancellor"]), QUEEN)
 	assert_eq(__state().metrics["treasury"], gold - 340.0, "it takes the gold it names")
 	seal.refresh()
 	assert_eq(seal.chairs(), [] as Array[String])

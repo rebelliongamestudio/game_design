@@ -203,7 +203,7 @@ static func __factions(state: GameState, data: DataRepository) -> Array:
 			out.append_array(RevoltReport._concerns(data, state))
 			continue
 		for seat: String in ["chancellor", "spymaster"]:
-			if state.council.has(seat) and not f.members.has(String(state.council[seat])):
+			if state.people.council.has(seat) and not f.members.has(String(state.people.council[seat])):
 				out.append({"seat": seat, "metric": "faction", "told": "faction", "faction": faction, "value": stage,
 					"severity": clampf(float(stage) / float(data.faction_stages.size()), 0.05, 1.0)})
 				break

@@ -13,7 +13,7 @@ func before_each() -> void:
 
 
 func _char_with(traits: Array) -> Character:
-	var c := Character.edit_of(s, String(s.council.values()[0]))
+	var c := Character.edit_of(s, String(s.people.council.values()[0]))
 	c.traits = traits
 	return c
 
@@ -39,9 +39,9 @@ func test_preference_sums_and_clamps() -> void:
 func _isolate(c: Character) -> void:
 	# Only this one minister sits on the council.
 	var keep := c.id
-	for seat: String in s.council.keys():
-		if String(s.council[seat]) != keep:
-			s.council.erase(seat)
+	for seat: String in s.people.council.keys():
+		if String(s.people.council[seat]) != keep:
+			s.people.empty_seat(seat)
 
 
 func test_decree_opinion_for_favouring_and_opposing_ministers() -> void:
@@ -49,17 +49,17 @@ func test_decree_opinion_for_favouring_and_opposing_ministers() -> void:
 	_isolate(c)
 	var before := c.opinion
 	var log_n := c.opinion_log.size()
-	var out := DevelopmentSystem.decree_opinions(repo, s, "patronage", "scholars")
+	var out := OpinionDrift.decree_opinions(repo, s, "patronage", "scholars")
 	assert_eq(out.size(), 1)
 	assert_eq(int(out[0].delta), 3)
 	assert_eq(out[0].character_id, c.id)
 	assert_eq(c.opinion, before + 3)
 	c.traits = _set_traits("t_a", -50)
-	out = DevelopmentSystem.decree_opinions(repo, s, "patronage", "scholars")
+	out = OpinionDrift.decree_opinions(repo, s, "patronage", "scholars")
 	assert_eq(int(out[0].delta), -3)
 	c.traits = []
 	log_n = c.opinion_log.size()
-	out = DevelopmentSystem.decree_opinions(repo, s, "patronage", "scholars")
+	out = OpinionDrift.decree_opinions(repo, s, "patronage", "scholars")
 	assert_eq(out.size(), 0)
 	assert_eq(c.opinion_log.size(), log_n)
 
@@ -67,7 +67,7 @@ func test_decree_opinion_for_favouring_and_opposing_ministers() -> void:
 func test_decree_reason_is_nonempty() -> void:
 	var c := _char_with(_set_traits("t_a", 50))
 	_isolate(c)
-	var out := DevelopmentSystem.decree_opinions(repo, s, "patronage", "scholars")
+	var out := OpinionDrift.decree_opinions(repo, s, "patronage", "scholars")
 	var reason := Words.text(NameAnswers.of(repo, s), out[0].reason)
 	assert_ne(reason, "")
 	assert_string_contains(reason, "favours development towards the Renaissance")
@@ -77,7 +77,7 @@ func test_decree_reason_is_nonempty() -> void:
 func test_undecreed_or_neutral_law_changes_no_opinion() -> void:
 	var c := _char_with(_set_traits("t_a", 50))
 	_isolate(c)
-	var out := DevelopmentSystem.decree_opinions(repo, s, "tax_rate", "10")
+	var out := OpinionDrift.decree_opinions(repo, s, "tax_rate", "10")
 	assert_eq(out.size(), 0)
 
 

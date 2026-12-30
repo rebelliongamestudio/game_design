@@ -430,8 +430,8 @@ static func __reason(p: PackedStringArray, line: String, n: int) -> Variant:
 static func __resolve(key: String, state: GameState) -> String:
 	if state.characters.has(key):
 		return key
-	if state.council.has(key):
-		return String(state.council[key])
+	if state.people.council.has(key):
+		return String(state.people.council[key])
 	return ""
 
 

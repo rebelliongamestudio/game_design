@@ -202,7 +202,7 @@ func test_the_rebels_leave_the_court_and_their_seats() -> void:
 	__rise([CORINA, "char_chancellor"])
 	for who: String in [DUKE, CORINA, "char_chancellor", AYMER]:
 		assert_has(s.characters[who].flags, Character.WENT_OVER, who)
-	assert_false("char_chancellor" in s.council.values())
+	assert_false("char_chancellor" in s.people.council.values())
 	assert_true(s.realm.factions[PARTY].members.has(CORINA))
 	assert_false(s.realm.factions[PARTY].members.has(AYMER), "he goes with his father and stands in nothing")
 

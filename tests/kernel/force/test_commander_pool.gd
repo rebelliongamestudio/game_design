@@ -83,7 +83,7 @@ func test_authored_fields_are_valid_and_each_priority_is_stable() -> void:
 	var people := CharacterFactory.build_roster(repo)
 	var state := GameState.new()
 	state.characters = people
-	for person in repo.founding: state.council[person.seat] = person.id
+	for person in repo.founding: state.people.fill_seat(person.seat, person.id)
 	var priorities: Dictionary = {}
 	for role in repo.roles:
 		var id := role.id

@@ -117,13 +117,13 @@ static func look_in(data: DataRepository, state: GameState) -> void:
 ## The pairs a tie may form between now, the first to form first.
 static func __may_form(data: DataRepository, state: GameState) -> Array[Pair]:
 	var out: Array[Pair] = []
-	var seats: Array = state.council.keys()
+	var seats: Array = state.people.council.keys()
 	seats.sort()
-	seats = seats.filter(func(seat: String) -> bool: return FactionSystem.at_court(state, state.council[seat]))
+	seats = seats.filter(func(seat: String) -> bool: return FactionSystem.at_court(state, state.people.council[seat]))
 	for i in seats.size():
-		var sits: String = state.council[seats[i]]
+		var sits: String = state.people.council[seats[i]]
 		for seat: String in seats.slice(i + 1):
-			var pair := __ministers(data, state, sits, state.council[seat])
+			var pair := __ministers(data, state, sits, state.people.council[seat])
 			if pair != null:
 				out.append(pair)
 		for who: String in __without_a_seat(data, state):

@@ -84,7 +84,7 @@ func test_it_needs_a_spymaster_and_takes_one_person_at_a_time() -> void:
 	s.orders.cooldowns.clear()
 	assert_eq(__why(EDGAR), "order.refused.inquiry_under_way")
 	s.court.end_inquiry()
-	s.council.erase("spymaster")
+	s.people.empty_seat("spymaster")
 	assert_eq(__why(QUEEN), "order.refused.inquiry_no_spymaster")
 
 
@@ -92,7 +92,7 @@ func test_it_needs_a_spymaster_and_takes_one_person_at_a_time() -> void:
 func test_a_refusal_does_not_give_a_hidden_member_away() -> void:
 	var other := "char_princess"
 	for change: Callable in [func() -> void: pass, func() -> void: s.metrics["treasury"] = 0.0,
-			func() -> void: s.metrics["treasury"] = 20000.0; s.council.erase("spymaster")]:
+			func() -> void: s.metrics["treasury"] = 20000.0; s.people.empty_seat("spymaster")]:
 		change.call()
 		assert_eq(sys.validate(__ask(QUEEN), s), sys.validate(__ask(other), s))
 	assert_eq(__why(QUEEN), "order.refused.inquiry_no_spymaster")
@@ -234,8 +234,8 @@ func test_the_person_may_hear_of_it() -> void:
 
 
 func test_an_inquiry_that_cannot_be_finished_says_so() -> void:
-	for case: Array in [["letter.inquiry.no_spymaster", func(one: GameState) -> void: one.council.erase("spymaster")],
-			["letter.inquiry.himself", func(one: GameState) -> void: one.council["spymaster"] = QUEEN],
+	for case: Array in [["letter.inquiry.no_spymaster", func(one: GameState) -> void: one.people.empty_seat("spymaster")],
+			["letter.inquiry.himself", func(one: GameState) -> void: one.people.fill_seat("spymaster", QUEEN)],
 			["letter.inquiry.gone", func(one: GameState) -> void: Character.edit_of(one, QUEEN).flags.append(Character.LEFT_COURT)]]:
 		var kept := s
 		s = s.copy()

@@ -64,14 +64,14 @@ func test_no_reason_label_omits_reason_key() -> void:
 func test_leave_court_vacates_the_seat_and_the_chamber() -> void:
 	var res := EventEffects.apply("leave_court:chancellor:the book was his", s, data)
 	assert_eq(StateRecord.save_list(res), [{"kind": "leave_court", "character_id": "char_chancellor", "about": "chancellor", "reason": "the book was his"}])
-	assert_false(s.council.has("chancellor"))
+	assert_false(s.people.council.has("chancellor"))
 	assert_eq((s.characters["char_chancellor"] as Character).seat, "")
 	assert_does_not_have(LocationSystem.occupants(data, s, "council_chamber"), "char_chancellor")
 	assert_has(LocationSystem.occupants(data, s, "council_chamber"), "char_steward")
 	assert_eq(StateRecord.save_list(EventEffects.apply("leave_court:char_chancellor:again", s, data)), [], "he goes once")
 	assert_has(LocationSystem.occupants(data, s, "royal_apartments"), "char_lady_ysolde")
 	EventEffects.apply("leave_court:char_lady_ysolde:sent north", s, data)
-	assert_eq(s.council.size(), 4, "a person with no seat empties none")
+	assert_eq(s.people.council.size(), 4, "a person with no seat empties none")
 	assert_does_not_have(LocationSystem.occupants(data, s, "royal_apartments"), "char_lady_ysolde")
 	assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), SaveLoad.state_hash(s))
 
@@ -203,7 +203,7 @@ func test_return_court_brings_a_person_home() -> void:
 		{"kind": "return_court", "character_id": "char_chancellor", "reason": "forgiven"}])
 	assert_has(LocationSystem.occupants(data, s, "royal_apartments"), "char_lady_ysolde")
 	assert_does_not_have((s.characters["char_lady_ysolde"] as Character).flags, Character.LEFT_COURT)
-	assert_false(s.council.has("chancellor"), "a seat is given, not kept")
+	assert_false(s.people.council.has("chancellor"), "a seat is given, not kept")
 	assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), SaveLoad.state_hash(s))
 
 ## A death of age or illness: the person goes from the court and from every
@@ -216,7 +216,7 @@ func test_die_takes_a_person_from_court_and_command() -> void:
 	var cohort: MilitaryCohort = s.military_cohorts[(s.military_rosters[code] as UnitRoster).commander_cohort_id]
 	var id := cohort.id
 	var people := __people_of(cohort)
-	assert_eq(MapManors.house_voice(data, s, "Malvern"), who)
+	assert_eq(HouseVoices.house_voice(data, s, "Malvern"), who)
 	assert_eq(StateRecord.save_list(EventEffects.apply("die:%s:he was old" % who, s, data)),
 		[{"kind": "die", "character_id": who, "reason": "he was old"}])
 	var c: Character = s.characters[who]
@@ -227,7 +227,7 @@ func test_die_takes_a_person_from_court_and_command() -> void:
 	assert_eq(s.military_cohorts[id].dead, 1)
 	assert_eq(__people_of(s.military_cohorts[id]), people - 1, "his province counts him")
 	assert_false(Msg.is_ok(MilitaryCommanders.candidate_error(data, s, who)), "nobody appoints him")
-	var heir := MapManors.house_voice(data, s, "Malvern")
+	var heir := HouseVoices.house_voice(data, s, "Malvern")
 	assert_true(heir != "" and heir != who, "another of the house speaks for it")
 	assert_eq(StateRecord.save_list(EventEffects.apply("die:%s:again; return_court:%s:walks again" % [who, who], s, data)), [])
 	assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), SaveLoad.state_hash(s))
@@ -280,7 +280,7 @@ func test_a_commander_who_fell_is_dead() -> void:
 	var place := (s.military_rosters[__command_of(who)] as UnitRoster).commander_cohort_id
 	assert_true(MilitaryRoster.transition(data, s, "battle", [MenMove.OfCohort.new(place, "fit", "dead", 1)], "he fell").is_ok())
 	assert_true(MilitaryIndex.is_dead(s, who))
-	assert_ne(MapManors.house_voice(data, s, "Malvern"), who)
+	assert_ne(HouseVoices.house_voice(data, s, "Malvern"), who)
 	assert_eq(StateRecord.save_list(EventEffects.apply("leave_court:%s:he fell; die:%s:again; return_court:%s:walks again" % [who, who, who], s, data)),
 		[{"kind": "leave_court", "character_id": who, "reason": "he fell"}])
 
@@ -302,7 +302,7 @@ func __take_prisoner(who: String) -> String:
 func test_a_minister_who_dies_leaves_his_seat_empty() -> void:
 	assert_eq(StateRecord.save_list(EventEffects.apply("die:chaplain:a fever", s, data)),
 		[{"kind": "die", "character_id": "char_chaplain", "about": "chaplain", "reason": "a fever"}])
-	assert_false(s.council.has("chaplain"))
+	assert_false(s.people.council.has("chaplain"))
 	assert_does_not_have(LocationSystem.occupants(data, s, "council_chamber"), "char_chaplain")
 
 func __command_of(who: String) -> String:

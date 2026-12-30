@@ -71,4 +71,4 @@ static func __told_rank(repo: DataRepository, f: Faction) -> int:
 ## Whether it was said in the month that ends and the king did not hear the one who said it.
 static func __went_unheard(repo: DataRepository, state: GameState, f: Faction) -> bool:
 	return f.heard.get(__SAID, -1) == state.tick - 1 and \
-		not MattersHeard.was_heard(state, state.council.get(EmptySeats.speaker(repo, state, __SEAT), ""))
+		not MattersHeard.was_heard(state, state.people.council.get(EmptySeats.speaker(repo, state, __SEAT), ""))

@@ -23,7 +23,7 @@ func test_the_months_end_settles_the_three_pools() -> void:
 	# crown's treasury its share of the rest (RealmEconomy.purses).
 	var p := RealmEconomy.purses(data, s)
 	var salaries := 0
-	for seat: String in s.council:
+	for seat: String in s.people.council:
 		salaries += data.seats[seat].salary_gold
 	assert_gt(salaries, 0, "ministers are paid")
 	# A month of pay counted a day at a time (ArmyPay.step_day): the crown pays

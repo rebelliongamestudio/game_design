@@ -112,8 +112,8 @@ class Model:
 func __fall_out(favours: String, opposes: String) -> void:
 	session.fixture(func(s: GameState) -> void:
 		s.court.close_event()
-		s.council["chancellor"] = favours
-		s.council["steward"] = opposes
+		s.people.fill_seat("chancellor", favours)
+		s.people.fill_seat("steward", opposes)
 		var quarrel := CouncilDebate.new()
 		quarrel.favours = favours
 		quarrel.opposes = opposes

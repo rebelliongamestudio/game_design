@@ -244,13 +244,13 @@ func test_a_levy_that_brings_a_commander_waits_for_that_person() -> void:
 	var code := _regiment()
 	_lose_the_commander(code, "wounded")
 	assert_eq(RecruitmentSystem.recruit(repo, state, _order("levy", "reinforce", code, spare)).error, Msg.ok())
-	var seat: String = state.council.keys()[0]
-	var held: Variant = state.council[seat]
-	state.council[seat] = spare
+	var seat: String = state.people.council.keys()[0]
+	var held: Variant = state.people.council[seat]
+	state.people.fill_seat(seat, spare)
 	_days(2)
 	assert_eq(_levy().status, "paused")
 	assert_eq(_why(), "order.refused.commander_conflicting_office")
-	state.council[seat] = held
+	state.people.fill_seat(seat, held)
 	_days(2)
 	assert_eq(_levy().status, "complete")
 	assert_eq(UnitRoster.commander_of(state, code), spare)

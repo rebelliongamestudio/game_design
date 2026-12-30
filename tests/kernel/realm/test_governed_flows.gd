@@ -25,7 +25,7 @@ func before_each() -> void:
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
 
 func _govern(seat: String, skill: String, value: int, traits: Array) -> Character:
-	var c := Character.edit_of(s, String(s.council[seat]))
+	var c := Character.edit_of(s, String(s.people.council[seat]))
 	c.skills[skill] = value
 	c.opinion = 50
 	c.traits = traits
@@ -130,7 +130,7 @@ func test_a_man_of_low_integrity_skims_less() -> void:
 ## An empty seat: nobody governs, efficiency min_permille 600.
 ## made = 40 × 700 × 600 / 10⁶ = 16.8 → 16; nobody's purse is kept.
 func test_an_ungoverned_workshop_runs_at_the_floor_and_skims_for_nobody() -> void:
-	s.council["steward"] = ""
+	s.people.fill_seat("steward", "")
 	var row: Dictionary = WorkshopSystem.plan(data, s)[0]
 	assert_eq(String(row["governor"]), "")
 	assert_eq(int(row["made"]), 16)

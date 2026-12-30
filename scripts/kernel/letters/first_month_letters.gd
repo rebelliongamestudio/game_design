@@ -61,7 +61,7 @@ static func __horse_fair_town(repo: DataRepository, state: GameState) -> String:
 		return ""
 	var march: Array = repo.commands.get("western", [])
 	var town := repo.provinces[march[0]].capital_burg if not march.is_empty() else ""
-	if town == "" or not ArmySeats.holds(repo, state, repo.resolve_realm("player_realm"), town) or state.council.get("marshal", "") == "" or TownWalls.works_of(repo, state, town) != "town":
+	if town == "" or not ArmySeats.holds(repo, state, repo.resolve_realm("player_realm"), town) or state.people.council.get("marshal", "") == "" or TownWalls.works_of(repo, state, town) != "town":
 		return ""
 	return town
 

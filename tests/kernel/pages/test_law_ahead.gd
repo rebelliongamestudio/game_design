@@ -118,10 +118,10 @@ func test_the_councillor_who_minds_most_is_the_one_it_cost_most() -> void:
 	var against := LawJudgement.objection(s, outcome)
 	assert_not_null(against)
 	var sums := outcome.judged()
-	assert_true(against.speaker in s.council.values())
+	assert_true(against.speaker in s.people.council.values())
 	assert_eq(-against.points, roundi(sums[against.speaker]))
 	for id in sums:
-		if id in s.council.values():
+		if id in s.people.council.values():
 			assert_gte(sums[id], sums[against.speaker], id)
 	assert_ne(against.why, "")
 

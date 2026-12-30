@@ -74,7 +74,7 @@ func test_assignment_refuses_king_councillor_foreigner_and_unenlisted_person() -
 		var before := SaveLoad.state_hash(state)
 		assert_false(_assign(code, id).is_ok(), id)
 		assert_eq(SaveLoad.state_hash(state), before)
-	state.council["marshal"] = officer
+	state.people.fill_seat("marshal", officer)
 	var before := SaveLoad.state_hash(state)
 	assert_false(_assign(code, officer).is_ok(), "active council office conflicts")
 	assert_eq(SaveLoad.state_hash(state), before)

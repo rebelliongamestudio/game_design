@@ -29,7 +29,7 @@ func test_every_order_answers_in_words_whatever_it_is_given() -> void:
 		var rule := data.actions[code]
 		if not ActionRule.executes(data, code):
 			continue
-		for target: String in ["", String(s.council.values()[0])]:
+		for target: String in ["", String(s.people.council.values()[0])]:
 			for param in rule.params:
 				for odd: Variant in ODD:
 					var request := ActionRequest.make(code, __sound(rule).merged({param: odd}, true), target)

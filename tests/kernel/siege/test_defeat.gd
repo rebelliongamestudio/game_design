@@ -97,8 +97,8 @@ func _scheduled(s: GameState, id: String) -> Array:
 
 func _opinions(s: GameState) -> Dictionary:
 	var out := {}
-	for seat: String in s.council:
-		var c: Character = s.characters[s.council[seat]]
+	for seat: String in s.people.council:
+		var c: Character = s.characters[s.people.council[seat]]
 		out[seat] = [c.opinion, c.opinion_log.size()]
 	return out
 
@@ -194,20 +194,20 @@ func test_every_councillor_opinion_change_has_a_reason() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var town := String(_town_and_garrison(s)[0])
 	# the hand-computation's inputs are the founding council's
-	var m: Character = s.characters[s.council["marshal"]]
+	var m: Character = s.characters[s.people.council["marshal"]]
 	assert_eq([int(m.ideology["militarism"]), int(m.ideology["expansionism"]),
 		int(m.ideology["policy_sensitivity"]), int(m.attributes["pragmatism"])], [70, 50, 70, 35])
-	var ch: Character = s.characters[s.council["chaplain"]]
+	var ch: Character = s.characters[s.people.council["chaplain"]]
 	assert_eq([int(ch.ideology["militarism"]), int(ch.ideology["expansionism"]),
 		int(ch.ideology["policy_sensitivity"]), int(ch.attributes["pragmatism"])], [-30, -20, 80, 30])
 	var before := _opinions(s)
 	var ev := DefeatSystem._on_town_lost(repo, s, town, _host("main"))
 	var want := {"marshal": -6, "chaplain": -4, "chancellor": -5}
 	for seat: String in want:
-		var c: Character = s.characters[s.council[seat]]
+		var c: Character = s.characters[s.people.council[seat]]
 		assert_eq(c.opinion - int(before[seat][0]), int(want[seat]), seat)
-	for seat: String in s.council:
-		var c: Character = s.characters[s.council[seat]]
+	for seat: String in s.people.council:
+		var c: Character = s.characters[s.people.council[seat]]
 		var fresh: Array = c.opinion_log.slice(int(before[seat][1]))
 		assert_eq(fresh.size(), 1, seat + " has one opinion change for the loss")
 		for e: Change.Entry in fresh:
@@ -216,7 +216,7 @@ func test_every_councillor_opinion_change_has_a_reason() -> void:
 			assert_true(said.begins_with("lost %s to the raiders (opposes, " % _label(town)),
 				seat + "'s change carries its reason: " + said)
 	var told := ev.opinion
-	assert_eq(told.size(), s.council.size(), "the event lists each councillor's change")
+	assert_eq(told.size(), s.people.council.size(), "the event lists each councillor's change")
 
 
 ## --- the event --------------------------------------------------------------------
@@ -277,7 +277,7 @@ func test_a_town_after_a_town_is_not_told_in_the_same_words() -> void:
 
 	s = SuiteData.campaign(repo, 7)
 	s.court.event_state_to_write().scheduled.clear()
-	s.council.erase("marshal")
+	s.people.empty_seat("marshal")
 	s.court.event_state_to_write().flags.append("town_lost_once")
 	__lose(s, String(_town_and_garrison(s)[0]), _host("main"))
 	assert_eq(__war_beat(sys, s), "", "no Marshal to answer for the second")

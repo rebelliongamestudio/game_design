@@ -303,7 +303,7 @@ static func instances(name: String, repo: DataRepository, state: GameState, type
 					out.append({"id": "house:" + fam, "strain": 0})
 		"seats":
 			for seat: String in repo.seats:
-				out.append({"id": "seat:" + seat, "strain": 0 if state.council.has(seat) else 1})
+				out.append({"id": "seat:" + seat, "strain": 0 if state.people.council.has(seat) else 1})
 		"reports":
 			for m in MissiveLog.letters(state):
 				out.append({"id": "report:%d" % m.id, "strain": m.day})

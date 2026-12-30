@@ -290,7 +290,7 @@ func test_a_loan_from_a_realm_at_war_is_still_repaid() -> void:
 func test_the_church_frowns_while_the_crown_owes_three_months() -> void:
 	var loan := _harrow_loan_due()
 	loan.due_tick = s.tick + 6
-	var chaplain: Character = s.characters[s.council["chaplain"]]
+	var chaplain: Character = s.characters[s.people.council["chaplain"]]
 	var was := chaplain.opinion
 	CrownLoans.settle_month(data, s, 146)
 	assert_eq(chaplain.opinion, was + int(data.bal("loan_church_opinion")), "440 > 3 x 146")

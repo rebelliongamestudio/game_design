@@ -196,13 +196,13 @@ func test_the_chancellor_raises_it_and_proposes_the_cheapest_order() -> void:
 
 
 func test_the_spymaster_raises_it_where_the_chancellor_stands_in_it_or_there_is_none() -> void:
-	FactionSystem.join(s, PARTY, s.council["chancellor"], 50, "he signed")
+	FactionSystem.join(s, PARTY, s.people.council["chancellor"], 50, "he signed")
 	assert_eq(__concern()["seat"], "spymaster")
-	FactionSystem.leave(data, s, PARTY, s.council["chancellor"], "he thought better of it")
+	FactionSystem.leave(data, s, PARTY, s.people.council["chancellor"], "he thought better of it")
 	assert_eq(__concern()["seat"], "chancellor")
-	s.council.erase("chancellor")
+	s.people.empty_seat("chancellor")
 	assert_eq(__concern()["seat"], "spymaster")
-	s.council.erase("spymaster")
+	s.people.empty_seat("spymaster")
 	assert_eq(__concern(), {})
 
 
@@ -224,7 +224,7 @@ func test_what_the_minister_says_names_the_faction_and_the_price() -> void:
 	report.suggestions = SuggestionGenerator.new(data, ActionSystem.new(data)).generate(s, report.concerns)
 	var said := ""
 	for beat in ConversationBeats.build(report, SuiteData.kernel(data, s)):
-		if beat.portrait_id == s.council["chancellor"]:
+		if beat.portrait_id == s.people.council["chancellor"]:
 			said = " ".join(Words.each(NameAnswers.of(data, s), (beat as ConversationBeats.OfMinister).text))
 	assert_string_contains(said, "the Duke's party")
 	assert_string_contains(said, "Lord Edgar")

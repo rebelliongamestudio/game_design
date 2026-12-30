@@ -21,7 +21,7 @@ func test_whole_words_only() -> void:
 
 
 func test_the_one_faced_answers_first() -> void:
-	var present: Array = state.council.values().filter(func(id: Variant) -> bool: return String(id) != "")
+	var present: Array = state.people.council.values().filter(func(id: Variant) -> bool: return String(id) != "")
 	assert_gt(present.size(), 1, "a council to choose from")
 	var faced := String(present[1])
 	assert_eq(CourtSpeech.speaker_for(repo, state, "anything at all", faced, present), faced)
@@ -29,7 +29,7 @@ func test_the_one_faced_answers_first() -> void:
 
 
 func test_the_chancellor_answers_when_nothing_else_picks() -> void:
-	var chancellor := String(state.council.get("chancellor", ""))
+	var chancellor := String(state.people.council.get("chancellor", ""))
 	if chancellor == "":
 		pending("no chancellor seated in this campaign")
 		return

@@ -78,7 +78,7 @@ static func __clause(c: String, state: GameState, data: DataRepository, figures:
 	if c.begins_with("trait_at_court="):
 		var t := c.substr(15)
 		var present: Dictionary = {"you": true}
-		for id: String in state.council.values():
+		for id: String in state.people.council.values():
 			present[id] = true
 		var ids: Array = present.keys()
 		ids.sort()
@@ -101,11 +101,11 @@ static func __clause(c: String, state: GameState, data: DataRepository, figures:
 			return false
 		return String(parts[1]) in state.characters[who].traits
 	if c.begins_with("seat_filled="):
-		return state.council.has(c.substr(12))
+		return state.people.council.has(c.substr(12))
 	if c.begins_with("holds="):
 		# holds=<seat>:<character id>: that very person sits there, for a scene that
 		# means the person and not whoever has the seat
-		return state.council.get(c.substr(6).get_slice(":", 0), "") == c.get_slice(":", 1)
+		return state.people.council.get(c.substr(6).get_slice(":", 0), "") == c.get_slice(":", 1)
 	if c.begins_with("held="):
 		# held=<character id>: the crown holds that person, in a cell or at court
 		var prisoner: Character = state.characters.get(c.substr(5))
@@ -290,6 +290,6 @@ static func __clause(c: String, state: GameState, data: DataRepository, figures:
 static func __resolve(key: String, state: GameState) -> String:
 	if state.characters.has(key):
 		return key
-	if state.council.has(key):
-		return String(state.council[key])
+	if state.people.council.has(key):
+		return String(state.people.council[key])
 	return ""

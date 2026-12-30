@@ -26,8 +26,8 @@ static func on_view(repo: DataRepository, state: GameState) -> Array[String]:
 static func spoken_of(state: GameState) -> Dictionary:
 	var out := {}
 	for seat: String in __IN_PROSE:
-		out["the_" + seat] = __in_prose(seat, state.council.has(seat))
-	out["old_steward"] = __in_prose("steward", state.council.get("steward", "") == __OLD_STEWARD)
+		out["the_" + seat] = __in_prose(seat, state.people.council.has(seat))
+	out["old_steward"] = __in_prose("steward", state.people.council.get("steward", "") == __OLD_STEWARD)
 	return out
 
 
@@ -47,7 +47,7 @@ static func to_fill(repo: DataRepository, state: GameState) -> Array[String]:
 ## The rows of those who can be asked to the empty `seat` now, one who would refuse the king
 ## among them; [] for a seat that is held.
 static func open_rows(repo: DataRepository, state: GameState, seat: String) -> Array[SeatCandidate]:
-	if state.council.has(seat):
+	if state.people.council.has(seat):
 		return []
 	return repo.candidates.filter(func(row: SeatCandidate) -> bool:
 		return row.seat == seat and __is_open(repo, state, row))
@@ -68,11 +68,11 @@ static func offers(repo: DataRepository, state: GameState, seat: String) -> Arra
 static func put(state: GameState, seat: String, who: String) -> void:
 	MilitaryCommanders.relieve(state, who, Msg.make("army.personnel.called_to_council"))
 	var c := Character.edit_of(state, who)
-	if String(state.council.get(c.seat, "")) == who:
-		state.council.erase(c.seat)
-	if state.council.has(seat):
-		Character.edit_of(state, state.council[seat]).seat = ""
-	state.council[seat] = who
+	if String(state.people.council.get(c.seat, "")) == who:
+		state.people.empty_seat(c.seat)
+	if state.people.council.has(seat):
+		Character.edit_of(state, state.people.council[seat]).seat = ""
+	state.people.fill_seat(seat, who)
 	c.seat = seat
 
 
@@ -83,8 +83,8 @@ static func vacate(state: GameState, who: String) -> String:
 	var left := c.seat
 	if not Character.LEFT_COURT in c.flags:
 		c.flags.append(Character.LEFT_COURT)
-	if String(state.council.get(left, "")) == who:
-		state.council.erase(left)
+	if String(state.people.council.get(left, "")) == who:
+		state.people.empty_seat(left)
 	c.seat = ""
 	return left
 

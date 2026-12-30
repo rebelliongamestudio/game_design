@@ -42,7 +42,7 @@ func __words(lesson: OrderLessons.Said) -> String:
 func test_the_first_relief_is_explained_from_what_it_moved() -> void:
 	__order("ROYAL_RELIEF")
 	assert_eq(told.size(), 1)
-	assert_eq(told[0].speaker, session.kernel.state.council["chaplain"])
+	assert_eq(told[0].speaker, session.kernel.state.people.council["chaplain"])
 	var words := __words(told[0])
 	assert_string_contains(words, "treasury down %s" % Msg.grouped(int(data.bal("relief_gold"))))
 	assert_string_contains(words, "peasant contentment up %d" % int(data.bal("relief_contentment")))
@@ -85,8 +85,8 @@ func test_the_minister_who_proposed_it_explains_it() -> void:
 	var report := TickReport.new()
 	report.suggestions = [{"seat": "marshal", "request": ActionRequest.make("ROYAL_RELIEF")}]
 	var outcome := OrderOutcome.new("ROYAL_RELIEF")
-	assert_eq(OrderLessons.of(data, state, report, {}, outcome).speaker, state.council["marshal"])
-	assert_eq(OrderLessons.of(data, state, null, {}, outcome).speaker, state.council["chaplain"])
+	assert_eq(OrderLessons.of(data, state, report, {}, outcome).speaker, state.people.council["marshal"])
+	assert_eq(OrderLessons.of(data, state, null, {}, outcome).speaker, state.people.council["chaplain"])
 
 
 ## Nothing is said to have moved that the order did not move.
@@ -106,10 +106,10 @@ func test_what_moved_is_called_by_its_name() -> void:
 
 func test_it_names_whom_the_order_pleased_and_displeased() -> void:
 	var outcome := OrderOutcome.new("ROYAL_RELIEF")
-	var marshal: String = state.council["marshal"]
-	var steward: String = state.council["steward"]
+	var marshal: String = state.people.council["marshal"]
+	var steward: String = state.people.council["steward"]
 	outcome.drift = [Change.OfOpinion.new(marshal, -4), Change.OfOpinion.new(steward, 3),
-		Change.OfOpinion.new(state.council["chaplain"], 9)]
+		Change.OfOpinion.new(state.people.council["chaplain"], 9)]
 	var lines := OrderLessons.of(data, state, null, {}, outcome).changes
 	assert_eq(lines, [Msg.make("court.lesson.pleased", {"character": steward}),
 		Msg.make("court.lesson.displeased", {"character": marshal})])

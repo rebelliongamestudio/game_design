@@ -39,7 +39,7 @@ func test_the_marshal_tells_once_of_a_wave_seen_on_our_land() -> void:
 	assert_eq(_letters().size(), 1)
 	var letter: Missive = _letters()[0]
 	assert_eq(letter.column, "truth", "our own men saw them")
-	assert_eq(letter.facts[0].label, Msg.person(state.council["marshal"]))
+	assert_eq(letter.facts[0].label, Msg.person(state.people.council["marshal"]))
 	assert_string_contains(Words.text(NameAnswers.of(repo, state), letter.facts[0].told()), repo.realm_label(repo.resolve_realm("raider_realm")))
 	state.day += 1
 	BorderWatch.day(repo, state)
@@ -71,7 +71,7 @@ func test_no_word_of_men_nobody_sees_or_beyond_the_border() -> void:
 
 
 func test_with_no_marshal_it_is_word_from_the_border() -> void:
-	state.council.erase("marshal")
+	state.people.empty_seat("marshal")
 	_foe(RaidHost.ROLE_RAIDER, _our_town())
 	BorderWatch.day(repo, state)
 	assert_eq((_letters()[0] as Missive).facts[0].label, Msg.make("letter.label.border_word"))

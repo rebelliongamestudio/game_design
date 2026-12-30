@@ -36,13 +36,13 @@ static func speaker_for(repo: DataRepository, state: GameState, text: String, hi
 	# A question in a seat's domain goes to that seat's holder when present
 	# ("how is my army?" -> the Marshal).
 	for seat: String in repo.seats:
-		var holder := String(state.council.get(seat, ""))
+		var holder := String(state.people.council.get(seat, ""))
 		if holder == "" or not holder in present:
 			continue
 		for word in repo.seats[seat].topics:
 			if mentions(lower, word):
 				return holder
-	var chancellor := String(state.council.get("chancellor", ""))
+	var chancellor := String(state.people.council.get("chancellor", ""))
 	if chancellor in present:
 		return chancellor
 	return String(present[0]) if not present.is_empty() else ""

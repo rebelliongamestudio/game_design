@@ -499,6 +499,6 @@ static func ration_under(repo: DataRepository, state: GameState, grain_law: Stri
 ## What the seated ministers draw from the treasury a month.
 static func salaries(repo: DataRepository, state: GameState) -> int:
 	var out := 0
-	for seat: String in state.council:
+	for seat: String in state.people.council:
 		out += repo.seats[seat].salary_gold if repo.seats.has(seat) else 0
 	return out

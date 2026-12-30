@@ -446,7 +446,7 @@ static func _governor_now(repo: DataRepository, state: GameState, r: LedgerLinkT
 	var flow := governed_flow(repo, r)
 	if flow != "":
 		return Governance.governor_of(repo, state, flow)
-	return "" if r.governor_seat == "" else String(state.council.get(r.governor_seat, ""))
+	return "" if r.governor_seat == "" else String(state.people.council.get(r.governor_seat, ""))
 
 
 static func _loops(repo: DataRepository, state: GameState, out: LedgerPicture) -> void:
@@ -532,12 +532,12 @@ static func _per_councillor(repo: DataRepository, state: GameState, order: Ledge
 		if pair.get_slice("=", 0) == "flow":
 			flow = pair.get_slice("=", 1)
 	var skip := Governance.governor_of(repo, state, flow) if flow != "" else ""
-	var seats: Array = state.council.keys()
+	var seats: Array = state.people.council.keys()
 	seats.sort()
 	var seen := {}
 	var out: Array[LedgerOrder] = []
 	for seat: String in seats:
-		var cid := String(state.council[seat])
+		var cid := String(state.people.council[seat])
 		if cid == "" or cid == skip or seen.has(cid) or not state.characters.has(cid):
 			continue
 		seen[cid] = true

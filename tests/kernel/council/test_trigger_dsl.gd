@@ -91,23 +91,23 @@ func test_trait_at_court_excludes_unappointed_people_even_of_the_royal_family() 
 		assert_true(TriggerDsl.evaluate("trait_of=" + person_id + ":maimed", s, data), "explicit person queries retain their meaning")
 
 func test_trait_at_court_tracks_current_appointment_not_stale_character_seat() -> void:
-	var minister := String(s.council["marshal"])
+	var minister := String(s.people.council["marshal"])
 	_give_unique_trait(minister, "maimed")
 	assert_true(TriggerDsl.evaluate("trait_at_court=maimed", s, data))
-	s.council.erase("marshal")
+	s.people.empty_seat("marshal")
 	assert_eq(s.characters[minister].seat, "marshal", "old character seat deliberately remains")
 	assert_false(TriggerDsl.evaluate("trait_at_court=maimed", s, data), "dismissal removes presence immediately")
 	_give_unique_trait("char_envoy_petra", "maimed")
-	s.council["marshal"] = "char_envoy_petra"
+	s.people.fill_seat("marshal", "char_envoy_petra")
 	assert_true(TriggerDsl.evaluate("trait_at_court=maimed", s, data), "an appointed foreign minister is at court")
 
 func test_trait_at_court_includes_king_and_tolerates_missing_records() -> void:
 	_give_unique_trait("you", "maimed")
 	assert_true(TriggerDsl.evaluate("trait_at_court=maimed", s, data))
 	# Duplicate membership and dangling references can occur in old saves.
-	s.council["marshal"] = "you"
-	s.council["chancellor"] = "you"
-	s.council["spymaster"] = "absent_person"
+	s.people.fill_seat("marshal", "you")
+	s.people.fill_seat("chancellor", "you")
+	s.people.fill_seat("spymaster", "absent_person")
 	assert_true(TriggerDsl.evaluate("trait_at_court=maimed", s, data))
 	s.characters.erase("you")
 	assert_false(TriggerDsl.evaluate("trait_at_court=maimed", s, data))

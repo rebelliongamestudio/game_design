@@ -302,7 +302,7 @@ func test_opinion_and_relationship_targets_resolve() -> void:
 			elif parts[0] == "rel":
 				targets = [String(parts[1]), String(parts[2])]
 			for t: String in targets:
-				var ok: bool = s.characters.has(t) or s.council.has(t)
+				var ok: bool = s.characters.has(t) or s.people.council.has(t)
 				assert_true(ok, "unresolved target '%s' in %s/%s" % [
 					t, c.event_id, c.choice_id])
 
@@ -864,7 +864,7 @@ func test_the_king_with_the_proof_may_take_the_chancellor_or_keep_him() -> void:
 		var s := __council_of("c0_20k", 13, ["c0_attempt", "c0_knife_hunt"])
 		EventSystem.new(data).apply_choice(answer, s)
 		assert_has(s.court.event_state.flags, "knife_traced", answer)
-		assert_eq(s.council.has("chancellor"), answer == "keep_him", answer)
+		assert_eq(s.people.council.has("chancellor"), answer == "keep_him", answer)
 		assert_eq((s.characters["char_chancellor"] as Character).is_held(), answer == "take_him", answer)
 
 ## The report teaches the king what his Spymaster knows, whatever he answers;
@@ -1875,7 +1875,7 @@ func test_a_known_thief_is_broken_only_if_the_king_breaks_him() -> void:
 			sys.apply_choice(answer, s)
 			assert_eq(s.court.event_state.scheduled[0].event_id,
 				"c0_13" if answer == "break_him" else "c0_14p", "%s, %s" % [known, answer])
-			assert_false(s.council.has("chancellor"), answer + ": the Chancellor has lost his seat")
+			assert_false(s.people.council.has("chancellor"), answer + ": the Chancellor has lost his seat")
 
 ## Letting the preacher out makes "he is in the cells" false, for every reader.
 func test_a_released_preacher_is_no_longer_held() -> void:

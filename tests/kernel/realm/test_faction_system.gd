@@ -177,7 +177,7 @@ func test_a_faction_without_its_leader_is_over() -> void:
 
 
 func test_the_king_is_told_of_what_can_be_seen() -> void:
-	s.council.erase("spymaster")
+	s.people.empty_seat("spymaster")
 	FactionSystem.found(data, s, PARTY, "grumbling", 90, ["?" + QUEEN])
 	__month()
 	assert_eq(__letters().size(), 0, "nobody hears grumbling without a Spymaster")
@@ -440,7 +440,7 @@ func __conspire() -> void:
 	FactionSystem.found(data, s, PARTY, "conspiracy", 75, [CORINA, EDGAR])
 	__party().heard.merge({"petition": 16, "obstruction": 18})
 	s.tick = 24
-	s.council["spymaster"] = "char_spymaster"
+	s.people.fill_seat("spymaster", "char_spymaster")
 	s.court.event_state_to_write().last_action_tick.erase("SPY_MISSION")
 
 
@@ -452,7 +452,7 @@ func test_a_conspiracy_is_heard_of_only_when_somebody_finds_it_out() -> void:
 		var one := s.copy()
 		one.court.event_state_to_write().flags.append_array(case[0])
 		if not case[1]:
-			one.council.erase("spymaster")
+			one.people.empty_seat("spymaster")
 		if int(case[2]) >= 0:
 			one.court.event_state_to_write().last_action_tick["SPY_MISSION"] = case[2]
 		one.tick = 25
@@ -546,7 +546,7 @@ func __answer(one: GameState, event_id: String, choice: String) -> void:
 
 func test_the_crown_never_has_less_than_no_capacity() -> void:
 	__conspire()
-	s.council.erase("chancellor")
+	s.people.empty_seat("chancellor")
 	TickEngine.new(data).advance(s)
 	assert_eq(__party().stage, "conspiracy")
 	assert_eq(s.metrics["admin_capacity"], 0.0)
@@ -625,7 +625,7 @@ func test_no_scene_of_his_party_speaks_of_somebody_who_is_gone() -> void:
 			[[CORINA], "brothers", [], "c0_36"], [[EDGAR], "brothers", ["c0_attempt"], "c0_36k"], [[CORINA, EDGAR], "brothers", [], "c0_36"]]:
 		var one := s.copy()
 		one.tick = 27
-		one.council["spymaster"] = "char_spymaster"
+		one.people.fill_seat("spymaster", "char_spymaster")
 		one.court.event_state_to_write().flags.assign(case[2])
 		one.court.event_state_to_write().last_action_tick["SPY_MISSION"] = 27
 		FactionSystem.found(data, one, PARTY, "conspiracy" if case[1] == "conspiracy" else "petition", 75, [])

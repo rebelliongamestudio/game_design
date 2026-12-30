@@ -74,7 +74,7 @@ func test_unheard_it_is_said_again() -> void:
 func test_he_who_was_heard_alone_does_not_repeat_it() -> void:
 	assert_eq(__month().size(), 1)
 	s.court.hear_anew()
-	s.court.hear([s.council["marshal"]])
+	s.court.hear([s.people.council["marshal"]])
 	s.tick += 1
 	CapitalGuard.settle_month(data, s)
 	assert_eq(__said(), [])

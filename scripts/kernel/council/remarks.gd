@@ -33,7 +33,7 @@ static func settle_month(repo: DataRepository, state: GameState, report: TickRep
 static func __is_told(repo: DataRepository, state: GameState, deed: Deeds.Deed, seats: Array[String],
 		said: Array[Change.Entry]) -> bool:
 	for seat in seats:
-		var who := state.council[seat] as String
+		var who := state.people.council[seat] as String
 		var line := __line(repo, state, deed, seat)
 		if line == "" or said.any(func(e: Change.Entry) -> bool: return e.source == who):
 			continue
@@ -75,7 +75,7 @@ static func __with_a_matter(repo: DataRepository, state: GameState, report: Tick
 			speak[sug["seat"]] = true
 	var out: Array[String] = []
 	for seat: String in repo.seats:
-		if speak.has(seat) and state.characters.has(String(state.council.get(seat, ""))):
+		if speak.has(seat) and state.characters.has(String(state.people.council.get(seat, ""))):
 			out.append(seat)
 	return out
 

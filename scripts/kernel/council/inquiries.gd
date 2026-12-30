@@ -105,7 +105,7 @@ static func __skill_worth(repo: DataRepository, c: Character) -> int:
 
 ## Who holds the Spymaster's seat, "" for nobody.
 static func spymaster_of(state: GameState) -> String:
-	return String(state.council.get(SEAT, ""))
+	return String(state.people.council.get(SEAT, ""))
 
 
 static func __file(repo: DataRepository, state: GameState, letter: Missive) -> void:

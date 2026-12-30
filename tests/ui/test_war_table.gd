@@ -136,8 +136,8 @@ func test_the_council_stands_in_a_row_by_the_seal() -> void:
 	var seal := court.council_handle() as WaxSeal
 	seal.refresh()
 	var seated: Array[String] = []
-	for seat: String in session.kernel.state.council:
-		var id := String(session.kernel.state.council[seat])
+	for seat: String in session.kernel.state.people.council:
+		var id := String(session.kernel.state.people.council[seat])
 		if id != "" and not id in seated:
 			seated.append(id)
 	assert_eq(seal.council_ids(), seated, "every sitting councillor, in seat order")
@@ -235,7 +235,7 @@ func test_a_months_event_waits_on_the_table_while_time_runs() -> void:
 		session.kernel.engine.events._fire("ev_10", st))   # church: the Chaplain's to bring
 	assert_not_null(session.kernel.state.court.pending_event)
 	assert_eq(ConversationBeats.event_presenter(session.kernel),
-		String(session.kernel.state.council["chaplain"]), "a church event is the Chaplain's")
+		String(session.kernel.state.people.council["chaplain"]), "a church event is the Chaplain's")
 	var day := session.kernel.state.absolute_day()
 	session.clock.set_speed(1)
 	r._process(LookTables.number("time_day_seconds") * 1.01)
@@ -246,7 +246,7 @@ func test_a_months_event_waits_on_the_table_while_time_runs() -> void:
 	assert_true(r.current_screen is CourtScreen, "the table stays")
 	var seal := court.council_handle() as WaxSeal
 	seal.refresh()
-	assert_eq(seal.bubble_for(), String(session.kernel.state.council["chaplain"]))
+	assert_eq(seal.bubble_for(), String(session.kernel.state.people.council["chaplain"]))
 
 ## A scene somebody without a seat tells himself (event_presenters.csv's `person`): he is its presenter,
 ## and the seal raises no bubble, having no miniature of his.
@@ -265,7 +265,7 @@ func test_somebody_there_tells_his_own_scene() -> void:
 	assert_eq(ConversationBeats.event_presenter(session.kernel), "char_princess")
 	session.fixture(func(st: GameState) -> void: st.court.open_event(PendingEvent._of("c0_34d")))
 	assert_eq(ConversationBeats.event_presenter(session.kernel),
-		String(session.kernel.state.council["steward"]), "the Steward keeps the rest")
+		String(session.kernel.state.people.council["steward"]), "the Steward keeps the rest")
 
 
 ## No compass lies on the table

@@ -10,9 +10,9 @@ func test_builds_full_roster_with_five_seated() -> void:
 	var s := SuiteData.campaign(data, 42)
 	# the founding council + the extended roles (data/council/roles.csv), each once
 	assert_eq(s.characters.size(), data.founding.size() + data.roles.size())
-	assert_eq(s.council.size(), 5, "only seated ministers occupy council")
+	assert_eq(s.people.council.size(), 5, "only seated ministers occupy council")
 	for seat in ["chancellor", "marshal", "steward", "spymaster", "chaplain"]:
-		assert_true(s.council.has(seat), seat + " seated")
+		assert_true(s.people.council.has(seat), seat + " seated")
 
 func test_roster_roles_carry_taxonomy_and_role_metrics() -> void:
 	var s := SuiteData.campaign(data, 42)
@@ -38,7 +38,7 @@ func test_roster_roles_carry_taxonomy_and_role_metrics() -> void:
 
 func test_trait_modifiers_applied() -> void:
 	var s := SuiteData.campaign(data, 42)
-	var brandt: Character = s.characters[s.council["marshal"]]
+	var brandt: Character = s.characters[s.people.council["marshal"]]
 	# base temper 65 + wrathful +35 + bold +10 + noble_born +5 + born_soldier +5 = 120 -> clamp 100
 	assert_eq(brandt.attributes["temper"], 100)
 	# base sk_martial 13 + born_soldier +5 + bold +2 + noble_born +2 + wrathful +1 = 23 -> clamp 20
@@ -54,7 +54,7 @@ func test_opinion_change_logs_reason_and_clamps() -> void:
 
 func test_character_round_trip() -> void:
 	var s := SuiteData.campaign(data, 42)
-	var c := Character.edit_of(s, s.council["chaplain"])
+	var c := Character.edit_of(s, s.people.council["chaplain"])
 	c.change_opinion(-5, "rt", 1)
 	var c2 := Character.from_dict(c.to_dict())
 	assert_eq(c2.display_name, "Father Odo")

@@ -29,11 +29,11 @@ static func of(data: DataRepository, state: GameState, report: TickReport, known
 		return null
 	var proposed := SuggestionGenerator.adviser_seat(report, ActionRequest.make(outcome.action_code, outcome.params))
 	var seat := EmptySeats.speaker(data, state, proposed if proposed != "" else row.seat)
-	if not state.council.has(seat):
+	if not state.people.council.has(seat):
 		return null
 	var said := Said.new()
 	said.kind = row.kind()
-	said.speaker = state.council[seat]
+	said.speaker = state.people.council[seat]
 	said.changes = __moved(data, state, outcome) + __judged(state, outcome, said.speaker)
 	said.lesson = row.unfelt if row.unfelt != "" and not __won_regard(outcome) else row.lesson
 	said.months = data.actions[row.order].cooldown_ticks
