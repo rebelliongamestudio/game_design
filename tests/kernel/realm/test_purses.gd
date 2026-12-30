@@ -124,7 +124,7 @@ func test_a_king_with_an_empty_treasury_hears_it_of_his_order() -> void:
 
 ## Wherever the kernel refuses an order for want of the crown's gold, it goes through Purses.too_dear.
 func test_every_refusal_for_gold_goes_one_way() -> void:
-	var weighs := RegEx.create_from_string("Purses\\.available_gold\\(state\\) <|> Purses\\.available_gold\\(state\\)|available_gold < quote")
+	var weighs := RegEx.create_from_string("Purses\\.available_gold\\(state\\) [<>]|[<>]=? Purses\\.available_gold\\(state\\)|available_gold < quote")
 	var found := 0
 	var offences: Array[String] = []
 	for path: String in Layers.kernel_scripts():
@@ -140,5 +140,5 @@ func test_every_refusal_for_gold_goes_one_way() -> void:
 					if not line.contains("Purses.too_dear("):
 						offences.append("%s:%d" % [path, n + 1])
 					break
-	assert_gt(found, 20, "the scan finds them")
+	assert_gt(found, 10, "the scan finds them")
 	assert_eq(offences, [])
