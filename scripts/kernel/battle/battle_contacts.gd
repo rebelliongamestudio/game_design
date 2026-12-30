@@ -174,6 +174,7 @@ static func detect(repo: DataRepository, state: GameState, events: Array[BattleN
 	var crown_sieges := not bound.is_empty() or state.sieges.values().any(func(r: Siege) -> bool: return not r.units.is_empty())
 	# The pairs the last scan passed over are passed over again unless one of the two has stirred, until
 	# a contact is acted on: the scan runs every tactical substep, and most units stand all day.
+	var last_refused := __refused(state)
 	var quiet := QuietPairs.recall(repo, state, mine + theirs)
 	if crown_sieges:
 		quiet.forget()   # what holds a pair apart there reads more than it keeps
@@ -272,7 +273,7 @@ static func detect(repo: DataRepository, state: GameState, events: Array[BattleN
 				if not read.has(code):
 					read[code] = _unit_sig(repo, state, code)
 			var sig := hash([fields, town, read[p], read[f]])
-			if state.contact_refused.get(key) == sig:
+			if last_refused.get(key) == sig:
 				refused[key] = sig
 				continue    # refused before, and nothing it read has changed since
 			var at_town: Battle = battle_at(state, town) if town != "" else null
@@ -313,7 +314,7 @@ static func detect(repo: DataRepository, state: GameState, events: Array[BattleN
 		quiet.keep(garrisons, met)
 	_reinforce(repo, state, mine + theirs, reach, events, refused)
 	__ground_of_all(repo, state, events)
-	state.contact_refused = refused
+	__refused(state).assign(refused)
 
 
 ## Two who draw up in sight of a field battle go to its lines; whether either had room there.
@@ -369,6 +370,7 @@ static func _near_bounds(repo: DataRepository, state: GameState, mine: Array, no
 ## tried again while nothing it read has changed.
 static func _reinforce(repo: DataRepository, state: GameState, codes: Array, reach: int, events: Array[BattleNews],
 		refused: Dictionary = {}) -> void:
+	var last_refused := __refused(state)
 	var lines := {}   # battle index -> where its units stand
 	for i: int in state.battles.size():
 		var b: Battle = state.battles[i]
@@ -401,13 +403,19 @@ static func _reinforce(repo: DataRepository, state: GameState, codes: Array, rea
 				fields = _fields_sig(repo, state)
 			var key := "%s>%d" % [code, b.id]
 			var sig := hash([fields, _unit_sig(repo, state, code)])
-			if state.contact_refused.get(key) == sig:
+			if last_refused.get(key) == sig:
 				refused[key] = sig
 			elif join_event(repo, state, b, code, events):
 				fields = null
 			else:
 				refused[key] = sig
 			break
+
+
+## The contacts the last scan refused, "crown unit|foe" or "unit>battle" -> what the refusal read, so that one is not drawn up
+## again until that changes (StateCache).
+static func __refused(state: GameState) -> Dictionary:
+	return StateCache.of(state, &"contacts_refused")
 
 
 ## The units a siege under way holds at their posts, as a set, whichever side besieges: the
@@ -452,7 +460,7 @@ static func _fields_sig(repo: DataRepository, state: GameState) -> int:
 static func _unit_sig(repo: DataRepository, state: GameState, code: String) -> int:
 	var entry := Units.record(state, code).clone() as Regiment
 	entry.tie.unset("contact_declined")
-	var tasks: UnitTasks = state.unit_tasks.get(code)
+	var tasks: UnitTasks = state.battle.unit_tasks.get(code)
 	return hash([code, entry.fingerprint(), Units.row(repo, code, state), ArmySystem.fit_count(repo, state, code),
 		tasks.fingerprint() if tasks != null else 0, ArmySeats.seated_in(repo, state, code)])
 
@@ -497,7 +505,7 @@ static func contact_skeleton_candidate(repo: DataRepository, state: GameState, p
 	var place := Units.at_m(repo, state, String(def[0]))
 	if town != "":
 		place = MapManors.town_point_m(repo, town)
-	var b := Battle.from_dict({"id": state.foe_next_id + 1, "att": {"units": att}, "def": {"units": def}, "start_day": state.absolute_day(),
+	var b := Battle.from_dict({"id": state.battle.foe_next_id + 1, "att": {"units": att}, "def": {"units": def}, "start_day": state.absolute_day(),
 		"rounds": 0, "place_x_m": place.x, "place_y_m": place.y, "town": town})
 	b.att.order = null
 	b.def.order = null
@@ -529,7 +537,7 @@ static func start_battle(repo: DataRepository, state: GameState, p: String, f: S
 	if not __way_between(repo, Units.at_m(repo, state, p), Units.at_m(repo, state, f)):
 		_decline(state, p, f, b, Msg.diag("battle_contacts.no_way_between"), events)
 		return false
-	state.foe_next_id += 1
+	state.battle.next_id()   # the one its candidate has
 	state.battles.append(b)
 	for side: String in Battle.SIDES:
 		for member: String in b.side(side).units:

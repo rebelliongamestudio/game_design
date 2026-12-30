@@ -149,7 +149,7 @@ func test_the_answers_of_every_frame_last_until_the_next_step() -> void:
 
 ## A battle that joined another goes on under its own id.
 func test_a_battle_that_joined_another_is_still_on() -> void:
-	state.battle_aliases = {"77": battle.id}
+	state.battle.battle_aliases = {"77": battle.id}
 	assert_true(battles.is_on(77))
 	assert_eq(battles.name_of(77), battles.name_of(battle.id))
 

@@ -29,7 +29,7 @@ static func snapshot(repo: DataRepository, state: GameState, realm: String) -> B
 		out.reports.append(line)
 	out.detailed_reports = detailed_reports(state, realm)
 	out.prisoners = prisoner_view(repo, state, realm)
-	for record in state.battle_events:
+	for record in state.battle.battle_events:
 		if record.received_day < 0 or record.selected == "": continue
 		var line := BattleView.Line.new()
 		line.token = record.token
@@ -418,7 +418,7 @@ static func task_view(repo: DataRepository, state: GameState, code: String) -> T
 		for enemy: String in battle.side("def" if side == "att" else "att").units:
 			# Who stands in the battle is known; what condition he is in is not, and is not told by leaving him out.
 			out.targets.append(TaskView.Pick.new(enemy, Units.label_of(repo, enemy, state, enemy)))
-		var given: UnitTasks = state.unit_tasks.get(code, UnitTasks.new())
+		var given: UnitTasks = state.battle.unit_tasks.get(code, UnitTasks.new())
 		var newest := -1
 		for id in given.orders:
 			var task := given.orders[id]
@@ -459,7 +459,7 @@ static func task_quote(repo: DataRepository, state: GameState, code: String, tas
 	if view == null:
 		quote.reason = Msg.make("order.refused.unit_task_not_on_battlefield")
 		return quote
-	var given: UnitTasks = state.unit_tasks.get(code, UnitTasks.new())
+	var given: UnitTasks = state.battle.unit_tasks.get(code, UnitTasks.new())
 	var params := {"request_id": "task-ui:%d:%s:%d" % [view.battle_id, code, given.issued_sequence + 1],
 		"regiment": code, "battle_id": view.battle_id}
 	var action := "BATTLE_TASK_CANCEL" if task == "cancel" else "BATTLE_TASK"

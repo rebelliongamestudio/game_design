@@ -435,14 +435,14 @@ func test_a_regiment_sent_home_carries_no_task_supply_or_carry_order() -> void:
 		tasks.give(UnitTask.Request.of_row({"id": id, "unit": code}), Msg.make("army.task.awaits_delivery"), 1)
 	tasks.current_id = "bt1"
 	tasks.orders["bt1"].status = UnitTask.RECEIVED
-	s.unit_tasks[code] = tasks
+	s.battle.unit_tasks[code] = tasks
 	HouseLevies.send_home(data, s, "Harrow", [code], false)
 	assert_false(s.march.supply_lines.has(code), "supply point")
 	assert_eq(int(s.regiments[code].carry_days), int(data.bal("army_carry_default_days")), "carry order")
 	assert_eq(Array(ArmyTask.find(s, "AT90").live_units()), [other], "area task, the other still on it")
 	assert_null(ArmyTasks.acting(s, "AT90", code))
 	assert_null(BattleTaskSystem.current(s, code), "battle task")
-	assert_eq(s.unit_tasks[code].orders["bt2"].status, "invalid", "a battle task riding")
+	assert_eq(s.battle.unit_tasks[code].orders["bt2"].status, "invalid", "a battle task riding")
 
 func test_an_order_riding_to_a_regiment_gone_home_is_set_aside() -> void:
 	var code := String(_serving(s.absolute_day(), 40)[0])

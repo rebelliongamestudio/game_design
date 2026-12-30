@@ -14,7 +14,7 @@ func _fields(s: GameState) -> Dictionary:
 		if not (p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE):
 			continue
 		var name: String = p["name"]
-		if name in ["characters", "rng", "contact_refused", "hazards_rev", "cache", "commits", "news_posts"]:   # cache: unsaved, each its own
+		if name in ["characters", "rng", "hazards_rev", "cache", "commits", "news_posts"]:   # cache: unsaved, each its own
 			continue
 		if name in GameState.RECORDS:   # compared by what they hold
 			out[name] = StateRecord.records_in(s.get(name)).map(
@@ -74,10 +74,8 @@ func test_a_copied_stream_draws_what_the_original_draws() -> void:
 
 func test_the_caches_that_are_not_saved_start_empty() -> void:
 	var s := Corpus.build("opening")
-	s.contact_refused["a|b"] = 1
 	s.hazards_rev = 7
 	var c := s.copy()
-	assert_true(c.contact_refused.is_empty())
 	assert_eq(c.hazards_rev, 0)
 
 

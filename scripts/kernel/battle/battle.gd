@@ -126,6 +126,11 @@ static func __edit_at(state: GameState, i: int) -> Battle:
 	return battle
 
 
+## Takes the battles `ids` off the field: they are over, called off, or merged into another.
+static func take_off(state: GameState, ids: Array[int]) -> void:
+	state.battles = state.battles.filter(func(battle: Battle) -> bool: return not battle.id in ids)
+
+
 static func side_of(battle: Battle, code: String) -> String:
 	if battle == null:
 		return ""
@@ -191,8 +196,8 @@ static func members_of(battle: Battle) -> ParleyTerms.Parties:
 ## The id a (possibly merged-away) battle id stands for (BattleMerge aliases, chains too).
 static func canonical(state: GameState, id: int) -> int:
 	var hops := 0
-	while state.battle_aliases.has(str(id)) and hops < 64:
-		id = int(state.battle_aliases[str(id)])
+	while state.battle.battle_aliases.has(str(id)) and hops < 64:
+		id = state.battle.battle_aliases[str(id)]
 		hops += 1
 	return id
 

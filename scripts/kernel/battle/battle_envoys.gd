@@ -313,7 +313,7 @@ static func __carry_out(repo: DataRepository, state: GameState, battle: Battle, 
 	for host: String in hosts:
 		HostMind.talked(repo, state, host)
 	BattleSystem.close(repo, state, battle, String(ENDS[outcome]), events)
-	state.battles = state.battles.filter(func(b: Battle) -> bool: return b.id != battle.id)
+	Battle.take_off(state, [battle.id])
 	if line.gold > 0:
 		HostMind.edit_of(state, leading_host(repo, state, hosts)).add_plunder(line.gold)
 	for host: String in hosts:

@@ -56,7 +56,7 @@ func test_prepare_day_merges_real_cross_battle_fire_without_moving_units() -> vo
 	var events := BattleDay.prepare_day(f.repo, f.state)
 	assert_eq(f.state.battles.size(), 1)
 	assert_true(events.any(func(e: BattleNews) -> bool: return e.kind == "merge"))
-	assert_eq(f.state.battle_aliases, {"2": 1})
+	assert_eq(f.state.battle.battle_aliases, {"2": 1})
 	for code: String in positions:
 		assert_eq(Units.at_m(f.repo, f.state, code), positions[code])
 
@@ -147,7 +147,7 @@ func test_json_before_merge_and_reversed_battle_order_choose_same_survivor() -> 
 	var loaded := BattleScenario.roundtrip(f.state)
 	loaded.battles.reverse()
 	assert_eq(StateRecord.save_list(BattleMerge.day(f.repo, f.state)), StateRecord.save_list(BattleMerge.day(f.repo, loaded)))
-	assert_eq(loaded.battle_aliases, f.state.battle_aliases)
+	assert_eq(loaded.battle.battle_aliases, f.state.battle.battle_aliases)
 	assert_eq(StateRecord.save_list(loaded.battles), StateRecord.save_list(f.state.battles))
 
 
@@ -164,11 +164,11 @@ func test_actual_merged_round_settles_once_through_either_alias() -> void:
 		"task": "advance", "target_unit": "", "source": "player"}
 	assert_true(BattleTaskSystem.issue_task(f.repo, f.state, request).is_ok())
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "merge-advance").status, "received")
-	var tasks: Dictionary = StateRecord.save_table(f.state.unit_tasks)
+	var tasks: Dictionary = StateRecord.save_table(f.state.battle.unit_tasks)
 	var gold := int(f.state.metrics.treasury)
 	var supplies := int(f.state.regiments[f.p1].supplies)
 	assert_eq(BattleMerge.day(f.repo, f.state).size(), 1)
-	assert_eq(StateRecord.save_table(f.state.unit_tasks), tasks)
+	assert_eq(StateRecord.save_table(f.state.battle.unit_tasks), tasks)
 	assert_eq(int(f.state.metrics.treasury), gold)
 	assert_eq(int(f.state.regiments[f.p1].supplies), supplies)
 	# The absorbed walk to their new cells first; the merged lines then fight as one.

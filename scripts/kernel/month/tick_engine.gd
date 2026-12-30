@@ -428,7 +428,7 @@ func _resolve_battles(state: GameState, in_parts := false) -> Progress:
 			MissiveLog.add(data, state, OrderLetters.no_camp(data, state, camp))
 		var over := state.day_resolution.over_battle_ids
 		if not over.is_empty():
-			state.battles = state.battles.filter(func(b: Battle) -> bool: return not b.id in over)
+			Battle.take_off(state, over)
 		DayResolution.edit_of(state).end_substep()
 		if in_parts and state.day_resolution.substep_index < state.day_resolution.substep_count:
 			return Progress.new(Progress.RUNNING)

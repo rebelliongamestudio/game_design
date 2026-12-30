@@ -2,7 +2,7 @@ class_name BattleMerge
 extends RefCounted
 ## Compatible live battles join when blocks of two foes touch across them, or
 ## one shoots at the other. The lower id survives (the other stays an alias
-## in `GameState.battle_aliases`), unless only the other holds a town: an
+## in `BattleData.battle_aliases`), unless only the other holds a town: an
 ## assault stays linked to its town. Units are unioned by allegiance; every
 ## per-unit and accumulated record is carried over without re-running
 ## anything. The absorbed battle's side-level state is kept verbatim in
@@ -218,14 +218,11 @@ static func absorb(repo: DataRepository, state: GameState, survivor: Battle, gon
 		survivor.ground.deployed_day = maxi(int(survivor.ground.deployed_day), int(gone.ground.deployed_day))
 	_remap_warrants(state, gid, side_map)
 	# aliases: the absorbed id, and everything that already pointed at it, resolve to the survivor
-	for key: String in state.battle_aliases.keys():
-		if int(state.battle_aliases[key]) == gid:
-			state.battle_aliases[key] = sid
-	state.battle_aliases[str(gid)] = sid
-	state.battles = state.battles.filter(func(x: Battle) -> bool: return x.id != gid)
-	for offer in state.battle_events:   # offers made for the absorbed battle belong to the survivor now
+	state.battle.merge_into(gid, sid)
+	Battle.take_off(state, [gid])
+	for offer in state.battle.battle_events:   # offers made for the absorbed battle belong to the survivor now
 		if offer.battle_id == gid:
-			BattleEvent.edit_of(state, offer.token).battle_id = sid
+			state.battle.event_to_write(offer.token).battle_id = sid
 	BattleCommand.unify(repo, state, survivor, source, side_map)
 	var event := BattleNews.Merged.new(BattleNews.MERGE, sid)
 	event.absorbed = gid

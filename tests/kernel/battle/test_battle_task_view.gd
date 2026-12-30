@@ -48,7 +48,7 @@ func test_a_task_on_the_road_shows_as_pending_until_it_is_received() -> void:
 	assert_eq([_words(f, view.pending[0].task), _words(f, view.pending[0].target), view.pending[0].status],
 		["Flank attack", Units.label_of(f.repo, f.enemy, f.state), "pending"])
 	var again := BattlePresentation.task_quote(f.repo, f.state, f.a, "defend").request
-	assert_ne(again.params.request_id, f.state.unit_tasks[f.a].orders.keys()[0], "a fresh request id")
+	assert_ne(again.params.request_id, f.state.battle.unit_tasks[f.a].orders.keys()[0], "a fresh request id")
 	WarrantRider.send(f.repo, f.state, again)
 	assert_eq(CourierArrivals.deliver(f.repo, f.state, f.state.couriers[0]).what, "delivered")
 	view = BattlePresentation.task_view(f.repo, f.state, f.a)

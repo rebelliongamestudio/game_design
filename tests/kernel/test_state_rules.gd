@@ -77,7 +77,7 @@ func __twin() -> void:
 
 
 func __battle(att: Array, def: Array, id := 1) -> Battle:
-	s.foe_next_id = maxi(s.foe_next_id, id)
+	s.battle.foe_next_id = maxi(s.battle.foe_next_id, id)
 	return Battle.from_dict({"id": id, "att": {"units": att}, "def": {"units": def}, "town": ""})
 
 

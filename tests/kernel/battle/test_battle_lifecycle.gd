@@ -627,7 +627,7 @@ func test_battle_state_is_deterministic() -> void:
 	assert_eq(StateRecord.save_list(s.battles), StateRecord.save_list(twin.battles))
 	assert_eq(StateRecord.save_table(s.regiments), StateRecord.save_table(twin.regiments))
 	assert_eq(StateRecord.save_table(s.foes), StateRecord.save_table(twin.foes))
-	assert_eq(s.foe_next_id, twin.foe_next_id)
+	assert_eq(s.battle.foe_next_id, twin.battle.foe_next_id)
 
 
 func test_each_fight_draws_once_and_same_day_retry_is_inert() -> void:
