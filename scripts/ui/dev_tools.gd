@@ -81,7 +81,7 @@ func __turn(free: bool) -> void:
 
 func __give_gold() -> void:
 	var answer: Answer = await session.ask(&"dev_gold", [int(__gold.value)])
-	__said.text = Words.say(null, null, "dev.panel.treasury", {"gold": Msg.grouped(int(session.kernel.state.metrics["treasury"]))}) \
+	__said.text = Words.say(null, null, "dev.panel.treasury", {"gold": Msg.grouped(int(session.kernel.realm.figure("treasury")))}) \
 		if answer.is_ok() else __words(answer.error)
 
 

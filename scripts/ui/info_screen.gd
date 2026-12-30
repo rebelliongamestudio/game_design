@@ -119,12 +119,11 @@ func _seat_holder(seat: String) -> Character:
 
 ## Table content per tab — all kernel truth, nothing invented.
 func _rows_for(tab: String) -> Array:
-	var m: Dictionary = session.kernel.state.metrics
 	match tab:
 		"FAMILIES":
 			return _family_rows()
 		"RELIGION":
-			var rows2 := [[Words.say(session.kernel.data, session.kernel.state, "ui.info.church_opinion"), str(int(m["church_opinion"]))]]
+			var rows2 := [[Words.say(session.kernel.data, session.kernel.state, "ui.info.church_opinion"), str(int(session.kernel.realm.figure("church_opinion")))]]
 			var chaplain := _seat_holder("chaplain")
 			if chaplain != null:
 				rows2.append([Words.say(session.kernel.data, session.kernel.state, "ui.info.chaplain"), Words.say(session.kernel.data, session.kernel.state, "ui.info.chaplain_line", {"name": Msg.person(chaplain.id), "piety": int(chaplain.attributes["piety"])})])

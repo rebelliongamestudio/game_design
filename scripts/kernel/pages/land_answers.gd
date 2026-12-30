@@ -170,6 +170,24 @@ func works_of(town: String) -> String:
 	return TownWalls.works_of(_repo, _state(), town)
 
 
+## The walls the crown has paid for, in building or standing, copies.
+func paid_walls() -> Array[TownWall]:
+	var out: Array[TownWall] = []
+	if _state() != null:
+		for wall in _state().town_walls:
+			out.append(wall.clone() as TownWall)
+	return out
+
+
+## The works in building on the crown's manors, copies.
+func works_under_way() -> Array[ManorWork]:
+	var out: Array[ManorWork] = []
+	if _state() != null:
+		for work in _state().manor_works:
+			out.append(work.clone() as ManorWork)
+	return out
+
+
 ## The towns whose wall the crown has built: what a drawing of the towns turns with.
 func new_walls() -> Array[String]:
 	return TownWalls.standing(_state())

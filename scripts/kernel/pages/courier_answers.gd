@@ -30,6 +30,11 @@ func riding_march(code: String) -> CourierOrder.March:
 	return march.clone() as CourierOrder.March if march != null else null
 
 
+## How many couriers have set out in this reign.
+func sent() -> int:
+	return _state().next_courier_id
+
+
 ## The events (CourierSystem.event_of) of those who set out on the day now running, past the courier `after`:
 ## what CourierNews words.
 func setting_out(after: int) -> Array[Dictionary]:

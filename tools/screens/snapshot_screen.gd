@@ -908,7 +908,7 @@ func _ready() -> void:
 				s.learning.append(Learning.of(rule, s.absolute_day() + 1 - rule.days)))
 	# the news bar's lines, so a run shows what the player was told
 	session.news_published.connect(func(said: Dictionary) -> void:
-		print("news [%s]: %s" % [Words.text(null, null, Calendar.date_of_day(NewsDate.day(session.kernel.state))) if session.kernel.state != null else "", Words.text(session.kernel.data, session.kernel.state, said)]))
+		print("news [%s]: %s" % [Words.text(null, null, Calendar.date_of_day(NewsDate.day(session.kernel.time.today()))) if session.kernel.state != null else "", Words.text(session.kernel.data, session.kernel.state, said)]))
 	for key: String in _bal:
 		session.kernel.data.balance[key] = _bal[key]
 	if _duel_fate != "":

@@ -113,7 +113,7 @@ func refresh() -> void:
 	__ahead_due = true
 	# The change is a month's ("+1597" alone says nothing of when).
 	for m: String in _value_labels:
-		_value_labels[m].text = UiPalette.format_int(int(session.kernel.state.metrics.get(m, 0.0)))
+		_value_labels[m].text = UiPalette.format_int(int(session.kernel.realm.figure(m)))
 		var delta := int(deltas.get(m, 0.0))
 		var dl: Label = _delta_labels[m]
 		# ONE change a pool: the month just closed when

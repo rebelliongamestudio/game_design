@@ -111,6 +111,19 @@ func realm_of(code: String) -> String:
 func is_naval(code: String) -> bool:
 	return Units.is_naval(_repo, code, _state())
 
+## Whether it is a regiment of the crown's own.
+func is_ours(code: String) -> bool:
+	return _state() != null and _state().regiments.has(code)
+
+
+## The crown's own regiments, by code.
+func ours() -> Array[String]:
+	var out: Array[String] = []
+	if _state() != null:
+		out.assign(_state().regiments.keys())
+	return out
+
+
 func is_foe(code: String) -> bool:
 	return Units.is_foe(_state(), code)
 
@@ -213,6 +226,15 @@ func day_walk_of(code: String) -> MarchWalk:
 ## Whether it lies in a town and not in the open field.
 func is_quartered(code: String) -> bool:
 	return CampSystem.is_quartered(_repo, _state(), code)
+
+## Whether the crown's regiment `code` lives in a camp that stands, or is making one.
+func lives_in_camp(code: String) -> bool:
+	return is_ours(code) and CampSystem.lives_in(_state().regiments[code])
+
+
+func is_pitching(code: String) -> bool:
+	return is_ours(code) and CampSystem.is_building(_state().regiments[code])
+
 
 ## Its camp in the field, a copy; null for one that has none, or that the crown does not see.
 func camp_of(code: String) -> Regiment.Camp:

@@ -50,7 +50,7 @@ func open(decision: DecisionView) -> void:
 		var rows: Array = brief.get("rows", [])
 		var strength := Words.text(repo, state, rows[0]["text"]) if not rows.is_empty() else Words.say(repo, state, "ui.battle.strength_unknown")
 		var line := "%s — %s" % [String(brief.get("title", Words.say(repo, state, "ui.battle.troops"))), strength]
-		var ours := state.regiments.has(code)
+		var ours := session.kernel.units.is_ours(code)
 		(own if ours else enemy).append(line)
 		var realm := Words.realm_name(repo, session.kernel.units.realm_of(code))
 		var realms := own_realms if ours else enemy_realms

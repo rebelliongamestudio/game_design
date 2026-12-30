@@ -1052,7 +1052,7 @@ func __price_note(offer: OrderOffer) -> Label:
 	var state := session.kernel.state
 	var said: Array = [] if not __is_much(taken) else taken.keys().map(func(purse: String) -> String:
 		return Words.say(session.kernel.data, state, TAKEN_FROM[purse], {"gold": Msg.grouped(taken[purse]),
-			"left": Msg.grouped(int(state.metrics[purse]) - taken[purse])}))
+			"left": Msg.grouped(int(session.kernel.realm.figure(purse)) - taken[purse])}))
 	if not offer.loses.is_empty():
 		said.push_front(Words.text(session.kernel.data, state, offer.loses))
 	var note := card_line("\n".join(said), &"CardTag")

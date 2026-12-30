@@ -1332,7 +1332,7 @@ func _refresh_event_costs() -> void:
 		return
 	var purses := {}
 	for pool: String in EventSystem.POOLS:
-		purses[pool] = state.metrics.get(pool, 0.0)
+		purses[pool] = session.kernel.realm.figure(pool)
 	var options := _replies_box.get_children().filter(func(o: Node) -> bool:
 		return o.has_meta("choice") and not o.is_queued_for_deletion())
 	if options.is_empty() or (purses == _costed_purses and options[0].has_meta("costed")):

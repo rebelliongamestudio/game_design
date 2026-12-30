@@ -210,10 +210,8 @@ func __follow() -> void:
 
 func __stages() -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
-	var state := game.state()
-	if state != null:
-		for wall in state.town_walls:
-			out[wall.town] = Map3DTownWall.stage_of(wall.done, wall.days)
+	for wall in game.land.paid_walls():
+		out[wall.town] = Map3DTownWall.stage_of(wall.done, wall.days)
 	return out
 
 

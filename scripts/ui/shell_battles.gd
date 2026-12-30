@@ -537,7 +537,7 @@ func __on_prisoner_action(code: String, params: Dictionary) -> void:
 
 
 func on_order(code: String, id: int, kind: String) -> void:
-	var request_id := "battle-ui:%d:%d:%s" % [id, host.session.kernel.state.next_courier_id + 1, kind]
+	var request_id := "battle-ui:%d:%d:%s" % [id, host.session.kernel.couriers.sent() + 1, kind]
 	var outcome: OrderOutcome = await host.session.ask(&"try_execute", [ActionRequest.make("BATTLE_ORDER", {"regiment": code, "battle_id": id, "kind": kind, "request_id": request_id})])
 	refresh_panel()
 	orders.show_result(outcome)

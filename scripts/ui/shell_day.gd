@@ -199,10 +199,7 @@ func on_day_ended(out: DayReply) -> void:
 	var map := host.reign_screen().map3d_view() if host.reign_screen() != null else null
 	if map != null:
 		map.show_supply(out.supply)
-	var new_ids: Array = []
-	for id in range(out.missives_from + 1, host.session.kernel.state.next_missive_id + 1):
-		new_ids.append(id)
-	host.reports.on_new_missives(new_ids)
+	host.reports.on_new_missives(host.session.kernel.letters.ids_after(out.missives_from))
 	if out.ticked:
 		announce_month(host.session.kernel.current_report)
 		__hold_for_story()   # before another day of the same frame can begin
@@ -225,8 +222,7 @@ func on_day_stopped(error: Variant) -> void:
 
 ## Every work in progress's share done: "cell|building" -> 0..1.
 func works_progress() -> Dictionary:
-	var state := host.session.kernel.state
-	return __progress_of(state.manor_works, host.session.kernel.time.today()) if state != null else {}
+	return __progress_of(host.session.kernel.land.works_under_way(), host.session.kernel.time.today())
 
 
 static func __progress_of(works: Array[ManorWork], today: int) -> Dictionary:
