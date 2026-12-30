@@ -129,7 +129,7 @@ func apply_battle_snapshot(snapshot: BattleMapView) -> void:
 		did[code] = _battle.action_of(code)
 	_battle.apply_snapshot(snapshot)
 	_engines.apply_rings(snapshot.sieges)
-	_ways.apply_rings(snapshot.sieges)
+	_ways.apply_rings(snapshot.sieges, snapshot.breached)
 	_camps.apply_rings(snapshot.sieges)
 	if ctx != null:
 		for code in _walk.apply_rings(ctx, snapshot.sieges):

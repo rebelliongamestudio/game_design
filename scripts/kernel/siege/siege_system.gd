@@ -288,6 +288,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 		Siege.drop(state, h)
 	if attacker == player and state.sieges.has(id):
 		CampSystem.siege_over(repo, state, state.sieges[id].units)
+		WallDamage.leave(state, state.sieges[id])
 		state.sieges.erase(id)
 	if defender == player:
 		# what the fall costs the crown, once the manors have moved
@@ -724,6 +725,7 @@ static func lifted(repo: DataRepository, state: GameState, h: String, why: Strin
 static func _crown_lifted(repo: DataRepository, state: GameState, id: String, why: String, events: Array[WarNews]) -> void:
 	var town: String = state.sieges[id].town
 	CampSystem.siege_over(repo, state, state.sieges[id].units)
+	WallDamage.leave(state, state.sieges[id])
 	state.sieges.erase(id)
 	events.append(__ended(OURS + "lifted", "", town, state.absolute_day(), why))
 

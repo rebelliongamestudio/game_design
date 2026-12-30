@@ -365,6 +365,8 @@ var abandoned_camps: Array[AbandonedCamp] = []
 var companies: Dictionary[String, CompanyService] = {}
 ## The walls the crown has paid for, in building or standing (TownWalls).
 var town_walls: Array[TownWall] = []
+## What sieges left of the towns' walls, until they are mended (WallMending).
+var wall_damage: Array[WallDamage] = []
 ## What the king has chosen for his realm to learn, one a tier, under way or mastered (Learnings). The other realms choose nothing.
 var learning: Array[Learning] = []
 ## The battles being fought (BattleSystem).
@@ -592,6 +594,7 @@ func to_dict() -> Dictionary:
 		"abandoned_camps": encode_values(StateRecord.save_list(abandoned_camps)),
 		"companies": StateRecord.save_table(companies),
 		"town_walls": encode_values(StateRecord.save_list(town_walls)),
+		"wall_damage": encode_values(StateRecord.save_list(wall_damage)),
 		"learning": encode_values(StateRecord.save_list(learning)),
 		"battles": encode_values(StateRecord.save_list(battles)),
 		"battle_aliases": battle_aliases.duplicate(true),
@@ -665,7 +668,7 @@ const UNSAVED: Array[String] = ["hazards_rev", "contact_refused", "military_inde
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
 const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
-	"prisoner_proposals", "relationships", "sieges", "occupations", "abandoned_camps", "town_walls", "companies", "learning", "arcs",
+	"prisoner_proposals", "relationships", "sieges", "occupations", "abandoned_camps", "town_walls", "wall_damage", "companies", "learning", "arcs",
 	"war_drafts", "war_plans", "recent_outcomes", "town_losses", "town_takes", "ai_hosts", "pending_event", "debate", "inquiry", "month_report", "revolt", "story_hold",
 	"recruitment_projects", "purse_month", "regiments", "foes", "battles", "supply_lines", "army_groups",
 	"battle_orders", "unit_tasks", "army_tasks", "battle_events", "battle_records", "battle_reports", "battle_untold",
@@ -964,6 +967,8 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_table(d.get("companies", {}), s.companies)
 	# Saves from before the crown could wall a town carry none: every town has the pack's works.
 	StateRecord.load_list_or_table(decode_values(d.get("town_walls", {})), s.town_walls, "town")
+	# Nor what a siege left of a wall: every wall is whole.
+	StateRecord.load_list(decode_values(d.get("wall_damage", [])), s.wall_damage)
 	# Nor a choice of what to learn: the king has chosen nothing yet.
 	StateRecord.load_list_or_table(decode_values(d.get("learning", {})), s.learning, "chosen_at")
 	var fought: Array = decode_values(d.get("battles", []))

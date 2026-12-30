@@ -2474,6 +2474,12 @@ msgstr "此处天气 — {what}"
 msgid "card.tip.wound_return"
 msgstr "每月有 {count} 名伤员归队"
 
+msgid "card.wall.breached"
+msgstr "有缺口；{open} 天后合上，{days} 天后完全修好"
+
+msgid "card.wall.damaged"
+msgstr "受损；{days} 天后修好"
+
 msgid "card.wall.in_building"
 msgstr "正在修建，还要 {days} 天"
 

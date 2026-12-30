@@ -108,6 +108,7 @@ func test_an_older_save_s_tables_load_as_lists() -> void:
 		group.id = str(id)
 		s.army_groups.append(group)
 	s.town_walls.append(TownWall.new(town, 3, 90))
+	s.wall_damage.append(WallDamage.new(town, 300, true))
 	s.learning.append(Learning.of(data.learnings["bombard"], 5))
 	s.family_name = "Rex"
 	var now := s.to_dict()

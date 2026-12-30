@@ -127,12 +127,16 @@ static func __say_spy(card: FactCard, repo: DataRepository, state: GameState, at
 		card.say("spy_rides", Msg.make("card.spy.days", {"days": maxi(CourierSystem.days_left(repo, state, spy), 1)}))
 
 
-## The wall the crown pays for: how far it is or since when it stands, and, in an open town of the
+## What a siege left of the walls and when they are mended; else the wall the crown pays for: how far it is or since when it stands, and, in an open town of the
 ## realm's, what a wall needs to be held and the order for one with its price and its days.
 static func __say_wall(card: FactCard.Land, repo: DataRepository, state: GameState) -> void:
 	var town := card.code
 	var wall := TownWall.find(state, town)
-	if wall != null and not wall.stands():
+	var damage := WallDamage.find(state, town)
+	if damage != null and Siege.at_town(state, town) == null:
+		card.say("wall", Msg.make("card.wall.breached" if damage.breach else "card.wall.damaged",
+			{"days": WallMending.days_left(repo, damage), "open": WallMending.days_open(repo, damage)}))
+	elif wall != null and not wall.stands():
 		card.say("wall", Msg.make("card.wall.rests" if Siege.at_town(state, town) != null else "card.wall.in_building",
 			{"days": wall.days_left()}))
 	elif wall != null:

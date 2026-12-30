@@ -3,7 +3,8 @@ extends RefCounted
 ## The side of a besieged town its besiegers go at, for the layer that draws the wall (Map3DLayerWalls.assault): where its
 ## wall is breached, and where the ladders lean in a storm. It is a place beside a regiment (Map3DSiegePosts), clear
 ## of all of them and of the engines so that they do not hide it, and turned to the south as far as it may be, where the map as
-## it opens shows the wall's face. Once chosen it stays while the breach or the storm does, wherever the regiments go.
+## it opens shows the wall's face. Once chosen it stays while the breach or the storm does, wherever the regiments go,
+## and when the siege is over; a breach first seen then opens to the south.
 
 const TURN := 0.1  ## the steps it is sought in round the town, radians
 const CLEAR := 0.45  ## how far from a regiment or an engine it is clear of them, radians
@@ -15,8 +16,15 @@ var __rings: Array[BattleMapView.Ring] = []
 var __waited: Dictionary[String, int] = {}  ## by town
 
 
-func apply_rings(rings: Array[BattleMapView.Ring]) -> void:
-	__rings = rings
+## `breached`: the towns whose walls are still down after their siege, and where they are on the pack.
+func apply_rings(rings: Array[BattleMapView.Ring], breached: Dictionary[String, Vector2] = {}) -> void:
+	__rings = rings.duplicate()
+	for town in breached:
+		var ring := BattleMapView.Ring.new()
+		ring.town = town
+		ring.at_pack = breached[town]
+		ring.breached = true
+		__rings.append(ring)
 
 
 ## One frame, after the posts have their places; true when something changed.

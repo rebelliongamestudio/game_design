@@ -2701,6 +2701,12 @@ msgstr "Weather here — {what}"
 msgid "card.tip.wound_return"
 msgstr "{count} wounded return to the ranks each month"
 
+msgid "card.wall.breached"
+msgstr "breached; the gap closes in {open} days, whole in {days}"
+
+msgid "card.wall.damaged"
+msgstr "damaged; mended in {days} days"
+
 msgid "card.wall.in_building"
 msgstr "in building, {days} days left"
 
