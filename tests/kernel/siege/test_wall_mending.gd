@@ -38,7 +38,7 @@ func _work(count: int) -> void:
 
 
 func _damage() -> WallDamage:
-	return WallDamage.find(s, town)
+	return s.land.town(town).damage
 
 
 func _met() -> Siege:
@@ -80,10 +80,10 @@ func test_a_battered_wall_is_mended_from_where_it_stands() -> void:
 
 func test_a_whole_wall_and_an_open_town_keep_nothing() -> void:
 	_siege(1000, false)
-	assert_eq(s.wall_damage.size(), 0)
+	assert_eq(s.land.battered.size(), 0)
 	town = TownStores.realm_towns(repo, s).filter(func(t: String) -> bool: return TownWalls.works_of(repo, s, t) == "town")[0]
 	_end(SiegeOpening.open(repo, s, town, "raiders", false))
-	assert_eq(s.wall_damage.size(), 0)
+	assert_eq(s.land.battered.size(), 0)
 
 
 func test_a_new_siege_meets_the_walls_as_they_stand() -> void:
@@ -108,7 +108,7 @@ func test_a_wall_battered_again_is_mended_anew() -> void:
 	_work(10)
 	_siege(0, true)
 	assert_eq([_damage().mended, _damage().integrity], [0, 0])
-	assert_eq(s.wall_damage.size(), 1)
+	assert_eq(s.land.battered.size(), 1)
 
 
 ## A host's siege leaves its damage by the host's own way out (EnemyHost.set_mode).
@@ -142,4 +142,4 @@ func test_a_save_keeps_it() -> void:
 	_work(3)
 	var back := SuiteData.reloaded(s)
 	assert_eq(back.to_dict(), s.to_dict())
-	assert_eq(WallDamage.find(back, town).to_dict(), _damage().to_dict())
+	assert_eq(back.land.town(town).damage.to_dict(), _damage().to_dict())

@@ -10,6 +10,7 @@ var near: Array[int] = []            ## the manors within siege_capture_radius_k
 var seat := ""                       ## the regiment that sits in it (ArmySeats); "" for none
 var stock: TownStock = null          ## its strategic stores (TownStores); null for a town with none
 var wall: TownWall = null            ## the wall the crown pays for, in building or standing (TownWalls); null for none
+var damage: WallDamage = null        ## what a siege left of its walls, until they are mended (WallMending); null while they are whole
 var occupation: Occupation = null    ## who took it and holds it now (SiegeSystem); null while its realm has it
 
 
@@ -19,10 +20,11 @@ func clone() -> StateRecord:
 	out.seat = seat
 	out.stock = stock.clone() as TownStock if stock != null else null
 	out.wall = wall.clone() as TownWall if wall != null else null
+	out.damage = damage.clone() as WallDamage if damage != null else null
 	out.occupation = occupation.clone() if occupation != null else null
 	return out
 
 
 func fingerprint() -> int:
-	return hash([super(), seat] + [stock, wall, occupation].map(func(held: StateRecord) -> int:
+	return hash([super(), seat] + [stock, wall, damage, occupation].map(func(held: StateRecord) -> int:
 		return held.fingerprint() if held != null else 0))

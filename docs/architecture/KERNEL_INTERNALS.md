@@ -206,7 +206,8 @@ itself, and what follows is not for them.
   workshop's rate, what stands idle. The land's own functions write it, by cell (`give`, `raise_building`, `begin_work`,
   `set_focus`, …); who may, what it costs and why are the rules' (`MapManors`, `ManorBuildings`, `ManorFocus`). `built`,
   `works_under_way` and `cells_where` give the manors that have some of it.
-- **What a town has stands on it** (`Town`): who sits in it, its stores, the crown's wall, its occupation. The same way:
+- **What a town has stands on it** (`Town`): who sits in it, its stores, the crown's wall, what a siege left of its
+  walls, its occupation. The same way:
   `seat_unit`, `stock_to_fill`, `wall_to_write`, `occupy`, `occupation_to_write`, `end_occupation`. What a day asks of all towns
   at once (`seated`, `stocked`, `occupied`) is kept as they are written. The rules stand in `ArmyGround`, `TownStores`,
   `TownWalls` and `SiegeSystem`.

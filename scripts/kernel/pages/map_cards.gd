@@ -132,7 +132,7 @@ static func __say_spy(card: FactCard, repo: DataRepository, state: GameState, at
 static func __say_wall(card: FactCard.OfLand, repo: DataRepository, state: GameState) -> void:
 	var town := card.code
 	var wall := state.land.town(town).wall
-	var damage := WallDamage.find(state, town)
+	var damage := state.land.town(town).damage
 	if damage != null and Siege.at_town(state, town) == null:
 		card.say("wall", Msg.make("card.wall.breached" if damage.breach else "card.wall.damaged",
 			{"days": WallMending.days_left(repo, damage), "open": WallMending.days_open(repo, damage)}))

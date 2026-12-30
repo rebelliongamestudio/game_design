@@ -232,12 +232,15 @@ func __work_a_town(town: String) -> void:
 	if randi() % 2 == 0:
 		land.begin_wall(TownWall.new(town, randi() % 9, 90))
 		land.wall_to_write(town).work(4)
+		land.batter(WallDamage.new(town, randi() % 900))
+		land.damage_to_write(town).work(30, 500)
 	if randi() % 2 == 0:
 		land.occupy(Occupation.make(town, "a", "b", "Harrow", "", "", randi() % 9, {"1": "Rex"}))
 		land.occupation_to_write(town).count_day()
 	if randi() % 3 == 0:
 		land.seat_unit(town, "")
 		land.drop_stock(town)
+		land.mend(town)
 		land.end_occupation(town)
 
 
@@ -258,8 +261,8 @@ func __work_a_manor(cell: int) -> void:
 
 func __check_both_ways() -> void:
 	for town in land.towns:   # what is kept of all towns at once says what each says
-		assert_eq([land.seated.get(town.code, ""), town.id in land.stocked, town.id in land.occupied],
-			[town.seat, town.stock != null, town.occupation != null], town.code)
+		assert_eq([land.seated.get(town.code, ""), town.id in land.stocked, town.id in land.occupied, town.id in land.battered],
+			[town.seat, town.stock != null, town.occupation != null, town.damage != null], town.code)
 	for list: Array in [land.realms, land.provinces, land.towns, land.manors]:
 		for place: Place in list:
 			assert_same(land.at(place.id), place)
