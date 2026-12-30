@@ -10,6 +10,7 @@ static var last_error: Variant = ""   # a message (a diagnostic), or ""
 
 ## A fresh reign from `seed_value`, or null with last_error set.
 static func new_campaign(data: DataRepository, seed_value: int) -> GameState:
+	NewsRegister.open()
 	last_error = ""
 	var split := ArmySplit.opening_sources(data)
 	if not split.is_ok():

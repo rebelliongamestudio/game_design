@@ -296,7 +296,9 @@ fifth.
 1. **`StateTx`** (`state_tx.gd`): all-or-nothing for one operation. `work` is a copy of the
    state (§3.3) that shares its records. A commit puts the named fields of `work`, and every
    table of records in which one was written, into the live state; a transaction that ends
-   without one, or is dropped, has changed nothing. A commit over another one made since the
+   without one, or is dropped, has changed nothing. Where news was posted in `work` (§5.1), a commit
+   brings every field that changed, named or not; anywhere else the test suite reports a field that was
+   written and is neither named nor carried over by hand. A commit over another one made since the
    transaction began is an error. Used by orders (`ActionSystem`, `BattleOrders`,
    `RecruitmentSystem`, `PrisonerDisposition`), wound recovery in battle, reorganization and
    bootstrap.
@@ -319,6 +321,43 @@ fifth.
 4. **Reason logs**: `world_log`, `territory_log`, `manor_log`, `opinion_log`,
    `attribute_log`, `development_log`, `army_group_log`, each a list of `Change.Entry`
    (`ChangeLog`). They record why, not how to undo.
+
+### 5.1 What has happened: the bus
+
+A subject that needs an answer calls one that stands below it. What has *happened* it tells on the bus
+(`NewsBus.post(repo, state, news)`), and knows nobody who listens. The parts, all in `base/`:
+
+| Class | What it is |
+|---|---|
+| `News` | one thing that has happened: a class with its fields, numbers and codes. It carries the day, and how far the day had come |
+| `NewsListener` | a subject that hears: its name, and what it does when it is woken. It holds nothing |
+| `NewsTable` | who hears of what, and how. The game's own is `NewsRegister` (`month/`), which may name every subject |
+| `NewsBox` | the inboxes, `state.news_box`: saved rows, absent from a save while nothing waits |
+
+**Two ways to hear.** `WAKE`: a later reader of what the subject keeps would be wrong, so it is woken at once, in the
+order the table gives the subjects (the day's), never in the order of a row. `ON_TURN`: it finds the news in its
+inbox when its turn in the day comes (`NewsBus.collect`), which empties it. The listener decides which, not the one
+who posts.
+
+**What a post does.** The inboxes are filled, then the woken change their data, then what those posted in their turn
+goes the same way, first come first served. When the first `post` returns all of it is done. A `post` by one who has
+just been woken only waits its turn: nothing has come of it yet when it returns. A chain of more than `MAX_CHAIN`
+is an error that says how it came about.
+
+**Rules.**
+
+1. Who posts has finished his own change.
+2. Who is woken changes his own subject's data alone; to have another's changed he posts.
+3. Who is woken never stops to ask the player. He notes it down and asks when his turn comes.
+4. News that no row knows, and news posted while no table is in use, are errors. `NewsRegister.open` puts the game's
+   table in use; the kernel, the engine and the factory of campaigns call it.
+5. How things stand is no news: it is read.
+
+**Copies.** The bus keeps nothing of a reign, so what is posted into a copy is told there alone, inboxes included,
+even while the state it was copied from is in the middle of telling something.
+
+To add a thing that can happen: a class of `News` and a row in `NewsRegister`. `tests/kernel/base/test_news_bus.gd`
+fails for a class that stands in no row, and for a row nobody hears.
 
 ## 6. One day
 

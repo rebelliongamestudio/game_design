@@ -62,6 +62,7 @@ var __fair_horse := 0
 var __fair_foot := 0
 
 func _init(d: DataRepository) -> void:
+	NewsRegister.open()
 	data = d
 	actions = ActionSystem.new(d)
 	suggestions = SuggestionGenerator.new(d, actions)
