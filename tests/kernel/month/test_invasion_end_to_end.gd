@@ -362,7 +362,7 @@ func test_weak_defence_loses_the_town_and_the_campaign_plays_on() -> void:
 	assert_eq(int(d["gold"]), gold, "treasury × battle_defeat_treasury_permille / 1000")
 	var morale := mini(int(repo.bal("battle_defeat_morale")), int(before["content"]))
 	assert_eq(int(d["morale"]), morale, "battle_defeat_morale points of contentment")
-	var lines: Array = s.world_log.filter(func(l: Change.Entry) -> bool:
+	var lines: Array = s.realm.world_log.filter(func(l: Change.Entry) -> bool:
 		return String(l.source) == "defeat" and Words.text(NameAnswers.of(repo, s), l.reason).contains("lost " + label + " to "))
 	var paths: Array = lines.map(func(l: Change.Entry) -> String: return String(l.about))
 	assert_eq(paths, ["metrics.treasury", "metrics.peasant_contentment"], "one ledger line each")
@@ -418,7 +418,7 @@ func test_strong_walled_defence_holds_and_forces_supply_retreat() -> void:
 	assert_true(s.manor_log.filter(func(l: Change.Entry) -> bool:
 		return Words.text(NameAnswers.of(repo, s), l.reason).ends_with(": siege of " + label)).is_empty(), "no target manor captured")
 	assert_true(s.town_losses.filter(func(l: TownTake.Loss) -> bool: return l.town == town).is_empty(), "no target loss paid")
-	assert_true((s.world_log as Array).filter(func(l: Change.Entry) -> bool:
+	assert_true((s.realm.world_log as Array).filter(func(l: Change.Entry) -> bool:
 		return String(l.source) == "defeat" and Words.text(NameAnswers.of(repo, s), l.reason).contains("lost " + label + " to ")).is_empty(), "no target defeat line")
 	assert_eq(int(seen["hungry"]), 0, "the garrison never starved")
 	assert_gt(int(seen["lifted"]), 0, "the siege is lifted")

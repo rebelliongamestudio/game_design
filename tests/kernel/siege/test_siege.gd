@@ -1322,7 +1322,7 @@ func test_a_siege_on_the_day_loop_wears_down_storms_and_takes_the_town() -> void
 	assert_gt(int(legacy.run.fell), 0, "the control is also a weak-garrison victory")
 	Play.no_terms(repo)
 	var before := _personnel_totals(s)
-	var first_line := s.world_log.size()
+	var first_line := s.realm.world_log.size()
 	var run := _siege_run(engine, s, 25)
 	var main := _host("main")
 	assert_gt(int(run["begun"]), 0, "the host sat down before the town")
@@ -1343,7 +1343,7 @@ func test_a_siege_on_the_day_loop_wears_down_storms_and_takes_the_town() -> void
 	assert_eq(after.initial, before.initial + elsewhere, "no new personnel in this siege")
 	assert_eq(int(after.fit) + int(after.wounded) + int(after.captured_current) + int(after.dead) + int(after.released), int(after.initial))
 	var charged_deaths := 0
-	for line: Change.Entry in s.world_log.slice(first_line):
+	for line: Change.Entry in s.realm.world_log.slice(first_line):
 		var path := line.about.split(".")
 		if path.size() != 4 or path[0] != "economy" or path[1] != "provinces" \
 				or not path[3] in WorldField.PEOPLE or line.delta >= 0:

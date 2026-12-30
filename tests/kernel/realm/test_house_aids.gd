@@ -64,7 +64,7 @@ func test_the_aids_ledger_line_carries_the_gold_raised() -> void:
 func test_the_knighting_aid_is_once_a_reign() -> void:
 	_rich_houses()
 	sys.execute(_ask("knight"), s)
-	assert_eq(s.aids_asked, ["knight"])
+	assert_eq(s.realm.aids_asked, ["knight"])
 	assert_eq(_refused("knight"), "order.refused.aid_asked")
 
 func test_an_aid_outside_custom_costs_every_house_fifteen() -> void:
@@ -75,8 +75,8 @@ func test_an_aid_outside_custom_costs_every_house_fifteen() -> void:
 	sys.execute(_ask("other"), s)
 	for family: String in HouseContract.houses(data, s):
 		assert_eq(_memory(family), int(before[family]) - 15)
-	assert_eq(s.aids_asked, [], "it is none of custom's")
-	assert_eq(s.aids_outside, [s.tick])
+	assert_eq(s.realm.aids_asked, [], "it is none of custom's")
+	assert_eq(s.realm.aids_outside, [s.tick])
 
 func test_an_aid_outside_custom_may_be_asked_once_a_year() -> void:
 	_rich_houses()
@@ -90,13 +90,13 @@ func test_an_aid_outside_custom_may_be_asked_once_a_year() -> void:
 
 func test_each_within_three_years_of_the_last_costs_twice_as_much() -> void:
 	assert_eq(HouseContract.aid_price(data, s), -15)
-	s.aids_outside.assign([s.tick - 36])
+	s.realm.aids_outside.assign([s.tick - 36])
 	assert_eq(HouseContract.aid_price(data, s), -30, "three years to the month")
-	s.aids_outside.assign([s.tick - 37])
+	s.realm.aids_outside.assign([s.tick - 37])
 	assert_eq(HouseContract.aid_price(data, s), -15, "forgotten")
-	s.aids_outside.assign([s.tick - 60, s.tick - 30])
+	s.realm.aids_outside.assign([s.tick - 60, s.tick - 30])
 	assert_eq(HouseContract.aid_price(data, s), -60, "an unbroken row")
-	s.aids_outside.assign([s.tick - 48, s.tick - 36, s.tick - 24, s.tick - 12])
+	s.realm.aids_outside.assign([s.tick - 48, s.tick - 36, s.tick - 24, s.tick - 12])
 	assert_eq(HouseContract.aid_price(data, s), -100, "no house can think worse than that")
 
 func test_the_second_aid_costs_the_houses_thirty_and_the_page_says_so() -> void:
@@ -173,8 +173,8 @@ func test_the_asked_aids_survive_a_save() -> void:
 	sys.execute(_ask("knight"), s)
 	sys.execute(_ask("other"), s)
 	var back := SuiteData.reloaded(s)
-	assert_eq(back.aids_asked, ["knight"])
-	assert_eq(back.aids_outside, [s.tick])
+	assert_eq(back.realm.aids_asked, ["knight"])
+	assert_eq(back.realm.aids_outside, [s.tick])
 
 func test_every_occasion_has_its_words() -> void:
 	for occasion: String in HouseContract.AID_OCCASIONS:

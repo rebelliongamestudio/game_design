@@ -76,7 +76,7 @@ func test_a_house_with_an_open_member_goes_over_with_its_land() -> void:
 	assert_eq(HouseContract.houses(data, s).filter(func(h: String) -> bool: return h in [ASHVALE, HARROW]), [])
 	assert_eq(s.revolt.seat, data.provinces[lands[ASHVALE][0]].capital_burg)
 	assert_eq(s.revolt.day, s.absolute_day())
-	assert_eq(s.factions[PARTY].stage, "open_revolt")
+	assert_eq(s.realm.factions[PARTY].stage, "open_revolt")
 
 
 func test_the_most_committed_house_has_the_seat() -> void:
@@ -110,7 +110,7 @@ func test_a_hidden_member_comes_into_the_open_only_when_sure() -> void:
 	__party([CORINA, "?" + QUEEN, "?" + EDGAR])
 	FactionSystem.commit(s, PARTY, QUEEN, -15, "in two minds")
 	Revolts.open(data, s, PARTY)
-	var f := s.factions[PARTY]
+	var f := s.realm.factions[PARTY]
 	assert_false(f.members[EDGAR].hidden)
 	assert_true(f.members[QUEEN].hidden, "at 55 she keeps still")
 	assert_eq(s.revolt.houses, [ASHVALE, HARROW] as Array[String], "not Weighhouse")
@@ -203,8 +203,8 @@ func test_the_rebels_leave_the_court_and_their_seats() -> void:
 	for who: String in [DUKE, CORINA, "char_chancellor", AYMER]:
 		assert_has(s.characters[who].flags, Character.WENT_OVER, who)
 	assert_false("char_chancellor" in s.council.values())
-	assert_true(s.factions[PARTY].members.has(CORINA))
-	assert_false(s.factions[PARTY].members.has(AYMER), "he goes with his father and stands in nothing")
+	assert_true(s.realm.factions[PARTY].members.has(CORINA))
+	assert_false(s.realm.factions[PARTY].members.has(AYMER), "he goes with his father and stands in nothing")
 
 
 func test_the_dukes_son_stays_when_the_king_has_him() -> void:
@@ -223,7 +223,7 @@ func test_the_officers() -> void:
 		for id: String in UnitRoster.cohort_ids_of(s, code):
 			var place := s.military_cohorts[id]
 			if data.commissions.has(place.person_id) and data.commissions[place.person_id].story_cast and place.held() > 0:
-				assert_true(s.factions[PARTY].members.has(place.person_id), place.person_id)
+				assert_true(s.realm.factions[PARTY].members.has(place.person_id), place.person_id)
 	for code in __rebels():
 		var leader := UnitRoster.commander_of(s, code)
 		if leader != "":
@@ -260,13 +260,13 @@ func test_a_nora_without_the_west_brings_the_regiment_she_led() -> void:
 ## No month moves the stage of a party in arms, or draws anybody in, and it takes no offers.
 func test_the_party_stands_while_the_war_lasts() -> void:
 	__rise()
-	var who := s.factions[PARTY].member_ids()
+	var who := s.realm.factions[PARTY].member_ids()
 	Faction.edit_of(s, PARTY).heard["petition"] = 1
 	for i in 3:
 		s.tick += 1
 		FactionCourse.settle_month(data, s)
-	assert_eq(s.factions[PARTY].stage, "open_revolt")
-	assert_eq(s.factions[PARTY].member_ids(), who)
+	assert_eq(s.realm.factions[PARTY].stage, "open_revolt")
+	assert_eq(s.realm.factions[PARTY].member_ids(), who)
 	var label := data.factions[PARTY].label
 	assert_eq(CrownOrders.of(data, s, ActionRequest.make(FactionOrders.NEGOTIATE, {"faction": label, "terms": "all"})).refusal(0.0)["key"], "order.refused.faction_in_arms")
 	assert_eq(FactionOrders.split_refusal(data, s, {"faction": label, "character": CORINA})["key"], "order.refused.faction_in_arms")

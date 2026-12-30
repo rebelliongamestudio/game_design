@@ -50,7 +50,7 @@ static func __law_said(_repo: DataRepository, law: String, value: String) -> Dic
 ## A faction's stage (FactionSystem): where it stands, those of its members the king
 ## can see, what each of their houses keeps from the crown, and, where it may go further, how it does and from when. About the faction.
 static func faction_stage(repo: DataRepository, state: GameState, faction: String) -> Missive:
-	var f := state.factions[faction]
+	var f := state.realm.factions[faction]
 	var seen: Array = f.member_ids().filter(func(who: String) -> bool: return not f.members[who].hidden)
 	var facts: Array[Missive.Fact] = [Missive.Said.new("stage", Msg.make("letter.label.faction_stage"), repo.faction_stages[f.stage].named()),
 		Missive.Said.new("members", Msg.make("letter.label.faction_members"), Msg.make("words.items",

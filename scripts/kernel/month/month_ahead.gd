@@ -54,7 +54,7 @@ func step() -> bool:
 	if not __pieces.is_empty():
 		return false
 	for purse: String in Purses.ALL:
-		var month: PurseMonth = __tx.work.purse_month.get(purse)
+		var month: PurseMonth = __tx.work.realm.purse_month.get(purse)
 		brings[purse] = roundi(month.gained()) if month != null else 0
 	unpaid = __owed(__tx.work)
 	__tx.rollback()
@@ -78,7 +78,7 @@ static func __days_to_come(repo: DataRepository, work: GameState) -> void:
 ## first at what the month closed last moved a day. With no month lived, a day of this one's so far.
 static func __a_day(state: GameState, purse: String, why: String) -> float:
 	var gone := state.day - 1
-	var sum := __moved(state.purse_month.get(purse), why)
+	var sum := __moved(state.realm.purse_month.get(purse), why)
 	if has_lived_a_month(state) and state.month_report != null:
 		var before := __moved(state.month_report.purses.get(purse), why)
 		return (sum + before * (Calendar.DAYS_PER_TICK - gone) / Calendar.DAYS_PER_TICK) / Calendar.DAYS_PER_TICK

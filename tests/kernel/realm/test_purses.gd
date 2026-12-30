@@ -27,23 +27,23 @@ func __assert_told(before: Dictionary, months: Dictionary[String, PurseMonth], a
 
 func test_a_move_is_counted_under_its_reason_and_the_kings_orders_apart() -> void:
 	var s := CampaignFactory.new_campaign(repo, 42)
-	assert_true(s.purse_month.is_empty(), "the founding is no month's gain")
+	assert_true(s.realm.purse_month.is_empty(), "the founding is no month's gain")
 	var start := __figures(s)
 	Purses.move(s, "treasury", -3.0, Msg.make("world.month.carters"))
 	Purses.move(s, "treasury", -4.0, Msg.make("world.month.carters"))
 	Purses.move(s, "treasury", -800.0, "a gift", true)
 	Purses.put(s, "grain", 12.0, Msg.make("world.month.ration"))
 	Purses.move(s, "unrest", 5.0, "a riot")
-	var month := s.purse_month["treasury"]
+	var month := s.realm.purse_month["treasury"]
 	assert_eq(month.lines.size(), 1, "one line a reason")
 	assert_eq(month.gained(), -7.0, "the month without the king's own orders")
 	assert_eq(month.moved(), -807.0)
 	assert_eq(month.ordered[0].reason, "a gift")
-	assert_false(s.purse_month.has("unrest"), "only the six purses are counted")
-	__assert_told(start, s.purse_month, s, "after the moves")
+	assert_false(s.realm.purse_month.has("unrest"), "only the six purses are counted")
+	__assert_told(start, s.realm.purse_month, s, "after the moves")
 	var closed := Purses.close_month(s)
 	assert_eq(closed["treasury"], month)
-	assert_true(s.purse_month.is_empty(), "the count begins again")
+	assert_true(s.realm.purse_month.is_empty(), "the count begins again")
 
 
 func test_a_copy_counts_for_itself() -> void:
@@ -51,8 +51,8 @@ func test_a_copy_counts_for_itself() -> void:
 	Purses.move(s, "treasury", -3.0, Msg.make("world.month.carters"))
 	var trial := s.copy()
 	Purses.move(trial, "treasury", -4.0, Msg.make("world.month.carters"))
-	assert_eq(s.purse_month["treasury"].moved(), -3.0)
-	assert_eq(trial.purse_month["treasury"].moved(), -7.0)
+	assert_eq(s.realm.purse_month["treasury"].moved(), -3.0)
+	assert_eq(trial.realm.purse_month["treasury"].moved(), -7.0)
 
 
 ## Months of a reign with the host in the field, a gift among them; one month is saved and loaded in its middle.

@@ -40,8 +40,8 @@ func test_reads_fall_through_from_override_to_pack() -> void:
 	assert_true(out.moved(), str(out.refused))
 	assert_eq(int(WorldFigures.value_of(data, state, path)), men["infantry"] - 100, "override")
 	assert_eq(state.world.size(), 1, "only the moved field is stored")
-	assert_eq(String(state.world_log[0].reason), "a skirmish")
-	assert_eq(String(state.world_log[0].source), "test")
+	assert_eq(String(state.realm.world_log[0].reason), "a skirmish")
+	assert_eq(String(state.realm.world_log[0].source), "test")
 
 func test_alias_reads_and_writes_the_metric() -> void:
 	state.metrics["treasury"] = 300.0
@@ -77,7 +77,7 @@ func test_unlisted_path_and_empty_reason_are_refused() -> void:
 	assert_false(WorldLedger.apply(data, state, "metrics.grain", 1.0, "  ", "test").moved())
 	assert_false(WorldLedger.apply(data, state, "political.diplomacy.a>b.stance", 1.0, "why",
 		"test").moved(), "an enum is not numeric")
-	assert_true(state.world_log.is_empty(), "nothing refused is logged")
+	assert_true(state.realm.world_log.is_empty(), "nothing refused is logged")
 
 func test_opinion_and_attribute_paths_go_through_the_character_logs() -> void:
 	var before: int = state.characters["char_marshal"].opinion
@@ -138,7 +138,7 @@ func test_overrides_survive_a_save_round_trip() -> void:
 	var back := SuiteData.reloaded(state)
 	assert_eq(int(WorldFigures.value_of(data, back, "military.kingdoms.player_realm.cavalry")),
 		int(WorldFigures.value_of(data, state, "military.kingdoms.player_realm.cavalry")))
-	assert_eq(back.world_log.size(), 1)
+	assert_eq(back.realm.world_log.size(), 1)
 
 func test_prompt_catalog_lists_writable_fields_with_caps() -> void:
 	var cat := WorldLedger.prompt_catalog(data, state)

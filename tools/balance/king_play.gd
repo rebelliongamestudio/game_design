@@ -1119,8 +1119,8 @@ func __full_row() -> Dictionary:
 	for family: String in HouseContract.houses(repo, s):
 		houses[family] = HouseContract.regard(repo, s, family)
 	var stages := {}
-	for faction: String in s.factions:
-		stages[faction] = s.factions[faction].stage if s.factions[faction].stands() else "over"
+	for faction: String in s.realm.factions:
+		stages[faction] = s.realm.factions[faction].stage if s.realm.factions[faction].stands() else "over"
 	var laws := {}
 	for law in LawRule.codes_on(repo, "economy") + LawRule.codes_on(repo, "politics"):
 		laws[law] = LawSystem.decreed(repo, s, law)

@@ -101,7 +101,7 @@ func _modes(events: Array[HostNews], host: String, mode: String) -> Array:
 
 
 func _last_log(s: GameState) -> Change.Entry:
-	return Change.Entry.new() if s.world_log.is_empty() else s.world_log[-1]
+	return Change.Entry.new() if s.realm.world_log.is_empty() else s.realm.world_log[-1]
 
 
 ## --- the take (whole gold, capped) ---------------------------------------------
@@ -408,10 +408,10 @@ func test_routed_raider_with_no_plunder_yields_nothing() -> void:
 	var events := _rout_the_raiders(s, h)
 	s.ai_hosts[h].plunder = 0
 	var strategic := float(s.metrics["strategic"])
-	var logged := s.world_log.size()
+	var logged := s.realm.world_log.size()
 	assert_eq(Play.spoils_paid(repo, s).size(), 0, "nothing taken, nothing to give back")
 	assert_eq(float(s.metrics["strategic"]), strategic)
-	assert_eq(s.world_log.size(), logged, "no empty ledger line")
+	assert_eq(s.realm.world_log.size(), logged, "no empty ledger line")
 
 
 ## --- a stripped manor ------------------------------------------------------------------

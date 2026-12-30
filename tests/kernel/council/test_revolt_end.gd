@@ -168,7 +168,7 @@ func test_a_town_taken_buys_time() -> void:
 func test_a_house_that_comes_home_buys_time() -> void:
 	__pass(100)
 	var family: String = s.revolt.houses[-1]
-	for who in s.factions[PARTY].member_ids():
+	for who in s.realm.factions[PARTY].member_ids():
 		if (s.characters[who] as Character).family_name == family:
 			Faction.edit_of(s, PARTY).members.erase(who)
 	assert_eq(__judged()[0], "")
@@ -181,7 +181,7 @@ func test_a_house_that_comes_home_buys_time() -> void:
 ## Each lord who rose goes less far for a field their host lost; the Duke, who has no house in arms, as before.
 ## A storm that a town threw back is no such field.
 func test_a_lost_field_costs_the_lords_heart() -> void:
-	var f := s.factions[PARTY]
+	var f := s.realm.factions[PARTY]
 	var before := {}
 	for who in f.member_ids():
 		before[who] = f.members[who].commitment
@@ -210,7 +210,7 @@ func __lose_a_battle(town: String, side: String) -> void:
 ## Who goes less far than `before`, and by how much.
 func __fallen(before: Dictionary) -> Array:
 	return before.keys().map(func(who: String) -> Array:
-		return [who, s.factions[PARTY].members[who].commitment - int(before[who])]).filter(func(e: Array) -> bool: return e[1] != 0)
+		return [who, s.realm.factions[PARTY].members[who].commitment - int(before[who])]).filter(func(e: Array) -> bool: return e[1] != 0)
 
 
 func test_a_letter_tells_of_the_end() -> void:
@@ -238,7 +238,7 @@ func test_the_letter_of_the_end_offers_no_bargain() -> void:
 	Revolts.end(repo, s, Revolt.WON, Msg.make("revolt.reason.no_army"))
 	var letter: Missive = s.post.missives[-1]
 	Faction.edit_of(s, PARTY).stage = "conspiracy"
-	s.factions[PARTY].heard[repo.factions[PARTY].bargain_after] = 1
+	s.realm.factions[PARTY].heard[repo.factions[PARTY].bargain_after] = 1
 	assert_gt(FactionOrders.offers(repo, s, PARTY).size(), 0, "the faction's own page does")
 	assert_eq(MissiveBoard.orders_of(repo, s, letter).size(), 0)
 
@@ -314,12 +314,12 @@ func test_what_the_story_can_do() -> void:
 	assert_eq([s.revolt.verdict, s.revolt.reason], [Revolt.LOST, "he signed"])
 	assert_eq(EventEffects.apply("revolt_end:won:too late", s, repo), [] as Array[Effect])
 	FactionCourse.settle_month(repo, s)
-	assert_eq(s.factions[PARTY].stage, FactionStage.OPEN_REVOLT, "it has won, and does not fall back")
+	assert_eq(s.realm.factions[PARTY].stage, FactionStage.OPEN_REVOLT, "it has won, and does not fall back")
 	EventEffects.apply("faction_depose:half_brother:he won", s, repo)
-	assert_eq(s.factions[PARTY].stage, "deposition")
+	assert_eq(s.realm.factions[PARTY].stage, "deposition")
 	assert_true(TriggerDsl.evaluate("faction>=half_brother:deposition", s, repo))
 	FactionCourse.settle_month(repo, s)
-	assert_eq(s.factions[PARTY].stage, "deposition")
+	assert_eq(s.realm.factions[PARTY].stage, "deposition")
 	assert_eq(StateRules.broken(repo, s, false), [] as Array[String])
 
 

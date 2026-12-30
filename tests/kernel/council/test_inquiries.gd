@@ -105,7 +105,7 @@ func test_the_order_is_paid_and_saves_who_and_when_and_no_more() -> void:
 	assert_eq(gold - float(s.metrics["treasury"]), 15.0)
 	assert_eq(s.to_dict()["inquiry"], GameState.encode_values({"who": QUEEN,
 		"due_day": s.absolute_day() + int(data.bal("inquiry_days"))}))
-	assert_true(s.factions[PARTY].members[QUEEN].hidden, "nothing is known before the letter")
+	assert_true(s.realm.factions[PARTY].members[QUEEN].hidden, "nothing is known before the letter")
 
 
 func test_the_letter_comes_on_its_day() -> void:
@@ -128,7 +128,7 @@ func test_a_hidden_member_is_found_and_seen_from_then_on() -> void:
 	assert_eq(letter.column, "credible")
 	assert_has(__says(letter), "letter.inquiry.stands")
 	assert_has(__says(letter), "letter.inquiry.for_sale")
-	assert_false(s.factions[PARTY].members[QUEEN].hidden)
+	assert_false(s.realm.factions[PARTY].members[QUEEN].hidden)
 	assert_eq(__split_why(QUEEN), "")
 	var line: Faction.Line = FactionCourse.known_log(data, s, PARTY).back()
 	assert_eq([line.kind, line.who, line.reason["params"]["character"]], ["found", QUEEN, QUILL], "the log says who found her")
@@ -146,7 +146,7 @@ func __split_why(who: String) -> String:
 func test_one_the_king_knew_of_is_told_as_known() -> void:
 	__quill(60)
 	assert_has(__says(__letter_on(EDGAR)), "letter.inquiry.stands_known")
-	assert_eq(s.factions[PARTY].log.filter(func(line: Faction.Line) -> bool: return line.kind == Faction.Line.FOUND).size(), 0)
+	assert_eq(s.realm.factions[PARTY].log.filter(func(line: Faction.Line) -> bool: return line.kind == Faction.Line.FOUND).size(), 0)
 
 
 ## A loyal member is no contradiction: the letter tells the faction first, then says "even so".
@@ -174,7 +174,7 @@ func test_a_member_of_an_unknown_faction_brings_word_of_it() -> void:
 	Faction.edit_of(s, PARTY).told = ""
 	Faction.edit_of(s, PARTY).heard.clear()
 	assert_has(__says(__letter_on(EDGAR)), "letter.inquiry.stands")
-	assert_eq(s.factions[PARTY].told, "petition")
+	assert_eq(s.realm.factions[PARTY].told, "petition")
 	assert_eq(FactionSystem.known_of(data, s, EDGAR), [PARTY])
 
 
@@ -189,7 +189,7 @@ func test_a_poor_spymaster_cannot_say() -> void:
 		told.append(__says(letter).filter(func(key: String) -> bool: return key != "letter.inquiry.heard"))
 	assert_eq(told[0], ["letter.inquiry.unclear"])
 	assert_eq(told[0], told[1])
-	assert_true(s.factions[PARTY].members[QUEEN].hidden)
+	assert_true(s.realm.factions[PARTY].members[QUEEN].hidden)
 
 
 ## One who stands in the faction himself writes what an honest man writes of one who is in none.
@@ -201,7 +201,7 @@ func test_a_spymaster_of_the_same_faction_finds_nothing() -> void:
 	assert_has(__says(letter), "letter.inquiry.nothing")
 	assert_eq(letter.column, "credible")
 	assert_eq(letter.orders, [] as Array[OrderOffer])
-	assert_true(s.factions[PARTY].members[QUEEN].hidden)
+	assert_true(s.realm.factions[PARTY].members[QUEEN].hidden)
 
 
 ## Skill and loyalty both make him surer: over the same rolls, more of the letters are.
@@ -272,7 +272,7 @@ func test_a_save_in_the_middle_changes_nothing() -> void:
 		engine.resolve_day(s)
 		again.resolve_day(loaded)
 	assert_null(s.court.inquiry)
-	assert_false(s.factions[PARTY].members[QUEEN].hidden, "found as the days ran")
+	assert_false(s.realm.factions[PARTY].members[QUEEN].hidden, "found as the days ran")
 	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(s))
 	var older := s.to_dict()
 	older.erase("inquiry")

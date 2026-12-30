@@ -498,5 +498,5 @@ static func _nobles(state: GameState, code: String) -> int:
 	return total
 
 static func _commit(tx: StateTx) -> void:
-	tx.commit(["military_rosters", "military_cohorts", "military_events", "metrics", "purse_month", "world", "world_log", "army_roster", "regiments"])
+	tx.commit(["military_rosters", "military_cohorts", "military_events", "metrics", "world", "army_roster", "regiments"])
 	LawSystem.commit_scopes(tx.live, tx.work)

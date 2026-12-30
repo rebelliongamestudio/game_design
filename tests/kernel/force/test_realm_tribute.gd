@@ -139,7 +139,7 @@ func test_tribute_is_paid_after_the_mens_pay() -> void:
 		var out: DayReply = _run(k, &"advance_day")
 		assert_eq(out.status, "complete", "the day %d plays through" % d)
 	var wages := 0
-	for line in k.state.world_log:
+	for line in k.state.realm.world_log:
 		if line.source.begins_with("military_wages:"):
 			wages -= int(line.delta)
 	assert_gt(wages, 0, "the crown paid its men this month")

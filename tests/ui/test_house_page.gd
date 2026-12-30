@@ -597,7 +597,7 @@ func test_a_house_in_a_faction_says_so_and_can_be_bought_away() -> void:
 	assert_false(buy.disabled, buy.tooltip_text)
 	assert_string_contains(buy.text.to_lower(), "lord edgar")
 	await _give(p, "FACTION_SPLIT")
-	assert_false(_state().factions["half_brother"].members.has("char_lord_edgar"))
+	assert_false(_state().realm.factions["half_brother"].members.has("char_lord_edgar"))
 	assert_null(_order(p, "FACTION_SPLIT"), "the page drawn again")
 
 

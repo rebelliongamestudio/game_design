@@ -155,10 +155,10 @@ func params_of(code: String, state: GameState) -> Dictionary:
 			if side == state.court.debate.opposes and state.court.debate.law != "" and rng.randf() < 0.5:
 				return {"side": side, "withdraw": true}
 			return {"side": side}
-		"FACTION_NEGOTIATE": return {"faction": of(state.factions.keys()), "terms": of([FactionOrders.ALL, FactionOrders.PART])}
+		"FACTION_NEGOTIATE": return {"faction": of(state.realm.factions.keys()), "terms": of([FactionOrders.ALL, FactionOrders.PART])}
 		"FACTION_SPLIT":
-			var party: String = of(state.factions.keys())
-			return {"faction": party, "character": of(state.factions[party].member_ids()) if party != "" else ""}
+			var party: String = of(state.realm.factions.keys())
+			return {"faction": party, "character": of(state.realm.factions[party].member_ids()) if party != "" else ""}
 		"RECRUIT_COURTIER":
 			var asked: SeatCandidate = of(repo.candidates)
 			return {"seat": asked.seat, "candidate": asked.candidate}

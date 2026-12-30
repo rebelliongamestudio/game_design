@@ -125,7 +125,7 @@ func test_a_war_without_end_closes_in_month_40() -> void:
 
 func test_a_reign_without_a_war_closes_in_month_36() -> void:
 	s.revolt = null
-	s.factions.erase(PARTY)
+	s.realm.factions.erase(PARTY)
 	var pages := __closed(__play(34, 42, {}))
 	assert_eq(pages.keys(), [36])
 	assert_eq((pages[36] as Array)[-1], "c0_40np")

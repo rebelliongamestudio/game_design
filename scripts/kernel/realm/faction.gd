@@ -1,7 +1,7 @@
 class_name Faction
 extends StateRecord
 ## One faction founded this reign: the stage it stands at, who stands in it and how
-## far each will go. `state.factions` holds faction_id -> Faction; whoever writes one takes it
+## far each will go. `state.realm.factions` holds faction_id -> Faction; whoever writes one takes it
 ## with `edit_of`, FactionSystem and FactionCourse alone. A StateRecord
 ## (docs/architecture/KERNEL_INTERNALS.md §4). Its power and its cohesion are worked out when they
 ## are asked for (FactionCourse.power_of).
@@ -48,9 +48,7 @@ var log: Array[Line] = []      # the oldest first
 
 ## The faction to write.
 static func edit_of(state: GameState, faction: String) -> Faction:
-	var f: Faction = StateRecord.edit(state.factions, faction)
-	f.touch()
-	return f
+	return state.realm.faction_to_write(faction)
 
 
 func stands() -> bool:

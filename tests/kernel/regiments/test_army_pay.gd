@@ -179,7 +179,7 @@ func test_the_month_is_settled_once_and_survives_a_save() -> void:
 	assert_eq(ArmyPay.settle_month(data, s).crown, 125)
 	assert_eq(int(s.metrics["treasury"]), 875)
 	var found := false
-	for line in s.world_log:
+	for line in s.realm.world_log:
 		if line.source == "military_wages:2":
 			found = true
 			assert_false(Msg.is_blank(line.reason))

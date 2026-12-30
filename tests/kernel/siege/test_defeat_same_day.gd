@@ -20,7 +20,7 @@ func before_each() -> void:
 	s.court.event_state_to_write().scheduled = [] as Array[EventState.Beat]
 	FactionSystem.found(data, s, PARTY, "obstruction", 70, ["char_lady_corina", "char_lord_edgar"])
 	assert_true(Revolts.open(data, s, PARTY))
-	s.factions[PARTY].heard = {"petition": 20, "obstruction": 27, "open_revolt": 33}
+	s.realm.factions[PARTY].heard = {"petition": 20, "obstruction": 27, "open_revolt": 33}
 
 
 ## The realm waits no longer for the king.

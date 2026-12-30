@@ -56,7 +56,7 @@ func test_the_months_end_settles_the_three_pools() -> void:
 	# The crown: its share of the realm and its tolls, less the court's
 	# salaries, military wages and table.
 	assert_eq(int(s.metrics["treasury"]), before["treasury"] + p.crown.tax + tolls - salaries - military_wages)
-	var wages: Array = s.world_log.filter(func(line: Change.Entry) -> bool: return line.source == "military_wages:0")
+	var wages: Array = s.realm.world_log.filter(func(line: Change.Entry) -> bool: return line.source == "military_wages:0")
 	assert_eq(wages.size(), 1, "one whole-realm military wage debit")
 	assert_eq(int(wages[0].delta), -military_wages)
 	assert_ne(Words.text(NameAnswers.of(data, s), wages[0].reason), "", "the wage debit explains its cause")

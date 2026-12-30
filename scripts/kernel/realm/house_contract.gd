@@ -196,11 +196,11 @@ static func aid_occasion_word(occasion: String) -> Dictionary:
 static func aid_price(repo: DataRepository, state: GameState) -> int:
 	var points := int(repo.bal("aid_memory_outside"))
 	var next := state.tick
-	for i in range(state.aids_outside.size() - 1, -1, -1):
-		if next - state.aids_outside[i] > int(repo.bal("aid_repeat_months")):
+	for i in range(state.realm.aids_outside.size() - 1, -1, -1):
+		if next - state.realm.aids_outside[i] > int(repo.bal("aid_repeat_months")):
 			break
 		points = maxi(points * 2, -100)
-		next = state.aids_outside[i]
+		next = state.realm.aids_outside[i]
 	return points
 
 ## The house of the realm that `text` names, ignoring case, spaces and a

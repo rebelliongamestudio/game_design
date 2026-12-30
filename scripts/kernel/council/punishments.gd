@@ -23,7 +23,7 @@ static func legitimacy_of(repo: DataRepository, state: GameState, who: String, m
 ## (data/council/crown_proofs.csv).
 static func is_proven(repo: DataRepository, state: GameState, who: String) -> bool:
 	return state.caught.any(func(once: CaughtSkim) -> bool: return once.who == who) \
-		or state.factions.keys().any(func(faction: String) -> bool: return __known_plotter(repo, state, faction, who)) \
+		or state.realm.factions.keys().any(func(faction: String) -> bool: return __known_plotter(repo, state, faction, who)) \
 		or repo.crown_proofs.any(func(proof: CrownProof) -> bool:
 			return proof.person == who and TriggerDsl.evaluate(proof.requires, state, repo))
 
@@ -65,6 +65,6 @@ static func in_cells(state: GameState) -> Array[String]:
 
 
 static func __known_plotter(repo: DataRepository, state: GameState, faction: String, who: String) -> bool:
-	var f := state.factions[faction]
+	var f := state.realm.factions[faction]
 	return f.told != "" and repo.faction_stages[f.told].rank >= repo.faction_stages[__PLOT].rank \
 		and f.members.has(who) and not f.members[who].hidden
