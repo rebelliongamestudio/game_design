@@ -10,10 +10,11 @@ static func snapshot(repo: DataRepository, state: GameState, realm: String) -> B
 		var field := __field(repo, state, battle, realm)
 		if field != null:
 			out.battles.append(field)
-	var keys := state.sight.sightings.keys()
+	var known := Sight.sightings(state)
+	var keys := known.keys()
 	keys.sort()
 	for key: String in keys:
-		out.enemies.append(state.sight.sightings[key].clone() as Sighting)
+		out.enemies.append(known[key].clone() as Sighting)
 	var pending := state.day_resolution.pending_decision if state.day_resolution != null else {}
 	if not pending.is_empty() and String(pending.get("selected", "")) == "":
 		out.decision = decision(repo, state, pending)

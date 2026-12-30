@@ -30,7 +30,7 @@ func _host(role: String) -> String:
 
 ## The month a manor yields, in whole gold: its tax and its goods' worth.
 func _month(s: GameState, cell: int) -> int:
-	return ManorBars.worth_of(ManorEconomy.line_of(repo, s, cell, s.tick))
+	return ManorBars._worth_of(ManorEconomy.line_of(repo, s, cell, s.tick))
 
 
 ## A manor (no town) of the player's realm worth at least `least` gold a

@@ -137,7 +137,7 @@ func test_an_order_names_what_it_spends_and_its_fee() -> void:
 		assert_false(Words.text(NameAnswers.of(data, s), a.line_on(data, "regiment:r7")).contains("{"), "no placeholder left")
 
 ## A spy's `tax` estimate reaches the LEDGER's `taxed` thread.
-## Shaped as SpySystem.report files one: a "spy" letter in the credible column about a manor subject of
+## Shaped as SpySystem._report files one: a "spy" letter in the credible column about a manor subject of
 ## that cell, its tax as a span under the key `tax`.
 func test_a_spy_report_on_a_manors_tax_reaches_its_taxed_thread() -> void:
 	var realm := data.resolve_realm("player_realm")

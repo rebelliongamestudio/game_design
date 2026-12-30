@@ -135,7 +135,7 @@ static func __guard(repo: DataRepository, state: GameState, host: String) -> Dic
 	var reach := int(repo.bal("army_spread_reach_m"))
 	var men := 0
 	var last := -1
-	for g: Sighting in state.sight.sightings.values():
+	for g: Sighting in Sight.sightings(state).values():
 		if g.kind == Sighting.KIND_UNIT and MapCoords.within_m(Vector2i(g.x_m, g.y_m), camp, reach):
 			men += g.men
 			last = maxi(last, g.day)

@@ -930,7 +930,7 @@ func test_the_confirm_warns_a_small_force_of_an_enemy_it_could_not_retreat_from(
 	for men: int in [150, 200]:
 		session.fixture(func(s: GameState) -> void:
 			Drawn.set_arm(data, s, own.regiment_code, "infantry", men)
-			Sighting.record(s, foe, Sighting.make(Sighting.KIND_UNIT, foe, MapCoords.pack_to_metres(data, to), 1, Sighting.SPY, 1000)))
+			Sighting._record(s, foe, Sighting._make(Sighting.KIND_UNIT, foe, MapCoords.pack_to_metres(data, to), 1, Sighting.SPY, 1000)))
 		_map.selection = [own.regiment_code]
 		_map.army_menu_requested.emit(own.regiment_code, Vector2(10, 10))
 		_menu.hide()

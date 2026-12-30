@@ -407,8 +407,8 @@ func test_a_march_near_a_strong_enemy_is_warned_of() -> void:
 	for code: String in f.state.regiments:
 		Drawn.stand(f.state, code, away)
 	assert_true(Msg.is_ok(SmallForceMarch.warning(f.repo, f.state, f.att, past)), "nobody has seen him: nothing gives him away")
-	Sighting.record(f.state, f.def[0], Sighting.make(Sighting.KIND_UNIT, f.def[0], foe, 1, Sighting.SPY, 300))
+	Sighting._record(f.state, f.def[0], Sighting._make(Sighting.KIND_UNIT, f.def[0], foe, 1, Sighting.SPY, 300))
 	assert_true(Msg.is_ok(SmallForceMarch.warning(f.repo, f.state, f.att, past)), "a spy told of 300, no more than twice our number")
 	Drawn.set_arm(f.repo, f.state, f.att[0], "infantry", 200)
-	Sighting.record(f.state, f.def[0], Sighting.make(Sighting.KIND_UNIT, f.def[0], foe, 2, Sighting.SPY, 1000))
+	Sighting._record(f.state, f.def[0], Sighting._make(Sighting.KIND_UNIT, f.def[0], foe, 2, Sighting.SPY, 1000))
 	assert_true(Msg.is_ok(SmallForceMarch.warning(f.repo, f.state, f.att, past)), "200 men are no small force")

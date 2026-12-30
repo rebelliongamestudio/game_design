@@ -173,9 +173,9 @@ func test_the_last_word_of_a_foe_counts_while_he_stands_there() -> void:
 	_stand_as_host(unit, 0.5)
 	_cut_day()
 	var at := Units.at_m(repo, s, unit)
-	Sighting.record(s, unit, Sighting.make(Sighting.KIND_UNIT, unit, at, 1, Sighting.SPY, 500))
+	Sighting._record(s, unit, Sighting._make(Sighting.KIND_UNIT, unit, at, 1, Sighting.SPY, 500))
 	assert_eq(RoadCut.of(repo, s, code, _seeing()).known.size(), 1, "a spy told where he stands")
-	Sighting.record(s, unit, Sighting.make(Sighting.KIND_UNIT, unit, at + Vector2i(5000, 0), 2, Sighting.SPY, 500))
+	Sighting._record(s, unit, Sighting._make(Sighting.KIND_UNIT, unit, at + Vector2i(5000, 0), 2, Sighting.SPY, 500))
 	assert_true(RoadCut.of(repo, s, code, _seeing()).known.is_empty(), "he has moved since")
 
 
