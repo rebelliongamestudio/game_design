@@ -1,68 +1,37 @@
 class_name Map3DBattleThrow
 extends RefCounted
 ## The men of a block whom horse run into. Where horse charge through it, each man keeps his place with his guard up
-## until a horse is on him, and is then thrown clear of its way, the front rank first and the outer files after the
-## inner. Where they strike its flank or its rear, the men they strike are knocked in on the block. A man thrown is
+## until a horse is on him, and is then thrown clear of its way, rank by rank as they come through. Where they ride down its flank
+## or its rear, the men there are knocked in on the block and those beside them over. A man thrown is
 ## hurled off his feet, plays his arm's own HIT, comes down with his face to the horse, and walks back when they are
 ## by. When and where is a function of the ride's second, so it stops with the clock and a day joined part-way finds
 ## him right. Map3DBattleRides lays it out with the ride and says when. View-only: nobody is hurt by it, for the
 ## round's losses fall as the day ends.
 
 
-## Lays out `ride`'s throws of the men of `struck`: `places` where each stands in the riders' frame, `across` that
-## frame's own right, world XZ, and `ahead` the way they ride.
+## Lays out `ride`'s throws of the men of `struck`: `places` where each stands in the riders' `field`, `across` that
+## frame's own right, world XZ, and `ahead` the way it faces.
 static func lay_out(repo: DataRepository, ride: Map3DPiece.Ride, struck: Map3DPiece, places: Dictionary[int, Vector2],
 		field: Map3DBattleRide.Field, across: Vector2, ahead: Vector2) -> void:
-	var through := ride.riders.filter(func(rider: Map3DPiece.Rider) -> bool: return rider.through)
-	if through.is_empty():
-		__knocked(repo, ride, struck, field)
-		return
+	var first := INF
 	for group in struck.battle.groups:
-		var here: Vector2 = places[group.slot]
-		var hand := 1 if here.x > field.parts else -1
-		var row := (here - Vector2(field.parts, 0.0)).abs().x / maxf(field.room.x, 0.001)
+		var here := places[group.slot]
+		var off := Map3DBattleRide.thrown(ride.tactic, field, here) - here
+		if off.is_zero_approx():
+			continue
 		var throw := Map3DPiece.Throw.new()
+		throw.from = Map3DBattleGroups.spot_xz(struck.battle, struck.battle.shape, group.place)
+		throw.to = throw.from + across * off.x + ahead * off.y
+		throw.yaw = Map3DUnits.facing_yaw(throw.from - throw.to)
+		throw.lasts_s = repo.bal("map3d_throw_s")
 		throw.at_s = INF
-		var xz := Map3DBattleGroups.spot_xz(struck.battle, struck.battle.shape, group.place)
-		for rider: Map3DPiece.Rider in through:
-			var along := (xz - rider.out.get_point_position(0)).dot(ahead) - field.length * 0.62  # his nose, and the lance before it
-			throw.at_s = minf(throw.at_s, Map3DBattleRide.passes(rider, ahead, along))
-		throw.at_s += floorf(row) * repo.bal("map3d_throw_next_file_s")
-		throw.lasts_s = repo.bal("map3d_throw_s")
-		throw.from = xz
-		throw.to = xz + across * hand * Map3DBattleRide.corridor(field.width)
-		if row < 1.0:  # the horse carries him on
-			throw.to += ahead * field.length * repo.bal("map3d_throw_carry")
-		throw.yaw = Map3DUnits.facing_yaw(across * -hand if row < 1.0 else -ahead)
-		throw.inner = row < 1.0
+		for rider in ride.riders:
+			throw.at_s = minf(throw.at_s, Map3DBattleRide.meets(rider, throw.from, field.length * 0.75, Map3DBattleRide.lane_of(field) * 0.55))
+		first = minf(first, throw.at_s)
 		ride.throws[group.slot] = throw
-
-
-## The throws of the men the riders of `ride` strike in the flank or the rear: each his own man, a step in on his block.
-static func __knocked(repo: DataRepository, ride: Map3DPiece.Ride, struck: Map3DPiece, field: Map3DBattleRide.Field) -> void:
-	for rider in ride.riders:
-		if not rider.strikes:
-			continue
-		var stand := rider.out.get_point_position(rider.out.point_count - 1)
-		var best: Map3DPiece.Group = null
-		var least := field.length * 1.5
-		for group in struck.battle.groups:
-			var apart := Map3DBattleGroups.spot_xz(struck.battle, struck.battle.shape, group.place).distance_to(stand)
-			if apart < least and not ride.throws.has(group.slot):
-				least = apart
-				best = group
-		if best == null:
-			continue
-		var throw := Map3DPiece.Throw.new()
-		var xz := Map3DBattleGroups.spot_xz(struck.battle, struck.battle.shape, best.place)
-		var way := Vector2.from_angle(PI / 2.0 - rider.strike_yaw)
-		throw.at_s = rider.arrives - rider.slows * 0.5
-		throw.lasts_s = repo.bal("map3d_throw_s")
-		throw.from = xz
-		throw.to = xz + way * field.length * repo.bal("map3d_throw_carry")
-		throw.yaw = Map3DUnits.facing_yaw(-way)
-		throw.inner = true
-		ride.throws[best.slot] = throw
+	for throw: Map3DPiece.Throw in ride.throws.values():
+		if throw.at_s == INF:  # no horse comes at him: the man beside him knocks him over
+			throw.at_s = (first if first < INF else ride.inside.x) + repo.bal("map3d_throw_next_file_s")
 
 
 ## The second of `ride` at which the first of its men has his guard up.

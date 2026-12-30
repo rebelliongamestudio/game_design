@@ -16,7 +16,7 @@ const GARRISON := "GARRISON"
 const STANDBY := "STANDBY"
 const MARCH := "MARCH"
 ## The tables of sounds and effects the figures' first step reads.
-const ART: Array[String] = [GameArt.UNIT_SOUNDS, GameArt.UNIT_SETTLE_SOUNDS, GameArt.UNIT_IMPACT_SOUNDS,
+const ART: Array[String] = [GameArt.UNIT_SOUNDS, GameArt.UNIT_SETTLE_SOUNDS, GameArt.UNIT_IMPACT_SOUNDS, GameArt.CHARGE_SOUNDS,
 	GameArt.VOLLEY_SOUNDS, GameArt.PARLEY_SOUNDS, GameArt.IMPACT_BURSTS]
 
 ## Figure spacing, × a figure's footprint.
@@ -41,6 +41,7 @@ var _scouts := Map3DUnitScout.new()  ## the fans of the marching crown units
 var fires := Map3DUnitFires.new()  ## the torches and campfires by night; the Fires layer casts their light
 var _camps := Map3DUnitCamps.new()  ## the camps, those the regiments live in and those left standing
 var _sound := Map3DUnitSound.new()  ## the marching pieces' loops
+var __charge_sound := Map3DChargeSound.new()  ## and what a charge sounds like
 ## How solid a GHOST's figures stand,
 ## 1 opaque — see-through as a courier's fading piece (Map3DCourierRide.apply).
 @export_range(0.0, 1.0) var ghost_alpha := 0.35
@@ -169,6 +170,7 @@ func set_shown(on: bool) -> void:
 		_rects.clear()
 		_unboxed.clear()
 		_sound.silence()
+		__charge_sound.silence()
 		_scouts.clear()
 		for piece: Map3DPiece in _build.pieces.values(): Map3DUnits.show_piece(piece, false)
 
@@ -451,6 +453,8 @@ func step(delta: float) -> bool:
 		stir()
 	if afoot or _sound.heard():
 		_sound.sync(repo, cam.camera, pieces, delta)  # the march's sound
+	if war or __charge_sound.heard():
+		__charge_sound.step(repo, cam.camera, pieces, game.clock_speed(), delta)
 	_act.settle.step(self, delta)  # held halts drop into their guard on the footfall
 	_sync_scouts()
 	_build.step_leaving(ctx, delta)

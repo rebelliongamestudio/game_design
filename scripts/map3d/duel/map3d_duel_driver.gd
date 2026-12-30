@@ -94,7 +94,7 @@ func __ridden_down(pieces: Dictionary) -> void:
 				f.child = group.figure
 				var node := f.child.build.node
 				var h := f.child.build.height_m * node.global_basis.get_scale().y
-				_impacts.append(Map3DDuelBout.Blow.new("HIT", f, f, node.global_position))
+				_impacts.append(Map3DDuelBout.Blow.new("TRAMPLE", f, f, node.global_position))
 				if bursts != null:
 					bursts.burst("HIT", node.global_position + Vector3.UP * h * 0.15, h * __tune.trample_size)
 		ride.met.clear()
@@ -141,20 +141,6 @@ static func gather(game: Map3DGameView, pieces: Dictionary) -> Array[Map3DDuelPa
 					if stand != null and not stand.shooter:
 						fight.loose.append_array(__front(pieces, code, false))
 			out.append(fight)
-	for code: String in pieces:  # the horse out on their ride, at the men they have come to
-		var piece: Map3DPiece = pieces[code]
-		var ride := piece.battle.ride if piece.in_battle() else null
-		if ride != null and not ride.balks and ride.t >= ride.first_blow and ride.t < ride.strikes.y:
-			var fight := Map3DDuelPairing.Fight.new()
-			fight.a = __standing(pieces, code, true, func(group: Map3DPiece.Group) -> bool: return group.figure.figure.rider != null and group.figure.figure.rider.strikes)
-			# those who have turned to them, and before a charge the front rank besides
-			fight.b = __standing(pieces, ride.struck, true, func(group: Map3DPiece.Group) -> bool:
-				var fig := group.figure.figure
-				return not is_nan(fig.look) or (fig.thrown != null and fig.thrown.inner) or (ride.tactic in ["", "charge"] and group.place.rank == 0))
-			for f in fight.a:
-				f.at_once = true
-				Map3DBattleCharge.blow(ride, f)
-			out.append(fight)
 	return out
 
 
@@ -183,7 +169,6 @@ static func __standing(pieces: Dictionary, code: String, duel: bool, picked: Cal
 		f.art = art
 		f.xz = fig.at.xz
 		f.yaw = fig.at.yaw
-		f.thrown = fig.thrown != null
 		f.h = child.build.height_m * child.build.node.global_basis.get_scale().y
 		out.append(f)
 	return out
@@ -241,19 +226,10 @@ func __strike_loose(loose: Dictionary[String, Map3DDuellist], running: bool, cli
 func __fight_on(key: String, figs: Array[Map3DDuellist], tune: Map3DDuelTune) -> void:
 	if not _pairs.has(key):
 		# each pair opens after its own hashed guard, so a front never strikes in unison
-		var at_once := figs.any(func(f: Map3DDuellist) -> bool: return f.at_once)
-		_pairs[key] = Map3DDuelBout.Pair.new(figs, 0.0 if at_once else -Map3DMarchLag.unit(key + "|open") * tune.open_max_s)
-		var charged: Map3DDuellist = null
+		_pairs[key] = Map3DDuelBout.Pair.new(figs, -Map3DMarchLag.unit(key + "|open") * tune.open_max_s)
 		for f in figs:
-			if f.blow == "":
-				Map3DDuelPace.claim(f, tune.clips)
-			else:
-				charged = f
-				f.anim.set_meta("duel", true)  # claimed, and his blow left to run
-		if charged == null:
-			Map3DDuelBout.begin(_pairs[key], key, tune)
-		else:
-			Map3DDuelBout.open_with(_pairs[key], key, charged)
+			Map3DDuelPace.claim(f, tune.clips)
+		Map3DDuelBout.begin(_pairs[key], key, tune)
 		return
 	var pair := _pairs[key]
 	var was := pair.figs

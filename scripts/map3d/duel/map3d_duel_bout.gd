@@ -88,29 +88,6 @@ static func begin(p: Pair, key: String, tune: Map3DDuelTune) -> void:
 	p.current = turn
 
 
-## The pair's first turn when `by` comes to it in a charge: his blow is under way and meets now, and the other
-## is thrown by it.
-static func open_with(p: Pair, key: String, by: Map3DDuellist) -> void:
-	var turn := Turn.new()
-	turn.striker = by
-	turn.target = p.figs[1 if is_same(by, p.figs[0]) else 0]
-	turn.kind = "HIT"
-	turn.strike = by.blow
-	turn.swung = true
-	turn.struck = true
-	turn.timing.end = by.blow_left_s
-	var d := turn.target
-	var replies: Array = d.art.duel.get(turn.kind, [])
-	turn.replied = d.thrown or replies.is_empty()
-	if not turn.replied:
-		turn.reply = String(replies[int(Map3DMarchLag.unit(key + "|charge") * replies.size()) % replies.size()])
-		var lasts := Map3DDuelPace.length(d.anim, turn.reply)
-		turn.timing.reply_at = -lasts * float(d.art.contact[turn.reply])
-		turn.timing.end = maxf(turn.timing.end, turn.timing.reply_at + lasts)
-	turn.total = turn.timing.end
-	p.current = turn
-
-
 ## One frame of a pair's turn; paused, the turn and the hold stand.
 static func advance(p: Pair, key: String, delta: float, running: bool, tune: Map3DDuelTune, impacts: Array[Blow],
 		bursts: Map3DImpactBursts, swings: Array[Blow]) -> void:

@@ -179,25 +179,24 @@ class Throw:
 	var to := Vector2.ZERO
 	var from_yaw := 0.0
 	var yaw := 0.0  ## the way he faces when he is down
-	var inner := false  ## he comes down beside the lane: he fights the horse in it
 	var down := false
 
 
 ## One of them: his way out and back.
 class Rider:
 	var man: Map3DPiece  ## his figure
-	var out: Curve2D  ## world XZ, from where he stood to where he strikes
+	var out: Curve2D  ## world XZ, from where he stood until he is through them, or at their points
 	var back: Curve2D  ## and home to his place
 	var sets_off := 0.0  ## when he leaves his place
-	var arrives := 0.0
+	var arrives := 0.0  ## when he is through them, or stands at their points
 	var turns_back := 0.0  ## when he leaves the foe
 	var home := 0.0
 	var from_yaw := 0.0
 	var strike_yaw := 0.0  ## the way he strikes
 	var to_yaw := 0.0  ## the way he faces in his place
 	var strikes := false  ## he stands before a foe of his own
-	var through := false  ## he rides on through their front rank, and throws whom he meets
 	var lowers := false  ## he charges with his lance lowered (Map3DBattleCharge)
+	var among_s := 0.0  ## seconds before `arrives` in which he rides among them, when he does not stop
 	var slows := 0.0  ## seconds before he arrives in which his horse slows to a stand; 0: it stops where it is
 	var out_m := 0.0  ## the length of his way out, and of his way back
 	var back_m := 0.0

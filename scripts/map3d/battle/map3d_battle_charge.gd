@@ -1,8 +1,8 @@
 class_name Map3DBattleCharge
 extends RefCounted
-## The clips of a rider who charges: his lance comes down at the gallop, stays couched for the last
-## strides, and strikes as he pulls up. Which clip and how far into it is a function of the ride's
-## second, reckoned back from where he arrives, so the strides of one clip run on into the next and a day
+## The clips of a rider who charges: his lance comes down at the gallop and stays couched until he is through the men he
+## rides at; at spears set against him he strikes as he pulls up. Which clip and how far into it is a function of the
+## ride's second, reckoned back from where he arrives, so the strides of one clip run on into the next and a day
 ## joined part-way finds him at the right one. Map3DBattleRides lays the ride out by `fit`;
 ## Map3DBattleGroups.ride_on plays it. View-only.
 
@@ -42,6 +42,8 @@ static func at(ride: Map3DPiece.Ride, rider: Map3DPiece.Rider, t: float) -> Mome
 	var charge := ride.charge
 	if charge == null or not rider.lowers or t < rider.sets_off:
 		return null
+	if not ride.balks:
+		return __riding(ride, rider, t)
 	var into := (t - rider.arrives) * charge.rate + charge.stands_s
 	if into >= charge.strike_s or t >= rider.turns_back:
 		return null
@@ -55,6 +57,20 @@ static func at(ride: Map3DPiece.Ride, rider: Map3DPiece.Rider, t: float) -> Mome
 	if -into <= run:
 		return Moment.new(Map3DSituations.CHARGE_RUN, fposmod(run + into, charge.stride_s))
 	return Moment.new(Map3DSituations.CHARGE_LOWER, maxf(charge.lower_s + run + into, 0.0))
+
+
+## The same for one who does not stop: the lance stays couched until he is through them.
+static func __riding(ride: Map3DPiece.Ride, rider: Map3DPiece.Rider, t: float) -> Moment:
+	var charge := ride.charge
+	var left := (rider.arrives - t) * charge.rate
+	if left <= 0.0:
+		return null
+	var most := charge.couched + ceilf(rider.among_s * charge.rate / charge.stride_s)
+	var way := (rider.arrives - rider.sets_off) * charge.rate
+	var run := clampf(ceilf((way - charge.lower_s) / charge.stride_s), 0.0, most) * charge.stride_s
+	if left <= run:
+		return Moment.new(Map3DSituations.CHARGE_RUN, fposmod(run - left, charge.stride_s))
+	return null if left > run + charge.lower_s else Moment.new(Map3DSituations.CHARGE_LOWER, charge.lower_s + run - left)
 
 
 ## One frame of `rider`, a figure of `piece`, on a clock at `speed`; whether his charge has him.
@@ -72,14 +88,6 @@ static func step(piece: Map3DPiece, rider: Map3DPiece.Rider, speed: int) -> bool
 		Map3DAnimator.play_at(anim, clip, __row(piece, moment.situation).blend_s, moment.into_s)
 	anim.speed_scale = ride.charge.rate * speed
 	return true
-
-
-## Tells `f`, a rider of `ride` who has come to his man, of the blow his charge brings, if it is under way.
-static func blow(ride: Map3DPiece.Ride, f: Map3DDuellist) -> void:
-	var moment := at(ride, f.child.figure.rider, ride.t)
-	if moment != null and moment.situation == Map3DSituations.CHARGE_STRIKE:
-		f.blow = __clip(f.piece, f.child, moment.situation)
-		f.blow_left_s = ride.charge.strike_s - moment.into_s
 
 
 ## Whether `clip` is one of those `rider` of `piece` charges with.
