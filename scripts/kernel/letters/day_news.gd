@@ -29,9 +29,9 @@ static func lines(data: DataRepository, state: GameState, events: Array[KernelEv
 	# and flowing again (checked daily): said once each
 	for event in events:
 		if event is KernelEvent.SupplyBarred:
-			said.append(SupplyLines.words("front_news", {"regiment": event.regiment, "town": event.town, "days": 0}))
+			said.append(Msg.make("order.supply.front_news.hint", {"regiment": event.regiment, "town": event.town, "days": 0}))
 		elif event is KernelEvent.SupplyOpenAgain:
-			said.append(SupplyLines.words("front_cleared_news", {"regiment": event.regiment, "town": event.town, "days": 0}))
+			said.append(Msg.make("order.supply.front_cleared_news.hint", {"regiment": event.regiment, "town": event.town, "days": 0}))
 	# A building that first stands idle for want of inputs, once.
 	for event in events:
 		if event is KernelEvent.BuildingIdle:
