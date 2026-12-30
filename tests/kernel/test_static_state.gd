@@ -70,6 +70,7 @@ const SWITCHES := [
 	"kernel/base/dev_mode.gd:on",
 	"kernel/kernel.gd:check_writes", "kernel/base/state_record.gd:on_shared_write",
 	"kernel/month/tick_engine.gd:on_waiting_day",
+	"kernel/base/news_bus.gd:on_fault", "kernel/base/news_bus.gd:__table",   # who hears of what: classes, the same for every reign
 	"common/settings/map3d_quality.gd:forced",
 	"map3d/map3d_view.gd:world_override", "map3d/weather/map3d_daylight.gd:_hour", "map3d/weather/map3d_daylight.gd:__lamps",
 	"map3d/town/map3d_fire_shadows.gd:on", "map3d/weather/map3d_daylight.gd:mode", "map3d/weather/map3d_daylight.gd:__held",

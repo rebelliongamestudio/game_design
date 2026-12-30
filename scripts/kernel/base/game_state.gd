@@ -37,6 +37,11 @@ var cooldowns: Dictionary = {}
 var recent_outcomes: Array[OrderOutcome] = []
 var promises: Array[RoyalPromise] = []
 var event_state := EventState.new()
+## What has happened and each subject has still to read (NewsBus).
+var news_box := NewsBox.new()
+## How many news were posted into this state since it was made, loaded or copied (NewsBus); not saved. A transaction
+## in which any was brings back every field it wrote (StateTx.commit).
+var news_posts := 0
 var pending_event: PendingEvent = null
 ## Two ministers fallen out over what the king did, until he rules (CouncilDebates); null for none.
 var debate: CouncilDebate = null
@@ -659,11 +664,13 @@ func to_dict() -> Dictionary:
 		saved["enemy_food_news"] = encode_values(StateRecord.save_list(enemy_food_news))
 	if not remarks.is_empty():
 		saved["remarks"] = encode_values(StateRecord.save_list(remarks))
+	if not news_box.rows.is_empty():
+		saved["news_box"] = encode_values(news_box.to_dict())
 	return saved
 
 ## The fields the save leaves out: caches, change keys and where a load came from.
 const UNSAVED: Array[String] = ["hazards_rev", "contact_refused", "military_index",
-	"cache", "commits", "loaded_save_version"]
+	"cache", "commits", "loaded_save_version", "news_posts"]
 
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
@@ -674,7 +681,7 @@ const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "militar
 	"battle_orders", "unit_tasks", "army_tasks", "battle_events", "battle_records", "battle_reports", "battle_untold",
 	"houses", "realms", "loans", "enemy_food_news", "promises", "caught", "hazards", "town_stock", "manor_works", "couriers", "missives",
 	"knowledge", "source_trust", "claims", "agent_memory", "scout_log",
-	"event_state", "law_decree", "law_in_force", "day_resolution", "military_migration",
+	"event_state", "news_box", "law_decree", "law_in_force", "day_resolution", "military_migration",
 	"territory_log", "deeds", "remarks", "world_log", "manor_log", "development_log", "army_group_log", "army_roster"]
 
 ## The fields that hold objects of other classes; `fingerprints` and `copy` take each by its name.
@@ -736,6 +743,7 @@ func copy() -> GameState:
 		s.factions[faction] = factions[faction].clone()
 	s.rng = rng.clone() if rng != null else null
 	s.hazards_rev = 0
+	s.news_posts = 0
 	# every metric the template names is present, as from_dict guarantees
 	for key: String in default_metrics().keys():
 		if not s.metrics.has(key):
@@ -845,6 +853,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_list(decode_values(d["promises"]), s.promises)
 	s.event_state.read(decode_values(d.get("event_state", {})))
 	s.story_hold.read(decode_values(d.get("story_hold", {})))   # an older save has none: StoryWatch writes it as it loads
+	s.news_box.read(decode_values(d.get("news_box", {})))   # absent where nothing waits, and from an earlier save
 	var waiting: Dictionary = decode_values(d.get("pending_event", {}))
 	if not waiting.is_empty():
 		s.pending_event = PendingEvent.new()

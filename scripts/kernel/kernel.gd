@@ -131,6 +131,7 @@ var __seal_in_full := false
 
 
 func _init(repo: DataRepository) -> void:
+	NewsRegister.open()
 	data = repo
 	sight = SightAnswers.new(data, __state_now, __revision_now)
 	units = UnitAnswers.new(data, __state_now, __revision_now, sight)
