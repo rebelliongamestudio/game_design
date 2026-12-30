@@ -40,13 +40,6 @@ var m_bought: Dictionary = {}
 var pending: Point = null
 
 
-func _init(p_town := "", p_rate := 0, p_state := "", p_order_id := 0) -> void:
-	town = p_town
-	rate = p_rate
-	state = p_state
-	order_id = p_order_id
-
-
 func _new_part(_field: String) -> StateRecord:
 	return Point.new()
 
@@ -75,8 +68,3 @@ class Point:
 	var town := ""
 	var rate := 0
 	var order_id := 0
-
-	func _init(p_town := "", p_rate := 0, p_order_id := 0) -> void:
-		town = p_town
-		rate = p_rate
-		order_id = p_order_id

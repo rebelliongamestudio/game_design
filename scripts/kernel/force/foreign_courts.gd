@@ -21,7 +21,10 @@ static func ensure(repo: DataRepository, state: GameState) -> void:
 			continue
 		var stance := stance_of(repo, null, kingdom)
 		var row := __band_row(repo, stance)
-		state.realms[kingdom] = ForeignRealm.new(row.opening_standing if row != null else 0, stance)
+		var record := ForeignRealm.new()
+		record.standing = row.opening_standing if row != null else 0
+		record.band = stance
+		state.realms[kingdom] = record
 
 ## The realm's standing, -100..100; 0 for a kingdom without a record.
 static func standing(state: GameState, kingdom: String) -> int:
@@ -174,7 +177,12 @@ static func tribute_refusal(_repo: DataRepository, state: GameState, kingdom: St
 ## Sets the realm's tribute: gold a month for months; gold 0 ends it. The
 ## tribute_row is left as it is: the next settled month decides it.
 static func set_tribute(_repo: DataRepository, state: GameState, kingdom: String, gold: int, months: int) -> void:
-	ForeignRealm.edit_of(state, kingdom).tribute = null if gold <= 0 else ForeignRealm.Tribute.new(gold, months)
+	var tribute: ForeignRealm.Tribute = null
+	if gold > 0:
+		tribute = ForeignRealm.Tribute.new()
+		tribute.gold = gold
+		tribute.months_left = months
+	ForeignRealm.edit_of(state, kingdom).tribute = tribute
 
 ## The month's tribute (§8: the last payment of the month, after the men's
 ## pay): the treasury pays what it holds of it, never below zero, into the

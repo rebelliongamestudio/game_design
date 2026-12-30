@@ -167,7 +167,6 @@ func order_given() -> int:
 
 ## A group is always there, made with the regiment; the save leaves out what is at rest.
 
-
 func camp_part() -> Camp:
 	if camp_state == null:
 		camp_state = Camp.new()

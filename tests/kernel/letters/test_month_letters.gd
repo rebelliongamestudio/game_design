@@ -299,7 +299,11 @@ func test_a_town_that_runs_low_under_a_line_is_named() -> void:
 	assert_string_contains(_said(letter, "needs_0"), "the stores of %s are running out, and nothing else feeds %s" % [
 		data.burgs[town].label, Words.say(NameAnswers.of(data, s), "words.regiment", {"regiment": codes[1]})])
 	_whole(letter)
-	line.pending = SupplyLine.Point.new(town, 1000, 1)
+	var point := SupplyLine.Point.new()
+	point.town = town
+	point.rate = 1000
+	point.order_id = 1
+	line.pending = point
 	assert_not_null(MonthLetters.marshal(data, s, 1, rows).fact("well"), "another town is ordered already")
 
 

@@ -65,13 +65,6 @@ class Entry:
 	var unit := ""
 	var reason: Variant = ""
 
-	func _init(p_day := 0, p_about := 0, p_status := "", p_unit := "", p_reason: Variant = "") -> void:
-		day = p_day
-		about = p_about
-		status = p_status
-		unit = p_unit
-		reason = p_reason
-
 
 	## An older save calls `about` its revision.
 	func read(row: Dictionary) -> void:
@@ -192,4 +185,10 @@ func note(day: int, about: int, status: String, unit: String, reason: Variant) -
 			if last.about == about and last.status == status and last.reason == reason:
 				return
 			break
-	history.append(Entry.new(day, about, status, unit, reason))
+	var entry := Entry.new()
+	entry.day = day
+	entry.about = about
+	entry.status = status
+	entry.unit = unit
+	entry.reason = reason
+	history.append(entry)

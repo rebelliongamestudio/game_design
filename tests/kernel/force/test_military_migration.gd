@@ -600,7 +600,11 @@ func test_main_pending_supply_metadata_and_desertion_remainder_are_conserved() -
 	var f := _compat_fixture(601, 2)
 	var state: GameState = f.state
 	var line := SupplyLine.new()
-	line.pending = SupplyLine.Point.new("depot", 750, 7)
+	var point := SupplyLine.Point.new()
+	point.town = "depot"
+	point.rate = 750
+	point.order_id = 7
+	line.pending = point
 	state.supply_lines.clear()
 	state.supply_lines["saved"] = line
 	Regiment.edit_of(state, "saved").desertion.desert_rem = 13

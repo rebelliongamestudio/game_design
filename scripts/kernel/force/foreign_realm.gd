@@ -23,11 +23,6 @@ var log: Array[Change.Entry] = []
 var tribute: Tribute = null
 
 
-func _init(p_standing := 0, p_band := "") -> void:
-	standing = p_standing
-	band = p_band
-
-
 func _new_part(_field: String) -> StateRecord:
 	return Tribute.new()
 
@@ -51,10 +46,6 @@ class Tribute:
 	var gold := 0
 	var months_left := 0
 
-	func _init(p_gold := 0, p_months := 0) -> void:
-		gold = p_gold
-		months_left = p_months
-
 
 ## The months of tribute paid in full in a row, and the tick of the last of them, -1 for never.
 ## It outlives the tribute's term, until a month passes without a full payment.
@@ -63,7 +54,3 @@ class PaidRow:
 
 	var paid := 0
 	var last_tick := -1
-
-	func _init(p_paid := 0, p_last_tick := -1) -> void:
-		paid = p_paid
-		last_tick = p_last_tick
