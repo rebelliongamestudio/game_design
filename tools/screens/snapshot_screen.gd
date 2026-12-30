@@ -1802,7 +1802,7 @@ func _cut_behind(repo: DataRepository, st: GameState, foe: String, beyond: Vecto
 func _cut_line(repo: DataRepository, st: GameState, unit: String, town: String) -> bool:
 	st.supply_lines[unit] = SupplyLines.new_record(town, 1000, 1)
 	SupplyLine.edit_of(st, unit).state = SupplyLines.FLOWING
-	var news := SupplyLines.day_step(repo, st).filter(func(e: Dictionary) -> bool: return e["type"] == "cut")
+	var news := SupplyLines.day_step(repo, st).filter(func(e: RegimentNews) -> bool: return e.kind == "cut")
 	if news.is_empty():
 		return false
 	st.missives.clear()

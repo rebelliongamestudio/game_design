@@ -895,22 +895,22 @@ func test_a_supply_line_into_a_besieged_town_is_cut() -> void:
 	assert_true(SupplyLines.siege_cut(repo, s, g).is_empty(), "an open entry lets the line through")
 	Siege.edit_of(s, Siege.of_town(s, town)).close_entries({"zz_road": String(HostMind.regiments_of(s, main)[0])})
 	var ev := SupplyLines.day_step(repo, s)
-	var cut: Array = ev.filter(func(e: Dictionary) -> bool:
-		return String(e["type"]) == "cut" and String(e["regiment"]) == g)
+	var cut: Array = ev.filter(func(e: RegimentNews) -> bool:
+		return e.kind == "cut" and e.regiment == g)
 	assert_eq(cut.size(), 1, "the line is cut")
 	if cut.size() == 1:
 		var kingdom := Units.realm_of(repo, HostMind.regiments_of(s, main)[0])
-		assert_eq(String(cut[0]["by"]), kingdom, "by the besiegers' kingdom")
-		assert_eq(String(cut[0].get("host", "")), main, "the host that holds the road")
+		assert_eq(cut[0].by, kingdom, "by the besiegers' kingdom")
+		assert_eq(cut[0].host, main, "the host that holds the road")
 	assert_eq(String(s.supply_lines[g].state), SupplyLines.CUT)
 	assert_eq(int(s.regiments[g].supplies), 0, "nothing came through")
-	assert_eq(SupplyLines.day_step(repo, s).filter(func(e: Dictionary) -> bool:
-		return String(e["type"]) == "cut").size(), 0, "said once")
+	assert_eq(SupplyLines.day_step(repo, s).filter(func(e: RegimentNews) -> bool:
+		return e.kind == "cut").size(), 0, "said once")
 	# the host goes home: the road is open again
 	HostMind.set_mode(s, main, "RETREAT", "test", [])
 	var after := SupplyLines.day_step(repo, s)
-	assert_eq(after.filter(func(e: Dictionary) -> bool:
-		return String(e["type"]) == "restored" and String(e["regiment"]) == g).size(), 1, "restored")
+	assert_eq(after.filter(func(e: RegimentNews) -> bool:
+		return e.kind == "restored" and e.regiment == g).size(), 1, "restored")
 	assert_gt(int(s.regiments[g].supplies), 0, "and it delivers")
 
 

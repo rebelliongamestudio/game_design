@@ -8,9 +8,6 @@ extends RefCounted
 
 const LAW := "law"
 const DESPERATE := "desperate"
-const EVENT_UNLAWFUL := "forage_unlawful"
-const EVENT_INCIDENT := "forage_incident"
-const EVENT_HAVOC := "forage_havoc"
 const HAZARD_KIND := "Raided"
 const HAZARD_PREFIX := "forage_"
 
@@ -81,13 +78,12 @@ static func _label(repo: DataRepository, state: GameState, code: String) -> Stri
 	return Units.label_of(repo, code, state, code)
 
 
-## Apply `wants` to a unit on land of `kind` in `province`. Returns the events
-## filed ({type, regiment, province, kingdom, legitimacy: the points the crown's
-## name fell by for it, 0 for none}; a havoc one {type, regiment, province}).
+## Apply `wants` to a unit on land of `kind` in `province`. Returns the news
+## of it: RegimentNews.Plunder, and HAVOC.
 ## `converted`, when given, collects the codes Havoc turned desperate.
 static func switch(repo: DataRepository, state: GameState, code: String, province: String,
-		kind: String, converted: Array = []) -> Array:
-	var out: Array = []
+		kind: String, converted: Array = []) -> Array[RegimentNews]:
+	var out: Array[RegimentNews] = []
 	var entry: Regiment = state.regiments.get(code)
 	if entry == null:
 		return out
@@ -105,8 +101,11 @@ static func switch(repo: DataRepository, state: GameState, code: String, provinc
 			var paid := WorldLedger.apply(repo, state, "metrics.legitimacy", -float(repo.bal("forage_incident_legitimacy")),
 				Msg.make("world.reason.plundered_unlawfully", {"regiment": code, "province": province}), "conduct")
 			fell = -roundi(paid.delta)
-		out.append({"type": EVENT_UNLAWFUL if kind == Forage.ENEMY else EVENT_INCIDENT,
-			"regiment": code, "province": province, "kingdom": kingdom, "legitimacy": fell})
+		var news: RegimentNews.Plunder = RegimentNews.of_conduct(
+			RegimentNews.UNLAWFUL if kind == Forage.ENEMY else RegimentNews.INCIDENT, code, province)
+		news.kingdom = kingdom
+		news.legitimacy = fell
+		out.append(news)
 	if kind == Forage.GREY:
 		lay_hazard(repo, state, province)
 		if mark_once(repo, state, "grievance:" + kingdom):
@@ -116,7 +115,7 @@ static func switch(repo: DataRepository, state: GameState, code: String, provinc
 	if CampLaws.value(repo, state, "no_havoc", code) != "on":
 		var spread := _havoc(repo, state, code, province, converted)
 		if spread > 0 and mark_once(repo, state, "havoc:%s:%d" % [province, state.day]):
-			out.append({"type": EVENT_HAVOC, "regiment": code, "province": province})
+			out.append(RegimentNews.of_conduct(RegimentNews.HAVOC, code, province))
 	return out
 
 
@@ -145,11 +144,11 @@ static func _havoc(repo: DataRepository, state: GameState, starter: String, prov
 ## One day's foraging in `province` by `codes` (the units living off it today):
 ## the day's shares go into their supplies (never past what they may hold), the
 ## land is stripped by what was taken, and a crossing is acted on. Returns the
-## events filed: {type: "stripped_bare", province, regiment: the last taker in code order} when the stripping passes
+## news of it: BARE, of the last taker in code order, when the stripping passes
 ## forage_bare_permille. Standing at or past forage_hazard_strip_permille (the _protected
 ## line when any taker keeps protect_church) lays (once) the "Raided" hazard.
-static func take_day(repo: DataRepository, state: GameState, province: String, codes: Array) -> Array:
-	var out: Array = []
+static func take_day(repo: DataRepository, state: GameState, province: String, codes: Array) -> Array[RegimentNews]:
+	var out: Array[RegimentNews] = []
 	if codes.is_empty():
 		return out
 	var sorted: Array = codes.duplicate()
@@ -177,7 +176,7 @@ static func take_day(repo: DataRepository, state: GameState, province: String, c
 		lay_hazard(repo, state, province)
 	var bare := int(repo.bal("forage_bare_permille"))
 	if before < bare and bare <= after:
-		out.append({"type": "stripped_bare", "province": province, "regiment": sorted.back()})
+		out.append(RegimentNews.of_conduct(RegimentNews.BARE, sorted.back(), province))
 	return out
 
 
@@ -243,8 +242,8 @@ static func settle_provinces(repo: DataRepository, state: GameState) -> void:
 ## provinces' month (day 30 only; the units' month is settle_units, from
 ## TickEngine.advance). Fleets, foes and units that eat nothing are skipped.
 ## Returns the events in the order made; mutates nothing but `state`. `today` says who was fed.
-static func day_step(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> Array:
-	var out: Array = []
+static func day_step(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> Array[RegimentNews]:
+	var out: Array[RegimentNews] = []
 	var codes: Array = state.regiments.keys()
 	codes.sort()
 	var places: Dictionary = {}   # code -> province, for the units on land that is not home
@@ -263,12 +262,14 @@ static func day_step(repo: DataRepository, state: GameState, today := SupplyToda
 			Regiment.edit_of(state, c).provisions.forage = ""
 			var lost := Desertion.daily_loss(repo, state, c, today.brought_ration(state, c), ArmyStores.use_today(repo, state, reg, today))
 			if lost > 0 and mark_once(repo, state, "desert_news:" + c):
-				out.append({"type": "deserting", "regiment": c, "lost": lost})
+				var news: RegimentNews.Deserted = RegimentNews.of(RegimentNews.DESERTING, c)
+				news.lost = lost
+				out.append(news)
 			if lost > 0:
 				var total := Desertion.total(state, c)
 				var line := int(repo.bal("desert_news_cumulative_permille")) * ArmySystem.personnel_capacity(repo, reg)
 				if (total - lost) * 1000 <= line and line < total * 1000:
-					out.append({"type": "deserting_big", "regiment": c})
+					out.append(RegimentNews.of(RegimentNews.DESERTING_BIG, c))
 			continue
 		places[c] = province
 		if c in converted:

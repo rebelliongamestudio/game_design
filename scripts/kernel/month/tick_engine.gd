@@ -262,8 +262,8 @@ func __restore_day(journal: DayJournal) -> void:
 	day_battles = BattleNews.copy_of(journal.battles)
 	day_siege = WarNews.copies_of(journal.sieges)
 	day_raid = WarNews.copies_of(journal.raids)
-	day_supply = journal.supply.duplicate(true)
-	day_conduct = journal.conduct.duplicate(true)
+	day_supply = RegimentNews.copies_of(journal.supply)
+	day_conduct = RegimentNews.copies_of(journal.conduct)
 	day_ai = HostNews.copy_of(journal.host_events)
 
 
@@ -362,8 +362,8 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				func() -> void:
 					day_supply.append_array(SupplyLines.warn_day(data, state, __supply))
 					var today := DayResolution.edit_of(state)
-					today.journal.supply = day_supply.duplicate(true)
-					today.journal.conduct = day_conduct.duplicate(true),
+					today.journal.supply = RegimentNews.copies_of(day_supply)
+					today.journal.conduct = RegimentNews.copies_of(day_conduct),
 			], in_parts)
 		"DAILY_ECONOMY":
 			return __run_pieces([
@@ -575,11 +575,11 @@ var day_couriers: Array = []
 
 ## The supply lines' events of the last day (SupplyLines.day_step), for the
 ## marshal's dispatches.
-var day_supply: Array = []
+var day_supply: Array[RegimentNews] = []
 
 ## The foraging and desertion events of the last day (ArmyConduct.day_step),
 ## for the marshal's report.
-var day_conduct: Array = []
+var day_conduct: Array[RegimentNews] = []
 
 ## The battles' events of the last day (BattleDay.settle_day), for the
 ## battle report.

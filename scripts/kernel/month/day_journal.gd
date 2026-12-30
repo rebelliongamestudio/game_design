@@ -14,8 +14,8 @@ var couriers: Array = []  ## CourierArrivals.ride_day's
 var battles: Array[BattleNews] = []  ## each with the `substep_index` it came in
 var sieges: Array[WarNews] = []  ## HostSieges.settle_day's
 var raids: Array[WarNews] = []  ## RaidSystem.settle_day's
-var supply: Array = []  ## SupplyLines' of the day
-var conduct: Array = []  ## ArmyConduct.day_step's
+var supply: Array[RegimentNews] = []  ## SupplyLines' of the day
+var conduct: Array[RegimentNews] = []  ## ArmyConduct.day_step's
 @export_group(UNLESS_AT_REST)
 var start: DayStart = null  ## null in a day an older save began
 var host_events: Array[HostNews] = []  ## what the enemy's hosts did (EnemyAi)

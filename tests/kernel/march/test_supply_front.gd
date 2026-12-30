@@ -75,7 +75,7 @@ func _stock(t: String, crown: int) -> void:
 	TownStores.sync_metrics(repo, s)
 
 func _of(ev: Array, type: String) -> Array:
-	return ev.filter(func(e: Dictionary) -> bool: return String(e["type"]) == type and String(e["regiment"]) == code)
+	return ev.filter(func(e: RegimentNews) -> bool: return e.kind == type and e.regiment == code)
 
 func _no_cut() -> void:
 	assert_true(SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)).is_empty(), "no foe on the road")
@@ -116,7 +116,7 @@ func test_it_flows_again_past_the_hysteresis_with_one_event() -> void:
 	_place(4.5)   # 4.5 > 5 - 1: still broken
 	var ev := SupplyLines.day_step(repo, s)
 	assert_eq(String(_ln().state), SupplyLines.FRONT)
-	assert_eq(ev.filter(func(e: Dictionary) -> bool: return String(e["regiment"]) == code).size(), 0)
+	assert_eq(ev.filter(func(e: RegimentNews) -> bool: return e.regiment == code).size(), 0)
 	assert_eq(TownStores.stock_of(s, town).crown, 100000)
 	_place(3.5)   # 3.5 <= 4: flows again
 	ev = SupplyLines.day_step(repo, s)
@@ -185,7 +185,7 @@ func test_the_home_town_refill_is_not_touched() -> void:
 		SupplyLine.edit_of(s, c).state = SupplyLines.FLOWING
 		var ev := SupplyLines.day_step(repo, s)
 		assert_eq(String(s.supply_lines[c].state), SupplyLines.FRONT)
-		assert_true(ev.any(func(e: Dictionary) -> bool: return String(e["type"]) == "front" and String(e["regiment"]) == String(c)))
+		assert_true(ev.any(func(e: RegimentNews) -> bool: return e.kind == "front" and e.regiment == String(c)))
 		assert_gt(int(s.regiments[c].supplies), 0, "its town still tops it up")
 		assert_eq(int(s.supply_lines[c].m_drawn), 0, "the line draws nothing")
 		return
