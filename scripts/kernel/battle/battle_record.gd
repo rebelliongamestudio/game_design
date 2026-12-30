@@ -1,7 +1,7 @@
 class_name BattleRecord
 extends StateRecord
 ## What a battle came to: the record BattleData.battle_records keeps under its id once it is over
-## (BattleReport._snapshot), never changed after. It is the kernel's truth; what a realm is told of
+## (BattleReport._close_book), never changed after. It is the kernel's truth; what a realm is told of
 ## it is a filtered copy (BattleReport.for_realm). The entries a battle under way keeps of its men
 ## and units (Battle.Book) are its parts too. A StateRecord.
 

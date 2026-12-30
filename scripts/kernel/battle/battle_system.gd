@@ -492,7 +492,7 @@ static func close(repo: DataRepository, state: GameState, b: Battle, why: String
 	outcome.town = b.town
 	b.book.report_outcome = outcome
 	BattleReport._note(b, events)
-	BattleReport._snapshot(repo, state, b.id)
+	BattleReport._close_book(repo, state, b.id)
 	NewsBus.post(repo, state, BattleOver._of(end))
 
 

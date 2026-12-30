@@ -106,7 +106,7 @@ func test_a_second_battle_at_one_place_is_numbered() -> void:
 	later.spot = Battle.Spot.new(first.at())
 	var place: Variant = MapManors.field_label(repo, state, "", later.at())
 	assert_eq(BattleStruggle.name_of(repo, state, later), Msg.make("battle.name.again", {"place": place, "nth": 2}))
-	assert_eq(BattleReport._snapshot(repo, state, later.id).place, BattleStruggle.name_of(repo, state, later), "its report keeps the name")
+	assert_eq(BattleReport._close_book(repo, state, later.id).place, BattleStruggle.name_of(repo, state, later), "its report keeps the name")
 
 
 ## The foe counts for the men he is seen to have.

@@ -50,11 +50,11 @@ func test_600_and_700_unique_participants_and_wounded_captives() -> void:
 	var second: Dictionary = BattleReport._tally(f.state, f.battle).att.to_dict()
 	assert_eq(second.participants, 700)
 	assert_eq(second.fit + second.wounded + second.dead + second.captured + second.released, 700)
-	var first: Dictionary = BattleReport._snapshot(f.repo, f.state, 5551).to_dict()
+	var first: Dictionary = BattleReport._close_book(f.repo, f.state, 5551).to_dict()
 	var restored := SuiteData.reloaded(f.state)
 	var controllers: Array[String] = [f.extra]
 	assert_true(PrisonerSystem.holder_defeated(f.repo, restored, f.enemy, controllers, "rescue-for-snapshot").is_ok())
-	assert_eq(BattleReport._snapshot(f.repo, restored, 5551).to_dict(), first, "The historical snapshot survives later civilian release and save/load")
+	assert_eq(BattleReport._close_book(f.repo, restored, 5551).to_dict(), first, "The historical snapshot survives later civilian release and save/load")
 
 func test_surrender_captures_all_100_with_their_camp() -> void:
 	var f := _fixture()
@@ -146,7 +146,7 @@ func test_the_wounded_of_a_battle_are_its_own() -> void:
 	assert_true(BattleCaptives._take(f.repo, f.state, PrisonerSystem.Capture.new("taken", 5551, {f.enemy: 1},
 		[MenMove.OfCohort.new(id, "wounded", "captured_current", 40)], "Taken where they lay")).is_ok())
 	assert_eq(told.call(), [600, ArmySystem.wounded_count(f.repo, f.state, f.code), 5, 40], "all who lie there still are of this battle")
-	var record := BattleReport._snapshot(f.repo, f.state, 5551)
+	var record := BattleReport._close_book(f.repo, f.state, 5551)
 	assert_eq(record.personnel.att.wounded, told.call()[1], "the record, the window and the storm's letter read this one count")
 
 func test_battle_defeat_rescues_custody_before_removing_holder() -> void:

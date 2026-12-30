@@ -128,7 +128,7 @@ static func fighter(repo: DataRepository, state: GameState, battle_id: int, code
 
 ## Private kernel truth. Delivery/presentation never reads this storage directly. Null for no such
 ## battle.
-static func _snapshot(repo: DataRepository, state: GameState, battle_id: int) -> BattleRecord:
+static func _close_book(repo: DataRepository, state: GameState, battle_id: int) -> BattleRecord:
 	var written := BattleRecord.find(state, battle_id)
 	if written != null:
 		return written.clone() as BattleRecord

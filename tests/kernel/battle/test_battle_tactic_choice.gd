@@ -90,7 +90,7 @@ func test_the_rest_of_the_battle_may_be_left_to_the_commander() -> void:
 			for side: String in Battle.SIDES:
 				for code: String in f.battle.side(side).units:
 					BattleReport._enroll(f.state, f.battle, code, side)
-			var record := BattleReport._snapshot(f.repo, f.state, Drawn.ID)
+			var record := BattleReport._close_book(f.repo, f.state, Drawn.ID)
 			assert_eq(BattleReport.for_realm(f.repo, record, String(f.repo.resolve_realm("player_realm"))).quiet, left)
 	var g := _field(["infantry"], ["cavalry"])
 	assert_eq(_choose(g, BattleTacticChoice.LEAVE + "%s=charge" % g.att[0]).status, "invalid")
@@ -204,7 +204,7 @@ func test_the_record_names_each_units_tactic_and_the_hint() -> void:
 	for side: String in Battle.SIDES:
 		for code: String in f.battle.side(side).units:
 			BattleReport._enroll(f.state, f.battle, code, side)
-	var record := BattleReport._snapshot(f.repo, f.state, Drawn.ID)
+	var record := BattleReport._close_book(f.repo, f.state, Drawn.ID)
 	assert_eq(Rows.of(record.hint), Rows.of(f.battle.conduct.hint))
 	for unit in record.participants:
 		assert_eq(unit.tactic, f.battle.conduct.tactics[unit.code])
@@ -231,7 +231,7 @@ func test_the_report_tells_every_foes_tactic() -> void:
 	BattleReport._note(f.battle, BattleNews._of_rows([{"kind": "round", "battle_id": Drawn.ID, "pairs": StateRecord.save_list(fights)}]))
 	var end := BattleNews._of_row({"kind": "end", "battle_id": Drawn.ID, "rounds": 1, "why": "", "winner": "", "town": "",
 		"place_x_m": Drawn.PLACE.x, "place_y_m": Drawn.PLACE.y})
-	BattleReport._snapshot(f.repo, f.state, Drawn.ID)
+	BattleReport._close_book(f.repo, f.state, Drawn.ID)
 	var seen := MissiveWriter.king_report_payload(f.repo, f.state, [end]).details
 	assert_eq(seen.foe_tactics, ["turtle", "charge"] as Array[String])
 	assert_eq(seen.hint.did, "charge")

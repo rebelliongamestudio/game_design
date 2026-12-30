@@ -329,7 +329,7 @@ func test_the_letter_knows_a_militia_that_has_stood_down() -> void:
 		if ended:
 			events.append({"kind": "end", "battle_id": 999, "why": "withdrawn", "winner": "", "rounds": 1, "att": [f.unit], "def": [],
 				"left": left, "town": f.town, "place_x_m": 0, "place_y_m": 0})
-			BattleReport._snapshot(repo, s, 999)
+			BattleReport._close_book(repo, s, 999)
 			Battle.take_off(s, Battle.ids(s))
 		else:
 			BattleReport._leave(s, battle, code)
@@ -349,7 +349,7 @@ func test_the_letter_knows_a_militia_that_has_stood_down() -> void:
 			assert_eq(String(BattleRecord.find(s, 999).participants.filter(
 				func(p: BattleRecord.Participant) -> bool: return p.code == code)[0].label), name)
 		else:
-			var record := BattleReport._snapshot(repo, s, 999)
+			var record := BattleReport._close_book(repo, s, 999)
 			assert_eq(String(record.participants.filter(
 				func(p: BattleRecord.Participant) -> bool: return p.code == code)[0].label), name, "and in the battle's record")
 

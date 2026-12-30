@@ -27,7 +27,7 @@ func before_each() -> void:
 		[MenMove.OfCohort.new("source", "fit", "captured_current", 60)], "Surrender accepted"))
 	assert_true(result.is_ok(), str(result.error))
 	batch_id = String(result.batch_ids[0])
-	BattleReport._snapshot(repo, state, 52)
+	BattleReport._close_book(repo, state, 52)
 
 func _treasury(realm: String) -> String:
 	return "metrics.treasury" if realm == seller else "economy.kingdoms.%s.treasury" % realm
