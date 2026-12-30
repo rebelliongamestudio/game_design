@@ -179,13 +179,14 @@ static func seat_at(height_at: Callable, xz: Vector2,
 ## The half extents (x, z) a piece stands on, in its own metres — what its
 ## footprint is sampled on. Measured off the whole model: the pieces have no
 ## base, so a horse's is long and narrow.
+## Where `node` stands, its turn and its scale are not in it, nor in model_size.
 static func stand_extent(node: Node3D) -> Vector2:
 	var half := Vector2.ZERO
 	for m: MeshInstance3D in meshes(node):
 		if m.mesh == null:
 			continue
 		var box := m.mesh.get_aabb()
-		var at := node.transform.affine_inverse() * m.transform
+		var at := Map3DUnitRig.local_to(node, m)
 		for i in 8:
 			var p: Vector3 = at * box.get_endpoint(i)
 			half = Vector2(maxf(half.x, absf(p.x)), maxf(half.y, absf(p.z)))
@@ -201,7 +202,7 @@ static func model_size(node: Node3D) -> Vector2:
 		if m.mesh == null:
 			continue
 		var box := m.mesh.get_aabb()
-		var at := node.transform.affine_inverse() * m.transform
+		var at := Map3DUnitRig.local_to(node, m)
 		for i in 8:
 			var p: Vector3 = at * box.get_endpoint(i)
 			top = maxf(top, p.y)
