@@ -113,7 +113,7 @@ func _symbol_markers(observations: Dictionary = {}) -> Array:
 		point.pos = at
 		points.append(point)
 	# grouped before the view's edge cuts any: a stack does not lose its cards one by one as it pans out
-	var cell := symbols.cell(ctx.repo)
+	var cell := symbols.cell()
 	var stacks := Map3DUnitStacks.group(points, _stacked, cell, cell * LookTables.number("map3d_unit_stack_leave"))
 	_stacked.clear()
 	for stack in stacks:

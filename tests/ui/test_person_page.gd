@@ -44,7 +44,7 @@ func test_the_spymaster_is_set_on_a_person_from_their_page() -> void:
 	assert_eq(__note(page), "It costs 15 gold, and the Spymaster writes in 20 days.")
 	__button(page).pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(session.kernel.state.inquiry.who, QUEEN)
+	assert_eq(session.kernel.state.court.inquiry.who, QUEEN)
 	assert_true(__button(page).disabled, "one person at a time")
 	assert_string_contains(__note(page), "the Spymaster looks into Queen Victoria, and will write by")
 	page.show_character(EDGAR)
@@ -98,7 +98,7 @@ func test_the_talks_card_holds_the_order_too() -> void:
 	assert_true(__button(c).is_visible_in_tree())
 	__button(c).pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(session.kernel.state.inquiry.who, QUEEN)
+	assert_eq(session.kernel.state.court.inquiry.who, QUEEN)
 	assert_string_contains(__note(c), "will write by")
 
 

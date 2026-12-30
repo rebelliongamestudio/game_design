@@ -34,7 +34,7 @@ func before_each() -> void:
 	s.tick = 20
 	s.day = 5
 	EnemyMuster.ensure_depots(repo, s)
-	HostMind.edit_of(s, main).enter(HostMind.MODE_ADVANCE, true)
+	HostIntent.turn(repo, s, main, HostMind.MODE_ADVANCE, "test")
 	__stand_at(Play.town_m(repo, town))
 
 
@@ -100,7 +100,7 @@ func test_the_road_ends_where_the_host_was_last_seen_and_is_forgotten_in_the_end
 		assert_eq(road.open[-1][-1], seen_at)
 		assert_eq(road.age, 3)
 	s.tick += 1
-	HostMind.edit_of(s, main).enter(HostMind.MODE_ASSEMBLE, true)
+	HostIntent.turn(repo, s, main, HostMind.MODE_ASSEMBLE, "test")
 	EnemyFood.note_day(repo, s)
 	assert_null(EnemyFood.news_of(s, main), "it is at its camp again")
 
@@ -155,7 +155,7 @@ func test_a_host_on_its_way_home_or_beaten_to_the_last_man_opens_no_road() -> vo
 	EnemyHostMarch.eat_day(repo, s)
 	Play.place(repo, s, ours, Play.town_m(repo, TownStores.depot(repo, s)), ArmySystem.ORDER_STANDBY)
 	s.day += 1
-	HostMind.edit_of(s, main).enter(HostMind.MODE_RETREAT, true)
+	HostIntent.turn(repo, s, main, HostMind.MODE_RETREAT, "test")
 	HostMind.edit_of(s, main).owe_meal(s.absolute_day())
 	assert_eq(__news(Play.hosts_tell(s, EnemyHostMarch.eat_day.bind(repo, s))), [])
 	assert_null(s.ai_hosts[main].cut, "though it is open")
@@ -169,8 +169,8 @@ func test_a_host_on_its_way_home_or_beaten_to_the_last_man_opens_no_road() -> vo
 func test_a_spy_who_finds_a_host_is_news_for_the_days_letter() -> void:
 	__stand_at(HostMind.home_m(repo, s, main))
 	var at := s.foes[HostRoad.lead_of(repo, s, main)].at()
-	SpySystem.observe(repo, s, Courier.new(0, CourierKind.SPY, "", at))
-	assert_eq(__news(Play.hosts_told(s)), [EnemyFood.FOUND])
+	var told := Play.hosts_tell(s, func() -> void: SpySystem.observe(repo, s, Courier.new(0, CourierKind.SPY, "", at)))
+	assert_eq(__news(told), [EnemyFood.FOUND])
 
 
 func test_a_cut_road_of_a_host_the_crown_has_no_word_of_makes_no_letter() -> void:

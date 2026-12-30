@@ -38,6 +38,14 @@ the ARP add-on's handlers made every operator rebuild the rig's depsgraph.
 
 `army_art.csv` `duel` names the HIT clips and DEATH; the dodges ship unplayed. PIVOT_RIGHT / PIVOT_LEFT are appended after the export (below).
 
+### Knocked down by horse, and up again
+
+`falls.py` makes `STANDBY_FALL_BACK`, `STANDBY_FALL_SIDE`, `STANDBY_RISE_BACK`, `STANDBY_RISE_SIDE` and the same four from
+`DEFEND` (the aim) on `arc_longbow_falls_01.blend`; the lengths and the lying places are the infantry's
+(`tools/units3d/infantry_arp/README.md`, "Knocked down and up again"). The bow stays in his left hand. A man struck in
+the aim looses: the string is back and the arrow gone by the third frame; getting up into the aim he draws again over the
+last nine.
+
 ## Install
 
     Blender -b -y --factory-startup arc_longbow.blend --python tools/units3d/archer_parts/game_export.py -- ROOT [OUT.json]

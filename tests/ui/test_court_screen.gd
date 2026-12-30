@@ -62,7 +62,7 @@ func test_top_bar_refreshes_after_suggestion_executes() -> void:
 	var report := _report_after_resolving_pending_event().clone()
 	session.fixture(func(s: GameState) -> void:   # winter: no month is left for the stores to fill by themselves
 		s.tick = 12
-		s.council_phase_kept = CouncilPhase.GUIDED)
+		s.court.keep_phase(CouncilPhase.GUIDED))
 	var data := session.kernel.data
 	report.suggestions = SuggestionGenerator.new(data, ActionSystem.new(data)).generate(session.kernel.state,
 		ConcernScanner.today(session.kernel.state, data, report), report.income("treasury"))

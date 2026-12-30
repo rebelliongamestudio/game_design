@@ -1,7 +1,7 @@
 class_name Inquiry
 extends StateRecord
-## The one person the Spymaster is looking into, and the day his letter comes (GameState.inquiry,
-## null when he looks into nobody). Inquiries opens it and takes it off; between the two it is not
+## The one person the Spymaster is looking into, and the day his letter comes (CourtData.inquiry,
+## null when he looks into nobody). InquiryOrder opens it and Inquiries takes it off; between the two it is not
 ## written. Nothing of the answer is in it: the dice are thrown when the letter is written.
 
 

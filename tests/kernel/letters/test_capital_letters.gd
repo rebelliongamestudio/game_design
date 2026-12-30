@@ -38,7 +38,7 @@ func __besiege(of: String) -> Array:
 	host = of
 	for code in HostMind.columns_of(s, host):
 		Play.place(repo, s, code, Play.town_m(repo, capital), ArmySystem.ORDER_GARRISON)
-	HostMind.edit_of(s, host).enter(HostMind.MODE_SIEGE, true)
+	HostIntent.turn(repo, s, host, HostMind.MODE_SIEGE, "test")
 	s.ai_hosts[host].aim(HostMind.KIND_TOWN, capital)
 	EnemyHostMarch.ensure_deployments(repo, s)
 	SiegeOpening.ensure_for(repo, s, host)

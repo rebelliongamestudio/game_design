@@ -246,7 +246,7 @@ static func size_seat(piece: Map3DPiece, k: float) -> void:
 static func scale_of(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece) -> float:
 	var repo := ctx.repo
 	var ref_m := Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), cam.view_size.y)
-	return Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m,
+	return Map3DUnits.scale_for(LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m,
 		piece.build.height_m, piece.build.size * LookTables.number("map3d_piece_size"))
 
 
@@ -297,7 +297,7 @@ func seat(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: St
 	var yaw := float(_yaw[code])
 	if piece.seat.key != [xz, yaw, k]:  # a pan moves none of it: seated once per stand
 		piece.seat.key = [xz, yaw, k]
-		Map3DUnitRig.seat(repo, ctx.height_at, piece, xz, yaw, k)
+		Map3DUnitRig.seat(ctx.height_at, piece, xz, yaw, k)
 		Map3DRally.lay(piece, ctx.height_at)
 
 

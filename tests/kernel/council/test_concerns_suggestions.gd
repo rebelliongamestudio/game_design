@@ -15,7 +15,7 @@ func before_each() -> void:
 func __healthy() -> GameState:
 	var s := SuiteData.campaign(data, 42)
 	s.tick = 14
-	s.council_phase_kept = CouncilPhase.GUIDED
+	s.court.keep_phase(CouncilPhase.GUIDED)
 	s.metrics["treasury"] = 60000.0
 	s.metrics["grain"] = 60000.0
 	TownWalls.begin(data, s, TownWalls.most_exposed(data, s))   # a wall is ordered and the men are drilled: the Marshal is quiet

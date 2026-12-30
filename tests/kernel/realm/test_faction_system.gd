@@ -582,8 +582,8 @@ func test_a_brother_who_was_kept_comes_with_a_candle() -> void:
 		var one := s.copy()
 		one.characters[DUKE].opinion = __line() + int(case[0])
 		if case[1] != "":
-			one.promises.append(RoyalPromise.new(DUKE, "CHARACTER_REWARD", 20, 40))
-			one.promises[-1].status = case[1]
+			one.court.promise(RoyalPromise.new(DUKE, "CHARACTER_REWARD", 20, 40))
+			one.court.settle_promise(one.court.promises.size() - 1, case[1])
 		EventState.edit_of(one).flags.append_array(case[2])
 		FactionCourse.settle_month(data, one)
 		assert_eq(__due(one), [], "not before month 27: " + str(case))

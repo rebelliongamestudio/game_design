@@ -19,7 +19,6 @@ var council: Dictionary = {}
 ## save from the days of character creation has them, "" in every other (MapManors, HouseArms).
 var family_name := ""
 var house_was := ""
-var promises: Array[RoyalPromise] = []
 var event_state := EventState.new()
 ## What has happened and each subject has still to read (NewsBus).
 var news_box := NewsBox.new()
@@ -27,15 +26,8 @@ var news_box := NewsBox.new()
 ## in which any was brings back every field it wrote (StateTx.commit).
 var news_posts := 0
 var pending_event: PendingEvent = null
-## Two ministers fallen out over what the king did, until he rules (CouncilDebates); null for none.
-var debate: CouncilDebate = null
-## The one person the Spymaster is looking into (Inquiries); null for nobody.
-var inquiry: Inquiry = null
-## The last month closed (TickReport), null before one has; and who has been heard on its
-## matters: the ministers one by one, or with `heard_all` the whole council.
+## The last month closed (TickReport), null before one has.
 var month_report: TickReport = null
-var heard_ids: Array[String] = []
-var heard_all := false
 
 const SEASONS := ["spring", "summer", "autumn", "winter"]
 
@@ -212,11 +204,6 @@ var map_id: String = ""
 ## One line per transfer, about the province: whose it was and whose it became. Same rule as
 ## opinion deltas — a border that moved must be able to say why.
 var territory_log: Array[Change.Entry] = []
-## What the king did that no record dates, an arrest, an exile or a fact of the story, and what his
-## councillors have said since of any deed of his: a line is about the deed, its `source` who spoke, its
-## reason the words. Written by Deeds and Remarks.
-var deeds: Array[Change.Entry] = []
-var remarks: Array[Change.Entry] = []
 ## The world ledger's overrides: resolved path -> value, holding ONLY fields
 ## that have moved (WorldLedger). An absent path still
 ## reads the pack's starting value. Read and write it through WorldLedger,
@@ -266,9 +253,6 @@ var factions: Dictionary[String, Faction] = {}
 var revolt: Revolt = null
 ## Whom the story protects now and which factions are put down, written by StoryWatch alone.
 var story_hold := StoryHold.new()
-## The chapter's stories (ChapterArcs): arc_id -> ChapterArc. A story none of whose
-## endings has begun to hold has no record.
-var arcs: Dictionary[String, ChapterArc] = {}
 ## The player's regiments (ArmySystem): code ->
 ## {morale, wounded, dead, supplies, training, carry_days, the march fields
 ## x_m / y_m / dest_x_m / dest_y_m / order, the battle stance (a
@@ -361,6 +345,8 @@ var town_seat: Dictionary = {}
 var couriers: Array[Courier] = []
 ## The last courier id handed out; a higher id is a NEWER order.
 var next_courier_id := 0
+## What the council keeps.
+var court := CourtData.new()
 ## What the orders leave behind them.
 var orders := OrdersData.new()
 ## The letters the crown has received (MissiveLog): an Array
@@ -409,9 +395,6 @@ var development_log: Array[Change.Entry] = []
 var law_in_force: Dictionary[String, LawsHeld] = {}
 ## law_code -> the tick until which the law is on cooldown.
 var law_cooldown: Dictionary = {}
-## The phase of the council's help the king keeps whatever the month is (CouncilPhase), "" when it
-## follows the months.
-var council_phase_kept := ""
 ## Foraging and desertion. Whole
 ## numbers and plain Strings only. province code -> per mille of its stores
 ## stripped by foragers (non-zero entries only).
@@ -448,15 +431,13 @@ func to_dict() -> Dictionary:
 		"family_name": family_name, "house_was": house_was,
 		"current_location": null,
 		"cooldowns": null, "recent_outcomes": null,   # a null keeps a key's place in the file; the subjects fill them below
-		"promises": encode_values(StateRecord.save_list(promises)),
+		"promises": null,
 		"event_state": encode_values(event_state.to_dict()),
 		"story_hold": encode_values(story_hold.to_dict()),
 		"pending_event": encode_values(pending_event.to_dict()) if pending_event != null else {},
-		"debate": encode_values(debate.to_dict()) if debate != null else {},
-		"inquiry": encode_values(inquiry.to_dict()) if inquiry != null else {},
+		"debate": null, "inquiry": null,
 		"month_report": encode_values(month_report.to_dict()) if month_report != null else {},
-		"heard_ids": heard_ids.duplicate(),
-		"heard_all": heard_all,
+		"heard_ids": null, "heard_all": null,
 		"territory_log": encode_values(StateRecord.save_list(territory_log)),
 		"world": encode_values(world.duplicate()),
 		"world_log": encode_values(StateRecord.save_list(world_log)),
@@ -475,7 +456,7 @@ func to_dict() -> Dictionary:
 		"aids_asked": aids_asked.duplicate(),
 		"aids_outside": aids_outside.duplicate(),
 		"factions": encode_values(StateRecord.save_table(factions)),
-		"arcs": StateRecord.save_table(arcs),
+		"arcs": null,
 		"regiments": encode_values(StateRecord.save_table(regiments)),
 		"foes": encode_values(StateRecord.save_table(foes)),
 		"ai_hosts": encode_values(StateRecord.save_table(ai_hosts)),
@@ -531,19 +512,17 @@ func to_dict() -> Dictionary:
 		"law_in_force": encode_values(StateRecord.save_table(law_in_force)),
 		"law_cooldown": encode_values(law_cooldown.duplicate(true)),
 		"advice": null,
-		"council_phase_kept": council_phase_kept,
+		"council_phase_kept": null,
 		"forage_stripped": encode_values(forage_stripped.duplicate(true)),
 		"grievance": null,
 		"conduct_marks": null, "men_marks": encode_values(men_marks.duplicate()),
 	}
 	if revolt != null:   # a reign without one saves no key for it
 		saved["revolt"] = encode_values(revolt.to_dict())
-	if not deeds.is_empty():   # nor for these while there is nothing in them
-		saved["deeds"] = encode_values(StateRecord.save_list(deeds))
+	if court.holds("deeds"):   # nor for these while there is nothing in them
+		saved["deeds"] = null
 	for subject in subjects():
 		subject.save_into(saved)
-	if not remarks.is_empty():
-		saved["remarks"] = encode_values(StateRecord.save_list(remarks))
 	if not news_box.rows.is_empty():
 		saved["news_box"] = encode_values(news_box.to_dict())
 	return saved
@@ -555,20 +534,20 @@ const UNSAVED: Array[String] = ["hazards_rev", "contact_refused", "military_inde
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
 const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
-	"sieges", "occupations", "town_walls", "wall_damage", "learning", "arcs",
-	"town_losses", "town_takes", "ai_hosts", "pending_event", "debate", "inquiry", "month_report", "revolt", "story_hold",
+	"sieges", "occupations", "town_walls", "wall_damage", "learning",
+	"town_losses", "town_takes", "ai_hosts", "pending_event", "month_report", "revolt", "story_hold",
 	"purse_month", "regiments", "foes", "battles",
 	"battle_orders", "unit_tasks", "battle_events", "battle_records", "battle_reports", "battle_untold",
-	"houses", "factions", "realms", "loans", "promises", "caught", "hazards", "town_stock", "couriers", "missives",
+	"houses", "factions", "realms", "loans", "caught", "hazards", "town_stock", "couriers", "missives",
 	"event_state", "news_box", "law_decree", "law_in_force", "day_resolution",
-	"territory_log", "deeds", "remarks", "world_log", "manor_log", "development_log", "army_roster"]
+	"territory_log", "world_log", "manor_log", "development_log", "army_roster"]
 
 ## The fields that hold objects of other classes; `fingerprints` and `copy` take each by its name.
 const OBJECTS: Array[String] = ["rng", "characters"]
 
 ## What each subject keeps, the lowest first. A copy, a commit, the save and the fingerprints go through this list.
 func subjects() -> Array[SubjectData]:
-	return [land, people, march, sight, army, orders]
+	return [land, people, march, sight, army, court, orders]
 
 
 ## Every record this state holds.
@@ -692,7 +671,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.house_was = String(d.get("house_was", ""))
 	StateRecord.load_list(decode_values(d.get("battle_reports", [])), s.battle_reports)
 	BattleNews.Untold.load_all(decode_values(d.get("battle_untold", {})), s.battle_untold)
-	StateRecord.load_list(decode_values(d["promises"]), s.promises)
 	s.event_state.read(decode_values(d.get("event_state", {})))
 	s.story_hold.read(decode_values(d.get("story_hold", {})))   # an older save has none: StoryWatch writes it as it loads
 	s.news_box.read(decode_values(d.get("news_box", {})))   # absent where nothing waits, and from an earlier save
@@ -700,20 +678,10 @@ static func from_dict(d: Dictionary) -> GameState:
 	if not waiting.is_empty():
 		s.pending_event = PendingEvent.new()
 		s.pending_event.read(waiting)
-	var argued: Dictionary = decode_values(d.get("debate", {}))   # absent from an earlier save
-	if not argued.is_empty():
-		s.debate = CouncilDebate.new()
-		s.debate.read(argued)
-	var asked: Dictionary = decode_values(d.get("inquiry", {}))   # absent from an earlier save
-	if not asked.is_empty():
-		s.inquiry = Inquiry.new()
-		s.inquiry.read(asked)
 	var closed: Dictionary = decode_values(d.get("month_report", {}))   # absent from an earlier save
 	if not closed.is_empty():
 		s.month_report = TickReport.new()
 		s.month_report.read(closed)
-	s.heard_ids.assign(d.get("heard_ids", []))
-	s.heard_all = bool(d.get("heard_all", false))
 	# Saves written before territory could move carry neither key; an empty
 	# override dict is exactly "everything still belongs to the pack".
 	StateRecord.load_list(decode_values(d.get("territory_log", [])), s.territory_log)
@@ -746,9 +714,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	if d.has("revolt"):
 		s.revolt = Revolt.new()
 		s.revolt.read(decode_values(d["revolt"]))
-	StateRecord.load_list(decode_values(d.get("deeds", [])), s.deeds)   # absent while empty, and from an earlier save
-	StateRecord.load_list(decode_values(d.get("remarks", [])), s.remarks)
-	StateRecord.load_table(whole(d.get("arcs", {})), s.arcs)   # absent from an earlier save
 	StateRecord.load_table(decode_values(d.get("regiments", {})), s.regiments)
 	# Saves from before the raiders carry none of these: no foe in the field.
 	StateRecord.load_table(decode_values(d.get("foes", {})), s.foes)
@@ -794,7 +759,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_list(decode_values(d.get("development_log", [])), s.development_log)
 	StateRecord.load_table(decode_values(d.get("law_in_force", {})), s.law_in_force)
 	s.law_cooldown = decode_values(d.get("law_cooldown", {}))
-	s.council_phase_kept = String(d.get("council_phase_kept", ""))
 	s.forage_stripped = decode_values(d.get("forage_stripped", {}))
 	s.men_marks.assign(decode_values(d.get("men_marks", {})))
 	for subject in s.subjects():

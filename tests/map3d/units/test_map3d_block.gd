@@ -26,7 +26,7 @@ func test_a_figure_stands_for_a_hundred_men() -> void:
 	assert_eq(LookTables.number("map3d_figure_men"), 100.0)
 	var wants := {0: 0, 1: 1, 100: 1, 101: 2, 400: 4, 450: 5, 900: 9, 1000: 10}
 	for men: int in wants:
-		assert_eq(Map3DBlock.figures(repo, men), wants[men], "%d men" % men)
+		assert_eq(Map3DBlock.figures(men), wants[men], "%d men" % men)
 	assert_eq(Map3DBlock.full(repo), 10, "the largest unit")
 
 
@@ -38,8 +38,8 @@ func test_a_block_fills_from_its_front_and_each_rank_from_its_middle() -> void:
 	shape.pitch = Vector2(10, 20)
 	shape.side = 3.0
 	shape.front = 5.0
-	assert_eq(Map3DBlock.spot(shape, Map3DBlock.place_of(repo, "", 0)), Vector2(-2, 5), "half a file left of the middle, on the front")
-	assert_eq(Map3DBlock.spot(shape, Map3DBlock.place_of(repo, "", 11)), Vector2(18, -35), "the rightmost file, two ranks behind")
+	assert_eq(Map3DBlock.spot(shape, Map3DBlock.place_of("", 0)), Vector2(-2, 5), "half a file left of the middle, on the front")
+	assert_eq(Map3DBlock.spot(shape, Map3DBlock.place_of("", 11)), Vector2(18, -35), "the rightmost file, two ranks behind")
 
 
 ## A unit has the same men in a battle as before it: each walks from where he stood to his own

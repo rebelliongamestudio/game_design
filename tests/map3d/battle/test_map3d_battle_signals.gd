@@ -49,13 +49,13 @@ func test_signals_follow_real_piece_and_disappear_with_projection() -> void:
 		{"key": "ghost", "kind": "refusal", "unit_code": "ghost:old"},
 		{"key": "hidden", "kind": "herald", "unit_code": "unseen"}]))
 	var scenes := {"refusal": scene, "herald": scene}
-	signals.sync(pieces, scenes, 1.0, 1.5, preload("res://tests/suite_data.gd").repo(), func(_xz: Vector2) -> float: return 0.0)
+	signals.sync(pieces, scenes, 1.0, 1.5, func(_xz: Vector2) -> float: return 0.0)
 	assert_eq(signals.count(), 1, "only the informed real unit gets a signal")
 	assert_eq(root.get_child_count(), 1)
-	signals.sync(pieces, scenes, 1.0, 1.5, preload("res://tests/suite_data.gd").repo(), func(_xz: Vector2) -> float: return 0.0)
+	signals.sync(pieces, scenes, 1.0, 1.5, func(_xz: Vector2) -> float: return 0.0)
 	assert_eq(root.get_child_count(), 1, "camera refresh never duplicates the signal")
 	signals.apply_snapshot(BattleMapView.new())
-	signals.sync(pieces, scenes, 1.0, 1.5, preload("res://tests/suite_data.gd").repo(), func(_xz: Vector2) -> float: return 0.0)
+	signals.sync(pieces, scenes, 1.0, 1.5, func(_xz: Vector2) -> float: return 0.0)
 	assert_eq(signals.count(), 0, "withdrawn projection drops the flag")
 
 
@@ -91,7 +91,7 @@ func test_signal_stands_on_ground_at_its_own_offset() -> void:
 	var repo := preload("res://tests/suite_data.gd").repo()
 	LookTables.numbers["map3d_unit_seat_clear"] = 0.0
 	LookTables.numbers["map3d_unit_sink_m"] = 0.0
-	signals.sync(pieces, {"herald":scene}, 1.0, 1.5, repo, func(_xz: Vector2) -> float: return 20.0)
+	signals.sync(pieces, {"herald":scene}, 1.0, 1.5, func(_xz: Vector2) -> float: return 20.0)
 	var herald: Node3D = root.get_child(0)
 	assert_almost_eq(herald.global_position.y, 20.0, 0.001, "The offset signal cannot inherit a regiment's higher seat")
 

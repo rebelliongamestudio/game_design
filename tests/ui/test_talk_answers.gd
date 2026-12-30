@@ -28,7 +28,7 @@ func test_a_quarrel_shows_every_ruling_and_the_way_to_leave_it() -> void:
 		session.run(&"start_campaign", [42])
 		var two := __longest_names()
 		__fall_out(two[0], two[1])
-		var stage := await __answered(ConversationBeats.of_debate(session.kernel.state.debate).slice(1), 3)
+		var stage := await __answered(ConversationBeats.of_debate(session.kernel.state.court.debate).slice(1), 3)
 		assert_true(stage.continue_button().is_visible_in_tree(), locale + ": he may leave it")
 		__all_in_sight(stage, stage.reply_buttons() + [stage.continue_button()], locale)
 		stage.queue_free()
@@ -58,7 +58,7 @@ func test_no_answer_moves_while_the_others_come() -> void:
 		session.run(&"start_campaign", [42])
 		var two := __longest_names()
 		__fall_out(two[0], two[1])
-		var stage := __talk(ConversationBeats.of_debate(session.kernel.state.debate))
+		var stage := __talk(ConversationBeats.of_debate(session.kernel.state.court.debate))
 		await __stand_still(stage, 1, locale + ", the first of the two")
 		stage.reply_buttons()[0].pressed.emit()
 		await __stand_still(stage, 3, locale + ", the rulings")
@@ -87,7 +87,7 @@ func test_leave_it_for_now_stays_where_it_is_when_the_words_come_late() -> void:
 	var model := Model.new()
 	add_child_autofree(model)
 	session.use_client_for_tests(model)
-	var stage := __talk(ConversationBeats.of_debate(session.kernel.state.debate))
+	var stage := __talk(ConversationBeats.of_debate(session.kernel.state.court.debate))
 	await wait_process_frames(5)
 	assert_false(stage.reply_buttons().any(__can_be_seen), "nothing to answer before the words are there")
 	var stood := stage.continue_button().get_global_rect()
@@ -114,12 +114,13 @@ func __fall_out(favours: String, opposes: String) -> void:
 		s.pending_event = null
 		s.council["chancellor"] = favours
 		s.council["steward"] = opposes
-		s.debate = CouncilDebate.new()
-		s.debate.favours = favours
-		s.debate.opposes = opposes
-		s.debate.order = "LEVY_RAISE"
-		s.debate.axis = "militarism"
-		s.debate.since_day = s.absolute_day())
+		var quarrel := CouncilDebate.new()
+		quarrel.favours = favours
+		quarrel.opposes = opposes
+		quarrel.order = "LEVY_RAISE"
+		quarrel.axis = "militarism"
+		quarrel.since_day = s.absolute_day()
+		s.court.open_debate(quarrel))
 
 
 ## Whether the player sees `answer`.

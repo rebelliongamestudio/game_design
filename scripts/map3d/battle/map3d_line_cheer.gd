@@ -20,7 +20,7 @@ func clear() -> void:
 
 
 ## The figures of `piece` (block `code`) cheer from `t`, in the show's seconds.
-func add(repo: DataRepository, piece: Map3DPiece, code: String, t: float) -> void:
+func add(piece: Map3DPiece, code: String, t: float) -> void:
 	var clips: Array = LookTables.all().figure_art(piece.build.model).duel.get("CHEER", [])
 	if clips.is_empty():
 		return

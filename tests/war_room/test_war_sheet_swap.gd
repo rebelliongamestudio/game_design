@@ -19,7 +19,7 @@ func test_it_is_idle_until_started_and_stands_at_full_depth() -> void:
 
 func test_the_duration_and_floor_are_the_balance_keys() -> void:
 	var s := WarSheetSwap.new()
-	s.start(2, repo)
+	s.start(2)
 	assert_eq(s.total, total)
 	assert_eq(s.floor_scale, LookTables.number("war_roll_floor"))
 	assert_eq(s.to, 2)
@@ -27,7 +27,7 @@ func test_the_duration_and_floor_are_the_balance_keys() -> void:
 
 func test_the_midpoint_is_crossed_exactly_once() -> void:
 	var s := WarSheetSwap.new()
-	s.start(3, repo)
+	s.start(3)
 	assert_false(s.step(total * 0.3), "before the midpoint")
 	assert_true(s.step(total * 0.3), "crossing it")
 	assert_false(s.step(total * 0.3), "past it")
@@ -39,7 +39,7 @@ func test_the_midpoint_is_crossed_exactly_once() -> void:
 
 func test_the_depth_is_smallest_at_the_midpoint() -> void:
 	var s := WarSheetSwap.new()
-	s.start(1, repo)
+	s.start(1)
 	s.step(total * 0.5)
 	assert_almost_eq(s.z_scale(), LookTables.number("war_roll_floor"), 0.0001)
 	s.step(total * 0.25)
@@ -48,6 +48,6 @@ func test_the_depth_is_smallest_at_the_midpoint() -> void:
 
 func test_cancel_stops_it() -> void:
 	var s := WarSheetSwap.new()
-	s.start(1, repo)
+	s.start(1)
 	s.cancel()
 	assert_false(s.active())

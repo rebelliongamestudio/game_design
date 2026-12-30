@@ -65,7 +65,7 @@ static func __unopened(repo: DataRepository, state: GameState, arc: String) -> S
 
 
 static func __story(repo: DataRepository, state: GameState, arc: String) -> Story:
-	var record := state.arcs[arc]
+	var record := state.court.arcs[arc]
 	var out := Story.new()
 	out.arc = arc
 	out.title = Msg.make("chronicle.story." + arc)
@@ -126,7 +126,7 @@ static func __moves(repo: DataRepository, state: GameState, arc: String) -> Arra
 		out.append_array(__of_towns(repo, state))
 	if repo.factions.has(arc) and state.factions.has(arc):
 		out.append_array(__of_faction(repo, state, arc))
-	for by in state.arcs[arc].moves:
+	for by in state.court.arcs[arc].moves:
 		out.append(Move.new(by.tick, __because(by.reason) if by.event_id == "" else __answer(repo, by),
 			__stage(repo, by.stage) if by.stage != "" else Msg.ok()))
 	return __newest_first(out)
@@ -180,7 +180,7 @@ static func __of_faction(repo: DataRepository, state: GameState, faction: String
 static func __of_towns(repo: DataRepository, state: GameState) -> Array[Move]:
 	var out: Array[Move] = []
 	var invaders := HostMind.hosts_in(repo, state, "%s|%s" % [RaidHost.ROLE_RAIDER, RaidHost.INVASION])
-	var record := state.arcs[__WAR]
+	var record := state.court.arcs[__WAR]
 	for lost in state.town_losses:
 		var month := Calendar.tick_of_day(lost.day)
 		if lost.host in invaders and (record.outcome == "" or month <= record.tick):
