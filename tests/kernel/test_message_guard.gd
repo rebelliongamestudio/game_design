@@ -104,7 +104,7 @@ const MOVED := {
 	"military_roster.gd": ["composition", "capacity_error"],
 	"military_commanders.gd": ["candidate_error"],
 	"military_population.gd": ["service_refusal"],
-	"prisoner_disposition.gd": ["propose", "respond", "settle", "__pay_ransom", "valuation_of", "__move", "__misshapen", "__look", "prisoner_refusal"],
+	"prisoner_disposition.gd": ["_propose", "_respond", "_settle", "__pay_ransom", "__valuation_of", "__move", "__misshapen", "__look", "_prisoner_refusal"],
 	"prisoner_communications.gd": ["__court", "__send", "__stands", "__decision"],
 }
 
