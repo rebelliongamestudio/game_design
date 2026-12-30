@@ -254,6 +254,13 @@ static func judged_by(repo: DataRepository, law: String, was: String, value: Str
 ## sent — a place gained since). Returns the couriers sent, in scope-key
 ## order. Charges nothing: the fees are ActionSystem's ledger lines.
 static func decree(repo: DataRepository, state: GameState, law: String, val: String) -> Array[Courier]:
+	var sent := send(repo, state, law, val)
+	tell_sent(repo, state, law, sent)
+	return sent
+
+
+## `decree` but for the letter (tell_sent).
+static func send(repo: DataRepository, state: GameState, law: String, val: String) -> Array[Courier]:
 	val = LawRule.canonical(repo, law, val)
 	var resend := __resend(repo, state, law, val)
 	var to := recipients(repo, state, law, resend)
@@ -277,13 +284,19 @@ static func decree(repo: DataRepository, state: GameState, law: String, val: Str
 		else:
 			sent.append(CourierSystem.dispatch_to(repo, state, CourierKind.ORDINARY, String(r["target"]),
 				order, r["to_px"]))
-	# the chancery's letter, at once: how many ride and the longest ride
-	if not sent.is_empty():
-		var last := 0
-		for c in sent:
-			last = maxi(last, CourierSystem.days_left(repo, state, c))
-		MissiveLog.add(repo, state, RealmLetters.law_decree(repo, state, law, sent.size(), last))
 	return sent
+
+
+## Files the chancery's letter for a decree just sent: how many ride, and the longest ride. Returns that, whole days; 0 where
+## nobody rides.
+static func tell_sent(repo: DataRepository, state: GameState, law: String, sent: Array[Courier]) -> int:
+	if sent.is_empty():
+		return 0
+	var last := 0
+	for c in sent:
+		last = maxi(last, CourierSystem.days_left(repo, state, c))
+	MissiveLog.add(repo, state, RealmLetters.law_decree(repo, state, law, sent.size(), last))
+	return last
 
 
 ## After a day's ride (CourierArrivals.ride_day): a standing decree whose last

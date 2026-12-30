@@ -82,11 +82,23 @@ static func factor_permille(repo: DataRepository, kind: String) -> int:
 
 ## The height tier's per mille at a point in metres; 1000 off the land.
 static func tier_permille(repo: DataRepository, at_m: Vector2) -> int:
-	var cell := MapEconomy.cell_at(repo, MapCoords.metres_to_pack(repo, Vector2i(at_m)))
+	return tier_of_cell(repo, MapEconomy.cell_at(repo, MapCoords.metres_to_pack(repo, Vector2i(at_m))))
+
+
+static func tier_of_cell(repo: DataRepository, cell: int) -> int:
 	if not repo.cells.has(cell):
 		return 1000
 	var tier := Elevation.tier_of(repo, float(repo.cells[cell]["height"])).tier
 	return maxi(1, int(repo.road_speed.get("tier_" + tier, 1000)))
+
+
+## The cell in which a point of the network lies (MapEconomy.cell_at), kept as long as the pack. Not for any other
+## point: there is no end of those.
+static func cell_of_point(repo: DataRepository, at_m: Vector2i) -> int:
+	var kept := repo.derived_cache.bucket(&"road_points")
+	if not kept.has(at_m):
+		kept[at_m] = MapEconomy.cell_at(repo, MapCoords.metres_to_pack(repo, at_m))
+	return kept[at_m]
 
 
 ## Clear-road metres a stretch takes, rounded up: length x 10^9 / factor,
