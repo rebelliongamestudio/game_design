@@ -213,6 +213,3 @@ static func realm_share_town_treasury(data: DataRepository, state: GameState) ->
 			continue
 		total += data.burgs[code].treasury
 	return total * data.bal("crown_share_permille") / 1000.0
-
-static func _fmt(v: float) -> String:
-	return str(int(v)) if v == floorf(v) else String.num(v, 2)

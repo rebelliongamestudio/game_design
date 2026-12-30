@@ -45,8 +45,17 @@ func test_the_order_prompt_states_goods_in_carts() -> void:
 	for path: String in ["metrics.strategic", "economy.kingdoms.player_realm.strategic"]:
 		assert_string_contains(system, "- %s = 13.6 carts (cap 0.3 carts)" % path)
 	assert_string_contains(system, "- metrics.unrest = %d (cap " % int(state.metrics["unrest"]))
-	assert_string_contains(system, "a delta on a goods field counts carts")
+	assert_string_contains(system, "A field whose value is shown in carts takes its delta in carts, decimals allowed (-0.5 is half a cart). Gold is counted in gold.")
 	assert_false(system.contains("1106") or system.contains("1,106"), "no store is told in units")
+
+
+## Only goods are told otherwise than as the whole figure: a figure that is no goods loses its fraction.
+func test_the_realm_facts_state_no_fraction_of_a_figure_that_is_no_goods() -> void:
+	var repo := SuiteData.repo()
+	var state := SuiteData.campaign(repo, 7)
+	state.metrics["unrest"] = 12.15
+	state.metrics["legitimacy"] = 49.7
+	assert_string_contains(PromptBuilder.realm_facts(SuiteData.kernel(repo, state)), ", unrest 12, legitimacy 49, ")
 
 
 ## What the model answers in carts is read back into the kernel's units before the cap cuts it.

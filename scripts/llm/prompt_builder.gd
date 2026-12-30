@@ -96,13 +96,15 @@ static func language() -> String:
 
 ## Compact kernel-truth snapshot for a typed order's reply ("how is my
 ## army?" must be answered from these, not hallucinated). A store of goods is
-## told in carts, as the screens show it.
+## told in carts, as the screens show it; any other figure as a whole number.
 static func realm_facts(kernel: Kernel) -> String:
 	var parts: Array = []
 	for m in ["treasury", "grain", "unrest", "legitimacy", "army_quality",
 			"church_opinion", "peasant_contentment", "tax_income", "tax_rate"]:
 		if kernel.realm.has_figure(m):
-			parts.append("%s %s" % [m, __figure(kernel.data, GoodsFigure.pool_of(m), float(kernel.realm.figure(m)))])
+			var pool := GoodsFigure.pool_of(m)
+			var v := float(kernel.realm.figure(m))
+			parts.append("%s %s" % [m, str(int(v)) if pool == "" else __figure(kernel.data, pool, v)])
 	return ", ".join(parts) + ". Season: %s, year %d." % [kernel.time.season().to_lower(), kernel.time.year()]
 
 ## The fields the model may move, a line each with what it holds and its cap,
@@ -170,7 +172,7 @@ Rules that bind the two parts together:
 - Every world impact is something the narrative says happens; the narrative claims no change that is not in impacts.
 - Prefer a legal action whenever one fits the order; use world impacts only for concrete consequences no action covers.
 - Every impact carries a reason of a few words, in your voice.
-- Goods are counted in carts: a delta on a goods field counts carts, decimals allowed (-0.5 is half a cart). Gold is counted in gold.
+- A field whose value is shown in carts takes its delta in carts, decimals allowed (-0.5 is half a cart). Gold is counted in gold.
 - If the ruler only asks or converses, leave actions and world empty and let the narrative answer.
 Legal action codes (use ONLY these):
 %s
