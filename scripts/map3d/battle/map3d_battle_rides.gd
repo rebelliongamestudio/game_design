@@ -2,14 +2,14 @@ class_name Map3DBattleRides
 extends RefCounted
 ## The horse of the drawn battles out on their tactic's ride: who rides today (BattleAnswers.riding_out,
 ## asked while the day runs, for the kernel fights the day's round as it ends), each rider's way
-## (Map3DBattleRide), and what the block they come at does: its men turn to them, its files part before
-## a charge or, with spears, go down behind them (Map3DBattleBrace), its commander keeps out of their way.
+## (Map3DBattleRide), and what the block they come at does: its men turn to them, are thrown
+## aside by a charge (Map3DBattleThrow) or, with spears, go down behind them (Map3DBattleBrace), its commander keeps out of their way.
 ## A ride is laid out once a day and is a function of the day's share, so it stops with the clock and is
 ## over before the losses of its round are known.
 ## View-only: nothing of it is saved. Map3DLayerUnits steps it before it places the pieces.
 
 
-const OPENS := 1  ## in Battle.yields: its files are open
+const OPENS := 1  ## in Battle.yields: it is ridden through
 const TURNS := 2  ## and this for each unit of horse its men turn to
 
 
@@ -52,7 +52,7 @@ static func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, p
 		for battle: Battle in state.battles:
 			__set_out(ctx, cam, game, pieces, battle, today, share * day_s)
 	if not riding.is_empty() or not yielding.is_empty():
-		__make_way(ctx, pieces, riding, yielding, game.clock_speed())
+		__make_way(ctx, cam, pieces, riding, yielding, game.clock_speed())
 
 
 ## Lays out one ride of `battle`'s day that is not under way yet, and ends those that will not be: one a
@@ -121,7 +121,7 @@ static func __lay_out(ctx: Map3DContext, cam: Map3DCameraView, pieces: Dictionar
 	if t >= ends:
 		return false
 	var afresh := t <= begins + repo.bal("map3d_ride_turn_s")  # else the day was joined part-way: he rides from his place
-	var field := __field(ctx, cam, piece, pieces[foe], pieces[struck], battle, foe, afresh)
+	var field := __field(ctx, cam, piece, pieces[foe], pieces[struck], battle, foe, tactic, afresh)
 	var ride := Map3DPiece.Ride.new()
 	ride.day = today
 	ride.foe = foe
@@ -146,11 +146,12 @@ static func __lay_out(ctx: Map3DContext, cam: Map3DCameraView, pieces: Dictionar
 		rider.from_yaw = group.figure.figure.at.yaw if afresh and group.figure.figure.at != null else rider.to_yaw
 		rider.strike_yaw = Map3DUnits.facing_yaw(__turned(piece, way.face))
 		rider.strikes = way.strikes
+		rider.through = way.through
 		riders[group.slot] = rider
 	var figure := piece.battle.groups[0].figure.build
 	var gallop := figure.stride_m * Map3DBattleGroups.scale_of(ctx, cam, figure.reference_height_m, figure.size) / maxf(figure.clip_s, 0.001)
 	var least := gallop
-	if __opens(ride) and Map3DBattleCharge.can(piece):
+	if Map3DBattleCharge.can(piece):
 		least = maxf(gallop, Map3DBattleCharge.fit(repo, piece, ride, Map3DBattleGroups.scale_of(ctx, cam, figure.reference_height_m, figure.size)))
 		for slot in ways:  # who rides behind one that strikes keeps his lance up
 			riders[slot].lowers = ways[slot].strikes or ways[slot].row == 0
@@ -158,6 +159,11 @@ static func __lay_out(ctx: Map3DContext, cam: Map3DCameraView, pieces: Dictionar
 		repo.bal("map3d_ride_turn_s"), repo.bal("map3d_ride_strike_min_s"), repo.bal("map3d_ride_strike_max_s"))
 	ride.riders.assign(riders.values())
 	ride.aside = __aside(pieces[struck], ride)
+	if ride.charge != null and not ride.balks:
+		var places: Dictionary[int, Vector2] = {}
+		for group in (pieces[struck] as Map3DPiece).battle.groups:
+			places[group.slot] = __local(piece, Map3DBattleGroups.stand_xz(ctx, pieces[struck], group))
+		Map3DBattleThrow.lay_out(repo, ride, pieces[struck], places, field, __across(piece), MapCoords.facing_vector(piece.battle.lay_deg))
 	piece.battle.ride = ride
 	for rider in ride.riders:
 		Map3DBattleGroups.ride_off(rider)
@@ -176,7 +182,7 @@ static func __stands(piece: Map3DPiece) -> bool:
 
 
 static func __field(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, foe: Map3DPiece, struck: Map3DPiece,
-		battle: Battle, foe_code: String, afresh: bool) -> Map3DBattleRide.Field:
+		battle: Battle, foe_code: String, tactic: String, afresh: bool) -> Map3DBattleRide.Field:
 	var field := Map3DBattleRide.Field.new()
 	for group in piece.battle.groups:
 		var home := __local(piece, Map3DBattleGroups.stand_xz(ctx, piece, group))
@@ -191,7 +197,7 @@ static func __field(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, 
 	field.parts = __local(piece, Map3DBattleGroups.spot_xz(foe.battle, foe.battle.shape, BlockPlace.new())).x
 	field.room = struck.battle.shape.pitch
 	field.lane = Map3DBattleGroups.lane_m(ctx)
-	# the open sides of the foe, as the rider sees them, the one nearer to his own cell first
+	# the open sides of the foe, as the rider sees them: for a raid the foe's right first, else the one nearer to his own cell
 	var cell := BattleLines.cell_of(battle, foe_code)
 	var side := Battle.side_of(battle, foe_code)
 	var here := __local(piece, foe.battle.centre)
@@ -203,6 +209,8 @@ static func __field(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, 
 	if field.sides.is_empty():
 		field.sides = [1]
 	field.sides.sort_custom(func(a: int, b: int) -> bool:
+		if tactic == Map3DBattleRide.RAID:  # round his right, where he has no shield
+			return a < b
 		var da := absf(here.x + a * field.lane / 2.0)
 		var db := absf(here.x + b * field.lane / 2.0)
 		return a > b if is_equal_approx(da, db) else da < db)
@@ -216,11 +224,12 @@ static func __field(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, 
 	field.reach = Vector2.from_angle(PI / 2.0 - art.bearing()) * hold
 	field.length = figure.bounds_model.size.z * k
 	field.width = figure.bounds_model.size.x * k
+	field.carry = field.length * ctx.repo.bal("map3d_throw_carry") if Map3DBattleCharge.can(piece) else 0.0
 	return field
 
 
 ## What the blocks that horse come at do this frame: worked out when it changes, not on every frame.
-static func __make_way(ctx: Map3DContext, pieces: Dictionary, riding: Array[Map3DPiece], yielding: Array[Map3DPiece],
+static func __make_way(ctx: Map3DContext, cam: Map3DCameraView, pieces: Dictionary, riding: Array[Map3DPiece], yielding: Array[Map3DPiece],
 		speed: int) -> void:
 	var wants: Dictionary[Map3DPiece, int] = {}
 	var asides: Dictionary[Map3DPiece, int] = {}
@@ -239,9 +248,13 @@ static func __make_way(ctx: Map3DContext, pieces: Dictionary, riding: Array[Map3
 			continue
 		if ride.tactic != Map3DBattleRide.FLANK and ride.t < ride.inside.y:
 			asides[struck] = ride.aside
-		if ride.t > ride.inside.x - warned and ride.t < ride.inside.y:
+		var comes := Map3DBattleThrow.begins(ctx.repo, ride) if __opens(ride) else ride.inside.x - warned
+		if ride.t > comes and ride.t < ride.inside.y:
 			near.append(piece)
 			wants[struck] = wants.get(struck, 0) | OPENS if __opens(ride) else wants.get(struck, 0) + TURNS
+	for piece in near:
+		if not piece.battle.ride.throws.is_empty():
+			Map3DBattleThrow.step(ctx, cam, pieces[piece.battle.ride.struck], piece.battle.ride, speed)
 	for piece in yielding + braced:
 		if piece.battle.braced or piece in braced:
 			Map3DBattleBrace.step(piece, piece in braced, speed)
@@ -265,20 +278,14 @@ static func __yield(ctx: Map3DContext, piece: Map3DPiece, yields: int, by: Array
 	piece.battle.yields = yields
 	piece.battle.hurried = true
 	var opens := by.filter(func(horse: Map3DPiece) -> bool: return __opens(horse.battle.ride))
-	piece.battle.parted = 0.0 if opens.is_empty() else Map3DBattleRide.corridor(__width(opens[0]))
+	if by.is_empty():
+		Map3DBattleThrow.release(piece)
 	for group in piece.battle.groups:
 		var look := NAN
-		if not opens.is_empty() and absf(group.place.across) < 1.0:  # beside the lane: he turns to it
-			look = Map3DUnits.facing_yaw(__across(piece) * -signf(group.place.across))
-		elif by.size() > opens.size() and group.place.rank > 0:
+		if by.size() > opens.size() and group.place.rank > 0:
 			look = __look(ctx, piece, group, by)
 		group.figure.figure.look = look
 	Map3DBattleGroups.rouse(piece)
-
-
-static func __width(piece: Map3DPiece) -> float:
-	var child := piece.battle.groups[0].figure
-	return child.build.bounds_model.size.x * child.build.node.global_basis.get_scale().x
 
 
 ## The hand of `piece` its commander goes to: the one its raiders do not come round.

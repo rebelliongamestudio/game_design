@@ -1,7 +1,7 @@
 class_name Map3DBattleCharge
 extends RefCounted
-## The clips of a rider who charges: his lance comes down at the gallop, stays couched for as many strides
-## as he has left, and strikes as he pulls up. Which clip and how far into it is a function of the ride's
+## The clips of a rider who charges: his lance comes down at the gallop, stays couched for the last
+## strides, and strikes as he pulls up. Which clip and how far into it is a function of the ride's
 ## second, reckoned back from where he arrives, so the strides of one clip run on into the next and a day
 ## joined part-way finds him at the right one. Map3DBattleRides lays the ride out by `fit`;
 ## Map3DBattleGroups.ride_on plays it. View-only.
@@ -32,6 +32,7 @@ static func fit(repo: DataRepository, piece: Map3DPiece, ride: Map3DPiece.Ride, 
 	charge.strike_s = __length(piece, child, Map3DSituations.CHARGE_STRIKE)
 	charge.stands_s = repo.bal("map3d_charge_stands_s")
 	charge.slows_s = repo.bal("map3d_charge_slows_s")
+	charge.couched = repo.bal("map3d_charge_couched_strides")
 	ride.charge = charge
 	return repo.bal("map3d_charge_stride_m") * k / maxf(charge.stride_s, 0.001)
 
@@ -48,7 +49,9 @@ static func at(ride: Map3DPiece.Ride, rider: Map3DPiece.Rider, t: float) -> Mome
 		return Moment.new(Map3DSituations.CHARGE_STRIKE, into)
 	var way := (rider.arrives - rider.sets_off) * charge.rate - charge.stands_s
 	# whole strides with the lance couched, so that every clip begins on the stride the one before it ends on
-	var run := maxf(ceilf((way - charge.lower_s) / charge.stride_s), 0.0) * charge.stride_s
+	var run := clampf(ceilf((way - charge.lower_s) / charge.stride_s), 0.0, charge.couched) * charge.stride_s
+	if -into > run + charge.lower_s:  # his lance is still up
+		return null
 	if -into <= run:
 		return Moment.new(Map3DSituations.CHARGE_RUN, fposmod(run + into, charge.stride_s))
 	return Moment.new(Map3DSituations.CHARGE_LOWER, maxf(charge.lower_s + run + into, 0.0))

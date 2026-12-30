@@ -313,3 +313,47 @@ func test_a_charge_ends_as_the_horse_pulls_up() -> void:
 	assert_lt(steps[-1], steps[10] * 0.1, "he comes to a stand")
 	for i in range(11, 100):
 		assert_lt(steps[i], steps[i - 1] * 1.08, "and slows, never quickens")
+
+
+## The horse come in a row that is at the foe's front at one moment, and nobody there makes way for them: a man leaves
+## his place only when one is on him, is off the ground on his way, and is back in it before the day is over.
+func test_a_charge_throws_the_men_it_runs_into() -> void:
+	var f := _field("charge")
+	var foe: Map3DPiece = f.layer._build.pieces[f.def[0]]
+	var horse: Map3DPiece = f.layer._build.pieces[f.horse]
+	var stood := _men(f, f.def[0])
+	var left := {}  # slot -> how near the horse were when he left his place
+	var seen := {"hit": {}, "front": []}
+	_day(f, func() -> void:
+		var men := _men(f, f.def[0])
+		var ride := horse.battle.ride
+		if ride != null and seen.front.is_empty():
+			for rider in ride.riders:
+				if rider.through:
+					seen.front.append(rider)
+		for i in men.size():
+			if men[i].distance_to(stood[i]) > 1.0 and not left.has(i):
+				left[i] = _nearest([men[i]] as Array[Vector2], _men(f, f.horse))
+			if foe.battle.groups[i].figure.build.anims[0].current_animation.begins_with("HIT"):
+				seen.hit[i] = true)
+	assert_gt(seen.front.size(), 1)
+	assert_eq(left.size(), stood.size(), "the whole block is broken open")
+	assert_eq(seen.hit.size(), stood.size(), "each takes it with his own clip")
+	for i: int in left:
+		assert_lt(left[i], 75.0, "slot %d keeps his place until the horse are on him" % i)
+	var now := _men(f, f.def[0])
+	for i in now.size():
+		assert_lt(now[i].distance_to(stood[i]), 1.0, "slot %d is back in his place" % i)
+
+
+## Round the foe's right, where he carries no shield, when both his sides are open.
+func test_a_raid_rides_round_the_foes_right() -> void:
+	var f := _field("raid_rear")
+	var middle := _men(f, f.def[0]).reduce(func(sum: Vector2, p: Vector2) -> Vector2: return sum + p) / _men(f, f.def[0]).size() as Vector2
+	var beside: Array[float] = []
+	_day(f, func() -> void:
+		for p in _men(f, f.horse):
+			if absf(p.y - middle.y) < 15.0:
+				beside.append(p.x - middle.x))
+	assert_false(beside.is_empty(), "they ride past him")
+	assert_true(beside.all(func(x: float) -> bool: return x < 0.0), "by the riders' left hand, out and home")

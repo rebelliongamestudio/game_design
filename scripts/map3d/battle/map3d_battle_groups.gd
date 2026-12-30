@@ -380,6 +380,7 @@ static func place(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, an
 	var height := 0.0
 	var easing := false
 	var marching := false
+	var whole := battle.ride == null  # its ground is where it stands, not where its men ride or are thrown
 	if not battle.starts.is_empty():
 		var targets := PackedVector2Array(battle.groups.map(
 			func(group: Map3DPiece.Group) -> Vector2: return stand_xz(ctx, piece, group)))
@@ -394,6 +395,9 @@ static func place(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, an
 		var fig := child.figure
 		if fig.rider != null:
 			continue  # he is out on his unit's ride (ride_on), and his place waits
+		if fig.thrown != null:
+			whole = false
+			continue  # horse have thrown him out of it (Map3DBattleThrow)
 		var node := child.build.node
 		var k := scale_of(ctx, cam, child.build.reference_height_m, child.build.size)
 		var drawn := walk_figure(repo, piece, child, stand_xz(ctx, piece, group), target_yaw(piece, group), k)
@@ -436,11 +440,11 @@ static func place(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, an
 	if marching:
 		battle.ends = battle.groups.reduce(func(ends: float, group: Map3DPiece.Group) -> float:
 			var fig := group.figure.figure
-			return maxf(ends, fig.walk.t0 + fig.walk.s) if fig.walking and not fig.step_up else ends, battle.clock)
+			return maxf(ends, fig.walk.t0 + fig.walk.s) if fig.walk != null and fig.walking and not fig.step_up else ends, battle.clock)
 	marching = marching or (easing and battle.marching and battle.clock < battle.ends)
 	if marching:
 		_take_along(battle)
-	if battle.ride == null:  # its ground is where it stands, not where its men ride
+	if whole:
 		battle.height_m = height
 		battle.extent = extent
 		battle.half_w_m = maxf(extent.x, extent.y)
@@ -449,6 +453,22 @@ static func place(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, an
 	battle.marching = marching
 	Map3DUnitGlow.place_block(repo, ctx.height_at, piece, selected)
 	Map3DUnits.show_piece(piece, not battle.groups.is_empty())
+
+
+## A man is taken out of his place, or is to walk back to it from where he is drawn.
+static func take_out(fig: Map3DPiece.Figure) -> void:
+	fig.walk = null
+
+
+## Seats a man in the air: `lift_h` of his heights over the ground under him, leaning `lean` radians towards `way`.
+static func seat_thrown(ctx: Map3DContext, cam: Map3DCameraView, child: Map3DPiece, way: Vector2, lift_h: float, lean: float) -> void:
+	var k := scale_of(ctx, cam, child.build.reference_height_m, child.build.size)
+	__seat_moving(ctx, child, k, 0, true)
+	if way.is_zero_approx():
+		return
+	var node := child.build.node
+	node.global_position.y += lift_h * child.build.height_m * k
+	node.global_basis = Basis(Vector3(way.y, 0.0, -way.x).normalized(), lean) * node.global_basis
 
 
 ## `rider`'s man leaves his place for his unit's ride.
@@ -564,11 +584,7 @@ static func stand_xz(ctx: Map3DContext, piece: Map3DPiece, group: Map3DPiece.Gro
 	var battle := piece.battle
 	if battle.shape == null:
 		return ctx.to_world(MapCoords.metres_to_pack(ctx.repo, Vector2i(group.x_m, group.y_m)))
-	var spot := spot_xz(battle, battle.shape, group.place)
-	if battle.parted > 0.0:  # his files stand aside, to the hand they are on
-		var face := MapCoords.facing_vector(battle.lay_deg)
-		spot += Vector2(-face.y, face.x) * battle.parted * signf(group.place.across)
-	return spot
+	return spot_xz(battle, battle.shape, group.place)
 
 
 ## Where `place` of a block of `shape` lies round `battle`'s unit, world XZ.

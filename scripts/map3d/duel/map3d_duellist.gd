@@ -16,6 +16,7 @@ var h := 0.0  ## its height as drawn, world metres
 var yaw := 0.0  ## the way it faces
 var at_once := false  ## it strikes as it arrives, with no guard before
 var blow := ""  ## the clip of the blow a charge brings with it, under way as he arrives (Map3DBattleCharge.blow); "" none
+var thrown := false  ## horse have just thrown him: he takes no second blow for it
 var blow_left_s := 0.0  ## and what is left of it
 
 

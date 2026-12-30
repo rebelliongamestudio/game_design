@@ -8,6 +8,9 @@ extends RefCounted
 
 const RAID := "raid_rear"
 const FLANK := "strike_flank"
+const ABREAST := 4  ## riders in a row of a charge, as a block is wide
+const FORMED := 0.45  ## the share of the way to his front rank at which their rows have formed
+const RUN_IN := 2.2  ## lengths of a horse a raid or a flank strike rides straight at the men it strikes
 
 
 ## What a ride is laid out from, world metres in the battle's frame.
@@ -24,6 +27,7 @@ class Field:
 	var reach := Vector2.ZERO  ## from a rider to the man he strikes: to his right, and ahead
 	var length := 0.0  ## a horse's
 	var width := 0.0
+	var carry := 0.0  ## how far in on his block a man struck in the flank or the rear is knocked
 	var points := 0.0  ## how far before his front rank his spears stand, when they are set against a charge; 0 when not
 
 
@@ -37,6 +41,7 @@ class Way:
 	var gate := 0  ## the corner of `out` where the column has formed: there the riders keep their distance
 	var face := Vector2.ZERO
 	var strikes := false
+	var through := false  ## he rides on through the front rank
 	var inside := 0.0  ## how much of the end of `out` lies in his block, metres
 
 
@@ -49,8 +54,8 @@ static func ways(tactic: String, field: Field) -> Dictionary[int, Way]:
 	return __charge(field) if field.points <= 0.0 else __balk(field)
 
 
-## Round the open side in twos, the front rank inside, along the back of the rear unit, and each in
-## to his man as he comes to him.
+## Round the open side in twos, the front rank inside, along behind the rear unit, and each turns and rides
+## straight in at his man's back as he comes to him.
 static func __raid(f: Field) -> Dictionary[int, Way]:
 	var out: Dictionary[int, Way] = {}
 	var side := f.sides[0]
@@ -76,9 +81,9 @@ static func __raid(f: Field) -> Dictionary[int, Way]:
 		way.strikes = way.column == 0
 		# the head of the column rides to the far end of his rear, the next to the place before it
 		var place := middle - side * f.room.x * ((rows[way.column] - 1) / 2.0 - way.row)
-		var stand := Vector2(place - f.reach.x * way.face.y, rear + f.reach.y + way.column * (f.length + 4.0))
+		var stand := Vector2(place - f.reach.x * way.face.y, rear + f.reach.y - f.carry + way.column * (f.length + 4.0))
 		var x := edge + side * apart * (way.column - 0.5)
-		var lane_y := stand.y + f.length * 0.6
+		var lane_y := stand.y + f.length * RUN_IN
 		way.out = __to_lane(f, f.from[slot], x)
 		way.gate = way.out.size() - 1
 		way.out.append_array([Vector2(x, lane_y), Vector2(stand.x, lane_y), stand])
@@ -88,7 +93,8 @@ static func __raid(f: Field) -> Dictionary[int, Way]:
 	return out
 
 
-## A column to each open flank, both to the one that is open when a friend stands on the other.
+## A column to each open flank, wide of it and then straight in, both to the one that is open when a friend
+## stands on the other.
 static func __flank(f: Field) -> Dictionary[int, Way]:
 	var out: Dictionary[int, Way] = {}
 	var middle := __middle(f.front)
@@ -112,21 +118,22 @@ static func __flank(f: Field) -> Dictionary[int, Way]:
 		for man in f.men:
 			edge = maxf(edge, man.x * side)
 		var deep := near + (2 - way.row) * maxf(f.room.y, f.width * 1.25)
-		var stand := Vector2(side * (edge + f.reach.y + way.column * (f.length + 4.0)), deep - side * f.reach.x)
+		var stand := Vector2(side * (edge + f.reach.y - f.carry + way.column * (f.length + 4.0)), deep - side * f.reach.x)
 		var x := middle + side * (f.lane / 2.0 + apart * (mini(way.column % 2, 1) - 0.5))
-		var turn_x := stand.x + side * f.length * 0.6
+		var turn_x := stand.x + side * f.length * RUN_IN
 		way.out = __to_lane(f, f.from[slot], x)
 		way.gate = way.out.size() - 1
 		way.out.append_array([Vector2(x, lerpf(f.from[slot].y, stand.y, 0.4)),
-			Vector2(turn_x, lerpf(f.from[slot].y, stand.y, 0.8)), Vector2(turn_x, stand.y), stand])
+			Vector2(turn_x, lerpf(f.from[slot].y, stand.y, 0.7)), Vector2(turn_x, stand.y), stand])
 		way.back = PackedVector2Array([stand, Vector2(stand.x, lerpf(f.home[slot].y, stand.y, 0.5)), Vector2(x, lerpf(f.home[slot].y, stand.y, 0.25))])
 		way.back.append_array(__from_lane(f, f.home[slot], x))
 		out[slot] = way
 	return out
 
 
-## Straight at him: the two in the middle of each rank ride through between his files, the first of them
-## out at his back; the rest up to his front rank, on the hand where no file of it is left as wide as on the other.
+## Straight at him, in rows of four that reach him together, the wedge they stood in drawn up on the way: the two in
+## the middle of each row ride through his front rank, the first of them out at his back; the outer two up to the
+## outer files, on the hand where no file of it is left as wide as on the other.
 static func __charge(f: Field) -> Dictionary[int, Way]:
 	var out: Dictionary[int, Way] = {}
 	var near := INF
@@ -134,7 +141,7 @@ static func __charge(f: Field) -> Dictionary[int, Way]:
 	for man in f.front:
 		near = minf(near, man.y)
 		far = maxf(far, man.y)
-	# how far from the line they part at the files of his front rank stand once parted, on either hand, the outer first
+	# how far from the line they ride in on the files of his front rank stand once thrown aside, on either hand, the outer first
 	var files: Dictionary[int, Array] = {-1: [], 1: []}
 	for man in f.front:
 		if man.y < near + 1.0:
@@ -143,31 +150,37 @@ static func __charge(f: Field) -> Dictionary[int, Way]:
 		files[side].sort()
 		files[side].reverse()
 	var slots := __by(f, func(slot: int) -> float: return f.rank[slot] * 1000.0 + absf(f.home[slot].x))
-	var seen: Dictionary[int, int] = {}
+	var foremost := -INF
 	for slot in slots:
-		var way := Way.new()
-		var n: int = seen.get(f.rank[slot], 0)
-		seen[f.rank[slot]] = n + 1
-		way.row = f.rank[slot]
-		way.face = Vector2.DOWN
-		var side := 1 if f.home[slot].x > 0.0 else -1
-		var stand: Vector2
-		if n < 2:
-			stand = Vector2(f.parts + side * __apart(f) / 2.0, far + f.length * (0.9 - 1.1 * way.row))
-			way.strikes = way.row > 0
-			way.inside = maxf(stand.y - near + f.length * 1.5, 0.0)
-		else:
-			way.column = 1
+		foremost = maxf(foremost, f.from[slot].y)
+	var formed := lerpf(foremost, near, FORMED)
+	for first in range(0, slots.size(), ABREAST):
+		var row := slots.slice(first, first + ABREAST)
+		row.sort_custom(func(a: int, b: int) -> bool: return f.home[a].x < f.home[b].x)
+		for i in row.size():
+			var slot: int = row[i]
+			var way := Way.new()
+			# four of them stand -2, -1, 1, 2 from the line; fewer, those nearest to it
+			var at := i - row.size() / 2.0 + 0.5
+			var side := 1 if at > 0.0 or (at == 0.0 and f.home[slot].x > 0.0) else -1
+			var inner := absf(at) < 1.0
 			@warning_ignore("integer_division")
-			var pair := (n - 2) / 2
-			var wing: Array = files[-side] if files[side].is_empty() else files[side]
-			stand = Vector2(f.parts + side * float(wing[mini(pair, wing.size() - 1)]) - f.reach.x, near - f.reach.y - (way.row - 1) * (f.length + 4.0))
-			way.strikes = way.row == 1 and not files[side].is_empty()
-		var gate := Vector2(stand.x, lerpf(f.from[slot].y, stand.y, 0.4))
-		way.out = PackedVector2Array([f.from[slot], gate, stand])
-		way.gate = 1
-		way.back = PackedVector2Array([stand, Vector2(stand.x, lerpf(f.home[slot].y, stand.y, 0.4)), f.home[slot]])
-		out[slot] = way
+			way.row = first / ABREAST
+			way.face = Vector2.DOWN
+			var stand: Vector2
+			if inner:
+				stand = Vector2(f.parts + side * __apart(f) / 2.0, far + f.length * (0.9 - 1.1 * way.row))
+				way.strikes = way.row > 0
+				way.through = true
+				way.inside = maxf(stand.y - near + f.length * 1.5, 0.0)
+			else:
+				var wing: Array = files[-side] if files[side].is_empty() else files[side]
+				stand = Vector2(f.parts + side * float(wing[0]) - f.reach.x, near - f.reach.y - way.row * (f.length + 4.0))
+				way.strikes = way.row == 0 and not files[side].is_empty()
+			way.out = PackedVector2Array([f.from[slot], Vector2(stand.x, formed), stand])
+			way.gate = 1
+			way.back = PackedVector2Array([stand, Vector2(stand.x, lerpf(f.home[slot].y, stand.y, 0.4)), f.home[slot]])
+			out[slot] = way
 	return out
 
 
@@ -323,6 +336,16 @@ static func __ridden(rider: Map3DPiece.Rider, t: float) -> float:
 	var speed := rider.out_m / maxf(lasts - rider.slows / 2.0, 0.001)
 	var left := rider.arrives - t
 	return rider.out_m - speed * (left * left / (2.0 * rider.slows) if left < rider.slows else left - rider.slows / 2.0)
+
+
+## The second of the ride at which `rider` has ridden `along_m` the way `ahead` from where he set off.
+static func passes(rider: Map3DPiece.Rider, ahead: Vector2, along_m: float) -> float:
+	var from := rider.out.get_point_position(0)
+	for point in rider.out.get_baked_points():
+		if (point - from).dot(ahead) >= along_m:
+			var share := rider.out.get_closest_offset(point) / maxf(rider.out_m, 0.001)
+			return lerpf(rider.sets_off, rider.arrives - rider.slows / 2.0, share)
+	return rider.arrives
 
 
 ## Stands `at` where `rider` is at the ride's second `t`, and says whether he gallops there.

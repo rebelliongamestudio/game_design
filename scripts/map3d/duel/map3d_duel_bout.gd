@@ -101,7 +101,7 @@ static func open_with(p: Pair, key: String, by: Map3DDuellist) -> void:
 	turn.timing.end = by.blow_left_s
 	var d := turn.target
 	var replies: Array = d.art.duel.get(turn.kind, [])
-	turn.replied = replies.is_empty()
+	turn.replied = d.thrown or replies.is_empty()
 	if not turn.replied:
 		turn.reply = String(replies[int(Map3DMarchLag.unit(key + "|charge") * replies.size()) % replies.size()])
 		var lasts := Map3DDuelPace.length(d.anim, turn.reply)
