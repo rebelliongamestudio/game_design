@@ -12,36 +12,40 @@ func _init(d: DataRepository) -> void:
 ## due never waits behind an ambient event nobody has heard: it takes that one's place, and the
 ## ambient one opens again in the first month that no beat is due.
 func roll(state: GameState) -> PendingEvent:
-	# chains first: due scheduled events fire regardless of the random roll.
-	if open_due(state) or state.court.pending_event != null:
-		return state.court.pending_event
-	state.court.event_state_to_write().pity += 1
-	return draw(state)
-
-
-## Opens the scheduled event that is due this month, in the place of an ambient one that waits. False where none is due
-## and no scene of the main story lies before the king.
-func open_due(state: GameState) -> bool:
 	withdraw_settled(state)
 	var unheard := state.court.pending_event
 	if unheard != null and StoryEvent.is_beat(data, unheard.event_id):
-		return true
+		return unheard
+	# chains first: due scheduled events fire regardless of the random roll.
 	var due := __take_due(state, unheard != null)
-	if due == null:
-		return false
-	if __fire_due(due, state) != null:
-		__put_off(unheard, state)
-	return true
+	if due != null:
+		if __fire_due(due, state) != null:
+			__put_off(unheard, state)
+		return state.court.pending_event
+	if unheard != null:
+		return unheard
+	var story := state.court.event_state_to_write()
+	story.pity += 1
+	return __draw(state, story.pity > int(data.bal("event_pity_ticks")))
 
 
-## An event of the random pool, opened with its share of the month's chance (`event_base_chance`: it is drawn for as many
-## times a month as happenings.csv says), or for certain once `event_pity_ticks` months have gone without one; null for
-## none, and while another waits.
-func draw(state: GameState) -> PendingEvent:
-	if state.court.pending_event != null:
-		return null
-	var forced: bool = state.court.event_state.pity > int(data.bal("event_pity_ticks"))
-	if not forced and not state.rng.chance(data.bal("event_base_chance") / data.happenings["chance_event"].askings()):
+## The same draw on a day inside the month, where the month's turn brought nothing, neither a scene nor an event that
+## waited, and no day since brought one of the pool: a month has one at the most, as often as with a single draw.
+func draw_in(state: GameState) -> void:
+	if state.court.pending_event != null or (state.month_report != null and state.month_report.event != null) \
+			or data.events.any(func(event: StoryEvent) -> bool:
+				return state.court.event_state.cooldowns.get(event.event_id, EventState.NEVER) == state.tick + event.cooldown_ticks):
+		return
+	@warning_ignore("return_value_discarded")  # it lies before the king
+	__draw(state, false)
+
+
+## An event of the random pool, for certain or by chance; null for none. `event_base_chance` is what a month brings one
+## with, all its draws together (happenings.csv says how many).
+func __draw(state: GameState, for_certain: bool) -> PendingEvent:
+	var draws := data.happenings["chance_event"].askings()
+	var chance := data.bal("event_base_chance") if draws == 1 else 1.0 - pow(1.0 - data.bal("event_base_chance"), 1.0 / draws)
+	if not for_certain and not state.rng.chance(chance):
 		return null
 	var pool := eligible(state)
 	if pool.is_empty():
