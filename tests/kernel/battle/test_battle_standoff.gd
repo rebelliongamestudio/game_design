@@ -21,8 +21,8 @@ func _fixture(apart_m := 4000) -> Dictionary:
 		_arm(f, code, "infantry")
 	_stand(f, f.a, Vector2i(apart_m, 0))
 	_stand(f, f.enemy, Vector2i.ZERO)
-	f["battle"] = Battle.from_dict({"id": 9446, "att": [f.a], "def": [f.enemy], "rounds": 0,
-		"town": "", "place_x_m": 0, "place_y_m": 0, "actions": {"att": {"kind": "attack"}, "def": {"kind": "hold"}}})
+	f["battle"] = Battle.from_dict({"id": 9446, "att": {"units": [f.a], "order": {"kind": "attack"}}, "def": {"units": [f.enemy], "order": {"kind": "hold"}}, "rounds": 0,
+		"town": "", "place_x_m": 0, "place_y_m": 0})
 	state.battles.assign([f.battle])
 	BattleFormation.ensure(f.battle)
 	BattleDeployment.choose_ground(repo, state, f.battle)
@@ -361,24 +361,24 @@ func test_archers_against_archers_shoot_from_their_cells() -> void:
 # --- merge ---
 
 func test_merge_unions_formed_day() -> void:
-	var survivor := Battle.from_dict({"att": ["a"], "def": ["e"], "rounds": 0, "standoff": true, "formed_day": {"a": 5}})
-	var gone := Battle.from_dict({"att": ["b"], "def": ["f"], "rounds": 0, "standoff": true, "formed_day": {"f": 7}})
+	var survivor := Battle.from_dict({"att": {"units": ["a"]}, "def": {"units": ["e"]}, "rounds": 0, "standoff": true, "formed_day": {"a": 5}})
+	var gone := Battle.from_dict({"att": {"units": ["b"]}, "def": {"units": ["f"]}, "rounds": 0, "standoff": true, "formed_day": {"f": 7}})
 	BattleMerge.fold_standoff(survivor, gone, {})
 	assert_eq(survivor.ground.formed_day, {"a": 5, "f": 7})
 	assert_true(survivor.ground.standoff)
 
 
 func test_merge_into_a_fought_battle_keeps_it_fighting() -> void:
-	var survivor := Battle.from_dict({"att": ["a", "x"], "def": ["e"], "rounds": 2})
-	var gone := Battle.from_dict({"att": ["x"], "def": ["f"], "rounds": 0, "standoff": true, "formed_day": {"x": 9}})
+	var survivor := Battle.from_dict({"att": {"units": ["a", "x"]}, "def": {"units": ["e"]}, "rounds": 2})
+	var gone := Battle.from_dict({"att": {"units": ["x"]}, "def": {"units": ["f"]}, "rounds": 0, "standoff": true, "formed_day": {"x": 9}})
 	BattleMerge.fold_standoff(survivor, gone, {"x": "att"})
 	assert_eq(survivor.ground.formed_day, {"x": 9, "a": 0, "e": 0}, "the fought battle's units count as formed; the newcomer keeps its day")
 	assert_true(survivor.ground.standoff)
 
 
 func test_merge_of_two_battles_without_the_flag_adds_nothing() -> void:
-	var survivor := Battle.from_dict({"att": ["a"], "def": ["e"], "rounds": 2})
-	BattleMerge.fold_standoff(survivor, Battle.from_dict({"att": ["b"], "def": ["f"], "rounds": 1}), {})
+	var survivor := Battle.from_dict({"att": {"units": ["a"]}, "def": {"units": ["e"]}, "rounds": 2})
+	BattleMerge.fold_standoff(survivor, Battle.from_dict({"att": {"units": ["b"]}, "def": {"units": ["f"]}, "rounds": 1}), {})
 	assert_false(survivor.ground.standoff)
 	assert_false(not survivor.ground.formed_day.is_empty())
 

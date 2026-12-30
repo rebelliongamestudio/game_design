@@ -115,35 +115,11 @@ static func starting_state(repo: DataRepository, reg: Unit, state: GameState = n
 	r.camp_town = reg.camp_town
 	return r
 
-## Seeds every regiment of the player's realm that has no state yet — a new
-## campaign, and an old save at its next settlement.
+## Seeds every regiment of the player's realm that has no state yet: a new campaign's, and one raised since.
 static func ensure(repo: DataRepository, state: GameState) -> void:
 	for reg: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), state):
-		var code := reg.regiment_code
-		if not state.regiments.has(code):
-			state.regiments[code] = starting_state(repo, reg, state)
-			continue
-		# A save written before the march existed has morale but no position:
-		# seat it where the pack put it, standing.
-		# (A key the save lacks reads at rest: no point, no load, no stance.)
-		var entry: Regiment = state.regiments[code]
-		if entry.order == "":
-			entry = Regiment.edit_of(state, code)
-			var home := MapCoords.pack_to_metres(repo, Vector2(float(reg.x), float(reg.y)))
-			entry.x_m = home.x
-			entry.y_m = home.y
-			entry.dest_x_m = home.x
-			entry.dest_y_m = home.y
-			entry.order = ORDER_STANDBY
-		# A save from before the carried load: the default load, and no more
-		# than the most a train can carry.
-		if entry.carry_days == 0:
-			entry = Regiment.edit_of(state, code)
-			entry.carry_days = int(repo.bal("army_carry_default_days"))
-			entry.supplies = mini(entry.supplies, ArmyStores.max_units(repo, ArmyStores.supply_use(repo, reg, state)))
-		# A save from before the battle stances: every regiment stood steady.
-		if entry.stance == "":
-			Regiment.edit_of(state, code).stance = STANCE_DEFAULT
+		if not state.regiments.has(reg.regiment_code):
+			state.regiments[reg.regiment_code] = starting_state(repo, reg, state)
 
 
 ## Wounded who return to the ranks in a month: a share, at least one while
@@ -306,8 +282,8 @@ static func bars_of(repo: DataRepository, state: GameState, code: String) -> Vec
 const ORDER_STANDBY := "standby"
 const ORDER_GARRISON := "garrison"
 const ORDER_MARCH := "march"
-## The battle stance (data/battle/battle_stances.csv) a regiment starts with and an
-## old save's regiments read as; ARMY_STANCE changes it by courier.
+## The battle stance (data/battle/battle_stances.csv) a regiment starts with;
+## ARMY_STANCE changes it by courier.
 const STANCE_DEFAULT := "steady"
 
 

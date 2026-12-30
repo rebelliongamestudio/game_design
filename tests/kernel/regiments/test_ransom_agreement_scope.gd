@@ -28,10 +28,10 @@ func _fixture(survivor: int) -> Dictionary:
 			state.law_in_force["unit:" + code] = LawsHeld.new({"ransom": LawVersion.new("execute", 99)})
 	state.tick = 1
 	state.day = 7
-	var b1 := Battle.from_dict({"id": 1, "att": [f1], "def": [p1], "town": "", "rounds": 1, "start_day": 5, "place_x_m": 0, "place_y_m": 0, "actions": {},
+	var b1 := Battle.from_dict({"id": 1, "att": {"units": [f1]}, "def": {"units": [p1]}, "town": "", "rounds": 1, "start_day": 5, "place_x_m": 0, "place_y_m": 0,
 		"parley": {"agreed": {"noble_ransom": {"policy": "allow", "until_day": state.absolute_day()}},
 			"parties": {"att": [f1], "def": [p1]}}})
-	var b2 := Battle.from_dict({"id": 2, "att": [p2], "def": [f2], "town": "T" if survivor == 2 else "", "rounds": 3, "start_day": 3, "place_x_m": 80, "place_y_m": 0, "actions": {},
+	var b2 := Battle.from_dict({"id": 2, "att": {"units": [p2]}, "def": {"units": [f2]}, "town": "T" if survivor == 2 else "", "rounds": 3, "start_day": 3, "place_x_m": 80, "place_y_m": 0,
 		"parley": {"agreed": {}, "parties": {"att": [p2], "def": [f2]}}})
 	state.battles.assign([b1, b2])
 	for b: Battle in state.battles:

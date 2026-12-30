@@ -106,7 +106,6 @@ static func join(repo: DataRepository, state: GameState, battle_id: int, code: S
 			or b.flight.routed_side == side or b.flight.broken.has(code) \
 			or MilitaryQuality.worn(repo, state, code) or not has_room(repo, state, b, side):
 		return false
-	BattleRules.ensure_parties(b)   # an old save's default is taken before the newcomer is in the list
 	if b.talk.parley != null:   # the frozen terms are inherited: the reinforcement becomes a party
 		b.talk.parley.parties.of(side).append(code)
 	(b.side(side).units as Array).append(code)
@@ -498,7 +497,7 @@ static func contact_skeleton_candidate(repo: DataRepository, state: GameState, p
 	var place := Units.at_m(repo, state, String(def[0]))
 	if town != "":
 		place = MapManors.town_point_m(repo, town)
-	var b := Battle.from_dict({"id": state.foe_next_id + 1, "att": att, "def": def, "start_day": state.absolute_day(),
+	var b := Battle.from_dict({"id": state.foe_next_id + 1, "att": {"units": att}, "def": {"units": def}, "start_day": state.absolute_day(),
 		"rounds": 0, "place_x_m": place.x, "place_y_m": place.y, "town": town})
 	b.att.order = null
 	b.def.order = null

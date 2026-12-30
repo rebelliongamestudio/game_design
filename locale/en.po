@@ -983,9 +983,6 @@ msgid "battle.reason.last_stand_held"
 msgstr "They had sworn to die where they stood, and they held the field."
 
 #. a battle's own reason, saved with the battle (BattleSystem, BattleTaskSystem, BattleEvents; I18N step 21c)
-msgid "battle.reason.legacy_round"
-msgstr "The day's fighting goes on under the order already given"
-
 msgid "battle.reason.matchup"
 msgstr "Its arms against those opposite"
 
@@ -1400,7 +1397,7 @@ msgstr "No saved realm found."
 
 #. why a reign cannot start, load or go on (CampaignMessages; I18N step 22a)
 msgid "campaign.outdated"
-msgstr "The army's organisation has changed since this realm was saved; begin a new reign."
+msgstr "This save was made by an earlier version of the game and cannot be read by this one. Please begin a new reign."
 
 msgid "campaign.personnel"
 msgstr "Cannot restore the army's personnel: {why}"
@@ -24465,9 +24462,6 @@ msgid "opinion.reason.family_loss_cadre"
 msgid_plural "opinion.reason.family_loss_cadre"
 msgstr[0] "noble of its following"
 msgstr[1] "nobles of its following"
-
-msgid "opinion.reason.family_loss_captured"
-msgstr "taken prisoner"
 
 msgid "opinion.reason.family_loss_dead"
 msgstr "killed"

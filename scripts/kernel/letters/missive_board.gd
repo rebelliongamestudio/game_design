@@ -60,9 +60,7 @@ static func orders_of(repo: DataRepository, state: GameState, m: Missive) -> Arr
 	if RealmLetters.tells_the_wars_end(m):
 		pass   # what the king might have offered before the war is no answer to its end
 	elif m.kind == "faction":
-		# one of an older save is about the realm's home
-		if m.subject.kind == MapTarget.Kind.FACTION:
-			out = FactionOrders.offers(repo, state, m.subject.code)
+		out = FactionOrders.offers(repo, state, m.subject.code)
 	elif m.kind == "debate":
 		out = CouncilDebates.offers(state, m.day)
 	elif m.kind == MissiveLog.INQUIRY:

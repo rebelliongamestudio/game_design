@@ -118,7 +118,7 @@ func test_protected_unit_withdrawal_does_not_protect_fighting_allies() -> void:
 	_issue(f, "withdraw")
 	_receive(f, "withdraw")
 	f.battle.def.order.kind = "attack"
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	var withdrawing := MilitaryRoster.fit(f.state, f.unit)
 	var holding := MilitaryRoster.fit(f.state, f.other)
 	_fight(f)
@@ -161,9 +161,6 @@ func test_frozen_round_waits_to_start_newly_received_retreat() -> void:
 	_receive(f, "withdraw")
 	BattleRetreat.exits(f.repo, f.state, f.battle)
 	assert_false(bool(f.state.regiments[f.unit].tie.battle_retreat))
-	f.battle.pending_round = PendingRound.from_dict({"roll": 17})
-	BattleRetreat.exits(f.repo, f.state, f.battle)
-	assert_false(bool(f.state.regiments[f.unit].tie.battle_retreat), "legacy rounds also keep their actions")
 	f.battle.pending_round = null
 	BattleRetreat.exits(f.repo, f.state, f.battle)
 	assert_true(bool(f.state.regiments[f.unit].tie.battle_retreat))

@@ -160,51 +160,10 @@ func test_save_round_trip_replays_custody_and_defaults_old_keys() -> void:
 	assert_true(restored.prisoner_events.is_empty())
 	assert_true(restored.battle_records.is_empty())
 
-func _legacy_capture(f: Dictionary) -> void:
-	var request := _request()
-	var s: GameState = f.state
-	var given_up := request.moves
-	assert_true(MilitaryRoster.transition(f.repo, s, "battle_surrender:old_order", given_up, request.reason).is_ok())
-	StateRecord.load_list([{"request": {"id": "old_order"}, "status": "delivered", "result": {"capture_handoff": {
-		"accepted": true, "captor_unit": "u_a", "battle_id": 1, "personnel": StateRecord.save_list(given_up),
-		"reason": request.reason}}}], s.battle_orders)
-
-func test_legacy_capture_migrates_without_recapturing_and_replays() -> void:
-	var f := _fixture()
-	_legacy_capture(f)
-	var s: GameState = f.state
-	var cohort_before := StateRecord.save_table(s.military_cohorts)
-	var result := Prisoners.migrate_legacy(f.repo, s)
-	assert_true(result.is_ok(), str(result.error))
-	var held := Prisoners.held_counts(s, "u_a")
-	assert_eq([held.commoners, held.nobles, held.wounded], [10, 0, 2])
-	assert_eq(StateRecord.save_table(s.military_cohorts), cohort_before)
-	var before := s.to_dict()
-	assert_true(Prisoners.migrate_legacy(f.repo, s).is_ok())
-	assert_eq(s.to_dict(), before)
-
-func test_legacy_capture_without_unique_receipt_is_atomic_error() -> void:
-	for invalid: String in ["missing", "conflicting", "partial", "gone_holder"]:
-		var f := _fixture()
-		_legacy_capture(f)
-		var s: GameState = f.state
-		if invalid == "missing":
-			s.battle_orders.clear()
-		elif invalid == "conflicting":
-			BattleOrder.find(s, "old_order").result.capture_handoff.reason = "Another receipt"
-		elif invalid == "partial":
-			s.military_cohorts.source_cohort.captured_current = 8
-			s.military_cohorts.source_cohort.released = 2
-		else:
-			s.regiments.erase("u_a")
-		var before := s.to_dict()
-		assert_false(Prisoners.migrate_legacy(f.repo, s).is_ok(), invalid)
-		assert_eq(s.to_dict(), before)
-
 func test_battle_receivers_need_actual_opposing_presence() -> void:
 	var f := _fixture()
 	var s: GameState = f.state
-	s.battles.assign([Battle.from_dict({"id": 1, "att": ["source"], "def": ["u_a"]})])
+	s.battles.assign([Battle.from_dict({"id": 1, "att": {"units": ["source"]}, "def": {"units": ["u_a"]}})])
 	var before := s.to_dict()
 	assert_false(Prisoners.capture(f.repo, s, _request()).is_ok())
 	assert_eq(s.to_dict(), before)
@@ -288,29 +247,3 @@ func test_unpinned_named_people_use_stable_ids_and_remaining_slots() -> void:
 		assert_eq(batch.holder_code, "u_a" if "alpha" in batch.named_ids else "u_b")
 		assert_eq(batch.nobles, 1)
 		assert_eq(batch.initial_count, 1)
-
-
-## A batch and an event as an older save has them say the same when they are read.
-func test_an_older_saves_custody_is_read() -> void:
-	var f := _fixture()
-	var s: GameState = f.state
-	var request := _request()
-	request.receivers = {"u_a": 1}
-	assert_true(Prisoners.capture(f.repo, s, request).is_ok())
-	var batch := s.prisoner_batches[0]
-	var row := batch.to_dict()
-	row.merge({"round": 2, "civilian": true, "disposition": "released", "holder_code": ""}, true)
-	for key: String in ["captor_code", "initial_count", "released_count"]:
-		row.erase(key)
-	var defeat := {"kind": "holder_defeated", "holder": "u_a", "controllers": ["other"]}
-	var saved := s.to_dict()
-	saved["prisoner_batches"] = {batch.id: row}
-	saved["prisoner_events"] = {
-		"capture_one": {"request": request.request().merged({"round": 2}), "result": {"status": "applied", "batch_ids": [batch.id], "personnel": 10}},
-		"defeat": {"request": defeat.merged({"after": []}), "result": {"status": "applied", "released": 4, "transferred": 6, "batch_ids": [batch.id]}}}
-	var restored := SuiteData.load_save(f.repo, JSON.parse_string(JSON.stringify(saved)))
-	var read := PrisonerBatch.find(restored, batch.id)
-	assert_eq([read.captor_code, read.initial_count, read.released_count, read.extra], ["u_a", 10, 10, {}])
-	assert_eq(Prisoners.capture(f.repo, restored, request).men, 10, "the same capture again")
-	assert_true(CustodyEvent.repeated(restored, "defeat", defeat).is_ok())
-	assert_eq([Prisoners.given_up(restored, "u_a").count, Prisoners.given_up(restored, "u_a").to], [10, "other"])

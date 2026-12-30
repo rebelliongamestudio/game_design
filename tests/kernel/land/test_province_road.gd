@@ -138,8 +138,3 @@ func test_a_save_keeps_the_roads() -> void:
 	var saved := state.to_dict()
 	assert_eq(GameState.from_dict(saved).province_road, state.province_road)
 	assert_eq(GameState.from_dict(JSON.parse_string(JSON.stringify(saved))).province_road, state.province_road)
-	saved.erase("province_road")
-	saved["metrics"]["road_income_bonus"] = 4.0
-	var old := SuiteData.load_save(data, saved)
-	assert_eq(old.province_road.size(), 0, "a save from before the roads")
-	assert_false(old.metrics.has("road_income_bonus"))

@@ -14,7 +14,7 @@ func _fields(s: GameState) -> Dictionary:
 		if not (p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE):
 			continue
 		var name: String = p["name"]
-		if name in ["characters", "rng", "contact_refused", "hazards_rev", "loaded_save_version", "cache", "commits", "news_posts"]:   # cache: unsaved, each its own
+		if name in ["characters", "rng", "contact_refused", "hazards_rev", "cache", "commits", "news_posts"]:   # cache: unsaved, each its own
 			continue
 		if name in GameState.RECORDS:   # compared by what they hold
 			out[name] = StateRecord.records_in(s.get(name)).map(

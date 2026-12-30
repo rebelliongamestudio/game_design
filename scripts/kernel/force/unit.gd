@@ -8,8 +8,7 @@ extends StateRecord
 ## A StateRecord (docs/architecture/KERNEL_INTERNALS.md §4): read with Units.row (null for none),
 ## assign after Unit.edit_of.
 ##
-## Each field is saved as what it is. An old save wrote every value as text ("0"/"1" for the
-## flags, "650" for men, "1314.160" for a coordinate); read takes it as the type of the field.
+## Each field is saved as what it is.
 
 ## The arms a unit counts its men in: the keys of military/unit_types.csv.
 const ARMS: Array[String] = ["infantry", "archers", "cavalry", "artillery", "fleet", "axemen",

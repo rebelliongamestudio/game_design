@@ -431,8 +431,8 @@ fails for a class that stands in no row, and for a row nobody hears.
 
 `TickEngine.resolve_day(state)`:
 
-1. Resume the saved day, or begin one (`DayResolution.begin`), after two custody checks
-   (`PrisonerSystem.migrate_legacy`, `settle_unguarded`).
+1. Resume the saved day, or begin one (`DayResolution.begin`), after a check of who holds
+   the prisoners (`PrisonerSystem.settle_unguarded`).
 2. Run the phases in `DayResolution.PHASES` order, saving the cursor after each:
 
 | Phase | What happens |

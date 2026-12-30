@@ -24,10 +24,10 @@ func _fixture(flip: bool) -> Dictionary:
 		e.x_m = at[code].x
 		e.y_m = at[code].y
 		Personnel.replace(repo, state, code, 40)
-	var b1 := Battle.from_dict({"id": 1, "att": [f1] if flip else [p1], "def": [p1] if flip else [f1], "rounds": 1, "start_day": 5, "town": "",
-		"place_x_m": 0, "place_y_m": 0, "actions": {}, "parley": {"battle_id": 1, "agreed": {}}})
-	var b2 := Battle.from_dict({"id": 2, "att": [p2], "def": [f2], "rounds": 3, "start_day": 3,
-		"town": "", "place_x_m": 80, "place_y_m": 0, "actions": {}, "parley": {"battle_id": 2, "agreed": {}}})
+	var b1 := Battle.from_dict({"id": 1, "att": {"units": [f1] if flip else [p1]}, "def": {"units": [p1] if flip else [f1]}, "rounds": 1, "start_day": 5, "town": "",
+		"place_x_m": 0, "place_y_m": 0, "parley": {"battle_id": 1, "agreed": {}, "parties": {"att": [f1], "def": [p1]}}})
+	var b2 := Battle.from_dict({"id": 2, "att": {"units": [p2]}, "def": {"units": [f2]}, "rounds": 3, "start_day": 3,
+		"town": "", "place_x_m": 80, "place_y_m": 0, "parley": {"battle_id": 2, "agreed": {}, "parties": {"att": [p2], "def": [f2]}}})
 	state.battles.assign([b1, b2])
 	state.tick = 1
 	state.day = 7

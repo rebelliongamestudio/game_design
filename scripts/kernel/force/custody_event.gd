@@ -47,23 +47,3 @@ static func repeated(state: GameState, id: String, request: Dictionary) -> Answe
 	if event.request_digest != PersonnelReceipt.digest_of(request):
 		return Answer.refused(Msg.diag("custody_event.id_stands_for_another", {"id": id}))
 	return Answer.new()
-
-
-## An older save's event holds the request and the result whole.
-func read(row: Dictionary) -> void:
-	super(__from_result(row) if row.get("request") is Dictionary and row.get("result") is Dictionary else row)
-
-
-static func __from_result(row: Dictionary) -> Dictionary:
-	var request: Dictionary = row["request"].duplicate()
-	var result: Dictionary = row["result"]
-	for key: String in ["after", "round"]:   # were in the request, and nothing asks them
-		request.erase(key)
-	var batches: Array = result.get("batch_ids", [])
-	if request.get("kind") == "release":   # its result did not name them
-		batches = request["selections"].map(func(some: Dictionary) -> String: return some["batch_id"])
-	var out := {"request_digest": PersonnelReceipt.digest_of(request), "batch_ids": batches}
-	if request.get("kind") == "holder_defeated":
-		out["handover"] = {"holder": request["holder"], "controllers": request["controllers"],
-			"released": result.get("released", 0), "transferred": result.get("transferred", 0)}
-	return out

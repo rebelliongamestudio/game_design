@@ -35,11 +35,10 @@ func _fixture(gap := 3300) -> Dictionary:
 		stored.morale = 100
 		stored.order = ArmySystem.ORDER_STANDBY
 		stored.unset("camp_town")
-	var a := Battle.from_dict({"id": 1, "att": [f1], "def": [p1], "rounds": 1, "start_day": 0,
-		"town": "", "place_x_m": 1000, "place_y_m": 1000,
-		"actions": {"def": {"kind": "attack"}, "att": {"kind": "hold"}}})
-	var b := Battle.from_dict({"id": 2, "att": [p2], "def": [f2], "rounds": 3, "start_day": 0,
-		"town": "", "place_x_m": 1300, "place_y_m": 1000, "actions": {}})
+	var a := Battle.from_dict({"id": 1, "att": {"units": [f1], "order": {"kind": "hold"}}, "def": {"units": [p1], "order": {"kind": "attack"}}, "rounds": 1, "start_day": 0,
+		"town": "", "place_x_m": 1000, "place_y_m": 1000})
+	var b := Battle.from_dict({"id": 2, "att": {"units": [p2]}, "def": {"units": [f2]}, "rounds": 3, "start_day": 0,
+		"town": "", "place_x_m": 1300, "place_y_m": 1000})
 	state.battles.assign([a, b])
 	for battle: Battle in state.battles:
 		BattleFormation.ensure(battle)

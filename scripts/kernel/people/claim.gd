@@ -23,13 +23,6 @@ func _new_part(_field: String) -> StateRecord:
 	return Statement.new()
 
 
-## An older save says beside the status whether it was believed.
-func read(d: Dictionary) -> void:
-	var row := d.duplicate()
-	row.erase("believed")
-	super(row)
-
-
 func is_open() -> bool:
 	return status == OPEN
 

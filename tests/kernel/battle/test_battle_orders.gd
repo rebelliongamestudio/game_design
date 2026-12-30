@@ -8,7 +8,7 @@ func test_orders_reserve_and_execute_once() -> void:
 	var mine := state.regiments.keys()
 	mine.sort()
 	var code := String(mine[0])
-	state.battles.append(Battle.from_dict({"id": 992, "att": [code], "def": [state.foes.keys()[0]], "rounds": 0}))
+	state.battles.append(Battle.from_dict({"id": 992, "att": {"units": [code]}, "def": {"units": [state.foes.keys()[0]]}, "rounds": 0}))
 	_thousand(state, code)
 	state.metrics["treasury"] = 98.0
 	Regiment.edit_of(state, code).morale = 50
@@ -51,7 +51,7 @@ func _fixture() -> Dictionary:
 	var mine := state.regiments.keys()
 	mine.sort()
 	var code := String(mine[0])
-	var battle := Battle.from_dict({"id": 993, "att": [code], "def": [state.foes.keys()[0]], "rounds": 0,
+	var battle := Battle.from_dict({"id": 993, "att": {"units": [code]}, "def": {"units": [state.foes.keys()[0]]}, "rounds": 0,
 		"place_x_m": 0, "place_y_m": 0})
 	state.battles.append(battle)
 	_thousand(state, code)
@@ -97,11 +97,11 @@ func test_last_delivered_action_wins_and_inspire_keeps_it() -> void:
 
 func test_law_is_revalidated_at_send_and_arrival() -> void:
 	var f := _fixture()
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	assert_false(BattleOrders.issue(f.repo, f.state, _order(f, "forbidden", "attack")).is_ok())
 	f.battle.talk.parley = null
 	BattleOrders.issue(f.repo, f.state, _order(f, "sent", "attack"))
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	assert_eq(BattleOrders.deliver(f.repo, f.state, "sent").status, "invalid")
 	assert_eq(BattleOrders.kind(f.battle, "att"), "hold")
 
@@ -170,7 +170,7 @@ func test_surrender_refusal_preserves_action_acceptance_captures_wounded() -> vo
 	var cohort_id := String(f.state.military_rosters[f.code].cohort_ids[0])
 	MilitaryRoster.transition(f.repo, f.state, "wounded-before", [MenMove.OfCohort.new(cohort_id, "fit", "wounded", 1)], "Wounded before surrender.")
 	var living := MilitaryRoster.living(f.state, f.code)
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}, "parties": Battle.members_of(f.battle).to_dict()})
 	BattleOrders.issue(f.repo, f.state, _order(f, "accepted", "surrender"))
 	var accepted := BattleOrders.deliver(f.repo, f.state, "accepted")
 	assert_eq(accepted.status, "delivered")

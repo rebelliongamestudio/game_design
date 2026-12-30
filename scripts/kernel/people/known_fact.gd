@@ -31,19 +31,6 @@ func _new_part(_field: String) -> StateRecord:
 	return Statement.new()
 
 
-## An older save names who knows it in a list of its own, `knowers`.
-func read(d: Dictionary) -> void:
-	var row := d.duplicate()
-	row.erase("knowers")
-	if d.has("knowers"):
-		var firmness: Dictionary = d.get("credibility", {})
-		var held := {}
-		for id: String in d["knowers"]:
-			held[id] = firmness.get(id, 0.0)
-		row["credibility"] = held
-	super(row)
-
-
 func is_known_to(id: String) -> bool:
 	return credibility.has(id)
 

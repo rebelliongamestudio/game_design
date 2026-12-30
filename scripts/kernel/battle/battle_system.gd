@@ -21,7 +21,7 @@ extends RefCounted
 
 
 ## The stance a regiment fights in today (ArmySystem.STANCE_DEFAULT when its
-## state names none — an old save's, or a foe's the AI never set).
+## state names none: a foe's the AI never set).
 static func stance_of(state: GameState, code: String) -> String:
 	var r := Units.record(state, code)
 	return r.stance if r != null and r.stance != "" else ArmySystem.STANCE_DEFAULT

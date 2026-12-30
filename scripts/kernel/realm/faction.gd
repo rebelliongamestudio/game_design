@@ -24,7 +24,7 @@ class Member extends RefCounted:
 		return m
 
 
-var leader := ""               # who leads it: whom its row names, else who founded it; "" in a save from before it was kept
+var leader := ""               # who leads it: whom its row names, else who founded it
 var stage := ""                # a stage_code of faction_escalation.csv
 var stage_tick := 0            # the month it came to it
 var told := ""                 # the stage the king has last been told of
@@ -92,7 +92,7 @@ func to_dict() -> Dictionary:
 
 static func from_dict(d: Dictionary) -> Faction:
 	var f := Faction.new()
-	f.leader = String(d.get("leader", ""))   # absent from an earlier save
+	f.leader = String(d["leader"])
 	f.stage = String(d["stage"])
 	f.stage_tick = int(GameState.decode_values(d["stage_tick"]))
 	f.told = String(d["told"])
@@ -102,6 +102,6 @@ static func from_dict(d: Dictionary) -> Faction:
 	f.over_tick = int(GameState.decode_values(d["over_tick"]))
 	for who: String in d["members"]:
 		f.members[who] = Member.from_dict(d["members"][who])
-	f.left.assign(d.get("left", []))   # absent from an earlier save
+	f.left.assign(d["left"])
 	f.history = GameState.decode_values(d["log"])
 	return f

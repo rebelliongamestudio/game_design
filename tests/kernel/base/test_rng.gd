@@ -22,7 +22,7 @@ func test_pick_weighted_is_deterministic_and_in_range() -> void:
 		assert_between(ia, 0, 2)
 
 ## The seed survives a JSON round trip exactly, above 2^53
-## too (Weather hashes it), and an old save's numeric seed still loads.
+## too (Weather hashes it).
 func test_a_seed_above_2_to_the_53_survives_the_save() -> void:
 	var big := 9007199254740993  # 2^53 + 1: a double cannot hold it
 	var a := Rng.new(big)
@@ -31,8 +31,3 @@ func test_a_seed_above_2_to_the_53_survives_the_save() -> void:
 	assert_eq(b.seed_value(), big)
 	for i in 10:
 		assert_eq(a.randi_range(0, 99), b.randi_range(0, 99))
-
-func test_an_old_saves_numeric_seed_still_loads() -> void:
-	var a := Rng.new(42)
-	var old := {"seed": 42.0, "state": str(a.to_dict()["state"])}
-	assert_eq(Rng.from_dict(old).seed_value(), 42)

@@ -237,18 +237,6 @@ func test_the_same_orders_from_the_same_save_give_the_same_march() -> void:
 	assert_eq(b.regiments[code].y_m, a.regiments[code].y_m)
 
 
-func test_an_old_save_with_no_position_is_seated_where_the_pack_put_it() -> void:
-	var s := SuiteData.campaign(repo, 7)
-	var r := _marcher()
-	var code := r.regiment_code
-	# What a save written before the march existed holds.
-	s.regiments[code] = Regiment.from_dict({"morale": 70, "wounded": 0, "supplies": 12, "training": 10})
-	ArmySystem.ensure(repo, s)
-	assert_true(s.regiments[code].holds("x_m"), "ensure seats it")
-	assert_almost_eq(Units.position_of(repo, s, r).x, r.x, 0.001)
-	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_STANDBY)
-
-
 func test_the_orders_validate_against_the_regiment_and_the_ground() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var actions := ActionSystem.new(repo)

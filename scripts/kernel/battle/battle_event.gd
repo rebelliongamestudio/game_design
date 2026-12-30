@@ -15,7 +15,7 @@ var selected := ""          ## the choice, "" while it waits
 var received_day := -1      ## the day the king learnt of it, -1 before
 @export_group(UNLESS_AT_REST)
 var kind := ""              ## KIND, as a waiting decision names it
-var of_round := -1          ## the rounds fought when it was drawn, saved as "round"; -1 in an older save
+var of_round := -1          ## the rounds fought when it was drawn, saved as "round"
 var draw := -1              ## the draw that picked it
 var unit := ""              ## whom it is about, on `side`
 var side := ""

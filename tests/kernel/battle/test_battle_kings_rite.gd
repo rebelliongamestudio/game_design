@@ -213,8 +213,8 @@ func test_a_merged_line_keeps_the_banner() -> void:
 	var f := _field()
 	_do(f, "banner")
 	var gone: Battle = f.battle
-	var survivor := Battle.from_dict({"id": 99, "att": gone.def.codes(), "def": gone.att.codes(), "rounds": 0, "start_day": 5,
-		"town": "", "place_x_m": 0, "place_y_m": 0, "actions": {}})
+	var survivor := Battle.from_dict({"id": 99, "att": {"units": gone.def.codes()}, "def": {"units": gone.att.codes()}, "rounds": 0, "start_day": 5,
+		"town": "", "place_x_m": 0, "place_y_m": 0})
 	for of_its_own: String in ["", "pray"]:
 		survivor.talk.rites = BattleRite.new()
 		if of_its_own != "":

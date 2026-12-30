@@ -405,6 +405,6 @@ func test_while_help_still_fights_the_gates_stay_shut() -> void:
 	var help: String = Play.land_regiments(repo, 200)[0]
 	Play.place(repo, state, help, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	var foe: String = HostMind.regiments_of(state, main)[0]
-	state.battles.append(Battle.from_dict({"id": 990, "att": [help], "def": [foe], "town": "", "place_x_m": 0, "place_y_m": 0}))
+	state.battles.append(Battle.from_dict({"id": 990, "att": {"units": [help]}, "def": {"units": [foe]}, "town": "", "place_x_m": 0, "place_y_m": 0}))
 	assert_false(SiegeTerms.day(repo, state, _id(), "siege_", main, []))
 	assert_true(state.sieges[_id()].has_agreed(), "it is neither off nor due")

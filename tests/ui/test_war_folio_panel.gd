@@ -567,7 +567,7 @@ func test_closing_puts_the_kit_back_together() -> void:
 func _on_battlefield() -> String:
 	var enemy := String(session.kernel.state.foes.keys()[0])
 	var at := MapCoords.pack_to_metres(session.kernel.data, Units.position_of(session.kernel.data, session.kernel.state, Units.row(session.kernel.data, code, session.kernel.state)))
-	session.fixture(func(s: GameState) -> void: s.battles = [Battle.from_dict({"id": 77, "att": [code], "def": [enemy], "rounds": 0, "town": "", "place_x_m": at.x, "place_y_m": at.y})])
+	session.fixture(func(s: GameState) -> void: s.battles = [Battle.from_dict({"id": 77, "att": {"units": [code]}, "def": {"units": [enemy]}, "rounds": 0, "town": "", "place_x_m": at.x, "place_y_m": at.y})])
 	session.fixture(func(s: GameState) -> void: s.metrics.treasury = 500)
 	return enemy
 

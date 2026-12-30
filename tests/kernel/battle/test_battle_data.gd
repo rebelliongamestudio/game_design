@@ -111,12 +111,3 @@ func test_foe_fields_survive_the_save() -> void:
 	assert_eq(StateRecord.save_table(back.ai_hosts), StateRecord.save_table(s.ai_hosts))
 	assert_eq(StateRecord.save_list(back.battles), StateRecord.save_list(s.battles))
 	assert_eq(back.foe_next_id, 4)
-	# an old save with none of the keys
-	var d := s.to_dict()
-	for k: String in ["foes", "ai_hosts", "battles", "foe_next_id"]:
-		d.erase(k)
-	var old := SuiteData.load_save(repo, d)
-	assert_true(old.foes.is_empty())
-	assert_eq(old.ai_hosts, {})
-	assert_eq(old.battles, [])
-	assert_eq(old.foe_next_id, 0)

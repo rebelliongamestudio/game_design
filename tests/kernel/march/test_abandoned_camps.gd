@@ -173,7 +173,7 @@ func test_who_does_not_move_in() -> void:
 	__evening()
 	assert_eq(__places(), [field], "on the march")
 	Regiment.edit_of(s, code).order = ArmySystem.ORDER_GARRISON
-	s.battles.append(Battle.from_dict({"id": 1, "att": ["foe"], "def": [code]}))
+	s.battles.append(Battle.from_dict({"id": 1, "att": {"units": ["foe"]}, "def": {"units": [code]}}))
 	__evening()
 	assert_eq(__places(), [field], "in a battle")
 	s.battles.clear()

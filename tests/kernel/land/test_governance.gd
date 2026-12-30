@@ -87,16 +87,6 @@ func test_the_new_state_survives_a_save() -> void:
 	assert_eq(back.records["char_x"], ["Caught skimming the war workshops"])
 
 
-## A save from before skims were kept per flow: his number is kept under
-## "unknown", which no audit of a flow finds.
-func test_an_old_save_keeps_a_skim_under_unknown() -> void:
-	var d := s.to_dict()
-	d["skims"] = {"char_x": "i12", "char_y": "i0"}
-	var back := SuiteData.load_save(data, d)
-	assert_eq(back.skims, {"char_x": {"unknown": 12}})
-	assert_eq(Governance.skimmers_of(back, "workshop"), [])
-
-
 ## A man whose skill runs past the ceiling can sulk and still run the flow
 ## in full: his opinion holds nothing back (the card only says so when it does).
 func test_held_back_only_when_his_opinion_costs_something() -> void:

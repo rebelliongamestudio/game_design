@@ -13,7 +13,7 @@ func _codes(raw: Array) -> Array[String]:
 
 ## A battle whose fronts are given by file -1, 0, 1 ("" an empty cell), the second lines likewise.
 func _battle(att: Array, def: Array, att_second: Array = ["", "", ""], def_second: Array = ["", "", ""]) -> Battle:
-	var battle := Battle.from_dict({"att": [], "def": [], "cells": {}})
+	var battle := Battle.from_dict({"att": {"units": []}, "def": {"units": []}, "cells": {}})
 	for row: Array in [["att", BattleCells.FRONT, att], ["def", BattleCells.FRONT, def],
 			["att", BattleCells.SECOND, att_second], ["def", BattleCells.SECOND, def_second]]:
 		for i: int in 3:

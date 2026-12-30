@@ -33,9 +33,8 @@ func _fixture() -> Dictionary:
 		Regiment.edit_of(state, code).morale = 100
 		Regiment.edit_of(state, code).stance = "hold"
 	Regiment.edit_of(state, enemy).facing_deg = 180
-	var battle := Battle.from_dict({"id": 9477, "att": [a], "def": [enemy], "rounds": 0, "town": "",
-		"place_x_m": BASE.x + 3000, "place_y_m": BASE.y,
-		"actions": {"att": {"kind": "hold"}, "def": {"kind": "hold"}}})
+	var battle := Battle.from_dict({"id": 9477, "att": {"units": [a], "order": {"kind": "hold"}}, "def": {"units": [enemy], "order": {"kind": "hold"}}, "rounds": 0, "town": "",
+		"place_x_m": BASE.x + 3000, "place_y_m": BASE.y})
 	state.battles.assign([battle])
 	BattleFormation.ensure(battle)
 	var raw := {"id": "flank", "unit": a, "battle_id": 9477, "task": "flank", "target_unit": enemy}

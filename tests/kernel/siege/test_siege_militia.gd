@@ -221,7 +221,7 @@ func test_people_conserved_raise_dead_stand_down() -> void:
 func test_stand_down_waits_for_the_battle() -> void:
 	var f := _foreign()
 	var s: GameState = f.s
-	s.battles.append(Battle.from_dict({"id": 999, "att": [f.unit], "def": [f.code], "town": f.town}))
+	s.battles.append(Battle.from_dict({"id": 999, "att": {"units": [f.unit]}, "def": {"units": [f.code]}, "town": f.town}))
 	s.sieges.erase(f.id)
 	assert_eq(TownMilitia.stand_down(repo, s), [], "not while it fights")
 	assert_true(s.foes.has(f.code))
@@ -292,7 +292,7 @@ func test_a_beaten_militia_breaks_up_instead_of_marching() -> void:
 	var code := (f.rec as Siege).militia[0]
 	var foe := String(HostMind.regiments_of(s, f.main)[0])
 	var fit := ArmySystem.fit_count(repo, s, code)
-	var battle := Battle.from_dict({"id": 999, "att": [foe], "def": [code], "town": "", "place_x_m": 0, "place_y_m": 0})
+	var battle := Battle.from_dict({"id": 999, "att": {"units": [foe]}, "def": {"units": [code]}, "town": "", "place_x_m": 0, "place_y_m": 0})
 	s.battles.append(battle)
 	assert_false(BattleRetreat.start_retreat(repo, s, code, battle), "it withdraws nowhere")
 	assert_ne(String(s.regiments[code].order), ArmySystem.ORDER_MARCH, "and never marches")
@@ -317,7 +317,7 @@ func test_the_letter_knows_a_militia_that_has_stood_down() -> void:
 		var s: GameState = f.s
 		var code: String = f.code
 		var name := s.army_roster[code].label
-		var battle := Battle.from_dict({"id": 999, "att": [f.unit], "def": [code], "town": f.town, "place_x_m": 0, "place_y_m": 0, "rounds": 1})
+		var battle := Battle.from_dict({"id": 999, "att": {"units": [f.unit]}, "def": {"units": [code]}, "town": f.town, "place_x_m": 0, "place_y_m": 0, "rounds": 1})
 		BattleReport.enroll(s, battle, f.unit, "att")
 		BattleReport.enroll(s, battle, code, "def")
 		s.battles.append(battle)
@@ -377,21 +377,6 @@ func test_the_letter_of_a_declined_contact_knows_the_militia() -> void:
 	assert_eq(letter.subject.code, String(f.unit), "about our regiment, not theirs")
 
 
-## A battle under way in a save from before its entries said who they are.
-func test_an_older_saves_battle_learns_who_its_units_are() -> void:
-	var f := _foreign()
-	var s: GameState = f.s
-	var battle := Battle.from_dict({"id": 999, "att": [f.unit], "def": [f.code]})
-	BattleReport.enroll(s, battle, f.code, "def")
-	var entry := battle.book.unit_entries[f.code]
-	var was := entry.to_dict()
-	entry.unset("label")
-	entry.unset("realm")
-	s.battles.append(battle)
-	BattleReport.ensure(s)
-	assert_eq(battle.book.unit_entries[f.code].to_dict(), was)
-
-
 ## Forty of the host's men taken by the militia of a crown town: {s, town, main, rec, code}.
 func _crown_town_with_prisoners() -> Dictionary:
 	var f := _crown_town()
@@ -444,7 +429,7 @@ func test_prisoners_freed_by_the_enemy_are_told_of_when_the_town_falls() -> void
 	MilitaryRoster.transfer_units(repo, s, "test:taken",
 		[MenMove.OfUnit.new(f.code, "fit", "captured_current", 5)], "test: five taken")
 	TownMilitia.disperse(repo, s, f.code)
-	var battle := Battle.from_dict({"id": 999, "att": [foe], "def": [f.code], "town": f.town, "rounds": 1})
+	var battle := Battle.from_dict({"id": 999, "att": {"units": [foe]}, "def": {"units": [f.code]}, "town": f.town, "rounds": 1})
 	assert_false(BattleSystem.settle_defeated_holders(repo, s, battle).has("error"))
 	var told := _told(s, HostSieges.settle_day(repo, s, Play.storm_won(repo, s, f.town)))
 	assert_has(told.keys, "militia_fallen_lost")
