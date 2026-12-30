@@ -486,6 +486,7 @@ static func close(repo: DataRepository, state: GameState, b: Battle, why: String
 	b.book.report_outcome = BattleRecord.Outcome.new(why, winner, b.town)
 	BattleReport.note(b, events)
 	BattleReport.snapshot(repo, state, b.id)
+	NewsBus.post(repo, state, BattleOver.of(end))
 
 
 ## A round's outcome in words (battle_outcomes.csv's tier), the code for one the table does not hold.

@@ -172,15 +172,6 @@ static func news(events: Array[WarNews]) -> Array[SiegeNews]:
 	return out
 
 
-## The ends of the battles that a town's fall called off, out of the sieges' `events`.
-static func battles_called_off(events: Array[WarNews]) -> Array[BattleNews]:
-	var out: Array[BattleNews] = []
-	for one in events:
-		if one is BattleNews:
-			out.append(one)
-	return out
-
-
 ## Why the crown's occupation of a town ends (siege_ours_liberated) when it needs none any longer.
 const LAND_IS_OURS := "its province is the crown's again"
 
@@ -267,7 +258,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 			for side: String in Battle.SIDES:
 				for unit: String in bt.side(side).units:
 					if ArmySystem.realm_of(repo, unit, state) == attacker: winner = side
-			events.append(BattleRetreat.call_off(state, bt.id, repo, winner))
+			BattleRetreat.call_off(state, bt.id, repo, winner)
 	var garrison := ArmyGround.defenders_of(repo, state, town)
 	# the town's month, read before its manors move (the sack's measure)
 	var month := ManorBars.month_of(repo, state, MapManors.target_cell(repo, HostMind.KIND_TOWN, town)) \

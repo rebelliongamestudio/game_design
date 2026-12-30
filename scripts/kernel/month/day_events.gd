@@ -5,8 +5,9 @@ extends RefCounted
 ## order its rules wrote them. The columns that arrived in the tactical steps come before the battles that ended in them.
 
 ## `works` are the works that came far enough to be news (advanced); `idled` and `hazards` are the month's, empty on any other day
-## (TickEngine.newly_idle, month_hazard_news).
-static func of(journal: DayJournal, day: int, idled: Array, hazards: Array, works: Array[KernelEvent] = []) -> Array[KernelEvent]:
+## (TickEngine.newly_idle, month_hazard_news); `battles_over` the battles that ended in it (TickEngine.battles_over).
+static func of(journal: DayJournal, day: int, idled: Array, hazards: Array, works: Array[KernelEvent] = [],
+		battles_over: Array[BattleNews] = []) -> Array[KernelEvent]:
 	var out: Array[KernelEvent] = []
 	for work: Dictionary in journal.works:
 		out.append(KernelEvent.WorkFinished.new(int(work["cell"]), String(work["building"])))
@@ -18,8 +19,7 @@ static func of(journal: DayJournal, day: int, idled: Array, hazards: Array, work
 		out.append(KernelEvent.OfCourier.of(row))
 	for code: String in journal.arrivals:
 		out.append(KernelEvent.ColumnArrived.new(code))
-	out.append_array(__battles_over(journal.battles))
-	out.append_array(__battles_over(SiegeSystem.battles_called_off(journal.sieges)))
+	out.append_array(__battles_over(battles_over))
 	for news in journal.sieges:
 		var turn := __of_town(news as SiegeNews.Before)
 		if turn != null:
@@ -45,10 +45,8 @@ static func of(journal: DayJournal, day: int, idled: Array, hazards: Array, work
 
 static func __battles_over(news: Array[BattleNews]) -> Array[KernelEvent]:
 	var out: Array[KernelEvent] = []
-	for one in news:
-		if one is BattleNews.Over:
-			var over: BattleNews.Over = one
-			out.append(KernelEvent.BattleEnded.new(over.battle_id, over.field.town if over.field != null else "", over.winner))
+	for over: BattleNews.Over in news:
+		out.append(KernelEvent.BattleEnded.new(over.battle_id, over.field.town if over.field != null else "", over.winner))
 	return out
 
 

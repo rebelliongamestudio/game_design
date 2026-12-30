@@ -95,6 +95,13 @@ func _beat_of(rows: Array) -> String:
 
 ## Settles the day and gives the one beat it scheduled, "" for none.
 func _beat(battles: Array[BattleNews] = []) -> String:
+	# as the day has it: a battle that ended in the fighting was told on the bus before the beats are settled
+	s.day_resolution = DayResolution.begin(s.day, false, s.absolute_day())
+	s.day_resolution.phase_cursor = DayResolution.PHASES.find("FIXED_TACTICAL_SUBSTEPS")
+	for news in battles:
+		if news is BattleNews.Over:
+			NewsBus.post(repo, s, BattleOver.of(news))
+	s.day_resolution = null
 	WarBeats.settle_day(repo, s, battles)
 	var due := _due()
 	assert_lte(due.size(), 1, "one beat")
