@@ -36,7 +36,7 @@ func test_it_stands_when_its_days_are_up() -> void:
 	assert_true(actions.execute(RealmOrders.granary(data, state).request, state).ok)
 	for day in data.manor_buildings[GRANARY].build_days + 1:
 		state.day += 1
-		ManorBuildings.advance_works(data, state)
+		Artisans.advance_works(data, state)
 	assert_true(ManorBuildings.has_building(state, site, GRANARY))
 	assert_eq(ManorBuildings.crown_building_effects(data, state)["grain"], data.manor_buildings[GRANARY].yields.grain)
 

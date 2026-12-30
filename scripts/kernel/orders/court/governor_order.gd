@@ -21,10 +21,7 @@ func carry_out() -> void:
 	var flow := String(params["flow"])
 	var was := Governance.governor_of(data, state, flow)
 	var who := String(params["character"])
-	if who == String(state.council.get(data.ledger_governance[flow].seat, "")):
-		state.governors.erase(flow)
-	else:
-		state.governors[flow] = who
+	Governance.appoint(data, state, flow, who)
 	if was != "" and state.characters.has(was):
 		Character.edit_of(state, was).change_opinion(int(data.bal("gov_passed_over_opinion")),
 			Msg.make("opinion.reason.passed_over", {"flow_lower": flow}), state.tick)

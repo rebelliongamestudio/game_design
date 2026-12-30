@@ -1,7 +1,7 @@
 class_name HouseContract
 extends RefCounted
 ## The houses of the player's realm and what each owes the crown
-## (docs/design/ECONOMY_SYSTEM.md §4): GameState.houses holds a HouseBook
+## (docs/design/ECONOMY_SYSTEM.md §4): RealmData.houses holds a HouseBook
 ## for each family but the crown's own.
 
 ## The families of the provinces the player's realm holds now, sorted, without
@@ -37,7 +37,7 @@ static func provinces_by_holder(repo: DataRepository, state: GameState) -> Dicti
 static func ensure(repo: DataRepository, state: GameState) -> void:
 	var scale := repo.bal("pack_treasury_scale") * repo.bal("start_lord_gold_scale")
 	for family: String in houses(repo, state):
-		if state.houses.has(family):
+		if state.realm.houses.has(family):
 			continue
 		var held: Array = []
 		for province: String in __provinces(repo, state):
@@ -45,7 +45,7 @@ static func ensure(repo: DataRepository, state: GameState) -> void:
 				held.append(province)
 		var book := HouseBook.new()
 		book.purse = int(roundf(WorldLedger.town_treasury(repo, state, held) * scale))
-		state.houses[family] = book
+		state.realm.open_book(family, book)
 
 ## How the house feels about the crown, -100..100: its voice's opinion, plus
 ## what it remembers, with its memory moved by `memory_delta` (within ±100)
@@ -157,7 +157,7 @@ static func settle_month(repo: DataRepository, state: GameState, months: Diction
 ## that held land and lost it. Its purse is its own still: it is paid into and
 ## paid out of (ECONOMY_SYSTEM.md §4.1), though no tax fills it.
 static func has_purse(repo: DataRepository, state: GameState, family: String) -> bool:
-	return state.houses.has(family) or family in houses(repo, state)
+	return state.realm.houses.has(family) or family in houses(repo, state)
 
 ## Pays `gold` whole gold to a family: the crown's house into lord_gold, a house
 ## with a purse (has_purse) into it, seeded first; any other nothing.
@@ -167,7 +167,7 @@ static func pay_in(repo: DataRepository, state: GameState, family: String, gold:
 	if family == MapManors.crown(state):
 		Purses.move(state, "lord_gold", float(gold), Msg.make("world.month.paid_to_house"))
 	elif has_purse(repo, state, family):
-		if not state.houses.has(family):
+		if not state.realm.houses.has(family):
 			ensure(repo, state)
 		HouseBook.edit_of(state, family).purse += gold
 
@@ -176,7 +176,7 @@ static func pay_in(repo: DataRepository, state: GameState, family: String, gold:
 static func pay_out(repo: DataRepository, state: GameState, family: String, gold: int) -> int:
 	if gold <= 0 or not has_purse(repo, state, family):
 		return 0
-	if not state.houses.has(family):
+	if not state.realm.houses.has(family):
 		ensure(repo, state)
 	var took := mini(gold, purse_of(state, family))
 	HouseBook.edit_of(state, family).purse -= took
@@ -259,3 +259,18 @@ static func __provinces(repo: DataRepository, state: GameState) -> Array:
 		if MapOwnership.province_is_players(repo, state, code):
 			out.append(code)
 	return out
+
+
+## A day in which a foe stood in the undefended land of the houses of `stood` (its keys; HouseMen.step_day): after
+## house_undefended_days of them on end the house remembers it, and the count starts again, as it does for the others.
+static func count_undefended(repo: DataRepository, state: GameState, stood: Dictionary) -> void:
+	for family: String in state.realm.houses:
+		if not stood.has(family):
+			if HouseBook.of(state, family).enemy_days != 0:
+				HouseBook.edit_of(state, family).enemy_days = 0
+			continue
+		var book := HouseBook.edit_of(state, family)
+		book.enemy_days += 1
+		if book.enemy_days >= int(repo.bal("house_undefended_days")):
+			book.enemy_days = 0
+			remember(repo, state, family, int(repo.bal("house_memory_undefended")), Msg.make("house.reason.undefended"))

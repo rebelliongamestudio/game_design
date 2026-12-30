@@ -2,7 +2,7 @@ class_name ForeignCourts
 extends RefCounted
 ## Each foreign realm's standing toward the crown (docs/design/ECONOMY_SYSTEM.md
 ## §7): how it moves, what gifts and tribute do to it, and what a realm does by it.
-## GameState.realms holds a ForeignRealm for each kingdom but the player's.
+## RealmData.realms holds a ForeignRealm for each kingdom but the player's.
 
 ## The own realm's stance code (no diplomacy row names it).
 const OUR_REALM := "ours"
@@ -17,14 +17,14 @@ static func ensure(repo: DataRepository, state: GameState) -> void:
 	var realm := repo.resolve_realm("player_realm")
 	var rebels := repo.resolve_realm("rebel_realm")
 	for kingdom: String in repo.kingdoms:
-		if kingdom == realm or kingdom == rebels or state.realms.has(kingdom):
+		if kingdom == realm or kingdom == rebels or state.realm.realms.has(kingdom):
 			continue
 		var stance := stance_of(repo, null, kingdom)
 		var row := __band_row(repo, stance)
 		var record := ForeignRealm.new()
 		record.standing = row.opening_standing if row != null else 0
 		record.band = stance
-		state.realms[kingdom] = record
+		state.realm.keep_realm(kingdom, record)
 
 ## The realm's standing, -100..100; 0 for a kingdom without a record.
 static func standing(state: GameState, kingdom: String) -> int:
@@ -40,7 +40,7 @@ static func band(state: GameState, kingdom: String) -> String:
 ## delta that applied: 0 for a kingdom without a record.
 static func move(repo: DataRepository, state: GameState, kingdom: String, delta: int,
 		reason: Dictionary) -> int:
-	if not state.realms.has(kingdom):
+	if not state.realm.realms.has(kingdom):
 		return 0
 	if delta > 0 and locked(repo, state, kingdom):
 		return 0
@@ -69,7 +69,7 @@ static func locked(repo: DataRepository, state: GameState, kingdom: String) -> b
 ## and every such day restarts its lock: host_day is today.
 static func step_day(repo: DataRepository, state: GameState, besieged: Dictionary[String, String]) -> void:
 	var today := state.absolute_day()
-	var kingdoms: Array = state.realms.keys()
+	var kingdoms: Array = state.realm.realms.keys()
 	kingdoms.sort()
 	for kingdom: String in kingdoms:
 		var why := __at_arms(repo, state, kingdom, besieged.get(kingdom, ""))
@@ -105,7 +105,7 @@ static func settle_month(repo: DataRepository, state: GameState) -> Array[Change
 		if bool(route["open"]):
 			open[String(route["kingdom"])] = true
 	var cap := int(repo.bal("standing_trade_cap"))
-	var kingdoms: Array = state.realms.keys()
+	var kingdoms: Array = state.realm.realms.keys()
 	kingdoms.sort()
 	for kingdom: String in kingdoms:
 		var standing_now := standing(state, kingdom)
@@ -346,6 +346,6 @@ static func stance_of(repo: DataRepository, state: GameState, kingdom: String) -
 	var realm := repo.resolve_realm("player_realm")
 	if kingdom == realm:
 		return OUR_REALM
-	if state != null and state.realms.has(kingdom):
+	if state != null and state.realm.realms.has(kingdom):
 		return band(state, kingdom)
 	return repo.pack_stances.get("%s>%s" % [realm, kingdom], "Unknown")

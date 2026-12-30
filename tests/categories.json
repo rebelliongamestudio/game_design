@@ -15,7 +15,7 @@
     },
     "kernel-economy": {
       "reason": "Whole-gold formulas, settlement, manor ownership, the houses' contract, loans, tribute, industry, trade, law and ledger data contracts.",
-      "patterns": ["tests/kernel/*test_manor_*.gd", "tests/kernel/*test_map_*.gd", "tests/kernel/*test_law_*.gd", "tests/kernel/*test_ledger_*.gd", "tests/kernel/*test_workshop_*.gd", "tests/kernel/*test_town_*.gd", "tests/kernel/*test_*economy.gd", "tests/kernel/land/test_artisans.gd", "tests/kernel/land/test_industry.gd", "tests/kernel/force/test_markets.gd", "tests/kernel/*test_govern*.gd", "tests/kernel/*test_population_*.gd", "tests/kernel/*test_house_*.gd", "tests/kernel/*test_crown_loans*.gd", "tests/kernel/force/test_realm_tribute.gd"]
+      "patterns": ["tests/kernel/*test_manor_*.gd", "tests/kernel/*test_map_*.gd", "tests/kernel/*test_law_*.gd", "tests/kernel/*test_ledger_*.gd", "tests/kernel/*test_workshop_*.gd", "tests/kernel/*test_town_*.gd", "tests/kernel/*test_*economy.gd", "tests/kernel/realm/test_artisans.gd", "tests/kernel/land/test_industry.gd", "tests/kernel/force/test_markets.gd", "tests/kernel/*test_govern*.gd", "tests/kernel/*test_population_*.gd", "tests/kernel/*test_house_*.gd", "tests/kernel/*test_crown_loans*.gd", "tests/kernel/force/test_realm_tribute.gd"]
     },
     "kernel-core": {
       "reason": "Remaining functional kernel/data/story contracts, local determinism and save-format assertions. Expensive content above overrides this fallback.",

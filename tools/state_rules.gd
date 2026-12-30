@@ -338,8 +338,8 @@ static func __is_place(repo: DataRepository, state: GameState, target: String) -
 
 
 static func __houses(_repo: DataRepository, state: GameState, out: Array[String]) -> void:
-	for family: String in state.houses:
-		var book := state.houses[family]
+	for family: String in state.realm.houses:
+		var book := state.realm.houses[family]
 		__want(out, book.purse >= 0 and book.unpaid >= 0, "house %s has %d gold and %d unpaid" % [family, book.purse, book.unpaid])
 	for code: String in state.army.unit_prize_gold:
 		__want(out, int(state.army.unit_prize_gold[code]) >= 0, "%s has %s prize gold" % [code, state.army.unit_prize_gold[code]])
@@ -348,9 +348,9 @@ static func __houses(_repo: DataRepository, state: GameState, out: Array[String]
 static func __loans(repo: DataRepository, state: GameState, out: Array[String]) -> void:
 	var ids := {}
 	var pledged := {}
-	for loan in state.loans:
+	for loan in state.realm.loans:
 		var id := loan.id
-		__want(out, not ids.has(id) and id < state.loan_next_id + 1, "loan %d is there twice or was never numbered" % id)
+		__want(out, not ids.has(id) and id < state.realm.loan_next_id + 1, "loan %d is there twice or was never numbered" % id)
 		ids[id] = true
 		__want(out, loan.left >= 0 and CrownLoans.lender_kind(repo, state, loan.to) != "", "loan %d of %s has %d left" % [id, loan.to, loan.left])
 		var security := str(loan.security.words())
@@ -385,8 +385,8 @@ static func __court(repo: DataRepository, state: GameState, out: Array[String]) 
 	for seat: String in state.council:
 		var who := String(state.council[seat])
 		__want(out, who == "" or state.characters.has(who), "%s is %s, nobody known" % [seat, who])
-	for flow: String in state.governors:
-		__want(out, state.characters.has(state.governors[flow]) and repo.ledger_governance.has(flow), "%s is governed by %s" % [flow, state.governors[flow]])
+	for flow: String in state.realm.governors:
+		__want(out, state.characters.has(state.realm.governors[flow]) and repo.ledger_governance.has(flow), "%s is governed by %s" % [flow, state.realm.governors[flow]])
 	var tied := {}
 	for tie in state.people.relationships:
 		var two := "%s and %s" % [tie.from, tie.to]

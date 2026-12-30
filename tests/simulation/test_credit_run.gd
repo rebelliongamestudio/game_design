@@ -50,11 +50,11 @@ func before_each() -> void:
 func test_the_foray_makes_the_raider_an_enemy() -> void:
 	var k := _idle(4)
 	var raider := repo.resolve_realm("raider_realm")
-	assert_lt(k.state.realms[raider].host_day, 0, "the foray is still to come")
-	while k.state.realms[raider].host_day < 0 and k.state.absolute_day() < FORAY_BY_DAY:
+	assert_lt(k.state.realm.realms[raider].host_day, 0, "the foray is still to come")
+	while k.state.realm.realms[raider].host_day < 0 and k.state.absolute_day() < FORAY_BY_DAY:
 		_day(k)
 	gut.p("the foray stands in the realm on day %d" % k.state.absolute_day())
-	assert_gte(k.state.realms[raider].host_day, 0, "the foray has crossed")
+	assert_gte(k.state.realm.realms[raider].host_day, 0, "the foray has crossed")
 	assert_eq(ForeignCourts.band(k.state, raider), "Enemy")
 	assert_eq(ForeignCourts.toll_permille(repo, k.state, raider), 0)
 	for route: Dictionary in MarketSystem.routes(repo, k.state):
@@ -80,7 +80,7 @@ func test_three_months_of_tribute_keep_the_reserve_home() -> void:
 		assert_true(String(reserve.mode) == EnemyHost.MODE_ASSEMBLE,
 			"day %d: the reserve stays assembled" % k.state.absolute_day())
 		main_advanced = main_advanced or String(k.state.force.hosts["raid_main"].mode) != EnemyHost.MODE_ASSEMBLE
-	gut.p("tribute %d a month; row %s" % [gold, k.state.realms[raider].tribute_row.to_dict()])
+	gut.p("tribute %d a month; row %s" % [gold, k.state.realm.realms[raider].tribute_row.to_dict()])
 	assert_eq(String(k.state.force.hosts["raid_reserve"].kept_home), "tribute")
 	assert_true(main_advanced, "the main host crosses")
 
@@ -93,7 +93,7 @@ func test_a_loan_repaid_on_time_and_a_loan_defaulted() -> void:
 	var guild_gold := mini(GUILD_GOLD, tariff.worth)
 	gut.p("the guilds lend %d against %s" % [guild_gold, tariff.security.words()])
 	assert_eq(_borrow(k, CrownLoans.GUILDS, guild_gold, tariff.security.words()), Msg.ok())
-	var guild_loan := k.state.loans[-1].id
+	var guild_loan := k.state.realm.loans[-1].id
 	# Only a house takes a manor. No house of seed 44 can lend HOUSE_GOLD as
 	# early as BORROW_IN, so the test fills one house's purse to HOUSE_PURSE.
 	var house := _lending_house(k.state)
@@ -120,7 +120,7 @@ func test_a_loan_repaid_on_time_and_a_loan_defaulted() -> void:
 	_day(k)
 	assert_eq(k.state.tick, DUE_IN + 1)
 	assert_eq(MapManors.owner_of(repo, k.state, int(manor["manor"])), house, "the manor passes")
-	assert_eq(k.state.loans, [], "the rest is struck out")
+	assert_eq(k.state.realm.loans, [], "the rest is struck out")
 
 
 func test_two_runs_of_one_save_are_the_same() -> void:
@@ -143,7 +143,7 @@ func test_two_runs_of_one_save_are_the_same() -> void:
 	while again.state.tick < LAST:
 		_day(again)
 	assert_eq(again.state.absolute_day(), k.state.absolute_day())
-	assert_false(again.state.loans.is_empty(), "the loan stands")
+	assert_false(again.state.realm.loans.is_empty(), "the loan stands")
 	assert_eq(SaveLoad.state_hash(again.state), SaveLoad.state_hash(k.state),
 		"the save plays on as the run it was taken from")
 

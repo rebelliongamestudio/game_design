@@ -73,7 +73,7 @@ func test_with_dev_mode_off_nothing_is_written() -> void:
 	__on_the_twentieth_day()
 	FactionSystem.found(data, s, BROTHER, "petition", 75, [CORINA, "?" + QUEEN])
 	Faction.edit_of(s, BROTHER).told = "petition"
-	s.skims["char_steward"] = {"workshop": 40}
+	s.realm.skims_of("char_steward").by_flow.assign({"workshop": 40})
 	assert_eq(DevTruth.of_faction(data, s, BROTHER), [] as Array[Dictionary])
 	assert_eq(DevTruth.of_members(data, s, BROTHER), [] as Array[Dictionary])
 	assert_eq(DevTruth.armies_of_others(data, s).size(), 0)
@@ -167,7 +167,7 @@ func test_a_house_and_a_person_keep_nothing_back() -> void:
 	var card := MapCards.house_card(data, s, house)
 	assert_string_contains(__truths(card), Msg.grouped(HouseContract.purse_of(s, house)))
 	assert_string_contains(__log(card), "[unknown to you]")
-	s.skims[CORINA] = {"workshop": 40}
+	s.realm.skims_of(CORINA).by_flow.assign({"workshop": 40})
 	var said := str(DevTruth.of_person(s, CORINA).map(func(m: Dictionary) -> String: return Words.text(NameAnswers.of(data, s), m)))
 	assert_string_contains(said, "loyalty %d" % int((s.characters[CORINA] as Character).attributes["loyalty"]))
 	assert_string_contains(said, "40 gold")

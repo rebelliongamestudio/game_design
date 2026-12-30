@@ -55,7 +55,7 @@ func __reign(act_one: String, brother: String, valley: String, west: String, nor
 			var town: String = data.burgs.keys()[0]
 			one.land.occupy(Occupation.make(town, "raider", "player", "", host, "", 0, {}))
 		"fell":
-			one.town_losses.append(TownTake.Loss.lost("a_town", host, one.absolute_day()))
+			one.siege.add_loss(TownTake.Loss.lost("a_town", host, one.absolute_day()))
 		"fought":
 			one.enemy.mind_to_write(host)._came(one.absolute_day())
 	return one

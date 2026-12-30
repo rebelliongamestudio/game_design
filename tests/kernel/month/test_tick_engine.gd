@@ -202,7 +202,7 @@ func test_days_step_works_and_the_thirtieth_is_a_tick() -> void:
 	# CALLS to advance_day it actually takes is work_speed_permille's, not
 	# build_days' own count — compute it the same way test_artisans.gd does.
 	var province := s.land.province_of(cell)
-	var speed := ManorBuildings.work_speed_permille(data, s, province)
+	var speed := Artisans.work_speed_permille(data, s, province)
 	var need := int(ceil(float(days) * 1000.0 / float(speed)))
 	for i in need - 1:
 		assert_eq(engine.advance_day(s), [], "day %d" % (i + 2))
@@ -247,19 +247,19 @@ func test_a_work_longer_than_a_month_survives_the_tick() -> void:
 	assert_gt(days, Calendar.DAYS_PER_TICK, "a manor house outlasts a month")
 	assert_true(ManorBuildings.start_work(data, s, cell, "manor_house", "test"))
 	var province := s.land.province_of(cell)
-	var speed := ManorBuildings.work_speed_permille(data, s, province)
+	var speed := Artisans.work_speed_permille(data, s, province)
 	var need := int(ceil(float(days) * 1000.0 / float(speed)))
-	assert_eq(ManorBuildings.work_days_left(data, s, cell, "manor_house"), need, "at the artisans' pace from the first day")
+	assert_eq(Artisans.work_days_left(data, s, cell, "manor_house"), need, "at the artisans' pace from the first day")
 	assert_gt(need, Calendar.DAYS_PER_TICK, "it outlasts a month even at the artisans' pace")
 	for i in Calendar.DAYS_PER_TICK - 1:
 		assert_eq(engine.advance_day(s), [], "day %d" % (i + 2))
 	assert_eq(s.day, Calendar.DAYS_PER_TICK)
-	assert_eq(ManorBuildings.work_days_left(data, s, cell, "manor_house"), need - (Calendar.DAYS_PER_TICK - 1))
+	assert_eq(Artisans.work_days_left(data, s, cell, "manor_house"), need - (Calendar.DAYS_PER_TICK - 1))
 	var r := engine.advance(s)
 	assert_eq(s.tick, 2)
 	assert_eq(s.day, 1)
 	assert_eq(r.finished_works, [], "still under construction after the tick")
-	assert_eq(ManorBuildings.work_days_left(data, s, cell, "manor_house"), need - Calendar.DAYS_PER_TICK,
+	assert_eq(Artisans.work_days_left(data, s, cell, "manor_house"), need - Calendar.DAYS_PER_TICK,
 		"the day count carried across the tick boundary, one day fewer than before advance()")
 	for i in need - Calendar.DAYS_PER_TICK - 1:
 		assert_eq(engine.advance_day(s), [])

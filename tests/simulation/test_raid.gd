@@ -93,8 +93,8 @@ func test_left_alone_the_houses_turn_the_foray_back() -> void:
 	assert_false(codes.is_empty(), "the foray lost a field")
 	for code: String in codes:
 		assert_true(String(codes[code]) in HouseContract.houses(data, _state()), "%s is a house's" % code)
-	for family: String in _state().houses:
-		assert_null(_state().houses[family].summons, "nobody was summoned")
+	for family: String in _state().realm.houses:
+		assert_null(_state().realm.houses[family].summons, "nobody was summoned")
 
 
 ## The riders of the foray the crown sees now, those already turning for home left out.

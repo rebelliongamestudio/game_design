@@ -245,7 +245,7 @@ func __work_day(state: GameState) -> Array:
 	for town in TownWalls.work_day(data, state, Siege.towns(state)):
 		MissiveLog.add(data, state, RealmLetters.wall_stands(state, town))
 	WallMending.work_day(data, state, Siege.towns(state))
-	return ManorBuildings.advance_works(data, state)
+	return Artisans.advance_works(data, state)
 
 
 ## The day's lists as its journal has them.

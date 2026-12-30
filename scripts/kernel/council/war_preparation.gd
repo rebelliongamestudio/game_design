@@ -83,7 +83,7 @@ static func __fights(repo: DataRepository, state: GameState, hosts: Array, came:
 static func __wall(state: GameState, hosts: Array, came: int, fights: Array[__Fight]) -> Named:
 	for town in TownWalls.standing(state):
 		var since := maxi(state.land.town(town).wall.built, came)
-		var fell := state.town_losses.any(func(loss: TownTake.Loss) -> bool:
+		var fell := TownTake.losses(state).any(func(loss: TownTake.Loss) -> bool:
 			return loss.town == town and loss.host in hosts and loss.day >= since)
 		if not fell and __came_to(state, hosts, town, since, fights):
 			return Named.new(_WALL, {"town": town})

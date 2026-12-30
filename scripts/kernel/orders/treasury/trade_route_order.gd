@@ -29,11 +29,10 @@ func refusal(_fee: float) -> Dictionary:
 func carry_out() -> void:
 	var kingdom := str(params["kingdom"])
 	if int(params["open"]) == 1:
-		state.closed_routes.erase(kingdom)
+		state.realm.open_route(kingdom)
 		note("trade", Msg.make("outcome.trade.opened", {"kingdom": kingdom}))
 		return
-	state.closed_routes.append(kingdom)
-	state.closed_routes.sort()
+	state.realm.close_route(kingdom)
 	note("trade", Msg.make("outcome.trade.closed", {"kingdom": kingdom}))
 	var closed := Msg.make("realm.reason.route_closed", {"kingdom": kingdom})
 	effects.append(Change.OfMetric.new("standing",

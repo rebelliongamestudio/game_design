@@ -98,7 +98,7 @@ func test_the_audit_letter_has_one_fact_per_route_and_the_total() -> void:
 func test_a_caught_steward_skims_the_trade_on_his_ego() -> void:
 	var st := _able_honest_steward()
 	st.traits = ["venal"]
-	s.skims[st.id] = {"trade_route": 12}
+	s.realm.skims_of(st.id).by_flow.assign({"trade_route": 12})
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "trade_route"}), s)
 	var skims := _link(Ledger.galaxy(data, s, {}), "skims_trade", "character:" + st.id)
 	assert_not_null(skims, "caught, his skim is drawn")
@@ -120,10 +120,10 @@ func test_closing_and_reopening_a_route() -> void:
 	var close := ActionRequest.make("TRADE_ROUTE_SET", {"kingdom": k, "open": 0})
 	assert_eq(sys.validate(close, s), Msg.ok())
 	sys.execute(close, s)
-	assert_true(k in s.closed_routes)
+	assert_true(k in s.realm.closed_routes)
 	assert_ne(sys.validate(close, s), Msg.ok(), "already closed")
 	sys.execute(ActionRequest.make("TRADE_ROUTE_SET", {"kingdom": k, "open": 1}), s)
-	assert_false(k in s.closed_routes)
+	assert_false(k in s.realm.closed_routes)
 
 func test_a_route_that_is_not_there_or_a_bad_flag_is_refused() -> void:
 	var k := String(_first_route()["kingdom"])
@@ -241,7 +241,7 @@ func test_the_artisans_build_their_provinces_buildings() -> void:
 	ManorBuildings.build(data, s, cell, "smithy", "a test forge")
 	var b := _link(Ledger.galaxy(data, s, {home: true}), "builds", "building:%d:smithy" % cell)
 	assert_eq(b.from, "artisans:" + home)
-	assert_eq(b.flow(), ManorBuildings.work_speed_permille(data, s, home) - 1000)
+	assert_eq(b.flow(), Artisans.work_speed_permille(data, s, home) - 1000)
 	assert_eq(Words.text(NameAnswers.of(data, s), LedgerResolvers.label_of(data, s, "artisans:" + home)),
 		"Artisans of " + data.provinces[home].label)
 

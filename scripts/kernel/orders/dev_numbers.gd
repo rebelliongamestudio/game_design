@@ -61,7 +61,7 @@ static func subjects(repo: DataRepository, state: GameState, kind: String) -> Ar
 		PROVINCE:
 			out.assign(repo.provinces.keys())
 		HOUSE:
-			out.assign(state.houses.keys())
+			out.assign(state.realm.houses.keys())
 		REGIMENT:
 			out.assign(state.regiments.keys() + state.foes.keys())
 		PERSON:
@@ -164,7 +164,7 @@ static func __of_realm(repo: DataRepository, state: GameState, code: String) -> 
 
 
 static func __of_house(state: GameState, family: String) -> Array[Figure]:
-	if not state.houses.has(family):
+	if not state.realm.houses.has(family):
 		return []
 	var book := HouseBook.of(state, family)
 	return [

@@ -2,7 +2,7 @@ class_name Deeds
 extends RefCounted
 ## What the king did that his councillors still speak of months later (COUNCIL_SYSTEM.md, "Deeds
 ## remembered"; Remarks says when and by whom). A battle, a town and a province are read from the
-## records that date them: the reports he has, GameState.town_losses, town_takes, territory_log. An
+## records that date them: the reports he has, the towns lost and taken (TownTake), territory_log. An
 ## arrest, an exile and a fact of the story have no date of their own and are noted as they happen
 ## (CourtData.deeds).
 
@@ -102,7 +102,7 @@ static func __towns(repo: DataRepository, state: GameState) -> Array[Deed]:
 	var out: Array[Deed] = []
 	for town in __towns_that_moved(repo, state):
 		var taken := MapOwnership.town_holder(repo, state, town) == ours
-		var log: Array = state.town_takes if taken else state.town_losses
+		var log: Array = TownTake.takes(state) if taken else TownTake.losses(state)
 		var day := -1
 		for once: TownTake in log:
 			if once.town == town:
@@ -118,10 +118,10 @@ static func __towns_that_moved(repo: DataRepository, state: GameState) -> Array[
 	var ours := repo.resolve_realm("player_realm")
 	var out: Array[String] = []
 	out.assign(state.land.occupied_towns())
-	for once: TownTake in state.town_takes:
+	for once: TownTake in TownTake.takes(state):
 		if not once.town in out and state.land.realm_of_town(once.town) == ours and LandMap.of(repo).begins.realm_of_town(once.town) != ours:
 			out.append(once.town)
-	for once: TownTake.Loss in state.town_losses:
+	for once: TownTake.Loss in TownTake.losses(state):
 		if not once.town in out and state.land.realm_of_town(once.town) != ours \
 				and state.land.province_of_town(once.town) != repo.province_of_burg(once.town):
 			out.append(once.town)

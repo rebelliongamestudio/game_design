@@ -101,7 +101,7 @@ func test_a_venal_steward_skims_the_workshops_and_reports_them_whole() -> void:
 	var lines := WorkshopSystem.settle_month(data, s)
 	assert_eq(lines[1].to_dict(), {"metric": "lord_strategic", "delta": 23,
 		"reason": Msg.make("world.reason.war_workshops_make")}, "the lord's stores take only what reached them")
-	assert_eq(s.skims[st.id], {"workshop": 5}, "kept under the flow he skimmed")
+	assert_eq(s.realm.skims[st.id].to_dict(), {"workshop": 5}, "kept under the flow he skimmed")
 	WorkshopSystem.settle_month(data, s)
 	assert_eq(Governance.skimmed_on(s, st.id, "workshop"), 10, "a skim adds up month on month")
 
@@ -115,7 +115,7 @@ func test_a_clumsy_steward_makes_less_and_says_so() -> void:
 	assert_eq(int(row["claimed"]), 23)
 	assert_eq(int(row["skimmed"]), 0)
 	WorkshopSystem.settle_month(data, s)
-	assert_false(s.skims.has(st.id), "an honest man skims nothing")
+	assert_false(s.realm.skims.has(st.id), "an honest man skims nothing")
 
 ## Integrity 20 < gov_skim_integrity_below 30, no trait: skims 100‰.
 ## made 28 (skill 16); skimmed = 28 × 100 / 1000 = 2.8 → 2.
@@ -136,7 +136,7 @@ func test_an_ungoverned_workshop_runs_at_the_floor_and_skims_for_nobody() -> voi
 	assert_eq(int(row["made"]), 16)
 	assert_eq(int(row["skimmed"]), 0)
 	WorkshopSystem.settle_month(data, s)
-	assert_false(s.skims.has(""))
+	assert_false(s.realm.skims.has(""))
 
 ## Supply: skimmed = the draw × 200 / 1000; the town gives the full draw,
 ## less reaches the ranks than he reports (the claim as if nothing were skimmed).
@@ -174,7 +174,7 @@ func test_an_honest_able_marshal_delivers_what_he_says() -> void:
 	assert_gt(int(ln.m_drawn), 0)
 	assert_eq(int(ln.m_skim), 0)
 	assert_eq(int(ln.m_arrived), int(ln.m_claimed))
-	assert_false(s.skims.has(m.id))
+	assert_false(s.realm.skims.has(m.id))
 
 ## A clumsy marshal (skill 4: 850 − 80 = 770‰) takes more from the towns for the same
 ## load, and says so: the claim carries his efficiency too.

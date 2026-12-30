@@ -513,7 +513,7 @@ func _house_province() -> String:
 	for code: String in repo.burgs:
 		var holder := MapManors.controller_of(repo, state, repo.burgs[code].province_code)
 		if repo.burgs[code].kingdom_code == realm and holder != "" and holder != MapManors.crown(state) \
-				and state.houses.has(holder) and ArmySeats.holds(repo, state, realm, code):
+				and state.realm.houses.has(holder) and ArmySeats.holds(repo, state, realm, code):
 			province = repo.burgs[code].province_code
 			town = code
 			request.source_province = province

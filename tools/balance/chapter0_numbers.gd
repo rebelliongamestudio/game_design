@@ -79,7 +79,7 @@ func _init() -> void:
 			if rep.event != null:
 				state.court.close_event()  # nobody is at the table to answer it
 			var purses_held := 0
-			for family: String in state.houses:
+			for family: String in state.realm.houses:
 				purses_held += HouseContract.purse_of(state, family)
 			print("  %-16s %10d %10d %10d %10d %10d %8.1f %8.1f" % [
 				Words.text(null, Calendar.date(state.tick, 1)),

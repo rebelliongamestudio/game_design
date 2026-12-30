@@ -787,6 +787,6 @@ func _purse(family: String) -> int:
 ## The gold every house holds, the crown's own included.
 func _purses() -> int:
 	var n := int(s.metrics["lord_gold"])   # the crown's own house is paid into the lord's purse
-	for family: String in s.houses:
-		n += s.houses[family].purse
+	for family: String in s.realm.houses:
+		n += s.realm.houses[family].purse
 	return n

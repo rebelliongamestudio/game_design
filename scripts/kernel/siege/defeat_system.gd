@@ -19,7 +19,7 @@ extends RefCounted
 ##     reason in OpinionDrift's form "lost <town> to the raiders (opposes, <axis>)";
 ##
 ## The scene the council has of it is the story's: WarBeats hears of the town (TownFell).
-## Once per loss: GameState.town_losses keeps a TownTake.Loss; the same key
+## Once per loss: SiegeData.town_losses keeps a TownTake.Loss; the same key
 ## again does nothing. Taking the town back (liberation) calls nothing here, so
 ## nothing is refunded. Whole numbers but the drift weight, no random number.
 
@@ -31,10 +31,10 @@ const SOURCE := "defeat"
 ## null for a loss already paid, else what it cost.
 static func _on_town_lost(repo: DataRepository, state: GameState, town_code: String, host_code: String) -> SiegeNews.Cost:
 	var day := state.absolute_day()
-	for l: TownTake.Loss in state.town_losses:
+	for l: TownTake.Loss in state.siege.town_losses:
 		if l.is_loss(town_code, host_code, day):
 			return null
-	state.town_losses.append(TownTake.Loss.lost(town_code, host_code, day))
+	state.siege.add_loss(TownTake.Loss.lost(town_code, host_code, day))
 	var cost: SiegeNews.Cost = SiegeNews.of(SiegeNews.COST, host_code, town_code, day)
 	cost.gold = _treasury(repo, state, town_code, host_code)
 	cost.morale = _morale(repo, state, town_code, host_code)

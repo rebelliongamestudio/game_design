@@ -38,7 +38,7 @@ func _met_in() -> Array[String]:
 		"war sheet": __sheet_realms(),
 		"supposed hosts": WarGround.sides(repo, state),
 		"map names": __map_names(),
-		"foreign courts": state.realms.keys(),
+		"foreign courts": state.realm.realms.keys(),
 		"trade": MarketSystem.routes(repo, state).map(func(r: Dictionary) -> String: return String(r["kingdom"])),
 		"lenders": [CrownLoans.find_lender(repo, state, _rebels)],
 		"pages": [_rebels] if RealmCards.has_page(repo, state, _rebels) else [],

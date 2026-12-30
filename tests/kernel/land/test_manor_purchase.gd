@@ -160,17 +160,17 @@ func test_a_bought_manor_pays_its_house() -> void:
 	var seller := MapManors.owner_of(data, s, cell)
 	var price := int(ManorPrice.price_of(data, s, cell))
 	s.metrics["lord_gold"] = price + 100.0
-	var before := s.houses[seller].purse
+	var before := s.realm.houses[seller].purse
 	sys.execute(ActionRequest.make("MANOR_BUY", {"manor": cell}), s)
-	assert_eq(s.houses[seller].purse, before + price)
+	assert_eq(s.realm.houses[seller].purse, before + price)
 
 func test_a_manor_bought_across_the_border_moves_no_realm_purse() -> void:
 	var cell := _manor_of_kind("foreign", 0)
 	assert_gt(cell, -1)
 	s.metrics["treasury"] = 1000000.0
-	var before := StateRecord.save_table(s.houses)
+	var before := StateRecord.save_table(s.realm.houses)
 	sys.execute(ActionRequest.make("MANOR_BUY", {"manor": cell}), s)
-	assert_eq(StateRecord.save_table(s.houses), before)
+	assert_eq(StateRecord.save_table(s.realm.houses), before)
 
 func test_a_house_buys_back_only_what_it_can_pay() -> void:
 	var cell := _manor_of_kind("domestic")
@@ -184,7 +184,7 @@ func test_a_house_buys_back_only_what_it_can_pay() -> void:
 	HouseBook.edit_of(s, buyer).purse = price
 	assert_eq(sys.validate(sell, s), Msg.ok())
 	sys.execute(sell, s)
-	assert_eq(s.houses[buyer].purse, 0)
+	assert_eq(s.realm.houses[buyer].purse, 0)
 
 # ---- a house keeps the land its soldiers stand on (ECONOMY_SYSTEM.md §5.1) ----
 
@@ -200,7 +200,7 @@ func _contested() -> Dictionary:
 			continue
 		var family := MapManors.province_house(data, s, province)
 		var cells := s.land.manors_of(province)
-		if cells.size() < 3 or cells.size() % 2 == 0 or family == "" or family == MapManors.crown(s) or not s.houses.has(family):
+		if cells.size() < 3 or cells.size() % 2 == 0 or family == "" or family == MapManors.crown(s) or not s.realm.houses.has(family):
 			continue
 		for i in cells.size():
 			MapManors.set_owner(data, s, cells[i], family if i <= cells.size() / 2 else MapManors.crown(s), Msg.make("manor.reason.test"))

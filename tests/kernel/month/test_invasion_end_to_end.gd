@@ -383,7 +383,7 @@ func test_weak_defence_loses_the_town_and_the_campaign_plays_on() -> void:
 		var said := Words.text(NameAnswers.of(repo, s), o["reason"])
 		assert_true(said.contains("lost %s to the raiders" % label), said)
 	assert_true(bool(seen["beat_scheduled"]), "scheduled for the roll")
-	assert_eq(s.town_losses.filter(func(l: TownTake.Loss) -> bool: return l.town == town).size(), 1, "target loss is charged once")
+	assert_eq(s.siege.town_losses.filter(func(l: TownTake.Loss) -> bool: return l.town == town).size(), 1, "target loss is charged once")
 	assert_eq(_war_floats(s), [], "no float in the war's state")
 	# and the campaign plays on: three more months, every event answered
 	var events := EventSystem.new(repo)
@@ -418,7 +418,7 @@ func test_strong_walled_defence_holds_and_forces_supply_retreat() -> void:
 	var label := repo.burgs[town].label
 	assert_true(s.country.manor_log.filter(func(l: Change.Entry) -> bool:
 		return Words.text(NameAnswers.of(repo, s), l.reason).ends_with(": siege of " + label)).is_empty(), "no target manor captured")
-	assert_true(s.town_losses.filter(func(l: TownTake.Loss) -> bool: return l.town == town).is_empty(), "no target loss paid")
+	assert_true(s.siege.town_losses.filter(func(l: TownTake.Loss) -> bool: return l.town == town).is_empty(), "no target loss paid")
 	assert_true((s.realm.world_log as Array).filter(func(l: Change.Entry) -> bool:
 		return String(l.source) == "defeat" and Words.text(NameAnswers.of(repo, s), l.reason).contains("lost " + label + " to ")).is_empty(), "no target defeat line")
 	assert_eq(int(seen["hungry"]), 0, "the garrison never starved")

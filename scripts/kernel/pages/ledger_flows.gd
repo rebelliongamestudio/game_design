@@ -234,7 +234,7 @@ static func garrisons(repo: DataRepository, state: GameState, id: String) -> Arr
 
 # --- industry and trade -------
 # Each reads the ONE function the tick settles (IndustrySystem.plan,
-# ManorBuildings.work_speed_permille, MarketSystem.routes / market_value): the
+# Artisans.work_speed_permille, MarketSystem.routes / market_value): the
 # crown's own books, every account full.
 
 ## The pool a goods type sphere stands for.
@@ -273,7 +273,7 @@ static func builds(repo: DataRepository, state: GameState, id: String) -> Array[
 	for p: String in provinces:
 		if not p in mine:
 			continue
-		var bonus := ManorBuildings.work_speed_permille(repo, state, p) - 1000
+		var bonus := Artisans.work_speed_permille(repo, state, p) - 1000
 		for pair: Array in _raised_in(repo, state, p):
 			var bid := "building:%d:%s" % [int(pair[0]), String(pair[1])]
 			if id == bid or id == "artisans:" + p:

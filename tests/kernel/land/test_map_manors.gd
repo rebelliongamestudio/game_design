@@ -430,7 +430,7 @@ func test_works_take_days_and_slots_and_can_be_pulled_down() -> void:
 	assert_true(ManorBuildings.is_building(s, 1, "mill"))
 	assert_eq(ManorBuildings.buildings_of(s, 1), [], "not standing yet")
 	assert_eq(ManorBuildings.free_slots(r, s, 1), 1)
-	assert_eq(ManorBuildings.work_days_left(r, s, 1, "mill"), 4)
+	assert_eq(Artisans.work_days_left(r, s, 1, "mill"), 4)
 	assert_almost_eq(s.land.works_under_way()[0].progress(s.absolute_day()), 0.0, 0.001)
 	assert_true(ManorBuildings.start_work(r, s, 1, "chapel", "begun"))
 	assert_eq(ManorBuildings.free_slots(r, s, 1), 0)
@@ -439,23 +439,23 @@ func test_works_take_days_and_slots_and_can_be_pulled_down() -> void:
 	assert_eq(s.country.manor_log[0].delta, 4.0)
 	# Two days on: half a mill.
 	s.day = 3
-	assert_eq(ManorBuildings.advance_works(r, s), [], "nothing done yet")
+	assert_eq(Artisans.advance_works(r, s), [], "nothing done yet")
 	assert_almost_eq(s.land.works_under_way()[0].progress(s.absolute_day()), 0.5, 0.001)
-	assert_eq(ManorBuildings.work_days_left(r, s, 1, "mill"), 2)
+	assert_eq(Artisans.work_days_left(r, s, 1, "mill"), 2)
 	# advance_works is a once-a-day step (its "done" permille-days only
 	# accrue one day's speed a call), so day 4 must be stepped through too,
 	# not skipped.
 	s.day = 4
-	assert_eq(ManorBuildings.advance_works(r, s), [], "still not, one day short")
+	assert_eq(Artisans.advance_works(r, s), [], "still not, one day short")
 	s.day = 5
-	assert_eq(ManorBuildings.advance_works(r, s), [{"cell": 1, "building": "mill"}])
+	assert_eq(Artisans.advance_works(r, s), [{"cell": 1, "building": "mill"}])
 	assert_eq(ManorBuildings.buildings_of(s, 1), ["mill"])
 	assert_false(ManorBuildings.is_building(s, 1, "mill"))
 	assert_true(ManorBuildings.is_building(s, 1, "chapel"), "the chapel still rises")
 	assert_eq(s.country.manor_log[2].reason, Msg.make("manor.reason.finished", {"days": 4}))
 	# A work with no days stands the day it is begun.
 	assert_true(ManorBuildings.start_work(r, s, 2, "palisade", "dug"))
-	assert_eq(ManorBuildings.advance_works(r, s), [{"cell": 2, "building": "palisade"}])
+	assert_eq(Artisans.advance_works(r, s), [{"cell": 2, "building": "palisade"}])
 	# Pull the mill down: half its 30 civil goods back; stop the chapel: half
 	# its 10, rounded.
 	assert_almost_eq(ManorBuildings.demolish(r, s, 1, "castle", "x"), -1.0, 0.001, "no such building")
@@ -473,7 +473,7 @@ func test_works_take_days_and_slots_and_can_be_pulled_down() -> void:
 	assert_eq(back.day, 5)
 	assert_eq(back.land.works_under_way().size(), 1)
 	assert_eq([back.land.works_under_way()[0].cell, back.land.works_under_way()[0].building, back.land.works_under_way()[0].start], [1, "chapel", 65])
-	assert_eq(ManorBuildings.work_days_left(r, back, 1, "chapel"), 10)
+	assert_eq(Artisans.work_days_left(r, back, 1, "chapel"), 10)
 
 ## What buildings do each tick: the *_per_tick columns
 ## summed over the crown's finished buildings, works not counting.
@@ -496,7 +496,7 @@ func test_finished_buildings_add_to_the_crowns_metrics_each_tick() -> void:
 	assert_eq(ManorBuildings.building_output_of(r, s, 1), {"cloth": 1.0})
 	assert_eq(ManorBuildings.building_output_of(r, s, 2), {})
 	s.day = 10
-	ManorBuildings.advance_works(r, s)
+	Artisans.advance_works(r, s)
 	assert_almost_eq(float(ManorBuildings.building_effects(r, s, [1])["grain"]), 2.0, 0.001, "and now it is")
 	# Only the crown's: cell 2 is Valorin's, so its palisade counts for nothing.
 	assert_true(ManorBuildings.build(r, s, 2, "palisade", "dug"))
@@ -558,12 +558,12 @@ func test_rushing_cuts_days_off_a_work() -> void:
 	s.tick = 1
 	s.day = 1
 	assert_true(ManorBuildings.start_work(r, s, 1, "mill", "test"))
-	assert_eq(ManorBuildings.work_days_left(r, s, 1, "mill"), 30)
-	assert_eq(ManorBuildings.rush_work(r, s, 1, "mill", 10, "test: gold"), 10)
-	assert_eq(ManorBuildings.work_days_left(r, s, 1, "mill"), 20)
-	assert_eq(ManorBuildings.rush_work(r, s, 1, "mill", 50, "test: gold"), 20, "only what is left")
-	assert_eq(ManorBuildings.work_days_left(r, s, 1, "mill"), 0)
-	assert_eq(ManorBuildings.rush_work(r, s, 1, "chapel", 5, "test"), 0, "no such work")
+	assert_eq(Artisans.work_days_left(r, s, 1, "mill"), 30)
+	assert_eq(Artisans.rush_work(r, s, 1, "mill", 10, "test: gold"), 10)
+	assert_eq(Artisans.work_days_left(r, s, 1, "mill"), 20)
+	assert_eq(Artisans.rush_work(r, s, 1, "mill", 50, "test: gold"), 20, "only what is left")
+	assert_eq(Artisans.work_days_left(r, s, 1, "mill"), 0)
+	assert_eq(Artisans.rush_work(r, s, 1, "chapel", 5, "test"), 0, "no such work")
 
 ## Once advance_works has stepped a work (its "done"
 ## permille-days set), work_days_left follows the province's own artisan
@@ -592,16 +592,16 @@ func test_work_days_left_follows_the_artisans_pace() -> void:
 	var s := _state(r)
 	s.tick = 1
 	s.day = 1
-	assert_eq(ManorBuildings.work_speed_permille(r, s, "p"), 1300, "the fixture's own speed")
+	assert_eq(Artisans.work_speed_permille(r, s, "p"), 1300, "the fixture's own speed")
 	assert_true(ManorBuildings.start_work(r, s, 1, "brewery", "begun"))
-	assert_eq(ManorBuildings.work_days_left(r, s, 1, "brewery"), 27, "35 at the artisans' pace, from the day it is begun")
-	assert_eq(ManorBuildings.days_to_build(r, s, 1, "brewery"), 27, "and as it is offered")
+	assert_eq(Artisans.work_days_left(r, s, 1, "brewery"), 27, "35 at the artisans' pace, from the day it is begun")
+	assert_eq(Artisans.days_to_build(r, s, 1, "brewery"), 27, "and as it is offered")
 	for i in 12:
 		s.day += 1
-		ManorBuildings.advance_works(r, s)
+		Artisans.advance_works(r, s)
 	# done = 12 * 1300 = 15,600 permille-days; remaining = 35,000 - 15,600 =
 	# 19,400; ceil(19,400 / 1300) = 15 — not the unpaced 35-12=23.
-	assert_eq(ManorBuildings.work_days_left(r, s, 1, "brewery"), 15)
-	assert_eq(ManorBuildings.rush_work(r, s, 1, "brewery", 100, "test: gold"), 15,
+	assert_eq(Artisans.work_days_left(r, s, 1, "brewery"), 15)
+	assert_eq(Artisans.rush_work(r, s, 1, "brewery", 100, "test: gold"), 15,
 		"capped at the true (artisan-paced) days left, not the old elapsed figure")
-	assert_eq(ManorBuildings.work_days_left(r, s, 1, "brewery"), 0)
+	assert_eq(Artisans.work_days_left(r, s, 1, "brewery"), 0)

@@ -103,14 +103,14 @@ func test_the_realm_page_offers_gift_tribute_and_borrow() -> void:
 	assert_not_null(_order(p, "LOAN_BORROW"))
 	_rich()
 	await _give(p, "TRIBUTE_SET")
-	assert_eq(_state().realms[k].tribute.to_dict(), {"gold": each, "months_left": int(_data().bal("tribute_default_months"))})
+	assert_eq(_state().realm.realms[k].tribute.to_dict(), {"gold": each, "months_left": int(_data().bal("tribute_default_months"))})
 	assert_eq(p.shown_realm(), k, "the page is drawn again")
 	assert_string_contains(_value(p, "tribute"), Msg.grouped(each))
 	var end := _order(p, "TRIBUTE_SET")
 	assert_not_null(end, "a tribute set can be ended")
 	end.pressed.emit()
 	await wait_process_frames(2)
-	assert_null(_state().realms[k].tribute)
+	assert_null(_state().realm.realms[k].tribute)
 
 
 ## Gives the order as the player does: one that takes much gold wants a second press (test_open_card.gd).
@@ -151,8 +151,8 @@ func test_the_own_realm_page_lists_the_loans_and_offers_the_guilds() -> void:
 	assert_false(borrow.disabled, borrow.tooltip_text)
 	borrow.pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(_state().loans.size(), 1)
-	var loan := _state().loans[0]
+	assert_eq(_state().realm.loans.size(), 1)
+	var loan := _state().realm.loans[0]
 	assert_eq(loan.to, CrownLoans.GUILDS)
 	assert_eq(loan.security.kind, "tariff", "the guilds take a tariff only")
 	assert_eq(_rows(p), ["owed", "loan", "guild_stock"])
@@ -162,7 +162,7 @@ func test_the_own_realm_page_lists_the_loans_and_offers_the_guilds() -> void:
 	var repay := _order(p, "LOAN_REPAY_%d" % loan.id)
 	assert_not_null(repay, "each loan its own repay")
 	await _give(p, "LOAN_REPAY_%d" % loan.id)
-	assert_eq(_state().loans, [])
+	assert_eq(_state().realm.loans, [])
 
 
 ## Everybody in the king's cells is named on his own realm's page, those without a house too, and each

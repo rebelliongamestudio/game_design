@@ -182,7 +182,7 @@ static func __of_towns(repo: DataRepository, state: GameState) -> Array[Move]:
 	var out: Array[Move] = []
 	var invaders := EnemyHost.hosts_in(repo, state, "%s|%s" % [RaidHost.ROLE_RAIDER, RaidHost.INVASION])
 	var record := ChapterArc.of(state, __WAR)
-	for lost in state.town_losses:
+	for lost in TownTake.losses(state):
 		var month := Calendar.tick_of_day(lost.day)
 		if lost.host in invaders and (record.outcome == "" or month <= record.tick):
 			out.append(Move.new(month, Msg.make("chronicle.town_lost", {"town": lost.town})))

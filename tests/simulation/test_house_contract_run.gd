@@ -24,7 +24,7 @@ func test_thirty_six_months_of_a_king_who_does_nothing() -> void:
 	var k := _kernel(SuiteData.campaign(repo, 44))
 	var s := k.state
 	var crown := MapManors.crown(s)
-	for kingdom: String in s.realms:
+	for kingdom: String in s.realm.realms:
 		__seeds[kingdom] = ForeignCourts.stance_of(repo, null, kingdom)
 	var disturbed := {}
 	var saved := ""
@@ -48,16 +48,16 @@ func test_thirty_six_months_of_a_king_who_does_nothing() -> void:
 		s = k.state
 		if month <= FIRST_YEAR:
 			_check_pay(s, month)
-		for family: String in s.houses:   # a plot's gold from abroad is no month's tax
-			if s.houses[family].log.any(func(e: Change.Entry) -> bool: return e.kind in [HouseBook.PLOT, HouseBook.PLOT_FOUND]):
+		for family: String in s.realm.houses:   # a plot's gold from abroad is no month's tax
+			if s.realm.houses[family].log.any(func(e: Change.Entry) -> bool: return e.kind in [HouseBook.PLOT, HouseBook.PLOT_FOUND]):
 				if not disturbed.has(family):
 					gut.p("month %d: %s was paid by a plot" % [month, family])
 				disturbed[family] = true
 		var sum := 0
 		var withholding := 0
 		var most := 0.0
-		for family: String in s.houses:
-			var purse := s.houses[family].purse
+		for family: String in s.realm.houses:
+			var purse := s.realm.houses[family].purse
 			var m: HouseContract.Month = months.get(family, HouseContract.Month.new())
 			var tax := m.tax
 			sum += purse
@@ -73,7 +73,7 @@ func test_thirty_six_months_of_a_king_who_does_nothing() -> void:
 			% [month, int(s.metrics["treasury"]), sum, withholding, most])
 		if month == SAVED_AT:
 			saved = _save_of(s)
-	var left_alone := s.houses.keys().filter(func(family: String) -> bool: return not disturbed.has(family))
+	var left_alone := s.realm.houses.keys().filter(func(family: String) -> bool: return not disturbed.has(family))
 	gut.p("left in peace: %s" % [left_alone])
 	assert_gte(left_alone.size(), 10, "the bound of twelve months was asked of most houses to the end")
 	assert_eq([s.tick, s.day], [MONTHS, 1])
@@ -90,8 +90,8 @@ func test_thirty_six_months_of_a_king_who_does_nothing() -> void:
 
 ## After every day: no loan, and no plot before the first host has crossed.
 func _check_credit(s: GameState) -> void:
-	assert_eq(s.loans, [], "day %d: no loan" % s.absolute_day())
-	if __crossed_on < 0 and s.realms.values().any(func(r: ForeignRealm) -> bool: return r.host_day >= 0):
+	assert_eq(s.realm.loans, [], "day %d: no loan" % s.absolute_day())
+	if __crossed_on < 0 and s.realm.realms.values().any(func(r: ForeignRealm) -> bool: return r.host_day >= 0):
 		__crossed_on = s.absolute_day()
 	if __crossed_on < 0:
 		assert_eq(_plots(s), 0, "day %d: no plot before the first crossing" % s.absolute_day())
@@ -103,7 +103,7 @@ func _check_standing(s: GameState) -> void:
 	assert_gt(__crossed_on, 0, "the foray crosses")
 	var order: Array = repo.standing_bands.map(func(row: StandingBand) -> String: return row.band)
 	for kingdom: String in __seeds:
-		var r := s.realms[kingdom]
+		var r := s.realm.realms[kingdom]
 		var seed := __seeds[kingdom]
 		gut.p("%s: seed %s, now %s at %d" % [kingdom, seed, r.band, r.standing])
 		if r.host_day >= 0:
@@ -117,8 +117,8 @@ func _check_standing(s: GameState) -> void:
 ## The plots of every house's log.
 func _plots(s: GameState) -> int:
 	var n := 0
-	for family: String in s.houses:
-		for entry in s.houses[family].log:
+	for family: String in s.realm.houses:
+		for entry in s.realm.houses[family].log:
 			if entry.kind in [HouseBook.PLOT, HouseBook.PLOT_FOUND]:
 				n += 1
 	return n
@@ -131,7 +131,7 @@ func _check_pay(s: GameState, month: int) -> void:
 		assert_eq([entry.house_service.owed, entry.house_service.owed_months], [0, 0],
 			"month %d: the crown owes %s" % [month, code])
 	for family: String in HouseContract.houses(repo, s):
-		assert_gt(s.houses[family].purse, 0, "month %d: %s's purse" % [month, family])
+		assert_gt(s.realm.houses[family].purse, 0, "month %d: %s's purse" % [month, family])
 
 
 ## The month settled on a copy: every manor's tax goes to the crown's house, a
@@ -148,14 +148,14 @@ func _check_settlement(s: GameState, month: int, crown: String) -> void:
 		assert_true(family == crown or p.houses.has(family) or _outside(t, family),
 			"month %d: the tax of '%s' reaches nobody" % [month, family])
 	assert_eq(tax, e.whole.tax, "month %d: the realm's tax" % month)
-	var before := StateRecord.save_table(t.houses)
+	var before := StateRecord.save_table(t.realm.houses)
 	TickEngine.new(repo)._settle_economy(t, TickReport.new())
 	var paid := 0
-	for family: String in t.houses:
+	for family: String in t.realm.houses:
 		var m: HouseContract.Month = p.houses.get(family, HouseContract.Month.new())
-		var moved := t.houses[family].purse - int(before[family]["purse"])
+		var moved := t.realm.houses[family].purse - int(before[family]["purse"])
 		assert_eq(int(by.get(family, 0)), moved + m.paid + m.household, "month %d: %s" % [month, family])
-		assert_eq(t.houses[family].unpaid, int(before[family]["unpaid"]) + m.withheld,
+		assert_eq(t.realm.houses[family].unpaid, int(before[family]["unpaid"]) + m.withheld,
 			"month %d: what %s owes" % [month, family])
 		paid += m.paid
 	assert_eq(int(t.metrics["tax_income"]), int(by.get(crown, 0)) + paid, "month %d: what reached the crown" % month)
