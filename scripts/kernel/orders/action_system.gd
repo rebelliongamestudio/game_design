@@ -73,7 +73,7 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 	# baggage train): EventEffects adds the row straight into metrics, so
 	# the refusal has to happen here.
 	for pool: String in ["strategic", "civil"]:
-		var metric := pool_metric(pool)
+		var metric := GoodsTrade.crowns_metric(pool)
 		var pool_needs := OrderCost.metric_cost_of(data, req.action_code, metric)
 		var stock := float(state.metrics.get(metric, 0.0))
 		if pool_needs > stock:
@@ -125,43 +125,6 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			return SupplyRelief.refusal(data, state, req)
 		"LAW_SET":
 			return ActionValidators.validate_law(data, req, state)
-		"TRADE_ROUTE_SET":
-			var k := str(req.params.get("kingdom", ""))
-			# A missing or unknown kingdom is refused on its own: the "no
-			# trade route to %s" wording below is for a REAL kingdom the
-			# realm merely has no route to, and reads oddly ("to " with
-			# nothing after it) for an empty or made-up code.
-			if k == "" or not data.kingdoms.has(k):
-				return Msg.make("order.refused.no_kingdom") if k == "" else Msg.make("order.refused.unknown_kingdom", {"kingdom": k})
-			var route := {}
-			for r: Dictionary in MarketSystem.routes(data, state):
-				if String(r["kingdom"]) == k:
-					route = r
-			if route.is_empty():
-				return Msg.make("order.refused.no_trade_route", {"kingdom": k})
-			# open must be exactly 0/1 or "0"/"1": a stray value must
-			# never fall through int()'s own leniency (int("abc") is 0,
-			# which would silently CLOSE the route).
-			var open_raw: Variant = req.params.get("open")
-			var open := -1
-			if (open_raw is int or open_raw is float) and int(open_raw) in [0, 1]:
-				open = int(open_raw)
-			elif open_raw is String and String(open_raw) in ["0", "1"]:
-				open = int(String(open_raw))
-			if open == -1:
-				return Msg.make("order.refused.bad_open")
-			if bool(route["open"]) == (open == 1):
-				return Msg.make("order.refused.trade_already_open", {"kingdom": k}) if open == 1 \
-					else Msg.make("order.refused.trade_already_closed", {"kingdom": k})
-		"DUES_PRESS", "DUES_FORGIVE":
-			var family := HouseContract.find(data, state, str(req.params.get("house", "")))
-			if family == "":
-				return Msg.make("order.refused.no_such_house", {"house": str(req.params.get("house", ""))})
-			var book := HouseBook.of(state, family)
-			if book.unpaid <= 0:
-				return Msg.make("order.refused.nothing_owed", {"house": family})
-			if req.action_code == "DUES_PRESS" and book.purse <= 0:
-				return Msg.make("order.refused.house_purse_empty", {"house": family})
 		"HOUSE_SUMMON":
 			var family := HouseContract.find(data, state, str(req.params.get("house", "")))
 			if family == "":
@@ -216,20 +179,6 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 				FactionOrders.find(data, state, str(req.params["faction"])), str(req.params["character"]))
 			if Purses.available_gold(state) < price:
 				return Purses.too_dear(state, price, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": int(price)}))
-		"REALM_GIFT":
-			return ForeignCourts.gift_refusal(data, state, str(req.params.get("kingdom", "")), req.params.get("gold"))
-		"TRIBUTE_SET":
-			return ForeignCourts.tribute_refusal(data, state, str(req.params.get("kingdom", "")),
-				req.params.get("gold"), req.params.get("months"))
-		"LOAN_BORROW":
-			var named := str(req.params.get("lender", ""))
-			var lender := CrownLoans.find_lender(data, state, named)
-			return CrownLoans.refusal(data, state, lender if lender != "" else named,
-				req.params.get("gold"), req.params.get("security"))
-		"LOAN_REPAY":
-			return CrownLoans.repay_refusal(data, state, req.params.get("loan"))
-		"AID_ASK":
-			return HouseContract.aid_refusal(data, state, str(req.params.get("occasion", "")))
 		"HOUSE_SEND_HOME":
 			var family := HouseContract.find(data, state, str(req.params.get("house", "")))
 			if family == "":
@@ -247,32 +196,6 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 					return Msg.make("order.refused.regiment_engaged", {"regiment": str(code)})
 		IdleRegiments.CROWN_HOME:
 			return IdleRegiments.crown_refusal(data, state)
-		"GOODS_BUY", "GOODS_SELL":
-			var pool := String(req.params.get("pool", ""))
-			if not pool in ["strategic", "civil"]:
-				return Msg.make("order.refused.bad_pool")
-			var gold := int(req.params.get("gold", 0))
-			if gold <= 0:
-				return Msg.make("order.refused.bad_gold_amount")
-			# At a market: only one the realm holds now.
-			if req.params.has("market") and not MarketSystem.is_realm_market(data, state, req.params["market"]):
-				return Msg.make("order.refused.no_realm_market", {"market_id": MarketSystem.market_key(req.params["market"])})
-			if req.action_code == "GOODS_BUY":
-				var price := ActionValidators.goods_trade_gold(data, req, state)
-				if Purses.available_gold(state) < price + needs:
-					# A market's price is its own basket, not the factor's flat
-					# rate: the refusal must not name a cut the market never
-					# takes.
-					if req.params.has("market"):
-						return Purses.too_dear(state, price + needs, Msg.make("order.refused.goods_no_gold_market", {"gold": gold, "pool": pool,
-							"market": MarketSystem.market_key(req.params["market"]), "price": price}))
-					return Purses.too_dear(state, price + needs, Msg.make("order.refused.goods_no_gold", {"gold": gold, "pool": pool, "price": price}))
-			else:
-				if not String(req.params.get("from", CROWN)) in [CROWN, LORD]:
-					return Msg.make("order.refused.bad_pool")
-				return LordGoods.refused_amount(data, state, sold_metric(req), pool, gold)
-		"GOODS_GIVE":
-			return LordGoods.refusal(data, state, req)
 		"TOWN_WALL":
 			var why := TownWalls.refusal(data, state, String(req.params.get("town", "")))
 			if not Msg.is_ok(why):
@@ -294,12 +217,6 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			var asked := data.learnings[str(req.params["learning"])].gold
 			if Purses.available_gold(state) < asked + needs:
 				return Purses.too_dear(state, asked + needs, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": asked}))
-		"ROYAL_RELIEF":
-			var relief := int(data.bal("relief_gold"))
-			if Purses.available_gold(state) < relief + needs:
-				return Purses.too_dear(state, relief + needs, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": relief}))
-		"TREASURY_GIFT":
-			return LordGoods.gold_refusal(state, int(req.params.get("gold", 0)))
 		"SPY_SEND":
 			var to := Vector2(float(req.params.get("x", -1.0)), float(req.params.get("y", -1.0)))
 			var w := float(data.map_info.get("width", "0"))
@@ -334,21 +251,6 @@ func validate_place(req: ActionRequest, state: GameState) -> Dictionary:
 
 const ARMY_TASK_CODES := ["ARMY_TASK", "ARMY_TASK_CANCEL"]
 
-
-## The metric that holds a pool: strategic -> strategic, civil -> grain
-## (the civil pool's key).
-static func pool_metric(pool: String) -> String:
-	return "strategic" if pool == "strategic" else "grain"
-
-
-## Whose goods a GOODS_SELL sells (its `from`): the crown's, where it does not say, or the king's own as
-## lord of his land. The treasury is paid for both.
-const CROWN := "crown"
-const LORD := "lord"
-
-static func sold_metric(req: ActionRequest) -> String:
-	var pool := String(req.params["pool"])
-	return "lord_" + pool if String(req.params.get("from", CROWN)) == LORD else pool_metric(pool)
 
 ## Fee and negotiated transfers commit together; paid retries return before all action side effects.
 func _prisoner_action(req: ActionRequest, state: GameState, commit: bool) -> OrderOutcome:
@@ -698,32 +600,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 				Msg.make("outcome.spy.fee", {"place": place}))
 			var days := CourierSystem.days_left(data, state, c)
 			effects.append(Effect.Note.new("intel", Msg.make("outcome.spy.rides", {"place": place, "n": days})))
-		"TRADE_ROUTE_SET":
-			var k := str(req.params["kingdom"])
-			if int(req.params["open"]) == 1:
-				state.closed_routes.erase(k)
-				effects.append(Effect.Note.new("trade", Msg.make("outcome.trade.opened", {"kingdom": k})))
-			else:
-				state.closed_routes.append(k)
-				state.closed_routes.sort()
-				effects.append(Effect.Note.new("trade", Msg.make("outcome.trade.closed", {"kingdom": k})))
-				# The merchants' goodwill and the kingdom's standing
-				# (ECONOMY_SYSTEM.md §7).
-				var closed := Msg.make("realm.reason.route_closed", {"kingdom": k})
-				effects.append(Change.OfMetric.new("standing", float(ForeignCourts.move(data, state, k, int(data.bal("standing_trade_closed")), closed)), closed))
-				if state.characters.has(CrownLoans.GUILDMASTER):
-					(state.characters[CrownLoans.GUILDMASTER] as Character).change_opinion(
-						int(data.bal("trade_close_opinion")), Msg.make("opinion.reason.trade_closed", {"kingdom": k}), state.tick)
-		"DUES_PRESS":
-			var family := HouseContract.find(data, state, str(req.params["house"]))
-			var taken := HouseContract.press(data, state, family)
-			_apply(state, effects, "treasury", float(taken), Msg.make("outcome.dues.pressed", {"house": family, "gold": taken}))
-			effects.append(Change.OfMetric.new("regard", data.bal("house_memory_press"), Msg.make("house.reason.pressed", {"gold": taken})))
-		"DUES_FORGIVE":
-			var family := HouseContract.find(data, state, str(req.params["house"]))
-			var worth := HouseContract.forgive_worth(data, state, family)
-			var forgiven := Msg.make("outcome.dues.forgiven", {"house": family, "gold": HouseContract.forgive(data, state, family)})
-			effects.append(Change.OfMetric.new("regard", float(worth), forgiven) if worth > 0 else Effect.Note.new("regard", forgiven))
 		"HOUSE_SUMMON":
 			var family := HouseContract.find(data, state, str(req.params["house"]))
 			var c := HouseSummons.send(data, state, family, req.params.get("regiments", []))
@@ -741,38 +617,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			var more := again.sent.size()
 			effects.append(Change.OfMetric.new("regard", float(again.worth), Msg.make("outcome.counter.answered", {"house": family, "n": more}) if more > 0 \
 					else Msg.make("outcome.counter.answered_none", {"house": family})))
-		"REALM_GIFT":
-			var k := str(req.params["kingdom"])
-			var gold := int(req.params["gold"])
-			_apply(state, effects, "treasury", -float(gold), Msg.make("outcome.realm.gift", {"kingdom": k, "gold": gold}))
-			effects.append(Change.OfMetric.new("standing", float(ForeignCourts.gift(data, state, k, gold)), Msg.make("realm.reason.gift", {"kingdom": k, "gold": gold})))
-		"TRIBUTE_SET":
-			var k := str(req.params["kingdom"])
-			var gold := int(req.params["gold"])
-			var months := int(req.params.get("months", 0)) if gold > 0 else 0
-			ForeignCourts.set_tribute(data, state, k, gold, months)
-			effects.append(Effect.Note.new("standing", Msg.make("outcome.realm.tribute",
-				{"kingdom": k, "gold": gold, "n": months}) if gold > 0
-				else Msg.make("outcome.realm.tribute_ended", {"kingdom": k})))
-			var buys := ForeignCourts.tribute_buys(data, state, k)
-			if gold > 0 and not Msg.is_ok(buys):
-				effects.append(Effect.Note.new("standing", buys))
-		"LOAN_BORROW":
-			var lender := CrownLoans.find_lender(data, state, str(req.params["lender"]))
-			var gold := int(req.params["gold"])
-			var loan := CrownLoans.borrow(data, state, lender, gold, req.params["security"])
-			_apply(state, effects, "treasury", float(gold), Msg.make("outcome.loan.borrowed",
-				{"lender": CrownLoans.lender_word(data, state, lender), "gold": gold, "repay": loan.repay,
-				"date": Calendar.date(loan.due_tick)}))
-		"LOAN_REPAY":
-			var loan := CrownLoans.repay(data, state, int(req.params["loan"]))
-			var gold := loan.owed()
-			_apply(state, effects, "treasury", -float(gold), Msg.make("outcome.loan.repaid",
-				{"lender": CrownLoans.lender_word(data, state, loan.to), "gold": gold}))
-		"AID_ASK":
-			var occasion := str(req.params["occasion"])
-			var gold := HouseContract.ask_aid(data, state, occasion)
-			effects.append(Change.OfMetric.new("treasury", float(gold), Msg.make("outcome.aid.asked", {"occasion": HouseContract.aid_occasion_word(occasion), "gold": gold})))
 		"HOUSE_SEND_HOME":
 			var family := HouseContract.find(data, state, str(req.params["house"]))
 			var asked: Array = req.params.get("regiments", [])
@@ -782,21 +626,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 		IdleRegiments.CROWN_HOME:
 			effects.append(Effect.Note.new("army", Msg.make("outcome.crown.sent_home",
 				{"n": IdleRegiments.send_crown_home(data, state).size()})))
-		"GOODS_BUY":
-			var pool := String(req.params["pool"])
-			var gold := int(req.params["gold"])
-			var price := ActionValidators.goods_trade_gold(data, req, state)
-			_apply(state, effects, "treasury", float(-price), Msg.make("outcome.goods.bought", {"gold": gold, "pool": pool, "market": ActionValidators.at_market(data, req)}))
-			_apply(state, effects, pool_metric(pool), float(gold), Msg.make("outcome.goods.in", {"pool": pool}))
-		"GOODS_SELL":
-			var pool := String(req.params["pool"])
-			var gold := int(req.params["gold"])
-			var paid := ActionValidators.goods_trade_gold(data, req, state)
-			_apply(state, effects, sold_metric(req), float(-gold), Msg.make("outcome.goods.out", {"pool": pool}))
-			_apply(state, effects, "treasury", float(paid), Msg.make("outcome.goods.sold", {"gold": gold, "pool": pool, "market": ActionValidators.at_market(data, req)}))
-			GoodsFactor.take_in(state, pool, gold)
-		"GOODS_GIVE":
-			effects.append_array(LordGoods.give(data, state, req))
 		"TOWN_WALL":
 			var town := String(req.params["town"])
 			_apply(state, effects, "treasury", -float(TownWalls.price(data, state)), Msg.make("outcome.wall.paid", {"town": town}))
@@ -811,12 +640,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 				{"province": province, "n": CourierSystem.days_left(data, state, c)})))
 		Learnings.ORDER:
 			effects.append_array(__learn(state, data.learnings[str(req.params["learning"])]))
-		"ROYAL_RELIEF":
-			_apply(state, effects, "treasury", -data.bal("relief_gold"), Msg.make("outcome.relief.paid"))
-			_apply(state, effects, "peasant_contentment", data.bal("relief_contentment"), Msg.make("outcome.relief.thanked"))
-			ChapterArcs.ordered(data, state, req.action_code, Msg.make("outcome.relief.thanked"))
-		"TREASURY_GIFT":
-			effects.append_array(LordGoods.give_gold(state, int(req.params["gold"])))
 	var cd := rule.cooldown_ticks
 	if cd > 0:
 		state.cooldowns[__cooldown_key(req)] = state.tick + cd

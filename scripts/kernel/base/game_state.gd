@@ -309,7 +309,7 @@ var loans: Array[CrownLoan] = []
 var enemy_food_news: Array[EnemyFoodNews] = []
 var loan_next_id: int = 0
 ## The custom occasions the crown has asked the houses for an aid on this
-## reign (HouseContract.ask_aid), once each.
+## reign (AidAskOrder), once each.
 var aids_asked: Array[String] = []
 
 ## The months (ticks) in which the crown has asked for an aid outside custom, oldest first
