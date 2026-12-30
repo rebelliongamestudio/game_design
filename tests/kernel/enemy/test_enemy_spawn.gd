@@ -254,15 +254,15 @@ func test_assemble_waits_until_appear_day() -> void:
 		var appear := h.appear_day
 		var s := SuiteData.campaign(repo, 11)
 		_at_day(s, appear - 1)
-		for e in EnemyAi.step_day(repo, s):
+		for e in Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s)):
 			assert_ne(e.host, code, "%s is not up the day before" % code)
 		assert_eq(String(s.ai_hosts[code].mode), "ASSEMBLE", "%s waits" % code)
 		_at_day(s, appear)
-		var events := EnemyAi.step_day(repo, s)
+		var events := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 		assert_eq(String(s.ai_hosts[code].mode), "ADVANCE", "%s sets out on its day" % code)
 		assert_true(events.any(func(e: HostNews) -> bool:
 			return e.kind == HostNews.ADVANCE and e.host == code and e.day == appear))
-		assert_eq(EnemyAi.step_day(repo, s), [], "an advancing host is not reported again")
+		assert_eq(Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s)), [], "an advancing host is not reported again")
 
 
 func test_only_the_hosts_whose_day_it_is_set_out() -> void:
@@ -274,7 +274,7 @@ func test_only_the_hosts_whose_day_it_is_set_out() -> void:
 		latest = maxi(latest, h.appear_day)
 	assert_lt(earliest, latest, "the pack's hosts do not all come on one day")
 	_at_day(s, earliest)
-	var events := EnemyAi.step_day(repo, s)
+	var events := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 	var up := 0
 	for h: RaidHost in repo.raid_hosts:
 		var due := h.appear_day <= earliest

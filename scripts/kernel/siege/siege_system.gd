@@ -200,7 +200,7 @@ static func crown_sieges(repo: DataRepository, state: GameState, battle_events: 
 ## battle); every host before the town turns HOLD. The loss then costs the
 ## crown (DefeatSystem.on_town_lost: treasury, contentment, the council, the
 ## beat; once per loss). Returns the siege_fallen event; `events` gets the
-## host_mode events, then the defeat's (defeat_town_lost).
+## defeat's (defeat_town_lost). Every host's change of mode is told by itself (HostIntent).
 static func capture(repo: DataRepository, state: GameState, host_code: String, events: Array[WarNews] = [], stormed := false) -> SiegeNews.Fall:
 	if not state.ai_hosts.has(host_code):
 		return null
@@ -223,7 +223,7 @@ static func capture(repo: DataRepository, state: GameState, host_code: String, e
 ## HOLD there turns home; the besieging hosts turn HOLD; the crown's record is
 ## closed. A fall of a crown town then costs the crown
 ## (DefeatSystem.on_town_lost). Returns siege_fallen (siege_ours_taken for a
-## crown besieger); `events` gets the host_mode events, then the defeat's.
+## crown besieger); `events` gets the defeat's.
 static func _take(repo: DataRepository, state: GameState, town: String, attacker: String, defender: String,
 		by: Variant, lead: String, hosts: Array, units: Array, events: Array[WarNews]) -> SiegeNews.Fall:
 	var player := repo.resolve_realm("player_realm")
@@ -264,9 +264,9 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 		for x: String in HostMind.host_codes(state):
 			var mind := HostMind.of(state, x)
 			if mind.mode == HostMind.MODE_HOLD and mind.target_id == town:
-				BattleRetreat.send_host_home(repo, state, x, HostMind.MODE_RETREAT, "the town was taken back", events)
+				BattleRetreat.send_host_home(repo, state, x, HostMind.MODE_RETREAT, "the town was taken back")
 	for h: String in hosts:
-		HostMind.set_mode(state, h, HostMind.MODE_HOLD, "took " + label, events)
+		HostIntent.turn(repo, state, h, HostMind.MODE_HOLD, "took " + label)
 		Siege.drop(state, h)
 	if attacker == player and state.sieges.has(id):
 		CampSystem.siege_over(repo, state, state.sieges[id].units)
@@ -461,7 +461,7 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 		# the town is no longer the crown's (it rose with the rebels, say): nothing to besiege, nothing to
 		# take; each host looks for another tomorrow (EnemyAi.think)
 		for x: String in hosts:
-			HostMind.set_mode(state, x, HostMind.MODE_ADVANCE, "the town is no longer the enemy's to take", events)
+			HostIntent.turn(repo, state, x, HostMind.MODE_ADVANCE, "the town is no longer the enemy's to take")
 			HostMind.edit_of(state, x).choose_again()
 		lifted(repo, state, lead, "lost", events)
 		for x: String in hosts:

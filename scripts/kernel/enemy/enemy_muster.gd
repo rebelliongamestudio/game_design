@@ -70,7 +70,7 @@ static func set_out(repo: DataRepository, state: GameState, host: String) -> voi
 
 ## A homeward `host` whose columns have all come home gathers there again, or is part of its host again.
 ## False while it is still on its way, and for a host that does not come again.
-static func come_home(repo: DataRepository, state: GameState, host: String, events: Array) -> bool:
+static func come_home(repo: DataRepository, state: GameState, host: String) -> bool:
 	if not __may_come_again(repo, state, host) or not __all_home(repo, state, host):
 		return false
 	__fill_stores(repo, state, host)
@@ -78,7 +78,7 @@ static func come_home(repo: DataRepository, state: GameState, host: String, even
 		EnemyGarrison.rejoin(state, host)
 		return true
 	EnemyGarrison.call_in_guard(state, host)
-	HostMind.set_mode(state, host, HostMind.MODE_ASSEMBLE, "home again", events)
+	HostIntent.turn(repo, state, host, HostMind.MODE_ASSEMBLE, "home again")
 	HostMind.edit_of(state, host).muster_again(state.absolute_day(), HostMind.doctrine_of(repo, state, host).comes_again > 0)
 	return true
 

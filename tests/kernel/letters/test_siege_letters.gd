@@ -93,12 +93,6 @@ func test_no_engines_cost_is_told_before_a_citadel() -> void:
 	assert_does_not_have(told, "letter.siege.engines_cost")
 
 
-func test_a_hosts_change_of_mode_is_no_letter_of_ours() -> void:
-	var before := _letters().size()
-	_route([{"type": "host_mode", "host": "main", "mode": HostMind.MODE_WITHDRAW, "why": "", "day": 1}])
-	assert_eq(_letters().size(), before)
-
-
 func test_it_says_how_many_days_the_ladders_want() -> void:
 	var id := Siege.of_town(siege.state, siege.town)
 	var need := TownMilitia.works_rule(siege.repo, siege.state, siege.town).ladder_man_days

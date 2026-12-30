@@ -4,8 +4,7 @@ extends StateRecord
 ## (DayResolution), and the news of one that ended (TickEngine.Day). A StateRecord
 ## (docs/architecture/KERNEL_INTERNALS.md §4).
 
-## The kinds of the rows an older save keeps both lists in, under `reports`.
-const HOST_EVENTS := "host_events"
+## The kind of the rows an older save keeps under `reports`.
 const ATTACK_ENDED := "attack_ended"
 
 var works: Array = []  ## finished: {cell, building}
@@ -18,7 +17,6 @@ var supply: Array[RegimentNews] = []  ## SupplyLines' of the day
 var conduct: Array[RegimentNews] = []  ## ArmyConduct.day_step's
 @export_group(UNLESS_AT_REST)
 var start: DayStart = null  ## null in a day an older save began
-var host_events: Array[HostNews] = []  ## what the enemy's hosts did (EnemyAi)
 var attacks_ended: Array = []  ## why each march after a foe ended (ArmyAttack.follow_day), or to an enemy camp (CampBurning.day_step)
 
 
@@ -26,21 +24,16 @@ func _new_part(_field: String) -> StateRecord:
 	return DayStart.new()
 
 
-## An older save has one list, `reports`, of both kinds, or the hosts' own under `ai`.
+## An older save has the marches that ended in one list, `reports`.
 func read(d: Dictionary) -> void:
 	var row := d.duplicate()
 	row.erase("missive_start")   # says what `start` says
 	for gone: String in ["king_state", "king_advanced"]:   # the king's place and his way, in older saves
 		row.erase(gone)
 	for report: Dictionary in d.get("reports", []):
-		if String(report.get("kind", "")) == HOST_EVENTS and not d.has("ai"):
-			(row.get_or_add("host_events", []) as Array).append_array(report.get("events", []))
-		elif String(report.get("kind", "")) == ATTACK_ENDED:
+		if String(report.get("kind", "")) == ATTACK_ENDED:
 			(row.get_or_add("attacks_ended", []) as Array).append(report["said"])
 	row.erase("reports")
-	if d.has("ai"):
-		row["host_events"] = d["ai"]
-		row.erase("ai")
 	super(row)
 
 

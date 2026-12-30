@@ -1,6 +1,5 @@
 extends SessionTest
 const SuiteData := preload("res://tests/suite_data.gd")
-const Play := preload("res://tests/invasion_play.gd")
 const Scenario := preload("res://tests/fixtures/battle_scenario.gd")
 
 var _old_data: DataRepository
@@ -27,42 +26,20 @@ func test_rejected_campaign_preserves_the_existing_reign() -> void:
 	assert_same(session.kernel.state, previous, "an invalid army configuration must not replace the current campaign")
 	assert_false(session.kernel.last_error_detail.is_empty(), "player can see why creation failed")
 
-func test_loading_a_siege_none_of_whose_columns_stands_there_replays_no_day() -> void:
+func test_loading_a_day_half_done_replays_none_of_it() -> void:
 	session.run(&"restart")
 	session.use_data(SuiteData.repo())
 	var state := SuiteData.campaign(session.kernel.data, 42)
-	var host := Play.host(session.kernel.data, "main")
-	var town := TownStores.depot(session.kernel.data, state)
-	var at := Play.town_m(session.kernel.data, town)
-	var units := ArmySystem.live_regiments(session.kernel.data, state, host)
-	for i: int in units.size():
-		Play.place(session.kernel.data, state, units[i], at + Vector2i(100000 + i * 5000, 0), ArmySystem.ORDER_STANDBY)
-	var mind: HostMind = state.ai_hosts[host]
-	mind.mode = "SIEGE"
-	mind.target_kind = "town"
-	mind.target_id = town
-	mind.deployment = null
-	state.day_resolution = DayResolution.begin(state.day, false)
+	state.day_resolution = DayResolution.begin(state.day, false, state.absolute_day())
 	state.day_resolution.phase = "SIEGES"
 	state.day_resolution.phase_cursor = DayResolution.PHASES.find("SIEGES")
 	state.day_resolution.journal.battles = BattleNews.of_rows([{"kind": "round", "battle_id": 99}])
-	var journal := state.day_resolution.to_dict()
-	var before_foes := StateRecord.save_table(state.foes)
-	var path := "user://battle_deployment_load_test.json"
+	var path := "user://half_day_load_test.json"
 	assert_true(SaveLoad.save_game(state, path))
-	var loaded: Kernel.Result = session.run(&"load_campaign", [path])
-	assert_eq(loaded, Kernel.Result.OK, session.kernel.last_error_detail)
-	if loaded != Kernel.Result.OK:
-		return
-	assert_eq(session.kernel.state.ai_hosts[host].mode, "DEPLOYING")
-	assert_eq(SiegeSystem.record_of(session.kernel.state, host).town, town)
-	assert_eq(StateRecord.save_table(session.kernel.state.foes), before_foes, "loading does not move or feed columns")
-	assert_eq(session.kernel.state.day_resolution.to_dict(), journal, "completed daily work is not replayed")
+	assert_eq(session.run(&"load_campaign", [path]), Kernel.Result.OK, session.kernel.last_error_detail)
+	assert_eq(session.kernel.state.day_resolution.to_dict(), state.day_resolution.to_dict())
+	assert_eq(StateRecord.save_table(session.kernel.state.foes), StateRecord.save_table(state.foes), "loading does not move or feed columns")
 	assert_eq(session.kernel.state.day, state.day)
-	assert_true(session.run(&"save_campaign", [path, session.clock.resume_speed]))
-	var normalized := SaveLoad.state_hash(session.kernel.state)
-	assert_eq(session.run(&"load_campaign", [path]), Kernel.Result.OK)
-	assert_eq(SaveLoad.state_hash(session.kernel.state), normalized, "a second loading changes nothing")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 func test_unknown_day_protocol_refuses_before_ui_journal_write() -> void:

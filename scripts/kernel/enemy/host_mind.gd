@@ -291,22 +291,7 @@ static func homeward(state: GameState, code: String) -> bool:
 # --- Its mode and target ---------------------------------------------------------
 
 
-## A change of mode, told as a host_mode event {type, host, mode, why, day} in `events`: every
-## change goes through here. A host that leaves a town (SIEGE, DEPLOYING) leaves its siege's record
-## and its figures (Siege.leave); SiegeSystem tells the siege lifted.
-static func set_mode(state: GameState, host_code: String, mode: String, why: String, events: Array) -> void:
-	var mind := edit_of(state, host_code)
-	var leaves := mind.mode in [MODE_DEPLOYING, MODE_SIEGE] and mode not in [MODE_DEPLOYING, MODE_SIEGE]
-	if leaves:
-		Siege.leave(state, host_code)
-	mind.enter(mode, not leaves)
-	var turn: HostNews.Turn = HostNews.of(HostNews.TURN, host_code, state.absolute_day())
-	turn.mode = mode
-	turn.why = why
-	events.append(turn)
-
-
-## The new mode (set_mode); one that leaves a town drops the deployment.
+## The new mode (HostIntent.turn); one that leaves a town drops the deployment.
 func enter(next: String, keeps_deployment: bool) -> void:
 	touch()
 	if not keeps_deployment:

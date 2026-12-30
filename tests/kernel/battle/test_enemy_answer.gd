@@ -288,7 +288,7 @@ func test_a_third_of_its_men_beaten_sends_it_home_from_its_camp_at_once() -> voi
 	@warning_ignore("integer_division")
 	_lost(columns.size() / 2 + 1)
 	assert_eq(EnemyAi.should_retreat(repo, s, main), EnemyAi.BEATEN)
-	var events := EnemyAi.step_day(repo, s)
+	var events := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 	assert_eq(s.ai_hosts[main].mode, HostMind.MODE_RETREAT)
 	assert_eq((events.filter(func(e: HostNews) -> bool: return e.host == main)[0] as HostNews.Turn).why, EnemyAi.BEATEN)
 

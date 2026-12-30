@@ -241,5 +241,5 @@ static func observe(repo: DataRepository, state: GameState, c: Courier) -> Couri
 	var ride: CourierRide.Spy = CourierSystem.event_of(CourierRide.SPY_REPORT, c)
 	ride.place = MapManors.place_label(repo, state, at)
 	ride.missive = id
-	ride.host_food = EnemyFood.on_spy(repo, state, at)
+	EnemyFood.on_spy(repo, state, at)
 	return ride

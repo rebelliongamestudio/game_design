@@ -48,33 +48,20 @@ static func news_of(state: GameState, host: String) -> EnemyFoodNews:
 
 ## The end of a day, once the hosts have eaten and Sight is up to date: every host over the border with a column in sight
 ## is news of today, and what is told of one that is home again or was not heard of for ghost_keep_days is forgotten.
-## The day's news (HostNews.Food), `news` FOUND for a host first heard of, or its food's new word.
-static func note_day(repo: DataRepository, state: GameState) -> Array[HostNews]:
-	var out: Array[HostNews] = []
+## Told on the bus (HostNews.Food): FOUND for a host first heard of, and its food's new word.
+static func note_day(repo: DataRepository, state: GameState) -> void:
 	state.sight.keep_food_news(func(news: EnemyFoodNews) -> bool: return __stands(repo, state, news))
 	var seen := Sight.seen_foes(repo, state)
 	for host: String in HostMind.host_codes(state):
-		out.append_array(__note(repo, state, host, Sighting.SEEN, seen))
-	return out
+		__note(repo, state, host, Sighting.SEEN, seen)
 
 
-## A spy's report has come in from `at` (PACK px): the hosts whose columns he counted there are news. Its events, as
-## note_day's.
-static func on_spy(repo: DataRepository, state: GameState, at: Vector2) -> Array[HostNews]:
-	var out: Array[HostNews] = []
+## A spy's report has come in from `at` (PACK px): the hosts whose columns he counted there are news, told as
+## note_day tells them.
+static func on_spy(repo: DataRepository, state: GameState, at: Vector2) -> void:
 	var counted := SpySystem.foe_codes_near(repo, state, at)
 	for host: String in HostMind.host_codes(state):
-		out.append_array(__note(repo, state, host, Sighting.SPY, counted))
-	return out
-
-
-## What the spies who came in today told (SpySystem.observe), out of the day's events of the couriers.
-static func from_spies(couriers: Array[CourierRide]) -> Array[HostNews]:
-	var out: Array[HostNews] = []
-	for ride in couriers:
-		if ride is CourierRide.Spy:
-			out.append_array((ride as CourierRide.Spy).host_food)
-	return out
+		__note(repo, state, host, Sighting.SPY, counted)
 
 
 ## Whether the crown can tell `event` from what it knows: of a road cut or open again, only when the road it knows of
@@ -221,33 +208,31 @@ static func __stands(repo: DataRepository, state: GameState, news: EnemyFoodNews
 
 
 ## `host` is news today where one of its columns is among `seen`; the day's events of it.
-static func __note(repo: DataRepository, state: GameState, host: String, source: String, seen: Array) -> Array[HostNews]:
+static func __note(repo: DataRepository, state: GameState, host: String, source: String, seen: Array) -> void:
 	var mind := HostMind.of(state, host)
 	if mind.parent != "" or mind.mode == HostMind.MODE_ASSEMBLE or not HostRoad.has_one(repo, state, host):
-		return []
+		return
 	var column := HostRoad.lead_of(repo, state, host)
 	if not column in seen:
 		var others := HostMind.regiments_of(state, host).filter(func(code: String) -> bool: return code in seen)
 		if others.is_empty():
-			return []
+			return
 		column = others[0]
 	var taken := Occupation.behind(state, host)
 	var word := word_of(mind.hunger)
 	var news := EnemyFoodNews.make(host, state.absolute_day(), source, word, state.foes[column].at(), taken.town if taken != null else "")
 	var last := news_of(state, host)
 	state.sight.hear_of_food(news)
-	var out: Array[HostNews] = []
 	if last == null and HostDepots.has_one(repo, state, host):
-		out.append(__told_of(state, host, FOUND))
+		__tell(repo, state, host, FOUND)
 	if word != (last.word if last != null else AMPLE):
-		out.append(__told_of(state, host, word))
-	return out
+		__tell(repo, state, host, word)
 
 
-static func __told_of(state: GameState, host: String, word: String) -> HostNews.Food:
+static func __tell(repo: DataRepository, state: GameState, host: String, word: String) -> void:
 	var food: HostNews.Food = HostNews.of(HostNews.FOOD, host, state.absolute_day())
 	food.news = word
-	return food
+	NewsBus.post(repo, state, HostTold.of(food))
 
 
 static func __near_camp(repo: DataRepository, state: GameState, host: String, at: Vector2) -> bool:

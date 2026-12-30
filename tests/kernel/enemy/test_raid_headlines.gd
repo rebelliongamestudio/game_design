@@ -3,7 +3,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 ## The news bar's raid lines:
 ## DayNews words the day's raid_begin and raid_spoils events (DayEvents) as
 ## one message each (news.raid.*); in words the bound raider realm is filled
-## in. It says nothing for the quiet raid_day or a host_mode event.
+## in. It says nothing for the quiet raid_day.
 
 var repo: DataRepository
 
@@ -24,7 +24,6 @@ func test_a_raid_begun_and_spoils_make_one_line_each() -> void:
 	var lines := Words.each(NameAnswers.of_the_tables(repo), __lines([
 		{"kind": "raid_begin", "host": "H1", "day": 40, "cell": 7, "place": "Walborough"},
 		{"kind": "raid_day", "host": "H1", "day": 40, "cell": 7, "take": 12},
-		{"kind": "host_mode", "type": "host_mode", "host": "H1", "mode": "ADVANCE"},
 		{"kind": "raid_spoils", "host": "H2", "day": 40, "spoils": 340, "plunder": 500, "place": "Treton"},
 	]))
 	assert_eq(lines.size(), 2)

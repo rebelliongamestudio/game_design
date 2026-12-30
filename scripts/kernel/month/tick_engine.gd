@@ -259,7 +259,6 @@ func __restore_day(journal: DayJournal) -> void:
 	day_raid = WarNews.copies_of(journal.raids)
 	day_supply = RegimentNews.copies_of(journal.supply)
 	day_conduct = RegimentNews.copies_of(journal.conduct)
-	day_ai = HostNews.copy_of(journal.host_events)
 
 
 ## One phase; with `in_parts` the pieces of a long phase and of a tactical substep run one a call (RUNNING while more are left).
@@ -298,14 +297,13 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 		"AI_AND_SCOUT":
 			return __run_pieces([
 				func() -> void:
-					day_ai = EnemyAi.step_day(data, state)
+					EnemyAi.step_day(data, state)
 					__thinkers = EnemyAi.thinkers(data, state),
 				func() -> bool: return __think_next(state),
 				func() -> void: HouseLevies.defend_day(data, state),
 				func() -> void:
 					for m in EnemyAi.warnings(data, state):
-						MissiveLog.add(data, state, m)
-					__keep_host_events(state),
+						MissiveLog.add(data, state, m),
 			], in_parts)
 		"SIGHTING_AND_INTEL_REFRESH":
 			BorderWatch.day(data, state)
@@ -327,9 +325,6 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			var raids := RaidSystem.settle_day(data, state)
 			DayResolution.edit_of(state).journal.raids = raids
 			day_raid = WarNews.copies_of(raids)
-			day_ai.append_array(HostNews.among(day_siege))
-			day_ai.append_array(HostNews.among(day_raid))
-			__keep_host_events(state)
 			# a raiding host that has left the crown's land leaves its beat
 			WarBeats.settle_day(data, state)
 		"CAMPS_AND_SIGHTING":
@@ -348,8 +343,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 					day_supply.append_array(SupplyLines.day_step(data, state, __supply)),
 				func() -> void:
 					ArmyStores.eat_day(data, state, __supply)
-					day_ai.append_array(EnemyHostMarch.eat_day(data, state))
-					__keep_host_events(state),
+					EnemyHostMarch.eat_day(data, state),
 				func() -> void: ArmyStores.hunger_day(data, state, __supply),
 				func() -> void:
 					day_conduct = ArmyConduct.day_step(data, state, __supply)
@@ -373,8 +367,8 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				func() -> void: __bring_defeat(state),
 			], in_parts)
 		"REPORTS":
-			day_ai.append_array(EnemyFood.from_spies(day_couriers) + EnemyFood.note_day(data, state))
-			LettersOfTheDay.write(data, state, day_ai, day_battles, day_siege, day_raid)
+			EnemyFood.note_day(data, state)
+			host_news = LettersOfTheDay.write(data, state, day_battles, day_siege, day_raid).of_hosts
 			Inquiries.step_day(data, state)
 		"MONTH_END_IF_NEEDED":
 			if state.day_resolution.closes_month():
@@ -401,7 +395,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 ## The next host's decision of the day; whether another has still to decide. Each may search long roads.
 func __think_next(state: GameState) -> bool:
 	if not __thinkers.is_empty():
-		day_ai.append_array(EnemyAi.decide(data, state, __thinkers.pop_front()))
+		EnemyAi.decide(data, state, __thinkers.pop_front())
 	return not __thinkers.is_empty()
 
 
@@ -485,10 +479,7 @@ func __open_substep(state: GameState) -> void:
 	DayResolution.edit_of(state).journal.arrivals.append_array(arrivals)
 	ArmyGround.reconcile(data, state)
 	CampLaws.reconcile(data, state)
-	var host_arrivals := EnemyAi.arrival_substep(data, state, DayResolution.edit_of(state).march_entries)
-	if not host_arrivals.is_empty():
-		day_ai.append_array(host_arrivals)
-		__keep_host_events(state)
+	EnemyAi.arrival_substep(data, state, DayResolution.edit_of(state).march_entries)
 	if index == 0 or not state.day_resolution.march_entries.is_empty():   # nobody comes in sight while nobody marches
 		Sight.meet(data, state)
 	var contacts := BattleDay.prepare_day(data, state) if index == 0 \
@@ -536,10 +527,6 @@ func __fight_next(state: GameState) -> Progress:
 	return Progress.new()
 
 
-func __keep_host_events(state: GameState) -> void:
-	DayResolution.edit_of(state).journal.host_events = HostNews.copy_of(day_ai)
-
-
 func __keep_battle_events(today: DayResolution, battle_events: Array[BattleNews]) -> void:
 	for event in battle_events:
 		var recorded := event.clone() as BattleNews
@@ -580,13 +567,13 @@ var battles_over: Array[BattleNews] = []
 var day_siege: Array[WarNews] = []
 
 ## The raids' events of the last day (RaidSystem.settle_day: raid_spoils,
-## raid_begin, the quiet raid_day, host_mode); the battle letter carries
+## raid_begin, the quiet raid_day); the battle letter carries
 ## RaidSystem.news of them.
 var day_raid: Array[WarNews] = []
 
-## The hosts' events of the last day (EnemyAi.step_day then think_day:
-## host_advance, host_mode), for the host-news letter.
-var day_ai: Array[HostNews] = []
+## What the enemy's hosts did in the last day, as the letters heard it. Read by the tools that weigh a war
+## (tools/balance) and by tests; never saved.
+var host_news: Array[HostNews] = []
 
 ## The buildings the last advance() left idle that were working the month before,
 ## [{cell, building, missing}] in cell then code order, for

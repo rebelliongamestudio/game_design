@@ -86,7 +86,7 @@ func test_it_gathers_at_its_seat_and_sets_out() -> void:
 		assert_true(column.order == ArmySystem.ORDER_MARCH or MapCoords.within_m(column.at(), HostMind.home_m(repo, s, host),
 			int(repo.bal("army_spread_reach_m"))), "%s is there or on its way" % code)
 	__pass(1)
-	assert_eq(EnemyAi.step_day(repo, s).filter(func(e: HostNews) -> bool: return e.kind == HostNews.ADVANCE).size(), 1)
+	assert_eq(Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s)).filter(func(e: HostNews) -> bool: return e.kind == HostNews.ADVANCE).size(), 1)
 	assert_eq(__mode(), HostMind.MODE_ADVANCE)
 	EnemyAi.think_day(repo, s)
 	assert_eq(s.ai_hosts[host].target_kind, HostMind.KIND_TOWN)

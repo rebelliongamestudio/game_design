@@ -327,7 +327,8 @@ static func __carry_out(repo: DataRepository, state: GameState, battle: Battle, 
 ## column in another battle fights that one out. The guard at a camp (HostMind.guards_camp) is at home and stays there.
 static func __keep_terms(repo: DataRepository, state: GameState, host_code: String, foes: Array, home: bool) -> void:
 	if not HostMind.guards_camp(state, host_code):
-		HostMind.set_mode(state, host_code, HostMind.MODE_WITHDRAW if home else HostMind.MODE_TRUCE, "the terms its commander gave", [])
+		HostIntent.turn(repo, state, host_code, HostMind.MODE_WITHDRAW if home else HostMind.MODE_TRUCE, "the terms its commander gave", "",
+			HostNews.Turn.TERMS)
 	for c: String in HostMind.regiments_of(state, host_code):
 		if Battle.of(state, c) != null:
 			continue

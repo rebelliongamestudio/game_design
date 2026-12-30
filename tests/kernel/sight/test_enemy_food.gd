@@ -65,7 +65,7 @@ func test_nobody_knows_of_a_host_that_nobody_saw() -> void:
 	if not view.is_empty():   # the realm's own watch sees some ground of its own
 		__stand_at(HostMind.home_m(repo, s, main))
 	if Sight.seen_foes(repo, s).is_empty():
-		assert_eq(EnemyFood.note_day(repo, s), [])
+		assert_eq(Play.hosts_tell(s, EnemyFood.note_day.bind(repo, s)), [])
 		assert_eq(EnemyFood.roads(repo, s).size(), 0)
 		assert_false(s.to_dict().has("enemy_food_news"))
 		assert_null(EnemyFood.camp_card(repo, s, main))
@@ -75,8 +75,8 @@ func test_nobody_knows_of_a_host_that_nobody_saw() -> void:
 
 func test_a_host_in_sight_shows_its_road_from_the_camp_and_it_is_told_once() -> void:
 	__watch()
-	assert_eq(__news(EnemyFood.note_day(repo, s)), [EnemyFood.FOUND])
-	assert_eq(__news(EnemyFood.note_day(repo, s)), [])
+	assert_eq(__news(Play.hosts_tell(s, EnemyFood.note_day.bind(repo, s))), [EnemyFood.FOUND])
+	assert_eq(__news(Play.hosts_tell(s, EnemyFood.note_day.bind(repo, s))), [])
 	var road := EnemyFood.roads(repo, s)[0]
 	assert_eq([road.host, road.age, road.cut_by], [main, 0, ""])
 	assert_eq(road.open[0][0], EnemyFood.camp_px(repo, s, main))
@@ -110,9 +110,9 @@ func test_what_nobody_saw_changes_no_word() -> void:
 	EnemyFood.note_day(repo, s)
 	HostMind.edit_of(s, main).end_hungry("none", true)
 	assert_eq(EnemyFood.news_of(s, main).word, EnemyFood.AMPLE)
-	assert_eq(__news(EnemyFood.note_day(repo, s)), [EnemyFood.STARVING])
+	assert_eq(__news(Play.hosts_tell(s, EnemyFood.note_day.bind(repo, s))), [EnemyFood.STARVING])
 	HostMind.edit_of(s, main).end_hungry("forage")
-	assert_eq(__news(EnemyFood.note_day(repo, s)), [EnemyFood.TIGHT])
+	assert_eq(__news(Play.hosts_tell(s, EnemyFood.note_day.bind(repo, s))), [EnemyFood.TIGHT])
 
 
 func test_our_regiment_on_the_road_cuts_it_in_two_and_the_letter_says_which() -> void:
@@ -120,7 +120,7 @@ func test_our_regiment_on_the_road_cuts_it_in_two_and_the_letter_says_which() ->
 	EnemyFood.note_day(repo, s)
 	__cut_the_road()
 	HostMind.edit_of(s, main).owe_meal(s.absolute_day())
-	var events := EnemyHostMarch.eat_day(repo, s)
+	var events := Play.hosts_tell(s, EnemyHostMarch.eat_day.bind(repo, s))
 	assert_eq(__news(events), [EnemyFood.CUT])
 	var road := EnemyFood.roads(repo, s)[0]
 	assert_eq([road.cut_by, road.open.size(), road.beyond.size()], [ours, 1, 1])
@@ -131,7 +131,7 @@ func test_our_regiment_on_the_road_cuts_it_in_two_and_the_letter_says_which() ->
 	Play.place(repo, s, ours, Play.town_m(repo, TownStores.depot(repo, s)), ArmySystem.ORDER_STANDBY)
 	s.day += 1
 	HostMind.edit_of(s, main).owe_meal(s.absolute_day())
-	assert_eq(__news(EnemyHostMarch.eat_day(repo, s)), [EnemyFood.OPEN])
+	assert_eq(__news(Play.hosts_tell(s, EnemyHostMarch.eat_day.bind(repo, s))), [EnemyFood.OPEN])
 
 
 func test_no_letter_says_of_a_road_what_the_map_does_not_show() -> void:
@@ -157,7 +157,7 @@ func test_a_host_on_its_way_home_or_beaten_to_the_last_man_opens_no_road() -> vo
 	s.day += 1
 	HostMind.edit_of(s, main).enter(HostMind.MODE_RETREAT, true)
 	HostMind.edit_of(s, main).owe_meal(s.absolute_day())
-	assert_eq(__news(EnemyHostMarch.eat_day(repo, s)), [])
+	assert_eq(__news(Play.hosts_tell(s, EnemyHostMarch.eat_day.bind(repo, s))), [])
 	assert_null(s.ai_hosts[main].cut, "though it is open")
 	for code: String in HostMind.regiments_of(s, main):
 		assert_true(People.move(repo, s, code, "fit", "dead", MilitaryRoster.fit(s, code), "beaten:" + code).is_ok())
@@ -169,9 +169,8 @@ func test_a_host_on_its_way_home_or_beaten_to_the_last_man_opens_no_road() -> vo
 func test_a_spy_who_finds_a_host_is_news_for_the_days_letter() -> void:
 	__stand_at(HostMind.home_m(repo, s, main))
 	var at := s.foes[HostRoad.lead_of(repo, s, main)].at()
-	var event := SpySystem.observe(repo, s, Courier.new(0, CourierKind.SPY, "", at))
-	assert_eq(__news(EnemyFood.from_spies([event])), [EnemyFood.FOUND])
-	assert_eq(EnemyFood.from_spies([CourierRide.Orders.new()]), [])
+	SpySystem.observe(repo, s, Courier.new(0, CourierKind.SPY, "", at))
+	assert_eq(__news(Play.hosts_told(s)), [EnemyFood.FOUND])
 
 
 func test_a_cut_road_of_a_host_the_crown_has_no_word_of_makes_no_letter() -> void:
