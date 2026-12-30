@@ -38,7 +38,7 @@ static func counts(repo: DataRepository, state: GameState, town: String) -> bool
 	var held: Occupation = state.land.occupation_of(town)
 	if held == null or state.land.realm_of_town(town) == held.occupier:
 		return false
-	return state.revolt == null or not state.revolt.realm in [held.occupier, held.from]
+	return state.realm.revolt == null or not state.realm.revolt.realm in [held.occupier, held.from]
 
 
 ## The days the holder of `town` must still have it in peace; 0 once it is full.

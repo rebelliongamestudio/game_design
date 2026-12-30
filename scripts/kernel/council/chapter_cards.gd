@@ -12,13 +12,13 @@ extends RefCounted
 
 
 ## The flag of a card the player has gone on from: this and the card's id.
-const SEEN := "card_"
+const __SEEN := "card_"
 
 
 ## The first card that is due, null when none is.
 static func due(repo: DataRepository, state: GameState) -> TitleCard:
 	for card in repo.chapter_cards:
-		if seen(state, card.card_id):
+		if __seen(state, card.card_id):
 			continue
 		if card.to_tick > 0 and state.tick > card.to_tick:
 			continue
@@ -28,13 +28,13 @@ static func due(repo: DataRepository, state: GameState) -> TitleCard:
 
 
 ## Whether the player has gone on from the card.
-static func seen(state: GameState, card: String) -> bool:
-	return SEEN + card in state.court.event_state.flags
+static func __seen(state: GameState, card: String) -> bool:
+	return __SEEN + card in state.court.event_state.flags
 
 
 ## The player went on from the card. False for a card the table lacks, for one seen before, and for the end.
 static func mark_seen(repo: DataRepository, state: GameState, card: String) -> bool:
-	if seen(state, card) or not repo.chapter_cards.any(func(known: TitleCard) -> bool: return known.card_id == card and not known.ends):
+	if __seen(state, card) or not repo.chapter_cards.any(func(known: TitleCard) -> bool: return known.card_id == card and not known.ends):
 		return false
-	state.court.event_state_to_write().raise_flag(SEEN + card)
+	state.court.event_state_to_write()._raise_flag(__SEEN + card)
 	return true

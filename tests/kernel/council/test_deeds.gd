@@ -40,7 +40,7 @@ static func report(state: GameState, id: int, won: bool, own_dead: int, foes_dea
 
 
 func __kinds() -> Array:
-	return Deeds.standing(data, s).map(func(d: Deeds.Deed) -> String: return d.kind)
+	return Deeds._standing(data, s).map(func(d: Deeds.Deed) -> String: return d.kind)
 
 
 func __town(realm: String) -> String:
@@ -57,8 +57,8 @@ func __occupy(town: String, by: String, from: String) -> void:
 func test_a_battle_the_king_has_heard_of() -> void:
 	report(s, 1, false, 410)
 	report(s, 2, true, 30, 200)
-	var deeds := Deeds.standing(data, s)
-	assert_eq(__kinds(), [Deeds.BATTLE_LOST, Deeds.BATTLE_WON])
+	var deeds := Deeds._standing(data, s)
+	assert_eq(__kinds(), [Deeds._BATTLE_LOST, Deeds._BATTLE_WON])
 	assert_eq([deeds[0].tick, deeds[0].size, deeds[1].size], [10, 410, 230])
 	assert_eq(deeds[0].params, {"place": FIELD, "dead": Msg.grouped(410)})
 
@@ -87,7 +87,7 @@ func test_a_battle_without_a_report_is_not_known() -> void:
 func test_two_reports_of_a_battle_are_one_deed() -> void:
 	report(s, 1, false, 410)
 	report(s, 1, false, 410)
-	assert_eq(__kinds(), [Deeds.BATTLE_LOST])
+	assert_eq(__kinds(), [Deeds._BATTLE_LOST])
 
 
 func test_a_town_lost_is_a_deed_until_it_is_won_back() -> void:
@@ -95,8 +95,8 @@ func test_a_town_lost_is_a_deed_until_it_is_won_back() -> void:
 	s.town_losses.append(TownTake.Loss.lost(town, "raid_main", s.absolute_day()))
 	assert_eq(__kinds(), [], "nobody holds it any more")
 	__occupy(town, "raider_realm", "player_realm")
-	assert_eq(__kinds(), [Deeds.LAND_LOST])
-	assert_eq(Deeds.standing(data, s)[0].params, {"place": data.burg_label(town)})
+	assert_eq(__kinds(), [Deeds._LAND_LOST])
+	assert_eq(Deeds._standing(data, s)[0].params, {"place": data.burg_label(town)})
 	s.land.end_occupation(town)
 	assert_eq(__kinds(), [])
 
@@ -105,15 +105,15 @@ func test_a_town_taken() -> void:
 	var town := __town("raider_realm")
 	__occupy(town, "player_realm", "raider_realm")
 	s.town_takes.append(TownTake._make(town, s.absolute_day()))
-	assert_eq(__kinds(), [Deeds.LAND_GAINED])
+	assert_eq(__kinds(), [Deeds._LAND_GAINED])
 
 
 func test_a_province_gone_over_is_a_deed_until_it_comes_home() -> void:
 	var ours := data.resolve_realm("player_realm")
 	var province := s.land.provinces_of(ours)[0]
 	MapOwnership.set_owner(data, s, province, data.resolve_realm("rebel_realm"), "a test")
-	assert_eq(__kinds(), [Deeds.LAND_LOST])
-	assert_eq(Deeds.standing(data, s)[0].params["place"], Msg.make("words.province", {"province": province}))
+	assert_eq(__kinds(), [Deeds._LAND_LOST])
+	assert_eq(Deeds._standing(data, s)[0].params["place"], Msg.make("words.province", {"province": province}))
 	MapOwnership.set_owner(data, s, province, ours, "a test")
 	assert_eq(__kinds(), [])
 
@@ -121,7 +121,7 @@ func test_a_province_gone_over_is_a_deed_until_it_comes_home() -> void:
 func test_one_put_in_a_cell_until_he_is_let_go() -> void:
 	CrownOrders.of(data, s, ActionRequest.make(Punishments.ORDER, {"mode": Punishments.IMPRISON}, ANSEL)).carry_out()
 	assert_eq(__kinds(), [Deeds.IMPRISONED])
-	assert_eq(Deeds.standing(data, s)[0].params, {"character": ANSEL})
+	assert_eq(Deeds._standing(data, s)[0].params, {"character": ANSEL})
 	CrownOrders.of(data, s, ActionRequest.make(Punishments.FREE, {}, ANSEL)).carry_out()
 	assert_eq(__kinds(), [])
 
@@ -141,10 +141,10 @@ func test_an_exile_leaves_an_empty_seat() -> void:
 	Character.edit_of(s, ANSEL).seat = "chaplain"
 	CrownOrders.of(data, s, ActionRequest.make(Punishments.ORDER, {"mode": Punishments.EXILE}, ANSEL)).carry_out()
 	assert_eq(__kinds(), [Deeds.EXILED])
-	assert_eq(Deeds.standing(data, s)[0].seat, "chaplain")
+	assert_eq(Deeds._standing(data, s)[0].seat, "chaplain")
 	var dead := s.copy()
 	EventEffects.apply("die:%s:a fever" % ANSEL, dead, data)
-	assert_eq(Deeds.standing(data, dead).size(), 0, "the dead write no letters")
+	assert_eq(Deeds._standing(data, dead).size(), 0, "the dead write no letters")
 	EventEffects.apply("return_court:%s:called home" % ANSEL, s, data)
 	assert_eq(__kinds(), [])
 
@@ -155,7 +155,7 @@ func test_the_wax_money_stopped() -> void:
 	s.tick += 1
 	EventEffects.apply("flag:wax_stopped", s, data)
 	assert_eq(__kinds(), ["wax_stopped"])
-	assert_eq(Deeds.standing(data, s)[0].tick, 10)
+	assert_eq(Deeds._standing(data, s)[0].tick, 10)
 
 
 func test_the_largest_first_and_of_two_the_newest() -> void:
@@ -163,14 +163,14 @@ func test_the_largest_first_and_of_two_the_newest() -> void:
 	s.tick += 1
 	report(s, 2, false, 300)
 	report(s, 3, false, 410)
-	assert_eq(Deeds.standing(data, s).map(func(d: Deeds.Deed) -> String: return d.id), ["battle:3", "battle:2", "battle:1"])
+	assert_eq(Deeds._standing(data, s).map(func(d: Deeds.Deed) -> String: return d.id), ["battle:3", "battle:2", "battle:1"])
 
 
 ## Both logs come back as they were, and a save with nothing in them has no key for them.
 func test_the_save() -> void:
 	assert_false(s.to_dict().has("deeds") or s.to_dict().has("remarks"))
 	Deeds.note(s, Deeds.EXILED, ANSEL, "chaplain")
-	var said := Change.Entry.of(10, "battle:1", Deeds.BATTLE_LOST, Msg.make("words.person", {"character": ANSEL}))
+	var said := Change.Entry.of(10, "battle:1", Deeds._BATTLE_LOST, Msg.make("words.person", {"character": ANSEL}))
 	said.source = "char_marshal"
 	s.court.note_remark(said)
 	var back := SuiteData.reloaded(s)

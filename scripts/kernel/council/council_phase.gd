@@ -19,6 +19,11 @@ static func of(data: DataRepository, state: GameState) -> PhaseRule:
 	return now
 
 
+## The phase the king keeps, "" when it follows the months.
+static func kept(state: GameState) -> String:
+	return state.court.council_phase_kept
+
+
 ## Whether the council stopped proposing orders with this month.
 static func begins_to_remind(data: DataRepository, state: GameState) -> bool:
 	var now := of(data, state)

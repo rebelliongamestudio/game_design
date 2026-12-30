@@ -220,7 +220,7 @@ func test_what_the_minister_says_names_the_faction_and_the_price() -> void:
 	for code in ArmyTraining.under_orders(data, s):
 		Regiment.edit_of(s, code).training = 30   # men who are drilled: the Marshal has no worry of his own
 	var report := TickReport.new()
-	report.concerns = ConcernScanner.scan(s, data)
+	report.concerns = ConcernScanner._scan(s, data)
 	report.suggestions = SuggestionGenerator.new(data, ActionSystem.new(data)).generate(s, report.concerns)
 	var said := ""
 	for beat in ConversationBeats.build(report, SuiteData.kernel(data, s)):
@@ -234,7 +234,7 @@ func test_what_the_minister_says_names_the_faction_and_the_price() -> void:
 
 
 func __concern() -> Dictionary:
-	for c: Dictionary in ConcernScanner.scan(s, data):
+	for c: Dictionary in ConcernScanner._scan(s, data):
 		if c["metric"] == "faction":
 			return c
 	return {}

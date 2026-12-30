@@ -397,7 +397,7 @@ func test_the_queens_scene_knows_what_the_king_knows() -> void:
 	FactionCourse.settle_month(data, unseen)
 	assert_false(unseen.realm.factions[PARTY].members.has(QUEEN))
 	assert_eq(opens.call(unseen), "c0_27w", "she left it, and he never knew that she had stood in it")
-	FactionCourse.find_out(data, s, PARTY, QUEEN, "x")
+	FactionCourse._find_out(data, s, PARTY, QUEEN, "x")
 	assert_eq(opens.call(s.copy()), "c0_27k")
 	var cooled := s.copy()
 	Faction.edit_of(cooled, PARTY).members[QUEEN].commitment = 0

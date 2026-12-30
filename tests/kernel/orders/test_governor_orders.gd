@@ -16,7 +16,7 @@ func before_each() -> void:
 
 ## What audits have caught him at, in order: each a flow, a day and an amount.
 func __caught(who: String) -> Array:
-	return s.caught.filter(func(once: CaughtSkim) -> bool: return once.who == who).map(
+	return s.court.caught.filter(func(once: CaughtSkim) -> bool: return once.who == who).map(
 		func(once: CaughtSkim) -> Array: return [once.flow, once.day, once.amount])
 
 

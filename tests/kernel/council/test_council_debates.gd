@@ -72,7 +72,7 @@ func test_an_answer_in_council_is_argued_over_too() -> void:
 	for row in data.event_choices_all():
 		if row.leaning["militarism"] >= data.bal("debate_weight") and absf(row.leaning["centralism"]) + absf(row.leaning["orthodoxy"]) \
 				+ absf(row.leaning["tax_incidence"]) == 0.0 and row.requires == "":
-			state.court.open_event(PendingEvent.of(row.event_id))
+			state.court.open_event(PendingEvent._of(row.event_id))
 			state.court.pending_event.offer(row.choice_id)
 			var resting := state.copy()
 			resting.orders.rest(CouncilDebates.RULE, resting.tick + 1)
@@ -86,10 +86,10 @@ func test_an_answer_in_council_is_argued_over_too() -> void:
 
 func test_a_trifle_or_a_calm_council_brings_no_debate() -> void:
 	var drift: Array[Change.OfOpinion] = [Change.OfOpinion.new(MARSHAL, 6, "x"), Change.OfOpinion.new(STEWARD, -2, "x")]
-	assert_not_null(CouncilDebates.clash(data, state, {"militarism": data.bal("debate_weight")}, drift))
-	assert_null(CouncilDebates.clash(data, state, {"militarism": data.bal("debate_weight") - 1.0}, drift))
+	assert_not_null(CouncilDebates._clash(data, state, {"militarism": data.bal("debate_weight")}, drift))
+	assert_null(CouncilDebates._clash(data, state, {"militarism": data.bal("debate_weight") - 1.0}, drift))
 	Character.edit_of(state, STEWARD).attributes["temper"] = int(data.bal("debate_temper")) - 1
-	assert_null(CouncilDebates.clash(data, state, {"militarism": data.bal("debate_weight")}, drift))
+	assert_null(CouncilDebates._clash(data, state, {"militarism": data.bal("debate_weight")}, drift))
 
 
 func test_a_ruling_leaves_its_reason_on_both_and_between_them() -> void:

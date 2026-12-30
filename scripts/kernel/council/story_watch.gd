@@ -27,8 +27,8 @@ static func settle(repo: DataRepository, state: GameState) -> void:
 static func __asked(repo: DataRepository, state: GameState) -> Array:
 	var key: Array = [repo.get_instance_id(), repo.story_needs.hash(), state.tick, state.court.event_state.flags.hash(),
 		PendingEvent.id_of(state.court.pending_event)]
-	if state.revolt != null:
-		key.append([state.revolt.faction, state.revolt.verdict])
+	if state.realm.revolt != null:
+		key.append([state.realm.revolt.faction, state.realm.revolt.verdict])
 	for faction: String in state.realm.factions:
 		var f := state.realm.factions[faction]
 		key.append(faction)

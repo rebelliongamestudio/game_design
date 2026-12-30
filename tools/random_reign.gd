@@ -122,7 +122,7 @@ func __one_answer(save: Dictionary, id: String, trigger: String, row: EventChoic
 	__ask(twin, &"adopt_state", [GameState.from_dict(kernel.state.to_dict())])
 	__ask(kernel, &"fixture", [func(state: GameState) -> void:
 		state.court.event_state_to_write().scheduled.clear()
-		state.court.event_state_to_write().schedule(id, state.tick)
+		state.court.event_state_to_write()._schedule(id, state.tick)
 		kernel.engine.events.roll(state)])
 	if kernel.state.court.pending_event == null or not kernel.state.court.pending_event.offers(row.choice_id):
 		__fault("%s is not offered" % what)
@@ -168,7 +168,7 @@ func __rise(state: GameState) -> void:
 	FactionSystem.found(__repo, state, faction, "conspiracy", 70, [])
 	for who: String in ["char_lady_corina", "char_lord_edgar", "char_princess"]:
 		FactionSystem.join(state, faction, who, 70, "a grievance")
-	if not Revolts.open(__repo, state, faction):
+	if not Revolts._open(__repo, state, faction):
 		__fault("no revolt")
 
 

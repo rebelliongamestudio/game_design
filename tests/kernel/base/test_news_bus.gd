@@ -269,7 +269,7 @@ func test_the_games_subjects_report_a_kind_they_were_never_taught() -> void:
 		CouncilListener: NewsTable.ON_TURN, LettersListener: NewsTable.ON_TURN, OutsideListener: NewsTable.ON_TURN}}))
 	_post(LineCut.new())
 	EnemyListener._units_left(state)
-	CouncilListener.of_battles(state)
+	CouncilListener._of_battles(state)
 	LettersListener.of_the_day(state)
 	OutsideListener.of_the_day(state)
 	assert_eq(faults, ["enemy", "council", "letters", "outside"].map(func(who: String) -> String:

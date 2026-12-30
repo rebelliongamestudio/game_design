@@ -185,8 +185,8 @@ func __besiege(one: GameState, code: String) -> void:
 
 func test_legitimacy_pays_less_where_the_king_has_proof() -> void:
 	for case: Array in [[func(_one: GameState) -> void: pass, "exile_legitimacy"],
-			[func(one: GameState) -> void: one.caught.append(CaughtSkim.new(CHANCELLOR, "taxes", 1, 50)), "exile_legitimacy_proven"],
-			[func(one: GameState) -> void: one.court.event_state_to_write().raise_flag("knife_traced"), "exile_legitimacy_proven"]]:
+			[func(one: GameState) -> void: one.court.caught.append(CaughtSkim.new(CHANCELLOR, "taxes", 1, 50)), "exile_legitimacy_proven"],
+			[func(one: GameState) -> void: one.court.event_state_to_write()._raise_flag("knife_traced"), "exile_legitimacy_proven"]]:
 		var one := s.copy()
 		(case[0] as Callable).call(one)
 		var before := float(one.metrics["legitimacy"])

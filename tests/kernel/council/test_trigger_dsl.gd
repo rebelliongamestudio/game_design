@@ -144,7 +144,7 @@ func test_a_factions_stage_is_read_while_it_stands() -> void:
 func test_how_a_story_ended_is_read() -> void:
 	assert_false(TriggerDsl.evaluate("arc=spears:spears_turned", s, data))
 	assert_false(TriggerDsl.evaluate("arc=spears:", s, data), "an open story has no ending to ask for")
-	s.court.story("spears").end("spears_turned", 23, Msg.make("data.chapter_arc.spears.3.reason"))
+	s.court.story("spears")._end("spears_turned", 23, Msg.make("data.chapter_arc.spears.3.reason"))
 	assert_true(TriggerDsl.evaluate("arc=spears:spears_turned", s, data))
 	assert_false(TriggerDsl.evaluate("arc=spears:border_lost", s, data))
 
@@ -166,7 +166,7 @@ func test_a_scene_is_heard_once_it_is_answered() -> void:
 	const HEARD := "heard=c0_07|c0_08"
 	assert_false(TriggerDsl.evaluate(HEARD, s, data))
 	s.court.event_state_to_write().once.append("c0_08")
-	s.court.open_event(PendingEvent.of("c0_08", "event_c0_08", "template"))
+	s.court.open_event(PendingEvent._of("c0_08", "event_c0_08", "template"))
 	assert_false(TriggerDsl.evaluate(HEARD, s, data))
 	s.court.close_event()
 	assert_true(TriggerDsl.evaluate(HEARD, s, data))

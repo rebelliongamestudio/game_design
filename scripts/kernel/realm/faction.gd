@@ -37,7 +37,7 @@ var leader := ""               # who leads it: whom its row names, else who foun
 var stage := ""                # a stage_code of faction_escalation.csv
 var stage_tick := 0            # the month it came to it
 var told := ""                 # the stage the king has last been told of
-## A stage, or an ending's branch -> the month its beat went before the council; CapitalGuard.SAID -> the month
+## A stage, or an ending's branch -> the month its beat went before the council; CapitalGuard.__SAID -> the month
 ## the council warned of the empty capital.
 var heard: Dictionary[String, int] = {}
 var over_tick := -1            # the month it ended, -1 while it stands

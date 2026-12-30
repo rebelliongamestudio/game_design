@@ -190,7 +190,7 @@ func __works(panel: MapDetailPanel, project: String) -> Button:
 
 
 func __granary(panel: MapDetailPanel) -> Button:
-	return panel.actions_box().get_node_or_null("MANOR_BUILD_" + RealmOrders.GRANARY)
+	return panel.actions_box().get_node_or_null("MANOR_BUILD_" + RealmOrders._GRANARY)
 
 
 ## The order begins the manor building of that name, which the manor's own card then shows.
@@ -198,7 +198,7 @@ func test_a_granary_is_begun_from_the_provinces_card() -> void:
 	var panel := MapDetailPanel.create()
 	add_child_autofree(panel)
 	panel.show_province(__home())
-	var site := ManorBuildings.first_site(__data(), __state(), RealmOrders.GRANARY)
+	var site := ManorBuildings.first_site(__data(), __state(), RealmOrders._GRANARY)
 	var granary := __granary(panel)
 	assert_string_contains(granary.text.to_upper(), "GRANARY — 100 OF YOUR CIVIL GOODS")
 	assert_string_contains(granary.tooltip_text, ManorPlace.label_of(__data(), site))
@@ -209,10 +209,10 @@ func test_a_granary_is_begun_from_the_provinces_card() -> void:
 	assert_eq(__state().metrics["lord_civil"], before["lord_civil"] - 100.0)
 	assert_eq(__state().metrics["grain"], before["grain"], "nothing is given at once")
 	assert_eq(__news.size(), 1)
-	assert_true(ManorBuildings.is_building(__state(), site, RealmOrders.GRANARY))
+	assert_true(ManorBuildings.is_building(__state(), site, RealmOrders._GRANARY))
 	var card := MapCards.manor_card(__data(), __state(), site)
 	assert_false(card.actions.any(func(o: OrderOffer) -> bool:
-		return o.request.action_code == "MANOR_BUILD" and o.request.params["building"] == RealmOrders.GRANARY), "it is begun there")
+		return o.request.action_code == "MANOR_BUILD" and o.request.params["building"] == RealmOrders._GRANARY), "it is begun there")
 
 
 ## In a province where the king has no land for one the button stands grey, with the reason.

@@ -11,7 +11,7 @@ const KingPlay := preload("res://tools/balance/king_play.gd")
 ## `nudge` moves its host as it moves the invader's (KingPlay.nudge). Who stands on which side that day:
 ## {rebels, crown: men fit to fight, invaders: host -> its men, lost: see `lost`}; {} where nobody rose.
 static func rise(repo: DataRepository, state: GameState, nudge: int) -> Dictionary:
-	if state.revolt != null:
+	if state.realm.revolt != null:
 		return {}
 	var faction: String = repo.factions.keys()[0]
 	if not FactionSystem.stands(state, faction):
@@ -20,15 +20,15 @@ static func rise(repo: DataRepository, state: GameState, nudge: int) -> Dictiona
 		FactionSystem.found(repo, state, faction, "conspiracy", FAR, [])
 	for who in REBELS:
 		FactionSystem.join(state, faction, who, FAR, Msg.make("faction.reason.stronger"))
-	if not Revolts.open(repo, state, faction):
+	if not Revolts._open(repo, state, faction):
 		return {}
 	if nudge > 0:
-		KingPlay.move_columns(repo, state, state.revolt.host, nudge)
+		KingPlay.move_columns(repo, state, state.realm.revolt.host, nudge)
 	var invaders := {}
 	for host in EnemyHost.host_codes(state):
-		if host != state.revolt.host:
+		if host != state.realm.revolt.host:
 			invaders[host] = __fit(repo, state, ArmySystem.live_regiments(repo, state, host))
-	return {"rebels": __fit(repo, state, ArmySystem.live_regiments(repo, state, state.revolt.host)),
+	return {"rebels": __fit(repo, state, ArmySystem.live_regiments(repo, state, state.realm.revolt.host)),
 		"crown": __fit(repo, state, state.regiments.keys()), "invaders": invaders, "lost": lost(repo, state)}
 
 
@@ -45,13 +45,13 @@ static func lost(repo: DataRepository, state: GameState) -> Dictionary:
 ## The reign's revolt, whoever began it: {day, seat, houses: in arms still, verdict ("" while it is fought), why: the code of
 ## the reason, ended: the day, left: the days the realm still waits for the king}; {} for none.
 static func record(repo: DataRepository, state: GameState) -> Dictionary:
-	var war := state.revolt
+	var war := state.realm.revolt
 	if war == null:
 		return {}
 	var open := war.is_open()
 	return {"day": war.day, "seat": war.seat, "houses": war.houses.size(), "verdict": war.verdict,
 		"why": "" if open else Msg.key_of(war.reason), "ended": 0 if open else war.ended_day,
-		"left": RevoltClock.days_left(repo, state) if open else 0}
+		"left": RevoltClock._days_left(repo, state) if open else 0}
 
 
 static func __fit(repo: DataRepository, state: GameState, codes: Array) -> int:

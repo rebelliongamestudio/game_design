@@ -240,7 +240,7 @@ func _offer_parley(state: GameState, id: int) -> Progress:
 ## buildings finished; a wall that stands and a thing mastered are told by letter.
 func __work_day(state: GameState) -> Array:
 	for thing in Learnings.settle_day(data, state):
-		state.court.event_state_to_write().raise_flag(Learnings.FLAG + thing.code)
+		EventState.set_down(state, Learnings.FLAG + thing.code)
 		MissiveLog.add(data, state, MonthLetters.mastered(data, state, thing))
 	for town in TownWalls.work_day(data, state, Siege.towns(state)):
 		MissiveLog.add(data, state, RealmLetters.wall_stands(state, town))
@@ -774,17 +774,15 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 	_drift(state, r)
 	r.relationship_deltas = RelationshipGraph.drift(state, data)
 	r.claim_resolutions = ClaimLedger.resolve_due(data, state, state.tick)
-	for at in state.court.promises.size():
-		if state.court.promises[at].is_open() and state.court.promises[at].months_left(state) < 0:
-			var promise := state.court.settle_promise(at, RoyalPromise.BROKEN)
-			var who := promise.to
-			if state.characters.has(who):
-				var c := Character.edit_of(state, who)
-				c.change_opinion(int(data.bal("promise_broken_opinion")),
-					Msg.make("opinion.reason.promise_broken", {"code": promise.order}), state.tick)
-				if not "grudge" in c.flags:
-					c.flags.append("grudge")
-			r.promise_events.append(promise)
+	for promise in RoyalPromise.break_overdue(state):
+		var who := promise.to
+		if state.characters.has(who):
+			var c := Character.edit_of(state, who)
+			c.change_opinion(int(data.bal("promise_broken_opinion")),
+				Msg.make("opinion.reason.promise_broken", {"code": promise.order}), state.tick)
+			if not "grudge" in c.flags:
+				c.flags.append("grudge")
+		r.promise_events.append(promise)
 	r.relationship_deltas.append_array(CourtHappenings.settle_debate(data, state))
 	# After the month's opinions have moved, before the council's matter is chosen; the new
 	# tie first, since a faction holds together by its members' ties.

@@ -5,11 +5,11 @@ extends RefCounted
 ## war the first counts, in the order of `of`. Read from what the state keeps (the records of its battles, the towns
 ## lost, the letters of its sieges); nothing is written. What the state no longer shows is not named.
 
-const WALL := "wall"          ## a wall the crown paid for, which a host came to and whose town did not fall: {town}
-const REGIMENT := "regiment"  ## one the crown raised held a field: {regiment, place}
-const COMPANY := "company"    ## a hired one did: {company, place}
-const HOUSE := "house"        ## a house called before the first host crossed fought: {house, place}
-const ARTICLES := "articles"  ## the articles of war stood, and were read to men who fought: {}
+const _WALL := "wall"          ## a wall the crown paid for, which a host came to and whose town did not fall: {town}
+const _REGIMENT := "regiment"  ## one the crown raised held a field: {regiment, place}
+const _COMPANY := "company"    ## a hired one did: {company, place}
+const _HOUSE := "house"        ## a house called before the first host crossed fought: {house, place}
+const _ARTICLES := "articles"  ## the articles of war stood, and were read to men who fought: {}
 ## The article every version of them holds.
 const __ARTICLE := "obey_command"
 
@@ -38,7 +38,7 @@ class __Fight:
 	func ours() -> Array[BattleRecord.Participant]:
 		return record.participants.filter(func(unit: BattleRecord.Participant) -> bool: return unit.side == side)
 
-	func cost_them() -> int:
+	func __cost_them() -> int:
 		var men := record.personnel.side("def" if side == "att" else "att")
 		return men.dead + men.wounded + men.captured
 
@@ -74,7 +74,7 @@ static func __fights(repo: DataRepository, state: GameState, hosts: Array, came:
 		if fight.ours().any(func(unit: BattleRecord.Participant) -> bool: return unit.realm == crown):
 			out.append(fight)
 	out.sort_custom(func(a: __Fight, b: __Fight) -> bool:
-		return a.record.battle_id < b.record.battle_id if a.cost_them() == b.cost_them() else a.cost_them() > b.cost_them())
+		return a.record.battle_id < b.record.battle_id if a.__cost_them() == b.__cost_them() else a.__cost_them() > b.__cost_them())
 	return out
 
 
@@ -86,7 +86,7 @@ static func __wall(state: GameState, hosts: Array, came: int, fights: Array[__Fi
 		var fell := state.town_losses.any(func(loss: TownTake.Loss) -> bool:
 			return loss.town == town and loss.host in hosts and loss.day >= since)
 		if not fell and __came_to(state, hosts, town, since, fights):
-			return Named.new(WALL, {"town": town})
+			return Named.new(_WALL, {"town": town})
 	return null
 
 
@@ -123,14 +123,14 @@ static func __raised(repo: DataRepository, state: GameState, fights: Array[__Fig
 	for fight in fights:
 		if fight.record.kept_by() != fight.side:
 			continue
-		var place: Variant = Deeds.field_of(repo, fight.record)
+		var place: Variant = Deeds._field_of(repo, fight.record)
 		var stood := fight.ours().filter(func(unit: BattleRecord.Participant) -> bool: return unit.stayed())
 		for unit: BattleRecord.Participant in stood:
 			if unit.code in raised:
-				return Named.new(REGIMENT, {"regiment": unit.code, "place": place})
+				return Named.new(_REGIMENT, {"regiment": unit.code, "place": place})
 		for unit: BattleRecord.Participant in stood:
 			if hired.has(unit.code):
-				return Named.new(COMPANY, {"company": repo.companies[hired[unit.code]].named(), "place": place})
+				return Named.new(_COMPANY, {"company": repo.companies[hired[unit.code]].named(), "place": place})
 	return null
 
 
@@ -146,7 +146,7 @@ static func __house(repo: DataRepository, state: GameState, came: int, fights: A
 			var from_day := state.regiments[unit.code].house_service.service.from_day
 			if summons != null and summons.is_answered() and summons.sent_day < came \
 					and from_day >= summons.answered_day and from_day <= maxi(unit.day, fight.record.start_day):
-				return Named.new(HOUSE, {"house": family, "place": Deeds.field_of(repo, fight.record)})
+				return Named.new(_HOUSE, {"house": family, "place": Deeds._field_of(repo, fight.record)})
 	return null
 
 
@@ -159,5 +159,5 @@ static func __articles(repo: DataRepository, state: GameState, fights: Array[__F
 	for fight in fights:
 		if fight.record.start_day >= read_by and fight.ours().any(func(unit: BattleRecord.Participant) -> bool:
 				return state.regiments.has(unit.code) and CampLaws.value(repo, state, __ARTICLE, unit.code) == "on"):
-			return Named.new(ARTICLES)
+			return Named.new(_ARTICLES)
 	return null

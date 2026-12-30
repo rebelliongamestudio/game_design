@@ -541,7 +541,7 @@ func __next_tick() -> TickReport:
 func __close_month(report: TickReport) -> void:
 	current_report = report
 	state.month_report = report
-	state.court.hear_anew()
+	MattersHeard.hear_anew(state)
 	__event(&"month_closed", report)
 
 ## The battle decision the day waits on ({token, kind, battle_id, ...}), or {}
@@ -653,7 +653,7 @@ func __try_execute(req: ActionRequest) -> OrderOutcome:
 	var err := engine.actions.validate(req, state)
 	if not Msg.is_ok(err):
 		return OrderOutcome.refused(req.action_code, err)
-	var known := state.court.event_state.last_action_tick.duplicate()
+	var known := EventState.orders_given(state)
 	var outcome := engine.actions.execute(req, state)
 	engine.events.withdraw_settled(state)
 	__changed = true
@@ -702,7 +702,7 @@ func __hear(speaker: String, text: String, heard_by: Array) -> bool:
 ## ResponseValidator read it): the kernel applies its actions, world deltas and court
 ## reaction through OrderPipeline. Replies OrderPipeline.apply_order's result.
 func __apply_order(answer: CourtAnswer) -> OrderPipeline.Done:
-	var known := state.court.event_state.last_action_tick.duplicate()
+	var known := EventState.orders_given(state)
 	var out := OrderPipeline.apply_order(data, state, engine, answer, "order")
 	engine.events.withdraw_settled(state)
 	__changed = true
@@ -809,14 +809,8 @@ func __mark_card_seen(card: String) -> bool:
 
 ## The ministers `ids` have been heard on the month's matters; with `all`, the whole council.
 func __mark_matters_heard(ids: Array, all := false) -> void:
-	if state == null:
-		return
-	var fresh: Array[String] = []
-	fresh.assign(ids.filter(func(id: Variant) -> bool: return not String(id) in state.court.heard_ids))
-	if fresh.is_empty() and (state.court.heard_all or not all):
-		return
-	state.court.hear(fresh, all)
-	__changed = true
+	if state != null and MattersHeard.hear(state, ids, all):
+		__changed = true
 
 
 ## The phase of the council's help the king keeps, "" to let it follow the months (CouncilPhase.keep).

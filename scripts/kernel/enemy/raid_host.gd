@@ -1,7 +1,7 @@
 class_name RaidHost
 extends RefCounted
 ## A host that makes war on the crown: a row of the pack's military/raid_hosts.csv, which the raider
-## realm raises, or the rebels', made from GameState.revolt (EnemyHost.row_of).
+## realm raises, or the rebels', made from RealmData.revolt (EnemyHost.row_of).
 
 ## The roles (role).
 const ROLE_MAIN := "main"

@@ -96,10 +96,10 @@ func test_a_rebel_town_says_what_it_is_worth_in_the_war() -> void:
 	var state := SuiteData.campaign(repo, 7)
 	state.metrics["peasant_contentment"] = 30.0
 	FactionSystem.found(repo, state, "half_brother", "conspiracy", 70, ["char_lady_corina", "char_lord_edgar"])
-	assert_true(Revolts.open(repo, state, "half_brother"))
-	assert_eq(Msg.key_of(RevoltReport.worth_of(repo, state, state.revolt.seat)), "card.taken.wins")
-	var others := Revolts.rebel_lands(repo, state).map(func(p: String) -> String: return repo.provinces[p].capital_burg).filter(
-		func(t: String) -> bool: return t != state.revolt.seat)
+	assert_true(Revolts._open(repo, state, "half_brother"))
+	assert_eq(Msg.key_of(RevoltReport.worth_of(repo, state, state.realm.revolt.seat)), "card.taken.wins")
+	var others := Revolts._rebel_lands(repo, state).map(func(p: String) -> String: return repo.provinces[p].capital_burg).filter(
+		func(t: String) -> bool: return t != state.realm.revolt.seat)
 	assert_gt(others.size(), 0)
 	assert_eq(Msg.key_of(RevoltReport.worth_of(repo, state, others[0])), "card.taken.wins_with_others")
 	assert_eq(RevoltReport.worth_of(repo, state, repo.capital_of(repo.resolve_realm("player_realm")).code), Msg.ok())

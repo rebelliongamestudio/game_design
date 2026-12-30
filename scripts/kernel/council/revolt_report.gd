@@ -5,31 +5,32 @@ extends RefCounted
 ## faction's page (FactionCards), the letter of the rising (FactionCourse), the Marshal's and the Spymaster's
 ## lines (ConcernScanner) and the CHRONICLE read it. Read only; no random number.
 
-const MARSHAL := "marshal"
-const SPYMASTER := "spymaster"
+const __MARSHAL := "marshal"
+const __SPYMASTER := "spymaster"
 
 
 ## Whether `faction` is in arms today.
 static func is_open(state: GameState, faction: String) -> bool:
-	return state.revolt != null and state.revolt.faction == faction and state.revolt.is_open()
+	return state.realm.revolt != null and state.realm.revolt.faction == faction and state.realm.revolt.is_open()
 
 
 ## Whether `faction`'s war is over and nothing has followed it yet: it stands where it stood in arms.
 static func is_over(state: GameState, faction: String) -> bool:
-	return state.revolt != null and state.revolt.faction == faction and not state.revolt.is_open() \
+	return state.realm.revolt != null and state.realm.revolt.faction == faction and not state.realm.revolt.is_open() \
 		and state.realm.factions[faction].stage == FactionStage.OPEN_REVOLT
 
 
+## The houses in arms.
 static func houses(state: GameState) -> Dictionary:
-	return Msg.make("words.items", {"items": state.revolt.houses.map(func(house: String) -> Dictionary:
+	return Msg.make("words.items", {"items": state.realm.revolt.houses.map(func(house: String) -> Dictionary:
 		return Msg.make("card.revolt.house", {"house": house}))})
 
 
 ## Their provinces, and how many towns they took from the crown.
 static func land(repo: DataRepository, state: GameState) -> Dictionary:
-	var lands := Msg.make("words.items", {"items": Revolts.rebel_lands(repo, state).map(func(province: String) -> Dictionary:
+	var lands := Msg.make("words.items", {"items": Revolts._rebel_lands(repo, state).map(func(province: String) -> Dictionary:
 		return Msg.make("words.province", {"province": province}))})
-	var taken := Revolts.towns_taken(repo, state, 0).size()
+	var taken := Revolts._towns_taken(repo, state, 0).size()
 	return lands if taken == 0 else Msg.make("card.revolt.land_and_towns", {"lands": lands, "count": taken})
 
 
@@ -41,13 +42,14 @@ static func men(state: GameState) -> Dictionary:
 	return Msg.make("card.revolt.men", {"men": Msg.grouped(seen)}) if seen > 0 else Msg.make("card.revolt.men_unseen")
 
 
+## How long the realm's patience lasts: its last day, and the days to it.
 static func until(repo: DataRepository, state: GameState) -> Dictionary:
-	return Msg.make("card.revolt.until", {"date": last_day(repo, state), "days": RevoltClock.days_left(repo, state)})
+	return Msg.make("card.revolt.until", {"date": last_day(repo, state), "days": RevoltClock._days_left(repo, state)})
 
 
 ## The day the realm's patience ends, a date.
 static func last_day(repo: DataRepository, state: GameState) -> Variant:
-	return Calendar.date_of_day(state.absolute_day() + RevoltClock.days_left(repo, state))
+	return Calendar.date_of_day(state.absolute_day() + RevoltClock._days_left(repo, state))
 
 
 ## What ends the war with `verdict`, a sentence each: the lines of data/council/revolt_ends.csv, and the
@@ -56,9 +58,9 @@ static func ways(repo: DataRepository, state: GameState, verdict: String) -> Arr
 	var out: Array[Dictionary] = []
 	var capital := repo.capital_of(repo.resolve_realm("player_realm"))
 	for line in repo.revolt_ends:
-		if line.verdict != verdict or (state.revolt.seat == "" and line.asks_for_seat()):
+		if line.verdict != verdict or (state.realm.revolt.seat == "" and line._asks_for_seat()):
 			continue
-		var town := state.revolt.seat if verdict == Revolt.WON else capital.code if capital != null else ""
+		var town := state.realm.revolt.seat if verdict == Revolt.WON else capital.code if capital != null else ""
 		out.append(Msg.make("revolt.way." + line.end_code, {"town": town, "days": line.days(), "count": line.count()}))
 	if verdict == Revolt.WON:
 		out.append(Msg.make("revolt.way.nobody_left"))
@@ -68,21 +70,21 @@ static func ways(repo: DataRepository, state: GameState, verdict: String) -> Arr
 ## What holding `town` is worth in the open war, a message: the days after which it wins it, or that it is one
 ## of the chief towns that do together; Msg.ok() for a town that decides nothing.
 static func worth_of(repo: DataRepository, state: GameState, town: String) -> Dictionary:
-	if state.revolt == null or not state.revolt.is_open():
+	if state.realm.revolt == null or not state.realm.revolt.is_open():
 		return Msg.ok()
-	var chief := Revolts.rebel_lands(repo, state).any(func(province: String) -> bool: return state.land.seat_of(province) == town)
+	var chief := Revolts._rebel_lands(repo, state).any(func(province: String) -> bool: return state.land.seat_of(province) == town)
 	for line in repo.revolt_ends:
 		if line.verdict == Revolt.WON and line.days() > 0:
-			if line.asks_for_seat() and town == state.revolt.seat:
+			if line._asks_for_seat() and town == state.realm.revolt.seat:
 				return Msg.make("card.taken.wins", {"days": line.days()})
-			if line.asks_for_chief_towns() and chief:
+			if line._asks_for_chief_towns() and chief:
 				return Msg.make("card.taken.wins_with_others", {"days": line.days()})
 	return Msg.ok()
 
 
 ## What the letter of the rising says of the war (FactionCourse): who is in arms and on what land, until when
 ## the realm waits, what wins the war and what loses it.
-static func facts(repo: DataRepository, state: GameState) -> Array[Missive.Fact]:
+static func _facts(repo: DataRepository, state: GameState) -> Array[Missive.Fact]:
 	return [Missive.Said.new("houses", Msg.make("card.field.revolt_houses"), houses(state)),
 		Missive.Said.new("land", Msg.make("card.field.revolt_land"), land(repo, state)),
 		Missive.Said.new("until", Msg.make("card.field.revolt_until"), until(repo, state)),
@@ -91,14 +93,14 @@ static func facts(repo: DataRepository, state: GameState) -> Array[Missive.Fact]
 
 
 ## What the council says of the war, the Marshal of where they stand and the Spymaster of the time: a
-## concern each (ConcernScanner.scan), with what its line names in `said`.
-static func concerns(repo: DataRepository, state: GameState) -> Array:
-	var days := RevoltClock.days_left(repo, state)
+## concern each (ConcernScanner._scan), with what its line names in `said`.
+static func _concerns(repo: DataRepository, state: GameState) -> Array:
+	var days := RevoltClock._days_left(repo, state)
 	var clock := "revolt_time" if days > int(repo.bal("revolt_first_warning_days")) else "revolt_time_short"
 	var field := __field(repo, state)
-	return [{"seat": EmptySeats.speaker(repo, state, MARSHAL), "metric": "revolt_field", "told": field[0], "said": field[1],
+	return [{"seat": EmptySeats.speaker(repo, state, __MARSHAL), "metric": "revolt_field", "told": field[0], "said": field[1],
 			"value": days, "severity": 1.0},
-		{"seat": EmptySeats.speaker(repo, state, SPYMASTER), "metric": "revolt_time", "told": clock,
+		{"seat": EmptySeats.speaker(repo, state, __SPYMASTER), "metric": "revolt_time", "told": clock,
 			"said": {"day": last_day(repo, state)}, "value": days, "severity": 1.0}]
 
 
@@ -107,14 +109,14 @@ static func __field(repo: DataRepository, state: GameState) -> Array:
 	var capital := repo.capital_of(repo.resolve_realm("player_realm"))
 	if capital != null and __besieged(state, capital.code):
 		return ["revolt_capital", {"town": capital.code}]
-	if state.revolt.seat != "" and Revolts.is_beaten(state) and not Revolts.seat_is_taken(repo, state, 0):
-		return ["revolt_beaten", {"town": state.revolt.seat}]
+	if state.realm.revolt.seat != "" and Revolts._is_beaten(state) and not Revolts._seat_is_taken(repo, state, 0):
+		return ["revolt_beaten", {"town": state.realm.revolt.seat}]
 	var last: Sighting = null
 	for ghost in __ghosts(state):
 		if last == null or ghost.day > last.day or (ghost.day == last.day and ghost.men > last.men):
 			last = ghost
 	if last == null:
-		return ["revolt_unseen", {"town": state.revolt.seat}] if state.revolt.seat != "" else ["revolt_unseen_anywhere", {}]
+		return ["revolt_unseen", {"town": state.realm.revolt.seat}] if state.realm.revolt.seat != "" else ["revolt_unseen_anywhere", {}]
 	var count := 0
 	for ghost in __ghosts(state):
 		count += ghost.men

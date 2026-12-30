@@ -19,7 +19,7 @@ func before_each() -> void:
 	s.sight.sightings.clear()
 	FactionSystem.found(data, s, PARTY, "obstruction", 70, ["char_lady_corina", "char_lord_edgar"])
 	Faction.edit_of(s, PARTY).told = "obstruction"
-	assert_true(Revolts.open(data, s, PARTY))
+	assert_true(Revolts._open(data, s, PARTY))
 
 
 func __said(text: Variant) -> String:
@@ -34,7 +34,7 @@ func __rows(code: String) -> Array:
 ## The ministers' lines about the war, {metric: words}, as the talk says them.
 func __lines() -> Dictionary:
 	var out := {}
-	for c: Dictionary in ConcernScanner.scan(s, data):
+	for c: Dictionary in ConcernScanner._scan(s, data):
 		if String(c["metric"]).begins_with("revolt_"):
 			out[c["metric"]] = [c["seat"], c["told"], __said(TemplateVoicer.line(data, "concern_" + String(c["told"]), [], s.tick, c["said"]))]
 	return out
@@ -42,7 +42,7 @@ func __lines() -> Dictionary:
 
 ## The first regiment of the rebels, seen today with `men`.
 func __see(men: int) -> void:
-	var code: String = EnemyHost.columns_of(s, s.revolt.host)[0]
+	var code: String = EnemyHost.columns_of(s, s.realm.revolt.host)[0]
 	Sighting._record(s, code, Sighting.unit_entry(s, code, Sighting.SEEN, men))
 
 
@@ -51,12 +51,12 @@ func __town(code: String) -> String:
 
 
 func test_the_page_tells_the_war_and_no_terms() -> void:
-	for house in s.revolt.houses:
+	for house in s.realm.revolt.houses:
 		assert_string_contains(__rows("revolt_houses")[0], house)
 	assert_eq(__rows("revolt_men"), [UNSEEN])
 	assert_string_contains(__rows("revolt_until")[0], "(180 days)")
 	assert_eq(__rows("revolt_win").size(), data.revolt_ends.filter(func(e: RevoltEnd) -> bool: return e.verdict == Revolt.WON).size() + 1)
-	assert_string_contains(__rows("revolt_win")[0] + __rows("revolt_win")[1], __town(s.revolt.seat))
+	assert_string_contains(__rows("revolt_win")[0] + __rows("revolt_win")[1], __town(s.realm.revolt.seat))
 	assert_true("They hold 8 of your towns for 30 days." in __rows("revolt_lose"), str(__rows("revolt_lose")))
 	for code: String in ["faction_next", "faction_asks", "faction_strength", "faction_helped", "faction_hurt"]:
 		assert_eq(__rows(code), [], code)
@@ -90,7 +90,7 @@ func test_the_letter_of_the_rising_tells_it_too() -> void:
 	var codes := letter.facts.map(func(f: Missive.Fact) -> String: return f.key)
 	for code: String in ["houses", "land", "win", "lose", "until"]:
 		assert_has(codes, code)
-	for house in s.revolt.houses:
+	for house in s.realm.revolt.houses:
 		assert_does_not_have(codes, "obstructs@" + house)
 
 
@@ -99,31 +99,31 @@ func test_the_marshal_speaks_of_what_presses_most() -> void:
 	__see(1200)
 	assert_eq(__lines()["revolt_field"][1], "revolt_seen")
 	assert_string_contains(__lines()["revolt_field"][2], "1,200")
-	s.enemy.mind_to_write(s.revolt.host).field_lost_day = s.absolute_day()
+	s.enemy.mind_to_write(s.realm.revolt.host).field_lost_day = s.absolute_day()
 	assert_eq(__lines()["revolt_field"][1], "revolt_beaten")
-	assert_string_contains(__lines()["revolt_field"][2], __town(s.revolt.seat))
+	assert_string_contains(__lines()["revolt_field"][2], __town(s.realm.revolt.seat))
 	var siege := Siege.new()
 	siege.town = data.capital_of(data.resolve_realm("player_realm")).code
-	siege.hosts = [s.revolt.host] as Array[String]
+	siege.hosts = [s.realm.revolt.host] as Array[String]
 	s.siege.put("a siege", siege)
 	assert_eq(__lines()["revolt_field"][1], "revolt_capital")
 
 
 func test_the_spymaster_speaks_of_the_time() -> void:
 	assert_eq(__lines()["revolt_time"].slice(0, 2), ["spymaster", "revolt_time"])
-	Revolt.edit_of(s).day -= 90
+	s.realm.revolt_to_write().day -= 90
 	assert_eq(__lines()["revolt_time"][1], "revolt_time_short")
 	assert_string_contains(__lines()["revolt_time"][2], __said(Calendar.date_of_day(s.absolute_day() + 90)))
 
 
 func test_the_war_comes_first_and_the_chancellors_line_goes() -> void:
-	var concerns := ConcernScanner.scan(s, data)
+	var concerns := ConcernScanner._scan(s, data)
 	assert_false(concerns.any(func(c: Dictionary) -> bool: return c["metric"] == "faction"))
 	assert_eq(concerns.filter(func(c: Dictionary) -> bool: return c["seat"] == "marshal")[0]["metric"], "revolt_field")
 
 
 func test_the_end_is_on_the_page_and_the_ministers_fall_silent() -> void:
-	Revolts.end(data, s, Revolt.LOST, Msg.make("revolt.reason.out_of_patience"))
+	Revolts._end(data, s, Revolt.LOST, Msg.make("revolt.reason.out_of_patience"))
 	assert_eq(__rows("revolt_over"), ["The king has lost."])
 	assert_eq(__rows("revolt_why").size(), 1)
 	assert_eq(__rows("revolt_win") + __rows("revolt_until"), [])

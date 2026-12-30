@@ -366,7 +366,7 @@ The letter about the faction offers both as they stand on the day it is read, an
 
 ## Open revolt
 
-A faction takes up arms when it has the power for the stage, or when the story waits no longer, and never a second time (`Revolts`, `GameState.revolt`). Its scenes are C0-34 and C0-35 ([PROLOGUE_ACTS.md](PROLOGUE_ACTS.md) §5.1). The figures are the `revolt_*` rows.
+A faction takes up arms when it has the power for the stage, or when the story waits no longer, and never a second time (`Revolts`, `RealmData.revolt`). Its scenes are C0-34 and C0-35 ([PROLOGUE_ACTS.md](PROLOGUE_ACTS.md) §5.1). The figures are the `revolt_*` rows.
 
 ### Who rises, and with what
 

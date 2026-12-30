@@ -13,12 +13,9 @@ const ORDER: Array[String] = ["debate_settles", "court_tie", "faction_ends", "fa
 static func of_the_day(repo: DataRepository, state: GameState, events: EventSystem, day: int) -> void:
 	for happening in ORDER:
 		if repo.happenings[happening].comes_on(day) and not FactionCourse.crown_is_lost(state):
-			var waiting := state.court.event_state.scheduled.size()
+			var waiting := EventState.beats_waiting(state)
 			__ask(repo, state, events, happening)
-			for beat: EventState.Beat in state.court.event_state.scheduled.slice(waiting):   # its own scene waits for no council
-				if beat.is_due(state.tick):
-					events.open_beat(state, beat.event_id)
-					break
+			events.open_laid_since(state, waiting)   # its own scene waits for no council
 			StoryWatch.settle(repo, state)   # the next one may ask what this one changed
 
 

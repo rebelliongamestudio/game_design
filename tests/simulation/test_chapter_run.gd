@@ -19,7 +19,7 @@ func test_every_reign_has_three_endings_by_the_last_month() -> void:
 			player.answer_council(reign[0])
 			__true(player, str(reign))
 			if player.state().tick <= 24:
-				assert_false(ChapterArcs.over(player.repo, player.state()), str(reign))
+				assert_false(ChapterArcs._over(player.repo, player.state()), str(reign))
 		__ended(player, str(reign))
 
 
@@ -47,13 +47,13 @@ func __goes_on(player: Policies) -> bool:
 		if ChapterArcs.outcome_of(state, arc) == "":
 			assert_true(arc == "half_brother" and TriggerDsl.evaluate("revolt=half_brother:open", state, player.repo),
 				"%s in month %d" % [arc, state.tick])
-	return state.tick < LAST_OF_THE_WAR and not ChapterArcs.over(player.repo, state)
+	return state.tick < LAST_OF_THE_WAR and not ChapterArcs._over(player.repo, state)
 
 
 func __ended(player: Policies, reign: String) -> void:
 	var state := player.state()
 	assert_between(state.tick, LAST_MONTH, LAST_OF_THE_WAR, reign)
-	assert_true(ChapterArcs.over(player.repo, state), "%s: %s" % [reign, StateRecord.save_table(state.court.arcs)])
+	assert_true(ChapterArcs._over(player.repo, state), "%s: %s" % [reign, StateRecord.save_table(state.court.arcs)])
 	gut.p("%s: %s" % [reign, state.court.arcs.keys().map(func(arc: String) -> String: return arc + " " + ChapterArcs.outcome_of(state, arc))])
 
 

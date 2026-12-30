@@ -149,8 +149,8 @@ func __lose_the_crown() -> void:
 	session.fixture(func(s: GameState) -> void:
 		s.tick = 34
 		FactionSystem.found(session.kernel.data, s, "half_brother", "obstruction", 70, ["char_lady_corina"])
-		Revolts.open(session.kernel.data, s, "half_brother")
-		Revolts.end(session.kernel.data, s, Revolt.LOST, Msg.make("faction.reason.stronger"))
+		Revolts._open(session.kernel.data, s, "half_brother")
+		Revolts._end(session.kernel.data, s, Revolt.LOST, Msg.make("faction.reason.stronger"))
 		s.court.event_state_to_write().scheduled = [EventState.Beat.new("c0_35", 34)]
 		s.court.close_event()
 		EventSystem.new(session.kernel.data).roll(s))

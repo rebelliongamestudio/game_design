@@ -28,7 +28,7 @@ static func open(data: DataRepository, state: GameState, at_rest: bool, order: S
 		sig: Dictionary, drift: Array[Change.OfOpinion], law := "", law_before := "") -> void:
 	if at_rest or standing(state) != null:
 		return
-	var debate := clash(data, state, sig, drift)
+	var debate := _clash(data, state, sig, drift)
 	if debate == null:
 		return
 	debate.order = order
@@ -38,13 +38,13 @@ static func open(data: DataRepository, state: GameState, at_rest: bool, order: S
 		debate.law = law
 		debate.was = int(law_before) if LawRule.def(data, law).is_range() else law_before
 	state.court.open_debate(debate)
-	MissiveLog.add(data, state, CouncilLetters.council_debate(debate))
+	MissiveLog.add(data, state, CouncilLetters._council_debate(debate))
 
 
 ## The two who clash over a decision, null where nobody does: it moved one up and the other
 ## down, for the same axis, on which it is no trifle and they lie far apart, and both have the
 ## temper to say so. Of several pairs the one farthest apart, then the first by seat.
-static func clash(data: DataRepository, state: GameState, sig: Dictionary, drift: Array[Change.OfOpinion]) -> CouncilDebate:
+static func _clash(data: DataRepository, state: GameState, sig: Dictionary, drift: Array[Change.OfOpinion]) -> CouncilDebate:
 	var found: CouncilDebate = null
 	var widest := data.bal("debate_distance")
 	var hot := drift.filter(func(moved: Change.OfOpinion) -> bool:
@@ -101,6 +101,11 @@ static func offers(state: GameState, day: int) -> Array[OrderOffer]:
 			Msg.make("letter.order.debate_withdraw", {"character": debate.opposes})))
 	out.append(OrderOffer.make(RULE, {"side": NEITHER}, Msg.make("letter.order.debate_neither")))
 	return out
+
+
+## The debate that stands is over: the king has ruled.
+static func close(state: GameState) -> void:
+	state.court.close_debate()
 
 
 ## Whether the debate that stands has gone a month without the king's ruling.

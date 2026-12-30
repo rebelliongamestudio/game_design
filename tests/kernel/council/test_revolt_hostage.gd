@@ -29,7 +29,7 @@ func __new() -> void:
 func __rise(held: bool) -> void:
 	if held:
 		EventEffects.apply("hold:%s:for his father's sake" % AYMER, s, repo)
-	assert_true(Revolts.open(repo, s, PARTY))
+	assert_true(Revolts._open(repo, s, PARTY))
 
 
 func __pass(days: int) -> void:
@@ -40,7 +40,7 @@ func __pass(days: int) -> void:
 
 
 func __gathers() -> bool:
-	return EnemyMuster._gathers(repo, s, s.revolt.host)
+	return EnemyMuster._gathers(repo, s, s.realm.revolt.host)
 
 
 func test_the_host_waits_a_month_while_the_king_holds_him() -> void:
@@ -85,7 +85,7 @@ func test_the_host_is_let_loose_once() -> void:
 func test_only_the_first_muster_waits() -> void:
 	__rise(true)
 	__pass(60)
-	s.force.host_to_write(s.revolt.host).think_on(s.absolute_day())
+	s.force.host_to_write(s.realm.revolt.host).think_on(s.absolute_day())
 	assert_eq(EventEffects.apply("revolt_march:nobody waits", s, repo), [] as Array[Effect])
 	__pass(9)
 	assert_true(__gathers())
@@ -99,9 +99,9 @@ func test_a_house_is_sent_home() -> void:
 	var edgars: String = (s.characters[EDGAR] as Character).family_name
 	var out := EventEffects.apply("revolt_go_home:%s:for the boy" % EDGAR, s, repo)
 	assert_eq([out.size(), (out[0] as Effect.Deed).about], [1, edgars])
-	assert_false(edgars in s.revolt.houses)
+	assert_false(edgars in s.realm.revolt.houses)
 	assert_true(FactionSystem.at_court(s, EDGAR))
-	assert_true(s.revolt.is_open())
+	assert_true(s.realm.revolt.is_open())
 	assert_false(TriggerDsl.evaluate("rebel_houses>=2", s, repo))
 	assert_eq(EventEffects.apply("revolt_go_home:%s:for the boy" % CORINA, s, repo), [] as Array[Effect], "the last house stays")
 	Revolts.step_day(repo, s)
@@ -113,7 +113,7 @@ func test_the_least_committed_house_goes() -> void:
 	__rise(false)
 	FactionSystem.commit(s, PARTY, CORINA, -20, "a test")
 	EventEffects.apply("revolt_go_home:char_princess:for the boy", s, repo)
-	assert_false((s.characters[CORINA] as Character).family_name in s.revolt.houses)
+	assert_false((s.characters[CORINA] as Character).family_name in s.realm.revolt.houses)
 
 
 func test_a_party_that_ends_without_a_war_lets_him_go() -> void:

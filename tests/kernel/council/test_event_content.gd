@@ -119,7 +119,7 @@ func test_effect_op_arity_and_colon_safety() -> void:
 					head, parts.size(), arity[head], c.event_id, c.choice_id, op])
 
 ## Target resolution. Every opinion:/promise: op's target (part 1)
-## must resolve the same way EventEffects._resolve resolves it at runtime:
+## must resolve the same way EventEffects.__resolve resolves it at runtime:
 ## a founding seat code (state.council key) or an existing character id
 ## (state.characters key): founding_council.csv's seat/id columns, or a
 ## roles.csv id (the cast outside the council — Cassian, Ysolde, the Duke),

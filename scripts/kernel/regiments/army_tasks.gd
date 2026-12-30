@@ -14,7 +14,7 @@ extends RefCounted
 static func _known_town(repo: DataRepository, state: GameState, burg: String) -> bool:
 	if not repo.burgs.has(burg):
 		return false
-	if state.revolt != null and state.land.realm_of_town(burg) == state.revolt.realm:
+	if state.realm.revolt != null and state.land.realm_of_town(burg) == state.realm.revolt.realm:
 		return true
 	var town := MapTargets.on_map(repo, MapTarget.burg(burg))
 	return Intel.known_level(repo, state, town) != "basic" \

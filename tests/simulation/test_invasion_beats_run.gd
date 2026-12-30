@@ -28,7 +28,7 @@ func _run(closed: bool) -> Dictionary:
 	s.tick = START_TICK
 	s.day = START_DAY
 	HostIntent.turn(repo, s, Play.host(repo, RaidHost.ROLE_RAIDER), EnemyHost.MODE_WITHDRAW, "test")
-	s.court.event_state_to_write().tell_of(Play.host(repo, RaidHost.ROLE_RAIDER), 1)
+	s.court.event_state_to_write()._tell_of(Play.host(repo, RaidHost.ROLE_RAIDER), 1)
 	for c: String in EnemyHost.regiments_of(s, Play.host(repo, RaidHost.ROLE_RAIDER)):
 		Play.place(repo, s, c, EnemyHost.home_m(repo, s, Play.host(repo, RaidHost.ROLE_RAIDER)), ArmySystem.ORDER_STANDBY)
 	if closed:

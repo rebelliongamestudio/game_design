@@ -308,7 +308,7 @@ func __events() -> void:
 	var repo := __session.kernel.data
 	for id: String in repo.events_by_id:
 		var opened := repo.events_by_id[id]
-		var event := PendingEvent.of(id, opened.title_key, opened.voice)
+		var event := PendingEvent._of(id, opened.title_key, opened.voice)
 		for c in repo.event_choices_all():
 			if c.event_id == id:
 				event.offer(c.choice_id, c.named())

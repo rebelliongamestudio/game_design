@@ -25,9 +25,11 @@ static func of(row: CsvLine) -> TitleCard:
 	return out
 
 
+## The card's title.
 func titled() -> Variant:
 	return said("title", title)
 
 
+## The card's text.
 func told() -> Variant:
 	return said("line", line)

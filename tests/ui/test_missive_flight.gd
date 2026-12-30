@@ -102,9 +102,9 @@ func test_a_town_taken_or_lost_and_a_wars_end_open_the_dialog() -> void:
 		ids.append(st.post.missives[-1].id)
 		ids.append(MissiveLog.add(data, st, MissiveWriter.battle_report(data, st, [], SiegeNews.of_rows([{"kind": "siege_fallen", "host": "main", "town": town,
 			"day": st.absolute_day(), "days": 9, "garrison_out": 1}]))))
-		st.revolt = Revolt.of("half_brother", data.resolve_realm("rebel_realm"), st.absolute_day(), [], town)
-		st.revolt.verdict = Revolt.WON
-		st.revolt.reason = Msg.make("revolt.reason.seat_held")
+		st.realm.rise(Revolt.of("half_brother", data.resolve_realm("rebel_realm"), st.absolute_day(), [], town))
+		st.realm.revolt.verdict = Revolt.WON
+		st.realm.revolt.reason = Msg.make("revolt.reason.seat_held")
 		ids.append(MissiveLog.add(data, st, RealmLetters.revolt_over(data, st)))
 		return ids)
 	session.clock.set_speed(4)

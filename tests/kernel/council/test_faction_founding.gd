@@ -65,24 +65,24 @@ func __reason_over(faction: String) -> String:
 func test_a_grievance_is_what_a_year_of_decisions_took_on_one_axis() -> void:
 	var rule := data.factions[WEARY]
 	__wrong(STEWARD, "militarism", 42)
-	assert_eq(Grievances.weight(data, s, STEWARD, "militarism"), 42)
-	assert_eq(Grievances.weight(data, s, STEWARD, "centralism"), 0)
-	assert_true(Grievances.has(data, s, STEWARD, rule))
+	assert_eq(Grievances._weight(data, s, STEWARD, "militarism"), 42)
+	assert_eq(Grievances._weight(data, s, STEWARD, "centralism"), 0)
+	assert_true(Grievances._has(data, s, STEWARD, rule))
 	var other := FactionRule.new()
 	other.axis = rule.axis
 	other.side = -rule.side
-	assert_false(Grievances.has(data, s, STEWARD, other), "she wants no more war than there is")
+	assert_false(Grievances._has(data, s, STEWARD, other), "she wants no more war than there is")
 	__wrong(STEWARD, "militarism", -5)
-	assert_eq(Grievances.weight(data, s, STEWARD, "militarism"), 37, "what pleased her counts against it")
-	assert_false(Grievances.has(data, s, STEWARD, rule))
+	assert_eq(Grievances._weight(data, s, STEWARD, "militarism"), 37, "what pleased her counts against it")
+	assert_false(Grievances._has(data, s, STEWARD, rule))
 	s.tick += int(data.bal("grievance_months"))
-	assert_eq(Grievances.weight(data, s, STEWARD, "militarism"), 0, "and a year heals it")
+	assert_eq(Grievances._weight(data, s, STEWARD, "militarism"), 0, "and a year heals it")
 
 
 func test_nobody_who_thinks_well_of_the_king_has_one() -> void:
 	__wrong(STEWARD, "militarism")
 	Character.edit_of(s, STEWARD).opinion = 1
-	assert_false(Grievances.has(data, s, STEWARD, data.factions[WEARY]))
+	assert_false(Grievances._has(data, s, STEWARD, data.factions[WEARY]))
 
 
 func test_two_who_share_a_grievance_found_a_faction() -> void:
@@ -337,7 +337,7 @@ func test_the_dukes_scenes_do_not_wait_for_a_petition() -> void:
 	s.court.event_state_to_write().scheduled = [EventState.Beat.new("ev_37", s.tick)]
 	FactionCourse.settle_month(data, s)
 	assert_true(s.realm.factions[DUKES].heard.has("petition"))
-	assert_true(FactionCourse.scene_waits(data, s))
+	assert_true(FactionCourse._scene_waits(data, s))
 
 
 func test_the_save_keeps_who_leads() -> void:

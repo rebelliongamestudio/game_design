@@ -252,7 +252,7 @@ func test_the_letter_says_in_words_what_divides_them() -> void:
 	for axis: String in AuthoredPerson.AXES:
 		var debate := CouncilDebate.new()
 		debate.axis = axis
-		var letter := CouncilLetters.council_debate(debate)
+		var letter := CouncilLetters._council_debate(debate)
 		var told: Array = letter.facts.map(func(fact: Missive.Fact) -> String: return Words.fact_line(session.kernel.names, fact))
 		assert_true(told.has("What divides them: %s" % Words.word("ideology.quarrel", axis)), str(told))
 		assert_ne(Words.word("ideology.quarrel", axis), "ideology.quarrel." + axis)

@@ -66,7 +66,7 @@ static func __sharers(repo: DataRepository, state: GameState, faction: String, f
 
 
 static func __is_free(repo: DataRepository, state: GameState, faction: String, leader: String, who: String) -> bool:
-	return FactionCourse.may_join(repo, state, faction, leader, who) and not FactionCourse.story_calls(repo, state, who)
+	return FactionCourse._may_join(repo, state, faction, leader, who) and not FactionCourse._story_calls(repo, state, who)
 
 
 ## `people` by how far each would go beside `leader`, or as the leader himself for "", then by id.
