@@ -10,9 +10,6 @@ extends StateRecord
 const TO_KING := "king"
 const TO_REALM := "realm:"
 
-## Keys of older saves that nothing reads.
-const __RETIRED: Array[String] = ["order", "tracking_king", "delivery_targets", "recipient_queue"]
-
 var id := 0
 var kind := ""  ## a row of courier_kinds: ordinary, secret, spy, king_report
 var x_m := 0
@@ -46,28 +43,17 @@ static func from_dict(row: Dictionary) -> Courier:
 	return c
 
 
-## An older save holds one `order` in place of his `orders`.
 func read(row: Dictionary) -> void:
 	var plain := row.duplicate()
 	plain.erase("orders")
-	for key in __RETIRED:
-		plain.erase(key)
 	super(plain)
-	orders = CourierOrder.of_rows(row.get("orders", [row["order"]] if row.has("order") else []))
+	orders = CourierOrder.of_rows(row.get("orders", []))
 
 
-## Fills the empty `couriers` from a save. A rider of an older save who still had others to visit
-## after his `target` becomes a rider to each of them from where he is, all with his id, which is the
-## number of their orders.
+## Fills the empty `couriers` from a save.
 static func load_all(rows: Array, couriers: Array[Courier]) -> void:
 	for row: Dictionary in rows:
 		couriers.append(from_dict(row))
-		var others: Array = row.get("recipient_queue", []).duplicate()
-		for code: String in row.get("delivery_targets", []):
-			if code != row["target"]:
-				others.append({"target": code, "orders": row["orders"]})
-		for other: Dictionary in others:
-			couriers.append(from_dict(row.merged(other, true)))
 
 
 ## The courier `id` of `state`, to be written (StateRecord.edit).

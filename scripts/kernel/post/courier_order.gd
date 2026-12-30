@@ -131,14 +131,6 @@ class Supply:
 	func rides_alone() -> bool:
 		return to_town != ""
 
-	## An older save names the town only where the order rides to it, and no usual rate.
-	func read(row: Dictionary) -> void:
-		super(row)
-		if town == "":
-			town = to_town
-		if rate == 0 and action_code == "SUPPLY_POINT_SET":
-			rate = 1000
-
 
 ## SUPPLY_CARRY_SET: how many days of stores it carries.
 class Carry:
@@ -221,14 +213,6 @@ class AreaWarrant:
 		army_task_id = id
 		task_revision = p_revision
 
-	## An older save calls the task's revision `revision`.
-	func read(row: Dictionary) -> void:
-		var plain := row.duplicate()
-		if plain.has("revision"):
-			plain["task_revision"] = plain["revision"]
-			plain.erase("revision")
-		super(plain)
-
 
 ## LAW_SET: the value a law has now, for the place or unit `scope_key`.
 class Decree:
@@ -262,11 +246,6 @@ class Summons:
 
 	func rides_alone() -> bool:
 		return true
-
-	## An older save says here again which regiments the house's record names.
-	func read(row: Dictionary) -> void:
-		super(row)
-		extra.erase("regiments")
 
 
 ## KING_REPORT: a `letter` of no battle (`battle_id` -1), whole, or a battle's letter to the king from

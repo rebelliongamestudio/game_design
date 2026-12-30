@@ -20,8 +20,6 @@ extends StateRecord
 ## town and its answer: `terms` (SiegeTerms). The mine: `mine` (the man-days of work in it) and `tunnel`
 ## (what the danger in it has come to) (SiegeMine).
 ##
-## An old save lacks the plan, the bombardment and the blockade; such a record reads them at
-## rest and saves them once they are set. A new record holds all of them from its opening.
 ## The flags are saved as true or false. A host that has left is in `untold` until the siege's end has been told
 ## of it (drop).
 
@@ -169,13 +167,6 @@ static func from_dict(d: Dictionary) -> Siege:
 	return s
 
 
-## An older save's town gave way by a figure a day, `progress`; a town falls by no figure now.
-func read(row: Dictionary) -> void:
-	var known := row.duplicate()
-	known.erase("progress")
-	super(known)
-
-
 func clone() -> Siege:
 	return super() as Siege
 
@@ -265,7 +256,7 @@ func closed_ways() -> int:
 	return entries.values().filter(func(e: Entry) -> bool: return e.closed_by != "").size()
 
 
-## Whether the blockade's entries and stores are set (an old save's record has neither).
+## Whether the blockade's entries and stores are set.
 func has_blockade() -> bool:
 	return holds("entries")
 

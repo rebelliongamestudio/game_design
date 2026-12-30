@@ -54,26 +54,6 @@ func test_the_hazards_survive_the_save() -> void:
 	assert_true(back.hazards_seeded)
 
 
-func test_an_old_save_is_seeded_once_at_its_own_tick() -> void:
-	var state := SuiteData.campaign(repo, 42)
-	var d := state.to_dict()
-	d.erase("hazards")
-	d.erase("hazards_seeded")
-	var old := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(d)))
-	assert_false(old.hazards_seeded)
-	assert_true(old.hazards.is_empty())
-	old.tick = 7
-	Hazards.ensure(repo, old)
-	assert_true(old.hazards_seeded)
-	for id: String in old.hazards:
-		assert_eq(old.hazards[id].start, 7)
-	# all ended and the save re-loaded: never seeded again
-	for id: String in old.hazards.keys():
-		old.hazards.erase(id)
-	Hazards.ensure(repo, old)
-	assert_true(old.hazards.is_empty())
-
-
 func test_a_hazard_is_active_until_its_end_and_its_ending_is_news_once() -> void:
 	var state := SuiteData.campaign(repo, 42)
 	Hazards.add(state, "t", "Flood", "Test Flood", [repo.cells.keys()[0]], state.tick, state.tick + 2, "test")

@@ -33,7 +33,7 @@ static func seed(repo: DataRepository, state: GameState) -> void:
 		state.development[realm] = entry
 
 
-## A save from before the axes (the kernel's load_campaign).
+## Seeds what a loaded reign lacks, once a table has gained a row (the kernel's load_campaign).
 static func ensure(repo: DataRepository, state: GameState) -> void:
 	DevelopmentSystem.seed(repo, state)
 

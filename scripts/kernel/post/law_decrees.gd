@@ -461,7 +461,7 @@ static func __lays_aside(repo: DataRepository, state: GameState, key: String) ->
 
 
 ## The places a courier of the standing decree of `law` set out for (an
-## event's decree, or a save from before `sent` was kept: none).
+## event's decree: none).
 static func __sent(state: GameState, law: String) -> Array[String]:
 	var none: Array[String] = []
 	return state.law_decree[law].sent if state.law_decree.has(law) else none

@@ -1,6 +1,6 @@
 class_name BattleFormation
 extends RefCounted
-## How a side of a battle was drawn up, as older saves and the battle's report tell it.
+## How a side of a battle was drawn up, as the battle's report tells it.
 
 const DEFAULT := "double_rank"
 

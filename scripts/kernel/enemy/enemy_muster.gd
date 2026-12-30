@@ -137,8 +137,7 @@ static func __is_home(repo: DataRepository, state: GameState, host: String, code
 
 # --- Its depot (HostDepots) -----------------------------------------------------
 
-## A full depot for every host that should have one and has none on record: a host come to its camp, or one of an
-## old save, in the field or not.
+## A full depot for every host that should have one and has none on record: a host come to its camp.
 static func ensure_depots(repo: DataRepository, state: GameState) -> void:
 	for host: String in HostMind.host_codes(state):
 		if state.ai_hosts[host].units < 0 and HostDepots.has_one(repo, state, host):

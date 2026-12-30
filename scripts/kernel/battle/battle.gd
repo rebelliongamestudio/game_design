@@ -21,9 +21,6 @@ var town := ""
 var last_resolved_day := -1
 ## The day since which nobody has struck, -1 while they fight.
 var quiet_since := -1
-## Only an older save has these: a battle already over.
-var ended := false
-var finished := false
 ## The battles merged into this one, by their id.
 var sources: Dictionary[String, Absorbed] = {}
 ## The round drawn and priced but not yet written (BattleSystem), null between rounds.
