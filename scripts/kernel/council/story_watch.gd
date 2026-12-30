@@ -10,7 +10,7 @@ extends RefCounted
 ## same command may ask.
 
 
-## Writes down who is needed, who may be taken and which factions are put down, where that has changed. While nothing
+## Writes down who is needed, who may be taken, which factions are put down and which hosts stay home, where that has changed. While nothing
 ## the conditions ask has moved since the table that stands was written, there is nothing to do.
 static func settle(repo: DataRepository, state: GameState) -> void:
 	var kept := StateCache.of(state, &"story_watch")
@@ -25,15 +25,15 @@ static func settle(repo: DataRepository, state: GameState) -> void:
 ## All that the conditions of the two tables ask (test_story_watch.gd holds the tables to it): the month, the flags, each
 ## faction's stage and whether it stands, the revolt, and the events that wait.
 static func __asked(repo: DataRepository, state: GameState) -> Array:
-	var key: Array = [repo.get_instance_id(), repo.story_needs.hash(), state.tick, state.event_state.flags.hash(),
-		PendingEvent.id_of(state.pending_event)]
+	var key: Array = [repo.get_instance_id(), repo.story_needs.hash(), state.tick, state.court.event_state.flags.hash(),
+		PendingEvent.id_of(state.court.pending_event)]
 	if state.revolt != null:
 		key.append([state.revolt.faction, state.revolt.verdict])
 	for faction: String in state.factions:
 		var f := state.factions[faction]
 		key.append(faction)
 		key.append(f.stage if f.stands() else "")
-	for beat in state.event_state.scheduled:
+	for beat in state.court.event_state.scheduled:
 		key.append(beat.event_id)
 	return key
 
@@ -46,13 +46,19 @@ static func __write(repo: DataRepository, state: GameState) -> void:
 		if TriggerDsl.evaluate(repo.factions[faction].enforced_by, state, repo):
 			put_down.append(faction)
 	put_down.sort()
+	var kept_home: Array[String] = []
+	for row in repo.raid_hosts:
+		if row.stays_if_flag != "" and row.stays_if_flag in state.court.event_state.flags:
+			kept_home.append(row.host_code)
+	kept_home.sort()
 	var hold := state.story_hold
-	if hold.needed == needed and hold.may_be_taken == may_be_taken and hold.put_down == put_down:
+	if hold.needed == needed and hold.may_be_taken == may_be_taken and hold.put_down == put_down and hold.kept_home == kept_home:
 		return
 	hold = StoryHold.edit_of(state)
 	hold.needed = needed
 	hold.may_be_taken = may_be_taken
 	hold.put_down = put_down
+	hold.kept_home = kept_home
 
 
 ## The people of story_people.csv whose rows `hold`, sorted.

@@ -23,16 +23,6 @@ static func of(rule: LearningRule, today: int) -> Learning:
 	return made
 
 
-## A save before version 14 has it under "<axis>:<tier>", which the loading puts into `chosen_at`.
-func read(row: Dictionary) -> void:
-	var now := row.duplicate()
-	if row.has("chosen_at"):
-		now["axis"] = String(row["chosen_at"]).get_slice(":", 0)
-		now["tier"] = int(String(row["chosen_at"]).get_slice(":", 1))
-		now.erase("chosen_at")
-	super(now)
-
-
 ## The absolute day from which it is mastered.
 func ready_day() -> int:
 	return begun + days

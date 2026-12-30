@@ -69,7 +69,7 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 	if c == "loan_renewable":
 		return CrownLoans.renewable(data, state, CrownLoans.to_call(state))
 	if c == "faction_scene_waits":
-		return FactionSystem.scene_waits(data, state, true)
+		return FactionCourse.scene_waits(data, state, true)
 	if c.begins_with("season="):
 		return state.season() == c.substr(7)
 	if c.begins_with("year>="):
@@ -135,14 +135,14 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 		return once_in != null and c.get_slice(":", 1) in once_in.left
 	if c.begins_with("action_since="):
 		var parts2 := c.substr(13).split(":")
-		var last := state.event_state.last_action(parts2[0])
+		var last := state.court.event_state.last_action(parts2[0])
 		return last >= state.tick - int(parts2[1])
 	if c.begins_with("at_court="):
 		# at_court=<character id> — that person lives and has not left the court
 		return FactionSystem.at_court(state, c.substr(9))
 	if c.begins_with("flag="):
 		# flag=<flag>, flag=<flag>|<flag> — it stands, or one of them does
-		return Array(c.substr(5).split("|")).any(func(flag: String) -> bool: return flag in state.event_state.flags)
+		return Array(c.substr(5).split("|")).any(func(flag: String) -> bool: return flag in state.court.event_state.flags)
 	if c.begins_with("heard="):
 		# heard=<event>|<event> — the king has answered one of these scenes
 		return Array(c.substr(6).split("|")).any(func(id: String) -> bool: return EventState.has_heard(state, id))

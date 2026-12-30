@@ -110,13 +110,13 @@ func test_the_leave_prompts_answers_let_the_clock_go_only_when_they_leave() -> v
 func test_deploy_seals_and_sends_under_the_held_clock() -> void:
 	var r: GameRoot = await _room_with_a_draft()
 	assert_true(session.clock.held)
-	var couriers := session.kernel.state.couriers.size()
+	var couriers := session.kernel.state.post.couriers.size()
 	var scroll := r.war_room_screen().get_node("%Deploy") as WarDeployScroll
 	scroll.unroll()
 	scroll.seal()
 	await wait_until(func() -> bool: return not WarDrafts.any(session.kernel.state), 8.0)
 	assert_false(WarDrafts.any(session.kernel.state), "every draft ran as its order")
-	assert_gt(session.kernel.state.couriers.size(), couriers, "its courier is dispatched")
+	assert_gt(session.kernel.state.post.couriers.size(), couriers, "its courier is dispatched")
 	assert_true(r.war_room_screen().visible, "the room stays open")
 	assert_true(session.clock.is_holding("war_room"), "and held")
 	assert_eq(session.clock.speed, 0)

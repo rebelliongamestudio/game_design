@@ -348,7 +348,7 @@ func test_a_quiet_realm_has_no_count() -> void:
 	assert_eq(s.houses["Harrow"].enemy_days, 0)
 
 func _dues_letters() -> Array:
-	return s.missives.filter(func(m: Missive) -> bool: return m.kind == "dues")
+	return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "dues")
 
 func test_the_first_withholding_sends_one_letter() -> void:
 	for family: String in s.houses:
@@ -372,12 +372,12 @@ func test_the_first_withholding_sends_one_letter() -> void:
 	assert_eq(_dues_letters().size(), 1, "already withholding: no second letter")
 
 func test_a_purse_is_a_word_until_reported() -> void:
-	assert_null(HouseContract.purse_known(s, "Harrow"))
+	assert_null(MapCards.purse_known(s, "Harrow"))
 	assert_eq(HouseContract.purse_band(data, s, "Harrow"), "poor")
 	HouseContract.remember(data, s, "Harrow", -60, Msg.make("house.reason.undefended"))
 	TickEngine.new(data)._settle_month(s)
 	var letter: Missive = _dues_letters()[0]
-	var known := HouseContract.purse_known(s, "Harrow")
+	var known := MapCards.purse_known(s, "Harrow")
 	assert_eq(known.fact.key, "purse@Harrow")
 	assert_eq((known.fact as Missive.Exact).exact, s.houses["Harrow"].purse)
 	assert_same(known.letter, letter)
@@ -516,7 +516,7 @@ func test_the_newest_letter_states_the_purse_even_when_it_stands_first() -> void
 		[Missive.Exact.new("purse@Harrow", "x", 222)])
 	old.id = 3
 	fresh.id = 9
-	s.missives = [fresh, old]
-	assert_eq((HouseContract.purse_known(s, "Harrow").fact as Missive.Exact).exact, 222)
-	s.missives = [old, fresh]
-	assert_eq((HouseContract.purse_known(s, "Harrow").fact as Missive.Exact).exact, 222)
+	s.post.missives = [fresh, old]
+	assert_eq((MapCards.purse_known(s, "Harrow").fact as Missive.Exact).exact, 222)
+	s.post.missives = [old, fresh]
+	assert_eq((MapCards.purse_known(s, "Harrow").fact as Missive.Exact).exact, 222)

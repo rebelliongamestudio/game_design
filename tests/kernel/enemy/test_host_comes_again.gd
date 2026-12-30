@@ -127,7 +127,7 @@ func test_beaten_in_its_camp_it_gathers_anew_and_the_reserve_waits() -> void:
 	_step(_appear(reserve))
 	assert_eq([_mode(), _mode(reserve)], [HostMind.MODE_ASSEMBLE, HostMind.MODE_ASSEMBLE])
 	WarBeats.settle_day(repo, s)
-	assert_eq(s.event_state.told_of(main), -1, "nobody has crossed yet")
+	assert_eq(s.court.event_state.told_of(main), -1, "nobody has crossed yet")
 	_step(beaten + doctrine.muster_days)
 	assert_eq(_mode(), HostMind.MODE_ADVANCE)
 	_step(beaten + doctrine.muster_days + 1)
@@ -151,7 +151,7 @@ func test_the_aftermath_does_not_wait_for_a_host_that_gathers() -> void:
 	_step(_appear(main))
 	HostMind.edit_of(s, reserve).keep_home("a test")
 	WarBeats.settle_day(repo, s)
-	assert_eq(s.event_state.told_of(main), _appear(main))
+	assert_eq(s.court.event_state.told_of(main), _appear(main))
 	HostMind.edit_of(s, main).lost_field(_appear(main))
 	_step(_appear(main) + 1)
 	_put_home()
@@ -161,7 +161,7 @@ func test_the_aftermath_does_not_wait_for_a_host_that_gathers() -> void:
 	assert_true(EnemyAi.beaten(repo, s, RaidHost.ROLE_MAIN), "and it is known to have been beaten")
 	_at_day(_appear(main) + Calendar.DAYS_PER_TICK)
 	WarBeats.settle_day(repo, s)
-	assert_eq(s.event_state.told_the_end_of(main), s.absolute_day())
+	assert_eq(s.court.event_state.told_the_end_of(main), s.absolute_day())
 
 
 func test_a_garrison_that_comes_home_joins_the_host_only_at_the_camp() -> void:

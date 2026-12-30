@@ -140,7 +140,7 @@ func test_a_town_and_its_garrison() -> void:
 	var town := __take_a_town()
 	assert_eq([s.occupations[town].occupier, s.occupations[town].house], [host, s.revolt.houses[0]])
 	assert_eq(s.town_losses.size(), 1)
-	assert_false(s.event_state.scheduled.any(func(b: Variant) -> bool: return b.event_id == DefeatSystem.EVENT_ID),
+	assert_false(s.court.event_state.scheduled.any(func(b: Variant) -> bool: return b.event_id == WarBeats.LOST_TOWN),
 		"no scene about the raider realm")
 	var all := HostMind.columns_of(s, host)
 	repo.balance["ai_target_reach_km"] = 1000.0
@@ -177,7 +177,7 @@ func test_the_loyal_part_from_them_in_peace() -> void:
 	for code: String in parted:
 		assert_eq(s.regiments[code].tie.let_go_until, s.absolute_day() + int(repo.bal("revolt_parting_days")))
 		assert_eq(s.regiments[code].order, ArmySystem.ORDER_MARCH, code)
-	var told: Array = s.missives.filter(func(m: Missive) -> bool: return m.title["key"] == "letter.title.faction")
+	var told: Array = s.post.missives.filter(func(m: Missive) -> bool: return m.title["key"] == "letter.title.faction")
 	var fact: Array = told[-1].facts.filter(func(f: Missive.Fact) -> bool: return f.key == "beside_parted")
 	assert_eq(fact.size(), 1, "the news of the rising says who stood beside them")
 	var named: Array = fact[0].text["params"]["items"].map(func(m: Dictionary) -> String: return m["params"]["regiment"])

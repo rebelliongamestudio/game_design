@@ -1,6 +1,6 @@
 class_name FormationRule
 extends WordedRow
-## A formation an older save's battle may still name: a row of data/battle/formations.csv. None is
+## A formation a battle's record may name: a row of data/battle/formations.csv. None is
 ## ordered any more (BattleFormation).
 
 var formation := ""

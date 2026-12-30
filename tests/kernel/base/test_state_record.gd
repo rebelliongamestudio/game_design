@@ -124,7 +124,7 @@ func test_a_record_reads_back_as_saved_parts_and_all() -> void:
 	assert_eq(c.spare.men, 5)
 
 
-## An old save may have nothing where a class now has a part, a list or a number.
+## A row may have nothing where the class has a part, a list or a number.
 func test_a_field_saved_as_nothing_stays_as_a_new_record_has_it() -> void:
 	var saved := _saved()
 	saved["first"] = null
@@ -185,7 +185,7 @@ func test_numbers_take_the_type_of_their_field() -> void:
 	assert_typeof(c.limit, TYPE_INT)
 
 
-func test_an_old_save_s_spelling_reads_as_the_field_and_saves_as_what_it_is() -> void:
+func test_another_spelling_reads_as_the_field_and_saves_as_what_it_is() -> void:
 	for saved: Variant in [1, "1", true]:
 		var c := _camp({"name": "a", "open": saved, "share": "0.5", "limit": "7"})
 		assert_true(c.open, "%s reads as true" % [saved])
@@ -289,14 +289,14 @@ func test_a_write_to_a_shared_record_is_heard() -> void:
 	var heard: Array[String] = []
 	StateRecord.on_shared_write = func(what: String) -> void: heard.append(what)
 	var state := GameState.new()
-	state.event_state.schedule("c0_01", 1)
+	state.court.event_state.schedule("c0_01", 1)
 	assert_eq(heard, [] as Array[String], "one state alone holds it")
 	var tx := StateTx.begin(state)
-	state.event_state.schedule("c0_02", 2)
+	state.court.event_state.schedule("c0_02", 2)
 	assert_eq(heard.size(), 1, "written on the shared record")
 	tx.rollback()
 	assert_eq(heard.size(), 2, "and found again as the transaction ends")
-	EventState.edit_of(state).schedule("c0_03", 3)
+	state.court.event_state_to_write().schedule("c0_03", 3)
 	StateRecord.on_shared_write = suite
 	assert_eq(heard.size(), 2, "his own to write")
 
@@ -467,7 +467,7 @@ func test_an_outcome_is_saved_again_as_it_was_loaded() -> void:
 ## GameState.RECORDS names every field that holds records, and only those.
 func test_the_state_names_the_fields_that_hold_records() -> void:
 	var s := Corpus.build("opening")
-	s.pending_event = PendingEvent.of("c0_01")   # null while nothing waits
+	s.court.open_event(PendingEvent.of("c0_01"))   # null while nothing waits
 	s.day_resolution = DayResolution.begin(1, false)   # null between days
 	s.month_report = TickReport.new()   # null before a month closes
 	s.revolt = Revolt.new()   # null before the first

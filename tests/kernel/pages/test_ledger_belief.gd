@@ -33,8 +33,8 @@ func test_the_court_is_the_web_of_every_relation() -> void:
 		assert_eq((by_id[id] as LedgerLink).flow(), absi(int(tie.sentiment)), id)
 
 func test_a_fresh_reign_with_no_letters_still_draws() -> void:
-	s.missives.clear()
-	s.couriers.clear()
+	s.post.missives.clear()
+	s.post.couriers.clear()
 	var g := Ledger.galaxy(data, s, {})
 	assert_gt(g.stars.size(), 0)
 	assert_null(_link(g, "describes_province"))

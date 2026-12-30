@@ -12,12 +12,12 @@ static func of(journal: DayJournal, day: int, idled: Array, hazards: Array, work
 	for work: Dictionary in journal.works:
 		out.append(KernelEvent.WorkFinished.new(int(work["cell"]), String(work["building"])))
 	out.append_array(works)
-	for said: Dictionary in journal.attacks_ended:
+	for said in outside.attacks_over:
 		if not CampBurning.is_end(said):   # the hunt after a foe ends as the day begins
 			out.append(KernelEvent.AttackEnded.new(said))
-	for ride in journal.couriers:
-		out.append(KernelEvent.OfCourier.new(ride.clone() as CourierRide))
-	for code: String in journal.arrivals:
+	for ride in outside.rides:
+		out.append(KernelEvent.OfCourier.new(ride))
+	for code in outside.arrivals:
 		out.append(KernelEvent.ColumnArrived.new(code))
 	out.append_array(__battles_over(outside.battles_over))
 	for news in journal.sieges:
@@ -29,13 +29,11 @@ static func of(journal: DayJournal, day: int, idled: Array, hazards: Array, work
 			out.append(KernelEvent.RaidSpoils.new(raid.place, (raid as SpoilsPaid).spoils))
 		else:
 			out.append(KernelEvent.RaidBegan.new(raid.place))
-	for said: Dictionary in journal.attacks_ended:
+	for said in outside.attacks_over:
 		if CampBurning.is_end(said):   # a camp is burnt once the day's fighting is over
 			out.append(KernelEvent.AttackEnded.new(said))
 	for news in outside.of_supply:
-		var turn := __of_supply(news)
-		if turn != null:
-			out.append(turn)
+		out.append(__of_supply(news))
 	for idle: Dictionary in idled:
 		out.append(KernelEvent.BuildingIdle.new(int(idle["cell"]), String(idle["building"]), idle["missing"]))
 	for said: Dictionary in hazards:
@@ -65,16 +63,14 @@ static func __of_town(news: SiegeNews.Before) -> KernelEvent:
 	return null
 
 
-## A turn of a supply line, or a column fed on its way; null for what the Marshal's letters alone tell (ArmyLetters).
+## A turn of a supply line, or a column fed on its way.
 static func __of_supply(news: News) -> KernelEvent:
 	if news is FedOnTheWay:
 		var fed: FedOnTheWay = news
 		return KernelEvent.ColumnFed.new(fed.regiment, fed.town, fed.units)
-	var what := (news as RegimentTold).what
-	match what.kind:
-		RegimentNews.FRONT: return KernelEvent.SupplyBarred.new(what.regiment, (what as RegimentNews.Supply).town)
-		RegimentNews.FRONT_CLEARED: return KernelEvent.SupplyOpenAgain.new(what.regiment, (what as RegimentNews.Supply).town)
-	return null
+	if news is LineBarred:
+		return KernelEvent.SupplyBarred.new((news as LineBarred).regiment, (news as LineBarred).town)
+	return KernelEvent.SupplyOpenAgain.new((news as LineOpenAgain).regiment, (news as LineOpenAgain).town)
 
 
 ## The works under way that have passed a share that is news since `start`, by manor and building.

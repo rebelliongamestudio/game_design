@@ -310,7 +310,7 @@ func test_the_running_day_is_the_day_shown_and_ends_at_advance_day() -> void:
 	assert_eq(MarchForecast.days_out(data, s, code), 1, "due as the day now running ends")
 	assert_eq(Units.position_of(data, s, reg), home, "nothing moves before the day ends")
 	engine.advance_day(s)
-	assert_eq(engine.day_arrivals, [code], "it arrives as day 1 ends")
+	assert_eq(engine.outside.arrivals, [code] as Array[String], "it arrives as day 1 ends")
 	assert_eq(s.day, 2, "and day 2 begins")
 
 

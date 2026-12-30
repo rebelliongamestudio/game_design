@@ -68,7 +68,7 @@ func give_model() -> void:
 ## Takes the event that waits before the crown off the table: one of the main story would open the talk
 ## over the court a test lays, and hold its clock.
 func clear_event() -> void:
-	session.fixture(func(s: GameState) -> void: s.pending_event = null)
+	session.fixture(func(s: GameState) -> void: s.court.close_event())
 
 
 ## A session with the suite's settings (see the header), not yet in the tree.

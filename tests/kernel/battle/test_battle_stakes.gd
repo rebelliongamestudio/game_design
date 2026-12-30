@@ -78,7 +78,7 @@ func test_a_field_lost_under_the_banner_is_told_with_what_it_cost() -> void:
 	var councillors := s.council.values().filter(func(id: String) -> bool: return s.characters.has(id)).size()
 	assert_eq(_moved(stakes[2]), [["legitimacy", "", roundi(float(s.metrics["legitimacy"]) - legitimacy)],
 		["councillors", councillors, -int(f.repo.bal("rite_banner_lost_opinion"))]], "what the realm paid")
-	var letter: Missive = s.missives[-1]
+	var letter: Missive = s.post.missives[-1]
 	var keys := letter.facts.map(func(fact: Missive.Fact) -> String:
 		var m: Variant = fact.told()
 		return Msg.key_of(m["params"]["text"] if Msg.key_of(m) == "letter.battle.staked" else m))

@@ -182,8 +182,8 @@ func __age() -> void:
 
 
 func __answer(orders: RandomOrders) -> void:
-	while __session.kernel.state.pending_event != null:
-		__session.run(&"apply_event_choice", [(orders.of(__session.kernel.state.pending_event.choices) as PendingEvent.Choice).choice_id])
+	while __session.kernel.state.court.pending_event != null:
+		__session.run(&"apply_event_choice", [(orders.of(__session.kernel.state.court.pending_event.choices) as PendingEvent.Choice).choice_id])
 
 
 func __court() -> void:
@@ -253,11 +253,11 @@ func __tour() -> void:
 		await __open("BOOK", __root.books_screen().show_entry.bind(entry.code))
 	tab.call("BOOKS")
 	await __open("MISSIVE", tab.bind("MISSIVE"))
-	for m: Missive in state.missives.slice(-3):
+	for m: Missive in state.post.missives.slice(-3):
 		await __open("LETTER", __root.missive_screen().select.bind(m.id))
 	tab.call("MISSIVE")
-	if not state.missives.is_empty():
-		await __open("REPORT POPUP", __root.report_popup().open.bind(state.missives[-1]))
+	if not state.post.missives.is_empty():
+		await __open("REPORT POPUP", __root.report_popup().open.bind(state.post.missives[-1]))
 		__root.report_popup().hide()
 	await __open("WAR ROOM", __root.tools.toggle_war_room)
 	await __open("FOLIO", func() -> void: __root.war_room_screen().view().piece_selected.emit((land[0] as Unit).regiment_code))
@@ -279,7 +279,7 @@ func __tour() -> void:
 	(__root.find_child("NewsTicker", true, false) as NewsTicker).show_history(false)
 	await __open("PAUSE", __root.toggle_pause_menu)
 	__root.toggle_pause_menu()
-	if state.pending_event != null:
+	if state.court.pending_event != null:
 		await __open("EVENT", __root.audience_with.bind(ConversationBeats.event_presenter(__session.kernel)))
 	var stage := __root.current_screen as ConversationScene
 	if stage != null:
@@ -306,9 +306,9 @@ func __events() -> void:
 		if event.choices.is_empty():
 			continue
 		await __court()
-		__session.fixture(func(st: GameState) -> void: st.pending_event = event)
+		__session.fixture(func(st: GameState) -> void: st.court.open_event(event))
 		await __open("EVENT " + id, __root.audience_with.bind(ConversationBeats.event_presenter(__session.kernel)))
-	__session.fixture(func(st: GameState) -> void: st.pending_event = null)
+	__session.fixture(func(st: GameState) -> void: st.court.close_event())
 
 
 ## The order menus and the march's confirm over the map, near each corner of it.

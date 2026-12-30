@@ -109,18 +109,18 @@ func test_a_day_with_events_files_one_letter_and_a_quiet_day_none() -> void:
 		if String(c) != code:
 			var use := ArmyStores.supply_use(repo, Units.row(repo, String(c), s), s)
 			Regiment.edit_of(s, c).supplies = ArmyStores.max_units(repo, use) + use
-	var before := s.missives.size()
+	var before := s.post.missives.size()
 	Regiment.edit_of(s, code).supplies = 0     # it goes hungry today: one "empty" event
 	# the land under it yields no food, or it would forage and not be empty
 	# (warnings read after foraging)
 	ConductHelpers.set_food(repo, ArmyTerrain.province_of(repo, s, Units.row(repo, code, s)), 0)
 	engine.advance_day(s)
-	var supply: Array = s.missives.filter(func(m: Missive) -> bool: return m.title["key"] == "letter.title.supply_empty")
+	var supply: Array = s.post.missives.filter(func(m: Missive) -> bool: return m.title["key"] == "letter.title.supply_empty")
 	assert_eq(supply.size(), 1)
 	engine.advance_day(s)                 # nothing new to say
-	supply = s.missives.filter(func(m: Missive) -> bool: return m.title["key"] == "letter.title.supply_empty")
+	supply = s.post.missives.filter(func(m: Missive) -> bool: return m.title["key"] == "letter.title.supply_empty")
 	assert_eq(supply.size(), 1)
-	assert_true(s.missives.size() >= before + 1)
+	assert_true(s.post.missives.size() >= before + 1)
 	var facts: Array = supply[0].facts
 	assert_eq(facts.filter(func(f: Missive.Fact) -> bool: return Words.text(NameAnswers.of(repo, s), f.label) == "Supplies gone").size(), 1,
 		"the hungry regiment's 'empty' event is in the letter")
@@ -183,14 +183,14 @@ func test_a_month_turn_files_the_marshals_report() -> void:
 	var engine := TickEngine.new(repo)
 	s.tick = 1
 	engine.advance(s)
-	var got: Array = s.missives.filter(func(m: Missive) -> bool: return m.kind == "supply_month")
+	var got: Array = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "supply_month")
 	assert_eq(got.size(), 1)
 
 func test_the_opening_tick_files_no_marshals_report() -> void:
 	var engine := TickEngine.new(repo)
 	s.tick = 0
 	engine.advance(s)
-	var got: Array = s.missives.filter(func(m: Missive) -> bool: return m.kind == "supply_month")
+	var got: Array = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "supply_month")
 	assert_eq(got.size(), 0)
 
 func test_the_report_tells_the_road_loss_and_who_was_bought_from() -> void:
@@ -239,7 +239,7 @@ func test_a_line_cancelled_mid_month_still_reports_its_fee_and_banks_its_skim() 
 	s.march.line_to_write(code).m_fee = 7
 	s.march.line_to_write(code).m_skim = 100000
 	s.march.line_to_write(code).m_bought = {"House A": 3}
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_false(s.march.supply_lines.has(code), "the line is cancelled")
 	var rows := SupplyLines.settle_month(repo, s)
 	var row := _row(rows, code)

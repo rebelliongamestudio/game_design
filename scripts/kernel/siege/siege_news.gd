@@ -138,7 +138,6 @@ class Cost:
 	var gold := 0
 	var morale := 0
 	var opinion: Array = []   ## {character_id, delta, reason}
-	var event_id := ""        ## the beat scheduled; "" for none
 
 
 ## A town's militia has gone home (TownMilitia.stand_down).

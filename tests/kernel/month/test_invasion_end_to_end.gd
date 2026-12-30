@@ -201,8 +201,8 @@ func _run(engine: TickEngine, s: GameState, last: int, garrison: Array, seen: Di
 							seen["gate_at_fall"] = true
 				"defeat_town_lost":
 					seen["defeat"] = e
-					seen["beat_scheduled"] = s.event_state.scheduled.any(
-						func(beat: EventState.Beat) -> bool: return beat.event_id == DefeatSystem.EVENT_ID)
+					seen["beat_scheduled"] = s.court.event_state.scheduled.any(
+						func(beat: EventState.Beat) -> bool: return beat.event_id == WarBeats.LOST_TOWN)
 				"siege_lifted":
 					seen["lifted"] = today
 				"siege_liberated":
@@ -250,7 +250,7 @@ func _run(engine: TickEngine, s: GameState, last: int, garrison: Array, seen: Di
 		for c: String in seen["garrison"]:
 			dead += People.count(s, c, "dead")
 		seen["dead"][today] = dead
-		if s.missives.any(func(m: Missive) -> bool:
+		if s.post.missives.any(func(m: Missive) -> bool:
 				return m.kind == "battle" and m.day == today):
 			seen["battle_letters"].append(today)
 		if int(seen["home"]) < 0 and String(s.ai_hosts[main].mode) in HostMind.HOMEWARD:
@@ -381,7 +381,6 @@ func test_weak_defence_loses_the_town_and_the_campaign_plays_on() -> void:
 		assert_eq(logged.size(), 1, "%s's opinion moved once with its reason: %s" % [o["character_id"], str(o["reason"])])
 		var said := Words.text(NameAnswers.of(repo, s), o["reason"])
 		assert_true(said.contains("lost %s to the raiders" % label), said)
-	assert_eq(String(d["event_id"]), DefeatSystem.EVENT_ID, "the war beat")
 	assert_true(bool(seen["beat_scheduled"]), "scheduled for the roll")
 	assert_eq(s.town_losses.filter(func(l: TownTake.Loss) -> bool: return l.town == town).size(), 1, "target loss is charged once")
 	assert_eq(_war_floats(s), [], "no float in the war's state")
@@ -390,9 +389,9 @@ func test_weak_defence_loses_the_town_and_the_campaign_plays_on() -> void:
 	var presented: Array = []
 	while s.absolute_day() <= 3 * Calendar.DAYS_PER_TICK:
 		Play.day(engine, s, true)
-		if s.pending_event != null:
-			presented.append(s.pending_event.event_id)
-			assert_not_null(events.apply_choice(s.pending_event.choices[0].choice_id, s), "answered")
+		if s.court.pending_event != null:
+			presented.append(s.court.pending_event.event_id)
+			assert_not_null(events.apply_choice(s.court.pending_event.choices[0].choice_id, s), "answered")
 	assert_eq(s.tick, 4, "into the fourth month")
 	assert_eq(_war_floats(s), [], "still no float")
 	gut.p("weak: rumour d%d, cross %s, siege d%d, first contact d%d, fell d%d (%d manors), gold -%d, content -%d, %d opinions; then events %s" % [

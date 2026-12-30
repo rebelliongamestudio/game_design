@@ -37,7 +37,6 @@ func test_every_zone_type_has_a_kind() -> void:
 
 func test_a_new_reign_seeds_every_zone_with_its_end() -> void:
 	var state := SuiteData.campaign(repo, 42)
-	assert_true(state.hazards_seeded)
 	for code in repo.zones:
 		var k := HazardKind.find(repo, repo.zones[code].type)
 		assert_true(state.hazards.has(code), code)
@@ -51,27 +50,6 @@ func test_the_hazards_survive_the_save() -> void:
 	var state := SuiteData.campaign(repo, 42)
 	var back := SuiteData.reloaded(state)
 	assert_eq(StateRecord.save_table(back.hazards), StateRecord.save_table(state.hazards))
-	assert_true(back.hazards_seeded)
-
-
-func test_an_old_save_is_seeded_once_at_its_own_tick() -> void:
-	var state := SuiteData.campaign(repo, 42)
-	var d := state.to_dict()
-	d.erase("hazards")
-	d.erase("hazards_seeded")
-	var old := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(d)))
-	assert_false(old.hazards_seeded)
-	assert_true(old.hazards.is_empty())
-	old.tick = 7
-	Hazards.ensure(repo, old)
-	assert_true(old.hazards_seeded)
-	for id: String in old.hazards:
-		assert_eq(old.hazards[id].start, 7)
-	# all ended and the save re-loaded: never seeded again
-	for id: String in old.hazards.keys():
-		old.hazards.erase(id)
-	Hazards.ensure(repo, old)
-	assert_true(old.hazards.is_empty())
 
 
 func test_a_hazard_is_active_until_its_end_and_its_ending_is_news_once() -> void:

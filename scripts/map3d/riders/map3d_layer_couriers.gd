@@ -1,7 +1,7 @@
 class_name Map3DLayerCouriers
 extends Node3D
 ## The couriers on the 3D map: one small rider
-## per courier of GameState.couriers, drawn RIDING the day the clock is running
+## per courier of PostData.couriers, drawn RIDING the day the clock is running
 ## (CourierAnswers.ride_ahead) at one pace over the whole day, reaching the column
 ## as the day ends, out of and home into the palace's door
 ## (Map3DCourierPalace). Map3DUnits sizes him: gallops while the clock runs, idles

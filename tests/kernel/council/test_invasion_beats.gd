@@ -21,10 +21,10 @@ var reserve: String
 func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 7)
-	EventState.edit_of(s).scheduled.clear()
+	s.court.event_state_to_write().scheduled.clear()
 	main = Play.host(repo, RaidHost.ROLE_MAIN)
 	reserve = Play.host(repo, RaidHost.ROLE_RESERVE)
-	EventState.edit_of(s).tell_of(Play.host(repo, RaidHost.ROLE_RAIDER), 1)  # the foray is over and told
+	s.court.event_state_to_write().tell_of(Play.host(repo, RaidHost.ROLE_RAIDER), 1)  # the foray is over and told
 
 
 ## --- helpers ----------------------------------------------------------------
@@ -40,7 +40,7 @@ func _appear(host: String) -> int:
 
 
 func _due() -> Array:
-	return s.event_state.scheduled.map(func(e: EventState.Beat) -> String: return e.event_id)
+	return s.court.event_state.scheduled.map(func(e: EventState.Beat) -> String: return e.event_id)
 
 
 ## Both columns over the border and the news of it told; the reserve kept home
@@ -50,7 +50,7 @@ func _crossed() -> void:
 		_at_day(_appear(host))
 		EnemyAi.step_day(repo, s)
 	WarBeats.settle_day(repo, s)
-	EventState.edit_of(s).scheduled.clear()
+	s.court.event_state_to_write().scheduled.clear()
 	_at_day(_appear(reserve) + Calendar.DAYS_PER_TICK)
 
 
@@ -119,9 +119,10 @@ func test_the_scene_knows_noras_place_and_the_column_that_stayed_home() -> void:
 	for short: bool in [false, true]:
 		for nora: String in ["nora_west", "nora_heir", "nora_ranks"]:
 			before_each()
-			EventState.edit_of(s).flags.append(nora)
+			s.court.event_state_to_write().flags.append(nora)
 			if short:
-				EventState.edit_of(s).flags.append("c0_smuggling_cut")
+				s.court.event_state_to_write().flags.append("c0_smuggling_cut")
+				StoryWatch.settle(repo, s)
 			for host: String in [main, reserve]:
 				_at_day(_appear(host))
 				EnemyAi.step_day(repo, s)
@@ -138,7 +139,7 @@ func test_the_kings_ride_is_a_flag_of_the_story() -> void:
 		assert_not_null(events.open(scene, rides), scene)
 		var regiments := StateRecord.save_table(rides.regiments)
 		assert_not_null(events.apply_choice("ride", rides), scene)
-		assert_has(rides.event_state.flags, "spears_rode", scene)
+		assert_has(rides.court.event_state.flags, "spears_rode", scene)
 		assert_eq(StateRecord.save_table(rides.regiments), regiments, scene)
 
 
@@ -249,9 +250,9 @@ func test_the_field_is_whose_it_was() -> void:
 		before_each()
 		_crossed()
 		if who == "king":
-			EventState.edit_of(s).flags.append("spears_rode")
+			s.court.event_state_to_write().flags.append("spears_rode")
 		if who == "west":
-			EventState.edit_of(s).flags.append("nora_west")
+			s.court.event_state_to_write().flags.append("nora_west")
 		_all_home()
 		assert_eq(_beat_of([_field_lost_to(codes[who])]), want[who], who)
 	var hers := _noras()
@@ -314,15 +315,15 @@ func test_the_chest_is_found_by_a_king_who_beat_them_with_the_road_open() -> voi
 		for closed: bool in [true, false]:
 			before_each()
 			if closed:
-				EventState.edit_of(s).flags.append("c0_smuggling_cut")
+				s.court.event_state_to_write().flags.append("c0_smuggling_cut")
 			_crossed()
 			if beaten:
 				s.ai_hosts[main].field_lost_day = 610
-			EventState.edit_of(s).scheduled = [EventState.Beat.new("war_04tm", s.tick)]
+			s.court.event_state_to_write().scheduled = [EventState.Beat.new("war_04tm", s.tick)]
 			var sys := EventSystem.new(repo)
 			sys.roll(s)
 			sys.apply_choice("feast", s)
-			assert_eq(PendingEvent.id_of(s.pending_event), CHEST if beaten and not closed else "",
+			assert_eq(PendingEvent.id_of(s.court.pending_event), CHEST if beaten and not closed else "",
 				"beaten: %s, the road closed: %s" % [beaten, closed])
 
 
@@ -330,11 +331,11 @@ func test_only_the_chest_left_whole_is_kept_as_evidence() -> void:
 	for choice: String in ["keep", "spend", "show"]:
 		var t := s.copy()
 		var sys := EventSystem.new(repo)
-		EventState.edit_of(t).scheduled = [EventState.Beat.new(CHEST, t.tick)]
+		t.court.event_state_to_write().scheduled = [EventState.Beat.new(CHEST, t.tick)]
 		sys.roll(t)
 		sys.apply_choice(choice, t)
-		assert_has(t.event_state.flags, "war_silver_found", choice)
-		assert_eq("war_chest_kept" in t.event_state.flags, choice == "keep", choice)
+		assert_has(t.court.event_state.flags, "war_silver_found", choice)
+		assert_eq("war_chest_kept" in t.court.event_state.flags, choice == "keep", choice)
 
 
 ## --- every answer --------------------------------------------------------------------
@@ -349,8 +350,8 @@ func test_every_variant_plays_to_every_answer() -> void:
 		EventEffects.apply(laws, start, repo)
 		for id: String in SPEARS + AFTER + [CHEST]:
 			var opened := EventSystem.new(repo)
-			EventState.edit_of(start).scheduled = [EventState.Beat.new(id, start.tick)]
-			start.pending_event = null
+			start.court.event_state_to_write().scheduled = [EventState.Beat.new(id, start.tick)]
+			start.court.close_event()
 			var offered := opened.roll(start).choices
 			assert_between(offered.size(), 3, 4, id)
 			for c in offered:
@@ -362,7 +363,7 @@ func test_every_variant_plays_to_every_answer() -> void:
 				assert_false(TemplateVoicer.line_for(repo, "event_%s_%s" % [id, choice], [], t.tick).contains("[missing"),
 					"%s %s has its outcome line" % [id, choice])
 				var one_of: Array = ["spears_rode", "spears_home", "spears_parley"] if id in SPEARS else OUTCOMES if id in AFTER else ["war_silver_found"]
-				assert_eq(one_of.filter(func(f: String) -> bool: return f in t.event_state.flags).size(), 1, "%s %s" % [id, choice])
+				assert_eq(one_of.filter(func(f: String) -> bool: return f in t.court.event_state.flags).size(), 1, "%s %s" % [id, choice])
 	for c in repo.chapter_event_choices:
 		if c.event_id in SPEARS + AFTER + [CHEST]:
 			assert_has(answered, "%s/%s" % [c.event_id, c.choice_id], "offered under some law")

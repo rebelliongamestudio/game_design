@@ -330,7 +330,7 @@ func test_ai_sees_only_what_is_in_sight() -> void:
 func test_think_sets_a_target_and_marches_the_whole_host_at_once() -> void:
 	var s := _field(_appear(_host("main")))
 	var host := _host("main")
-	var couriers := s.couriers.size()
+	var couriers := s.post.couriers.size()
 	EnemyAi.think(repo, s, host)
 	var mind: HostMind = s.ai_hosts[host]
 	assert_eq(String(mind.mode), "ADVANCE")
@@ -342,7 +342,7 @@ func test_think_sets_a_target_and_marches_the_whole_host_at_once() -> void:
 		var e: Regiment = s.foes[c]
 		assert_eq(String(e.order), ArmySystem.ORDER_MARCH, c + " marches")
 		assert_eq(Vector2i(int(e.dest_x_m), int(e.dest_y_m)), to, c + " for the target")
-	assert_eq(s.couriers.size(), couriers, "no courier: the commander is in the column")
+	assert_eq(s.post.couriers.size(), couriers, "no courier: the commander is in the column")
 
 
 func test_think_picks_what_rank_picks_over_every_candidate() -> void:

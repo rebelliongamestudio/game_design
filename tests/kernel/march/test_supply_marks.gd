@@ -158,7 +158,7 @@ func test_a_brigand_on_a_regiments_road_shows_in_its_line_and_robs_its_day() -> 
 	state.town_stock[town] = TownStock.new(100000, 0, 0)
 	TownStores.sync_metrics(repo, state)
 	var send := ArmyStores.day_bite(ArmyStores.supply_use(repo, Units.row(repo, target), state), 5)
-	SupplyLines.day_step(repo, state)
+	SupplyLines.day_step(repo, state, state.post.couriers)
 	@warning_ignore("integer_division")
 	assert_eq(int(state.regiments[target].supplies), send * (1000 - road.loss_permille) / 1000)
 	# in thousandths, exact: the carried remainder holds the rest of send × keep

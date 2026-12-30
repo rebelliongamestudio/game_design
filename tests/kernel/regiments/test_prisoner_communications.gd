@@ -44,19 +44,19 @@ func test_production_offer_needs_return_delivery_before_consent() -> void:
 	assert_eq(state.to_dict(), before)
 	var offered := _act("PRISONER_PROPOSE", proposal)
 	assert_true(offered.ok, str(offered.to_dict()))
-	assert_eq(state.couriers.size(), 1)
+	assert_eq(state.post.couriers.size(), 1)
 	assert_eq(PrisonerProposal.find(state, "ransom52").valuation.asking_gold, 600)
 	var fee := 1 + CourierKind.fee_of(repo, CourierKind.ORDINARY)
 	assert_eq(int(state.metrics.treasury), 100 - fee)
 	_day()
-	assert_eq(state.couriers.size(), 1, "The same physical rider carries the response")
+	assert_eq(state.post.couriers.size(), 1, "The same physical rider carries the response")
 	assert_false(PrisonerProposal.find(state, "ransom52").consents.has(buyer))
 	assert_eq(_view().status, "proposed")
 	assert_false(_view().consents.has(buyer))
-	var preview := CourierArrivals.ride_ahead(repo, state, state.couriers[0])
+	var preview := CourierArrivals.ride_ahead(repo, state, state.post.couriers[0])
 	assert_false(preview.points.is_empty())
 	_day()
-	assert_eq(state.couriers.size(), 0)
+	assert_eq(state.post.couriers.size(), 0)
 	assert_true(PrisonerProposal.find(state, "ransom52").consents[buyer])
 	assert_eq(_view().status, "accepted")
 	assert_eq(int(state.metrics.treasury), 100 - fee)
@@ -137,8 +137,8 @@ func test_last_holder_gate_is_atomic_and_failed_custody_keeps_fees() -> void:
 	_move("holder2", 2000)
 	var issued := _act("PRISONER_SETTLE", {"proposal_id": proposal.id})
 	assert_true(issued.ok, str(issued.to_dict()))
-	assert_eq(state.couriers.size(), 2)
-	var slow: Courier = state.couriers[1]
+	assert_eq(state.post.couriers.size(), 2)
+	var slow: Courier = state.post.couriers[1]
 	slow.path = [[500000, 0, "road"], [2000, 0, "road"]]
 	_day()
 	assert_eq(int(PrisonerBatch.find(state, batch_id).nobles), 60, "First command releases nobody")
@@ -147,7 +147,7 @@ func test_last_holder_gate_is_atomic_and_failed_custody_keeps_fees() -> void:
 	PrisonerBatch.edit_of(state, second).holder_code = "holder"
 	var paid := int(state.metrics.treasury)
 	for i: int in 20:
-		if state.couriers.is_empty():
+		if state.post.couriers.is_empty():
 			break
 		_day()
 	assert_eq(_view("release").status, "failed")
@@ -178,8 +178,8 @@ func test_batching_pays_one_rider_and_ordinary_foe_orders_stay_forbidden() -> vo
 	var funds := int(state.metrics.treasury)
 	assert_true(_act("PRISONER_PROPOSE", _proposal("two")).ok)
 	assert_eq(int(state.metrics.treasury), funds - 1)
-	assert_eq(state.couriers.size(), 1)
-	assert_eq(state.couriers[0].orders.size(), 2)
+	assert_eq(state.post.couriers.size(), 1)
+	assert_eq(state.post.couriers[0].orders.size(), 2)
 	_day()
 	_day()
 	assert_eq(_view("one").status, "accepted")
@@ -209,13 +209,13 @@ func test_last_holder_success_releases_both_sides_once_after_moving_target() -> 
 	_move("holder", 1000)
 	_move("holder2", 2000)
 	assert_true(_act("PRISONER_SETTLE", {"proposal_id": proposal.id}).ok)
-	state.couriers[1].path = [[500000, 0, "road"], [2000, 0, "road"]]
+	state.post.couriers[1].path = [[500000, 0, "road"], [2000, 0, "road"]]
 	_day()
 	assert_eq(PrisonerProposal.find(state, "release").communications.fulfillment.delivered, ["holder"] as Array[String])
 	assert_eq(int(state.military_cohorts.source.released), 0)
 	assert_eq(int(state.military_cohorts.source2.released), 0)
 	_move("holder2", 3000)
-	var rider: Courier = state.couriers[0]
+	var rider: Courier = state.post.couriers[0]
 	var before := rider.to_dict()
 	CourierArrivals.ride_ahead(repo, state, rider)
 	assert_eq(rider.to_dict(), before, "Moving-target preview is read-only")
@@ -229,7 +229,7 @@ func test_last_holder_success_releases_both_sides_once_after_moving_target() -> 
 	assert_eq(int(state.military_cohorts.source2.released), 10)
 	assert_null(_view("release").result)
 	for i: int in 20:
-		if state.couriers.is_empty():
+		if state.post.couriers.is_empty():
 			break
 		_day()
 	assert_eq(_view("release").result.released, 20)
@@ -267,7 +267,7 @@ func test_return_leg_expiry_cannot_publish_response_or_receipt() -> void:
 	_day()
 	repo.balance.courier_max_days = 0
 	_day()
-	assert_eq(state.couriers.size(), 0)
+	assert_eq(state.post.couriers.size(), 0)
 	assert_false(PrisonerProposal.find(state, "ransom52").consents.has(buyer))
 	assert_eq(_view().status, "unconfirmed")
 	assert_eq(PrisonerProposal.find(state, "ransom52").communications.offers[buyer].phase, "failed")
@@ -280,7 +280,7 @@ func test_return_leg_expiry_cannot_publish_response_or_receipt() -> void:
 	assert_eq(int(state.military_cohorts.source.released), 10)
 	repo.balance.courier_max_days = 0
 	_day()
-	assert_eq(state.couriers.size(), 0)
+	assert_eq(state.post.couriers.size(), 0)
 	assert_null(_view("receipt").result)
 	assert_eq(_view("receipt").status, "unconfirmed")
 	assert_eq(PrisonerProposal.find(state, "receipt").communications.fulfillment.phase, "failed")
@@ -310,7 +310,7 @@ func test_ransom_checks_actual_payer_funds_for_every_responding_holder() -> void
 	var proposal := _proposal("multiple")
 	proposal.batches.append({"batch_id": second, "count": 10, "wounded_count": 0})
 	assert_true(_act("PRISONER_PROPOSE", proposal).ok)
-	assert_eq(state.couriers.size(), 2)
+	assert_eq(state.post.couriers.size(), 2)
 	_day()
 	_day()
 	assert_eq(_view("multiple").status, "accepted")
@@ -322,7 +322,7 @@ func test_undelivered_offer_returns_failure_without_fabricating_rejection() -> v
 	_day()
 	assert_false(PrisonerProposal.find(state, "ransom52").consents.has(buyer))
 	assert_eq(_view().status, "proposed", "The delivery failure is still on its return leg")
-	assert_eq(state.couriers.size(), 1)
+	assert_eq(state.post.couriers.size(), 1)
 	repo.balance.courier_max_days = 100
 	_day()
 	assert_false(PrisonerProposal.find(state, "ransom52").consents.has(buyer))
@@ -352,10 +352,10 @@ func test_later_response_preserves_another_partys_delivery_failure() -> void:
 	var proposal := _proposal("partial")
 	proposal.batches.append({"batch_id": second, "count": 10, "wounded_count": 0})
 	assert_true(_act("PRISONER_PROPOSE", proposal).ok)
-	var failed_realm := String(state.couriers[0].first().realm)
-	var accepted_realm := String(state.couriers[1].first().realm)
+	var failed_realm := String(state.post.couriers[0].first().realm)
+	var accepted_realm := String(state.post.couriers[1].first().realm)
 	repo.balance.courier_max_days = 1
-	state.couriers[0].days = 1
+	state.post.couriers[0].days = 1
 	_day()
 	_day()
 	assert_eq(_view("partial").status, "unconfirmed")

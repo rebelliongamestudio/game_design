@@ -7,8 +7,7 @@ extends StateRecord
 
 var kind := ""  ## a row of data/army/hazard_kinds.csv
 ## The message of the name: the map pack's mirrored cell (map.hazard.*) or, of one the kernel
-## laid, hazard.label.*. An older save holds a pack's name as its English String. A reader
-## nests it, never String() it.
+## laid, hazard.label.*. A reader nests it, never String() it.
 var label: Variant = ""
 var cells: Array[int] = []
 var start := 0  ## the first month it holds

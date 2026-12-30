@@ -85,7 +85,7 @@ func test_a_regiment_in_the_field_is_offered_a_camp() -> void:
 	__open()
 	assert_eq(_menu.get_item_index(ArmyOrderMenu.ROW_BASE + 1), -1, "nothing to train in or to take down")
 	await __press(0, "order.army.camp.label")
-	assert_true(session.kernel.state.couriers.any(func(c: Courier) -> bool:
+	assert_true(session.kernel.state.post.couriers.any(func(c: Courier) -> bool:
 		return c.target == _code and c.first().action_code == CampOrders.PITCH))
 
 

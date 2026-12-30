@@ -479,7 +479,7 @@ func test_a_raid_on_the_day_loop_is_told_in_the_field_report() -> void:
 	Play.day(engine, s, true)
 	assert_eq(engine.outside.raids.map(func(told: RaidTold) -> bool: return told is RaidBegun), [true], "the raid begins")
 	assert_gt(int(s.ai_hosts[h].plunder) + _supplies(s, h), 0, "it took something")
-	var letters: Array = s.missives.filter(func(m: Missive) -> bool: return m.kind == "battle")
+	var letters: Array = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "battle")
 	assert_eq(letters.size(), 1, "one field report")
 	if letters.is_empty():
 		return

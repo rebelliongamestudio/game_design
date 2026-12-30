@@ -67,7 +67,7 @@ func test_every_month_with_an_army_in_the_field_adds_up() -> void:
 		var before := __figures(s)
 		var report: TickReport = null
 		for day in Calendar.DAYS_PER_TICK:
-			s.pending_event = null
+			s.court.close_event()
 			if day == 10:
 				Purses.move(s, "treasury", -80.0, "a gift", true)
 			if day == 15:

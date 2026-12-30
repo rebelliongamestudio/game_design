@@ -27,7 +27,7 @@ func test_a_task_arrives_at_once_and_a_retry_is_inert() -> void:
 	assert_true(out.ok)
 	if not out.ok: return
 	assert_eq(int(f.state.metrics.treasury), 99)
-	assert_eq(f.state.couriers.size(), 0)
+	assert_eq(f.state.post.couriers.size(), 0)
 	assert_eq(BattleTaskSystem.current(f.state, f.a).request.task, "flank")
 	assert_null(BattleTaskSystem.current(f.state, f.b))
 	var saved := SuiteData.reloaded(f.state)
@@ -71,9 +71,9 @@ func test_shared_courier_replaces_on_receipt_only_and_keeps_unit_b_untouched() -
 	var f := _fixture()
 	WarrantRider.send(f.repo, f.state, _request(f, "first"))
 	WarrantRider.send(f.repo, f.state, _request(f, "second", "defend"))
-	assert_eq(f.state.couriers.size(), 1)
+	assert_eq(f.state.post.couriers.size(), 1)
 	var saved := SuiteData.reloaded(f.state)
-	assert_eq(CourierArrivals.deliver(f.repo, saved, saved.couriers[0]).what, "delivered")
+	assert_eq(CourierArrivals.deliver(f.repo, saved, saved.post.couriers[0]).what, "delivered")
 	assert_eq(BattleTaskSystem.current(saved, f.a).request.id, "second")
 	assert_null(BattleTaskSystem.current(saved, f.b))
 	assert_eq(saved.battle.unit_tasks[f.a].orders.first.status, "replaced")
@@ -143,7 +143,7 @@ func test_a_cancellation_on_the_road_blocks_the_older_warrant_after_json() -> vo
 	WarrantRider.send(f.repo, f.state, _cancel(f, "cancel"))
 	assert_eq(BattleTaskSystem.current(f.state, f.a).request.id, "active", "not before it is received")
 	var saved := SuiteData.reloaded(f.state)
-	var courier: Courier = saved.couriers[0].clone()
+	var courier: Courier = saved.post.couriers[0].clone()
 	courier.orders = [CourierOrder.UnitWarrant.new("cancel")]
 	assert_eq(CourierArrivals.deliver(f.repo, saved, courier).what, "delivered")
 	assert_null(BattleTaskSystem.current(saved, f.a))
@@ -162,7 +162,7 @@ func test_a_cancellation_is_paid_for_and_a_later_task_arrives() -> void:
 	if not Msg.is_ok(actions.validate(_cancel(f, "empty"), f.state)): return
 	assert_true(actions.execute(_cancel(f, "empty"), f.state).ok)
 	assert_eq(int(f.state.metrics.treasury), 99)
-	assert_eq(f.state.couriers.size(), 0)
+	assert_eq(f.state.post.couriers.size(), 0)
 	assert_null(BattleTaskSystem.current(f.state, f.a))
 	var before: Dictionary = f.state.to_dict()
 	var conflicting := _cancel(f, "empty")
@@ -236,7 +236,7 @@ func test_cancellation_is_received_when_the_actual_courier_finishes_riding() -> 
 	BattleTaskSystem.deliver_task(f.repo, f.state, "old")
 	WarrantRider.send(f.repo, f.state, _cancel(f, "riding"))
 	var saved := SuiteData.reloaded(f.state)
-	var courier: Courier = saved.couriers[0]
+	var courier: Courier = saved.post.couriers[0]
 	# Resume the saved rider at the recipient after his final road segment.
 	courier.x_m = courier.aim_x_m
 	courier.y_m = courier.aim_y_m
@@ -245,7 +245,7 @@ func test_cancellation_is_received_when_the_actual_courier_finishes_riding() -> 
 	var events := CourierArrivals.ride_day(f.repo, saved)
 	assert_eq(events.size(), 1)
 	assert_eq(events[0].what, "delivered")
-	assert_eq(saved.couriers.size(), 0)
+	assert_eq(saved.post.couriers.size(), 0)
 	assert_null(BattleTaskSystem.current(saved, f.a))
 	assert_eq(saved.battle.unit_tasks[f.a].orders.old.status, "cancelled")
 

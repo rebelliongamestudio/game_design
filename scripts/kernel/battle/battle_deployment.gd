@@ -6,7 +6,7 @@ extends RefCounted
 
 
 ## The stand-off rules a FIELD battle begun under it: one with the `standoff` flag, or not yet
-## fought (a battle already fighting with no flag is a save from before it).
+## fought.
 static func standoff_on(repo: DataRepository, battle: Battle) -> bool:
 	return int(repo.bal("battle_standoff_days")) > 0 and battle.town == "" \
 		and (battle.ground.standoff or battle.rounds == 0)

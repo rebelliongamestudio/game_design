@@ -110,13 +110,13 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				if loan != null:
 					results.append_array(__answer_loan(data, state, loan, p[1]))
 			"schedule":
-				EventState.edit_of(state).schedule(p[1], state.tick + int(p[2]))
+				state.court.event_state_to_write().schedule(p[1], state.tick + int(p[2]))
 				results.append(Effect.Deed.new("schedule", p[1]))
 			"schedule_day":
 				# schedule_day:<id>:<days> — a beat of the chapter opens on a day and not with
 				# a month's council: so many days from today, or sooner where its row waits
 				# for something and that holds (StoryEvent.awaits)
-				EventState.edit_of(state).schedule_day(p[1], state.absolute_day(), int(p[2]))
+				state.court.event_state_to_write().schedule_day(p[1], state.absolute_day(), int(p[2]))
 				results.append(Effect.Deed.new("schedule", p[1]))
 			"await":
 				# await:<id> — the same for a beat that opens only once what its row waits
@@ -124,7 +124,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				if data.events_by_id.has(p[1]) and data.events_by_id[p[1]].awaits == "":
 					push_error("EventEffects: the row of %s waits for nothing" % p[1])
 					continue
-				EventState.edit_of(state).schedule_day(p[1], state.absolute_day(), EventState.Beat.NO_LAST_DAY)
+				state.court.event_state_to_write().schedule_day(p[1], state.absolute_day(), EventState.Beat.NO_LAST_DAY)
 				results.append(Effect.Deed.new("schedule", p[1]))
 			"branch":
 				# branch:<branch_id> — a scripted chapter's fork
@@ -149,7 +149,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 					push_error("EventEffects: branch %s matched no rule" % p[1])
 				elif taken.event_id != "":
 					# the scene it leads to says what decided it
-					EventState.edit_of(state).schedule(taken.event_id, state.tick + taken.ticks,
+					state.court.event_state_to_write().schedule(taken.event_id, state.tick + taken.ticks,
 						{} if Msg.is_ok(verdict) else verdict)
 					results.append(Effect.Deed.new("branch", taken.event_id))
 			"bond":
@@ -159,7 +159,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				results.append(Effect.Deed.new("bond", "", "", Msg.make("outcome.bond.written")))
 			"flag":
 				Deeds.note_flag(data, state, p[1])
-				EventState.edit_of(state).raise_flag(p[1])
+				state.court.event_state_to_write().raise_flag(p[1])
 				results.append(Effect.Deed.new("flag", p[1]))
 			"hazard":
 				# hazard:<kind> — the kind laid over the player realm's manors
@@ -237,7 +237,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 			"clear_flag":
 				# clear_flag:<name> — a standing fact has stopped being true
 				# (a danger that has passed).
-				EventState.edit_of(state).drop_flag(p[1])
+				state.court.event_state_to_write().drop_flag(p[1])
 				results.append(Effect.Deed.new("clear_flag", p[1]))
 			"learn":
 				# learn:<who>:<fact>:<credibility> — a person is told a fact of
@@ -453,6 +453,11 @@ static func send_decree(repo: DataRepository, state: GameState, effects: Array[E
 		effects.append_array(apply(d.cost_ops, state, repo,
 			Msg.make("outcome.decree.cost", {"law": law}), d.line_of("cost_ops"), adviser))
 	var sent := LawDecrees.decree(repo, state, law, value)
+	if not again:   # what TriggerDsl's action_since=LAW_<law> and LAW_<law>_raised read
+		var story := state.court.event_state_to_write()
+		story.note_action("LAW_" + law, state.tick)
+		if LawSystem.as_number(repo, law, LawRule.canonical(repo, law, value)) > LawSystem.as_number(repo, law, was):
+			story.note_action("LAW_%s_raised" % law, state.tick)
 	var n := sent.size()
 	__pay(state, effects, -float(n * CourierKind.fee_of(repo, CourierKind.ORDINARY)),
 		Msg.make("outcome.decree.couriers", {"n": n, "law": law}))

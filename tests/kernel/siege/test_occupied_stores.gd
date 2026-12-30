@@ -124,7 +124,7 @@ func test_a_taken_town_hands_its_stores_to_the_host_once() -> void:
 	_assert_metrics_are_the_towns(s)
 	assert_true(s.purse_month["strategic"].lines.any(
 		func(line: Variant) -> bool: return Msg.key_of(line.reason) == "world.month.town_lost"), "told in the purse")
-	SupplyLines.day_step(repo, s)
+	SupplyLines.day_step(repo, s, s.post.couriers)
 	TownStores.reconcile(repo, s)
 	assert_eq(s.occupations[town].stores, 1000, "handed once")
 
@@ -170,7 +170,7 @@ func test_a_line_from_a_taken_town_is_cancelled_that_day() -> void:
 	line.state = SupplyLines.FLOWING
 	s.march.set_line(crown_unit, line)
 	_fall(s)
-	var said := SupplyLines.day_step(repo, s).filter(
+	var said := SupplyLines.day_step(repo, s, s.post.couriers).filter(
 		func(e: RegimentNews) -> bool: return e.regiment == crown_unit)
 	assert_eq(said.map(func(e: RegimentNews) -> String: return e.kind), ["cancelled"])
 	assert_false(s.march.supply_lines.has(crown_unit))

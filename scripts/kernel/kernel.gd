@@ -317,23 +317,23 @@ func __announce_letters(kind: StringName) -> void:
 	if kind in __UNTOLD:
 		__letters_told = __letters_before_the_day()
 	elif state.day_resolution == null:
-		while __letters_told < state.next_missive_id:
+		while __letters_told < state.post.next_missive_id:
 			__letters_told += 1
 			__tell(KernelEvent.LetterCame.new(__letters_told))
 
 ## The `courier_set_out` events of those whose first day on the road is still to come, each once: with the command
 ## that sent them, or with the day that did; as a reign begins, of all who wait.
 func __announce_couriers() -> void:
-	if state == null or __day_running or __day_ended != null or __couriers_told == state.next_courier_id:
+	if state == null or __day_running or __day_ended != null or __couriers_told == state.post.next_courier_id:
 		return
 	for ride in CourierSystem.setting_out(data, state, __couriers_told):
 		__tell(KernelEvent.OfCourier.new(ride))
-	__couriers_told = state.next_courier_id
+	__couriers_told = state.post.next_courier_id
 
 ## The last letter there was as the day under way began, or now when none is.
 func __letters_before_the_day() -> int:
 	var day := state.day_resolution
-	return day.journal.start.missive_id if day != null and day.journal.start != null else state.next_missive_id
+	return day.journal.start.missive_id if day != null and day.journal.start != null else state.post.next_missive_id
 
 
 # --- The write seal -------------------------------------------------------------
@@ -452,7 +452,7 @@ func __load_campaign(path: String) -> Result:
 		return Result.NO_SAVE
 	# The save names its world. Swap the pack in before the state goes live,
 	# and refuse rather than silently drop the player into a different map
-	# than the one they saved in. Pre-map_id saves ("") keep the default.
+	# than the one they saved in. A reign with no map named ("") keeps the default.
 	var previous_map := data.map_id
 	if loaded.map_id != "" and loaded.map_id != data.map_id:
 		if not MapPackLoader.load_map(data, loaded.map_id):
@@ -473,8 +473,6 @@ func __load_campaign(path: String) -> Result:
 	ForeignCourts.ensure(data, state)
 	DevelopmentSystem.ensure(data, state)
 	KnowledgeBase.ensure(data, state)
-	Hazards.ensure(data, state)
-	LawSystem.ensure(data, state)  # a save from before the laws
 	return Result.OK
 
 ## Ends the reign: no state, no engine, no report.
@@ -648,7 +646,7 @@ func __try_execute(req: ActionRequest) -> OrderOutcome:
 	var err := engine.actions.validate(req, state)
 	if not Msg.is_ok(err):
 		return OrderOutcome.refused(req.action_code, err)
-	var known := state.event_state.last_action_tick.duplicate()
+	var known := state.court.event_state.last_action_tick.duplicate()
 	var outcome := engine.actions.execute(req, state)
 	engine.events.withdraw_settled(state)
 	__changed = true
@@ -697,7 +695,7 @@ func __hear(speaker: String, text: String, heard_by: Array) -> bool:
 ## ResponseValidator read it): the kernel applies its actions, world deltas and court
 ## reaction through OrderPipeline. Replies OrderPipeline.apply_order's result.
 func __apply_order(answer: CourtAnswer) -> OrderPipeline.Done:
-	var known := state.event_state.last_action_tick.duplicate()
+	var known := state.court.event_state.last_action_tick.duplicate()
 	var out := OrderPipeline.apply_order(data, state, engine, answer, "order")
 	engine.events.withdraw_settled(state)
 	__changed = true
