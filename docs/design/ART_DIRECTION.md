@@ -123,6 +123,7 @@ How a picture is made is in `assets/imagegen/README.md`. How a model is made and
 ## Lines and marks
 
 - **Lines rank by pattern and weight, not by colour alone.** A tool never borrows the map's line language.
+- **The provinces' line lightens from far out.** Near, it is broad and dark enough to be found on sharp ground; where the whole land is in sight it grows thinner and fainter, gradually, so that its dashes do not cover the land. The realms' borders keep their weight at every distance.
 - **A mark on the map is ink, not a badge.** A battle's, far out, is two crossed swords in ink with a thin pale line round them, one for the whole battle.
 - **The object is its own label.** Nothing floats over a piece on the map except a hammer that strikes over a camp going up, a pick over one coming down, and the strength bar in a battle: thin, in the realm's hue, its length the unit's men, with a mark at what it brought. It never tells more of a foe than the crown's estimate, and no warning on it rests on colour alone. No counters and no numbers; what a piece is and how else it fares live in its card. Lettering shows only at the zoom where it helps.
 - **Figures near, symbols far, never neither.** Far out, where the map opens, land units are ink symbols; nearer they are the physical miniatures (`map3d_unit_symbol_*` in `data/screens/map3d/balance.csv`). A figure keeps one size in the world: it is not grown to be seen from far away.

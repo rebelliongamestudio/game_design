@@ -14,6 +14,9 @@
 // along UV.y (raised to `fade_power`), and `use_vertex_colour` takes the
 // colour from the mesh's COLOR (one mesh, each kingdom its own) with
 // colour_a's alpha.
+// A line that would crowd the land from far out eases with its distance from the
+// eye: whole up to `ease_from_m`, and from `ease_to_m` on `far_width_share` of its
+// width and `far_alpha_share` of its strength (both 1: the same at every distance).
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_draw_never, shadows_disabled, fog_disabled;
 
@@ -28,15 +31,24 @@ uniform float one_sided = 0.0;
 uniform float fade_across = 0.0;
 uniform float fade_power = 1.0;
 uniform float use_vertex_colour = 0.0;
+uniform float ease_from_m = 12000.0;
+uniform float ease_to_m = 22000.0;
+uniform float far_width_share = 1.0;
+uniform float far_alpha_share = 1.0;
 // 2 * tan(fov / 2) / viewport height: metres per screen px per metre away.
 uniform float px_per_dist = 0.001;
 
 varying float v_arc_px;
+varying float v_strength;
 
 void vertex() {
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	float m_per_px = length(world - CAMERA_POSITION_WORLD) * px_per_dist;
-	float reach = one_sided > 0.5 ? UV.y * width_px : 0.5 * width_px;
+	float away_m = length(world - CAMERA_POSITION_WORLD);
+	float m_per_px = away_m * px_per_dist;
+	float eased = smoothstep(ease_from_m, ease_to_m, away_m);
+	float wide_px = width_px * mix(1.0, far_width_share, eased);
+	v_strength = mix(1.0, far_alpha_share, eased);
+	float reach = one_sided > 0.5 ? UV.y * wide_px : 0.5 * wide_px;
 	VERTEX += NORMAL * (reach * m_per_px);
 	VERTEX.y += lift_px * m_per_px;
 	v_arc_px = UV.x / max(m_per_px, 0.0001);
@@ -55,7 +67,7 @@ void fragment() {
 		c = colour_b;
 	}
 	ALBEDO = c.rgb;
-	ALPHA = c.a;
+	ALPHA = c.a * v_strength;
 	if (edge_soft > 0.0) {
 		ALPHA *= smoothstep(0.0, edge_soft, 1.0 - abs(UV.y * 2.0 - 1.0));
 	}

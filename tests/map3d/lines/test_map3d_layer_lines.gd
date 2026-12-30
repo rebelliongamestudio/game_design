@@ -56,6 +56,20 @@ func test_a_dashed_line_wears_its_look_at_its_priority() -> void:
 	assert_gt(float(look.get_shader_parameter("dash_px")), 0.0, "the seam is dashed")
 
 
+## The provinces' line is whole where a few of them are in sight and lighter where the
+## whole land is; the realms' lines are the same at every distance.
+func test_only_the_provinces_line_is_lighter_from_far_out() -> void:
+	var seam := Map3DLayerLines.SEAM as ShaderMaterial
+	assert_between(float(seam.get_shader_parameter("far_width_share")), 0.01, 0.99)
+	assert_between(float(seam.get_shader_parameter("far_alpha_share")), 0.01, 0.99)
+	assert_gt(float(seam.get_shader_parameter("ease_from_m")), 4500.0, "whole at the middle heights")
+	assert_gt(float(seam.get_shader_parameter("ease_to_m")), float(seam.get_shader_parameter("ease_from_m")))
+	for look: ShaderMaterial in [Map3DLayerLines.KINGDOM_INK, Map3DLayerLines.KINGDOM_HALO, Map3DLayerLines.KINGDOM_BAND]:
+		for share in ["far_width_share", "far_alpha_share"]:
+			assert_string_contains(look.shader.code, "uniform float %s = 1.0;" % share)
+			assert_null(look.get_shader_parameter(share), "%s: %s" % [look.resource_path, share])
+
+
 func test_the_band_draws_one_sided_in_its_realms_colours() -> void:
 	var lines := _lines()
 	lines.lay("KingdomBand", Map3DBorders.ribbon_arrays([_line()], lines.ctx.height_at, [], true, [Color.RED]),
