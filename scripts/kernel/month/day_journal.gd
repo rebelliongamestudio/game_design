@@ -13,7 +13,7 @@ var arrivals: Array = []  ## codes, as ArmyMarch.untold_arrivals tells them
 var couriers: Array = []  ## CourierArrivals.ride_day's
 var battles: Array[BattleNews] = []  ## each with the `substep_index` it came in
 var sieges: Array[WarNews] = []  ## HostSieges.settle_day's
-var raids: Array = []  ## RaidSystem.settle_day's
+var raids: Array[WarNews] = []  ## RaidSystem.settle_day's
 var supply: Array = []  ## SupplyLines' of the day
 var conduct: Array = []  ## ArmyConduct.day_step's
 @export_group(UNLESS_AT_REST)

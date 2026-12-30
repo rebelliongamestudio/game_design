@@ -384,7 +384,7 @@ func test_routed_raider_pays_spoils_once_on_the_day() -> void:
 	assert_eq(paid.size(), 1, "the beaten host's spoils, told")
 	if paid.is_empty():
 		return
-	assert_eq(int(paid[0]["spoils"]), 900, "1800 x 500 / 1000")
+	assert_eq(paid[0].spoils, 900, "1800 x 500 / 1000")
 	assert_eq(float(s.metrics["strategic"]), strategic + 900.0)
 	var place := Words.text(NameAnswers.of(repo, s), BattleSystem.place_label(repo, s, ends[0].field))
 	assert_eq(Words.text(NameAnswers.of(repo, s), _last_log(s).reason), "spoils: %s routed at %s" % [Words.text(NameAnswers.of(repo, s), SiegeSystem.host_label(repo, s, h)), place])
@@ -454,8 +454,8 @@ func test_raid_is_deterministic_and_draws_no_random_number() -> void:
 	var ea: Array = []
 	var eb: Array = []
 	for d in 6:
-		ea.append_array(RaidSystem.settle_day(repo, a, []))
-		eb.append_array(RaidSystem.settle_day(repo, b, []))
+		ea.append_array(StateRecord.save_list(RaidSystem.settle_day(repo, a, [])))
+		eb.append_array(StateRecord.save_list(RaidSystem.settle_day(repo, b, [])))
 		a.day += 1
 		b.day += 1
 	assert_eq(a.rng.to_dict(), rng, "GameState.rng untouched")

@@ -15,7 +15,7 @@ func before_each() -> void:
 ## The lines of a day whose journal has the raids' `rows`.
 func __lines(rows: Array) -> Array:
 	var journal := DayJournal.new()
-	journal.raids = rows
+	journal.raids = WarNews.of_saved(rows)
 	return DayNews.lines(repo, null, DayEvents.of(journal, 40, [], []))
 
 

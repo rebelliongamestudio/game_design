@@ -498,7 +498,7 @@ func test_an_open_battle_window_follows_a_change_of_language() -> void:
 	var result := BattleView.Result.new()
 	result.told = KingReport.Told.new()
 	result.told.battle_id = 7
-	result.told.place = Msg.make("letter.the_field")
+	result.told.place = Msg.make("battle.report.the_field")
 	result.told.duration_days = 3
 	var reported: BattleView = Rows.fill(BattleView.new(), {"detailed_reports": [result]})
 	await _follows(battles.report_panel, func() -> void: battles.report_panel.show_view(reported))

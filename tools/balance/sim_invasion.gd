@@ -188,7 +188,8 @@ func _init() -> void:
 					int(e["gold"]), int(e["morale"]), (e["opinion"] as Array).size(), e["event_id"]])
 			elif k != "siege_begin":
 				lines.append("  SIEGE  %s %s%s" % [k, e.get("town", ""), " (%s)" % e["why"] if e.has("why") else ""])
-		for e: Dictionary in engine.day_raid:
+		for told in engine.day_raid:
+			var e := told.to_dict()
 			match String(e.get("kind", "")):
 				"raid_begin":
 					lines.append("  RAID   %s begins at %s" % [e["host"], e["place"]])
