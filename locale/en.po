@@ -28054,6 +28054,9 @@ msgstr "Sixty years · one crown · {count} seats at the table"
 msgid "ui.menu.unsaved"
 msgstr "This reign is not saved. Save Game keeps it."
 
+msgid "ui.menu.unsaved_load"
+msgstr "Loading drops what is not saved."
+
 msgid "ui.military.awaiting"
 msgstr "Unknown; awaiting a report"
 

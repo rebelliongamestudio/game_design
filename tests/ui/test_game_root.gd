@@ -549,6 +549,7 @@ func test_pause_menu_save_then_load_resumes_at_court() -> void:
 	r.current_screen.start_requested.emit()
 	await wait_process_frames(2)
 	session.menu_requested.emit()
+	_menu_btn(r, "LoadGame").pressed.emit()   # the new reign is unsaved: this asks
 	_menu_btn(r, "LoadGame").pressed.emit()
 	await wait_process_frames(2)
 	assert_eq(r.state, GameShell.State.COURT, "a clean save resumes at court")

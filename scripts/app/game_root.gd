@@ -312,7 +312,8 @@ func _build_pause_menu() -> void:
 	var col := _pause_menu.get_node("Panel/Col")
 	(col.get_node("Resume") as Button).pressed.connect(toggle_pause_menu)
 	(col.get_node("SaveGame") as Button).pressed.connect(_on_menu_save)
-	(col.get_node("LoadGame") as Button).pressed.connect(load_saved_reign)
+	var load_row := col.get_node("LoadGame") as Button
+	load_row.pressed.connect(__press_to_load.bind(load_row))
 	var restart := col.get_node("Restart") as Button
 	restart.pressed.connect(__press_to_leave.bind(restart, restart_reign))
 	_pause_status = col.get_node("Status")
@@ -322,7 +323,7 @@ func _build_pause_menu() -> void:
 		col.add_child(b)
 		col.move_child(b, col.get_node("KeyNote").get_index())
 	for b: Button in col.find_children("*", "Button", false, false):
-		if b != restart and b != __quit:
+		if b != load_row and b != restart and b != __quit:
 			b.pressed.connect(__ask_no_more)
 	__dev_tools = load("res://scenes/panels/dev_tools.tscn").instantiate()
 	__dev_tools.event_opened.connect(__hear_opened_event)
@@ -455,16 +456,17 @@ func quit_button() -> Button:
 
 # --- Leaving a reign ----------------------------------------------------------
 # A reign that holds what its save does not is ended only by a second press on the
-# same row: Restart, Quit to Desktop, or the window's own close. The first press
-# says so, with Save Game beside it.
+# same row: Load Game, Restart, Quit to Desktop, or the window's own close. The
+# first press says so.
 
 ## Ends the program. A test puts its own here.
 var quit_now: Callable = func() -> void: get_tree().quit()
-## The pause menu's Quit row; whichever of it and Restart waits for its second
-## press, and the words it had.
+## The pause menu's Quit row; whichever row waits for its second press, the words
+## it had, and the status line that asked.
 var __quit: Button
 var __asked: Button
 var __asked_words := ""
+var __asked_line := Msg.ok()
 
 func __quit_game() -> void:
 	tools.leave_war_room(quit_now)
@@ -473,8 +475,17 @@ func __quit_game() -> void:
 func __would_lose() -> bool:
 	return state != State.MENU and session.kernel.unsaved and not session.kernel.court.is_crown_lost()
 
-## A press on `button`, which ends the reign by `leave`.
-func __press_to_leave(button: Button, leave: Callable) -> void:
+## The pause menu's Load Game. With no save there is nothing to ask about: the load says why.
+## The line is its own: there is one save, and Save Game would overwrite what is to be loaded.
+func __press_to_load(button: Button) -> void:
+	if FileAccess.file_exists(session.save_path):
+		__press_to_leave(button, load_saved_reign, "ui.menu.unsaved_load")
+		return
+	__ask_no_more()
+	load_saved_reign()
+
+## A press on `button`, which ends the reign by `leave`; `line` is what the first press says.
+func __press_to_leave(button: Button, leave: Callable, line := "ui.menu.unsaved") -> void:
 	var asked := __asked == button
 	__ask_no_more()
 	if asked or not __would_lose():
@@ -483,7 +494,8 @@ func __press_to_leave(button: Button, leave: Callable) -> void:
 	__asked = button
 	__asked_words = button.text
 	button.text = Words.say(null, null, "ui.dossier.press_again", {"order": __asked_words})
-	__say_in_pause(Msg.make("ui.menu.unsaved"))
+	__asked_line = Msg.make(line)
+	__say_in_pause(__asked_line)
 
 ## Takes the question back: another row is pressed, or the menu shuts or opens.
 func __ask_no_more() -> void:
@@ -491,7 +503,7 @@ func __ask_no_more() -> void:
 		return
 	__asked.text = __asked_words
 	__asked = null
-	if _pause_said == Msg.make("ui.menu.unsaved"):
+	if _pause_said == __asked_line:
 		__say_in_pause(Msg.ok())
 
 ## The window's close (its button, or the system's quit key) is Quit to Desktop by
