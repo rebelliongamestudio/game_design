@@ -297,14 +297,14 @@ func _grid(wall: int) -> MarchPath:
 	bytes.fill(20)
 	for y in 4:
 		bytes[y * 9 + 4] = wall
-	return MarchPath.build(repo, 9, 5, 1000, bytes)
+	return MarchPath._build(repo, 9, 5, 1000, bytes)
 
 
 func test_one_barrier_bar_lies_across_a_march_over_a_scarp() -> void:
 	var pad: float = LookTables.number("war_slope_bar_pad_cells")
 	LookTables.numbers["war_slope_bar_pad_cells"] = 0.75   # the hand-computed lengths below
 	repo.balance["army_march_grid_px"] = 4
-	MarchPath.use(repo, _grid(150))
+	MarchPath._use(repo, _grid(150))
 	var from := MapCoords.metres_to_pack(repo, Vector2i(1500, 2500))
 	var to := MapCoords.metres_to_pack(repo, Vector2i(7500, 2500))
 	# the router goes round the wall's foot: (1500, 2500) -> (4500, 4500) -> (7500, 2500)
@@ -335,7 +335,7 @@ func test_a_bar_at_a_grazed_corner_sits_on_the_crayon_by_the_graze() -> void:
 	bytes.resize(45)
 	bytes.fill(20)
 	bytes[2 * 9 + 4] = 150   # only cell (4, 2)
-	MarchPath.use(repo, MarchPath.build(repo, 9, 5, 1000, bytes))
+	MarchPath._use(repo, MarchPath._build(repo, 9, 5, 1000, bytes))
 	var from := MapCoords.metres_to_pack(repo, Vector2i(2500, 3500))
 	var to := MapCoords.metres_to_pack(repo, Vector2i(5500, 500))
 	assert_eq(Array(ArmyRoute.curve_px(repo, from, [], to)).map(func(p: Vector2) -> Vector2i:
@@ -359,16 +359,16 @@ func test_no_bar_on_open_ground_water_or_a_gentle_slope() -> void:
 	repo.balance["army_march_grid_px"] = 4
 	var from := MapCoords.metres_to_pack(repo, Vector2i(1500, 2500))
 	var to := MapCoords.metres_to_pack(repo, Vector2i(7500, 2500))
-	MarchPath.use(repo, _grid(MarchPath.WATER))
+	MarchPath._use(repo, _grid(MarchPath._WATER))
 	assert_true(WarSlopeBars.bars(repo, [from, to]).is_empty(), "water is not a scarp")
-	MarchPath.use(repo, _grid(50))
+	MarchPath._use(repo, _grid(50))
 	assert_true(WarSlopeBars.bars(repo, [from, to]).is_empty(), "a gentle slope is climbed")
 	repo.balance["army_march_grid_px"] = 0
 
 
 func test_a_march_ending_on_the_scarp_has_no_bar_at_its_own_cell() -> void:
 	repo.balance["army_march_grid_px"] = 4
-	MarchPath.use(repo, _grid(150))
+	MarchPath._use(repo, _grid(150))
 	var from := MapCoords.metres_to_pack(repo, Vector2i(1500, 2500))
 	var to := MapCoords.metres_to_pack(repo, Vector2i(4500, 2500))
 	assert_true(WarSlopeBars.bars(repo, [from, to]).is_empty(), "the end's own cell never blocks")
@@ -377,7 +377,7 @@ func test_a_march_ending_on_the_scarp_has_no_bar_at_its_own_cell() -> void:
 
 func test_a_bar_lies_on_the_crayon_from_the_nudged_piece_not_the_true_spot() -> void:
 	repo.balance["army_march_grid_px"] = 4
-	MarchPath.use(repo, _grid(150))
+	MarchPath._use(repo, _grid(150))
 	var from := MapCoords.metres_to_pack(repo, Vector2i(1500, 2500))   # the regiment's true spot
 	var shown := MapCoords.metres_to_pack(repo, Vector2i(1500, 1000))  # its piece, spread 1.5 cells north
 	var to := MapCoords.metres_to_pack(repo, Vector2i(7500, 2500))

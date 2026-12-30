@@ -366,8 +366,9 @@ static func __manors(repo: DataRepository, state: GameState, out: Array[String])
 		for building in state.land.manor(cell).buildings:
 			__want(out, repo.manor_buildings.has(building) and not seen.has(building), "manor %d has %s" % [cell, state.land.manor(cell).buildings])
 			seen[building] = true
-	for province: String in state.province_road:
-		__want(out, repo.provinces.has(province) and state.province_road[province] <= state.tick, "a road in %s since %d" % [province, state.province_road[province]])
+	for id in state.land.roads:
+		var here := state.land.at(id) as Province
+		__want(out, here.road >= 0 and here.road <= state.tick, "a road in %s since %d" % [here.code, here.road])
 	for cell in state.land.cells_where(func(here: Manor) -> bool: return here.rate != Manor.IN_FULL):
 		__want(out, ManorBuildings.WORKSHOP in state.land.manor(cell).buildings, "manor %d has a workshop's rate and no workshop" % cell)
 	var last := {}

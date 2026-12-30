@@ -92,7 +92,7 @@ var battle_event_choices: Array[BattleChoice] = []
 var ai_doctrines: Dictionary[String, AiDoctrine] = {}
 ## The companies for hire (Companies), by code, in the file's order.
 var companies: Dictionary[String, CompanyRule] = {}
-## In the file's order (TownMilitia.size).
+## In the file's order (TownMilitia._size).
 var town_militia: Array[MilitiaRule] = []
 ## By a town's works (TownMilitia.works_rule).
 var siege_tactics: Dictionary[String, TownWorks] = {}

@@ -5,7 +5,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 const GAP := 3000
 const JOINED := 100
 const LAND := 0
-const WATER := 255   # MarchPath.WATER, the bake's byte
+const WATER := 255   # MarchPath._WATER, the bake's byte
 
 var _repo: DataRepository
 
@@ -26,7 +26,7 @@ func _water(cols: int, rows: int, wet: Array[Vector2i]) -> void:
 	for cell: Vector2i in wet:
 		bytes[cell.y * cols + cell.x] = WATER
 	_repo.balance["army_march_grid_px"] = 1.0
-	MarchPath.use(_repo, MarchPath.build(_repo, cols, rows, 1000, bytes))
+	MarchPath._use(_repo, MarchPath._build(_repo, cols, rows, 1000, bytes))
 
 
 func test_opposite_cells_stand_a_gap_apart() -> void:

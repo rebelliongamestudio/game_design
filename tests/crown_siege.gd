@@ -43,7 +43,7 @@ func at_a_garrisoned_town() -> void:
 
 
 func __garrison(code: String) -> Array:
-	return TownMilitia.standing_at(repo, state, code, repo.resolve_realm("raider_realm"))
+	return TownMilitia._standing_at(repo, state, code, repo.resolve_realm("raider_realm"))
 
 
 func __stand_before(code: String) -> void:

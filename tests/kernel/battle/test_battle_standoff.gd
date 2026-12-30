@@ -108,7 +108,7 @@ func test_blocked_a_whole_day_counts_as_formed() -> void:
 	ground.resize(15)
 	ground[12] = 255
 	f.repo.balance["army_march_grid_px"] = 1.0
-	MarchPath.use(f.repo, MarchPath.build(f.repo, 15, 1, 1000, ground))
+	MarchPath._use(f.repo, MarchPath._build(f.repo, 15, 1, 1000, ground))
 	_day(f)
 	assert_eq(_at(f, f.a), Vector2i(14000, 0), "the step across water waits")
 	assert_eq(_formed(f, f.a), f.state.absolute_day(), "blocked a whole day: formed where it stopped")

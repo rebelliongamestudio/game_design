@@ -49,7 +49,7 @@ static func along(repo: DataRepository, p_state: GameState, code: String, p_town
 	out.town = p_town
 	out.length_km = SupplyLines.road_km(repo, route)
 	out.robbed = RoadLoss.of(repo, p_state, code, route)
-	out.loss_permille = CampSystem.reduced_supply_loss(repo, p_state, code, out.robbed.whole(repo, out.length_km))
+	out.loss_permille = CampSystem._reduced_supply_loss(repo, p_state, code, out.robbed.whole(repo, out.length_km))
 	return out
 
 

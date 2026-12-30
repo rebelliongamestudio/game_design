@@ -68,7 +68,8 @@ static func __is_unclear(text: Variant) -> bool:
 ## month's figures are sampled and what a spy's saved report then says. 1 for a
 ## province (or a state) with none.
 static func wealth_tier(_repo: DataRepository, state: GameState, province: String) -> int:
-	return int(state.wealth_tiers.get(province, 1)) if state != null else 1
+	var here := state.land.province(province) if state != null else null
+	return here.wealth if here != null and here.wealth != Place.NONE else 1
 
 
 ## Every province's tier from the state as it stands: its tax per person
@@ -107,7 +108,7 @@ static func tiers_of(per: Dictionary) -> Dictionary:
 ## The month's settlement of the tiers into the state (TickEngine.advance,
 ## and a new campaign's first state).
 static func settle_wealth_tiers(repo: DataRepository, state: GameState) -> void:
-	state.wealth_tiers = __compute_wealth_tiers(repo, state)
+	state.land.set_wealth(__compute_wealth_tiers(repo, state))
 
 
 ## A kingdom's tier: the mean of the settled tiers of

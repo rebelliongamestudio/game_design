@@ -158,7 +158,7 @@ static func _take_day(repo: DataRepository, state: GameState, province: String, 
 		return out
 	var sorted: Array = codes.duplicate()
 	sorted.sort()
-	var before := int(state.forage_stripped.get(province, 0))
+	var before := Forage.stripped(state, province)
 	var shares := Forage.shares(repo, state, province, sorted, state.day)
 	var protected := false
 	for c: String in sorted:
@@ -175,7 +175,7 @@ static func _take_day(repo: DataRepository, state: GameState, province: String, 
 		Forage.strip(repo, state, province, got)   # per taker, floored each
 		if CampLaws.value(repo, state, "protect_church", c) == "on":
 			protected = true
-	var after := int(state.forage_stripped.get(province, 0))
+	var after := Forage.stripped(state, province)
 	var line := int(repo.bal("forage_hazard_strip_permille_protected" if protected else "forage_hazard_strip_permille"))
 	if after >= line:
 		lay_hazard(repo, state, province)
@@ -227,14 +227,8 @@ static func settle_units(repo: DataRepository, state: GameState) -> void:
 static func _settle_provinces(repo: DataRepository, state: GameState) -> void:
 	if state.day != Calendar.DAYS_PER_TICK:
 		return
-	var provs: Array = state.forage_stripped.keys()
-	provs.sort()
-	for p: String in provs:
-		var left := clampi(int(state.forage_stripped[p]) - int(repo.bal("forage_recover_permille")), 0, 1000)
-		if left <= 0:
-			state.forage_stripped.erase(p)
-		else:
-			state.forage_stripped[p] = left
+	for province in state.land.stripped_provinces():
+		state.land.strip_to(province, maxi(Forage.stripped(state, province) - int(repo.bal("forage_recover_permille")), 0))
 	state.army.forget_marks(state.tick)
 	ArmySystem.forget_marks(state)
 

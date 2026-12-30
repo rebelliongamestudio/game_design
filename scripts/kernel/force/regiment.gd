@@ -349,7 +349,7 @@ class Provisions:
 		return Month.new()
 
 
-## The month's supply figures (SupplyLines.MONTH_KEYS) and what it bought from each house.
+## The month's supply figures (SupplyLines.__MONTH_KEYS) and what it bought from each house.
 class Month:
 	extends StateRecord
 	@export_group(UNLESS_AT_REST)

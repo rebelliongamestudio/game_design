@@ -59,9 +59,9 @@ func test_a_regiment_marches_at_its_slowest_arm() -> void:
 
 func test_the_pace_in_tenths_of_a_km() -> void:
 	# infantry 20 km * 10 * 805 / 1000 = 161 tenths = 16.1 km a day
-	assert_eq(ArmyRoute.pace_tenths(repo, 20, 1000, 70, 10), 161)
+	assert_eq(ArmyRoute._pace_tenths(repo, 20, 1000, 70, 10), 161)
 	# cavalry 40 at the worst: 40 * 10 * 400 / 1000 = 160
-	assert_eq(ArmyRoute.pace_tenths(repo, 40, 0, 0, 0), 160)
+	assert_eq(ArmyRoute._pace_tenths(repo, 40, 0, 0, 0), 160)
 
 
 func test_a_real_regiment_of_the_player_has_a_speed() -> void:
@@ -72,7 +72,7 @@ func test_a_real_regiment_of_the_player_has_a_speed() -> void:
 	var km := ArmyRoute.speed_km_per_day(session.kernel.data, session.kernel.state, code)
 	assert_gt(km, 0.0)
 	var st: Regiment = Units.record_or_start(session.kernel.data, session.kernel.state, code)
-	var expect := ArmyRoute.pace_tenths(session.kernel.data, ArmyRoute.base_pace_km(session.kernel.data, reg),
+	var expect := ArmyRoute._pace_tenths(session.kernel.data, ArmyRoute.base_pace_km(session.kernel.data, reg),
 		ArmyStores.supply_score(session.kernel.data, st.supplies, ArmyStores.supply_use(session.kernel.data, reg, session.kernel.state)),
 		st.morale, st.training)
 	# on the ground it stands on

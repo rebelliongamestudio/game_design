@@ -79,7 +79,7 @@ static func _forage_day(repo: DataRepository, state: GameState) -> void:
 			if int(shares[i]) > 0:
 				Regiment.edit_of(state, codes[i]).supplies += int(shares[i])
 		Forage.strip(repo, state, province, taken)
-		if taken > 0 and int(state.forage_stripped.get(province, 0)) >= int(repo.bal("forage_hazard_strip_permille")):
+		if taken > 0 and Forage.stripped(state, province) >= int(repo.bal("forage_hazard_strip_permille")):
 			ArmyConduct.lay_hazard(repo, state, province)
 
 

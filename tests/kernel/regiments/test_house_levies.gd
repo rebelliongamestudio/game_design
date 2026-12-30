@@ -426,7 +426,7 @@ func test_a_regiment_sent_home_carries_no_task_supply_or_carry_order() -> void:
 	var code := String(two[0])
 	var other := String(two[1])
 	var town := HouseLevies._home_town(data, s, code)
-	s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
+	s.march.set_line(code, SupplyLines._new_record(town, 1000, 1))
 	Regiment.edit_of(s, code).carry_days = 5
 	_task_of_two(code, other, "patrol")
 	var tasks := UnitTasks.new()

@@ -81,7 +81,7 @@ func test_the_real_pack_anchors() -> void:
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(repo, String(c)):
-			s.march.set_line(c, SupplyLines.new_record(TownStores.realm_towns(repo, s)[0], 1000, 1))
+			s.march.set_line(c, SupplyLines._new_record(TownStores.realm_towns(repo, s)[0], 1000, 1))
 			s.march.line_to_write(c).state = SupplyLines.FLOWING
 			break
 	var eng := TickEngine.new(repo)

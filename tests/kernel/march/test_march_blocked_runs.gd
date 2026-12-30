@@ -22,8 +22,8 @@ func _use(walls: Array, wall: int) -> MarchPath:
 	bytes.fill(20)
 	for c: Vector2i in walls:
 		bytes[c.y * 9 + c.x] = wall
-	var g := MarchPath.build(repo, 9, 5, 1000, bytes)
-	MarchPath.use(repo, g)
+	var g := MarchPath._build(repo, 9, 5, 1000, bytes)
+	MarchPath._use(repo, g)
 	return g
 
 
@@ -37,10 +37,10 @@ func _column(wall: int) -> MarchPath:
 ## first; the third leaves (4,1) for (5,0) beside (5,1) and (4,0).
 func test_cells_on_counts_the_cells_beside_a_corner() -> void:
 	var g := _use([], 20)
-	var cells := g.cells_on(Vector2i(2500, 3500), Vector2i(5500, 500))
+	var cells := g._cells_on(Vector2i(2500, 3500), Vector2i(5500, 500))
 	assert_eq(cells, [Vector2i(2, 3), Vector2i(3, 3), Vector2i(2, 2), Vector2i(3, 2),
 		Vector2i(4, 2), Vector2i(3, 1), Vector2i(4, 1), Vector2i(5, 1), Vector2i(4, 0), Vector2i(5, 0)])
-	assert_eq(g.cells_on(Vector2i(1500, 2500), Vector2i(4500, 2500)),
+	assert_eq(g._cells_on(Vector2i(1500, 2500), Vector2i(4500, 2500)),
 		[Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2)])
 
 
@@ -83,7 +83,7 @@ func test_no_run_when_the_march_ends_on_the_wall() -> void:
 
 
 func test_no_run_over_water() -> void:
-	_column(MarchPath.WATER)
+	_column(MarchPath._WATER)
 	assert_true(MarchPath.blocked_runs(repo, Vector2i(1500, 2500), [], Vector2i(7500, 2500)).is_empty(),
 		"the router goes round water, but water is no scarp to bar")
 

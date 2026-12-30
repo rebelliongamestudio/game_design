@@ -50,7 +50,7 @@ func _crowded() -> Dictionary:
 		Regiment.edit_of(state, foe).facing_deg = 270
 		Personnel.replace(repo, state, foe, 200)
 	repo.balance.army_march_grid_px = 1
-	MarchPath.use(repo, _grid(repo, false))
+	MarchPath._use(repo, _grid(repo, false))
 	return {"repo": repo, "state": state, "own": own}
 
 
@@ -60,7 +60,7 @@ func _grid(repo: DataRepository, open: bool) -> MarchPath:
 	cells.fill(0 if open else 255)
 	for cell: Vector2i in [Vector2i(100, 200), Vector2i(100, 400), Vector2i(100, 408)]:
 		cells[cell.y * 500 + cell.x] = 0
-	return MarchPath.build(repo, 500, 500, 10, cells)
+	return MarchPath._build(repo, 500, 500, 10, cells)
 
 
 ## How many contacts five more scans draw up. A contact drawn up and declined notes its foe on
@@ -101,7 +101,7 @@ func test_a_refused_contact_is_not_drawn_up_again_until_something_changes() -> v
 	assert_eq(_drawn_up(repo, plain, String(f.own), true), 5 * state.foes.size(), "with the memory wiped, every scan draws every contact up")
 	assert_eq(_drawn_up(repo, state, String(f.own), false), 0, "a remembered refusal is not drawn up again")
 	# the ground opens: what the refusals read has changed, so the contact is drawn up again
-	MarchPath.use(repo, _grid(repo, true))
+	MarchPath._use(repo, _grid(repo, true))
 	BattleContacts._detect_contacts(repo, state)
 	assert_eq(state.battle.battles.size(), 1, "a refusal is forgotten once its ground changes")
 

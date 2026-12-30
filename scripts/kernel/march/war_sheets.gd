@@ -11,10 +11,11 @@ extends RefCounted
 ## the war markers are laid as ONE sheet (`union`).
 
 
-static func id_of(col: int, row: int) -> String:
+static func _id_of(col: int, row: int) -> String:
 	return "%s%d" % [MapCoords.column_letters(col), row + 1]
 
 
+## Every sheet, north to south and west to east.
 static func series(repo: DataRepository) -> Array:
 	var kept := repo.derived_cache.bucket(&"war_sheets")
 	if kept.has("series"):
@@ -22,7 +23,7 @@ static func series(repo: DataRepository) -> Array:
 	var deg := repo.bal("war_sheet_deg")
 	var collar := repo.bal("war_sheet_collar_km") * MapCoords.px_per_unit(repo)
 	var tallies: Dictionary = {}   # Vector2i cell -> {kingdom: count}
-	for c: Dictionary in _land_centres(repo):
+	for c: Dictionary in __land_centres(repo):
 		var at := MapCoords.cell_of(repo, c["at"], deg)
 		if not tallies.has(at):
 			tallies[at] = {}
@@ -39,7 +40,7 @@ static func series(repo: DataRepository) -> Array:
 			if best == "" or int(tally[kd]) > int(tally[best]) or (int(tally[kd]) == int(tally[best]) and kd < best):
 				best = kd
 		var cell := MapCoords.cell_rect(repo, at, deg)
-		out.append({"index": out.size(), "id": id_of(at.x, at.y), "kingdom": best,
+		out.append({"index": out.size(), "id": _id_of(at.x, at.y), "kingdom": best,
 			"name": repo.realm_label(best),
 			"cell": cell, "rect": cell.grow(collar), "col": at.x, "row": at.y})
 	kept["series"] = out
@@ -84,7 +85,7 @@ static func union(repo: DataRepository, indices: Array) -> Dictionary:
 		out["rect"] = cell.grow(repo.bal("war_sheet_collar_km") * MapCoords.px_per_unit(repo))
 		out["col"] = lo.x
 		out["row"] = lo.y
-		out["id"] = "%s–%s" % [id_of(lo.x, lo.y), id_of(hi.x, hi.y)]
+		out["id"] = "%s–%s" % [_id_of(lo.x, lo.y), _id_of(hi.x, hi.y)]
 	out["cols"] = hi.x - lo.x + 1
 	out["rows"] = hi.y - lo.y + 1
 	out["indices"] = sorted
@@ -93,7 +94,7 @@ static func union(repo: DataRepository, indices: Array) -> Dictionary:
 
 
 ## Each land cell's centre and its province's starting kingdom ("" unclaimed).
-static func _land_centres(repo: DataRepository) -> Array:
+static func __land_centres(repo: DataRepository) -> Array:
 	var out: Array = []
 	var ids: Array = repo.cells.keys()
 	ids.sort()
@@ -134,14 +135,14 @@ static func sheet_of(repo: DataRepository, px: Vector2) -> int:
 	if best >= 0:
 		return best
 	for s: Dictionary in all:
-		var gap := _rect_gap(s["rect"], px)
+		var gap := __rect_gap(s["rect"], px)
 		if gap < best_d:
 			best = int(s["index"])
 			best_d = gap
 	return best
 
 
-static func _rect_gap(r: Rect2, p: Vector2) -> float:
+static func __rect_gap(r: Rect2, p: Vector2) -> float:
 	var q := Vector2(clampf(p.x, r.position.x, r.end.x), clampf(p.y, r.position.y, r.end.y))
 	return p.distance_squared_to(q)
 
@@ -168,12 +169,12 @@ static func neighbours(repo: DataRepository, index: int) -> Dictionary:
 	for s: Dictionary in all:
 		cells[Vector2i(int(s["col"]), int(s["row"]))] = int(s["index"])
 	var me: Dictionary = all[index]
-	return grid_neighbours(cells, Vector2i(int(me["col"]), int(me["row"])))
+	return _grid_neighbours(cells, Vector2i(int(me["col"]), int(me["row"])))
 
 
 ## Pure: `cells` maps Vector2i(col, row) to a sheet index; the four that stand
 ## beside `at`, as {"n"|"s"|"e"|"w": index}, only those that exist.
-static func grid_neighbours(cells: Dictionary, at: Vector2i) -> Dictionary:
+static func _grid_neighbours(cells: Dictionary, at: Vector2i) -> Dictionary:
 	var out: Dictionary = {}
 	for d: Array in [["n", Vector2i(0, -1)], ["s", Vector2i(0, 1)], ["e", Vector2i(1, 0)], ["w", Vector2i(-1, 0)]]:
 		var key: Vector2i = at + (d[1] as Vector2i)

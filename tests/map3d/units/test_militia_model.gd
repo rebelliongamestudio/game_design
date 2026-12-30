@@ -1,6 +1,6 @@
 extends GutTest
 ## The town militia's figure as installed (tools/units3d/militia_arp/) and as worn: a raised town militia's
-## unit (its roster row's `figure`, TownMilitia.FIGURE) is drawn with scenes/models/units/militia.tscn while
+## unit (its roster row's `figure`, TownMilitia._FIGURE) is drawn with scenes/models/units/militia.tscn while
 ## its piece stays its first arm's (Map3DFormation.figure_of).
 
 const SuiteData := preload("res://tests/suite_data.gd")
@@ -80,7 +80,7 @@ func _rows() -> Dictionary:
 	var plain := Unit.from_row({"regiment_code": "x", "organization_arm": "infantry", "is_royal": false, "is_naval": false})
 	var militia := plain.clone()
 	militia.regiment_code = "militia:s1"
-	militia.figure = TownMilitia.FIGURE
+	militia.figure = TownMilitia._FIGURE
 	return {"plain": plain, "militia": militia}
 
 

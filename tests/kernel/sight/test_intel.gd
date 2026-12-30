@@ -397,16 +397,16 @@ func test_opening_a_card_mid_month_never_changes_a_report() -> void:
 ## month's economy, and they survive a save.
 func test_the_tick_settles_the_wealth_tiers_into_the_state() -> void:
 	var s := SuiteData.campaign(repo, 7)
-	assert_eq(s.wealth_tiers, _tiers_by_hand(s), "a new campaign starts with the tiers of its own state")
+	assert_eq(s.land.tables()["wealth_tiers"], _tiers_by_hand(s), "a new campaign starts with the tiers of its own state")
 	_mid_month_change(s)
 	var moved := _tiers_by_hand(s)
-	assert_ne(s.wealth_tiers, moved, "the change moves some tier, but not until the month is settled")
+	assert_ne(s.land.tables()["wealth_tiers"], moved, "the change moves some tier, but not until the month is settled")
 	var engine := TickEngine.new(repo)
 	engine.advance(s)
 	var back := SuiteData.reloaded(s)
-	assert_eq(back.wealth_tiers, s.wealth_tiers, "the tiers are saved")
+	assert_eq(back.land.tables()["wealth_tiers"], s.land.tables()["wealth_tiers"], "the tiers are saved")
 	var home := MapManors.home_province(repo, s)
-	assert_eq(Intel.wealth_tier(repo, s, home), int(s.wealth_tiers.get(home, 1)), "readers read the state")
+	assert_eq(Intel.wealth_tier(repo, s, home), s.land.province(home).wealth, "readers read the state")
 
 
 ## A manor with no province (the wildlands) is named without empty

@@ -122,7 +122,7 @@ func test_a_pursuit_that_cannot_close_ends_the_battle() -> void:
 	_pursue(f)
 	# Five 1000 m cells along x, the one at 3000..3999 water: the step into contact enters it.
 	f.repo.balance["army_march_grid_px"] = 1.0
-	MarchPath.use(f.repo, MarchPath.build(f.repo, 5, 1, 1000, PackedByteArray([0, 0, 0, 255, 0])))
+	MarchPath._use(f.repo, MarchPath._build(f.repo, 5, 1, 1000, PackedByteArray([0, 0, 0, 255, 0])))
 	var ended := false
 	var days := 0
 	while not ended and days < 10:
