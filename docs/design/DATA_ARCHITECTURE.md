@@ -50,7 +50,7 @@ flowchart TB
 
 ### 2.1 定义层：`data/` 的表
 
-`data/tables.csv` 列出每张表在哪个文件夹。每个文件夹另有一张 `balance.csv`，放这一块的单个数值。设计数值只放在这里（不变量 13）。`data/` 下有 `.gdignore`，Godot 不会把它们当翻译文件导入。
+`data/tables.csv` 列出每张表在哪个文件夹。每个文件夹另有一张 `balance.csv`，放这一块的单个数值：规则的用 `repo.bal(key)` 读，`screens/` 下面的用 `LookTables.number(key)` 读，内核不读后者，两边也没有同名的键。设计数值只放在这里（不变量 13）。`data/` 下有 `.gdignore`，Godot 不会把它们当翻译文件导入。
 
 | 文件夹 | 管什么 |
 | --- | --- |

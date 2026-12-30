@@ -17,10 +17,7 @@ extends GutTest
 ## GUT warns about children a test leaves behind.
 ##
 ## The suite's settings for a session:
-## - its data is the game's (SuiteData.loaded) with the 3D map held unloaded
-##   (map3d_default 0): a machine with a built scene would otherwise load
-##   Terrain3D into every GameRoot a test makes, and a headless run cannot
-##   render it (tests/map3d/test_map3d_tab.gd lifts this for itself);
+## - its data is the game's (SuiteData.loaded);
 ## - every start_campaign copies a cached campaign of the same data
 ##   (SuiteData.campaign);
 ## - every send pumps at once (Session.pump_on_send), so a test reads the
@@ -80,7 +77,6 @@ static func make_session() -> Session:
 	const RunDir := preload("res://tests/run_dir.gd")
 	const SuiteData := preload("res://tests/suite_data.gd")
 	var data := SuiteData.loaded()
-	LookTables.numbers["map3d_default"] = 0.0
 	var s := Session.new(data)
 	s.kernel.campaign_maker = SuiteData.campaign
 	s.pump_on_send = true

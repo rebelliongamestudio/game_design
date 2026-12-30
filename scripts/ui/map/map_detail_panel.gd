@@ -552,10 +552,13 @@ func __good_line(good: FactCard.Good) -> Label:
 	return card_line("%s %s" % [Words.text(session.kernel.names, good.label), _num(good.units)])
 
 
-## A town's or province's features (named), goods (drawn by __goods_box) and purses as
+## A province's towns, a town's or province's features (named), goods (drawn by __goods_box) and purses as
 ## facts, for the rows of fact_card_sections.csv that name them.
 func __trade_facts(card: FactCard.Land) -> Array[FactCard.Fact]:
 	var out: Array[FactCard.Fact] = []
+	if card.kind == "province":
+		var named := card.towns.slice(0, int(LookTables.number("province_card_max_towns")))
+		out.append(FactCard.Fact.new("towns", "%d%s" % [card.towns.size(), (": " + ", ".join(named)) if not named.is_empty() else ""]))
 	if not card.features.is_empty():
 		# named, not bare glyphs (never make the player hover)
 		var names: Array[String] = []

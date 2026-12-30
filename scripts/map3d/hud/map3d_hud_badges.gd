@@ -9,7 +9,7 @@ var _key: Array = []
 
 
 ## The working manors (MapEconomy.manors) before the camera whose settlement
-## passes the town LOD rule (Burg.least_people_at) at the scale it is SEEN at (screen px
+## has a town shown (is_town_shown) at the scale it is SEEN at (screen px
 ## per pack px at its own distance), in design px, biggest producer first;
 ## a badge that would overlap a bigger one is left off. [] off the theme.
 func badges() -> Array:
@@ -25,6 +25,14 @@ func badges() -> Array:
 	_cache = _cut()
 	_key = key
 	return _cache
+
+
+## Whether a map of `scale` screen px per pack px shows `town`: from afar the capitals alone, nearer the
+## large towns too, then every one.
+static func is_town_shown(town: Burg, scale: float) -> bool:
+	if town.is_capital or scale >= LookTables.number("map_lod_village_scale"):
+		return true
+	return scale >= LookTables.number("map_lod_town_scale") and town.population >= int(LookTables.number("map_lod_town_pop"))
 
 
 func _cut() -> Array:
@@ -47,10 +55,9 @@ func _cut() -> Array:
 		if not frame.has_point(center):
 			continue
 		var seen := m_per_pack / Map3DGeometry.metres_per_pixel(eye.distance_to(ground), fov, h)
-		var min_pop := Burg.least_people_at(repo, seen)
 		var burg := ""
 		for code: String in m["burgs"]:
-			if Burg.is_drawn(repo.burgs[code], min_pop):
+			if is_town_shown(repo.burgs[code], seen):
 				burg = code
 				break
 		if burg == "":

@@ -369,6 +369,7 @@ func __popup(name: String) -> void:
 ## The encounter, the parley and the battle's panel, on the tests' own battle.
 func __battle(sizes: PackedStringArray) -> void:
 	__session.run(&"restart")
+	LookTables.numbers["frame_share_ms"] = 0.0   # nothing waits for what is left of a frame
 	var repo := SuiteData.with_standoff(SuiteData.open_country(SuiteData.repo()))
 	__session.use_data(repo)
 	__session.run(&"adopt_state", [BattleScenario.contact(repo, 10)])

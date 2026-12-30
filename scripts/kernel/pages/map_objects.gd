@@ -1,11 +1,9 @@
 class_name MapObjects
 extends RefCounted
-## The world map's interactive objects: which town pins show at a given
-## zoom, the estate a manor wears, and the landmark and
+## The world map's interactive objects: the estate a manor wears, and the landmark and
 ## kingdom lines of the info cards. Pure functions over a DataRepository and
 ## the GameState they read — no Nodes, no RNG — so GUT can pin every rule
 ## headless. Coordinates are native map px; the view converts screen radii by its scale.
-
 
 ## Every land card — manor, province or burg — offers a spy to that point
 ## (its `error` is ActionSystem's own
@@ -17,6 +15,7 @@ static func spy_send_action(repo: DataRepository, state: GameState, centre: Vect
 	if state != null:
 		ActionSystem.check_offers([offer], repo, state)
 	return offer
+
 
 ## The estate a manor wears in the MANORS view (ONE
 ## drawing per manor, its house and its INDUSTRY's workplace together).

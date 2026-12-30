@@ -74,8 +74,7 @@ static func all() -> LookTables:
 		assert(OS.get_thread_caller_id() == OS.get_main_thread_id(), "the tables are first asked for on another thread")
 		var made := LookTables.new()
 		var whole := made.__read()
-		var read := DataCsv.load_balance("res://data", DataCsv.table_folders("res://data").filter(
-			func(folder: String) -> bool: return folder.begins_with("screens/")))
+		var read := DataCsv.load_balance("res://data", DataCsv.balance_folders("res://data", true))
 		assert(whole and not read.is_empty(), DataRepository.last_error)
 		numbers = Dictionary(read, TYPE_STRING, &"", null, TYPE_FLOAT, &"", null)
 		__all = made

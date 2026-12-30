@@ -121,6 +121,11 @@ static func table_folders(dir: String) -> Array[String]:
 	out.sort()
 	return out
 
+## The folders of what the screens draw by (LookTables.number), and the others, the rules' (DataRepository.bal).
+static func balance_folders(dir: String, of_the_screens: bool) -> Array[String]:
+	return table_folders(dir).filter(func(folder: String) -> bool: return folder.begins_with("screens/") == of_the_screens)
+
+
 ## The balance.csv of each of the indexed `folders` (all of them where none is named) merged into one
 ## key -> value dict. A key in two files is an error naming both; {} on any failure.
 static func load_balance(dir: String, folders: Array[String] = table_folders(dir)) -> Dictionary:
