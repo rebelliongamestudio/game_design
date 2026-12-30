@@ -506,5 +506,5 @@ static func __bring_home(repo: DataRepository, state: GameState) -> void:
 	if state.revolt.is_open() or not HostMind.columns_of(state, state.revolt.host).is_empty():
 		return
 	for host in __hosts(state):   # it goes once it holds and besieges nothing (HostSieges)
-		if HostMind.of(state, host).siege_id == "" and SiegeSystem.occupation_of_host(state, host) == null:
+		if Siege.of_host(state, host) == null and SiegeSystem.occupation_of_host(state, host) == null:
 			HostMind.dismiss(state, host)

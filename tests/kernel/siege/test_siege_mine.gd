@@ -233,7 +233,6 @@ func test_a_host_digs_without_gold_and_the_king_is_told() -> void:
 	mind.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, state)
 	state.sieges.clear()
-	mind.siege_id = ""
 	SiegeOpening.ensure_for(repo, state, host)
 	var events := HostSieges.settle_day(repo, state)
 	assert_eq(Siege.at_town(state, town).mine, 200)

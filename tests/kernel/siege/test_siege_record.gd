@@ -2,7 +2,7 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
 ## The siege record: one saved record per besieged town in GameState.sieges,
-## the hosts' minds keeping only siege_id, and an old save's mind figures
+## with the hosts in it and those still to be told of, and an old save's mind figures
 ## converted once.
 
 var repo: DataRepository
@@ -58,7 +58,7 @@ func test_first_record_is_s1_and_one_per_town() -> void:
 	assert_eq(rec.task_id, "")
 	assert_eq(rec.attacker, repo.resolve_realm("raider_realm"))
 	assert_eq(rec.defender, repo.resolve_realm("player_realm"))
-	assert_eq(String(s.ai_hosts[hs[0]].siege_id), "s1")
+	assert_same(Siege.of_host(s, hs[0]), rec)
 
 
 func test_open_town_has_no_integrity() -> void:
@@ -95,10 +95,10 @@ func test_leave_resets_only_when_empty() -> void:
 		assert_eq(int(rec.get(f)), 0, f + " resets once no host is left")
 	for f: String in ["assault", "assault_due", "starved"]:
 		assert_false(bool(rec.get(f)), f + " resets once no host is left")
-	assert_eq(String(s.ai_hosts[hs[1]].siege_id), "s1", "the mind keeps its id until the end is told")
+	assert_same(Siege.of_host(s, hs[1]), rec, "it is its siege until the end is told")
 
 
-func test_drop_erases_when_no_mind_names_it() -> void:
+func test_drop_erases_when_the_end_is_told_of_all() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var town := _crown_town(true)
 	var hs := _two_hosts(s, town)
@@ -107,10 +107,10 @@ func test_drop_erases_when_no_mind_names_it() -> void:
 	for h: String in hs:
 		Siege.leave(s, h)
 	Siege.drop(s, hs[0])
-	assert_eq(s.sieges.size(), 1, "the other mind still names it")
+	assert_eq(s.sieges.size(), 1, "the other is still to be told of")
 	Siege.drop(s, hs[1])
 	assert_true(s.sieges.is_empty())
-	assert_false(s.ai_hosts[hs[0]].holds("siege_id"))
+	assert_null(Siege.of_host(s, hs[0]))
 	SiegeOpening.ensure_for(repo, s, hs[0])
 	assert_eq(Siege.of_town(s, town), "s2", "a new siege opens a fresh id")
 
@@ -184,7 +184,7 @@ func test_reserve_and_main_minds_merge() -> void:
 	assert_eq(s.sieges.size(), 1, "one record for the town")
 	var rec := SiegeSystem.record_of(s, hs[0])
 	assert_eq([rec.integrity, rec.days], [820, 3], "the most done of each")
-	assert_eq(String(s.ai_hosts[hs[1]].siege_id), String(s.ai_hosts[hs[0]].siege_id))
+	assert_same(Siege.of_host(s, hs[1]), Siege.of_host(s, hs[0]))
 
 
 func test_stray_keys_no_record() -> void:

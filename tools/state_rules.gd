@@ -292,9 +292,8 @@ static func __sieges(repo: DataRepository, state: GameState, out: Array[String])
 		__want(out, repo.burgs.has(siege.town) and not besieged.has(siege.town), "sieges %s and %s are of %s" % [besieged.get(siege.town, "(none)"), id, siege.town])
 		besieged[siege.town] = id
 		for host: String in siege.hosts:
-			var mind := HostMind.of(state, host)
-			var in_siege := mind.siege_id if mind != null else ""
-			__want(out, in_siege == id, "siege %s has the host %s, which is in '%s'" % [id, host, in_siege])
+			__want(out, state.ai_hosts.has(host) and Siege.of_host(state, host) == siege,
+				"siege %s has the host %s, which is no more or in another" % [id, host])
 		for code: String in siege.units:
 			__want(out, state.regiments.has(code), "siege %s has %s, no regiment of the crown's" % [id, code])
 		__want(out, siege.integrity >= 0 and siege.integrity <= 1000, "siege %s has integrity %d" % [id, siege.integrity])
