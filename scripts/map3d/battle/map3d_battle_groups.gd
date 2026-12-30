@@ -187,10 +187,8 @@ static func walk_figure(repo: DataRepository, piece: Map3DPiece, child: Map3DPie
 ## the last of them has turned into his way, and keep the pace of their slowest arm; those of one block
 ## are as long on their way as its farthest man. So a crowd closes into its block evenly, and two lines
 ## that will stand apart never pass through each other, though one of them walks back from the foe.
-static func set_off_together(repo: DataRepository, state: GameState, pieces: Dictionary) -> void:
-	if state == null:
-		return
-	for battle: Battle in state.battles:
+static func set_off_together(repo: DataRepository, battles: Array[Battle], pieces: Dictionary) -> void:
+	for battle in battles:
 		var blocks: Array[Map3DPiece] = []
 		for code: String in battle.att.units + battle.def.units:
 			var piece: Map3DPiece = pieces.get(code)

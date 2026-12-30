@@ -126,6 +126,18 @@ func abandoned_camps() -> Array[Vector2i]:
 func enemy_roads() -> Array[EnemyFood.KnownRoad]:
 	return EnemyFood.roads(_repo, _state())
 
+## Moves with anything `enemy_roads` and `enemy_camps` read: the day, the news of each host's food, what was seen and
+## written of it, the hosts and their camps, the towns taken, and the units that stand in the way. A change key
+## (KERNEL_INTERFACE.md §6.3).
+func enemy_roads_key() -> int:
+	return _once(&"enemy_roads_key", func() -> int:
+		var state := _state()
+		if state == null:
+			return 0
+		return hash([state.get_instance_id(), state.absolute_day(), StateRecord.revision_of_list(state.enemy_food_news),
+			_table_key(state.ai_hosts), _table_key(state.sightings), state.next_missive_id,
+			_table_key(state.regiments), _table_key(state.foes), _table_key(state.occupations)]))
+
 ## Where the enemy's camps lie that the crown knows of, pack px, by the host each feeds.
 func enemy_camps() -> Dictionary[String, Vector2]:
 	var out: Dictionary[String, Vector2] = {}

@@ -234,7 +234,7 @@ func test_a_flowing_supply_line_is_laid_and_follows_its_piece() -> void:
 	SupplyLine.edit_of(state, code).state = SupplyLines.FLOWING
 	view.lay_sheet(int(p["sheet"]))
 	await wait_process_frames(2)
-	if WarSupplyFlow.routes(repo, state, view.sheet_rect()).is_empty():
+	if WarSupplyFlow.routes(view.st.supply, view.sheet_rect()).is_empty():
 		pass_test("this fixture's line does not reach the sheet")
 		return
 	var before := view.supply_marks.flow_mesh()
@@ -256,7 +256,7 @@ func test_a_broken_supply_line_is_laid_dark_dashed() -> void:
 	SupplyLine.edit_of(state, code).state = SupplyLines.FRONT
 	view.lay_sheet(int(p["sheet"]))
 	await wait_process_frames(2)
-	if WarSupplyFlow.routes(repo, state, view.sheet_rect(), SupplyLines.FRONT).is_empty():
+	if WarSupplyFlow.routes(view.st.supply, view.sheet_rect(), SupplyLines.FRONT).is_empty():
 		pass_test("this fixture's line does not reach the sheet")
 		return
 	assert_null(view.supply_marks.flow_mesh(), "no gold ribbon for a broken line")

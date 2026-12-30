@@ -19,3 +19,4 @@ var plans: PlanAnswers
 var couriers: CourierAnswers
 var land: LandAnswers
 var letters: LetterAnswers
+var supply: SupplyAnswers

@@ -95,6 +95,11 @@ func riding_out(id: int) -> Dictionary[String, BattleTacticUse.RideOut]:
 		return BattleTacticUse.riding_out(_repo, state, battle, __fights_of(state, battle)))
 
 
+## The battles being fought, the kernel's own: read them, never write them.
+func fought() -> Array[Battle]:
+	return _state().battles.duplicate() if _state() != null else ([] as Array[Battle])
+
+
 ## Whether any battle is fought at all, seen by the crown or not: a map with none has nothing to follow.
 func has_any() -> bool:
 	return _state() != null and not _state().battles.is_empty()
