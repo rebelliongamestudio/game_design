@@ -29717,6 +29717,12 @@ msgstr "The steward's report for {Season} {month}, Year {year} is in."
 msgid "ui.shell.waits"
 msgstr "{character} waits to put a matter before you."
 
+msgid "ui.shell.waits_behind"
+msgstr "{character} is waiting to speak with you. Close this page to hear the matter."
+
+msgid "ui.shell.waits_behind_unnamed"
+msgstr "A matter is waiting for you. Close this page to hear it."
+
 msgid "ui.siege.open"
 msgstr "The siege"
 
