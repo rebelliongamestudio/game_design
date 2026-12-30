@@ -13,6 +13,7 @@ class Road:
 	var dists := PackedFloat32Array()  ## how far along they lie
 	var slopes := PackedFloat32Array()  ## his speed at each
 	var look := NAN  ## the yaw he keeps while he sidles into a place; NAN: he looks along the road
+	var stays := false  ## at its end he stands as he came, and does not turn to the way he looks when he stands
 
 
 	func metres(t: float) -> float:
@@ -73,7 +74,7 @@ func stand(t: float, turn_s: float, at: Map3DPiece.Stand) -> float:
 	var end := last.way.get_baked_length()
 	var came := last.look if not is_nan(last.look) else Map3DUnits.facing_yaw(last.way.sample_baked_with_rotation(maxf(end - 1.0, 0.0)).x)
 	var share := clampf(done / turn_s, 0.0, 1.0)
-	at.be(last.way.get_point_position(last.way.point_count - 1), lerp_angle(came, yaw, smoothstep(0.0, 1.0, share)))
+	at.be(last.way.get_point_position(last.way.point_count - 1), came if last.stays else lerp_angle(came, yaw, smoothstep(0.0, 1.0, share)))
 	return 0.0
 
 

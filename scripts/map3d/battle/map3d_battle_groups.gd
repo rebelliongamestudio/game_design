@@ -525,7 +525,7 @@ static func __seat_moving(ctx: Map3DContext, child: Map3DPiece, k: float, slot: 
 		fig.up = sit.up
 		fig.rise = sit.y - ground
 	var lift := fig.rise + child.build.height_m * k * LookTables.number("map3d_unit_seat_clear") - LookTables.number("map3d_unit_sink_m")
-	node.global_transform = Transform3D(seat_basis(fig.up, fig.at.yaw).scaled(Vector3.ONE * k), Vector3(xz.x, ground + lift, xz.y))
+	node.global_transform = Transform3D(seat_basis(fig.up + (fig.rider.heel if fig.rider != null else Vector3.ZERO), fig.at.yaw).scaled(Vector3.ONE * k), Vector3(xz.x, ground + lift, xz.y))
 	Map3DUnitRig.planted(child, node.position, lift)
 
 

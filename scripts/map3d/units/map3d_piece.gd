@@ -161,7 +161,8 @@ class Ride:
 	var clash := false  ## the foe is horse that ride at them (Map3DBattleClash): `t` runs on over its days
 	var horn_s := 0.0  ## of a clash: when the horn sounds; else it does before they set off
 	var gallop := 0.0  ## of a clash: their gallop's own pace, world metres a second
-	var touches: Array[Map3DBattleClash.Touch] = []  ## its blows still to come
+	var touches: Array[Map3DBattleClash.Touch] = []  ## its shocks still to come
+	var meeting: Map3DBattleClash.Meeting = null  ## with the foe's ride, once both are laid out
 	var charge: Charge = null  ## the clips they charge with (Map3DBattleCharge); null when they do not lower their lances
 
 
@@ -226,6 +227,9 @@ class Rider:
 	var out_m := 0.0  ## the length of his way out, and of his way back
 	var back_m := 0.0
 	var track: Map3DRideTrack = null  ## of a clash: his whole way, in place of `out` and `back`
+	var jolts: Array[Map3DClashJolts.Jolt] = []  ## of a clash: the shocks he feels now, or will in a moment
+	var heel := Vector3.ZERO  ## of a clash: how far horse and man lean off the ground's own up, the way they do, as a tangent
+	var answered := -INF  ## of a clash: the last of them he took or answered standing, its second
 	var still := false  ## he stands, and is drawn where he stands. Owner: Map3DBattleGroups.ride_on
 
 

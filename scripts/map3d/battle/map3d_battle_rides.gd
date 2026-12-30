@@ -39,6 +39,8 @@ static func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, p
 			if ride.riders.is_empty() or not __stands(foe):
 				__end(piece, pieces)
 				continue
+			if ride.meeting != null:
+				Map3DBattleClash.look(ride.meeting, ride.t + Map3DBattleClash.AHEAD_S)
 			Map3DBattleClash.strike(ride, foe)
 		if ride.t >= ride.ends or ride.t < 0.0:
 			__end(piece, pieces)
@@ -104,6 +106,7 @@ static func __drop_lost(piece: Map3DPiece) -> void:
 	for rider in ride.riders:
 		if not rider.man in men:
 			rider.man.figure.rider = null
+			Map3DBattleClash.let_go(rider)
 	ride.riders.assign(ride.riders.filter(func(rider: Map3DPiece.Rider) -> bool: return rider.man in men))
 
 
@@ -114,6 +117,8 @@ static func __end(piece: Map3DPiece, pieces: Dictionary) -> void:
 		Map3DBattleThrow.release(struck, true)  # nobody is left to say when they get up
 	for rider in piece.battle.ride.riders:
 		rider.man.figure.rider = null
+		if piece.battle.ride.clash:
+			Map3DBattleClash.let_go(rider)
 	piece.battle.ride = null
 	Map3DBattleGroups.rouse(piece)
 
@@ -189,7 +194,7 @@ static func __lay_out(ctx: Map3DContext, cam: Map3DCameraView, pieces: Dictionar
 	return true
 
 
-## The same for one of two that ride at each other: with the second of them their blows are known.
+## The same for one of two that ride at each other: with the second of them their shocks are looked for.
 static func __lay_clash(ctx: Map3DContext, cam: Map3DCameraView, pieces: Dictionary, battle: Battle, code: String, out: BattleTacticUse.RideOut,
 		foe_out: BattleTacticUse.RideOut, ride: Map3DPiece.Ride, ends: float, afresh: bool) -> bool:
 	var piece: Map3DPiece = pieces[code]
@@ -200,7 +205,8 @@ static func __lay_clash(ctx: Map3DContext, cam: Map3DCameraView, pieces: Diction
 		var file := int(BattleLines.cell_of(battle, unit).get("file", 0))
 		return [-1, 1].all(func(step: int) -> bool:
 			return BattleLines.holder(battle, Battle.side_of(battle, unit), BattleCells.FRONT, file + step) == ""))
-	if not Map3DBattleClash.lay_out(ctx, piece, foe, ride, out, foe_out, BattleTacticUse.of(battle, ride.foe), open, k, ends, afresh):
+	var backed := BattleLines.holder(battle, Battle.side_of(battle, ride.foe), BattleCells.SECOND, int(BattleLines.cell_of(battle, ride.foe).get("file", 0))) != ""
+	if not Map3DBattleClash.lay_out(ctx, piece, foe, ride, out, foe_out, BattleTacticUse.of(battle, ride.foe), open, backed, k, ends, afresh):
 		return false
 	ride.gallop = Map3DBattleCharge.fit(piece, ride, k)
 	piece.battle.ride = ride
@@ -208,7 +214,7 @@ static func __lay_clash(ctx: Map3DContext, cam: Map3DCameraView, pieces: Diction
 		Map3DBattleGroups.ride_off(rider)
 	var theirs := foe.battle.ride
 	if theirs != null and theirs.clash and theirs.foe == code:
-		ride.touches = Map3DBattleClash.touches(ride, theirs, figure.bounds_model.size.x * k * LookTables.number("map3d_clash_reach"))
+		Map3DBattleClash.meet(ride, theirs, figure.bounds_model.size.x * k * LookTables.number("map3d_clash_reach"))
 	return true
 
 
