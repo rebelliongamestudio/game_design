@@ -56,7 +56,11 @@ const STRIDE := 16
 @export var ride_size := 0.55
 @export var ride_spread := 0.35
 @export var ride_tail := 6.0
-@export var ride_share := 0.5
+@export var ride_share := 0.36
+## And the earth its hoofs throw up, close behind it: how far back it rises, its size and how long it hangs.
+@export var hoof_back := 0.35
+@export var hoof_size := 0.34
+@export var hoof_tail := 1.3
 
 @export_group("")
 ## A puff's size varies by this share either way.
@@ -230,7 +234,7 @@ func _ride(code: String, piece: Map3DPiece, h: float) -> void:
 	for i in now.size():
 		var at := now[i]
 		var dust := ground.at(at)
-		dust.x *= arm_share.get(piece.build.footprint, foot_share) * ride_share
+		dust.x *= arm_share.get(piece.build.footprint, foot_share)
 		if was[i].distance_to(at) < d * 0.3 or dust.x <= 0.0:
 			continue
 		var sd := seed_of(code, col.raised * 64 + i)
@@ -238,7 +242,9 @@ func _ride(code: String, piece: Map3DPiece, h: float) -> void:
 		var from := Vector3(at.x + aside.x, ctx.height_at(at), at.y + aside.y)
 		row.box = AABB(from, Vector3.ZERO) if row.cloud.is_empty() else row.box.expand(from)
 		row.at = from
-		_puff(row.cloud, from, ride_size * h, row.tail * (0.6 + 0.4 * sd), col.run, sd, dust, true)
+		_puff(row.cloud, from, ride_size * h, row.tail * (0.6 + 0.4 * sd), col.run, sd, Vector2(dust.x * ride_share, dust.y), true)
+		var hoof := at - (at - was[i]).normalized() * hoof_back * h
+		_puff(row.feet, Vector3(hoof.x, from.y, hoof.y), hoof_size * h, hoof_tail * h, col.run, fposmod(sd * 5.0, 1.0), dust, false)
 	col.raised += 1
 	if not row.cloud.is_empty():
 		col.rows.append(row)

@@ -101,7 +101,7 @@ func __ridden_down(pieces: Dictionary) -> void:
 				if bursts != null:
 					bursts.burst("HIT", node.global_position + Vector3.UP * h * 0.15, h * __tune.trample_size)
 					if first or Map3DMarchLag.unit("%s|%d|%d|spark" % [ride.struck, group.slot, ride.day]) < __tune.charge_sparks:
-						bursts.burst("BLOCK", node.global_position + Vector3.UP * h * __tune.impact_at_h, h * (1.0 if first else __tune.charge_spark_size))
+						bursts.burst("BLOCK", node.global_position + Vector3.UP * h * __tune.impact_at_h, h * __tune.charge_spark_size)
 		ride.met.clear()
 
 
