@@ -1178,6 +1178,12 @@ msgstr "Your knights are bound by their honour: they will not strike an enemy wh
 msgid "battle.rite.refused.raise_self"
 msgstr "A commander raises others, never himself."
 
+msgid "battle.sides"
+msgstr "{items} against about {men} men of {kingdom}. {odds}"
+
+msgid "battle.sides.odds"
+msgstr "The odds are about {ours} for us to {theirs} for them."
+
 msgid "battle.small_force.chance.even"
 msgstr "An even chance"
 
@@ -27308,6 +27314,9 @@ msgstr "The lines stand formed and no one has ridden out. You may send a champio
 msgid "ui.battle.parley.watching"
 msgstr "Click the map to go straight to the outcome."
 
+msgid "ui.battle.question_at"
+msgstr "{place}: {title}"
+
 msgid "ui.battle.riding"
 msgstr "A courier rides with: {order}."
 
@@ -29709,6 +29718,9 @@ msgstr "Ultra"
 
 msgid "ui.settings.unlimited"
 msgstr "Unlimited"
+
+msgid "ui.shell.battle_waits_behind"
+msgstr "The battle at {place} is waiting for your word. Close this page to give it."
 
 msgid "ui.shell.drafts_kept"
 msgstr "The war room's drafts are kept on the table."

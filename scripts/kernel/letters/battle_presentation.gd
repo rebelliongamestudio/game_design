@@ -167,6 +167,7 @@ static func decision(repo: DataRepository, state: GameState, pending: Dictionary
 	elif kind == SiegeMine.KIND:
 		out = __story_view(repo, SiegeMine.EVENT)
 		(out as DecisionView.Event).options = SiegeMine.options(repo, state, String(pending["siege"]))
+		(out as DecisionView.Event).place = repo.burg_label(Siege.by_id(state, String(pending["siege"])).town)
 	elif kind == BattleParley.KIND:
 		out = __parley_view(repo, state, pending)
 	elif kind == BattleTacticChoice.KIND:
@@ -202,7 +203,24 @@ static func __event_view(repo: DataRepository, state: GameState, token: String) 
 	var out := __story_view(repo, record.event_id if record != null else "")
 	if record != null:
 		out.options = BattleEvents.choices_for(repo, state, record)
+		var battle := Battle.by_id(state, record.battle_id)
+		if battle != null:
+			out.place = BattleStruggle.name_of(repo, state, battle)
+			out.sides = __sides(repo, state, battle)
 	return out
+
+
+## Who fights in `battle` as the crown knows it: its units, the foe's men and the odds its commander gives.
+static func __sides(repo: DataRepository, state: GameState, battle: Battle) -> Dictionary:
+	var side := BattleParley.crown_side(state, battle)
+	var foes: Array = battle.side("def" if side == "att" else "att").units
+	var men := 0
+	for code: String in foes:
+		men += KnownStrength.of(repo, state, battle, code).men
+	return Msg.make("battle.sides", {
+		"items": battle.side(side).units.map(func(code: String) -> Variant: return Units.label_of(repo, code, state, code)),
+		"men": Msg.grouped(men), "kingdom": Units.realm_of(repo, foes[0], state) if not foes.is_empty() else "",
+		"odds": SiegeLetters.odds_words("battle.sides.odds", SiegeStorm.crown_odds(repo, state, battle))})
 
 
 ## Event `id` as the story tells it, with no answers yet.

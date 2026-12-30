@@ -1136,6 +1136,12 @@ msgstr "你的骑士恪守荣誉，不肯袭击尚未备战的敌人。"
 msgid "battle.rite.refused.raise_self"
 msgstr "统领只能册封别人，不能册封自己。"
 
+msgid "battle.sides"
+msgstr "{items}，对阵{kingdom}约 {men} 人。{odds}"
+
+msgid "battle.sides.odds"
+msgstr "我军与敌军的胜算约为 {ours} 比 {theirs}。"
+
 msgid "battle.small_force.chance.even"
 msgstr "成败各半"
 
@@ -26536,6 +26542,9 @@ msgstr "两军已列阵，尚无人出阵。你可派一名勇士出阵，向对
 msgid "ui.battle.parley.watching"
 msgstr "点击地图，直接看结果。"
 
+msgid "ui.battle.question_at"
+msgstr "{place}：{title}"
+
 msgid "ui.battle.riding"
 msgstr "信使正送去：{order}。"
 
@@ -28847,6 +28856,9 @@ msgstr "极高"
 
 msgid "ui.settings.unlimited"
 msgstr "不限"
+
+msgid "ui.shell.battle_waits_behind"
+msgstr "{place}的战斗正等着您决断。关掉这个页面就能看到。"
 
 msgid "ui.shell.drafts_kept"
 msgstr "军议厅的草案留在桌上。"

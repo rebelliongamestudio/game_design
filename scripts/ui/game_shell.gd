@@ -177,10 +177,12 @@ func place_overlay(o: Node, on_switch: Callable = Callable()) -> void:
 func __shown_off_title(o: CanvasItem) -> Callable:
 	return func(new_state: State) -> void: o.visible = new_state != State.MENU
 
-## The overlays bottom to top: the stacking order every raise restores.
+## The overlays bottom to top: the stacking order every raise restores. A battle's questions lie under the
+## pages: one that is opened shows whole, and the question stands behind it as the player left it.
 func _overlays_in_order() -> Array[Node]:
-	return [_bottom_bar, _news_ticker, battles.strip, battles.orders, _info_screen, _ledger_screen, _war_room_screen,
-		_missive_screen, _laws_screen, _learning_screen, _books_screen, _recruitment_panel, _waiting_line, battles.encounter, battles.parley, battles.tactics, battles.panel, battles.report_panel, battles.prisoner_panel, battles.dossier, cards.card(), _report_popup, _pause_menu, _graphics_page, _saves_page]
+	return [_bottom_bar, _news_ticker, battles.strip, battles.orders,
+		battles.encounter, battles.parley, battles.tactics, battles.panel, _info_screen, _ledger_screen, _war_room_screen,
+		_missive_screen, _laws_screen, _learning_screen, _books_screen, _recruitment_panel, _waiting_line, battles.report_panel, battles.prisoner_panel, battles.dossier, cards.card(), _report_popup, _pause_menu, _graphics_page, _saves_page]
 
 ## Puts the overlays back in their stacking order, topmost last.
 func raise_overlays() -> void:
