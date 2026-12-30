@@ -52,8 +52,7 @@ func test_a_days_letters_are_written_in_their_order() -> void:
 	LettersOfTheDay.write(repo, s, [],
 		WarNews.of_saved([{"kind": "siege_begin", "host": host, "town": capital, "day": day},
 			{"kind": "siege_repulsed", "host": host, "town": town, "day": day},
-			{"kind": SiegeNews.NEAR, "town": town, "day": day, "from": repo.resolve_realm("player_realm")}]),
-		[])
+			{"kind": SiegeNews.NEAR, "town": town, "day": day, "from": repo.resolve_realm("player_realm")}]))
 	var written := s.missives.filter(func(m: Missive) -> bool: return m.id > before)
 	assert_eq(written.map(func(m: Missive) -> String: return m.kind),
 		["host_news", CapitalLetters.KIND, "battle", TownLetters.KIND, "supply"])
@@ -62,5 +61,5 @@ func test_a_days_letters_are_written_in_their_order() -> void:
 func test_the_inbox_is_read_once_a_day() -> void:
 	s.day_resolution = DayResolution.begin(s.day, false, s.absolute_day(), 10)
 	NewsBus.post(repo, s, BattleOver.of(BattleNews.of_kind(BattleNews.END) as BattleNews.Over))
-	LettersOfTheDay.write(repo, s, [], [], [])
+	LettersOfTheDay.write(repo, s, [], [])
 	assert_eq(NewsBus.collect(s, LettersListener.NAME), [] as Array[News])

@@ -24,11 +24,11 @@ static func of(journal: DayJournal, day: int, idled: Array, hazards: Array, work
 		var turn := __of_town(news as SiegeNews.Before)
 		if turn != null:
 			out.append(turn)
-	for raid in RaidSystem.news(journal.raids):
-		if raid is RaidNews.Begun:
-			out.append(KernelEvent.RaidBegan.new((raid as RaidNews.Begun).place))
+	for raid in outside.raids:
+		if raid is SpoilsPaid:
+			out.append(KernelEvent.RaidSpoils.new(raid.place, (raid as SpoilsPaid).spoils))
 		else:
-			out.append(KernelEvent.RaidSpoils.new((raid as RaidNews.Spoils).place, (raid as RaidNews.Spoils).spoils))
+			out.append(KernelEvent.RaidBegan.new(raid.place))
 	for said: Dictionary in journal.attacks_ended:
 		if CampBurning.is_end(said):   # a camp is burnt once the day's fighting is over
 			out.append(KernelEvent.AttackEnded.new(said))

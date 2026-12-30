@@ -12,7 +12,6 @@ var arrivals: Array = []  ## codes, as ArmyMarch.untold_arrivals tells them
 var couriers: Array[CourierRide] = []  ## CourierArrivals.ride_day's
 var battles: Array[BattleNews] = []  ## each with the `substep_index` it came in
 var sieges: Array[WarNews] = []  ## HostSieges.settle_day's
-var raids: Array[WarNews] = []  ## RaidSystem.settle_day's
 @export_group(UNLESS_AT_REST)
 var start: DayStart = null  ## null in a day an older save began
 var attacks_ended: Array = []  ## why each march after a foe ended (ArmyAttack.follow_day), or to an enemy camp (CampBurning.day_step)

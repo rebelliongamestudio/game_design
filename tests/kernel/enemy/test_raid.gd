@@ -377,8 +377,7 @@ func test_routed_raider_pays_spoils_once_on_the_day() -> void:
 	assert_eq(ends.size(), 1, "the battle is fought out")
 	s.ai_hosts[h].plunder = 1800
 	var strategic := float(s.metrics["strategic"])
-	var raid := RaidSystem.settle_day(repo, s)
-	var paid := _of(raid, "raid_spoils")
+	var paid := Play.spoils_paid(repo, s)
 	assert_eq(paid.size(), 1, "the beaten host's spoils, told")
 	if paid.is_empty():
 		return
@@ -388,8 +387,7 @@ func test_routed_raider_pays_spoils_once_on_the_day() -> void:
 	assert_eq(Words.text(NameAnswers.of(repo, s), _last_log(s).reason), "spoils: %s routed at %s" % [Words.text(NameAnswers.of(repo, s), SiegeSystem.host_label(repo, s, h)), place])
 	assert_eq(int(s.ai_hosts[h].plunder), 0)
 	Play.tell(repo, s, events)
-	var again := RaidSystem.settle_day(repo, s)
-	assert_eq(_of(again, "raid_spoils").size(), 0, "the same defeat pays once")
+	assert_eq(Play.spoils_paid(repo, s).size(), 0, "the same defeat pays once")
 	assert_eq(float(s.metrics["strategic"]), strategic + 900.0)
 
 
@@ -400,7 +398,7 @@ func test_a_small_loss_costs_the_host_no_plunder() -> void:
 	var events := _rout_the_raiders(s, h)
 	assert_true(events.any(func(e: BattleNews) -> bool: return e.kind == BattleNews.END), "the battle is fought out")
 	s.ai_hosts[h].plunder = 1800
-	assert_eq(_of(RaidSystem.settle_day(repo, s), "raid_spoils"), [])
+	assert_eq(Play.spoils_paid(repo, s).size(), 0)
 	assert_eq(s.ai_hosts[h].plunder, 1800)
 
 
@@ -411,8 +409,7 @@ func test_routed_raider_with_no_plunder_yields_nothing() -> void:
 	s.ai_hosts[h].plunder = 0
 	var strategic := float(s.metrics["strategic"])
 	var logged := s.world_log.size()
-	var raid := RaidSystem.settle_day(repo, s)
-	assert_eq(_of(raid, "raid_spoils").size(), 0, "nothing taken, nothing to give back")
+	assert_eq(Play.spoils_paid(repo, s).size(), 0, "nothing taken, nothing to give back")
 	assert_eq(float(s.metrics["strategic"]), strategic)
 	assert_eq(s.world_log.size(), logged, "no empty ledger line")
 
@@ -428,7 +425,7 @@ func test_a_host_that_stripped_its_manor_chooses_again() -> void:
 	for d in 30:
 		RaidSystem.day_take(repo, s, h)
 	assert_true(RaidSystem.stripped(repo, s, cell), "thirty days take the manor's share")
-	var events := RaidSystem.settle_day(repo, s)
+	RaidSystem.settle_day(repo, s)
 	assert_eq(_modes(Play.hosts_told(s), h, "ADVANCE").size(), 1, "it sets out again (a host_mode event)")
 	var mind: HostMind = s.ai_hosts[h]
 	assert_eq(String(mind.mode), "ADVANCE")
@@ -453,8 +450,8 @@ func test_raid_is_deterministic_and_draws_no_random_number() -> void:
 	var ea: Array = []
 	var eb: Array = []
 	for d in 6:
-		ea.append_array(StateRecord.save_list(RaidSystem.settle_day(repo, a)))
-		eb.append_array(StateRecord.save_list(RaidSystem.settle_day(repo, b)))
+		ea.append_array(RaidSystem.settle_day(repo, a).map(__took))
+		eb.append_array(RaidSystem.settle_day(repo, b).map(__took))
 		a.day += 1
 		b.day += 1
 	assert_eq(a.rng.to_dict(), rng, "GameState.rng untouched")
@@ -463,6 +460,10 @@ func test_raid_is_deterministic_and_draws_no_random_number() -> void:
 	assert_gt(int(a.ai_hosts[h].plunder), 0, "it raided")
 	var c := SuiteData.reloaded(a)
 	assert_eq(c.ai_hosts[h].to_dict(), a.ai_hosts[h].to_dict(), "the raid's record survives the save")
+
+
+func __took(it: RaidSystem.Taking) -> Array:
+	return [it.host, it.cell, it.worth, it.food, it.plunder, it.debit, it.purse]
 
 
 ## --- the day loop ----------------------------------------------------------------------
@@ -476,7 +477,7 @@ func test_a_raid_on_the_day_loop_is_told_in_the_field_report() -> void:
 	assert_gt(cell, 0, "a manor out of every regiment's way")
 	_raid(s, h, cell)
 	Play.day(engine, s, true)
-	assert_eq(_of(engine.day_raid, "raid_begin").size(), 1, "the raid begins: TickEngine.day_raid")
+	assert_eq(engine.outside.raids.map(func(told: RaidTold) -> bool: return told is RaidBegun), [true], "the raid begins")
 	assert_gt(int(s.ai_hosts[h].plunder) + _supplies(s, h), 0, "it took something")
 	var letters: Array = s.missives.filter(func(m: Missive) -> bool: return m.kind == "battle")
 	assert_eq(letters.size(), 1, "one field report")
@@ -490,7 +491,7 @@ func test_a_raid_on_the_day_loop_is_told_in_the_field_report() -> void:
 	assert_false(text.contains("{"), "every slot filled: " + text)
 	assert_true(text.contains(repo.realm_label("raider_realm")), "the raider realm through its slot")
 	Play.day(engine, s, true)
-	assert_eq(_of(engine.day_raid, "raid_begin").size(), 0, "told once")
+	assert_eq(engine.outside.raids.size(), 0, "told once")
 
 
 func test_raid_templates_spell_no_kingdom() -> void:
@@ -619,14 +620,14 @@ func test_a_town_is_raided_through_its_own_manor_from_inside_its_reach() -> void
 	mind.target_id = town
 	var month := _month(s, cell)
 	var treasury := float(s.metrics["treasury"])
-	var events := RaidSystem.settle_day(repo, s)
+	RaidSystem.settle_day(repo, s)
 	# by hand: day 1 = month x 600 / 30000, rounded down; no food, so all plunder
 	@warning_ignore("integer_division")
 	var t1 := month * 600 / 30000
 	assert_eq(int(mind.plunder), t1, "the town's manor's month %d x 600 / 30000" % month)
 	assert_eq(int((mind.raided as Dictionary)[str(cell)]["taken"]), t1, "kept on the town's MANOR cell")
 	assert_true(s.hazards.has(RaidSystem.hazard_id(cell)), "the town's manor is marked Raided")
-	assert_eq(_of(events, "raid_begin").size(), 1)
+	assert_eq(Play.raids_told(s).map(func(told: RaidTold) -> int: return (told as RaidBegun).cell), [cell])
 	if not MapManors.crown_controls(repo, s, s.land.province_of(cell)):
 		@warning_ignore("integer_division")
 		assert_eq(float(s.metrics["treasury"]), treasury - float(t1 * 200 / 1000), "the crown's share of it")
