@@ -145,6 +145,7 @@ func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
 		return Day.stopped(custody.error)
 	last_month_report = null
 	if state.day_resolution == null:
+		ArmyGroups.let_go(data, state)
 		var reorg := MilitaryReorganization.reconcile(data, state)
 		if not reorg.is_ok():
 			return Day.stopped(reorg.error)
@@ -189,6 +190,7 @@ func __end_day(state: GameState, ended: int, report: TickReport) -> Day:
 	battles_over = OutsideNews.battles_over(state)
 	var over := state.day_resolution
 	state.day_resolution = null
+	ArmyGroups.let_go(data, state)
 	var organization := MilitaryReorganization.reconcile(data, state)
 	if not organization.is_ok():
 		return Day.stopped(organization.error)

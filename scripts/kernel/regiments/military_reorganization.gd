@@ -50,8 +50,6 @@ class Sound:
 ## COMPLETE; RUNNING while some must wait, for the day under way or for a round being written; or
 ## why nothing was changed.
 static func reconcile(repo: DataRepository, state: GameState) -> Progress:
-	# a destroyed or lost regiment leaves its army
-	ArmyGroups.reconcile(repo, state)
 	var living_complete := state.military_migration != null and state.military_migration.living_cap_version == 2 \
 		and not state.military_migration.organization_pending
 	var ground_pending := false

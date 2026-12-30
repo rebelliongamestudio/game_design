@@ -355,6 +355,7 @@ static func __go_over(repo: DataRepository, state: GameState, code: String) -> v
 	ArmyGround.leave(repo, state, code)
 	__send_loyal_officers_home(repo, state, code)
 	Regiment.go_over(state, code, state.revolt.realm, state.revolt.host).order = ArmySystem.ORDER_STANDBY
+	NewsBus.post(repo, state, UnitLeftService.of(code))
 
 
 static func __send_loyal_officers_home(repo: DataRepository, state: GameState, code: String) -> void:

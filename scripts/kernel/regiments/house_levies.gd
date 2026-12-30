@@ -157,6 +157,7 @@ static func send_home(repo: DataRepository, state: GameState, family: String, co
 		early = early or seen.house_service.free_days > 0
 		walk_home(repo, state, code, home_town(repo, state, code), Msg.make("army.task.sent_home", {"house": family}))
 		Regiment.edit_of(state, code).house_service.going_home = true
+		NewsBus.post(repo, state, UnitLeftService.of(code))
 	var summons := HouseBook.of(state, family).summons
 	if early_ok and early and summons != null and not summons.sent_early:
 		HouseBook.edit_of(state, family).summons.sent_early = true
@@ -267,6 +268,8 @@ static func settle_owners(repo: DataRepository, state: GameState) -> void:
 			if at.is_empty():
 				at = Units.provinces_now(repo, state)
 			__serve_if_in_field(repo, state, code, holder, at)
+			if not HouseMen.is_kings(repo, state, code):
+				NewsBus.post(repo, state, UnitLeftService.of(code))
 
 ## A regiment of `family` in the field starts serving today with the free days
 ## it has left this year: it has a march order, is engaged, or stands outside

@@ -94,12 +94,23 @@ static func leave(repo: DataRepository, state: GameState, code: String, reason: 
 	_dissolve_if_small(repo, state, id)
 
 
-## Drop every member no longer eligible (destroyed, lost, gone to sea), in id
-## and member order; dissolve the groups left too small.
+## As a day begins and as it is over: whoever was emptied or left the king's service since (GroupsNews) and may
+## stand in a group no longer leaves his, in id and member order; the groups left too small dissolve.
+static func let_go(repo: DataRepository, state: GameState) -> void:
+	var gone := GroupsNews.gone(state)
+	if not gone.is_empty():
+		__drop(repo, state, func(code: String) -> bool: return code in gone and not eligible(repo, state, code))
+
+
+## The same for a save that is loaded, whoever they are: an earlier one has no news of them.
 static func reconcile(repo: DataRepository, state: GameState) -> void:
+	__drop(repo, state, func(code: String) -> bool: return not eligible(repo, state, code))
+
+
+static func __drop(repo: DataRepository, state: GameState, leaves: Callable) -> void:
 	for group in state.army_groups.duplicate():   # one that is too small now leaves the list
 		for c in group.members.duplicate():
-			if not eligible(repo, state, c):
+			if leaves.call(c):
 				ArmyGroup.edit_of(state, group.id).lose(c)
 				_log(repo, state, group.id, "left", c, Msg.make("army.group.reason.not_under_arms"))
 		_dissolve_if_small(repo, state, group.id)
