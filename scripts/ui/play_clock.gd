@@ -70,9 +70,8 @@ var __stopped_short := false
 ## next begins that much before its end, so it is done as the day is.
 var __settled_s := 0.0
 var __settle_takes_s := 0.0
-## The couriers already said to set out (by id), in the reign `__said_state`.
-var __said_set_out := 0
-var __said_state: GameState
+## The couriers who set out on the day now beginning, until the news has said so.
+var __leaving: Array[KernelEvent.OfCourier] = []
 
 ## Days run in one frame at most: a long frame catches up this far and no further.
 const MAX_DAYS_PER_FRAME := 8
@@ -150,19 +149,20 @@ func __run_part() -> bool:
 	__on_day.call(out)
 	return true
 
+## The kernel's `courier_set_out` event (through the session): said as the clock starts his day.
+func courier_set_out(news: KernelEvent.OfCourier) -> void:
+	__leaving.append(news)
+
 ## A courier sets out as the clock starts the day he rides,
 ## so the news says so now — not at the day's
 ## end, when a one-day courier is already delivering. A decree's couriers are
-## said as one line (CourierNews.news); a new reign counts afresh.
+## said as one line (CourierNews.news).
 func __say_couriers_setting_out() -> void:
-	if __said_state != __session.kernel.state:
-		__said_state = __session.kernel.state
-		__said_set_out = 0
-	var leaving := __session.kernel.couriers.setting_out(__said_set_out)
-	for said: Dictionary in CourierNews.news(__session.kernel.data, leaving):
+	if __leaving.is_empty():
+		return
+	for said: Dictionary in CourierNews.news(__session.kernel.data, __leaving):
 		__session.publish_news(said)
-	for e: Dictionary in leaving:
-		__said_set_out = maxi(__said_set_out, int(e["courier"]))
+	__leaving = []
 
 
 # --- Speed and holds -----------------------------------------------------------
@@ -259,6 +259,7 @@ func watch_a_day() -> void:
 
 ## A new reign, a load or a restart: stopped, unheld, nothing banked.
 func reset() -> void:
+	__leaving = []
 	__settling = false
 	__after_watch = 0
 	__day.drop()

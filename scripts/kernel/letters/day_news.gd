@@ -2,8 +2,8 @@ class_name DayNews
 extends RefCounted
 ## The news bar's lines (messages) for the events of a day that is over, in the order they are said: works
 ## completed, the columns that arrived, the attacks that ended, the couriers, the supply lines, buildings
-## newly idle, the month's hazards, the raids, the sieges. The works' milestones are ShellDay's
-## (announce_milestones).
+## newly idle, the month's hazards, the raids, the sieges. How far a work has come is ShellDay's to
+## say (WorkAdvanced).
 
 const __CAPITAL_HEADLINES: Array[StringName] = [&"town_besieged", &"town_lost"]
 const __TOWNS: Dictionary[StringName, String] = {&"town_besieged": "begin", &"storm_repulsed": "repulsed",
@@ -23,8 +23,11 @@ static func lines(data: DataRepository, state: GameState, events: Array[KernelEv
 	for event in events:
 		if event is KernelEvent.AttackEnded:
 			said.append(event.said)
-	said.append_array(CourierNews.news(data, events.filter(func(event: KernelEvent) -> bool: return event is KernelEvent.OfCourier).map(
-		func(event: KernelEvent.OfCourier) -> Dictionary: return event.row)))
+	var couriers: Array[KernelEvent.OfCourier] = []
+	for event in events:
+		if event is KernelEvent.OfCourier:
+			couriers.append(event)
+	said.append_array(CourierNews.news(data, couriers))
 	# a supply line broken because its town now lies ahead of the column,
 	# and flowing again (checked daily): said once each
 	for event in events:

@@ -55,12 +55,8 @@ func test_the_march_that_rides_and_the_fee_of_the_next_order() -> void:
 	assert_ne(k.couriers.riding_march(code).dest(), march.dest(), "who asks holds a copy")
 
 
-func test_who_sets_out_and_where_the_day_takes_him() -> void:
+func test_where_the_day_takes_him() -> void:
 	__order(__marching())
-	var leaving := k.couriers.setting_out(0)
-	assert_eq(leaving, CourierSystem.setting_out(k.data, k.state, 0))
-	assert_eq(leaving.size(), 1)
-	assert_eq(k.couriers.setting_out(int(leaving[0]["courier"])), [] as Array[Dictionary], "said once")
 	var rider := k.state.couriers[0]
 	var ahead := k.couriers.ride_ahead(rider)
 	var by_rule := CourierArrivals.ride_ahead(k.data, k.state, rider)

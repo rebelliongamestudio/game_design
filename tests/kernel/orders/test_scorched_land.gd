@@ -216,7 +216,7 @@ func test_a_house_in_open_obstruction_lays_the_order_aside() -> void:
 	assert_eq({"unrest": s.metrics["unrest"], "peasant_contentment": s.metrics["peasant_contentment"]}, before)
 	assert_eq((s.characters[__kin()[0]] as Character).opinion, mind)
 	assert_eq(__letters()[0].facts[0].text, Msg.make("letter.waste.aside", {"house": house, "province": province}))
-	assert_eq(CourierNews.headline(repo, events[-1]), Msg.make("news.courier.waste_laid_aside", {"province": province}))
+	assert_eq(CourierNews.headline(repo, KernelEvent.OfCourier.of(events[-1])), Msg.make("news.courier.waste_laid_aside", {"province": province}))
 	assert_eq(__refused(), "", "he may send it again")
 
 
@@ -226,7 +226,7 @@ func test_a_province_lost_while_he_rode_is_not_burned_and_a_letter_says_so() -> 
 	var events := __ride()
 	assert_false(s.forage_stripped.has(province))
 	assert_eq(Msg.key_of(__letters()[0].facts[0].text), "letter.waste.too_late")
-	assert_eq(CourierNews.headline(repo, events[-1]), Msg.make("news.courier.waste_lost", {"province": province}))
+	assert_eq(CourierNews.headline(repo, KernelEvent.OfCourier.of(events[-1])), Msg.make("news.courier.waste_lost", {"province": province}))
 
 
 ## The order is its name and the place its courier rides to: a save keeps nothing new.

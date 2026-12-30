@@ -7,5 +7,3 @@ extends Progress
 var ticked := false
 ## The day that ended, counted from the reign's first.
 var ended := 0
-## Where the day began.
-var day_start: DayStart = null

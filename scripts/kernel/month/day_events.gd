@@ -4,16 +4,18 @@ extends RefCounted
 ## (KernelEvent.OF_A_DAY). They come in the order of the day's phases (DayResolution.PHASES), and of one phase in the
 ## order its rules wrote them. The columns that arrived in the tactical steps come before the battles that ended in them.
 
-## `idled` and `hazards` are the month's, empty on any other day (TickEngine.newly_idle, month_hazard_news).
-static func of(journal: DayJournal, day: int, idled: Array, hazards: Array) -> Array[KernelEvent]:
+## `works` are the works that came far enough to be news (advanced); `idled` and `hazards` are the month's, empty on any other day
+## (TickEngine.newly_idle, month_hazard_news).
+static func of(journal: DayJournal, day: int, idled: Array, hazards: Array, works: Array[KernelEvent] = []) -> Array[KernelEvent]:
 	var out: Array[KernelEvent] = []
 	for work: Dictionary in journal.works:
 		out.append(KernelEvent.WorkFinished.new(int(work["cell"]), String(work["building"])))
+	out.append_array(works)
 	for said: Dictionary in journal.attacks_ended:
 		if not CampBurning.is_end(said):   # the hunt after a foe ends as the day begins
 			out.append(KernelEvent.AttackEnded.new(said))
 	for row: Dictionary in journal.couriers:
-		out.append(KernelEvent.OfCourier.new(row))
+		out.append(KernelEvent.OfCourier.of(row))
 	for code: String in journal.arrivals:
 		out.append(KernelEvent.ColumnArrived.new(code))
 	out.append_array(__battles_over(journal.battles))
@@ -70,3 +72,25 @@ static func __of_supply(row: Dictionary) -> KernelEvent:
 		"front": return KernelEvent.SupplyBarred.new(row["regiment"], row["town"])
 		"front_cleared": return KernelEvent.SupplyOpenAgain.new(row["regiment"], row["town"])
 	return null
+
+
+## The works under way that have passed a share that is news since `start`, by manor and building.
+static func advanced(repo: DataRepository, state: GameState, start: DayStart) -> Array[KernelEvent]:
+	var before := __shares(start.works, Calendar.absolute_day(start.tick, start.day))
+	var now := __shares(state.manor_works, state.absolute_day())
+	var keys := now.keys()
+	keys.sort()
+	var out: Array[KernelEvent] = []
+	for key: String in keys:
+		for mark: float in [repo.bal("news_build_milestone_1"), repo.bal("news_build_milestone_2")]:
+			if before.get(key, 0.0) < mark and now[key] >= mark and now[key] < 1.0:
+				out.append(KernelEvent.WorkAdvanced.new(int(key.get_slice("|", 0)), key.get_slice("|", 1), roundi(mark * 100.0)))
+	return out
+
+
+## Every work's share done on `today`: "cell|building" -> 0..1.
+static func __shares(works: Array[ManorWork], today: int) -> Dictionary[String, float]:
+	var out: Dictionary[String, float] = {}
+	for work in works:
+		out["%d|%s" % [work.cell, work.building]] = work.progress(today)
+	return out

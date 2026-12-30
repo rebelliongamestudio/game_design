@@ -3,6 +3,7 @@ extends GutTest
 ## the day, with the reply that tells of the day.
 
 const SuiteData := preload("res://tests/suite_data.gd")
+const RunDir := preload("res://tests/run_dir.gd")
 
 var k: Kernel
 
@@ -60,7 +61,7 @@ func test_a_day_is_told_in_the_order_it_went() -> void:
 
 func test_every_kind_is_listed() -> void:
 	for event: KernelEvent in [KernelEvent.WorkFinished.new(1, "x"), KernelEvent.ColumnArrived.new("a"), KernelEvent.AttackEnded.new({}),
-			KernelEvent.OfCourier.new({}), KernelEvent.BattleEnded.new(1, "", ""), KernelEvent.RaidBegan.new(""),
+			KernelEvent.OfCourier.new("lost"), KernelEvent.WorkAdvanced.new(1, "x", 30), KernelEvent.BattleEnded.new(1, "", ""), KernelEvent.RaidBegan.new(""),
 			KernelEvent.RaidSpoils.new("", 1), KernelEvent.ColumnFed.new("a", "t", 1), KernelEvent.SupplyBarred.new("a", "t"),
 			KernelEvent.SupplyOpenAgain.new("a", "t"), KernelEvent.TownBesieged.new("t", ""), KernelEvent.StormRepulsed.new("t", ""),
 			KernelEvent.SiegeLifted.new("t", ""), KernelEvent.TownLost.new("t", ""), KernelEvent.TownFreed.new("t", ""),
@@ -89,3 +90,48 @@ func test_a_reign_that_is_over_tells_nothing_of_its_day() -> void:
 	k.post(&"restart")
 	k.step()
 	assert_eq(__told(k.drain_outbox()), [])
+
+
+## A courier is told to set out once: with the order that sent him, after a load that finds him waiting, and never
+## when he is on the road.
+func test_a_courier_sets_out_once() -> void:
+	var out := __out(&"try_execute", [__march()])
+	assert_true((out.back()["reply"] as OrderOutcome).ok)
+	var left := __set_out(out)
+	assert_eq(left.map(func(event: KernelEvent.OfCourier) -> int: return event.courier), [k.state.couriers.back().id])
+	assert_eq(__set_out(__out(&"mark_missives_seen")), [])
+	var path := RunDir.dir("day_events").path_join("reign.json")
+	__out(&"save_campaign", [path])
+	assert_eq(__set_out(__out(&"load_campaign", [path])).size(), 1, "he waits there still")
+	assert_eq(__set_out(__out(&"advance_day")), [])
+	__out(&"save_campaign", [path])
+	assert_eq(__set_out(__out(&"load_campaign", [path])), [], "on the road he leaves no more")
+
+
+func __set_out(out: Array[Dictionary]) -> Array:
+	return out.filter(func(m: Dictionary) -> bool: return m["kind"] == &"courier_set_out").map(
+		func(m: Dictionary) -> KernelEvent: return m["payload"])
+
+
+func __march() -> ActionRequest:
+	for code: String in k.state.regiments:
+		var at := Units.position_of(k.data, k.state, Units.row(k.data, code, k.state))
+		var asked := ActionRequest.make("ARMY_MARCH", {"regiment": code, "x": at.x + 9, "y": at.y})
+		if CourierSystem.carries_orders(Units.row(k.data, code, k.state)) and not CourierSystem.needs_none(k.state, code) \
+				and Msg.is_ok(k.engine.actions.validate(asked, k.state)):
+			return asked
+	return null
+
+
+## A work is news as it passes a mark, once each, and as it is finished never as a share.
+func test_a_work_is_told_as_it_passes_its_marks() -> void:
+	__build_until_tomorrow()
+	__out(&"fixture", [func(s: GameState) -> void: ManorWork.edit_of(s, s.manor_works.size() - 1).days = 10])
+	var marks: Array = []
+	for day in 14:
+		for event: KernelEvent in __told(__out(&"advance_day")):
+			if event is KernelEvent.WorkAdvanced:
+				marks.append(event.percent)
+			elif event is KernelEvent.WorkFinished:
+				marks.append("done")
+	assert_eq(marks, [30, 70, "done"])

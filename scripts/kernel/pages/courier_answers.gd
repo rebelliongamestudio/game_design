@@ -40,14 +40,6 @@ func sent() -> int:
 	return _state().next_courier_id
 
 
-## The events (CourierSystem.event_of) of those who set out on the day now running, past the courier `after`:
-## what CourierNews words.
-func setting_out(after: int) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	out.assign(CourierSystem.setting_out(_repo, _state(), after))
-	return out
-
-
 ## Where the next day on the road takes `courier`.
 func ride_ahead(courier: Courier) -> CourierArrivals.Ahead:
 	return CourierArrivals.ride_ahead(_repo, _state(), courier)

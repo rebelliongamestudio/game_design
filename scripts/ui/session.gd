@@ -291,6 +291,8 @@ func __event(kind: StringName, payload: Variant) -> void:
 			clock.set_deciding(not (payload as Dictionary).is_empty())
 		&"day_stopped":
 			clock.hold("simulation_error")
+		&"courier_set_out":
+			clock.courier_set_out(payload)
 		&"order_explained":
 			__untold.append(payload)
 		&"reign_began":

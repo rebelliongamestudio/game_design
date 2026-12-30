@@ -224,7 +224,7 @@ func test_send_ride_arrive_file() -> void:
 	var m := MissiveLog.find(s, int(reports[0]["missive"]))
 	assert_eq(m.kind, "spy")
 	assert_true(m.column in ["credible", "rumour"])
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, reports[0])), "spy")
+	assert_string_contains(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(reports[0]))), "spy")
 
 
 ## One spy to a place at a time: a second order while he rides is refused, and says how far off he is.
@@ -295,11 +295,11 @@ func test_a_spys_news_lines_name_his_place() -> void:
 	var fuse: Array = CourierArrivals.ride_day(repo, s).filter(
 		func(e: Dictionary) -> bool: return String(e["type"]) == "fuse")
 	assert_eq(fuse.size(), 1)
-	var line := Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, fuse[0]))
+	var line := Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of(fuse[0])))
 	assert_string_contains(line, place)
 	assert_false(line.contains("to  "), line)
-	var slow := Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, {"type": "slow", "courier": 1, "regiment": "",
-		"place": place, "weather": "blizzard"}))
+	var slow := Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, KernelEvent.OfCourier.of({"type": "slow", "courier": 1, "regiment": "",
+		"place": place, "weather": "blizzard"})))
 	assert_string_contains(slow, place)
 	assert_false(slow.contains("to  "), slow)
 	# and the ride itself stamps the place on a slow day
