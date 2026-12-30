@@ -158,9 +158,9 @@ func test_a_beaten_party_moves_no_stage_before_its_scene() -> void:
 	for who: String in s.factions[PARTY].members:
 		Faction.edit_of(s, PARTY).members[who].commitment = 30
 	Revolts.end(data, s, Revolt.WON, Msg.make("faction.reason.stronger"))
-	var letters := s.missives.size()
+	var letters := s.post.missives.size()
 	assert_eq(__month(), "c0_34v")
-	assert_eq([s.factions[PARTY].stage, s.missives.size()], ["open_revolt", letters])
+	assert_eq([s.factions[PARTY].stage, s.post.missives.size()], ["open_revolt", letters])
 
 
 func test_a_party_without_land_never_rises() -> void:

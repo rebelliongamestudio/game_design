@@ -65,8 +65,8 @@ func test_the_cards_and_the_letter_lead_to_the_siege() -> void:
 	var board: MissiveScreen = load("res://scenes/screens/missive_screen.tscn").instantiate()
 	add_child_autofree(board)
 	watch_signals(board)
-	var letter: Missive = session.kernel.state.missives.filter(func(m: Missive) -> bool: return m.kind == SiegeLetters.KIND)[-1] \
-		if session.kernel.state.missives.any(func(m: Missive) -> bool: return m.kind == SiegeLetters.KIND) else null
+	var letter: Missive = session.kernel.state.post.missives.filter(func(m: Missive) -> bool: return m.kind == SiegeLetters.KIND)[-1] \
+		if session.kernel.state.post.missives.any(func(m: Missive) -> bool: return m.kind == SiegeLetters.KIND) else null
 	if letter == null:   # the king is away: the camp's letter still rides
 		var id: int = session.fixture(func(s: GameState) -> Variant: return MissiveLog.add(siege.repo, s, Missive.new(SiegeLetters.KIND,
 			"credible", s.absolute_day(), MapTargets.on_map(siege.repo, MapTarget.burg(siege.town)), "The camp", [])))

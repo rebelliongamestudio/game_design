@@ -276,7 +276,7 @@ static func __plot(repo: DataRepository, state: GameState, kingdom: String) -> v
 		and int(state.characters[spy].skills.get("sk_intrigue", 0)) >= int(repo.bal("plot_find_skill"))
 	HouseContract.paid_by_plot(repo, state, family, gold, int(repo.bal("plot_memory")), why, found)
 	if found:
-		MissiveLog.add(repo, state, RealmLetters.plot_found(repo, state, kingdom, family, gold))
+		NewsBus.post(repo, state, PlotFound.of(kingdom, family, gold))
 
 static func __refill(repo: DataRepository, state: GameState, kingdom: String) -> void:
 	var path := "economy.kingdoms.%s.treasury" % kingdom

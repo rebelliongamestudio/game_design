@@ -196,7 +196,7 @@ func _init() -> void:
 			var paid := raid as SpoilsPaid
 			lines.append("  RAID   %s begins at %s" % [raid.host, raid.place] if paid == null
 				else "  SPOILS %d strategic from %s at %s" % [paid.spoils, paid.host, paid.place])
-		for m in s.missives:
+		for m in s.post.missives:
 			if m.day == today and m.kind in ["rumour", "host_news"]:
 				lines.append("  LETTER %s (%s): %s" % [m.kind, m.column, m.title])
 		var sight := _sight(repo, s)
@@ -209,7 +209,7 @@ func _init() -> void:
 		print("day %3d %-16s %s" % [today, _date_of(today), _hosts(repo, s)])
 		for l: String in lines:
 			print(l)
-	sums["letters"] = s.missives.filter(func(m: Missive) -> bool:
+	sums["letters"] = s.post.missives.filter(func(m: Missive) -> bool:
 		return m.kind in ["battle", "host_news", "rumour"]).size()
 	_summary(repo, s, start, sums)
 	print("  cost: think_day mean %.2f ms, worst %.2f ms (day %d); whole day mean %.1f ms, worst %.1f ms" % [

@@ -7,7 +7,7 @@ extends KernelAnswers
 
 func __letters() -> Array[Missive]:
 	var state := _state()
-	return state.missives if state != null else [] as Array[Missive]
+	return state.post.missives if state != null else [] as Array[Missive]
 
 
 ## The letter `id`; null when it is not kept, or none came under it.

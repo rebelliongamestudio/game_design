@@ -249,7 +249,7 @@ func test_blocked_day_keeps_notifications_across_json_load() -> void:
 	session.clock.set_speed(1)
 	root._process(8.0)
 	assert_false(root.report_popup().visible, "daily notices wait until completion")
-	assert_gt(session.kernel.state.next_missive_id, 0, "the spy reported before encounter interruption")
+	assert_gt(session.kernel.state.post.next_missive_id, 0, "the spy reported before encounter interruption")
 	assert_gt(session.kernel.state.land.works_under_way()[0].progress(session.kernel.state.absolute_day()), 0.3)
 	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
 	root.load_saved_reign()

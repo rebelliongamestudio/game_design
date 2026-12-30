@@ -303,7 +303,7 @@ static func instances(name: String, repo: DataRepository, state: GameState, type
 			for seat: String in repo.seats:
 				out.append({"id": "seat:" + seat, "strain": 0 if state.council.has(seat) else 1})
 		"reports":
-			for m in state.missives:
+			for m in state.post.missives:
 				out.append({"id": "report:%d" % m.id, "strain": m.day})
 		"couriers":
 			for c in state.couriers:

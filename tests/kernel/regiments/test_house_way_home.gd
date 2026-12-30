@@ -65,7 +65,7 @@ func __gone(c: String) -> void:
 
 
 func _letters() -> Array:
-	return s.missives.filter(func(m: Missive) -> bool: return m.kind == "cut_off")
+	return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "cut_off")
 
 
 func _days(n: int) -> void:

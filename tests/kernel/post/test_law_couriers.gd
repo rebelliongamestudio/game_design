@@ -254,10 +254,10 @@ func test_the_card_says_decree_not_stand_and_no_receipt_is_filed() -> void:
 	assert_string_contains(carrying, "7")
 	# a decree's courier files no receipt: the reach letter speaks for the
 	# decree (LawDecrees.close_rides), delivered or set aside
-	s.missives = []
+	s.post.missives = []
 	assert_eq(CourierArrivals.deliver(repo, s, c).what, "delivered")
 	assert_eq(CourierArrivals.deliver(repo, s, c).what, "stale")
-	assert_true(s.missives.filter(func(m: Missive) -> bool: return m.kind == "receipt").is_empty(),
+	assert_true(s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "receipt").is_empty(),
 		"no receipt for a decree's courier")
 	var u_sent := LawDecrees.decree(repo, s, "plunder", "allow")
 	var unit: Array = u_sent.filter(func(x: Courier) -> bool: return not x.target.begins_with("town:"))

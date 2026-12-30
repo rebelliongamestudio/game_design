@@ -99,7 +99,7 @@ func test_the_stance_rides_by_courier_and_waits_for_the_day_to_end() -> void:
 	assert_true(s.couriers.is_empty(), "delivered")
 	assert_eq(s.regiments[code].stance, "steady", "the day he lands still runs on the old stance")
 	assert_eq(s.regiments[code].stance_next, "hold")
-	var receipt: Missive = s.missives.back()
+	var receipt: Missive = s.post.missives.back()
 	assert_string_contains(str(receipt.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of(repo, s), f.told()))), repo.battle_stances["hold"].label,
 		"the receipt names the stance")
 	BattleDay.settle_day(repo, s)

@@ -101,7 +101,7 @@ func test_what_is_known_of_the_enemys_roads() -> void:
 		"newer news in its place": func() -> void: state.sight.enemy_food_news[0] = EnemyFoodNews.new(),
 		"a host": func() -> void: state.ai_hosts["a_host"] = HostMind.new(),
 		"what was seen": func() -> void: state.sight.sightings["unit:x"] = Sighting.new(),
-		"a letter": func() -> void: state.next_missive_id += 1,
+		"a letter": func() -> void: state.post.next_missive_id += 1,
 		"who stands in the way": func() -> void: Regiment.edit_of(state, code).x_m += 30,
 		"a town taken": __take_a_town,
 	})

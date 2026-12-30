@@ -301,7 +301,7 @@ func __feed() -> void:
 				if Msg.is_ok(__king.kernel.engine.actions.validate(offer.request, state)):
 					__order(offer.request)
 		return
-	for letter: Missive in state.missives:
+	for letter: Missive in state.post.missives:
 		if letter.supply == null or letter.day < state.absolute_day() - 1:
 			continue
 		for offer in MissiveBoard.orders_of(__repo, state, letter):

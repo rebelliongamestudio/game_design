@@ -227,8 +227,8 @@ static func couriers(repo: DataRepository, state: GameState, id: String, spy: bo
 static func describes(state: GameState, id: String, link_id: String) -> Array[LedgerLink.Reading]:
 	var kind: int = LedgerResolvers.REPORT_KINDS.get(link_id, -1)
 	var out: Array[LedgerLink.Reading] = []
-	for i in range(state.missives.size() - 1, -1, -1):  # newest first
-		var m := state.missives[i]
+	for i in range(state.post.missives.size() - 1, -1, -1):  # newest first
+		var m := state.post.missives[i]
 		if m.subject.kind != kind:
 			continue
 		var rid := "report:%d" % m.id

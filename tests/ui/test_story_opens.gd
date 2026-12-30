@@ -142,7 +142,7 @@ func test_it_waits_for_a_report_and_leaves_the_clock_as_the_report_did() -> void
 		session.kernel.engine.events._fire(STORY, s)
 		MissiveLog.add(session.kernel.data, s, Missive.new("spy", "credible", 1, MapTarget.point(Vector2(500, 300)),
 			"Spy report", [Missive.Span.new("people", "People", 2800, 3200)])))
-	root.reports.on_new_missives([session.kernel.state.next_missive_id])
+	root.reports.on_new_missives([session.kernel.state.post.next_missive_id])
 	await wait_process_frames(10)
 	assert_true(root.report_popup().visible)
 	assert_eq(root.state, GameShell.State.COURT)

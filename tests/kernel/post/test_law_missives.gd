@@ -17,12 +17,12 @@ func before_each() -> void:
 	s = SuiteData.campaign(repo, 42)
 	realm = repo.resolve_realm("player_realm")
 	s.metrics["treasury"] = 5000.0
-	s.missives = []
+	s.post.missives = []
 
 
 ## The law letters on the board, oldest first.
 func _law_letters() -> Array:
-	var out: Array = s.missives.filter(func(m: Missive) -> bool: return m.kind == "law")
+	var out: Array = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "law")
 	out.sort_custom(func(a: Missive, b: Missive) -> bool: return a.id < b.id)
 	return out
 
@@ -136,9 +136,9 @@ func test_law_letters_are_kept_apart_from_the_rest() -> void:
 	assert_eq(int(repo.bal("missive_keep_law")), 20)
 	assert_eq(_law_letters().size(), 20, "21 law letters keep 20")
 	assert_null(MissiveLog.find(s, first), "the oldest law letter left")
-	assert_eq(s.missives.filter(func(m: Missive) -> bool: return m.kind == "receipt").size(), 5,
+	assert_eq(s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "receipt").size(), 5,
 		"the receipts untouched")
-	assert_eq(s.missives.filter(func(m: Missive) -> bool: return m.kind == "supply").size(), 3,
+	assert_eq(s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "supply").size(), 3,
 		"the supply letters untouched")
 	assert_eq(MissiveLog.keep_group("law"), "law")
 	assert_eq(MissiveLog.keep_group("supply_month"), "supply")

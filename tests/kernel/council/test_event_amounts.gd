@@ -186,7 +186,7 @@ func test_defaulting_keeps_the_gold_and_the_town_pays() -> void:
 	assert_true(loan.is_broken())
 	assert_eq(loan.left, loan.repay)
 	assert_lt(float(s.metrics["legitimacy"]), legitimacy)
-	assert_true(s.missives.any(func(letter: Missive) -> bool: return Msg.key_of(letter.title) == "letter.title.loan_defaulted"),
+	assert_true(s.post.missives.any(func(letter: Missive) -> bool: return Msg.key_of(letter.title) == "letter.title.loan_defaulted"),
 		"the lender writes, whoever else falls out over it")
 	CrownLoans.settle_month(data, s, 100000)
 	assert_lt(int(s.metrics["treasury"]), 5000, "the town's month goes to the lender")

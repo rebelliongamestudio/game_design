@@ -30,7 +30,7 @@ func test_add_gives_ids_and_starts_unread() -> void:
 ## The newest that the king has not opened, whatever its column; a receipt only when there is nothing else.
 func test_the_first_unread_letter() -> void:
 	var s := SuiteData.campaign(repo, 7)
-	s.missives = []
+	s.post.missives = []
 	assert_null(MissiveLog.first_unread(s))
 	var receipt := _m("truth", 3)
 	receipt.kind = "receipt"
@@ -45,7 +45,7 @@ func test_the_first_unread_letter() -> void:
 	while MissiveLog.first_unread(s) != null:
 		order.append(MissiveLog.first_unread(s).id)
 		MissiveLog.mark_read(s, order.back())
-	assert_eq(order, [last, old, newest, s.missives[0].id] as Array[int])
+	assert_eq(order, [last, old, newest, s.post.missives[0].id] as Array[int])
 
 
 func test_a_column_lists_newest_first() -> void:
@@ -105,16 +105,16 @@ func test_the_log_survives_a_save() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	MissiveLog.add(repo, s, _m("rumour", 5))
 	var copy := SuiteData.reloaded(s)
-	assert_eq(copy.next_missive_id, 1)
-	assert_eq(StateRecord.save_list(copy.missives), StateRecord.save_list(s.missives))
+	assert_eq(copy.post.next_missive_id, 1)
+	assert_eq(StateRecord.save_list(copy.post.missives), StateRecord.save_list(s.post.missives))
 
 
 ## the tab counts the letters not yet SEEN. The board shown
 ## sees every letter so far; a spy's report opened alone sees itself only.
 func test_unseen_counts_letters_above_the_seen_mark() -> void:
 	var s := SuiteData.campaign(repo, 7)
-	s.missives = []
-	s.missives_seen_id = s.next_missive_id
+	s.post.missives = []
+	s.post.missives_seen_id = s.post.next_missive_id
 	var a := MissiveLog.add(repo, s, _m("credible", 3))
 	var b := MissiveLog.add(repo, s, _m("rumour", 4))
 	assert_eq(MissiveLog.unseen(s), 2)
@@ -122,14 +122,14 @@ func test_unseen_counts_letters_above_the_seen_mark() -> void:
 	assert_eq(MissiveLog.unseen(s), 1)
 	assert_false(MissiveLog.mark_seen(s, b), "seen twice changes nothing")
 	assert_true(MissiveLog.mark_seen(s))
-	assert_eq(s.missives_seen_id, b)
+	assert_eq(s.post.missives_seen_id, b)
 	assert_eq(MissiveLog.unseen(s), 0)
 	assert_false(bool(MissiveLog.find(s, a).opened), "seen is not read: the seal stays")
 	assert_false(MissiveLog.mark_seen(s), "nothing new to see")
 	MissiveLog.add(repo, s, _m("truth", 5))
 	assert_eq(MissiveLog.unseen(s), 1)
 	var copy := SuiteData.reloaded(s)
-	assert_eq(copy.missives_seen_id, b, "the mark is saved")
+	assert_eq(copy.post.missives_seen_id, b, "the mark is saved")
 	assert_eq(MissiveLog.unseen(copy), 1)
 
 
@@ -150,7 +150,7 @@ func test_receipts_never_push_the_monthly_report_off_the_truth_column() -> void:
 	repo.balance["missive_keep_per_column"] = 2.0
 	repo.balance["missive_keep_receipt"] = 3.0
 	var s := SuiteData.campaign(repo, 7)
-	s.missives = []
+	s.post.missives = []
 	var subj := MapTarget.province("x").placed(Vector2.ZERO)
 	var monthly := MissiveLog.add(repo, s, Missive.new("monthly", "truth", 1, subj, "Steward", []))
 	for i in 6:

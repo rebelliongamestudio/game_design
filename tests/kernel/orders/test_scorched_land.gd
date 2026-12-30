@@ -59,7 +59,7 @@ func __ride() -> Array[CourierRide]:
 
 
 func __letters() -> Array:
-	return s.missives.filter(func(m: Missive) -> bool: return m.kind == "waste")
+	return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "waste")
 
 
 func __month() -> void:

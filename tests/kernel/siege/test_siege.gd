@@ -1364,7 +1364,7 @@ func test_a_siege_on_the_day_loop_wears_down_storms_and_takes_the_town() -> void
 	if mlog.size() == 1:
 		assert_true(Words.text(NameAnswers.of(repo, s), mlog[0].reason).contains("siege of"), Words.text(NameAnswers.of(repo, s), mlog[0].reason))
 	assert_eq(s.territory_log.size(), 0, "no border moved")
-	var letters: Array = s.missives.filter(func(m: Missive) -> bool: return m.kind == "battle")
+	var letters: Array = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "battle")
 	var said := false
 	for m: Missive in letters:
 		for f: Missive.Fact in m.facts:

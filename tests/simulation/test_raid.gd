@@ -123,7 +123,7 @@ func test_the_rumours_summons_beats_the_foray_with_the_houses_men() -> void:
 	var seen := _played(func(_seen: Dictionary) -> void:
 		var data := session.kernel.data
 		if String(run["house"]) == "":
-			for m in _state().missives:
+			for m in _state().post.missives:
 				if m.kind != "rumour":
 					continue
 				for offer in MissiveBoard.orders_of(data, _state(), m):

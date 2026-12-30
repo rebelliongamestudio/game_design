@@ -264,7 +264,7 @@ func test_an_audit_of_a_venal_man_stands_beside_his_word() -> void:
 	assert_eq(out.accounts[0].value, int(row["claimed"]))
 	assert_eq(out.accounts[1].value, int(row["make"]))
 	assert_string_contains(Words.text(NameAnswers.of(data, s), out.accounts[1].source), "audit")
-	var m: Missive = s.missives[-1]
+	var m: Missive = s.post.missives[-1]
 	var fact := m.fact("workshop:%d" % cell) as Missive.Audited
 	assert_eq(fact.claimed, int(row["claimed"]), "the letter keeps his word beside the truth")
 	assert_eq(Words.text(NameAnswers.of(data, s), fact.told()), "%s (he reported %s)" % [Msg.num(int(row["make"])), Msg.num(int(row["claimed"]))])

@@ -265,7 +265,7 @@ func _dues_letter() -> Missive:
 	session.fixture(func(s: GameState) -> void:
 		HouseBook.edit_of(s, "Harrow").unpaid = 40
 		MissiveLog.add(session.kernel.data, s, MonthLetters.dues_withheld(session.kernel.data, s, ["Harrow"])))
-	return session.kernel.state.missives.filter(func(m: Missive) -> bool: return m.kind == "dues")[-1]
+	return session.kernel.state.post.missives.filter(func(m: Missive) -> bool: return m.kind == "dues")[-1]
 
 
 ## A language chosen in the pause menu while a screen stands open under it: every word on the
@@ -399,7 +399,7 @@ func test_the_folio_writes_no_english_of_its_own() -> void:
 ## the missive board over the war room and a battle's panel.
 func test_the_windows_write_no_english_of_their_own() -> void:
 	for i in 60:
-		if session.kernel.state.court.pending_event != null and not session.kernel.state.missives.is_empty():
+		if session.kernel.state.court.pending_event != null and not session.kernel.state.post.missives.is_empty():
 			break
 		session.run(&"next_tick")
 	assert_not_null(session.kernel.state.court.pending_event, "an event waits within two months")

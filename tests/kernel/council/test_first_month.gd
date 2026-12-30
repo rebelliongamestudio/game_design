@@ -39,7 +39,7 @@ func __days(n: int) -> void:
 
 
 func __letters(kind: String) -> Array[Missive]:
-	return s.missives.filter(func(m: Missive) -> bool: return m.kind == kind)
+	return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == kind)
 
 
 ## What a letter says, in the current language.

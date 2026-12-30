@@ -15,7 +15,7 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.summoned(repo, SuiteData.campaign(repo, 42))
 	s.couriers.clear()
-	s.missives.clear()
+	s.post.missives.clear()
 	s.metrics["treasury"] = 1000.0
 	s.day = 5
 	actions = ActionSystem.new(repo)
@@ -38,7 +38,7 @@ func __arrives(code: String) -> CourierRide:
 
 
 func __receipts() -> Array[Missive]:
-	return s.missives.filter(func(m: Missive) -> bool: return m.kind == "receipt")
+	return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "receipt")
 
 
 func __told(m: Missive) -> Array:

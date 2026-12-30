@@ -847,7 +847,7 @@ func test_a_crown_regiment_standing_outside_its_new_houses_land_serves_too() -> 
 	assert_true(HouseMen.is_kings(data, s, code))
 
 func _free_days_letters() -> Array:
-	return s.missives.filter(func(m: Missive) -> bool: return m.kind == "free_days")
+	return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "free_days")
 
 func test_the_marshal_writes_once_when_a_houses_free_days_run_low() -> void:
 	var warn := int(data.bal("house_free_days_warn"))

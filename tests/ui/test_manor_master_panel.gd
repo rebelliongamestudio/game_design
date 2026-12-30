@@ -100,7 +100,7 @@ func test_only_a_letter_about_a_manors_people_or_tax_rebuilds_the_table() -> voi
 		[Missive.Span.new("tax", "Tax", 2100, 5900)])))
 	assert_eq(panel.rebuilds, built + 1)
 	assert_eq(rent.call(), "≈ 2,100–5,900")
-	session.fixture(func(s: GameState) -> void: s.missives.pop_back())
+	session.fixture(func(s: GameState) -> void: s.post.missives.pop_back())
 	assert_eq(panel.rebuilds, built + 2, "the letter is gone")
 	assert_eq(rent.call(), before)
 

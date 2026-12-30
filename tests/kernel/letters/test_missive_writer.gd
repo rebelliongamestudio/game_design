@@ -27,8 +27,8 @@ func test_a_delivery_files_one_credible_receipt_with_the_regiments_state() -> vo
 		CourierArrivals.ride_day(repo, s)
 		if s.couriers.is_empty():
 			break
-	assert_eq(s.missives.size(), 1)
-	var m: Missive = s.missives[0]
+	assert_eq(s.post.missives.size(), 1)
+	var m: Missive = s.post.missives[0]
 	assert_eq(m.kind, "receipt")
 	assert_eq(m.column, "truth", "the crown's own orders received: ground truth (2026-10-10)")
 	assert_eq(m.subject.code, code)
@@ -47,7 +47,7 @@ func test_a_stale_order_writes_a_receipt_that_says_so() -> void:
 	s.couriers.append(c)
 	var ev := CourierArrivals.deliver(repo, s, c)
 	assert_eq(ev.what, "stale")
-	var m: Missive = s.missives.back()
+	var m: Missive = s.post.missives.back()
 	assert_eq(Words.text(NameAnswers.of(repo, s), m.fact("orders").told()), "Stand", "the order that it is about")
 	assert_string_contains(Words.text(NameAnswers.of(repo, s), m.fact("without_" + code).told()), "set aside")
 
@@ -65,7 +65,7 @@ func test_every_settled_month_files_one_steward_report_exact_to_the_economy() ->
 	for code: String in MapManors.controlled_provinces(repo, s):
 		expect += RealmEconomy.province(repo, s, code).tax
 	engine.advance(s)
-	var reports: Array = s.missives.filter(func(x: Missive) -> bool: return x.kind == "monthly")
+	var reports: Array = s.post.missives.filter(func(x: Missive) -> bool: return x.kind == "monthly")
 	assert_eq(reports.size(), 1)
 	var m: Missive = reports[0]
 	assert_eq(m.column, "truth")
@@ -83,6 +83,6 @@ func test_three_months_of_one_season_get_distinct_report_titles() -> void:
 	for i in 3:
 		assert_eq(Calendar.season_name(s.tick), "Spring", "all three months share Spring")
 		engine.advance(s)
-		var reports: Array = s.missives.filter(func(m: Missive) -> bool: return m.kind == "monthly")
+		var reports: Array = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "monthly")
 		titles[Words.text(NameAnswers.of(repo, s), reports[reports.size() - 1].title)] = true
 	assert_eq(titles.size(), 3, "three distinct titles: %s" % [titles.keys()])

@@ -41,7 +41,7 @@ func test_each_thing_has_one_teller() -> void:
 func test_a_days_letters_are_written_in_their_order() -> void:
 	var host := String(s.ai_hosts.keys()[0])
 	var code := String(s.regiments.keys()[0])
-	var before := s.next_missive_id
+	var before := s.post.next_missive_id
 	var day := s.absolute_day()
 	s.sieges["s1"] = Siege.new()
 	Siege.edit_of(s, "s1").town = capital
@@ -53,7 +53,7 @@ func test_a_days_letters_are_written_in_their_order() -> void:
 		WarNews.of_saved([{"kind": "siege_begin", "host": host, "town": capital, "day": day},
 			{"kind": "siege_repulsed", "host": host, "town": town, "day": day},
 			{"kind": SiegeNews.NEAR, "town": town, "day": day, "from": repo.resolve_realm("player_realm")}]))
-	var written := s.missives.filter(func(m: Missive) -> bool: return m.id > before)
+	var written := s.post.missives.filter(func(m: Missive) -> bool: return m.id > before)
 	assert_eq(written.map(func(m: Missive) -> String: return m.kind),
 		["host_news", CapitalLetters.KIND, "battle", TownLetters.KIND, "supply"])
 

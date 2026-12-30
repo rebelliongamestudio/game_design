@@ -14,7 +14,7 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.summoned(repo, SuiteData.campaign(repo, 42))
 	s.couriers.clear()
-	s.missives.clear()
+	s.post.missives.clear()
 	actions = ActionSystem.new(repo)
 	s.metrics["treasury"] = 1000.0
 
@@ -105,7 +105,7 @@ func test_the_march_batch_is_one_courier_one_fee() -> void:
 	assert_eq(ArmyStores.carry_of(repo, s.regiments[code]), 10)
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH)
 	assert_eq(int(s.regiments[code].order_id), c.id)
-	var receipts: Array = s.missives.filter(func(m: Missive) -> bool: return m.kind == "receipt")
+	var receipts: Array = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "receipt")
 	assert_eq(receipts.size(), 1, "one receipt")
 	var r: Missive = receipts[0]
 	assert_eq(r.column, "truth")

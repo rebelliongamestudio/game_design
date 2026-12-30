@@ -190,7 +190,7 @@ func test_none_obstructs_without_the_letter_that_warned_of_it() -> void:
 	assert_eq(season, 19)
 	assert_eq(told, ["petition", "obstruction"] as Array[String])
 	assert_eq(s.factions[WEARY].stage, "obstruction", "its cap")
-	assert_eq(s.missives.filter(func(m: Missive) -> bool: return m.kind == "faction").size(), 2)
+	assert_eq(s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "faction").size(), 2)
 	assert_true(FactionSystem.obstructing(data, s).has("Weighhouse"), "the Steward's house holds back its dues")
 
 

@@ -345,15 +345,8 @@ var next_courier_id := 0
 var court := CourtData.new()
 ## What the orders leave behind them.
 var orders := OrdersData.new()
-## The letters the crown has received (MissiveLog): an Array
-## of Dictionaries, whole numbers and strings only.
-var missives: Array[Missive] = []
-var next_missive_id := 0
-## The highest missive id the player has SEEN (the MISSIVE
-## tab counts only letters not yet seen): the board shown marks every letter
-## seen; a letter above it is new unless its own `seen` is set (a spy's report
-## opened in its dialog). MissiveLog.unseen reads it.
-var missives_seen_id := 0
+## The king's letters.
+var post := PostData.new()
 ## Whether the reeve has written of the first works (FirstMonthLetters).
 var works_told := false
 ## Each province's wealth tier, 0 poor / 1 middling / 2 rich: settled by
@@ -490,9 +483,7 @@ func to_dict() -> Dictionary:
 		"army_groups": null, "army_group_next_id": null,
 		"army_group_log": null,
 		"next_courier_id": encode_values(next_courier_id),
-		"missives": encode_values(StateRecord.save_list(missives)),
-		"next_missive_id": encode_values(next_missive_id),
-		"missives_seen_id": encode_values(missives_seen_id), "works_told": works_told,
+		"missives": null, "next_missive_id": null, "missives_seen_id": null, "works_told": works_told,
 		"wealth_tiers": encode_values(wealth_tiers.duplicate()),
 		"town_stock": encode_values(StateRecord.save_table(town_stock)),
 		"supply_lines": null,
@@ -529,7 +520,7 @@ const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "militar
 	"town_losses", "town_takes", "ai_hosts", "month_report", "revolt", "story_hold",
 	"purse_month", "regiments", "foes", "battles",
 	"battle_orders", "battle_records", "battle_reports", "battle_untold",
-	"houses", "factions", "realms", "loans", "caught", "hazards", "town_stock", "couriers", "missives",
+	"houses", "factions", "realms", "loans", "caught", "hazards", "town_stock", "couriers",
 	"news_box", "law_decree", "law_in_force", "day_resolution",
 	"territory_log", "world_log", "manor_log", "development_log", "army_roster"]
 
@@ -538,7 +529,7 @@ const OBJECTS: Array[String] = ["rng", "characters"]
 
 ## What each subject keeps, the lowest first. A copy, a commit, the save and the fingerprints go through this list.
 func subjects() -> Array[SubjectData]:
-	return [land, people, march, sight, battle, army, court, orders]
+	return [land, people, march, post, sight, battle, army, court, orders]
 
 
 ## Every record this state holds.
@@ -704,10 +695,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.town_seat = (d.get("town_seat", {}) as Dictionary).duplicate(true)
 	Courier.load_all(decode_values(d.get("couriers", [])), s.couriers)
 	s.next_courier_id = int(decode_values(d.get("next_courier_id", 0)))
-	Missive.load_all(decode_values(d.get("missives", [])), s.missives)
-	s.next_missive_id = int(decode_values(d.get("next_missive_id", 0)))
 	s.works_told = d["works_told"]
-	s.missives_seen_id = int(decode_values(d.get("missives_seen_id", s.next_missive_id)))
 	s.wealth_tiers = decode_values(d.get("wealth_tiers", {}))
 	StateRecord.load_table(decode_values(d.get("town_stock", {})), s.town_stock)
 	StateRecord.load_table(decode_values(d.get("hazards", {})), s.hazards)

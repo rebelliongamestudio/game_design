@@ -326,7 +326,7 @@ func test_an_order_for_a_town_that_fell_on_the_way_leaves_the_line_that_works() 
 	assert_eq([ln.town, ln.state, ln.rate, ln.order_id], [of[1], SupplyLines.FLOWING, 1000, 1], "the line as it was")
 	assert_null(ln.pending, "the order is spent")
 	var said: Array = []
-	for m in s.missives:
+	for m in s.post.missives:
 		if m.supply != null and "order_void@" + of[0] in m.supply.about:
 			said.append_array(m.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of(repo, s), f.told())))
 	assert_eq(said.filter(func(t: String) -> bool:
@@ -343,7 +343,7 @@ func test_an_order_with_the_columns_courier_says_it_in_the_receipt() -> void:
 	assert_eq(ev.what, Delivery.LAPSED)
 	assert_eq(LettersListener.of_the_day(s).of_regiments.size(), 0, "no dispatch beside the receipt")
 	assert_eq(SupplyLines.town_of(s, of[0]), of[1])
-	var letter: Missive = s.missives.back()
+	var letter: Missive = s.post.missives.back()
 	assert_eq(letter.kind, "receipt")
 	assert_true(letter.facts.any(func(f: Missive.Fact) -> bool:
 		return Words.text(NameAnswers.of(repo, s), f.told()).contains("%s is no longer ours" % repo.burgs[of[2]].label)))
@@ -387,7 +387,7 @@ func test_an_order_lost_with_both_towns_is_told() -> void:
 func _told(code: String, type: String, town: String) -> int:
 	var said := Words.text(NameAnswers.of(repo, s), Msg.make("letter.supply." + type, {"regiment": code, "town": town}))
 	var n := 0
-	for m in s.missives:
+	for m in s.post.missives:
 		if m.supply != null:
 			n += m.facts.filter(func(f: Missive.Fact) -> bool: return Words.text(NameAnswers.of(repo, s), f.told()).contains(said)).size()
 	return n

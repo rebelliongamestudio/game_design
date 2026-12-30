@@ -119,7 +119,7 @@ func test_a_letters_page() -> void:
 	__run(&"fixture", [func(s: GameState) -> void:
 		var facts: Array[Missive.Fact] = [Missive.Span.new("troops_foreign", "Foreign men", 800, 1200)]
 		MissiveLog.add(k.data, s, Missive.new("spy", "credible", 1, MapTarget.point(Vector2(400, 300)), "Spy report", facts))])
-	var letter: Missive = k.state.missives.back()
+	var letter: Missive = k.state.post.missives.back()
 	var page := k.letters.page_of(letter)
 	assert_true(page.whole)
 	assert_eq(__held(page.facts), __held(MissiveBoard.facts_of(k.data, k.state, letter)))

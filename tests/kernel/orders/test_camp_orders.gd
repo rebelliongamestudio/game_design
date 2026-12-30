@@ -113,7 +113,7 @@ func test_one_that_finds_steep_ground_writes_that_it_has_no_camp() -> void:
 	CampSystem.pitch(s, code, false)
 	assert_eq(TickEngine.new(data).resolve_day(s).status, "complete")
 	assert_false(CampSystem.is_building(s.regiments[code]))
-	assert_true(s.missives.any(func(m: Missive) -> bool: return Msg.key_of(m.title) == "letter.title.no_camp"))
+	assert_true(s.post.missives.any(func(m: Missive) -> bool: return Msg.key_of(m.title) == "letter.title.no_camp"))
 
 
 func test_who_is_refused_a_camp() -> void:

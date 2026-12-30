@@ -317,7 +317,7 @@ func __announce_letters(kind: StringName) -> void:
 	if kind in __UNTOLD:
 		__letters_told = __letters_before_the_day()
 	elif state.day_resolution == null:
-		while __letters_told < state.next_missive_id:
+		while __letters_told < state.post.next_missive_id:
 			__letters_told += 1
 			__tell(KernelEvent.LetterCame.new(__letters_told))
 
@@ -333,7 +333,7 @@ func __announce_couriers() -> void:
 ## The last letter there was as the day under way began, or now when none is.
 func __letters_before_the_day() -> int:
 	var day := state.day_resolution
-	return day.journal.start.missive_id if day != null and day.journal.start != null else state.next_missive_id
+	return day.journal.start.missive_id if day != null and day.journal.start != null else state.post.next_missive_id
 
 
 # --- The write seal -------------------------------------------------------------

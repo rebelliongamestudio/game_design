@@ -166,7 +166,7 @@ func test_the_summons_rides_and_is_answered_on_arrival() -> void:
 	for code: String in HouseMen.regiments_of(data, s, "Harrow"):
 		if ArmySeats.seated_in(data, s, code) == "":
 			assert_true(HouseMen.is_kings(data, s, code), code)
-	var letters := s.missives.filter(func(m: Missive) -> bool: return m.kind == "summons")
+	var letters := s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "summons")
 	assert_eq(letters.size(), 1)
 	var keys: Array = letters[0].facts.map(func(f: Missive.Fact) -> String: return f.key)
 	for k: String in ["summons_regard@Harrow", "summons_enemy_realm@Harrow", "summons_enemy_house@Harrow",
@@ -216,7 +216,7 @@ func test_a_house_that_lost_its_land_refuses_with_its_score() -> void:
 			MapManors.set_owner(data, s, cell, MapManors.crown(s), "a test conquest")
 	_ride()
 	assert_eq(s.houses["Harrow"].summons.answer, "refuse")
-	var letter: Missive = s.missives.filter(func(m: Missive) -> bool: return m.kind == "summons")[0]
+	var letter: Missive = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "summons")[0]
 	for f: Missive.Fact in letter.facts:
 		if f.key == "summons_regard@Harrow":
 			assert_eq((f as Missive.Exact).exact, HouseContract.regard(data, s, "Harrow"), "the score at its arrival")
@@ -357,7 +357,7 @@ func test_a_bad_offer_is_refused() -> void:
 ## --- the letters' orders ---
 
 func _summons_letters() -> Array:
-	return s.missives.filter(func(m: Missive) -> bool: return m.kind == "summons")
+	return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "summons")
 
 ## A short answer's letter carries the counter-offer, one order an offer, each
 ## worth the points to the next better answer as far as it goes, and the screen

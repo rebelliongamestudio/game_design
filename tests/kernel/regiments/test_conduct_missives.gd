@@ -24,7 +24,7 @@ func before_each() -> void:
 
 
 func _reports() -> Array:
-	return state.missives.filter(func(m: Missive) -> bool: return m.title["key"] in ["letter.title.plunder", "letter.title.deserting"])
+	return state.post.missives.filter(func(m: Missive) -> bool: return m.title["key"] in ["letter.title.plunder", "letter.title.deserting"])
 
 
 func _place(c: String, province: String) -> void:

@@ -1807,7 +1807,7 @@ func _cut_line(repo: DataRepository, st: GameState, unit: String, town: String) 
 	var news := LettersListener.of_the_day(st).of_regiments.filter(func(e: RegimentNews) -> bool: return e.kind == "cut")
 	if news.is_empty():
 		return false
-	st.missives.clear()
+	st.post.missives.clear()
 	ArmyLetters.file(repo, st, news)
 	__tell_supply_cut(unit)
 	return true
@@ -2641,7 +2641,7 @@ func _missive_step() -> void:
 				session.clock.set_speed(0)
 				_play_done = _frames
 				print("play done: day=%d missives=%s" % [session.kernel.state.absolute_day(),
-					session.kernel.state.missives.map(func(m: Missive) -> String:
+					session.kernel.state.post.missives.map(func(m: Missive) -> String:
 						return "%s/%s" % [m.column, m.title])])
 			elif session.clock.speed == 0 and _root.reports.pending.is_empty() \
 					and _shot_on != "flight":

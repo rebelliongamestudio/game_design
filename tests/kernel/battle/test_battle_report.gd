@@ -97,7 +97,7 @@ func _day(engine: TickEngine, s: GameState) -> TickEngine.Day:
 
 
 func _battle_letters(s: GameState) -> Array:
-	return s.missives.filter(func(m: Missive) -> bool: return m.kind == "battle")
+	return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "battle")
 
 
 func _text_of(m: Missive) -> String:
@@ -230,11 +230,11 @@ func test_the_news_of_a_letters_rider_names_its_place() -> void:
 func test_calm_day_writes_nothing() -> void:
 	var s := SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
 	var engine := TickEngine.new(repo)
-	var before := s.missives.size()
+	var before := s.post.missives.size()
 	_day(engine, s)
 	assert_true(engine.day_battles.is_empty())
 	assert_eq(_battle_letters(s).size(), 0)
-	var added: Array = s.missives.slice(before).map(func(x: Missive) -> String: return x.kind)
+	var added: Array = s.post.missives.slice(before).map(func(x: Missive) -> String: return x.kind)
 	assert_false("battle" in added, "a calm day files no battle letter (other kinds are not ours): %s" % str(added))
 
 
@@ -456,23 +456,23 @@ func test_battle_letters_are_capped_apart() -> void:
 	repo.balance["missive_keep_battle"] = 3.0
 	repo.balance["missive_keep_per_column"] = 2.0
 	var s := SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
-	s.missives.clear()
+	s.post.missives.clear()
 	var first := MissiveLog.add(repo, s, Missive.new("receipt", "credible", 1, MapTarget.point(Vector2.ZERO), "r", []))
 	for i in 5:
 		MissiveLog.add(repo, s, Missive.new("battle", "credible", 1, MapTarget.point(Vector2.ZERO), "b%d" % i, []))
-	var kinds: Array = s.missives.map(func(x: Missive) -> String: return x.kind)
+	var kinds: Array = s.post.missives.map(func(x: Missive) -> String: return x.kind)
 	assert_eq(kinds.count("battle"), 3, "missive_keep_battle caps the battle letters")
 	assert_eq(kinds.count("receipt"), 1, "a battle letter never pushes a receipt off")
 	assert_not_null(MissiveLog.find(s, first))
 	# the newest three stay
-	var titles: Array = s.missives.filter(func(x: Missive) -> bool: return x.kind == "battle") \
+	var titles: Array = s.post.missives.filter(func(x: Missive) -> bool: return x.kind == "battle") \
 		.map(func(x: Missive) -> String: return Words.text(NameAnswers.of_the_tables(repo), x.title))
 	titles.sort()
 	assert_eq(titles, ["b2", "b3", "b4"])
 	# and the other kinds still run on their own cap
 	for i in 4:
 		MissiveLog.add(repo, s, Missive.new("spy", "credible", 1, MapTarget.point(Vector2.ZERO), "p%d" % i, []))
-	kinds = s.missives.map(func(x: Missive) -> String: return x.kind)
+	kinds = s.post.missives.map(func(x: Missive) -> String: return x.kind)
 	assert_eq(kinds.count("spy"), 2)
 	assert_eq(kinds.count("battle"), 3)
 
@@ -505,7 +505,7 @@ func test_battle_letters_have_a_cap_of_their_own() -> void:
 	repo.balance["missive_keep_battle"] = 3
 	repo.balance["missive_keep_per_column"] = 2
 	var s := SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
-	s.missives.clear()
+	s.post.missives.clear()
 	var file := func(kind: String, title: String) -> int:
 		return MissiveLog.add(repo, s, Missive.new(kind, "credible", s.absolute_day(), MapTarget.point(Vector2.ZERO), title, []))
 	var spy: int = file.call("spy", "Spy report")

@@ -21,13 +21,16 @@ static func open() -> void:
 static func table() -> NewsTable:
 	const ON_TURN := NewsTable.ON_TURN
 	const WAKE := NewsTable.WAKE
-	return NewsTable.new([MarchListener, BattleListener, RegimentsListener, EnemyListener, CouncilListener, LettersListener,
+	return NewsTable.new([MarchListener, PostListener, BattleListener, RegimentsListener, EnemyListener, CouncilListener, LettersListener,
 			OutsideListener], {
 		# Two of these write in the regiment too, which is not theirs, until it has data of its own (#2207, the last step):
 		# the line folds its month's figures into it, and the tasks halt it where it was travelling for one.
 		OrdersLapsed: {MarchListener: WAKE, BattleListener: WAKE, RegimentsListener: WAKE},
 		DevelopmentTierMoved: {CouncilListener: WAKE},
 		TownFell: {CouncilListener: WAKE},
+		LoanComesDue: {PostListener: WAKE},
+		LoanDefaulted: {PostListener: WAKE},
+		PlotFound: {PostListener: WAKE},
 		UnitEmptied: {RegimentsListener: ON_TURN},
 		UnitLeftService: {RegimentsListener: ON_TURN},
 		UnitLeft: {EnemyListener: ON_TURN, CouncilListener: ON_TURN},

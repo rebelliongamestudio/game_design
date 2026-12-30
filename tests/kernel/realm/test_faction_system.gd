@@ -36,7 +36,7 @@ func __month() -> void:
 
 
 func __letters() -> Array:
-	return s.missives.filter(func(m: Missive) -> bool: return m.kind == "faction")
+	return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "faction")
 
 
 func test_each_ending_founds_the_faction_it_earned() -> void:

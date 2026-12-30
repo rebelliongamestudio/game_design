@@ -144,7 +144,7 @@ func test_the_player_reads_why_in_the_letter_the_dossier_and_the_ledger() -> voi
 	state.tick = 3
 	_decide(MARSHAL, CHANCELLOR, false, 5)
 	CourtTies.settle_month(data, state)
-	var letter: Missive = state.missives[-1]
+	var letter: Missive = state.post.missives[-1]
 	assert_string_contains(Words.text(NameAnswers.of(data, state), letter.title), "rivals")
 	assert_string_contains(Words.text(NameAnswers.of(data, state), letter.facts[0].told()), "the salt duty")
 	assert_string_contains("\n".join(Words.each(NameAnswers.of(data, state), RelationshipGraph.ties_for(state, MARSHAL))), "the salt duty")

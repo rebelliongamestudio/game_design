@@ -27,7 +27,7 @@ func after_all() -> void:
 ## Four regiments of the king's together in the field, their lines open from `low`, no town with stores.
 func __draw_lines() -> void:
 	var state := SuiteData.summoned(repo, SuiteData.campaign(repo, 42))
-	state.missives.clear()
+	state.post.missives.clear()
 	state.metrics["treasury"] = 1000.0
 	var land: Array = state.regiments.keys().filter(func(c: String) -> bool:
 		return not Units.is_naval(repo, c, state) and HouseMen.is_kings(repo, state, c) and ArmySeats.seated_in(repo, state, c) == "")
@@ -82,7 +82,7 @@ func __stock(town: String, of: Array, days: int) -> void:
 
 func __letter() -> Missive:
 	ArmyLetters.file(repo, s, SupplyLines.warn_day(repo, s).filter(func(e: RegimentNews) -> bool: return e.kind == "town_low"))
-	return s.missives[0]
+	return s.post.missives[0]
 
 
 func __said(letter: Missive) -> Array:
@@ -233,7 +233,7 @@ func test_one_letter_and_one_order_for_all_of_them() -> void:
 	var near := __near(s, codes[0])
 	__stock(near[1], codes, 40)
 	var letter := __letter()
-	assert_eq(s.missives.size(), 1)
+	assert_eq(s.post.missives.size(), 1)
 	assert_eq(__said(letter), ["Town stores low: %s feeds 4 regiments, and its stores do not last them another whole day." % __town(low),
 		"Next town: %s can feed them for 40 days." % __town(near[1])])
 	var offers := MissiveBoard.orders_of(repo, s, letter)
@@ -296,10 +296,10 @@ func test_a_hungry_regiment_of_a_low_town_is_offered_the_next_one() -> void:
 	var near := __near(s, codes[0])
 	__stock(near[1], codes, 40)
 	ArmyLetters.file(repo, s, [RegimentNews.of_supply(RegimentNews.LOW, codes[0], low)])
-	var offers := MissiveBoard.orders_of(repo, s, s.missives[0])
+	var offers := MissiveBoard.orders_of(repo, s, s.post.missives[0])
 	assert_eq(offers.map(func(o: OrderOffer) -> String: return o.request.action_code), [SupplyRelief.ORDER], "not more from the empty one")
 	__stock(low, codes, 90)
-	offers = MissiveBoard.orders_of(repo, s, s.missives[0])
+	offers = MissiveBoard.orders_of(repo, s, s.post.missives[0])
 	assert_eq(offers[0].request.action_code, "SUPPLY_POINT_SET", "a town with stores sends more")
 
 

@@ -498,7 +498,7 @@ func __gives_his_own(refusal: Dictionary) -> bool:
 ## Gives the orders the marshal's letter on missed pay offers: the men who stand in the field for nothing go home.
 func __heed_the_pay() -> void:
 	var s := __state()
-	var letters := s.missives.filter(func(m: Missive) -> bool: return m.kind == "pay_missed" and s.absolute_day() - m.day < Calendar.DAYS_PER_TICK)
+	var letters := s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "pay_missed" and s.absolute_day() - m.day < Calendar.DAYS_PER_TICK)
 	if letters.is_empty():
 		return
 	for offer in MissiveBoard.orders_of(repo, s, letters[-1]):

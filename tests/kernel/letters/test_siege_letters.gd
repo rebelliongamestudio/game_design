@@ -22,7 +22,7 @@ func _route(events: Array) -> void:
 
 
 func _letters() -> Array:
-	return siege.state.missives.filter(func(m: Missive) -> bool: return m.kind == SiegeLetters.KIND)
+	return siege.state.post.missives.filter(func(m: Missive) -> bool: return m.kind == SiegeLetters.KIND)
 
 
 func _lines(m: Missive) -> Array:

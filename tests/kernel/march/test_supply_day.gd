@@ -507,7 +507,7 @@ func test_hand_to_mouth_is_said_once_until_it_recovers() -> void:
 
 ## Whether a letter of the Marshal's tells of `kind` at `of`, a regiment or a town.
 func _written(kind: String, of: String, state := s) -> bool:
-	return state.missives.any(func(m: Missive) -> bool: return m.supply != null and "%s@%s" % [kind, of] in m.supply.about)
+	return state.post.missives.any(func(m: Missive) -> bool: return m.supply != null and "%s@%s" % [kind, of] in m.supply.about)
 
 
 ## Said off what the host has left once it has eaten the day: a regiment

@@ -253,11 +253,11 @@ func __tour() -> void:
 		await __open("BOOK", __root.books_screen().show_entry.bind(entry.code))
 	tab.call("BOOKS")
 	await __open("MISSIVE", tab.bind("MISSIVE"))
-	for m: Missive in state.missives.slice(-3):
+	for m: Missive in state.post.missives.slice(-3):
 		await __open("LETTER", __root.missive_screen().select.bind(m.id))
 	tab.call("MISSIVE")
-	if not state.missives.is_empty():
-		await __open("REPORT POPUP", __root.report_popup().open.bind(state.missives[-1]))
+	if not state.post.missives.is_empty():
+		await __open("REPORT POPUP", __root.report_popup().open.bind(state.post.missives[-1]))
 		__root.report_popup().hide()
 	await __open("WAR ROOM", __root.tools.toggle_war_room)
 	await __open("FOLIO", func() -> void: __root.war_room_screen().view().piece_selected.emit((land[0] as Unit).regiment_code))

@@ -7,7 +7,7 @@ extends StateRecord
 
 var tick := 0
 var day := 1
-var missive_id := 0  ## GameState.next_missive_id: a later letter came with the day
+var missive_id := 0  ## PostData.next_missive_id: a later letter came with the day
 var works: Array[ManorWork] = []
 
 
@@ -15,7 +15,7 @@ static func of(state: GameState) -> DayStart:
 	var start := DayStart.new()
 	start.tick = state.tick
 	start.day = state.day
-	start.missive_id = state.next_missive_id
+	start.missive_id = state.post.next_missive_id
 	for work in state.land.works_under_way():
 		start.works.append(work.clone() as ManorWork)
 	return start
