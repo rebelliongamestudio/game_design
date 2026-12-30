@@ -49,6 +49,8 @@ static func of(repo: DataRepository, state: GameState, p_law: String, p_value: S
 	var out := LawAhead.new()
 	out.law = p_law
 	out.value = p_value
+	var now := __month(repo, state, p_law)
+	var kept := RealmEconomy.set_aside(state)
 	var tx := StateTx.begin(state)
 	out.judged = LawJudgement.foretell(repo, tx.work, p_law, p_value)
 	var paid: Dictionary[String, float] = {}
@@ -56,7 +58,7 @@ static func of(repo: DataRepository, state: GameState, p_law: String, p_value: S
 		paid[line.metric] = paid.get(line.metric, 0.0) + line.delta
 	var then := __month(repo, tx.work, p_law)
 	tx.rollback()
-	var now := __month(repo, state, p_law)   # last, so that the month kept in the shared cache is the realm's as it stands
+	RealmEconomy.put_back(state, kept)
 	for figure in __side_by_side(repo, now, then):
 		(out.standing if figure.what in __STANDING else out.monthly).append(figure)
 	out.once = __side_by_side(repo, {}, paid)

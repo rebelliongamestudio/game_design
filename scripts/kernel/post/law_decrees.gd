@@ -380,14 +380,15 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier, paid: Ar
 
 ## The place `key` follows `version` from now on. Its one-shots, once, only on a real change of value; the
 ## caller applies them.
-static func __take_up(repo: DataRepository, state: GameState, key: String, law: String, version: LawVersion) -> Array[Change.OfMetric]:
+static func __take_up(repo: DataRepository, state: GameState, key: String, law: String, version: LawVersion,
+		people := {}) -> Array[Change.OfMetric]:
 	var province := key.trim_prefix(LawsHeld.PROVINCE_PREFIX) if key.begins_with(LawsHeld.PROVINCE_PREFIX) else ""
 	# what the province followed until now (its entry, else the default)
 	var before := LawSystem.value(repo, state, law, province) if province != "" else ""
 	LawsHeld.follow(state, key, law, version)
 	if province == "":
 		return []
-	return LawEffects.once_lines(repo, state, law, before, version.value, province)
+	return LawEffects.once_lines(repo, state, law, before, version.value, province, people)
 
 
 ## As if every courier of a decree of `law` to `value` had arrived already: each place it is sent to follows
@@ -399,10 +400,11 @@ static func arrive_everywhere(repo: DataRepository, state: GameState, law: Strin
 	var id := LawDecree.id_of(state, law) + 1
 	state.law_decree[law] = LawDecree.new(value, id, state.absolute_day())
 	LawSystem.mirror(state, law, value)
+	var people := LawEffects.people_weights(repo, state)   # a law taken up moves nobody
 	for r: Dictionary in to:
 		var key := String(r["scope_key"])
 		if not __lays_aside(repo, state, key):
-			lines.append_array(__take_up(repo, state, key, law, LawVersion.new(value, id)))
+			lines.append_array(__take_up(repo, state, key, law, LawVersion.new(value, id), people))
 	return lines
 
 
