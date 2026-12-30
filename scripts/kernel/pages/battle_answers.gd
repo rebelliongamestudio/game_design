@@ -95,6 +95,11 @@ func riding_out(id: int) -> Dictionary[String, BattleTacticUse.RideOut]:
 		return BattleTacticUse.riding_out(_repo, state, battle, __fights_of(state, battle)))
 
 
+## Whether any battle is fought at all, seen by the crown or not: a map with none has nothing to follow.
+func has_any() -> bool:
+	return _state() != null and not _state().battles.is_empty()
+
+
 ## Whether the battle `id` is still fought, itself or as part of the one it joined.
 func is_on(id: int) -> bool:
 	var state := _state()

@@ -107,7 +107,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _next_id() -> String:
 	var id := ""
 	while id == "" or not session.kernel.muster.is_free(id):
-		id = "ui:%d:%d:%d" % [session.kernel.state.absolute_day(), session.kernel.state.recruitment_projects.size(), _serial]
+		id = "ui:%d:%d:%d" % [session.kernel.time.today(), session.kernel.muster.projects().size(), _serial]
 		_serial += 1
 	return id
 
@@ -125,7 +125,7 @@ func _selection_changed(_index: int) -> void:
 	var previous := _chosen(%Commander)
 	%Commander.clear()
 	for id in session.kernel.muster.commanders(_chosen(%Arm), code):
-		var person: Character = session.kernel.state.characters[id]
+		var person := session.kernel.people.person(id)
 		_add(%Commander, "%s · %s" % [Words.person_name(session.kernel.data, session.kernel.state, id), person.family_name], id)
 		if id == previous:
 			%Commander.select(%Commander.item_count - 1)
@@ -187,7 +187,7 @@ func refresh_quote() -> void:
 			%Quote.text += "\n" + Words.say(repo, state, "ui.recruit.final_unit", {"commoners": final.commoners, "nobles": final.noble_troops, "commander": final.commander})
 	__show_companies()
 	var lines: Array[String] = []
-	for project in state.recruitment_projects:
+	for project in session.kernel.muster.projects():
 		lines.append(Words.say(repo, state, "ui.recruit.project", {"name": _project_name(project), "status": Words.word("ui.recruit.status", project.status), "worked": project.worked_days, "days": project.quote.build_days}))
 		if not Msg.is_ok(project.pause_reason):
 			lines.append(Words.text(repo, state, project.pause_reason))
@@ -249,9 +249,9 @@ func quote_text() -> String:
 func _project_name(project: RecruitmentProject) -> String:
 	var repo := session.kernel.data
 	var state := session.kernel.state
-	var code := project.quote.unit_code
-	if state.army_roster.has(code):
-		return state.army_roster[code].label
+	var filled := session.kernel.muster.unit_filled_by(project)
+	if filled != "":
+		return filled
 	var town := project.request.assembly_town
 	var where := repo.burgs[town].label if repo.burgs.has(town) else Words.say(repo, state, "ui.recruit.assembly")
 	var arm: Arm = repo.arms.get(project.request.arm)

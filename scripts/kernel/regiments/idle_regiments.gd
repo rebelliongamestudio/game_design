@@ -91,7 +91,7 @@ static func __home_of(repo: DataRepository, state: GameState, code: String) -> S
 	var best := ""
 	for town: String in TownStores.realm_towns(repo, state):
 		if __is_crowns(repo, state, town) and (best == "" \
-				or from.distance_to(MapManors.burg_px(repo, town)) < from.distance_to(MapManors.burg_px(repo, best))):
+				or from.distance_to(Burg.px_of(repo, town)) < from.distance_to(Burg.px_of(repo, best))):
 			best = town
 	return best
 

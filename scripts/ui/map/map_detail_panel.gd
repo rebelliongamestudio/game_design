@@ -238,8 +238,7 @@ func __read_again() -> void:
 ## A figure that changes with anything the card says: every field of it, where the people it names
 ## are (a page says that beside their names), and DEV MODE.
 func __said(card: Variant) -> int:
-	return [__values(card), DevMode.on,
-		session.kernel.state.characters.values().map(func(who: Character) -> Array: return who.flags)].hash()
+	return [__values(card), DevMode.on, session.kernel.people.fates_key()].hash()
 
 
 ## `value` with every object in it as the list of its fields, so that two cards that say the same are equal.
@@ -1052,7 +1051,7 @@ func __price_note(offer: OrderOffer) -> Label:
 	var state := session.kernel.state
 	var said: Array = [] if not __is_much(taken) else taken.keys().map(func(purse: String) -> String:
 		return Words.say(session.kernel.data, state, TAKEN_FROM[purse], {"gold": Msg.grouped(taken[purse]),
-			"left": Msg.grouped(int(state.metrics[purse]) - taken[purse])}))
+			"left": Msg.grouped(int(session.kernel.realm.figure(purse)) - taken[purse])}))
 	if not offer.loses.is_empty():
 		said.push_front(Words.text(session.kernel.data, state, offer.loses))
 	var note := card_line("\n".join(said), &"CardTag")
@@ -1078,7 +1077,7 @@ func _give_order(request: ActionRequest) -> void:
 		for reason: Variant in outcome.reasons_under("intel"):
 			session.publish_news(reason)
 	else:
-		session.publish_news(CourtWords.done(session.kernel.data, session.kernel.state, request.action_code))
+		session.publish_news(CourtWords.done(session.kernel, request.action_code))
 
 
 func __say_refusal(refusal: Variant) -> void:

@@ -15,6 +15,7 @@ var room: WarRoomAnswers
 var sight: SightAnswers
 var units: UnitAnswers
 var orders: OrderAnswers
+var plans: PlanAnswers
 var couriers: CourierAnswers
 var land: LandAnswers
 var letters: LetterAnswers

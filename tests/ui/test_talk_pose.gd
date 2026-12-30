@@ -43,6 +43,8 @@ func test_the_bands_and_traits_name_known_poses_and_traits() -> void:
 	for line: String in FileAccess.get_file_as_string("res://data/council/character_traits.csv").split("\n").slice(1):
 		if line != "":
 			traits[line.get_slice(",", 0)] = true
+	for band: PoseBand in LookTables.all().talk_pose_bands:
+		assert_true(band.trait_code == "" or traits.has(band.trait_code), band.trait_code)
 	for row: PoseTrait in LookTables.all().talk_pose_traits:
 		assert_true(traits.has(row.trait_code), row.trait_code)
 		assert_true(LookTables.all().talk_poses.has(row.pose), row.pose)
@@ -69,7 +71,7 @@ func test_an_events_answers_do_not_all_show_one_face() -> void:
 	var faces: Dictionary[String, Dictionary] = {}
 	var answers: Dictionary[String, int] = {}
 	for row in data.event_choices_all():
-		var who := state.characters[ConversationBeats.presenter_of(PendingEvent.of(row.event_id), state, data, RealmAnswers.new(data, func() -> GameState: return state))] as Character
+		var who := state.characters[ConversationBeats.presenter_of(PendingEvent.of(row.event_id), SuiteData.kernel(data, state))] as Character
 		var was := who.opinion
 		var since := who.opinion_log.size()
 		var opinions := Array(row.effects.split(";", false)).filter(
@@ -98,6 +100,9 @@ func test_the_change_applied_is_banded() -> void:
 	var d := _person()
 	d.change_opinion(3, Msg.make("opinion.reason.test"), 1)
 	assert_eq(TalkPose.after(d, 0), "pleased")
+	var e := _person()
+	e.change_opinion(1, Msg.make("opinion.reason.test"), 1)
+	assert_eq(TalkPose.after(e, 0), "amused", "a small gain is not a large one")
 
 ## Only what the answer applied counts: changes before `since` are the past.
 func test_only_the_answers_own_changes_count() -> void:
@@ -105,17 +110,23 @@ func test_only_the_answers_own_changes_count() -> void:
 	c.change_opinion(-20, Msg.make("opinion.reason.test"), 1)
 	assert_eq(TalkPose.after(c, c.opinion_log.size()), "listening")
 
-func test_the_wrathful_are_angry_where_others_are_displeased() -> void:
-	var c := _person(["wrathful"])
-	c.change_opinion(-2, Msg.make("opinion.reason.test"), 1)
-	assert_eq(TalkPose.after(c, 0), "angry")
+func test_the_wrathful_are_angry_at_a_smaller_loss() -> void:
+	assert_eq(TalkPose.banded(_person(["wrathful"]), -2), "displeased", "a small loss is still small")
+	assert_eq(TalkPose.banded(_person(["wrathful"]), -3), "angry")
+	assert_eq(TalkPose.banded(_person(), -3), "displeased")
+
+func test_a_trait_turns_a_reaction() -> void:
+	var c := _person(["compassionate"])
+	c.change_opinion(-9, Msg.make("opinion.reason.test"), 1)
+	assert_eq(TalkPose.after(c, 0), "sorrowful")
+	assert_eq(TalkPose.after(_person(["clergy_trained"]), 0, "proud"), "pleased")
 
 func test_an_authored_pose_comes_first() -> void:
 	var c := _person()
 	c.change_opinion(5, Msg.make("opinion.reason.test"), 1)
 	assert_eq(TalkPose.after(c, 0, "afraid"), "afraid")
 	assert_eq(TalkPose.after(c, 0, "no_such_pose"), "pleased", "an unknown code is not a pose")
-	assert_eq(TalkPose.after(_person(["wrathful"]), 0, "displeased"), "angry",
+	assert_eq(TalkPose.after(_person(["paranoid"]), 0, "displeased"), "worried",
 		"traits turn an authored pose too")
 
 ## The model's tone may only please or displease: anger and fear come from the

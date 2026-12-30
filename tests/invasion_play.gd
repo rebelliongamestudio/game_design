@@ -129,7 +129,7 @@ static func letters(s: GameState, kind: String) -> Array:
 ## `min_heads` men, in code order.
 static func land_regiments(repo: DataRepository, min_heads: int = 1) -> Array:
 	var out: Array = []
-	var state := SuiteData.campaign(repo, 42)
+	var state := SuiteData.founded(repo)
 	for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), state):
 		if not r.is_naval and MilitaryRoster.living(state, r.regiment_code) >= min_heads \
 				and MilitaryCommanders.eligible_for_unit(repo, state, r.regiment_code, UnitRoster.commander_of(state, r.regiment_code)):

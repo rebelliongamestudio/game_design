@@ -195,10 +195,9 @@ func open_for(code: String, at: Vector2) -> void:
 ## With units selected, a click on a foe the crown sees offers their attack on him; false for
 ## any other unit, or with none of the player's selected.
 func __open_attack(foe: String, at: Vector2) -> bool:
-	var state := session.kernel.state
 	if drafting or _map == null or not session.kernel.sight.sees(foe):
 		return false
-	var mine := _map.selected_armies().filter(func(c: String) -> bool: return state.regiments.has(c))
+	var mine := _map.selected_armies().filter(func(c: String) -> bool: return session.kernel.units.is_ours(c))
 	if mine.is_empty():
 		return false
 	_end_supply_pick()
@@ -247,7 +246,7 @@ func __add_drill_row(code: String) -> void:
 func __drill() -> void:
 	var request := session.kernel.orders.drill().request
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [request])
-	session.publish_news(CourtWords.done(session.kernel.data, session.kernel.state, request.action_code) if outcome.ok else outcome.error)
+	session.publish_news(CourtWords.done(session.kernel, request.action_code) if outcome.ok else outcome.error)
 
 
 ## The regiment's supply rows: offered only for a land regiment of the realm.
@@ -928,7 +927,7 @@ func march_here(pack_px: Vector2, at: Vector2) -> void:
 
 ## The player's own of the units chosen on the map.
 func __chosen() -> Array:
-	return _map.selected_armies().filter(func(code: String) -> bool: return session.kernel.state.regiments.has(code)) if _map != null else []
+	return _map.selected_armies().filter(func(code: String) -> bool: return session.kernel.units.is_ours(code)) if _map != null else []
 
 
 ## The supply point pick: the map lights
@@ -980,7 +979,7 @@ func _open_rates(way: SupplyAnswers.Quote, at: Vector2) -> void:
 	var loss_pct := way.loss_permille / 10
 	for i in SupplyLines.RATES.size():
 		var rate := int(SupplyLines.RATES[i])
-		var fee := SupplyLines.gold_words(supply.day_fee_milli(_supply_for, rate, way))
+		var fee := Msg.milligold(supply.day_fee_milli(_supply_for, rate, way))
 		add_item(Words.say(session.kernel.data, session.kernel.state, "order.supply.confirm.label", {"times": "%.1f" % (float(rate) / 1000.0), "fee": fee}), RATE_BASE + i)
 		set_item_tooltip(get_item_index(RATE_BASE + i), Words.say(session.kernel.data, session.kernel.state, "order.supply.confirm.hint", {
 			"town": way.town, "km": way.km, "loss": loss_pct,
@@ -1257,7 +1256,7 @@ func _supply_words(town: String) -> String:
 	for c: String in many:
 		fee += supply.day_fee_milli(c, supply.rate_of(c), way)
 	return Words.say(session.kernel.data, session.kernel.state, "order.supply.march_figures.label", {
-		"km": way.km, "wagon_days": Words.say(session.kernel.data, session.kernel.state, "ui.map.days", {"n": way.wagon_days}), "loss": loss, "fee": SupplyLines.gold_words(fee)})
+		"km": way.km, "wagon_days": Words.say(session.kernel.data, session.kernel.state, "ui.map.days", {"n": way.wagon_days}), "loss": loss, "fee": Msg.milligold(fee)})
 
 
 ## Test seam: the supply town chosen on the confirm, "" none.

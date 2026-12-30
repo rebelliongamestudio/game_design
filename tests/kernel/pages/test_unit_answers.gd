@@ -186,3 +186,25 @@ func test_a_units_camp() -> void:
 	assert_not_null(Regiment.of(k.state, foe).camp_state)
 	assert_null(k.units.camp_of(foe), "out of sight")
 	assert_null(k.units.camp_of("nobody"))
+
+
+func test_the_crowns_own_regiments() -> void:
+	assert_eq(k.units.ours(), Array(k.state.regiments.keys(), TYPE_STRING, &"", null))
+	assert_true(k.units.is_ours(code))
+	var stranger: String = k.state.army_roster.keys().filter(func(c: String) -> bool: return not k.state.regiments.has(c))[0]
+	assert_false(k.units.is_ours(stranger), "another realm's")
+	assert_false(k.units.lives_in_camp(stranger))
+	assert_false(k.units.is_pitching(stranger))
+
+
+func test_a_camp_is_made_and_then_lived_in() -> void:
+	var seen: Array = []
+	for phase: String in ["", CampSystem.BUILDING, CampSystem.CAMPED, CampSystem.PACKING]:
+		k.post(&"fixture", [func(s: GameState) -> void:
+			var camp := Regiment.Camp.new()
+			camp.phase = phase
+			camp.site = Regiment.Site.new(s.regiments[code].at())
+			Regiment.edit_of(s, code).camp_state = camp if phase != "" else null])
+		k.step()
+		seen.append([k.units.is_pitching(code), k.units.lives_in_camp(code)])
+	assert_eq(seen, [[false, false], [true, false], [false, true], [false, false]])

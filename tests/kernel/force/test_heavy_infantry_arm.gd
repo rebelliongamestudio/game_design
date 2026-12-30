@@ -81,7 +81,7 @@ func test_heavy_has_every_land_arm_row() -> void:
 	assert_true(LookTables.all().army_art.has(arm), "army_art")
 	assert_not_null(repo.arm_rules[arm].split, "army_split")
 	assert_eq(String(TranslationServer.translate("army.arm." + arm)), "heavy foot")
-	assert_gt(WarFolio.kit_of(repo, arm).size(), 0, "war_equipment")
+	assert_gt(KitPiece.kit_of(repo, arm).size(), 0, "war_equipment")
 	assert_true(Map3DTables.all().arm_gaits.has(arm), "unit_locomotion")
 
 

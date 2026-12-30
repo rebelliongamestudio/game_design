@@ -179,7 +179,7 @@ static func walk_home(repo: DataRepository, state: GameState, code: String, town
 	entry.stance_order_id = mark
 	entry.carry_order_id = mark
 	if repo.burgs.has(town):
-		ArmyRoute.set_march(repo, state, code, MapManors.burg_px(repo, town))
+		ArmyRoute.set_march(repo, state, code, Burg.px_of(repo, town))
 
 ## The month's end, after ArmyPay's: each house with a serving regiment that
 ## has come and has no free days left remembers house_memory_kept_late once,

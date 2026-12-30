@@ -187,7 +187,6 @@ func show_manor(cell: int, building := "") -> void:
 ## The map brought to a regiment, selected, with its card in the left column and the list of its
 ## orders open beside it, as a right click on it opens it.
 func show_regiment(code: String) -> void:
-	var state := session.kernel.state
 	_map3d.look_at_pack(session.kernel.units.position_of(code))
 	_detail.show_target(MapTarget.regiment(code))
 	_map3d.select_object(MapTarget.regiment(code))
@@ -322,7 +321,7 @@ func reword() -> void:
 func __word_suggestion(b: OfferButton, i: int) -> void:
 	b.text = "%s.  %s" % [char(65 + i), TemplateVoicer.line_for(session.kernel.data,
 		"pitch_" + String(b.offer["pitch_key"]), [],
-		session.kernel.state.tick, {"tradeoff": ""}).strip_edges()]
+		session.kernel.time.tick(), {"tradeoff": ""}).strip_edges()]
 
 
 ## Whether this order was already given this month, here or in a talk: its
@@ -335,7 +334,7 @@ func __taken(request: ActionRequest) -> bool:
 		for changing: String in ["gold", "request_id", "unit_codes"]:
 			rest.erase(changing)
 		return rest
-	return session.kernel.state.recent_outcomes.any(func(o: OrderOutcome) -> bool:
+	return session.kernel.orders.outcomes_this_month().any(func(o: OrderOutcome) -> bool:
 		return o.action_code == request.action_code and the_same.call(o.params) == the_same.call(request.params))
 
 
@@ -348,7 +347,7 @@ func _on_suggestion(sug: Dictionary, btn: Button) -> void:
 		return
 	session.note_advice_taken(sug["request"])
 	var line: String = TemplateVoicer.line_for(session.kernel.data,
-		"outcome_" + String(sug["request"].action_code), [], session.kernel.state.tick)
+		"outcome_" + String(sug["request"].action_code), [], session.kernel.time.tick())
 	_log("herald", line + _promise_kept_suffix(outcome))
 	__explain()
 	if is_instance_valid(btn):  # a month closed meanwhile brought new ones
@@ -376,7 +375,7 @@ func _on_free_text_submitted(text: String) -> void:
 				if res.said != null and done.action_code == "COUNCIL_CONSULT":
 					continue
 				var line: String = TemplateVoicer.line_for(session.kernel.data,
-					"outcome_" + done.action_code, [], session.kernel.state.tick)
+					"outcome_" + done.action_code, [], session.kernel.time.tick())
 				_log("herald", line + _promise_kept_suffix(done))
 			for refused in res.done.rejected:
 				_log("herald", Words.say(session.kernel.data, session.kernel.state, "ui.court.cannot", {"why": refused.error}))
@@ -394,7 +393,7 @@ func _on_free_text_submitted(text: String) -> void:
 func __explain() -> void:
 	for lesson in session.take_lessons(func(_id: String) -> bool: return true):
 		_log(lesson.speaker, " ".join(Words.each(session.kernel.data, session.kernel.state,
-			ConversationBeats.lesson_lines(lesson, session.kernel.state, session.kernel.data))))
+			ConversationBeats.lesson_lines(lesson, session.kernel))))
 
 func text_box() -> LineEdit:
 	return free_text
@@ -422,7 +421,7 @@ func _promise_kept_suffix(outcome: OrderOutcome) -> String:
 ## On the reign's first day the log opens with what was said at the first council.
 func __recall_first_council() -> void:
 	var state := session.kernel.state
-	if __recalled > 0 or state.tick != 1 or state.day != 1:
+	if __recalled > 0 or not session.kernel.time.is_first_day():
 		return
 	for entry: Dictionary in session.first_council():
 		var said: Variant = entry["said"]
@@ -433,7 +432,7 @@ func __recall_first_council() -> void:
 ## per-speaker frames - just the order/result text). A line of nobody's (a scene's own) has no name.
 func _log(speaker: String, text: String) -> void:
 	var l := Label.new()
-	l.text = text if speaker == "" else "%s: %s" % [ConversationScene.speaker_name(session.kernel.data, session.kernel.state, speaker), text]
+	l.text = text if speaker == "" else "%s: %s" % [ConversationScene.speaker_name(session.kernel, speaker), text]
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	log_box.add_child(l)

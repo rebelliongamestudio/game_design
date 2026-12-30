@@ -135,7 +135,7 @@ func keep_on_sheet() -> void:
 		for q in _view.st.room.pieces_on(_view.laid_sheet(), _view.drawn()):
 			here.append(q.code)
 	else:
-		here.append_array(_view.state().war_plans.pieces_in(_repo, _view.sheet_rect()).keys())
+		here.append_array(_view.st.plans.paper().pieces_in(_repo, _view.sheet_rect()).keys())
 		for h in hints_on_sheet():
 			here.append(h.id)
 	var kept := sel.filter(func(i: Variant) -> bool: return i in here)
@@ -345,7 +345,7 @@ func _press(mb: InputEventMouseButton) -> bool:
 
 ## The scraper in hand takes its own side's marks and the pen's.
 func _scrapes(id: String) -> bool:
-	var s: WarPlans.Stroke = _view.state().war_plans.strokes.get(id)
+	var s: WarPlans.Stroke = _view.st.plans.paper().strokes.get(id)
 	return tool.side == "" or (s != null and s.colour in [tool.side, "ink"])
 
 
@@ -408,7 +408,7 @@ func _release(mb: InputEventMouseButton) -> bool:
 				tool.put_down()   # the blue arrow is laid down once its march is drawn
 				tool_changed.emit()
 		else:
-			var before: Array = _view.state().war_plans.strokes.keys()
+			var before: Array = _view.st.plans.paper().strokes.keys()
 			if dr.kind == "front" and dr.colour == "blue" and not sel.is_empty():
 				# a blue front with our regiments chosen posts them along it;
 				# fleets alone: the mark only
@@ -422,7 +422,7 @@ func _release(mb: InputEventMouseButton) -> bool:
 					drawn.emit(dr.for_host(String(id), _spot_of(String(id))))
 			else:
 				drawn.emit(dr)
-			_keep_ghost_of(_view.state().war_plans.strokes.keys().filter(
+			_keep_ghost_of(_view.st.plans.paper().strokes.keys().filter(
 				func(i: Variant) -> bool: return not i in before))
 		redraw_live()
 		return true
@@ -468,7 +468,7 @@ func _click_carried(c: Carry) -> void:
 
 
 func _end_carry(c: Carry) -> void:
-	var s: WarPlans.Stroke = _view.state().war_plans.strokes.get(c.id)   # null for a piece
+	var s: WarPlans.Stroke = _view.st.plans.paper().strokes.get(c.id)   # null for a piece
 	match c.what:
 		Carry.What.PIECE:
 			piece_moved.emit(c.id, c.to_pack, c.facing)
@@ -493,7 +493,7 @@ func _end_carry(c: Carry) -> void:
 func _keep_ghost_of(ids: Array) -> void:
 	var strokes: Array[WarPlans.Stroke] = []
 	for id: Variant in ids:
-		var s: WarPlans.Stroke = _view.state().war_plans.strokes.get(String(id))
+		var s: WarPlans.Stroke = _view.st.plans.paper().strokes.get(String(id))
 		if s != null:
 			strokes.append(s.clone())
 	if strokes.is_empty():
@@ -501,7 +501,7 @@ func _keep_ghost_of(ids: Array) -> void:
 	_ghost = Ghost.new()
 	_ghost.strokes = strokes
 	_ghost.sheet = _view.sheet_key()
-	_ghost.key = WarPlanInk.cache_key(_view.state(), _ghost.sheet)
+	_ghost.key = WarPlanInk.cache_key(_view.st.plans.key(), _ghost.sheet)
 
 
 ## A click with a stick in hand: a supposed piece or an intel hint under it is
@@ -522,16 +522,15 @@ func _click_through(pos: Vector2, shift: bool) -> void:
 ## Where a red selection's member stands (pack px), null when it is gone: a
 ## supposed piece, or an intel hint.
 func _spot_of(id: String) -> Variant:
-	var st := _view.state()
 	if id.begins_with("h") or id.begins_with("b"):
 		var h := _view.st.room.hint_of(id)
 		return h.at if h != null else null
-	var p: WarPlans.Piece = st.war_plans.pieces.get(id)
+	var p: WarPlans.Piece = _view.st.plans.paper().pieces.get(id)
 	return p.at_px(_repo) if p != null else null
 
 
 func _flip_of(id: String) -> int:
-	var s: WarPlans.Stroke = _view.state().war_plans.strokes.get(id)
+	var s: WarPlans.Stroke = _view.st.plans.paper().strokes.get(id)
 	return s.flip if s != null else 0
 
 
@@ -556,7 +555,7 @@ func _box(box: Rect2, side := "", add := false) -> void:
 	if side == "blue":
 		return
 	var theirs: Array = []
-	var supposed := _view.state().war_plans.pieces_in(_repo, _view.sheet_rect())
+	var supposed := _view.st.plans.paper().pieces_in(_repo, _view.sheet_rect())
 	for id: String in supposed:
 		var at: Variant = _view.screen_pos_of_px(supposed[id].at_px(_repo))
 		if at != null and box.has_point(at):
@@ -610,7 +609,7 @@ func hint_at(at: Vector2) -> String:
 func _facing_handle() -> WarPlanHud.Arrow:
 	if not chosen_id.begins_with("s"):
 		return null
-	var s: WarPlans.Stroke = _view.state().war_plans.strokes.get(chosen_id)
+	var s: WarPlans.Stroke = _view.st.plans.paper().strokes.get(chosen_id)
 	if s == null or not _repo.war_plan_kinds.has(s.kind) or not _repo.war_plan_kinds[s.kind].teeth:
 		return null
 	var laid := _on_screen(chosen_id, s, WarPlanTool.Shape.new(s.points_px(_repo)))
@@ -658,10 +657,9 @@ func px_per_mm(at: Vector2) -> float:
 ## camera left out).
 func strokes_on_screen() -> Array[WarPlanTool.Laid]:
 	var out: Array[WarPlanTool.Laid] = []
-	var st := _view.state()
-	if st == null or _view.sheet_index() < 0:
+	if _view.sheet_index() < 0:
 		return out
-	var here := st.war_plans.strokes_in(_repo, _view.sheet_rect())
+	var here := _view.st.plans.paper().strokes_in(_repo, _view.sheet_rect())
 	for id: String in here:
 		var laid := _on_screen(id, here[id], WarPlanTool.Shape.of(_repo, here[id]))
 		if laid != null:
@@ -695,7 +693,6 @@ func _add_live(ink: WarPlanInk, s: WarPlans.Stroke, shape: WarPlanTool.Shape) ->
 func redraw_live() -> void:
 	if _hud == null:
 		return
-	var st := _view.state()
 	var mm := px_per_mm(_view.sheet_rect().get_center())
 	var ink := WarPlanInk.new(_repo, mm)
 	var handles := PackedVector2Array()
@@ -712,14 +709,14 @@ func redraw_live() -> void:
 	if _ghost != null:
 		var shown := _view.plan_key_shown()
 		if shown == _ghost.key or _view.sheet_key() != _ghost.sheet \
-				or (st != null and shown == WarPlanInk.cache_key(st, _view.sheet_key())):   # the plans moved on: the layer is current
+				or shown == WarPlanInk.cache_key(_view.st.plans.key(), _view.sheet_key()):   # the plans moved on: the layer is current
 			_ghost = null
 		else:
 			for s in _ghost.strokes:
 				_add_live(ink, s, WarPlanTool.Shape.of(_repo, s))
 	var carry := _drag as Carry
-	if carry != null and carry.moved and carry.has_ink() and st != null:
-		var s: WarPlans.Stroke = st.war_plans.strokes.get(carry.id)
+	if carry != null and carry.moved and carry.has_ink():
+		var s: WarPlans.Stroke = _view.st.plans.paper().strokes.get(carry.id)
 		if s != null:
 			var shape: WarPlanTool.Shape
 			if carry.what == Carry.What.HANDLE:
@@ -729,8 +726,8 @@ func redraw_live() -> void:
 				for i in shape.pts.size():
 					shape.pts[i] += carry.offset()
 			_add_live(ink, s, shape)
-	if chosen_id.begins_with("s") and st != null:
-		var s: WarPlans.Stroke = st.war_plans.strokes.get(chosen_id)
+	if chosen_id.begins_with("s"):
+		var s: WarPlans.Stroke = _view.st.plans.paper().strokes.get(chosen_id)
 		var laid := _on_screen(chosen_id, s, WarPlanTool.Shape.of(_repo, s)) if s != null else null
 		if laid != null:
 			handles = laid.handles(_repo)

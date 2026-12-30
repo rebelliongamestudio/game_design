@@ -28,3 +28,15 @@ func first_tag() -> String:
 
 func is_food() -> bool:
 	return tags.has(FOOD)
+
+
+## A good's name: its mirrored label (a message), its code for one the pack's
+## goods.csv lacks.
+static func label_of(repo: DataRepository, good_code: String) -> Variant:
+	return repo.goods[good_code].named() if repo.goods.has(good_code) else good_code
+
+
+## The tag a good is filed under — its first, which is the one the palette
+## and the economy map colour by. "" when the good is unknown.
+static func tag_of(repo: DataRepository, good_code: String) -> String:
+	return repo.goods[good_code].first_tag() if repo.goods.has(good_code) else ""

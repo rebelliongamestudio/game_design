@@ -403,9 +403,11 @@ static func _open(side: Array, leg_ok: Callable) -> bool:
 ## `through` are those an earlier pass found it goes through: they no longer bar the road (none holds the
 ## destination, or that pass had halted it).
 ## A unit withdrawing from a battle is held by nobody of that battle: its foes cut it down
-## (BattleEngagement), they never pin it.
+## (BattleEngagement), they never pin it. `foes_about` -> the foes its way round keeps off, as `keeps_off` has
+## them (BattleWayRound.foes_about); asked only of a unit that withdraws.
 static func clearance(repo: DataRepository, state: GameState, code: String, entry: Regiment, here: Vector2i,
-		path: Array, walk: float, ground: MarchGround, seed_names: Array = [], through: Array = []) -> Verdict:
+		path: Array, walk: float, ground: MarchGround, seed_names: Array = [], through: Array = [],
+		foes_about := Callable()) -> Verdict:
 	var me := ground.unit(code)
 	var rs := me.radius
 	var dest := Vector2i(entry.dest_x_m, entry.dest_y_m)
@@ -479,9 +481,10 @@ static func clearance(repo: DataRepository, state: GameState, code: String, entr
 	var way: Detour = null
 	if free_of >= 0:
 		# out of a battle it goes round by the side that keeps off its foes' cells, where one does
-		var foes := BattleWayRound.foes_about(repo, state, code)
+		assert(foes_about.is_valid(), "a unit that withdraws is given the foes to keep off")
+		var foes: Dictionary = foes_about.call()
 		way = detour(here, path, round_centres, round_ds, func(a: Vector2i, b: Vector2i) -> bool:
-			return (not leg_ok.is_valid() or bool(leg_ok.call(a, b))) and BattleWayRound.keeps_off(repo, here, a, [b], foes), round_hull)
+			return (not leg_ok.is_valid() or bool(leg_ok.call(a, b))) and keeps_off(repo, here, a, [b], foes), round_hull)
 	if way == null or not way.is_open():
 		way = detour(here, path, round_centres, round_ds, leg_ok, round_hull)
 	if blocker in camped and way.is_open() and __over_water(grid, here, way):
@@ -539,3 +542,18 @@ static func __places(units: Array[MarchGround.Holder]) -> Array:
 ## The clearance a mover of radius `rs` keeps to each.
 static func __clearances(units: Array[MarchGround.Holder], rs: int) -> Array:
 	return units.map(func(u: MarchGround.Holder) -> int: return rs + u.radius)
+
+
+## Whether `road`, walked from `from` on by a unit that stands at `here`, keeps its distance from every
+## one of `foes` (the place of each -> the whole metres to keep); from one the unit already stands nearer to
+## it may only draw off.
+static func keeps_off(repo: DataRepository, here: Vector2i, from: Vector2i, road: Array, foes: Dictionary) -> bool:
+	var gap := float(repo.bal("battle_line_gap_m"))
+	for foe: Vector2i in foes:
+		var least := minf(float(foes[foe]), Vector2(here).distance_to(foe) - gap)
+		var last := Vector2(from)
+		for point: Vector2i in road:
+			if Vector2(foe).distance_to(Geometry2D.get_closest_point_to_segment(foe, last, point)) < least:
+				return false
+			last = Vector2(point)
+	return true

@@ -10,17 +10,17 @@ const KIND := "capital_siege"
 
 
 ## Files the letter when the siege of the capital begins among the day's siege `events`.
-static func route(repo: DataRepository, state: GameState, events: Array) -> void:
-	for e: Dictionary in events:
-		if tells(repo, e):
-			var town := String(e["town"])
+static func route(repo: DataRepository, state: GameState, events: Array[WarNews]) -> void:
+	for e in events:
+		if e is SiegeNews and tells(repo, e):
+			var town := (e as SiegeNews).town
 			MissiveLog.add(repo, state, Missive.new(KIND, "credible", state.absolute_day(), MapTargets.on_map(repo, MapTarget.burg(town)),
 				Msg.make("letter.title.capital_besieged", {"town": town}), __facts(repo, state, e)))
 
 
-## Whether event `e` of a siege is told in this letter.
-static func tells(repo: DataRepository, e: Dictionary) -> bool:
-	return e.get("kind", "") == "siege_begin" and e["town"] == CapitalGuard.capital(repo)
+## Whether `news` of a siege is told in this letter.
+static func tells(repo: DataRepository, news: SiegeNews) -> bool:
+	return news.kind == "siege_begin" and news.town == CapitalGuard.capital(repo)
 
 
 ## The orders it offers as the siege stands now: to march to the capital, for the regiments nearest to it
@@ -31,7 +31,7 @@ static func offers(repo: DataRepository, state: GameState) -> Array[OrderOffer]:
 	var rec := Siege.at_town(state, town)
 	if rec == null or rec.defender != repo.resolve_realm("player_realm"):
 		return out
-	var to := MapManors.burg_px(repo, town)
+	var to := Burg.px_of(repo, town)
 	for code in __to_call(repo, state, rec):
 		var days := MarchForecast.arrival_days(repo, state, code, to)
 		if days > 0:
@@ -66,12 +66,12 @@ static func __on_its_way(repo: DataRepository, state: GameState, town: String, c
 	return state.regiments[code].order == ArmySystem.ORDER_MARCH and SiegeTerms.is_bound_for(repo, state, town, code)
 
 
-static func __facts(repo: DataRepository, state: GameState, e: Dictionary) -> Array[Missive.Fact]:
-	var rec := Siege.at_town(state, String(e["town"]))
+static func __facts(repo: DataRepository, state: GameState, e: SiegeNews.Day) -> Array[Missive.Fact]:
+	var rec := Siege.at_town(state, e.town)
 	var out: Array[Missive.Fact] = [MissiveWriter.siege_fact(repo, state, e)]
 	out.append(__sentence("fall", "letter.capital.may_fall"))
 	out.append(__sentence("help", "letter.capital.help_coming" if SiegeTerms.relief_comes(repo, state, rec) else "letter.capital.help_none"))
-	if HostMind.is_rebels(state, String(e["host"])):
+	if HostMind.is_rebels(state, e.host):
 		out.append(__sentence("war", "letter.capital.still_to_win", {"town": rec.town}))
 		out.append(Missive.Said.new("win", Msg.make("letter.label.revolt_win"),
 			Msg.make("letter.text.revolt_ways", {"lines": RevoltReport.ways(repo, state, Revolt.WON)})))

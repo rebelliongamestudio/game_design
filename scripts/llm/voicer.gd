@@ -25,21 +25,21 @@ func _init(c: Node) -> void:
 ## exists to send. `degraded` is always false because nothing can degrade —
 ## the authored text either exists or the story document is missing a scene,
 ## which the suite catches.
-func voice_event(event: PendingEvent, state: GameState, data: DataRepository, court: CourtAnswers, cb: Callable) -> void:
+func voice_event(event: PendingEvent, kernel: Kernel, cb: Callable) -> void:
 	cb.call_deferred({"ok": true, "degraded": false,
-		"said": scene(event, state, data, court)})
+		"said": scene(event, kernel)})
 
 ## The authored scene for an event, or a visible marker when the story
 ## document has no entry for it — never invented text, and never silence.
-static func scene(event: PendingEvent, state: GameState, data: DataRepository, court: CourtAnswers) -> Variant:
-	var told: Variant = StorySource.scene_of(data, event.event_id)
+static func scene(event: PendingEvent, kernel: Kernel) -> Variant:
+	var told: Variant = StorySource.scene_of(kernel.data, event.event_id)
 	if not Msg.is_ok(told):
-		(told["params"] as Dictionary).merge(court.scene_words())
+		(told["params"] as Dictionary).merge(kernel.court.scene_words())
 		return told
 	# Legacy saves and hand-built test fixtures may carry a title_key whose
 	# line still lives in templates.csv; fall back to it before giving up.
 	if event.title_key != "":
-		var line: Variant = TemplateVoicer.line(data, event.title_key, [], state.tick)
+		var line: Variant = TemplateVoicer.line(kernel.data, event.title_key, [], kernel.time.tick())
 		if not (line is String and String(line).begins_with("[missing template")):
 			return line
 	return "[missing scene: %s]" % event.event_id
@@ -47,26 +47,24 @@ static func scene(event: PendingEvent, state: GameState, data: DataRepository, c
 ## The two-part order call: one request returns the
 ## speaker's narrative and the impacts. Busy or failing degrades — no state
 ## moves without a validated reply. `cb` gets a CourtAnswer.
-func order(text: String, speaker_id: String, state: GameState,
-		data: DataRepository, laws: LawAnswers, land: LandAnswers, realm: RealmAnswers, court: CourtAnswers, muster: MusterAnswers, people: PeopleAnswers, cb: Callable) -> void:
+func order(text: String, speaker_id: String, kernel: Kernel, cb: Callable) -> void:
 	if __ordering:
 		cb.call(CourtAnswer.refused(Msg.make("ui.court.busy")))
 		return
 	__ordering = true
-	var p := PromptBuilder.order_prompts(text, speaker_id, state, data, laws, land, realm, court, muster, people)
+	var p := PromptBuilder.order_prompts(text, speaker_id, kernel)
 	__ask(p, "model_order", func(ok: bool, raw: String) -> void:
 		__ordering = false
 		if not ok:
 			print("No reply to a typed order: ", raw)
-		cb.call(ResponseValidator.parse_order(raw, data, realm) if ok else CourtAnswer.refused(Msg.make("ui.court.no_answer"))))
+		cb.call(ResponseValidator.parse_order(raw, kernel.data, kernel.realm) if ok else CourtAnswer.refused(Msg.make("ui.court.no_answer"))))
 
 
 ## Both speeches of a council debate in one call. `cb` gets a DebateLines, or null when no
 ## usable reply came: the template lines stand then.
-func debate(quarrel: CouncilDebate, state: GameState, data: DataRepository, realm: RealmAnswers, people: PeopleAnswers,
-		cb: Callable) -> void:
-	__ask(PromptBuilder.debate_prompts(quarrel, state, data, realm, people), "model_voice", func(ok: bool, raw: String) -> void:
-		cb.call(ResponseValidator.parse_debate(raw, data) if ok else null))
+func debate(quarrel: CouncilDebate, kernel: Kernel, cb: Callable) -> void:
+	__ask(PromptBuilder.debate_prompts(quarrel, kernel), "model_voice", func(ok: bool, raw: String) -> void:
+		cb.call(ResponseValidator.parse_debate(raw, kernel.data) if ok else null))
 
 
 ## One call to the model of `tier` (a key of the config); `on_reply` gets whether it came, and it.

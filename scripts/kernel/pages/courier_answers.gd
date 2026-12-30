@@ -30,6 +30,16 @@ func riding_march(code: String) -> CourierOrder.March:
 	return march.clone() as CourierOrder.March if march != null else null
 
 
+## The couriers on the road at the last step, the kernel's own: read them, never write them.
+func riding() -> Array[Courier]:
+	return _once(&"riding", func() -> Array[Courier]: return _state().couriers.duplicate() if _state() != null else ([] as Array[Courier]))
+
+
+## How many couriers have set out in this reign.
+func sent() -> int:
+	return _state().next_courier_id
+
+
 ## The events (CourierSystem.event_of) of those who set out on the day now running, past the courier `after`:
 ## what CourierNews words.
 func setting_out(after: int) -> Array[Dictionary]:
@@ -44,6 +54,26 @@ func ride_ahead(courier: Courier) -> CourierArrivals.Ahead:
 
 
 # --- Decrees ---------------------------------------------------------------------
+
+## Moves with anything `decree_reach` and `decree_quote` read of the reign, for any law: the day and its weather, what
+## was decreed and who holds it, the riders and where they are, whose the land is, where the units lie, which houses
+## lay a decree aside, and the purses. A change key (KERNEL_INTERFACE.md §6.3).
+func decree_key() -> int:
+	return _once(&"decree_key", func() -> int:
+		var state := _state()
+		if state == null:
+			return 0
+		var riders := state.couriers.map(func(c: Courier) -> Array: return [c.id, c.at()])
+		var asides: Array = []
+		var held_back := FactionSystem.obstructing(_repo, state)
+		for family in held_back:
+			asides.append([family, held_back[family].lays_decrees_aside])
+		return hash([state.get_instance_id(), state.absolute_day(), _table_key(state.law_decree),
+			LawsHeld.key_of(state), state.law_cooldown.hash(), riders, state.province_owner.hash(),
+			state.manor_province.hash(), state.manor_owner.hash(), Occupation.key_of(state), _table_key(state.army_roster),
+			_table_key(state.regiments),
+			asides, state.metrics.hash()]))
+
 
 ## How far the standing decree of `law` has got.
 func decree_reach(law: String) -> LawDecrees.Reach:

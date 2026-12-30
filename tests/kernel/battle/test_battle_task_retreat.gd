@@ -256,7 +256,7 @@ func test_a_withdrawing_unit_is_not_held_by_its_own_battle() -> void:
 		entry.dest_y_m = out.y
 		var verdict := func() -> MarchClearance.Verdict.Kind:
 			return MarchClearance.clearance(repo, state, code, entry, here, [out], 20000.0,
-				MarchGround.of(repo, state)).kind
+				MarchGround.of(repo, state), [], [], BattleWayRound.foes_about.bind(repo, state, code)).kind
 		assert_ne(verdict.call(), MarchClearance.Verdict.Kind.FREE, "%s: the second line stands on its road" % side)
 		entry.tie.battle_retreat = true
 		assert_eq(verdict.call(), MarchClearance.Verdict.Kind.FREE, "%s: nobody of its own battle holds it" % side)
@@ -264,6 +264,31 @@ func test_a_withdrawing_unit_is_not_held_by_its_own_battle() -> void:
 		var went := Units.at_m(repo, state, code) - here
 		assert_eq(Vector2i(absi(went.x), went.y), Vector2i(8000, 0), "%s: straight through, the whole day's march" % side)
 		assert_true(BattleRetreat.separated(repo, state, code, f["def" if side == "att" else "att"]))
+
+
+## Another of the crown's stands on its road home, and past him the shorter way is on the side where a foe
+## of its battle holds his ground: it goes round by the other.
+func test_a_withdrawing_unit_goes_round_a_friend_on_the_side_away_from_the_foe() -> void:
+	for foe_there: bool in [false, true]:
+		var repo := SuiteData.flat_ground(SuiteData.repo())
+		repo.balance["army_clearance_on"] = 1
+		var f := Drawn.draw_up(Drawn.field(repo, 9446, ["infantry"], ["infantry"], MEN))
+		var state: GameState = f.state
+		var code: String = f.att[0]
+		var here := Units.at_m(repo, state, code)
+		var friend: String = state.regiments.keys().filter(func(one: String) -> bool:
+			return one != code and not ArmyRoute.is_naval(repo, state, one))[0]
+		Drawn.stand(state, friend, here + Vector2i(6000, 300))
+		Drawn.stand(state, f.def[0], here + (Vector2i(6000, -3700) if foe_there else Vector2i(-11000, 0)))
+		var entry := Regiment.edit_of(state, code)
+		entry.order = ArmySystem.ORDER_MARCH
+		entry.dest_x_m = here.x + 40000
+		entry.dest_y_m = here.y
+		entry.tie.battle_retreat = true
+		ArmyMarch.march_day(repo, state, 1, 0, true, [code], {code: 6500})
+		var aside := Units.at_m(repo, state, code).y - here.y
+		assert_gt(absi(aside), 1000, "it goes round him")
+		assert_eq(aside > 0, foe_there, "a foe there: %s" % foe_there)
 
 
 func test_a_unit_is_apart_from_its_foes_beyond_5000_m() -> void:

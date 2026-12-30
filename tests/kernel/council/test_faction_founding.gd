@@ -224,7 +224,7 @@ func test_every_faction_that_forms_by_itself_is_whole() -> void:
 		var events := EventSystem.new(data)
 		events.roll(one)
 		var refused := one.copy()
-		assert_eq(ConversationBeats.presenter_of(one.pending_event, one, data, RealmAnswers.new(data, func() -> GameState: return one)), STEWARD, "its leader brings it")
+		assert_eq(ConversationBeats.presenter_of(one.pending_event, SuiteData.kernel(data, one)), STEWARD, "its leader brings it")
 		events.apply_choice("grant", one)
 		assert_eq(LawSystem.decreed(data, one, asked.law), asked.value, faction)
 		assert_eq(one.factions[faction].members[STEWARD].commitment, 30, faction)

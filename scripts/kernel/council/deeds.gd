@@ -85,7 +85,7 @@ static func field_of(repo: DataRepository, record: BattleRecord) -> Variant:
 	if record.place_x_m != null:
 		var cell := MapEconomy.cell_at(repo, MapCoords.metres_to_pack(repo, Vector2i(record.place_x_m, record.place_y_m)))
 		if MapManors.is_manor(repo, cell):
-			return MapManors.label_of(repo, cell)
+			return ManorPlace.label_of(repo, cell)
 	return record.place
 
 

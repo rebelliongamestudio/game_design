@@ -77,6 +77,34 @@ func test_a_quiet_day_leaves_the_table_alone() -> void:
 	assert_eq(panel.rebuilds, built + 1, "a manor's work changed: rebuilt")
 
 
+## Most letters are about something else. One that tells a listed manor's tax shows at once, and is gone
+## from the table when the letter is.
+func test_only_a_letter_about_a_manors_people_or_tax_rebuilds_the_table() -> void:
+	var repo := session.kernel.data
+	session.run(&"start_campaign", [42])
+	var panel := ManorMasterPanel.create()
+	add_child_autofree(panel)
+	panel.visible = true   # as with MANORS lit: hidden, no letter rebuilds it
+	panel.set_scope(true)
+	var fogged := panel.rows().filter(func(r: Dictionary) -> bool: return not r["full"])
+	assert_gt(fogged.size(), 0)
+	var cell := int(fogged[0]["cell"])
+	var place := MapTarget.manor(cell, MapManors.code_of(repo, cell)).placed(MapTerrain.cell_center(repo, repo.cells[cell]))
+	var rent := func() -> String:
+		return str(panel.rows().filter(func(r: Dictionary) -> bool: return int(r["cell"]) == cell)[0]["rent"])
+	var before: String = rent.call()
+	var built := panel.rebuilds
+	session.fixture(func(s: GameState) -> void: MissiveLog.add(repo, s, Missive.new("supply", "truth", 1, place, "Stores", [])))
+	assert_eq(panel.rebuilds, built, "a letter that tells no manor's figures")
+	session.fixture(func(s: GameState) -> void: MissiveLog.add(repo, s, Missive.new("spy", "credible", 1, place, "Spy report",
+		[Missive.Span.new("tax", "Tax", 2100, 5900)])))
+	assert_eq(panel.rebuilds, built + 1)
+	assert_eq(rent.call(), "≈ 2,100–5,900")
+	session.fixture(func(s: GameState) -> void: s.missives.pop_back())
+	assert_eq(panel.rebuilds, built + 2, "the letter is gone")
+	assert_eq(rent.call(), before)
+
+
 ## Each row's house carries its arms before its name.
 func test_each_row_wears_its_houses_arms() -> void:
 	var r: GameRoot = await _court()

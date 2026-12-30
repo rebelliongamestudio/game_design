@@ -15,11 +15,11 @@ var works: Array = []  ## finished: {cell, building}
 var arrivals: Array = []  ## codes, as ArmyMarch.untold_arrivals tells them
 var couriers: Array = []  ## CourierArrivals.ride_day's
 var battles: Array[BattleNews] = []  ## each with the `substep_index` it came in
-var sieges: Array = []  ## HostSieges.settle_day's
+var sieges: Array[WarNews] = []  ## HostSieges.settle_day's
 var raids: Array = []  ## RaidSystem.settle_day's
 var supply: Array = []  ## SupplyLines' of the day
 var conduct: Array = []  ## ArmyConduct.day_step's
-var host_events: Array = []  ## what the enemy's hosts did (EnemyAi)
+var host_events: Array[HostNews] = []  ## what the enemy's hosts did (EnemyAi)
 var attacks_ended: Array = []  ## why each march after a foe ended (ArmyAttack.follow_day), or to an enemy camp (CampBurning.day_step)
 
 

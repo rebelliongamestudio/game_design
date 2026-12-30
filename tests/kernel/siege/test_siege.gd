@@ -106,7 +106,8 @@ func _of(events: Array, kind: String) -> Array:
 
 ## The host_mode events (HostMind.set_mode's) among `events` turning `host` to `mode`.
 func _modes(events: Array, host: String, mode: String) -> Array:
-	return events.filter(func(e: Dictionary) -> bool:
+	var rows := events.map(func(e: Variant) -> Dictionary: return e if e is Dictionary else (e as WarNews).to_dict())
+	return rows.filter(func(e: Dictionary) -> bool:
 		return String(e.get("type", "")) == "host_mode" and String(e["host"]) == host and String(e["mode"]) == mode)
 
 
@@ -168,10 +169,10 @@ func test_a_day_of_siege_is_told_with_its_figures() -> void:
 	assert_gt(def, 0)
 	var first := HostSieges.settle_day(repo, s, [])
 	assert_eq(_of(first, "siege_begin").size(), 1, "the siege begins, once")
-	var day: Dictionary = _of(first, "siege_day")[0]
+	var day: SiegeNews.Day = _of(first, "siege_day")[0]
 	var rec := SiegeSystem.record_of(s, main)
-	assert_eq([int(day["attack"]), int(day["defend"]), bool(day["starving"])], [att, def, false], "the day's figures ride in its event")
-	assert_eq([int(day["ways"]), int(day["closed"])], [rec.entries.size(), rec.closed_ways()], "and its ways")
+	assert_eq([day.attack, day.defend, day.starving], [att, def, false], "the day's figures ride in its event")
+	assert_eq([day.ways, day.closed], [rec.entries.size(), rec.closed_ways()], "and its ways")
 	assert_gt(rec.closed_ways(), 0, "a host closes some")
 	HostSieges.settle_day(repo, s, [])
 	var third := HostSieges.settle_day(repo, s, [])
@@ -466,8 +467,8 @@ func test_liberation_restores_a_non_default_prior_holder() -> void:
 	var buyer := MapManors.crown(s)
 	if buyer == default:
 		for p: String in MapOwnership.provinces_of(repo, s, repo.resolve_realm("player_realm")):
-			if MapManors.house_name_of(repo, p) != default:
-				buyer = MapManors.house_name_of(repo, p)
+			if Province.house_name_of(repo, p) != default:
+				buyer = Province.house_name_of(repo, p)
 				break
 	assert_ne(buyer, default, "a holder other than the province's own")
 	assert_true(MapManors.set_owner(repo, s, cell, buyer, "bought before the war"), "the manor changed hands")
@@ -627,7 +628,7 @@ func test_no_double_capture_and_no_siege_after_loss() -> void:
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
 	var manor_moves := s.manor_log.size()
 	assert_gt(manor_moves, 0)
-	assert_eq(SiegeSystem.capture(repo, s, main), {}, "a town taken is not taken twice")
+	assert_null(SiegeSystem.capture(repo, s, main), "a town taken is not taken twice")
 	s.ai_hosts[main].mode = "SIEGE"           # even a host put back to the siege
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
 	assert_eq(s.manor_log.size(), manor_moves, "no manor moves twice")
@@ -654,7 +655,7 @@ func test_departed_garrison_keeps_siege_intent_until_an_actual_column_reaches_th
 		Play.place(repo, s, code, _town_m(town) + Vector2i(15000, 0), ArmySystem.ORDER_GARRISON)
 	SiegeOpening.ensure_for(repo, s, main).set_ladders(30)
 	Regiment.edit_of(s, g).order = ArmySystem.ORDER_MARCH
-	assert_true(SiegeSystem.capture(repo, s, main).is_empty(), "capture itself refuses a remote occupation")
+	assert_null(SiegeSystem.capture(repo, s, main), "capture itself refuses a remote occupation")
 	var ev := HostSieges.settle_day(repo, s, [])
 	assert_eq(_of(ev, "siege_day").size(), 0, "no siege work on an empty town")
 	assert_eq(s.manor_log.size(), 0, "no remote occupation")
@@ -1116,7 +1117,7 @@ func test_siege_news_is_a_battle_letter_in_fixed_words() -> void:
 	ev.append_array(HostSieges.settle_day(repo, s, BattleNews.of_rows([{"kind": "end", "town": town, "winner": "def",
 		"att": SiegeGround.stationed(repo, s, Siege.of_town(s, town)), "def": [g], "left": []}])))
 	for k: String in ["siege_breached", "siege_ladders"]:
-		ev.append({"kind": k, "host": main, "town": town, "day": s.absolute_day()})
+		ev.append(SiegeNews.of(k, main, town, s.absolute_day()))
 	ev.append_array(HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town)))
 	var news := SiegeSystem.news(ev)
 	assert_eq(_of(news, "siege_day").size(), 0, "a day's wearing down is no news")
@@ -1133,8 +1134,8 @@ func test_siege_news_is_a_battle_letter_in_fixed_words() -> void:
 	assert_false(text.contains("{"), "every slot filled: " + text)
 	assert_true(text.contains(repo.burgs[town].label), "names the town")
 	assert_true(text.contains(repo.realm_label("raider_realm")), "the raider realm through its slot")
-	var fallen: Dictionary = _of(news, "siege_fallen")[0]
-	assert_true(text.contains(str(int(fallen["days"]))), "the figures are the events'")
+	var fallen: SiegeNews.Fall = _of(news, "siege_fallen")[0]
+	assert_true(text.contains(str(fallen.days)), "the figures are the events'")
 
 
 func test_siege_templates_spell_no_kingdom() -> void:
@@ -1197,17 +1198,18 @@ func _siege_run(engine: TickEngine, s: GameState, days: int) -> Dictionary:
 	for n in days:
 		var today := s.absolute_day()
 		_day(engine, s)
-		for event: Dictionary in engine.day_ai:
+		for news in engine.day_ai:
+			var event := news.to_dict()
 			if event.get("type", "") == "host_mode" and event.get("mode", "") in HostMind.HOMEWARD and String(out["first_homeward"]) == "":
 				out["first_homeward"] = String(event["why"])
 			if event.get("type", "") == "host_mode" and event.get("host", "") == main and event.get("mode", "") in HostMind.HOMEWARD:
 				out["homeward_reasons"].append(String(event["why"]))
 		(out["assault_rounds"] as Array).append_array(engine.day_battles.filter(func(event: BattleNews) -> bool:
 			return event.kind == BattleNews.ROUND and event.field.town == town))
-		var own_events: Array = engine.day_siege.filter(func(e: Dictionary) -> bool: return String(e.get("town", "")) == town)
+		var own_events: Array = engine.day_siege.filter(func(e: WarNews) -> bool: return e is SiegeNews and (e as SiegeNews).town == town)
 		(out["events"] as Array).append_array(own_events)
-		for e: Dictionary in own_events:
-			var k := String(e.get("kind", ""))
+		for e: SiegeNews in own_events:
+			var k := e.kind
 			if k == "siege_begin" and int(out["begun"]) < 0:
 				out["begun"] = today
 			if k == "siege_fallen":
@@ -1386,9 +1388,9 @@ func test_a_strongly_held_walled_town_outlasts_the_besiegers_supplies() -> void:
 	assert_true(s.manor_log.filter(func(e: Change.Entry) -> bool:
 		return Words.text(repo, s, e.reason).contains("siege of " + repo.burgs[town].label)).is_empty(), "this siege took no manor")
 	var hungry := 0
-	for e: Dictionary in run["events"]:
-		if String(e.get("kind", "")) == "siege_day":
-			hungry += 1 if bool(e["starving"]) else 0
+	for e: SiegeNews in run["events"]:
+		if e.kind == "siege_day":
+			hungry += 1 if (e as SiegeNews.Day).starving else 0
 	assert_lte(hungry, 3, "the garrison hardly starves during the siege")
 	gut.p("strong walled town, unstocked: siege from day %d, lifted day %d, starving days %d, storms thrown back %d" % [
 		int(run["begun"]), int(run["lifted"]), hungry, _of(run["events"], "siege_repulsed").size()])
@@ -1483,7 +1485,7 @@ func test_capturing_one_town_does_not_take_a_nearby_towns_manor() -> void:
 	Play.arrive(repo, s, guards[1], _town_m(protected_town))
 	assert_true(SiegeSystem.taken_cells(repo, s, town).has(own))
 	assert_false(SiegeSystem.taken_cells(repo, s, town).has(other))
-	assert_false(SiegeSystem.capture(repo, s, main).is_empty())
+	assert_not_null(SiegeSystem.capture(repo, s, main))
 	assert_eq(MapManors.owner_of(repo, s, other), old_owner)
 	assert_true(SiegeSystem.target_held(repo, s, "town", protected_town))
 	assert_true(s.manor_log.filter(func(e: Change.Entry) -> bool: return int(e.about) == other).is_empty())

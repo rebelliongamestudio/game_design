@@ -76,7 +76,7 @@ func show_day(events: Array) -> void:
 		if carts <= 0:
 			break
 		left -= carts
-		_trips.append(Map3DTownTrip.new(town, most[town]["regiment"], game.state().absolute_day(), carts))
+		_trips.append(Map3DTownTrip.new(town, most[town]["regiment"], game.time.today(), carts))
 
 
 ## The parties under way, for a tool or a test.
@@ -148,7 +148,7 @@ func __by_a_house(houses: Array, at: Vector2) -> bool:
 
 
 func __town_xz(town: String) -> Vector2:
-	return ctx.to_world(MapManors.burg_px(ctx.repo, town))
+	return ctx.to_world(Burg.px_of(ctx.repo, town))
 
 
 func __cart(i: int) -> Cart:

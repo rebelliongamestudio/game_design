@@ -219,8 +219,8 @@ func __cut(town: String) -> void:
 		if foe.kingdom_code != repo.resolve_realm("player_realm") and not foe.is_naval:
 			ForeignRealm.edit_of(s, foe.kingdom_code).band = "Enemy"
 			var moved := Unit.edit_of(s, code)
-			moved.x = MapManors.burg_px(repo, town).x
-			moved.y = MapManors.burg_px(repo, town).y
+			moved.x = Burg.px_of(repo, town).x
+			moved.y = Burg.px_of(repo, town).y
 			break
 	assert_false(SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, codes[0], town)).is_empty(), "the road is cut")
 

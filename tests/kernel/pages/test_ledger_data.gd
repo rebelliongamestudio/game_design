@@ -18,7 +18,7 @@ func test_the_tables_load_in_file_order() -> void:
 	assert_gt(data.ledger_loops.size(), 0)
 
 func test_a_type_row_carries_its_layer_and_its_list() -> void:
-	var row := Ledger.type_row(data, "regiment")
+	var row := LedgerType.find(data, "regiment")
 	assert_eq(row.layer, "things")
 	assert_eq(row.instances, "regiments")
 

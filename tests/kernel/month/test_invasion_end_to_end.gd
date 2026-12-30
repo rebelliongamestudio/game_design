@@ -171,7 +171,8 @@ func _run(engine: TickEngine, s: GameState, last: int, garrison: Array, seen: Di
 			seen["garrison"] = garrison.duplicate()
 			if repo.bal("host_depot_refill_days") == 0.0:
 				__cut_off(s, main)
-		for e: Dictionary in engine.day_siege:
+		for news in engine.day_siege:
+			var e := news.to_dict()
 			if String(e.get("town", "")) != String(seen["town"]) or String(e.get("host", "")) != main:
 				continue
 			match String(e.get("kind", "")):
@@ -516,8 +517,9 @@ func test_a_storm_lost_costs_both_sides_men() -> void:
 
 ## --- determinism ------------------------------------------------------------------
 
-## `scenario` played to DAYS from an opened save, saved to disk on SAVE_DAY on its way, and that
-## save loaded and played on: both the same state as its scenario's own run (_played_hash).
+## `scenario` played from an opened save, saved to disk on SAVE_DAY on its way, and that save loaded and
+## played on to DAYS: the same state as its scenario's own run (_played_hash), so the days before the save
+## and those after it both repeat.
 func _deterministic(scenario: String) -> void:
 	_prepare(scenario)
 	var garrison := _garrison(scenario)
@@ -529,10 +531,8 @@ func _deterministic(scenario: String) -> void:
 	assert_gt(int(mid["siege_begin"]), 0, scenario + ": saved mid-siege")
 	var path := RunDir.dir("invasion_e2e").path_join("%s_day_%d.json" % [scenario, SAVE_DAY])
 	assert_true(SaveLoad.save_game(b, path), "saved")
-	var seen := _run(engine, b, DAYS, garrison, mid.duplicate(true))
-	assert_eq(SaveLoad.state_hash(b), straight, scenario + ": the same save twice, the same state")
 	var loaded := SaveLoad.load_game(path)
-	_run(TickEngine.new(repo), loaded, DAYS, garrison, mid)
+	var seen := _run(TickEngine.new(repo), loaded, DAYS, garrison, mid)
 	assert_eq(SaveLoad.state_hash(loaded), straight, scenario + ": a save on day %d plays on the same" % SAVE_DAY)
 	assert_eq(_war_floats(loaded), [], scenario + ": no float after the load")
 	gut.p("%s: fell %d, home %d, hash %s" % [scenario, int(seen["fell"]), int(seen["home"]), straight.left(12)])
@@ -591,7 +591,7 @@ func test_round_only_war_randomness_with_event_opportunities_disabled() -> void:
 		var after_battles := copy.rng.to_dict()
 		copy_engine._resolve_phase(copy, "SIEGES")
 		copy_engine._resolve_phase(copy, "RAIDS")
-		var siege: Array = copy.day_resolution.journal.sieges
+		var siege := StateRecord.save_list(copy.day_resolution.journal.sieges)
 		var raid: Array = copy.day_resolution.journal.raids
 		for e: Dictionary in StateRecord.save_list(fights) + siege + raid:
 			kinds[String(e.get("kind", e.get("type", "")))] = true

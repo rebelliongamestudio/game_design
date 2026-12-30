@@ -20,6 +20,20 @@ func is_free(id: String) -> bool:
 	return RecruitmentProject.find(_state(), id) == null and not _state().army_roster.has("recruited:" + id)
 
 
+## The levies that were paid for, copies, the oldest first.
+func projects() -> Array[RecruitmentProject]:
+	var out: Array[RecruitmentProject] = []
+	for project in _state().recruitment_projects:
+		out.append(project.clone() as RecruitmentProject)
+	return out
+
+
+## The name of the unit that `project` fills up, "" for one that is still to be raised.
+func unit_filled_by(project: RecruitmentProject) -> String:
+	var unit: Unit = _state().army_roster.get(project.quote.unit_code)
+	return unit.label if unit != null else ""
+
+
 ## Who may command a new unit of `arm`, or the unit `code`, by id.
 func commanders(arm: String, code := "") -> Array[String]:
 	return RecruitmentSystem.available_commanders(_repo, _state(), arm, code)

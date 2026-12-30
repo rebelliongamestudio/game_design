@@ -89,9 +89,9 @@ func test_it_leaves_a_garrison_and_goes_for_the_next_target() -> void:
 	assert_gt(_fit(s, main), 0)
 	assert_eq(_fit(s, garrison) + _fit(s, main), men, "nobody is made or lost")
 	assert_eq(HostMind.main_host(repo, s), main, "a reserve follows the host, not its garrison")
-	var left := events.filter(func(e: Dictionary) -> bool: return e.has("left"))
+	var left := events.filter(func(e: HostNews) -> bool: return e is HostNews.Turn and (e as HostNews.Turn).left != "")
 	assert_eq(left.size(), 1)
-	assert_eq(left[0]["left"], town)
+	assert_eq((left[0] as HostNews.Turn).left, town)
 
 
 func test_it_goes_on_with_what_it_carries_and_not_hungry() -> void:
@@ -110,7 +110,7 @@ func test_it_goes_on_with_what_it_carries_and_not_hungry() -> void:
 func test_the_town_stays_taken_while_the_host_is_away() -> void:
 	var s := _taken()
 	_think_after(s, HOLD_DAYS)
-	assert_eq(HostSieges.settle_day(repo, s, []).filter(func(e: Dictionary) -> bool: return e.get("kind", "") == "siege_liberated"), [])
+	assert_eq(HostSieges.settle_day(repo, s, []).filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_liberated"), [])
 	assert_true(s.occupations.has(town))
 	assert_false(SiegeSystem.target_held(repo, s, HostMind.KIND_TOWN, town))
 

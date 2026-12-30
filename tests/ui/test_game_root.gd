@@ -572,7 +572,7 @@ func test_load_with_pending_event_waits_with_its_presenter() -> void:
 	await wait_process_frames(2)
 	assert_eq(r.state, GameShell.State.COURT, "the loaded reign waits on the table")
 	assert_not_null(session.kernel.state.pending_event, "the event still waits")
-	r.audience_with(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm))
+	r.audience_with(ConversationBeats.event_presenter(session.kernel))
 	await wait_process_frames(2)
 	assert_eq(r.state, GameShell.State.CONVERSATION)
 	assert_gt(r.current_screen.reply_buttons().size(), 0,

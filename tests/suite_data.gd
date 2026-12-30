@@ -29,6 +29,7 @@ static var _shared_hash := {}   # table -> the hash of its pristine rows' values
 ## Each entry is one campaign state (~12 MB): 12 hold ~150 MB.
 const CAMPAIGN_CACHE_SIZE := 12
 static var _campaigns := {}   # key -> pristine GameState, least recently used first
+const FOUNDED := &"founded"   # a repository's meta: its first campaign, as the cache has it
 ## The tables that hold most of a campaign's people, half of the time it took to give a test records
 ## of its own. Tests rarely write them, so their records stay shared with the cached campaign, and a
 ## test takes one to write as the kernel does (StateRecord.edit, UnitRoster.edit_of);
@@ -274,6 +275,13 @@ static func court(data: DataRepository, state: GameState) -> CourtAnswers:
 	return CourtAnswers.new(data, func() -> GameState: return state)
 
 
+## A kernel that holds `state`, for what asks several of its answers.
+static func kernel(data: DataRepository, state: GameState) -> Kernel:
+	var out := Kernel.new(data)
+	out.state = state
+	return out
+
+
 ## A new campaign of `data` on `seed_value`, exactly as
 ## CampaignFactory.new_campaign(data, seed_value) would make it (null too). The founding draws nothing from
 ## the stream and does not read the seed (test_suite_data.gd), so campaigns of all seeds are copies of one.
@@ -295,9 +303,19 @@ static func campaign(data: DataRepository, seed_value: int) -> GameState:
 		_records_hash[snapshot] = __hash_records(snapshot)
 	_campaigns[key] = snapshot
 	_handed_out[snapshot] = true
+	if not data.has_meta(FOUNDED):
+		data.set_meta(FOUNDED, snapshot)
 	var out := own_records(snapshot.copy(), SHARED_RECORDS)
 	out.rng = Rng.new(seed_value)
 	return out
+
+
+## The campaign first founded on `data`, to be read and never written: whoever asks what the reign opens with has it
+## without another founding, though the test has tuned a table since.
+static func founded(data: DataRepository) -> GameState:
+	if not data.has_meta(FOUNDED):
+		campaign(data, 42)
+	return data.get_meta(FOUNDED)
 
 
 ## The tables of SHARED_RECORDS that a test wrote in a cached campaign, since the last time this was

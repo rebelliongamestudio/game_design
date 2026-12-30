@@ -178,7 +178,7 @@ static func __stormers(repo: DataRepository, state: GameState, id: String) -> Ar
 	var fed := columns.filter(func(c: String) -> bool: return BattleRounds.can_attack(repo, state, c))
 	if not fed.is_empty():
 		columns = fed
-	var fresh := columns.filter(func(c: String) -> bool: return not BattleBreak.worn(repo, state, c))
+	var fresh := columns.filter(func(c: String) -> bool: return not MilitaryQuality.worn(repo, state, c))
 	return columns if fresh.is_empty() else fresh
 
 

@@ -130,7 +130,7 @@ func test_the_steward_proposes_the_best_road_the_king_can_pay() -> void:
 
 
 func test_the_typed_order_is_told_where_a_road_can_be_built() -> void:
-	assert_string_contains(PromptBuilder.action_catalog(state, data, LawAnswers.new(data, func() -> GameState: return state), LandAnswers.new(data, func() -> GameState: return state), SuiteData.court(data, state), MusterAnswers.new(data, func() -> GameState: return state)), "  %s: %s" % [home, data.provinces[home].label])
+	assert_string_contains(PromptBuilder.action_catalog(SuiteData.kernel(data, state)), "  %s: %s" % [home, data.provinces[home].label])
 
 
 func test_a_save_keeps_the_roads() -> void:

@@ -384,7 +384,7 @@ func _market_sheet() -> Dictionary:
 func test_towns_carry_their_works_and_market() -> void:
 	var sheet := _market_sheet()
 	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), sheet, int(repo.bal("war_sheet_texture_px")))
-	var works := WarEconomy.works(repo)
+	var works := TownOutput.works(repo)
 	var seen_market := false
 	for t: Dictionary in ink["towns"]:
 		var code := String(t["code"])

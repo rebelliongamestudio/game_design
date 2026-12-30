@@ -110,9 +110,14 @@ func reading_of(code: String) -> KingReport.UnitReading:
 func awaits_report(code: String) -> bool:
 	return KnownStrength.awaits_report(_repo, _state(), code)
 
-## Where the abandoned camps stand that the crown knows of, whole metres.
+## Where the abandoned camps stand that the crown knows of, whole metres; in DEV MODE all of them.
 func abandoned_camps() -> Array[Vector2i]:
-	return Sight.abandoned_camps(_repo, _state())
+	if not DevMode.on:
+		return Sight.abandoned_camps(_repo, _state())
+	var out: Array[Vector2i] = []
+	for camp in _state().abandoned_camps:
+		out.append(camp.at())
+	return out
 
 
 # --- The enemy's food --------------------------------------------------------------

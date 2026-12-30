@@ -117,7 +117,7 @@ func test_the_presenter_stays_until_waved_on() -> void:
 	c.reply_buttons()[1].pressed.emit()   # the first would close the talk on a manor
 	session.fixture(func(st: GameState) -> void: EventEffects.apply("leave_court:steward:gone", st, session.kernel.data))
 	await wait_process_frames(3)
-	var next := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm)
+	var next := ConversationBeats.event_presenter(session.kernel)
 	assert_eq(session.kernel.state.pending_event.event_id, "war_01", "the next event waits")
 	assert_ne(next, "char_steward", "and somebody else brings it")
 	c.reword()
@@ -662,7 +662,7 @@ func test_an_event_uses_the_same_window() -> void:
 	assert_eq(c.event_popup(), c.audience_window())
 	assert_true(c.audience_window().is_visible_in_tree())
 	assert_ne(c.sheet_name(), "", "the event's title heads the sheet")
-	var presenter := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm)
+	var presenter := ConversationBeats.event_presenter(session.kernel)
 	if presenter != "":
 		assert_true(c.get_node("%Figure").visible, "its presenter stands at the sheet")
 		assert_string_contains((c.get_node("%NameSeat") as Label).text,
@@ -765,7 +765,7 @@ func test_the_speaker_opens_speaking_and_the_face_answers_the_cost() -> void:
 	await wait_process_frames(3)
 	var change: int = session.kernel.state.characters["char_steward"].opinion - opinion0
 	assert_ne(change, 0, "the road moved her")
-	assert_eq(c.figure_pose(), TalkPose.banded(change))
+	assert_eq(c.figure_pose(), TalkPose.banded(session.kernel.state.characters["char_steward"], change))
 	assert_not_null(c.get_node("%FigureArt").get_node_or_null("FullArt"))
 	session.fixture(func(s: GameState) -> void: s.debate = null)   # the Marshal's quarrel with her over it would come next
 	c.continue_button().pressed.emit()
@@ -780,7 +780,7 @@ func test_the_face_changes_before_the_outcome_line() -> void:
 	session.run(&"start_campaign", [42])
 	var img := Image.create(8, 16, false, Image.FORMAT_RGBA8)
 	var paths: Array = []
-	for pose: String in ["speaking", "pleased", "displeased"]:
+	for pose: String in ["speaking", "pleased", "amused", "displeased"]:
 		var path := CharacterPortrait.FULL_PNG_DIR + "char_steward__%s.png" % pose
 		paths.append(path)
 		UiPalette.art_cache[path] = ImageTexture.create_from_image(img)
@@ -793,7 +793,7 @@ func test_the_face_changes_before_the_outcome_line() -> void:
 	c.reply_buttons()[0].pressed.emit()
 	await wait_process_frames(2)
 	var drawn := c.figure_drawn_pose()
-	assert_true(drawn in ["pleased", "displeased"], drawn)
+	assert_true(drawn in ["pleased", "amused", "displeased"], drawn)
 	var art: Control = c.get_node("%FigureArt")
 	assert_not_null(art.get_node_or_null("OutgoingPortrait"), "the old pose fades out under the new")
 	assert_eq(c.said_text(), said0, "the line waits for the face")

@@ -137,25 +137,23 @@ func refresh() -> void:
 	_waiting = []
 	__chairs = []
 	if not Engine.is_editor_hint() and session != null and session.kernel.state != null:
-		for seat: String in session.kernel.state.council:
-			var id := String(session.kernel.state.council[seat])
-			if id != "" and session.kernel.state.characters.has(id) and not id in _council:
+		for id: String in session.kernel.court.seats().values():
+			if session.kernel.people.has(id) and not id in _council:
 				_council.append(id)
 		__chairs = session.kernel.court.empty_chairs()
 		# an event waiting to be heard is its presenter's matter until answered
-		if session.kernel.state.pending_event != null:
-			var p := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm)
-			if p != "":
-				_waiting.append(p)
+		var p := ConversationBeats.event_presenter(session.kernel)
+		if p != "":
+			_waiting.append(p)
 		# two who have fallen out wait until the king rules
 		var debate := session.kernel.court.debate()
 		if debate != null:
 			for id: String in [debate.favours, debate.opposes]:
 				if not id in _waiting:
 					_waiting.append(id)
-		if session.kernel.current_report != null and not session.kernel.state.heard_all:
-			for id in ConversationBeats.waiting(session.kernel.current_report, session.kernel.state, session.kernel.data, session.kernel.court, session.advice_taken_today()):
-				if not id in session.kernel.state.heard_ids and not id in _waiting:
+		if session.kernel.current_report != null and not session.kernel.court.is_heard_out():
+			for id in ConversationBeats.waiting(session.kernel.current_report, session.kernel, session.advice_taken_today()):
+				if not session.kernel.court.was_heard(id) and not id in _waiting:
 					_waiting.append(id)
 	var names: Array = []
 	for id in _waiting:
@@ -341,7 +339,7 @@ func _get_tooltip(at_position: Vector2) -> String:
 	var id := councillor_at(at_position)
 	if id == "" or session == null or session.kernel.state == null:
 		return tooltip_text
-	var c: Character = session.kernel.state.characters[id]
+	var c := session.kernel.people.person(id)
 	var seat := Words.text(session.kernel.data, session.kernel.state, session.kernel.data.seats[c.seat].named()) \
 		if session.kernel.data.seats.has(c.seat) else c.seat.capitalize()
 	var line := Words.say(session.kernel.data, session.kernel.state, "ui.seal.tip",

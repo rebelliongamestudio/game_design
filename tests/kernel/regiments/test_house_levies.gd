@@ -337,7 +337,7 @@ func _serving(since: int, free: int) -> Array:
 
 ## Stands `code` in its home town, not marching.
 func _at_home(code: String) -> void:
-	var m := MapCoords.pack_to_metres(data, MapManors.burg_px(data, HouseLevies.home_town(data, s, code)))
+	var m := MapCoords.pack_to_metres(data, Burg.px_of(data, HouseLevies.home_town(data, s, code)))
 	Regiment.edit_of(s, code).x_m = m.x
 	Regiment.edit_of(s, code).y_m = m.y
 	Regiment.edit_of(s, code).order = ArmySystem.ORDER_GARRISON
@@ -446,7 +446,7 @@ func test_an_order_riding_to_a_regiment_gone_home_is_set_aside() -> void:
 	var code := String(_serving(s.absolute_day(), 40)[0])
 	var sys := ActionSystem.new(data)
 	var capital := data.kingdoms[data.resolve_realm("player_realm")].capital_burg
-	var to := MapManors.burg_px(data, capital)
+	var to := Burg.px_of(data, capital)
 	var req := ActionRequest.make("ARMY_MARCH", {"regiment": code, "x": to.x, "y": to.y})
 	assert_eq(sys.validate(req, s), Msg.ok())
 	sys.execute(req, s)
@@ -489,7 +489,7 @@ func test_a_month_owed_pay_costs_eight_once() -> void:
 func _away(code: String) -> void:
 	var capital := data.kingdoms[data.resolve_realm("player_realm")].capital_burg
 	assert_ne(capital, HouseLevies.home_town(data, s, code))
-	var m := MapCoords.pack_to_metres(data, MapManors.burg_px(data, capital))
+	var m := MapCoords.pack_to_metres(data, Burg.px_of(data, capital))
 	Regiment.edit_of(s, code).x_m = m.x
 	Regiment.edit_of(s, code).y_m = m.y
 
@@ -497,7 +497,7 @@ func test_a_regiment_halted_on_its_way_home_is_the_houses_where_it_stands() -> v
 	var code := String(_serving(s.absolute_day(), 30)[0])
 	_away(code)
 	HouseLevies.send_home(data, s, "Harrow", [code], false)
-	BattleContacts.halt(s, code)   # caught on the road: a battle over, a road blocked
+	ArmyRoute.halt(s, code)   # caught on the road: a battle over, a road blocked
 	assert_false(HouseLevies.engaged(data, s, code))
 	HouseLevies.step_day(data, s)
 	assert_false(s.regiments[code].house_service.service != null)
@@ -516,7 +516,7 @@ func test_a_regiment_halted_in_a_battle_on_its_way_home_waits_for_it() -> void:
 	var code := String(_serving(s.absolute_day(), 30)[0])
 	_away(code)
 	HouseLevies.send_home(data, s, "Harrow", [code], false)
-	BattleContacts.halt(s, code)
+	ArmyRoute.halt(s, code)
 	s.battles.append(Battle.from_dict({"id": 901, "att": [code], "def": []}))
 	HouseLevies.step_day(data, s)
 	assert_true(bool(s.regiments[code].house_service.going_home), "still fighting")
@@ -635,7 +635,7 @@ func _dest(code: String) -> Vector2i:
 	return Vector2i(int(e.dest_x_m), int(e.dest_y_m))
 
 func _home_m(code: String) -> Vector2i:
-	return MapCoords.pack_to_metres(data, MapManors.burg_px(data, HouseLevies.home_town(data, s, code)))
+	return MapCoords.pack_to_metres(data, Burg.px_of(data, HouseLevies.home_town(data, s, code)))
 
 func test_with_no_foe_the_houses_men_stay_where_they_are() -> void:
 	HouseLevies.ensure(data, s)

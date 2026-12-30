@@ -24,7 +24,6 @@ const KERNEL := "res://scripts/kernel/kernel.gd"
 
 const LEFT: Array[String] = [
 	"FactionSystem -> TriggerDsl",
-	"MarchClearance -> BattleWayRound",
 	"StoryPeople -> TriggerDsl",
 ]
 

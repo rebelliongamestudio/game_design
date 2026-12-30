@@ -35,14 +35,13 @@ func show_for(who: String) -> void:
 
 ## Asked again whenever the kernel's state has moved (the host's `revision`).
 func refresh() -> void:
-	var state := __host.session.kernel.state
-	var known := state != null and state.characters.has(__who)
-	var here := known and __host.session.kernel.realm.is_at_court(__who)
-	var held := known and (state.characters[__who] as Character).is_held()
+	var who := __host.session.kernel.people.person(__who)
+	var here := who != null and __host.session.kernel.realm.is_at_court(__who)
+	var held := who != null and who.is_held()
 	(__host.get_node("%PersonOrders") as Control).visible = here or held
 	(__host.get_node("%InquiryButton") as Control).visible = here
 	(__host.get_node("%InquiryNote") as Control).visible = here
-	var spymaster := here and String(state.council.get(Inquiries.SEAT, "")) == __who
+	var spymaster := here and __host.session.kernel.court.holder_of(Inquiries.SEAT) == __who
 	(__host.get_node("%WhispersButton") as Control).visible = spymaster
 	(__host.get_node("%WhispersNote") as Control).visible = spymaster
 	if spymaster:
@@ -62,7 +61,7 @@ func __fill_inquiry() -> void:
 	if order.allowed():
 		under = Msg.make("ui.dossier.inquiry", {"gold": roundi(OrderCost.gold_of(data, Inquiries.ORDER)),
 			"days": int(data.bal("inquiry_days"))})
-	elif state.inquiry != null and state.inquiry.who == __who:
+	elif __host.session.kernel.people.is_inquired_into(__who):
 		under = __host.session.kernel.people.inquiry_told()
 	var button := __host.get_node("%InquiryButton") as Button
 	button.text = UiPalette.command_label(Words.text(data, state, order.label))
@@ -111,13 +110,12 @@ func __price_of_freeing() -> Array[Dictionary]:
 
 func __price_of_removal() -> Array[Dictionary]:
 	var data := __host.session.kernel.data
-	var state := __host.session.kernel.state
 	var price := __host.session.kernel.people.removal_of(__who)
 	var out: Array[Dictionary] = [Msg.make("ui.dossier.removal_proven" if price.proven else "ui.dossier.removal",
 		{"cell": absi(price.cell), "exile": absi(price.exile)})]
 	if price.kin > 0:
 		out.append(Msg.make("ui.dossier.feud", {"n": price.kin}))
-	var seat := (state.characters[__who] as Character).seat
+	var seat := __host.session.kernel.people.person(__who).seat
 	if seat != "":
 		out.append(data.seats[seat].vacancy_told())
 	return out
@@ -133,8 +131,7 @@ func __press(what: String) -> void:
 		refresh()
 		return
 	__asked = ""
-	var state := __host.session.kernel.state
-	for offer in Punishments.offers(__who, (state.characters[__who] as Character).is_held()):
+	for offer in Punishments.offers(__who, __host.session.kernel.people.person(__who).is_held()):
 		if __asked_by(offer) == what:
 			await __host.session.ask(&"try_execute", [offer.request])
 	__host.dossier.reword()   # what they think of the king has moved as well

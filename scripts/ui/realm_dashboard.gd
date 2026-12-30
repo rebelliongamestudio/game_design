@@ -91,14 +91,12 @@ func refresh() -> void:
 	if session.kernel.state == null:
 		return
 	var data := session.kernel.data
-	var state := session.kernel.state
 	var mine := data.resolve_realm("player_realm")
 	_title.text = data.kingdoms[mine].label if data.kingdoms.has(mine) else Words.say(session.kernel.data, session.kernel.state, "ui.dashboard.the_realm")
-	_sub.text = Words.say(session.kernel.data, session.kernel.state, "ui.dashboard.account", {"date": Calendar.date(state.tick, state.day)})
-	var m := state.metrics
+	_sub.text = Words.say(session.kernel.data, session.kernel.state, "ui.dashboard.account", {"date": session.kernel.time.date()})
 	var pop := _people_of_crown()
-	_resource_values["treasury"].text = UiPalette.format_int(int(m["treasury"]))
-	_resource_values["grain"].text = UiPalette.format_int(int(m["grain"]))
+	_resource_values["treasury"].text = UiPalette.format_int(int(session.kernel.realm.figure("treasury")))
+	_resource_values["grain"].text = UiPalette.format_int(int(session.kernel.realm.figure("grain")))
 	_resource_values["population"].text = compact(pop["urban"] + pop["rural"])
 	var host := _host_of()
 	var troops := 0.0

@@ -27,7 +27,7 @@ var __ahead: LawAhead
 var __ahead_for: Array = []
 ## What the decree would take, kept for the day: every courier's ride is worked out for it.
 var __quote: LawDecrees.Quote
-var __quote_for := ""
+var __quote_for: Array = []
 ## Who minds the decree just given and their words (a TemplateVoicer.line), until the king takes up another matter.
 var __against: LawJudgement.Objection
 var __said: Variant = ""
@@ -154,13 +154,13 @@ func show_page(pg: String) -> void:
 func _refresh() -> void:
 	if session.kernel.state == null:
 		return
-	if session.kernel.state.get_instance_id() != _reign:
-		_reign = session.kernel.state.get_instance_id()
+	if session.kernel.time.reign() != _reign:
+		_reign = session.kernel.time.reign()
 		__lay_down()
 	var places := _places_signature()
 	for rw: LawRow in _rows:
 		if rw.visible:
-			rw.refresh(places)
+			rw.refresh()
 	__write_sheet(places)
 	if _detail_law != "":
 		_fill_detail()
@@ -176,7 +176,7 @@ func __write_sheet(places := _places_signature()) -> void:
 	if month != __ahead_for:
 		__ahead_for = month
 		__ahead = session.kernel.laws.ahead(__held, value)
-	var day := "%s|%d|%d|%d|%d" % [asked, state.tick, state.day, state.couriers.size(), int(state.metrics["treasury"])]
+	var day := [__held, value, session.kernel.couriers.decree_key()]
 	if day != __quote_for:
 		__quote_for = day
 		__quote = session.kernel.couriers.decree_quote(__held, value)
@@ -223,11 +223,10 @@ func _decree(law: String, value: String) -> void:
 
 ## The councillor who minds the decree most says so on the sheet, once, in a line of the templates.
 func __hear(outcome: OrderOutcome) -> void:
-	var state := session.kernel.state
 	__against = session.kernel.laws.objection(outcome)
 	if __against != null:
-		var who: Character = state.characters[__against.speaker]
-		__said = TemplateVoicer.line(session.kernel.data, "law_minds_" + __against.why, who.traits, state.tick,
+		var who := session.kernel.people.person(__against.speaker)
+		__said = TemplateVoicer.line(session.kernel.data, "law_minds_" + __against.why, who.traits, session.kernel.time.tick(),
 			{"law": outcome.params["law"]})
 	_refresh()
 

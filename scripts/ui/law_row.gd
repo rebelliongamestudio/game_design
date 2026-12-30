@@ -31,7 +31,7 @@ var __gapped := false
 ## The value chosen in the menu (a law's String); the decreed one until the
 ## player picks another.
 var _chosen := ""
-var _delivery_key := ""
+var _delivery_key := 0
 var _delivery: LawDecrees.Reach
 
 
@@ -85,7 +85,7 @@ func reword() -> void:
 	if _law == "":
 		return
 	setup(_law, __titled, __gapped)
-	_delivery_key = ""
+	_delivery_key = 0
 	refresh()
 
 
@@ -93,7 +93,7 @@ func reword() -> void:
 ## hand, the screen closed, or a new reign): the next refresh starts from the decree.
 func reset() -> void:
 	_chosen = ""
-	_delivery_key = ""
+	_delivery_key = 0
 
 
 ## Whether this is the law in the king's hand.
@@ -110,10 +110,7 @@ func _draw() -> void:
 
 
 ## Read the state again: the decreed value and the delivery.
-## `places` is the screen's signature of the realm's recipients (provinces and
-## land units held now), so a same-day change of either is read again.
-func refresh(places := "") -> void:
-	var repo := session.kernel.data
+func refresh() -> void:
 	var state := session.kernel.state
 	if state == null or _law == "":
 		return
@@ -122,8 +119,7 @@ func refresh(places := "") -> void:
 		_chosen = decreed
 	_select(_chosen)
 	%Decreed.text = Words.value_word(decreed)
-	var id := session.kernel.laws.decree_id(_law)
-	var dkey := "%d|%d|%d|%d|%s" % [state.tick, state.day, state.couriers.size(), id, places]
+	var dkey := session.kernel.couriers.decree_key()
 	if dkey != _delivery_key:
 		_delivery_key = dkey
 		_delivery = session.kernel.couriers.decree_reach(_law)

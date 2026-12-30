@@ -159,7 +159,7 @@ func may_be_hub(id: String) -> bool:
 ## card and the tooltip keep the full label.
 func drawn_name(id: String) -> String:
 	var label := String(host.st.stars[id].label)
-	var type := Ledger.type_row(host.st.repo, host.st.stars[id].type)
+	var type := LedgerType.find(host.st.repo, host.st.stars[id].type)
 	var rule := Words.text(host.st.repo, null, type.shortened()) if type != null else ""
 	var pattern := rule.get_slice(" -> ", 0)
 	var template := rule.get_slice(" -> ", 1) if rule.contains(" -> ") else "*"

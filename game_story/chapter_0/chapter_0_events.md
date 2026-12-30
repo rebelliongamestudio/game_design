@@ -18,7 +18,7 @@ A tick is a month of 30 days (`Calendar`). The reign opens in **Spring, Year 1**
 
 | Tick | Date | Beat |
 |---|---|---|
-| 1 | Spring 1 | C0-01 The First Council; through the month, C0-01M A Thin Ledger (day 2), C0-01R People on the Road (day 7), C0-01N Nobody Ran, C0-01K One Key and C0-01T The Month's Tax (about day 20) |
+| 1 | Spring 1 | C0-01 The First Council; through the month, C0-01M A Thin Ledger (day 2), C0-01R People on the Road (day 7), C0-01N Nobody Ran, C0-01K One Key, C0-01H The Same Question (once the works stand) and C0-01T The Month's Tax (about day 20) |
 | 2 | Spring 31 | C0-02 The Brotherhood of the Sheaf |
 | 3 | Spring 61 | C0-03S/L/A or C0-04S/A — the path taken |
 | 4 | Summer 1 | C0-05 The Ledger |
@@ -121,12 +121,22 @@ Places are the pack's own: **Binton Province**, the small grain-and-river provin
 ### C0-01N · Nobody Ran — `chapter · template`
 **Trigger:** the morning after a regiment of the king's has halted by the manor, within twenty days of C0-01R. **Scene:** The Marshal brings a letter from the captain. He has read it himself already, and the folds are still fresh. He reads it out without colour. Nobody ran, it says. They looked at the banner for a while, and then they stood up and let us through, and a woman passed water to the men in the front rank. Somebody asked me who is to keep the lock. I said that I did not know. In the night the sentries saw two people set a sack of grain at a widow's door, knock once, and go. There is a sheaf of wheat cut into the doorpost, and the cuts are new. I had nobody follow them. The Marshal stops there and looks at the Spymaster. Quill asks whether it was barley or wheat. Nobody knows, and he says that he will go and ask. The last line of the letter is a question for you: do we stay here, or do we come back? If they stay they must make a camp, the Marshal says. A month of sleeping in a field will ruin men who never see a fight.
 
-**Choices:** ① Take me to them — the map opens on those who went. ② Let them make a camp and watch until it is finished (or, with nothing going up, stay and watch). ③ They have gone home; call them back.
+**Choices:** Whichever keeps men there brings C0-01H later. ① Take me to them — the map opens on those who went. ② Let them make a camp and watch until it is finished (or, with nothing going up, stay and watch). ③ They have gone home; call them back.
 
 ### C0-01NH · Shut Doors — `chapter · template`
 **Trigger:** the same, where those who came are horse. **Scene:** The Marshal brings a letter from the captain. He has read it himself already, and the folds are still fresh. He reads it out without colour. They have gone, it says. By the time we came round the foot of the hill there was nobody left, all but a few old ones who could not walk. Every door is shut, and there is nobody to tell us where the well is to water the horses. In the night the sentries saw two people set a sack of grain at a widow's door, knock once, and go. There is a sheaf of wheat cut into the doorpost, and the cuts are new. I had nobody follow them. The Marshal stops there and looks at the Spymaster. Quill asks whether it was barley or wheat. Nobody knows, and he says that he will go and ask. The last line of the letter is a question for you: do we stay here, or do we come back? If they stay they must make a camp, the Marshal says. A month of sleeping in a field will ruin men who never see a fight.
 
 **Choices:** as C0-01N.
+
+### C0-01H · The Same Question — `chapter · template`
+**Trigger:** once a mill or a granary stands on the king's grain land, or thirty days after C0-01N or C0-01NH at the latest, while men of the king's still stand by the manor. **Scene:** The Marshal brings a second letter from the captain, shorter than the first. The {works_building} at {works_manor} is finished, it says. The roof is on and the door is hung, and nobody has come back to sit outside. The children of the village know the sentries by name. The last line is the same question as before: do we stay here, or do we come back? The Marshal lays the letter on the table and says what is not in it. Men who stand in a field are fed by cart, he says, out of the stores of some town, and every store has a floor. If they come home, nobody has to drive a cart. If they stay, he would like it to be because you said so, and not because nobody thought of them.
+
+**Choices:** ① Take me to them — the map opens on those who are there. ② Bring them home — they march to the capital. ③ Let them stay where they are — nothing changes, and the Marshal writes when the town that feeds them runs low.
+
+### C0-01HS · The Same Question — `chapter · template`
+**Trigger:** the same thirty days, where nothing stands. **Scene:** The Marshal brings a second letter from the captain, shorter than the first. All is quiet at {works_manor}, it says. Nobody has come back to sit outside, and for weeks there has been nothing to watch. The children of the village know the sentries by name. The last line is the same question as before: do we stay here, or do we come back? The Marshal lays the letter on the table and says what is not in it. Men who stand in a field are fed by cart, he says, out of the stores of some town, and every store has a floor. If they come home, nobody has to drive a cart. If they stay, he would like it to be because you said so, and not because nobody thought of them.
+
+**Choices:** as C0-01H.
 
 ### C0-01K · One Key — `chapter · template`
 **Trigger:** once a mill or a granary stands on the king's grain land, while nobody has settled yet who keeps the valley's keys and the Duke is at court. **Scene:** It is the Steward who lays the key on the table. It is iron, newly forged, and as long as a hand. The {works_building} at {works_manor} is finished, she says, and stouter than she expected. There is only the one key, and she has come to ask who is to have it. At the end of the long table your brother laughs. He unhooks his own ring from his belt and lays it on the oak, all nine granaries of the valley on it, worn bright. One more would be no weight, he says; why should you be troubled over a door? Nobody takes that up. Lord Malvern looks at the two things on the table for a long time. The people in the road asked about the lock, the Steward says. Sooner or later they will ask whose hand the key is in.

@@ -61,7 +61,7 @@ static func along(repo: DataRepository, state: GameState, host: String, taken: S
 	var from_camp := HostDepots.has_one(repo, state, HostMind.parent_of(state, host))
 	if out.town == "" and not from_camp:
 		return null
-	var through := MapManors.burg_px(repo, out.town) if out.town != "" else to
+	var through := Burg.px_of(repo, out.town) if out.town != "" else to
 	if from_camp:
 		out.camp_leg = __leg(repo, state, HostMind.row_of(repo, state, host).start_px, through)
 	if out.town != "":

@@ -33,9 +33,9 @@ func _init(shell: GameShell) -> void:
 ## The news bar names who waits with the ambient event on the table, once a month
 ## while it waits.
 func announce_waiting_matter() -> void:
-	if host.session.kernel.state == null or host.session.kernel.state.pending_event == null or __story_waits():
+	if host.session.kernel.court.event_waiting() == "" or __story_waits():
 		return
-	var key := "%d|%s" % [host.session.kernel.state.tick, PendingEvent.id_of(host.session.kernel.state.pending_event)]
+	var key := "%d|%s" % [host.session.kernel.time.tick(), host.session.kernel.court.event_waiting()]
 	if key == __announced_event:
 		return
 	__announced_event = key
@@ -43,7 +43,7 @@ func announce_waiting_matter() -> void:
 
 
 func __say_who_waits() -> void:
-	var p := ConversationBeats.event_presenter(host.session.kernel.state, host.session.kernel.data, host.session.kernel.realm)
+	var p := ConversationBeats.event_presenter(host.session.kernel)
 	if p != "":
 		host.session.publish_news(Msg.make("ui.shell.waits", {"character": p}))
 
@@ -91,7 +91,7 @@ func bring_story() -> void:
 	var on_sheet := stage.current_beat() if stage != null else null
 	if stage != null and stage.is_unanswered():
 		__heard_out = on_sheet
-	elif host.session.kernel.state.pending_event == null or (stage != null and stage.is_put_off()):
+	elif host.session.kernel.court.event_waiting() == "" or (stage != null and stage.is_put_off()):
 		__heard_out = null
 	__hold_for_story()
 	var at_the_land := __is_at_the_land()
@@ -106,7 +106,7 @@ func bring_story() -> void:
 
 
 func __story_waits() -> bool:
-	return StoryEvent.is_beat(host.session.kernel.data, PendingEvent.id_of(host.session.kernel.state.pending_event))
+	return StoryEvent.is_beat(host.session.kernel.data, host.session.kernel.court.event_waiting())
 
 
 ## The clock held while the story's event waits, and let go as it was before; it stands after the scenes in
@@ -114,7 +114,7 @@ func __story_waits() -> bool:
 func __hold_for_story() -> void:
 	var clock := host.session.clock
 	var kernel := host.session.kernel
-	if __story_waits() and FactionBeat.opens_war(kernel.data, PendingEvent.id_of(kernel.state.pending_event)):
+	if __story_waits() and FactionBeat.opens_war(kernel.data, kernel.court.event_waiting()):
 		__war_opened = true
 	if (__story_waits() or kernel.court.is_crown_lost()) == clock.is_holding(STORY):
 		return
@@ -144,7 +144,7 @@ func refresh_map() -> void:
 	if not view.has_meta("camp_snapshot_revision"):
 		__camp_step()
 	elif not host.session.clock.settling \
-			and __camp_bridge.is_stale(host.session.kernel.state, host.game_settings.dev_mode(), host.session.kernel.revision):
+			and __camp_bridge.is_stale(host.session.kernel):
 		FrameShare.soon(host.session.frame_share, __camp_work)
 	else:
 		__show_camps(view)
@@ -159,7 +159,7 @@ func __camp_step() -> bool:
 	var view: Map3DView = screen.map3d_view() if screen != null else null
 	if view == null or host.session.kernel.state == null:
 		return true
-	__camp_bridge.make(host.session.kernel.state, host.session.kernel.units, host.session.kernel.sight, host.session.kernel.battles, host.game_settings.dev_mode(), host.session.kernel.revision)
+	__camp_bridge.make(host.session.kernel)
 	__show_camps(view)
 	return true
 
@@ -199,14 +199,11 @@ func on_day_ended(out: DayReply) -> void:
 	var map := host.reign_screen().map3d_view() if host.reign_screen() != null else null
 	if map != null:
 		map.show_supply(out.supply)
-	var new_ids: Array = []
-	for id in range(out.missives_from + 1, host.session.kernel.state.next_missive_id + 1):
-		new_ids.append(id)
-	host.reports.on_new_missives(new_ids)
+	host.reports.on_new_missives(host.session.kernel.letters.ids_after(out.missives_from))
 	if out.ticked:
 		announce_month(host.session.kernel.current_report)
 		__hold_for_story()   # before another day of the same frame can begin
-		if host.session.kernel.state.pending_event != null and not __story_waits():
+		if host.session.kernel.court.event_waiting() != "" and not __story_waits():
 			# An ambient event waits on the table as its presenter's matter: the screen stays, the
 			# presenter's miniature is marked and the bubble rises under it; a click on them brings
 			# it on. Time runs on meanwhile.
@@ -225,8 +222,7 @@ func on_day_stopped(error: Variant) -> void:
 
 ## Every work in progress's share done: "cell|building" -> 0..1.
 func works_progress() -> Dictionary:
-	var state := host.session.kernel.state
-	return __progress_of(state.manor_works, state.absolute_day()) if state != null else {}
+	return __progress_of(host.session.kernel.land.works_under_way(), host.session.kernel.time.today())
 
 
 static func __progress_of(works: Array[ManorWork], today: int) -> Dictionary:
@@ -275,7 +271,7 @@ func announce_month(report: TickReport) -> void:
 ## with it.
 func hold_clock_before_month_end(day_ceiling: int) -> void:
 	# posted only when due: the benches ask every frame, and a debug build's step costs the write seal
-	if host.session.kernel.state == null or host.session.kernel.state.day <= day_ceiling:
+	if host.session.kernel.time.day_of_month() <= day_ceiling:
 		return
 	host.session.send(&"hold_day_before_month_end", [day_ceiling], func(rolled: bool) -> void:
 		if rolled:

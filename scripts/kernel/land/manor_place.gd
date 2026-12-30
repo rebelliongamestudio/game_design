@@ -17,3 +17,8 @@ static func of(line: CsvLine) -> ManorPlace:
 	out.province_code = line.text("province_code")
 	out.burg_code = line.text("burg_code")
 	return out
+
+
+## The name of a cell's manor; its number for a cell with none.
+static func label_of(repo: DataRepository, cell_id: int) -> String:
+	return repo.manors[cell_id].label if repo.manors.has(cell_id) else "Manor %d" % cell_id

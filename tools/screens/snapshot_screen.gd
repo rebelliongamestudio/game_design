@@ -908,7 +908,7 @@ func _ready() -> void:
 				s.learning.append(Learning.of(rule, s.absolute_day() + 1 - rule.days)))
 	# the news bar's lines, so a run shows what the player was told
 	session.news_published.connect(func(said: Dictionary) -> void:
-		print("news [%s]: %s" % [Words.text(null, null, Calendar.date_of_day(NewsDate.day(session.kernel.state))) if session.kernel.state != null else "", Words.text(session.kernel.data, session.kernel.state, said)]))
+		print("news [%s]: %s" % [Words.text(null, null, Calendar.date_of_day(NewsDate.day(session.kernel.time.today()))) if session.kernel.state != null else "", Words.text(session.kernel.data, session.kernel.state, said)]))
 	for key: String in _bal:
 		session.kernel.data.balance[key] = _bal[key]
 	if _duel_fate != "":
@@ -1289,7 +1289,7 @@ func _answers_to_come() -> bool:
 func _minister_beat(id: String) -> ConversationBeats.OfMinister:
 	if session.kernel.current_report != null:
 		var speakers: Array[String] = []
-		for b in ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data, session.kernel.court):
+		for b in ConversationBeats.build(session.kernel.current_report, session.kernel):
 			if not b is ConversationBeats.OfMinister:
 				continue
 			if b.portrait_id == id:
@@ -2166,14 +2166,14 @@ func _war_room_step() -> void:
 				a = _red_spot(view) + Vector2(18, 0)   # from beside the red selection ("sel,_")
 			var b := Vector2(view.size) * Vector2(float(spec[3]), float(spec[4]))
 			_real_path(view, [a, a.lerp(b, 0.5) + (b - a).orthogonal() * 0.08, b] if kind == "arrow" else [a, b])
-			print("war plan: drew %s:%s strokes=%d in hand=%s why=%s" % [side, kind, session.kernel.state.war_plans.strokes.size(),
+			print("war plan: drew %s:%s strokes=%d in hand=%s why=%s" % [side, kind, session.kernel.plans.paper().strokes.size(),
 				view.plan_input().tool.in_hand(), slot.why])
 		if _war_plan_menu.x >= 0.0:
 			var at := Vector2(view.size) * _war_plan_menu
 			_real_right_drag(view, at, at)
 			print("war plan: menu open=%s" % (screen.get_node("%GroundMenu") as PopupMenu).visible)
 		if _war_plan_hover:
-			var here := session.kernel.state.war_plans.pieces_in(session.kernel.data, view.sheet_rect())
+			var here := session.kernel.plans.paper().pieces_in(session.kernel.data, view.sheet_rect())
 			for id: String in here:
 				var on: Variant = view.screen_pos_of_px(here[id].at_px(session.kernel.data))
 				if on != null:
@@ -2186,8 +2186,8 @@ func _war_room_step() -> void:
 		_war_to(4)
 	elif _war_phase == 4:
 		if _war_plans_demo and _frames - _war_at == 1:
-			print("war plans on sheet: pieces=%d built=%d strokes=%d rev=%d" % [session.kernel.state.war_plans.pieces_in(session.kernel.data, view.sheet_rect()).size(),
-				view.plan_pieces().get_child_count(), session.kernel.state.war_plans.strokes_in(session.kernel.data, view.sheet_rect()).size(), session.kernel.state.war_plans.rev])
+			print("war plans on sheet: pieces=%d built=%d strokes=%d rev=%d" % [session.kernel.plans.paper().pieces_in(session.kernel.data, view.sheet_rect()).size(),
+				view.plan_pieces().get_child_count(), session.kernel.plans.paper().strokes_in(session.kernel.data, view.sheet_rect()).size(), session.kernel.plans.paper().rev])
 		if (_war_hover.x >= 0.0 or _war_plan_hover) and _frames - _war_at < ceili(session.kernel.data.bal("war_hover_delay_s") * 120.0) + 10:
 			return   # a 120 Hz display's frames: the slip has come up
 		if _frames - _war_at < 6:
@@ -2459,7 +2459,7 @@ func _war_select_red(view: WarRoomView) -> void:
 		var hints := view.plan_input().hints_on_sheet()
 		at = view.screen_pos_of_px(hints[0].at) if not hints.is_empty() else null
 	else:
-		var ps := session.kernel.state.war_plans.pieces_in(session.kernel.data, view.sheet_rect()).values()
+		var ps := session.kernel.plans.paper().pieces_in(session.kernel.data, view.sheet_rect()).values()
 		at = view.screen_pos_of_px(ps[0].at_px(session.kernel.data)) if not ps.is_empty() else null
 	if at == null:
 		print("war: no %s to select" % _war_plan_select)
@@ -2476,7 +2476,7 @@ func _red_spot(view: WarRoomView) -> Vector2:
 	var id := String(sel[0])
 	var hint := session.kernel.war_room.hint_of(id)
 	var px: Vector2 = (hint.at if hint != null else Vector2.ZERO) if id.begins_with("h") \
-		else session.kernel.state.war_plans.pieces[id].at_px(session.kernel.data)
+		else session.kernel.plans.paper().pieces[id].at_px(session.kernel.data)
 	var at: Variant = view.screen_pos_of_px(px)
 	return at if at != null else Vector2(view.size) * 0.5
 

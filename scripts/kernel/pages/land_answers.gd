@@ -102,6 +102,11 @@ func realm_of_town(town: String) -> String:
 	return TownLand.realm_of(_repo, _state(), town)
 
 
+## The realm that holds a town now: its occupier, else the realm whose land it stands on; "" for no such town.
+func holder_of_town(town: String) -> String:
+	return MapOwnership.town_holder(_repo, _state(), town)
+
+
 # --- What the map draws ----------------------------------------------------------------
 
 ## The land each realm's name is written on, for those that hold any, in the pack's order.
@@ -120,6 +125,12 @@ func name_grounds() -> Dictionary[String, Ground]:
 func border_key() -> int:
 	var state := _state()
 	return hash([state.get_instance_id(), state.province_owner.hash(), state.manor_province.hash()]) if state != null else 0
+
+
+## Moves with anything `holdings` tells and with the crown's house, whose land has a colour of its own: a change key.
+func holdings_key() -> int:
+	var state := _state()
+	return hash([border_key(), state.manor_owner.hash(), MapManors.crown(state), state.house_was]) if state != null else 0
 
 
 ## The borders as they are now, the caller's own: it holds no state and may go to a thread.
@@ -169,6 +180,24 @@ func has_walls(town: String) -> bool:
 ## Its best works: "citadel", "walls", or "town" for neither.
 func works_of(town: String) -> String:
 	return TownWalls.works_of(_repo, _state(), town)
+
+
+## The walls the crown has paid for, in building or standing, copies.
+func paid_walls() -> Array[TownWall]:
+	var out: Array[TownWall] = []
+	if _state() != null:
+		for wall in _state().town_walls:
+			out.append(wall.clone() as TownWall)
+	return out
+
+
+## The works in building on the crown's manors, copies.
+func works_under_way() -> Array[ManorWork]:
+	var out: Array[ManorWork] = []
+	if _state() != null:
+		for work in _state().manor_works:
+			out.append(work.clone() as ManorWork)
+	return out
 
 
 ## The towns whose wall the crown has built: what a drawing of the towns turns with.
@@ -252,6 +281,16 @@ func manors(whole_map := false, house := "") -> ManorList:
 			out.crown_tax += int(line.get("tax", 0))
 		if house == "" or holder == house:
 			out.rows.append(__manor_row(state, cell, holder, line))
+	return out
+
+
+## The change key of what letters say in `manors`: a row the king does not know in full tells its people and
+## its tax by the newest letter about them, and by none once that letter is gone.
+func manors_told_key() -> Array[int]:
+	var out: Array[int] = []
+	for letter in _state().missives:
+		if letter.fact("people") != null or letter.fact("tax") != null:
+			out.append(letter.id)
 	return out
 
 

@@ -14,32 +14,37 @@ extends RefCounted
 ## 1000)), tabulated once per good as ticks pass. Integer, so a save ticks
 ## to the same numbers on every machine (invariant 2).
 static func growth_index(repo: DataRepository, good: String, tick: int) -> int:
-	var g := repo.goods_economy_of(good).growth_permille
 	var kept := repo.derived_cache.bucket(&"manor_economy")   # good -> its growth, tick by tick
 	var table: PackedInt32Array = kept.get(good, PackedInt32Array([1000]))
+	if table.size() > tick:
+		return table[maxi(tick, 0)]
+	var g := repo.goods_economy_of(good).growth_permille
 	while table.size() <= tick:
 		var prev := table[table.size() - 1]
 		@warning_ignore("integer_division")  # whole per-mille, rounded half up (invariant 11)
 		table.append((prev * (1000 + g) + 500) / 1000)
 	kept[good] = table
-	return table[maxi(tick, 0)]
+	return table[tick]
 
 ## What the chief good yields this month: {good, units} — people / 1000 x
 ## yield_per_1000 x land value x the settling-in ramp x (1 + the buildings'
 ## output bonus) x growth x the hazards' yield there (Hazards.yield_permille),
 ## rounded. {"", 0} for land that works nothing. For a chief good it might be set to, `works` names that
-## good and `settled` says how far it has settled in.
+## good and `settled` says how far it has settled in. `yields`: what its buildings add
+## (ManorBuildings.yields_of), from a caller that has it.
 static func focus_units(repo: DataRepository, state: GameState, cell: int, people: int,
-		tick: int, works := "", settled := 1.0) -> Dictionary:
+		tick: int, works := "", settled := 1.0, yields: BuildingRule.Yield = null) -> Dictionary:
 	var code := works if works != "" else ManorFocus.focus_of(repo, state, cell)
 	var focus: FocusRule = repo.manor_focus.get(code)
 	if focus == null:
 		return {"good": "", "units": 0}
 	var good := focus.good_code
+	if yields == null:
+		yields = ManorBuildings.yields_of(repo, state, cell)
 	var exact := float(people) / 1000.0 * focus.yield_per_1000 \
 		* MapManors.land_value_of(repo, cell) \
 		* (settled if works != "" else ManorFocus.focus_ramp(repo, state, cell)) \
-		* (1.0 + ManorBuildings.yields_of(repo, state, cell).output) \
+		* (1.0 + yields.output) \
 		* float(growth_index(repo, good, tick)) / 1000.0
 	if state != null:
 		exact *= float(Hazards.yield_permille(repo, state, cell, good)) / 1000.0
@@ -60,16 +65,17 @@ static func rates_of(repo: DataRepository, state: GameState, province: String) -
 
 ## A manor's tax before its town's tariff, whole gold: people / 1000 x manor_tax_per_1000 x tax_rate /
 ## tax_rate_base x (1 + Σ the buildings' tax + `more`).
-static func __tax(repo: DataRepository, state: GameState, cell: int, people: int, rates: Vector2i, more: float) -> int:
+static func __tax(repo: DataRepository, yields: BuildingRule.Yield, people: int, rates: Vector2i, more: float) -> int:
 	return int(roundf(float(people) / 1000.0 * repo.bal("manor_tax_per_1000")
 		* float(rates.x) / repo.bal("tax_rate_base")
-		* (1.0 + ManorBuildings.yields_of(repo, state, cell).tax + more)))
+		* (1.0 + yields.tax + more)))
 
 
 ## The whole gold a month that a road in its province adds to a crown manor's tax, whether or not one
 ## stands there (ProvinceRoads).
 static func road_tax(repo: DataRepository, state: GameState, cell: int, people: int, rates: Vector2i) -> int:
-	return __tax(repo, state, cell, people, rates, repo.bal("road_tax_bonus")) - __tax(repo, state, cell, people, rates, 0.0)
+	var yields := ManorBuildings.yields_of(repo, state, cell)
+	return __tax(repo, yields, people, rates, repo.bal("road_tax_bonus")) - __tax(repo, yields, people, rates, 0.0)
 
 
 ## The manor's month: {people, tax, tariff, road, strategic, civil, units, fed}
@@ -88,23 +94,26 @@ static func line_of(repo: DataRepository, state: GameState, cell: int, tick: int
 		rates = rates_of(repo, state, MapManors.province_of(repo, cell, state))
 	if people < 0:
 		people = MapManors.people_of(repo, state, cell)
-	var tax := __tax(repo, state, cell, people, rates, 0.0)
+	# asked once: a month walks every manor, and most have no building
+	var standing: Array = ManorBuildings.buildings_of(state, cell)
+	var yields := BuildingRule.Yield.new() if standing.is_empty() else ManorBuildings.yields_of(repo, state, cell)
+	var tax := __tax(repo, yields, people, rates, 0.0)
 	var road := 0
 	if state != null and not state.province_road.is_empty() \
 			and state.province_road.has(MapManors.province_of(repo, cell, state)) and MapManors.is_crowns(repo, state, cell):
 		road = road_tax(repo, state, cell, people, rates)
 	var units: Dictionary = {}
-	var f := focus_units(repo, state, cell, people, tick, works, settled)
+	var f := focus_units(repo, state, cell, people, tick, works, settled, yields)
 	if int(f["units"]) > 0:
 		units[f["good"]] = int(f["units"])
-	var made := ManorBuildings.building_output_of(repo, state, cell)
+	var made := {} if standing.is_empty() else ManorBuildings.building_output_of(repo, state, cell)
 	var made_codes: Array = made.keys()
 	made_codes.sort()
 	for good: String in made_codes:
 		var u := int(roundf(float(made[good]) * float(growth_index(repo, good, tick)) / 1000.0))
 		if u > 0:
 			units[good] = int(units.get(good, 0)) + u
-	var out_bonus := 1.0 + ManorBuildings.yields_of(repo, state, cell).output
+	var out_bonus := 1.0 + yields.output
 	var town: Dictionary = (MapEconomy.manors(repo).get(cell, {}) as Dictionary).get("goods", {})
 	var town_codes: Array = town.keys()
 	town_codes.sort()
@@ -126,7 +135,6 @@ static func line_of(repo: DataRepository, state: GameState, cell: int, tick: int
 	# Buildings in code order, inputs in file order: one order on every
 	# machine.
 	var fed: Dictionary = {}
-	var standing: Array = ManorBuildings.buildings_of(state, cell)
 	standing.sort()
 	for code: String in standing:
 		if ManorBuildings.is_idle(state, cell, code) or not IndustrySystem.eats(repo, code):

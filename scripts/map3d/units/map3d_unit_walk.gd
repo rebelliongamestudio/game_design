@@ -138,19 +138,16 @@ func settle(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: 
 ## but not while a day settles, nor before its turn (`owe`) unless the day it has is older than
 ## yesterday. One that marches nowhere goes to its stand (`stands`).
 func day_of(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: String, piece: Map3DPiece) -> Map3DDayMarch:
-	if _days.has(code) and (game.settling() or (owes(code) and game.state().absolute_day() - _days[code].day <= 1)):
+	if _days.has(code) and (game.settling() or (owes(code) and game.time.today() - _days[code].day <= 1)):
 		return _days[code]
-	var st := game.state()
-	var held: Regiment = st.regiments.get(code) if st != null else null
-	# the record and its change key: an edit in place moves one, a clone replaces the other
-	var key := [held, held.revision if held != null else 0, st.absolute_day(), st.next_courier_id, st.couriers.size()] if st != null else []
+	var key := game.units.march_key(code)
 	# a foe gone out of sight while his piece still stands walks the day he had: where he is now nobody saw
 	if not _days.has(code) or (_days[code].key != key and game.units.has(code)):
 		var here := target_xz(ctx, game, code)
 		var day := Map3DDayMarch.of(ctx.repo, game.units, code, ctx.meta, here, _shown_xz.get(code, here),
 			game.march_share())
 		day.key = key
-		day.day = st.absolute_day() if st != null else 0
+		day.day = game.time.today()
 		day.stands = day.to.distance_to(here) < 0.5
 		_days[code] = day
 		if day.stands:

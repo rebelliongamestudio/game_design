@@ -381,7 +381,7 @@ func _process(delta: float) -> void:
 		if _couriers.step(delta): _hud.refresh()  # the couriers' roads and counters follow them
 		_town_carts.step()  # to the columns as they are drawn
 		var st: GameState = _ctx.game.state() if live else null
-		daylight.step(delta, _ctx.game.clock_speed(), st.absolute_day() - 1.0 + _ctx.game.day_share() if st != null else -1.0, _sun)
+		daylight.step(delta, _ctx.game.clock_speed(), _ctx.game.time.today() - 1.0 + _ctx.game.day_share() if st != null else -1.0, _sun)
 		daylight.show(_sun, _sky)
 	if live:
 		_weather.step()

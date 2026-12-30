@@ -36,7 +36,7 @@ func __order(code: String, params := {}) -> OrderOutcome:
 
 func __words(lesson: OrderLessons.Said) -> String:
 	return " ".join(Words.each(data, session.kernel.state,
-		ConversationBeats.lesson_lines(lesson, session.kernel.state, data)))
+		ConversationBeats.lesson_lines(lesson, session.kernel)))
 
 
 func test_the_first_relief_is_explained_from_what_it_moved() -> void:

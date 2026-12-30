@@ -115,21 +115,19 @@ func _headers_for(tab: String) -> Array:
 	return []
 
 func _seat_holder(seat: String) -> Character:
-	var id := String(session.kernel.state.council.get(seat, ""))
-	return session.kernel.state.characters.get(id)
+	return session.kernel.people.person(session.kernel.court.holder_of(seat))
 
 ## Table content per tab — all kernel truth, nothing invented.
 func _rows_for(tab: String) -> Array:
-	var m: Dictionary = session.kernel.state.metrics
 	match tab:
 		"FAMILIES":
 			return _family_rows()
 		"RELIGION":
-			var rows2 := [[Words.say(session.kernel.data, session.kernel.state, "ui.info.church_opinion"), str(int(m["church_opinion"]))]]
+			var rows2 := [[Words.say(session.kernel.data, session.kernel.state, "ui.info.church_opinion"), str(int(session.kernel.realm.figure("church_opinion")))]]
 			var chaplain := _seat_holder("chaplain")
 			if chaplain != null:
 				rows2.append([Words.say(session.kernel.data, session.kernel.state, "ui.info.chaplain"), Words.say(session.kernel.data, session.kernel.state, "ui.info.chaplain_line", {"name": Msg.person(chaplain.id), "piety": int(chaplain.attributes["piety"])})])
-			var cassian: Character = session.kernel.state.characters.get("char_prophet_cassian")
+			var cassian := session.kernel.people.person("char_prophet_cassian")
 			if cassian != null:
 				rows2.append([Words.say(session.kernel.data, session.kernel.state, "ui.info.street_preacher"), Words.say(session.kernel.data, session.kernel.state, "ui.info.preacher_line", {"name": Msg.person(cassian.id), "opinion": cassian.opinion})])
 			return rows2
@@ -146,8 +144,9 @@ func _rows_for(tab: String) -> Array:
 func _family_rows() -> Array:
 	var realm := session.kernel.data.resolve_realm("player_realm")
 	var houses: Dictionary = {}
-	for id: String in session.kernel.state.characters:
-		var c: Character = session.kernel.state.characters[id]
+	var council := session.kernel.court.seats()
+	for id in session.kernel.people.everybody():
+		var c := session.kernel.people.person(id)
 		if c.kingdom != realm or c.family_name == "" or session.kernel.people.is_dead(id):
 			continue
 		if not houses.has(c.family_name):
@@ -157,8 +156,8 @@ func _family_rows() -> Array:
 		if id != "you":
 			h["opinion"] = int(h["opinion"]) + c.opinion
 			h["rated"] = int(h["rated"]) + 1
-		for seat: String in session.kernel.state.council:
-			if String(session.kernel.state.council[seat]) == id:
+		for seat in council:
+			if council[seat] == id:
 				(h["seats"] as Array).append(Words.text(session.kernel.data, session.kernel.state, session.kernel.data.seats[seat].named()) if session.kernel.data.seats.has(seat) else seat)
 		if id == "you":
 			(h["seats"] as Array).append(Words.say(session.kernel.data, session.kernel.state, "ui.info.crown"))

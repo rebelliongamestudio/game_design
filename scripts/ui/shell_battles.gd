@@ -348,6 +348,14 @@ func forget_parley() -> void:
 	host.session.clock.release("parley_result")   # it may have been closed already, over an outcome not told
 
 
+## DEV MODE has run the reign on and answered what was asked: those questions and outcomes go, for nobody can answer
+## them any more, and what waits now opens its own window.
+func catch_up() -> void:
+	forget_parley()
+	panel.hide()
+	refresh_encounter()
+
+
 ## Each frame while an outcome waits to be told. The WAR ROOM closes the window over the show: the clock stays
 ## held, and the show goes on as the room is left. On a screen without a map the outcome opens at once.
 func __watch_on() -> void:
@@ -529,7 +537,7 @@ func __on_prisoner_action(code: String, params: Dictionary) -> void:
 
 
 func on_order(code: String, id: int, kind: String) -> void:
-	var request_id := "battle-ui:%d:%d:%s" % [id, host.session.kernel.state.next_courier_id + 1, kind]
+	var request_id := "battle-ui:%d:%d:%s" % [id, host.session.kernel.couriers.sent() + 1, kind]
 	var outcome: OrderOutcome = await host.session.ask(&"try_execute", [ActionRequest.make("BATTLE_ORDER", {"regiment": code, "battle_id": id, "kind": kind, "request_id": request_id})])
 	refresh_panel()
 	orders.show_result(outcome)

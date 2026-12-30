@@ -111,18 +111,4 @@ static func __behind(repo: DataRepository, grid: MarchPath, here: Vector2i, back
 
 ## Whether the road from `here` through `way` to `to` keeps its distance from every foe.
 static func __clear(repo: DataRepository, here: Vector2i, way: Array, to: Vector2i, foes: Dictionary) -> bool:
-	return keeps_off(repo, here, here, ArmyRoute.route_m_of(repo, here, way, to), foes)
-
-
-## Whether `road`, walked from `from` on by a unit that stands at `here`, keeps its distance from every
-## one of `foes` (foes_about); from one the unit already stands nearer to it may only draw off.
-static func keeps_off(repo: DataRepository, here: Vector2i, from: Vector2i, road: Array, foes: Dictionary) -> bool:
-	var gap := float(repo.bal("battle_line_gap_m"))
-	for foe: Vector2i in foes:
-		var least := minf(float(foes[foe]), Vector2(here).distance_to(foe) - gap)
-		var last := Vector2(from)
-		for point: Vector2i in road:
-			if Vector2(foe).distance_to(Geometry2D.get_closest_point_to_segment(foe, last, point)) < least:
-				return false
-			last = Vector2(point)
-	return true
+	return MarchClearance.keeps_off(repo, here, here, ArmyRoute.route_m_of(repo, here, way, to), foes)

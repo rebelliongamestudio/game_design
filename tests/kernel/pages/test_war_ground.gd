@@ -327,7 +327,7 @@ func test_a_work_names_its_goods_and_at_home_its_month() -> void:
 	var realm := repo.resolve_realm("player_realm")
 	var home := ""
 	var abroad := ""
-	var codes: Array = WarEconomy.works(repo).keys()
+	var codes: Array = TownOutput.works(repo).keys()
 	codes.sort()
 	for code: String in codes:
 		var mine := MapOwnership.owner_of(repo, state, repo.burgs[code].province_code) == realm
@@ -340,8 +340,8 @@ func test_a_work_names_its_goods_and_at_home_its_month() -> void:
 	var line_a: Array = _texts(ra).filter(func(t: String) -> bool: return t.begins_with("Works: "))
 	assert_eq(line_a.size(), 1)
 	assert_false(String(line_a[0]).contains("this month"), "a foreign works' month is not known")
-	var w: Dictionary = WarEconomy.works(repo)[abroad]
-	assert_true(String(line_a[0]).begins_with("Works: %s" % Words.text(repo, null, MapEconomy.good_label(repo, String(w["goods"][0]["good"]))).to_lower()), String(line_a[0]))
+	var w: Dictionary = TownOutput.works(repo)[abroad]
+	assert_true(String(line_a[0]).begins_with("Works: %s" % Words.text(repo, null, GoodKind.label_of(repo, String(w["goods"][0]["good"]))).to_lower()), String(line_a[0]))
 	assert_false(String(line_a[0]).contains(" %d," % roundi(float(w["goods"][0]["units"]))), "no pack units")
 	assert_string_contains(String(line_a[0]), "(%s gold a month)" % Msg.num(int(w["gold"])))
 	if home != "":
@@ -369,3 +369,22 @@ func test_the_open_sea_has_no_economy_lines() -> void:
 	var texts := _texts(WarGround.reading(repo, state, _sea_point(), ""))
 	for t: String in texts:
 		assert_false(t.begins_with("Trade: ") or t.begins_with("Works: ") or t.begins_with("Market of "), t)
+
+
+func test_an_occupied_town_is_read_as_its_occupiers() -> void:
+	var crown := repo.resolve_realm("player_realm")
+	var raider := repo.resolve_realm("raider_realm")
+	for pair: Array in [[crown, raider], [raider, crown]]:
+		var town := ""
+		for code: String in repo.burgs:
+			if MapOwnership.town_holder(repo, state, code) == pair[0]:
+				town = code
+				break
+		var at: Vector2 = repo.burgs[town].at
+		assert_eq(WarGround.reading(repo, state, at, "")["town_holder"], pair[0])
+		state.occupations[town] = Occupation.make(town, pair[1], pair[0], "", "", "a test", state.absolute_day(), {})
+		var r := WarGround.reading(repo, state, at, "")
+		assert_eq(r["town"], town)
+		assert_eq(r["town_holder"], pair[1], "the occupier's from the day it falls")
+		assert_eq(r["making_live"], -1, "a taken town stores nothing of its own")
+		state.occupations.erase(town)

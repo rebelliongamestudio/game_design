@@ -47,7 +47,7 @@ func test_a_besieged_town_of_its_realm_is_a_target() -> void:
 func test_a_raiding_host_leaves_its_raid_and_falls_on_the_besiegers() -> void:
 	siege.repo.ai_doctrines[RaidHost.ROLE_MAIN].relief_bonus = 100000
 	var events := EnemyAi.think(siege.repo, siege.state, host)
-	assert_eq(events.map(func(e: Dictionary) -> String: return e["mode"]), [HostMind.MODE_ADVANCE])
+	assert_eq(events.map(func(e: HostNews.Turn) -> String: return e.mode), [HostMind.MODE_ADVANCE])
 	assert_eq([_mind().target_kind, _mind().target_id], [HostMind.KIND_RELIEF, siege.town])
 	var first: String = HostMind.regiments_of(siege.state, host)[0]
 	assert_eq(siege.state.foes[first].order, ArmySystem.ORDER_MARCH)
