@@ -369,7 +369,7 @@ func test_a_foreign_town_is_the_field() -> void:
 	_arrive(s, code, tp)
 	assert_eq(ArmySeats.seated_in(repo, s, code), "")
 	assert_eq(ArmySeats.camped_by(repo, s, code), "")
-	assert_false(s.town_seat.has(foreign) and String(s.town_seat[foreign]) == code)
+	assert_false(s.land.town(foreign).seat == code)
 
 
 func test_a_unit_with_no_free_slot_stands_where_it_arrived() -> void:
@@ -478,7 +478,7 @@ func test_a_lost_town_loses_its_seat() -> void:
 			break
 	MapOwnership.set_owner(repo, s, repo.burgs[town].province_code, foe, "test: the town falls")
 	ArmyGround.reconcile(repo, s)
-	assert_false(s.town_seat.has(town))
+	assert_eq(s.land.town(town).seat, "")
 
 
 ## A state with no roster reads the pack's split (ArmySystem.roster), and so
@@ -617,7 +617,7 @@ func test_a_towns_garrison_is_every_regiment_that_says_so() -> void:
 		entry.order = orders[i % 3]
 		entry.camp_town = town if i % 5 == 0 else ""
 		if i % 9 == 0:
-			s.town_seat[town] = codes[i]
+			s.land.seat_unit(town, codes[i])
 	assert_gt(__garrisons_agree(s, "moved about"), 3, "several towns have a garrison")
 	s.land.move_province(s.land.province_of_town(towns[0]), repo.resolve_realm("raider_realm"))
 	__garrisons_agree(s, "a province lost")
@@ -646,7 +646,7 @@ func test_those_in_a_heap_open_out_until_all_stand_clear() -> void:
 	var own := SuiteData.repo()   # the clearance on, whatever the tests before set
 	assert_true(CampSlots.clearance_on(own))
 	var s := SuiteData.campaign(own, 42)
-	s.town_seat.clear()
+	SuiteData.no_seats(s)
 	var codes: Array = s.regiments.keys().filter(func(c: String) -> bool:
 		return not Units.is_naval(own, c, s) and ArmySystem.living_count(own, s, c) > 0)
 	codes.sort()

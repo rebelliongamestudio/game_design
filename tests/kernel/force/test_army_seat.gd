@@ -70,7 +70,7 @@ func test_seat_order_on_an_empty_seat_takes_it() -> void:
 	var s: GameState = x["s"]
 	@warning_ignore("return_value_discarded")
 	ActionSystem.new(repo).execute(_seat_req(String(x["camper"])), s)
-	s.town_seat.erase(String(x["town"]))
+	s.land.seat_unit(String(x["town"]), "")
 	_ride_all(s)
 	assert_eq(ArmySeats.seat_of(repo, s, String(x["town"])), String(x["camper"]))
 
@@ -134,7 +134,7 @@ func test_refill_prefers_infantry_then_the_earlier_code_then_the_larger() -> voi
 	for c: String in camped:
 		if c != a and c != b:
 			Regiment.edit_of(s, c).camp_town = ""
-	s.town_seat.erase(town)
+	s.land.seat_unit(town, "")
 	var arms: Array = repo.arms.keys()
 	var rows := func(ia: int, ib: int, other_a: int, other_b: int) -> void:
 		for unit: String in arms:
@@ -144,7 +144,7 @@ func test_refill_prefers_infantry_then_the_earlier_code_then_the_larger() -> voi
 		Unit.edit_of(s, b).infantry = ib
 		Unit.edit_of(s, a).archers = other_a
 		Unit.edit_of(s, b).archers = other_b
-		s.town_seat.erase(town)
+		s.land.seat_unit(town, "")
 	# more infantry wins even against a far larger unit: b 200 foot beats a 100 foot + 900 archers
 	rows.call(100, 200, 900, 0)
 	assert_eq(ArmyGround.refill(repo, s, town), b)

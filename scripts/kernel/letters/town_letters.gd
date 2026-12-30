@@ -32,7 +32,7 @@ static func opens_itself(letter: Missive) -> bool:
 static func term(repo: DataRepository, state: GameState, town: String) -> Dictionary:
 	if not TownPasses.counts(repo, state, town):
 		return Msg.ok()
-	var ours := state.occupations[town].occupier == repo.resolve_realm("player_realm")
+	var ours := state.land.occupation_of(town).occupier == repo.resolve_realm("player_realm")
 	return Msg.make("letter.held.term_ours" if ours else "letter.held.term_theirs", {"town": town, "days": int(repo.bal("town_passes_days"))})
 
 

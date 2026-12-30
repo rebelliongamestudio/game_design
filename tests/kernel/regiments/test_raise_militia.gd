@@ -32,7 +32,7 @@ func before_each() -> void:
 
 func test_raise_a_militia_regiment() -> void:
 	# The opening's own cohorts draw on the same origins: start from an empty muster, as test_recruitment.
-	for table: Dictionary in [state.army_roster, state.regiments, state.foes, state.town_seat, state.military_rosters,
+	for table: Dictionary in [state.army_roster, state.regiments, state.foes, state.land.seated, state.military_rosters,
 			state.military_cohorts, state.military_events]:
 		table.clear()
 	state.battles.clear()

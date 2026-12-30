@@ -71,7 +71,7 @@ func _place(excess: float) -> void:
 	Regiment.edit_of(s, code).y_m = at.y
 
 func _stock(t: String, crown: int) -> void:
-	s.town_stock[t] = TownStock.new(crown, 0, 0)
+	SuiteData.store_in(s, t, crown, 0, 0)
 	TownStores.sync_metrics(repo, s)
 
 func _of(ev: Array, type: String) -> Array:

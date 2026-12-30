@@ -36,8 +36,8 @@ func __pass(days: int) -> void:
 
 ## Held since today by the other side.
 func __hold(town: String, by: String) -> void:
-	s.occupations[town] = Occupation.make(town, by, ours if by == theirs else theirs, "", s.revolt.host if by == theirs else "",
-		"a test", s.absolute_day(), {})
+	s.land.occupy(Occupation.make(town, by, ours if by == theirs else theirs, "", s.revolt.host if by == theirs else "",
+		"a test", s.absolute_day(), {}))
 
 
 func __towns(realm: String) -> Array:
@@ -92,11 +92,11 @@ func test_lost_with_eight_towns_for_a_month() -> void:
 func test_the_invaders_towns_are_not_counted() -> void:
 	var raider := repo.resolve_realm("raider_realm")
 	for town: String in __towns(ours):
-		s.occupations[town] = Occupation.make(town, raider, ours, "", "", "a test", s.absolute_day(), {})
+		s.land.occupy(Occupation.make(town, raider, ours, "", "", "a test", s.absolute_day(), {}))
 	__pass(60)
 	assert_eq(__judged()[0], "")
 	for town: String in __chief_towns():
-		s.occupations[town] = Occupation.make(town, raider, theirs, "", "", "a test", s.absolute_day(), {})
+		s.land.occupy(Occupation.make(town, raider, theirs, "", "", "a test", s.absolute_day(), {}))
 	__pass(60)
 	assert_eq(__judged()[0], "", "nor are those of the rebels' land, when he holds them all")
 
@@ -161,7 +161,7 @@ func test_a_town_taken_buys_time() -> void:
 	__pass(100)
 	assert_eq(__judged()[0], "")
 	assert_eq(RevoltClock.days_left(repo, s), 80)
-	s.occupations.erase(town)
+	s.land.end_occupation(town)
 	assert_eq(__judged(), [Revolt.LOST, "revolt.reason.out_of_patience"])
 
 
@@ -250,11 +250,11 @@ func test_the_crowns_occupation_ends_with_the_war() -> void:
 	Play.place(repo, s, code, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	__hold(town, ours)
 	HostSieges.settle_day(repo, s, [])
-	assert_true(s.occupations.has(town))
+	assert_true(s.land.occupation_of(town) != null)
 	Revolts.end(repo, s, Revolt.WON, "a test")
 	var ended := HostSieges.settle_day(repo, s, []).filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_liberated")
 	assert_eq(ended.map(func(e: SiegeNews.Ended) -> String: return e.why), [SiegeSystem.LAND_IS_OURS])
-	assert_false(s.occupations.has(town))
+	assert_false(s.land.occupation_of(town) != null)
 	assert_eq(MapOwnership.town_holder(repo, s, town), ours)
 
 

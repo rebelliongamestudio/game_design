@@ -87,9 +87,9 @@ func __beside(leg: PackedVector2Array, metres: int) -> Vector2i:
 
 
 func __take(taken: String, stores: int, holder := main) -> void:
-	s.occupations[taken] = Occupation.make(taken, HostMind.row_of(repo, s, main).role, repo.resolve_realm("player_realm"),
-		"", holder, "", s.absolute_day(), {})
-	s.occupations[taken].put_stores(stores)
+	s.land.occupy(Occupation.make(taken, HostMind.row_of(repo, s, main).role, repo.resolve_realm("player_realm"),
+		"", holder, "", s.absolute_day(), {}))
+	s.land.occupation_of(taken).put_stores(stores)
 
 
 func test_an_open_road_feeds_it_and_the_depot_pays_the_loss_on_the_way() -> void:
@@ -158,7 +158,7 @@ func test_a_town_it_took_feeds_it_behind_a_cut_road_until_it_is_empty() -> void:
 	assert_true(__days_in_hand() >= days - 1)
 	for i in 6:
 		__day()
-	assert_eq(s.occupations[town].stores, 0)
+	assert_eq(s.land.occupation_of(town).stores, 0)
 	assert_lt(__days_in_hand(), days - 2, "then it eats what it carries")
 
 
@@ -173,7 +173,7 @@ func test_a_cut_behind_the_town_it_left_stops_the_towns_wagons_too() -> void:
 	Play.place(repo, s, ours, __beside(road.town_leg, 1000), ArmySystem.ORDER_STANDBY)
 	assert_eq(__road().cut_leg, HostRoad.TOWN)
 	__day()
-	assert_eq(s.occupations[town].stores, 5000)
+	assert_eq(s.land.occupation_of(town).stores, 5000)
 
 
 func test_a_host_in_its_own_towns_camps_is_not_cut_off_from_its_stores() -> void:
@@ -183,14 +183,14 @@ func test_a_host_in_its_own_towns_camps_is_not_cut_off_from_its_stores() -> void
 	Play.place(repo, s, ours, Play.town_m(repo, town) + Vector2i(3000, 0), ArmySystem.ORDER_STANDBY)
 	assert_eq(__road().cut_leg, HostRoad.CAMP, "nothing comes from the camp")
 	__day()
-	assert_lt(s.occupations[town].stores, 5000)
+	assert_lt(s.land.occupation_of(town).stores, 5000)
 
 
 func test_the_town_pays_first_and_the_depot_the_rest() -> void:
 	__take(town, 7)
 	var held := s.ai_hosts[main].units
 	__day()
-	assert_eq(s.occupations[town].stores, 0)
+	assert_eq(s.land.occupation_of(town).stores, 0)
 	assert_lt(s.ai_hosts[main].units, held)
 
 
@@ -203,7 +203,7 @@ func test_a_garrison_it_left_eats_by_the_road_to_its_town() -> void:
 	HostMind.edit_of(s, garrison).owe_meal(s.absolute_day())
 	var held := s.ai_hosts[main].units
 	EnemyHostMarch.eat_day(repo, s)
-	assert_lt(s.occupations[town].stores, 300)
+	assert_lt(s.land.occupation_of(town).stores, 300)
 	assert_eq(s.ai_hosts[main].units, held, "while the town has food the depot sends it none")
 	assert_eq(__road().town, town, "and the host's own road goes through the town it left")
 

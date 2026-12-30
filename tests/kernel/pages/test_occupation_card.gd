@@ -16,7 +16,7 @@ func __take() -> void:
 	Play.place(siege.repo, siege.state, siege.near, Play.town_m(siege.repo, siege.town), ArmySystem.ORDER_GARRISON)
 	SiegeOpening.open_units(siege.repo, siege.state, siege.town, siege.repo.resolve_realm("player_realm"), [siege.near], "task_test")
 	HostSieges.settle_day(siege.repo, siege.state, [])
-	assert_true(siege.state.occupations.has(siege.town), "taken")
+	assert_true(siege.state.land.occupation_of(siege.town) != null, "taken")
 
 
 func __said(repo: DataRepository, state: GameState, card: FactCard) -> Array:
@@ -39,7 +39,7 @@ func test_a_town_the_crown_has_taken_reads_as_its_own() -> void:
 	assert_eq(card.fact("population").text, Msg.grouped(repo.burgs[siege.town].population))
 	assert_null(card.fact("controlled_by"))
 	assert_false(card.actions.any(func(o: OrderOffer) -> bool: return o.request.action_code == "SPY_SEND"))
-	assert_eq(card.fact("taken_since").text["params"]["day"], state.absolute_day() - state.occupations[siege.town].day + 1)
+	assert_eq(card.fact("taken_since").text["params"]["day"], state.absolute_day() - state.land.occupation_of(siege.town).day + 1)
 	assert_eq(card.fact("taken_garrison").text, Msg.make("card.taken.garrison",
 		{"n": 1, "men": Msg.grouped(ArmySystem.fit_count(repo, state, siege.near))}))
 	assert_eq(Msg.key_of(card.fact("taken_walls").text), "card.taken.walls.walls")
@@ -51,7 +51,7 @@ func test_it_is_lost_when_nobody_holds_it() -> void:
 	Play.place(siege.repo, siege.state, siege.near, Play.town_m(siege.repo, siege.town) + Vector2i(90000, 0), ArmySystem.ORDER_GARRISON)
 	assert_eq(SiegeSystem.holders_of(siege.repo, siege.state, siege.town), [] as Array[String])
 	siege.day()
-	assert_false(siege.state.occupations.has(siege.town))
+	assert_false(siege.state.land.occupation_of(siege.town) != null)
 	assert_eq(__said(siege.repo, siege.state, MapCards.burg_card(siege.repo, siege.state, siege.town)), [])
 
 
@@ -80,8 +80,8 @@ func test_a_town_of_ours_that_the_enemy_holds_says_so() -> void:
 	var state := SuiteData.campaign(repo, 7)
 	var town := repo.capital_of(repo.resolve_realm("player_realm")).code
 	var by := Msg.make("siege.host_rebels")
-	state.occupations[town] = Occupation.make(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"), "", "main",
-		by, state.absolute_day() - 5, {})
+	state.land.occupy(Occupation.make(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"), "", "main",
+		by, state.absolute_day() - 5, {}))
 	var card := MapCards.burg_card(repo, state, town)
 	assert_eq(__said(repo, state, card), ["taken_since", "taken_by", "taken_brings", "taken_term"])
 	assert_eq(Msg.key_of(card.subtitle), "map.within_theirs")

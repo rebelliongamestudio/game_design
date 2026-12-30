@@ -14,7 +14,7 @@ const FAR := Vector2i(900000, 900000)
 func _meeting(apart_m := 4000) -> Dictionary:
 	var repo := SuiteData.with_standoff(SuiteData.open_country(SuiteData.repo()))
 	var state := SuiteData.campaign(repo, 9447)
-	state.town_seat.clear()
+	SuiteData.no_seats(state)
 	state.tick = 1
 	state.day = 5
 	var f := {"repo": repo, "state": state, "mine": [], "foes": []}
@@ -391,7 +391,7 @@ func test_a_besieged_garrison_leaves_only_by_order() -> void:
 	_past_line(f, _reach(f))
 	var camp := _at(f, f.b)
 	var town := _town_at(f, true, camp)
-	f.state.town_seat.clear()
+	SuiteData.no_seats(f.state)
 	Regiment.edit_of(f.state, f.b).camp_town = town
 	var besieger := _besieger(f, town, camp + Vector2i(0, 4500))
 	assert_eq(ArmyGround.garrison_town(f.repo, f.state, f.b), town, "camped by the town, not on its seat")

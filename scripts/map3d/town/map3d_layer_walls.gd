@@ -10,7 +10,7 @@ extends Node3D
 ## goes on growing. The look is the three exported materials (scenes/map3d/materials/town_wall*.tres,
 ## all on town_wall.gdshader). Never reaches for the session.
 ##
-## A town the crown walls (GameState.town_walls) has the line the bake planned for it (Map3DContext.
+## A town the crown walls (Town.wall) has the line the bake planned for it (Map3DContext.
 ## wall_line), as far as its work has come (Map3DTownWall.STAGES): each stage is built like any wall and
 ## takes the place of the one before once it is laid. A wall the besiegers have breached is built anew with its breach
 ## (Map3DWallBreach), and whole again when the siege is over; while they storm it, their ladders lean on it

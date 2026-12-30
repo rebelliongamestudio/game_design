@@ -126,12 +126,12 @@ func test_a_town_that_falls_cuts_the_drawn_units_again() -> void:
 	hud._symbol_observations()
 	var symbols := hud._observations_key
 	var town: String = TownStores.realm_towns(repo, s)[0]
-	s.occupations[town] = Occupation.make(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"), "", "", "a test",
-		s.absolute_day(), {})
+	s.land.occupy(Occupation.make(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"), "", "", "a test",
+		s.absolute_day(), {}))
 	assert_false(town in TownStores.realm_towns(repo, s))
 	assert_ne(Map3DUnitBuild.roster_key(ctx.game), key, "the pieces")
 	hud._symbol_observations()
 	assert_ne(hud._observations_key, symbols, "the symbols")
 	key = Map3DUnitBuild.roster_key(ctx.game)
-	Occupation.edit_of(s, town).put_stores(50)
+	s.land.occupation_to_write(town).put_stores(50)
 	assert_eq(Map3DUnitBuild.roster_key(ctx.game), key, "what lies in its stores draws nothing anew")

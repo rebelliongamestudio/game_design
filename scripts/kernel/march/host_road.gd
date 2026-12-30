@@ -66,7 +66,7 @@ static func along(repo: DataRepository, state: GameState, host: String, taken: S
 		out.camp_leg = __leg(repo, state, HostMind.row_of(repo, state, host).start_px, through)
 	if out.town != "":
 		out.town_leg = __leg(repo, state, through, to)
-	var held: Occupation = state.occupations.get(taken)
+	var held: Occupation = state.land.occupation_of(taken)
 	var in_its_town := held != null and held.host == host and MapCoords.within_m(MapCoords.pack_to_metres(repo, to),
 		MapManors.target_point_m(repo, HostMind.KIND_TOWN, taken), SiegeGround.reach_m(repo, taken))
 	out.__find_cut(repo, foes if foes != null else blockers(repo, state), in_its_town)
@@ -122,10 +122,10 @@ static func deliver_day(repo: DataRepository, state: GameState, host: String, ro
 	var came := 0
 	if road.town != "" and road.cut_leg != TOWN:
 		var loss := __loss(repo, state, road.lead, road.town_leg)
-		var stores := state.occupations[road.town].stores
+		var stores := state.land.occupation_of(road.town).stores
 		var sent := mini(__to_send(need, loss), stores)
 		if sent > 0:
-			Occupation.edit_of(state, road.town).put_stores(stores - sent)
+			state.land.occupation_to_write(road.town).put_stores(stores - sent)
 			came = mini(need, __through(sent, loss))
 	if came < need and not road.camp_leg.is_empty() and road.cut == null:
 		var loss := __loss(repo, state, road.lead, road.route())

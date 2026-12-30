@@ -55,13 +55,13 @@ func _before_the_fall() -> GameState:
 
 ## The town's stores laid by hand, the two metrics synced to them.
 func _stock(s: GameState, crown: int, lord: int, house: int) -> void:
-	s.town_stock[town] = TownStock.new(crown, lord, house)
+	SuiteData.store_in(s, town, crown, lord, house)
 	TownStores.sync_metrics(repo, s)
 
 
 func _fall(s: GameState) -> void:
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
-	assert_true(s.occupations.has(town), "the town is taken")
+	assert_true(s.land.occupation_of(town) != null, "the town is taken")
 
 
 func _strategic_of(s: GameState, cells: Array) -> int:
@@ -104,8 +104,8 @@ func _assert_every_manor_reaches_one_side(s: GameState) -> void:
 	var inflow := TownStores.month_inflow(repo, s)
 	for t: String in inflow:
 		got += inflow[t].total()
-	for t: String in s.occupations:
-		if s.occupations[t].occupier != repo.resolve_realm("player_realm"):
+	for t: String in s.land.occupied_towns():
+		if s.land.occupation_of(t).occupier != repo.resolve_realm("player_realm"):
 			got += HeldLand.makes(repo, s, t).strategic
 	assert_eq(got, _strategic_of(s, cells), "crown + lord + houses + holders = what the manors make")
 
@@ -119,14 +119,14 @@ func test_a_taken_town_hands_its_stores_to_the_host_once() -> void:
 	var s := _before_the_fall()
 	_stock(s, 500, 300, 200)
 	_fall(s)
-	assert_eq(s.occupations[town].stores, 1000, "the three pools as one")
-	assert_false(s.town_stock.has(town))
+	assert_eq(s.land.occupation_of(town).stores, 1000, "the three pools as one")
+	assert_false(s.land.town(town).stock != null)
 	_assert_metrics_are_the_towns(s)
 	assert_true(s.purse_month["strategic"].lines.any(
 		func(line: Variant) -> bool: return Msg.key_of(line.reason) == "world.month.town_lost"), "told in the purse")
 	SupplyLines.day_step(repo, s, s.post.couriers)
 	TownStores.reconcile(repo, s)
-	assert_eq(s.occupations[town].stores, 1000, "handed once")
+	assert_eq(s.land.occupation_of(town).stores, 1000, "handed once")
 
 
 func test_a_taken_town_is_none_of_the_realms() -> void:
@@ -156,8 +156,8 @@ func test_an_occupation_alone_moves_what_is_cached() -> void:
 	var purses := RealmEconomy.purses(repo, s)
 	assert_true(TownStores.catchment(repo, s).values().has(town))
 	assert_true(TownStores.nearest_first(repo, s, depot).has(town))
-	s.occupations[town] = Occupation.make(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"),
-		_their_house(), main, "a test", s.absolute_day(), cells)
+	s.land.occupy(Occupation.make(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"),
+		_their_house(), main, "a test", s.absolute_day(), cells))
 	assert_false(TownStores.catchment(repo, s).values().has(town))
 	assert_false(TownStores.nearest_first(repo, s, depot).has(town))
 	var now := RealmEconomy.purses(repo, s)
@@ -182,10 +182,10 @@ func test_the_months_goods_of_its_manors_go_to_the_holder() -> void:
 	var month := TownStores.month_of_occupied(repo, s, town)
 	assert_eq(month, _share_of(s, before.keys(), 300) * TownStores.units_per_gold(repo))
 	assert_gt(month, 0)
-	var had := s.occupations[town].stores
+	var had := s.land.occupation_of(town).stores
 	TownStores.deposit_month(repo, s)
-	assert_eq(s.occupations[town].stores, had + month)
-	assert_false(s.town_stock.has(town))
+	assert_eq(s.land.occupation_of(town).stores, had + month)
+	assert_false(s.land.town(town).stock != null)
 	for cell: int in before:
 		if int(RealmEconomy.line_of(repo, s, cell)["strategic"]) > 0:
 			assert_true(MapManors.set_owner(repo, s, cell, String(before[cell]), "test"))
@@ -219,14 +219,14 @@ func test_a_town_the_crown_occupies_in_the_realm_loses_nothing() -> void:
 	for cell: int in before:
 		cells[str(cell)] = before[cell]
 		MapManors.set_owner(repo, s, cell, MapManors.crown(s), "test")
-	s.occupations[town] = Occupation.make(town, repo.resolve_realm("player_realm"),
-		repo.resolve_realm("raider_realm"), MapManors.crown(s), "", "a test", s.absolute_day(), cells)
+	s.land.occupy(Occupation.make(town, repo.resolve_realm("player_realm"),
+		repo.resolve_realm("raider_realm"), MapManors.crown(s), "", "a test", s.absolute_day(), cells))
 	assert_true(TownStores.is_realm_town(repo, s, town))
 	for cell: int in before:
 		assert_true(TownStores.catchment(repo, s).has(cell), "manor %d sends to a town" % cell)
 	_assert_every_manor_reaches_one_side(s)
 	TownStores.deposit_month(repo, s)
-	assert_eq(s.occupations[town].stores, 0)
+	assert_eq(s.land.occupation_of(town).stores, 0)
 
 
 ## A manor bought back and taken again with another town stands in both occupations.
@@ -235,10 +235,10 @@ func test_a_manor_two_occupations_list_is_counted_once() -> void:
 	_fall(s)
 	_assert_every_manor_reaches_one_side(s)
 	var cell := _a_making_manor(s)
-	var occ := s.occupations[town]
+	var occ := s.land.occupation_of(town)
 	var other := TownStores.depot(repo, s)
-	s.occupations[other] = Occupation.make(other, occ.occupier, occ.from, occ.house, "", "a test",
-		s.absolute_day(), {str(cell): before[cell]})
+	s.land.occupy(Occupation.make(other, occ.occupier, occ.from, occ.house, "", "a test",
+		s.absolute_day(), {str(cell): before[cell]}))
 	_assert_every_manor_reaches_one_side(s)
 
 
@@ -283,8 +283,8 @@ func test_an_occupied_manor_of_the_crowns_own_province_gives_the_lord_nothing() 
 	var at := repo.provinces[home].capital_burg
 	var was := MapManors.owner_of(repo, s, cell)
 	MapManors.set_owner(repo, s, cell, _their_house(), "test")
-	s.occupations[at] = Occupation.make(at, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"),
-		_their_house(), "", "a test", s.absolute_day(), {str(cell): was})
+	s.land.occupy(Occupation.make(at, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"),
+		_their_house(), "", "a test", s.absolute_day(), {str(cell): was}))
 	assert_eq(RealmEconomy.purses(repo, s).lord.strategic, had - _strategic_of(s, [cell]))
 
 
@@ -292,11 +292,11 @@ func test_a_town_the_crown_storms_back_returns_what_is_left() -> void:
 	var s := _before_the_fall()
 	_stock(s, 500, 300, 200)
 	_fall(s)
-	Occupation.edit_of(s, town).put_stores(700)
+	s.land.occupation_to_write(town).put_stores(700)
 	Play.place(repo, s, crown_unit, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	SiegeOpening.open_units(repo, s, town, repo.resolve_realm("player_realm"), [crown_unit], "task_test")
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
-	assert_false(s.occupations.has(town), "the crown's again")
+	assert_false(s.land.occupation_of(town) != null, "the crown's again")
 	assert_eq(TownStores.stock_of(s, town).to_dict(), {"crown": 700, "lord": 0, "house": 0})
 	_assert_metrics_are_the_towns(s)
 
@@ -306,7 +306,7 @@ func test_a_host_that_leaves_gives_back_what_is_left() -> void:
 	_stock(s, 500, 300, 200)
 	_fall(s)
 	SiegeSystem.liberate(repo, s, main, "gone home", [])
-	assert_false(s.occupations.has(town))
+	assert_false(s.land.occupation_of(town) != null)
 	assert_eq(TownStores.stock_of(s, town).crown, 1000)
 	_assert_metrics_are_the_towns(s)
 
@@ -315,11 +315,11 @@ func test_a_host_that_leaves_gives_back_what_is_left() -> void:
 func test_an_entry_left_on_a_taken_town_goes_to_its_holder() -> void:
 	var s := _before_the_fall()
 	_fall(s)
-	Occupation.edit_of(s, town).put_stores(5)
+	s.land.occupation_to_write(town).put_stores(5)
 	_stock(s, 500, 300, 200)
 	TownStores.reconcile(repo, s)
-	assert_eq(s.occupations[town].stores, 1005)
-	assert_false(s.town_stock.has(town))
+	assert_eq(s.land.occupation_of(town).stores, 1005)
+	assert_false(s.land.town(town).stock != null)
 	_assert_metrics_are_the_towns(s)
 
 
@@ -328,7 +328,7 @@ func test_with_every_town_taken_goods_are_dropped() -> void:
 	var raider := repo.resolve_realm("raider_realm")
 	var towns := TownStores.realm_towns(repo, s)
 	for t: String in towns:
-		s.occupations[t] = Occupation.make(t, raider, repo.resolve_realm("player_realm"), "", "", "a test", s.absolute_day(), {})
+		s.land.occupy(Occupation.make(t, raider, repo.resolve_realm("player_realm"), "", "", "a test", s.absolute_day(), {}))
 	assert_eq(TownStores.realm_towns(repo, s), [])
 	assert_eq(TownStores.depot(repo, s), "")
 	assert_eq(TownStores.catchment(repo, s), {})
@@ -336,7 +336,7 @@ func test_with_every_town_taken_goods_are_dropped() -> void:
 	TownStores.reconcile(repo, s)
 	Purses.move(s, "strategic", 50.0, "a test")
 	TownStores.reconcile(repo, s)
-	assert_eq(s.town_stock.size(), 0)
+	assert_eq(s.land.stocked_towns().size(), 0)
 	assert_eq(int(s.metrics["strategic"]), 0)
 	assert_eq(int(s.metrics["lord_strategic"]), 0)
 	assert_not_null(SightLetters.raid_rumour(repo, s, Play.town_m(repo, String(towns[0]))))
@@ -357,19 +357,19 @@ func test_a_foreign_town_the_crown_occupies_stays_as_it_was() -> void:
 	for cell: int in SiegeSystem.taken_cells(repo, s, theirs):
 		cells[str(cell)] = MapManors.owner_of(repo, s, cell)
 		MapManors.set_owner(repo, s, cell, MapManors.crown(s), "test")
-	s.occupations[theirs] = Occupation.make(theirs, player, raider, MapManors.crown(s), "", "a test", s.absolute_day(), cells)
+	s.land.occupy(Occupation.make(theirs, player, raider, MapManors.crown(s), "", "a test", s.absolute_day(), cells))
 	assert_false(TownStores.is_realm_town(repo, s, theirs))
 	TownStores.deposit_month(repo, s)
-	assert_eq(s.occupations[theirs].stores, 0)
-	assert_false(s.town_stock.has(theirs))
+	assert_eq(s.land.occupation_of(theirs).stores, 0)
+	assert_false(s.land.town(theirs).stock != null)
 
 
 func test_the_save_keeps_the_stores() -> void:
 	var s := _before_the_fall()
 	_stock(s, 0, 0, 0)
 	_fall(s)
-	assert_false(s.occupations[town].to_dict().has("stores"), "written only when not 0")
-	Occupation.edit_of(s, town).put_stores(1234)
+	assert_false(s.land.occupation_of(town).to_dict().has("stores"), "written only when not 0")
+	s.land.occupation_to_write(town).put_stores(1234)
 	var back := SuiteData.reloaded(s)
-	assert_eq(back.occupations[town].stores, 1234)
+	assert_eq(back.land.occupation_of(town).stores, 1234)
 	assert_eq(back.to_dict(), s.to_dict())

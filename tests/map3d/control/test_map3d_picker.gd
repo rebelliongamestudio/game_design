@@ -271,8 +271,8 @@ func test_a_figure_clicked_picks_its_own_regiment_round_a_town() -> void:
 	var sc := v.context().cam.viewport_px_scale()
 	var units := v.get("_units") as Map3DLayerUnits
 	var me := session.kernel.data.resolve_realm("player_realm")
-	var towns: Array = session.kernel.state.town_seat.keys().filter(func(t: String) -> bool:
-		return Units.realm_of(session.kernel.data, String(session.kernel.state.town_seat[t]), session.kernel.state) == me)
+	var towns: Array = session.kernel.state.land.seated.keys().filter(func(t: String) -> bool:
+		return Units.realm_of(session.kernel.data, session.kernel.state.land.town(t).seat, session.kernel.state) == me)
 	towns.sort()
 	var camped := 0
 	var clicked := 0

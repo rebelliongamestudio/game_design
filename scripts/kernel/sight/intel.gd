@@ -26,8 +26,8 @@ static func known_level(repo: DataRepository, state: GameState, about: MapTarget
 	if about.kind == MapTarget.Kind.REGIMENT:
 		var reg := Units.row(repo, about.code, state)
 		return "full" if reg != null and reg.kingdom_code == realm else "basic"
-	if about.kind == MapTarget.Kind.BURG and state != null and state.occupations.has(about.code) \
-			and state.occupations[about.code].occupier == realm:
+	if about.kind == MapTarget.Kind.BURG and state != null and state.land.occupation_of(about.code) != null \
+			and state.land.occupation_of(about.code).occupier == realm:
 		return "full"   # its men stand in it, whosever the land round it is
 	var prov := MapManors.province_at(repo, about, state)
 	if prov == "":

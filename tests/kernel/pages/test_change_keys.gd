@@ -200,4 +200,4 @@ func __move_a_manor() -> void:
 
 func __take_a_town() -> void:
 	var town: String = repo.burgs.keys()[0]
-	state.occupations[town] = Occupation.make(town, theirs, mine, "", "", "a test", state.absolute_day(), {})
+	state.land.occupy(Occupation.make(town, theirs, mine, "", "", "a test", state.absolute_day(), {}))

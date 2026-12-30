@@ -280,10 +280,6 @@ var ai_hosts: Dictionary[String, HostMind] = {}
 ## One record per besieged town: id "s<n>" -> its Siege.
 var sieges: Dictionary[String, Siege] = {}
 var siege_next_id := 0
-## One per occupied town (SiegeSystem: a capture), either side's: town -> its Occupation.
-var occupations: Dictionary[String, Occupation] = {}
-## The walls the crown has paid for, in building or standing (TownWalls).
-var town_walls: Array[TownWall] = []
 ## What sieges left of the towns' walls, until they are mended (WallMending).
 var wall_damage: Array[WallDamage] = []
 ## What the king has chosen for his realm to learn, one a tier, under way or mastered (Learnings). The other realms choose nothing.
@@ -335,8 +331,6 @@ var battle_reports: Array[KingReport] = []
 ## Battle id -> its news since its last letter (BattleLetters). It is the state's and not the battle's:
 ## that letter is written at the end of the day, when a battle that ended is already gone.
 var battle_untold: Dictionary[String, BattleNews.Untold] = {}
-## town code -> the one unit holding its seat (ArmyGround).
-var town_seat: Dictionary = {}
 ## What the council keeps.
 var court := CourtData.new()
 ## What the orders leave behind them.
@@ -350,10 +344,6 @@ var works_told := false
 ## so a card opened mid-month can never decide what a spy's saved report
 ## says. province_code -> int.
 var wealth_tiers: Dictionary = {}
-## Each realm town's strategic stores in SUPPLY UNITS (TownStores), by burg.
-## crown and lord sum to metrics.strategic /
-## lord_strategic; house is a house's stock the crown may buy.
-var town_stock: Dictionary[String, TownStock] = {}
 ## The hazards that come and go (Hazards), by id; an ended one stays (end <= tick).
 var hazards: Dictionary[String, Hazard] = {}
 ## Bumped by every change to `hazards` (Hazards' cell index); not saved.
@@ -443,10 +433,8 @@ func to_dict() -> Dictionary:
 		"ai_hosts": encode_values(StateRecord.save_table(ai_hosts)),
 		"sieges": encode_values(StateRecord.save_table(sieges)),
 		"siege_next_id": siege_next_id,
-		"occupations": encode_values(StateRecord.save_table(occupations)),
 		"abandoned_camps": null,
 		"companies": null,
-		"town_walls": encode_values(StateRecord.save_list(town_walls)),
 		"wall_damage": encode_values(StateRecord.save_list(wall_damage)),
 		"learning": encode_values(StateRecord.save_list(learning)), "learning_told": learning_told.duplicate(),
 		"battles": encode_values(StateRecord.save_list(battles)),
@@ -473,7 +461,7 @@ func to_dict() -> Dictionary:
 		"town_takes": encode_values(StateRecord.save_list(town_takes)),
 		"sightings": null, "scout_log": null,
 		"foe_next_id": null,
-		"army_roster": encode_values(StateRecord.save_table(army_roster)), "town_seat": town_seat.duplicate(true),
+		"army_roster": encode_values(StateRecord.save_table(army_roster)),
 		"couriers": null,
 		"war_drafts": null, "war_plans": null,
 		"army_groups": null, "army_group_next_id": null,
@@ -481,7 +469,6 @@ func to_dict() -> Dictionary:
 		"next_courier_id": null,
 		"missives": null, "next_missive_id": null, "missives_seen_id": null, "works_told": works_told,
 		"wealth_tiers": encode_values(wealth_tiers.duplicate()),
-		"town_stock": encode_values(StateRecord.save_table(town_stock)),
 		"supply_lines": null,
 		"hazards": encode_values(StateRecord.save_table(hazards)),
 		"law_decree": encode_values(StateRecord.save_table(law_decree)),
@@ -512,11 +499,11 @@ const UNSAVED: Array[String] = ["hazards_rev", "military_index",
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
 const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
-	"sieges", "occupations", "town_walls", "wall_damage", "learning",
+	"sieges", "wall_damage", "learning",
 	"town_losses", "town_takes", "ai_hosts", "month_report", "revolt", "story_hold",
 	"purse_month", "regiments", "foes", "battles",
 	"battle_orders", "battle_records", "battle_reports", "battle_untold",
-	"houses", "factions", "realms", "loans", "caught", "hazards", "town_stock",
+	"houses", "factions", "realms", "loans", "caught", "hazards",
 	"news_box", "law_decree", "law_in_force", "day_resolution",
 	"territory_log", "world_log", "manor_log", "development_log", "army_roster"]
 
@@ -677,8 +664,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_table(decode_values(d.get("ai_hosts", {})), s.ai_hosts)
 	StateRecord.load_table(decode_values(d.get("sieges", {})), s.sieges)
 	s.siege_next_id = int(d.get("siege_next_id", 0))
-	StateRecord.load_table(decode_values(d.get("occupations", {})), s.occupations)
-	StateRecord.load_list(decode_values(d.get("town_walls", [])), s.town_walls)
 	StateRecord.load_list(decode_values(d.get("wall_damage", [])), s.wall_damage)
 	StateRecord.load_list(decode_values(d.get("learning", [])), s.learning)
 	s.learning_told.assign(d["learning_told"])
@@ -688,10 +673,8 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_list(decode_values(d.get("town_losses", [])), s.town_losses)
 	StateRecord.load_list(decode_values(d.get("town_takes", [])), s.town_takes)
 	StateRecord.load_table(decode_values(d.get("army_roster", {})), s.army_roster)
-	s.town_seat = (d.get("town_seat", {}) as Dictionary).duplicate(true)
 	s.works_told = d["works_told"]
 	s.wealth_tiers = decode_values(d.get("wealth_tiers", {}))
-	StateRecord.load_table(decode_values(d.get("town_stock", {})), s.town_stock)
 	StateRecord.load_table(decode_values(d.get("hazards", {})), s.hazards)
 	StateRecord.load_table(decode_values(d.get("law_decree", {})), s.law_decree)
 	s.development = decode_values(d.get("development", {}))

@@ -7,7 +7,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 func _fixture(a_skill := 5, b_skill := 7) -> Dictionary:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := SuiteData.campaign(repo, 9447)
-	state.town_seat.clear()
+	SuiteData.no_seats(state)
 	var mine := state.regiments.keys()
 	mine.sort()
 	var foes := state.foes.keys()

@@ -15,7 +15,7 @@ extends RefCounted
 ## that have left and are still to be told of. The record's SIDES drive
 ## it: its attacker besieges with the hosts' stationed columns and the
 ## record's own `units` (a crown besieger), its defender holds the town with
-## ArmyGround.defenders_of. A town taken is OCCUPIED (GameState.occupations[town],
+## ArmyGround.defenders_of. A town taken is OCCUPIED (Town.occupation,
 ## either side's); its holder (MapOwnership.town_holder) is the occupier until it is freed.
 
 ## The prefix of a crown besieger's events (siege_ours_begin, _day, _repulsed,
@@ -57,12 +57,12 @@ static func target_held(repo: DataRepository, state: GameState, kind: String, id
 		and Occupation.occupier_of(state, cell) == ""
 
 
-## The occupation the host `host` took (GameState.occupations, its `host`), null
+## The occupation the host `host` took (Town.occupation, its `host`), null
 ## for none: a reserve that HOLDs beside it took nothing.
 static func occupation_of_host(state: GameState, host: String) -> Occupation:
-	for town: String in state.occupations:
-		if state.occupations[town].host == host:
-			return state.occupations[town]
+	for town: String in state.land.occupied_towns():
+		if state.land.occupation_of(town).host == host:
+			return state.land.occupation_of(town)
 	return null
 
 
@@ -180,10 +180,10 @@ static func crown_sieges(repo: DataRepository, state: GameState, battle_events: 
 		elif not rec.units.any(func(c: String) -> bool:
 				return state.regiments.has(c) and ArmySystem.fit_count(repo, state, c) > 0):
 			_crown_lifted(repo, state, id, "no unit left", events)
-	var towns: Array = state.occupations.keys()
+	var towns: Array = state.land.occupied_towns()
 	towns.sort()
 	for town: String in towns:
-		if state.occupations[town].occupier == player:
+		if state.land.occupation_of(town).occupier == player:
 			_crown_hold_day(repo, state, town, events)
 
 
@@ -192,7 +192,7 @@ static func crown_sieges(repo: DataRepository, state: GameState, battle_events: 
 ## the town's own manor and its province's manors within
 ## siege_capture_radius_km of the town go to the host's kingdom's ruling house
 ## (MapManors.set_owner, reason "taken by <host>: siege of <town>"), each
-## one's house before kept on the town's occupation (GameState.occupations,
+## one's house before kept on the town's occupation (Town.occupation,
 ## its `host` this host) to give it back when the host leaves; no province,
 ## border or capital moves (_take, _occupy). An assault
 ## still being fought there is called off; the garrison still standing marches
@@ -245,11 +245,11 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 	# the town's month, read before its manors move (the sack's measure)
 	var month := ManorBars.month_of(repo, state, MapManors.target_cell(repo, HostMind.KIND_TOWN, town)) \
 		if attacker == player and (terms == null or not terms.spared) else 0
-	var held: Occupation = state.occupations.get(town)
+	var held: Occupation = state.land.occupation_of(town)
 	var won_back := held != null and held.occupier == defender and held.from == attacker
 	var reason: Variant = _occupy(repo, state, town, attacker, defender, by, lead)
 	var gains := {"opinion": [], "sack": 0}
-	if attacker == player and state.occupations.has(town) and state.occupations[town].occupier == player:
+	if attacker == player and state.land.occupation_of(town) != null and state.land.occupation_of(town).occupier == player:
 		# a fresh occupation of a foreign town (a retake ends the occupation instead)
 		gains = occupation_gains(repo, state, town, defender, units, month)
 	var at := MapManors.target_point_m(repo, HostMind.KIND_TOWN, town)
@@ -306,7 +306,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 static func occupation_gains(repo: DataRepository, state: GameState, town: String, defender: String, units: Array,
 		month: int) -> Dictionary:
 	var none := {"opinion": [], "sack": 0}
-	var occ: Occupation = state.occupations.get(town)
+	var occ: Occupation = state.land.occupation_of(town)
 	var day := occ.day if occ != null else state.absolute_day()
 	if state.town_takes.any(func(t: TownTake) -> bool: return t.is_of(town, day)):
 		return none
@@ -360,11 +360,11 @@ static func _sack(repo: DataRepository, state: GameState, town: String, units: A
 ## back to its house before, "liberated: <by> retook <town> from <occupier>",
 ## and the occupation ends; else the town's manors (taken_cells) go to the
 ## attacker's ruling house, "taken by <by>: siege of <town>", and the town is
-## occupied (GameState.occupations, the houses before kept) once a manor moved;
+## occupied (Town.occupation, the houses before kept) once a manor moved;
 ## a foe of the crown's then holds what the town had in store (TownStores.hand_over).
 static func _occupy(repo: DataRepository, state: GameState, town: String, attacker: String, defender: String,
 		by: Variant, host: String) -> Variant:
-	var occ: Occupation = state.occupations.get(town)
+	var occ: Occupation = state.land.occupation_of(town)
 	if occ != null and occ.occupier == defender and occ.from == attacker:
 		var back := Msg.make("siege.reason.liberated", {"by": by, "town": town, "occupier": occ.by})
 		_give_back(repo, state, town, Msg.make("manor.reason.liberated", {"by": by, "town": town, "occupier": occ.by}))
@@ -380,7 +380,7 @@ static func _occupy(repo: DataRepository, state: GameState, town: String, attack
 			cells[str(cell)] = was
 	if not cells.is_empty():
 		var made := Occupation.make(town, attacker, defender, house, host, by, state.absolute_day(), cells)
-		state.occupations[town] = made
+		state.land.occupy(made)
 		if attacker != repo.resolve_realm("player_realm"):
 			made.put_stores(TownStores.hand_over(repo, state, town))
 	return reason
@@ -391,7 +391,7 @@ static func _occupy(repo: DataRepository, state: GameState, town: String, attack
 ## manor someone took back already stays as it is. What is left of the town's
 ## stores is the crown's again (TownStores.hand_back).
 static func _give_back(repo: DataRepository, state: GameState, town: String, reason: Dictionary) -> void:
-	var occ: Occupation = state.occupations.get(town)
+	var occ: Occupation = state.land.occupation_of(town)
 	if occ == null:
 		return
 	var cells_was := occ.cells
@@ -401,7 +401,7 @@ static func _give_back(repo: DataRepository, state: GameState, town: String, rea
 		var cell := int(key)
 		if MapManors.owner_of(repo, state, cell) == occ.house:
 			MapManors.set_owner(repo, state, cell, String(cells_was[key]), reason)
-	state.occupations.erase(town)
+	state.land.end_occupation(town)
 	TownStores.hand_back(repo, state, town, occ.stores)
 
 
@@ -655,7 +655,7 @@ static func holders_of(repo: DataRepository, state: GameState, town: String) -> 
 ## holds it no more and its manors go back (_give_back, reason "liberated:
 ## <the crown's army> left <town>"), told once as siege_ours_liberated.
 static func _crown_hold_day(repo: DataRepository, state: GameState, town: String, events: Array[WarNews]) -> void:
-	var occ: Occupation = state.occupations[town]
+	var occ: Occupation = state.land.occupation_of(town)
 	var cell := MapManors.target_cell(repo, HostMind.KIND_TOWN, town)
 	var why := ""
 	if cell >= 0 and occ.took_cell(cell) and MapManors.owner_of(repo, state, cell) != occ.house:

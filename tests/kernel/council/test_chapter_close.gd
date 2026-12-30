@@ -52,7 +52,8 @@ func __reign(act_one: String, brother: String, valley: String, west: String, nor
 	var host: String = HostMind.hosts_in(data, one, "main|reserve")[0]
 	match west.get_slice("|", 1):
 		"held":
-			one.occupations["a_town"] = Occupation.make("a_town", "raider", "player", "", host, "", 0, {})
+			var town: String = data.burgs.keys()[0]
+			one.land.occupy(Occupation.make(town, "raider", "player", "", host, "", 0, {}))
 		"fell":
 			one.town_losses.append(TownTake.Loss.lost("a_town", host, one.absolute_day()))
 		"fought":

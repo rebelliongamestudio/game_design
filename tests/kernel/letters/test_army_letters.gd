@@ -196,7 +196,7 @@ func _now(m: Missive, key := "now_") -> Array:
 
 func _stores(days: int) -> void:
 	for town: String in towns:
-		s.town_stock[town] = TownStock.new(100000 if days > 0 else 0, 0, 0)
+		SuiteData.store_in(s, town, 100000 if days > 0 else 0, 0, 0)
 	TownStores.sync_metrics(repo, s)
 
 
@@ -231,7 +231,7 @@ func test_each_hungry_regiment_has_a_line_and_one_order_feeds_them() -> void:
 func test_a_regiment_no_town_can_feed_is_called_back() -> void:
 	_stores(0)
 	var refuge: String = towns.back()
-	s.town_stock[refuge] = TownStock.new(1, 0, 0)
+	SuiteData.store_in(s, refuge, 1, 0, 0)
 	_in_field(0)
 	ArmyLetters.file(repo, s, [_event("empty")])
 	var offers := MissiveBoard.orders_of(repo, s, s.post.missives[0])
@@ -263,7 +263,7 @@ func test_deserters_whose_town_runs_dry_are_offered_another() -> void:
 	_stores(100)
 	_in_field(0)
 	var dry := TownStores.nearest(repo, Units.position_of(repo, s, Units.row(repo, codes[0], s)), towns)
-	s.town_stock[dry] = TownStock.new(0, 0, 0)
+	SuiteData.store_in(s, dry, 0, 0, 0)
 	s.march.set_line(codes[0], SupplyLines.new_record(dry, 1000, 0))
 	s.march.line_to_write(codes[0]).state = SupplyLines.FLOWING
 	ArmyLetters.file(repo, s, [_event("deserting")])

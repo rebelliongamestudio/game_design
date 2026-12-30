@@ -276,7 +276,7 @@ func test_a_starving_town_yields_under_quarter() -> void:
 	var taken := events.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_taken")
 	assert_eq(taken.size(), 1, "the town is handed over")
 	assert_eq(taken[0].yielded, 1, "by hunger")
-	assert_eq(s.occupations[town].occupier, repo.resolve_realm("player_realm"))
+	assert_eq(s.land.occupation_of(town).occupier, repo.resolve_realm("player_realm"))
 	var held := 0
 	for batch: PrisonerBatch in s.prisoner_batches:
 		if batch.holder_code == f["unit"]:
@@ -295,7 +295,7 @@ func test_no_yield_under_refused_quarter() -> void:
 	s.law_in_force["unit:" + String(f["unit"])] = LawsHeld.new({"quarter": LawVersion.new("refuse", 1)})
 	assert_eq(CampLaws.value(repo, s, "quarter", f["unit"]), "refuse")
 	HostSieges.settle_day(repo, s)
-	assert_false(s.occupations.has(town), "no yield is accepted")
+	assert_false(s.land.occupation_of(town) != null, "no yield is accepted")
 	assert_true(s.sieges.has(f["id"]), "the siege goes on")
 	assert_true(SiegeSystem.starving(repo, s, town), "the town holds on, starving")
 

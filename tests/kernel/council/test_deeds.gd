@@ -51,7 +51,7 @@ func __town(realm: String) -> String:
 
 
 func __occupy(town: String, by: String, from: String) -> void:
-	s.occupations[town] = Occupation.make(town, data.resolve_realm(by), data.resolve_realm(from), "", "", "", s.absolute_day(), {})
+	s.land.occupy(Occupation.make(town, data.resolve_realm(by), data.resolve_realm(from), "", "", "", s.absolute_day(), {}))
 
 
 func test_a_battle_the_king_has_heard_of() -> void:
@@ -97,7 +97,7 @@ func test_a_town_lost_is_a_deed_until_it_is_won_back() -> void:
 	__occupy(town, "raider_realm", "player_realm")
 	assert_eq(__kinds(), [Deeds.LAND_LOST])
 	assert_eq(Deeds.standing(data, s)[0].params, {"place": data.burg_label(town)})
-	s.occupations.erase(town)
+	s.land.end_occupation(town)
 	assert_eq(__kinds(), [])
 
 

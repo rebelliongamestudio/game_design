@@ -150,8 +150,8 @@ static func towns_taken(repo: DataRepository, state: GameState, days: int) -> Ar
 	var out: Array[String] = []
 	if state.revolt == null:
 		return out
-	for town: String in state.occupations:
-		var held := state.occupations[town]
+	for town: String in state.land.occupied_towns():
+		var held := state.land.occupation_of(town)
 		if held.occupier == state.revolt.realm and held.from == repo.resolve_realm(__OUR_REALM) \
 				and state.absolute_day() - held.day >= days:
 			out.append(town)
@@ -176,7 +176,7 @@ static func chief_towns_are_taken(repo: DataRepository, state: GameState, days: 
 
 
 static func __crown_has(repo: DataRepository, state: GameState, town: String, days: int) -> bool:
-	var held: Occupation = state.occupations.get(town)
+	var held: Occupation = state.land.occupation_of(town)
 	return held != null and held.occupier == repo.resolve_realm(__OUR_REALM) and state.absolute_day() - held.day >= days
 
 

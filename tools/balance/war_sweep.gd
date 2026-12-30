@@ -157,7 +157,7 @@ func __war(state: GameState, days: int) -> String:
 		fields.size(), drew_off.values().count(false), drew_off.values().count(true),
 		line_rounds.values().reduce(func(sum: int, n: int) -> int: return sum + n, 0), cut[0], cut[1]])
 	var over := __over(state)
-	var held := state.occupations.size()
+	var held := state.land.occupied.size()
 	var won: bool = over and held == 0 and (tally["beaten"] > 0 or __option("--wave", "foray") == "invasion")
 	var decided: int = turned.values().max() if over and not turned.is_empty() else -1
 	return "%s, towns fell %d (on terms %d, refused %d) held %d, mines %d (through %d), decided %s, beaten hosts %d, battles %d won %d lost %d drawn, men lost %d / %d, plunder %d" % [

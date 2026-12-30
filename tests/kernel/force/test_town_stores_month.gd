@@ -21,7 +21,7 @@ func test_the_inflow_sums_to_the_purses() -> void:
 	assert_eq(crown, p.crown.strategic)
 
 func test_a_new_campaign_seeds_the_towns_from_the_pools() -> void:
-	assert_false(s.town_stock.is_empty())
+	assert_false(s.land.stocked_towns().is_empty())
 	assert_eq(TownStores.gold_of_units(repo, TownStores.total(s, "crown")), int(s.metrics["strategic"]))
 	assert_eq(TownStores.gold_of_units(repo, TownStores.total(s, "lord")), int(s.metrics["lord_strategic"]))
 

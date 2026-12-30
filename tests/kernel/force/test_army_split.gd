@@ -220,12 +220,12 @@ func test_a_new_campaign_carries_the_roster_and_seats() -> void:
 	for town: String in seats:
 		var was := String(seats[town])
 		if not Units.is_foe(s, was):
-			assert_eq(String(s.town_seat.get(town, "")), was, town + " keeps its seat")
-		elif s.town_seat.has(town):
-			var now := String(s.town_seat[town])
+			assert_eq(s.land.town(town).seat, was, town + " keeps its seat")
+		elif (s.land.town(town).seat != ""):
+			var now := s.land.town(town).seat
 			assert_false(Units.is_foe(s, now), town + "'s seat is no foe's")
 			assert_eq(ArmySeats.camped_by(repo, s, now), town, town + "'s seat refilled from its camp")
-	for town: String in s.town_seat:
+	for town: String in s.land.seated:
 		assert_true(seats.has(town), town + ": no seat the split did not make")
 
 

@@ -176,7 +176,7 @@ func test_only_the_seat_reads_the_towns_works() -> void:
 	assert_ne(factor.call(camper, works), factor.call(camper, ""), "premise: the works would tell on the camper")
 	assert_eq(int(WarGround.reading(repo, state, at, camper)["regiment"]["defend"]), factor.call(camper, ""),
 		"a camp fights on the field's terrain")
-	state.town_seat.erase(String(cap["town"]))
+	state.land.seat_unit(String(cap["town"]), "")
 	assert_eq(int(WarGround.reading(repo, state, at, camper)["regiment"]["defend"]), factor.call(camper, works),
 		"an empty seat is the next arrival's")
 
@@ -382,9 +382,9 @@ func test_an_occupied_town_is_read_as_its_occupiers() -> void:
 				break
 		var at: Vector2 = repo.burgs[town].at
 		assert_eq(WarGround.reading(repo, state, at, "")["town_holder"], pair[0])
-		state.occupations[town] = Occupation.make(town, pair[1], pair[0], "", "", "a test", state.absolute_day(), {})
+		state.land.occupy(Occupation.make(town, pair[1], pair[0], "", "", "a test", state.absolute_day(), {}))
 		var r := WarGround.reading(repo, state, at, "")
 		assert_eq(r["town"], town)
 		assert_eq(r["town_holder"], pair[1], "the occupier's from the day it falls")
 		assert_eq(r["making_live"], -1, "a taken town stores nothing of its own")
-		state.occupations.erase(town)
+		state.land.end_occupation(town)

@@ -20,7 +20,7 @@ static func field(repo: DataRepository, seed_value: int, att: Array, def: Array,
 	SuiteData.open_country(repo)
 	var state := SuiteData.campaign(repo, seed_value)
 	state.day = START_DAY
-	state.town_seat.clear()
+	SuiteData.no_seats(state)
 	state.ai_hosts.clear()
 	for arm: Arm in repo.arms.values():
 		arm.crew = 1

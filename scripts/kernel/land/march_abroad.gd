@@ -17,7 +17,7 @@ static func __foreign(repo: DataRepository, state: GameState, at: Vector2) -> bo
 	if province == "" or MapOwnership.province_is_players(repo, state, province):
 		return false
 	var ours := repo.resolve_realm("player_realm")
-	for town: String in state.occupations:
-		if state.occupations[town].from == ours and state.land.province_of_town(town) == province:
+	for town: String in state.land.occupied_towns():
+		if state.land.occupation_of(town).from == ours and state.land.province_of_town(town) == province:
 			return false
 	return true

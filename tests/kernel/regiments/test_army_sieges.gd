@@ -201,7 +201,7 @@ func test_a_town_nobody_defends_is_entered_and_held() -> void:
 	repo.town_militia.clear()
 	var task := siege.besiege([near, far])
 	for _i: int in 12:
-		if siege.state.occupations.has(town):
+		if siege.state.land.occupation_of(town) != null:
 			break
 		siege.day()
 	var player := repo.resolve_realm("player_realm")
@@ -342,7 +342,7 @@ func test_the_council_judges_a_siege_once_a_month() -> void:
 	assert_eq(moved.call(), once, "the second regiment is the same choice")
 	var own := repo.resolve_realm("player_realm")
 	state.tick += 1
-	state.occupations[town] = Occupation.make(town, repo.resolve_realm("raider_realm"), own, "", "", "", state.absolute_day(), {})
+	state.land.occupy(Occupation.make(town, repo.resolve_realm("raider_realm"), own, "", "", "", state.absolute_day(), {}))
 	siege.besiege([near])
 	assert_eq(moved.call(), once, "his own town won back moves nobody")
 
@@ -369,7 +369,7 @@ func test_a_besieger_is_not_sent_home_as_idle() -> void:
 	var own := repo.resolve_realm("player_realm")
 	MapOwnership.set_owner(repo, siege.state, Units.province_of_code(repo, siege.state, near), own, "a test")
 	MapOwnership.set_owner(repo, siege.state, repo.province_of_burg(town), own, "a test")
-	siege.state.occupations[town] = Occupation.make(town, repo.resolve_realm("raider_realm"), own, "", "", "", siege.state.absolute_day(), {})
+	siege.state.land.occupy(Occupation.make(town, repo.resolve_realm("raider_realm"), own, "", "", "", siege.state.absolute_day(), {}))
 	var idle := func() -> Array:
 		return IdleRegiments.of(repo, siege.state).map(func(u: ArmyPay.Upkeep) -> String: return u.code)
 	assert_has(idle.call(), near)

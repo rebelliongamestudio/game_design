@@ -56,7 +56,7 @@ func test_a_wall_costs_its_gold_and_counts_once_it_stands() -> void:
 	var before := TownMilitia.defend_power(repo, s, town)
 	__order()
 	assert_eq(int(s.metrics["treasury"]), gold * 9, "its price and no fee")
-	assert_eq(s.town_walls.map(func(wall: TownWall) -> String: return wall.town), [town])
+	assert_eq(s.land.walls().map(func(wall: TownWall) -> String: return wall.town), [town])
 	assert_eq(__work(days - 1), [] as Array[String])
 	assert_eq(TownWalls.works_of(repo, s, town), "town", "a wall in building is none")
 	assert_eq(TownMilitia.defend_power(repo, s, town), before)
@@ -64,7 +64,7 @@ func test_a_wall_costs_its_gold_and_counts_once_it_stands() -> void:
 	assert_eq(TownWalls.works_of(repo, s, town), "walls")
 	assert_true(TownWalls.has_walls(repo, s, town))
 	assert_gt(TownMilitia.defend_power(repo, s, town), before, "its militia is stronger behind it")
-	assert_eq(TownWall.find(s, town).built, s.absolute_day())
+	assert_eq(s.land.town(town).wall.built, s.absolute_day())
 	assert_eq(__work(1), [] as Array[String], "no work is left")
 
 
@@ -85,11 +85,11 @@ func test_the_work_rests_under_siege_and_in_other_hands() -> void:
 	__work(10)
 	__besiege()
 	__work(5)
-	assert_eq(TownWall.find(s, town).done, 10, "under siege")
+	assert_eq(s.land.town(town).wall.done, 10, "under siege")
 	s.sieges.clear()
 	MapOwnership.set_owner(repo, s, repo.burgs[town].province_code, repo.resolve_realm("raider_realm"), Msg.make("manor.reason.begun"))
 	__work(5)
-	assert_eq(TownWall.find(s, town).done, 10, "in other hands")
+	assert_eq(s.land.town(town).wall.done, 10, "in other hands")
 
 
 func test_what_is_refused() -> void:
@@ -162,10 +162,10 @@ func test_the_marshal_proposes_the_most_exposed_town() -> void:
 ## A day of the engine works on it, and the king has a letter when it stands.
 func test_the_day_works_on_it_and_the_letter_tells() -> void:
 	__order()
-	TownWall.edit_of(s, town).done = days - 1
+	s.land.wall_to_write(town).done = days - 1
 	var engine := TickEngine.new(repo)
 	assert_true(engine.advance_day(s) != null)
-	assert_true(TownWall.find(s, town).stands())
+	assert_true(s.land.town(town).wall.stands())
 	assert_eq(s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "wall").size(), 1)
 
 
@@ -175,7 +175,7 @@ func test_a_save_keeps_it() -> void:
 	var saved := s.to_dict()
 	var back := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(saved)))
 	assert_eq(JSON.stringify(back.to_dict()), JSON.stringify(saved))
-	assert_eq([TownWall.find(back, town).days, TownWall.find(back, town).done, TownWall.find(back, town).stands()], [days, 3, false])
+	assert_eq([back.land.town(town).wall.days, back.land.town(town).wall.done, back.land.town(town).wall.stands()], [days, 3, false])
 
 
 ## Every rule and every picture asks TownWalls: whoever read the pack would not see a wall the crown built.

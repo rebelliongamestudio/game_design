@@ -24,7 +24,7 @@ func __taken(s: GameState, town: String, occupier: String, days := 0) -> void:
 	for cell: int in SiegeSystem.taken_cells(repo, s, town):
 		cells[str(cell)] = MapManors.owner_of(repo, s, cell)
 		MapManors.set_owner(repo, s, cell, house, "test")
-	s.occupations[town] = Occupation.make(town, occupier, from, house, "", "a test", s.absolute_day() - days, cells)
+	s.land.occupy(Occupation.make(town, occupier, from, house, "", "a test", s.absolute_day() - days, cells))
 
 
 ## A town of `realm` whose land makes tax, civil and strategic goods; the capital, or the first by code.
@@ -66,11 +66,11 @@ func test_the_share_grows_with_the_months_held() -> void:
 	var fell := s.absolute_day()
 	var got: Array[int] = []
 	for month in 8:
-		Occupation.edit_of(s, town).day = fell - month * Calendar.DAYS_PER_TICK
+		s.land.occupation_to_write(town).day = fell - month * Calendar.DAYS_PER_TICK
 		got.append(HeldLand.share_of(repo, s, town))
 	assert_eq(got, [300, 300, 600, 600, 800, 800, 1000, 1000] as Array[int])
 	assert_null(HeldLand.next_share(repo, s, town), "nothing comes after the whole")
-	Occupation.edit_of(s, town).day = fell - 59
+	s.land.occupation_to_write(town).day = fell - 59
 	assert_eq(HeldLand.share_of(repo, s, town), 300, "the sixtieth day is still the second month")
 	var next := HeldLand.next_share(repo, s, town)
 	assert_eq([next.share_permille, HeldLand.day_of(s, town, next)], [600, fell + 1])
@@ -119,7 +119,7 @@ func test_what_the_king_holds_abroad_lands_in_a_town_of_his() -> void:
 		lord += inflow[t].lord
 	assert_eq(lord, RealmEconomy.purses(repo, s).lord.strategic)
 	HeldLand.pay_foes(repo, s)
-	assert_eq(s.occupations[town].stores, 0)
+	assert_eq(s.land.occupation_of(town).stores, 0)
 
 
 func test_the_realm_that_lost_land_has_the_less_income() -> void:

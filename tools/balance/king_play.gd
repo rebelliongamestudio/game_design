@@ -648,7 +648,7 @@ func __raise(arm := "infantry", men := RECRUITS) -> bool:
 ## the siege.
 func __defend() -> void:
 	if WinBack.is_under_way(__state()):
-		for town: String in __state().occupations:
+		for town: String in __state().land.occupied_towns():
 			if ArmyTasks.besiegers(__state()).values().has(town):
 				__press_the_siege(town)
 		return
@@ -964,8 +964,8 @@ func __hosts_afield() -> Array[String]:
 ## The crown's town a main host holds, besieges or marches on; "" for none.
 func __town_at_stake() -> String:
 	var s := __state()
-	for town: String in s.occupations:
-		if s.occupations[town].from == __realm:
+	for town: String in s.land.occupied_towns():
+		if s.land.occupation_of(town).from == __realm:
 			return town
 	var mind := HostMind.of(s, HostMind.main_host(repo, s))
 	if mind == null or not mind.mode in HostMind.TARGETING or mind.target_kind != HostMind.KIND_TOWN:
@@ -1155,8 +1155,8 @@ func __look() -> void:
 		if not __battles.has(str(record.battle_id)):
 			__count_battle(str(record.battle_id), record)
 	var held := {}
-	for town: String in s.occupations:
-		if s.occupations[town].from == __realm:
+	for town: String in s.land.occupied_towns():
+		if s.land.occupation_of(town).from == __realm:
 			held[town] = true
 	for town: String in held.keys() + __held.keys():
 		if held.has(town) != __held.has(town):
