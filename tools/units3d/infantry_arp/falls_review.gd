@@ -1,8 +1,8 @@
 extends "res://tools/units3d/spearman/review.gd"
-## Look check of the INSTALLED infantryman falling under a horse, getting up and kneeling on guard, in a real Godot
+## Look check of the INSTALLED infantryman (or another arm of the foot) falling under a horse, getting up and kneeling on guard, in a real Godot
 ## window, dressed as the map dresses him (the spearman's check, with these rows):
 ##
-##   Godot --path . --resolution 1920x1080 -s tools/units3d/infantry_arp/falls_review.gd -- --out DIR [--only NAME[,NAME…]]
+##   Godot --path . --resolution 1920x1080 -s tools/units3d/infantry_arp/falls_review.gd -- --out DIR [--only NAME[,NAME…]] [--arm UNIT]
 
 const LOW := [Vector3(0, 3.6, 9.5), Vector3(0, 0.55, 0), 34.0]
 const FALLS := {
@@ -21,5 +21,9 @@ const FALLS := {
 }
 
 
+## The rows, for the arm `--arm` names when one is given.
 func shots() -> Dictionary:
-	return FALLS
+	var args := OS.get_cmdline_user_args()
+	if not args.has("--arm"):
+		return FALLS
+	return str_to_var(var_to_str(FALLS).replace("\"infantry\"", "\"%s\"" % args[args.find("--arm") + 1]))

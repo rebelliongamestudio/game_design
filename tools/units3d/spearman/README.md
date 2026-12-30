@@ -117,6 +117,15 @@ What is weak:
 - The model, not the clips: the back plate's edge at the right arm-hole is ragged, and in `HIT_2` a sliver of cloth still shows at it; the mail sleeve is a spindle 12 cm thick at the elbow whose middle line lies 2 to 3 cm off the bone, so a straight forearm can read as bowed; the hose under a knee plate is pale in the map; the head has no neck under the collar, so a head thrown far back opens the collar; in the crouch the cuirass, one stiff sheet, sinks into the lap.
 - `KNEEL` is a capture of a man looking at the ground: it reads as bowed low more than as prayer.
 
+### Knocked down by horse, and up again
+
+`falls.py` makes the twelve falls and rises of `tools/units3d/infantry_arp/README.md` ("Knocked down and up again") from
+`STANDBY`, `DEFEND` and `BRACE`, for the spearman and the halberdier, on `spearman_rig_07_falls.blend` and
+`halberdier_rig_03_falls.blend`. The pavise and the shaft stay in his hands. On his back he has the pavise over him, its
+foot over the raised knee, and the shaft on the ground at his right; to get up he sets the pavise on its foot at his left
+and leans on it. On his face the pavise lies under his left fist. The guards' grips differ, so in a clip from `DEFEND` or
+`BRACE` the hands shift on the bar and the shaft to `STANDBY`'s and back.
+
 ## The gear
 
 1. `python3 tools/units3d/spearman/gear_maps.py <pictures> <output>` writes the atlas: colour, normal and roughness-metal, 1024 each. The pictures are local, in `assets/3D/model_wip/comfy-out/units/spearman/`; `PICTURES` names them.
@@ -131,7 +140,7 @@ The shaft and its iron shoe are `pole(m, top)`, the part of a polearm a hand hol
 He is installed as the spearman arm's piece, `spearman`: `assets/3D/units/spearman/` (the file, one 2048 atlas in three maps, the realm's mask), `scenes/models/units/spearman.tscn`, and his rows in `army_models.tres`, `realm_tint.tres`, `unit_sounds.tres`, `settle_sounds.tres`, `army_art.csv`, `unit_locomotion.csv` and `units3d.json`. The arm stands beside the infantry.
 
 ```
-/Applications/Blender.app/Contents/MacOS/Blender -b -y spearman_rig_06_skin.blend \
+/Applications/Blender.app/Contents/MacOS/Blender -b -y spearman_rig_07_falls.blend \
   --python tools/units3d/spearman/game_export.py -- ROOT [OUT.json]
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
   --python tools/units3d/spearman/check_glb.py -- ROOT/assets/3D/units/spearman/spearman.glb [OUT.json]

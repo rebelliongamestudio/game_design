@@ -1,7 +1,7 @@
 """The halberdier's game file: the spearman's export (`../spearman/game_export.py`) run on the halberdier's source,
 with his name and his weapon (README beside this file, "The game file").
 
-Source (git-ignored): assets/3D/model_wip/blender_output/units/halberdier/halberdier_rig_02_short.blend, the
+Source (git-ignored): assets/3D/model_wip/blender_output/units/halberdier/halberdier_rig_03_falls.blend, the
 spearman's last rig stage with the halberd on `Weapon` and the blade's turn keyed (`clips.py`). The body's and the
 pavise's pictures lie beside the spearman's source (`_sources()`).
 Works on copies; nothing is saved. With the source open: exec() this file with `__file__` set, then install(ROOT); or
