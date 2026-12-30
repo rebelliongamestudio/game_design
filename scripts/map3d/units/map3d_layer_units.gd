@@ -9,6 +9,8 @@ extends Node3D
 
 ## The camps, the siege engines or the besiegers' tents stand elsewhere: their trodden ground, spots of (x, z, half width) (the grass keeps off it).
 signal camps_stood(spots: PackedVector3Array)
+## What the besiegers have done to the towns' walls, by town: all of them (Map3DSiegeWays).
+signal assaulted(towns: Dictionary[String, Map3DTownAssault])
 
 @export var preview := false: set = set_preview  ## the regiments from the pack alone
 
@@ -41,6 +43,7 @@ var _scouts := Map3DUnitScout.new()  ## the fans of the marching crown units
 var fires := Map3DUnitFires.new()  ## the torches and campfires by night; the Fires layer casts their light
 var _camps := Map3DUnitCamps.new()  ## the camps, those the regiments live in and those left standing
 var _engines := Map3DSiegeEngines.new()  ## the siege engines before the besieged towns
+var _ways := Map3DSiegeWays.new()  ## the sides the besieged towns are gone at from
 var _tents := Map3DSiegeTents.new()  ## the tents behind the besiegers' ranks
 var _sound := Map3DUnitSound.new()  ## the marching pieces' loops
 ## How solid a GHOST's figures stand,
@@ -126,6 +129,7 @@ func apply_battle_snapshot(snapshot: BattleMapView) -> void:
 		did[code] = _battle.action_of(code)
 	_battle.apply_snapshot(snapshot)
 	_engines.apply_rings(snapshot.sieges)
+	_ways.apply_rings(snapshot.sieges)
 	_camps.apply_rings(snapshot.sieges)
 	if ctx != null:
 		for code in _walk.apply_rings(ctx, snapshot.sieges):
@@ -452,6 +456,8 @@ func step(delta: float) -> bool:
 			home.light(repo, _selected.has(code))
 	_engines.step(self, ctx, _walk, pieces, Map3DSiegeEngines.scale_of(ctx, cam))
 	_tents.step(self, ctx, _walk, pieces, Map3DSiegeTents.scale_of(ctx, cam), __cloth_of)
+	if _ways.step(ctx, _walk, _engines.engines):
+		assaulted.emit(_ways.towns)
 	var moved_signs := [_camps.take_moved(), _engines.take_moved(), _tents.take_moved()]
 	if moved_signs.has(true):
 		stir()  # the wood gives way to them, or comes back

@@ -61,6 +61,7 @@ class Works:
 	var origin := Vector3.ZERO
 	var runs: Array[Run] = []
 	var posts: Array[Post] = []
+	var breach: Map3DWallBreach  ## null while the wall is whole
 
 
 	func length() -> float: return runs.reduce(func(sum: float, run: Run) -> float: return sum + run.length(), 0.0)

@@ -504,6 +504,7 @@ A check at the border costs it time, not the war.
 - **The town's card** says all this, whichever side has it (`OccupationCard`): since when, whose it was or who took it, and, in a rebel town, what holding it is worth in the war.
 - **A besieged town's card** says who besieges it, for how long, how many of the ways in are closed, how the walls look and how far the ladders are, for a town of the king's and for one he besieges. A siege between other realms is not told.
 - **The map shows the engines** of such a siege: while the besiegers have any standing, one or two trebuchets are drawn before the walls, on the side where the king sees besiegers.
+- **The map shows the ladders, the storm and the breach** of such a siege. While ladders are made a trestle with a few stands beside the engines; it is full once they are ready. While the town is stormed over its walls the ladders lean on the wall. When the walls are breached a stretch of them is down, and it stays down until the siege is over.
 - **The map shows the besiegers** drawn up round the town, facing it, with their tents behind them (`ART_DIRECTION.md`, "The pieces"). Where they are drawn is a look: the blockade, sight and every distance go by where the kernel has them.
 - **Far out the map marks the town** while a siege of the king's, or of a town of his, stands: a tower in a ring of as many pieces as it has ways in, those that are shut in ink.
 

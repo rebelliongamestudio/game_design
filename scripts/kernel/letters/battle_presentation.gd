@@ -582,6 +582,10 @@ static func __rings(repo: DataRepository, state: GameState, realm: String) -> Ar
 		ring.ways = rec.entries.size()
 		ring.closed = rec.closed_ways()
 		ring.engines = rec.engines_built
+		ring.breached = rec.breach
+		if TownWalls.is_fortified(repo, state, rec.town):
+			ring.ladders = SiegeTactics.ladders_percent(repo, state, rec)
+			ring.scaled = not rec.breach and SiegeStorm.is_under_way(repo, state, id)
 		var seen := Sight.seen_foes(repo, state)
 		ring.besiegers.assign(SiegeGround.stationed(repo, state, id).filter(func(code: String) -> bool:
 			return not Units.is_foe(state, code) or DevMode.on or code in seen))

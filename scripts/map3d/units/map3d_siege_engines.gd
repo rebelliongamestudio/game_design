@@ -1,14 +1,19 @@
 class_name Map3DSiegeEngines
 extends RefCounted
 ## The siege engines before the besieged towns the crown knows of (BattleMapView.Ring). One stands for each engine the
-## besiegers have built, at most map3d_siege_engines_most to a town: they are signs, not a count. Each stands beyond the
+## besiegers have built, at most map3d_siege_engines_most to a town: they are signs, not a count. So does the trestle
+## with their ladders, from the first day's work on them, full once they are ready; during a storm over the walls the
+## ladders are at the wall (Map3DWallLadders) and the trestle is gone. Each stands beyond the
 ## walls beside a besieger's post (Map3DSiegePosts), on open ground clear of him, and throws at the town. It stays where it
 ## was set until it is worn out or the siege is over; the regiments may move round it.
 
 const TURNS: Array[float] = [0.35, -0.35, 0.45, -0.45, 0.6, -0.6, 0.8, -0.8]  ## how far round the ring from a besieger one is set, radians: beside his men, not before them
 const STEPS := 8  ## how many steps of half its length outwards are tried on each side
 
-var engines: Dictionary[String, Map3DSiegeEngine] = {}  ## by key, "engine:<town>:<n>"
+const LADDERS := "ladders:%s:%d"
+const LADDERS_SIDE := 2  ## the trestle looks for its ground after the engines: from the third side on
+
+var engines: Dictionary[String, Map3DSiegeEngine] = {}  ## by key, "engine:<town>:<n>" or LADDERS
 var __rings: Array[BattleMapView.Ring] = []
 var __refused: Dictionary[String, Array] = {}  ## key -> the besiegers' sides no ground was found on
 var __moved := false
@@ -25,6 +30,8 @@ func step(layer: Node3D, ctx: Map3DContext, walk: Map3DUnitWalk, pieces: Diction
 	for ring in __rings:
 		for i in mini(ring.engines, int(LookTables.number("map3d_siege_engines_most"))):
 			wanted["engine:%s:%d" % [ring.town, i]] = ring
+		if ring.ladders > 0 and not ring.scaled:
+			wanted[LADDERS % [ring.town, LADDERS_SIDE]] = ring
 	for key: String in engines.keys():
 		if not wanted.has(key):
 			engines[key].queue_free()
@@ -39,6 +46,9 @@ func step(layer: Node3D, ctx: Map3DContext, walk: Map3DUnitWalk, pieces: Diction
 	if k <= 0.0 or not walk.knows_ground():
 		return
 	for key in wanted:
+		if engines.has(key) and engines[key].kind != __kind_of(key, wanted[key]):
+			__change(layer, ctx, key, __kind_of(key, wanted[key]), k)
+			return
 		if not engines.has(key) and __set_up(layer, ctx, walk, key, wanted[key], k):
 			return
 
@@ -57,7 +67,7 @@ func __set_up(layer: Node3D, ctx: Map3DContext, walk: Map3DUnitWalk, key: String
 	if sides.is_empty() or __refused.get(key, []) == sides:
 		return false
 	var first := int(key.get_slice(":", 2))
-	var engine := Map3DSiegeEngine.make()
+	var engine := Map3DSiegeEngine.make(__kind_of(key, ring))
 	if engine == null:
 		__refused[key] = sides
 		return false
@@ -72,7 +82,7 @@ func __set_up(layer: Node3D, ctx: Map3DContext, walk: Map3DUnitWalk, key: String
 						or not walk.claim_stand(ctx, key, at, room):
 					continue
 				layer.add_child(engine)  # no owner: never saved into the authored scene
-				engine.name = "Engine_%s_%d" % [ring.town, first]
+				engine.name = key.replace(":", "_")
 				engine.lay(at, -way, k, ctx.height_at)
 				engines[key] = engine
 				__moved = true
@@ -80,6 +90,26 @@ func __set_up(layer: Node3D, ctx: Map3DContext, walk: Map3DUnitWalk, key: String
 	engine.free()
 	__refused[key] = sides
 	return false
+
+
+## What stands for `key`, a key of the art table.
+static func __kind_of(key: String, ring: BattleMapView.Ring) -> String:
+	if key.begins_with("engine:"):
+		return Map3DSiegeEngine.KIND
+	return "ladders_ready" if ring.ladders >= 100 else "ladders_begun"
+
+
+## The one of `kind` takes the place of the one that stands for `key`: the ladders are ready.
+func __change(layer: Node3D, ctx: Map3DContext, key: String, kind: String, k: float) -> void:
+	var next := Map3DSiegeEngine.make(kind)
+	if next == null:
+		return
+	var old := engines[key]
+	layer.add_child(next)  # no owner: never saved into the authored scene
+	next.lay(old.at(), old.towards, k, ctx.height_at)
+	next.visible = old.visible
+	old.queue_free()
+	engines[key] = next
 
 
 # --- What the rest of the map asks -------------------------------------------------------

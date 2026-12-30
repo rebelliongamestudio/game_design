@@ -12,10 +12,15 @@ extends Node3D
 ##
 ## A town the crown walls (GameState.town_walls) has the line the bake planned for it (Map3DContext.
 ## wall_line), as far as its work has come (Map3DTownWall.STAGES): each stage is built like any wall and
-## takes the place of the one before once it is laid.
+## takes the place of the one before once it is laid. A wall the besiegers have breached is built anew with its breach
+## (Map3DWallBreach), and whole again when the siege is over; while they storm it, their ladders lean on it
+## (Map3DWallLadders). `assault` says which.
 
 ## A settlement's wall stands; its fires are fires_of(code).
 signal wall_built(code: String)
+## The besiegers have worn other ground at the walls: under all the rubble of the breaches and at the ladders' feet,
+## spots of (x, z, half width) (the grass keeps off it).
+signal ground_worn(spots: PackedVector3Array)
 
 @export var stone: ShaderMaterial
 @export var slate: ShaderMaterial
@@ -40,6 +45,8 @@ var __mats: Array[ShaderMaterial] = []  ## the drawn copies, by Map3DWallMasonry
 var __jobs: Array[Job] = []  ## those being built
 var __landings: Array[Landing] = []  ## those built, on their way to the graphics card
 var __crowned: Dictionary[String, int] = {}  ## the towns the crown walls -> the stage each has reached
+var __assaults: Dictionary[String, Map3DTownAssault] = {}  ## by town
+var __ladders: Dictionary[String, Map3DWallLadders] = {}  ## those that stand; null where the wall has no room for any
 var __settled := false  ## every wall asked for stands or is on its way
 ## What the player waits for, after the houses: the next wall read off the ground and sent to be
 ## built; and the next surface of a built one laid.
@@ -51,17 +58,21 @@ var __laying := FrameWork.new(FrameWork.For.NOW, __lay_step, true)
 class Wall:
 	var bare := false  ## the settlement has no wall
 	var stage := Map3DTownWall.STAGES  ## how far the plain one is up; the carved one never stands behind it
+	var breach := Vector2.ZERO  ## the side it is breached on
 	var plain: MeshInstance3D
 	var carved: MeshInstance3D
 	var fires: Array[Map3DTownFires.Fire] = []
+	var fallen := Vector3.ZERO  ## the ground its breach's rubble lies on
 
 
 class Job:
 	var code := ""
 	var carved := false
 	var stage := Map3DTownWall.STAGES
+	var breach := Vector2.ZERO
 	var crowned := false  ## the crown's own wall, along its own line: a finished one is of the stage of the baked
 	var origin := Vector3.ZERO
+	var fallen := Vector3.ZERO
 	var building: FrameJob  ## null once it is taken or dropped: it holds the job as well
 
 
@@ -134,6 +145,22 @@ func show_burgs(codes: Array, near: Array, houses: Dictionary, eye: Vector2) -> 
 	__apply()
 
 
+## What the besiegers have done to the towns' walls, by town: all of them, each time.
+func assault(towns: Dictionary[String, Map3DTownAssault]) -> void:
+	var stood := not __ladders.is_empty()
+	for code: String in __assaults.keys() + towns.keys():
+		var now: Map3DTownAssault = towns.get(code)
+		if now != null and now.same(__assaults.get(code)):
+			continue
+		__settled = false
+		if __ladders.get(code) != null:
+			__ladders[code].queue_free()
+		__ladders.erase(code)
+	__assaults = towns.duplicate()
+	if stood:
+		__tell_worn()
+
+
 ## Whether the houses are drawn at this zoom at all.
 func set_lod_shown(on: bool) -> void:
 	__lod_shown = on
@@ -149,6 +176,7 @@ func clear() -> void:
 		for mat in __mats:
 			houses_layer.surface_mats.erase(mat)
 	__walls.clear()
+	__ladders.clear()
 	__shown.clear()
 	__near.clear()
 	__close.clear()
@@ -163,6 +191,10 @@ func node_of(code: String) -> MeshInstance3D:
 	if wall == null:
 		return null
 	return wall.carved if wall.carved != null else wall.plain
+
+
+## Test seam: the ladders at a settlement's wall, null for none.
+func ladders_of(code: String) -> Map3DWallLadders: return __ladders.get(code)
 
 
 ## The fires that burn on a settlement's wall; none before it is built.
@@ -224,8 +256,15 @@ func __stages() -> Dictionary[String, int]:
 func __due(code: String) -> int: return __crowned.get(code, Map3DTownWall.STAGES)
 
 
-## Whether `job` builds what its settlement is not to have any more: another stage, or the wall of another reign.
-func __is_past(job: Job) -> bool: return job.stage != __due(job.code) or job.crowned != __crowned.has(job.code)
+## The side `code`'s wall is to be breached on, ZERO for none.
+func __breach_due(code: String) -> Vector2:
+	var assault_on: Map3DTownAssault = __assaults.get(code)
+	return assault_on.way if assault_on != null and assault_on.breached and __due(code) == Map3DTownWall.STAGES else Vector2.ZERO
+
+
+## Whether `job` builds what its settlement is not to have any more: another stage, a breach more or less, or the wall
+## of another reign.
+func __is_past(job: Job) -> bool: return job.stage != __due(job.code) or job.breach != __breach_due(job.code) or job.crowned != __crowned.has(job.code)
 
 
 func __raze(code: String) -> void:
@@ -263,9 +302,11 @@ func __next() -> bool:
 				continue
 			var wall: Wall = __walls.get(code)
 			var stage := __due(code)
-			if carved and wall != null and wall.stage != stage:
+			var breach := __breach_due(code)
+			var is_due := wall != null and wall.stage == stage and (wall.bare or wall.breach == breach)
+			if carved and wall != null and not is_due:
 				continue  # the plain one of that stage comes first
-			if wall != null and wall.stage == stage and (wall.bare or (wall.carved if carved else wall.plain) != null):
+			if is_due and (wall.bare or (wall.carved if carved else wall.plain) != null):
 				continue
 			if in_hand.any(func(j: Job) -> bool: return j.code == code and j.carved == carved and not __is_past(j)):
 				continue
@@ -273,24 +314,49 @@ func __next() -> bool:
 			job.code = code
 			job.carved = carved
 			job.stage = stage
+			job.breach = breach
 			job.crowned = __crowned.has(code)
 			var kept := Map3DAssetCache.wall(__of, code, carved) if __may_keep(code) else null
 			if kept != null:
 				__stand(job, kept)
 				return true
-			var works := Map3DTownWall.works(crown_line(code) if __crowned.has(code) else __of.get(code, []), Map3DTables.all().houses[Map3DTownWall.CURTAIN].footprint_m, ctx.height_at)
-			works = Map3DTownWall.in_building(works, stage)
+			var works := Map3DTownWall.in_building(__works_of(code), stage)
 			if works.runs.is_empty():
 				__walls[code] = Wall.new()
 				__walls[code].bare = true
 				__walls[code].stage = stage
 				continue
+			if breach != Vector2.ZERO:
+				works.breach = Map3DWallBreach.find(works, breach, ctx.height_at)
+				if works.breach != null:
+					job.fallen = works.breach.ground_taken()
 			job.origin = works.origin
 			job.building = FrameJob.new(FrameWork.For.NOW, __Masonry.new(works, carved), __on_built.bind(job), "map3d town wall")
 			job.building.distance = __laying.distance
 			__jobs.append(job)
 			FrameShare.soon(ctx.share, job.building)
 			return true
+	return __set_ladders()
+
+
+## The works of `code`'s wall, read off the ground.
+func __works_of(code: String) -> Map3DTownWall.Works:
+	return Map3DTownWall.works(crown_line(code) if __crowned.has(code) else __of.get(code, []),
+		Map3DTables.all().houses[Map3DTownWall.CURTAIN].footprint_m, ctx.height_at)
+
+
+## Sets the ladders on the next wall that is stormed; false when none lacks them.
+func __set_ladders() -> bool:
+	for code in __shown:
+		if not __assaults.has(code) or not __assaults[code].scaled or __ladders.has(code) or not __walls.has(code):
+			continue
+		var ladders := Map3DWallLadders.against(__works_of(code), __assaults[code].way, ctx.height_at)
+		__ladders[code] = ladders
+		if ladders != null:
+			add_child(ladders)  # no owner: never saved into the authored scene
+			__apply()
+			__tell_worn()
+		return true
 	return false
 
 
@@ -322,7 +388,7 @@ func __lay_step() -> bool:
 
 ## Whether `code`'s masonry is the same in every view: the bake's own line, on the ground of the world itself.
 func __may_keep(code: String) -> bool:
-	return not __crowned.has(code) and not ctx.height_fn.is_valid()
+	return not __crowned.has(code) and __breach_due(code) == Vector2.ZERO and not ctx.height_fn.is_valid()
 
 
 func __stand(job: Job, built: Map3DAssetCache.KeptWall) -> void:
@@ -336,6 +402,10 @@ func __stand(job: Job, built: Map3DAssetCache.KeptWall) -> void:
 		__walls[job.code] = Wall.new()
 	var wall := __walls[job.code]
 	wall.stage = job.stage
+	wall.breach = job.breach
+	if wall.fallen != job.fallen:
+		wall.fallen = job.fallen
+		__tell_worn()
 	if job.carved:
 		wall.carved = node
 	else:
@@ -348,6 +418,17 @@ func __stand(job: Job, built: Map3DAssetCache.KeptWall) -> void:
 	__apply()
 	if not job.carved:
 		wall_built.emit(job.code)
+
+
+func __tell_worn() -> void:
+	var spots := PackedVector3Array()
+	for code in __walls:
+		if __walls[code].fallen != Vector3.ZERO:
+			spots.append(__walls[code].fallen)
+	for code in __ladders:
+		if __ladders[code] != null:
+			spots.append_array(__ladders[code].trodden())
+	ground_worn.emit(spots)
 
 
 func __drawn() -> Array[ShaderMaterial]:
@@ -363,6 +444,9 @@ func __drawn() -> Array[ShaderMaterial]:
 
 
 func __apply() -> void:
+	for code in __ladders:
+		if __ladders[code] != null:
+			__ladders[code].visible = __lod_shown and __shown.has(code)
 	for code in __walls:
 		var wall := __walls[code]
 		var shown := __lod_shown and __shown.has(code)

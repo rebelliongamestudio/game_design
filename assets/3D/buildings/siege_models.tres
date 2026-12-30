@@ -4,11 +4,17 @@
 [ext_resource type="PackedScene" path="res://scenes/models/buildings/tent_long.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/models/buildings/tent_round.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/models/buildings/tent_short.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/models/buildings/ladders_begun.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/models/buildings/ladders_ready.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/models/buildings/scaling_ladder.tscn" id="8"]
 [ext_resource type="Script" uid="uid://rxtlmpvmfekl" path="res://scripts/common/art/art_table.gd" id="2"]
 
 [resource]
 script = ExtResource("2")
 art = Dictionary[String, Resource]({
+"ladders_begun": ExtResource("6"),
+"ladders_ready": ExtResource("7"),
+"scaling_ladder": ExtResource("8"),
 "tent_long": ExtResource("3"),
 "tent_round": ExtResource("4"),
 "tent_short": ExtResource("5"),
