@@ -156,7 +156,8 @@ func test_legacy_restore_keeps_transaction_cursor_and_defers_assault() -> void:
 	s.ai_hosts[host].extra["siege_progress"] = 250
 	s.ai_hosts[host].extra["siege_days"] = 4
 	s.ai_hosts[host].extra["assault"] = 1
-	s.day_resolution = DayResolution.of_saved({"phase": "battles", "battle_index": 2, "consumed_tokens": ["known"]})
+	s.day_resolution = DayResolution.begin(s.day, false)
+	s.day_resolution.consumed_tokens = ["known"]
 	var cursor := s.day_resolution.to_dict()
 	EnemyHostMarch.ensure_deployments(repo, s)
 	assert_eq(s.day_resolution.to_dict(), cursor)

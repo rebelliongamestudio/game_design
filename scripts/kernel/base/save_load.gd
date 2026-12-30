@@ -2,7 +2,8 @@ class_name SaveLoad
 extends RefCounted
 
 ## Why the last load_game returned null: "missing", "corrupt" (the file is there and cannot be
-## read as a save), "outdated" (older than GameState.MIN_SAVE_VERSION) or "newer" (newer than
+## read as a save), "outdated" (older than GameState.MIN_SAVE_VERSION,
+## or saved in the middle of a day of a kind no longer played, DayResolution.is_outdated) or "newer" (newer than
 ## GameState.SAVE_VERSION); "" after a good load. A load never writes the file.
 static var last_error := ""
 
@@ -35,8 +36,9 @@ static func load_game(path: String) -> GameState:
 	if version > GameState.SAVE_VERSION:
 		last_error = "newer"
 		return null
-	last_error = ""
-	return GameState.from_dict(parsed)
+	var state := GameState.from_dict(parsed)
+	last_error = "outdated" if state.day_resolution != null and state.day_resolution.is_outdated() else ""
+	return state if last_error == "" else null
 
 static func state_hash(state: GameState) -> String:
 	var canonical := JSON.stringify(state.to_dict(), "", true, true)

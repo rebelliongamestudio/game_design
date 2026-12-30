@@ -131,8 +131,6 @@ func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
 	if not custody.is_ok():
 		return Day.stopped(custody.error)
 	last_month_report = null
-	if state.day_resolution != null and state.day_resolution.is_legacy():
-		return _resolve_legacy_day(state)
 	if state.day_resolution == null:
 		var reorg := MilitaryReorganization.reconcile(data, state)
 		if not reorg.is_ok():
@@ -405,13 +403,6 @@ func _resolve_battles(state: GameState, in_parts := false) -> Progress:
 			if not __march_on(state, in_parts):
 				return Progress.new(Progress.RUNNING)
 			__open_substep(state)
-		if state.day_resolution.protocol_version == 3:
-			for battle_id in state.day_resolution.substep_battle_ids:
-				if battle_id in state.day_resolution.acknowledged_encounters:
-					continue
-				if state.day_resolution.pending_decision.is_empty():
-					DayResolution.edit_of(state).block_on_encounter(battle_id)
-				return Progress.new(Progress.BLOCKED, state.day_resolution.pending_decision)
 		if state.day_resolution.battle_step != "fighting":
 			var ids: Array[int] = []
 			for battle: Battle in state.battles:
@@ -534,179 +525,6 @@ func __keep_battle_events(today: DayResolution, battle_events: Array[BattleNews]
 		recorded.substep_index = today.substep_index
 		today.journal.battles.append(recorded)
 
-
-## A day an older save began without a protocol, by its own phases (DayResolution.LEGACY_PHASES).
-func _resolve_legacy_day(state: GameState) -> Day:
-	if state.day_resolution.phase == "prepare":
-		var done := _before_battles(state)
-		__capture_day(state)
-		var contacts := BattleDay.prepare_day(data, state)
-		var today := DayResolution.edit_of(state)
-		today.journal.works = done
-		today.journal.battles = contacts
-		today.battle_ids.assign(state.battles.map(func(b: Battle) -> int: return b.id))
-		today.battle_ids.sort()
-		today.phase = "encounters"
-	if state.day_resolution.phase == "encounters":
-		var today := DayResolution.edit_of(state)
-		for event in today.journal.battles:
-			if event.kind != BattleNews.START:
-				continue
-			var token := "%d:encounter:%d" % [today.day, event.battle_id]
-			if token in today.consumed_tokens:
-				continue
-			today.pending_decision = {"token": token, "kind": "encounter",
-				"battle_id": event.battle_id, "choices": ["continue"], "selected": ""}
-			return Day.blocked(today)
-		today.pending_decision = {}
-		today.phase = "battles"
-	if state.day_resolution.phase == "battles":
-		while state.day_resolution.battle_index < state.day_resolution.battle_ids.size():
-			var id := state.day_resolution.battle_ids[state.day_resolution.battle_index]
-			if _offer_battle_event(state, id).status == Progress.BLOCKED:
-				return Day.blocked(state.day_resolution)
-			var step := BattleDay.step(data, state, id)
-			if not step.is_ok():
-				return Day.stopped(step.error)
-			var today := DayResolution.edit_of(state)
-			today.journal.battles.append_array(step.events)
-			today.battle_index += 1
-		BattleSystem.finish_day(data, state)
-		DayResolution.edit_of(state).phase = "finish"
-	__restore_day(state.day_resolution.journal)
-	_after_battles(state)
-	__capture_day(state)
-	var report: TickReport = null
-	if state.day_resolution.month_end:
-		report = _settle_month(state)
-		report.finished_works = state.day_resolution.journal.works.duplicate(true)
-	else:
-		state.day += 1
-	return __end_day(state, state.day_resolution.day, report)
-
-
-func __capture_day(state: GameState) -> void:
-	var journal := DayResolution.edit_of(state).journal
-	journal.arrivals = day_arrivals.duplicate(true)
-	journal.couriers = day_couriers.duplicate(true)
-	journal.supply = day_supply.duplicate(true)
-	journal.conduct = day_conduct.duplicate(true)
-	journal.host_events = HostNews.copy_of(day_ai)
-	journal.sieges = WarNews.copies_of(day_siege)
-	journal.raids = day_raid.duplicate(true)
-
-
-## The day `state.day` ends (the date shown
-## is the day being played, and all of it happens as that day ends): works
-## step, the columns march, the couriers ride, the host eats. Returns the
-## works finished.
-func _before_battles(state: GameState) -> Array:
-	day_supply = []
-	day_conduct = []
-	day_siege = []
-	day_raid = []
-	var done := __work_day(state)
-	# A day on the road for every regiment under a march order.
-	# The arrivals go on day_arrivals rather than into the
-	# return value, which is the finished WORKS and is asserted as such by
-	# tests/kernel/month/test_tick_engine.gd.
-	day_arrivals = ArmyMarch.untold_arrivals(data, state, ArmyMarch.march_day(data, state))
-	# A seat whose town has fallen is cleared.
-	ArmyGround.reconcile(data, state)
-	# A province or a camp the realm lost, or a camp left empty, forgets its
-	# laws.
-	CampLaws.reconcile(data, state)
-	# The couriers ride AFTER the columns march (a one-day
-	# courier arrives as the day ENDS): he reaches the column where its day
-	# left it, and the order he delivers is marched on from tomorrow.
-	day_couriers = CourierArrivals.ride_day(data, state)
-	# The raider realm's hosts, ONCE
-	# a day: after the march and the couriers, so a host reads the places and
-	# the garrisons the day's battles will read; BEFORE the battles, so a column
-	# that marched into a garrisoned town's reach today has put its host in
-	# SIEGE before the contacts are taken. step_day (the meal, retreat, arrival,
-	# the columns sent on) then think_day the same day, so a host that set out
-	# or stood aside today chooses before its columns march tomorrow.
-	day_ai = EnemyAi.step_day(data, state)
-	day_ai.append_array(EnemyAi.think_day(data, state))
-	for m in EnemyAi.warnings(data, state):
-		MissiveLog.add(data, state, m)
-	var news := MissiveWriter.host_news(data, state, day_ai)
-	if news != null:
-		MissiveLog.add(data, state, news)
-	# The scouts' and contact letters, once a day after the hosts have moved and before the battles: a
-	# foe at hand of a column of ours is told BEFORE the battle letter that its
-	# contact may start.
-	BorderWatch.day(data, state)
-	Sight.scout_day(data, state)
-	return done
-
-
-func _after_battles(state: GameState) -> void:
-	# The sieges' day right AFTER the battles, once: an assault is that day's
-	# town battle, and its outcome moves the siege. The siege's news rides in
-	# the same battle letter, after the fighting.
-	day_siege = HostSieges.settle_day(data, state, day_battles)
-	# The raids' day right after the sieges, once: a host the day's battles
-	# beat pays its spoils, a raiding host takes its day (a siege whose
-	# garrison left has just turned its host RAID), one that stripped its manor
-	# sets out again. Its own events (TickEngine.day_raid); its news rides in
-	# the same battle letter, after the siege's.
-	day_raid = RaidSystem.settle_day(data, state, day_battles)
-	# A line held another day, read after the stances have settled.
-	CampSystem.finish_day(data, state, state.absolute_day())
-	ArmyTraining.camp_day(data, state)
-	# the sieges' and the raids' mode changes (HostMind.set_mode's host_mode
-	# events) join the day's record of the hosts; their news is the battle letter's
-	day_ai.append_array(HostNews.among(day_siege))
-	day_ai.append_array(HostNews.of_rows(day_raid.filter(func(e: Dictionary) -> bool: return e.has("type"))))
-	BattleLetters.route(data, state, day_battles + SiegeSystem.battles_called_off(day_siege),
-		SiegeSystem.news(day_siege), RaidSystem.news(day_raid))
-	SiegeLetters.route(data, state, day_siege)
-	TownLetters.route(data, state, day_siege)
-	# The crown's sight, once a day
-	# when every column has marched and fought: the rumour's host ghost on its
-	# day, each foe the crown sees refreshed where it stands, the stale and
-	# the destroyed forgotten.
-	Sight.update(data, state)
-	# The supply lines' day: the towns
-	# refill their garrisons, the wagons roll, before the host eats.
-	# a supply warrant a courier delivered today sets its wagons out: said first
-	day_supply = SupplyLines.delivered_events(day_couriers)
-	__supply = SupplyToday.new()
-	day_supply.append_array(SupplyLines.day_step(data, state, __supply))
-	# The host eats a day of its month.
-	ArmyStores.eat_day(data, state, __supply)
-	var foes_food := EnemyHostMarch.eat_day(data, state) + EnemyFood.from_spies(day_couriers) + EnemyFood.note_day(data, state)
-	var food_news := MissiveWriter.host_news(data, state, foes_food)
-	if food_news != null:
-		MissiveLog.add(data, state, food_news)
-	day_ai.append_array(foes_food)
-	# A hungry host loses heart every day.
-	ArmyStores.hunger_day(data, state, __supply)
-	# Living off the land and desertion: after the meal, so the warnings below
-	# read what foraging left.
-	day_conduct = ArmyConduct.day_step(data, state, __supply)
-	# Assembly completes at the day-end; the new unit first acts tomorrow.
-	RecruitmentSystem.step_day(data, state)
-	# The day's supply warnings, read off what the host has left after eating.
-	day_supply.append_array(SupplyLines.warn_day(data, state, __supply))
-	# The month's economy is computed a bucket a day.
-	RealmEconomy.step_day(data, state)
-	HouseMen.step_day(data, state)
-	# a foreign host across the border drops its realm's standing
-	ForeignCourts.step_day(data, state)
-	ArmyPay.step_day(data, state)
-	# after the day's pay, so the last free day is still the house's
-	HouseLevies.step_day(data, state)
-	# a house's unpaid regiment held by a battle goes home the day it is free
-	ArmyPay.unpaid_leave(data, state)
-	Companies.step_day(data, state)
-	Revolts.step_day(data, state)
-	__bring_defeat(state)
-	# day_supply holds all of the day's supply news now
-	ArmyLetters.file(data, state, day_supply + day_conduct)
-	Inquiries.step_day(data, state)
 
 ## A war lost today has its scene today.
 func __bring_defeat(state: GameState) -> void:

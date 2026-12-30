@@ -124,7 +124,7 @@ func test_invalid_counts_commander_and_unfinished_journal_refuse_atomically() ->
 		var before := SaveLoad.state_hash(state)
 		assert_false(RecruitmentSystem.recruit(repo, state, bad).is_ok(), str(patch))
 		assert_eq(SaveLoad.state_hash(state), before)
-	state.day_resolution = DayResolution.of_saved({"phase": "battles"})
+	state.day_resolution = DayResolution.begin(9, false)
 	var before := SaveLoad.state_hash(state)
 	assert_false(RecruitmentSystem.recruit(repo, state, request).is_ok())
 	assert_eq(SaveLoad.state_hash(state), before)
