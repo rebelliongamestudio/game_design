@@ -158,7 +158,7 @@ func test_called_off_battle_freezes_and_can_be_delivered() -> void:
 	BattleRetreat.call_off(state, 53, repo)
 	assert_eq(state.battles.size(), 0)
 	assert_eq(BattleRecord.find(state, 53).outcome.why, "called_off")
-	var told := LettersNews.of_the_day(state).called_off
+	var told := LettersListener.of_the_day(state).called_off
 	assert_eq(told.size(), 1, "the letters hear of it")
 	var payload := MissiveWriter.king_report_payload(repo, state, told)
 	assert_eq(payload.details.battle_id, 53)

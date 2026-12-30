@@ -78,7 +78,7 @@ static func hosts_tell(s: GameState, run: Callable) -> Array[HostNews]:
 ## What the letters have heard of the enemy's hosts and not told yet; their inbox is empty then.
 static func hosts_told(s: GameState) -> Array[HostNews]:
 	var out: Array[HostNews] = []
-	for news in NewsBus.collect(s, LettersNews.NAME):
+	for news in NewsBus.collect(s, LettersListener.NAME):
 		if news is HostTold:
 			out.append((news as HostTold).what)
 	return out

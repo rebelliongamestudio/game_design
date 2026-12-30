@@ -1,6 +1,7 @@
-class_name OutsideNews
+class_name OutsideListener
 extends NewsListener
-## What is told outside the kernel hears of here (NewsRegister), and goes out as the day is over (DayEvents).
+## What the screens are told of (NewsRegister): it goes out of the kernel as the day is over (DayEvents). The one listener
+## that is no subject's, and so has a name of its own.
 
 const NAME := "outside"
 

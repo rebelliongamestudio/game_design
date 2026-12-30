@@ -11,8 +11,8 @@ enum Teller { NOBODY, BATTLE, CAPITAL, SIEGE, TOWN }
 ## Writes the letters of the day. `battles`, `sieges` and `raids` are the day's lists in the order things came. The rest
 ## is in the letters' inbox, which is read here and nowhere else. Returns what was in it.
 static func write(repo: DataRepository, state: GameState, battles: Array[BattleNews], sieges: Array[WarNews],
-		raids: Array[WarNews]) -> LettersNews.Heard:
-	var heard := LettersNews.of_the_day(state)
+		raids: Array[WarNews]) -> LettersListener.Heard:
+	var heard := LettersListener.of_the_day(state)
 	var word := MissiveWriter.host_news(repo, state, heard.of_hosts)
 	if word != null:
 		MissiveLog.add(repo, state, word)

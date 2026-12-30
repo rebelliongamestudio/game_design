@@ -264,14 +264,14 @@ func test_a_commit_brings_what_the_woken_wrote() -> void:
 
 ## An inbox is empty once it is read, so a subject of the game's says when it was given news it has no use for.
 func test_the_games_subjects_report_a_kind_they_were_never_taught() -> void:
-	NewsBus.use(NewsTable.new([RaidListener, StoryNews, LettersNews, OutsideNews], {LineCut: {RaidListener: NewsTable.ON_TURN,
-		StoryNews: NewsTable.ON_TURN, LettersNews: NewsTable.ON_TURN, OutsideNews: NewsTable.ON_TURN}}))
+	NewsBus.use(NewsTable.new([EnemyListener, CouncilListener, LettersListener, OutsideListener], {LineCut: {EnemyListener: NewsTable.ON_TURN,
+		CouncilListener: NewsTable.ON_TURN, LettersListener: NewsTable.ON_TURN, OutsideListener: NewsTable.ON_TURN}}))
 	_post(LineCut.new())
-	RaidListener.units_left(state)
-	StoryNews.of_battles(state)
-	LettersNews.of_the_day(state)
-	OutsideNews.battles_over(state)
-	assert_eq(faults, ["raids", "story", "letters", "outside"].map(func(who: String) -> String:
+	EnemyListener.units_left(state)
+	CouncilListener.of_battles(state)
+	LettersListener.of_the_day(state)
+	OutsideListener.battles_over(state)
+	assert_eq(faults, ["enemy", "council", "letters", "outside"].map(func(who: String) -> String:
 		return "%s is given LineCut and does nothing with it" % who))
 
 

@@ -181,7 +181,7 @@ func __run_phases(state: GameState, parts: int) -> Day:
 
 ## The day is over: what it leaves to tell.
 func __end_day(state: GameState, ended: int, report: TickReport) -> Day:
-	battles_over = OutsideNews.battles_over(state)
+	battles_over = OutsideListener.battles_over(state)
 	var over := state.day_resolution
 	state.day_resolution = null
 	ArmyGroups.let_go(data, state)
@@ -556,7 +556,7 @@ var day_conduct: Array[RegimentNews] = []
 ## battle report.
 var day_battles: Array[BattleNews] = []
 
-## The battles that ended in the last day, for whoever is told outside the kernel (OutsideNews). Never saved.
+## The battles that ended in the last day, for whoever is told outside the kernel (OutsideListener). Never saved.
 var battles_over: Array[BattleNews] = []
 
 ## The sieges' events of the last day (HostSieges.settle_day), the quiet

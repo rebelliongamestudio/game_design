@@ -1,8 +1,8 @@
-class_name RaidListener
+class_name EnemyListener
 extends NewsListener
-## What the raids hear of (NewsRegister): a host whose columns were driven from a battle pays its spoils (RaidSystem).
+## What the enemy's hosts hear of (NewsRegister): a host whose columns were driven from a battle pays its spoils (RaidSystem).
 
-const NAME := "raids"
+const NAME := "enemy"
 
 
 func subject() -> String:

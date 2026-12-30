@@ -36,7 +36,7 @@ const __AT_WORK := [HostMind.MODE_SIEGE, HostMind.MODE_RAID, HostMind.MODE_HOLD]
 
 ## Once a day, after the day's battles and raids.
 static func settle_day(repo: DataRepository, state: GameState) -> void:
-	var heard := StoryNews.of_battles(state)
+	var heard := CouncilListener.of_battles(state)
 	__note_what_they_did(state, heard.over)
 	__note_lost_fields(repo, state, heard)
 	for h: String in HostMind.hosts_in(repo, state, RaidHost.ROLE_RAIDER):
@@ -94,7 +94,7 @@ static func __note_what_they_did(state: GameState, over: Array[BattleNews.Over])
 ## Marks every host that lost a battle ended today: a column of it left the
 ## battle, routed or withdrawing, and the other side kept the field (__field_kept_by). Who kept it is
 ## noted for any such field, `field_lost_day` only for one the host was beaten on.
-static func __note_lost_fields(repo: DataRepository, state: GameState, heard: StoryNews.Heard) -> void:
+static func __note_lost_fields(repo: DataRepository, state: GameState, heard: CouncilListener.Heard) -> void:
 	var ends: Dictionary[int, BattleNews.Over] = {}
 	for e in heard.over:
 		ends[e.battle_id] = e
