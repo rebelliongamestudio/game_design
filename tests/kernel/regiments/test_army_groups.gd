@@ -1,8 +1,9 @@
 extends GutTest
 ## Armies as selection groups: forming,
-## names from data, one group per regiment, dissolving, the day's reconcile
+## names from data, one group per regiment, dissolving, who leaves as a day ends
 ## and the save round-trip.
 const SuiteData := preload("res://tests/suite_data.gd")
+const People := preload("res://tests/fixtures/military_people.gd")
 var repo: DataRepository
 var state: GameState
 var land: Array = []
@@ -66,14 +67,60 @@ func test_disband() -> void:
 	assert_false(ArmyGroups.disband(repo, state, id, "test"))
 
 
-func test_destroyed_member_drops_out_on_reconcile() -> void:
+## A unit that is emptied leaves its group when the day is over (ArmyGroups.let_go), and a group left with one dissolves.
+func test_an_emptied_member_leaves_at_the_days_end() -> void:
+	var id := ArmyGroups.form(repo, state, [land[0], land[1], land[2]], "test").id
+	_kill(land[2], MilitaryRoster.living(state, land[2]) - 1)
+	ArmyGroups.let_go(repo, state)
+	assert_eq(ArmyGroup.find(state, id).members.size(), 3, "one man is left")
+	_kill(land[2], 1)
+	assert_eq(ArmyGroup.find(state, id).members.size(), 3, "not before the day is over")
+	ArmyGroups.let_go(repo, state)
+	assert_eq(ArmyGroup.find(state, id).members, [land[0], land[1]] as Array[String])
+	assert_does_not_have(state.to_dict(), "news_box", "read, and gone")
+	_kill(land[1], MilitaryRoster.living(state, land[1]))
+	ArmyGroups.let_go(repo, state)
+	assert_true(state.army_groups.is_empty(), "a group left with one dissolves")
+
+
+func test_a_regiment_its_house_calls_home_leaves() -> void:
+	var id := ArmyGroups.form(repo, state, [land[0], land[1], land[2]], "test").id
+	_give_to_a_house(land[2])
+	Regiment.edit_of(state, land[2]).house_service.service = Regiment.Service.new(state.absolute_day())
+	ArmyGroups.let_go(repo, state)
+	assert_eq(ArmyGroup.find(state, id).members.size(), 3, "it serves")
+	assert_eq(HouseLevies.send_home(repo, state, Regiment.of(state, land[2]).house_service.house, [land[2]], false), [land[2]])
+	ArmyGroups.let_go(repo, state)
+	assert_eq(ArmyGroup.find(state, id).members, [land[0], land[1]] as Array[String])
+
+
+## News of a unit is of what has happened: it is looked at again when it is read.
+func test_one_that_serves_the_king_again_by_then_stays() -> void:
+	var id := ArmyGroups.form(repo, state, [land[0], land[1]], "test").id
+	NewsBus.post(repo, state, UnitLeftService.of(land[0]))
+	ArmyGroups.let_go(repo, state)
+	assert_eq(ArmyGroup.find(state, id).members.size(), 2)
+
+
+## An earlier save has no news of a member lost since the day began: it is looked for as the save is loaded.
+func test_reconcile_finds_them_without_news() -> void:
 	var id := ArmyGroups.form(repo, state, [land[0], land[1], land[2]], "test").id
 	state.regiments.erase(land[2])
-	MilitaryReorganization.reconcile(repo, state)
+	ArmyGroups.let_go(repo, state)
+	assert_eq(ArmyGroup.find(state, id).members.size(), 3)
+	ArmyGroups.reconcile(repo, state)
 	assert_eq(ArmyGroup.find(state, id).members, [land[0], land[1]] as Array[String])
-	state.regiments.erase(land[1])
-	MilitaryReorganization.reconcile(repo, state)
-	assert_true(state.army_groups.is_empty(), "a group left with one dissolves")
+
+
+func _kill(code: String, men: int) -> void:
+	for from: String in ["fit", "wounded"]:
+		var some := mini(men, People.count(state, code, from))
+		assert_true(People.move(repo, state, code, from, "dead", some, "killed:%s:%s:%d" % [code, from, men]).is_ok())
+		men -= some
+
+
+func _give_to_a_house(code: String) -> void:
+	Regiment.edit_of(state, code).house_service.house = HouseContract.houses(repo, state)[0]
 
 
 func test_split_leaves() -> void:

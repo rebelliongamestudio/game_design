@@ -464,6 +464,7 @@ func __load_campaign(path: String) -> Result:
 			MapPackLoader.load_map(data, previous_map)
 		__last_error_detail = personnel.error
 		return Result.PERSONNEL
+	ArmyGroups.reconcile(data, loaded)
 	var organization := MilitaryReorganization.reconcile(data, loaded)
 	if not organization.is_ok():
 		if data.map_id != previous_map:
