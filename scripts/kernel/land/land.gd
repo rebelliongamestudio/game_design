@@ -127,8 +127,9 @@ func manor(cell: int) -> Manor:
 
 ## The realm that has the province `code`, "" for none.
 func realm_of(code: String) -> String:
-	var here := province(code)
-	return realms[here.parent - Place.REALM].code if here != null and here.parent != Place.NONE else ""
+	var id: int = map.province_ids.get(code, Place.NONE) if map != null else __id({}, code)
+	var realm := provinces[id - Place.PROVINCE].parent if id > 0 else Place.NONE
+	return realms[realm - Place.REALM].code if realm > 0 else ""
 
 
 ## The provinces of `realm`, in the map's order.
@@ -152,9 +153,13 @@ func realms_with_land() -> Array[String]:
 
 ## The province the manor `cell` lies in, "" for the wildlands and for a cell that is no manor.
 func province_of(cell: int) -> String:
-	var here := manor(cell)
-	var id := __province_id(here) if here != null else Place.NONE
-	return provinces[id - Place.PROVINCE].code if id != Place.NONE else ""
+	var id: int = map.manor_ids.get(cell, Place.NONE) if map != null else __id({}, cell)
+	if id <= 0:
+		return ""
+	var above := manors[id - Place.MANOR].parent
+	if above >= Place.TOWN:
+		above = towns[above - Place.TOWN].parent
+	return provinces[above - Place.PROVINCE].code if above > 0 else ""
 
 
 ## The manors of the province `code`, by cell; of "" those of the wildlands. Read it, never write it.
@@ -193,8 +198,11 @@ func province_of_town(code: String) -> String:
 
 
 ## The realm whose land the town stands on, whoever has taken it by arms (MapOwnership.town_holder).
-func realm_of_town(code: String) -> String:
-	return realm_of(province_of_town(code))
+func realm_of_town(code: String) -> String:   # the question a day asks most, a thousand times: one walk up, no call a step
+	var id: int = map.town_ids.get(code, Place.NONE) if map != null else __id({}, code)
+	var above := towns[id - Place.TOWN].parent if id > 0 else Place.NONE
+	var realm := provinces[above - Place.PROVINCE].parent if above > 0 else Place.NONE
+	return realms[realm - Place.REALM].code if realm > 0 else ""
 
 
 ## The towns of the province `code`, the largest first, a tie to the earlier code.
