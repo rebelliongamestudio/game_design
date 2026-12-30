@@ -5,8 +5,6 @@ extends StateRecord
 ## (docs/architecture/KERNEL_INTERNALS.md §4): read it with `of`, write it on the one `edit_of`
 ## hands out. The rules: docs/design/ECONOMY_SYSTEM.md §4, §5.
 
-const ALWAYS: Array[String] = ["purse", "unpaid", "memory", "enemy_days", "log"]
-const SOMETIMES: Array[String] = ["summons"]
 
 ## The kinds of a line of its log. The line's number is points of regard for MEMORY, else gold.
 const MEMORY := "memory"
@@ -27,20 +25,13 @@ var memory := 0
 var enemy_days := 0
 ## Its newest lines, each with its kind (HouseContract.log_line).
 var log: Array[Change.Entry] = []
+@export_group(UNLESS_AT_REST)
 ## The king's last call for its men; null before the first.
 var summons: Summons = null
 
 
 func _init(p_purse := 0) -> void:
 	purse = p_purse
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 func _new_part(_field: String) -> StateRecord:
@@ -88,7 +79,6 @@ static func __of_one_kind(row: Dictionary) -> Dictionary:
 ## A summons (HouseSummons): when it rode, what the house answered and what came of it.
 class Summons:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["sent_day", "regiments", "answer", "answered_day", "shield_gold", "countered", "sent_early"]
 
 	var sent_day := -1
 	## The regiments asked for; none for every one that is free.
@@ -103,15 +93,9 @@ class Summons:
 	## Whether the house has been thanked for men sent home before their free days ended.
 	var sent_early := false
 
-
 	func _init(p_sent_day := -1, p_regiments: Array = []) -> void:
 		sent_day = p_sent_day
 		regiments.assign(p_regiments)
-
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
 
 	func is_answered() -> bool:
 		return answer != ""

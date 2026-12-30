@@ -9,7 +9,6 @@ extends StateRecord
 ## (docs/architecture/KERNEL_INTERNALS.md §4). An absent key is not an error: get_trust derives it on demand, which keeps
 ## the save small and lets pre-feature saves work untouched.
 
-const ALWAYS: Array[String] = ["value", "log"]
 
 var value := 0.0  ## 0..100
 var log: Array[Change.Entry] = []  ## every change, each with its reason
@@ -17,10 +16,6 @@ var log: Array[Change.Entry] = []  ## every change, each with its reason
 
 func _init(p_value := 0.0) -> void:
 	value = p_value
-
-
-func _always() -> Array[String]:
-	return ALWAYS
 
 
 func move(delta: float, reason: Variant, tick: int) -> void:
@@ -33,12 +28,14 @@ func move(delta: float, reason: Variant, tick: int) -> void:
 static func key(speaker: String, listener: String) -> String:
 	return speaker + ">" + listener
 
+
 ## Derivation: a listener trusts a speaker in proportion to how they feel
 ## about them. clamp(50 + sentiment(listener -> speaker) / 2, 0, 100).
 static func derive(data: DataRepository, state: GameState, speaker: String,
 		listener: String) -> float:
 	var base := data.bal("source_trust_default")
 	return clampf(base + Tie.feeling(state, listener, speaker) / 2.0, 0.0, 100.0)
+
 
 ## Seeds every derived pair. Optional — get_trust derives on demand — but a
 ## campaign calls it so the opening values are visible in the save.
@@ -48,12 +45,14 @@ static func init_from_relationships(data: DataRepository, state: GameState) -> D
 		out[key(tie.to, tie.from)] = SourceTrust.new(derive(data, state, tie.to, tie.from))
 	return out
 
+
 static func get_trust(data: DataRepository, state: GameState, speaker: String,
 		listener: String) -> float:
 	var k := key(speaker, listener)
 	if state.source_trust.has(k):
 		return state.source_trust[k].value
 	return derive(data, state, speaker, listener)
+
 
 ## Moves trust and logs why. A reason is mandatory, same rule as
 ## Character.change_opinion and RelationshipGraph.adjust.

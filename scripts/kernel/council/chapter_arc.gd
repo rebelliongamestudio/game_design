@@ -5,8 +5,8 @@ extends StateRecord
 ## holds arc_id -> ChapterArc; only ChapterArcs writes it. What happened in a scene is a flag, and
 ## the rules of data/story/ read it: it is not kept here a second time.
 
-const SOMETIMES: Array[String] = ["months_held", "outcome", "tick", "reason", "told", "stage", "moves"]
 
+@export_group(UNLESS_AT_REST)
 ## outcome -> the months in a row one of its rules has held, for those that need a run.
 var months_held: Dictionary[String, int] = {}
 var outcome := ""          # an outcome of the arc's rules; "" while the story is open
@@ -15,14 +15,6 @@ var reason: Dictionary = {}   # the message that says why
 var told := 0              # the month its ending went before the council as a scene, 0 before
 var stage := ""            # the stage it has come to as far as the king knows; "" before it opens
 var moves: Array[ArcMove] = []   # oldest first, those from before it opened with them
-
-
-func _always() -> Array[String]:
-	return []
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 ## The one of `state` to write.

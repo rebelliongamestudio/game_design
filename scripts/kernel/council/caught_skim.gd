@@ -5,7 +5,6 @@ extends StateRecord
 ## keeps them by man. Made once and never written. A StateRecord
 ## (docs/architecture/KERNEL_INTERNALS.md §4).
 
-const ALWAYS: Array[String] = ["who", "flow", "day", "amount"]
 
 var who := ""
 var flow := ""  ## the flow whose books were read (Governance)
@@ -18,10 +17,6 @@ func _init(p_who := "", p_flow := "", p_day := 0, p_amount := 0) -> void:
 	flow = p_flow
 	day = p_day
 	amount = p_amount
-
-
-func _always() -> Array[String]:
-	return ALWAYS
 
 
 ## As the save keeps them: man -> [{flow, day, amount}].
