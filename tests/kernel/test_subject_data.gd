@@ -133,7 +133,7 @@ func test_nothing_reads_what_a_later_subject_keeps() -> void:
 
 ## What the scripts of `code` (path -> source) that stand before `place` read of the `fields` of `state.<subject>`:
 ## "<class>" by itself, "<class> -> <class>.<function>" through a function of one that may read it. Followed are a call of
-## the script's own, of a class (`new` is its `_init`), and of an object's method where the line hands on `state` itself, which
+## the script's own, of a class (`new` is its `_init`), and of an object's method that is handed `state` itself, which
 ## may be the method of that name of any class. A class inside another goes by the outer one's name, and what a class
 ## inherits counts as its own. So functions of one name are one: it may tell too much.
 ## Not followed is a function handed on as a value (`HostMind.of.bind(state)`), or a method that is handed the state by another name.
@@ -209,7 +209,7 @@ static func __calls_in(body: String, own: String, classes: Dictionary[String, in
 	for m in RegEx.create_from_string("(?:(?<![.\\w])([A-Z]\\w*)(?:\\.[A-Z]\\w*)*\\.|(?<![.\\w]))([a-z_]\\w*)\\(").search_all(body):
 		out.append("%s.%s" % [m.get_string(1) if classes.has(m.get_string(1)) else own,
 			"_init" if m.get_string(2) == "new" else m.get_string(2)])
-	for m in RegEx.create_from_string("(?:(?<!\\w)[a-z_]\\w*|[)\\]])\\.([a-z_]\\w*)\\((?=[^\\n]*\\bstate[,)])").search_all(body):
+	for m in RegEx.create_from_string("(?:(?<!\\w)[a-z_]\\w*|[)\\]])\\.([a-z_]\\w*)\\((?=(?:[^()\\n]|(\\((?:[^()\\n]|(?2))*\\)))*?\\bstate[,)])").search_all(body):
 		out.append("*." + m.get_string(1))
 	return out
 
@@ -240,7 +240,8 @@ func test_the_scan_follows_a_function() -> void:
 			["HostMind.new(state)", ["HostDepots -> HostMind._init"]],
 			["HostMind.handed_down(state)", ["HostDepots -> HostMind.handed_down"]],
 			["mind.day_of(state)", ["HostDepots -> HostMind.day_of"]],
-			["HostMind.at()", []], ["mind.at()", []], ["at(state)", []], ["mind.day_of(state.day)", []]]:
+			["HostMind.at()", []], ["mind.at()", []], ["at(state)", []], ["mind.day_of(state.day)", []], ["mind.day_of(at(state))", []],
+			["mind.day_of(at(at(1)), state)", ["HostDepots -> HostMind.day_of"]]]:
 		var found := Array(read[1], TYPE_STRING, "", null)
 		for body: String in ["static func f(state: GameState) -> int:\n\treturn %s\n",
 				"class First:\n\tstatic func f(state: GameState) -> int:\n\t\treturn %s\n\nfunc g() -> void:\n\tpass\n",
