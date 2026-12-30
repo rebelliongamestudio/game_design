@@ -397,7 +397,7 @@ func test_the_boots_lanes_read_no_file_in_common() -> void:
 	LookTables.numbers["map3d_default"] = 1.0
 	var lanes := BootLoads.lanes_of(repo, GameShell.OVERLAY_SCENES)
 	LookTables.numbers["map3d_default"] = before
-	assert_eq(lanes.size(), 2)
+	assert_eq(lanes.size(), 3)
 	var seen := {}
 	for i in lanes.size():
 		var files := {}
