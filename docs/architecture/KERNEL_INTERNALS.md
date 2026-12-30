@@ -177,9 +177,11 @@ var breach := 0
 
 `FLAT_PARTS` and `SAVED_BY_HAND` are the other two. A misspelled heading does not compile, and a
 field that no save would carry is an error when the class is first used (`misnamed()`). So is a
-private `__` variable, which would be saved like any other: a cache goes into `state.cache`. Older
-classes name their fields in lists instead (`_always`, `_sometimes`, `_flat`); a class and the one
-it extends do it the same way. To put a record into the state:
+private `__` variable, which would be saved like any other: a cache goes into `state.cache`. Sixteen
+classes name their fields in lists instead (`_always`, `_sometimes`): the kinds of `Effect`, `Change`
+and `MenMove`, and `TownTake.Loss`, which save a field of their own before one of the class they
+extend. `tests/kernel/base/test_state_record.gd` names them, and no other class may. To put a record
+into the state:
 
 1. The class extends `StateRecord`: typed fields, and the methods that read or change it. `static func from_dict` and a typed `clone` are two lines each
    (`unit_roster.gd`). A field is saved as what it is: a flag as true or false, a number

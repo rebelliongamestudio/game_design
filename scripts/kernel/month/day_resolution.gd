@@ -29,13 +29,6 @@ const SIEGE_QUESTION := "siege_terms"
 ## The kind of another: his own mine before a town he besieges begins to give way (SiegeMine).
 const SIEGE_EVENT := "siege_event"
 
-const ALWAYS: Array[String] = ["day", "absolute_day", "month_end", "phase", "substep_index",
-	"phase_cursor", "battle_ids", "battle_index", "battle_step", "substep_battle_ids",
-	"processed_battle_ids", "decision_sequence", "pending_decision", "consumed_tokens", "journal",
-	"substep_count", "substep_order", "day_battle_order", "substep_protocol_version",
-	"protocol_version"]
-const SOMETIMES: Array[String] = ["over_battle_ids", "acknowledged_encounters", "march_entries",
-	"settle_month_compat"]
 ## Keys of older saves that nothing reads, beside those of_saved turns into something else.
 const __RETIRED: Array[String] = ["king_budget", "king_substep_index"]
 
@@ -44,36 +37,29 @@ var absolute_day := 0
 var month_end := false  ## it closes its month
 ## One of PHASES, `phase_cursor` its place there.
 var phase := ""
-var phase_cursor := 0
 var substep_index := 0
-var substep_count := DEFAULT_SUBSTEP_COUNT
-var battle_step := ""  ## in a substep: "contacted", then "fighting"; "" before its march
+var phase_cursor := 0
 var battle_ids: Array[int] = []  ## the battles that fight in this substep, `battle_index` the next
 var battle_index := 0
+var battle_step := ""  ## in a substep: "contacted", then "fighting"; "" before its march
 var substep_battle_ids: Array[int] = []  ## the battles begun in this substep that stop the clock (BattleStruggle)
 var processed_battle_ids: Array[int] = []  ## the battles that have fought today
-var over_battle_ids: Array[int] = []  ## in an older save: battles that ended today
-var acknowledged_encounters: Array[int] = []  ## the battles whose beginning the king has seen
+var decision_sequence := 0
 ## What the day waits on the king for, as the battle asks it (Progress.decision); {} for nothing.
 var pending_decision := {}
-var decision_sequence := 0
 var consumed_tokens: Array[String] = []  ## the questions that were answered
-var march_entries: Dictionary[String, DayColumn] = {}  ## the regiments on the march, by code
 var journal := DayJournal.new()
-var settle_month_compat := false  ## in an older save: it closes its month although `month_end` is not set
+var substep_count := DEFAULT_SUBSTEP_COUNT
 ## The order things are done in, saved so that a build with another order does not go on with the day.
 var substep_order: Array[String] = []
 var day_battle_order: Array[String] = []
-var protocol_version := 0
 var substep_protocol_version := 0
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
+var protocol_version := 0
+@export_group(UNLESS_AT_REST)
+var over_battle_ids: Array[int] = []  ## in an older save: battles that ended today
+var acknowledged_encounters: Array[int] = []  ## the battles whose beginning the king has seen
+var march_entries: Dictionary[String, DayColumn] = {}  ## the regiments on the march, by code
+var settle_month_compat := false  ## in an older save: it closes its month although `month_end` is not set
 
 
 func to_dict() -> Dictionary:

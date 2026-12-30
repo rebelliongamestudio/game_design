@@ -55,7 +55,7 @@ static func _rows(repo: DataRepository, axis: String) -> Dictionary[int, Develop
 	return out
 
 
-## A realm's score on one axis moved by so many points in a month.
+## A realm's score on one axis moved by so many points in a month. A list names its fields, as in the other Changes.
 class Step:
 	extends Change
 	const ALWAYS: Array[String] = ["realm", "axis", "delta", "reason"]
