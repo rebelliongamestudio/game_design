@@ -172,7 +172,7 @@ func __draw_up(piece: Map3DPiece, way: String, side: float) -> void:
 				man.turn = 180.0
 		# theirs stand half a file over, so that every man goes by his foe on the left
 		man.x = side * ((file - 1.5) * room.x + stagger * 0.2 * room.x + 0.25 * ROOM)
-		man.z = side * (GAP / 2.0 + rank * room.y + stagger * 0.5 * room.y)
+		man.z = side * (GAP / 2.0 + rank * room.y + stagger * 0.8 * room.y)
 		__men.append(man)
 
 
@@ -242,6 +242,7 @@ func __pose(view: Map3DView, f: int) -> void:
 
 ## The clip he is in on frame `f`, taken up at the footfall his road has brought him to.
 func __play(man: FootMan, f: int) -> void:
+	man.goes_on(f)
 	var want := "STANDBY" if man.gone(f) <= 0.0 and man.loop in ["MARCH", "SIDE_LEFT", "SIDE_RIGHT"] else man.loop
 	if man.running(f):
 		want = "CHARGE"

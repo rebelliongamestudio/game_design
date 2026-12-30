@@ -24,6 +24,7 @@ var free := 0          ## the first frame he is free for another
 var clip := ""
 var track := PackedVector2Array()  ## where he is on every frame, if his road was worked out (foot_clash.gd): x, z
 var spin := PackedFloat32Array()   ## and how far he is turned further, degrees
+var then: Array[Array] = []  ## [first frame, loop] of what he goes over to later: `goes_on`
 var up_at := -1        ## the frame he walks on after he was thrown down
 
 
@@ -55,6 +56,14 @@ func speed(clip_name: String) -> float:
 	if clip_name.contains("_FALL_") or clip_name.contains("_RISE_") or clip_name == "STANDBY" or clip_name.begins_with("CHARGE"):
 		return 1.0
 	return pace / float(PACE.get(clip_name.trim_suffix("_STRUCK"), WALK))
+
+
+## What he walks or stands in on frame f; at the common pace once he has left his unit's.
+func goes_on(f: int) -> void:
+	for change in then:
+		if f >= change[0]:
+			loop = change[1]
+			pace = WALK
 
 
 ## He does `clip_name` from frame f on, and is not free before its end.
