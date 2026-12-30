@@ -284,6 +284,25 @@ func test_a_regiment_no_town_feeds_needs_the_king_unless_it_marches() -> void:
 	assert_not_null(MonthLetters.marshal(data, s, 1, [_row(code, 12)]).fact("well"))
 
 
+## All have food, but the stores one of them lives on are running out: not a month to say that all is well.
+func test_a_town_that_runs_low_under_a_line_is_named() -> void:
+	var codes := _regiments()
+	var town: String = TownStores.realm_towns(data, s)[0]
+	s.supply_lines[codes[1]] = SupplyLines.new_record(town, 1000, 1)
+	var line := SupplyLine.edit_of(s, codes[1])
+	line.state = SupplyLines.FLOWING
+	var rows := [_row(codes[0], 20), _row(codes[1], 15).merged({"town": town, "rate": 1000}, true)]
+	assert_not_null(MonthLetters.marshal(data, s, 1, rows).fact("well"))
+	line.warned = "town_low"
+	var letter := MonthLetters.marshal(data, s, 1, rows)
+	assert_null(letter.fact("well"))
+	assert_string_contains(_said(letter, "needs_0"), "the stores of %s are running out, and nothing else feeds %s" % [
+		data.burgs[town].label, Words.say(data, s, "words.regiment", {"regiment": codes[1]})])
+	_whole(letter)
+	line.pending = SupplyLine.Point.new(town, 1000, 1)
+	assert_not_null(MonthLetters.marshal(data, s, 1, rows).fact("well"), "another town is ordered already")
+
+
 func test_with_nobody_to_feed_the_marshal_says_so() -> void:
 	var code: String = _regiments()[0]
 	var letter := MonthLetters.marshal(data, s, 1, [_row(code, ArmyStores.NO_ONE_EATS)])

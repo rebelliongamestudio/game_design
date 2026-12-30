@@ -22775,6 +22775,9 @@ msgstr "no one left to feed · {where}{loss} · {arrived} units arrived · {fee}
 msgid "letter.marshal.town_feeds"
 msgstr "feeds {count}, none with under {days_as_days} in hand"
 
+msgid "letter.marshal.town_low"
+msgstr "the stores of {town} are running out, and nothing else feeds {regiments}. Name another town to supply them, or call them back."
+
 msgid "letter.marshal.unfed"
 msgstr "no town feeds {regiments}, and what they carry runs out in {days_as_days}. Name a town to supply them, or bring them into one of ours."
 

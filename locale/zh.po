@@ -22303,6 +22303,9 @@ msgstr "已无人需要供养"
 msgid "letter.marshal.town_feeds"
 msgstr "供养 {count}，手头最少的也有 {days_as_days}"
 
+msgid "letter.marshal.town_low"
+msgstr "{town}的存粮快见底了，{regiments}全靠它供给。请另指定一座城镇，或把他们叫回来。"
+
 msgid "letter.marshal.unfed"
 msgstr "没有城镇供给{regiments}，随身的补给 {days_as_days}后就会吃完。请指定一座城镇供给，或让他们进驻我们的城镇。"
 

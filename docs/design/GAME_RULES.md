@@ -201,6 +201,7 @@ A letter on hunger, a cut road or deserters keeps the news of its day, and below
 
 - **Once for all of whom it is true alike**: why the regiments go short, why more men will desert, and which town can feed them. Then a line for each regiment it names, with its men, its food and how many deserted.
 - **Its orders.** One sends all whom one town can feed there, for as long as `supply_warn_town_days` at the least. A regiment that no town can feed where it stands may be called back to the nearest town with stores. Where men desert, the letter also offers the decree that hangs deserters, at the price and under the refusals of any decree.
+- **The Marshal's monthly report** says that all is well only where no regiment is in trouble and no town runs low under a supply line. It names each such town with the regiments it feeds, from the day he warned of it until its stores have recovered (`supply_recovered_days`), unless another town is ordered already.
 - A regiment that is no more is said to be so, and nothing is offered for it. The plunder and the havoc of one regiment on one day are one letter.
 
 ### The enemy's depot and his road
